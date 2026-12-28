@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Yu 2017 sarafloxacin ex vivo PK/PD-integration model ([doi:10.1186/s12917-017-0964-0](https://doi.org/10.1186/s12917-017-0964-0)) -- healthy Muscovy ducks (ex vivo serum against avian pathogenic *Escherichia coli* O78; registers the `AUC_SARAFLOXACIN` covariate).
+- Add Rowland 2017 diazinon 7-compartment zebrafish and 1-compartment teleost fish PBTK models ([doi:10.1186/s12918-017-0407-3](https://doi.org/10.1186/s12918-017-0407-3)) -- adult female teleost fish under constant aqueous exposure.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

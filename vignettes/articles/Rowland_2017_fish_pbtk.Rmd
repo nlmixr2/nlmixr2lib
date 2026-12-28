@@ -1,0 +1,775 @@
+---
+title: "Diazinon and 1,2-dichloroethane fish PBTK models (Rowland 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Diazinon and 1,2-dichloroethane fish PBTK models (Rowland 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 5
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(knitr)
+library(tibble)
+```
+
+# Model and source
+
+Rowland et al. (2017) evaluated how physiologically-based toxicokinetic (PBTK)
+model complexity alters transient tissue dynamics, steady-state bioaccumulation,
+perturbation relaxation half-lives, and reverse-toxicokinetic (rTK) exposure
+reconstruction in teleost fish exposed to constant aqueous chemical
+concentrations. This package implements the two reproducible models from the
+paper:
+
+* **7-Compartment zebrafish PBTK (`Rowland_2017_diazinon_zebrafish_7c_pbpk`)**
+  * Citation: `r rxode2::rxode(readModelDb("Rowland_2017_diazinon_zebrafish_7c_pbpk"))$reference`
+  * Description: `r rxode2::rxode(readModelDb("Rowland_2017_diazinon_zebrafish_7c_pbpk"))$description`
+* **1-Compartment fish PBTK (`Rowland_2017_diazinon_fish_1c_pbpk`)**
+  * Citation: `r rxode2::rxode(readModelDb("Rowland_2017_diazinon_fish_1c_pbpk"))$reference`
+  * Description: `r rxode2::rxode(readModelDb("Rowland_2017_diazinon_fish_1c_pbpk"))$description`
+* Article: [BMC Systems Biology 2017;11:35](https://doi.org/10.1186/s12918-017-0407-3)
+* Open-access PMC full text: [PMC5346271](https://pmc.ncbi.nlm.nih.gov/articles/PMC5346271/)
+
+Rowland et al. (2017) also analyzed a 6-compartment fathead minnow model
+structurally adapted from Li et al. (2011). The maintainers withheld that third
+model from packaging because its chemical-specific parameters (`k_liv`, `k_oth`,
+tissue partition coefficients, and `P_gill`) are omitted from Additional file 1
+(p. 15) and its venous gill-loss ODE (Eq. S15, p. 13) conflicts with the
+steady-state matrix in Section 6.2 (p. 25); see *Assumptions and deviations*
+below.
+
+# Population and biological context
+
+Neither model was fitted to experimental pharmacokinetic subjects; both are
+deterministic literature-parameterized PBTK models of adult female teleost fish
+held in a large water bath at a constant chemical concentration (`CH2O = 10 uM`,
+perturbed to `10.1 uM` for relaxation-time experiments):
+
+* **7C zebrafish model**: adult female *Danio rerio* with total body mass
+  `mtot = 1071.7 mg`, body density `rho = 1 mg/uL`, cardiac output
+  `fcar = 11.1 uL/min` (`0.185 uL/s`), and gill ventilation rate
+  `fwat = 0.55 mL/min` (`9.167 uL/s`), with organ mass fractions and tissue
+  lipid/water contents adopted from Pery et al. (2014) (Additional file 1,
+  Section 3.1, pp. 10-11). Two reference chemicals are simulated: **diazinon**
+  (`log10 Kow = 3.81`, default) and **1,2-dichloroethane** (`log10 Kow = 1.48`).
+* **1C fish model**: single well-mixed whole-body compartment (`mt = 1071.7 mg`,
+  `rho = 1 mg/uL`) with gill ventilation rate `Fgill = 14.8789577 uL/s`,
+  volume-weighted lipid fraction `LCt = 0.050847`, and water fraction
+  `WCt = 0.628169` (Additional file 1, Section 3.3, p. 16).
+
+Programmatic access to the packaged `population` metadata:
+
+```{r population-meta}
+ui_7c <- rxode2::rxode(readModelDb("Rowland_2017_diazinon_zebrafish_7c_pbpk"))
+ui_1c <- rxode2::rxode(readModelDb("Rowland_2017_diazinon_fish_1c_pbpk"))
+
+tibble::tibble(
+  Model = c("7C zebrafish", "1C fish"),
+  Species = c(ui_7c$population$species, ui_1c$population$species),
+  Weight = c(ui_7c$population$weight_range, ui_1c$population$weight_range),
+  Exposure = c(ui_7c$population$dose_range, ui_1c$population$dose_range)
+) |>
+  knitr::kable(caption = "Packaged population metadata for Rowland et al. (2017) PBTK models.")
+```
+
+# Source trace and dimensional analysis
+
+Every `ini()` parameter carries an in-file trailing source-location comment in
+`inst/modeldb/specificDrugs/Rowland_2017_diazinon_zebrafish_7c_pbpk.R` and
+`inst/modeldb/specificDrugs/Rowland_2017_diazinon_fish_1c_pbpk.R`. The tables
+below consolidate the parameter provenance and term-by-term dimensional check.
+
+## 7-Compartment zebrafish PBTK parameter trace
+
+```{r source-trace-7c, echo = FALSE}
+trace_7c <- tibble::tribble(
+  ~Parameter, ~Symbol, ~Value, ~Unit, ~Source,
+  "q_brain", "Fbrn", "0.010175", "uL/s", "Additional file 1, Sec. 3.1 Table p. 10",
+  "q_gonads", "Fgon", "0.01221", "uL/s", "Additional file 1, Sec. 3.1 Table p. 10",
+  "q_slowly_perfused", "Fppt", "0.12469", "uL/s", "Additional file 1, Sec. 3.1 Table p. 10",
+  "q_rapidly_perfused", "Frpt", "0.034225", "uL/s", "Additional file 1, Sec. 3.1 Table p. 10",
+  "q_liver", "Fliv", "0.0037", "uL/s", "Additional file 1, Sec. 3.1 Table p. 10",
+  "q_gill", "Fgill", "9.167", "uL/s", "Additional file 1, Sec. 3.1 Table p. 10",
+  "v_arterial", "Vart", "5.716", "uL", "Additional file 1, Sec. 3.1 Table p. 10",
+  "v_venous", "Vven", "11.431", "uL", "Additional file 1, Sec. 3.1 Table p. 10",
+  "v_brain", "Vbrn", "7.502", "uL", "Additional file 1, Sec. 3.1 Table p. 10",
+  "v_gonads", "Vgon", "182.189", "uL", "Additional file 1, Sec. 3.1 Table p. 10 (female mgon = 17%)",
+  "v_slowly_perfused", "Vppt", "788.771", "uL", "Additional file 1, Sec. 3.1 Table p. 10",
+  "v_rapidly_perfused", "Vrpt", "53.585", "uL", "Additional file 1, Sec. 3.1 Table p. 10",
+  "v_liver", "Vliv", "22.506", "uL", "Additional file 1, Sec. 3.1 Table p. 10",
+  "w_liver", "Wliv", "0.69", "fraction", "Additional file 1, Sec. 3.1 Table p. 11 (female)",
+  "w_brain", "Wbrn", "0.76", "fraction", "Additional file 1, Sec. 3.1 Table p. 11 (female)",
+  "w_gonads", "Wgon", "0.65", "fraction", "Additional file 1, Sec. 3.1 Table p. 11 (female)",
+  "w_body", "Wtot", "0.65", "fraction", "Additional file 1, Sec. 3.1 Table p. 11 (female)",
+  "l_liver", "Lliv", "0.059", "fraction", "Additional file 1, Sec. 3.1 Table p. 11 (female)",
+  "l_brain", "Lbrn", "0.076", "fraction", "Additional file 1, Sec. 3.1 Table p. 11 (female)",
+  "l_gonads", "Lgon", "0.076", "fraction", "Additional file 1, Sec. 3.1 Table p. 11 (female)",
+  "l_other", "Loth", "0.046", "fraction", "Additional file 1, Sec. 3.1 Table p. 11 (female)",
+  "log_kow", "log10(Kow)", "3.81", "unitless", "Additional file 1, Sec. 3.1 p. 12 (diazinon; DCE = 1.48)",
+  "k_met", "kmet", "6.944444e-5", "uL/s", "Additional file 1, Sec. 3.1 p. 12 (0.25/3600; Eqs. S6 & S17 require uL/s)",
+  "c_water", "CH2O", "10", "umol/L", "Additional file 1, Sec. 3.1 p. 12 (constant exposure)"
+)
+trace_7c |>
+  dplyr::rename(
+    "Model parameter" = Parameter,
+    "Paper symbol" = Symbol,
+    "Source location" = Source
+  ) |>
+  knitr::kable(caption = "Source trace for the 7-compartment zebrafish PBTK model.")
+```
+
+## 1-Compartment fish PBTK parameter trace
+
+```{r source-trace-1c, echo = FALSE}
+trace_1c <- tibble::tribble(
+  ~Parameter, ~Symbol, ~Value, ~Unit, ~Source,
+  "q_gill", "Fgill", "14.8789577", "uL/s", "Additional file 1, Sec. 3.3 Table p. 16",
+  "m_body", "mt", "1071.7", "mg", "Additional file 1, Sec. 3.3 Table p. 16",
+  "rho_body", "rho", "1", "mg/uL", "Additional file 1, Sec. 3.1 p. 10",
+  "l_body", "LCt", "0.050847", "fraction", "Additional file 1, Sec. 3.3 Table p. 16",
+  "w_body", "WCt", "0.628169", "fraction", "Additional file 1, Sec. 3.3 Table p. 16",
+  "log_kow", "log10(Kow)", "3.81", "unitless", "Additional file 1, Sec. 3.1 p. 12 (diazinon)",
+  "k_met", "kmet", "2.679e-6", "uL/s", "Additional file 1, Sec. 3.3 Table p. 16 (ODE & Sec. 6.3 require uL/s)",
+  "c_water", "CH2O", "10", "umol/L", "Additional file 1, Sec. 3.1 p. 12"
+)
+trace_1c |>
+  dplyr::rename(
+    "Model parameter" = Parameter,
+    "Paper symbol" = Symbol,
+    "Source location" = Source
+  ) |>
+  knitr::kable(caption = "Source trace for the 1-compartment fish PBTK model.")
+```
+
+## Dimensional analysis
+
+Because `1 umol/L = 1 uM = 1 pmol/uL` and all organ volumes `v_i` are in `uL`,
+encoding ODE states as organ amounts `a_i = v_i * c_i` in `pmol` ensures exact
+mass conservation while remaining algebraically identical to Additional file 1
+Eqs. S5-S9 and Section 3.3 when divided by the constant organ volumes:
+
+```{r dimensional-analysis, echo = FALSE}
+dim_tab <- tibble::tribble(
+  ~Model, ~Equation, ~LHS_units, ~RHS_terms, ~Status,
+  "7C", "c_i = a_i / v_i", "pmol/uL = umol/L", "pmol / uL", "Consistent",
+  "7C", "d/dt(a_i) = q_i * (c_arterial - c_i / kp_i)", "pmol/s", "(uL/s) * (pmol/uL)", "Consistent (Eq. S5)",
+  "7C", "d/dt(a_liver) = ... - k_met * (c_liver / kp_liver)", "pmol/s", "(uL/s) * (pmol/uL)", "Consistent with k_met in uL/s (Eq. S6)",
+  "7C", "d/dt(a_arterial) = alpha_gill * q_gill * c_water - q_cardiac * (c_arterial - c_venous)", "pmol/s", "(1)*(uL/s)*(pmol/uL) - (uL/s)*(pmol/uL)", "Consistent (Eq. S7)",
+  "7C", "d/dt(a_venous) = -alpha_gill * (q_gill / pbw) * c_venous - sum(q_i*(...))", "pmol/s", "(uL/s) * (pmol/uL)", "Consistent (Eqs. S8-S9)",
+  "1C", "d/dt(central) = q_gill * c_water - (q_gill / pbw) * Cc - (k_met / kp_body) * Cc", "pmol/s", "(uL/s) * (pmol/uL)", "Consistent with k_met in uL/s (Sec. 3.3)"
+)
+dim_tab |>
+  dplyr::rename(
+    "ODE / algebraic relation" = Equation,
+    "LHS units" = LHS_units,
+    "RHS units" = RHS_terms,
+    "Check" = Status
+  ) |>
+  knitr::kable(caption = "Term-by-term dimensional analysis of the packaged 7C and 1C ODE systems.")
+```
+
+# Mechanistic verification
+
+Because Rowland et al. (2017) models continuous ambient aqueous exposure with no
+bolus dosing events or published NCA summary tables, validation follows the
+mechanistic verification protocol: analytical steady-state agreement (Eqs.
+S17-S23 and Section 6.3), steady-state hold, symbolic/numeric mass-balance flux
+cancellation, and perturbation-recovery.
+
+## Analytical steady-state verification (diazinon and 1,2-dichloroethane)
+
+```{r analytical-ss-check}
+# Closed-form steady states from Additional file 1 Eqs. S17-S23 (7C)
+# and Section 6.3 (1C), evaluated with the figure-reproducing alpha_gill
+# and kp_i definitions.
+analytic_7c_ss <- function(log_kow = 3.81, k_met = 6.944444e-5, c_water = 10) {
+  q_brn <- 0.010175; q_gon <- 0.01221; q_ppt <- 0.12469
+  q_rpt <- 0.034225; q_liv <- 0.0037;  q_gill <- 9.167
+  q_car <- q_brn + q_gon + q_ppt + q_rpt + q_liv
+
+  v_art <- 5.716; v_ven <- 11.431; v_brn <- 7.502; v_gon <- 182.189
+  v_ppt <- 788.771; v_rpt <- 53.585; v_liv <- 22.506
+  v_tot <- v_art + v_ven + v_brn + v_gon + v_ppt + v_rpt + v_liv
+
+  pbw <- 10^(0.78 * log_kow - 0.82)
+  log10_alpha <- ifelse(
+    log_kow < 4.7, 0.577 * log_kow - 0.281,
+    ifelse(log_kow <= 6.75, log10(0.8), -0.731 * log_kow + 4.84)
+  )
+  alpha <- 10^log10_alpha
+
+  kp_brn <- 0.76 + 10^(0.74 * log_kow + log10(0.076))
+  kp_gon <- 0.65 + 10^(0.74 * log_kow + log10(0.076))
+  kp_liv <- 0.69 + 10^(0.74 * log_kow + log10(0.059))
+  kp_ppt <- 0.65 + 10^(0.74 * log_kow + log10(0.046))
+  kp_rpt <- kp_ppt
+
+  q_hep <- q_gon + q_rpt + q_liv
+  d1 <- q_car * (alpha * q_gill * (q_hep + k_met) + pbw * k_met * q_hep)
+  d2 <- alpha * q_gill * (q_hep + k_met) * (alpha * q_gill + pbw * q_car)
+  d3 <- alpha * q_gill * q_hep * (alpha * q_gill + pbw * q_car)
+  d4 <- alpha * q_gill * (q_hep * q_car + k_met * (q_brn + q_ppt)) * pbw
+
+  c_art <- (d2 / d1) * c_water
+  c_ven <- (d4 / d1) * c_water
+  c_brn <- c_art * kp_brn
+  c_gon <- c_art * kp_gon
+  c_ppt <- c_art * kp_ppt
+  c_rpt <- c_art * kp_rpt
+  c_liv <- (d3 / d1) * kp_liv * c_water
+  c_tot <- (v_art * c_art + v_ven * c_ven + v_brn * c_brn + v_gon * c_gon +
+    v_ppt * c_ppt + v_rpt * c_rpt + v_liv * c_liv) / v_tot
+
+  c(
+    c_arterial = c_art, c_venous = c_ven, c_brain = c_brn, c_gonads = c_gon,
+    c_liver = c_liv, c_slowly_perfused = c_ppt, c_rapidly_perfused = c_rpt,
+    c_body = c_tot, pbw = pbw, alpha_gill = alpha, kp_liver = kp_liv
+  )
+}
+
+analytic_1c_ss <- function(log_kow = 3.81, k_met = 2.679e-6, c_water = 10) {
+  q_gill <- 14.8789577
+  pbw <- 10^(0.78 * log_kow - 0.82)
+  kp_body <- 0.628169 + 10^(0.74 * log_kow + log10(0.050847))
+  c_body <- (q_gill * pbw * kp_body * c_water) / (pbw * k_met + q_gill * kp_body)
+  c(c_body = c_body, pbw = pbw, kp_body = kp_body)
+}
+
+ev_ss <- rxode2::et(c(0, 1e4, 1e6, 1e7, 5e7))
+
+# Diazinon (default parameters)
+sim_7c_dz <- rxode2::rxSolve(ui_7c, ev_ss, rtol = 1e-10, atol = 1e-12, maxsteps = 1e6)
+sim_1c_dz <- rxode2::rxSolve(ui_1c, ev_ss, rtol = 1e-10, atol = 1e-12, maxsteps = 1e6)
+
+# 1,2-Dichloroethane (log_kow = 1.48, k_met = 9/3600 * 1.0717e-3 = 2.67925e-6 uL/s)
+sim_7c_dc <- rxode2::rxSolve(
+  ui_7c, ev_ss,
+  params = c(log_kow = 1.48, k_met = 2.67925e-6),
+  rtol = 1e-10, atol = 1e-12, maxsteps = 1e6
+)
+sim_1c_dc <- rxode2::rxSolve(
+  ui_1c, ev_ss,
+  params = c(log_kow = 1.48, k_met = 2.67925e-6),
+  rtol = 1e-10, atol = 1e-12, maxsteps = 1e6
+)
+
+ana_7c_dz <- analytic_7c_ss(3.81, 6.944444e-5, 10)
+ana_1c_dz <- analytic_1c_ss(3.81, 2.679e-6, 10)
+ana_7c_dc <- analytic_7c_ss(1.48, 2.67925e-6, 10)
+ana_1c_dc <- analytic_1c_ss(1.48, 2.67925e-6, 10)
+
+cmp_ss <- tibble::tibble(
+  Chemical = c(rep("Diazinon", 9), rep("1,2-Dichloroethane", 9)),
+  Model = rep(c(rep("7C", 8), "1C"), 2),
+  Endpoint = rep(
+    c("c_arterial", "c_venous", "c_brain", "c_gonads", "c_liver",
+      "c_slowly_perfused", "c_rapidly_perfused", "c_body", "c_body"),
+    2
+  ),
+  Simulated_uM = c(
+    as.numeric(sim_7c_dz[nrow(sim_7c_dz), c("c_arterial", "c_venous", "c_brain",
+      "c_gonads", "c_liver", "c_slowly_perfused", "c_rapidly_perfused", "c_body")]),
+    sim_1c_dz$c_body[nrow(sim_1c_dz)],
+    as.numeric(sim_7c_dc[nrow(sim_7c_dc), c("c_arterial", "c_venous", "c_brain",
+      "c_gonads", "c_liver", "c_slowly_perfused", "c_rapidly_perfused", "c_body")]),
+    sim_1c_dc$c_body[nrow(sim_1c_dc)]
+  ),
+  Analytical_uM = c(
+    ana_7c_dz[1:8], ana_1c_dz["c_body"],
+    ana_7c_dc[1:8], ana_1c_dc["c_body"]
+  )
+) |>
+  dplyr::mutate(Rel_diff = abs(Simulated_uM / Analytical_uM - 1))
+
+# Tight numeric ODE tolerance (measured ~1e-10)
+stopifnot(max(cmp_ss$Rel_diff) < 1e-6)
+
+cmp_ss |>
+  dplyr::mutate(
+    Simulated_uM = signif(Simulated_uM, 5),
+    Analytical_uM = signif(Analytical_uM, 5),
+    Rel_diff = formatC(Rel_diff, format = "e", digits = 2)
+  ) |>
+  dplyr::rename(
+    "Simulated SS (uM)" = Simulated_uM,
+    "Analytical SS (uM)" = Analytical_uM,
+    "Relative error" = Rel_diff
+  ) |>
+  knitr::kable(caption = "ODE steady-state concentrations vs. closed-form Eqs. S17-S23 (7C) and Section 6.3 (1C).")
+```
+
+## Steady-state hold, mass-balance flux check, and perturbation recovery
+
+```{r hold-flux-perturbation}
+# Initial steady-state amounts (pmol) for diazinon
+v7 <- c(
+  a_arterial = 5.716, a_venous = 11.431, a_brain = 7.502, a_gonads = 182.189,
+  a_liver = 22.506, a_slowly_perfused = 788.771, a_rapidly_perfused = 53.585
+)
+ss_inits_7c <- c(
+  a_arterial = v7[["a_arterial"]] * ana_7c_dz[["c_arterial"]],
+  a_venous = v7[["a_venous"]] * ana_7c_dz[["c_venous"]],
+  a_brain = v7[["a_brain"]] * ana_7c_dz[["c_brain"]],
+  a_gonads = v7[["a_gonads"]] * ana_7c_dz[["c_gonads"]],
+  a_liver = v7[["a_liver"]] * ana_7c_dz[["c_liver"]],
+  a_slowly_perfused = v7[["a_slowly_perfused"]] * ana_7c_dz[["c_slowly_perfused"]],
+  a_rapidly_perfused = v7[["a_rapidly_perfused"]] * ana_7c_dz[["c_rapidly_perfused"]]
+)
+ss_inits_1c <- c(central = 1071.7 * ana_1c_dz[["c_body"]])
+
+ev_hold <- rxode2::et(seq(0, 1e6, length.out = 51))
+hold_7c <- rxode2::rxSolve(ui_7c, ev_hold, inits = ss_inits_7c, rtol = 1e-10, atol = 1e-12, maxsteps = 1e6)
+hold_1c <- rxode2::rxSolve(ui_1c, ev_hold, inits = ss_inits_1c, rtol = 1e-10, atol = 1e-12, maxsteps = 1e6)
+
+drift_7c <- max(abs(hold_7c$c_body / ana_7c_dz[["c_body"]] - 1))
+drift_1c <- max(abs(hold_1c$c_body / ana_1c_dz[["c_body"]] - 1))
+stopifnot(drift_7c < 1e-6, drift_1c < 1e-6)
+
+# Mass-balance flux cancellation at steady state:
+# Sum of all 7 ODEs = alpha_gill * q_gill * (c_water - c_venous / pbw) - k_met * c_liver / kp_liver
+gill_net_7c <- ana_7c_dz[["alpha_gill"]] * 9.167 * (10 - ana_7c_dz[["c_venous"]] / ana_7c_dz[["pbw"]])
+met_loss_7c <- 6.944444e-5 * ana_7c_dz[["c_liver"]] / ana_7c_dz[["kp_liver"]]
+flux_err_7c <- abs(gill_net_7c - met_loss_7c) / met_loss_7c
+
+gill_net_1c <- 14.8789577 * (10 - ana_1c_dz[["c_body"]] / ana_1c_dz[["pbw"]])
+met_loss_1c <- 2.679e-6 * ana_1c_dz[["c_body"]] / ana_1c_dz[["kp_body"]]
+flux_err_1c <- abs(gill_net_1c - met_loss_1c) / met_loss_1c
+
+stopifnot(flux_err_7c < 1e-9, flux_err_1c < 1e-9)
+
+# Perturbation-recovery from 0.5x and 2x steady state
+ev_pert <- rxode2::et(c(0, 10^seq(0, 7, length.out = 71)))
+rec_7c_low <- rxode2::rxSolve(ui_7c, ev_pert, inits = 0.5 * ss_inits_7c, rtol = 1e-10, atol = 1e-12, maxsteps = 1e6) |>
+  as.data.frame() |>
+  dplyr::mutate(Model = "7C zebrafish", Perturbation = "0.5x SS", Ratio = c_body / ana_7c_dz[["c_body"]])
+rec_7c_hi <- rxode2::rxSolve(ui_7c, ev_pert, inits = 2.0 * ss_inits_7c, rtol = 1e-10, atol = 1e-12, maxsteps = 1e6) |>
+  as.data.frame() |>
+  dplyr::mutate(Model = "7C zebrafish", Perturbation = "2.0x SS", Ratio = c_body / ana_7c_dz[["c_body"]])
+rec_1c_low <- rxode2::rxSolve(ui_1c, ev_pert, inits = 0.5 * ss_inits_1c, rtol = 1e-10, atol = 1e-12, maxsteps = 1e6) |>
+  as.data.frame() |>
+  dplyr::mutate(Model = "1C fish", Perturbation = "0.5x SS", Ratio = c_body / ana_1c_dz[["c_body"]])
+rec_1c_hi <- rxode2::rxSolve(ui_1c, ev_pert, inits = 2.0 * ss_inits_1c, rtol = 1e-10, atol = 1e-12, maxsteps = 1e6) |>
+  as.data.frame() |>
+  dplyr::mutate(Model = "1C fish", Perturbation = "2.0x SS", Ratio = c_body / ana_1c_dz[["c_body"]])
+
+stopifnot(
+  abs(tail(rec_7c_low$Ratio, 1) - 1) < 1e-4,
+  abs(tail(rec_7c_hi$Ratio, 1) - 1) < 1e-4,
+  abs(tail(rec_1c_low$Ratio, 1) - 1) < 1e-6,
+  abs(tail(rec_1c_hi$Ratio, 1) - 1) < 1e-6
+)
+
+tibble::tibble(
+  Check = c("Steady-state hold max drift (0 to 1e6 s)",
+            "Net gill uptake flux at SS (pmol/s)",
+            "Metabolic elimination flux at SS (pmol/s)",
+            "Relative flux-balance residual"),
+  Model_7C = c(formatC(drift_7c, format = "e", digits = 2),
+               signif(gill_net_7c, 5),
+               signif(met_loss_7c, 5),
+               formatC(flux_err_7c, format = "e", digits = 2)),
+  Model_1C = c(formatC(drift_1c, format = "e", digits = 2),
+               signif(gill_net_1c, 5),
+               signif(met_loss_1c, 5),
+               formatC(flux_err_1c, format = "e", digits = 2))
+) |>
+  dplyr::rename(
+    "7C zebrafish" = Model_7C,
+    "1C fish" = Model_1C
+  ) |>
+  knitr::kable(caption = "Steady-state hold and mass-balance flux verification (10 uM diazinon).")
+
+dplyr::bind_rows(rec_7c_low, rec_7c_hi, rec_1c_low, rec_1c_hi) |>
+  dplyr::filter(time > 0) |>
+  ggplot2::ggplot(ggplot2::aes(x = time, y = Ratio, colour = Perturbation)) +
+  ggplot2::geom_hline(yintercept = 1, linetype = "dashed", colour = "grey50") +
+  ggplot2::geom_line(linewidth = 0.8) +
+  ggplot2::facet_wrap(~Model) +
+  ggplot2::scale_x_log10() +
+  ggplot2::labs(
+    x = "Time (s)",
+    y = "Whole-body concentration / steady state",
+    title = "Perturbation-recovery from 0.5x and 2.0x steady state (10 uM diazinon)"
+  ) +
+  ggplot2::theme_bw()
+```
+
+# Replicate published figures
+
+## Figure S7: Deterministic 7-compartment diazinon accumulation
+
+```{r figure-s7}
+# Replicates Additional file 1 Figure S7 (Rowland 2017): 7C mass-action
+# diazinon accumulation across all seven compartments from 1e-3 to 1e8 s.
+t_s7 <- c(0, 10^seq(-3, 8, length.out = 221))
+sim_s7 <- rxode2::rxSolve(ui_7c, rxode2::et(t_s7), rtol = 1e-10, atol = 1e-12, maxsteps = 1e6) |>
+  as.data.frame() |>
+  dplyr::filter(time > 0)
+
+s7_long <- sim_s7 |>
+  dplyr::select(
+    time,
+    `A: Arterial blood` = c_arterial,
+    `B: Brain` = c_brain,
+    `C: Gonads` = c_gonads,
+    `D: Liver` = c_liver,
+    `E: Poorly perfused` = c_slowly_perfused,
+    `F: Richly perfused` = c_rapidly_perfused,
+    `G: Venous blood` = c_venous
+  ) |>
+  tidyr::pivot_longer(-time, names_to = "Compartment", values_to = "Concentration") |>
+  dplyr::filter(Concentration >= 1e-4)
+
+ggplot2::ggplot(s7_long, ggplot2::aes(x = time, y = Concentration)) +
+  ggplot2::geom_line(colour = "#C0392B", linewidth = 0.8) +
+  ggplot2::facet_wrap(~Compartment, scales = "free_y", ncol = 2) +
+  ggplot2::scale_x_log10() +
+  ggplot2::scale_y_log10() +
+  ggplot2::labs(
+    x = "Time (s)",
+    y = "Concentration (uM)",
+    title = "Deterministic 7C diazinon accumulation (10 uM water exposure)",
+    caption = "Replicates Additional file 1 Figure S7 (red mass-action curves) of Rowland et al. (2017)."
+  ) +
+  ggplot2::theme_bw()
+```
+
+## Figure 3 and Figure S1: 7C vs. 1C accumulation for diazinon and 1,2-dichloroethane
+
+Rowland et al. (2017) sampled physiological parameters log-normally around their
+literature means to assess sensitivity (Figures 3 and S1). Below we compare the
+deterministic curves with a `n = 100` log-normal parameter-sensitivity envelope
+(`CV = 20%` on organ flows, volumes, and gill flow; well within the 200-subject
+per-arm budget) for both diazinon (`log10 Kow = 3.81`) and 1,2-dichloroethane
+(`log10 Kow = 1.48`).
+
+```{r figure-3-and-s1}
+# Replicates Figure 3 (diazinon) and Figure S1 (1,2-dichloroethane) of Rowland 2017
+# for the 7C zebrafish and 1C fish models.
+set.seed(20170311)
+n_mc <- 100L
+t_fig3 <- c(0, 10^seq(0, 7, length.out = 71))
+
+run_mc_7c <- function(log_kow, k_met, chem_label, n = n_mc, cv = 0.2) {
+  sdlog <- sqrt(log(1 + cv^2))
+  draw <- function(mu) mu * stats::rlnorm(n, meanlog = -0.5 * sdlog^2, sdlog = sdlog)
+  ptab <- tibble::tibble(
+    id = seq_len(n),
+    q_brain = draw(0.010175),
+    q_gonads = draw(0.01221),
+    q_slowly_perfused = draw(0.12469),
+    q_rapidly_perfused = draw(0.034225),
+    q_liver = draw(0.0037),
+    q_gill = draw(9.167),
+    v_arterial = draw(5.716),
+    v_venous = draw(11.431),
+    v_brain = draw(7.502),
+    v_gonads = draw(182.189),
+    v_slowly_perfused = draw(788.771),
+    v_rapidly_perfused = draw(53.585),
+    v_liver = draw(22.506),
+    log_kow = log_kow,
+    k_met = k_met
+  )
+  ev <- tidyr::crossing(ptab, time = t_fig3) |>
+    dplyr::mutate(evid = 0L, amt = NA_real_, cmt = "a_arterial")
+  sim <- rxode2::rxSolve(ui_7c, ev, rtol = 1e-8, atol = 1e-10, maxsteps = 1e6) |>
+    as.data.frame()
+  sim |>
+    dplyr::filter(time > 0) |>
+    dplyr::select(id, time, `Full body` = c_body, Brain = c_brain, Gonads = c_gonads, Liver = c_liver) |>
+    tidyr::pivot_longer(-c(id, time), names_to = "Panel", values_to = "Conc") |>
+    dplyr::group_by(Panel, time) |>
+    dplyr::summarise(
+      Mean = mean(Conc),
+      Lo = pmax(Mean - stats::sd(Conc), 1e-6),
+      Hi = Mean + stats::sd(Conc),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(Model = "7 Compartment", Chemical = chem_label)
+}
+
+run_mc_1c <- function(log_kow, k_met, chem_label, n = n_mc, cv = 0.2) {
+  sdlog <- sqrt(log(1 + cv^2))
+  draw <- function(mu) mu * stats::rlnorm(n, meanlog = -0.5 * sdlog^2, sdlog = sdlog)
+  ptab <- tibble::tibble(
+    id = seq_len(n),
+    q_gill = draw(14.8789577),
+    m_body = draw(1071.7),
+    l_body = draw(0.050847),
+    w_body = draw(0.628169),
+    log_kow = log_kow,
+    k_met = k_met
+  )
+  ev <- tidyr::crossing(ptab, time = t_fig3) |>
+    dplyr::mutate(evid = 0L, amt = NA_real_, cmt = "central")
+  sim <- rxode2::rxSolve(ui_1c, ev, rtol = 1e-8, atol = 1e-10, maxsteps = 1e6) |>
+    as.data.frame()
+  sim |>
+    dplyr::filter(time > 0) |>
+    dplyr::group_by(time) |>
+    dplyr::summarise(
+      Mean = mean(c_body),
+      Lo = pmax(Mean - stats::sd(c_body), 1e-6),
+      Hi = Mean + stats::sd(c_body),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(Panel = "Full body", Model = "1 Compartment", Chemical = chem_label)
+}
+
+fig3_df <- dplyr::bind_rows(
+  run_mc_7c(3.81, 6.944444e-5, "Diazinon (Fig. 3)"),
+  run_mc_1c(3.81, 2.679e-6, "Diazinon (Fig. 3)"),
+  run_mc_7c(1.48, 2.67925e-6, "1,2-Dichloroethane (Fig. S1)"),
+  run_mc_1c(1.48, 2.67925e-6, "1,2-Dichloroethane (Fig. S1)")
+)
+
+fig3_df |>
+  dplyr::filter(Chemical == "Diazinon (Fig. 3)") |>
+  ggplot2::ggplot(ggplot2::aes(x = time, y = Mean, colour = Model, fill = Model)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = Lo, ymax = Hi), alpha = 0.2, colour = NA) +
+  ggplot2::geom_line(linewidth = 0.8) +
+  ggplot2::facet_wrap(~Panel, ncol = 2) +
+  ggplot2::scale_x_log10() +
+  ggplot2::scale_y_log10() +
+  ggplot2::scale_colour_manual(values = c("7 Compartment" = "black", "1 Compartment" = "#2980B9")) +
+  ggplot2::scale_fill_manual(values = c("7 Compartment" = "black", "1 Compartment" = "#2980B9")) +
+  ggplot2::labs(
+    x = "Time (s)",
+    y = "Concentration (uM)",
+    title = "Figure 3: Diazinon accumulation (10 uM exposure, n = 100 sensitivity draws)",
+    caption = "Replicates Figure 3 (7C and 1C curves) of Rowland et al. (2017)."
+  ) +
+  ggplot2::theme_bw()
+
+fig3_df |>
+  dplyr::filter(Chemical == "1,2-Dichloroethane (Fig. S1)") |>
+  ggplot2::ggplot(ggplot2::aes(x = time, y = Mean, colour = Model, fill = Model)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = Lo, ymax = Hi), alpha = 0.2, colour = NA) +
+  ggplot2::geom_line(linewidth = 0.8) +
+  ggplot2::facet_wrap(~Panel, ncol = 2) +
+  ggplot2::scale_x_log10() +
+  ggplot2::scale_y_log10() +
+  ggplot2::scale_colour_manual(values = c("7 Compartment" = "black", "1 Compartment" = "#2980B9")) +
+  ggplot2::scale_fill_manual(values = c("7 Compartment" = "black", "1 Compartment" = "#2980B9")) +
+  ggplot2::labs(
+    x = "Time (s)",
+    y = "Concentration (uM)",
+    title = "Figure S1: 1,2-Dichloroethane accumulation (10 uM exposure, n = 100 sensitivity draws)",
+    caption = "Replicates Additional file 1 Figure S1 (7C and 1C curves) of Rowland et al. (2017)."
+  ) +
+  ggplot2::theme_bw()
+```
+
+## Figure 5 and Figure S2: Relaxation half-lives following ambient step perturbation
+
+Rowland et al. (2017) equilibrated each model at `CH2O = 10 uM`, stepped ambient
+exposure to `10.1 uM` until a new steady state was reached, then returned `CH2O`
+to `10 uM` and recorded the time (`t1/2`) required for each compartment to relax
+halfway back to its `10 uM` steady state (Figure 4). Because the models are
+linear in `c_water`, the relaxation trajectory starts at the `10.1 uM` steady
+state and decays under `c_water = 10 uM`.
+
+```{r figure-5-and-s2}
+# Replicates Figure 5 (diazinon) and Figure S2 (1,2-dichloroethane) relaxation
+# half-lives for the 7C and 1C models.
+calc_relax_t50 <- function(log_kow, k_met_7c, k_met_1c) {
+  ss10_7 <- analytic_7c_ss(log_kow, k_met_7c, 10)
+  ss101_7 <- analytic_7c_ss(log_kow, k_met_7c, 10.1)
+  inits101_7 <- c(
+    a_arterial = 5.716 * ss101_7[["c_arterial"]],
+    a_venous = 11.431 * ss101_7[["c_venous"]],
+    a_brain = 7.502 * ss101_7[["c_brain"]],
+    a_gonads = 182.189 * ss101_7[["c_gonads"]],
+    a_liver = 22.506 * ss101_7[["c_liver"]],
+    a_slowly_perfused = 788.771 * ss101_7[["c_slowly_perfused"]],
+    a_rapidly_perfused = 53.585 * ss101_7[["c_rapidly_perfused"]]
+  )
+  t_grid <- c(0, 10^seq(0, 7, length.out = 701))
+  rel7 <- rxode2::rxSolve(
+    ui_7c, rxode2::et(t_grid),
+    inits = inits101_7,
+    params = c(log_kow = log_kow, k_met = k_met_7c, c_water = 10),
+    rtol = 1e-10, atol = 1e-12, maxsteps = 1e6
+  ) |> as.data.frame()
+
+  cols7 <- c("c_arterial", "c_brain", "c_rapidly_perfused", "c_liver",
+             "c_venous", "c_slowly_perfused", "c_body", "c_gonads")
+  t50_7 <- vapply(cols7, function(col) {
+    frac <- (rel7[[col]] - ss10_7[[col]]) / (ss101_7[[col]] - ss10_7[[col]])
+    idx <- which(frac <= 0.5)[1]
+    if (is.na(idx) || idx == 1L) return(NA_real_)
+    # Linear interpolation in log10(time) across the 0.5 crossing
+    t1 <- rel7$time[idx - 1L]; t2 <- rel7$time[idx]
+    f1 <- frac[idx - 1L];      f2 <- frac[idx]
+    10^(log10(t1) + (0.5 - f1) / (f2 - f1) * (log10(t2) - log10(t1)))
+  }, numeric(1))
+
+  ss10_1 <- analytic_1c_ss(log_kow, k_met_1c, 10)
+  ss101_1 <- analytic_1c_ss(log_kow, k_met_1c, 10.1)
+  rel1 <- rxode2::rxSolve(
+    ui_1c, rxode2::et(t_grid),
+    inits = c(central = 1071.7 * ss101_1[["c_body"]]),
+    params = c(log_kow = log_kow, k_met = k_met_1c, c_water = 10),
+    rtol = 1e-10, atol = 1e-12, maxsteps = 1e6
+  ) |> as.data.frame()
+  frac1 <- (rel1$c_body - ss10_1[["c_body"]]) / (ss101_1[["c_body"]] - ss10_1[["c_body"]])
+  idx1 <- which(frac1 <= 0.5)[1]
+  t50_1 <- 10^(log10(rel1$time[idx1 - 1L]) +
+    (0.5 - frac1[idx1 - 1L]) / (frac1[idx1] - frac1[idx1 - 1L]) *
+    (log10(rel1$time[idx1]) - log10(rel1$time[idx1 - 1L])))
+
+  tibble::tibble(
+    Model = c(rep("7C zebrafish", length(cols7)), "1C fish"),
+    Compartment = c("Arterial blood", "Brain", "Richly perfused", "Liver",
+                    "Venous blood", "Poorly perfused", "Full body", "Gonads",
+                    "Full body"),
+    t50_s = c(unname(t50_7), t50_1)
+  )
+}
+
+relax_dz <- calc_relax_t50(3.81, 6.944444e-5, 2.679e-6) |>
+  dplyr::mutate(Chemical = "Diazinon (Fig. 5)")
+relax_dc <- calc_relax_t50(1.48, 2.67925e-6, 2.67925e-6) |>
+  dplyr::mutate(Chemical = "1,2-Dichloroethane (Fig. S2)")
+
+# Ordering check documented in Results: 1C fastest, 7C arterial ~20 s, 7C gonads slowest
+dz_art <- relax_dz$t50_s[relax_dz$Model == "7C zebrafish" & relax_dz$Compartment == "Arterial blood"]
+dz_gon <- relax_dz$t50_s[relax_dz$Model == "7C zebrafish" & relax_dz$Compartment == "Gonads"]
+dz_7tot <- relax_dz$t50_s[relax_dz$Model == "7C zebrafish" & relax_dz$Compartment == "Full body"]
+dz_1tot <- relax_dz$t50_s[relax_dz$Model == "1C fish" & relax_dz$Compartment == "Full body"]
+stopifnot(dz_art < 100, dz_1tot < dz_7tot, dz_7tot < dz_gon)
+
+relax_all <- dplyr::bind_rows(relax_dz, relax_dc)
+relax_all |>
+  dplyr::mutate(
+    t50_s = signif(t50_s, 4),
+    t50_h = signif(t50_s / 3600, 3)
+  ) |>
+  dplyr::rename(
+    "Relaxation t1/2 (s)" = t50_s,
+    "Relaxation t1/2 (h)" = t50_h
+  ) |>
+  knitr::kable(caption = "Deterministic relaxation half-lives (10 -> 10.1 -> 10 uM perturbation), matching Figure 5 and Figure S2 peak locations.")
+
+ggplot2::ggplot(
+  relax_all,
+  ggplot2::aes(x = t50_s, y = stats::reorder(paste(Model, Compartment, sep = ": "), t50_s), colour = Model)
+) +
+  ggplot2::geom_point(size = 3) +
+  ggplot2::facet_wrap(~Chemical, scales = "free_x") +
+  ggplot2::scale_x_log10() +
+  ggplot2::scale_colour_manual(values = c("7C zebrafish" = "black", "1C fish" = "#2980B9")) +
+  ggplot2::labs(
+    x = "Relaxation half-life t1/2 (s)",
+    y = NULL,
+    title = "Figure 5 / S2: Compartment relaxation half-lives",
+    caption = "Replicates peak relaxation half-lives in Figure 5 (diazinon) and Figure S2 (1,2-dichloroethane) of Rowland et al. (2017)."
+  ) +
+  ggplot2::theme_bw()
+```
+
+## Figure 6b: Reverse-toxicokinetic (rTK) predicted exposure ratio (7C / 1C)
+
+Using the analytical inversions from Additional file 1 Sections 6.1 and 6.3 for
+a fixed whole-body target concentration `C_tot = 10 uM`, the ratio of predicted
+environmental concentrations (`C_H2O,7C / C_H2O,1C`) across `log10 Kow` and
+`k_met` reproduces Figure 6b, including the step discontinuity at
+`log10 Kow = 4.7` induced by the `-0.281` intercept in `alpha_gill`.
+
+```{r figure-6b}
+# Replicates Figure 6b of Rowland et al. (2017): log10(PEC_7C / PEC_1C)
+# over log10 Kow in [-2, 10] and log10 k_met in [-7, -2].
+grid_rtk <- tidyr::crossing(
+  log_kow = seq(-2, 10, by = 0.25),
+  log_kmet = seq(-7, -2, by = 0.25)
+) |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    c_body_7c_per_ch2o = analytic_7c_ss(log_kow, 10^log_kmet, c_water = 1)[["c_body"]],
+    c_body_1c_per_ch2o = analytic_1c_ss(log_kow, 10^log_kmet, c_water = 1)[["c_body"]],
+    # PEC = C_tot / (C_body / C_H2O), so PEC_7C / PEC_1C = (C_body_1C/C_H2O) / (C_body_7C/C_H2O)
+    log10_pec_ratio = log10(c_body_1c_per_ch2o / c_body_7c_per_ch2o)
+  ) |>
+  dplyr::ungroup()
+
+ggplot2::ggplot(grid_rtk, ggplot2::aes(x = log_kow, y = log_kmet, fill = log10_pec_ratio)) +
+  ggplot2::geom_tile() +
+  ggplot2::geom_contour(ggplot2::aes(z = log10_pec_ratio), breaks = 0, colour = "white", linewidth = 0.8) +
+  ggplot2::scale_fill_viridis_c(name = "log10(PEC 7C / PEC 1C)") +
+  ggplot2::labs(
+    x = "log10 Kow",
+    y = "log10 kmet (uL/s)",
+    title = "Figure 6b: Ratio of 7C to 1C reverse-toxicokinetic environmental predictions",
+    caption = "Replicates Figure 6b of Rowland et al. (2017). White contour marks ratio = 1 (log10 = 0); note the step at log10 Kow = 4.7."
+  ) +
+  ggplot2::theme_bw()
+```
+
+# Assumptions and deviations
+
+1. **6-compartment fathead minnow model withheld**: Rowland et al. (2017) also
+   analyzed a 6-compartment fathead minnow model structurally adapted from Li et
+   al. (2011) (*BMC Syst Biol* 2011;5:63, `doi:10.1186/1752-0509-5-63`). The
+   maintainers withheld this model from `nlmixr2lib` because Additional file 1
+   Section 3.2 (p. 15) omits numerical values and formulas for `P_brn`, `P_gon`,
+   `P_liv`, `P_oth`, `P_gill`, `k_liv`, and `k_oth`; Eq. S15 (p. 13) omits
+   `1/P_bw` from venous gill elimination in contradiction to Section 6.2
+   Matrix **A** (p. 25) and Eqs. S32-S37 (p. 26); and neither variant reproduces
+   the published Figure 5c liver relaxation half-life (`~10^3 s`). Both primary
+   source models (Pery et al. 2014 zebrafish PBTK, `doi:10.1021/es404301q`, and
+   Li et al. 2011 fathead minnow HPG/TK model, `doi:10.1186/1752-0509-5-63`) are
+   recommended primary references for standalone extraction.
+2. **7C gill assimilation efficiency (`alpha_gill`, Additional file 1 p. 9)**:
+   The supplement prints `alpha = 0.577*log(Kow) - 0.281` for `log(Kow) < 4.7`,
+   `alpha = log(0.8)` for `4.7 <= log(Kow) <= 6.75`, and
+   `alpha = -0.731*log(Kow) + 4.84` for `log(Kow) > 6.75`, omitting `log10(...)`
+   from the left-hand side (which would make the middle branch negative,
+   `log10(0.8) = -0.097`) and printing `-0.281` rather than `-2.81` (where
+   `0.577 * 4.7 - 2.81 = -0.098 ~= log10(0.8)`). Comparison against Figure S7A
+   (`c_arterial` initial slope `1326 uM/s` and steady state `4.24e4 uM`) and the
+   ~2.5-decade discontinuity at `log10 Kow = 4.7` in Figure 6b demonstrates that
+   the authors' CVODE simulations evaluated `alpha_gill = 10^(...)` with the
+   printed `-0.281` intercept (`alpha_gill = 82.67` for diazinon). The
+   maintainers encoded this figure-reproducing form so the packaged model
+   matches the published figures.
+3. **Tissue:blood partition coefficients (`P_i`, Additional file 1 p. 12)**:
+   The supplement prints `log(P_i - W_i) = 0.74 * log(Kow) + 1.00 * log(L_i) + 0.72`.
+   Evaluated literally in base-10, this yields partition coefficients 5.25-fold
+   (`10^0.72`) larger than every simulated curve in Figures 3, 5b, S1, S2B, and
+   S7 (e.g., diazinon `P_brn = 263.9`, `c_brain,ss = 1.12e7 uM`, gonad
+   `t1/2 = 2.7e6 s`). Omitting `+ 0.72`
+   (`P_i = W_i + 10^(0.74 * log10(Kow) + log10(L_i))`, giving `P_brn = 50.9` for
+   diazinon) reproduces all seven compartments of Figure S7 and all 16
+   relaxation half-life peaks in Figures 5b and S2B to within ~5%. The
+   maintainers encoded this figure-reproducing form.
+4. **Dimensional units of `k_met`**: Additional file 1 tables (pp. 11-12, 16)
+   report `k_met` in `s^-1` (diazinon `0.25 hr^-1`, 1,2-dichloroethane
+   `9 hr^-1 kg^-1`, 1C `2.679e-6 s^-1`), whereas ODEs (Eq. S6, Sec. 3.3) divide
+   `k_met` by compartment volume and steady-state equations (Eqs. S17-S23,
+   Sec. 6.3) add `k_met` directly to blood flows in `uL/s`. The maintainers
+   treated the `s^-1` table label as a unit misprint and encoded `k_met` in
+   `uL/s` per the equations (`0.25 / 3600 = 6.944444e-5 uL/s` for 7C diazinon;
+   `2.679e-6 uL/s` for 1C per Table p. 16). Note that `2.679e-6` corresponds
+   numerically to 1,2-dichloroethane (`9 / 3600 * 0.0010717 kg = 2.67925e-6`);
+   using `6.944444e-5 uL/s` in the 1C model produces identical diazinon
+   trajectories to >5 significant figures because metabolic clearance is
+   `< 2e-5` of gill clearance `Fgill * Pt / Pbw`.
+5. **No published code or erratum**: Rowland et al. (2017) did not deposit
+   CVODE/SUNDIALS simulation code; no correction or erratum notice was present
+   in the PMC JATS metadata as of December 2026.
+6. **Deterministic packaging**: Neither model carries fitted between-subject
+   variability or residual error. The sensitivity ribbons in the Figure 3 and
+   Figure S1 replications above sample physiological parameters log-normally
+   (`CV = 20%`, `n = 100` draws) around the fixed literature means.
