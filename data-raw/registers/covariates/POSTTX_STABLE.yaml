@@ -1,0 +1,33 @@
+names:
+- POSTTX_STABLE
+type: binary
+scope: specific
+units: (binary)
+description: Binary post-transplant stage indicator for cohorts sampled at two separated
+  stages after transplantation. 1 = stable post-transplant state (sampled years after
+  transplantation); 0 = early post-transplant stage (sampled within the first week
+  or so after transplantation). Constant per subject in a cohort that samples each
+  patient at one stage.
+reference_category: 0 (early post-transplant stage).
+source_aliases:
+- alias: Stage
+  note: '`Stage` -- used in `Wang_2022_mycophenolic_acid.R` (Methods: "posttransplant
+    stages (the early stage as 0 and the stable stage as 1)"; Table 3 coefficients
+    `dCLdStage`, `dVdStage`). Same orientation, no value transformation.'
+  from: bullet
+example_models: Wang_2022_mycophenolic_acid.R
+notes: 'Use this canonical when the source paper itself codes the stage as a binary
+  column and the cohort contains only the two separated stages, so no day-count threshold
+  between them is stated or identifiable. Do NOT derive it from `POD` with a maintainer-chosen
+  cutoff: in Wang 2022 every patient was sampled either within the first week (4.88
+  +/- 1.01 days) or at least 5 years (2499.94 +/- 467.26 days) after transplantation,
+  and any threshold between 8 days and 5 years would be invented. When a source states
+  its own threshold on a day count (e.g. `Barau_2012_mycophenolic_acid.R`, which dichotomises
+  `POD <= 180` inside `model()`), keep `POD` as the input column and derive the indicator
+  in `model()` instead. Distinct from `POSTTX_DAY1` (first 24 hours only, time-varying)
+  and `POD` (continuous days since transplantation). The stage is a composite of everything
+  that changes between the first week and the stable state -- corticosteroid dose,
+  proton-pump-inhibitor co-medication, renal function, haemoglobin and albumin in
+  Wang 2022 -- so the coefficient is not attributable to any single mechanism.'
+gloss: canonical for stable-versus-early post-transplant stage indicator
+section: Surgical history / disease state

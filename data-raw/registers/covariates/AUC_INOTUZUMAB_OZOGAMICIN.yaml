@@ -1,0 +1,28 @@
+names:
+- AUC_INOTUZUMAB_OZOGAMICIN
+type: continuous
+scope: specific
+units: ug*h/mL
+description: Per-subject, time-fixed model-predicted cumulative area under the inotuzumab
+  ozogamicin concentration-time curve over the first cycle of treatment (cAUCP1),
+  used as the exposure regressor in exposure-safety analyses of veno-occlusive disease
+  / sinusoidal obstruction syndrome (VOD/SOS). Derived from individual empirical-Bayes
+  PK parameters of the upstream Garrett 2019 population PK model (`modellib('Garrett_2019_inotuzumab')`).
+source_aliases:
+- alias: cAUCP1
+  note: '`cAUCP1`, `Log(cAUCP1)` -- Chen 2021 Methods, Table 3, and Figure 1c (where
+    the axis label prints `10^3 ng/mL`, omitting `*h`; the numeric scale 0-60 is 10^3
+    ng*h/mL = ug*h/mL).'
+  from: bullet
+example_models: Chen_2021_inotuzumabOzogamicin_vod_sos.R
+notes: 'Reference: enters on the natural-log scale (`log(AUC_INOTUZUMAB_OZOGAMICIN)`)
+  and uncentred. Observed range in Chen 2021 Figure 1c spans approximately 0 to 60
+  ug*h/mL (= 10^3 ng*h/mL); Garrett 2019 predicts a typical cycle-1 cumulative AUC
+  of ~16.9 ug*h/mL (16,883 ng*h/mL over 21 days) for the labeled 1.8 mg/m^2/cycle
+  regimen in adults with R/R ALL. Specific scope because the column is tied to inotuzumab
+  ozogamicin and the first treatment cycle; follows the full-INN `AUC_<DRUG>` family
+  (`AUC_MOSUNETUZUMAB`, `AUC_EPCORITAMAB`, ...). Supply in `ug*h/mL` (= `10^3 ng*h/mL`),
+  NOT `ng*h/mL` (which would shift `log(AUC)` by `+6.91` and severely over-predict
+  VOD/SOS risk).'
+gloss: canonical for Cycle 1 cumulative plasma AUC of inotuzumab ozogamicin
+section: Drug exposure metrics

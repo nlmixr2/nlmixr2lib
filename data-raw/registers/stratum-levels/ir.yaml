@@ -1,0 +1,19 @@
+names:
+- ir
+- sr
+type_qualifier: formulation
+role: Subgroup of an absorption or transit parameter estimated separately for immediate-release
+  (`ir`) and sustained-release (`sr`) oral formulations inside one model.
+source_aliases:
+- alias: IR
+  note: '`IR`, `SR`.'
+  from: header
+- alias: SR
+  note: '`IR`, `SR`.'
+  from: header
+example_models:
+- Strydom_2024_tbi223_combination.R
+- Strydom_2024_tbi223_monotherapy.R
+notes: Ratified 2026-12-19. Every formulation level carries its suffix symmetrically.
+gloss: formulation stratum levels
+section: Stratum-suffixed parameters

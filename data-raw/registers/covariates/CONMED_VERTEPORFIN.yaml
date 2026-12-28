@@ -1,0 +1,28 @@
+names:
+- CONMED_VERTEPORFIN
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject received one or more concomitant verteporfin photodynamic-therapy
+  (PDT) procedures during the ranibizumab treatment period; 0 = no concomitant PDT.
+  Time-fixed per subject in Xu 2013 (`All covariates adopted their values measured
+  at baseline`). Verteporfin (Visudyne) is a benzoporphyrin-derivative photosensitizer
+  activated by non-thermal 689 nm laser to induce localized choroidal vessel occlusion
+  in neovascular age-related macular degeneration; the PDT procedure is administered
+  7 days before ranibizumab in the FOCUS combination protocol.
+reference_category: 0 (no concomitant verteporfin PDT).
+source_aliases:
+- alias: PDT
+  note: '`PDT` -- used in `Xu_2013_ranibizumab.R` (Xu 2013 Fig 1 lists "concomitant
+    PDT therapy" as a screened covariate; "Specifically in this case, PDT is verteporfin
+    for injection.").'
+  from: bullet
+example_models: Xu_2013_ranibizumab.R
+notes: Member of the `CONMED_<INN>` binary concomitant-medication family. Verteporfin
+  PDT is the specific PDT modality in the Xu 2013 AMD analysis, so the INN-specific
+  canonical name is used rather than a generic `CONMED_PDT`. Xu 2013 attributes the
+  slower vitreous elimination in PDT-treated subjects to `vessel occlusion and soft
+  tissue scarring` reducing choroidal drainage of ranibizumab from the vitreous humor.
+gloss: canonical for concomitant verteporfin photodynamic therapy (PDT) coadministration
+  indicator
+section: Concomitant / prior medication

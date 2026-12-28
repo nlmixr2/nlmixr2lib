@@ -52,7 +52,7 @@ The per-parameter origin is recorded as an in-file comment next to each `ini()` 
 | Eq. 5 (steady-state [S]_UA) | n/a (definition)            | Aksenov 2018, p. 4, Eq. 5; used as initial condition `serum(0)`                 |
 | Eq. 9 (XOI inhibition)      | n/a (structural)            | Aksenov 2018, p. 4, Eq. 9                                                       |
 | Eq. 10 (uricosuric effect)  | n/a (structural)            | Aksenov 2018, p. 4, Eq. 10                                                      |
-| `cl_i`                      | 0.27 L/h                    | Aksenov 2018, Table 1                                                           |
+| `cl_intestine`                      | 0.27 L/h                    | Aksenov 2018, Table 1                                                           |
 | `v_ua`                      | 19 L                        | Aksenov 2018, Table 1                                                           |
 | `kp0`                       | 50.5 mg/h                   | Aksenov 2018, Appendix 2 Table 2 (typical 75-kg adult)                          |
 | `fe0`                       | 0.07                        | Aksenov 2018, Appendix 2 Table 2                                                |
@@ -74,7 +74,7 @@ Dimensional analysis is mandatory for endogenous / mechanistic models. The table
 | Term                                       | Units         | Calculation                                                |
 |--------------------------------------------|---------------|------------------------------------------------------------|
 | `kp`                                       | mg/h          | `kp0` (mg/h) x dimensionless production-inhibition factor  |
-| `cl_i * sua_mgL`                           | mg/h          | (L/h) x (mg/L) = mg/h                                      |
+| `cl_intestine * sua_mgL`                           | mg/h          | (L/h) x (mg/L) = mg/h                                      |
 | `gfr_lh * fe * sua_mgL`                    | mg/h          | (L/h) x (dimensionless) x (mg/L) = mg/h                    |
 | **Right-hand-side sum** for `d/dt(serum)`  | **mg/h**      | matches state units mg / time units h -> consistent        |
 | `gfr_lh * fe * sua_mgL`                    | mg/h          | same renal flux, integrated to give cumulative urinary UA  |
@@ -93,7 +93,7 @@ mod_typ <- rxode2::zeroRe(mod)
 
 # Steady-state check (no drug)
 
-With no drug intervention the model should hold the predose serum-UA value indefinitely. This verifies the initial condition `serum(0) <- kp0/(cl_i + gfr_lh * fe0) * v_ua` matches Eq. 5 and that the ODE drives no spurious drift.
+With no drug intervention the model should hold the predose serum-UA value indefinitely. This verifies the initial condition `serum(0) <- kp0/(cl_intestine + gfr_lh * fe0) * v_ua` matches Eq. 5 and that the ODE drives no spurious drift.
 
 ```{r ss-check}
 make_drug_free_events <- function(gfr_mlmin, t_end = 500, dt = 4) {
@@ -148,7 +148,7 @@ For a typical FE0 of 0.07 the model predicts steady-state serum UA decreasing fr
 
 # Mass-balance / flux check at steady state
 
-At the drug-free steady state every flux must cancel. Symbolically, with `[S]_UA,ss = kp0 / (cl_i + gfr_lh * fe0)`:
+At the drug-free steady state every flux must cancel. Symbolically, with `[S]_UA,ss = kp0 / (cl_intestine + gfr_lh * fe0)`:
 
 ```
 production           = kp0
@@ -163,11 +163,11 @@ production - intest. - renal
 Numerically at the typical reference subject (kp0 = 50.5 mg/h, cl_i = 0.27 L/h, GFR = 130 mL/min -> gfr_lh = 7.8 L/h, fe0 = 0.07, V_UA = 19 L):
 
 ```{r mass-balance}
-kp0 <- 50.5; cl_i <- 0.27; v_ua <- 19; fe0 <- 0.07
+kp0 <- 50.5; cl_intestine <- 0.27; v_ua <- 19; fe0 <- 0.07
 gfr_lh <- 130 * 60 / 1000
-sua_mgL <- kp0 / (cl_i + gfr_lh * fe0)
+sua_mgL <- kp0 / (cl_intestine + gfr_lh * fe0)
 prod   <- kp0
-intest <- cl_i * sua_mgL
+intest <- cl_intestine * sua_mgL
 renal  <- gfr_lh * fe0 * sua_mgL
 cat("Steady-state serum UA:", round(sua_mgL, 2), "mg/L =",
     round(sua_mgL / 10, 3), "mg/dL\n")

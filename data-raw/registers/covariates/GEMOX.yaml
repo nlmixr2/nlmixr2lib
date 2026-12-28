@@ -1,0 +1,23 @@
+names:
+- GEMOX
+type: binary
+scope: specific
+units: (binary)
+description: 1 = gemcitabine 30-min IV infusion administered first, immediately followed
+  by oxaliplatin 120-min IV infusion on the same study day; 0 = otherwise (gemcitabine
+  alone or oxaliplatin-then-gemcitabine). Time-fixed per cycle.
+reference_category: 0 = gemcitabine monotherapy when paired with `OXGEM = 0`; the
+  combination-vs-monotherapy reference is encoded jointly with `OXGEM`.
+source_aliases:
+- alias: GEMOX
+  note: '`GEMOX` -- used in `Jiang_2008_gemcitabine.R`.'
+  from: bullet
+example_models: Jiang_2008_gemcitabine.R
+notes: 'Paired with `OXGEM` as the second arm of a 3-level oxaliplatin-coadministration-sequence
+  categorical decomposition (gem-alone / gem-then-ox / ox-then-gem). The two indicators
+  are mutually exclusive: `GEMOX + OXGEM <= 1`. Follows the `NIVO_1Q3W` / `NIVO_3Q2W`
+  decomposition pattern. Scope: specific because the sequence-specific effect is tied
+  to Jiang''s gemcitabine + oxaliplatin study design; promote to general if a second
+  paper retains the same pair of indicators.'
+gloss: canonical for gemcitabine-then-oxaliplatin sequence indicator
+section: Oncology

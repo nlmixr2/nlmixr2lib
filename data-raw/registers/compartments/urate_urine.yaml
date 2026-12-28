@@ -1,0 +1,7 @@
+names:
+- urate_urine
+role: Cumulative urinary urate excretion (mg) integrated from `CLUA` renal-clearance
+  outflow.
+example_models: HillMcManus_2017_febuxostat_lesinurad.R
+gloss: canonical urinary urate excretion
+section: Purine metabolism (Hill-McManus 2017)
