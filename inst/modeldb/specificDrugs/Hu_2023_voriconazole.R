@@ -261,10 +261,9 @@ Hu_2023_voriconazole <- function() {
     # Residual error. Hu 2023 Methods gives the residual model as an additive
     # error on the natural-log scale ("Cobs,ij = ln(Cpred,ij) + epsilon"; the
     # left-hand ln is dropped in the typeset equation but the intended form is
-    # ln(Cobs) = ln(Cpred) + epsilon), which is the proportional error model in
-    # nlmixr2's linear concentration space. Table 2 labels the corresponding row
+    # ln(Cobs) = ln(Cpred) + epsilon), which is lnorm(). Table 2 labels the corresponding row
     # "Proportion residual error (%)" and reports 94.7% for the final model.
-    propSd <- 0.947; label("Proportional residual error (fraction)")  # Hu 2023 Table 2 final model: proportional residual error = 94.7% (RSE 9%; bootstrap median 93.9, 95% CI 74.7-117.0)
+    expSd <- 0.947; label("Residual SD on the log scale (unitless)")  # Hu 2023 Table 2 final model: proportional residual error = 94.7% (RSE 9%; bootstrap median 93.9, 95% CI 74.7-117.0)
   })
 
   model({
@@ -287,6 +286,6 @@ Hu_2023_voriconazole <- function() {
     # Observation. Vc is in L and doses are in mg, so Cc is in mg/L, the unit
     # used for every voriconazole trough concentration reported by Hu 2023.
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

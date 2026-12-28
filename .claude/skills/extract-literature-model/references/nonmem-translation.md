@@ -95,6 +95,10 @@ When the source defines a log-scale weight `W`, match it exactly:
 | `W = b*F` | `Cc ~ lnorm(NA) + prop(propSd)` |
 | `W = b*LOG(F)` (Monolix proportional error with a lognormal observation) | `Cc ~ lnorm(NA) + propT(propSd)` |
 
+- With `pow(addSd, powExp)` the SD grows without limit as the prediction falls
+  to zero, as in the source model. Simulated observations at a zero prediction
+  (pre-dose, or before a lag time) are `Inf` or 0, so leave those rows out of a
+  simulation with residual error.
 - When the paper calls the error both "exponential" and "proportional" and
   gives no equation or code, keep `prop()` and record the conflict in the
   article's errata.
