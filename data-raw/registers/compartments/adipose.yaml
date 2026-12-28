@@ -1,0 +1,6 @@
+names:
+- adipose
+role: Bare adipose tissue compartment.
+example_models: Zhang_2011_nutlin3a.R
+gloss: canonical bare adipose compartment
+section: Paper-specific PD-endpoint output states

@@ -1,0 +1,16 @@
+names:
+- hnk
+role: Total (S+R) hydroxynorketamine (HNK), the hydroxylated metabolite of norketamine,
+  used when the assay does not resolve the enantiomers. Sibling of `nk` (total norketamine)
+  and the complement of the enantiomer-resolved `shnk` / `rhnk`.
+source_aliases:
+- alias: HNK
+  note: '`HNK`, `total HNK` -- Kamp 2020 text and Table 1.'
+  from: header
+example_models: Kamp_2020_ketamine.R
+notes: Distinct from `shnk` (the single S-enantiomer HNK of a stereoselective assay,
+  e.g. Simons 2022). A model of racemic ketamine that measures only total HNK uses
+  `hnk` for the observed output while still carrying `shnk` / `rhnk` internal states
+  if it resolves the formation pathways.
+gloss: canonical racemic / total hydroxynorketamine suffix
+section: Per-paper additions (2026-05-28 naming audit)

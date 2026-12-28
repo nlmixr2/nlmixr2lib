@@ -63,6 +63,7 @@ Spinosa_2026_BITS7201A_mpbpk <- function() {
     "trimer_tight",
     "trimer_lymph"
   )
+  paper_specific_parameters <- c("lvleaky")
 
   compartmentData <- list(
     depot = list(analyte = "BITS7201A", units = "mg", specimen = "administration site", verified = TRUE),
@@ -141,8 +142,8 @@ Spinosa_2026_BITS7201A_mpbpk <- function() {
     # Minimal PBPK physiology (workbook; Cao 2013 second-generation mPBPK values)
     lvleaky <- fixed(log(62.4)); label("Leaky-tissue interstitial volume (mL/kg)") # workbook V_lea = 62.4
     lvtight <- fixed(log(115.9)); label("Tight-tissue interstitial volume (mL/kg)") # workbook V_tig = 115.9
-    lvlymph <- fixed(log(37.14)); label("Lymph volume (mL/kg)") # workbook V_lym = 37.14
-    llymphflow <- fixed(log(41.4288)); label("Total lymph flow (mL/day/kg)") # workbook L_D1 = 41.4288
+    lv_lymph <- fixed(log(37.14)); label("Lymph volume (mL/kg)") # workbook V_lym = 37.14
+    lq_lymph <- fixed(log(41.4288)); label("Total lymph flow (mL/day/kg)") # workbook L_D1 = 41.4288
     flymph_leaky <- fixed(0.65); label("Fraction of lymph flow through leaky tissue (fraction)") # workbook f_lea_D1 = 0.65
     flymph_tight <- fixed(0.35); label("Fraction of lymph flow through tight tissue (fraction)") # workbook f_tig_D1 = 0.35
     sigma_leaky <- fixed(0.7); label("Vascular reflection coefficient, leaky tissue (unitless)") # workbook sig_lea_D1 = 0.7
@@ -172,10 +173,10 @@ Spinosa_2026_BITS7201A_mpbpk <- function() {
     ka <- exp(lka)
     vleaky <- exp(lvleaky)
     vtight <- exp(lvtight)
-    vlymph <- exp(lvlymph)
-    lymphflow <- exp(llymphflow)
-    l_leaky <- flymph_leaky * lymphflow
-    l_tight <- flymph_tight * lymphflow
+    v_lymph <- exp(lv_lymph)
+    q_lymph <- exp(lq_lymph)
+    l_leaky <- flymph_leaky * q_lymph
+    l_tight <- flymph_tight * q_lymph
 
     # Plasma-to-tissue, tissue-to-lymph and lymph-to-plasma first-order rate
     # constants (1/day) in the units of the compartment being left; the
@@ -185,7 +186,7 @@ Spinosa_2026_BITS7201A_mpbpk <- function() {
     k_c_tight <- l_tight * (1 - sigma_tight) / vc
     k_leaky_l <- l_leaky * (1 - sigma_l) / vleaky
     k_tight_l <- l_tight * (1 - sigma_l) / vtight
-    k_l_c <- lymphflow / vlymph
+    k_l_c <- q_lymph / v_lymph
     kel <- cl / vc
 
     kdeg_il13 <- log(2) / thalf_il13
@@ -223,10 +224,10 @@ Spinosa_2026_BITS7201A_mpbpk <- function() {
     # Free drug
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot * conv - kel * central - (k_c_leaky + k_c_tight) * central +
-      k_l_c * vlymph / vc * lymph - b13_c - b17_c
+      k_l_c * v_lymph / vc * lymph - b13_c - b17_c
     d/dt(leaky) <- k_c_leaky * vc / vleaky * central - k_leaky_l * leaky - b13_lk - b17_lk
     d/dt(tight) <- k_c_tight * vc / vtight * central - k_tight_l * tight - b13_tt - b17_tt
-    d/dt(lymph) <- k_leaky_l * vleaky / vlymph * leaky + k_tight_l * vtight / vlymph * tight - k_l_c * lymph
+    d/dt(lymph) <- k_leaky_l * vleaky / v_lymph * leaky + k_tight_l * vtight / v_lymph * tight - k_l_c * lymph
 
     # Free cytokines (no trafficking of free cytokine)
     d/dt(il13_central) <- ksyn_il13 - kdeg_il13 * il13_central - b13_c - b17to13_c
@@ -239,31 +240,31 @@ Spinosa_2026_BITS7201A_mpbpk <- function() {
     # Drug-cytokine complexes: cleared from plasma at the free-drug clearance
     # and trafficking at the free-drug rates
     d/dt(drug_il13_central) <- b13_c - b13to17_c - kel * drug_il13_central -
-      (k_c_leaky + k_c_tight) * drug_il13_central + k_l_c * vlymph / vc * drug_il13_lymph
+      (k_c_leaky + k_c_tight) * drug_il13_central + k_l_c * v_lymph / vc * drug_il13_lymph
     d/dt(drug_il13_leaky) <- b13_lk - b13to17_lk + k_c_leaky * vc / vleaky * drug_il13_central -
       k_leaky_l * drug_il13_leaky
     d/dt(drug_il13_tight) <- b13_tt - b13to17_tt + k_c_tight * vc / vtight * drug_il13_central -
       k_tight_l * drug_il13_tight
-    d/dt(drug_il13_lymph) <- k_leaky_l * vleaky / vlymph * drug_il13_leaky +
-      k_tight_l * vtight / vlymph * drug_il13_tight - k_l_c * drug_il13_lymph
+    d/dt(drug_il13_lymph) <- k_leaky_l * vleaky / v_lymph * drug_il13_leaky +
+      k_tight_l * vtight / v_lymph * drug_il13_tight - k_l_c * drug_il13_lymph
 
     d/dt(drug_il17_central) <- b17_c - b17to13_c - kel * drug_il17_central -
-      (k_c_leaky + k_c_tight) * drug_il17_central + k_l_c * vlymph / vc * drug_il17_lymph
+      (k_c_leaky + k_c_tight) * drug_il17_central + k_l_c * v_lymph / vc * drug_il17_lymph
     d/dt(drug_il17_leaky) <- b17_lk - b17to13_lk + k_c_leaky * vc / vleaky * drug_il17_central -
       k_leaky_l * drug_il17_leaky
     d/dt(drug_il17_tight) <- b17_tt - b17to13_tt + k_c_tight * vc / vtight * drug_il17_central -
       k_tight_l * drug_il17_tight
-    d/dt(drug_il17_lymph) <- k_leaky_l * vleaky / vlymph * drug_il17_leaky +
-      k_tight_l * vtight / vlymph * drug_il17_tight - k_l_c * drug_il17_lymph
+    d/dt(drug_il17_lymph) <- k_leaky_l * vleaky / v_lymph * drug_il17_leaky +
+      k_tight_l * vtight / v_lymph * drug_il17_tight - k_l_c * drug_il17_lymph
 
     d/dt(trimer_central) <- b17to13_c + b13to17_c - kel * trimer_central -
-      (k_c_leaky + k_c_tight) * trimer_central + k_l_c * vlymph / vc * trimer_lymph
+      (k_c_leaky + k_c_tight) * trimer_central + k_l_c * v_lymph / vc * trimer_lymph
     d/dt(trimer_leaky) <- b17to13_lk + b13to17_lk + k_c_leaky * vc / vleaky * trimer_central -
       k_leaky_l * trimer_leaky
     d/dt(trimer_tight) <- b17to13_tt + b13to17_tt + k_c_tight * vc / vtight * trimer_central -
       k_tight_l * trimer_tight
-    d/dt(trimer_lymph) <- k_leaky_l * vleaky / vlymph * trimer_leaky +
-      k_tight_l * vtight / vlymph * trimer_tight - k_l_c * trimer_lymph
+    d/dt(trimer_lymph) <- k_leaky_l * vleaky / v_lymph * trimer_leaky +
+      k_tight_l * vtight / v_lymph * trimer_tight - k_l_c * trimer_lymph
 
     f(depot) <- exp(lfdepot)
     f(central) <- conv

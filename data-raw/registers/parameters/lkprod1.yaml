@@ -1,0 +1,17 @@
+names:
+- lkprod1
+- lkprod2
+- lkreduc
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  lkprod1: log-transformed basal normal-tissue biomarker production rate of a tumour-biomarker
+    model.
+  lkprod2: log-transformed tumour-driven biomarker production rate of a tumour-biomarker
+    model.
+  lkreduc: log-transformed first-order tumour reduction rate constant.
+example_models:
+- Carrot_2025_ovarianCancer_ca125_tgi.R
+- Wilbaux_2014_ovarianCancer_ca125.R
+gloss: canonical parameters shared by the Carrot 2025 and Wilbaux 2014 models
+section: Parameters shared within one model lineage

@@ -1,0 +1,24 @@
+names:
+- lka_fastabs
+- ka_fastabs
+type: log-transformed-pk
+role: 'First-order absorption rate constant (1 / time) of the fast-absorption class
+  of a two-class mixture on `ka`, selected per subject by the latent-class covariate
+  `MIX_FAST_ABS`: `ka <- exp(lka + etalka) * (1 - MIX_FAST_ABS) + exp(lka_fastabs)
+  * MIX_FAST_ABS`. The slow (reference) class keeps the bare `lka` and its IIV. Bare
+  form inside `model()` is `ka_fastabs`.'
+source_aliases:
+- alias: ka
+  note: '`ka` of the fast absorption population -- Kruizinga 2022 Results 3.1 ("the
+    fast absorption population had a fixed ka of 100/h"); not tabulated in Table 2
+    because it is fixed.'
+  from: bullet
+example_models: Kruizinga_2022_clonazepam.R
+notes: 'NOT a member of the parallel two-route `lka_fast` / `lka_slow` pair: there
+  every subject absorbs through both routes at once, whereas under a mixture each
+  subject absorbs through one rate only. The suffix mirrors the `MIX_FAST_ABS` indicator
+  so the two are read together. Ratified by the maintainers alongside the Kruizinga
+  2022 clonazepam extraction.'
+gloss: canonical log-transformed absorption rate constant of the fast class of a MIXTURE
+  on ka
+section: Bare structural PK parameters

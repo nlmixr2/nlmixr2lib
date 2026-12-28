@@ -1,0 +1,27 @@
+names:
+- SNP_SLCO1B1_RS2306283_HOM
+type: binary
+scope: general
+units: (binary)
+description: 'Binary genotype indicator for the *SLCO1B1* (OATP1B1 hepatic uptake
+  transporter) c.388A>G polymorphism (rs2306283, N130D / p.Asn130Asp): 1 = subject
+  carries the homozygous-variant (388G/G) genotype; 0 = otherwise (the paired `SNP_SLCO1B1_RS2306283_HET`
+  flags the other variant stratum). Time-fixed per subject (germline genotype).'
+reference_category: 0 (wild-type homozygote, when paired with `SNP_SLCO1B1_RS2306283_HET`
+  = 0).
+source_aliases:
+- alias: RS2306283
+  note: '`RS2306283` / `RS230` (1 = G/G, 2 = A/G, 3 = A/A; derive HET = (RS2306283
+    == 2), HOM = (RS2306283 == 1)) -- Wang 2019 Abstract and Section 3.3.'
+  from: bullet
+example_models:
+- Toshimoto_2017_irinotecan_pbpk.R
+- Wang_2019_methotrexate.R
+- Scholl_2018_egc.R
+- Schulte_2021_methotrexate.R
+- Schulte_2021_methotrexate_rs2306283.R
+notes: Companion to `SNP_SLCO1B1_RS2306283_HET`; see that entry's Notes, in particular
+  that this variant INCREASES rather than decreases OATP1B1 activity (221 percent
+  of wild type).
+gloss: canonical for SLCO1B1 c.388A>G homozygous-variant (388G/G) indicator
+section: Pharmacogenomic SNPs

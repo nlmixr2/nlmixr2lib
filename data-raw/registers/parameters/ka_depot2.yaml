@@ -1,0 +1,11 @@
+names:
+- ka_depot2
+type: bare-pk
+role: Bare counterpart of `lka_depot2`.
+source_aliases:
+- alias: ka2
+  note: '`ka2` (Yoshida 2024).'
+  from: header
+example_models: Yoshida_2024_fazpilodemab.R
+gloss: canonical bare absorption rate constant out of a second, parallel depot
+section: Bare structural PK parameters
