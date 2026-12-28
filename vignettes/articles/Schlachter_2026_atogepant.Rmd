@@ -109,20 +109,20 @@ refers to the unnumbered display equations printed in Section 3.1 of the paper.
 | `fzo` (Fk0) | 0.693 | Table 2, "Fraction zero-order absorption" (RSE 2.9%) |
 | `lfdepot` (Frel at 60 mg) | 1 (fixed) | Sect. 3.1 Frel Eq.; Frel is purely relative, anchored at the 60 mg reference |
 | `bpr` | 0.573 | Table 2, "Blood-plasma ratio" (RSE 2%) |
-| `e_dis_healthy_cl` | 0.3161 | **Derived** from the two Table 2 typical values: 22.9 / 17.4 - 1 |
-| `e_hepimp_sev_cl` | -0.366 | Table 2, "Effect of severe hepatic impairment on CL/F"; Sect. 3.1 CL/F Eq. |
-| `e_conmed_itraconazole_cl` | -0.662 | Table 2, "Itraconazole effect on CL/F"; Sect. 3.1 CL/F Eq. |
-| `e_conmed_quinidine_cl` | -0.285 | Table 2, "Quinidine effect on CL/F"; Sect. 3.1 CL/F Eq. |
-| `e_conmed_rifampicin_sd_cl` | -0.128 | Table 2, "Rifampin effect on CL/F after first dose" |
-| `e_conmed_rifampicin_md_cl` | 0.818 | Table 2, "Rifampin effect on CL/F following multiple doses" |
-| `e_wt_vc` | 0.411 | Table 2, "Exponential weight effect on V1/F"; Sect. 3.1 V1/F Eq. (76.8 kg reference) |
-| `e_dose_atogepant_mg_fdepot` | 0.119 | Table 2, "Exponential dose effect on Frel"; Sect. 3.1 Frel Eq. (60 mg reference) |
-| `e_conmed_itraconazole_fdepot` | 0.949 | Table 2, "Itraconazole effect on Frel" |
-| `e_conmed_rifampicin_sd_fdepot` | 1.42 | Table 2, "Rifampin effect on Frel after first dose" |
-| `e_conmed_rifampicin_md_fdepot` | -0.248 | Table 2, "Rifampin effect on Frel following multiple doses" |
-| `e_fed_highfat_tlag` | 0.672 | Table 2, "Food effect on ALAG"; Sect. 3.1 ALAG Eq. |
-| `e_dose_atogepant_mg_d1` | 0.199 | Table 2 (labelled "on ka"); Sect. 3.1 Tk0 Eq. applies it to Tk0 |
-| `e_form_atogepant_earlytab_d1` | -0.353 | Table 2 (labelled "on ka"); Sect. 3.1 Tk0 Eq. applies it to Tk0 |
+| `cov_dis_healthy_cl` | 0.3161 | **Derived** from the two Table 2 typical values: 22.9 / 17.4 - 1 |
+| `cov_hepimp_sev_cl` | -0.366 | Table 2, "Effect of severe hepatic impairment on CL/F"; Sect. 3.1 CL/F Eq. |
+| `cov_conmed_itraconazole_cl` | -0.662 | Table 2, "Itraconazole effect on CL/F"; Sect. 3.1 CL/F Eq. |
+| `cov_conmed_quinidine_cl` | -0.285 | Table 2, "Quinidine effect on CL/F"; Sect. 3.1 CL/F Eq. |
+| `cov_conmed_rifampicin_sd_cl` | -0.128 | Table 2, "Rifampin effect on CL/F after first dose" |
+| `cov_conmed_rifampicin_md_cl` | 0.818 | Table 2, "Rifampin effect on CL/F following multiple doses" |
+| `cov_wt_vc` | 0.411 | Table 2, "Exponential weight effect on V1/F"; Sect. 3.1 V1/F Eq. (76.8 kg reference) |
+| `cov_dose_atogepant_mg_fdepot` | 0.119 | Table 2, "Exponential dose effect on Frel"; Sect. 3.1 Frel Eq. (60 mg reference) |
+| `cov_conmed_itraconazole_fdepot` | 0.949 | Table 2, "Itraconazole effect on Frel" |
+| `cov_conmed_rifampicin_sd_fdepot` | 1.42 | Table 2, "Rifampin effect on Frel after first dose" |
+| `cov_conmed_rifampicin_md_fdepot` | -0.248 | Table 2, "Rifampin effect on Frel following multiple doses" |
+| `cov_fed_highfat_tlag` | 0.672 | Table 2, "Food effect on ALAG"; Sect. 3.1 ALAG Eq. |
+| `cov_dose_atogepant_mg_d1` | 0.199 | Table 2 (labelled "on ka"); Sect. 3.1 Tk0 Eq. applies it to Tk0 |
+| `cov_form_atogepant_earlytab_d1` | -0.353 | Table 2 (labelled "on ka"); Sect. 3.1 Tk0 Eq. applies it to Tk0 |
 | `etalcl` | 0.0243 | Table 2, "omega2 CL/F"; sqrt = 15.6% CV, matching Sect. 3.1 |
 | `etald1` | 0.163 | Table 2, "omega2 tk0"; sqrt = 40.4% CV |
 | `etalfdepot` | 0.234 | Table 2, "omega2 Frel"; sqrt = 48.4% CV |
@@ -151,17 +151,17 @@ fzo_ref <- th[["fzo"]]
 ka_derived <- fzo_ref / (tk0_ref * (1 - fzo_ref))
 
 # Frel ratio between the 60 mg and 10 mg doses, Sect. 3.1 / Discussion.
-frel_ratio_60_10 <- (60 / 60)^th[["e_dose_atogepant_mg_fdepot"]] /
-  (10 / 60)^th[["e_dose_atogepant_mg_fdepot"]]
+frel_ratio_60_10 <- (60 / 60)^th[["cov_dose_atogepant_mg_fdepot"]] /
+  (10 / 60)^th[["cov_dose_atogepant_mg_fdepot"]]
 
 # Lag time after a high-fat meal, Sect. 3.1.
-alag_fed <- exp(th[["ltlag"]]) * (1 + th[["e_fed_highfat_tlag"]])
+alag_fed <- exp(th[["ltlag"]]) * (1 + th[["cov_fed_highfat_tlag"]])
 
 # Tk0 shortening for the early phase 1 tablet, Sect. 3.1.
-tk0_pct_shorter <- -100 * th[["e_form_atogepant_earlytab_d1"]]
+tk0_pct_shorter <- -100 * th[["cov_form_atogepant_earlytab_d1"]]
 
 # Healthy-participant clearance recovered from the patient typical value.
-cl_healthy <- exp(th[["lcl"]]) * (1 + th[["e_dis_healthy_cl"]])
+cl_healthy <- exp(th[["lcl"]]) * (1 + th[["cov_dis_healthy_cl"]])
 
 structural <- tibble::tribble(
   ~Quantity,                                  ~Published, ~Model,
@@ -266,7 +266,7 @@ trap_auc <- function(time, conc) {
 sd_grid <- sort(unique(c(seq(0, 24, by = 0.02), seq(24, 504, by = 0.5))))
 mb <- lapply(c(10, 30, 60), function(d) {
   s <- solve_typical(d, sd_grid)
-  frel <- (d / 60)^ui$theta[["e_dose_atogepant_mg_fdepot"]]
+  frel <- (d / 60)^ui$theta[["cov_dose_atogepant_mg_fdepot"]]
   tibble::tibble(
     Dose = paste(d, "mg"),
     `AUC from ODE (ng*h/mL)` = trap_auc(s$time, s$Cc),
@@ -676,7 +676,7 @@ stopifnot(
 
 ## Implementation choices
 
-* **`e_dis_healthy_cl = 0.3161` is derived, not printed.** Table 2 reports the
+* **`cov_dis_healthy_cl = 0.3161` is derived, not printed.** Table 2 reports the
   two apparent-clearance typical values separately (17.4 L/h in patients, 22.9
   L/h in healthy participants) rather than a ratio. The patient value is the
   model's typical value because Section 2.3.1 states the typical value is

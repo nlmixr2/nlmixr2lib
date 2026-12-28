@@ -91,9 +91,9 @@ both in-file next to each `ini()` entry and in the consolidated table below.
 | `Wang_2022_ustekinumab` | `lvp` (L) | `log(0.748)` | Table 2 p. 329 'V in the peripheral compartment (L)' = 0.748 (RSE 23.7%) |
 | `Wang_2022_ustekinumab` | `lq` (L/day) | `log(0.0426)` | Table 2 p. 329 'Inter-compartmental clearance (L/day)' = 0.0426 (RSE 45.3%) |
 | `Wang_2022_ustekinumab` | `lcl` (L/day) | `log(0.235)` | Table 2 p. 329 'Clearance (L/day)' = 0.235 (RSE 5.4%) |
-| `Wang_2022_ustekinumab` | `e_wt_cl_q` (unitless) | `fixed(0.75)` | Section 3.2.1, Equation 1 p. 326, Table 2 p. 329 (ref WT = 65.27 kg) |
-| `Wang_2022_ustekinumab` | `e_wt_vc_vp` (unitless) | `fixed(1)` | Section 3.2.1, Table 2 p. 329 (ref WT = 65.27 kg) |
-| `Wang_2022_ustekinumab` | `e_alb_cl` (unitless) | `-1.21` | Equation 1 p. 326, Table 2 p. 329 'Albumin on clearance' = -1.21 (RSE 17.4%; ref ALB = 42.65 g/L) |
+| `Wang_2022_ustekinumab` | `cov_wt_cl_q` (unitless) | `fixed(0.75)` | Section 3.2.1, Equation 1 p. 326, Table 2 p. 329 (ref WT = 65.27 kg) |
+| `Wang_2022_ustekinumab` | `cov_wt_vc_vp` (unitless) | `fixed(1)` | Section 3.2.1, Table 2 p. 329 (ref WT = 65.27 kg) |
+| `Wang_2022_ustekinumab` | `cov_alb_cl` (unitless) | `-1.21` | Equation 1 p. 326, Table 2 p. 329 'Albumin on clearance' = -1.21 (RSE 17.4%; ref ALB = 42.65 g/L) |
 | `Wang_2022_ustekinumab` | `etalfdepot` (variance) | `0.130267` | Table 2 p. 329 'IIV of F (%)' = 37.3%; `log(0.373^2 + 1)` |
 | `Wang_2022_ustekinumab` | `etalcl` (variance) | `0.092894` | Table 2 p. 329 'IIV of CL (%)' = 31.2%; `log(0.312^2 + 1)` |
 | `Wang_2022_ustekinumab` | `addSd` (ug/mL) | `0.272` | Table 2 p. 329 'Additive residual error (mg/L)' = 0.272 (1 mg/L = 1 ug/mL) |

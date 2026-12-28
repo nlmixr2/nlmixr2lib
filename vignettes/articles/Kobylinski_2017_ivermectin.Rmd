@@ -72,8 +72,8 @@ below collects all structural equations and parameter values in one place.
 | `lvc` (`Vc/F`) | `log(115)` (`115 L` at 55 kg) | Table 1, row `VC/F (l)` = `115` (RSE 4.38%, 95% CI 106-125) |
 | `lq` (`Q/F`) | `log(16.2)` (`16.2 L/h` at 55 kg) | Table 1, row `Q/F (l/h)` = `16.2` (RSE 5.34%, 95% CI 14.7-18.1) |
 | `lvp` (`Vp/F`) | `log(157)` (`157 L` at 55 kg) | Table 1, row `VP/F (l)` = `157` (RSE 6.59%, 95% CI 139-178) |
-| `e_wt_cl_q` | `fixed(0.75)` | Methods ("Pharmacokinetic modelling"): clearances scaled as `(WT / 55)^0.75` |
-| `e_wt_vc_vp` | `fixed(1)` | Methods ("Pharmacokinetic modelling"): volumes scaled as `(WT / 55)^1` |
+| `cov_wt_cl_q` | `fixed(0.75)` | Methods ("Pharmacokinetic modelling"): clearances scaled as `(WT / 55)^0.75` |
+| `cov_wt_vc_vp` | `fixed(1)` | Methods ("Pharmacokinetic modelling"): volumes scaled as `(WT / 55)^1` |
 | `etalfdepot` (IIV `F`) | `log(1 + 0.107^2) = 0.01138` | Table 1, `F` IIV = `10.7 %CV` (RSE 42.9%, 95% CI 4.82-14.1); footnote a |
 | `etalmtt` (IIV `MTT`) | `log(1 + 0.561^2) = 0.2736` | Table 1, `MTT` IIV = `56.1 %CV` (RSE 36.2%, 95% CI 31.9-77.4); footnote a |
 | `etalcl` (IIV `CL/F`) | `log(1 + 0.231^2) = 0.05199` | Table 1, `CL/F` IIV = `23.1 %CV` (RSE 25.2%, 95% CI 15.3-27.5); footnote a |

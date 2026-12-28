@@ -103,9 +103,9 @@ for the reason set out immediately below the table.
 | `lvc` (V1/F) | 119 L | Table 1, V1/F (%SEE 4.12) |
 | `lq` (Q) | 2.4 L/h | Table 1, Q (%SEE 9.17) |
 | `lvp` (V2/F) | 46.8 L | Table 1, V2/F (%SEE 14.7) |
-| `e_wt_cl_q` | 0.75 (fixed) | Table 1, "Allometric scaling CL" = 0.75 (FIX); footnotes b, d |
-| `e_wt_vc_vp` | 1 (fixed) | Table 1, "Allometric scaling V" = 1 (FIX); footnotes c, e |
-| `e_dcrcl_cl_renal` | 0.00778 | Table 1, "Covariate for change in eGFR on CLr/F" (%SEE 42.5) |
+| `cov_wt_cl_q` | 0.75 (fixed) | Table 1, "Allometric scaling CL" = 0.75 (FIX); footnotes b, d |
+| `cov_wt_vc_vp` | 1 (fixed) | Table 1, "Allometric scaling V" = 1 (FIX); footnotes c, e |
+| `cov_dcrcl_cl_renal` | 0.00778 | Table 1, "Covariate for change in eGFR on CLr/F" (%SEE 42.5) |
 | `etald1` variance | 1.30 | ESM Table S2, D1 Estimate (RSE 13.9) |
 | `etalcl_nonrenal` variance | 0.313 | ESM Table S2, CLnr Estimate (RSE 4.54) |
 | `etalcl_renal` variance | 0.358 | ESM Table S2, CLr Estimate (RSE 16.5) |

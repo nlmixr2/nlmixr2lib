@@ -94,9 +94,9 @@ scale and $\kappa$ on the log scale relative to 150 mg/day.
 | $\alpha_R$ | `lalpha_r` = log(40), fixed | Table S6; Methods |
 | $\rho$ | `lrho` = log(8.18) /day, fixed | Table S6; Methods |
 | $\mu$ | `lmu` = log(1) /day, fixed | Table S6; Methods |
-| $\varepsilon_\alpha$ 150 / 300 / 600 mg/day | `logiteps_alpha` = logit(0.882); `e_dose_bemnifosbuvir_mgd300_eps_alpha` = logit(0.988) - logit(0.882); `e_dose_bemnifosbuvir_mgd600_eps_alpha` = logit(0.995) - logit(0.882) | Table S6; Table 2 and Table S4 (model 42) |
+| $\varepsilon_\alpha$ 150 / 300 / 600 mg/day | `logiteps_alpha` = logit(0.882); `cov_dose_bemnifosbuvir_mgd300_eps_alpha` = logit(0.988) - logit(0.882); `cov_dose_bemnifosbuvir_mgd600_eps_alpha` = logit(0.995) - logit(0.882) | Table S6; Table 2 and Table S4 (model 42) |
 | $\varepsilon_s$ (all doses) | `logiteps_s` = logit(0.949) | Table S6; Table 2; Table S4 |
-| $\kappa$ 150 / 300 / 600 mg/day | `lkappa` = log(1.050); `e_dose_bemnifosbuvir_mgd300_kappa` = log(1.488) - log(1.050); `e_dose_bemnifosbuvir_mgd600_kappa` = log(2.689) - log(1.050) | Table S6; Table 2; Table S4 |
+| $\kappa$ 150 / 300 / 600 mg/day | `lkappa` = log(1.050); `cov_dose_bemnifosbuvir_mgd300_kappa` = log(1.488) - log(1.050); `cov_dose_bemnifosbuvir_mgd600_kappa` = log(2.689) - log(1.050) | Table S6; Table 2; Table S4 |
 | $\gamma$ | `gamma_rc` = 0, fixed | Table S4 (model 42); Supporting Information text |
 | $s$ | `lkin_alt` = log(4.33) U/L/day | Table S6 |
 | $c_A$ | `lkout_alt` = log(0.37) /day | Table S6 |

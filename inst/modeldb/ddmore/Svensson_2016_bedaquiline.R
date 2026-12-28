@@ -35,7 +35,7 @@ Svensson_2016_bedaquiline <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying body weight applied as allometric power on clearances and volumes around a reference of 70 kg: `cl = cl_typ * (WT/70)^e_wt_cl` (estimated exponent 0.181) and `vc = vc_typ * (WT/70)^e_wt_vc` (exponent fixed to 1.0). The same `(WT/70)^e_wt_cl` factor is shared across CL, Q1, Q2, CLM2 and the same `(WT/70)^e_wt_vc` factor across Vc, Vp1, Vp2, Vc_m2 (Svensson 2016 Methods, equations after Table 3). The publication itself fits a semi-physiological linear weight trajectory (WT0 -> WT120 over 120 weeks) and uses *individually predicted* time-varying weight inside the PK model; the nlmixr2lib implementation expects the user to supply WT either as a constant baseline column or as the time-varying trajectory of choice (see vignette Errata).",
+      notes = "Time-varying body weight applied as allometric power on clearances and volumes around a reference of 70 kg: `cl = cl_typ * (WT/70)^cov_wt_cl` (estimated exponent 0.181) and `vc = vc_typ * (WT/70)^cov_wt_vc` (exponent fixed to 1.0). The same `(WT/70)^cov_wt_cl` factor is shared across CL, Q1, Q2, CLM2 and the same `(WT/70)^cov_wt_vc` factor across Vc, Vp1, Vp2, Vc_m2 (Svensson 2016 Methods, equations after Table 3). The publication itself fits a semi-physiological linear weight trajectory (WT0 -> WT120 over 120 weeks) and uses *individually predicted* time-varying weight inside the PK model; the nlmixr2lib implementation expects the user to supply WT either as a constant baseline column or as the time-varying trajectory of choice (see vignette Errata).",
       source_name = "WT"
     ),
     ALB = list(
@@ -43,7 +43,7 @@ Svensson_2016_bedaquiline <- function() {
       units = "g/dL",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying serum albumin in g/dL applied as a power effect around the typical population steady-state value Ass = 4.04 g/dL: `cl = cl_typ * (ALB/4.04)^e_alb_cl` with estimated exponent 1.64 (Svensson 2016 Table 3, 'Individual time varying effect of albumin CL/CLM2/fbm'). The same exponent enters CLM2 twice — once directly and once via the inverse of the albumin power on the bedaquiline-to-M2 fraction-metabolised fbm — so the net albumin power on CLM2 is `(ALB/4.04)^(2*1.64)`. Volumes carry an additional fixed-coefficient unbound-fraction-driven adjustment `(4.04/ALB)^e_alb_vc` with `e_alb_vc` fixed to 1.0 (THETA(21) FIX in the .mod and 'Time varying effect of protein binding on disposition - 1 Fix' in Table 3). The publication itself fits a semi-physiological self-limiting logistic albumin model (A0 = 3.65 g/dL recovering to Ass = 4.04 g/dL with T1/2_return = 20.4 weeks per Table 2) and uses individually predicted time-varying albumin inside the PK model; the nlmixr2lib implementation expects the user to supply ALB either as a constant baseline column or as the time-varying trajectory of choice (see vignette Errata).",
+      notes = "Time-varying serum albumin in g/dL applied as a power effect around the typical population steady-state value Ass = 4.04 g/dL: `cl = cl_typ * (ALB/4.04)^cov_alb_cl` with estimated exponent 1.64 (Svensson 2016 Table 3, 'Individual time varying effect of albumin CL/CLM2/fbm'). The same exponent enters CLM2 twice — once directly and once via the inverse of the albumin power on the bedaquiline-to-M2 fraction-metabolised fbm — so the net albumin power on CLM2 is `(ALB/4.04)^(2*1.64)`. Volumes carry an additional fixed-coefficient unbound-fraction-driven adjustment `(4.04/ALB)^cov_alb_vc` with `cov_alb_vc` fixed to 1.0 (THETA(21) FIX in the .mod and 'Time varying effect of protein binding on disposition - 1 Fix' in Table 3). The publication itself fits a semi-physiological self-limiting logistic albumin model (A0 = 3.65 g/dL recovering to Ass = 4.04 g/dL with T1/2_return = 20.4 weeks per Table 2) and uses individually predicted time-varying albumin inside the PK model; the nlmixr2lib implementation expects the user to supply ALB either as a constant baseline column or as the time-varying trajectory of choice (see vignette Errata).",
       source_name = "ALB"
     ),
     AGE = list(
@@ -51,7 +51,7 @@ Svensson_2016_bedaquiline <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Linear deviation around the median of 32 years applied to clearances: `cl = cl_typ * (1 + e_age_cl * (32 - AGE))` with estimated coefficient 0.00881 1/year (Svensson 2016 Table 3 footnote 'Age effect on CL/CLM2'). The reference age is the cohort median (32 years) reported in Table 1. Younger patients (AGE < 32) have higher CL; older patients have lower CL.",
+      notes = "Linear deviation around the median of 32 years applied to clearances: `cl = cl_typ * (1 + cov_age_cl * (32 - AGE))` with estimated coefficient 0.00881 1/year (Svensson 2016 Table 3 footnote 'Age effect on CL/CLM2'). The reference age is the cohort median (32 years) reported in Table 1. Younger patients (AGE < 32) have higher CL; older patients have lower CL.",
       source_name = "AGE"
     ),
     RACE_BLACK = list(
@@ -59,7 +59,7 @@ Svensson_2016_bedaquiline <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (non-Black; reference category includes White, Asian, Hispanic, and Other in the Svensson 2016 cohort).",
-      notes = "Multiplicative effect on clearances: `cl = cl_typ * (1 + e_race_black_cl * RACE_BLACK)` with estimated coefficient 0.84 (Svensson 2016 Table 3, 'Effect of black race on CL/CM2'). Black patients have ~84% higher BDQ and M2 CL relative to the non-Black reference. The .mod source column is `RACE` with the value 2 mapped to Black via `IF (RACE.EQ.2) BLACK = 1`; supply the canonical 0/1-coded `RACE_BLACK` column directly.",
+      notes = "Multiplicative effect on clearances: `cl = cl_typ * (1 + cov_race_black_cl * RACE_BLACK)` with estimated coefficient 0.84 (Svensson 2016 Table 3, 'Effect of black race on CL/CM2'). Black patients have ~84% higher BDQ and M2 CL relative to the non-Black reference. The .mod source column is `RACE` with the value 2 mapped to Black via `IF (RACE.EQ.2) BLACK = 1`; supply the canonical 0/1-coded `RACE_BLACK` column directly.",
       source_name = "RACE"
     )
   )
@@ -117,12 +117,12 @@ Svensson_2016_bedaquiline <- function() {
     lvc_m2  <- log(2203.71) ; label("Apparent M2 metabolite central volume Vc_m2/(F*fm) (L)")              # THETA(18); Table 3 'VM2/(F*fm) = 2200 L/70 kg'
 
     # Covariate effects.
-    e_wt_cl        <- 0.1809                       ; label("Allometric body-weight exponent on clearances; CL, Q1, Q2, CLM2; reference 70 kg (unitless)")   # THETA(19); Table 3 'Allometric scaling clearances = 0.18'
-    e_wt_vc        <- fixed(1.0)                   ; label("Allometric body-weight exponent on volumes; Vc, Vp1, Vp2, Vc_m2; reference 70 kg (unitless)")    # THETA(20) FIX; Table 3 footnote 'Allometric scaling of volumes - coefficients fixed to 1'
-    e_alb_vc       <- fixed(1.0)                   ; label("Albumin-driven unbound-fraction power exponent applied to apparent volumes; reference Ass = 4.04 g/dL (unitless)")  # THETA(21) FIX; Table 3 'Time varying effect of protein binding on disposition - 1 Fix'
-    e_alb_cl       <- 1.640                        ; label("Albumin power exponent on bedaquiline CL and M2 fbm; reference Ass = 4.04 g/dL (unitless)")   # THETA(22); Table 3 'Individual time varying effect of albumin CL/CLM2/fbm = 1.64'
-    e_race_black_cl <- 0.8387                      ; label("Multiplicative Black-race effect on CL and CLM2; vs non-Black reference (unitless)")           # THETA(23); Table 3 'Effect of black race on CL/CM2 = 0.84'
-    e_age_cl       <- 0.008808                     ; label("Linear age effect on CL and CLM2; around 32 years (1/year)")                          # THETA(24); Table 3 'Age effect on CL/CLM2 = 0.0088'
+    cov_wt_cl        <- 0.1809                       ; label("Allometric body-weight exponent on clearances; CL, Q1, Q2, CLM2; reference 70 kg (unitless)")   # THETA(19); Table 3 'Allometric scaling clearances = 0.18'
+    cov_wt_vc        <- fixed(1.0)                   ; label("Allometric body-weight exponent on volumes; Vc, Vp1, Vp2, Vc_m2; reference 70 kg (unitless)")    # THETA(20) FIX; Table 3 footnote 'Allometric scaling of volumes - coefficients fixed to 1'
+    cov_alb_vc       <- fixed(1.0)                   ; label("Albumin-driven unbound-fraction power exponent applied to apparent volumes; reference Ass = 4.04 g/dL (unitless)")  # THETA(21) FIX; Table 3 'Time varying effect of protein binding on disposition - 1 Fix'
+    cov_alb_cl       <- 1.640                        ; label("Albumin power exponent on bedaquiline CL and M2 fbm; reference Ass = 4.04 g/dL (unitless)")   # THETA(22); Table 3 'Individual time varying effect of albumin CL/CLM2/fbm = 1.64'
+    cov_race_black_cl <- 0.8387                      ; label("Multiplicative Black-race effect on CL and CLM2; vs non-Black reference (unitless)")           # THETA(23); Table 3 'Effect of black race on CL/CM2 = 0.84'
+    cov_age_cl       <- 0.008808                     ; label("Linear age effect on CL and CLM2; around 32 years (1/year)")                          # THETA(24); Table 3 'Age effect on CL/CLM2 = 0.0088'
 
     # Bioavailability is fixed to F = 1 because CL and V are reported as
     # apparent F-relative values (CL/F, V/F). The .mod's `F1 = 1.8002 *
@@ -164,13 +164,13 @@ Svensson_2016_bedaquiline <- function() {
     # categories). `RACE_BLACK`, `AGE`, `WT`, and `ALB` are user-supplied
     # columns from the dataset (canonical names per
     # `inst/references/covariate-columns.md`).
-    blackcl <- 1 + e_race_black_cl * RACE_BLACK
-    agecl   <- 1 + e_age_cl * (32 - AGE)
-    allcl   <- (WT / 70)^e_wt_cl
-    allv    <- (WT / 70)^e_wt_vc
-    albcl   <- (ALB / 4.04)^e_alb_cl
-    fmcorr  <- (ALB / 4.04)^e_alb_cl   # = 1 / (ALB/4.04)^(-e_alb_cl); the M2-side albumin correction via 1/fbm (paper's `1/FM` term)
-    albvfu  <- (4.04 / ALB)^e_alb_vc   # albumin-driven free-fraction power on apparent volumes (THETA(21) = 1 FIX)
+    blackcl <- 1 + cov_race_black_cl * RACE_BLACK
+    agecl   <- 1 + cov_age_cl * (32 - AGE)
+    allcl   <- (WT / 70)^cov_wt_cl
+    allv    <- (WT / 70)^cov_wt_vc
+    albcl   <- (ALB / 4.04)^cov_alb_cl
+    fmcorr  <- (ALB / 4.04)^cov_alb_cl   # = 1 / (ALB/4.04)^(-cov_alb_cl); the M2-side albumin correction via 1/fbm (paper's `1/FM` term)
+    albvfu  <- (4.04 / ALB)^cov_alb_vc   # albumin-driven free-fraction power on apparent volumes (THETA(21) = 1 FIX)
 
     # Absorption derived from MAT (hours) and FR (unitless fraction in (0, 1)).
     # MAT inherits its IIV via etalmat; FR has no IIV in the source model.
@@ -190,9 +190,9 @@ Svensson_2016_bedaquiline <- function() {
 
     # M2 metabolite PK parameters. The metabolite clearance carries both the
     # albumin-on-CL effect (`albcl`) and the inverse albumin-on-fbm correction
-    # (`fmcorr`), so the net albumin power on cl_m2 is `(ALB/4.04)^(2*e_alb_cl)`
+    # (`fmcorr`), so the net albumin power on cl_m2 is `(ALB/4.04)^(2*cov_alb_cl)`
     # — matching the .mod's `CLM2 = CLM2B/FM*COVALBI*ALLCL` after substituting
-    # `FM = (ALB/Ass)^(-e_alb_cl)` and `COVALBI = (ALB/Ass)^e_alb_cl`. The
+    # `FM = (ALB/Ass)^(-cov_alb_cl)` and `COVALBI = (ALB/Ass)^cov_alb_cl`. The
     # metabolite volume carries the single-power albumin-via-fbm correction.
     cl_m2 <- exp(lcl_m2 + etalcl_m2) * blackcl * agecl * albcl * fmcorr * allcl
     vc_m2 <- exp(lvc_m2 + etalvc_m2) * fmcorr * allv

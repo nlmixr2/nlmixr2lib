@@ -67,7 +67,7 @@ them in one place.
 | `lke0` (ke0) | ln(2)/17.2 = 0.0403 /min | Table 2: t1/2ke0 = 17.2 min |
 | `le0` (VB) | 22.9 L/min | Table 2, PK/PD block |
 | `lec50` (C50, naive) | 0.42 ng/mL | Table 2, PK/PD block |
-| `e_opioid_ec50` | log(1.82/0.42) | Table 2: C50 chronic = 1.82 ng/mL |
+| `cov_opioid_ec50` | log(1.82/0.42) | Table 2: C50 chronic = 1.82 ng/mL |
 | `limax` (alpha) | 1 (FIX) | Table 2, PK/PD block |
 | C50/alpha covariance | 0.17 (rho = 0.74) | Table 2 footnote |
 | `propSd` (PK sigma) | 0.15 | Table 2 (additive on log scale) |

@@ -209,8 +209,8 @@ Reeder_2025_piperacillin <- function() {
     # Covariate exponents. Table 2 prints both with no RSE and no bootstrap
     # interval (dashes in both columns), as round theory values, so they are
     # encoded as held constant rather than estimated.
-    e_crcl_cl_renal <- fixed(1.00); label("Power exponent of CLcr,LBW / 51 on renal clearance (unitless)") # Table 2 row 'CLR * (CLCR,LBW/51 mL/min)^theta' = 1.00
-    e_lbm_cl_nonrenal <- fixed(0.75); label("Power exponent of LBW / 57 on non-renal clearance (unitless)") # Table 2 row 'CLNR * (LBW/57 kg)^theta' = 0.75
+    cov_crcl_cl_renal <- fixed(1.00); label("Power exponent of CLcr,LBW / 51 on renal clearance (unitless)") # Table 2 row 'CLR * (CLCR,LBW/51 mL/min)^theta' = 1.00
+    cov_lbm_cl_nonrenal <- fixed(0.75); label("Power exponent of LBW / 57 on non-renal clearance (unitless)") # Table 2 row 'CLNR * (LBW/57 kg)^theta' = 0.75
 
     # Interindividual variability, exponential model (Methods 'IIV of CL and
     # V were estimated using an exponential model'), so the tabulated CV%
@@ -229,8 +229,8 @@ Reeder_2025_piperacillin <- function() {
 
   model({
     # 1. Clearance arms (Table 2 and footnote a).
-    cl_renal <- exp(lcl_renal) * (CRCL / 51)^e_crcl_cl_renal
-    cl_nonrenal <- exp(lcl_nonrenal) * (LBM / 57)^e_lbm_cl_nonrenal
+    cl_renal <- exp(lcl_renal) * (CRCL / 51)^cov_crcl_cl_renal
+    cl_nonrenal <- exp(lcl_nonrenal) * (LBM / 57)^cov_lbm_cl_nonrenal
     cl_crrt <- exp(lcl_crrt)
 
     # 2. Individual PK parameters. Footnote a: CL = (CLR + CLNR) x (1 - CRRT)

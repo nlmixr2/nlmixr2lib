@@ -121,7 +121,7 @@ Shi_2020_methadone_pbpk <- function() {
     # Supplementary materials 2 (Berkeley Madonna code).
     # =====================================================================
     qc_per_kg           <- fixed(15)     ; label("Cardiac output allometric coefficient (L/h/kg^0.74)")                         # Supplementary materials 2, QC = 15 * BW^0.74 (Table 1: 347.9 L/h at 70 kg)
-    e_wt_flow           <- fixed(0.74)   ; label("Allometric exponent on cardiac output (unitless)")                            # Supplementary materials 2, QC = 15 * BW^0.74 (Brown et al. 1997)
+    cov_wt_flow           <- fixed(0.74)   ; label("Allometric exponent on cardiac output (unitless)")                            # Supplementary materials 2, QC = 15 * BW^0.74 (Brown et al. 1997)
 
     # Tissue and blood volume fractions of body weight (L/kg). Note that
     # fv_rapidly_perfused (0.09) and fv_slowly_perfused (0.746) are the
@@ -245,7 +245,7 @@ Shi_2020_methadone_pbpk <- function() {
     v_arterial               <- fvol_arterial * WT
     v_venous                 <- fvol_venous * WT
 
-    qc                       <- qc_per_kg * WT^e_wt_flow
+    qc                       <- qc_per_kg * WT^cov_wt_flow
     q_liver                  <- fq_liver * qc
     q_fat                    <- fq_fat * qc
     q_kidney                 <- fq_kidney * qc

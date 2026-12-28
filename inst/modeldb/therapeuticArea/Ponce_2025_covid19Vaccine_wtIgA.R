@@ -120,17 +120,17 @@ Ponce_2025_covid19Vaccine_wtIgA <- function() {
     label("Time from booster or infection to peak antibody response, paper phi (day)") # Methods 'phi, was fixed at 21 days'
 
     # Covariate effects: additive on the log scale (Table S2 footnote c).
-    e_trt_tozinameran_rbase <- -0.84239019998364
+    cov_trt_tozinameran_rbase <- -0.84239019998364
     label("BNT162b2 booster effect on log A0 (unitless)") # Table S2 'Pfizer' A0 = -0.84 (SE 0.26); deposit beta_A0__1st_Booster_vaccine_type_Pfizer
-    e_trt_tozinameran_kgrow_vacc <- 0.258721513239792
+    cov_trt_tozinameran_kgrow_vacc <- 0.258721513239792
     label("BNT162b2 booster effect on log k1 (unitless)") # Table S2 'Pfizer' k1 = 0.26 (SE 0.09); deposit beta_k1__1st_Booster_vaccine_type_Pfizer
-    e_trt_tozinameran_kwane_vacc <- 0.689420024224667
+    cov_trt_tozinameran_kwane_vacc <- 0.689420024224667
     label("BNT162b2 booster effect on log k2 (unitless)") # Table S2 'Pfizer' k2 = 0.69 (SE 0.27); deposit beta_k2__1st_Booster_vaccine_type_Pfizer
-    e_sars_infection_late_kgrow_inf <- 0.490094567361937
+    cov_sars_infection_late_kgrow_inf <- 0.490094567361937
     label("Late-infection effect on log k3 (unitless)") # Table S2 'Late infection' k3 = 0.49 (SE 1.41e-3); deposit beta_k3_Infection_Late
-    e_trt_tozinameran_kgrow_inf <- 0.269142904005977
+    cov_trt_tozinameran_kgrow_inf <- 0.269142904005977
     label("BNT162b2 booster effect on log k3 (unitless)") # Table S2 'Pfizer' k3 = 0.27 (SE 5.38e-4); deposit beta_k3__1st_Booster_vaccine_type_Pfizer
-    e_trt_tozinameran_kwane_inf <- 0.208498048686945
+    cov_trt_tozinameran_kwane_inf <- 0.208498048686945
     label("BNT162b2 booster effect on log k4 (unitless)") # Table S2 'Pfizer' k4 = 0.21 (SE 0.50); deposit beta_k4__1st_Booster_vaccine_type_Pfizer
 
     # IIV: Table S2 gives the SDs of the log-normal random effects; the
@@ -150,16 +150,16 @@ Ponce_2025_covid19Vaccine_wtIgA <- function() {
   })
 
   model({
-    rbase <- exp(lrbase + e_trt_tozinameran_rbase * TRT_TOZINAMERAN + etalrbase)
-    kgrow_vacc <- exp(lkgrow_vacc + e_trt_tozinameran_kgrow_vacc * TRT_TOZINAMERAN + etalkgrow_vacc)
-    kwane_vacc <- exp(lkwane_vacc + e_trt_tozinameran_kwane_vacc * TRT_TOZINAMERAN + etalkwane_vacc)
+    rbase <- exp(lrbase + cov_trt_tozinameran_rbase * TRT_TOZINAMERAN + etalrbase)
+    kgrow_vacc <- exp(lkgrow_vacc + cov_trt_tozinameran_kgrow_vacc * TRT_TOZINAMERAN + etalkgrow_vacc)
+    kwane_vacc <- exp(lkwane_vacc + cov_trt_tozinameran_kwane_vacc * TRT_TOZINAMERAN + etalkwane_vacc)
     kgrow_inf <- exp(
       lkgrow_inf +
-        e_sars_infection_late_kgrow_inf * SARS_INFECTION_LATE +
-        e_trt_tozinameran_kgrow_inf * TRT_TOZINAMERAN +
+        cov_sars_infection_late_kgrow_inf * SARS_INFECTION_LATE +
+        cov_trt_tozinameran_kgrow_inf * TRT_TOZINAMERAN +
         etalkgrow_inf
     )
-    kwane_inf <- exp(lkwane_inf + e_trt_tozinameran_kwane_inf * TRT_TOZINAMERAN + etalkwane_inf)
+    kwane_inf <- exp(lkwane_inf + cov_trt_tozinameran_kwane_inf * TRT_TOZINAMERAN + etalkwane_inf)
 
     # Eq. 1 (breakthrough infection at T_INFECTION) and Eq. 2 (uninfected):
     # growth for tpeak days after the booster, decay until infection, growth

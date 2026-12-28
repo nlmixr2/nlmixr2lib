@@ -305,8 +305,8 @@ Chotsiri_2019_piperaquine <- function() {
     # volume (exponent of n = 1.00) parameters, centralized to 18 kg of body
     # weight according to the typical patient in the prior model (Eq. 1)'.
     # Fixed, not estimated, and reported without uncertainty.
-    e_wt_cl <- fixed(0.75) ; label("Allometric exponent on CL/F, Q1/F and Q2/F (unitless)")     # Chotsiri 2019 Methods, 'Pharmacokinetic analysis': clearance exponent n = 0.75
-    e_wt_vc <- fixed(1)    ; label("Allometric exponent on Vc/F, Vp1/F and Vp2/F (unitless)")   # Chotsiri 2019 Methods, 'Pharmacokinetic analysis': volume exponent n = 1.00
+    cov_wt_cl <- fixed(0.75) ; label("Allometric exponent on CL/F, Q1/F and Q2/F (unitless)")     # Chotsiri 2019 Methods, 'Pharmacokinetic analysis': clearance exponent n = 0.75
+    cov_wt_vc <- fixed(1)    ; label("Allometric exponent on Vc/F, Vp1/F and Vp2/F (unitless)")   # Chotsiri 2019 Methods, 'Pharmacokinetic analysis': volume exponent n = 1.00
 
     # ---- Capillary / venous matrix conversion -----------------------
     # 'Venous and capillary piperaquine plasma concentrations were modelled
@@ -399,12 +399,12 @@ Chotsiri_2019_piperaquine <- function() {
     # Chotsiri 2019 Eq. 1: theta_i = theta * exp(eta_i,theta) *
     # (BW_i / 18.0)^n, with n = 0.75 on clearances and n = 1.00 on volumes.
     mtt <- exp(lmtt + etalmtt)
-    cl  <- exp(lcl + etalcl)   * (WT / 18.0)^e_wt_cl
-    vc  <- exp(lvc + etalvc)   * (WT / 18.0)^e_wt_vc
-    q   <- exp(lq)             * (WT / 18.0)^e_wt_cl
-    vp  <- exp(lvp)            * (WT / 18.0)^e_wt_vc
-    q2  <- exp(lq2 + etalq2)   * (WT / 18.0)^e_wt_cl
-    vp2 <- exp(lvp2 + etalvp2) * (WT / 18.0)^e_wt_vc
+    cl  <- exp(lcl + etalcl)   * (WT / 18.0)^cov_wt_cl
+    vc  <- exp(lvc + etalvc)   * (WT / 18.0)^cov_wt_vc
+    q   <- exp(lq)             * (WT / 18.0)^cov_wt_cl
+    vp  <- exp(lvp)            * (WT / 18.0)^cov_wt_vc
+    q2  <- exp(lq2 + etalq2)   * (WT / 18.0)^cov_wt_cl
+    vp2 <- exp(lvp2 + etalvp2) * (WT / 18.0)^cov_wt_vc
 
     # Transit-absorption rate constant. Two transit compartments plus the
     # dosing compartment give three first-order transfers between the dosing

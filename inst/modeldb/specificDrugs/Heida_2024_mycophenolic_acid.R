@@ -212,15 +212,15 @@ Heida_2024_mycophenolic_acid <- function() {
     # -0.25 for rate constants"). The control stream builds three shared
     # multipliers, ALLOCL / ALLOV / ALLOK, which are expanded here to one
     # named exponent per parameter so each scaling is auditable in isolation.
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL/F (unitless)")                     # Methods, Model development; Eq. 1 (weight/70)^0.75; control stream $PK ALLOCL = (WT/70)**0.75
-    e_wt_q <- fixed(0.75)
+    cov_wt_q <- fixed(0.75)
     label("Allometric exponent of body weight on Q/F (unitless)")                      # Methods, Model development; Eq. 4 (weight/70)^0.75; control stream $PK Q = THETA(4)*ALLOCL*...
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on Vc/F (unitless)")                     # Methods, Model development; Eq. 2 (weight/70); control stream $PK ALLOV = (WT/70)
-    e_wt_vp <- fixed(1)
+    cov_wt_vp <- fixed(1)
     label("Allometric exponent of body weight on Vp/F (unitless)")                     # Methods, Model development; Eq. 3 (weight/70); control stream $PK V3 = THETA(3)*ALLOV*...
-    e_wt_ktr <- fixed(-0.25)
+    cov_wt_ktr <- fixed(-0.25)
     label("Allometric exponent of body weight on the transit rate constant ktr (unitless)")  # Methods, Model development; Eq. 5 (weight/70)^-0.25; control stream $PK ALLOK = (WT/70)**(-0.25)
 
     # --- Covariate effect. The single estimated covariate relationship:
@@ -228,7 +228,7 @@ Heida_2024_mycophenolic_acid <- function() {
     # 34 g/L. Adding it dropped the objective function by 15.29 points
     # (Results, Model development). Negative exponent: below-reference
     # albumin raises apparent clearance of total MPA.
-    e_alb_cl <- -2.49
+    cov_alb_cl <- -2.49
     label("Power exponent on (ALB/34) for CL/F (unitless)")                            # Table 2 theta2 -2.49 (95% CI -3.82 to -1.41); control stream $PK COVALB = (ALB/34)**THETA(6), $THETA 6 "-2.49; ALB~CL". Methods and Eq. 1 instead print a 35 g/L normalisation with the exponent rounded to -2.5; see covariateData$ALB$notes and the vignette Errata.
 
     # --- Random effects. Heida 2024 Table 2 reports every variability term
@@ -308,11 +308,11 @@ Heida_2024_mycophenolic_acid <- function() {
     # 2. Individual parameters, Heida 2024 Eqs. 1-5. Every structural
     # parameter is allometrically scaled to the 70 kg reference; apparent
     # clearance additionally carries the albumin power term.
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (ALB / 34)^e_alb_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    vp <- exp(lvp) * (WT / 70)^e_wt_vp
-    q <- exp(lq + etalq) * (WT / 70)^e_wt_q
-    ktr <- exp(lktr) * (WT / 70)^e_wt_ktr
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (ALB / 34)^cov_alb_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vp
+    q <- exp(lq + etalq) * (WT / 70)^cov_wt_q
+    ktr <- exp(lktr) * (WT / 70)^cov_wt_ktr
     fdepot <- exp(lfdepot + iov_fdepot)
 
     # 3. Micro-constants. The source is an ADVAN5 general-linear model whose

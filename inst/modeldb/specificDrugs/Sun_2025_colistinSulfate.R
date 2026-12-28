@@ -90,7 +90,7 @@ Sun_2025_colistinSulfate <- function() {
         "exponent, and its confidence interval (0.679-1.721) contains 1.0, so",
         "the data do not exclude simple proportionality. The exponent is not",
         "shared with clearance: CL carries no weight term at all in this",
-        "model, which is why this is `e_wt_vc` and not a `wt_<param>`",
+        "model, which is why this is `cov_wt_vc` and not a `wt_<param>`",
         "allometric pair. Weight also enters CRCL through the Cockcroft-Gault",
         "equation (Eq. 5), so body size affects CL indirectly via the renal",
         "term; the paper does not discuss this partial collinearity.",
@@ -305,8 +305,8 @@ Sun_2025_colistinSulfate <- function() {
     # Covariate effects. Both are power functions of the covariate divided
     # by a centring constant that appears only inside the printed equation.
     # ------------------------------------------------------------------
-    e_crcl_cl <- 0.456; label("Power exponent of CrCL on CL (unitless)")  # Table 2, "dCLdCrCL" 0.456 (RSE 8.6%, 95% CI 0.379-0.533; bootstrap median 0.466, 95% CI 0.39-0.59); Eq. 1 exponent
-    e_wt_vc   <- 1.2;   label("Power exponent of WT on V1 (unitless)")    # Table 2, "dVdWT" 1.2 (RSE 22.2%, 95% CI 0.679-1.721; bootstrap median 1.28, 95% CI 0.60-1.75); Eq. 2 exponent
+    cov_crcl_cl <- 0.456; label("Power exponent of CrCL on CL (unitless)")  # Table 2, "dCLdCrCL" 0.456 (RSE 8.6%, 95% CI 0.379-0.533; bootstrap median 0.466, 95% CI 0.39-0.59); Eq. 1 exponent
+    cov_wt_vc   <- 1.2;   label("Power exponent of WT on V1 (unitless)")    # Table 2, "dVdWT" 1.2 (RSE 22.2%, 95% CI 0.679-1.721; bootstrap median 1.28, 95% CI 0.60-1.75); Eq. 2 exponent
 
     # ------------------------------------------------------------------
     # Inter-individual variability, exponential on all four structural
@@ -386,8 +386,8 @@ Sun_2025_colistinSulfate <- function() {
     # weight enters V1, each as a power function centred on the constant
     # printed in the corresponding equation (Sun 2025 Eqs. 1-2). Q and V2
     # carry inter-individual variability but no covariate (Eqs. 3-4).
-    cl <- exp(lcl + etalcl) * (CRCL / 71.40)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (WT / 67.89)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (CRCL / 71.40)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (WT / 67.89)^cov_wt_vc
     q  <- exp(lq  + etalq)
     vp <- exp(lvp + etalvp)
 

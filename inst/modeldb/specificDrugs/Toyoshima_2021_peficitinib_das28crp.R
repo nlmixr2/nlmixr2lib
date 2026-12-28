@@ -120,8 +120,8 @@ Toyoshima_2021_peficitinib_das28crp <- function() {
     lauc50 <- log(3630); label("Steady-state AUC24h giving half-maximal inhibition, EX50 (ng*h/mL)") # Table 5 'EX50 (ng/mL)' = 3630 (RSE 10.0%); Equation 16
     lkout <- log(0.0816); label("First-order turnover rate constant of DAS28-CRP, DKEQ (1/week)") # Table 5 'Production rate constant' = 0.0816 (RSE 1.3%)
     emax <- fixed(1); label("Maximum fractional inhibition of DAS28-CRP production (unitless)") # Methods: 'Emax was assumed to be 1'
-    e_crp_auc50 <- -0.218; label("Power exponent of baseline CRP on EX50 (1/25 mg/L)") # Table 5 'Covariate, CRP on Emax' = -0.218; Equation 16 places it on EX50
-    e_conmed_mtx_auc50 <- 0.653; label("Multiplier of EX50 with concomitant methotrexate (unitless)") # Table 5 'Covariate, concomitant MTX on Emax' = 0.653; Equation 16 places it on EX50
+    cov_crp_auc50 <- -0.218; label("Power exponent of baseline CRP on EX50 (1/25 mg/L)") # Table 5 'Covariate, CRP on Emax' = -0.218; Equation 16 places it on EX50
+    cov_conmed_mtx_auc50 <- 0.653; label("Multiplier of EX50 with concomitant methotrexate (unitless)") # Table 5 'Covariate, concomitant MTX on Emax' = 0.653; Equation 16 places it on EX50
 
     etapmax ~ 1.04 # Table 5 'Random effect of IIV on PA' omega^2 = 1.04, additive on PA
     etalauc50 ~ 1.10 # Table 5 'Random effect of IIV on EX50' omega^2 = 1.10, log-normal
@@ -129,8 +129,8 @@ Toyoshima_2021_peficitinib_das28crp <- function() {
     addSd <- 0.538; label("Additive residual SD (unitless)") # Table 5 'Additive residual error' = 0.538, read as an SD (see vignette)
   })
   model({
-    auc50 <- exp(lauc50 + etalauc50) * (CRP / 25)^e_crp_auc50 *
-      e_conmed_mtx_auc50^CONMED_MTX
+    auc50 <- exp(lauc50 + etalauc50) * (CRP / 25)^cov_crp_auc50 *
+      cov_conmed_mtx_auc50^CONMED_MTX
     pa <- pmax + etapmax
     kpbo <- exp(lkplacebo)
     kout <- exp(lkout)

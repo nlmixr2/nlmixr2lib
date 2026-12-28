@@ -159,13 +159,13 @@ Faraj_2020_pyrazinamide <- function() {
     ld1 <- fixed(log(0.290))
     label("Zero-order formulation release duration into depot D1, from Wilkins 2006 (h)") # Supplementary Text 1: THETA(6) = 0.290 h
 
-    e_wt_cl <- fixed(0.0545)
+    cov_wt_cl <- fixed(0.0545)
     label("Linear body weight slope on CL/F centered at 48 kg, from Wilkins 2006 (L/(h*kg))") # Supplementary Text 1: THETA(10) = 0.0545 L/(h*kg)
 
-    e_wt_vc <- fixed(0.433)
+    cov_wt_vc <- fixed(0.433)
     label("Linear body weight slope on V/F centered at 48 kg, from Wilkins 2006 (L/kg)") # Supplementary Text 1: THETA(9) = 0.433 L/kg
 
-    e_sex_vc <- fixed(4.55)
+    cov_sex_vc <- fixed(4.55)
     label("Additive male sex effect on V/F applied to 1 - SEXF, from Wilkins 2006 (L)") # Supplementary Text 1: THETA(11) = 4.55 L for SEX=1 (male)
 
     # =========================================================================
@@ -261,8 +261,8 @@ Faraj_2020_pyrazinamide <- function() {
     sex_male <- 1 - SEXF
 
     # 3. Individual PK parameters (units: L, L/h, 1/h, h).
-    tvcl <- exp(lcl) + e_wt_cl * (WT - 48)
-    tvvc <- exp(lvc) + e_wt_vc * (WT - 48) + e_sex_vc * sex_male
+    tvcl <- exp(lcl) + cov_wt_cl * (WT - 48)
+    tvvc <- exp(lvc) + cov_wt_vc * (WT - 48) + cov_sex_vc * sex_male
     cl <- tvcl * exp(etalcl + iov_cl)
     vc <- tvvc * exp(etalvc)
     ka <- exp(lka + iov_ka)

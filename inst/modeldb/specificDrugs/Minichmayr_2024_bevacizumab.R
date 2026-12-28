@@ -85,16 +85,16 @@ Minichmayr_2024_bevacizumab <- function() {
     lq <- fixed(log(28 / 1000)); label("Intercompartmental clearance (L/h)") # Table 1: Q = 28 mL/h
     lvp <- fixed(log(2564 / 1000)); label("Peripheral volume of distribution (L)") # Table 1: V2 = 2564 mL
 
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of WT/70 on CL (unitless)") # Table 1: TBW on CL = 0.75
-    e_wt_vc <- fixed(0.701); label("Allometric exponent of WT/70 on V1 (unitless)") # Table 1: TBW on V1 = 0.701
-    e_wt_q <- fixed(0.75); label("Allometric exponent of WT/70 on Q (unitless)") # Table 1: TBW on Q = 0.75
-    e_wt_vp <- fixed(0.766); label("Allometric exponent of WT/70 on V2 (unitless)") # Table 1: TBW on V2 = 0.766
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of WT/70 on CL (unitless)") # Table 1: TBW on CL = 0.75
+    cov_wt_vc <- fixed(0.701); label("Allometric exponent of WT/70 on V1 (unitless)") # Table 1: TBW on V1 = 0.701
+    cov_wt_q <- fixed(0.75); label("Allometric exponent of WT/70 on Q (unitless)") # Table 1: TBW on Q = 0.75
+    cov_wt_vp <- fixed(0.766); label("Allometric exponent of WT/70 on V2 (unitless)") # Table 1: TBW on V2 = 0.766
 
-    e_alb_cl <- fixed(-0.3); label("Power exponent of ALB/39 on CL (unitless)") # Table 1: ALB on CL = -0.3
-    e_sex_cl <- fixed(1.11); label("Multiplicative male-vs-female factor on CL (unitless)") # Table 1: Male on CL = 1.11
-    e_sex_vc <- fixed(1.14); label("Multiplicative male-vs-female factor on V1 (unitless)") # Table 1: Male on V1 = 1.14
-    e_cns_prim_cl <- fixed(0.725); label("Multiplicative primary-CNS-tumour factor on CL (unitless)") # Table 1: CNS tumor on CL = 0.725
-    e_cns_prim_vc <- fixed(0.854); label("Multiplicative primary-CNS-tumour factor on V1 (unitless)") # Table 1: CNS tumor on V1 = 0.854
+    cov_alb_cl <- fixed(-0.3); label("Power exponent of ALB/39 on CL (unitless)") # Table 1: ALB on CL = -0.3
+    cov_sex_cl <- fixed(1.11); label("Multiplicative male-vs-female factor on CL (unitless)") # Table 1: Male on CL = 1.11
+    cov_sex_vc <- fixed(1.14); label("Multiplicative male-vs-female factor on V1 (unitless)") # Table 1: Male on V1 = 1.14
+    cov_cns_prim_cl <- fixed(0.725); label("Multiplicative primary-CNS-tumour factor on CL (unitless)") # Table 1: CNS tumor on CL = 0.725
+    cov_cns_prim_vc <- fixed(0.854); label("Multiplicative primary-CNS-tumour factor on V1 (unitless)") # Table 1: CNS tumor on V1 = 0.854
 
     # ---- CSF pharmacokinetics ----
     # VCSF fixed to 150 mL / 70 kg with linear weight scaling (Table 1 footnote a).
@@ -131,12 +131,12 @@ Minichmayr_2024_bevacizumab <- function() {
   model({
     # Han 2016 serum model (Minichmayr 2024 Methods: covariates albumin, sex and
     # tumour type on CL, tumour type on V1, body weight on all four parameters).
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (ALB / 39)^e_alb_cl *
-      e_sex_cl^(1 - SEXF) * e_cns_prim_cl^TUMTP_CNS_PRIM
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc *
-      e_sex_vc^(1 - SEXF) * e_cns_prim_vc^TUMTP_CNS_PRIM
-    q <- exp(lq) * (WT / 70)^e_wt_q
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (ALB / 39)^cov_alb_cl *
+      cov_sex_cl^(1 - SEXF) * cov_cns_prim_cl^TUMTP_CNS_PRIM
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc *
+      cov_sex_vc^(1 - SEXF) * cov_cns_prim_vc^TUMTP_CNS_PRIM
+    q <- exp(lq) * (WT / 70)^cov_wt_q
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vp
 
     # CSF compartment (Table 1 footnotes a and b; Results).
     v_csf <- exp(lv_csf) * (WT / 70)

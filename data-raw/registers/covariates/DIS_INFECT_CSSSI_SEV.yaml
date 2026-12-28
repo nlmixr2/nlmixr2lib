@@ -26,7 +26,7 @@ notes: Specific scope because the "severe cSSSI" definition is protocol-defined;
   rather than overloading this entry. Distinct from `DIS_SASTHMA` and other disease-state
   indicators (which contrast a disease cohort with a non-disease reference) -- `DIS_INFECT_CSSSI_SEV`
   operates *within* an already-cSSSI cohort. The covariate-effect parameter naming
-  drops the `DIS_` prefix per the existing `DIS_CANCER` -> `e_cancer_*` / `DIS_CANCER_PED`
-  -> `e_cancer_ped_*` convention; here that gives `e_infect_csssi_sev_<param>`.
+  drops the `DIS_` prefix per the existing `DIS_CANCER` -> `cov_cancer_*` / `DIS_CANCER_PED`
+  -> `cov_cancer_ped_*` convention; here that gives `cov_infect_csssi_sev_<param>`.
 gloss: canonical for complicated skin and skin-structure infection severity indicator
 section: Disease state (cross-population indicators)

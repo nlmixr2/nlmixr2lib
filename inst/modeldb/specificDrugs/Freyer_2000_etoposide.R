@@ -95,7 +95,7 @@ Freyer_2000_etoposide <- function() {
     # Recentred at cohort-median SCR = 82 umol/L (Freyer 2000 Table 1):
     #   CL_pop = 3.34 - 0.0083 * 82 = 2.66 L/h at reference SCR.
     lcl          <- log(2.66);   label("Typical CL at reference SCR = 82 umol/L (L/h)")   # Freyer 2000 Table 2: CL intercept 3.34 (s.d. 0.228); recentred by cohort median SCR (Table 1)
-    e_creat_cl   <- -0.0083;     label("Linear SCR slope on CL (L/h/(umol/L))")         # Freyer 2000 Table 2 & Results Equation: CL = 3.34 - 0.0083*S_Cr; slope treated as structural (no s.d. tabulated)
+    cov_creat_cl   <- -0.0083;     label("Linear SCR slope on CL (L/h/(umol/L))")         # Freyer 2000 Table 2 & Results Equation: CL = 3.34 - 0.0083*S_Cr; slope treated as structural (no s.d. tabulated)
     creat_ref_cl <- fixed(82);   label("Reference SCR for the linear CL covariate (umol/L)")  # Freyer 2000 Table 1: cohort-median SCR
     lvc          <- log(6.4);    label("Typical central volume of distribution (L)")     # Freyer 2000 Table 2: V_d = 6.4 L (s.d. 0.863); Results Etoposide "V_d value was 6.38 l" (6.4 rounded)
 
@@ -114,7 +114,7 @@ Freyer_2000_etoposide <- function() {
     # is applied on top of the covariate-adjusted linear CL. Recentring at
     # SCR = 82 umol/L is algebraically identical to the paper's
     # CL = 3.34 - 0.0083 * S_Cr form.
-    cl <- (exp(lcl) + e_creat_cl * (CREAT - creat_ref_cl)) * exp(etalcl)
+    cl <- (exp(lcl) + cov_creat_cl * (CREAT - creat_ref_cl)) * exp(etalcl)
     vc <- exp(lvc + etalvc)
 
     # Micro-constant

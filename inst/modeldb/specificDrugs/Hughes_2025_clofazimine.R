@@ -137,13 +137,13 @@ Hughes_2025_clofazimine <- function() {
 
     # --- Allometric exponents, Table 4 footnote a: 'Scaled to mean body
     # weight (24.9 kg), with exponents of 0.75 for CL and Q and 1 for V and VP'.
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL/F (unitless)") # Table 4 footnote a
-    e_wt_q <- fixed(0.75)
+    cov_wt_q <- fixed(0.75)
     label("Allometric exponent of body weight on Q/F (unitless)") # Table 4 footnote a
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on V/F (unitless)") # Table 4 footnote a
-    e_wt_vp <- fixed(1)
+    cov_wt_vp <- fixed(1)
     label("Allometric exponent of body weight on VP/F (unitless)") # Table 4 footnote a
 
     # --- Between-subject variability, exponential (Methods, Pharmacokinetic
@@ -168,10 +168,10 @@ Hughes_2025_clofazimine <- function() {
 
     # 2. Individual parameters, allometric scaling on the mean weight 24.9 kg.
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 24.9)^e_wt_cl
-    vc <- exp(lvc) * (WT / 24.9)^e_wt_vc
-    q <- exp(lq) * (WT / 24.9)^e_wt_q
-    vp <- exp(lvp) * (WT / 24.9)^e_wt_vp
+    cl <- exp(lcl + etalcl) * (WT / 24.9)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 24.9)^cov_wt_vc
+    q <- exp(lq) * (WT / 24.9)^cov_wt_q
+    vp <- exp(lvp) * (WT / 24.9)^cov_wt_vp
     fdepot <- exp(lfdepot + iov_fdepot)
 
     kel <- cl / vc

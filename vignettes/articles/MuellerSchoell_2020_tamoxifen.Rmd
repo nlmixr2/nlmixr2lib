@@ -68,15 +68,15 @@ values are from Table 4 (final estimates, pooled dataset) unless noted.
 | `lcl_endox` | 5.10 L/h (fixed) | Table 4, `CL30/F` (Fixed; from Ahmad 2010, ref. 34) |
 | `lvc_endox` | 400 L (fixed) | Table 4, `VENDX/F` (Fixed; from Ahmad 2010, ref. 34) |
 | `lcl` | 5.07 L/h | Table 4, `CL20/F` (RSE 1%) |
-| `e_age_cl` | -0.17 | Table 4, `CL20/F_Age` (RSE 21%) |
-| `e_wt_cl` | 0.284 | Table 4, `CL20/F_Body weight` (RSE 19%) |
-| `e_wt_cl_allo` | 0.75 (fixed) | Inferred from Figures 2-3 / SU1-SU2; not printed (see Errata) |
+| `cov_age_cl` | -0.17 | Table 4, `CL20/F_Age` (RSE 21%) |
+| `cov_wt_cl` | 0.284 | Table 4, `CL20/F_Body weight` (RSE 19%) |
+| `cov_wt_cl_allo` | 0.75 (fixed) | Inferred from Figures 2-3 / SU1-SU2; not printed (see Errata) |
 | `lcl_form_endox` | 0.459 L/h | Table 4, `CL23/F` (AS 2; RSE 2%) |
-| `e_cyp2d6_as0_cl_form_endox` | -0.759 | Table 4, `CL23/F_AS: 0` (RSE 2%) |
-| `e_cyp2d6_as05_cl_form_endox` | -0.598 | Table 4, `CL23/F_AS: 0.5` (RSE 4%) |
-| `e_cyp2d6_as1_cl_form_endox` | -0.347 | Table 4, `CL23/F_AS: 1` (RSE 6%) |
-| `e_cyp2d6_as15_cl_form_endox` | -0.16 | Table 4, `CL23/F_AS: 1.5` (RSE 18%) |
-| `e_cyp2d6_asgt2_cl_form_endox` | 0.302 | Table 4, `CL23/F_AS: 2.5-3` (RSE 28%) |
+| `cov_cyp2d6_as0_cl_form_endox` | -0.759 | Table 4, `CL23/F_AS: 0` (RSE 2%) |
+| `cov_cyp2d6_as05_cl_form_endox` | -0.598 | Table 4, `CL23/F_AS: 0.5` (RSE 4%) |
+| `cov_cyp2d6_as1_cl_form_endox` | -0.347 | Table 4, `CL23/F_AS: 1` (RSE 6%) |
+| `cov_cyp2d6_as15_cl_form_endox` | -0.16 | Table 4, `CL23/F_AS: 1.5` (RSE 18%) |
+| `cov_cyp2d6_asgt2_cl_form_endox` | 0.302 | Table 4, `CL23/F_AS: 2.5-3` (RSE 28%) |
 | `etalcl` | 0.148 (39.9% CV) | Table 4, `IIV CL20/F` (RSE 5%) |
 | `etalcl_form_endox` | 0.192 (46.0% CV) | Table 4, `IIV CL23/F` (RSE 5%) |
 | `expSd` | sqrt(0.0295) = 0.172 | Table 4, `RUV tamoxifen` (17.3% CV, RSE 11%) |
@@ -144,9 +144,9 @@ knitr::kable(as_tbl, digits = 3,
 # The multipliers must equal 1 + the Table 4 fractional changes.
 stopifnot(isTRUE(all.equal(
   as_tbl$`Multiplier vs AS 2`,
-  1 + c(th[["e_cyp2d6_as0_cl_form_endox"]], th[["e_cyp2d6_as05_cl_form_endox"]],
-        th[["e_cyp2d6_as1_cl_form_endox"]], th[["e_cyp2d6_as15_cl_form_endox"]], 0,
-        th[["e_cyp2d6_asgt2_cl_form_endox"]])
+  1 + c(th[["cov_cyp2d6_as0_cl_form_endox"]], th[["cov_cyp2d6_as05_cl_form_endox"]],
+        th[["cov_cyp2d6_as1_cl_form_endox"]], th[["cov_cyp2d6_as15_cl_form_endox"]], 0,
+        th[["cov_cyp2d6_asgt2_cl_form_endox"]])
 )))
 
 cov_grid <- tidyr::crossing(AGE = c(30, 55, 90), WT = c(50, 68, 120)) |>
@@ -347,8 +347,8 @@ age_ref <- 55
 wt_ref <- 68
 dose_mg <- 20
 cl20_of <- function(age, wt, eta = 0) {
-  exp(th[["lcl"]] + eta) * (age / age_ref)^th[["e_age_cl"]] *
-    (wt / wt_ref)^(th[["e_wt_cl_allo"]] + th[["e_wt_cl"]])
+  exp(th[["lcl"]] + eta) * (age / age_ref)^th[["cov_age_cl"]] *
+    (wt / wt_ref)^(th[["cov_wt_cl_allo"]] + th[["cov_wt_cl"]])
 }
 cl23_of <- function(as_mult = 1, eta = 0) exp(th[["lcl_form_endox"]] + eta) * as_mult
 
@@ -397,11 +397,11 @@ as_prob <- as_prob / sum(as_prob)
 # The AS-category multiplier, read from the model's own estimates (ui$theta).
 as_mult_of <- function(as) {
   dplyr::case_when(
-    as < 0.25 ~ 1 + th[["e_cyp2d6_as0_cl_form_endox"]],
-    as < 0.75 ~ 1 + th[["e_cyp2d6_as05_cl_form_endox"]],
-    as < 1.25 ~ 1 + th[["e_cyp2d6_as1_cl_form_endox"]],
-    as < 1.75 ~ 1 + th[["e_cyp2d6_as15_cl_form_endox"]],
-    as >= 2.25 ~ 1 + th[["e_cyp2d6_asgt2_cl_form_endox"]],
+    as < 0.25 ~ 1 + th[["cov_cyp2d6_as0_cl_form_endox"]],
+    as < 0.75 ~ 1 + th[["cov_cyp2d6_as05_cl_form_endox"]],
+    as < 1.25 ~ 1 + th[["cov_cyp2d6_as1_cl_form_endox"]],
+    as < 1.75 ~ 1 + th[["cov_cyp2d6_as15_cl_form_endox"]],
+    as >= 2.25 ~ 1 + th[["cov_cyp2d6_asgt2_cl_form_endox"]],
     TRUE ~ 1
   )
 }
@@ -483,8 +483,8 @@ ggplot(risk_long, aes(subpop, pct, fill = `Set-up`)) +
   ~37% under 0.284. Digitising Figure 3 recovers a total body-weight exponent of
   1.034, which equals 0.75 + 0.284 to four significant figures and reproduces
   every figure and risk table to ~0.1-1%. The model therefore uses a total
-  exponent of 1.034, encoded as a fixed allometric 0.75 (`e_wt_cl_allo`) plus
-  the estimated 0.284 (`e_wt_cl`, Table 4), i.e.
+  exponent of 1.034, encoded as a fixed allometric 0.75 (`cov_wt_cl_allo`) plus
+  the estimated 0.284 (`cov_wt_cl`, Table 4), i.e.
   $CL20/F \propto (WT/68)^{0.75 + 0.284}$. The fixed 0.75 is a standard
   allometric value inferred from the published figures, **not printed** in the
   paper; the Wiley Supporting Information (Tables S1-S8), which may carry the

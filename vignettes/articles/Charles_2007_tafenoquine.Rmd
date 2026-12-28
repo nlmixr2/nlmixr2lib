@@ -68,8 +68,8 @@ line.
 | `ka` (Ka) | 0.243 1/h | Table 2 final model (theta_3) |
 | `cl` partial (theta_1, CL/F) | 3.02 L/h | Table 2 final model (theta_1) |
 | `vc` partial (theta_2, V/F)  | 1,110 L  | Table 2 final model (theta_2) |
-| `e_wt_cl` (linear WT/80.9 effect on CL/F) | 0.448 | Table 2 final model (theta_4) |
-| `e_wt_vc` (linear WT/80.9 effect on V/F) | 0.713 | Table 2 final model (theta_5) |
+| `cov_wt_cl` (linear WT/80.9 effect on CL/F) | 0.448 | Table 2 final model (theta_4) |
+| `cov_wt_vc` (linear WT/80.9 effect on V/F) | 0.713 | Table 2 final model (theta_5) |
 | Typical CL/F at WT = 80.9 kg | 4.37 L/h | Results paragraph 4 (= theta_1 x (1 + theta_4)) |
 | Typical V/F at WT = 80.9 kg | 1,901 L | Results paragraph 4 (= theta_2 x (1 + theta_5)) |
 | IIV CL/F | 18% CV (omega^2 = 0.0319) | Table 2 final model |

@@ -231,8 +231,8 @@ Passey_2011_tacrolimus <- function() {
     # (implicit factor of 1.0). Days 6-10: 0.86 (RSE 4.13%, 95% CI 0.80-
     # 0.93). Days 11-180: 0.71 (RSE 4.14%, 95% CI 0.66-0.77). Bootstrap
     # medians are 0.86 and 0.72, respectively.
-    e_dpt_6_10_cl   <- 0.86; label("CL/F multiplicative factor for days 6-10 post-transplant (unitless)")     # Passey 2011 Table 3, 6-10 DPT
-    e_dpt_11_180_cl <- 0.71; label("CL/F multiplicative factor for days 11-180 post-transplant (unitless)")   # Passey 2011 Table 3, 11-180 DPT
+    cov_dpt_6_10_cl   <- 0.86; label("CL/F multiplicative factor for days 6-10 post-transplant (unitless)")     # Passey 2011 Table 3, 6-10 DPT
+    cov_dpt_11_180_cl <- 0.71; label("CL/F multiplicative factor for days 11-180 post-transplant (unitless)")   # Passey 2011 Table 3, 11-180 DPT
 
     # ----- Three-level CYP3A5 genotype effects (Passey 2011 Table 3) -----
     # Multiplicative factors on CL/F relative to the *3/*3 nonexpresser
@@ -248,29 +248,29 @@ Passey_2011_tacrolimus <- function() {
     # 0.71 for 11-180 DPT, bootstrap median 0.72). The 1.69 vs 1.70
     # rounding discrepancy is noted in the vignette Assumptions and
     # deviations section.
-    e_cyp3a5_het_cl <- 1.70; label("CL/F multiplicative factor for CYP3A5*1/*3 heterozygote (unitless)")  # Passey 2011 Table 3, CYP3A5*1/*3
-    e_cyp3a5_hom_cl <- 2.00; label("CL/F multiplicative factor for CYP3A5*1/*1 homozygote (unitless)")    # Passey 2011 Table 3, CYP3A5*1/*1
+    cov_cyp3a5_het_cl <- 1.70; label("CL/F multiplicative factor for CYP3A5*1/*3 heterozygote (unitless)")  # Passey 2011 Table 3, CYP3A5*1/*3
+    cov_cyp3a5_hom_cl <- 2.00; label("CL/F multiplicative factor for CYP3A5*1/*1 homozygote (unitless)")    # Passey 2011 Table 3, CYP3A5*1/*1
 
     # ----- Steroid-sparing centre effect (Passey 2011 Table 3) -----
     # Multiplicative factor on CL/F when the patient was transplanted at
     # a steroid-sparing centre. 0.70 (RSE 3.50%, 95% CI 0.65-0.75;
     # bootstrap median 0.70). Reference: continuous-steroid (non-sparing)
     # centre, implicit factor of 1.0.
-    e_steroid_spare_cl <- 0.70; label("CL/F multiplicative factor for steroid-sparing immunosuppression protocol (unitless)")  # Passey 2011 Table 3, Steroid sparing centre
+    cov_steroid_spare_cl <- 0.70; label("CL/F multiplicative factor for steroid-sparing immunosuppression protocol (unitless)")  # Passey 2011 Table 3, Steroid sparing centre
 
     # ----- Power-form age effect (Passey 2011 Table 3) -----
     # Exponent on (Age / 50) for the typical-value covariate equation:
-    # CL/F *= (Age / 50)^e_age_cl. -0.40 with RSE 13.5% (95% CI -0.50,
+    # CL/F *= (Age / 50)^cov_age_cl. -0.40 with RSE 13.5% (95% CI -0.50,
     # -0.30; bootstrap median -0.39). The exponent is negative so CL/F
     # decreases as age moves above 50 years; Passey 2011 Results notes
     # that CL/F also increases with age up to 50 years.
-    e_age_cl <- -0.40; label("Power exponent of (Age / 50) on CL/F (unitless)")  # Passey 2011 Table 3, (Age/50) exponent
+    cov_age_cl <- -0.40; label("Power exponent of (Age / 50) on CL/F (unitless)")  # Passey 2011 Table 3, (Age/50) exponent
 
     # ----- Concomitant CCB effect (Passey 2011 Table 3) -----
     # Multiplicative factor on CL/F when the patient was coadministered a
     # calcium channel blocker at the time of the trough measurement.
     # 0.94 (RSE 2.43%, 95% CI 0.89-0.98; bootstrap median 0.94).
-    e_ccb_cl <- 0.94; label("CL/F multiplicative factor for concomitant calcium channel blocker (unitless)")  # Passey 2011 Table 3, CCB use
+    cov_ccb_cl <- 0.94; label("CL/F multiplicative factor for concomitant calcium channel blocker (unitless)")  # Passey 2011 Table 3, CCB use
 
     # ----- Inter-individual variability (Passey 2011 Table 3) -----
     # IIV on CL/F is exponential (log-normal): CL/F_i = TVCL * exp(eta_i)
@@ -300,22 +300,22 @@ Passey_2011_tacrolimus <- function() {
     # ----- 2. Multiplicative covariate factors on CL/F -----
     # Days-post-transplant categorical factor (power-of-binary form;
     # the indicators are mutually exclusive so at most one exponent is 1).
-    dpt_factor <- e_dpt_6_10_cl^dpt_6_10 * e_dpt_11_180_cl^dpt_11_180
+    dpt_factor <- cov_dpt_6_10_cl^dpt_6_10 * cov_dpt_11_180_cl^dpt_11_180
 
     # CYP3A5 genotype factor (power-of-binary form; the paired
     # indicators are mutually exclusive so at most one exponent is 1).
     # *3/*3 reference: both indicators are 0 so the factor collapses to 1.
-    cyp3a5_factor <- e_cyp3a5_het_cl^CYP3A5_STAR1_HET *
-                     e_cyp3a5_hom_cl^CYP3A5_STAR1_HOM
+    cyp3a5_factor <- cov_cyp3a5_het_cl^CYP3A5_STAR1_HET *
+                     cov_cyp3a5_hom_cl^CYP3A5_STAR1_HOM
 
     # Steroid-sparing protocol factor (power-of-binary form).
-    steroid_factor <- e_steroid_spare_cl^CONMED_STEROID_SPARING
+    steroid_factor <- cov_steroid_spare_cl^CONMED_STEROID_SPARING
 
     # Concomitant CCB factor (power-of-binary form).
-    ccb_factor <- e_ccb_cl^CONMED_CCB
+    ccb_factor <- cov_ccb_cl^CONMED_CCB
 
     # Power-form age effect, centred at the cohort median age of 50 years.
-    age_factor <- (AGE / 50)^e_age_cl
+    age_factor <- (AGE / 50)^cov_age_cl
 
     # ----- 3. Individual CL/F -----
     # Exponential (log-normal) IIV on CL/F; multiplicative covariate

@@ -129,7 +129,7 @@ Hartmann_2026_nintedanib <- function() {
       reference_category = NULL,
       notes = paste(
         "Time-fixed baseline value. Effect on relative bioavailability:",
-        "F1 = ... * exp(e_ldh_fdepot * (LDH - 206)), from the final control",
+        "F1 = ... * exp(cov_ldh_fdepot * (LDH - 206)), from the final control",
         "stream (Data S1) F1LDHBL = EXP(THETA(8)*(LDHBL - 206)).",
         "The 206 U/L centring constant is hard-coded in the control stream",
         "and is inherited from the adult model with the prior; it is NOT",
@@ -183,7 +183,7 @@ Hartmann_2026_nintedanib <- function() {
       reference_category = "0 (White, or any non-Korean group; the White level is the multiplicative reference).",
       notes = paste(
         "Time-fixed baseline. Effect on relative bioavailability:",
-        "F1 = ... * (1 + e_korean_fdepot) when RACE_KOREAN = 1, from the",
+        "F1 = ... * (1 + cov_korean_fdepot) when RACE_KOREAN = 1, from the",
         "final control stream (Data S1)",
         "IF(RACEREG3.EQ.1) F1RACEREG = (1 + THETA(6)).",
         "NO pediatric patient in InPedILD or InPedILD-ON was Korean",
@@ -205,7 +205,7 @@ Hartmann_2026_nintedanib <- function() {
       reference_category = "0 (non-SSc-ILD; the most common group, 82% of the pediatric PK cohort).",
       notes = paste(
         "Time-fixed baseline. Effect on relative bioavailability:",
-        "F1 = ... * (1 + e_sscild_fdepot) when DIS_SSC_ILD = 1, from the",
+        "F1 = ... * (1 + cov_sscild_fdepot) when DIS_SSC_ILD = 1, from the",
         "final control stream (Data S1)",
         "IF(SSCSUB4.EQ.0) F1DIAG6 = 1 (labelled Most common) and",
         "IF(SSCSUB4.EQ.1) F1DIAG6 = (1 + THETA(7)) (labelled Ssc ILD).",
@@ -327,9 +327,9 @@ Hartmann_2026_nintedanib <- function() {
   #   mutually exclusive indicators, with occasions 2 to 6 declared
   #   ~ fixed() at the occasion-1 variance to reproduce NONMEM
   #   $OMEGA BLOCK(1) SAME. The whole IOV term is then scaled by the
-  #   pediatric-age factor exp(e_age_iov_fdepot * (min(AGE, 18) - 18)),
+  #   pediatric-age factor exp(cov_age_iov_fdepot * (min(AGE, 18) - 18)),
   #   which reproduces the control stream's IOVPEDAGE two-branch IF
-  #   without branching. Because e_age_iov_fdepot is negative and
+  #   without branching. Because cov_age_iov_fdepot is negative and
   #   min(AGE, 18) - 18 is negative or zero, the factor is at least 1
   #   and grows as pediatric age falls, matching the paper's finding
   #   that IOV in relative bioavailability is higher in younger
@@ -360,20 +360,20 @@ Hartmann_2026_nintedanib <- function() {
     lfdepot <- fixed(log(1)); label("Log nintedanib typical relative bioavailability Frel; reference value 1 (unitless)")  # Data S1 $PK: TVF1 = 1 * F1RACEREG * F1DIAG6 * F1LDHBL, so the typical value is fixed at 1 and CL and V are apparent
 
     # ----- Allometric body-weight exponents (fixed in line with the adult prior) -----
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of WT/75 on apparent clearance (unitless)")            # Data S1 $PK: WTCL = (WTKG/75)**0.75; Table S5 footnote a and Table S2 footnote a state the exponents are fixed in line with prior information from adults
-    e_wt_vc <- fixed(1);    label("Allometric exponent of WT/75 on apparent volume of distribution (unitless)")  # Data S1 $PK: WTV = (WTKG/75)**1; Table S5 footnote b and Table S2 footnote a
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of WT/75 on apparent clearance (unitless)")            # Data S1 $PK: WTCL = (WTKG/75)**0.75; Table S5 footnote a and Table S2 footnote a state the exponents are fixed in line with prior information from adults
+    cov_wt_vc <- fixed(1);    label("Allometric exponent of WT/75 on apparent volume of distribution (unitless)")  # Data S1 $PK: WTV = (WTKG/75)**1; Table S5 footnote b and Table S2 footnote a
 
     # ----- Covariate effects on relative bioavailability (Hartmann 2026 Table S5) -----
-    e_other_fdepot  <- 0.3289;      label("Fractional change in Frel for the non-White non-Korean ethnicity group (unitless)")  # Data S1 $THETA 5 = 0.3289; Table S5 row 'Other ethnicities on Frel' = 0.329 fraction change (RSE 13.3%), supported by the adult prior. Table S5 footnote c: Chinese/Taiwanese/Indian/Japanese/Other Asian/Black/American Indian/Alaska Native
-    e_korean_fdepot <- -0.143797;   label("Fractional change in Frel for Korean ethnicity (unitless)")                          # Data S1 $THETA 6 = -0.143797; Table S5 row 'Korean on Frel' = -0.144 fraction change (RSE 36.9%), supported by the adult prior. No pediatric patient was Korean
-    e_sscild_fdepot <- -0.138784;   label("Fractional change in Frel for systemic-sclerosis-associated ILD (unitless)")         # Data S1 $THETA 7 = -0.138784; Table S5 row 'SSc-ILD on Frel' = -0.139 fraction change (RSE 27.4%), supported by the adult prior
-    e_ldh_fdepot    <- 0.00155711;  label("Exponential coefficient on (LDH - 206) for Frel (1/(U/L))")                          # Data S1 $THETA 8 = 0.00155711 with F1LDHBL = EXP(THETA(8)*(LDHBL - 206)); Table S5 row 'LDH on Frel' = 0.00156 (RSE 17.4%), supported by the adult prior
+    cov_other_fdepot  <- 0.3289;      label("Fractional change in Frel for the non-White non-Korean ethnicity group (unitless)")  # Data S1 $THETA 5 = 0.3289; Table S5 row 'Other ethnicities on Frel' = 0.329 fraction change (RSE 13.3%), supported by the adult prior. Table S5 footnote c: Chinese/Taiwanese/Indian/Japanese/Other Asian/Black/American Indian/Alaska Native
+    cov_korean_fdepot <- -0.143797;   label("Fractional change in Frel for Korean ethnicity (unitless)")                          # Data S1 $THETA 6 = -0.143797; Table S5 row 'Korean on Frel' = -0.144 fraction change (RSE 36.9%), supported by the adult prior. No pediatric patient was Korean
+    cov_sscild_fdepot <- -0.138784;   label("Fractional change in Frel for systemic-sclerosis-associated ILD (unitless)")         # Data S1 $THETA 7 = -0.138784; Table S5 row 'SSc-ILD on Frel' = -0.139 fraction change (RSE 27.4%), supported by the adult prior
+    cov_ldh_fdepot    <- 0.00155711;  label("Exponential coefficient on (LDH - 206) for Frel (1/(U/L))")                          # Data S1 $THETA 8 = 0.00155711 with F1LDHBL = EXP(THETA(8)*(LDHBL - 206)); Table S5 row 'LDH on Frel' = 0.00156 (RSE 17.4%), supported by the adult prior
 
     # ----- Pediatric age effect on the magnitude of inter-occasion variability -----
-    e_age_iov_fdepot <- -0.0525537; label("Exponential coefficient on (min(AGE, 18) - 18) scaling the IOV on Frel (1/year)")  # Data S1 $THETA 9 = -0.0525537 with IOVPEDAGE = EXP(THETA(9)*(AGEY-18)) below 18 years and 1 at or above; Table S5 row 'Paediatric age on IOV Frel' = -0.0526 change per years of age (RSE 43.7%). This row carries NO asterisk in Table S5: it is one of only two parameters NOT supported by the adult prior
+    cov_age_iov_fdepot <- -0.0525537; label("Exponential coefficient on (min(AGE, 18) - 18) scaling the IOV on Frel (1/year)")  # Data S1 $THETA 9 = -0.0525537 with IOVPEDAGE = EXP(THETA(9)*(AGEY-18)) below 18 years and 1 at or above; Table S5 row 'Paediatric age on IOV Frel' = -0.0526 change per years of age (RSE 43.7%). This row carries NO asterisk in Table S5: it is one of only two parameters NOT supported by the adult prior
 
     # ----- Mild hepatic impairment (assumption carried from the paper's simulations, not an estimate) -----
-    e_hepimp_fdepot <- fixed(2.15); label("Multiplicative effect on Frel for Child-Pugh class A hepatic impairment (unitless)")  # Hartmann 2026 Section 2.3.3: a 115% higher nintedanib bioavailability was assumed for Child-Pugh class A, i.e. a multiplier of 2.15, carried from the adult hepatic-impairment trial cited as reference 16. No patient in the model-development data set had hepatic impairment, so this is fixed, not estimated
+    cov_hepimp_fdepot <- fixed(2.15); label("Multiplicative effect on Frel for Child-Pugh class A hepatic impairment (unitless)")  # Hartmann 2026 Section 2.3.3: a 115% higher nintedanib bioavailability was assumed for Child-Pugh class A, i.e. a multiplier of 2.15, carried from the adult hepatic-impairment trial cited as reference 16. No patient in the model-development data set had hepatic impairment, so this is fixed, not estimated
 
     # ----- Inter-individual variability (Hartmann 2026 Table S5 / Data S1 $OMEGA) -----
     # Table S5 reports the SQUARE ROOT of each variance in a column headed
@@ -432,7 +432,7 @@ Hartmann_2026_nintedanib <- function() {
     # both branches into one expression, because at AGE >= 18 the
     # exponent is exactly 0 and the factor is exactly 1.
     age_iov   <- AGE * (AGE < ref_age) + ref_age * (AGE >= ref_age)
-    iov_scale <- exp(e_age_iov_fdepot * (age_iov - ref_age))
+    iov_scale <- exp(cov_age_iov_fdepot * (age_iov - ref_age))
 
     iov_fdepot <- iov_scale *
       (occ1 * etaiov_fdepot_1 + occ2 * etaiov_fdepot_2 + occ3 * etaiov_fdepot_3 +
@@ -441,8 +441,8 @@ Hartmann_2026_nintedanib <- function() {
     # ----- Individual pharmacokinetic parameters -----
     # Allometric weight on CL/F and V/F with the fixed adult exponents.
     # There is no IIV on CL/F in this model.
-    cl   <- exp(lcl) * (WT / ref_wt)^e_wt_cl
-    vc   <- exp(lvc + etalvc) * (WT / ref_wt)^e_wt_vc
+    cl   <- exp(lcl) * (WT / ref_wt)^cov_wt_cl
+    vc   <- exp(lvc + etalvc) * (WT / ref_wt)^cov_wt_vc
     ka   <- exp(lka + etalka)
     tlag <- exp(ltlag)
 
@@ -453,13 +453,13 @@ Hartmann_2026_nintedanib <- function() {
     #   F1   = F1A * EXP(IOVF)
     # The Child-Pugh class A multiplier is appended last; it is 1 unless
     # the user sets HEPIMP_MILD = 1 to reproduce Figures S5 and S6.
-    f_race   <- 1 + e_other_fdepot * race_other + e_korean_fdepot * RACE_KOREAN
-    f_sscild <- 1 + e_sscild_fdepot * DIS_SSC_ILD
-    f_ldh    <- exp(e_ldh_fdepot * (LDH - ref_ldh))
+    f_race   <- 1 + cov_other_fdepot * race_other + cov_korean_fdepot * RACE_KOREAN
+    f_sscild <- 1 + cov_sscild_fdepot * DIS_SSC_ILD
+    f_ldh    <- exp(cov_ldh_fdepot * (LDH - ref_ldh))
 
     fdepot <- exp(lfdepot + etalfdepot + iov_fdepot) *
       f_race * f_sscild * f_ldh *
-      e_hepimp_fdepot^HEPIMP_MILD
+      cov_hepimp_fdepot^HEPIMP_MILD
 
     # ----- ODE system -----
     d/dt(depot)   <- -ka * depot

@@ -80,13 +80,13 @@ parameter not related to the thigh injection was fixed to that model.
 | `lka_gluteal` (KA gluteal) | fixed(log(0.000733)) 1/h | Han 2024 Table 2 |
 | `lfdepot_oral` (F oral/gluteal) | fixed(log(0.756)) | Han 2024 Table 2 |
 | `lcl`, `lvc`, `lq`, `lvp` | fixed(log(0.151, 5.27, 0.507, 2.43)) | Han 2024 Table 2 |
-| `e_sexf_ka_gluteal` | fixed(-0.509) | Han 2024 Table 2 |
-| `e_bmi_ka_gluteal` | fixed(-0.766), reference 25.4 kg/m^2 | Han 2024 Table 2; Results equation |
-| `e_inj_split_ka_gluteal` | fixed(0.478) | Han 2024 Table 2 |
-| `e_needle_len_in_ka_gluteal` | fixed(0.478), reference 1.5 inch | Han 2024 Table 2; Results equation |
+| `cov_sexf_ka_gluteal` | fixed(-0.509) | Han 2024 Table 2 |
+| `cov_bmi_ka_gluteal` | fixed(-0.766), reference 25.4 kg/m^2 | Han 2024 Table 2; Results equation |
+| `cov_inj_split_ka_gluteal` | fixed(0.478) | Han 2024 Table 2 |
+| `cov_needle_len_in_ka_gluteal` | fixed(0.478), reference 1.5 inch | Han 2024 Table 2; Results equation |
 | `lka_oral` (KAoral) | fixed(log(1.41)) 1/h | Han 2022 Table 3 |
-| `e_wt_cl_q`, `e_wt_vc_vp` | fixed(0.618), fixed(0.702), reference 76.6 kg | Han 2022 Table 3 and Results 3.2 |
-| `e_smoke_cl` | fixed(0.174) | Han 2022 Table 3 |
+| `cov_wt_cl_q`, `cov_wt_vc_vp` | fixed(0.618), fixed(0.702), reference 76.6 kg | Han 2022 Table 3 and Results 3.2 |
+| `cov_smoke_cl` | fixed(0.174) | Han 2022 Table 3 |
 | `etalka_gluteal`, `etalka_oral`, `etalfdepot_oral`, `etalcl`, `etalvc` | fixed; IIV 57.9%, 89.4%, 17.4%, 23.3%, 20.3% | Han 2022 Table 3 |
 | `addSd`, `propSd` | fixed(0.0319 ug/mL), fixed(0.273) | Han 2022 Table 3 |
 | `ka_thigh = (tv_ka_gluteal + dka_thigh) * exp(etalka_thigh)` | n/a | Han 2024 Supplemental Table: `TV_KA3 = TV_KA2 + THETA1`, `KA3 = TV_KA3 * EXP(ETA)` |
@@ -107,7 +107,7 @@ mod <- readModelDb("Han_2024_cabotegravir")
 p <- rxode2::rxode(mod)$theta
 
 ka_g_m <- exp(p[["lka_gluteal"]])
-ka_g_f <- exp(p[["lka_gluteal"]]) * (1 + p[["e_sexf_ka_gluteal"]])
+ka_g_f <- exp(p[["lka_gluteal"]]) * (1 + p[["cov_sexf_ka_gluteal"]])
 ka_t_m <- ka_g_m + p[["dka_thigh"]]
 ka_t_f <- ka_g_f + p[["dka_thigh"]]
 hl_wk <- function(ka) log(2) / ka / 168

@@ -89,8 +89,8 @@ Balevic_2024_abatacept <- function() {
     lq <- log(0.031); label("Intercompartmental clearance Q (L/h)") # Table 2: Q = 0.031 L/h (RSE 32.17%)
     lvp <- log(4.49); label("Peripheral volume V2 (L)") # Table 2: V2 = 4.49 L (RSE 8.46%)
 
-    e_wt_cl <- 0.62; label("Power exponent of WT/70 on CL (unitless)") # Table 2: 'Exponential scaling of weight/70 kg on CL' = 0.62 (RSE 13.21%)
-    e_wt_vc <- 0.50; label("Power exponent of WT/70 on V1 (unitless)") # Table 2: 'Exponential scaling of weight/70 kg on V1' = 0.50 (RSE 26.38%)
+    cov_wt_cl <- 0.62; label("Power exponent of WT/70 on CL (unitless)") # Table 2: 'Exponential scaling of weight/70 kg on CL' = 0.62 (RSE 13.21%)
+    cov_wt_vc <- 0.50; label("Power exponent of WT/70 on V1 (unitless)") # Table 2: 'Exponential scaling of weight/70 kg on V1' = 0.50 (RSE 26.38%)
 
     # IIV on CL only (IIV on V1, V2, Q removed for shrinkage > 30%; Supplement 2
     # eResults). Supplement 2 eMethods defines %CV = 100 * sqrt(omega^2), so
@@ -106,8 +106,8 @@ Balevic_2024_abatacept <- function() {
     # Covariate equations, Balevic 2024 Methods (Pharmacokinetic Model
     # Development and Simulations): CL = tvCL * (WT/70)^dClwt * exp(etaCL);
     # V1 = tvV1 * (WT/70)^dVwt; V2 = tvV2; Q = tvQ.
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
     q <- exp(lq)
     vp <- exp(lvp)
 

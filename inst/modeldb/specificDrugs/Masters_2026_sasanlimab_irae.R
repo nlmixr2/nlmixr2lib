@@ -70,7 +70,7 @@ Masters_2026_sasanlimab_irae <- function() {
     # -0.942 (logit residual SD 0.004). The intercept carries the unreported
     # covariate terms at the figure's (unstated) reference levels.
     logit_ref <- -0.942; label("Logit of the probability of any-grade irAE at Ctrough,ss = 1 ug/mL, at the Figure S2 reference stratum (unitless)") # figure-derived: digitised from Supporting Figure S2 with the slope held at the Table 4 value; not printed in the paper
-    e_ctrough_logit <- -0.0788; label("Log-odds of any-grade irAE per e-fold increase in Ctrough,ss (unitless)") # Table 4: Log(Ctrough ss (ug/mL)) = -0.0788 (95% CI -0.382, 0.225), P = 0.61, odds ratio 0.924
+    cov_ctrough_logit <- -0.0788; label("Log-odds of any-grade irAE per e-fold increase in Ctrough,ss (unitless)") # Table 4: Log(Ctrough ss (ug/mL)) = -0.0788 (95% CI -0.382, 0.225), P = 0.61, odds ratio 0.924
 
     # Bernoulli likelihood in the source; the additive residual below is a
     # placeholder so rxode2 has an error model to attach to the probability.
@@ -78,7 +78,7 @@ Masters_2026_sasanlimab_irae <- function() {
   })
 
   model({
-    logit_irae <- logit_ref + e_ctrough_logit * log(CTROUGH)
+    logit_irae <- logit_ref + cov_ctrough_logit * log(CTROUGH)
     prob_irae <- expit(logit_irae)
     prob_irae ~ add(addSd_prob_irae)
   })

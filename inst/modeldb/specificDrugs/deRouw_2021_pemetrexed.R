@@ -60,8 +60,8 @@ deRouw_2021_pemetrexed <- function() {
     lvp2 <- log(1.23); label("Second peripheral volume V3 for 70 kg (L)") # $THETA(7) 1.23; Table S1 final 1.23 L
 
     crcl_ref <- fixed(75); label("Reference CKD-EPI eGFR for the renal clearance (mL/min)") # $PK TVCL = CLBASE + CLRENAL * (CKDEPI/75); supplement 1.1 '75 is the median CKD-EPI'
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of WT/70 on CLNR, Q and Q2 (unitless)") # $PK ALLOCL = (WT/70)**0.75; supplement 1.1
-    e_wt_vc <- fixed(1); label("Allometric exponent of WT/70 on V1, V2 and V3 (unitless)") # $PK ALLOV = (WT/70); supplement 1.1
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of WT/70 on CLNR, Q and Q2 (unitless)") # $PK ALLOCL = (WT/70)**0.75; supplement 1.1
+    cov_wt_vc <- fixed(1); label("Allometric exponent of WT/70 on V1, V2 and V3 (unitless)") # $PK ALLOV = (WT/70); supplement 1.1
     ld1 <- fixed(log(0.16667)); label("Infusion duration D1 (h)") # $PK D1 = 0.16667 (10 min)
 
     # IIV as omega^2; Table S1 reports sqrt(omega^2) x 100 (0.0442 -> 21.0%).
@@ -78,15 +78,15 @@ deRouw_2021_pemetrexed <- function() {
   model({
     # Total clearance: weight-scaled non-renal arm plus renal arm linear in the
     # absolute CKD-EPI eGFR; IIV on the total ($PK TVCL / CL = TVCL*EXP(ETA(1))).
-    cl_nonrenal <- exp(lcl_nonrenal) * (WT / 70)^e_wt_cl
+    cl_nonrenal <- exp(lcl_nonrenal) * (WT / 70)^cov_wt_cl
     cl_renal <- exp(lcl_renal) * (CRCL / crcl_ref)
     cl <- (cl_nonrenal + cl_renal) * exp(etalcl)
 
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc
-    vp2 <- exp(lvp2 + etalvp2) * (WT / 70)^e_wt_vc
-    q <- exp(lq) * (WT / 70)^e_wt_cl
-    q2 <- exp(lq2) * (WT / 70)^e_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc
+    vp2 <- exp(lvp2 + etalvp2) * (WT / 70)^cov_wt_vc
+    q <- exp(lq) * (WT / 70)^cov_wt_cl
+    q2 <- exp(lq2) * (WT / 70)^cov_wt_cl
 
     kel <- cl / vc
     k12 <- q / vc

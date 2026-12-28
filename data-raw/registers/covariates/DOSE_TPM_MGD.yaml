@@ -27,8 +27,8 @@ example_models:
 - Majid_2016_topiramate.R
 - Kalaria_2020_topiramate_bef.R
 - Kalaria_2020_topiramate_bdf.R
-notes: 'Reference: enters as a power effect `(DOSE_TPM_MGD / 100)^e_dose_tpm_cl` on
-  apparent clearance, normalized at 100 mg/day. Effect coefficient observed: `e_dose_tpm_cl`
+notes: 'Reference: enters as a power effect `(DOSE_TPM_MGD / 100)^cov_dose_tpm_cl` on
+  apparent clearance, normalized at 100 mg/day. Effect coefficient observed: `cov_dose_tpm_cl`
   = 0.193 in `Lee_2024_topiramate.R` (Lee 2024 Table S1 theta9); 200 mg/day raises
   CL/F by 14.3% and 50 mg/day lowers it by 12.5% relative to the 100 mg/day reference.
   Follows the `DOSE_<DRUG>_<UNITS>` auto-approve family (siblings: [[DOSE_EMPA_MGD]]

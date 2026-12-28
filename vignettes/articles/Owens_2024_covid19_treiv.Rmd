@@ -76,9 +76,9 @@ second vaccine dose or a booster before infection.
 | `lm_adapt` | m = 16.4 /day | Table S4; `m_pop` |
 | `ltau` | tau = 15.9 day | Table S4; `tau_pop` |
 | `logitt_detection` | t0 = 2.08 day, logit on [0, 20] | Table S4; `tzero_pop`; Methods (0-20 day bounds) |
-| `e_omicron_lphi`, `e_variant_unknown_lphi` | 0.324, 1.53 (log10 scale) | Table S4; `beta_log10phi_tCat_LineageBroad_G_Omicron` / `_G_None` |
-| `e_omicron_ltau`, `e_variant_unknown_ltau` | -0.364, -0.422 (log scale) | Table S4; `beta_tau_tCat_LineageBroad_G_Omicron` / `_G_None` |
-| `e_vaccine_ge2doses_ltau` | -0.141 (log scale) | Table S4; `beta_tau_tCat_VaccStatus_G_Boosted_Second_dose` |
+| `cov_omicron_lphi`, `cov_variant_unknown_lphi` | 0.324, 1.53 (log10 scale) | Table S4; `beta_log10phi_tCat_LineageBroad_G_Omicron` / `_G_None` |
+| `cov_omicron_ltau`, `cov_variant_unknown_ltau` | -0.364, -0.422 (log scale) | Table S4; `beta_tau_tCat_LineageBroad_G_Omicron` / `_G_None` |
+| `cov_vaccine_ge2doses_ltau` | -0.141 (log scale) | Table S4; `beta_tau_tCat_VaccStatus_G_Boosted_Second_dose` |
 | `lktr_eclipse`, `lkel_virus` | k = 4 /day, gamma = 15 /day (fixed) | Methods; Table S4 Source column |
 | `lV0`, `lT0` | V0 = 97 copies/mL, S0 = 1e7 cells (fixed) | Methods; Table S4 caption |
 | IIV SDs | 0.0469, 0.316, 0.972, 1.20 (log10); 0.565, 0.461, 0.502 (log); 0.463 (logit) | Table S4; `omega_*` |

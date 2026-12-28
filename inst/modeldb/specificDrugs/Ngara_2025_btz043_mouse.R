@@ -105,7 +105,7 @@ Ngara_2025_btz043_mouse <- function() {
     # without re-estimation from Zhang 2020.
     # -----------------------------------------------------------------------
     lkgrow              <- log(1.27)          ; label("Baseline bacterial growth rate constant Kg in Tyagi 170922 (1/day)")                                 # Table 1 'Kg for study 1, d-1 = 1.27' (re-estimated); Results prose: Tyagi 170922
-    e_study_kw115_kgrow <- log(1.20 / 1.27)   ; label("Log-ratio shift in baseline bacterial growth rate constant Kg for KW115 versus Tyagi 170922 (unitless)") # Table 1 'Kg for study 2, d-1 = 1.20' (re-estimated); Results prose: KW115; exp(log(1.27) + log(1.20/1.27)) = 1.20
+    cov_study_kw115_kgrow <- log(1.20 / 1.27)   ; label("Log-ratio shift in baseline bacterial growth rate constant Kg for KW115 versus Tyagi 170922 (unitless)") # Table 1 'Kg for study 2, d-1 = 1.20' (re-estimated); Results prose: KW115; exp(log(1.27) + log(1.20/1.27)) = 1.20
     lkdeath             <- fixed(log(0.41))   ; label("Natural bacterial death rate constant Kd, taken from Zhang 2020 (1/day)")                            # Table 1 'Kd, d-1 = 0.41' (Zhang 2020 [Ref 19])
     kb_imm              <- fixed(0.203)       ; label("Maximal CFU-dependent adaptive immune inhibition KB, taken from Zhang 2020 (fraction)")              # Table 1 'KB, % = 20.3' (Zhang 2020 [Ref 19]); 20.3% = 0.203
     lb50_imm            <- fixed(log(10^7.86)); label("Bacterial burden for half-maximal CFU-dependent immune inhibition B50, taken from Zhang 2020 (CFU)") # Table 1 'B50, log10 CFU = 7.86' (Zhang 2020 [Ref 19]); 10^7.86 CFU/lung
@@ -170,7 +170,7 @@ Ngara_2025_btz043_mouse <- function() {
     # (Supplementary Equations S9, S10, and S12 with gamma = 1, no delay).
     # Time in model is hours; convert to days (t_day) for T50 (days) and
     # divide daily bacterial rates (1/day) by 24 to obtain hourly rates (1/h).
-    kgrow  <- exp(lkgrow + e_study_kw115_kgrow * STUDY_KW115)
+    kgrow  <- exp(lkgrow + cov_study_kw115_kgrow * STUDY_KW115)
     kdeath <- exp(lkdeath)
     b50    <- exp(lb50_imm)
     t50    <- exp(lt50_imm)

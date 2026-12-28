@@ -69,11 +69,11 @@ collects them in one place for review.
 | Equation / parameter | Value as published | Value in `ini()` | Source location |
 |---|---|---|---|
 | `lcl` | theta1 = 7.35 L/h (RSE 7.33%) | `log(7.35)` | Table 2, structural model |
-| `e_crcl_cl` | theta2 = 0.0104 (RSE 30.3%) | `0.0104` | Table 2, structural model |
-| CL covariate form | `CL = theta1 * (1 + theta2 * (CG - 49.7))`, CG = Cockcroft-Gault CLCR | `exp(lcl + etalcl) * (1 + e_crcl_cl * (CRCL - 49.7))` | Table 2, structural-model row |
+| `cov_crcl_cl` | theta2 = 0.0104 (RSE 30.3%) | `0.0104` | Table 2, structural model |
+| CL covariate form | `CL = theta1 * (1 + theta2 * (CG - 49.7))`, CG = Cockcroft-Gault CLCR | `exp(lcl + etalcl) * (1 + cov_crcl_cl * (CRCL - 49.7))` | Table 2, structural-model row |
 | `lvc` | theta3 = 17.3 L (RSE 10.9%) | `log(17.3)` | Table 2 |
-| `e_qecmo_vc` | theta4 = 0.337 (RSE 7.10%) | `0.337` | Table 2 |
-| VC covariate form | `VC = theta3 * (1 + theta4 * (LPM - 3.7))`, LPM = ECMO flow (L/min) | `exp(lvc + etalvc) * (1 + e_qecmo_vc * (Q_ECMO - 3.7))` | Table 2, structural-model row; Discussion (VC < 0 below 0.733 L/min) |
+| `cov_qecmo_vc` | theta4 = 0.337 (RSE 7.10%) | `0.337` | Table 2 |
+| VC covariate form | `VC = theta3 * (1 + theta4 * (LPM - 3.7))`, LPM = ECMO flow (L/min) | `exp(lvc + etalvc) * (1 + cov_qecmo_vc * (Q_ECMO - 3.7))` | Table 2, structural-model row; Discussion (VC < 0 below 0.733 L/min) |
 | `lq` | Q = 14.5 L/h (RSE 10.8%) | `log(14.5)` | Table 2 |
 | `lvp` | VP = 12.8 L (RSE 9.32%) | `log(12.8)` | Table 2 |
 | `etalcl` | omega CL = 39.6% (RSE 17.4%) | `log(1 + 0.396^2)` | Table 2 |

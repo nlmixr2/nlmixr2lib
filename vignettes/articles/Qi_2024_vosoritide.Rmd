@@ -135,10 +135,10 @@ pointing at its source. They are collected here for review.
 | `lka1` (Ka1) | 2.21 1/h | Qi 2024 Table 5 (%SE 14.7) |
 | `lka2` (Ka2) | 0.06 1/h | Qi 2024 Table 5 (%SE 3.8) |
 | `lmtime` (change-point) | 0.31 h | Qi 2024 Table 5 (%SE 7.3) |
-| `e_wt_cl` | 0.356 | Qi 2024 Table 5 (%SE 25.1); verified against Table 2 |
-| `e_wt_vc` | 1.09 | Qi 2024 Table 5 (%SE 8.1); verified against Table 2 |
-| `e_form_voso_soln02_fdepot` | log(1.56) | Qi 2024 Table 5 (%SE 15.3); Table 3 |
-| `e_time_fdepot` | 0.21 | Qi 2024 Table 5 (%SE 8.1); verified against Table 4 |
+| `cov_wt_cl` | 0.356 | Qi 2024 Table 5 (%SE 25.1); verified against Table 2 |
+| `cov_wt_vc` | 1.09 | Qi 2024 Table 5 (%SE 8.1); verified against Table 2 |
+| `cov_form_voso_soln02_fdepot` | log(1.56) | Qi 2024 Table 5 (%SE 15.3); Table 3 |
+| `cov_time_fdepot` | 0.21 | Qi 2024 Table 5 (%SE 8.1); verified against Table 4 |
 | `etalcl` | 0.336^2 = 0.112896 | Qi 2024 Table 5 IIV CL = 33.6 (CV, %) |
 | `etalvc` | 0.242^2 = 0.058564 | Qi 2024 Table 5 IIV V = 24.2 (CV, %) |
 | `etalmtime` | `fixed(0.05)` | Qi 2024 Table 5 IIV change-point (fixed) = 22.4 |
@@ -225,10 +225,10 @@ theta <- mod$theta
 f_tbl <- tibble::tibble(
   "Time after starting dose (h)"     = f_time,
   "Time after starting dose (years)" = round(f_time / 8766, 2),
-  "F, model"                         = round(exp(theta[["e_time_fdepot"]] * f_time / 10000), 2),
+  "F, model"                         = round(exp(theta[["cov_time_fdepot"]] * f_time / 10000), 2),
   "F, Qi 2024 Table 4"               = c(1.00, 1.02, 1.11, 1.23, 1.37, 1.52, 1.69),
   "F at SOLNC 0.2 mg/mL, model"      = round(
-    exp(theta[["e_form_voso_soln02_fdepot"]] + theta[["e_time_fdepot"]] * f_time / 10000), 2
+    exp(theta[["cov_form_voso_soln02_fdepot"]] + theta[["cov_time_fdepot"]] * f_time / 10000), 2
   ),
   "F at SOLNC 0.2 mg/mL, Qi 2024 Table 3" = c(1.56, 1.59, 1.73, 1.92, 2.14, 2.37, 2.64)
 )

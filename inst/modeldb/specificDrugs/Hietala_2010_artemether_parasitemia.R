@@ -173,7 +173,7 @@ Hietala_2010_artemether_parasitemia <- function() {
     # === PK parameters (Hietala 2010 Table 1) -- identical to Hietala_2010_artemether ===
     lka      <- fixed(log(1))    ; label("Absorption rate constant ka (1/h)")                  # Hietala 2010 Table 1: ka = 1 (fixed)
     lcl      <- log(2.6)         ; label("Apparent oral artemether clearance at OCC = 1, theta1 (L/h/kg)") # Hietala 2010 Table 1: theta1 = 2.6 (95% CI 1.5-2.6)
-    e_occ_cl <- 0.57             ; label("Fractional increase in CL/F_ARM per dose occasion, theta2 (unitless)") # Hietala 2010 Table 1: theta2 = 0.57 (95% CI 0.39-0.75)
+    cov_occ_cl <- 0.57             ; label("Fractional increase in CL/F_ARM per dose occasion, theta2 (unitless)") # Hietala 2010 Table 1: theta2 = 0.57 (95% CI 0.39-0.75)
     lvc      <- log(5.2)         ; label("Apparent artemether central volume Vc/F_ARM (L/kg)")        # Hietala 2010 Table 1: Vc/F_ARM = 5.2 (95% CI 3.5-7.1)
     lq       <- log(1.4)         ; label("Apparent artemether intercompartmental clearance Q/F_ARM (L/h/kg)") # Hietala 2010 Table 1: Q_ARM = 1.4 (95% CI 1.1-1.8); see Hietala_2010_artemether comment on the Table caption unit typo
     lvp      <- log(41.4)        ; label("Apparent artemether peripheral volume Vp/F_ARM (L/kg)")     # Hietala 2010 Table 1: Vp/F_ARM = 41.4 (95% CI 29.0-58.1)
@@ -257,7 +257,7 @@ Hietala_2010_artemether_parasitemia <- function() {
     # (CL/F_ARM = theta1 * (1 + theta2 * (OCC - 1)) * exp(eta)). All
     # PK parameters are per-kg in the source; multiply by WT.
     ka     <-  exp(lka)
-    cl     <- (exp(lcl     + etalcl)     * (1 + e_occ_cl * (OCC - 1))) * WT
+    cl     <- (exp(lcl     + etalcl)     * (1 + cov_occ_cl * (OCC - 1))) * WT
     vc     <-  exp(lvc)                                                * WT
     q      <-  exp(lq)                                                 * WT
     vp     <-  exp(lvp)                                                * WT

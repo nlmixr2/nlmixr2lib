@@ -173,7 +173,7 @@ Ishihara_2020_tazobactam <- function() {
     lcl <- log(5.00)
     label("Clearance at CLcr = 37.4 mL/min (L/h)")
     # Table 3 theta1 = 5.00 (SE 0.318; bootstrap 95% CI 4.41-5.78)
-    e_crcl_cl <- 0.0587
+    cov_crcl_cl <- 0.0587
     label("Slope of CL per (CRCL - 37.4) (L/h/(mL/min))")
     # Table 3 theta2 = 0.0587 (SE 0.0298; bootstrap 95% CI 0.0116-0.125)
     lvc <- log(6.29)
@@ -210,7 +210,7 @@ Ishihara_2020_tazobactam <- function() {
     # ----- Individual PK parameters (Ishihara 2020 Table 3) -----
     # CL (L/h) = 5.00 + 0.0587 * (CLcr - 37.4), with the exponential eta of
     # section 4.3 multiplying the covariate-adjusted typical value.
-    cl <- (exp(lcl) + e_crcl_cl * (CRCL - 37.4)) * exp(etalcl)
+    cl <- (exp(lcl) + cov_crcl_cl * (CRCL - 37.4)) * exp(etalcl)
     vc <- exp(lvc + etalvc)
     q <- exp(lq + etalq)
     vp <- exp(lvp)

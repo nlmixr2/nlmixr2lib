@@ -124,13 +124,13 @@ Rascher_2025_empagliflozin <- function() {
     ld1 <- log(0.326); label("Duration of the zero-order input into the depot D1 (h)") # Table 3 D1 = 0.326 h (95% CDI 0.199, 0.542)
 
     # Fixed allometric exponents (Methods: clearances 0.75, volumes 1)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/70) on CL/F (unitless)") # Methods 'PopPK' paragraph 1: clearances exponent 0.75
-    e_wt_q <- fixed(0.75); label("Allometric exponent of (WT/70) on Q/F (unitless)") # Methods 'PopPK' paragraph 1: clearances exponent 0.75
-    e_wt_vc <- fixed(1); label("Allometric exponent of (WT/70) on V2/F (unitless)") # Methods 'PopPK' paragraph 1: volumes exponent 1
-    e_wt_vp <- fixed(1); label("Allometric exponent of (WT/70) on V3/F (unitless)") # Methods 'PopPK' paragraph 1: volumes exponent 1
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/70) on CL/F (unitless)") # Methods 'PopPK' paragraph 1: clearances exponent 0.75
+    cov_wt_q <- fixed(0.75); label("Allometric exponent of (WT/70) on Q/F (unitless)") # Methods 'PopPK' paragraph 1: clearances exponent 0.75
+    cov_wt_vc <- fixed(1); label("Allometric exponent of (WT/70) on V2/F (unitless)") # Methods 'PopPK' paragraph 1: volumes exponent 1
+    cov_wt_vp <- fixed(1); label("Allometric exponent of (WT/70) on V3/F (unitless)") # Methods 'PopPK' paragraph 1: volumes exponent 1
 
     # Covariate effects on CL/F
-    e_crcl_cl <- 0.407; label("Power exponent of (min(eGFR, 120)/90) on CL/F (unitless)") # Table 3 EGFR CL/F = 0.407 (95% CDI 0.363, 0.454)
+    cov_crcl_cl <- 0.407; label("Power exponent of (min(eGFR, 120)/90) on CL/F (unitless)") # Table 3 EGFR CL/F = 0.407 (95% CDI 0.363, 0.454)
     cl_black <- 0.897; label("Multiplicative effect of Black race on CL/F (unitless)") # Table 3 BLACK CL/F = exp(theta 8) = 0.897
     cl_asian <- 0.934; label("Multiplicative effect of Asian race on CL/F (unitless)") # Table 3 ASIAN CL/F = exp(theta 9) = 0.934
     cl_female <- 1.19; label("Multiplicative effect of female sex on CL/F (unitless)") # Table 3 FEMALE CL/F = exp(theta 10) = 1.19
@@ -153,14 +153,14 @@ Rascher_2025_empagliflozin <- function() {
     if (CRCL > 120) egfr_cl <- 120
 
     cl <- exp(lcl + etalcl) *
-      (WT / 70)^e_wt_cl *
-      (egfr_cl / 90)^e_crcl_cl *
+      (WT / 70)^cov_wt_cl *
+      (egfr_cl / 90)^cov_crcl_cl *
       cl_black^RACE_BLACK *
       cl_asian^RACE_ASIAN *
       cl_female^SEXF
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
-    q <- exp(lq) * (WT / 70)^e_wt_q
-    vp <- exp(lvp) * (WT / 70)^e_wt_vp
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
+    q <- exp(lq) * (WT / 70)^cov_wt_q
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vp
     ka <- exp(lka)
     d1 <- exp(ld1)
 

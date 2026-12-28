@@ -179,10 +179,10 @@ Wu_2023_paracetamol <- function() {
     # weight 1,012 g, PNA 5 days.
     # ---------------------------------------------------------------------
     lcl <- log(0.137); label("Total PCM clearance CLT at birthweight 985 g and PNA 5 days (L/h)") # Table II TVCLT = 0.137 (RSE 3%)
-    e_wt_birth_cl <- 0.902; label("Power exponent of birthweight on total PCM clearance (unitless)") # Table II theta_BWb = 0.902 (RSE 11%)
-    e_pna_cl <- 0.0469; label("Linear postnatal-age effect on total PCM clearance (1/day)") # Table II theta_PNA = 0.0469 (RSE 12%)
+    cov_wt_birth_cl <- 0.902; label("Power exponent of birthweight on total PCM clearance (unitless)") # Table II theta_BWb = 0.902 (RSE 11%)
+    cov_pna_cl <- 0.0469; label("Linear postnatal-age effect on total PCM clearance (1/day)") # Table II theta_PNA = 0.0469 (RSE 12%)
     lvc <- log(0.955); label("PCM central volume VP at current weight 1,012 g (L)") # Table II TVVP = 0.955 (RSE 3%)
-    e_wt_vc <- 0.836; label("Power exponent of current weight on PCM central volume (unitless)") # Table II theta_BWc = 0.836 (RSE 11%)
+    cov_wt_vc <- 0.836; label("Power exponent of current weight on PCM central volume (unitless)") # Table II theta_BWc = 0.836 (RSE 11%)
     lq <- log(0.0494); label("PCM inter-compartmental clearance Qp (L/h)") # Table II Qp = 0.0494 (RSE 19%)
     lvp <- log(0.244); label("PCM peripheral volume VPP (L)") # Table II VPP = 0.244 (RSE 12%)
 
@@ -203,8 +203,8 @@ Wu_2023_paracetamol <- function() {
     lcl_renal_gluc <- log(0.0425); label("PCM-glucuronide renal clearance CLrG at birthweight 985 g and PNA 5 days (L/h)") # Table II TVCLrG = 0.0425 (RSE 5%)
     lcl_renal_sulf <- log(0.0256); label("PCM-sulfate renal clearance CLrS at birthweight 985 g and PNA 5 days (L/h)") # Table II TVCLrS = 0.0256 (RSE 4%)
     lcl_renal_cysmer <- log(0.0498); label("Oxidative-metabolite renal clearance CLrO at birthweight 985 g and PNA 5 days (L/h)") # Table II TVCLrO = 0.0498 (RSE 5%)
-    e_wt_birth_cle <- 1.62; label("Power exponent of birthweight on the metabolite renal clearances (unitless)") # Table II renal block theta_BWb = 1.62 (RSE 9%)
-    e_pna_cle <- 0.0854; label("Linear postnatal-age effect on the metabolite renal clearances (1/day)") # Table II renal block theta_PNA = 0.0854 (RSE 12%)
+    cov_wt_birth_cle <- 1.62; label("Power exponent of birthweight on the metabolite renal clearances (unitless)") # Table II renal block theta_BWb = 1.62 (RSE 9%)
+    cov_pna_cle <- 0.0854; label("Linear postnatal-age effect on the metabolite renal clearances (1/day)") # Table II renal block theta_PNA = 0.0854 (RSE 12%)
 
     # ---------------------------------------------------------------------
     # Pathway partition (Methods Eqs. 1-5; Table II 'Formation clearance
@@ -213,7 +213,7 @@ Wu_2023_paracetamol <- function() {
     # the four fractions R/(R_FG + R_FS + R_FO + 1) sum to one.
     # ---------------------------------------------------------------------
     lclrat_gluc <- log(1.16); label("Glucuronidation-to-unchanged-renal clearance ratio TVR_FG at birthweight 985 g (unitless)") # Table II TVR_FG = 1.16 (RSE 9%)
-    e_wt_birth_clrat_gluc <- 0.479; label("Power exponent of birthweight on the glucuronidation clearance ratio (unitless)") # Table II R_FG theta_BWb = 0.479 (RSE 45%)
+    cov_wt_birth_clrat_gluc <- 0.479; label("Power exponent of birthweight on the glucuronidation clearance ratio (unitless)") # Table II R_FG theta_BWb = 0.479 (RSE 45%)
     lclrat_sulf <- log(24.5); label("Sulfation-to-unchanged-renal clearance ratio at birth TVR_FS (unitless)") # Table II TVR_FS = 24.5 (RSE 11%)
     lpna50_clrat_sulf <- log(9.18); label("Postnatal age at which the sulfation ratio has halved, PNA50 (day)") # Table II theta_PNA50 = 9.18 (RSE 23%)
     lclrat_cysmer <- log(3.51); label("Oxidation-to-unchanged-renal clearance ratio R_FO (unitless)") # Table II R_FO = 3.51 (RSE 8%)
@@ -265,14 +265,14 @@ Wu_2023_paracetamol <- function() {
     wt_ratio <- WT / 1.012
 
     # Total PCM clearance and PCM disposition (Table II).
-    cl <- exp(lcl + etalcl) * bw_ratio^e_wt_birth_cl * (1 + (pna_days - 5) * e_pna_cl)
-    vc <- exp(lvc + etalvc) * wt_ratio^e_wt_vc
+    cl <- exp(lcl + etalcl) * bw_ratio^cov_wt_birth_cl * (1 + (pna_days - 5) * cov_pna_cl)
+    vc <- exp(lvc + etalvc) * wt_ratio^cov_wt_vc
     q <- exp(lq)
     vp <- exp(lvp)
 
     # Pathway partition (Methods Eqs. 1-5). The sulfation ratio declines
     # hyperbolically with PNA: R_FS = TVR_FS * (1 - PNA / (PNA50 + PNA)).
-    clrat_gluc <- exp(lclrat_gluc + etalclrat_gluc) * bw_ratio^e_wt_birth_clrat_gluc
+    clrat_gluc <- exp(lclrat_gluc + etalclrat_gluc) * bw_ratio^cov_wt_birth_clrat_gluc
     pna50_clrat_sulf <- exp(lpna50_clrat_sulf)
     clrat_sulf <- exp(lclrat_sulf + etalclrat_sulf) * (1 - pna_days / (pna50_clrat_sulf + pna_days))
     clrat_cysmer <- exp(lclrat_cysmer + etalclrat_cysmer)
@@ -292,7 +292,7 @@ Wu_2023_paracetamol <- function() {
     vc_gluc <- exp(lf_vol_gluc) * vc
     vc_sulf <- exp(lf_vol_sulf) * vc
     vc_cysmer <- exp(lf_vol_cysmer) * vc
-    cle_mat <- exp(etalcle) * bw_ratio^e_wt_birth_cle * (1 + (pna_days - 5) * e_pna_cle)
+    cle_mat <- exp(etalcle) * bw_ratio^cov_wt_birth_cle * (1 + (pna_days - 5) * cov_pna_cle)
     cl_renal_gluc <- exp(lcl_renal_gluc) * cle_mat
     cl_renal_sulf <- exp(lcl_renal_sulf) * cle_mat
     cl_renal_cysmer <- exp(lcl_renal_cysmer) * cle_mat

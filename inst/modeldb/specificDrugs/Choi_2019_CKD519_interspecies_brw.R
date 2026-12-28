@@ -94,13 +94,13 @@ Choi_2019_CKD519_interspecies_brw <- function() {
 
   ini({
     lcl <- log(0.488); label("Allometric coefficient of CL: clearance x brain weight at WT = 1 kg (L/h*g)") # Table 5 Brain Weight-Corrected: theta1 = 0.488 (bootstrap 90% CI 0.420-0.588)
-    e_wt_cl <- 1.90; label("Allometric exponent of WT on CL (unitless)") # Table 5 Brain Weight-Corrected: theta2 = 1.90 (1.83-1.95)
+    cov_wt_cl <- 1.90; label("Allometric exponent of WT on CL (unitless)") # Table 5 Brain Weight-Corrected: theta2 = 1.90 (1.83-1.95)
     lvc <- log(0.0735); label("Allometric coefficient of Vc: central volume at WT = 1 kg (L)") # Table 5 Brain Weight-Corrected: theta3 = 0.0735 (0.0626-0.0954)
-    e_wt_vc <- fixed(1); label("Allometric exponent of WT on Vc (unitless)") # Table 5 Brain Weight-Corrected: theta4 = 1 (fix)
+    cov_wt_vc <- fixed(1); label("Allometric exponent of WT on Vc (unitless)") # Table 5 Brain Weight-Corrected: theta4 = 1 (fix)
     lq <- log(0.846); label("Allometric coefficient of Q: intercompartmental clearance x brain weight at WT = 1 kg (L/h*g)") # Table 5 Brain Weight-Corrected: theta5 = 0.846 (0.595-1.16)
-    e_wt_q <- 2.04; label("Allometric exponent of WT on Q (unitless)") # Table 5 Brain Weight-Corrected: theta6 = 2.04 (1.85-2.21)
+    cov_wt_q <- 2.04; label("Allometric exponent of WT on Q (unitless)") # Table 5 Brain Weight-Corrected: theta6 = 2.04 (1.85-2.21)
     lvp <- log(0.813); label("Allometric coefficient of Vp: peripheral volume at WT = 1 kg (L)") # Table 5 Brain Weight-Corrected: theta7 = 0.813 (0.719-0.960)
-    e_wt_vp <- fixed(1); label("Allometric exponent of WT on Vp (unitless)") # Table 5 Brain Weight-Corrected: theta8 = 1 (fix)
+    cov_wt_vp <- fixed(1); label("Allometric exponent of WT on Vp (unitless)") # Table 5 Brain Weight-Corrected: theta8 = 1 (fix)
     lra <- log(1 / 4.51); label("Weibull absorption rate-scaling parameter, 1/alpha (1/h)") # Table 5 Brain Weight-Corrected: alpha = 4.51 h (4.21-4.80); ra = 1/alpha
     lgam1 <- log(3.11); label("Weibull absorption shape parameter beta (unitless)") # Table 5 Brain Weight-Corrected: beta = 3.11 (2.79-3.38)
     lfdepot_max <- log(0.192); label("Maximum oral bioavailability Fmax (fraction)") # Table 5 Brain Weight-Corrected: Fmax = 0.192 (0.159-0.229)
@@ -119,10 +119,10 @@ Choi_2019_CKD519_interspecies_brw <- function() {
   model({
     # Equations 9-10 and Table 5: volumes = a * BW^b; clearances =
     # a * BW^b / BrW (brain weight in g), not normalised.
-    cl <- exp(lcl + etalcl) * WT^e_wt_cl / WT_BRAIN
-    vc <- exp(lvc) * WT^e_wt_vc
-    q <- exp(lq + etalq) * WT^e_wt_q / WT_BRAIN
-    vp <- exp(lvp) * WT^e_wt_vp
+    cl <- exp(lcl + etalcl) * WT^cov_wt_cl / WT_BRAIN
+    vc <- exp(lvc) * WT^cov_wt_vc
+    q <- exp(lq + etalq) * WT^cov_wt_q / WT_BRAIN
+    vp <- exp(lvp) * WT^cov_wt_vp
     # The paper puts the eta on alpha; on ra = 1/alpha it changes sign,
     # which leaves its normal distribution unchanged.
     ra <- exp(lra + etalra)

@@ -17,7 +17,7 @@ reference_category: 0 (pre-CPB, CPB proper, or post-CPB).
 example_models: Khaowroongrueng_2024_sufentanil.R
 notes: 'General scope for the same reason as `CPB_ON`. The pair exists so that two
   different covariate windows over one bypass run are separately addressable: a shared
-  effect across both is written `e_<cov>_<param>^(CPB_ON + CPB_REWARM)` (the sum is
+  effect across both is written `cov_<cov>_<param>^(CPB_ON + CPB_REWARM)` (the sum is
   0 or 1 because the indicators are mutually exclusive), while a CPB-only or rewarming-only
   effect uses the single indicator. Do NOT encode a shared effect by widening `CPB_ON`
   to include rewarming -- that would make the two canonicals overlap and silently

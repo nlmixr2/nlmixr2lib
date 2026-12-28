@@ -214,10 +214,10 @@ Sy_2018_etirinotecanPegol <- function() {
     lk12 <- log(6.78e-3); label("EP central-to-peripheral rate constant k1p (1/h)") # Sy 2018 Table 4, EP row 'k1p (h-1)': 6.78e-3 +/- 5.5e-4
     lk21 <- log(5.8e-4); label("EP peripheral-to-central rate constant kp1 (1/h)") # Sy 2018 Table 4, EP row 'kp1 (h-1)': 5.8e-4 +/- 4.1e-5
 
-    e_age_cl <- -0.271; label("Power exponent of AGE/60 on EP clearance (unitless)") # Sy 2018 Table 4, EP row 'theta CL,AGE': -0.271 +/- 0.084; applied per Eq. 5
-    e_bsa_cl <- 1.32; label("Power exponent of BSA/1.86 on EP clearance (unitless)") # Sy 2018 Table 4, EP row 'theta CL,BSA': 1.32 +/- 0.23; applied per Eq. 5
-    e_crcl_cl <- 0.2; label("Power exponent of CRCL/84.1 on EP clearance (unitless)") # Sy 2018 Table 4, EP row 'theta CL,eGFR': 0.2 +/- 0.068; applied per Eq. 5
-    e_bsa_vc <- 1.1; label("Power exponent of BSA/1.86 on EP central volume (unitless)") # Sy 2018 Table 4, EP row 'theta V1,BSA': 1.1 +/- 0.19; applied per Eq. 6
+    cov_age_cl <- -0.271; label("Power exponent of AGE/60 on EP clearance (unitless)") # Sy 2018 Table 4, EP row 'theta CL,AGE': -0.271 +/- 0.084; applied per Eq. 5
+    cov_bsa_cl <- 1.32; label("Power exponent of BSA/1.86 on EP clearance (unitless)") # Sy 2018 Table 4, EP row 'theta CL,BSA': 1.32 +/- 0.23; applied per Eq. 5
+    cov_crcl_cl <- 0.2; label("Power exponent of CRCL/84.1 on EP clearance (unitless)") # Sy 2018 Table 4, EP row 'theta CL,eGFR': 0.2 +/- 0.068; applied per Eq. 5
+    cov_bsa_vc <- 1.1; label("Power exponent of BSA/1.86 on EP central volume (unitless)") # Sy 2018 Table 4, EP row 'theta V1,BSA': 1.1 +/- 0.19; applied per Eq. 6
 
     # ---- Irinotecan ----
     lvc_irinotecan <- log(1.8); label("Irinotecan aggregate central volume V2* = V2/F12 (L)") # Sy 2018 Table 4, Irinotecan row 'V2* = V2/F12 (L)': 1.8 +/- 0.13
@@ -230,7 +230,7 @@ Sy_2018_etirinotecanPegol <- function() {
     lkel_sn38 <- log(0.0602); label("SN-38 total elimination rate constant k3e (1/h)") # Sy 2018 Table 4, SN38 row 'k3e (h-1)': 0.0602 +/- 0.0042
     lk12_sn38 <- log(0.23); label("SN-38 central-to-peripheral rate constant k3p (1/h)") # Sy 2018 Table 4, SN38 row 'k3p (h-1)': 0.23 +/- 0.023
     lk21_sn38 <- log(8.75e-3); label("SN-38 peripheral-to-central rate constant kp3 (1/h)") # Sy 2018 Table 4, SN38 row 'kp3 (h-1)': 8.75e-3 +/- 5.4e-4
-    e_snp_ugt1a1_rs8175347_hom_kel_sn38 <- -0.67; label("Exponential effect of UGT1A1*28 TA(7)/TA(7) on SN-38 k3e (unitless)") # Sy 2018 Table 4, SN38 row 'theta k3e,UGT1A1': -0.67 +/- 0.21; applied per Eq. 7
+    cov_snp_ugt1a1_rs8175347_hom_kel_sn38 <- -0.67; label("Exponential effect of UGT1A1*28 TA(7)/TA(7) on SN-38 k3e (unitless)") # Sy 2018 Table 4, SN38 row 'theta k3e,UGT1A1': -0.67 +/- 0.21; applied per Eq. 7
 
     # ---- SN-38 glucuronide ----
     lvc_sn38g <- log(11.6); label("SN-38G aggregate central volume V4* = V4/(F12*(F23+F25)*F34) (L)") # Sy 2018 Table 4, 5-analyte model, SN38G row 'V4* (L)': 11.6 +/- 0.95
@@ -282,9 +282,9 @@ Sy_2018_etirinotecanPegol <- function() {
     # ---- Individual parameters -----------------------------------------
     # EP: continuous covariates enter as a power model normalised to the
     # population median, Sy 2018 Eqs. 5 and 6.
-    cl <- exp(lcl + etalcl) * (AGE / 60)^e_age_cl * (BSA / 1.86)^e_bsa_cl *
-      (CRCL / 84.1)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (BSA / 1.86)^e_bsa_vc
+    cl <- exp(lcl + etalcl) * (AGE / 60)^cov_age_cl * (BSA / 1.86)^cov_bsa_cl *
+      (CRCL / 84.1)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (BSA / 1.86)^cov_bsa_vc
     k12 <- exp(lk12 + etalk12)
     k21 <- exp(lk21)
     kel <- cl / vc
@@ -308,7 +308,7 @@ Sy_2018_etirinotecanPegol <- function() {
     vc_sn38 <- exp(lvc_sn38 + etalvc_sn38)
     kel_sn38 <- exp(
       lkel_sn38 + etalkel_sn38 +
-        e_snp_ugt1a1_rs8175347_hom_kel_sn38 * SNP_UGT1A1_RS8175347_HOM
+        cov_snp_ugt1a1_rs8175347_hom_kel_sn38 * SNP_UGT1A1_RS8175347_HOM
     )
     k12_sn38 <- exp(lk12_sn38 + etalk12_sn38)
     k21_sn38 <- exp(lk21_sn38)

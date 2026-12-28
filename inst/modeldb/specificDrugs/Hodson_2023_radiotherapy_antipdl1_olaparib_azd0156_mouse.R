@@ -126,9 +126,9 @@ Hodson_2023_radiotherapy_antipdl1_olaparib_azd0156_mouse <- function() {
 
     # Drug effects: each indicator adds gamma to the divisor of the exhaustion
     # rate, beta / (1 + gamma_PARPi + gamma_ATMi + gamma_ICI) (model 4).
-    e_trt_olaparib_kexh <- 2.03; label("Olaparib (PARPi) inhibition of T-cell exhaustion gamma_PARPi (unitless)") # Table 2 gamma PARPi = 2.03 (RSE 46%)
-    e_trt_azd0156_kexh <- 4.34; label("AZD0156 (ATMi) inhibition of T-cell exhaustion gamma_ATMi (unitless)") # Table 2 gamma ATMi = 4.34 (RSE 40%)
-    e_trt_antipdl1_kexh <- 11.9; label("Anti-PD-L1 (ICI) inhibition of T-cell exhaustion gamma_ICI (unitless)") # Table 2 gamma ICI = 11.9 (RSE 32%)
+    cov_trt_olaparib_kexh <- 2.03; label("Olaparib (PARPi) inhibition of T-cell exhaustion gamma_PARPi (unitless)") # Table 2 gamma PARPi = 2.03 (RSE 46%)
+    cov_trt_azd0156_kexh <- 4.34; label("AZD0156 (ATMi) inhibition of T-cell exhaustion gamma_ATMi (unitless)") # Table 2 gamma ATMi = 4.34 (RSE 40%)
+    cov_trt_antipdl1_kexh <- 11.9; label("Anti-PD-L1 (ICI) inhibition of T-cell exhaustion gamma_ICI (unitless)") # Table 2 gamma ICI = 11.9 (RSE 32%)
 
     # --- Literature / assumed constants (Table 2, not estimated) ---
     rbase_rim <- fixed(2.4); label("Initial proliferating-rim depth P0 (mm)") # Table 2 P0 = 2.4 (ref 36); Code S1 A_0(1) = 2.4
@@ -180,7 +180,7 @@ Hodson_2023_radiotherapy_antipdl1_olaparib_azd0156_mouse <- function() {
 
     # Exhaustion rate inhibited by the combination drugs (model 4)
     kexh_trt <- kexh /
-      (1 + e_trt_olaparib_kexh * TRT_OLAPARIB + e_trt_azd0156_kexh * TRT_AZD0156 + e_trt_antipdl1_kexh * TRT_ANTIPDL1)
+      (1 + cov_trt_olaparib_kexh * TRT_OLAPARIB + cov_trt_azd0156_kexh * TRT_AZD0156 + cov_trt_antipdl1_kexh * TRT_ANTIPDL1)
 
     # Equation 1: logistic proliferating rim P and quiescent core Q
     fq <- core / (kr + core)

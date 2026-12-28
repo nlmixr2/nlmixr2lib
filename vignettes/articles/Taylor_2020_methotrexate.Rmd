@@ -81,7 +81,7 @@ Per-parameter origin (recorded as in-file comments next to each
 | `lvp`  (log V2) | log(4.55)  | Taylor 2020 Table 3: V2 = 4.55 L/1.73 m^2 (RSE 3.4%) |
 | `lq2`  (log Q3) | log(0.111) | Taylor 2020 Table 3: Q3 = 0.111 L/h/1.73 m^2 (RSE 2%) |
 | `lvp2` (log V3) | log(13.1)  | Taylor 2020 Table 3: V3 = 13.1 L/1.73 m^2 (RSE 5%) |
-| `e_creat_cl` | -0.247 | Taylor 2020 Table 3: SCr exponent = -0.247 (RSE 5.7%); covariate equation on page 638 |
+| `cov_creat_cl` | -0.247 | Taylor 2020 Table 3: SCr exponent = -0.247 (RSE 5.7%); covariate equation on page 638 |
 | `etalcl`  (IIV CL) | 0.08 | Taylor 2020 Table 3: IIV(CL) variance 0.08 (RSE 4.7%) |
 | `etalvc`  (IIV V1) | 0 (FIX) | Taylor 2020 Table 3: IIV(V1) 0 FIX (approached zero; fixed in the final model) |
 | `etalq`   (IIV Q2) | 0 (FIX) | Taylor 2020 Table 3: IIV(Q2) 0 FIX (approached zero; fixed in the final model) |

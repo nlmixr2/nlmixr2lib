@@ -74,7 +74,7 @@ Park_2025_efineptakin_alfa <- function() {
       units = "(binary)",
       type = "categorical",
       reference_category = "male (SEXF = 0)",
-      notes = "The ONLY covariate retained in the final PK or PD model, and it acts on the EARLY clearance arm only. Park 2025 Results: 'Sex was the only covariate influencing CL< TCLchange. The estimated clearance values were 4.82 L/h in females, 12.40 L/h in males (both CL<TCLchange), and 45.80 L/h CL> TCLchange in both sexes.' Male is taken as the reference because it carries the plain lcl; the female effect is therefore e_sexf_cl = log(4.82 / 12.40). No covariate acts on the LATE arm (lcl_late) -- the paper is explicit that the post-breakpoint clearance is the same in both sexes -- so the sex effect switches off at TCLchange along with the early arm. Cohort split: 19 male / 16 female of 35 (Table 1). The paper reports the sex effect on clearance had limited clinical consequence for the PD endpoint: predicted ALC at 1.2 mg/kg every 12 weeks was 2723 cells/uL in males versus 2709 cells/uL in females.",
+      notes = "The ONLY covariate retained in the final PK or PD model, and it acts on the EARLY clearance arm only. Park 2025 Results: 'Sex was the only covariate influencing CL< TCLchange. The estimated clearance values were 4.82 L/h in females, 12.40 L/h in males (both CL<TCLchange), and 45.80 L/h CL> TCLchange in both sexes.' Male is taken as the reference because it carries the plain lcl; the female effect is therefore cov_sexf_cl = log(4.82 / 12.40). No covariate acts on the LATE arm (lcl_late) -- the paper is explicit that the post-breakpoint clearance is the same in both sexes -- so the sex effect switches off at TCLchange along with the early arm. Cohort split: 19 male / 16 female of 35 (Table 1). The paper reports the sex effect on clearance had limited clinical consequence for the PD endpoint: predicted ALC at 1.2 mg/kg every 12 weeks was 2723 cells/uL in males versus 2709 cells/uL in females.",
       source_name = "SEX"
     )
   )
@@ -208,7 +208,7 @@ Park_2025_efineptakin_alfa <- function() {
     # registered with this model (inst/references/parameter-names.md). The
     # naming is deliberately ASYMMETRIC: the EARLY arm is an ordinary clearance
     # and so is carried by the plain canonical `lcl`, which lets the sex
-    # covariate take the standard two-token `e_sexf_cl` shape. There is no
+    # covariate take the standard two-token `cov_sexf_cl` shape. There is no
     # `lcl_early`; that would be a second canonical for a concept the register
     # already covers. The existing `lcl_ss` / `lcl_time` pair does NOT apply --
     # that is an ADDITIVE decomposition CL(t) = CL_ss + CL_time(t), whereas this
@@ -221,7 +221,7 @@ Park_2025_efineptakin_alfa <- function() {
     # carries lcl), so the female multiplier is 4.82 / 12.40 = 0.3887, i.e. a
     # ~2.6-fold LOWER early clearance in females. The ratio is written out
     # inline so the arithmetic is auditable.
-    e_sexf_cl <- log(4.82 / 12.40); label("Effect of female sex on log CL/F before TCLchange (unitless)") # Park 2025 Table 2: CL_F,<TCLchange = 4.82 L/h vs CL_M,<TCLchange = 12.40 L/h
+    cov_sexf_cl <- log(4.82 / 12.40); label("Effect of female sex on log CL/F before TCLchange (unitless)") # Park 2025 Table 2: CL_F,<TCLchange = 4.82 L/h vs CL_M,<TCLchange = 12.40 L/h
 
     # -- Endogenous interleukin-7 baseline. The ELISA "does not distinguish
     # between endogenous IL-7 and exogenous rhIL-7-hyFc", so "baseline
@@ -341,11 +341,11 @@ Park_2025_efineptakin_alfa <- function() {
     # recent dose. The boolean-multiplier idiom follows Yoneyama_2017_emicizumab.
     #
     # The sex effect and the single combined CL random effect are applied
-    # differently on purpose: e_sexf_cl acts on the EARLY arm only (the paper
+    # differently on purpose: cov_sexf_cl acts on the EARLY arm only (the paper
     # states the late arm is identical in both sexes), while etalcl multiplies
     # BOTH arms because only one CL random effect was estimated.
     tclchange <- exp(ltclchange)
-    cl_early  <- exp(lcl + etalcl + e_sexf_cl * SEXF)
+    cl_early  <- exp(lcl + etalcl + cov_sexf_cl * SEXF)
     cl_late   <- exp(lcl_late + etalcl)
     cl        <- cl_early * (t < tclchange) + cl_late * (t >= tclchange)
 

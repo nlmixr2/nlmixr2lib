@@ -64,8 +64,8 @@ collects them in one place for review.
 | `lvc` (V1 at 70 kg) | 4.9 L | Table 4, Estimate column (%RSE 9.86) |
 | `lq` (CL2 at 70 kg) | 17.0 L/h | Table 4, Estimate column (%RSE 21.36) |
 | `lvp` (V2 at 70 kg) | 11.1 L | Table 4, Estimate column (%RSE 6.83) |
-| `e_wt_cl_q` | 0.75 (fixed) | Methods "Covariate Models"; Table 3 final row; Table 4 "Covariate effect" `(BW/70)^0.75` |
-| `e_wt_vc_vp` | 1 (fixed) | Methods "Covariate Models"; Table 3 final row; Table 4 "Covariate effect" `(BW/70)^1` |
+| `cov_wt_cl_q` | 0.75 (fixed) | Methods "Covariate Models"; Table 3 final row; Table 4 "Covariate effect" `(BW/70)^0.75` |
+| `cov_wt_vc_vp` | 1 (fixed) | Methods "Covariate Models"; Table 3 final row; Table 4 "Covariate effect" `(BW/70)^1` |
 | `etalcl` | 0.28 (log-scale SD) | Table 4 "BSV (% RSE) (shrinkage)": 0.28 (37) (0.03) |
 | `etalq` | 0.44 (log-scale SD) | Table 4: 0.44 (44) (0.21) |
 | `etalvc` | 0.30 (log-scale SD) | Table 4: 0.30 (48) (0.16) |

@@ -87,11 +87,11 @@ here for review.
 | `lcl_megx` (CLE) | 1.41 L/h | Table 2, row "CLE (L/h)" |
 | `lfm_gx` (CLE_FM) | 0.897 | Table 2, row "CLE FM" |
 | `lcl_gx` (CLG) | 4.77 L/h | Table 2, row "CLG (L/h)" |
-| `e_tumsz_cl` | -0.382 | Table 2, row "The effect of SIZE on CL" |
-| `e_dose_fm_megx` | 0.669 | Table 2, row "The effect of DOSE on CL FM" |
-| `e_wt_fm_megx` | -1.09 | Table 2, row "The effect of TBW on CL FM" |
-| `e_dose_vp` | 1.27 | Table 2, row "The effect of DOSE on V2" |
-| `e_dose_cl_gx` | 1 | Table 2, row "The effect of DOSE on CLG" |
+| `cov_tumsz_cl` | -0.382 | Table 2, row "The effect of SIZE on CL" |
+| `cov_dose_fm_megx` | 0.669 | Table 2, row "The effect of DOSE on CL FM" |
+| `cov_wt_fm_megx` | -1.09 | Table 2, row "The effect of TBW on CL FM" |
+| `cov_dose_vp` | 1.27 | Table 2, row "The effect of DOSE on V2" |
+| `cov_dose_cl_gx` | 1 | Table 2, row "The effect of DOSE on CLG" |
 | `etalcl`, `etalvc`, `etalfm_megx`, `etalvp`, `etalq`, `etalcl_gx` | 0.0916, 0.041, 0.0908, 0.194, 0.523, 0.16 | Table 2 IIV block / 100 (see Errata: the column is headed "%CV" but holds variances) |
 | IIV on CLE_FM and CLE | fixed to 0 (omitted) | Table 2 IIV block, "0*" with footnote "*Fixed to 0" |
 | `propSd`, `propSd_megx`, `propSd_gx` | sqrt(0.054), sqrt(0.036), sqrt(0.11) | Table 2 residual block, rows "sigma 2 Lidocaine / MEGX / GX", divided by 100 |

@@ -67,10 +67,10 @@ collects them in one place.
 | `lvc` (V1 at 22.1 kg) | 8.90 L (RSE 3%) | Table II, TVV1 |
 | `lq` (Q at 22.1 kg) | 1.55 L/h (RSE 5%) | Table II, TVQ (the table prints the unit as "L"; Q is a clearance, L/h) |
 | `lvp` (V2 at 22.1 kg) | 12.3 L (RSE 6%) | Table II, TVV2 |
-| `e_wt_cl` | 0.745 (RSE 2%) | Table II, theta1 |
-| `e_wt_q` | 0.599 (RSE 9%) | Table II, theta2 |
-| `e_wt_vc_vp` | 1, fixed | Table II equations `TVV1 x (TBW/22.1)`, `TVV2 x (TBW/22.1)`; supplement control stream `THETA(7)` = `(1) FIX` |
-| `e_crcl_cl` | 1, fixed | Table II equation `TVCL x (TBW/22.1)^theta1 x (SCHW/100)`; supplement control stream `THETA(5)` = `(1) FIX` |
+| `cov_wt_cl` | 0.745 (RSE 2%) | Table II, theta1 |
+| `cov_wt_q` | 0.599 (RSE 9%) | Table II, theta2 |
+| `cov_wt_vc_vp` | 1, fixed | Table II equations `TVV1 x (TBW/22.1)`, `TVV2 x (TBW/22.1)`; supplement control stream `THETA(7)` = `(1) FIX` |
+| `cov_crcl_cl` | 1, fixed | Table II equation `TVCL x (TBW/22.1)^theta1 x (SCHW/100)`; supplement control stream `THETA(5)` = `(1) FIX` |
 | CLcr cap | 120 mL/min/1.73 m^2 | Table II footnote a; control stream `IF(SCHW.GT.120) SCHW_MAX=120` |
 | `etalcl` | log(1 + 0.287^2) = 0.0792 | Table II, IIV CL 28.7%; footnote c defines CV = sqrt(exp(omega^2) - 1) |
 | `etalvp` | log(1 + 1.10^2) = 0.793 | Table II, IIV V2 110% |

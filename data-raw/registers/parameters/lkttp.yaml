@@ -5,7 +5,7 @@ role: Log of the first-order rate constant (1/time) at which a mycobacterial cul
   time to positivity rises exponentially from its baseline during treatment, `ttp
   = e0 * exp(kttp * time)`, with the baseline carried by `le0` / `e0`. A faster rise
   means a faster fall in viable bacterial load. The IIV partner is `etalkttp`; covariate
-  effects follow the `e_<cov>_kttp` shape. Inside `model` the bare name is `kttp`.
+  effects follow the `cov_<cov>_kttp` shape. Inside `model` the bare name is `kttp`.
 source_aliases:
 - alias: kTTP
   note: '`kTTP` -- Wijk 2026 Equation 1 and Table 2 (''longitudinal change in TTP'',

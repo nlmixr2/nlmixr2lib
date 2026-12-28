@@ -28,7 +28,7 @@ Chantharit_2019_voriconazole <- function() {
       units = "U/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Enters clearance as (log10(GGT)/2.4)^-0.58, from the final-model equation printed in the Results. The NEGATIVE exponent means clearance falls as the cholestatic marker rises, the expected direction for a hepatically metabolised triazole, and the same qualitative role GGT plays in Wang_2025_voriconazole.R (which cites this paper as precedent for retaining hepatic markers on voriconazole clearance). TWO readings of the printed term had to be settled and only one is defensible; see the extended comment above `e_ggt_cl` in `ini()` for the argument. In brief: the abstract writes 'logGGT' without naming the base, and the centring constant 2.4 is the cohort median of that log. Base-10 gives a median GGT of 10^2.4 = 251 U/L, roughly 4-5x the upper limit of normal and entirely ordinary for patients with invasive aspergillosis on prolonged voriconazole, a recognised hepatotoxin. Natural log would give e^2.4 = 11 U/L, which is BELOW the normal reference range and not credible as the median of a cohort in which the authors retained GGT as a statistically significant covariate. Base-10 is therefore used. Because the covariate enters through log10(GGT), the model is defined only for GGT > 1 U/L, and the term is a ratio of logs rather than a log of ratios, so it is NOT the usual power-of-median form.",
+      notes = "Enters clearance as (log10(GGT)/2.4)^-0.58, from the final-model equation printed in the Results. The NEGATIVE exponent means clearance falls as the cholestatic marker rises, the expected direction for a hepatically metabolised triazole, and the same qualitative role GGT plays in Wang_2025_voriconazole.R (which cites this paper as precedent for retaining hepatic markers on voriconazole clearance). TWO readings of the printed term had to be settled and only one is defensible; see the extended comment above `cov_ggt_cl` in `ini()` for the argument. In brief: the abstract writes 'logGGT' without naming the base, and the centring constant 2.4 is the cohort median of that log. Base-10 gives a median GGT of 10^2.4 = 251 U/L, roughly 4-5x the upper limit of normal and entirely ordinary for patients with invasive aspergillosis on prolonged voriconazole, a recognised hepatotoxin. Natural log would give e^2.4 = 11 U/L, which is BELOW the normal reference range and not credible as the median of a cohort in which the authors retained GGT as a statistically significant covariate. Base-10 is therefore used. Because the covariate enters through log10(GGT), the model is defined only for GGT > 1 U/L, and the term is a ratio of logs rather than a log of ratios, so it is NOT the usual power-of-median form.",
       source_name = "GGT"
     ),
     WT = list(
@@ -98,7 +98,7 @@ Chantharit_2019_voriconazole <- function() {
     #
     # with theta1, theta2 and theta3 given numerically in Table 1.
     # ------------------------------------------------------------------
-    e_alb_cl <- 0.93 # Table 1, row 'theta2' = 0.93 (95% CI 0.75, 1.12; %CV 10.18; bootstrap median 0.93, 95% CI 0.57, 1.31). Exponent on (albumin / 28 g/L) in clearance. The confidence interval spans 1, so the data are consistent with clearance being simply PROPORTIONAL to albumin; the estimated value is retained here rather than rounded to 1 because Table 1 reports it as estimated, not fixed.
+    cov_alb_cl <- 0.93 # Table 1, row 'theta2' = 0.93 (95% CI 0.75, 1.12; %CV 10.18; bootstrap median 0.93, 95% CI 0.57, 1.31). Exponent on (albumin / 28 g/L) in clearance. The confidence interval spans 1, so the data are consistent with clearance being simply PROPORTIONAL to albumin; the estimated value is retained here rather than rounded to 1 because Table 1 reports it as estimated, not fixed.
     label("Exponent of (ALB / 28 g/L) on apparent clearance (unitless)")
 
     # The base of "logGGT" is not stated anywhere in the abstract, and the
@@ -128,10 +128,10 @@ Chantharit_2019_voriconazole <- function() {
     # Note the form is a ratio OF LOGS, log10(GGT)/2.4, not a log of a
     # ratio - the abstract writes "(logGGT/2.4)", with the division inside
     # the parentheses and applied to the transformed value.
-    e_ggt_cl <- -0.58 # Table 1, row 'theta3' = -0.58 (95% CI -0.67, -0.49; %CV -7.95; bootstrap median -0.57, 95% CI -0.97, -0.22). Exponent on (log10(GGT) / 2.4) in clearance. The sign is printed with the estimate and agrees with the bootstrap column.
+    cov_ggt_cl <- -0.58 # Table 1, row 'theta3' = -0.58 (95% CI -0.67, -0.49; %CV -7.95; bootstrap median -0.57, 95% CI -0.97, -0.22). Exponent on (log10(GGT) / 2.4) in clearance. The sign is printed with the estimate and agrees with the bootstrap column.
     label("Exponent of (log10(GGT) / 2.4) on apparent clearance (unitless)")
 
-    e_wt_vc <- fixed(1) # Table 1, row 'theta1 (fixed)' = 1 in BOTH the final-model and bootstrap columns, 95% CI 'NA'. Exponent on (actual body weight / 55 kg) in the apparent volume. Held at unity, so volume scales LINEARLY with weight; this is not an allometric 0.75/1.0 pair because no weight term was retained on clearance at all.
+    cov_wt_vc <- fixed(1) # Table 1, row 'theta1 (fixed)' = 1 in BOTH the final-model and bootstrap columns, 95% CI 'NA'. Exponent on (actual body weight / 55 kg) in the apparent volume. Held at unity, so volume scales LINEARLY with weight; this is not an allometric 0.75/1.0 pair because no weight term was retained on clearance at all.
     label("Exponent of (WT / 55 kg) on apparent volume of distribution (unitless)")
 
     # ------------------------------------------------------------------
@@ -185,11 +185,11 @@ Chantharit_2019_voriconazole <- function() {
     # median-normalised, albumin directly and gamma-glutamyltransferase
     # through its base-10 logarithm.
     cl <- exp(lcl + etalcl) *
-      (ALB / 28)^e_alb_cl *
-      (log10(GGT) / 2.4)^e_ggt_cl
+      (ALB / 28)^cov_alb_cl *
+      (log10(GGT) / 2.4)^cov_ggt_cl
 
     # Apparent volume: linear in actual body weight (exponent fixed at 1).
-    vc <- exp(lvc + etalvc) * (WT / 55)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 55)^cov_wt_vc
 
     kel <- cl / vc
 

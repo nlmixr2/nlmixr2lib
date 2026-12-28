@@ -16,7 +16,7 @@ Yang_2026_voriconazole <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power effect on CL normalised to 70 years, (AGE / 70)^e_age_cl (Yang 2026 Supplemental File 2, $PK: COV1 = (AGE/70)**THETA(7)). Cohort median 70, range 20-94 years (Table 1).",
+      notes = "Power effect on CL normalised to 70 years, (AGE / 70)^cov_age_cl (Yang 2026 Supplemental File 2, $PK: COV1 = (AGE/70)**THETA(7)). Cohort median 70, range 20-94 years (Table 1).",
       source_name = "AGE"
     ),
     WT = list(
@@ -24,7 +24,7 @@ Yang_2026_voriconazole <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power effect on CL normalised to 55 kg, (WT / 55)^e_wt_cl (Supplemental File 2, $PK: COV2 = (WT/55)**THETA(8)). Weight enters CL only; V carries no covariate. Cohort median 55, range 30-85 kg (Table 1); 29.8% of patients had weight missing and imputed to the cohort median (Supplementary Table S2).",
+      notes = "Power effect on CL normalised to 55 kg, (WT / 55)^cov_wt_cl (Supplemental File 2, $PK: COV2 = (WT/55)**THETA(8)). Weight enters CL only; V carries no covariate. Cohort median 55, range 30-85 kg (Table 1); 29.8% of patients had weight missing and imputed to the cohort median (Supplementary Table S2).",
       source_name = "WT"
     ),
     CRP = list(
@@ -32,7 +32,7 @@ Yang_2026_voriconazole <- function() {
       units = "mg/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power effect on CL normalised to 40 mg/L, (CRP / 40)^e_crp_cl (Supplemental File 2, $PK: COV4 = (CRP/40)**THETA(9)). Cohort median 40.5, range 0.1-250 mg/L (Table 1); 7.5% missing, imputed to the cohort median (Table S2).",
+      notes = "Power effect on CL normalised to 40 mg/L, (CRP / 40)^cov_crp_cl (Supplemental File 2, $PK: COV4 = (CRP/40)**THETA(9)). Cohort median 40.5, range 0.1-250 mg/L (Table 1); 7.5% missing, imputed to the cohort median (Table S2).",
       source_name = "CRP"
     ),
     ALB = list(
@@ -40,7 +40,7 @@ Yang_2026_voriconazole <- function() {
       units = "g/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power effect on CL normalised to 30 g/L, (ALB / 30)^e_alb_cl (Supplemental File 2, $PK: COV7 = (ALB/30)**THETA(10)). Note the normalising value 30 differs from the Table 1 cohort median of 31.0 g/L; the control stream is followed. Range 20.1-47.0 g/L.",
+      notes = "Power effect on CL normalised to 30 g/L, (ALB / 30)^cov_alb_cl (Supplemental File 2, $PK: COV7 = (ALB/30)**THETA(10)). Note the normalising value 30 differs from the Table 1 cohort median of 31.0 g/L; the control stream is followed. Range 20.1-47.0 g/L.",
       source_name = "ALB"
     ),
     TBILI = list(
@@ -48,7 +48,7 @@ Yang_2026_voriconazole <- function() {
       units = "umol/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power effect on CL normalised to 6.5 umol/L, (TBILI / 6.5)^e_tbili_cl (Supplemental File 2, $PK: COV9 = (TOTBLI/6.5)**THETA(11)). Table 1 cohort median 6.9, range 1.8-47.2 umol/L; the control stream's 6.5 is followed.",
+      notes = "Power effect on CL normalised to 6.5 umol/L, (TBILI / 6.5)^cov_tbili_cl (Supplemental File 2, $PK: COV9 = (TOTBLI/6.5)**THETA(11)). Table 1 cohort median 6.9, range 1.8-47.2 umol/L; the control stream's 6.5 is followed.",
       source_name = "TOTBLI"
     ),
     CREAT = list(
@@ -56,7 +56,7 @@ Yang_2026_voriconazole <- function() {
       units = "umol/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power effect on CL normalised to 68 umol/L, (CREAT / 68)^e_creat_cl (Supplemental File 2, $PK: COV11 = (CREATININE/68)**THETA(12)). Cohort median 67.8, range 26-434 umol/L (Table 1).",
+      notes = "Power effect on CL normalised to 68 umol/L, (CREAT / 68)^cov_creat_cl (Supplemental File 2, $PK: COV11 = (CREATININE/68)**THETA(12)). Cohort median 67.8, range 26-434 umol/L (Table 1).",
       source_name = "CREATININE"
     )
   )
@@ -137,12 +137,12 @@ Yang_2026_voriconazole <- function() {
 
     # Power exponents on CL; each covariate is normalised by the value in
     # the control stream's $PK block (Supplemental File 2).
-    e_age_cl <- -0.54; label("Power exponent of AGE/70 on CL (unitless)")  # Table 2 'AGE on CL' = -0.54 (RSE 34%)
-    e_wt_cl <- 0.92; label("Power exponent of WT/55 on CL (unitless)")  # Table 2 'Weight on CL' = 0.92 (RSE 21%)
-    e_crp_cl <- -0.04; label("Power exponent of CRP/40 on CL (unitless)")  # Table 2 'CRP on CL' = -0.04 (RSE 34%)
-    e_alb_cl <- 0.99; label("Power exponent of ALB/30 on CL (unitless)")  # Table 2 'ALB on CL' = 0.99 (RSE 23%)
-    e_tbili_cl <- -0.21; label("Power exponent of TBILI/6.5 on CL (unitless)")  # Table 2 'Total bilirubin on CL' = -0.21 (RSE 31%)
-    e_creat_cl <- -0.23; label("Power exponent of CREAT/68 on CL (unitless)")  # Table 2 'Creatinine on CL' = -0.23 (RSE 30%)
+    cov_age_cl <- -0.54; label("Power exponent of AGE/70 on CL (unitless)")  # Table 2 'AGE on CL' = -0.54 (RSE 34%)
+    cov_wt_cl <- 0.92; label("Power exponent of WT/55 on CL (unitless)")  # Table 2 'Weight on CL' = 0.92 (RSE 21%)
+    cov_crp_cl <- -0.04; label("Power exponent of CRP/40 on CL (unitless)")  # Table 2 'CRP on CL' = -0.04 (RSE 34%)
+    cov_alb_cl <- 0.99; label("Power exponent of ALB/30 on CL (unitless)")  # Table 2 'ALB on CL' = 0.99 (RSE 23%)
+    cov_tbili_cl <- -0.21; label("Power exponent of TBILI/6.5 on CL (unitless)")  # Table 2 'Total bilirubin on CL' = -0.21 (RSE 31%)
+    cov_creat_cl <- -0.23; label("Power exponent of CREAT/68 on CL (unitless)")  # Table 2 'Creatinine on CL' = -0.23 (RSE 30%)
 
     # IIV on CL only (exponential). Table 2 prints 32.6%; read as
     # sqrt(omega^2), so omega^2 = 0.326^2. See the vignette for the check
@@ -158,12 +158,12 @@ Yang_2026_voriconazole <- function() {
   model({
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) *
-      (AGE / 70)^e_age_cl *
-      (WT / 55)^e_wt_cl *
-      (CRP / 40)^e_crp_cl *
-      (ALB / 30)^e_alb_cl *
-      (TBILI / 6.5)^e_tbili_cl *
-      (CREAT / 68)^e_creat_cl
+      (AGE / 70)^cov_age_cl *
+      (WT / 55)^cov_wt_cl *
+      (CRP / 40)^cov_crp_cl *
+      (ALB / 30)^cov_alb_cl *
+      (TBILI / 6.5)^cov_tbili_cl *
+      (CREAT / 68)^cov_creat_cl
     vc <- exp(lvc)
     kel <- cl / vc
 

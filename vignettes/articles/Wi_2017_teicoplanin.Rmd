@@ -87,9 +87,9 @@ inline final-model equation in the Results section.
 | `lvc` (typical V1)                                                    | `log(15.7)`       | Table 2 fixed-effects row V1 (L) = 15.7 (RSE 17.3%) |
 | `lq`  (typical Q)                                                     | `log(5.57)`       | Table 2 fixed-effects row Q (L/h) = 5.57 (RSE 43.1%) |
 | `lvp` (typical V2)                                                    | `log(71.7)`       | Table 2 fixed-effects row V2 (L) = 71.7 (RSE 28.1%) |
-| `e_ecmo_vc` (proportional ECMO decrement on V1)                       | `0.34`            | Table 2 row theta_ECMO on V1 = -0.34 (RSE 16.3%); paper formula V1 = 15.7 * (1 - 0.34 * ECMO) |
-| `e_ecmo_q`  (proportional ECMO decrement on Q)                        | `0.50`            | Table 2 row theta_ECMO on Q = -0.50 (RSE 74.6%); paper formula Q = 5.57 * (1 - 0.50 * ECMO) |
-| `e_crrt_vp` (power-model CRRT multiplier on V2)                       | `1.50`            | Table 2 row theta_CRRT on V2 = 1.50 (RSE 25.3%); paper formula V2 = 71.7 * 1.5^CRRT |
+| `cov_ecmo_vc` (proportional ECMO decrement on V1)                       | `0.34`            | Table 2 row theta_ECMO on V1 = -0.34 (RSE 16.3%); paper formula V1 = 15.7 * (1 - 0.34 * ECMO) |
+| `cov_ecmo_q`  (proportional ECMO decrement on Q)                        | `0.50`            | Table 2 row theta_ECMO on Q = -0.50 (RSE 74.6%); paper formula Q = 5.57 * (1 - 0.50 * ECMO) |
+| `cov_crrt_vp` (power-model CRRT multiplier on V2)                       | `1.50`            | Table 2 row theta_CRRT on V2 = 1.50 (RSE 25.3%); paper formula V2 = 71.7 * 1.5^CRRT |
 | `etalcl ~ 0.34`                                                       | `0.34`            | Table 2 random-effects row IIV CL omega^2 = 0.34 (RSE 463%) |
 | `etalvc ~ 0.13`                                                       | `0.13`            | Table 2 random-effects row IIV V1 omega^2 = 0.13 (RSE 54.7%) |
 | `etalq  ~ 0.15`                                                       | `0.15`            | Table 2 random-effects row IIV Q  omega^2 = 0.15 (RSE 52.3%) |
@@ -424,7 +424,7 @@ teicoplanin reported in the literature for adult ICU patients (typically
 
 - **CRRT modality limited to continuous venovenous hemodiafiltration via
   Prismaflex.** All five CRRT-treated subjects in Wi 2017 received the
-  same Prismaflex circuit and CVVHDF modality. The model's `e_crrt_vp`
+  same Prismaflex circuit and CVVHDF modality. The model's `cov_crrt_vp`
   multiplier of 1.5 on V2 is therefore not generalisable to other CRRT
   modalities (e.g., CVVH, SLED, EDD-f) without further validation. This
   is documented in the `covariateData[[RRT_CRRT_STATUS]]$notes` field.

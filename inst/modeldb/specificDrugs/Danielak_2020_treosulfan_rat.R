@@ -10,7 +10,7 @@ Danielak_2020_treosulfan_rat <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "female (SEXF = 1)",
-      notes = "The paper's covariate is a male indicator: CL1-MALE/F = CL1/F + CL1/F * COV_CL-MALE (Table 1 footnote a), with the typical CL1/F (0.419 L/h/kg) referring to females. Encoded as cl <- tvcl * (1 + e_sex_cl * (1 - SEXF)) so the published coefficient (-0.146) keeps its sign. Typical male CL1/F = 0.419 * (1 - 0.146) = 0.358 L/h/kg, matching the male median in Figure 6.",
+      notes = "The paper's covariate is a male indicator: CL1-MALE/F = CL1/F + CL1/F * COV_CL-MALE (Table 1 footnote a), with the typical CL1/F (0.419 L/h/kg) referring to females. Encoded as cl <- tvcl * (1 + cov_sex_cl * (1 - SEXF)) so the published coefficient (-0.146) keeps its sign. Typical male CL1/F = 0.419 * (1 - 0.146) = 0.358 L/h/kg, matching the male median in Figure 6.",
       source_name = "MALE"
     )
   )
@@ -76,7 +76,7 @@ Danielak_2020_treosulfan_rat <- function() {
     lv_brain_extravascular_ebdm <- fixed(log(6.56e-3)); label("EBDM brain volume V5/F (L/kg)") # Table 1: V5/F = 6.56 x 10^-3 L/kg (fixed)
 
     # Sex covariate on treosulfan plasma clearance
-    e_sex_cl <- -0.146; label("Fractional change in CL1/F for males (unitless)") # Table 1: COV_CL-MALE = -0.146; footnote a: CL1-MALE/F = CL1/F + CL1/F * COV_CL-MALE
+    cov_sex_cl <- -0.146; label("Fractional change in CL1/F for males (unitless)") # Table 1: COV_CL-MALE = -0.146; footnote a: CL1-MALE/F = CL1/F + CL1/F * COV_CL-MALE
 
     # IIV -- Table 1 reports %CV = sqrt(exp(OMEGA) - 1) * 100 (footnote b);
     # OMEGA = log(1 + (CV/100)^2)
@@ -94,7 +94,7 @@ Danielak_2020_treosulfan_rat <- function() {
   model({
     # Individual parameters (Methods: theta_ij = theta_j * exp(eta_ij))
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (1 + e_sex_cl * (1 - SEXF))
+    cl <- exp(lcl + etalcl) * (1 + cov_sex_cl * (1 - SEXF))
     vc <- exp(lvc)
     kmet <- exp(lkmet)
     kmet_brain <- exp(lkmet_brain)

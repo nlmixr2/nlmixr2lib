@@ -43,8 +43,8 @@ The per-parameter origin is recorded as an in-file comment next to each `ini()` 
 | `lq` (`CLd/F`) | `log(2387)` L/h | Online Resource Table 1, row `CLd/F` = 2387 L/h |
 | `lfdepot` (`F`) | `fixed(log(1))` | Online Resource Table 1, row `F` = 1 (footnote a); Online Resource 3 `tf <- fix(log(1))` |
 | `lkdeg` (`kdeg`) | `fixed(log(0.00866))` 1/h | Online Resource Table 1, row `kdeg` = 0.00866 1/h (footnote a, Yadav et al. 2018); Online Resource 3 |
-| `e_rtv_enzyme_liver` (`RTVeffect`) | `fixed(1.00)` | Online Resource Table 1, row `RTVeffect` = 1.00 (footnote b); Online Resource 3 `tRTVeffect <- fix(log(1))` |
-| `e_rtv_enzyme_gut` (`RTVeffect,gut`) | `0.57` | Online Resource Table 1, row `RTVeffect,gut` = 0.57; Online Resource 3 `tRTVeffectgut` |
+| `cov_rtv_enzyme_liver` (`RTVeffect`) | `fixed(1.00)` | Online Resource Table 1, row `RTVeffect` = 1.00 (footnote b); Online Resource 3 `tRTVeffect <- fix(log(1))` |
+| `cov_rtv_enzyme_gut` (`RTVeffect,gut`) | `0.57` | Online Resource Table 1, row `RTVeffect,gut` = 0.57; Online Resource 3 `tRTVeffectgut` |
 | `etalvc` (IIV on `Vc/F`) | `0.588356` (89.5% CV) | Online Resource Table 1, `Vc/F` IIV = 89.5% CV; `log(0.895^2 + 1) = 0.588356` |
 | `etalcl` (IIV on `CL/F`) | `0.488847` (79.4% CV) | Online Resource Table 1, `CL/F` IIV = 79.4% CV; `log(0.794^2 + 1) = 0.488847` |
 | `etalfdepot` (IIV on `F`) | `0.306603` (59.9% CV) | Online Resource Table 1, `F` IIV = 59.9% CV; `log(0.599^2 + 1) = 0.306603` |
@@ -54,8 +54,8 @@ The per-parameter origin is recorded as an in-file comment next to each `ini()` 
 | `d/dt(depot) <- 0` | Zero-order absorption rate state (`mg/h`) | Online Resource 3 `d/dt(AaAtor) = 0` |
 | `d/dt(central)` | `-kel * enzyme_liver * central + depot * fdepot / enzyme_gut - k12 * central + k21 * peripheral1` | Online Resource 3 `d/dt(Ac)` |
 | `d/dt(peripheral1)` | `k12 * central - k21 * peripheral1` | Online Resource 3 `d/dt(At)` |
-| `d/dt(enzyme_liver)` | `kdeg - kdeg * enzyme_liver - (enzyme_liver - enzyme_liver * e_rtv_enzyme_liver^CONMED_RTV)` | Online Resource 3 `d/dt(Acyp)` with `R0 = kdeg`, `Acyp(0) = 1` |
-| `d/dt(enzyme_gut)` | `kdeg - kdeg * enzyme_gut - (enzyme_gut - enzyme_gut * e_rtv_enzyme_gut^CONMED_RTV)` | Online Resource 3 `d/dt(Acypgut)` with `R0 = kdeg`, `Acypgut(0) = 1` |
+| `d/dt(enzyme_liver)` | `kdeg - kdeg * enzyme_liver - (enzyme_liver - enzyme_liver * cov_rtv_enzyme_liver^CONMED_RTV)` | Online Resource 3 `d/dt(Acyp)` with `R0 = kdeg`, `Acyp(0) = 1` |
+| `d/dt(enzyme_gut)` | `kdeg - kdeg * enzyme_gut - (enzyme_gut - enzyme_gut * cov_rtv_enzyme_gut^CONMED_RTV)` | Online Resource 3 `d/dt(Acypgut)` with `R0 = kdeg`, `Acypgut(0) = 1` |
 | `Cc <- (central / vc) * 1000` | `ng/mL` from `mg/L` | Online Resource 3 `Cc = Ac / Vc; ATV <- Cc * 1000` |
 
 # Virtual cohort

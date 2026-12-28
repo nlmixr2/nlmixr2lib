@@ -17,7 +17,7 @@ Kelman_1984_gentamicin_manchester2 <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying. Manchester II cohort range 5.7-62 kg. Linear-additive slope on CL (e_wt_cl = 0.19 L/h per kg) AND sole determinant of V (e_wt_vc = 0.28 L per kg). Paper Table 1.",
+      notes = "Time-varying. Manchester II cohort range 5.7-62 kg. Linear-additive slope on CL (cov_wt_cl = 0.19 L/h per kg) AND sole determinant of V (cov_wt_vc = 0.28 L per kg). Paper Table 1.",
       source_name = "weight"
     ),
     AGE = list(
@@ -33,7 +33,7 @@ Kelman_1984_gentamicin_manchester2 <- function() {
       units = "umol/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying. Manchester II cohort range 26-121 umol/L. Linear-additive slope on CL (e_creat_cl = -0.009 L/h per umol/L, paper Table 4 Model 1 theta3). Magnitude is ~10x larger (in absolute terms) than the neonatal Manchester I value, reflecting more developed renal function in the older cohort.",
+      notes = "Time-varying. Manchester II cohort range 26-121 umol/L. Linear-additive slope on CL (cov_creat_cl = -0.009 L/h per umol/L, paper Table 4 Model 1 theta3). Magnitude is ~10x larger (in absolute terms) than the neonatal Manchester I value, reflecting more developed renal function in the older cohort.",
       source_name = "serum creatinine"
     )
   )
@@ -55,17 +55,17 @@ Kelman_1984_gentamicin_manchester2 <- function() {
     # are the primary CL / V drivers in model(); the etalcl / etalvc IIV terms then
     # apply on the derived CL / V via the canonical exp(lcl + etalcl) pattern.
     lcl <- fixed(log(1));    label("Structural log-CL anchor; CL is constructed in model() from linear slopes (L/h)")  # see model() block
-    lvc <- fixed(log(1));    label("Structural log-V  anchor; V  is constructed in model() from e_wt_vc * WT (L)")  # see model() block
+    lvc <- fixed(log(1));    label("Structural log-V  anchor; V  is constructed in model() from cov_wt_vc * WT (L)")  # see model() block
 
     # Linear-additive covariate slopes (Kelman 1984 Equations 4-5; Table 4 Model 1, Manchester II).
-    # The e_<cov>_<param> names are used here for LINEAR-ADDITIVE slope coefficients rather
-    # than the canonical multiplicative power-law form (cov^e_<cov>_<param>); this faithfully
+    # The cov_<cov>_<param> names are used here for LINEAR-ADDITIVE slope coefficients rather
+    # than the canonical multiplicative power-law form (cov^cov_<cov>_<param>); this faithfully
     # encodes the paper's Equation 4 (CL = theta1*WT + theta2*AGE + theta3*CREAT) and
     # Equation 5 (V = theta4*WT). See vignette Assumptions and deviations for details.
-    e_wt_cl    <- 0.19;      label("Linear slope of CL on WT (L/h/kg)")            # Kelman 1984 Table 4 Model 1 (Manchester II): theta1
-    e_age_cl   <- -0.13;     label("Linear slope of CL on AGE (L/h/year)")         # Kelman 1984 Table 4 Model 1 (Manchester II): theta2 (age in years)
-    e_creat_cl <- -0.009;    label("Linear slope of CL on CREAT (L/h/(umol/L))")     # Kelman 1984 Table 4 Model 1 (Manchester II): theta3
-    e_wt_vc    <- 0.28;      label("Linear slope of V on WT (L/kg)")               # Kelman 1984 Table 4 Model 1 (Manchester II): theta4
+    cov_wt_cl    <- 0.19;      label("Linear slope of CL on WT (L/h/kg)")            # Kelman 1984 Table 4 Model 1 (Manchester II): theta1
+    cov_age_cl   <- -0.13;     label("Linear slope of CL on AGE (L/h/year)")         # Kelman 1984 Table 4 Model 1 (Manchester II): theta2 (age in years)
+    cov_creat_cl <- -0.009;    label("Linear slope of CL on CREAT (L/h/(umol/L))")     # Kelman 1984 Table 4 Model 1 (Manchester II): theta3
+    cov_wt_vc    <- 0.28;      label("Linear slope of V on WT (L/kg)")               # Kelman 1984 Table 4 Model 1 (Manchester II): theta4
 
     # Log-normal IIV on derived CL and V approximating the paper's per-slope additive
     # variances (Equation 6). At typical Manchester II covariates (WT = 20 kg, AGE = 5 years,
@@ -89,8 +89,8 @@ Kelman_1984_gentamicin_manchester2 <- function() {
   })
 
   model({
-    cl_tv <- e_wt_cl * WT + e_age_cl * AGE + e_creat_cl * CREAT
-    v_tv  <- e_wt_vc * WT
+    cl_tv <- cov_wt_cl * WT + cov_age_cl * AGE + cov_creat_cl * CREAT
+    v_tv  <- cov_wt_vc * WT
 
     cl <- cl_tv * exp(lcl + etalcl)
     v  <- v_tv  * exp(lvc + etalvc)

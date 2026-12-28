@@ -83,7 +83,7 @@ The same information is in each model's `population` metadata.
 | benazepril | `lcl` (CL/F at 0.91 years) | 129 L/h | Table 8 (PDF p. 34) |
 | benazepril | `lvc` (V/F) | 203 L | Table 8 (PDF p. 34) |
 | benazepril | `lka` | 0.88 1/h | Table 8 (PDF p. 34) |
-| benazepril | `e_age_cl` | 13.9 L/h/year | Table 8 (PDF p. 34) |
+| benazepril | `cov_age_cl` | 13.9 L/h/year | Table 8 (PDF p. 34) |
 | benazepril | `etalcl` | 0.11 (33.2% CV) | Table 8 (PDF p. 34); text PDF p. 35 |
 | benazepril | `propSd` | 0.548 (theta4 = 0.30) | Table 8 (PDF p. 34); text PDF p. 35 '54.8%' |
 | benazepril | `addSd` | 0.75 ng/mL | Table 8 (PDF p. 34); text PDF p. 35 |

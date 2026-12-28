@@ -52,7 +52,7 @@ Admiraal_2023_iminobiotin <- function() {
     # reported in the paper; set to 90 mL/min/1.73 m^2 in model() per the
     # registry's adult-MDRD/CKD-EPI convention (Bajaj 2017, Li 2019). See
     # covariateData[[CRCL]]$notes and the vignette Assumptions section.
-    e_crcl_cl <- 1.03;        label("Power exponent of CRCL (MDRD eGFR) on CL (unitless)")  # Supplementary Table S3: eGFR0 on Clearance = 1.03 (SE 0.43)
+    cov_crcl_cl <- 1.03;        label("Power exponent of CRCL (MDRD eGFR) on CL (unitless)")  # Supplementary Table S3: eGFR0 on Clearance = 1.03 (SE 0.43)
 
     # Inter-individual variability (variances on the log scale, NONMEM $OMEGA).
     # Admiraal 2023 Supplementary Table S3 reports omega^2 = 0.225 on CL and
@@ -70,7 +70,7 @@ Admiraal_2023_iminobiotin <- function() {
   model({
     # Individual PK parameters with eGFR-on-CL power-model covariate effect
     # (reference eGFR = 90 mL/min/1.73 m^2; see covariateData[[CRCL]]$notes).
-    cl <- exp(lcl + etalcl) * (CRCL / 90)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 90)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
     q  <- exp(lq)
     vp <- exp(lvp)

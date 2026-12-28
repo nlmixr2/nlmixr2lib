@@ -91,15 +91,15 @@ Preijers_2018_factorix <- function() {
 
     # Allometric exponents fixed a priori (Methods: 'allometric scaling with
     # the 3/4 rule'; final-model equations below Table 2).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/70) on CL, Q2 and Q3 (unitless)") # Table 2 equation: CL = 284 * (BW/70)^0.75 ...
-    e_wt_vc <- fixed(1); label("Allometric exponent of (WT/70) on V1, V2 and V3 (unitless)") # Table 2 equation: V1 = 5450 * (BW/70)^1.0 ...
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/70) on CL, Q2 and Q3 (unitless)") # Table 2 equation: CL = 284 * (BW/70)^0.75 ...
+    cov_wt_vc <- fixed(1); label("Allometric exponent of (WT/70) on V1, V2 and V3 (unitless)") # Table 2 equation: V1 = 5450 * (BW/70)^1.0 ...
 
     # Covariate effects (Table 2 final; form from the equations below Table 2).
-    e_age_cl <- -0.0089; label("Fractional change in CL per year of age below 34 years (1/year)") # Table 2 final: CL % change with age different from 34 years -0.89 [-1.4 to -0.4]
-    e_age_vc <- -0.0115; label("Fractional change in V1 per year of age below 34 years (1/year)") # Table 2 final: V1 % change with age different from 34 years -1.15 [-1.7 to -0.6]
-    e_form_fix_pd_cl <- 0.888; label("Multiplicative factor on CL for a plasma-derived FIX product (unitless)") # Table 2 final: CL, plasma-derived product (%) 88.8 [83.8-93.8]
-    e_form_fix_pd_vc <- 0.827; label("Multiplicative factor on V1 for a plasma-derived FIX product (unitless)") # Table 2 final: V1, plasma-derived product (%) 82.7 [74.7-90.7]
-    e_dis_hemophilia_b_mod_vc <- 0.895; label("Multiplicative factor on V1 for moderate hemophilia B (unitless)") # Table 2 final: V1, if moderate hemophilia patient (%) 89.5 [82.8-96.2]
+    cov_age_cl <- -0.0089; label("Fractional change in CL per year of age below 34 years (1/year)") # Table 2 final: CL % change with age different from 34 years -0.89 [-1.4 to -0.4]
+    cov_age_vc <- -0.0115; label("Fractional change in V1 per year of age below 34 years (1/year)") # Table 2 final: V1 % change with age different from 34 years -1.15 [-1.7 to -0.6]
+    cov_form_fix_pd_cl <- 0.888; label("Multiplicative factor on CL for a plasma-derived FIX product (unitless)") # Table 2 final: CL, plasma-derived product (%) 88.8 [83.8-93.8]
+    cov_form_fix_pd_vc <- 0.827; label("Multiplicative factor on V1 for a plasma-derived FIX product (unitless)") # Table 2 final: V1, plasma-derived product (%) 82.7 [74.7-90.7]
+    cov_dis_hemophilia_b_mod_vc <- 0.895; label("Multiplicative factor on V1 for moderate hemophilia B (unitless)") # Table 2 final: V1, if moderate hemophilia patient (%) 89.5 [82.8-96.2]
 
     # IIV, exponential; %CV taken as sqrt(exp(omega^2) - 1) * 100, so
     # omega^2 = log(1 + CV^2); covariance = r * sqrt(omega2_CL * omega2_V1).
@@ -123,23 +123,23 @@ Preijers_2018_factorix <- function() {
     #   V1 = 5450 * (BW/70)^1.0 * (1 - 0.0115 * (Age - 34))^(AGE < 34) *
     #        0.827^(plasma-derived product) * 0.895^(moderate hemophilia)
     if (AGE < 34) {
-      fage_cl <- 1 + e_age_cl * (AGE - 34)
-      fage_vc <- 1 + e_age_vc * (AGE - 34)
+      fage_cl <- 1 + cov_age_cl * (AGE - 34)
+      fage_vc <- 1 + cov_age_vc * (AGE - 34)
     } else {
       fage_cl <- 1
       fage_vc <- 1
     }
 
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * fage_cl * e_form_fix_pd_cl^FORM_FIX_PD
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * fage_cl * cov_form_fix_pd_cl^FORM_FIX_PD
     vc <- exp(lvc + etalvc) *
-      (WT / 70)^e_wt_vc *
+      (WT / 70)^cov_wt_vc *
       fage_vc *
-      e_form_fix_pd_vc^FORM_FIX_PD *
-      e_dis_hemophilia_b_mod_vc^DIS_HEMOPHILIA_B_MOD
-    q <- exp(lq) * (WT / 70)^e_wt_cl
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc
-    q2 <- exp(lq2) * (WT / 70)^e_wt_cl
-    vp2 <- exp(lvp2) * (WT / 70)^e_wt_vc
+      cov_form_fix_pd_vc^FORM_FIX_PD *
+      cov_dis_hemophilia_b_mod_vc^DIS_HEMOPHILIA_B_MOD
+    q <- exp(lq) * (WT / 70)^cov_wt_cl
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc
+    q2 <- exp(lq2) * (WT / 70)^cov_wt_cl
+    vp2 <- exp(lvp2) * (WT / 70)^cov_wt_vc
 
     kel <- cl / vc
     k12 <- q / vc

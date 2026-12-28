@@ -84,7 +84,7 @@ Yin_2021_mitotane_nogenotype <- function() {
     lvp <- log(15500)
     label("Apparent peripheral volume Vp/F; Table S3 = 15500 (L)")
 
-    e_fat_vc <- 1.12
+    cov_fat_vc <- 1.12
     label("Power exponent of fat amount on Vc/F, (FAT/23.6)^e; Table S3 Vc_FAT = 1.12, reference FAT 23.6 kg (unitless)")
 
     # IIV variances = (printed CV%/100)^2 on the SD scale (authors' Shiny app).
@@ -129,7 +129,7 @@ Yin_2021_mitotane_nogenotype <- function() {
 
     ka <- exp(lka)
     cl <- exp(lcl + etalcl + iov_cl)
-    vc <- exp(lvc + etalvc) * (fat / 23.6)^e_fat_vc
+    vc <- exp(lvc + etalvc) * (fat / 23.6)^cov_fat_vc
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)
 

@@ -104,9 +104,9 @@ table collects them for review.
 | `ldgb` (DGB, fixed)                                    | 1.00 h             | fixed(log(1.00))    | Table 2 (fixed)       |
 | `lk72` (k72, fixed)                                    | 10.0 1/h           | fixed(log(10.0))    | Table 2 (fixed)       |
 | `lk57` (k57)                                           | 0.0796 1/h         | log(0.0796)         | Table 2               |
-| `e_crcl_cl_mpag` (CRCL exponent on CL fMPAG)           | 1.36               | 1.36                | Table 2 covariate effects |
-| `e_alb_bmax` (ALB exponent on BMAX)                    | 1.39               | 1.39                | Table 2 covariate effects |
-| `e_csa_k57` (CsA multiplier on k57)                    | 0.002              | 0.002               | Table 2 covariate effects |
+| `cov_crcl_cl_mpag` (CRCL exponent on CL fMPAG)           | 1.36               | 1.36                | Table 2 covariate effects |
+| `cov_alb_bmax` (ALB exponent on BMAX)                    | 1.39               | 1.39                | Table 2 covariate effects |
+| `cov_csa_k57` (CsA multiplier on k57)                    | 0.002              | 0.002               | Table 2 covariate effects |
 | `etaltlag` IPV TLAG (eta variance)                     | 161% CV            | log(1+1.61^2)=1.279 | Table 2               |
 | `etalvc`   IPV Vc fMPA                                 |  97% CV            | log(1+1.16^2)=0.853 | Table 2 (IPV Vc=116%) |
 | `etalcl`   IPV CL fMPA                                 |  97% CV            | log(1+0.97^2)=0.663 | Table 2               |

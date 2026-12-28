@@ -146,10 +146,10 @@ Boulanger_2024_trimethoprim_sulfonamides_chicken <- function() {
     # Covariate effects - Methods Equation 1, beta_BW x log(BW/1.91) on the
     # log scale, i.e. a power model normalised to the 1.91 kg median broiler.
     # ------------------------------------------------------------------
-    e_wt_cl      <- 0.42 ; label("Power exponent on (WT/1.91) for CL, trimethoprim (unitless)")     # Table 1, beta_CL_TMP_BW
-    e_wt_cl_sdz  <- 0.42 ; label("Power exponent on (WT/1.91) for CL, sulfadiazine (unitless)")     # Table 1, beta_CL_SDZ_BW
-    e_wt_vc_sdz  <- 0.65 ; label("Power exponent on (WT/1.91) for V, sulfadiazine (unitless)")      # Table 1, beta_Vd_SDZ_BW
-    e_wt_vc_smx  <- 0.36 ; label("Power exponent on (WT/1.91) for V, sulfamethoxazole (unitless)")  # Table 1, beta_Vd_SMX_BW
+    cov_wt_cl      <- 0.42 ; label("Power exponent on (WT/1.91) for CL, trimethoprim (unitless)")     # Table 1, beta_CL_TMP_BW
+    cov_wt_cl_sdz  <- 0.42 ; label("Power exponent on (WT/1.91) for CL, sulfadiazine (unitless)")     # Table 1, beta_CL_SDZ_BW
+    cov_wt_vc_sdz  <- 0.65 ; label("Power exponent on (WT/1.91) for V, sulfadiazine (unitless)")      # Table 1, beta_Vd_SDZ_BW
+    cov_wt_vc_smx  <- 0.36 ; label("Power exponent on (WT/1.91) for V, sulfamethoxazole (unitless)")  # Table 1, beta_Vd_SMX_BW
 
     # ------------------------------------------------------------------
     # Inter-individual variability - one full 9x9 block. Table 1 reports the
@@ -190,16 +190,16 @@ Boulanger_2024_trimethoprim_sulfonamides_chicken <- function() {
     # 1. Individual parameters. Body weight enters as a power function
     #    normalised to the 1.91 kg median broiler (Methods Equation 1).
     ka     <- exp(lka + etalka)
-    cl     <- exp(lcl + etalcl) * (WT / 1.91)^e_wt_cl
+    cl     <- exp(lcl + etalcl) * (WT / 1.91)^cov_wt_cl
     vc     <- exp(lvc + etalvc)
 
     ka_sdz <- exp(lka_sdz + etalka_sdz)
-    cl_sdz <- exp(lcl_sdz + etalcl_sdz) * (WT / 1.91)^e_wt_cl_sdz
-    vc_sdz <- exp(lvc_sdz + etalvc_sdz) * (WT / 1.91)^e_wt_vc_sdz
+    cl_sdz <- exp(lcl_sdz + etalcl_sdz) * (WT / 1.91)^cov_wt_cl_sdz
+    vc_sdz <- exp(lvc_sdz + etalvc_sdz) * (WT / 1.91)^cov_wt_vc_sdz
 
     ka_smx <- exp(lka_smx + etalka_smx)
     cl_smx <- exp(lcl_smx + etalcl_smx)
-    vc_smx <- exp(lvc_smx + etalvc_smx) * (WT / 1.91)^e_wt_vc_smx
+    vc_smx <- exp(lvc_smx + etalvc_smx) * (WT / 1.91)^cov_wt_vc_smx
 
     # 2. ODE system. One compartment per drug with first-order absorption
     #    from the crop (Results, 'Population PK Analysis').

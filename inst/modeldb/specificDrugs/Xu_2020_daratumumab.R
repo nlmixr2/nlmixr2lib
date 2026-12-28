@@ -42,7 +42,7 @@ Xu_2020_daratumumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (non-IgG MM) -- in Xu 2020 the typical-value CL is anchored to non-IgG MM and an IgG-MM patient receives an additive shift of +0.806 (i.e., 80.6% higher CL); this is the opposite reference orientation from Fau 2020 isatuximab. The canonical MM_NIGG column semantics are preserved (1 = non-IgG, 0 = IgG); only the model's reference category differs.",
-      notes = "Additive (linear) shift on CL: TPMMCL = 1 + e_igg_cl * (1 - MM_NIGG), with e_igg_cl = 0.806 from Xu 2020 Online Resource 6. IgG MM patients have 80.6% higher linear clearance than non-IgG MM patients, hypothesised to reflect FcRn-mediated competition between endogenous IgG M-protein and the therapeutic IgG1k mAb.",
+      notes = "Additive (linear) shift on CL: TPMMCL = 1 + cov_igg_cl * (1 - MM_NIGG), with cov_igg_cl = 0.806 from Xu 2020 Online Resource 6. IgG MM patients have 80.6% higher linear clearance than non-IgG MM patients, hypothesised to reflect FcRn-mediated competition between endogenous IgG M-protein and the therapeutic IgG1k mAb.",
       source_name = "Type of MM (IgG vs non-IgG)"
     ),
     SEXF = list(
@@ -50,7 +50,7 @@ Xu_2020_daratumumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male)",
-      notes = "Additive (linear) shift on V1: SEXV1 = 1 + e_sexf_vc * SEXF, with e_sexf_vc = -0.205 from Xu 2020 Online Resource 6. Females have 20.5% lower central volume than males.",
+      notes = "Additive (linear) shift on V1: SEXV1 = 1 + cov_sexf_vc * SEXF, with cov_sexf_vc = -0.205 from Xu 2020 Online Resource 6. Females have 20.5% lower central volume than males.",
       source_name = "Sex"
     )
   )
@@ -96,11 +96,11 @@ Xu_2020_daratumumab <- function() {
     # Covariate effects. Power-form on continuous covariates; additive
     # (linear) shifts on binary covariates as parameterised in Xu 2020
     # (Online Resource 6 footnote): TVCL formula and TVV1 formula.
-    e_wt_cl  <- 0.451;  label("Power exponent of WT/78.6 on linear CL (unitless)")              # Xu 2020 Online Resource 6: WT on CL, RSE 50.1%
-    e_alb_cl <- -1.149; label("Power exponent of ALB/37.0 on linear CL (unitless)")             # Xu 2020 Online Resource 6: serum albumin on CL, RSE 27.2%
-    e_igg_cl <- 0.806;  label("Additive shift on CL for IgG MM; vs non-IgG MM reference (unitless)")       # Xu 2020 Online Resource 6: Type of MM (IgG vs non-IgG) on CL, RSE 29.8%
-    e_wt_vc  <- 0.375;  label("Power exponent of WT/78.6 on V1 (unitless)")                     # Xu 2020 Online Resource 6: WT on V1, RSE 38.1%
-    e_sexf_vc <- -0.205; label("Additive fractional shift on V1 for female sex vs the male reference, applied as 1 + e_sexf_vc * SEXF (fraction)")       # Xu 2020 Online Resource 6: Sex on V1, RSE 22.2%
+    cov_wt_cl  <- 0.451;  label("Power exponent of WT/78.6 on linear CL (unitless)")              # Xu 2020 Online Resource 6: WT on CL, RSE 50.1%
+    cov_alb_cl <- -1.149; label("Power exponent of ALB/37.0 on linear CL (unitless)")             # Xu 2020 Online Resource 6: serum albumin on CL, RSE 27.2%
+    cov_igg_cl <- 0.806;  label("Additive shift on CL for IgG MM; vs non-IgG MM reference (unitless)")       # Xu 2020 Online Resource 6: Type of MM (IgG vs non-IgG) on CL, RSE 29.8%
+    cov_wt_vc  <- 0.375;  label("Power exponent of WT/78.6 on V1 (unitless)")                     # Xu 2020 Online Resource 6: WT on V1, RSE 38.1%
+    cov_sexf_vc <- -0.205; label("Additive fractional shift on V1 for female sex vs the male reference, applied as 1 + cov_sexf_vc * SEXF (fraction)")       # Xu 2020 Online Resource 6: Sex on V1, RSE 22.2%
 
     # Inter-individual variability. Xu 2020 Online Resource 6 reports IIV
     # as % CV; convert to log-normal variance via omega^2 = log(CV^2 + 1).
@@ -131,12 +131,12 @@ Xu_2020_daratumumab <- function() {
     #        SEXV1 = 1 for male   (SEXF = 0)
     #        SEXV1 = 0.795 for female (SEXF = 1)
     cl <- exp(lcl + etalcl) *
-            (WT  / 78.6)^e_wt_cl *
-            (ALB / 37.0)^e_alb_cl *
-            (1 + e_igg_cl * (1 - MM_NIGG))
+            (WT  / 78.6)^cov_wt_cl *
+            (ALB / 37.0)^cov_alb_cl *
+            (1 + cov_igg_cl * (1 - MM_NIGG))
     vc <- exp(lvc + etalvc) *
-            (WT / 78.6)^e_wt_vc *
-            (1 + e_sexf_vc * SEXF)
+            (WT / 78.6)^cov_wt_vc *
+            (1 + cov_sexf_vc * SEXF)
     q    <- exp(lq)
     vp   <- exp(lvp)
     vmax <- exp(lvmax + etalvmax)

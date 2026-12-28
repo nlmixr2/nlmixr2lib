@@ -186,13 +186,13 @@ Yang_2025b_iruplinalkib <- function() {
     ltlag <- log(0.479); label("Absorption lag time in the fed state (h)")              # Table 3: ALAG for fed subjects = 0.479 h (RSE 2%)
 
     # Food effect on Ka: a multiplicative factor with fasting as reference
-    # (Table 3 footnote), applied as e_fed_ka^FED.
-    e_fed_ka <- 0.796; label("Multiplicative factor of the fed state on Ka, fasted reference (unitless)")  # Table 3: Food on Ka = 0.796 (RSE 27%); Results text says 58.2% (see vignette Errata)
+    # (Table 3 footnote), applied as cov_fed_ka^FED.
+    cov_fed_ka <- 0.796; label("Multiplicative factor of the fed state on Ka, fasted reference (unitless)")  # Table 3: Food on Ka = 0.796 (RSE 27%); Results text says 58.2% (see vignette Errata)
 
     # Covariate effects (Table 3 footnote equations).
-    e_alb_cl <- 1.23; label("Power exponent of serum albumin (/42 g/L) on CL/F (unitless)")              # Table 3: Albumin on CL/F = 1.23 (RSE 29%)
-    e_wt_base_cl <- 0.713; label("Power exponent of baseline body weight (/63 kg) on CL/F (unitless)")   # Table 3: Baseline body weight on CL/F = 0.713 (RSE 37%)
-    e_wt_base_vc <- 2.02; label("Power exponent of baseline body weight (/63 kg) on V1/F (unitless)")    # Table 3: Baseline body weight on V1/F = 2.02 (RSE 21%)
+    cov_alb_cl <- 1.23; label("Power exponent of serum albumin (/42 g/L) on CL/F (unitless)")              # Table 3: Albumin on CL/F = 1.23 (RSE 29%)
+    cov_wt_base_cl <- 0.713; label("Power exponent of baseline body weight (/63 kg) on CL/F (unitless)")   # Table 3: Baseline body weight on CL/F = 0.713 (RSE 37%)
+    cov_wt_base_vc <- 2.02; label("Power exponent of baseline body weight (/63 kg) on V1/F (unitless)")    # Table 3: Baseline body weight on V1/F = 2.02 (RSE 21%)
 
     # Inter-individual variability. Methods: 'The interindividual
     # variabilities (IIVs) for fixed effect parameters were modeled using the
@@ -210,9 +210,9 @@ Yang_2025b_iruplinalkib <- function() {
 
   model({
     # Individual parameters (Table 3 footnote equations).
-    ka <- exp(lka + etalka) * e_fed_ka^FED
-    cl <- exp(lcl + etalcl) * (WT_BASE / 63)^e_wt_base_cl * (ALB / 42)^e_alb_cl
-    vc <- exp(lvc + etalvc) * (WT_BASE / 63)^e_wt_base_vc
+    ka <- exp(lka + etalka) * cov_fed_ka^FED
+    cl <- exp(lcl + etalcl) * (WT_BASE / 63)^cov_wt_base_cl * (ALB / 42)^cov_alb_cl
+    vc <- exp(lvc + etalvc) * (WT_BASE / 63)^cov_wt_base_vc
     q <- exp(lq)
     vp <- exp(lvp)
 

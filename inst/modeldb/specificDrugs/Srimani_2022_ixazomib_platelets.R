@@ -97,7 +97,7 @@ Srimani_2022_ixazomib_platelets <- function() {
     lq2 <- fixed(log(26.1)); label("Ixazomib intercompartmental clearance to peripheral2 (L/h)") # Gupta 2017 Table 3: Q4 = 26.1 L/h
     lvp2 <- fixed(log(205)); label("Ixazomib second peripheral volume (L)") # Gupta 2017 Table 3: V4 = 205 L
     ltlag <- fixed(log(13 / 60)); label("Ixazomib absorption lag time (h)") # Gupta 2017 Table 3: TLAG = 13 min
-    e_bsa_vp2 <- fixed(2.06); label("Power exponent of BSA on the second peripheral volume (unitless)") # Gupta 2017 Table 3: V4[BSA] = 2.06
+    cov_bsa_vp2 <- fixed(2.06); label("Power exponent of BSA on the second peripheral volume (unitless)") # Gupta 2017 Table 3: V4[BSA] = 2.06
     etalcl + etalfdepot ~ fixed(c(0.17697, 0.22550, 0.42726)) # Gupta 2017 Table 3: CL 44%CV, F 73%CV, rho 0.82
     etalvp2 ~ fixed(0.48492) # Gupta 2017 Table 3: V4 79%CV
 
@@ -106,7 +106,7 @@ Srimani_2022_ixazomib_platelets <- function() {
     lkprp <- -3.20; label("Log platelet maturation rate constant kprp (1/h)") # Table 3 kprp = -3.20 (6.88/week)
     lkin <- -3.21; label("Log zero-order production rate kIn of the normalised proliferating pool, also the circulating-platelet loss rate (1/h)") # Table 3 kIn = -3.21 (6.78/week)
     rbase <- 203; label("Typical baseline platelet count (10^9/L)") # Table 3 BL = 203
-    e_plt_base_rbase <- 0.837; label("Linear coefficient W of the centred observed baseline on the individual baseline (unitless)") # Table 3 W = 0.837
+    cov_plt_base_rbase <- 0.837; label("Linear coefficient W of the centred observed baseline on the individual baseline (unitless)") # Table 3 W = 0.837
     slp_ixa <- 0.000859; label("Ixazomib effect slope on the precursor loss rate (1/h/(ng/mL))") # Table 3 slpIXA = 0.000859 (0.144/week/(ng/ml))
     k_ixa <- 0.0000818; label("Scaling of the cumulative ixazomib AUC to a concentration in the ixazomib effect (1/h)") # Table 3 kIXA = 0.0000818 (0.0137/week)
     lkel <- log(0.0483); label("Log elimination rate constant of the lenalidomide K-PD compartment (1/h)") # Table 3 kLEN = 0.0483 (8.11/week), reported untransformed
@@ -128,7 +128,7 @@ Srimani_2022_ixazomib_platelets <- function() {
     q <- exp(lq)
     vp <- exp(lvp)
     q2 <- exp(lq2)
-    vp2 <- exp(lvp2 + etalvp2) * (BSA / 1.87)^e_bsa_vp2
+    vp2 <- exp(lvp2 + etalvp2) * (BSA / 1.87)^cov_bsa_vp2
     fdepot <- exp(lfdepot + etalfdepot)
     tlag <- exp(ltlag)
 
@@ -174,7 +174,7 @@ Srimani_2022_ixazomib_platelets <- function() {
     d/dt(circ) <- kprp * transit2 - kout * circ
 
     # Individual baseline (Equation 19); 197 is the safety-dataset median.
-    bl_i <- rbase + (PLT_BASE - 197) * e_plt_base_rbase +
+    bl_i <- rbase + (PLT_BASE - 197) * cov_plt_base_rbase +
       sqrt((propSd_PLT * rbase)^2 + addSd_PLT^2) * etarbase
     PLT <- bl_i * circ
 

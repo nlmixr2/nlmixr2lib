@@ -135,11 +135,11 @@ FDA_2021_rilonacept <- function() {
     lfdepot <- fixed(log(1)); label("Relative subcutaneous bioavailability for Study KPL-914-C002 (fraction)") # Table 1, PDF pp. 172 & 176 (Relative Bioavailability for Study KPL-914-C002 = 1 FIX)
 
     # Allometric weight scaling exponents (reference weight 80 kg)
-    e_wt_cl <- 0.883; label("Allometric power exponent of body weight on CL/F (unitless)") # Table 1 & footnote, PDF pp. 172 & 176 (CL/F = 0.839 * (WT/80)^0.883, RSE 10.0%, 95% CI 0.702-1.064)
-    e_wt_vc <- 0.837; label("Allometric power exponent of body weight on V/F (unitless)")  # Table 1 & footnote, PDF pp. 172 & 176 (V/F = 8.24 * (WT/80)^0.837, RSE 17.2%, 95% CI 0.560-1.130)
+    cov_wt_cl <- 0.883; label("Allometric power exponent of body weight on CL/F (unitless)") # Table 1 & footnote, PDF pp. 172 & 176 (CL/F = 0.839 * (WT/80)^0.883, RSE 10.0%, 95% CI 0.702-1.064)
+    cov_wt_vc <- 0.837; label("Allometric power exponent of body weight on V/F (unitless)")  # Table 1 & footnote, PDF pp. 172 & 176 (V/F = 8.24 * (WT/80)^0.837, RSE 17.2%, 95% CI 0.560-1.130)
 
     # Study effect on relative bioavailability
-    e_study_kpl914c001_fdepot <- 0.411; label("Fractional increase in relative bioavailability for Study KPL-914-C001 (fraction)") # Table 1, PDF pp. 172 & 176 (0.411, RSE 20.3%, 95% CI 0.252-0.583)
+    cov_study_kpl914c001_fdepot <- 0.411; label("Fractional increase in relative bioavailability for Study KPL-914-C001 (fraction)") # Table 1, PDF pp. 172 & 176 (0.411, RSE 20.3%, 95% CI 0.252-0.583)
 
     # Inter-individual variability (omega^2 = log(CV^2 + 1); cov = r * sqrt(var_cl * var_vc))
     etalcl + etalvc ~ c(0.062520, 0.061527, 0.130917) # Table 1, PDF pp. 172 & 176: BSV CL/F 25.4% (RSE 15.7%), BSV V/F 37.4% (RSE 22.4%), corr(CL/F, V/F) = 0.68 (RSE 20.4%)
@@ -152,9 +152,9 @@ FDA_2021_rilonacept <- function() {
   model({
     # Individual PK parameters (Table 1 footnotes, PDF pp. 172 & 176)
     ka     <- exp(lka + etalka)
-    cl     <- exp(lcl + etalcl) * (WT / 80)^e_wt_cl
-    vc     <- exp(lvc + etalvc) * (WT / 80)^e_wt_vc
-    fdepot <- exp(lfdepot) * (1 + e_study_kpl914c001_fdepot * STUDY_KPL914C001)
+    cl     <- exp(lcl + etalcl) * (WT / 80)^cov_wt_cl
+    vc     <- exp(lvc + etalvc) * (WT / 80)^cov_wt_vc
+    fdepot <- exp(lfdepot) * (1 + cov_study_kpl914c001_fdepot * STUDY_KPL914C001)
 
     # Micro-constant
     kel <- cl / vc

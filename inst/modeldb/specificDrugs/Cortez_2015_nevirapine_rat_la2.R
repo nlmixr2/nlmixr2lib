@@ -129,9 +129,9 @@ Cortez_2015_nevirapine_rat_la2 <- function() {
     # Allometric exponents -- Cortez 2015 Methods 'Structural PK model
     # buildup'; nominal (imposed) values with no reported uncertainty.
     # ------------------------------------------------------------------
-    e_wt_ka <- fixed(-0.25) ; label("Allometric exponent on ka (unitless)")   # Cortez 2015 Methods 'Structural PK model buildup'
-    e_wt_vc <- fixed(1)     ; label("Allometric exponent on Vc (unitless)")   # Cortez 2015 Methods 'Structural PK model buildup'
-    e_wt_cl <- fixed(0.75)  ; label("Allometric exponent on CL (unitless)")   # Cortez 2015 Methods 'Structural PK model buildup'
+    cov_wt_ka <- fixed(-0.25) ; label("Allometric exponent on ka (unitless)")   # Cortez 2015 Methods 'Structural PK model buildup'
+    cov_wt_vc <- fixed(1)     ; label("Allometric exponent on Vc (unitless)")   # Cortez 2015 Methods 'Structural PK model buildup'
+    cov_wt_cl <- fixed(0.75)  ; label("Allometric exponent on CL (unitless)")   # Cortez 2015 Methods 'Structural PK model buildup'
 
     # ------------------------------------------------------------------
     # No IIV -- Cortez 2015 Methods 'Population PK model development':
@@ -154,9 +154,9 @@ Cortez_2015_nevirapine_rat_la2 <- function() {
     # 1. Individual parameters, allometrically scaled from the 0.21 kg
     #    study-2 reference weight.
     # ------------------------------------------------------------------
-    ka <- exp(lka) * (WT / 0.21)^e_wt_ka
-    vc <- exp(lvc) * (WT / 0.21)^e_wt_vc
-    cl <- exp(lcl) * (WT / 0.21)^e_wt_cl
+    ka <- exp(lka) * (WT / 0.21)^cov_wt_ka
+    vc <- exp(lvc) * (WT / 0.21)^cov_wt_vc
+    cl <- exp(lcl) * (WT / 0.21)^cov_wt_cl
 
     # ------------------------------------------------------------------
     # 2. Micro-constant.

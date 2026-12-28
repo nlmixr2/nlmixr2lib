@@ -87,7 +87,7 @@ Zhu_2019_ipatasertib_rash_grade3_nominal <- function() {
     # label of Supporting Figure S3.
     # ==================================================================
     logit_ref <- -6.47; label("Logit of the probability of grade >= 3 rash at zero ipatasertib exposure, i.e. on placebo plus abiraterone (unitless)") # Zhu 2019 Table S2, 'Rash grade >= 3, AUC ss as exposure metrics', alpha = -6.47 (SE 1.16)
-    e_auc_logit <- 0.00119; label("Change in the log-odds of grade >= 3 rash per 1 ng*h/mL increase in AUC_IPAT_SS (unitless)") # Zhu 2019 Table S2, 'Rash grade >= 3, AUC ss as exposure metrics', beta = 0.00119 (SE 0.000300, P < 0.001)
+    cov_auc_logit <- 0.00119; label("Change in the log-odds of grade >= 3 rash per 1 ng*h/mL increase in AUC_IPAT_SS (unitless)") # Zhu 2019 Table S2, 'Rash grade >= 3, AUC ss as exposure metrics', beta = 0.00119 (SE 0.000300, P < 0.001)
 
     # The source likelihood is Bernoulli, so it estimates neither a random
     # effect nor a residual variance. The small additive term below exists
@@ -97,7 +97,7 @@ Zhu_2019_ipatasertib_rash_grade3_nominal <- function() {
   })
 
   model({
-    logit_rash_grade3 <- logit_ref + e_auc_logit * AUC_IPAT_SS
+    logit_rash_grade3 <- logit_ref + cov_auc_logit * AUC_IPAT_SS
     prob_rash_grade3 <- expit(logit_rash_grade3)
 
     prob_rash_grade3 ~ add(addSd_prob_rash_grade3)

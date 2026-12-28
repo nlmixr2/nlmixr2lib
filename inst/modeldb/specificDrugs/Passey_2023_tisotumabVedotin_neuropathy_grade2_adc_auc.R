@@ -44,7 +44,7 @@ Passey_2023_tisotumabVedotin_neuropathy_grade2_adc_auc <- function() {
 
   ini({
     logit_ref <- -2.264; label("Logit of the probability of grade 2+ peripheral neuropathy at AUC_TISOTUMAB_ADC = 0 ug*day/mL (unitless)") # digitised from Figure S1Ea (fitted curve, slope fixed at the printed value; not printed)
-    e_auc_tisotumab_adc_logit <- 0.017; label("Log-odds of grade 2+ peripheral neuropathy per ug*day/mL increase in Cycle-1 tisotumab vedotin (ADC) AUC (1/(ug*day/mL))") # Passey 2023 Table 1, 'grade 2+ peripheral neuropathy' base model: coefficient 0.017 (SE 0.012, p = 0.153); full covariate model -0.008 (SE 0.014, p = 0.566) not packaged
+    cov_auc_tisotumab_adc_logit <- 0.017; label("Log-odds of grade 2+ peripheral neuropathy per ug*day/mL increase in Cycle-1 tisotumab vedotin (ADC) AUC (1/(ug*day/mL))") # Passey 2023 Table 1, 'grade 2+ peripheral neuropathy' base model: coefficient 0.017 (SE 0.012, p = 0.153); full covariate model -0.008 (SE 0.014, p = 0.566) not packaged
 
     # The source is a Bernoulli-likelihood logistic regression with no
     # random effect and no residual error; the placeholder below exists only
@@ -55,7 +55,7 @@ Passey_2023_tisotumabVedotin_neuropathy_grade2_adc_auc <- function() {
   model({
     # Linear predictor, linear and uncentred in the exposure metric
     # (Passey 2023 supplementary code: glm(y ~ x, family = binomial)).
-    logit_peripheral_neuropathy_grade2 <- logit_ref + e_auc_tisotumab_adc_logit * AUC_TISOTUMAB_ADC
+    logit_peripheral_neuropathy_grade2 <- logit_ref + cov_auc_tisotumab_adc_logit * AUC_TISOTUMAB_ADC
     prob_peripheral_neuropathy_grade2 <- expit(logit_peripheral_neuropathy_grade2)
     prob_peripheral_neuropathy_grade2 ~ add(addSd_prob_peripheral_neuropathy_grade2)
   })

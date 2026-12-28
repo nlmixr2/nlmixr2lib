@@ -274,9 +274,9 @@ Yamamoto_2023_tominersen <- function() {
     # structural parameters, and Table 2 reports an RSE for each, so they are
     # estimated and not wrapped in fixed().
     # ------------------------------------------------------------------
-    e_tpcsf_cl_csf <- -0.539797 ; label("Exponential coefficient of CSF total protein on CL_CSF; centered at 0.35 g/L (1/(g/L))")  # Table 2 Total protein_CL_CSF -0.540 (RSE 11.2%); Appendix S1 $THETA(15) -0.539797 FIX
-    e_ada_cl_csf   <- -0.100697 ; label("Fractional change in CL_CSF when ADA-positive (unitless)")                                # Table 2 ADA_CL_CSF -0.101 (RSE 6.89%); Appendix S1 $THETA(16) -0.100697 FIX
-    e_age_cl_csf   <- -0.005498 ; label("Exponential coefficient of age on CL_CSF; centered at 49 years (1/year)")               # Table 2 Age_CL_CSF -0.00550 (RSE 12.8%); Appendix S1 $THETA(17) -0.005498 FIX
+    cov_tpcsf_cl_csf <- -0.539797 ; label("Exponential coefficient of CSF total protein on CL_CSF; centered at 0.35 g/L (1/(g/L))")  # Table 2 Total protein_CL_CSF -0.540 (RSE 11.2%); Appendix S1 $THETA(15) -0.539797 FIX
+    cov_ada_cl_csf   <- -0.100697 ; label("Fractional change in CL_CSF when ADA-positive (unitless)")                                # Table 2 ADA_CL_CSF -0.101 (RSE 6.89%); Appendix S1 $THETA(16) -0.100697 FIX
+    cov_age_cl_csf   <- -0.005498 ; label("Exponential coefficient of age on CL_CSF; centered at 49 years (1/year)")               # Table 2 Age_CL_CSF -0.00550 (RSE 12.8%); Appendix S1 $THETA(17) -0.005498 FIX
 
     # ------------------------------------------------------------------
     # Covariate effects on the plasma subsystem. The two body-weight exponents
@@ -286,10 +286,10 @@ Yamamoto_2023_tominersen <- function() {
     # ADA and sex effects (-0.672001 and -0.001), so all four final values
     # below come from Table 2.
     # ------------------------------------------------------------------
-    e_wt_cl   <- 0.687  ; label("Allometric exponent of body weight on the plasma clearances CL, Q2, Q3 (unitless)")  # Table 2 BW_CLs 0.687 (RSE 2.60%); Appendix S1 $PK `(WT/75)**THETA(1)`
-    e_wt_vc   <- 0.866  ; label("Allometric exponent of body weight on the plasma volumes V1, V2, V3 (unitless)")     # Table 2 BW_Vs 0.866 (RSE 1.54%); Appendix S1 $PK `(WT/75)**THETA(2)`
-    e_ada_cl  <- -0.673 ; label("Fractional change in CL_plasma when ADA-positive (unitless)")                        # Table 2 ADA_CL_plasma -0.673 (RSE 0.639%); Appendix S1 $THETA(18)
-    e_sexf_cl <- -0.186 ; label("Fractional change in CL_plasma in women (unitless)")                                 # Table 2 Sex_CL_plasma -0.186 (RSE 12.1%); Appendix S1 $THETA(19)
+    cov_wt_cl   <- 0.687  ; label("Allometric exponent of body weight on the plasma clearances CL, Q2, Q3 (unitless)")  # Table 2 BW_CLs 0.687 (RSE 2.60%); Appendix S1 $PK `(WT/75)**THETA(1)`
+    cov_wt_vc   <- 0.866  ; label("Allometric exponent of body weight on the plasma volumes V1, V2, V3 (unitless)")     # Table 2 BW_Vs 0.866 (RSE 1.54%); Appendix S1 $PK `(WT/75)**THETA(2)`
+    cov_ada_cl  <- -0.673 ; label("Fractional change in CL_plasma when ADA-positive (unitless)")                        # Table 2 ADA_CL_plasma -0.673 (RSE 0.639%); Appendix S1 $THETA(18)
+    cov_sexf_cl <- -0.186 ; label("Fractional change in CL_plasma in women (unitless)")                                 # Table 2 Sex_CL_plasma -0.186 (RSE 12.1%); Appendix S1 $THETA(19)
 
     # ------------------------------------------------------------------
     # Interindividual variability. Exponential IIV (Yamamoto 2023 Equation 1).
@@ -343,24 +343,24 @@ Yamamoto_2023_tominersen <- function() {
     # (Appendix S1 $PK, "CSF model" block). The control stream sets the
     # total-protein multiplier to 1 for implausible CSF protein above 2 g/L
     # (Table S1 shows a GEN-EXTEND maximum of 15.5 g/L).
-    cov_tpcsf_cl_csf <- ifelse(CSF_TPRO > 2, 1, exp(e_tpcsf_cl_csf * (CSF_TPRO - 0.35)))
-    cov_age_cl_csf   <- exp(e_age_cl_csf * (AGE - 49))
-    cov_ada_cl_csf   <- 1 + e_ada_cl_csf * ADA_POS
+    mult_tpcsf_cl_csf <- ifelse(CSF_TPRO > 2, 1, exp(cov_tpcsf_cl_csf * (CSF_TPRO - 0.35)))
+    mult_age_cl_csf   <- exp(cov_age_cl_csf * (AGE - 49))
+    mult_ada_cl_csf   <- 1 + cov_ada_cl_csf * ADA_POS
 
     # Plasma: allometric body-weight scaling on all clearances and volumes,
     # plus fractional-difference ADA and sex effects on CL only.
-    wt_cl <- (WT / 75)^e_wt_cl
-    wt_v  <- (WT / 75)^e_wt_vc
+    wt_cl <- (WT / 75)^cov_wt_cl
+    wt_v  <- (WT / 75)^cov_wt_vc
 
     # ---- 2. Individual parameters -------------------------------------
-    cl_csf <- exp(lcl_csf + etalcl_csf) * cov_tpcsf_cl_csf * cov_age_cl_csf * cov_ada_cl_csf
+    cl_csf <- exp(lcl_csf + etalcl_csf) * mult_tpcsf_cl_csf * mult_age_cl_csf * mult_ada_cl_csf
     v_csf   <- exp(lv_csf + etalv_csf)
     q_csf_cns_tissue   <- exp(lq_csf_cns_tissue + etalq_csf_cns_tissue)
     vcns   <- exp(lvcns)
     qcsf2  <- exp(lqcsf2)
     vcns2  <- exp(lvcns2)
 
-    cl  <- exp(lcl + etalcl) * wt_cl * (1 + e_ada_cl * ADA_POS) * (1 + e_sexf_cl * SEXF)
+    cl  <- exp(lcl + etalcl) * wt_cl * (1 + cov_ada_cl * ADA_POS) * (1 + cov_sexf_cl * SEXF)
     vc  <- exp(lvc)            * wt_v
     q   <- exp(lq + etalq)     * wt_cl
     vp  <- exp(lvp + etalvp)   * wt_v

@@ -158,25 +158,25 @@ Hong_2025_datopotamab <- function() {
     # Continuous covariates enter as power models (CovEff = (Cov / Cov_ref)^theta;
     # paper Eq. 4); categorical covariates enter as fractional-difference models
     # (CovEff = 1 + theta for non-reference; paper Eq. 6).
-    e_wt_cl          <- fix(0.75); label("Power exponent of WT on Dato-DXd CL_lin (unitless)")             # Hong 2025 Table 1: 0.750 fixed (estimated 0.80; Methods)
-    e_wt_vc          <-  0.415;    label("Power exponent of WT on Dato-DXd Vc (unitless)")                        # Hong 2025 Table 1
-    e_wt_vp          <-  0.311;    label("Power exponent of WT on Dato-DXd Vp (unitless)")                        # Hong 2025 Table 1
-    e_age_cl         <- -0.306;    label("Power exponent of AGE on Dato-DXd CL_lin (unitless)")                   # Hong 2025 Table 1
-    e_alb_cl         <- -0.788;    label("Power exponent of ALB on Dato-DXd CL_lin (unitless)")                   # Hong 2025 Table 1
-    e_japan_cl       <- -0.219;    label("Fractional shift of region Japan on Dato-DXd CL_lin (unitless)")        # Hong 2025 Table 1: 1 + (-0.219) for Japan
-    e_sexf_cl        <- -0.263;    label("Fractional shift of female sex on Dato-DXd CL_lin (unitless)")          # Hong 2025 Table 1: 1 + (-0.263) for female
-    e_sexf_vc        <- -0.160;    label("Fractional shift of female sex on Dato-DXd Vc (unitless)")              # Hong 2025 Table 1: 1 + (-0.160) for female
-    e_tumsz_vmax     <-  0.125;    label("Power exponent of TUMSZ on Dato-DXd Vmax (unitless)")                   # Hong 2025 Table 1, Eq. 12
+    cov_wt_cl          <- fix(0.75); label("Power exponent of WT on Dato-DXd CL_lin (unitless)")             # Hong 2025 Table 1: 0.750 fixed (estimated 0.80; Methods)
+    cov_wt_vc          <-  0.415;    label("Power exponent of WT on Dato-DXd Vc (unitless)")                        # Hong 2025 Table 1
+    cov_wt_vp          <-  0.311;    label("Power exponent of WT on Dato-DXd Vp (unitless)")                        # Hong 2025 Table 1
+    cov_age_cl         <- -0.306;    label("Power exponent of AGE on Dato-DXd CL_lin (unitless)")                   # Hong 2025 Table 1
+    cov_alb_cl         <- -0.788;    label("Power exponent of ALB on Dato-DXd CL_lin (unitless)")                   # Hong 2025 Table 1
+    cov_japan_cl       <- -0.219;    label("Fractional shift of region Japan on Dato-DXd CL_lin (unitless)")        # Hong 2025 Table 1: 1 + (-0.219) for Japan
+    cov_sexf_cl        <- -0.263;    label("Fractional shift of female sex on Dato-DXd CL_lin (unitless)")          # Hong 2025 Table 1: 1 + (-0.263) for female
+    cov_sexf_vc        <- -0.160;    label("Fractional shift of female sex on Dato-DXd Vc (unitless)")              # Hong 2025 Table 1: 1 + (-0.160) for female
+    cov_tumsz_vmax     <-  0.125;    label("Power exponent of TUMSZ on Dato-DXd Vmax (unitless)")                   # Hong 2025 Table 1, Eq. 12
 
     # ----- Covariate effects on DXd parameters (Hong 2025 Table 2 / Eq. 14-15).
-    e_wt_cl_dxd      <- fix(0.298); label("Power exponent of WT on DXd CL (unitless)")                     # Hong 2025 Table 2: paper "estimated then fixed"
-    e_wt_vc_dxd      <- fix(0.530); label("Power exponent of WT on DXd Vc (unitless)")                     # Hong 2025 Table 2: paper "estimated then fixed"
-    e_alb_cl_dxd     <-  0.343;     label("Power exponent of ALB on DXd CL (unitless)")                           # Hong 2025 Table 2
-    e_ast_cl_dxd     <- -0.154;     label("Power exponent of AST on DXd CL (unitless)")                           # Hong 2025 Table 2
-    e_tbili_cl_dxd   <- -0.139;     label("Power exponent of TBILI on DXd CL (unitless)")                         # Hong 2025 Table 2
-    e_eu_cl_dxd      <-  0.240;     label("Fractional shift of region Europe on DXd CL vs US/Japan reference (unitless)") # Hong 2025 Table 2: 1 + 0.240 for Europe
-    e_row_cl_dxd     <-  0.196;     label("Fractional shift of region RoW on DXd CL vs US/Japan reference (unitless)")     # Hong 2025 Table 2: 1 + 0.196 for RoW
-    e_sexf_vc_dxd    <- -0.185;     label("Fractional shift of female sex on DXd Vc (unitless)")                  # Hong 2025 Table 2: 1 + (-0.185) for female
+    cov_wt_cl_dxd      <- fix(0.298); label("Power exponent of WT on DXd CL (unitless)")                     # Hong 2025 Table 2: paper "estimated then fixed"
+    cov_wt_vc_dxd      <- fix(0.530); label("Power exponent of WT on DXd Vc (unitless)")                     # Hong 2025 Table 2: paper "estimated then fixed"
+    cov_alb_cl_dxd     <-  0.343;     label("Power exponent of ALB on DXd CL (unitless)")                           # Hong 2025 Table 2
+    cov_ast_cl_dxd     <- -0.154;     label("Power exponent of AST on DXd CL (unitless)")                           # Hong 2025 Table 2
+    cov_tbili_cl_dxd   <- -0.139;     label("Power exponent of TBILI on DXd CL (unitless)")                         # Hong 2025 Table 2
+    cov_eu_cl_dxd      <-  0.240;     label("Fractional shift of region Europe on DXd CL vs US/Japan reference (unitless)") # Hong 2025 Table 2: 1 + 0.240 for Europe
+    cov_row_cl_dxd     <-  0.196;     label("Fractional shift of region RoW on DXd CL vs US/Japan reference (unitless)")     # Hong 2025 Table 2: 1 + 0.196 for RoW
+    cov_sexf_vc_dxd    <- -0.185;     label("Fractional shift of female sex on DXd Vc (unitless)")                  # Hong 2025 Table 2: 1 + (-0.185) for female
 
     # ----- IIV. Paper reports IIV as %CV on log-normal parameters (Eq. 2);
     # convert to omega^2 = log(CV^2 + 1).
@@ -210,34 +210,34 @@ Hong_2025_datopotamab <- function() {
     # and enter as power terms; categorical covariates (Japan, female) enter
     # multiplicatively as 1 + theta for the non-reference category.
     cl <- exp(lcl + etalcl) *
-      (WT  / 66)^e_wt_cl *
-      (AGE / 62)^e_age_cl *
-      (ALB / 38)^e_alb_cl *
-      (1 + e_japan_cl * REGION_JAPAN) *
-      (1 + e_sexf_cl  * SEXF)
+      (WT  / 66)^cov_wt_cl *
+      (AGE / 62)^cov_age_cl *
+      (ALB / 38)^cov_alb_cl *
+      (1 + cov_japan_cl * REGION_JAPAN) *
+      (1 + cov_sexf_cl  * SEXF)
     vc <- exp(lvc + etalvc) *
-      (WT / 66)^e_wt_vc *
-      (1 + e_sexf_vc * SEXF)
+      (WT / 66)^cov_wt_vc *
+      (1 + cov_sexf_vc * SEXF)
     q  <- exp(lq  + etalq)
     vp <- exp(lvp + etalvp) *
-      (WT / 66)^e_wt_vp
+      (WT / 66)^cov_wt_vp
     vmax   <- exp(lvmax   + etalvmax) *
-      (TUMSZ / 66)^e_tumsz_vmax
+      (TUMSZ / 66)^cov_tumsz_vmax
     km     <- exp(lkm)
 
     # ----- Individual DXd parameters (Hong 2025 Eq. 14-15). REGION_EUROPE and
     # REGION_ROW are mutually exclusive (a subject is in at most one); when
     # both are 0 the subject is in the US/Japan reference group.
     cl_dxd <- exp(lcl_dxd + etalcl_dxd) *
-      (WT    / 66)^e_wt_cl_dxd *
-      (ALB   / 38)^e_alb_cl_dxd *
-      (AST   / 22)^e_ast_cl_dxd *
-      (tbili_mgdL / 0.4)^e_tbili_cl_dxd *
-      (1 + e_eu_cl_dxd  * REGION_EUROPE +
-           e_row_cl_dxd * REGION_ROW)
+      (WT    / 66)^cov_wt_cl_dxd *
+      (ALB   / 38)^cov_alb_cl_dxd *
+      (AST   / 22)^cov_ast_cl_dxd *
+      (tbili_mgdL / 0.4)^cov_tbili_cl_dxd *
+      (1 + cov_eu_cl_dxd  * REGION_EUROPE +
+           cov_row_cl_dxd * REGION_ROW)
     vc_dxd <- exp(lvc_dxd + etalvc_dxd) *
-      (WT / 66)^e_wt_vc_dxd *
-      (1 + e_sexf_vc_dxd * SEXF)
+      (WT / 66)^cov_wt_vc_dxd *
+      (1 + cov_sexf_vc_dxd * SEXF)
 
     factor1 <- exp(lfactor1)
     beta    <- exp(lbeta)

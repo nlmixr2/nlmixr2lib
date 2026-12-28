@@ -233,16 +233,16 @@ Ding_2024_piperaquine <- function() {
     # respectively". Retained even though it slightly worsened the fit
     # (Results: delta-OFV = 41.4) because pregnant and non-pregnant women
     # are expected to differ systematically in weight.
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric WT exponent on all apparent clearance parameters; CL/F, Q1/F, Q2/F (unitless)")
     # Ding 2024 Methods, Equation 2: clearance power = 0.75
 
-    e_wt_vc <- fixed(1.00)
+    cov_wt_vc <- fixed(1.00)
     label("Allometric WT exponent on all apparent volume parameters; Vc/F, Vp1/F, Vp2/F (unitless)")
     # Ding 2024 Methods, Equation 3: volume power = 1
 
     # ---- Covariate effects on relative bioavailability ----------------
-    e_para_f <- -0.119
+    cov_para_f <- -0.119
     label("Linear increment in relative oral bioavailability per log10 unit of baseline parasitaemia above 2.83; 1/(log10 parasites/uL) (not stated)")
     # Ding 2024 Table 3: Baseline parasites count on F = -11.9% (%RSE
     # 19.3; bootstrap median -12.1, 95% CI -16.2 to -7.3). Table 3
@@ -252,7 +252,7 @@ Ding_2024_piperaquine <- function() {
     # this to "11.6% decrease in F per one log unit"; the final-estimates
     # table value of -11.9% is used here.
 
-    e_doseocc_f <- fixed(0.237)
+    cov_doseocc_f <- fixed(0.237)
     label("Increment in relative oral bioavailability per additional dose occasion, literature value (fraction)")
     # Ding 2024 Table 3: Dose occasion on F = 23.7% fixed, taken from
     # Hoglund 2017 (reference 28) per Methods ('Population PK analysis').
@@ -306,12 +306,12 @@ Ding_2024_piperaquine <- function() {
     # clearances (exponent 0.75) and apparent volumes (exponent 1)
     # centred on the 70 kg reference of the Table 3 footnote. IIV is
     # carried only on F and Vc/F (Ding 2024 Table 3).
-    cl  <- exp(lcl)             * (WT / 70)^e_wt_cl
-    vc  <- exp(lvc  + etalvc)   * (WT / 70)^e_wt_vc
-    q   <- exp(lq)              * (WT / 70)^e_wt_cl
-    vp  <- exp(lvp)             * (WT / 70)^e_wt_vc
-    q2  <- exp(lq2)             * (WT / 70)^e_wt_cl
-    vp2 <- exp(lvp2)            * (WT / 70)^e_wt_vc
+    cl  <- exp(lcl)             * (WT / 70)^cov_wt_cl
+    vc  <- exp(lvc  + etalvc)   * (WT / 70)^cov_wt_vc
+    q   <- exp(lq)              * (WT / 70)^cov_wt_cl
+    vp  <- exp(lvp)             * (WT / 70)^cov_wt_vc
+    q2  <- exp(lq2)             * (WT / 70)^cov_wt_cl
+    vp2 <- exp(lvp2)            * (WT / 70)^cov_wt_vc
 
     # Three-compartment disposition micro-constants (1/h).
     kel <- cl / vc
@@ -341,8 +341,8 @@ Ding_2024_piperaquine <- function() {
     # max(PARA, 1) gates parasitaemia values below 1 parasite/uL (the
     # cohort minimum in Table 1 is 0) to log10 = 0, the same convention
     # used by the sibling malaria models.
-    f_para   <- 1 + e_para_f    * (log10(max(PARA, 1)) - 2.83)
-    f_occ    <- 1 + e_doseocc_f * (OCC - 1)
+    f_para   <- 1 + cov_para_f    * (log10(max(PARA, 1)) - 2.83)
+    f_occ    <- 1 + cov_doseocc_f * (OCC - 1)
     f(depot) <- f_para * f_occ * exp(lfdepot + etalfdepot)
 
     # Plasma piperaquine concentration in ng/mL: amount (mg) / volume (L)

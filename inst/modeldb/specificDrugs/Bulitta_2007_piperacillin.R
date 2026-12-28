@@ -99,10 +99,10 @@ Bulitta_2007_piperacillin <- function() {
     # Allometric exponents (Bulitta 2007 Materials and Methods 'Size models':
     # "The allometric exponent was fixed at 1.0 for all volume terms and at
     # 0.75 for all clearance terms.").
-    e_lbm_cl <- fixed(0.75); label("Allometric exponent on CL (unitless)")        # Bulitta 2007 Methods: 0.75 fixed
-    e_lbm_q  <- fixed(0.75); label("Allometric exponent on Q (unitless)")         # Bulitta 2007 Methods: 0.75 fixed
-    e_lbm_vc <- fixed(1.00); label("Allometric exponent on V1 (unitless)")        # Bulitta 2007 Methods: 1.0 fixed
-    e_lbm_vp <- fixed(1.00); label("Allometric exponent on V2 (unitless)")        # Bulitta 2007 Methods: 1.0 fixed
+    cov_lbm_cl <- fixed(0.75); label("Allometric exponent on CL (unitless)")        # Bulitta 2007 Methods: 0.75 fixed
+    cov_lbm_q  <- fixed(0.75); label("Allometric exponent on Q (unitless)")         # Bulitta 2007 Methods: 0.75 fixed
+    cov_lbm_vc <- fixed(1.00); label("Allometric exponent on V1 (unitless)")        # Bulitta 2007 Methods: 1.0 fixed
+    cov_lbm_vp <- fixed(1.00); label("Allometric exponent on V2 (unitless)")        # Bulitta 2007 Methods: 1.0 fixed
 
     # Reference LBM (Bulitta 2007 Materials and Methods 'Size models':
     # "a standard lean body mass (LBMSTD) of 53 kg").
@@ -128,10 +128,10 @@ Bulitta_2007_piperacillin <- function() {
 
   model({
     # ----- Allometric and disease-state factors -----
-    size_cl <- (LBM / lbm_std)^e_lbm_cl
-    size_q  <- (LBM / lbm_std)^e_lbm_q
-    size_vc <- (LBM / lbm_std)^e_lbm_vc
-    size_vp <- (LBM / lbm_std)^e_lbm_vp
+    size_cl <- (LBM / lbm_std)^cov_lbm_cl
+    size_q  <- (LBM / lbm_std)^cov_lbm_q
+    size_vc <- (LBM / lbm_std)^cov_lbm_vc
+    size_vp <- (LBM / lbm_std)^cov_lbm_vp
 
     # ----- Individual PK parameters (Bulitta 2007 Eq. CL_i / V_i with FCYF) -----
     cl <- exp(lcl + etalcl) * size_cl * fcyf_cl^DIS_CF

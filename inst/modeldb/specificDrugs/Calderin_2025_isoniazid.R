@@ -215,9 +215,9 @@ Calderin_2025_isoniazid <- function() {
 
     # Allometric exponents fixed a priori, not estimated: "the exponents for
     # clearance and volume were fixed to 0.75 and 1, respectively".
-    e_ffm_cl <- fixed(0.75)
+    cov_ffm_cl <- fixed(0.75)
     label("Allometric exponent on fat-free mass for clearance-type parameters (unitless)")             # Methods, Pharmacokinetic modeling; S10 ALLMCL_FFM = (FFM/45)**0.75
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Allometric exponent on fat-free mass for volume-type parameters (unitless)")                # Methods, Pharmacokinetic modeling; S10 ALLMV_FFM = (FFM/45)
 
     # --- Well-stirred liver. Both values are fixed from the literature, not
@@ -322,11 +322,11 @@ Calderin_2025_isoniazid <- function() {
     # 3. Individual parameters, all allometrically scaled on fat-free mass
     # against the 45 kg cohort median. Hepatic plasma flow uses its own
     # 56.1 kg reference (S10 ALLMCL_FFM_HEP).
-    clint <- exp(lclint_typ + etalclint) * (FFM / 45)^e_ffm_cl
-    vc <- exp(lvc) * (FFM / 45)^e_ffm_vc
-    vp <- exp(lvp) * (FFM / 45)^e_ffm_vc
-    q <- exp(lq) * (FFM / 45)^e_ffm_cl
-    q_liver <- exp(lq_liver) * (FFM / 56.1)^e_ffm_cl
+    clint <- exp(lclint_typ + etalclint) * (FFM / 45)^cov_ffm_cl
+    vc <- exp(lvc) * (FFM / 45)^cov_ffm_vc
+    vp <- exp(lvp) * (FFM / 45)^cov_ffm_vc
+    q <- exp(lq) * (FFM / 45)^cov_ffm_cl
+    q_liver <- exp(lq_liver) * (FFM / 56.1)^cov_ffm_cl
     ka <- exp(lka + iov_ka)
     mtt <- exp(lmtt + iov_mtt)
     ntr <- exp(lntr)

@@ -73,9 +73,9 @@ pointing at its origin. They are collected here for review.
 | `lcl` (theta_CL) | 8.24 L/h | Table 3, final model (RSE 3%; bootstrap 7.75-8.77) |
 | `lvc` (theta_Vd) | 29.70 L | Table 3, final model (RSE 2%; bootstrap 28.32-31.14) |
 | `lkp_saliva` (theta_Scale-factor) | 0.88 | Table 3, final model (RSE 2%; bootstrap 0.84-0.91) |
-| `e_bsa_cl` (theta_BSA-CL) | 0.99 | Table 3, final model (RSE 12%; bootstrap 0.76-1.27) |
-| `e_bsa_vc` (theta_BSA-Vd) | 1.03 | Table 3, final model (RSE 10%; bootstrap 0.77-1.22) |
-| `e_alp_vc` (theta_ALP-Vd) | -0.20 | Table 3, final model (RSE 26%; bootstrap -0.31 to -0.09) |
+| `cov_bsa_cl` (theta_BSA-CL) | 0.99 | Table 3, final model (RSE 12%; bootstrap 0.76-1.27) |
+| `cov_bsa_vc` (theta_BSA-Vd) | 1.03 | Table 3, final model (RSE 10%; bootstrap 0.77-1.22) |
+| `cov_alp_vc` (theta_ALP-Vd) | -0.20 | Table 3, final model (RSE 26%; bootstrap -0.31 to -0.09) |
 | `etalcl` | 0.0472652 | Table 3 IIV_CL = 22.00%; omega^2 = log(0.22^2 + 1) |
 | `etalvc` | 0.0183270 | Table 3 IIV_Vd = 13.60%; omega^2 = log(0.136^2 + 1) |
 | `propSd` | 0.1292 | Table 3 epsilon_plasma = 12.92% (RSE 17%) |

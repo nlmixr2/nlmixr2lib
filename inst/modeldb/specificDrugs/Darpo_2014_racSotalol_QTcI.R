@@ -5,9 +5,9 @@ Darpo_2014_racSotalol_QTcI <- function() {
     "oral dose on day 1, with day-0 ECGs serving as the time-matched",
     "baseline. The endpoint is change from baseline in the individually-",
     "corrected QT interval (DeltaQTcI, ms). The full model is:",
-    "DeltaQTcI = e0 + e_sexf_e0 * SEXF",
-    "+ (slope + e_sexf_slope * SEXF) * CP_RACSOTALOL_UGML",
-    "+ e_qtc_bl_e0 * (QTC_BL - 390),",
+    "DeltaQTcI = e0 + cov_sexf_e0 * SEXF",
+    "+ (slope + cov_sexf_slope * SEXF) * CP_RACSOTALOL_UGML",
+    "+ cov_qtc_bl_e0 * (QTC_BL - 390),",
     "with male and median-baseline (QTC_BL = 390 ms) reference. Reference",
     "parameter values (male, median-baseline subject): e0 = -3.2 ms, slope",
     "= 23 ms per ug/mL, female increments +11.1 ms on the intercept and",
@@ -90,7 +90,7 @@ Darpo_2014_racSotalol_QTcI <- function() {
       source_name = "rac-sotalol plasma concentration"
     ),
     QTC_BL = list(
-      description = "Subject's pre-dose (day-0) individually-corrected QT interval (QTcI) baseline, treated as a per-subject time-fixed covariate. Used to compute the centered baseline-QTcI effect on the linear-mixed-effects intercept: e_qtc_bl_e0 * (QTC_BL - 390). Set QTC_BL = 390 ms for the typical (median-baseline) subject -- the centered term then collapses to 0 and the model returns the pure sex- and concentration-driven DeltaQTcI prediction.",
+      description = "Subject's pre-dose (day-0) individually-corrected QT interval (QTcI) baseline, treated as a per-subject time-fixed covariate. Used to compute the centered baseline-QTcI effect on the linear-mixed-effects intercept: cov_qtc_bl_e0 * (QTC_BL - 390). Set QTC_BL = 390 ms for the typical (median-baseline) subject -- the centered term then collapses to 0 and the model returns the pure sex- and concentration-driven DeltaQTcI prediction.",
       units = "ms",
       type = "continuous",
       reference_category = NULL,
@@ -216,20 +216,20 @@ Darpo_2014_racSotalol_QTcI <- function() {
     # estimated point estimates with reported SE / P-value; not fixed.
     # ------------------------------------------------------------------
 
-    e_sexf_e0 <- 11.1
+    cov_sexf_e0 <- 11.1
     label("Effect of female sex on e0, applied additively (ms)")
     # Darpo 2014 Table 1 QTcI row 'Female gender (ms)' = 11.1 (SE 3.8;
     # P = 0.004). Reproduces female-reference intercept e0_female =
     # -3.2 + 11.1 = 7.9 ms (Figure 6A caption).
 
-    e_sexf_slope <- 7
+    cov_sexf_slope <- 7
     label("Effect of female sex on slope, applied additively (ms/(ug/mL))")
     # Darpo 2014 Table 1 QTcI row 'Concentration x Female gender
     # interaction (ms per ug ml-1)' = 7 (SE 2.8; P = 0.01).
     # Reproduces female-reference slope slope_female = 23 + 7 = 30
     # ms per ug/mL (Figure 6A caption).
 
-    e_qtc_bl_e0 <- -0.70
+    cov_qtc_bl_e0 <- -0.70
     label("Effect of centered baseline QTcI on e0; additive (ms/ms)")
     # Darpo 2014 Table 1 QTcI row 'Centred baseline QTcI (ms)' =
     # -0.70 (SE 0.05; P < 0.0001). The negative coefficient means
@@ -263,8 +263,8 @@ Darpo_2014_racSotalol_QTcI <- function() {
     # 1. Per-subject typical-value intercept and slope after additive
     #    sex covariate effects (Darpo 2014 Figure 6A caption).
     # ==================================================================
-    e0_i    <- e0 + e_sexf_e0 * SEXF
-    slope_i <- exp(lslope) + e_sexf_slope * SEXF
+    e0_i    <- e0 + cov_sexf_e0 * SEXF
+    slope_i <- exp(lslope) + cov_sexf_slope * SEXF
 
     # ==================================================================
     # 2. Centered baseline-QTcI term. The paper centered each
@@ -283,7 +283,7 @@ Darpo_2014_racSotalol_QTcI <- function() {
     # 3. Linear concentration-DeltaQTcI prediction. Output is the
     #    change from time-matched day-0 baseline in QTcI, in ms.
     # ==================================================================
-    QTcI <- e0_i + slope_i * CP_RACSOTALOL_UGML + e_qtc_bl_e0 * qtc_bl_centered
+    QTcI <- e0_i + slope_i * CP_RACSOTALOL_UGML + cov_qtc_bl_e0 * qtc_bl_centered
 
     QTcI ~ add(addSd)
   })

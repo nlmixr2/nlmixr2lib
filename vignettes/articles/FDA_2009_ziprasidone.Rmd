@@ -127,8 +127,8 @@ tab_1132 <- tibble::tribble(
   85, 71.5, 622, 90, 74.7, 659
 ) |>
   mutate(
-    cl_model = exp(th1132[["lcl"]]) * (wt / 60)^th1132[["e_wt_cl"]],
-    v_model = exp(th1132[["lvc"]]) * (wt / 60)^th1132[["e_wt_vc"]]
+    cl_model = exp(th1132[["lcl"]]) * (wt / 60)^th1132[["cov_wt_cl"]],
+    v_model = exp(th1132[["lvc"]]) * (wt / 60)^th1132[["cov_wt_vc"]]
   )
 knitr::kable(tab_1132, digits = 1, caption = "Replicates review Table 2, PDF p. 65.")
 # Printed to 0.1 L/h and 1 L.
@@ -150,8 +150,8 @@ tab_pool <- tibble::tribble(
   130, 50, 132.94, 145, 50, 139.79, 160, 50, 146.27
 ) |>
   mutate(
-    cl_model = exp(thpool[["lcl"]]) * (wt / 70)^thpool[["e_wt_cl"]] *
-      (age / 50)^thpool[["e_age_cl"]],
+    cl_model = exp(thpool[["lcl"]]) * (wt / 70)^thpool[["cov_wt_cl"]] *
+      (age / 50)^thpool[["cov_age_cl"]],
     pct_model = 100 * cl_model / exp(thpool[["lcl"]])
   )
 knitr::kable(tab_pool, digits = 2, caption = "Replicates review Table 3, PDF p. 60.")

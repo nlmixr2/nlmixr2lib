@@ -171,15 +171,15 @@ Hofmann_2022_moxidectin_cmax <- function() {
     lvp <- log(1172)
     label("Apparent peripheral volume V2/F at 70 kg (L)") # Smit 2022 Table 2: V2/F = 1172 L (RSE 11%)
 
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL/F (unitless)") # Smit 2022 Table 2: WT on CL/F = 0.75 FIX
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on V1/F (unitless)") # Smit 2022 Table 2: WT on V1/F = 1 FIX
-    e_wt_q <- fixed(0.75)
+    cov_wt_q <- fixed(0.75)
     label("Allometric exponent of body weight on Q/F (unitless)") # Smit 2022 Table 2: WT on Q/F = 0.75 FIX
-    e_wt_vp <- fixed(1)
+    cov_wt_vp <- fixed(1)
     label("Allometric exponent of body weight on V2/F (unitless)") # Smit 2022 Table 2: WT on V2/F = 1 FIX
-    e_age_vc <- -0.422
+    cov_age_vc <- -0.422
     label("Power exponent of age on V1/F (unitless)") # Smit 2022 Results 3.2: -0.422 (Table 2 rounds to -0.42)
 
     # ---- Exposure-efficacy layer: Hofmann 2022 Table S4 (alternative final
@@ -190,7 +190,7 @@ Hofmann_2022_moxidectin_cmax <- function() {
     label("Maximal increase in the logit of cure produced by moxidectin exposure, Emax, logit scale (unitless)") # Hofmann 2022 Table S4: Emax = 4.54 (RSE 7.4%); bootstrap 4.61 (3.98-5.29)
     lec50 <- log(7.09)
     label("Peak whole-blood concentration producing half of Emax on the logit of cure, E50 (ng/mL)") # Hofmann 2022 Table S4: E50 = 7.09 (RSE 30%); bootstrap 7.19 (3.42-12.5)
-    e_strongyloides_larvae_per_gram_gt1_logit <- 1.39
+    cov_strongyloides_larvae_per_gram_gt1_logit <- 1.39
     label("Decrease in the logit of cure for moderate-to-high baseline infection intensity, INT, logit scale (unitless)") # Hofmann 2022 Table S4: INT = 1.39 (RSE 24%); bootstrap 1.41 (0.72-2.21); subtracted
 
     # ---- IIV of the PK layer (Smit 2022 Table 2, Monolix omega SDs squared).
@@ -218,10 +218,10 @@ Hofmann_2022_moxidectin_cmax <- function() {
 
     tlag <- exp(ltlag + etaltlag)
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / wtref)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / wtref)^e_wt_vc * (AGE / ageref)^e_age_vc
-    q <- exp(lq + etalq) * (WT / wtref)^e_wt_q
-    vp <- exp(lvp + etalvp) * (WT / wtref)^e_wt_vp
+    cl <- exp(lcl + etalcl) * (WT / wtref)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / wtref)^cov_wt_vc * (AGE / ageref)^cov_age_vc
+    q <- exp(lq + etalq) * (WT / wtref)^cov_wt_q
+    vp <- exp(lvp + etalvp) * (WT / wtref)^cov_wt_vp
 
     kel <- cl / vc
     k12 <- q / vc
@@ -248,7 +248,7 @@ Hofmann_2022_moxidectin_cmax <- function() {
     emax <- exp(lemax)
     ec50 <- exp(lec50)
     logit_parasitological_cure <- logit_ref + emax * cmax_central / (ec50 + cmax_central) -
-      e_strongyloides_larvae_per_gram_gt1_logit * STRONGYLOIDES_LARVAE_PER_GRAM_GT1
+      cov_strongyloides_larvae_per_gram_gt1_logit * STRONGYLOIDES_LARVAE_PER_GRAM_GT1
     prob_parasitological_cure <- expit(logit_parasitological_cure)
 
     Cc ~ prop(propSd)

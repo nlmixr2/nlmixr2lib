@@ -93,12 +93,12 @@ them in one place for review.
 | `lka` (ka, fixed) | 0.18 1/h | Dhoro 2015 Table 3 (fixed from Nyakutira 2008) |
 | `lvc` (V/F, fixed) | 150 L | Dhoro 2015 Table 3 (fixed from Nyakutira 2008) |
 | `lcl` (CL/F at CYP2B6\*18 TT reference) | 7.01 L/h | Dhoro 2015 Table 3 |
-| `e_18tc_cl` (log-ratio TC vs TT) | log(2.26 / 7.01) = -1.1320 | Dhoro 2015 Table 3 |
-| `e_18cc_cl` (log-ratio CC vs TT) | log(0.539 / 7.01) = -2.5658 | Dhoro 2015 Table 3 |
-| `e_6gg_cl` (CYP2B6\*6 GG vs GT) | +0.931 | Dhoro 2015 Table 3 |
-| `e_6tt_cl` (CYP2B6\*6 TT vs GT) | -0.634 | Dhoro 2015 Table 3 |
-| `e_wt_cl` (per +10 kg from 60 kg) | +0.211 | Dhoro 2015 Table 3 / Results |
-| `e_sexf_cl` (female vs male) | +0.222 | Dhoro 2015 Table 3 |
+| `cov_18tc_cl` (log-ratio TC vs TT) | log(2.26 / 7.01) = -1.1320 | Dhoro 2015 Table 3 |
+| `cov_18cc_cl` (log-ratio CC vs TT) | log(0.539 / 7.01) = -2.5658 | Dhoro 2015 Table 3 |
+| `cov_6gg_cl` (CYP2B6\*6 GG vs GT) | +0.931 | Dhoro 2015 Table 3 |
+| `cov_6tt_cl` (CYP2B6\*6 TT vs GT) | -0.634 | Dhoro 2015 Table 3 |
+| `cov_wt_cl` (per +10 kg from 60 kg) | +0.211 | Dhoro 2015 Table 3 / Results |
+| `cov_sexf_cl` (female vs male) | +0.222 | Dhoro 2015 Table 3 |
 | `etalcl` IIV (CV 70.3 %) | omega^2 = 0.40160 | Dhoro 2015 Table 3 |
 | `propSd` (proportional residual SD) | sqrt(0.12) = 0.3464 | Dhoro 2015 Table 3 |
 | Equation: 1-compartment, first-order oral absorption | n/a | Dhoro 2015 Methods, "Pharmacokinetic parameter estimation" |
@@ -128,7 +128,7 @@ cohort <- tibble::tibble(
   SNP_CYP2B6_RS28399499_C_COUNT = sample(
     0:2, n_sim, replace = TRUE, prob = c(0.714, 0.254, 0.032))
 )
-# Clip weight to physiologically plausible range so the (1 + e_wt_cl * (WT - 60) / 10) multiplier stays positive.
+# Clip weight to physiologically plausible range so the (1 + cov_wt_cl * (WT - 60) / 10) multiplier stays positive.
 cohort$WT <- pmin(pmax(cohort$WT, 35), 110)
 summary(cohort)
 
@@ -301,7 +301,7 @@ recommendation (200 mg/day for \*6 TT homozygotes).
   centring only affects predictions at non-median weights, where a 1-2 kg shift
   in the centring point changes predicted CL/F by ~ 3-4 % at the cohort weight
   extremes (40 or 90 kg). The deviation is documented inline on the
-  `e_wt_cl` parameter in the model file.
+  `cov_wt_cl` parameter in the model file.
 
 - **Residual error PROP_ERR = 0.12 is interpreted as NONMEM $SIGMA variance**
   giving propSd = sqrt(0.12) = 0.3464 (~34.6 % CV) on the linear concentration

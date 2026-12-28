@@ -76,8 +76,8 @@ collected here.
 | `lvp` (V3) | 205 L | Table 1 |
 | `lfdepot_im018001` (F1 SAD) | 1 (fixed) | Table 1 |
 | `lfdepot_im018003` (F1 MAD) | 0.764 | Table 1 |
-| `e_mix_low_exposure_fdepot_im018001` (F1 SAD,LOW) | log(0.655) | Table 1 |
-| `e_mix_low_exposure_fdepot_im018003` (F1 MAD,LOW) | log(0.471) | Table 1 |
+| `cov_mix_low_exposure_fdepot_im018001` (F1 SAD,LOW) | log(0.655) | Table 1 |
+| `cov_mix_low_exposure_fdepot_im018003` (F1 MAD,LOW) | log(0.471) | Table 1 |
 | `fm` (FM) | 1 (fixed) | Table 1 |
 | `lvmax_bms986166p` (VMAX) | 0.649 umol/h | Table 1 |
 | `lkm_bms986166p` (KM) | 0.125 uM | Table 1 |
@@ -86,8 +86,8 @@ collected here.
 | `ld1_bms986166p` (D2) | 5.56 h | Table 1 |
 | `lfdepot_bms986166p_im018001` (F2 SAD) | 0.0771 | Table 1 |
 | `lfdepot_bms986166p_im018003` (F2 MAD) | 0.0797 | Table 1 |
-| `e_mix_low_exposure_fdepot_bms986166p_im018001` (F2 SAD,LOW) | log(1.25) | Table 1 |
-| `e_mix_low_exposure_fdepot_bms986166p_im018003` (F2 MAD,LOW) | log(1.82) | Table 1 |
+| `cov_mix_low_exposure_fdepot_bms986166p_im018001` (F2 SAD,LOW) | log(1.25) | Table 1 |
+| `cov_mix_low_exposure_fdepot_bms986166p_im018003` (F2 MAD,LOW) | log(1.82) | Table 1 |
 | IIV on CL, V2, KA | 34.4, 16.8, 42.7 %CV | Table 1 |
 | IIV on VMAX, VM, KAM | 34.1, 35.1, 26.1 %CV | Table 1 |
 | `propSd`, `propSd_bms986166p` | sqrt(0.00906), sqrt(0.0174) | Table 1 |

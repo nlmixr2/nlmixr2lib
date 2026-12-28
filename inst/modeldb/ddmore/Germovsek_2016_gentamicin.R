@@ -139,13 +139,13 @@ Germovsek_2016_gentamicin <- function() {
     # Postnatal-age (PNA) saturable effect on CL: PNAF = PNA_days / (P50 + PNA_days)
     p50_pna  <- 1.70;  label("Postnatal-age half-saturation for residual postnatal CL maturation (day)")  # .lst TH10 = 1.70
 
-    # Power-form serum-creatinine effect on CL: OF = (CREAT / TCREA)^e_creat_cl
-    e_creat_cl <- -0.130; label("Serum-creatinine effect on CL: exponent of (CREAT / TCREA), unitless (unitless)")  # .lst TH9 = -0.130
+    # Power-form serum-creatinine effect on CL: OF = (CREAT / TCREA)^cov_creat_cl
+    cov_creat_cl <- -0.130; label("Serum-creatinine effect on CL: exponent of (CREAT / TCREA), unitless (unitless)")  # .lst TH9 = -0.130
 
     # Allometric exponents (hard-coded in the source $PK; not estimated)
-    e_wt_cl  <- fixed(0.632); label("Body-weight effect on CL: exponent of (WT/70) (unitless)")  # .mod $PK TVCL line
-    e_wt_q   <- fixed(0.75);  label("Body-weight effect on Q (and Q2): exponent of (WT/70) (unitless)")  # .mod $PK TVQ / TVQ2 lines
-    e_wt_vc  <- fixed(1);     label("Body-weight effect on V1 (and V2/V3): exponent of (WT/70) (unitless)")  # .mod $PK TVV1 / TVV2 / TVV3 lines
+    cov_wt_cl  <- fixed(0.632); label("Body-weight effect on CL: exponent of (WT/70) (unitless)")  # .mod $PK TVCL line
+    cov_wt_q   <- fixed(0.75);  label("Body-weight effect on Q (and Q2): exponent of (WT/70) (unitless)")  # .mod $PK TVQ / TVQ2 lines
+    cov_wt_vc  <- fixed(1);     label("Body-weight effect on V1 (and V2/V3): exponent of (WT/70) (unitless)")  # .mod $PK TVV1 / TVV2 / TVV3 lines
 
     # Inter-individual variability. NONMEM $OMEGA reports variance on the
     # internal log-normal scale; final OMEGA values are read from the OMEGA
@@ -177,15 +177,15 @@ Germovsek_2016_gentamicin <- function() {
     #    Rudd 1983 (TCREA = -2.8488 * PMA_weeks + 166.48); used as the reference
     #    in the power-form CREAT effect on CL.
     tcrea <- -2.8488 * pma_weeks + 166.48
-    of    <- (CREAT / tcrea)^e_creat_cl
+    of    <- (CREAT / tcrea)^cov_creat_cl
 
     # 5. Individual PK parameters with allometric and physiological covariate effects
-    cl <- exp(lcl + etalcl) * mf * (WT / 70)^e_wt_cl * pnaf * of
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    q  <- exp(lq)           * (WT / 70)^e_wt_q
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc
-    q2 <- exp(lq2)          * (WT / 70)^e_wt_q
-    vp2 <- exp(lvp2 + etalvp2) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * mf * (WT / 70)^cov_wt_cl * pnaf * of
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    q  <- exp(lq)           * (WT / 70)^cov_wt_q
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc
+    q2 <- exp(lq2)          * (WT / 70)^cov_wt_q
+    vp2 <- exp(lvp2 + etalvp2) * (WT / 70)^cov_wt_vc
 
     # 6. Micro-constants for the 3-compartment IV ODE
     kel <- cl  / vc

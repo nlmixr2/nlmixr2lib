@@ -151,8 +151,8 @@ Munn_2024_carprofen_raw <- function() {
     # Monolix table-formatting artefact -- the row inherits the unit of the
     # parent parameter. The coefficients themselves are dimensionless.
     # ------------------------------------------------------------------
-    e_cage10_k13 <- -0.056 ; label("Log-scale effect of a 10 cm (vs 6 cm) tissue cage on k13 (unitless)")   # Suppl Table S1 raw: Covariate for k13 for Cage Size 10 cm = -0.056 (SE 0.03, RSE 54.0%)
-    e_cage10_k31 <- -0.17  ; label("Log-scale effect of a 10 cm (vs 6 cm) tissue cage on k31 (unitless)")   # Suppl Table S1 raw: Covariate for k31 for Cage Size 10 cm = -0.17 (SE 0.045, RSE 26.5%)
+    cov_cage10_k13 <- -0.056 ; label("Log-scale effect of a 10 cm (vs 6 cm) tissue cage on k13 (unitless)")   # Suppl Table S1 raw: Covariate for k13 for Cage Size 10 cm = -0.056 (SE 0.03, RSE 54.0%)
+    cov_cage10_k31 <- -0.17  ; label("Log-scale effect of a 10 cm (vs 6 cm) tissue cage on k31 (unitless)")   # Suppl Table S1 raw: Covariate for k31 for Cage Size 10 cm = -0.17 (SE 0.045, RSE 26.5%)
 
     # ------------------------------------------------------------------
     # IIV -- Supplementary Table S1, "Standard Deviation of the Random
@@ -203,8 +203,8 @@ Munn_2024_carprofen_raw <- function() {
     # log-scale offset. No IIV was estimated on k13 or k31 in this study.
     k13_cage6  <- exp(lk13)
     k31_cage6  <- exp(lk31)
-    k13_cage10 <- exp(lk13 + e_cage10_k13)
-    k31_cage10 <- exp(lk31 + e_cage10_k31)
+    k13_cage10 <- exp(lk13 + cov_cage10_k13)
+    k31_cage10 <- exp(lk31 + cov_cage10_k31)
 
     kel <- cl / vc
 

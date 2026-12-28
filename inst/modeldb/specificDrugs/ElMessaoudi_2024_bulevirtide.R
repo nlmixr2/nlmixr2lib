@@ -116,9 +116,9 @@ ElMessaoudi_2024_bulevirtide <- function() {
     label("ALT value at baseline A0 (U/L)") # Table 2: A0 = 102 U/L (RSE 8.11%)
     lrmin_alt <- log(43.4)
     label("ALT value in absence of infection Ainf, males younger than 42 years (U/L)") # Table 2: Ainf-young = 43.4 IU/L (RSE 7.17%)
-    e_sexf_rmin_alt <- log(33.1 / 43.4)
+    cov_sexf_rmin_alt <- log(33.1 / 43.4)
     label("Log-ratio of Ainf in females to males (unitless)") # Table 2: Ainf-Females = 33.1 IU/L (RSE 8.74%) vs Ainf-young 43.4; log(33.1/43.4) = -0.2710
-    e_age_rmin_alt <- log(58.2 / 43.4)
+    cov_age_rmin_alt <- log(58.2 / 43.4)
     label("Log-ratio of Ainf at age 42 years or older to younger (unitless)") # Table 2: Ainf-elderly = 58.2 IU/L (RSE 6.64%) vs Ainf-young 43.4; log(58.2/43.4) = 0.2934
 
     # Drug effects (Table 2; logit-normal between-subject variability)
@@ -180,7 +180,7 @@ ElMessaoudi_2024_bulevirtide <- function() {
     kout_alt <- exp(lkout_alt + etalkout_alt)
     rbase_alt <- exp(lrbase_alt + etalrbase_alt)
     age_ge42 <- AGE >= 42
-    rmin_alt <- exp(lrmin_alt + e_sexf_rmin_alt * SEXF + e_age_rmin_alt * age_ge42 + etalrmin_alt)
+    rmin_alt <- exp(lrmin_alt + cov_sexf_rmin_alt * SEXF + cov_age_rmin_alt * age_ge42 + etalrmin_alt)
     alt <- rmin_alt * (1 - (rbase_alt - rmin_alt) / (rmin_alt * (kout_alt - delta)) *
       (delta * exp(-kout_alt * t) - exp(-delta * t)))
 

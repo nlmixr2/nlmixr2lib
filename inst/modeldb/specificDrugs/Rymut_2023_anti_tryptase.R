@@ -73,8 +73,8 @@ Rymut_2023_anti_tryptase <- function() {
     lclint <- log(0.398);   label("Internalisation clearance of the MTPS9579A-total-tryptase complex (L/day)")                   # Table 1 row "Clearance of MTPS9579A-total tryptase complex (CLint)" 0.398 L/day
 
     # === Allometric covariate effects on linear CL and central volume (Rymut 2023 Table 1) ===
-    e_wt_cl <- 0.820;  label("Allometric exponent of WT/70 on linear CL (unitless)")           # Table 1 row "Effect of weight on CL (exponential model)" 0.82 (RSE 23 percent)
-    e_wt_vc <- 0.808;  label("Allometric exponent of WT/70 on central volume V2 (unitless)")    # Table 1 row "Effect of weight on V2 (exponential model)" 0.808 (RSE 18 percent)
+    cov_wt_cl <- 0.820;  label("Allometric exponent of WT/70 on linear CL (unitless)")           # Table 1 row "Effect of weight on CL (exponential model)" 0.82 (RSE 23 percent)
+    cov_wt_vc <- 0.808;  label("Allometric exponent of WT/70 on central volume V2 (unitless)")    # Table 1 row "Effect of weight on V2 (exponential model)" 0.808 (RSE 18 percent)
 
     # === Fixed tissue-distribution / mechanism parameters (Rymut 2023 Table S2 + Methods) =====
     # The mechanistic airway PK/PD layer is parameterised from in vitro / physiological
@@ -136,8 +136,8 @@ Rymut_2023_anti_tryptase <- function() {
 
   model({
     # ----- Individual systemic PK / TMDD parameters (allometric on linear CL and V2) -----
-    wt_cl <- (WT / 70)^e_wt_cl
-    wt_vc <- (WT / 70)^e_wt_vc
+    wt_cl <- (WT / 70)^cov_wt_cl
+    wt_vc <- (WT / 70)^cov_wt_vc
     ka    <- exp(lka    + etalka)
     cl    <- exp(lcl    + etalcl)    * wt_cl
     vc    <- exp(lvc    + etalvc)    * wt_vc

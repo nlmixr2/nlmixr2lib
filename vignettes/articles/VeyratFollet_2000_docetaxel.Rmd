@@ -79,14 +79,14 @@ str(readModelDb("VeyratFollet_2000_docetaxel_os")()$population)
 | Time unit of `t` | month | Not printed; pinned below by the drop-out fraction and the median time to progression |
 | TTP `llam_haz` ($\theta_1$) | -3.44 | Table II, time to progression (95% CI -4.19; -2.69) |
 | TTP `pow_haz` ($\theta_2$) | 0.762 | Table II, time to progression (95% CI 0.569; 0.955) |
-| TTP `e_auc_docetaxel_cum_haz` ($\theta_3$) | -0.0395 | Table II, time to progression, cumulative AUC (95% CI -0.0527; -0.0263) |
-| TTP `e_aag_haz` ($\theta_4$) | 1.21 | Table II, time to progression, AAG (95% CI 0.704; 1.72) |
-| TTP `e_metge2_haz` ($\theta_5$) | 0.739 | Table II, time to progression, >=2 disease sites (95% CI 0.408; 1.07) |
+| TTP `cov_auc_docetaxel_cum_haz` ($\theta_3$) | -0.0395 | Table II, time to progression, cumulative AUC (95% CI -0.0527; -0.0263) |
+| TTP `cov_aag_haz` ($\theta_4$) | 1.21 | Table II, time to progression, AAG (95% CI 0.704; 1.72) |
+| TTP `cov_metge2_haz` ($\theta_5$) | 0.739 | Table II, time to progression, >=2 disease sites (95% CI 0.408; 1.07) |
 | OS `llam_haz` ($\theta_1$) | -4.94 | Table II, time to death (95% CI -5.71; -4.18) |
 | OS `pow_haz` ($\theta_2$) | 0.368 | Table II, time to death (95% CI 0.172; 0.564) |
-| OS `e_auc_docetaxel_cum_haz` ($\theta_3$) | -0.0745 | Table II, time to death, cumulative AUC (95% CI -0.115; -0.0339) |
-| OS `e_aag_haz` ($\theta_4$) | 0.891 | Table II, time to death, AAG (95% CI 0.591; 1.19) |
-| OS `e_metge2_haz` ($\theta_5$) | 0.938 | Table II, time to death, >=2 disease sites (95% CI 0.468; 1.41) |
+| OS `cov_auc_docetaxel_cum_haz` ($\theta_3$) | -0.0745 | Table II, time to death, cumulative AUC (95% CI -0.115; -0.0339) |
+| OS `cov_aag_haz` ($\theta_4$) | 0.891 | Table II, time to death, AAG (95% CI 0.591; 1.19) |
+| OS `cov_metge2_haz` ($\theta_5$) | 0.938 | Table II, time to death, >=2 disease sites (95% CI 0.468; 1.41) |
 | Drop-out `llam_haz` ($\theta_1$) | -5.76 | Table II, time to drop-out (95% CI -7.07; -4.45) |
 | Drop-out `pow_haz` ($\theta_2$) | 1.05 | Table II, time to drop-out (95% CI 0.47; 1.63) |
 
@@ -111,8 +111,8 @@ closed_form <- function(mod, cov) {
   th <- mod$theta
   lp <- th[["llam_haz"]]
   if (length(cov) > 0) {
-    lp <- lp + th[["e_auc_docetaxel_cum_haz"]] * cov$AUC_DOCETAXEL_CUM +
-      th[["e_aag_haz"]] * cov$AAG + th[["e_metge2_haz"]] * cov$MET_GE2
+    lp <- lp + th[["cov_auc_docetaxel_cum_haz"]] * cov$AUC_DOCETAXEL_CUM +
+      th[["cov_aag_haz"]] * cov$AAG + th[["cov_metge2_haz"]] * cov$MET_GE2
   }
   exp(-exp(lp) * tgrid^(th[["pow_haz"]] + 1) / (th[["pow_haz"]] + 1))
 }

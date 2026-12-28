@@ -93,12 +93,12 @@ Cerou_2026_tusamitamab_pfs <- function() {
   ini({
     lscale_haz <- log(69.84); label("Scale of the log-logistic baseline hazard of progression (day)") # Cerou 2026 Table S3: Te = 69.84 day (RSE 2.89%)
     lshape <- log(2.4); label("Shape of the log-logistic baseline hazard of progression (unitless)") # Cerou 2026 Table S3: s = 2.4 (RSE NaN)
-    e_ctrough_haz <- -6.51; label("Log-hazard change per uM of previous-cycle ADC Ctrough (1/uM)") # Cerou 2026 Table S3: beta Ctrough = -6.51 (RSE 29.9%)
-    e_tumtp_nsclc_haz <- -0.63; label("Log hazard ratio for the non-squamous NSCLC cohort (unitless)") # Cerou 2026 Table S3: betaLungCohort (Yes) = -0.63 (RSE 24.7%)
-    e_alpr_haz <- 0.32; label("Power exponent of normalized alkaline phosphatase on the hazard (unitless)") # Cerou 2026 Table S3: betalogtALKN = 0.32 (RSE 36.8%)
-    e_t_diag_cancer_haz <- -0.27; label("Power exponent of time since diagnosis on the hazard (unitless)") # Cerou 2026 Table S3: betalogtDURATION = -0.27 (RSE 36.8%)
-    e_tum_sld_haz <- 0.32; label("Power exponent of baseline sum of target-lesion diameters on the hazard (unitless)") # Cerou 2026 Table S3: betalogtTSBASE = 0.32 (RSE 34.9%)
-    e_n_prior_lines_ge3_haz <- 0.75; label("Log hazard ratio for >= 3 vs < 3 prior regimens (unitless)") # Cerou 2026 Table S3: beta NPRIOR (3 or 4) = 0.75 (RSE 21.1%)
+    cov_ctrough_haz <- -6.51; label("Log-hazard change per uM of previous-cycle ADC Ctrough (1/uM)") # Cerou 2026 Table S3: beta Ctrough = -6.51 (RSE 29.9%)
+    cov_tumtp_nsclc_haz <- -0.63; label("Log hazard ratio for the non-squamous NSCLC cohort (unitless)") # Cerou 2026 Table S3: betaLungCohort (Yes) = -0.63 (RSE 24.7%)
+    cov_alpr_haz <- 0.32; label("Power exponent of normalized alkaline phosphatase on the hazard (unitless)") # Cerou 2026 Table S3: betalogtALKN = 0.32 (RSE 36.8%)
+    cov_t_diag_cancer_haz <- -0.27; label("Power exponent of time since diagnosis on the hazard (unitless)") # Cerou 2026 Table S3: betalogtDURATION = -0.27 (RSE 36.8%)
+    cov_tum_sld_haz <- 0.32; label("Power exponent of baseline sum of target-lesion diameters on the hazard (unitless)") # Cerou 2026 Table S3: betalogtTSBASE = 0.32 (RSE 34.9%)
+    cov_n_prior_lines_ge3_haz <- 0.75; label("Log hazard ratio for >= 3 vs < 3 prior regimens (unitless)") # Cerou 2026 Table S3: beta NPRIOR (3 or 4) = 0.75 (RSE 21.1%)
   })
 
   model({
@@ -108,12 +108,12 @@ Cerou_2026_tusamitamab_pfs <- function() {
     # Log-logistic baseline hazard in time since the first dose (t = 0);
     # Table S3 'h (-) 1.0' is a hazard multiplier fixed to 1.
     haz0 <- (shape / scale_haz) * (t / scale_haz)^(shape - 1) / (1 + (t / scale_haz)^shape)
-    lhr <- e_ctrough_haz * CTROUGH +
-      e_tumtp_nsclc_haz * TUMTP_NSCLC +
-      e_alpr_haz * log(ALPR / 0.863) +
-      e_t_diag_cancer_haz * log((T_DIAG_CANCER / 30.4375) / 2.333) +
-      e_tum_sld_haz * log(TUM_SLD / 84) +
-      e_n_prior_lines_ge3_haz * N_PRIOR_LINES_GE3
+    lhr <- cov_ctrough_haz * CTROUGH +
+      cov_tumtp_nsclc_haz * TUMTP_NSCLC +
+      cov_alpr_haz * log(ALPR / 0.863) +
+      cov_t_diag_cancer_haz * log((T_DIAG_CANCER / 30.4375) / 2.333) +
+      cov_tum_sld_haz * log(TUM_SLD / 84) +
+      cov_n_prior_lines_ge3_haz * N_PRIOR_LINES_GE3
     haz <- haz0 * exp(lhr)
 
     d/dt(cumhaz) <- haz

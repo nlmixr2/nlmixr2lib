@@ -89,10 +89,10 @@ Iwaki_2021_guselkumab <- function() {
     lvc <- log(13.5); label("Apparent volume of distribution V/F at reference covariates (L)") # Yao 2018 Table 4: V/F = 13.5 L
     lka <- log(1.11); label("First-order SC absorption rate constant ka (1/day)") # Yao 2018 Table 4: ka = 1.11 1/day
 
-    e_wt_cl <- 0.998; label("Power exponent of body weight on CL/F (unitless)") # Yao 2018 Table 4 footnote b
-    e_wt_vc <- 0.829; label("Power exponent of body weight on V/F (unitless)") # Yao 2018 Table 4 footnote c
-    e_diab_cl <- 1.12; label("Multiplier on CL/F for diabetes, power form on DIS_DIAB (unitless)") # Yao 2018 Table 4 footnote b
-    e_race_cl <- 1.11; label("Multiplier on CL/F for non-White race, power form on 1 - RACE_WHITE (unitless)") # Yao 2018 Table 4 footnote b
+    cov_wt_cl <- 0.998; label("Power exponent of body weight on CL/F (unitless)") # Yao 2018 Table 4 footnote b
+    cov_wt_vc <- 0.829; label("Power exponent of body weight on V/F (unitless)") # Yao 2018 Table 4 footnote c
+    cov_diab_cl <- 1.12; label("Multiplier on CL/F for diabetes, power form on DIS_DIAB (unitless)") # Yao 2018 Table 4 footnote b
+    cov_race_cl <- 1.11; label("Multiplier on CL/F for non-White race, power form on 1 - RACE_WHITE (unitless)") # Yao 2018 Table 4 footnote b
 
     # Yao 2018 Table 4 IIV is (variance)^(1/2) x 100%, so omega^2 = (IIV/100)^2:
     # CL/F 35.6% -> 0.126736; V/F 28.0% -> 0.078400; ka 129% -> 1.664100;
@@ -129,8 +129,8 @@ Iwaki_2021_guselkumab <- function() {
   model({
     # PK (Yao 2018 Table 4 footnotes b and c). Race factor uses 1 - RACE_WHITE
     # because Yao's RACE = 1 marks non-White subjects.
-    cl <- exp(lcl + etalcl) * (WT / 87.1)^e_wt_cl * e_diab_cl^DIS_DIAB * e_race_cl^(1 - RACE_WHITE)
-    vc <- exp(lvc + etalvc) * (WT / 87.1)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 87.1)^cov_wt_cl * cov_diab_cl^DIS_DIAB * cov_race_cl^(1 - RACE_WHITE)
+    vc <- exp(lvc + etalvc) * (WT / 87.1)^cov_wt_vc
     ka <- exp(lka + etalka)
     kel <- cl / vc
 

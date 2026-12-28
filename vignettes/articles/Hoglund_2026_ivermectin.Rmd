@@ -91,10 +91,10 @@ parameter block, which prints additional significant figures).
 | IVM `ntr` (N transit) | 3 (fixed) | Table 1 row 'N' |
 | IVM `lfdepot` (F) | 1 (fixed) | Table 1 row 'F (%)' = 100 fix |
 | `fm_m6` (Fr) | 0.239 | Table 1 'Fr'; code `FPS` |
-| `e_conmed_piperaquine_cl` | -0.410 | Table 1 'DHA-PPQ_CL/F' |
-| `e_conmed_piperaquine_mtt` | 0.323 | Table 1 'DHA-PPQ_MTT' |
-| `e_sexf_vp` | 0.746 | Table 1 'Sex_Vp/F' |
-| `e_wt_cl` / `e_wt_vc` | 0.75 / 1 (fixed) | Methods: allometry, 60 kg reference |
+| `cov_conmed_piperaquine_cl` | -0.410 | Table 1 'DHA-PPQ_CL/F' |
+| `cov_conmed_piperaquine_mtt` | 0.323 | Table 1 'DHA-PPQ_MTT' |
+| `cov_sexf_vp` | 0.746 | Table 1 'Sex_Vp/F' |
+| `cov_wt_cl` / `cov_wt_vc` | 0.75 / 1 (fixed) | Methods: allometry, 60 kg reference |
 | M1 `lcl_m1`/`lvc_m1`/`lq_m1`/`lvp_m1` | 7.94 / 29.1 / 19.2 / 111 | Table 1, M1 |
 | M3 `lcl_m3`/`lvc_m3`/`lq_m3`/`lvp_m3` | 10.3 / 21.6 / 12.3 / 94.0 | Table 1, M3 |
 | M6 `lcl_m6`/`lvc_m6` | 158 / 93.8 | Table 1, M6 |

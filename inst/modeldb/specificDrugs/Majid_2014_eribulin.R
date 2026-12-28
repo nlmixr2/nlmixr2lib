@@ -88,10 +88,10 @@ Majid_2014_eribulin <- function() {
     lq2 <- log(6.60); label("Intercompartmental clearance Q3 at the median weight (L/h)")                # Table 1: Theta1Q3 = 6.60 L/h (RSE 2.59%)
     lvp2 <- log(121); label("Second peripheral volume V3 at the median weight (L)")                      # Table 1: Theta1V3 = 121 L (RSE 2.67%)
 
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of weight on CL, Q2 and Q3 (unitless)")          # Table 1 equations: WGT^0.75 on CL, Q2 and Q3 (no estimate or RSE, i.e. fixed)
-    e_alb_cl <- 0.946; label("Power exponent of serum albumin on CL (unitless)")                         # Results: 'albumin concentration (exponent = 0.946)'; Table 1 Theta1ALB = 0.95 (RSE 21.50%)
-    e_alp_cl <- -0.209; label("Power exponent of alkaline phosphatase on CL (unitless)")                  # Results: 'ALP (exponent = -0.209)'; Table 1 Theta1ALP = -0.21 (RSE 17.80%)
-    e_tbili_cl <- -0.180; label("Power exponent of total bilirubin on CL (unitless)")                    # Results: 'bilirubin (exponent = -0.180)'; Table 1 Theta1BILI = -0.18 (RSE 29.30%)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of weight on CL, Q2 and Q3 (unitless)")          # Table 1 equations: WGT^0.75 on CL, Q2 and Q3 (no estimate or RSE, i.e. fixed)
+    cov_alb_cl <- 0.946; label("Power exponent of serum albumin on CL (unitless)")                         # Results: 'albumin concentration (exponent = 0.946)'; Table 1 Theta1ALB = 0.95 (RSE 21.50%)
+    cov_alp_cl <- -0.209; label("Power exponent of alkaline phosphatase on CL (unitless)")                  # Results: 'ALP (exponent = -0.209)'; Table 1 Theta1ALP = -0.21 (RSE 17.80%)
+    cov_tbili_cl <- -0.180; label("Power exponent of total bilirubin on CL (unitless)")                    # Results: 'bilirubin (exponent = -0.180)'; Table 1 Theta1BILI = -0.18 (RSE 29.30%)
 
     # Table 1 prints omega^2 to two decimals and the CV to three figures; the
     # printed CV equals sqrt(omega^2) (0.27 -> 52.0%), so the variances are
@@ -113,11 +113,11 @@ Majid_2014_eribulin <- function() {
     # Covariate ratios to the population medians (Kawamura 2018 section 2.3).
     wgt <- WT / 68.7
 
-    cl <- exp(lcl + etalcl) * wgt^e_wt_cl * (alb_gdl / 4.0)^e_alb_cl * (ALP / 132)^e_alp_cl * (tbili_mgdl / 0.5)^e_tbili_cl
+    cl <- exp(lcl + etalcl) * wgt^cov_wt_cl * (alb_gdl / 4.0)^cov_alb_cl * (ALP / 132)^cov_alp_cl * (tbili_mgdl / 0.5)^cov_tbili_cl
     vc <- exp(lvc + etalvc) * wgt
-    q <- exp(lq + etalq) * wgt^e_wt_cl
+    q <- exp(lq + etalq) * wgt^cov_wt_cl
     vp <- exp(lvp) * wgt
-    q2 <- exp(lq2 + etalq2) * wgt^e_wt_cl
+    q2 <- exp(lq2 + etalq2) * wgt^cov_wt_cl
     vp2 <- exp(lvp2 + etalvp2) * wgt
 
     kel <- cl / vc

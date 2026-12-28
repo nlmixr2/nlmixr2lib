@@ -64,11 +64,11 @@ GG 2, GA 29, AA 108.
 | `lka` | 4.48 1/h (fixed) | Methods, Base model |
 | `lcl` | 10.54 L/h | Table 3 (tvCL); Eq. 2 |
 | `lvc` | 192.03 L | Table 3 (tvV); Eq. 1 |
-| `e_age_cl` | 0.31, form `(AGE/5.3)^theta` | Table 3 (dCLdAGE); Eq. 2; Methods covariate form |
-| `e_ctla4_ga_cl` | -0.34, form `exp(theta * GA)` | Table 3 (dCLdCTLA4 GA); Eq. 2 |
-| `e_ctla4_aa_cl` | -0.15, form `exp(theta * AA)` | Table 3 (dCldCTLA4 AA); Eq. 2 |
-| `e_cyp3a5_expr_cl` | -0.25, form `exp(theta * (1 - CYP3A5_EXPR))` | Table 3 (dCLdCYP3A5 \*3/\*3); Eq. 2 |
-| `e_conmed_wuzhi_cl` | -0.34, form `exp(theta * combWZ)` | Table 3 (dCLdCombWZ); Eq. 2 |
+| `cov_age_cl` | 0.31, form `(AGE/5.3)^theta` | Table 3 (dCLdAGE); Eq. 2; Methods covariate form |
+| `cov_ctla4_ga_cl` | -0.34, form `exp(theta * GA)` | Table 3 (dCLdCTLA4 GA); Eq. 2 |
+| `cov_ctla4_aa_cl` | -0.15, form `exp(theta * AA)` | Table 3 (dCldCTLA4 AA); Eq. 2 |
+| `cov_cyp3a5_expr_cl` | -0.25, form `exp(theta * (1 - CYP3A5_EXPR))` | Table 3 (dCLdCYP3A5 \*3/\*3); Eq. 2 |
+| `cov_conmed_wuzhi_cl` | -0.34, form `exp(theta * combWZ)` | Table 3 (dCLdCombWZ); Eq. 2 |
 | Exponential IIV `P = TV * exp(eta)` | -- | Methods, Base model |
 | `etalvc` | 1.13 (variance) | Table 3 (omega2 V, shrinkage 38.09%) |
 | `etalcl` | 0.13 (variance) | Table 3 (omega2 CL, shrinkage 30.02%) |

@@ -87,12 +87,12 @@ Wright_2016_allopurinol <- function() {
     # an exponent of 1') citing Anderson & Holford [37]. Not reported
     # with RSE in Table 3, consistent with the canonical fixed-exponent
     # convention.
-    e_ffm_cl <- fixed(0.75);  label("Allometric exponent of FFM on CL/F_oxy (unitless)")             # Wright 2016 Methods: CL scaled to FFM with exponent 0.75 fixed (Anderson Holford 2008/2009)
-    e_wt_vc  <- fixed(1.0);   label("Allometric exponent of TBW on V/F_oxy (unitless)")              # Wright 2016 Methods: V scaled to TBW with exponent 1 fixed (Anderson Holford 2008/2009)
+    cov_ffm_cl <- fixed(0.75);  label("Allometric exponent of FFM on CL/F_oxy (unitless)")             # Wright 2016 Methods: CL scaled to FFM with exponent 0.75 fixed (Anderson Holford 2008/2009)
+    cov_wt_vc  <- fixed(1.0);   label("Allometric exponent of TBW on V/F_oxy (unitless)")              # Wright 2016 Methods: V scaled to TBW with exponent 1 fixed (Anderson Holford 2008/2009)
 
     # Covariate effects on CL/F_oxy.
-    e_crcl_cl        <- 0.587; label("Power exponent of (CRCL/6) on CL/F_oxy (unitless)")                    # Wright 2016 Table 3: thetaRFexp = 0.587 (RSE 11.7%); bootstrap median 0.588 [0.476, 0.742]
-    e_conmed_diuretic_cl <- 0.740; label("Multiplicative factor on CL/F_oxy when CONMED_DIURETIC = 1 (unitless)")    # Wright 2016 Table 3: thetadiuretic = 0.740 (RSE 6.4%); bootstrap median 0.748 [0.64, 0.86]; CL reduced by 26% on diuretics
+    cov_crcl_cl        <- 0.587; label("Power exponent of (CRCL/6) on CL/F_oxy (unitless)")                    # Wright 2016 Table 3: thetaRFexp = 0.587 (RSE 11.7%); bootstrap median 0.588 [0.476, 0.742]
+    cov_conmed_diuretic_cl <- 0.740; label("Multiplicative factor on CL/F_oxy when CONMED_DIURETIC = 1 (unitless)")    # Wright 2016 Table 3: thetadiuretic = 0.740 (RSE 6.4%); bootstrap median 0.748 [0.64, 0.86]; CL reduced by 26% on diuretics
 
     # ----- PD parameters (Wright 2016 Table 3 'Final model'). -----
     # Direct-effect sigmoidal Emax inhibition of urate production on
@@ -106,8 +106,8 @@ Wright_2016_allopurinol <- function() {
     lrbase <- log(0.511); label("Baseline plasma urate U0 at reference CRCL = 6 L/h, no diuretic (mmol/L)") # Wright 2016 Table 3: U0 = 0.511 (RSE 2.3%); bootstrap median 0.508 [0.487, 0.530]
 
     # Covariate effects on baseline urate U0.
-    e_crcl_rbase        <- -0.119; label("Power exponent of (CRCL/6) on baseline urate U0 (unitless)")        # Wright 2016 Table 3: thetaE0_RFexp = -0.119 (RSE 21.6%); bootstrap median -0.121 [-0.18, -0.07]
-    e_conmed_diuretic_rbase <-  1.14;  label("Multiplicative factor on baseline urate U0 when CONMED_DIURETIC = 1 (unitless)") # Wright 2016 Table 3: thetaE0_diuretic = 1.14 (RSE 1.8%); bootstrap median 1.14 [1.09, 1.19]; U0 14% higher on diuretics
+    cov_crcl_rbase        <- -0.119; label("Power exponent of (CRCL/6) on baseline urate U0 (unitless)")        # Wright 2016 Table 3: thetaE0_RFexp = -0.119 (RSE 21.6%); bootstrap median -0.121 [-0.18, -0.07]
+    cov_conmed_diuretic_rbase <-  1.14;  label("Multiplicative factor on baseline urate U0 when CONMED_DIURETIC = 1 (unitless)") # Wright 2016 Table 3: thetaE0_diuretic = 1.14 (RSE 1.8%); bootstrap median 1.14 [1.09, 1.19]; U0 14% higher on diuretics
 
     # ----- IIV (Wright 2016 Table 3 'Final model'). -----
     # Wright 2016 reports between-subject variability as 'omega (CV%)',
@@ -205,11 +205,11 @@ Wright_2016_allopurinol <- function() {
     # of CL's eta: V_i = V_pop * exp(F_v_oxy * eta_CL).
     ka <- exp(lka + etalka)
     cl <- exp(lcl + etalcl) *
-          (CRCL / ref_crcl)^e_crcl_cl *
-          (FFM / ref_ffm)^e_ffm_cl *
-          e_conmed_diuretic_cl^CONMED_DIURETIC
+          (CRCL / ref_crcl)^cov_crcl_cl *
+          (FFM / ref_ffm)^cov_ffm_cl *
+          cov_conmed_diuretic_cl^CONMED_DIURETIC
     vc <- exp(lvc + f_v_oxy * etalcl) *
-          (WT / ref_wt)^e_wt_vc
+          (WT / ref_wt)^cov_wt_vc
     kel <- cl / vc
 
     # ----- Individual PD parameters -----
@@ -221,8 +221,8 @@ Wright_2016_allopurinol <- function() {
     # multiplier:
     #   U0 = thetaU0 * (CRCL/6)^thetaE0_RFexp * thetaE0_diuretic^CONMED_DIURETIC
     rbase <- exp(lrbase + etalrbase) *
-             (CRCL / ref_crcl)^e_crcl_rbase *
-             e_conmed_diuretic_rbase^CONMED_DIURETIC
+             (CRCL / ref_crcl)^cov_crcl_rbase *
+             cov_conmed_diuretic_rbase^CONMED_DIURETIC
 
     # ----- ODE system -----
     # depot and central carry mg of allopurinol-equivalent mass (the

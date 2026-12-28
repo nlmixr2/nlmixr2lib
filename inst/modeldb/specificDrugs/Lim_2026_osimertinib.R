@@ -86,14 +86,14 @@ Lim_2026_osimertinib <- function() {
 
     fm_az5104 <- fixed(0.15); label("Fraction of osimertinib elimination forming AZ5104, mass basis (unitless)") # Not printed in Lim 2026; back-solved by the maintainers from the Section 3.4 AZ5104 AUCss range 233-443 ng*h/mL (see vignette)
 
-    e_wt_cl <- 0.105; label("Power exponent of body weight on CL/F (unitless)") # Table 3: BW on CL/F = 0.105
-    e_wt_vc <- 0.249; label("Power exponent of body weight on V/F (unitless)") # Table 3: BW on V/F = 0.249
-    e_wt_cl_az5104 <- 0.36; label("Power exponent of body weight on CLm/F (unitless)") # Table 3: BW on CLm/F = 0.36
-    e_alb_cl <- 0.458; label("Power exponent of albumin on CL/F (unitless)") # Table 3: ALB on CL/F = 0.458
-    e_alb_vc <- 0.199; label("Power exponent of albumin on V/F (unitless)") # Table 3: ALB on V/F = 0.199
-    e_alb_cl_az5104 <- 0.879; label("Power exponent of albumin on CLm/F (unitless)") # Table 3: ALB on CLm/F = 0.879
-    e_sexm_cl_az5104 <- -0.217; label("Linear male effect on CLm/F, (1 + theta * male) (unitless)") # Table 3: SEX on CLm/F = -0.217
-    e_sexm_vc_az5104 <- -0.457; label("Exponential male effect on Vm/F, exp(theta * male) (unitless)") # Table 3: SEX on Vm/F = -0.457
+    cov_wt_cl <- 0.105; label("Power exponent of body weight on CL/F (unitless)") # Table 3: BW on CL/F = 0.105
+    cov_wt_vc <- 0.249; label("Power exponent of body weight on V/F (unitless)") # Table 3: BW on V/F = 0.249
+    cov_wt_cl_az5104 <- 0.36; label("Power exponent of body weight on CLm/F (unitless)") # Table 3: BW on CLm/F = 0.36
+    cov_alb_cl <- 0.458; label("Power exponent of albumin on CL/F (unitless)") # Table 3: ALB on CL/F = 0.458
+    cov_alb_vc <- 0.199; label("Power exponent of albumin on V/F (unitless)") # Table 3: ALB on V/F = 0.199
+    cov_alb_cl_az5104 <- 0.879; label("Power exponent of albumin on CLm/F (unitless)") # Table 3: ALB on CLm/F = 0.879
+    cov_sexm_cl_az5104 <- -0.217; label("Linear male effect on CLm/F, (1 + theta * male) (unitless)") # Table 3: SEX on CLm/F = -0.217
+    cov_sexm_vc_az5104 <- -0.457; label("Exponential male effect on Vm/F, exp(theta * male) (unitless)") # Table 3: SEX on Vm/F = -0.457
 
     # Table 3 IIV values are NONMEM OMEGA variances (log-normal IIV).
     etalcl ~ 0.0124 # Table 3: IIV CL/F = 0.0124
@@ -117,13 +117,13 @@ Lim_2026_osimertinib <- function() {
     sexm <- 1 - SEXF
 
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / ref_wt)^e_wt_cl * (ALB / ref_alb)^e_alb_cl
-    vc <- exp(lvc + etalvc) * (WT / ref_wt)^e_wt_vc * (ALB / ref_alb)^e_alb_vc
+    cl <- exp(lcl + etalcl) * (WT / ref_wt)^cov_wt_cl * (ALB / ref_alb)^cov_alb_cl
+    vc <- exp(lvc + etalvc) * (WT / ref_wt)^cov_wt_vc * (ALB / ref_alb)^cov_alb_vc
     cl_az5104 <- exp(lcl_az5104 + etalcl_az5104) *
-      (WT / ref_wt)^e_wt_cl_az5104 *
-      (ALB / ref_alb)^e_alb_cl_az5104 *
-      (1 + e_sexm_cl_az5104 * sexm)
-    vc_az5104 <- exp(lvc_az5104 + etalvc_az5104) * exp(e_sexm_vc_az5104 * sexm)
+      (WT / ref_wt)^cov_wt_cl_az5104 *
+      (ALB / ref_alb)^cov_alb_cl_az5104 *
+      (1 + cov_sexm_cl_az5104 * sexm)
+    vc_az5104 <- exp(lvc_az5104 + etalvc_az5104) * exp(cov_sexm_vc_az5104 * sexm)
 
     kel <- cl / vc
     kel_az5104 <- cl_az5104 / vc_az5104

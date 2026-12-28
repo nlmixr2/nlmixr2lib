@@ -191,9 +191,9 @@ Zheng_2024_quetiapine <- function() {
 
     # Allometric scaling exponents -- Methods 2.2 Equation (3), fixed from
     # Anderson & Holford 2008 (ref 24); not estimated in Table 3.
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL/F, from Anderson & Holford 2008 (unitless)")  # Methods 2.2 Eq. (3) and Results 3.1 Eq. (6): M = 0.75 for CL/F
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on V/F, from Anderson & Holford 2008 (unitless)")  # Methods 2.2 Eq. (3) and Results 3.1 Eq. (7): M = 1 for V/F
 
     # Between-subject variability on CL/F only (no omega reported for V/F or ka).
@@ -216,8 +216,8 @@ Zheng_2024_quetiapine <- function() {
   model({
     # 1. Individual parameters -- Results 3.1 Equations (6) and (7)
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
 
     # 2. Micro-constant
     kel <- cl / vc

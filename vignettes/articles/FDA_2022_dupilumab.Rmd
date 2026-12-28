@@ -125,9 +125,9 @@ model.
 | `lfdepot` (`F1`) | `fixed(log(0.628))` (fixed) | Table 45, review p. 127 (PDF p. 208), row `F1 = 0.628 FIX` |
 | Derived `CL` (`KEL * Vc`) | `0.117` L/day (0.040 * 2.93 = 0.1172) | Table 45, review p. 127 (PDF p. 208), row `CL (L/day)` |
 | Derived `V3` (`Vc * KCP / KPC`) | `1.56` L (2.93 * 0.080 / 0.15 = 1.563) | Table 45, review p. 127 (PDF p. 208), row `V3 (L)` |
-| `e_wt_vc` (`WT on Vc`) | `0.73` (0.70, 0.76), ref 76 kg | Table 45, review p. 127 (PDF p. 208) |
-| `e_wt_vmax` (`WT on VMAX`) | `0.32` (0.25, 0.40), ref 76 kg | Table 45, review p. 127 (PDF p. 208) |
-| `e_wt_kel` (`WT on KEL`) | `0.14` (0.08, 0.20), ref 76 kg | Table 45, review p. 127 (PDF p. 208) |
+| `cov_wt_vc` (`WT on Vc`) | `0.73` (0.70, 0.76), ref 76 kg | Table 45, review p. 127 (PDF p. 208) |
+| `cov_wt_vmax` (`WT on VMAX`) | `0.32` (0.25, 0.40), ref 76 kg | Table 45, review p. 127 (PDF p. 208) |
+| `cov_wt_kel` (`WT on KEL`) | `0.14` (0.08, 0.20), ref 76 kg | Table 45, review p. 127 (PDF p. 208) |
 | `etalkel` (IIV `KEL`) | `log(0.229^2 + 1) = 0.0511` (22.9% CV, 40% shrinkage) | Table 45, review p. 127 (PDF p. 208), IIV block |
 | `etalvc` (IIV `Vc`) | `log(0.175^2 + 1) = 0.0302` (17.5% CV, 23% shrinkage) | Table 45, review p. 127 (PDF p. 208), IIV block |
 | `etalvmax` (IIV `VMAX`) | `log(0.33^2 + 1) = 0.1034` (33% CV, 41% shrinkage) | Table 45, review p. 127 (PDF p. 208), IIV block |

@@ -170,12 +170,12 @@ Sanghavi_2017_tacrolimus <- function() {
     # antiviral, age 35 years or older.
     lcl <- log(54.6); label("Apparent oral clearance CL/F, reference patient (L/h)") # Table 2 'Typical Value of Cl/F (TVCl/F) in L/hr' 54.60 (RSE 10.0%)
 
-    e_cyp3a5_lof2_cl <- 0.53; label("CL/F factor, two CYP3A5 loss-of-function alleles vs *1/*1 (unitless)") # Table 2 'Two loss of function alleles' 0.53 (RSE 10.9%)
-    e_cyp3a5_lof1_cl <- 0.85; label("CL/F factor, one CYP3A5 loss-of-function allele vs *1/*1 (unitless)") # Table 2 'One loss of function alleles' 0.85 (RSE 9.7%)
-    e_pod_lt9_cl <- 1.33; label("CL/F factor, before day 9 post-transplant (unitless)") # Table 2 'Less than day 9 posttransplant' 1.33 (RSE 4.2%)
-    e_steroid_cl <- 1.23; label("CL/F factor, steroid co-medication (unitless)") # Table 2 'Steroid drug use' 1.23 (RSE 6.9%)
-    e_antiviral_cl <- 0.92; label("CL/F factor, anti-CMV antiviral co-medication (unitless)") # Table 2 'Antiviral drug use' 0.92 (RSE 2.9%)
-    e_age_lt35_cl <- 1.24; label("CL/F factor, recipient age 18-34 years (unitless)") # Table 2 'Recipient age (18-34 yrs)' 1.24 (RSE 7.8%)
+    cov_cyp3a5_lof2_cl <- 0.53; label("CL/F factor, two CYP3A5 loss-of-function alleles vs *1/*1 (unitless)") # Table 2 'Two loss of function alleles' 0.53 (RSE 10.9%)
+    cov_cyp3a5_lof1_cl <- 0.85; label("CL/F factor, one CYP3A5 loss-of-function allele vs *1/*1 (unitless)") # Table 2 'One loss of function alleles' 0.85 (RSE 9.7%)
+    cov_pod_lt9_cl <- 1.33; label("CL/F factor, before day 9 post-transplant (unitless)") # Table 2 'Less than day 9 posttransplant' 1.33 (RSE 4.2%)
+    cov_steroid_cl <- 1.23; label("CL/F factor, steroid co-medication (unitless)") # Table 2 'Steroid drug use' 1.23 (RSE 6.9%)
+    cov_antiviral_cl <- 0.92; label("CL/F factor, anti-CMV antiviral co-medication (unitless)") # Table 2 'Antiviral drug use' 0.92 (RSE 2.9%)
+    cov_age_lt35_cl <- 1.24; label("CL/F factor, recipient age 18-34 years (unitless)") # Table 2 'Recipient age (18-34 yrs)' 1.24 (RSE 7.8%)
 
     # Equation 2, CL/F = TVCL/F * exp(eta); Table 2 footnote: 0.21 is the
     # variance of eta, CV% = sqrt(exp(0.21) - 1) = 48.6%.
@@ -196,12 +196,12 @@ Sanghavi_2017_tacrolimus <- function() {
     if (AGE < 35) age_lt35 <- 1
 
     cl <- exp(lcl + etalcl) *
-      e_cyp3a5_lof1_cl^CYP3A5_STAR1_HET *
-      e_cyp3a5_lof2_cl^lof2 *
-      e_pod_lt9_cl^pod_lt9 *
-      e_steroid_cl^CONMED_STEROID *
-      e_antiviral_cl^CONMED_ANTIVIRAL *
-      e_age_lt35_cl^age_lt35
+      cov_cyp3a5_lof1_cl^CYP3A5_STAR1_HET *
+      cov_cyp3a5_lof2_cl^lof2 *
+      cov_pod_lt9_cl^pod_lt9 *
+      cov_steroid_cl^CONMED_STEROID *
+      cov_antiviral_cl^CONMED_ANTIVIRAL *
+      cov_age_lt35_cl^age_lt35
 
     # Equation 1: trough ~ Css = daily dose / (24 * CL/F); x 1000 converts
     # mg/L to ng/mL.

@@ -98,17 +98,17 @@ Fokkink_2022_immunoglobulin <- function() {
     lvp <- log(2.65); label("Peripheral volume of distribution for a 70 kg patient (L)") # Table 2 'V2 (L)' final = 2.65 (RSE 13%)
 
     # Allometric exponents fixed (Results 3.1.1; ESM THETA(6), THETA(7) FIX).
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)") # Results 3.1.1 and ESM THETA(6) = 0.75 FIX
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent on V1 and V2 (unitless)") # Results 3.1.1 and ESM THETA(7) = 1 FIX
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)") # Results 3.1.1 and ESM THETA(6) = 0.75 FIX
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent on V1 and V2 (unitless)") # Results 3.1.1 and ESM THETA(7) = 1 FIX
 
     # Endogenous baseline IgG (CBAS): Methods 2.3.1 equation, CBAS = theta_CBAS * theta_T^TYPE.
     lrbase_igg <- log(15.90); label("Endogenous baseline serum IgG in CIDP patients (g/L)") # Table 2 'CBAS (g/L)' final = 15.90 (RSE 8%)
-    e_dis_gbs_bl_igg <- 0.65; label("Multiplicative factor on baseline IgG for GBS vs CIDP (unitless)") # Table 2 'Disease type (if GBS)' final = 0.65 (RSE 9%)
+    cov_dis_gbs_bl_igg <- 0.65; label("Multiplicative factor on baseline IgG for GBS vs CIDP (unitless)") # Table 2 'Disease type (if GBS)' final = 0.65 (RSE 9%)
 
     # Clearance covariates, multiplicative (Results 3.1.2 final CL equation).
-    e_conmed_methylprednisolone_cl <- 1.31; label("Multiplicative factor on CL with concomitant methylprednisolone (unitless)") # Table 2 'Methylprednisolone' final = 1.31 (RSE 9%)
-    e_score_gbs_disability_34_cl <- 1.22; label("Multiplicative factor on CL for GBS-DS 3 or 4 vs 0-2 (unitless)") # Table 2 'GBS disability score of 3-4' final = 1.22 (RSE 10%)
-    e_score_gbs_disability_5_cl <- 1.83; label("Multiplicative factor on CL for GBS-DS 5 vs 0-2 (unitless)") # Table 2 'GBS disability score of 5' final = 1.83 (RSE 15%)
+    cov_conmed_methylprednisolone_cl <- 1.31; label("Multiplicative factor on CL with concomitant methylprednisolone (unitless)") # Table 2 'Methylprednisolone' final = 1.31 (RSE 9%)
+    cov_score_gbs_disability_34_cl <- 1.22; label("Multiplicative factor on CL for GBS-DS 3 or 4 vs 0-2 (unitless)") # Table 2 'GBS disability score of 3-4' final = 1.22 (RSE 10%)
+    cov_score_gbs_disability_5_cl <- 1.83; label("Multiplicative factor on CL for GBS-DS 5 vs 0-2 (unitless)") # Table 2 'GBS disability score of 5' final = 1.83 (RSE 15%)
 
     # IIV reported as %CV (Table 2 legend lists CV); omega^2 = log(1 + CV^2).
     # The ESM control stream estimates an OMEGA BLOCK(2) whose covariance is
@@ -126,15 +126,15 @@ Fokkink_2022_immunoglobulin <- function() {
     gbsds_5 <- 0
     if (SCORE_GBS_DISABILITY == 5) gbsds_5 <- 1
 
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q *
-      e_conmed_methylprednisolone_cl^CONMED_METHYLPREDNISOLONE *
-      e_score_gbs_disability_34_cl^gbsds_34 *
-      e_score_gbs_disability_5_cl^gbsds_5
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc_vp
-    q <- exp(lq) * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q *
+      cov_conmed_methylprednisolone_cl^CONMED_METHYLPREDNISOLONE *
+      cov_score_gbs_disability_34_cl^gbsds_34 *
+      cov_score_gbs_disability_5_cl^gbsds_5
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc_vp
+    q <- exp(lq) * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc_vp
 
-    bl_igg <- exp(lrbase_igg + etalrbase_igg) * e_dis_gbs_bl_igg^DIS_GBS
+    bl_igg <- exp(lrbase_igg + etalrbase_igg) * cov_dis_gbs_bl_igg^DIS_GBS
 
     kel <- cl / vc
     k12 <- q / vc

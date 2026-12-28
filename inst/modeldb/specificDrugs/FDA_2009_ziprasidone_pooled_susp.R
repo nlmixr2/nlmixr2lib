@@ -130,11 +130,11 @@ FDA_2009_ziprasidone_pooled_susp <- function() {
     lfdepot <- log(0.889)
     label("Bioavailability base theta9 of the suspension relative to capsule; F = theta9^FORMULATION (fraction)") # Table 3 T9 'F1 Oral Suspension (%BA)' 0.889
 
-    e_wt_cl <- 0.46
+    cov_wt_cl <- 0.46
     label("Power exponent of body weight on CL/F (unitless)") # Table 3 T2 'Effect of Weight' 0.46
-    e_age_cl <- 0.0747
+    cov_age_cl <- 0.0747
     label("Power exponent of age on CL/F (unitless)") # Table 3 T3 'Effect of Age' 0.0747
-    e_age_ka <- -0.253
+    cov_age_ka <- -0.253
     label("Power exponent of age on the capsule ka (unitless)") # Table 3 T6 'Effect of age' -0.253
 
     # Variances not printed for this fit (Table 3 has no IIV column and
@@ -157,9 +157,9 @@ FDA_2009_ziprasidone_pooled_susp <- function() {
     # Ka = theta3*(AGE/50)^theta6*exp(eta3)                   [capsule, T5-T6]
     # Ka_OralSuspension = theta7*exp(eta4)                    [T7]
     # ALAG1 = theta8^Formulation; F1 = theta9^Formulation     [T8, T9]
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (AGE / 50)^e_age_cl
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (AGE / 50)^cov_age_cl
     vc <- exp(lvc + etalvc)
-    ka_capsule <- exp(lka + etalka) * (AGE / 50)^e_age_ka
+    ka_capsule <- exp(lka + etalka) * (AGE / 50)^cov_age_ka
     ka_susp <- exp(lka_susp)
     ka <- ka_capsule * (1 - FORM_ZIPRASIDONE_SUSP) + ka_susp * FORM_ZIPRASIDONE_SUSP
     tlag <- exp(ltlag * FORM_ZIPRASIDONE_SUSP)

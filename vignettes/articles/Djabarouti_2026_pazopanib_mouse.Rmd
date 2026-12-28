@@ -58,11 +58,11 @@ All values are from the supplementary material (Table S5 and its footnotes). The
 | JR588 | `etalbeta` | `14.44` (= 3.8^2) | Table S5 JR588 omega beta = 3.8 |
 | JR588 | `propSd` | `0.32` | Table S5 JR588 b = 0.32 (RSE 4.95%) |
 | IB114 | `lalpha` (control 1) | `log(0.28)` | Table S5 IB114 alpha = 0.28 day^-1 (RSE 5.95%) |
-| IB114 | `e_study_exp2_alpha` (control 2) | `-0.012` | Table S5 theta alpha, group control 2 (RSE 57.9%); footnote a |
-| IB114 | `e_dose40_alpha` | `-0.14` | Table S5 theta alpha, group pazopanib 40 mg/kg BID (RSE 40%); footnote a |
-| IB114 | `e_dose80_alpha` | `-0.029` | Table S5 theta alpha, group pazopanib 80 mg/kg BID (RSE 59.9%); footnote a |
+| IB114 | `cov_study_exp2_alpha` (control 2) | `-0.012` | Table S5 theta alpha, group control 2 (RSE 57.9%); footnote a |
+| IB114 | `cov_dose40_alpha` | `-0.14` | Table S5 theta alpha, group pazopanib 40 mg/kg BID (RSE 40%); footnote a |
+| IB114 | `cov_dose80_alpha` | `-0.029` | Table S5 theta alpha, group pazopanib 80 mg/kg BID (RSE 59.9%); footnote a |
 | IB114 | `lbeta` | `log(0.024)` | Table S5 IB114 beta = 0.024 day^-1 (RSE 16.8%) |
-| IB114 | `e_tbr_beta` | `1.06` | Table S5 theta beta, tumor-to-blood ratio (RSE 36.7%); footnote b `beta_pop = 0.024 exp(1.06 ratio)` |
+| IB114 | `cov_tbr_beta` | `1.06` | Table S5 theta beta, tumor-to-blood ratio (RSE 36.7%); footnote b `beta_pop = 0.024 exp(1.06 ratio)` |
 | IB114 | `etalalpha` | `0.009409` (= 0.097^2) | Table S5 IB114 omega alpha = 0.097 |
 | IB114 | `etalbeta` | `0.0625` (= 0.25^2) | Table S5 IB114 omega beta = 0.25 |
 | IB114 | `propSd` | `0.26` | Table S5 IB114 b = 0.26 (RSE 4.94%) |

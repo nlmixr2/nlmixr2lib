@@ -44,7 +44,7 @@ Passey_2023_tisotumabVedotin_bleeding_grade2_mmae_auc <- function() {
 
   ini({
     logit_ref <- -2.691; label("Logit of the probability of grade 2+ bleeding at AUC_TISOTUMAB_MMAE = 0 ng*day/mL (unitless)") # back-solved by the maintainers (not a printed value): mean fitted probability = 25/272 over the Figure S1 exposure quantiles
-    e_auc_tisotumab_mmae_logit <- 0.007; label("Log-odds of grade 2+ bleeding per ng*day/mL increase in Cycle-1 MMAE AUC (1/(ng*day/mL))") # Passey 2023 Table 1, 'grade 2+ bleeding' base model: coefficient 0.007 (SE 0.005, p = 0.105); full covariate model 0.003 (SE 0.006, p = 0.644) not packaged
+    cov_auc_tisotumab_mmae_logit <- 0.007; label("Log-odds of grade 2+ bleeding per ng*day/mL increase in Cycle-1 MMAE AUC (1/(ng*day/mL))") # Passey 2023 Table 1, 'grade 2+ bleeding' base model: coefficient 0.007 (SE 0.005, p = 0.105); full covariate model 0.003 (SE 0.006, p = 0.644) not packaged
 
     # The source is a Bernoulli-likelihood logistic regression with no
     # random effect and no residual error; the placeholder below exists only
@@ -55,7 +55,7 @@ Passey_2023_tisotumabVedotin_bleeding_grade2_mmae_auc <- function() {
   model({
     # Linear predictor, linear and uncentred in the exposure metric
     # (Passey 2023 supplementary code: glm(y ~ x, family = binomial)).
-    logit_bleeding_grade2 <- logit_ref + e_auc_tisotumab_mmae_logit * AUC_TISOTUMAB_MMAE
+    logit_bleeding_grade2 <- logit_ref + cov_auc_tisotumab_mmae_logit * AUC_TISOTUMAB_MMAE
     prob_bleeding_grade2 <- expit(logit_bleeding_grade2)
     prob_bleeding_grade2 ~ add(addSd_prob_bleeding_grade2)
   })

@@ -67,8 +67,8 @@ read from the rendered page), Final Model, Model Results column.
 | `ltlag` (tlag, theta4) | log(0.273) h | Table 6 |
 | `lvp` (Vp/F, theta5) | fixed log(42.1) L | Table 6; METHODS (fixed from rich-sampling modelling) |
 | `lq` (Q/F, theta6) | fixed log(0.856) L/h | Table 6 |
-| `e_wt_vc` (theta9) | 0.500 L/kg | Table 6; RESULTS text ('0.5 L for every kg') |
-| `vc = (Vc + e_wt_vc * (WT - 45)) * exp(etalvc)` | -- | Table 6 footnote d; RESULTS text |
+| `cov_wt_vc` (theta9) | 0.500 L/kg | Table 6; RESULTS text ('0.5 L for every kg') |
+| `vc = (Vc + cov_wt_vc * (WT - 45)) * exp(etalvc)` | -- | Table 6 footnote d; RESULTS text |
 | `etalcl` variance | 0.736^2 = 0.5417 | Table 6, omega CL/F 73.6% CV |
 | `etalvc` variance | 0.330^2 = 0.1089 | Table 6, omega Vc/F 33.0% CV |
 | `etalcl`-`etalvc` covariance | 0.327 x 0.736 x 0.330 = 0.07942 | Table 6, rho 0.327 |

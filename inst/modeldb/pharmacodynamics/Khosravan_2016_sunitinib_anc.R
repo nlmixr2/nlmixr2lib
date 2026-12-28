@@ -118,13 +118,13 @@ Khosravan_2016_sunitinib_anc <- function() {
     lvc <- fixed(log(2700)); label("Sunitinib apparent central volume Vc/F, upstream PK (L)") # Table 2 sunitinib 'Vc/F, L' = 2700 (2543-2857); Eq. 2
     lvp <- fixed(log(774)); label("Sunitinib apparent peripheral volume Vp/F, upstream PK (L)") # Table 2 sunitinib 'Vp/F, L' = 774 (713-835)
     lq <- fixed(log(0.688)); label("Sunitinib apparent intercompartmental clearance Q/F, upstream PK (L/h)") # Table 2 sunitinib 'Q/F, L/h' = 0.688 (0.651-0.725)
-    e_age_cl <- fixed(-0.00702); label("Linear coefficient of (AGE - 58) on sunitinib CL/F, upstream PK (1/year)") # Table 2 'AGE on CL/F' = -0.00702; Eq. 1
-    e_race_asian_cl <- fixed(-0.152); label("Fractional change in sunitinib CL/F for Asian race, upstream PK (unitless)") # Table 2 'RAC on CL/F' = -0.152; Eq. 1
-    e_sexf_cl <- fixed(-0.193); label("Fractional change in sunitinib CL/F for females, upstream PK (unitless)") # Table 2 'SEX on CL/F' = -0.193; Eq. 1
-    e_tumtp_gist_cl <- fixed(0.293); label("Fractional change in sunitinib CL/F for GIST vs RCC, upstream PK (unitless)") # Table 2 'TUMR on CL/F' = 0.293; Eq. 1
-    e_wt_vc <- fixed(0.281); label("Power exponent of WT/77.4 on sunitinib Vc/F, upstream PK (unitless)") # Table 2 'BWT on Vc/F' = 0.281; Eq. 2
-    e_sexf_vc <- fixed(-0.213); label("Fractional change in sunitinib Vc/F for females, upstream PK (unitless)") # Table 2 'SEX on Vc/F' = -0.213; Eq. 2
-    e_tumtp_gist_vc <- fixed(0.420); label("Fractional change in sunitinib Vc/F for GIST vs RCC, upstream PK (unitless)") # Table 2 'TUMR on Vc/F' = 0.420; Eq. 2
+    cov_age_cl <- fixed(-0.00702); label("Linear coefficient of (AGE - 58) on sunitinib CL/F, upstream PK (1/year)") # Table 2 'AGE on CL/F' = -0.00702; Eq. 1
+    cov_race_asian_cl <- fixed(-0.152); label("Fractional change in sunitinib CL/F for Asian race, upstream PK (unitless)") # Table 2 'RAC on CL/F' = -0.152; Eq. 1
+    cov_sexf_cl <- fixed(-0.193); label("Fractional change in sunitinib CL/F for females, upstream PK (unitless)") # Table 2 'SEX on CL/F' = -0.193; Eq. 1
+    cov_tumtp_gist_cl <- fixed(0.293); label("Fractional change in sunitinib CL/F for GIST vs RCC, upstream PK (unitless)") # Table 2 'TUMR on CL/F' = 0.293; Eq. 1
+    cov_wt_vc <- fixed(0.281); label("Power exponent of WT/77.4 on sunitinib Vc/F, upstream PK (unitless)") # Table 2 'BWT on Vc/F' = 0.281; Eq. 2
+    cov_sexf_vc <- fixed(-0.213); label("Fractional change in sunitinib Vc/F for females, upstream PK (unitless)") # Table 2 'SEX on Vc/F' = -0.213; Eq. 2
+    cov_tumtp_gist_vc <- fixed(0.420); label("Fractional change in sunitinib Vc/F for GIST vs RCC, upstream PK (unitless)") # Table 2 'TUMR on Vc/F' = 0.420; Eq. 2
 
     etalcl ~ fixed(0.058756) # Table 2 sunitinib interpatient variability 'CL/F' = 24.6%
     etalvc ~ fixed(0.051548) # Table 2 sunitinib interpatient variability 'Vc/F' = 23.0%
@@ -138,8 +138,8 @@ Khosravan_2016_sunitinib_anc <- function() {
     lgamma <- log(0.152); label("Feedback exponent POW on (BASE / circ) (unitless)") # Table 3 ANC 'POW' = 0.152 (0.145-0.159)
     hill <- 1.72; label("Sigmoidicity LAM of the Emax function (unitless)") # Table 3 ANC 'LAM' = 1.72 (1.41-2.03); natural scale (symmetric 95% CI, no log transform stated)
 
-    e_ecog_ge1_rbase <- 0.134; label("Fractional change in baseline ANC for ECOG PS >= 1 (unitless)") # Table 3 ANC 'BEC on BASE' = 0.134 (0.070-0.198); Eq. 13
-    e_race_asian_rbase <- -0.297; label("Fractional change in baseline ANC for Asian race (unitless)") # Table 3 ANC 'RAC on BASE' = -0.297 (-0.351 to -0.243); Eq. 13
+    cov_ecog_ge1_rbase <- 0.134; label("Fractional change in baseline ANC for ECOG PS >= 1 (unitless)") # Table 3 ANC 'BEC on BASE' = 0.134 (0.070-0.198); Eq. 13
+    cov_race_asian_rbase <- -0.297; label("Fractional change in baseline ANC for Asian race (unitless)") # Table 3 ANC 'RAC on BASE' = -0.297 (-0.351 to -0.243); Eq. 13
 
     # PD IIV: Table 3 intersubject variability %CV; omega^2 = log(1 + CV^2)
     etalrbase ~ 0.089508 # Table 3 ANC 'BASE' intersubject variability = 30.6% (28.5-32.7%)
@@ -156,14 +156,14 @@ Khosravan_2016_sunitinib_anc <- function() {
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag)
     cl <- exp(lcl + etalcl) *
-      (1 + e_age_cl * (AGE - 58)) *
-      (1 + e_race_asian_cl * RACE_ASIAN) *
-      (1 + e_sexf_cl * SEXF) *
-      (1 + e_tumtp_gist_cl * TUMTP_GIST)
+      (1 + cov_age_cl * (AGE - 58)) *
+      (1 + cov_race_asian_cl * RACE_ASIAN) *
+      (1 + cov_sexf_cl * SEXF) *
+      (1 + cov_tumtp_gist_cl * TUMTP_GIST)
     vc <- exp(lvc + etalvc) *
-      (WT / 77.4)^e_wt_vc *
-      (1 + e_sexf_vc * SEXF) *
-      (1 + e_tumtp_gist_vc * TUMTP_GIST)
+      (WT / 77.4)^cov_wt_vc *
+      (1 + cov_sexf_vc * SEXF) *
+      (1 + cov_tumtp_gist_vc * TUMTP_GIST)
     vp <- exp(lvp)
     q <- exp(lq)
     kel <- cl / vc
@@ -180,8 +180,8 @@ Khosravan_2016_sunitinib_anc <- function() {
 
     # ---- PD: transit compartments in series with feedback loop (Fig. 5A; Eq. 13) ----
     rbase <- exp(lrbase + etalrbase) *
-      (1 + e_race_asian_rbase * RACE_ASIAN) *
-      (1 + e_ecog_ge1_rbase * ECOG_GE1)
+      (1 + cov_race_asian_rbase * RACE_ASIAN) *
+      (1 + cov_ecog_ge1_rbase * ECOG_GE1)
     mtt <- exp(lmtt + etalmtt)
     gamma <- exp(lgamma)
     ktr <- 4 / mtt

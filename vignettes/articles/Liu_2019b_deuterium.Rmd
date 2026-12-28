@@ -71,9 +71,9 @@ exclusively breastfed (Table 2).
 | Infant volume `Vb = 1.041 * exp(-0.427 + 0.963 * log(WT_INFANT))` | -- | S1 Eq. 17 (TBW); factor 1.041 from the upstream paper (Eq. A1.10) and its Stan code |
 | `Cc = 1000 * central / Vm`, `Cinfant = 1000 * infant_central / Vb` (g to mg/L) | -- | upstream Stan code `amt*1000/Vm` |
 | `lvc` (Vm at maternal weight 70 kg) | 3.54 (34.5 L) | Eq. 6 |
-| `e_wt_vc` | 0.46 | Eq. 6 |
+| `cov_wt_vc` | 0.46 | Eq. 6 |
 | `lcl_infant` (CLbo at infant weight 5 kg) | -0.16 (0.852 L/day) | Eq. 7 |
-| `e_wt_infant_cl_infant` | 0.55 | Eq. 7 |
+| `cov_wt_infant_cl_infant` | 0.55 | Eq. 7 |
 | `lkel` (kmm) | -2.17 (0.114 1/day) | S3 Table S2, base-model posterior (Table 3 prints -2.18) |
 | `lcl_milk` (CLmb) | -0.36 (0.698 L/day) | S3 Table S2, base-model posterior |
 | `etalvc`, `etalcl_infant` variances | 0.12^2, 0.17^2 | Eqs. 6-7, SD of the intercept |
@@ -143,8 +143,8 @@ mother and infant; Eqs. 6-7 evaluated at the Table 1 medians (56 kg; infant
 average weight (6.2 + 6.5) / 2 = 6.35 kg) should land on them.
 
 ```{r covariate-check}
-lvm_at_median <- th[["lvc"]] + th[["e_wt_vc"]] * log(56 / 70)
-lclbo_at_median <- th[["lcl_infant"]] + th[["e_wt_infant_cl_infant"]] * log(6.35 / 5)
+lvm_at_median <- th[["lvc"]] + th[["cov_wt_vc"]] * log(56 / 70)
+lclbo_at_median <- th[["lcl_infant"]] + th[["cov_wt_infant_cl_infant"]] * log(6.35 / 5)
 cov_chk <- data.frame(
   parameter = c("log Vm", "log CLbo"),
   final_at_median = c(lvm_at_median, lclbo_at_median),
@@ -281,10 +281,10 @@ with it to integrator precision.
 
 ```{r closed-form}
 closed_form <- function(time, dose, mwt, wt_infant, p) {
-  vm <- exp(p[["lvc"]]) * (mwt / 70)^p[["e_wt_vc"]]
+  vm <- exp(p[["lvc"]]) * (mwt / 70)^p[["cov_wt_vc"]]
   kmm <- exp(p[["lkel"]])
   clmb <- exp(p[["lcl_milk"]])
-  clbo <- exp(p[["lcl_infant"]]) * (wt_infant / 5)^p[["e_wt_infant_cl_infant"]]
+  clbo <- exp(p[["lcl_infant"]]) * (wt_infant / 5)^p[["cov_wt_infant_cl_infant"]]
   vb <- 1.041 * exp(-0.427 + 0.963 * log(wt_infant))
   data.frame(
     time = time,
@@ -330,10 +330,10 @@ nca_long <- PKNCA::pk.nca(PKNCA::PKNCAdata(
   intervals = data.frame(start = 0, end = Inf, aucinf.obs = TRUE, half.life = TRUE)
 ))
 
-vm_t <- exp(th[["lvc"]]) * (56 / 70)^th[["e_wt_vc"]]
+vm_t <- exp(th[["lvc"]]) * (56 / 70)^th[["cov_wt_vc"]]
 kmm_t <- exp(th[["lkel"]])
 clmb_t <- exp(th[["lcl_milk"]])
-clbo_t <- exp(th[["lcl_infant"]]) * (6.35 / 5)^th[["e_wt_infant_cl_infant"]]
+clbo_t <- exp(th[["lcl_infant"]]) * (6.35 / 5)^th[["cov_wt_infant_cl_infant"]]
 expected <- data.frame(
   member = c("Cc", "Cc", "Cinfant", "Cinfant"),
   PPTESTCD = c("aucinf.obs", "half.life", "aucinf.obs", "half.life"),
@@ -420,11 +420,11 @@ rs_typ <- rs_calc(clmb_t, clbo_t, 6.2, 6.5)
 # is the mass balance at the arithmetic-mean clearances exp(mu + omega^2 / 2).
 rs_popmean <- rs_calc(exp(th[["lcl_milk"]] + th[["etalcl_milk"]] / 2),
                       exp(th[["lcl_infant"]] + th[["etalcl_infant"]] / 2) *
-                        (6.35 / 5)^th[["e_wt_infant_cl_infant"]],
+                        (6.35 / 5)^th[["cov_wt_infant_cl_infant"]],
                       6.2, 6.5)
 # Sensitivity of Rs to 0.1 kg of average infant weight.
 rs_per_100g <- rs_typ - rs_calc(clmb_t, exp(th[["lcl_infant"]]) *
-                                  (6.25 / 5)^th[["e_wt_infant_cl_infant"]], 6.1, 6.4)
+                                  (6.25 / 5)^th[["cov_wt_infant_cl_infant"]], 6.1, 6.4)
 
 rs_summary <- data.frame(
   quantity = c(
@@ -452,7 +452,7 @@ knitr::kable(
 rs_cohort_expected <- mean(rs_calc(
   exp(th[["lcl_milk"]] + th[["etalcl_milk"]] / 2),
   exp(th[["lcl_infant"]] + th[["etalcl_infant"]] / 2) *
-    ((pairs$wt_start + pairs$wt_end) / 2 / 5)^th[["e_wt_infant_cl_infant"]],
+    ((pairs$wt_start + pairs$wt_end) / 2 / 5)^th[["cov_wt_infant_cl_infant"]],
   pairs$wt_start, pairs$wt_end
 ))
 stopifnot(abs(mean(rs_pairs$Rs) - rs_cohort_expected) <

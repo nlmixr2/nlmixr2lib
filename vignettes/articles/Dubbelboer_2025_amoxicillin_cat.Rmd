@@ -70,7 +70,7 @@ the ug/mL reported in the bioanalytical method, Figures 1-4, and Table 3).
 | `lq2` (`Q2`) | `log(0.009)` (0.009 L/h/kg, RSE 7.47%) | Table 2, row `Q2` |
 | `ltlag_oral` (`Tlagpo`) | `log(0.25)` (0.25 h, RSE 3.9%) | Table 2, row `Tlagpo` |
 | `lka_oral` (`kapo`) | `log(0.6)` (0.6 1/h, RSE 20.5%; female ref) | Table 2, row `kapo` |
-| `e_sexf_ka_oral` | `-1.7` (RSE 22.3%; male vs female on log scale) | Table 2, row `Kapo_covariate sex "male"` |
+| `cov_sexf_ka_oral` | `-1.7` (RSE 22.3%; male vs female on log scale) | Table 2, row `Kapo_covariate sex "male"` |
 | `logitfdepot_oral` (`Foral`) | `log(0.33 / 0.67)` (33%, RSE 8.2%) | Table 2, row `Foral`; Methods (logit-normal) |
 | `ltlag_sc` (`Tlagsc`) | `log(0.06)` (0.06 h, RSE 81.4%) | Table 2, row `Tlagsc` |
 | `lka_sc` (`Kasc`) | `log(0.31)` (0.31 1/h, RSE 2.8%) | Table 2, row `Kasc` |
@@ -88,7 +88,7 @@ the ug/mL reported in the bioanalytical method, Figures 1-4, and Table 3).
 | `propSd` | `0.11` (RSE 12.2%, proportional) | Table 2, row `Residual error parameter`; Methods |
 | `d/dt(central)`, `peripheral1`, `peripheral2` | 3-compartment mammillary ODE | Methods "Pharmacokinetic Analysis"; Results |
 | `d/dt(depot_oral)`, `d/dt(depot_sc)` | 1st-order absorption with `alag()` and `f()` | Methods "Pharmacokinetic Analysis"; Table 2 |
-| `ka_oral` covariate term | `exp(lka_oral + e_sexf_ka_oral * (1 - SEXF) + etalka_oral)` | Methods Eq. (1); Results; Table 2 |
+| `ka_oral` covariate term | `exp(lka_oral + cov_sexf_ka_oral * (1 - SEXF) + etalka_oral)` | Methods Eq. (1); Results; Table 2 |
 
 # Virtual cohort
 
@@ -529,7 +529,7 @@ stopifnot(po_m_hl > 2.5 * po_f_hl)
   they are encoded as estimated parameters (not wrapped in `fixed()`).
 * **Canonical `SEXF` orientation**: The model preserves the package canonical
   sex indicator `SEXF` (1 = female, 0 = male) while applying the published
-  male-vs-female effect (`-1.7`) as `exp(e_sexf_ka_oral * (1 - SEXF))`, so both
+  male-vs-female effect (`-1.7`) as `exp(cov_sexf_ka_oral * (1 - SEXF))`, so both
   the published female reference `kapo = 0.6 1/h` and the verbatim coefficient
   `-1.7` appear unchanged in `ini()`.
 * **IIV conversion for logit-normal bioavailability**: Methods Eq. (2) states

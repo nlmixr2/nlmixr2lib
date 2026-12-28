@@ -102,8 +102,8 @@ Yarur_2025_ustekinumab <- function() {
     lq <- fixed(log(0.0322)); label("Intercompartmental clearance (L/day)")  # Table 1 'Q (L/day)' = 0.0322 (fixed)
     lvp <- fixed(log(0.393)); label("Peripheral volume of distribution (L)")  # Table 1 'V2 (L)' = 0.393 (fixed)
 
-    e_ada_cl <- fixed(0.566); label("Exponential effect of ATU positivity on CL (unitless)")  # Table 1 'effect of ATU on CL' = 0.566 (fixed); estimated 0.566 (RSE 8.65%) on the PK database
-    e_alb_cl <- fixed(-0.887); label("Power exponent of albumin (per 4.0 g/dL) on CL (unitless)")  # Table 1 'effect of ALB on CL' = -0.887 (fixed)
+    cov_ada_cl <- fixed(0.566); label("Exponential effect of ATU positivity on CL (unitless)")  # Table 1 'effect of ATU on CL' = 0.566 (fixed); estimated 0.566 (RSE 8.65%) on the PK database
+    cov_alb_cl <- fixed(-0.887); label("Power exponent of albumin (per 4.0 g/dL) on CL (unitless)")  # Table 1 'effect of ALB on CL' = -0.887 (fixed)
 
     etalcl ~ fixed(0.0924)  # Table 1 'IIV of CL' = 30.4%, Final Bayesian Priors column; variance = 0.304^2
 
@@ -116,7 +116,7 @@ Yarur_2025_ustekinumab <- function() {
     alb_gdl <- ALB / 10
 
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (alb_gdl / 4.0)^e_alb_cl * exp(e_ada_cl * ADA_POS)
+    cl <- exp(lcl + etalcl) * (alb_gdl / 4.0)^cov_alb_cl * exp(cov_ada_cl * ADA_POS)
     vc <- exp(lvc)
     q <- exp(lq)
     vp <- exp(lvp)

@@ -73,13 +73,13 @@ Gao_2022_cyclosporine <- function() {
     label("Apparent peripheral volume at WT = 28 kg; Vp/F (L)") # Table 2 'VP/F (L)' 262 FIX; Results: fixed from Eljebari 2012
 
     # Allometric exponents (fixed)
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of WT on CL/F and Q/F (unitless)") # Eq 2; Table 2 footnote
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of WT on Vc/F and Vp/F (unitless)") # Eq 3; Table 2 footnote
 
     # Covariate effect on CL/F
-    e_tbili_cl <- -0.0107
+    cov_tbili_cl <- -0.0107
     label("Linear slope of (TBIL - 10.65 umol/L) on CL/F (1/(umol/L))") # Table 2 'TBIL on CL (%)' -1.07 (RSE 20.4%); footnote slope -0.0107
 
     # IIV: omega^2 = log(CV^2 + 1), Table 2 footnote CV formula
@@ -93,10 +93,10 @@ Gao_2022_cyclosporine <- function() {
 
   model({
     # TBILI centring value 10.65 umol/L from the Table 2 footnote equation
-    cl <- exp(lcl + etalcl) * (WT / 28)^e_wt_cl * (1 + e_tbili_cl * (TBILI - 10.65))
-    vc <- exp(lvc + etalvc) * (WT / 28)^e_wt_vc
-    q <- exp(lq) * (WT / 28)^e_wt_cl
-    vp <- exp(lvp) * (WT / 28)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 28)^cov_wt_cl * (1 + cov_tbili_cl * (TBILI - 10.65))
+    vc <- exp(lvc + etalvc) * (WT / 28)^cov_wt_vc
+    q <- exp(lq) * (WT / 28)^cov_wt_cl
+    vp <- exp(lvp) * (WT / 28)^cov_wt_vc
     ka <- exp(lka)
 
     kel <- cl / vc

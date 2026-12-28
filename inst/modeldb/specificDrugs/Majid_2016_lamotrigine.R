@@ -98,10 +98,10 @@ Majid_2016_lamotrigine <- function() {
   ini({
     # Majid 2016 Supplemental Table S4 (lamotrigine final model).
     lcl <- log(1.18); label("Basal lamotrigine CL/F (L/h)") # Table S4 'Lamotrigine basal clearance (L/h)' 1.18
-    e_conmed_cbz_cl <- 0.584; label("Additive relative change in CL/F with concomitant carbamazepine (unitless)") # Table S4 'Effect of carbamazepine' 0.584
-    e_conmed_pb_cl <- 0.742; label("Additive relative change in CL/F with concomitant phenobarbital (unitless)") # Table S4 'Effect of phenobarbital' 0.742
-    e_conmed_vpa_cl <- -0.51; label("Additive relative change in CL/F with concomitant valproic acid (unitless)") # Table S4 'Effect of valproic acid' -0.51
-    e_dose_perampanel_cl <- 0.037; label("Additive relative change in CL/F per unit ln(perampanel mg/day) (unitless)") # Table S4 'Effect of perampanel dose: slope log(dose)' 0.037
+    cov_conmed_cbz_cl <- 0.584; label("Additive relative change in CL/F with concomitant carbamazepine (unitless)") # Table S4 'Effect of carbamazepine' 0.584
+    cov_conmed_pb_cl <- 0.742; label("Additive relative change in CL/F with concomitant phenobarbital (unitless)") # Table S4 'Effect of phenobarbital' 0.742
+    cov_conmed_vpa_cl <- -0.51; label("Additive relative change in CL/F with concomitant valproic acid (unitless)") # Table S4 'Effect of valproic acid' -0.51
+    cov_dose_perampanel_cl <- 0.037; label("Additive relative change in CL/F per unit ln(perampanel mg/day) (unitless)") # Table S4 'Effect of perampanel dose: slope log(dose)' 0.037
 
     etalcl ~ 0.249 # Table S4 'IIV' 0.249 (49.9 %CV)
     etaiov_cl_1 ~ 0.0296 # Table S4 'IOV' 0.0296 (17.2 %CV)
@@ -124,9 +124,9 @@ Majid_2016_lamotrigine <- function() {
 
     # ln(dose) for perampanel doses >= 1 mg; 0 for placebo.
     ldose_perampanel <- log(max(DOSE_PERAMPANEL_MGD, 1))
-    tvcl <- exp(lcl) * (1 + e_conmed_cbz_cl * CONMED_CBZ +
-      e_conmed_pb_cl * CONMED_PB + e_conmed_vpa_cl * CONMED_VPA +
-      e_dose_perampanel_cl * ldose_perampanel)
+    tvcl <- exp(lcl) * (1 + cov_conmed_cbz_cl * CONMED_CBZ +
+      cov_conmed_pb_cl * CONMED_PB + cov_conmed_vpa_cl * CONMED_VPA +
+      cov_dose_perampanel_cl * ldose_perampanel)
     cl <- tvcl * exp(etalcl + iov_cl)
 
     # Css = R0 / CL; mg/L = ug/mL.

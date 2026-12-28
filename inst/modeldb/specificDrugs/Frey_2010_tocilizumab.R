@@ -42,7 +42,7 @@ Frey_2010_tocilizumab <- function() {
       units = "U/mL",
       type = "continuous",
       reference_category = NULL,
-      notes = "Frey 2010 fits the covariate on the natural-log scale: CL = 0.3 * (LRF/4.7)^0.1, where LRF = log(RHEUMATOID_FACTOR) and the reference LRF = 4.7 corresponds to RF = exp(4.7) ~= 110 U/mL (Table III, p760). The canonical column carries the raw RF value in U/mL; the log transform is applied inside model() as (log(RHEUMATOID_FACTOR) / log(110))^e_lrf_cl, which is algebraically identical to the paper's (LRF/4.7)^0.1 form.",
+      notes = "Frey 2010 fits the covariate on the natural-log scale: CL = 0.3 * (LRF/4.7)^0.1, where LRF = log(RHEUMATOID_FACTOR) and the reference LRF = 4.7 corresponds to RF = exp(4.7) ~= 110 U/mL (Table III, p760). The canonical column carries the raw RF value in U/mL; the log transform is applied inside model() as (log(RHEUMATOID_FACTOR) / log(110))^cov_lrf_cl, which is algebraically identical to the paper's (LRF/4.7)^0.1 form.",
       source_name = "RF"
     ),
     TPRO = list(
@@ -111,15 +111,15 @@ Frey_2010_tocilizumab <- function() {
 
     # Covariate exponents and multiplicative effects - Frey 2010 Table II ("Covariate effects")
     # and Table III equations (p760).
-    e_bsa_cl  <-  0.7;  label("Power exponent of BSA/1.8 on linear CL (unitless)")               # Frey 2010 Table II / Table III: BSA on CL
-    e_sexf_cl <- -0.16; label("Fractional change in linear CL for female sex (unitless)")        # Frey 2010 Table II: Sex on CL = -16%
-    e_hdlc_cl <- -0.2;  label("Power exponent of HDLC/54 on linear CL (unitless)")               # Frey 2010 Table II / Table III: HDL-C on CL
-    e_lrf_cl  <-  0.1;  label("Power exponent of log(RF)/log(110) on linear CL (unitless)")      # Frey 2010 Table II / Table III: log(RF) on CL
-    e_tpro_vc   <- -1.1;  label("Power exponent of TPRO/74 on Vc (unitless)")                      # Frey 2010 Table II / Table III: total protein on V1
-    e_alb_vc    <-  0.7;  label("Power exponent of ALB/38 on Vc (unitless)")                       # Frey 2010 Table II / Table III: albumin on V1
-    e_alb_vmax  <- -0.4;  label("Power exponent of ALB/38 on Vmax (unitless)")                     # Frey 2010 Table II / Table III: albumin on VM
-    e_crcl_vmax <-  0.2;  label("Power exponent of CRCL/106 on Vmax (unitless)")                   # Frey 2010 Table II / Table III: creatinine CL on VM
-    e_smk_vmax  <-  0.11; label("Fractional change in Vmax for current smoker (unitless)")         # Frey 2010 Table II: Smoking on VM = +11%
+    cov_bsa_cl  <-  0.7;  label("Power exponent of BSA/1.8 on linear CL (unitless)")               # Frey 2010 Table II / Table III: BSA on CL
+    cov_sexf_cl <- -0.16; label("Fractional change in linear CL for female sex (unitless)")        # Frey 2010 Table II: Sex on CL = -16%
+    cov_hdlc_cl <- -0.2;  label("Power exponent of HDLC/54 on linear CL (unitless)")               # Frey 2010 Table II / Table III: HDL-C on CL
+    cov_lrf_cl  <-  0.1;  label("Power exponent of log(RF)/log(110) on linear CL (unitless)")      # Frey 2010 Table II / Table III: log(RF) on CL
+    cov_tpro_vc   <- -1.1;  label("Power exponent of TPRO/74 on Vc (unitless)")                      # Frey 2010 Table II / Table III: total protein on V1
+    cov_alb_vc    <-  0.7;  label("Power exponent of ALB/38 on Vc (unitless)")                       # Frey 2010 Table II / Table III: albumin on V1
+    cov_alb_vmax  <- -0.4;  label("Power exponent of ALB/38 on Vmax (unitless)")                     # Frey 2010 Table II / Table III: albumin on VM
+    cov_crcl_vmax <-  0.2;  label("Power exponent of CRCL/106 on Vmax (unitless)")                   # Frey 2010 Table II / Table III: creatinine CL on VM
+    cov_smk_vmax  <-  0.11; label("Fractional change in Vmax for current smoker (unitless)")         # Frey 2010 Table II: Smoking on VM = +11%
 
     # Inter-individual variability: Frey 2010 Table II reports CV% (linear-scale) and the
     # off-diagonal correlation coefficients r between the four etas (CL, V1, V2, Vm).
@@ -157,19 +157,19 @@ Frey_2010_tocilizumab <- function() {
   model({
     # Individual PK parameters with the Frey 2010 final-model covariate equations.
     cl <- exp(lcl + etalcl) *
-          (BSA / 1.8)^e_bsa_cl *
-          (1 + e_sexf_cl * SEXF) *
-          (HDLC / 54)^e_hdlc_cl *
-          (log(RHEUMATOID_FACTOR) / log(110))^e_lrf_cl
+          (BSA / 1.8)^cov_bsa_cl *
+          (1 + cov_sexf_cl * SEXF) *
+          (HDLC / 54)^cov_hdlc_cl *
+          (log(RHEUMATOID_FACTOR) / log(110))^cov_lrf_cl
     vc <- exp(lvc + etalvc) *
-          (TPRO / 74)^e_tpro_vc *
-          (ALB / 38)^e_alb_vc
+          (TPRO / 74)^cov_tpro_vc *
+          (ALB / 38)^cov_alb_vc
     vp <- exp(lvp + etalvp)
     q  <- exp(lq)
     vmax <- exp(lvmax + etalvmax) *
-          (ALB / 38)^e_alb_vmax *
-          (CRCL / 106)^e_crcl_vmax *
-          (1 + e_smk_vmax * SMOKE)
+          (ALB / 38)^cov_alb_vmax *
+          (CRCL / 106)^cov_crcl_vmax *
+          (1 + cov_smk_vmax * SMOKE)
     km <- exp(lkm)
 
     # Two-compartment IV PK with parallel linear and Michaelis-Menten elimination

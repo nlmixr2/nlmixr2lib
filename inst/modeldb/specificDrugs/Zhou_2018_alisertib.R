@@ -12,7 +12,7 @@ Zhou_2018_alisertib <- function() {
     "important covariate is REGION: patients enrolled in East Asia were ",
     "estimated to have 52 percent higher relative bioavailability than ",
     "Western patients, encoded exactly as Zhou 2018 Figure 1 writes it -- a ",
-    "common multiplier (1 + e_region_eastasia_f) applied to ALL FOUR ",
+    "common multiplier (1 + cov_region_eastasia_f) applied to ALL FOUR ",
     "apparent disposition parameters CL/F, V1/F, Q/F and V2/F, which is what ",
     "a change in F alone does to an oral model. Body surface area acts on ",
     "V1/F only and therefore changes peak-to-trough fluctuation without ",
@@ -311,8 +311,8 @@ Zhou_2018_alisertib <- function() {
     # therefore 1 - 0.341 = 0.659, and 1/0.659 = 1.517 reproduces the
     # '51.7 percent (95 percent CI 36.5, 70.1) higher F' quoted in
     # Results.
-    e_region_eastasia_f <- -0.341; label("Fractional change in CL/F, V1/F, Q/F and V2/F for enrolment in East Asia versus the West; a negative value is higher relative bioavailability (unitless)")  # Table 5, RGNF 0.341, SE 11 percent, sign from the Table 5 footnote and Supplementary Table S1
-    e_bsa_vc <- 0.899; label("Power exponent for body surface area on the apparent central volume V1/F (unitless)")  # Table 5, BSAV1 0.899, SE 26.3 percent
+    cov_region_eastasia_f <- -0.341; label("Fractional change in CL/F, V1/F, Q/F and V2/F for enrolment in East Asia versus the West; a negative value is higher relative bioavailability (unitless)")  # Table 5, RGNF 0.341, SE 11 percent, sign from the Table 5 footnote and Supplementary Table S1
+    cov_bsa_vc <- 0.899; label("Power exponent for body surface area on the apparent central volume V1/F (unitless)")  # Table 5, BSAV1 0.899, SE 26.3 percent
 
     # ----- Between-subject variability -----
     # Full 4x4 block on CL/F, V1/F, V2/F and KTR (Results). Q/F carries
@@ -342,15 +342,15 @@ Zhou_2018_alisertib <- function() {
   model({
     # ---- Regional multiplier on the apparent parameters --------------
     # Zhou 2018 Figure 1. Raising relative bioavailability by a factor
-    # 1/(1 + e_region_eastasia_f) divides every APPARENT parameter by
+    # 1/(1 + cov_region_eastasia_f) divides every APPARENT parameter by
     # that same factor, which is why one coefficient moves CL/F, V1/F,
     # Q/F and V2/F together. Concentrations are unchanged by any other
     # reading of the same effect.
-    regmult <- 1 + e_region_eastasia_f * REGION_EASTASIA
+    regmult <- 1 + cov_region_eastasia_f * REGION_EASTASIA
 
     # ---- Individual parameters ---------------------------------------
     cl <- exp(lcl + etalcl) * regmult
-    vc <- exp(lvc + etalvc) * regmult * (BSA / 1.84)^e_bsa_vc
+    vc <- exp(lvc + etalvc) * regmult * (BSA / 1.84)^cov_bsa_vc
     q <- exp(lq) * regmult
     vp <- exp(lvp + etalvp) * regmult
     ktr <- exp(lktr + etalktr)

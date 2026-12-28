@@ -81,18 +81,18 @@ Extension SAD part (mean 422.6 ms) than in the other parts (398.6-408.7 ms).
 | LME structure | intercept, TRT, nominal time, baseline-QTcF, slope; additive random effects on intercept and slope | Methods 'C-QT modeling'; Code S1 |
 | `e0` (INT) | -1.09 ms | Table S2; Results |
 | `slope` (SL) | -0.576 ms per ng/mL (-0.576 x 10^-3 ms/pg/mL) | Table S2; Results |
-| `e_qtc_bl_e0` (BL.effect), centring 400 ms | -0.231 ms/ms | Table S2; Code S1 `THETA(4)*(QTcF0-400)` |
-| `e_on_treatment_e0` (TRT) | 1.11 ms, added on active records | Table S2; Code S1 `IF(PLAC.EQ.0)` |
-| `e_ntime0p5_e0` ... `e_ntime48_e0` | -1.5, -0.214, -4.08, -1.33, -5.26, -2.87, -4.03, -0.403, -5.45 ms at 0.5, 1, 1.5, 2, 4, 8, 12, 24, 48 h | Table S2; Code S1 `BASETIME` |
+| `cov_qtc_bl_e0` (BL.effect), centring 400 ms | -0.231 ms/ms | Table S2; Code S1 `THETA(4)*(QTcF0-400)` |
+| `cov_on_treatment_e0` (TRT) | 1.11 ms, added on active records | Table S2; Code S1 `IF(PLAC.EQ.0)` |
+| `cov_ntime0p5_e0` ... `cov_ntime48_e0` | -1.5, -0.214, -4.08, -1.33, -5.26, -2.87, -4.03, -0.403, -5.45 ms at 0.5, 1, 1.5, 2, 4, 8, 12, 24, 48 h | Table S2; Code S1 `BASETIME` |
 | `etae0`, `etaslope` | variances 19.5 ms^2 and 2.62 (ms per ng/mL)^2; covariance not reported | Table S2; Code S1 `$OMEGA BLOCK(2)` |
-| `addSd`, `e_study_chf6001_fih_addSd` | 5.67 ms; -0.638 ms in FIH | Table S2; Code S1 `W = THETA(3)+BASESTU2` |
+| `addSd`, `cov_study_chf6001_fih_addSd` | 5.67 ms; -0.638 ms in FIH | Table S2; Code S1 `W = THETA(3)+BASESTU2` |
 | Cosine structure | 3 harmonics (24, 12, 6 h) on BASE; multiplicative sex and study-part factors; linear slope | Results equations; Code S2 |
 | `lrbase` (BASE) | log(409) ms | Table 2 |
 | `rbase_circ_famp1..3` (AMP, AMP2, AMP3) | 0.00401, 0.0137, 0.00641 | Table 2 |
 | `tacro1..3` (PIK, PIK2, PIK3) | 0 (fixed), 10.6, 21.3 h | Table 2 |
 | `slope` (cosine SL) | 0.191 ms per ng/mL | Table 2 |
-| `e_male_rbase` | -0.0333 | Table 2 '% difference in BASE for males' |
-| `e_study_chf6001_ext_sad_rbase` | 0.0383 | Table 2 '% difference in BASE for SAD in Extension' |
+| `cov_male_rbase` | -0.0333 | Table 2 '% difference in BASE for males' |
+| `cov_study_chf6001_ext_sad_rbase` | 0.0383 | Table 2 '% difference in BASE for SAD in Extension' |
 | `etalrbase`, `etarbase_circ_famp1`, `etarbase_circ_famp2` | 3.28%, 78.1%, 20.3% CV -> log(1 + CV^2) | Table 2 and footnote c |
 | `addSd` (cosine) | 5.65 ms | Table 2 |
 | Validation targets | Table S1 baseline QTcF by study part; Figure 3 (upper 90% CI reaches 10 ms at about 17,500 pg/mL); Figure S2 | Table S1; Results; Figures 3 and S2 |
@@ -122,11 +122,11 @@ solve_typ <- function(model, ev) {
 
 ntime_levels <- c(0, 0.5, 1, 1.5, 2, 4, 8, 12, 24, 48)
 ntime_coef <- c(
-  0, ini_lme[["e_ntime0p5_e0"]], ini_lme[["e_ntime1_e0"]],
-  ini_lme[["e_ntime1p5_e0"]], ini_lme[["e_ntime2_e0"]],
-  ini_lme[["e_ntime4_e0"]], ini_lme[["e_ntime8_e0"]],
-  ini_lme[["e_ntime12_e0"]], ini_lme[["e_ntime24_e0"]],
-  ini_lme[["e_ntime48_e0"]]
+  0, ini_lme[["cov_ntime0p5_e0"]], ini_lme[["cov_ntime1_e0"]],
+  ini_lme[["cov_ntime1p5_e0"]], ini_lme[["cov_ntime2_e0"]],
+  ini_lme[["cov_ntime4_e0"]], ini_lme[["cov_ntime8_e0"]],
+  ini_lme[["cov_ntime12_e0"]], ini_lme[["cov_ntime24_e0"]],
+  ini_lme[["cov_ntime48_e0"]]
 )
 ```
 

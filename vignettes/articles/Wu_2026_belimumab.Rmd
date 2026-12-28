@@ -107,10 +107,10 @@ paper reports for that band.
 
 ```{r typical-cavg}
 cavg_typ <- function(wt, route, tau) {
-  cl <- exp(ini_pk[["lcl"]]) * (wt / 53.1)^ini_pk[["e_wt_cl"]] *
-    (12.6 / 12.53)^ini_pk[["e_igg_cl"]] * (43 / 43)^ini_pk[["e_alb_cl"]]
+  cl <- exp(ini_pk[["lcl"]]) * (wt / 53.1)^ini_pk[["cov_wt_cl"]] *
+    (12.6 / 12.53)^ini_pk[["cov_igg_cl"]] * (43 / 43)^ini_pk[["cov_alb_cl"]]
   dose <- if (route == "IV") 10 * wt else exp(ini_pk[["lfdepot"]]) * 200
-  dose / (cl * tau) * ini_pk[["e_region_china_cc"]]
+  dose / (cl * tau) * ini_pk[["cov_region_china_cc"]]
 }
 typ <- tibble::tribble(
   ~band, ~wt, ~tau_sc, ~iv_paper, ~sc_paper,
@@ -264,7 +264,7 @@ cl_ind <- sim |>
   mutate(
     tau = ifelse(route == "IV", 28, tau_sc),
     dose = ifelse(route == "IV", 10 * WT, exp(ini_pk[["lfdepot"]]) * 200),
-    cav_analytic = dose / (cl * tau) * ini_pk[["e_region_china_cc"]]
+    cav_analytic = dose / (cl * tau) * ini_pk[["cov_region_china_cc"]]
   )
 chk <- nca_tbl |>
   filter(PPTESTCD == "cav") |>

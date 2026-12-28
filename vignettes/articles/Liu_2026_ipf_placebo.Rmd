@@ -77,12 +77,12 @@ covariate equations are main-text Equations 1 and 2.
 | mortality | residual weight `sqrt((p+0.001)(1-p+0.001)/N_ARM)` | -- | Method 7 `$ERROR` |
 | FVC% | `lemax` | log(13.2) | Table S5 'theta Emax'; main-text Eq. 1 |
 | FVC% | `lkel` | fixed(log(0.0452)) | Table S5 'theta K' (Fixed) |
-| FVC% | `e_fvc_pctpred_emax` | 2.09 | Table S5 'theta Baseline on Emax'; Eq. 1 |
+| FVC% | `cov_fvc_pctpred_emax` | 2.09 | Table S5 'theta Baseline on Emax'; Eq. 1 |
 | FVC% | `etalemax` | 0.292^2 | Table S5 'eta Emax' (SD) |
 | FVC% | `addSd` | 6.701 | Table S5 'epsilon' (SD) |
 | FVC (mL) | `lemax` | log(332) | Table S5 'theta Emax'; main-text Eq. 2 |
 | FVC (mL) | `lkel` | fixed(log(0.0697)) | Table S5 'theta K' (Fixed) |
-| FVC (mL) | `e_fvc_bl_emax` | 2.64 | Table S5 'theta Baseline on Emax'; Eq. 2 |
+| FVC (mL) | `cov_fvc_bl_emax` | 2.64 | Table S5 'theta Baseline on Emax'; Eq. 2 |
 | FVC (mL) | `etalemax` | 0.277^2 | Table S5 'eta Emax' (SD) |
 | FVC (mL) | `propSd` | 2.775 | Table S5 'epsilon' (SD); `Y=EFT*(1+W*ERR(1))` |
 | FVC%, FVC (mL) | `-emax * (1 - exp(-kel * t))` | -- | Method 5 Eq. 6; Method 7 |

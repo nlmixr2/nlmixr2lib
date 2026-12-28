@@ -51,8 +51,8 @@ FDA_2017_peginterferonAlfa2a_sponsor <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Power covariate on central volume ((WT / 84)^e_wt_vc) and clearance",
-        "((WT / 84)^e_wt_cl) with reference weight 84 kg (Table 5 footnotes,",
+        "Power covariate on central volume ((WT / 84)^cov_wt_vc) and clearance",
+        "((WT / 84)^cov_wt_cl) with reference weight 84 kg (Table 5 footnotes,",
         "p. 8). Range across the 5 pooled studies: 15-136 kg (pediatric study",
         "YV25718: mean 36 kg, range 15-88 kg; adult studies: 52-136 kg; Table 4,",
         "p. 6)."
@@ -65,7 +65,7 @@ FDA_2017_peginterferonAlfa2a_sponsor <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Power covariate on clearance ((CRCL / 114.8)^e_crcl_cl) with",
+        "Power covariate on clearance ((CRCL / 114.8)^cov_crcl_cl) with",
         "reference 114.8 mL/min (Table 5 footnote **, p. 8). Range across the",
         "5 pooled studies: 8.0-292 mL/min (adult renal-impairment study",
         "NP17355: mean 45.8, range 8.0-162 mL/min; pediatric YV25718: mean",
@@ -127,9 +127,9 @@ FDA_2017_peginterferonAlfa2a_sponsor <- function() {
     lrbase  <- log(0.253);  label("Endogenous baseline interferon concentration (ng/mL)")        # Table 5, p. 8: theta9 Endogeneous INF = 0.253 ng/mL (SE 0.0408, RSE 16%)
 
     # Covariate effects (Table 5 and footnotes * and **, p. 8)
-    e_crcl_cl <- 0.0698;     label("Power exponent of CRCL/114.8 on clearance (unitless)") # Table 5, p. 8: theta8 Creatinin clearance impact on theta2 = 0.0698 (SE 0.0697, RSE 100%)
-    e_wt_vc   <- 1.52;       label("Power exponent of WT/84 on central volume (unitless)") # Table 5, p. 8: theta10 Weigth impact on theta1 = 1.52 (SE 0.181, RSE 12%)
-    e_wt_cl   <- fixed(0.75); label("Allometric exponent of WT/84 on clearance (unitless)") # Table 5, p. 8: theta11 Weigth impact on theta2 = 0.75 FIX
+    cov_crcl_cl <- 0.0698;     label("Power exponent of CRCL/114.8 on clearance (unitless)") # Table 5, p. 8: theta8 Creatinin clearance impact on theta2 = 0.0698 (SE 0.0697, RSE 100%)
+    cov_wt_vc   <- 1.52;       label("Power exponent of WT/84 on central volume (unitless)") # Table 5, p. 8: theta10 Weigth impact on theta1 = 1.52 (SE 0.181, RSE 12%)
+    cov_wt_cl   <- fixed(0.75); label("Allometric exponent of WT/84 on clearance (unitless)") # Table 5, p. 8: theta11 Weigth impact on theta2 = 0.75 FIX
 
     # IIV variances (Table 5 Estimate column, p. 8; reported IIV % equals sqrt(omega^2)*100%)
     etalvc    ~ 0.575 # Table 5, p. 8: eta1 Central volume variance = 0.575 (SE 0.120, RSE 21%, reported IIV 76%)
@@ -159,8 +159,8 @@ FDA_2017_peginterferonAlfa2a_sponsor <- function() {
     iov_ka     <- oc1 * etaiov_ka_1     + oc2 * etaiov_ka_2
 
     # Individual parameters (Table 5 footnotes * and **, p. 8; Section 1.2.2, p. 11)
-    vc     <- exp(lvc + etalvc) * (WT / 84)^e_wt_vc
-    cl     <- exp(lcl + etalcl) * (CRCL / 114.8)^e_crcl_cl * (WT / 84)^e_wt_cl
+    vc     <- exp(lvc + etalvc) * (WT / 84)^cov_wt_vc
+    cl     <- exp(lcl + etalcl) * (CRCL / 114.8)^cov_crcl_cl * (WT / 84)^cov_wt_cl
     d1     <- exp(ld1 + etald1)
     ka     <- exp(lka + etalka + iov_ka)
     fdepot <- exp(lfdepot + iov_fdepot)

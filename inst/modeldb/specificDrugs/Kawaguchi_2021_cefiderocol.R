@@ -277,14 +277,14 @@ Kawaguchi_2021_cefiderocol <- function() {
     lvp2 <- log(0.798); label("Peripheral volume V3 (L)") # Table 2, 'V 3 (liter)' = 0.798 (RSE 6.4%)
 
     # Covariate effects. Table 2 rows and footnote b; Table S2 THETA(8)-THETA(15).
-    e_crcl_cl <- 0.682; label("Power exponent on (min(CRCL, 150) / 83.0) for CL (unitless)") # Table 2, 'Effect of CrCL on CL (CrCL cutoff value of 150ml/min)' = 0.682 (RSE 4.0%)
-    e_wt_vc_vp <- 0.580; label("Power exponent on (WT / 72.6) shared by V1 and V2 (unitless)") # Table 2, 'Effect of body weight on V 1 and V 2' = 0.580 (RSE 12.2%)
-    e_pneumonia_cl <- 0.981; label("Multiplicative factor on CL for pneumonia (unitless)") # Table 2, 'Effect of infection with pneumonia on CL' = 0.981 (RSE 4.1%)
-    e_bacteremia_cl <- 1.08; label("Multiplicative factor on CL for bloodstream infection/sepsis (unitless)") # Table 2, 'Effect of infection with BSI/sepsis on CL' = 1.08 (RSE 10.4%)
-    e_cuti_cl <- 0.872; label("Multiplicative factor on CL for cUTI in the phase 3 CREDIBLE-CR study (unitless)") # Table 2, 'Effect of infection with cUTI in CREDIBLE-CR study on CL' = 0.872 (RSE 6.4%)
-    e_cuti_phase2_cl <- 1.27; label("Multiplicative factor on CL for cUTI/AUP in the phase 2 APEKS-cUTI study (unitless)") # Table 2, 'Effect of infection with cUTI/AUP in APEKS-cUTI study on CL' = 1.27 (RSE 3.1%)
-    e_alb_vc <- -0.617; label("Power exponent on (albumin in g/dL / 3.9) for V1 (unitless)") # Table 2, 'Effect of albumin concentration on V 1' = -0.617 (RSE 10.9%); sign from footnote b and the Table S2 THETA(14) bounds (-2.0, -0.5, 0.5)
-    e_infect_vc <- 1.39; label("Multiplicative factor on V1 for any active infection (unitless)") # Table 2, 'Effect of infection on V 1' = 1.39 (RSE 6.7%)
+    cov_crcl_cl <- 0.682; label("Power exponent on (min(CRCL, 150) / 83.0) for CL (unitless)") # Table 2, 'Effect of CrCL on CL (CrCL cutoff value of 150ml/min)' = 0.682 (RSE 4.0%)
+    cov_wt_vc_vp <- 0.580; label("Power exponent on (WT / 72.6) shared by V1 and V2 (unitless)") # Table 2, 'Effect of body weight on V 1 and V 2' = 0.580 (RSE 12.2%)
+    cov_pneumonia_cl <- 0.981; label("Multiplicative factor on CL for pneumonia (unitless)") # Table 2, 'Effect of infection with pneumonia on CL' = 0.981 (RSE 4.1%)
+    cov_bacteremia_cl <- 1.08; label("Multiplicative factor on CL for bloodstream infection/sepsis (unitless)") # Table 2, 'Effect of infection with BSI/sepsis on CL' = 1.08 (RSE 10.4%)
+    cov_cuti_cl <- 0.872; label("Multiplicative factor on CL for cUTI in the phase 3 CREDIBLE-CR study (unitless)") # Table 2, 'Effect of infection with cUTI in CREDIBLE-CR study on CL' = 0.872 (RSE 6.4%)
+    cov_cuti_phase2_cl <- 1.27; label("Multiplicative factor on CL for cUTI/AUP in the phase 2 APEKS-cUTI study (unitless)") # Table 2, 'Effect of infection with cUTI/AUP in APEKS-cUTI study on CL' = 1.27 (RSE 3.1%)
+    cov_alb_vc <- -0.617; label("Power exponent on (albumin in g/dL / 3.9) for V1 (unitless)") # Table 2, 'Effect of albumin concentration on V 1' = -0.617 (RSE 10.9%); sign from footnote b and the Table S2 THETA(14) bounds (-2.0, -0.5, 0.5)
+    cov_infect_vc <- 1.39; label("Multiplicative factor on V1 for any active infection (unitless)") # Table 2, 'Effect of infection on V 1' = 1.39 (RSE 6.7%)
 
     # Interindividual variability. Table 2 reports IIV as CV%; the variances
     # are (CV/100)^2. The table also prints the covariances and their
@@ -313,13 +313,13 @@ Kawaguchi_2021_cefiderocol <- function() {
     cuti_phase2 <- DIS_CUTI * STUDY_CEFIDEROCOL_PHASE2
     cuti_phase3 <- DIS_CUTI * (1 - STUDY_CEFIDEROCOL_PHASE2)
 
-    cl <- exp(lcl + etalcl) * (crcl_cl / 83.0)^e_crcl_cl *
-      e_pneumonia_cl^DIS_PNEUMONIA * e_bacteremia_cl^DIS_BACTEREMIA *
-      e_cuti_cl^cuti_phase3 * e_cuti_phase2_cl^cuti_phase2
-    vc <- exp(lvc + etalvc) * (WT / 72.6)^e_wt_vc_vp * (alb_gdL / 3.9)^e_alb_vc *
-      e_infect_vc^infect
+    cl <- exp(lcl + etalcl) * (crcl_cl / 83.0)^cov_crcl_cl *
+      cov_pneumonia_cl^DIS_PNEUMONIA * cov_bacteremia_cl^DIS_BACTEREMIA *
+      cov_cuti_cl^cuti_phase3 * cov_cuti_phase2_cl^cuti_phase2
+    vc <- exp(lvc + etalvc) * (WT / 72.6)^cov_wt_vc_vp * (alb_gdL / 3.9)^cov_alb_vc *
+      cov_infect_vc^infect
     q <- exp(lq)
-    vp <- exp(lvp + etalvp) * (WT / 72.6)^e_wt_vc_vp
+    vp <- exp(lvp + etalvp) * (WT / 72.6)^cov_wt_vc_vp
     q2 <- exp(lq2)
     vp2 <- exp(lvp2)
 

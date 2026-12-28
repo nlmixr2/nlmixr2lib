@@ -39,19 +39,19 @@ The per-parameter provenance is recorded as inline comments in `inst/modeldb/spe
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | `lcl` (`theta1`, typical CL at CRCL = 104 mL/min, non-neutropenic) | `log(3.22)` (3.22 L/h; 95% CI 2.97-3.48) | Supplement Table I (Final model), p. 4 |
-| `e_crcl_cl` (`theta2`, linear CRCL slope on CL) | `0.00834` 1/(mL/min) (95% CI 0.00738-0.00928) | Supplement Table I (Final model), p. 4 |
-| `e_dis_neutropenia_cl` (`theta3`, fold change in CL with neutropenia) | `1.277` (95% CI 1.102-1.462; +27.7%, p = 0.00157) | Supplement Table I (Final model), p. 4; Abstract & Results p. 924 |
+| `cov_crcl_cl` (`theta2`, linear CRCL slope on CL) | `0.00834` 1/(mL/min) (95% CI 0.00738-0.00928) | Supplement Table I (Final model), p. 4 |
+| `cov_dis_neutropenia_cl` (`theta3`, fold change in CL with neutropenia) | `1.277` (95% CI 1.102-1.462; +27.7%, p = 0.00157) | Supplement Table I (Final model), p. 4; Abstract & Results p. 924 |
 | `lq` (`theta4`, typical Q at FFM = 57.2 kg) | `log(4.03)` (4.03 L/h; 95% CI 2.81-5.22) | Supplement Table I (Final model), p. 4 |
 | `lvc` (`theta5`, typical V1 at FFM = 57.2 kg) | `log(45.8)` (45.8 L; 95% CI 40.8-51.1) | Supplement Table I (Final model), p. 4 |
 | `lvp` (`theta6`, typical V2 at FFM = 57.2 kg) | `log(51.7)` (51.7 L; 95% CI 37.2-66.2) | Supplement Table I (Final model), p. 4 |
-| `e_ffm_q` (allometric FFM exponent on Q) | `fixed(0.75)` | Supplement p. 2 (`Q = theta4 * (FFM/57.2)^0.75`) |
-| `e_ffm_vc_vp` (allometric FFM exponent on V1 and V2) | `fixed(1)` | Supplement p. 3 (`V1 = theta5 * (FFM/57.2)`, `V2 = theta6 * (FFM/57.2)`) |
+| `cov_ffm_q` (allometric FFM exponent on Q) | `fixed(0.75)` | Supplement p. 2 (`Q = theta4 * (FFM/57.2)^0.75`) |
+| `cov_ffm_vc_vp` (allometric FFM exponent on V1 and V2) | `fixed(1)` | Supplement p. 3 (`V1 = theta5 * (FFM/57.2)`, `V2 = theta6 * (FFM/57.2)`) |
 | `etalcl` (IIV on CL) | `log(0.310^2 + 1) = 0.09176` (31.0% CV; shrinkage 8.7%) | Supplement Table I (Final model), p. 4 |
 | `etalvc` (IIV on V1) | `log(0.352^2 + 1) = 0.11681` (35.2% CV; shrinkage 26.1%) | Supplement Table I (Final model), p. 4 |
 | `etalvp` (IIV on V2) | `log(0.978^2 + 1) = 0.67115` (97.8% CV; shrinkage 32.5%) | Supplement Table I (Final model), p. 4 |
 | `addSd` (additive residual SD) | `2.07` mg/L (shrinkage 19.4%; 95% CI 1.70-2.44) | Supplement Table I (Final model), p. 4 |
 | `propSd` (proportional residual SD) | `0.167` (16.7%; shrinkage 13.1%; 95% CI 14.7-18.4%) | Supplement Table I (Final model), p. 4 |
-| `cl` covariate equation | `exp(lcl + etalcl) * (1 + e_crcl_cl * (CRCL - 104)) * e_dis_neutropenia_cl^DIS_NEUTROPENIA` | Supplement p. 2 (see Assumptions and deviations for printed `+` typo) |
+| `cl` covariate equation | `exp(lcl + etalcl) * (1 + cov_crcl_cl * (CRCL - 104)) * cov_dis_neutropenia_cl^DIS_NEUTROPENIA` | Supplement p. 2 (see Assumptions and deviations for printed `+` typo) |
 | `q`, `vc`, `vp` allometric equations | `exp(lq) * (FFM/57.2)^0.75`, `exp(lvc + etalvc) * (FFM/57.2)`, `exp(lvp + etalvp) * (FFM/57.2)` | Supplement pp. 2-3; Methods p. 923 (FFM ref 57.2 kg = 70 kg, 1.80 m male) |
 | Rate constants and two-compartment ODEs | `kel = cl/vc`, `k12 = q/vc`, `k21 = q/vp` | Supplement p. 2 (`k10 = CL/V1`, `k12 = Q/V1`, `k21 = Q/V2`) |
 

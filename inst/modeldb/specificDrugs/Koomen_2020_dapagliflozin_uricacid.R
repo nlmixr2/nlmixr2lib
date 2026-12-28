@@ -43,7 +43,7 @@ Koomen_2020_dapagliflozin_uricacid <- function() {
       units = "mg/dL",
       type = "continuous",
       reference_category = NULL,
-      notes = "Baseline multiplied by 1 + (CREAT / 1.5)^e_creat_rbase (Supplement 6 code). A value of 0 (missing in the source data) sets COVBASE = 1, i.e. a factor of 2, as coded. Cohort mean 0.9 (SD 0.2) mg/dL.",
+      notes = "Baseline multiplied by 1 + (CREAT / 1.5)^cov_creat_rbase (Supplement 6 code). A value of 0 (missing in the source data) sets COVBASE = 1, i.e. a factor of 2, as coded. Cohort mean 0.9 (SD 0.2) mg/dL.",
       source_name = "Creat"
     ),
     WT = list(
@@ -51,7 +51,7 @@ Koomen_2020_dapagliflozin_uricacid <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Baseline multiplied by 1 + (WT / 70)^e_wt_rbase (Supplement 6 code). A value of 0 (missing in the source data) sets COVBASE2 = 1, i.e. a factor of 2, as coded.",
+      notes = "Baseline multiplied by 1 + (WT / 70)^cov_wt_rbase (Supplement 6 code). A value of 0 (missing in the source data) sets COVBASE2 = 1, i.e. a factor of 2, as coded.",
       source_name = "BW"
     )
   )
@@ -75,8 +75,8 @@ Koomen_2020_dapagliflozin_uricacid <- function() {
   ini({
     lrbase <- log(1.56); label("Baseline serum uric acid before the creatinine and weight factors (mg/dL)") # Supplemental Table 6 theta1 = 1.56 (RSE 0.72%); BASE = THETA(1)*EXP(ETA(1))
     slope_drug <- 0.95; label("Fall in serum uric acid per unit of log(AUC_DAPA/1000 + 1) (mg/dL)") # Supplemental Table 6 theta2 = 0.95 (RSE 6.12%); EMAX = THETA(2), DRUG = EMAX*LOG(AUC+1)
-    e_creat_rbase <- 1.04; label("Power exponent of CREAT/1.5 in the creatinine factor on the baseline (unitless)") # Supplemental Table 6 theta3 = 1.04 (RSE 2.49%); COVBASE = (Creat/1.5)**THETA(3)
-    e_wt_rbase <- 0.50; label("Power exponent of WT/70 in the weight factor on the baseline (unitless)") # Supplemental Table 6 theta4 = 0.50 (RSE 4.65%); COVBASE2 = (BW/70)**THETA(4)
+    cov_creat_rbase <- 1.04; label("Power exponent of CREAT/1.5 in the creatinine factor on the baseline (unitless)") # Supplemental Table 6 theta3 = 1.04 (RSE 2.49%); COVBASE = (Creat/1.5)**THETA(3)
+    cov_wt_rbase <- 0.50; label("Power exponent of WT/70 in the weight factor on the baseline (unitless)") # Supplemental Table 6 theta4 = 0.50 (RSE 4.65%); COVBASE2 = (BW/70)**THETA(4)
 
     etalrbase ~ 0.0432 # Supplemental Table 6 Omega(1,1) = 0.0432 (CV 21%), exponential
     # The Supplement 6 code writes EMAX = THETA(2) + ETA(2), but Supplemental
@@ -92,11 +92,11 @@ Koomen_2020_dapagliflozin_uricacid <- function() {
 
     cov_creat <- 1
     if (CREAT > 0) {
-      cov_creat <- (CREAT / 1.5)^e_creat_rbase
+      cov_creat <- (CREAT / 1.5)^cov_creat_rbase
     }
     cov_wt <- 1
     if (WT > 0) {
-      cov_wt <- (WT / 70)^e_wt_rbase
+      cov_wt <- (WT / 70)^cov_wt_rbase
     }
     # Supplement 6: BASELINE = BASE * (1 + COVBASE) * (1 + COVBASE2)
     baseline <- exp(lrbase + etalrbase) * (1 + cov_creat) * (1 + cov_wt)

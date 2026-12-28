@@ -61,8 +61,8 @@ Hennig_2008_tobramycin <- function() {
     lvp    <- log(1.32);   label("Peripheral volume of distribution for a 70 kg patient (L)")  # Hennig 2008 Table 2 (Covariate model)
 
     # Allometric exponents (Hennig 2008 Table 2 footnote: fixed)
-    e_wt_cl_q  <- fixed(0.75); label("Allometric (WT) exponent on CL and Q (unitless)")  # Hennig 2008 Table 2 footnote
-    e_wt_vc_vp <- fixed(1.00); label("Allometric (WT) exponent on Vc and Vper (unitless)")  # Hennig 2008 Table 2 footnote
+    cov_wt_cl_q  <- fixed(0.75); label("Allometric (WT) exponent on CL and Q (unitless)")  # Hennig 2008 Table 2 footnote
+    cov_wt_vc_vp <- fixed(1.00); label("Allometric (WT) exponent on Vc and Vper (unitless)")  # Hennig 2008 Table 2 footnote
 
     # Dose-record adjustments
     ltlag <- log(0.40);   label("Lag between infusion hang time and drug entry into vein (h)")  # Hennig 2008 Table 2 (tlag, Covariate model)
@@ -94,10 +94,10 @@ Hennig_2008_tobramycin <- function() {
   model({
     # Allometric scaling on every PK parameter (reference 70 kg);
     # WT enters as a continuous, optionally time-varying covariate.
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    q  <- exp(lq)           * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    q  <- exp(lq)           * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp
 
     kel <- cl / vc
     k12 <- q  / vc

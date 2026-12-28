@@ -235,13 +235,13 @@ Yamaguchi_2024_ensitrelvir_highEC50 <- function() {
     label("Apparent intercompartmental clearance Q/F (L/h)") # Table S2: Q/F = 0.539 /h (fixed)
     lvp <- fixed(log(2.50))
     label("Apparent peripheral volume Vp/F (L)") # Table S2: Vp/F = 2.50 L (fixed)
-    e_fed_ka <- fixed(0.594)
+    cov_fed_ka <- fixed(0.594)
     label("Fed-state multiplicative factor on ka; power-form base (unitless)") # Table S2: effect of food on Ka = 0.594 (fixed)
-    e_form_tablet_ka <- fixed(0.362)
+    cov_form_tablet_ka <- fixed(0.362)
     label("Tablet-formulation multiplicative factor on ka; power-form base (unitless)") # Table S2: effect of formulation on Ka = 0.362 (fixed)
-    e_wt_cl <- fixed(0.521)
+    cov_wt_cl <- fixed(0.521)
     label("Body-weight power exponent on CL/F (unitless)") # Table S2: effect of body weight on CL/F = 0.521 (fixed)
-    e_wt_vc <- fixed(1.04)
+    cov_wt_vc <- fixed(1.04)
     label("Body-weight power exponent on Vc/F (unitless)") # Table S2: effect of body weight on Vc/F = 1.04 (fixed)
 
     # ---- Viral-dynamic model (Ref 17, Table S1; all FIXED) ----
@@ -306,9 +306,9 @@ Yamaguchi_2024_ensitrelvir_highEC50 <- function() {
 
   model({
     # ---- Ensitrelvir PK (per-day axis; x24 converts the per-hour THETAs) ----
-    ka <- (exp(lka + etalka) * e_fed_ka^FED * e_form_tablet_ka^FORM_TABLET) * 24
-    cl <- exp(lcl + etalcl) * (WT / 62.6)^e_wt_cl * 24
-    vc <- exp(lvc + etalvc) * (WT / 62.6)^e_wt_vc
+    ka <- (exp(lka + etalka) * cov_fed_ka^FED * cov_form_tablet_ka^FORM_TABLET) * 24
+    cl <- exp(lcl + etalcl) * (WT / 62.6)^cov_wt_cl * 24
+    vc <- exp(lvc + etalvc) * (WT / 62.6)^cov_wt_vc
     q <- exp(lq) * 24
     vp <- exp(lvp)
     kel <- cl / vc

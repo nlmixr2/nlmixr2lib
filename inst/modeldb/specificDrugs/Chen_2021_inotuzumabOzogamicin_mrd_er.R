@@ -6,10 +6,10 @@ Chen_2021_inotuzumabOzogamicin_mrd_er <- function() {
     "CD22-positive B-cell acute lymphoblastic leukemia (ALL) treated with ",
     "inotuzumab ozogamicin (InO) (Chen 2021, n = 228 pooled from phase I/II ",
     "Study 1010 and phase III INO-VATE). The probability of MRD-negativity is ",
-    "expit(logit_ref + e_tum_cytogenetic_complex_t411_logit * ",
-    "TUM_CYTOGENETIC_COMPLEX_T411 + e_tum_cytogenetic_missing_logit * ",
-    "TUM_CYTOGENETIC_MISSING + e_cav_logit * log(CAV) + ",
-    "e_blast_cd22_pct_logit * BLAST_CD22_PCT), where CAV is the individual ",
+    "expit(logit_ref + cov_tum_cytogenetic_complex_t411_logit * ",
+    "TUM_CYTOGENETIC_COMPLEX_T411 + cov_tum_cytogenetic_missing_logit * ",
+    "TUM_CYTOGENETIC_MISSING + cov_cav_logit * log(CAV) + ",
+    "cov_blast_cd22_pct_logit * BLAST_CD22_PCT), where CAV is the individual ",
     "average InO plasma concentration (cAUC / timeframe up to the time of ",
     "event or end of treatment, in ng/mL) derived from the upstream Garrett ",
     "2019 population PK model (modellib('Garrett_2019_inotuzumab')), ",
@@ -184,10 +184,10 @@ Chen_2021_inotuzumabOzogamicin_mrd_er <- function() {
     # -0.3366, confirmed by OR upper CI exp(-0.3366) = 0.7142).
     # ==================================================================
     logit_ref                            <- -14.104 ; label("Logit of MRD-negativity at Cavg = 1 ng/mL, 0% CD22+ blasts, reference cytogenetics (unitless)") # Chen 2021 Table 3, MRD ER model, Intercept = -14.104 (P < 0.0001)
-    e_tum_cytogenetic_complex_t411_logit <-  -1.184 ; label("Log-odds shift of MRD-negativity for complex or t(4;11) cytogenetics vs reference (unitless)")  # Chen 2021 Table 3, MRD ER model, 'Baseline cytogenetics' (BCYTOC1) = -1.184 (OR 0.306, P = 0.0067)
-    e_tum_cytogenetic_missing_logit      <-  -0.600 ; label("Log-odds shift of MRD-negativity for missing or <20-metaphase cytogenetics vs reference (unitless)") # Chen 2021 Table 3, MRD ER model, 'Baseline cytogenetics (missing/unknown)' (BCYTOC2) = -0.600 (OR 0.549, P = 0.2191)
-    e_cav_logit                          <-   2.325 ; label("Log-odds of MRD-negativity per unit increase in natural-log InO Cavg (unitless)")                 # Chen 2021 Table 3, MRD ER model, 'Log(Cavg), ng/mL' = 2.325 (OR 10.222, P < 0.0001)
-    e_blast_cd22_pct_logit               <-   0.066 ; label("Log-odds of MRD-negativity per 1 percentage-point increase in baseline CD22-positive blasts (unitless)") # Chen 2021 Table 3, MRD ER model, 'Baseline CD22+, %' = 0.066 (OR 1.069, P = 0.0001)
+    cov_tum_cytogenetic_complex_t411_logit <-  -1.184 ; label("Log-odds shift of MRD-negativity for complex or t(4;11) cytogenetics vs reference (unitless)")  # Chen 2021 Table 3, MRD ER model, 'Baseline cytogenetics' (BCYTOC1) = -1.184 (OR 0.306, P = 0.0067)
+    cov_tum_cytogenetic_missing_logit      <-  -0.600 ; label("Log-odds shift of MRD-negativity for missing or <20-metaphase cytogenetics vs reference (unitless)") # Chen 2021 Table 3, MRD ER model, 'Baseline cytogenetics (missing/unknown)' (BCYTOC2) = -0.600 (OR 0.549, P = 0.2191)
+    cov_cav_logit                          <-   2.325 ; label("Log-odds of MRD-negativity per unit increase in natural-log InO Cavg (unitless)")                 # Chen 2021 Table 3, MRD ER model, 'Log(Cavg), ng/mL' = 2.325 (OR 10.222, P < 0.0001)
+    cov_blast_cd22_pct_logit               <-   0.066 ; label("Log-odds of MRD-negativity per 1 percentage-point increase in baseline CD22-positive blasts (unitless)") # Chen 2021 Table 3, MRD ER model, 'Baseline CD22+, %' = 0.066 (OR 1.069, P = 0.0001)
 
     # ==================================================================
     # Source likelihood is Bernoulli (no residual variance estimated).
@@ -200,10 +200,10 @@ Chen_2021_inotuzumabOzogamicin_mrd_er <- function() {
     # Linear predictor (Chen 2021 Table 3; duplicate line in p. 186 prose
     # equation omitted as confirmed by Table 3 and Figures 1b and 1d).
     logit_mrd_negative <- logit_ref +
-      e_tum_cytogenetic_complex_t411_logit * TUM_CYTOGENETIC_COMPLEX_T411 +
-      e_tum_cytogenetic_missing_logit * TUM_CYTOGENETIC_MISSING +
-      e_cav_logit * log(CAV) +
-      e_blast_cd22_pct_logit * BLAST_CD22_PCT
+      cov_tum_cytogenetic_complex_t411_logit * TUM_CYTOGENETIC_COMPLEX_T411 +
+      cov_tum_cytogenetic_missing_logit * TUM_CYTOGENETIC_MISSING +
+      cov_cav_logit * log(CAV) +
+      cov_blast_cd22_pct_logit * BLAST_CD22_PCT
 
     prob_mrd_negative <- expit(logit_mrd_negative)
 

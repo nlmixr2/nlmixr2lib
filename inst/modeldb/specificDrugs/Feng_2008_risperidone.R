@@ -202,7 +202,7 @@ Feng_2008_risperidone <- function() {
     # age effect with exponent -0.378 is the only retained
     # subject-level covariate effect.
     lclm <- log(8.83); label("Apparent clearance of 9-OH-risperidone CLM/F at reference age 45 (L/h)")  # Feng 2008 Table 3: CLM = 8.83 L/h (SE 42.6%)
-    e_age_clm <- -0.378; label("Power exponent for age on CLM/F; Methods Eq. P_TV = P1*(R/R_ref)^P2 (unitless)")  # Feng 2008 Table 3: Age on CLM = -0.378 (SE 34.7%)
+    cov_age_clm <- -0.378; label("Power exponent for age on CLM/F; Methods Eq. P_TV = P1*(R/R_ref)^P2 (unitless)")  # Feng 2008 Table 3: Age on CLM = -0.378 (SE 34.7%)
 
     # Subpopulation-specific fraction of risperidone metabolized to
     # 9-OH-risperidone. KF in IM is fixed at 1 per Table 3 (SE 'NA')
@@ -266,7 +266,7 @@ Feng_2008_risperidone <- function() {
     # reported in Table 3 for CLM/F so this is deterministic for a
     # given AGE. The Methods covariate-model form P_TV = P1 * (R /
     # R_ref)^P2 with R_ref = 45 years (nominal median).
-    clm <- exp(lclm) * (AGE / 45)^e_age_clm
+    clm <- exp(lclm) * (AGE / 45)^cov_age_clm
 
     # Shared apparent volume of distribution. The metabolite Vd is
     # constrained to equal the parent Vd per the Results 'Base model'

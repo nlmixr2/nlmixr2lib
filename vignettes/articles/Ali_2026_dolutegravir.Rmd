@@ -70,9 +70,9 @@ blocks of the Data S1 control streams, which carry the final estimates.
 | `ltlag` (fixed) | log(0.263) h | Table 2 'Tlag 0.263, fixed'; Data S1 plasma THETA(4) FIX |
 | `lcl` | log(1.38) L/h | Table 2 CL/F 1.38 (RSE 8.3%); Data S1 plasma THETA(1) |
 | `lvc` | log(30.8) L | Table 2 V/F 30.8 (RSE 15.7%); Data S1 plasma THETA(2) |
-| `e_wt_cl` (fixed) | 0.75 | Table 2 footnote; Data S1 `(WT/70)**0.75` |
-| `e_wt_vc` (fixed) | 1 | Table 2 footnote; Data S1 `THETA(2)*(WT/70)` |
-| `e_smoke_cl` | 0.625 | Table 2 Smoking 0.625 (RSE 47.2%), '62.5% higher clearance'; Data S1 plasma THETA(7) |
+| `cov_wt_cl` (fixed) | 0.75 | Table 2 footnote; Data S1 `(WT/70)**0.75` |
+| `cov_wt_vc` (fixed) | 1 | Table 2 footnote; Data S1 `THETA(2)*(WT/70)` |
+| `cov_smoke_cl` | 0.625 | Table 2 Smoking 0.625 (RSE 47.2%), '62.5% higher clearance'; Data S1 plasma THETA(7) |
 | `lke0` | log(0.38) 1/h | Table 2 KE0 0.38 (RSE 30.8%); Data S1 CSF THETA(4) |
 | `lkp_csf` | log(0.00146) | Data S1 CSF THETA(3) 0.00146; Table 2 PPC 0.0015 (rounded; 95% CI 0.00124-0.00168) |
 | `etalcl` | 0.151 | Table 2 'BSV CL 0.151 (38.9)'; Data S1 plasma `$OMEGA 0.151` |

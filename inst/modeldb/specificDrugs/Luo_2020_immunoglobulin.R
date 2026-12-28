@@ -62,8 +62,8 @@ Luo_2020_immunoglobulin <- function() {
 
     # Allometric exponents, both estimated (van der Zeeuw 2026 sections
     # 3.2.1.3 and 3.2.1.4 list this model among those with estimated exponents).
-    e_wt_cl <- 0.881; label("Allometric exponent on CL (unitless)")                     # van der Zeeuw 2026 Table 4: (BW/58.7)^0.881
-    e_wt_vc <- 0.501; label("Allometric exponent on Vc (unitless)")                     # van der Zeeuw 2026 Table 4: (BW/58.7)^0.501
+    cov_wt_cl <- 0.881; label("Allometric exponent on CL (unitless)")                     # van der Zeeuw 2026 Table 4: (BW/58.7)^0.881
+    cov_wt_vc <- 0.501; label("Allometric exponent on Vc (unitless)")                     # van der Zeeuw 2026 Table 4: (BW/58.7)^0.501
 
     # Endogenous IgG. van der Zeeuw 2026 section 3.2.1.6: 'In several studies,
     # the endogenous IgG concentration was fixed to 4 g/L [40, 41, 44, 54]' --
@@ -88,8 +88,8 @@ Luo_2020_immunoglobulin <- function() {
     propSd <- fixed(0); label("Proportional residual error; ZERO - not transcribable from source (fraction)")  # van der Zeeuw 2026 Table 4: Prop = 'Unclear' (footnote b)
   })
   model({
-    cl     <- exp(lcl     + etalcl)     * (WT / 58.7)^e_wt_cl
-    vc     <- exp(lvc     + etalvc)     * (WT / 58.7)^e_wt_vc
+    cl     <- exp(lcl     + etalcl)     * (WT / 58.7)^cov_wt_cl
+    vc     <- exp(lvc     + etalvc)     * (WT / 58.7)^cov_wt_vc
     q      <- exp(lq      + etalq)
     vp     <- exp(lvp     + etalvp)
     ka     <- exp(lka     + etalka)

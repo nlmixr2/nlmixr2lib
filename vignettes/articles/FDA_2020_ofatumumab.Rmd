@@ -533,7 +533,7 @@ as.data.frame(nca_w8$result) |>
   model in Monolix (version 2018R1). Following Monolix's standard bounded
   `(0, 1)` parameterization for bioavailability and the sponsor's subsequent
   publication (`Yu_2022_ofatumumab.R`), `F` is encoded as logit-normal:
-  `fdepot = expit(logitfdepot + etalogitfdepot + e_sexf_fdepot * SEXF)`. An
+  `fdepot = expit(logitfdepot + etalogitfdepot + cov_sexf_fdepot * SEXF)`. An
   alternative log-normal encoding (`0.358 * exp(eta + beta * SEXF)`) shifts
   typical female bioavailability by ~5% (`0.308` vs `0.324`) and produces
   steady-state `AUCss` values that are slightly further from Table 3-1 at 70 kg

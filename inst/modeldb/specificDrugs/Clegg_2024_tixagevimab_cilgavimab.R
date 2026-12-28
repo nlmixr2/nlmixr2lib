@@ -155,10 +155,10 @@ Clegg_2024_tixagevimab_cilgavimab <- function() {
     # (supplementary Table S2: 'with fixed allometric exponents (0.75 for rates
     # and 1.0 for volumes)'); reported without RSE or CI in Table 1 and flagged
     # (FIX) in supplementary Table S3. Reference weight 70 kg.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)")   # Clegg 2024 Table S3, beta_CL(BWT)
-    e_wt_vc <- fixed(1);    label("Allometric exponent of body weight on Vc (unitless)")   # Clegg 2024 Table S3, beta_Vc(BWT)
-    e_wt_q  <- fixed(0.75); label("Allometric exponent of body weight on Q (unitless)")    # Clegg 2024 Table S3, beta_Q(BWT)
-    e_wt_vp <- fixed(1);    label("Allometric exponent of body weight on Vp (unitless)")   # Clegg 2024 Table S3, beta_Vp(BWT)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)")   # Clegg 2024 Table S3, beta_CL(BWT)
+    cov_wt_vc <- fixed(1);    label("Allometric exponent of body weight on Vc (unitless)")   # Clegg 2024 Table S3, beta_Vc(BWT)
+    cov_wt_q  <- fixed(0.75); label("Allometric exponent of body weight on Q (unitless)")    # Clegg 2024 Table S3, beta_Q(BWT)
+    cov_wt_vp <- fixed(1);    label("Allometric exponent of body weight on Vp (unitless)")   # Clegg 2024 Table S3, beta_Vp(BWT)
 
     # Categorical covariate effects. Clegg 2024 Materials and Methods
     # ('Population PK model development'): "As log-transformed serum
@@ -167,13 +167,13 @@ Clegg_2024_tixagevimab_cilgavimab <- function() {
     # respective parameter." Every coefficient below is therefore a log-scale
     # additive shift, and exp(coefficient) - 1 reproduces the percentage
     # changes quoted in the Results.
-    e_sexf_ka          <-  0.543; label("Log-scale effect of male sex on ka, applied to (1 - SEXF) (unitless)") # Clegg 2024 Table 1, beta_ka(SEXM_1)
-    e_age_ka           <- -0.325; label("Log-scale effect of age > 65 years on ka (unitless)")                  # Clegg 2024 Table 1, beta_ka(AGECAT_1)
-    e_bmi_ka           <- -0.254; label("Log-scale effect of BMI >= 30 kg/m2 on ka (unitless)")                 # Clegg 2024 Table 1, beta_ka(BMICAT_1)
-    e_dis_diab_ka      <- -0.318; label("Log-scale effect of diabetes on ka (unitless)")                        # Clegg 2024 Table 1, beta_ka(DIAB_1)
-    e_dis_diab_cl      <-  0.198; label("Log-scale effect of diabetes on CL (unitless)")                        # Clegg 2024 Table 1, beta_CL(DIAB_1)
-    e_race_black_vc    <- -0.251; label("Log-scale effect of Black race on Vc (unitless)")                      # Clegg 2024 Table 1, beta_Vc(RACEB_1)
-    e_injsite_thigh_fdepot <- 0.416; label("Log-scale effect of thigh (versus gluteal) intramuscular injection on bioavailability (unitless)") # Clegg 2024 Table 1, beta_FIM(ACTIV2_1)
+    cov_sexf_ka          <-  0.543; label("Log-scale effect of male sex on ka, applied to (1 - SEXF) (unitless)") # Clegg 2024 Table 1, beta_ka(SEXM_1)
+    cov_age_ka           <- -0.325; label("Log-scale effect of age > 65 years on ka (unitless)")                  # Clegg 2024 Table 1, beta_ka(AGECAT_1)
+    cov_bmi_ka           <- -0.254; label("Log-scale effect of BMI >= 30 kg/m2 on ka (unitless)")                 # Clegg 2024 Table 1, beta_ka(BMICAT_1)
+    cov_dis_diab_ka      <- -0.318; label("Log-scale effect of diabetes on ka (unitless)")                        # Clegg 2024 Table 1, beta_ka(DIAB_1)
+    cov_dis_diab_cl      <-  0.198; label("Log-scale effect of diabetes on CL (unitless)")                        # Clegg 2024 Table 1, beta_CL(DIAB_1)
+    cov_race_black_vc    <- -0.251; label("Log-scale effect of Black race on Vc (unitless)")                      # Clegg 2024 Table 1, beta_Vc(RACEB_1)
+    cov_injsite_thigh_fdepot <- 0.416; label("Log-scale effect of thigh (versus gluteal) intramuscular injection on bioavailability (unitless)") # Clegg 2024 Table 1, beta_FIM(ACTIV2_1)
 
     # Inter-individual variability. Table 1 and supplementary Table S3 report
     # log-normal IIV as %CV, converted here with omega^2 = log(1 + CV^2):
@@ -218,18 +218,18 @@ Clegg_2024_tixagevimab_cilgavimab <- function() {
     #    log-transformed parameter (Materials and Methods), and body weight
     #    enters as a power function normalised to 70 kg.
     ka <- exp(lka + etalka +
-                e_sexf_ka * sexm +
-                e_age_ka * agecat +
-                e_bmi_ka * bmicat +
-                e_dis_diab_ka * DIS_DIAB)
-    cl <- exp(lcl + etalcl + e_dis_diab_cl * DIS_DIAB) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc + e_race_black_vc * RACE_BLACK) * (WT / 70)^e_wt_vc
-    q  <- exp(lq) * (WT / 70)^e_wt_q
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vp
+                cov_sexf_ka * sexm +
+                cov_age_ka * agecat +
+                cov_bmi_ka * bmicat +
+                cov_dis_diab_ka * DIS_DIAB)
+    cl <- exp(lcl + etalcl + cov_dis_diab_cl * DIS_DIAB) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc + cov_race_black_vc * RACE_BLACK) * (WT / 70)^cov_wt_vc
+    q  <- exp(lq) * (WT / 70)^cov_wt_q
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vp
 
     # Absolute intramuscular bioavailability; the thigh effect is log-additive
     # like every other covariate in this model.
-    fdepot <- exp(lfdepot + e_injsite_thigh_fdepot * INJSITE_THIGH)
+    fdepot <- exp(lfdepot + cov_injsite_thigh_fdepot * INJSITE_THIGH)
 
     # 3. Micro-constants
     kel <- cl / vc

@@ -74,8 +74,8 @@ Qin_2026_onradivir <- function() {
     lka <- log(1.06); label("First-order absorption rate constant (1/h)") # Qin 2026 Table 2: Ka = 1.06 1/h (RSE 20.8%)
 
     # Allometric exponents, fixed
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent on (WT/33.03) shared by CL/F and Q/F (unitless)") # Qin 2026 Table 2: 'WT for CL and Q' = 0.75 FIX
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent on (WT/33.03) shared by V2/F and V3/F (unitless)") # Qin 2026 Table 2: 'WT for V2 and V3' = 1 FIX
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent on (WT/33.03) shared by CL/F and Q/F (unitless)") # Qin 2026 Table 2: 'WT for CL and Q' = 0.75 FIX
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent on (WT/33.03) shared by V2/F and V3/F (unitless)") # Qin 2026 Table 2: 'WT for V2 and V3' = 1 FIX
 
     # Inter-individual variability (exponential). Table 2 prints CV%;
     # omega^2 = log(1 + CV^2), see the vignette for the scale check.
@@ -88,10 +88,10 @@ Qin_2026_onradivir <- function() {
   })
 
   model({
-    cl <- exp(lcl + etalcl) * (WT / 33.03)^e_wt_cl_q
-    vc <- exp(lvc + etalvc) * (WT / 33.03)^e_wt_vc_vp
-    q <- exp(lq) * (WT / 33.03)^e_wt_cl_q
-    vp <- exp(lvp) * (WT / 33.03)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 33.03)^cov_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 33.03)^cov_wt_vc_vp
+    q <- exp(lq) * (WT / 33.03)^cov_wt_cl_q
+    vp <- exp(lvp) * (WT / 33.03)^cov_wt_vc_vp
     ka <- exp(lka)
 
     kel <- cl / vc

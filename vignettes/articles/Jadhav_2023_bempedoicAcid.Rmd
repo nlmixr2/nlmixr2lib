@@ -76,19 +76,19 @@ metadata (`readModelDb("Jadhav_2023_bempedoicAcid")()$population`).
 | `lk12` (K23) | 0.184 1/h | Table 2 |
 | `lk21` (K32) | 0.156 1/h | Table 2 |
 | `lfdepot` (F1, FIXED) | 1 | Figure 1 caption |
-| `e_fed_ka` (food on Ka) | -0.777 | Table 2 |
-| `e_sexf_cl` | -0.127 | Table 2, Covariates of CL/F |
-| `e_wt_cl` | 0.61 | Table 2, Covariates of CL/F |
-| `e_race_black_cl` | -0.143 | Table 2, Covariates of CL/F |
-| `e_dis_hyperlip_cl` | -0.0945 | Table 2, Covariates of CL/F |
-| `e_dis_diab_cl` | -0.177 | Table 2, Covariates of CL/F |
-| `e_crcl_cl` (eGFR) | 0.574 | Table 2, Covariates of CL/F |
-| `e_conmed_eze_cl` | -0.0934 | Table 2, Covariates of CL/F |
-| `e_sexf_vc` | -0.0895 | Table 2, Covariates of Vc/F |
-| `e_age_vc` | 0.743 | Table 2, Covariates of Vc/F |
-| `e_wt_vc` | 0.94 | Table 2, Covariates of Vc/F |
-| `e_conmed_simvastatin_vc` | -0.154 | Table 2, Covariates of Vc/F |
-| `e_conmed_atorvastatin_fdepot` | 0.142 | Table 2, Covariates of F1 (footnote b) |
+| `cov_fed_ka` (food on Ka) | -0.777 | Table 2 |
+| `cov_sexf_cl` | -0.127 | Table 2, Covariates of CL/F |
+| `cov_wt_cl` | 0.61 | Table 2, Covariates of CL/F |
+| `cov_race_black_cl` | -0.143 | Table 2, Covariates of CL/F |
+| `cov_dis_hyperlip_cl` | -0.0945 | Table 2, Covariates of CL/F |
+| `cov_dis_diab_cl` | -0.177 | Table 2, Covariates of CL/F |
+| `cov_crcl_cl` (eGFR) | 0.574 | Table 2, Covariates of CL/F |
+| `cov_conmed_eze_cl` | -0.0934 | Table 2, Covariates of CL/F |
+| `cov_sexf_vc` | -0.0895 | Table 2, Covariates of Vc/F |
+| `cov_age_vc` | 0.743 | Table 2, Covariates of Vc/F |
+| `cov_wt_vc` | 0.94 | Table 2, Covariates of Vc/F |
+| `cov_conmed_simvastatin_vc` | -0.154 | Table 2, Covariates of Vc/F |
+| `cov_conmed_atorvastatin_fdepot` | 0.142 | Table 2, Covariates of F1 (footnote b) |
 | `propSd_Cc_intensive` | 31.9% | Table 2, Residual error |
 | `propSd_Cc_sparse` | 54.3% | Table 2, Residual error |
 | `etalcl` | 29.7 %CV | Table 2, IIV |
@@ -105,21 +105,21 @@ metadata (`readModelDb("Jadhav_2023_bempedoicAcid")()$population`).
 | `lic50` (IC50) | 3.17 ug/mL | Table 3 |
 | `lrbase` (baseline LDL-C) | 143 mg/dL | Table 3 |
 | `lkout` (= 1 / TURN) | TURN = 85.8 h | Table 3 |
-| `e_conmed_eze_imax` | 0.190 | Table 3, Covariates of Imax |
-| `e_conmed_statin_li_imax` | -0.238 | Table 3, Covariates of Imax |
-| `e_conmed_statin_mi_imax` | -0.302 | Table 3, Covariates of Imax |
-| `e_conmed_statin_hi_imax` | -0.424 | Table 3, Covariates of Imax |
-| `e_sexf_imax` | 0.203 | Table 3, Covariates of Imax |
-| `e_wt_imax` | 0.544 | Table 3, Covariates of Imax |
-| `e_race_black_imax` | -0.240 | Table 3, Covariates of Imax |
-| `e_prior_statin_imax` | -0.373 | Table 3, Covariates of Imax |
-| `e_conmed_statin_li_rbase` | -0.159 | Table 3, Covariates of baseline LDL-C |
-| `e_conmed_statin_mi_rbase` | -0.268 | Table 3, Covariates of baseline LDL-C |
-| `e_conmed_statin_hi_rbase` | -0.293 | Table 3, Covariates of baseline LDL-C |
-| `e_dis_hefh_rbase` | 0.0671 | Table 3, Covariates of baseline LDL-C |
-| `e_dis_diab_rbase` | -0.0661 | Table 3, Covariates of baseline LDL-C |
-| `e_prior_eze_rbase` | -0.0596 | Table 3, Covariates of baseline LDL-C |
-| `e_prior_statin_rbase` | -0.296 | Table 3, Covariates of baseline LDL-C |
+| `cov_conmed_eze_imax` | 0.190 | Table 3, Covariates of Imax |
+| `cov_conmed_statin_li_imax` | -0.238 | Table 3, Covariates of Imax |
+| `cov_conmed_statin_mi_imax` | -0.302 | Table 3, Covariates of Imax |
+| `cov_conmed_statin_hi_imax` | -0.424 | Table 3, Covariates of Imax |
+| `cov_sexf_imax` | 0.203 | Table 3, Covariates of Imax |
+| `cov_wt_imax` | 0.544 | Table 3, Covariates of Imax |
+| `cov_race_black_imax` | -0.240 | Table 3, Covariates of Imax |
+| `cov_prior_statin_imax` | -0.373 | Table 3, Covariates of Imax |
+| `cov_conmed_statin_li_rbase` | -0.159 | Table 3, Covariates of baseline LDL-C |
+| `cov_conmed_statin_mi_rbase` | -0.268 | Table 3, Covariates of baseline LDL-C |
+| `cov_conmed_statin_hi_rbase` | -0.293 | Table 3, Covariates of baseline LDL-C |
+| `cov_dis_hefh_rbase` | 0.0671 | Table 3, Covariates of baseline LDL-C |
+| `cov_dis_diab_rbase` | -0.0661 | Table 3, Covariates of baseline LDL-C |
+| `cov_prior_eze_rbase` | -0.0596 | Table 3, Covariates of baseline LDL-C |
+| `cov_prior_statin_rbase` | -0.296 | Table 3, Covariates of baseline LDL-C |
 | `propSd_LDL` | 15.3% | Table 3, Residual error |
 | `addSd_LDL` | 3.94 mg/dL | Table 3, Residual error (printed as "g/dL"; see Errata) |
 | `etalimax` | 43.1 %CV | Table 3, IIV |

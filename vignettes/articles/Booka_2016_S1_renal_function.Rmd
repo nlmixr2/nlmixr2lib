@@ -76,14 +76,14 @@ Table S1, which reproduce those percentages exactly (e.g. 5-FU CL/F:
 | 5-FU | `cl = (21.9 + 0.375 x CRCL) x BSA` | n/a | Table 2; Eq. 1; Table S1 'CL/F (L/h/m2) = THETA(1) + THETA(2) x CLcr' |
 | 5-FU | `lka` | log(0.551) 1/h | Table 2 / Table S1 |
 | 5-FU | `lcl_nonren` | log(21.9) L/h/m^2 | Table S1 THETA(1) |
-| 5-FU | `e_crcl_cl_renal` | 0.375 L/h/m^2 per mL/min | Table S1 THETA(2) |
+| 5-FU | `cov_crcl_cl_renal` | 0.375 L/h/m^2 per mL/min | Table S1 THETA(2) |
 | 5-FU | `lvc` (x BSA) | log(362) L/m^2 | Table 2 / Table S1 |
 | 5-FU | `etalka`, `etalcl`, `etalvc` | 4.09, 0.0759, 0.768 | Table S1 omega^2 |
 | 5-FU | `expSd` | 0.379 | Table 2 residual variability 37.9% |
 | CDHP | `cl = (3.77 + 0.403 x CRCL) x BSA` | n/a | Table 2; Table S1 |
 | CDHP | `lka` | log(1.04) 1/h | Table 2 / Table S1 |
 | CDHP | `lcl_nonren` | log(3.77) L/h/m^2 | Table S1 THETA(1) |
-| CDHP | `e_crcl_cl_renal` | 0.403 L/h/m^2 per mL/min | Table S1 THETA(2) |
+| CDHP | `cov_crcl_cl_renal` | 0.403 L/h/m^2 per mL/min | Table S1 THETA(2) |
 | CDHP | `lvc` (x BSA) | log(200) L/m^2 | Table 2 / Table S1 |
 | CDHP | `etalka`, `etalcl`, `etalvc` | 2.78, 0.249, 0.624 | Table S1 omega^2 |
 | CDHP | `expSd` | 0.333 | Table 2 residual variability 33.3% |

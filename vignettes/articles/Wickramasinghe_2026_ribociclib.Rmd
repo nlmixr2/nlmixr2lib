@@ -66,9 +66,9 @@ table collects them.
 | `lka` (Ka) | log(0.52) 1/h | Table 2, theta1, final model |
 | `lvc` (Vp/F) | log(995.61) L | Table 2, theta2 |
 | `lcl_nonmet` (CLp/Fother at 175.26 cm) | log(51.38) L/h | Table 2, theta4 (Table 3 agrees) |
-| `e_ht_cl_nonmet` | 2.04 | Table 2, beta1 |
+| `cov_ht_cl_nonmet` | 2.04 | Table 2, beta1 |
 | `lcl_met` (CLpm at zero 4beta-OHC) | log(3.57) L/h | Table 2, theta5 (Table 3 lists it as theta6) |
-| `e_hydroxycholesterol_4beta_cl_met` | 11.35 L/umol | Table 2, beta2 |
+| `cov_hydroxycholesterol_4beta_cl_met` | 11.35 L/umol | Table 2, beta2 |
 | `lvc_leq803` (Vm) | log(23.39) L | Table 2, theta3 |
 | `lcl_leq803` (CLm) | log(53.14) L/h | Table 2, theta6 (Table 3 lists it as theta5) |
 | `etalka` | log(1 + 1.12^2) = 0.813 | Table 2, IIV of Ka 112% |

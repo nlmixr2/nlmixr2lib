@@ -97,17 +97,17 @@ Sidhu_1998_artemisinin <- function() {
 
     # CHILD covariate effect on log CL/F and log V/F. The pediatric typical
     # value reported as 14.4 L/h/kg (CL/F) / 37.9 L/kg (V/F) is reconstructed
-    # inside model() as (lcl_adult + e_child_cl + log(WT)) so the canonical
-    # lcl / lvc parameters carry the adult reference and the e_child_*
+    # inside model() as (lcl_adult + cov_child_cl + log(WT)) so the canonical
+    # lcl / lvc parameters carry the adult reference and the cov_child_*
     # parameters carry the adult->child log shift combined with body weight.
-    e_child_cl <- log(14.4 / 432)      ; label("CHILD log-shift on CL/F combined with log(WT) (unitless)")   # Sidhu 1998 Table 2: CL/F_children = 14.4 L/h/kg (rel. s.e. 24%); ratio 14.4/432 = 0.0333 (log = -3.402)
-    e_child_vc <- log(37.9 / 1600)     ; label("CHILD log-shift on V/F  combined with log(WT) (unitless)")   # Sidhu 1998 Table 2: V/F_children  = 37.9 L/kg   (rel. s.e. 33%); ratio 37.9/1600 = 0.02369 (log = -3.741)
+    cov_child_cl <- log(14.4 / 432)      ; label("CHILD log-shift on CL/F combined with log(WT) (unitless)")   # Sidhu 1998 Table 2: CL/F_children = 14.4 L/h/kg (rel. s.e. 24%); ratio 14.4/432 = 0.0333 (log = -3.402)
+    cov_child_vc <- log(37.9 / 1600)     ; label("CHILD log-shift on V/F  combined with log(WT) (unitless)")   # Sidhu 1998 Table 2: V/F_children  = 37.9 L/kg   (rel. s.e. 33%); ratio 37.9/1600 = 0.02369 (log = -3.741)
 
     # Systematic time-dependent decrease in oral bioavailability. The paper
     # reports a single multiplicative ratio delta_F_Day1_to_Day5 = F_Day1/F_Day5
     # = 6.9 (rel. s.e. 20%); on the log scale, F_Day5 = exp(-log(6.9)) * F_Day1.
     # Gated by the Day-5 occasion indicator oc2 inside model().
-    e_occ2_fdepot <- log(1 / 6.9)      ; label("Day-5 log shift on oral bioavailability F (unitless)")    # Sidhu 1998 Table 2: delta_F_Day1->Day5 = 6.9 (rel. s.e. 20%); log(1/6.9) = -1.932
+    cov_occ2_fdepot <- log(1 / 6.9)      ; label("Day-5 log shift on oral bioavailability F (unitless)")    # Sidhu 1998 Table 2: delta_F_Day1->Day5 = 6.9 (rel. s.e. 20%); log(1/6.9) = -1.932
 
     # Inter-individual variability (IIV). The paper reports omega CL/F = 45%,
     # omega V/F = 104%, omega ka = 576% (Table 2, with relative s.e. 44%,
@@ -167,11 +167,11 @@ Sidhu_1998_artemisinin <- function() {
 
     # Age-group-dependent typical values for log CL/F and log V/F.
     # CHILD = 0 (adult): ln_cl_typ = lcl (no WT scaling per Sidhu 1998 Results).
-    # CHILD = 1 (child): ln_cl_typ = lcl + e_child_cl + log(WT), which equals
+    # CHILD = 1 (child): ln_cl_typ = lcl + cov_child_cl + log(WT), which equals
     # log(432 * 14.4/432 * WT) = log(14.4 * WT), reproducing the paper's
     # per-kg pediatric parameterisation.
-    ln_cl_typ <- lcl + CHILD * (e_child_cl + log(WT))
-    ln_vc_typ <- lvc + CHILD * (e_child_vc + log(WT))
+    ln_cl_typ <- lcl + CHILD * (cov_child_cl + log(WT))
+    ln_vc_typ <- lvc + CHILD * (cov_child_vc + log(WT))
 
     # Individual PK parameters.
     cl  <- exp(ln_cl_typ + etalcl + iov_cl)
@@ -184,10 +184,10 @@ Sidhu_1998_artemisinin <- function() {
     d/dt(central) <-  ka * depot - kel * central
 
     # Bioavailability: anchored at exp(lfdepot) = 1 on Day 1, and
-    # exp(lfdepot + e_occ2_fdepot) = 1/6.9 on Day 5 (the systematic
+    # exp(lfdepot + cov_occ2_fdepot) = 1/6.9 on Day 5 (the systematic
     # time-dependent decrease in oral bioavailability the paper attributes
     # to autoinduction-like behaviour).
-    f(depot) <- exp(lfdepot + e_occ2_fdepot * oc2)
+    f(depot) <- exp(lfdepot + cov_occ2_fdepot * oc2)
 
     # Plasma concentration. Dose units mg, vc units L -> central/vc has
     # units of mg/L = 1000 ug/L. The multiplicative 1000 converts to the

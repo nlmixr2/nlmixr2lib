@@ -131,7 +131,7 @@ Wurthwein_2013_caspofungin <- function() {
     # CL_i = CL_typ * [1 + 0.0102 * (WT - 76)]; V1_i = V1_typ * [1 + 0.0102 * (WT - 76)].
     # Centred on the cohort median 76 kg per Table 1 ('total' column) and
     # the footnote 'a Assuming a median body weight of 76 kg' on Table 2.
-    e_wt_cl_vc <- 0.0102; label("Linear fractional change in CL and V1 per kg (1/kg)")         # Table 2, Final model: Factor body wt on CL, V1 = 0.0102 (20% RSE)
+    cov_wt_cl_vc <- 0.0102; label("Linear fractional change in CL and V1 per kg (1/kg)")         # Table 2, Final model: Factor body wt on CL, V1 = 0.0102 (20% RSE)
 
     # Inter-individual variability: CL and V1 correlated (correlation 0.802
     # at the omega scale per Table 2 final model), V2 diagonal.
@@ -176,7 +176,7 @@ Wurthwein_2013_caspofungin <- function() {
 
     # Linear body-weight effect on CL and V1 (shared fractional change
     # centred on the cohort median 76 kg). Q and V2 carry no covariate.
-    wt_effect_cl_vc <- 1 + e_wt_cl_vc * (WT - 76)
+    wt_effect_cl_vc <- 1 + cov_wt_cl_vc * (WT - 76)
 
     # Individual PK parameters. Exponential IIV (and IOV on CL) on the
     # log-scale with the linear weight effect applied multiplicatively.

@@ -105,9 +105,9 @@ covariances (rho times the product of the two omegas).
 | correlation | CL-Vp 0.637 | CL-Vc 0.684 | CL-Vc 0.651 |
 | `addSd` (ug/mL) | 3.070 | 4.881 | 1.388 |
 | `propSd` | 0.134 | 0.165 | 0.185 |
-| `e_single_cl` | -0.305 | -- | -- |
-| `e_single_q` | -1.595 | -- | -- |
-| `e_single_vp` | -1.185 | -- | -- |
+| `cov_single_cl` | -0.305 | -- | -- |
+| `cov_single_q` | -1.595 | -- | -- |
+| `cov_single_vp` | -1.185 | -- | -- |
 
 | Equation | Source |
 |----------|--------|
@@ -186,8 +186,8 @@ pgdm_hl <- rbind(
     exp(th[["lcl"]]), exp(th[["lvc"]]), exp(th[["lq"]]), exp(th[["lvp"]])
   ),
   single = hl_2cmt(
-    exp(th[["lcl"]] + th[["e_single_cl"]]), exp(th[["lvc"]]),
-    exp(th[["lq"]] + th[["e_single_q"]]), exp(th[["lvp"]] + th[["e_single_vp"]])
+    exp(th[["lcl"]] + th[["cov_single_cl"]]), exp(th[["lvc"]]),
+    exp(th[["lq"]] + th[["cov_single_q"]]), exp(th[["lvp"]] + th[["cov_single_vp"]])
   )
 )
 knitr::kable(round(pgdm_hl, 1), caption = "Typical PGDM1400LS half-lives (days) by administration.")

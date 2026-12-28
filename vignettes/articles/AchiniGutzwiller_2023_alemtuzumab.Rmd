@@ -66,13 +66,13 @@ Every value below is also recorded as an in-file comment next to the matching
 |----------------------|-------|-----------------|
 | Two compartments; saturable central-to-peripheral distribution, first-order return, parallel linear + Michaelis-Menten elimination from central | n/a | Supplement Figure S2; Table S2 model 7; Table 2 footnote |
 | `lcl` (CL~pop~) | log(0.214 L/day) | Table 2 `CLpop` |
-| `e_wt_cl` | 0.75 (fixed) | Table 2 `Exponent WTmed on CLpop (fixed)` |
-| `e_lymph_cl` | 0.8 | Table 2 `Linear function LYmed on CLpop` |
+| `cov_wt_cl` | 0.75 (fixed) | Table 2 `Exponent WTmed on CLpop (fixed)` |
+| `cov_lymph_cl` | 0.8 | Table 2 `Linear function LYmed on CLpop` |
 | CL covariate form `(WT/18)^0.75 * (1 + 0.8 * LY/LYmed)` | n/a | Table 2 equation; Table S2 model 7 `(1+(LYB/MLYB)*THETA12)` |
 | Reference weight | 18 kg | Table 2 `WTmed = 18 kg`; Table S2 footnote |
 | Reference lymphocyte count | 2.24 x 10^9^/L (2240 cells/uL) | Table 2 `LYmed` (see Assumptions) |
 | `lvc` (V~pop~) | log(0.985 L) | Table 2 `Vdpop` |
-| `e_wt_vc` | 1 (fixed) | Table 2 `Exponent WTmed on Vd (fixed)` |
+| `cov_wt_vc` | 1 (fixed) | Table 2 `Exponent WTmed on Vd (fixed)` |
 | `lk21` | log(2.63 1/day) | Table 2 `K21` |
 | `lvmax_peripheral1` (T~max~) | log(22.3 mg/day) | Table 2 `Tmax` |
 | `lkm_peripheral1` (T~m~) | log(2.23 ug/mL) | Table 2 `Tm` |

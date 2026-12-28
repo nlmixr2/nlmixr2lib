@@ -73,10 +73,10 @@ collects them for review.
 | `lvc_complex` (apparent V of complex)            | 3630 mL              | log(3.63) L        | Table 3 |
 | `lp_ige` (apparent IgE production rate at 482.4 ng/mL) | 30.3 µg/h (= 0.1595 nmol/h) | log(0.1595·24) nmol/d | Table 3, footnote † |
 | `lkd0` (Kd at X_TX = X_TE)                       | 1.07 nM              | log(1.07) nM       | Table 3 |
-| `e_wt_cl` (BW exponent on CL_X)                  | 0.911                | 0.911              | Table 3 |
-| `e_wt_vc` (BW exponent on V_X)                   | 0.658                | 0.658              | Table 3 |
-| `e_ige_cl_ige` (IgE0 exponent on CL_E)           | −0.281               | −0.281             | Table 3 |
-| `e_ige_p_ige` (IgE0 exponent on P_E)             | 0.657                | 0.657              | Table 3 |
+| `cov_wt_cl` (BW exponent on CL_X)                  | 0.911                | 0.911              | Table 3 |
+| `cov_wt_vc` (BW exponent on V_X)                   | 0.658                | 0.658              | Table 3 |
+| `cov_ige_cl_ige` (IgE0 exponent on CL_E)           | −0.281               | −0.281             | Table 3 |
+| `cov_ige_p_ige` (IgE0 exponent on P_E)             | 0.657                | 0.657              | Table 3 |
 | `alpha` (concentration dependence on Kd)         | 0.157                | 0.157              | Table 3 |
 | `etalka`                                         | CV 39.9%             | ω² = 0.14773       | Table 3 |
 | `etalcl`                                         | CV 20.3%             | ω² = 0.04038       | Table 3 |

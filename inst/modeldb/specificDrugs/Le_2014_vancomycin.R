@@ -65,12 +65,12 @@ Le_2014_vancomycin <- function() {
     lvc <- log(0.644); label("Volume of distribution coefficient, Vd = exp(lvc) * WT (L/kg)") # Le 2014 Table 2: Vd (L) = 0.644 * Wt
 
     # Allometric (CL) and isometric (Vd) body-weight exponents.
-    e_wt_cl <- fixed(0.75); label("Allometric body-weight exponent on CL (unitless)") # Le 2014 Results and Table 2: allometric weight Wt^0.75 on CL
-    e_wt_vc <- fixed(1); label("Isometric body-weight exponent on Vd (unitless)") # Le 2014 Results and Table 2: linear weight Wt on Vd
+    cov_wt_cl <- fixed(0.75); label("Allometric body-weight exponent on CL (unitless)") # Le 2014 Results and Table 2: allometric weight Wt^0.75 on CL
+    cov_wt_vc <- fixed(1); label("Isometric body-weight exponent on Vd (unitless)") # Le 2014 Results and Table 2: linear weight Wt on Vd
 
     # Covariate effects on CL (Le 2014 Table 2).
-    e_creat_cl <- 0.431; label("Power exponent on (0.4 / CREAT) for CL (unitless)") # Le 2014 Table 2: (0.4/SCr)^0.431
-    e_age_cl <- 0.808; label("Power exponent on (log(age in days) / 7.7) for CL (unitless)") # Le 2014 Table 2: [ln(Age)/7.7]^0.808
+    cov_creat_cl <- 0.431; label("Power exponent on (0.4 / CREAT) for CL (unitless)") # Le 2014 Table 2: (0.4/SCr)^0.431
+    cov_age_cl <- 0.808; label("Power exponent on (log(age in days) / 7.7) for CL (unitless)") # Le 2014 Table 2: [ln(Age)/7.7]^0.808
 
     # Inter-individual variability (Le 2014 Table 2, 'Intersubject Variability').
     # Translated from CV% to log-normal variance via omega^2 = log(1 + CV^2).
@@ -84,12 +84,12 @@ Le_2014_vancomycin <- function() {
   model({
     # 1. Derived covariate terms (Le 2014 Table 2 footnote: Age in days, SCr in mg/dL)
     age_days <- AGE * 365.25
-    scr_cl <- (0.4 / CREAT)^e_creat_cl
-    age_cl <- (log(age_days) / 7.7)^e_age_cl
+    scr_cl <- (0.4 / CREAT)^cov_creat_cl
+    age_cl <- (log(age_days) / 7.7)^cov_age_cl
 
     # 2. Individual PK parameters (Le 2014 Table 2)
-    cl <- exp(lcl + etalcl) * WT^e_wt_cl * scr_cl * age_cl
-    vc <- exp(lvc + etalvc) * WT^e_wt_vc
+    cl <- exp(lcl + etalcl) * WT^cov_wt_cl * scr_cl * age_cl
+    vc <- exp(lvc + etalvc) * WT^cov_wt_vc
 
     # 3. Micro-constant and one-compartment IV ODE
     kel <- cl / vc

@@ -100,8 +100,8 @@ Storgaard_2026_gentamicin <- function() {
     lvp <- log(7.70); label("Peripheral volume of distribution (L)") # Table 2 final: V2 = 7.70 L (RSE 7.6%)
 
     # Covariate effects (power functions, Methods equation (1))
-    e_crcl_cl <- 1.06; label("Power exponent of absolute mGFR (mL/min, reference 55) on CL (unitless)") # Table 2 final: theta CL-mGFR = 1.06 (RSE 7.9%)
-    e_wt_vc <- 1.39; label("Power exponent of body weight (kg, reference 63) on V1 (unitless)") # Table 2 final: theta V1-WT = 1.39 (RSE 38%)
+    cov_crcl_cl <- 1.06; label("Power exponent of absolute mGFR (mL/min, reference 55) on CL (unitless)") # Table 2 final: theta CL-mGFR = 1.06 (RSE 7.9%)
+    cov_wt_vc <- 1.39; label("Power exponent of body weight (kg, reference 63) on V1 (unitless)") # Table 2 final: theta V1-WT = 1.39 (RSE 38%)
 
     # IIV: exponential (Methods equation (1), CL_i = theta x exp(eta_i)).
     # Table 2 reports IIV as CV%; omega^2 = log(1 + CV^2). No covariances
@@ -120,8 +120,8 @@ Storgaard_2026_gentamicin <- function() {
 
   model({
     # Methods equation (1) power covariate model, Results 'Final Model'
-    cl <- exp(lcl + etalcl) * (CRCL / 55)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (WT / 63)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (CRCL / 55)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (WT / 63)^cov_wt_vc
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)
 

@@ -60,10 +60,10 @@ Gardiner_2018_flucloxacillin <- function() {
     lkel  <- log(0.53); label("First-order elimination rate constant, fasting reference (1/h)")           # Table 2: Fasting kel = 0.53 h^-1 (95% interval 0.34-0.83)
 
     # High-fat high-calorie meal effects (FED_HIGHFAT = 1 vs 0), log-additive shifts
-    e_fed_highfat_tlag <- log(0.35 / 0.19); label("Log-scale shift in Tlag with high-fat meal (unitless)") # Table 2: Fed Tlag = 0.35 h vs Fasting 0.19 h (1.84-fold)
-    e_fed_highfat_ka   <- log(0.74 / 3.6);  label("Log-scale shift in ka with high-fat meal (unitless)")   # Table 2: Fed ka = 0.74 h^-1 vs Fasting 3.6 h^-1 (0.206-fold)
-    e_fed_highfat_vc   <- log(822 / 670);   label("Log-scale shift in V/F with high-fat meal (unitless)")  # Table 2: Fed V/F = 822 L vs Fasting 670 L (1.23-fold; reflects ~19% lower F)
-    e_fed_highfat_kel  <- log(0.55 / 0.53); label("Log-scale shift in kel with high-fat meal (unitless)")  # Table 2: Fed kel = 0.55 h^-1 vs Fasting 0.53 h^-1 (1.04-fold)
+    cov_fed_highfat_tlag <- log(0.35 / 0.19); label("Log-scale shift in Tlag with high-fat meal (unitless)") # Table 2: Fed Tlag = 0.35 h vs Fasting 0.19 h (1.84-fold)
+    cov_fed_highfat_ka   <- log(0.74 / 3.6);  label("Log-scale shift in ka with high-fat meal (unitless)")   # Table 2: Fed ka = 0.74 h^-1 vs Fasting 3.6 h^-1 (0.206-fold)
+    cov_fed_highfat_vc   <- log(822 / 670);   label("Log-scale shift in V/F with high-fat meal (unitless)")  # Table 2: Fed V/F = 822 L vs Fasting 670 L (1.23-fold; reflects ~19% lower F)
+    cov_fed_highfat_kel  <- log(0.55 / 0.53); label("Log-scale shift in kel with high-fat meal (unitless)")  # Table 2: Fed kel = 0.55 h^-1 vs Fasting 0.53 h^-1 (1.04-fold)
 
     # Combined inter-individual + inter-occasion variability (IIV + IOV).
     # Results state: 'The 95% CIs include both inter-individual and inter-occasion
@@ -84,10 +84,10 @@ Gardiner_2018_flucloxacillin <- function() {
 
   model({
     # 1. Individual parameters (simultaneous fed/fasting model, Table 2)
-    tlag <- exp(ltlag + e_fed_highfat_tlag * FED_HIGHFAT + etaltlag)
-    ka   <- exp(lka   + e_fed_highfat_ka   * FED_HIGHFAT + etalka)
-    vc   <- exp(lvc   + e_fed_highfat_vc   * FED_HIGHFAT + etalvc)
-    kel  <- exp(lkel  + e_fed_highfat_kel  * FED_HIGHFAT + etalkel)
+    tlag <- exp(ltlag + cov_fed_highfat_tlag * FED_HIGHFAT + etaltlag)
+    ka   <- exp(lka   + cov_fed_highfat_ka   * FED_HIGHFAT + etalka)
+    vc   <- exp(lvc   + cov_fed_highfat_vc   * FED_HIGHFAT + etalvc)
+    kel  <- exp(lkel  + cov_fed_highfat_kel  * FED_HIGHFAT + etalkel)
 
     # 2. ODE system (one-compartment first-order absorption with Tlag)
     d/dt(depot)   <- -ka * depot

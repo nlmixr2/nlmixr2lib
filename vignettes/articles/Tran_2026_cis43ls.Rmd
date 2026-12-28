@@ -90,15 +90,15 @@ printed equation shows it linearly.
 | `lvc` | log(1.64 L) | Table 1 Vc |
 | `lq` | log(0.2376 L/day) | Table 1 Q 237.6 mL/day |
 | `lvp` | log(1.28 L) | Table 1 Vp |
-| `e_wt_cl`, `e_wt_q` (fixed) | 0.76, 1.49 | Table 1 (Weight/70 kg)^0.85 rows, footnote A |
-| `e_wt_vc`, `e_wt_vp` (fixed) | 0.50, 0.94 | Table 1 (Weight/70 kg)^1.0 rows, footnote A |
+| `cov_wt_cl`, `cov_wt_q` (fixed) | 0.76, 1.49 | Table 1 (Weight/70 kg)^0.85 rows, footnote A |
+| `cov_wt_vc`, `cov_wt_vp` (fixed) | 0.50, 0.94 | Table 1 (Weight/70 kg)^1.0 rows, footnote A |
 | b = 0.85 (flows), 1.0 (volumes) | n/a | Methods "allometric exponent b" |
-| `e_igg1_cl` | 0.033 | Table 1 'Baseline IgG1, centered by weighted mean' |
+| `cov_igg1_cl` | 0.033 | Table 1 'Baseline IgG1, centered by weighted mean' |
 | IgG1 centring 1166.3314 mg/dL | n/a | Authors' code (`IgG1/1166.3314`, 'IgG1_over_weighted_mean') |
-| `e_age_cl` | -0.0023 | Table 1 'Age at enrollment (years above cohort minimum)' |
+| `cov_age_cl` | -0.0023 | Table 1 'Age at enrollment (years above cohort minimum)' |
 | Age centring 18 years | n/a | Methods; Supplemental Table 4 (min 18); authors' code `AGE - 18` |
-| `e_dose_vc` | -0.0028 | Table 1 'Vc: Dose'; dose in mg/kg (`DOSE_CONT`, authors' code) |
-| `e_sexf_vc` | 0.070 | Table 1 'Sex (male vs. female)' |
+| `cov_dose_vc` | -0.0028 | Table 1 'Vc: Dose'; dose in mg/kg (`DOSE_CONT`, authors' code) |
+| `cov_sexf_vc` | 0.070 | Table 1 'Sex (male vs. female)' |
 | IIV SDs CL, Vc, Q, Vp | 0.14, 0.23, 0.79, 0.22 | Table 1 |
 | IIV correlations | 0.25, 0.34, 0.34, -0.55, 0.72, -0.46 | Table 1 |
 | `propSd` | 0.12 | Table 1 error model 'b' |

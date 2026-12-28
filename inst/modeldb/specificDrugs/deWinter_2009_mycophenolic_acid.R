@@ -85,7 +85,7 @@ deWinter_2009_mycophenolic_acid <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (tacrolimus cotreatment; in the source cohort, n = 45 profiles)",
-      notes = "Time-fixed per patient in the de Winter 2009 cohort because subjects were randomised to one CNI regimen for the entire post-transplant observation window. Used as a multiplicative power-form effect on the fMPAG-to-gallbladder rate constant k57: cyclosporine inhibits MRP2-mediated biliary efflux of MPAG, suppressing enterohepatic recirculation. Tacrolimus does not have this MRP2 effect, so MPA exposure differs between the two regimens for the same MMF dose. Encoded as `k57 <- exp(lk57) * e_csa_k57^CONMED_CSA` with `e_csa_k57 = 0.002` so that k57 drops from 0.0796 1/h under tacrolimus to 0.000159 1/h under cyclosporine (Table 2 / Eq. 9 of de Winter 2009).",
+      notes = "Time-fixed per patient in the de Winter 2009 cohort because subjects were randomised to one CNI regimen for the entire post-transplant observation window. Used as a multiplicative power-form effect on the fMPAG-to-gallbladder rate constant k57: cyclosporine inhibits MRP2-mediated biliary efflux of MPAG, suppressing enterohepatic recirculation. Tacrolimus does not have this MRP2 effect, so MPA exposure differs between the two regimens for the same MMF dose. Encoded as `k57 <- exp(lk57) * cov_csa_k57^CONMED_CSA` with `cov_csa_k57 = 0.002` so that k57 drops from 0.0796 1/h under tacrolimus to 0.000159 1/h under cyclosporine (Table 2 / Eq. 9 of de Winter 2009).",
       source_name = "CsA"
     )
   )
@@ -174,14 +174,14 @@ deWinter_2009_mycophenolic_acid <- function() {
     # the text 'A decrease in CrCL from 45 to 25 ml/min resulted in a decrease
     # from 4.75 to 2.14 l/h in clearance of fMPAG': (25/45)^1.36 = 0.451 so
     # CL = 4.75 * 0.451 = 2.14 L/h.
-    e_crcl_cl_mpag <- 1.36;       label("Power exponent of CRCL on CL fMPAG; reference 45 mL/min (unitless)")               # Table 2 CrCL on CL fMPAG = 1.36
+    cov_crcl_cl_mpag <- 1.36;       label("Power exponent of CRCL on CL fMPAG; reference 45 mL/min (unitless)")               # Table 2 CrCL on CL fMPAG = 1.36
 
     # ALB on BMAX: power form with reference 0.5 mmol/L. Numerical
     # predictions in the Results section match a power form rather than the
     # exponential form written in Eq. 8 of the paper (see vignette Errata):
     # 35100 * (0.6/0.5)^1.39 = 45209 (paper reports 45200);
     # 35100 * (0.4/0.5)^1.39 = 25801 (paper reports 25700).
-    e_alb_bmax     <- 1.39;       label("Power exponent of plasma ALB on BMAX; reference 0.5 mmol/L (unitless)")            # Table 2 Albumine on BMAX = 1.39
+    cov_alb_bmax     <- 1.39;       label("Power exponent of plasma ALB on BMAX; reference 0.5 mmol/L (unitless)")            # Table 2 Albumine on BMAX = 1.39
 
     # CONMED_CSA on k57: multiplicative power-form effect. Table 2 reports
     # the value 0.002 as the multiplier (= 1 + theta_CsA per Eq. 9) so that
@@ -189,7 +189,7 @@ deWinter_2009_mycophenolic_acid <- function() {
     # Results text 'In patients cotreated with cyclosporine k56 [sic; refers
     # to k57] is very small with a value of 0.000159 h-1 compared to 0.0796
     # h-1 in patients cotreated with tacrolimus'.
-    e_csa_k57      <- 0.002;      label("Multiplicative factor on k57 under cyclosporine cotreatment (unitless)")           # Table 2 CsA on k57 = 0.002
+    cov_csa_k57      <- 0.002;      label("Multiplicative factor on k57 under cyclosporine cotreatment (unitless)")           # Table 2 CsA on k57 = 0.002
 
     # Inter-patient variability. Source paper reports IPV (interpatient
     # variability) as %CV for exponential error models, translated to
@@ -256,16 +256,16 @@ deWinter_2009_mycophenolic_acid <- function() {
     vp      <- exp(lvp)
     q       <- exp(lq)
     k24     <- exp(lk24)
-    bmax    <- exp(lbmax    + etalbmax) * (alb_mmolL / 0.5)^e_alb_bmax
+    bmax    <- exp(lbmax    + etalbmax) * (alb_mmolL / 0.5)^cov_alb_bmax
     k42     <- exp(lk42)
     vc_mpag <- exp(lvc_mpag)
     k56     <- exp(lk56)
     k65     <- exp(lk65)
-    cl_mpag <- exp(lcl_mpag + etalcl_mpag) * (CRCL / 45)^e_crcl_cl_mpag
+    cl_mpag <- exp(lcl_mpag + etalcl_mpag) * (CRCL / 45)^cov_crcl_cl_mpag
     tgb     <- exp(ltgb     + etaltgb)
     dgb     <- exp(ldgb)
     k72     <- exp(lk72)
-    k57     <- exp(lk57     + etalk57) * e_csa_k57^CONMED_CSA
+    k57     <- exp(lk57     + etalk57) * cov_csa_k57^CONMED_CSA
 
     # ------------------------------------------------------------------
     # Gallbladder emptying window. The source paper used BID dosing

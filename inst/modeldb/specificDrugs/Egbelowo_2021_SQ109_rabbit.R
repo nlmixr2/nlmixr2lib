@@ -77,8 +77,8 @@ Egbelowo_2021_SQ109_rabbit <- function() {
     # Allometric exponents fixed (Methods 'PK data analysis and modeling':
     # 'allometric exponents fixed to 0.75 for clearance parameters and 1 for
     # volumes of distribution').
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)") # Methods, allometric exponent 0.75
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent on Vc and Vp (unitless)") # Methods, allometric exponent 1
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)") # Methods, allometric exponent 0.75
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent on Vc and Vp (unitless)") # Methods, allometric exponent 1
 
     # ---- Site compartments (Table 4; Figure 3; equation 1) ----
     # Table 4 reports the estimated rate constants K as equilibration
@@ -147,8 +147,8 @@ Egbelowo_2021_SQ109_rabbit <- function() {
       oc4 * etaiov_ka_4 + oc5 * etaiov_ka_5 + oc6 * etaiov_ka_6 + oc7 * etaiov_ka_7
 
     # ---- Individual plasma PK parameters, allometric reference 3.5 kg ----
-    wt_cl_q <- (WT / 3.5)^e_wt_cl_q
-    wt_vc_vp <- (WT / 3.5)^e_wt_vc_vp
+    wt_cl_q <- (WT / 3.5)^cov_wt_cl_q
+    wt_vc_vp <- (WT / 3.5)^cov_wt_vc_vp
     cl <- exp(lcl + etalcl) * wt_cl_q
     vc <- exp(lvc) * wt_vc_vp
     q <- exp(lq) * wt_cl_q

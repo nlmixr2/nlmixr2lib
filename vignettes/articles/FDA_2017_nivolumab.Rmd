@@ -61,22 +61,22 @@ The per-parameter provenance is recorded inline in `inst/modeldb/specificDrugs/F
 | Equation / parameter | Value | %RSE | Source location |
 |----------------------|-------|------|-----------------|
 | `lcl` (`CL` at reference) | `log(11.6 / 1000)` L/h (`11.6` mL/h) | 4.36 | Section 5, Table 3, row 1 (p. 11 of 17) |
-| `e_wt_cl` (BBWT on CL) | `0.529` (power, ref 80 kg) | 11.4 | Section 5, Table 3, row 2 & footnote b |
-| `e_crcl_cl` (GFR on CL) | `0.158` (power, ref 90 mL/min/1.73 m^2) | 29.9 | Section 5, Table 3, row 3 & footnote b |
-| `e_sexf_cl` (Sex on CL) | `-0.208` (exp, female vs male) | 14.8 | Section 5, Table 3, row 4 & footnote b |
-| `e_ecog_ge1_cl` (PS on CL) | `0.0747` (exp, PS > 0 vs 0) | 33.3 | Section 5, Table 3, row 5 & footnote b |
-| `e_tumtp_other_cl` (OTHER on CL) | `0.0642` (exp, vs NSCLC 2L+) | 49.0 | Section 5, Table 3, row 6 & footnote b |
-| `e_race_asian_cl` (Asian on CL) | `-0.0630` (exp, vs white/other) | 60.2 | Section 5, Table 3, row 7 & footnote b |
-| `e_tumtp_hcc_cl` (HCC on CL) | `-0.0211` (exp, vs NSCLC 2L+) | 203 | Section 5, Table 3, row 8 & footnote b |
-| `e_alb_cl` (Albumin on CL) | `-0.800` (power, ref 4 g/dL = 40 g/L) | 11.9 | Section 5, Table 3, row 9 & footnote b |
+| `cov_wt_cl` (BBWT on CL) | `0.529` (power, ref 80 kg) | 11.4 | Section 5, Table 3, row 2 & footnote b |
+| `cov_crcl_cl` (GFR on CL) | `0.158` (power, ref 90 mL/min/1.73 m^2) | 29.9 | Section 5, Table 3, row 3 & footnote b |
+| `cov_sexf_cl` (Sex on CL) | `-0.208` (exp, female vs male) | 14.8 | Section 5, Table 3, row 4 & footnote b |
+| `cov_ecog_ge1_cl` (PS on CL) | `0.0747` (exp, PS > 0 vs 0) | 33.3 | Section 5, Table 3, row 5 & footnote b |
+| `cov_tumtp_other_cl` (OTHER on CL) | `0.0642` (exp, vs NSCLC 2L+) | 49.0 | Section 5, Table 3, row 6 & footnote b |
+| `cov_race_asian_cl` (Asian on CL) | `-0.0630` (exp, vs white/other) | 60.2 | Section 5, Table 3, row 7 & footnote b |
+| `cov_tumtp_hcc_cl` (HCC on CL) | `-0.0211` (exp, vs NSCLC 2L+) | 203 | Section 5, Table 3, row 8 & footnote b |
+| `cov_alb_cl` (Albumin on CL) | `-0.800` (power, ref 4 g/dL = 40 g/L) | 11.9 | Section 5, Table 3, row 9 & footnote b |
 | `lvc` (`VC` at reference) | `log(4.27)` L | 1.36 | Section 5, Table 3, row 10 & footnote b |
-| `e_wt_vc` (BBWT on VC) | `0.734` (power, ref 80 kg) | 6.63 | Section 5, Table 3, row 11 & footnote b |
-| `e_sexf_vc` (Sex on VC) | `-0.142` (exp, female vs male) | 19.1 | Section 5, Table 3, row 12 & footnote b |
+| `cov_wt_vc` (BBWT on VC) | `0.734` (power, ref 80 kg) | 6.63 | Section 5, Table 3, row 11 & footnote b |
+| `cov_sexf_vc` (Sex on VC) | `-0.142` (exp, female vs male) | 19.1 | Section 5, Table 3, row 12 & footnote b |
 | `lq` (`Q`) | `log(33.1 / 1000)` L/h (`33.1` mL/h) | 8.96 | Section 5, Table 3, row 13 |
 | `lvp` (`VP`) | `log(3.06)` L | 4.10 | Section 5, Table 3, row 14 |
 | `cl_time_max` (`EMAX`) | `-0.302` (log-CL asymptote, ~26% drop) | 21.1 | Section 5, Table 3, row 15 & prose below Table 3 |
 | `lcl_t50` (`T50` ref) | `log(1530)` h (~2 months) | 17.9 | Section 5, Table 3, row 16 & prose below Table 3 |
-| `e_tumtp_hcc_cl_t50` (HCC on T50) | `1.38` (exp; `1530 * exp(1.38) = 6082` h, ~8 months) | 22.2 | Section 5, Table 3, row 17 & prose below Table 3 |
+| `cov_tumtp_hcc_cl_t50` (HCC on T50) | `1.38` (exp; `1530 * exp(1.38) = 6082` h, ~8 months) | 22.2 | Section 5, Table 3, row 17 & prose below Table 3 |
 | `cl_time_hill` (`HILL`) | `1.63` | 17.8 | Section 5, Table 3, row 18 |
 | `etalcl` (IIV variance, CL) | `0.103` (shrinkage 16.7%) | 8.95 | Section 5, Table 3 & footnote a |
 | `etalvc` (IIV variance, VC) | `0.0938` (shrinkage 19.8%) | 18.1 | Section 5, Table 3 & footnote a |

@@ -28,7 +28,7 @@ FDA_2007_crohns_dcdai <- function() {
   ini({
     # Humira PM review Table 5 (p. 103) and the $PRED block of the control stream (p. 115)
     emax <- fixed(0); label("Intercept of the maximum change from baseline CDAI; structurally zero (unitless)") # control stream p. 115: MXCDAI = TVCMX*BSL + ETA(1) has no intercept; carried as a fixed zero so the additive ETA(1) pairs with a typical value
-    e_score_cdai_emax <- -0.362; label("Maximum change from baseline CDAI per point of baseline CDAI (unitless)") # Table 5 'CDAImax,Slope' = -0.362 (RSE 2.54%); THETA(1)
+    cov_score_cdai_emax <- -0.362; label("Maximum change from baseline CDAI per point of baseline CDAI (unitless)") # Table 5 'CDAImax,Slope' = -0.362 (RSE 2.54%); THETA(1)
     lkonset <- log(0.453); label("First-order rate constant of the CDAI change k (1/week)") # Table 5 'k' = 0.453 1/week (RSE 5.21%); THETA(2)
 
     etaemax ~ 7276.09 # Table 5 CDAImax IIV '85.3 (SD)' -> 85.3^2; additive ETA(1) in the control stream
@@ -39,7 +39,7 @@ FDA_2007_crohns_dcdai <- function() {
 
   model({
     # MXCDAI = TVCMX * BSL + ETA(1); K = THETA(2) * EXP(ETA(2)) (p. 115)
-    cdaimax <- emax + e_score_cdai_emax * SCORE_CDAI + etaemax
+    cdaimax <- emax + cov_score_cdai_emax * SCORE_CDAI + etaemax
     konset <- exp(lkonset + etalkonset)
 
     d_cdai <- cdaimax * (1 - exp(-konset * t))

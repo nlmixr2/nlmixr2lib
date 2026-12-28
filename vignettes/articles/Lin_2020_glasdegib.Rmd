@@ -90,13 +90,13 @@ covariate coefficients are taken from the final-model equations in Results
 | `lvc` | log(3.32) | Table 3 and Vc/F equation |
 | `lvp` | log(279.21) | Table 3 and Vp/F equation |
 | `lq` | log(1.29) | Table 3 and Q/F equation |
-| `e_wt_cl_q`, `e_wt_vc_vp` | 0.75, 1 (fixed) | Results "Base Model"; final-model equations |
-| `e_crcl_cl` | 0.406 | CL/F equation, `(WNCL/71.23)^0.406` |
-| `e_bmblast_pct_cl` | -0.004 | CL/F equation, `(1 - 0.004 (BPBL - 38.20))` |
-| `e_cyp3a4_inh_mod_cl` | -0.173 | CL/F equation, `(1 - 0.173 CYPmoderate)` |
-| `e_cyp3a4_inh_strong_cl` | -0.303 | CL/F equation, `(1 - 0.303 CYPstrong)` |
-| `e_tumtp_solid_vp` | -0.825 | Vp/F equation, `(1 - 0.825 Solid)` |
-| `e_tumtp_solid_q` | -0.653 | Q/F equation, `(1 - 0.653 Solid)` |
+| `cov_wt_cl_q`, `cov_wt_vc_vp` | 0.75, 1 (fixed) | Results "Base Model"; final-model equations |
+| `cov_crcl_cl` | 0.406 | CL/F equation, `(WNCL/71.23)^0.406` |
+| `cov_bmblast_pct_cl` | -0.004 | CL/F equation, `(1 - 0.004 (BPBL - 38.20))` |
+| `cov_cyp3a4_inh_mod_cl` | -0.173 | CL/F equation, `(1 - 0.173 CYPmoderate)` |
+| `cov_cyp3a4_inh_strong_cl` | -0.303 | CL/F equation, `(1 - 0.303 CYPstrong)` |
+| `cov_tumtp_solid_vp` | -0.825 | Vp/F equation, `(1 - 0.825 Solid)` |
+| `cov_tumtp_solid_q` | -0.653 | Q/F equation, `(1 - 0.653 Solid)` |
 | IIV CL/F, Vc/F, Vp/F, Q/F, ka | 43.0, 215.3, 112.8, 65.8, 13.5 %CV | Table 3; `omega^2 = log(1 + CV^2)` |
 | `expSdHeme`, `expSdSolid` | 0.658, 0.595 | Table 3 residual error; Methods (log-transformed data, thetarized sigma) |
 | WNCL = CRCL x 70 / WT | n/a | Table 1 footnote a |

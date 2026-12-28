@@ -162,7 +162,7 @@ Eigenmann_2017_erlotinib_gefitinib_mouse <- function() {
     label("Erlotinib apparent volume of distribution V (L)") # Table 2: V erlotinib = 0.127 (RSE 15%)
     lvc_gefitinib <- log(1.40)
     label("Gefitinib apparent volume of distribution V at zero dose (L)") # Table 2: V gefitinib = 1.40 (RSE 11%)
-    e_cohdose_vc <- 0.00772
+    cov_cohdose_vc <- 0.00772
     label("Gefitinib linear decrease of V per mg/kg dose, I (L/(mg/kg))") # Table 2: I gefitinib = 0.00772 (RSE 22%); erlotinib 0 (X)
 
     # --- Tumor growth (shared by both drugs; Table 2) ------------------------
@@ -235,7 +235,7 @@ Eigenmann_2017_erlotinib_gefitinib_mouse <- function() {
     vc_erlotinib <- exp(lvc + etalvc)
     vc_gefitinib <- exp(lvc_gefitinib + etalvc_gefitinib)
     # Eq. 3: Cp = Ap / (V - D * I), with I = 0 for erlotinib.
-    v_eff <- erl * vc_erlotinib + gef * (vc_gefitinib - e_cohdose_vc * COHDOSE)
+    v_eff <- erl * vc_erlotinib + gef * (vc_gefitinib - cov_cohdose_vc * COHDOSE)
 
     tumorExpGrowth <- exp(ltumor_exp_growth + etaltumor_exp_growth)
     tumorLinGrowth <- exp(ltumor_lin_growth + etaltumor_lin_growth)

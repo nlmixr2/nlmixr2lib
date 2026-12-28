@@ -26,8 +26,8 @@ notes: 'Written bare (no `l` prefix) because it is a mechanistic constant report
   RATE constant with units 1/time, whereas this parameter is a scaling factor with
   units L/mg -- naming it `k*` would be a units lie. Pairs 1:1 with the `gsh_pool`
   compartment (see `compartment-names.md`); a new co-substrate takes a matched `sdep_<pool>`
-  / `<pool>_pool` pair. The covariate effect follows the ordinary `e_<cov>_<param>`
-  grammar with a shortened covariate token, `e_gst_sdep_gsh`, matching the `e_dpp4_bmaxc`
+  / `<pool>_pool` pair. The covariate effect follows the ordinary `cov_<cov>_<param>`
+  grammar with a shortened covariate token, `cov_gst_sdep_gsh`, matching the `cov_dpp4_bmaxc`
   precedent in `Retlich_2015_linagliptin.R` rather than spelling out the full `GST_BL_NMOL_MIN_ML`
   column name.'
 gloss: canonical glutathione-pool depletion scaling factor

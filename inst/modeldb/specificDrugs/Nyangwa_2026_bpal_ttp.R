@@ -180,19 +180,19 @@ Nyangwa_2026_bpal_ttp <- function() {
     lrbase <- 2.663893297154194
     label("Baseline TTP intercept, smear negative or scanty (day)") # deposited fit tb; exp() = 14.35; Table S2 'MGIT-TTP intercept 14.4'
 
-    e_smear1_rbase <- -0.479879939943692
+    cov_smear1_rbase <- -0.479879939943692
     label("Log-scale effect of smear 1+ on the TTP intercept (unitless)") # deposited fit beta_b_Smear1; exp() = 0.619; Table S2 0.619
-    e_smear2_rbase <- -0.842451495612444
+    cov_smear2_rbase <- -0.842451495612444
     label("Log-scale effect of smear 2+ on the TTP intercept (unitless)") # deposited fit beta_b_Smear2; exp() = 0.431; Table S2 0.431
-    e_smear3_rbase <- -1.032225926640682
+    cov_smear3_rbase <- -1.032225926640682
     label("Log-scale effect of smear 3+ on the TTP intercept (unitless)") # deposited fit beta_b_Smear3; exp() = 0.356; Table S2 0.356
-    e_cavity_slope <- -0.317423513832284
+    cov_cavity_slope <- -0.317423513832284
     label("Log-scale effect of lung cavitation on the TTP slope (unitless)") # deposited fit beta_a_CAV; exp() = 0.728; Table S2 0.728
-    e_bpal_slope <- -0.160674422417678
+    cov_bpal_slope <- -0.160674422417678
     label("Log-scale effect of the BPaL or BPaLC arm on the TTP slope (unitless)") # deposited fit beta_a_BPaLCMerged; exp() = 0.852; Table S2 0.852
-    e_bpalm_slope <- 0.18594522582417
+    cov_bpalm_slope <- 0.18594522582417
     label("Log-scale effect of the BPaLM arm on the TTP slope (unitless)") # deposited fit beta_a_BPaLM; exp() = 1.204; Table S2 1.204
-    e_smear23_slope <- -0.218192713792153
+    cov_smear23_slope <- -0.218192713792153
     label("Log-scale effect of smear 2+ or 3+ on the TTP slope (unitless)") # deposited fit beta_a_Smear23; exp() = 0.804; Table S2 0.804
 
     # IIV: log-scale variances with covariance. sqrt(exp(0.09003) - 1) =
@@ -210,14 +210,14 @@ Nyangwa_2026_bpal_ttp <- function() {
   model({
     smear23 <- SPUTUM_SMEAR_2PLUS + SPUTUM_SMEAR_3PLUS
     slope <- exp(lslope + etalslope +
-      e_cavity_slope * LUNG_CAVITY +
-      e_bpal_slope * (TRT_BPAL + TRT_BPALC) +
-      e_bpalm_slope * TRT_BPALM +
-      e_smear23_slope * smear23)
+      cov_cavity_slope * LUNG_CAVITY +
+      cov_bpal_slope * (TRT_BPAL + TRT_BPALC) +
+      cov_bpalm_slope * TRT_BPALM +
+      cov_smear23_slope * smear23)
     rbase <- exp(lrbase + etalrbase +
-      e_smear1_rbase * SPUTUM_SMEAR_1PLUS +
-      e_smear2_rbase * SPUTUM_SMEAR_2PLUS +
-      e_smear3_rbase * SPUTUM_SMEAR_3PLUS)
+      cov_smear1_rbase * SPUTUM_SMEAR_1PLUS +
+      cov_smear2_rbase * SPUTUM_SMEAR_2PLUS +
+      cov_smear3_rbase * SPUTUM_SMEAR_3PLUS)
 
     # TTP in days; time on treatment in hours. Values above 42 days are
     # right-censored in the source data (a negative culture).

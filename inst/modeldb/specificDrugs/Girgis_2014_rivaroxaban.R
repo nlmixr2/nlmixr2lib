@@ -32,7 +32,7 @@ Girgis_2014_rivaroxaban <- function() {
         "(1 - 0.00133 * (AGE - 65)); 65 years is the current AF-cohort median",
         "(Table 2 footnote example column, p. 923). Age is also the stated",
         "covariate on the factor Xa baseline (p. 924), but the paper reports no",
-        "numeric coefficient for it, so e_age_rbase_FXa is held at 0 (see its",
+        "numeric coefficient for it, so cov_age_rbase_FXa is held at 0 (see its",
         "label and the vignette Errata)."
       ),
       source_name = "Age"
@@ -126,13 +126,13 @@ Girgis_2014_rivaroxaban <- function() {
     lvc <- log(79.7)
     label("Typical apparent central volume V/F (L)") # Table 2 AF: V/F 79.7 (6.1% SE)
 
-    e_age_cl <- -0.011
+    cov_age_cl <- -0.011
     label("Linear fractional change in CL/F per year of age above 65 (1/year)") # Table 2 AF: age-on-CL/F -0.011 (26.3% SE); '1.05% decrease per year'
-    e_creat_cl <- -0.194
+    cov_creat_cl <- -0.194
     label("Linear fractional change in CL/F per mg/dL serum creatinine above 1.05 (dL/mg)") # Table 2 AF: SCrE-on-CL/F -0.194 (34.0% SE); '1.94% decrease per 0.1 mg/dL'
-    e_lbm_vc <- 0.0118
+    cov_lbm_vc <- 0.0118
     label("Linear fractional change in V/F per kg lean body mass above 56 (1/kg)") # Table 2 AF: LBM-on-V/F 0.0118 (32.4% SE); '1.18% increase per kg'
-    e_age_vc <- -0.00133
+    cov_age_vc <- -0.00133
     label("Linear fractional change in V/F per year of age above 65 (1/year)") # Table 2 AF: age-on-V/F -0.00133 (187% SE); kept though imprecise (Results p. 924)
 
     # --- Prothrombin time (PT, s): linear intercept with a concentration-
@@ -143,9 +143,9 @@ Girgis_2014_rivaroxaban <- function() {
     label("Linear slope of prothrombin time on concentration (s/(ug/L))") # Table 3 AF PT footnote equation: Slope 0.0426
     lpow_decline_pt <- log(0.0000551)
     label("Rate of linear decline of the concentration exponent for PT, n ((ug/L)^-1)") # Table 3 AF PT: n 0.0000551 (55.0% SE)
-    e_crcl_rbase_PT <- -0.000192
+    cov_crcl_rbase_PT <- -0.000192
     label("Linear fractional change in PT baseline per mL/min CrCl above 76 (min/mL)") # Table 3 AF PT footnote: -0.000192 (CrCl-on-baseline)
-    e_crcl_pow_decline_PT <- 0.0174
+    cov_crcl_pow_decline_PT <- 0.0174
     label("Linear fractional change in the PT exponent-decline rate per mL/min CrCl above 76 (min/mL)") # Table 3 AF PT: CrCl-on-exponent 0.0174 (100.6% SE)
 
     # --- Prothrombinase-induced clotting time (PiCT, s): same structure.
@@ -155,9 +155,9 @@ Girgis_2014_rivaroxaban <- function() {
     label("Linear slope of PiCT on concentration (s/(ug/L))") # Table 3 AF PiCT footnote equation: Slope 0.0954
     lpow_decline_pict <- log(0.000263)
     label("Rate of linear decline of the concentration exponent for PiCT, n ((ug/L)^-1)") # Table 3 AF PiCT: n 0.000263 (8.4% SE)
-    e_crcl_rbase_PiCT <- -0.0016
+    cov_crcl_rbase_PiCT <- -0.0016
     label("Linear fractional change in PiCT baseline per mL/min CrCl above 76 (min/mL)") # Table 3 AF PiCT footnote: -0.0016 (CrCl-on-baseline)
-    e_crcl_pow_decline_PiCT <- 0.00293
+    cov_crcl_pow_decline_PiCT <- 0.00293
     label("Linear fractional change in the PiCT exponent-decline rate per mL/min CrCl above 76 (min/mL)") # Table 3 AF PiCT: CrCl-on-exponent 0.00293 (55.6% SE)
 
     # --- Factor Xa activity (FXa, % of control plasma): inhibitory Emax,
@@ -168,7 +168,7 @@ Girgis_2014_rivaroxaban <- function() {
     label("Relative maximum inhibition of factor Xa activity, Emax (fraction)") # Results p. 924: Emax 107%
     lec50_FXa <- log(760)
     label("Concentration giving half-maximal factor Xa inhibition, EC50 (ug/L)") # Results p. 924: EC50 760 ug/L (IIV 5.97%)
-    e_age_rbase_FXa <- fixed(0)
+    cov_age_rbase_FXa <- fixed(0)
     label("Linear fractional change in factor Xa baseline per year of age above 65; coefficient not published (1/year)") # Results p. 924: age effect stated ('~30% across the age range') but no coefficient reported -- placeholder, see Errata
 
     # --- Inter-individual variability. All diagonal (PK and each PD endpoint
@@ -199,9 +199,9 @@ Girgis_2014_rivaroxaban <- function() {
     # (Table 2 footnote form, AF cohort: age 65, serum creatinine 1.05, LBM 56).
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) *
-      (1 + e_age_cl * (AGE - 65) + e_creat_cl * (CREAT - 1.05))
+      (1 + cov_age_cl * (AGE - 65) + cov_creat_cl * (CREAT - 1.05))
     vc <- exp(lvc + etalvc) *
-      (1 + e_lbm_vc * (LBM - 56) + e_age_vc * (AGE - 65))
+      (1 + cov_lbm_vc * (LBM - 56) + cov_age_vc * (AGE - 65))
     kel <- cl / vc
 
     d / dt(depot) <- -ka * depot
@@ -211,29 +211,29 @@ Girgis_2014_rivaroxaban <- function() {
     Cc <- central / vc * 1000
 
     # Prothrombin time: PT = Base * (1 - e_crcl * (CrCl - 76)) + Slope *
-    # Cc^((1 - n_eff * Cc) * exp(eta)), n_eff = n * (1 + e_crcl_exp *
+    # Cc^((1 - n_eff * Cc) * exp(eta)), n_eff = n * (1 + cov_crcl_exp *
     # (CrCl - 76)) (Table 3 AF footnote equation). The IIV multiplies the whole
     # exponent, reproducing the Figure 1D spread.
     rbase_PT <- exp(lrbase_PT + etalrbase_PT) *
-      (1 + e_crcl_rbase_PT * (CRCL - 76))
-    powEff_PT <- exp(lpow_decline_pt) * (1 + e_crcl_pow_decline_PT * (CRCL - 76))
+      (1 + cov_crcl_rbase_PT * (CRCL - 76))
+    powEff_PT <- exp(lpow_decline_pt) * (1 + cov_crcl_pow_decline_PT * (CRCL - 76))
     expPT <- (1 - powEff_PT * Cc) * exp(etaexp_PT)
     PT <- rbase_PT + exp(lslope_PT) * Cc^expPT
 
     # Prothrombinase-induced clotting time: identical structure (Table 3 AF
     # footnote equation for PiCT).
     rbase_PiCT <- exp(lrbase_PiCT + etalrbase_PiCT) *
-      (1 + e_crcl_rbase_PiCT * (CRCL - 76))
+      (1 + cov_crcl_rbase_PiCT * (CRCL - 76))
     powEff_PiCT <- exp(lpow_decline_pict) *
-      (1 + e_crcl_pow_decline_PiCT * (CRCL - 76))
+      (1 + cov_crcl_pow_decline_PiCT * (CRCL - 76))
     expPiCT <- (1 - powEff_PiCT * Cc) * exp(etaexp_PiCT)
     PiCT <- rbase_PiCT + exp(lslope_PiCT) * Cc^expPiCT
 
     # Factor Xa activity: inhibitory Emax on the baseline E0 (Methods p. 919).
     # The age effect on E0 is stated in the paper but its coefficient is
-    # unreported, so e_age_rbase_FXa is fixed at 0 (see Errata).
+    # unreported, so cov_age_rbase_FXa is fixed at 0 (see Errata).
     e0_FXa <- exp(lrbase_FXa + etalrbase_FXa) *
-      (1 + e_age_rbase_FXa * (AGE - 65))
+      (1 + cov_age_rbase_FXa * (AGE - 65))
     ec50_FXa <- exp(lec50_FXa + etalec50_FXa)
     FXa <- e0_FXa * (1 - exp(lemax_FXa) * Cc / (ec50_FXa + Cc))
 

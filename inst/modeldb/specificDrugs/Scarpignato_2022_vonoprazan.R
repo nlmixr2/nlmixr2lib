@@ -229,31 +229,31 @@ Scarpignato_2022_vonoprazan <- function() {
     # Relative bioavailability is 1 at the 20 mg reference dose (no
     # intravenous data; the paper estimates only the dose exponent).
     lfdepot <- fixed(log(1)); label("Relative oral bioavailability at the 20 mg reference dose (unitless)")
-    e_dose_fdepot <- 0.389; label("Power exponent on DOSE_VONOPRAZAN_MG/20 for relative bioavailability (unitless)") # Table 3 'Frel, Dose effect, exp' = 0.389 (RSE 4.1)
+    cov_dose_fdepot <- 0.389; label("Power exponent on DOSE_VONOPRAZAN_MG/20 for relative bioavailability (unitless)") # Table 3 'Frel, Dose effect, exp' = 0.389 (RSE 4.1)
 
     ltlag <- log(0.225); label("Typical absorption lag time (h)") # Table 3 'tlag, TV, h' = 0.225 (RSE 1.4)
-    e_mix_long_tlag_tlag <- 1.07; label("Fractional increase in lag time in the delayed-absorption mixture class (unitless)") # Table 3 'tlag, Delay, %' = 107 (RSE 2.8)
+    cov_mix_long_tlag_tlag <- 1.07; label("Fractional increase in lag time in the delayed-absorption mixture class (unitless)") # Table 3 'tlag, Delay, %' = 107 (RSE 2.8)
 
     lka <- log(2.51); label("Typical first-order absorption rate constant (1/h)") # Table 3 'Ka, TV' = 2.51 (RSE 12.3; printed unit 'L/h' is a typo for 1/h)
-    e_fed_highfat_ka <- -0.588; label("Fractional change in Ka after a high-fat meal (unitless)") # Table 3 'Ka, Food effect, %' = -58.8 (RSE 10.3)
-    e_race_nonasian_ka <- -0.202; label("Fractional change in Ka in non-Asian subjects (unitless)") # Table 3 'Ka, Non-Asian effect, %' = -20.2 (RSE 49.6)
-    e_sexf_ka <- -0.172; label("Fractional change in Ka in females (unitless)") # Table 3 'Ka, Female effect, %' = -17.2 (RSE 57.8)
-    e_dis_gerd_ka <- -0.615; label("Fractional change in Ka in GERD patients (unitless)") # Table 3 'Ka, Patient effect, %' = -61.5 (RSE 14.3)
+    cov_fed_highfat_ka <- -0.588; label("Fractional change in Ka after a high-fat meal (unitless)") # Table 3 'Ka, Food effect, %' = -58.8 (RSE 10.3)
+    cov_race_nonasian_ka <- -0.202; label("Fractional change in Ka in non-Asian subjects (unitless)") # Table 3 'Ka, Non-Asian effect, %' = -20.2 (RSE 49.6)
+    cov_sexf_ka <- -0.172; label("Fractional change in Ka in females (unitless)") # Table 3 'Ka, Female effect, %' = -17.2 (RSE 57.8)
+    cov_dis_gerd_ka <- -0.615; label("Fractional change in Ka in GERD patients (unitless)") # Table 3 'Ka, Patient effect, %' = -61.5 (RSE 14.3)
 
     lcl <- log(119); label("Typical apparent clearance (L/h)") # Table 3 'CL, TV, L/h' = 119 (RSE 19.9)
-    e_wt_cl <- 0.409; label("Power exponent on WT/70 for clearance (unitless)") # Table 3 'CL, Weight effect, exp' = 0.409 (RSE 19.9)
-    e_creat_cl <- -0.36; label("Power exponent on CREAT/72 for clearance (unitless)") # Table 3 'CL, Creatinine effect, exp' = -0.36 (RSE 24.9)
-    e_dis_gerd_cl <- -0.338; label("Fractional change in clearance in GERD patients (unitless)") # Table 3 'CL, Patient effect, %' = -33.8 (RSE 15.6)
+    cov_wt_cl <- 0.409; label("Power exponent on WT/70 for clearance (unitless)") # Table 3 'CL, Weight effect, exp' = 0.409 (RSE 19.9)
+    cov_creat_cl <- -0.36; label("Power exponent on CREAT/72 for clearance (unitless)") # Table 3 'CL, Creatinine effect, exp' = -0.36 (RSE 24.9)
+    cov_dis_gerd_cl <- -0.338; label("Fractional change in clearance in GERD patients (unitless)") # Table 3 'CL, Patient effect, %' = -33.8 (RSE 15.6)
 
     lvc <- log(1037); label("Typical apparent central volume of distribution (L)") # Table 3 'V2, TV, L' = 1037 (RSE 14.8)
-    e_creat_vc <- -0.294; label("Power exponent on CREAT/72 for central volume (unitless)") # Table 3 'V2, Creatinine effect, exp' = -0.294 (RSE 27.6)
-    e_age_vc <- 0.466; label("Power exponent on AGE/48 for central volume (unitless)") # Table 3 'V2, Age effect, exp' = 0.466 (RSE 7.4)
-    e_dis_gerd_vc <- -0.329; label("Fractional change in central volume in GERD patients (unitless)") # Table 3 'V2, Patient effect (%)' = -32.9 (RSE 21.8)
+    cov_creat_vc <- -0.294; label("Power exponent on CREAT/72 for central volume (unitless)") # Table 3 'V2, Creatinine effect, exp' = -0.294 (RSE 27.6)
+    cov_age_vc <- 0.466; label("Power exponent on AGE/48 for central volume (unitless)") # Table 3 'V2, Age effect, exp' = 0.466 (RSE 7.4)
+    cov_dis_gerd_vc <- -0.329; label("Fractional change in central volume in GERD patients (unitless)") # Table 3 'V2, Patient effect (%)' = -32.9 (RSE 21.8)
 
     lq <- log(50.4); label("Typical apparent intercompartmental clearance (L/h)") # Table 3 'Q, TV, L/h' = 50.4 (RSE 7.2)
 
     lvp <- log(324); label("Typical apparent peripheral volume of distribution (L)") # Table 3 'V3, TV, L' = 324 (RSE 4.7)
-    e_race_nonasian_vp <- -0.117; label("Fractional change in peripheral volume in non-Asian subjects (unitless)") # Table 3 'V3, Non-Asian effect, %' = -11.7 (RSE 25.9)
+    cov_race_nonasian_vp <- -0.117; label("Fractional change in peripheral volume in non-Asian subjects (unitless)") # Table 3 'V3, Non-Asian effect, %' = -11.7 (RSE 25.9)
 
     # Between-subject variability: Table 3 footnote a gives the BSV rows on
     # the standard-deviation scale (exponential model), so each variance is
@@ -273,24 +273,24 @@ Scarpignato_2022_vonoprazan <- function() {
 
   model({
     # 1. Power-model covariate terms (Table 3 footnote references).
-    dose_fdepot <- (DOSE_VONOPRAZAN_MG / 20)^e_dose_fdepot
-    wt_cl <- (WT / 70)^e_wt_cl
-    creat_cl <- (CREAT / 72)^e_creat_cl
-    creat_vc <- (CREAT / 72)^e_creat_vc
-    age_vc <- (AGE / 48)^e_age_vc
+    dose_fdepot <- (DOSE_VONOPRAZAN_MG / 20)^cov_dose_fdepot
+    wt_cl <- (WT / 70)^cov_wt_cl
+    creat_cl <- (CREAT / 72)^cov_creat_cl
+    creat_vc <- (CREAT / 72)^cov_creat_vc
+    age_vc <- (AGE / 48)^cov_age_vc
 
     # 2. Individual parameters. Categorical effects apply as (1 + eff) for
     #    the indicated subpopulation; the non-Asian effects use the
     #    complement of RACE_ASIAN because the reference subject is Asian.
     frel <- exp(lfdepot) * dose_fdepot
-    tlag <- exp(ltlag) * (1 + e_mix_long_tlag_tlag * MIX_LONG_TLAG)
-    ka <- exp(lka + etalka) * (1 + e_fed_highfat_ka * FED_HIGHFAT) *
-      (1 + e_race_nonasian_ka * (1 - RACE_ASIAN)) * (1 + e_sexf_ka * SEXF) *
-      (1 + e_dis_gerd_ka * DIS_GERD)
-    cl <- exp(lcl + etalcl) * wt_cl * creat_cl * (1 + e_dis_gerd_cl * DIS_GERD)
-    vc <- exp(lvc + etalvc) * creat_vc * age_vc * (1 + e_dis_gerd_vc * DIS_GERD)
+    tlag <- exp(ltlag) * (1 + cov_mix_long_tlag_tlag * MIX_LONG_TLAG)
+    ka <- exp(lka + etalka) * (1 + cov_fed_highfat_ka * FED_HIGHFAT) *
+      (1 + cov_race_nonasian_ka * (1 - RACE_ASIAN)) * (1 + cov_sexf_ka * SEXF) *
+      (1 + cov_dis_gerd_ka * DIS_GERD)
+    cl <- exp(lcl + etalcl) * wt_cl * creat_cl * (1 + cov_dis_gerd_cl * DIS_GERD)
+    vc <- exp(lvc + etalvc) * creat_vc * age_vc * (1 + cov_dis_gerd_vc * DIS_GERD)
     q <- exp(lq)
-    vp <- exp(lvp + etalvp) * (1 + e_race_nonasian_vp * (1 - RACE_ASIAN))
+    vp <- exp(lvp + etalvp) * (1 + cov_race_nonasian_vp * (1 - RACE_ASIAN))
 
     # 3. Micro-constants
     kel <- cl / vc

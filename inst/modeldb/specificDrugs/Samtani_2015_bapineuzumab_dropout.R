@@ -69,8 +69,8 @@ Samtani_2015_bapineuzumab_dropout <- function() {
     cloglog_drop_p4 <- -4.042; label("Complementary log-log dropout intercept, weeks [39, 52) (unitless)") # Table 4 Period 4 = -4.042
     cloglog_drop_p5 <- -3.865; label("Complementary log-log dropout intercept, weeks [52, 65) (unitless)") # Table 4 Period 5 = -3.865
     cloglog_drop_p6 <- -4.319; label("Complementary log-log dropout intercept, weeks [65, 78) (unitless)") # Table 4 Period 6 = -4.319
-    e_adas_cog_drop <- 0.039; label("Coefficient of the ADAS-cog/11 score at the start of the period; per ADAS-cog point (unitless)") # Table 4 'ADAS-cog/11 score before dropout' = 0.039
-    e_age_drop <- 0.038; label("Coefficient of baseline age minus 74 (1/year)") # Table 4 'Baseline age' = 0.038
+    cov_adas_cog_drop <- 0.039; label("Coefficient of the ADAS-cog/11 score at the start of the period; per ADAS-cog point (unitless)") # Table 4 'ADAS-cog/11 score before dropout' = 0.039
+    cov_age_drop <- 0.038; label("Coefficient of baseline age minus 74 (1/year)") # Table 4 'Baseline age' = 0.038
 
     # Placeholder so the probability output is a valid nlmixr2 endpoint; the
     # source fits a binary dropout likelihood with no residual error.
@@ -91,7 +91,7 @@ Samtani_2015_bapineuzumab_dropout <- function() {
     if (tper >= 5) cll_int <- cloglog_drop_p6
 
     # Equation 2: log(-log(1 - P)) = alpha_j + beta1 * PD_j-1 + beta2 * (bAge - 74)
-    cll_drop <- cll_int + e_adas_cog_drop * SCORE_ADAS_COG + e_age_drop * (AGE - 74)
+    cll_drop <- cll_int + cov_adas_cog_drop * SCORE_ADAS_COG + cov_age_drop * (AGE - 74)
     prob_dropout <- 1 - exp(-exp(cll_drop))
 
     # The same model as a piecewise-constant hazard: integrating it over a

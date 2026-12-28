@@ -82,10 +82,10 @@ Kunz 2025 Table 2 (reference body weight 2.5 kg).
 | `lq` (Q) | 60 mL/day (fixed) | Table 2, "Systemic intercompartmental clearance" |
 | `lcl` (Cl) | 9.24 mL/day | Table 2, "Systemic clearance" |
 | `lv_csf` (V1csf) | 9.7 mL (fixed) | Table 2, "CSF volume" |
-| `e_wt_vc`, `e_wt_vp` | 1 (fixed) | Table 2, "Log-transformed BW on V1 / V2" |
-| `e_wt_q` | 0.67 (fixed) | Table 2, "Log-transformed BW on Q" |
-| `e_wt_cl` | 0.8 (fixed) | Table 2, "Log-transformed BW on Cl" |
-| `e_wt_v_csf` | 0.475 (fixed) | Table 2, "Log-transformed BW on V1csf" |
+| `cov_wt_vc`, `cov_wt_vp` | 1 (fixed) | Table 2, "Log-transformed BW on V1 / V2" |
+| `cov_wt_q` | 0.67 (fixed) | Table 2, "Log-transformed BW on Q" |
+| `cov_wt_cl` | 0.8 (fixed) | Table 2, "Log-transformed BW on Cl" |
+| `cov_wt_v_csf` | 0.475 (fixed) | Table 2, "Log-transformed BW on V1csf" |
 | `etalk_csf_transit` | omega 0.197 | Table 2, "Standard deviations", omega kcsf |
 | `etalk_central_csf` | omega 0.399 | Table 2, "Standard deviations", omega kserum |
 | `etalktr` | omega 0.324 | Table 2, "Standard deviations", omega kdelay |

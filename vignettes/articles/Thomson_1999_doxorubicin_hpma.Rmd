@@ -61,15 +61,15 @@ table collects them.
 | bound | `lvc` | 4.48 L | Table 1, 'Model including dose' |
 | bound | `lvp` | 7.94 L | Table 1, 'Model including dose' |
 | bound | `lq` | 0.685 L/h | Table 1, 'Model including dose' |
-| bound | `e_dose_vc` | 0.000737 per mg, centred on 345 mg | Table 1 and footnote; Results ('0.07% for every 1 mg above and below 345 mg') |
+| bound | `cov_dose_vc` | 0.000737 per mg, centred on 345 mg | Table 1 and footnote; Results ('0.07% for every 1 mg above and below 345 mg') |
 | bound | `etalcl`, `etalvc`, `etalvp`, `etalq` | 35%, 27%, 43%, 56% CV, stored as CV^2 | Table 1, 'Model including dose' |
 | bound | `propSd`, `addSd` | sqrt(0.0162), sqrt(1.19) ug/mL | Table 1 'Residual error 1' and '2'; footnote gives `c = pred * exp(e1) + e2` |
 | free | `lcl` | 180 L/h | Table 3, 'Full model' (Table 2 model 13) |
 | free | `lvc` | 1450 L | Table 3, 'Full model' |
 | free | `lvp` | 21 300 L | Table 3, 'Full model' |
 | free | `lq` | 6950 L/h | Table 3, 'Full model' |
-| free | `e_dose_vc`, `e_dose_vp` | 0.0013, -0.0013 per mg, centred on 345 mg | Table 3 and footnote; Results ('a 0.13% change in both V1 and V2 with a 1 mg change in dose from 345 mg') |
-| free | `e_ht_vp` | 2.95 per m, centred on 1.7 m | Table 3; Results ('a 29.5% change in V2 with a 0.1 m change in height from 1.7 m') |
+| free | `cov_dose_vc`, `cov_dose_vp` | 0.0013, -0.0013 per mg, centred on 345 mg | Table 3 and footnote; Results ('a 0.13% change in both V1 and V2 with a 1 mg change in dose from 345 mg') |
+| free | `cov_ht_vp` | 2.95 per m, centred on 1.7 m | Table 3; Results ('a 29.5% change in V2 with a 0.1 m change in height from 1.7 m') |
 | free | `etalcl`, `etalvc`, `etalvp`, `etalq` | 33%, 58%, 57%, 128% CV, stored as CV^2 | Table 3, 'Full model' |
 | free | `propSd` | 0.40 | Table 3 'Residual error 40%'; footnote gives `c = pred * exp(e)` |
 | both | two-compartment, zero-order input | | Methods ('Data analysis'); Results (biexponential better than monoexponential) |

@@ -131,7 +131,7 @@ is 4.80 L minus about 1.3 L.
 | `fm_afhpa` | 0.525 | Table S1, conjugated AF-HPA "Metabolism - other routes"; Methods (payload release) |
 | `lcl_afhpa` | 0.0361 x 0.63 / 0.0263 L/h | Table 1 / Table S2 unconjugated CL_R; Supplementary Section 12; Table S1 renal fe |
 | `lvc_afhpa` | 0.524 L/kg x 70 kg | Supplementary Section 11 (Vss with Kp scalar 0.022) |
-| `e_itraconazole_cl_afhpa` | 1 / 1.34 | Table 2, base itraconazole model, unconjugated AUC0-inf GMR |
+| `cov_itraconazole_cl_afhpa` | 1 / 1.34 | Table 2, base itraconazole model, unconjugated AUC0-inf GMR |
 | `propSd`, `propSd_afhpa` | fixed 0 | Not reported (deterministic PBPK) |
 | Payload release from systemic plasma only | ODE | Figure 2 legend; Model Assumptions |
 | Dose as payload equivalents | ADC dose / 145000 x DAR x 803 | Supplementary Section 3, Equation 1 |
@@ -416,7 +416,7 @@ ddi_ratio <- function(factor) {
     make_arm(2L, payload_mg(36, 10.0), 0, 3000, "itraconazole", itz = 1)
   )
   sim <- rxode2::rxSolve(ui, events = ev, keep = "treatment",
-                         params = c(e_itraconazole_cl_afhpa = factor),
+                         params = c(cov_itraconazole_cl_afhpa = factor),
                          atol = 1e-10, rtol = 1e-8, returnType = "data.frame")
   v <- nca_values(run_nca(sim, ev, "Cc_afhpa",
                           data.frame(start = 0, end = Inf, aucinf.obs = TRUE, cmax = TRUE)))

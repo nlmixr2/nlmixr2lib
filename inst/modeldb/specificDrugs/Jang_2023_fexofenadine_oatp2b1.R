@@ -95,8 +95,8 @@ Jang_2023_fexofenadine_oatp2b1 <- function() {
     # 'dV/FdSLCO2B1 CC', but Formula 2 applies it to (CT/TT = 1), and only
     # that reading gives the larger V/F in carriers that Table 3 reports
     # (NCA V/F 334.45 L CT/TT vs 166.90 L CC; the text's '2.00-fold').
-    e_slco2b1_vc <- 0.66; label("Exponential coefficient of SLCO2B1 1457T carriage on V/F (unitless)") # Table S7, dV/FdSLCO2B1 = 0.66 (SE 0.13, RSE 19.39%)
-    e_slco2b1_cl <- 0.68; label("Fractional change in CL/F for SLCO2B1 1457T carriers (unitless)")    # Table S7, dCL/FdSLCO2B1 CT/TT = 0.68 (SE 0.20, RSE 29.91%)
+    cov_slco2b1_vc <- 0.66; label("Exponential coefficient of SLCO2B1 1457T carriage on V/F (unitless)") # Table S7, dV/FdSLCO2B1 = 0.66 (SE 0.13, RSE 19.39%)
+    cov_slco2b1_cl <- 0.68; label("Fractional change in CL/F for SLCO2B1 1457T carriers (unitless)")    # Table S7, dCL/FdSLCO2B1 CT/TT = 0.68 (SE 0.20, RSE 29.91%)
 
     # IIV: exponential on Ka, tlag, V/F and CL/F with a V/F-CL/F covariance
     # (Table S5 model 7). The diagonal omega^2 values are taken as
@@ -126,11 +126,11 @@ Jang_2023_fexofenadine_oatp2b1 <- function() {
     # Formula 6: tlag = tvtlag * exp(eta tlag)
     tlag <- exp(ltlag + etaltlag)
     # Formula 2: V/F = tvV/F * exp(dV/FdSLCO2B1 * (CT/TT = 1)) * exp(eta V/F)
-    vc <- exp(lvc + etalvc + e_slco2b1_vc * SNP_SLCO2B1_RS2306168_T_CARRIER)
+    vc <- exp(lvc + etalvc + cov_slco2b1_vc * SNP_SLCO2B1_RS2306168_T_CARRIER)
     # Formula 4: CL/F = tvCL/F * (1 + dCL/FdSLCO2B1 * (CT/TT = 1)) * exp(eta
     # CL/F). The printed formula reads 'tvV/F' and 'eta V/F' on the
     # right-hand side, a typesetting slip shared with Formula 3.
-    cl <- exp(lcl + etalcl) * (1 + e_slco2b1_cl * SNP_SLCO2B1_RS2306168_T_CARRIER)
+    cl <- exp(lcl + etalcl) * (1 + cov_slco2b1_cl * SNP_SLCO2B1_RS2306168_T_CARRIER)
 
     kel <- cl / vc
 

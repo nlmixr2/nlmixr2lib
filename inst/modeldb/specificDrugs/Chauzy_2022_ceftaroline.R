@@ -113,14 +113,14 @@ Chauzy_2022_ceftaroline <- function() {
 
     # Ceftaroline, two compartments.
     lcl_ceftaroline <- log(10.6); label("Ceftaroline clearance at CLCR = 180 mL/min (L/h)")          # Table S2 CLceftaroline,pop = 10.6 L/h (RSE 4.4%)
-    e_crcl_cl_ceftaroline <- 0.328; label("Exponent of (CRCL/180) on ceftaroline clearance (unitless)") # Table S2 CLCR,cov1 = 0.328 (RSE 47%)
+    cov_crcl_cl_ceftaroline <- 0.328; label("Exponent of (CRCL/180) on ceftaroline clearance (unitless)") # Table S2 CLCR,cov1 = 0.328 (RSE 47%)
     lvc_ceftaroline <- log(13.2); label("Ceftaroline central volume; V2 (L)")                         # Table S2 V2 = 13.2 L (RSE 10%)
     lq_ceftaroline <- log(6.79);  label("Ceftaroline intercompartmental clearance; Q1 (L/h)")         # Table S2 Q1 = 6.79 L/h (RSE 14%)
     lvp_ceftaroline <- log(12);   label("Ceftaroline peripheral volume; V3 (L)")                      # Table S2 V3 = 12 L (RSE 9.7%)
 
     # Ceftaroline M-1, two compartments, apparent parameters (divided by fm).
     lcl_m1 <- log(65.1); label("Ceftaroline M-1 apparent clearance CL/fm at CLCR = 180 mL/min (L/h)") # Table S2 CLM-1,pop = 65.1 L/h (RSE 10%)
-    e_crcl_cl_m1 <- 0.419; label("Exponent of (CRCL/180) on M-1 apparent clearance (unitless)")       # Table S2 CLCR,cov2 = 0.419 (RSE 59%)
+    cov_crcl_cl_m1 <- 0.419; label("Exponent of (CRCL/180) on M-1 apparent clearance (unitless)")       # Table S2 CLCR,cov2 = 0.419 (RSE 59%)
     lvc_m1 <- log(18);   label("Ceftaroline M-1 apparent central volume V4/fm (L)")                   # Table S2 V4/fm = 18 L (RSE 56%)
     lq_m1 <- log(299);   label("Ceftaroline M-1 apparent intercompartmental clearance Q2/fm (L/h)")   # Table S2 Q2/fm = 299 L/h (RSE 12%)
     lvp_m1 <- log(211);  label("Ceftaroline M-1 apparent peripheral volume V5/fm (L)")                # Table S2 V5/fm = 211 L (RSE 6.2%)
@@ -156,12 +156,12 @@ Chauzy_2022_ceftaroline <- function() {
     cl <- exp(lcl)
     vc <- exp(lvc)
 
-    cl_ceftaroline <- exp(lcl_ceftaroline + etalcl_ceftaroline) * (CRCL / ref_crcl)^e_crcl_cl_ceftaroline
+    cl_ceftaroline <- exp(lcl_ceftaroline + etalcl_ceftaroline) * (CRCL / ref_crcl)^cov_crcl_cl_ceftaroline
     vc_ceftaroline <- exp(lvc_ceftaroline)
     q_ceftaroline <- exp(lq_ceftaroline)
     vp_ceftaroline <- exp(lvp_ceftaroline + etalvp_ceftaroline)
 
-    cl_m1 <- exp(lcl_m1 + etalcl_m1) * (CRCL / ref_crcl)^e_crcl_cl_m1
+    cl_m1 <- exp(lcl_m1 + etalcl_m1) * (CRCL / ref_crcl)^cov_crcl_cl_m1
     vc_m1 <- exp(lvc_m1)
     q_m1 <- exp(lq_m1)
     vp_m1 <- exp(lvp_m1)

@@ -90,8 +90,8 @@ Pei_2026_polymyxinB <- function() {
         "AN69 filters (M100, M150) as adsorptive, with study-specific",
         "adsorptive clearances (2.57 L/h for M150 in Wang 2022, 3.49 L/h in",
         "Pi 2023, saturation coefficient 0); reproduce those by setting this",
-        "column to 1 and overriding e_filt_adsorptive_cl_crrt and",
-        "e_filt_adsorptive_sc_crrt."
+        "column to 1 and overriding cov_filt_adsorptive_cl_crrt and",
+        "cov_filt_adsorptive_sc_crrt."
       ),
       source_name = "Filter type (AV600S / OXIRIS)"
     )
@@ -135,7 +135,7 @@ Pei_2026_polymyxinB <- function() {
     # Intrinsic (non-CRRT) clearance, Equation 2 / Table 1 'CLintrinsic (L/h)':
     # CLintrinsic = 0.0104 x CrCL + 1.37 (Fang et al., 2024; 'Fixed; literature-derived')
     lcl <- fixed(log(1.37)); label("Intrinsic clearance at CrCL = 0 mL/min (L/h)") # Equation 2 / Table 1 intercept 1.37
-    e_crcl_cl <- fixed(0.0104); label("Additive slope of intrinsic clearance on CrCL (L/h/(mL/min))") # Equation 2 / Table 1 slope 0.0104
+    cov_crcl_cl <- fixed(0.0104); label("Additive slope of intrinsic clearance on CrCL (L/h/(mL/min))") # Equation 2 / Table 1 slope 0.0104
 
     # Distribution: medians of the three eligible non-CRRT popPK models (Table 1; Table S2)
     lvc <- fixed(log(6.98)); label("Central volume of distribution (L)") # Table 1 'Vc (L)' 6.98, median of 3 studies
@@ -144,8 +144,8 @@ Pei_2026_polymyxinB <- function() {
 
     # CRRT clearance, Equation 3: CLCRRT = CLTM + CLads
     sieving <- fixed(0.19); label("Saturation coefficient of the polysulfone (AV600S) membrane (unitless)") # Table 3 'SC/SA', scenario 3, AV600S filter 0.19 +/- 0.05
-    e_filt_adsorptive_sieving <- fixed(0.04); label("Saturation coefficient of the adsorptive AN69 (OXIRIS) membrane, replacing sc_crrt (unitless)") # Table 3 'SC/SA', scenario 3, OXIRIS filter 0.04 +/- 0.03
-    e_filt_adsorptive_cl_crrt <- fixed(5.18); label("Adsorptive clearance of the AN69 (OXIRIS) membrane, added to the CRRT clearance (L/h)") # Table 3 'CLads (L/h)' scenario 3 = 5.18; Table S3 mean 5.18 +/- 0.72
+    cov_filt_adsorptive_sieving <- fixed(0.04); label("Saturation coefficient of the adsorptive AN69 (OXIRIS) membrane, replacing sc_crrt (unitless)") # Table 3 'SC/SA', scenario 3, OXIRIS filter 0.04 +/- 0.03
+    cov_filt_adsorptive_cl_crrt <- fixed(5.18); label("Adsorptive clearance of the AN69 (OXIRIS) membrane, added to the CRRT clearance (L/h)") # Table 3 'CLads (L/h)' scenario 3 = 5.18; Table S3 mean 5.18 +/- 0.72
 
     # Between-subject variability, Table 1 'IIV for CLintrinsic' 40% and
     # 'IIV for CLCRRT' 12% ('Fixed'), as log-normal CV: omega^2 = log(CV^2 + 1)
@@ -157,14 +157,14 @@ Pei_2026_polymyxinB <- function() {
   })
   model({
     # Intrinsic clearance (Equation 2) with its 40% IIV
-    cl_intrinsic <- (exp(lcl) + e_crcl_cl * CRCL) * exp(etalcl)
+    cl_intrinsic <- (exp(lcl) + cov_crcl_cl * CRCL) * exp(etalcl)
 
     # Transmembrane clearance, post-dilution: SA x QE (Supplementary Equation 7)
     effluent_lh <- RRT_CRRT_EFFLUENT_FLOW / 1000
-    sc <- sieving * (1 - FILT_ADSORPTIVE) + e_filt_adsorptive_sieving * FILT_ADSORPTIVE
+    sc <- sieving * (1 - FILT_ADSORPTIVE) + cov_filt_adsorptive_sieving * FILT_ADSORPTIVE
     cl_tm <- sc * effluent_lh
     # Adsorptive clearance (Equation 5), AN69 membrane only
-    cl_ads <- e_filt_adsorptive_cl_crrt * FILT_ADSORPTIVE
+    cl_ads <- cov_filt_adsorptive_cl_crrt * FILT_ADSORPTIVE
     cl_crrt <- RRT_CRRT_ACTIVE * (cl_tm + cl_ads) * exp(etalcl_crrt)
 
     # Total clearance (Equation 1)

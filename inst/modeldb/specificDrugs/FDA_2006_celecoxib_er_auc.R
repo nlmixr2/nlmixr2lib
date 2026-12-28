@@ -76,7 +76,7 @@ FDA_2006_celecoxib_er_auc <- function() {
     logite0 <- -3.17; label("Logit of response at week 0 without drug effect (unitless)") # PDF p. 59: Model 7 theta1 -3.17 (RSE 47.3%)
     logite_inf <- 1.3; label("Asymptotic logit of response at late times without drug effect (unitless)") # PDF p. 59: Model 7 theta2 1.3 (RSE 60.5%)
     lkpbo <- log(0.253); label("First-order rate constant of the time effect (1/week)") # PDF p. 59: Model 7 theta3 0.253 (RSE 68.4%)
-    e_auc_logit <- 0.253; label("Change in logit per ug*h/mL of typical AUC(0-12) (unitless)") # PDF p. 59: Model 7 theta4 0.253 (RSE 53.4%), per ug*h/mL typical AUC(0-12)
+    cov_auc_logit <- 0.253; label("Change in logit per ug*h/mL of typical AUC(0-12) (unitless)") # PDF p. 59: Model 7 theta4 0.253 (RSE 53.4%), per ug*h/mL typical AUC(0-12)
 
     etalogit ~ 3.14 # PDF p. 59: Model 7 omega^2 3.14 (variance of the subject random effect on the logit)
 
@@ -89,7 +89,7 @@ FDA_2006_celecoxib_er_auc <- function() {
     # PDF p. 52: lambda = theta2 + (theta1 - theta2) * exp(-theta3 * t)
     #   + theta4 * DRG + eta
     logit_acrpedi30 <- logite_inf + (logite0 - logite_inf) * exp(-kpbo * time) +
-      e_auc_logit * AUC_CELECOXIB + etalogit
+      cov_auc_logit * AUC_CELECOXIB + etalogit
 
     prob_acrpedi30 <- expit(logit_acrpedi30)
     prob_acrpedi30 ~ add(addSd_prob_acrpedi30)

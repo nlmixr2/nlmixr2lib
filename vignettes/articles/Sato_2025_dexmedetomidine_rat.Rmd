@@ -68,7 +68,7 @@ collects all parameters and structural equations in one place.
 | `lvc` (V1) | log(0.93 L) | Table 3, theta V1 = 0.93 L (RSE 22.8%) |
 | `lvp` (V2) | log(2.33 L) | Table 3, theta V2 = 2.33 L (RSE 20.8%) |
 | `lq` (Q) | log(5.32 L/h) | Table 3, theta Q = 5.32 L/hr (RSE 15.4%) |
-| `e_ecmo_status_cl` | 0.29 | Table 3, ECMO = 0.29 (RSE 262.9%); Table 3 also reports theta CL ECMO = 0.34 L/hr (RSE 201.8%), vs 1.15 * 0.29 = 0.3335 L/h |
+| `cov_ecmo_status_cl` | 0.29 | Table 3, ECMO = 0.29 (RSE 262.9%); Table 3 also reports theta CL ECMO = 0.34 L/hr (RSE 201.8%), vs 1.15 * 0.29 = 0.3335 L/h |
 | `etalcl` | 0.035464 = log(0.19^2 + 1) | Table 3, omega CL = 19.0 CV% (RSE 71.8%) |
 | `etalvc` | 0.000676 = log(0.026^2 + 1) | Table 3, omega V1 = 2.6 CV% (RSE 65.6%) |
 | `addSd` | 0.15 ng/mL | Table 3, Additive = 0.15 ng/mL (RSE 53.2%) |
@@ -406,8 +406,8 @@ stopifnot(
   dichotomous covariate equation as `theta_i = theta_pop * dic * exp(eta_i)`
   with `dic` in `{0, 1}`, which would zero out clearance in sham rats. The
   model encodes the standard power-of-indicator reading
-  `cl = exp(lcl + etalcl) * e_ecmo_status_cl^ECMO_STATUS` with
-  `lcl = log(1.15)` and `e_ecmo_status_cl = 0.29` (both taken verbatim from
+  `cl = exp(lcl + etalcl) * cov_ecmo_status_cl^ECMO_STATUS` with
+  `lcl = log(1.15)` and `cov_ecmo_status_cl = 0.29` (both taken verbatim from
   Table 3). This yields a typical ECMO clearance of `1.15 * 0.29 = 0.3335`
   L/h, differing by 1.9% from the rounded `0.34` L/h also printed in Table 3
   (`theta_CL_ECMO`), and corresponds to a 71% clearance reduction (the

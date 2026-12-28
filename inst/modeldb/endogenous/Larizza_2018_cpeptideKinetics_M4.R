@@ -138,13 +138,13 @@ Larizza_2018_cpeptideKinetics_M4 <- function() {
 
     # ---- Long half-life tl: linear in AGE (Larizza 2018 Table 1, M4 column) ----
     thalf_long_intercept <- 26.705 ; label("Intercept of the C-peptide long half-life vs age regression (min)") # Table 1 M4: atl = 26.705 min, 3.854 %RSE
-    e_age_thalfLong <- 0.209 ; label("Effect of AGE on the C-peptide long half-life (min/year)") # Table 1 M4: btl = 0.209 min/years, 13.197 %RSE
+    cov_age_thalfLong <- 0.209 ; label("Effect of AGE on the C-peptide long half-life (min/year)") # Table 1 M4: btl = 0.209 min/years, 13.197 %RSE
 
     # ---- Central volume V: linear in BSA, separate male and female strata ----
     vc_intercept_male <- 0.344 ; label("Intercept of the C-peptide central volume vs BSA regression, male (L)") # Table 1 M4: aVm = 0.344 L, 131.067 %RSE
-    e_bsa_vc_male <- 2.061 ; label("Effect of BSA on the C-peptide central volume, male (L/m^2)") # Table 1 M4: bVm = 2.061 L/m^2, 10.730 %RSE
+    cov_bsa_vc_male <- 2.061 ; label("Effect of BSA on the C-peptide central volume, male (L/m^2)") # Table 1 M4: bVm = 2.061 L/m^2, 10.730 %RSE
     vc_intercept_female <- 0.795 ; label("Intercept of the C-peptide central volume vs BSA regression, female (L)") # Table 1 M4: aVf = 0.795 L, 59.352 %RSE
-    e_bsa_vc_female <- 1.819 ; label("Effect of BSA on the C-peptide central volume, female (L/m^2)") # Table 1 M4: bVf = 1.819 L/m^2, 13.898 %RSE
+    cov_bsa_vc_female <- 1.819 ; label("Effect of BSA on the C-peptide central volume, female (L/m^2)") # Table 1 M4: bVf = 1.819 L/m^2, 13.898 %RSE
 
     # ---- Full 4x4 interindividual covariance matrix Xi (Larizza 2018 Table 1, M4 column) ----
     # Table 1 footnote b: 'Elements of the full matrix Xi'. These are variances and covariances
@@ -196,10 +196,10 @@ Larizza_2018_cpeptideKinetics_M4 <- function() {
       thalf_short_normal * isNormal + thalf_short_obese * DIS_OBESE + thalf_short_diab * DIS_DIAB +
       etathalfShort
     famp <- famp_normal * isNormal + famp_obese * DIS_OBESE + famp_diab * DIS_DIAB + etafamp
-    thalfLong <- thalf_long_intercept + e_age_thalfLong * AGE + etathalfLong
+    thalfLong <- thalf_long_intercept + cov_age_thalfLong * AGE + etathalfLong
     vc <-
-      (vc_intercept_male + e_bsa_vc_male * BSA) * (1 - SEXF) +
-      (vc_intercept_female + e_bsa_vc_female * BSA) * SEXF +
+      (vc_intercept_male + cov_bsa_vc_male * BSA) * (1 - SEXF) +
+      (vc_intercept_female + cov_bsa_vc_female * BSA) * SEXF +
       etavc
 
     # The micro rate constants k01 / k12 / k21 follow from the macro constants by the algebraic

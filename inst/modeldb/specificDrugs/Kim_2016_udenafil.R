@@ -107,7 +107,7 @@ Kim_2016_udenafil <- function() {
     # 0.97 (healthy). Verified: 35.7 * (1.33/1.13)^(-1.65) = 26.3 L/h
     # and 35.7 * (0.97/1.13)^(-1.65) = 46.3 L/h (within rounding of
     # the printed 27.3 / 45.9).
-    e_inr_base_cl_form <- -1.65 ; label("Exponent of PT (as INR, normalised by 1.13) on CLpm/F (unitless)")                            # Kim 2016 Table 2: theta10 = 1.65 in Estimate (sign per prose: decrease in CLpm/F with PT), bootstrap -1.66 (-3.43, -0.729), RSE 33.6%
+    cov_inr_base_cl_form <- -1.65 ; label("Exponent of PT (as INR, normalised by 1.13) on CLpm/F (unitless)")                            # Kim 2016 Table 2: theta10 = 1.65 in Estimate (sign per prose: decrease in CLpm/F with PT), bootstrap -1.66 (-3.43, -0.729), RSE 33.6%
 
     # IIVs as %CV from Kim 2016 Table 2, converted to log-normal omega^2
     # via omega^2 = log(1 + CV^2). All IIVs are diagonal (no block
@@ -143,7 +143,7 @@ Kim_2016_udenafil <- function() {
     ka         <- exp(lka + etalka)
     tlag       <- exp(ltlag + etaltlag)
     clp        <- exp(lclp)
-    cl_form       <- exp(lcl_form + etalcl_form) * (INR_BASE / 1.13)^e_inr_base_cl_form
+    cl_form       <- exp(lcl_form + etalcl_form) * (INR_BASE / 1.13)^cov_inr_base_cl_form
     cl_da8164  <- exp(lcl_da8164 + etalcl_da8164)
     vc         <- exp(lvc + etalvc)
     vp         <- exp(lvp + etalvp)

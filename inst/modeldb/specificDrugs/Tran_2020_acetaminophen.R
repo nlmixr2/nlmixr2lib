@@ -49,9 +49,9 @@ Tran_2020_acetaminophen <- function() {
 
     # Linear ephedrine-dose effects (equations 3-5), per DOSE_EPD unit
     # (= 100 mg ephedrine; see covariateData notes).
-    e_dose_ephedrine_vc       <- 13.3; label("Linear effect of ephedrine dose on V/F, per 100 mg ephedrine (unitless)")                   # Table 5: COV V/F = 13.3 (RSE 75.0%)
-    e_dose_ephedrine_ka_early <- 21.7; label("Linear effect of ephedrine dose on ka-fast, per 100 mg ephedrine (unitless)")               # Table 5: COV Ka-fast = 21.7 (RSE 95.9%)
-    e_dose_ephedrine_ka_late  <- 2.28; label("Linear decrease of ka-slow with ephedrine dose, subtracted, per 100 mg ephedrine (unitless)") # Table 5: COV Ka-slow = 2.28 (RSE 11.2%)
+    cov_dose_ephedrine_vc       <- 13.3; label("Linear effect of ephedrine dose on V/F, per 100 mg ephedrine (unitless)")                   # Table 5: COV V/F = 13.3 (RSE 75.0%)
+    cov_dose_ephedrine_ka_early <- 21.7; label("Linear effect of ephedrine dose on ka-fast, per 100 mg ephedrine (unitless)")               # Table 5: COV Ka-fast = 21.7 (RSE 95.9%)
+    cov_dose_ephedrine_ka_late  <- 2.28; label("Linear decrease of ka-slow with ephedrine dose, subtracted, per 100 mg ephedrine (unitless)") # Table 5: COV Ka-slow = 2.28 (RSE 11.2%)
 
     # IIV, exponential (equation 1). Table 5 reports omega as %CV; converted
     # with omega^2 = log(1 + CV^2). IIV on V/F and ka-slow fell to 0% once the
@@ -68,9 +68,9 @@ Tran_2020_acetaminophen <- function() {
     dose_epd <- DOSE_EPHEDRINE_MG / 100
 
     cl <- exp(lcl + etalcl)
-    vc <- exp(lvc) * (1 + e_dose_ephedrine_vc * dose_epd)                        # equation 3
-    ka_early <- exp(lka_early + etalka_early) * (1 + e_dose_ephedrine_ka_early * dose_epd) # equation 4
-    ka_late <- exp(lka_late) * (1 - e_dose_ephedrine_ka_late * dose_epd)        # equation 5
+    vc <- exp(lvc) * (1 + cov_dose_ephedrine_vc * dose_epd)                        # equation 3
+    ka_early <- exp(lka_early + etalka_early) * (1 + cov_dose_ephedrine_ka_early * dose_epd) # equation 4
+    ka_late <- exp(lka_late) * (1 - cov_dose_ephedrine_ka_late * dose_epd)        # equation 5
 
     # The switch is measured from each dose, so every administration starts
     # with the fast phase.

@@ -70,13 +70,13 @@ comment naming its origin. They are collected here for review.
 | `lvc` (Vc/Frel) | 136 L (124-148) | Table 3, "Apparent volume of distribution (Vc/F)"; Equation 10 |
 | `ltlag` (Alag) | 0.240 h (0.234-0.246) | Table 3, "Absorption lag"; Equation 6 |
 | `lfdepot` (Frel) | 1 (structural anchor, fixed) | Equation 8, the leading `1 *`; no Table 3 row |
-| `e_wt_cl` | 0.750 (fixed) | Table 3, "Effect of weight on CL/F (70 kg reference)"; Equation 9 |
-| `e_wt_vc` | 1.00 (fixed) | Table 3, "Effect of weight on Vc/F (70 kg reference)"; Equation 10 |
-| `e_form_suspension_tlag` | -1.00 (fixed) | Table 3, "Effect of suspension formulation on Alag"; Equation 6 |
-| `e_fed_highfat_ka` | -0.699 (-0.899 to -0.499) | Table 3, "Effect of high-fat meal on ka"; Equation 7 |
-| `e_race_asian_cl` | -0.243 (-0.363 to -0.123) | Table 3, "Effect of Asian subjects on CL/F"; Equation 9 |
-| `e_fed_highfat_fdepot` | -0.283 (-0.389 to -0.177) | Table 3, "Effect of high-fat meal on Frel"; Equation 8 |
-| `e_dose_high_fdepot` | 0.351 (0.194 to 0.508) | Table 3, "Effect of dose on Frel (dose >= 175 mg)"; Equation 8 |
+| `cov_wt_cl` | 0.750 (fixed) | Table 3, "Effect of weight on CL/F (70 kg reference)"; Equation 9 |
+| `cov_wt_vc` | 1.00 (fixed) | Table 3, "Effect of weight on Vc/F (70 kg reference)"; Equation 10 |
+| `cov_form_suspension_tlag` | -1.00 (fixed) | Table 3, "Effect of suspension formulation on Alag"; Equation 6 |
+| `cov_fed_highfat_ka` | -0.699 (-0.899 to -0.499) | Table 3, "Effect of high-fat meal on ka"; Equation 7 |
+| `cov_race_asian_cl` | -0.243 (-0.363 to -0.123) | Table 3, "Effect of Asian subjects on CL/F"; Equation 9 |
+| `cov_fed_highfat_fdepot` | -0.283 (-0.389 to -0.177) | Table 3, "Effect of high-fat meal on Frel"; Equation 8 |
+| `cov_dose_high_fdepot` | 0.351 (0.194 to 0.508) | Table 3, "Effect of dose on Frel (dose >= 175 mg)"; Equation 8 |
 | `var(etalcl)` | 0.6084 = 0.780^2 | Table 3, "omega CL/F (% CV)" = 78.0 (57.5-98.5) |
 | `var(etalvc)` | 0.366025 = 0.605^2 | Table 3, "omega Vc/F (%CV)" = 60.5 (27.3-93.5) |
 | `cov(etalcl, etalvc)` | 0.358644 = 0.760 x 0.780 x 0.605 | Table 3, "rho CL/F-Vc/F" = 0.760 (0.403-1.12) |

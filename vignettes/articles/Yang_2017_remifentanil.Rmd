@@ -57,8 +57,8 @@ collects the equations and parameter values in one place for review.
 | Final CL model: CL (L/h) = 366 x 0.502^SEX x (ECMO pump speed / 2350)^2.04, with SEX = 0 (female), 1 (male) | n/a | Results, Population PK analysis (final-model equation) |
 | `lcl` (typical female CL at 2350 RPM) | 366 L/h | Table 2 (theta_CL) |
 | `lvc` (typical V) | 41 L | Table 2 (theta_V) |
-| `e_sex_cl` (log(0.502); applied via (1 - SEXF) to preserve female reference) | -0.6892 | Table 2 (theta_sex on CL = 0.502) |
-| `e_pumpspeed_cl` (power exponent on ECMO pump speed / 2350) | 2.04 | Table 2 (theta_ECMOpumpspeed on CL) |
+| `cov_sex_cl` (log(0.502); applied via (1 - SEXF) to preserve female reference) | -0.6892 | Table 2 (theta_sex on CL = 0.502) |
+| `cov_pumpspeed_cl` (power exponent on ECMO pump speed / 2350) | 2.04 | Table 2 (theta_ECMOpumpspeed on CL) |
 | `etalcl` (IIV variance on log CL; stored as SD^2 = 0.124^2) | 0.01538 | Table 2 (omega_CL = 0.124, SD on log scale) |
 | `propSd` (proportional residual SD, fraction) | 0.387 | Table 2 (sigma_proportional = 0.387) |
 | `addSd` (additive residual SD, ng/mL) | 0.111 ng/mL | Table 2 (sigma_additive = 0.111 ng/mL) |
@@ -343,8 +343,8 @@ knitr::kable(summary(nca_res),
   equation `CL = 366 x 0.502^SEX` yields CL = 366 L/h for SEX = 0 /
   female). To store under the canonical SEXF (1 = female, 0 = male)
   while preserving the paper's female-reference CL of 366 L/h, the
-  effect is applied in `model()` as `exp(e_sex_cl * (1 - SEXF))` with
-  `e_sex_cl = log(0.502)`. This is the same convention as
+  effect is applied in `model()` as `exp(cov_sex_cl * (1 - SEXF))` with
+  `cov_sex_cl = log(0.502)`. This is the same convention as
   `Bajaj_2017_nivolumab`.
 * **Sex effect should be re-interpreted cautiously.** The original
   paper concludes (Discussion) that "there is no conclusive

@@ -112,7 +112,7 @@ Keutzer_2023_linezolid_platelets <- function() {
     label("Linear inhibition of thrombocyte production per unit AUC0-24h, subpopulation 2 (negative = stimulation) (L/(mg*h))")
     # Table 4 row 'Slope2 (mg-1*L*h-1) Linear drug effect for patients belonging to subpopulation 2' = -0.0027 (-0.004 to -0.001)
 
-    e_age_kinhib <- 0.0206
+    cov_age_kinhib <- 0.0206
     label("Linear effect of age on the drug slope, centred at 32 years (1/year)")
     # Table 4 row 'betaAge Age effect on slope' = 0.0206 (0-0.048); form 1 + beta * (AGE - median) of Methods 4.3.1
 
@@ -152,7 +152,7 @@ Keutzer_2023_linezolid_platelets <- function() {
 
     # Age acts linearly on the slope; one exponential eta is shared by both
     # subpopulations, so the sign of the slope is preserved.
-    kinhib <- kinhib_typ * (1 + e_age_kinhib * (AGE - 32)) * exp(etalkinhib)
+    kinhib <- kinhib_typ * (1 + cov_age_kinhib * (AGE - 32)) * exp(etalkinhib)
 
     # Equation (6): linezolid inhibits thrombocyte production linearly in
     # the daily AUC0-24h. kout = kin / base keeps the pre-treatment steady

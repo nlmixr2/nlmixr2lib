@@ -67,7 +67,7 @@ Valenzuela_2025_loperamide_QTcF_parent <- function() {
       source_name = "occasion (treatment period)"
     ),
     QTC_BL = list(
-      description = "Participant's pre-dose baseline Fridericia-corrected QT interval for the treatment period (QTcBas). Enters the ddQTcF intercept as the centered term e_qtc_bl_e0 * (QTC_BL - 400).",
+      description = "Participant's pre-dose baseline Fridericia-corrected QT interval for the treatment period (QTcBas). Enters the ddQTcF intercept as the centered term cov_qtc_bl_e0 * (QTC_BL - 400).",
       units = "ms",
       type = "continuous",
       reference_category = NULL,
@@ -147,7 +147,7 @@ Valenzuela_2025_loperamide_QTcF_parent <- function() {
     label("Intercept of the linear concentration-ddQTcF model (ms)") # Table 2 'Intercept (msec)' = -1.76 (RSE 35.2%)
     slope <- 2.91
     label("Slope of ddQTcF on loperamide effect-compartment concentration (ms/(ng/mL))") # Table 2 'Slope (msec/ng.mL)' = 2.91 (RSE 13.7%)
-    e_qtc_bl_e0 <- -0.173
+    cov_qtc_bl_e0 <- -0.173
     label("Effect of centered baseline QTcF on the intercept (ms/ms)") # Table 2 'Effect centered baseline (msec)' = -0.173 (RSE 31.8%)
 
     etae0 ~ 17.7 # Table 2 'omega2 INT (add)' = 17.7 (variance, ms^2)
@@ -205,7 +205,7 @@ Valenzuela_2025_loperamide_QTcF_parent <- function() {
     # Prespecified linear model (Equation 1); placebo-adjusted change from
     # baseline in QTcF. Baseline QTcF centered on 400 ms (mean not printed).
     qtc_bl_centered <- QTC_BL - 400
-    QTcF <- (e0 + etae0) + (slope + etaslope) * effect + e_qtc_bl_e0 * qtc_bl_centered
+    QTcF <- (e0 + etae0) + (slope + etaslope) * effect + cov_qtc_bl_e0 * qtc_bl_centered
 
     Cc ~ prop(propSd)
     QTcF ~ add(addSd)

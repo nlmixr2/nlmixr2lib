@@ -124,7 +124,7 @@ Yang_2023_contezolid <- function() {
     lvp <- log(5.95); label("Apparent peripheral volume of distribution (L)") # Table S3 'V2' = 5.95 L (RSE 5.69%); formula 2 V2 = 5.95 x Exp(eta V2)
     lcl <- log(14.83); label("Apparent clearance at the reference weight (L/h)") # Table S3 'CL' = 14.83 L/hr (RSE 0.48%); formula 3
     lq <- log(1.39); label("Apparent intercompartmental clearance (L/h)") # Table S3 'Q' = 1.39 L/hr (RSE 16.63%); formula 4 Q = 1.39 x Exp(eta Q)
-    e_wt_cl <- 0.86; label("Power exponent of body weight on clearance (unitless)") # Table S3 'CLWT' = 0.86 (RSE 2.95%); formula 3 (WT/median(WT))^0.86
+    cov_wt_cl <- 0.86; label("Power exponent of body weight on clearance (unitless)") # Table S3 'CLWT' = 0.86 (RSE 2.95%); formula 3 (WT/median(WT))^0.86
 
     # Between-subject variability, exponential model; Phoenix Omega
     # (variances) from Table S3.
@@ -144,7 +144,7 @@ Yang_2023_contezolid <- function() {
   model({
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp + etalvp)
-    cl <- exp(lcl + etalcl) * (WT / 60)^e_wt_cl
+    cl <- exp(lcl + etalcl) * (WT / 60)^cov_wt_cl
     q <- exp(lq + etalq)
 
     kel <- cl / vc

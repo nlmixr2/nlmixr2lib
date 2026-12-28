@@ -123,15 +123,15 @@ Liu_2026_tislelizumab <- function() {
     lq2 <- fixed(log(0.092)); label("Intercompartmental clearance, central-peripheral2 (L/day)") # Liu 2026 Table 1 'Q3/F, L/d' 0.092 Fixed
     lvp2 <- fixed(log(2.1)); label("Peripheral2 volume of distribution (L)") # Liu 2026 Table 1 'V3/F, L' 2.1 Fixed
 
-    e_wt_cl <- fixed(0.565); label("Power exponent of WT on CL (unitless)") # Liu 2026 Table 1 'Effect of baseline weight on CL/F' 0.565 Fixed
-    e_alb_cl <- fixed(-0.457); label("Power exponent of ALB on CL (unitless)") # Liu 2026 Table 1 'Effect of baseline albumin on CL/F' -0.457 Fixed
-    e_tumsz_cl <- fixed(0.0735); label("Power exponent of TUMSZ on CL (unitless)") # Liu 2026 Table 1 'Effect of baseline tumor burden on CL/F' 0.0735 Fixed
-    e_ada_cl <- fixed(0.111); label("Exponential coefficient of ADA-positive status on CL (unitless)") # Liu 2026 Table 1 'Effect of treatment-emergent ADA status on CL/F' 0.111 Fixed
-    e_tumtp_gc_cl <- fixed(0.069); label("Exponential coefficient of gastric cancer on CL (unitless)") # Liu 2026 Table 1 'Effect of gastric cancer status on CL/F' 0.069 Fixed
-    e_tumtp_chl_cl <- fixed(-0.216); label("Exponential coefficient of classical Hodgkin lymphoma on CL (unitless)") # Liu 2026 Table 1 'Effect of classic Hodgkin lymphoma status on CL/F' -0.216 Fixed
-    e_wt_vc <- fixed(0.397); label("Power exponent of WT on Vc (unitless)") # Liu 2026 Table 1 'Effect of baseline body weight on Vc/F' 0.397 Fixed
-    e_sexf_vc <- fixed(-0.116); label("Exponential coefficient of female sex on Vc (unitless)") # Liu 2026 Table 1 'Effect of sex on Vc/F' -0.116 Fixed
-    e_age_vc <- fixed(0.0966); label("Power exponent of AGE on Vc (unitless)") # Liu 2026 Table 1 'Effect of age on Vc/F' 0.0966 Fixed
+    cov_wt_cl <- fixed(0.565); label("Power exponent of WT on CL (unitless)") # Liu 2026 Table 1 'Effect of baseline weight on CL/F' 0.565 Fixed
+    cov_alb_cl <- fixed(-0.457); label("Power exponent of ALB on CL (unitless)") # Liu 2026 Table 1 'Effect of baseline albumin on CL/F' -0.457 Fixed
+    cov_tumsz_cl <- fixed(0.0735); label("Power exponent of TUMSZ on CL (unitless)") # Liu 2026 Table 1 'Effect of baseline tumor burden on CL/F' 0.0735 Fixed
+    cov_ada_cl <- fixed(0.111); label("Exponential coefficient of ADA-positive status on CL (unitless)") # Liu 2026 Table 1 'Effect of treatment-emergent ADA status on CL/F' 0.111 Fixed
+    cov_tumtp_gc_cl <- fixed(0.069); label("Exponential coefficient of gastric cancer on CL (unitless)") # Liu 2026 Table 1 'Effect of gastric cancer status on CL/F' 0.069 Fixed
+    cov_tumtp_chl_cl <- fixed(-0.216); label("Exponential coefficient of classical Hodgkin lymphoma on CL (unitless)") # Liu 2026 Table 1 'Effect of classic Hodgkin lymphoma status on CL/F' -0.216 Fixed
+    cov_wt_vc <- fixed(0.397); label("Power exponent of WT on Vc (unitless)") # Liu 2026 Table 1 'Effect of baseline body weight on Vc/F' 0.397 Fixed
+    cov_sexf_vc <- fixed(-0.116); label("Exponential coefficient of female sex on Vc (unitless)") # Liu 2026 Table 1 'Effect of sex on Vc/F' -0.116 Fixed
+    cov_age_vc <- fixed(0.0966); label("Power exponent of AGE on Vc (unitless)") # Liu 2026 Table 1 'Effect of age on Vc/F' 0.0966 Fixed
 
     # Subcutaneous absorption, estimated by injection site.
     lka_abdomen <- log(0.247); label("Absorption rate constant, abdomen SC depot (1/day)") # Liu 2026 Table 1 'Ka abdomen, 1/d' 0.247 (RSE 10.9%)
@@ -159,16 +159,16 @@ Liu_2026_tislelizumab <- function() {
     # reference values and exponential effects of indicators (Budha 2023
     # Equations 5 and 6), all fixed in Liu 2026.
     cl <- exp(lcl + etalcl) *
-      (WT / 65)^e_wt_cl *
-      (ALB / 41)^e_alb_cl *
-      (TUMSZ / 63)^e_tumsz_cl *
-      exp(e_ada_cl * ADA_POS) *
-      exp(e_tumtp_gc_cl * TUMTP_GASTRIC) *
-      exp(e_tumtp_chl_cl * TUMTP_HODGKIN_CLASSICAL)
+      (WT / 65)^cov_wt_cl *
+      (ALB / 41)^cov_alb_cl *
+      (TUMSZ / 63)^cov_tumsz_cl *
+      exp(cov_ada_cl * ADA_POS) *
+      exp(cov_tumtp_gc_cl * TUMTP_GASTRIC) *
+      exp(cov_tumtp_chl_cl * TUMTP_HODGKIN_CLASSICAL)
     vc <- exp(lvc + etalvc) *
-      (WT / 65)^e_wt_vc *
-      (AGE / 60)^e_age_vc *
-      exp(e_sexf_vc * SEXF)
+      (WT / 65)^cov_wt_vc *
+      (AGE / 60)^cov_age_vc *
+      exp(cov_sexf_vc * SEXF)
     q <- exp(lq)
     vp <- exp(lvp + etalvp)
     q2 <- exp(lq2)

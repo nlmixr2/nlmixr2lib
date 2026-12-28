@@ -221,16 +221,16 @@ Bukkems_2021_vwfFviii_humateP <- function() {
     imax <- fixed(1); label("Maximal fractional inhibition of FVIII elimination by VWF:Act, Imax (fraction)") # Table 2 final: Imax 1 (fixed)
 
     # Allometric exponents fixed a priori (Supplementary Methods Eq. 3).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/70) on VWF and FVIII clearance (unitless)") # Supplementary Methods: exponent fixed to 0.75 for clearance parameters
-    e_wt_vc <- fixed(1); label("Allometric exponent of (WT/70) on VWF and FVIII volume (unitless)") # Supplementary Methods: exponent fixed to 1 for volume parameters
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/70) on VWF and FVIII clearance (unitless)") # Supplementary Methods: exponent fixed to 0.75 for clearance parameters
+    cov_wt_vc <- fixed(1); label("Allometric exponent of (WT/70) on VWF and FVIII volume (unitless)") # Supplementary Methods: exponent fixed to 1 for volume parameters
 
     # Covariate effects (Table 2 final; forms in the Table 2 footnote).
-    e_tsurg_cl <- -0.29; label("Power exponent of surgery duration (relative to 68 min) on VWF clearance (unitless)") # Table 2 final: Duration of surgery on CL VWF -0.29 (RSE 30.6%)
-    e_dis_von_willebrand_type2_rbase <- 0.39; label("Multiplicative factor on the VWF baseline for VWD type 2 (unitless)") # Table 2 final: VWD type 2 on baseline VWF 0.39 (RSE 18.8%)
-    e_dis_von_willebrand_type3_rbase <- 0.18; label("Multiplicative factor on the VWF baseline for VWD type 3 (unitless)") # Table 2 final: VWD type 3 on baseline VWF 0.18 (RSE 65.4%)
-    e_asa_ge3_rbase <- 1.53; label("Multiplicative factor on the VWF baseline for ASA class III or IV (unitless)") # Table 2 final: ASA score III/IV on baseline VWF 1.53 (RSE 15.4%)
-    e_dis_von_willebrand_type2_cl_fviii <- 0.44; label("Multiplicative factor on FVIII clearance for VWD type 2 (unitless)") # Table 2 final: VWD type 2 on CL FVIII 0.44 (RSE 26.4%)
-    e_dis_von_willebrand_type3_cl_fviii <- 0.34; label("Multiplicative factor on FVIII clearance for VWD type 3 (unitless)") # Table 2 final: VWD type 3 on CL FVIII 0.34 (RSE 52.8%)
+    cov_tsurg_cl <- -0.29; label("Power exponent of surgery duration (relative to 68 min) on VWF clearance (unitless)") # Table 2 final: Duration of surgery on CL VWF -0.29 (RSE 30.6%)
+    cov_dis_von_willebrand_type2_rbase <- 0.39; label("Multiplicative factor on the VWF baseline for VWD type 2 (unitless)") # Table 2 final: VWD type 2 on baseline VWF 0.39 (RSE 18.8%)
+    cov_dis_von_willebrand_type3_rbase <- 0.18; label("Multiplicative factor on the VWF baseline for VWD type 3 (unitless)") # Table 2 final: VWD type 3 on baseline VWF 0.18 (RSE 65.4%)
+    cov_asa_ge3_rbase <- 1.53; label("Multiplicative factor on the VWF baseline for ASA class III or IV (unitless)") # Table 2 final: ASA score III/IV on baseline VWF 1.53 (RSE 15.4%)
+    cov_dis_von_willebrand_type2_cl_fviii <- 0.44; label("Multiplicative factor on FVIII clearance for VWD type 2 (unitless)") # Table 2 final: VWD type 2 on CL FVIII 0.44 (RSE 26.4%)
+    cov_dis_von_willebrand_type3_cl_fviii <- 0.34; label("Multiplicative factor on FVIII clearance for VWD type 3 (unitless)") # Table 2 final: VWD type 3 on CL FVIII 0.34 (RSE 52.8%)
 
     # IIV, exponential. Table 2 prints CV% = sqrt(exp(omega^2) - 1) * 100, so
     # omega^2 = log(1 + CV^2). The baselines are correlated (r = 0.324);
@@ -258,18 +258,18 @@ Bukkems_2021_vwfFviii_humateP <- function() {
     #   V FVIII   = theta * (weight/70)^1
     #   BASE FVIII = theta * exp(eta)
     # Surgery duration is centred at 68 min = 68/60 h (T_SURG is in hours).
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (T_SURG / (68 / 60))^e_tsurg_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (T_SURG / (68 / 60))^cov_tsurg_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     rbase <- exp(lrbase + etalrbase) *
-      e_asa_ge3_rbase^ASA_GE3 *
-      e_dis_von_willebrand_type2_rbase^DIS_VON_WILLEBRAND_TYPE2 *
-      e_dis_von_willebrand_type3_rbase^DIS_VON_WILLEBRAND_TYPE3
+      cov_asa_ge3_rbase^ASA_GE3 *
+      cov_dis_von_willebrand_type2_rbase^DIS_VON_WILLEBRAND_TYPE2 *
+      cov_dis_von_willebrand_type3_rbase^DIS_VON_WILLEBRAND_TYPE3
 
     cl_fviii <- exp(lcl_fviii + etalcl_fviii) *
-      (WT / 70)^e_wt_cl *
-      e_dis_von_willebrand_type2_cl_fviii^DIS_VON_WILLEBRAND_TYPE2 *
-      e_dis_von_willebrand_type3_cl_fviii^DIS_VON_WILLEBRAND_TYPE3
-    vc_fviii <- exp(lvc_fviii) * (WT / 70)^e_wt_vc
+      (WT / 70)^cov_wt_cl *
+      cov_dis_von_willebrand_type2_cl_fviii^DIS_VON_WILLEBRAND_TYPE2 *
+      cov_dis_von_willebrand_type3_cl_fviii^DIS_VON_WILLEBRAND_TYPE3
+    vc_fviii <- exp(lvc_fviii) * (WT / 70)^cov_wt_vc
     rbase_fviii <- exp(lrbase_fviii + etalrbase_fviii)
 
     ec50 <- exp(lec50)

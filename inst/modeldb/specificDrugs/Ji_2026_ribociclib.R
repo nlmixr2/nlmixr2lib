@@ -46,7 +46,7 @@ Ji_2026_ribociclib <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Power covariate on CL/F, Q/F, and V2/F: P = TVP * (DOSE / 600)^e_dose_P",
+        "Power covariate on CL/F, Q/F, and V2/F: P = TVP * (DOSE / 600)^cov_dose_P",
         "(Ji 2026 Table S2 'Dose effect on CL', 'Dose effect on Q', and",
         "'Dose effect on V2'). Footnote b of Table S2 explicitly anchors CL/F",
         "at 600 mg ('Parameter estimate assuming 600 mg dose'). At 400 mg,",
@@ -61,7 +61,7 @@ Ji_2026_ribociclib <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Power covariate on Q/F and V2/F: P = TVP * (WT / 70)^e_wt_P",
+        "Power covariate on Q/F and V2/F: P = TVP * (WT / 70)^cov_wt_P",
         "(Ji 2026 Table S2 'Weight effect on Q' = 0.834, 'Weight effect on V2'",
         "= 0.316). The reference weight is not explicitly printed in Ji 2026;",
         "the standard 70 kg reference is used (pooled Table S3 mean 70.9 kg,",
@@ -113,13 +113,13 @@ Ji_2026_ribociclib <- function() {
     lvp   <- fixed(log(840))   ; label("Apparent peripheral volume V2/F, from Lu 2021 (L)")                # Table S2 'V2 (L)' = 840 (no RSE; fixed from [18])
 
     # Body-weight power exponents (reference 70 kg; fixed from Lu 2021 [18])
-    e_wt_q  <- fixed(0.834)    ; label("Body-weight power exponent on Q/F, from Lu 2021 (unitless)")       # Table S2 'Weight effect on Q' = 0.834 (no RSE; fixed from [18])
-    e_wt_vp <- fixed(0.316)    ; label("Body-weight power exponent on V2/F, from Lu 2021 (unitless)")      # Table S2 'Weight effect on V2' = 0.316 (no RSE; fixed from [18])
+    cov_wt_q  <- fixed(0.834)    ; label("Body-weight power exponent on Q/F, from Lu 2021 (unitless)")       # Table S2 'Weight effect on Q' = 0.834 (no RSE; fixed from [18])
+    cov_wt_vp <- fixed(0.316)    ; label("Body-weight power exponent on V2/F, from Lu 2021 (unitless)")      # Table S2 'Weight effect on V2' = 0.316 (no RSE; fixed from [18])
 
     # Dose power exponents (reference 600 mg; fixed from Lu 2021 [18])
-    e_dose_cl <- fixed(-0.404) ; label("Dose power exponent on CL/F, from Lu 2021 (unitless)")             # Table S2 'Dose effect on CL' = -0.404 (no RSE; fixed from [18])
-    e_dose_q  <- fixed(-0.59)  ; label("Dose power exponent on Q/F, from Lu 2021 (unitless)")              # Table S2 'Dose effect on Q' = -0.59 (no RSE; fixed from [18])
-    e_dose_vp <- fixed(-0.438) ; label("Dose power exponent on V2/F, from Lu 2021 (unitless)")             # Table S2 'Dose effect on V2' = -0.438 (no RSE; fixed from [18])
+    cov_dose_cl <- fixed(-0.404) ; label("Dose power exponent on CL/F, from Lu 2021 (unitless)")             # Table S2 'Dose effect on CL' = -0.404 (no RSE; fixed from [18])
+    cov_dose_q  <- fixed(-0.59)  ; label("Dose power exponent on Q/F, from Lu 2021 (unitless)")              # Table S2 'Dose effect on Q' = -0.59 (no RSE; fixed from [18])
+    cov_dose_vp <- fixed(-0.438) ; label("Dose power exponent on V2/F, from Lu 2021 (unitless)")             # Table S2 'Dose effect on V2' = -0.438 (no RSE; fixed from [18])
 
     # Inter-individual variability: Table S2 reports Monolix random-effect SDs
     # (omega) and correlations (corr); converted to variances (omega^2) and
@@ -143,10 +143,10 @@ Ji_2026_ribociclib <- function() {
     tlag <- exp(ltlag)
     d1   <- exp(ld1 + etald1)
 
-    cl <- exp(lcl + etalcl) * (DOSE / 600)^e_dose_cl
+    cl <- exp(lcl + etalcl) * (DOSE / 600)^cov_dose_cl
     vc <- exp(lvc + etalvc)
-    q  <- exp(lq  + etalq)  * (DOSE / 600)^e_dose_q  * (WT / 70)^e_wt_q
-    vp <- exp(lvp + etalvp) * (DOSE / 600)^e_dose_vp * (WT / 70)^e_wt_vp
+    q  <- exp(lq  + etalq)  * (DOSE / 600)^cov_dose_q  * (WT / 70)^cov_wt_q
+    vp <- exp(lvp + etalvp) * (DOSE / 600)^cov_dose_vp * (WT / 70)^cov_wt_vp
 
     kel <- cl / vc
     k12 <- q / vc

@@ -89,8 +89,8 @@ The same metadata is available programmatically via
 | `Y = IPRED * (1 + ERR(1)) + ERR(2)` | | Appendix A `$ERROR` |
 
 The three MES-specific elimination rate constants are carried as the MES 2
-value plus two log fold changes (`e_mayo1_kel = log(0.0521 / 0.0543)`,
-`e_mayo3_kel = log(0.0667 / 0.0543)`), which reproduces the source's
+value plus two log fold changes (`cov_mayo1_kel = log(0.0521 / 0.0543)`,
+`cov_mayo3_kel = log(0.0667 / 0.0543)`), which reproduces the source's
 categorical lookup exactly. The paper's (ke, V) parameterisation is kept;
 clearance is derived as `cl = kel * vc`.
 
@@ -106,17 +106,17 @@ ui <- rxode2::rxode(mod)
 th <- setNames(ui$iniDf$est, ui$iniDf$name)
 
 ke2 <- exp(th[["lkel"]])
-ke3 <- exp(th[["lkel"]] + th[["e_mayo3_kel"]])
+ke3 <- exp(th[["lkel"]] + th[["cov_mayo3_kel"]])
 checks <- tibble::tribble(
   ~quantity, ~model, ~paper,
   "t1/2, MES 3, CRP 6.1, ALB 42 (day)", log(2) / ke3, 10.4,
   "t1/2, MES 2, CRP 6.1, ALB 42 (day)", log(2) / ke2, 12.8,
-  "ke change, CRP 5 -> 20 mg/L (%)", 100 * ((20 / 5)^th[["e_crp_kel"]] - 1), 13,
-  "ke change, ALB 45 -> 35 g/L (%)", 100 * ((35 / 45)^th[["e_alb_kel"]] - 1), 23,
+  "ke change, CRP 5 -> 20 mg/L (%)", 100 * ((20 / 5)^th[["cov_crp_kel"]] - 1), 13,
+  "ke change, ALB 45 -> 35 g/L (%)", 100 * ((35 / 45)^th[["cov_alb_kel"]] - 1), 23,
   "ke change, MES 3 vs 2 (%)", 100 * (ke3 / ke2 - 1), 23,
-  "V change, corticosteroids (%)", 100 * (th[["e_conmed_steroid_vc"]] - 1), 33,
-  "V change, pancolitis (%)", 100 * (th[["e_disext_ep_vc"]] - 1), 23,
-  "V change, FFM 40 -> 60 kg (%)", 100 * ((60 / 40)^th[["e_ffm_vc"]] - 1), 25
+  "V change, corticosteroids (%)", 100 * (th[["cov_conmed_steroid_vc"]] - 1), 33,
+  "V change, pancolitis (%)", 100 * (th[["cov_disext_ep_vc"]] - 1), 23,
+  "V change, FFM 40 -> 60 kg (%)", 100 * ((60 / 40)^th[["cov_ffm_vc"]] - 1), 25
 )
 knitr::kable(checks, digits = 2, caption = "Closed-form typical values vs Dreesen 2019 Section 3.2.2.")
 # Each paper value is printed to 2-3 significant figures.

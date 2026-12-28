@@ -172,7 +172,7 @@ Truong_2025_imipenem <- function() {
     # The review prints no exponential eta term in this formula, but Table
     # 2 reports an IIV on CL of 35.9%, so the random effect is applied
     # multiplicatively in the usual way.
-    e_crcl_cl <- 0.462; label("Power exponent on (CRCL/87.6) for CL (unitless)")  # Zhang 2025 Table 3 (Truong 2025): (CLcr CG/87.6)^0.462
+    cov_crcl_cl <- 0.462; label("Power exponent on (CRCL/87.6) for CL (unitless)")  # Zhang 2025 Table 3 (Truong 2025): (CLcr CG/87.6)^0.462
 
     # ===== Inter-individual variability =====
     # SCALE CONVENTION. Zhang 2025 Table 2 prints IIV as a bare percentage
@@ -194,7 +194,7 @@ Truong_2025_imipenem <- function() {
 
   model({
     # ----- Individual PK parameters -----
-    cl <- exp(lcl + etalcl) * (CRCL / 87.6)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 87.6)^cov_crcl_cl
     vc <- exp(lvc)
     vp <- exp(lvp)
     q  <- exp(lq)

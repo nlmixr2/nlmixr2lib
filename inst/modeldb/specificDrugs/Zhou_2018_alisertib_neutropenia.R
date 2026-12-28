@@ -92,7 +92,7 @@ Zhou_2018_alisertib_neutropenia <- function() {
 
   ini({
     # ================================================================
-    #   logit(p) = logit_ref + e_auc_logit * log(AUC_ALIS)
+    #   logit(p) = logit_ref + cov_auc_logit * log(AUC_ALIS)
     #
     # FIGURE-DERIVED PARAMETERS. Zhou 2018 publishes no coefficient
     # table for the exposure-safety logistic regressions; Figure 7
@@ -114,7 +114,7 @@ Zhou_2018_alisertib_neutropenia <- function() {
     # ================================================================
 
     logit_ref <- -2.316; label("Logit of the grade 3 or higher neutropenia probability at a time-averaged alisertib AUC of 1 umol*h/L/day (unitless)")  # digitised from Zhou 2018 Figure 7 panel A; not tabulated in the source
-    e_auc_logit <- 0.675; label("Change in the log-odds of grade 3 or higher neutropenia per unit increase in the natural log of the time-averaged alisertib AUC (unitless)")  # digitised from Zhou 2018 Figure 7 panel A; not tabulated in the source
+    cov_auc_logit <- 0.675; label("Change in the log-odds of grade 3 or higher neutropenia per unit increase in the natural log of the time-averaged alisertib AUC (unitless)")  # digitised from Zhou 2018 Figure 7 panel A; not tabulated in the source
 
     # The source likelihood is Bernoulli, so it estimates neither a
     # random effect nor a residual variance. The small additive term
@@ -124,7 +124,7 @@ Zhou_2018_alisertib_neutropenia <- function() {
   })
 
   model({
-    logit_neutropenia_grade3 <- logit_ref + e_auc_logit * log(AUC_ALIS)
+    logit_neutropenia_grade3 <- logit_ref + cov_auc_logit * log(AUC_ALIS)
     prob_neutropenia_grade3 <- expit(logit_neutropenia_grade3)
 
     prob_neutropenia_grade3 ~ add(addSd_prob_neutropenia_grade3)

@@ -218,7 +218,7 @@ Saporta_2026_afabicin_invitro_mouse <- function() {
     # carried as the canonical lec50.
     lec50 <- fixed(log(1)); label("Log EC50 scaling slope beta in vitro, the EC50 at an MIC of 1 mg/L (mg/L)")   # Table 1: beta vitro = 1 (Fixed)
     lec50_thigh <- log(0.182); label("Log EC50 scaling slope beta in vivo, the EC50 at an MIC of 1 mg/L (mg/L)")  # Table 1: beta vivo = 0.182 (RSE 16%)
-    e_mic_ec50 <- 0.185; label("Power of the MIC effect on EC50, gamma, shared (unitless)")                     # Table 1: gamma = 0.185 (RSE 24%)
+    cov_mic_ec50 <- 0.185; label("Power of the MIC effect on EC50, gamma, shared (unitless)")                     # Table 1: gamma = 0.185 (RSE 24%)
     lhill <- log(0.515); label("Log sigmoidicity (Hill) factor of the Emax model, shared (unitless)")           # Table 1: Hill = 0.515 (RSE 7.4%)
 
     # ---- Adaptation (Table 1) ----------------------------------------------
@@ -256,8 +256,8 @@ Saporta_2026_afabicin_invitro_mouse <- function() {
     emax <- exp(lemax)
     emax_thigh <- emax * exp(lratio_emax_thigh)
     # Eq 6 with a setting-specific beta.
-    ec50 <- exp(lec50) * mic^e_mic_ec50
-    ec50_thigh <- exp(lec50_thigh) * mic_thigh^e_mic_ec50
+    ec50 <- exp(lec50) * mic^cov_mic_ec50
+    ec50_thigh <- exp(lec50_thigh) * mic_thigh^cov_mic_ec50
 
     # ---- 2. Drug-effect drivers -----------------------------------------
     # In vitro: static bath concentration in protein-free broth (mg/L).

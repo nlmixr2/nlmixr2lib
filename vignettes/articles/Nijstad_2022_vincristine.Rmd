@@ -69,7 +69,7 @@ table below collects them in one place.
 | `lbmax` (Bmax, 70 kg, 18 years) | log(0.525) mg | Table II |
 | `lkon` (kon) | fixed(log(1300)) 1/h | Table II; Results 'Model Development' |
 | `lkoff` (koff) | log(11.5) 1/h | Table II |
-| `e_age_bmax` | -0.199 | Table II 'Age on Bmax' |
+| `cov_age_bmax` | -0.199 | Table II 'Age on Bmax' |
 | `etalcl` | 47.7% -> 0.205003 | Table II 'IIV CL' |
 | `etalq` | 38.1% -> 0.135545 | Table II 'IIV Q' |
 | `etalvc` | 122.5% -> 0.916541 | Table II 'IIV Vc' |
@@ -80,7 +80,7 @@ table below collects them in one place.
 | `propSd` | 0.301 | Table II 'Proportional residual error' |
 | Central, peripheral and bound ODEs | n/a | Supplementary Table S1; Methods Eq. 1; Figure 1 |
 | Allometry 0.75 (CL, Q) and 1 (Vc, Vp, Bmax), 70 kg | n/a | Methods and Results 'Covariate Analysis' |
-| `(AGE/18)^e_age_bmax` on Bmax | n/a | Results 'Covariate Analysis' |
+| `(AGE/18)^cov_age_bmax` on Bmax | n/a | Results 'Covariate Analysis' |
 | `Pi = Ppop x exp(eta_i)` | n/a | Methods Eq. 2 |
 
 # Typical-value checks

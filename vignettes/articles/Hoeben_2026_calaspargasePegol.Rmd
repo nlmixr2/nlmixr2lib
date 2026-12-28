@@ -93,9 +93,9 @@ str(readModelDb("Hoeben_2026_calaspargasePegol_human_tgi")()$population)
 | `lvmax_tr`, `lkm_tr` | 21.4 IU/h, 58.8 IU/L | Table 1, Human PK |
 | `lk21` | 0.0395 1/h (IIV SD 0.519; corr. with CL 0.582) | Table 1, Human PK |
 | `lvmax`, `lkm` | 0.583 IU/h, 0.00100 IU/L | Table 1, Human PK |
-| `e_bsa_vc`, `e_bsa_cl`, `e_bsa_vmax_tr`, `e_bsa_vmax` | 1.23, 1.19, 0.726, 1.24 | Table 1, Human PK |
-| `e_sexf_vc` | -0.0928 | Table 1, Human PK ("Female on Vc") |
-| `e_age_vmax` | -0.0166 1/year | Table 1, Human PK ("AGE on Vmax") |
+| `cov_bsa_vc`, `cov_bsa_cl`, `cov_bsa_vmax_tr`, `cov_bsa_vmax` | 1.23, 1.19, 0.726, 1.24 | Table 1, Human PK |
+| `cov_sexf_vc` | -0.0928 | Table 1, Human PK ("Female on Vc") |
+| `cov_age_vmax` | -0.0166 1/year | Table 1, Human PK ("AGE on Vmax") |
 | BSA normalised to 1.47 m^2 | -- | Supplementary Table S3B (dataset median); see Assumptions |
 | Human TGI parameters | as mouse, fixed | Results "PKPD Translation to Humans"; Figure 5 |
 

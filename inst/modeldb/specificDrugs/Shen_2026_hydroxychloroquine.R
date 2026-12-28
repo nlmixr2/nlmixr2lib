@@ -84,8 +84,8 @@ Shen_2026_hydroxychloroquine <- function() {
     lcl <- log(23.862); label("Apparent clearance CL/F for a 59.29-kg woman (L/h)") # Table 3 THETA1 = 23.862 L/h (RSE 2.50%)
     lka <- fixed(log(0.77)); label("First-order absorption rate constant (1/h)") # Table 3 THETA2 = 0.77 1/h, fixed to a literature value
     lvc <- fixed(log(1220)); label("Apparent volume of distribution V/F (L)") # Table 3 THETA3 = 1220 L, fixed to a literature value
-    e_wt_cl <- 0.247429; label("Power exponent of body weight on CL/F (unitless)") # Table 3 THETA4 = 0.247429 (RSE 46.95%)
-    e_male_cl <- 0.268169; label("Exponential coefficient of male sex on CL/F (unitless)") # Table 3 THETA5 = 0.268169 (RSE 29.27%)
+    cov_wt_cl <- 0.247429; label("Power exponent of body weight on CL/F (unitless)") # Table 3 THETA4 = 0.247429 (RSE 46.95%)
+    cov_male_cl <- 0.268169; label("Exponential coefficient of male sex on CL/F (unitless)") # Table 3 THETA5 = 0.268169 (RSE 29.27%)
 
     etalcl ~ 0.241728 # Table 3 OMEGA11 'IIV on CL/F variance' = 0.241728
 
@@ -94,7 +94,7 @@ Shen_2026_hydroxychloroquine <- function() {
   model({
     # Final covariate model (Results 'Final model'):
     # CL/F = 23.862 * (WT/59.290826)^0.247429 * EXP(0.268169 * SEXN), SEXN = 1 for men
-    cl <- exp(lcl + etalcl) * (WT / 59.290826)^e_wt_cl * exp(e_male_cl * (1 - SEXF))
+    cl <- exp(lcl + etalcl) * (WT / 59.290826)^cov_wt_cl * exp(cov_male_cl * (1 - SEXF))
     ka <- exp(lka)
     vc <- exp(lvc)
 

@@ -89,8 +89,8 @@ summarize their provenance.
 | `lvc` (`V/F`) | `log(58.1)` L | Table 2, Expanded PK Data `V/F` = 58.1 (RSE 5.2%) |
 | `lka_excess` (`THETA(3)`) | `log(0.982)` 1/h | Table 2, Expanded PK Data `Ka` = 0.982 h^-1 (RSE 9.7%); Supplement NONMEM `TVKA = K20 + THETA(3)` |
 | `lfdepot` (`F1`) | `fixed(log(1))` | Supplement NONMEM `TVF1 = 1; F1 = TVF1` |
-| `e_wt_cl` | `fixed(0.75)` | Supplement NONMEM `ALLOCL = (WT/70)**0.75` |
-| `e_wt_vc` | `fixed(1)` | Supplement NONMEM `ALLOWT = (WT/70)` applied as `ALLOV` on `V` |
+| `cov_wt_cl` | `fixed(0.75)` | Supplement NONMEM `ALLOCL = (WT/70)**0.75` |
+| `cov_wt_vc` | `fixed(1)` | Supplement NONMEM `ALLOWT = (WT/70)` applied as `ALLOV` on `V` |
 | `etalcl` variance | `0.552^2` (`0.304704`) | Table 2, `BSVCL/F` = 55.2% (RSE 32.1%, shrinkage 14.5%), CV^2 scale matching Supplement `$OMEGA` (`0.305884`) |
 | `etalvc` variance | `0.189^2` (`0.035721`) | Table 2, `BSVV/F` = 18.9% (RSE 38.1%, shrinkage 20.2%), CV^2 scale (see Errata on Supplement `$OMEGA` typo) |
 | `cov(etalcl, etalvc)` | `0.10 * 0.552 * 0.189` (`0.010433`) | Table 2, `Correlation CL-V` = 10% (see Errata on Supplement `$OMEGA` decimal shift) |
@@ -109,8 +109,8 @@ summarize their provenance.
 | `logitstep1` (`zeta_1 - zeta_0`) | `1.2026` | Supplemental Equation 1, `(-8.7808) - (-9.9834)` |
 | `logitstep2` (`zeta_2 - zeta_1`) | `1.0892` | Supplemental Equation 1, `(-7.6916) - (-8.7808)` |
 | `logitstep3` (`zeta_3 - zeta_2`) | `1.5024` | Supplemental Equation 1, `(-6.1892) - (-7.6916)` |
-| `e_hgb_bl_anemia` | `-0.96964` dL/g | Supplemental Equation 1 (`-0.96964`); Table 3 multivariable OR = `0.379` (95% CI `0.276-0.505`, P < 0.001); Abstract inverse OR = `2.64` per 1 g/dL lower HGB |
-| `e_auc_linezolid_total_anemia` | `0.01152` L/(mg*h) | Supplemental Equation 1 (`+0.01152`); Table 3 and Abstract multivariable OR = `1.012` (95% CI `1.007-1.017`, P = 0.0136) |
+| `cov_hgb_bl_anemia` | `-0.96964` dL/g | Supplemental Equation 1 (`-0.96964`); Table 3 multivariable OR = `0.379` (95% CI `0.276-0.505`, P < 0.001); Abstract inverse OR = `2.64` per 1 g/dL lower HGB |
+| `cov_auc_linezolid_total_anemia` | `0.01152` L/(mg*h) | Supplemental Equation 1 (`+0.01152`); Table 3 and Abstract multivariable OR = `1.012` (95% CI `1.007-1.017`, P = 0.0136) |
 | `lp`, `pcum0..pcum3`, `p0..p4` | Proportional-odds cumulative logit (`MASS::polr` form) | Supplemental Equation 1; Methods ("Safety Analyses") |
 | `anemia_grade ~ c(p0, p1, p2, p3)` | 5-level ordinal endpoint (category `k` = DAIDS grade `k - 1`) | Supplemental Equation 1; Table 1 & Supplemental Table 2 DAIDS grades 0-4 |
 
@@ -687,9 +687,9 @@ Monte Carlo draw calibration for `Brooks_2024_linezolid_anemia`:
 ```{r pd-verify}
 # Verify Table 3 and Abstract odds ratios directly from ini() parameters
 theta_pd <- ui_pd$theta
-or_hgb_inc <- exp(unname(theta_pd["e_hgb_bl_anemia"]))
-or_hgb_dec <- exp(-unname(theta_pd["e_hgb_bl_anemia"]))
-or_auc_inc <- exp(unname(theta_pd["e_auc_linezolid_total_anemia"]))
+or_hgb_inc <- exp(unname(theta_pd["cov_hgb_bl_anemia"]))
+or_hgb_dec <- exp(-unname(theta_pd["cov_hgb_bl_anemia"]))
+or_auc_inc <- exp(unname(theta_pd["cov_auc_linezolid_total_anemia"]))
 
 stopifnot(
   abs(or_hgb_inc - 0.379) < 0.001,
@@ -780,7 +780,7 @@ knitr::kable(
   auxiliary bookkeeping compartment `COMP=(AUC)` (`DADT(3) = A(2)/V`) whose
   `$ERROR` line divides by `S2 = V` a second time (`AUC = A(3)/S2`).
   `Brooks_2024_linezolid` uses the standard two-state (`depot`, `central`) ODE
-  formulation with `(WT/70)^e_wt_vc` on `vc`.
+  formulation with `(WT/70)^cov_wt_vc` on `vc`.
 - **Supplemental Figure 1 and 3 axis unit typos:** Supplemental Figure 1 labels
   linezolid concentration as `ng/mL` and Supplemental Figure 3 labels `AUC` as
   `ng/mL*h`; the main text, Table 1, Table 2, Figure 1 (`ug/mL`), and Figure 4

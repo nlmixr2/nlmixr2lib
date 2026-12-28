@@ -214,7 +214,7 @@ Rognas_2025_bitopertin <- function() {
     lrbase_irf <- log(0.0471)     ; label("Baseline immature reticulocyte fraction IRF0 (fraction)")         # Table 2: 4.71% (RSE 4.31%); $THETA(14) init 0.045, bounded (0, 0.5)
 
     # ---- Covariate effect --------------------------------------------------
-    e_sexf_rbase_rbc <- 0.59      ; label("Female minus male shift in baseline erythrocyte count; subtracted (10^12/L)")  # Table 2 RBCdiff,female row prints THETA(10) = 1.59 (RSE 3.18%); $PK TVRBC0 = (THETA(3) - THETA(10)**SEXF) * 1000 so the actual difference is THETA(10) - 1 = 0.59 (Table 2 footnote a definition)
+    cov_sexf_rbase_rbc <- 0.59      ; label("Female minus male shift in baseline erythrocyte count; subtracted (10^12/L)")  # Table 2 RBCdiff,female row prints THETA(10) = 1.59 (RSE 3.18%); $PK TVRBC0 = (THETA(3) - THETA(10)**SEXF) * 1000 so the actual difference is THETA(10) - 1 = 0.59 (Table 2 footnote a definition)
 
     # ---- Homeostatic feedback and empirical tolerance ----------------------
     lfb   <- log(2.42)            ; label("Hemoglobin feedback amplification factor; unitless exponent multiplier (unitless)")  # Table 2 Feedback: 2.42 (RSE 8.84%); functional form in Table 2 footnote b / $DES HB_STIM
@@ -291,7 +291,7 @@ Rognas_2025_bitopertin <- function() {
     # Baseline erythrocyte count: sex shift applied to the typical value
     # before the log-normal IIV, per $PK (RBC0 = EXP(LOG(TVRBC0) + ETA(3))).
     # Converted from 10^12/L to the 10^9/L working unit (the "* 1000" of $PK).
-    rbc0 <- (exp(lrbase_rbc) - e_sexf_rbase_rbc * SEXF) * 1000 * exp(etalrbase_rbc)
+    rbc0 <- (exp(lrbase_rbc) - cov_sexf_rbase_rbc * SEXF) * 1000 * exp(etalrbase_rbc)
 
     # 2. Transit-rate constants and steady-state-derived quantities
     nctr <- 4                                   # $PK NCTR = 4 (number of erythrocyte transit compartments)

@@ -101,12 +101,12 @@ Bayoumy_2025_thioguanine <- function() {
     # Allometric exponents, both fixed at the canonical values (Results 3.3:
     # "Estimating both exponents was not better than fixing to 0.75 and 1.0,
     # respectively. Therefore, the exponents were fixed in the final model.")
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of WT on CL/F (unitless)")  # ESM 1 $THETA 6: (0, 0.75) FIX "; 6 WT on CL"
-    e_wt_vc <- fixed(1.0);  label("Allometric exponent of WT on V/F (unitless)")   # ESM 1 $THETA 5: (0, 1.0) FIX "; 5 WT on V"
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of WT on CL/F (unitless)")  # ESM 1 $THETA 6: (0, 0.75) FIX "; 6 WT on CL"
+    cov_wt_vc <- fixed(1.0);  label("Allometric exponent of WT on V/F (unitless)")   # ESM 1 $THETA 5: (0, 1.0) FIX "; 5 WT on V"
 
     # Concomitant aminosalicylate effect on CL/F, power form on the binary
     # indicator: CL/F * 1.58165^CONMED_AMINO (58% higher CL/F on 5-ASA).
-    e_conmed_amino_cl <- 1.58165; label("Concomitant aminosalicylate multiplier on CL/F, power form CL/F * 1.58165^CONMED_AMINO (unitless)")  # ESM 1 $THETA 7: (0, 1.58165) "; 7 USE of 5-ASA on CL"; Results 3.3 "58% higher CL", RSE 15%
+    cov_conmed_amino_cl <- 1.58165; label("Concomitant aminosalicylate multiplier on CL/F, power form CL/F * 1.58165^CONMED_AMINO (unitless)")  # ESM 1 $THETA 7: (0, 1.58165) "; 7 USE of 5-ASA on CL"; Results 3.3 "58% higher CL", RSE 15%
 
     # ---------------------------------------------------------------------
     # Between-subject variability (omega^2 on the log scale).
@@ -150,8 +150,8 @@ Bayoumy_2025_thioguanine <- function() {
     # 5-ASA effect is a power of the binary indicator, exactly as
     # ESM 1 $PK writes LOG(THETA(7))*USEASA inside the log-scale MU.
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * e_conmed_amino_cl^CONMED_AMINO
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * cov_conmed_amino_cl^CONMED_AMINO
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
 
     kel <- cl / vc
 

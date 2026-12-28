@@ -120,22 +120,22 @@ ElTahtawy_2008_ivermectin_mixture <- function() {
     lfdepot <- fixed(log(1))
     label("Relative bioavailability in the Baseline Phase, the reference (unitless)") # Figure 3 and Discussion: F of each subpopulation is relative to the Baseline Phase
 
-    e_conmed_azithromycin_ka <- 1.38
+    cov_conmed_azithromycin_ka <- 1.38
     label("Multiplicative factor on ka with azithromycin (unitless)") # Table 2 'theta trt effect on Ka' = 1.38 (RSE 11.67%)
-    e_conmed_azithromycin_fdepot_mix1 <- 0.99
+    cov_conmed_azithromycin_fdepot_mix1 <- 0.99
     label("Multiplicative factor on relative F with azithromycin, subpopulation A (unitless)") # Table 2 'theta F1 Subpop A' = 0.99 (RSE 23.84%)
-    e_conmed_azithromycin_fdepot_mix2 <- 1.37
+    cov_conmed_azithromycin_fdepot_mix2 <- 1.37
     label("Multiplicative factor on relative F with azithromycin, subpopulation B (unitless)") # Table 2 'theta F1 Subpop B' = 1.37 (RSE 11.90%)
     p_cohort1 <- 0.55
     label("Probability of subpopulation A (fraction)") # Table 2 'theta mix proportions' = 0.55 (RSE 86.47%); subpopulation B takes the remainder 0.45
 
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent on CL/F (unitless)") # Methods Eq. 3: fixed allometry, 0.75 for clearances
-    e_wt_q <- fixed(0.75)
+    cov_wt_q <- fixed(0.75)
     label("Allometric exponent on Q/F (unitless)") # Methods Eq. 3: fixed allometry, 0.75 for clearances
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent on Vc/F (unitless)") # Methods Eq. 3: fixed allometry, 1 for volumes
-    e_wt_vp <- fixed(1)
+    cov_wt_vp <- fixed(1)
     label("Allometric exponent on Vp/F (unitless)") # Methods Eq. 3: fixed allometry, 1 for volumes
 
     # Table 2 prints the variances to two decimals only (0.04, 0.01, 0.08,
@@ -159,16 +159,16 @@ ElTahtawy_2008_ivermectin_mixture <- function() {
   })
 
   model({
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    q <- exp(lq) * (WT / 70)^e_wt_q
-    vp <- exp(lvp) * (WT / 70)^e_wt_vp
-    ka <- exp(lka) * e_conmed_azithromycin_ka^CONMED_AZITHROMYCIN
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    q <- exp(lq) * (WT / 70)^cov_wt_q
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vp
+    ka <- exp(lka) * cov_conmed_azithromycin_ka^CONMED_AZITHROMYCIN
 
     # Subpopulation A (mixest = 1, probability p_cohort1) or B (mixest = 2).
     fdepot_azithromycin <- mix(
-      e_conmed_azithromycin_fdepot_mix1, p_cohort1,
-      e_conmed_azithromycin_fdepot_mix2
+      cov_conmed_azithromycin_fdepot_mix1, p_cohort1,
+      cov_conmed_azithromycin_fdepot_mix2
     )
 
     kel <- cl / vc

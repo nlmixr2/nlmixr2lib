@@ -97,12 +97,12 @@ trace to the Supplemental Code.
 | `lcl` | `log(0.566)` | Table 1 Clearance TV 0.566 L/h (footnote c: age 70 y) |
 | `lvc` | `log(47.5)` | Table 1 Volume TV 47.5 L (footnote d: 80 kg) |
 | `lfdepot` | `log(1)`, fixed | Supplemental Code `$THETA(1)` `100 FIX`; `F1 = FREL/100` |
-| `e_dose_ka_slow` | -0.885 | Table 1 Absorption rate dose-effect (power) |
-| `e_form_tablet_ka_slow` | `log(27.0)` | Table 1 Absorption rate tablet-effect (ratio) |
-| `e_form_tablet_fslow` | 0.419 | Table 1 Fraction tablet-effect (ratio, on the logit) |
-| `e_age_cl` | -0.171 | Table 1 Clearance age-effect (power) |
-| `e_wt_vc` | 0.913 | Table 1 Volume body weight-effect (power) |
-| `e_dose_fdepot` | -0.0965 | Table 1 Relative bioavailability dose-effect (power) |
+| `cov_dose_ka_slow` | -0.885 | Table 1 Absorption rate dose-effect (power) |
+| `cov_form_tablet_ka_slow` | `log(27.0)` | Table 1 Absorption rate tablet-effect (ratio) |
+| `cov_form_tablet_fslow` | 0.419 | Table 1 Fraction tablet-effect (ratio, on the logit) |
+| `cov_age_cl` | -0.171 | Table 1 Clearance age-effect (power) |
+| `cov_wt_vc` | 0.913 | Table 1 Volume body weight-effect (power) |
+| `cov_dose_fdepot` | -0.0965 | Table 1 Relative bioavailability dose-effect (power) |
 | BSV (5 etas) | 0.630, 1.13, 0.788, 0.373, 0.233 | Table 1 BSV rows; footnote a states these are standard deviations |
 | Residual error | 11.5%, 5.29 ng/mL, sparse ratio 1.21 | Table 1 RUV rows |
 | Covariate reference values | 80 kg, 70 y, 5 mg | Methods, Population PK Model Development |

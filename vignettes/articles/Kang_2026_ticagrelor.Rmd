@@ -78,9 +78,9 @@ them in one place.
 | `lvc_tam` (VM/F) | 29.5 L | Table 2, `theta VM/F` (RSE 42.7%; bootstrap 12.63-102.22) |
 | `lka` (Ka) | 0.533 1/h, FIXED | Table 2, `theta Ka` = "0.533 FIX"; Methods, "Population PK modeling" |
 | `fm` (FMET) | 0.224, FIXED | Table 2, `theta FMET` = "0.224 FIX"; fixed from refs 23-24 (non-ECMO models) |
-| `e_ecmo_cl` | 0.35 | Table 2, `theta ECMO on CL/F` (RSE 6.5%; bootstrap 0.302-0.433) |
-| `e_ecmo_vc` | 2.74 | Table 2, `theta ECMO on Vd/F` (RSE 34.5%; bootstrap 1.28-5.30) |
-| `e_qecmo_vc` | 0.518 | Table 2, `theta ECMO flow rate on Vd/F` (RSE 32%; bootstrap 0.248-0.839) |
+| `cov_ecmo_cl` | 0.35 | Table 2, `theta ECMO on CL/F` (RSE 6.5%; bootstrap 0.302-0.433) |
+| `cov_ecmo_vc` | 2.74 | Table 2, `theta ECMO on Vd/F` (RSE 34.5%; bootstrap 1.28-5.30) |
+| `cov_qecmo_vc` | 0.518 | Table 2, `theta ECMO flow rate on Vd/F` (RSE 32%; bootstrap 0.248-0.839) |
 | `etalcl` | 0.441 (74.4% CV) | Table 2, `omega^2 CL/F`; footnote b gives %CV = sqrt(exp(w^2)-1)*100 |
 | `etalvc` | 0.661 (96.8% CV) | Table 2, `omega^2 Vd/F` |
 | `etalcl_tam` | 0.156 (41.1% CV) | Table 2, `omega^2 CLM/F` |
@@ -106,9 +106,9 @@ th  <- ui$theta
 
 cl_off <- exp(th[["lcl"]])
 vc_off <- exp(th[["lvc"]])
-e_cl   <- th[["e_ecmo_cl"]]
-e_vc   <- th[["e_ecmo_vc"]]
-e_q    <- th[["e_qecmo_vc"]]
+e_cl   <- th[["cov_ecmo_cl"]]
+e_vc   <- th[["cov_ecmo_vc"]]
+e_q    <- th[["cov_qecmo_vc"]]
 
 # Vd/F on ECMO at an arbitrary circuit flow (L/min).
 vd_on <- function(flow) vc_off * e_vc * e_q^(flow / 3)

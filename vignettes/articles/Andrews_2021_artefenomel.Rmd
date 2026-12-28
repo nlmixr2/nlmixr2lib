@@ -65,12 +65,12 @@ table collects them.
 |----------------------|-------------|------------|-----------------|
 | `lka` (Ka) | 0.271 1/h | same | Table 1 |
 | `lcl` (CL, 70 kg) | 86.9 L/h | same | Table 1 |
-| `e_wt_cl` | 0.75, fixed | same | Table 1 |
+| `cov_wt_cl` | 0.75, fixed | same | Table 1 |
 | `lvc` (V2) | 72.8 L | same | Table 1 |
 | `lq` (Q3), `lvp` (V3) | 12.8 L/h, 2530 L | same | Table 1 |
 | `lq2` (Q4), `lvp2` (V4) | 27.6 L/h, 280 L | same | Table 1 |
 | `ld1` (D1) | 3.00 h | same | Table 1 |
-| `e_dose200_fdepot` (F1) | 0.694 | same | Table 1 |
+| `cov_dose200_fdepot` (F1) | 0.694 | same | Table 1 |
 | `etalcl`, `etalvp2` | 22.9%, 52.0% CV | same | Table 1 |
 | `propSd` | 0.273 (variance 0.0747) | same, fixed | Table 1; Table S3 |
 | `lkgrow` (Kg) | 0.00990 1/h | 0.00920 1/h | Table 2; Table 3 / S3 |
@@ -170,7 +170,7 @@ typ_chk <- typ |>
     .groups = "drop"
   ) |>
   dplyr::mutate(
-    fdepot = ifelse(dose >= 200, 1 + p[["e_dose200_fdepot"]], 1),
+    fdepot = ifelse(dose >= 200, 1 + p[["cov_dose200_fdepot"]], 1),
     auc_expected = fdepot * dose * 1000 / cl_typ,
     ratio = auc / auc_expected
   )

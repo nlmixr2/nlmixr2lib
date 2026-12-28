@@ -153,15 +153,15 @@ Owens_2024_covid19_treiv <- function() {
     # Categorical covariate effects (reference: pre-VOC/Alpha/Delta lineage,
     # unvaccinated / one dose / no record). phi effects are additive on the
     # log10 scale (converted to log); tau effects are additive on log tau.
-    e_omicron_lphi <- 0.323548693982717 * log(10)
+    cov_omicron_lphi <- 0.323548693982717 * log(10)
     label("Omicron shift in log10 phi, converted to the natural-log scale (unitless)") # Table S4 0.324; populationParameters.txt beta_log10phi_tCat_LineageBroad_G_Omicron = 0.32355
-    e_variant_unknown_lphi <- 1.52549534775414 * log(10)
+    cov_variant_unknown_lphi <- 1.52549534775414 * log(10)
     label("Undetermined-lineage shift in log10 phi, converted to the natural-log scale (unitless)") # Table S4 1.53; populationParameters.txt beta_log10phi_tCat_LineageBroad_G_None = 1.52550
-    e_omicron_ltau <- -0.364109364644388
+    cov_omicron_ltau <- -0.364109364644388
     label("Omicron shift in log tau (unitless)") # Table S4 -.364; populationParameters.txt beta_tau_tCat_LineageBroad_G_Omicron = -0.36411
-    e_variant_unknown_ltau <- -0.422382733980479
+    cov_variant_unknown_ltau <- -0.422382733980479
     label("Undetermined-lineage shift in log tau (unitless)") # Table S4 -.422; populationParameters.txt beta_tau_tCat_LineageBroad_G_None = -0.42238
-    e_vaccine_ge2doses_ltau <- -0.141254868951679
+    cov_vaccine_ge2doses_ltau <- -0.141254868951679
     label("Second-dose or booster vaccination shift in log tau (unitless)") # Table S4 -.141 (row label 'unvaccinated/no record'); populationParameters.txt beta_tau_tCat_VaccStatus_G_Boosted_Second_dose = -0.14125
 
     # Fixed structural constants (Methods; Table S4 'Source' column)
@@ -201,13 +201,13 @@ Owens_2024_covid19_treiv <- function() {
     beta <- exp(lbeta + etalbeta)
     p <- exp(lp + etalp)
     rho <- exp(lrho + etalrho)
-    phi <- exp(lphi + e_omicron_lphi * SARS_VARIANT_OMICRON +
-      e_variant_unknown_lphi * SARS_VARIANT_UNKNOWN + etalphi)
+    phi <- exp(lphi + cov_omicron_lphi * SARS_VARIANT_OMICRON +
+      cov_variant_unknown_lphi * SARS_VARIANT_UNKNOWN + etalphi)
     delta <- exp(ldelta + etaldelta)
     m_adapt <- exp(lm_adapt + etalm_adapt)
-    tau <- exp(ltau + e_omicron_ltau * SARS_VARIANT_OMICRON +
-      e_variant_unknown_ltau * SARS_VARIANT_UNKNOWN +
-      e_vaccine_ge2doses_ltau * SARS_VACCINE_GE2DOSES + etaltau)
+    tau <- exp(ltau + cov_omicron_ltau * SARS_VARIANT_OMICRON +
+      cov_variant_unknown_ltau * SARS_VARIANT_UNKNOWN +
+      cov_vaccine_ge2doses_ltau * SARS_VACCINE_GE2DOSES + etaltau)
     # Logit-normal on [0, 20] days (Methods: t0 restricted to 0-20 days)
     tdet_ind <- logitt_detection + etalogitt_detection
     t_detection <- 20 / (1 + exp(-tdet_ind))

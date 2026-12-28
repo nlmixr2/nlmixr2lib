@@ -98,17 +98,17 @@ alongside Table 2.
 |----------------------|-------|-----------------|
 | `lcl` | log(47.2 L/h) | Table 2 CL; NONMEM THETA(1) |
 | `lvc` | log(8910 L) | Table 2 V; NONMEM THETA(2) |
-| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed), reference 62.5 kg | Methods; Table 2 footnote a; NONMEM `TVWT = 62.5` |
+| `cov_wt_cl`, `cov_wt_vc` | 0.75, 1 (fixed), reference 62.5 kg | Methods; Table 2 footnote a; NONMEM `TVWT = 62.5` |
 | `lka` | log(0.578 / 24 1/h) | Table 2 Ka = 0.578 1/day |
 | `logitfrel` | logit(0.24) | Table 2 Ffast = 24% (Fslow = 76%); Results text |
 | `lmtt` | log(11.6 x 24 h) | Table 2 MTT = 11.6 days |
 | `lntr` | log(0.954) | Table 2 number of transit compartments; NONMEM THETA(14) |
 | `lkrel` | log(0.0193 / 24 1/h) | Table 2 Krelease = 0.0193 1/day |
-| `e_conmed_nelfinavir_cl` | -0.158 | Table 2; NONMEM THETA(9) |
-| `e_conmed_efv_cl` | 0.247 | Table 2; NONMEM THETA(10) |
-| `e_conmed_lpv_cl` | -0.287 | Table 2; NONMEM THETA(12) |
-| `e_conmed_rif_efv_cl` | 0.524 | Table 2; NONMEM THETA(13) |
-| `e_conmed_lpv_krel` | 1.07 | Table 2 (+107%); NONMEM THETA(18) |
+| `cov_conmed_nelfinavir_cl` | -0.158 | Table 2; NONMEM THETA(9) |
+| `cov_conmed_efv_cl` | 0.247 | Table 2; NONMEM THETA(10) |
+| `cov_conmed_lpv_cl` | -0.287 | Table 2; NONMEM THETA(12) |
+| `cov_conmed_rif_efv_cl` | 0.524 | Table 2; NONMEM THETA(13) |
+| `cov_conmed_lpv_krel` | 1.07 | Table 2 (+107%); NONMEM THETA(18) |
 | `propSd` | 0.177 | Table 2; NONMEM THETA(7) with `$SIGMA 1 FIX` |
 | `addSd` | 0.0147 ng/mL | Table 2 and footnote d; NONMEM THETA(8) |
 | `etalcl` | 0.0587 | NONMEM `$OMEGA` BSV CL; Table 2 24.2% |
@@ -295,7 +295,7 @@ pp <- function(trt, code) {
   v
 }
 cl_typ <- exp(mod$theta[["lcl"]])
-cl_lpv <- cl_typ * (1 + mod$theta[["e_conmed_lpv_cl"]])
+cl_lpv <- cl_typ * (1 + mod$theta[["cov_conmed_lpv_cl"]])
 dose_recovered <- c(
   alone = pp("DMPA alone", "aucinf.obs") * cl_typ / 1000,
   lpv = pp("DMPA & LPV/r", "aucinf.obs") * cl_lpv / 1000

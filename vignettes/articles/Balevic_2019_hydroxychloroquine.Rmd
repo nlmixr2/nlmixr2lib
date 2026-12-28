@@ -54,7 +54,7 @@ demographics table and does not report body weight.
 | `ltlag` | fixed(log(0.39)) h | Methods; Eq. 5 |
 | `lcl` | log(51) L/h | Table 2 'CL/F' |
 | `lvc` | log(1850) L for 70 kg | Table 2 'V/F (L/70kg)' |
-| `e_wt_vc` | fixed(1) | Table 2 'dVdWT*'; Table 1 model 3; Eq. 3 |
+| `cov_wt_vc` | fixed(1) | Table 2 'dVdWT*'; Table 1 model 3; Eq. 3 |
 | WT form | `V = tvV * (WT/70)^dVdWT` | Eq. 3 |
 | CL form | `CL = tvCL * exp(eta_CL)` | Eq. 4 |
 | `etalcl` | log(1 + 0.44^2) = 0.17696 | Table 2 'BSV CL (% CV)' = 44 |

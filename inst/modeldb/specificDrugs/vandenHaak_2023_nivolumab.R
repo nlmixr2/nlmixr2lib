@@ -63,8 +63,8 @@ vandenHaak_2023_nivolumab <- function() {
     # 0.597 to V1 and V2 and 0.566 to CL and Q; the main-text Methods words it
     # the other way round ('flow and volume ... 0.597 and 0.566, respectively').
     # The control stream is followed, and it matches Bajaj 2017 (CL 0.566, VC 0.597).
-    e_wt_vc_vp <- fixed(0.597); label("Power exponent of WT on V1 and V2 (unitless)") # Suppl S1 control stream: TVV1, TVV2 = THETA * (BBWT/80)**0.597
-    e_wt_cl_q <- fixed(0.566); label("Power exponent of WT on CL and Q (unitless)") # Suppl S1 control stream: TVCL, TVQ = THETA * (BBWT/80)**0.566
+    cov_wt_vc_vp <- fixed(0.597); label("Power exponent of WT on V1 and V2 (unitless)") # Suppl S1 control stream: TVV1, TVV2 = THETA * (BBWT/80)**0.597
+    cov_wt_cl_q <- fixed(0.566); label("Power exponent of WT on CL and Q (unitless)") # Suppl S1 control stream: TVCL, TVQ = THETA * (BBWT/80)**0.566
 
     # PD-1 receptor occupancy (Supplementary Material S1, curve fitting and
     # control stream $ERROR). The paper writes
@@ -85,10 +85,10 @@ vandenHaak_2023_nivolumab <- function() {
     propSd <- 0.2149419; label("Proportional residual error (fraction)") # Suppl S1 table sigma^2 = 0.0462 -> sqrt = 0.215; Results 21.5%
   })
   model({
-    vc <- exp(lvc + etalvc) * (WT / 80)^e_wt_vc_vp
-    vp <- exp(lvp + etalvp) * (WT / 80)^e_wt_vc_vp
-    cl <- exp(lcl + etalcl) * (WT / 80)^e_wt_cl_q
-    q <- exp(lq) * (WT / 80)^e_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 80)^cov_wt_vc_vp
+    vp <- exp(lvp + etalvp) * (WT / 80)^cov_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 80)^cov_wt_cl_q
+    q <- exp(lq) * (WT / 80)^cov_wt_cl_q
 
     kel <- cl / vc
     k12 <- q / vc

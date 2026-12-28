@@ -67,11 +67,11 @@ Kang_2024_pyronaridine_human <- function() {
     lcl <- fixed(log(28.25))
     label("Predicted apparent clearance CL/F for a 70 kg human (L/h)") # Kang 2024 Results 2.3: predicted CL/F = 28.25 L/h (= 0.40 L/h/kg; Figure 3c: log Y = 0.7296 log W + 0.1048)
 
-    e_wt_ka <- fixed(-0.1928)
+    cov_wt_ka <- fixed(-0.1928)
     label("Interspecies allometric exponent on ka (unitless)") # Kang 2024 Figure 3a legend and Discussion: b = -0.1928 (r2 = 0.2103)
-    e_wt_vc <- fixed(0.8220)
+    cov_wt_vc <- fixed(0.8220)
     label("Interspecies allometric exponent on Vss/F (unitless)") # Kang 2024 Figure 3b legend and Discussion: b = 0.8220 (r2 = 0.9564)
-    e_wt_cl <- fixed(0.7296)
+    cov_wt_cl <- fixed(0.7296)
     label("Interspecies allometric exponent on CL/F (unitless)") # Kang 2024 Figure 3c legend and Discussion: b = 0.7296 (r2 = 0.9967)
 
     # No human data were fitted, so there is no residual error.
@@ -80,9 +80,9 @@ Kang_2024_pyronaridine_human <- function() {
   })
 
   model({
-    ka <- exp(lka) * (WT / 70)^e_wt_ka
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
-    cl <- exp(lcl) * (WT / 70)^e_wt_cl
+    ka <- exp(lka) * (WT / 70)^cov_wt_ka
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
+    cl <- exp(lcl) * (WT / 70)^cov_wt_cl
     kel <- cl / vc
 
     d/dt(depot) <- -ka * depot

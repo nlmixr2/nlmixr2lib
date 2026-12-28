@@ -101,8 +101,8 @@ Chirehwa_2017_pyrazinamide <- function() {
     # were close, 0.75 for CL and 1 for V, hence the exponents were fixed to
     # these literature values.'
     # =========================================================================
-    e_ffm_cl <- fixed(0.75);  label("Allometric exponent of FFM on CL/F (unitless)")  # Chirehwa 2017 Methods/Results: fixed at the Anderson-Holford literature value
-    e_ffm_vc <- fixed(1.0);   label("Allometric exponent of FFM on V/F (unitless)")   # Chirehwa 2017 Methods/Results: fixed at the Anderson-Holford literature value
+    cov_ffm_cl <- fixed(0.75);  label("Allometric exponent of FFM on CL/F (unitless)")  # Chirehwa 2017 Methods/Results: fixed at the Anderson-Holford literature value
+    cov_ffm_vc <- fixed(1.0);   label("Allometric exponent of FFM on V/F (unitless)")   # Chirehwa 2017 Methods/Results: fixed at the Anderson-Holford literature value
 
     # =========================================================================
     # Linear increase in CL/F across the first month of TB treatment, attributed
@@ -146,7 +146,7 @@ Chirehwa_2017_pyrazinamide <- function() {
     ka    <- exp(lka  + etalka)
     mtt   <- exp(lmtt + etalmtt)
     ntr    <- exp(lntr)
-    vc    <- exp(lvc) * (FFM / 42)^e_ffm_vc
+    vc    <- exp(lvc) * (FFM / 42)^cov_ffm_vc
 
     # ----- 2. Linear time-on-treatment effect on CL/F. -----
     # Chirehwa 2017 Methods 'Model development' paragraph 3 (equation 2):
@@ -163,7 +163,7 @@ Chirehwa_2017_pyrazinamide <- function() {
     # vignette for both day-1 and day-29 simulation recipes.
     day_on_tx     <- t / 24
     cl_time_factor <- 1 + (dcl_day29 / 100) * (day_on_tx / 28)
-    cl            <- exp(lcl + etalcl) * (FFM / 42)^e_ffm_cl * cl_time_factor
+    cl            <- exp(lcl + etalcl) * (FFM / 42)^cov_ffm_cl * cl_time_factor
 
     # ----- 3. Micro-constants. -----
     ktr <- (ntr + 1) / mtt

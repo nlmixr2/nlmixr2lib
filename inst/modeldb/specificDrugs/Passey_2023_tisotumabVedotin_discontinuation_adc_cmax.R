@@ -44,7 +44,7 @@ Passey_2023_tisotumabVedotin_discontinuation_adc_cmax <- function() {
 
   ini({
     logit_ref <- -3.817; label("Logit of the probability of discontinuation at CMAX = 0 ug/mL (unitless)") # digitised from Figure S1Cb (fitted curve, slope fixed at the printed value; not printed)
-    e_cmax_logit <- 0.059; label("Log-odds of discontinuation per ug/mL increase in Cycle-1 ADC Cmax (1/(ug/mL))") # Passey 2023 Table 1, 'discontinuation' base model: coefficient 0.059 (SE 0.019, p = 0.002); full covariate model 0.053 (SE 0.024, p = 0.030) not packaged
+    cov_cmax_logit <- 0.059; label("Log-odds of discontinuation per ug/mL increase in Cycle-1 ADC Cmax (1/(ug/mL))") # Passey 2023 Table 1, 'discontinuation' base model: coefficient 0.059 (SE 0.019, p = 0.002); full covariate model 0.053 (SE 0.024, p = 0.030) not packaged
 
     # The source is a Bernoulli-likelihood logistic regression with no
     # random effect and no residual error; the placeholder below exists only
@@ -55,7 +55,7 @@ Passey_2023_tisotumabVedotin_discontinuation_adc_cmax <- function() {
   model({
     # Linear predictor, linear and uncentred in the exposure metric
     # (Passey 2023 supplementary code: glm(y ~ x, family = binomial)).
-    logit_treatment_discontinuation <- logit_ref + e_cmax_logit * CMAX
+    logit_treatment_discontinuation <- logit_ref + cov_cmax_logit * CMAX
     prob_treatment_discontinuation <- expit(logit_treatment_discontinuation)
     prob_treatment_discontinuation ~ add(addSd_prob_treatment_discontinuation)
   })

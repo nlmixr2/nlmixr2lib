@@ -78,16 +78,16 @@ Lon_2025_elranatamab_crr <- function() {
     # disease. exp(3.62) = 37.3 (printed 37.5); exp(-0.882) = 0.414
     # (printed 0.4138).
     logit_ref <- -13.2; label("Logit of complete response at Cave,day28 = 1 ng/mL without extramedullary disease (unitless)") # Table 2 Intercept -13.2 (95% CI -17.3 to -9.62), p < 0.001
-    e_cav_logit <- 3.62; label("Log-odds of complete response per unit of log10(Cave,day28 in ng/mL) (unitless)") # Table 2 'Log free (Cave,day28) (ng/mL)' 3.62 (2.64-4.73), OR 37.5 (13.96-113.4)
-    e_dis_emd_logit <- -0.882; label("Log-odds of complete response with versus without extramedullary disease at baseline (unitless)") # Table 2 'With EMD at baseline' -0.882 (-1.57 to -0.224), OR 0.4138, p = 0.0096
+    cov_cav_logit <- 3.62; label("Log-odds of complete response per unit of log10(Cave,day28 in ng/mL) (unitless)") # Table 2 'Log free (Cave,day28) (ng/mL)' 3.62 (2.64-4.73), OR 37.5 (13.96-113.4)
+    cov_dis_emd_logit <- -0.882; label("Log-odds of complete response with versus without extramedullary disease at baseline (unitless)") # Table 2 'With EMD at baseline' -0.882 (-1.57 to -0.224), OR 0.4138, p = 0.0096
 
     addSd_prob_cr_investigator <- fixed(0.001); label("Placeholder additive residual SD on the response probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({
     logit_crr <- logit_ref +
-      e_cav_logit * log10(CAV) +
-      e_dis_emd_logit * DIS_EMD
+      cov_cav_logit * log10(CAV) +
+      cov_dis_emd_logit * DIS_EMD
 
     prob_cr_investigator <- expit(logit_crr)
 

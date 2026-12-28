@@ -69,12 +69,12 @@ Diepstraten_2013_propofol <- function() {
     # Allometric exponent of TBW on CL (estimated, not fixed at 0.75;
     # Diepstraten 2013 Discussion compares this 0.77 against the
     # theoretical allometric 0.75 and the previously published 0.72 / 0.80).
-    e_wt_cl  <- 0.77      ; label("Allometric exponent of TBW/70 on CL (unitless)")       # Diepstraten 2013 Table 3 final model: z = 0.77 (CV% 6.9)
+    cov_wt_cl  <- 0.77      ; label("Allometric exponent of TBW/70 on CL (unitless)")       # Diepstraten 2013 Table 3 final model: z = 0.77 (CV% 6.9)
 
     # Bilinear age slopes on CL with breakpoint at the cohort median age of
     # 41 years (Diepstraten 2013 Eq. 1 and Methods Eq. 5).
-    e_age_le41 <-  0.0103   ; label("Slope of (AGE - 41) on age factor for AGE <= 41 y (1/year)")  # Diepstraten 2013 Table 3 final model: b = 0.0103 (CV% 13.5)
-    e_age_gt41 <- -0.00539  ; label("Slope of (AGE - 41) on age factor for AGE >  41 y (1/year)")  # Diepstraten 2013 Table 3 final model: c = -0.00539 (CV% -33.8)
+    cov_age_le41 <-  0.0103   ; label("Slope of (AGE - 41) on age factor for AGE <= 41 y (1/year)")  # Diepstraten 2013 Table 3 final model: b = 0.0103 (CV% 13.5)
+    cov_age_gt41 <- -0.00539  ; label("Slope of (AGE - 41) on age factor for AGE >  41 y (1/year)")  # Diepstraten 2013 Table 3 final model: c = -0.00539 (CV% -33.8)
 
     # Inter-individual variability (log-normal eta on log-scale parameters).
     # Diepstraten 2013 Table 3 final model reports IIV as CV%; the internal
@@ -98,13 +98,13 @@ Diepstraten_2013_propofol <- function() {
     #   Fage = 1 + c * (AGE - 41)   for AGE >  41
     # Implemented with min(0, AGE-41) / max(0, AGE-41) so the two halves
     # combine into a single smooth expression that returns 1 at AGE = 41.
-    fage <- 1 + e_age_le41 * min(0, AGE - 41) + e_age_gt41 * max(0, AGE - 41)
+    fage <- 1 + cov_age_le41 * min(0, AGE - 41) + cov_age_gt41 * max(0, AGE - 41)
 
     # Individual PK parameters. Allometric WT/70 on CL with estimated
     # exponent and bilinear age on CL; linear WT/70 on Q3 with exponent
     # fixed at 1 (Diepstraten 2013 Table 2 / Eq. 1). No covariates on V1,
     # V2, V3 or Q2 in the final model.
-    cl  <- exp(lcl  + etalcl)  * (WT / 70) ^ e_wt_cl * fage
+    cl  <- exp(lcl  + etalcl)  * (WT / 70) ^ cov_wt_cl * fage
     vc  <- exp(lvc  + etalvc)
     q   <- exp(lq)
     vp  <- exp(lvp)

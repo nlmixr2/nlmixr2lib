@@ -96,13 +96,13 @@ table below collects them in one place for review.
 | `lvp` | log(393) | Table 2 "V p (L)" = 393 |
 | `lfdepot` (Form IV, fed reference) | log(0.457) | Table 2 "F: fed/Form IV" = 0.457 |
 | `ltlag` | log(0.454) | Table 2 "t lag (hour)" = 0.454 |
-| `e_age_cl` (age > 60 y on CL) | -0.213 | Table 2 "Age >60-yr effect on CL"; Results "PK model" equation `CL = 14.6 * (1 - 0.213 * Age>60) * ...` |
-| `e_jpn_cl` (Japanese on CL) | -0.249 | Table 2 "Japanese ethnicity effect on CL"; Results "PK model" equation `... * (1 - 0.249 * RaceJapanese) * ...` |
-| `e_smoke_cl` (active smoking on CL) | 1.02 | Table 2 "Smoking status on CL"; Results "PK model" equation `... * (1 + 1.02 * Smokeractive)` |
-| `e_wt_vc` (power exponent of WT on Vc) | 0.778 | Table 2 "Weight effect on V c"; Results "PK model" equation `Vc = 47.3 * (weight / 74.1 kg)^0.778` |
-| `e_fast_ka` (fasting on ka) | 1.97 | Table 2 "Fasting effect on k a"; footnote e: `ka_fasted = 0.482 * (1 + 1.97) = 1.43 /h` |
-| `e_fast_f` (fasting on F, Form IV only) | 0.330 | Table 2 "Fasting on F, Form IV"; footnote f: `F = 0.457 * (1 + 0.33) = 0.608` |
-| `e_xli_f` (Form XLI on F) | -0.121 | Table 2 "Form XLI on F"; footnote g: `F = 0.457 * (1 - 0.121) = 0.402`, and no food effect with Form XLI |
+| `cov_age_cl` (age > 60 y on CL) | -0.213 | Table 2 "Age >60-yr effect on CL"; Results "PK model" equation `CL = 14.6 * (1 - 0.213 * Age>60) * ...` |
+| `cov_jpn_cl` (Japanese on CL) | -0.249 | Table 2 "Japanese ethnicity effect on CL"; Results "PK model" equation `... * (1 - 0.249 * RaceJapanese) * ...` |
+| `cov_smoke_cl` (active smoking on CL) | 1.02 | Table 2 "Smoking status on CL"; Results "PK model" equation `... * (1 + 1.02 * Smokeractive)` |
+| `cov_wt_vc` (power exponent of WT on Vc) | 0.778 | Table 2 "Weight effect on V c"; Results "PK model" equation `Vc = 47.3 * (weight / 74.1 kg)^0.778` |
+| `cov_fast_ka` (fasting on ka) | 1.97 | Table 2 "Fasting effect on k a"; footnote e: `ka_fasted = 0.482 * (1 + 1.97) = 1.43 /h` |
+| `cov_fast_f` (fasting on F, Form IV only) | 0.330 | Table 2 "Fasting on F, Form IV"; footnote f: `F = 0.457 * (1 + 0.33) = 0.608` |
+| `cov_xli_f` (Form XLI on F) | -0.121 | Table 2 "Form XLI on F"; footnote g: `F = 0.457 * (1 - 0.121) = 0.402`, and no food effect with Form XLI |
 | `omega^2` CL | 0.599^2 = 0.358801 | Table 2 "CL (L/h) 14.6 (59.9)" with footnote a (IIV given as %CV) |
 | `omega^2` Vc | 0.397^2 = 0.157609 | Table 2 "V c (L) 47.3 (39.7)" |
 | `omega^2` shared by Q and Vp | 0.868^2 = 0.753424 | Table 2 "Q (L/h) 4.00 (86.8)" with footnote d (Q and Vp 100% correlated, same IIV) |

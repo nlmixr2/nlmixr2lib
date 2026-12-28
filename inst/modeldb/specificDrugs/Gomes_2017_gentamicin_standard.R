@@ -128,7 +128,7 @@ Gomes_2017_gentamicin_standard <- function() {
 
     # fr, renal gentamicin clearance as a fraction of creatinine clearance
     # (both in L/h), on the log scale to carry its variability.
-    le_crcl_cl_renal <- log(0.7272)
+    lcov_crcl_cl_renal <- log(0.7272)
     label("Renal gentamicin clearance as a fraction fr of creatinine clearance (unitless)") # Table 3 'Standard model' fr mean 0.727, SD 0.471; S2 Data fr 0.7272 SD 0.4709
 
     # Volume coefficient per kg of fat-corrected lean body mass.
@@ -141,12 +141,12 @@ Gomes_2017_gentamicin_standard <- function() {
     # gentamicin models in Gomes 2017, which state every volume in
     # L/kgLBMc (Table 3); the paper's Figure 1 ICU-model peak is reproduced
     # with this value (see the vignette).
-    e_wt_vd <- fixed(0.4)
+    cov_wt_vd <- fixed(0.4)
     label("Fat-distribution fraction fd weighting (WT - LBM) inside LBMc (unitless)") # back-solved from S1 Data sheet 'The Hague' LBM / LBMc / Weight columns; Methods cite reference 28 for the fat correction
 
     # IIV: log(1 + CV^2) of the S2 Data natural-scale SDs.
     etalcl_nonrenal ~ 0.223144 # CLm SD 0.1127 / mean 0.2254 -> CV 50.0 %
-    etale_crcl_cl_renal ~ 0.350181 # fr SD 0.4709 / mean 0.7272 -> CV 64.8 %
+    etalcov_crcl_cl_renal ~ 0.350181 # fr SD 0.4709 / mean 0.7272 -> CV 64.8 %
     etalvd ~ 0.086844 # Vd SD 0.0822 / mean 0.2729 -> CV 30.1 %
 
     # Residual error: the EMIT assay-error polynomial used for modeling
@@ -168,14 +168,14 @@ Gomes_2017_gentamicin_standard <- function() {
     ibw <- (50 - 4.5 * SEXF) + 2.3 * (HT / 2.54 - 60)
     lbm <- ibw
     if (WT < ibw) lbm <- WT
-    lbmc <- lbm + e_wt_vd * (WT - lbm)
+    lbmc <- lbm + cov_wt_vd * (WT - lbm)
 
     # Cockcroft-Gault creatinine clearance from mL/min to L/h.
     clcr <- 0.06 * CRCL
 
     # Methods: CL = CLm * (BW / 70) + fr * CLcr.
     cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal) * (WT / 70)
-    fr <- exp(le_crcl_cl_renal + etale_crcl_cl_renal)
+    fr <- exp(lcov_crcl_cl_renal + etalcov_crcl_cl_renal)
     cl_renal <- fr * clcr
     cl <- cl_nonrenal + cl_renal
 

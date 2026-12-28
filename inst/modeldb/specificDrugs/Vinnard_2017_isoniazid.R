@@ -147,9 +147,9 @@ Vinnard_2017_isoniazid <- function() {
     # proportional (1 + theta) form reproduces as 10.99, 17.9 and 29.1 L/h and
     # which an exponential exp(theta) form cannot (it would put the rapid
     # typical value at 57 L/h, off the panel's axis).
-    e_nat2_int_cl       <-  0.63; label("Proportional increase in CL/F, NAT2 intermediate vs slow acetylator (unitless)")  # Table 2: Theta(Intermediate NAT2) = 0.63 (RSE 30.62%); 95% CI 0.30 to 1.06
-    e_nat2_rapid_cl     <-  1.65; label("Proportional increase in CL/F, NAT2 rapid vs slow acetylator (unitless)")         # Table 2: Theta(Rapid NAT2) = 1.65 (RSE 18.22%); 95% CI 1.14 to 2.25
-    e_cd8_cd38dr_pct_cl <- -0.31; label("Power exponent on median-normalised %CD38+DR+CD8+ for CL/F (unitless)")           # Table 2: Theta(%CD38 + HLA-DR + |CD8) = -0.31 (RSE 40.06%); 95% CI -0.57 to -0.07
+    cov_nat2_int_cl       <-  0.63; label("Proportional increase in CL/F, NAT2 intermediate vs slow acetylator (unitless)")  # Table 2: Theta(Intermediate NAT2) = 0.63 (RSE 30.62%); 95% CI 0.30 to 1.06
+    cov_nat2_rapid_cl     <-  1.65; label("Proportional increase in CL/F, NAT2 rapid vs slow acetylator (unitless)")         # Table 2: Theta(Rapid NAT2) = 1.65 (RSE 18.22%); 95% CI 1.14 to 2.25
+    cov_cd8_cd38dr_pct_cl <- -0.31; label("Power exponent on median-normalised %CD38+DR+CD8+ for CL/F (unitless)")           # Table 2: Theta(%CD38 + HLA-DR + |CD8) = -0.31 (RSE 40.06%); 95% CI -0.57 to -0.07
 
     # Between-subject variability. Table 2 reports BSV on the percent scale;
     # converted to log-normal variances with the exact identity
@@ -188,7 +188,7 @@ Vinnard_2017_isoniazid <- function() {
     #    (0, 0) state and is derived here rather than carried as a third
     #    column. Proportional form: Figure 3A's per-genotype CL/F medians.
     nat2_int <- (1 - NAT2_SLOW) * (1 - NAT2_RAPID)
-    nat2_cl  <- 1 + e_nat2_int_cl * nat2_int + e_nat2_rapid_cl * NAT2_RAPID
+    nat2_cl  <- 1 + cov_nat2_int_cl * nat2_int + cov_nat2_rapid_cl * NAT2_RAPID
 
     #    Systemic immune activation. Power term normalised to 36.9%, the
     #    visit-1 cohort median of %CD38+DR+CD8+ (Table 1, journal page 805).
@@ -196,7 +196,7 @@ Vinnard_2017_isoniazid <- function() {
     #    cohort-median activation level, and it is what makes the printed
     #    Theta = -0.31 reproduce the Figure 2B regression slope of about
     #    -0.009 per percentage point (theta / 36.9 = -0.0084).
-    immune_cl <- (CD8_CD38DR_PCT / 36.9)^e_cd8_cd38dr_pct_cl
+    immune_cl <- (CD8_CD38DR_PCT / 36.9)^cov_cd8_cd38dr_pct_cl
 
     #    Occasion decomposition for the IOV etas on log CL/F.
     oc1    <- (OCC == 1)

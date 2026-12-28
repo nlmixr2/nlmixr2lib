@@ -53,10 +53,10 @@ the table below collects them.
 | Equation / parameter            | Value                | Source location                                |
 |---------------------------------|----------------------|------------------------------------------------|
 | `lcl` (theta1)                  | log(152)             | Results page 84 / Table III row 4 ('CL = theta1 * TBW^theta2 * DIF') |
-| `e_wt_cl` (theta2)              | -0.181 (fixed)       | Results page 84 / Table III row 4              |
-| `e_conmed_aed_cl` (theta3)      | 1.18 (fixed)         | Results page 84 / Table III row 4              |
-| `e_conmed_aed_ge2_cl` (theta4)  | 2.12 (fixed)         | Results page 84 / Table III row 4              |
-| `e_wt_cl_conmed_aed_ge2` (theta5) | -0.119 (fixed)     | Results page 84 / Table III row 4              |
+| `cov_wt_cl` (theta2)              | -0.181 (fixed)       | Results page 84 / Table III row 4              |
+| `cov_conmed_aed_cl` (theta3)      | 1.18 (fixed)         | Results page 84 / Table III row 4              |
+| `cov_conmed_aed_ge2_cl` (theta4)  | 2.12 (fixed)         | Results page 84 / Table III row 4              |
+| `cov_wt_cl_conmed_aed_ge2` (theta5) | -0.119 (fixed)     | Results page 84 / Table III row 4              |
 | `lvc`                           | log(210) (fixed)     | NOT from paper; clonazepam literature ~3 L/kg, 70 kg adult |
 | `lka`                           | log(1.5) (fixed)     | NOT from paper; clonazepam Tmax 1-4 h per Discussion (page 7) |
 | IIV `etalcl` (omega_CL)         | 0.0404               | Results page 84 ('CV(CL) = 20.1% (95% CI 15.0-24.2)') |
@@ -380,8 +380,8 @@ model recovers Yukawa 2002's published clearance relationships.
   in this registry (squared-fractional-CV convention).
 - **CL covariate effects are encoded as `fixed()`.** The paper reports
   point estimates and 95% CIs for `theta1`-`theta5` but does not estimate
-  IIV on the covariate coefficients themselves; `e_wt_cl`, `e_conmed_aed_cl`,
-  `e_conmed_aed_ge2_cl`, and `e_wt_cl_conmed_aed_ge2` are all wrapped in
+  IIV on the covariate coefficients themselves; `cov_wt_cl`, `cov_conmed_aed_cl`,
+  `cov_conmed_aed_ge2_cl`, and `cov_wt_cl_conmed_aed_ge2` are all wrapped in
   `fixed()` so the published point estimates load-bearingly drive
   simulation. `lcl` is the only structural parameter left estimable so
   re-fitting from new data only adjusts the magnitude, not the covariate

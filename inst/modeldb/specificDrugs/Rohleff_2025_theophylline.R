@@ -76,8 +76,8 @@ Rohleff_2025_theophylline <- function() {
     lkel <- log(0.086); label("Elimination rate constant ke at the mean weight (1/h)") # Table 1, VAE column, row 'ke,pop' = 0.086
     lvc <- log(31.97); label("Apparent volume of distribution V/F at the mean weight (L)") # Table 1, VAE column, row 'Vpop' = 31.97
 
-    e_wt_ka <- 2.55; label("Exponent of (WT / mean WT) on ka (unitless)") # Table 1, VAE column, row 'beta_ka,w' = 2.55
-    e_wt_vc <- 0.57; label("Exponent of (WT / mean WT) on V/F (unitless)") # Table 1, VAE column, row 'beta_V,w' = 0.57
+    cov_wt_ka <- 2.55; label("Exponent of (WT / mean WT) on ka (unitless)") # Table 1, VAE column, row 'beta_ka,w' = 2.55
+    cov_wt_vc <- 0.57; label("Exponent of (WT / mean WT) on V/F (unitless)") # Table 1, VAE column, row 'beta_V,w' = 0.57
 
     # Table 1 reports omega as the standard deviation of the log-normal random
     # effect, so each variance below is omega^2.
@@ -92,9 +92,9 @@ Rohleff_2025_theophylline <- function() {
     # Covariate: log(w_i / w_pop) with w_pop the mean weight of the 12 subjects
     # (Section 3.1); 69.583 kg is computed from the deposited dataset.
     wt_ref <- 69.583
-    ka <- exp(lka + etalka) * (WT / wt_ref)^e_wt_ka
+    ka <- exp(lka + etalka) * (WT / wt_ref)^cov_wt_ka
     kel <- exp(lkel + etalkel)
-    vc <- exp(lvc + etalvc) * (WT / wt_ref)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / wt_ref)^cov_wt_vc
 
     # Equation 14: d/dt Abs = -ka Abs, d/dt A = ka Abs - ke A, Abs(0) = D.
     d/dt(depot) <- -ka * depot

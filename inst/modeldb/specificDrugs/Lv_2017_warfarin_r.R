@@ -143,8 +143,8 @@ Lv_2017_warfarin_r <- function() {
     lvc <- log(17.8)  ; label("Apparent volume of distribution V/F relative to racemic warfarin dose (L)")            # Lv 2017 Table 4 & Table 6 (estimated, RSE 17.9%)
 
     # Covariate effects: PROC rs5936 genotype multipliers on Ka (G/G reference = 1; Table 4 & Table 6)
-    e_snp_proc_rs5936_hom_ka <- 0.055 ; label("Ka multiplier for PROC rs5936 T/T vs G/G reference (unitless)")        # Lv 2017 Table 4 & Table 6 'PROC on Ka(T/T)' (estimated, RSE 120.9%)
-    e_snp_proc_rs5936_het_ka <- 4.52  ; label("Ka multiplier for PROC rs5936 T/G vs G/G reference (unitless)")        # Lv 2017 Table 4 & Table 6 'PROC on Ka(T/G)' (estimated, RSE 121.2%)
+    cov_snp_proc_rs5936_hom_ka <- 0.055 ; label("Ka multiplier for PROC rs5936 T/T vs G/G reference (unitless)")        # Lv 2017 Table 4 & Table 6 'PROC on Ka(T/T)' (estimated, RSE 120.9%)
+    cov_snp_proc_rs5936_het_ka <- 4.52  ; label("Ka multiplier for PROC rs5936 T/G vs G/G reference (unitless)")        # Lv 2017 Table 4 & Table 6 'PROC on Ka(T/G)' (estimated, RSE 121.2%)
 
     # Inter-individual variability (NONMEM OMEGA variances; Table 4 & Table 6)
     etalka ~ 0.206 # Lv 2017 Table 4 & Table 6 'IIVKa/F' variance (RSE 115.3%; approximate CV 47.8%)
@@ -159,8 +159,8 @@ Lv_2017_warfarin_r <- function() {
     # PROC rs5936 genotype multiplier on Ka (G/G = 1, T/G = het, T/T = hom)
     is_proc_gg   <- 1 - SNP_PROC_RS5936_HET - SNP_PROC_RS5936_HOM
     proc_ka_mult <- is_proc_gg +
-                    e_snp_proc_rs5936_het_ka * SNP_PROC_RS5936_HET +
-                    e_snp_proc_rs5936_hom_ka * SNP_PROC_RS5936_HOM
+                    cov_snp_proc_rs5936_het_ka * SNP_PROC_RS5936_HET +
+                    cov_snp_proc_rs5936_hom_ka * SNP_PROC_RS5936_HOM
 
     # Individual PK parameters (log-normal IIV per Eq. 1)
     ka <- exp(lka + etalka) * proc_ka_mult

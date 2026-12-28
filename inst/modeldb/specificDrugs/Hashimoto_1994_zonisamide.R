@@ -83,8 +83,8 @@ Hashimoto_1994_zonisamide <- function() {
     # point estimates and 95 percent CIs but does not separately estimate IIV
     # on either coefficient. Hypothesis testing in Table III rejected theta1 = 1
     # (linear weight, p << 0.005) and theta2 = 1 (no CBZ effect, p < 0.01).
-    e_wt_vc_vmax      <- fixed(0.741); label("Shared power exponent of (WT/33) on Vc and Vmax (unitless)")  # Table II: theta1 = 0.741 (95% CI 0.665-0.817)
-    e_conmed_cbz_vmax <- fixed(1.13);  label("Multiplicative factor on Vmax when CONMED_CBZ = 1 (unitless)")  # Table II: theta2 = 1.13 (95% CI 1.02-1.24)
+    cov_wt_vc_vmax      <- fixed(0.741); label("Shared power exponent of (WT/33) on Vc and Vmax (unitless)")  # Table II: theta1 = 0.741 (95% CI 0.665-0.817)
+    cov_conmed_cbz_vmax <- fixed(1.13);  label("Multiplicative factor on Vmax when CONMED_CBZ = 1 (unitless)")  # Table II: theta2 = 1.13 (95% CI 1.02-1.24)
 
     # IIV - Hashimoto 1994 Eq. 4 and Table II: omega_CL = 29.7 percent CV
     # (95% CI 25.2-33.6) applied additively to the steady-state effective
@@ -111,8 +111,8 @@ Hashimoto_1994_zonisamide <- function() {
     #   Vmax_i = Vmax * SIZE_i * theta2^CBZ -> Vmax_typ_33kg * (WT/33)^theta1 * theta2^CBZ
     # exp(lvc) and exp(lvmax) already encode the 33-kg typical value, so the
     # SIZE multiplier appears here only as (WT/33)^theta1.
-    vc   <- exp(lvc)              * (WT / 33)^e_wt_vc_vmax
-    vmax <- exp(lvmax + etalvmax) * (WT / 33)^e_wt_vc_vmax * e_conmed_cbz_vmax^CONMED_CBZ
+    vc   <- exp(lvc)              * (WT / 33)^cov_wt_vc_vmax
+    vmax <- exp(lvmax + etalvmax) * (WT / 33)^cov_wt_vc_vmax * cov_conmed_cbz_vmax^CONMED_CBZ
     km   <- exp(lkm)
 
     # One-compartment PK with Michaelis-Menten elimination. The paper assumes

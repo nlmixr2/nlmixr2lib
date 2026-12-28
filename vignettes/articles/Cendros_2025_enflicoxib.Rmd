@@ -88,8 +88,8 @@ for review:
 | `lq_pyrazol` (CLMP/F, theta8) | 13.2 L/h | Table 1, pyrazol metabolite, `CLMP/F = theta8*(WGT/9.9)^0.75` |
 | `lq2_pyrazol` (CLM2/F, theta12) | 0.131 L/h | Table 1, pyrazol metabolite, `CLM2/F = theta12*(WGT/9.9)^0.75` |
 | `lcl_pyrazol` (CLM/F, theta7) | 0.111 L/h | Table 1, pyrazol metabolite Elimination |
-| `e_wt_cl` | 0.75 FIX | Table 1 (every clearance row `(WGT/9.9)^0.75`); Discussion confirms fixed a priori |
-| `e_wt_vc` | 1.0 FIX | Table 1 (every volume row `(WGT/9.9)^1.0`); Discussion confirms fixed a priori |
+| `cov_wt_cl` | 0.75 FIX | Table 1 (every clearance row `(WGT/9.9)^0.75`); Discussion confirms fixed a priori |
+| `cov_wt_vc` | 1.0 FIX | Table 1 (every volume row `(WGT/9.9)^1.0`); Discussion confirms fixed a priori |
 | Allometric equation | `P_POP = theta1*(WGT/median(WGT))^theta2` | Methods, "Established pop PK model in healthy Beagle dogs" |
 | IIV form | `P_i = P_POP*exp(eta_i)`, magnitude as %CV | Methods, same section |
 | `etalfdepot` / `etaltlag` / `etalka` / `etalvc` / `etalcl_met` / `etalcl_pyrazol` | 39 / 68 / 101 / 94 / 49 / 31 %CV | Table 1 "IIV" columns |

@@ -86,14 +86,14 @@ Wojciechowski_2022_domagrozumab <- function() {
     # Eq. 7: COVSPOP = 1 (HV) or 1 + theta (DMD pediatric); Eq. 8 applies
     # COVSPOP multiplicatively to the typical value, so theta_SPOP_X is added
     # to 1 (not exponentiated) when DIS_DMD == 1.
-    e_dmd_rbase_target     <- -0.641; label("Fractional effect of the DMD pediatric population on BASE, applied as 1 + theta when DIS_DMD = 1 (fraction)") # Wojciechowski 2022 Table 2: theta_SPOP_BASE = -0.641
-    e_dmd_kdegkint <- -0.900; label("Fractional effect of the DMD pediatric population on kdeg and kint, shared, applied as 1 + theta when DIS_DMD = 1 (fraction)") # Wojciechowski 2022 Table 2: theta_SPOP_(kdeg,kint) = -0.900
+    cov_dmd_rbase_target     <- -0.641; label("Fractional effect of the DMD pediatric population on BASE, applied as 1 + theta when DIS_DMD = 1 (fraction)") # Wojciechowski 2022 Table 2: theta_SPOP_BASE = -0.641
+    cov_dmd_kdegkint <- -0.900; label("Fractional effect of the DMD pediatric population on kdeg and kint, shared, applied as 1 + theta when DIS_DMD = 1 (fraction)") # Wojciechowski 2022 Table 2: theta_SPOP_(kdeg,kint) = -0.900
 
     # Ratio of SD for eta_kint relative to eta_kdeg (Wojciechowski 2022 Table 2,
     # "Ratio of SD for eta_kint relative to eta_kdeg" row). The paper places a
     # single random effect on the kdeg-kint axis (column "omega kdeg-kint");
     # eta_kdeg enters kdeg directly and enters kint scaled by this ratio.
-    e_ratio_kdegkint <- -0.295; label("Ratio of SD for eta_kint relative to eta_kdeg (unitless)") # Wojciechowski 2022 Table 2: ratio = -0.295
+    cov_ratio_kdegkint <- -0.295; label("Ratio of SD for eta_kint relative to eta_kdeg (unitless)") # Wojciechowski 2022 Table 2: ratio = -0.295
 
     # ---- IIV: 5x5 OMEGA block on (CL, V1, Vmax, BASE, kdeg-kint) ----
     # Diagonal variances are derived from the reported CV% via omega^2 = log(CV^2 + 1):
@@ -150,13 +150,13 @@ Wojciechowski_2022_domagrozumab <- function() {
     # ---- Myostatin parameters (with study-population covariate effect) ----
     # Eqs. 7-8: COVSPOP = 1 + theta_SPOP * DIS_DMD; multiplicative on the
     # typical value. Single eta_kdegkint drives both kdeg and kint, with kint
-    # scaled by the structural ratio e_ratio_kdegkint.
-    cov_spop_rbase_target     <- 1 + e_dmd_rbase_target     * DIS_DMD
-    cov_spop_kdegkint <- 1 + e_dmd_kdegkint * DIS_DMD
+    # scaled by the structural ratio cov_ratio_kdegkint.
+    cov_spop_rbase_target     <- 1 + cov_dmd_rbase_target     * DIS_DMD
+    cov_spop_kdegkint <- 1 + cov_dmd_kdegkint * DIS_DMD
 
     rbase_target <- exp(lrbase_target + etalrbase_target) * cov_spop_rbase_target                                # nM
     kdeg <- exp(lkdeg + etalkdeg_kint) * cov_spop_kdegkint                        # 1/h
-    kint <- exp(lkint + e_ratio_kdegkint * etalkdeg_kint) * cov_spop_kdegkint     # 1/h
+    kint <- exp(lkint + cov_ratio_kdegkint * etalkdeg_kint) * cov_spop_kdegkint     # 1/h
     ksyn <- rbase_target * kdeg                                                          # nM/h (Eq. 5)
 
     # ---- Drug concentration in nM (paper scale) ----

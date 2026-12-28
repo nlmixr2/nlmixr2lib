@@ -116,10 +116,10 @@ Wu_2026_somatropin <- function() {
     ltlag <- log(2.4); label("Lag time of the first-order absorption arm (h)")              # Table S3 'ALAG1, h' = 2.4 (RSE 8%)
     ld2 <- log(14.4); label("Duration of the zero-order absorption arm into central (h)")   # Table S3 'D2, h' = 14.4 (RSE 3%)
     lffo <- log(0.891); label("Fraction of the dose absorbed by the first-order arm, children (fraction)") # Table S3 'F1' = 0.891 (RSE 1%), footnote 1 'Fraction of First-order absorption'
-    e_child_ffo <- 0.181; label("Multiplier on the first-order fraction for adults, applied as e_child_ffo^(1 - CHILD) (unitless)") # Table S3 'AGE group on F1' = 0.181 (RSE 22%)
+    cov_child_ffo <- 0.181; label("Multiplier on the first-order fraction for adults, applied as cov_child_ffo^(1 - CHILD) (unitless)") # Table S3 'AGE group on F1' = 0.181 (RSE 22%)
 
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/70) on CL (unitless)")          # Supplementary Methods 4.1 allometric scaling; exponent not printed, standard fixed value
-    e_wt_vc <- fixed(1); label("Allometric exponent of (WT/70) on V (unitless)")              # Supplementary Methods 4.1 allometric scaling; exponent not printed, standard fixed value
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/70) on CL (unitless)")          # Supplementary Methods 4.1 allometric scaling; exponent not printed, standard fixed value
+    cov_wt_vc <- fixed(1); label("Allometric exponent of (WT/70) on V (unitless)")              # Supplementary Methods 4.1 allometric scaling; exponent not printed, standard fixed value
 
     # ---------------------------------------------------------------------
     # PD -- Table S5 'Final model': indirect response with an additive
@@ -127,7 +127,7 @@ Wu_2026_somatropin <- function() {
     # concentration after a three-stage transit chain (Figure 2B).
     # ---------------------------------------------------------------------
     lrbase <- log(30.3); label("Typical baseline IGF-1 concentration EBSL at the median baseline IGF-1 (ng/mL)") # Table S5 'EBSL, ug/L' = 30.3 (RSE 3%)
-    e_igf1_bl_rbase <- 0.96; label("Power exponent of (IGF1_BL/32.3) on EBSL (unitless)")       # Table S5 'BIGF1_EBSL' = 0.96 (RSE 5%)
+    cov_igf1_bl_rbase <- 0.96; label("Power exponent of (IGF1_BL/32.3) on EBSL (unitless)")       # Table S5 'BIGF1_EBSL' = 0.96 (RSE 5%)
     lemax <- log(10.2); label("Maximum additive increase in IGF-1 production rate (ng/mL/h)") # Table S5 'EMAX' = 10.2 (RSE 13%; units not printed)
     lec50 <- log(3.4); label("Delayed rhGH concentration giving half of Emax (ug/L)")        # Table S5 'EC50, ug/L' = 3.4 (RSE 53%)
     lkout <- log(0.0365); label("First-order IGF-1 elimination rate constant (1/h)")        # Table S5 'KOUT, 1/h' = 0.0365 (RSE 28%)
@@ -153,15 +153,15 @@ Wu_2026_somatropin <- function() {
   model({
     # Individual PK parameters (allometric scaling on CL and V; Supplementary
     # Methods 4.1).
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag)
     d2 <- exp(ld2)
 
     # Fraction of the dose given to the first-order arm: 0.891 in children,
     # 0.891 * 0.181 in adults (Table S3 'AGE group on F1').
-    ffo <- exp(lffo) * e_child_ffo^(1 - CHILD)
+    ffo <- exp(lffo) * cov_child_ffo^(1 - CHILD)
 
     kel <- cl / vc
 
@@ -180,7 +180,7 @@ Wu_2026_somatropin <- function() {
     Cc <- central / vc * 1000
 
     # PD (Table S5 final model; Figure 2B).
-    rbase <- exp(lrbase) * (IGF1_BL / 32.3)^e_igf1_bl_rbase
+    rbase <- exp(lrbase) * (IGF1_BL / 32.3)^cov_igf1_bl_rbase
     emax <- exp(lemax)
     ec50 <- exp(lec50 + etalec50)
     kout <- exp(lkout + etalkout)

@@ -11,7 +11,7 @@ Pertinez_2021_favipiravir_mdck <- function() {
     "simulations, and kout is the mean of the four per-concentration fits",
     "(0.108 1/h). The per-concentration kin and kout estimates of Table 2 can",
     "be reproduced by overriding lkmet_favipiravirtp, setting",
-    "e_logc_kmet_favipiravirtp to 0 and overriding lkel_favipiravirtp."
+    "cov_logc_kmet_favipiravirtp to 0 and overriding lkel_favipiravirtp."
   )
   reference <- paste(
     "Pertinez H, Rajoli RKR, Khoo SH, Owen A (2021). Pharmacokinetic",
@@ -64,7 +64,7 @@ Pertinez_2021_favipiravir_mdck <- function() {
 
   ini({
     lkmet_favipiravirtp <- log(0.088); label("kin at a medium favipiravir concentration of 1 uM (1/h)") # Figure 3 annotation 'Intercept (at 1uM) = 0.088'; Eq 6 kin_intercept
-    e_logc_kmet_favipiravirtp <- -0.012; label("Change in kin per unit ln(medium favipiravir, uM) (1/h)") # Figure 3 annotation 'Slope = -0.012'; Eq 6 kin_slope
+    cov_logc_kmet_favipiravirtp <- -0.012; label("Change in kin per unit ln(medium favipiravir, uM) (1/h)") # Figure 3 annotation 'Slope = -0.012'; Eq 6 kin_slope
     lkel_favipiravirtp <- log(0.108); label("Intracellular FAVI-RTP elimination rate constant kout (1/h)") # Results: mean of the four Table 2 kout estimates = 0.108 1/h
 
     # Least-squares fit (lsqnonlin) with no reported residual magnitude
@@ -78,7 +78,7 @@ Pertinez_2021_favipiravir_mdck <- function() {
     # guard covers the blank medium after the 24 h wash/replace, where the
     # formation flux is 0.
     if (CONC_FAVIPIRAVIR_UM > 0) {
-      kmet_favipiravirtp <- exp(lkmet_favipiravirtp) + e_logc_kmet_favipiravirtp * log(CONC_FAVIPIRAVIR_UM)
+      kmet_favipiravirtp <- exp(lkmet_favipiravirtp) + cov_logc_kmet_favipiravirtp * log(CONC_FAVIPIRAVIR_UM)
       rtp_formation <- kmet_favipiravirtp * CONC_FAVIPIRAVIR_UM
     } else {
       kmet_favipiravirtp <- exp(lkmet_favipiravirtp)

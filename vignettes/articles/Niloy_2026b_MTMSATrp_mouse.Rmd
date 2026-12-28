@@ -75,9 +75,9 @@ tumor did not grow).
 | Covariate model on `Te` | `Te,pop * exp(b_l0 (l0/med - 1)) * exp(b_l1 (l1/med - 1)) * exp(b_Cavg Cavg/med) * exp(eta)` | Eq. 3 |
 | `Te,pop` (`llambda`) | 703.17 h, omega 0.043 | Table 2 |
 | `s` (`lgamma`) | 4, not estimated | Table 2; Table S6 note |
-| `beta_lambda0` (`e_tumorExpGrowth_lambda`) | -0.75 | Table 2 |
-| `beta_lambda1` (`e_tumorLinGrowth_lambda`) | -0.46 | Table 2 |
-| `beta_Cavg` (`e_cav_lambda`) | 0.63 | Table 2 |
+| `beta_lambda0` (`cov_tumorExpGrowth_lambda`) | -0.75 | Table 2 |
+| `beta_lambda1` (`cov_tumorLinGrowth_lambda`) | -0.46 | Table 2 |
+| `beta_Cavg` (`cov_cav_lambda`) | 0.63 | Table 2 |
 | PK: CL at 3 mg/kg, V, dose exponent | 39.18 mL/h/kg, 53.06 mL/kg, -0.30 | Niloy 2026 PK preprint Table 1 (reference [19] of the TGI-TTE paper) |
 | `Cavg` | regimen NCA of the simulated typical PK profile | Methods, TTE modeling |
 | Medians used to normalize `lambda0`, `lambda1`, `Cavg` | not printed; see Assumptions | -- |

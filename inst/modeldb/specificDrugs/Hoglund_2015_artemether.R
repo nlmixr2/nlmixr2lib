@@ -67,8 +67,8 @@ Hoglund_2015_artemether <- function() {
         "(Methods: HIV regimen administered alone for 1 month before",
         "the second artemether-lumefantrine dosing period). Efavirenz",
         "enters this model as a linear-deviation multiplier on relative",
-        "bioavailability F: f_typ = TVF1 * (1 + e_efv_fdepot *",
-        "CONMED_EFV) with e_efv_fdepot = -0.715 (Table 3: EFZ F =",
+        "bioavailability F: f_typ = TVF1 * (1 + cov_efv_fdepot *",
+        "CONMED_EFV) with cov_efv_fdepot = -0.715 (Table 3: EFZ F =",
         "-71.5 % +/-5.94 % RSE; mechanism: induction of intestinal",
         "P-glycoprotein and/or intestinal CYP3A4)."
       ),
@@ -84,11 +84,11 @@ Hoglund_2015_artemether <- function() {
         "daily) based antiretroviral therapy, 0 = no concomitant",
         "nevirapine. Time-fixed per subject. Nevirapine enters this",
         "model as TWO independent linear-deviation effects: (i) on",
-        "relative bioavailability F: f_typ = TVF1 * (1 + e_nvp_fdepot *",
-        "CONMED_NVP) with e_nvp_fdepot = -0.663 (Table 3: NEV F =",
+        "relative bioavailability F: f_typ = TVF1 * (1 + cov_nvp_fdepot *",
+        "CONMED_NVP) with cov_nvp_fdepot = -0.663 (Table 3: NEV F =",
         "-66.3 % +/-7.41 % RSE); and (ii) on apparent dihydroartemisinin",
-        "clearance: CL_dha/F = TVCL_dha * (1 + e_nvp_cl_dha *",
-        "CONMED_NVP) with e_nvp_cl_dha = -0.445 (Table 3: NEV CL/F on",
+        "clearance: CL_dha/F = TVCL_dha * (1 + cov_nvp_cl_dha *",
+        "CONMED_NVP) with cov_nvp_cl_dha = -0.445 (Table 3: NEV CL/F on",
         "DHA = -44.5 % +/-14.5 % RSE; the negative direction is",
         "physiologically unexpected since NVP has not been reported to",
         "affect the UGT system that clears DHA, and is flagged as such",
@@ -107,10 +107,10 @@ Hoglund_2015_artemether <- function() {
         "concomitant LPV/r. Time-fixed per subject. Lopinavir/ritonavir",
         "enters this model as TWO independent linear-deviation",
         "multipliers: (i) on apparent artemether clearance: CL/F = TVCL",
-        "* (1 + e_lpv_cl * CONMED_LPV) with e_lpv_cl = +0.328 (Table 3:",
+        "* (1 + cov_lpv_cl * CONMED_LPV) with cov_lpv_cl = +0.328 (Table 3:",
         "LOP CL/F = +32.8 % +/-21.5 % RSE); and (ii) on apparent",
         "dihydroartemisinin clearance: CL_dha/F = TVCL_dha * (1 +",
-        "e_lpv_cl_dha * CONMED_LPV) with e_lpv_cl_dha = +1.43 (Table 3:",
+        "cov_lpv_cl_dha * CONMED_LPV) with cov_lpv_cl_dha = +1.43 (Table 3:",
         "LOP CL/F on DHA = +143 % +/-19.7 % RSE; mechanism: lopinavir",
         "induction of CYP2B6/2C9/2C19 and possibly other unknown",
         "pathways)."
@@ -235,23 +235,23 @@ Hoglund_2015_artemether <- function() {
     # deviation form parameter = TV * (1 + e * X) with the numeric
     # coefficient equal to the fractional change relative to the
     # no-comedication reference.
-    e_lpv_cl <- 0.328
+    cov_lpv_cl <- 0.328
     label("Linear-deviation effect of lopinavir/ritonavir on artemether CL/F (fraction)")
     # Hoglund 2015 Table 3: LOP CL/F = +32.8 % (RSE 21.5 %; 95 % CI 21.0-47.0)
 
-    e_efv_fdepot <- -0.715
+    cov_efv_fdepot <- -0.715
     label("Linear-deviation effect of efavirenz on relative bioavailability F (fraction)")
     # Hoglund 2015 Table 3: EFZ F = -71.5 % (RSE 5.94 %; 95 % CI -79.3 to -62.0)
 
-    e_nvp_fdepot <- -0.663
+    cov_nvp_fdepot <- -0.663
     label("Linear-deviation effect of nevirapine on relative bioavailability F (fraction)")
     # Hoglund 2015 Table 3: NEV F = -66.3 % (RSE 7.41 %; 95 % CI -75.3 to -55.9)
 
-    e_lpv_cl_dha <- 1.43
+    cov_lpv_cl_dha <- 1.43
     label("Linear-deviation effect of lopinavir/ritonavir on dihydroartemisinin CL/F (fraction)")
     # Hoglund 2015 Table 3: LOP CL/F on DHA = +143 % (RSE 19.7 %; 95 % CI 96.2-207)
 
-    e_nvp_cl_dha <- -0.445
+    cov_nvp_cl_dha <- -0.445
     label("Linear-deviation effect of nevirapine on dihydroartemisinin CL/F (fraction)")
     # Hoglund 2015 Table 3: NEV CL/F on DHA = -44.5 % (RSE 14.5 %; 95 % CI -56.6 to -31.2)
 
@@ -324,19 +324,19 @@ Hoglund_2015_artemether <- function() {
     # carries the LPV/r and NVP linear-deviation effects. Vc_AM, Vc_DHA
     # do not carry IIV in the final model (Table 3 IIV columns "-").
     cl     <- exp(lcl     + etalcl)     * ind_factor *
-                (1 + e_lpv_cl     * CONMED_LPV)
+                (1 + cov_lpv_cl     * CONMED_LPV)
     vc     <- exp(lvc)
     cl_dha <- exp(lcl_dha + etalcl_dha) *
-                (1 + e_lpv_cl_dha * CONMED_LPV) *
-                (1 + e_nvp_cl_dha * CONMED_NVP)
+                (1 + cov_lpv_cl_dha * CONMED_LPV) *
+                (1 + cov_nvp_cl_dha * CONMED_NVP)
     vc_dha <- exp(lvc_dha)
 
     # Typical relative bioavailability with EFV and NVP linear-deviation
     # effects; log-normal IIV applied multiplicatively via f(depot)
     # below. Anchor lfdepot = log(1) is fixed (paper convention).
     fdepot_typ <- exp(lfdepot) *
-                    (1 + e_efv_fdepot * CONMED_EFV) *
-                    (1 + e_nvp_fdepot * CONMED_NVP)
+                    (1 + cov_efv_fdepot * CONMED_EFV) *
+                    (1 + cov_nvp_fdepot * CONMED_NVP)
 
     # Mean transit time and chain rate constant. With NN = 3 transit
     # compartments and ka = ktr, the absorption chain depot -> transit1

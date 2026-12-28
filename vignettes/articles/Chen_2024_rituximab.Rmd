@@ -97,8 +97,8 @@ are identical in both papers.
 | `lvc` (V1) | 1.86 L (fixed) | Chen 2024 Table 2, PK block; = Chen 2021 Table 2 theta2 |
 | `lq` (Q) | 7.5 mL/h (fixed) | Chen 2024 Table 2, PK block; = Chen 2021 Table 2 theta3 |
 | `lvp` (V2) | 1.9 L (fixed) | Chen 2024 Table 2, PK block; = Chen 2021 Table 2 theta4 |
-| `e_bsa_cl` | 1.26 (fixed) | Chen 2024 Table 2 row `theta BSA~CL`; = Chen 2021 Table 2 theta5 in `CL = theta1 * (BSA/0.9)^theta5` |
-| `e_bsa_vc` | 1 (fixed, structural) | Chen 2021 Table 2: `V1 = theta2 * (BSA/0.9)`, i.e. linear in BSA with no fitted exponent |
+| `cov_bsa_cl` | 1.26 (fixed) | Chen 2024 Table 2 row `theta BSA~CL`; = Chen 2021 Table 2 theta5 in `CL = theta1 * (BSA/0.9)^theta5` |
+| `cov_bsa_vc` | 1 (fixed, structural) | Chen 2021 Table 2: `V1 = theta2 * (BSA/0.9)`, i.e. linear in BSA with no fitted exponent |
 | Reference BSA `bsaRef` | 0.9 m^2 | Chen 2021 Table 2 normalising constant; equals the cohort median BSA (Chen 2021 Table 1) |
 | `lemax` (EMAX) | 99.6 | Chen 2024 Table 2, PD block (RSE 84.7%) |
 | `lec50` (EC50) | 5.87 ug/mL | Chen 2024 Table 2, PD block (RSE 50.3%) |

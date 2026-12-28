@@ -68,10 +68,10 @@ Yang_2026_busulfan <- function() {
     lvc <- log(17.5); label("Volume of distribution at WT 22.8 kg (L)") # Yang 2026 Table 2: theta_V = 17.5 L (RSE 4.4%; bootstrap 90% CI 16.36-18.84)
 
     # Covariate effects
-    e_wt_cl <- 0.83; label("Power exponent of (WT / 22.8 kg) on CL (unitless)") # Yang 2026 Table 2: theta_WT-CL = 0.83 (RSE 8.2%)
-    e_wt_vc <- 0.898; label("Power exponent of (WT / 22.8 kg) on V (unitless)") # Yang 2026 Table 2: theta_WT-V = 0.898 (RSE 7%)
-    e_cycle2_cl <- -0.104; label("Fractional change in CL on the second infusion (fraction)") # Yang 2026 Table 2: theta_infu2-CL = -0.104 (RSE 16.2%)
-    e_cycle3_cl <- -0.13; label("Fractional change in CL on the third and later infusions (fraction)") # Yang 2026 Table 2: theta_infu3-CL = -0.13 (RSE 25.8%)
+    cov_wt_cl <- 0.83; label("Power exponent of (WT / 22.8 kg) on CL (unitless)") # Yang 2026 Table 2: theta_WT-CL = 0.83 (RSE 8.2%)
+    cov_wt_vc <- 0.898; label("Power exponent of (WT / 22.8 kg) on V (unitless)") # Yang 2026 Table 2: theta_WT-V = 0.898 (RSE 7%)
+    cov_cycle2_cl <- -0.104; label("Fractional change in CL on the second infusion (fraction)") # Yang 2026 Table 2: theta_infu2-CL = -0.104 (RSE 16.2%)
+    cov_cycle3_cl <- -0.13; label("Fractional change in CL on the third and later infusions (fraction)") # Yang 2026 Table 2: theta_infu3-CL = -0.13 (RSE 25.8%)
 
     # IIV -- exponential on CL and V, full 2x2 block
     etalcl + etalvc ~ c(
@@ -86,16 +86,16 @@ Yang_2026_busulfan <- function() {
 
   model({
     # Infusion-number factor on clearance (Yang 2026 Table 2 'beta'):
-    # 1 on the first infusion, (1 + e_cycle2_cl) on the second, (1 + e_cycle3_cl)
+    # 1 on the first infusion, (1 + cov_cycle2_cl) on the second, (1 + cov_cycle3_cl)
     # on the third and later infusions.
     cycle2 <- 0
     cycle3 <- 0
     if (CYCLE == 2) cycle2 <- 1
     if (CYCLE >= 3) cycle3 <- 1
-    beta_cl <- 1 + e_cycle2_cl * cycle2 + e_cycle3_cl * cycle3
+    beta_cl <- 1 + cov_cycle2_cl * cycle2 + cov_cycle3_cl * cycle3
 
-    cl <- exp(lcl + etalcl) * (WT / 22.8)^e_wt_cl * beta_cl
-    vc <- exp(lvc + etalvc) * (WT / 22.8)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 22.8)^cov_wt_cl * beta_cl
+    vc <- exp(lvc + etalvc) * (WT / 22.8)^cov_wt_vc
 
     kel <- cl / vc
 

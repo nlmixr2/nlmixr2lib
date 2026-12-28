@@ -62,8 +62,8 @@ The table below collects the entries in one place.
 | `lntr` (number of transit compartments) | 28 | Table 2 row 'NN' = 28 (95% CI 7-52) |
 | `lfdepot` (bioavailability anchor) | 1 (fixed) | Table 2 row 'F' = 1 fixed |
 | `dcl_day29` (fractional CL/F increase at day 29) | 14.3% | Table 2 row 'dCL/F day 29 (%)' = 14.3 (95% CI 6.0-25.8) |
-| `e_ffm_cl` (FFM allometric exponent on CL/F) | 0.75 (fixed) | Methods 'Model development' paragraph 4; Table 2 footnote b |
-| `e_ffm_vc` (FFM allometric exponent on V/F) | 1.0 (fixed) | Methods 'Model development' paragraph 4; Table 2 footnote b |
+| `cov_ffm_cl` (FFM allometric exponent on CL/F) | 0.75 (fixed) | Methods 'Model development' paragraph 4; Table 2 footnote b |
+| `cov_ffm_vc` (FFM allometric exponent on V/F) | 1.0 (fixed) | Methods 'Model development' paragraph 4; Table 2 footnote b |
 | BSV CL (CV%) | 16.3% | Table 2 BSV row 'CL' = 16.3 (95% CI 11.0-20.0) |
 | BSV F (CV%) | 10.7% | Table 2 BSV row 'F'  = 10.7 (95% CI 7.6-13.2) |
 | BOV ka (CV%, folded as BSV-equivalent) | 84.0% | Table 2 BOV row 'ka' = 84.0 (95% CI 79.7-97.5) |

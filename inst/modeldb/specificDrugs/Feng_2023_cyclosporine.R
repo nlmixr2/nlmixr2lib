@@ -241,9 +241,9 @@ Feng_2023_cyclosporine <- function() {
     #   V  (L)   = 2033.53 * (BW / 16.5)^1.00 * (HCT / 28.8)^-0.39
     # All three exponents were estimated (each is reported with an RSE and a
     # bootstrap 95% CI in Table 3), so none is wrapped in fixed().
-    e_wt_cl  <-  0.99; label("Power exponent of (WT / 16.5 kg) on CL (unitless)")    # Feng 2023 Table 3: theta_BW,CL = 0.99 (RSE 9.54 %, bootstrap median 1.00, 95% CI 0.82-1.21); Eq. 7
-    e_wt_vc  <-  1.00; label("Power exponent of (WT / 16.5 kg) on V (unitless)")     # Feng 2023 Table 3: theta_BW,V = 1.00 (RSE 21.04 %, bootstrap median 0.99, 95% CI 0.61-1.43); Eq. 8
-    e_hct_vc <- -0.39; label("Power exponent of (HCT / 28.8 %) on V (unitless)")     # Feng 2023 Table 3: theta_HCT,V = -0.39 (RSE -18.94 %, bootstrap median -0.39, 95% CI -0.62 to -0.27); Eq. 8
+    cov_wt_cl  <-  0.99; label("Power exponent of (WT / 16.5 kg) on CL (unitless)")    # Feng 2023 Table 3: theta_BW,CL = 0.99 (RSE 9.54 %, bootstrap median 1.00, 95% CI 0.82-1.21); Eq. 7
+    cov_wt_vc  <-  1.00; label("Power exponent of (WT / 16.5 kg) on V (unitless)")     # Feng 2023 Table 3: theta_BW,V = 1.00 (RSE 21.04 %, bootstrap median 0.99, 95% CI 0.61-1.43); Eq. 8
+    cov_hct_vc <- -0.39; label("Power exponent of (HCT / 28.8 %) on V (unitless)")     # Feng 2023 Table 3: theta_HCT,V = -0.39 (RSE -18.94 %, bootstrap median -0.39, 95% CI -0.62 to -0.27); Eq. 8
 
     # Inter-individual variability, exponential model (Feng 2023 Eq. 1:
     # P_i = P_pop * exp(eta_i), eta ~ N(0, omega^2)). Table 3 prints these
@@ -264,8 +264,8 @@ Feng_2023_cyclosporine <- function() {
   })
   model({
     # 1. Individual parameters with covariate effects (Feng 2023 Eq. 7, Eq. 8)
-    cl <- exp(lcl + etalcl) * (WT / 16.5)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 16.5)^e_wt_vc * (HCT / 28.8)^e_hct_vc
+    cl <- exp(lcl + etalcl) * (WT / 16.5)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 16.5)^cov_wt_vc * (HCT / 28.8)^cov_hct_vc
 
     # 2. Micro-constant
     kel <- cl / vc

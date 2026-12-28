@@ -70,12 +70,12 @@ Gupta_2017b_ixazomib_thrombocytopenia_grade3 <- function() {
   )
 
   ini({
-    # Gupta 2017 Figure 4c: logit(p) = logit_ref + e_auc_logit * AUC_IXAZ_EVT.
+    # Gupta 2017 Figure 4c: logit(p) = logit_ref + cov_auc_logit * AUC_IXAZ_EVT.
     # The intercept is read off the fitted (black) curve of the panel with
     # the slope held at the value below; the vignette checks it against
     # the observed event total and the per-quartile counts.
     logit_ref <- -3.431; label("Logit of the probability of grade >= 3 thrombocytopenia at zero ixazomib exposure (unitless)") # figure-derived: Figure 4c fitted curve with the slope fixed; observed 59/347; quartiles 7/87, 10/87, 14/87, 28/86
-    e_auc_logit <- log(1.576) / 35; label("Log-odds of grade >= 3 thrombocytopenia per 1 ng*h/mL/day increase in AUC_IXAZ_EVT (unitless)") # Gupta 2017 Results, Exposure-Safety Analysis: OR 1.013 (95 percent CI 1.008-1.018) per 1 ng*h/mL/day (p = < 0.0001); slope = log(1.576) / 35 from the printed OR 1.576 per 35 ng*h/mL/day increase, the more precise of the two
+    cov_auc_logit <- log(1.576) / 35; label("Log-odds of grade >= 3 thrombocytopenia per 1 ng*h/mL/day increase in AUC_IXAZ_EVT (unitless)") # Gupta 2017 Results, Exposure-Safety Analysis: OR 1.013 (95 percent CI 1.008-1.018) per 1 ng*h/mL/day (p = < 0.0001); slope = log(1.576) / 35 from the printed OR 1.576 per 35 ng*h/mL/day increase, the more precise of the two
 
     # The source is a binomial logistic regression (Bernoulli likelihood, no
     # random effects). This residual exists only so rxode2 has an error
@@ -86,7 +86,7 @@ Gupta_2017b_ixazomib_thrombocytopenia_grade3 <- function() {
   model({
     # Exposure enters linearly and uncentred, so logit_ref is the logit at
     # zero exposure, an extrapolation below the observed range.
-    logit_thrombocytopenia_grade3 <- logit_ref + e_auc_logit * AUC_IXAZ_EVT
+    logit_thrombocytopenia_grade3 <- logit_ref + cov_auc_logit * AUC_IXAZ_EVT
 
     prob_thrombocytopenia_grade3 <- expit(logit_thrombocytopenia_grade3)
 

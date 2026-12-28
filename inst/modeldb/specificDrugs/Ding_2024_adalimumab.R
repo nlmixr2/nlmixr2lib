@@ -68,9 +68,9 @@ Ding_2024_adalimumab <- function() {
     lvc <- log(14.5);               label("Apparent central volume of distribution V/F at FFM 56.1 kg (L)")                     # Ding 2024 Supp Table S4: V/F = 14.5 L (RSE 6.8%; bootstrap 14.4, 95% CI 12.5-16.4)
 
     # Allometric and covariate exponents
-    e_ffm_cl                 <- fixed(0.75); label("Allometric exponent of FFM on CL/F (unitless)")                   # Ding 2024 Supp Table S4 equation: (FFM/56.1)^0.75
-    e_ffm_vc                 <- fixed(1);    label("Allometric exponent of FFM on V/F (unitless)")                    # Ding 2024 Supp Table S4 equation: FFM/56.1
-    e_ada_signal_to_noise_cl <- 0.292;       label("Power exponent of ADA signal-to-noise ratio on CL/F (unitless)")  # Ding 2024 Supp Table S4: ADA for CL/F = 0.292 (RSE 16.4%; bootstrap 0.296, 95% CI 0.187-0.376)
+    cov_ffm_cl                 <- fixed(0.75); label("Allometric exponent of FFM on CL/F (unitless)")                   # Ding 2024 Supp Table S4 equation: (FFM/56.1)^0.75
+    cov_ffm_vc                 <- fixed(1);    label("Allometric exponent of FFM on V/F (unitless)")                    # Ding 2024 Supp Table S4 equation: FFM/56.1
+    cov_ada_signal_to_noise_cl <- 0.292;       label("Power exponent of ADA signal-to-noise ratio on CL/F (unitless)")  # Ding 2024 Supp Table S4: ADA for CL/F = 0.292 (RSE 16.4%; bootstrap 0.296, 95% CI 0.187-0.376)
 
     # Inter-individual variability (exponential model; IIV retained on CL/F only)
     etalcl ~ 0.118064  # Ding 2024 Supp Table S4 'IIV_CL/F' = 0.354 (RSE 13.6%), Results text '35.4%'; log-normal variance log(0.354^2 + 1) = 0.118064
@@ -82,8 +82,8 @@ Ding_2024_adalimumab <- function() {
   model({
     # Individual PK parameters (Ding 2024 Supp Table S4 equations)
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (FFM / 56.1)^e_ffm_cl * (ADA_SIGNAL_TO_NOISE / 30)^e_ada_signal_to_noise_cl
-    vc <- exp(lvc) * (FFM / 56.1)^e_ffm_vc
+    cl <- exp(lcl + etalcl) * (FFM / 56.1)^cov_ffm_cl * (ADA_SIGNAL_TO_NOISE / 30)^cov_ada_signal_to_noise_cl
+    vc <- exp(lvc) * (FFM / 56.1)^cov_ffm_vc
 
     # Elimination micro-constant
     kel <- cl / vc

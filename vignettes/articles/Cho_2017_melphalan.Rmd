@@ -71,10 +71,10 @@ The same information is available programmatically via
 | `etalvc` | 0.070869 (27.1 %CV) | Table 3, IPVV1 = 27.1 %CV; `log(1 + 0.271^2)` |
 | `etalq` | 0.259233 (54.4 %CV) | Table 3, IPVQ = 54.4 %CV; `log(1 + 0.544^2)` |
 | `propSd` | 0.23854 | Table 3, epsilon (proportional) = 0.0569, read as a variance; `sqrt(0.0569)` |
-| `e_crcl_cl` | fixed(0) | Unreported; covariate retained per Supplementary Table 1 |
-| `e_hct_cl` | fixed(0) | Unreported; covariate retained per Supplementary Table 1 |
-| `e_snp_slc7a5_rs4240803_vp` | fixed(0) | Unreported; covariate retained per Supplementary Table 1 |
-| `e_ffm_cl`, `e_ffm_vc`, `e_ffm_q`, `e_ffm_vp` | fixed(0) | Unreported; 'allometric-scaled fat free mass' retained per Supplementary Table 1 |
+| `cov_crcl_cl` | fixed(0) | Unreported; covariate retained per Supplementary Table 1 |
+| `cov_hct_cl` | fixed(0) | Unreported; covariate retained per Supplementary Table 1 |
+| `cov_snp_slc7a5_rs4240803_vp` | fixed(0) | Unreported; covariate retained per Supplementary Table 1 |
+| `cov_ffm_cl`, `cov_ffm_vc`, `cov_ffm_q`, `cov_ffm_vp` | fixed(0) | Unreported; 'allometric-scaled fat free mass' retained per Supplementary Table 1 |
 | AUCinf = Dose / CL; Cmax = predicted concentration at end of infusion | n/a | Supplementary Methods, 'Population PK modeling' |
 
 # Virtual cohort

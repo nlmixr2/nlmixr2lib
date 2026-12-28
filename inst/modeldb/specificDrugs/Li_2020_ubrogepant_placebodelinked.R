@@ -169,16 +169,16 @@ Li_2020_ubrogepant_placebodelinked <- function() {
     #      constants in 1/h, times in h. The dose amount is converted to nM
     #      in model() with the molecular weight of ubrogepant.
     lcl <- fixed(log(111.640)); label("Apparent clearance in a healthy participant (L/h)") # Supplement code THETA(1) 'Clearance' = 111.640 FIXED
-    e_patient_cl <- fixed(-0.449422); label("Log-scale shift of CL in a migraine patient (unitless)") # THETA(59) 'CL_Disease' = -0.449422 FIXED; HEAL = 1 for every E-R record
+    cov_patient_cl <- fixed(-0.449422); label("Log-scale shift of CL in a migraine patient (unitless)") # THETA(59) 'CL_Disease' = -0.449422 FIXED; HEAL = 1 for every E-R record
     lvc <- fixed(log(427.286)); label("Apparent central volume in a male (L)") # THETA(2) 'Central Volume' = 427.286 FIXED
-    e_sexf_vc <- fixed(-0.179533); label("Log-scale shift of Vc in a female (unitless)") # THETA(56) 'VC_SEX' = -0.179533 FIXED
+    cov_sexf_vc <- fixed(-0.179533); label("Log-scale shift of Vc in a female (unitless)") # THETA(56) 'VC_SEX' = -0.179533 FIXED
     lq <- fixed(log(13.2628)); label("Apparent intercompartmental clearance (L/h)") # THETA(4) 'Clearance Q' = 13.2628 FIXED
     lvp <- fixed(log(238.293)); label("Apparent peripheral volume (L)") # THETA(5) 'Peripheral Volume' = 238.293 FIXED
     ld1 <- fixed(log(0.404137)); label("Duration of the zero-order input into the depot (h)") # THETA(13) 'Common D1' = 0.404137 FIXED
     lka <- fixed(log(0.966598)); label("First-order absorption rate constant, SD-OCT (1/h)") # THETA(7) 'KaOCT' = 0.966598 FIXED; Ka_Migraine THETA(60) = 0
     lka_hme <- fixed(log(7.70373)); label("First-order absorption rate constant, low-compression HME tablet (1/h)") # THETA(21) 'KaHME_LowCompre' = 7.70373 FIXED
     lfdepot <- fixed(log(1)); label("Relative bioavailability of SD-OCT outside a migraine attack (fraction)") # THETA(10) 'F1OCT' = 1 FIXED (reference)
-    e_attack_fdepot <- fixed(-0.313590); label("Log-scale shift of SD-OCT F1 when dosed during a migraine attack (unitless)") # THETA(61) 'F1_Migraine' = -0.313590 FIXED; MIGRAINE = 1 for every E-R record
+    cov_attack_fdepot <- fixed(-0.313590); label("Log-scale shift of SD-OCT F1 when dosed during a migraine attack (unitless)") # THETA(61) 'F1_Migraine' = -0.313590 FIXED; MIGRAINE = 1 for every E-R record
     lfdepot_hme <- fixed(log(1.13816)); label("Relative bioavailability of the low-compression HME tablet (fraction)") # THETA(25) 'F1HME_LowCompre' = 1.13816 FIXED
     ltlag <- fixed(log(0.119507)); label("Absorption lag time, SD-OCT (h)") # THETA(29) 'ALAG1OCT' = 0.119507 FIXED
     ltlag_hme <- fixed(log(0.218030)); label("Absorption lag time, low-compression HME tablet (h)") # THETA(33) 'ALAG1HME' = 0.218030 x THETA(34) 'ALAG1HMEL' = 1 FIXED
@@ -189,7 +189,7 @@ Li_2020_ubrogepant_placebodelinked <- function() {
     logite0 <- -2.32; label("No-drug cumulative logit of 2-hour pain freedom, moderate baseline headache, beta0 (unitless)") # Table 2 placebo-delinked 'beta0 (%PF)' = -2.32 +/- 0.21 (8.9%)
     logitstep1 <- 1.76; label("Increment from the PF logit to the PR logit in the active arms, beta1,trt (unitless)") # Table 2 placebo-delinked 'beta1,trt (%PR)' = 1.76 +/- 0.10 (36.4%)
     logitstep1_placebo <- 2.30; label("Increment from the PF logit to the PR logit in the placebo arm, beta1,pbo (unitless)") # Table 2 placebo-delinked 'beta1,pbo (%PR)' = 2.30 +/- 0.24 (49.5%)
-    e_headache_sev_bl_logit <- -0.575; label("Shift of both cumulative logits for a severe baseline headache (unitless)") # Table 2 placebo-delinked 'Headache severity' = -0.575 +/- 0.151
+    cov_headache_sev_bl_logit <- -0.575; label("Shift of both cumulative logits for a severe baseline headache (unitless)") # Table 2 placebo-delinked 'Headache severity' = -0.575 +/- 0.151
     emax <- 1.31; label("Maximum drug effect on both cumulative logits (unitless)") # Table 2 placebo-delinked 'Emax' = 1.31 +/- 0.24
     lec50 <- log(20.2); label("Typical-individual C2hour at half-maximal effect (nM)") # Table 2 placebo-delinked 'EC50 (nM)' = 20.2 +/- 16.1; code label 'Conc (uM)', so the estimate is 0.0202 uM
   })
@@ -203,13 +203,13 @@ Li_2020_ubrogepant_placebodelinked <- function() {
     #      during an attack) are hard-coded in the authors' E-R control
     #      stream, so the patient and attack terms always apply; the attack
     #      reduction of F1 is on the SD-OCT branch only, as in the code.
-    cl <- exp(lcl + e_patient_cl)
-    vc <- exp(lvc + e_sexf_vc * SEXF)
+    cl <- exp(lcl + cov_patient_cl)
+    vc <- exp(lvc + cov_sexf_vc * SEXF)
     q <- exp(lq)
     vp <- exp(lvp)
     d1 <- exp(ld1)
     ka <- exp(lka) * (1 - FORM_UBROGEPANT_HME) + exp(lka_hme) * FORM_UBROGEPANT_HME
-    fdepot <- exp(lfdepot + e_attack_fdepot) * (1 - FORM_UBROGEPANT_HME) +
+    fdepot <- exp(lfdepot + cov_attack_fdepot) * (1 - FORM_UBROGEPANT_HME) +
       exp(lfdepot_hme) * FORM_UBROGEPANT_HME
     tlag <- exp(ltlag) * (1 - FORM_UBROGEPANT_HME) + exp(ltlag_hme) * FORM_UBROGEPANT_HME
 
@@ -234,7 +234,7 @@ Li_2020_ubrogepant_placebodelinked <- function() {
     #      relief (intensity 2 or 3), the paper's DV = 0, 1, 2 plus one.
     ec50 <- exp(lec50)
     drug_effect <- emax * Cc / (ec50 + Cc)
-    logit_pf2h <- logite0 + e_headache_sev_bl_logit * HEADACHE_SEV_BL + drug_effect
+    logit_pf2h <- logite0 + cov_headache_sev_bl_logit * HEADACHE_SEV_BL + drug_effect
     logit_pr2h <- logit_pf2h + logitstep1 * (1 - PLACEBO) + logitstep1_placebo * PLACEBO
     prob_headache_free_2h <- expit(logit_pf2h)
     prob_headache_relief_2h <- expit(logit_pr2h)

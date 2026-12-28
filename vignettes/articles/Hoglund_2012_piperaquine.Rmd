@@ -49,8 +49,8 @@ Every parameter and equation traces back to the Hoglund 2012 publication; the fu
 | `lvp2 = log(7520)` (Vp2/F, L at WT = 56 kg)    | 7520   | Table 2 (RSE 17.1%; 95% CI 5520-10500) |
 | `lmtt = log(1.70)` (MTT, h)                    | 1.70   | Table 2 (RSE 8.05%; 95% CI 1.45-2.00) |
 | `lfdepot = fixed(log(1))` (F)                  | 1 (fixed) | Table 2 'F (%) = 100 fix' |
-| `e_wt_cl = fixed(0.75)` (allometric on CL/Q)   | 0.75 (fixed) | Methods page 4: 'allometric function on all clearance (power of 0.75)' |
-| `e_wt_vc = fixed(1.00)` (allometric on V)      | 1.00 (fixed) | Methods page 4: 'and volume parameters (power of 1)' |
+| `cov_wt_cl = fixed(0.75)` (allometric on CL/Q)   | 0.75 (fixed) | Methods page 4: 'allometric function on all clearance (power of 0.75)' |
+| `cov_wt_vc = fixed(1.00)` (allometric on V)      | 1.00 (fixed) | Methods page 4: 'and volume parameters (power of 1)' |
 | `etalcl     ~ 0.049385` (var, log-scale)       | CV 22.5% (BSV) | Table 2 BSV CL (RSE 31.5%); variance = log(0.225^2 + 1) |
 | `etalmtt    ~ 0.313678` (var, log-scale)       | CV 60.7% (BOV, treated as forward-sim IIV) | Table 2 BOV MTT (RSE 22.8%); variance = log(0.607^2 + 1) |
 | `etalfdepot ~ 0.113694` (var, log-scale)       | CV 34.7% (BSV) | Table 2 BSV F (RSE 59.2%); variance = log(0.347^2 + 1) |

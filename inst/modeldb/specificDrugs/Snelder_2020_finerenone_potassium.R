@@ -99,8 +99,8 @@ Snelder_2020_finerenone_potassium <- function() {
     lq <- fixed(log(0.433)); label("Apparent intercompartmental clearance Q/F (L/h)") # ESM Table S1 final model 'Q/F, L/h' = 0.433
     ltlag <- fixed(log(0.215)); label("Absorption lag time (h)") # ESM Table S1 'Lag time, h' = 0.215 (fixed)
     lfdepot <- fixed(log(1)); label("Relative bioavailability at median eGFR-MDRD (fraction)") # ESM Table S1 'F' = 1 (fixed)
-    e_wt_vc <- fixed(0.449); label("Slope of Vc/F on log(WT) - log(88.5 kg) (unitless)") # ESM Table S1 final model 'SLVcBW (BW effect)' = 0.449
-    e_crcl_cl <- fixed(0.101); label("Slope of CL/F (and inverse F) on log(eGFR-MDRD) - log(63.53) (unitless)") # ESM Table S1 final model 'SLCLeGFR (eGFR effect)' = 0.101
+    cov_wt_vc <- fixed(0.449); label("Slope of Vc/F on log(WT) - log(88.5 kg) (unitless)") # ESM Table S1 final model 'SLVcBW (BW effect)' = 0.449
+    cov_crcl_cl <- fixed(0.101); label("Slope of CL/F (and inverse F) on log(eGFR-MDRD) - log(63.53) (unitless)") # ESM Table S1 final model 'SLCLeGFR (eGFR effect)' = 0.101
 
     # Serum potassium indirect-response model: final ESM Table S3 estimates.
     # The baseline carries an additive (normal) IIV, so it is kept on the
@@ -108,8 +108,8 @@ Snelder_2020_finerenone_potassium <- function() {
     rbase <- 4.31; label("Typical baseline serum potassium, global population (mmol/L)") # ESM Table S3 final model 'Baseline serum potassium concentration, mmol/L' = 4.31
     lkin <- log(0.0815); label("Zero-order serum potassium production rate kin (mmol/L/h)") # ESM Table S3 final model 'kin, mmol/L/h' = 0.0815
     lslope <- log(0.0204); label("Log-linear drug-effect slope on kout per log(Cc + 1), Cc in ug/L (unitless)") # ESM Table S3 final model 'SlopeEFF' = 0.0204 (footnote a: log-linear concentration-effect relationship)
-    e_japanese_rbase <- -0.0313; label("Fractional change in baseline serum potassium for Japanese subjects (unitless)") # ESM Table S3 final model 'Ethnic effect on baseline, %' = -3.13 (footnote b: baseline = 4.18 mmol/L in Japanese)
-    e_japanese_resvar <- 0.752; label("Multiplicative factor on the serum potassium residual variance for Japanese subjects (unitless)") # ESM Table S3 final model 'Ethnic effect on sigma2prop, %' = 75.2 (footnote c: sigma2prop = 0.00325 in Japanese)
+    cov_japanese_rbase <- -0.0313; label("Fractional change in baseline serum potassium for Japanese subjects (unitless)") # ESM Table S3 final model 'Ethnic effect on baseline, %' = -3.13 (footnote b: baseline = 4.18 mmol/L in Japanese)
+    cov_japanese_resvar <- 0.752; label("Multiplicative factor on the serum potassium residual variance for Japanese subjects (unitless)") # ESM Table S3 final model 'Ethnic effect on sigma2prop, %' = 75.2 (footnote c: sigma2prop = 0.00325 in Japanese)
 
     etalka ~ fixed(0.585) # ESM Table S1 final model 'omega2 Ka (IIV)' = 0.585
     etalcl + etalvc ~ fixed(c(0.2, 0.0928, 0.0927)) # ESM Table S1 final model 'omega2 CL/F' = 0.2, 'omega2 CL/F x V/F' = 0.0928, 'omega2 V/F' = 0.0927
@@ -119,8 +119,8 @@ Snelder_2020_finerenone_potassium <- function() {
   })
   model({
     # PK layer (Snelder_2020_finerenone)
-    cov_crcl <- 1 + e_crcl_cl * (log(CRCL) - log(63.53))
-    cov_wt <- 1 + e_wt_vc * (log(WT) - log(88.5))
+    cov_crcl <- 1 + cov_crcl_cl * (log(CRCL) - log(63.53))
+    cov_wt <- 1 + cov_wt_vc * (log(WT) - log(88.5))
 
     ka <- exp(lka + etalka)
     cl <- exp(lcl + etalcl) * cov_crcl
@@ -136,7 +136,7 @@ Snelder_2020_finerenone_potassium <- function() {
 
     # Individual baseline; kout follows from kin so each subject starts at
     # steady state
-    rbase_i <- rbase * (1 + e_japanese_rbase * RACE_JAPANESE) + etarbase
+    rbase_i <- rbase * (1 + cov_japanese_rbase * RACE_JAPANESE) + etarbase
     kin <- exp(lkin)
     kout <- kin / rbase_i
     slope <- exp(lslope)
@@ -158,7 +158,7 @@ Snelder_2020_finerenone_potassium <- function() {
     d/dt(serum_k) <- kin - kout * (1 - eff) * serum_k
     serum_k(0) <- rbase_i
 
-    propSd_i <- propSd * sqrt(1 + RACE_JAPANESE * (e_japanese_resvar - 1))
+    propSd_i <- propSd * sqrt(1 + RACE_JAPANESE * (cov_japanese_resvar - 1))
     serum_k ~ prop(propSd_i)
   })
 }

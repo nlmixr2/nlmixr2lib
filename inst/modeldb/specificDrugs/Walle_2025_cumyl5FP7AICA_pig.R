@@ -17,7 +17,7 @@ Walle_2025_cumyl5FP7AICA_pig <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (pulmonary / inhalation); the source's own indicator AP = 1 for i.v. and 0 for inhalation maps directly to ROUTE_IV. The nebulized route is the comparator, as in Duflot_2022_morphine.R.",
-      notes = "Per-subject route. It selects the dose compartment (intravenous doses enter `central`, pulmonary doses enter the lung absorption `depot`), the number of metabolite-formation transit compartments (one for i.v. via `transit1`, two for pulmonary via `transit2`; Walle 2025 Results 'PopTK model'), and the fraction metabolised (24% i.v. vs 12% pulmonary) through the pulmonary fractional-change term e_neb_fm applied to (1 - ROUTE_IV). Walle 2025 SI 'Parameter calculation' defines AP as 1 for i.v. and 0 for inhalation.",
+      notes = "Per-subject route. It selects the dose compartment (intravenous doses enter `central`, pulmonary doses enter the lung absorption `depot`), the number of metabolite-formation transit compartments (one for i.v. via `transit1`, two for pulmonary via `transit2`; Walle 2025 Results 'PopTK model'), and the fraction metabolised (24% i.v. vs 12% pulmonary) through the pulmonary fractional-change term cov_neb_fm applied to (1 - ROUTE_IV). Walle 2025 SI 'Parameter calculation' defines AP as 1 for i.v. and 0 for inhalation.",
       source_name = "AP"
     )
   )
@@ -92,7 +92,7 @@ Walle_2025_cumyl5FP7AICA_pig <- function() {
     # NPA central-volume parameter appears.
     fm <- 0.24
     label("Fraction of total parent clearance metabolised to NPA, intravenous reference fMET (fraction)") # Table 2 row 'fMET' = 0.24 (RSE 24%)
-    e_neb_fm <- -0.48
+    cov_neb_fm <- -0.48
     label("Pulmonary (nebulized) fractional change of fMET fAPP (unitless)") # Table 2 row 'fAPP' = -0.48 (RSE 22%); applied to (1 - ROUTE_IV): fMET_pulmonary = fMET * (1 + fAPP) = 0.12
     lktr <- log(0.15)
     label("Transit rate between cumyl-5F-P7AICA and NPA ktr (1/min)") # Table 2 row 'ktr' = 0.15 (RSE 20%)
@@ -106,23 +106,23 @@ Walle_2025_cumyl5FP7AICA_pig <- function() {
     # Body-weight allometric exponents, fixed at 0.75 on every clearance and
     # volume (Walle 2025 Methods 'Population TK modeling': 'an exponent of
     # 0.75 to facilitate allometric scaling to human subjects').
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent on CL (unitless)")
-    e_wt_vc <- fixed(0.75)
+    cov_wt_vc <- fixed(0.75)
     label("Allometric exponent on V (unitless)")
-    e_wt_vp <- fixed(0.75)
+    cov_wt_vp <- fixed(0.75)
     label("Allometric exponent on VP1 (unitless)")
-    e_wt_q <- fixed(0.75)
+    cov_wt_q <- fixed(0.75)
     label("Allometric exponent on Q1 (unitless)")
-    e_wt_vp2 <- fixed(0.75)
+    cov_wt_vp2 <- fixed(0.75)
     label("Allometric exponent on VP2 (unitless)")
-    e_wt_q2 <- fixed(0.75)
+    cov_wt_q2 <- fixed(0.75)
     label("Allometric exponent on Q2 (unitless)")
-    e_wt_cl_npa <- fixed(0.75)
+    cov_wt_cl_npa <- fixed(0.75)
     label("Allometric exponent on CLM (unitless)")
-    e_wt_q_npa <- fixed(0.75)
+    cov_wt_q_npa <- fixed(0.75)
     label("Allometric exponent on QM (unitless)")
-    e_wt_vp_npa <- fixed(0.75)
+    cov_wt_vp_npa <- fixed(0.75)
     label("Allometric exponent on VPM (unitless)")
 
     # Between-subject variability. The table reports %CV, converted to the
@@ -155,15 +155,15 @@ Walle_2025_cumyl5FP7AICA_pig <- function() {
     # normalisation, matching the SI 'Parameter calculation').
     ka <- exp(lka)
     fdepot <- exp(lfdepot + etalfdepot)
-    cl <- exp(lcl + etalcl) * WT^e_wt_cl
-    vc <- exp(lvc + etalvc) * WT^e_wt_vc
-    vp <- exp(lvp) * WT^e_wt_vp
-    q <- exp(lq + etalq) * WT^e_wt_q
-    vp2 <- exp(lvp2) * WT^e_wt_vp2
-    q2 <- exp(lq2 + etalq2) * WT^e_wt_q2
-    cl_npa <- exp(lcl_npa) * WT^e_wt_cl_npa
-    vp_npa <- exp(lvp_npa) * WT^e_wt_vp_npa
-    q_npa <- exp(lq_npa + etalq_npa) * WT^e_wt_q_npa
+    cl <- exp(lcl + etalcl) * WT^cov_wt_cl
+    vc <- exp(lvc + etalvc) * WT^cov_wt_vc
+    vp <- exp(lvp) * WT^cov_wt_vp
+    q <- exp(lq + etalq) * WT^cov_wt_q
+    vp2 <- exp(lvp2) * WT^cov_wt_vp2
+    q2 <- exp(lq2 + etalq2) * WT^cov_wt_q2
+    cl_npa <- exp(lcl_npa) * WT^cov_wt_cl_npa
+    vp_npa <- exp(lvp_npa) * WT^cov_wt_vp_npa
+    q_npa <- exp(lq_npa + etalq_npa) * WT^cov_wt_q_npa
     ktr <- exp(lktr + etalktr)
 
     # Fraction metabolised: the intravenous reference fm, reduced by the
@@ -172,7 +172,7 @@ Walle_2025_cumyl5FP7AICA_pig <- function() {
     # DADT(7) prints the change on the i.v. indicator AP, which contradicts
     # the table label, the reported 24 vs 12% split and the metabolite:parent
     # exposure ratio; all three agree the change applies to the pulmonary route.
-    fmet <- fm * exp(etafm) * (1 + e_neb_fm * neb)
+    fmet <- fm * exp(etafm) * (1 + cov_neb_fm * neb)
 
     # Molecular-weight ratio converting parent mass eliminated to NPA mass
     # formed (SI 'Parameter calculation': F_WGT = 379.5 / 367.5).

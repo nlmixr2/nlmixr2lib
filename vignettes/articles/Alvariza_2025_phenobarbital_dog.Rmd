@@ -43,9 +43,9 @@ The per-parameter origin is recorded as an in-file comment next to each `ini()` 
 | `lcl` (`CL_pop`) | `log(0.015)` (L/h) | Table 2 (`CL_pop = 0.015 L/h`, SE `0.001`, RSE `6.26%`) |
 | `lkenz` (`Kenz_pop`) | `log(0.15)` (1/h) | Table 2 (`Kenz_pop = 0.15 h-1`, SE `0.052`, RSE `34.5%`); Results below Eq. 9 (`Kenzin = Kenzout = Kenz_pop`) |
 | `lic50` (`IC50_pop`) | `log(1.77)` (mg/L) | Table 2 (`IC50_pop = 1.77 mg/L`, SE `0.093`, RSE `5.24%`) |
-| `e_wt_cl` | `fixed(0.75)` (unitless) | Results text and Eq. 11 (`(WT / 20)^(3/4)`, fixed allometric exponent) |
-| `e_wt_vc` | `fixed(1)` (unitless) | Results text and Eq. 10 (`V = Vpop * (WT / 20)`, linear scaling) |
-| `e_age_cl` (`beta_CL_tAGE`) | `-0.15` (unitless) | Table 2 (`beta_CL_tAGE = -0.15`, SE `0.057`, RSE `37.5%`), Eq. 11 (`(AGE / 5)^beta_AGE`) |
+| `cov_wt_cl` | `fixed(0.75)` (unitless) | Results text and Eq. 11 (`(WT / 20)^(3/4)`, fixed allometric exponent) |
+| `cov_wt_vc` | `fixed(1)` (unitless) | Results text and Eq. 10 (`V = Vpop * (WT / 20)`, linear scaling) |
+| `cov_age_cl` (`beta_CL_tAGE`) | `-0.15` (unitless) | Table 2 (`beta_CL_tAGE = -0.15`, SE `0.057`, RSE `37.5%`), Eq. 11 (`(AGE / 5)^beta_AGE`) |
 | `etalcl` (`omega_CL`) | `0.28^2 = 0.0784` (var) | Table 2 (`omega_CL = 0.28` SD, CV `29.08%`, SE `0.092`, RSE `32.1%`), Eq. 1 |
 | `etaiov_lcl` (`gamma_CL`) | `0.34^2 = 0.1156` (var, nested by `OCC`) | Table 2 (`gamma_CL = 0.34` SD, CV `34.72%`, SE `0.079`, RSE `23.5%`) |
 | `addSd` (`a`) | `1.32` (mg/L) | Table 2 (`a = 1.32`, SE `0.37`, RSE `27.7%`), Eq. 2 (`Ci,j = Cpred,i,j + a * eps_i,j`) |

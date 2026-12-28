@@ -167,11 +167,11 @@ Petain_2008_imatinib <- function() {
     lvc <- log(202); label("Imatinib apparent central volume Vc/F at the reference subject (L)")  # Yang 2025 Table 1: Vc/F = 202 x (TBW/54)^0.79 x (AGP/1.13)^-1.01
 
     # ----- Imatinib covariate exponents -----
-    e_wt_cl <- 0.56; label("Power exponent of (WT / 54) on imatinib CL/F (unitless)")  # Yang 2025 Table 1
-    e_aag_cl <- -0.65; label("Power exponent of (AAG / 1.13) on imatinib CL/F (unitless)")  # Yang 2025 Table 1
-    e_alb_cl <- 0.66; label("Power exponent of (ALB / 38) on imatinib CL/F (unitless)")  # Yang 2025 Table 1
-    e_wt_vc <- 0.79; label("Power exponent of (WT / 54) on imatinib Vc/F (unitless)")  # Yang 2025 Table 1
-    e_aag_vc <- -1.01; label("Power exponent of (AAG / 1.13) on imatinib Vc/F (unitless)")  # Yang 2025 Table 1
+    cov_wt_cl <- 0.56; label("Power exponent of (WT / 54) on imatinib CL/F (unitless)")  # Yang 2025 Table 1
+    cov_aag_cl <- -0.65; label("Power exponent of (AAG / 1.13) on imatinib CL/F (unitless)")  # Yang 2025 Table 1
+    cov_alb_cl <- 0.66; label("Power exponent of (ALB / 38) on imatinib CL/F (unitless)")  # Yang 2025 Table 1
+    cov_wt_vc <- 0.79; label("Power exponent of (WT / 54) on imatinib Vc/F (unitless)")  # Yang 2025 Table 1
+    cov_aag_vc <- -1.01; label("Power exponent of (AAG / 1.13) on imatinib Vc/F (unitless)")  # Yang 2025 Table 1
 
     # ----- N-desmethyl imatinib (metabolite) structural parameters -----
     # Both metabolite disposition parameters are APPARENT with respect to
@@ -186,11 +186,11 @@ Petain_2008_imatinib <- function() {
     lvc_ndmima <- log(32.2); label("N-desmethyl imatinib apparent central volume V1m/fm (L)")  # Yang 2025 Table 1: V1m/fm = 32.2
 
     # ----- Metabolite covariate effects -----
-    e_wt_cl_ndmima <- -0.62; label("Power exponent of (WT / 54) on N-desmethyl imatinib CLm/fm (unitless)")  # Yang 2025 Table 1
-    e_aag_cl_ndmima <- -0.81; label("Power exponent of (AAG / 1.13) on N-desmethyl imatinib CLm/fm (unitless)")  # Yang 2025 Table 1
+    cov_wt_cl_ndmima <- -0.62; label("Power exponent of (WT / 54) on N-desmethyl imatinib CLm/fm (unitless)")  # Yang 2025 Table 1
+    cov_aag_cl_ndmima <- -0.81; label("Power exponent of (AAG / 1.13) on N-desmethyl imatinib CLm/fm (unitless)")  # Yang 2025 Table 1
     # Multiplicative factor raised to the occasion indicator, exactly as the
     # published term 0.7^occ is written.
-    e_occ_cl_ndmima <- 0.7; label("Multiplicative factor on N-desmethyl imatinib CLm/fm for the day-29-or-later occasion (unitless)")  # Yang 2025 Table 1: x 0.7^occ
+    cov_occ_cl_ndmima <- 0.7; label("Multiplicative factor on N-desmethyl imatinib CLm/fm for the day-29-or-later occasion (unitless)")  # Yang 2025 Table 1: x 0.7^occ
 
     # ----- Inter-individual variability -----
     # Yang 2025 Table 1 reports, for this row, 'Imatinib: CV%(CL): 19%,
@@ -221,12 +221,12 @@ Petain_2008_imatinib <- function() {
     # ----- 2. Individual parameters -----
     ka <- exp(lka + etalka)
     cl <- exp(lcl + etalcl) *
-      (WT / 54)^e_wt_cl * (AAG / 1.13)^e_aag_cl * (ALB / 38)^e_alb_cl
-    vc <- exp(lvc) * (WT / 54)^e_wt_vc * (AAG / 1.13)^e_aag_vc
+      (WT / 54)^cov_wt_cl * (AAG / 1.13)^cov_aag_cl * (ALB / 38)^cov_alb_cl
+    vc <- exp(lvc) * (WT / 54)^cov_wt_vc * (AAG / 1.13)^cov_aag_vc
 
     cl_ndmima <- exp(lcl_ndmima + etalcl_ndmima) *
-      (WT / 54)^e_wt_cl_ndmima * (AAG / 1.13)^e_aag_cl_ndmima *
-      e_occ_cl_ndmima^occ_late
+      (WT / 54)^cov_wt_cl_ndmima * (AAG / 1.13)^cov_aag_cl_ndmima *
+      cov_occ_cl_ndmima^occ_late
     vc_ndmima <- exp(lvc_ndmima + etalvc_ndmima)
 
     # ----- 3. ODE system -----

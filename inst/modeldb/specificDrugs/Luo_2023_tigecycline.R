@@ -19,7 +19,7 @@ Luo_2023_tigecycline <- function() {
         "Reference / centring value = 22.50 points, the cohort median. The paper prints the",
         "clearance equation without a centring term (Results eq. 1: CL = (11.30 - 0.14 x APACHE II) x e^0.065),",
         "but that uncentred reading is falsified by three of the paper's own outputs -- see the",
-        "ini() comment on e_apache_cl and the vignette 'Assumptions and deviations' section.",
+        "ini() comment on cov_apache_cl and the vignette 'Assumptions and deviations' section.",
         "The centred additive-linear form used here matches the published ICU precedent",
         "Swart_2004_midazolam.R (Q = 40.8 - (APACHE - 26) x 2.75).",
         "Units: points."
@@ -36,7 +36,7 @@ Luo_2023_tigecycline <- function() {
         "inclusion required age >= 18 years. Reference / centring value = 72.0 years, the cohort median.",
         "As for APACHE_II, the paper prints the volume equation uncentred (Results eq. 2:",
         "V = [105.00 x (1 - 0.0059 x AGE)] x e^0.160); the centred reading is adopted here.",
-        "See the ini() comment on e_age_vc."
+        "See the ini() comment on cov_age_vc."
       ),
       source_name = "Age"
     )
@@ -140,8 +140,8 @@ Luo_2023_tigecycline <- function() {
     # precedent Swart_2004_midazolam.R, whose published APACHE II effect is
     # written with the cohort mean subtracted: Q = 40.8 - (APACHE - 26) * 2.75.
     # ------------------------------------------------------------------
-    e_apache_cl <- 0.14;   label("Additive linear slope of (APACHE_II - 22.5) on CL; per point, subtractive (L/h)")  # Luo 2023 Table 2 Theta3 = 0.14 (bootstrap median 0.13, 95% CI 0.03-0.21); coefficient of eq. 1
-    e_age_vc    <- 0.0059; label("Fractional linear slope of (AGE - 72) on Vc; subtractive (1/year)")             # Luo 2023 Table 2 Theta4 = 0.0059 (bootstrap median 0.0049, 95% CI 0.0033-0.0079); coefficient of eq. 2
+    cov_apache_cl <- 0.14;   label("Additive linear slope of (APACHE_II - 22.5) on CL; per point, subtractive (L/h)")  # Luo 2023 Table 2 Theta3 = 0.14 (bootstrap median 0.13, 95% CI 0.03-0.21); coefficient of eq. 1
+    cov_age_vc    <- 0.0059; label("Fractional linear slope of (AGE - 72) on Vc; subtractive (1/year)")             # Luo 2023 Table 2 Theta4 = 0.0059 (bootstrap median 0.0049, 95% CI 0.0033-0.0079); coefficient of eq. 2
 
     # ------------------------------------------------------------------
     # Inter-individual variability. Results 3.2: "The index model was the
@@ -170,8 +170,8 @@ Luo_2023_tigecycline <- function() {
     # from the typical value at the cohort median: additive (L/h per APACHE II
     # point) on clearance, fractional (per year) on central volume. Exponential
     # IIV on each.
-    cl  <- (exp(lcl) - (APACHE_II - 22.5) * e_apache_cl) * exp(etalcl)
-    vc  <- exp(lvc + etalvc) * (1 - e_age_vc * (AGE - 72))
+    cl  <- (exp(lcl) - (APACHE_II - 22.5) * cov_apache_cl) * exp(etalcl)
+    vc  <- exp(lvc + etalvc) * (1 - cov_age_vc * (AGE - 72))
 
     kel <- cl / vc
 

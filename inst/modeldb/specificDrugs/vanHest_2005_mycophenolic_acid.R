@@ -120,7 +120,7 @@ vanHest_2005_mycophenolic_acid <- function() {
         "females'. The printed CL/F of 32.5 L/h is therefore the clearance of the",
         "reference WOMAN. To keep the canonical 1 = female orientation while",
         "preserving the published 1.11 verbatim, the factor is applied as",
-        "e_sexf_cl^(1 - SEXF), the construction the register records for",
+        "cov_sexf_cl^(1 - SEXF), the construction the register records for",
         "Bajaj_2017_nivolumab.R, Wada_2023_sparsentan.R and",
         "Wang_2019_oral1cmt_covariate.R. The Maizaud 2025 S1 File instead codes",
         "its column as 'Gender : 0 : Gender (0 = male, 1 = female)' and applies",
@@ -195,13 +195,13 @@ vanHest_2005_mycophenolic_acid <- function() {
     # Covariate effects. All continuous covariates enter as CENTERED power terms
     # (CRCL/48, ALB/30, CONMED_CSA_DOSE/450); sex enters as a power of the male
     # indicator, which under the canonical 1 = female coding is
-    # e_sexf_cl^(1 - SEXF).
-    e_crcl_cl            <- -0.12; label("Power exponent of creatinine clearance on CL/F (unitless)")   # Table II final model 'CL theta CLCR = -0.12 (30)'
-    e_alb_cl             <- -1.07; label("Power exponent of serum albumin on CL/F (unitless)")          # Table II final model 'CL theta Alb = -1.07 (11)'
-    e_conmed_csa_dose_cl <-  0.31; label("Power exponent of ciclosporin daily dose on CL/F (unitless)") # Table II final model 'CL theta ciclosporin dose = 0.31 (11)'
-    e_sexf_cl            <-  1.11; label("Multiplicative factor on CL/F for men, reference woman (unitless)") # Table II final model 'CL theta gender = 1.11 (4.3)', eq 7's 1.11^gender with gender = 1 in males
-    e_crcl_vc            <- -0.62; label("Power exponent of creatinine clearance on V1/F (unitless)")   # Table II final model 'V1 theta CLCR = -0.62 (16)'
-    e_alb_vc             <- -1.13; label("Power exponent of serum albumin on V1/F (unitless)")          # Table II final model 'V1 theta Alb = -1.13 (23)'
+    # cov_sexf_cl^(1 - SEXF).
+    cov_crcl_cl            <- -0.12; label("Power exponent of creatinine clearance on CL/F (unitless)")   # Table II final model 'CL theta CLCR = -0.12 (30)'
+    cov_alb_cl             <- -1.07; label("Power exponent of serum albumin on CL/F (unitless)")          # Table II final model 'CL theta Alb = -1.07 (11)'
+    cov_conmed_csa_dose_cl <-  0.31; label("Power exponent of ciclosporin daily dose on CL/F (unitless)") # Table II final model 'CL theta ciclosporin dose = 0.31 (11)'
+    cov_sexf_cl            <-  1.11; label("Multiplicative factor on CL/F for men, reference woman (unitless)") # Table II final model 'CL theta gender = 1.11 (4.3)', eq 7's 1.11^gender with gender = 1 in males
+    cov_crcl_vc            <- -0.62; label("Power exponent of creatinine clearance on V1/F (unitless)")   # Table II final model 'V1 theta CLCR = -0.62 (16)'
+    cov_alb_vc             <- -1.13; label("Power exponent of serum albumin on V1/F (unitless)")          # Table II final model 'V1 theta Alb = -1.13 (23)'
 
     # IIV. S1 '[OMEGA] @annotated' entries are VARIANCES; Maizaud 2025 Table 1
     # reports the same quantities as SDs (omega). All four cross-check to two
@@ -292,16 +292,16 @@ vanHest_2005_mycophenolic_acid <- function() {
     #   CL = 32.5 * (CLCR/48)^-0.12 * (Alb/30)^-1.07 * (CsA/450)^0.31
     #             * 1.11^gender
     # `gender` is 1 in MALES (equation 4), so 32.5 L/h is the reference woman's
-    # CL/F and the factor enters as e_sexf_cl^(1 - SEXF) under the canonical
+    # CL/F and the factor enters as cov_sexf_cl^(1 - SEXF) under the canonical
     # 1 = female coding. Q and Tlag carry neither IIV nor IOV in this model.
     cl <- exp(lcl + etalcl + iov_cl) *
-      (CRCL / 48)^e_crcl_cl *
-      (ALB / 30)^e_alb_cl *
-      (CONMED_CSA_DOSE / 450)^e_conmed_csa_dose_cl *
-      e_sexf_cl^(1 - SEXF)
+      (CRCL / 48)^cov_crcl_cl *
+      (ALB / 30)^cov_alb_cl *
+      (CONMED_CSA_DOSE / 450)^cov_conmed_csa_dose_cl *
+      cov_sexf_cl^(1 - SEXF)
     vc <- exp(lvc + etalvc + iov_vc) *
-      (CRCL / 48)^e_crcl_vc *
-      (ALB / 30)^e_alb_vc
+      (CRCL / 48)^cov_crcl_vc *
+      (ALB / 30)^cov_alb_vc
     ka   <- exp(lka + etalka + iov_ka)
     q    <- exp(lq)
     vp   <- exp(lvp + etalvp)

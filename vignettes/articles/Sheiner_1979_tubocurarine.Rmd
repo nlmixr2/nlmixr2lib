@@ -78,7 +78,7 @@ The same information is available programmatically via
 | `lq` (Q) | 0.3654 L/min / 70 kg (5.22 mL/min/kg) | Fig. 3 (p. 364), digitised |
 | `lcl_nonrenal` | 0.1037 L/min / 70 kg (1.48 mL/min/kg) | Fig. 3 (p. 364), digitised |
 | `lcl_renal` | 0.06639 L/min / 70 kg (0.95 mL/min/kg) | Fig. 3 (p. 364), digitised |
-| `e_wt_cl`, `e_wt_vc` | 1 (fixed) | Encoding of the paper's mg/kg dosing (p. 362); not fitted by the paper |
+| `cov_wt_cl`, `cov_wt_vc` | 1 (fixed) | Encoding of the paper's mg/kg dosing (p. 362); not fitted by the paper |
 | `lke0` (keo) | 0.16 /min | Table II (p. 365), group 3 column |
 | `lhill` (gamma) | 2.30 | Table II (p. 365), group 3 column |
 | `lec50` (Cpss(50)) | 0.38 ug/mL | Table II (p. 365), group 3 column |
@@ -489,7 +489,7 @@ tibble::tribble(
 - **Weight scaling is an encoding, not a finding.** The paper reports no body
   weights and never fitted a weight covariate, but doses exclusively in mg/kg, so
   the parameters recovered from Fig. 3 are inherently per-kilogram. They are stored
-  for a 70 kg adult with `e_wt_cl` and `e_wt_vc` fixed at 1, which reproduces the
+  for a 70 kg adult with `cov_wt_cl` and `cov_wt_vc` fixed at 1, which reproduces the
   per-kg parameterisation exactly and makes the predicted concentration after a
   mg/kg dose independent of weight. The 70 kg reference is a rounded standard, not
   a value from the paper.

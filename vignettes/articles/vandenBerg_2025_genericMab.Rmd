@@ -108,8 +108,8 @@ The table below collects them.
 | `etalvc` | var 0.056 (24 CV%) | Figure 5c caption; Suppl. M5 `$OMEGA 0.056 FIX ; IIV_V1`; Figure 3a |
 | `etalka` | var 0.26 (54.8 CV%) | Figure 5c caption; Suppl. M5 `$OMEGA 0.26 FIX ; IIV_ka` |
 | `propSd` (generic) | 1e-5 | Suppl. M5 `$THETA 0.00001 FIX ; T_Prop_RE (sd)` with `$SIGMA 1 FIX`; Methods: "No RUV or covariates were introduced" |
-| `e_wt_cl`, `e_wt_vc` (combination I) | 0.69, 0.67 | Suppl. Figure S7 caption: "I) CL_WT = 0.69, Vc_WT = 0.67" |
-| `e_wt_cl`, `e_wt_vc`, `e_wt_vp`, `e_wt_q` (combination II) | 0.75, 0.85, 0.85, 0.77 | Suppl. Figure S7 caption: "II) CL_WT = 0.75, Vc_WT = 0.85, Vp_WT = 0.85, Q_WT = 0.77" |
+| `cov_wt_cl`, `cov_wt_vc` (combination I) | 0.69, 0.67 | Suppl. Figure S7 caption: "I) CL_WT = 0.69, Vc_WT = 0.67" |
+| `cov_wt_cl`, `cov_wt_vc`, `cov_wt_vp`, `cov_wt_q` (combination II) | 0.75, 0.85, 0.85, 0.77 | Suppl. Figure S7 caption: "II) CL_WT = 0.75, Vc_WT = 0.85, Vp_WT = 0.85, Q_WT = 0.77" |
 | Reference weight 70 kg | 70 kg | Suppl. Figure S7 caption worked example `CL40kg = 0.22 x (40/70)^0.75`; Results median (IQR) reference weight 70 (69; 75) kg |
 | `d/dt(depot)`, `d/dt(central)`, `d/dt(peripheral1)` | n/a | Suppl. M5 `$DES` (`DEPOT` / `CENTRAL` / `PERI`), with `K20 = CL/VC`, `K23 = Q/VC`, `K32 = Q/VP` |
 | `f(depot) <- exp(lfdepot)` | n/a | Suppl. M5 `$PK`, `F1 = THETA(6)` |

@@ -70,9 +70,9 @@ Diack_2024_faricimab_namd_q8w <- function() {
     # Supplementary Table S2 (PDF screenshot verified for minus signs dropped
     # by text extraction): logit(p) = 1.234 - 0.4365 * VH_t12 + 0.00305 * PED - 1.008 * ADA.
     logit_ref <- 1.234; label("Logit intercept for Q8W dosing at Week 48 in nAMD (unitless)") # Table S2: Intercept = 1.234 (SE 0.4613, RSE 37.39%, 95% CI 0.3295-2.138, P = 0.007)
-    e_thalf_vitreous_logit <- -0.4365; label("Log-odds of Q8W dosing per 1 day increase in VH t1/2 (1/day)") # Table S2: VH t1/2 = -0.4365 (SE 0.06166, RSE 14.13%, 95% CI -0.5573 to -0.3156, P < 0.0005)
-    e_pigment_epithelial_detachment_thickness_bl_logit <- 0.00305; label("Log-odds of Q8W dosing per 1 um increase in baseline PED (1/um)") # Table S2: PED = 0.00305 (SE 0.00053, RSE 17.38%, 95% CI 0.002011-0.004089, P < 0.0005)
-    e_ada_pos_logit <- -1.008; label("Log-odds shift for ADA-positive vs ADA-negative patients (unitless)") # Table S2: ADA = Yes = -1.008 (SE 0.3514, RSE 34.86%, 95% CI -1.697 to -0.3194, P = 0.004)
+    cov_thalf_vitreous_logit <- -0.4365; label("Log-odds of Q8W dosing per 1 day increase in VH t1/2 (1/day)") # Table S2: VH t1/2 = -0.4365 (SE 0.06166, RSE 14.13%, 95% CI -0.5573 to -0.3156, P < 0.0005)
+    cov_pigment_epithelial_detachment_thickness_bl_logit <- 0.00305; label("Log-odds of Q8W dosing per 1 um increase in baseline PED (1/um)") # Table S2: PED = 0.00305 (SE 0.00053, RSE 17.38%, 95% CI 0.002011-0.004089, P < 0.0005)
+    cov_ada_pos_logit <- -1.008; label("Log-odds shift for ADA-positive vs ADA-negative patients (unitless)") # Table S2: ADA = Yes = -1.008 (SE 0.3514, RSE 34.86%, 95% CI -1.697 to -0.3194, P = 0.004)
 
     # Bernoulli source likelihood (R glm); fixed placeholder additive SD so
     # rxode2 has a residual-error attachment on the typical-value probability.
@@ -81,9 +81,9 @@ Diack_2024_faricimab_namd_q8w <- function() {
 
   model({
     logit_q8w_w48 <- logit_ref +
-      e_thalf_vitreous_logit * THALF_VITREOUS +
-      e_pigment_epithelial_detachment_thickness_bl_logit * PIGMENT_EPITHELIAL_DETACHMENT_THICKNESS_BL +
-      e_ada_pos_logit * ADA_POS
+      cov_thalf_vitreous_logit * THALF_VITREOUS +
+      cov_pigment_epithelial_detachment_thickness_bl_logit * PIGMENT_EPITHELIAL_DETACHMENT_THICKNESS_BL +
+      cov_ada_pos_logit * ADA_POS
     prob_q8w_w48 <- expit(logit_q8w_w48)
     prob_q8w_w48 ~ add(addSd_prob_q8w_w48)
   })

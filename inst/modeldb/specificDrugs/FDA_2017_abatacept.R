@@ -227,15 +227,15 @@ FDA_2017_abatacept <- function() {
     # Covariate effects -- Table 17 (p. 37) and footnote c equations.
     # Reference subject (footnote b): 50-year-old male, WT 70 kg, CGFR
     # 98.66 mL/min/1.73 m^2, ALB 4.1 g/dL, BSJC 15, not on NSAIDs.
-    e_wt_vc    <-  0.591;  label("Power exponent of baseline body weight on VC (unitless)")                               # Table 17, p. 37: 'VC: Power of BWT on VC' = 0.591 (%RSE 7.29)
-    e_age_vc   <-  0.119;  label("Power exponent of baseline age on VC (unitless)")                                       # Table 17, p. 37: 'VC: Power of Age on VC' = 0.119 (%RSE 22.0)
-    e_wt_cl    <-  0.728;  label("Power exponent of baseline body weight on CL (unitless)")                               # Table 17, p. 37: 'CL: Power of BWT on CL' = 0.728 (%RSE 3.06)
-    e_crcl_cl  <-  0.270;  label("Power exponent of baseline calculated GFR on CL (unitless)")                            # Table 17, p. 37: 'CL: Power of CGFR on CL' = 0.270 (%RSE 6.84)
-    e_alb_cl   <- -0.755;  label("Power exponent of baseline serum albumin on CL (unitless)")                             # Table 17, p. 37: 'CL: Power of ALB on CL' = -0.755 (%RSE 9.50)
-    e_swol_cl  <-  0.0783; label("Power exponent of shifted baseline swollen joint count on CL (unitless)")               # Table 17, p. 37: 'CL: Power of BSJC on CL' = 0.0783 (%RSE 12.6)
-    e_nsaid_cl <-  0.0844; label("Exponential coefficient of concomitant NSAID use on CL (unitless)")                     # Table 17, p. 37: 'CL: Exponent of NSAID on CL' = 0.0844 (%RSE 15.7)
-    e_sexf_cl  <- -0.0721; label("Exponential coefficient of female sex on CL (unitless)")                                # Table 17, p. 37: 'CL: Exponent of Female Gender on CL' = -0.0721 (%RSE 20.5)
-    e_wt_vp    <-  0.632;  label("Power exponent of baseline body weight on VP (unitless)")                               # Table 17, p. 37: 'VP: Power of BWT on VP' = 0.632 (%RSE 7.27)
+    cov_wt_vc    <-  0.591;  label("Power exponent of baseline body weight on VC (unitless)")                               # Table 17, p. 37: 'VC: Power of BWT on VC' = 0.591 (%RSE 7.29)
+    cov_age_vc   <-  0.119;  label("Power exponent of baseline age on VC (unitless)")                                       # Table 17, p. 37: 'VC: Power of Age on VC' = 0.119 (%RSE 22.0)
+    cov_wt_cl    <-  0.728;  label("Power exponent of baseline body weight on CL (unitless)")                               # Table 17, p. 37: 'CL: Power of BWT on CL' = 0.728 (%RSE 3.06)
+    cov_crcl_cl  <-  0.270;  label("Power exponent of baseline calculated GFR on CL (unitless)")                            # Table 17, p. 37: 'CL: Power of CGFR on CL' = 0.270 (%RSE 6.84)
+    cov_alb_cl   <- -0.755;  label("Power exponent of baseline serum albumin on CL (unitless)")                             # Table 17, p. 37: 'CL: Power of ALB on CL' = -0.755 (%RSE 9.50)
+    cov_swol_cl  <-  0.0783; label("Power exponent of shifted baseline swollen joint count on CL (unitless)")               # Table 17, p. 37: 'CL: Power of BSJC on CL' = 0.0783 (%RSE 12.6)
+    cov_nsaid_cl <-  0.0844; label("Exponential coefficient of concomitant NSAID use on CL (unitless)")                     # Table 17, p. 37: 'CL: Exponent of NSAID on CL' = 0.0844 (%RSE 15.7)
+    cov_sexf_cl  <- -0.0721; label("Exponential coefficient of female sex on CL (unitless)")                                # Table 17, p. 37: 'CL: Exponent of Female Gender on CL' = -0.0721 (%RSE 20.5)
+    cov_wt_vp    <-  0.632;  label("Power exponent of baseline body weight on VP (unitless)")                               # Table 17, p. 37: 'VP: Power of BWT on VP' = 0.632 (%RSE 7.27)
 
     # Inter-individual variability -- Table 17 (p. 37) reports diagonal
     # omega^2 variances; no IIV estimated on Q ('NE'). Shrinkage per
@@ -260,13 +260,13 @@ FDA_2017_abatacept <- function() {
     # Individual PK parameters per Table 17 footnote c (p. 37).
     ka <- exp(lka + etalka)
     cl <- exp(lcl + etalcl) *
-          (WT / 70)^e_wt_cl *
-          (CRCL / 98.66)^e_crcl_cl *
-          (alb_gdL / 4.1)^e_alb_cl *
-          ((SWOL_28JOINT + 1) / (15 + 1))^e_swol_cl *
-          exp(SEXF * e_sexf_cl + CONMED_NSAID * e_nsaid_cl)
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc * (AGE / 50)^e_age_vc
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vp
+          (WT / 70)^cov_wt_cl *
+          (CRCL / 98.66)^cov_crcl_cl *
+          (alb_gdL / 4.1)^cov_alb_cl *
+          ((SWOL_28JOINT + 1) / (15 + 1))^cov_swol_cl *
+          exp(SEXF * cov_sexf_cl + CONMED_NSAID * cov_nsaid_cl)
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc * (AGE / 50)^cov_age_vc
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vp
     q  <- exp(lq)
 
     # SC bioavailability bounded in (0, 1) via inverse logit.

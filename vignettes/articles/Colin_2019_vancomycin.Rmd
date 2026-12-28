@@ -65,10 +65,10 @@ is the final control stream and output in ESM 2.
 | `lcl`, `lvc`, `lvp`, `lq` | 1.67, 3.76, 3.73, 1.17 (log scale) | CS final THETA(1)-(4); Table 3 5.31 L/h, 42.9 L, 41.7 L, 3.22 L/h per 70 kg |
 | `ltdec50`, `ltmat50` | 4.12, -0.113 (log years) | CS final THETA(5)-(6); Table 3 AGE50 61.6 y, PMA50 46.4 wk |
 | `lhill_mat`, `lhill_dec` | 1.06, 0.807 (log scale) | CS final THETA(7)-(8); Table 3 gamma1 2.89, gamma2 2.24 |
-| `le_creat_cl` | -0.433 (log scale) | CS final THETA(9); Table 3 thetaSCR 0.649 |
-| `e_capillary_vc`, `e_capillary_q` | 0.312, 0.597 | CS final THETA(10)-(11); Table 3 thetaSTDY13_V1, thetaSTDY13_Q2 |
-| `e_heme_malig_cl` | 0.294 | CS final THETA(12); Table 3 thetaSTDY10 |
-| `e_wt_cl`, `e_wt_q` | 0.75 (fixed) | Eqs. 6 and 9; CS `(V1/RV1)**0.75`, `(V2/RV2)**0.75` |
+| `lcov_creat_cl` | -0.433 (log scale) | CS final THETA(9); Table 3 thetaSCR 0.649 |
+| `cov_capillary_vc`, `cov_capillary_q` | 0.312, 0.597 | CS final THETA(10)-(11); Table 3 thetaSTDY13_V1, thetaSTDY13_Q2 |
+| `cov_heme_malig_cl` | 0.294 | CS final THETA(12); Table 3 thetaSTDY10 |
+| `cov_wt_cl`, `cov_wt_q` | 0.75 (fixed) | Eqs. 6 and 9; CS `(V1/RV1)**0.75`, `(V2/RV2)**0.75` |
 | `etalcl`, `etalvc`, `etalvp` | 0.0746, 0.0716, 0.684 | CS final `$OMEGA`; Table 3 IIV 27.9, 27.3, 97.9% CV |
 | `propSd`, `addSd` | 0.2145, 1.233 mg/L | square roots of CS final `$SIGMA` 0.046, 1.52; Table 3 21.5%, 1.23 mg/L |
 | Size, `Fsize = WT/70` | equation | Eq. 10; CS `Fsize` |
@@ -103,10 +103,10 @@ typ <- tibble::tribble(
   "gamma1", exp(ini_value("lhill_mat")), 2.89, 2,
   "AGE50 (years)", exp(ini_value("ltdec50")), 61.6, 1,
   "gamma2", exp(ini_value("lhill_dec")), 2.24, 2,
-  "thetaSCR (dL/mg)", exp(ini_value("le_creat_cl")), 0.649, 3,
-  "thetaSTDY10", ini_value("e_heme_malig_cl"), 0.294, 3,
-  "thetaSTDY13_V1", ini_value("e_capillary_vc"), 0.312, 3,
-  "thetaSTDY13_Q2", ini_value("e_capillary_q"), 0.597, 3,
+  "thetaSCR (dL/mg)", exp(ini_value("lcov_creat_cl")), 0.649, 3,
+  "thetaSTDY10", ini_value("cov_heme_malig_cl"), 0.294, 3,
+  "thetaSTDY13_V1", ini_value("cov_capillary_vc"), 0.312, 3,
+  "thetaSTDY13_Q2", ini_value("cov_capillary_q"), 0.597, 3,
   "Additive residual SD (mg/L)", ini_value("addSd"), 1.23, 2
 ) |>
   mutate(rounded = round(packaged, digits), Match = abs(rounded - printed) < 1e-9)

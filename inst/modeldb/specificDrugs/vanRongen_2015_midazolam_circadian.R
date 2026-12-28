@@ -240,7 +240,7 @@ vanRongen_2015_midazolam_circadian <- function() {
     label("Absorption and transit rate constant Ka = Ktr (1/min)")              # Table 2 'Ka = Ktr' = 0.053 1/min (RSE 5.8%); bootstrap 0.053 (0.048-0.061)
 
     # Multiplicative factor applied to Ka = Ktr when the oral dose is given at
-    # 14:00. Named by the e_<cov>_<param> covariate-effect convention against
+    # 14:00. Named by the cov_<cov>_<param> covariate-effect convention against
     # TCLOCK, the wall-clock covariate that gates it. Estimated as a fraction,
     # not a log-scale increment, so it is carried linearly and the effect is
     # written as a factor rather than an exponent in model(). A cosine on Ka
@@ -249,7 +249,7 @@ vanRongen_2015_midazolam_circadian <- function() {
     # was very sensitive to initial estimates and did not significantly improve
     # the objective function, so the multiplication-factor form below is the
     # one the paper selected.
-    e_tclock_ka <- 1.41
+    cov_tclock_ka <- 1.41
     label("Factor on Ka = Ktr when the oral dose is given at 14:00 (unitless)") # Table 2 'Fraction Ka at 14:00' = 1.41 (RSE 4.7%); bootstrap 1.41 (1.07-1.78)
 
     # ---- Oral bioavailability: 24-hour cosine, additive on the natural scale ----
@@ -359,7 +359,7 @@ vanRongen_2015_midazolam_circadian <- function() {
     # Ka and Ktr are one estimated quantity (Table 2 row 'Ka = Ktr'), so the
     # 14:00 factor scales the shared constant and both absorption steps speed
     # up together. See the vignette Assumptions section.
-    ka <- exp(lka + etalka) * (1 + (e_tclock_ka - 1) * is1400)
+    ka <- exp(lka + etalka) * (1 + (cov_tclock_ka - 1) * is1400)
     ktr <- ka
 
     # ---- 4. Micro-constants ----

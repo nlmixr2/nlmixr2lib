@@ -32,7 +32,7 @@ BuilBruna_2015_lanreotide <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (female; reference is female because Buil-Bruna 2015 Eq. 1 sets theta_SEX = 0 for females and -0.024 for males, so the published theta_F1 = 0.994 is the female typical value)",
-      notes = "Buil-Bruna 2015 Eq. 1: F1 = theta_F1 * (1 + theta_SEX) with theta_SEX = 0 (females), -0.024 (males). Mapped to canonical SEXF (1 = female). Implemented as F1 = exp(lfdepot + etalfdepot) * (1 + e_sexf_fdepot * (1 - SEXF)), so the published coefficient -0.024 multiplies the male indicator (1 - SEXF) and the typical value lfdepot exactly equals the female value 0.994 from Table 2. Source uses categorical SEX with female as reference (theta_SEX = 0 for females); the canonical SEXF reference category is reversed (male = 0), so the coefficient is carried on the male indicator (1 - SEXF) to preserve source fidelity.",
+      notes = "Buil-Bruna 2015 Eq. 1: F1 = theta_F1 * (1 + theta_SEX) with theta_SEX = 0 (females), -0.024 (males). Mapped to canonical SEXF (1 = female). Implemented as F1 = exp(lfdepot + etalfdepot) * (1 + cov_sexf_fdepot * (1 - SEXF)), so the published coefficient -0.024 multiplies the male indicator (1 - SEXF) and the typical value lfdepot exactly equals the female value 0.994 from Table 2. Source uses categorical SEX with female as reference (theta_SEX = 0 for females); the canonical SEXF reference category is reversed (male = 0), so the coefficient is carried on the male indicator (1 - SEXF) to preserve source fidelity.",
       source_name = "SEX"
     )
   )
@@ -72,14 +72,14 @@ BuilBruna_2015_lanreotide <- function() {
     # where 74 kg is the population median. theta_BW = 9.77e-3 /kg (95% CI of
     # the magnitude printed in Table 2 with sign ambiguity; magnitude and sign
     # consistent with the +14.7% CL/F at 89 kg vs 74 kg reported in Sect. 3.5).
-    e_wt_cl       <-  9.77e-3; label("Linear coefficient of (WT - 74 kg) on CL/F (1/kg)")     # Buil-Bruna 2015 Table 2: theta_BW = 9.77e-3 /kg
+    cov_wt_cl       <-  9.77e-3; label("Linear coefficient of (WT - 74 kg) on CL/F (1/kg)")     # Buil-Bruna 2015 Table 2: theta_BW = 9.77e-3 /kg
 
     # Sex on F1: paper Eq. 1
     #   F1 = theta_F1 * (1 + theta_SEX)
     # with theta_SEX = 0 (females) or -0.024 (males). Carried on the male
     # indicator (1 - SEXF) so the typical value lfdepot stays exactly at the
     # published female value 0.994.
-    e_sexf_fdepot <- -0.024;   label("Linear coefficient of male indicator (1 - SEXF) on F1 (unitless)") # Buil-Bruna 2015 Table 2: theta_SEX (males) = -0.024
+    cov_sexf_fdepot <- -0.024;   label("Linear coefficient of male indicator (1 - SEXF) on F1 (unitless)") # Buil-Bruna 2015 Table 2: theta_SEX (males) = -0.024
 
     # Inter-patient variability (IPV). Table 2 reports IPV as CV%; convert to
     # log-normal variance via omega^2 = log(1 + CV^2). Paper Methods Sect. 2.4:
@@ -111,10 +111,10 @@ BuilBruna_2015_lanreotide <- function() {
     # the first-order absorption pathway, F1, is the female typical value
     # adjusted downward by 2.4% in males (Eq. 1) and individualized via
     # etalfdepot.
-    cl  <- exp(lcl + etalcl) * (1 + e_wt_cl * (WT - 74))
+    cl  <- exp(lcl + etalcl) * (1 + cov_wt_cl * (WT - 74))
     vc  <- exp(lvc + etalvc)
     ka  <- exp(lka + etalka)
-    F1  <- exp(lfdepot + etalfdepot) * (1 + e_sexf_fdepot * (1 - SEXF))
+    F1  <- exp(lfdepot + etalfdepot) * (1 + cov_sexf_fdepot * (1 - SEXF))
     d1  <- exp(ld1)
     kel <- cl / vc
 

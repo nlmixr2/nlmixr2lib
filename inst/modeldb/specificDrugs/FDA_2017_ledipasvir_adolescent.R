@@ -40,7 +40,7 @@ FDA_2017_ledipasvir_adolescent <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Power scaling (WT / 80)^e_wt_cl on CL/F and (WT / 80)^e_wt_vc on",
+        "Power scaling (WT / 80)^cov_wt_cl on CL/F and (WT / 80)^cov_wt_vc on",
         "Vc/F; 80 kg is the reference of the adult model (2014 Table 4),",
         "assumed retained when the sponsor re-estimated the model on the",
         "adolescents. 16 of 100 adolescents weighed <45 kg (3 <35 kg)."
@@ -52,7 +52,7 @@ FDA_2017_ledipasvir_adolescent <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male)",
-      notes = "CL/F * exp(e_sexf_cl * SEXF) (2017 Table 3 'Influence of gender on CL/F').",
+      notes = "CL/F * exp(cov_sexf_cl * SEXF) (2017 Table 3 'Influence of gender on CL/F').",
       source_name = "gender"
     ),
     CONMED_RIBAVIRIN = list(
@@ -60,7 +60,7 @@ FDA_2017_ledipasvir_adolescent <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no ribavirin)",
-      notes = "CL/F * exp(e_conmed_ribavirin_cl * CONMED_RIBAVIRIN) (2017 Table 3 'Influence of RBV on CL/F').",
+      notes = "CL/F * exp(cov_conmed_ribavirin_cl * CONMED_RIBAVIRIN) (2017 Table 3 'Influence of RBV on CL/F').",
       source_name = "RBV"
     ),
     LINE_1L = list(
@@ -68,7 +68,7 @@ FDA_2017_ledipasvir_adolescent <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (treatment-naive); the effect applies to treatment-experienced patients",
-      notes = "Treatment-experienced patients take F = e_txexp_fdepot (2017 Table 3 'Influence of patient status on F' = 0.61). 80 treatment-naive and 20 treatment-experienced adolescents.",
+      notes = "Treatment-experienced patients take F = cov_txexp_fdepot (2017 Table 3 'Influence of patient status on F' = 0.61). 80 treatment-naive and 20 treatment-experienced adolescents.",
       source_name = "Patient status"
     )
   )
@@ -107,11 +107,11 @@ FDA_2017_ledipasvir_adolescent <- function() {
     ltlag <- log(0.72); label("Absorption lag time (h)") # 2017 Table 3 exp(theta6) current study = 0.72 hr
     lfdepot <- fixed(log(1)); label("Relative bioavailability, treatment-naive (reference) (fraction)") # adult model convention, 2014 Table 4 'Relative Bioavailability, F1 (TN)' = 1.00
 
-    e_wt_cl <- 0.53; label("Power exponent of (WT/80) on CL/F (unitless)") # 2017 Table 3 'Influence of weight on CL/F' current study = 0.53
-    e_sexf_cl <- -0.38; label("Exponential effect of female sex on CL/F (unitless)") # 2017 Table 3 'Influence of gender on CL/F' current study = -0.38
-    e_conmed_ribavirin_cl <- -0.43; label("Exponential effect of ribavirin co-administration on CL/F (unitless)") # 2017 Table 3 'Influence of RBV on CL/F' current study = -0.43
-    e_wt_vc <- 1.35; label("Power exponent of (WT/80) on Vc/F (unitless)") # 2017 Table 3 'Influence of weight on Vc/F' current study = 1.35
-    e_txexp_fdepot <- 0.61; label("Relative bioavailability, treatment-experienced vs treatment-naive (fraction)") # 2017 Table 3 'Influence of patient status on F' current study = 0.61
+    cov_wt_cl <- 0.53; label("Power exponent of (WT/80) on CL/F (unitless)") # 2017 Table 3 'Influence of weight on CL/F' current study = 0.53
+    cov_sexf_cl <- -0.38; label("Exponential effect of female sex on CL/F (unitless)") # 2017 Table 3 'Influence of gender on CL/F' current study = -0.38
+    cov_conmed_ribavirin_cl <- -0.43; label("Exponential effect of ribavirin co-administration on CL/F (unitless)") # 2017 Table 3 'Influence of RBV on CL/F' current study = -0.43
+    cov_wt_vc <- 1.35; label("Power exponent of (WT/80) on Vc/F (unitless)") # 2017 Table 3 'Influence of weight on Vc/F' current study = 1.35
+    cov_txexp_fdepot <- 0.61; label("Relative bioavailability, treatment-experienced vs treatment-naive (fraction)") # 2017 Table 3 'Influence of patient status on F' current study = 0.61
 
     # IIV: %CV printed with covariances on the variance scale;
     # omega^2 = (CV/100)^2 (see vignette).
@@ -126,13 +126,13 @@ FDA_2017_ledipasvir_adolescent <- function() {
   })
 
   model({
-    cl <- exp(lcl + etalcl) * (WT / 80)^e_wt_cl * exp(e_sexf_cl * SEXF + e_conmed_ribavirin_cl * CONMED_RIBAVIRIN)
-    vc <- exp(lvc + etalvc) * (WT / 80)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 80)^cov_wt_cl * exp(cov_sexf_cl * SEXF + cov_conmed_ribavirin_cl * CONMED_RIBAVIRIN)
+    vc <- exp(lvc + etalvc) * (WT / 80)^cov_wt_vc
     q <- exp(lq)
     vp <- exp(lvp + etalvp)
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag)
-    fdepot <- exp(lfdepot) * e_txexp_fdepot^(1 - LINE_1L)
+    fdepot <- exp(lfdepot) * cov_txexp_fdepot^(1 - LINE_1L)
 
     kel <- cl / vc
     k12 <- q / vc

@@ -85,10 +85,10 @@ source comment. The table below collects all provenance entries in one place.
 | `lvc` (`Vc`) | `log(4.94)` L (RSE 10%, 95% CI 3.030-5.800) | Table 3 (`Vcc`), p. 533 (at median baseline HBI = 6) |
 | `lq` (`Q`) | `log(0.0618)` L/day (RSE 23%, 95% CI 0.038-0.104) | Table 3, p. 533 |
 | `lvp` (`Vp`) | `log(3.13)` L (RSE 32%, 95% CI 1.360-5.940) | Table 3, p. 533 |
-| `e_trtph_maintenance_cl` | `0.40` (+40%, RSE 11%, 95% CI 15-94%) | Equation (1) (`1.40^PERIOD`) and Table 3 (`theta_period`), p. 533 |
-| `e_ada_cl` | `0.722` (+72%, RSE 35%, 95% CI 24-136%) | Equation (1) (`1.722^ATI`) and Table 3 (`theta_ATI`), p. 533 |
-| `e_sexf_cl` | `0.345` (+35%, RSE 34%, 95% CI 12-59%) | Equation (1) (`1.345^SEX`) and Table 3 (`theta_sex`), p. 533; applied to `(1 - SEXF)` (see Assumptions) |
-| `e_score_hbi_vc` | `-0.036` (-3.6% per HBI point, RSE 28%, 95% CI -7.5% to -0.4%) | Equation (2) (`0.964`) and Table 3 (`Theta_HBI`), p. 533; applied as `(1 + e_score_hbi_vc)^(SCORE_HBI - 6)` |
+| `cov_trtph_maintenance_cl` | `0.40` (+40%, RSE 11%, 95% CI 15-94%) | Equation (1) (`1.40^PERIOD`) and Table 3 (`theta_period`), p. 533 |
+| `cov_ada_cl` | `0.722` (+72%, RSE 35%, 95% CI 24-136%) | Equation (1) (`1.722^ATI`) and Table 3 (`theta_ATI`), p. 533 |
+| `cov_sexf_cl` | `0.345` (+35%, RSE 34%, 95% CI 12-59%) | Equation (1) (`1.345^SEX`) and Table 3 (`theta_sex`), p. 533; applied to `(1 - SEXF)` (see Assumptions) |
+| `cov_score_hbi_vc` | `-0.036` (-3.6% per HBI point, RSE 28%, 95% CI -7.5% to -0.4%) | Equation (2) (`0.964`) and Table 3 (`Theta_HBI`), p. 533; applied as `(1 + cov_score_hbi_vc)^(SCORE_HBI - 6)` |
 | `etalcl` | `0.031886` (`log(0.180^2 + 1)`) | Table 3 (`omega_CL` = 18.0%, RSE 18%, 95% CI 7.7-27%), p. 533 |
 | `etalvc` | `0.028821` (`log(0.171^2 + 1)`) | Table 3 (`omega_Vc` = 17.1%, RSE 31%, 95% CI 1.5-33%), p. 533 |
 | `propSd` | `0.217` (21.7%, RSE 30%, 95% CI 8.0-32%) | Table 3 (`sigma_prop`), p. 533 |
@@ -1060,7 +1060,7 @@ knitr::kable(
   concentrations in females and 35% higher clearance in males. The packaged
   model keeps the canonical `SEXF` orientation (`1 = female, 0 = male`) while
   preserving Buurman 2015's verbatim female reference (`lcl = log(0.199)`) and
-  male multiplier (`e_sexf_cl = 0.345`) via `(1 + e_sexf_cl * (1 - SEXF))`.
+  male multiplier (`cov_sexf_cl = 0.345`) via `(1 + cov_sexf_cl * (1 - SEXF))`.
 * **Resolution of the printed Equation (2) typo for `HBI` on `Vc`.** Equation
   (2) on p. 533 prints `V_i = V_pop * 0.964 * (HBI - 6)`, which would produce
   `V_i = 0` at the cohort median `HBI = 6` and negative volumes for `HBI < 6`.

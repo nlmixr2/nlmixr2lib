@@ -106,7 +106,7 @@ pharmacokinetic model"). The table below collects them for review.
 | `lka` | ka = 2.40 h^-1 | Table S1 ka (%RSE 13.5) |
 | `ltlag` | Tlag = 0.122 h | Table S1 Tlag (%RSE 11.0) |
 | `lcl` | CLCLO,HV = 18,100 L/h | Table S1 CLCLO,HV (%RSE 17.6) |
-| `e_hemodial_cl` | COV_CLCLO,HD = -0.827 | Table S1 (%RSE 5.3); footnote CLCLO = CLCLO,HV * (1 + COV * HD) |
+| `cov_hemodial_cl` | COV_CLCLO,HD = -0.827 | Table S1 (%RSE 5.3); footnote CLCLO = CLCLO,HV * (1 + COV * HD) |
 | `lvc` | VC,CLO = VH,CLO = 1,930 L | Table S1 (%RSE 19.7); VH set equal to Vc |
 | `lvp` | VP,CLO = 5,560 L | Table S1 (%RSE 13.2) |
 | `lq_liver` | Qc = 4,370 L/h | Table S1 (liver <-> central) (%RSE 14.1) |

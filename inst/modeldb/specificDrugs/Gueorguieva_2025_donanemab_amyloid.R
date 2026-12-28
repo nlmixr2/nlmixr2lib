@@ -148,9 +148,9 @@ Gueorguieva_2025_donanemab_amyloid <- function() {
     lvc <- fixed(log(3.36)); label("Central volume of distribution V1 for a 72-kg participant (L)") # Supplementary Table 1: V1 = 3.36 L
     lvp <- fixed(log(4.83)); label("Peripheral volume of distribution V2 for a 72-kg participant (L)") # Supplementary Table 1: V2 = 4.83 L
     lq <- fixed(log(0.0200)); label("Intercompartmental clearance Q for a 72-kg participant (L/h)") # Supplementary Table 1: Q = 0.0200 L/h
-    e_wt_cl_q <- fixed(0.8); label("Allometric exponent on (WT/72) for CL and Q (unitless)") # Supplementary Table 1 footnotes a and d
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent on (WT/72) for V1 and V2 (unitless)") # Supplementary Table 1 footnotes b and c
-    e_ada_titer_cl <- fixed(0.0487); label("Fractional increase in CL per unit natural log of the ADA titer (unitless)") # Supplementary Table 1: 'Effect of titer' = 0.0487
+    cov_wt_cl_q <- fixed(0.8); label("Allometric exponent on (WT/72) for CL and Q (unitless)") # Supplementary Table 1 footnotes a and d
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent on (WT/72) for V1 and V2 (unitless)") # Supplementary Table 1 footnotes b and c
+    cov_ada_titer_cl <- fixed(0.0487); label("Fractional increase in CL per unit natural log of the ADA titer (unitless)") # Supplementary Table 1: 'Effect of titer' = 0.0487
 
     # Amyloid plaque indirect-response model (Supplementary Table 2)
     lrbase <- log(101); label("Typical baseline amyloid plaque, Centiloid scale (unitless)") # Supplementary Table 2: 'Baseline amyloid plaque (Centiloids)' = 101 (95% CI 99.4, 103)
@@ -181,11 +181,11 @@ Gueorguieva_2025_donanemab_amyloid <- function() {
   model({
     # Donanemab PK driver (Supplementary Table 1 footnotes a-e)
     ada_titer_use <- max(ADA_TITER, 1)
-    ada_cl <- 1 + e_ada_titer_cl * log(ada_titer_use)
-    cl <- exp(lcl + etalcl) * (WT / 72)^e_wt_cl_q * ada_cl
-    vc <- exp(lvc + etalvc) * (WT / 72)^e_wt_vc_vp
-    vp <- exp(lvp + etalvp) * (WT / 72)^e_wt_vc_vp
-    q <- exp(lq) * (WT / 72)^e_wt_cl_q
+    ada_cl <- 1 + cov_ada_titer_cl * log(ada_titer_use)
+    cl <- exp(lcl + etalcl) * (WT / 72)^cov_wt_cl_q * ada_cl
+    vc <- exp(lvc + etalvc) * (WT / 72)^cov_wt_vc_vp
+    vp <- exp(lvp + etalvp) * (WT / 72)^cov_wt_vc_vp
+    q <- exp(lq) * (WT / 72)^cov_wt_cl_q
 
     kel <- cl / vc
     k12 <- q / vc

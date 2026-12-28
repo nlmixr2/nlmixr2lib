@@ -74,7 +74,7 @@ collects them in one place for review.
 | `lkel` (Ke) | `fixed(log(0.0060))` 1/min | Table 2, row 'Median', col 'Ke (min-1)' (mean 0.0066, SD 0.0025, range 0.0038-0.0116) |
 | `lk12` (Kcp) | `fixed(log(0.0053))` 1/min | Table 2, row 'Median', col 'Kcp (min-1)' (mean 0.0106, SD 0.0130, range 0.0007-0.0385) |
 | `lk21` (Kpc) | `fixed(log(0.0084))` 1/min | Table 2, row 'Median', col 'Kpc (min-1)' (mean 0.0116, SD 0.0121, range 0.0015-0.0394) |
-| `e_bsa_vc` | `fixed(1)` (unitless) | Table 2 reports Vc directly in L/m^2 (linear proportionality to BSA in m^2) |
+| `cov_bsa_vc` | `fixed(1)` (unitless) | Table 2 reports Vc directly in L/m^2 (linear proportionality to BSA in m^2) |
 | `propSd` | `fixed(0)` (fraction) | Methods p. 2319: ADAPT II MLE residual variance not reported (HPLC QA CV 4% intra-, 8% inter-assay) |
 | `d/dt(central)` | `-(kel + k12) * central + k21 * peripheral1` | Methods p. 2319; Results p. 2321; Table 2 (two-compartment open IV infusion model) |
 | `d/dt(peripheral1)` | `k12 * central - k21 * peripheral1` | Methods p. 2319; Results p. 2321; Table 2 |
@@ -292,7 +292,7 @@ params_pts <- data.frame(
   lkel = log(patients$Ke),
   lk12 = log(patients$Kcp),
   lk21 = log(patients$Kpc),
-  e_bsa_vc = rep(1, nrow(patients)),
+  cov_bsa_vc = rep(1, nrow(patients)),
   propSd = rep(0, nrow(patients))
 )
 
@@ -692,7 +692,7 @@ across 125, 150 and 200 mg/m^2 holds to three decimal places.
   `Kpc = 0.0084 1/min`) reproduce every Table 2 median macro-parameter within
   10%.
 - **Linear BSA scaling.** Table 2 tabulates `Vc` directly in `L/m^2` and
-  clearance in `mL/min/m^2`. Multiplying `vc` by `BSA^1` (`e_bsa_vc = fixed(1)`)
+  clearance in `mL/min/m^2`. Multiplying `vc` by `BSA^1` (`cov_bsa_vc = fixed(1)`)
   converts `vc` to `L` while leaving rate constants `kel`, `k12` and `k21`
   independent of BSA, so dosing in `mg` yields `Cc` in `mg/L = ug/mL`.
 - **Adaptive dosing equations not part of the ODE model.** Equations 1 and 2

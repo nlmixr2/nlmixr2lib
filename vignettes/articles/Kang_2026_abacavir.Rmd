@@ -62,12 +62,12 @@ the final-model equations.
 | `lka_pna0` (KAbase) | log(0.211) 1/h | Table 4 'KAbase' |
 | `lka_matspan` (KAmax) | log(0.702) 1/h | Table 4 'KAmax' |
 | `lka_pna_kdes` (KAtau) | log(0.104) 1/week | Table 4 'KAtau' |
-| `e_wt_cl` (CL/F and Q/F) | 0.859 | Table 4 'CL/F and Q/F ~ WT' |
-| `e_wt_vc` (Vc/F and Vp/F) | 1.29 | Table 4 'Vc/F and Vp/F ~ WT' |
+| `cov_wt_cl` (CL/F and Q/F) | 0.859 | Table 4 'CL/F and Q/F ~ WT' |
+| `cov_wt_vc` (Vc/F and Vp/F) | 1.29 | Table 4 'Vc/F and Vp/F ~ WT' |
 | `tmat50` (TM50) | 56.5 weeks, fixed | Table 4 'TM50', footnote b |
 | `hill_mat` (Hill) | 4.44, fixed | Table 4 'Hill', footnote b |
-| `e_arrow_tab_fdepot` | log(1.43) | Table 4 'F1 ~ FCT/DT ARROW PK Substudy Part 2' |
-| `e_arrow_sol_fdepot` | log(1.52) | Table 4 'F1 ~ Solution ARROW PK Substudy Part 2' |
+| `cov_arrow_tab_fdepot` | log(1.43) | Table 4 'F1 ~ FCT/DT ARROW PK Substudy Part 2' |
+| `cov_arrow_sol_fdepot` | log(1.52) | Table 4 'F1 ~ Solution ARROW PK Substudy Part 2' |
 | `etalcl`, `etalvc`, `etalq`, `etalvp` | 0.0923, 0.142, 0.174, 0.445 (variances) | Table 4 'Inter-individual variability' |
 | `etaiov_lcl_1` to `etaiov_lcl_3` | 0.0953 each (variance, shared) | Table 4 'IOV (OCC1/2/3) on CL/F' |
 | `propSd` | sqrt(0.146) = 0.382 | Table 4 'Proportional error' (variance) |

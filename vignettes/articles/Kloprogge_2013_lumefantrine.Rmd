@@ -46,8 +46,8 @@ Every parameter and equation traces back to the Kloprogge 2013 publication; the 
 | `lvp  = log(110)` (Vp/F, L)    | 110  | Table 2 (RSE 9.07%; 95% CI 91.7-131) |
 | `lmtt = log(4.09)` (MTT, h)    | 4.09 | Table 2 (RSE 5.22%; 95% CI 3.70-4.55) |
 | `lfdepot = fixed(log(1))` (F)  | 1 (fixed) | Table 2 'F One fixed' |
-| `e_preg_q       = -0.365`      | -0.365 | Table 2 'Pregnancy on Q' (RSE 14.3%; 95% CI -0.455 to -0.259) |
-| `e_bodytemp_mtt = +0.165`      | +0.165 per degC | Table 2 'Temperature on MTT' (RSE 44.1%; 95% CI 0.0328-0.329) |
+| `cov_preg_q       = -0.365`      | -0.365 | Table 2 'Pregnancy on Q' (RSE 14.3%; 95% CI -0.455 to -0.259) |
+| `cov_bodytemp_mtt = +0.165`      | +0.165 per degC | Table 2 'Temperature on MTT' (RSE 44.1%; 95% CI 0.0328-0.329) |
 | `etalcl     ~ 0.030165` (var, log-scale) | CV 17.5% | Table 2 IIV CL (RSE 20.6%); variance = log(0.175^2 + 1) |
 | `etalvp     ~ 0.045188`        | CV 21.5% | Table 2 IIV Vp (RSE 65.2%) |
 | `etalmtt    ~ 0.125712`        | CV 36.6% | Table 2 IIV MTT (RSE 32.0%) |

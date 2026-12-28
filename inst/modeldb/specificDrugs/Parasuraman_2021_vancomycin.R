@@ -94,8 +94,8 @@ Parasuraman_2021_vancomycin <- function() {
 
     # A priori size scaling (Methods 'NLME modelling': weight standardised to
     # 70 kg, allometric exponent 0.632); V linear in weight (Table 3 units L/70 kg).
-    e_wt_cl <- fixed(0.632); label("Allometric exponent on plasma CL (unitless)") # Methods 'NLME modelling': exponent 0.632
-    e_wt_vc <- fixed(1); label("Allometric exponent on plasma V (unitless)") # Table 3: V reported per 70 kg (linear)
+    cov_wt_cl <- fixed(0.632); label("Allometric exponent on plasma CL (unitless)") # Methods 'NLME modelling': exponent 0.632
+    cov_wt_vc <- fixed(1); label("Allometric exponent on plasma V (unitless)") # Table 3: V reported per 70 kg (linear)
 
     # A priori postmenstrual-age maturation of CL (Methods cite Germovsek 2016,
     # 2017). The paper does not print the constants; Germovsek 2017 Table 1
@@ -123,8 +123,8 @@ Parasuraman_2021_vancomycin <- function() {
     fmat <- PAGE^hill / (tmat50^hill + PAGE^hill)
 
     # 2. Individual parameters
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * fmat
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * fmat
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
     cl_csf <- exp(lcl_csf + etalcl_csf)
     v_csf <- exp(lv_csf + etalv_csf)
 

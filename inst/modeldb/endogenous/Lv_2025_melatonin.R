@@ -108,8 +108,8 @@ Lv_2025_melatonin <- function() {
     #             log-normal inflation cancels in the ratio), so the DSWPD
     #             typical Baseline is 3.21 * exp(-1.144) = 1.02 pg/mL.
     # ---------------------------------------------------------------------
-    e_dis_delayed_sleep_wake_phase_tacro <- 0.2136; label("Exponential effect of DSWPD on peak time T0 (unitless)") # Back-solved from Table 3 (04:02 vs 23:59); text 'approximately 4.06 h' delay
-    e_dis_delayed_sleep_wake_phase_rbase <- -1.144; label("Exponential effect of DSWPD on baseline melatonin (unitless)") # Back-solved from Table 3 means (1.14 vs 3.58 pg/mL)
+    cov_dis_delayed_sleep_wake_phase_tacro <- 0.2136; label("Exponential effect of DSWPD on peak time T0 (unitless)") # Back-solved from Table 3 (04:02 vs 23:59); text 'approximately 4.06 h' delay
+    cov_dis_delayed_sleep_wake_phase_rbase <- -1.144; label("Exponential effect of DSWPD on baseline melatonin (unitless)") # Back-solved from Table 3 means (1.14 vs 3.58 pg/mL)
 
     # ---------------------------------------------------------------------
     # Exponential interindividual variability (Eq 5), diagonal Omega.
@@ -136,13 +136,13 @@ Lv_2025_melatonin <- function() {
     surge_amp <- exp(lsurge_amp + etalsurge_amp)
     tacro <- exp(
       ltacro + etaltacro +
-        e_dis_delayed_sleep_wake_phase_tacro * DIS_DELAYED_SLEEP_WAKE_PHASE
+        cov_dis_delayed_sleep_wake_phase_tacro * DIS_DELAYED_SLEEP_WAKE_PHASE
     )
     surge_width <- exp(lsurge_width + etalsurge_width)
     kout <- exp(lkout + etalkout)
     baseline <- exp(
       lrbase + etalrbase +
-        e_dis_delayed_sleep_wake_phase_rbase * DIS_DELAYED_SLEEP_WAKE_PHASE
+        cov_dis_delayed_sleep_wake_phase_rbase * DIS_DELAYED_SLEEP_WAKE_PHASE
     )
 
     # Zero-order production tuned so that, with the surge off (Surge = 1),

@@ -120,7 +120,7 @@ Li_2025_modakafuspAlfa <- function() {
     # See the vignette Errata.
     lcl     <- log(0.0553 * 24); label("Linear clearance of unbound drug from the central compartment (L/day)")      # Li 2025 Table 2: CL = 0.0553 (%RSE 8.97), tabulated as "L/day" but in fact L/h; x24 for the day time base
     lvc     <- log(5.08)     ; label("Central volume of distribution for a 80.8 kg patient (L)")                     # Li 2025 Table 2: Vc coefficient for a typical 80.8 kg patient = 5.08 L (%RSE 6.44)
-    e_wt_vc <- 0.509         ; label("Power exponent on (WT/80.8) for the central volume (unitless)")                # Li 2025 Table 2: Vc-weight exponent = 0.509 (%RSE 30.4); Table 2 footnote b: TVVc (L) = 5.08 * (Weight/80.8)^0.509
+    cov_wt_vc <- 0.509         ; label("Power exponent on (WT/80.8) for the central volume (unitless)")                # Li 2025 Table 2: Vc-weight exponent = 0.509 (%RSE 30.4); Table 2 footnote b: TVVc (L) = 5.08 * (Weight/80.8)^0.509
     lq      <- log(0.137 * 24); label("Intercompartmental clearance (L/day)")                                        # Li 2025 Table 2: Q = 0.137 (%RSE 16.4), tabulated as "L/day" but in fact L/h; x24 for the day time base
     lvp     <- log(4.01)     ; label("Peripheral volume of distribution (L)")                                        # Li 2025 Table 2: Vp = 4.01 L (%RSE 16.7)
 
@@ -132,7 +132,7 @@ Li_2025_modakafuspAlfa <- function() {
     # independent of the target-mediated disposition captured by the
     # Michaelis-Menten arm). Li 2025 Table 2 and its footnotes c and d.
     lrtot_ada            <- log(1.35)  ; label("Total ADA target pool at a log3 ADA titer of 4, i.e. a reciprocal titer of 81 (nM)")  # Li 2025 Table 2: Rtot,ADA coefficient for ADA titer of 81 = 1.35 nM (%RSE 118)
-    e_ada_titer_rtot_ada <- 0.412      ; label("Power exponent on (titer/81) for the total ADA pool (unitless)")                      # Li 2025 Table 2: Rtot,ADA-Titer power = 0.412 (%RSE 4.29). Table 2 footnote c prints the exponent as 4.12, which is a decimal-point error: the typical-value line of Figure S5 runs from 1.35 nM at log3 titer 4 to about 79 nM at log3 titer 13, which is 1.35*(3^9)^0.412 = 79.3 and rules 4.12 out by many orders of magnitude. The source NONMEM stream also hardcodes 0.412.
+    cov_ada_titer_rtot_ada <- 0.412      ; label("Power exponent on (titer/81) for the total ADA pool (unitless)")                      # Li 2025 Table 2: Rtot,ADA-Titer power = 0.412 (%RSE 4.29). Table 2 footnote c prints the exponent as 4.12, which is a decimal-point error: the typical-value line of Figure S5 runs from 1.35 nM at log3 titer 4 to about 79 nM at log3 titer 13, which is 1.35*(3^9)^0.412 = 79.3 and rules 4.12 out by many orders of magnitude. The source NONMEM stream also hardcodes 0.412.
     lkon_ada             <- fixed(log(3.6 * 24))    ; label("ADA association rate constant (1/(nM*day))")                            # Li 2025 Table 2: kon,ADA = 3.6 1/(nM*h), literature value from Chen 2016 (reference 14); x24 for the day time base
     lkoff_ada_max        <- fixed(log(3600 * 24))   ; label("ADA dissociation rate constant at the reference log3 titer of 4 (1/day)")  # Li 2025 Table 2: koff,ADA,max = 3600 1/h, literature value from Chen 2016 (reference 14); x24 for the day time base
     lkoff_ada_min        <- fixed(log(0.036 * 24))  ; label("ADA dissociation rate constant as the ADA titer approaches infinity (1/day)")  # Li 2025 Table 2: koff,ADA,min = 0.036 1/h, literature value from Chen 2016 (reference 14); x24 for the day time base
@@ -169,7 +169,7 @@ Li_2025_modakafuspAlfa <- function() {
 
     # ---- Individual disposition parameters.
     cl      <- exp(lcl + etalcl)
-    vc      <- exp(lvc + etalvc) * (WT / 80.8)^e_wt_vc
+    vc      <- exp(lvc + etalvc) * (WT / 80.8)^cov_wt_vc
     q       <- exp(lq + etalq)
     vp      <- exp(lvp + etalvp)
     vmax    <- exp(lvmax + etalvmax)
@@ -192,7 +192,7 @@ Li_2025_modakafuspAlfa <- function() {
     #   TVRtot,ADA (nM) = 1.35 * (Titer/81)^0.412
     # written here on the log3 titer that the data actually carry, so that
     # (3^ADA_TITER)/81 is the reciprocal-titer ratio the footnote uses.
-    rtot_ada   <- adaOn * exp(lrtot_ada + etalrtot_ada) * (3^ADA_TITER / 81)^e_ada_titer_rtot_ada
+    rtot_ada   <- adaOn * exp(lrtot_ada + etalrtot_ada) * (3^ADA_TITER / 81)^cov_ada_titer_rtot_ada
 
     # Titer-dependent dissociation rate constant, Table 2 footnote d:
     #   koff,ADA (1/h) = 3.6 * exp(ln(0.01) - ln(0.01/1000) * exp(-kdec*(log3(Titer)-4)))

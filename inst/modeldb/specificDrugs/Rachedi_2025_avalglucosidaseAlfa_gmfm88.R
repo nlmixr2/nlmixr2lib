@@ -129,33 +129,33 @@ Rachedi_2025_avalglucosidaseAlfa_gmfm88 <- function() {
     # IOPD (Table 2)
     int_iopd <- 2.24
     label("IOPD intercept of the GMFM-88 change; percentage points (%)") # Table 2 'Intercept' = 2.24
-    e_score_gmfm88_int_iopd <- -0.02
+    cov_score_gmfm88_int_iopd <- -0.02
     label("IOPD effect of baseline GMFM-88 minus median; points per point (unitless)") # Table 2 'GMFM-88 total percent score at baseline' = -0.02
-    e_urinary_hexose_tetrasaccharide_base_int_iopd <- -2.30
+    cov_urinary_hexose_tetrasaccharide_base_int_iopd <- -2.30
     label("IOPD effect of log baseline uHex4 minus log median (unitless)") # Table 2 'uHex4 (mmol/mol) at baseline (log)' = -2.30
-    e_age_diagnosis_int_iopd <- 1.55
+    cov_age_diagnosis_int_iopd <- 1.55
     label("IOPD effect of log age at diagnosis minus log median (unitless)") # Table 2 'Age at diagnosis in years (log)' = 1.55
-    e_t_prior_alglucosidase_alfa_int_iopd <- -0.39
+    cov_t_prior_alglucosidase_alfa_int_iopd <- -0.39
     label("IOPD effect of prior alglucosidase alfa duration minus median (1/year)") # Table 2 'Duration of previous ALGLU experience in years' = -0.39
-    e_sexf_int_iopd <- 2.56
+    cov_sexf_int_iopd <- 2.56
     label("IOPD effect of female sex (unitless)") # Table 2 'Gender (female vs. male)' = 2.56
     lmax_iopd <- 0.90
     label("IOPD log asymptote of the uHex4-driven GMFM-88 improvement; max0 (unitless)") # Table 2 'Max0 (log)' = 0.90
-    e_t_prior_alglucosidase_alfa_max_iopd <- -0.55
+    cov_t_prior_alglucosidase_alfa_max_iopd <- -0.55
     label("IOPD effect of prior alglucosidase alfa duration on log asymptote (1/year)") # Table 2 'Max [Duration of previous ALGLU experience in years]' = -0.55
 
     # LOPD (Table S3)
     int_lopd <- -0.78
     label("LOPD intercept of the GMFM-88 change; percentage points (%)") # Table S3 'Intercept' = -0.78
-    e_score_gmfm88_int_lopd <- -0.00
+    cov_score_gmfm88_int_lopd <- -0.00
     label("LOPD effect of baseline GMFM-88 minus median; points per point (unitless)") # Table S3 'GMFM total percent score at baseline' = -0.00
-    e_urinary_hexose_tetrasaccharide_base_int_lopd <- 0.69
+    cov_urinary_hexose_tetrasaccharide_base_int_lopd <- 0.69
     label("LOPD effect of log baseline uHex4 minus log median (unitless)") # Table S3 'uHex4 (mmol/mol) at baseline (log)' = 0.69
-    e_age_diagnosis_int_lopd <- -3.37
+    cov_age_diagnosis_int_lopd <- -3.37
     label("LOPD effect of log age at diagnosis minus log median (unitless)") # Table S3 'Age at diagnosis in years (log)' = -3.37
-    e_cpk_int_lopd <- -0.97
+    cov_cpk_int_lopd <- -0.97
     label("LOPD effect of log baseline creatine kinase minus log median (unitless)") # Table S3 'Creatine kinase (IU/L) at baseline (log)' = -0.97
-    e_creat_int_lopd <- -4.23
+    cov_creat_int_lopd <- -4.23
     label("LOPD effect of log baseline creatinine minus log median (unitless)") # Table S3 'Creatinine (umol/L) at baseline (log)' = -4.23
     lmax_lopd <- 2.40
     label("LOPD log asymptote of the uHex4-driven GMFM-88 improvement; max0 (unitless)") # Table S3 'Max0 (log)' = 2.40
@@ -167,19 +167,19 @@ Rachedi_2025_avalglucosidaseAlfa_gmfm88 <- function() {
     rate_uhex4 <- exp(lrate + etalrate)
     if (DIS_INFANTILE_ONSET_POMPE == 1) {
       shift <- int_iopd +
-        e_score_gmfm88_int_iopd * (SCORE_GMFM88 - 67.74) +
-        e_urinary_hexose_tetrasaccharide_base_int_iopd * (log(URINARY_HEXOSE_TETRASACCHARIDE_BASE) - log(53.81)) +
-        e_age_diagnosis_int_iopd * (log(AGE_DIAGNOSIS) - log(0.26)) +
-        e_t_prior_alglucosidase_alfa_int_iopd * (T_PRIOR_ALGLUCOSIDASE_ALFA - 7) +
-        e_sexf_int_iopd * SEXF
-      gmfmmax <- exp(lmax_iopd + e_t_prior_alglucosidase_alfa_max_iopd * (T_PRIOR_ALGLUCOSIDASE_ALFA - 7))
+        cov_score_gmfm88_int_iopd * (SCORE_GMFM88 - 67.74) +
+        cov_urinary_hexose_tetrasaccharide_base_int_iopd * (log(URINARY_HEXOSE_TETRASACCHARIDE_BASE) - log(53.81)) +
+        cov_age_diagnosis_int_iopd * (log(AGE_DIAGNOSIS) - log(0.26)) +
+        cov_t_prior_alglucosidase_alfa_int_iopd * (T_PRIOR_ALGLUCOSIDASE_ALFA - 7) +
+        cov_sexf_int_iopd * SEXF
+      gmfmmax <- exp(lmax_iopd + cov_t_prior_alglucosidase_alfa_max_iopd * (T_PRIOR_ALGLUCOSIDASE_ALFA - 7))
     } else {
       shift <- int_lopd +
-        e_score_gmfm88_int_lopd * (SCORE_GMFM88 - 84.67) +
-        e_urinary_hexose_tetrasaccharide_base_int_lopd * (log(URINARY_HEXOSE_TETRASACCHARIDE_BASE) - log(8.03)) +
-        e_age_diagnosis_int_lopd * (log(AGE_DIAGNOSIS) - log(46.63)) +
-        e_cpk_int_lopd * (log(CPK) - log(550)) +
-        e_creat_int_lopd * (log(CREAT) - log(52))
+        cov_score_gmfm88_int_lopd * (SCORE_GMFM88 - 84.67) +
+        cov_urinary_hexose_tetrasaccharide_base_int_lopd * (log(URINARY_HEXOSE_TETRASACCHARIDE_BASE) - log(8.03)) +
+        cov_age_diagnosis_int_lopd * (log(AGE_DIAGNOSIS) - log(46.63)) +
+        cov_cpk_int_lopd * (log(CPK) - log(550)) +
+        cov_creat_int_lopd * (log(CREAT) - log(52))
       gmfmmax <- exp(lmax_lopd)
     }
     # -%dUHex4 * 0.01 = -URINARY_HEXOSE_TETRASACCHARIDE_REL: positive when uHex4 falls below baseline

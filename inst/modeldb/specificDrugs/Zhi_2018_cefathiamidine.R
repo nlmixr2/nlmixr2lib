@@ -58,8 +58,8 @@ Zhi_2018_cefathiamidine <- function() {
     # CL and Q, and 1 for V1 and V2") -- the standard Anderson-Holford
     # paediatric size-scaling choice; no RSE/CI reported, consistent with
     # values held fixed during estimation.
-    e_wt_cl_q  <- fixed(0.75); label("Allometric (WT) exponent on CL and Q (unitless)")  # Zhi 2018 Results, covariate analysis paragraph
-    e_wt_vc_vp <- fixed(1.00); label("Allometric (WT) exponent on V1 and V2 (unitless)")  # Zhi 2018 Results, covariate analysis paragraph
+    cov_wt_cl_q  <- fixed(0.75); label("Allometric (WT) exponent on CL and Q (unitless)")  # Zhi 2018 Results, covariate analysis paragraph
+    cov_wt_vc_vp <- fixed(1.00); label("Allometric (WT) exponent on V1 and V2 (unitless)")  # Zhi 2018 Results, covariate analysis paragraph
 
     # Inter-individual variability. Zhi 2018 reports IIV only for CL and
     # V2 ("interindividual variability ... was then estimated for CL and
@@ -83,10 +83,10 @@ Zhi_2018_cefathiamidine <- function() {
   model({
     # Individual PK parameters: allometric scaling on body weight with
     # reference 17.75 kg (Zhi 2018 Table 2 formulae and Note).
-    cl <- exp(lcl + etalcl) * (WT / 17.75)^e_wt_cl_q
-    vc <- exp(lvc)          * (WT / 17.75)^e_wt_vc_vp
-    q  <- exp(lq)           * (WT / 17.75)^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * (WT / 17.75)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 17.75)^cov_wt_cl_q
+    vc <- exp(lvc)          * (WT / 17.75)^cov_wt_vc_vp
+    q  <- exp(lq)           * (WT / 17.75)^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * (WT / 17.75)^cov_wt_vc_vp
 
     kel <- cl / vc
     k12 <- q  / vc

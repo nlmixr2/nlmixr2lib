@@ -58,17 +58,17 @@ collects them.
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | `lktr` (transit rate constant ktr) | 5.08 1/h | Table 3 |
-| `e_prior_gast_partial_ktr` | 1.46 | Table 3 |
-| `e_prior_gast_total_ktr` | 3.14 | Table 3 |
+| `cov_prior_gast_partial_ktr` | 1.46 | Table 3 |
+| `cov_prior_gast_total_ktr` | 3.14 | Table 3 |
 | `lcl`, `lvc`, `lq`, `lvp` (capecitabine) | 337 L/h, 207 L, 15.8 L/h, 31.4 L | Table 3 |
 | `lcl_dfcr`, `lvc_dfcr`, `lq_dfcr`, `lvp_dfcr` | 148 L/h, 20.5 L, 94.1 L/h, 39 L | Table 3 |
 | `lvc_dfur`, `lvc_5fu` | fixed 1 L | Results, "Metabolite population PK modeling" (volumes not estimable, only rate constants estimated) |
 | `lk_5fu_form` (k dFUR>5-FU) | 129 1/h | Table 3 |
 | `lk_fbal_form` (k 5-FU>FBAL) | 777 1/h | Table 3 |
-| `e_snp_dpyd_rs3918290_k_fbal_form` | 0.785 | Table 3 |
+| `cov_snp_dpyd_rs3918290_k_fbal_form` | 0.785 | Table 3 |
 | `lcl_fbal`, `lvc_fbal`, `lq_fbal`, `lvp_fbal` | 36.7 L/h, 84.7 L, 11.7 L/h, 39 L | Table 3 |
-| `e_age_cl_fbal` | -0.97, (AGE/57.5) | Table 3; Methods Eq. 3; Table 2 mean age |
-| `e_sexf_cl_fbal` | 0.757 | Table 3 |
+| `cov_age_cl_fbal` | -0.97, (AGE/57.5) | Table 3; Methods Eq. 3; Table 2 mean age |
+| `cov_sexf_cl_fbal` | 0.757 | Table 3 |
 | `etalktr` | 60.7% CV | Table 3 BSV |
 | `etalcl`, `etalvc` block | 57.5%, 132.1% CV, r = 0.53 | Table 3 BSV and correlations |
 | `etalcl_dfcr` | 47.1% CV | Table 3 BSV |

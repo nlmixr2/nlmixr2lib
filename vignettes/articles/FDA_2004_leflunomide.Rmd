@@ -73,8 +73,8 @@ daily or 20 mg daily. Study 1037 used BSA-scaled loading and maintenance doses
 | CL/F at 40 kg (`lcl`) | 0.02 L/h | Table 1, theta1 (PDF p. 166); Table 3 row '1037+3503' (PDF p. 169) |
 | V/F at 40 kg (`lvc`) | 5.8 L | Table 1, theta2 |
 | ka (`lka`) | 1.13 1/h | Table 1, theta3 |
-| WT exponent on CL/F (`e_wt_cl`) | 0.43 | Table 1, theta4 |
-| WT exponent on V/F (`e_wt_vc`) | 0.769 | Table 1, theta5 |
+| WT exponent on CL/F (`cov_wt_cl`) | 0.43 | Table 1, theta4 |
+| WT exponent on V/F (`cov_wt_vc`) | 0.769 | Table 1, theta5 |
 | Covariate form | P = theta * (WT/40)^exponent | Table 1; Table 3 footnote b |
 | IIV CL/F (`etalcl`) | 50.4% CV -> 0.254 | Table 1 |
 | IIV V/F (`etalvc`) | 18.6% CV -> 0.0346 | Table 1 |
@@ -91,8 +91,8 @@ typical 40 kg patient (review p. 17).
 ```{r typical-checks}
 mod <- readModelDb("FDA_2004_leflunomide_jra")
 ini_vals <- rxode2::rxode(mod)$theta
-cl_wt <- function(wt) exp(ini_vals[["lcl"]]) * (wt / 40)^ini_vals[["e_wt_cl"]]
-vc_wt <- function(wt) exp(ini_vals[["lvc"]]) * (wt / 40)^ini_vals[["e_wt_vc"]]
+cl_wt <- function(wt) exp(ini_vals[["lcl"]]) * (wt / 40)^ini_vals[["cov_wt_cl"]]
+vc_wt <- function(wt) exp(ini_vals[["lvc"]]) * (wt / 40)^ini_vals[["cov_wt_vc"]]
 
 typical <- data.frame(WT = c(15, 30, 40, 60, 70)) |>
   mutate(

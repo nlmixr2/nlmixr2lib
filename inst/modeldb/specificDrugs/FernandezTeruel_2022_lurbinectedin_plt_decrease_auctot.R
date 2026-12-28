@@ -94,15 +94,15 @@ FernandezTeruel_2022_lurbinectedin_plt_decrease_auctot <- function() {
   ini({
     logite0 <- -3.96
     label("Logit of the grade >= 3 thrombocytopenia probability at zero exposure and reference covariates (unitless)") # Table 1 AUCtot model 'Baseline' = -3.96 (RSE 10.1%)
-    e_auc_logit <- 0.00136
+    cov_auc_logit <- 0.00136
     label("Logit slope per ug*h/L of total AUC (1/(ug*h/L))") # Table 1 AUCtot model 'SlopeAUCu (ug*h/L)' = 0.00136 (RSE 34.2%); the row label repeats 'AUCu' but the unit and model heading are AUCtot
-    e_plt_logit <- -0.00635
+    cov_plt_logit <- -0.00635
     label("Logit slope per 10^9/L of baseline platelets above 243 (1/(10^9/L))") # Table 1 AUCtot model 'SlopePlatelets' = -0.00635 (RSE 45.5%)
-    e_bsa_logit <- -2.31
+    cov_bsa_logit <- -2.31
     label("Logit slope per m^2 of BSA above 1.75 (1/m^2)") # Table 1 AUCtot model 'SlopeBSA' = -2.31 (RSE 32.9%)
-    e_alb_logit <- -1.23
+    cov_alb_logit <- -1.23
     label("Logit slope per g/dL of baseline albumin above 4.0 (1/(g/dL))") # Table 1 AUCtot model 'SlopeAlbumin' = -1.23 (RSE 35.8%)
-    e_aag_logit <- -0.00911
+    cov_aag_logit <- -0.00911
     label("Logit slope per mg/dL of baseline AAG above 121 (1/(mg/dL))") # Table 1 AUCtot model 'SlopeAAG' = -0.00911 (RSE 45.5%); centring value assumed, see vignette
 
     addSd_prob_plt_decrease <- fixed(0.001)
@@ -112,9 +112,9 @@ FernandezTeruel_2022_lurbinectedin_plt_decrease_auctot <- function() {
   model({
     alb_gdl <- ALB * 0.1 # canonical g/L -> g/dL used in Eq. 9
     aag_mgdl <- AAG * 100 # canonical g/L -> mg/dL used in Table 1
-    logit_plt_decrease <- logite0 + e_auc_logit * AUC_LURBINECTEDIN +
-      e_plt_logit * (PLT - 243) + e_bsa_logit * (BSA - 1.75) +
-      e_alb_logit * (alb_gdl - 4.0) + e_aag_logit * (aag_mgdl - 121)
+    logit_plt_decrease <- logite0 + cov_auc_logit * AUC_LURBINECTEDIN +
+      cov_plt_logit * (PLT - 243) + cov_bsa_logit * (BSA - 1.75) +
+      cov_alb_logit * (alb_gdl - 4.0) + cov_aag_logit * (aag_mgdl - 121)
     prob_plt_decrease <- expit(logit_plt_decrease)
     prob_plt_decrease ~ add(addSd_prob_plt_decrease)
   })

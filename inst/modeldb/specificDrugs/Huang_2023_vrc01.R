@@ -89,7 +89,7 @@ Huang_2023_vrc01 <- function() {
     # Monolix categorical covariate on the log scale:
     # log(CL) = log(CLpop) + beta * PrEP, i.e. CL is exp(0.02) = 1.02-fold higher
     # at visits with PrEP (Results: '1.02 (95% CI: 1.02, 1.03) fold higher').
-    e_conmed_tenofovir_disoproxil_cl <- 0.02; label("PrEP (FTC/TDF) effect on log(CL) (unitless)") # Suppl. Table 6 'PrEP effect on Ln(CL) (PrEP vs. non-PrEP)' 0.02 (0.02, 0.03), RSE 12.90%
+    cov_conmed_tenofovir_disoproxil_cl <- 0.02; label("PrEP (FTC/TDF) effect on log(CL) (unitless)") # Suppl. Table 6 'PrEP effect on Ln(CL) (PrEP vs. non-PrEP)' 0.02 (0.02, 0.03), RSE 12.90%
 
     # Monolix reports omega as the SD of the log-normal random effect; the
     # variance is omega^2. IIV on CL and Vp only (Methods).
@@ -100,7 +100,7 @@ Huang_2023_vrc01 <- function() {
     propSd <- 0.24; label("Proportional residual error (fraction)") # Suppl. Table 6 'Proportional error' 0.24 (0.23, 0.26), RSE 2.40%
   })
   model({
-    cl <- exp(lcl + etalcl + e_conmed_tenofovir_disoproxil_cl * CONMED_TENOFOVIR_DISOPROXIL)
+    cl <- exp(lcl + etalcl + cov_conmed_tenofovir_disoproxil_cl * CONMED_TENOFOVIR_DISOPROXIL)
     vc <- exp(lvc)
     q <- exp(lq)
     vp <- exp(lvp + etalvp)

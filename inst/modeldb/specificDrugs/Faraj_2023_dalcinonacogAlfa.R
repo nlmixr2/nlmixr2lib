@@ -66,8 +66,8 @@ Faraj_2023_dalcinonacogAlfa <- function() {
 
     # Allometric exponents fixed at 0.75 (clearances) and 1 (volumes)
     # (Faraj 2023 Methods 'Model Building'; supplement NONMEM $PK).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL and Q (unitless)") # Faraj 2023 Methods: fixed exponent 0.75 for clearance terms
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vc and Vp (unitless)") # Faraj 2023 Methods: fixed exponent 1 for volume terms
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL and Q (unitless)") # Faraj 2023 Methods: fixed exponent 0.75 for clearance terms
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vc and Vp (unitless)") # Faraj 2023 Methods: fixed exponent 1 for volume terms
 
     # Inter-individual variability, reported as %CV (Faraj 2023 Table 1
     # footnote a) and converted to log-normal variances with
@@ -84,10 +84,10 @@ Faraj_2023_dalcinonacogAlfa <- function() {
   model({
     # Individual parameters (supplement NONMEM $PK). IIV on CL, BASE and ka
     # only; Vc, Q and Vp carry no random effect.
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
-    q <- exp(lq) * (WT / 70)^e_wt_cl
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
+    q <- exp(lq) * (WT / 70)^cov_wt_cl
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc
     ka <- exp(lka + etalka)
     rbase <- exp(lrbase + etalrbase)
 

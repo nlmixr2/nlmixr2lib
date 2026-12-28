@@ -202,8 +202,8 @@ ui <- rxode2::rxode2(readModelDb("Mainou_2026_shiv_rebound_qsp"))
 tv <- th(ui)
 
 derive <- function(rb) {
-  pt0 <- 10^(tv[["log10pt0"]] + tv[["e_viral_rebound_log10pt0"]] * rb)
-  beta <- 10^(tv[["log10beta"]] + tv[["e_viral_rebound_log10beta"]] * rb)
+  pt0 <- 10^(tv[["log10pt0"]] + tv[["cov_viral_rebound_log10pt0"]] * rb)
+  beta <- 10^(tv[["log10beta"]] + tv[["cov_viral_rebound_log10beta"]] * rb)
   c <- exp(tv[["lkel_virus"]])
   delta <- exp(tv[["ldelta"]])
   data.frame(

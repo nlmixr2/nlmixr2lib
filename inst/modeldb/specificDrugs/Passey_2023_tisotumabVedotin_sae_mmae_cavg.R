@@ -44,7 +44,7 @@ Passey_2023_tisotumabVedotin_sae_mmae_cavg <- function() {
 
   ini({
     logit_ref <- -0.760; label("Logit of the probability of any SAE at CAV = 0 ng/mL (unitless)") # digitised from Figure S1Gc (fitted curve; not printed)
-    e_cav_logit <- 0.207; label("Log-odds of any SAE per ng/mL increase in MMAE CavgLast (1/(ng/mL))") # digitised from Figure S1Gc (fitted curve; not printed); panel title p = 0.008
+    cov_cav_logit <- 0.207; label("Log-odds of any SAE per ng/mL increase in MMAE CavgLast (1/(ng/mL))") # digitised from Figure S1Gc (fitted curve; not printed); panel title p = 0.008
 
     # The source is a Bernoulli-likelihood logistic regression with no
     # random effect and no residual error; the placeholder below exists only
@@ -55,7 +55,7 @@ Passey_2023_tisotumabVedotin_sae_mmae_cavg <- function() {
   model({
     # Linear predictor, linear and uncentred in the exposure metric
     # (Passey 2023 supplementary code: glm(y ~ x, family = binomial)).
-    logit_sae <- logit_ref + e_cav_logit * CAV
+    logit_sae <- logit_ref + cov_cav_logit * CAV
     prob_sae <- expit(logit_sae)
     prob_sae ~ add(addSd_prob_sae)
   })

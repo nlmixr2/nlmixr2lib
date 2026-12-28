@@ -63,8 +63,8 @@ residual percentage is the square root of the corresponding `$OMEGA` or
 | `lvc` (V/F at TP 65 g/L) | log(1410) L | Table 2; Eq. 9; `$THETA` TVV |
 | `lka` | fixed(log(0.502)) 1/h | Table 2 (FIX, from Chen 2017) |
 | `ltlag` | fixed(log(0.346)) h | Table 2 (FIX, from Chen 2017); `ALAG1` |
-| `e_cyp3a5_expr_cl` | 2.05 | Table 2; Eq. 8; `$THETA` CYP3A5's effect on CL |
-| `e_tpro_vc` | -0.0817 per g/L | Table 2; Eq. 9; `VTP = EXP(THETA(6)*(TP-65))` |
+| `cov_cyp3a5_expr_cl` | 2.05 | Table 2; Eq. 8; `$THETA` CYP3A5's effect on CL |
+| `cov_tpro_vc` | -0.0817 per g/L | Table 2; Eq. 9; `VTP = EXP(THETA(6)*(TP-65))` |
 | `etalcl`, `etalvc` | 0.233, 0.561 | `$OMEGA`; Table 2 IIV 48.3%, 74.9% |
 | `propSd` | sqrt(0.0718) | `$SIGMA`; Table 2 proportional error 26.8% (additive `$SIGMA` 0 FIX omitted) |
 | `lrbase` (TS0, Osserman I) | log(4.08) | Table 2; Eq. 10; `$THETA(1)` |

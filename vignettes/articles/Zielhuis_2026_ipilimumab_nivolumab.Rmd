@@ -90,16 +90,16 @@ available programmatically via `readModelDb("Zielhuis_2026_ipilimumab_nivolumab"
 | CL(t) = CL0 exp(Emax t^H / (T50^H + t^H)) | -- | Supplementary File 3 `$PK` (`IPI_CL_TIME`, `NIVO_CL_TIME`) |
 | `cl_time_max_ipilimumab`, `lcl_t50_ipilimumab`, `cl_time_hill_ipilimumab` | -0.0644, log(2540 h), 7.43 (fixed) | Supplementary File 3 THETA(16)-(18) |
 | `cl_time_max_nivolumab`, `lcl_t50_nivolumab`, `cl_time_hill_nivolumab` | -0.240, log(2200 h), 2.77 (fixed) | Supplementary File 3 THETA(28)-(30) |
-| `e_ecog_cl_time_max_nivolumab` | -0.138 (fixed) | Supplementary File 3 THETA(32) |
-| `e_wt_cl_ipilimumab`, `e_wt_vc_ipilimumab` | 0.694, 0.600 (fixed; reference 80 kg) | Supplementary File 3 THETA(13), THETA(14) |
-| `e_logldh_cl_ipilimumab` | 0.703 on log(LDH)/log(217) (fixed) | Supplementary File 3 THETA(15) |
-| `e_line_cl_ipilimumab` | -0.0949 (fixed) | Supplementary File 3 THETA(19) |
-| `e_wt_cl_nivolumab`, `e_wt_vc_nivolumab` | 0.530, 0.534 (fixed; reference 80 kg) | Supplementary File 3 THETA(20), THETA(26) |
-| `e_egfr_cl_nivolumab` | 0.202 on (eGFR/90) (fixed) | Supplementary File 3 THETA(21) |
-| `e_sexf_cl_nivolumab`, `e_sexf_vc_nivolumab` | -0.181, -0.161 (fixed) | Supplementary File 3 THETA(22), THETA(27) |
-| `e_ecog_cl_nivolumab` | 0.181 (fixed) | Supplementary File 3 THETA(23) |
-| `e_black_cl_nivolumab`, `e_asian_cl_nivolumab` | 0.0374, -0.0354 (fixed) | Supplementary File 3 THETA(24), THETA(25) |
-| `e_chemo_cl_nivolumab` | -0.104 (fixed) | Supplementary File 3 THETA(31) |
+| `cov_ecog_cl_time_max_nivolumab` | -0.138 (fixed) | Supplementary File 3 THETA(32) |
+| `cov_wt_cl_ipilimumab`, `cov_wt_vc_ipilimumab` | 0.694, 0.600 (fixed; reference 80 kg) | Supplementary File 3 THETA(13), THETA(14) |
+| `cov_logldh_cl_ipilimumab` | 0.703 on log(LDH)/log(217) (fixed) | Supplementary File 3 THETA(15) |
+| `cov_line_cl_ipilimumab` | -0.0949 (fixed) | Supplementary File 3 THETA(19) |
+| `cov_wt_cl_nivolumab`, `cov_wt_vc_nivolumab` | 0.530, 0.534 (fixed; reference 80 kg) | Supplementary File 3 THETA(20), THETA(26) |
+| `cov_egfr_cl_nivolumab` | 0.202 on (eGFR/90) (fixed) | Supplementary File 3 THETA(21) |
+| `cov_sexf_cl_nivolumab`, `cov_sexf_vc_nivolumab` | -0.181, -0.161 (fixed) | Supplementary File 3 THETA(22), THETA(27) |
+| `cov_ecog_cl_nivolumab` | 0.181 (fixed) | Supplementary File 3 THETA(23) |
+| `cov_black_cl_nivolumab`, `cov_asian_cl_nivolumab` | 0.0374, -0.0354 (fixed) | Supplementary File 3 THETA(24), THETA(25) |
+| `cov_chemo_cl_nivolumab` | -0.104 (fixed) | Supplementary File 3 THETA(31) |
 | IIV CL / V1, ipilimumab | 29.8% / 39.0%, covariance 0.0400 | Table 2 |
 | IIV CL / V1, nivolumab | 29.9% / 50.0%, covariance 0.0432 | Table 2 |
 | Correlation of the two CL etas | 0.57 | Table 2 |
@@ -116,7 +116,7 @@ available programmatically via `readModelDb("Zielhuis_2026_ipilimumab_nivolumab"
 | SF | 1 (not retained) | Results; Supplementary File 3 THETA(3) `1 FIX` |
 | logit = B0 + B1 * COMBVAR, P = expit(logit) | -- | Equations 2 and 3 |
 | `logite0` (B0) | -2.84 | Table 3 |
-| `e_combvar_pathologic_response` (B1) | 1.44 | Table 3 |
+| `cov_combvar_pathologic_response` (B1) | 1.44 | Table 3 |
 | Median total ipilimumab AUC | 33500 mg*h/L | digitised by the maintainers from Figure 3C |
 | Median nivolumab CL0 | 0.0140 L/h | digitised by the maintainers from Figure 2 |
 

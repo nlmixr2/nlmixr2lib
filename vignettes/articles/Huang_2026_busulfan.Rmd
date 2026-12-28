@@ -82,11 +82,11 @@ table collects them, together with the equations in `model()`.
 | `lvc` (V_STD) | log(46.4 L) | Table 1 |
 | `ffat_cl` (Ffat_CL) | 1.08 | Table 1 |
 | `ffat_v` (Ffat_V) | 0.653 | Table 1 |
-| `e_nfm_cl` | 0.75, fixed | Supplementary Equation S3 |
-| `e_nfm_vc` | 1, fixed | Supplementary Equation S4 |
+| `cov_nfm_cl` | 0.75, fixed | Supplementary Equation S3 |
+| `cov_nfm_vc` | 1, fixed | Supplementary Equation S4 |
 | `tm50_mat` (TM50) | 41.6 weeks | Table 1 |
 | `hill_mat` (HILL) | 3.42 | Table 1 |
-| `e_gsta1_slow_cl` (FGSTA1_CL) | 0.865 | Table 1; Results "13.5% lower" |
+| `cov_gsta1_slow_cl` (FGSTA1_CL) | 0.865 | Table 1; Results "13.5% lower" |
 | `etalcl` (BSV_CL) | 0.336^2 | Table 1; Results "33.6%" |
 | `etalvc` (BSV_V) | 0.252^2 | Table 1; Results "25.2%" |
 | `etaiov_cl_1..4` (BOV_CL) | 0.112^2 | Table 1; Results "11.2%" |

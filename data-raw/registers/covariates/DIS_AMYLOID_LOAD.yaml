@@ -12,7 +12,7 @@ description: 'Ordinal whole-body amyloid load score in patients with systemic am
 reference_category: 0 (no amyloid). Sahota 2015 Eq. 2 also treats category 1 as part
   of the reference for the V4 effect (categories 0 and 1 share a V4 multiplier of
   1); only categories 2 and 3 carry a non-zero effect via the cumulative parameters
-  `e_amload2_vp_sap` and `e_amload2_vp_sap + e_amload3_vp_sap` respectively.
+  `cov_amload2_vp_sap` and `cov_amload2_vp_sap + cov_amload3_vp_sap` respectively.
 source_aliases:
 - alias: AMLOAD
   note: '`AMLOAD` -- prior canonical name (pre-2026-06-19 DIS_ prefix standardization)

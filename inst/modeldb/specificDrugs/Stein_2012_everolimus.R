@@ -68,9 +68,9 @@ Stein_2012_everolimus <- function() {
     label("First-order tumour shrinkage rate E10 at everolimus 10 mg/day, median baseline SLD (1/day)") # Table 2: Drug effect of 10 mg, E10 = 3.9 +/- 0.5 (10^-3/day)
     kkill_5mg <- 0.0023
     label("First-order tumour shrinkage rate E5 at everolimus 5 mg/day, median baseline SLD (1/day)") # Table 2: Drug effect of 5 mg, E5 = 2.3 +/- 0.5 (10^-3/day)
-    e_tumsld_slope_placebo <- 0.4
+    cov_tumsld_slope_placebo <- 0.4
     label("Power exponent of baseline SLD / 14.4 cm on the placebo growth rate, theta1 (unitless)") # Table 2: theta1 = 0.4 +/- 0.2
-    e_tumsld_kkill <- -0.7
+    cov_tumsld_kkill <- -0.7
     label("Power exponent of baseline SLD / 14.4 cm on E10 and E5, theta2 (unitless)") # Table 2: theta2 = -0.7 +/- 0.2
 
     # Inter-subject variability: additive, normally distributed (Equation 1,
@@ -96,9 +96,9 @@ Stein_2012_everolimus <- function() {
 
     # Individual parameters, Equation 1: power covariate on the typical value
     # plus an additive normal random effect.
-    slope_placebo_i <- slope_placebo * sld_ratio^e_tumsld_slope_placebo + etaslope_placebo
-    kkill_10mg_i <- kkill_10mg * sld_ratio^e_tumsld_kkill + etakkill_10mg
-    kkill_5mg_i <- kkill_5mg * sld_ratio^e_tumsld_kkill + etakkill_5mg
+    slope_placebo_i <- slope_placebo * sld_ratio^cov_tumsld_slope_placebo + etaslope_placebo
+    kkill_10mg_i <- kkill_10mg * sld_ratio^cov_tumsld_kkill + etakkill_10mg
+    kkill_5mg_i <- kkill_5mg * sld_ratio^cov_tumsld_kkill + etakkill_5mg
 
     # Dose-selected drug effect, Equations 1 and 2 (model 2): E10 at 10 mg,
     # E5 at 5 mg, 0 at 0 mg.

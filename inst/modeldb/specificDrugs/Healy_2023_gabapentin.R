@@ -56,11 +56,11 @@ Healy_2023_gabapentin <- function() {
     # Supplement Table S2 'Parameter estimates of the final pharmacokinetic
     # model used in the simulation scenarios'. Values are the population
     # estimates; the 95% CI is in each comment.
-    e_crcl_cl <- 0.116
+    cov_crcl_cl <- 0.116
     label("Apparent clearance CL/F per mL/min of absolute creatinine clearance (L/h/(mL/min))") # Table S2 theta1, 'CL = theta1 * CRCL (L/h)' = 0.116 (0.110-0.122)
     lvc <- log(3.26)
     label("Intercept of the apparent central volume before the 2.05 multiplier (L)") # Table S2 theta2, 'V = (theta2 + theta3 * WT) * 2.05 (L)' = 3.26 (-0.68-7.20)
-    e_wt_vc <- 1.34
+    cov_wt_vc <- 1.34
     label("Slope of the apparent central volume on body weight before the 2.05 multiplier (L/kg)") # Table S2 theta3 = 1.34 (1.13-1.55)
     lka <- log(1.24)
     label("First-order absorption rate constant (1/h)") # Table S2 theta4 = 1.24 (1.01-1.47), printed 'Ka (min-1)'; per hour, see vignette Assumptions
@@ -76,7 +76,7 @@ Healy_2023_gabapentin <- function() {
 
     # Inter-individual variability: Table S2 Omega1-Omega4, exponential
     # model (Supplement text), values taken as variances.
-    etae_crcl_cl ~ 0.088 # Table S2 'CL' Omega1 = 0.088
+    etacov_crcl_cl ~ 0.088 # Table S2 'CL' Omega1 = 0.088
     etalvc ~ 0.094 # Table S2 'Vd' Omega2 = 0.094
     etalka ~ 0.185 # Table S2 'Ka' Omega3 = 0.185
     etaltlag ~ 0.626 # Table S2 'Tlag' Omega4 = 0.626
@@ -91,12 +91,12 @@ Healy_2023_gabapentin <- function() {
   model({
     # Table S2: CL = theta1 * CRCL, through the origin (CRCL in absolute
     # mL/min, so the slope is L/h per mL/min).
-    cl <- e_crcl_cl * CRCL * exp(etae_crcl_cl)
+    cl <- cov_crcl_cl * CRCL * exp(etacov_crcl_cl)
     # Table S2: V = (theta2 + theta3 * WT) * 2.05. The 2.05 is a constant of
     # the printed equation, not a theta; the Supplement lists Ouellet's
     # covariates as weight and population (patients with epilepsy vs healthy
     # subjects) on volume.
-    vc <- (exp(lvc) + e_wt_vc * WT) * 2.05 * exp(etalvc)
+    vc <- (exp(lvc) + cov_wt_vc * WT) * 2.05 * exp(etalvc)
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag + etaltlag)
 

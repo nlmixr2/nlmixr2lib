@@ -90,13 +90,13 @@ those covariate columns, and converts them inside `model()`.
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | `lcl_s_enant` | log(0.00398 L/h) | Table 2, CLS,pop 3.98 mL/h (R- and S-ibuprofen model) |
-| `e_pna_cl_s_enant` | 2.25 | Table 2, theta_PNA,S |
-| `e_ga_cl_s_enant` | 5.81 | Table 2, theta_GA |
-| `e_small_for_gestational_age_cl_s_enant` | 3.11 | Table 2, theta_SGA (only applied for SGA neonates) |
+| `cov_pna_cl_s_enant` | 2.25 | Table 2, theta_PNA,S |
+| `cov_ga_cl_s_enant` | 5.81 | Table 2, theta_GA |
+| `cov_small_for_gestational_age_cl_s_enant` | 3.11 | Table 2, theta_SGA (only applied for SGA neonates) |
 | `lvc_s_enant` | log(0.231 L) | Table 2, VS,pop 231 mL |
-| `e_wt_vc` | 0.456 | Results, 'Population PK model of S- and R-ibuprofen' (one exponent for both volumes) |
+| `cov_wt_vc` | 0.456 | Results, 'Population PK model of S- and R-ibuprofen' (one exponent for both volumes) |
 | `lcl_r_enant` | log(0.189 L/h) | Table 2, CLR,pop 189 mL/h |
-| `e_pna_cl_r_enant` | 0.0323 L/h/day | Table 2, theta_PNA,R 32.3 mL/h per day; Results text |
+| `cov_pna_cl_r_enant` | 0.0323 L/h/day | Table 2, theta_PNA,R 32.3 mL/h per day; Results text |
 | `lvc_r_enant` | log(0.303 L) | Table 2, VR,pop 303 mL |
 | `etalcl_s_enant` variance | 0.197283 | Table 2, IIV on CLS 46.7%; log(1 + 0.467^2) |
 | `etalvc_s_enant` variance | 0.064927 | Table 2, IIV on VS 25.9%; log(1 + 0.259^2) |

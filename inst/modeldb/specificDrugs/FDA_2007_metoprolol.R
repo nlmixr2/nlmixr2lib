@@ -103,10 +103,10 @@ FDA_2007_metoprolol <- function() {
     ltlag <- log(0.853)
     label("Absorption lag time ALAG1 (h)") # Table 5 theta6 ALAG1 = 0.853 h (SE 2.97%)
 
-    e_wt_cl <- 3.32
+    cov_wt_cl <- 3.32
     label("Linear slope of body weight on CL/F, centred on 70 kg (L/h/kg)") # Table 5 theta7 'Linear coefficient of WT on CL/F' = 3.32 (SE 19.9%)
 
-    e_age_q <- 4.41
+    cov_age_q <- 4.41
     label("Power exponent of age on Q/F, reference 14.0 years (unitless)") # Table 5 theta8 'Power coefficient of AGE on Q/F' = 4.41 (SE 13.6%)
 
     # IIV (exponential), omega^2 from Table 5; no eta on V2/F in the final model.
@@ -127,10 +127,10 @@ FDA_2007_metoprolol <- function() {
     ka <- exp(lka + etalka)
     # Control stream: CL = (THETA(1)*THETA(2)+THETA(3)+EWT)*EXP(ETA(2)),
     # EWT = THETA(7)*(WT-70); the eta multiplies the whole sum.
-    cl <- (exp(lcl) + e_wt_cl * (WT - 70)) * exp(etalcl)
+    cl <- (exp(lcl) + cov_wt_cl * (WT - 70)) * exp(etalcl)
     vc <- exp(lvc)
     # Control stream: Q = THETA(4)*EAGE*EXP(ETA(3)), EAGE = (AGE/14)**THETA(8)
-    q <- exp(lq + etalq) * (AGE / 14)^e_age_q
+    q <- exp(lq + etalq) * (AGE / 14)^cov_age_q
     vp <- exp(lvp + etalvp)
     # Control stream: ALAG1 = THETA(6)*EXP(ETA(5)), capped at 2 h
     tlag <- exp(ltlag + etaltlag)

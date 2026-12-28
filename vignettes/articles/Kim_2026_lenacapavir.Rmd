@@ -72,7 +72,7 @@ Every `ini()` value carries an in-file comment naming its source.
 | `lkel` | fixed log(0.0026) | Table 1, ke |
 | `lvc` | log(1618) | Table 1, Vd |
 | `lka_oral` | fixed log(1.08) | Table 1, ka (Eq. 4) |
-| `lvc_oral`, `e_dose_vc_oral` | log(508.16), 0.61 | Table 1 caption |
+| `lvc_oral`, `cov_dose_vc_oral` | log(508.16), 0.61 | Table 1 caption |
 | `lka_*`, `lktr_*`, `logitfrel_*`, `ntr_*` | see `ini()` | Table 1, kdirect, kindirect, Frac, n per study |
 | `pkvar_lower`, `pkvar_upper` | 0.15, 4.0 | Methods "PK Variability" |
 | `lic50` | log(1.6) | Results; Table S3 caption |

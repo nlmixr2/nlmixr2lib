@@ -54,8 +54,8 @@ Damnjanovic_2023_levetiracetam <- function() {
     # SE and RSE on both rows; Methods states the exponents were fixed at 1 for V
     # and 0.75 for Cl). The p < 0.001 in Table 2(a) is the Wald test on the
     # covariate's inclusion, not on the exponent value.
-    e_wt_vc <- fixed(1);      label("Allometric exponent: WT on V/F (unitless)")           # Table 2(a): beta_V_logBW = 1, p < 0.001
-    e_wt_cl <- fixed(0.75);   label("Allometric exponent: WT on CL/F (unitless)")          # Table 2(a): beta_Cl_logBW = 0.75, p < 0.001
+    cov_wt_vc <- fixed(1);      label("Allometric exponent: WT on V/F (unitless)")           # Table 2(a): beta_V_logBW = 1, p < 0.001
+    cov_wt_cl <- fixed(0.75);   label("Allometric exponent: WT on CL/F (unitless)")          # Table 2(a): beta_Cl_logBW = 0.75, p < 0.001
 
     # IIV. Monolix reports omega as the STANDARD DEVIATION of the random effect on
     # the log scale for lognormally-distributed parameters; nlmixr2's ini() takes
@@ -81,8 +81,8 @@ Damnjanovic_2023_levetiracetam <- function() {
     ka <- exp(lka)
 
     # Fixed-exponent allometry on the 37.1 kg cohort mean weight.
-    vc <- exp(lvc + etalvc) * (WT / 37.1)^e_wt_vc
-    cl <- exp(lcl + etalcl) * (WT / 37.1)^e_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 37.1)^cov_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 37.1)^cov_wt_cl
 
     kel <- cl / vc
 

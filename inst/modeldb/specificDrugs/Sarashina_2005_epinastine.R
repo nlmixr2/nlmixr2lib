@@ -62,10 +62,10 @@ Sarashina_2005_epinastine <- function() {
     #   CL/F = (theta1 + WT * theta10) * FOODCL_F * FORMCL_F
     #   V1/F = (theta2 + WT * theta11) * FOODV1_F
     # Q, V2/F, and Ka have no retained covariate effects (Table 3 / Table 4).
-    # Reparameterised as exp(lcl) * (1 + e_wt_cl * WT) using the algebraic
+    # Reparameterised as exp(lcl) * (1 + cov_wt_cl * WT) using the algebraic
     # identity theta1 + WT * theta10 = theta1 * (1 + (theta10/theta1) * WT)
     # so the canonical 'lcl' is log(theta1) (CL/F intercept at WT = 0) and
-    # 'e_wt_cl' = theta10 / theta1 is the fractional WT slope (per kg).
+    # 'cov_wt_cl' = theta10 / theta1 is the fractional WT slope (per kg).
     # 'lcl' and 'lvc' therefore back-transform to the paper's intercept
     # values 19.1 L/h and 174 L, not to a typical-subject CL/F.
 
@@ -76,12 +76,12 @@ Sarashina_2005_epinastine <- function() {
     lka <- log(1.18) ; label("First-order absorption rate constant Ka theta5; log (1/h)")     # Sarashina 2005 Table 4: theta5 = 1.18 1/h
 
     # Covariate effects (Sarashina 2005 Table 4 and Discussion)
-    e_wt_cl         <- 0.0421 ; label("Fractional per-kg WT slope on CL/F; = theta10/theta1 (1/kg)")   # Sarashina 2005 Table 4: theta10 = 0.805 L/h/kg; 0.805 / 19.1 = 0.04215
-    e_wt_vc         <- 0.0227 ; label("Fractional per-kg WT slope on V1/F; = theta11/theta2 (1/kg)")   # Sarashina 2005 Table 4: theta11 = 3.95 L/kg; 3.95 / 174 = 0.02270
-    e_fed_cl        <- 1.41   ; label("Fed/fasted ratio on CL/F (unitless)")                     # Sarashina 2005 Table 4: theta6 = 1.41
-    e_fed_vc        <- 1.75   ; label("Fed/fasted ratio on V1/F (unitless)")                     # Sarashina 2005 Table 4: theta7 = 1.75
-    e_fed_tlag      <- 0.234  ; label("Fed-state absorption lag time, applied additively (h)")                     # Sarashina 2005 Table 4: theta8 = 0.234 h
-    e_form_syrup_cl <- 1.06   ; label("Dry-syrup/tablet ratio on CL/F (unitless)")               # Sarashina 2005 Table 4: theta9 = 1.06
+    cov_wt_cl         <- 0.0421 ; label("Fractional per-kg WT slope on CL/F; = theta10/theta1 (1/kg)")   # Sarashina 2005 Table 4: theta10 = 0.805 L/h/kg; 0.805 / 19.1 = 0.04215
+    cov_wt_vc         <- 0.0227 ; label("Fractional per-kg WT slope on V1/F; = theta11/theta2 (1/kg)")   # Sarashina 2005 Table 4: theta11 = 3.95 L/kg; 3.95 / 174 = 0.02270
+    cov_fed_cl        <- 1.41   ; label("Fed/fasted ratio on CL/F (unitless)")                     # Sarashina 2005 Table 4: theta6 = 1.41
+    cov_fed_vc        <- 1.75   ; label("Fed/fasted ratio on V1/F (unitless)")                     # Sarashina 2005 Table 4: theta7 = 1.75
+    cov_fed_tlag      <- 0.234  ; label("Fed-state absorption lag time, applied additively (h)")                     # Sarashina 2005 Table 4: theta8 = 0.234 h
+    cov_form_syrup_cl <- 1.06   ; label("Dry-syrup/tablet ratio on CL/F (unitless)")               # Sarashina 2005 Table 4: theta9 = 1.06
 
     # Inter-individual variability. Sarashina 2005 reports the NONMEM
     # omega-squared values in Table 5 with the convention CV% ~ sqrt(omega^2);
@@ -98,17 +98,17 @@ Sarashina_2005_epinastine <- function() {
   })
   model({
     # Covariate-effect multipliers / additive lag time (Sarashina 2005 final model equations)
-    food_cl <- e_fed_cl ^ FED                   # 1 if fasted, 1.41 if fed
-    food_vc <- e_fed_vc ^ FED                   # 1 if fasted, 1.75 if fed
-    form_cl <- e_form_syrup_cl ^ FORM_SYRUP     # 1 if tablet, 1.06 if dry syrup
-    tlag    <- e_fed_tlag * FED                 # 0 if fasted, 0.234 h if fed (additive)
+    food_cl <- cov_fed_cl ^ FED                   # 1 if fasted, 1.41 if fed
+    food_vc <- cov_fed_vc ^ FED                   # 1 if fasted, 1.75 if fed
+    form_cl <- cov_form_syrup_cl ^ FORM_SYRUP     # 1 if tablet, 1.06 if dry syrup
+    tlag    <- cov_fed_tlag * FED                 # 0 if fasted, 0.234 h if fed (additive)
 
     # Individual PK parameters. CL/F and V1/F retain the paper's LINEAR-in-WT form
-    # via the (1 + e_wt_<p> * WT) factor: at WT=0 this collapses to exp(l<p>) (the
+    # via the (1 + cov_wt_<p> * WT) factor: at WT=0 this collapses to exp(l<p>) (the
     # paper's intercept), and at WT=63 kg (adult mean) it yields the published
     # typical-value clearance.  Log-normal IIV applied multiplicatively.
-    cl <- exp(lcl + etalcl) * (1 + e_wt_cl * WT) * food_cl * form_cl
-    vc <- exp(lvc + etalvc) * (1 + e_wt_vc * WT) * food_vc
+    cl <- exp(lcl + etalcl) * (1 + cov_wt_cl * WT) * food_cl * form_cl
+    vc <- exp(lvc + etalvc) * (1 + cov_wt_vc * WT) * food_vc
     q  <- exp(lq  + etalq)
     vp <- exp(lvp + etalvp)
     ka <- exp(lka + etalka)

@@ -103,17 +103,17 @@ Rodier_2022_erlotinib_pfs <- function() {
     # two-decimal rounding.
     #
     # NO BASELINE HAZARD IS ENCODED; see the description.
-    e_ctrough_haz <- log(1.16); label("Log hazard ratio for progression or death per 100 ng/mL of the mean steady-state erlotinib trough; HR 1.16 (1/(100 ng/mL))") # Table 7, multivariate, risk of progression: 'Cmin,ss/100' HR 1.16 (1.08-1.26), p < 0.001
-    e_age_haz <- log(0.97); label("Log hazard ratio for progression or death per year of age; HR 0.97 (1/year)") # Table 7, multivariate, risk of progression: 'Age' HR 0.97 (0.95-1.00), p = 0.031
-    e_smoke_ever_haz <- log(2.23); label("Log hazard ratio for progression or death in ex- or current smokers versus non-smokers; HR 2.23 (unitless)") # Table 7, multivariate, risk of progression: 'Smoking status (ex-smoker and current smoker vs. non-smoker)' HR 2.23 (1.14-4.37), p = 0.019
+    cov_ctrough_haz <- log(1.16); label("Log hazard ratio for progression or death per 100 ng/mL of the mean steady-state erlotinib trough; HR 1.16 (1/(100 ng/mL))") # Table 7, multivariate, risk of progression: 'Cmin,ss/100' HR 1.16 (1.08-1.26), p < 0.001
+    cov_age_haz <- log(0.97); label("Log hazard ratio for progression or death per year of age; HR 0.97 (1/year)") # Table 7, multivariate, risk of progression: 'Age' HR 0.97 (0.95-1.00), p = 0.031
+    cov_smoke_ever_haz <- log(2.23); label("Log hazard ratio for progression or death in ex- or current smokers versus non-smokers; HR 2.23 (unitless)") # Table 7, multivariate, risk of progression: 'Smoking status (ex-smoker and current smoker vs. non-smoker)' HR 2.23 (1.14-4.37), p = 0.019
   })
 
   model({
     # Linear predictor against the reference patient (trough 1387 ng/mL (the cohort median), age 73.3 years (the cohort median), non-smoker);
     # h(t) = h0(t) * hr for an unspecified baseline h0(t).
-    lhr <- e_ctrough_haz * (CTROUGH - 1387) / 100 +
-      e_age_haz * (AGE - 73.3) +
-      e_smoke_ever_haz * (1 - SMOKE_NEVER)
+    lhr <- cov_ctrough_haz * (CTROUGH - 1387) / 100 +
+      cov_age_haz * (AGE - 73.3) +
+      cov_smoke_ever_haz * (1 - SMOKE_NEVER)
 
     hr <- exp(lhr)
   })

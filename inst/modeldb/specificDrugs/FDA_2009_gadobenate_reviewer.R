@@ -119,14 +119,14 @@ FDA_2009_gadobenate_reviewer <- function() {
     lvp <- log(15)
     label("Peripheral volume V2 (L)") # Table 7: V2 = 15 L (RSE 10.5%)
 
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL (unitless)") # Table 7: 'CL-WT exponent' = 0.75, no RSE (fixed)
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on V1 (unitless)") # Table 7: 'V1-WT exponent' = 1, no RSE (fixed)
 
-    e_age_le5_cl <- 0.79
+    cov_age_le5_cl <- 0.79
     label("CL multiplier for age 2 to 5 years versus older than 5 years (unitless)") # Table 7: 'CL fraction for 2-5 year olds compared to >5 year olds' = 0.79 (RSE 6.97%); Table 5 Model 3 chi = 0.79 (SE 0.05)
-    e_age_le5_vc <- 0.79
+    cov_age_le5_vc <- 0.79
     label("V1 multiplier for age 2 to 5 years versus older than 5 years (unitless)") # Table 7: 'V1 fraction for 2-5 year olds compared to > 5 year olds' = 0.79 (RSE 7.77%); Table 6 Model 3 chi = 0.79 (SE 0.06)
 
     # IIV: Table 7 reports 'Estimate (CV%)'; taken as 100 * sqrt(omega^2),
@@ -146,11 +146,11 @@ FDA_2009_gadobenate_reviewer <- function() {
     # Table 5/6 Model 3: CL = chi * alpha * WT^beta for age 2 to <= 5 years.
     age_le5 <- 0
     if (AGE <= 5) age_le5 <- 1
-    f_age_cl <- 1 + (e_age_le5_cl - 1) * age_le5
-    f_age_vc <- 1 + (e_age_le5_vc - 1) * age_le5
+    f_age_cl <- 1 + (cov_age_le5_cl - 1) * age_le5
+    f_age_vc <- 1 + (cov_age_le5_vc - 1) * age_le5
 
-    cl <- exp(lcl + etalcl) * (WT / wt_ref)^e_wt_cl * f_age_cl
-    vc <- exp(lvc + etalvc) * (WT / wt_ref)^e_wt_vc * f_age_vc
+    cl <- exp(lcl + etalcl) * (WT / wt_ref)^cov_wt_cl * f_age_cl
+    vc <- exp(lvc + etalvc) * (WT / wt_ref)^cov_wt_vc * f_age_vc
     q <- exp(lq + etalq)
     vp <- exp(lvp)
 

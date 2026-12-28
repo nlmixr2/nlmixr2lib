@@ -105,14 +105,14 @@ review:
 | `lk_gx_form` (k23) | 1.93 /h | Table 3, row `k 23 (h-1)` |
 | `lkel_gx_dlvlle2` (k30, <= 2 plasters) | 1.44 /h | Table 3, row `k 30 (h-1) for DLVL B 2` |
 | `lkel_gx_dlvlgt2` (k30, 3 plasters) | 2.07 /h | Table 3, row `k 30 (h-1) for DLVL [ 2` |
-| `e_tbili_kel_gx` | -0.526 /h | Table 3, row `Effect of BIL [0.53 on k 30` |
-| `e_crcl_kel_gx` | -0.32 /h | Table 3, row `Effect of CL CR B 52.7 on k 30` |
-| `e_s1a2_kel_gx` | 0.852 /h | Table 3, row `Effect of CYP1A2 substrate on k 30` |
-| `e_bmi_kel_gx` | 0.938 /h | Table 3, row `Effect of BMI [27.9 on k 30` |
-| `e_alt_kel_gx` | -0.492 /h | Table 3, row `Effect of ALT [11 on k 30` |
+| `cov_tbili_kel_gx` | -0.526 /h | Table 3, row `Effect of BIL [0.53 on k 30` |
+| `cov_crcl_kel_gx` | -0.32 /h | Table 3, row `Effect of CL CR B 52.7 on k 30` |
+| `cov_s1a2_kel_gx` | 0.852 /h | Table 3, row `Effect of CYP1A2 substrate on k 30` |
+| `cov_bmi_kel_gx` | 0.938 /h | Table 3, row `Effect of BMI [27.9 on k 30` |
+| `cov_alt_kel_gx` | -0.492 /h | Table 3, row `Effect of ALT [11 on k 30` |
 | `lkel_xyl_ldhle195` (k40, LDH <= 195) | 0.667 /h | Table 3, row `k 40 (h-1) for LDH B 195` |
 | `lkel_xyl_ldhgt195` (k40, LDH > 195) | 0.410 /h | Table 3, row `k 40 (h-1) for LDH [ 195` |
-| `e_alt_kel_xyl` | 0.229 /h | Table 3, row `Effect of ALT [11 on k 40` |
+| `cov_alt_kel_xyl` | 0.229 /h | Table 3, row `Effect of ALT [11 on k 40` |
 | `lvc_dlvlle2` (V1, <= 2 plasters) | 1320 L | Table 3, row `V 1 (L) for DLVL B 2` |
 | `lvc_dlvlgt2` (V1, 3 plasters) | 1810 L | Table 3, row `V 1 (L) for DLVL [ 2` |
 | `lvc_megx`, `lvc_gx`, `lvc_xyl` | fixed 100 L | Table 3, row `V 2 , V 3 , V 4 (L)`; rationale in Sect. 3 para. 3 |
@@ -236,16 +236,16 @@ grid_gx <- expand.grid(
 )
 grid_gx$k30 <-
   ifelse(grid_gx$DLVL_HIGH == 1, exp(iniv("lkel_gx_dlvlgt2")), exp(iniv("lkel_gx_dlvlle2"))) +
-  iniv("e_tbili_kel_gx") * grid_gx$TBILI_HIGH +
-  iniv("e_crcl_kel_gx") * grid_gx$CRCL_LOW +
-  iniv("e_s1a2_kel_gx") * grid_gx$S1A2_IND +
-  iniv("e_bmi_kel_gx") * grid_gx$BMI_HIGH +
-  iniv("e_alt_kel_gx") * grid_gx$ALT_HIGH
+  iniv("cov_tbili_kel_gx") * grid_gx$TBILI_HIGH +
+  iniv("cov_crcl_kel_gx") * grid_gx$CRCL_LOW +
+  iniv("cov_s1a2_kel_gx") * grid_gx$S1A2_IND +
+  iniv("cov_bmi_kel_gx") * grid_gx$BMI_HIGH +
+  iniv("cov_alt_kel_gx") * grid_gx$ALT_HIGH
 
 grid_xyl <- expand.grid(ALT_HIGH = 0:1, LDH_HIGH = 0:1)
 grid_xyl$k40 <-
   ifelse(grid_xyl$LDH_HIGH == 1, exp(iniv("lkel_xyl_ldhgt195")), exp(iniv("lkel_xyl_ldhle195"))) +
-  iniv("e_alt_kel_xyl") * grid_xyl$ALT_HIGH
+  iniv("cov_alt_kel_xyl") * grid_xyl$ALT_HIGH
 
 cat(sprintf("k30 over %d combinations: min %.4f, max %.4f /h\n",
             nrow(grid_gx), min(grid_gx$k30), max(grid_gx$k30)))

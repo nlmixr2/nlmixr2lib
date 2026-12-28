@@ -81,9 +81,9 @@ KhanAsa_2020_voriconazole <- function() {
 
     # Covariate effects: Section 2.2 final-model equation
     #   CL/F (L/h) = 3.43 x [1 + 0.249 x (ALB - 3.2)] x [1 + (-0.306 x OME)]
-    e_alb_cl <- 0.249 # Table 2, row 'CL-albumin' = 0.249 (SE 0.0925; bootstrap median 0.250). Linear slope per g/dL on the median-centred albumin (3.2 g/dL).
+    cov_alb_cl <- 0.249 # Table 2, row 'CL-albumin' = 0.249 (SE 0.0925; bootstrap median 0.250). Linear slope per g/dL on the median-centred albumin (3.2 g/dL).
     label("Linear effect of albumin on CL/F, per g/dL from 3.2 g/dL (unitless)")
-    e_ome40_cl <- -0.306 # Table 2, row 'CL-omeprazole >= 40 mg/day' = -0.306 (SE 0.084; 95% CI -0.471 to -0.141; bootstrap median -0.300); matches the Section 2.2 equation '[1 + (-0.306 x OME)]'.
+    cov_ome40_cl <- -0.306 # Table 2, row 'CL-omeprazole >= 40 mg/day' = -0.306 (SE 0.084; 95% CI -0.471 to -0.141; bootstrap median -0.300); matches the Section 2.2 equation '[1 + (-0.306 x OME)]'.
     label("Fractional change in CL/F with omeprazole >= 40 mg/day (unitless)")
 
     etalcl ~ 0.226 # Table 2, row 'IIV-CL' = 0.226 with '(%CV) 50.40%'; sqrt(exp(0.226) - 1) = 0.504 confirms 0.226 is the log-scale variance. No IIV on V/F or Ka (Section 2.2).
@@ -109,8 +109,8 @@ KhanAsa_2020_voriconazole <- function() {
 
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) *
-      (1 + e_alb_cl * (alb_gdL - 3.2)) *
-      (1 + e_ome40_cl * ome40)
+      (1 + cov_alb_cl * (alb_gdL - 3.2)) *
+      (1 + cov_ome40_cl * ome40)
     vc <- exp(lvc)
 
     kel <- cl / vc

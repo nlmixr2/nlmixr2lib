@@ -99,7 +99,7 @@ Wolie_2026_amoxicillin <- function() {
     lvc <- log(49.23); label("Volume of distribution (L)") # Table 1 'V_pop/F (L)' = 49.23
     lcl <- log(18.71); label("Clearance, amoxicillin alone (L/h)") # Table 1 'Cl_pop/F(G = 0) (L/h)' = 18.71
     # Table 1 'Cl_pop/F(G = 1) (L/h)' = 11.12; beta = log(11.12 / 18.71) = -0.5203
-    e_conmed_probenecid_cl <- log(11.12 / 18.71); label("Probenecid effect on log CL (unitless)")
+    cov_conmed_probenecid_cl <- log(11.12 / 18.71); label("Probenecid effect on log CL (unitless)")
 
     # IIV. Monolix reports omega as the SD of the log-scale random effect, so the
     # variances are the squares. No IIV on F was estimated.
@@ -117,7 +117,7 @@ Wolie_2026_amoxicillin <- function() {
     fdepot <- expit(logitfdepot)
     vc <- exp(lvc + etalvc)
     # Results: CLj = CLpop * exp(beta_CL,GROUP * G) * exp(eta_CL)
-    cl <- exp(lcl + e_conmed_probenecid_cl * CONMED_PROBENECID + etalcl)
+    cl <- exp(lcl + cov_conmed_probenecid_cl * CONMED_PROBENECID + etalcl)
     kel <- cl / vc
 
     d/dt(central) <- -kel * central

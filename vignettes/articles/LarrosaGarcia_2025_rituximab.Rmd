@@ -73,8 +73,8 @@ at the same dose on day 14 in 20 cases (Results). Serum was sampled on days 1,
 |---|---|---|
 | Structure: one compartment, first-order elimination, IV input | -- | Methods, Pharmacokinetic Analysis; Results |
 | `lthalf` (half-life intercept) | 515.0 h | Table 3 'Constant'; Figure 1 |
-| `e_upro_bl_thalf` (slope on log10 proteinuria, mg/24 h) | -108.6 h | Table 3 'Proteinuria (Log, g/24 h)'; Figure 1 (printed '108,6') |
-| `e_alb_thalf` (slope on albumin, g/dL) | 39.5 h per g/dL | Table 3 'Albumin (g/dL)'; Figure 1 legend |
+| `cov_upro_bl_thalf` (slope on log10 proteinuria, mg/24 h) | -108.6 h | Table 3 'Proteinuria (Log, g/24 h)'; Figure 1 (printed '108,6') |
+| `cov_alb_thalf` (slope on albumin, g/dL) | 39.5 h per g/dL | Table 3 'Albumin (g/dL)'; Figure 1 legend |
 | `kel = log(2) / thalf` | -- | standard one-compartment identity; Methods list t1/2 and Kel among the model parameters |
 | `lvc` (volume per kg) | 78.9 mL/kg = 0.0789 L/kg | Table 2, linear-regression column, 'Vd (mL/kg)' |
 | `vc = Vd x WT`, `cl = kel x vc` | -- | per-kg units of Table 2 |

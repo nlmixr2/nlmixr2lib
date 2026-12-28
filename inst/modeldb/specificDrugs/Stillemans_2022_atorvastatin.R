@@ -203,8 +203,8 @@ Stillemans_2022_atorvastatin <- function() {
     # SLCO1B1 c.521T>C effect on CL/F in the investigation cohort:
     # CL/F = theta_CL * (1 + theta_SLCO1B1), theta_SLCO1B1 = 0 for 521TT
     # (Table 3 footnote).
-    e_snp_slco1b1_rs4149056_het_cl <- -0.402; label("Fractional change in CL/F for SLCO1B1 521T/C vs 521T/T (unitless)") # Table 3: theta SLCO1B1 521TC = -0.402 (RSE 15.2%, 95% CI -0.522 to -0.282)
-    e_snp_slco1b1_rs4149056_hom_cl <- -0.041; label("Fractional change in CL/F for SLCO1B1 521C/C vs 521T/T (unitless)") # Table 3: theta SLCO1B1 521CC = -0.041 (RSE 469.7%, 95% CI -0.422 to 0.339)
+    cov_snp_slco1b1_rs4149056_het_cl <- -0.402; label("Fractional change in CL/F for SLCO1B1 521T/C vs 521T/T (unitless)") # Table 3: theta SLCO1B1 521TC = -0.402 (RSE 15.2%, 95% CI -0.522 to -0.282)
+    cov_snp_slco1b1_rs4149056_hom_cl <- -0.041; label("Fractional change in CL/F for SLCO1B1 521C/C vs 521T/T (unitless)") # Table 3: theta SLCO1B1 521CC = -0.041 (RSE 469.7%, 95% CI -0.422 to 0.339)
 
     # IIV. Table 3 labels every omega row '(SD)', but each printed estimate is
     # the NONMEM OMEGA variance: the midpoint of each row's 95% CI equals the
@@ -233,8 +233,8 @@ Stillemans_2022_atorvastatin <- function() {
     # Individual parameters. The cohort indicator selects which CL/F typical
     # value and which random effect apply (Results, Covariate analysis).
     snp_cl <- 1 +
-      e_snp_slco1b1_rs4149056_het_cl * SNP_SLCO1B1_RS4149056_HET +
-      e_snp_slco1b1_rs4149056_hom_cl * SNP_SLCO1B1_RS4149056_HOM
+      cov_snp_slco1b1_rs4149056_het_cl * SNP_SLCO1B1_RS4149056_HET +
+      cov_snp_slco1b1_rs4149056_hom_cl * SNP_SLCO1B1_RS4149056_HOM
     cl_invest <- exp(lcl_invest + etalcl_invest) * snp_cl
     cl_support <- exp(lcl_support + etalcl_support)
     cl <- cl_invest * (1 - STUDY_ATORVA_SUPPORT) +

@@ -44,7 +44,7 @@ Koomen_2020_dapagliflozin_hct <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male)",
-      notes = "Source column SEX is coded 1 = male, 2 = female, so SEXF = SEX - 1. Female multiplies the baseline by e_sexf_rbase.",
+      notes = "Source column SEX is coded 1 = male, 2 = female, so SEXF = SEX - 1. Female multiplies the baseline by cov_sexf_rbase.",
       source_name = "SEX"
     ),
     T_DIAG_DIAB = list(
@@ -52,7 +52,7 @@ Koomen_2020_dapagliflozin_hct <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Additive term e_t_diag_diab_rbase * T_DIAG_DIAB / 10 (haematocrit percent) when T_DIAG_DIAB > 0, else 0 (Supplement 3 code).",
+      notes = "Additive term cov_t_diag_diab_rbase * T_DIAG_DIAB / 10 (haematocrit percent) when T_DIAG_DIAB > 0, else 0 (Supplement 3 code).",
       source_name = "DURDIABY"
     ),
     CREAT = list(
@@ -60,7 +60,7 @@ Koomen_2020_dapagliflozin_hct <- function() {
       units = "mg/dL",
       type = "continuous",
       reference_category = NULL,
-      notes = "Baseline multiplied by 1 + e_creat_rbase * CREAT / 1.5 when CREAT > 0, else by 1 (Supplement 3 code). Cohort mean 0.9 (SD 0.2) mg/dL.",
+      notes = "Baseline multiplied by 1 + cov_creat_rbase * CREAT / 1.5 when CREAT > 0, else by 1 (Supplement 3 code). Cohort mean 0.9 (SD 0.2) mg/dL.",
       source_name = "Creat"
     )
   )
@@ -87,9 +87,9 @@ Koomen_2020_dapagliflozin_hct <- function() {
 
   ini({
     rbase <- 43.0; label("Baseline haematocrit of a male before covariate adjustment, in haematocrit percent (unitless)") # Supplemental Table 3 theta1 'Baseline' = 43.0 (RSE 0.36%)
-    e_sexf_rbase <- 0.926; label("Multiplicative factor on the baseline for a female (unitless)") # Supplemental Table 3 theta5 'Covariate sex' = 0.926 (RSE 19.8%)
-    e_t_diag_diab_rbase <- -1.07; label("Additive baseline shift per unit of T_DIAG_DIAB/10, in haematocrit percent (unitless)") # Supplemental Table 3 theta6 'Covariate duration of diabetes' = -1.07 (RSE 5.35%)
-    e_creat_rbase <- 0.057; label("Proportional baseline change per unit of CREAT/1.5 (unitless)") # Supplemental Table 3 theta7 'Covariate serum creatinine' = 0.057 (RSE 9.29%)
+    cov_sexf_rbase <- 0.926; label("Multiplicative factor on the baseline for a female (unitless)") # Supplemental Table 3 theta5 'Covariate sex' = 0.926 (RSE 19.8%)
+    cov_t_diag_diab_rbase <- -1.07; label("Additive baseline shift per unit of T_DIAG_DIAB/10, in haematocrit percent (unitless)") # Supplemental Table 3 theta6 'Covariate duration of diabetes' = -1.07 (RSE 5.35%)
+    cov_creat_rbase <- 0.057; label("Proportional baseline change per unit of CREAT/1.5 (unitless)") # Supplemental Table 3 theta7 'Covariate serum creatinine' = 0.057 (RSE 9.29%)
     alpha_drug <- 0.232; label("Drug-effect amplitude at AUC_DAPA/1000 = 1, in haematocrit percent per day^power_drug (unitless)") # Supplemental Table 3 theta2 'Alpha' = 0.232 (RSE 8.83%)
     power_drug <- 0.475; label("Power-of-time exponent of the drug effect (unitless)") # Supplemental Table 3 theta3 'Power' = 0.475 (RSE 3.4%)
     slope_drug <- 0.0193; label("Change in the drug-effect amplitude per unit of log(AUC_DAPA/1000) (unitless)") # Supplemental Table 3 theta4 'Slope' = 0.0193 (RSE 29.1%)
@@ -107,15 +107,15 @@ Koomen_2020_dapagliflozin_hct <- function() {
 
     cov_dur <- 0
     if (T_DIAG_DIAB > 0) {
-      cov_dur <- e_t_diag_diab_rbase * (T_DIAG_DIAB / 10)
+      cov_dur <- cov_t_diag_diab_rbase * (T_DIAG_DIAB / 10)
     }
     cov_creat <- 0
     if (CREAT > 0) {
-      cov_creat <- (CREAT / 1.5) * e_creat_rbase
+      cov_creat <- (CREAT / 1.5) * cov_creat_rbase
     }
     # Supplement 3: BASELINE = BASE * COVBASE * (1 + COVBASE3) + COVBASE2
     base_i <- rbase * (1 + etarbase)
-    baseline <- base_i * e_sexf_rbase^SEXF * (1 + cov_creat) + cov_dur
+    baseline <- base_i * cov_sexf_rbase^SEXF * (1 + cov_creat) + cov_dur
 
     drug <- 0
     if (auc > 0) {

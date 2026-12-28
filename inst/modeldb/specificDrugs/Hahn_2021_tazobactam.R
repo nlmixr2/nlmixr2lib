@@ -251,10 +251,10 @@ Hahn_2021_tazobactam <- function() {
     # Table 3 Theta_Q = 17.1 L/h (RSE 14%; bootstrap median 15.9, 95% CI 10.42-28.04)
 
     # ===== Covariate effects (Hahn 2021 Table 3 and Results equations) =====
-    e_ecmo_cl <- -0.0723
+    cov_ecmo_cl <- -0.0723
     label("Exponential coefficient of ECMO on the CL intercept (unitless)")
     # Table 3 Theta_ECMO = -0.0723 (RSE 43%; bootstrap median -0.0722, 95% CI -0.175 to -0.010)
-    e_crcl_cl <- 0.104
+    cov_crcl_cl <- 0.104
     label("Additive CL slope per mL/min of CrCL above 54.7 mL/min (L/h/(mL/min))")
     # Table 3 Theta_CrCL = 0.104 (RSE 13%; bootstrap median 0.0979, 95% CI 0.018-0.121)
 
@@ -281,7 +281,7 @@ Hahn_2021_tazobactam <- function() {
     # ----- Individual PK parameters (Hahn 2021 Results equations) -----
     # CL (L/h) = 7.93 * e^(-0.0723 * ECMO) + 0.104 * (CrCL - 54.7), with the
     # exponential eta applied to the whole typical value.
-    cl <- (exp(lcl) * exp(e_ecmo_cl * ECMO_STATUS) + e_crcl_cl * (CRCL - 54.7)) * exp(etalcl)
+    cl <- (exp(lcl) * exp(cov_ecmo_cl * ECMO_STATUS) + cov_crcl_cl * (CRCL - 54.7)) * exp(etalcl)
     # V1 (L) = 8.58; V2 (L) = 10.5; Q (L/h) = 17.1
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp)

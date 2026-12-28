@@ -56,7 +56,7 @@ ui <- rxode2::rxode(mod_fn)
 uses the amyloid plaque state of this paper as a fixed driver of plasma GFAP.
 This file encodes the same amyloid sub-model with the same parameter names
 (`logitrbase_plaque`, `lkout_plaque`, `lslope_plaque`,
-`e_apoe4_carrier_logitrbase_plaque`, `e_age_slope_plaque`), the same values and
+`cov_apoe4_carrier_logitrbase_plaque`, `cov_age_slope_plaque`), the same values and
 the same lecanemab PK layer, and adds what the GFAP file does not carry: the
 amyloid PET observation (the amyloid-floor random effect and the residual
 error), the interindividual variability of the amyloid layer, and the CDR-SB

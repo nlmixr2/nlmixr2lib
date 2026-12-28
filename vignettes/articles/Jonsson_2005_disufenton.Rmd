@@ -75,12 +75,12 @@ collects them in one place.
 | `lvc` (THETA(2))          | log(7.91)      | DDMODEL00000245 `Output_real_run111.lst` line 243  --  TH 2 = 7.91        |
 | `lq`  (THETA(3))          | log(13.1)      | DDMODEL00000245 `Output_real_run111.lst` line 243  --  TH 3 = 13.1        |
 | `lvp` (THETA(4))          | log(7.17)      | DDMODEL00000245 `Output_real_run111.lst` line 243  --  TH 4 = 7.17        |
-| `e_crcl_cl` (THETA(6))    | 0.0187         | DDMODEL00000245 `Output_real_run111.lst` line 243  --  TH 6 = 1.87E-02    |
-| `e_wt_vc`   (THETA(7))    | 0.0194         | DDMODEL00000245 `Output_real_run111.lst` line 243  --  TH 7 = 1.94E-02    |
+| `cov_crcl_cl` (THETA(6))    | 0.0187         | DDMODEL00000245 `Output_real_run111.lst` line 243  --  TH 6 = 1.87E-02    |
+| `cov_wt_vc`   (THETA(7))    | 0.0194         | DDMODEL00000245 `Output_real_run111.lst` line 243  --  TH 7 = 1.94E-02    |
 | `propSd`    (THETA(1))    | 0.165          | DDMODEL00000245 `Output_real_run111.lst` line 243  --  TH 1 = 1.65E-01    |
 | `etalcl + etalvc ~ c(...)` | (0.0543, 0.0255, 0.162) | DDMODEL00000245 `Output_real_run111.lst` lines 250-256  --  `$OMEGA BLOCK(2)` final |
-| `cl <- ... * (1 + e_crcl_cl * max(0, CRCL - 40))` | n/a | DDMODEL00000245 `Executable_run111.mod` lines 31-33  --  `IF(CREA.LE.40) CLCLCR=0; IF(CREA.GT.40) CLCLCR=THETA(6)*(CREA-40)`; `TVCL=THETA(5)*(1+CLCLCR)` |
-| `vc <- ... * (1 + e_wt_vc * (WT - 76))`           | n/a | DDMODEL00000245 `Executable_run111.mod` lines 34-44  --  `V1WT=THETA(7)*(WT-76.00)`; `TVV1=THETA(2)*(1+V1WT)` |
+| `cl <- ... * (1 + cov_crcl_cl * max(0, CRCL - 40))` | n/a | DDMODEL00000245 `Executable_run111.mod` lines 31-33  --  `IF(CREA.LE.40) CLCLCR=0; IF(CREA.GT.40) CLCLCR=THETA(6)*(CREA-40)`; `TVCL=THETA(5)*(1+CLCLCR)` |
+| `vc <- ... * (1 + cov_wt_vc * (WT - 76))`           | n/a | DDMODEL00000245 `Executable_run111.mod` lines 34-44  --  `V1WT=THETA(7)*(WT-76.00)`; `TVV1=THETA(2)*(1+V1WT)` |
 | `d/dt(central)`, `d/dt(peripheral1)` | n/a   | DDMODEL00000245 `Executable_run111.mod` line 25  --  `$SUBROUTINES ADVAN3 TRANS4` (mapped to ODEs)        |
 | `Cc ~ lnorm(propSd)`               | n/a       | DDMODEL00000245 `Executable_run111.mod` lines 55-61  --  `Y = LOG(F+epsilon) + EPS(1)*W` with `W = THETA(1)`, `$SIGMA 1 FIX` |
 
@@ -374,7 +374,7 @@ knitr::kable(
   effect with the lower arm at zero (no CL effect of CRCL below 40 mL/min):
   `IF(CREA.LE.40) CLCLCR=0` followed by
   `IF(CREA.GT.40) CLCLCR=THETA(6)*(CREA-40)`. The packaged model
-  reproduces this with `cl <- ... * (1 + e_crcl_cl * max(0, CRCL - 40))`,
+  reproduces this with `cl <- ... * (1 + cov_crcl_cl * max(0, CRCL - 40))`,
   preserving the breakpoint shape exactly.
 
 - **Reference weight is 76 kg, not 75 kg.** The first comment line of the

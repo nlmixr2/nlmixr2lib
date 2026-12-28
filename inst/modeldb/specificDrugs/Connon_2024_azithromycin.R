@@ -144,9 +144,9 @@ Connon_2024_azithromycin <- function() {
 
     # Fixed allometric exponents (Methods 'Pharmacokinetic analysis methods':
     # flow and volume parameters scaled a priori with 0.75 and 1).
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent of WT/70 on CL/F and Q/F (unitless)") # Methods; Supplementary Figure 9 ALLOCL = (WT/70)**0.75
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent of WT/70 on Vc/F and Vp/F (unitless)") # Methods; Supplementary Figure 9 ALLOV = WT/70
-    e_wt_ktr <- fixed(-0.25); label("Allometric exponent of WT/70 on the transit rate constant (unitless)") # Supplementary Figure 9 ALLOK = (WT/70)**(-0.25); KTR = TVKTR*ALLOK
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent of WT/70 on CL/F and Q/F (unitless)") # Methods; Supplementary Figure 9 ALLOCL = (WT/70)**0.75
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent of WT/70 on Vc/F and Vp/F (unitless)") # Methods; Supplementary Figure 9 ALLOV = WT/70
+    cov_wt_ktr <- fixed(-0.25); label("Allometric exponent of WT/70 on the transit rate constant (unitless)") # Supplementary Figure 9 ALLOK = (WT/70)**(-0.25); KTR = TVKTR*ALLOK
 
     # Inter-individual variability (variances; Supplementary Figure 9 $OMEGA).
     # IIV on CL/F is '0 FIX' in the control stream and is omitted here.
@@ -163,15 +163,15 @@ Connon_2024_azithromycin <- function() {
 
   model({
     # Individual parameters (Supplementary Figure 9 $PK)
-    cl <- exp(lcl) * (WT / 70)^e_wt_cl_q
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    q <- exp(lq) * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl) * (WT / 70)^cov_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    q <- exp(lq) * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc_vp
     mtt <- exp(lmtt + etalmtt)
 
     # Dose compartment + 4 transit compartments = 5 transfers to central;
     # TVKTR = 5/MAT, KTR = TVKTR * (WT/70)^-0.25
-    ktr <- 5 / mtt * (WT / 70)^e_wt_ktr
+    ktr <- 5 / mtt * (WT / 70)^cov_wt_ktr
 
     kel <- cl / vc
     k12 <- q / vc

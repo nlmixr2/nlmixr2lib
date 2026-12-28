@@ -105,11 +105,11 @@ Retout_2020_emicizumab <- function() {
     # minus sign for all three. The model() block follows the equations
     # (confirmed by the paper's Cav,SS predictions: 46.4 ug/mL at ALB 33 g/L,
     # 68.0 ug/mL at ALB 57 g/L, -31% exposure at age 77 years).
-    e_wt_cl <- 0.911; label("Power exponent of (WT/70) on CL/F (unitless)") # Retout 2020 Table 4: Effect of BW on CL/F = 0.911 (RSE 3.2%)
-    e_alb_cl <- 0.0157; label("Fractional decrease in CL/F per g/L of albumin above 45 g/L (1/(g/L))") # Retout 2020 Table 4: Effect of ALB on CL/F = 1.57e-2 (RSE 28.4%); sign from the Section 3.1 equation '(1 - 0.0157 x (ALB - 45))'
-    e_wt_vc <- 1.00; label("Power exponent of (WT/70) on V/F (unitless)") # Retout 2020 Table 4: Effect of BW on V/F = 1.00 (RSE 3.0%)
-    e_race_black_vc <- -0.215; label("Fractional change in V/F for Black race (unitless)") # Retout 2020 Table 4: Effect of Black on V/F = -0.215 (RSE 19.7%)
-    e_age_fdepot <- 0.00651; label("Fractional decrease in bioavailability F per year of age above 30 years (1/year)") # Retout 2020 Table 4: Effect of AGE>30 years on F = 6.51e-3 (RSE 16.3%); sign from the Section 3.1 equation 'F = 1 - 0.00651 x (AGE - 30)'
+    cov_wt_cl <- 0.911; label("Power exponent of (WT/70) on CL/F (unitless)") # Retout 2020 Table 4: Effect of BW on CL/F = 0.911 (RSE 3.2%)
+    cov_alb_cl <- 0.0157; label("Fractional decrease in CL/F per g/L of albumin above 45 g/L (1/(g/L))") # Retout 2020 Table 4: Effect of ALB on CL/F = 1.57e-2 (RSE 28.4%); sign from the Section 3.1 equation '(1 - 0.0157 x (ALB - 45))'
+    cov_wt_vc <- 1.00; label("Power exponent of (WT/70) on V/F (unitless)") # Retout 2020 Table 4: Effect of BW on V/F = 1.00 (RSE 3.0%)
+    cov_race_black_vc <- -0.215; label("Fractional change in V/F for Black race (unitless)") # Retout 2020 Table 4: Effect of Black on V/F = -0.215 (RSE 19.7%)
+    cov_age_fdepot <- 0.00651; label("Fractional decrease in bioavailability F per year of age above 30 years (1/year)") # Retout 2020 Table 4: Effect of AGE>30 years on F = 6.51e-3 (RSE 16.3%); sign from the Section 3.1 equation 'F = 1 - 0.00651 x (AGE - 30)'
 
     # Between-person variability - Retout 2020 Table 4 (exponential model,
     # reported as CV%); omega^2 = log(1 + CV^2). Covariances from the reported
@@ -134,11 +134,11 @@ Retout_2020_emicizumab <- function() {
   model({
     # Individual PK parameters (Retout 2020 Section 3.1 equations).
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (1 - e_alb_cl * (ALB - 45))
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc * (1 + e_race_black_vc * RACE_BLACK)
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (1 - cov_alb_cl * (ALB - 45))
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc * (1 + cov_race_black_vc * RACE_BLACK)
 
     # Apparent bioavailability: 1 up to 30 years, then a linear decline.
-    fdepot <- 1 - e_age_fdepot * (AGE > 30) * (AGE - 30)
+    fdepot <- 1 - cov_age_fdepot * (AGE > 30) * (AGE - 30)
 
     kel <- cl / vc
 

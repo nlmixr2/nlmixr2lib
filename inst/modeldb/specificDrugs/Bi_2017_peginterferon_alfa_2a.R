@@ -32,7 +32,7 @@ Bi_2017_peginterferon_alfa_2a <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed at baseline. Used with a power form on clearance ((CRCL / 91.39)^e_crcl_cl); reference 91.39 mL/min is the cohort mean (Bi 2017 Table 1). Source paper writes the column as CCR; canonical column is CRCL with the raw-Cockcroft-Gault flavour (cf. Delattre 2010 amikacin entry).",
+      notes = "Time-fixed at baseline. Used with a power form on clearance ((CRCL / 91.39)^cov_crcl_cl); reference 91.39 mL/min is the cohort mean (Bi 2017 Table 1). Source paper writes the column as CCR; canonical column is CRCL with the raw-Cockcroft-Gault flavour (cf. Delattre 2010 amikacin entry).",
       source_name = "CCR"
     ),
     BMI = list(
@@ -40,7 +40,7 @@ Bi_2017_peginterferon_alfa_2a <- function() {
       units = "kg/m^2",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed at baseline. Used with a power form on central volume ((BMI / 23.41)^e_bmi_vc); reference 23.41 kg/m^2 is the cohort mean (Bi 2017 Table 1).",
+      notes = "Time-fixed at baseline. Used with a power form on central volume ((BMI / 23.41)^cov_bmi_vc); reference 23.41 kg/m^2 is the cohort mean (Bi 2017 Table 1).",
       source_name = "BMI"
     )
   )
@@ -71,8 +71,8 @@ Bi_2017_peginterferon_alfa_2a <- function() {
     lka <- log(0.028); label("First-order SC absorption rate constant Ka (1/h)")        # Bi 2017 Table 2: Ka = 0.028 1/h
 
     # Covariate effects (Bi 2017 Equations 4-5, Table 2)
-    e_crcl_cl <- 0.31; label("Exponent of (CRCL / 91.39 mL/min) on clearance (unitless)")    # Bi 2017 Table 2: CCR-CL = 0.31
-    e_bmi_vc  <- 1.81; label("Exponent of (BMI / 23.41 kg/m^2) on central volume (unitless)") # Bi 2017 Table 2: BMI-V  = 1.81
+    cov_crcl_cl <- 0.31; label("Exponent of (CRCL / 91.39 mL/min) on clearance (unitless)")    # Bi 2017 Table 2: CCR-CL = 0.31
+    cov_bmi_vc  <- 1.81; label("Exponent of (BMI / 23.41 kg/m^2) on central volume (unitless)") # Bi 2017 Table 2: BMI-V  = 1.81
 
     # IIV - exponential, log-normal (Bi 2017 Methods: "IIV is assumed to follow
     # a log-normal distribution"; CV% reported in Table 2). Internal variance
@@ -92,8 +92,8 @@ Bi_2017_peginterferon_alfa_2a <- function() {
 
   model({
     # Individual PK parameters (Bi 2017 Equations 4-6)
-    cl <- exp(lcl + etalcl) * (CRCL / 91.39)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (BMI  / 23.41)^e_bmi_vc
+    cl <- exp(lcl + etalcl) * (CRCL / 91.39)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (BMI  / 23.41)^cov_bmi_vc
     ka <- exp(lka + etalka)
 
     kel <- cl / vc

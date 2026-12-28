@@ -152,15 +152,15 @@ Du_2026_ticagrelor_mbma <- function() {
     lkin <- log(313.172404630753); label("PRU production rate Kin; PRU/h (1/h)") # Table 1: Kin = 313.1724 PRU/h; S3 THETA(14)
 
     # ---- Covariate effects (exponential, multiplicative); Du 2026 Table 1 ----
-    e_fed_vc <- 0.371734361948489; label("Effect of non-fasting on V (unitless)") # Table 1: dVFAFE1 = 0.3717 (+45.0% V); S3 V = TVV*exp(0.371734...*FAFE)
-    e_dis_acs_vp <- 0.174270155403838; label("Effect of ACS/PCI status on Vp (unitless)") # Table 1: dVpPTTYPE1 = 0.1743 (+19.0% Vp); S3 VP = TVVP*exp(0.174270...*PTTYPE)
-    e_fed_q <- -0.820691014493816; label("Effect of non-fasting on Q (unitless)") # Table 1: dQFAFE1 = -0.8207 (-56.0% Q); S3 Q = TVQ*exp(-0.820691...*FAFE)
-    e_age_gt65_cl <- -0.0909629481915398; label("Effect of age > 65 years on CL (unitless)") # Table 1: dCLAGEE1 = -0.0910 (-8.7% CL); S3 CL exp(-0.090963...*AGEE)
-    e_dis_acs_cl <- -0.126277020610227; label("Effect of ACS/PCI status on CL (unitless)") # Table 1: dCLPTTYPE1 = -0.1263 (-11.9% CL); S3 CL exp(-0.126277...*PTTYPE)
-    e_conmed_antiplatelet_cl <- -0.441723399874526; label("Effect of concomitant aspirin on CL (unitless)") # Table 1: dCLASP1 = -0.4417 (-35.7% CL); S3 CL exp(-0.441723...*ASP)
-    e_age_gt65_fm <- -0.0609560995443859; label("Effect of age > 65 years on Fm (unitless)") # Table 1: dFmAGEE1 = -0.0610 (-5.9% Fm); S3 FM = TVFM*exp(-0.060956...*AGEE)
-    e_dis_acs_ec50 <- 0.613855786213655; label("Effect of ACS/PCI status on EC50 (unitless)") # Table 1: dEC50PTTYPE1 = 0.6139 (+84.8% EC50); S3 EC50 exp(DPTTYPE*PTTYPE)
-    e_age_gt65_ec50 <- fixed(0); label("Effect of age > 65 years on EC50 (unitless)") # Table 1: dEC50AGEE1 = 0 (fixed to zero); S3 THETA(16) FIX
+    cov_fed_vc <- 0.371734361948489; label("Effect of non-fasting on V (unitless)") # Table 1: dVFAFE1 = 0.3717 (+45.0% V); S3 V = TVV*exp(0.371734...*FAFE)
+    cov_dis_acs_vp <- 0.174270155403838; label("Effect of ACS/PCI status on Vp (unitless)") # Table 1: dVpPTTYPE1 = 0.1743 (+19.0% Vp); S3 VP = TVVP*exp(0.174270...*PTTYPE)
+    cov_fed_q <- -0.820691014493816; label("Effect of non-fasting on Q (unitless)") # Table 1: dQFAFE1 = -0.8207 (-56.0% Q); S3 Q = TVQ*exp(-0.820691...*FAFE)
+    cov_age_gt65_cl <- -0.0909629481915398; label("Effect of age > 65 years on CL (unitless)") # Table 1: dCLAGEE1 = -0.0910 (-8.7% CL); S3 CL exp(-0.090963...*AGEE)
+    cov_dis_acs_cl <- -0.126277020610227; label("Effect of ACS/PCI status on CL (unitless)") # Table 1: dCLPTTYPE1 = -0.1263 (-11.9% CL); S3 CL exp(-0.126277...*PTTYPE)
+    cov_conmed_antiplatelet_cl <- -0.441723399874526; label("Effect of concomitant aspirin on CL (unitless)") # Table 1: dCLASP1 = -0.4417 (-35.7% CL); S3 CL exp(-0.441723...*ASP)
+    cov_age_gt65_fm <- -0.0609560995443859; label("Effect of age > 65 years on Fm (unitless)") # Table 1: dFmAGEE1 = -0.0610 (-5.9% Fm); S3 FM = TVFM*exp(-0.060956...*AGEE)
+    cov_dis_acs_ec50 <- 0.613855786213655; label("Effect of ACS/PCI status on EC50 (unitless)") # Table 1: dEC50PTTYPE1 = 0.6139 (+84.8% EC50); S3 EC50 exp(DPTTYPE*PTTYPE)
+    cov_age_gt65_ec50 <- fixed(0); label("Effect of age > 65 years on EC50 (unitless)") # Table 1: dEC50AGEE1 = 0 (fixed to zero); S3 THETA(16) FIX
 
     # ---- Between-study (group-level) random effects; Du 2026 NONMEM Code S3 ----
     # These are study/group-level random effects from the meta-analysis, NOT
@@ -203,13 +203,13 @@ Du_2026_ticagrelor_mbma <- function() {
     # ---- Individual (study-level) parameters ----
     # Covariate effects are exponential and multiplicative; the study-level etas
     # are on the log scale (NONMEM EXP(ETA)).
-    vc <- exp(lvc + e_fed_vc * FED + eta_study_lvc)
+    vc <- exp(lvc + cov_fed_vc * FED + eta_study_lvc)
     ktr <- exp(lktr + eta_study_lktr)
-    vp <- exp(lvp + e_dis_acs_vp * DIS_ACS + eta_study_lvp)
-    q <- exp(lq + e_fed_q * FED + eta_study_lq)
+    vp <- exp(lvp + cov_dis_acs_vp * DIS_ACS + eta_study_lvp)
+    q <- exp(lq + cov_fed_q * FED + eta_study_lq)
     cl <- exp(
-      lcl + e_age_gt65_cl * AGE_GT65 + e_dis_acs_cl * DIS_ACS +
-        e_conmed_antiplatelet_cl * CONMED_ANTIPLATELET + eta_study_lcl
+      lcl + cov_age_gt65_cl * AGE_GT65 + cov_dis_acs_cl * DIS_ACS +
+        cov_conmed_antiplatelet_cl * CONMED_ANTIPLATELET + eta_study_lcl
     )
     vp_tam <- exp(lvp_tam + eta_study_lvp_tam)
     vc_tam <- exp(lvc_tam + eta_study_lvc_tam)
@@ -217,9 +217,9 @@ Du_2026_ticagrelor_mbma <- function() {
     q_tam <- exp(lq_tam + eta_study_lq_tam)
     # Reference typical Fm is fixed at 0.22; the age effect and study-level eta
     # enter multiplicatively on the log scale (S3 FM = TVFM*exp(cov)*exp(eta)).
-    fmadj <- fm * exp(e_age_gt65_fm * AGE_GT65 + eta_study_fm)
+    fmadj <- fm * exp(cov_age_gt65_fm * AGE_GT65 + eta_study_fm)
 
-    ec50 <- exp(lec50 + e_dis_acs_ec50 * DIS_ACS + e_age_gt65_ec50 * AGE_GT65 + eta_study_lec50)
+    ec50 <- exp(lec50 + cov_dis_acs_ec50 * DIS_ACS + cov_age_gt65_ec50 * AGE_GT65 + eta_study_lec50)
     emax <- exp(lemax + eta_study_lemax)
     kout <- exp(lkout + eta_study_lkout)
     kin <- exp(lkin + eta_study_lkin)

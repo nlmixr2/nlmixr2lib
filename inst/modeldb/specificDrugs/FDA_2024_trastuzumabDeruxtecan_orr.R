@@ -54,7 +54,7 @@ FDA_2024_trastuzumabDeruxtecan_orr <- function() {
 
   ini({
     logit_int <- -2.221; label("Logit of objective response at zero baseline albumin (unitless)") # Table 40 model 5 '(Intercept)' -2.221
-    e_alb_logit <- 0.06879; label("Change in the response logit per g/L of baseline albumin (unitless)") # Table 40 model 5 'BALB' 0.06879; review 'logit(Prob ORR) = -2.221 + (0.06879 * BALB)'
+    cov_alb_logit <- 0.06879; label("Change in the response logit per g/L of baseline albumin (unitless)") # Table 40 model 5 'BALB' 0.06879; review 'logit(Prob ORR) = -2.221 + (0.06879 * BALB)'
 
     # Bernoulli likelihood in the source; placeholder residual only so the
     # nlmixr2 observation machinery accepts the model.
@@ -62,7 +62,7 @@ FDA_2024_trastuzumabDeruxtecan_orr <- function() {
   })
 
   model({
-    logit_orr <- logit_int + e_alb_logit * ALB
+    logit_orr <- logit_int + cov_alb_logit * ALB
     prob_orr <- expit(logit_orr)
     prob_orr ~ add(addSd_prob_orr)
   })

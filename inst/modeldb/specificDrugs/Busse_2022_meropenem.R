@@ -99,7 +99,7 @@ Busse_2022_meropenem <- function() {
     # CLCRCG_ABW = 87.9 mL/min, ABW = 70.5 kg and MAP = 75 mmHg.
     lcl_renal <- log(5.48); label("Renally filtered clearance CLRfilt at CRCL 87.9 mL/min (L/h)") # Table 2 'CLRfilt scaled via CLCRCG_ABW' = 5.48 L/h (RSE 29.0%)
     lcl_nonrenal <- log(4.99); label("Non-filtered clearance CLnonfilt at ABW 70.5 kg and MAP 75 mmHg (L/h)") # Table 2 'CLnonfilt scaled via ABW' = 4.99 L/h (RSE 32.5%)
-    e_map_cl_nonrenal <- 0.00618; label("Linear MAP effect on CLnonfilt, fractional change per mmHg from 75 mmHg (1/mmHg)") # Table 2 'MAP_CLnonfilt' = 0.618% per mmHg (RSE 37.1%), footnote e
+    cov_map_cl_nonrenal <- 0.00618; label("Linear MAP effect on CLnonfilt, fractional change per mmHg from 75 mmHg (1/mmHg)") # Table 2 'MAP_CLnonfilt' = 0.618% per mmHg (RSE 37.1%), footnote e
 
     # Distribution (Table 2; serial model of Figure 2). Values at ABW 70.5 kg.
     lvc <- log(7.24); label("Central volume V1 at ABW 70.5 kg (L)") # Table 2 'V1 scaled via ABW' = 7.24 L (RSE 10.7%)
@@ -109,12 +109,12 @@ Busse_2022_meropenem <- function() {
     lvp2 <- log(2.14); label("Deep peripheral volume V3 at ABW 70.5 kg (L)") # Table 2 'V3 scaled via ABW' = 2.14 L (RSE 19.2%)
 
     # Allometric exponents on ABW, theory-based and fixed (Table 2 footnote d)
-    e_abw_vc_vp_vp2 <- fixed(1); label("Allometric exponent of (ABW/70.5) on V1, V2 and V3 (unitless)") # Table 2 footnote d: exponent 1 for volumes, fixed
-    e_abw_cl_q_q2 <- fixed(0.75); label("Allometric exponent of (ABW/70.5) on CLnonfilt, Q1 and Q2 (unitless)") # Table 2 footnote d: exponent 0.75 for flows, fixed
+    cov_abw_vc_vp_vp2 <- fixed(1); label("Allometric exponent of (ABW/70.5) on V1, V2 and V3 (unitless)") # Table 2 footnote d: exponent 1 for volumes, fixed
+    cov_abw_cl_q_q2 <- fixed(0.75); label("Allometric exponent of (ABW/70.5) on CLnonfilt, Q1 and Q2 (unitless)") # Table 2 footnote d: exponent 0.75 for flows, fixed
 
     # Interstitial-fluid tissue factor and its anaesthesia dependence
     lratio_isf_peripheral1 <- log(0.372); label("Tissue factor TF during anaesthesia, ISF / shallow-peripheral concentration (fraction)") # Table 2 'TF' = 37.2% (RSE 11.4%)
-    e_intra_anesthesia_ratio_isf_peripheral1 <- 0.19; label("Fractional increase of TF after anaesthesia (fraction)") # Table 2 'ANAE_TF' = 19.0% (RSE 20.4%), footnote f 'Change of TF after anesthesia'
+    cov_intra_anesthesia_ratio_isf_peripheral1 <- 0.19; label("Fractional increase of TF after anaesthesia (fraction)") # Table 2 'ANAE_TF' = 19.0% (RSE 20.4%), footnote f 'Change of TF after anesthesia'
 
     # Microdialysis relative recovery, logit scale (Methods: logit-normal
     # variability; Supplementary Table S2 last row)
@@ -147,13 +147,13 @@ Busse_2022_meropenem <- function() {
 
   model({
     # Allometric size factors on adjusted body weight (Results equation)
-    abw_v <- (ABW / 70.5)^e_abw_vc_vp_vp2
-    abw_q <- (ABW / 70.5)^e_abw_cl_q_q2
+    abw_v <- (ABW / 70.5)^cov_abw_vc_vp_vp2
+    abw_q <- (ABW / 70.5)^cov_abw_cl_q_q2
 
     # Clearance: renally filtered part linear in CLCRCG_ABW plus a
     # non-filtered part scaled by ABW and mean arterial pressure
     cl_renal <- exp(lcl_renal) * (CRCL / 87.9)
-    cl_nonrenal <- exp(lcl_nonrenal) * abw_q * (1 + e_map_cl_nonrenal * (MAP - 75))
+    cl_nonrenal <- exp(lcl_nonrenal) * abw_q * (1 + cov_map_cl_nonrenal * (MAP - 75))
     cl <- (cl_renal + cl_nonrenal) * exp(etalcl)
 
     vc <- exp(lvc + etalvc) * abw_v
@@ -179,7 +179,7 @@ Busse_2022_meropenem <- function() {
     # Subcutaneous adipose interstitial fluid: Cisf = TF * C2, TF 19% larger
     # after anaesthesia than during it
     tf_isf <- exp(lratio_isf_peripheral1 + etalratio_isf_peripheral1) *
-      (1 + e_intra_anesthesia_ratio_isf_peripheral1 * (1 - INTRA_ANESTHESIA))
+      (1 + cov_intra_anesthesia_ratio_isf_peripheral1 * (1 - INTRA_ANESTHESIA))
     Cisf <- tf_isf * peripheral1 / vp
 
     # Catheter relative recovery, logit-normal: obese / nonobese typical value,

@@ -133,8 +133,8 @@ Huang_2026_colistinSulfate_clinical_success <- function() {
     # q12h and CL 5.05 L/h) gives expit(1.721) = 84.8%, as printed, only
     # with the equation coefficients.
     logit_ref <- 3.973; label("Logit of clinical efficacy at APACHE II = 0 and zero AUCss,24h/MIC (unitless)")             # Results, logit equation: intercept 3.973
-    e_apache_logit <- -0.232; label("Log-odds of clinical efficacy per APACHE II point (unitless)")                         # Results, logit equation: -0.232 x APACHE II; Table 4 OR 0.81 (95% CI 0.69-0.94)
-    e_aucmic_logit <- 0.031; label("Log-odds of clinical efficacy per unit increase in AUCss,24h/MIC (unitless)") # Results, logit equation: +0.031 x AUCss,24h/MIC; Table 4 OR 1.04 (95% CI 1.01-1.06)
+    cov_apache_logit <- -0.232; label("Log-odds of clinical efficacy per APACHE II point (unitless)")                         # Results, logit equation: -0.232 x APACHE II; Table 4 OR 0.81 (95% CI 0.69-0.94)
+    cov_aucmic_logit <- 0.031; label("Log-odds of clinical efficacy per unit increase in AUCss,24h/MIC (unitless)") # Results, logit equation: +0.031 x AUCss,24h/MIC; Table 4 OR 1.04 (95% CI 1.01-1.06)
 
     addSd_prob_clinical_success <- fixed(0.001); label("Placeholder additive residual SD on the clinical-efficacy probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
@@ -143,7 +143,7 @@ Huang_2026_colistinSulfate_clinical_success <- function() {
     # PK/PD index: steady-state 24 h AUC (ug*h/mL) over the MIC (mg/L), in h.
     aucmic <- AUC_COLISTIN / MIC
 
-    logit_clinical_success <- logit_ref + e_apache_logit * APACHE_II + e_aucmic_logit * aucmic
+    logit_clinical_success <- logit_ref + cov_apache_logit * APACHE_II + cov_aucmic_logit * aucmic
     prob_clinical_success <- expit(logit_clinical_success)
 
     prob_clinical_success ~ add(addSd_prob_clinical_success)

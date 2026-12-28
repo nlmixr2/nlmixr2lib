@@ -156,9 +156,9 @@ SanchezPena_2005_enoxaparin <- function() {
 
     # Allometric exponents on body weight. Estimated (SE reported for both),
     # NOT fixed. Reference weight 75 kg.
-    e_wt_cl <- 0.9
+    cov_wt_cl <- 0.9
     label("Allometric exponent of BW on CL (unitless)")  # Sanchez-Pena 2005 Table 2: BW effect on CL = 0.9 (SE 0.1)
-    e_wt_vc <- 0.7
+    cov_wt_vc <- 0.7
     label("Allometric exponent of BW on V (unitless)")  # Sanchez-Pena 2005 Table 2: BW effect on V = 0.7 (SE 0.1)
 
     # Fixed basal anti-Xa activity. The chromogenic assay returns a non-zero
@@ -184,8 +184,8 @@ SanchezPena_2005_enoxaparin <- function() {
   model({
     # Individual PK parameters with the BW power-model covariate. Reference
     # weight 75 kg, with separately estimated exponents on CL and V.
-    cl     <- exp(lcl + etalcl) * (WT / 75)^e_wt_cl
-    vc     <- exp(lvc + etalvc) * (WT / 75)^e_wt_vc
+    cl     <- exp(lcl + etalcl) * (WT / 75)^cov_wt_cl
+    vc     <- exp(lvc + etalvc) * (WT / 75)^cov_wt_vc
     tdur_i <- dur_iv + etadur_iv
 
     # First-order elimination rate constant

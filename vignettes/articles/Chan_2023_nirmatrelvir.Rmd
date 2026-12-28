@@ -77,16 +77,16 @@ supplementary information.
 | `lvp` (V3) | 12.8 L | Table 3, row `V3, L`; Results "V3 = 12.8 L at 300 mg" |
 | `lka` (ka) | 0.873 1/h | Table 3, row `ka, 1/h`; Results "ka = 0.873/h" |
 | `lfdepot` (F1) | 1, fixed | Table 3 Note "Fixed parameters: F1 = 1, normalized to 300 mg"; Data S1 `$THETA 1 FIX ;F1_1mg` |
-| `e_wt_cl_q` | 0.75, fixed | Results "standard allometric scaling of BBWT with fixed exponents of 0.75 for CLs"; Data S1 `CLWT = (BBWT/70)**0.75` |
-| `e_wt_vc_vp` | 1, fixed | Results "... and 1 for volumes"; Data S1 `VWT = (BBWT/70)` |
-| `e_crcl_bp_cl` (nCLCR breakpoint) | 70.1 mL/min/1.73 m^2 | Table 3, row `nCLCR breakpoint`; Abstract "up to 70 mL/min/1.73 m2" |
-| `e_crcl_cl` (power below breakpoint) | 1.05 | Table 3, row `nCLCR power < nCLCR breakpoint`; Results "below the estimated breakpoint (1.05)" |
-| `e_dose_fdepot` | -0.409 | Table 3, row `F1 power`; Results "a dose effect on F1 (normalized to 300 mg) modeled by a power function (-0.409)" |
-| `e_cbz_cl` | 0.740 | Table 3, row `Effect of carbamazepine on CL`; Results "carbamazepine (0.740)" |
-| `e_itraconazole_cl` | -0.308 | Table 3, row `Effect of itraconazole on CL`; Results "itraconazole (-0.308)" |
-| `e_form_nmv_tab150_fdepot` | -0.379 | Table 3, row `Effect of 150-mg tablet on F1`; Results "a fractional formulation effect (150-mg tablet) on F1 (-0.379)" |
-| `e_age_vc` | -0.425 | Table 3, row `Power of age effect on V2`; Results "an age effect on V2 (normalized to 45 years) modeled by a power function (-0.425)" |
-| `e_dis_covid19_cl` | -0.341 | Table 3, row `Effect of COVID-19 on CL`; Results "a fractional COVID-19 effect on CL (-0.341)" |
+| `cov_wt_cl_q` | 0.75, fixed | Results "standard allometric scaling of BBWT with fixed exponents of 0.75 for CLs"; Data S1 `CLWT = (BBWT/70)**0.75` |
+| `cov_wt_vc_vp` | 1, fixed | Results "... and 1 for volumes"; Data S1 `VWT = (BBWT/70)` |
+| `cov_crcl_bp_cl` (nCLCR breakpoint) | 70.1 mL/min/1.73 m^2 | Table 3, row `nCLCR breakpoint`; Abstract "up to 70 mL/min/1.73 m2" |
+| `cov_crcl_cl` (power below breakpoint) | 1.05 | Table 3, row `nCLCR power < nCLCR breakpoint`; Results "below the estimated breakpoint (1.05)" |
+| `cov_dose_fdepot` | -0.409 | Table 3, row `F1 power`; Results "a dose effect on F1 (normalized to 300 mg) modeled by a power function (-0.409)" |
+| `cov_cbz_cl` | 0.740 | Table 3, row `Effect of carbamazepine on CL`; Results "carbamazepine (0.740)" |
+| `cov_itraconazole_cl` | -0.308 | Table 3, row `Effect of itraconazole on CL`; Results "itraconazole (-0.308)" |
+| `cov_form_nmv_tab150_fdepot` | -0.379 | Table 3, row `Effect of 150-mg tablet on F1`; Results "a fractional formulation effect (150-mg tablet) on F1 (-0.379)" |
+| `cov_age_vc` | -0.425 | Table 3, row `Power of age effect on V2`; Results "an age effect on V2 (normalized to 45 years) modeled by a power function (-0.425)" |
+| `cov_dis_covid19_cl` | -0.341 | Table 3, row `Effect of COVID-19 on CL`; Results "a fractional COVID-19 effect on CL (-0.341)" |
 | `etalcl` | 0.359^2 = 0.128881 | Table 3, row `IIV CL, %CV` = 35.9; footnote "CV, coefficient of variation (computed as sqrt(omega^2) x 100%)" |
 | `etalvc` | 0.273^2 = 0.074529 | Table 3, row `IIV V2, %CV` = 27.3 |
 | `etalka` | 0.607^2 = 0.368449 | Table 3, row `IIV ka, %CV` = 60.7 |

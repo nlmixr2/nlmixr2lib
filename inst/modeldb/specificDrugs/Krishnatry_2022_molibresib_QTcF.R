@@ -89,7 +89,7 @@ Krishnatry_2022_molibresib_QTcF <- function() {
     # midpoints by about 0.15 ms (see vignette).
     e0 <- -4.00
     label("Population intercept INT of dQTcF (ms)") # Table 4a 'INT' -4.00 (SE 1.03, 95% CI -6.02 to -1.98; midpoint -4.00)
-    e_qtc_bl_e0 <- -0.221
+    cov_qtc_bl_e0 <- -0.221
     label("Effect of baseline QTcF difference from the population mean, DM (ms/ms)") # Table 4a 'DM' -0.22 (SE 0.05, 95% CI -0.318 to -0.124; midpoint -0.221)
     pow_gsk3529246_occ145 <- 0.2545
     label("Power exponent of GSK3529246 concentration (nM) on occasions 1, 4 and 5 (unitless)") # Table 4a 'P145' 0.25 (SE 0.02, 95% CI 0.207-0.302; midpoint 0.2545)
@@ -121,7 +121,7 @@ Krishnatry_2022_molibresib_QTcF <- function() {
     qtc_bl_ref <- 400
     dmqtcf <- QTC_BL - qtc_bl_ref
 
-    QTcF <- e0 + etae0 + etaiov_e0 + e_qtc_bl_e0 * dmqtcf + CONC_GSK3529246_NM^pow_occ
+    QTcF <- e0 + etae0 + etaiov_e0 + cov_qtc_bl_e0 * dmqtcf + CONC_GSK3529246_NM^pow_occ
 
     QTcF ~ add(addSd)
   })

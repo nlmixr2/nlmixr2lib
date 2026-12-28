@@ -114,7 +114,7 @@ Ueshima_2025_remimazolam <- function() {
 
     # Allometric exponent on CL, Methods Equation 3 ('set to 0.75' for
     # clearance) and the Table 2 row equation CL = theta_CL * (BW/60.4)^0.75.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on remimazolam CL (unitless)") # Table 2 row equation: CL = theta_CL * (BW/60.4)^0.75
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on remimazolam CL (unitless)") # Table 2 row equation: CL = theta_CL * (BW/60.4)^0.75
 
     # -----------------------------------------------------------------
     # CNS 7054 formation and disposition. Ueshima 2025 Table 3.
@@ -168,7 +168,7 @@ Ueshima_2025_remimazolam <- function() {
     bis_base <- 100
 
     # Remimazolam (parent) individual parameters.
-    cl <- exp(lcl + etalcl) * (WT / ref_wt_cl)^e_wt_cl
+    cl <- exp(lcl + etalcl) * (WT / ref_wt_cl)^cov_wt_cl
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp)
     vp2 <- exp(lvp2)

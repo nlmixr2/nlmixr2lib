@@ -176,15 +176,15 @@ FDA_2017_ustekinumab_ebw <- function() {
     lka <- log(0.264); label("First-order subcutaneous absorption rate constant (1/day)")          # Table 14 (p. 21): TH 3 KA = 0.264 1/day (RSE 12.5%)
 
     # Estimated allometric body weight exponents (p. 20 equations; Table 14)
-    e_wt_cl <- 0.988; label("Allometric body weight exponent on CL/F (unitless)")                  # Table 14 (p. 21): TH 8 WGT on CL/F = 0.988 (RSE 4.53%)
-    e_wt_vc <- 0.784; label("Allometric body weight exponent on V/F (unitless)")                   # Table 14 (p. 21): TH 9 WGT on V/F = 0.784 (RSE 5.57%)
+    cov_wt_cl <- 0.988; label("Allometric body weight exponent on CL/F (unitless)")                  # Table 14 (p. 21): TH 8 WGT on CL/F = 0.988 (RSE 4.53%)
+    cov_wt_vc <- 0.784; label("Allometric body weight exponent on V/F (unitless)")                   # Table 14 (p. 21): TH 9 WGT on V/F = 0.784 (RSE 5.57%)
 
     # Study/assay relative bioavailability adjustment (BioVeris T08/T09 vs MSD CADMUS)
     lfdepot_t08_t09 <- log(0.654); label("Relative bioavailability for studies C0743T08/C0743T09 vs CADMUS (fraction)") # Table 14 (p. 21): TH 10 Assay bias (F1, T08/T09) = 0.654 (RSE 4.68%)
 
     # Covariate effects on CL/F (multiplicative linear-deviation form; p. 21 text and Table 14)
-    e_ada_pos_cl  <- 0.724; label("Fractional change in CL/F for anti-drug antibody positive status (unitless)") # Table 14 (p. 21): TH 11 IRPO on CL/F = 0.724 (RSE 13.4%; 72.4% higher CL/F)
-    e_dis_diab_cl <- 0.201; label("Fractional change in CL/F for history of diabetes mellitus (unitless)")       # Table 14 (p. 21): TH 12 DIAB on CL/F = 0.201 (RSE 17.3%; 20.1% higher CL/F)
+    cov_ada_pos_cl  <- 0.724; label("Fractional change in CL/F for anti-drug antibody positive status (unitless)") # Table 14 (p. 21): TH 11 IRPO on CL/F = 0.724 (RSE 13.4%; 72.4% higher CL/F)
+    cov_dis_diab_cl <- 0.201; label("Fractional change in CL/F for history of diabetes mellitus (unitless)")       # Table 14 (p. 21): TH 12 DIAB on CL/F = 0.201 (RSE 17.3%; 20.1% higher CL/F)
 
     # Between-subject variability: log-normal variance = log(CV^2 + 1)
     etalcl ~ 0.167486  # Table 14 (p. 21): IIV CL/F = 42.7% CV (RSE 7.86%, shrinkage 5.72%); log(0.427^2 + 1)
@@ -199,10 +199,10 @@ FDA_2017_ustekinumab_ebw <- function() {
 
   model({
     # 1. Derived covariate scaling terms
-    wt_cl <- (WT / 88)^e_wt_cl
-    wt_vc <- (WT / 88)^e_wt_vc
-    ada_cl <- 1 + e_ada_pos_cl * ADA_POS
-    diab_cl <- 1 + e_dis_diab_cl * DIS_DIAB
+    wt_cl <- (WT / 88)^cov_wt_cl
+    wt_vc <- (WT / 88)^cov_wt_vc
+    ada_cl <- 1 + cov_ada_pos_cl * ADA_POS
+    diab_cl <- 1 + cov_dis_diab_cl * DIS_DIAB
 
     # 2. Individual PK parameters
     cl <- exp(lcl + etalcl) * wt_cl * ada_cl * diab_cl

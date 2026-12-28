@@ -106,7 +106,7 @@ Matsota_2024_ropivacaine_venous <- function() {
     label("Apparent central volume of distribution Vap = V/F (L)") # Table 2 venous: Vap = 177,453.29 mL (RSE 12.5 %)
     lcl <- log(0.18303)
     label("Apparent clearance CL/F, male reference (L/min)") # Table 2 venous: Cl = 183.03 mL/min (RSE 4.26 %)
-    e_sexf_cl <- -0.20
+    cov_sexf_cl <- -0.20
     label("Log-scale effect of female sex on CL/F (unitless)") # Table 2 venous: beta_Cl_Sex = -0.20 (RSE 19.6 %, P = 0.003)
 
     # Table 2 reports the standard deviations of the random effects (Monolix omega)
@@ -123,7 +123,7 @@ Matsota_2024_ropivacaine_venous <- function() {
   })
   model({
     ka <- exp(lka)
-    cl <- exp(lcl + e_sexf_cl * SEXF + etalcl)
+    cl <- exp(lcl + cov_sexf_cl * SEXF + etalcl)
     vc <- exp(lvc + etalvc)
     kel <- cl / vc
 

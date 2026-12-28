@@ -63,11 +63,11 @@ The same information is available programmatically via
 | `lka` | log(0.0565 1/h) | Table S3, KA |
 | `lcl` | log(0.0415 L/h) | Table S3, CL/F |
 | `lvc` | log(11.3 L) | Table S3, V/F |
-| `e_wt_cl` | 0.885 | Table S3, CL.BW |
-| `e_wt_vc` | 0.806 | Table S3, V.BW |
-| `e_sex_cl` | 1.08 (males) | Table S3, CL.sex |
-| `e_hisp_cl` | 1.05 | Table S3, CL.hisp |
-| `e_prediab_cl` | 1.03 | Table S3, CL.predia |
+| `cov_wt_cl` | 0.885 | Table S3, CL.BW |
+| `cov_wt_vc` | 0.806 | Table S3, V.BW |
+| `cov_sex_cl` | 1.08 (males) | Table S3, CL.sex |
+| `cov_hisp_cl` | 1.05 | Table S3, CL.hisp |
+| `cov_prediab_cl` | 1.03 | Table S3, CL.predia |
 | `etalcl` | log(1 + 0.179^2) | Table S3, IIV CL/F 17.9% CV; CV formula in the Table S3 note |
 | `etalvc` | log(1 + 0.35^2) | Table S3, IIV V/F 35% CV |
 | `propSd_Cc_study1` | 0.266 | Table S3, proportional error STEP 1 (26.6%) |

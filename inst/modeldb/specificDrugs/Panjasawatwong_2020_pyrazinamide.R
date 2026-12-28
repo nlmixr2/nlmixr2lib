@@ -90,10 +90,10 @@ Panjasawatwong_2020_pyrazinamide <- function() {
     lpc <- log(1.02); label("Blood-brain penetration multiplier PC on the unbound central-to-CSF flux (unitless)") # Table 4 PC = 1.02 (RSE 1.70%)
 
     # Covariate effects
-    e_waz_cl <- 0.0476; label("Fractional change in CL/F per unit weight-for-age z-score (unitless)") # Table 4 'WAZ on CL/F (%)' = 4.76 (RSE 18.3%)
-    e_waz_vc <- -0.0465; label("Fractional change in Vc/F per unit weight-for-age z-score (unitless)") # Table 4 'WAZ on Vc/F (%)' = -4.65 (RSE 27.6%)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F and QCSF/F (unitless)") # Methods: 'exponent fixed to 0.75'
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vc/F (unitless)") # Methods: 'exponent fixed to 1'
+    cov_waz_cl <- 0.0476; label("Fractional change in CL/F per unit weight-for-age z-score (unitless)") # Table 4 'WAZ on CL/F (%)' = 4.76 (RSE 18.3%)
+    cov_waz_vc <- -0.0465; label("Fractional change in Vc/F per unit weight-for-age z-score (unitless)") # Table 4 'WAZ on Vc/F (%)' = -4.65 (RSE 27.6%)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F and QCSF/F (unitless)") # Methods: 'exponent fixed to 0.75'
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vc/F (unitless)") # Methods: 'exponent fixed to 1'
 
     # IIV: Table 4 reports %CV; omega^2 = log(1 + CV^2)
     etalcl ~ 0.039221 # Table 4 IIV CL/F = 20.0% CV; log(1 + 0.200^2) = 0.039221
@@ -131,9 +131,9 @@ Panjasawatwong_2020_pyrazinamide <- function() {
     v_csf <- 0.150 * (38.78 + agep * (102.6 - 38.78) / (agep + 1.297^1.071)) / 100
 
     # 2. Individual parameters
-    cl <- exp(lcl + etalcl) * (WT / 10.9)^e_wt_cl * (mf / mf_ref) * (1 + e_waz_cl * WAZ)
-    vc <- exp(lvc + etalvc) * (WT / 10.9)^e_wt_vc * (1 + e_waz_vc * WAZ)
-    q_csf <- exp(lq_csf) * (WT / 10.9)^e_wt_cl
+    cl <- exp(lcl + etalcl) * (WT / 10.9)^cov_wt_cl * (mf / mf_ref) * (1 + cov_waz_cl * WAZ)
+    vc <- exp(lvc + etalvc) * (WT / 10.9)^cov_wt_vc * (1 + cov_waz_vc * WAZ)
+    q_csf <- exp(lq_csf) * (WT / 10.9)^cov_wt_cl
     pc <- exp(lpc)
     mtt <- exp(lmtt + etalmtt)
     # Depot plus three transit compartments, ka = ktr

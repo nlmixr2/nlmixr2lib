@@ -15,7 +15,7 @@ description: Binary indicator that the in-use renal-replacement-therapy hemofilt
   time-varying when a patient's circuit is changed between membrane types -- record
   the per-model time resolution in `covariateData[[FILT_ADSORPTIVE]]$notes`.
 reference_category: 0 (non-adsorptive membrane). Encode the effect so `FILT_ADSORPTIVE
-  = 0` recovers the non-adsorptive baseline, e.g. `cl <- ... * exp(e_filt_adsorptive_cl
+  = 0` recovers the non-adsorptive baseline, e.g. `cl <- ... * exp(cov_filt_adsorptive_cl
   * FILT_ADSORPTIVE)` for a Monolix / NONMEM exponential covariate.
 source_aliases:
 - alias: MM

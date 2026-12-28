@@ -102,11 +102,11 @@ Per-parameter provenance is also recorded as an in-file comment beside each
 | `lq2` | 671 L/day | Table 2, Intercompartmental clearance 2 |
 | `lvp2` | 1060 L | Table 2, Volume of peripheral compartment 2 |
 | `lmtt` | 0.045 day | Table 2, Absorption transit time |
-| `e_wt_cl`, `e_wt_vc` | 0.75, 1 | Methods, "Population PK model" (a priori, not estimated) |
+| `cov_wt_cl`, `cov_wt_vc` | 0.75, 1 | Methods, "Population PK model" (a priori, not estimated) |
 | `lfdepot` | 1 | Table 2, Relative bioavailability (F); pre-specified anchor |
-| `e_waz_fdepot` | 0.113 | Table 2, theta Weight for age z-score |
-| `e_selfadmin_fdepot` | 0.397 | Table 2, theta Self-administered DP |
-| `e_sample_capillary_cc` | 0.922 | Table 2 footnote c |
+| `cov_waz_fdepot` | 0.113 | Table 2, theta Weight for age z-score |
+| `cov_selfadmin_fdepot` | 0.397 | Table 2, theta Self-administered DP |
+| `cov_sample_capillary_cc` | 0.922 | Table 2 footnote c |
 | `propSd` | 0.446 | Table 2, Proportional error |
 | IIV on CL, Vc, MTT | 27.1%, 32.8%, 43.2% | Table 2, interindividual-variability column |
 | BOV on F | 66.9% | Table 2, theta Between occasion variability |
@@ -119,7 +119,7 @@ Per-parameter provenance is also recorded as an in-file comment beside each
 | IIV on baseline hazard | 69.6% | Table 2, interindividual-variability column |
 | `hazard = h0 * transmission * (1 - C^g/(EC50^g + C^g)) * exp(eta)` | n/a | Equation 3 |
 | `le0_qtc` | 410 msec | Supplementary Table 2, Pre-drug QTcB |
-| `e_ppq_qtc` | 0.0463 msec per ng/mL | Supplementary Table 2, theta Slope |
+| `cov_ppq_qtc` | 0.0463 msec per ng/mL | Supplementary Table 2, theta Slope |
 | IIV on pre-drug QTcB | 1.4% | Supplementary Table 2 |
 
 Interindividual variability is tabulated as %CV and converted to the log-normal

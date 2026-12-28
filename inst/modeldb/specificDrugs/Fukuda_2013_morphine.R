@@ -89,12 +89,12 @@ Fukuda_2013_morphine <- function() {
 
     # OCT1 effect: multiplicative factor on CL for homozygotes of defective
     # alleles (no active allele), relative to wild-type + heterozygotes.
-    e_oct1_asg0_cl <- log(0.83); label("Log multiplicative effect on CL of no active OCT1 allele (unitless)") # Table 5 'Factor for OCT1 homozygotes' = 0.83 (6.2 %CV)
+    cov_oct1_asg0_cl <- log(0.83); label("Log multiplicative effect on CL of no active OCT1 allele (unitless)") # Table 5 'Factor for OCT1 homozygotes' = 0.83 (6.2 %CV)
 
     # Allometric exponents, fixed (Table 5 gamma rows; Results 'fixed exponents
     # of 0.75 and 1').
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL and Q (unitless)") # Table 5 'gamma CL' = 0.75 and 'gamma Q' = 0.75
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on V1 and V2 (unitless)") # Table 5 'gamma V1' = 1 and 'gamma V2' = 1
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL and Q (unitless)") # Table 5 'gamma CL' = 0.75 and 'gamma Q' = 0.75
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on V1 and V2 (unitless)") # Table 5 'gamma V1' = 1 and 'gamma V2' = 1
 
     # IIV on CL only (Results; supplement Table 2 run 10). Table 5 'Omega on
     # CL' = 0.173 is read as the SD of eta (variance 0.173^2 = 0.029929); see
@@ -110,10 +110,10 @@ Fukuda_2013_morphine <- function() {
     oct1_asg0 <- 1 - OCT1_ASG1 - OCT1_ASG2
 
     # Allometric size (Eq. 2, 70 kg reference)
-    fsize_cl <- (WT / 70)^e_wt_cl
-    fsize_v <- (WT / 70)^e_wt_vc
+    fsize_cl <- (WT / 70)^cov_wt_cl
+    fsize_v <- (WT / 70)^cov_wt_vc
 
-    cl <- exp(lcl + etalcl + e_oct1_asg0_cl * oct1_asg0) * fsize_cl
+    cl <- exp(lcl + etalcl + cov_oct1_asg0_cl * oct1_asg0) * fsize_cl
     vc <- exp(lvc) * fsize_v
     q <- exp(lq) * fsize_cl
     vp <- exp(lvp) * fsize_v

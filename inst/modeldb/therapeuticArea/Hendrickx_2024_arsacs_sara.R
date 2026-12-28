@@ -28,7 +28,7 @@ Hendrickx_2024_arsacs_sara <- function() {
       notes = paste(
         "The source codes SEX = 0 for women (reference class) and SEX = 1 for",
         "men (Zenodo code column SEX; Results 'women (class of reference in",
-        "the modelling)'). Encoded as e_male_<param> * (1 - SEXF) so the",
+        "the modelling)'). Encoded as cov_male_<param> * (1 - SEXF) so the",
         "Table II typical values and coefficients are used verbatim; no value",
         "transformation of SEXF is needed."
       ),
@@ -102,11 +102,11 @@ Hendrickx_2024_arsacs_sara <- function() {
     lt50max <- log(38.1)
     label("Time since onset at which the score is midway between S0 and Smax, T50, for onset before 15 years (year)") # Table II mu_T50 = 38.1 yr (RSE 3%)
 
-    e_male_rbase <- -0.28
+    cov_male_rbase <- -0.28
     label("Log-scale effect of male sex on S0 (unitless)") # Table II beta_men,S0 = -0.28 (RSE 50%)
-    e_male_rmax_sara <- 0.08
+    cov_male_rmax_sara <- 0.08
     label("Log-scale effect of male sex on Smax (unitless)") # Table II beta_men,Smax = 0.08 (RSE 38%)
-    e_age_onset_ge15_t50max <- -0.43
+    cov_age_onset_ge15_t50max <- -0.43
     label("Log-scale effect of age at onset of 15 years or more on T50 (unitless)") # Table II beta_AOO>15,T50 = -0.43 (RSE 20%)
 
     # Table II reports the random-effect standard deviations omega; the
@@ -124,10 +124,10 @@ Hendrickx_2024_arsacs_sara <- function() {
     # the source as current age minus age at onset; there is no dosing.
     tso <- t
 
-    rbase <- exp(lrbase + e_male_rbase * (1 - SEXF) + etalrbase)
-    rmax_sara <- exp(lrmax_sara + e_male_rmax_sara * (1 - SEXF))
+    rbase <- exp(lrbase + cov_male_rbase * (1 - SEXF) + etalrbase)
+    rmax_sara <- exp(lrmax_sara + cov_male_rmax_sara * (1 - SEXF))
     kprog <- exp(lkprog + etalkprog)
-    t50max <- exp(lt50max + e_age_onset_ge15_t50max * AGE_ONSET_GE15 + etalt50max)
+    t50max <- exp(lt50max + cov_age_onset_ge15_t50max * AGE_ONSET_GE15 + etalt50max)
 
     # Four-parameter logistic function, Eq. 3: f(0) = S0, f(T50) = (S0 + Smax)/2,
     # f -> Smax as TSO -> infinity. Same function as growth.log_param in the

@@ -238,8 +238,8 @@ Franzese_2022_ceftazidime <- function() {
     # from an earlier model iteration (Table S2 rows 'Slope 1' / 'Slope 2'
     # and footnote; control stream constants SLOPE1 / SLOPE2).
     # =====================================================================
-    e_crcl_cl_lt100 <- fixed(0.0103036); label("Ceftazidime CRCL linear slope on CL below 100 mL/min/1.73 m^2 (1/(mL/min/1.73 m^2))") # Table S2 'Slope 1' = 0.01030360; control stream SLOPE1
-    e_crcl_cl_ge100 <- fixed(0.00125182); label("Ceftazidime CRCL linear slope on CL at or above 100 mL/min/1.73 m^2 (1/(mL/min/1.73 m^2))") # Table S2 'Slope 2' = 0.00125182; control stream SLOPE2
+    cov_crcl_cl_lt100 <- fixed(0.0103036); label("Ceftazidime CRCL linear slope on CL below 100 mL/min/1.73 m^2 (1/(mL/min/1.73 m^2))") # Table S2 'Slope 1' = 0.01030360; control stream SLOPE1
+    cov_crcl_cl_ge100 <- fixed(0.00125182); label("Ceftazidime CRCL linear slope on CL at or above 100 mL/min/1.73 m^2 (1/(mL/min/1.73 m^2))") # Table S2 'Slope 2' = 0.00125182; control stream SLOPE2
 
     # =====================================================================
     # Renal maturation (AGE <= 2 years), Rhodin 2009 (paper reference 26):
@@ -255,26 +255,26 @@ Franzese_2022_ceftazidime <- function() {
     # which equals 1 at 70 kg (Supplementary Methods). Q, Vc and Vp: power
     # terms with exponents held constant.
     # =====================================================================
-    e_wt50_cl <- 53.5; label("Body weight at the half-maximal weight effect on ceftazidime CL (kg)") # Table S2: theta15 = 53.5 kg (RSE 8.81%)
-    e_wt_cl_hill <- fixed(1); label("Hill coefficient of the Emax weight effect on ceftazidime CL (unitless)") # Table S2: theta14 = 1.0, not estimated in run121
-    e_wt_q <- fixed(0.67); label("Allometric exponent of body weight on ceftazidime Q (unitless)") # Results 'Ceftazidime'; control stream TH12 = 0.67
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on ceftazidime Vc (unitless)") # Results 'Ceftazidime'; control stream TH5 = 1.00
-    e_wt_vp <- fixed(1); label("Allometric exponent of body weight on ceftazidime Vp (unitless)") # Results 'Ceftazidime'; control stream TH5 = 1.00 (shared with Vc)
+    cov_wt50_cl <- 53.5; label("Body weight at the half-maximal weight effect on ceftazidime CL (kg)") # Table S2: theta15 = 53.5 kg (RSE 8.81%)
+    cov_wt_cl_hill <- fixed(1); label("Hill coefficient of the Emax weight effect on ceftazidime CL (unitless)") # Table S2: theta14 = 1.0, not estimated in run121
+    cov_wt_q <- fixed(0.67); label("Allometric exponent of body weight on ceftazidime Q (unitless)") # Results 'Ceftazidime'; control stream TH12 = 0.67
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on ceftazidime Vc (unitless)") # Results 'Ceftazidime'; control stream TH5 = 1.00
+    cov_wt_vp <- fixed(1); label("Allometric exponent of body weight on ceftazidime Vp (unitless)") # Results 'Ceftazidime'; control stream TH5 = 1.00 (shared with Vc)
 
     # =====================================================================
     # Infection-type effects. The control stream writes these as BARE
     # multipliers ('IF(POP.EQ.3) CLPOP = THETA(16)'), so 1 means no effect.
     # =====================================================================
-    e_ciai_cl <- 1.33; label("Multiplicative factor on ceftazidime CL for cIAI (unitless)") # Table S2: theta16 = 1.33 (RSE 2.37%)
-    e_habp_vabp_cl <- 1.1; label("Multiplicative factor on ceftazidime CL for HAP/VAP (unitless)") # Table S2: theta17 = 1.1 (RSE 2.96%)
-    e_cuti_vc <- 1.49; label("Multiplicative factor on ceftazidime Vc for cUTI (unitless)") # Table S2: theta20 = 1.49 (RSE 4.57%)
-    e_ciai_habp_vabp_vc <- 1.83; label("Multiplicative factor on ceftazidime Vc for cIAI or HAP/VAP (unitless)") # Table S2: theta21 = 1.83 (RSE 3.97%)
+    cov_ciai_cl <- 1.33; label("Multiplicative factor on ceftazidime CL for cIAI (unitless)") # Table S2: theta16 = 1.33 (RSE 2.37%)
+    cov_habp_vabp_cl <- 1.1; label("Multiplicative factor on ceftazidime CL for HAP/VAP (unitless)") # Table S2: theta17 = 1.1 (RSE 2.96%)
+    cov_cuti_vc <- 1.49; label("Multiplicative factor on ceftazidime Vc for cUTI (unitless)") # Table S2: theta20 = 1.49 (RSE 4.57%)
+    cov_ciai_habp_vabp_vc <- 1.83; label("Multiplicative factor on ceftazidime Vc for cIAI or HAP/VAP (unitless)") # Table S2: theta21 = 1.83 (RSE 3.97%)
 
     # Proportional (1 + theta) shifts.
-    e_mech_vent_vc <- 0.202; label("Proportional shift in ceftazidime Vc for a ventilator on the PK sampling day (fraction)") # Table S2: theta22 = 0.202 (RSE 33.5%)
-    e_race_asian_oth_cl <- -0.136; label("Proportional shift in ceftazidime CL for non-Chinese, non-Japanese Asian race (fraction)") # Table S2: theta18 = -0.136 (RSE 20.3%)
-    e_race_chinese_cl <- -0.0844; label("Proportional shift in ceftazidime CL for Chinese race (fraction)") # Table S2: theta19 = -0.0844 (RSE 29.1%)
-    e_race_asian_vc <- -0.135; label("Proportional shift in ceftazidime Vc for any Asian race (fraction)") # Table S2: theta23 = -0.135 (RSE 23.2%)
+    cov_mech_vent_vc <- 0.202; label("Proportional shift in ceftazidime Vc for a ventilator on the PK sampling day (fraction)") # Table S2: theta22 = 0.202 (RSE 33.5%)
+    cov_race_asian_oth_cl <- -0.136; label("Proportional shift in ceftazidime CL for non-Chinese, non-Japanese Asian race (fraction)") # Table S2: theta18 = -0.136 (RSE 20.3%)
+    cov_race_chinese_cl <- -0.0844; label("Proportional shift in ceftazidime CL for Chinese race (fraction)") # Table S2: theta19 = -0.0844 (RSE 29.1%)
+    cov_race_asian_vc <- -0.135; label("Proportional shift in ceftazidime Vc for any Asian race (fraction)") # Table S2: theta23 = -0.135 (RSE 23.2%)
 
     # =====================================================================
     # IIV: diagonal OMEGA, log-scale variances (control stream comment
@@ -302,33 +302,33 @@ Franzese_2022_ceftazidime <- function() {
     # 1. Renal factor on CL, gated by age. AGE > 2: CRCL spline capped at
     #    150. AGE <= 2: renal maturation in postmenstrual age.
     crcl_cap <- CRCL * (CRCL <= 150) + 150 * (CRCL > 150)
-    renal_crcl <- e_crcl_cl_lt100 * crcl_cap * (crcl_cap < 100) +
-      (e_crcl_cl_lt100 * 100 + e_crcl_cl_ge100 * (crcl_cap - 100)) * (crcl_cap >= 100)
+    renal_crcl <- cov_crcl_cl_lt100 * crcl_cap * (crcl_cap < 100) +
+      (cov_crcl_cl_lt100 * 100 + cov_crcl_cl_ge100 * (crcl_cap - 100)) * (crcl_cap >= 100)
     fmat <- PAGE^hill_mat / (tmat50^hill_mat + PAGE^hill_mat)
     older <- (AGE > 2)
     renal_cl <- renal_crcl * older + fmat * (1 - older)
 
     # 2. Normalized Emax weight effect on CL (1 at 70 kg).
-    wt_cl <- WT^e_wt_cl_hill / (e_wt50_cl^e_wt_cl_hill + WT^e_wt_cl_hill) *
-      (e_wt50_cl^e_wt_cl_hill + 70^e_wt_cl_hill) / 70^e_wt_cl_hill
+    wt_cl <- WT^cov_wt_cl_hill / (cov_wt50_cl^cov_wt_cl_hill + WT^cov_wt_cl_hill) *
+      (cov_wt50_cl^cov_wt_cl_hill + 70^cov_wt_cl_hill) / 70^cov_wt_cl_hill
 
     # 3. Infection-type factors (mutually exclusive indicators, bare
     #    multipliers).
     infect_cl <- (1 - DIS_CIAI - DIS_HABP - DIS_VABP) +
-      e_ciai_cl * DIS_CIAI +
-      e_habp_vabp_cl * (DIS_HABP + DIS_VABP)
+      cov_ciai_cl * DIS_CIAI +
+      cov_habp_vabp_cl * (DIS_HABP + DIS_VABP)
     infect_vc <- (1 - DIS_CUTI - DIS_CIAI - DIS_HABP - DIS_VABP) +
-      e_cuti_vc * DIS_CUTI +
-      e_ciai_habp_vabp_vc * (DIS_CIAI + DIS_HABP + DIS_VABP)
+      cov_cuti_vc * DIS_CUTI +
+      cov_ciai_habp_vabp_vc * (DIS_CIAI + DIS_HABP + DIS_VABP)
 
     # 4. Individual parameters (control stream $PK).
     cl <- exp(lcl + etalcl) * wt_cl * renal_cl * infect_cl *
-      (1 + e_race_asian_oth_cl * RACE_ASIAN_OTH + e_race_chinese_cl * RACE_CHINESE)
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc * infect_vc *
-      (1 + e_mech_vent_vc * MECH_VENT) *
-      (1 + e_race_asian_vc * (RACE_ASIAN_OTH + RACE_CHINESE + RACE_JAPANESE))
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vp
-    q <- exp(lq + etalq) * (WT / 70)^e_wt_q
+      (1 + cov_race_asian_oth_cl * RACE_ASIAN_OTH + cov_race_chinese_cl * RACE_CHINESE)
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc * infect_vc *
+      (1 + cov_mech_vent_vc * MECH_VENT) *
+      (1 + cov_race_asian_vc * (RACE_ASIAN_OTH + RACE_CHINESE + RACE_JAPANESE))
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vp
+    q <- exp(lq + etalq) * (WT / 70)^cov_wt_q
 
     kel <- cl / vc
     k12 <- q / vc

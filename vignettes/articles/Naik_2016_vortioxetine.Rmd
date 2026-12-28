@@ -58,14 +58,14 @@ weeks. The same population metadata is available programmatically via
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lcl` (typical CL/F, USA reference) | log(51) L/hr | Table 3 (CL/F for US = 51 L/hr) |
-| `e_region_europe_cl` (EU vs USA, log-multiplicative) | log(39/51) | Table 3 (CL/F for EU = 39 L/hr; CL/F for US = 51 L/hr) |
-| `e_region_row_cl` (RoW vs USA, log-multiplicative) | log(38/51) | Table 3 (CL/F for RoW = 38 L/hr; CL/F for US = 51 L/hr) |
+| `cov_region_europe_cl` (EU vs USA, log-multiplicative) | log(39/51) | Table 3 (CL/F for EU = 39 L/hr; CL/F for US = 51 L/hr) |
+| `cov_region_row_cl` (RoW vs USA, log-multiplicative) | log(38/51) | Table 3 (CL/F for RoW = 38 L/hr; CL/F for US = 51 L/hr) |
 | `lvc` (V2/F) | log(2900) L | Table 3 (V2/F = 2.9 x 10^3 L) |
 | `lq` (Q/F, fixed) | log(23) L/hr | Table 3 (Q/F = 23 L/hr, fixed from Areberg 2014) |
 | `lvp` (V3/F, fixed) | log(670) L | Table 3 (V3/F = 6.7 x 10^2 L, fixed from Areberg 2014) |
 | `lka` (ka, fixed) | log(0.14) 1/hr | Table 3 (ka = 0.14 /hr, fixed from Areberg 2014; Table 3 unit "L/hr" is a typo) |
-| `e_crcl_cl` (linear CrCL effect on CL/F) | 0.18 L/hr per (mL/min - 106) | Table 3 (CrCL on CL/F) |
-| `e_ht_cl` (linear height effect on CL/F) | 0.40 L/hr per (cm - 167) | Table 3 (Height on CL/F) |
+| `cov_crcl_cl` (linear CrCL effect on CL/F) | 0.18 L/hr per (mL/min - 106) | Table 3 (CrCL on CL/F) |
+| `cov_ht_cl` (linear height effect on CL/F) | 0.40 L/hr per (cm - 167) | Table 3 (Height on CL/F) |
 | `etalcl` (IIV on CL/F) | omega^2 = 0.62 | Table 3 (RoW value; paper estimated separate variances per region 0.38:0.90:0.62) |
 | `etalvc` (IIV on V2/F) | omega^2 = 0.82 | Table 3 (omega^2 for V2/F = 0.82) |
 | `expSd` (residual SD on log-transformed concentrations) | 0.26 | Table 4 (Residual error) |

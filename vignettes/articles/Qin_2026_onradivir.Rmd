@@ -70,8 +70,8 @@ one place.
 | `lq` (Q/F) | 16.3 L/h | Table 2 (RSE 22.9%) |
 | `lvp` (V3/F) | 145 L | Table 2 (RSE 15.3%) |
 | `lka` (Ka) | 1.06 1/h | Table 2 (RSE 20.8%) |
-| `e_wt_cl_q` | 0.75, fixed | Table 2, 'WT for CL and Q 0.75 FIX' |
-| `e_wt_vc_vp` | 1, fixed | Table 2, 'WT for V2 and V3 1 FIX' |
+| `cov_wt_cl_q` | 0.75, fixed | Table 2, 'WT for CL and Q 0.75 FIX' |
+| `cov_wt_vc_vp` | 1, fixed | Table 2, 'WT for V2 and V3 1 FIX' |
 | `etalcl` | CV 47.2% -> omega^2 = log(1 + 0.472^2) = 0.2005 | Table 2; scale checked below |
 | `etalvc` | CV 127% -> omega^2 = log(1 + 1.27^2) = 0.9603 | Table 2; scale checked below |
 | `propSd` | 0.612 | Table 2, proportional 61.2% |

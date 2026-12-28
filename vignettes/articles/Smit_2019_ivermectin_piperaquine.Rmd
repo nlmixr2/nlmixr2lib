@@ -88,7 +88,7 @@ all origins in one place.
 | `lq` | `log(21.1)` L/h | Table 1, simultaneous PK/PD median (p5-p95: 9.7-116.4) |
 | `lvp` | `log(612.4)` L | Table 1, simultaneous PK/PD median (p5-p95: 253.0-1,879) |
 | `lcfcap` | `log(1.33)` | Table 1, simultaneous PK/PD median (p5-p95: 0.98-1.63) |
-| `e_wt_cl`, `e_wt_vc` | `fixed(0.75)`, `fixed(1)` | Table 1; Supplement 2 Text S2 Eqs. S12-S13 |
+| `cov_wt_cl`, `cov_wt_vc` | `fixed(0.75)`, `fixed(1)` | Table 1; Supplement 2 Text S2 Eqs. S12-S13 |
 | `le0` (`Emin`) | `log(3.9)` deaths/100 days | Table 2, simultaneous PK/PD median (p5-p95: 2.9-5.8); Supplement 1 |
 | `lemax` (`Emax`) | `log(49.5)` deaths/100 days | Supplement 1 (`Emax = 49.5`); Table 2 `Emax + Emin = 53.4` (p5-p95: 36.7-67.5) |
 | `lec50` (`EC50`) | `log(15.9)` ng/mL | Table 2, simultaneous PK/PD median (p5-p95: 5.3-36.4); Supplement 1 |
@@ -112,7 +112,7 @@ all origins in one place.
 | `lq2` | `log(156.4)` L/h | Table 1 median (p5-p95: 32.6-545.7) |
 | `lvp2` | `log(35993)` L | Table 1 median (p5-p95: 7,586-146,968) |
 | `lcfcap` | `log(1.55)` | Table 1 median (p5-p95: 1.1-2.8) |
-| `e_wt_cl`, `e_wt_vc` | `fixed(0.75)`, `fixed(1)` | Table 1; Supplement 2 Text S2 Eqs. S12-S13 |
+| `cov_wt_cl`, `cov_wt_vc` | `fixed(0.75)`, `fixed(1)` | Table 1; Supplement 2 Text S2 Eqs. S12-S13 |
 | `le0` (`Emin`) | `log(399.3)` ms | Results & Supplement 2 Table S5 median (p5-p95: 377.5-416.3) |
 | `lemax` (`Emax`) | `log(53.5)` ms | Results & Supplement 2 Table S5 median (p5-p95: 31.1-122.9) |
 | `lec50` (`EC50`) | `log(181.7)` ng/mL | Results & Supplement 2 Table S5 median (p5-p95: 16.0-1200.0) |

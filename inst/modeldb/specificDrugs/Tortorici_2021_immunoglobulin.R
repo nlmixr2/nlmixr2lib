@@ -72,8 +72,8 @@ Tortorici_2021_immunoglobulin <- function() {
     # Allometric exponents, both estimated (van der Zeeuw 2026 section 3.2.2.4
     # reports the 0.615 clearance exponent in prose; section 3.2.2.3 reports
     # the 0.773 volume exponent).
-    e_wt_cl_q  <- 0.615; label("Allometric exponent on CL and Q (unitless)")            # van der Zeeuw 2026 Table 4 and section 3.2.2.4: (BW/82)^0.615
-    e_wt_vc_vp <- 0.773; label("Allometric exponent on Vc and Vp (unitless)")           # van der Zeeuw 2026 Table 4 and section 3.2.2.3: (BW/82)^0.773
+    cov_wt_cl_q  <- 0.615; label("Allometric exponent on CL and Q (unitless)")            # van der Zeeuw 2026 Table 4 and section 3.2.2.4: (BW/82)^0.615
+    cov_wt_vc_vp <- 0.773; label("Allometric exponent on Vc and Vp (unitless)")           # van der Zeeuw 2026 Table 4 and section 3.2.2.3: (BW/82)^0.773
 
     # Endogenous IgG. van der Zeeuw 2026 section 3.2.2.5: 'Tortorici et al.
     # modelled endogenous IgG based on observed treatment-naive IgG
@@ -93,10 +93,10 @@ Tortorici_2021_immunoglobulin <- function() {
     propSd <- 0.121; label("Proportional residual error (fraction)")                    # van der Zeeuw 2026 Table 4: Prop = 12.1%
   })
   model({
-    cl     <- exp(lcl + etalcl) * (WT / 82)^e_wt_cl_q
-    vc     <- exp(lvc + etalvc) * (WT / 82)^e_wt_vc_vp
-    q      <- exp(lq)           * (WT / 82)^e_wt_cl_q
-    vp     <- exp(lvp)          * (WT / 82)^e_wt_vc_vp
+    cl     <- exp(lcl + etalcl) * (WT / 82)^cov_wt_cl_q
+    vc     <- exp(lvc + etalvc) * (WT / 82)^cov_wt_vc_vp
+    q      <- exp(lq)           * (WT / 82)^cov_wt_cl_q
+    vp     <- exp(lvp)          * (WT / 82)^cov_wt_vc_vp
     ka     <- exp(lka)
     fdepot <- exp(lfdepot)
 

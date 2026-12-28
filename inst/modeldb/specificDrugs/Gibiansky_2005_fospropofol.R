@@ -124,9 +124,9 @@ Gibiansky_2005_fospropofol <- function() {
     # mathematically equivalent; this model carries the per-kg form (the
     # form the abstract and Results section state explicitly) and
     # documents the interpretation in the vignette Errata.
-    e_lbm_vc      <- 0.0194;  label("LBM slope on GPI 15715 Vc_GPI; from 55 (1/kg)")    # Table 1 / Results: Vc_GPI LBW = 1.8%/kg (Table 1 prints 0.194, read as per-10-kg)
-    e_lbm_cl      <- 0.0270;  label("LBM slope on GPI 15715 CL_GPI; from 55 (1/kg)")    # Table 1 / Results: CL_GPI LBW = 2.5%/kg (Table 1 prints 0.270, read as per-10-kg)
-    e_lbm_vc_ppf  <- 0.0155;  label("LBM slope on propofol Vc_PR; from 55 (1/kg)")      # Table 1 / Results: Vc_PR LBW = 1.4%/kg (Table 1 prints 0.155, read as per-10-kg)
+    cov_lbm_vc      <- 0.0194;  label("LBM slope on GPI 15715 Vc_GPI; from 55 (1/kg)")    # Table 1 / Results: Vc_GPI LBW = 1.8%/kg (Table 1 prints 0.194, read as per-10-kg)
+    cov_lbm_cl      <- 0.0270;  label("LBM slope on GPI 15715 CL_GPI; from 55 (1/kg)")    # Table 1 / Results: CL_GPI LBW = 2.5%/kg (Table 1 prints 0.270, read as per-10-kg)
+    cov_lbm_vc_ppf  <- 0.0155;  label("LBM slope on propofol Vc_PR; from 55 (1/kg)")      # Table 1 / Results: Vc_PR LBW = 1.4%/kg (Table 1 prints 0.155, read as per-10-kg)
 
     # ---------------- IIV (Table 2; correlated 4x4 block) ---------------------
     # Variance / covariance estimates on the log scale of the four
@@ -180,8 +180,8 @@ Gibiansky_2005_fospropofol <- function() {
     # ----- Individual structural parameters -----------------------------------
     # GPI 15715 (parent) carries IIV on Vc only (per Table 2 OMEGA block);
     # CL_GPI, K21_GPI have no IIV component in the final model.
-    vc     <- exp(lvc + etalvc)       * (1 + e_lbm_vc     * (LBM - ref_lbm))
-    cl     <- exp(lcl)                * (1 + e_lbm_cl     * (LBM - ref_lbm))
+    vc     <- exp(lvc + etalvc)       * (1 + cov_lbm_vc     * (LBM - ref_lbm))
+    cl     <- exp(lcl)                * (1 + cov_lbm_cl     * (LBM - ref_lbm))
     k12    <- exp(lk12 + etalk12)
     k21    <- exp(lk21)
     kel    <- cl / vc
@@ -191,7 +191,7 @@ Gibiansky_2005_fospropofol <- function() {
 
     # Propofol (active metabolite) -- Vc_PR fixed typical value with
     # estimated IIV, K10_PR / K12_PR / K21_PR estimated without IIV.
-    vc_ppf  <- exp(lvc_ppf + etalvc_ppf) * (1 + e_lbm_vc_ppf * (LBM - ref_lbm))
+    vc_ppf  <- exp(lvc_ppf + etalvc_ppf) * (1 + cov_lbm_vc_ppf * (LBM - ref_lbm))
     k10_ppf <- exp(lk10_ppf)
     k12_ppf <- exp(lk12_ppf)
     k21_ppf <- exp(lk21_ppf)

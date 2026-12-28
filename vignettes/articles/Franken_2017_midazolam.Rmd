@@ -59,8 +59,8 @@ below collects them in one place.
 | `lcl_1ohm` (1-OH-M CL) | 45.4 L/h | Table 2 Final |
 | `lcl_1ohmg` (1-OH-MG CL at median eGFR) | 5.10 L/h | Table 2 Final |
 | `lvc_1ohmg` (1-OH-MG V) | 2.98 L | Table 2 Final (high RSE 71.5%) |
-| `e_alb_cl` (albumin power on midazolam CL) | 1.08 | Table 2 Final |
-| `e_crcl_cl_1ohmg` (eGFR power on 1-OH-MG CL) | 0.53 | Table 2 Final |
+| `cov_alb_cl` (albumin power on midazolam CL) | 1.08 | Table 2 Final |
+| `cov_crcl_cl_1ohmg` (eGFR power on 1-OH-MG CL) | 0.53 | Table 2 Final |
 | `etalfdepot` + `etalcl` block (rho = 1) | 50.6% / 49.0% CV, off-diagonal sqrt(var_F * var_CL) | Table 2 Final + Methods 'Base model development' (correlation 0.93 fixed to unity) |
 | `etalvc` (midazolam V) | 70.9% CV | Table 2 Final |
 | `etalcl_1ohm` (1-OH-M CL) | 60.5% CV | Table 2 Final |

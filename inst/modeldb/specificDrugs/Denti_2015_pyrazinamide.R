@@ -163,14 +163,14 @@ Denti_2015_pyrazinamide <- function() {
     label("Number of absorption transit compartments (unitless)") # Table 4 'Number of absorption transit compartments NN' = 2.6 (90% CI 0.2-7.3)
     lfdepot <- fixed(log(1))
     label("Oral bioavailability (fraction)") # Table 4 'Bioavailability F' = 1 FIXED
-    e_t_firstdose_cl <- 0.163
+    cov_t_firstdose_cl <- 0.163
     label("Fractional increase in clearance after more than 18 days of treatment (fraction)") # Table 4 'Clearance change after 2 months of treatment (+%)' = 16.3 (90% CI 2.6-29.2); cut-off 18 days per footnote b
 
     # Allometric exponents: Anderson and Holford theoretical values (Methods);
     # no exponent is reported as estimated.
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of total body weight on CL (unitless)") # Methods 'Allometric scaling ... as advocated by Anderson and Holford'
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Allometric exponent of fat-free mass on V (unitless)") # Methods 'Allometric scaling ... as advocated by Anderson and Holford'
 
     # Approximate %CV read as the omega standard deviation on the log scale;
@@ -198,9 +198,9 @@ Denti_2015_pyrazinamide <- function() {
     # Step increase in clearance beyond 18 days of treatment (Table 4
     # footnote b).
     late_tx <- (T_FIRSTDOSE > 18 * 24)
-    cl <- exp(lcl + etalcl + iov_cl) * (WT / 52)^e_wt_cl *
-      (1 + e_t_firstdose_cl * late_tx)
-    vc <- exp(lvc) * (FFM / 43)^e_ffm_vc
+    cl <- exp(lcl + etalcl + iov_cl) * (WT / 52)^cov_wt_cl *
+      (1 + cov_t_firstdose_cl * late_tx)
+    vc <- exp(lvc) * (FFM / 43)^cov_ffm_vc
     mtt <- exp(lmtt + iov_mtt)
     ntr <- exp(lntr)
     fdepot <- exp(lfdepot + iov_fdepot)

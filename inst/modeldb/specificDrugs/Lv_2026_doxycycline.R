@@ -162,11 +162,11 @@ Lv_2026_doxycycline <- function() {
     label("Volume of distribution at 70 kg (L)")
     # Table 3 'thetaV (L/70 kg)' = 56.57 (RSE 15.54%); Table 2 row PK8 V1pop = 56.57
 
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL (unitless)")
     # Methods 2.3.2 and Results 3.2.2: exponent fixed at 0.75 for CL
 
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on V (unitless)")
     # Methods 2.3.2 and Results 3.2.2: exponent fixed at 1 for V
 
@@ -179,8 +179,8 @@ Lv_2026_doxycycline <- function() {
 
   model({
     # Table 3 footnote: CL = 5.08 x (BW/70)^0.75 x exp(eta_CL); V = 56.57 x (BW/70)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
 
     kel <- cl / vc
 

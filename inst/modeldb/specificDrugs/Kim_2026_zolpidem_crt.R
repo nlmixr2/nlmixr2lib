@@ -275,22 +275,22 @@ Kim_2026_zolpidem_crt <- function() {
     #   CRT0COV = CRT0AGE
     # Kim 2026 Table 3 footnotes c, d and e print exactly these forms.
 
-    e_wt_ec50 <- -0.0193
+    cov_wt_ec50 <- -0.0193
     label("Linear coefficient on (WT - 60.05 kg) for CRT EC50 (1/kg)")             # Kim 2026 Table 3 "Effect of weight on EC50" = -0.0193 (RSE 14.1%; SIR median -0.0196, 95% CI -0.0242 to -0.0145). Data S3 $THETA(18) "EC50WEI1": EC50WEI = (1 + THETA(18)*(WEI - 60.05)). Footnote c prints the same linear form.
 
-    e_alb_ec50 <- 3.89
+    cov_alb_ec50 <- 3.89
     label("Power exponent on (ALB / 4.4 g/dL) for CRT EC50 (unitless)")              # Kim 2026 Table 3 "Effect of albumin on EC50" = 3.89 (RSE 29.8%; SIR median 3.81, 95% CI 1.64-5.98). Data S3 $THETA(16) "EC50ALB1": EC50ALB = ((ALB/4.4)**THETA(16)). Footnote c.
 
-    e_crt_bl_ec50 <- -1.28
+    cov_crt_bl_ec50 <- -1.28
     label("Power exponent on (CRT_BL / 438.5 msec) for CRT EC50 (unitless)")         # Kim 2026 Table 3 "Effect of CRTB1 on EC50" = -1.28 (RSE 26.1%; SIR median -1.33, 95% CI -2.05 to -0.64). Data S3 $THETA(17) "EC50CRTB11": EC50CRTB1 = ((CRTB1/438.5)**THETA(17)). Footnote c.
 
-    e_alb_hill <- -5.26
+    cov_alb_hill <- -5.26
     label("Power exponent on (ALB / 4.4 g/dL) for CRT HILL (unitless)")              # Kim 2026 Table 3 "Effect of albumin on HILL" = -5.26 (RSE 21.7%; SIR median -5.13, 95% CI -7.23 to -2.96). Data S3 $THETA(19) "HILLALB1": HILLALB = ((ALB/4.4)**THETA(19)). Footnote d.
 
-    e_crt_bl_hill <- 0.00637
+    cov_crt_bl_hill <- 0.00637
     label("Linear coefficient on (CRT_BL - 438.5 msec) for CRT HILL (1/ms)")     # Kim 2026 Table 3 "Effect of CRTB1 on HILL" = 0.00637 (RSE 15.7%; SIR median 0.00644, 95% CI 0.00420-0.00840). Data S3 $THETA(20) "HILLCRTB11": HILLCRTB1 = (1 + THETA(20)*(CRTB1 - 438.5)). Footnote d.
 
-    e_age_rbase <- 0.0112
+    cov_age_rbase <- 0.0112
     label("Linear coefficient on (AGE - 29.5 years) for CRT BASE (1/year)")        # Kim 2026 Table 3 "Effect of age on BASE" = 0.0112 (RSE 22.2%; SIR median 0.0112, 95% CI 0.0059-0.0163). Data S3 $THETA(15) "CRT0AGE1": CRT0AGE = (1 + THETA(15)*(AGE - 29.5)). Footnote e: BASE_CRT (msec) = 437 x (1 + 0.0112 x (Age - 29.5)).
 
     # ====================================================================
@@ -324,12 +324,12 @@ Kim_2026_zolpidem_crt <- function() {
     # so the register-mandated inline conversion is applied here.
     alb_gdL <- ALB * 0.1
 
-    cov_ec50  <- (alb_gdL / 4.4)^e_alb_ec50 *
-      (CRT_BL / 438.5)^e_crt_bl_ec50 *
-      (1 + e_wt_ec50 * (WT - 60.05))
-    cov_hill  <- (alb_gdL / 4.4)^e_alb_hill *
-      (1 + e_crt_bl_hill * (CRT_BL - 438.5))
-    cov_rbase <- 1 + e_age_rbase * (AGE - 29.5)
+    cov_ec50  <- (alb_gdL / 4.4)^cov_alb_ec50 *
+      (CRT_BL / 438.5)^cov_crt_bl_ec50 *
+      (1 + cov_wt_ec50 * (WT - 60.05))
+    cov_hill  <- (alb_gdL / 4.4)^cov_alb_hill *
+      (1 + cov_crt_bl_hill * (CRT_BL - 438.5))
+    cov_rbase <- 1 + cov_age_rbase * (AGE - 29.5)
 
     # --- 2. Individual parameters -----------------------------------------
     ka     <- exp(lka + etalka)

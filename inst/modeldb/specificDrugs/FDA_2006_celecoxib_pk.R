@@ -67,7 +67,7 @@ FDA_2006_celecoxib_pk <- function() {
         "printed typical value: the review simulated a female to obtain the upper",
         "(safety) exposure boundary (PDF p. 22 and p. 67), and the individual",
         "CL/F mean of the adult RA group (44.9 L/h, 61% female) is matched better",
-        "with that coding. Implemented as (1 + e_male_cl * (1 - SEXF))."
+        "with that coding. Implemented as (1 + cov_male_cl * (1 - SEXF))."
       ),
       source_name = "Sex"
     ),
@@ -117,9 +117,9 @@ FDA_2006_celecoxib_pk <- function() {
     lka <- log(0.778); label("Absorption rate constant (1/h)") # PDF p. 56: Ka 0.778 (SE 0.079) 1/h
     lcl <- log(35.2); label("Apparent clearance CL/F for a 41-kg female (L/h)") # PDF p. 56: CL/F 35.2 (SE 1.58) L/h
     lvc <- log(406); label("Apparent volume V/F for a 41-kg subject (L)") # PDF p. 56: V/F 406 (SE 32.8) L
-    e_wt_cl <- 0.265; label("Power exponent of (WT/41) on CL/F (unitless)") # PDF p. 56: CL/F Weight 0.265 (SE 0.063)
-    e_wt_vc <- 0.499; label("Power exponent of (WT/41) on V/F (unitless)") # PDF p. 56: V/F Weight 0.499 (SE 0.115)
-    e_male_cl <- 0.206; label("Fractional increase in CL/F for males (unitless)") # PDF p. 56: CL/F Gender 0.206 (SE 0.074); coding of Sex = 1 inferred, see covariateData
+    cov_wt_cl <- 0.265; label("Power exponent of (WT/41) on CL/F (unitless)") # PDF p. 56: CL/F Weight 0.265 (SE 0.063)
+    cov_wt_vc <- 0.499; label("Power exponent of (WT/41) on V/F (unitless)") # PDF p. 56: V/F Weight 0.499 (SE 0.115)
+    cov_male_cl <- 0.206; label("Fractional increase in CL/F for males (unitless)") # PDF p. 56: CL/F Gender 0.206 (SE 0.074); coding of Sex = 1 inferred, see covariateData
 
     # IIV: PDF p. 56 second table, Model 4 'Final Model' variances 0.211
     # (45.9%) and 0.297 (54.5%); eta correlation 0.89 (first table).
@@ -132,8 +132,8 @@ FDA_2006_celecoxib_pk <- function() {
 
   model({
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 41)^e_wt_cl * (1 + e_male_cl * (1 - SEXF))
-    vc <- exp(lvc + etalvc) * (WT / 41)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 41)^cov_wt_cl * (1 + cov_male_cl * (1 - SEXF))
+    vc <- exp(lvc + etalvc) * (WT / 41)^cov_wt_vc
     kel <- cl / vc
 
     d / dt(depot) <- -ka * depot

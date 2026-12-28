@@ -5,7 +5,7 @@ role: Sulfadiazine (short-acting sulfonamide) sibling-drug suffix, used when sul
   combinations and trimethoprim is the unsuffixed parent. Drives `depot_sdz` / `depot2_sdz`
   / `central_sdz` / `peripheral1_sdz` compartments, the `lka_sdz` / `lka2_sdz` / `lfdepot_sdz`
   / `lfdepot2_sdz` / `lcl_sdz` / `lvc_sdz` / `lq_sdz` / `lvp_sdz` PK parameters, the
-  `e_wt_cl_sdz` / `e_wt_vc_sdz` covariate effects, and the `expSd_sdz` residual on
+  `cov_wt_cl_sdz` / `cov_wt_vc_sdz` covariate effects, and the `expSd_sdz` residual on
   the `Cc_sdz` plasma concentration.
 source_aliases:
 - alias: SDZ

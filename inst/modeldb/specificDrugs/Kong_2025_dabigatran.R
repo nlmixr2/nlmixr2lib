@@ -77,7 +77,7 @@ Kong_2025_dabigatran <- function() {
     lvp <- log(429); label("Apparent peripheral volume Vp/F (L)") # Table 3 DAB Vp/F 429 (RSE 58.3%)
     lq <- log(92.5); label("Apparent intercompartmental clearance Q/F (L/h)") # Table 3 DAB Q/F 92.5 (RSE 30.9%)
 
-    e_renalimp_esrd_cl <- -0.869; label("Fractional change in CL/F in ESRD (fraction)") # Table 3 'DISDZB on CL/F' -0.869 (RSE 6.40%); Eq. 2 (1 + DIS_DAB)
+    cov_renalimp_esrd_cl <- -0.869; label("Fractional change in CL/F in ESRD (fraction)") # Table 3 'DISDZB on CL/F' -0.869 (RSE 6.40%); Eq. 2 (1 + DIS_DAB)
 
     etalka ~ log(1 + 0.215^2) # Table 3 DAB ka IIV 21.5% (RSE 56.0%); omega^2 = log(1 + CV^2)
     etalcl ~ log(1 + 0.225^2) # Table 3 DAB CL/F IIV 22.5% (RSE 24.3%); omega^2 = log(1 + CV^2)
@@ -88,7 +88,7 @@ Kong_2025_dabigatran <- function() {
   })
   model({
     # Eq. 2: CL/F = TVCL x e^eta x (1 + DIS_DAB)
-    esrd_cl <- 1 + e_renalimp_esrd_cl * RENALIMP_ESRD
+    esrd_cl <- 1 + cov_renalimp_esrd_cl * RENALIMP_ESRD
 
     ka <- exp(lka + etalka)
     cl <- exp(lcl + etalcl) * esrd_cl

@@ -110,8 +110,8 @@ tibble::tribble(
   "PK", "`lq` (Q/F)", "7.07 L/h", "Table 5, row Q/F (SE 10.9%)",
   "PK", "`lvp` (V2/F)", "28.7 L", "Table 5, row V2/F (SE 10%)",
   "PK", "`lktr` (KTR)", "4.17 1/h", "Table 5, row KTR (SE 3%)",
-  "PK", "`e_region_eastasia_f` (RGNF)", "-0.341", "Table 5, row RGNF (SE 11%); sign from the Table 5 footnote and Supplementary Table S1",
-  "PK", "`e_bsa_vc` (BSAV1)", "0.899", "Table 5, row BSAV1 (SE 26.3%)",
+  "PK", "`cov_region_eastasia_f` (RGNF)", "-0.341", "Table 5, row RGNF (SE 11%); sign from the Table 5 footnote and Supplementary Table S1",
+  "PK", "`cov_bsa_vc` (BSAV1)", "0.899", "Table 5, row BSAV1 (SE 26.3%)",
   "PK", "BSA reference", "1.84 m^2", "Figure 1 equation `(BSA/1.84)^BSAV1`; the Table 2 median",
   "PK", "IIV block (log SD)", "0.518 / 0.412 / 1.044 / 0.54", "Table 5, 'IIV, ratio' column for CL/F, V1/F, V2/F, KTR",
   "PK", "IIV correlations", "0.582, 0.509, 0.085, 0.116, 0.255, 0.025", "Table 5, lower-triangular correlation block",
@@ -121,9 +121,9 @@ tibble::tribble(
   "PK", "Regional multiplier `(1 + f)` on CL/F, V1/F, Q/F, V2/F", "n/a", "Figure 1 equations",
   "PK", "No IIV on Q/F", "n/a", "Figure 1 (Q/F written without an exponential term); Table 5 IIV cell blank; Methods 'the effect of removing BSV from Q/F was examined'",
   "ER", "logistic form `logit(p) = b0 + b1*log(AUC)`", "n/a", "Methods, 'Exposure-safety analyses'; confirmed by the shape of the Figure 7 curves",
-  "ER neutropenia", "`logit_ref` / `e_auc_logit`", "-2.316 / 0.675", "DIGITISED from Figure 7 panel A -- not tabulated in the source",
-  "ER stomatitis", "`logit_ref` / `e_auc_logit`", "-6.485 / 1.434", "DIGITISED from Figure 7 panel B -- not tabulated in the source",
-  "ER diarrhoea", "`logit_ref` / `e_auc_logit`", "-3.752 / 0.677", "DIGITISED from Figure 7 panel C -- not tabulated in the source"
+  "ER neutropenia", "`logit_ref` / `cov_auc_logit`", "-2.316 / 0.675", "DIGITISED from Figure 7 panel A -- not tabulated in the source",
+  "ER stomatitis", "`logit_ref` / `cov_auc_logit`", "-6.485 / 1.434", "DIGITISED from Figure 7 panel B -- not tabulated in the source",
+  "ER diarrhoea", "`logit_ref` / `cov_auc_logit`", "-3.752 / 0.677", "DIGITISED from Figure 7 panel C -- not tabulated in the source"
 ) |>
   knitr::kable(caption = "Source trace for all four Zhou 2018 models.")
 ```
@@ -189,7 +189,7 @@ gates <- tibble::tibble(
     log(2) / lam1,
     log(2) / lam2,
     4 / ktr,
-    1 / (1 + th[["e_region_eastasia_f"]])
+    1 / (1 + th[["cov_region_eastasia_f"]])
   )
 ) |>
   dplyr::mutate(`Diff (%)` = 100 * (Computed - Published) / Published)
@@ -580,7 +580,7 @@ factor and show up immediately.
 
 ```{r exposure-match}
 cl_west <- exp(th[["lcl"]])
-cl_east <- exp(th[["lcl"]]) * (1 + th[["e_region_eastasia_f"]])
+cl_east <- exp(th[["lcl"]]) * (1 + th[["cov_region_eastasia_f"]])
 
 match_tab <- tibble::tibble(
   Regimen = c("West, 50 mg b.i.d.", "East Asia, 30 mg b.i.d."),
@@ -618,7 +618,7 @@ transcription: the paper quotes both without reconciling them.
 tibble::tibble(
   Quantity = c("Model-estimated increase in F, East Asia vs West",
                "Observed dose-normalised AUC increase (Table 6)"),
-  Value = c(sprintf("%.1f%%", 100 * (1 / (1 + th[["e_region_eastasia_f"]]) - 1)),
+  Value = c(sprintf("%.1f%%", 100 * (1 / (1 + th[["cov_region_eastasia_f"]]) - 1)),
             sprintf("%.1f%%", 100 * (797 / 482 - 1)))
 ) |>
   knitr::kable(caption = "Zhou 2018's model estimate versus its own observed exposure ratio.")

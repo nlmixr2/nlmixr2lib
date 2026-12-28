@@ -90,8 +90,8 @@ Chung_2026_vancomycin <- function() {
     # Body-weight exponents. Both equations print an exponent of exactly 1 with
     # no uncertainty, i.e. linear (not 0.75-allometric) weight scaling that was
     # imposed rather than estimated, so both are wrapped in fixed().
-    e_wt_cl <- fixed(1); label("Exponent of (WT / 70 kg) on CL; linear (unitless)")  # Chung 2026 Equation (1): (WT/70)^1
-    e_wt_vc <- fixed(1); label("Exponent of (WT / 70 kg) on V; linear (unitless)")   # Chung 2026 Equation (2): (WT/70)^1
+    cov_wt_cl <- fixed(1); label("Exponent of (WT / 70 kg) on CL; linear (unitless)")  # Chung 2026 Equation (1): (WT/70)^1
+    cov_wt_vc <- fixed(1); label("Exponent of (WT / 70 kg) on V; linear (unitless)")   # Chung 2026 Equation (2): (WT/70)^1
 
     # Sigmoidal Emax (Hill) maturation of CL on postmenstrual age, in weeks.
     # TM50 = 47.7 weeks is the Rhodin 2009 renal-maturation half-time, but the
@@ -101,7 +101,7 @@ Chung_2026_vancomycin <- function() {
 
     # Renal-function effect on CL. Negative, so a higher serum creatinine
     # (poorer glomerular filtration) lowers clearance.
-    e_creat_cl <- -0.653; label("Exponent of (SCr / 34 umol/L) on CL (unitless)")  # Chung 2026 Equation (1): (SCr/34)^-0.653
+    cov_creat_cl <- -0.653; label("Exponent of (SCr / 34 umol/L) on CL (unitless)")  # Chung 2026 Equation (1): (SCr/34)^-0.653
 
     # ===== Variability =====
     # Chung 2026 reproduces only the typical-value (a priori) equations, which
@@ -133,13 +133,13 @@ Chung_2026_vancomycin <- function() {
 
     # Power effect of serum creatinine on clearance (Chung 2026 Equation 1,
     # right-hand term), with the published reference of 34 umol/L.
-    creat_factor <- (CREAT / 34)^e_creat_cl
+    creat_factor <- (CREAT / 34)^cov_creat_cl
 
     # ----- Individual PK parameters -----
     # The reference body weight of 70 kg is the normalization printed in both
     # Chung 2026 Equation (1) and Equation (2).
-    cl <- exp(lcl) * (WT / 70)^e_wt_cl * fmat_cl * creat_factor
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl) * (WT / 70)^cov_wt_cl * fmat_cl * creat_factor
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
 
     # ----- Micro-constants -----
     kel <- cl / vc

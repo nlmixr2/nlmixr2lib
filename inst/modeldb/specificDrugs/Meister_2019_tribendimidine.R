@@ -154,20 +154,20 @@ Meister_2019_tribendimidine <- function() {
     fm <- fixed(0.65); label("Fraction of dADT elimination converted to adADT (unitless)") # Materials and Methods, 'Structural and stochastic model development': 'The percentage of dADT cleared renally was fixed at 35%, based on a previously reported value (9), and the remaining 65% was assumed to be metabolized to adADT'
 
     # ---- Allometric exponents, fixed a priori -----------------------------
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on both clearances (unitless)") # Materials and Methods, 'Covariate analysis': 'a fixed exponent of 0.75 for clearance and 1 for volume'
-    e_wt_vc <- fixed(1); label("Allometric exponent on both central volumes (unitless)") # Materials and Methods, 'Covariate analysis', as above
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on both clearances (unitless)") # Materials and Methods, 'Covariate analysis': 'a fixed exponent of 0.75 for clearance and 1 for volume'
+    cov_wt_vc <- fixed(1); label("Allometric exponent on both central volumes (unitless)") # Materials and Methods, 'Covariate analysis', as above
 
     # ---- Covariate effects ------------------------------------------------
-    e_age_cl <- -0.0119; label("Linear age effect on dADT CL/F, per year older (fraction)") # Table 2, 'Age on CL/FdADT (%)' = -1.19 (95% CI -1.35 to -0.88), i.e. -1.19% per year
-    e_tab200_mtt <- 0.429; label("200-mg-tablet effect on MTT, relative to a whole 50-mg tablet; fraction longer (unitless)") # Table 2, 'Formulation on MTT (%)' = 42.9 (95% CI 16.0-61.4)
-    e_split50_mtt <- -0.794; label("Split-50-mg-tablet effect on MTT, relative to a whole 50-mg tablet; fraction shorter (unitless)") # Table 2, 'Split 50-mg tablets on MTT (%)' = -79.4 (95% CI -100 to -60.2)
+    cov_age_cl <- -0.0119; label("Linear age effect on dADT CL/F, per year older (fraction)") # Table 2, 'Age on CL/FdADT (%)' = -1.19 (95% CI -1.35 to -0.88), i.e. -1.19% per year
+    cov_tab200_mtt <- 0.429; label("200-mg-tablet effect on MTT, relative to a whole 50-mg tablet; fraction longer (unitless)") # Table 2, 'Formulation on MTT (%)' = 42.9 (95% CI 16.0-61.4)
+    cov_split50_mtt <- -0.794; label("Split-50-mg-tablet effect on MTT, relative to a whole 50-mg tablet; fraction shorter (unitless)") # Table 2, 'Split 50-mg tablets on MTT (%)' = -79.4 (95% CI -100 to -60.2)
 
     # Systematic sampling-matrix conversion factors, relative to the venous
     # plasma reference matrix of Table 2 footnote a.
-    e_wb_cc <- -0.145; label("Whole-blood matrix conversion factor on dADT concentration, relative to plasma (fraction)") # Table 2, dADT 'Whole blood-to-plasma matrix conversion factor (%)' = -14.5 (95% CI -19.4 to -7.41)
-    e_dbs_cc <- -0.137; label("DBS matrix conversion factor on dADT concentration, relative to plasma (fraction)") # Table 2, dADT 'DBS-to-plasma matrix conversion factor (%)' = -13.7 (95% CI -19.0 to -4.55)
-    e_wb_cc_adadt <- 0.05; label("Whole-blood matrix conversion factor on adADT concentration, relative to plasma (fraction)") # Table 2, adADT 'Whole blood-to-plasma matrix conversion factor (%)' = 5.00 (95% CI 2.16-9.51)
-    e_dbs_cc_adadt <- 0.07; label("DBS matrix conversion factor on adADT concentration, relative to plasma (fraction)") # Table 2, adADT 'DBS-to-plasma matrix conversion factor (%)' = 7.00 (95% CI -1.45 to 17.7)
+    cov_wb_cc <- -0.145; label("Whole-blood matrix conversion factor on dADT concentration, relative to plasma (fraction)") # Table 2, dADT 'Whole blood-to-plasma matrix conversion factor (%)' = -14.5 (95% CI -19.4 to -7.41)
+    cov_dbs_cc <- -0.137; label("DBS matrix conversion factor on dADT concentration, relative to plasma (fraction)") # Table 2, dADT 'DBS-to-plasma matrix conversion factor (%)' = -13.7 (95% CI -19.0 to -4.55)
+    cov_wb_cc_adadt <- 0.05; label("Whole-blood matrix conversion factor on adADT concentration, relative to plasma (fraction)") # Table 2, adADT 'Whole blood-to-plasma matrix conversion factor (%)' = 5.00 (95% CI 2.16-9.51)
+    cov_dbs_cc_adadt <- 0.07; label("DBS matrix conversion factor on adADT concentration, relative to plasma (fraction)") # Table 2, adADT 'DBS-to-plasma matrix conversion factor (%)' = 7.00 (95% CI -1.45 to 17.7)
 
     # ---- Between-subject variability --------------------------------------
     # Table 2 footnote b prints BSV as sqrt(exp(variance)) - 1, which inverts
@@ -202,13 +202,13 @@ Meister_2019_tribendimidine <- function() {
     # covariates are referenced to a WHOLE 50-mg tablet; only the 25-mg dose
     # level of phase 2a trial 2 used split tablets, so the two indicators were
     # never 1 simultaneously in the source data.
-    cl_age <- 1 + e_age_cl * (AGE - 45)
-    mtt_form <- (1 + e_tab200_mtt * FORM_TRI_TAB200) * (1 + e_split50_mtt * FORM_TRI_SPLIT50)
+    cl_age <- 1 + cov_age_cl * (AGE - 45)
+    mtt_form <- (1 + cov_tab200_mtt * FORM_TRI_TAB200) * (1 + cov_split50_mtt * FORM_TRI_SPLIT50)
 
     # Sampling-matrix conversion factors. Venous plasma is the reference
     # matrix and carries a factor of exactly 1.
-    matrix_cc <- 1 + e_wb_cc * SAMPLE_WHOLEBLOOD + e_dbs_cc * SAMPLE_DBS
-    matrix_cc_adadt <- 1 + e_wb_cc_adadt * SAMPLE_WHOLEBLOOD + e_dbs_cc_adadt * SAMPLE_DBS
+    matrix_cc <- 1 + cov_wb_cc * SAMPLE_WHOLEBLOOD + cov_dbs_cc * SAMPLE_DBS
+    matrix_cc_adadt <- 1 + cov_wb_cc_adadt * SAMPLE_WHOLEBLOOD + cov_dbs_cc_adadt * SAMPLE_DBS
 
     # ---- Individual parameters --------------------------------------------
     # Allometric scaling applies to disposition only; neither absorption
@@ -217,10 +217,10 @@ Meister_2019_tribendimidine <- function() {
     ntr <- exp(lntr + etalntr)
     fdepot <- exp(lfdepot + etalfdepot)
 
-    cl <- exp(lcl + etalcl) * (WT / 52)^e_wt_cl * cl_age
-    vc <- exp(lvc + etalvc) * (WT / 52)^e_wt_vc
-    cl_adadt <- exp(lcl_adadt + etalcl_adadt) * (WT / 52)^e_wt_cl
-    vc_adadt <- exp(lvc_adadt + etalvc_adadt) * (WT / 52)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 52)^cov_wt_cl * cl_age
+    vc <- exp(lvc + etalvc) * (WT / 52)^cov_wt_vc
+    cl_adadt <- exp(lcl_adadt + etalcl_adadt) * (WT / 52)^cov_wt_cl
+    vc_adadt <- exp(lvc_adadt + etalvc_adadt) * (WT / 52)^cov_wt_vc
 
     # ---- Micro-constants ---------------------------------------------------
     # The absorption rate constant equals the transit rate constant (Results,

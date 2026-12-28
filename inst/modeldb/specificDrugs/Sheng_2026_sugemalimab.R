@@ -100,23 +100,23 @@ Sheng_2026_sugemalimab <- function() {
     lvp <- log(0.573); label("Peripheral volume of distribution Vp, non-NSCLC (L)") # Table S2 Vp = 0.573 L (RSE 22.2%)
 
     # Continuous covariates: power exponents on (WT / 61.5) and (ALB / 41.9).
-    e_wt_cl_exp_inf <- 0.770; label("Power exponent of body weight on CL0 (unitless)") # Table S2 Effect of Weight on CL0 = 0.770 (RSE 7.2%)
-    e_alb_cl_exp_inf <- -0.980; label("Power exponent of albumin on CL0 (unitless)") # Table S2 Effect of Albumin on CL0 = -0.980 (RSE 9.0%)
-    e_wt_vc <- 0.446; label("Power exponent of body weight on Vc (unitless)") # Table S2 Effect of Weight on Vc = 0.446 (RSE 9.7%)
-    e_alb_vc <- -0.332; label("Power exponent of albumin on Vc (unitless)") # Table S2 Effect of Albumin on Vc = -0.332 (RSE 21.5%)
-    e_alb_vp <- -1.40; label("Power exponent of albumin on Vp (unitless)") # Table S2 Effect of Albumin on Vp = -1.40 (RSE 25.2%)
+    cov_wt_cl_exp_inf <- 0.770; label("Power exponent of body weight on CL0 (unitless)") # Table S2 Effect of Weight on CL0 = 0.770 (RSE 7.2%)
+    cov_alb_cl_exp_inf <- -0.980; label("Power exponent of albumin on CL0 (unitless)") # Table S2 Effect of Albumin on CL0 = -0.980 (RSE 9.0%)
+    cov_wt_vc <- 0.446; label("Power exponent of body weight on Vc (unitless)") # Table S2 Effect of Weight on Vc = 0.446 (RSE 9.7%)
+    cov_alb_vc <- -0.332; label("Power exponent of albumin on Vc (unitless)") # Table S2 Effect of Albumin on Vc = -0.332 (RSE 21.5%)
+    cov_alb_vp <- -1.40; label("Power exponent of albumin on Vp (unitless)") # Table S2 Effect of Albumin on Vp = -1.40 (RSE 25.2%)
 
     # Categorical covariates: the control stream applies THETA**SEX (or a
     # THETA multiplier for a disease group); carried here as the log of that
     # multiplier so that exp(e * indicator) reproduces it exactly.
-    e_sexf_cl_exp_inf <- log(0.904); label("Log multiplier of CL0 for female sex (unitless)") # Table S2 Effect of Sex on CL0 = 0.904 (RSE 2.6%)
-    e_sexf_cl_exp_component <- log(0.713); label("Log multiplier of CLT for female sex (unitless)") # Table S2 Effect of Sex on CLT = 0.713 (RSE 6.5%)
-    e_sexf_vc <- log(0.858); label("Log multiplier of Vc for female sex (unitless)") # Table S2 Effect of Sex on Vc = 0.858 (RSE 2.1%)
-    e_lymph_vc <- log(0.896); label("Log multiplier of Vc for lymphoma (unitless)") # Table S2 Effect of Lymphoma on Vc = 0.896 (RSE 2.1%)
-    e_nsclc_vp <- log(3.21); label("Log multiplier of Vp for NSCLC (unitless)") # Table S2 Effect of NSCLC Disease on Vp = 3.21 (RSE 23.8%)
+    cov_sexf_cl_exp_inf <- log(0.904); label("Log multiplier of CL0 for female sex (unitless)") # Table S2 Effect of Sex on CL0 = 0.904 (RSE 2.6%)
+    cov_sexf_cl_exp_component <- log(0.713); label("Log multiplier of CLT for female sex (unitless)") # Table S2 Effect of Sex on CLT = 0.713 (RSE 6.5%)
+    cov_sexf_vc <- log(0.858); label("Log multiplier of Vc for female sex (unitless)") # Table S2 Effect of Sex on Vc = 0.858 (RSE 2.1%)
+    cov_lymph_vc <- log(0.896); label("Log multiplier of Vc for lymphoma (unitless)") # Table S2 Effect of Lymphoma on Vc = 0.896 (RSE 2.1%)
+    cov_nsclc_vp <- log(3.21); label("Log multiplier of Vp for NSCLC (unitless)") # Table S2 Effect of NSCLC Disease on Vp = 3.21 (RSE 23.8%)
 
     # Time-varying ADA titre on CLT: 1 + theta * (log(TITER) - log(0.5)).
-    e_adatiter_cl_exp_component <- 0.092; label("Slope of CLT on log ADA titre above the ADA-negative value 0.5; per log unit (unitless)") # Table S2 Effect of Time-varying ADA Titer on CLT = 0.092 (RSE 15.6%)
+    cov_adatiter_cl_exp_component <- 0.092; label("Slope of CLT on log ADA titre above the ADA-negative value 0.5; per log unit (unitless)") # Table S2 Effect of Time-varying ADA Titer on CLT = 0.092 (RSE 15.6%)
 
     # Between-subject variability. The control stream estimates each SD and
     # each correlation directly as a THETA (Cholesky reparameterisation over
@@ -145,13 +145,13 @@ Sheng_2026_sugemalimab <- function() {
   model({
     # Covariate-adjusted individual parameters (control stream $PK).
     cl_exp_inf <- exp(lcl_exp_inf + etalcl_exp_inf) *
-      (WT / 61.5)^e_wt_cl_exp_inf *
-      (ALB / 41.9)^e_alb_cl_exp_inf *
-      exp(e_sexf_cl_exp_inf * SEXF)
+      (WT / 61.5)^cov_wt_cl_exp_inf *
+      (ALB / 41.9)^cov_alb_cl_exp_inf *
+      exp(cov_sexf_cl_exp_inf * SEXF)
 
-    adatiter_eff <- 1 + e_adatiter_cl_exp_component * (log(ADA_TITER) - log(0.5))
+    adatiter_eff <- 1 + cov_adatiter_cl_exp_component * (log(ADA_TITER) - log(0.5))
     cl_exp_component <- exp(lcl_exp_component + etalcl_exp_component) *
-      exp(e_sexf_cl_exp_component * SEXF) *
+      exp(cov_sexf_cl_exp_component * SEXF) *
       adatiter_eff
 
     cl_exp_kdes <- exp(
@@ -161,15 +161,15 @@ Sheng_2026_sugemalimab <- function() {
     )
 
     vc <- exp(lvc + etalvc) *
-      (WT / 61.5)^e_wt_vc *
-      (ALB / 41.9)^e_alb_vc *
-      exp(e_sexf_vc * SEXF) *
-      exp(e_lymph_vc * TUMTP_LYMPH)
+      (WT / 61.5)^cov_wt_vc *
+      (ALB / 41.9)^cov_alb_vc *
+      exp(cov_sexf_vc * SEXF) *
+      exp(cov_lymph_vc * TUMTP_LYMPH)
 
     q <- exp(lq)
     vp <- exp(lvp + etalvp) *
-      (ALB / 41.9)^e_alb_vp *
-      exp(e_nsclc_vp * TUMTP_NSCLC)
+      (ALB / 41.9)^cov_alb_vp *
+      exp(cov_nsclc_vp * TUMTP_NSCLC)
 
     # Control stream $DES: CL = CLT*EXP(-KDES*T/24) + CL0 with T in hours;
     # here t is days since the first dose.

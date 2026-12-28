@@ -63,7 +63,7 @@ BilbaoMeseguer_2021_levetiracetam <- function() {
     # Structural parameters: Bilbao-Meseguer 2021 Table 3, 'Final Model Estimate'
     # column, and the final-model equation in Section 3.3.
     lcl_nonrenal <- log(3.5); label("Non-renal (CrCl-independent) arm of CL (L/h)") # Table 3: theta_nr = 3.5 (RSE 9%)
-    e_crcl_cl_renal <- 2.5; label("Exponent of (CRCL/120) giving the renal arm of CL in L/h (unitless)") # Table 3: theta_r = 2.5 (RSE 17%); Section 3.3 equation CL = (3.5 + (CrCl/120)^2.5) x exp(eta1)
+    cov_crcl_cl_renal <- 2.5; label("Exponent of (CRCL/120) giving the renal arm of CL in L/h (unitless)") # Table 3: theta_r = 2.5 (RSE 17%); Section 3.3 equation CL = (3.5 + (CrCl/120)^2.5) x exp(eta1)
     lvc <- log(20.7); label("Central volume of distribution V1 (L)") # Table 3: V1 = 20.7 L (RSE 18%)
     lq <- log(31.9); label("Intercompartmental clearance Q (L/h)") # Table 3: Q = 31.9 L/h (RSE 22%)
     lvp <- log(33.5); label("Peripheral volume of distribution V2 (L)") # Table 3: V2 = 33.5 L (RSE 13%)
@@ -81,7 +81,7 @@ BilbaoMeseguer_2021_levetiracetam <- function() {
     # Section 3.3 final-model equation: CL = (theta_nr + (CrCl/120)^theta_r) x exp(eta1).
     # The renal arm has an implicit coefficient of 1 L/h at CRCL = 120 mL/min.
     cl_nonrenal <- exp(lcl_nonrenal)
-    cl_renal <- (CRCL / 120)^e_crcl_cl_renal
+    cl_renal <- (CRCL / 120)^cov_crcl_cl_renal
     cl <- (cl_nonrenal + cl_renal) * exp(etalcl)
     vc <- exp(lvc + etalvc)
     q <- exp(lq)

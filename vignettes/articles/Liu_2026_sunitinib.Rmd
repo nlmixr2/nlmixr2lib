@@ -76,11 +76,11 @@ collects them.
 | `lcl`, `lvc`, `lq`, `lvp` | 35.3 L/h, 2250 L, 1.72 L/h, 272 L | Table S2 parent column |
 | `lcl_su12662`, `lvc_su12662`, `lq_su12662`, `lvp_su12662` | 18.1 L/h, 2210 L, 1.02 L/h, 384 L | Table S2 metabolite column |
 | `lfdepot` (fixed), `lfm_su12662` (fixed) | 1, 0.21 | Methods; Table S2 and footnote 1 |
-| `e_sexf_fdepot`, `e_sexf_fm_su12662` | 0.148, 0.243 | Table S2 'SEX on F', 'SEX on fm'; footnote 2 |
-| `e_sexf_cl`, `e_sexf_cl_su12662` | -0.0985, -0.0864 | Table S2 'SEX on CL/F'; footnote 2 |
-| `e_age_cl`, `e_age_cl_su12662` | -0.00590, -0.00793 | Table S2 'AGE on CL/F'; footnote 3 (centred 60 y) |
-| `e_alb_cl`, `e_alb_vc` (shared) | -0.507, -0.741 | Table S2 'ALB on CL/F', 'ALB on Vc/F'; footnote 4 (41 g/L) |
-| `e_wt_cl_su12662`, `e_wt_vc`, `e_wt_vc_su12662` | 0.217, 0.220, 0.447 | Table S2 'WT on'; footnote 5 (82.4 kg) |
+| `cov_sexf_fdepot`, `cov_sexf_fm_su12662` | 0.148, 0.243 | Table S2 'SEX on F', 'SEX on fm'; footnote 2 |
+| `cov_sexf_cl`, `cov_sexf_cl_su12662` | -0.0985, -0.0864 | Table S2 'SEX on CL/F'; footnote 2 |
+| `cov_age_cl`, `cov_age_cl_su12662` | -0.00590, -0.00793 | Table S2 'AGE on CL/F'; footnote 3 (centred 60 y) |
+| `cov_alb_cl`, `cov_alb_vc` (shared) | -0.507, -0.741 | Table S2 'ALB on CL/F', 'ALB on Vc/F'; footnote 4 (41 g/L) |
+| `cov_wt_cl_su12662`, `cov_wt_vc`, `cov_wt_vc_su12662` | 0.217, 0.220, 0.447 | Table S2 'WT on'; footnote 5 (82.4 kg) |
 | Time course `param0 / (1 + beta * week)` on CL/F, Vc/F and Vp/F | -- | Supplementary S2 equations; Table S2 footnote 6 |
 | `cl_time_hyp`, `cl_time_hyp_su12662` | 0.00365, 0.00801 1/week | Table S2 'beta TIME, CL' |
 | `v_time_hyp`, `v_time_hyp_su12662` | 0.00168, 0.0125 1/week | Table S2 'beta TIME, Vc' |
@@ -96,9 +96,9 @@ collects them.
 | `lk15` (= lambda25, merged) | 0.00131 1/week | Table S4 and footnote c |
 | `lscale36`, `lshape36` (log-logistic in time to progression) | 0.0340 1/week, 0.930 | Table S4; Supplementary S3 |
 | `lk46` (= lambda56, merged) | 0.0267 1/week | Table S4 and footnote e |
-| `e_alb_k13`, `e_hgb_k13`, `e_age_k13` | -0.165, -0.0255, -0.0892 | Table S4 'Covariate effects'; footnote 2 centring |
-| `e_ecog_ge1_k13`, `e_tdiag_gt1y_k13` | log(1.48), log(0.950) | Table S4 HRs |
-| `e_alb_k36`, `e_tdiag_gt1y_k36` | -0.0731, log(0.678) | Table S4 |
+| `cov_alb_k13`, `cov_hgb_k13`, `cov_age_k13` | -0.165, -0.0255, -0.0892 | Table S4 'Covariate effects'; footnote 2 centring |
+| `cov_ecog_ge1_k13`, `cov_tdiag_gt1y_k13` | log(1.48), log(0.950) | Table S4 HRs |
+| `cov_alb_k36`, `cov_tdiag_gt1y_k36` | -0.0731, log(0.678) | Table S4 |
 | `gm_c`, `gm_alpha`, `gm_beta` (fixed) | 0.0007, 0.00018645, 0.11425 per year | Table S4 footnote d (Missov and Lenart 2013) |
 
 # Population PK model

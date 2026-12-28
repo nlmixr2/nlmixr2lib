@@ -91,8 +91,8 @@ the same trace.
 | `kab_s` | 0.530 | 0.603 | Table 2 |
 | `kab_l`, males | 4.43 | 1.86 | Table 2 |
 | `kab_p`, `kp_ab`, `ke_ab` (1/day) | 0.2075, 0.2716, 0.0556 (fixed) | same | Table 2; Davda 2014 |
-| `e_age_ge60_kp_m` | -0.441 | -0.441 (from S-ELISA) | Table 2; form `kpM * (1 + e * AGE_GE60)`, Supplementary Materials 1.7 |
-| `e_sexf_kab_l` | 0.671 | 1.10 | Table 2; form `kAbL * (1 + e * SEXF)` |
+| `cov_age_ge60_kp_m` | -0.441 | -0.441 (from S-ELISA) | Table 2; form `kpM * (1 + e * AGE_GE60)`, Supplementary Materials 1.7 |
+| `cov_sexf_kab_l` | 0.671 | 1.10 | Table 2; form `kAbL * (1 + e * SEXF)` |
 | IIV on `kp_m` (CV) | 78.5% | none | Table 2 (final updated model); `omega^2 = log(1 + CV^2)` |
 | IIV on `kab_s` (CV) | 147% | 102% | Table 2 (final updated model) |
 | IIV on `kab_l` (CV) | 141% | 104% | Table 2 (final updated model) |

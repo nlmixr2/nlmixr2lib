@@ -24,7 +24,7 @@ Fattinger_1991_quinidine <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Estimated from serum creatinine via the modified Cockcroft-Gault equation reported on page 281: CLcr = (150 - age) * Body weight / Scr, with +10% for males and -10% for females (Dettli 1983). Used as a linear effect on the renal-clearance arm of total apparent CL: CL_renal = e_crcl_cl_renal * CRCL (L/h per mL/min). Source column 'CLcr' renamed to canonical 'CRCL' on input. The published cohort had median CRCL 62.5 mL/min (range 17 to >100 mL/min, page 281).",
+      notes = "Estimated from serum creatinine via the modified Cockcroft-Gault equation reported on page 281: CLcr = (150 - age) * Body weight / Scr, with +10% for males and -10% for females (Dettli 1983). Used as a linear effect on the renal-clearance arm of total apparent CL: CL_renal = cov_crcl_cl_renal * CRCL (L/h per mL/min). Source column 'CLcr' renamed to canonical 'CRCL' on input. The published cohort had median CRCL 62.5 mL/min (range 17 to >100 mL/min, page 281).",
       source_name = "CLcr"
     ),
     DIS_HF_OR_LF_SEV = list(
@@ -78,14 +78,14 @@ Fattinger_1991_quinidine <- function() {
     # apparent renal clearance of quinidine, in (L/h) per (mL/min).
     # Encoded as a linear-additive covariate effect with the typical value
     # of an intercept-free renal-clearance arm.
-    e_crcl_cl_renal <- log(0.0566); label("Log proportionality constant of CRCL on apparent renal CL of quinidine (L/h/(mL/min))")  # Table 1 'CL_renal' = 0.0566 L/h per mL/min, s.e. 0.0242
+    cov_crcl_cl_renal <- log(0.0566); label("Log proportionality constant of CRCL on apparent renal CL of quinidine (L/h/(mL/min))")  # Table 1 'CL_renal' = 0.0566 L/h per mL/min, s.e. 0.0242
 
     # Non-renal clearance arm in patients without severe heart or liver
     # failure. The Table 1 effect of severe HF or LF is encoded as a
     # log-multiplicative covariate effect that reduces this value by a
     # factor of 0.5397 (= 6.8 / 12.6) when DIS_HF_OR_LF_SEV = 1.
     lcl_nonrenal            <- log(12.6); label("Apparent non-renal clearance in patients without severe HF/LF (L/h)")            # Table 1 'CL_nonrenal for patients without severe HF and LF' = 12.6 L/h, s.e. 1.8
-    e_dis_hf_or_lf_sev_cl_nonren <- log(6.8 / 12.6); label("Log-multiplicative effect of severe HF or LF on apparent non-renal CL (unitless)")  # Derived from Table 1 'CL_nonrenal for patients with severe HF or LF' / 'CL_nonrenal for patients without severe HF/LF' = 6.8 / 12.6 = 0.5397
+    cov_dis_hf_or_lf_sev_cl_nonren <- log(6.8 / 12.6); label("Log-multiplicative effect of severe HF or LF on apparent non-renal CL (unitless)")  # Derived from Table 1 'CL_nonrenal for patients with severe HF or LF' / 'CL_nonrenal for patients without severe HF/LF' = 6.8 / 12.6 = 0.5397
 
     # Central volume of distribution.
     lvc <- log(161); label("Apparent central volume of distribution V1 (L)")  # Table 1 'V1' = 161 L, s.e. 14
@@ -134,8 +134,8 @@ Fattinger_1991_quinidine <- function() {
     # (renal + non-renal) typical clearance, matching the paper's
     # NONMEM parameterisation in which a log-additive eta is attached
     # to total CL.
-    cl_renal_tv  <- exp(e_crcl_cl_renal) * CRCL
-    cl_nonren_tv <- exp(lcl_nonrenal + e_dis_hf_or_lf_sev_cl_nonren * DIS_HF_OR_LF_SEV)
+    cl_renal_tv  <- exp(cov_crcl_cl_renal) * CRCL
+    cl_nonren_tv <- exp(lcl_nonrenal + cov_dis_hf_or_lf_sev_cl_nonren * DIS_HF_OR_LF_SEV)
     cl <- (cl_renal_tv + cl_nonren_tv) * exp(etalcl)
 
     # Central and peripheral volumes; inter-compartmental clearance.

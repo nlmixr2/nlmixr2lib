@@ -3,8 +3,8 @@ names:
 role: Tazobactam (beta-lactamase-inhibitor penicillanic acid sulfone) sibling-drug
   suffix, used when tazobactam is co-modelled with its fixed-ratio partner piperacillin
   and piperacillin is the unsuffixed parent. Drives `central_taz` / `peripheral1_taz`
-  compartments, `lcl_taz` / `lvc_taz` / `lq_taz` / `lvp_taz` PK parameters, the `e_<cov>_<param>_taz`
-  covariate-effect forms (e.g. `e_crcl_cl_taz`), the per-occasion `etaiov_<param>_taz_<k>`
+  compartments, `lcl_taz` / `lvc_taz` / `lq_taz` / `lvp_taz` PK parameters, the `cov_<cov>_<param>_taz`
+  covariate-effect forms (e.g. `cov_crcl_cl_taz`), the per-occasion `etaiov_<param>_taz_<k>`
   slots, and the `propSd_taz` / `addSd_taz` residuals on the `Cc_taz` tazobactam plasma
   concentration.
 source_aliases:

@@ -132,8 +132,8 @@ Wattanakul_2024_primaquine_motherinfant <- function() {
     cfcap     <- 0.898;            label("Capillary:venous conversion factor CF_PQ for primaquine (unitless)")            # Table 2 'CF PQ 0.898'; $THETA 11
     cfcap_cpq <- 1.06;             label("Capillary:venous conversion factor CF_CPQ for carboxyprimaquine (unitless)")    # Table 2 'CF CPQ 1.06'; $THETA 12
 
-    e_wt_cl <- fixed(0.75);        label("Allometric exponent on CL/F for both analytes, mother and infant (unitless)")   # Methods; $PK '(WT/51)**0.75' and '(INFWT/WT)**0.75'
-    e_wt_vc <- fixed(1);           label("Allometric exponent on V/F for both analytes, mother and infant (unitless)")    # Methods; $PK '(WT/51)' and '(INFWT/WT)'
+    cov_wt_cl <- fixed(0.75);        label("Allometric exponent on CL/F for both analytes, mother and infant (unitless)")   # Methods; $PK '(WT/51)**0.75' and '(INFWT/WT)**0.75'
+    cov_wt_vc <- fixed(1);           label("Allometric exponent on V/F for both analytes, mother and infant (unitless)")    # Methods; $PK '(WT/51)' and '(INFWT/WT)'
 
     # ------------------------------------------------------------------
     # Breastfeeding pattern and milk-to-infant transfer.
@@ -213,10 +213,10 @@ Wattanakul_2024_primaquine_motherinfant <- function() {
 
     # ---- 2. Maternal individual parameters ----------------------------
     fdepot  <- exp(lfdepot + etalfdepot + iov_fdepot)
-    cl      <- exp(lcl     + etalcl)     * (WT / 51)^e_wt_cl
-    vc      <- exp(lvc     + etalvc)     * (WT / 51)^e_wt_vc
-    cl_cpq  <- exp(lcl_cpq + etalcl_cpq) * (WT / 51)^e_wt_cl
-    vc_cpq  <- exp(lvc_cpq + etalvc_cpq) * (WT / 51)^e_wt_vc
+    cl      <- exp(lcl     + etalcl)     * (WT / 51)^cov_wt_cl
+    vc      <- exp(lvc     + etalvc)     * (WT / 51)^cov_wt_vc
+    cl_cpq  <- exp(lcl_cpq + etalcl_cpq) * (WT / 51)^cov_wt_cl
+    vc_cpq  <- exp(lvc_cpq + etalvc_cpq) * (WT / 51)^cov_wt_vc
     mtt     <- exp(lmtt    + etalmtt + iov_mtt)
     q_milk  <- exp(lq_milk + etalq_milk)
     fm      <- expit(logitfm + etalogitfm)
@@ -237,10 +237,10 @@ Wattanakul_2024_primaquine_motherinfant <- function() {
     # which is how the infant inherits all of its variability.
     # Maturation is applied to primaquine clearance only: MAO-A is the
     # enzyme that converts primaquine to carboxyprimaquine.
-    cl_infant     <- cl     * (WT_INFANT / WT)^e_wt_cl * mf_infant
-    vc_infant     <- vc     * (WT_INFANT / WT)^e_wt_vc
-    cl_infant_cpq <- cl_cpq * (WT_INFANT / WT)^e_wt_cl
-    vc_infant_cpq <- vc_cpq * (WT_INFANT / WT)^e_wt_vc
+    cl_infant     <- cl     * (WT_INFANT / WT)^cov_wt_cl * mf_infant
+    vc_infant     <- vc     * (WT_INFANT / WT)^cov_wt_vc
+    cl_infant_cpq <- cl_cpq * (WT_INFANT / WT)^cov_wt_cl
+    vc_infant_cpq <- vc_cpq * (WT_INFANT / WT)^cov_wt_vc
 
     # Infant absorption: 2 transit compartments, so ktr = (2 + 1) / MTT.
     mtt_infant <- exp(lmtt_infant)

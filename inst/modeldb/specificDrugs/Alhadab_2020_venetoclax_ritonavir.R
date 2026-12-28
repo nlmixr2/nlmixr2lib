@@ -82,7 +82,7 @@ Alhadab_2020_venetoclax_ritonavir <- function() {
     lkamax <- log(4.76); label("Venetoclax maximum absorption rate constant Kamax (1/day)") # Table 2 Kamax = 4.76 1/day (RSE 16%)
     lka_t50 <- log(0.13); label("Time after the venetoclax dose at which ka reaches half of Kamax, T50 (day)") # Table 2 T50 = 0.13 day (RSE 7%)
     ka_time_hill <- fixed(5); label("Shape factor of the sigmoidal ka-versus-time function (unitless)") # Table 2 gamma = 5 fixed (footnote: estimated 5.29 but covariance step failed); control stream VTAD**5
-    e_rtv_f <- 1.19; label("Venetoclax relative bioavailability during ritonavir co-administration, as a multiple of F alone (fraction)") # Table 2 F1 = 1.19 (RSE 13%); control stream F1 = THETA(13) for TIME >= 7
+    cov_rtv_f <- 1.19; label("Venetoclax relative bioavailability during ritonavir co-administration, as a multiple of F alone (fraction)") # Table 2 F1 = 1.19 (RSE 13%); control stream F1 = THETA(13) for TIME >= 7
 
     # Ritonavir effect on venetoclax clearance (Table 2; Results 'Ritonavir')
     imax <- 0.892; label("Maximum fractional inhibition of venetoclax CL by ritonavir (unitless)") # Table 2 Imax = 0.892 (RSE 2%); Results: 'estimates (Imax and IC50) for venetoclax were 0.892 and 0.0008'
@@ -141,7 +141,7 @@ Alhadab_2020_venetoclax_ritonavir <- function() {
     d/dt(depot_rtv) <- -ka_rtv * depot_rtv
     d/dt(central_rtv) <- ka_rtv * depot_rtv - cl_rtv_i / vc_rtv * central_rtv
 
-    f(depot) <- 1 + (e_rtv_f - 1) * CONMED_RTV
+    f(depot) <- 1 + (cov_rtv_f - 1) * CONMED_RTV
 
     Cc <- central / vc
     Cc ~ prop(propSd)

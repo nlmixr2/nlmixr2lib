@@ -79,7 +79,7 @@ Srimani_2022_ixazomib_diarrhea <- function() {
     lq2 <- fixed(log(26.1)); label("Ixazomib intercompartmental clearance to peripheral2 (L/h)") # Gupta 2017 Table 3: Q4 = 26.1 L/h
     lvp2 <- fixed(log(205)); label("Ixazomib second peripheral volume (L)") # Gupta 2017 Table 3: V4 = 205 L
     ltlag <- fixed(log(13 / 60)); label("Ixazomib absorption lag time (h)") # Gupta 2017 Table 3: TLAG = 13 min
-    e_bsa_vp2 <- fixed(2.06); label("Power exponent of BSA on the second peripheral volume (unitless)") # Gupta 2017 Table 3: V4[BSA] = 2.06
+    cov_bsa_vp2 <- fixed(2.06); label("Power exponent of BSA on the second peripheral volume (unitless)") # Gupta 2017 Table 3: V4[BSA] = 2.06
     etalcl + etalfdepot ~ fixed(c(0.17697, 0.22550, 0.42726)) # Gupta 2017 Table 3: CL 44%CV, F 73%CV, rho 0.82
     etalvp2 ~ fixed(0.48492) # Gupta 2017 Table 3: V4 79%CV
 
@@ -106,11 +106,11 @@ Srimani_2022_ixazomib_diarrhea <- function() {
     # the rate constant in log 1/h (exp(-10.4) * 168 = 0.0051/week).
     lemax_time_g10 <- 2.25; label("Log maximal slow time effect slowing recovery from grade 1 to grade 0; log of log-odds units (unitless)") # Table 3 P1|0T = 2.25 (9.52 log OR)
     lk_time_g10 <- -10.4; label("Log rate constant of the slow time effect on recovery from grade 1 (1/h)") # Table 3 K1|0T = -10.4 (0.00532/week)
-    e_week1_g01 <- 0.933; label("First-week shift of the grade 0 to 1 logit (unitless)") # Table 3 P0|1I = 0.933 (rapid diarrhea onset in week 1)
+    cov_week1_g01 <- 0.933; label("First-week shift of the grade 0 to 1 logit (unitless)") # Table 3 P0|1I = 0.933 (rapid diarrhea onset in week 1)
 
     # Ixazomib exposure and covariate effects.
     slp_aucwk_g0 <- 0.000715; label("Linear effect of weekly ixazomib AUC on the logits out of grade 0 (1/(ng*h/mL))") # Table 3 SLP0 = 0.000715 (0.715 per ug*h/mL)
-    e_imidnaive_b3 <- -2.87; label("Shift of the logits out of grade 3 for IMiD-naive patients (unitless)") # Table 3 B3x (PIMID) = -2.87
+    cov_imidnaive_b3 <- -2.87; label("Shift of the logits out of grade 3 for IMiD-naive patients (unitless)") # Table 3 B3x (PIMID) = -2.87
 
     # Random intercepts on b<i>1, diagonal; Table 3 prints the variance
     # (sqrt(1.86) = 1.364 -> 136%CV).
@@ -128,7 +128,7 @@ Srimani_2022_ixazomib_diarrhea <- function() {
     q <- exp(lq)
     vp <- exp(lvp)
     q2 <- exp(lq2)
-    vp2 <- exp(lvp2 + etalvp2) * (BSA / 1.87)^e_bsa_vp2
+    vp2 <- exp(lvp2 + etalvp2) * (BSA / 1.87)^cov_bsa_vp2
     fdepot <- exp(lfdepot + etalfdepot)
     tlag <- exp(ltlag)
 
@@ -159,7 +159,7 @@ Srimani_2022_ixazomib_diarrhea <- function() {
     # this placement it reproduces the paper's 1-year prevalences (see the
     # vignette).
     time_g10 <- exp(lemax_time_g10) * (1 - exp(-exp(lk_time_g10) * t))
-    week1_g01 <- e_week1_g01 * (t <= 168)
+    week1_g01 <- cov_week1_g01 * (t <= 168)
 
     # Cumulative logits by current grade (Equation 14)
     lg0 <- b01 + etab01 + slp_aucwk_g0 * aucwk
@@ -175,7 +175,7 @@ Srimani_2022_ixazomib_diarrhea <- function() {
     lg2_ge2 <- lg2 - exp(b22)
     lg2_ge3 <- lg2_ge2 - exp(b23)
 
-    lg3 <- b31 + etab31 + e_imidnaive_b3 * (1 - PRIOR_IMMUNOMODULATORY_DRUG)
+    lg3 <- b31 + etab31 + cov_imidnaive_b3 * (1 - PRIOR_IMMUNOMODULATORY_DRUG)
     lg3_ge2 <- lg3 - exp(b32)
     lg3_ge3 <- lg3_ge2 - exp(b33)
 

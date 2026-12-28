@@ -87,11 +87,11 @@ table below collects all parameters and structural equations for audit.
 | `lkel` -> `Ke` (theta1) | 0.0255 1/h (RSE 11%) | Rower 2023 Table 2, Final Model (bootstrap 0.0256, 95% CI 0.0198-0.0312) |
 | `lvc` -> `Vd` (theta2) | 314 L (RSE 16%) | Rower 2023 Table 2, Final Model (bootstrap 325, 95% CI 216-412) |
 | `lka` -> `Ka` (theta3) | 3.43 1/h (fixed) | Rower 2023 Table 2, Final Model (fixed from Rower 2017) |
-| `e_crcl_kel` (theta4) | 0.232 (RSE 43%) | Rower 2023 Table 2, Final Model `Ke:CRCL` (bootstrap 0.241, 95% CI 0.031-0.434) |
-| `e_wt_kel` (theta5) | -0.471 (RSE 21%) | Rower 2023 Table 2, Final Model `Ke:WEIGHT` (bootstrap -0.470, 95% CI -0.653 to -0.289) |
-| `e_conmed_fluconazole_kel` (theta6) | 0.657 (fixed) | Rower 2023 Table 2, Final Model `Ke:FLUCONAZOLE` (fixed from Rower 2017) |
-| `e_age_vc` (theta7) | 0.353 (RSE 63%) | Rower 2023 Table 2, Final Model `Vd:AGE` (bootstrap 0.330, 95% CI -0.003 to 0.708) |
-| `e_wt_vc` (theta8) | 0.025 1/kg (RSE 33%) | Rower 2023 Table 2, Final Model `Vd:WEIGHT` (bootstrap 0.025, 95% CI 0.013-0.037) |
+| `cov_crcl_kel` (theta4) | 0.232 (RSE 43%) | Rower 2023 Table 2, Final Model `Ke:CRCL` (bootstrap 0.241, 95% CI 0.031-0.434) |
+| `cov_wt_kel` (theta5) | -0.471 (RSE 21%) | Rower 2023 Table 2, Final Model `Ke:WEIGHT` (bootstrap -0.470, 95% CI -0.653 to -0.289) |
+| `cov_conmed_fluconazole_kel` (theta6) | 0.657 (fixed) | Rower 2023 Table 2, Final Model `Ke:FLUCONAZOLE` (fixed from Rower 2017) |
+| `cov_age_vc` (theta7) | 0.353 (RSE 63%) | Rower 2023 Table 2, Final Model `Vd:AGE` (bootstrap 0.330, 95% CI -0.003 to 0.708) |
+| `cov_wt_vc` (theta8) | 0.025 1/kg (RSE 33%) | Rower 2023 Table 2, Final Model `Vd:WEIGHT` (bootstrap 0.025, 95% CI 0.013-0.037) |
 | `etalkel` (omega_Ke^2) | 0.118 (RSE 25%, shrinkage 43%) | Rower 2023 Table 2, Final Model (bootstrap 0.114, 95% CI 0.055-0.181) |
 | `etalvc` (omega_Vd^2) | 0.303 (RSE 13%, shrinkage 13%) | Rower 2023 Table 2, Final Model (bootstrap 0.297, 95% CI 0.227-0.380) |
 | `addSd` (residual SD) | 3.13 ng/mL (RSE 7%, shrinkage 7%) | Rower 2023 Table 2, Final Model `Additive (ug/L)` = 3.13 (1 ug/L = 1 ng/mL) |

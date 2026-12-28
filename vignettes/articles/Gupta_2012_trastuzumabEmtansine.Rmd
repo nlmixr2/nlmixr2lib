@@ -73,19 +73,19 @@ review.
 | `lvc` (`Vc`) | `log(3.33)` L (1.1% RSE; 95% CI 3.26-3.40) | Gupta 2012 Table III (p. 696); Results (p. 697) |
 | `lvp` (`Vp`) | `log(0.89)` L (6.9% RSE; 95% CI 0.77-1.01) | Gupta 2012 Table III (p. 696) |
 | `lq` (`Q`) | `log(0.78)` L/day (13.5% RSE; 95% CI 0.58-0.98) | Gupta 2012 Table III (p. 696) |
-| `e_wt_cl` | `0.44` (14.6% RSE; 95% CI 0.32-0.57) | Gupta 2012 Table III (p. 696); CL equation (p. 697) |
-| `e_alb_cl` | `-0.46` (23.3% RSE; 95% CI -0.67 to -0.25) | Gupta 2012 Table III (p. 696); CL equation (p. 697) |
-| `e_tum_sld_cl` | `0.06` (26.5% RSE; 95% CI 0.03-0.09) | Gupta 2012 Table III (p. 696); CL equation (p. 697) |
-| `e_ast_cl` | `0.10` (26.7% RSE; 95% CI 0.05-0.15) | Gupta 2012 Table III (p. 696); CL equation (p. 697) |
-| `e_wt_vc` | `0.54` (7.6% RSE; 95% CI 0.46-0.62) | Gupta 2012 Table III (p. 696); Vc equation (p. 697) |
+| `cov_wt_cl` | `0.44` (14.6% RSE; 95% CI 0.32-0.57) | Gupta 2012 Table III (p. 696); CL equation (p. 697) |
+| `cov_alb_cl` | `-0.46` (23.3% RSE; 95% CI -0.67 to -0.25) | Gupta 2012 Table III (p. 696); CL equation (p. 697) |
+| `cov_tum_sld_cl` | `0.06` (26.5% RSE; 95% CI 0.03-0.09) | Gupta 2012 Table III (p. 696); CL equation (p. 697) |
+| `cov_ast_cl` | `0.10` (26.7% RSE; 95% CI 0.05-0.15) | Gupta 2012 Table III (p. 696); CL equation (p. 697) |
+| `cov_wt_vc` | `0.54` (7.6% RSE; 95% CI 0.46-0.62) | Gupta 2012 Table III (p. 696); Vc equation (p. 697) |
 | `etalcl` | `0.043155` (21.0% CV; 12.8% RSE; `log(0.210^2 + 1)`) | Gupta 2012 Table III (p. 696); Methods (p. 695) |
 | `etalvc` | `0.017274` (13.2% CV; 13.6% RSE; `log(0.132^2 + 1)`) | Gupta 2012 Table III (p. 696); Methods (p. 695) |
 | `etalvp` | `0.22635` (50.4% CV; 29.3% RSE; `log(0.504^2 + 1)`) | Gupta 2012 Table III (p. 696); Methods (p. 695) |
 | IIV on `Q` | None (`NA` in Table III) | Gupta 2012 Table III (p. 696) |
 | `propSd` | `0.227` (22.70%; 6.4% RSE; 95% CI 20.7%-24.7%) | Gupta 2012 Table III (p. 696) |
 | `addSd` | `0.51` ug/mL (14.3% RSE; 95% CI 0.37-0.65) | Gupta 2012 Table III (p. 696) |
-| `cl <- exp(lcl + etalcl) * (WT/70)^e_wt_cl * (ALB/40)^e_alb_cl * (TUM_SLD/80)^e_tum_sld_cl * (AST/31)^e_ast_cl` | Reference: 70 kg, 40 g/L, 80 mm (8 cm), 31 U/L | Gupta 2012 Results equation (p. 697); Methods (p. 695) |
-| `vc <- exp(lvc + etalvc) * (WT/70)^e_wt_vc` | Reference: 70 kg | Gupta 2012 Results equation (p. 697); Methods (p. 695) |
+| `cl <- exp(lcl + etalcl) * (WT/70)^cov_wt_cl * (ALB/40)^cov_alb_cl * (TUM_SLD/80)^cov_tum_sld_cl * (AST/31)^cov_ast_cl` | Reference: 70 kg, 40 g/L, 80 mm (8 cm), 31 U/L | Gupta 2012 Results equation (p. 697); Methods (p. 695) |
+| `vc <- exp(lvc + etalvc) * (WT/70)^cov_wt_vc` | Reference: 70 kg | Gupta 2012 Results equation (p. 697); Methods (p. 695) |
 | `d/dt(central)`, `d/dt(peripheral1)` | Linear 2-compartment IV infusion model (`K10 = CL/Vc`, `K12 = Q/Vc`, `K21 = Q/Vp`) | Gupta 2012 Figure 1C (p. 692); Results (p. 696) |
 | `Cc <- central / vc` | mg / L = ug/mL; `prop(propSd) + add(addSd)` | Gupta 2012 Figure 1C (p. 692); Table III (p. 696) |
 

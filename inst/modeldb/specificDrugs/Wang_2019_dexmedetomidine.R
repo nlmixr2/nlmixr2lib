@@ -140,8 +140,8 @@ Wang_2019_dexmedetomidine <- function() {
 
     # Methods 'Pharmacokinetic Modeling' and Results: allometric power model with
     # PBW = 0.75 for clearances and 1 for volumes, not estimated.
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent of body weight on CL/F and Q2/F (unitless)") # Methods/Results: 'exponent of 1 for all volumes and of 0.75 for all clearances'
-    e_wt_vc_vp  <- fixed(1);    label("Allometric exponent of body weight on V1/F and V2/F (unitless)") # Methods/Results: 'exponent of 1 for all volumes and of 0.75 for all clearances'
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent of body weight on CL/F and Q2/F (unitless)") # Methods/Results: 'exponent of 1 for all volumes and of 0.75 for all clearances'
+    cov_wt_vc_vp  <- fixed(1);    label("Allometric exponent of body weight on V1/F and V2/F (unitless)") # Methods/Results: 'exponent of 1 for all volumes and of 0.75 for all clearances'
 
     # IIV: Methods Pi = PTV * exp(eta_i); Table 2 reports omega^2 (variances).
     # The V2/F variance was < 0.0001 and fixed to zero (Table 2 '0 (fixed)'),
@@ -158,8 +158,8 @@ Wang_2019_dexmedetomidine <- function() {
 
   model({
     # Allometric scaling standardised to 70 kg (Methods 'Pharmacokinetic Modeling').
-    allom_cl <- (WT / 70)^e_wt_cl_q
-    allom_v <- (WT / 70)^e_wt_vc_vp
+    allom_cl <- (WT / 70)^cov_wt_cl_q
+    allom_v <- (WT / 70)^cov_wt_vc_vp
 
     ka <- exp(lka + etalka)
     cl <- exp(lcl + etalcl) * allom_cl

@@ -5,8 +5,8 @@ Papathanasiou_2026_belantamab_vgpr_dreamm7 <- function() {
     "relapsed/refractory multiple myeloma treated with belantamab",
     "mafodotin, bortezomib and dexamethasone; fitted to the BVd arm of",
     "DREAMM-7 (n = 242, 2.5 mg/kg Q3W) (Papathanasiou 2026).",
-    "logit(prob_vgpr) = logite0 + e_dis_emd_logit * DIS_EMD +",
-    "e_cav_logit * CAV. These are the coefficients of the paper's",
+    "logit(prob_vgpr) = logite0 + cov_dis_emd_logit * DIS_EMD +",
+    "cov_cav_logit * CAV. These are the coefficients of the paper's",
     "alternative model, which replaced the concentration at Day 21",
     "selected by the stepwise search with Cavg (Supplementary Table 5",
     "footnote). There is no PK layer: exposure, when present, is",
@@ -76,8 +76,8 @@ Papathanasiou_2026_belantamab_vgpr_dreamm7 <- function() {
     # Supplementary Methods (2 ug/mL for Cavg, 3 g/L IgG, 25 x 10^9/L
     # platelets, 0.22 ng/mL cys-mcMMAF Cmax; 1 otherwise).
     logite0 <- -1.5; label("Logit of the probability with every covariate at zero (unitless)") # Supplementary Table 5 '>=VGPR*' Intercept = -1.500 (RSE 42.7%)
-    e_dis_emd_logit <- -2.31; label("Log-odds shift for extramedullary disease (unitless)") # Supplementary Table 5 'Extramedullary disease' = -2.310 (RSE 34.2%); OR 0.0992
-    e_cav_logit <- 0.285; label("Log-odds change per unit of Cycle 1 belantamab mafodotin Cavg (1/(ug/mL))") # Supplementary Table 5 'Cavg over 21 days post-dose' = 0.285 per ug/mL (RSE 27.8%); OR 1.77 per 2 ug/mL
+    cov_dis_emd_logit <- -2.31; label("Log-odds shift for extramedullary disease (unitless)") # Supplementary Table 5 'Extramedullary disease' = -2.310 (RSE 34.2%); OR 0.0992
+    cov_cav_logit <- 0.285; label("Log-odds change per unit of Cycle 1 belantamab mafodotin Cavg (1/(ug/mL))") # Supplementary Table 5 'Cavg over 21 days post-dose' = 0.285 per ug/mL (RSE 27.8%); OR 1.77 per 2 ug/mL
 
     # The source likelihood is Bernoulli with no residual error; this
     # placeholder only lets the nlmixr2 observation machinery accept the
@@ -86,8 +86,8 @@ Papathanasiou_2026_belantamab_vgpr_dreamm7 <- function() {
   })
   model({
     logit_p <- logite0 +
-      e_dis_emd_logit * DIS_EMD +
-      e_cav_logit * CAV
+      cov_dis_emd_logit * DIS_EMD +
+      cov_cav_logit * CAV
     prob_vgpr <- expit(logit_p)
     prob_vgpr ~ add(addSd_prob_vgpr)
   })

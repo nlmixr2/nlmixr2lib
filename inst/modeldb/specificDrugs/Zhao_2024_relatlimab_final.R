@@ -39,7 +39,7 @@ Zhao_2024_relatlimab_final <- function() {
       units = "U/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Enters CL0 as (log(LDH) / log(235))^e_ldh_cl, centred on the 235 U/L (LDH/ULN = 0.8) reference subject; the source's LDHULN_REF constant is not printed. See Zhao_2024_relatlimab_full.R and the vignette Assumptions and deviations. With only LDH/ULN available, LDH = LDHN x 293.75 U/L.",
+      notes = "Enters CL0 as (log(LDH) / log(235))^cov_ldh_cl, centred on the 235 U/L (LDH/ULN = 0.8) reference subject; the source's LDHULN_REF constant is not printed. See Zhao_2024_relatlimab_full.R and the vignette Assumptions and deviations. With only LDH/ULN available, LDH = LDHN x 293.75 U/L.",
       source_name = "BLDH"
     ),
     SEXF = list(
@@ -139,24 +139,24 @@ Zhao_2024_relatlimab_final <- function() {
     lvmax <- log(0.0776 * 24); label("Maximum nonlinear elimination rate VMAX (mg/day)") # Table S3: VMAX = 0.0776 mg/h
     lkm   <- log(1.47);        label("Michaelis-Menten constant KM (ug/mL)")             # Table S3: KM = 1.47 mg/L
 
-    e_wt_cl <- 0.722; label("Power exponent of WT on CL0 (unitless)") # Table S3: CL_WTB = 0.722
-    e_wt_vc <- 0.370; label("Power exponent of WT on VC (unitless)")  # Table S3: VC_WTB = 0.370
-    e_wt_vp <- 0.633; label("Power exponent of WT on VP (unitless)")  # Table S3: VP_WTB = 0.633
+    cov_wt_cl <- 0.722; label("Power exponent of WT on CL0 (unitless)") # Table S3: CL_WTB = 0.722
+    cov_wt_vc <- 0.370; label("Power exponent of WT on VC (unitless)")  # Table S3: VC_WTB = 0.370
+    cov_wt_vp <- 0.633; label("Power exponent of WT on VP (unitless)")  # Table S3: VP_WTB = 0.633
 
     cl_t50       <- 3.19e3 / 24; label("Time at which the change in CL is 50%% of EMAX (day)")    # Table S3: T50 = 3.19E+03 h
     cl_time_max  <- -0.0492;     label("Maximal change in log CL with time, EMAX_REF (unitless)") # Table S3: EMAX = -0.0492
     cl_time_hill <- 4.03;        label("Hill / sigmoidicity exponent of time on CL (unitless)")   # Table S3: Hill = 4.03
 
-    e_crcl_cl                <-  0.234; label("Power exponent of eGFR (CRCL) on CL0 (unitless)")                          # Table S3: CL_BGFR = 0.234
-    e_alb_cl                 <- -0.868; label("Power exponent of ALB on CL0 (unitless)")                                  # Table S3: CL_BALB = -0.868
-    e_ldh_cl                 <-  0.991; label("Power exponent on log(LDH)/log(235) for CL0 (unitless)")                   # Table S3: CL_BLDH = 0.991
-    e_sexf_cl                <- -0.199; label("Exponential coefficient of female sex on CL0 (unitless)")                  # Table S3: CL_SEX = -0.199
-    e_ecog_ge1_cl            <-  0.120; label("Exponential coefficient of ECOG PS > 0 on CL0 (unitless)")                 # Table S3: CL_PS = 0.120
-    e_form_relatlimab_sav_cl <-  0.156; label("Exponential coefficient of single-agent-vial drug product on CL0 (unitless)") # Table S3: CL_SAV = 0.156
+    cov_crcl_cl                <-  0.234; label("Power exponent of eGFR (CRCL) on CL0 (unitless)")                          # Table S3: CL_BGFR = 0.234
+    cov_alb_cl                 <- -0.868; label("Power exponent of ALB on CL0 (unitless)")                                  # Table S3: CL_BALB = -0.868
+    cov_ldh_cl                 <-  0.991; label("Power exponent on log(LDH)/log(235) for CL0 (unitless)")                   # Table S3: CL_BLDH = 0.991
+    cov_sexf_cl                <- -0.199; label("Exponential coefficient of female sex on CL0 (unitless)")                  # Table S3: CL_SEX = -0.199
+    cov_ecog_ge1_cl            <-  0.120; label("Exponential coefficient of ECOG PS > 0 on CL0 (unitless)")                 # Table S3: CL_PS = 0.120
+    cov_form_relatlimab_sav_cl <-  0.156; label("Exponential coefficient of single-agent-vial drug product on CL0 (unitless)") # Table S3: CL_SAV = 0.156
 
-    e_sexf_vc <- -0.154; label("Exponential coefficient of female sex on VC (unitless)") # Table S3: VC_SEX = -0.154
+    cov_sexf_vc <- -0.154; label("Exponential coefficient of female sex on VC (unitless)") # Table S3: VC_SEX = -0.154
 
-    e_ecog_ge1_cl_time_max <- -0.148; label("Additive effect of ECOG PS > 0 on EMAX (unitless)") # Table S3: EMAX_PS = -0.148
+    cov_ecog_ge1_cl_time_max <- -0.148; label("Additive effect of ECOG PS > 0 on EMAX (unitless)") # Table S3: EMAX_PS = -0.148
 
     etalcl + etalvc ~ c(0.144,
                         0.0462, 0.0633) # Table S3: omega2 CL = 0.144, CL:V1 = 0.0462 (corr 0.484), omega2 V1 = 0.0633
@@ -171,20 +171,20 @@ Zhao_2024_relatlimab_final <- function() {
   })
   model({
     cl_base <- exp(lcl + etalcl) *
-      (WT / 75)^e_wt_cl *
-      (CRCL / 90)^e_crcl_cl *
-      (ALB / 4)^e_alb_cl *
-      (log(LDH) / log(235))^e_ldh_cl *
-      exp(e_sexf_cl * SEXF +
-        e_ecog_ge1_cl * ECOG_GE1 +
-        e_form_relatlimab_sav_cl * FORM_RELATLIMAB_SAV)
+      (WT / 75)^cov_wt_cl *
+      (CRCL / 90)^cov_crcl_cl *
+      (ALB / 4)^cov_alb_cl *
+      (log(LDH) / log(235))^cov_ldh_cl *
+      exp(cov_sexf_cl * SEXF +
+        cov_ecog_ge1_cl * ECOG_GE1 +
+        cov_form_relatlimab_sav_cl * FORM_RELATLIMAB_SAV)
 
-    vc <- exp(lvc + etalvc) * (WT / 75)^e_wt_vc * exp(e_sexf_vc * SEXF)
+    vc <- exp(lvc + etalvc) * (WT / 75)^cov_wt_vc * exp(cov_sexf_vc * SEXF)
     q  <- exp(lq)
-    vp <- exp(lvp + etalvp) * (WT / 75)^e_wt_vp
+    vp <- exp(lvp + etalvp) * (WT / 75)^cov_wt_vp
 
     # Time-varying linear clearance; t is time since the first dose.
-    cl_time_max_i <- cl_time_max + e_ecog_ge1_cl_time_max * ECOG_GE1 + etacl_time_max
+    cl_time_max_i <- cl_time_max + cov_ecog_ge1_cl_time_max * ECOG_GE1 + etacl_time_max
     cl <- cl_base * exp(cl_time_max_i * t^cl_time_hill / (cl_t50^cl_time_hill + t^cl_time_hill))
 
     vmax <- exp(lvmax + etalvmax)

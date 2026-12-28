@@ -56,9 +56,9 @@ The same information is available programmatically via
 | `lcl_renal` (CLREN, 70 kg, CLCRurine 4.13 mL/min) | log(2.87 L/h) | Table 2; footnote a |
 | `lvc` (V, 70 kg) | log(33.8 L) | Table 2; footnote b |
 | `lcl_crrt` (CLSLEDD) | log(3.49 L/h) | Table 2 |
-| `e_wt_cl_renal` | 0.75, fixed | Table 2 footnote a; Supplementary Eq. S1; Methods (allometric exponents) |
-| `e_wt_vc` | 1, fixed | Table 2 footnote b; Supplementary Eq. S2 |
-| `e_crcl_cl_renal` | 0.0251 per mL/min | Table 2; footnote c |
+| `cov_wt_cl_renal` | 0.75, fixed | Table 2 footnote a; Supplementary Eq. S1; Methods (allometric exponents) |
+| `cov_wt_vc` | 1, fixed | Table 2 footnote b; Supplementary Eq. S2 |
+| `cov_crcl_cl_renal` | 0.0251 per mL/min | Table 2; footnote c |
 | CLCRurine centring value | 4.13 mL/min | Table 2 footnote c; Supplementary Section 3 (Eq. S3) |
 | `etalcl_renal` | 0.043558 (21.1% CV) | Table 2 'Interindividual variability on CLREN' |
 | `etaiov_lcl_crrt` (per on-SLEDD period) | 0.783034 (109% CV) | Table 2 'Interoccasion variability on CLSLEDD'; footnote d |

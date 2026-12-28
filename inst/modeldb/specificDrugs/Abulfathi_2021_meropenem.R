@@ -133,11 +133,11 @@ Abulfathi_2021_meropenem <- function() {
     # Fixed theoretical allometric exponents (Results: 'fixed theoretical
     # exponents of 1 for volume of distribution and 0.75 for clearance';
     # Table 2 footnote TVCL/TVQ ** 0.75, TVV1/TVV2 linear in WTKG/70).
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)") # Results / Table 2 footnote
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent on V1 and V2 (unitless)") # Results / Table 2 footnote
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)") # Results / Table 2 footnote
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent on V1 and V2 (unitless)") # Results / Table 2 footnote
 
     # Power exponent of size-standardised CrCl on CL (Table 2 footnote THETA(7)).
-    e_crcl_cl <- 0.416; label("Power exponent of (CRCL*70/WT)/115 on CL (unitless)") # Table 2: 'Creatinine clearance on CL' = 0.416 (RSE 30.5%)
+    cov_crcl_cl <- 0.416; label("Power exponent of (CRCL*70/WT)/115 on CL (unitless)") # Table 2: 'Creatinine clearance on CL' = 0.416 (RSE 30.5%)
 
     # Inter-individual variability. Table 2 footnote b: %CV = SQRT(EXP(OMEGA)-1)*100,
     # so OMEGA = log(CV^2 + 1). No IIV on Q (Results: 'No significant
@@ -154,10 +154,10 @@ Abulfathi_2021_meropenem <- function() {
     # Size-standardised creatinine clearance (mL/min per 70 kg), Table 2 footnote.
     crcl_std <- CRCL * 70 / WT
 
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q * (crcl_std / 115)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    q <- exp(lq) * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q * (crcl_std / 115)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    q <- exp(lq) * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp
 
     kel <- cl / vc
     k12 <- q / vc

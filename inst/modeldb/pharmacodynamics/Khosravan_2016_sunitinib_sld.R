@@ -108,13 +108,13 @@ Khosravan_2016_sunitinib_sld <- function() {
     lvc <- fixed(log(2700)); label("Sunitinib apparent central volume Vc/F, upstream PK (L)") # Table 2 sunitinib 'Vc/F, L' = 2700 (2543-2857); Eq. 2
     lvp <- fixed(log(774)); label("Sunitinib apparent peripheral volume Vp/F, upstream PK (L)") # Table 2 sunitinib 'Vp/F, L' = 774 (713-835)
     lq <- fixed(log(0.688)); label("Sunitinib apparent intercompartmental clearance Q/F, upstream PK (L/h)") # Table 2 sunitinib 'Q/F, L/h' = 0.688 (0.651-0.725)
-    e_age_cl <- fixed(-0.00702); label("Linear coefficient of (AGE - 58) on sunitinib CL/F, upstream PK (1/year)") # Table 2 'AGE on CL/F' = -0.00702; Eq. 1
-    e_race_asian_cl <- fixed(-0.152); label("Fractional change in sunitinib CL/F for Asian race, upstream PK (unitless)") # Table 2 'RAC on CL/F' = -0.152; Eq. 1
-    e_sexf_cl <- fixed(-0.193); label("Fractional change in sunitinib CL/F for females, upstream PK (unitless)") # Table 2 'SEX on CL/F' = -0.193; Eq. 1
-    e_tumtp_gist_cl <- fixed(0.293); label("Fractional change in sunitinib CL/F for GIST vs RCC, upstream PK (unitless)") # Table 2 'TUMR on CL/F' = 0.293; Eq. 1
-    e_wt_vc <- fixed(0.281); label("Power exponent of WT/77.4 on sunitinib Vc/F, upstream PK (unitless)") # Table 2 'BWT on Vc/F' = 0.281; Eq. 2
-    e_sexf_vc <- fixed(-0.213); label("Fractional change in sunitinib Vc/F for females, upstream PK (unitless)") # Table 2 'SEX on Vc/F' = -0.213; Eq. 2
-    e_tumtp_gist_vc <- fixed(0.420); label("Fractional change in sunitinib Vc/F for GIST vs RCC, upstream PK (unitless)") # Table 2 'TUMR on Vc/F' = 0.420; Eq. 2
+    cov_age_cl <- fixed(-0.00702); label("Linear coefficient of (AGE - 58) on sunitinib CL/F, upstream PK (1/year)") # Table 2 'AGE on CL/F' = -0.00702; Eq. 1
+    cov_race_asian_cl <- fixed(-0.152); label("Fractional change in sunitinib CL/F for Asian race, upstream PK (unitless)") # Table 2 'RAC on CL/F' = -0.152; Eq. 1
+    cov_sexf_cl <- fixed(-0.193); label("Fractional change in sunitinib CL/F for females, upstream PK (unitless)") # Table 2 'SEX on CL/F' = -0.193; Eq. 1
+    cov_tumtp_gist_cl <- fixed(0.293); label("Fractional change in sunitinib CL/F for GIST vs RCC, upstream PK (unitless)") # Table 2 'TUMR on CL/F' = 0.293; Eq. 1
+    cov_wt_vc <- fixed(0.281); label("Power exponent of WT/77.4 on sunitinib Vc/F, upstream PK (unitless)") # Table 2 'BWT on Vc/F' = 0.281; Eq. 2
+    cov_sexf_vc <- fixed(-0.213); label("Fractional change in sunitinib Vc/F for females, upstream PK (unitless)") # Table 2 'SEX on Vc/F' = -0.213; Eq. 2
+    cov_tumtp_gist_vc <- fixed(0.420); label("Fractional change in sunitinib Vc/F for GIST vs RCC, upstream PK (unitless)") # Table 2 'TUMR on Vc/F' = 0.420; Eq. 2
 
     # Upstream PK IIV: Table 2 %CV converted via omega^2 = log(1 + CV^2)
     etalcl ~ fixed(0.058756) # Table 2 sunitinib interpatient variability 'CL/F' = 24.6%
@@ -128,12 +128,12 @@ Khosravan_2016_sunitinib_sld <- function() {
     lec50 <- log(30.5); label("Sunitinib concentration at half-maximal inhibition EC50 (ng/mL)") # Table 3 SLD 'EC50, ng/mL' = 30.5 (19.3-41.7); Eq. 7
     lktol <- log(0.0000141); label("Tolerance rate constant Ktol on Kout (1/h)") # Table 3 SLD 'Ktol, h-1' = 0.0000141 (0.00000881-0.0000194)
 
-    e_ecog_ge1_rbase <- 0.574; label("Fractional change in baseline SLD for ECOG PS >= 1 (unitless)") # Table 3 SLD 'BEC on BASE' = 0.574 (0.321-0.827); Eq. 5
-    e_race_asian_rbase <- -0.348; label("Fractional change in baseline SLD for Asian race (unitless)") # Table 3 SLD 'RAC on BASE' = -0.348 (-0.496 to -0.200); Eq. 5
-    e_regi_cdd_rbase <- -0.430; label("Fractional change in baseline SLD for CDD schedule (unitless)") # Table 3 SLD 'SCH on BASE' = -0.430 (-0.531 to -0.329); Eq. 5
-    e_regi_cdd_kout <- 1.01; label("Fractional change in SLD Kout for CDD schedule (unitless)") # Table 3 SLD 'SCH on Kout' = 1.01 (0.557-1.46); Eq. 6
-    e_regi_cdd_ec50 <- 2.43; label("Fractional change in SLD EC50 for CDD schedule (unitless)") # Table 3 SLD 'SCH on EC50' = 2.43 (0.901-3.96); Eq. 7
-    e_tumtp_gist_ec50 <- 4.82; label("Fractional change in SLD EC50 for GIST vs RCC (unitless)") # Table 3 SLD 'TUMR on EC50' = 4.82 (2.15-7.49); Eq. 7
+    cov_ecog_ge1_rbase <- 0.574; label("Fractional change in baseline SLD for ECOG PS >= 1 (unitless)") # Table 3 SLD 'BEC on BASE' = 0.574 (0.321-0.827); Eq. 5
+    cov_race_asian_rbase <- -0.348; label("Fractional change in baseline SLD for Asian race (unitless)") # Table 3 SLD 'RAC on BASE' = -0.348 (-0.496 to -0.200); Eq. 5
+    cov_regi_cdd_rbase <- -0.430; label("Fractional change in baseline SLD for CDD schedule (unitless)") # Table 3 SLD 'SCH on BASE' = -0.430 (-0.531 to -0.329); Eq. 5
+    cov_regi_cdd_kout <- 1.01; label("Fractional change in SLD Kout for CDD schedule (unitless)") # Table 3 SLD 'SCH on Kout' = 1.01 (0.557-1.46); Eq. 6
+    cov_regi_cdd_ec50 <- 2.43; label("Fractional change in SLD EC50 for CDD schedule (unitless)") # Table 3 SLD 'SCH on EC50' = 2.43 (0.901-3.96); Eq. 7
+    cov_tumtp_gist_ec50 <- 4.82; label("Fractional change in SLD EC50 for GIST vs RCC (unitless)") # Table 3 SLD 'TUMR on EC50' = 4.82 (2.15-7.49); Eq. 7
 
     # PD IIV: Table 3 intersubject variability %CV; omega^2 = log(1 + CV^2)
     etalrbase ~ 0.61025 # Table 3 SLD 'BASE' intersubject variability = 91.7% (86.7-96.4%)
@@ -150,14 +150,14 @@ Khosravan_2016_sunitinib_sld <- function() {
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag)
     cl <- exp(lcl + etalcl) *
-      (1 + e_age_cl * (AGE - 58)) *
-      (1 + e_race_asian_cl * RACE_ASIAN) *
-      (1 + e_sexf_cl * SEXF) *
-      (1 + e_tumtp_gist_cl * TUMTP_GIST)
+      (1 + cov_age_cl * (AGE - 58)) *
+      (1 + cov_race_asian_cl * RACE_ASIAN) *
+      (1 + cov_sexf_cl * SEXF) *
+      (1 + cov_tumtp_gist_cl * TUMTP_GIST)
     vc <- exp(lvc + etalvc) *
-      (WT / 77.4)^e_wt_vc *
-      (1 + e_sexf_vc * SEXF) *
-      (1 + e_tumtp_gist_vc * TUMTP_GIST)
+      (WT / 77.4)^cov_wt_vc *
+      (1 + cov_sexf_vc * SEXF) *
+      (1 + cov_tumtp_gist_vc * TUMTP_GIST)
     vp <- exp(lvp)
     q <- exp(lq)
     kel <- cl / vc
@@ -174,15 +174,15 @@ Khosravan_2016_sunitinib_sld <- function() {
 
     # ---- PD: indirect response with tolerance on Kout (Fig. 5B; Eqs. 5-7) ----
     rbase <- exp(lrbase + etalrbase) *
-      (1 + e_ecog_ge1_rbase * ECOG_GE1) *
-      (1 + e_race_asian_rbase * RACE_ASIAN) *
-      (1 + e_regi_cdd_rbase * REGI_CDD)
-    kout <- exp(lkout + etalkout) * (1 + e_regi_cdd_kout * REGI_CDD)
+      (1 + cov_ecog_ge1_rbase * ECOG_GE1) *
+      (1 + cov_race_asian_rbase * RACE_ASIAN) *
+      (1 + cov_regi_cdd_rbase * REGI_CDD)
+    kout <- exp(lkout + etalkout) * (1 + cov_regi_cdd_kout * REGI_CDD)
     kin <- rbase * kout
     emax <- exp(lemax)
     ec50 <- exp(lec50 + etalec50) *
-      (1 + e_regi_cdd_ec50 * REGI_CDD) *
-      (1 + e_tumtp_gist_ec50 * TUMTP_GIST)
+      (1 + cov_regi_cdd_ec50 * REGI_CDD) *
+      (1 + cov_tumtp_gist_ec50 * TUMTP_GIST)
     ktol <- exp(lktol + etalktol)
 
     cc_pos <- max(Cc, 0)

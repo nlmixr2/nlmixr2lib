@@ -141,8 +141,8 @@ Kado_2023_benzathine_benzylpenicillin_g <- function() {
     # 'Population pharmacokinetic analysis': "Allometric scaling for size was
     # employed a priori, with an exponential of 1 for volume (V) and 3/4 for
     # clearance (CL) terms").
-    e_wt_vc <- fixed(1);    label("Allometric exponent of WT on V/F; applied a priori (unitless)")  # Methods 'Population pharmacokinetic analysis': exponent 1 for volume
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of WT on clearance; applied a priori (unitless)")  # Methods 'Population pharmacokinetic analysis': exponent 3/4 for clearance
+    cov_wt_vc <- fixed(1);    label("Allometric exponent of WT on V/F; applied a priori (unitless)")  # Methods 'Population pharmacokinetic analysis': exponent 1 for volume
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of WT on clearance; applied a priori (unitless)")  # Methods 'Population pharmacokinetic analysis': exponent 3/4 for clearance
 
     # ==========================================================================
     # Absorption
@@ -165,7 +165,7 @@ Kado_2023_benzathine_benzylpenicillin_g <- function() {
 
     # Power relationship of BMI on DUR. See covariateData$BMI$notes for the
     # reconstruction of the 25 kg/m^2 centering value used in model().
-    e_bmi_dur  <- 1.13;             label("Exponent of the power BMI relationship on DUR (unitless)")  # Table 2: exponent of power BMI relationship on DUR = 1.13 (RSE 28%; bootstrap 1.11, 95% CI 0.21-2.22)
+    cov_bmi_dur  <- 1.13;             label("Exponent of the power BMI relationship on DUR (unitless)")  # Table 2: exponent of power BMI relationship on DUR = 1.13 (RSE 28%; bootstrap 1.11, 95% CI 0.21-2.22)
 
     # ==========================================================================
     # Inter-individual variability
@@ -202,11 +202,11 @@ Kado_2023_benzathine_benzylpenicillin_g <- function() {
     # carries no IIV -- an individual with a larger V/F therefore has a
     # proportionally larger CL at the same kel, which is how the paper's
     # fixed-kel parameterisation behaves. The two exponents are applied on
-    # separate factors rather than as (e_wt_cl - e_wt_vc) to avoid a
+    # separate factors rather than as (cov_wt_cl - cov_wt_vc) to avoid a
     # theta-minus-theta expression in the exponent.
     wtScale <- WT / wtRef
-    vc  <- exp(lvc + etalvc) * wtScale^e_wt_vc
-    kel <- exp(lkel) * wtScale^e_wt_cl / wtScale^e_wt_vc
+    vc  <- exp(lvc + etalvc) * wtScale^cov_wt_vc
+    kel <- exp(lkel) * wtScale^cov_wt_cl / wtScale^cov_wt_vc
 
     # ---- Absorption ----------------------------------------------------------
     thalf_abs <- exp(lthalf_abs + etalthalf_abs)
@@ -214,7 +214,7 @@ Kado_2023_benzathine_benzylpenicillin_g <- function() {
     rat_bolus <- exp(lrat_bolus + etalrat_bolus)
     # Power BMI relationship on DUR, per the Supplemental Information general
     # power form theta_i = theta_POP * (x_i / x_tilde)^theta_POWER.
-    durZero   <- exp(ldur + etaldur) * (BMI / bmiRef)^e_bmi_dur
+    durZero   <- exp(ldur + etaldur) * (BMI / bmiRef)^cov_bmi_dur
 
     ka  <- log(2) / thalf_abs
     ktr <- log(2) / thalf_tr

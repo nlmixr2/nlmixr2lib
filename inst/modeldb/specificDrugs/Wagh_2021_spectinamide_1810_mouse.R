@@ -138,7 +138,7 @@ Wagh_2021_spectinamide_1810_mouse <- function() {
     # dosing interval and decays first-order at rate K_PAE after each peak;
     # its concentration drives the sigmoidal Emax bacterial-kill term.
     # K_kill_max corresponds to the study 1 typical value; the
-    # study-specific scalar (e_study_killmax) multiplies K_kill_max for
+    # study-specific scalar (cov_study_killmax) multiplies K_kill_max for
     # mice in study 2 (STUDY_WAGH_2 = 1).
     # =========================================================================
     lkillmax <- log(0.0374)
@@ -158,11 +158,11 @@ Wagh_2021_spectinamide_1810_mouse <- function() {
     # Wagh 2021 Table 3: K_PAE = 0.0142 1/h (RSE 74.6%); corresponds to a
     # PAE half-life of log(2) / K_PAE = 48.8 h (Wagh 2021 Discussion).
 
-    e_study_killmax <- fixed(1.15)
+    cov_study_killmax <- fixed(1.15)
     label("Study-2 multiplicative effect on K_kill_max relative to study 1 (unitless)")
     # Wagh 2021 Table 3: study-specific coefficient for K_kill_max = 1.15
     # (RSE 4.0%); applied multiplicatively as K_kill_max_study2 = K_kill_max *
-    # (1 + STUDY_WAGH_2 * (e_study_killmax - 1)) = K_kill_max * 1.15 when
+    # (1 + STUDY_WAGH_2 * (cov_study_killmax - 1)) = K_kill_max * 1.15 when
     # STUDY_WAGH_2 = 1.
 
     # =========================================================================
@@ -221,9 +221,9 @@ Wagh_2021_spectinamide_1810_mouse <- function() {
     # -----------------------------------------------------------------------
     # 2. Study-specific effective K_kill_max. STUDY_WAGH_2 = 0 (study 1
     #    reference) -> killmax = killmax_base; STUDY_WAGH_2 = 1 (study 2) ->
-    #    killmax = killmax_base * e_study_killmax = killmax_base * 1.15.
+    #    killmax = killmax_base * cov_study_killmax = killmax_base * 1.15.
     # -----------------------------------------------------------------------
-    killmax <- killmax_base * (1 + STUDY_WAGH_2 * (e_study_killmax - 1))
+    killmax <- killmax_base * (1 + STUDY_WAGH_2 * (cov_study_killmax - 1))
 
     # -----------------------------------------------------------------------
     # 3. Plasma central concentration (mg/L).

@@ -907,7 +907,7 @@ numbers; the immediately preceding MTT effect uses the identical
 the labelling convention in that block of Table 2 is "the arm the theta applies
 to"; and the same paragraph of the Results contains the demonstrably inverted
 MTT sentence. A user who needs the opposite direction can flip it by changing
-the exponent on `e_fed_fm_m1` in `model()` from `(1 - FED)` to `FED`; the
+the exponent on `cov_fed_fm_m1` in `model()` from `(1 - FED)` to `FED`; the
 absolute M1 concentrations move by a factor of 1.39 in the fed arms.
 
 **3. Table 3 prints an impossible variability for the first TTP slope.** The

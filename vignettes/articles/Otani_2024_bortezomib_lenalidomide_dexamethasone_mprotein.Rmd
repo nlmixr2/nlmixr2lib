@@ -43,15 +43,15 @@ Every `ini()` parameter carries an in-file trailing comment pointing to its sour
 | Equation / parameter | Encoded value | Monolix `summary.txt` (RSE%) | Printed Table 2 | Source location |
 |---|---|---|---|---|
 | `lrbase` (`M0`, R-ISS I) | `log(2.34)` | `y0_pop = 2.34` g/dL (5.34%) | `2.34` g/dL | Data S1 `summary.txt`; Table 2 |
-| `e_riss_ii_rbase` (`beta_1`) | `0.472` | `beta_y0_STAGE_2 = 0.472` (15.4%) | `0.47` | Data S1 `summary.txt`, `.mlxtran`; Table 2 |
-| `e_riss_iii_rbase` (`beta_2`) | `0.371` | `beta_y0_STAGE_3 = 0.371` (22.2%) | `0.37` | Data S1 `summary.txt`, `.mlxtran`; Table 2 |
+| `cov_riss_ii_rbase` (`beta_1`) | `0.472` | `beta_y0_STAGE_2 = 0.472` (15.4%) | `0.47` | Data S1 `summary.txt`, `.mlxtran`; Table 2 |
+| `cov_riss_iii_rbase` (`beta_2`) | `0.371` | `beta_y0_STAGE_3 = 0.371` (22.2%) | `0.37` | Data S1 `summary.txt`, `.mlxtran`; Table 2 |
 | `lkge_sens` (`g_s`) | `log(0.007137)` | `kgs_pop = 0.007137` 1/day (22.0%, no IIV) | `8.2e-4` (swapped with `g_r`) | Data S1 `summary.txt`; Table 2 (swapped) |
 | `lkge` (`g_r`) | `log(8.21e-4)` | `kgr_pop = 8.21e-4` 1/day (11.3%) | `7.1e-3` (swapped; bootstrap mean `7.93e-4`) | Data S1 `summary.txt`; Table 2 (swapped) |
-| `e_tum_t4_14_kge` (`theta_t(4;14)`) | `0.42` | `p4_pop = 0.42` (64.2%, no IIV) | `0.42` | Data S1 `summary.txt`; Table 2; Fig. 2 |
+| `cov_tum_t4_14_kge` (`theta_t(4;14)`) | `0.42` | `p4_pop = 0.42` (64.2%, no IIV) | `0.42` | Data S1 `summary.txt`; Table 2; Fig. 2 |
 | `logitfres` (`p`, CR ref) | `log(1.22e-3 / (1 - 1.22e-3))` | `fr_pop = 1.22e-3` (78.8%, logitNormal) | `1.2e-3` | Data S1 `summary.txt`, `.mlxtran`; Table 2 |
-| `e_resp_vgpr_fres` (`beta_3`) | `3.13` | `beta_fr_FSTRESP_VGPR = 3.13` (37.3%) | `3.13` | Data S1 `summary.txt`, `.mlxtran`; Table 2 |
-| `e_resp_pr_fres` (`beta_4`) | `4.11` | `beta_fr_FSTRESP_PR = 4.11` (34.0%) | `4.11` | Data S1 `summary.txt`, `.mlxtran`; Table 2 |
-| `e_resp_sd_fres` (`beta_5`) | `5.049` | `beta_fr_FSTRESP_SD = 5.049` (30.3%) | `5.05` | Data S1 `summary.txt`, `.mlxtran`; Table 2 |
+| `cov_resp_vgpr_fres` (`beta_3`) | `3.13` | `beta_fr_FSTRESP_VGPR = 3.13` (37.3%) | `3.13` | Data S1 `summary.txt`, `.mlxtran`; Table 2 |
+| `cov_resp_pr_fres` (`beta_4`) | `4.11` | `beta_fr_FSTRESP_PR = 4.11` (34.0%) | `4.11` | Data S1 `summary.txt`, `.mlxtran`; Table 2 |
+| `cov_resp_sd_fres` (`beta_5`) | `5.049` | `beta_fr_FSTRESP_SD = 5.049` (30.3%) | `5.05` | Data S1 `summary.txt`, `.mlxtran`; Table 2 |
 | `lkkill_bortezomib` (`k_bor`) | `log(3.69)` | `k3_pop = 3.69` day/mg (40.9%) | `3.69` | Data S1 `summary.txt`, `TNUM=3`; Table 2 |
 | `lkkill_dexamethasone` (`k_dex`) | `log(1.82)` | `k6_pop = 1.82` day/mg (22.5%) | `0.03` (swapped with `k_len`) | Data S1 `summary.txt`, `TNUM=6`; Table 2 (swapped) |
 | `lkkill_lenalidomide` (`k_len`) | `log(0.0312)` | `k8_pop = 0.0312` day/mg (97.8%) | `1.82` (swapped with `k_dex`) | Data S1 `summary.txt`, `TNUM=8`; Table 2 (swapped) |
@@ -80,7 +80,7 @@ Because serum M-protein concentrations were modeled without measured drug PK, do
 | `d/dt(depot_kpd_<drug>) = -kel * depot_kpd_<drug> + rate` | `mg` | `(1/day) * mg + mg/day = mg/day` | Exact |
 | `kkill = sum_i kkill_i * depot_kpd_i` | unitless | Paper Table 2 labels `k_i` as `day/mg` for daily-averaged `mg/day` exposure (Eq. 1); in the Monolix infusion ODE, `depot_kpd_i` holds steady-state amount `rate / kel` so `k_i * depot_kpd_i` is dimensionless | Consistent with `1 - kkill` |
 | `d/dt(cycling_cells) = kge_sens * cycling_cells * (1 - kkill)` | `g/dL` | `(1/day) * (g/dL) * (unitless) = g/(dL*day)` | Exact |
-| `d/dt(resistant_cells) = kge * (1 + e_tum_t4_14_kge * TUM_T4_14) * resistant_cells` | `g/dL` | `(1/day) * (unitless) * (g/dL) = g/(dL*day)` | Exact |
+| `d/dt(resistant_cells) = kge * (1 + cov_tum_t4_14_kge * TUM_T4_14) * resistant_cells` | `g/dL` | `(1/day) * (unitless) * (g/dL) = g/(dL*day)` | Exact |
 | `d/dt(damaged_cells1) = kge_sens * cycling_cells * kkill - ktr * damaged_cells1` | `g/dL` | `(1/day) * (g/dL) - (1/day) * (g/dL) = g/(dL*day)` | Exact |
 | `d/dt(damaged_cells2..3) = ktr * (damaged_cells_{j-1} - damaged_cells_j)` | `g/dL` | `(1/day) * (g/dL) = g/(dL*day)` | Exact |
 | `mprotein = cycling_cells + resistant_cells + sum(damaged_cells1..3)` | `g/dL` | Sum of five `g/dL` states; `addSd = 0.276 g/dL` | Exact |

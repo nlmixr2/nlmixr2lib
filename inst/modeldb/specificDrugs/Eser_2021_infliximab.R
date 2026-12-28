@@ -117,8 +117,8 @@ Eser_2021_infliximab <- function() {
       type = "binary",
       reference_category = "0 (male)",
       notes = paste0(
-        "Fractional effect on CL, (1 + e_sexf_cl * SEXF) with ",
-        "e_sexf_cl = -0.075 (Table 3); Results: 'women had a 7% lower ",
+        "Fractional effect on CL, (1 + cov_sexf_cl * SEXF) with ",
+        "cov_sexf_cl = -0.075 (Table 3); Results: 'women had a 7% lower ",
         "baseline clearance than men'."
       ),
       source_name = "Sex"
@@ -149,15 +149,15 @@ Eser_2021_infliximab <- function() {
     lq <- log(0.0511); label("Intercompartmental clearance at 70 kg (L/day)") # Table 3 'Q, L/day' = 0.0511
     lvp <- log(0.868); label("Peripheral volume of distribution at 70 kg (L)") # Table 3 'Vp, L' = 0.868
 
-    e_wt_cl <- 0.726; label("Power exponent of body weight on CL (unitless)") # Table 3 'Effect of weight on baseline CL' = 0.726
-    e_wt_vc <- fixed(1); label("Power exponent of body weight on Vc (unitless)") # Table 3 'Effect of weight on Vc' = 1, Fixed
-    e_wt_q <- fixed(0.75); label("Power exponent of body weight on Q (unitless)") # Table 3 'Effect of weight on Q' = 0.75, Fixed
-    e_wt_vp <- fixed(1); label("Power exponent of body weight on Vp (unitless)") # Table 3 'Effect of weight on Vp' = 1, Fixed
-    e_alb_cl <- -0.34; label("Power exponent of serum albumin on CL (unitless)") # Table 3 'Effect of albumin on baseline CL' = -0.34
-    e_ada_titer_cl <- 0.304; label("Power exponent of (1 + ADA titer) on CL (unitless)") # Table 3 'Effect of ADA concentration on baseline CL' = 0.304
-    e_fpg_cl <- 0.0709; label("Power exponent of serum glucose on CL (unitless)") # Table 3 'Effect of glucose on baseline CL' = 0.0709
-    e_sexf_cl <- -0.075; label("Fractional change in CL for women (fraction)") # Table 3 'Effect of patient sex on baseline CL' = -0.075
-    e_crp_cl <- 0.0316; label("Power exponent of C-reactive protein on CL (unitless)") # Table 3 'Effect of CRP on baseline CL' = 0.0316
+    cov_wt_cl <- 0.726; label("Power exponent of body weight on CL (unitless)") # Table 3 'Effect of weight on baseline CL' = 0.726
+    cov_wt_vc <- fixed(1); label("Power exponent of body weight on Vc (unitless)") # Table 3 'Effect of weight on Vc' = 1, Fixed
+    cov_wt_q <- fixed(0.75); label("Power exponent of body weight on Q (unitless)") # Table 3 'Effect of weight on Q' = 0.75, Fixed
+    cov_wt_vp <- fixed(1); label("Power exponent of body weight on Vp (unitless)") # Table 3 'Effect of weight on Vp' = 1, Fixed
+    cov_alb_cl <- -0.34; label("Power exponent of serum albumin on CL (unitless)") # Table 3 'Effect of albumin on baseline CL' = -0.34
+    cov_ada_titer_cl <- 0.304; label("Power exponent of (1 + ADA titer) on CL (unitless)") # Table 3 'Effect of ADA concentration on baseline CL' = 0.304
+    cov_fpg_cl <- 0.0709; label("Power exponent of serum glucose on CL (unitless)") # Table 3 'Effect of glucose on baseline CL' = 0.0709
+    cov_sexf_cl <- -0.075; label("Fractional change in CL for women (fraction)") # Table 3 'Effect of patient sex on baseline CL' = -0.075
+    cov_crp_cl <- 0.0316; label("Power exponent of C-reactive protein on CL (unitless)") # Table 3 'Effect of CRP on baseline CL' = 0.0316
 
     # Table 3 'IIV baseline CL' = 28 (%CV); omega^2 = 0.28^2 (the paper reports
     # SDs directly as %CV, cf. residual error 0.449 printed with a 42.3-47.5%
@@ -168,15 +168,15 @@ Eser_2021_infliximab <- function() {
   })
   model({
     cl <- exp(lcl + etalcl) *
-      (WT / 70)^e_wt_cl *
-      (ALB / 40)^e_alb_cl *
-      (1 + ADA_TITER)^e_ada_titer_cl *
-      (FPG / 5)^e_fpg_cl *
-      (1 + e_sexf_cl * SEXF) *
-      (CRP / 10)^e_crp_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
-    q <- exp(lq) * (WT / 70)^e_wt_q
-    vp <- exp(lvp) * (WT / 70)^e_wt_vp
+      (WT / 70)^cov_wt_cl *
+      (ALB / 40)^cov_alb_cl *
+      (1 + ADA_TITER)^cov_ada_titer_cl *
+      (FPG / 5)^cov_fpg_cl *
+      (1 + cov_sexf_cl * SEXF) *
+      (CRP / 10)^cov_crp_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
+    q <- exp(lq) * (WT / 70)^cov_wt_q
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vp
 
     kel <- cl / vc
     k12 <- q / vc

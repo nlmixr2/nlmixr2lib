@@ -85,13 +85,13 @@ table below collects them in one place for review.
 |----------------------|-------|-----------------|
 | `lkel` | 1.32 1/h per 70 kg, fixed (= 31.68 1/day) | Table 2, "k el (h -1 . 70 kg -1 )"; bootstrap column reads "Fixed" |
 | `lvc` | 42.8 L per 70 kg | Table 2, "V/F (L . 70 kg -1 )" (bootstrap 42.8, 95% CI 40-46.1) |
-| `e_wt_vc` | 1, fixed | Methods, "Population pharmacokinetic analysis": exponent of 1 for volume |
-| `e_wt_cl` | 3/4, fixed | Methods, "Population pharmacokinetic analysis": exponent of 3/4 for clearance |
+| `cov_wt_vc` | 1, fixed | Methods, "Population pharmacokinetic analysis": exponent of 1 for volume |
+| `cov_wt_cl` | 3/4, fixed | Methods, "Population pharmacokinetic analysis": exponent of 3/4 for clearance |
 | `lthalf_abs` | 11.8 days | Table 2, "t 1/2, abs (days)" (bootstrap 11.8, 95% CI 10.8-12.8) |
 | `lthalf_tr` | 0.702 h (= 0.02925 day) | Table 2, "t 1/2, tr (hours)" (bootstrap 0.69, 95% CI 0.519-0.873) |
 | `ldur` | 1,062 h (= 44.25 day) | Table 2, "DUR (hours)" (bootstrap 1,055, 95% CI 832-1,250) |
 | `lrat_bolus` | 2.54 | Table 2, "RATIO"; footnote b defines it as bolus over zero-order input |
-| `e_bmi_dur` | 1.13 | Table 2, "Exponent of power BMI relationship on DUR" (RSE 28%) |
+| `cov_bmi_dur` | 1.13 | Table 2, "Exponent of power BMI relationship on DUR" (RSE 28%) |
 | BMI centering value | 25 kg/m^2 | Not printed; reconstructed (see Assumptions) from Results, "Pharmacokinetic modeling" |
 | `etalvc` | omega^2 = 0.15^2 | Table 2, "IIV in V/F" = 15% (shrinkage 9%) |
 | `etaldur` | omega^2 = 0.22^2 | Table 2, "IIV in DUR" = 22% (shrinkage 14%) |

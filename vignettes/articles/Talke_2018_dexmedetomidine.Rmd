@@ -67,8 +67,8 @@ below collects them for review.
 | `lc50` (effect-site EC50)   | `log(0.233)` ug/L  | Table 4A: C50 = 0.233 ug/L (PPV 1.628) |
 | `lhill` (Hill coefficient)  | `log(2.83)`        | Table 4A: N = 2.83 (no IIV) |
 | `lt12keo` (effect t1/2)     | `log(2.16)` min    | Table 4A: t1/2 keo = 2.16 min (PPV 0.841); keo = log(2)/t1/2 keo |
-| `e_wt_cl`                   | `fixed(0.75)`      | Methods: PWR = 0.75 for clearance terms (a priori, fixed) |
-| `e_wt_vc`                   | `fixed(1)`         | Methods: PWR = 1 for distribution volumes (a priori, fixed) |
+| `cov_wt_cl`                   | `fixed(0.75)`      | Methods: PWR = 0.75 for clearance terms (a priori, fixed) |
+| `cov_wt_vc`                   | `fixed(1)`         | Methods: PWR = 1 for distribution volumes (a priori, fixed) |
 | PK BLOCK(4) IIV (CL,V1,Q2,V2) | full block | Tables 3A (PPV) and 3B (correlations) |
 | PD BLOCK(4) IIV (E0,EMAX,C50,t1/2 keo) | full block | Tables 4A (PPV) and 4B (correlations) |
 | `addSd`  (PK additive)      | `0.011` ug/L | Table 3A: ERRADD = 0.011 ug/L |

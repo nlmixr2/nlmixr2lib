@@ -127,7 +127,7 @@ authors' example control stream.
 | `lclint_teriflunomide` (CLINT) | log(176) L/day | Table 1 theta3; Eq. 6 |
 | `lcl_bile_teriflunomide` (QBILE) | log(1870) L/day | Table 1 theta4 |
 | `lvc_teriflunomide` (VBODY) | log(7.95) L | Table 1 theta5 |
-| `e_alt_clint_teriflunomide` | -0.669 | Table 1 COVALT theta6; Eq. 6 |
+| `cov_alt_clint_teriflunomide` | -0.669 | Table 1 COVALT theta6; Eq. 6 |
 | `etalogitfu_teriflunomide` | 0.206^2 | Table 1 omega1 (SD) |
 | `etalclint_teriflunomide` | 1.086^2 | Table 1 omega2 (108.6 %CV) |
 | `etalvc_teriflunomide` | 0.569^2 | Table 1 omega3 (56.9 %CV) |
@@ -184,7 +184,7 @@ ini_df <- rxode2::rxode(mod)$iniDf
 th <- setNames(ini_df$est, ini_df$name)
 clint_at <- function(FFM, ALT) {
   exp(th[["lclint_teriflunomide"]]) * (FFM / 70)^0.75 *
-    (ALT / 26)^th[["e_alt_clint_teriflunomide"]]
+    (ALT / 26)^th[["cov_alt_clint_teriflunomide"]]
 }
 fu_typ <- plogis(th[["logitfu_teriflunomide"]])
 checks <- tibble(

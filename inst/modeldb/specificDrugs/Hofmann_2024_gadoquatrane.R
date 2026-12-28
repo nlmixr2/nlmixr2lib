@@ -119,14 +119,14 @@ Hofmann_2024_gadoquatrane <- function() {
     # Allometric exponents fixed at the 'commonly accepted scaling
     # coefficients of 0.75 and 1' (Hofmann 2024 Results, Population
     # Pharmacokinetic Evaluation); not listed among the estimates.
-    e_wt_cl_q <- fixed(0.75)
+    cov_wt_cl_q <- fixed(0.75)
     label("Allometric exponent of body weight on CL, Q2 and Q3 (unitless)") # Results 'scaling coefficients of 0.75 and 1'
-    e_wt_vc_vp <- fixed(1)
+    cov_wt_vc_vp <- fixed(1)
     label("Allometric exponent of body weight on V1, V2 and V3 (unitless)") # Results 'scaling coefficients of 0.75 and 1'
 
     # Table S5-1 'eGFR on CL 0.471 %': percent change in CL per one eGFR
     # unit from the median eGFR of 110 mL/min/1.73 m2 -> 0.00471 per unit.
-    e_crcl_cl <- 0.00471
+    cov_crcl_cl <- 0.00471
     label("Linear fractional change in CL per mL/min/1.73 m^2 of eGFR, centred at 110 (1/(mL/min/1.73 m^2))") # Table S5-1 'eGFR on CL 0.471 %' (RSE 20.7%)
 
     # IIV variances from the Table S5-1 omega^2 column. The adjacent CV
@@ -144,12 +144,12 @@ Hofmann_2024_gadoquatrane <- function() {
     wt_ref <- 69
     crcl_ref <- 110
 
-    cl <- exp(lcl + etalcl) * (WT / wt_ref)^e_wt_cl_q * (1 + e_crcl_cl * (CRCL - crcl_ref))
-    vc <- exp(lvc + etalvc) * (WT / wt_ref)^e_wt_vc_vp
-    q <- exp(lq) * (WT / wt_ref)^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * (WT / wt_ref)^e_wt_vc_vp
-    q2 <- exp(lq2) * (WT / wt_ref)^e_wt_cl_q
-    vp2 <- exp(lvp2) * (WT / wt_ref)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / wt_ref)^cov_wt_cl_q * (1 + cov_crcl_cl * (CRCL - crcl_ref))
+    vc <- exp(lvc + etalvc) * (WT / wt_ref)^cov_wt_vc_vp
+    q <- exp(lq) * (WT / wt_ref)^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * (WT / wt_ref)^cov_wt_vc_vp
+    q2 <- exp(lq2) * (WT / wt_ref)^cov_wt_cl_q
+    vp2 <- exp(lvp2) * (WT / wt_ref)^cov_wt_vc_vp
 
     kel <- cl / vc
     k12 <- q / vc

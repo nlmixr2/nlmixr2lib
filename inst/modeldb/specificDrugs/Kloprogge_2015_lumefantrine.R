@@ -81,11 +81,11 @@ Kloprogge_2015_lumefantrine <- function() {
         "separate EGA canonical. Kloprogge 2015's NONMEM column is",
         "EGA; the values map directly to GA (weeks, no transformation",
         "of the column value). Applied to two PK parameters: power",
-        "form on LF ka (ka_indiv = TVka * (GA / 22.8)^e_ga_ka with",
-        "e_ga_ka = -0.715, so ka decreases with later gestational age",
+        "form on LF ka (ka_indiv = TVka * (GA / 22.8)^cov_ga_ka with",
+        "cov_ga_ka = -0.715, so ka decreases with later gestational age",
         "-- consistent with reduced gut motility in late pregnancy)",
         "AND linear-deviation form on LF Q/F (q_indiv = TVQ_LF * (1 +",
-        "e_ga_q * (GA - 22.8)) per week with e_ga_q = -0.0271 per",
+        "cov_ga_q * (GA - 22.8)) per week with cov_ga_q = -0.0271 per",
         "week, corresponding to the paper's Table 2 -2.71% per week",
         "centered at the cohort median).",
         sep = " "
@@ -103,9 +103,9 @@ Kloprogge_2015_lumefantrine <- function() {
         "parasites/uL, range 56.8-154,000 across the 116 pregnant",
         "women. Applied as a log10-transformed exponential effect on",
         "DLF elimination clearance:",
-        "cl_dlf_indiv = TVcl_dlf * exp(e_para_cl_dlf *",
+        "cl_dlf_indiv = TVcl_dlf * exp(cov_para_cl_dlf *",
         "(log10(max(PARA, 1)) - log10(3260))) with",
-        "e_para_cl_dlf = +0.133 per log10 parasitaemia. Centered on",
+        "cov_para_cl_dlf = +0.133 per log10 parasitaemia. Centered on",
         "log10(3260) = 3.513 (the cohort median). The log10 transform",
         "inside model() follows the Mahidol-Oxford / Joel Tarning",
         "lab convention also used in Kloprogge_2014_quinine and",
@@ -237,11 +237,11 @@ Kloprogge_2015_lumefantrine <- function() {
     # median(covariate)]^theta; linear covariate relationship is
     # determined as 1 + {theta * [covariate - median(covariate)]}.'
     # See model() for the per-parameter application. -----
-    e_ga_ka       <- -0.715                                                          # Table 2: EGA power^e on ka                = -0.715    (RSE 19.1%; 95% CI -0.972 to -0.474)
-    label("Power effect of GA on LF ka, centered at cohort median 22.8 wk: ka_indiv = TVka * (GA / 22.8)^e_ga_ka (unitless)")
-    e_ga_q        <- -0.0271                                                         # Table 2: EGA linear^e on Q LF (%)         = -2.71     (RSE 22.8%; 95% CI -3.59 to -1.34) -- '(%)' suffix in source means percentage points, divided by 100 here to give the per-week fractional change (-2.71% per week == -0.0271 per week)
-    label("Linear-deviation effect of GA on LF Q/F per week from cohort median 22.8 wk: q_indiv = TVq * (1 + e_ga_q * (GA - 22.8)) (1/week)")
-    e_para_cl_dlf <- 0.133                                                           # Table 2: Parasitemia exponentially^e on CL_DLF = 0.133  (RSE 31.8%; 95% CI 0.0455-0.210) -- log10 transform applied inside model() per same-author Kloprogge 2014 / 2018 lab convention (inst/references/covariate-columns.md PARA entry)
+    cov_ga_ka       <- -0.715                                                          # Table 2: EGA power^e on ka                = -0.715    (RSE 19.1%; 95% CI -0.972 to -0.474)
+    label("Power effect of GA on LF ka, centered at cohort median 22.8 wk: ka_indiv = TVka * (GA / 22.8)^cov_ga_ka (unitless)")
+    cov_ga_q        <- -0.0271                                                         # Table 2: EGA linear^e on Q LF (%)         = -2.71     (RSE 22.8%; 95% CI -3.59 to -1.34) -- '(%)' suffix in source means percentage points, divided by 100 here to give the per-week fractional change (-2.71% per week == -0.0271 per week)
+    label("Linear-deviation effect of GA on LF Q/F per week from cohort median 22.8 wk: q_indiv = TVq * (1 + cov_ga_q * (GA - 22.8)) (1/week)")
+    cov_para_cl_dlf <- 0.133                                                           # Table 2: Parasitemia exponentially^e on CL_DLF = 0.133  (RSE 31.8%; 95% CI 0.0455-0.210) -- log10 transform applied inside model() per same-author Kloprogge 2014 / 2018 lab convention (inst/references/covariate-columns.md PARA entry)
     label("Exponential effect of log10(PARA) on DLF CL/F per log10 parasites/uL, centered at log10(3260) = 3.513 (unitless)")
 
     # ----- Inter-individual variability (Kloprogge 2015 Table 2
@@ -300,7 +300,7 @@ Kloprogge_2015_lumefantrine <- function() {
 
     # ----- Individual PK parameters. -----
     # LF absorption: gestational-age power effect on ka.
-    ka      <- exp(lka)                  * (GA / 22.8)^e_ga_ka
+    ka      <- exp(lka)                  * (GA / 22.8)^cov_ga_ka
     tlag    <- exp(ltlag)
     # LF disposition: body weight as power covariate on CL/Q/Vc/Vp
     # was tested and NOT retained in the paper's backward step (no
@@ -308,12 +308,12 @@ Kloprogge_2015_lumefantrine <- function() {
     # deviation effect; the other LF parameters carry no covariate.
     cl      <- exp(lcl     + etalcl)
     vc      <- exp(lvc     + etalvc)
-    q       <- exp(lq      + etalq)      * (1 + e_ga_q * (GA - 22.8))
+    q       <- exp(lq      + etalq)      * (1 + cov_ga_q * (GA - 22.8))
     vp      <- exp(lvp)
     # DLF disposition: CL_DLF carries the admission-parasitaemia
     # log10-exponential effect; the other DLF parameters carry no
     # covariate.
-    cl_dlf  <- exp(lcl_dlf + etalcl_dlf) * exp(e_para_cl_dlf * (log10(max(PARA, 1)) - log10(3260)))
+    cl_dlf  <- exp(lcl_dlf + etalcl_dlf) * exp(cov_para_cl_dlf * (log10(max(PARA, 1)) - log10(3260)))
     vc_dlf  <- exp(lvc_dlf + etalvc_dlf)
     q_dlf   <- exp(lq_dlf)
     vp_dlf  <- exp(lvp_dlf)

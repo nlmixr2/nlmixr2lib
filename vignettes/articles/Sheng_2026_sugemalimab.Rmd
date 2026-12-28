@@ -90,20 +90,20 @@ Supplementary Data S2.
 | `lcl_exp_kdes` (Kdes, non-lymphoma) | log(0.0188 1/day) | Table S2 |
 | `lcl_exp_kdes_lymph` (Kdes, lymphoma) | log(0.0465 1/day) | Table S2; control stream `IF(DSSTAT.EQ.1) TVKDES = THETA(13)` |
 | `lvc`, `lq`, `lvp` | log(3.42 L), log(0.373 L/day), log(0.573 L) | Table S2 |
-| `e_wt_cl_exp_inf`, `e_alb_cl_exp_inf` | 0.770, -0.980 | Table S2; reference 61.5 kg and 41.9 g/L from the control stream and the main-text equations |
-| `e_wt_vc`, `e_alb_vc`, `e_alb_vp` | 0.446, -0.332, -1.40 | Table S2 |
-| `e_sexf_cl_exp_inf`, `e_sexf_cl_exp_component`, `e_sexf_vc` | log(0.904), log(0.713), log(0.858) | Table S2; `THETA**SEX` in the control stream |
-| `e_lymph_vc`, `e_nsclc_vp` | log(0.896), log(3.21) | Table S2; `DSVC`, `DSVP` in the control stream |
-| `e_adatiter_cl_exp_component` | 0.092 | Table S2; `TITERCOV = 1 + THETA(17)*(LOG(TITERLCF) - LOG(0.5))` |
+| `cov_wt_cl_exp_inf`, `cov_alb_cl_exp_inf` | 0.770, -0.980 | Table S2; reference 61.5 kg and 41.9 g/L from the control stream and the main-text equations |
+| `cov_wt_vc`, `cov_alb_vc`, `cov_alb_vp` | 0.446, -0.332, -1.40 | Table S2 |
+| `cov_sexf_cl_exp_inf`, `cov_sexf_cl_exp_component`, `cov_sexf_vc` | log(0.904), log(0.713), log(0.858) | Table S2; `THETA**SEX` in the control stream |
+| `cov_lymph_vc`, `cov_nsclc_vp` | log(0.896), log(3.21) | Table S2; `DSVC`, `DSVP` in the control stream |
+| `cov_adatiter_cl_exp_component` | 0.092 | Table S2; `TITERCOV = 1 + THETA(17)*(LOG(TITERLCF) - LOG(0.5))` |
 | IIV CL0, Vc, CLT, Kdes, Vp | SD 0.249, 0.186, 0.463, 1.042, 0.616 | Table S2 (SD x 100, see Assumptions) |
 | Correlations CL0-Vc, CLT-Vc, CLT-Kdes | 0.365, 0.610, 0.448 | Table S2; other correlations fixed to 0 in the control stream |
 | `propSd` | 0.169 | Table S2 |
 | `CL = CLT * exp(-Kdes * t) + CL0`, two-compartment ODEs | -- | Control stream `$DES`; main-text equations |
 | PFS (investigator) `lhaz_base_p1/p2/p3` | log(0.039), log(0.099), log(0.282) per month | Table S3 |
-| PFS (investigator) `gomp_haz`, `e_ctrough_haz`, `e_pdl1neg_haz` | -0.0638, log(0.908), log(1.457) | Table S3 |
+| PFS (investigator) `gomp_haz`, `cov_ctrough_haz`, `cov_pdl1neg_haz` | -0.0638, log(0.908), log(1.457) | Table S3 |
 | PFS (BICR) `lhaz_base_p1/p2/p3` | log(0.043), log(0.16), log(0.347) per month | Table S3 |
-| PFS (BICR) `gomp_haz`, `e_ctrough_haz`, `e_pdl1neg_haz` | -0.0768, log(0.876), log(1.485) | Table S3 |
-| OS `lhaz_base`, `e_ctrough_haz` | log(0.137) per month, log(0.798) | Table S3 |
+| PFS (BICR) `gomp_haz`, `cov_ctrough_haz`, `cov_pdl1neg_haz` | -0.0768, log(0.876), log(1.485) | Table S3 |
+| OS `lhaz_base`, `cov_ctrough_haz` | log(0.137) per month, log(0.798) | Table S3 |
 | PFS hazard, baseline pieces at 1 and 4 months | -- | Table S3 footnote; PFS control stream `$DES` |
 | OS constant hazard | -- | Table S3 footnote; OS control stream `$DES` |
 

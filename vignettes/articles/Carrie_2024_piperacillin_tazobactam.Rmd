@@ -83,8 +83,8 @@ The per-parameter provenance is recorded inline in
 | `lq_peritoneum` (`Qpop`) | `fixed(log(20))` L/h | Table 3 (SE `/`, p. 8), Section 2.3 (p. 8) |
 | `lcl` (`Cl1pop`) | `log(7.013)` L/h (SE 2.594, RSE 37%) | Table 3 (p. 8), Equation 2 (Groups A + D reference) |
 | `lcl_peritoneum` (`Cl2pop`) | `log(3.003)` L/h (SE 0.360, RSE 12%) | Table 3 (p. 8), Figure 2 (`Cl2 = V2 * k20`) |
-| `e_crrt_cl` (`beta_{Cl1,Cl cat=B}`) | `-5.602` (SE 3.529, RSE 63%) | Table 3 (p. 8), Equation 2 (p. 8) |
-| `e_renalimp_mod_cl` (`beta_{Cl1,Cl cat=C}`) | `-2.303` (SE 0.667, RSE 29%) | Table 3 (p. 8), Equation 2 (p. 8) |
+| `cov_crrt_cl` (`beta_{Cl1,Cl cat=B}`) | `-5.602` (SE 3.529, RSE 63%) | Table 3 (p. 8), Equation 2 (p. 8) |
+| `cov_renalimp_mod_cl` (`beta_{Cl1,Cl cat=C}`) | `-2.303` (SE 0.667, RSE 29%) | Table 3 (p. 8), Equation 2 (p. 8) |
 | `etalvc` (`omega_{V1}^2`) | `0.123201` (`0.351^2`, SE 0.119, RSE 34%) | Table 3 & Equation 2 (`eta ~ N(0, omega^2)`, p. 8) |
 | `etalcl` (`omega_{Cl1}^2`) | `0.323761` (`0.569^2`, SE 0.500, RSE 88%) | Table 3 & Equation 2 (p. 8) |
 | `etalcl_peritoneum` (`omega_{Cl2}^2`) | `0.059049` (`0.243^2`, SE 0.123, RSE 51%) | Table 3 & Equation 2 (p. 8) |

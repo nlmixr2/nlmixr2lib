@@ -289,9 +289,9 @@ Collins_2025_midazolam <- function() {
     # Allometric exponents - fixed at the canonical 0.75 / 1 and shared
     # across midazolam and 1-OH-midazolam.
     # -----------------------------------------------------------------
-    e_wt_cl_q <- fixed(0.75)
+    cov_wt_cl_q <- fixed(0.75)
     label("Allometric exponent on body weight for all clearances (unitless)")  # File S5 $PK: LOG(WT/73)*(3/4) added to TVCLP, TVQP, TVCLM and TVQM. Methods 'Model Development': 'fixed exponents of 0.75 for clearance'.
-    e_wt_vc_vp <- fixed(1)
+    cov_wt_vc_vp <- fixed(1)
     label("Allometric exponent on body weight for all volumes (unitless)")     # File S5 $PK: LOG(WT/73) added to TVV2, TVV4, TVV3 and TVV5. Methods 'Model Development': 'fixed exponents of ... 1 for volume'.
 
     # -----------------------------------------------------------------
@@ -300,15 +300,15 @@ Collins_2025_midazolam <- function() {
     # multipliers in File S5, i.e. the coefficient is the fractional
     # change relative to the reference subject.
     # -----------------------------------------------------------------
-    e_conmed_efv_md_cl <- 0.652
+    cov_conmed_efv_md_cl <- 0.652
     label("Fractional change in midazolam CL with multiple-dose efavirenz (unitless)")  # File S5 $THETA(11) = 0.652 ';CL MD' in CLP = ... *(1+L0*THETA(11)); multiplier 1.652. The Study Highlights give '1.64-fold'. Table 2 / abstract / Figure 5 report 1.92 = exp(0.652); Figure 4 supports 1.652 (see SOURCING NOTE).
-    e_snp_cyp3a4_rs35599367_cl <- -0.117
+    cov_snp_cyp3a4_rs35599367_cl <- -0.117
     label("Fractional change in midazolam CL for CYP3A4*22 carriers (unitless)")        # File S5 $THETA(12) = -0.117 ';CL IM' in CLP = ... *(1+M1*THETA(12)); multiplier 0.883. Table 2 prints 0.89 = exp(-0.117); bootstrap median 0.94.
-    e_cyp3a5_expr_cl <- 0.254
+    cov_cyp3a5_expr_cl <- 0.254
     label("Fractional change in midazolam CL for CYP3A5 expressers (unitless)")         # File S5 $THETA(13) = 0.254 ';CL Exp' in CLP = ... *(1+N1*THETA(13)); multiplier 1.254. Table 2 prints 1.29 = exp(0.254); bootstrap median 1.27.
-    e_sexf_cl <- 0.199
+    cov_sexf_cl <- 0.199
     label("Fractional change in midazolam CL for females (unitless)")                   # File S5 $THETA(14) = 0.199 ';CL F' in CLP = ... *(1+K0*THETA(14)); multiplier 1.199. Table 2 prints 1.22 = exp(0.199); bootstrap median 1.30.
-    e_conmed_efv_md_ka <- 0.255
+    cov_conmed_efv_md_ka <- 0.255
     label("Fractional change in midazolam Ka with multiple-dose efavirenz (unitless)")  # File S5 $THETA(15) = 0.255 ';KA MD' in KA = ... *(1+L0*THETA(15)); multiplier 1.255. Table 2 prints 1.29 = exp(0.255).
 
     # -----------------------------------------------------------------
@@ -348,22 +348,22 @@ Collins_2025_midazolam <- function() {
     # 1. Derived covariate terms.
     # ---------------------------------------------------------------
     wt_ref <- 73                       # Table 1 median body weight, kg; the File S5 allometric denominator
-    wt_cl  <- (WT / wt_ref)^e_wt_cl_q  # applies to every clearance (parent and metabolite)
-    wt_v   <- (WT / wt_ref)^e_wt_vc_vp # applies to every volume (parent and metabolite)
+    wt_cl  <- (WT / wt_ref)^cov_wt_cl_q  # applies to every clearance (parent and metabolite)
+    wt_v   <- (WT / wt_ref)^cov_wt_vc_vp # applies to every volume (parent and metabolite)
 
     # Multiplicative covariate factor on midazolam clearance, in the
     # File S5 $PK order:
     #   CLP = EXP(MU_2+ETA(2)) * (1+L0*THETA(11)) * (1+M1*THETA(12))
     #                          * (1+N1*THETA(13)) * (1+K0*THETA(14))
-    cl_cov <- (1 + e_conmed_efv_md_cl * CONMED_EFV_MD) *
-      (1 + e_snp_cyp3a4_rs35599367_cl * SNP_CYP3A4_RS35599367) *
-      (1 + e_cyp3a5_expr_cl * CYP3A5_EXPR) *
-      (1 + e_sexf_cl * SEXF)
+    cl_cov <- (1 + cov_conmed_efv_md_cl * CONMED_EFV_MD) *
+      (1 + cov_snp_cyp3a4_rs35599367_cl * SNP_CYP3A4_RS35599367) *
+      (1 + cov_cyp3a5_expr_cl * CYP3A5_EXPR) *
+      (1 + cov_sexf_cl * SEXF)
 
     # ---------------------------------------------------------------
     # 2. Individual parameters.
     # ---------------------------------------------------------------
-    ka <- exp(lka + etalka) * (1 + e_conmed_efv_md_ka * CONMED_EFV_MD)
+    ka <- exp(lka + etalka) * (1 + cov_conmed_efv_md_ka * CONMED_EFV_MD)
     cl <- exp(lcl + etalcl) * wt_cl * cl_cov
     vc <- exp(lvc + etalvc) * wt_v
     vp <- exp(lvp + etalvp) * wt_v

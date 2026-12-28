@@ -79,15 +79,15 @@ the CET regimen (with thiotepa). In total 557 ultrafiltrate concentrations
 | Structure: two-compartment, zero-order input, first-order elimination from central | -- | Results, 'Population PK' |
 | Covariate model form `P = a + sum(b_n * z_n)` | -- | Eq. 1 |
 | `cl_int` | -124.4 mL/min | Table 2, final model, CL intercept |
-| `e_crcl_cl` | 0.408 | Table 2, CL coefficient 'CLCR24h' |
-| `e_ht_cl` | 1.05 mL/min/cm | Table 2, CL coefficient 'Height' |
+| `cov_crcl_cl` | 0.408 | Table 2, CL coefficient 'CLCR24h' |
+| `cov_ht_cl` | 1.05 mL/min/cm | Table 2, CL coefficient 'Height' |
 | `vc_int` | 12.9 L | Table 2, Vc intercept |
-| `e_wt_vc` | 0.091 L/kg | Table 2, Vc coefficient 'Weight' |
+| `cov_wt_vc` | 0.091 L/kg | Table 2, Vc coefficient 'Weight' |
 | `k12_int` | -2.6e-2 1/h | Table 2, k12 intercept |
-| `e_wt_k12` | -4.7e-4 1/h/kg | Table 2, k12 coefficient 'Weight' |
-| `e_ht_k12` | 7.5e-4 1/h/cm | Table 2, k12 coefficient 'Height' |
-| `e_age_k12` | -6.4e-4 1/h/year | Table 2, k12 coefficient 'Age' |
-| `e_crcl_k12` | -8.1e-5 1/h/(mL/min) | Table 2, k12 coefficient 'CLCR24h' |
+| `cov_wt_k12` | -4.7e-4 1/h/kg | Table 2, k12 coefficient 'Weight' |
+| `cov_ht_k12` | 7.5e-4 1/h/cm | Table 2, k12 coefficient 'Height' |
+| `cov_age_k12` | -6.4e-4 1/h/year | Table 2, k12 coefficient 'Age' |
+| `cov_crcl_k12` | -8.1e-5 1/h/(mL/min) | Table 2, k12 coefficient 'CLCR24h' |
 | `k21` | 0.023 1/h | Table 2, final model k21 mean |
 | `etacl` | variance 171 (mL/min)^2 | Table 2, final model CL variance |
 | `etavc` | variance 2.5 L^2 | Table 2, final model Vc variance |
@@ -109,17 +109,17 @@ clearance; it is back-solved here from the CL regression
 ```{r typical-values}
 th <- ui$theta
 mean_cov <- c(WT = 76.7, HT = 178.5, AGE = 34.0)
-crcl_mean <- (110.5 - th[["cl_int"]] - th[["e_ht_cl"]] * mean_cov[["HT"]]) /
-  th[["e_crcl_cl"]]
+crcl_mean <- (110.5 - th[["cl_int"]] - th[["cov_ht_cl"]] * mean_cov[["HT"]]) /
+  th[["cov_crcl_cl"]]
 
 typ <- data.frame(
   parameter = c("Vc (L)", "k12 (1/h)"),
   table2 = c(19.9, 0.042),
   packaged = c(
-    th[["vc_int"]] + th[["e_wt_vc"]] * mean_cov[["WT"]],
-    th[["k12_int"]] + th[["e_wt_k12"]] * mean_cov[["WT"]] +
-      th[["e_ht_k12"]] * mean_cov[["HT"]] + th[["e_age_k12"]] * mean_cov[["AGE"]] +
-      th[["e_crcl_k12"]] * crcl_mean
+    th[["vc_int"]] + th[["cov_wt_vc"]] * mean_cov[["WT"]],
+    th[["k12_int"]] + th[["cov_wt_k12"]] * mean_cov[["WT"]] +
+      th[["cov_ht_k12"]] * mean_cov[["HT"]] + th[["cov_age_k12"]] * mean_cov[["AGE"]] +
+      th[["cov_crcl_k12"]] * crcl_mean
   )
 ) |>
   mutate(pct_diff = 100 * (packaged / table2 - 1))
@@ -181,7 +181,7 @@ cohort <- tibble(
     dose_total = 3 * dose_day,
     # Eq. 8: individualised total dose for a target AUC of 26.6 mg*min/mL
     dose_ind_total = 11 * CRCL + 28 * HT - 3309,
-    cl_typ_mlmin = th[["cl_int"]] + th[["e_crcl_cl"]] * CRCL + th[["e_ht_cl"]] * HT
+    cl_typ_mlmin = th[["cl_int"]] + th[["cov_crcl_cl"]] * CRCL + th[["cov_ht_cl"]] * HT
   )
 
 summary(cohort[, c("WT", "HT", "AGE", "CRCL", "BSA", "dose_total", "dose_ind_total")])

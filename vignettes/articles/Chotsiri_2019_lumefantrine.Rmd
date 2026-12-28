@@ -69,10 +69,10 @@ Every parameter and equation traces to Chotsiri 2019 or its supplementary method
 | `lvp = log(872)` (Vp/F, L) | 872 | Table 2 'VP/F' (RSE 13.9%; 95% CI 635-1,200) |
 | `lfdepot = fixed(log(1))` (F) | 1 (fixed) | Table 2 'F  1 (fixed)' |
 | `boxcox_fdepot = -0.373` | -0.373 | Table 2 'Box-Cox on F' (RSE 54.5%; 95% CI -0.742 to 0.205) |
-| `e_wt_cl = fixed(0.75)`, `e_wt_vc = fixed(1)` | 0.75 / 1.00 fixed | Supplementary methods: `theta_i = theta * exp(eta) * (BW_i / 9.62)^n`, n = 0.75 clearances, 1.00 volumes |
+| `cov_wt_cl = fixed(0.75)`, `cov_wt_vc = fixed(1)` | 0.75 / 1.00 fixed | Supplementary methods: `theta_i = theta * exp(eta) * (BW_i / 9.62)^n`, n = 0.75 clearances, 1.00 volumes |
 | `tm50_cl = 2.91` (months) | 2.91 | Table 2 'TM50' (RSE 31.5%; 95% CI 2.86-5.98) |
 | `hill_cl = fixed(1)` | 1 (fixed) | Table 2 'alpha  1 (fixed)'; supplementary methods `MF = AGE^alpha / (TM50^alpha + AGE^alpha)` |
-| `e_muac_f = -log(1 - 0.254)` per cm | 25.4% per cm | Table 2 'MUAC on F (% per 1 cm)' (RSE 5.24%; 95% CI 21.3-27.1%); Abstract '25.4% decreased absorption per 1 cm reduction' |
+| `cov_muac_f = -log(1 - 0.254)` per cm | 25.4% per cm | Table 2 'MUAC on F (% per 1 cm)' (RSE 5.24%; 95% CI 21.3-27.1%); Abstract '25.4% decreased absorption per 1 cm reduction' |
 | `muac_ref = fixed(13.0)` (cm) | 130 mm | **Not reported**; derived -- see Assumptions and deviations |
 | `dose50 = fixed(3.86)` (mg/kg) | 3.86 | Supplementary methods 'In silico lumefantrine dose optimisation'; fixed from Kloprogge 2018 Table 2 |
 | `dose_std = fixed(120)` (mg) | 120 | Methods 'Study design': 1 tablet (120 mg lumefantrine) per dose below 15 kg |

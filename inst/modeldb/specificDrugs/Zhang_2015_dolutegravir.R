@@ -160,19 +160,19 @@ Zhang_2015_dolutegravir <- function() {
     lfdepot <- fixed(log(1));   label("Reference relative bioavailability F; anchor at the 25/50 mg dose in males (unitless)")
 
     # Continuous covariate power exponents (Zhang 2015 Table 3 footnote).
-    #   CL/F: (WT/70)^e_wt_cl * (AGE/40)^e_age_cl * (TBILI/9)^e_tbili_cl
-    #   V/F:  (WT/70)^e_wt_vc
-    e_wt_cl    <-  0.438; label("Power exponent of body weight on CL/F (unitless)")            # Zhang 2015 Table 3: CL/F ~ WT = 0.438 (95% CI 0.293, 0.583)
-    e_wt_vc    <-  0.768; label("Power exponent of body weight on V/F (unitless)")             # Zhang 2015 Table 3: V/F ~ WT = 0.768 (95% CI 0.605, 0.931)
-    e_age_cl   <-  0.193; label("Power exponent of age on CL/F (unitless)")                    # Zhang 2015 Table 3: CL ~ AGE = 0.193 (95% CI 0.103, 0.283)
-    e_tbili_cl <- -0.211; label("Power exponent of total bilirubin on CL/F (unitless)")        # Zhang 2015 Table 3: CL ~ BILIRUBIN = -0.211 (95% CI -0.269, -0.153)
+    #   CL/F: (WT/70)^cov_wt_cl * (AGE/40)^cov_age_cl * (TBILI/9)^cov_tbili_cl
+    #   V/F:  (WT/70)^cov_wt_vc
+    cov_wt_cl    <-  0.438; label("Power exponent of body weight on CL/F (unitless)")            # Zhang 2015 Table 3: CL/F ~ WT = 0.438 (95% CI 0.293, 0.583)
+    cov_wt_vc    <-  0.768; label("Power exponent of body weight on V/F (unitless)")             # Zhang 2015 Table 3: V/F ~ WT = 0.768 (95% CI 0.605, 0.931)
+    cov_age_cl   <-  0.193; label("Power exponent of age on CL/F (unitless)")                    # Zhang 2015 Table 3: CL ~ AGE = 0.193 (95% CI 0.103, 0.283)
+    cov_tbili_cl <- -0.211; label("Power exponent of total bilirubin on CL/F (unitless)")        # Zhang 2015 Table 3: CL ~ BILIRUBIN = -0.211 (95% CI -0.269, -0.153)
 
     # Categorical / binary covariate effects encoded as exp(theta * indicator);
     # theta = log(fold-change) so exp(theta) reproduces the Zhang 2015 fold-change.
-    e_smoke_cl         <- log(1.16); label("log-scale multiplier of current smoking on CL/F; exp(e_smoke_cl) = 1.16 (unitless)")           # Zhang 2015 Table 3: CL ~ SMOKING = 1.16 (95% CI 1.10, 1.22)
-    e_ing111521_cl     <- log(1.35); label("log-scale multiplier of study ING111521 on CL/F; exp(e_ing111521_cl) = 1.35 (unitless)")       # Zhang 2015 Table 3: CL/F ~ proof-of-concept = 1.35 (95% CI 1.22, 1.48)
-    e_sexf_fdepot      <- log(1.21); label("log-scale multiplier of female sex on F; exp(e_sexf_fdepot) = 1.21 (unitless)")                # Zhang 2015 Table 3: F ~ GENDER = 1.21 (95% CI 1.13, 1.29)
-    e_dose_10mg_fdepot <- log(1.24); label("log-scale multiplier of the 10 mg dose level on F; exp(e_dose_10mg_fdepot) = 1.24 (unitless)") # Zhang 2015 Table 3: F ~ 10 mg = 1.24 (95% CI 1.17, 1.31)
+    cov_smoke_cl         <- log(1.16); label("log-scale multiplier of current smoking on CL/F; exp(cov_smoke_cl) = 1.16 (unitless)")           # Zhang 2015 Table 3: CL ~ SMOKING = 1.16 (95% CI 1.10, 1.22)
+    cov_ing111521_cl     <- log(1.35); label("log-scale multiplier of study ING111521 on CL/F; exp(cov_ing111521_cl) = 1.35 (unitless)")       # Zhang 2015 Table 3: CL/F ~ proof-of-concept = 1.35 (95% CI 1.22, 1.48)
+    cov_sexf_fdepot      <- log(1.21); label("log-scale multiplier of female sex on F; exp(cov_sexf_fdepot) = 1.21 (unitless)")                # Zhang 2015 Table 3: F ~ GENDER = 1.21 (95% CI 1.13, 1.29)
+    cov_dose_10mg_fdepot <- log(1.24); label("log-scale multiplier of the 10 mg dose level on F; exp(cov_dose_10mg_fdepot) = 1.24 (unitless)") # Zhang 2015 Table 3: F ~ 10 mg = 1.24 (95% CI 1.17, 1.31)
 
     # IIV -- omega^2 on the log scale per Zhang 2015 Table 3 (paper's own
     # notation uses omega^2_P). CL / V / ka were reported with IIV; the
@@ -199,18 +199,18 @@ Zhang_2015_dolutegravir <- function() {
     # = 0 (SPRING-1 / SPRING-2), DOSE_10MG = 0 (25 or 50 mg dose).
     ka <- exp(lka + etalka)
     cl <- exp(lcl + etalcl) *
-      (WT    / 70)^e_wt_cl *
-      (AGE   / 40)^e_age_cl *
-      (TBILI /  9)^e_tbili_cl *
-      exp(e_smoke_cl     * SMOKE) *
-      exp(e_ing111521_cl * STUDY_ING111521)
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+      (WT    / 70)^cov_wt_cl *
+      (AGE   / 40)^cov_age_cl *
+      (TBILI /  9)^cov_tbili_cl *
+      exp(cov_smoke_cl     * SMOKE) *
+      exp(cov_ing111521_cl * STUDY_ING111521)
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
 
     # Bioavailability -- reference F fixed to 1 (log-scale anchor); female sex
     # and the 10 mg dose are exponential multipliers on that anchor.
     fdepot <- exp(lfdepot) *
-      exp(e_sexf_fdepot      * SEXF) *
-      exp(e_dose_10mg_fdepot * DOSE_10MG)
+      exp(cov_sexf_fdepot      * SEXF) *
+      exp(cov_dose_10mg_fdepot * DOSE_10MG)
 
     tlag <- exp(ltlag)
     kel  <- cl / vc

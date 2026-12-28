@@ -81,11 +81,11 @@ printed there as ranges.
 | CL/F (OATP2B1) | `tvCL/F * (1 + dCL * CT/TT) * exp(eta)` | Formula 4 (see Errata) |
 | Ka, tlag | `tv * exp(eta)` | Formulas 5, 6 |
 | `lka`, `lvc`, `lcl` (OATP1B1) | 0.28 1/h, 61.36 L, 70.99 L/h | Table S6 |
-| `e_slco1b1_het_cl`, `e_slco1b1_hom_cl` | -0.25, -0.54 | Table S6 |
+| `cov_slco1b1_het_cl`, `cov_slco1b1_hom_cl` | -0.25, -0.54 | Table S6 |
 | `etalka`, `etalvc`, `etalcl` (OATP1B1) | 0.01641, 0.06713, 0.03003 | Table S6, (IIV% / 100)^2 |
 | `expSd` (OATP1B1) | 0.11 | Table S6, epsilon |
 | `lka`, `lvc`, `lcl`, `ltlag` (OATP2B1) | 1.48 1/h, 146.90 L, 35.69 L/h, 0.27 h | Table S7 |
-| `e_slco2b1_vc`, `e_slco2b1_cl` | 0.66, 0.68 | Table S7 |
+| `cov_slco2b1_vc`, `cov_slco2b1_cl` | 0.66, 0.68 | Table S7 |
 | `etalka`, `etalvc`, `etalcl`, `etaltlag` (OATP2B1) | 0.1777, 0.1045, 0.08567, 0.00717 | Table S7, (IIV% / 100)^2 |
 | `etalvc`-`etalcl` covariance (OATP2B1) | 0.09 | Table S7, omega^2 V/F-CL/F |
 | `expSd` (OATP2B1) | 0.13 | Table S7, epsilon |

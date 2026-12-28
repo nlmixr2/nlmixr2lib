@@ -49,13 +49,13 @@ Zuo_2024_enfortumab_hyperglycemia_grade3_mmae <- function() {
     # the value below. A free two-parameter fit to the same digitised
     # curve returns an odds ratio of 1.083.
     hyperglycemia_grade3_intercept <- -2.657; label("Logit of the probability of Grade >= 3 hyperglycemia at Cavg = 0 (unitless)") # digitised from Figure S3E with the slope fixed; no printed value
-    e_cav_hyperglycemia_grade3 <- log(1.09); label("Log-odds of Grade >= 3 hyperglycemia per 1 ng/mL increase in free MMAE Cavg (1/(ng/mL))") # Table 3: Grade >= 3 hyperglycemia, free MMAE Cavg, OR 1.09 (95% CI 0.92-1.27), P 0.302
+    cov_cav_hyperglycemia_grade3 <- log(1.09); label("Log-odds of Grade >= 3 hyperglycemia per 1 ng/mL increase in free MMAE Cavg (1/(ng/mL))") # Table 3: Grade >= 3 hyperglycemia, free MMAE Cavg, OR 1.09 (95% CI 0.92-1.27), P 0.302
 
     addSd_prob_hyperglycemia_grade3 <- fixed(0.001); label("Placeholder additive residual SD on prob_hyperglycemia_grade3; the source likelihood is binomial (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({
-    logit_hyperglycemia_grade3 <- hyperglycemia_grade3_intercept + e_cav_hyperglycemia_grade3 * CAV
+    logit_hyperglycemia_grade3 <- hyperglycemia_grade3_intercept + cov_cav_hyperglycemia_grade3 * CAV
     prob_hyperglycemia_grade3 <- expit(logit_hyperglycemia_grade3)
 
     prob_hyperglycemia_grade3 ~ add(addSd_prob_hyperglycemia_grade3)

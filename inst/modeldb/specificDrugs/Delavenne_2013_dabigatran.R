@@ -83,7 +83,7 @@ Delavenne_2013_dabigatran <- function() {
     lmat <- log(1.65); label("Mean absorption time of the inverse-Gaussian input, MAT (h)") # Table 1 'MAT 1.65 (4)'
     lcv_invgauss1 <- log(0.622); label("Relative dispersion (coefficient of variation) of the absorption-time density, CV (unitless)") # Table 1 'CV 0.622 (5)'; the density uses CV^2 = 0.387
     lfdepot <- fixed(log(0.065)); label("Bioavailability of dabigatran after oral dabigatran etexilate alone, F (fraction)") # Table 1 'F 0.065 (fixed)'; Methods: set to 6.5% (Blech 2008) as no IV data
-    e_conmed_clarithromycin_fdepot <- log(0.101 / 0.065); label("Log-scale shift of bioavailability with concomitant clarithromycin, beta (unitless)") # Table 1 'F* 0.101 (1.4)' = exp(ln(0.065) + beta)
+    cov_conmed_clarithromycin_fdepot <- log(0.101 / 0.065); label("Log-scale shift of bioavailability with concomitant clarithromycin, beta (unitless)") # Table 1 'F* 0.101 (1.4)' = exp(ln(0.065) + beta)
 
     # Two-compartment disposition (Table 1, Disposition model parameters)
     lvc <- log(48.3); label("Central volume of distribution, Vc (L)") # Table 1 'VC 48.3 (12)'
@@ -118,7 +118,7 @@ Delavenne_2013_dabigatran <- function() {
     cv_invgauss1 <- exp(lcv_invgauss1 + etalcv_invgauss1)
     # gamma * Clari on its own line keeps the other etas mu-referenced.
     eta_clari_fdepot <- etalfdepot_conmed_clarithromycin * CONMED_CLARITHROMYCIN
-    fdepot <- exp(lfdepot + e_conmed_clarithromycin_fdepot * CONMED_CLARITHROMYCIN + etalfdepot + eta_clari_fdepot)
+    fdepot <- exp(lfdepot + cov_conmed_clarithromycin_fdepot * CONMED_CLARITHROMYCIN + etalfdepot + eta_clari_fdepot)
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp)
     q <- exp(lq)

@@ -48,9 +48,9 @@ FernandezTeruel_2024_capivasertib <- function() {
         "median of Fernandez-Teruel 2024 Table 2. Enters twice, in two different",
         "functional forms taken verbatim from the paper's covariate equations:",
         "a LINEAR-deviation effect on the initial apparent clearance,",
-        "CL0/F * (1 + (WT - 67) * e_wt_cl), and a POWER effect on the",
+        "CL0/F * (1 + (WT - 67) * cov_wt_cl), and a POWER effect on the",
         "logit-scale first-order absorbed fraction,",
-        "logitffo * (WT / 67)^e_wt_logitffo. Baseline-only (time-fixed);",
+        "logitffo * (WT / 67)^cov_wt_logitffo. Baseline-only (time-fixed);",
         "the analysis carried a single per-patient weight."
       ),
       source_name = "BBW"
@@ -103,8 +103,8 @@ FernandezTeruel_2024_capivasertib <- function() {
         "(Fernandez-Teruel 2024 Table 2 'Capivasertib planned dose'), not the",
         "daily total. Enters the maximal auto-inhibition of CL/F as a",
         "linear-deviation term centred on 480 mg,",
-        "(1 + (DOSE_CAPIVASERTIB_MG - 480) * e_dose_cl_time_emax), applied to the",
-        "LOG-scale magnitude. Because e_dose_cl_time_emax is negative and the",
+        "(1 + (DOSE_CAPIVASERTIB_MG - 480) * cov_dose_cl_time_emax), applied to the",
+        "LOG-scale magnitude. Because cov_dose_cl_time_emax is negative and the",
         "log-scale magnitude is itself negative, the extent of auto-inhibition",
         "GROWS with dose: 21% at the 480 mg reference, 53% at 800 mg. Carried as",
         "a drug-specific column rather than a bare `DOSE` because rxode2's",
@@ -309,10 +309,10 @@ FernandezTeruel_2024_capivasertib <- function() {
     cl_time_hill <- fixed(5); label("Hill shape coefficient of the time-on-CL/F function (unitless)")                                 # Fernandez-Teruel 2024 Sect. 3.2: "a Hill parameter fixed at five"; the exponent 5 also appears literally in Eq. (e)
 
     # --- Covariate effects -------------------------------------------------
-    e_wt_cl            <- 0.00585;  label("Linear-deviation coefficient of body weight on CL0/F, per kg above 67 kg (1/kg)")  # Fernandez-Teruel 2024 Table 3: CL0_BBW = 0.00585 (RSE 1.69%, bootstrap 95% CI 0.00289-0.00978); Eq. (d)
-    e_wt_logitffo      <- -1.11;    label("Power exponent of (WT / 67) acting on the logit-scale first-order fraction (unitless)")  # Fernandez-Teruel 2024 Table 3: F1_BBW = -1.11 (RSE 20.7%, bootstrap 95% CI -1.56 to -0.618); Eq. (a)
-    e_dose_cl_time_emax <- -0.00183; label("Linear-deviation coefficient of planned dose on log-Imax, per mg above 480 mg (1/mg)")  # Fernandez-Teruel 2024 Table 3: Imax_dose = -0.00183 (RSE 2.39%, bootstrap 95% CI -0.00241 to -0.00117); Eq. (f)
-    e_pacl_cl_time_emax <- 1.15;     label("Fractional change in log-Imax with concomitant paclitaxel (unitless)")  # Fernandez-Teruel 2024 Table 3: Imax_pacl = 1.15 (RSE 12.5%, bootstrap 95% CI 1-6.91); Eq. (f)
+    cov_wt_cl            <- 0.00585;  label("Linear-deviation coefficient of body weight on CL0/F, per kg above 67 kg (1/kg)")  # Fernandez-Teruel 2024 Table 3: CL0_BBW = 0.00585 (RSE 1.69%, bootstrap 95% CI 0.00289-0.00978); Eq. (d)
+    cov_wt_logitffo      <- -1.11;    label("Power exponent of (WT / 67) acting on the logit-scale first-order fraction (unitless)")  # Fernandez-Teruel 2024 Table 3: F1_BBW = -1.11 (RSE 20.7%, bootstrap 95% CI -1.56 to -0.618); Eq. (a)
+    cov_dose_cl_time_emax <- -0.00183; label("Linear-deviation coefficient of planned dose on log-Imax, per mg above 480 mg (1/mg)")  # Fernandez-Teruel 2024 Table 3: Imax_dose = -0.00183 (RSE 2.39%, bootstrap 95% CI -0.00241 to -0.00117); Eq. (f)
+    cov_pacl_cl_time_emax <- 1.15;     label("Fractional change in log-Imax with concomitant paclitaxel (unitless)")  # Fernandez-Teruel 2024 Table 3: Imax_pacl = 1.15 (RSE 12.5%, bootstrap 95% CI 1-6.91); Eq. (f)
 
     # --- Between-subject variability ---------------------------------------
     # Fernandez-Teruel 2024 Table 3 reports every BSV as a percent coefficient
@@ -348,7 +348,7 @@ FernandezTeruel_2024_capivasertib <- function() {
     #   F1i = exp(LogitF1 * (BBW/67)^F1_BBW + eta) /
     #         (1 + exp(LogitF1 * (BBW/67)^F1_BBW + eta))
     # The eta is kept on its own line so rxode2 sees a mu-referenced term.
-    logitffo_ind <- logitffo * (WT / 67)^e_wt_logitffo + etalogitffo
+    logitffo_ind <- logitffo * (WT / 67)^cov_wt_logitffo + etalogitffo
     ffo <- expit(logitffo_ind)
 
     # Absorption lag time. Formulation selects the magnitude and the overnight
@@ -359,7 +359,7 @@ FernandezTeruel_2024_capivasertib <- function() {
 
     # --- 2. Disposition ----------------------------------------------------
     # Fernandez-Teruel 2024 Eq. (d): CL0/Fi = CL0/F * (1 + (BBW - 67)*CL0_BBW) * exp(eta)
-    cl_base <- exp(lcl + etalcl) * (1 + (WT - 67) * e_wt_cl)
+    cl_base <- exp(lcl + etalcl) * (1 + (WT - 67) * cov_wt_cl)
     vc      <- exp(lvc + etalvc)
     vp      <- exp(lvp)
     q       <- exp(lq)
@@ -379,8 +379,8 @@ FernandezTeruel_2024_capivasertib <- function() {
     # 800 mg), which is what DEEPENS the inhibition with dose and reproduces
     # the paper's printed 18% / 22% / 54% reductions.
     lcl_time_emax_ind <- lcl_time_emax *
-      (1 + (DOSE_CAPIVASERTIB_MG - 480) * e_dose_cl_time_emax) *
-      (1 + CONMED_PACLITAXEL * e_pacl_cl_time_emax) *
+      (1 + (DOSE_CAPIVASERTIB_MG - 480) * cov_dose_cl_time_emax) *
+      (1 + CONMED_PACLITAXEL * cov_pacl_cl_time_emax) *
       exp(etalcl_time_emax)
     cl_time_max_i <- -exp(lcl_time_emax_ind)
     cl_t50        <- exp(lcl_t50)

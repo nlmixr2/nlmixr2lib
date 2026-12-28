@@ -86,7 +86,7 @@ Ponce_2025_covid19Vaccine_ba1IgG <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = 0,
-      notes = "Monolix categorical covariate Gender with categories Female (REFERENCE) and Male; the source estimates a Male shift. To keep the published typical value (female reference) and the published Male coefficient unchanged, the effect is applied as e_sexf_kgrow_inf * (1 - SEXF): the coefficient is the male-versus-female log shift, and a female subject (SEXF = 1) has the typical k3. Sign and reference are therefore inverted relative to a SEXF-reference reading.",
+      notes = "Monolix categorical covariate Gender with categories Female (REFERENCE) and Male; the source estimates a Male shift. To keep the published typical value (female reference) and the published Male coefficient unchanged, the effect is applied as cov_sexf_kgrow_inf * (1 - SEXF): the coefficient is the male-versus-female log shift, and a female subject (SEXF = 1) has the typical k3. Sign and reference are therefore inverted relative to a SEXF-reference reading.",
       source_name = "Gender (Table S3 'Sex')"
     ),
     T_INFECTION = list(
@@ -138,19 +138,19 @@ Ponce_2025_covid19Vaccine_ba1IgG <- function() {
     label("Time from booster or infection to peak antibody response, paper phi (day)") # Methods 'phi, was fixed at 21 days'
 
     # Covariate effects: additive on the log scale (Table S3 footnote c).
-    e_sars_infection_late_kgrow_vacc <- -0.0432112852179451
+    cov_sars_infection_late_kgrow_vacc <- -0.0432112852179451
     label("Late-infection effect on log k1 (unitless)") # Table S3 'Late infection' k1 = -0.04 (SE 0.03); deposit beta_k1_Infection_Late
-    e_sars_uninfected_kgrow_vacc <- 0.0319013757277101
+    cov_sars_uninfected_kgrow_vacc <- 0.0319013757277101
     label("Uninfected effect on log k1 (unitless)") # Table S3 'Uninfected' k1 = 0.03 (SE 0.03); deposit beta_k1_Infection_Uninfected
-    e_trt_tozinameran_kwane_vacc <- 0.691532582412211
+    cov_trt_tozinameran_kwane_vacc <- 0.691532582412211
     label("BNT162b2 booster effect on log k2 (unitless)") # Table S3 'Pfizer' k2 = 0.69 (SE 0.22); deposit beta_k2__1st_Booster_vaccine_type_Pfizer
-    e_sars_infection_late_kgrow_inf <- 0.697736609278155
+    cov_sars_infection_late_kgrow_inf <- 0.697736609278155
     label("Late-infection effect on log k3 (unitless)") # Table S3 'Late infection' k3 = 0.70 (SE 1.22e-3); deposit beta_k3_Infection_Late
-    e_trt_tozinameran_kgrow_inf <- 0.47960688484812
+    cov_trt_tozinameran_kgrow_inf <- 0.47960688484812
     label("BNT162b2 booster effect on log k3 (unitless)") # Table S3 'Pfizer' k3 = 0.48 (SE 1.25e-3); deposit beta_k3__1st_Booster_vaccine_type_Pfizer
-    e_age_ge60_kgrow_inf <- 0.29651070290723
+    cov_age_ge60_kgrow_inf <- 0.29651070290723
     label("Age >= 60 years effect on log k3 (unitless)") # Table S3 '>= 60 years old' k3 = 0.30 (SE 1.21e-3); deposit beta_k3_age_cat___60
-    e_sexf_kgrow_inf <- -0.0219302489841909
+    cov_sexf_kgrow_inf <- -0.0219302489841909
     label("Male (SEXF = 0) versus female effect on log k3, applied as (1 - SEXF) (unitless)") # Table S3 'Male' k3 = -0.02 (SE 1.27e-3); deposit beta_k3_Gender_Male
 
     # IIV: Table S3 gives the SDs of the log-normal random effects; the
@@ -176,17 +176,17 @@ Ponce_2025_covid19Vaccine_ba1IgG <- function() {
     rbase <- exp(lrbase + etalrbase)
     kgrow_vacc <- exp(
       lkgrow_vacc +
-        e_sars_infection_late_kgrow_vacc * SARS_INFECTION_LATE +
-        e_sars_uninfected_kgrow_vacc * SARS_UNINFECTED +
+        cov_sars_infection_late_kgrow_vacc * SARS_INFECTION_LATE +
+        cov_sars_uninfected_kgrow_vacc * SARS_UNINFECTED +
         etalkgrow_vacc
     )
-    kwane_vacc <- exp(lkwane_vacc + e_trt_tozinameran_kwane_vacc * TRT_TOZINAMERAN + etalkwane_vacc)
+    kwane_vacc <- exp(lkwane_vacc + cov_trt_tozinameran_kwane_vacc * TRT_TOZINAMERAN + etalkwane_vacc)
     kgrow_inf <- exp(
       lkgrow_inf +
-        e_sars_infection_late_kgrow_inf * SARS_INFECTION_LATE +
-        e_trt_tozinameran_kgrow_inf * TRT_TOZINAMERAN +
-        e_age_ge60_kgrow_inf * AGE_GE60 +
-        e_sexf_kgrow_inf * (1 - SEXF) +
+        cov_sars_infection_late_kgrow_inf * SARS_INFECTION_LATE +
+        cov_trt_tozinameran_kgrow_inf * TRT_TOZINAMERAN +
+        cov_age_ge60_kgrow_inf * AGE_GE60 +
+        cov_sexf_kgrow_inf * (1 - SEXF) +
         etalkgrow_inf
     )
     kwane_inf <- exp(lkwane_inf + etalkwane_inf)

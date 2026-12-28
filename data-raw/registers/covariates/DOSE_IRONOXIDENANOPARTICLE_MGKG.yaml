@@ -8,8 +8,8 @@ description: The IV bolus dose of superparamagnetic iron oxide (SPIO) nanopartic
   Per-subject (per-group) covariate.
 example_models: Liu_2014_ironOxideNanoparticle_mouse.R
 notes: 'Reference: 10 mg Fe/kg -- enters as categorical dose-level log-ratio effects
-  on the blood-to-liver, liver-to-blood and elimination rate constants (`e_dose05_*`
-  and `e_dose3_*` for 0.5 and 3 mg Fe/kg). Any other value takes the 10 mg Fe/kg rate
+  on the blood-to-liver, liver-to-blood and elimination rate constants (`cov_dose05_*`
+  and `cov_dose3_*` for 0.5 and 3 mg Fe/kg). Any other value takes the 10 mg Fe/kg rate
   constants. Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family
   (cf. `DOSE_DYP688_MGKG`). Carried as a covariate because the source reports one
   rate-constant set per dose group rather than a dose-exposure function, so the group

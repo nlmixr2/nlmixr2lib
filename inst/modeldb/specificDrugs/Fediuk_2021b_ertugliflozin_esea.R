@@ -246,26 +246,26 @@ Fediuk_2021b_ertugliflozin_esea <- function() {
     lfdepot <- fixed(log(1)); label("Relative bioavailability F1, fasted (unitless)") # Table 2 data set 1 'Relative bioavailability (F1)' 1.00 (fixed)
 
     # Allometric exponents (fixed)
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent of (WT/85) on CL/F and Q/F (unitless)") # Table 2 data set 1 'Effect of body weight' 0.750 (fixed), CL/F and Q/F rows
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent of (WT/85) on Vc/F and Vp/F (unitless)") # Table 2 data set 1 'Effect of body weight' 1.00 (fixed), Vc/F and Vp/F rows
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent of (WT/85) on CL/F and Q/F (unitless)") # Table 2 data set 1 'Effect of body weight' 0.750 (fixed), CL/F and Q/F rows
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent of (WT/85) on Vc/F and Vp/F (unitless)") # Table 2 data set 1 'Effect of body weight' 1.00 (fixed), Vc/F and Vp/F rows
 
     # Covariate effects on CL/F (Table S3, data set 1)
-    e_crcl_cl <- 0.458; label("Power exponent of (eGFR/90) on CL/F (unitless)") # Table 2 data set 1 CL/F 'Effect of eGFR' 0.458
-    e_dis_diab_cl <- 0.921; label("Multiplicative effect of T2DM on CL/F (unitless)") # Table 2 data set 1 CL/F 'Effect of T2DM patient status' 0.921
-    e_sexf_cl <- 0.960; label("Multiplicative effect of female sex on CL/F (unitless)") # Table 2 data set 1 CL/F 'Effect of female sex' 0.960
-    e_asian_esea_cl <- 1.17; label("Multiplicative effect of E/SE Asian ethnicity on CL/F (unitless)") # Table 2 data set 1 CL/F 'Effect of E/SE Asian ethnicity' 1.17
+    cov_crcl_cl <- 0.458; label("Power exponent of (eGFR/90) on CL/F (unitless)") # Table 2 data set 1 CL/F 'Effect of eGFR' 0.458
+    cov_dis_diab_cl <- 0.921; label("Multiplicative effect of T2DM on CL/F (unitless)") # Table 2 data set 1 CL/F 'Effect of T2DM patient status' 0.921
+    cov_sexf_cl <- 0.960; label("Multiplicative effect of female sex on CL/F (unitless)") # Table 2 data set 1 CL/F 'Effect of female sex' 0.960
+    cov_asian_esea_cl <- 1.17; label("Multiplicative effect of E/SE Asian ethnicity on CL/F (unitless)") # Table 2 data set 1 CL/F 'Effect of E/SE Asian ethnicity' 1.17
 
     # Covariate effects on Vc/F (Table S3, data set 1)
-    e_age_vc <- -0.192; label("Power exponent of (AGE/65) on Vc/F (unitless)") # Table 2 data set 1 Vc/F 'Effect of age' -0.192
-    e_sexf_vc <- 1.46; label("Multiplicative effect of female sex on Vc/F (unitless)") # Table 2 data set 1 Vc/F 'Effect of female sex' 1.46
-    e_asian_esea_vc <- 2.48; label("Multiplicative effect of E/SE Asian ethnicity on Vc/F (unitless)") # Table 2 data set 1 Vc/F 'Effect of E/SE Asian ethnicity' 2.48
+    cov_age_vc <- -0.192; label("Power exponent of (AGE/65) on Vc/F (unitless)") # Table 2 data set 1 Vc/F 'Effect of age' -0.192
+    cov_sexf_vc <- 1.46; label("Multiplicative effect of female sex on Vc/F (unitless)") # Table 2 data set 1 Vc/F 'Effect of female sex' 1.46
+    cov_asian_esea_vc <- 2.48; label("Multiplicative effect of E/SE Asian ethnicity on Vc/F (unitless)") # Table 2 data set 1 Vc/F 'Effect of E/SE Asian ethnicity' 2.48
 
     # Food effects on absorption (parent analysis Supplementary Appendix
     # Equations 7-8, same parameterization)
-    e_fed_ka <- 0.725; label("Multiplicative effect of fed state on ka (unitless)") # Table 2 data set 1 ka 'Effect of food' 0.725
-    e_fed_missing_ka <- 0.654; label("Multiplicative effect of without-regard-to-food dosing on ka (unitless)") # Table 2 data set 1 ka 'Effect of without regard to food' 0.654
-    e_fed_fdepot <- 0.0702; label("Fractional decrease in F1 with food (fraction)") # Table 2 data set 1 F1 'Effect of food' 0.0702
-    e_fed_missing_fdepot <- 0.0681; label("Fractional decrease in F1 with without-regard-to-food dosing (fraction)") # Table 2 data set 1 F1 'Effect of without regard to food' 0.0681
+    cov_fed_ka <- 0.725; label("Multiplicative effect of fed state on ka (unitless)") # Table 2 data set 1 ka 'Effect of food' 0.725
+    cov_fed_missing_ka <- 0.654; label("Multiplicative effect of without-regard-to-food dosing on ka (unitless)") # Table 2 data set 1 ka 'Effect of without regard to food' 0.654
+    cov_fed_fdepot <- 0.0702; label("Fractional decrease in F1 with food (fraction)") # Table 2 data set 1 F1 'Effect of food' 0.0702
+    cov_fed_missing_fdepot <- 0.0681; label("Fractional decrease in F1 with without-regard-to-food dosing (fraction)") # Table 2 data set 1 F1 'Effect of without regard to food' 0.0681
 
     # IIV on CL/F only
     etalcl ~ 0.101 # Table 2 data set 1 'omega2 CL/F' 0.101 (31.8% CV in Results)
@@ -283,17 +283,17 @@ Fediuk_2021b_ertugliflozin_esea <- function() {
     # Japanese phase 1 study); Asian subjects at US/European sites are 0.
     easia <- RACE_ASIAN * (REGION_EASTASIA + REGION_SOUTHEASTASIA)
 
-    cl <- exp(lcl + etalcl) * (WT / 85)^e_wt_cl_q * (egfr_capped / 90)^e_crcl_cl *
-      e_dis_diab_cl^DIS_DIAB * e_sexf_cl^SEXF * e_asian_esea_cl^easia
-    vc <- exp(lvc) * (WT / 85)^e_wt_vc_vp * (AGE / 65)^e_age_vc * e_sexf_vc^SEXF *
-      e_asian_esea_vc^easia
-    vp <- exp(lvp) * (WT / 85)^e_wt_vc_vp
-    q <- exp(lq) * (WT / 85)^e_wt_cl_q
-    ka <- exp(lka) * e_fed_ka^FED * e_fed_missing_ka^FED_MISSING
+    cl <- exp(lcl + etalcl) * (WT / 85)^cov_wt_cl_q * (egfr_capped / 90)^cov_crcl_cl *
+      cov_dis_diab_cl^DIS_DIAB * cov_sexf_cl^SEXF * cov_asian_esea_cl^easia
+    vc <- exp(lvc) * (WT / 85)^cov_wt_vc_vp * (AGE / 65)^cov_age_vc * cov_sexf_vc^SEXF *
+      cov_asian_esea_vc^easia
+    vp <- exp(lvp) * (WT / 85)^cov_wt_vc_vp
+    q <- exp(lq) * (WT / 85)^cov_wt_cl_q
+    ka <- exp(lka) * cov_fed_ka^FED * cov_fed_missing_ka^FED_MISSING
     tlag <- exp(ltlag)
     # Parent analysis Supplementary Appendix Equation 8:
     # F1 = 1 - FOODEFF1*theta - FOODEFF2*theta
-    fdepot <- exp(lfdepot) * (1 - e_fed_fdepot * FED - e_fed_missing_fdepot * FED_MISSING)
+    fdepot <- exp(lfdepot) * (1 - cov_fed_fdepot * FED - cov_fed_missing_fdepot * FED_MISSING)
 
     kel <- cl / vc
     k12 <- q / vc

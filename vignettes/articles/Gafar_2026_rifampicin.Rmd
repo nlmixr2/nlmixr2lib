@@ -103,10 +103,10 @@ residual-error rows (see *Assumptions and deviations*).
 | `lq_liver` | 90 L/h fixed | Table 2 "Hepatic blood flow, QH: 90 fixed"; `$THETA (90) FIX ;[QH]` |
 | `lv_liver` | 1 L fixed | Table 2 "Volume of distribution of the hepatic compartment, VH: 1 fixed"; `$THETA (1) FIX ;[VH]` |
 | `fub` | 0.2 fixed | Table 2 "Unbound fraction of rifampicin, fu: 0.2 fixed"; `$THETA (0.2) FIX ;[FU]` |
-| `e_ffm_clint_max`, `e_ffm_q_liver` | 0.75 fixed | Methods "Covariate Model": "power exponents fixed at 0.75 for clearance"; `$PK ALLMCL = (FFM/41)**0.75`, `QH = THETA(7)*(FFM/56)**0.75` |
-| `e_ffm_vc`, `e_ffm_v_liver` | 1 fixed | Methods "Covariate Model": "and 1 for volume parameters"; `$PK ALLMV = (FFM/41)**1`, `VH = THETA(9)*(FFM/56)` |
-| `e_region_canada_fdepot` | 0.782 | Table 2 "Formulation used in Canada versus Indonesia: -21.8%"; `$THETA (0, 0.782) ;[BIOFRM1]` |
-| `e_region_vietnam_fdepot` | 0.877 | Table 2 "Formulation used in Vietnam versus Indonesia: -12.3%"; `$THETA (0, 0.877) ;[BIOFRM2]` |
+| `cov_ffm_clint_max`, `cov_ffm_q_liver` | 0.75 fixed | Methods "Covariate Model": "power exponents fixed at 0.75 for clearance"; `$PK ALLMCL = (FFM/41)**0.75`, `QH = THETA(7)*(FFM/56)**0.75` |
+| `cov_ffm_vc`, `cov_ffm_v_liver` | 1 fixed | Methods "Covariate Model": "and 1 for volume parameters"; `$PK ALLMV = (FFM/41)**1`, `VH = THETA(9)*(FFM/56)` |
+| `cov_region_canada_fdepot` | 0.782 | Table 2 "Formulation used in Canada versus Indonesia: -21.8%"; `$THETA (0, 0.782) ;[BIOFRM1]` |
+| `cov_region_vietnam_fdepot` | 0.877 | Table 2 "Formulation used in Vietnam versus Indonesia: -12.3%"; `$THETA (0, 0.877) ;[BIOFRM2]` |
 | `etalclint_max` | var 0.0137 | Table 2 "BSV in CL 11.7 CV%"; `$OMEGA 0.0137 ;[IIV in CL]` |
 | `etalvc` | var 0.0221 | Table 2 "BSV in V 14.9 CV%"; `$OMEGA 0.0221 ;[IIV in V]` |
 | `etalkm` | var 0.0213 | Table 2 "BSV in Km 14.7 CV%"; `$OMEGA 0.0213 ;[IIV in LOGKM]` |

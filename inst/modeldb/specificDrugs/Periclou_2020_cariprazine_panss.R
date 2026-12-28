@@ -93,10 +93,10 @@ Periclou_2020_cariprazine_panss <- function() {
     lhill <- log(2.11); label("Hill coefficient of the cariprazine exposure-response (unitless)") # Table 2 'gamma' = 2.11
 
     # Covariate effects
-    e_study_rghmd03_rbase <- -1.47; label("Additive shift in the baseline PANSS total score for study RGH-MD-03; PANSS points (unitless)") # Table 2 'AS: ST3' under PANSS0 = -1.47; Eq. 1.5
-    e_panss_bl_pow_placebo <- 2.41; label("Power exponent of (PANSS_BL / 95) on the Weibull power (unitless)") # Table 2 'ES: DisSev' = 2.41; Eq. 1.6
-    e_study_rghmd03_pow_placebo <- -0.392; label("Additive shift in the Weibull power for study RGH-MD-03 (unitless)") # Table 2 'AS: ST3' under WPOW = -0.392; Eq. 1.6
-    e_study_rghmd03_emax <- -0.087; label("Additive shift in Emax for study RGH-MD-03 (fraction)") # Table 2 'AS: ST3' under Emax = -0.087; Eq. 1.7
+    cov_study_rghmd03_rbase <- -1.47; label("Additive shift in the baseline PANSS total score for study RGH-MD-03; PANSS points (unitless)") # Table 2 'AS: ST3' under PANSS0 = -1.47; Eq. 1.5
+    cov_panss_bl_pow_placebo <- 2.41; label("Power exponent of (PANSS_BL / 95) on the Weibull power (unitless)") # Table 2 'ES: DisSev' = 2.41; Eq. 1.6
+    cov_study_rghmd03_pow_placebo <- -0.392; label("Additive shift in the Weibull power for study RGH-MD-03 (unitless)") # Table 2 'AS: ST3' under WPOW = -0.392; Eq. 1.6
+    cov_study_rghmd03_emax <- -0.087; label("Additive shift in Emax for study RGH-MD-03 (fraction)") # Table 2 'AS: ST3' under Emax = -0.087; Eq. 1.7
 
     # Between-subject variability. The structure is that of Supplementary
     # Material S1 (control stream final-totpanss-01): additive on BL, PLMAX
@@ -123,12 +123,12 @@ Periclou_2020_cariprazine_panss <- function() {
     # where the placebo effect is zero whatever its parameters.
     pla <- 1 - (CAV > 0)
 
-    bl <- rbase + e_study_rghmd03_rbase * STUDY_RGHMD03 + etarbase
+    bl <- rbase + cov_study_rghmd03_rbase * STUDY_RGHMD03 + etarbase
     pmax_i <- pmax + pla * etapmax
     td <- exp(ltd + pla * etaltd)
-    pow_placebo <- (exp(lpow_placebo) * (PANSS_BL / 95)^e_panss_bl_pow_placebo +
-      e_study_rghmd03_pow_placebo * STUDY_RGHMD03) * exp(pla * etalpow_placebo)
-    emax_i <- emax + e_study_rghmd03_emax * STUDY_RGHMD03 + etaemax
+    pow_placebo <- (exp(lpow_placebo) * (PANSS_BL / 95)^cov_panss_bl_pow_placebo +
+      cov_study_rghmd03_pow_placebo * STUDY_RGHMD03) * exp(pla * etalpow_placebo)
+    emax_i <- emax + cov_study_rghmd03_emax * STUDY_RGHMD03 + etaemax
     ec50 <- exp(lec50 + etalec50)
     hill <- exp(lhill)
 

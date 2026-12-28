@@ -94,9 +94,9 @@ Faelens_2022_tacrolimus_covariates <- function() {
     lvc <- log(760); label("Apparent volume of distribution V/F at WT 70 kg (L)") # Table 1 full model: V 760 L (RSE 3.1%)
     lcl_t50 <- log(25.7); label("Time to 50% of maximum clearance, T50 (h)") # Table 1 full model: T50 25.7 h (RSE 6.3%)
 
-    e_hct_cl <- -0.461; label("Power exponent of (HCT / 28.5%) on CL0/F (unitless)") # Table 1 full model: hematocrit on CL -0.461 (RSE 0.33%)
-    e_wt_cl <- 0.571; label("Power exponent of (WT / 70 kg) on CL0/F (unitless)") # Table 1 full model: weight on CL 0.571 (RSE NaN%); model_fullOral.R 0.57125556317279
-    e_wt_vc <- 0.536; label("Power exponent of (WT / 70 kg) on V/F (unitless)") # Table 1 full model: weight on V 0.536 (RSE 0.21%); model_fullOral.R 0.53571159594447
+    cov_hct_cl <- -0.461; label("Power exponent of (HCT / 28.5%) on CL0/F (unitless)") # Table 1 full model: hematocrit on CL -0.461 (RSE 0.33%)
+    cov_wt_cl <- 0.571; label("Power exponent of (WT / 70 kg) on CL0/F (unitless)") # Table 1 full model: weight on CL 0.571 (RSE NaN%); model_fullOral.R 0.57125556317279
+    cov_wt_vc <- 0.536; label("Power exponent of (WT / 70 kg) on V/F (unitless)") # Table 1 full model: weight on V 0.536 (RSE 0.21%); model_fullOral.R 0.53571159594447
 
     # IIV variance = log(1 + CV)^2 (Table 1 footnote: CV% = exp(omega) - 1).
     etalvc + etalcl ~ c(
@@ -109,11 +109,11 @@ Faelens_2022_tacrolimus_covariates <- function() {
   })
   model({
     ka <- exp(lka)
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     cl_t50 <- exp(lcl_t50 + etalcl_t50)
     # Eqs. 4 and 6; t is the time since midnight on the day of
     # transplantation (deposited model_fullOral.R).
-    cl <- exp(lcl + etalcl) * (HCT / 28.5)^e_hct_cl * (WT / 70)^e_wt_cl *
+    cl <- exp(lcl + etalcl) * (HCT / 28.5)^cov_hct_cl * (WT / 70)^cov_wt_cl *
       (1 - exp(log(0.5) / cl_t50 * t))
     kel <- cl / vc
 

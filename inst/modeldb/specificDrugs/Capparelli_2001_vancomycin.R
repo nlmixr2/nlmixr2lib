@@ -90,11 +90,11 @@ Capparelli_2001_vancomycin <- function() {
     #   Cl(L/h) = WT * (0.028/CR + 0.000127 * AGE + 0.0123 * GA28) + 0.006
     lcl <- log(0.006)
     label("Weight-independent clearance intercept (L/h)") # Table IV (p. 930): + 0.006 L/h
-    e_creat_cl <- 0.028
+    cov_creat_cl <- 0.028
     label("Weight-scaled inverse serum creatinine coefficient on CL (L*mg/dL/h/kg)") # Table IV (p. 930): 0.028/CR * WT
-    e_pna_cl <- 0.000127
+    cov_pna_cl <- 0.000127
     label("Weight-scaled postnatal-age slope on CL for CR < 0.7 mg/dL (L/h/kg/day)") # Table IV (p. 930): 0.000127 * AGE * WT
-    e_ga_cl <- 0.0123
+    cov_ga_cl <- 0.0123
     label("Weight-scaled gestational age > 28 weeks increment on CL (L/h/kg)") # Table IV (p. 930): 0.0123 * GA28 * WT
 
     # Volume structural parameters (Capparelli 2001 Table IV, p. 930):
@@ -138,7 +138,7 @@ Capparelli_2001_vancomycin <- function() {
     ga28 <- ifelse(GA > 28, 1, 0)
 
     # 2. Individual PK parameters (Capparelli 2001 Table IV, p. 930)
-    cl <- (WT * (e_creat_cl / CREAT + e_pna_cl * age_term + e_ga_cl * ga28) + exp(lcl)) * exp(etalcl)
+    cl <- (WT * (cov_creat_cl / CREAT + cov_pna_cl * age_term + cov_ga_cl * ga28) + exp(lcl)) * exp(etalcl)
     vc <- (exp(lvc_wtslope) * WT + exp(lvc)) * exp(etalvc)
     vp <- vc * exp(lvp_ratio)
     q <- exp(lq) * WT

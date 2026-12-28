@@ -8,9 +8,9 @@ description: 'Time-varying indicator that factor VIII (FVIII) replacement is bei
   given, `0` otherwise. FVIII given episodically to treat a bleed that has already
   occurred does not set the flag.'
 reference_category: '0 (no FVIII prophylaxis that day). Effect form in Jonsson 2021
-  Eq. 5: the term `CONMED_FVIII * e_conmed_fviii_rbase` is added to the emicizumab
+  Eq. 5: the term `CONMED_FVIII * cov_conmed_fviii_rbase` is added to the emicizumab
   effect `Cc / ic50` inside the inhibitory function of the daily bleed rate, `lambda
-  = rbase / (1 + Cc / ic50 + CONMED_FVIII * e_conmed_fviii_rbase)`.'
+  = rbase / (1 + Cc / ic50 + CONMED_FVIII * cov_conmed_fviii_rbase)`.'
 source_aliases:
 - alias: PLX
   note: '`PLX` -- Jonsson 2021 Eq. 5 (''the status of ongoing/no use of FVIII treatment

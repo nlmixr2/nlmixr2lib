@@ -65,10 +65,10 @@ Periclou_2020_cariprazine_schizophrenia_akathisia <- function() {
   )
 
   ini({
-    # Table S3 'Akathisia'; Eq. 1.10. Logit(p) = logit_ref + e_cav_time_scaled_logit * (CAV_TIME_SCALED / 1.52)^e_cav_time_scaled_logit_pow
+    # Table S3 'Akathisia'; Eq. 1.10. Logit(p) = logit_ref + cov_cav_time_scaled_logit * (CAV_TIME_SCALED / 1.52)^cov_cav_time_scaled_logit_pow
     logit_ref <- -3.641; label("Logit of the probability of akathisia on placebo (CAV_TIME_SCALED = 0) (unitless)") # Table S3 'Akathisia', 'Logit intercept' = -3.641; expit = 0.0256
-    e_cav_time_scaled_logit <- 1.247; label("Logit increment of the probability of akathisia at TCave = 1.52 nM/day (unitless)") # Table S3 'Akathisia', 'Slope for TCave term' = 1.247
-    e_cav_time_scaled_logit_pow <- 0.4773; label("Power exponent on (TCave / 1.52 nM/day) in the exposure term (unitless)") # Table S3 'Akathisia', 'Power for TCave term' = 0.4773; normaliser 1.52 nM/day from Eq. 1.10 and Supplementary Material S1
+    cov_cav_time_scaled_logit <- 1.247; label("Logit increment of the probability of akathisia at TCave = 1.52 nM/day (unitless)") # Table S3 'Akathisia', 'Slope for TCave term' = 1.247
+    cov_cav_time_scaled_logit_pow <- 0.4773; label("Power exponent on (TCave / 1.52 nM/day) in the exposure term (unitless)") # Table S3 'Akathisia', 'Power for TCave term' = 0.4773; normaliser 1.52 nM/day from Eq. 1.10 and Supplementary Material S1
 
     # The source is a logistic regression with one record per patient
     # (Bernoulli likelihood, no random effect, no residual). This tiny
@@ -83,7 +83,7 @@ Periclou_2020_cariprazine_schizophrenia_akathisia <- function() {
     # final equation nor the parameter table carries a race term or a
     # value for one, so the race shift is not part of the published final
     # model and is omitted (see the vignette Assumptions and deviations).
-    logit_akathisia <- logit_ref + e_cav_time_scaled_logit * (CAV_TIME_SCALED / 1.52)^e_cav_time_scaled_logit_pow
+    logit_akathisia <- logit_ref + cov_cav_time_scaled_logit * (CAV_TIME_SCALED / 1.52)^cov_cav_time_scaled_logit_pow
     prob_akathisia <- expit(logit_akathisia)
 
     prob_akathisia ~ add(addSd_prob_akathisia)

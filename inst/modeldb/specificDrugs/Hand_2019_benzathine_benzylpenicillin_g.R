@@ -174,9 +174,9 @@ Hand_2019_benzathine_benzylpenicillin_g <- function() {
     # Allometric exponents were imposed a priori, not estimated (Results: the
     # exponent of -1/4 on kel is "equivalent to an exponential of 3/4 for CL and
     # 1 for V"), so both are fixed.
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Allometric exponent of fat-free mass on V/F; applied a priori (unitless)") # Results: 'equivalent to an exponential of 3/4 for CL and 1 for V'
-    e_ffm_kel <- fixed(-0.25)
+    cov_ffm_kel <- fixed(-0.25)
     label("Allometric exponent of fat-free mass on kel; applied a priori (unitless)") # Results: kel fixed 'with allometric scaling with an exponential of -1/4'
 
     # ==========================================================================
@@ -195,7 +195,7 @@ Hand_2019_benzathine_benzylpenicillin_g <- function() {
 
     # Linear fractional increase in t1/2,abs-2 for the higher-BMI stratum.
     # Estimated (the bootstrap column reports a median and a CI), not fixed.
-    e_bmi_thalf_abs2 <- 0.865
+    cov_bmi_thalf_abs2 <- 0.865
     label("Fractional increase in t1/2,abs-2 when BMI is at or above 25 kg/m^2 (unitless)") # Table 3: 'increase in t1/2,abs-2 with BMI >=25 kg/m2 (%)' = 86.5 (bootstrap 86.8, 95% CI 33.4-198)
 
     # ==========================================================================
@@ -279,8 +279,8 @@ Hand_2019_benzathine_benzylpenicillin_g <- function() {
     # carrying the a priori exponent of -1/4 on the same size descriptor and no
     # IIV, so clearance kel * V scales with the 3/4 power of fat-free mass, which
     # is exactly the equivalence the Results section asserts.
-    vc <- exp(lvc + etalvc) * (FFM / ffmRef)^e_ffm_vc
-    kel <- exp(lkel) * (FFM / ffmRef)^e_ffm_kel
+    vc <- exp(lvc + etalvc) * (FFM / ffmRef)^cov_ffm_vc
+    kel <- exp(lkel) * (FFM / ffmRef)^cov_ffm_kel
 
     # ---- Absorption ----------------------------------------------------------
     # t1/2,abs-1 carries IIV only. t1/2,abs-2 carries IIV, IOV, and the linear
@@ -290,7 +290,7 @@ Hand_2019_benzathine_benzylpenicillin_g <- function() {
     thalf_abs1 <- exp(lthalf_abs1 + etalthalf_abs1)
     thalf_abs2Base <- exp(lthalf_abs2 + etalthalf_abs2)
     thalf_abs2 <- thalf_abs2Base * exp(etaiov_lthalf_abs2_1) *
-      (1 + e_bmi_thalf_abs2 * bmiHigh)
+      (1 + cov_bmi_thalf_abs2 * bmiHigh)
 
     ka1 <- log(2) / thalf_abs1
     ka2 <- log(2) / thalf_abs2

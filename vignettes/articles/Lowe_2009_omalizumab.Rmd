@@ -91,15 +91,15 @@ consolidates them.
 | `lvc_complex` (V_C/f at 70 kg)                                         | 6.31 L                   | log(6.31)                | Table 3 |
 | `lp_ige` (R/f, IgE production at 70 kg, 365 ng/mL IgE0)                | 1220 ug/day              | log(1220/190.07) nmol/d  | Table 3 (footnote dagger) |
 | `lkd0` (Kd at XT = ET, 365 ng/mL IgE0)                                 | 1.81 nmol/L              | log(1.81)                | Table 3 |
-| `e_wt_cl`                                                              | 1.00                     | 1.00                     | Table 3 |
-| `e_wt_cl_ige`                                                          | 0.499                    | 0.499                    | Table 3 |
-| `e_wt_cl_complex`                                                      | 0.671                    | 0.671                    | Table 3 |
-| `e_wt_vc`                                                              | 0.828                    | 0.828                    | Table 3 |
-| `e_wt_vc_complex`                                                      | 0.549                    | 0.549                    | Table 3 |
-| `e_wt_p_ige`                                                           | 0.491                    | 0.491                    | Table 3 |
-| `e_ige_cl_ige`                                                         | 0.372                    | 0.372                    | Table 3 |
-| `e_ige_p_ige`                                                          | 0.594                    | 0.594                    | Table 3 |
-| `e_ige_kd0`                                                            | 0.115                    | 0.115                    | Table 3 |
+| `cov_wt_cl`                                                              | 1.00                     | 1.00                     | Table 3 |
+| `cov_wt_cl_ige`                                                          | 0.499                    | 0.499                    | Table 3 |
+| `cov_wt_cl_complex`                                                      | 0.671                    | 0.671                    | Table 3 |
+| `cov_wt_vc`                                                              | 0.828                    | 0.828                    | Table 3 |
+| `cov_wt_vc_complex`                                                      | 0.549                    | 0.549                    | Table 3 |
+| `cov_wt_p_ige`                                                           | 0.491                    | 0.491                    | Table 3 |
+| `cov_ige_cl_ige`                                                         | 0.372                    | 0.372                    | Table 3 |
+| `cov_ige_p_ige`                                                          | 0.594                    | 0.594                    | Table 3 |
+| `cov_ige_kd0`                                                            | 0.115                    | 0.115                    | Table 3 |
 | `alpha` (Kd ratio exponent)                                            | 0.0902                   | 0.0902                   | Table 3 |
 | `etalka` (variance)                                                    | 2.01 (CV 141%)           | 2.01                     | Table 3 |
 | `etalcl` + `etalvc` block (variance, covariance, variance)             | 0.162; 0.103; 0.0901     | identical                | Table 3 |

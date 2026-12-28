@@ -293,18 +293,18 @@ Wang_2026_serplulimab <- function() {
     # ---- Covariate effects (Wang 2026 Table 2 + Section 3.1 equations) -----
     # Continuous covariates are printed as power terms on the covariate/reference
     # ratio, e.g. (WT/62)^0.514, and are written in that same power form below.
-    e_wt_cl      <-  0.514;  label("Power exponent of body weight on baseline CL (unitless)")     # Wang 2026 Table 2 CLwt = 0.514 (RSE 6.46%, 95% CI 0.449-0.579); Section 3.1 equation: (WT/62)^0.514
-    e_alb_cl     <- -0.714;  label("Power exponent of albumin on baseline CL (unitless)")         # Wang 2026 Table 2 CLalb = -0.714 (RSE 9.39%, 95% CI -0.845 to -0.582); Section 3.1 equation: (ALB/41.4)^-0.714
-    e_tum_sld_cl <-  0.0548; label("Power exponent of baseline tumour burden on baseline CL (unitless)") # Wang 2026 Table 2 CLtmb = 0.0548 (RSE 20.8%, 95% CI 0.0325-0.0771); Section 3.1 equation: (TUMBUR/73)^0.0548
-    e_alp_cl     <-  0.0553; label("Power exponent of alkaline phosphatase on baseline CL (unitless)")   # Wang 2026 Table 2 CLalp = 0.0553 (RSE 29.9%, 95% CI 0.0229-0.0877); Section 3.1 equation: (ALP/94)^0.0553
-    e_wt_vc      <-  0.470;  label("Power exponent of body weight on Vc (unitless)")              # Wang 2026 Table 2 Vwt = 0.47 (RSE 5.81%, 95% CI 0.416-0.523); Section 3.1 equation: (WT/62)^0.470
-    e_alb_vc     <- -0.320;  label("Power exponent of albumin on Vc (unitless)")                  # Wang 2026 Table 2 Vcalb = -0.32 (RSE 14.2%, 95% CI -0.409 to -0.231); Section 3.1 equation: (ALB/41.4)^-0.320
-    e_alb_vp     <- -1.05;   label("Power exponent of albumin on Vp (unitless)")                  # Wang 2026 Table 2 Vpalb = -1.05 (RSE 15.5%, 95% CI -1.37 to -0.732); Section 3.1 equation: (ALB/41.4)^-1.05
-    e_tum_sld_vp <-  0.107;  label("Power exponent of baseline tumour burden on Vp (unitless)")   # Wang 2026 Table 2 VPtmb = 0.107 (RSE 24.6%, 95% CI 0.0554-0.158); Section 3.1 equation: (TUMBUR/73)^0.107
+    cov_wt_cl      <-  0.514;  label("Power exponent of body weight on baseline CL (unitless)")     # Wang 2026 Table 2 CLwt = 0.514 (RSE 6.46%, 95% CI 0.449-0.579); Section 3.1 equation: (WT/62)^0.514
+    cov_alb_cl     <- -0.714;  label("Power exponent of albumin on baseline CL (unitless)")         # Wang 2026 Table 2 CLalb = -0.714 (RSE 9.39%, 95% CI -0.845 to -0.582); Section 3.1 equation: (ALB/41.4)^-0.714
+    cov_tum_sld_cl <-  0.0548; label("Power exponent of baseline tumour burden on baseline CL (unitless)") # Wang 2026 Table 2 CLtmb = 0.0548 (RSE 20.8%, 95% CI 0.0325-0.0771); Section 3.1 equation: (TUMBUR/73)^0.0548
+    cov_alp_cl     <-  0.0553; label("Power exponent of alkaline phosphatase on baseline CL (unitless)")   # Wang 2026 Table 2 CLalp = 0.0553 (RSE 29.9%, 95% CI 0.0229-0.0877); Section 3.1 equation: (ALP/94)^0.0553
+    cov_wt_vc      <-  0.470;  label("Power exponent of body weight on Vc (unitless)")              # Wang 2026 Table 2 Vwt = 0.47 (RSE 5.81%, 95% CI 0.416-0.523); Section 3.1 equation: (WT/62)^0.470
+    cov_alb_vc     <- -0.320;  label("Power exponent of albumin on Vc (unitless)")                  # Wang 2026 Table 2 Vcalb = -0.32 (RSE 14.2%, 95% CI -0.409 to -0.231); Section 3.1 equation: (ALB/41.4)^-0.320
+    cov_alb_vp     <- -1.05;   label("Power exponent of albumin on Vp (unitless)")                  # Wang 2026 Table 2 Vpalb = -1.05 (RSE 15.5%, 95% CI -1.37 to -0.732); Section 3.1 equation: (ALB/41.4)^-1.05
+    cov_tum_sld_vp <-  0.107;  label("Power exponent of baseline tumour burden on Vp (unitless)")   # Wang 2026 Table 2 VPtmb = 0.107 (RSE 24.6%, 95% CI 0.0554-0.158); Section 3.1 equation: (TUMBUR/73)^0.107
 
     # Categorical covariates enter as exp(coefficient * indicator).
-    e_sexf_cl <- -0.145; label("Exponential coefficient of female sex on baseline CL (unitless)") # Wang 2026 Table 2 CLsex = -0.145 (RSE 10.8%, 95% CI -0.175 to -0.114); Section 3.1 equation: exp[-0.145 * (Female)] with Female = 1 for female
-    e_sexf_vc <- -0.14;  label("Exponential coefficient of female sex on Vc (unitless)")          # Wang 2026 Table 2 Vcsex = -0.14 (RSE 8.6%, 95% CI -0.163 to -0.116); Section 3.1 equation: exp[-0.14 * (Female)] with Female = 1 for female
+    cov_sexf_cl <- -0.145; label("Exponential coefficient of female sex on baseline CL (unitless)") # Wang 2026 Table 2 CLsex = -0.145 (RSE 10.8%, 95% CI -0.175 to -0.114); Section 3.1 equation: exp[-0.145 * (Female)] with Female = 1 for female
+    cov_sexf_vc <- -0.14;  label("Exponential coefficient of female sex on Vc (unitless)")          # Wang 2026 Table 2 Vcsex = -0.14 (RSE 8.6%, 95% CI -0.163 to -0.116); Section 3.1 equation: exp[-0.14 * (Female)] with Female = 1 for female
 
     # ---- Inter-individual variability (Wang 2026 Table 2) ------------------
     # Table 2 note: "IIV for CL, Vc, Q, Vp, Emax, and residual are reported as
@@ -380,22 +380,22 @@ Wang_2026_serplulimab <- function() {
     # 2. Individual baseline CL (CL at t = 0), Vc, Q and Vp, in the power form
     #    printed in Wang 2026 Section 3.1.
     cl0 <- exp(lcl0 + etalcl) *
-      (WT      / 62)^e_wt_cl *
-      (ALB     / 41.4)^e_alb_cl *
-      (TUM_SLD / 73)^e_tum_sld_cl *
-      (ALP     / 94)^e_alp_cl *
-      exp(e_sexf_cl * SEXF)
+      (WT      / 62)^cov_wt_cl *
+      (ALB     / 41.4)^cov_alb_cl *
+      (TUM_SLD / 73)^cov_tum_sld_cl *
+      (ALP     / 94)^cov_alp_cl *
+      exp(cov_sexf_cl * SEXF)
 
     vc <- exp(lvc0 + etalvc) *
-      (WT  / 62)^e_wt_vc *
-      (ALB / 41.4)^e_alb_vc *
-      exp(e_sexf_vc * SEXF)
+      (WT  / 62)^cov_wt_vc *
+      (ALB / 41.4)^cov_alb_vc *
+      exp(cov_sexf_vc * SEXF)
 
     q <- exp(lq + etalq)
 
     vp <- exp(lvp + etalvp) *
-      (ALB     / 41.4)^e_alb_vp *
-      (TUM_SLD / 73)^e_tum_sld_vp
+      (ALB     / 41.4)^cov_alb_vp *
+      (TUM_SLD / 73)^cov_tum_sld_vp
 
     # 3. Time-varying CL: sigmoidal in time since the first dose.
     #    t^lambda / (T50^lambda + t^lambda) rises from 0 at t = 0 to 1 as

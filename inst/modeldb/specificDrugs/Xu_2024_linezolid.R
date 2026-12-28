@@ -185,9 +185,9 @@ Xu_2024_linezolid <- function() {
     label("Central volume of distribution (L)")                         # Xu 2024 Table 3 (TVv = 57.1) and final-model equation p. 5078
 
     # Covariate effects on CL, both power-model exponents.
-    e_age_cl <- -0.56
+    cov_age_cl <- -0.56
     label("Power exponent of age on CL (unitless)")                     # Xu 2024 final-model equation p. 5078 ((age/82)^-0.56); Table 3 theta_Age = -0.6
-    e_crcl_cl <- 0.50
+    cov_crcl_cl <- 0.50
     label("Power exponent of creatinine clearance on CL (unitless)")    # Xu 2024 final-model equation p. 5078 ((CrCL/42.0)^0.50); Table 3 theta_CrCL = 0.5
 
     # Inter-individual variability. Table 3 reports omega^2_CL = 0.1 under
@@ -213,7 +213,7 @@ Xu_2024_linezolid <- function() {
     # Individual clearance: power model in age and Cockcroft-Gault CrCL,
     # centred at the PPK-cohort medians (Xu 2024 p. 5078)
     #   CL (L/h) = 2.7 * (age/82)^-0.56 * (CrCL/42.0)^0.50 * exp(eta_CL)
-    cl <- exp(lcl + etalcl) * (AGE / 82)^e_age_cl * (CRCL / 42.0)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (AGE / 82)^cov_age_cl * (CRCL / 42.0)^cov_crcl_cl
 
     # V (L) = 57.1, a typical value with no inter-individual variability
     vc <- exp(lvc)

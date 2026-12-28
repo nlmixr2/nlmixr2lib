@@ -154,14 +154,14 @@ for review. Every value is a **final** estimate from Table 2; the supplement's
 | `lvc` | log(37.90) L | Table 2, Vc (RSE 11%, SIR 95% CI 30.65-45.27) |
 | `lv_crrt` | log(23.50) L | Table 2, Vcrrt (RSE 12%, SIR 95% CI 18.21-28.82) |
 | `lq` | log(38.80) L/h | Table 2, Q (RSE 25%, SIR 95% CI 20.07-48.95) |
-| `e_wt_vc` | 0.799 | Table 2, "WT on Vc" (RSE 7%, SIR 95% CI 0.690-0.914); supplement `$PK` THETA(6) |
+| `cov_wt_vc` | 0.799 | Table 2, "WT on Vc" (RSE 7%, SIR 95% CI 0.690-0.914); supplement `$PK` THETA(6) |
 | `etalcl` | 0.187 | Table 2, IIV CL, omega^2 (RSE 18%, shrinkage 15.9%) |
 | `etalvc` | 0.097 | Table 2, IIV Vc, omega^2 (RSE 29%, shrinkage 7.8%) |
 | `etalv_crrt` | 0.084 | Table 2, IIV Vcrrt, omega^2 (RSE 59%, shrinkage 36.4%) |
 | `etalq` | 0.412 | Table 2, IIV Q, omega^2 (RSE 35%, shrinkage 44.5%) |
 | `addSd` | 0.375 mg/L | Table 2, Additive error (RSE 13%, SIR 95% CI 0.298-0.473) |
 | `cl` two-level switch on `DIS_ARF` | n/a | Supplement `$PK`: `CL = THETA(1)*EXP(ETA(1))`, `IF (URINE.EQ.4) CL = THETA(2)*EXP(ETA(1))` |
-| `vc <- exp(lvc + etalvc) * (WT/70)^e_wt_vc` | n/a | Supplement `$PK`: `V1 = THETA(3)*(WT/70)**THETA(6)*EXP(ETA(2))`; Discussion confirms the 70 kg reference |
+| `vc <- exp(lvc + etalvc) * (WT/70)^cov_wt_vc` | n/a | Supplement `$PK`: `V1 = THETA(3)*(WT/70)**THETA(6)*EXP(ETA(2))`; Discussion confirms the 70 kg reference |
 | `clcrrt <- QEFF * RRT_CRRT_ACTIVE` | n/a | Supplement `$PK`: `IF (CRRTYN.EQ.0) CL_crrt = 0`, `IF (CRRTYN.EQ.1) CL_crrt = CLCRRT` |
 | `kel`, `k12`, `k21`, `k20` | n/a | Supplement `$PK`: `K10 = CL/V1`, `K12 = Q/V1`, `K21 = Q/V2`, `K20 = CL_crrt/V2` |
 | `d/dt(central)`, `d/dt(crrt)` | n/a | Supplement `$DES`, both `DADT` lines |

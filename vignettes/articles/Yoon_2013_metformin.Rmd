@@ -57,9 +57,9 @@ collects them in one place for review.
 | `lcl` = log(136)            | 136 L/h    | Yoon 2013 Table III TV(CL/F) (RSE 18.4%)         |
 | `lvc` = log(112)            | 112 L      | Yoon 2013 Table III TV(V/F) (RSE 6.88%)          |
 | `ltlag` = log(0.182)        | 0.182 h    | Yoon 2013 Table III TV(Tlag) (RSE 9.78%)         |
-| `e_snp_oct2_cl`             | -0.248     | Yoon 2013 Table III theta_OCT2 (RSE 15.8%)       |
-| `e_snp_octn1_cl`            | -0.234     | Yoon 2013 Table III theta_OCTN1 (RSE 61.1%)      |
-| `e_wt_vc`                   | 0.0183     | Yoon 2013 Table III theta_BW (RSE 42.8%)         |
+| `cov_snp_oct2_cl`             | -0.248     | Yoon 2013 Table III theta_OCT2 (RSE 15.8%)       |
+| `cov_snp_octn1_cl`            | -0.234     | Yoon 2013 Table III theta_OCTN1 (RSE 61.1%)      |
+| `cov_wt_vc`                   | 0.0183     | Yoon 2013 Table III theta_BW (RSE 42.8%)         |
 | `etalcl` variance           | 0.0800     | Yoon 2013 Table III w^2 CL/F (RSE 13.4%)         |
 | `etalvc` variance           | 0.295      | Yoon 2013 Table III w^2 V/F  (RSE 15.4%)         |
 | `etalka` variance           | 0.0572     | Yoon 2013 Table III w^2 ka   (RSE 9.63%)         |

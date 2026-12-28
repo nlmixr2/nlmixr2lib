@@ -14,6 +14,6 @@ example_models:
 notes: Ratified 2026-11-25 alongside the Fidler 2018 olopatadine extraction (PMC6061088),
   adopting the name the Lalovic 2020 models already used. Spelled with the full `placebo`
   token as `slope_placebo` and `kon_placebo` are. Its covariate effects follow the
-  `e_<cov>_logit_placebo` pattern.
+  `cov_<cov>_logit_placebo` pattern.
 gloss: canonical logit-scale placebo intercept or shift
 section: Paper-named mechanistic parameters

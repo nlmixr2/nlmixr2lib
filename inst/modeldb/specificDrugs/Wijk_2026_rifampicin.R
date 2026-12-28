@@ -114,12 +114,12 @@ Wijk_2026_rifampicin <- function() {
     le0 <- log(12.0658); label("B0TTP, baseline TTP without lung cavitation, none/scanty smear (day)") # Supplementary H $THETA(1) 12.0658; Table 2 'B0TTP 12.1 days'
     lkttp <- log(0.0555681); label("kTTP, exponential rate of TTP rise without lung cavitation, age 38 y, log2 AUC 4.61 (1/day)") # Supplementary H $THETA(2) 0.0555681 1/day; Table 2 'kTTP 0.389 (1/week)' = 0.0555681 * 7
 
-    e_lung_cavity_e0 <- -0.184286; label("Lung cavitation on B0TTP, fractional change (unitless)") # Supplementary H $THETA(5)/$THETA(1) - 1 = 9.84224/12.0658 - 1; Table 2 'Effect of lung cavitation on B0TTP -18.7%'
-    e_lung_cavity_kttp <- -0.334964; label("Lung cavitation on kTTP, fractional change (unitless)") # Supplementary H $THETA(6)/$THETA(2) - 1 = 0.0369548/0.0555681 - 1; Table 2 'Effect of lung cavitation on kTTP -33.2%'
-    e_age_kttp <- -0.0102128; label("Age on kTTP, fractional change per year from 38 years (1/year)") # Supplementary H $THETA(7); Table 2 'Effect of age on kTTP -10.2 %/10 y'
-    e_auc_rif_kttp <- 0.15603; label("Rifampicin AUC0-24 on kTTP, fractional change per doubling from log2 AUC 4.61 (unitless)") # Supplementary H $THETA(8); Table 2 'Effect of rifampicin AUC on kTTP +15.6 %/doubling'
-    e_sputum_smear_1plus_e0 <- -0.302469; label("Smear grade 1+ on B0TTP, fractional change (unitless)") # Supplementary H $THETA(9); Table 2 'Effect of smear grade 1+ on B0TTP -30.2%'
-    e_sputum_smear_ge2plus_e0 <- -0.416236; label("Smear grade 2+/3+ on B0TTP, fractional change (unitless)") # Supplementary H $THETA(10); Table 2 'Effect of smear grade 2+/3+ on B0TTP -41.6%'
+    cov_lung_cavity_e0 <- -0.184286; label("Lung cavitation on B0TTP, fractional change (unitless)") # Supplementary H $THETA(5)/$THETA(1) - 1 = 9.84224/12.0658 - 1; Table 2 'Effect of lung cavitation on B0TTP -18.7%'
+    cov_lung_cavity_kttp <- -0.334964; label("Lung cavitation on kTTP, fractional change (unitless)") # Supplementary H $THETA(6)/$THETA(2) - 1 = 0.0369548/0.0555681 - 1; Table 2 'Effect of lung cavitation on kTTP -33.2%'
+    cov_age_kttp <- -0.0102128; label("Age on kTTP, fractional change per year from 38 years (1/year)") # Supplementary H $THETA(7); Table 2 'Effect of age on kTTP -10.2 %/10 y'
+    cov_auc_rif_kttp <- 0.15603; label("Rifampicin AUC0-24 on kTTP, fractional change per doubling from log2 AUC 4.61 (unitless)") # Supplementary H $THETA(8); Table 2 'Effect of rifampicin AUC on kTTP +15.6 %/doubling'
+    cov_sputum_smear_1plus_e0 <- -0.302469; label("Smear grade 1+ on B0TTP, fractional change (unitless)") # Supplementary H $THETA(9); Table 2 'Effect of smear grade 1+ on B0TTP -30.2%'
+    cov_sputum_smear_ge2plus_e0 <- -0.416236; label("Smear grade 2+/3+ on B0TTP, fractional change (unitless)") # Supplementary H $THETA(10); Table 2 'Effect of smear grade 2+/3+ on B0TTP -41.6%'
 
     # IIV, variances on the log scale (Table 2 reports sqrt(omega2) as %CV).
     etale0 ~ 0.057891 # Supplementary H $OMEGA 1 'BSVBL' 0.057891; Table 2 'BSV in B0TTP 24.1 %CV' = sqrt(0.057891)
@@ -132,16 +132,16 @@ Wijk_2026_rifampicin <- function() {
     # Supplementary H $PRED: the smear grades are mutually exclusive, so the
     # two indicators share one multiplier, as BL_SMEAR_GRADE does.
     e0 <- exp(le0 + etale0) *
-      (1 + e_lung_cavity_e0 * LUNG_CAVITY) *
-      (1 + e_sputum_smear_1plus_e0 * SPUTUM_SMEAR_1PLUS +
-        e_sputum_smear_ge2plus_e0 * SPUTUM_SMEAR_GE2PLUS)
+      (1 + cov_lung_cavity_e0 * LUNG_CAVITY) *
+      (1 + cov_sputum_smear_1plus_e0 * SPUTUM_SMEAR_1PLUS +
+        cov_sputum_smear_ge2plus_e0 * SPUTUM_SMEAR_GE2PLUS)
 
     # Linear effects on the raw age deviation (years) and on the log2 AUC
     # deviation (doublings); centring values hardcoded in Supplementary H.
     kttp <- exp(lkttp + etalkttp) *
-      (1 + e_lung_cavity_kttp * LUNG_CAVITY) *
-      (1 + e_age_kttp * (AGE - 38)) *
-      (1 + e_auc_rif_kttp * (log(AUC_RIF) / log(2) - 4.61))
+      (1 + cov_lung_cavity_kttp * LUNG_CAVITY) *
+      (1 + cov_age_kttp * (AGE - 38)) *
+      (1 + cov_auc_rif_kttp * (log(AUC_RIF) / log(2) - 4.61))
 
     # Equation 1; time is days after the start of treatment.
     ttp <- e0 * exp(kttp * time)

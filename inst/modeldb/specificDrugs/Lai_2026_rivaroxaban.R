@@ -285,9 +285,9 @@ Lai_2026_rivaroxaban <- function() {
     # the log-parameter scale, so a "power function" on a log-transformed
     # covariate and a "proportional shift" on an untransformed one are the same
     # log-linear machinery:
-    #   log(CL_i) = log(CL_pop) + e_crcl_cl * log(CrCL_i / 54)
-    #                           + e_..._inh_cl * INH_i          + eta_CL
-    #   log(V_i)  = log(V_pop)  + e_ffm_vc * (LBW_i - 48)       + eta_V
+    #   log(CL_i) = log(CL_pop) + cov_crcl_cl * log(CrCL_i / 54)
+    #                           + cov_..._inh_cl * INH_i          + eta_CL
+    #   log(V_i)  = log(V_pop)  + cov_ffm_vc * (LBW_i - 48)       + eta_V
     # Results 3.3.2 names the two CL/F forms ("CrCL with a power function and the
     # use of a CYP3A4/P-gp inhibitor with a proportional shift function") and
     # Results 3.3.1 names the V/F form ("the model incorporating LBW using a
@@ -296,9 +296,9 @@ Lai_2026_rivaroxaban <- function() {
     # = 0.684, i.e. a 31.6% reduction, and the Discussion states "Concurrent use
     # of CYP3A4/P-gp inhibitors reduced CL/F by 32%". A linear (1 + beta) reading
     # would give 38% and does not match.
-    e_crcl_cl                  <-  0.64; label("Creatinine-clearance power exponent on CL/F (unitless)")            # Table 2 final model "CrCl on CL/F 0.64 (RSE 19.78%)"; Results 3.3.2
-    e_conmed_cyp3a4_pgp_inh_cl <- -0.38; label("Log-scale shift in CL/F when a CYP3A4 or P-gp inhibitor is coadministered (unitless)")  # Table 2 final model "CYP3A4/P-gp inhibitors on CL/F -0.38 (RSE 5.44%)"; Results 3.3.2
-    e_ffm_vc                   <-  0.01; label("Log-scale shift in V/F per kg of lean body weight above 48 kg (1/kg)")                  # Table 2 final model "LBW on V/F 0.01 (RSE 41.37%)"; Results 3.3.1
+    cov_crcl_cl                  <-  0.64; label("Creatinine-clearance power exponent on CL/F (unitless)")            # Table 2 final model "CrCl on CL/F 0.64 (RSE 19.78%)"; Results 3.3.2
+    cov_conmed_cyp3a4_pgp_inh_cl <- -0.38; label("Log-scale shift in CL/F when a CYP3A4 or P-gp inhibitor is coadministered (unitless)")  # Table 2 final model "CYP3A4/P-gp inhibitors on CL/F -0.38 (RSE 5.44%)"; Results 3.3.2
+    cov_ffm_vc                   <-  0.01; label("Log-scale shift in V/F per kg of lean body weight above 48 kg (1/kg)")                  # Table 2 final model "LBW on V/F 0.01 (RSE 41.37%)"; Results 3.3.1
 
     # IIV, log-normal on both CL/F and V/F ("IIV included the apparent volume of
     # distribution (V/F) and CL/F, both of which were best described by an
@@ -329,9 +329,9 @@ Lai_2026_rivaroxaban <- function() {
     # exponential rather than linear.
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) *
-      (CRCL / 54)^e_crcl_cl *
-      exp(e_conmed_cyp3a4_pgp_inh_cl * CONMED_CYP3A4_PGP_INH)
-    vc <- exp(lvc + etalvc) * exp(e_ffm_vc * (FFM - 48))
+      (CRCL / 54)^cov_crcl_cl *
+      exp(cov_conmed_cyp3a4_pgp_inh_cl * CONMED_CYP3A4_PGP_INH)
+    vc <- exp(lvc + etalvc) * exp(cov_ffm_vc * (FFM - 48))
 
     kel <- cl / vc
 

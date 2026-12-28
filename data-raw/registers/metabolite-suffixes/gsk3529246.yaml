@@ -8,7 +8,7 @@ role: GSK3529246, the active metabolite composite of molibresib (GSK525762, a BE
   that composite, not the N-desethyl species alone. Used on the `transit1_gsk3529246`
   formation-delay compartment, the `central_gsk3529246` / `peripheral1_gsk3529246`
   compartments, the `lktr_gsk3529246` / `lcl_gsk3529246` / `lvc_gsk3529246` / `lq_gsk3529246`
-  / `lvp_gsk3529246` parameters, the `e_ast_cl_gsk3529246` covariate effect, the `Cc_gsk3529246`
+  / `lvp_gsk3529246` parameters, the `cov_ast_cl_gsk3529246` covariate effect, the `Cc_gsk3529246`
   output and the `propSd_gsk3529246` residual SD.
 source_aliases:
 - alias: m

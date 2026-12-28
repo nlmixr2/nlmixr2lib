@@ -172,9 +172,9 @@ Bienert_2020_propofol_fentanyl <- function() {
     label("Baseline cardiac output CO0 (L/min)") # Table 3: C00 = 5.59 L/min (RSE 4.5%)
     lslope_co <- log(1.09)
     label("Linear rate of change of cardiac output alphaCO, Study I at age 60 ((L/min)/h)") # Table 3: alphaCO = 1.09 (L/min)/h (RSE 15.2%)
-    e_age_slope_co <- -0.0323
+    cov_age_slope_co <- -0.0323
     label("Linear age effect on alphaCO; centred at 60 years (1/year)") # Table 3: betaAGE = -3.23 %/year (RSE 24.2%)
-    e_study_slope_co <- -0.509
+    cov_study_slope_co <- -0.509
     label("Fractional change in alphaCO in Study II vs Study I (fraction)") # Table 3: betaSTUDY = -50.9 % (RSE 27.5%)
 
     # Inter-individual variability (Eq. 4, log-normal). Table 3 gives %CV;
@@ -214,8 +214,8 @@ Bienert_2020_propofol_fentanyl <- function() {
     # constant Study II / Study I ratio).
     rbase_co <- exp(lrbase_co + etalrbase_co)
     slope_co <- exp(lslope_co + etalslope_co) *
-      (1 + e_age_slope_co * (AGE - 60)) *
-      (1 + e_study_slope_co * STUDY_BIENERT2020)
+      (1 + cov_age_slope_co * (AGE - 60)) *
+      (1 + cov_study_slope_co * STUDY_BIENERT2020)
     t_co <- t
     if (t > 300) {
       t_co <- 300

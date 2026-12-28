@@ -192,13 +192,13 @@ Altcheh_2023_benznidazole <- function() {
     lcl <- log(2.1);   label("Apparent oral clearance CL/F at the 70 kg allometric reference (L/h)")     # Altcheh 2023 Table 2 and displayed equation: CL/F = 2.1 L/h at Wt = 70 kg [95% CI 1.89; 2.39]
 
     # V/F is LINEAR in weight: V/F = b0 + b1 * WT. lvc carries the
-    # intercept b0 (the natural-scale offset, in L) and e_wt_vc carries
+    # intercept b0 (the natural-scale offset, in L) and cov_wt_vc carries
     # the slope b1 (L per kg). This is the additive-covariate encoding
     # established by Goggin_2004_emfilermin.R (tvp_vc <- exp(lvc) +
-    # e_wt_vc * (WT - 62)); do NOT read lvc as a typical volume at a
+    # cov_wt_vc * (WT - 62)); do NOT read lvc as a typical volume at a
     # reference weight, and do NOT exponentiate the weight term.
     lvc     <- log(1.75); label("Intercept b0 of the linear V/F-weight relationship; apparent volume at extrapolated WT = 0 (L)")  # Altcheh 2023 Table 2: b0 = 1.75 [95% CI 0; 4.48]
-    e_wt_vc <- 0.804;     label("Linear additive effect of WT on V/F; per kg body weight (L/kg)")                                      # Altcheh 2023 Table 2: b1 = 0.804 [95% CI 0.62; 0.99]
+    cov_wt_vc <- 0.804;     label("Linear additive effect of WT on V/F; per kg body weight (L/kg)")                                      # Altcheh 2023 Table 2: b1 = 0.804 [95% CI 0.62; 0.99]
 
     # Allometric exponent on CL/F. Altcheh 2023 Methods ('Covariate
     # model') states the allometric scaling used "the theory-based
@@ -208,7 +208,7 @@ Altcheh_2023_benznidazole <- function() {
     # structural assumption, not an estimate: Table 2 reports a CI for
     # the 2.1 L/h coefficient but none for the 0.75 exponent, which is
     # printed as a literal in the displayed CL/F equation.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of WT on CL/F; the theory-based 3/4 (unitless)")  # Altcheh 2023 Methods 'Covariate model' + displayed CL/F equation exponent 0.75
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of WT on CL/F; the theory-based 3/4 (unitless)")  # Altcheh 2023 Methods 'Covariate model' + displayed CL/F equation exponent 0.75
 
     # ---------------------------------------------------------------
     # Inter-individual variability. Altcheh 2023 Methods ('Population PK
@@ -234,12 +234,12 @@ Altcheh_2023_benznidazole <- function() {
     # effects on the log scale; V/F carries its log-normal random effect
     # multiplicatively on the natural-scale linear weight model.
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
 
     # V/F = (b0 + b1 * WT) * exp(eta). The weight term is additive on
     # the natural scale (Altcheh 2023 displayed V/F equation), so the
     # bracket is formed before the exponential IIV multiplier is applied.
-    vc <- (exp(lvc) + e_wt_vc * WT) * exp(etalvc)
+    vc <- (exp(lvc) + cov_wt_vc * WT) * exp(etalvc)
 
     kel <- cl / vc
 

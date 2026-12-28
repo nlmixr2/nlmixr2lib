@@ -92,7 +92,7 @@ Muensterman_2022_upadacitinib_hb_decrease_lln <- function() {
     label("Average concentration giving half the maximum logit effect at the centring age (ng/mL)")
     # Table S5 Hb decrease below normal 'EC50' = 86.5 (95% CI 16.2; 463)
 
-    e_age_ec50 <- -2.82
+    cov_age_ec50 <- -2.82
     label("Power exponent of age on EC50 (unitless)")
     # Table S5 Hb decrease below normal 'Age on EC50' = -2.82 (95% CI -5.16; -0.48)
 
@@ -107,7 +107,7 @@ Muensterman_2022_upadacitinib_hb_decrease_lln <- function() {
     # Centring age assumed (see AGE in covariateData).
     ref_age <- 52 # years
     emax <- exp(lemax)
-    ec50 <- exp(lec50) * (AGE / ref_age)^e_age_ec50
+    ec50 <- exp(lec50) * (AGE / ref_age)^cov_age_ec50
     logit_hb_decrease_2g_lln <- logit_ref + emax * CAV / (ec50 + CAV)
     prob_hb_decrease_2g_lln <- expit(logit_hb_decrease_2g_lln)
     prob_hb_decrease_2g_lln ~ add(addSd_prob_hb_decrease_2g_lln)

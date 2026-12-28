@@ -94,7 +94,7 @@ Ooi_2023_bevurogant_pasi <- function() {
   ini({
     # Baseline on the logit scale, with a Box-Cox transformed random effect
     logitrbase <- -0.780; label("Logit of the baseline disease state, sPGA 3 (unitless)") # Table 3 'Baseline' = -0.780
-    e_spga_rbase <- 0.154; label("Additive shift of baseline sPGA 4 on the logit baseline (unitless)") # Table 3 'Baseline sPGA effect on baseline' = 0.154
+    cov_spga_rbase <- 0.154; label("Additive shift of baseline sPGA 4 on the logit baseline (unitless)") # Table 3 'Baseline sPGA effect on baseline' = 0.154
     boxcox_rbase <- 3.03; label("Box-Cox shape parameter of the baseline random effect (unitless)") # Table 3 'Box-Cox coefficient for baseline' = 3.03
 
     # Placebo effect: typical value 0, individual values only
@@ -123,7 +123,7 @@ Ooi_2023_bevurogant_pasi <- function() {
     eta_bc <- (exp(etalogitrbase * boxcox_rbase) - 1) / boxcox_rbase
     spga_severe <- 0
     if (SPGA_BL >= 4) spga_severe <- 1
-    rbase <- expit(logitrbase + e_spga_rbase * spga_severe + eta_bc)
+    rbase <- expit(logitrbase + cov_spga_rbase * spga_severe + eta_bc)
 
     # Imax by prior-biologic category, logit-scale IIV
     logitimax_typ <- logitimax_bionaive * (1 - PRIOR_BIO) +

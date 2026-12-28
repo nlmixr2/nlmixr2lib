@@ -72,8 +72,8 @@ Stricker_2015_aminocaproic_acid <- function() {
 
     # Allometric exponents, fixed at physiologic values per Stricker 2015 Methods 'Full covariate model'
     # ("an allometric power parameter ... fixed at 0.75 for clearances and at 1 for volumes").
-    e_wt_cl_q  <- fixed(0.75); label("Shared allometric exponent on CL and Q (unitless)")  # Stricker 2015 Methods
-    e_wt_vc_vp <- fixed(1.00); label("Shared allometric exponent on V1 and V2 (unitless)") # Stricker 2015 Methods
+    cov_wt_cl_q  <- fixed(0.75); label("Shared allometric exponent on CL and Q (unitless)")  # Stricker 2015 Methods
+    cov_wt_vc_vp <- fixed(1.00); label("Shared allometric exponent on V1 and V2 (unitless)") # Stricker 2015 Methods
 
     # Emax-type postnatal-age maturation on CL: factor = PNA / (tm50_cl + PNA).
     # ~50% maturation at PNA = tm50_cl = 1.53 months and ~90% maturation by 15 months
@@ -85,8 +85,8 @@ Stricker_2015_aminocaproic_acid <- function() {
     # as the implicit reference (both indicators = 0 -> factor = 1.0). Authors note the effect is not
     # clinically relevant but retain it in the final model for magnitude / precision reporting
     # (Stricker 2015 Results p.694; Table 5 caption).
-    e_dis_scol_idio_cl    <- 1.10; label("Multiplicative CL factor for idiopathic-scoliosis cohort; vs craniofacial reference (unitless)")    # Stricker 2015 Table 5 'Impact of idiopathic spines'
-    e_dis_scol_nonidio_cl <- 0.97; label("Multiplicative CL factor for non-idiopathic-scoliosis cohort; vs craniofacial reference (unitless)") # Stricker 2015 Table 5 'Impact of non-idiopathic spines'
+    cov_dis_scol_idio_cl    <- 1.10; label("Multiplicative CL factor for idiopathic-scoliosis cohort; vs craniofacial reference (unitless)")    # Stricker 2015 Table 5 'Impact of idiopathic spines'
+    cov_dis_scol_nonidio_cl <- 0.97; label("Multiplicative CL factor for non-idiopathic-scoliosis cohort; vs craniofacial reference (unitless)") # Stricker 2015 Table 5 'Impact of non-idiopathic spines'
 
     # IIV: block-correlated on CL, V1, V2. No IIV on Q (Stricker 2015 Results:
     # "addition of an interindividual variability estimate on Q resulted in less precise parameter
@@ -119,13 +119,13 @@ Stricker_2015_aminocaproic_acid <- function() {
 
     # Diagnosis / surgery-type cohort effect on CL (multiplicative power form;
     # both indicators 0 selects the craniofacial reference -> factor = 1.0).
-    diag_cl <- (e_dis_scol_idio_cl ^ DIS_SCOL_IDIO) * (e_dis_scol_nonidio_cl ^ DIS_SCOL_NONIDIO)
+    diag_cl <- (cov_dis_scol_idio_cl ^ DIS_SCOL_IDIO) * (cov_dis_scol_nonidio_cl ^ DIS_SCOL_NONIDIO)
 
     # 2. Individual PK parameters with fixed allometric weight scaling (reference 70 kg)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q  * age_factor_cl * diag_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp
-    q  <- exp(lq)           * (WT / 70)^e_wt_cl_q
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q  * age_factor_cl * diag_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp
+    q  <- exp(lq)           * (WT / 70)^cov_wt_cl_q
 
     # 3. Micro-constants
     kel <- cl / vc

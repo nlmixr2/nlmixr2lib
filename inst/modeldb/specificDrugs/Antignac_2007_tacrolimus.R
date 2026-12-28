@@ -160,7 +160,7 @@ Antignac_2007_tacrolimus <- function() {
     # E_PRD = 1 + theta_PRD if PRD > 25 mg, else 1). The threshold
     # indicator is derived inside model() from the continuous PRED_DOSE
     # column.
-    e_pred_dose_high_cl <- 0.575
+    cov_pred_dose_high_cl <- 0.575
     label("Fractional increase in CL when PRED_DOSE > 25 mg/day (unitless)")
     # Antignac 2007 Table 4 qPRD Mean = 0.575
 
@@ -214,7 +214,7 @@ Antignac_2007_tacrolimus <- function() {
     # so the underlying continuous PRED_DOSE column remains available;
     # same pattern as TerHeine_2018_everolimus.R.
     pred_high   <- (PRED_DOSE > 25)
-    pred_effect <- 1 + e_pred_dose_high_cl * pred_high
+    pred_effect <- 1 + cov_pred_dose_high_cl * pred_high
 
     cl <- cl_baseline * pod_effect * pred_effect
 

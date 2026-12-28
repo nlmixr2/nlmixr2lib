@@ -41,7 +41,7 @@ Machacek_2024_huntington_nfl <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 with DIS_HUNTINGTON_MANIFEST = 0 (healthy control)",
-      notes = "Enters exp(e_huntington_premanifest_cl * DIS_HUNTINGTON_PREMANIFEST) on CLNfL, and (summed with DIS_HUNTINGTON_MANIFEST) selects the HD value of the brain-volume quadratic coefficient k2.",
+      notes = "Enters exp(cov_huntington_premanifest_cl * DIS_HUNTINGTON_PREMANIFEST) on CLNfL, and (summed with DIS_HUNTINGTON_MANIFEST) selects the HD value of the brain-volume quadratic coefficient k2.",
       source_name = "group (premanifest); GROUP_premanifest"
     ),
     DIS_HUNTINGTON_MANIFEST = list(
@@ -49,7 +49,7 @@ Machacek_2024_huntington_nfl <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 with DIS_HUNTINGTON_PREMANIFEST = 0 (healthy control)",
-      notes = "Enters exp(e_huntington_manifest_cl * DIS_HUNTINGTON_MANIFEST) on CLNfL, and (summed with DIS_HUNTINGTON_PREMANIFEST) selects the HD value of k2.",
+      notes = "Enters exp(cov_huntington_manifest_cl * DIS_HUNTINGTON_MANIFEST) on CLNfL, and (summed with DIS_HUNTINGTON_PREMANIFEST) selects the HD value of k2.",
       source_name = "group (manifest); GROUP_manifest"
     ),
     HTT_CAG_REPEATS = list(
@@ -57,7 +57,7 @@ Machacek_2024_huntington_nfl <- function() {
       units = "(count)",
       type = "continuous",
       notes = paste(
-        "Power effect (HTT_CAG_REPEATS / 42.5)^e_htt_cag_repeats_k2 on k2 in HD subjects only (Eq. 6). Not used for healthy controls, but must be a finite positive number for them (42.5 is a neutral placeholder); an NA propagates through the gated sum.",
+        "Power effect (HTT_CAG_REPEATS / 42.5)^cov_htt_cag_repeats_k2 on k2 in HD subjects only (Eq. 6). Not used for healthy controls, but must be a finite positive number for them (42.5 is a neutral placeholder); an NA propagates through the gated sum.",
         "Reference as the source reports it: 42.5 (mean of the HD subjects in HD-CSF)."
       ),
       source_name = "CAG"
@@ -85,11 +85,11 @@ Machacek_2024_huntington_nfl <- function() {
     lk1 <- log(4.84); label("Linear coefficient of the brain-volume polynomial, k1 (mL/year)") # Table S1 k1 = 4.84 mL/yr (RSE 6%); Section 3.2
     lk2_hv <- log(0.0902); label("Quadratic coefficient of the brain-volume polynomial in healthy controls, k2_HC (mL/year^2)") # Table S1 k2_HC = 0.0902 mL/yr/yr (RSE 6.8%); Section 3.2
     lk2_patient <- log(0.125); label("Quadratic coefficient of the brain-volume polynomial in HD at CAG 42.5, k2_HD,Pop (mL/year^2)") # Table S1 k2_HD = 0.125 mL/yr/yr (RSE 2%); Eq. 6
-    e_htt_cag_repeats_k2 <- 2.74; label("Power exponent of CAG repeat length on k2 in HD, betaCAG (unitless)") # Table S1 coeffCAG = 2.74 (RSE 23%); Eq. 6
+    cov_htt_cag_repeats_k2 <- 2.74; label("Power exponent of CAG repeat length on k2 in HD, betaCAG (unitless)") # Table S1 coeffCAG = 2.74 (RSE 23%); Eq. 6
     lcnfl_brain <- log(15.5); label("NfL concentration in brain tissue, cNfLBrain (ug/g)") # Table S1 cNfL_Brain = 15.5 ug/g (RSE 8.1%); Section 3.5
     lcl <- fixed(log(303)); label("NfL clearance from CSF (net CSF flow) in healthy controls, CLNfL (uL/min)") # Table S1 Cl_NfL = 303 uL/min fixed; Section 3.3 (Hett 2023 median)
-    e_huntington_premanifest_cl <- fixed(-0.801); label("Log-scale effect of premanifest HD on CLNfL (unitless)") # Table S1 beta_Cl_NfL_GROUP_premanifest = -0.801 fixed (303*exp(-0.801) = 136 uL/min)
-    e_huntington_manifest_cl <- fixed(-1.03); label("Log-scale effect of manifest HD on CLNfL (unitless)") # Table S1 beta_Cl_NfL_GROUP_manifest = -1.03 fixed (303*exp(-1.03) = 108 uL/min)
+    cov_huntington_premanifest_cl <- fixed(-0.801); label("Log-scale effect of premanifest HD on CLNfL (unitless)") # Table S1 beta_Cl_NfL_GROUP_premanifest = -0.801 fixed (303*exp(-0.801) = 136 uL/min)
+    cov_huntington_manifest_cl <- fixed(-1.03); label("Log-scale effect of manifest HD on CLNfL (unitless)") # Table S1 beta_Cl_NfL_GROUP_manifest = -1.03 fixed (303*exp(-1.03) = 108 uL/min)
 
     # Table S1 reports omega as standard deviations; variances = omega^2.
     etalk0 ~ 0.00163216 # Table S1 omega_k0 = 0.0404 (SD); 0.0404^2
@@ -111,15 +111,15 @@ Machacek_2024_huntington_nfl <- function() {
     k2_hv <- exp(lk2_hv + etalk2_hv)
     # Eq. 6: k2_HD,i = k2_HD,Pop * (CAG_i / 42.5)^betaCAG
     k2_patient <- exp(lk2_patient + etalk2_patient) *
-      (HTT_CAG_REPEATS / 42.5)^e_htt_cag_repeats_k2
+      (HTT_CAG_REPEATS / 42.5)^cov_htt_cag_repeats_k2
     k2 <- (1 - hd) * k2_hv + hd * k2_patient
 
     cnfl_brain <- exp(lcnfl_brain)
     # CLNfL in uL/min; categorical group effects per Eq. S4.
     cl <- exp(
       lcl +
-        e_huntington_premanifest_cl * DIS_HUNTINGTON_PREMANIFEST +
-        e_huntington_manifest_cl * DIS_HUNTINGTON_MANIFEST +
+        cov_huntington_premanifest_cl * DIS_HUNTINGTON_PREMANIFEST +
+        cov_huntington_manifest_cl * DIS_HUNTINGTON_MANIFEST +
         etalcl
     )
 

@@ -29,8 +29,8 @@ Bukkems_2026_lorlatinib <- function() {
       reference_category = NULL,
       notes = paste(
         "Power covariate on CL and Q (shared estimated exponent",
-        "e_wt_cl_q = 0.511) and on Vc and Vp (shared estimated exponent",
-        "e_wt_vc_vp = 1.16), reference 75 kg (Supplemental Material 3",
+        "cov_wt_cl_q = 0.511) and on Vc and Vp (shared estimated exponent",
+        "cov_wt_vc_vp = 1.16), reference 75 kg (Supplemental Material 3",
         "$PK: (BWT/75)**THETA(10) and (BWT/75)**THETA(11)). Missing body",
         "weight (11 patients, 7%) was imputed as 70 kg in the analysis",
         "(Table 1 footnote a)."
@@ -100,8 +100,8 @@ Bukkems_2026_lorlatinib <- function() {
     ld1 <- fixed(log(1.148)); label("Zero-order input duration into the depot D1 (h)") # Suppl. Material 3 THETA(7) '1.148 FIX'; Table 2 'Duration of absorption (h, fixed)' 1.15
 
     # Estimated body-weight power exponents, reference 75 kg
-    e_wt_cl_q <- 0.510816; label("Body-weight exponent on CL and Q (unitless)") # Suppl. Material 3 THETA(10) 0.510816; Table 2 'Bodyweight on CL/Q' 0.51
-    e_wt_vc_vp <- 1.16048; label("Body-weight exponent on Vc and Vp (unitless)") # Suppl. Material 3 THETA(11) 1.16048; Table 2 'Bodyweight on Vc/Vp' 1.16
+    cov_wt_cl_q <- 0.510816; label("Body-weight exponent on CL and Q (unitless)") # Suppl. Material 3 THETA(10) 0.510816; Table 2 'Bodyweight on CL/Q' 0.51
+    cov_wt_vc_vp <- 1.16048; label("Body-weight exponent on Vc and Vp (unitless)") # Suppl. Material 3 THETA(11) 1.16048; Table 2 'Bodyweight on Vc/Vp' 1.16
 
     # IIV (NONMEM $OMEGA, log-scale variances). The $OMEGA on V2 is
     # '0 FIX' and is omitted.
@@ -115,10 +115,10 @@ Bukkems_2026_lorlatinib <- function() {
 
   model({
     # Individual PK parameters (Suppl. Material 3 $PK)
-    cl <- exp(lcl + etalcl) * (WT / 75)^e_wt_cl_q
-    vc <- exp(lvc) * (WT / 75)^e_wt_vc_vp
-    q <- exp(lq) * (WT / 75)^e_wt_cl_q
-    vp <- exp(lvp) * (WT / 75)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 75)^cov_wt_cl_q
+    vc <- exp(lvc) * (WT / 75)^cov_wt_vc_vp
+    q <- exp(lq) * (WT / 75)^cov_wt_cl_q
+    vp <- exp(lvp) * (WT / 75)^cov_wt_vc_vp
     ka <- exp(lka + etalka)
     d1 <- exp(ld1)
 

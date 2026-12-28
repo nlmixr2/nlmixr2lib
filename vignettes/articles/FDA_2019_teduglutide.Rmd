@@ -69,14 +69,14 @@ were handled with the M3 method.
 | `lvc` (Vc/F) | 33.1 L | Table 36 |
 | `lka` (Ka) | 0.318 1/h | Table 36 |
 | `ltlag` (ALAG) | 0.207 h | Table 36 |
-| `e_wt_cl` | 0.590, reference 70 kg | Table 36 |
-| `e_crcl_cl` | 0.322, reference 102 mL/min/1.73 m^2, eGFR capped at 150 | Table 36 and footnote |
-| `e_alt_cl` | 0.125, reference 24.0 U/L | Table 36 |
-| `e_nonsbscd_cl` | 0.833 if not SBS or Crohn's disease | Table 36 |
-| `e_wt_vc` | 1.65, reference 70 kg | Table 36 |
-| `e_age_vc` | -0.332, reference 34.0 years | Table 36 |
-| `e_wt_ka` | -0.624, reference 70 kg | Table 36 |
-| `e_injsite_ka` | 0.690 for SC administration other than abdomen | Table 36 |
+| `cov_wt_cl` | 0.590, reference 70 kg | Table 36 |
+| `cov_crcl_cl` | 0.322, reference 102 mL/min/1.73 m^2, eGFR capped at 150 | Table 36 and footnote |
+| `cov_alt_cl` | 0.125, reference 24.0 U/L | Table 36 |
+| `cov_nonsbscd_cl` | 0.833 if not SBS or Crohn's disease | Table 36 |
+| `cov_wt_vc` | 1.65, reference 70 kg | Table 36 |
+| `cov_age_vc` | -0.332, reference 34.0 years | Table 36 |
+| `cov_wt_ka` | -0.624, reference 70 kg | Table 36 |
+| `cov_injsite_ka` | 0.690 for SC administration other than abdomen | Table 36 |
 | `etalcl` | BSV 26.3% -> omega^2 = 0.06688 | Table 36 |
 | `etalvc` | BSV 39.2% -> omega^2 = 0.14294 | Table 36 |
 | `etalka` | BSV 26.1% -> omega^2 = 0.06590 | Table 36 |
@@ -121,12 +121,12 @@ wex <- data.frame(
     "Ka at 10.1 kg: 3.3-fold", "Ka at 127 kg: 31% lower"
   ),
   model = c(
-    ratio(c(10.1, 127), 70, th[["e_wt_cl"]]),
-    ratio(min(4.43, 150), 102, th[["e_crcl_cl"]]),
-    ratio(c(3, 412), 24, th[["e_alt_cl"]]),
-    ratio(c(10.1, 127), 70, th[["e_wt_vc"]]),
-    ratio(c(1, 79), 34, th[["e_age_vc"]]),
-    ratio(c(10.1, 127), 70, th[["e_wt_ka"]])
+    ratio(c(10.1, 127), 70, th[["cov_wt_cl"]]),
+    ratio(min(4.43, 150), 102, th[["cov_crcl_cl"]]),
+    ratio(c(3, 412), 24, th[["cov_alt_cl"]]),
+    ratio(c(10.1, 127), 70, th[["cov_wt_vc"]]),
+    ratio(c(1, 79), 34, th[["cov_age_vc"]]),
+    ratio(c(10.1, 127), 70, th[["cov_wt_ka"]])
   ),
   published = c(0.32, 1.42, 0.36, 0.77, 1.43, 0.04, 2.7, 3, 0.76, 3.3, 0.69),
   # Half a unit in the last digit the review prints.
@@ -153,14 +153,14 @@ egfr <- c(15, 22.5, 29, 30, 45, 59)
 cl_mean_pub <- c(3.76, 4.53, 4.80, 4.71, 5.54, 6.02)
 slope_pub <- unname(coef(stats::lm(log(cl_mean_pub) ~ log(egfr)))[2])
 knitr::kable(
-  data.frame(quantity = "eGFR exponent on CL/F", model = th[["e_crcl_cl"]], from_tables_37_38 = slope_pub),
+  data.frame(quantity = "eGFR exponent on CL/F", model = th[["cov_crcl_cl"]], from_tables_37_38 = slope_pub),
   digits = 3, row.names = FALSE
 )
 # Each published column is its own stochastic simulation of 40 patients (the
 # eGFR 29 column has a higher mean CL/F than the eGFR 30 column), so single
 # column ratios carry about 5% of Monte-Carlo noise; the six-point slope
 # averages it out. A missing cap or a wrong exponent moves it far more.
-stopifnot(abs(slope_pub - th[["e_crcl_cl"]]) < 0.03)
+stopifnot(abs(slope_pub - th[["cov_crcl_cl"]]) < 0.03)
 ```
 
 # Virtual cohort

@@ -91,13 +91,13 @@ fitted to a random 70% training split of 4179 treatment courses.
 | `lvc` | 28.3 L | Table 2 theta_Vc |
 | `lq` | 1.45 L/h | Table 2 theta_Q |
 | `lvp` | 24.7 L | Table 2 theta_Vp |
-| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | Table 2 equations; Results text |
-| `e_trt_tobramycin_cl` | 1.17 | Table 2 |
-| `e_trt_gentamicin_cl` | 1.11 | Table 2 |
-| `e_dis_cf_cl` | 1.06 | Table 2 |
-| `e_trt_amikacin_q` | 0.84 | Table 2 |
-| `e_trt_amikacin_vp` | 1.41 | Table 2 |
-| `e_creat_cl` | 0.631 dL/mg | Table 2 CL equation (parameter row 0.63) |
+| `cov_wt_cl`, `cov_wt_vc` | 0.75, 1 (fixed) | Table 2 equations; Results text |
+| `cov_trt_tobramycin_cl` | 1.17 | Table 2 |
+| `cov_trt_gentamicin_cl` | 1.11 | Table 2 |
+| `cov_dis_cf_cl` | 1.06 | Table 2 |
+| `cov_trt_amikacin_q` | 0.84 | Table 2 |
+| `cov_trt_amikacin_vp` | 1.41 | Table 2 |
+| `cov_creat_cl` | 0.631 dL/mg | Table 2 CL equation (parameter row 0.63) |
 | `ltmat50` | 1.03 years PMA | Table 2 'Maturation T50'; Figure S19 |
 | `lhill_mat` | 2.61 | Table 2 'Maturation Hill exponent' |
 | `ltdec50` | 66.1 years PMA | Table 2 'Age decay T50' |

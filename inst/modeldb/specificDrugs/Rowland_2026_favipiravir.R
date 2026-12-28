@@ -47,8 +47,8 @@ Rowland_2026_favipiravir <- function() {
     lvc     <- log(29.3);       label("Central volume of distribution at 70 kg (L)") # Data S2 'Vd, 70kg (L)' = 29.3 (95% CI 25.3, 33.9)
 
     # Allometric scaling exponents (Methods, Pharmacokinetic modeling)
-    e_wt_cl <- fixed(0.75);     label("Allometric exponent on CL (unitless)")        # Methods eq. 1: Cl = Cl70kg * (BW / 70)^0.75
-    e_wt_vc <- fixed(1);        label("Allometric exponent on Vc (unitless)")        # Methods eq. 2: Vd = Vd70kg * (BW / 70)^1
+    cov_wt_cl <- fixed(0.75);     label("Allometric exponent on CL (unitless)")        # Methods eq. 1: Cl = Cl70kg * (BW / 70)^0.75
+    cov_wt_vc <- fixed(1);        label("Allometric exponent on Vc (unitless)")        # Methods eq. 2: Vd = Vd70kg * (BW / 70)^1
 
     # Inter-individual variability -- log-normal variances omega^2 (Data S2)
     etalcl  ~ 0.765                                                                  # Data S2 'Cl70kg' omega^2 = 0.765 (shrinkage -1.1%)
@@ -60,8 +60,8 @@ Rowland_2026_favipiravir <- function() {
 
   model({
     # Individual PK parameters (allometric scaling to 70 kg)
-    cl  <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc  <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl  <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc  <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
 
     # Micro-constant
     kel <- cl / vc

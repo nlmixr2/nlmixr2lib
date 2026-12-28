@@ -45,7 +45,7 @@ Koomen_2020_dapagliflozin_gti <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male)",
-      notes = "Source column SEX is coded 1 = male, 2 = female; the code uses (SEX - 1) = SEXF directly. Female multiplies the Weibull scale lam by exp(e_sexf_lam_haz).",
+      notes = "Source column SEX is coded 1 = male, 2 = female; the code uses (SEX - 1) = SEXF directly. Female multiplies the Weibull scale lam by exp(cov_sexf_lam_haz).",
       source_name = "SEX"
     ),
     REGION_EUROPE = list(
@@ -56,8 +56,8 @@ Koomen_2020_dapagliflozin_gti <- function() {
       notes = paste(
         "Source column REGION coded 1-4 with 3 = European and 1, 2, 4 =",
         "non-European, so REGION_EUROPE = (REGION == 3). The hazard of a",
-        "non-European subject is multiplied by exp(e_region_europe_haz); the",
-        "effect is applied as exp(e_region_europe_haz * (1 - REGION_EUROPE))",
+        "non-European subject is multiplied by exp(cov_region_europe_haz); the",
+        "effect is applied as exp(cov_region_europe_haz * (1 - REGION_EUROPE))",
         "so that the published value keeps its sign and the European",
         "reference keeps the published scale."
       ),
@@ -111,8 +111,8 @@ Koomen_2020_dapagliflozin_gti <- function() {
     llam_haz <- log(7.26e-6 / 1000 / 24); label("Weibull scale lam of the infection hazard for a male (1/h)") # Supplemental Table 7 theta1 'Baseline' = 7.26e-6 (RSE 50.93%); LAM = BASE/1000 per day, divided by 24 for per-hour time
     lgam_haz <- log(0.3591); label("Weibull shape of the infection hazard without drug (unitless)") # Supplemental Table 7 theta2 'Shape' = 0.3591 (RSE 11.42%)
     lec50 <- log(0.164); label("AUC halving the Weibull shape, on the AUC_DAPA/1000 scale (ug*h/mL)") # Supplemental Table 7 theta3 'C50' = 0.164 (RSE 39.07%)
-    e_region_europe_haz <- 0.9329; label("Log hazard ratio for non-European versus European enrolment (unitless)") # Supplemental Table 7 theta4 'Covariate Region' = 0.9329 (RSE 37.23%)
-    e_sexf_lam_haz <- 1.39; label("Log multiplier of the Weibull scale lam for a female (unitless)") # Supplemental Table 7 theta5 'Covariate Sex' = 1.39 (RSE 72.42%)
+    cov_region_europe_haz <- 0.9329; label("Log hazard ratio for non-European versus European enrolment (unitless)") # Supplemental Table 7 theta4 'Covariate Region' = 0.9329 (RSE 37.23%)
+    cov_sexf_lam_haz <- 1.39; label("Log multiplier of the Weibull scale lam for a female (unitless)") # Supplemental Table 7 theta5 'Covariate Sex' = 1.39 (RSE 72.42%)
 
     # The source fits the RTTE likelihood directly, so there is no
     # observation-error model to translate. This placeholder additive residual
@@ -126,10 +126,10 @@ Koomen_2020_dapagliflozin_gti <- function() {
 
     # Supplement 7 code. BASE = THETA(1) * EXP(ETA(1)) * EXP(COV2) with the
     # eta held at 0; LAM = BASE / 1000.
-    lam <- exp(llam_haz + e_sexf_lam_haz * SEXF)
+    lam <- exp(llam_haz + cov_sexf_lam_haz * SEXF)
     shp <- exp(lgam_haz)
     drug <- 1 - auc / (exp(lec50) + auc)
-    cov_region <- e_region_europe_haz * (1 - REGION_EUROPE)
+    cov_region <- cov_region_europe_haz * (1 - REGION_EUROPE)
 
     # DEL = 1E-6 is part of the fitted hazard, not only a guard against
     # 0^(negative) at tsince = 0: with shp * drug < 1 it caps the hazard near

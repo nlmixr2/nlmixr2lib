@@ -89,9 +89,9 @@ Jiang_2026_voriconazole <- function() {
     lvc <- log(75.9); label("Volume of distribution without omeprazole (L)") # Table 5 V 75.9 L (RSE 21.7%, bootstrap median 79.89, 95% CI 45.80-119.00)
 
     # Covariate effects (Jiang 2026 Table 5 and the Results equations for CL and V).
-    e_crcl_cl <- 0.427; label("Power exponent of CRCL/87 on CL (unitless)") # Table 5 THETACCr 0.427 (RSE 39.8%, bootstrap median 0.485, 95% CI 0.156-0.993)
-    e_crp_cl <- -0.155; label("Power exponent of CRP/48.9 on CL (unitless)") # Table 5 THETACRP 0.155 (RSE 46.1%) entered with the negative sign printed in the CL equation, (CRP/48.9)^-0.155
-    e_conmed_omeprazole_vc <- log(1.79); label("Log fold-change in V with concomitant omeprazole (unitless)") # Table 5 THETAOMEP 1.79 (RSE 23.5%, bootstrap median 1.961, 95% CI 1.08-3.61); V equation 75.9 * 1.79^(omeprazole - 1)
+    cov_crcl_cl <- 0.427; label("Power exponent of CRCL/87 on CL (unitless)") # Table 5 THETACCr 0.427 (RSE 39.8%, bootstrap median 0.485, 95% CI 0.156-0.993)
+    cov_crp_cl <- -0.155; label("Power exponent of CRP/48.9 on CL (unitless)") # Table 5 THETACRP 0.155 (RSE 46.1%) entered with the negative sign printed in the CL equation, (CRP/48.9)^-0.155
+    cov_conmed_omeprazole_vc <- log(1.79); label("Log fold-change in V with concomitant omeprazole (unitless)") # Table 5 THETAOMEP 1.79 (RSE 23.5%, bootstrap median 1.961, 95% CI 1.08-3.61); V equation 75.9 * 1.79^(omeprazole - 1)
 
     # IIV: exponential, P = theta * exp(eta) (Methods, 'Development of base
     # model'). Table 5 OMEGA values are NONMEM variances; the SD reading is
@@ -110,8 +110,8 @@ Jiang_2026_voriconazole <- function() {
     # Results equations: CL = 4.2 * (CCr/87)^0.427 * (CRP/48.9)^-0.155 * exp(eta_CL)
     # and V = 75.9 * 1.79^(omeprazole - 1) * exp(eta_V), with the omeprazole
     # indicator recoded to the canonical 0/1 CONMED_OMEPRAZOLE.
-    cl <- exp(lcl + etalcl) * (CRCL / 87)^e_crcl_cl * (CRP / 48.9)^e_crp_cl
-    vc <- exp(lvc + e_conmed_omeprazole_vc * CONMED_OMEPRAZOLE + etalvc)
+    cl <- exp(lcl + etalcl) * (CRCL / 87)^cov_crcl_cl * (CRP / 48.9)^cov_crp_cl
+    vc <- exp(lvc + cov_conmed_omeprazole_vc * CONMED_OMEPRAZOLE + etalvc)
 
     kel <- cl / vc
     d/dt(central) <- -kel * central

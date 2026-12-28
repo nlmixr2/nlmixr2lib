@@ -59,11 +59,11 @@ Felton_2014_piperacillin <- function() {
     # on. See the vignette 'Assumptions and deviations'.
     lcl_nonrenal <- log(3.83)
     label("Non-renal clearance, the intercept of the linear CL-versus-CrCl relation (L/h)") # Table 3, 'Cli' 3.83 [2.79] +/- 3.35
-    e_crcl_cl_renal <- 0.11
+    cov_crcl_cl_renal <- 0.11
     label("Creatinine-clearance slope of the linear CL-versus-CrCl relation (L/h/(mL/min))") # Table 3, 'Cls' 0.11 [0.10] +/- 0.07
     lvc <- log(4.54)
     label("Central volume intercept of the linear Vc-versus-weight relation (L)") # Table 3, 'Vi' 4.54 [1.83] +/- 4.43
-    e_wt_vc <- 0.12
+    cov_wt_vc <- 0.12
     label("Body-weight slope of the linear Vc-versus-weight relation (L/kg)") # Table 3, 'Vs' 0.12 [0.06] +/- 0.12
     lk12 <- log(6.74)
     label("Central-to-peripheral first-order rate constant kcp (1/h)") # Table 3, 'kcp' 6.74 [0.85] +/- 11.38
@@ -76,9 +76,9 @@ Felton_2014_piperacillin <- function() {
     # variation, omega^2 = log(1 + (SD/mean)^2), centred on the mean. No
     # covariances are reported, so the etas are independent.
     etalcl_nonrenal ~ 0.568181 # Table 3, 'Cli' SD 3.35 on mean 3.83 -> log(1 + (3.35/3.83)^2)
-    etae_crcl_cl_renal ~ 0.340008 # Table 3, 'Cls' SD 0.07 on mean 0.11 -> log(1 + (0.07/0.11)^2)
+    etacov_crcl_cl_renal ~ 0.340008 # Table 3, 'Cls' SD 0.07 on mean 0.11 -> log(1 + (0.07/0.11)^2)
     etalvc ~ 0.668921 # Table 3, 'Vi' SD 4.43 on mean 4.54 -> log(1 + (4.43/4.54)^2)
-    etae_wt_vc ~ 0.693147 # Table 3, 'Vs' SD 0.12 on mean 0.12 -> log(1 + (0.12/0.12)^2)
+    etacov_wt_vc ~ 0.693147 # Table 3, 'Vs' SD 0.12 on mean 0.12 -> log(1 + (0.12/0.12)^2)
     etalk12 ~ 1.348277 # Table 3, 'kcp' SD 11.38 on mean 6.74 -> log(1 + (11.38/6.74)^2)
     etalk21 ~ 1.119609 # Table 3, 'kpc' SD 13.13 on mean 9.14 -> log(1 + (13.13/9.14)^2)
 
@@ -98,9 +98,9 @@ Felton_2014_piperacillin <- function() {
     # Felton 2014 Fig. 2, equation 1d. In a nonparametric fit each intercept
     # and slope is its own subject-level parameter, so each carries an eta.
     cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal)
-    cl_renal <- e_crcl_cl_renal * exp(etae_crcl_cl_renal) * CRCL
+    cl_renal <- cov_crcl_cl_renal * exp(etacov_crcl_cl_renal) * CRCL
     cl <- cl_nonrenal + cl_renal
-    wt_vc <- e_wt_vc * exp(etae_wt_vc)
+    wt_vc <- cov_wt_vc * exp(etacov_wt_vc)
     vc <- exp(lvc + etalvc) + wt_vc * WT
     k12 <- exp(lk12 + etalk12)
     k21 <- exp(lk21 + etalk21)

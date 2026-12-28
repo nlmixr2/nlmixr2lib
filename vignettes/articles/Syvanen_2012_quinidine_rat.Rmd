@@ -67,13 +67,13 @@ The per-parameter origin is recorded as an in-file comment next to each `ini()` 
 | `lf1` (f1 = Q_in / Q_out)    | `log(0.0619)`          | Table II: f1 = 0.0619 (RSE 8.2%)                                                   |
 | `lv_brain_ecf` (V_Br)                | `log(269)` mL          | Table II: V_Br = 269 mL (RSE 14%)                                                  |
 | `lf2` (f2)                   | `log(8.67)`            | Table II: f2 = 8.67 (RSE 2.7%)                                                     |
-| `e_dis_postse_kainate_cl`        | `log(0.537)`           | Table II + Table IV: theta_kainate(CL) = 0.537 (RSE 8.5%)                          |
-| `e_dis_postse_kainate_vp`        | `log(0.678)`           | Table II + Table IV: theta_kainate(V2) = 0.678 (RSE 7.0%)                          |
-| `e_dis_postse_kainate_v_brain_ecf`       | `log(0.592)`           | Table II + Table IV: theta_kainate(V_Br) = 0.592 (RSE 13%)                         |
-| `e_conmed_tariquidar_cl`     | `log(0.835)`           | Table II + Table IV: theta_tariquidar(CL) = 0.835 (RSE 6.8%)                       |
-| `e_conmed_tariquidar_cl_bbb_efflux`   | `log(0.366)`           | Table II + Table IV: theta_tariquidar(Q_out) = 0.366 (RSE 14%)                     |
-| `e_conmed_tariquidar_qin`    | `log(2.65)`            | Table II + Table IV: theta_tariquidar(Q_in) = 2.65 (RSE 17%)                       |
-| `e_conmed_tariquidar_f2`     | `log(5.66)`            | Table II + Table IV: theta_tariquidar(f2) = 5.66 (RSE 33%)                         |
+| `cov_dis_postse_kainate_cl`        | `log(0.537)`           | Table II + Table IV: theta_kainate(CL) = 0.537 (RSE 8.5%)                          |
+| `cov_dis_postse_kainate_vp`        | `log(0.678)`           | Table II + Table IV: theta_kainate(V2) = 0.678 (RSE 7.0%)                          |
+| `cov_dis_postse_kainate_v_brain_ecf`       | `log(0.592)`           | Table II + Table IV: theta_kainate(V_Br) = 0.592 (RSE 13%)                         |
+| `cov_conmed_tariquidar_cl`     | `log(0.835)`           | Table II + Table IV: theta_tariquidar(CL) = 0.835 (RSE 6.8%)                       |
+| `cov_conmed_tariquidar_cl_bbb_efflux`   | `log(0.366)`           | Table II + Table IV: theta_tariquidar(Q_out) = 0.366 (RSE 14%)                     |
+| `cov_conmed_tariquidar_qin`    | `log(2.65)`            | Table II + Table IV: theta_tariquidar(Q_in) = 2.65 (RSE 17%)                       |
+| `cov_conmed_tariquidar_f2`     | `log(5.66)`            | Table II + Table IV: theta_tariquidar(f2) = 5.66 (RSE 33%)                         |
 | `etalcl` (omega^2(CL))       | 0.0682                 | Table II: omega^2(CL) = 0.0682 (RSE 20%, shrinkage 6%)                              |
 | `etalvc` (omega^2(V1))       | 1.92                   | Table II: omega^2(V1) = 1.92 (RSE 30%, shrinkage 18%) -- high IIV per paper         |
 | `etalvp` (omega^2(V2))       | 0.0686                 | Table II: omega^2(V2) = 0.0686 (RSE 34%, shrinkage 15%)                             |
@@ -217,15 +217,15 @@ The paper Results "TQD Treatment" (p91) derives two headline ratios from the par
 We check that the packaged model reproduces these analytical ratios directly:
 
 ```{r verify-tqd-ratios}
-# Pull the e_conmed_tariquidar_* coefficients straight from the parsed
+# Pull the cov_conmed_tariquidar_* coefficients straight from the parsed
 # rxode2 model so the check is sourced from the live model object, not
 # hand-copied numbers.
 theta_tbl  <- mod$theta
 get_e <- function(name) theta_tbl[[name]]
 
-ratio_qin  <- exp(get_e("e_conmed_tariquidar_qin"))    # expected 2.65
-ratio_qout <- exp(get_e("e_conmed_tariquidar_cl_bbb_efflux"))   # expected 0.366
-ratio_f2   <- exp(get_e("e_conmed_tariquidar_f2"))     # expected 5.66
+ratio_qin  <- exp(get_e("cov_conmed_tariquidar_qin"))    # expected 2.65
+ratio_qout <- exp(get_e("cov_conmed_tariquidar_cl_bbb_efflux"))   # expected 0.366
+ratio_f2   <- exp(get_e("cov_conmed_tariquidar_f2"))     # expected 5.66
 
 tibble(
   quantity = c("theta_tariquidar(Q_in)",

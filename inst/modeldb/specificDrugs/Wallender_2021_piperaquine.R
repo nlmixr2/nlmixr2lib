@@ -175,8 +175,8 @@ Wallender_2021_piperaquine <- function() {
     # the study population (8.6 kg) and raising to the power of 0.75 for
     # all clearance parameters and to the power of 1 for all volume PK
     # parameters" (Methods, "Population PK model").
-    e_wt_cl <- fixed(0.75) ; label("Allometric exponent of body weight on all clearance parameters, referenced to 8.6 kg (unitless)")       # Methods, "Population PK model"; also Table 2 footnote a
-    e_wt_vc <- fixed(1)    ; label("Allometric exponent of body weight on all volume parameters, referenced to 8.6 kg (unitless)")          # Methods, "Population PK model"
+    cov_wt_cl <- fixed(0.75) ; label("Allometric exponent of body weight on all clearance parameters, referenced to 8.6 kg (unitless)")       # Methods, "Population PK model"; also Table 2 footnote a
+    cov_wt_vc <- fixed(1)    ; label("Allometric exponent of body weight on all volume parameters, referenced to 8.6 kg (unitless)")          # Methods, "Population PK model"
 
     # Emax maturation of clearance on postmenstrual age (Eq. 1 and
     # Table 2 footnote a): CL scales by PMA / (PMA + tm50_cl). The
@@ -196,8 +196,8 @@ Wallender_2021_piperaquine <- function() {
     # ------------------------------------------------------------------
     lfdepot <- fixed(log(1)) ; label("Relative oral bioavailability at the reference covariates and on a directly observed dosing occasion (unitless)")  # Table 2 Relative bioavailability (F) = 1, pre-specified anchor; Eq. 2 theta_F
 
-    e_waz_fdepot       <- 0.113 ; label("Fractional change in relative oral bioavailability per unit of weight-for-age z-score above the cohort median of -0.5 (unitless)")  # Table 2 theta Weight for age z-score = 0.113 (18.9% RSE, 95% CI 0.061-0.137)
-    e_selfadmin_fdepot <- 0.397 ; label("Multiplicative effect of a self-administered rather than directly observed dosing occasion on relative oral bioavailability (unitless)")  # Table 2 theta Self-administered DP = 0.397 (7.8% RSE, 95% CI 0.344-0.465); 1 - 0.397 = 60% lower
+    cov_waz_fdepot       <- 0.113 ; label("Fractional change in relative oral bioavailability per unit of weight-for-age z-score above the cohort median of -0.5 (unitless)")  # Table 2 theta Weight for age z-score = 0.113 (18.9% RSE, 95% CI 0.061-0.137)
+    cov_selfadmin_fdepot <- 0.397 ; label("Multiplicative effect of a self-administered rather than directly observed dosing occasion on relative oral bioavailability (unitless)")  # Table 2 theta Self-administered DP = 0.397 (7.8% RSE, 95% CI 0.344-0.465); 1 - 0.397 = 60% lower
 
     # ------------------------------------------------------------------
     # CAPILLARY-TO-VENOUS CONVERSION -- Table 2 footnote c:
@@ -208,7 +208,7 @@ Wallender_2021_piperaquine <- function() {
     # concentration expressed in ng/mL, which is the scale on which the
     # regression was performed.
     # ------------------------------------------------------------------
-    e_sample_capillary_cc <- 0.922 ; label("Exponent of the log-linear capillary-to-venous piperaquine concentration conversion (unitless)")  # Table 2 theta Capillary to venous conversion = 0.922 (no uncertainty reported)
+    cov_sample_capillary_cc <- 0.922 ; label("Exponent of the log-linear capillary-to-venous piperaquine concentration conversion (unitless)")  # Table 2 theta Capillary to venous conversion = 0.922 (no uncertainty reported)
 
     # ------------------------------------------------------------------
     # INTERINDIVIDUAL VARIABILITY -- Table 2 "Interindividual
@@ -277,8 +277,8 @@ Wallender_2021_piperaquine <- function() {
   model({
     # ---- 1. Derived covariate terms ---------------------------------
     # Allometry on the study-median weight of 8.6 kg (Methods).
-    allom_cl <- (WT / 8.6)^e_wt_cl
-    allom_v  <- (WT / 8.6)^e_wt_vc
+    allom_cl <- (WT / 8.6)^cov_wt_cl
+    allom_v  <- (WT / 8.6)^cov_wt_vc
 
     # Eq. 1 maturation term: PMA / (PMA + theta_PMA_EC50), postmenstrual
     # age in weeks. Approaches 1 as maturation completes, so exp(lcl) is
@@ -316,8 +316,8 @@ Wallender_2021_piperaquine <- function() {
     # indicator so that a directly observed occasion (SELFADMIN = 0) is
     # unmodified.
     fdepot <- exp(lfdepot + iov_fdepot) *
-      (1 + e_waz_fdepot * (WAZ - (-0.5))) *
-      e_selfadmin_fdepot^SELFADMIN
+      (1 + cov_waz_fdepot * (WAZ - (-0.5))) *
+      cov_selfadmin_fdepot^SELFADMIN
 
     # ---- 3. Micro-constants -----------------------------------------
     # Savic 2007 transit parameterisation: three first-order steps of
@@ -354,7 +354,7 @@ Wallender_2021_piperaquine <- function() {
     # Table 2 footnote c: ln(Ccap) = 0.922 * ln(Cven). The max() is a
     # numerical guard only -- a solver undershoot to a small negative
     # value would otherwise make the fractional power NaN.
-    Ccap <- max(Cven, 0)^e_sample_capillary_cc
+    Ccap <- max(Cven, 0)^cov_sample_capillary_cc
 
     # Prediction for the record as actually drawn. The joint fit pooled
     # venous and capillary observations into one DV column under one

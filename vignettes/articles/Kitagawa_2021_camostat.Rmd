@@ -67,13 +67,13 @@ str(rxode2::rxode(readModelDb("Kitagawa_2021_camostat"))$population)
 | `lq` | log(25.6) L/h | Table 2 |
 | `lvp` | log(151) L | Table 2 |
 | `ltlag` | log(0.319) h | Table 2 |
-| `e_fed_ka` | 0.0807 (fed); 1 FIXED (30 min and 1 h before a meal) | Table 2; Data S2 `COVKA` |
-| `e_fed_fdepot` | 0.527 (fed and 30 min before a meal, one estimate); 1 FIXED (1 h before a meal) | Table 2; Data S2 `COVFA` |
+| `cov_fed_ka` | 0.0807 (fed); 1 FIXED (30 min and 1 h before a meal) | Table 2; Data S2 `COVKA` |
+| `cov_fed_fdepot` | 0.527 (fed and 30 min before a meal, one estimate); 1 FIXED (1 h before a meal) | Table 2; Data S2 `COVFA` |
 | `etaiov_ka_1..3` | omega^2 = 1.10 (Table 2: 105 "%CV" = sqrt(1.10)) | Table 2; Data S2 `$OMEGA` |
 | `etaiov_fdepot_1..3` | omega^2 = 0.128 (Table 2: 35.8 "%CV" = sqrt(0.128)) | Table 2; Data S2 `$OMEGA` |
 | `propSd` | 0.39 | Table 2; Data S2 `THETA(1)` |
-| `ka` | `exp(lka + iov_ka) * e_fed_ka^FED` | Data S2 `$PK` |
-| `fdepot` | `exp(iov_fdepot) * e_fed_fdepot^(FED + MEAL_DELAY_30MIN)` | Data S2 `$PK` |
+| `ka` | `exp(lka + iov_ka) * cov_fed_ka^FED` | Data S2 `$PK` |
+| `fdepot` | `exp(iov_fdepot) * cov_fed_fdepot^(FED + MEAL_DELAY_30MIN)` | Data S2 `$PK` |
 | Residual error | proportional only (`W = SQRT(CVPRED**2*IPRED**2 + SDPRED**2)`, SDPRED = 0) | Data S2 `$ERROR` |
 
 # Dose conversion and event tables

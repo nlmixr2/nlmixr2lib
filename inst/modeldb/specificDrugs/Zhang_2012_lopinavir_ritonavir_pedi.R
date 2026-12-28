@@ -217,9 +217,9 @@ Zhang_2012_lopinavir_ritonavir_pedi <- function() {
     # carried from Holford 1996 (Zhang 2012 references 10, 11), and treated
     # as fixed structural choices here.
     # =====================================================================
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent on apparent CL/F for both LPV and RTV (unitless)")                  # Zhang 2012 Methods Equations 1 and 2, refs 10 and 11 (Holford / Anderson-Holford allometry)
-    e_wt_vc <- fixed(1.0)
+    cov_wt_vc <- fixed(1.0)
     label("Allometric exponent on apparent V/F for both LPV and RTV (unitless)")                   # Zhang 2012 Methods Equations 1 and 2, refs 10 and 11
 
     # =====================================================================
@@ -233,9 +233,9 @@ Zhang_2012_lopinavir_ritonavir_pedi <- function() {
     # treatment was concomitantly given without any further dose
     # adjustments').
     # =====================================================================
-    e_rif_lpv <- 0.832
+    cov_rif_lpv <- 0.832
     label("Multiplicative -83.2% reduction in LPV relative bioavailability under rifampicin co-administration at the median 3 mg/kg ritonavir reference (unitless)")  # Zhang 2012 Table 2 row 'Lopinavir RIF on F = 0.832'; equation 4 coefficient 'RIF'
-    e_dose_rtv_lpv <- 0.021
+    cov_dose_rtv_lpv <- 0.021
     label("Linear slope of LPV relative bioavailability on per-administration ritonavir dose in mg/kg (1/(mg/kg))")  # Zhang 2012 Table 2 row 'Lopinavir Slope = 0.021'; equation 4 coefficient 'SLP'
 
     # =====================================================================
@@ -321,8 +321,8 @@ Zhang_2012_lopinavir_ritonavir_pedi <- function() {
     # and without antitubercular treatment'). Allometric scaling at 10 kg.
     cl_rtv_typ <- exp(lcl_rtv     + etalcl_rtv) * (1 - CONMED_RIF) +
                   exp(lcl_rtv_rif + etalcl_rtv) * CONMED_RIF
-    cl_rtv     <- cl_rtv_typ * (WT / 10)^e_wt_cl
-    vc_rtv     <- exp(lvc_rtv + etalvc_rtv) * (WT / 10)^e_wt_vc
+    cl_rtv     <- cl_rtv_typ * (WT / 10)^cov_wt_cl
+    vc_rtv     <- exp(lvc_rtv + etalvc_rtv) * (WT / 10)^cov_wt_vc
     ka_rtv     <- exp(lka_rtv + etalka_rtv)
     mtt_rtv    <- exp(lmtt_rtv + etalmtt_rtv)
     ktr_rtv    <- nn_rtv / mtt_rtv      # transit-chain inter-compartment rate; Bienczak 2016 nevirapine precedent (depot -> transit_1 -> ... -> transit_NN with rate ktr; transit_NN -> central with rate ka)
@@ -340,8 +340,8 @@ Zhang_2012_lopinavir_ritonavir_pedi <- function() {
     # 3. Individual lopinavir PK parameters (CL/F inhibited by the
     #    ritonavir-driven sigmoid; allometric scaling at 10 kg).
     # ----------------------------------------------------------------------
-    cl <- exp(lcl) * (WT / 10)^e_wt_cl * (1 - inhib)           # Zhang 2012 Table 2 reports no BSV on LPV CL/F (no etalcl term)
-    vc <- exp(lvc + etalvc) * (WT / 10)^e_wt_vc
+    cl <- exp(lcl) * (WT / 10)^cov_wt_cl * (1 - inhib)           # Zhang 2012 Table 2 reports no BSV on LPV CL/F (no etalcl term)
+    vc <- exp(lvc + etalvc) * (WT / 10)^cov_wt_vc
     ka <- exp(lka + etalka)
 
     # ----------------------------------------------------------------------
@@ -354,8 +354,8 @@ Zhang_2012_lopinavir_ritonavir_pedi <- function() {
     #    behaviour reasonably in the simulated range.
     # ----------------------------------------------------------------------
     f_lpv_typ <- exp(lfdepot) *
-                 (1 - e_rif_lpv * CONMED_RIF +
-                      e_dose_rtv_lpv * (DOSE_RTV_MGKG - 3))
+                 (1 - cov_rif_lpv * CONMED_RIF +
+                      cov_dose_rtv_lpv * (DOSE_RTV_MGKG - 3))
     f_lpv     <- f_lpv_typ * exp(etalfdepot)
 
     # ----------------------------------------------------------------------

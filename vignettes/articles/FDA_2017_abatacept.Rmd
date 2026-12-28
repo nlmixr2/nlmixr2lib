@@ -131,15 +131,15 @@ summarize provenance for audit.
 | `lvp` (`VP` at reference) | `log(4.02)` (L; %RSE 4.77) | Table 17 (p. 37) |
 | `lq` (`Q`) | `log(0.0265)` (L/h; %RSE 9.41) | Table 17 (p. 37) |
 | `logitfdepot` (`F1`) | `log(0.823 / (1 - 0.823))` (`F1 = 0.823`, %RSE 8.73) | Table 17 (p. 37) |
-| `e_wt_vc` (`VC: Power of BWT`) | `0.591` (%RSE 7.29) | Table 17 + footnote c (p. 37) |
-| `e_age_vc` (`VC: Power of Age`) | `0.119` (%RSE 22.0) | Table 17 + footnote c (p. 37) |
-| `e_wt_cl` (`CL: Power of BWT`) | `0.728` (%RSE 3.06) | Table 17 + footnote c (p. 37) |
-| `e_crcl_cl` (`CL: Power of CGFR`) | `0.270` (%RSE 6.84) | Table 17 + footnote c (p. 37) |
-| `e_alb_cl` (`CL: Power of ALB`) | `-0.755` (%RSE 9.50) | Table 17 + footnote c (p. 37) |
-| `e_swol_cl` (`CL: Power of BSJC`) | `0.0783` (%RSE 12.6) | Table 17 + footnote c (p. 37) |
-| `e_nsaid_cl` (`CL: Exponent of NSAID`) | `0.0844` (%RSE 15.7) | Table 17 + footnote c (p. 37) |
-| `e_sexf_cl` (`CL: Exponent of Female Gender`) | `-0.0721` (%RSE 20.5) | Table 17 + footnote c (p. 37); Figure 10 (p. 33) |
-| `e_wt_vp` (`VP: Power of BWT`) | `0.632` (%RSE 7.27) | Table 17 + footnote c (p. 37) |
+| `cov_wt_vc` (`VC: Power of BWT`) | `0.591` (%RSE 7.29) | Table 17 + footnote c (p. 37) |
+| `cov_age_vc` (`VC: Power of Age`) | `0.119` (%RSE 22.0) | Table 17 + footnote c (p. 37) |
+| `cov_wt_cl` (`CL: Power of BWT`) | `0.728` (%RSE 3.06) | Table 17 + footnote c (p. 37) |
+| `cov_crcl_cl` (`CL: Power of CGFR`) | `0.270` (%RSE 6.84) | Table 17 + footnote c (p. 37) |
+| `cov_alb_cl` (`CL: Power of ALB`) | `-0.755` (%RSE 9.50) | Table 17 + footnote c (p. 37) |
+| `cov_swol_cl` (`CL: Power of BSJC`) | `0.0783` (%RSE 12.6) | Table 17 + footnote c (p. 37) |
+| `cov_nsaid_cl` (`CL: Exponent of NSAID`) | `0.0844` (%RSE 15.7) | Table 17 + footnote c (p. 37) |
+| `cov_sexf_cl` (`CL: Exponent of Female Gender`) | `-0.0721` (%RSE 20.5) | Table 17 + footnote c (p. 37); Figure 10 (p. 33) |
+| `cov_wt_vp` (`VP: Power of BWT`) | `0.632` (%RSE 7.27) | Table 17 + footnote c (p. 37) |
 | `etalka` (IIV variance on `KA`) | `0.661` (%RSE 42.4; shrinkage 83.0%) | Table 17 + footnote a (p. 37) |
 | `etalvc` (IIV variance on `VC`) | `0.0505` (%RSE 13.7; shrinkage 60.3%) | Table 17 + footnote a (p. 37) |
 | `etalcl` (IIV variance on `CL`) | `0.0642` (%RSE 4.18; shrinkage 15.5%) | Table 17 + footnote a (p. 37) |
@@ -153,13 +153,13 @@ summarize provenance for audit.
 
 | Equation / parameter | Value | Source location |
 |---|---|---|
-| `eff = e_ctrough_logit * (log(CTROUGH) - log(20.23))` | Centered at `20.23` ug/mL | Appendix 2 Section 2.2.3 (p. 42) |
+| `eff = cov_ctrough_logit * (log(CTROUGH) - log(20.23))` | Centered at `20.23` ug/mL | Appendix 2 Section 2.2.3 (p. 42) |
 | Cumulative logits (`logit_jiaacr30..100`) | Cumulative increments `AL1`, `AL1 + AL2`, `AL1 + AL2 + AL3`, `AL1 + AL2 + AL3 + AL4` | Section 2.2.3 + Figure 13 (pp. 41--42) |
 | `logite0` (`AL1`: JIAACR30 intercept) | `1.13` (%SEM 11.2) | Table 19 (p. 42; Sponsor Table 5.2.1.3-1) |
 | `logitstep1` (`AL2`: JIAACR30 to 50 step) | `-0.598` (%SEM 14.3) | Table 19 (p. 42) |
 | `logitstep2` (`AL3`: JIAACR50 to 70 step) | `-0.794` (%SEM 11.6) | Table 19 (p. 42) |
 | `logitstep3` (`AL4`: JIAACR70 to 100 step) | `-2.03` (%SEM 8.78) | Table 19 (p. 42) |
-| `e_ctrough_logit` (`BCONC`: log-Cminss slope) | `0.678` (%SEM 16.4) | Table 19 (p. 42) |
+| `cov_ctrough_logit` (`BCONC`: log-Cminss slope) | `0.678` (%SEM 16.4) | Table 19 (p. 42) |
 | `addSd_prob_jiaacr30..100` | `fixed(0.001)` (placeholder; multinomial likelihood) | Not from source; see Assumptions and deviations |
 
 # Virtual cohort
@@ -414,13 +414,13 @@ cov_grid <- tibble::tribble(
 th <- mod_pk$theta
 cov_eff <- cov_grid |>
   dplyr::mutate(
-    cl_ratio = (WT / 70)^th["e_wt_cl"] *
-      (CRCL / 98.66)^th["e_crcl_cl"] *
-      ((ALB * 0.1) / 4.1)^th["e_alb_cl"] *
-      ((SWOL_28JOINT + 1) / 16)^th["e_swol_cl"] *
-      exp(SEXF * th["e_sexf_cl"] + CONMED_NSAID * th["e_nsaid_cl"]),
-    vc_ratio = (WT / 70)^th["e_wt_vc"] * (AGE / 50)^th["e_age_vc"],
-    vp_ratio = (WT / 70)^th["e_wt_vp"],
+    cl_ratio = (WT / 70)^th["cov_wt_cl"] *
+      (CRCL / 98.66)^th["cov_crcl_cl"] *
+      ((ALB * 0.1) / 4.1)^th["cov_alb_cl"] *
+      ((SWOL_28JOINT + 1) / 16)^th["cov_swol_cl"] *
+      exp(SEXF * th["cov_sexf_cl"] + CONMED_NSAID * th["cov_nsaid_cl"]),
+    vc_ratio = (WT / 70)^th["cov_wt_vc"] * (AGE / 50)^th["cov_age_vc"],
+    vp_ratio = (WT / 70)^th["cov_wt_vp"],
     pct_ref = 100 * dplyr::case_when(
       param == "CL" ~ cl_ratio,
       param == "VC" ~ vc_ratio,

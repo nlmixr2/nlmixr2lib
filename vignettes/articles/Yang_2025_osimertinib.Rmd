@@ -82,17 +82,17 @@ quoted source where the extra digits matter.
 | `lcl_az5104` (CLm/F) | 32.0484 L/h | Table 2 (32.05); Eq 4; `$THETA(2)` |
 | `lvc_az5104` (Vm/F) | 151.014 L | Table 2 (151); Eq 5; `$THETA(6)` |
 | `fm` | 0.25, fixed | Table 2 "0.25 (Fixed)"; Methods; `$THETA(5) 0.25 FIX` |
-| `e_wt_cl` | 0.359774 | Table 2 (0.36); Eq 2; `$THETA(7)` |
-| `e_alb_cl` | 0.674479 | Table 2 (0.67); Eq 2; `$THETA(8)` |
-| `e_wt_vc` | 0.640227 | Table 2 (0.64); Eq 3; `$THETA(9)` |
-| `e_alb_vc` | 1.56611 | Table 2 (1.57); Eq 3; `$THETA(10)` |
-| `e_wt_cl_az5104` | 0.740376 | Table 2 (0.74); Eq 4; `$THETA(11)` |
-| `e_alb_cl_az5104` | 0.722460 | Table 2 (0.72); Eq 4; `$THETA(12)` |
-| `e_alb_vc_az5104` | **-0.652465** | Eq 5 exponent `-0.65`; `$THETA(13)`. Table 2 prints the magnitude only |
-| `e_race_asian_oth_cl_az5104` | 0.161274 | Table 2 (0.16); Eq 4 factor 1.16; `$THETA(14)`, `ETHL = 1` |
-| `e_race_japanese_cl_az5104` | 0.181966 | Table 2 (0.18); Eq 4 factor 1.18; `$THETA(16)`, `ETHL = 3` |
-| `e_race_chinese_cl_az5104` | 0, fixed | `$THETA(15) 0 FIX`, `ETHL = 2`; Table S2 "not significant" |
-| `e_race_other_cl_az5104` | 0, fixed | `$THETA(17) 0 FIX`, `ETHL = 99`; Table S2 "not significant" |
+| `cov_wt_cl` | 0.359774 | Table 2 (0.36); Eq 2; `$THETA(7)` |
+| `cov_alb_cl` | 0.674479 | Table 2 (0.67); Eq 2; `$THETA(8)` |
+| `cov_wt_vc` | 0.640227 | Table 2 (0.64); Eq 3; `$THETA(9)` |
+| `cov_alb_vc` | 1.56611 | Table 2 (1.57); Eq 3; `$THETA(10)` |
+| `cov_wt_cl_az5104` | 0.740376 | Table 2 (0.74); Eq 4; `$THETA(11)` |
+| `cov_alb_cl_az5104` | 0.722460 | Table 2 (0.72); Eq 4; `$THETA(12)` |
+| `cov_alb_vc_az5104` | **-0.652465** | Eq 5 exponent `-0.65`; `$THETA(13)`. Table 2 prints the magnitude only |
+| `cov_race_asian_oth_cl_az5104` | 0.161274 | Table 2 (0.16); Eq 4 factor 1.16; `$THETA(14)`, `ETHL = 1` |
+| `cov_race_japanese_cl_az5104` | 0.181966 | Table 2 (0.18); Eq 4 factor 1.18; `$THETA(16)`, `ETHL = 3` |
+| `cov_race_chinese_cl_az5104` | 0, fixed | `$THETA(15) 0 FIX`, `ETHL = 2`; Table S2 "not significant" |
+| `cov_race_other_cl_az5104` | 0, fixed | `$THETA(17) 0 FIX`, `ETHL = 99`; Table S2 "not significant" |
 | IIV block CL/CLm | var 0.191276, cov 0.186815, var 0.237930 | `$OMEGA BLOCK(2)`; Table 2 (0.19 / 0.19 / 0.24) |
 | `etalka`, `etalvc`, `etalvc_az5104` | 0.699828, 0.542208, 0.512184 | `$OMEGA`; Table 2 (0.70, 0.54, 0.51) |
 | `propSd`, `addSd` | 0.219108, 29.5202 nM | Table 2 (0.22, 29.52); `$THETA(19)`, `$THETA(18)` |

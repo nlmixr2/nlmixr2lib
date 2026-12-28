@@ -81,7 +81,7 @@ The same information is available programmatically via
 | `lvp` | log(142) L | log(150) L | Table 3 'V2std' |
 | `ltmat50` | log(36.4) weeks | log(33.7) weeks | Table 3 'TM50' |
 | `lhill_mat` | log(7.57) | log(3.08) | Table 3 'N' |
-| `e_wt_cl`, `e_wt_vc` | fixed 0.75, fixed 1 | same | Methods 'Initial dose selection'; Eqs. 1-4 |
+| `cov_wt_cl`, `cov_wt_vc` | fixed 0.75, fixed 1 | same | Methods 'Initial dose selection'; Eqs. 1-4 |
 | `etalcl`, `etalvc`, `etalq`, `etalvp` | 0.05555, 0.39221, 0.69215, 0.08453 | same values, fixed | Table 3 'BSV (%)' 23.9 / 69.3 / 99.9 / 29.7 as log(CV^2 + 1); Eq. 5 |
 | `propSd` | 0.199 | 0.199, fixed | Table 3 footnote 'residual variability (sigma^2) ... 19.9%'; Eq. 6 |
 | `Cc` | `central / vc` (ug/L) | same | dose ug, volume L |

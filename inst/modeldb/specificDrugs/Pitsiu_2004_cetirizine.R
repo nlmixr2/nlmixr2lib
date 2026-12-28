@@ -71,9 +71,9 @@ Pitsiu_2004_cetirizine <- function() {
     #   ka   (1/h) = theta_ka + CL/V
     lcl <- log(0.771); label("CL/F intercept at AGE = 0, males (L/h)") # Table 4 theta_CL,M 0.771 (95% CI 0.602-0.940)
     lcl_female <- log(0.592); label("CL/F intercept at AGE = 0, females (L/h)") # Table 4 theta_CL,F 0.592 (95% CI 0.353-0.831)
-    e_age_cl <- 0.120; label("Linear increase of CL/F per year of age (L/h/year)") # Table 4 theta_CL,AGE 0.120 (95% CI 0.0957-0.144)
+    cov_age_cl <- 0.120; label("Linear increase of CL/F per year of age (L/h/year)") # Table 4 theta_CL,AGE 0.120 (95% CI 0.0957-0.144)
     lvc <- log(4.00); label("V/F intercept at AGE = 0 (L)") # Table 4 theta_V 4.00 (95% CI 3.11-4.89)
-    e_age_vc <- 1.42; label("Linear increase of V/F per year of age (L/year)") # Table 4 theta_V,AGE 1.42 (95% CI 1.22-1.62)
+    cov_age_vc <- 1.42; label("Linear increase of V/F per year of age (L/year)") # Table 4 theta_V,AGE 1.42 (95% CI 1.22-1.62)
     lka <- log(2.14); label("Additive term theta_ka in ka = theta_ka + CL/V (1/h)") # Table 4 theta_ka 2.14 (95% CI 1.57-2.71)
 
     # Table 4 reports IIV as %CV = 100 * sqrt(OMEGA variance) (footnote), so
@@ -86,8 +86,8 @@ Pitsiu_2004_cetirizine <- function() {
   })
 
   model({
-    cl <- (e_age_cl * AGE + exp(lcl) * (1 - SEXF) + exp(lcl_female) * SEXF) * exp(etalcl)
-    vc <- (exp(lvc) + e_age_vc * AGE) * exp(etalvc)
+    cl <- (cov_age_cl * AGE + exp(lcl) * (1 - SEXF) + exp(lcl_female) * SEXF) * exp(etalcl)
+    vc <- (exp(lvc) + cov_age_vc * AGE) * exp(etalvc)
     kel <- cl / vc
     ka <- exp(lka + etalka) + kel
 

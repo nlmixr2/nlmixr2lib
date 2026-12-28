@@ -77,14 +77,14 @@ Zhu_2024_infliximab <- function() {
 
     # FFM exponents are not estimated: Eq. 3 prints V linear in FFM / 56.1
     # and Eq. 4 prints the 0.75 exponent on CL; neither appears in Table S5.
-    e_ffm_cl <- fixed(0.75); label("Power exponent of FFM on CL (unitless)") # Eq. 4 '(FFM/56.1)^0.75'
-    e_ffm_vc <- fixed(1); label("Power exponent of FFM on V (unitless)") # Eq. 3 'V = 9.65 x (FFM/56.1)'
+    cov_ffm_cl <- fixed(0.75); label("Power exponent of FFM on CL (unitless)") # Eq. 4 '(FFM/56.1)^0.75'
+    cov_ffm_vc <- fixed(1); label("Power exponent of FFM on V (unitless)") # Eq. 3 'V = 9.65 x (FFM/56.1)'
 
-    e_alb_cl <- -0.48; label("Power exponent of serum albumin on CL (unitless)") # Supplementary Table S5 'Albumin on CL' = -0.48; Eq. 4 '(ALB/40)^-0.48'
+    cov_alb_cl <- -0.48; label("Power exponent of serum albumin on CL (unitless)") # Supplementary Table S5 'Albumin on CL' = -0.48; Eq. 4 '(ALB/40)^-0.48'
 
     # Step-function ATI effect on CL (Eq. 2 categorical form; Eq. 4 theta).
-    e_ada60_cl <- 1.17; label("Multiplicative factor on CL for ATI titre 1:60 (unitless)") # Supplementary Table S5 'ATI (1:60) on CL' = 1.17; Eq. 4
-    e_ada180_cl <- 1.38; label("Multiplicative factor on CL for ATI titre >= 1:180 (unitless)") # Supplementary Table S5 'ATI (>=1:180) on CL' = 1.38; Eq. 4
+    cov_ada60_cl <- 1.17; label("Multiplicative factor on CL for ATI titre 1:60 (unitless)") # Supplementary Table S5 'ATI (1:60) on CL' = 1.17; Eq. 4
+    cov_ada180_cl <- 1.38; label("Multiplicative factor on CL for ATI titre >= 1:180 (unitless)") # Supplementary Table S5 'ATI (>=1:180) on CL' = 1.38; Eq. 4
 
     # Exponential IIV on CL only; Table S5 'IIV_CL(%)' = 25.1 read as a CV:
     # omega^2 = log(0.251^2 + 1) = 0.06110.
@@ -98,10 +98,10 @@ Zhu_2024_infliximab <- function() {
     # ATI titre class indicators (three-fold dilution series 20 / 60 / 180).
     ada60 <- (ADA_TITER >= 60) * (ADA_TITER < 180)
     ada180 <- (ADA_TITER >= 180)
-    ada_cl <- e_ada60_cl^ada60 * e_ada180_cl^ada180
+    ada_cl <- cov_ada60_cl^ada60 * cov_ada180_cl^ada180
 
-    cl <- exp(lcl + etalcl) * (FFM / 56.1)^e_ffm_cl * (ALB / 40)^e_alb_cl * ada_cl
-    vc <- exp(lvc) * (FFM / 56.1)^e_ffm_vc
+    cl <- exp(lcl + etalcl) * (FFM / 56.1)^cov_ffm_cl * (ALB / 40)^cov_alb_cl * ada_cl
+    vc <- exp(lvc) * (FFM / 56.1)^cov_ffm_vc
 
     kel <- cl / vc
     d/dt(central) <- -kel * central

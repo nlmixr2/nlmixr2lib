@@ -116,7 +116,7 @@ R/Stan/Torsten and Julia/SciML/Turing.jl".
 | `expSd` | 0.32 | Table 1, sigma; `logCObs ~ normal(log(cHatObs), sigma)` (supplement, model block) |
 | `lkp_lung`, `lkp_heart`, `lkp_skin`, `lkp_spleen`, `lkp_pancreas`, `lkp_liver`, `lkp_stomach`, `lkp_kidney`, `lkp_gut` | 0.8334, 1.1205, -0.5238, 0.3224, 0.3224, 1.7604, 0.3224, 1.3171, 1.2026 | supplement `mavoPBPKGenODE.stan`, "partition coefficients" block, each written as `exp(x)` so `x` is transcribed on the log scale |
 | `bpr`, `fu` | 0.61, 0.028 | supplement, "Other parameters" block (`BP`, `fup`) |
-| `qc_coef`, `e_wt_qc` | 187 mL/min, 0.81 | supplement, `CO = (187.00*WT^0.81)*60/1000`, attributed in a code comment to White et al (1968) |
+| `qc_coef`, `cov_wt_qc` | 187 mL/min, 0.81 | supplement, `CO = (187.00*WT^0.81)*60/1000`, attributed in a code comment to White et al (1968) |
 | `fq_<organ>` (12) | 4.0-25.5% of cardiac output | supplement, "Regional blood flows" block, each written `<pct>*CO/100` |
 | `fvol_<organ>` (16) | 0.14-40% of body weight | supplement, "Organs' volumes" block, each written `(<pct>*WT/100)/<density>` |
 | `density_<organ>` (16) | 0.916-1.990 kg/L | supplement, same block, the divisor of each volume expression |
@@ -181,7 +181,7 @@ the right assertion.
 ```{r structural_identities}
 WT_ref <- 70
 
-qc_ref    <- getval("qc_coef") * WT_ref^getval("e_wt_qc") * 60 / 1000
+qc_ref    <- getval("qc_coef") * WT_ref^getval("cov_wt_qc") * 60 / 1000
 qliv_ref  <- getval("fq_liver") * qc_ref
 fub_ref   <- getval("fu") / getval("bpr")
 clint_ref <- exp(getval("lclint"))

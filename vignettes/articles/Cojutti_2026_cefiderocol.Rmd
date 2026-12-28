@@ -61,8 +61,8 @@ protein binding of 58% (unbound fraction 0.42).
 | Structure | One compartment, zero-order input, linear elimination | Methods 'Population PK modelling'; Figure S1 |
 | `lcl` | log(1.24) L/h, clearance at eGFR = 0 | Table 2 CLFDC = 1.24 (RSE 14.7%); Table 2 footnote |
 | `lvc` | fixed(log(13.5)) L | Table 2 VFDC = 13.5, no RSE; Methods 'fixed at 13.5 L' |
-| `e_crcl_cl` | 0.013 per mL/min/1.73 m^2 | Table 2 beta_CLFDC = 0.013 (RSE 12.4%) |
-| CL equation | `cl = exp(lcl + etalcl + e_crcl_cl * CRCL)` | Equation below Table 2 |
+| `cov_crcl_cl` | 0.013 per mL/min/1.73 m^2 | Table 2 beta_CLFDC = 0.013 (RSE 12.4%) |
+| CL equation | `cl = exp(lcl + etalcl + cov_crcl_cl * CRCL)` | Equation below Table 2 |
 | `etalcl` | 0.47^2 = 0.2209 | Table 2 omega CLFDC = 0.47 (CV 49.35%) |
 | `propSd` | 0.32 | Table 2 b = 0.32 (RSE 10.6%), 'proportional residual error model' |
 | CRCL (eGFR) | CKD-EPI 2021, mL/min/1.73 m^2 | Methods; Table 2 footnote |

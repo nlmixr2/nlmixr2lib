@@ -64,10 +64,10 @@ Garg_2014_pertuzumab <- function() {
     # CL_i = theta1 * (LBW / 48)^theta5 * (ALBU / 3.9)^theta7 * exp(eta_CL)
     # Vc_i = theta2 * (LBW / 48)^theta6                      * exp(eta_Vc)
     # Vp_i = theta4 * (LBW / 48)^theta8                      * exp(eta_Vp)
-    e_lbw_cl <-  0.516; label("Power exponent of LBW on linear CL (unitless)") # Garg 2014 Table 1, theta5
-    e_lbw_vc <-  0.747; label("Power exponent of LBW on Vc (unitless)") # Garg 2014 Table 1, theta6
-    e_alb_cl <- -1.06;  label("Power exponent of ALB (ALBU) on linear CL (unitless)") # Garg 2014 Table 1, theta7
-    e_lbw_vp <-  0.83;  label("Power exponent of LBW on Vp (unitless)") # Garg 2014 Table 1, theta8
+    cov_lbw_cl <-  0.516; label("Power exponent of LBW on linear CL (unitless)") # Garg 2014 Table 1, theta5
+    cov_lbw_vc <-  0.747; label("Power exponent of LBW on Vc (unitless)") # Garg 2014 Table 1, theta6
+    cov_alb_cl <- -1.06;  label("Power exponent of ALB (ALBU) on linear CL (unitless)") # Garg 2014 Table 1, theta7
+    cov_lbw_vp <-  0.83;  label("Power exponent of LBW on Vp (unitless)") # Garg 2014 Table 1, theta8
 
     # Inter-individual variability. Garg 2014 Table 1 reports omega as %CV on
     # log-normal parameters; convert via omega^2 = log(CV^2 + 1):
@@ -97,10 +97,10 @@ Garg_2014_pertuzumab <- function() {
 
     # Individual PK parameters with LBW power scaling (reference 48 kg) on
     # CL / Vc / Vp and alb_gdL power scaling (reference 3.9 g/dL) on CL.
-    cl <- exp(lcl + etalcl) * (LBM / 48)^e_lbw_cl * (alb_gdL / 3.9)^e_alb_cl
-    vc <- exp(lvc + etalvc) * (LBM / 48)^e_lbw_vc
+    cl <- exp(lcl + etalcl) * (LBM / 48)^cov_lbw_cl * (alb_gdL / 3.9)^cov_alb_cl
+    vc <- exp(lvc + etalvc) * (LBM / 48)^cov_lbw_vc
     q  <- exp(lq)
-    vp <- exp(lvp + etalvp) * (LBM / 48)^e_lbw_vp
+    vp <- exp(lvp + etalvp) * (LBM / 48)^cov_lbw_vp
 
     # Two-compartment IV model with first-order linear elimination from the
     # central compartment (Garg 2014 Results: "linear two-compartment model

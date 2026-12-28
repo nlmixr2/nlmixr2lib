@@ -125,14 +125,14 @@ Mulyukov_2026_brolucizumab <- function() {
     lrfluid <- log(221); label("Baseline disease-related thickness Rfluid at baseline CSFT 440 um (um)") # supplement p4 'Rfluid, um' 221 (0.5)
     lk <- log(0.13); label("CSFT growth rate k (1/day)") # supplement p4 'CSFT growth rate k, day-1' 0.13 (4.8)
     beta <- fixed(2); label("Generalized logistic growth exponent beta (unitless)") # supplement p4 'beta' 2.0 (0 fixed)
-    e_csft_bl_rfluid <- 0.92; label("Power exponent of baseline CSFT on Rfluid (unitless)") # supplement p4 'Baseline CSFT effect theta1 on Rfluid' 0.92 (0.60)
+    cov_csft_bl_rfluid <- 0.92; label("Power exponent of baseline CSFT on Rfluid (unitless)") # supplement p4 'Baseline CSFT effect theta1 on Rfluid' 0.92 (0.60)
 
     # BCVA model
     lke0 <- log(0.030); label("Effect-compartment rate keff (1/day)") # supplement p4 'Effect compartment rate keff, day-1' 0.030 (10)
     vmax_bcva <- 0.53; label("Maximal BCVA improvement on the logit scale Vmax (unitless)") # supplement p4 'BCVA improvement Vmax' 0.53 (3.8)
     gamma <- 0.65; label("Exponent of E(t) in the BCVA model (unitless)") # supplement p4 'gamma' 0.65 (2.3)
-    e_score_bcva_vmax <- -0.57; label("Linear effect of (baseline BCVA - 60)/60 on Vmax (unitless)") # supplement p4 'Baseline BCVA effect theta2 on Vmax' -0.57 (12)
-    e_age_vmax <- -1.14; label("Linear effect of (AGE - 77)/77 on Vmax (unitless)") # supplement p4 'Age effect theta3 on Vmax' -1.14 (13)
+    cov_score_bcva_vmax <- -0.57; label("Linear effect of (baseline BCVA - 60)/60 on Vmax (unitless)") # supplement p4 'Baseline BCVA effect theta2 on Vmax' -0.57 (12)
+    cov_age_vmax <- -1.14; label("Linear effect of (AGE - 77)/77 on Vmax (unitless)") # supplement p4 'Age effect theta3 on Vmax' -1.14 (13)
 
     # IIV. Log-normal etas: omega^2 = log(1 + CV^2) from the printed '% CV'.
     etalrnorm ~ 0.009174 # supplement p4 IIV 9.6 %CV: log(1 + 0.096^2)
@@ -146,7 +146,7 @@ Mulyukov_2026_brolucizumab <- function() {
     # Residual error
     propSd_csft <- 0.072; label("Proportional residual SD on CSFT (fraction)") # supplement p4 'SD of proportional residual error for CSFT sigma1, %' 7.2 (0.2)
     addSd_bcva <- 2.6; label("Additive residual SD on BCVA at baseline BCVA 60 letters; ETDRS letters (unitless)") # supplement p4 'SD of additive residual error on BCVA sigma2, letters' 2.6 (1.8)
-    e_score_bcva_addSd_bcva <- -0.63; label("Exponential effect of (baseline BCVA - 60)/60 on the BCVA residual SD (unitless)") # supplement p4 'Baseline BCVA effect theta4 on BCVA residuals' -0.63 (12)
+    cov_score_bcva_addSd_bcva <- -0.63; label("Exponential effect of (baseline BCVA - 60)/60 on the BCVA residual SD (unitless)") # supplement p4 'Baseline BCVA effect theta4 on BCVA residuals' -0.63 (12)
   })
 
   model({
@@ -174,13 +174,13 @@ Mulyukov_2026_brolucizumab <- function() {
     # encoded form keeps the floor inside the difference (vignette Errata).
     r_norm_i <- exp(lrnorm + etalrnorm)
     r_fluid_bl_i <- exp(lrfluid + etalrfluid) *
-      (max(CENTRAL_SUBFIELD_THICKNESS_BL - 240, 1) / 200)^e_csft_bl_rfluid
+      (max(CENTRAL_SUBFIELD_THICKNESS_BL - 240, 1) / 200)^cov_csft_bl_rfluid
     k <- exp(lk + etalk)
 
     # Individual BCVA parameters (supplement p3); Vmax has an additive eta
     ke0 <- exp(lke0 + etalke0)
-    vmax_i <- vmax_bcva + e_score_bcva_vmax * (SCORE_BCVA - 60) / 60 +
-      e_age_vmax * (AGE - 77) / 77 + etavmax_bcva
+    vmax_i <- vmax_bcva + cov_score_bcva_vmax * (SCORE_BCVA - 60) / 60 +
+      cov_age_vmax * (AGE - 77) / 77 + etavmax_bcva
 
     # Vitreous PK, Eq 1 (printed without the minus sign of elimination)
     v_vitreous <- exp(lv_vitreous)
@@ -208,7 +208,7 @@ Mulyukov_2026_brolucizumab <- function() {
     # (Rnorm + Rfluid * r)(1 + sigma1)epsilon is read as proportional. The BCVA
     # error is additive on the change from baseline, so it is the same additive
     # error on the absolute score.
-    sd_bcva <- addSd_bcva * exp(e_score_bcva_addSd_bcva * (SCORE_BCVA - 60) / 60 + etaruv_bcva)
+    sd_bcva <- addSd_bcva * exp(cov_score_bcva_addSd_bcva * (SCORE_BCVA - 60) / 60 + etaruv_bcva)
     csft ~ prop(propSd_csft)
     bcva ~ add(sd_bcva)
   })

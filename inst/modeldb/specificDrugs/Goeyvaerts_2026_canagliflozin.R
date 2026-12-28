@@ -172,8 +172,8 @@ Goeyvaerts_2026_canagliflozin <- function() {
     ltlag_overencap <- fixed(log(0.262)); label("Lag time for overencapsulated tablets (h)") # Table 2 'Tlag Overencapsulated tablets' = 0.262 FIX
     ld1 <- fixed(log(0.604)); label("Duration of zero-order input into the depot D1 (h)") # Table 2 'D1' = 0.604 FIX
 
-    e_wt_vc <- fixed(0.583); label("Power exponent of (WT/75.8) on Vc/F (unitless)") # Table 2 'Body weight on Vc/F' = 0.583 FIX; footnote b reference 75.8 kg
-    e_dose_cana_mgd_kel <- fixed(-0.0631); label("Power exponent of (TDD/100) on ke (unitless)") # Table 2 'Total daily dose on ke' = -0.0631 FIX; footnote c reference 100 mg
+    cov_wt_vc <- fixed(0.583); label("Power exponent of (WT/75.8) on Vc/F (unitless)") # Table 2 'Body weight on Vc/F' = 0.583 FIX; footnote b reference 75.8 kg
+    cov_dose_cana_mgd_kel <- fixed(-0.0631); label("Power exponent of (TDD/100) on ke (unitless)") # Table 2 'Total daily dose on ke' = -0.0631 FIX; footnote c reference 100 mg
 
     # IIV: Table 2 CV% (FIX), converted with omega^2 = log(1 + CV^2).
     etalvc ~ fixed(0.021092) # Table 2 Vc/F IIV 14.6 CV% FIX -> log(1 + 0.146^2)
@@ -206,12 +206,12 @@ Goeyvaerts_2026_canagliflozin <- function() {
   model({
     # PK (Methods 'popPK and PK/PD models'; Table 2 and footnotes)
     vc_typ <- exp(lvc_male) * (1 - SEXF) + exp(lvc_female) * SEXF
-    vc <- vc_typ * exp(etalvc) * (WT / 75.8)^e_wt_vc
+    vc <- vc_typ * exp(etalvc) * (WT / 75.8)^cov_wt_vc
 
     # Placebo subjects carry no drug; the 100 mg reference keeps ke finite.
     tdd <- DOSE_CANA_MGD
     if (DOSE_CANA_MGD <= 0) tdd <- 100
-    kel <- exp(lkel + etalkel) * (tdd / 100)^e_dose_cana_mgd_kel
+    kel <- exp(lkel + etalkel) * (tdd / 100)^cov_dose_cana_mgd_kel
     ka <- exp(lka + etalka)
     k12 <- exp(lk12)
     k21 <- exp(lk21 + etalk21)

@@ -122,9 +122,9 @@ FDA_2006_olanzapine <- function() {
     label("Apparent oral clearance CL/F for a 70.1 kg female (L/h)") # Table HGMF.7.4: CL/F = 13.6 L/hr (%SEE 6.16, 95% CI 12.2-15.3); footnote a 'CL,female = 13.6 L/hr'
     lvc <- log(899)
     label("Apparent volume of distribution V/F (L)") # Table HGMF.7.4: V/F = 899 L (%SEE 16.2, 95% CI 687-1150)
-    e_male_cl <- 0.288
+    cov_male_cl <- 0.288
     label("Fractional increase in CL/F for males, applied as (1 - SEXF) (fraction)") # Table HGMF.7.4: Effect of gender on CL/F (theta3) = 0.288 (%SEE 31.1); footnote b 'CL,male = CL,female * (1 + theta3) = 17.5 L/hr'
-    e_wt_cl <- 0.00585
+    cov_wt_cl <- 0.00585
     label("Exponential body-weight coefficient on CL/F, centred at 70.1 kg (1/kg)") # Table HGMF.7.4: Effect of weight on CL/F (theta4) = 0.00585 1/kg (%SEE 34.4); footnotes c-d 'e[theta4 (n - 70.1)], where 70.1 is the median'
 
     # Between-subject variability, exponential (P = theta * exp(eta), review
@@ -147,7 +147,7 @@ FDA_2006_olanzapine <- function() {
   })
   model({
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (1 + e_male_cl * (1 - SEXF)) * exp(e_wt_cl * (WT - 70.1))
+    cl <- exp(lcl + etalcl) * (1 + cov_male_cl * (1 - SEXF)) * exp(cov_wt_cl * (WT - 70.1))
     vc <- exp(lvc + etalvc)
 
     kel <- cl / vc

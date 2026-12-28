@@ -55,11 +55,11 @@ Xu_2026_sarilumab_jia_acr30 <- function() {
     # ACR30 response = b0 + b1*ln(Ctrough) + b2*Weight + b4*Prior biologic use (No). Covariates are uncentred; ln is the natural log.
     logit_ref <- 0.1691
     label("Logit of the JIA-ACR30 response probability at CTROUGH = 1 mg/L and zero covariates (unitless)") # Supplemental Table S7, JIA-ACR 30 'b0' = 0.1691 (95% CI -2.2889, 2.6272), P = 0.8927
-    e_ctrough_logit <- 0.7089
+    cov_ctrough_logit <- 0.7089
     label("Log-odds of JIA-ACR30 response per unit increase in ln(CTROUGH) (unitless)") # Supplemental Table S7, JIA-ACR 30 'b1: ln(exposure)' = 0.7089 (95% CI 0.1050, 1.3127), P = 0.0214
-    e_wt_logit <- 0.04019
+    cov_wt_logit <- 0.04019
     label("Log-odds of JIA-ACR30 response per kg of baseline body weight (1/kg)") # Supplemental Table S7, JIA-ACR 30 'b2: Weight' = 0.04019 (95% CI -0.03416, 0.1145), P = 0.2894
-    e_bio_naive_logit <- 1.2087
+    cov_bio_naive_logit <- 1.2087
     label("Log-odds of JIA-ACR30 response for biologic-naive vs prior-biologic patients (unitless)") # Supplemental Table S7, JIA-ACR 30 'b3: Prior Biologic Use (No)' = 1.2087 (95% CI 0.04498, 2.3725), P = 0.0418
 
     # Bernoulli likelihood in the source; this placeholder residual only lets
@@ -69,9 +69,9 @@ Xu_2026_sarilumab_jia_acr30 <- function() {
   })
   model({
     logit_jia_acr30 <- logit_ref +
-      e_ctrough_logit * log(CTROUGH) +
-      e_wt_logit * WT +
-      e_bio_naive_logit * (1 - PRIOR_BIO)
+      cov_ctrough_logit * log(CTROUGH) +
+      cov_wt_logit * WT +
+      cov_bio_naive_logit * (1 - PRIOR_BIO)
     prob_jia_acr30 <- expit(logit_jia_acr30)
     prob_jia_acr30 ~ add(addSd_prob_jia_acr30)
   })

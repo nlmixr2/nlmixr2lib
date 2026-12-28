@@ -274,9 +274,9 @@ Wang_2024_tacrolimus <- function() {
     # in the Discussion exactly: exp(-0.348) = 0.706 and exp(-0.348 * 2) =
     # 0.4985, matching "the CL/F of CYP3A5*1/*3 and *3/*3 patients were 70.6%
     # and 49.9% of those with the *1/*1 genotype".
-    e_cyp3a5_cl <- -0.348; label("Exponential coefficient of the CYP3A5*3-allele count (0/1/2) on CL/F (unitless)")  # Wang 2024 Table 2, final model theta5 = -0.348, RSE 12.2%
+    cov_cyp3a5_cl <- -0.348; label("Exponential coefficient of the CYP3A5*3-allele count (0/1/2) on CL/F (unitless)")  # Wang 2024 Table 2, final model theta5 = -0.348, RSE 12.2%
 
-    e_hct_cl <- -0.122; label("Exponential coefficient of hematocrit (L/L) on CL/F (unitless)")  # Wang 2024 Table 2, final model theta4 = -0.122, RSE 47.1%
+    cov_hct_cl <- -0.122; label("Exponential coefficient of hematocrit (L/L) on CL/F (unitless)")  # Wang 2024 Table 2, final model theta4 = -0.122, RSE 47.1%
 
     # ----- Inter-individual variability (Wang 2024 Table 2, "Final model") -----
     # IIV is exponential: P_i = TV(P_i) * exp(eta_i), eta_i ~ N(0, omega^2)
@@ -320,8 +320,8 @@ Wang_2024_tacrolimus <- function() {
     # HCT is consumed as the volume fraction (~0.29), not as percent -- see
     # the HCT covariateData notes for the arithmetic that settles this.
     cl <- exp(lcl + etalcl) *
-      exp(e_cyp3a5_cl * cyp3a5Star3Count) *
-      exp(e_hct_cl * HCT)
+      exp(cov_cyp3a5_cl * cyp3a5Star3Count) *
+      exp(cov_hct_cl * HCT)
 
     vc <- exp(lvc + etalvc)
 

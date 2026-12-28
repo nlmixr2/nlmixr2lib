@@ -59,11 +59,11 @@ below collects them for review.
 | `lcl` (CL/F)           | `log(0.469)` L/day          | Table 2, "CL/F, L/day"                              |
 | `lvc` (V1/F)           | `log(9.22)` L               | Table 2, "V1/F, L"                                  |
 | `lka` (Ka)             | `log(0.456)` 1/day          | Table 2, "Ka, 1/day"                                |
-| `e_wt_cl`              | `0.769`                     | Table 2, "Weight, kg, on CL/F"                      |
-| `e_age_cl`             | `-0.534`                    | Table 2, "Age, years, on CL/F"                      |
-| `e_alb_cl`             | `-1.17`                     | Table 2, "Albumin, g/L, on CL/F"                    |
-| `e_wt_vc`              | `0.877`                     | Table 2, "Weight, kg, on V1/F"                      |
-| `e_alb_vc`             | `-0.610`                    | Table 2, "Albumin, g/L, on V1/F"                    |
+| `cov_wt_cl`              | `0.769`                     | Table 2, "Weight, kg, on CL/F"                      |
+| `cov_age_cl`             | `-0.534`                    | Table 2, "Age, years, on CL/F"                      |
+| `cov_alb_cl`             | `-1.17`                     | Table 2, "Albumin, g/L, on CL/F"                    |
+| `cov_wt_vc`              | `0.877`                     | Table 2, "Weight, kg, on V1/F"                      |
+| `cov_alb_vc`             | `-0.610`                    | Table 2, "Albumin, g/L, on V1/F"                    |
 | Final CL/F equation    | `0.469*(WT/70)^0.769*(AGE/72)^-0.534*(ALB/44)^-1.17` | Results, "The final covariate model for CL/F" |
 | Final V1/F equation    | `9.22*(WT/70)^0.877*(ALB/44)^-0.610` | Results, "The final covariate model for V1/F" |
 | `etalcl` (IIV CL/F)    | variance `0.1325` (sqrt = 36.4%) | Table 2, "Interindividual variability of CL/F"  |

@@ -73,13 +73,13 @@ Nguyen_2026_bnt142 <- function() {
     lvc <- fixed(log(58.4))
     label("RiboMab02.1 central volume at 1 kg (mL)") # Table 3, V1 = 58.4 (fixed, mean of approved bispecific antibodies, Table S2)
 
-    e_wt_kel_mrna <- -0.042
+    cov_wt_kel_mrna <- -0.042
     label("Allometric exponent on the mRNA-LNP elimination rate constant (unitless)") # Table 3, -0.042 (13% RSE)
-    e_wt_ksyn <- -0.59
+    cov_wt_ksyn <- -0.59
     label("Allometric exponent on the translation rate (unitless)") # Table 3, -0.59 (8% RSE)
-    e_wt_cl <- 0.80
+    cov_wt_cl <- 0.80
     label("Allometric exponent on RiboMab02.1 clearance (unitless)") # Table 3, 0.80 (6% RSE)
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent on RiboMab02.1 central volume (unitless)") # Table 3, 1 (fixed)
 
     # Proportional residual error on RiboMab02.1 (Methods); its value is not
@@ -89,10 +89,10 @@ Nguyen_2026_bnt142 <- function() {
   })
 
   model({
-    kel_mrna <- exp(lkel_mrna) * WT^e_wt_kel_mrna
-    ksyn <- exp(lksyn) * WT^e_wt_ksyn
-    cl <- exp(lcl) * WT^e_wt_cl
-    vc <- exp(lvc) * WT^e_wt_vc
+    kel_mrna <- exp(lkel_mrna) * WT^cov_wt_kel_mrna
+    ksyn <- exp(lksyn) * WT^cov_wt_ksyn
+    cl <- exp(lcl) * WT^cov_wt_cl
+    vc <- exp(lvc) * WT^cov_wt_vc
 
     # Table 2, eqs 2-3 without the peripheral term (Results: V2 and Q Ab not
     # included for RiboMab02.1).

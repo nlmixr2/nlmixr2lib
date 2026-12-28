@@ -62,10 +62,10 @@ and collected below for audit.
 | Structural model | 1-compartment, first-order absorption, no lag time, linear elimination | Section 3.2, paragraph 1 |
 | `lka` (`Ka`) | `log(2.31)` (`2.31 1/h`, RSE 51.2%) | Table 2; Section 3.2 Eq 1; Discussion paragraph 1 |
 | `lvc` (`V/F`) | `log(29.4)` (`29.4 L` at BSA 1.8 m^2, RSE 8.67%) | Table 2; Section 3.2 Eq 2; Discussion paragraph 1 |
-| `e_bsa_vc` (`beta_V_BSA`) | `0.46` (RSE 65.3%) | Table 2; Section 3.2 Eq 2 |
+| `cov_bsa_vc` (`beta_V_BSA`) | `0.46` (RSE 65.3%) | Table 2; Section 3.2 Eq 2 |
 | BSA reference value | `1.8 m^2` | Section 3.2 Eq 2 (`V/F (L) = 29.4 * (BSA / 1.8)^0.46`) |
 | `lcl` (`CL/F`) | `log(2.04)` (`2.04 L/h` at CrCL 95.5 mL/min, RSE 31.6%) | Section 3.2 Eq 3; Discussion paragraph 1 (Table 2 prints `mL/min` unit typo) |
-| `e_crcl_cl` (`beta_CL_CRCL`) | `0.42` (RSE 21.4%) | Table 2; Section 3.2 Eq 3; Discussion paragraph 2 |
+| `cov_crcl_cl` (`beta_CL_CRCL`) | `0.42` (RSE 21.4%) | Table 2; Section 3.2 Eq 3; Discussion paragraph 2 |
 | CrCL reference value | `95.5 mL/min` | Section 3.2 Eq 3 (`CL/F (L/hr) = 2.04 * (CrCL / 95.5)^0.42`) |
 | `lfdepot` (`F`) | `fixed(log(1))` (`F = 1`) | Section 3.2 paragraph 1 (estimated at 0.94, fixed to 1 given proximity) |
 | `etalka` (`omega_Ka^2`) | `4.4521` (`omega_Ka = 2.11`, RSE 27.1%) | Table 2 (Monolix log-scale SD squared to variance) |

@@ -60,7 +60,7 @@ Ravva_2010_varenicline_nausea <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power scaling on the baseline logit with reference 45 years, (AGE/45)^e_age_base_logit (Ravva 2010 Equation 2). Cohort mean 44 years, range 18-75 years (Ravva 2010 Table 1, 'Nausea incidence' column). The positive exponent 0.374 is the opposite sign to the efficacy model's -0.563: because the intercept is negative, a positive exponent means the nausea probability DECREASES with increasing age.",
+      notes = "Power scaling on the baseline logit with reference 45 years, (AGE/45)^cov_age_base_logit (Ravva 2010 Equation 2). Cohort mean 44 years, range 18-75 years (Ravva 2010 Table 1, 'Nausea incidence' column). The positive exponent 0.374 is the opposite sign to the efficacy model's -0.563: because the intercept is negative, a positive exponent means the nausea probability DECREASES with increasing age.",
       source_name = "Age"
     ),
     SEXF = list(
@@ -68,7 +68,7 @@ Ravva_2010_varenicline_nausea <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 = male (the Ravva 2010 reference population is male)",
-      notes = "Ravva 2010 Equation 2 writes this term as theta7^(1-Sex) with the effect row labelled 'Female' in Table 3 and the reference population defined as male, so the paper's 'Sex' column is 1 = male and (1 - Sex) is identically the canonical SEXF (1 = female). Encoded directly as e_sexf_base_logit^SEXF with no value transformation. Cohort 1,063 female (47%) of 2,238 (Ravva 2010 Table 1). This is the dominant tolerability covariate: the factor 0.704 on a negative intercept roughly doubles the odds of nausea in women, consistently in both arms (placebo 13.5% female vs 6.90% male, ratio 1.96; active 37.6% vs 19.0%, ratio 1.98), which Results interpret as 'women in general are more inclined that men to experience nausea as opposed to varenicline having a different effect in females'.",
+      notes = "Ravva 2010 Equation 2 writes this term as theta7^(1-Sex) with the effect row labelled 'Female' in Table 3 and the reference population defined as male, so the paper's 'Sex' column is 1 = male and (1 - Sex) is identically the canonical SEXF (1 = female). Encoded directly as cov_sexf_base_logit^SEXF with no value transformation. Cohort 1,063 female (47%) of 2,238 (Ravva 2010 Table 1). This is the dominant tolerability covariate: the factor 0.704 on a negative intercept roughly doubles the odds of nausea in women, consistently in both arms (placebo 13.5% female vs 6.90% male, ratio 1.96; active 37.6% vs 19.0%, ratio 1.98), which Results interpret as 'women in general are more inclined that men to experience nausea as opposed to varenicline having a different effect in females'.",
       source_name = "Sex"
     ),
     RACE_BLACK = list(
@@ -76,7 +76,7 @@ Ravva_2010_varenicline_nausea <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 = White (the Ravva 2010 reference population is Caucasian)",
-      notes = "Power-of-indicator form on the baseline logit: e_race_black_base_logit^RACE_BLACK (Ravva 2010 Equation 2). Cohort 234 (10%) of 2,238 (Ravva 2010 Table 1). Same canonical column as the companion Ravva_2009_varenicline.R population PK model.",
+      notes = "Power-of-indicator form on the baseline logit: cov_race_black_base_logit^RACE_BLACK (Ravva 2010 Equation 2). Cohort 234 (10%) of 2,238 (Ravva 2010 Table 1). Same canonical column as the companion Ravva_2009_varenicline.R population PK model.",
       source_name = "Race (Black)"
     ),
     RACE_OTHER = list(
@@ -84,7 +84,7 @@ Ravva_2010_varenicline_nausea <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 = White (the Ravva 2010 reference population is Caucasian)",
-      notes = "Power-of-indicator form on the baseline logit: e_race_other_base_logit^RACE_OTHER (Ravva 2010 Equation 2). Table 1 footnote a: 'Other includes asian, hispanic, and Other races.' Cohort 158 (7%) of 2,238 (Ravva 2010 Table 1). Same canonical column and same composite definition as the companion Ravva_2009_varenicline.R population PK model.",
+      notes = "Power-of-indicator form on the baseline logit: cov_race_other_base_logit^RACE_OTHER (Ravva 2010 Equation 2). Table 1 footnote a: 'Other includes asian, hispanic, and Other races.' Cohort 158 (7%) of 2,238 (Ravva 2010 Table 1). Same canonical column and same composite definition as the companion Ravva_2009_varenicline.R population PK model.",
       source_name = "Race (other)"
     )
   )
@@ -146,20 +146,20 @@ Ravva_2010_varenicline_nausea <- function() {
     base_logit                    <- -2.93    ; label("Baseline logit of the nausea probability at the reference covariates (unitless)")  # Ravva 2010 Table 3 'Intercept (theta1)' = -2.93 (10.5% RSE)
 
     # ----- Drug effect: linear in AUC(0-24)ss, ADDITIVE on the logit -----
-    e_auc_varen_base_logit        <- 0.00738  ; label("Slope of the logit on varenicline AUC(0-24)ss (1/(ng*h/mL))")  # Ravva 2010 Table 3 'Drug effect, AUC (theta2)' = 0.00738 (8.5% RSE)
+    cov_auc_varen_base_logit        <- 0.00738  ; label("Slope of the logit on varenicline AUC(0-24)ss (1/(ng*h/mL))")  # Ravva 2010 Table 3 'Drug effect, AUC (theta2)' = 0.00738 (8.5% RSE)
 
     # ----- Nicotine dependence (FSQ1): one exponent per non-reference level -----
-    e_smoke_ttfc_31_60_base_logit <- 0.894    ; label("Multiplicative factor on the baseline logit for first cigarette 31-60 min after waking, vs >60 min (unitless)")  # Ravva 2010 Table 3 'Effect of FSQ1: 31-60min' = 0.894 (11.4% RSE); theta3
-    e_smoke_ttfc_6_30_base_logit  <- 0.867    ; label("Multiplicative factor on the baseline logit for first cigarette 6-30 min after waking, vs >60 min (unitless)")   # Ravva 2010 Table 3 'Effect of FSQ1: 6-30min' = 0.867 (10.2% RSE); theta4
-    e_smoke_ttfc_le5_base_logit   <- 0.961    ; label("Multiplicative factor on the baseline logit for first cigarette within 5 min of waking, vs >60 min (unitless)")  # Ravva 2010 Table 3 'Effect of FSQ1: <=5min' = 0.961 (10.3% RSE); theta5
+    cov_smoke_ttfc_31_60_base_logit <- 0.894    ; label("Multiplicative factor on the baseline logit for first cigarette 31-60 min after waking, vs >60 min (unitless)")  # Ravva 2010 Table 3 'Effect of FSQ1: 31-60min' = 0.894 (11.4% RSE); theta3
+    cov_smoke_ttfc_6_30_base_logit  <- 0.867    ; label("Multiplicative factor on the baseline logit for first cigarette 6-30 min after waking, vs >60 min (unitless)")   # Ravva 2010 Table 3 'Effect of FSQ1: 6-30min' = 0.867 (10.2% RSE); theta4
+    cov_smoke_ttfc_le5_base_logit   <- 0.961    ; label("Multiplicative factor on the baseline logit for first cigarette within 5 min of waking, vs >60 min (unitless)")  # Ravva 2010 Table 3 'Effect of FSQ1: <=5min' = 0.961 (10.3% RSE); theta5
 
     # ----- Age: power function of AGE/45 on the intercept -----
-    e_age_base_logit              <- 0.374    ; label("Power exponent of (AGE/45) on the baseline logit (unitless)")  # Ravva 2010 Table 3 'Effect of age, 18-75 years' = 0.374 (26.0% RSE); theta6
+    cov_age_base_logit              <- 0.374    ; label("Power exponent of (AGE/45) on the baseline logit (unitless)")  # Ravva 2010 Table 3 'Effect of age, 18-75 years' = 0.374 (26.0% RSE); theta6
 
     # ----- Sex and race: power-of-indicator factors on the intercept -----
-    e_sexf_base_logit             <- 0.704    ; label("Multiplicative factor on the baseline logit for female sex, vs male (unitless)")  # Ravva 2010 Table 3 'Effect of gender: Female' = 0.704 (5.4% RSE); theta7
-    e_race_black_base_logit       <- 1.20     ; label("Multiplicative factor on the baseline logit for Black race, vs White (unitless)")  # Ravva 2010 Table 3 'Effect of race: Black' = 1.20 (8.3% RSE); theta8
-    e_race_other_base_logit       <- 0.887    ; label("Multiplicative factor on the baseline logit for Other race, vs White (unitless)")  # Ravva 2010 Table 3 'Effect of race: Other' = 0.887 (10.4% RSE); theta9
+    cov_sexf_base_logit             <- 0.704    ; label("Multiplicative factor on the baseline logit for female sex, vs male (unitless)")  # Ravva 2010 Table 3 'Effect of gender: Female' = 0.704 (5.4% RSE); theta7
+    cov_race_black_base_logit       <- 1.20     ; label("Multiplicative factor on the baseline logit for Black race, vs White (unitless)")  # Ravva 2010 Table 3 'Effect of race: Black' = 1.20 (8.3% RSE); theta8
+    cov_race_other_base_logit       <- 0.887    ; label("Multiplicative factor on the baseline logit for Other race, vs White (unitless)")  # Ravva 2010 Table 3 'Effect of race: Other' = 0.887 (10.4% RSE); theta9
 
     # ----- Weekly time-course term: printed in Equation 2, values NEVER published -----
     # Ravva 2010 p.340: "This effect of time on the baseline probability of
@@ -209,24 +209,24 @@ Ravva_2010_varenicline_nausea <- function() {
     # FSQ1 is carried as the published 0-3 ordinal score and decomposed here
     # into the three non-reference indicators the source model uses. Score 0
     # (>60 min) makes every indicator 0, so the product collapses to 1.
-    ttfc_mult <- e_smoke_ttfc_31_60_base_logit^(SMOKE_TTFC_SCORE == 1) *
-                 e_smoke_ttfc_6_30_base_logit^(SMOKE_TTFC_SCORE == 2) *
-                 e_smoke_ttfc_le5_base_logit^(SMOKE_TTFC_SCORE == 3)
+    ttfc_mult <- cov_smoke_ttfc_31_60_base_logit^(SMOKE_TTFC_SCORE == 1) *
+                 cov_smoke_ttfc_6_30_base_logit^(SMOKE_TTFC_SCORE == 2) *
+                 cov_smoke_ttfc_le5_base_logit^(SMOKE_TTFC_SCORE == 3)
 
     # ----- Individual baseline logit: covariates multiply the intercept -----
     base_logit_i <- base_logit *
                     ttfc_mult *
-                    (AGE / 45)^e_age_base_logit *
-                    e_sexf_base_logit^SEXF *
-                    e_race_black_base_logit^RACE_BLACK *
-                    e_race_other_base_logit^RACE_OTHER
+                    (AGE / 45)^cov_age_base_logit *
+                    cov_sexf_base_logit^SEXF *
+                    cov_race_black_base_logit^RACE_BLACK *
+                    cov_race_other_base_logit^RACE_OTHER
 
     # ----- Full Equation 2 logit -----
     # Model time is in weeks (see units$time), so `time` IS the "week" term of
     # Equation 2. With logit_week_amp fixed at 0 this contributes exactly 0
     # and the expression reduces to the published incidence model.
     logit_nausea <- base_logit_i +
-                    e_auc_varen_base_logit * AUC_VAREN +
+                    cov_auc_varen_base_logit * AUC_VAREN +
                     logit_week_amp * exp(-logit_week_kdes * time) +
                     etabase_logit
 

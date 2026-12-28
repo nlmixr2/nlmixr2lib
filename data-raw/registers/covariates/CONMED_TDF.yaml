@@ -13,7 +13,7 @@ example_models: Foissac_2011_atazanavir.R
 notes: '1 = subject receives concomitant TDF (typically 300 mg q.d.) as part of the
   NRTI backbone of the antiretroviral regimen; 0 = no TDF. 21 of the 39 ATV/r-treated
   children also received TDF (Foissac 2011 Results, Demographic data). TDF increases
-  ATV/r apparent oral clearance by 25%: CL/F = exp(lcl) * (1 + e_tdf_cl * CONMED_TDF)
+  ATV/r apparent oral clearance by 25%: CL/F = exp(lcl) * (1 + cov_tdf_cl * CONMED_TDF)
   * (WT/70)^0.75. With TDF (and RTV), CL/F is multiplied by 1.25 (giving 8.9 L/h at
   70 kg per Table 2 footnote).'
 gloss: canonical for concomitant tenofovir disoproxil fumarate indicator

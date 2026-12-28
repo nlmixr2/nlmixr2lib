@@ -216,18 +216,18 @@ Ogusu_2014_valproic_acid <- function() {
 
     # ----- Covariate effects on the PK parameters (eq 6, eq 7) --------
     # Daily dose enters as a POWER of (Dose/1000) on both Vd/F and CL/F.
-    e_dose_vc  <- 1.52  ; label("Power exponent of the normalised daily VPA dose (Dose/1000) on Vd/F (unitless)")  # Ogusu 2014 eq 6 / Table 2 "Dose on Vd/F": 1.52 (bootstrap median 1.46, 95% CI 0.457-3.74)
-    e_dose_cl  <- 0.596 ; label("Power exponent of the normalised daily VPA dose (Dose/1000) on CL/F (unitless)")  # Ogusu 2014 eq 7 / Table 2 "Dose on CL/F": 0.596 (bootstrap median 0.592, 95% CI 0.525-0.652)
+    cov_dose_vc  <- 1.52  ; label("Power exponent of the normalised daily VPA dose (Dose/1000) on Vd/F (unitless)")  # Ogusu 2014 eq 6 / Table 2 "Dose on Vd/F": 1.52 (bootstrap median 1.46, 95% CI 0.457-3.74)
+    cov_dose_cl  <- 0.596 ; label("Power exponent of the normalised daily VPA dose (Dose/1000) on CL/F (unitless)")  # Ogusu 2014 eq 7 / Table 2 "Dose on CL/F": 0.596 (bootstrap median 0.592, 95% CI 0.525-0.652)
 
     # The five categorical CL/F effects are POWER-OF-BINARY factors: the
     # printed equation writes each coefficient raised to the 0/1 indicator
     # (e.g. 0.917^female), so the coefficient is the multiplicative ratio
     # in the indicated group relative to its reference.
-    e_sexf_cl <- 0.917 ; label("Ratio of CL/F in women relative to men (unitless)")                             # Ogusu 2014 eq 7 / Table 2 "Gender on CL/F": 0.917 (bootstrap median 0.915, 95% CI 0.847-0.998)
-    e_cbz_cl  <- 1.19  ; label("Ratio of CL/F with concomitant carbamazepine relative to without (unitless)")   # Ogusu 2014 eq 7 / Table 2 "CBZ on CL/F": 1.19 (bootstrap median 1.20, 95% CI 1.13-1.29)
-    e_pb_cl   <- 1.12  ; label("Ratio of CL/F with concomitant phenobarbital relative to without (unitless)")   # Ogusu 2014 eq 7 / Table 2 "PB on CL/F": 1.12 (bootstrap median 1.12, 95% CI 1.03-1.24)
-    e_pht_cl  <- 1.43  ; label("Ratio of CL/F with concomitant phenytoin relative to without (unitless)")       # Ogusu 2014 eq 7 / Table 2 "PHT on CL/F": 1.43 (bootstrap median 1.43, 95% CI 1.31-1.56)
-    e_clb_cl  <- 0.906 ; label("Ratio of CL/F with concomitant clobazam relative to without (unitless)")        # Ogusu 2014 eq 7 / Table 2 "CLB on CL/F": 0.906 (bootstrap median 0.907, 95% CI 0.852-0.970)
+    cov_sexf_cl <- 0.917 ; label("Ratio of CL/F in women relative to men (unitless)")                             # Ogusu 2014 eq 7 / Table 2 "Gender on CL/F": 0.917 (bootstrap median 0.915, 95% CI 0.847-0.998)
+    cov_cbz_cl  <- 1.19  ; label("Ratio of CL/F with concomitant carbamazepine relative to without (unitless)")   # Ogusu 2014 eq 7 / Table 2 "CBZ on CL/F": 1.19 (bootstrap median 1.20, 95% CI 1.13-1.29)
+    cov_pb_cl   <- 1.12  ; label("Ratio of CL/F with concomitant phenobarbital relative to without (unitless)")   # Ogusu 2014 eq 7 / Table 2 "PB on CL/F": 1.12 (bootstrap median 1.12, 95% CI 1.03-1.24)
+    cov_pht_cl  <- 1.43  ; label("Ratio of CL/F with concomitant phenytoin relative to without (unitless)")       # Ogusu 2014 eq 7 / Table 2 "PHT on CL/F": 1.43 (bootstrap median 1.43, 95% CI 1.31-1.56)
+    cov_clb_cl  <- 0.906 ; label("Ratio of CL/F with concomitant clobazam relative to without (unitless)")        # Ogusu 2014 eq 7 / Table 2 "CLB on CL/F": 0.906 (bootstrap median 0.907, 95% CI 0.852-0.970)
 
     # ==================================================================
     # PD LAYER -- Ogusu 2014 equation 9 and Table 3 ("NONMEM Final
@@ -252,8 +252,8 @@ Ogusu_2014_valproic_acid <- function() {
 
     logit_ref <- -6.63 ; label("Logit of the gamma-GT elevation probability at zero VPA exposure in the reference group (no intellectual disability, SOD2 Val/Ala or Ala/Ala) (unitless)")  # Ogusu 2014 eq 9 / Table 3 "Base": -6.63 (RSE 17.5%; bootstrap median -6.68, 95% CI -11.6 to -4.82)
 
-    e_intelldis_logit <- 3.62 ; label("Additive shift in the gamma-GT elevation logit for complication with moderate or severe intellectual disability, versus no intellectual disability (unitless)")  # Ogusu 2014 eq 9 / Table 3 "Intellectual disability on BASE": 3.62 (RSE 28.4%; bootstrap median 3.62, 95% CI 1.87-8.94)
-    e_sod2_vv_logit   <- 1.96 ; label("Additive shift in the gamma-GT elevation logit for the SOD2 rs4880 Val/Val genotype, versus Val/Ala or Ala/Ala (unitless)")  # Ogusu 2014 eq 9 / Table 3 "SOD2 genotype on BASE": 1.96 (RSE 44.1%; bootstrap median 2.02, 95% CI 0.33-4.42)
+    cov_intelldis_logit <- 3.62 ; label("Additive shift in the gamma-GT elevation logit for complication with moderate or severe intellectual disability, versus no intellectual disability (unitless)")  # Ogusu 2014 eq 9 / Table 3 "Intellectual disability on BASE": 3.62 (RSE 28.4%; bootstrap median 3.62, 95% CI 1.87-8.94)
+    cov_sod2_vv_logit   <- 1.96 ; label("Additive shift in the gamma-GT elevation logit for the SOD2 rs4880 Val/Val genotype, versus Val/Ala or Ala/Ala (unitless)")  # Ogusu 2014 eq 9 / Table 3 "SOD2 genotype on BASE": 1.96 (RSE 44.1%; bootstrap median 2.02, 95% CI 0.33-4.42)
 
     # Table 3 lists ONLY "Dose on SLOPE" -- there is no separate base
     # SLOPE parameter anywhere in the paper, so the exposure slope IS
@@ -262,7 +262,7 @@ Ogusu_2014_valproic_acid <- function() {
     # mg*h/mL (= g*h/L), i.e. the daily AUC divided by 1000; the paper
     # never states the unit. See the vignette's 36-anchor gate, where the
     # ug*h/mL reading saturates every cell at 100%.
-    e_dose_slope <- 1.55 ; label("Power exponent of the normalised daily VPA dose (Dose/1000) giving the slope of the gamma-GT elevation logit on the steady-state daily AUC (1/(mg*h/mL))")  # Ogusu 2014 eq 9 / Table 3 "Dose on SLOPE": 1.55 (RSE 19.4%; bootstrap median 1.56, 95% CI 0.83-2.29)
+    cov_dose_slope <- 1.55 ; label("Power exponent of the normalised daily VPA dose (Dose/1000) giving the slope of the gamma-GT elevation logit on the steady-state daily AUC (1/(mg*h/mL))")  # Ogusu 2014 eq 9 / Table 3 "Dose on SLOPE": 1.55 (RSE 19.4%; bootstrap median 1.56, 95% CI 0.83-2.29)
 
     # ==================================================================
     # INTER-INDIVIDUAL VARIABILITY
@@ -334,13 +334,13 @@ Ogusu_2014_valproic_acid <- function() {
     # ---- Individual PK parameters (eq 5-8) ---------------------------
     ka   <- exp(lka + etalka)
     tlag <- exp(ltlag + etaltlag)
-    vc   <- exp(lvc + etalvc) * dose_ratio^e_dose_vc
-    cl   <- exp(lcl + etalcl) * dose_ratio^e_dose_cl *
-      e_sexf_cl^SEXF *
-      e_cbz_cl^CONMED_CBZ *
-      e_pb_cl^CONMED_PB *
-      e_pht_cl^CONMED_PHT *
-      e_clb_cl^CONMED_CLB
+    vc   <- exp(lvc + etalvc) * dose_ratio^cov_dose_vc
+    cl   <- exp(lcl + etalcl) * dose_ratio^cov_dose_cl *
+      cov_sexf_cl^SEXF *
+      cov_cbz_cl^CONMED_CBZ *
+      cov_pb_cl^CONMED_PB *
+      cov_pht_cl^CONMED_PHT *
+      cov_clb_cl^CONMED_CLB
 
     # ---- One-compartment oral disposition (NONMEM ADVAN2 TRANS2) -----
     d/dt(depot)   <- -ka * depot
@@ -359,17 +359,17 @@ Ogusu_2014_valproic_acid <- function() {
     # With DOSE_VPA_MGD in mg/day and cl in L/h this is mg*h/L = ug*h/mL.
     auc_ss <- DOSE_VPA_MGD / cl
 
-    # Equation 9 needs the AUC in mg*h/mL (see the e_dose_slope comment in
+    # Equation 9 needs the AUC in mg*h/mL (see the cov_dose_slope comment in
     # ini()); the /1000 conversion is written out here rather than folded
     # into the coefficient so both quantities stay inspectable.
     auc_ss_mghml <- auc_ss / 1000
 
     # ---- Logistic model for gamma-GT elevation (eq 9) ----------------
-    slope_ggt <- dose_ratio^e_dose_slope
+    slope_ggt <- dose_ratio^cov_dose_slope
 
     logit_ggt_elevation <- logit_ref +
-      e_intelldis_logit * DIS_INTELLDIS_MODSEV +
-      e_sod2_vv_logit * SNP_SOD2_RS4880_TT +
+      cov_intelldis_logit * DIS_INTELLDIS_MODSEV +
+      cov_sod2_vv_logit * SNP_SOD2_RS4880_TT +
       slope_ggt * auc_ss_mghml +
       etalogit_ref
 

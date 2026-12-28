@@ -117,18 +117,18 @@ Lee_2024_topiramate <- function() {
     # coefficient is an absolute clearance increment on the 1.45 L/h
     # monotherapy intercept before the CLcr and DOSE power terms apply.
     # ------------------------------------------------------------------
-    e_pht_cl <- 1.02;  label("Additive effect of concomitant phenytoin on CL/F (L/h)")       # Lee 2024 Table S1 theta6 = 1.02 (24.8% RSE)
-    e_cbz_cl <- 0.703; label("Additive effect of concomitant carbamazepine on CL/F (L/h)")   # Lee 2024 Table S1 theta4 = 0.703 (15.4% RSE)
-    e_oxc_cl <- 0.419; label("Additive effect of concomitant oxcarbazepine on CL/F (L/h)")   # Lee 2024 Table S1 theta5 = 0.419 (21.9% RSE)
-    e_pb_cl  <- 0.376; label("Additive effect of concomitant phenobarbital on CL/F (L/h)")   # Lee 2024 Table S1 theta7 = 0.376 (34.8% RSE)
+    cov_pht_cl <- 1.02;  label("Additive effect of concomitant phenytoin on CL/F (L/h)")       # Lee 2024 Table S1 theta6 = 1.02 (24.8% RSE)
+    cov_cbz_cl <- 0.703; label("Additive effect of concomitant carbamazepine on CL/F (L/h)")   # Lee 2024 Table S1 theta4 = 0.703 (15.4% RSE)
+    cov_oxc_cl <- 0.419; label("Additive effect of concomitant oxcarbazepine on CL/F (L/h)")   # Lee 2024 Table S1 theta5 = 0.419 (21.9% RSE)
+    cov_pb_cl  <- 0.376; label("Additive effect of concomitant phenobarbital on CL/F (L/h)")   # Lee 2024 Table S1 theta7 = 0.376 (34.8% RSE)
 
     # Power exponents on CL/F.
-    e_crcl_cl     <- 0.277; label("Power exponent of creatinine clearance on CL/F, normalized to 90 mL/min (unitless)")  # Lee 2024 Table S1 theta8 = 0.277 (42.6% RSE)
-    e_dose_tpm_cl <- 0.193; label("Power exponent of total daily topiramate dose on CL/F, normalized to 100 mg/day (unitless)")  # Lee 2024 Table S1 theta9 = 0.193 (16.7% RSE)
+    cov_crcl_cl     <- 0.277; label("Power exponent of creatinine clearance on CL/F, normalized to 90 mL/min (unitless)")  # Lee 2024 Table S1 theta8 = 0.277 (42.6% RSE)
+    cov_dose_tpm_cl <- 0.193; label("Power exponent of total daily topiramate dose on CL/F, normalized to 100 mg/day (unitless)")  # Lee 2024 Table S1 theta9 = 0.193 (16.7% RSE)
 
     # Allometric exponent on Vd/F. Reported without uncertainty and stated
     # in the Results as applied with "the exponent of 1", i.e. held fixed.
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vd/F (unitless)")  # Lee 2024 Table S1 equation Vd/F = theta2*(WT/62); Results "allometric scaling was applied with the exponent of 1"
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vd/F (unitless)")  # Lee 2024 Table S1 equation Vd/F = theta2*(WT/62); Results "allometric scaling was applied with the exponent of 1"
 
     # ------------------------------------------------------------------
     # Inter-individual variability. Lee 2024 estimated IIV on CL/F only
@@ -152,16 +152,16 @@ Lee_2024_topiramate <- function() {
     # multiplies the fully covariate-adjusted value (Lee 2024 Table S1).
     cl <-
       (exp(lcl) +
-         e_pht_cl * CONMED_PHT +
-         e_cbz_cl * CONMED_CBZ +
-         e_oxc_cl * CONMED_OXC +
-         e_pb_cl  * CONMED_PB) *
-      (CRCL / 90)^e_crcl_cl *
-      (DOSE_TPM_MGD / 100)^e_dose_tpm_cl *
+         cov_pht_cl * CONMED_PHT +
+         cov_cbz_cl * CONMED_CBZ +
+         cov_oxc_cl * CONMED_OXC +
+         cov_pb_cl  * CONMED_PB) *
+      (CRCL / 90)^cov_crcl_cl *
+      (DOSE_TPM_MGD / 100)^cov_dose_tpm_cl *
       exp(etalcl)
 
     # 2. Apparent volume of distribution, allometric on body weight.
-    vc <- exp(lvc) * (WT / 62)^e_wt_vc
+    vc <- exp(lvc) * (WT / 62)^cov_wt_vc
 
     ka <- exp(lka)
 

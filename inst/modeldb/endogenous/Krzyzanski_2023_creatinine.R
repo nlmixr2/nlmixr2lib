@@ -132,9 +132,9 @@ Krzyzanski_2023_creatinine <- function() {
     label("PNA at the back-flow peak at GA 34.2 weeks (day)") # Table II, PNAp = 2.42 day, fixed
     lqmax_uf <- fixed(log(0.575))
     label("Peak back-flow relative to urine flow, Qmax/UF, at GA 34.2 weeks (unitless)") # Table II, Qmax/UF = 0.575, fixed
-    e_ga_pnap <- fixed(-0.0747)
+    cov_ga_pnap <- fixed(-0.0747)
     label("Fractional change in PNAp per week of GA from 34.2 weeks (1/week)") # Table II, GA_PNAp = -0.0747, fixed
-    e_ga_qmax_uf <- fixed(0.0178)
+    cov_ga_qmax_uf <- fixed(0.0178)
     label("Fractional change in Qmax/UF per week of GA from 34.2 weeks (1/week)") # Table II, GA_Qmax/UF = 0.0178, fixed
 
     # IIV variances (log-normal), Table II final model.
@@ -157,8 +157,8 @@ Krzyzanski_2023_creatinine <- function() {
     ga_dev <- GA - 34.2
 
     # Eq. 6: proportional GA relationships fixed from Krzyzanski 2021.
-    pnap <- exp(lpnap + etalpnap) * (1 + e_ga_pnap * ga_dev)
-    qmax_uf <- exp(lqmax_uf + etalqmax_uf) * (1 + e_ga_qmax_uf * ga_dev)
+    pnap <- exp(lpnap + etalpnap) * (1 + cov_ga_pnap * ga_dev)
+    qmax_uf <- exp(lqmax_uf + etalqmax_uf) * (1 + cov_ga_qmax_uf * ga_dev)
     k_backflow <- exp(lk_backflow + etalk_backflow)
 
     # Eq. 7 cell means selected by acute kidney injury and neonatal death.

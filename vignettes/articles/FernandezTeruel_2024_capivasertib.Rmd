@@ -127,10 +127,10 @@ in-file comment naming its source. They are collected here for review.
 | `lcl_time_emax` | Imax | -1.54 (log scale) | Table 3; equation (e) |
 | `lcl_t50` | T50 | 67.4 h | Table 3; equation (e) |
 | `cl_time_hill` | Hill | 5 (fixed) | Sect. 3.2 ("a Hill parameter fixed at five"); equation (e) |
-| `e_wt_cl` | CL0_BBW | 0.00585 /kg | Table 3; equation (d) |
-| `e_wt_logitffo` | F1_BBW | -1.11 | Table 3; equation (a) |
-| `e_dose_cl_time_emax` | Imax_dose | -0.00183 /mg | Table 3; equation (f) |
-| `e_pacl_cl_time_emax` | Imax_pacl | 1.15 | Table 3; equation (f) |
+| `cov_wt_cl` | CL0_BBW | 0.00585 /kg | Table 3; equation (d) |
+| `cov_wt_logitffo` | F1_BBW | -1.11 | Table 3; equation (a) |
+| `cov_dose_cl_time_emax` | Imax_dose | -0.00183 /mg | Table 3; equation (f) |
+| `cov_pacl_cl_time_emax` | Imax_pacl | 1.15 | Table 3; equation (f) |
 | `etalcl` | CL0/F BSV | 39.3% CV | Table 3 |
 | `etalvc` | V2/F BSV | 114% CV | Table 3 |
 | `etalcl_time_emax` | Imax BSV | 70.6% CV | Table 3 |
@@ -266,10 +266,10 @@ disposition_half_lives <- function(cl) {
 # CL/F(t) for the typical patient, from equations (e) and (f).
 clf_at <- function(time, dose = 400, WT = 67, CONMED_PACLITAXEL = 0) {
   imax_i <- p[["lcl_time_emax"]] *
-    (1 + (dose - 480) * p[["e_dose_cl_time_emax"]]) *
-    (1 + CONMED_PACLITAXEL * p[["e_pacl_cl_time_emax"]])
+    (1 + (dose - 480) * p[["cov_dose_cl_time_emax"]]) *
+    (1 + CONMED_PACLITAXEL * p[["cov_pacl_cl_time_emax"]])
   hill <- p[["cl_time_hill"]]; t50 <- exp(p[["lcl_t50"]])
-  exp(p[["lcl"]]) * (1 + (WT - 67) * p[["e_wt_cl"]]) *
+  exp(p[["lcl"]]) * (1 + (WT - 67) * p[["cov_wt_cl"]]) *
     (1 - exp(imax_i) * time^hill / (t50^hill + time^hill))
 }
 

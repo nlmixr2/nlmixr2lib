@@ -96,8 +96,8 @@ collects them in one place.
 | mouse | `lvc` | log(3.62) mL | Table 3 V1; Equation 2 |
 | mouse | `lq` | log(0.09) mL/h | Table 3 Q |
 | mouse | `lvp` | log(1.65) mL | Table 3 V2 |
-| mouse | `e_dose_cl` | 1.46 | Table 3 Dose_CL; Equation 1 |
-| mouse | `e_dose_vc` | 1.06 | Table 3 Dose_V1; Equation 2 |
+| mouse | `cov_dose_cl` | 1.46 | Table 3 Dose_CL; Equation 1 |
+| mouse | `cov_dose_vc` | 1.06 | Table 3 Dose_V1; Equation 2 |
 | mouse | `etalcl` | log(1 + 0.365^2) | Table 3 IIV_CL 36.5 |
 | mouse | `propSd` | 0.301 | Table 3 Prop. error 30.1% (additive fixed to 0) |
 | mouse | `lbmax`, `lkd`, `kns` | log(164), log(0.232), 1.02 | Table 5, mouse row |
@@ -106,8 +106,8 @@ collects them in one place.
 | human | `lq` | log(1.14) L/h | Table 4 Q |
 | human | `lvp` | log(2.93) L | Table 4 V2 |
 | human | `ld1` | log(0.404) h | Table 4 D1 |
-| human | `e_dose_cl` | 0.183 | Table 4 Dose_CL; Equation 3 |
-| human | `e_dose_vc` | 0.184 | Table 4 Dose_V1; Equation 4 |
+| human | `cov_dose_cl` | 0.183 | Table 4 Dose_CL; Equation 3 |
+| human | `cov_dose_vc` | 0.184 | Table 4 Dose_V1; Equation 4 |
 | human | `(WT / 70)` on V1 | exponent 1 | Equation 4 |
 | human | `etalcl`, `etalvc` | log(1 + 0.105^2), log(1 + 0.076^2) | Table 4 IIV_CL 10.5, IIV_V1 7.6 |
 | human | `propSd`, `addSd` | 0.074, 0.233 mg/L | Table 4 Prop. error 7.4%, Add. error 0.233 |

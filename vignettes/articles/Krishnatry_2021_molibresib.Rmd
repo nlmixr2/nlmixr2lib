@@ -103,8 +103,8 @@ differ from Table 3 in the second or third significant figure.
 | `lvc_gsk3529246` (mV1/F, 70 kg) | 62.1 L | Table 3 |
 | `lq_gsk3529246` (mQ1) | 5.63 L/h | Table 3 |
 | `lvp_gsk3529246` (mV2/F) | 140 L | Table 3 |
-| `e_wt_vc` (WT on V1/F and mV1/F) | 0.717 | Table 3; reference 70 kg from Text S2 `COVWT_V` |
-| `e_ast_cl_gsk3529246` (AST on mCL/F) | -0.194 | Table 3; reference 28 U/L from Text S2 `COVAST_MCL` |
+| `cov_wt_vc` (WT on V1/F and mV1/F) | 0.717 | Table 3; reference 70 kg from Text S2 `COVWT_V` |
+| `cov_ast_cl_gsk3529246` (AST on mCL/F) | -0.194 | Table 3; reference 28 U/L from Text S2 `COVAST_MCL` |
 | `etalka` | 1.65 | Table 3 omega^2 |
 | `etalcl` | 0.205 | Table 3 omega^2 |
 | `etalvc` | 0.0687 | Table 3 omega^2 |

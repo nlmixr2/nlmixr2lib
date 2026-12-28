@@ -106,7 +106,7 @@ knitr::kable(
     "Fluconazole", "lvcsf (Vcns/F)",           "log(21.05)","Vcns 21.05",
     "AmB deoxycholate", "lcl (CL)",            "log(3.25)", "CL 3.25",
     "AmB deoxycholate", "lvc (V intercept)",   "log(3.14)", "Intercept 3.14",
-    "AmB deoxycholate", "e_wt_vc (V slope)",   "0.53",      "Slope 0.53",
+    "AmB deoxycholate", "cov_wt_vc (V slope)",   "0.53",      "Slope 0.53",
     "AmB deoxycholate", "lk12 (K24)",          "log(12.50)","K24 12.50",
     "AmB deoxycholate", "lk21 (K42)",          "log(8.65)", "K42 8.65"
   ),

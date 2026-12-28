@@ -47,10 +47,10 @@ C/C 3, C/T 21 and T/T 24. Plasma was sampled pre-dose and at 0.25, 0.5, 1,
 | Tlag fasting (`ltlag`) | 0.07544 h | Table 5 (Table 4: 0.075) |
 | V/F male (`lvc`) | 43.78 L | Tables 4-5 |
 | CL/F T/T (`lcl`) | 5.001 L/h | Table 5 (Table 4: 5.00) |
-| Food on Tlag (`e_fed_highfat_tlag`) | 1.199, exponential | Table 5 (Table 4: 1.20) |
-| Female on V/F (`e_sexf_vc`) | -0.3107, exponential | Table 5 (Table 4: -0.31) |
-| C1236T C/T on CL/F (`e_abcb1_c1236t_het_cl`) | 0.1435, exponential | Table 5 (Table 4: 0.14) |
-| C1236T C/C on CL/F (`e_abcb1_c1236t_cc_cl`) | 0.3860, exponential | Table 5 (Table 4: 0.39) |
+| Food on Tlag (`cov_fed_highfat_tlag`) | 1.199, exponential | Table 5 (Table 4: 1.20) |
+| Female on V/F (`cov_sexf_vc`) | -0.3107, exponential | Table 5 (Table 4: -0.31) |
+| C1236T C/T on CL/F (`cov_abcb1_c1236t_het_cl`) | 0.1435, exponential | Table 5 (Table 4: 0.14) |
+| C1236T C/C on CL/F (`cov_abcb1_c1236t_cc_cl`) | 0.3860, exponential | Table 5 (Table 4: 0.39) |
 | IIV SDs (Tk0, ka, F0, Tlag, V/F, CL/F) | 0.9273, 1.316, 1.088, 0.8824, 0.09026, 0.1828 | Table 5 (Table 4 CV%) |
 | Residual error a, b (combined2) | 0.07540 ug/mL, 0.07173 | Table 5; Section 2.5 equation |
 

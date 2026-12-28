@@ -34,8 +34,8 @@ Liu_2022_dabigatran <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Power effect on apparent clearance, (22 / AGE)^e_age_cl, and on the",
-        "aPTT baseline, (22 / AGE)^e_age_rbase_aPTT. The reference 22 years is",
+        "Power effect on apparent clearance, (22 / AGE)^cov_age_cl, and on the",
+        "aPTT baseline, (22 / AGE)^cov_age_rbase_aPTT. The reference 22 years is",
         "the healthy-volunteer median (Liu 2022 Table 1). The printed",
         "Equation 3 form theta_cov^(COV / COVpop) is not used; see the",
         "vignette 'Assumptions and deviations' for the reasoning."
@@ -48,7 +48,7 @@ Liu_2022_dabigatran <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Power effect on apparent clearance, (1.42 / HDLC)^e_hdlc_cl, with",
+        "Power effect on apparent clearance, (1.42 / HDLC)^cov_hdlc_cl, with",
         "reference 1.42 mmol/L, the healthy-volunteer median (Liu 2022",
         "Table 1). Supply in mmol/L (divide mg/dL by 38.67)."
       ),
@@ -131,9 +131,9 @@ Liu_2022_dabigatran <- function() {
     lvp <- fixed(log(345))
     label("Apparent peripheral volume V3/F (L)") # Table 2 V3/F = 345, FIX
 
-    e_age_cl <- fixed(0.506)
+    cov_age_cl <- fixed(0.506)
     label("Power exponent of (22 / AGE) on CL/F (unitless)") # Table 2 'Impact of AGE on CL/F' = 0.506, FIX
-    e_hdlc_cl <- fixed(0.694)
+    cov_hdlc_cl <- fixed(0.694)
     label("Power exponent of (1.42 / HDLC) on CL/F (unitless)") # Table 2 'Impact of HDL on CL/F' = 0.694, FIX
 
     # ---- aPTT (s) ---------------------------------------------------------
@@ -141,9 +141,9 @@ Liu_2022_dabigatran <- function() {
     label("Baseline aPTT E0 at AGE 22 y and CRCL 120.18 mL/min (s)") # Table 2 APTT E0 = 32 (RSE 1.7%)
     lslope_aPTT <- log(0.0643)
     label("Linear aPTT slope K1 (s/(ng/mL))") # Table 2 K1 = 0.0643 (RSE 17%)
-    e_age_rbase_aPTT <- 0.0381
+    cov_age_rbase_aPTT <- 0.0381
     label("Power exponent of (22 / AGE) on the aPTT baseline (unitless)") # Table 2 'Impact of AGE on E0' = 0.0381 (RSE 27%)
-    e_crcl_rbase_aPTT <- 0.252
+    cov_crcl_rbase_aPTT <- 0.252
     label("Power exponent of (120.18 / CRCL) on the aPTT baseline (unitless)") # Table 2 'Impact of CRCL on E0' = 0.252 (RSE 12.2%)
 
     # ---- PT (s) -----------------------------------------------------------
@@ -151,7 +151,7 @@ Liu_2022_dabigatran <- function() {
     label("Baseline PT E1 (s)") # Table 2 PT E1 = 11.8 (RSE 0.6%)
     lslope_PT <- log(0.006)
     label("Linear PT slope K2 at CRCL 120.18 mL/min (s/(ng/mL))") # Table 2 K2 = 0.006 (RSE 16.2%)
-    e_crcl_slope_PT <- 2.02
+    cov_crcl_slope_PT <- 2.02
     label("Power exponent of (120.18 / CRCL) on the PT slope (unitless)") # Table 2 'Impact of CRCL on K2' = 2.02 (RSE 8.8%)
 
     # ---- Anti-factor IIa activity (ng/mL) -----------------------------------
@@ -159,7 +159,7 @@ Liu_2022_dabigatran <- function() {
     label("Baseline anti-factor IIa activity E2 (ng/mL)") # Table 2 Anti-IIa E2 = 20.5 (RSE 9.3%)
     lslope_antiFIIa <- log(0.562)
     label("Linear anti-factor IIa slope K3 at CRCL 120.18 mL/min (ng/mL/(ng/mL))") # Table 2 K3 = 0.562 (RSE 11.7%)
-    e_crcl_slope_antiFIIa <- 1.35
+    cov_crcl_slope_antiFIIa <- 1.35
     label("Power exponent of (120.18 / CRCL) on the anti-factor IIa slope (unitless)") # Table 2 'Impact of CRCL on K3' = 1.35 (RSE 13.8%)
 
     # ---- IIV (Table 2 'IIV' columns are NONMEM omega^2 variances) ----------
@@ -185,7 +185,7 @@ Liu_2022_dabigatran <- function() {
     ka <- exp(lka)
     tlag <- exp(ltlag)
     fdepot <- exp(lfdepot)
-    cl <- exp(lcl + etalcl) * (22 / AGE)^e_age_cl * (1.42 / HDLC)^e_hdlc_cl
+    cl <- exp(lcl + etalcl) * (22 / AGE)^cov_age_cl * (1.42 / HDLC)^cov_hdlc_cl
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
     vp <- exp(lvp)
@@ -206,13 +206,13 @@ Liu_2022_dabigatran <- function() {
     # PD: Liu 2022 Equation 5, PD = E0 + K * X1, with X1 the dabigatran
     # plasma concentration (ng/mL).
     rbase_aPTT <- exp(lrbase_aPTT + etalrbase_aPTT) *
-      (22 / AGE)^e_age_rbase_aPTT * (120.18 / CRCL)^e_crcl_rbase_aPTT
+      (22 / AGE)^cov_age_rbase_aPTT * (120.18 / CRCL)^cov_crcl_rbase_aPTT
     slope_aPTT <- exp(lslope_aPTT)
     rbase_PT <- exp(lrbase_PT)
-    slope_PT <- exp(lslope_PT + etalslope_PT) * (120.18 / CRCL)^e_crcl_slope_PT
+    slope_PT <- exp(lslope_PT + etalslope_PT) * (120.18 / CRCL)^cov_crcl_slope_PT
     rbase_antiFIIa <- exp(lrbase_antiFIIa)
     slope_antiFIIa <- exp(lslope_antiFIIa + etalslope_antiFIIa) *
-      (120.18 / CRCL)^e_crcl_slope_antiFIIa
+      (120.18 / CRCL)^cov_crcl_slope_antiFIIa
 
     aPTT <- rbase_aPTT + slope_aPTT * Cc
     PT <- rbase_PT + slope_PT * Cc

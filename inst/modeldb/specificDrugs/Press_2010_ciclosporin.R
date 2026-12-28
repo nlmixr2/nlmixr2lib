@@ -182,9 +182,9 @@ Press_2010_ciclosporin <- function() {
     # CL = 15 * (body weight/76)^0.75 ... typically with a value of 0.75
     # for clearance and 1 for volume of distribution [ref 24]."
     # ============================================================
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent on CL (unitless)")
-    e_wt_vc <- fixed(1.0)
+    cov_wt_vc <- fixed(1.0)
     label("Allometric exponent on Vc (unitless)")
 
     # ============================================================
@@ -193,12 +193,12 @@ Press_2010_ciclosporin <- function() {
     # multiplicative fractional changes: (1 + e * pred_high) with the
     # tabulated fractional effects.
     # ============================================================
-    e_pred_dose_high_ka <- -0.55
+    cov_pred_dose_high_ka <- -0.55
     label("Fractional change in ka for PRED_DOSE >= 20 mg/day (unitless)")
     # Table 4: "-55%" for the ka with concomitant DDPR >= 20 mg
     # (delta-OFV = +233 on deletion).
 
-    e_pred_dose_high_f <- -0.22
+    cov_pred_dose_high_f <- -0.22
     label("Fractional change in F for PRED_DOSE >= 20 mg/day (unitless)")
     # Table 4: "-22%" for the bioavailability F with concomitant DDPR
     # >= 20 mg (delta-OFV = +51 on deletion).
@@ -259,13 +259,13 @@ Press_2010_ciclosporin <- function() {
     # The high-dose prednisolone covariate enters multiplicatively on
     # ka and on f(depot).
     # ------------------------------------------------------------
-    ka <- exp(lka + etalka) * (1 + e_pred_dose_high_ka * pred_high)
-    cl <- exp(lcl + etalcl) * (WT / 76)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 76)^e_wt_vc
+    ka <- exp(lka + etalka) * (1 + cov_pred_dose_high_ka * pred_high)
+    cl <- exp(lcl + etalcl) * (WT / 76)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 76)^cov_wt_vc
     vp <- exp(lvp)
     q  <- exp(lq)
     fdepot <- exp(lfdepot + etalfdepot) *
-              (1 + e_pred_dose_high_f * pred_high)
+              (1 + cov_pred_dose_high_f * pred_high)
 
     # ------------------------------------------------------------
     # 3. Micro-constants for the two-compartment disposition.

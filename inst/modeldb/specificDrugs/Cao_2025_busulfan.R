@@ -60,7 +60,7 @@ Cao_2025_busulfan <- function() {
       units = "nmol/min/mL",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed; sampled once, before the first busulfan dose (Methods 2.2). Enters as a power function on the glutathione-depletion scaling factor, sdep_gsh * (GST_BL_NMOL_MIN_ML / 9.2)^e_gst_sdep_gsh, where 9.2 nmol/min/mL is the model-development cohort median (Table 1). The reference value equalling the reported cohort median is a transcription check on the centering constant. Observed range 0.9-20.7 nmol/min/mL in the development set and 3.7-12.4 in the evaluation set.",
+      notes = "Time-fixed; sampled once, before the first busulfan dose (Methods 2.2). Enters as a power function on the glutathione-depletion scaling factor, sdep_gsh * (GST_BL_NMOL_MIN_ML / 9.2)^cov_gst_sdep_gsh, where 9.2 nmol/min/mL is the model-development cohort median (Table 1). The reference value equalling the reported cohort median is a transcription check on the centering constant. Observed range 0.9-20.7 nmol/min/mL in the development set and 3.7-12.4 in the evaluation set.",
       source_name = "GST"
     ),
     OCC = list(
@@ -168,7 +168,7 @@ Cao_2025_busulfan <- function() {
     # carried over from Langenhorst 2020.
     sdep_gsh <- fixed(0.00259)
     label("Scaling factor coupling busulfan metabolism to the glutathione pool (L/mg)")                          # Table 2 / Text S2 $THETA(9), value from Langenhorst 2020
-    e_gst_sdep_gsh <- 0.28
+    cov_gst_sdep_gsh <- 0.28
     label("Power exponent on baseline GST activity (relative to 9.2 nmol/min/mL) for sdep_gsh (unitless)")       # Table 2 / Text S2 $THETA(10)
 
     # Between-subject variability. Table 2 reports these as percentages that are
@@ -245,7 +245,7 @@ Cao_2025_busulfan <- function() {
     # ---- Glutathione coupling (Equation 2) ------------------------------------
     # Baseline GST activity acts as a power function on the depletion scaling
     # factor, centered on the development-cohort median of 9.2 nmol/min/mL.
-    sdep <- sdep_gsh * (GST_BL_NMOL_MIN_ML / 9.2)^e_gst_sdep_gsh
+    sdep <- sdep_gsh * (GST_BL_NMOL_MIN_ML / 9.2)^cov_gst_sdep_gsh
 
     kel  <- cl / vc
     k12  <- q  / vc

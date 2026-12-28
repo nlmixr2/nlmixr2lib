@@ -78,8 +78,8 @@ Sethuramalingam_2026_asparaginase <- function() {
     lka <- log(0.054); label("Absorption rate constant ka (1/h)") # Table 3, N-ASP final 'ka_pop (/h)' = 0.054
     lvc <- log(5.43); label("Apparent volume of distribution V/F at BSA = 0.80 m^2 (L)") # Table 3, N-ASP final 'V_pop (L)' = 5.43
     lcl <- log(0.32); label("Apparent clearance CL/F at BSA = 0.80 m^2 (L/h)") # Table 3, N-ASP final 'Cl_pop (L/h)' = 0.32
-    e_bsa_vc <- 1.86; label("Power exponent of BSA on V (unitless)") # Table 3, N-ASP final 'beta_V_logtBSA' = 1.86 (Results equation prints 1.85)
-    e_bsa_cl <- 0.14; label("Power exponent of BSA on CL (unitless)") # Table 3, N-ASP final 'beta_Cl_logtBSA' = 0.14
+    cov_bsa_vc <- 1.86; label("Power exponent of BSA on V (unitless)") # Table 3, N-ASP final 'beta_V_logtBSA' = 1.86 (Results equation prints 1.85)
+    cov_bsa_cl <- 0.14; label("Power exponent of BSA on CL (unitless)") # Table 3, N-ASP final 'beta_Cl_logtBSA' = 0.14
 
     # Table 3 reports omega as the SD of the random effect; variance = omega^2.
     etalka ~ 0.0225 # Table 3, N-ASP final 'omega_ka' = 0.15 (SD); 0.15^2
@@ -93,8 +93,8 @@ Sethuramalingam_2026_asparaginase <- function() {
     # Monolix 'logtBSA' = log(BSA / BSA_ref); BSA_ref = 0.80 m^2 is the arm
     # median (Table 1) because the Monolix centring constant is unprinted.
     ka <- exp(lka + etalka)
-    vc <- exp(lvc + etalvc + e_bsa_vc * log(BSA / 0.80))
-    cl <- exp(lcl + etalcl + e_bsa_cl * log(BSA / 0.80))
+    vc <- exp(lvc + etalvc + cov_bsa_vc * log(BSA / 0.80))
+    cl <- exp(lcl + etalcl + cov_bsa_cl * log(BSA / 0.80))
 
     kel <- cl / vc
 

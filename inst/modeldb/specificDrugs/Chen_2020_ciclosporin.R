@@ -198,13 +198,13 @@ Chen_2020_ciclosporin <- function() {
 
     # Allometric exponents fixed by convention (Chen 2020 Methods 'Covariate
     # model', Equation C, reference 26)
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric (WT/70) exponent on CL/F; Chen 2020 Methods Equation C (unitless)") # Methods Equation C: POW = 0.75 for CL/F
-    e_wt_vc <- fixed(1.0)
+    cov_wt_vc <- fixed(1.0)
     label("Allometric (WT/70) exponent on V/F; Chen 2020 Methods Equation C (unitless)") # Methods Equation C: POW = 1 for V/F
 
     # Covariate effect on CL/F
-    e_pod_cl <- 0.749
+    cov_pod_cl <- 0.749
     label("Power exponent of (POD/51.5) on CL/F; Chen 2020 Table II (unitless)") # Table II 'theta POD 0.749'
 
     # Inter-individual variability. Chen 2020 Table II prints omega without
@@ -232,8 +232,8 @@ Chen_2020_ciclosporin <- function() {
     #   CL/F = theta_CL/F * (WT/70)^0.75 * (POD/51.5)^theta_POD
     #   V/F  = theta_V/F  * (WT/70)
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (POD / 51.5)^e_pod_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (POD / 51.5)^cov_pod_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
 
     kel <- cl / vc
 

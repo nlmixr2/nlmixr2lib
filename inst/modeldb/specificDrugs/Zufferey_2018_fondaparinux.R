@@ -53,7 +53,7 @@ Zufferey_2018_fondaparinux <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male)",
-      notes = "Source column `SEX` is encoded 1 = male, 0 = female; the canonical SEXF inverts the values. The hazard coefficient `e_sexf_bleed` is applied as `e_sexf_bleed * (1 - SEXF)` inside model() to preserve the paper's reported positive value (1.62) corresponding to a higher bleeding hazard in males; reference category is 0 (male) per the canonical convention. Pooled-cohort female fraction 74% (Table 1).",
+      notes = "Source column `SEX` is encoded 1 = male, 0 = female; the canonical SEXF inverts the values. The hazard coefficient `cov_sexf_bleed` is applied as `cov_sexf_bleed * (1 - SEXF)` inside model() to preserve the paper's reported positive value (1.62) corresponding to a higher bleeding hazard in males; reference category is 0 (male) per the canonical convention. Pooled-cohort female fraction 74% (Table 1).",
       source_name = "SEX"
     )
   )
@@ -80,7 +80,7 @@ Zufferey_2018_fondaparinux <- function() {
     # Units: CL in L/h (so AUCinf = daily_dose / CL has units mg*h/L,
     # matching Table 1 AUCinf mean 8.5 mg*h/L for daily doses 1.5-2.5 mg).
     lcl       <- log(0.34);    label("Typical clearance at CRCL = 60 mL/min (L/h)")          # page 5, CL equation: TVCL = 0.34 L/h
-    e_crcl_cl <- fixed(0.485); label("Power exponent on (CRCL / 60) for clearance (unitless)")# page 5, CL equation: exponent 0.485 (reported without uncertainty)
+    cov_crcl_cl <- fixed(0.485); label("Power exponent on (CRCL / 60) for clearance (unitless)")# page 5, CL equation: exponent 0.485 (reported without uncertainty)
 
     # Baseline hazard (Table 3, Full hazard model hz(t)):
     #   h0(t) = theta1 * theta2 * (t - theta3) * exp(-theta2 * (t - theta3))   for t > theta3
@@ -101,9 +101,9 @@ Zufferey_2018_fondaparinux <- function() {
     #   phi = beta1*SEX + beta2*(AUCinf/8.5) + beta3*(LBW/44)
     # Reference values: AUCinf 8.5 mg*h/L (pooled-cohort mean) and LBW
     # 44 kg (pooled-cohort mean), per Table 1 and Table 3 footnote a.
-    e_sexf_bleed <- 1.62;  label("Hazard log-coefficient on (1 - SEXF) ie male sex (unitless)") # Table 3: beta1*SEX = 1.62 (95% CI 0.76-2.48); applied as e_sexf_bleed * (1 - SEXF) to preserve paper sign (SEX = 1 if male, SEX = 0 if female)
-    e_auc_bleed  <- 0.975; label("Hazard log-coefficient on AUCinf/8.5 (unitless)")             # Table 3: beta2*AUCinf/8.5 = 0.975 (95% CI 0.497-1.453)
-    e_lbm_bleed  <- -1.93; label("Hazard log-coefficient on LBM/44 (unitless)")                 # Table 3: beta3*LBW/44 = -1.93 (95% CI -3.74 to -0.12)
+    cov_sexf_bleed <- 1.62;  label("Hazard log-coefficient on (1 - SEXF) ie male sex (unitless)") # Table 3: beta1*SEX = 1.62 (95% CI 0.76-2.48); applied as cov_sexf_bleed * (1 - SEXF) to preserve paper sign (SEX = 1 if male, SEX = 0 if female)
+    cov_auc_bleed  <- 0.975; label("Hazard log-coefficient on AUCinf/8.5 (unitless)")             # Table 3: beta2*AUCinf/8.5 = 0.975 (95% CI 0.497-1.453)
+    cov_lbm_bleed  <- -1.93; label("Hazard log-coefficient on LBM/44 (unitless)")                 # Table 3: beta3*LBW/44 = -1.93 (95% CI -3.74 to -0.12)
 
     # Inter-individual variability on log-CL (page 5: "log normal between
     # subject variability of 34 (CV%)"). On the log-normal scale,
@@ -122,7 +122,7 @@ Zufferey_2018_fondaparinux <- function() {
   })
   model({
     # 1. Individual clearance (page 5 CL equation, in L/h)
-    cl      <- exp(lcl + etalcl) * (CRCL / 60)^e_crcl_cl
+    cl      <- exp(lcl + etalcl) * (CRCL / 60)^cov_crcl_cl
 
     # 2. Derived AUCinf for a single dose at the current daily dose level
     # (page 5 simulation procedure: "AUCinf of fondaparinux was
@@ -143,10 +143,10 @@ Zufferey_2018_fondaparinux <- function() {
 
     # 4. Covariate-adjusted log-hazard. SEXF (canonical: 1 = female)
     # is inverted to (1 - SEXF) to recover the paper's SEX = 1 if male
-    # encoding so e_sexf_bleed = +1.62 keeps the published sign.
-    phi    <- e_sexf_bleed * (1 - SEXF) +
-              e_auc_bleed  * (auc_inf / 8.5) +
-              e_lbm_bleed  * (LBM     / 44)
+    # encoding so cov_sexf_bleed = +1.62 keeps the published sign.
+    phi    <- cov_sexf_bleed * (1 - SEXF) +
+              cov_auc_bleed  * (auc_inf / 8.5) +
+              cov_lbm_bleed  * (LBM     / 44)
     hazard <- h0 * exp(phi)
 
     # 5. Cumulative hazard and survival. The Zufferey 2018 closed-form

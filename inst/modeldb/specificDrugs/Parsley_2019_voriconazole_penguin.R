@@ -101,7 +101,7 @@ Parsley_2019_voriconazole_penguin <- function() {
     lcl <- log(230.00);   label("Apparent clearance at high dose 5 mg/kg (mL/h)")                 # Table 3 Final model: tvCL = 230.00 ml/hr (CV% 10.15)
 
     # Categorical dose-level covariate effect on apparent clearance (Eq. 5).
-    e_dose_low_cl <- 2.64; label("Fractional increase in apparent clearance at 2.5 mg/kg vs 5 mg/kg (unitless)") # Table 3 Final model & Eq 5: dCLdose = 2.64 (CV% 26.76)
+    cov_dose_low_cl <- 2.64; label("Fractional increase in apparent clearance at 2.5 mg/kg vs 5 mg/kg (unitless)") # Table 3 Final model & Eq 5: dCLdose = 2.64 (CV% 26.76)
 
     # Inter-individual variability (Table 3 Final model: variance of etas).
     etalka ~ 2.8e-6 # Table 3 Final model: IIV tvka variance = 2.8e-6
@@ -118,7 +118,7 @@ Parsley_2019_voriconazole_penguin <- function() {
     # 1. Individual parameters (Equations 3-5)
     ka <- exp(lka + etalka)
     vc <- exp(lvc + etalvc)
-    cl <- exp(lcl + etalcl) * (1 + e_dose_low_cl * DOSE_LOW)
+    cl <- exp(lcl + etalcl) * (1 + cov_dose_low_cl * DOSE_LOW)
 
     # 2. Micro-constant
     kel <- cl / vc

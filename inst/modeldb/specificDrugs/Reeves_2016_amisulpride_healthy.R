@@ -150,9 +150,9 @@ Reeves_2016_amisulpride_healthy <- function() {
     # Fixed allometric weight exponents: 0.75 on CL/F and Q/F, 1 on V1/F
     # and V2/F (all RSE 'ne'). Estimated log-linear female effect on V1/F.
     # ====================================================================
-    e_wt_cl_q  <- fixed(0.75); label("Allometric body-weight exponent on CL/F and Q/F referenced to 70 kg (unitless)")  # Reeves 2016 Table 3 Group 1: beta-Cl,weight = 0.75, beta-Q,weight = 0.75 (RSE ne)
-    e_wt_vc_vp <- fixed(1);    label("Allometric body-weight exponent on V1/F and V2/F referenced to 70 kg (unitless)")  # Reeves 2016 Table 3 Group 1: beta-V1,weight = 1, beta-V2,weight = 1 (RSE ne)
-    e_sexf_vc  <- -0.52;       label("Log-scale female sex effect on V1/F (unitless)")  # Reeves 2016 Table 3 Group 1: beta-V1,Gender = -0.52 (RSE 25%, p = 6.6e-5)
+    cov_wt_cl_q  <- fixed(0.75); label("Allometric body-weight exponent on CL/F and Q/F referenced to 70 kg (unitless)")  # Reeves 2016 Table 3 Group 1: beta-Cl,weight = 0.75, beta-Q,weight = 0.75 (RSE ne)
+    cov_wt_vc_vp <- fixed(1);    label("Allometric body-weight exponent on V1/F and V2/F referenced to 70 kg (unitless)")  # Reeves 2016 Table 3 Group 1: beta-V1,weight = 1, beta-V2,weight = 1 (RSE ne)
+    cov_sexf_vc  <- -0.52;       label("Log-scale female sex effect on V1/F (unitless)")  # Reeves 2016 Table 3 Group 1: beta-V1,Gender = -0.52 (RSE 25%, p = 6.6e-5)
 
     # ====================================================================
     # Inter-individual variability (Reeves 2016 Table 3, 'Group 1 (n = 20)').
@@ -185,10 +185,10 @@ Reeves_2016_amisulpride_healthy <- function() {
   model({
     # 1. Individual PK parameters (Reeves 2016 Methods 'Covariate model' & Table 3)
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q
-    vc <- exp(lvc + e_sexf_vc * SEXF + etalvc) * (WT / 70)^e_wt_vc_vp
-    q  <- exp(lq  + etalq)  * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q
+    vc <- exp(lvc + cov_sexf_vc * SEXF + etalvc) * (WT / 70)^cov_wt_vc_vp
+    q  <- exp(lq  + etalq)  * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp
 
     # 2. Micro-constants
     kel <- cl / vc

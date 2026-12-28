@@ -55,9 +55,9 @@ All values are from the final-model column of Smit 2020 Table 2.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lcl` (CL at 70 kg) | log(5.72) L/h | Table 2, CL70kg |
-| `e_wt_cl` | 0.535 | Table 2, theta1 in CL70kg x (TBW/70)^theta1 |
+| `cov_wt_cl` | 0.535 | Table 2, theta1 in CL70kg x (TBW/70)^theta1 |
 | `lvc` (V1 at 36.5 y) | log(16.7) L | Table 2, V1_36.5yr |
-| `e_age_vc_vp` | 0.0136 /year | Table 2, theta2 (same estimate listed under both V1 and V2) |
+| `cov_age_vc_vp` | 0.0136 /year | Table 2, theta2 (same estimate listed under both V1 and V2) |
 | `lq` (Q V1-V2) | log(15.8) L/h | Table 2 |
 | `lvp` (V2 at 70 kg, 36.5 y) | log(6.98) L | Table 2, V2_70kg;36.5yr |
 | `lq2` (Q V1-V3) | log(5.21) L/h | Table 2 |
@@ -493,7 +493,7 @@ rxode2::rxSolve(mod_typical, events = ev_age, keep = "AGE") |>
   etas is expected.
 - **Shared age slope.** Table 2 lists theta2 = 0.0136 under both V1 and
   V2 with identical precision, so it is encoded as one parameter
-  (`e_age_vc_vp`) used in both equations.
+  (`cov_age_vc_vp`) used in both equations.
 - **Residual error scale.** Table 2 footnote c states the proportional
   error is shown as sigma (a standard deviation). The additive error is
   taken as an SD in mg/L by the same convention.

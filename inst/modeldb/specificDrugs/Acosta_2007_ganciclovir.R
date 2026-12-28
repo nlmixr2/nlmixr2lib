@@ -123,8 +123,8 @@ Acosta_2007_ganciclovir <- function() {
 
     # Covariate effects. The CL exponent 1.68 is a non-canonical estimated value;
     # the volume exponent is 1 (linear in weight) as printed and is fixed.
-    e_wt_cl <- 1.68    ; label("Power exponent of WT on CL; raw WT, reference 1 kg (unitless)")           # Yang 2023 Table 3 (Acosta 2007): BW^1.68
-    e_wt_vc <- fixed(1); label("Power exponent of WT on V; raw WT, linear, reference 1 kg (unitless)")    # Yang 2023 Table 3 (Acosta 2007): 1.15 * BW
+    cov_wt_cl <- 1.68    ; label("Power exponent of WT on CL; raw WT, reference 1 kg (unitless)")           # Yang 2023 Table 3 (Acosta 2007): BW^1.68
+    cov_wt_vc <- fixed(1); label("Power exponent of WT on V; raw WT, linear, reference 1 kg (unitless)")    # Yang 2023 Table 3 (Acosta 2007): 1.15 * BW
 
     # Between-subject variability. Yang 2023 Methods: %CV = sqrt(omega^2) * 100%,
     # so variance = (BSV% / 100)^2. V and ka carry no BSV in the source table.
@@ -139,8 +139,8 @@ Acosta_2007_ganciclovir <- function() {
   })
 
   model({
-    cl <- exp(lcl + etalcl) * WT^e_wt_cl
-    vc <- exp(lvc)          * WT^e_wt_vc
+    cl <- exp(lcl + etalcl) * WT^cov_wt_cl
+    vc <- exp(lvc)          * WT^cov_wt_vc
     ka <- exp(lka)
     fdepot <- exp(lfdepot + etalfdepot)
 

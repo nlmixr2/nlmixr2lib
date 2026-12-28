@@ -114,7 +114,7 @@ Wasmann_2020_amphotericinB_liposomal <- function() {
     label("Peripheral volume of distribution (L)") # Table S2 'Vp (L)' final model = 12 (RSE 8.4%, SIR 95% CI 10.0-13.8)
 
     # Covariate scaling -- linear TBW relationship on central volume (Table S2, Figure S2B)
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Linear scaling exponent of total body weight on central volume (unitless)") # Table S2 'Vc;130kg x TBW/130'; Results 'linear relationship between TBW and Vc'
 
     # Inter-individual variability -- Table S2 footnote c: CV = sqrt(exp(omega^2) - 1),
@@ -133,7 +133,7 @@ Wasmann_2020_amphotericinB_liposomal <- function() {
     # Individual PK parameters (Table S2 final model)
     cl <- exp(lcl + etalcl)
     q <- exp(lq + etalq)
-    vc <- exp(lvc + etalvc) * (WT / 130)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 130)^cov_wt_vc
     vp <- exp(lvp + etalvp)
 
     # Micro-constants

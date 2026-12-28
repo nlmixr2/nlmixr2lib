@@ -49,8 +49,8 @@ mod()$population
 |----------------------|-------|-----------------|
 | V1 (`lvc`) | 9.95 L | Kang 2007 Table 2, theta1 |
 | k10 intercept (`lk10_int`) | 0.3 1/min | Kang 2007 Table 2, theta2 |
-| AGE coefficient on k10 (`e_age_k10`) | -0.0939 1/min per AGE/100 | Kang 2007 Table 2, theta9 |
-| BSA coefficient on k10 (`e_bsa_k10`) | 0.0491 1/min per m^2 | Kang 2007 Table 2, theta10 |
+| AGE coefficient on k10 (`cov_age_k10`) | -0.0939 1/min per AGE/100 | Kang 2007 Table 2, theta9 |
+| BSA coefficient on k10 (`cov_bsa_k10`) | 0.0491 1/min per m^2 | Kang 2007 Table 2, theta10 |
 | k12 (`lk12`) | 0.159 1/min | Kang 2007 Table 2, theta3 |
 | k21 (`lk21`) | 0.136 1/min | Kang 2007 Table 2, theta4 |
 | k13 (`lk13`) | 0.0185 1/min | Kang 2007 Table 2, theta5 |
@@ -65,7 +65,7 @@ mod()$population
 | Net effect equation | `1 - Emax * CE^g / (CE^g + CE50^g) + Emax * CT^g / (CT^g + CT50^g)` | Choi 2011 Figure 4 caption / Appendix 3 IPRED |
 | Effect compartment | `d/dt(effect) = ke0 * (Cc - effect)` | Choi 2011 Methods 'Pharmacodynamic modelling' |
 | Tolerance compartment | `d/dt(tolerance) = kt0 * (Cc - tolerance)` | Choi 2011 Methods 'Pharmacodynamic modelling' |
-| k10 derivation | `k10 = lk10_int_back-transformed + e_age_k10 * (AGE / 100) + e_bsa_k10 * BSA` (additive) | Kang 2007 Methods and Table 2 footnote |
+| k10 derivation | `k10 = lk10_int_back-transformed + cov_age_k10 * (AGE / 100) + cov_bsa_k10 * BSA` (additive) | Kang 2007 Methods and Table 2 footnote |
 
 # Virtual cohort
 
@@ -287,7 +287,7 @@ The Cmax falling below the analytical steady-state plasma concentration (rate / 
 # Assumptions and deviations
 
 - **PK is inherited from Kang 2007.** Choi 2011 itself did not re-estimate PK; the NONMEM data files used per-subject Bayesian individual PK estimates from the upstream Kang 2007 BJCP 64:3-13 fit (`IV1, IK10, IK12, IK13, IK21, IK31` columns in Choi 2011 Appendix 3 control streams). The packaged model uses Kang 2007 Table 2 typical population values (V1, k10 intercept + AGE/BSA effects, k12, k21, k13, k31) with PK IIV fixed at zero. Downstream users who want simulations with PK BSV should sample Kang 2007's reported `w^2` values manually; the magnitudes are V1 = 0.112, k10 = 0.159, k12 = 0.188, k21 = 0.0157, k13 = 12.1 (very high), k31 = 18.5 (very high) on the log scale (Kang 2007 Table 2 column 'Estimate').
-- **k10 covariate effects are additive, not multiplicative.** Kang 2007 Table 2 footnote and the published formula `k10 = theta2 - theta9 * (AGE / 100) + theta10 * BSA` are linear-additive on the k10 scale; the model file reproduces that form via plain `+` operations in `model()`. The covariate-effect parameter names follow the canonical `e_<cov>_<param>` shape (`e_age_k10`, `e_bsa_k10`) but the semantics are additive, not the usual `exp(...)`-multiplicative form.
+- **k10 covariate effects are additive, not multiplicative.** Kang 2007 Table 2 footnote and the published formula `k10 = theta2 - theta9 * (AGE / 100) + theta10 * BSA` are linear-additive on the k10 scale; the model file reproduces that form via plain `+` operations in `model()`. The covariate-effect parameter names follow the canonical `cov_<cov>_<param>` shape (`cov_age_k10`, `cov_bsa_k10`) but the semantics are additive, not the usual `exp(...)`-multiplicative form.
 - **Effect and tolerance compartments track concentration directly.** The packaged model uses the standard rxode2 effect-compartment idiom `d/dt(effect) <- ke0 * (Cc - effect)` with nominal unit volume, equivalent to Choi 2011's NONMEM `V4 = V5 = 0.0001` trick (Appendix 3 control stream) which makes mass leakage into the effect / tolerance compartments negligible.
 - **Compartment / observation naming.** `tolerance` is not a canonical nlmixr2lib compartment role; it is declared via `paper_specific_compartments`. The observation variable is named `tlmc` (paper's abbreviation for Temporal Linear Mode Complexity) rather than the canonical `Cc`, because the readout is a baseline-normalised dimensionless ratio, not a drug concentration. `checkModelConventions()` raises a soft observation-naming warning for this choice; the warning is intentional and documented here.
 - **Paper-named PD parameters.** The names `lemax`, `lct50`, `lkt0` (with bare counterparts `emax`, `ct50`, `kt0`) are paper-mechanistic PD parameters not currently in the canonical register; they are widely used in the literature (Porchet 1988, Ekblom 1993, Gabrielsson 2007 traditions). They could be added to `inst/references/parameter-names.md` as canonical paper-named-params alongside `lec50` and `lke0` in a future maintainer-ratified pass.

@@ -94,9 +94,9 @@ in `inst/modeldb/specificDrugs/Heuberger_2018_salbutamol.R`):
 | `fr_bow` (plasma to Bowman's capsule) | `0.19`               | Methods equation 1                                               |
 | `fr_elim` (filtrate to urine)      | `0.008`                 | Methods equation 1 (1 - 0.992 reabsorbed)                        |
 | `ratio_cl_renal_hepatic` (CL_renal / CL_hep)     | `5.35`                  | Supplement: 64.2 / 12 AUC ratio (Morgan IV)                      |
-| `e_wt_cl` allometric exponent      | `0.75` FIX              | Supplement: `(WT/70)^0.75` on CL terms                           |
-| `e_wt_vc` allometric exponent      | `1.0`  FIX              | Supplement: `VC = THETA * WT` (linear with weight)               |
-| `e_wt_co` allometric exponent      | `0.79` FIX              | Methods: `CO = 0.166 * WT^0.79`                                  |
+| `cov_wt_cl` allometric exponent      | `0.75` FIX              | Supplement: `(WT/70)^0.75` on CL terms                           |
+| `cov_wt_vc` allometric exponent      | `1.0`  FIX              | Supplement: `VC = THETA * WT` (linear with weight)               |
+| `cov_wt_co` allometric exponent      | `0.79` FIX              | Methods: `CO = 0.166 * WT^0.79`                                  |
 | `propSd` (Cc residual)             | `0.23` (fraction)       | Table 1: proportional error salbutamol = 23%                     |
 | `propSd_sulf` (Cc_sulf residual)   | `0.23` (fraction)       | Table 1: proportional error S-SAL = 23%                          |
 | `d/dt(depot)`                      | n/a                     | Supplement: `-Ka * A1 - Ka_sm * A1` (Ka_sm = Ka_gut)             |

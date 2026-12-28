@@ -14,7 +14,7 @@ source_aliases:
 example_models: Ramharter_2019_mefloquine.R
 notes: 'Acts multiplicatively on the relative oral bioavailability of both parent
   enantiomer depots (paper Table 2: SPLIT = 1.05; 90% CI 1.01-1.16). Encoded in the
-  model as a +5% bioavailability increment when REGIMEN_SPLIT = 1 (i.e. e_regimen_split_fdepot
+  model as a +5% bioavailability increment when REGIMEN_SPLIT = 1 (i.e. cov_regimen_split_fdepot
   = 0.05). The paper attributes the effect to saturation of intestinal / hepatic uptake
   processes after the single high dose and concludes the magnitude ''may have only
   limited clinical significance'' (Discussion paragraph 3). Time-fixed per subject.'

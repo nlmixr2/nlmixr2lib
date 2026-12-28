@@ -72,13 +72,13 @@ Owen_2010_bendamustine_nausea <- function() {
     # Cross-check against the Results text: P = 0.68 at Cmax 5001.20 ng/mL
     # and 0.81 at 6567.20 ng/mL (reproduced: 0.682 and 0.806).
     logit_ref <- 1.1329; label("Logit of the probability of nausea at CMAX = 5878.2 ng/mL (unitless)") # Figure 6 equation: intercept 1.1329
-    e_cmax_logit <- 0.042; label("Log-odds of nausea per 100 ng/mL increase in Cycle-1 bendamustine Cmax (unitless)") # Figure 6 equation: slope 0.042 per 100 ng/mL (Results: OR 1.00043 per ng/mL, 95% CI 1.00000-1.00088, p = 0.013)
+    cov_cmax_logit <- 0.042; label("Log-odds of nausea per 100 ng/mL increase in Cycle-1 bendamustine Cmax (unitless)") # Figure 6 equation: slope 0.042 per 100 ng/mL (Results: OR 1.00043 per ng/mL, 95% CI 1.00000-1.00088, p = 0.013)
 
     addSd_prob_nausea <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({
-    logit_nausea <- logit_ref + e_cmax_logit * ((CMAX - 5878.2) / 100)
+    logit_nausea <- logit_ref + cov_cmax_logit * ((CMAX - 5878.2) / 100)
     prob_nausea <- expit(logit_nausea)
     prob_nausea ~ add(addSd_prob_nausea)
   })

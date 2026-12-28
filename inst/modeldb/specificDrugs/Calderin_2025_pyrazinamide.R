@@ -162,9 +162,9 @@ Calderin_2025_pyrazinamide <- function() {
 
     # Allometric exponents fixed a priori, not estimated: "the exponents for
     # clearance and volume were fixed to 0.75 and 1, respectively".
-    e_ffm_cl <- fixed(0.75)
+    cov_ffm_cl <- fixed(0.75)
     label("Allometric exponent on fat-free mass for clearance (unitless)")                             # Methods, Pharmacokinetic modeling; S9 ALLMCL_FFM = (FFM/45)**0.75
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Allometric exponent on fat-free mass for central volume (unitless)")                        # Methods, Pharmacokinetic modeling; S9 ALLMV_FFM = (FFM/45)
 
     # --- Absorption. Savic transit chain feeding a first-order depot.
@@ -178,7 +178,7 @@ Calderin_2025_pyrazinamide <- function() {
     label("Log of oral bioavailability; all other parameters are relative to it (unitless)")    # Table 2 Bioavailability 1 Fixed; S9 $THETA 4 (1) FIX
 
     # --- Covariate effect. Clearance is 30.2% higher at the day-28 visit.
-    e_day28_cl <- 0.302
+    cov_day28_cl <- 0.302
     label("Fractional increase in clearance at the day-28 PK visit (unitless)")                              # Table 2 Change in clearance on day 28 +30.2% (+23.8 to +37.3)
 
     # --- CSF effect compartment. Table 2 reports the equilibration
@@ -260,8 +260,8 @@ Calderin_2025_pyrazinamide <- function() {
     # additionally takes the day-28 visit step
     # (S9: TVCL = THETA(1)*ALLMCL_FFM*PK_VISIT_CL with PK_VISIT_CL = 1 at
     # day 3 and 1 + THETA(7) at day 28).
-    cl <- exp(lcl + etalcl) * (FFM / 45)^e_ffm_cl * (1 + e_day28_cl * DAY28)
-    vc <- exp(lvc) * (FFM / 45)^e_ffm_vc
+    cl <- exp(lcl + etalcl) * (FFM / 45)^cov_ffm_cl * (1 + cov_day28_cl * DAY28)
+    vc <- exp(lvc) * (FFM / 45)^cov_ffm_vc
     ka <- exp(lka + iov_ka)
     mtt <- exp(lmtt + iov_mtt)
     ntr <- exp(lntr)

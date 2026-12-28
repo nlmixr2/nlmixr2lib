@@ -166,8 +166,8 @@ follows from the two-compartment eigenvalues, with no simulation involved.
 
 ```{r half-life}
 p <- mod$theta
-cl <- exp(p[["lcl"]]) * p[["e_study_cavalli_cl"]]
-vc <- exp(p[["lvc"]]) * p[["e_dis_patient_vc"]] * p[["e_study_cavalli_vc"]]
+cl <- exp(p[["lcl"]]) * p[["cov_study_cavalli_cl"]]
+vc <- exp(p[["lvc"]]) * p[["cov_dis_patient_vc"]] * p[["cov_study_cavalli_vc"]]
 q  <- exp(p[["lq"]]); vp <- exp(p[["lvp"]])
 k10 <- cl / vc; k12 <- q / vc; k21 <- q / vp
 beta <- ((k10 + k12 + k21) - sqrt((k10 + k12 + k21)^2 - 4 * k10 * k21)) / 2
@@ -235,7 +235,7 @@ meal_sim <- rxode2::rxSolve(mod_typ, meal_ev, returnType = "data.frame")
 f_meal <- meal_sim |> dplyr::group_by(id) |> dplyr::slice(1) |> dplyr::pull(fdepot)
 stopifnot(isTRUE(all.equal(f_meal, c(0.34, 1, 1.31, 1.43, 1.23))))
 
-dose_f <- (c(200, 400, 600, 800) / 400)^p[["e_dose_fdepot"]]
+dose_f <- (c(200, 400, 600, 800) / 400)^p[["cov_dose_fdepot"]]
 data.frame(Meal = meals$meal, `F1 factor` = f_meal, check.names = FALSE) |>
   knitr::kable(caption = "Typical F1 by meal at 400 mg, reproducing Table 2.")
 data.frame(`Dose (mg)` = c(200, 400, 600, 800), `F1 factor` = signif(dose_f, 3),

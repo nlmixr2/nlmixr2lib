@@ -96,9 +96,9 @@ below collects every equation and parameter in one place.
 | `lcl` (CL/F at 70 kg, ZOP = 0) | `log(74)` (74 L/h; SE 12.1%) | Results 3.2 Formula (6); Table 3 (bootstrap median 74 [43, 91]) |
 | `lvc` (V/F at 70 kg) | `log(874)` (874 L; SE 36.6%) | Results 3.2 Formula (7); Table 3 (bootstrap median 886 [215, 2013]) |
 | `lka` (first-order absorption rate) | `fixed(log(0.5))` (0.5 1/h) | Methods 2.2; Results 3.2 (OFV profile across 0.01-2.0 1/h, citing Poweleit 2023); Table 3 (`0.5 (fixed)`) |
-| `e_wt_cl` (allometric exponent on CL/F) | `fixed(0.75)` | Methods 2.2 Formula (3), citing Anderson and Holford 2008; Results 3.2 Formula (6); Table 3 (`0.75 (fixed)`) |
-| `e_wt_vc` (allometric exponent on V/F) | `fixed(1)` | Methods 2.2 Formula (3); Results 3.2 Formula (7); Table 3 (`1 (fixed)`) |
-| `e_zop_cl` (zopiclone fractional shift on CL/F) | `-0.547` (SE 19.0%) | Results 3.2 Formula (6); Table 3 (`theta_ZOP = -0.547`, bootstrap median -0.550 [-0.727, -0.245]); Supplementary Table S1 (dOFV = -9.84) |
+| `cov_wt_cl` (allometric exponent on CL/F) | `fixed(0.75)` | Methods 2.2 Formula (3), citing Anderson and Holford 2008; Results 3.2 Formula (6); Table 3 (`0.75 (fixed)`) |
+| `cov_wt_vc` (allometric exponent on V/F) | `fixed(1)` | Methods 2.2 Formula (3); Results 3.2 Formula (7); Table 3 (`1 (fixed)`) |
+| `cov_zop_cl` (zopiclone fractional shift on CL/F) | `-0.547` (SE 19.0%) | Results 3.2 Formula (6); Table 3 (`theta_ZOP = -0.547`, bootstrap median -0.550 [-0.727, -0.245]); Supplementary Table S1 (dOFV = -9.84) |
 | `etalcl` (IIV on CL/F) | `0.391^2` (variance 0.1529; CV 40.6%) | Methods 2.2 Formula (1) (`variance omega^2`); Table 3 (`omega_CL/F = 0.391`, SE 11.4%, bootstrap median 0.383 [0.266, 0.481]), interpreted as SD |
 | `propSd` (proportional residual SD) | `0.159` (SE 22.4%) | Methods 2.2 Formula (2) (`variance sigma^2`); Table 3 (`sigma_1 = 0.159`, bootstrap median 0.157 [0.076, 0.223]) |
 | `addSd` (additive residual SD) | `9.803` ng/mL (SE 18.0%) | Methods 2.2 Formula (2); Table 3 (`sigma_2 = 9.803`, bootstrap median 9.534 [3.173, 12.500]) |

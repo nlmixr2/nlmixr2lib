@@ -5,7 +5,7 @@ role: R-134450, the first and pharmacologically inactive metabolite of the oral 
   esterase to R-134450, which in turn undergoes intracellular hydrolysis in the liver
   by phosphoramidase to the active moiety R-125338. Drives `central_r134450` / `peripheral1_r134450`,
   the `lcl_r134450` / `lvc_r134450` / `lq_r134450` / `lvp_r134450` parameters, the
-  `e_<cov>_<param>_r134450` covariate effects, and the `propSd_r134450` / `addSd_r134450`
+  `cov_<cov>_<param>_r134450` covariate effects, and the `propSd_r134450` / `addSd_r134450`
   residuals; the CS-917 parent keeps the canonical unsuffixed names.
 source_aliases:
 - alias: R134450

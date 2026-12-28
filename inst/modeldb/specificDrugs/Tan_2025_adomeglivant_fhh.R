@@ -104,8 +104,8 @@ Tan_2025_adomeglivant_fhh <- function() {
     lka <- log(0.385); label("First-order absorption rate constant KA (1/h)") # Table S2 KA = 0.385
     lcl <- log(0.283); label("Apparent clearance CL/F at 70 kg (L/h)") # Table S2 CL/F = 0.283
     lvc <- log(24.3); label("Apparent volume V/F at 70 kg (L)") # Table S2 V/F = 24.3
-    e_wt_cl <- 0.0116; label("Exponential body-weight coefficient on CL/F, exp(e * (WT - 70)) (1/kg)") # Table S2 footnote c = 0.0116
-    e_wt_vc <- 0.956; label("Power exponent of (WT/70) on V/F (unitless)") # Table S2 footnote d = 0.956
+    cov_wt_cl <- 0.0116; label("Exponential body-weight coefficient on CL/F, exp(e * (WT - 70)) (1/kg)") # Table S2 footnote c = 0.0116
+    cov_wt_vc <- 0.956; label("Power exponent of (WT/70) on V/F (unitless)") # Table S2 footnote d = 0.956
 
     # ---- Fasting glucose turnover (Table S5) ----
     lrbase_glucose <- log(8.72); label("Baseline fasting glucose FG0 (mmol/L)") # Table S5 FG0 = 8.72
@@ -146,8 +146,8 @@ Tan_2025_adomeglivant_fhh <- function() {
   model({
     # ---- PK ----
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * exp(e_wt_cl * (WT - 70))
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * exp(cov_wt_cl * (WT - 70))
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     kel <- cl / vc
 
     d/dt(depot) <- -ka * depot

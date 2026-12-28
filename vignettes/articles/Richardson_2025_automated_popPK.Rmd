@@ -140,9 +140,9 @@ the paper's prose, because the prose does not state them:
 | ribociclib | `lq` | 68.67 L/h | Suppl Table 2 THETA8 |
 | ribociclib | `ltlag` | 0.36 h | Suppl Table 2 THETA11 |
 | ribociclib | `ld1` | 3.47 h | Suppl Table 2 THETA12 |
-| ribociclib | `e_dose_cl` | -0.493 | `.lst` THETA3 (Suppl Table 2 -0.49) |
-| ribociclib | `e_dose_vp` | -0.606 | `.lst` THETA9 (Suppl Table 2 -0.61) |
-| ribociclib | `e_dose_q` | -0.747 | `.lst` THETA10 (Suppl Table 2 -0.75) |
+| ribociclib | `cov_dose_cl` | -0.493 | `.lst` THETA3 (Suppl Table 2 -0.49) |
+| ribociclib | `cov_dose_vp` | -0.606 | `.lst` THETA9 (Suppl Table 2 -0.61) |
+| ribociclib | `cov_dose_q` | -0.747 | `.lst` THETA10 (Suppl Table 2 -0.75) |
 | ribociclib | IIV CL, Vc, Vp, Q | 0.243, 0.903, 0.244, 0.315 | `.lst` OMEGA(1,1), (2,2), (4,4), (5,5) |
 | ribociclib | IIV tlag, D | 0.01 FIX, 0.01 FIX | `.lst` OMEGA(6,6), (7,7) |
 | ribociclib | `addSd`, `propSd` | 3.42 ng/mL, 0.217 | Suppl Table 2 THETA5; `.lst` THETA6 |
@@ -151,7 +151,7 @@ the paper's prose, because the prose does not state them:
 | camizestrant | `lvp` | 439.30 L | Suppl Table 3 THETA8 |
 | camizestrant | `lq` | 36.48 L/h | Suppl Table 3 THETA9 |
 | camizestrant | `lktr` | 2.76 1/h | Suppl Table 3 THETA5 |
-| camizestrant | `e_dose_cl`, `e_dose_vc` | -0.17, -0.34 | Suppl Table 3 THETA3, THETA4 |
+| camizestrant | `cov_dose_cl`, `cov_dose_vc` | -0.17, -0.34 | Suppl Table 3 THETA3, THETA4 |
 | camizestrant | IIV CL, Vc, ktr | 40%, 41%, 56% CV | Suppl Table 3 OMEGA(1,1)-(3,3) |
 | camizestrant | IIV Vp, Q | 15% CV FIX | Suppl Table 3 OMEGA(4,4), (5,5) |
 | camizestrant | `addSd`, `propSd` | 1.01 ng/mL, 0.32 | Suppl Table 3 THETA6, THETA7 |
@@ -165,7 +165,7 @@ the paper's prose, because the prose does not state them:
 | olaparib | `lvp` | 18.77 L | Suppl Table 5 THETA7 |
 | olaparib | `lq` | 0.41 L/h | Suppl Table 5 THETA8 |
 | olaparib | `lktr` | 9.22 1/h | Suppl Table 5 THETA4 |
-| olaparib | `e_dose_vc` | 0.17 | Suppl Table 5 THETA3 |
+| olaparib | `cov_dose_vc` | 0.17 | Suppl Table 5 THETA3 |
 | olaparib | IIV CL, Vc, ktr, Q | 55%, 32%, 60%, 190% CV | Suppl Table 5 OMEGA(1,1)-(3,3), (5,5) |
 | olaparib | IIV Vp | 15% CV FIX | Suppl Table 5 OMEGA(4,4) |
 | olaparib | `addSd`, `propSd` | 0 FIX, 0.36 | Suppl Table 5 THETA5, THETA6 |

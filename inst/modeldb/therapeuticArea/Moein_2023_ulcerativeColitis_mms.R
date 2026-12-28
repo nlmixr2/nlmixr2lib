@@ -123,8 +123,8 @@ Moein_2023_ulcerativeColitis_mms <- function() {
     lthalf_act_pga <- log(4.88); label("Time to half of the maximum active treatment response T50ACT,PGA for PGA (week)")  # Table 2 'T50ACT,PGA' = 4.88 weeks (RSE 5.30%); Data S2 THETA(18) = 4.88353
 
     # ----- Covariate effects of baseline serum albumin centred at 41 g/L -----
-    e_alb_probitbase_sf <- -0.038; label("Fractional shift in baseline SF probit location per g/L of baseline albumin from 41 g/L (L/g)")  # Table 2 'COVBASE SF:Albumin' = -0.038 (RSE 16.3%); Data S2 THETA(13) = -0.0382613
-    e_alb_probitbase_endo <- -0.047; label("Fractional shift in baseline ENDO probit location per g/L of baseline albumin from 41 g/L (L/g)")  # Table 2 'COVBASE ENDO:Albumin' = -0.047 (RSE 10.3%); Data S2 THETA(14) = -0.0469227
+    cov_alb_probitbase_sf <- -0.038; label("Fractional shift in baseline SF probit location per g/L of baseline albumin from 41 g/L (L/g)")  # Table 2 'COVBASE SF:Albumin' = -0.038 (RSE 16.3%); Data S2 THETA(13) = -0.0382613
+    cov_alb_probitbase_endo <- -0.047; label("Fractional shift in baseline ENDO probit location per g/L of baseline albumin from 41 g/L (L/g)")  # Table 2 'COVBASE ENDO:Albumin' = -0.047 (RSE 10.3%); Data S2 THETA(14) = -0.0469227
 
     # ----- Interindividual variability (variances from Corrigendum Data S2 $OMEGA) -----
     # Table 2 reports each IIV as standard deviation (sqrt($OMEGA)).
@@ -167,8 +167,8 @@ Moein_2023_ulcerativeColitis_mms <- function() {
     trteff_pga <- pbo_pga + act_pga * ON_TREATMENT
 
     # Baseline serum albumin covariate modifiers (Data S2 BASE2COV, BASE4COV)
-    cov_alb_sf <- 1 + e_alb_probitbase_sf * (ALB - 41)
-    cov_alb_endo <- 1 + e_alb_probitbase_endo * (ALB - 41)
+    cov_alb_sf <- 1 + cov_alb_probitbase_sf * (ALB - 41)
+    cov_alb_endo <- 1 + cov_alb_probitbase_endo * (ALB - 41)
 
     # Bounded-integer cut points: qnorm(1:3 / 4), the control stream CO1-CO3.
     cut1 <- -0.6744897502

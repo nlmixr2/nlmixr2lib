@@ -9,7 +9,7 @@ description: Individual steady-state 24 h area under the plasma concentration-ti
   model, usually divided by the isolate `MIC` to form the AUCss,24h/MIC index.
 example_models: Huang_2026_colistinSulfate_clinical_success.R
 notes: 'Reference: enters the logit as `AUC_COLISTIN / MIC`, linearly and uncentred
-  (`logit_ref + e_apache_logit * APACHE_II + e_aucmic_logit * AUC_COLISTIN / MIC`,
+  (`logit_ref + cov_apache_logit * APACHE_II + cov_aucmic_logit * AUC_COLISTIN / MIC`,
   slope 0.031 per unit of AUCss,24h/MIC in Huang 2026). Specific scope; colistin-specific
   member of the `AUC_<DRUG>` family (`AUC_POLYMYXINB`, `AUC_GARENOXACIN`). Record
   the AUC estimator per model. In the founding model it is the empirical-Bayes AUC

@@ -250,19 +250,19 @@ Xie_2019_tofacitinib <- function() {
     # Continuous covariates are power functions normalized to the reference
     # patient's value (Equation 1). Categorical covariates are MULTIPLICATIVE
     # factors whose null value is 1, not 0 (Equations 2 and 3).
-    e_age_cl <- -0.20; label("Power exponent on (AGE/50) for CL/F (unitless)")                                   # Table 3, covariate CL/F ~ Age = -0.20 (95% CI -0.31, -0.08)
-    e_wt_cl <- fixed(0); label("Power exponent on (WT/83.3) for CL/F; zero by the authors' choice (unitless)")   # Table 3, covariate CL/F ~ BWT = 0 (FIX); footnote b
-    e_crcl_base_cl <- 0.32; label("Power exponent on (CRCL_BASE/120) for CL/F (unitless)")                       # Table 3, covariate CL/F ~ BCCL = 0.32 (95% CI 0.21, 0.42)
-    e_crp_cl <- -0.02; label("Power exponent on (CRP/0.49) for CL/F (unitless)")                                 # Table 3, covariate CL/F ~ BCRP = -0.02 (95% CI -0.04, 0.00)
-    e_race_black_cl <- 0.91; label("Multiplicative factor on CL/F for Black vs White race (unitless)")           # Table 3, covariate CL/F ~ Black = 0.91 (95% CI 0.42, 1.78)
-    e_race_asian_cl <- 0.95; label("Multiplicative factor on CL/F for Asian vs White race (unitless)")           # Table 3, covariate CL/F ~ Asian = 0.95 (95% CI 0.83, 1.08)
-    e_race_other_cl <- 0.96; label("Multiplicative factor on CL/F for Other vs White race (unitless)")           # Table 3, covariate CL/F ~ Other race = 0.96 (95% CI 0.86, 1.12)
-    e_race_hispanic_cl <- 1.12; label("Multiplicative factor on CL/F for non-Hispanic vs Hispanic (unitless)")   # Table 3, covariate CL/F ~ Non-Hispanic = 1.12 (95% CI 1.04, 1.24)
-    e_sexf_cl <- 1.05; label("Multiplicative factor on CL/F for female vs male (unitless)")                      # Table 3, covariate CL/F ~ Female = 1.05 (95% CI 0.99, 1.11)
+    cov_age_cl <- -0.20; label("Power exponent on (AGE/50) for CL/F (unitless)")                                   # Table 3, covariate CL/F ~ Age = -0.20 (95% CI -0.31, -0.08)
+    cov_wt_cl <- fixed(0); label("Power exponent on (WT/83.3) for CL/F; zero by the authors' choice (unitless)")   # Table 3, covariate CL/F ~ BWT = 0 (FIX); footnote b
+    cov_crcl_base_cl <- 0.32; label("Power exponent on (CRCL_BASE/120) for CL/F (unitless)")                       # Table 3, covariate CL/F ~ BCCL = 0.32 (95% CI 0.21, 0.42)
+    cov_crp_cl <- -0.02; label("Power exponent on (CRP/0.49) for CL/F (unitless)")                                 # Table 3, covariate CL/F ~ BCRP = -0.02 (95% CI -0.04, 0.00)
+    cov_race_black_cl <- 0.91; label("Multiplicative factor on CL/F for Black vs White race (unitless)")           # Table 3, covariate CL/F ~ Black = 0.91 (95% CI 0.42, 1.78)
+    cov_race_asian_cl <- 0.95; label("Multiplicative factor on CL/F for Asian vs White race (unitless)")           # Table 3, covariate CL/F ~ Asian = 0.95 (95% CI 0.83, 1.08)
+    cov_race_other_cl <- 0.96; label("Multiplicative factor on CL/F for Other vs White race (unitless)")           # Table 3, covariate CL/F ~ Other race = 0.96 (95% CI 0.86, 1.12)
+    cov_race_hispanic_cl <- 1.12; label("Multiplicative factor on CL/F for non-Hispanic vs Hispanic (unitless)")   # Table 3, covariate CL/F ~ Non-Hispanic = 1.12 (95% CI 1.04, 1.24)
+    cov_sexf_cl <- 1.05; label("Multiplicative factor on CL/F for female vs male (unitless)")                      # Table 3, covariate CL/F ~ Female = 1.05 (95% CI 0.99, 1.11)
 
     # ---- Covariate effects on V/F ----------------------------------------
-    e_age_vc <- -0.22; label("Power exponent on (AGE/50) for V/F (unitless)")                                    # Table 3, covariate V/F ~ Age = -0.22 (95% CI -0.32, -0.13)
-    e_wt_vc <- 0.68; label("Power exponent on (WT/83.3) for V/F (unitless)")                                     # Table 3, covariate V/F ~ BWT = 0.68 (95% CI 0.55, 0.79)
+    cov_age_vc <- -0.22; label("Power exponent on (AGE/50) for V/F (unitless)")                                    # Table 3, covariate V/F ~ Age = -0.22 (95% CI -0.32, -0.13)
+    cov_wt_vc <- 0.68; label("Power exponent on (WT/83.3) for V/F (unitless)")                                     # Table 3, covariate V/F ~ BWT = 0.68 (95% CI 0.55, 0.79)
 
     # ---- IIV -------------------------------------------------------------
     # The paper estimated an exponential eta on CL/F and on Ka, and reports NO
@@ -331,16 +331,16 @@ Xie_2019_tofacitinib <- function() {
     #    decimal places (1.054 rounds to 1.05 and 1.123 rounds to 1.12), i.e.
     #    the prose percentages were computed from unrounded NONMEM estimates.
     # ------------------------------------------------------------------
-    cov_cl <- (AGE / 50)^e_age_cl *
-      (WT / 83.3)^e_wt_cl *
-      (CRCL_BASE / 120)^e_crcl_base_cl *
-      (CRP / 0.49)^e_crp_cl *
-      (1 + (e_sexf_cl - 1) * SEXF) *
-      (1 + (e_race_hispanic_cl - 1) * (1 - RACE_HISPANIC)) *
-      (1 + (e_race_black_cl - 1) * RACE_BLACK +
-        (e_race_asian_cl - 1) * RACE_ASIAN +
-        (e_race_other_cl - 1) * RACE_OTHER)
-    cov_vc <- (AGE / 50)^e_age_vc * (WT / 83.3)^e_wt_vc
+    cov_cl <- (AGE / 50)^cov_age_cl *
+      (WT / 83.3)^cov_wt_cl *
+      (CRCL_BASE / 120)^cov_crcl_base_cl *
+      (CRP / 0.49)^cov_crp_cl *
+      (1 + (cov_sexf_cl - 1) * SEXF) *
+      (1 + (cov_race_hispanic_cl - 1) * (1 - RACE_HISPANIC)) *
+      (1 + (cov_race_black_cl - 1) * RACE_BLACK +
+        (cov_race_asian_cl - 1) * RACE_ASIAN +
+        (cov_race_other_cl - 1) * RACE_OTHER)
+    cov_vc <- (AGE / 50)^cov_age_vc * (WT / 83.3)^cov_wt_vc
 
     # ------------------------------------------------------------------
     # 2. Individual parameters. V/F has no eta of its own: its individual

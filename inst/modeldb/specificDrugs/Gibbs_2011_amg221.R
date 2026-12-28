@@ -105,7 +105,7 @@ Gibbs_2011_amg221 <- function() {
     # Bioavailability: F1 = 1 for 30 and 100 mg (fixed anchor); F1 = 0.546
     # at 3 mg (estimated). Encoded via the DOSE_LOW_AMG221 indicator.
     lfdepot                  <- fixed(log(1));  label("Relative bioavailability F1 at 30/100 mg reference (unitless)")
-    e_dose_low_amg221_fdepot <- log(0.546);     label("log F1(3 mg) / F1(30 or 100 mg) ratio (unitless)")   # Table III + footnote a: F1(3 mg) = 0.546, SE 0.0415 (7.6% RSE); F1(30/100 mg) fixed at 1
+    cov_dose_low_amg221_fdepot <- log(0.546);     label("log F1(3 mg) / F1(30 or 100 mg) ratio (unitless)")   # Table III + footnote a: F1(3 mg) = 0.546, SE 0.0415 (7.6% RSE); F1(30/100 mg) fixed at 1
 
     # PK IIV (exponential structure per Gibbs 2011 Equation 6; omega^2
     # reported directly in Table III). Partial covariance block: CLp-V2;
@@ -158,7 +158,7 @@ Gibbs_2011_amg221 <- function() {
     # Dose-dependent bioavailability: F1 = 1 for reference (30 or 100 mg
     # oral AMG 221; DOSE_LOW_AMG221 = 0) and F1 = 0.546 for 3 mg
     # (DOSE_LOW_AMG221 = 1). Gibbs 2011 Table III + footnote a.
-    fdepot <- exp(lfdepot + e_dose_low_amg221_fdepot * DOSE_LOW_AMG221)
+    fdepot <- exp(lfdepot + cov_dose_low_amg221_fdepot * DOSE_LOW_AMG221)
 
     keo   <- exp(lke0   + etalke0)
     density_correction_adipose   <- exp(ldensity_correction_adipose)

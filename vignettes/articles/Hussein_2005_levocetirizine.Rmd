@@ -57,7 +57,7 @@ below collects the entries in one place for review.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lcl` -- CL/F intercept (theta_CL) | 0.244 L/h | Table 3 row "theta_CL (l h-1)" |
-| `e_wt_cl` -- CL/F slope on WT (theta_CL,WT) | 0.0442 L/h/kg | Table 3 row "theta_CL,WT (L/h/kg)" |
+| `cov_wt_cl` -- CL/F slope on WT (theta_CL,WT) | 0.0442 L/h/kg | Table 3 row "theta_CL,WT (L/h/kg)" |
 | `lvc` -- V/F per kg of body weight (theta_V) | 0.639 L/kg | Table 3 row "theta_V (l kg-1)" |
 | `lka` -- ka additive offset (theta_ka) | 1.140 1/h | Table 3 row "theta_ka (h-1)"; ka modelled as theta_ka + CL/V per Table 3 footnote a |
 | `lfdepot` -- F1 anchor (fixed at 1) | 1 (fixed) | Methods / Results: F1 = 1 in the compliant cohort; F_noncomp = 0.281 documented separately (Table 3, q_F1) |

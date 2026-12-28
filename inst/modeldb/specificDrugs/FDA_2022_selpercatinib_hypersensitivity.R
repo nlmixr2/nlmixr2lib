@@ -74,11 +74,11 @@ FDA_2022_selpercatinib_hypersensitivity <- function() {
   ini({
     # Figures 19-15 and 19-16: coxph coefficients ('coef' column, log-hazard scale).
     # No baseline hazard, no IIV, no residual error.
-    e_dose_reduced_haz <- 2.701; label("Log hazard ratio, dose reduction vs none (unitless)") # Figure 19-15 'REDUCEDFReduction' coef 2.701, se 1.044; HR 14.896 (1.923, 115.4)
+    cov_dose_reduced_haz <- 2.701; label("Log hazard ratio, dose reduction vs none (unitless)") # Figure 19-15 'REDUCEDFReduction' coef 2.701, se 1.044; HR 14.896 (1.923, 115.4)
   })
 
   model({
-    lhr <- e_dose_reduced_haz * DOSE_REDUCED
+    lhr <- cov_dose_reduced_haz * DOSE_REDUCED
     hr <- exp(lhr)
   })
 }

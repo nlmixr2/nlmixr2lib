@@ -109,26 +109,26 @@ Samtani_2015_bapineuzumab_adascog <- function() {
 
     # Baseline score R0 (ADAS-cog points, 0-70)
     lrbase <- log(19.2); label("Typical baseline ADAS-cog/11 score at YSO = 0, female, APOE-epsilon4 carrier, 0 or 1 AD comedication; ADAS-cog points (unitless)") # Table 3 theta_Ro = 19.2
-    e_t_diag_ad_rbase <- 0.017; label("Exponential effect of years since AD onset on baseline score, exp(e * T_DIAG_AD) (1/year)") # Table 3 theta_Ro_YSO = 0.017
-    e_male_rbase <- 0.938; label("Multiplicative factor on baseline score for men (unitless)") # Table 3 theta_Ro_SEX = 0.938
-    e_apoe4_non_rbase <- 0.952; label("Multiplicative factor on baseline score for APOE-epsilon4 non-carriers (unitless)") # Table 3 theta_Ro_ApoE4_0 = 0.952
-    e_conmed_ad_ge2_rbase <- 1.19; label("Multiplicative factor on baseline score for patients taking both an AChE inhibitor and memantine (unitless)") # Table 3 theta_Ro_Comed = 1.190
+    cov_t_diag_ad_rbase <- 0.017; label("Exponential effect of years since AD onset on baseline score, exp(e * T_DIAG_AD) (1/year)") # Table 3 theta_Ro_YSO = 0.017
+    cov_male_rbase <- 0.938; label("Multiplicative factor on baseline score for men (unitless)") # Table 3 theta_Ro_SEX = 0.938
+    cov_apoe4_non_rbase <- 0.952; label("Multiplicative factor on baseline score for APOE-epsilon4 non-carriers (unitless)") # Table 3 theta_Ro_ApoE4_0 = 0.952
+    cov_conmed_ad_ge2_rbase <- 1.19; label("Multiplicative factor on baseline score for patients taking both an AChE inhibitor and memantine (unitless)") # Table 3 theta_Ro_Comed = 1.190
 
     # Progression rate alpha of the Richards function
     sl <- 0.219; label("Typical progression rate alpha at YSO = 0, age 74, female, APOE-epsilon4 heterozygote, one AD comedication (1/year)") # Table 3 theta_alpha = 0.219
-    e_t_diag_ad_sl <- 0.0506; label("Exponential effect of years since AD onset on progression rate, exp(-e * T_DIAG_AD) (1/year)") # Table 3 theta_alpha_YSO = 0.0506
-    e_age_sl <- 1.08; label("Power exponent of age on progression rate, (AGE/74)^(-e) (unitless)") # Table 3 theta_alpha_AGE = 1.08
-    e_male_sl <- 1.05; label("Multiplicative factor on progression rate for men (unitless)") # Table 3 theta_alpha_SEX = 1.05
-    e_apoe4_non_sl <- 0.96; label("Multiplicative factor on progression rate for APOE-epsilon4 non-carriers (unitless)") # Table 3 theta_alpha_ApoE4_0 = 0.96
-    e_apoe4_hom_sl <- 1.00; label("Multiplicative factor on progression rate for APOE-epsilon4 homozygotes (unitless)") # Table 3 theta_alpha_ApoE4_2 = 1.00
-    e_conmed_ad_ge2_sl <- 1.11; label("Multiplicative factor on progression rate for patients taking both an AChE inhibitor and memantine (unitless)") # Table 3 theta_alpha_Comed = 1.11
+    cov_t_diag_ad_sl <- 0.0506; label("Exponential effect of years since AD onset on progression rate, exp(-e * T_DIAG_AD) (1/year)") # Table 3 theta_alpha_YSO = 0.0506
+    cov_age_sl <- 1.08; label("Power exponent of age on progression rate, (AGE/74)^(-e) (unitless)") # Table 3 theta_alpha_AGE = 1.08
+    cov_male_sl <- 1.05; label("Multiplicative factor on progression rate for men (unitless)") # Table 3 theta_alpha_SEX = 1.05
+    cov_apoe4_non_sl <- 0.96; label("Multiplicative factor on progression rate for APOE-epsilon4 non-carriers (unitless)") # Table 3 theta_alpha_ApoE4_0 = 0.96
+    cov_apoe4_hom_sl <- 1.00; label("Multiplicative factor on progression rate for APOE-epsilon4 homozygotes (unitless)") # Table 3 theta_alpha_ApoE4_2 = 1.00
+    cov_conmed_ad_ge2_sl <- 1.11; label("Multiplicative factor on progression rate for patients taking both an AChE inhibitor and memantine (unitless)") # Table 3 theta_alpha_Comed = 1.11
 
     # Richards shape parameter
     lshape <- log(6.03); label("Richards function shape parameter beta (unitless)") # Table 3 beta = 6.03 (inflection point 51, footnote)
 
     # Placebo course
     emax_placebo <- 0.696; label("Maximum placebo improvement in ADAS-cog/11 at baseline MMSE 21; ADAS-cog points (unitless)") # Table 3 theta_plbmax = 0.696
-    e_mmse_emax_placebo <- 0.582; label("Increase in placebo improvement per MMSE point above 21; ADAS-cog points per MMSE point (unitless)") # Table 3 theta_MMSE = 0.582
+    cov_mmse_emax_placebo <- 0.582; label("Increase in placebo improvement per MMSE point above 21; ADAS-cog points per MMSE point (unitless)") # Table 3 theta_MMSE = 0.582
     lkplacebo <- log(3.59); label("First-order rate constant of placebo-course onset (1/year)") # Table 3 theta_kplb = 3.59
 
     # Between-patient variability: eta1 exponential on R0, eta2 additive on alpha.
@@ -145,17 +145,17 @@ Samtani_2015_bapineuzumab_adascog <- function() {
     apoe4_non <- 1 - APOE4_HET - APOE4_HOM
 
     # Individual baseline score (points); exponential IIV
-    rbase <- exp(lrbase + etalrbase) * exp(e_t_diag_ad_rbase * T_DIAG_AD) *
-      e_male_rbase^(1 - SEXF) * e_apoe4_non_rbase^apoe4_non *
-      e_conmed_ad_ge2_rbase^CONMED_AD_GE2
+    rbase <- exp(lrbase + etalrbase) * exp(cov_t_diag_ad_rbase * T_DIAG_AD) *
+      cov_male_rbase^(1 - SEXF) * cov_apoe4_non_rbase^apoe4_non *
+      cov_conmed_ad_ge2_rbase^CONMED_AD_GE2
 
     # Individual progression rate (1/year); additive IIV. CONMED_AD = 0 sets
     # the typical rate to 0 (Table 3 footnote: Comed factor 0 for patients
     # taking no AD concomitant medication).
-    sl_i <- sl * exp(-e_t_diag_ad_sl * T_DIAG_AD) * (AGE / 74)^(-e_age_sl) *
-      e_male_sl^(1 - SEXF) * e_apoe4_non_sl^apoe4_non *
-      e_apoe4_hom_sl^APOE4_HOM * CONMED_AD *
-      e_conmed_ad_ge2_sl^CONMED_AD_GE2 + etasl
+    sl_i <- sl * exp(-cov_t_diag_ad_sl * T_DIAG_AD) * (AGE / 74)^(-cov_age_sl) *
+      cov_male_sl^(1 - SEXF) * cov_apoe4_non_sl^apoe4_non *
+      cov_apoe4_hom_sl^APOE4_HOM * CONMED_AD *
+      cov_conmed_ad_ge2_sl^CONMED_AD_GE2 + etasl
 
     # Richards function (Table 1): explicit solution of
     # dR/dt = alpha * R * (1 - (R/70)^beta), R(0) = R0
@@ -164,7 +164,7 @@ Samtani_2015_bapineuzumab_adascog <- function() {
 
     # Placebo course on the ADAS-cog/70 scale (Table 3 footnote)
     kplacebo <- exp(lkplacebo)
-    placebo <- (-emax_placebo - e_mmse_emax_placebo * (SCORE_MMSE - 21)) / 70 * (1 - exp(-kplacebo * t))
+    placebo <- (-emax_placebo - cov_mmse_emax_placebo * (SCORE_MMSE - 21)) / 70 * (1 - exp(-kplacebo * t))
 
     # Mean on the 0-1 scale and beta residual distribution
     mu <- rich / 70 + placebo

@@ -66,11 +66,11 @@ Zhao_2015_teicoplanin <- function() {
     # The two volume exponents (1) and the two clearance exponents (0.75) are
     # fixed a priori (Results: "allometric coefficients of 0.75 for CL and Q,
     # 1 for V1 and V2"). The CRCL exponent is estimated.
-    e_wt_vc   <- fixed(1);     label("Power exponent on (WT/27.1) for Vc (unitless)")                       # Zhao 2015 Results: V1 allometric coefficient fixed at 1
-    e_wt_vp   <- fixed(1);     label("Power exponent on (WT/27.1) for Vp (unitless)")                       # Zhao 2015 Results: V2 allometric coefficient fixed at 1
-    e_wt_q    <- fixed(0.75);  label("Power exponent on (WT/27.1) for Q (unitless)")                        # Zhao 2015 Results: Q  allometric coefficient fixed at 0.75
-    e_wt_cl   <- fixed(0.75);  label("Power exponent on (WT/27.1) for CL (unitless)")                       # Zhao 2015 Results: CL allometric coefficient fixed at 0.75
-    e_crcl_cl <- 0.606;        label("Power exponent on (CRCL/179) for CL (unitless)")                              # Zhao 2015 Table 2: theta5 = 0.606 (RSE 25.7%)
+    cov_wt_vc   <- fixed(1);     label("Power exponent on (WT/27.1) for Vc (unitless)")                       # Zhao 2015 Results: V1 allometric coefficient fixed at 1
+    cov_wt_vp   <- fixed(1);     label("Power exponent on (WT/27.1) for Vp (unitless)")                       # Zhao 2015 Results: V2 allometric coefficient fixed at 1
+    cov_wt_q    <- fixed(0.75);  label("Power exponent on (WT/27.1) for Q (unitless)")                        # Zhao 2015 Results: Q  allometric coefficient fixed at 0.75
+    cov_wt_cl   <- fixed(0.75);  label("Power exponent on (WT/27.1) for CL (unitless)")                       # Zhao 2015 Results: CL allometric coefficient fixed at 0.75
+    cov_crcl_cl <- 0.606;        label("Power exponent on (CRCL/179) for CL (unitless)")                              # Zhao 2015 Table 2: theta5 = 0.606 (RSE 25.7%)
 
     # Inter-individual variability (Zhao 2015 Table 2 "Inter-individual
     # variability (%)" rows, exponential model theta_i = theta_TV * exp(eta_i));
@@ -88,10 +88,10 @@ Zhao_2015_teicoplanin <- function() {
     # Individual PK parameters. Volumes scale linearly with body weight;
     # clearances scale by (WT/27.1)^0.75; CL is additionally scaled by the
     # renal-function factor (CRCL/179)^0.606.
-    vc <- exp(lvc + etalvc) * (WT / 27.1)^e_wt_vc
-    vp <- exp(lvp)          * (WT / 27.1)^e_wt_vp
-    q  <- exp(lq  + etalq)  * (WT / 27.1)^e_wt_q
-    cl <- exp(lcl + etalcl) * (WT / 27.1)^e_wt_cl * (CRCL / 179)^e_crcl_cl
+    vc <- exp(lvc + etalvc) * (WT / 27.1)^cov_wt_vc
+    vp <- exp(lvp)          * (WT / 27.1)^cov_wt_vp
+    q  <- exp(lq  + etalq)  * (WT / 27.1)^cov_wt_q
+    cl <- exp(lcl + etalcl) * (WT / 27.1)^cov_wt_cl * (CRCL / 179)^cov_crcl_cl
 
     kel <- cl / vc
     k12 <- q  / vc

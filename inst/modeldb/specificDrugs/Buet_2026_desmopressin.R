@@ -206,8 +206,8 @@ Buet_2026_desmopressin <- function() {
     lvp <- log(7.57)  ; label("DDAVP peripheral volume of distribution (L)") # Table 2: V2,DDAVP = 7.57 L, RSE 13.06%
     lq  <- log(8.54)  ; label("DDAVP intercompartmental clearance (L/h)")  # Table 2: Q,DDAVP = 8.54 L/h, RSE 6.31%
 
-    e_wt_cl <- 0.32 ; label("Power exponent of (WT/70) on DDAVP CL (unitless)")  # Table 2 covariate effects: bBWonCl,DDAVP = 0.32, RSE 30.23%
-    e_wt_vc <- 0.73 ; label("Power exponent of (WT/70) on DDAVP V1 (unitless)")  # Table 2 covariate effects: bBWonV1,DDAVP = 0.73, RSE 21%
+    cov_wt_cl <- 0.32 ; label("Power exponent of (WT/70) on DDAVP CL (unitless)")  # Table 2 covariate effects: bBWonCl,DDAVP = 0.32, RSE 30.23%
+    cov_wt_vc <- 0.73 ; label("Power exponent of (WT/70) on DDAVP V1 (unitless)")  # Table 2 covariate effects: bBWonV1,DDAVP = 0.73, RSE 21%
 
     # =================================================================
     # VWF:Ag mechanism-based release / turnover model (Buet 2026 Table 2
@@ -252,9 +252,9 @@ Buet_2026_desmopressin <- function() {
     # 1/h and is not simultaneously reproducible with a single constant.
     ksyn_pool <- fixed(0.087) ; label("Endothelial pool replenishment rate constant, Ksynt,pool (1/h)") # Not tabulated; calibrated to the Figure 2B typical-value VWF:Ag and FVIII:C peaks
 
-    e_wt_rbase_vwf           <- 0.29  ; label("Power exponent of (WT/70) on baseline VWF:Ag (unitless)")        # Table 2 covariate effects: bBWonBaseline,VWF = 0.29, RSE 27.25%
-    e_blood_group_o_rbase_vwf <- -0.20 ; label("Blood group O effect on log baseline VWF:Ag (unitless)")        # Table 2 covariate effects: bbloodgroupOonBaseline,VWF = -0.20, RSE 25.24%
-    e_age_kout_vwf           <- -0.23 ; label("Power exponent of (AGE/32) on Kout,VWF (unitless)")             # Table 2 covariate effects: bAgeonKout,VWF = -0.23, RSE 31.75%
+    cov_wt_rbase_vwf           <- 0.29  ; label("Power exponent of (WT/70) on baseline VWF:Ag (unitless)")        # Table 2 covariate effects: bBWonBaseline,VWF = 0.29, RSE 27.25%
+    cov_blood_group_o_rbase_vwf <- -0.20 ; label("Blood group O effect on log baseline VWF:Ag (unitless)")        # Table 2 covariate effects: bbloodgroupOonBaseline,VWF = -0.20, RSE 25.24%
+    cov_age_kout_vwf           <- -0.23 ; label("Power exponent of (AGE/32) on Kout,VWF (unitless)")             # Table 2 covariate effects: bAgeonKout,VWF = -0.23, RSE 31.75%
 
     # =================================================================
     # FVIII:C mechanism-based release / turnover model with VWF-FVIII
@@ -270,8 +270,8 @@ Buet_2026_desmopressin <- function() {
     alpha_fviii <- 1.28         ; label("FVIII release potency relative to VWF, alpha,FVIII (unitless)") # Table 2: a,FVIII = 1.28, RSE 1.49%
     fconst_fviii <- fixed(0.05) ; label("Constitutive fraction of FVIII release, Fconst,FVIII (fraction)") # Table 2: Fconst,FVIII = 0.05 (fixed)
 
-    e_sexf_rbase_fviii <- -0.48 ; label("Male (1 - SEXF) effect on log baseline FVIII:C (unitless)") # Table 2 covariate effects: bsexMonBaseline,FVIII = -0.48, RSE 22.4% (applied to the male indicator 1 - SEXF)
-    e_age_rbase_fviii  <- 0.31  ; label("Power exponent of (AGE/32) on baseline FVIII:C (unitless)") # Table 2 covariate effects: bAgeonBaseline,FVIII = 0.31, RSE 26.82%
+    cov_sexf_rbase_fviii <- -0.48 ; label("Male (1 - SEXF) effect on log baseline FVIII:C (unitless)") # Table 2 covariate effects: bsexMonBaseline,FVIII = -0.48, RSE 22.4% (applied to the male indicator 1 - SEXF)
+    cov_age_rbase_fviii  <- 0.31  ; label("Power exponent of (AGE/32) on baseline FVIII:C (unitless)") # Table 2 covariate effects: bAgeonBaseline,FVIII = 0.31, RSE 26.82%
 
     # =================================================================
     # Interindividual variability (log-normal). Table 2 reports omega on
@@ -313,8 +313,8 @@ Buet_2026_desmopressin <- function() {
     # -----------------------------------------------------------------
     # DDAVP two-compartment disposition (IV infusion into central).
     # -----------------------------------------------------------------
-    cl <- exp(lcl + etalcl) * (WT / wtRef)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / wtRef)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / wtRef)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / wtRef)^cov_wt_vc
     vp <- exp(lvp)
     q  <- exp(lq)
 
@@ -352,9 +352,9 @@ Buet_2026_desmopressin <- function() {
     # Kout,VWF; see the vignette's Assumptions and deviations section.)
     # -----------------------------------------------------------------
     rbaseVwf <- exp(lrbase_vwf + etalrbase_vwf) *
-      (WT / wtRef)^e_wt_rbase_vwf *
-      exp(e_blood_group_o_rbase_vwf * BLOOD_GROUP_O)
-    koutVwf <- exp(lkout_vwf + etalkout_vwf) * (AGE / ageRef)^e_age_kout_vwf
+      (WT / wtRef)^cov_wt_rbase_vwf *
+      exp(cov_blood_group_o_rbase_vwf * BLOOD_GROUP_O)
+    koutVwf <- exp(lkout_vwf + etalkout_vwf) * (AGE / ageRef)^cov_age_kout_vwf
     ksynVwf <- rbaseVwf * koutVwf
 
     releaseVwf <- fconst_vwf + (1 - fconst_vwf) * pool * (1 + krel)
@@ -372,8 +372,8 @@ Buet_2026_desmopressin <- function() {
     # reproduces the estimated baseline FVIII:C.
     # -----------------------------------------------------------------
     rbaseFviii <- exp(lrbase_fviii + etalrbase_fviii) *
-      exp(e_sexf_rbase_fviii * (1 - SEXF)) *
-      (AGE / ageRef)^e_age_rbase_fviii
+      exp(cov_sexf_rbase_fviii * (1 - SEXF)) *
+      (AGE / ageRef)^cov_age_rbase_fviii
     koutBound <- exp(lkout_bound + etalkout_bound)
 
     fbound0   <- rbaseVwf / (rbaseVwf + kd)

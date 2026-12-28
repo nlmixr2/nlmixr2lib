@@ -43,7 +43,7 @@ Bajaj_2017_nivolumab_ddmore <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male) in the canonical column. The bundle's own reference category is female (SEXN = 2), see notes.",
-      notes = "Bajaj 2017 (and the DDMORE bundle) encode sex as SEXN with 1 = male and 2 = female and use female as the reference category in CL and Vc (Output_real_Nivo-PPK.lst $PK lines 132-133, 168, 179: 'reference is SEX=2 (Female)'). To store under the canonical SEXF (1 = female, 0 = male) while preserving the bundle's female-reference CL_REF and VC_REF, the effect is applied in model() as exp(e_sex_cl * (1 - SEXF)) and exp(e_sex_vc * (1 - SEXF)), so SEXF = 1 yields factor 1 and SEXF = 0 yields the bundle's male-vs-female exp-coefficient. Source column SEXN; convert as SEXF = as.integer(SEXN == 2).",
+      notes = "Bajaj 2017 (and the DDMORE bundle) encode sex as SEXN with 1 = male and 2 = female and use female as the reference category in CL and Vc (Output_real_Nivo-PPK.lst $PK lines 132-133, 168, 179: 'reference is SEX=2 (Female)'). To store under the canonical SEXF (1 = female, 0 = male) while preserving the bundle's female-reference CL_REF and VC_REF, the effect is applied in model() as exp(cov_sex_cl * (1 - SEXF)) and exp(cov_sex_vc * (1 - SEXF)), so SEXF = 1 yields factor 1 and SEXF = 0 yields the bundle's male-vs-female exp-coefficient. Source column SEXN; convert as SEXF = as.integer(SEXN == 2).",
       source_name = "SEXN"
     ),
     RACE_ASIAN = list(
@@ -102,11 +102,11 @@ Bajaj_2017_nivolumab_ddmore <- function() {
     # FCM thetas (TH8 = CL_AGE, TH10 = CL_BLDH, TH11 = CL_BALB, TH14 = CL_MEL,
     # TH15 = CL_OTH, TH16 = CL_RCC, TH17 = CL_RAAA, TH19 = CL_HEPA) are FIXED
     # at 0 in the bundle and omitted here.
-    e_wt_cl         <-  0.566;  label("Power exponent of WT on CL (unitless)")                                       # Output_real_Nivo-PPK.lst FINAL PARAMETER ESTIMATE TH7  = 5.66E-01 (CL_BBWT)
-    e_crcl_cl       <-  0.186;  label("Power exponent of CRCL (eGFR) on CL (unitless)")                              # Output_real_Nivo-PPK.lst FINAL PARAMETER ESTIMATE TH9  = 1.86E-01 (CL_GFR)
-    e_sex_cl        <-  0.165;  label("Exponential coefficient of male sex on CL; applied as (1 - SEXF) (unitless)") # Output_real_Nivo-PPK.lst FINAL PARAMETER ESTIMATE TH12 = 1.65E-01 (CL_SEX)
-    e_ecog_ge1_cl   <-  0.172;  label("Exponential coefficient of ECOG_GE1 on CL (unitless)")                        # Output_real_Nivo-PPK.lst FINAL PARAMETER ESTIMATE TH13 = 1.72E-01 (CL_PS)
-    e_race_asian_cl <- -0.125;  label("Exponential coefficient of RACE_ASIAN on CL (unitless)")                      # Output_real_Nivo-PPK.lst FINAL PARAMETER ESTIMATE TH18 = -1.25E-01 (CL_RAAS)
+    cov_wt_cl         <-  0.566;  label("Power exponent of WT on CL (unitless)")                                       # Output_real_Nivo-PPK.lst FINAL PARAMETER ESTIMATE TH7  = 5.66E-01 (CL_BBWT)
+    cov_crcl_cl       <-  0.186;  label("Power exponent of CRCL (eGFR) on CL (unitless)")                              # Output_real_Nivo-PPK.lst FINAL PARAMETER ESTIMATE TH9  = 1.86E-01 (CL_GFR)
+    cov_sex_cl        <-  0.165;  label("Exponential coefficient of male sex on CL; applied as (1 - SEXF) (unitless)") # Output_real_Nivo-PPK.lst FINAL PARAMETER ESTIMATE TH12 = 1.65E-01 (CL_SEX)
+    cov_ecog_ge1_cl   <-  0.172;  label("Exponential coefficient of ECOG_GE1 on CL (unitless)")                        # Output_real_Nivo-PPK.lst FINAL PARAMETER ESTIMATE TH13 = 1.72E-01 (CL_PS)
+    cov_race_asian_cl <- -0.125;  label("Exponential coefficient of RACE_ASIAN on CL (unitless)")                      # Output_real_Nivo-PPK.lst FINAL PARAMETER ESTIMATE TH18 = -1.25E-01 (CL_RAAS)
 
     # Time-varying clearance (sigmoid Emax of time since first dose; Output_real_Nivo-PPK.lst
     # $PK lines 162-164 and 79-81):
@@ -121,8 +121,8 @@ Bajaj_2017_nivolumab_ddmore <- function() {
 
     # Covariate effects on VC (Output_real_Nivo-PPK.lst $PK lines 159-160, 178-179).
     # Power on WT; exponential on sex (applied to male-indicator).
-    e_wt_vc  <- 0.597; label("Power exponent of WT on VC (unitless)")                                       # Output_real_Nivo-PPK.lst FINAL PARAMETER ESTIMATE TH20 = 5.97E-01 (VC_BBWT)
-    e_sex_vc <- 0.152; label("Exponential coefficient of male sex on VC; applied as (1 - SEXF) (unitless)") # Output_real_Nivo-PPK.lst FINAL PARAMETER ESTIMATE TH21 = 1.52E-01 (VC_SEX)
+    cov_wt_vc  <- 0.597; label("Power exponent of WT on VC (unitless)")                                       # Output_real_Nivo-PPK.lst FINAL PARAMETER ESTIMATE TH20 = 5.97E-01 (VC_BBWT)
+    cov_sex_vc <- 0.152; label("Exponential coefficient of male sex on VC; applied as (1 - SEXF) (unitless)") # Output_real_Nivo-PPK.lst FINAL PARAMETER ESTIMATE TH21 = 1.52E-01 (VC_SEX)
 
     # Inter-individual variability (Output_real_Nivo-PPK.lst FINAL PARAMETER ESTIMATE
     # OMEGA block lines 532-544). CL and V1 are correlated log-normal etas (BLOCK(2)
@@ -150,15 +150,15 @@ Bajaj_2017_nivolumab_ddmore <- function() {
     # $PK lines 167-179). CL_REF and VC_REF are the bundle's typical values at
     # WT = 80 kg, CRCL = 90 mL/min/1.73 m^2, ECOG_GE1 = 0, female, non-Asian.
     cl_base <- exp(lcl + etalcl) *
-      (WT   / 80)^e_wt_cl *
-      (CRCL / 90)^e_crcl_cl *
-      exp(e_sex_cl        * sex_male) *
-      exp(e_ecog_ge1_cl   * ECOG_GE1) *
-      exp(e_race_asian_cl * RACE_ASIAN)
+      (WT   / 80)^cov_wt_cl *
+      (CRCL / 90)^cov_crcl_cl *
+      exp(cov_sex_cl        * sex_male) *
+      exp(cov_ecog_ge1_cl   * ECOG_GE1) *
+      exp(cov_race_asian_cl * RACE_ASIAN)
 
     vc <- exp(lvc + etalvc) *
-      (WT / 80)^e_wt_vc *
-      exp(e_sex_vc * sex_male)
+      (WT / 80)^cov_wt_vc *
+      exp(cov_sex_vc * sex_male)
 
     # Time-varying clearance (.lst $PK lines 162-164). Additive eta on Emax.
     cl_time_max_i <- cl_time_max + etacl_time_max

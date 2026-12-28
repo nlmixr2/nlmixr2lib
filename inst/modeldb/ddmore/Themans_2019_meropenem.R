@@ -94,9 +94,9 @@ Themans_2019_meropenem <- function() {
     lvp2 <- log(10.1); label("Volume of deep peripheral compartment, typical individual (L)")  # DDMODEL00000301 .lst FINAL THETA(8)
 
     # Covariate effects (power form, all unitless exponents)
-    e_crcl_cl <- 0.722; label("CRCL (GFR) effect on CL: exponent of (CRCL / 65) (unitless)")  # DDMODEL00000301 .lst FINAL THETA(2)
-    e_wt_vc   <- 0.949; label("WT effect on V1 (central): exponent of (WT / 75) (unitless)")  # DDMODEL00000301 .lst FINAL THETA(4)
-    e_wt_vp   <- 1.04;  label("WT effect on V2 (ELF compartment): exponent of (WT / 75) (unitless)")  # DDMODEL00000301 .lst FINAL THETA(9)
+    cov_crcl_cl <- 0.722; label("CRCL (GFR) effect on CL: exponent of (CRCL / 65) (unitless)")  # DDMODEL00000301 .lst FINAL THETA(2)
+    cov_wt_vc   <- 0.949; label("WT effect on V1 (central): exponent of (WT / 75) (unitless)")  # DDMODEL00000301 .lst FINAL THETA(4)
+    cov_wt_vp   <- 1.04;  label("WT effect on V2 (ELF compartment): exponent of (WT / 75) (unitless)")  # DDMODEL00000301 .lst FINAL THETA(9)
 
     # ELF / V2 partition factor (dimensionless). The source NONMEM model parameterised
     # this as THETA(10) = V2 / S2 = 249 under a mixed-unit convention where dose was
@@ -132,10 +132,10 @@ Themans_2019_meropenem <- function() {
     #   TVQ3 = THETA(7)
     #   TVV3 = THETA(8)
     # IIV is on CL (ETA1), V1 (ETA2), V2 (ETA3), and Q3 (ETA4) only; Q2 and V3 have no IIV.
-    cl  <- exp(lcl  + etalcl) * (CRCL / 65)^e_crcl_cl
-    vc  <- exp(lvc  + etalvc) * (WT   / 75)^e_wt_vc
+    cl  <- exp(lcl  + etalcl) * (CRCL / 65)^cov_crcl_cl
+    vc  <- exp(lvc  + etalvc) * (WT   / 75)^cov_wt_vc
     q   <- exp(lq)
-    vp  <- exp(lvp  + etalvp) * (WT   / 75)^e_wt_vp
+    vp  <- exp(lvp  + etalvp) * (WT   / 75)^cov_wt_vp
     q2  <- exp(lq2  + etalq2)
     vp2 <- exp(lvp2)
 

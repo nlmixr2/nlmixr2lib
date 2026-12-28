@@ -14,6 +14,6 @@ source_aliases:
 example_models: Soehoel_2022_tralokinumab.R
 notes: Renamed from the source's lower-case `dilution` on 2026-09-09, when the ALL-CAPS
   convention became machine-enforced; the covariate-effect parameters keep the lower-cased
-  covariate token (`e_dilution_<param>`) as the whole `e_<cov>_<param>` family does.
+  covariate token (`cov_dilution_<param>`) as the whole `cov_<cov>_<param>` family does.
 gloss: canonical for diluted-drug-product indicator
 section: Formulation / assay / study

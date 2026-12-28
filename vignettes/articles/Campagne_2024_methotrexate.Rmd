@@ -82,12 +82,12 @@ place for review.
 | `lcl_7ohmtx` (7OHMTX clearance CL7OH) | 3.1 L/h/m^2 | Table 2 "7OHMTX clearance, CL7OH" |
 | `lq_7ohmtx` (7OHMTX intercompartmental Q7OH) | 0.40 L/h/m^2 | Table 2 "7OHMTX peripheral clearance, Q7OH" |
 | `lvp_7ohmtx` (7OHMTX peripheral volume Vp,7OH) | 10.2 L/m^2 | Table 2 "7OHMTX peripheral volume, Vp,7OH" |
-| `e_bsa_cl_nonmet` (BSA power on CL) | 0.57 | Table 2 "BSA effect, thetaBSA,CL" |
-| `e_crcl_cl_nonmet` (eGFR power on CL) | 0.11 | Table 2 "eGFR effect, thetaeGFR,CL" |
-| `e_bsa_vc` (BSA power on V) | 0.57 | Table 2 "BSA effect on V, thetaBSA,V" |
-| `e_bsa_cl_met` (BSA power on CLMET) | 1.7 | Table 2 "BSA effect, thetaBSA,CLmet" |
-| `e_bsa_cl_7ohmtx` (BSA power on CL7OH) | 0.84 | Table 2 "BSA effect, thetaBSA,CL7oh" |
-| `e_crcl_cl_7ohmtx` (eGFR power on CL7OH) | 0.16 | Table 2 "eGFR effect, thetaeGFR,CL7oh" |
+| `cov_bsa_cl_nonmet` (BSA power on CL) | 0.57 | Table 2 "BSA effect, thetaBSA,CL" |
+| `cov_crcl_cl_nonmet` (eGFR power on CL) | 0.11 | Table 2 "eGFR effect, thetaeGFR,CL" |
+| `cov_bsa_vc` (BSA power on V) | 0.57 | Table 2 "BSA effect on V, thetaBSA,V" |
+| `cov_bsa_cl_met` (BSA power on CLMET) | 1.7 | Table 2 "BSA effect, thetaBSA,CLmet" |
+| `cov_bsa_cl_7ohmtx` (BSA power on CL7OH) | 0.84 | Table 2 "BSA effect, thetaBSA,CL7oh" |
+| `cov_crcl_cl_7ohmtx` (eGFR power on CL7OH) | 0.16 | Table 2 "eGFR effect, thetaeGFR,CL7oh" |
 | `propSd` / `propSd_7ohmtx` (proportional error) | 0.21 / 0.24 | Table 2 "Proportional residual error" |
 | additive error (both analytes) | 0.001 uM (fixed) | Table 2 footnote |
 

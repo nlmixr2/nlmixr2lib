@@ -73,14 +73,14 @@ The same information is available programmatically via
 |---|---|---|
 | `lcl` (unbound CL at eGFR 84) | 11.7 L/h | Table 2, thetaCL; Results Eq 10; Abstract |
 | `lvc` (unbound V at ALB 32 g/L) | 811 L | Table 2, thetaV; Results Eq 11; Abstract |
-| `e_crcl_cl` (eGFR exponent on CL) | 0.476 | Table 2, thetaeGFR; Eq 10 exponent |
-| `e_alb_vc` (albumin exponent on V) | 1.60 | Table 2, thetaALB; Eq 11 exponent (printed 1.6) |
+| `cov_crcl_cl` (eGFR exponent on CL) | 0.476 | Table 2, thetaeGFR; Eq 10 exponent |
+| `cov_alb_vc` (albumin exponent on V) | 1.60 | Table 2, thetaALB; Eq 11 exponent (printed 1.6) |
 | `etalcl` | 0.386^2 = 0.149 | Table 2, etaCL = 38.6% |
 | `etalvc` | 0.537^2 = 0.288 | Table 2, etaV = 53.7% |
 | `propSd` | 0.183 | Table 2, eps1 = 18.3% |
 | `addSd` | 0.122 mg/L | Table 2, eps2 = 0.122 ug/mL |
-| `cl <- exp(lcl + etalcl) * (CRCL / 84)^e_crcl_cl` | n/a | Eq 10; covariate form Methods Eq 7; exponential IIV Methods Eq 5 |
-| `vc <- exp(lvc + etalvc) * (ALB / 32)^e_alb_vc` | n/a | Eq 11 |
+| `cl <- exp(lcl + etalcl) * (CRCL / 84)^cov_crcl_cl` | n/a | Eq 10; covariate form Methods Eq 7; exponential IIV Methods Eq 5 |
+| `vc <- exp(lvc + etalvc) * (ALB / 32)^cov_alb_vc` | n/a | Eq 11 |
 | one-compartment, first-order elimination, IV infusion | n/a | Results, "Population pharmacokinetics modeling" (ADVAN1 TRANS2); Methods, 40-min infusion |
 | `Cc ~ add(addSd) + prop(propSd)` | n/a | Methods Eq 6, `Y = F x (1 + eps1) + eps2` |
 | eGFR = CKD-EPI (creatinine, 2009) | n/a | Methods Eqs 1-4 |

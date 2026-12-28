@@ -80,7 +80,7 @@ $\alpha^X_{in}$ equal to $F_{out}$.
 | Group-mean fits, tHL | S5 Table, tHL column | `Cadot_2024_ibrutinib_cll_thl` `ini()` |
 | Group-mean fits, pHL | S5 Table, pHL column | `Cadot_2024_ibrutinib_cll_phl` `ini()` |
 | NLME fixed effects | S6 Table, Fixed Effects | `lfout`, `lfin`, `lkdeath`, `lmu_*` |
-| pHL group effect on Fout, Fin, mu4 | S6 Table superscripts t / p; S1 File Section 2.2.2 | `e_lymphocytosis_prolonged_*` = log(p / t) |
+| pHL group effect on Fout, Fin, mu4 | S6 Table superscripts t / p; S1 File Section 2.2.2 | `cov_lymphocytosis_prolonged_*` = log(p / t) |
 | Log-normal parameters | S1 File Section 2.1 | `exp(l* + eta*)` |
 | IIV SDs and correlations | S6 Table, Random Effects and Correlations | two `ini()` blocks plus `etalkdeath` |
 | Residual error | S6 Table, Error Parameters; S2 Table nlme5 | `add()` on `cll_lnode`, `prop()` on the blood states |
@@ -314,16 +314,16 @@ est <- setNames(ini_nlme$est, ini_nlme$name)
 nlme_claims <- data.frame(
   claim = c("Fout pHL / tHL", "Fin tHL / pHL", "mu4 pHL / tHL"),
   stated = c(44, 5, 1.3),
-  model = c(exp(est[["e_lymphocytosis_prolonged_fout"]]),
-            1 / exp(est[["e_lymphocytosis_prolonged_fin"]]),
-            exp(est[["e_lymphocytosis_prolonged_mu_cd4"]]))
+  model = c(exp(est[["cov_lymphocytosis_prolonged_fout"]]),
+            1 / exp(est[["cov_lymphocytosis_prolonged_fin"]]),
+            exp(est[["cov_lymphocytosis_prolonged_mu_cd4"]]))
 )
 knitr::kable(nlme_claims, digits = 2)
 stopifnot(
   abs(nlme_claims$model[1] - 44) < 0.5,
   abs(nlme_claims$model[2] - 5) < 0.6, # 0.99 / 0.219 = 4.5, stated as '5 times'
   abs(nlme_claims$model[3] - 1.3) < 0.05,
-  !any(grepl("e_lymphocytosis_prolonged_kdeath", ini_nlme$name))
+  !any(grepl("cov_lymphocytosis_prolonged_kdeath", ini_nlme$name))
 )
 ```
 

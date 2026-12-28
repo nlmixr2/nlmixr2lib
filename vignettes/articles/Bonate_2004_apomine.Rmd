@@ -62,16 +62,16 @@ by `readModelDb()` and then inspect `$population`).
 | Two-compartment PK with first-order absorption | structural | Methods "Base model development"; Results paragraph 1 |
 | `lcl` (CL0 in healthy males) | 40.7 mL/h = 0.0407 L/h | Table 3 |
 | `lvc` (TVV2 in healthy males at 75 kg) | 12.3 L | Table 3 |
-| `e_cancer_cl` = log(10.2 / 40.7) | -1.384 | Table 3 (CL0 cancer = 10.2 mL/h) |
-| `e_cancer_vc` = log(7.11 / 12.3) | -0.548 | Table 3 (TVV2 cancer = 7.11 L) |
+| `cov_cancer_cl` = log(10.2 / 40.7) | -1.384 | Table 3 (CL0 cancer = 10.2 mL/h) |
+| `cov_cancer_vc` = log(7.11 / 12.3) | -0.548 | Table 3 (TVV2 cancer = 7.11 L) |
 | Auto-induction: CL(t) = CL0 + CLmax x t^n / (t50^n + t^n) | structural | Table 3 "CL = CL0 + CLmax * Time^n / (t50^n + Time^n)" |
 | `cl_time_max` (CLmax) | 320 mL/h = 0.320 L/h | Table 3 |
 | `lcl_t50` (t50) | 46.4 h | Table 3 |
 | `cl_time_hill` (induction shape parameter n) | 6.40 | Table 3 |
 | `lq` (intercompartmental clearance Q) | 198 mL/h = 0.198 L/h | Table 3 |
 | `lvp` (peripheral volume V3, typical-Vp subgroup) | 1.83 L | Table 3 |
-| `e_wt_vc` (allometric exponent on Vc, fixed) | 1.0 | Table 3 "Power term for weight on central compartment volume = 1.00 Fixed" |
-| `e_high_vp_vp` = log(23.5) | 3.157 | Table 3 (peripheral compartment multiplier for Study 2 = 23.5) |
+| `cov_wt_vc` (allometric exponent on Vc, fixed) | 1.0 | Table 3 "Power term for weight on central compartment volume = 1.00 Fixed" |
+| `cov_high_vp_vp` = log(23.5) | 3.157 | Table 3 (peripheral compartment multiplier for Study 2 = 23.5) |
 | Absorption mixture: Group 1 (97 %) lagged + faster ka; Group 2 (3 %) no-lag + slower ka | structural | Methods, equation (1.4); Results paragraph 1 |
 | `lka1` (ka Group 1) | 1.77 /h | Table 3 |
 | `ltlag` (lag time Group 1) | 0.821 h | Table 3 |
@@ -81,7 +81,7 @@ by `readModelDb()` and then inspect `$population`).
 | Bioavailability: F1 = (1 - F1max x Dose / (Dose + D50)) x (1 + theta_food x FED) | structural | Methods, equation (1.1) |
 | F1max (fixed) | 1 | Table 3 "F1max = 1 fixed" |
 | `lfdepot_dose50` (D50) | 128 mg | Table 3 |
-| `e_food_f` (theta_food) | -0.360 | Table 3 |
+| `cov_food_f` (theta_food) | -0.360 | Table 3 |
 | `etalcl` (BSV CL; omega^2 = log(CV^2 + 1)) | log(0.68^2 + 1) = 0.3801 | Table 3 BSV CL = 68% |
 | `etalvc` (BSV Vc) | log(0.30^2 + 1) = 0.08618 | Table 3 BSV TVV2 = 30% |
 | `etalvp` (BSV Vp) | log(1.41^2 + 1) = 1.0946 | Table 3 BSV V3 = 141% |

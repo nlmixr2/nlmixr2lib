@@ -95,7 +95,7 @@ Zhao_2024_nivolumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "CL0: 1 (combination); EMAX: 0 (monotherapy)",
-      notes = "Two printed contrasts use opposite reference levels: CL_MONO applies to nivolumab monotherapy relative to the FDC reference, so it enters as exp(e_conmed_relatlimab_cl * (1 - CONMED_RELATLIMAB)); EMAX_COMBO applies to combination therapy relative to the monotherapy EMAX reference (Table S4 Note 1), so it enters as e_conmed_relatlimab_cl_time_max * CONMED_RELATLIMAB.",
+      notes = "Two printed contrasts use opposite reference levels: CL_MONO applies to nivolumab monotherapy relative to the FDC reference, so it enters as exp(cov_conmed_relatlimab_cl * (1 - CONMED_RELATLIMAB)); EMAX_COMBO applies to combination therapy relative to the monotherapy EMAX reference (Table S4 Note 1), so it enters as cov_conmed_relatlimab_cl_time_max * CONMED_RELATLIMAB.",
       source_name = "COMBO"
     ),
     FORM_RELATLIMAB_SAV = list(
@@ -138,10 +138,10 @@ Zhao_2024_nivolumab <- function() {
     lq  <- log(31.4 * 24 / 1000); label("Intercompartmental clearance Q_REF (L/day)")                      # Table S4: Q_REF = 31.4 mL/h
     lvp <- log(2.68);             label("Peripheral volume of distribution VP_REF (L)")                    # Table S4: VP_REF = 2.68 L
 
-    # Body-weight power exponents (reference 75 kg). Q uses e_wt_cl and VP
-    # uses e_wt_vc (FDA review Figure 21 Note 5).
-    e_wt_cl <- 0.543; label("Power exponent of WT on CL0, also applied to Q (unitless)") # Table S4: CL_WTB = 0.543
-    e_wt_vc <- 0.586; label("Power exponent of WT on VC, also applied to VP (unitless)") # Table S4: VC_WTB = 0.586
+    # Body-weight power exponents (reference 75 kg). Q uses cov_wt_cl and VP
+    # uses cov_wt_vc (FDA review Figure 21 Note 5).
+    cov_wt_cl <- 0.543; label("Power exponent of WT on CL0, also applied to Q (unitless)") # Table S4: CL_WTB = 0.543
+    cov_wt_vc <- 0.586; label("Power exponent of WT on VC, also applied to VP (unitless)") # Table S4: VC_WTB = 0.586
 
     # Time-varying clearance. EMAX_REF is for an adult first-line melanoma
     # patient on nivolumab monotherapy with PS 0 (Table S4 Note 1).
@@ -150,30 +150,30 @@ Zhao_2024_nivolumab <- function() {
     cl_time_hill <- 2.94;        label("Hill / sigmoidicity exponent of time on CL (unitless)")   # Table S4: HILL = 2.94
 
     # Covariate effects on CL0.
-    e_age_cl                        <- -0.101;   label("Power exponent of AGE on CL0 (unitless)")                                     # Table S4: CL_AGE = -0.101
-    e_crcl_cl                       <-  0.122;   label("Power exponent of eGFR (CRCL) on CL0 (unitless)")                             # Table S4: CL_BGFR = 0.122
-    e_alb_cl                        <- -0.965;   label("Power exponent of ALB on CL0 (unitless)")                                     # Table S4: CL_BALB = -0.965
-    e_sexf_cl                       <- -0.164;   label("Exponential coefficient of female sex on CL0 (unitless)")                     # Table S4: CL_FEMALE = -0.164
-    e_ecog_ge1_cl                   <-  0.135;   label("Exponential coefficient of ECOG PS > 0 on CL0 (unitless)")                    # Table S4: CL_PS = 0.135
-    e_race_black_cl                 <-  0.0360;  label("Exponential coefficient of African American race on CL0 (unitless)")          # Table S4: CL_RAAA = 0.0360
-    e_race_asian_cl                 <- -0.114;   label("Exponential coefficient of Asian race on CL0 (unitless)")                     # Table S4: CL_RAAS = -0.114
-    e_prior_checkpoint_inhibitor_cl <- -0.172;   label("Exponential coefficient of adult prior-IO melanoma on CL0 (unitless)")        # Table S4: CL_IOMEL = -0.172
-    e_tumtp_other_cl                <- -0.00499; label("Exponential coefficient of adult other tumors on CL0 (unitless)")             # Table S4: CL_OTH = -0.00499
-    e_ado_cl                        <- -0.449;   label("Exponential coefficient of adolescent age (12-17 y) on CL0 (unitless)")       # Table S4: CL_ADO = -0.449
-    e_child_cl                      <- -0.966;   label("Exponential coefficient of pediatric age (< 12 y) on CL0 (unitless)")         # Table S4: CL_PED = -0.966
-    e_form_relatlimab_sav_cl        <-  0.0328;  label("Exponential coefficient of single-agent-vial drug product on CL0 (unitless)") # Table S4: CL_SAV = 0.0328
-    e_conmed_relatlimab_cl          <-  0.0499;  label("Exponential coefficient of nivolumab monotherapy (CONMED_RELATLIMAB = 0) on CL0 (unitless)") # Table S4: CL_MONO = 0.0499
+    cov_age_cl                        <- -0.101;   label("Power exponent of AGE on CL0 (unitless)")                                     # Table S4: CL_AGE = -0.101
+    cov_crcl_cl                       <-  0.122;   label("Power exponent of eGFR (CRCL) on CL0 (unitless)")                             # Table S4: CL_BGFR = 0.122
+    cov_alb_cl                        <- -0.965;   label("Power exponent of ALB on CL0 (unitless)")                                     # Table S4: CL_BALB = -0.965
+    cov_sexf_cl                       <- -0.164;   label("Exponential coefficient of female sex on CL0 (unitless)")                     # Table S4: CL_FEMALE = -0.164
+    cov_ecog_ge1_cl                   <-  0.135;   label("Exponential coefficient of ECOG PS > 0 on CL0 (unitless)")                    # Table S4: CL_PS = 0.135
+    cov_race_black_cl                 <-  0.0360;  label("Exponential coefficient of African American race on CL0 (unitless)")          # Table S4: CL_RAAA = 0.0360
+    cov_race_asian_cl                 <- -0.114;   label("Exponential coefficient of Asian race on CL0 (unitless)")                     # Table S4: CL_RAAS = -0.114
+    cov_prior_checkpoint_inhibitor_cl <- -0.172;   label("Exponential coefficient of adult prior-IO melanoma on CL0 (unitless)")        # Table S4: CL_IOMEL = -0.172
+    cov_tumtp_other_cl                <- -0.00499; label("Exponential coefficient of adult other tumors on CL0 (unitless)")             # Table S4: CL_OTH = -0.00499
+    cov_ado_cl                        <- -0.449;   label("Exponential coefficient of adolescent age (12-17 y) on CL0 (unitless)")       # Table S4: CL_ADO = -0.449
+    cov_child_cl                      <- -0.966;   label("Exponential coefficient of pediatric age (< 12 y) on CL0 (unitless)")         # Table S4: CL_PED = -0.966
+    cov_form_relatlimab_sav_cl        <-  0.0328;  label("Exponential coefficient of single-agent-vial drug product on CL0 (unitless)") # Table S4: CL_SAV = 0.0328
+    cov_conmed_relatlimab_cl          <-  0.0499;  label("Exponential coefficient of nivolumab monotherapy (CONMED_RELATLIMAB = 0) on CL0 (unitless)") # Table S4: CL_MONO = 0.0499
 
     # Covariate effects on VC.
-    e_sexf_vc  <- -0.134; label("Exponential coefficient of female sex on VC (unitless)")                 # Table S4: VC_SEX = -0.134
-    e_ado_vc   <- -0.171; label("Exponential coefficient of adolescent age (12-17 y) on VC (unitless)")   # Table S4: VC_ADO = -0.171
-    e_child_vc <- -0.382; label("Exponential coefficient of pediatric age (< 12 y) on VC (unitless)")     # Table S4: VC_PED = -0.382
+    cov_sexf_vc  <- -0.134; label("Exponential coefficient of female sex on VC (unitless)")                 # Table S4: VC_SEX = -0.134
+    cov_ado_vc   <- -0.171; label("Exponential coefficient of adolescent age (12-17 y) on VC (unitless)")   # Table S4: VC_ADO = -0.171
+    cov_child_vc <- -0.382; label("Exponential coefficient of pediatric age (< 12 y) on VC (unitless)")     # Table S4: VC_PED = -0.382
 
     # Additive covariate effects on EMAX.
-    e_ecog_ge1_cl_time_max                   <- -0.0971;  label("Additive effect of ECOG PS > 0 on EMAX (unitless)")                         # Table S4: EMAX_PS = -0.0971
-    e_conmed_relatlimab_cl_time_max          <- -0.00830; label("Additive effect of combination with relatlimab on EMAX (unitless)")         # Table S4: EMAX_COMBO = -0.00830
-    e_prior_checkpoint_inhibitor_cl_time_max <-  0.179;   label("Additive effect of adult prior-IO melanoma on EMAX (unitless)")             # Table S4: EMAX_IOMEL = 0.179
-    e_tumtp_other_cl_time_max                <- -0.0332;  label("Additive effect of adult other tumors or pediatric age on EMAX (unitless)") # Table S4: EMAX_OTH = -0.0332
+    cov_ecog_ge1_cl_time_max                   <- -0.0971;  label("Additive effect of ECOG PS > 0 on EMAX (unitless)")                         # Table S4: EMAX_PS = -0.0971
+    cov_conmed_relatlimab_cl_time_max          <- -0.00830; label("Additive effect of combination with relatlimab on EMAX (unitless)")         # Table S4: EMAX_COMBO = -0.00830
+    cov_prior_checkpoint_inhibitor_cl_time_max <-  0.179;   label("Additive effect of adult prior-IO melanoma on EMAX (unitless)")             # Table S4: EMAX_IOMEL = 0.179
+    cov_tumtp_other_cl_time_max                <- -0.0332;  label("Additive effect of adult other tumors or pediatric age on EMAX (unitless)") # Table S4: EMAX_OTH = -0.0332
 
     # Inter-individual variability (Table S4: variance with SD in parentheses;
     # CL:VC covariance with correlation 0.510). EMAX carries an additive eta.
@@ -197,34 +197,34 @@ Zhao_2024_nivolumab <- function() {
     mono <- 1 - CONMED_RELATLIMAB
 
     cl_base <- exp(lcl + etalcl) *
-      (WT / 75)^e_wt_cl *
-      (AGE / 60)^e_age_cl *
-      (CRCL / 90)^e_crcl_cl *
-      (ALB / 4)^e_alb_cl *
-      exp(e_sexf_cl * SEXF +
-        e_ecog_ge1_cl * ECOG_GE1 +
-        e_race_black_cl * RACE_BLACK +
-        e_race_asian_cl * RACE_ASIAN +
-        e_prior_checkpoint_inhibitor_cl * prior_io_mel +
-        e_tumtp_other_cl * adult_other +
-        e_ado_cl * ado +
-        e_child_cl * child +
-        e_form_relatlimab_sav_cl * FORM_RELATLIMAB_SAV +
-        e_conmed_relatlimab_cl * mono)
+      (WT / 75)^cov_wt_cl *
+      (AGE / 60)^cov_age_cl *
+      (CRCL / 90)^cov_crcl_cl *
+      (ALB / 4)^cov_alb_cl *
+      exp(cov_sexf_cl * SEXF +
+        cov_ecog_ge1_cl * ECOG_GE1 +
+        cov_race_black_cl * RACE_BLACK +
+        cov_race_asian_cl * RACE_ASIAN +
+        cov_prior_checkpoint_inhibitor_cl * prior_io_mel +
+        cov_tumtp_other_cl * adult_other +
+        cov_ado_cl * ado +
+        cov_child_cl * child +
+        cov_form_relatlimab_sav_cl * FORM_RELATLIMAB_SAV +
+        cov_conmed_relatlimab_cl * mono)
 
     vc <- exp(lvc + etalvc) *
-      (WT / 75)^e_wt_vc *
-      exp(e_sexf_vc * SEXF + e_ado_vc * ado + e_child_vc * child)
-    q  <- exp(lq) * (WT / 75)^e_wt_cl
-    vp <- exp(lvp) * (WT / 75)^e_wt_vc
+      (WT / 75)^cov_wt_vc *
+      exp(cov_sexf_vc * SEXF + cov_ado_vc * ado + cov_child_vc * child)
+    q  <- exp(lq) * (WT / 75)^cov_wt_cl
+    vp <- exp(lvp) * (WT / 75)^cov_wt_vc
 
     # Time-varying clearance; t is time since the first dose. Pediatric
     # patients share the Adult Other EMAX level.
     cl_time_max_i <- cl_time_max +
-      e_ecog_ge1_cl_time_max * ECOG_GE1 +
-      e_conmed_relatlimab_cl_time_max * CONMED_RELATLIMAB +
-      e_prior_checkpoint_inhibitor_cl_time_max * prior_io_mel +
-      e_tumtp_other_cl_time_max * (adult_other + child + ado) +
+      cov_ecog_ge1_cl_time_max * ECOG_GE1 +
+      cov_conmed_relatlimab_cl_time_max * CONMED_RELATLIMAB +
+      cov_prior_checkpoint_inhibitor_cl_time_max * prior_io_mel +
+      cov_tumtp_other_cl_time_max * (adult_other + child + ado) +
       etacl_time_max
     cl <- cl_base * exp(cl_time_max_i * t^cl_time_hill / (cl_t50^cl_time_hill + t^cl_time_hill))
 

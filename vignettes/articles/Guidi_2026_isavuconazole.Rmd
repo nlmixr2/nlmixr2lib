@@ -73,13 +73,13 @@ below collects all parameter values and model equations in one place.
 | `lvc` (`TVV` at BMI 25 kg/m^2) | `log(523)` (523 L, RSE 12%) | Guidi 2026 Table 2 (bootstrap 525, 95% CI 406-665) |
 | `lka` (`ka`) | `fixed(log(2.5))` (2.5 1/h FIX) | Guidi 2026 Table 2; Results (gives Tmax = 2.6 h) |
 | `lfdepot` (oral `F`) | `fixed(log(1))` (100%) | Guidi 2026 Results (oral vs IV Delta OFV = 0.0) |
-| `e_bmi_vc` | `fixed(1)` | Guidi 2026 Table 2 equation and Supplement (power fixed at 1) |
+| `cov_bmi_vc` | `fixed(1)` | Guidi 2026 Table 2 equation and Supplement (power fixed at 1) |
 | `etalcl` (`omega_CL`) | `log(1 + 0.37^2)` = 0.1283 (37% CV, RSE 15%, shrinkage 20%) | Guidi 2026 Table 2 (bootstrap 37%, 95% CI 24-48%) |
 | `etalvc` (`omega_V`) | `log(1 + 0.34^2)` = 0.1094 (34% CV, RSE 25%, shrinkage 49%) | Guidi 2026 Table 2 (bootstrap 34%, 95% CI 11-57%) |
 | `propSd` | `0.19` (19%, RSE 31%) | Guidi 2026 Table 2 (bootstrap 19%, 95% CI 7-29%) |
 | `addSd` | `0.73` mg/L (RSE 22%) | Guidi 2026 Table 2 (bootstrap 0.70, 95% CI 0.29-0.94) |
 | `cl <- exp(lcl + etalcl)` | `CL_i = TVCL * exp(eta_CL,i)` | Guidi 2026 Table 2 footnote |
-| `vc <- exp(lvc + etalvc) * (BMI / 25)^e_bmi_vc` | `V_i = TVV * (BMI_i / 25) * exp(eta_V,i)` | Guidi 2026 Table 2 footnote and Supplement |
+| `vc <- exp(lvc + etalvc) * (BMI / 25)^cov_bmi_vc` | `V_i = TVV * (BMI_i / 25) * exp(eta_V,i)` | Guidi 2026 Table 2 footnote and Supplement |
 | `d/dt(depot)`, `d/dt(central)` | 1-compartment, first-order absorption, linear elimination | Guidi 2026 Results and Table 2 |
 | `Cc ~ add(addSd) + prop(propSd)` | Combined additive + proportional RUV | Guidi 2026 Results and Table 2 |
 

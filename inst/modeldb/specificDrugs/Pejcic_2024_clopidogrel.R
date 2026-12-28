@@ -319,10 +319,10 @@ Pejcic_2024_clopidogrel <- function() {
     # ALLOMETRIC EXPONENTS
     # ------------------------------------------------------------------
 
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent on clearances with body weight (unitless)")             # Pejcic 2024 Methods section 2.2 final paragraph: "the incorporation of body-weight via allometric scaling was applied to corresponding clearance(s) using an allometric exponent of 0.75"
 
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent on volumes with body weight (unitless)")                # Pejcic 2024 Methods section 2.2 final paragraph: "... and volume(s) of distribution with an exponent of 1"
 
     # ------------------------------------------------------------------
@@ -420,8 +420,8 @@ Pejcic_2024_clopidogrel <- function() {
     # ------------------------------------------------------------------
     # 3. Individual parameters (allometric scaling to 70 kg)
     # ------------------------------------------------------------------
-    wtCl <- (WT / 70)^e_wt_cl
-    wtV  <- (WT / 70)^e_wt_vc
+    wtCl <- (WT / 70)^cov_wt_cl
+    wtV  <- (WT / 70)^cov_wt_vc
 
     cl       <- exp(lcl) * wtCl
     vc       <- exp(lvc + etalvc) * wtV

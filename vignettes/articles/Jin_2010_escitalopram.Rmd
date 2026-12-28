@@ -59,19 +59,19 @@ The same information is available programmatically via
 |---|---|---|
 | Structure | 1-compartment, first-order absorption and elimination | Methods 'Base model development'; Results 'Population pharmacokinetic modeling' |
 | `lcl` (CL/F, RM/EM) | 26 L/h | Table 3, 'CL for 2C19 Rapid and Extensive' |
-| `e_cyp2c19_im_cl`, `e_cyp2c19_pm_cl` | 19.8 / 26 | Table 3, 'CL for 2C19 IM and PM' = 19.8 L/h |
-| `e_cyp2c19_missing_cl` | 21.5 / 26 | Table 3, 'CL for 2C19 missing' = 21.5 L/h |
-| `e_age_cl` | -0.336 on (AGE/40) | Table 3, 'Age on Clearance'; Results text |
-| `e_wt_cl` | 0.333 on (WT/76) | Table 3, 'Weight on Clearance'; Results equation |
+| `cov_cyp2c19_im_cl`, `cov_cyp2c19_pm_cl` | 19.8 / 26 | Table 3, 'CL for 2C19 IM and PM' = 19.8 L/h |
+| `cov_cyp2c19_missing_cl` | 21.5 / 26 | Table 3, 'CL for 2C19 missing' = 21.5 L/h |
+| `cov_age_cl` | -0.336 on (AGE/40) | Table 3, 'Age on Clearance'; Results text |
+| `cov_wt_cl` | 0.333 on (WT/76) | Table 3, 'Weight on Clearance'; Results equation |
 | `lvc` (V/F) | 947 L | Table 3, 'V (L)' |
-| `e_bmi_vc` | 1.11 on (BMI/27) | Table 3, 'BMI on V'; Results text |
+| `cov_bmi_vc` | 1.11 on (BMI/27) | Table 3, 'BMI on V'; Results text |
 | `lka` | 0.8 1/h, fixed | Table 3, 'Ka (hr-1)' (SE 'N/A') |
 | `etalcl` | omega^2 = 0.485^2 | Table 3, 'omega cl %' = 48.5% |
 | `etalvc` | omega^2 = 0.620^2 | Table 3, 'omega v %' = 62.0% |
 | `etalka` | omega^2 = 0.789^2 | Table 3, 'omega Ka %' = 78.9% |
 | CL-V, CL-Ka, V-Ka correlations | 0.094, 0.478, 0.813 | Table 3, 'omega cl,v %', 'omega cl,Ka %', 'omega V,Ka %' |
 | `propSd` | 0.289 | Table 3, 'sigma1 %' = 28.9% |
-| Covariate forms | `CL = CL_geno * (AGE/40)^e_age_cl * (WT/76)^e_wt_cl`; `V = V * (BMI/27)^e_bmi_vc` | Methods 'Final model development' (centred power model); Table 3 |
+| Covariate forms | `CL = CL_geno * (AGE/40)^cov_age_cl * (WT/76)^cov_wt_cl`; `V = V * (BMI/27)^cov_bmi_vc` | Methods 'Final model development' (centred power model); Table 3 |
 | CYP2C19 grouping | RM/EM = 1, IM/PM = 2, missing = 3 | Methods 'Final model development' |
 
 # Reading the variability block

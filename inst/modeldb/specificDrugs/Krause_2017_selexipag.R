@@ -120,14 +120,14 @@ Krause_2017_selexipag <- function() {
     # mutually-exclusive binary indicators (CONMED_ERA, CONMED_PDE5I,
     # CONMED_ERA_PDE5I); the PAH-naive stratum is the reference (all three
     # indicators = 0).
-    e_wt_vc        <-  1.20;  label("Allometric exponent on selexipag V_p/F (unitless)")                       # Krause 2017 Table 1: body weight on V_p/F, b = 1.20, RSE 25%
-    e_wt_cl        <-  0.61;  label("Allometric exponent on selexipag CL/F (unitless)")                        # Krause 2017 Table 1: body weight on CL/F, b = 0.61, RSE 25%
-    e_tbili_cl     <- -0.40;  label("Power exponent of total bilirubin on selexipag CL/F (unitless)")          # Krause 2017 Table 1: total bilirubin on CL/F, b = -0.40, RSE 18%
-    e_wt_vc_act    <-  0.88;  label("Allometric exponent on ACT-333679 V_m/F (unitless)")                      # Krause 2017 Table 1: body weight on V_m/F, b = 0.88, RSE 21%
-    e_sex_km_act   <-  0.15;  label("Multiplicative effect of male sex on ACT-333679 k_m (unitless)")          # Krause 2017 Table 1: sex on k_m, b = 0.15, RSE 31% (males have +15% k_m vs female reference)
-    e_era_km_act   <-  0.15;  label("Multiplicative effect of PAH comedication ERA only on ACT-333679 k_m (unitless)")    # Krause 2017 Table 1: PAH comedication (ERA) on k_m, b = 0.15, RSE 38%
-    e_pde5_km_act  <-  0.07;  label("Multiplicative effect of PAH comedication PDE5I only on ACT-333679 k_m (unitless)")  # Krause 2017 Table 1: PAH comedication (PDE5 inh.) on k_m, b = 0.07, RSE 77%, p = 0.19 (NS but retained because the four-level categorical was kept intact)
-    e_combo_km_act <-  0.37;  label("Multiplicative effect of PAH comedication ERA + PDE5I on ACT-333679 k_m (unitless)") # Krause 2017 Table 1: PAH comedication (ERA and PDE5 inh.) on k_m, b = 0.37, RSE 14%
+    cov_wt_vc        <-  1.20;  label("Allometric exponent on selexipag V_p/F (unitless)")                       # Krause 2017 Table 1: body weight on V_p/F, b = 1.20, RSE 25%
+    cov_wt_cl        <-  0.61;  label("Allometric exponent on selexipag CL/F (unitless)")                        # Krause 2017 Table 1: body weight on CL/F, b = 0.61, RSE 25%
+    cov_tbili_cl     <- -0.40;  label("Power exponent of total bilirubin on selexipag CL/F (unitless)")          # Krause 2017 Table 1: total bilirubin on CL/F, b = -0.40, RSE 18%
+    cov_wt_vc_act    <-  0.88;  label("Allometric exponent on ACT-333679 V_m/F (unitless)")                      # Krause 2017 Table 1: body weight on V_m/F, b = 0.88, RSE 21%
+    cov_sex_km_act   <-  0.15;  label("Multiplicative effect of male sex on ACT-333679 k_m (unitless)")          # Krause 2017 Table 1: sex on k_m, b = 0.15, RSE 31% (males have +15% k_m vs female reference)
+    cov_era_km_act   <-  0.15;  label("Multiplicative effect of PAH comedication ERA only on ACT-333679 k_m (unitless)")    # Krause 2017 Table 1: PAH comedication (ERA) on k_m, b = 0.15, RSE 38%
+    cov_pde5_km_act  <-  0.07;  label("Multiplicative effect of PAH comedication PDE5I only on ACT-333679 k_m (unitless)")  # Krause 2017 Table 1: PAH comedication (PDE5 inh.) on k_m, b = 0.07, RSE 77%, p = 0.19 (NS but retained because the four-level categorical was kept intact)
+    cov_combo_km_act <-  0.37;  label("Multiplicative effect of PAH comedication ERA + PDE5I on ACT-333679 k_m (unitless)") # Krause 2017 Table 1: PAH comedication (ERA and PDE5 inh.) on k_m, b = 0.37, RSE 14%
 
     # ---------------- IIV (variances on log scale) ----------------------------
     # Krause 2017 reports the IIV standard deviation (omega) on the log scale
@@ -161,8 +161,8 @@ Krause_2017_selexipag <- function() {
 
     # ----- Individual parameters: selexipag (parent) ---------------------------
     ka  <- exp(lka  + etalka)
-    cl  <- exp(lcl  + etalcl) * (WT / ref_wt)^e_wt_cl * (TBILI / ref_tbili)^e_tbili_cl
-    vc  <- exp(lvc  + etalvc) * (WT / ref_wt)^e_wt_vc
+    cl  <- exp(lcl  + etalcl) * (WT / ref_wt)^cov_wt_cl * (TBILI / ref_tbili)^cov_tbili_cl
+    vc  <- exp(lvc  + etalvc) * (WT / ref_wt)^cov_wt_vc
     k12 <- exp(lk12 + etalk12)
     k21 <- exp(lk21 + etalk21)
     tlag <- exp(ltlag)
@@ -173,12 +173,12 @@ Krause_2017_selexipag <- function() {
     # contrast on k_m. PAH-comedication effects are mutually exclusive on the
     # three non-reference strata (Krause 2017 Methods 'Covariate selection
     # (PK)' and Table 2 footnote: each category has its own b coefficient).
-    vc_act  <- exp(lvc_act + etalvc_act) * (WT / ref_wt)^e_wt_vc_act
+    vc_act  <- exp(lvc_act + etalvc_act) * (WT / ref_wt)^cov_wt_vc_act
     km_act  <- exp(lkm_act + etalkm_act) *
-               (1 + e_sex_km_act * (1 - SEXF)) *
-               (1 + e_era_km_act   * CONMED_ERA +
-                    e_pde5_km_act  * CONMED_PDE5I +
-                    e_combo_km_act * CONMED_ERA_PDE5I)
+               (1 + cov_sex_km_act * (1 - SEXF)) *
+               (1 + cov_era_km_act   * CONMED_ERA +
+                    cov_pde5_km_act  * CONMED_PDE5I +
+                    cov_combo_km_act * CONMED_ERA_PDE5I)
     k34_act <- exp(lk34_act + etalk34_act)
     k43_act <- exp(lk43_act + etalk43_act)
     kmet    <- exp(lkmet + etalkmet)

@@ -224,7 +224,7 @@ Kim_2026_lenacapavir <- function() {
     lvc <- log(1618); label("Volume of distribution for parenteral dosing Vd (L)") # Table 1, Vd = 1618 L (one Vd estimated across all parenteral formulations)
     lka_oral <- fixed(log(1.08)); label("Oral first-order absorption rate constant ka (1/h)") # Table 1, ka = 1.08 1/h (Study 2), computed from Tmax with Equation (4), not optimised
     lvc_oral <- log(508.16); label("Oral apparent volume at a 1 mg oral dose, power-law coefficient (L)") # Table 1 caption, f(dose) = 508.16 * dose^0.61
-    e_dose_vc_oral <- 0.61; label("Power-law exponent of the oral apparent volume on the oral dose (unitless)") # Table 1 caption, f(dose) = 508.16 * dose^0.61
+    cov_dose_vc_oral <- 0.61; label("Power-law exponent of the oral apparent volume on the oral dose (unitless)") # Table 1 caption, f(dose) = 508.16 * dose^0.61
 
     # ---- Injection release, by formulation (Table 1) ---------------------
     # SC PEG/water solution, Study 4 (reference formulation)
@@ -312,7 +312,7 @@ Kim_2026_lenacapavir <- function() {
     ka_oral <- exp(lka_oral)
     vc_oral <- vc
     if (DOSE_LENACAPAVIR_PO_MG > 0) {
-      vc_oral <- exp(lvc_oral) * DOSE_LENACAPAVIR_PO_MG^e_dose_vc_oral
+      vc_oral <- exp(lvc_oral) * DOSE_LENACAPAVIR_PO_MG^cov_dose_vc_oral
     }
 
     # ---- 2. Formulation-specific release parameters (Table 1) -------------

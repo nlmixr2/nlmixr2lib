@@ -137,14 +137,14 @@ Hanke_2026_iclepertin_hemoglobin <- function() {
     lauc50 <- log(43500); label("Iclepertin AUCtau,ss giving half-maximal inhibition AUC50 (nmol*h/L)") # Table 2 = 43500 (RSE 22.7%)
     fb <- -1.41; label("Power exponent of the hemoglobin feedback on RBC production Feedbk (unitless)") # Table 2 'Feedback on RBC production rate' = -1.41 (RSE 9.46%)
 
-    e_age_kin_mch <- 0.0235; label("Power exponent of AGE/59 on Kin_MCH (unitless)") # Table 2 = 0.0235 (RSE 20.3%); control stream AgeEff2 = THETA(15)
-    e_bmi_kin_mch <- -0.0583; label("Power exponent of BMI/26.8 on Kin_MCH (unitless)") # Table 2 = -0.0583 (RSE 14.9%); control stream BMIEff = THETA(12)
-    e_race_black_kin_mch <- 0.948; label("Kin_MCH multiplier for Black race (unitless)") # Table 2 = 0.948 (RSE 0.719%); control stream RaceEff = THETA(10)
-    e_sexm_kin_rbc <- 1.07; label("Kin_RBC multiplier for male sex (unitless)") # Table 2 = 1.07 (RSE 0.484%); control stream SexEff = THETA(7)
-    e_age_kin_rbc <- -0.0592; label("Power exponent of AGE/59 on Kin_RBC (unitless)") # Table 2 = -0.0592 (RSE 10.7%); control stream AgeEff = THETA(11)
-    e_bmi_kin_rbc <- 0.0451; label("Power exponent of BMI/26.8 on Kin_RBC (unitless)") # Table 2 = 0.0451 (RSE 26.5%); control stream BMIEff2 = THETA(13)
-    e_race_asian_kin_rbc <- 0.970; label("Kin_RBC multiplier for Asian race (unitless)") # Table 2 = 0.970 (RSE 0.610%); control stream RaceEff2 = THETA(14)
-    e_alt_kin_rbc <- 0.0169; label("Power exponent of ALT/18 on Kin_RBC (unitless)") # Table 2 = 0.0169 (RSE 20.0%); control stream ALTEff = THETA(16)
+    cov_age_kin_mch <- 0.0235; label("Power exponent of AGE/59 on Kin_MCH (unitless)") # Table 2 = 0.0235 (RSE 20.3%); control stream AgeEff2 = THETA(15)
+    cov_bmi_kin_mch <- -0.0583; label("Power exponent of BMI/26.8 on Kin_MCH (unitless)") # Table 2 = -0.0583 (RSE 14.9%); control stream BMIEff = THETA(12)
+    cov_race_black_kin_mch <- 0.948; label("Kin_MCH multiplier for Black race (unitless)") # Table 2 = 0.948 (RSE 0.719%); control stream RaceEff = THETA(10)
+    cov_sexm_kin_rbc <- 1.07; label("Kin_RBC multiplier for male sex (unitless)") # Table 2 = 1.07 (RSE 0.484%); control stream SexEff = THETA(7)
+    cov_age_kin_rbc <- -0.0592; label("Power exponent of AGE/59 on Kin_RBC (unitless)") # Table 2 = -0.0592 (RSE 10.7%); control stream AgeEff = THETA(11)
+    cov_bmi_kin_rbc <- 0.0451; label("Power exponent of BMI/26.8 on Kin_RBC (unitless)") # Table 2 = 0.0451 (RSE 26.5%); control stream BMIEff2 = THETA(13)
+    cov_race_asian_kin_rbc <- 0.970; label("Kin_RBC multiplier for Asian race (unitless)") # Table 2 = 0.970 (RSE 0.610%); control stream RaceEff2 = THETA(14)
+    cov_alt_kin_rbc <- 0.0169; label("Power exponent of ALT/18 on Kin_RBC (unitless)") # Table 2 = 0.0169 (RSE 20.0%); control stream ALTEff = THETA(16)
 
     # IIV: Table 2 reports CV% = 100 * sqrt(exp(omega^2) - 1), so
     # omega^2 = log(1 + CV^2). The lifespan and Emax etas are $OMEGA 0 FIX in
@@ -163,11 +163,11 @@ Hanke_2026_iclepertin_hemoglobin <- function() {
   model({
     # Individual parameters (control stream $PK)
     lifespan <- exp(lmtt_rbc)
-    kinMch <- exp(lkin_mch + etalkin_mch) * e_race_black_kin_mch^RACE_BLACK *
-      (BMI / 26.8)^e_bmi_kin_mch * (AGE / 59)^e_age_kin_mch
-    kinRbc0 <- exp(lkin_rbc + etalkin_rbc) * e_sexm_kin_rbc^(1 - SEXF) *
-      (AGE / 59)^e_age_kin_rbc * (BMI / 26.8)^e_bmi_kin_rbc *
-      e_race_asian_kin_rbc^RACE_ASIAN * (ALT / 18)^e_alt_kin_rbc
+    kinMch <- exp(lkin_mch + etalkin_mch) * cov_race_black_kin_mch^RACE_BLACK *
+      (BMI / 26.8)^cov_bmi_kin_mch * (AGE / 59)^cov_age_kin_mch
+    kinRbc0 <- exp(lkin_rbc + etalkin_rbc) * cov_sexm_kin_rbc^(1 - SEXF) *
+      (AGE / 59)^cov_age_kin_rbc * (BMI / 26.8)^cov_bmi_kin_rbc *
+      cov_race_asian_kin_rbc^RACE_ASIAN * (ALT / 18)^cov_alt_kin_rbc
     feedback <- fb * exp(etafb)
     emax <- exp(lemax)
     auc50 <- exp(lauc50 + etalauc50)

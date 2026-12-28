@@ -64,12 +64,12 @@ collects them in one place for review.
 | `lvc` (Vc) | 72.04 L | Table 3, Final model; Eq. 6 |
 | `lq` (Q), fixed | 1.08 L/h | Table 3 "Q (L/h) 1.08 Fixed"; Eq. 7 |
 | `lvp` (Vp), fixed | 94.94 L | Table 3 "Vp (L) 94.94 Fixed"; Eq. 8 |
-| `e_crcl_cl` (eGFR on CL) | 0.23 | Table 3 "eGFR on CL"; Eq. 5 |
-| `e_wt_cl` (BW on CL) | 0.39 | Table 3 "BW on CL"; Eq. 5 |
-| `e_bleomycin_cl` (BLM on CL) | 0.08 | Table 3 "BLM on CL"; Eq. 5 |
-| `e_tbili_cl` (TBIL on CL) | -0.05 | Table 3 "TBIL on CL"; Eq. 5 |
-| `e_alb_cl` (ALB on CL) | -0.18 | Table 3 "ALB on CL"; Eq. 5 |
-| `e_wt_vc` (BW on Vc) | 0.31 | Table 3 "BW on V (L)"; Eq. 6 |
+| `cov_crcl_cl` (eGFR on CL) | 0.23 | Table 3 "eGFR on CL"; Eq. 5 |
+| `cov_wt_cl` (BW on CL) | 0.39 | Table 3 "BW on CL"; Eq. 5 |
+| `cov_bleomycin_cl` (BLM on CL) | 0.08 | Table 3 "BLM on CL"; Eq. 5 |
+| `cov_tbili_cl` (TBIL on CL) | -0.05 | Table 3 "TBIL on CL"; Eq. 5 |
+| `cov_alb_cl` (ALB on CL) | -0.18 | Table 3 "ALB on CL"; Eq. 5 |
+| `cov_wt_vc` (BW on Vc) | 0.31 | Table 3 "BW on V (L)"; Eq. 6 |
 | Reference eGFR / BW / TBIL / ALB | 102.2 / 47 / 15.3 / 40.9 | Eqs. 5-6; Table 1 medians; Results 3.2 |
 | `etalcl` | 2.98 -> omega^2 = 0.0298 (CV 17.4%) | Table 3 "IIV CL(CV%)", Final model |
 | `etalvc` | 0.32 -> omega^2 = 0.0032 (CV 5.7%) | Table 3 "IIV Vc(CV%)", Final model |

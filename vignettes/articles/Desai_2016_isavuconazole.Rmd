@@ -69,17 +69,17 @@ nlmixr2lib units convention (time = h, concentration = mg/L).
 | Symbol in paper      | Parameter in model  | Value (paper / model) | Source location |
 |----------------------|---------------------|-----------------------|-----------------|
 | theta_8 (CL healthy) | `exp(lcl)`          | 2540 mL/h / 2.54 L/h  | Table 4         |
-| theta_1 (CL mild)    | `exp(lcl + e_hepimp_mild_cl)` | 1550 mL/h / 1.55 L/h | Table 4 |
-| theta_9 (CL moderate)| `exp(lcl + e_hepimp_mod_cl)`  | 1326 mL/h / 1.326 L/h | Table 4 |
+| theta_1 (CL mild)    | `exp(lcl + cov_hepimp_mild_cl)` | 1550 mL/h / 1.55 L/h | Table 4 |
+| theta_9 (CL moderate)| `exp(lcl + cov_hepimp_mod_cl)`  | 1326 mL/h / 1.326 L/h | Table 4 |
 | theta_2 (V2)         | `exp(lvc)`          | 51,400 mL / 51.4 L    | Table 4         |
 | theta_10 (Q healthy) | `exp(lq)`           | 33,678 mL/h / 33.678 L/h | Table 4      |
-| theta_3 (Q mild)     | `exp(lq + e_hepimp_mild_q)`   | 38,800 mL/h / 38.8 L/h | Table 4 |
-| theta_11 (Q moderate)| `exp(lq + e_hepimp_mod_q)`    | 63,554 mL/h / 63.554 L/h | Table 4 |
+| theta_3 (Q mild)     | `exp(lq + cov_hepimp_mild_q)`   | 38,800 mL/h / 38.8 L/h | Table 4 |
+| theta_11 (Q moderate)| `exp(lq + cov_hepimp_mod_q)`    | 63,554 mL/h / 63.554 L/h | Table 4 |
 | theta_4 (V3)         | `exp(lvp)`          | 410,000 mL / 410 L    | Table 4 (printed as '41,0000'; bootstrap mean 410,661 mL confirms 410 L) |
 | theta_5 (RA)         | `exp(lra)`          | 0.653 1/h             | Table 4         |
 | theta_6 (GAM1)       | `exp(lgam1)`        | 4.57 unitless         | Table 4         |
 | theta_7 (KAMAX)      | `exp(lkamax)`       | 0.86 1/h              | Table 4         |
-| theta_12 (BMI on V3) | `e_bmi_vp`          | 0.058 per kg/m^2      | Table 4 and best-covariate model equation on p. 3028 |
+| theta_12 (BMI on V3) | `cov_bmi_vp`          | 0.058 per kg/m^2      | Table 4 and best-covariate model equation on p. 3028 |
 | F1                   | `exp(lfdepot)` (fixed) | 1.00 fraction       | Table 4 ('F1 = 1.00 (fixed)') |
 | omega^2 (CL)         | `etalcl`            | 43.47% CV -> 0.17308  | Table 4 Variability section |
 | omega^2 (V2)         | `etalvc`            | 21.23% CV -> 0.04409  | Table 4 Variability section |
@@ -431,7 +431,7 @@ amplified by the corresponding shifts in V_c, V_p, and Q.
 - **Hepatic-impairment effect encoding.** The paper's three-typical-value
   form `CL = theta_g * exp(eta_jCL)` (separate THETAs for healthy / mild /
   moderate) is mathematically equivalent to the model file's log-additive
-  encoding `cl = exp(lcl + e_hepimp_mild_cl * HEPIMP_MILD + e_hepimp_mod_cl *
+  encoding `cl = exp(lcl + cov_hepimp_mild_cl * HEPIMP_MILD + cov_hepimp_mod_cl *
   HEPIMP_MOD + etalcl)`, where the e_ coefficients are the log-ratios of
   the group-specific typical CL relative to the healthy reference. The
   same encoding applies to Q.

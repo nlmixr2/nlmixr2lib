@@ -7,8 +7,8 @@ description: Individual steady-state 24 h area under the plasma concentration-ti
   curve of TOTAL polymyxin B (the sum of polymyxin B1 and B2), used as the time-fixed
   exposure driver of a polymyxin B exposure-nephrotoxicity model.
 example_models: Wang_2023_polymyxinB_aki.R
-notes: 'Reference: enters the logit linearly and uncentred (`logit_ref + e_wbc_logit
-  * WBC + e_auc_logit * AUC_POLYMYXINB`), odds ratio 1.040 per ug*h/mL in Wang 2023.
+notes: 'Reference: enters the logit linearly and uncentred (`logit_ref + cov_wbc_logit
+  * WBC + cov_auc_logit * AUC_POLYMYXINB`), odds ratio 1.040 per ug*h/mL in Wang 2023.
   Observed mean +/- SD 91.9 +/- 30.1 ug*h/mL in 55 critically ill adults on q12h intravenous
   polymyxin B. Specific scope; polymyxin B-specific, spelled out as a member of the
   `AUC_<DRUG>` family (`AUC_FENEBRUTINIB`, `AUC_ACALABRUTINIB`). Record the AUC estimator

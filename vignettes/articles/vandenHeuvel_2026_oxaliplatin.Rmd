@@ -81,7 +81,7 @@ bi-exponentially.
 | `lfdepot` | 0.477 | Table 5 F (RSE 9.9%); code THETA(6) |
 | `lbmax_pb` (fixed) | 0.95 mg/L | Table 5 Bmax 'Fixed'; code THETA(7) |
 | `lkd_pb` (fixed) | 0.0663 mg/L | Code THETA(9); Table 5 prints 0.0633 |
-| `e_alb_bmax_pb` | 0.0798 per g/L | Table 5 AlbBmax (RSE 10.7%); code THETA(8) |
+| `cov_alb_bmax_pb` | 0.0798 per g/L | Table 5 AlbBmax (RSE 10.7%); code THETA(8) |
 | `etalcl`, `etalvc`, covariance | 0.017, 0.283, 0.0693 | Code `$OMEGA BLOCK(2)`; Table 5 CV 13% and 53.2% |
 | `etalka` | 1.32 | Code `$OMEGA`; Table 5 CV 114.9% |
 | `etalfdepot` | 0.0711 | Code `$OMEGA`; Table 5 CV 26.7% |

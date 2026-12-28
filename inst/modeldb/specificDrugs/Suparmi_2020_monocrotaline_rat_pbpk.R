@@ -155,7 +155,7 @@ Suparmi_2020_monocrotaline_rat_pbpk <- function() {
     # All values are literature/in vitro inputs held constant in the PBK model.
     # =========================================================================
     qc_per_kg <- fixed(15) ; label("Cardiac output allometric coefficient (L/h/kg^0.74)") # Table 1 QC; Supplement 1 QC = 15*BW^0.74
-    e_wt_qc <- fixed(0.74) ; label("Allometric exponent on cardiac output (unitless)") # Table 1 QC units L/h/kg^0.74; Supplement 1 BW^0.74
+    cov_wt_qc <- fixed(0.74) ; label("Allometric exponent on cardiac output (unitless)") # Table 1 QC units L/h/kg^0.74; Supplement 1 BW^0.74
 
     # Tissue volume fractions of body weight (Brown et al. 1997).
     # Richly and slowly perfused tissue fractions are derived in model() via
@@ -223,7 +223,7 @@ Suparmi_2020_monocrotaline_rat_pbpk <- function() {
     v_slowly_perfused <- fv_slowly_perfused * WT
     v_blood <- fvol_blood * WT
 
-    qc <- qc_per_kg * WT^e_wt_qc
+    qc <- qc_per_kg * WT^cov_wt_qc
     fq_intestine <- fq_rapidly_perfused_total * fvol_intestine / fvol_rapidly_perfused_total
     fq_liver <- fq_splanchnic_total - fq_intestine
     fq_rapidly_perfused <- fq_rapidly_perfused_total - fq_liver - fq_intestine

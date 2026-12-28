@@ -48,7 +48,7 @@ Jorga_2000_tolcapone_fluctuators <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (200 mg or 400 mg t.i.d. arm; combined with DOSE_400MG = 0 selects the 200 mg reference)",
-      notes = "Paper indicator I_Dose50mg; subject-level (each fluctuator patient was randomized to one of 50/200/400 mg t.i.d.). Multiplicative effect (1 + e_dose_50mg_vc_vp * DOSE_50MG) applied to Vc and to Vp; e_dose_50mg_vc_vp = -0.45 means V is 55% of the 200 mg reference at the 50 mg dose. The dose-dependent V is an empirical finding the authors note is plausibly driven by a few high-V outliers in the small-volume cohort and was NOT confirmed in the nonfluctuator dataset (Jorga 2000 Discussion).",
+      notes = "Paper indicator I_Dose50mg; subject-level (each fluctuator patient was randomized to one of 50/200/400 mg t.i.d.). Multiplicative effect (1 + cov_dose_50mg_vc_vp * DOSE_50MG) applied to Vc and to Vp; cov_dose_50mg_vc_vp = -0.45 means V is 55% of the 200 mg reference at the 50 mg dose. The dose-dependent V is an empirical finding the authors note is plausibly driven by a few high-V outliers in the small-volume cohort and was NOT confirmed in the nonfluctuator dataset (Jorga 2000 Discussion).",
       source_name = "(derived from study-arm dose level)"
     ),
     DOSE_400MG = list(
@@ -56,7 +56,7 @@ Jorga_2000_tolcapone_fluctuators <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (50 mg or 200 mg t.i.d. arm; combined with DOSE_50MG = 0 selects the 200 mg reference)",
-      notes = "Paper indicator I_Dose400mg; subject-level. Multiplicative effect (1 + e_dose_400mg_vc_vp * DOSE_400MG) applied to Vc and to Vp; e_dose_400mg_vc_vp = +0.40 means V is 140% of the 200 mg reference at the 400 mg dose. See DOSE_50MG notes for the empirical caveat.",
+      notes = "Paper indicator I_Dose400mg; subject-level. Multiplicative effect (1 + cov_dose_400mg_vc_vp * DOSE_400MG) applied to Vc and to Vp; cov_dose_400mg_vc_vp = +0.40 means V is 140% of the 200 mg reference at the 400 mg dose. See DOSE_50MG notes for the empirical caveat.",
       source_name = "(derived from study-arm dose level)"
     ),
     FED = list(
@@ -64,7 +64,7 @@ Jorga_2000_tolcapone_fluctuators <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (fasted)",
-      notes = "Paper indicator I_Food. Multiplicative effect (1 + e_food_f * FED) applied on F1; e_food_f = -0.12 corresponds to a ~12% reduction in relative bioavailability in the fed state for the fluctuator cohort (Jorga 2000 Table 3 theta_Food = 0.88; Discussion: 10-15% reduction in fluctuators). Reference fasted F1 fixed at 0.6.",
+      notes = "Paper indicator I_Food. Multiplicative effect (1 + cov_food_f * FED) applied on F1; cov_food_f = -0.12 corresponds to a ~12% reduction in relative bioavailability in the fed state for the fluctuator cohort (Jorga 2000 Table 3 theta_Food = 0.88; Discussion: 10-15% reduction in fluctuators). Reference fasted F1 fixed at 0.6.",
       source_name = "Food"
     )
   )
@@ -108,27 +108,27 @@ Jorga_2000_tolcapone_fluctuators <- function() {
     # dose study (Jorga et al. 1998, Eur J Clin Pharmacol 54:443-447; ref [22]).
     lfdepot  <- fixed(log(0.6)); label("Fasted absolute bioavailability (fraction)")     # Methods: F1 fixed to 0.6 [ref 22]
 
-    # Covariate effects on CL: power-form (LBM/55)^e_lbm_cl and (TPRO/72)^e_tpro_cl
-    e_lbm_cl    <-  0.73; label("LBM power exponent on CL (unitless)")              # Table 3 (theta_LBW(CL) = 0.73)
-    e_tpro_cl   <- -0.81; label("Total serum protein power exponent on CL (unitless)")   # Table 3 (theta_Protein(CL) = -0.81)
+    # Covariate effects on CL: power-form (LBM/55)^cov_lbm_cl and (TPRO/72)^cov_tpro_cl
+    cov_lbm_cl    <-  0.73; label("LBM power exponent on CL (unitless)")              # Table 3 (theta_LBW(CL) = 0.73)
+    cov_tpro_cl   <- -0.81; label("Total serum protein power exponent on CL (unitless)")   # Table 3 (theta_Protein(CL) = -0.81)
 
-    # Covariate effects on Vc: power-form (LBM/55)^e_lbm_vc, plus dose-group multipliers
-    e_lbm_vc    <-  0.65; label("LBM power exponent on Vc (unitless)")              # Table 3 (theta_LBW(Vc) = 0.65)
+    # Covariate effects on Vc: power-form (LBM/55)^cov_lbm_vc, plus dose-group multipliers
+    cov_lbm_vc    <-  0.65; label("LBM power exponent on Vc (unitless)")              # Table 3 (theta_LBW(Vc) = 0.65)
 
-    # Covariate effects on Vp: power-form (ALB/44)^e_alb_vp, plus dose-group multipliers
-    e_alb_vp    <-  2.82; label("Albumin power exponent on Vp (unitless)")          # Table 3 (theta_Albumin(Vp) = 2.82)
+    # Covariate effects on Vp: power-form (ALB/44)^cov_alb_vp, plus dose-group multipliers
+    cov_alb_vp    <-  2.82; label("Albumin power exponent on Vp (unitless)")          # Table 3 (theta_Albumin(Vp) = 2.82)
 
     # Dose-group multiplicative effects on Vc and Vp (shared; paper estimates a
     # single theta_Dose50mg(V) and theta_Dose400mg(V) applied identically to Vc
-    # and Vp). Encoding (1 + e_dose_NNN_vc_vp * DOSE_NNN_MG): paper theta = 0.55
+    # and Vp). Encoding (1 + cov_dose_NNN_vc_vp * DOSE_NNN_MG): paper theta = 0.55
     # for 50 mg group -> e = -0.45 (V is 55% of 200 mg reference); paper theta
     # = 1.40 for 400 mg group -> e = +0.40 (V is 140% of 200 mg reference).
-    e_dose_50mg_vc_vp  <- -0.45; label("Relative change in Vc and Vp for the 50 mg dose group vs 200 mg reference (fraction)")   # Table 3 (theta_Dose50mg(V) = 0.55 -> 0.55 - 1)
-    e_dose_400mg_vc_vp <-  0.40; label("Relative change in Vc and Vp for the 400 mg dose group vs 200 mg reference (fraction)")  # Table 3 (theta_Dose400mg(V) = 1.40 -> 1.40 - 1)
+    cov_dose_50mg_vc_vp  <- -0.45; label("Relative change in Vc and Vp for the 50 mg dose group vs 200 mg reference (fraction)")   # Table 3 (theta_Dose50mg(V) = 0.55 -> 0.55 - 1)
+    cov_dose_400mg_vc_vp <-  0.40; label("Relative change in Vc and Vp for the 400 mg dose group vs 200 mg reference (fraction)")  # Table 3 (theta_Dose400mg(V) = 1.40 -> 1.40 - 1)
 
-    # Food effect on F1: (1 + e_food_f * FED) multiplier on fasted F1 = 0.6.
-    # Paper theta_Food = 0.88 -> e_food_f = -0.12.
-    e_food_f    <- -0.12; label("Relative change in F1 for fed vs fasted dosing (fraction)")  # Table 3 (theta_Food(F) = 0.88 -> 0.88 - 1)
+    # Food effect on F1: (1 + cov_food_f * FED) multiplier on fasted F1 = 0.6.
+    # Paper theta_Food = 0.88 -> cov_food_f = -0.12.
+    cov_food_f    <- -0.12; label("Relative change in F1 for fed vs fasted dosing (fraction)")  # Table 3 (theta_Food(F) = 0.88 -> 0.88 - 1)
 
     # Inter-individual variability (paper reports omega^2 on the log-normal
     # internal scale; sqrt(exp(omega^2) - 1) reproduces the parenthetical CV%).
@@ -152,16 +152,16 @@ Jorga_2000_tolcapone_fluctuators <- function() {
     # Individual PK parameters with covariate effects.
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) *
-          (LBM  / 55)^e_lbm_cl *
-          (TPRO / 72)^e_tpro_cl
+          (LBM  / 55)^cov_lbm_cl *
+          (TPRO / 72)^cov_tpro_cl
     vc <- exp(lvc + etalvc) *
-          (LBM  / 55)^e_lbm_vc *
-          (1 + e_dose_50mg_vc_vp  * DOSE_50MG) *
-          (1 + e_dose_400mg_vc_vp * DOSE_400MG)
+          (LBM  / 55)^cov_lbm_vc *
+          (1 + cov_dose_50mg_vc_vp  * DOSE_50MG) *
+          (1 + cov_dose_400mg_vc_vp * DOSE_400MG)
     vp <- exp(lvp + etalvp) *
-          (ALB  / 44)^e_alb_vp *
-          (1 + e_dose_50mg_vc_vp  * DOSE_50MG) *
-          (1 + e_dose_400mg_vc_vp * DOSE_400MG)
+          (ALB  / 44)^cov_alb_vp *
+          (1 + cov_dose_50mg_vc_vp  * DOSE_50MG) *
+          (1 + cov_dose_400mg_vc_vp * DOSE_400MG)
     q  <- exp(lq)
 
     kel <- cl / vc
@@ -178,7 +178,7 @@ Jorga_2000_tolcapone_fluctuators <- function() {
 
     # Fasted bioavailability with multiplicative food effect; applied to the
     # depot compartment (oral dosing).
-    f(depot) <- exp(lfdepot) * (1 + e_food_f * FED)
+    f(depot) <- exp(lfdepot) * (1 + cov_food_f * FED)
 
     Cc <- central / vc
     Cc ~ prop(propSd)

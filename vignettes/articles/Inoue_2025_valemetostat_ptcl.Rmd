@@ -1151,7 +1151,7 @@ tibble::tibble(
   `CL/F ~ AAG` and `F1 ~ AAG` as separate rows with the identical estimate
   (0.336) and the identical RSE (18.6%), and the Results text says AAG was
   included "by estimating a common effect on both CL/F and F1". It is encoded
-  as a single `e_aag_cl` parameter used in both places. The `CL/F ~ AAG` row is
+  as a single `cov_aag_cl` parameter used in both places. The `CL/F ~ AAG` row is
   additionally printed with an asymmetric 95% CI (`-0.165-0.567`) while the
   `F1 ~ AAG` row prints `0.165-0.567`; the two rows describe one parameter, and
   the point estimate used here is unaffected either way.

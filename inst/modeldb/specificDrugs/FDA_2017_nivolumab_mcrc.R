@@ -116,29 +116,29 @@ FDA_2017_nivolumab_mcrc <- function() {
     # Covariate effects on baseline CL: power form for continuous covariates,
     # exponential form for categorical covariates (Figure 3 percentages
     # reproduce exp(theta) and (P95 / reference)^theta).
-    e_wt_cl <- 0.561
+    cov_wt_cl <- 0.561
     label("Power exponent of baseline body weight on CL (unitless)") # Table 2: CL_BBWT theta7 = 0.561 (RSE 11.6%)
-    e_crcl_cl <- 0.157
+    cov_crcl_cl <- 0.157
     label("Power exponent of baseline eGFR on CL (unitless)") # Table 2: CL_BGFR theta9 = 0.157 (RSE 32.4%)
-    e_sexf_cl <- -0.154
+    cov_sexf_cl <- -0.154
     label("Exponential coefficient of female sex on CL (unitless)") # Table 2: CL_SEX theta12 = -0.154 (RSE 21.2%)
-    e_ecog_ge1_cl <- 0.117
+    cov_ecog_ge1_cl <- 0.117
     label("Exponential coefficient of ECOG PS > 0 on CL (unitless)") # Table 2: CL_PS theta13 = 0.117 (RSE 24.8%)
-    e_race_black_cl <- 0.00409
+    cov_race_black_cl <- 0.00409
     label("Exponential coefficient of African American race on CL (unitless)") # Table 2: CL_RAAA theta19 = 0.00409 (RSE 1.19E+03%)
-    e_race_asian_cl <- -0.127
+    cov_race_asian_cl <- -0.127
     label("Exponential coefficient of Asian race on CL (unitless)") # Table 2: CL_RAAS theta20 = -0.127 (RSE 62.0%)
-    e_tumtp_crc_cl <- 0.0342
+    cov_tumtp_crc_cl <- 0.0342
     label("Exponential coefficient of CRC tumor type on CL, versus NSCLC 2L+ (unitless)") # Table 2: CL_CRC theta22 = 0.0342 (RSE 180%)
-    e_tumtp_glio_cl <- -0.598
+    cov_tumtp_glio_cl <- -0.598
     label("Exponential coefficient of GBM tumor type on CL, versus NSCLC 2L+ (unitless)") # Table 2: CL_GBM theta23 = -0.598 (RSE 8.38%)
-    e_tumtp_other_cl <- 0.0669
+    cov_tumtp_other_cl <- 0.0669
     label("Exponential coefficient of other tumor types on CL, versus NSCLC 2L+ (unitless)") # Table 2: CL_OTH theta24 = 0.0669 (RSE 68.0%)
 
     # Covariate effects on VC.
-    e_wt_vc <- 0.758
+    cov_wt_vc <- 0.758
     label("Power exponent of baseline body weight on VC (unitless)") # Table 2: VC_BBWT theta14 = 0.758 (RSE 7.18%)
-    e_sexf_vc <- -0.129
+    cov_sexf_vc <- -0.129
     label("Exponential coefficient of female sex on VC (unitless)") # Table 2: VC_SEX theta15 = -0.129 (RSE 23.0%)
 
     # Time-varying CL: sigmoid Emax in time since first dose on log CL. The
@@ -150,9 +150,9 @@ FDA_2017_nivolumab_mcrc <- function() {
     label("Time to half-maximal change in CL (h)") # Table 2: CL_T50 theta17 = 1.50E+03 h (RSE 16.4%)
     cl_time_hill <- 1.96
     label("Hill coefficient of the time-varying CL (unitless)") # Table 2: CL_HILL theta18 = 1.96 (RSE 31.3%)
-    e_tumtp_crc_cl_time_max <- 0.164
+    cov_tumtp_crc_cl_time_max <- 0.164
     label("Exponential coefficient of CRC tumor type on CL_EMAX (unitless)") # Table 2: EMAX_CRC theta27 = 0.164 (RSE 151%)
-    e_tumtp_glio_cl_time_max <- -1.39
+    cov_tumtp_glio_cl_time_max <- -1.39
     label("Exponential coefficient of GBM tumor type on CL_EMAX (unitless)") # Table 2: EMAX_GBM theta28 = -1.39 (RSE 62.2%)
 
     # Inter-individual variability: Table 2 prints variance (SD) on the
@@ -173,19 +173,19 @@ FDA_2017_nivolumab_mcrc <- function() {
   model({
     # Individual baseline PK parameters (at the first dose)
     cl_base <- exp(lcl + etalcl) *
-      (WT / 80)^e_wt_cl *
-      (CRCL / 90)^e_crcl_cl *
-      exp(e_sexf_cl * SEXF) *
-      exp(e_ecog_ge1_cl * ECOG_GE1) *
-      exp(e_race_black_cl * RACE_BLACK) *
-      exp(e_race_asian_cl * RACE_ASIAN) *
-      exp(e_tumtp_crc_cl * TUMTP_CRC) *
-      exp(e_tumtp_glio_cl * TUMTP_GLIO) *
-      exp(e_tumtp_other_cl * TUMTP_OTHER)
+      (WT / 80)^cov_wt_cl *
+      (CRCL / 90)^cov_crcl_cl *
+      exp(cov_sexf_cl * SEXF) *
+      exp(cov_ecog_ge1_cl * ECOG_GE1) *
+      exp(cov_race_black_cl * RACE_BLACK) *
+      exp(cov_race_asian_cl * RACE_ASIAN) *
+      exp(cov_tumtp_crc_cl * TUMTP_CRC) *
+      exp(cov_tumtp_glio_cl * TUMTP_GLIO) *
+      exp(cov_tumtp_other_cl * TUMTP_OTHER)
 
     vc <- exp(lvc + etalvc) *
-      (WT / 80)^e_wt_vc *
-      exp(e_sexf_vc * SEXF)
+      (WT / 80)^cov_wt_vc *
+      exp(cov_sexf_vc * SEXF)
 
     q <- exp(lq)
     vp <- exp(lvp + etalvp)
@@ -197,7 +197,7 @@ FDA_2017_nivolumab_mcrc <- function() {
     # exp(-1.39).
     cl_t50 <- exp(lcl_t50)
     cl_time_max_i <- (cl_time_max + etacl_time_max) *
-      exp(e_tumtp_crc_cl_time_max * TUMTP_CRC + e_tumtp_glio_cl_time_max * TUMTP_GLIO)
+      exp(cov_tumtp_crc_cl_time_max * TUMTP_CRC + cov_tumtp_glio_cl_time_max * TUMTP_GLIO)
     cl <- cl_base * exp(cl_time_max_i * t^cl_time_hill / (cl_t50^cl_time_hill + t^cl_time_hill))
 
     kel <- cl / vc

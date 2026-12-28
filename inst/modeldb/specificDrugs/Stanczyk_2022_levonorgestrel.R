@@ -37,8 +37,8 @@ Stanczyk_2022_levonorgestrel <- function() {
     lka <- log(0.0281); label("First-order absorption rate constant from the depot Ka (1/h)") # Stanczyk 2022 S2 Table: Ka = 0.0281 1/h (CV 31.2%)
     lcl <- log(2.46); label("Apparent clearance CL for patches 1 and 2 (L/h)") # Stanczyk 2022 S2 Table: Clearance = 2.46 L/h (CV 10.9%)
     lvc <- log(163); label("Apparent central volume of distribution V for patches 1 and 2 (L)") # Stanczyk 2022 S2 Table: Volume = 163 L (CV 15.0%)
-    e_cycle3_cl <- 0.87; label("Multiplier on CL from the third consecutive patch onwards (unitless)") # Stanczyk 2022 S2 Table: Week 3 effect on clearance = 87.0 (CV 46.7%); read as CL_week3 = 0.870 * CL, see vignette
-    e_cycle3_vc <- 0.85; label("Multiplier on V from the third consecutive patch onwards (unitless)") # Stanczyk 2022 S2 Table: Week 3 effect on volume = 85.0 (CV 57.0%); read as V_week3 = 0.850 * V, see vignette
+    cov_cycle3_cl <- 0.87; label("Multiplier on CL from the third consecutive patch onwards (unitless)") # Stanczyk 2022 S2 Table: Week 3 effect on clearance = 87.0 (CV 46.7%); read as CL_week3 = 0.870 * CL, see vignette
+    cov_cycle3_vc <- 0.85; label("Multiplier on V from the third consecutive patch onwards (unitless)") # Stanczyk 2022 S2 Table: Week 3 effect on volume = 85.0 (CV 57.0%); read as V_week3 = 0.850 * V, see vignette
     lfrel <- log(0.378); label("Fraction of the bioavailable dose routed to the first-order depot; Frel (fraction)") # Stanczyk 2022 S2 Table: relative bioavailability for first-order absorption Frel = 37.8 (CV 23.2%)
     lfdepot <- fixed(log(0.27)); label("Overall bioavailability F of the patch LNG content (fraction)") # Stanczyk 2022 S2 Table: Overall bioavailability F = 27.0, fixed; Methods 'LNG popPK model'
     ld1 <- log(0.5); label("Duration of the zero-order infusion into the depot D1 (h)") # NOT PRINTED: Methods 'LNG popPK model' says this duration was estimated but S2 Table omits it; back-solved by the maintainers from the S4 Table week-1 6-h and 12-h means and medians (least squares over 0.1-2 h, optimum 0.5 h); see vignette
@@ -60,8 +60,8 @@ Stanczyk_2022_levonorgestrel <- function() {
     cycle3 <- (CYCLE >= 3)
 
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * e_cycle3_cl^cycle3
-    vc <- exp(lvc + etalvc) * e_cycle3_vc^cycle3
+    cl <- exp(lcl + etalcl) * cov_cycle3_cl^cycle3
+    vc <- exp(lvc + etalvc) * cov_cycle3_vc^cycle3
     frel <- exp(lfrel + etalfrel)
     fbio <- exp(lfdepot)
     d1 <- exp(ld1)

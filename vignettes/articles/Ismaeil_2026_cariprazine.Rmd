@@ -123,20 +123,20 @@ white_male <- function(WT) {
 |-----------|-------|-----------------|
 | `ld1` (DUR), `lka` (Ka) | log(2.57 h), log(0.352 1/h), fixed | Table 3 |
 | `lcl` (CL/F) | log(21.5 L/h), fixed | Table 3 |
-| `e_wt_cl` | 0.0977 | Table 3 'Power of CL/F for weight' |
-| `e_black_cl`, `e_asian_cl`, `e_japanese_cl` | -0.0907, -0.178, -0.111, fixed | Table 3 |
-| `lvc` (Vc/F), `e_fd_vc` | log(266 L), 2.84, fixed | Table 3 |
-| `e_wt_vc` | 0.998 | Table 3 'Power of Vc/F for weight' |
-| `lq` (Q3/F), `e_fd_q` | log(0.431 L/h), 39.4, fixed | Table 3 |
-| `lvp` (Vp1/F), `e_fd_vp` | log(149 L), 2.61, fixed | Table 3 |
+| `cov_wt_cl` | 0.0977 | Table 3 'Power of CL/F for weight' |
+| `cov_black_cl`, `cov_asian_cl`, `cov_japanese_cl` | -0.0907, -0.178, -0.111, fixed | Table 3 |
+| `lvc` (Vc/F), `cov_fd_vc` | log(266 L), 2.84, fixed | Table 3 |
+| `cov_wt_vc` | 0.998 | Table 3 'Power of Vc/F for weight' |
+| `lq` (Q3/F), `cov_fd_q` | log(0.431 L/h), 39.4, fixed | Table 3 |
+| `lvp` (Vp1/F), `cov_fd_vp` | log(149 L), 2.61, fixed | Table 3 |
 | `lq2` (Q4/F), `lvp2` (Vp2/F) | log(100 L/h), log(501 L), fixed | Table 3 |
-| `lcl_dcar`, `e_black_cl_dcar`, `e_asian_cl_dcar`, `e_japanese_cl_dcar`, `e_sexf_cl_dcar` | log(77.3 L/h), 0.249, -0.0861, -0.145, -0.160, fixed | Table 4 |
-| `e_wt_cl_dcar`, `e_wt_vc_dcar` | 0.0697, 0.284 | Table 4 'Power of CL/F / Vc/F for weight' |
-| `lvc_dcar`, `e_fd_vc_dcar` | log(128 L), 1.27, fixed | Table 4 |
-| `lq_dcar`, `lvp_dcar`, `e_fd_vp_dcar` | log(78.5 L/h), log(347 L), 0.535, fixed | Table 4 |
-| `lcl_ddcar`, `e_black_cl_ddcar`, `e_asian_cl_ddcar`, `e_japanese_cl_ddcar` | log(9.24 L/h), 0.547, -0.194, -0.156, fixed | Table 5 |
-| `e_wt_cl_ddcar`, `e_wt_vc_ddcar` | 0.511, 0.244 | Table 5 'Power of CL/F / Vc/F for weight' |
-| `lvc_ddcar`, `e_black_vc_ddcar`, `e_asian_vc_ddcar`, `e_japanese_vc_ddcar` | log(1310 L), 0.676, -0.240, 0.0888, fixed | Table 5 |
+| `lcl_dcar`, `cov_black_cl_dcar`, `cov_asian_cl_dcar`, `cov_japanese_cl_dcar`, `cov_sexf_cl_dcar` | log(77.3 L/h), 0.249, -0.0861, -0.145, -0.160, fixed | Table 4 |
+| `cov_wt_cl_dcar`, `cov_wt_vc_dcar` | 0.0697, 0.284 | Table 4 'Power of CL/F / Vc/F for weight' |
+| `lvc_dcar`, `cov_fd_vc_dcar` | log(128 L), 1.27, fixed | Table 4 |
+| `lq_dcar`, `lvp_dcar`, `cov_fd_vp_dcar` | log(78.5 L/h), log(347 L), 0.535, fixed | Table 4 |
+| `lcl_ddcar`, `cov_black_cl_ddcar`, `cov_asian_cl_ddcar`, `cov_japanese_cl_ddcar` | log(9.24 L/h), 0.547, -0.194, -0.156, fixed | Table 5 |
+| `cov_wt_cl_ddcar`, `cov_wt_vc_ddcar` | 0.511, 0.244 | Table 5 'Power of CL/F / Vc/F for weight' |
+| `lvc_ddcar`, `cov_black_vc_ddcar`, `cov_asian_vc_ddcar`, `cov_japanese_vc_ddcar` | log(1310 L), 0.676, -0.240, 0.0888, fixed | Table 5 |
 | `lq_ddcar`, `lvp_ddcar`, `lktr` | log(0.386 L/h), log(258 L), log(0.0269 1/h), fixed | Table 5 |
 | `etalcl`, `etalvc`, `etalka` | 0.0608, 1.47, 0.906 | Table 3 IIV (25.0%, 184%, 121% CV) |
 | `etalcl_dcar`, `etalvc_dcar` | 0.105, 1.56 | Table 4 IIV (33.2%, 194% CV) |

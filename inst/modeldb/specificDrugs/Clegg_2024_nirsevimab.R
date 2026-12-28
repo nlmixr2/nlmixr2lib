@@ -93,8 +93,8 @@ Clegg_2024_nirsevimab <- function() {
     lfdepot  <- log(0.839);   label("Intramuscular bioavailability (fraction)")
 
     # Allometric exponents (shared between CL+Q and Vc+Vp)
-    e_wt_cl_q  <- 0.589; label("Shared allometric exponent on CL and Q (unitless)")
-    e_wt_vc_vp <- 0.84;  label("Shared allometric exponent on Vc and Vp (unitless)")
+    cov_wt_cl_q  <- 0.589; label("Shared allometric exponent on CL and Q (unitless)")
+    cov_wt_vc_vp <- 0.84;  label("Shared allometric exponent on Vc and Vp (unitless)")
 
     # Maturation parameters for CL (asymptotic function centered at term birth: PAGE = 40/4.35 months)
     beta_cl <- 0.364; label("Fraction of mature CL at birth for a term infant; GA 40 weeks (unitless)")
@@ -102,16 +102,16 @@ Clegg_2024_nirsevimab <- function() {
 
     # Race effects on CL
     # Reference group: White or Native Hawaiian/Pacific Islander
-    e_black_oth_cl         <-  0.132;   label("Race effect on CL: Black/African American or Other vs reference (fraction)")
-    e_asian_amind_multi_cl <- -0.0894;  label("Race effect on CL: Asian, American Indian/Alaskan Native, or Multiple vs reference (fraction)")
+    cov_black_oth_cl         <-  0.132;   label("Race effect on CL: Black/African American or Other vs reference (fraction)")
+    cov_asian_amind_multi_cl <- -0.0894;  label("Race effect on CL: Asian, American Indian/Alaskan Native, or Multiple vs reference (fraction)")
 
     # Race effect on Vc
     # Reference group: White, Black/AA, Native Hawaiian/Pacific Islander, or Other
-    e_asian_amind_multi_vc <- -0.226; label("Race effect on Vc: Asian, American Indian/Alaskan Native, or Multiple vs reference (fraction)")
+    cov_asian_amind_multi_vc <- -0.226; label("Race effect on Vc: Asian, American Indian/Alaskan Native, or Multiple vs reference (fraction)")
 
     # Season and ADA effects on CL
-    e_season2_cl <- -0.122; label("Season 2 effect on CL (fraction)")
-    e_ada_cl     <-  0.124; label("Antidrug antibody (ADA) positive effect on CL (fraction)")
+    cov_season2_cl <- -0.122; label("Season 2 effect on CL (fraction)")
+    cov_ada_cl     <-  0.124; label("Antidrug antibody (ADA) positive effect on CL (fraction)")
 
     # IIV: omega^2 = log(CV^2 + 1); CL and V2 are correlated (r = 0.785)
     etalcl + etalvc ~ c(0.06543,
@@ -127,19 +127,19 @@ Clegg_2024_nirsevimab <- function() {
     maturation_cl <- 1 - (1 - beta_cl) * exp(-page_centered * log(2) / t50_cl)
 
     # Race effects on CL and Vc (multiplicative; reference groups above)
-    race_cl <- 1 + e_black_oth_cl * RACE_BLACK_OTH + e_asian_amind_multi_cl * RACE_ASIAN_AMIND_MULTI
-    race_vc <- 1 + e_asian_amind_multi_vc * RACE_ASIAN_AMIND_MULTI
+    race_cl <- 1 + cov_black_oth_cl * RACE_BLACK_OTH + cov_asian_amind_multi_cl * RACE_ASIAN_AMIND_MULTI
+    race_vc <- 1 + cov_asian_amind_multi_vc * RACE_ASIAN_AMIND_MULTI
 
     # Season and ADA effects on CL
-    season_cl <- 1 + e_season2_cl * SEASON2
-    ada_cl    <- 1 + e_ada_cl * ADA_POS
+    season_cl <- 1 + cov_season2_cl * SEASON2
+    ada_cl    <- 1 + cov_ada_cl * ADA_POS
 
     # PK parameters with allometric weight scaling (reference 70 kg)
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q  * maturation_cl * race_cl * season_cl * ada_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp * race_vc
-    vp <- exp(lvp)          * (WT / 70)^e_wt_vc_vp
-    q  <- exp(lq)           * (WT / 70)^e_wt_cl_q
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q  * maturation_cl * race_cl * season_cl * ada_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp * race_vc
+    vp <- exp(lvp)          * (WT / 70)^cov_wt_vc_vp
+    q  <- exp(lq)           * (WT / 70)^cov_wt_cl_q
 
     kel <- cl / vc
     k12 <- q  / vc

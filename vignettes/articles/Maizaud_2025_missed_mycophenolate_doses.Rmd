@@ -100,8 +100,8 @@ the corresponding `mrgsolve` blocks of the Maizaud 2025 S1 File.
 | `lvc` | log(25) L | S1 `[PARAM]` `TVVC`; Table 1 `V1/F=25 L` |
 | `lq` | log(36.7) L/h | S1 `[PARAM]` `TVQ`; Table 1 `Q/F=36.7 L/h` |
 | `lvp` | log(607) L | S1 `[PARAM]` `TVVP`; Table 1 `V2/F=607 L` |
-| `e_acmpag_cc_cl` | -0.09 | S1 `[PARAM]` `B1` |
-| `e_auc_mpag_mpa_cl` | 0.68 | S1 `[PARAM]` `B2` |
+| `cov_acmpag_cc_cl` | -0.09 | S1 `[PARAM]` `B1` |
+| `cov_auc_mpag_mpa_cl` | 0.68 | S1 `[PARAM]` `B2` |
 | `etaltlag` / `etalka` / `etalcl` | 1.16 / 0.98 / 0.05 | S1 `[OMEGA]` (variances); Table 1 omega 1.08 / 0.99 / 0.23 (SDs) |
 | `etalvc` / `etalq` / `etalvp` | 0.03 / 0.07 / 1.16 | S1 `[OMEGA]` (variances); Table 1 omega 0.18 / 0.27 / 1.08 (SDs) |
 | `propSd` / `addSd` | 0.32 / 0.08 mg/L | Table 1 `Original proportional error`, `Original additive error` |
@@ -118,10 +118,10 @@ the corresponding `mrgsolve` blocks of the Maizaud 2025 S1 File.
 | `lvc` | log(91) L | van Hest **equation 6** `V1 = 91 * ...`; Table II `V1 91 (7.2)` |
 | `lq` | log(35) L/h | van Hest Table II `Q 35 (5.3)`; S1 `[PARAM]` `TVQ` |
 | `lvp` | log(237) L | van Hest Table II `V2 237 (10)`; S1 `[PARAM]` `TVVP` |
-| `e_crcl_cl` / `e_alb_cl` | -0.12 / -1.07 | van Hest Table II `CL theta CLCR`, `CL theta Alb`; equation 7 |
-| `e_conmed_csa_dose_cl` | 0.31 | van Hest Table II `CL theta ciclosporin dose`; equation 7 |
-| `e_sexf_cl` | 1.11, applied as `^(1 - SEXF)` | van Hest Table II `CL theta gender`; equation 7's `1.11^gender` with **gender = 1 in males** (equation 4) |
-| `e_crcl_vc` / `e_alb_vc` | -0.62 / -1.13 | van Hest Table II `V1 theta CLCR`, `V1 theta Alb`; equation 6 |
+| `cov_crcl_cl` / `cov_alb_cl` | -0.12 / -1.07 | van Hest Table II `CL theta CLCR`, `CL theta Alb`; equation 7 |
+| `cov_conmed_csa_dose_cl` | 0.31 | van Hest Table II `CL theta ciclosporin dose`; equation 7 |
+| `cov_sexf_cl` | 1.11, applied as `^(1 - SEXF)` | van Hest Table II `CL theta gender`; equation 7's `1.11^gender` with **gender = 1 in males** (equation 4) |
+| `cov_crcl_vc` / `cov_alb_vc` | -0.62 / -1.13 | van Hest Table II `V1 theta CLCR`, `V1 theta Alb`; equation 6 |
 | `etalka` / `etalcl` / `etalvc` / `etalvp` | 0.802 / 0.091 / 0.602 / 0.712 | S1 `[OMEGA]` (variances); Table 1 omega 0.89 / 0.30 / 0.77 / 0.84 (SDs) |
 | `etaiov_ka_*` / `etaiov_vc_*` / `etaiov_cl_*` | 0.8525 / 0.2476 / 0.0392 | van Hest Table II **final** model `kappa Ka 116`, `kappa V1 53`, `kappa CL 20` as `log(1 + CV^2)`; S1 `[OMEGA]` and Table 1 instead carry the structural column, 0.86 / 0.384 / 0.084 (see below and [Errata](#errata)) |
 | `expSd` | 0.45 (log scale) | van Hest Table II `Additive error (sigma) 0.45 (2.3)` on the **log-transformed** data of equation 3 |
@@ -842,7 +842,7 @@ equation 7, it appears that males have an 11% higher MPA clearance than
 females." Table II's `CL theta gender` is 1.11 (CV 4.3%). The S1 File codes its
 column the other way round ("Gender: 0 = male, 1 = female") and applies
 `pow(thetaGender, Gender)`, which gave the 11% to women. The model now applies
-`e_sexf_cl^(1 - SEXF)`, so `lcl = log(32.5)` is the reference **woman**'s CL/F
+`cov_sexf_cl^(1 - SEXF)`, so `lcl = log(32.5)` is the reference **woman**'s CL/F
 and men clear 11% faster.
 
 **2. MMF doses are converted to MPA before they enter the model.** "Because

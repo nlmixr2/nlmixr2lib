@@ -44,7 +44,7 @@ Passey_2023_tisotumabVedotin_neuropathy_grade2_adc_cavg <- function() {
 
   ini({
     logit_ref <- -1.848; label("Logit of the probability of grade 2+ peripheral neuropathy at CAV = 0 ug/mL (unitless)") # digitised from Figure S1Ec (fitted curve, slope fixed at the printed value; not printed)
-    e_cav_logit <- 0.231; label("Log-odds of grade 2+ peripheral neuropathy per ug/mL increase in ADC CavgLast (1/(ug/mL))") # Passey 2023 Table 1, 'grade 2+ peripheral neuropathy' base model: coefficient 0.231 (SE 0.265, p = 0.383); full covariate model -0.174 (SE 0.300, p = 0.562) not packaged
+    cov_cav_logit <- 0.231; label("Log-odds of grade 2+ peripheral neuropathy per ug/mL increase in ADC CavgLast (1/(ug/mL))") # Passey 2023 Table 1, 'grade 2+ peripheral neuropathy' base model: coefficient 0.231 (SE 0.265, p = 0.383); full covariate model -0.174 (SE 0.300, p = 0.562) not packaged
 
     # The source is a Bernoulli-likelihood logistic regression with no
     # random effect and no residual error; the placeholder below exists only
@@ -55,7 +55,7 @@ Passey_2023_tisotumabVedotin_neuropathy_grade2_adc_cavg <- function() {
   model({
     # Linear predictor, linear and uncentred in the exposure metric
     # (Passey 2023 supplementary code: glm(y ~ x, family = binomial)).
-    logit_peripheral_neuropathy_grade2 <- logit_ref + e_cav_logit * CAV
+    logit_peripheral_neuropathy_grade2 <- logit_ref + cov_cav_logit * CAV
     prob_peripheral_neuropathy_grade2 <- expit(logit_peripheral_neuropathy_grade2)
     prob_peripheral_neuropathy_grade2 ~ add(addSd_prob_peripheral_neuropathy_grade2)
   })

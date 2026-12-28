@@ -28,7 +28,7 @@ Du_2019_magnesiumSulfate <- function() {
       units = "mg/dL",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power effect on CL only, encoded as (CREAT/0.8)^e_creat_cl with e_creat_cl = -0.731 from Du 2019 Table 3 ('Serum creatinine exponent for CL, theta'). The 0.8 mg/dL reference is printed verbatim in the final-model equation as the denominator '0.8 mg/dL' and is the cohort median (Table 2 mean 0.82 +/- 0.29 mg/dL, range 0.4-2.1). The negative exponent gives the conventional renal direction: higher serum creatinine lowers magnesium clearance. Du 2019 Methods state that the last observation was carried forward to impute missing serum creatinine during treatment, and that a missing baseline value was filled by carrying the first post-dose value backward.",
+      notes = "Power effect on CL only, encoded as (CREAT/0.8)^cov_creat_cl with cov_creat_cl = -0.731 from Du 2019 Table 3 ('Serum creatinine exponent for CL, theta'). The 0.8 mg/dL reference is printed verbatim in the final-model equation as the denominator '0.8 mg/dL' and is the cohort median (Table 2 mean 0.82 +/- 0.29 mg/dL, range 0.4-2.1). The negative exponent gives the conventional renal direction: higher serum creatinine lowers magnesium clearance. Du 2019 Methods state that the last observation was carried forward to impute missing serum creatinine during treatment, and that a missing baseline value was filled by carrying the first post-dose value backward.",
       source_name = "Cr"
     ),
     PREG = list(
@@ -121,13 +121,13 @@ Du_2019_magnesiumSulfate <- function() {
     # The two weight exponents are single values shared across two disposition
     # parameters each, exactly as Table 3 reports them ('WT exponent for CL and
     # Q', 'WT exponent for Vc and Vp'), so they take the shared-exponent
-    # e_<cov>_<param1>_<param2> form. Both were fixed to allometric theory
+    # cov_<cov>_<param1>_<param2> form. Both were fixed to allometric theory
     # rather than estimated (Covariate Analysis: 'Allometric scaling factors
     # for body weight were fixed to values of 0.75 and 1 for CL and volume of
     # distribution (Vd), respectively').
-    e_creat_cl <- -0.731; label("Power exponent of (CREAT/0.8) on CL (unitless)") # Du 2019 Table 3, serum creatinine exponent for CL, 14.2% RSE
-    e_wt_cl_q <- fixed(0.75); label("Allometric power exponent of (WT/85) on CL and Q (unitless)") # Du 2019 Table 3, WT exponent for CL and Q
-    e_wt_vc_vp <- fixed(1.0); label("Allometric power exponent of (WT/85) on Vc and Vp (unitless)") # Du 2019 Table 3, WT exponent for Vc and Vp
+    cov_creat_cl <- -0.731; label("Power exponent of (CREAT/0.8) on CL (unitless)") # Du 2019 Table 3, serum creatinine exponent for CL, 14.2% RSE
+    cov_wt_cl_q <- fixed(0.75); label("Allometric power exponent of (WT/85) on CL and Q (unitless)") # Du 2019 Table 3, WT exponent for CL and Q
+    cov_wt_vc_vp <- fixed(1.0); label("Allometric power exponent of (WT/85) on Vc and Vp (unitless)") # Du 2019 Table 3, WT exponent for Vc and Vp
 
     # Random effects from Du 2019 Table 3. The table reports each as a VARIANCE
     # on the log scale with the %CV in parentheses; the Methods define
@@ -169,11 +169,11 @@ Du_2019_magnesiumSulfate <- function() {
     # enters ONLY as the switch on the IOV eta -- Du 2019 estimates no
     # antepartum fixed effect.
     cl <- exp(lcl + etalcl + PREG * etaiov_cl_1) *
-      (CREAT / 0.8)^e_creat_cl *
-      (WT / 85)^e_wt_cl_q
-    vc <- exp(lvc + etalvc) * (WT / 85)^e_wt_vc_vp
-    q <- exp(lq) * (WT / 85)^e_wt_cl_q
-    vp <- exp(lvp) * (WT / 85)^e_wt_vc_vp
+      (CREAT / 0.8)^cov_creat_cl *
+      (WT / 85)^cov_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 85)^cov_wt_vc_vp
+    q <- exp(lq) * (WT / 85)^cov_wt_cl_q
+    vp <- exp(lvp) * (WT / 85)^cov_wt_vc_vp
     ka <- exp(lka)
 
     kel <- cl / vc

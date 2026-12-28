@@ -227,19 +227,19 @@ Yu_2024_ulcerativeColitis_clinresp_mbma <- function() {
     # ========================================================================
 
     # ---- Covariate effects ---------------------------------------------------
-    e_prior_tnf_pct_pbo <- -2.90e-3
+    cov_prior_tnf_pct_pbo <- -2.90e-3
     label("Additive effect of prior anti-TNF percentage on the placebo logit (1/%)")
     # Table 2 'COV TNF (on E0)', clinical response = -2.90e-3 (-4.65e-3,
     # -1.16e-3); footnote e (proportional, i.e. additive Equation 10, model).
-    e_age_emax <- -2.31e-3
+    cov_age_emax <- -2.31e-3
     label("Additive age effect on the logit per drug term of the source code; enters 13 times (1/year)")
     # Table 2 'COV age (on E drug)', clinical response = -2.31e-3 (-5.17e-3,
     # 5.53e-4); footnote e.
-    e_conmed_steroid_pct_emax <- -0.759
+    cov_conmed_steroid_pct_emax <- -0.759
     label("Power exponent on concomitant corticosteroid percentage, on every drug effect (unitless)")
     # Table 2 'COV corticosteroid (on E drug)', clinical response = -0.759
     # (-1.07, -0.444); footnote d (power model).
-    e_t_diag_uc_emax <- -0.829
+    cov_t_diag_uc_emax <- -0.829
     label("Power exponent on disease duration, on every drug effect (unitless)")
     # Table 2 'COV duration (on E drug)', clinical response = -0.829 (-1.26,
     # -0.395); footnote d.
@@ -399,8 +399,8 @@ Yu_2024_ulcerativeColitis_clinresp_mbma <- function() {
     # the published Figure 4B implies (back-solved by the maintainers from
     # ten digitised drug curves, per-curve medians 0.96 to 1.01; see the
     # vignette).
-    covDrug <- 0.986 * (CONMED_STEROID_PCT / 50)^e_conmed_steroid_pct_emax *
-      (T_DIAG_UC / 7)^e_t_diag_uc_emax
+    covDrug <- 0.986 * (CONMED_STEROID_PCT / 50)^cov_conmed_steroid_pct_emax *
+      (T_DIAG_UC / 7)^cov_t_diag_uc_emax
 
     edrug <- (edInfliximab + edAdalimumab + edGolimumab + edVedolizumab +
       edEtrolizumab + edUstekinumab + edMirikizumab + edTofacitinib +
@@ -412,10 +412,10 @@ Yu_2024_ulcerativeColitis_clinresp_mbma <- function() {
     # unpublished dataset mean age is taken as the 41.2-year overall mean of
     # Results 'Database overview' (it matters only on a JAK arm, through
     # emtime).
-    ageEff <- 13 * e_age_emax * ((AGE - 41.2) * emtime - (40 - 41.2))
+    ageEff <- 13 * cov_age_emax * ((AGE - 41.2) * emtime - (40 - 41.2))
 
     # Prior anti-TNF on the placebo term, re-centred on 50%.
-    tnfEff <- e_prior_tnf_pct_pbo * (PRIOR_TNF_PCT - 50)
+    tnfEff <- cov_prior_tnf_pct_pbo * (PRIOR_TNF_PCT - 50)
 
     lp_clinresp <- lpbo_ref + tnfEff + ageEff + edrug
     prob_clinresp <- expit(lp_clinresp)

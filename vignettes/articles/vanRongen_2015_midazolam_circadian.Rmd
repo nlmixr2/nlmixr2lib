@@ -81,7 +81,7 @@ tibble::tribble(
   "Inter-compartmental CL Q",    "lq",               "0.27 L/min (RSE 6.8%)",   "Table 2, row 'Q (L/min)'",
   "Inter-compartmental CL Q2",   "lq2",              "1.31 L/min (RSE 8.5%)",   "Table 2, row 'Q2 (L/min)'",
   "Absorption = transit rate",   "lka",              "0.053 1/min (RSE 5.8%)",  "Table 2, row 'Ka = Ktr (min-1)'",
-  "Ka factor at 14:00",          "e_tclock_ka",      "1.41 (RSE 4.7%)",         "Table 2, row 'Fraction Ka at 14:00'",
+  "Ka factor at 14:00",          "cov_tclock_ka",      "1.41 (RSE 4.7%)",         "Table 2, row 'Fraction Ka at 14:00'",
   "Bioavailability mesor",       "lfdepot",          "0.277 (RSE 7.1%)",        "Table 2, row 'F' under the F equation",
   "Bioavailability amplitude",   "amp_fdepot",       "0.041 (RSE 17.3%)",       "Table 2, row 'Amp' under the F equation",
   "Bioavailability acrophase",   "acrophase_fdepot", "734 min (RSE 5.3%)",      "Table 2, row 'Acrophase (min)' under F",

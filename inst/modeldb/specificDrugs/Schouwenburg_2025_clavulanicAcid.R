@@ -273,17 +273,17 @@ Schouwenburg_2025_clavulanicAcid <- function() {
     # equation with no RSE and no bootstrap CI; the volume equation is
     # printed as V = TVV * (BW/3.9) with the exponent of 1 implicit,
     # made explicit by the Methods sentence above.
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on clearance (unitless)")
     # Schouwenburg 2025 Table 2 equation:
     #   CLclav (L/hour) = TVCL * (BW/3.9)^0.75 * (PNA/55.5)^theta_PNA
 
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on central volume (unitless)")
     # Schouwenburg 2025 Table 2 equation: Vclav (L) = TVV * (BW/3.9)
 
     # --- Estimated maturation covariate effect on clearance ---
-    e_pna_cl <- 0.207
+    cov_pna_cl <- 0.207
     label("Postnatal-age power exponent on clearance; reference 55.5 days (unitless)")
     # Schouwenburg 2025 Table 2, 'theta_PNA' (under 'Covariate
     # relationships'): 0.207 (RSE 24%); bootstrap 0.211 (95% CI
@@ -340,12 +340,12 @@ Schouwenburg_2025_clavulanicAcid <- function() {
     #    column is in MONTHS, so the reference is converted once here.
     #    The ratio is unit-invariant, so the exponent transfers unchanged.
     pna_ref_months <- 55.5 / 30.4375
-    f_pna <- (PNA / pna_ref_months)^e_pna_cl
+    f_pna <- (PNA / pna_ref_months)^cov_pna_cl
 
     # 2. Individual parameters
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 3.9)^e_wt_cl * f_pna
-    vc <- exp(lvc) * (WT / 3.9)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 3.9)^cov_wt_cl * f_pna
+    vc <- exp(lvc) * (WT / 3.9)^cov_wt_vc
 
     # 3. Micro-constants
     kel <- cl / vc

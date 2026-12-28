@@ -189,9 +189,9 @@ FDA_2016_paricalcitol <- function() {
     lvp <- log(182); label("Apparent peripheral volume V3/F (L)") # Table 6 'V3/F' = 182 (SEE 63.0)
 
     # Covariate effects (Table 6)
-    e_sexf_vc <- 1.52; label("Multiplicative factor on V2/F for females (unitless)") # Table 6 'SEX on V2/F' = 1.52 (SEE 0.161)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Table 6 'WTKG on CL/F' = 0.750 (fixed)
-    e_wt_vc <- fixed(1.00); label("Allometric exponent of body weight on V2/F (unitless)") # Table 6 'WTKG on V2/F' = 1.00 (fixed)
+    cov_sexf_vc <- 1.52; label("Multiplicative factor on V2/F for females (unitless)") # Table 6 'SEX on V2/F' = 1.52 (SEE 0.161)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Table 6 'WTKG on CL/F' = 0.750 (fixed)
+    cov_wt_vc <- fixed(1.00); label("Allometric exponent of body weight on V2/F (unitless)") # Table 6 'WTKG on V2/F' = 1.00 (fixed)
 
     # Inter-individual variability (Table 6, variance with %CV in parentheses)
     etalcl ~ 0.115 # Table 6 'IIV on CL' = 0.115 (34.9 %CV)
@@ -202,8 +202,8 @@ FDA_2016_paricalcitol <- function() {
   })
   model({
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 46)^e_wt_cl
-    vc <- exp(lvc) * (WT / 46)^e_wt_vc * e_sexf_vc^SEXF
+    cl <- exp(lcl + etalcl) * (WT / 46)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 46)^cov_wt_vc * cov_sexf_vc^SEXF
     q <- exp(lq)
     vp <- exp(lvp)
 

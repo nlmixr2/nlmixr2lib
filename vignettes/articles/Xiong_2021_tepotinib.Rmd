@@ -72,7 +72,7 @@ str(readModelDb("Xiong_2021_tepotinib_mouse")()$population)
 | `lka` / `lka_cf1` / `lka_cf2` | 0.409 / 0.0878 / 0.235 1/h (tablet / non-micronised capsule / micronised capsule) | Table S3 |
 | `ld1` (zero-order duration) | 3.43 h | Table S3 |
 | `lfdepot` / `lfdepot_cf1` | 1 (fixed) / 0.268 | Table S3 |
-| `e_dose_fdepot` | -0.054 per 100 mg, centred at 500 mg | Table S3 and its footnote (printed without a sign; see Assumptions) |
+| `cov_dose_fdepot` | -0.054 per 100 mg, centred at 500 mg | Table S3 and its footnote (printed without a sign; see Assumptions) |
 | `lcl_msc2571109a`, `lvc_msc2571109a`, `lq_msc2571109a`, `lvp_msc2571109a` | 51.8 L/h, 255 L, 8.83 L/h, 7970 L | Table S3 |
 | `lfm` | 1 (fixed) | Table S3 |
 | IIV (CL, D1, ka, F tablet/CF2, F CF1, CL_M, Vc_M, F_M) | omega 0.43, 0.705, 0.734, 0.377, 0.768, 0.549, 0.503, 0.282 | Table S3, '(CV)' column read as omega |

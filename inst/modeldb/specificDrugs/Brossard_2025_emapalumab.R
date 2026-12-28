@@ -114,13 +114,13 @@ Brossard_2025_emapalumab <- function() {
     lvp <- log(4.28); label("Peripheral volume V2; for a 70 kg reference (L)")                                               # Table 1 V2 typical value 4.28 (95% CI 3.43-5.12); Table S2 'V2, L/70 kg'
 
     # --- Emapalumab PK: covariate effects -----------------------------------
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)")                                 # Table S2 CLs_BW, +0.75 (fixed)
-    e_wt_vc <- fixed(1); label("Allometric exponent on V1 and V2 (unitless)")                                    # Table S2 Vs_BW, +1 (fixed)
-    e_age_cl <- 0.188; label("Age power exponent on CL and Q (unitless)")                                       # Table 1 'CL, Q age effect, exponent' 0.188 (95% CI 0.124-0.251); Table S2 CLs_AGE reports 0.187 for the pooled fit
-    e_age_vc <- -0.104; label("Age power exponent on V1 (unitless)")                                            # Table 1 V1 'Age effect, exponent' -0.104 (95% CI -0.156 to -0.0529); Table S2 V1_AGE
-    e_tbili <- 0.162; label("Total-bilirubin power exponent on CLL, V1 and V2 (unitless)")                      # Table 1 'CL, V1, V2 bilirubin effect, exponent' 0.162 (95% CI 0.137-0.187); Table S2 CLs_V1_TBIL
-    e_ifng_cl_tmdd <- 0.542; label("Total IFN-gamma power exponent on CLNL (unitless)")                            # Table 1 'IFNg effect, exponent' 0.542 (95% CI 0.503-0.580); Table S2 CLNL_IFNg
-    e_mas_cl_tmdd <- fixed(-1); label("MAS fractional effect on CLNL; -1 sets CLNL to zero in MAS patients (fraction)")                    # Table S2 CLNL_MAS, -1 (fixed)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)")                                 # Table S2 CLs_BW, +0.75 (fixed)
+    cov_wt_vc <- fixed(1); label("Allometric exponent on V1 and V2 (unitless)")                                    # Table S2 Vs_BW, +1 (fixed)
+    cov_age_cl <- 0.188; label("Age power exponent on CL and Q (unitless)")                                       # Table 1 'CL, Q age effect, exponent' 0.188 (95% CI 0.124-0.251); Table S2 CLs_AGE reports 0.187 for the pooled fit
+    cov_age_vc <- -0.104; label("Age power exponent on V1 (unitless)")                                            # Table 1 V1 'Age effect, exponent' -0.104 (95% CI -0.156 to -0.0529); Table S2 V1_AGE
+    cov_tbili <- 0.162; label("Total-bilirubin power exponent on CLL, V1 and V2 (unitless)")                      # Table 1 'CL, V1, V2 bilirubin effect, exponent' 0.162 (95% CI 0.137-0.187); Table S2 CLs_V1_TBIL
+    cov_ifng_cl_tmdd <- 0.542; label("Total IFN-gamma power exponent on CLNL (unitless)")                            # Table 1 'IFNg effect, exponent' 0.542 (95% CI 0.503-0.580); Table S2 CLNL_IFNg
+    cov_mas_cl_tmdd <- fixed(-1); label("MAS fractional effect on CLNL; -1 sets CLNL to zero in MAS patients (fraction)")                    # Table S2 CLNL_MAS, -1 (fixed)
 
     # --- Emapalumab PK: between-subject variability -------------------------
     # Table 1 reports these as omega SDs on the log scale, not variances:
@@ -211,18 +211,18 @@ Brossard_2025_emapalumab <- function() {
     #    25 y reproduces all four published clearances to within 0.3%. The
     #    competing "centre at the dataset median age (1.7 y)" reading is off by
     #    83% and is decisively excluded. See the vignette Errata.
-    wtCl <- (WT / 70)^e_wt_cl
-    wtV <- (WT / 70)^e_wt_vc
-    ageCl <- (AGE / 25)^e_age_cl
-    ageVc <- (AGE / 25)^e_age_vc
-    tbiliEff <- (TBILI / 12.8)^e_tbili
+    wtCl <- (WT / 70)^cov_wt_cl
+    wtV <- (WT / 70)^cov_wt_vc
+    ageCl <- (AGE / 25)^cov_age_cl
+    ageVc <- (AGE / 25)^cov_age_vc
+    tbiliEff <- (TBILI / 12.8)^cov_tbili
 
     # 2. Individual PK parameters
     #    Age acts on total CL (upstream run 014 shows age on CLL alone fits
     #    worse); total bilirubin acts on CLL, V1 and V2 only (upstream runs
     #    016-019); neither acts on CLNL beyond the shared age term.
     cll <- exp(lcl) * wtCl * ageCl * tbiliEff
-    cl_tmdd <- exp(lcl_tmdd) * wtCl * ageCl * (IFNG / 1e6)^e_ifng_cl_tmdd * (1 + e_mas_cl_tmdd * DIS_MAS)
+    cl_tmdd <- exp(lcl_tmdd) * wtCl * ageCl * (IFNG / 1e6)^cov_ifng_cl_tmdd * (1 + cov_mas_cl_tmdd * DIS_MAS)
     cl <- (cll + cl_tmdd) * exp(etalcl)
     vc <- exp(lvc + etalvc) * wtV * ageVc * tbiliEff
     vp <- exp(lvp + etalvp) * wtV * tbiliEff

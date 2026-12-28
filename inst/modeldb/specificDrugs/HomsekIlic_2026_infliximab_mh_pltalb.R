@@ -85,8 +85,8 @@ HomsekIlic_2026_infliximab_mh_pltalb <- function() {
 
     # ---- Landmark logistic model of mucosal healing (Table 6) ----
     logit_ref <- 4.66; label("Logit of the probability of mucosal healing at CL = 0 for platelet-to-albumin category 1 (< 5) (unitless)") # Digitised from Figure 2f; intercept not printed
-    e_cl_logit <- -8.97; label("Log-odds of mucosal healing per 1 L/day increase in individual infliximab clearance (unitless)") # Digitised from Figure 2f, slope shared by the three category curves; not printed; Table 6 footnote p = 0.071
-    e_pltalb_logit <- -0.259; label("Log-odds shift per one-step increase in platelet-to-albumin category score (unitless)") # Digitised from Figure 2f, equal spacing of categories 1-3; Table 6 p = 0.7614
+    cov_cl_logit <- -8.97; label("Log-odds of mucosal healing per 1 L/day increase in individual infliximab clearance (unitless)") # Digitised from Figure 2f, slope shared by the three category curves; not printed; Table 6 footnote p = 0.071
+    cov_pltalb_logit <- -0.259; label("Log-odds shift per one-step increase in platelet-to-albumin category score (unitless)") # Digitised from Figure 2f, equal spacing of categories 1-3; Table 6 p = 0.7614
 
     # The source maximises a Bernoulli likelihood on a 0/1 outcome; this
     # placeholder residual only lets nlmixr2 accept the model for simulation.
@@ -115,7 +115,7 @@ HomsekIlic_2026_infliximab_mh_pltalb <- function() {
     pltalb_cat <- 1
     if (pltalb >= 5) pltalb_cat <- 2
     if (pltalb > 10) pltalb_cat <- 3
-    logit_mh <- logit_ref + e_cl_logit * cl + e_pltalb_logit * (pltalb_cat - 1)
+    logit_mh <- logit_ref + cov_cl_logit * cl + cov_pltalb_logit * (pltalb_cat - 1)
     prob_endorem <- expit(logit_mh)
     prob_endorem ~ add(addSd_prob_endorem)
   })

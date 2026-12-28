@@ -66,10 +66,10 @@ Papathanasiou_2026_belantamab_pfs_dreamm7 <- function() {
     # h(t | X) = h0(t) * exp(sum(bk * Xk)) (Supplementary Methods).
     # Hazard ratios are exp(b * delta) with the Supplementary Methods
     # deltas (2 ug/mL for Cavg, 50 U/L for LDH; 1 otherwise).
-    e_ldh_haz <- 0.004495; label("Log hazard ratio change per unit of baseline LDH (1/(U/L))") # Supplementary Table 5 'PFS' 'Baseline LDH' printed 0.004 per U/L (one significant figure); value = midpoint of the Wald 95% CI (0.00265, 0.00634); HR 1.25 per 50 U/L
+    cov_ldh_haz <- 0.004495; label("Log hazard ratio change per unit of baseline LDH (1/(U/L))") # Supplementary Table 5 'PFS' 'Baseline LDH' printed 0.004 per U/L (one significant figure); value = midpoint of the Wald 95% CI (0.00265, 0.00634); HR 1.25 per 50 U/L
   })
   model({
-    lhr <- e_ldh_haz * (LDH - 186)
+    lhr <- cov_ldh_haz * (LDH - 186)
     hr <- exp(lhr)
   })
 }

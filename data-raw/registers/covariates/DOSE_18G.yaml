@@ -22,7 +22,7 @@ notes: 'Sibling of the milligram-scale `DOSE_1P8MG` / `DOSE_10MG` / `DOSE_50MG` 
   is `G` rather than `MG` because trofinetide is dosed in grams throughout its literature
   and spelling this as `DOSE_18000MG` would be gratuitously unreadable. Follow the
   same `P`-for-decimal-point convention as `DOSE_1P8MG` if a fractional-gram sibling
-  is ever needed. The covariate-effect parameter form is `e_dose18g_<param>`: unlike
+  is ever needed. The covariate-effect parameter form is `cov_dose18g_<param>`: unlike
   the `DIS_`/`FORM_`/`AE_` families, the `DOSE` token is retained because it carries
   the semantic content (the effect is *about* the dose level) rather than being a
   bare family prefix. Mutually exclusive with `DOSE_24G`; both = 0 selects the therapeutic-dose

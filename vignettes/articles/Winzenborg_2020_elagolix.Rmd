@@ -68,17 +68,17 @@ The same information is available programmatically via
 | `logitp01_dys` (Pla01D) | logit(0.0995) | Table 2; control stream THETA(1) |
 | `emax_01_dys` (Emax,01D) | 2.42 | Table 2; THETA(7) |
 | `lec50_01_dys` (EC50,01D) | log(36.1 ng/mL) | Table 2 (estimated as log10); THETA(8) |
-| `e_dysmenorrhea_pain_bl_logitp01_dys` | -0.282 | Table 2 'BLDYS on logit Pla01D'; THETA(23), centred at 2.17 |
+| `cov_dysmenorrhea_pain_bl_logitp01_dys` | -0.282 | Table 2 'BLDYS on logit Pla01D'; THETA(23), centred at 2.17 |
 | `logitp10_dys` (Pla10D) | logit(0.402) | Table 2; THETA(2) |
 | `emax_10_dys` (Emax,10D) | -3.03 | Table 2; THETA(9) |
 | `lec50_10_dys` (EC50,10D) | log(134 ng/mL) | Table 2; THETA(10) |
-| `e_dysmenorrhea_pain_bl_logitp10_dys` | 0.826 | Table 2 'BLDYS on logit Pla10D'; THETA(25), centred at 2.17 |
-| `e_regi_bid_emax_dys` (REGEFF) | 1.30 | Table 2; THETA(21), `IF (TRT.EQ.2)` |
+| `cov_dysmenorrhea_pain_bl_logitp10_dys` | 0.826 | Table 2 'BLDYS on logit Pla10D'; THETA(25), centred at 2.17 |
+| `cov_regi_bid_emax_dys` (REGEFF) | 1.30 | Table 2; THETA(21), `IF (TRT.EQ.2)` |
 | `logitp01_nmpp` (Pla01N) | logit(0.168) | Table 2; THETA(11) |
 | `emax_01_nmpp` (Emax,01N) | 1.23 | Table 2; THETA(17) |
 | `lec50_nmpp` (EC50,01N = EC50,10N) | log(53.8 ng/mL) | Table 2; THETA(18) |
-| `e_age_lec50_nmpp` | -0.0234 | Table 2 'Age on EC50,01N = EC50,10N'; THETA(22), centred at 32 years |
-| `e_nonmenstrual_pelvic_pain_bl_logitp01_nmpp` | -0.422 | Table 2 'BLNMPP on logit Pla01N'; THETA(24), centred at 1.54 |
+| `cov_age_lec50_nmpp` | -0.0234 | Table 2 'Age on EC50,01N = EC50,10N'; THETA(22), centred at 32 years |
+| `cov_nonmenstrual_pelvic_pain_bl_logitp01_nmpp` | -0.422 | Table 2 'BLNMPP on logit Pla01N'; THETA(24), centred at 1.54 |
 | `logitp10_nmpp` (Pla10N) | logit(0.195) | Table 2; THETA(12) |
 | `emax_10_nmpp` (Emax,10N) | -1.43 | Table 2; THETA(19) |
 | `logitp02_dys` (P02D = P12D) | logit(0.0459) | Table 2; THETA(3) |

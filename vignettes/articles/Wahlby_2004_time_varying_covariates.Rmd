@@ -408,7 +408,7 @@ provenance.
   "neutrophil counts monitored" wording. This differs from
   `Friberg_2002_paclitaxel` which observes total leukocytes (`WBC`).
 - The BIL-MTT effect is encoded with the linear-deviation form
-  `MTT * (1 + e_bil_mtt * (TBILI - 6))` centered at the BIL median (6 umol/L,
+  `MTT * (1 + cov_bil_mtt * (TBILI - 6))` centered at the BIL median (6 umol/L,
   Table 4). The DBIL-Slope effect is encoded with the within-subject delta
   `(TBILI - TBILI_BASE)` and includes inter-individual variability on the
   effect coefficient per Wahlby 2004 Eq 3.

@@ -89,15 +89,15 @@ Su_2016_dexmedetomidine <- function() {
 
     # Allometric exponents - fixed a priori per Su 2016 Methods 'Full Covariate Model'
     # (theoretical allometric exponents, Anderson and Holford)
-    e_wt_cl <- fixed(0.75) ; label("Allometric exponent on CL (unitless)")     # Su 2016 Methods: theta_allometric = 0.75 for clearances, fixed
-    e_wt_vc <- fixed(1)    ; label("Allometric exponent on V1 (unitless)")     # Su 2016 Methods: exponent = 1 for volumes, fixed
-    e_wt_q  <- fixed(0.75) ; label("Allometric exponent on Q (unitless)")     # Su 2016 Methods: theta_allometric = 0.75 for clearances, fixed
-    e_wt_vp <- fixed(1)    ; label("Allometric exponent on V2 (unitless)")     # Su 2016 Methods: exponent = 1 for volumes, fixed
+    cov_wt_cl <- fixed(0.75) ; label("Allometric exponent on CL (unitless)")     # Su 2016 Methods: theta_allometric = 0.75 for clearances, fixed
+    cov_wt_vc <- fixed(1)    ; label("Allometric exponent on V1 (unitless)")     # Su 2016 Methods: exponent = 1 for volumes, fixed
+    cov_wt_q  <- fixed(0.75) ; label("Allometric exponent on Q (unitless)")     # Su 2016 Methods: theta_allometric = 0.75 for clearances, fixed
+    cov_wt_vp <- fixed(1)    ; label("Allometric exponent on V2 (unitless)")     # Su 2016 Methods: exponent = 1 for volumes, fixed
 
     # Covariate effects on CL (Su 2016 Table 4 footnote, allometric model)
     tm50_cl     <- log(0.032) ; label("Postnatal age at which CL reaches 50% of mature value (month)")  # Table 4: Age 50% CL = 0.032 months (LLP 95% CI 0.015-0.055; SE% 34.16); log-transformed to keep estimates positive
-    e_tcpb_cl   <- -0.31      ; label("Power exponent of total CPB time on CL (unitless)")               # Table 4: TBYP effect on CL = -0.31 (LLP 95% CI -0.45 to -0.15; SE% -23.48)
-    e_icshunt_cl <- 1.24      ; label("Multiplicative factor on CL when right-to-left intracardiac shunt is present (unitless)")  # Table 4: Intracardiac shunting CL = 1.24 (LLP 95% CI 1.1-1.5; SE% 7.49)
+    cov_tcpb_cl   <- -0.31      ; label("Power exponent of total CPB time on CL (unitless)")               # Table 4: TBYP effect on CL = -0.31 (LLP 95% CI -0.45 to -0.15; SE% -23.48)
+    cov_icshunt_cl <- 1.24      ; label("Multiplicative factor on CL when right-to-left intracardiac shunt is present (unitless)")  # Table 4: Intracardiac shunting CL = 1.24 (LLP 95% CI 1.1-1.5; SE% 7.49)
 
     # ============================================================
     # Inter-individual variability (Su 2016 Table 4, allometric model)
@@ -132,14 +132,14 @@ Su_2016_dexmedetomidine <- function() {
     #    Right-to-left shunt factor: 1.24 when ICSHUNT_R2L = 1, else 1
     tm50          <- exp(tm50_cl)
     maturation_cl <- PNA / (tm50 + PNA)
-    tcpb_cl       <- (T_CPB / 60)^e_tcpb_cl
-    icshunt_cl    <- e_icshunt_cl^ICSHUNT_R2L
+    tcpb_cl       <- (T_CPB / 60)^cov_tcpb_cl
+    icshunt_cl    <- cov_icshunt_cl^ICSHUNT_R2L
 
     # 2. Individual PK parameters with a priori allometric weight scaling (reference 70 kg)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * maturation_cl * tcpb_cl * icshunt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    q  <- exp(lq  + etalq)  * (WT / 70)^e_wt_q
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * maturation_cl * tcpb_cl * icshunt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    q  <- exp(lq  + etalq)  * (WT / 70)^cov_wt_q
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vp
 
     # 3. Micro-constants
     kel <- cl / vc

@@ -158,7 +158,7 @@ Cuello_2012_bromochloromethane_twopathway_rat_pbpk <- function() {
     # =====================================================================
     qc_per_kg <- fixed(15)
     label("Cardiac output coefficient (L/h/kg^0.75)") # Table 1, 'QCC' = 15 L/hr/kg^0.75 [10-12]
-    e_wt_flow <- fixed(0.75)
+    cov_wt_flow <- fixed(0.75)
     label("Allometric exponent on cardiac output (unitless)") # Table 1, 'QCC' units L/hr/kg^0.75
     qv_qc_ratio <- fixed(1.7)
     label("Alveolar ventilation to cardiac output ratio (unitless)") # Table 1, 'QV' = 1.7 [12]; Section 2.3 ventilation/perfusion ratio
@@ -243,7 +243,7 @@ Cuello_2012_bromochloromethane_twopathway_rat_pbpk <- function() {
 
   model({
     # 1. Scaled physiological flows (L/h) and tissue volumes (L).
-    qc <- qc_per_kg * WT^e_wt_flow
+    qc <- qc_per_kg * WT^cov_wt_flow
     qv <- qv_qc_ratio * qc
 
     q_fat <- fq_fat * qc

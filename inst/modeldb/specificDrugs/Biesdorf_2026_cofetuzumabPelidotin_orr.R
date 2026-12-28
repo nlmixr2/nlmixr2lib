@@ -91,8 +91,8 @@ Biesdorf_2026_cofetuzumabPelidotin_orr <- function() {
     # printed 6.52 / 11.1 / 20.6 / 35.1%), so the table wins.
     # ==================================================================
     logit_ref <- -6.56; label("Logit of the response probability at zero conjugate Cavg (unitless)") # Table S4 'Intercept' -6.56, RSE 28.4, p 0.0004
-    e_cav_logit <- 0.35; label("Log-odds of response per ug/mL of conjugate Cavg outside the target population (1/(ug/mL))") # Table S4 'Slope Non-Target' 0.35, RSE 35.1, p 0.004
-    e_ptk7_high_nonsquamous_egfr_wt_cav_logit <- 0.03; label("Additional log-odds of response per ug/mL of conjugate Cavg in the target population (1/(ug/mL))") # Table S4 'Slope Target' 0.03, RSE 156, p 0.521
+    cov_cav_logit <- 0.35; label("Log-odds of response per ug/mL of conjugate Cavg outside the target population (1/(ug/mL))") # Table S4 'Slope Non-Target' 0.35, RSE 35.1, p 0.004
+    cov_ptk7_high_nonsquamous_egfr_wt_cav_logit <- 0.03; label("Additional log-odds of response per ug/mL of conjugate Cavg in the target population (1/(ug/mL))") # Table S4 'Slope Target' 0.03, RSE 156, p 0.521
 
     # ==================================================================
     # The source likelihood is Bernoulli: no random effect and no
@@ -104,7 +104,7 @@ Biesdorf_2026_cofetuzumabPelidotin_orr <- function() {
   })
 
   model({
-    logit_orr <- logit_ref + (e_cav_logit + e_ptk7_high_nonsquamous_egfr_wt_cav_logit * PTK7_HIGH_NONSQUAMOUS_EGFR_WT) * CAV
+    logit_orr <- logit_ref + (cov_cav_logit + cov_ptk7_high_nonsquamous_egfr_wt_cav_logit * PTK7_HIGH_NONSQUAMOUS_EGFR_WT) * CAV
     prob_orr <- expit(logit_orr)
 
     # Downstream callers can sample binary outcomes with

@@ -103,7 +103,7 @@ Morrissey_2019_atezolizumab_aeg35_cmax <- function() {
     # range; only differences across the plotted range are supported.
     # ==================================================================
     logit_ref <- -1.522; label("Logit of the probability of an adverse event of NCI CTCAE v4 grade 3 to 5 at CMAX = 0 (unitless)")  # digitised from Figure 3c (see comment block above)
-    e_cmax_logit <- -0.01439; label("Log-odds of an adverse event of NCI CTCAE v4 grade 3 to 5 per 100 ug/mL increase in Cycle-1 Cmax (unitless)")  # digitised from Figure 3c; printed Wald P = 0.8471 (not significant)
+    cov_cmax_logit <- -0.01439; label("Log-odds of an adverse event of NCI CTCAE v4 grade 3 to 5 per 100 ug/mL increase in Cycle-1 Cmax (unitless)")  # digitised from Figure 3c; printed Wald P = 0.8471 (not significant)
 
     # No between-subject variability and no residual error: the source is
     # a Bernoulli-likelihood logistic regression. The placeholder additive
@@ -114,7 +114,7 @@ Morrissey_2019_atezolizumab_aeg35_cmax <- function() {
 
   model({
     # Linear predictor, linear and uncentred in the exposure metric.
-    logit_aeg35 <- logit_ref + e_cmax_logit * (CMAX / 100)
+    logit_aeg35 <- logit_ref + cov_cmax_logit * (CMAX / 100)
 
     prob_aeg35 <- expit(logit_aeg35)
 

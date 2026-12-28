@@ -82,11 +82,11 @@ table collects them.
 | `CL/F = CL_pop/F * (FFM/56)^0.82 * PMA^5.06 / (42.96^5.06 + PMA^5.06) * exp(eta)` | equation | Supplementary Appendix C |
 | `ltlag` | 0.53 h (RSE 13.16%) | Table 2 'Tlag (h)' |
 | `lka` | 1.59 1/h (RSE 18.2%) | Table 2 'Ka (1/h)' |
-| `e_pnale21d_ka` | -0.81 (RSE 34.23%) | Table 2 'beta age < 21d_Ka' |
+| `cov_pnale21d_ka` | -0.81 (RSE 34.23%) | Table 2 'beta age < 21d_Ka' |
 | `lvc` | 22.04 L/56 kg FFM (RSE 7.57%) | Table 2 'Vd/F (L/56 kg)' |
-| `e_ffm_vc` | 0.92 (RSE 2.7%) | Table 2 'beta FFM_V' |
+| `cov_ffm_vc` | 0.92 (RSE 2.7%) | Table 2 'beta FFM_V' |
 | `lcl` | 16.6 L/h/56 kg FFM (RSE 4.25%) | Table 2 'CL/F (L/h/56 kg)' |
-| `e_ffm_cl` | 0.82 (RSE 2.82%) | Table 2 'beta FFM_CL' |
+| `cov_ffm_cl` | 0.82 (RSE 2.82%) | Table 2 'beta FFM_CL' |
 | `lhill_mat` | 5.06 (RSE 15.51%) | Table 2 'Hill coefficient' |
 | `ltmat50` | 42.96 weeks PMA (RSE 2.08%) | Table 2 'TM50 (weeks PMA)' |
 | `etaltlag` | CV 87.13% -> variance 0.56484 | Table 2 'IIV for Tlag (CV%)' |

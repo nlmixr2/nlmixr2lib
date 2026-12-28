@@ -232,18 +232,18 @@ Chan_2023_nirmatrelvir <- function() {
     # Both exponents fixed, not estimated (Chan 2023 Results: "standard
     # allometric scaling of BBWT with fixed exponents of 0.75 for CLs and 1
     # for volumes to reduce collinearity among covariates").
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent of body weight shared by CL and Q (unitless)")   # Results, Population PK modeling; Data S1 CLWT = (BBWT/70)**0.75
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent of body weight shared by V2 and V3 (unitless)")    # Results, Population PK modeling; Data S1 VWT = (BBWT/70)
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent of body weight shared by CL and Q (unitless)")   # Results, Population PK modeling; Data S1 CLWT = (BBWT/70)**0.75
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent of body weight shared by V2 and V3 (unitless)")    # Results, Population PK modeling; Data S1 VWT = (BBWT/70)
 
     # ---- Covariate effects (Table 3) ----
-    e_crcl_bp_cl <- 70.1; label("Breakpoint of nCLCR on CL (mL/min/1.73 m^2)")         # Table 3: nCLCR breakpoint = 70.1 mL/min/1.73 m^2 (%RSE 0.03)
-    e_crcl_cl <- 1.05; label("Power of nCLCR on CL below the breakpoint (unitless)")   # Table 3: nCLCR power < nCLCR breakpoint = 1.05 (%RSE 8.44)
-    e_dose_fdepot <- -0.409; label("Power of dose on relative bioavailability F1, dose normalized to 300 mg (unitless)")  # Table 3: F1 power = -0.409 (%RSE 8.7)
-    e_cbz_cl <- 0.740; label("Fractional change in CL with concomitant carbamazepine (unitless)")     # Table 3: Effect of carbamazepine on CL = 0.740 (%RSE 27.1)
-    e_itraconazole_cl <- -0.308; label("Fractional change in CL with concomitant itraconazole (unitless)")  # Table 3: Effect of itraconazole on CL = -0.308 (%RSE 7.19)
-    e_form_nmv_tab150_fdepot <- -0.379; label("Fractional change in F1 for the 150-mg tablet (unitless)")   # Table 3: Effect of 150-mg tablet on F1 = -0.379 (%RSE 10.1)
-    e_age_vc <- -0.425; label("Power of age on V2, age normalized to 45 years (unitless)")       # Table 3: Power of age effect on V2 = -0.425 (%RSE 17.6)
-    e_dis_covid19_cl <- -0.341; label("Fractional change in CL in adults with COVID-19 (unitless)")         # Table 3: Effect of COVID-19 on CL = -0.341 (%RSE 10.7)
+    cov_crcl_bp_cl <- 70.1; label("Breakpoint of nCLCR on CL (mL/min/1.73 m^2)")         # Table 3: nCLCR breakpoint = 70.1 mL/min/1.73 m^2 (%RSE 0.03)
+    cov_crcl_cl <- 1.05; label("Power of nCLCR on CL below the breakpoint (unitless)")   # Table 3: nCLCR power < nCLCR breakpoint = 1.05 (%RSE 8.44)
+    cov_dose_fdepot <- -0.409; label("Power of dose on relative bioavailability F1, dose normalized to 300 mg (unitless)")  # Table 3: F1 power = -0.409 (%RSE 8.7)
+    cov_cbz_cl <- 0.740; label("Fractional change in CL with concomitant carbamazepine (unitless)")     # Table 3: Effect of carbamazepine on CL = 0.740 (%RSE 27.1)
+    cov_itraconazole_cl <- -0.308; label("Fractional change in CL with concomitant itraconazole (unitless)")  # Table 3: Effect of itraconazole on CL = -0.308 (%RSE 7.19)
+    cov_form_nmv_tab150_fdepot <- -0.379; label("Fractional change in F1 for the 150-mg tablet (unitless)")   # Table 3: Effect of 150-mg tablet on F1 = -0.379 (%RSE 10.1)
+    cov_age_vc <- -0.425; label("Power of age on V2, age normalized to 45 years (unitless)")       # Table 3: Power of age effect on V2 = -0.425 (%RSE 17.6)
+    cov_dis_covid19_cl <- -0.341; label("Fractional change in CL in adults with COVID-19 (unitless)")         # Table 3: Effect of COVID-19 on CL = -0.341 (%RSE 10.7)
 
     # ---- Interindividual variability ----
     # Table 3 footnote: "CV, coefficient of variation (computed as
@@ -271,26 +271,26 @@ Chan_2023_nirmatrelvir <- function() {
   model({
     # 1. Derived covariate terms
     # Standard allometry on baseline body weight, reference 70 kg.
-    wtCl <- (WT / 70)^e_wt_cl_q
-    wtV <- (WT / 70)^e_wt_vc_vp
+    wtCl <- (WT / 70)^cov_wt_cl_q
+    wtV <- (WT / 70)^cov_wt_vc_vp
 
     # Fractional (1 + theta) multipliers on CL for the two CYP3A perpetrator
     # comedications and for COVID-19 disease status
     # (Data S1: CLDRUG = 1 + THETA(13) or 1 + THETA(14); CLPTST = 1 + THETA(17)).
     clCov <-
-      (1 + e_cbz_cl * CONMED_CBZ) *
-      (1 + e_itraconazole_cl * CONMED_ITRACONAZOLE) *
-      (1 + e_dis_covid19_cl * DIS_COVID19)
+      (1 + cov_cbz_cl * CONMED_CBZ) *
+      (1 + cov_itraconazole_cl * CONMED_ITRACONAZOLE) *
+      (1 + cov_dis_covid19_cl * DIS_COVID19)
 
     # Renal-function breakpoint model. CL scales as a power of nCLCR below the
     # breakpoint and is flat at or above it, i.e. the effective nCLCR is capped
     # at the breakpoint (Data S1: CLR = TVCL; IF (NCLCR.LT.THETA(8))
     # CLR = TVCL*(NCLCR/THETA(8))**THETA(9)).
-    crclCl <- (min(CRCL, e_crcl_bp_cl) / e_crcl_bp_cl)^e_crcl_cl
+    crclCl <- (min(CRCL, cov_crcl_bp_cl) / cov_crcl_bp_cl)^cov_crcl_cl
 
     # 2. Individual parameters
     cl <- exp(lcl + etalcl) * clCov * crclCl * wtCl
-    vc <- exp(lvc + etalvc) * (AGE / 45)^e_age_vc * wtV
+    vc <- exp(lvc + etalvc) * (AGE / 45)^cov_age_vc * wtV
     q <- exp(lq) * wtCl
     vp <- exp(lvp + etalvp) * wtV
     ka <- exp(lka + etalka)
@@ -300,8 +300,8 @@ Chan_2023_nirmatrelvir <- function() {
     # F1 = TVF1*(DOSE/300)**THETA(11)).
     fdepot <-
       exp(lfdepot) *
-      (1 + e_form_nmv_tab150_fdepot * FORM_NMV_TAB150) *
-      (DOSE_NMV_MG / 300)^e_dose_fdepot
+      (1 + cov_form_nmv_tab150_fdepot * FORM_NMV_TAB150) *
+      (DOSE_NMV_MG / 300)^cov_dose_fdepot
 
     # 3. Micro-constants
     kel <- cl / vc

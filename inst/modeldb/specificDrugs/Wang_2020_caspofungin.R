@@ -167,13 +167,13 @@ Wang_2020_caspofungin <- function() {
     lq <- log(0.84)
     label("Intercompartmental clearance at SOFA = 7 (L/h)") # Table 4: Q = 0.84 L/h (RSE 11.0%)
 
-    e_t_surg_cl <- 1.30
+    cov_t_surg_cl <- 1.30
     label("Power exponent of (T_SURG / 5) on CL (unitless)") # Table 4: Theta OPT on CL = 1.30 (RSE 15.0%)
-    e_t_surg_vc <- 0.93
+    cov_t_surg_vc <- 0.93
     label("Power exponent of (T_SURG / 5) on Vc (unitless)") # Table 4: Theta OPT on VC = 0.93 (RSE 14.0%)
-    e_sex_vc <- 0.62
+    cov_sex_vc <- 0.62
     label("Additive increase in typical Vc for men (L)") # Table 4: Theta SEX on VC = 0.62 (RSE 23.0%); additive per the Results Vc equation
-    e_sofa_q <- 1.98
+    cov_sofa_q <- 1.98
     label("Power exponent of (SOFA / 7) on Q (unitless)") # Table 4: Theta SOFA on Q = 1.98 (RSE 21.0%)
 
     # IIV: exponential model (Methods). Table 4 values read as omega^2
@@ -192,10 +192,10 @@ Wang_2020_caspofungin <- function() {
     #   Vc = (Vc_TV + SEX * theta_SEX_Vc) * (OPT / 5)^theta_OPT_Vc * exp(eta_Vc)
     # with SEX = 1 for men (= 1 - SEXF). The Q equation is not printed; the
     # Methods' power form centred at the median SOFA (7) is used.
-    cl <- exp(lcl + etalcl) * (T_SURG / 5)^e_t_surg_cl
-    vc <- (exp(lvc) + e_sex_vc * (1 - SEXF)) * (T_SURG / 5)^e_t_surg_vc * exp(etalvc)
+    cl <- exp(lcl + etalcl) * (T_SURG / 5)^cov_t_surg_cl
+    vc <- (exp(lvc) + cov_sex_vc * (1 - SEXF)) * (T_SURG / 5)^cov_t_surg_vc * exp(etalvc)
     vp <- exp(lvp + etalvp)
-    q <- exp(lq) * (SOFA / 7)^e_sofa_q
+    q <- exp(lq) * (SOFA / 7)^cov_sofa_q
 
     kel <- cl / vc
     k12 <- q / vc

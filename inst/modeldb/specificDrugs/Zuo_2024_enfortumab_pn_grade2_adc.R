@@ -49,13 +49,13 @@ Zuo_2024_enfortumab_pn_grade2_adc <- function() {
     # the value below. A free two-parameter fit to the same digitised
     # curve returns an odds ratio of 1.603.
     pn_grade2_intercept <- -2.325; label("Logit of the probability of Grade >= 2 peripheral neuropathy at Cavg = 0 (unitless)") # digitised from Figure S3D with the slope fixed; no printed value
-    e_cav_pn_grade2 <- log(1.62); label("Log-odds of Grade >= 2 peripheral neuropathy per 1 ug/mL increase in ADC Cavg (1/(ug/mL))") # Table 3: Grade >= 2 peripheral neuropathy, enfortumab vedotin Cavg, OR 1.62 (95% CI 1.39-1.90), P < 0.0001
+    cov_cav_pn_grade2 <- log(1.62); label("Log-odds of Grade >= 2 peripheral neuropathy per 1 ug/mL increase in ADC Cavg (1/(ug/mL))") # Table 3: Grade >= 2 peripheral neuropathy, enfortumab vedotin Cavg, OR 1.62 (95% CI 1.39-1.90), P < 0.0001
 
     addSd_prob_peripheral_neuropathy_grade2 <- fixed(0.001); label("Placeholder additive residual SD on prob_peripheral_neuropathy_grade2; the source likelihood is binomial (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({
-    logit_pn_grade2 <- pn_grade2_intercept + e_cav_pn_grade2 * CAV
+    logit_pn_grade2 <- pn_grade2_intercept + cov_cav_pn_grade2 * CAV
     prob_peripheral_neuropathy_grade2 <- expit(logit_pn_grade2)
 
     prob_peripheral_neuropathy_grade2 ~ add(addSd_prob_peripheral_neuropathy_grade2)

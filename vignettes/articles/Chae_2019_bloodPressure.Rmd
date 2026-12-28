@@ -74,7 +74,7 @@ the table drops them.
 | IIV form `Param = tvParam * exp(eta)` | log-normal | Equation 3 |
 | `le0_sbp` | log(119) mmHg | Table 2, Mesor SBP |
 | `le0_dbp` | log(69.5) mmHg | Table 2, Mesor DBP |
-| `e_wt_e0_sbp` | 0.0067 1/kg | Table 2, theta |
+| `cov_wt_e0_sbp` | 0.0067 1/kg | Table 2, theta |
 | `lamp24_sbp`, `lamp24_dbp` (dippers) | log(0.0294), log(0.0214) | Table 2, Amp24 (%) |
 | `phase24_sbp`, `phase24_dbp` (dippers) | 14.6, 14.3 h | Table 2, Phase24 |
 | `lamp12_sbp`, `lamp12_dbp` (dippers) | log(0.0298), log(0.0593) | Table 2, Amp12 (%) |

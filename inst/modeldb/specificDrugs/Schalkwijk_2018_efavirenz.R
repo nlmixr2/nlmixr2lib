@@ -96,7 +96,7 @@ Schalkwijk_2018_efavirenz <- function() {
 
     # Relative bioavailability (typical non-pregnant F fixed to 1, Methods 2.3)
     lfdepot <- fixed(log(1)); label("Relative bioavailability F in non-pregnant women (unitless)") # Methods 2.3: 'the typical value of bioavailability was fixed to 1'
-    e_preg_fdepot <- 0.16; label("Fractional increase in relative bioavailability during pregnancy (unitless)") # Table 2 row 'F (%) relative to non-pregnant women' = 116, i.e. 1.16 - 1
+    cov_preg_fdepot <- 0.16; label("Fractional increase in relative bioavailability during pregnancy (unitless)") # Table 2 row 'F (%) relative to non-pregnant women' = 116, i.e. 1.16 - 1
 
     # Intrinsic hepatic clearance by CYP2B6 metabolizer subpopulation, 70 kg
     lclint <- log(4580); label("Apparent intrinsic hepatic clearance CLint/F, extensive metabolizer, 70 kg (L/h)") # Table 2 row 'CLint/F (L/h) Extensive' = 4580
@@ -113,8 +113,8 @@ Schalkwijk_2018_efavirenz <- function() {
     lkd <- fixed(log(2.05)); label("Efavirenz-albumin dissociation constant kD (uM)") # Methods 2.2: kD 'fixed to the in vitro literature value, 2.05 uM'
 
     # Allometric exponents (Methods 2.3)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on flow parameters CLint/F, Q/F and Qhep (unitless)") # Methods 2.3: 'fixed to 3/4 for flow parameters'
-    e_wt_vc <- fixed(1); label("Allometric exponent on volumes Vc/F and Vp/F (unitless)") # Methods 2.3: 'and 1 for volumes of distribution'
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on flow parameters CLint/F, Q/F and Qhep (unitless)") # Methods 2.3: 'fixed to 3/4 for flow parameters'
+    cov_wt_vc <- fixed(1); label("Allometric exponent on volumes Vc/F and Vp/F (unitless)") # Methods 2.3: 'and 1 for volumes of distribution'
 
     # IIV, reported as %CV; omega^2 = log(1 + CV^2). The CLint/MAT correlation
     # (6%) was not included (Results paragraph 1).
@@ -153,14 +153,14 @@ Schalkwijk_2018_efavirenz <- function() {
     lclint_pheno <- cyp2b6_em * lclint + CYP2B6_IM * lclint_hepatic_im + CYP2B6_PM * lclint_hepatic_pm
 
     # 2. Individual parameters
-    clint <- exp(lclint_pheno + etalclint) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc
-    q <- exp(lq) * (WT / 70)^e_wt_cl
-    q_liver <- exp(lq_liver) * (WT / 70)^e_wt_cl
+    clint <- exp(lclint_pheno + etalclint) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc
+    q <- exp(lq) * (WT / 70)^cov_wt_cl
+    q_liver <- exp(lq_liver) * (WT / 70)^cov_wt_cl
     kd <- exp(lkd)
     mtt <- exp(lmtt * (1 - PREG) + lmtt_preg * PREG + etalmtt)
-    fdepot <- exp(lfdepot + iov_fdepot) * (1 + e_preg_fdepot * PREG)
+    fdepot <- exp(lfdepot + iov_fdepot) * (1 + cov_preg_fdepot * PREG)
 
     # Well-stirred liver (Eqs 1-4). The liver is algebraic: systemic hepatic
     # clearance qhp * eh acts on central, and the absorbed dose loses the

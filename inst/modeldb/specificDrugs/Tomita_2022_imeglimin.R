@@ -11,7 +11,7 @@ Tomita_2022_imeglimin <- function() {
       units = "mL/min/1.73 m^2",
       type = "continuous",
       reference_category = NULL,
-      notes = "Creatinine-based eGFR: the three-variable Japanese equation for Japanese subjects and the CKD-EPI equation for Western subjects (Tomita 2022 Methods 'Clinical studies'). Enters CL/F linearly, centred at the population median 81.4 and capped at 120 (Equation 8): (1 + (min(CRCL, 120) - 81.4) * e_crcl_cl). Observed range 14.1-152.",
+      notes = "Creatinine-based eGFR: the three-variable Japanese equation for Japanese subjects and the CKD-EPI equation for Western subjects (Tomita 2022 Methods 'Clinical studies'). Enters CL/F linearly, centred at the population median 81.4 and capped at 120 (Equation 8): (1 + (min(CRCL, 120) - 81.4) * cov_crcl_cl). Observed range 14.1-152.",
       source_name = "eGFR"
     ),
     WT = list(
@@ -35,7 +35,7 @@ Tomita_2022_imeglimin <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = 0,
-      notes = "1 = Japanese subject, 0 = Western subject (mostly White; Table 2 note). Fractional effect on Q/F (Equation 2): (1 + e_japanese_q * RACE_JAPANESE).",
+      notes = "1 = Japanese subject, 0 = Western subject (mostly White; Table 2 note). Fractional effect on Q/F (Equation 2): (1 + cov_japanese_q * RACE_JAPANESE).",
       source_name = "Japanese"
     ),
     FORM_CAPSULE = list(
@@ -59,7 +59,7 @@ Tomita_2022_imeglimin <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = 1,
-      notes = "1 = non-fasting (regular meal, high-fat meal, or no specific instruction on meal times); 0 = fasted or semi-fasted (Table 3 footnote b). The paper's reference is the non-fasting condition, so the fasting effects enter as (1 + e_fasted_tlag * (1 - FED)) and (1 + e_fasted_ka * (1 - FED)). Per dose record.",
+      notes = "1 = non-fasting (regular meal, high-fat meal, or no specific instruction on meal times); 0 = fasted or semi-fasted (Table 3 footnote b). The paper's reference is the non-fasting condition, so the fasting effects enter as (1 + cov_fasted_tlag * (1 - FED)) and (1 + cov_fasted_ka * (1 - FED)). Per dose record.",
       source_name = "Food"
     ),
     STUDY_IMEGLIMIN_PHASE1 = list(
@@ -115,22 +115,22 @@ Tomita_2022_imeglimin <- function() {
 
     # Dose nonlinearity (labelled imeglimin hydrochloride dose, mg)
     lfdepot_dose50 <- log(2410); label("Labelled dose at 50% of the maximal decrease in F, D50 (mg)") # Table 3: D50 = 2410 mg (RSE 13.0%); Equation 7
-    e_dose_ka <- -0.138; label("Power exponent on (labelled dose / 1000 mg) for ka (unitless)") # Table 3: theta ka,Dose = -0.138 (RSE 20.5%); Equation 1
+    cov_dose_ka <- -0.138; label("Power exponent on (labelled dose / 1000 mg) for ka (unitless)") # Table 3: theta ka,Dose = -0.138 (RSE 20.5%); Equation 1
 
     # Renal function, body size and age
-    e_crcl_cl <- 0.00951; label("Linear slope of eGFR (capped at 120) on CL/F, centred at 81.4 (1/(mL/min/1.73 m^2))") # Table 3: theta CL/F,eGFR = 0.00951 (RSE 3.60%); Equation 8
-    e_wt_cl <- 0.388; label("Power exponent on (WT / 77.35 kg) for CL/F (unitless)") # Table 3: theta CL/F,WT = 0.388 (RSE 13.4%); Equation 9
-    e_age_cl <- -0.343; label("Power exponent on (AGE / 59 y) for CL/F (unitless)") # Table 3: theta CL/F,Age = -0.343 (RSE 12.6%); Equation 10
-    e_wt_vc <- 0.802; label("Power exponent on (WT / 77.35 kg) for Vc/F (unitless)") # Table 3: theta Vc/F,WT = 0.802 (RSE 22.6%); Equation 1
-    e_age_q <- -0.859; label("Power exponent on (AGE / 59 y) for Q/F (unitless)") # Table 3: 'Age on Q/F' = -0.859 (RSE 16.0%); Equation 1
-    e_japanese_q <- -0.291; label("Fractional change in Q/F for Japanese subjects (unitless)") # Table 3: 'Japanese on Q/F' = -0.291 (RSE 17.7%); Equation 2
+    cov_crcl_cl <- 0.00951; label("Linear slope of eGFR (capped at 120) on CL/F, centred at 81.4 (1/(mL/min/1.73 m^2))") # Table 3: theta CL/F,eGFR = 0.00951 (RSE 3.60%); Equation 8
+    cov_wt_cl <- 0.388; label("Power exponent on (WT / 77.35 kg) for CL/F (unitless)") # Table 3: theta CL/F,WT = 0.388 (RSE 13.4%); Equation 9
+    cov_age_cl <- -0.343; label("Power exponent on (AGE / 59 y) for CL/F (unitless)") # Table 3: theta CL/F,Age = -0.343 (RSE 12.6%); Equation 10
+    cov_wt_vc <- 0.802; label("Power exponent on (WT / 77.35 kg) for Vc/F (unitless)") # Table 3: theta Vc/F,WT = 0.802 (RSE 22.6%); Equation 1
+    cov_age_q <- -0.859; label("Power exponent on (AGE / 59 y) for Q/F (unitless)") # Table 3: 'Age on Q/F' = -0.859 (RSE 16.0%); Equation 1
+    cov_japanese_q <- -0.291; label("Fractional change in Q/F for Japanese subjects (unitless)") # Table 3: 'Japanese on Q/F' = -0.291 (RSE 17.7%); Equation 2
 
     # Formulation and food (fractional effects, Equation 2)
-    e_capsule_tlag <- 2.45; label("Fractional change in lag time for the capsule vs optimised tablet (unitless)") # Table 3: 'Capsule formulation on ALAG' = 2.45 (RSE 16.0%)
-    e_convtab_tlag <- 0.719; label("Fractional change in lag time for the conventional vs optimised tablet (unitless)") # Table 3: 'Conventional tablet formulation on ALAG' = 0.719 (RSE 28.6%)
-    e_capsconv_ka <- 0.298; label("Fractional change in ka for the capsule or conventional tablet vs optimised tablet (unitless)") # Table 3: 'Capsule or conventional tablet formulation on ka' = 0.298 (RSE 15.4%)
-    e_fasted_tlag <- -0.449; label("Fractional change in lag time when fasted or semi-fasted vs non-fasting (unitless)") # Table 3: 'Fasted or semi-fasted on ALAG' = -0.449 (RSE 12.4%)
-    e_fasted_ka <- 0.389; label("Fractional change in ka when fasted or semi-fasted vs non-fasting (unitless)") # Table 3: 'Fasted or semi-fasted on ka' = 0.389 (RSE 27.2%)
+    cov_capsule_tlag <- 2.45; label("Fractional change in lag time for the capsule vs optimised tablet (unitless)") # Table 3: 'Capsule formulation on ALAG' = 2.45 (RSE 16.0%)
+    cov_convtab_tlag <- 0.719; label("Fractional change in lag time for the conventional vs optimised tablet (unitless)") # Table 3: 'Conventional tablet formulation on ALAG' = 0.719 (RSE 28.6%)
+    cov_capsconv_ka <- 0.298; label("Fractional change in ka for the capsule or conventional tablet vs optimised tablet (unitless)") # Table 3: 'Capsule or conventional tablet formulation on ka' = 0.298 (RSE 15.4%)
+    cov_fasted_tlag <- -0.449; label("Fractional change in lag time when fasted or semi-fasted vs non-fasting (unitless)") # Table 3: 'Fasted or semi-fasted on ALAG' = -0.449 (RSE 12.4%)
+    cov_fasted_ka <- 0.389; label("Fractional change in ka when fasted or semi-fasted vs non-fasting (unitless)") # Table 3: 'Fasted or semi-fasted on ka' = 0.389 (RSE 27.2%)
 
     # IIV. Table 3 reports each IIV as a 'CV' with RSEs 'on approximate standard
     # deviation scale'; the residual rows in the same column are log-scale SDs, so the
@@ -151,7 +151,7 @@ Tomita_2022_imeglimin <- function() {
     #    (labelled x 0.810, Methods 'Clinical studies'), so the labelled dose is
     #    podo(depot) / 0.810. Before the first dose arrives in the depot (including the
     #    first lag interval) podo(depot) is NA or 0, which would poison the ODE through
-    #    (dose / 1000)^e_dose_ka; the depot is empty then, so the neutral reference dose
+    #    (dose / 1000)^cov_dose_ka; the depot is empty then, so the neutral reference dose
     #    is substituted.
     dose_label <- podo(depot) / 0.810
     if (is.na(dose_label) || dose_label <= 0) {
@@ -164,20 +164,20 @@ Tomita_2022_imeglimin <- function() {
     # 2. Covariate terms
     # Equation 8: linear eGFR effect capped at 120, centred at 81.4
     crcl_cap <- min(CRCL, 120)
-    f_crcl_cl <- 1 + (crcl_cap - 81.4) * e_crcl_cl
+    f_crcl_cl <- 1 + (crcl_cap - 81.4) * cov_crcl_cl
     fasted <- 1 - FED
 
     # 3. Individual parameters
-    ka <- exp(lka + etalka) * (dose_label / 1000)^e_dose_ka *
-      (1 + e_capsconv_ka * (FORM_CAPSULE + FORM_IMEGLIMIN_CONVENTIONAL_TABLET)) *
-      (1 + e_fasted_ka * fasted)
-    tlag <- exp(ltlag) * (1 + e_capsule_tlag * FORM_CAPSULE) *
-      (1 + e_convtab_tlag * FORM_IMEGLIMIN_CONVENTIONAL_TABLET) *
-      (1 + e_fasted_tlag * fasted)
+    ka <- exp(lka + etalka) * (dose_label / 1000)^cov_dose_ka *
+      (1 + cov_capsconv_ka * (FORM_CAPSULE + FORM_IMEGLIMIN_CONVENTIONAL_TABLET)) *
+      (1 + cov_fasted_ka * fasted)
+    tlag <- exp(ltlag) * (1 + cov_capsule_tlag * FORM_CAPSULE) *
+      (1 + cov_convtab_tlag * FORM_IMEGLIMIN_CONVENTIONAL_TABLET) *
+      (1 + cov_fasted_tlag * fasted)
     fdepot <- exp(lfdepot + etalfdepot) * f_dose
-    cl <- exp(lcl + etalcl) * f_crcl_cl * (WT / 77.35)^e_wt_cl * (AGE / 59)^e_age_cl
-    vc <- exp(lvc + etalvc) * (WT / 77.35)^e_wt_vc
-    q <- exp(lq) * (AGE / 59)^e_age_q * (1 + e_japanese_q * RACE_JAPANESE)
+    cl <- exp(lcl + etalcl) * f_crcl_cl * (WT / 77.35)^cov_wt_cl * (AGE / 59)^cov_age_cl
+    vc <- exp(lvc + etalvc) * (WT / 77.35)^cov_wt_vc
+    q <- exp(lq) * (AGE / 59)^cov_age_q * (1 + cov_japanese_q * RACE_JAPANESE)
     vp <- exp(lvp + etalvp)
 
     # 4. Micro-constants

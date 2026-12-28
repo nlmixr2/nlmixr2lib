@@ -121,16 +121,16 @@ Masters_2026_sasanlimab <- function() {
     ld1 <- log(0.116); label("Duration of the zero-order input into the SC depot D1 (day)") # Table 3: thetaD1 = 0.116 days (RSE 25%)
 
     # Allometric exponents of baseline body weight (reference 70 kg)
-    e_wt_cl <- 0.980; label("Allometric exponent of baseline body weight on CL (unitless)") # Table 3: thetaBBW on CL = 0.980 (RSE 5.5%); Equation S1
-    e_wt_vc <- 1.21; label("Allometric exponent of baseline body weight on V2 (unitless)") # Table 3: thetaBBW on V2 = 1.21 (RSE 11%); Equation S2
+    cov_wt_cl <- 0.980; label("Allometric exponent of baseline body weight on CL (unitless)") # Table 3: thetaBBW on CL = 0.980 (RSE 5.5%); Equation S1
+    cov_wt_vc <- 1.21; label("Allometric exponent of baseline body weight on V2 (unitless)") # Table 3: thetaBBW on V2 = 1.21 (RSE 11%); Equation S2
 
     # Covariate effects on CL (Equation S1)
-    e_creat_cl <- -0.129; label("Power exponent of baseline serum creatinine on CL (unitless)") # Table 3: thetaBSCR effect on CL = -0.129 (RSE 38%)
-    e_alb_cl <- -0.775; label("Power exponent of baseline albumin on CL (unitless)") # Table 3: thetaBALB effect on CL = -0.775 (RSE 18%)
-    e_alp_cl <- 0.0005; label("Linear effect of baseline alkaline phosphatase on CL (1/(U/L))") # Table 3: thetaBALK effect on CL = 0.0005 (RSE 43%)
-    e_tumtp_nsclc_cl <- 0.332; label("Fractional change in CL for NSCLC vs NMIBC (unitless)") # Table 3: thetaChange in CL for NSCLC = 0.332 (RSE 13%)
-    e_tumtp_bladder_cl <- 0.310; label("Fractional change in CL for urothelial carcinoma vs NMIBC (unitless)") # Table 3: thetaChange in CL for UC = 0.310 (RSE 29%)
-    e_tumtp_other_cl <- 0.108; label("Fractional change in CL for other tumor types vs NMIBC (unitless)") # Table 3: thetaChange in CL for other cancer types = 0.108 (RSE 54%)
+    cov_creat_cl <- -0.129; label("Power exponent of baseline serum creatinine on CL (unitless)") # Table 3: thetaBSCR effect on CL = -0.129 (RSE 38%)
+    cov_alb_cl <- -0.775; label("Power exponent of baseline albumin on CL (unitless)") # Table 3: thetaBALB effect on CL = -0.775 (RSE 18%)
+    cov_alp_cl <- 0.0005; label("Linear effect of baseline alkaline phosphatase on CL (1/(U/L))") # Table 3: thetaBALK effect on CL = 0.0005 (RSE 43%)
+    cov_tumtp_nsclc_cl <- 0.332; label("Fractional change in CL for NSCLC vs NMIBC (unitless)") # Table 3: thetaChange in CL for NSCLC = 0.332 (RSE 13%)
+    cov_tumtp_bladder_cl <- 0.310; label("Fractional change in CL for urothelial carcinoma vs NMIBC (unitless)") # Table 3: thetaChange in CL for UC = 0.310 (RSE 29%)
+    cov_tumtp_other_cl <- 0.108; label("Fractional change in CL for other tumor types vs NMIBC (unitless)") # Table 3: thetaChange in CL for other cancer types = 0.108 (RSE 54%)
 
     # IIV: Table 3 omega^2 values (CV% column = sqrt(omega^2)); the
     # 'wCL/V2 Correlation' row 0.0625 is the CL-V2 covariance (its CV column
@@ -146,11 +146,11 @@ Masters_2026_sasanlimab <- function() {
     alb_gdl <- ALB / 10
 
     # Tumor type enters as (1 + Tumor Type) with NMIBC as reference (Equation S1)
-    tumtp_cl <- 1 + e_tumtp_nsclc_cl * TUMTP_NSCLC + e_tumtp_bladder_cl * TUMTP_BLADDER + e_tumtp_other_cl * TUMTP_OTHER
+    tumtp_cl <- 1 + cov_tumtp_nsclc_cl * TUMTP_NSCLC + cov_tumtp_bladder_cl * TUMTP_BLADDER + cov_tumtp_other_cl * TUMTP_OTHER
 
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (CREAT / 0.90)^e_creat_cl *
-      (alb_gdl / 4.3)^e_alb_cl * (1 + e_alp_cl * (ALP - 80)) * tumtp_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (CREAT / 0.90)^cov_creat_cl *
+      (alb_gdl / 4.3)^cov_alb_cl * (1 + cov_alp_cl * (ALP - 80)) * tumtp_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     q <- exp(lq)
     vp <- exp(lvp)
     ka <- exp(lka)

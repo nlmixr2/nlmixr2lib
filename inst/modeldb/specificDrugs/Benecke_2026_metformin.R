@@ -98,8 +98,8 @@ Benecke_2026_metformin <- function() {
     lcl <- log(70.2); label("Apparent clearance CL/F at reference LBM 51.16 kg (L/h)") # Table 1 'CL/F' = 70.2 L/h (RSE 6.4%)
     lvc <- log(35.7); label("Apparent central volume V/F at reference LBM 51.16 kg (L)") # Table 1 'V/F' = 35.7 L (RSE 29.6%)
     ld1 <- log(5.15); label("Duration of zero-order release from the XR tablet into depot (h)") # Table 1 'Drelease' = 5.15 h (RSE 4.2%)
-    e_lbm_cl <- fixed(0.75); label("Allometric exponent of LBM on CL/F (unitless)") # Table 1 'beta CL,LBM' = 0.75, fixed a priori
-    e_lbm_vc <- fixed(1); label("Allometric exponent of LBM on V/F (unitless)") # Table 1 'beta V,LBM' = 1.00, fixed a priori
+    cov_lbm_cl <- fixed(0.75); label("Allometric exponent of LBM on CL/F (unitless)") # Table 1 'beta CL,LBM' = 0.75, fixed a priori
+    cov_lbm_vc <- fixed(1); label("Allometric exponent of LBM on V/F (unitless)") # Table 1 'beta V,LBM' = 1.00, fixed a priori
 
     # Table 1 reports IIV as omega (SD of eta); variance = omega^2
     etalka ~ 0.0361 # Table 1 ka omega = 0.19 (CV 19%); 0.19^2
@@ -112,8 +112,8 @@ Benecke_2026_metformin <- function() {
   model({
     # Reference LBM = cohort median 51.16 kg (Methods; Figure 3 caption)
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (LBM / 51.16)^e_lbm_cl
-    vc <- exp(lvc + etalvc) * (LBM / 51.16)^e_lbm_vc
+    cl <- exp(lcl + etalcl) * (LBM / 51.16)^cov_lbm_cl
+    vc <- exp(lvc + etalvc) * (LBM / 51.16)^cov_lbm_vc
     d1 <- exp(ld1)
 
     kel <- cl / vc

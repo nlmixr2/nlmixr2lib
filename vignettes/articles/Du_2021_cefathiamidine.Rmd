@@ -80,14 +80,14 @@ collected here.
 |---|---|---|
 | `lcl` (CL at 10.25 kg, 1.25 years) | log(2.20) L/h | Table 2, theta_1 = 2.20 (RSE 8.30%) |
 | `lvc` (V at 10.25 kg) | log(3.36) L | Table 2, theta_2 = 3.36 (RSE 8.2%) |
-| `e_wt_cl` | fixed(0.75) | Methods and Results, Covariate Analysis: fixed allometric exponent 0.75 for CL; Table 2 CL formula |
-| `e_wt_vc` | fixed(1) | Methods and Results, Covariate Analysis: fixed exponent 1 for V; Table 2 V formula |
-| `e_age_cl` | 0.662 | Table 2, theta_3 = 0.662 (RSE 21.6%) in F_age = (AGE/1.25)^theta_3 |
+| `cov_wt_cl` | fixed(0.75) | Methods and Results, Covariate Analysis: fixed allometric exponent 0.75 for CL; Table 2 CL formula |
+| `cov_wt_vc` | fixed(1) | Methods and Results, Covariate Analysis: fixed exponent 1 for V; Table 2 V formula |
+| `cov_age_cl` | 0.662 | Table 2, theta_3 = 0.662 (RSE 21.6%) in F_age = (AGE/1.25)^theta_3 |
 | `etalcl ~ 0.063478` | log(0.256^2 + 1) | Table 2, IIV CL 25.6% (shrinkage 15.1%) |
 | `etalvc ~ 0.048958` | log(0.224^2 + 1) | Table 2, IIV V 22.4% (shrinkage 28.5%) |
 | `expSd <- 0.223191` | sqrt(log(0.226^2 + 1)) | Table 2, ERR(1) 22.6% (shrinkage 35.4%); Results: exponential residual model |
-| `cl <- exp(lcl + etalcl) * (WT/10.25)^e_wt_cl * (AGE/1.25)^e_age_cl` | | Table 2 CL formula and footnote (10.25 kg and 1.25 years are the cohort medians) |
-| `vc <- exp(lvc + etalvc) * (WT/10.25)^e_wt_vc` | | Table 2 V formula |
+| `cl <- exp(lcl + etalcl) * (WT/10.25)^cov_wt_cl * (AGE/1.25)^cov_age_cl` | | Table 2 CL formula and footnote (10.25 kg and 1.25 years are the cohort medians) |
+| `vc <- exp(lvc + etalvc) * (WT/10.25)^cov_wt_vc` | | Table 2 V formula |
 | `d/dt(central) <- -kel * central` | | Results, Model Building: one-compartment model with first-order elimination |
 | `Cc ~ lnorm(expSd)` | | Results, Model Building: exponential residual variability |
 | Individual parameters | | Methods: theta_i = theta * exp(eta_i) |

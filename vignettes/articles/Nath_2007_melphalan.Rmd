@@ -86,9 +86,9 @@ covariate population PK model, development dataset).
 |----------------------|-------|-----------------|
 | `lcl` = log(theta5)             | log(0.34)                                              | Table 4 row theta5 (CL coefficient on WT, 0.34 L/h per kg)                              |
 | `lvc` = log(theta2)             | log(1.12)                                              | Table 4 row theta2 (constant in V model, 1.12 L)                                         |
-| `e_wt_vc` = theta8              | 0.178                                                  | Table 4 row theta8 (V coefficient on WT, 0.178 L per kg)                                 |
-| `e_prior_carboplatin_cl`        | -3.17                                                  | Table 4 row theta6 (CL effect for prior carboplatin, -3.17 L/h)                          |
-| `e_crcl_cl` = theta7            | 0.0377                                                 | Table 4 row theta7 (CL coefficient on GFR, 0.0377 L/h per (mL/min/1.73 m^2))             |
+| `cov_wt_vc` = theta8              | 0.178                                                  | Table 4 row theta8 (V coefficient on WT, 0.178 L per kg)                                 |
+| `cov_prior_carboplatin_cl`        | -3.17                                                  | Table 4 row theta6 (CL effect for prior carboplatin, -3.17 L/h)                          |
+| `cov_crcl_cl` = theta7            | 0.0377                                                 | Table 4 row theta7 (CL coefficient on GFR, 0.0377 L/h per (mL/min/1.73 m^2))             |
 | `lk12` = log(theta3)            | log(1.70)                                              | Table 4 row theta3 (k12 = 1.70 1/h)                                                       |
 | `lk21` = log(theta4)            | log(1.84)                                              | Table 4 row theta4 (k21 = 1.84 1/h)                                                       |
 | theta1 (CL intercept)           | Fixed to zero                                          | Table 4 row theta1                                                                        |

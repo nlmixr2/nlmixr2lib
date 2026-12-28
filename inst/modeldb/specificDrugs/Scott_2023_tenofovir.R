@@ -118,9 +118,9 @@ Scott_2023_tenofovir <- function() {
     lq <- log(295); label("Apparent intercompartmental clearance Q/F (L/h)") # Table 2 'Q/F (L/h)' 295 (RSE 18%)
     lvp <- log(1120); label("Apparent peripheral volume V3/F (L)") # Table 2 'V3/F (L/h)' 1120 (RSE 18%); the 'L/h' unit is a misprint for L
 
-    e_tri1_cl <- 0.214; label("Fractional increase in CL/F during the 1st trimester (fraction)") # Table 2 'CL/F increment during 1st trimester (%)' 21.4% (RSE 55); Results 'TFV model' 1.214-fold
-    e_tri2_cl <- 0.339; label("Fractional increase in CL/F during the 2nd trimester (fraction)") # Table 2 'CL/F increment during 2nd trimester (%)' 33.9% (RSE 34); Results 'TFV model' 1.339-fold
-    e_tri3_cl <- 0.639; label("Fractional increase in CL/F during the 3rd trimester (fraction)") # Table 2 'CL/F increment during 3rd trimester (%)' 63.9% (RSE 29); Results 'TFV model' 1.639-fold
+    cov_tri1_cl <- 0.214; label("Fractional increase in CL/F during the 1st trimester (fraction)") # Table 2 'CL/F increment during 1st trimester (%)' 21.4% (RSE 55); Results 'TFV model' 1.214-fold
+    cov_tri2_cl <- 0.339; label("Fractional increase in CL/F during the 2nd trimester (fraction)") # Table 2 'CL/F increment during 2nd trimester (%)' 33.9% (RSE 34); Results 'TFV model' 1.339-fold
+    cov_tri3_cl <- 0.639; label("Fractional increase in CL/F during the 3rd trimester (fraction)") # Table 2 'CL/F increment during 3rd trimester (%)' 63.9% (RSE 29); Results 'TFV model' 1.639-fold
 
     # Exponential BSV (Methods 'Model development'); Table 2 reports %CV,
     # converted with omega^2 = log(1 + CV^2).
@@ -143,7 +143,7 @@ Scott_2023_tenofovir <- function() {
     TRI3 <- ifelse(EGA >= 28, 1, 0)
 
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (1 + e_tri1_cl * TRI1 + e_tri2_cl * TRI2 + e_tri3_cl * TRI3)
+    cl <- exp(lcl + etalcl) * (1 + cov_tri1_cl * TRI1 + cov_tri2_cl * TRI2 + cov_tri3_cl * TRI3)
     vc <- exp(lvc + etalvc)
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)

@@ -57,7 +57,7 @@ Pargatzi_2024_s_ketamine_dog <- function() {
     lvp <- log(2.82); label("S-ketamine peripheral volume V(S-2) per kg (L/kg)") # Table 1 'VS/R-2' S-Ket = 2.82 L/kg; Suppl. S1 Table S1_2.2.4 V2_pop = 2.82 (RSE 12.9%)
     lq <- log(0.18); label("S-ketamine intercompartmental clearance Cl(S-12) per kg (L/kg/min)") # Table 1 'ClS/R-12' S-Ket = 0.18; Suppl. S1 Table S1_2.2.4 Q_pop = 0.18 (RSE 27.6%)
     lcl <- log(0.42); label("S-ketamine elimination clearance Cl(Se) per kg at WT = 0 (L/kg/min)") # Table 1 'ClS/R-e' S-Ket = 0.42; Suppl. S1 Table S1_2.2.4 Cl_pop = 0.42 (RSE 53.7%)
-    e_wt_cl <- -0.13; label("Uncentred exponential body-weight effect on log S-ketamine elimination clearance (1/kg)") # Table 1 'ClS/R-e' covariate '-0.13 BW'; Suppl. S1 Table S1_2.2.4 beta_Cl_Weight_kg_ = -0.13 (RSE 45.8%)
+    cov_wt_cl <- -0.13; label("Uncentred exponential body-weight effect on log S-ketamine elimination clearance (1/kg)") # Table 1 'ClS/R-e' covariate '-0.13 BW'; Suppl. S1 Table S1_2.2.4 beta_Cl_Weight_kg_ = -0.13 (RSE 45.8%)
     lkmet_snk <- log(0.062); label("S-norketamine formation rate constant Kpm out of the S-ketamine central compartment (1/min)") # Table 1 'ClS/R-1N' S-Ket = 0.062; Suppl. S1 Table S1_2.2.4 Kpm_pop = 0.062 (RSE 12.6%)
     lcl_snk <- log(0.079); label("S-norketamine elimination clearance Cl(SNe) per kg (L/kg/min)") # Table 1 'ClS/R-Ne' S-Ket = 0.079; Suppl. S1 Table S1_2.2.4 Clm_pop = 0.079 (RSE 17.6%)
 
@@ -92,7 +92,7 @@ Pargatzi_2024_s_ketamine_dog <- function() {
     vc <- exp(lvc) * WT
     vp <- exp(lvp) * WT
     q <- exp(lq + iov_q) * WT
-    cl <- exp(lcl + e_wt_cl * WT + iov_cl) * WT
+    cl <- exp(lcl + cov_wt_cl * WT + iov_cl) * WT
     cl_snk <- exp(lcl_snk) * WT
     kmet_snk <- exp(lkmet_snk + iov_kmet_snk)
 

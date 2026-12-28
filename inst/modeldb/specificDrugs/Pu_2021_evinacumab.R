@@ -98,10 +98,10 @@ Pu_2021_evinacumab <- function() {
     lfdepot <- log(0.714);    label("Log SC bioavailability; F = 0.714 (fraction)")                                        # Pu 2021 Table 1 final-model F = 0.714
 
     # ----- PK covariate effects (Pu 2021 Table 1 covariate block) -----
-    e_wt_cl       <- fixed(0.75);  label("Allometric power exponent: (WT/74.1)^e_wt_cl on linear CL (unitless)")            # Pu 2021 Table 1 weight ~ linear clearance, fixed
-    e_wt_vc_vp    <- 0.875;        label("Allometric power exponent: (WT/74.1)^e_wt_vc_vp on Vc, shared with Q and Vp via the weight-invariance of K23/K32 (unitless)")  # Pu 2021 Table 1 weight ~ central V (estimated)
-    e_angptl3_vmax <- 0.405;       label("Power exponent of (ANGPTL3 / 0.08 mg/L) on Vmax (unitless)")                      # Pu 2021 Table 1 ANGPTL3 ~ Vmax
-    e_dis_hofh_vmax <- -0.289;     label("Exponential effect of DIS_HOFH on Vmax: Vmax * exp(theta * DIS_HOFH); HoFH gives ~25% reduction (unitless)")  # Pu 2021 Table 1 disease state ~ Vmax
+    cov_wt_cl       <- fixed(0.75);  label("Allometric power exponent: (WT/74.1)^cov_wt_cl on linear CL (unitless)")            # Pu 2021 Table 1 weight ~ linear clearance, fixed
+    cov_wt_vc_vp    <- 0.875;        label("Allometric power exponent: (WT/74.1)^cov_wt_vc_vp on Vc, shared with Q and Vp via the weight-invariance of K23/K32 (unitless)")  # Pu 2021 Table 1 weight ~ central V (estimated)
+    cov_angptl3_vmax <- 0.405;       label("Power exponent of (ANGPTL3 / 0.08 mg/L) on Vmax (unitless)")                      # Pu 2021 Table 1 ANGPTL3 ~ Vmax
+    cov_dis_hofh_vmax <- -0.289;     label("Exponential effect of DIS_HOFH on Vmax: Vmax * exp(theta * DIS_HOFH); HoFH gives ~25% reduction (unitless)")  # Pu 2021 Table 1 disease state ~ Vmax
 
     # ----- PK inter-individual variability (Pu 2021 Table 1 OMEGA block) -----
     # Paper Table 1 reports the lower-triangular OMEGA in the SD/correlation form:
@@ -127,9 +127,9 @@ Pu_2021_evinacumab <- function() {
     lic50  <- log(57.4);  label("Evinacumab concentration giving 50% of Imax at 211 mg/dL baseline-LDL reference (mg/L)")     # Pu 2021 Table 2 final-model IC50
 
     # ----- PD covariate effects (Pu 2021 Table 2 covariate block; supplement final NONMEM expressions) -----
-    e_wt_imax       <- -0.27;  label("Power exponent of (WT/71 kg) on Imax (unitless)")                                       # Pu 2021 Table 2 Imax ~ weight (power)
-    e_nonwhite_imax <- -0.191; label("Exponential effect of (1 - RACE_WHITE) on Imax: exp(theta * (1 - RACE_WHITE)) (unitless)")  # Pu 2021 Table 2 Imax ~ race (footnote: theta = -0.191248); model uses (1 - RACE_WHITE) so non-White subjects (RACE_WHITE = 0) get the exp(-0.191) ~ 0.83 multiplier and the White-reference TVImax = 0.7435 is preserved unchanged
-    e_ldlc_ic50     <- -1.17;  label("Power exponent of (baseline LDLC / 211 mg/dL) on IC50 (unitless)")                       # Pu 2021 Table 2 IC50 ~ baseline LDL (power)
+    cov_wt_imax       <- -0.27;  label("Power exponent of (WT/71 kg) on Imax (unitless)")                                       # Pu 2021 Table 2 Imax ~ weight (power)
+    cov_nonwhite_imax <- -0.191; label("Exponential effect of (1 - RACE_WHITE) on Imax: exp(theta * (1 - RACE_WHITE)) (unitless)")  # Pu 2021 Table 2 Imax ~ race (footnote: theta = -0.191248); model uses (1 - RACE_WHITE) so non-White subjects (RACE_WHITE = 0) get the exp(-0.191) ~ 0.83 multiplier and the White-reference TVImax = 0.7435 is preserved unchanged
+    cov_ldlc_ic50     <- -1.17;  label("Power exponent of (baseline LDLC / 211 mg/dL) on IC50 (unitless)")                       # Pu 2021 Table 2 IC50 ~ baseline LDL (power)
 
     # ----- PD inter-individual variability (Pu 2021 Table 2 OMEGA block) -----
     # Paper Table 2 reports the diagonal OMEGA values directly as variances in the
@@ -148,12 +148,12 @@ Pu_2021_evinacumab <- function() {
     # and Vp = Q / K32 inherit the Vc allometric exponent. The paper does not report
     # IIV on Q, Vp, Vmax, Km, or F, so these parameters are typical-value-only in this layer.
     ka    <- exp(lka + etalka)
-    cl    <- exp(lcl + etalcl) * (WT / 74.1)^e_wt_cl
-    vc    <- exp(lvc + etalvc) * (WT / 74.1)^e_wt_vc_vp
-    vp    <- exp(lvp)          * (WT / 74.1)^e_wt_vc_vp
-    q     <- exp(lq)           * (WT / 74.1)^e_wt_vc_vp
+    cl    <- exp(lcl + etalcl) * (WT / 74.1)^cov_wt_cl
+    vc    <- exp(lvc + etalvc) * (WT / 74.1)^cov_wt_vc_vp
+    vp    <- exp(lvp)          * (WT / 74.1)^cov_wt_vc_vp
+    q     <- exp(lq)           * (WT / 74.1)^cov_wt_vc_vp
     km    <- exp(lkm)
-    vmax  <- exp(lvmax) * (ANGPTL3 / 0.08)^e_angptl3_vmax * exp(e_dis_hofh_vmax * DIS_HOFH)
+    vmax  <- exp(lvmax) * (ANGPTL3 / 0.08)^cov_angptl3_vmax * exp(cov_dis_hofh_vmax * DIS_HOFH)
     alag1 <- exp(ltlag + etaltlag)
     fdepot <- exp(lfdepot)
 
@@ -178,8 +178,8 @@ Pu_2021_evinacumab <- function() {
     # ----- Individual PD parameters (Pu 2021 Table 2 reference WT = 71 kg, LDLC = 211 mg/dL,
     #       RACE_WHITE = 1 (White)) -----
     kin   <- exp(lkin + etalkin)
-    imax  <- exp(limax) * (WT / 71)^e_wt_imax * exp(e_nonwhite_imax * (1 - RACE_WHITE))
-    ic50  <- exp(lic50 + etalic50) * (LDLC / 211)^e_ldlc_ic50
+    imax  <- exp(limax) * (WT / 71)^cov_wt_imax * exp(cov_nonwhite_imax * (1 - RACE_WHITE))
+    ic50  <- exp(lic50 + etalic50) * (LDLC / 211)^cov_ldlc_ic50
 
     # Kout enforces baseline LDL = LDLC at steady state (no drug): Kin = Kout * LDLC.
     # Per-subject baseline LDLC is the time-fixed baseline value carried in the data.

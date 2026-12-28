@@ -62,7 +62,7 @@ str(rxode2::rxode(readModelDb("He_2020_phosphocreatine"))$population)
 | `lcl_creatine` (CL Cr) | 0.0825 L/min | Table 2; Eq. 17 |
 | `lq_creatine` (Q Cr) | 0.146 L/min | Table 2 |
 | `lrbase_creatine` (baseCr) | 66.6 umol/L | Table 2 |
-| `e_crcl_cl_creatine` | 0.311, reference 127.78 mL/min/1.73 m^2 | Table 2; Eq. 17 |
+| `cov_crcl_cl_creatine` | 0.311, reference 127.78 mL/min/1.73 m^2 | Table 2; Eq. 17 |
 | `etalcl`, `etalvc_creatine`, `etalvp_creatine`, `etalcl_creatine`, `etalrbase_creatine` | 0.0378, 0.0882, 0.0354, 0.0233, 0.121 | Table 2 (omega^2) |
 | `propSd`, `propSd_creatine` | 0.244, 0.0519 | Table 2 (sigma); Methods Eq. 7 |
 

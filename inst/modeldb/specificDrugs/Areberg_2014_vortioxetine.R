@@ -110,18 +110,18 @@ Areberg_2014_vortioxetine <- function() {
     label("Absorption lag time ALAG1 (h)") # Table 4 'ALAG Estimate (hr)' = 0.781
 
     # CYP2D6-specific typical CL/F (Table 4: 52.9 UM, 34.1 EM, 26.6 IM, 18.1 PM L/h),
-    # encoded as log-ratios to the EM value so exp(lcl + e_...) returns each printed value exactly.
-    e_cyp2d6_um_cl <- log(52.9 / 34.1)
+    # encoded as log-ratios to the EM value so exp(lcl + cov_...) returns each printed value exactly.
+    cov_cyp2d6_um_cl <- log(52.9 / 34.1)
     label("Log ratio of typical CL/F, CYP2D6 UM vs EM (unitless)") # Table 4 'CL/F Estimate' = 52.9 (UM)
-    e_cyp2d6_im_cl <- log(26.6 / 34.1)
+    cov_cyp2d6_im_cl <- log(26.6 / 34.1)
     label("Log ratio of typical CL/F, CYP2D6 IM vs EM (unitless)") # Table 4 'CL/F Estimate' = 26.6 (IM)
-    e_cyp2d6_pm_cl <- log(18.1 / 34.1)
+    cov_cyp2d6_pm_cl <- log(18.1 / 34.1)
     label("Log ratio of typical CL/F, CYP2D6 PM vs EM (unitless)") # Table 4 'CL/F Estimate' = 18.1 (PM)
 
     # Linear additive covariate effects (Methods: continuous covariates centred, all relationships linear)
-    e_age_cl <- 0.277
+    cov_age_cl <- 0.277
     label("Decrease in CL/F per year of (AGE - 40) (L/h/year)") # Table 4 'Age on CL/F (L/hr/yr)' = 0.277; Results 'CL/F decreased with age by 0.28 L/hr for every year'
-    e_ht_vc <- 17.4
+    cov_ht_vc <- 17.4
     label("Increase in V2/F per cm of (HT - 175) (L/cm)") # Table 4 'Height on V2/F (L/cm)' = 17.4
 
     # IIV: Table 5 covariance matrix of the etas (exponential IIV on ka, V2/F, CL/F)
@@ -138,9 +138,9 @@ Areberg_2014_vortioxetine <- function() {
 
   model({
     # Typical CL/F by CYP2D6-inferred metabolic status (EM reference), then the linear age term
-    tvcl_cyp2d6 <- exp(lcl + e_cyp2d6_um_cl * CYP2D6_UM + e_cyp2d6_im_cl * CYP2D6_IM + e_cyp2d6_pm_cl * CYP2D6_PM)
-    cl <- (tvcl_cyp2d6 - e_age_cl * (AGE - 40)) * exp(etalcl)
-    vc <- (exp(lvc) + e_ht_vc * (HT - 175)) * exp(etalvc)
+    tvcl_cyp2d6 <- exp(lcl + cov_cyp2d6_um_cl * CYP2D6_UM + cov_cyp2d6_im_cl * CYP2D6_IM + cov_cyp2d6_pm_cl * CYP2D6_PM)
+    cl <- (tvcl_cyp2d6 - cov_age_cl * (AGE - 40)) * exp(etalcl)
+    vc <- (exp(lvc) + cov_ht_vc * (HT - 175)) * exp(etalvc)
     ka <- exp(lka + etalka)
     q <- exp(lq)
     vp <- exp(lvp)

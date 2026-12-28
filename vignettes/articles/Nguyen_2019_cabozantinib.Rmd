@@ -98,7 +98,7 @@ effects as `factor^indicator`, so an indicator of 0 contributes exactly 1.
 Continuous covariates are **not** marked with footnote c, and the age and weight
 effects on CL/F are negative, which an exponentiated estimate cannot be. They
 are therefore the raw power exponents of the centered power model described in
-Methods, and are encoded as `(AGE / 64)^e_age_cl` and `(WT / 78)^e_wt_cl`.
+Methods, and are encoded as `(AGE / 64)^cov_age_cl` and `(WT / 78)^cov_wt_cl`.
 
 # Population
 

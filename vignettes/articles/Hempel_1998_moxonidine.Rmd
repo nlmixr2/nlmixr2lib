@@ -55,7 +55,7 @@ collects them in one place for review.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lcl` (CL/F at CLcr 90) | log(35.0) L/h | Table II |
-| `e_crcl_cl` (CLcr slope) | 0.00671 per mL/min | Table II ("6.71% per 10 mL/min"); Eq. 6 |
+| `cov_crcl_cl` (CLcr slope) | 0.00671 per mL/min | Table II ("6.71% per 10 mL/min"); Eq. 6 |
 | `lvc` (V/F) | log(132) L | Table II |
 | `lka` (ka) | log(2.30) 1/h | Table II (printed "(L/h)", a unit typo) |
 | `etalcl` | log(1 + 0.135^2) | Table II (IIV CL 13.5% CV) |

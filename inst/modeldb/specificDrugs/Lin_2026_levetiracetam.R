@@ -93,8 +93,8 @@ Lin_2026_levetiracetam <- function() {
 
     # Covariate effects on CL/F: Table 2 and the printed equation
     # CL/F = 3.51 x (Ccr/106.7)^0.49 x (1 + 0.30 x Gender), Gender male = 1.
-    e_crcl_cl <- 0.49; label("Power exponent of CRCL/106.7 on CL/F (unitless)") # Table 2: theta_Ccr = 0.49 (RSE 18.6%)
-    e_sexm_cl <- 0.30; label("Fractional increase in CL/F for men vs women (unitless)") # Table 2: theta_Gender = 0.30 (RSE 22.4%)
+    cov_crcl_cl <- 0.49; label("Power exponent of CRCL/106.7 on CL/F (unitless)") # Table 2: theta_Ccr = 0.49 (RSE 18.6%)
+    cov_sexm_cl <- 0.30; label("Fractional increase in CL/F for men vs women (unitless)") # Table 2: theta_Gender = 0.30 (RSE 22.4%)
 
     # IIV: exponential on CL/F only; IIV on V/F was not estimated (Methods,
     # 'Basic Model'). Table 2 reports omega^2, a variance.
@@ -108,7 +108,7 @@ Lin_2026_levetiracetam <- function() {
     # with Gender = 1 for men, so 3.51 L/h is the WOMAN's typical value and a
     # man's is 3.51 x 1.30 = 4.56 L/h. The male indicator is 1 - SEXF.
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (CRCL / 106.7)^e_crcl_cl * (1 + e_sexm_cl * (1 - SEXF))
+    cl <- exp(lcl + etalcl) * (CRCL / 106.7)^cov_crcl_cl * (1 + cov_sexm_cl * (1 - SEXF))
     vc <- exp(lvc)
 
     kel <- cl / vc

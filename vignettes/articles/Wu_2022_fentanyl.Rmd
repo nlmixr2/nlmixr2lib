@@ -74,11 +74,11 @@ volume covariate models. The same information is in
 |---|---|---|
 | Structure: two-compartment, IV input, first-order elimination | ADVAN3 TRANS4 | Results 3.1; ESM control stream `$SUBROUTINES` |
 | `lcl` (TVCL) | 0.31 L/h | Table 2 |
-| `e_wt_birth_cl` (theta BW) | 1.47 | Table 2 (Eq. 2 in the text prints 1.57 -- see below) |
-| `e_pna_cl` (theta PNA) | 0.505 | Table 2 (Eq. 2 prints 0.502) |
+| `cov_wt_birth_cl` (theta BW) | 1.47 | Table 2 (Eq. 2 in the text prints 1.57 -- see below) |
+| `cov_pna_cl` (theta PNA) | 0.505 | Table 2 (Eq. 2 prints 0.502) |
 | CL = TVCL (BW/1055)^thetaBW (PNA+0.01)^thetaPNA | days, g | Eq. 2; Table 2 header row; ESM `$PK` |
 | `lvc` (TVV1) | 10.6 L | Table 2 |
-| `e_wt_vc` (BDE intercept L1) | 1.56 | Table 2 |
+| `cov_wt_vc` (BDE intercept L1) | 1.56 | Table 2 |
 | `bde_m_vc` (BDE slope M) | -0.417 | Table 2 |
 | V1 = TVV1 (CW/1165)^BDE, BDE = L1 (CW/1165)^M | g | Eq. 3; Table 2; ESM `$PK` |
 | `lq` (Q) | 0.573 L/h | Table 2 |
@@ -123,7 +123,7 @@ published <- c(2.77, 5.03, 2.66, 3.77, 4.63) # Results 3.1
 eq2_tab <- data.frame(
   comparison = names(fold(1, 1)),
   published = published,
-  table2 = unname(fold(th$e_wt_birth_cl, th$e_pna_cl)),
+  table2 = unname(fold(th$cov_wt_birth_cl, th$cov_pna_cl)),
   eq2 = unname(fold(1.57, 0.502))
 )
 eq2_tab |>
@@ -189,7 +189,7 @@ the median weight-normalised volume of distribution is 12 L/kg. The typical
 V1 + V2 at the median weight of 1.165 kg reproduces the 12 L/kg.
 
 ```{r closed-form}
-bde <- function(wt_kg) th$e_wt_vc * (wt_kg / 1.165)^th$bde_m_vc
+bde <- function(wt_kg) th$cov_wt_vc * (wt_kg / 1.165)^th$bde_m_vc
 v1 <- function(wt_kg) exp(th$lvc) * (wt_kg / 1.165)^bde(wt_kg)
 cf <- data.frame(
   quantity = c("BDE at 1000 g", "BDE at 3000 g", "(V1 + V2)/CW at 1165 g (L/kg)"),
@@ -252,7 +252,7 @@ Replicates Figure 1A of Wu 2022, the population clearance for birth weights of
 
 ```{r fig1}
 cl_typ <- function(bw_kg, pna_d) {
-  exp(th$lcl) * (bw_kg / 1.055)^th$e_wt_birth_cl * (pna_d + 0.01)^th$e_pna_cl
+  exp(th$lcl) * (bw_kg / 1.055)^th$cov_wt_birth_cl * (pna_d + 0.01)^th$cov_pna_cl
 }
 fig1 <- expand.grid(pna = seq(0, 30, by = 0.25), bw = c(0.85, 1.5, 2.5, 3.0)) |>
   dplyr::mutate(cl = cl_typ(bw, pna), BW = factor(paste(bw * 1000, "g"), levels = paste(c(850, 1500, 2500, 3000), "g")))

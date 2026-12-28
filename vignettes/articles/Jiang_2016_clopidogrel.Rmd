@@ -98,11 +98,11 @@ Jiang et al. (2016).
 | `lrbase` (`TVMPA0`) | `log(75.8)` (75.8%, SE 2%) | Table 2; Eq. 18 |
 | `lkout` (`kout = kin`) | `log(0.00724)` (0.00724 1/h, SE 7.8%) | Table 2; Eq. 17 |
 | `lkirrev` (`kirre`) | `log(62.4)` (62.4 L/(umol*h), SE 4.5%) | Table 2; Eq. 17 |
-| `e_cyp2c19_pm_vmax` | `0.605` (60.5%, SE 38.2%) | Table 2; Methods 2.5.4 Eq. 23 |
-| `e_cyp2c19_im_vmax` | `0.738` (73.8%, SE 13.7%) | Table 2; Methods 2.5.4 Eq. 23 |
-| `e_snp_ces1_rs71647871_clint` | `0.829` (82.9%, SE 55.9%) | Table 2; Methods 2.5.4 Eq. 23 |
-| `e_bmi_vmax` | `-0.668` (magnitude 0.668, SE 28%) | Table 2; Methods 2.5.4 Eq. 22; Results 3.2; Discussion |
-| `e_age_rbase` | `0.117` (SE 34.5%) | Table 2; Methods 2.5.4 Eq. 22 |
+| `cov_cyp2c19_pm_vmax` | `0.605` (60.5%, SE 38.2%) | Table 2; Methods 2.5.4 Eq. 23 |
+| `cov_cyp2c19_im_vmax` | `0.738` (73.8%, SE 13.7%) | Table 2; Methods 2.5.4 Eq. 23 |
+| `cov_snp_ces1_rs71647871_clint` | `0.829` (82.9%, SE 55.9%) | Table 2; Methods 2.5.4 Eq. 23 |
+| `cov_bmi_vmax` | `-0.668` (magnitude 0.668, SE 28%) | Table 2; Methods 2.5.4 Eq. 22; Results 3.2; Discussion |
+| `cov_age_rbase` | `0.117` (SE 34.5%) | Table 2; Methods 2.5.4 Eq. 22 |
 | `etalfdepot` (`omega_TVFa`) | `0.431927` (73.5% CV, SE 8.3%) | Table 2; Eq. 19 (`log(1 + 0.735^2)`) |
 | `etalvmax` (`omega_TVVmax-CYP`) | `0.034733` (18.8% CV, SE 14.4%) | Table 2; Eq. 19 (`log(1 + 0.188^2)`) |
 | `etalrbase` (`omega_TVMPA0`) | `0.008985` (9.5% CV, SE 7.7%) | Table 2; Eq. 19 (`log(1 + 0.095^2)`) |
@@ -843,7 +843,7 @@ sim_em_strata |>
   `BMI_p = 25 kg/m^2`. Because the Abstract, Results, and Discussion all state
   explicitly that higher BMI decreases clopidogrel bioactivation and increases
   on-treatment MPA (from 26% in lean to 35% in obese younger EMs, and requiring
-  600 mg in obese PMs), the model implements `e_bmi_vmax = -0.668` so that
+  600 mg in obese PMs), the model implements `cov_bmi_vmax = -0.668` so that
   `(BMI / 25)^(-0.668)` decreases `Vmax,CYPs` with increasing BMI.
 - **Scope of the CES1 G143E effect:** Table 2 lists `theta_CES1-TC on
   TVCLint,CES1 = 82.9%` (SE 55.9%) without distinguishing parent from active

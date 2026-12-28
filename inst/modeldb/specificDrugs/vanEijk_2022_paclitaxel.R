@@ -146,9 +146,9 @@ vanEijk_2022_paclitaxel <- function() {
 
     # ---- Relative gut bioavailability (Table 1) ------------------------------
     lfdepot <- fixed(log(1)); label("Relative gut bioavailability rF of the paclitaxel drinking solution (fraction)") # Table 1 'rF drinking solution' = 1 FIX
-    e_form_tablet_fdepot <- 0.97; label("Relative gut bioavailability of the ModraPac tablet vs the drinking solution (fraction)") # Table 1 'rF tablet' = 0.97 (95% CI 0.67-1.33)
-    e_form_capsule_fdepot <- 0.46; label("Relative gut bioavailability of the ModraPac capsule vs the drinking solution (fraction)") # Table 1 'rF capsule' = 0.46 (95% CI 0.34-0.61)
-    e_dose2_fdepot <- 0.59; label("Relative gut bioavailability of the second daily paclitaxel dose vs the first (fraction)") # Table 1 'rF 2nd/1st' = 0.59 (95% CI 0.48-0.74)
+    cov_form_tablet_fdepot <- 0.97; label("Relative gut bioavailability of the ModraPac tablet vs the drinking solution (fraction)") # Table 1 'rF tablet' = 0.97 (95% CI 0.67-1.33)
+    cov_form_capsule_fdepot <- 0.46; label("Relative gut bioavailability of the ModraPac capsule vs the drinking solution (fraction)") # Table 1 'rF capsule' = 0.46 (95% CI 0.34-0.61)
+    cov_dose2_fdepot <- 0.59; label("Relative gut bioavailability of the second daily paclitaxel dose vs the first (fraction)") # Table 1 'rF 2nd/1st' = 0.59 (95% CI 0.48-0.74)
 
     # ---- Well-stirred liver and ritonavir inhibition (Eqs. 1-3, Table 1) -----
     lclint <- log(746); label("Uninhibited intrinsic clearance CLint0 of paclitaxel (L/h)") # Table 1 'CL int0' = 746 L/h (95% CI 585-937)
@@ -230,7 +230,7 @@ vanEijk_2022_paclitaxel <- function() {
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
     vp <- exp(lvp)
-    fform <- (1 - asd) + e_form_tablet_fdepot * FORM_TABLET + e_form_capsule_fdepot * FORM_CAPSULE
+    fform <- (1 - asd) + cov_form_tablet_fdepot * FORM_TABLET + cov_form_capsule_fdepot * FORM_CAPSULE
     fgut <- exp(lfdepot + etalfdepot + iov_fdepot) * fform
 
     # 3. Individual ritonavir parameters (Yu 2020)
@@ -318,7 +318,7 @@ vanEijk_2022_paclitaxel <- function() {
     # 9. Bioavailability (relative gut bioavailability; the paclitaxel F_H is
     #    produced structurally by the liver compartment)
     f(depot1) <- fgut
-    f(depot2) <- fgut * e_dose2_fdepot
+    f(depot2) <- fgut * cov_dose2_fdepot
     f(depot1_rtv) <- f_rtv
     f(depot2_rtv) <- f_rtv * f2_rtv
 

@@ -78,10 +78,10 @@ Landersdorfer_2009_gemifloxacin <- function() {
     # from the With- and Without-probenecid columns of Table 3; the model is
     # not refit in this extraction so the values are treated as fixed.
     # Coefficient = (with / without) - 1; the model() block applies it as
-    # param = param_baseline * (1 + e_prob_<param> * CONMED_PROBENECID).
-    e_prob_ka        <- fixed( 0.06913); label("Probenecid effect on absorption rate Ka, expressed as a fold-change (unitless)")            # 0.897 / 0.839 - 1; Table 3
-    e_prob_ltlag     <- fixed(-0.42152); label("Probenecid effect on absorption lag Tlag, expressed as a fold-change (unitless)")           # 0.129 / 0.223 - 1; Table 3
-    e_prob_cl_nonrenal <- fixed(-0.16667); label("Probenecid effect on non-renal clearance CL_NR, expressed as a fold-change (unitless)")     # 21.0 / 25.2  - 1; Table 3
+    # param = param_baseline * (1 + cov_prob_<param> * CONMED_PROBENECID).
+    cov_prob_ka        <- fixed( 0.06913); label("Probenecid effect on absorption rate Ka, expressed as a fold-change (unitless)")            # 0.897 / 0.839 - 1; Table 3
+    cov_prob_ltlag     <- fixed(-0.42152); label("Probenecid effect on absorption lag Tlag, expressed as a fold-change (unitless)")           # 0.129 / 0.223 - 1; Table 3
+    cov_prob_cl_nonrenal <- fixed(-0.16667); label("Probenecid effect on non-renal clearance CL_NR, expressed as a fold-change (unitless)")     # 21.0 / 25.2  - 1; Table 3
 
     # IIV -- between-subject log-normal variances computed from the
     # Landersdorfer 2009 Table 3 "%coefficient of variation" entries via the
@@ -129,9 +129,9 @@ Landersdorfer_2009_gemifloxacin <- function() {
     # CONMED_PROBENECID indicator; the mechanism-specific competitive Kic
     # inhibition on the saturable renal tubular secretion enters the ODE
     # below via the time-varying CP_PRB_MGL covariate.
-    ka         <- exp(lka        + etalka)        * (1 + e_prob_ka        * CONMED_PROBENECID)
-    tlag       <- exp(ltlag      + etaltlag)      * (1 + e_prob_ltlag     * CONMED_PROBENECID)
-    cl_nonrenal  <- exp(lcl_nonrenal + etalcl_nonrenal) * (1 + e_prob_cl_nonrenal * CONMED_PROBENECID)
+    ka         <- exp(lka        + etalka)        * (1 + cov_prob_ka        * CONMED_PROBENECID)
+    tlag       <- exp(ltlag      + etaltlag)      * (1 + cov_prob_ltlag     * CONMED_PROBENECID)
+    cl_nonrenal  <- exp(lcl_nonrenal + etalcl_nonrenal) * (1 + cov_prob_cl_nonrenal * CONMED_PROBENECID)
     vc         <- exp(lvc        + etalvc)
     vp         <- exp(lvp        + etalvp)
     q          <- exp(lq         + etalq)

@@ -136,8 +136,8 @@ Seo_2026_efpeglenatide_nv_obesity <- function() {
     logitffo <- fixed(-1.11); label("Logit of the dose fraction absorbed via the first-order bolus pathway (unitless)") # Choi 2025 Table 3 BIOF = -1.11 (BIOA1 = 0.248)
     lmtt <- fixed(log(2.680)); label("Mean transit time of the delayed-absorption transit chain (h)") # Choi 2025 Table 3 MTT = 2.680 h
     lntr <- fixed(log(5.520)); label("Number of transit compartments N; continuous (unitless)") # Choi 2025 Table 3 N = 5.520
-    e_wt_ka <- fixed(-0.927); label("Power exponent of (WT / 92 kg) on ka (unitless)") # Choi 2025 Table 3 = -0.927
-    e_wt_cl <- fixed(0.964); label("Power exponent of (WT / 92 kg) on CL/F (unitless)") # Choi 2025 Table 3 = 0.964
+    cov_wt_ka <- fixed(-0.927); label("Power exponent of (WT / 92 kg) on ka (unitless)") # Choi 2025 Table 3 = -0.927
+    cov_wt_cl <- fixed(0.964); label("Power exponent of (WT / 92 kg) on CL/F (unitless)") # Choi 2025 Table 3 = 0.964
 
     # ---- RTTE nausea/vomiting hazard, Seo 2026 Table 5 'Obesity model'.
     lhaz_base <- log(0.000153); label("Baseline hazard of nausea or vomiting, theta0 (1/h)") # Table 5 obesity theta0 = 0.000153 hr-1 (bootstrap median 0.000169, 95% CI 0.0000640-0.000351)
@@ -160,8 +160,8 @@ Seo_2026_efpeglenatide_nv_obesity <- function() {
 
   model({
     # ---- Embedded Choi 2025 PK (obesity CL/F; see the implementation notes)
-    ka <- exp(lka + etalka) * (WT / 92)^e_wt_ka
-    cl <- exp(lcl + etalcl) * (WT / 92)^e_wt_cl
+    ka <- exp(lka + etalka) * (WT / 92)^cov_wt_ka
+    cl <- exp(lcl + etalcl) * (WT / 92)^cov_wt_cl
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp + etalvp)
     q <- exp(lq)

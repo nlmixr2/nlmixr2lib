@@ -51,8 +51,8 @@ beside the value in the model file):
 | `lq` (Q/F, L/h) | log(18.7) | Table 2 |
 | `lvp` (V3/F, L) | log(72) | Table 2 |
 | `lalag` (Alag1, h) | log(0.427) | Table 2 |
-| `e_sexf_cl` (female effect on CL/F) | -0.26 | Table 2 (magnitude 0.26); page 1283 covariate equations |
-| `e_age_vc` (power exponent (AGE/62) on V2/F) | 0.946 | Table 2; page 1283 covariate equations |
+| `cov_sexf_cl` (female effect on CL/F) | -0.26 | Table 2 (magnitude 0.26); page 1283 covariate equations |
+| `cov_age_vc` (power exponent (AGE/62) on V2/F) | 0.946 | Table 2; page 1283 covariate equations |
 | `etalcl` (var of eta on log CL/F) | 0.317 | Table 2 (omega^2 CL/F) |
 | `etalvc` (var of eta on log V2/F) | 0.755 | Table 2 (omega^2 V2/F) |
 | `eta` block covariance | 0.328 | Table 2 (omega(V2/F):omega(CL/F)) |
@@ -339,8 +339,8 @@ knitr::kable(th_summary, digits = 2,
   "Effect of sex on CL/F = 0.26" (positive). The Discussion paragraph
   states that "female subjects had 26% lower CL/F compared to male
   subjects", which implies a negative effect when SEXF = 1. The model
-  encodes `e_sexf_cl = -0.26` with a linear-deviation form
-  `(1 + e_sexf_cl * SEXF)` so that the reference (male) subject reproduces
+  encodes `cov_sexf_cl = -0.26` with a linear-deviation form
+  `(1 + cov_sexf_cl * SEXF)` so that the reference (male) subject reproduces
   the published typical value CL/F = 134 L/h and females have
   CL/F = 99.16 L/h.
 - **Age reference 62 years.** The published typical V2/F = 158 L is for

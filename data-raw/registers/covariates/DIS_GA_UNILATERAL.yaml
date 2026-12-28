@@ -25,7 +25,7 @@ notes: General scope -- laterality of GA is a routinely collected baseline chara
   eye, joint study-eye / fellow-eye models drop the fellow-eye records for that subject
   (Crass 2025 excluded fellow-eye observations for patients with unilateral GA at
   baseline who converted to bilateral disease during the study). The covariate-effect
-  parameter form is `e_unilat_<param>` (drops the `DIS_GA_` prefix per the existing
-  `DIS_CANCER -> e_cancer_<param>` precedent).
+  parameter form is `cov_unilat_<param>` (drops the `DIS_GA_` prefix per the existing
+  `DIS_CANCER -> cov_cancer_<param>` precedent).
 gloss: canonical for unilateral vs bilateral geographic atrophy indicator
 section: 'Ophthalmology: geographic atrophy lesion characteristics'

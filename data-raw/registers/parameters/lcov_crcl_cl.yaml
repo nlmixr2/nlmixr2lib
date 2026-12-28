@@ -1,5 +1,5 @@
 names:
-- le_crcl_cl
+- lcov_crcl_cl
 type: paper-named-param
 role: Log-transformed power exponent of creatinine clearance on clearance.
 example_models:

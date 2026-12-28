@@ -82,9 +82,9 @@ Romano_2021_hydroxychloroquine_wholeblood <- function() {
     lfdepot <- fixed(log(0.746))
     label("Oral bioavailability F (unitless)") # Table S12 $THETA(5) 0.746 (F1); Table S2 F 0.746; fixed in Carmichael 2003
 
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on clearance (unitless)") # Table S12 $PK (WT/70)**0.75
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on volume (unitless)") # Table S12 $PK (WT/70)
 
     lkp_lung <- fixed(log(29))
@@ -101,8 +101,8 @@ Romano_2021_hydroxychloroquine_wholeblood <- function() {
   })
   model({
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     kel <- cl / vc
 
     d/dt(depot) <- -ka * depot

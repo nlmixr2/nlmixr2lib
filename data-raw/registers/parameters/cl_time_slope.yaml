@@ -3,8 +3,8 @@ names:
 type: paper-named-param
 role: Fractional change in clearance per unit time in the linear-in-time form
 source_aliases:
-- alias: e_t_cl_snk
-  note: '`e_t_cl_snk` -- Flint 2017, the same linear form on the S-norketamine metabolite
+- alias: cov_t_cl_snk
+  note: '`cov_t_cl_snk` -- Flint 2017, the same linear form on the S-norketamine metabolite
     clearance under a covariate-effect-style name that predates this entry (not yet
     renamed).'
   from: bullet

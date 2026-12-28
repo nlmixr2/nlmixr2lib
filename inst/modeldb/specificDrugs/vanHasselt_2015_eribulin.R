@@ -38,7 +38,7 @@ vanHasselt_2015_eribulin <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (taxane-naive)",
-      notes = "van Hasselt 2015 Methods 'Clinical study': 108 CRPC patients, 50 prior-docetaxel and 58 taxane-naive (paper notation PTAX = 1/0). Multiplies baseline PSA0 as psa0 = exp(lpsa0 + etalpsa0) * e_prior_taxane_psa0^PRIOR_TAXANE, encoding the Table 2 footnote 'Individual parameters were defined as: ... PSA0 = hPSA0 * hPSA0-PTAX * exp(gPSA0)'. Time-invariant within a subject (treatment history at study entry).",
+      notes = "van Hasselt 2015 Methods 'Clinical study': 108 CRPC patients, 50 prior-docetaxel and 58 taxane-naive (paper notation PTAX = 1/0). Multiplies baseline PSA0 as psa0 = exp(lpsa0 + etalpsa0) * cov_prior_taxane_psa0^PRIOR_TAXANE, encoding the Table 2 footnote 'Individual parameters were defined as: ... PSA0 = hPSA0 * hPSA0-PTAX * exp(gPSA0)'. Time-invariant within a subject (treatment history at study entry).",
       source_name = "PTAX"
     ),
     PRIOR_TAXANE_DAYS = list(
@@ -46,7 +46,7 @@ vanHasselt_2015_eribulin <- function() {
       units = "days",
       type = "continuous",
       reference_category = NULL,
-      notes = "van Hasselt 2015 Methods 'Covariates model development': normalised by the population median 720 days. Enters KD0 as a power covariate kd0 = exp(lkd0 + etalkd0) * (1 + PRIOR_TAXANE_DAYS / 720)^e_prior_taxane_days_kd0 per the paper's Eq. 4 (Pg = hP * (1 + NTRT_i / 720)^h_NTRT). For patients with PRIOR_TAXANE = 0 (taxane-naive), PRIOR_TAXANE_DAYS = 0 by construction and the multiplier (1 + 0/720)^theta = 1 collapses to no covariate effect on KD0. Time-invariant within a subject.",
+      notes = "van Hasselt 2015 Methods 'Covariates model development': normalised by the population median 720 days. Enters KD0 as a power covariate kd0 = exp(lkd0 + etalkd0) * (1 + PRIOR_TAXANE_DAYS / 720)^cov_prior_taxane_days_kd0 per the paper's Eq. 4 (Pg = hP * (1 + NTRT_i / 720)^h_NTRT). For patients with PRIOR_TAXANE = 0 (taxane-naive), PRIOR_TAXANE_DAYS = 0 by construction and the multiplier (1 + 0/720)^theta = 1 collapses to no covariate effect on KD0. Time-invariant within a subject.",
       source_name = "NTRT"
     )
   )
@@ -79,8 +79,8 @@ vanHasselt_2015_eribulin <- function() {
     # Table 2 footnote: 'PSA0 = hPSA0 * hPSA0-PTAX * exp(gPSA0); KD0 = hKD0 *
     # (1 + (NTRT/720))^hKD-NTRT * exp(gKD0)' (the same equation appears as
     # Eq. 4 of the main text for the continuous-covariate power form).
-    e_prior_taxane_psa0      <- 3.23;  label("Multiplicative effect of binary PRIOR_TAXANE on PSA0; PSA0 ratio prior-taxane vs taxane-naive (unitless)") # van Hasselt 2015 Table 2: hPSA0-PTAX = 3.23 (RSE 27.6%)
-    e_prior_taxane_days_kd0  <- -4.00; label("Power exponent of (1 + PRIOR_TAXANE_DAYS/720) on KD0 (unitless)") # van Hasselt 2015 Table 2: hKD0-NTRT = -4.00 (RSE 52.5%)
+    cov_prior_taxane_psa0      <- 3.23;  label("Multiplicative effect of binary PRIOR_TAXANE on PSA0; PSA0 ratio prior-taxane vs taxane-naive (unitless)") # van Hasselt 2015 Table 2: hPSA0-PTAX = 3.23 (RSE 27.6%)
+    cov_prior_taxane_days_kd0  <- -4.00; label("Power exponent of (1 + PRIOR_TAXANE_DAYS/720) on KD0 (unitless)") # van Hasselt 2015 Table 2: hKD0-NTRT = -4.00 (RSE 52.5%)
 
     # Inter-individual variability -- van Hasselt 2015 Table 2
     # 'Interindividual variability variances'. Paper reports CV%; converted
@@ -124,10 +124,10 @@ vanHasselt_2015_eribulin <- function() {
     # KD0 = hKD0 * (1 + (NTRT/720))^hKD-NTRT * exp(gKD0); ...; PSA0 = hPSA0
     # * hPSA0-PTAX * exp(gPSA0)') and Eq. 4 of the main text.
     kel    <- exp(lkel)                                             # K-PD decay rate, fixed
-    kd0    <- exp(lkd0   + etalkd0)  * (1 + PRIOR_TAXANE_DAYS / 720)^e_prior_taxane_days_kd0
+    kd0    <- exp(lkd0   + etalkd0)  * (1 + PRIOR_TAXANE_DAYS / 720)^cov_prior_taxane_days_kd0
     kres   <- exp(lkres  + etalkres)
     kgrow     <- exp(lkgrow    + etalkgrow)
-    psa0   <- exp(lpsa0  + etalpsa0) * e_prior_taxane_psa0^PRIOR_TAXANE
+    psa0   <- exp(lpsa0  + etalpsa0) * cov_prior_taxane_psa0^PRIOR_TAXANE
 
     # K-PD drug-effect compartment depot_kpd (the paper's 'D'). Each dose event
     # delivers the per-dose predicted eribulin AUC (units ng*h/mL) as a

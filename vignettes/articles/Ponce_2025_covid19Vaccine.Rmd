@@ -86,7 +86,7 @@ unrounded final estimates that Supporting Tables S1-S4 print rounded.
 | `tpeak` = 21 days, fixed | Methods ('phi, was fixed at 21 days') | |
 | `rbase` (A0) | Tables S1-S4 row 'Median of fixed effects'; deposit `A0_pop` | |
 | `lkgrow_vacc`, `lkwane_vacc`, `lkgrow_inf`, `lkwane_inf` | Tables S1-S4; deposit `k1_pop` ... `k4_pop` | |
-| Covariate effects `e_<covariate>_<parameter>` | Tables S1-S4 'Covariate effects', footnote c; deposit `beta_*` | Additive on the log scale |
+| Covariate effects `cov_<covariate>_<parameter>` | Tables S1-S4 'Covariate effects', footnote c; deposit `beta_*` | Additive on the log scale |
 | IIV SDs | Tables S1-S4 'Standard deviation of random effects'; deposit `omega_*` | Variance = SD^2 |
 | A0-k1 correlation | Deposit `corr_k1_A0` only | Not printed in Tables S1-S4 |
 | WT IgG residual error: constant `a` | Table S1 footnote e; deposit `a` | `add(addSd)` |
@@ -324,7 +324,7 @@ kat_events <- kat_params |>
 
 kat <- dplyr::bind_rows(lapply(names(mods), function(s) {
   ev <- kat_events |> filter(model == s)
-  zero_effects <- grep("^e_", names(mods[[s]]$theta), value = TRUE)
+  zero_effects <- grep("^cov_", names(mods[[s]]$theta), value = TRUE)
   for (nm in zero_effects) ev[[nm]] <- 0
   sim <- rxode2::rxSolve(
     rxode2::zeroRe(mods[[s]]),

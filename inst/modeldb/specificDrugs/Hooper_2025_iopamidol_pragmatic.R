@@ -30,7 +30,7 @@ Hooper_2025_iopamidol_pragmatic <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Computed using the 2021 CKD-EPI SCr-only equation without race and de-indexed to individual BSA (Supplement Table S2; mL/min). Pragmatic model excludes cystatin C and cystatin C-derived eGFR equations. Enters CL as a power function normalized to 80 mL/min: (CRCL / 80)^e_crcl_cl (Table 3 footnote; Supplement Tables S13 and S16).",
+      notes = "Computed using the 2021 CKD-EPI SCr-only equation without race and de-indexed to individual BSA (Supplement Table S2; mL/min). Pragmatic model excludes cystatin C and cystatin C-derived eGFR equations. Enters CL as a power function normalized to 80 mL/min: (CRCL / 80)^cov_crcl_cl (Table 3 footnote; Supplement Tables S13 and S16).",
       source_name = "eGFR_Scr"
     ),
     BSA = list(
@@ -38,7 +38,7 @@ Hooper_2025_iopamidol_pragmatic <- function() {
       units = "m^2",
       type = "continuous",
       reference_category = NULL,
-      notes = "Computed via Mosteller adaptation sqrt(height_cm * weight_kg / 3600) in m^2 (Supplement Table S2). Enters central volume Vc as (BSA / 2)^e_bsa_vc (Table 3 footnote; Supplement Tables S13 and S16; main Table 3 mislabelled the V1 BSA row as CL_beta_BSA under V1_pop).",
+      notes = "Computed via Mosteller adaptation sqrt(height_cm * weight_kg / 3600) in m^2 (Supplement Table S2). Enters central volume Vc as (BSA / 2)^cov_bsa_vc (Table 3 footnote; Supplement Tables S13 and S16; main Table 3 mislabelled the V1 BSA row as CL_beta_BSA under V1_pop).",
       source_name = "bsa_mosteller"
     ),
     SEXF = list(
@@ -46,7 +46,7 @@ Hooper_2025_iopamidol_pragmatic <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (female) is the published reference category; canonical SEXF uses 1 = female, 0 = male",
-      notes = "Hooper 2025 codes Sex as 0 = female (reference) and 1 = male (Table 3 footnote; Supplement Table S2). To use canonical SEXF (1 = female, 0 = male) while preserving the published female-reference V2_pop and positive male-vs-female beta coefficient verbatim, the effect is applied to the male indicator (1 - SEXF) as exp(e_sexf_vp * (1 - SEXF)).",
+      notes = "Hooper 2025 codes Sex as 0 = female (reference) and 1 = male (Table 3 footnote; Supplement Table S2). To use canonical SEXF (1 = female, 0 = male) while preserving the published female-reference V2_pop and positive male-vs-female beta coefficient verbatim, the effect is applied to the male indicator (1 - SEXF) as exp(cov_sexf_vp * (1 - SEXF)).",
       source_name = "Sex"
     )
   )
@@ -133,13 +133,13 @@ Hooper_2025_iopamidol_pragmatic <- function() {
     label("Iopamidol peripheral volume of distribution in a female (mL)") # Table 3 & Supplement Table S16: V2_pop = 4274.181 mL (RSE 6.555%)
 
     # Covariate effects
-    e_crcl_cl <- 0.733
+    cov_crcl_cl <- 0.733
     label("Power exponent of eGFRcr/80 on iopamidol CL (unitless)") # Table 3 & Supplement Table S16: beta_Cl_logtEGFR_Scr = 0.733 (RSE 11.956%)
 
-    e_bsa_vc <- 1.994
+    cov_bsa_vc <- 1.994
     label("Power exponent of BSA/2 on iopamidol Vc (unitless)") # Table 3 (row under V1_pop) & Supplement Table S16: beta_V1_logtBSA_mosteller = 1.994 (RSE 23.878%)
 
-    e_sexf_vp <- 0.313
+    cov_sexf_vp <- 0.313
     label("Log-scale effect of male sex (1 - SEXF) on iopamidol Vp (unitless)") # Table 3 & Supplement Table S16: beta_V2_Sex_1 = 0.313 (RSE 38.749%); V2_Sex_1 = 5846.128 mL
 
     # Inter-individual variability (Monolix omega SD squared to variance; diagonal)
@@ -158,10 +158,10 @@ Hooper_2025_iopamidol_pragmatic <- function() {
     sex_male <- 1 - SEXF
 
     # 2. Individual PK parameters
-    cl <- exp(lcl + etalcl) * (CRCL / 80)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (BSA / 2)^e_bsa_vc
+    cl <- exp(lcl + etalcl) * (CRCL / 80)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (BSA / 2)^cov_bsa_vc
     q <- exp(lq + etalq)
-    vp <- exp(lvp + etalvp) * exp(e_sexf_vp * sex_male)
+    vp <- exp(lvp + etalvp) * exp(cov_sexf_vp * sex_male)
 
     # 3. Micro-constants
     kel <- cl / vc

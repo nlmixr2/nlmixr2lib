@@ -204,7 +204,7 @@ Huang_2026_tiapride <- function() {
     #   CL/F = 15.3 * (FFM/30.62)^0.553 * exp(eta_CL/F)
     # with 30.62 kg the Table 1 cohort median fat-free mass.
     # ------------------------------------------------------------------
-    e_ffm_cl <- 0.553; label("Power exponent for fat-free mass on CL/F (unitless)") # Table 2 theta_FFM-CL/F = 0.553 (RSE 20%; bootstrap median 0.553, 95% CI 0.277-0.771); dOFV = -25.1
+    cov_ffm_cl <- 0.553; label("Power exponent for fat-free mass on CL/F (unitless)") # Table 2 theta_FFM-CL/F = 0.553 (RSE 20%; bootstrap median 0.553, 95% CI 0.277-0.771); dOFV = -25.1
 
     # ------------------------------------------------------------------
     # Interindividual variability. Exponential, P_i = theta * exp(eta_i)
@@ -244,7 +244,7 @@ Huang_2026_tiapride <- function() {
     lvmax_saliva <- log(34.7); label("Maximum rate of saturable central-to-saliva transport, Vmax (mg/h)")      # Table 3 theta_Vmax = 34.7 (RSE 13%; bootstrap median 35, 95% CI 27.3-46.9); Equation 8
     lkm_saliva <- fixed(log(0.762)); label("Michaelis constant of central-to-saliva transport, Km (mg/L)")      # Table 3 theta_Km = 762 ng/mL = 0.762 mg/L, held constant because its RSE was unacceptably high (Results 'PopPK Model Based on Saliva Concentration'); Equation 9
     lkel_saliva <- log(6.24); label("First-order elimination rate constant from saliva, K30 (1/h)")             # Table 3 theta_K30 = 6.24 (RSE 4%; bootstrap median 6.22, 95% CI 5.72-6.8); Equation 10
-    e_ffm_kel_saliva <- 0.38; label("Power exponent for fat-free mass on K30 (unitless)")                       # Table 3 theta_FFM-K30 = 0.38 (RSE 37%; bootstrap median 0.367, 95% CI 0.158-0.627)
+    cov_ffm_kel_saliva <- 0.38; label("Power exponent for fat-free mass on K30 (unitless)")                       # Table 3 theta_FFM-K30 = 0.38 (RSE 37%; bootstrap median 0.367, 95% CI 0.158-0.627)
 
     # ------------------------------------------------------------------
     # APPARENT SALIVA VOLUME -- THE ONE ASSUMED VALUE IN THIS FILE.
@@ -284,7 +284,7 @@ Huang_2026_tiapride <- function() {
 
     # 2. Individual parameters (Equations 5-7).
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (FFM / ffm_ref)^e_ffm_cl
+    cl <- exp(lcl + etalcl) * (FFM / ffm_ref)^cov_ffm_cl
     vc <- exp(lvc + etalvc)
 
     # 3. Micro-constant.
@@ -295,7 +295,7 @@ Huang_2026_tiapride <- function() {
     #    or Km) and Km is held constant.
     vmax_saliva <- exp(lvmax_saliva)
     km_saliva <- exp(lkm_saliva)
-    kel_saliva <- exp(lkel_saliva + etalkel_saliva) * (FFM / ffm_ref)^e_ffm_kel_saliva
+    kel_saliva <- exp(lkel_saliva + etalkel_saliva) * (FFM / ffm_ref)^cov_ffm_kel_saliva
     v_saliva <- exp(lv_saliva)
 
     # 5. Plasma concentration. Defined before the ODE block because the

@@ -254,10 +254,10 @@ Otani_2024_bortezomib_lenalidomide_dexamethasone_mprotein <- function() {
     lrbase <- log(2.34)
     label("Baseline serum M-protein M0 for R-ISS stage I (g/dL)")  # Supplement Data S1 summary.txt: y0_pop = 2.34 (RSE 5.34%); Table 2 M0 = 2.34
 
-    e_riss_ii_rbase <- 0.472
+    cov_riss_ii_rbase <- 0.472
     label("Exponential effect of R-ISS stage II vs I on baseline serum M-protein (unitless)")  # Supplement Data S1 summary.txt: beta_y0_STAGE_2 = 0.472 (RSE 15.4%); Table 2 beta_1 = 0.47
 
-    e_riss_iii_rbase <- 0.371
+    cov_riss_iii_rbase <- 0.371
     label("Exponential effect of R-ISS stage III vs I on baseline serum M-protein (unitless)")  # Supplement Data S1 summary.txt: beta_y0_STAGE_3 = 0.371 (RSE 22.2%); Table 2 beta_2 = 0.37
 
     lkge_sens <- log(0.007137)
@@ -266,19 +266,19 @@ Otani_2024_bortezomib_lenalidomide_dexamethasone_mprotein <- function() {
     lkge <- log(8.21e-4)
     label("Resistant-cell exponential growth rate constant gr (1/day)")  # Supplement Data S1 summary.txt: kgr_pop = 8.21e-4 (RSE 11.3%); swapped into gs row as 8.2e-4 in printed Table 2 (matches Table 2 bootstrap mean 7.93e-4)
 
-    e_tum_t4_14_kge <- 0.42
+    cov_tum_t4_14_kge <- 0.42
     label("Proportional increase in resistant-cell growth rate with t(4;14) translocation (unitless)")  # Supplement Data S1 summary.txt: p4_pop = 0.42 (RSE 64.2%, no IIV); Table 2 theta_t(4;14) = 0.42
 
     logitfres <- log(1.22e-3 / (1 - 1.22e-3))
     label("Initial drug-resistant cell fraction p for IMWG CR reference (fraction)")  # Supplement Data S1 summary.txt: fr_pop = 1.22e-3 (RSE 78.8%, logitNormal); Table 2 p = 1.2e-3
 
-    e_resp_vgpr_fres <- 3.13
+    cov_resp_vgpr_fres <- 3.13
     label("Additive logit-scale shift in initial resistant fraction for IMWG VGPR vs CR (unitless)")  # Supplement Data S1 summary.txt: beta_fr_FSTRESP_VGPR = 3.13 (RSE 37.3%); Table 2 beta_3 = 3.13
 
-    e_resp_pr_fres <- 4.11
+    cov_resp_pr_fres <- 4.11
     label("Additive logit-scale shift in initial resistant fraction for IMWG PR vs CR (unitless)")  # Supplement Data S1 summary.txt: beta_fr_FSTRESP_PR = 4.11 (RSE 34.0%); Table 2 beta_4 = 4.11
 
-    e_resp_sd_fres <- 5.049
+    cov_resp_sd_fres <- 5.049
     label("Additive logit-scale shift in initial resistant fraction for IMWG SD vs CR (unitless)")  # Supplement Data S1 summary.txt: beta_fr_FSTRESP_SD = 5.049 (RSE 30.3%); Table 2 beta_5 = 5.05
 
     lkkill_bortezomib <- log(3.69)
@@ -317,17 +317,17 @@ Otani_2024_bortezomib_lenalidomide_dexamethasone_mprotein <- function() {
     # 1. Individual parameters (Monolix .mlxtran [INDIVIDUAL] block)
     rbase <- exp(
       lrbase +
-        e_riss_ii_rbase * RISS_II +
-        e_riss_iii_rbase * RISS_III +
+        cov_riss_ii_rbase * RISS_II +
+        cov_riss_iii_rbase * RISS_III +
         etalrbase
     )
     kge_sens <- exp(lkge_sens)
     kge <- exp(lkge + etalkge)
 
     logit_fres_ind <- logitfres +
-      e_resp_vgpr_fres * RESP_VGPR +
-      e_resp_pr_fres * RESP_PR +
-      e_resp_sd_fres * RESP_SD +
+      cov_resp_vgpr_fres * RESP_VGPR +
+      cov_resp_pr_fres * RESP_PR +
+      cov_resp_sd_fres * RESP_SD +
       etalogitfres
     fres <- expit(logit_fres_ind)
 
@@ -342,7 +342,7 @@ Otani_2024_bortezomib_lenalidomide_dexamethasone_mprotein <- function() {
     kkill <- kkill_bortezomib * depot_kpd_bortezomib +
       kkill_dexamethasone * depot_kpd_dexamethasone +
       kkill_lenalidomide * depot_kpd_lenalidomide
-    kge_eff <- kge * (1 + e_tum_t4_14_kge * TUM_T4_14)
+    kge_eff <- kge * (1 + cov_tum_t4_14_kge * TUM_T4_14)
 
     # 3. K-PD infusion compartments for the three VRd agents
     #    (Monolix ddt_d3, ddt_d6, ddt_d8 with shared kel = log(2)/day)

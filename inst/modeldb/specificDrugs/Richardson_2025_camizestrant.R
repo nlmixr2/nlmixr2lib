@@ -49,7 +49,7 @@ Richardson_2025_camizestrant <- function() {
       reference_category = NULL,
       notes = paste(
         "Enters as a power model on CL and Vc, normalised to a reference dose:",
-        "P = TVP * (DOSE / 100)^e_dose_P. The authors' NONMEM data set carried",
+        "P = TVP * (DOSE / 100)^cov_dose_P. The authors' NONMEM data set carried",
         "DOSE and a separate DOSEREF column and the model term was",
         "MU(P) = LOG(TVP) + LOG(DOSE/DOSEREF) * THETA(cov_P) (template.txt and",
         "tokens.json in the Code Availability repository). Neither the numeric",
@@ -59,7 +59,7 @@ Richardson_2025_camizestrant <- function() {
         "constant, not a value read from the source. The tabulated typical",
         "values apply at DOSE = 100 mg. See the validation vignette Assumptions",
         "and deviations section - a different reference dose D rescales each",
-        "affected typical value by (100 / D)^e_dose_P and leaves the shape of",
+        "affected typical value by (100 / D)^cov_dose_P and leaves the shape of",
         "the dose dependence unchanged.",
         sep = " "
       ),
@@ -98,8 +98,8 @@ Richardson_2025_camizestrant <- function() {
     lfdepot <- fixed(log(1)) ; label("Bioavailability F (unitless)")                  # template.txt F1 = 1   ; INPUT1
 
     # Dose effects: power model on (DOSE / 100).
-    e_dose_cl <- -0.17 ; label("Power exponent on (DOSE / 100) for CL (unitless)")                # Suppl Table 3 THETA3 = -0.17
-    e_dose_vc <- -0.34 ; label("Power exponent on (DOSE / 100) for Vc (unitless)")                # Suppl Table 3 THETA4 = -0.34
+    cov_dose_cl <- -0.17 ; label("Power exponent on (DOSE / 100) for CL (unitless)")                # Suppl Table 3 THETA3 = -0.17
+    cov_dose_vc <- -0.34 ; label("Power exponent on (DOSE / 100) for Vc (unitless)")                # Suppl Table 3 THETA4 = -0.34
 
     # IIV -- diagonal log-normal variances. Supplementary Table 3 reports these
     # as CV%; omega^2 = log(1 + CV^2), the inverse of the
@@ -124,8 +124,8 @@ Richardson_2025_camizestrant <- function() {
     # Individual parameters. The dose effect is a power model on the dose
     # normalised to the 100 mg reference anchor, equivalent to the authors'
     # MU(P) = LOG(TVP) + LOG(DOSE/DOSEREF) * THETA(cov_P).
-    cl  <- exp(lcl + etalcl) * (DOSE / 100)^e_dose_cl
-    vc  <- exp(lvc + etalvc) * (DOSE / 100)^e_dose_vc
+    cl  <- exp(lcl + etalcl) * (DOSE / 100)^cov_dose_cl
+    vc  <- exp(lvc + etalvc) * (DOSE / 100)^cov_dose_vc
     vp  <- exp(lvp + etalvp)
     q   <- exp(lq  + etalq)
     ktr <- exp(lktr + etalktr)

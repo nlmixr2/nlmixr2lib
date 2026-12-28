@@ -62,7 +62,7 @@ distribution; the median from the same table is given alongside it.
 | `lka` | `log(1.169)` 1/h | Table 3, Ka mean 1.169 (median 0.201) |
 | `lvc` | `log(24.272)` L | Table 3, V mean 24.272 (median 23.722) |
 | `lcl_nonrenal` | `log(1.349)` L/h | Table 3, CL0 mean 1.349 (median 0.786) |
-| `e_crcl_cl_renal` | 0.060 L/h per mL/min/1.73 m^2 | Table 3, CL1 mean 0.060 (median 0.066) |
+| `cov_crcl_cl_renal` | 0.060 L/h per mL/min/1.73 m^2 | Table 3, CL1 mean 0.060 (median 0.066) |
 | `lk12` | `log(6.461)` 1/h | Table 3, KCP mean 6.461 (median 7.003) |
 | `lk21` | `log(7.003)` 1/h | Table 3, KPC mean 7.003 (median 5.701) |
 | `lkkill` | `log(0.01)` 1/h | Table 4, Kkmax mean 0.01 (median 0.01) |

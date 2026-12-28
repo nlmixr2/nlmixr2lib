@@ -56,8 +56,8 @@ Abdalla_2026_darunavir <- function() {
         "mg/dL) and KAFF = 0.0254 dL/mg (Results text; Table 3 prints the",
         "unit as 'mg/dL', which is the AAG unit -- KAFF * AAG must be",
         "dimensionless). Converted to the canonical g/L: 1 g/L = 100 mg/dL,",
-        "so e_aag_cl = 0.0254 dL/mg * 100 = 2.54 L/g and CL/F is multiplied",
-        "by 1 / (1 + e_aag_cl * AAG). Treated as time-fixed.",
+        "so cov_aag_cl = 0.0254 dL/mg * 100 = 2.54 L/g and CL/F is multiplied",
+        "by 1 / (1 + cov_aag_cl * AAG). Treated as time-fixed.",
         sep = " "
       ),
       source_name = "AAG"
@@ -130,9 +130,9 @@ Abdalla_2026_darunavir <- function() {
     ltlag <- log(0.528); label("Absorption lag time for the darunavir tablet (h)") # Table 3 'LAG time (hours) on DRV tablet 0.528'
 
     # Covariate effects (Table 3; Equations 1-2)
-    e_wt_cl <- 0.471; label("Power exponent of body weight on CL/F (unitless)") # Table 3 'theta for WT on clearance parameters 0.471'
-    e_wt_vc <- 0.588; label("Power exponent of body weight on Vc/F (unitless)") # Table 3 'theta for WT on volume parameters 0.588'
-    e_aag_cl <- 2.54; label("Affinity constant KAFF of the darunavir-AAG complex on CL/F (L/g)") # Table 3 'KAFF of AAG 0.0254'; Results '0.0254 dL/mg' -> x 100 = 2.54 L/g
+    cov_wt_cl <- 0.471; label("Power exponent of body weight on CL/F (unitless)") # Table 3 'theta for WT on clearance parameters 0.471'
+    cov_wt_vc <- 0.588; label("Power exponent of body weight on Vc/F (unitless)") # Table 3 'theta for WT on volume parameters 0.588'
+    cov_aag_cl <- 2.54; label("Affinity constant KAFF of the darunavir-AAG complex on CL/F (L/g)") # Table 3 'KAFF of AAG 0.0254'; Results '0.0254 dL/mg' -> x 100 = 2.54 L/g
 
     # IIV (Table 3 reports omega^2 directly)
     etalcl ~ 0.0634 # Table 3 'omega2 CL/F 0.0634'
@@ -144,10 +144,10 @@ Abdalla_2026_darunavir <- function() {
 
   model({
     # Equation 1: CL/F = TVCLINT/F * 1 / (1 + KAFF * AAG) * (WT / 70)^theta * exp(eta)
-    # AAG enters in g/L, so e_aag_cl carries KAFF converted to L/g.
-    cl <- exp(lcl + etalcl) / (1 + e_aag_cl * AAG) * (WT / 70)^e_wt_cl
+    # AAG enters in g/L, so cov_aag_cl carries KAFF converted to L/g.
+    cl <- exp(lcl + etalcl) / (1 + cov_aag_cl * AAG) * (WT / 70)^cov_wt_cl
     # Equation 2: Vc/F = TVVc/F * (WT / 70)^theta * exp(eta)
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     q <- exp(lq)
     vp <- exp(lvp)
     ka <- exp(lka)

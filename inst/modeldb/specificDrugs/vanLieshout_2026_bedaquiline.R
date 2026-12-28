@@ -95,12 +95,12 @@ vanLieshout_2026_bedaquiline <- function() {
     lfdepot <- fixed(log(1)); label("Relative oral bioavailability (unitless)") # model code F1 = 1*EXP(IOV_F+IIV_F)
 
     # --- Covariate effects.
-    e_wt_cl <- fixed(0.180912); label("Allometric weight exponent on CL, Q1, Q2 and CLM2 (unitless)") # THETA(19)
-    e_wt_vc <- fixed(1); label("Allometric weight exponent on V, VP1, VP2 and VM2 (unitless)") # THETA(20)
-    e_alb_vc <- fixed(1); label("Exponent of the albumin-driven relative unbound fraction on the observation volumes (unitless)") # THETA(21)
-    e_alb_cl <- fixed(1.64021); label("Exponent of relative albumin on CL, CLM2 and fm (unitless)") # THETA(22)
-    e_race_black_cl <- fixed(0.838743); label("Fractional increase in CL and CLM2 for Black race (unitless)") # THETA(23)
-    e_age_cl <- fixed(0.00880756); label("Linear age effect on CL and CLM2 per year below 32 years (1/year)") # THETA(24)
+    cov_wt_cl <- fixed(0.180912); label("Allometric weight exponent on CL, Q1, Q2 and CLM2 (unitless)") # THETA(19)
+    cov_wt_vc <- fixed(1); label("Allometric weight exponent on V, VP1, VP2 and VM2 (unitless)") # THETA(20)
+    cov_alb_vc <- fixed(1); label("Exponent of the albumin-driven relative unbound fraction on the observation volumes (unitless)") # THETA(21)
+    cov_alb_cl <- fixed(1.64021); label("Exponent of relative albumin on CL, CLM2 and fm (unitless)") # THETA(22)
+    cov_race_black_cl <- fixed(0.838743); label("Fractional increase in CL and CLM2 for Black race (unitless)") # THETA(23)
+    cov_age_cl <- fixed(0.00880756); label("Linear age effect on CL and CLM2 per year below 32 years (1/year)") # THETA(24)
 
     # --- Serum albumin trajectory (logistic return to steady state).
     lalb0 <- fixed(log(3.64865)); label("Typical serum albumin at the start of treatment (g/dL)") # THETA(1) X0
@@ -160,14 +160,14 @@ vanLieshout_2026_bedaquiline <- function() {
     # (ALB_RELI); fu_rel is relative to the typical population steady state
     # (FURELIP = THETA(2)/A(8)) and enters only the observation volumes.
     alb_rel <- alb / alb_ss
-    cov_alb <- alb_rel^e_alb_cl
-    alb_fm_fac <- alb_rel^(-e_alb_cl)
-    cov_fu <- (exp(lalb_ss) / alb)^e_alb_vc
+    cov_alb <- alb_rel^cov_alb_cl
+    alb_fm_fac <- alb_rel^(-cov_alb_cl)
+    cov_fu <- (exp(lalb_ss) / alb)^cov_alb_vc
 
-    blackcl <- 1 + e_race_black_cl * RACE_BLACK
-    agecl <- 1 + (32 - AGE) * e_age_cl
-    allcl <- (WT / 70)^e_wt_cl
-    allv <- (WT / 70)^e_wt_vc
+    blackcl <- 1 + cov_race_black_cl * RACE_BLACK
+    agecl <- 1 + (32 - AGE) * cov_age_cl
+    allcl <- (WT / 70)^cov_wt_cl
+    allv <- (WT / 70)^cov_wt_vc
 
     # Absorption: MAT = delay (fraction fr, two transit compartments with rate
     # ktr) plus first-order absorption whose half-life is 1/3.3 of the rest.

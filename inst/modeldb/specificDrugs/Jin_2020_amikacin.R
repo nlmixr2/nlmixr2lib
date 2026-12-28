@@ -117,8 +117,8 @@ Jin_2020_amikacin <- function() {
     lq <- log(0.464); label("Intercompartmental clearance Q (L/h)") # Table 2 final model: Q = 0.464 L/h (RSE 25%)
 
     # Covariate effects, power form (Methods 4.2 Eq. 2, P = theta1 x (COV/MED)^theta2).
-    e_crcl_cl <- 0.229; label("Power exponent of (eGFR / 91.1) on CL (unitless)") # Table 2 final model: eGFR effect on CL = 0.229 (RSE 32%)
-    e_wt_vc <- 0.702; label("Power exponent of (WT / 51.1) on V1 (unitless)") # Table 2 final model: WT effect on V1 = 0.702 (RSE 17%)
+    cov_crcl_cl <- 0.229; label("Power exponent of (eGFR / 91.1) on CL (unitless)") # Table 2 final model: eGFR effect on CL = 0.229 (RSE 32%)
+    cov_wt_vc <- 0.702; label("Power exponent of (WT / 51.1) on V1 (unitless)") # Table 2 final model: WT effect on V1 = 0.702 (RSE 17%)
 
     # Between-subject variability, exponential model (Methods 4.2), estimated as
     # an OMEGA BLOCK on CL and V1 (Results 2.2). Table 2 reports the IIV as CV%
@@ -137,8 +137,8 @@ Jin_2020_amikacin <- function() {
 
   model({
     # Individual PK parameters (Jin 2020 Table 2 footnote).
-    cl <- exp(lcl + etalcl) * (CRCL / 91.1)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (WT / 51.1)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (CRCL / 91.1)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (WT / 51.1)^cov_wt_vc
     vp <- exp(lvp)
     q <- exp(lq)
 

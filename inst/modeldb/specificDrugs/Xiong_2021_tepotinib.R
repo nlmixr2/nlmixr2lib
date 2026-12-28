@@ -31,7 +31,7 @@ Xiong_2021_tepotinib <- function() {
       notes = paste(
         "Time-varying: the dose level of the current dose. Drives only the",
         "linear dose effect on relative bioavailability,",
-        "(1 + e_dose_fdepot / 100 * (DOSE - 500)) (Table S3 footnote: centred",
+        "(1 + cov_dose_fdepot / 100 * (DOSE - 500)) (Table S3 footnote: centred",
         "at 500 mg and expressed per 100 mg). The paper does not apply a",
         "salt-to-base correction, so amt is the labelled dose in mg as well.",
         "Studied range 30-1400 mg once daily."
@@ -113,7 +113,7 @@ Xiong_2021_tepotinib <- function() {
     ld1 <- log(3.43); label("Zero-order absorption duration D1 (h)") # Table S3 'D1' = 3.43 h (RSE 11.6%)
     lfdepot <- fixed(log(1)); label("Relative bioavailability F, tablet and micronised capsule (fraction)") # Table S3 'F P for tablet and micronized capsule' = 1.00 (FIX)
     lfdepot_cf1 <- log(0.268); label("Relative bioavailability F, non-micronised capsule (fraction)") # Table S3 'F P for non-micronized capsule' = 0.268 (RSE 16.9%)
-    e_dose_fdepot <- -0.054; label("Linear dose effect on F; fractional change per 100 mg above 500 mg (unitless)") # Table S3 'DOSE covariate on F P' printed 0.054 (centred at 500 mg, per 100 mg); sign negative per Figure 5b dose-exposure (see vignette)
+    cov_dose_fdepot <- -0.054; label("Linear dose effect on F; fractional change per 100 mg above 500 mg (unitless)") # Table S3 'DOSE covariate on F P' printed 0.054 (centred at 500 mg, per 100 mg); sign negative per Figure 5b dose-exposure (see vignette)
 
     # ---- MSC2571109A PK (Supplementary Table S3) ----
     lcl_msc2571109a <- log(51.8); label("MSC2571109A apparent clearance (L/h)") # Table S3 'CL M' = 51.8 L/h (RSE 11%)
@@ -164,7 +164,7 @@ Xiong_2021_tepotinib <- function() {
     f_tab <- exp(lfdepot + etalfdepot)
     f_cf1 <- exp(lfdepot_cf1 + etalfdepot_cf1)
     f_form <- f_tab * (1 - FORM_TEPOTINIB_CF1) + f_cf1 * FORM_TEPOTINIB_CF1
-    fdepot <- f_form * (1 + e_dose_fdepot / 100 * (DOSE - 500))
+    fdepot <- f_form * (1 + cov_dose_fdepot / 100 * (DOSE - 500))
 
     # 2. MSC2571109A individual parameters
     cl_msc2571109a <- exp(lcl_msc2571109a + etalcl_msc2571109a)

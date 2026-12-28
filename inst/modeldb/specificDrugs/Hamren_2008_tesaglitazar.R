@@ -62,7 +62,7 @@ Hamren_2008_tesaglitazar <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no probenecid)",
-      notes = "Hamren 2008 Methods: 'For exploratory purposes, probenecid was administered to four subjects in the control group in order to investigate the likelihood of a drug-drug interaction with tesaglitazar. The first oral probenecid dose (500 mg) was given in the evening the day before start of tesaglitazar treatment, the second dose at start of tesaglitazar dosing and the third, on the same day, in the evening.' Used as a multiplicative covariate on the parent renal clearance CLrt and on the metabolite saturable renal Vmax: 1 + (-0.75) * CONMED_PROBENECID reduces both by 75% during probenecid intake (Table 2 'Probenecid on CLrt and Vmax (% difference during probenecid intake) -75%'). The published model used a single shared theta estimated jointly across both target parameters; this packaged encoding carries two separate effect parameters e_probenecid_cl_renal and e_probenecid_vmax_gluc initialised to the same -0.75 value to keep each covariate-parameter pair canonically named (see vignette Assumptions and deviations). Treated as time-fixed at the subject level here because the three probenecid doses around the first tesaglitazar dose were the only co-administration period; CLrt and Vmax effects are applied throughout for the four affected subjects to reproduce the published static-effect estimate.",
+      notes = "Hamren 2008 Methods: 'For exploratory purposes, probenecid was administered to four subjects in the control group in order to investigate the likelihood of a drug-drug interaction with tesaglitazar. The first oral probenecid dose (500 mg) was given in the evening the day before start of tesaglitazar treatment, the second dose at start of tesaglitazar dosing and the third, on the same day, in the evening.' Used as a multiplicative covariate on the parent renal clearance CLrt and on the metabolite saturable renal Vmax: 1 + (-0.75) * CONMED_PROBENECID reduces both by 75% during probenecid intake (Table 2 'Probenecid on CLrt and Vmax (% difference during probenecid intake) -75%'). The published model used a single shared theta estimated jointly across both target parameters; this packaged encoding carries two separate effect parameters cov_probenecid_cl_renal and cov_probenecid_vmax_gluc initialised to the same -0.75 value to keep each covariate-parameter pair canonically named (see vignette Assumptions and deviations). Treated as time-fixed at the subject level here because the three probenecid doses around the first tesaglitazar dose were the only co-administration period; CLrt and Vmax effects are applied throughout for the four affected subjects to reproduce the published static-effect estimate.",
       source_name = "PROBENECID"
     ),
     WT = list(
@@ -70,7 +70,7 @@ Hamren_2008_tesaglitazar <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Hamren 2008 Table 1: median 84 kg (range 62-107) in the renal-insufficiency cohort and median 75 kg (range 60-97) in the control cohort. Reference 80 kg per the Table 2 footnote 'Centred on a subject with a body weight of 80 kg'. Linear centered effect 1 + 0.0094 * (WT - 80) shared on Vct and Vpt (Table 2 'Body weight on Vct and Vpt (% kg-1) 0.94'). Encoded as a single shared parameter e_wt_vc_vp per the canonical shared-exponent convention.",
+      notes = "Hamren 2008 Table 1: median 84 kg (range 62-107) in the renal-insufficiency cohort and median 75 kg (range 60-97) in the control cohort. Reference 80 kg per the Table 2 footnote 'Centred on a subject with a body weight of 80 kg'. Linear centered effect 1 + 0.0094 * (WT - 80) shared on Vct and Vpt (Table 2 'Body weight on Vct and Vpt (% kg-1) 0.94'). Encoded as a single shared parameter cov_wt_vc_vp per the canonical shared-exponent convention.",
       source_name = "WT"
     )
   )
@@ -128,12 +128,12 @@ Hamren_2008_tesaglitazar <- function() {
     lvc_gluc        <- log(8.5);   label("Central volume of distribution Vcm of acyl glucuronide (L)")                                              # Table 2 Vcm = 8.5 (RSE 17%)
 
     # Covariate effects (Table 2 'Significant covariate effects (multiplicative covariate models)')
-    e_fu_cl_met            <- 5.55;    label("Linear centered slope of FU on CLmt; CLmt = TVCLmt * (1 + e_fu_cl_met * (FU - 0.1)) (%)")             # Table 2 'fu on CLmt 555 %/unit fu' (RSE 23%); 555% per unit fu maps to coefficient 5.55 in the multiplicative form 1 + slope * (FU - 0.1)
-    e_crcl_cl_renal        <- 0.0099;  label("Linear centered slope of CRCL on CLrt; CLrt = TVCLrt * (1 + e_crcl_cl_renal * (CRCL - 76)) (1/(mL/min/1.73 m^2))")          # Table 2 'GFR on CLrt 0.99 %/(ml min-1 1.73m-2)' (RSE 7.7%); 0.99% per mL/min/1.73 m^2 -> 0.0099 in the multiplicative form
-    e_sexf_cl_renal        <- -0.31;   label("Sex effect on CLrt; CLrt multiplied by (1 + e_sexf_cl_renal * SEXF); female -31% (unitless)")                   # Table 2 'Gender on CLrt (% difference in female vs male) -31%' (RSE 17%)
-    e_probenecid_cl_renal  <- -0.75;   label("Probenecid effect on CLrt; CLrt multiplied by (1 + e_probenecid_cl_renal * CONMED_PROBENECID); -75% (unitless)") # Table 2 'Probenecid on CLrt and Vmax (% difference during probenecid intake) -75%' (RSE 3.9%); shared estimate, encoded here and below as two separate parameters
-    e_probenecid_vmax_gluc <- -0.75;   label("Probenecid effect on metabolite Vmax; Vmax multiplied by (1 + e_probenecid_vmax_gluc * CONMED_PROBENECID); -75% (unitless)")  # Table 2 (same shared estimate as e_probenecid_cl_renal); see vignette Assumptions and deviations for the shared-vs-split parameterisation rationale
-    e_wt_vc_vp             <- 0.0094;  label("Shared linear centered slope of WT on Vct and Vpt; multiplied by (1 + e_wt_vc_vp * (WT - 80)) (kg)")  # Table 2 'Body weight on Vct and Vpt (% kg-1) 0.94' (RSE 33%); 0.94% per kg -> 0.0094 in the multiplicative form
+    cov_fu_cl_met            <- 5.55;    label("Linear centered slope of FU on CLmt; CLmt = TVCLmt * (1 + cov_fu_cl_met * (FU - 0.1)) (%)")             # Table 2 'fu on CLmt 555 %/unit fu' (RSE 23%); 555% per unit fu maps to coefficient 5.55 in the multiplicative form 1 + slope * (FU - 0.1)
+    cov_crcl_cl_renal        <- 0.0099;  label("Linear centered slope of CRCL on CLrt; CLrt = TVCLrt * (1 + cov_crcl_cl_renal * (CRCL - 76)) (1/(mL/min/1.73 m^2))")          # Table 2 'GFR on CLrt 0.99 %/(ml min-1 1.73m-2)' (RSE 7.7%); 0.99% per mL/min/1.73 m^2 -> 0.0099 in the multiplicative form
+    cov_sexf_cl_renal        <- -0.31;   label("Sex effect on CLrt; CLrt multiplied by (1 + cov_sexf_cl_renal * SEXF); female -31% (unitless)")                   # Table 2 'Gender on CLrt (% difference in female vs male) -31%' (RSE 17%)
+    cov_probenecid_cl_renal  <- -0.75;   label("Probenecid effect on CLrt; CLrt multiplied by (1 + cov_probenecid_cl_renal * CONMED_PROBENECID); -75% (unitless)") # Table 2 'Probenecid on CLrt and Vmax (% difference during probenecid intake) -75%' (RSE 3.9%); shared estimate, encoded here and below as two separate parameters
+    cov_probenecid_vmax_gluc <- -0.75;   label("Probenecid effect on metabolite Vmax; Vmax multiplied by (1 + cov_probenecid_vmax_gluc * CONMED_PROBENECID); -75% (unitless)")  # Table 2 (same shared estimate as cov_probenecid_cl_renal); see vignette Assumptions and deviations for the shared-vs-split parameterisation rationale
+    cov_wt_vc_vp             <- 0.0094;  label("Shared linear centered slope of WT on Vct and Vpt; multiplied by (1 + cov_wt_vc_vp * (WT - 80)) (kg)")  # Table 2 'Body weight on Vct and Vpt (% kg-1) 0.94' (RSE 33%); 0.94% per kg -> 0.0094 in the multiplicative form
 
     # Inter-individual variability (Table 2 parametric estimate column).
     # omega^2 = log(1 + (CV/100)^2) for log-normal IIV. The source paper
@@ -166,16 +166,16 @@ Hamren_2008_tesaglitazar <- function() {
     fdepot <- exp(lfdepot)
 
     cl_renal <- exp(lcl_renal + etalcl_renal) *
-                (1 + e_crcl_cl_renal * (CRCL - 76)) *
-                (1 + e_sexf_cl_renal * SEXF) *
-                (1 + e_probenecid_cl_renal * CONMED_PROBENECID)
+                (1 + cov_crcl_cl_renal * (CRCL - 76)) *
+                (1 + cov_sexf_cl_renal * SEXF) *
+                (1 + cov_probenecid_cl_renal * CONMED_PROBENECID)
     cl_met   <- exp(lcl_met + etalcl_met) *
-                (1 + e_fu_cl_met * (FU - 0.1))
+                (1 + cov_fu_cl_met * (FU - 0.1))
     q        <- exp(lq)
     vc       <- exp(lvc + etalvc) *
-                (1 + e_wt_vc_vp * (WT - 80))
+                (1 + cov_wt_vc_vp * (WT - 80))
     vp       <- exp(lvp + etalvp) *
-                (1 + e_wt_vc_vp * (WT - 80))
+                (1 + cov_wt_vc_vp * (WT - 80))
 
     # Metabolite parameters (M-M renal Vmax scaled directly by CRCL / 76
     # per the paper text 'direct linear relationship between Vmax and
@@ -183,7 +183,7 @@ Hamren_2008_tesaglitazar <- function() {
     # min-1 1.73 m-2)').
     vmax           <- exp(lvmax_gluc) *
                       (CRCL / 76) *
-                      (1 + e_probenecid_vmax_gluc * CONMED_PROBENECID)
+                      (1 + cov_probenecid_vmax_gluc * CONMED_PROBENECID)
     km             <- exp(lkm_gluc + etalkm_gluc)
     cl_nonrenal_gluc <- exp(lcl_nonrenal_gluc + etalcl_nonrenal_gluc)
     kbm            <- exp(lkbm)

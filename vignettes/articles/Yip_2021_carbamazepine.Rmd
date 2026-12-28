@@ -82,11 +82,11 @@ Table 5.
 | `lcl_2oh` (CL3E, 2OH-CBZ elimination) | 726 L/h | Table 5 |
 | `lcl_3oh` (CL4E, 3OH-CBZ elimination) | 543 L/h | Table 5 |
 | `lvc_met` (V2, shared metabolite volume) | 39.2 L | Table 5 |
-| `e_autoind_cl` (autoinduction on CLTOT) | 1.73 | Table 5; Eq 17 |
-| `e_autoind_cl_2oh` (autoinduction on CL3E) | 1.63 | Table 5; Eq 18 |
-| `e_pht_cl` (phenytoin on CLTOT) | 1.93 | Table 5; Eq 17 |
-| `e_dose_cl` (daily dose on CLTOT, additive ln term) | 1.36 | Table 5; Eqs 13, 17 |
-| `e_ephx1_hom_cl_cbze` (EPHX1 416G/G on CBZE elim) | 0.502 | Table 5; see Errata re Eq 18 |
+| `cov_autoind_cl` (autoinduction on CLTOT) | 1.73 | Table 5; Eq 17 |
+| `cov_autoind_cl_2oh` (autoinduction on CL3E) | 1.63 | Table 5; Eq 18 |
+| `cov_pht_cl` (phenytoin on CLTOT) | 1.93 | Table 5; Eq 17 |
+| `cov_dose_cl` (daily dose on CLTOT, additive ln term) | 1.36 | Table 5; Eqs 13, 17 |
+| `cov_ephx1_hom_cl_cbze` (EPHX1 416G/G on CBZE elim) | 0.502 | Table 5; see Errata re Eq 18 |
 | IIV CV% (Table 5) | CLTOT 25.3, FM1 6.3, CL2E 27.9, CL3E 42.3, CL4E 34.5, KASTAR 75.3, V1 13.6, V2 149.7 | Table 5; converted via omega^2 = log(1 + CV^2) |
 | Exponential residual SD | CBZ 0.221, CBZE 0.310, 2OH-CBZ 0.297, 3OH-CBZ 0.362 | Table 5 |
 | `d/dt(central)` + 3 metabolite ODEs | n/a | Eqs 1-9, Figure 2 |

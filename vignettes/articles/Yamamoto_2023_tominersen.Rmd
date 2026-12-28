@@ -86,13 +86,13 @@ and the final plasma estimates come from Table 2.
 | `lvp` (V2,plasma) | 283 L | Table 2, RSE 6.15% (Appendix S1 `$THETA(12)` initial 273.266) |
 | `lq2` (Q3,plasma) | 0.267 L/h | Table 2, RSE 4.84% (Appendix S1 `$THETA(13)` initial 0.276129) |
 | `lvp2` (V3,plasma) | 613 L | Table 2, RSE 6.35% (Appendix S1 `$THETA(14)` initial 619.497) |
-| `e_tpcsf_cl_csf` | -0.539797 | Appendix S1 `$THETA(15)` FIX; Table 2 -0.540, RSE 11.2% |
-| `e_ada_cl_csf` | -0.100697 | Appendix S1 `$THETA(16)` FIX; Table 2 -0.101, RSE 6.89% |
-| `e_age_cl_csf` | -0.005498 | Appendix S1 `$THETA(17)` FIX; Table 2 -0.00550, RSE 12.8% |
-| `e_wt_cl` (BW_CLs) | 0.687 | Table 2, RSE 2.60% (Appendix S1 `$THETA(1)` initial 1.08182) |
-| `e_wt_vc` (BW_Vs) | 0.866 | Table 2, RSE 1.54% (Appendix S1 `$THETA(2)` initial 0.913675) |
-| `e_ada_cl` | -0.673 | Table 2, RSE 0.639% (Appendix S1 `$THETA(18)` initial -0.672001) |
-| `e_sexf_cl` | -0.186 | Table 2, RSE 12.1% (Appendix S1 `$THETA(19)` initial -0.001) |
+| `cov_tpcsf_cl_csf` | -0.539797 | Appendix S1 `$THETA(15)` FIX; Table 2 -0.540, RSE 11.2% |
+| `cov_ada_cl_csf` | -0.100697 | Appendix S1 `$THETA(16)` FIX; Table 2 -0.101, RSE 6.89% |
+| `cov_age_cl_csf` | -0.005498 | Appendix S1 `$THETA(17)` FIX; Table 2 -0.00550, RSE 12.8% |
+| `cov_wt_cl` (BW_CLs) | 0.687 | Table 2, RSE 2.60% (Appendix S1 `$THETA(1)` initial 1.08182) |
+| `cov_wt_vc` (BW_Vs) | 0.866 | Table 2, RSE 1.54% (Appendix S1 `$THETA(2)` initial 0.913675) |
+| `cov_ada_cl` | -0.673 | Table 2, RSE 0.639% (Appendix S1 `$THETA(18)` initial -0.672001) |
+| `cov_sexf_cl` | -0.186 | Table 2, RSE 12.1% (Appendix S1 `$THETA(19)` initial -0.001) |
 | `etalcl_csf` | 0.0273094 | Appendix S1 `$OMEGA(2)` FIX; Table 2 IIV on CL_CSF 16.5% |
 | `etalv_csf` | 0.312055 | Appendix S1 `$OMEGA(3)` FIX; Table 2 IIV on V1,CSF 55.9% |
 | `etalq_csf_cns_tissue` | 0.199008 | Appendix S1 `$OMEGA(4)` FIX; Table 2 IIV on Q2,CSF 44.6% |

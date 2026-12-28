@@ -3,7 +3,7 @@ names:
 role: Sulfolane (tetramethylene sulfone), a downstream metabolite of busulfan formed
   after glutathione-S-transferase conjugation via tetrahydrothiophene and tetrahydrothiophene-1-oxide.
   Drives `central_sulfolane`, the `lcl_sulfolane` / `lvc_sulfolane` parameters (the
-  metabolite's own elimination clearance and volume), the `e_<cov>_cl_sulfolane` covariate
+  metabolite's own elimination clearance and volume), the `cov_<cov>_cl_sulfolane` covariate
   effects, the `etalcl_sulfolane` / `etalvc_sulfolane` random effects, the `propSd_sulfolane`
   residual SD and the `Cc_sulfolane` observable.
 source_aliases:

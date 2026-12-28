@@ -34,7 +34,7 @@ Nakayama_2006_teicoplanin_crcl <- function() {
         "Nakayama 2006 section I.5: Ccr computed from serum creatinine with the Cockcroft-Gault",
         "equation (ref. 11), in mL/min with no 1.73 m^2 normalisation; the weight used inside",
         "Cockcroft-Gault is not stated. Enters CL as the raw additive slope",
-        "e_crcl_cl x CRCL with no centring (Table 3, model 6). Cohort mean 49.7 (SD 23.8),",
+        "cov_crcl_cl x CRCL with no centring (Table 3, model 6). Cohort mean 49.7 (SD 23.8),",
         "range 5.3-154.3 mL/min (Table 1). Haemodialysis patients were excluded.",
         sep = " "
       ),
@@ -46,7 +46,7 @@ Nakayama_2006_teicoplanin_crcl <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Enters CL as the raw additive slope e_wt_cl x WT with no centring (Table 3, model 6).",
+        "Enters CL as the raw additive slope cov_wt_cl x WT with no centring (Table 3, model 6).",
         "Cohort mean 45.1 (SD 8.8), range 27.0-75.0 kg (Table 1). Scaling Vc by weight",
         "(Table 2, models 11-13) did not lower the objective function and was not retained.",
         sep = " "
@@ -107,9 +107,9 @@ Nakayama_2006_teicoplanin_crcl <- function() {
   ini({
     # Fixed effects -- Nakayama 2006 Table 3, model 6 column. The paper's
     # NONMEM run (ADVAN3, PREDPP) estimated CL, V, k12 and k21 directly.
-    e_crcl_cl <- 0.00498
+    cov_crcl_cl <- 0.00498
     label("Additive slope of CL on Cockcroft-Gault creatinine clearance (L/h/(mL/min))") # Table 3 model 6: theta_slope_Ccr = 0.00498
-    e_wt_cl <- 0.00426
+    cov_wt_cl <- 0.00426
     label("Additive slope of CL on body weight (L/h/kg)") # Table 3 model 6: theta_slope_wt = 0.00426
     lvc <- log(10.4)
     label("Central volume of distribution V (L)") # Table 3 model 6: V = 10.4 L (RSE 33.9%)
@@ -135,7 +135,7 @@ Nakayama_2006_teicoplanin_crcl <- function() {
     # Nakayama 2006 Table 3 model 6:
     #   CL_pop = theta_slope_Ccr * Ccr + theta_slope_wt * wt   (L/h)
     # Ccr in mL/min (Cockcroft-Gault), wt in kg; no intercept, no centring.
-    cl <- (e_crcl_cl * CRCL + e_wt_cl * WT) * exp(etalcl)
+    cl <- (cov_crcl_cl * CRCL + cov_wt_cl * WT) * exp(etalcl)
     vc <- exp(lvc + etalvc)
     k12_i <- exp(lk12)
     k21_i <- exp(lk21 + etalk21)

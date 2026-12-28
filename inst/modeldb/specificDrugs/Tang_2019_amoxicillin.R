@@ -95,12 +95,12 @@ Tang_2019_amoxicillin <- function() {
     # model by the allometric size approach (allometric coefficients were
     # 1 for V1 and V2 and 0.75 for CL and Q)." No RSE is reported for
     # these exponents, consistent with fixed allometric scaling.
-    e_wt_vc_vp <- fixed(1.00); label("Allometric (WT) exponent shared across V1 and V2 (unitless)")   # Tang 2019 Results 'Covariate analysis' (a priori fixed)
-    e_wt_cl_q  <- fixed(0.75); label("Allometric (WT) exponent shared across CL and Q (unitless)")    # Tang 2019 Results 'Covariate analysis' (a priori fixed)
+    cov_wt_vc_vp <- fixed(1.00); label("Allometric (WT) exponent shared across V1 and V2 (unitless)")   # Tang 2019 Results 'Covariate analysis' (a priori fixed)
+    cov_wt_cl_q  <- fixed(0.75); label("Allometric (WT) exponent shared across CL and Q (unitless)")    # Tang 2019 Results 'Covariate analysis' (a priori fixed)
 
     # F_age maturation exponents on CL (estimated).
-    e_ga_cl  <- 4.19;  label("Gestational-age power exponent on CL; GA reference 38.14 weeks (unitless)")    # Tang 2019 Table 2: theta5 = 4.19 (RSE 12.60%)
-    e_pna_cl <- 0.28;  label("Postnatal-age power exponent on CL; PNA reference 7 days = 0.2300 months (unitless)") # Tang 2019 Table 2: theta6 = 0.28 (RSE 20.30%)
+    cov_ga_cl  <- 4.19;  label("Gestational-age power exponent on CL; GA reference 38.14 weeks (unitless)")    # Tang 2019 Table 2: theta5 = 4.19 (RSE 12.60%)
+    cov_pna_cl <- 0.28;  label("Postnatal-age power exponent on CL; PNA reference 7 days = 0.2300 months (unitless)") # Tang 2019 Table 2: theta6 = 0.28 (RSE 20.30%)
 
     # Inter-individual variability (exponential model in Tang 2019;
     # log-normal variance via omega^2 = log(1 + CV^2)).
@@ -127,15 +127,15 @@ Tang_2019_amoxicillin <- function() {
     # so (PNA_months / 0.2300)^0.28 is equivalent to (PNA_days / 7)^0.28.
     # GA is already in canonical units (weeks).
     pna_ref_months <- 7 / 30.4375  # 0.2300 months
-    f_age <- (GA / 38.14)^e_ga_cl * (PNA / pna_ref_months)^e_pna_cl
+    f_age <- (GA / 38.14)^cov_ga_cl * (PNA / pna_ref_months)^cov_pna_cl
 
     # Individual PK parameters. Volumes scale with WT^1 and clearances
     # with WT^0.75 relative to the 3.21 kg cohort-median reference; CL
     # carries the F_age maturation factor in addition to the WT scaling.
-    vc <- exp(lvc)          * (WT / 3.21)^e_wt_vc_vp
-    vp <- exp(lvp + etalvp) * (WT / 3.21)^e_wt_vc_vp
-    q  <- exp(lq)           * (WT / 3.21)^e_wt_cl_q
-    cl <- exp(lcl + etalcl) * (WT / 3.21)^e_wt_cl_q * f_age
+    vc <- exp(lvc)          * (WT / 3.21)^cov_wt_vc_vp
+    vp <- exp(lvp + etalvp) * (WT / 3.21)^cov_wt_vc_vp
+    q  <- exp(lq)           * (WT / 3.21)^cov_wt_cl_q
+    cl <- exp(lcl + etalcl) * (WT / 3.21)^cov_wt_cl_q * f_age
 
     # Micro-constants for the 2-compartment IV model.
     kel <- cl / vc

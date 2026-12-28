@@ -65,10 +65,10 @@ below collects them. "OR2" is Online Resource 2, the final NONMEM control stream
 | `lvc` (Vc) | 5.13 L (RSE 28%) | Table 2 |
 | `lvp` (Vp) | 18.2 L (RSE 12%) | Table 2 |
 | `lq` (Q) | 14.5 L/h (RSE 19%) | Table 2 |
-| `e_wt_cl_q` | 0.75, fixed | Table 2 footnotes a, d; OR2 `(BWAI/92)**0.75` |
-| `e_wt_vc_vp` | 1, fixed | Table 2 footnotes b, c; OR2 `(BWAI/92)` |
+| `cov_wt_cl_q` | 0.75, fixed | Table 2 footnotes a, d; OR2 `(BWAI/92)**0.75` |
+| `cov_wt_vc_vp` | 1, fixed | Table 2 footnotes b, c; OR2 `(BWAI/92)` |
 | Weight reference 92 kg | cohort median | Table 1 (weight at ICU admission); Table 2 footnotes |
-| `e_crcl_cl` | 6.67 per 1000 mL/min (RSE 17%) | Table 2 'theta cov (eCLcr <= 120)'; footnote a; OR2 `THETA(7)*((COGBWA-94)/1000)` |
+| `cov_crcl_cl` | 6.67 per 1000 mL/min (RSE 17%) | Table 2 'theta cov (eCLcr <= 120)'; footnote a; OR2 `THETA(7)*((COGBWA-94)/1000)` |
 | eCLcr centring 94 mL/min | cohort median | Table 1; Table 2 footnote a; OR2 |
 | `crcl_cap` | 120 mL/min, fixed | Results ('fixed slope of zero at values above 120 mL/min ... equals truncating eCLcr'); Table 2 footnote a; OR2 `IF(COGBWA.GT.120)` branch |
 | `scale_etalvc` | 1.31 (RSE 39%) | Table 2 'f CL,Vc'; OR2 `V1 = TVV1*EXP(ETA(1)*THETA(6))` |

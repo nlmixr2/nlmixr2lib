@@ -73,11 +73,11 @@ The same information is available as
 | `lvp` (V2) | 2.42 L | Table 1 'Theta1V2' |
 | `lq2` (Q3) | 6.60 L/h | Table 1 'Theta1Q3' |
 | `lvp2` (V3) | 121 L | Table 1 'Theta1V3' |
-| `e_wt_cl` (WGT exponent on CL, Q2, Q3) | 0.75, fixed | Table 1 equations |
+| `cov_wt_cl` (WGT exponent on CL, Q2, Q3) | 0.75, fixed | Table 1 equations |
 | V1, V2, V3 proportional to WGT | n/a | Table 1 equations |
-| `e_alb_cl` | 0.946 | Results text (Table 1: 0.95) |
-| `e_alp_cl` | -0.209 | Results text (Table 1: -0.21) |
-| `e_tbili_cl` | -0.180 | Results text (Table 1: -0.18) |
+| `cov_alb_cl` | 0.946 | Results text (Table 1: 0.95) |
+| `cov_alp_cl` | -0.209 | Results text (Table 1: -0.21) |
+| `cov_tbili_cl` | -0.180 | Results text (Table 1: -0.18) |
 | Covariate medians WT 68.7 kg, ALB 4.0 g/dL, ALP 132 U/L, BILI 0.5 mg/dL | n/a | Kawamura 2018 section 2.3 |
 | `etalcl`, `etalvc`, `etalq`, `etalq2`, `etalvp2` | 0.520^2, 0.382^2, 0.373^2, 0.504^2, 0.366^2 | Table 1 IIV CV% (52.0, 38.2, 37.3, 50.4, 36.6) |
 | `propSd` | 0.240 | Table 1 sigma2 prop 0.06, CV 24.0% |

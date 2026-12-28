@@ -89,18 +89,18 @@ The same information is available programmatically via
 | `lvp` | 3.6 L | Table 3, theta 4 (95% CI 3.058-4.196) |
 | `lkin` | 497.7 ng/min | Table 3, theta 5 "Prod" (95% CI 487.905-545.814) |
 | `ltlag` | 13.7 s = 0.2283 min | Table 3, theta 6 "Lag time" |
-| `e_wt_cl`, `e_wt_q`, `e_wt_kin` | 0.75 (fixed) | Methods 2.2, theory-based allometry |
-| `e_wt_vc`, `e_wt_vp` | 1.00 (fixed) | Methods 2.2 |
-| `e_wt_tlag` | 0.25 (fixed) | Methods 2.2 |
-| `e_age_cl` | -0.344 per 100 y | Table 3, theta 8 "AGE~CL"; form from Eq. 2 |
+| `cov_wt_cl`, `cov_wt_q`, `cov_wt_kin` | 0.75 (fixed) | Methods 2.2, theory-based allometry |
+| `cov_wt_vc`, `cov_wt_vp` | 1.00 (fixed) | Methods 2.2 |
+| `cov_wt_tlag` | 0.25 (fixed) | Methods 2.2 |
+| `cov_age_cl` | -0.344 per 100 y | Table 3, theta 8 "AGE~CL"; form from Eq. 2 |
 | Age effect form | `exp((theta/100) * (AGE - 35))` | Eq. 2 (the /100 and the 35-year centering are printed in the equation) |
-| `e_conmed_propofol_cc_cl` | -3.57 per 100 ug/mL | Table 3, theta 7 "CPROP~CL" |
+| `cov_conmed_propofol_cc_cl` | -3.57 per 100 ug/mL | Table 3, theta 7 "CPROP~CL" |
 | Propofol effect form | `exp(((theta + eta)/100) * CPROP)` | Eq. 4 (see Assumptions for the /100) |
 | `etalcl` | 10.6% CV -> 0.0111733 | Table 3, IIV_CL; footnote back-transform |
 | `etalvc` | 44.5% CV -> 0.1806744 | Table 3, IIV_Vc |
 | `etalvp` | 40.4% CV -> 0.1511886 | Table 3, IIV_Vp |
 | `etalkin` | 30.4% CV -> 0.0883918 | Table 3, IIV_prod |
-| `etae_conmed_propofol_cc_cl` | 266.2% CV -> 2.0901643 | Table 3, IIV_CPROP~CL |
+| `etacov_conmed_propofol_cc_cl` | 266.2% CV -> 2.0901643 | Table 3, IIV_CPROP~CL |
 | `addSd` | 32.4 ng/L | Table 3, dRUV additive (95% CI 27.2-38.1) |
 | `propSd` | 0.167 | Table 3, dRUV proportional (95% CI 15.7-17.6%) |
 | IIV on Q | removed | Results 3.1 (dOFV 1.75 on removal) |
@@ -134,8 +134,8 @@ gates <- tibble::tibble(
   ),
   Model = c(
     sprintf("%.2f nmol/L", kin_typ / cl_typ / MW_NE),
-    sprintf("%.1f%%", 100 * (1 - exp(theta[["e_conmed_propofol_cc_cl"]] / 100 * 3.53))),
-    sprintf("%.1f%%", 100 * (1 - exp(theta[["e_age_cl"]] / 100 * 10)))
+    sprintf("%.1f%%", 100 * (1 - exp(theta[["cov_conmed_propofol_cc_cl"]] / 100 * 3.53))),
+    sprintf("%.1f%%", 100 * (1 - exp(theta[["cov_age_cl"]] / 100 * 10)))
   ),
   Paper = c(
     "1.40 / 1.43 / 1.97 nmol/L (Table 2 baseline column, by age stratum)",
@@ -160,7 +160,7 @@ baseline_events <- data.frame(
   cmt = "central", WT = 70, AGE = 35, CONMED_PROPOFOL_CC = 0
 )
 for (e in c("etalcl", "etalvc", "etalvp", "etalkin",
-            "etae_conmed_propofol_cc_cl")) {
+            "etacov_conmed_propofol_cc_cl")) {
   baseline_events[[e]] <- 0
 }
 
@@ -186,7 +186,7 @@ general-anesthesia session.
 
 ```{r table2-events}
 ETA_NAMES <- c("etalcl", "etalvc", "etalvp", "etalkin",
-               "etae_conmed_propofol_cc_cl")
+               "etacov_conmed_propofol_cc_cl")
 
 # Build one subject's step-up event table as a plain data frame. Covariate
 # columns are added here, not onto an rxEt object, because rxode2 silently
@@ -600,8 +600,8 @@ nca_res <- PKNCA::pk.nca(
 analytic <- nca_scen |>
   dplyr::mutate(
     cl_i  = cl_typ * (WT / 70)^0.75 *
-      exp(theta[["e_age_cl"]] / 100 * (AGE - 35)) *
-      exp(theta[["e_conmed_propofol_cc_cl"]] / 100 * CONMED_PROPOFOL_CC),
+      exp(theta[["cov_age_cl"]] / 100 * (AGE - 35)) *
+      exp(theta[["cov_conmed_propofol_cc_cl"]] / 100 * CONMED_PROPOFOL_CC),
     vc_i  = vc_typ * (WT / 70),
     vp_i  = vp_typ * (WT / 70),
     cmax        = BOLUS_NG / vc_i,

@@ -155,19 +155,19 @@ Dimelow_2023_belimumab <- function() {
     lq_iv <- fixed(log(0.459)); label("IV inter-compartmental clearance Q (L/day)")               # Table S1 IV: 459 mL/day
     lvc_iv <- fixed(log(2.56)); label("IV central volume V1 at 66.3 kg and BMI 25.1 (L)")       # Table S1 IV: 2560 mL
     lvp_iv <- fixed(log(2.73)); label("IV peripheral volume V2 (L)")                             # Table S1 IV: 2730 mL
-    e_wt_cl_iv <- fixed(0.506); label("IV power exponent of body weight on CL (unitless)")       # Table S1 IV: (WT/66.3)^0.506
-    e_wt_vc_iv <- fixed(1.14); label("IV power exponent of body weight on V1 (unitless)")        # Table S1 IV: (WT/66.3)^1.14
-    e_bmi_vc_iv <- fixed(-0.616); label("IV power exponent of BMI on V1 (unitless)")             # Table S1 IV: (BMI/25.1)^-0.616
+    cov_wt_cl_iv <- fixed(0.506); label("IV power exponent of body weight on CL (unitless)")       # Table S1 IV: (WT/66.3)^0.506
+    cov_wt_vc_iv <- fixed(1.14); label("IV power exponent of body weight on V1 (unitless)")        # Table S1 IV: (WT/66.3)^1.14
+    cov_bmi_vc_iv <- fixed(-0.616); label("IV power exponent of BMI on V1 (unitless)")             # Table S1 IV: (BMI/25.1)^-0.616
 
     lcl_sc <- fixed(log(0.204)); label("SC clearance CL at 67 kg (L/day)")                        # Table S1 SC: 204 mL/day
     lq_sc <- fixed(log(0.698)); label("SC inter-compartmental clearance Q at 67 kg (L/day)")      # Table S1 SC: 698 mL/day
     lvc_sc <- fixed(log(2.30)); label("SC central volume V1 at 67 kg and BMI 24.7 (L)")         # Table S1 SC: 2300 mL
     lvp_sc <- fixed(log(2.65)); label("SC peripheral volume V2 at 67 kg (L)")                    # Table S1 SC: 2650 mL
-    e_wt_cl_sc <- fixed(0.75); label("SC power exponent of body weight on CL (unitless)")        # Table S1 SC: (WT/67)^0.75
-    e_wt_q_sc <- fixed(0.75); label("SC power exponent of body weight on Q (unitless)")          # Table S1 SC: (WT/67)^0.75
-    e_wt_vc_sc <- fixed(1); label("SC power exponent of body weight on V1 (unitless)")           # Table S1 SC: printed 'WT/67', exponent 1
-    e_wt_vp_sc <- fixed(1); label("SC power exponent of body weight on V2 (unitless)")           # Table S1 SC: printed 'WT/67', exponent 1
-    e_bmi_vc_sc <- fixed(-0.610); label("SC power exponent of BMI on V1 (unitless)")             # Table S1 SC: (BMI/24.7)^-0.610
+    cov_wt_cl_sc <- fixed(0.75); label("SC power exponent of body weight on CL (unitless)")        # Table S1 SC: (WT/67)^0.75
+    cov_wt_q_sc <- fixed(0.75); label("SC power exponent of body weight on Q (unitless)")          # Table S1 SC: (WT/67)^0.75
+    cov_wt_vc_sc <- fixed(1); label("SC power exponent of body weight on V1 (unitless)")           # Table S1 SC: printed 'WT/67', exponent 1
+    cov_wt_vp_sc <- fixed(1); label("SC power exponent of body weight on V2 (unitless)")           # Table S1 SC: printed 'WT/67', exponent 1
+    cov_bmi_vc_sc <- fixed(-0.610); label("SC power exponent of BMI on V1 (unitless)")             # Table S1 SC: (BMI/24.7)^-0.610
     lka <- fixed(log(0.235)); label("SC absorption rate constant (1/day)")                       # Table S1 SC: 0.235 1/day
     ltlag <- fixed(log(0.179)); label("SC dose-absorption lag time (day)")                       # Table S1 SC: 0.179 day
     lfdepot <- fixed(log(0.742)); label("SC bioavailability (fraction)")                         # Table S1 SC: 74.2%
@@ -180,10 +180,10 @@ Dimelow_2023_belimumab <- function() {
     lkout_bcell_periph_ratio <- log(0.0237); label("Ratio of peripheral to circulating memory B-cell removal rate KP/KM (unitless)") # Table 2: Ratio KP/KM 0.0237
     lrbase <- log(14.7); label("Baseline circulating memory B-cell concentration MEMBL (cells/uL)")            # Table 2: MEMBL 14.7 cells/ul
 
-    e_antidsdna_emax <- 0.0535; label("Power exponent of baseline anti-dsDNA (/79 IU/mL) on Emax (unitless)")              # Table 2: x (Anti-dsDNA/79)^theta, theta 0.0535
-    e_antidsdna_emax_bcell_periph <- 0.192; label("Power exponent of baseline anti-dsDNA (/79 IU/mL) on EmaxP (unitless)") # Table 2: x (Anti-dsDNA/79)^theta, theta 0.192
-    e_sblys_kout <- -0.125; label("Power exponent of baseline BLyS (/1.13 ng/mL) on KM (unitless)")                        # Table 2: x (BLyS/1.13)^theta, theta -0.125
-    e_antidsdna_kout <- -0.0756; label("Power exponent of baseline anti-dsDNA (/79 IU/mL) on KM (unitless)")               # Table 2: x (Anti-dsDNA/79)^theta, theta -0.0756
+    cov_antidsdna_emax <- 0.0535; label("Power exponent of baseline anti-dsDNA (/79 IU/mL) on Emax (unitless)")              # Table 2: x (Anti-dsDNA/79)^theta, theta 0.0535
+    cov_antidsdna_emax_bcell_periph <- 0.192; label("Power exponent of baseline anti-dsDNA (/79 IU/mL) on EmaxP (unitless)") # Table 2: x (Anti-dsDNA/79)^theta, theta 0.192
+    cov_sblys_kout <- -0.125; label("Power exponent of baseline BLyS (/1.13 ng/mL) on KM (unitless)")                        # Table 2: x (BLyS/1.13)^theta, theta -0.125
+    cov_antidsdna_kout <- -0.0756; label("Power exponent of baseline anti-dsDNA (/79 IU/mL) on KM (unitless)")               # Table 2: x (Anti-dsDNA/79)^theta, theta -0.0756
 
     # Between-patient variability: Table 2 reports log-scale SDs (posterior
     # medians); variance = SD^2. No IIV on EC50 or on the KP/KM ratio. The
@@ -202,15 +202,15 @@ Dimelow_2023_belimumab <- function() {
   model({
     # 1. Belimumab PK (Dimelow 2023 Table S1); route-specific typical values
     # selected per subject by ROUTE_IV (1 = IV, 0 = SC).
-    cl_iv <- exp(lcl_iv) * (WT / 66.3)^e_wt_cl_iv
+    cl_iv <- exp(lcl_iv) * (WT / 66.3)^cov_wt_cl_iv
     q_iv <- exp(lq_iv)
-    vc_iv <- exp(lvc_iv) * (WT / 66.3)^e_wt_vc_iv * (BMI / 25.1)^e_bmi_vc_iv
+    vc_iv <- exp(lvc_iv) * (WT / 66.3)^cov_wt_vc_iv * (BMI / 25.1)^cov_bmi_vc_iv
     vp_iv <- exp(lvp_iv)
 
-    cl_sc <- exp(lcl_sc) * (WT / 67)^e_wt_cl_sc
-    q_sc <- exp(lq_sc) * (WT / 67)^e_wt_q_sc
-    vc_sc <- exp(lvc_sc) * (WT / 67)^e_wt_vc_sc * (BMI / 24.7)^e_bmi_vc_sc
-    vp_sc <- exp(lvp_sc) * (WT / 67)^e_wt_vp_sc
+    cl_sc <- exp(lcl_sc) * (WT / 67)^cov_wt_cl_sc
+    q_sc <- exp(lq_sc) * (WT / 67)^cov_wt_q_sc
+    vc_sc <- exp(lvc_sc) * (WT / 67)^cov_wt_vc_sc * (BMI / 24.7)^cov_bmi_vc_sc
+    vp_sc <- exp(lvp_sc) * (WT / 67)^cov_wt_vp_sc
 
     cl <- ROUTE_IV * cl_iv + (1 - ROUTE_IV) * cl_sc
     q <- ROUTE_IV * q_iv + (1 - ROUTE_IV) * q_sc
@@ -232,11 +232,11 @@ Dimelow_2023_belimumab <- function() {
 
     # 2. Memory B-cell model (Dimelow 2023 Figure 2a and Table 2, Model D)
     ec50 <- exp(lec50)
-    emax <- exp(lemax + etalemax) * (ANTIDSDNA_BL / 79)^e_antidsdna_emax
+    emax <- exp(lemax + etalemax) * (ANTIDSDNA_BL / 79)^cov_antidsdna_emax
     emax_bcell_periph <- exp(lemax_bcell_periph + etalemax_bcell_periph) *
-      (ANTIDSDNA_BL / 79)^e_antidsdna_emax_bcell_periph
-    kout <- exp(lkout + etalkout) * (SBLYS / 1.13)^e_sblys_kout *
-      (ANTIDSDNA_BL / 79)^e_antidsdna_kout
+      (ANTIDSDNA_BL / 79)^cov_antidsdna_emax_bcell_periph
+    kout <- exp(lkout + etalkout) * (SBLYS / 1.13)^cov_sblys_kout *
+      (ANTIDSDNA_BL / 79)^cov_antidsdna_kout
     kout_bcell_periph <- exp(lkout_bcell_periph_ratio) * kout
     rbase <- exp(lrbase + etalrbase)
 

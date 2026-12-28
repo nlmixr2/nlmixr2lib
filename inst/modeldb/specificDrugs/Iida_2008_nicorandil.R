@@ -74,7 +74,7 @@ Iida_2008_nicorandil <- function() {
         "state (DIS_HEALTHY = 0) so the canonical DIS_HEALTHY",
         "orientation (0 = patient, 1 = healthy) applies: lcl, lvc, lq,",
         "lvp encode the AHF-typical value (POP_X * F_X), and the four",
-        "e_dis_healthy_<pk> log-shifts equal log(1 / F_X), recovering",
+        "cov_dis_healthy_<pk> log-shifts equal log(1 / F_X), recovering",
         "the published healthy-volunteer typical when DIS_HEALTHY = 1.",
         "This re-expression follows the Bulitta_2010_ceftazidime.R",
         "precedent for the DIS_HEALTHY canonical when the paper's",
@@ -160,7 +160,7 @@ Iida_2008_nicorandil <- function() {
     # canonical DIS_HEALTHY orientation (0 = patient reference, 1 =
     # healthy), the typical-value parameters below are anchored on the
     # AHF cohort (DIS_HEALTHY = 0) by multiplying the published healthy
-    # typicals by the corresponding F factor. The four e_dis_healthy_<pk>
+    # typicals by the corresponding F factor. The four cov_dis_healthy_<pk>
     # log-shifts then equal log(1 / F_X) and recover the published
     # healthy-volunteer typicals when DIS_HEALTHY = 1. This is the
     # standing re-expression pattern documented on the DIS_HEALTHY entry
@@ -180,25 +180,25 @@ Iida_2008_nicorandil <- function() {
     # AHF-vs-healthy disease cohort shifts on PK parameters (multiplicative
     # in linear space; log(1 / F_X) so DIS_HEALTHY = 1 multiplies the AHF
     # typical by 1 / F_X to recover the published healthy typical).
-    e_dis_healthy_cl <- log(1 / 1.94)
+    cov_dis_healthy_cl <- log(1 / 1.94)
     label("Healthy-vs-AHF effect on CL; log scale (unitless)")                          # Table 2: FCL = 1.94; log(1/1.94) ~ -0.6627
-    e_dis_healthy_vc <- log(1 / 1.39)
+    cov_dis_healthy_vc <- log(1 / 1.39)
     label("Healthy-vs-AHF effect on V1; log scale (unitless)")                          # Table 2: FV1 = 1.39; log(1/1.39) ~ -0.3293
-    e_dis_healthy_q  <- log(1 / 0.519)
+    cov_dis_healthy_q  <- log(1 / 0.519)
     label("Healthy-vs-AHF effect on Q; log scale (unitless)")                           # Table 2: FQ = 0.519; log(1/0.519) ~ +0.6553
-    e_dis_healthy_vp <- log(1 / 4.06)
+    cov_dis_healthy_vp <- log(1 / 4.06)
     label("Healthy-vs-AHF effect on V2; log scale (unitless)")                          # Table 2: FV2 = 4.06; log(1/4.06) ~ -1.4015
 
     # Allometric exponents on the 70 kg reference (paper Methods, 'Covariate
     # effects': Equation 5 with exponent 3/4 for CL; Holford 1996 size
     # standard cited as reference [11] supplies the canonical 1.0 for V).
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent on CL (unitless)")                      # Paper Eq 5: (Wt / 70)^(3/4)
-    e_wt_vc <- fixed(1.0)
+    cov_wt_vc <- fixed(1.0)
     label("Allometric exponent on V1 (unitless)")                      # Holford 1996 [11] canonical exponent on V
-    e_wt_q  <- fixed(0.75)
+    cov_wt_q  <- fixed(0.75)
     label("Allometric exponent on Q (unitless)")                       # Paper Eq 5: (Wt / 70)^(3/4) applied to all clearance terms
-    e_wt_vp <- fixed(1.0)
+    cov_wt_vp <- fixed(1.0)
     label("Allometric exponent on V2 (unitless)")                      # Holford 1996 [11] canonical exponent on V
 
     # ====================================================================
@@ -287,14 +287,14 @@ Iida_2008_nicorandil <- function() {
   model({
     # ------------------------------------------------------------------
     # Individual PK parameters at the AHF reference state (DIS_HEALTHY =
-    # 0). DIS_HEALTHY = 1 multiplies the AHF typical by exp(e_dis_healthy
+    # 0). DIS_HEALTHY = 1 multiplies the AHF typical by exp(cov_dis_healthy
     # _<pk>) = 1 / F_<pk>, recovering the published healthy-volunteer
     # typical. Allometric size scaling on a 70 kg reference.
     # ------------------------------------------------------------------
-    cl <- exp(lcl + e_dis_healthy_cl * DIS_HEALTHY + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + e_dis_healthy_vc * DIS_HEALTHY + etalvc) * (WT / 70)^e_wt_vc
-    q  <- exp(lq  + e_dis_healthy_q  * DIS_HEALTHY + etalq)  * (WT / 70)^e_wt_q
-    vp <- exp(lvp + e_dis_healthy_vp * DIS_HEALTHY)          * (WT / 70)^e_wt_vp
+    cl <- exp(lcl + cov_dis_healthy_cl * DIS_HEALTHY + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + cov_dis_healthy_vc * DIS_HEALTHY + etalvc) * (WT / 70)^cov_wt_vc
+    q  <- exp(lq  + cov_dis_healthy_q  * DIS_HEALTHY + etalq)  * (WT / 70)^cov_wt_q
+    vp <- exp(lvp + cov_dis_healthy_vp * DIS_HEALTHY)          * (WT / 70)^cov_wt_vp
 
     # ------------------------------------------------------------------
     # Individual PD parameters. PD layer was estimated from AHF patients

@@ -74,7 +74,7 @@ Rolan_2025_emestedastat <- function() {
     ltlag <- log(0.900); label("Absorption lag time (h)")                                                   # Rolan 2025 Table 2: ALAG = 0.900 h (38.1% RSE, 95% CI 0.228-1.57)
 
     # Covariate effect (Rolan 2025 Table 2: WT on V/F = 1.00, no RSE/CI reported)
-    e_wt_vc <- fixed(1.00); label("Power exponent of body weight on apparent volume of distribution (unitless)")  # Rolan 2025 Table 2: WT on V/F = 1.00 (no RSE or 95% CI)
+    cov_wt_vc <- fixed(1.00); label("Power exponent of body weight on apparent volume of distribution (unitless)")  # Rolan 2025 Table 2: WT on V/F = 1.00 (no RSE or 95% CI)
 
     # Between-subject variability (Rolan 2025 Table 2: CV% converted via omega^2 = log(CV^2 + 1)).
     # Methods states a full omega block was estimated, but off-diagonal covariances were not reported
@@ -94,7 +94,7 @@ Rolan_2025_emestedastat <- function() {
     # Study-specific Day-1 relative bioavailability terms fitted for XanADu and XanaHES were not
     # tabulated in Table 2 and are omitted (nominal F = 1; apparent CL/F and V/F).
     cl   <- exp(lcl   + etalcl)
-    vc   <- exp(lvc   + etalvc) * (WT / 70)^e_wt_vc
+    vc   <- exp(lvc   + etalvc) * (WT / 70)^cov_wt_vc
     ka   <- exp(lka   + etalka)
     tlag <- exp(ltlag + etaltlag)
 

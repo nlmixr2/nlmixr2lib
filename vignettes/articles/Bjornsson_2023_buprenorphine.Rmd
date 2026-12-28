@@ -98,15 +98,15 @@ th   <- rxode2::rxode2(mod)$theta
 hl <- function(nm) log(2) / exp(th[[nm]])
 fsl <- function(dose) {
   p <- 1 / (1 + exp(-th[["logitfdepot_sl"]]))
-  p * (dose / 16)^th[["e_dose_fdepot_sl"]]
+  p * (dose / 16)^th[["cov_dose_fdepot_sl"]]
 }
 cl <- function(age, wt) {
-  exp(th[["lcl"]]) * (age / 35)^th[["e_age_cl"]] * (wt / 72.4)^th[["e_wt_cl"]]
+  exp(th[["lcl"]]) * (age / 35)^th[["cov_age_cl"]] * (wt / 72.4)^th[["cov_wt_cl"]]
 }
 expit <- function(x) 1 / (1 + exp(-x))
 fq1w1 <- function(oud = 0, sexf = 0) {
-  expit(th[["logitfdepot_q1w1"]] + th[["e_dis_oud_fdepot_q1w1"]] * oud +
-          th[["e_sexf_fdepot_q1w1"]] * sexf)
+  expit(th[["logitfdepot_q1w1"]] + th[["cov_dis_oud_fdepot_q1w1"]] * oud +
+          th[["cov_sexf_fdepot_q1w1"]] * sexf)
 }
 
 tibble::tribble(
@@ -121,7 +121,7 @@ tibble::tribble(
   "CL at age 65 y, 72.4 kg (L/h)",                  cl(65, 72.4),                 45.1,
   "CL at 50 kg, age 35 y (L/h)",                    cl(35, 50),                   44.7,
   "CL at 100 kg, age 35 y (L/h)",                   cl(35, 100),                  59.5,
-  "Vc, participants with OUD (L)",                  exp(th[["lvc"]]) * (1 + th[["e_dis_oud_vc"]]), 237,
+  "Vc, participants with OUD (L)",                  exp(th[["lvc"]]) * (1 + th[["cov_dis_oud_vc"]]), 237,
   "Fq1w1, healthy male (%)",                        100 * fq1w1(0, 0),            45.5,
   "Fq1w1, male with OUD (%)",                       100 * fq1w1(1, 0),            29.9,
   "Fq1w1, healthy female (%)",                      100 * fq1w1(0, 1),            59.8
@@ -184,12 +184,12 @@ Methods and Results narrative.
 | `logitfdepot_q4w1` | 8.63 % | Table 3, `Fq4w1` |
 | `lka_q4w1` | 0.0441 1/h | Table 3, `ka,q4w1` |
 | `lka_q4w2` | 0.00166 1/h | Table 3, `ka,q4w2` |
-| `e_age_cl` | -0.233 | Table 3, "Age covariate on CL" |
-| `e_wt_cl` | 0.413 | Table 3, "WT covariate on CL" |
-| `e_dis_oud_vc` | 2.69 | Table 3, "Population covariate on Vc", footnote a |
-| `e_dis_oud_fdepot_q1w1` | -0.671 | Table 3, "Population covariate on Fq1w1", footnote a |
-| `e_sexf_fdepot_q1w1` | 0.576 | Table 3, "Sex covariate on Fq1w1", footnote b |
-| `e_dose_fdepot_sl` | -0.371 | Table 3, "Dose dependency on FSL" |
+| `cov_age_cl` | -0.233 | Table 3, "Age covariate on CL" |
+| `cov_wt_cl` | 0.413 | Table 3, "WT covariate on CL" |
+| `cov_dis_oud_vc` | 2.69 | Table 3, "Population covariate on Vc", footnote a |
+| `cov_dis_oud_fdepot_q1w1` | -0.671 | Table 3, "Population covariate on Fq1w1", footnote a |
+| `cov_sexf_fdepot_q1w1` | 0.576 | Table 3, "Sex covariate on Fq1w1", footnote b |
+| `cov_dose_fdepot_sl` | -0.371 | Table 3, "Dose dependency on FSL" |
 | All 11 `eta` variances | Table 3 `IIV / CV (%)` column | Table 3 (see Assumptions on how the column is read) |
 | `propSd` | 27.7 % | Table 3, `sigma_prop` |
 | Three-compartment disposition, first-order elimination | n/a | Results 3.1.1; Figure 1 |

@@ -73,9 +73,9 @@ collected here.
 | `lvp` | log(102.2) L | Table 2, V3/F (RSE 8.2%) |
 | `lmtt` | log(0.6) h | Table 2, MTT (RSE 9.5%; unit printed as h^-1) |
 | `lntr` | log(6.6) | Table 2, NN (RSE 23.6%) |
-| `e_wt_cl`, `e_wt_q` | 0.75 (fixed) | Results ("allometric scaling with fixed power coefficients", 70 kg); 0.75 on CL/F back-solved, see below |
-| `e_wt_vc`, `e_wt_vp` | 1 (fixed) | Conventional value; not printed |
-| `e_crcl_cl` | 0.6 | Table 2, covariate effect mGFR (RSE 9.8%) |
+| `cov_wt_cl`, `cov_wt_q` | 0.75 (fixed) | Results ("allometric scaling with fixed power coefficients", 70 kg); 0.75 on CL/F back-solved, see below |
+| `cov_wt_vc`, `cov_wt_vp` | 1 (fixed) | Conventional value; not printed |
+| `cov_crcl_cl` | 0.6 | Table 2, covariate effect mGFR (RSE 9.8%) |
 | reference mGFR | 50 mL/min/1.73 m^2 | Back-solved from the Results AUC values; see below |
 | `etalcl`, `etalvc`, `etalq`, `etalmtt`, `etalntr` | log(1 + CV^2) of 24.1, 41.1, 39.2, 68.8, 142.1% | Table 2, IIV (CV%); no IIV on V3/F |
 | `propSd` | 0.125 | Table 2, proportional residual error 12.5% |

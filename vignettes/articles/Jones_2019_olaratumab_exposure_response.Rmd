@@ -77,8 +77,8 @@ str(rxode2::rxode(readModelDb("Jones_2019_olaratumab_os_cmin1"))$population)
 | Maximal fractional decrease `limax` | 0.765 | 0.756 | 0.571 | 0.614 | Table 2 / Table 3, EMAX |
 | `lec50` (ug/mL) | 66.1 | 134 | 82.0 | 179 | Table 2 / Table 3, ECmin150 / ECavg50 |
 | Hill `lhill` | 8 (fixed) | 8 (fixed) | 8 (fixed) | 8 (fixed) | Table 2 / Table 3, Hill |
-| ECOG >= 1 on baseline hazard `e_ecog_ge1_haz` | 0.862 | 0.802 | -- | -- | Table 2, EGRPBase; Results text |
-| No prior line on baseline hazard `e_line1l_haz` | -0.583 | -0.535 | -- | -- | Table 2, PRVTRTBase; Results text |
+| ECOG >= 1 on baseline hazard `cov_ecog_ge1_haz` | 0.862 | 0.802 | -- | -- | Table 2, EGRPBase; Results text |
+| No prior line on baseline hazard `cov_line1l_haz` | -0.583 | -0.535 | -- | -- | Table 2, PRVTRTBase; Results text |
 | Exponential (constant) baseline hazard | yes | yes | yes | yes | Methods "Survival models"; Results |
 | Inhibitory Imax drug effect as fractional hazard decrease | yes | yes | yes | yes | Methods "Survival models"; Results; Figures 1b, 2b |
 | Covariate form `(1 + theta * indicator)` | yes | yes | -- | -- | Results: "86.2% increase", "58.3% decrease" |

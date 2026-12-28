@@ -418,7 +418,7 @@ matching Diep 2026 Section 3.1's reported value of 31.4 days.
   Phoenix NLME `(1 + theta * COV)` linear-effect form for INJSITE_ARM,
   DEVICE_AI, and DIS_HAE on the affected parameters. The packaged model
   reproduces this exactly, with the multiplier expressions
-  (`1 + e_dis_hae_vc * DIS_HAE`, etc.) sitting in `model()` rather than
+  (`1 + cov_dis_hae_vc * DIS_HAE`, etc.) sitting in `model()` rather than
   being absorbed into a log-shifted typical-value parameter. The
   difference is presentational only: the typical-subject reference is
   the same.

@@ -84,8 +84,8 @@ FDA_2016_secukinumab <- function() {
     lka <- fixed(log(0.18)); label("SC absorption rate constant (1/day)") # Table 4-5 'ka [1/day]' 0.18 (fixed); fixed from the psoriasis population PK model (review p. 31)
     lfdepot <- log(0.79); label("SC bioavailability (fraction)") # Table 4-5 'Fabs1 (bioavailability)' 79% (RSE 2%); logit-transformed in the fit, no IIV
 
-    e_wt_cl <- 0.83; label("Power exponent of body weight on CL (unitless)") # Table 4-5 'WT0 on CL' 0.83 (RSE 9%)
-    e_wt_vc <- 1.24; label("Power exponent of body weight on Vc (unitless)") # Table 4-5 'WT0 on Vc' 1.24 (RSE 11%)
+    cov_wt_cl <- 0.83; label("Power exponent of body weight on CL (unitless)") # Table 4-5 'WT0 on CL' 0.83 (RSE 9%)
+    cov_wt_vc <- 1.24; label("Power exponent of body weight on Vc (unitless)") # Table 4-5 'WT0 on Vc' 1.24 (RSE 11%)
 
     # Table 4-5 IIV is printed as Monolix std (SD of the log-scale random
     # effect): CL 0.32, Vc 0.3, Vp1 0.3; correlations CL-Vc 0.62, CL-Vp1 0.28,
@@ -101,8 +101,8 @@ FDA_2016_secukinumab <- function() {
   })
 
   model({
-    cl <- exp(lcl + etalcl) * (WT / 77)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 77)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 77)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 77)^cov_wt_vc
     q <- exp(lq)
     vp <- exp(lvp + etalvp)
     ka <- exp(lka)

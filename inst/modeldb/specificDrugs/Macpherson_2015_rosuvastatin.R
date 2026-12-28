@@ -78,7 +78,7 @@ Macpherson_2015_rosuvastatin <- function() {
     # Body weight enters as a power function with estimated exponent 0.352;
     # the paper rejected the fixed allometric form (exponents 0.75 on CL, 1 on V)
     # because it produced prediction bias (Results, Covariate analysis).
-    e_wt_cl   <- 0.352; label("Power exponent of body weight on CL/F; reference 42 kg (unitless)") # Table 2 final model: Weight CL/F x (WT/42)^theta = 0.352 (RSE 23.9%)
+    cov_wt_cl   <- 0.352; label("Power exponent of body weight on CL/F; reference 42 kg (unitless)") # Table 2 final model: Weight CL/F x (WT/42)^theta = 0.352 (RSE 23.9%)
     # Male-vs-female multiplicative effect on CL/F. The paper reports
     # Male CL/F x 1.41 (RSE 6.33%) with female-children as the implicit reference;
     # encoded as 1.41^(1 - SEXF) in model() so that SEXF = 0 (male) yields the
@@ -86,7 +86,7 @@ Macpherson_2015_rosuvastatin <- function() {
     # published CL/F = 129 L/h as the female-at-42-kg typical clearance value
     # and the table's worked examples (140 L/h for a 20 kg male, 99 L/h for a
     # 20 kg female).
-    e_sexf_cl <- 1.41;  label("Male fold-effect on CL/F vs female reference (unitless)")           # Table 2 final model: Male CL/F x theta = 1.41 (RSE 6.33%)
+    cov_sexf_cl <- 1.41;  label("Male fold-effect on CL/F vs female reference (unitless)")           # Table 2 final model: Male CL/F x theta = 1.41 (RSE 6.33%)
 
     # Inter-individual variability (log-normal). The paper reports CV%; the
     # log-scale variance is omega^2 = log(1 + CV^2):
@@ -115,7 +115,7 @@ Macpherson_2015_rosuvastatin <- function() {
     #   99 kg male:   129 * (99/42)^0.352 * 1.41 = 246.1 L/h (paper: 246)
     #   111 kg female:129 * (111/42)^0.352      = 180.8 L/h (paper: 182)
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 42)^e_wt_cl * e_sexf_cl^(1 - SEXF)
+    cl <- exp(lcl + etalcl) * (WT / 42)^cov_wt_cl * cov_sexf_cl^(1 - SEXF)
     vc <- exp(lvc + etalvc)
     q  <- exp(lq  + etalq)
     vp <- exp(lvp)

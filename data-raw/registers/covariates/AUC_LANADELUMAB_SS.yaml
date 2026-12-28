@@ -11,7 +11,7 @@ example_models:
 - Wang_2020_lanadelumab_conmed_analgesic.R
 - Wang_2020_lanadelumab_conmed_antiinflammatory.R
 - Wang_2020_lanadelumab_conmed_antihistamine.R
-notes: 'Reference: enters LINEARLY and uncentred on the logit (`logit_ref + e_auc_logit
+notes: 'Reference: enters LINEARLY and uncentred on the logit (`logit_ref + cov_auc_logit
   * AUC_LANADELUMAB_SS`). Quartile boundaries 696, 935 and 1130 `ug*day/mL` in the
   HELP OLE analysis set (Wang 2020 Supplementary Figures S42-S44). Member of the `AUC_<DRUG>`
   family. A 4-week window, not a dosing interval: for 300 mg Q2W, `AUC_LANADELUMAB_SS

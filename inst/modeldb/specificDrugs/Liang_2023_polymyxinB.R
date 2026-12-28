@@ -110,8 +110,8 @@ Liang_2023_polymyxinB <- function() {
     # (models 2-6) whether zero, one, or two covariate relationships are
     # present, so adding a covariate did not add an estimated parameter. Only
     # CL, Q, Vc, and Vp carry estimates in Table 3.
-    e_alb_cl <- fixed(-0.95) ; label("Exponent of (ALB/31.45) on CL (unitless)")  # Table 2, model 6: CL0*(ALB/31.45)^(-0.95)
-    e_age_vc <- fixed(0.95)  ; label("Exponent of (AGE/68) on Vc (unitless)")     # Table 2, model 6: V0*(age/68)^0.95
+    cov_alb_cl <- fixed(-0.95) ; label("Exponent of (ALB/31.45) on CL (unitless)")  # Table 2, model 6: CL0*(ALB/31.45)^(-0.95)
+    cov_age_vc <- fixed(0.95)  ; label("Exponent of (AGE/68) on Vc (unitless)")     # Table 2, model 6: V0*(age/68)^0.95
 
     # Between-subject variability. Table 3 reports BSV as %CV of the
     # nonparametric parameter distribution (equal to SD/mean of the Table 3
@@ -139,8 +139,8 @@ Liang_2023_polymyxinB <- function() {
   model({
     # Individual parameters. Power covariate models normalized to the cohort
     # medians reported in Table 1 (ALB 31.45 g/L, age 68 years).
-    cl <- exp(lcl + etalcl) * (ALB / 31.45)^e_alb_cl
-    vc <- exp(lvc + etalvc) * (AGE / 68)^e_age_vc
+    cl <- exp(lcl + etalcl) * (ALB / 31.45)^cov_alb_cl
+    vc <- exp(lvc + etalvc) * (AGE / 68)^cov_age_vc
     q  <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)
 

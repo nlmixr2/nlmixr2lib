@@ -20,7 +20,7 @@ example_models:
 - Kim_2026_zolpidem_dsst.R
 - Kim_2026_zolpidem_crt.R
 - Kim_2026_zolpidem.R
-notes: 'Reference: enters either as a ratio power term `(VAS_SEDATION_BL / <ref>)^e_vas_sedation_bl_<param>`
+notes: 'Reference: enters either as a ratio power term `(VAS_SEDATION_BL / <ref>)^cov_vas_sedation_bl_<param>`
   or as a centered linear term. Reference value observed: 30.5 mm (Kim 2026 cohort
   median in 30 healthy Korean volunteers). Member of the `_BL` per-subject-baseline
   suffix family. The canonical name identifies the INSTRUMENT (sedation VAS), not

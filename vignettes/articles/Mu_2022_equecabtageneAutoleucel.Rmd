@@ -408,8 +408,8 @@ order of the two first doses gives the profile of the corresponding ordering:
 
 ```{r cm-check}
 p <- exp(unlist(mod_cm$theta[c("lfoldx", "lcmax", "lfb", "lalpha", "lbeta")]))
-f1 <- mod_cm$theta[["e_tocilizumab_rho"]]
-f2 <- mod_cm$theta[["e_corticosteroid_rho"]]
+f1 <- mod_cm$theta[["cov_tocilizumab_rho"]]
+f2 <- mod_cm$theta[["cov_corticosteroid_rho"]]
 rho <- log(p[["lfoldx"]]) / tmax_cm
 eq3 <- function(t, tt, ts) {
   c0 <- p[["lcmax"]] / p[["lfoldx"]]

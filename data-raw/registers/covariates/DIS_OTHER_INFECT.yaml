@@ -30,6 +30,6 @@ notes: 'Named with the `_OTHER_` infix used for other residual categories in the
   `RENAL_ARC` or `DIS_CRITILL` would stack the other-infection factor on top of the
   pneumonia factor for patients the model never assigned to it. Different-composition
   residual levels do not share coefficients. Covariate-effect naming drops the `DIS_`
-  prefix per the family convention: `e_other_infect_<param>`.'
+  prefix per the family convention: `cov_other_infect_<param>`.'
 gloss: canonical for residual 'other infection' infection-type indicator
 section: Disease state (cross-population indicators)

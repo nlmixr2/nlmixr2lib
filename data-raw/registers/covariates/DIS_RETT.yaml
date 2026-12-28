@@ -26,8 +26,8 @@ example_models:
 - Darwish_2025a_trofinetide.R
 - Darwish_2025b_trofinetide.R
 notes: Member of the `DIS_<CONDITION>` family of disease-state indicators. The covariate-effect
-  parameter form is `e_rett_<param>` (drops the `DIS_` prefix, per the `DIS_CANCER
-  -> e_cancer_<param>` and `DIS_CHF -> e_chf_<param>` precedents). Distinct from `DIS_FXS`
+  parameter form is `cov_rett_<param>` (drops the `DIS_` prefix, per the `DIS_CANCER
+  -> cov_cancer_<param>` and `DIS_CHF -> cov_chf_<param>` precedents). Distinct from `DIS_FXS`
   (fragile X syndrome) even though both are monogenic neurodevelopmental disorders
   studied with overlapping trofinetide programmes -- the two cohorts have opposite
   sex distributions and Darwish 2025 estimated separate, differently-signed effects

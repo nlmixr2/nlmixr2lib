@@ -109,7 +109,7 @@ JacoboCabral_2015_tacrolimus <- function() {
       reference_category = NULL,
       notes = paste0(
         "Per-dose administered amount in mg. Used inside the dose-dependent ",
-        "bioavailability term `F_DTOT = exp(e_dtot_fdepot * (DOSE - 2))` (Jacobo-",
+        "bioavailability term `F_DTOT = exp(cov_dtot_fdepot * (DOSE - 2))` (Jacobo-",
         "Cabral 2015 Table 2 'F = e^[theta10 * (Dose - 2)]'; theta10 = -0.30), so ",
         "the median 2 mg dose maps to F_DTOT = 1 and higher doses give F_DTOT < 1. ",
         "Jacobo-Cabral 2015 cohort (Table 1): per-dose median 2 mg, range 0.5-6 mg ",
@@ -203,8 +203,8 @@ JacoboCabral_2015_tacrolimus <- function() {
     # *1/*3) or 1 + theta9 (if *1/*1) or 1 (if *3/*3 reference). Both
     # indicators are 0 for the *3/*3 reference; the paired indicators are
     # mutually exclusive so at most one contributes a nonzero deviation.
-    e_cyp3a5_het_cl <- 0.50; label("CL/F linear-deviation effect of CYP3A5*1/*3 heterozygote; +50% (unitless)")  # Jacobo-Cabral 2015 Table 2, theta8 = 0.50 (RSE 38%)
-    e_cyp3a5_hom_cl <- 0.93; label("CL/F linear-deviation effect of CYP3A5*1/*1 homozygote; +93% (unitless)")    # Jacobo-Cabral 2015 Table 2, theta9 = 0.93 (RSE 33%)
+    cov_cyp3a5_het_cl <- 0.50; label("CL/F linear-deviation effect of CYP3A5*1/*3 heterozygote; +50% (unitless)")  # Jacobo-Cabral 2015 Table 2, theta8 = 0.50 (RSE 38%)
+    cov_cyp3a5_hom_cl <- 0.93; label("CL/F linear-deviation effect of CYP3A5*1/*1 homozygote; +93% (unitless)")    # Jacobo-Cabral 2015 Table 2, theta9 = 0.93 (RSE 33%)
 
     # Formulation effects on Ka -- Jacobo-Cabral 2015 Table 2 covariate
     # equation 'Ka (h^-1) = theta1 * Ka_FOR' with Ka_FOR = 1 + theta13
@@ -212,23 +212,23 @@ JacoboCabral_2015_tacrolimus <- function() {
     # indicators are mutually exclusive (a subject is either in the
     # documented-non-Limustin reference pool, the Limustin stratum, or the
     # unknown stratum).
-    e_form_limustin_ka <- -0.76; label("Ka linear-deviation effect of Limustin formulation; 76% (unitless)")  # Jacobo-Cabral 2015 Table 2, theta13 = -0.76 (RSE 6%)
-    e_form_unk_ka      <- -0.51; label("Ka linear-deviation effect of unknown formulation; 51% (unitless)")   # Jacobo-Cabral 2015 Table 2, theta14 = -0.51 (RSE 23%)
+    cov_form_limustin_ka <- -0.76; label("Ka linear-deviation effect of Limustin formulation; 76% (unitless)")  # Jacobo-Cabral 2015 Table 2, theta13 = -0.76 (RSE 6%)
+    cov_form_unk_ka      <- -0.51; label("Ka linear-deviation effect of unknown formulation; 51% (unitless)")   # Jacobo-Cabral 2015 Table 2, theta14 = -0.51 (RSE 23%)
 
     # Formulation effects on relative bioavailability F -- Jacobo-Cabral
     # 2015 Table 2 covariate equation 'F = 100 * F_DTOT * F_FOR' with
     # F_FOR = 1 + theta11 (Limustin) or 1 + theta12 (Unknown) or 1
     # (reference pool). The reference subject's F is anchored at 100% so
     # the relative-bioavailability multipliers are unitless.
-    e_form_limustin_fdepot <- -0.53; label("F linear-deviation effect of Limustin formulation; 53% (unitless)")  # Jacobo-Cabral 2015 Table 2, theta11 = -0.53 (RSE 22%)
-    e_form_unk_fdepot      <- -0.53; label("F linear-deviation effect of unknown formulation; 53% (unitless)")   # Jacobo-Cabral 2015 Table 2, theta12 = -0.53 (RSE 16%)
+    cov_form_limustin_fdepot <- -0.53; label("F linear-deviation effect of Limustin formulation; 53% (unitless)")  # Jacobo-Cabral 2015 Table 2, theta11 = -0.53 (RSE 22%)
+    cov_form_unk_fdepot      <- -0.53; label("F linear-deviation effect of unknown formulation; 53% (unitless)")   # Jacobo-Cabral 2015 Table 2, theta12 = -0.53 (RSE 16%)
 
     # Per-dose-amount effect on F -- Jacobo-Cabral 2015 Table 2 covariate
     # equation 'F_DTOT = exp(theta10 * (Dose - 2))', where Dose is the
     # per-dose tacrolimus amount in mg (median 2 mg) and theta10 = -0.30.
     # Higher per-dose amounts reduce relative bioavailability (consistent
     # with saturable first-pass metabolism / dose-dependent absorption).
-    e_dose_fdepot <- -0.30; label("Exponential per-dose effect on F, centred at 2 mg (1/mg)")  # Jacobo-Cabral 2015 Table 2, theta10 = -0.30 (RSE 19%)
+    cov_dose_fdepot <- -0.30; label("Exponential per-dose effect on F, centred at 2 mg (1/mg)")  # Jacobo-Cabral 2015 Table 2, theta10 = -0.30 (RSE 19%)
 
     # Inter-patient variability (IPV) -- Jacobo-Cabral 2015 Table 2 reports
     # IPV as %CV. Convert to log-scale variance via omega^2 = log(1 + CV^2):
@@ -269,26 +269,26 @@ JacoboCabral_2015_tacrolimus <- function() {
     # (both indicators 0), 1 - 0.76 = 0.24 for Limustin, and 1 - 0.51 =
     # 0.49 for the unknown stratum.
     ka_for <- 1 +
-              e_form_limustin_ka * FORM_TAC_LIMUSTIN +
-              e_form_unk_ka      * FORM_TAC_UNK
+              cov_form_limustin_ka * FORM_TAC_LIMUSTIN +
+              cov_form_unk_ka      * FORM_TAC_UNK
 
     # Formulation factor on F: F_FOR = 1 for the reference pool,
     # 1 - 0.53 = 0.47 for Limustin, and 1 - 0.53 = 0.47 for the unknown
     # stratum.
     f_for <- 1 +
-             e_form_limustin_fdepot * FORM_TAC_LIMUSTIN +
-             e_form_unk_fdepot      * FORM_TAC_UNK
+             cov_form_limustin_fdepot * FORM_TAC_LIMUSTIN +
+             cov_form_unk_fdepot      * FORM_TAC_UNK
 
     # Dose-dependent F factor: F_DTOT = exp(theta10 * (DOSE - 2)). At the
     # 2 mg median dose, F_DTOT = 1; at 0.5 mg, F_DTOT = exp(0.30 * 1.5) =
     # 1.57; at 6 mg, F_DTOT = exp(-0.30 * 4) = 0.30.
-    f_dose <- exp(e_dose_fdepot * (DOSE - 2))
+    f_dose <- exp(cov_dose_fdepot * (DOSE - 2))
 
     # CYP3A5 factor on CL/F: INF_CYP3A5 = 1 for *3/*3 (both indicators
     # 0); 1 + 0.50 = 1.50 for *1/*3; 1 + 0.93 = 1.93 for *1/*1.
     inf_cyp3a5 <- 1 +
-                  e_cyp3a5_het_cl * CYP3A5_STAR1_HET +
-                  e_cyp3a5_hom_cl * CYP3A5_STAR1_HOM
+                  cov_cyp3a5_het_cl * CYP3A5_STAR1_HET +
+                  cov_cyp3a5_hom_cl * CYP3A5_STAR1_HOM
 
     # Individual PK parameters with covariate effects and log-normal IIV.
     ka   <- exp(lka   + etalka)     * ka_for

@@ -14,7 +14,7 @@ source_aliases:
   from: bullet
 example_models: SchaedeliStark_2024_balovaptan.R
 notes: 'Belongs with `kin` / `kout` and the `moderator<n>` compartment family. Distinct
-  from the `e_<cov>_<param>` covariate-effect family: the driver here is a model state,
+  from the `cov_<cov>_<param>` covariate-effect family: the driver here is a model state,
   not a data column, so no covariate-effect name applies.'
 gloss: canonical moderator-pool stimulation scaling factor
 section: Nested (multi-level) random effects

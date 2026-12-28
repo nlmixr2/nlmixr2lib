@@ -68,16 +68,16 @@ Smith_2017_clindamycin <- function() {
     lvc <- log(63.6); label("Central volume of distribution for a 70 kg reference subject (L)")  # Smith 2017 Table 2 (V_70kg = 63.6 L, RSE 5.0%)
 
     # Allometric exponents on TBW (fixed at canonical 0.75 / 1.0 per Methods Equations 4-5; no RSE reported in Table 2)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL for TBW (unitless)")  # Smith 2017 Methods Equation 4 (fixed)
-    e_wt_vc <- fixed(1);    label("Allometric exponent on V for TBW (unitless)")   # Smith 2017 Methods Equation 5 (fixed)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL for TBW (unitless)")  # Smith 2017 Methods Equation 4 (fixed)
+    cov_wt_vc <- fixed(1);    label("Allometric exponent on V for TBW (unitless)")   # Smith 2017 Methods Equation 5 (fixed)
 
     # Sigmoidal Hill maturation function on CL with postmenstrual age (weeks)
     tmat50 <- 39.5; label("Postmenstrual age at 50% mature CL (week)")           # Smith 2017 Table 2 (TM50 = 39.5 weeks, RSE 12.1%)
     pma_hill <- 2.83; label("Hill coefficient for sigmoidal CL maturation (unitless)")    # Smith 2017 Abstract Equation (HILL = 2.83; Table 2 rounded value 2.8)
 
     # Protein-binding covariate effects on V (power form, reference ALB = 3.3 g/dL, AAG = 2.4 g/L)
-    e_alb_vc <- -0.83; label("Power exponent of ALB on V (unitless)")  # Smith 2017 Table 2 (Albumin on V exponent = -0.83, RSE 27.9%)
-    e_aag_vc <- -0.25; label("Power exponent of AAG on V (unitless)")  # Smith 2017 Table 2 (Alpha-1 acid glycoprotein on V exponent = -0.25, RSE 44.0%)
+    cov_alb_vc <- -0.83; label("Power exponent of ALB on V (unitless)")  # Smith 2017 Table 2 (Albumin on V exponent = -0.83, RSE 27.9%)
+    cov_aag_vc <- -0.25; label("Power exponent of AAG on V (unitless)")  # Smith 2017 Table 2 (Alpha-1 acid glycoprotein on V exponent = -0.25, RSE 44.0%)
 
     # IIV (correlated CL and V); CV% from Table 2 converted via omega^2 = log(1 + CV^2)
     # IIV(CL) = 58.5% -> log(1 + 0.585^2) = 0.29433
@@ -103,11 +103,11 @@ Smith_2017_clindamycin <- function() {
     maturation_cl <- pma_wk^pma_hill / (tmat50^pma_hill + pma_wk^pma_hill)
 
     # Protein-binding multiplier on V (Smith 2017 Methods Equation 5)
-    pb_vc <- (alb_gdL / 3.3)^e_alb_vc * (AAG / 2.4)^e_aag_vc
+    pb_vc <- (alb_gdL / 3.3)^cov_alb_vc * (AAG / 2.4)^cov_aag_vc
 
     # Individual PK parameters with allometric weight scaling (reference 70 kg)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * maturation_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc * pb_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * maturation_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc * pb_vc
 
     kel <- cl / vc
 

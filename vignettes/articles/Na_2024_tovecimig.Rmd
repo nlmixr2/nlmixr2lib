@@ -69,7 +69,7 @@ collects them in one place for review.
 | `lvp` (V2) | 1.31 L | Na 2024 Table 2 (RSE 28%) |
 | `lvmax` (Vmax) | 0.0968 mg/h | Na 2024 Table 2 (RSE 26%); printed unit "ug/h" is a mislabel, see Errata |
 | `lkm` (Km, fixed) | 4.15 mg/L | Na 2024 Table 2 ("fixed"); value estimated in exploration model 4, Table S1; printed unit "ug/L" is a mislabel, see Errata |
-| `e_wt_vc` (WT exponent on V1) | 0.598 | Na 2024 Table 2 (`theta_weight,V1`, RSE 32%) and Table 2 footnote b |
+| `cov_wt_vc` (WT exponent on V1) | 0.598 | Na 2024 Table 2 (`theta_weight,V1`, RSE 32%) and Table 2 footnote b |
 | `etalcl` | 0.258394 | Na 2024 Table 2, IIV CL 54.3 %CV; `log(0.543^2 + 1)` |
 | `etalvc` | 0.024967 | Na 2024 Table 2, IIV V1 15.9 %CV; `log(0.159^2 + 1)` |
 | `etalvp` | 0.699147 | Na 2024 Table 2, IIV V2 100.6 %CV; `log(1.006^2 + 1)` |

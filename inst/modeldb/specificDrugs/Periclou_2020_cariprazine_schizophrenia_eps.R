@@ -65,10 +65,10 @@ Periclou_2020_cariprazine_schizophrenia_eps <- function() {
   )
 
   ini({
-    # Table S3 'EPS without Akathisia or Restlessness'; Eq. 1.11. Logit(p) = logit_ref + e_cav_time_scaled_logit * (CAV_TIME_SCALED / 1.52)^e_cav_time_scaled_logit_pow
+    # Table S3 'EPS without Akathisia or Restlessness'; Eq. 1.11. Logit(p) = logit_ref + cov_cav_time_scaled_logit * (CAV_TIME_SCALED / 1.52)^cov_cav_time_scaled_logit_pow
     logit_ref <- -2.78; label("Logit of the probability of extrapyramidal symptoms without akathisia or restlessness on placebo (CAV_TIME_SCALED = 0) (unitless)") # Table S3 'EPS without Akathisia or Restlessness', 'Logit intercept' = -2.78; expit = 0.0584
-    e_cav_time_scaled_logit <- 0.787; label("Logit increment of the probability of extrapyramidal symptoms without akathisia or restlessness at TCave = 1.52 nM/day (unitless)") # Table S3 'EPS without Akathisia or Restlessness', 'Slope for TCave term' = 0.787
-    e_cav_time_scaled_logit_pow <- 0.626; label("Power exponent on (TCave / 1.52 nM/day) in the exposure term (unitless)") # Table S3 'EPS without Akathisia or Restlessness', 'Power for TCave term' = 0.626; normaliser 1.52 nM/day from Eq. 1.11 and Supplementary Material S1
+    cov_cav_time_scaled_logit <- 0.787; label("Logit increment of the probability of extrapyramidal symptoms without akathisia or restlessness at TCave = 1.52 nM/day (unitless)") # Table S3 'EPS without Akathisia or Restlessness', 'Slope for TCave term' = 0.787
+    cov_cav_time_scaled_logit_pow <- 0.626; label("Power exponent on (TCave / 1.52 nM/day) in the exposure term (unitless)") # Table S3 'EPS without Akathisia or Restlessness', 'Power for TCave term' = 0.626; normaliser 1.52 nM/day from Eq. 1.11 and Supplementary Material S1
 
     # The source is a logistic regression with one record per patient
     # (Bernoulli likelihood, no random effect, no residual). This tiny
@@ -83,7 +83,7 @@ Periclou_2020_cariprazine_schizophrenia_eps <- function() {
     # final equation nor the parameter table carries a race term or a
     # value for one, so the race shift is not part of the published final
     # model and is omitted (see the vignette Assumptions and deviations).
-    logit_eps_no_akathisia <- logit_ref + e_cav_time_scaled_logit * (CAV_TIME_SCALED / 1.52)^e_cav_time_scaled_logit_pow
+    logit_eps_no_akathisia <- logit_ref + cov_cav_time_scaled_logit * (CAV_TIME_SCALED / 1.52)^cov_cav_time_scaled_logit_pow
     prob_eps_no_akathisia <- expit(logit_eps_no_akathisia)
 
     prob_eps_no_akathisia ~ add(addSd_prob_eps_no_akathisia)

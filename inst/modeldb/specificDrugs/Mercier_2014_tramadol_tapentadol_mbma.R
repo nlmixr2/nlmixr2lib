@@ -96,13 +96,13 @@ Mercier_2014_tramadol_tapentadol_mbma <- function() {
     emax_pla <- -0.819
     label("Placebo extent-of-reduction on the latent scale (paper: R_Pla). Negative because pain intensity decreases from baseline under placebo. Enters R additively before the drug and covariate modifiers. (unitless)")  # Mercier 2014 Table 3 RPla = -0.819 (SE 0.058)
 
-    e_pain_emax <- 0.158
+    cov_pain_emax <- 0.158
     label("Baseline-pain-intensity covariate coefficient on R (paper: theta_Base). Enters as theta_Base * logit(PAIN/10); positive value means subjects with higher baseline pain intensity have a greater reduction in pain intensity (Mercier 2014 Discussion; expected relationship also noted in Katz 2008 ref [27]). (unitless)")  # Mercier 2014 Table 3 thetaBase = 0.158 (SE 0.111)
 
-    e_tramadol_emax <- 0.980
+    cov_tramadol_emax <- 0.980
     label("Tramadol Emax-in-dose amplitude on R (paper: theta_Trm). Enters R as theta_Trm * CONMED_TRAMADOL_DOSE / (CONMED_TRAMADOL_DOSE + ED50) * TRAMADOL. Together with theta_Base and TRAMADOL = 1 at Dose = 300 mg/day this gives the paper's 46% CFB reduction for tramadol 300 mg qd at week 12 assuming PAIN = 6.9. (unitless)")  # Mercier 2014 Table 3 thetaTrm = 0.980 (SE 0.144)
 
-    e_tapentadol_emax <- 0.259
+    cov_tapentadol_emax <- 0.259
     label("Tapentadol per-arm additive amplitude on R (paper: theta_Tap). Enters R as theta_Tap * TAPENTADOL; no dose-response was estimable for tapentadol because it was studied only over 100-250 mg bid (Mercier 2014 Results). Domain of validity: 100-250 mg bid. (unitless)")  # Mercier 2014 Table 3 thetaTap = 0.259 (SE 0.018)
 
     led50_tramadol <- log(184)
@@ -166,9 +166,9 @@ Mercier_2014_tramadol_tapentadol_mbma <- function() {
     # eta_study_emax random effect enters exponentially per paper Methods.
     r_arm_raw <- emax_pla * (
       1 +
-        e_pain_emax * logit_pain +
-        e_tramadol_emax * (CONMED_TRAMADOL_DOSE / (CONMED_TRAMADOL_DOSE + ed50)) * TRAMADOL +
-        e_tapentadol_emax * TAPENTADOL
+        cov_pain_emax * logit_pain +
+        cov_tramadol_emax * (CONMED_TRAMADOL_DOSE / (CONMED_TRAMADOL_DOSE + ed50)) * TRAMADOL +
+        cov_tapentadol_emax * TAPENTADOL
     )
     r_arm <- r_arm_raw * exp(eta_study_emax)
 

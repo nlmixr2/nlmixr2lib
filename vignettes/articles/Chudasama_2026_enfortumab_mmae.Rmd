@@ -87,7 +87,7 @@ str(ui$population)
 |---|---|---|
 | ADC structure (3 compartments, linear elimination) | -- | Zuo 2024 Results; Supplementary Figure S1; Chudasama 2026 Table S1 (EV ADC row) |
 | `lcl`, `lvc`, `lq`, `lvp`, `lq2`, `lvp2` | 0.110 L/h, 3.63 L, 0.00446 L/h, 5.79 L, 0.0397 L/h, 3.42 L | Zuo 2024 Table 1, final model |
-| ADC covariate effects (`e_wt_cl` ... `e_sexf_vp2`) | see model file | Zuo 2024 Table 1, final model |
+| ADC covariate effects (`cov_wt_cl` ... `cov_sexf_vp2`) | see model file | Zuo 2024 Table 1, final model |
 | ADC covariate references (75 kg, 68 y, 39 g/L, 112 g/L, 65 mm) | -- | Zuo 2024 Figure 2 legend |
 | `etalcl`, `etalvc`, `etalvp2` | 20.3, 21.3, 37.4 CV% | Zuo 2024 Table 1 (omega^2 = log(1 + CV^2)) |
 | `propSd`, `addSd` | 0.204, 0.0459 ug/mL | Zuo 2024 Table 1 |
@@ -98,8 +98,8 @@ str(ui$population)
 | `EMPIR(t) = TMAX * t / (TC50 + t)` on the formation rate | -- | Chudasama 2026 Table S1 |
 | `form_time_max` (TMAX), `lform_t50` (TC50) | -0.6, log(309 h) | Chudasama 2026 Table S1 |
 | `lcl_mmae`, `lvc_mmae`, `lq_mmae`, `lvp_mmae` | 2.24 L/h, 96.9 L, 6.78 L/h, 44.1 L | Chudasama 2026 Table S1 |
-| `e_wt_cl_mmae`, `e_crcl_cl_mmae`, `e_alb_cl_mmae`, `e_ecog_cl_mmae` | 0.369, 0.228, 1.16, -0.143 | Chudasama 2026 Table S1 |
-| `e_alb_vc_mmae`, `e_wt_vc_mmae` | 0.861, 1 (fixed) | Chudasama 2026 Table S1 |
+| `cov_wt_cl_mmae`, `cov_crcl_cl_mmae`, `cov_alb_cl_mmae`, `cov_ecog_cl_mmae` | 0.369, 0.228, 1.16, -0.143 | Chudasama 2026 Table S1 |
+| `cov_alb_vc_mmae`, `cov_wt_vc_mmae` | 0.861, 1 (fixed) | Chudasama 2026 Table S1 |
 | `etalcl_mmae`, `etalvc_mmae`, `etaform_time_max` | 0.205, 0.572, 0.442 | Chudasama 2026 Table S1 (omega^2) |
 | `propSd_mmae`, `addSd_mmae` | 0.313, 0.00907 ng/mL | Chudasama 2026 Table S1 (read as SDs; see Assumptions) |
 | `mw`, `mw_mmae` | 146664.1, 717.98 Da | Choules 2024 Tables 1 and 2 (not printed in either paper) |
@@ -120,7 +120,7 @@ ref_covs <- data.frame(
 )
 th <- as.list(typ$theta)
 # Covariate multipliers of the reference patient above.
-alb_adc <- (40 / 39)^th$e_alb_cl
+alb_adc <- (40 / 39)^th$cov_alb_cl
 p <- list(
   cl = exp(th$lcl) * alb_adc, vc = exp(th$lvc), q = exp(th$lq), vp = exp(th$lvp),
   q2 = exp(th$lq2), vp2 = exp(th$lvp2),

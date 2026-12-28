@@ -70,9 +70,9 @@ Bai_2026_vancomycin <- function() {
     lvc <- log(147.47)
     label("Volume of distribution at ALB = 30.5 g/L (L)") # Table 3 exp(theta2) V = 147.47 L (RSE 14.22%); V equation
 
-    e_crcl_cl <- 1.26
+    cov_crcl_cl <- 1.26
     label("Power exponent of (CRCL / 101.7) on CL (unitless)") # Table 3 theta3 'Effect of eGFR on CL' = 1.26 (RSE 11.58%)
-    e_alb_vc <- 1.36
+    cov_alb_vc <- 1.36
     label("Power exponent of (ALB / 30.5) on V (unitless)") # Table 3 theta4 'Effect of ALB on V' = 1.36 (RSE 23.04%)
 
     # Between-subject variability. Table 3's 'Inter-individual variability%'
@@ -89,8 +89,8 @@ Bai_2026_vancomycin <- function() {
     label("Proportional residual error (fraction)") # Table 3 sigma1 'Proportional residual error' = 0.42 (RSE 10.71%)
   })
   model({
-    cl <- exp(lcl + etalcl) * (CRCL / 101.7)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (ALB / 30.5)^e_alb_vc
+    cl <- exp(lcl + etalcl) * (CRCL / 101.7)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (ALB / 30.5)^cov_alb_vc
 
     kel <- cl / vc
 

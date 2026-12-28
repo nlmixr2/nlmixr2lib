@@ -85,8 +85,8 @@ Li_2026_dabigatran <- function() {
     lvp <- log(535); label("Apparent peripheral volume Vp/F (L)") # Table S4 DAB VT/F 535 (RSE 25.4%)
     lq <- log(66.2); label("Apparent intercompartmental clearance Q/F (L/h)") # Table S4 DAB Q/F 66.2 (RSE 37.9%)
 
-    e_bun_cl <- -0.749; label("Power exponent of urea/4.5 on CL/F (unitless)") # Table S4 'Urea on CL/F' -0.749 (RSE 21.5%); Eq. 2
-    e_dis_diab_fdepot <- 1.23; label("Relative bioavailability in type 2 diabetes vs healthy volunteers (unitless)") # Table S4 'Type 2 diabetes on F' 1.23 (RSE 7.2%); Eq. 3
+    cov_bun_cl <- -0.749; label("Power exponent of urea/4.5 on CL/F (unitless)") # Table S4 'Urea on CL/F' -0.749 (RSE 21.5%); Eq. 2
+    cov_dis_diab_fdepot <- 1.23; label("Relative bioavailability in type 2 diabetes vs healthy volunteers (unitless)") # Table S4 'Type 2 diabetes on F' 1.23 (RSE 7.2%); Eq. 3
 
     etalcl ~ 0.0459 # Table S4 DAB omega^2 (CL/F) 0.0459 (RSE 35.1%)
     etalvc ~ 0.0556 # Table S4 DAB omega^2 (VC/F) 0.0556 (RSE 40.8%)
@@ -95,9 +95,9 @@ Li_2026_dabigatran <- function() {
   })
   model({
     # Eq. 2: CL/F = 150 x (Urea / 4.5)^-0.749
-    urea_cl <- (BUN / 4.5)^e_bun_cl
+    urea_cl <- (BUN / 4.5)^cov_bun_cl
     # Eq. 3: F = 1 in healthy volunteers, 1.23 in type 2 diabetes
-    fdepot <- e_dis_diab_fdepot^DIS_DIAB
+    fdepot <- cov_dis_diab_fdepot^DIS_DIAB
 
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) * urea_cl

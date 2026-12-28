@@ -78,7 +78,7 @@ Yin_2021b_trastuzumabDeruxtecan_orr <- function() {
     # P 0.557 / 0.61 / 0.649 / 0.686 / 0.745) gives a = -0.1459 and
     # b = 0.022394 with residuals of at most 0.0006 on the probability scale.
     logite0 <- -0.146; label("Logit of the confirmed central objective-response probability at zero intact T-DXd exposure (unitless)") # back-solved from Yin 2021b Figure 1b (5 rows)
-    e_cav_logit <- 0.0224; label("Change in the logit per unit of intact T-DXd Cavg (1/(ug/mL))") # back-solved from Yin 2021b Figure 1b (5 rows)
+    cov_cav_logit <- 0.0224; label("Change in the logit per unit of intact T-DXd Cavg (1/(ug/mL))") # back-solved from Yin 2021b Figure 1b (5 rows)
 
     # The source likelihood is Bernoulli with no residual error; the
     # placeholder below only lets the nlmixr2 observation machinery accept
@@ -87,7 +87,7 @@ Yin_2021b_trastuzumabDeruxtecan_orr <- function() {
   })
 
   model({
-    logit_orr <- logite0 + e_cav_logit * CAV
+    logit_orr <- logite0 + cov_cav_logit * CAV
     prob_orr_central <- expit(logit_orr)
     prob_orr_central ~ add(addSd_prob_orr_central)
   })

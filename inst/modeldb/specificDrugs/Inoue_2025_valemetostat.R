@@ -294,32 +294,32 @@ Inoue_2025_valemetostat <- function() {
     lbmax <- log(8280) ; label("Total binding capacity at the reference AAG of 100 mg/dL (nmol/L)")       # Table 2, 'RMAX, nmol/L' = 8280, RSE 10.3%
 
     # ----- Study-specific unbound assay adjustment -----
-    e_study_j101_cu <- 0.638 ; label("Multiplicative adjustment applied to UNBOUND concentrations measured by the DS3201-A-J101 assay (unitless)") # Table 2, 'ASSAY, DS3201-A-J101 unbound adjustment factor' = 0.638, RSE 6.76%
+    cov_study_j101_cu <- 0.638 ; label("Multiplicative adjustment applied to UNBOUND concentrations measured by the DS3201-A-J101 assay (unitless)") # Table 2, 'ASSAY, DS3201-A-J101 unbound adjustment factor' = 0.638, RSE 6.76%
 
     # ----- Allometric body-weight exponents, both FIXED -----
-    e_wt_cl <- fixed(0.750) ; label("Allometric exponent on CL, Q2 and Q3 (unitless)")  # Table 2, 'CL ~ WT' = 0.750, marked FIXED
-    e_wt_vc  <- fixed(1.00)  ; label("Allometric exponent on V1, V2 and V3 (unitless)")  # Table 2, 'V ~ WT' = 1.00, marked FIXED
+    cov_wt_cl <- fixed(0.750) ; label("Allometric exponent on CL, Q2 and Q3 (unitless)")  # Table 2, 'CL ~ WT' = 0.750, marked FIXED
+    cov_wt_vc  <- fixed(1.00)  ; label("Allometric exponent on V1, V2 and V3 (unitless)")  # Table 2, 'V ~ WT' = 1.00, marked FIXED
 
     # ----- Continuous covariate exponents -----
-    e_aag_bmax <- 0.805   ; label("Exponent of AAG on the binding capacity bmax (unitless)")        # Table 2, 'RMAX ~ AAG' = 0.805, RSE 2.90%
-    e_aag_cl   <- 0.336   ; label("COMMON exponent of AAG on both CL and F1 (unitless)")            # Table 2, 'CL/F ~ AAG' = 0.336 and 'F1 ~ AAG' = 0.336, both RSE 18.6% -- one estimated parameter reported on two rows
-    e_age_cl   <- -0.205  ; label("Exponent of age on CL (unitless)")                               # Table 2, 'CL/F ~ AGE' = -0.205, RSE 58.4%
-    e_crcl_cl  <- -0.0107 ; label("Exponent of creatinine clearance on CL (unitless)")              # Table 2, 'CL/F ~ CrCl' = -0.0107, RSE 804%
+    cov_aag_bmax <- 0.805   ; label("Exponent of AAG on the binding capacity bmax (unitless)")        # Table 2, 'RMAX ~ AAG' = 0.805, RSE 2.90%
+    cov_aag_cl   <- 0.336   ; label("COMMON exponent of AAG on both CL and F1 (unitless)")            # Table 2, 'CL/F ~ AAG' = 0.336 and 'F1 ~ AAG' = 0.336, both RSE 18.6% -- one estimated parameter reported on two rows
+    cov_age_cl   <- -0.205  ; label("Exponent of age on CL (unitless)")                               # Table 2, 'CL/F ~ AGE' = -0.205, RSE 58.4%
+    cov_crcl_cl  <- -0.0107 ; label("Exponent of creatinine clearance on CL (unitless)")              # Table 2, 'CL/F ~ CrCl' = -0.0107, RSE 804%
 
     # ----- Categorical covariate ratios on CL (reference: male, PTCL, Asian Japanese, normal hepatic function) -----
-    e_tumtp_atll_cl     <- 0.828 ; label("CL ratio for adult T-cell leukemia/lymphoma versus PTCL (unitless)")      # Table 2, 'CL/F ~ ATLL' = 0.828, RSE 8.73%
-    e_dis_bcellnhl_cl   <- 0.847 ; label("CL ratio for other non-Hodgkin lymphoma versus PTCL (unitless)")          # Table 2, 'CL/F ~ OTHER NHL' = 0.847, RSE 19.5%
-    e_dis_healthy_cl    <- 0.942 ; label("CL ratio for non-patients versus PTCL patients (unitless)")               # Table 2, 'CL/F ~ NON-PATIENT' = 0.942, RSE 13.1%
-    e_sexf_cl           <- 1.06  ; label("CL ratio for female versus male (unitless)")                              # Table 2, 'CL/F ~ FEMALE' = 1.06, RSE 5.87%
-    e_race_asian_oth_cl <- 1.25  ; label("CL ratio for Asian non-Japanese versus Asian Japanese (unitless)")        # Table 2, 'CL/F ~ ASIAN NON-J' = 1.25, RSE 14.4%
-    e_race_white_cl     <- 0.967 ; label("CL ratio for White versus Asian Japanese (unitless)")                     # Table 2, 'CL/F ~ WHITE' = 0.967, RSE 9.28%
-    e_race_other_cl     <- 0.816 ; label("CL ratio for other race versus Asian Japanese (unitless)")                # Table 2, 'CL/F ~ OTHER RACE' = 0.816, RSE 8.81%
-    e_hepimp_mild_cl    <- 0.892 ; label("CL ratio for mild NCI-ODWG hepatic impairment versus normal (unitless)")  # Table 2, 'CL/F ~ HEPAT MILD' = 0.892, RSE 6.20%
-    e_hepimp_mod_cl     <- 0.752 ; label("CL ratio for moderate NCI-ODWG hepatic impairment versus normal (unitless)") # Table 2, 'CL/F ~ HEPAT MOD' = 0.752, RSE 18.8%
+    cov_tumtp_atll_cl     <- 0.828 ; label("CL ratio for adult T-cell leukemia/lymphoma versus PTCL (unitless)")      # Table 2, 'CL/F ~ ATLL' = 0.828, RSE 8.73%
+    cov_dis_bcellnhl_cl   <- 0.847 ; label("CL ratio for other non-Hodgkin lymphoma versus PTCL (unitless)")          # Table 2, 'CL/F ~ OTHER NHL' = 0.847, RSE 19.5%
+    cov_dis_healthy_cl    <- 0.942 ; label("CL ratio for non-patients versus PTCL patients (unitless)")               # Table 2, 'CL/F ~ NON-PATIENT' = 0.942, RSE 13.1%
+    cov_sexf_cl           <- 1.06  ; label("CL ratio for female versus male (unitless)")                              # Table 2, 'CL/F ~ FEMALE' = 1.06, RSE 5.87%
+    cov_race_asian_oth_cl <- 1.25  ; label("CL ratio for Asian non-Japanese versus Asian Japanese (unitless)")        # Table 2, 'CL/F ~ ASIAN NON-J' = 1.25, RSE 14.4%
+    cov_race_white_cl     <- 0.967 ; label("CL ratio for White versus Asian Japanese (unitless)")                     # Table 2, 'CL/F ~ WHITE' = 0.967, RSE 9.28%
+    cov_race_other_cl     <- 0.816 ; label("CL ratio for other race versus Asian Japanese (unitless)")                # Table 2, 'CL/F ~ OTHER RACE' = 0.816, RSE 8.81%
+    cov_hepimp_mild_cl    <- 0.892 ; label("CL ratio for mild NCI-ODWG hepatic impairment versus normal (unitless)")  # Table 2, 'CL/F ~ HEPAT MILD' = 0.892, RSE 6.20%
+    cov_hepimp_mod_cl     <- 0.752 ; label("CL ratio for moderate NCI-ODWG hepatic impairment versus normal (unitless)") # Table 2, 'CL/F ~ HEPAT MOD' = 0.752, RSE 18.8%
 
     # ----- Categorical covariate ratios on F1 (reference: no interacting comedication) -----
-    e_conmed_pgp_inh_f1    <- 1.29 ; label("F1 ratio while taking a P-gp inhibitor without a CYP3A inhibitor (unitless)") # Table 2, 'F1 ~ DDI PGPi' = 1.29, RSE 30.3%
-    e_conmed_cyp3a4_inh_f1 <- 1.23 ; label("F1 ratio while taking a CYP3A inhibitor with or without a P-gp inhibitor (unitless)") # Table 2, 'F1 ~ DDI CYPi PGPi' = 1.23, RSE 18.4%
+    cov_conmed_pgp_inh_f1    <- 1.29 ; label("F1 ratio while taking a P-gp inhibitor without a CYP3A inhibitor (unitless)") # Table 2, 'F1 ~ DDI PGPi' = 1.29, RSE 30.3%
+    cov_conmed_cyp3a4_inh_f1 <- 1.23 ; label("F1 ratio while taking a CYP3A inhibitor with or without a P-gp inhibitor (unitless)") # Table 2, 'F1 ~ DDI CYPi PGPi' = 1.23, RSE 18.4%
 
     # ----- Inter-individual variability -----
     # Table 2 reports OMEGA VARIANCES on the log scale. The reporting
@@ -359,42 +359,42 @@ Inoue_2025_valemetostat <- function() {
     # as (1 + (ratio - 1) * indicator) so that an indicator of 0 leaves the
     # reference value untouched.
     clCov <-
-      (AGE / 65)^e_age_cl *
-      (CRCL / 83)^e_crcl_cl *
-      (1 + (e_tumtp_atll_cl - 1) * TUMTP_ATLL) *
-      (1 + (e_dis_bcellnhl_cl - 1) * DIS_BCELLNHL) *
-      (1 + (e_dis_healthy_cl - 1) * DIS_HEALTHY) *
-      (1 + (e_sexf_cl - 1) * SEXF) *
-      (1 + (e_race_asian_oth_cl - 1) * RACE_ASIAN_OTH) *
-      (1 + (e_race_white_cl - 1) * RACE_WHITE) *
-      (1 + (e_race_other_cl - 1) * RACE_OTHER) *
-      (1 + (e_hepimp_mild_cl - 1) * HEPIMP_MILD) *
-      (1 + (e_hepimp_mod_cl - 1) * HEPIMP_MOD)
+      (AGE / 65)^cov_age_cl *
+      (CRCL / 83)^cov_crcl_cl *
+      (1 + (cov_tumtp_atll_cl - 1) * TUMTP_ATLL) *
+      (1 + (cov_dis_bcellnhl_cl - 1) * DIS_BCELLNHL) *
+      (1 + (cov_dis_healthy_cl - 1) * DIS_HEALTHY) *
+      (1 + (cov_sexf_cl - 1) * SEXF) *
+      (1 + (cov_race_asian_oth_cl - 1) * RACE_ASIAN_OTH) *
+      (1 + (cov_race_white_cl - 1) * RACE_WHITE) *
+      (1 + (cov_race_other_cl - 1) * RACE_OTHER) *
+      (1 + (cov_hepimp_mild_cl - 1) * HEPIMP_MILD) *
+      (1 + (cov_hepimp_mod_cl - 1) * HEPIMP_MOD)
 
     # The comedication categories are mutually exclusive: a participant on
     # both a CYP3A and a P-gp inhibitor belongs to the CYP3A arm, so the
     # P-gp-only term is switched off whenever CONMED_CYP3A4_INH is 1.
     f1Cov <-
-      (1 + (e_conmed_pgp_inh_f1 - 1) * CONMED_PGP_INH * (1 - CONMED_CYP3A4_INH)) *
-      (1 + (e_conmed_cyp3a4_inh_f1 - 1) * CONMED_CYP3A4_INH)
+      (1 + (cov_conmed_pgp_inh_f1 - 1) * CONMED_PGP_INH * (1 - CONMED_CYP3A4_INH)) *
+      (1 + (cov_conmed_cyp3a4_inh_f1 - 1) * CONMED_CYP3A4_INH)
 
     # AAG enters CL and F1 through ONE shared exponent, which is what makes
     # unbound exposure (dose * F1 / CL) independent of AAG.
-    aagCl <- (AAG / 100)^e_aag_cl
+    aagCl <- (AAG / 100)^cov_aag_cl
 
     # ---- 2. Individual parameters ---------------------------------------
-    cl  <- exp(lcl + etalcl)  * (WT / 68.2)^e_wt_cl * clCov * aagCl
-    vc  <- exp(lvc + etalvc)  * (WT / 68.2)^e_wt_vc
-    q   <- exp(lq)            * (WT / 68.2)^e_wt_cl
-    vp  <- exp(lvp)           * (WT / 68.2)^e_wt_vc
-    q2  <- exp(lq2)           * (WT / 68.2)^e_wt_cl
-    vp2 <- exp(lvp2)          * (WT / 68.2)^e_wt_vc
+    cl  <- exp(lcl + etalcl)  * (WT / 68.2)^cov_wt_cl * clCov * aagCl
+    vc  <- exp(lvc + etalvc)  * (WT / 68.2)^cov_wt_vc
+    q   <- exp(lq)            * (WT / 68.2)^cov_wt_cl
+    vp  <- exp(lvp)           * (WT / 68.2)^cov_wt_vc
+    q2  <- exp(lq2)           * (WT / 68.2)^cov_wt_cl
+    vp2 <- exp(lvp2)          * (WT / 68.2)^cov_wt_vc
 
     ka <- exp(lka + etalka)
     d1 <- exp(ld1 + etald1)
     f1 <- exp(lfdepot + etalfdepot) * f1Cov * aagCl
 
-    bmax <- exp(lbmax + etalbmax) * (AAG / 100)^e_aag_bmax
+    bmax <- exp(lbmax + etalbmax) * (AAG / 100)^cov_aag_bmax
     kd   <- exp(lkd)
 
     # ---- 3. Saturable binding: unbound concentration from total ---------
@@ -431,7 +431,7 @@ Inoue_2025_valemetostat <- function() {
     # estimated assay factor and carry their own residual error; total
     # concentrations are unaffected by study.
     Cc <- ctot
-    Cu <- cufree * (1 - STUDY_J101 + e_study_j101_cu * STUDY_J101)
+    Cu <- cufree * (1 - STUDY_J101 + cov_study_j101_cu * STUDY_J101)
 
     sdCu <- propSd_Cu * (1 - STUDY_J101) + propSd_Cu_j101 * STUDY_J101
 

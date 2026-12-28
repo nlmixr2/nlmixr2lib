@@ -140,12 +140,12 @@ Huang_2024_risperidone_prolactin <- function() {
     lemax <- log(34.0); label("Typical maximal prolactin increase above baseline Emax, male, 60 kg (ng/mL)") # Table 3 'Emax' = 34.0 (28.8, 39.2); Eq. 7
 
     # Covariate effects
-    e_t_diag_scz_e0 <- -0.162; label("Power exponent of (T_DIAG_SCZ / 5) on E0 (unitless)") # Table 3 'Course of Disease on E0' = -0.162 (-0.257, -0.0675); Eq. 5
-    e_rbc_e0 <- -2.71; label("Power exponent of (RBC / 4.5) on E0 (unitless)") # Table 3 'Red Blood Cells on E0' = -2.71 (-4.38, -1.04); Eq. 5
-    e_trig_e0 <- 0.392; label("Power exponent of (TRIG / 0.9) on E0 (unitless)") # Table 3 'Triglycerides on E0' = 0.392 (0.0685, 0.716); Eq. 5
-    e_sexf_e0 <- 1.62; label("Multiplicative factor on E0 for women vs men (unitless)") # Table 3 'Sex on E0' = 1.62 (1.05, 2.18); Eq. 5 '1.62^Female'
-    e_sexf_emax <- 3.11; label("Multiplicative factor on Emax for women vs men (unitless)") # Table 3 'Sex on Emax' = 3.11 (2.43, 3.78); Eq. 7 '3.11^Female'
-    e_wt_emax <- -0.570; label("Power exponent of (WT / 60) on Emax (unitless)") # Table 3 'Weight on Emax' = -0.570 (-1.03, -0.112); Eq. 7
+    cov_t_diag_scz_e0 <- -0.162; label("Power exponent of (T_DIAG_SCZ / 5) on E0 (unitless)") # Table 3 'Course of Disease on E0' = -0.162 (-0.257, -0.0675); Eq. 5
+    cov_rbc_e0 <- -2.71; label("Power exponent of (RBC / 4.5) on E0 (unitless)") # Table 3 'Red Blood Cells on E0' = -2.71 (-4.38, -1.04); Eq. 5
+    cov_trig_e0 <- 0.392; label("Power exponent of (TRIG / 0.9) on E0 (unitless)") # Table 3 'Triglycerides on E0' = 0.392 (0.0685, 0.716); Eq. 5
+    cov_sexf_e0 <- 1.62; label("Multiplicative factor on E0 for women vs men (unitless)") # Table 3 'Sex on E0' = 1.62 (1.05, 2.18); Eq. 5 '1.62^Female'
+    cov_sexf_emax <- 3.11; label("Multiplicative factor on Emax for women vs men (unitless)") # Table 3 'Sex on Emax' = 3.11 (2.43, 3.78); Eq. 7 '3.11^Female'
+    cov_wt_emax <- -0.570; label("Power exponent of (WT / 60) on Emax (unitless)") # Table 3 'Weight on Emax' = -0.570 (-1.03, -0.112); Eq. 7
 
     # IIV: exponential (Eq. 10). The squared 95% CI bounds of each Table 3
     # percentage average to the squared estimate (E0: (0.563^2 + 0.814^2) / 2 =
@@ -162,12 +162,12 @@ Huang_2024_risperidone_prolactin <- function() {
   model({
     # Individual parameters (Results Eqs. 5-7)
     e0 <- exp(le0 + etale0) *
-      (T_DIAG_SCZ / 5)^e_t_diag_scz_e0 *
-      (RBC / 4.5)^e_rbc_e0 *
-      (TRIG / 0.9)^e_trig_e0 *
-      e_sexf_e0^SEXF
+      (T_DIAG_SCZ / 5)^cov_t_diag_scz_e0 *
+      (RBC / 4.5)^cov_rbc_e0 *
+      (TRIG / 0.9)^cov_trig_e0 *
+      cov_sexf_e0^SEXF
     t50max <- exp(lt50max)
-    emax <- exp(lemax + etalemax) * (WT / 60)^e_wt_emax * e_sexf_emax^SEXF
+    emax <- exp(lemax + etalemax) * (WT / 60)^cov_wt_emax * cov_sexf_emax^SEXF
 
     # Ordinary Emax model in time (Methods Eq. 9); t is weeks since the start
     # of risperidone

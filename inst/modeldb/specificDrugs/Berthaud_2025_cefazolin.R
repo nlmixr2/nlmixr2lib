@@ -72,13 +72,13 @@ Berthaud_2025_cefazolin <- function() {
     # Table 2 prints "Fixed" in the RSE column for each, and the Methods state
     # "The effect of BW was assessed according to the allometric rule with beta
     # values fixed at 0.75 for CL and CLdial and 1 for Vd".
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on (WT/70) for residual elimination clearance (unitless)")  # Berthaud 2025 Table 2: beta BW/CL = 0.75, Fixed
-    e_wt_vc <- fixed(1);    label("Allometric exponent on (WT/70) for volume of distribution (unitless)")          # Berthaud 2025 Table 2: beta BW/Vd = 1, Fixed
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on (WT/70) for residual elimination clearance (unitless)")  # Berthaud 2025 Table 2: beta BW/CL = 0.75, Fixed
+    cov_wt_vc <- fixed(1);    label("Allometric exponent on (WT/70) for volume of distribution (unitless)")          # Berthaud 2025 Table 2: beta BW/Vd = 1, Fixed
 
     # Dialysis membrane surface area on the dialysis-clearance arm. Estimated
     # (RSE 1.06%), unlike the two allometric exponents above. Allometric BW on
     # CLdial was tested and became non-significant once this term was added.
-    e_filt_sa_cl_hemodialysis <- 1.26; label("Power exponent on (FILT_SA/1) for dialysis clearance (unitless)")  # Berthaud 2025 Table 2: beta DMSA/CLdial = 1.26 (RSE 1.06%)
+    cov_filt_sa_cl_hemodialysis <- 1.26; label("Power exponent on (FILT_SA/1) for dialysis clearance (unitless)")  # Berthaud 2025 Table 2: beta DMSA/CLdial = 1.26 (RSE 1.06%)
 
     # Between-subject variability. Table 2's footnote defines the reported
     # quantity explicitly: "omega, between-subject variability - square root of
@@ -103,12 +103,12 @@ Berthaud_2025_cefazolin <- function() {
     # 1. Volume of distribution. Body weight enters allometrically, centred at
     #    the 70 kg allometric standard; the /70 and /1 denominators throughout
     #    are the paper's own printed centring values and are kept verbatim.
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc  # L
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc  # L
 
     # 2. Dialysis-clearance arm. Driven entirely by membrane surface area and
     #    carrying no random effect, because DMSA absorbed essentially all of
     #    the between-subject variability on this parameter.
-    cl_hemodialysis <- exp(lcl_hemodialysis) * (FILT_SA / 1)^e_filt_sa_cl_hemodialysis  # L/h
+    cl_hemodialysis <- exp(lcl_hemodialysis) * (FILT_SA / 1)^cov_filt_sa_cl_hemodialysis  # L/h
 
     # 3. TOTAL apparent clearance. ADDITIVE composition, per the paper's own
     #    final equation CLtot_i = CL_i + CLdial_i, with the dialysis arm
@@ -133,7 +133,7 @@ Berthaud_2025_cefazolin <- function() {
     #    Same hazard and same fix as Lee_2024_gentamicin_teigen.R,
     #    Veinstein_2013_gentamicin.R, Dohmann_2025_piperacillin.R and
     #    Eyler_2014_ertapenem.R.
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl +
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl +
       RRT_HEMODIAL_ACTIVE * cl_hemodialysis  # L/h
 
     kel <- cl / vc

@@ -34,7 +34,7 @@ Obert_2026_fentanyl_rat <- function() {
         "those samples were coded 10). Increment CYCLE at each injection.",
         "The model dichotomizes it as in the final control stream:",
         "cycle10 = (CYCLE >= 10) multiplies fentanyl clearance by",
-        "(1 + e_cycle10_cl). Only injections 1, 5 and 10 informed the estimate,",
+        "(1 + cov_cycle10_cl). Only injections 1, 5 and 10 informed the estimate,",
         "so the factor applied to injections 2-4 and 6-9 (none) is an",
         "extrapolation.",
         "Reference: injections 1-9 (CYCLE < 10)."
@@ -113,10 +113,10 @@ Obert_2026_fentanyl_rat <- function() {
     lvc_norfentanyl <- log(10.4); label("Norfentanyl volume, VNor (mL)") # Table 3 'VNor (mL)' = 10.4 (18% RSE)
 
     # Covariate effects, all of the form (1 + theta * indicator)
-    e_sexf_cl <- -0.158; label("Fractional change in fentanyl clearance in females (unitless)") # Table 3 'CLFent:Sex' = -0.158 (26% RSE)
-    e_cycle10_cl <- -0.0796; label("Fractional change in fentanyl clearance from the 10th injection (unitless)") # Table 3 'CLFent:Injection' = -0.0796 (54% RSE)
-    e_sexf_vmax_norfentanyl <- -0.764; label("Fractional change in norfentanyl formation Vmax in females (unitless)") # Table 3 'Vmax:Sex' = -0.764 (7% RSE)
-    e_sexf_cl_norfentanyl <- -0.445; label("Fractional change in norfentanyl clearance in females (unitless)") # Table 3 'CLNor:Sex' = -0.445 (27% RSE)
+    cov_sexf_cl <- -0.158; label("Fractional change in fentanyl clearance in females (unitless)") # Table 3 'CLFent:Sex' = -0.158 (26% RSE)
+    cov_cycle10_cl <- -0.0796; label("Fractional change in fentanyl clearance from the 10th injection (unitless)") # Table 3 'CLFent:Injection' = -0.0796 (54% RSE)
+    cov_sexf_vmax_norfentanyl <- -0.764; label("Fractional change in norfentanyl formation Vmax in females (unitless)") # Table 3 'Vmax:Sex' = -0.764 (7% RSE)
+    cov_sexf_cl_norfentanyl <- -0.445; label("Fractional change in norfentanyl clearance in females (unitless)") # Table 3 'CLNor:Sex' = -0.445 (27% RSE)
 
     # IIV (exponential, variances; Table 3)
     etalcl ~ 0.00843 # Table 3 'omega2 CL,Fent' = 0.00843 (20% RSE, 9% shrinkage)
@@ -133,14 +133,14 @@ Obert_2026_fentanyl_rat <- function() {
     # (INJ 10 vs INJ 1 or 5)
     cycle10 <- CYCLE >= 10
 
-    cl <- exp(lcl + etalcl) * (1 + e_sexf_cl * SEXF) * (1 + e_cycle10_cl * cycle10)
+    cl <- exp(lcl + etalcl) * (1 + cov_sexf_cl * SEXF) * (1 + cov_cycle10_cl * cycle10)
     vc <- exp(lvc)
     q <- exp(lq)
     vp <- exp(lvp)
 
-    vmax_norfentanyl <- exp(lvmax_norfentanyl + etalvmax_norfentanyl) * (1 + e_sexf_vmax_norfentanyl * SEXF)
+    vmax_norfentanyl <- exp(lvmax_norfentanyl + etalvmax_norfentanyl) * (1 + cov_sexf_vmax_norfentanyl * SEXF)
     km_norfentanyl <- exp(lkm_norfentanyl)
-    cl_norfentanyl <- exp(lcl_norfentanyl + etalcl_norfentanyl) * (1 + e_sexf_cl_norfentanyl * SEXF)
+    cl_norfentanyl <- exp(lcl_norfentanyl + etalcl_norfentanyl) * (1 + cov_sexf_cl_norfentanyl * SEXF)
     vc_norfentanyl <- exp(lvc_norfentanyl)
 
     kel <- cl / vc

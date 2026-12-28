@@ -95,11 +95,11 @@ for review.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `Cc <- 1000 * DOSE_DIGOXIN_MGD / (24 * cl)` | n/a | Methods, *Pharmacokinetics model*: `Cssij = Dij/(CLij tau_ij)`. The 24 converts CL from L/h to L/day; the 1000 converts mg/L to ng/mL. |
-| `cl <- (exp(lcl) + e_crcl_cl * CRCL) * (1 + e_amio_cl * amd) * exp(etalcl)` | n/a | Results final model and Table 3: `CL/F (L/h) = (1.21 + 0.0532 x CLcr [mL/min]) x (1 + 0.787 x AMD)`. Exponential IIV per Methods: `Pi = TV(Pi) x exp(eta_i)`. |
+| `cl <- (exp(lcl) + cov_crcl_cl * CRCL) * (1 + cov_amio_cl * amd) * exp(etalcl)` | n/a | Results final model and Table 3: `CL/F (L/h) = (1.21 + 0.0532 x CLcr [mL/min]) x (1 + 0.787 x AMD)`. Exponential IIV per Methods: `Pi = TV(Pi) x exp(eta_i)`. |
 | `amd <- 1 - CONMED_AMIO` | n/a | Abstract / Results: *"AMD is 0 in the case of concomitant administration of amiodarone and 1 otherwise"* -- the inverse of the canonical `CONMED_AMIO` orientation. |
 | `lcl` (`exp(lcl)` = 1.21 L/h) | `log(1.21)` | Table 4, theta 1 = 1.21 +/- 0.21 (bootstrap 1.30, 95% CI 1.20-1.39); same value in the Results equation and Table 3. |
-| `e_crcl_cl` | 0.0532 | Table 4, theta 2 = 0.0532 +/- 0.0068 (bootstrap 0.0543, 95% CI 0.050-0.057). |
-| `e_amio_cl` | 0.787 | Table 4, theta 3 = 0.787 +/- 0.187 (bootstrap 0.803, 95% CI 0.768-0.838). |
+| `cov_crcl_cl` | 0.0532 | Table 4, theta 2 = 0.0532 +/- 0.0068 (bootstrap 0.0543, 95% CI 0.050-0.057). |
+| `cov_amio_cl` | 0.787 | Table 4, theta 3 = 0.787 +/- 0.187 (bootstrap 0.803, 95% CI 0.768-0.838). |
 | `etalcl` (variance) | 0.104 | Table 4, `omega CL` final-model column = 0.104 +/- 0.017. Cross-checks against Table 3 / Results `omega(CL) = 32.2%`, since `sqrt(0.104) = 0.3225`. |
 | `propSd` | `sqrt(0.065)` = 0.2550 | Table 4, `sigma` final-model column = 0.065 +/- 0.010. Cross-checks against Table 3 / Results `sigma = 25.5%`, since `sqrt(0.065) = 0.2550`. Proportional form per Methods: `Cobs = Cpred x (1 + eps)`. |
 

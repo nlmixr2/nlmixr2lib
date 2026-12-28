@@ -112,9 +112,9 @@ all equations and parameters.
 | Linezolid `_combination` | `lrate_*` (6 sites) | All 6 sites `fixed(log(10))` 1/h | Table 2, Rabbit lesion parameters; Methods (`lung` default 10 1/h) |
 | Linezolid `_combination` | `lkp_*` (6 sites) | `lung`: `log(1.04)` (12%), `lesion`: `log(0.977)` (14%), `lesion_outer`: `log(0.994)` (15%), `lesion_inner`: `log(0.957)` (24%), `caseum_outer`: `log(1.05)` (7.0%), `caseum_inner`: `log(1.03)` (3.0%) | Table 2, Rabbit lesion parameters |
 | TBI-223 `_mouse_dog` | `lclint`, `lkm`, `lvc`, `lvp`, `lq`, `lka` | `log(5.73)` (33.8%), `log(5.32)` (30.2%), `log(6.50)` (5.91%), `log(0.20)` (5.66%), `log(0.026)` (2.85%), `log(3.9)` (58.0%); median WT 10.3 kg | Appendix A, Table 1A |
-| TBI-223 `_mouse_dog` | `e_wt_clint_q`, `e_wt_vc_vp`, `lfdepot_dose*mgkg` | `fixed(0.75)`, `fixed(1)`; `25`: `log(0.638)` (52.0%), `100`: `log(0.317)` (27.1%), `250`: `log(0.150)` (12.6%), `500`: `log(0.0955)` (5.60%) | Appendix A, Table 1A and Eq. 6 |
+| TBI-223 `_mouse_dog` | `cov_wt_clint_q`, `cov_wt_vc_vp`, `lfdepot_dose*mgkg` | `fixed(0.75)`, `fixed(1)`; `25`: `log(0.638)` (52.0%), `100`: `log(0.317)` (27.1%), `250`: `log(0.150)` (12.6%), `500`: `log(0.0955)` (5.60%) | Appendix A, Table 1A and Eq. 6 |
 | Linezolid `_mouse_rat_dog` | `lclint`, `lkm`, `lvc`, `lvp`, `lq`, `lka`, `lfdepot` | `log(1.74)` (2.88%), `fixed(log(8.03))` (no RSE), `log(2.00)` (23.1%), `log(0.94)` (9.02%), `log(0.06)` (23.1%), `fixed(log(10))`, `log(0.82)` (8.31%); median WT 3.8 kg | Appendix A, Table 1B |
-| Linezolid `_mouse_rat_dog` | `e_wt_clint`, `e_wt_q`, `e_wt_vc_vp` | `0.67` (1.72%), `0.5` (19.1%), `0.9` (7.09% Vc / 13.6% Vp) | Appendix A, Table 1B and Eq. 6 |
+| Linezolid `_mouse_rat_dog` | `cov_wt_clint`, `cov_wt_q`, `cov_wt_vc_vp` | `0.67` (1.72%), `0.5` (19.1%), `0.9` (7.09% Vc / 13.6% Vp) | Appendix A, Table 1B and Eq. 6 |
 | All PK-PD models | Effect compartment, Emax kill, bacterial ODE, lesion ODE | `d/dt(effect)`, `eff`, `d/dt(bacteria) = -eff/24 * bacteria`, `d/dt(lesion_i)` | Methods Eq. 3-6; Appendix B |
 | All 6 models | `propSd` | `fixed(0)` | Residual error not reported |
 

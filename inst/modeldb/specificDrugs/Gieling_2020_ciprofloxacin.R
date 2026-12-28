@@ -134,8 +134,8 @@ Gieling_2020_ciprofloxacin <- function() {
     # A priori allometric scaling exponents on fat-free mass (Supplement 4
     # 'Pharmacokinetic analysis': exponents 0.75 for flows and 1 for volumes,
     # excluding renal clearance).
-    e_ffm_cl_q  <- fixed(0.75); label("Allometric FFM exponent on non-renal CL and Q (unitless)")          # Supplement 4 'Pharmacokinetic analysis', flow exponent 0.75
-    e_ffm_vc_vp <- fixed(1);    label("Allometric FFM exponent on V1 and V2 (unitless)")                   # Supplement 4 'Pharmacokinetic analysis', volume exponent 1
+    cov_ffm_cl_q  <- fixed(0.75); label("Allometric FFM exponent on non-renal CL and Q (unitless)")          # Supplement 4 'Pharmacokinetic analysis', flow exponent 0.75
+    cov_ffm_vc_vp <- fixed(1);    label("Allometric FFM exponent on V1 and V2 (unitless)")                   # Supplement 4 'Pharmacokinetic analysis', volume exponent 1
 
     # Inter-individual variability: Table S1 reports CV%; log-normal variance
     # omega^2 = log(1 + CV^2). Diagonal OMEGA (no off-diagonals reported).
@@ -163,13 +163,13 @@ Gieling_2020_ciprofloxacin <- function() {
     # 2. Individual PK parameters
     # Total clearance = FFM-scaled non-renal CL + absolute-MDRD-scaled renal CL,
     # with log-normal IIV and IOV applied to total CL.
-    cl_nonrenal <- exp(lcl_nonrenal) * (FFM / 58.2)^e_ffm_cl_q
+    cl_nonrenal <- exp(lcl_nonrenal) * (FFM / 58.2)^cov_ffm_cl_q
     cl_renal  <- exp(lcl_renal)  * (CRCL / 78)
     cl        <- (cl_nonrenal + cl_renal) * exp(etalcl + iov_cl)
 
-    vc <- exp(lvc + etalvc) * (FFM / 58.2)^e_ffm_vc_vp
-    q  <- exp(lq)           * (FFM / 58.2)^e_ffm_cl_q
-    vp <- exp(lvp + etalvp) * (FFM / 58.2)^e_ffm_vc_vp
+    vc <- exp(lvc + etalvc) * (FFM / 58.2)^cov_ffm_vc_vp
+    q  <- exp(lq)           * (FFM / 58.2)^cov_ffm_cl_q
+    vp <- exp(lvp + etalvp) * (FFM / 58.2)^cov_ffm_vc_vp
 
     # 3. Micro-constants
     kel <- cl / vc

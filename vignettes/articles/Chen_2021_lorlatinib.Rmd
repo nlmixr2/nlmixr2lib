@@ -75,19 +75,19 @@ centered vs power).
 | `lka` | log(3.113) | Table 4 `theta_ka = 3.113 h^-1` |
 | `ld1` (zero-order duration) | log(1.148) | Table 4 `theta_D1 = 1.148 h` |
 | `lfdepot` (F1) | log(0.759) | Table 4 `theta_F = 0.759`; anchored by B7461007 IV vs oral crossover |
-| `e_wt_cl` (allometry on CL, fixed) | 0.75 | Methods "Model development"; ListS1 `TVCLI = THETA(1)*(BWT/70)**0.75` |
-| `e_wt_vc` (allometry on V2, fixed) | 1.0 | Methods "Model development"; ListS1 `TVV2 = THETA(2)*(BWT/70)` |
-| `e_alb_cl` (linear centered) | 0.00670 per g/L | Table 4 `theta_BALB_on_CL = 0.067` per g/dL (paper units) -- converted to per g/L for canonical `ALB` |
-| `e_dose_lor_cl` (linear centered) | 0.00100 per mg/day | Table 4 `theta_TDOSE_on_CL = 0.001` centered at 100 mg/day |
-| `e_crcl_cl` (power) | 0.235 | Table 4 `theta_WNCL_on_CL = 0.235` centered at 100 mL/min |
-| `e_ppi_ka` (linear indicator) | -0.675 | Table 4 `theta_PPI_on_ka = -0.675` |
+| `cov_wt_cl` (allometry on CL, fixed) | 0.75 | Methods "Model development"; ListS1 `TVCLI = THETA(1)*(BWT/70)**0.75` |
+| `cov_wt_vc` (allometry on V2, fixed) | 1.0 | Methods "Model development"; ListS1 `TVV2 = THETA(2)*(BWT/70)` |
+| `cov_alb_cl` (linear centered) | 0.00670 per g/L | Table 4 `theta_BALB_on_CL = 0.067` per g/dL (paper units) -- converted to per g/L for canonical `ALB` |
+| `cov_dose_lor_cl` (linear centered) | 0.00100 per mg/day | Table 4 `theta_TDOSE_on_CL = 0.001` centered at 100 mg/day |
+| `cov_crcl_cl` (power) | 0.235 | Table 4 `theta_WNCL_on_CL = 0.235` centered at 100 mL/min |
+| `cov_ppi_ka` (linear indicator) | -0.675 | Table 4 `theta_PPI_on_ka = -0.675` |
 | IIV block CL/F | var 0.030, cov -0.006, var 0.022 | Table 4 `omega^2 CL / omega_F omega_CL / omega^2 F`; ListS1 `$OMEGA BLOCK(2)` line 102-104 |
 | IIV block V2/V3 | var 0.086, cov -0.017, var 0.101 | Table 4 `omega^2 V2 / omega_V2 omega_V3 / omega^2 V3`; ListS1 `$OMEGA BLOCK(2)` line 105-107 |
 | IIV ka | var 2.329 | Table 4 `omega^2 ka` |
 | `propSd` (oral residual) | 0.438 | Table 4 `theta_Res_Error_for_PO = 0.438`; ListS1 line 11 |
 | Auto-induction ODE | `CL(t) = CLI + (CLMX - CLI) * (1 - exp(-cl_exp_kdes * t))` | Methods "Lorlatinib clearance estimation" (continuous canonical form; see Assumptions) |
 | CL covariate composite | `CLCOV = CLBALB * CLTDOSE * CLWNCL`, applied to both CLI and CLMX | NONMEM ListS1 line 38 |
-| ka covariate multiplier | `ka * (1 + e_ppi_ka * CONMED_PPI)` | NONMEM ListS1 line 14-15 (KAPPI) |
+| ka covariate multiplier | `ka * (1 + cov_ppi_ka * CONMED_PPI)` | NONMEM ListS1 line 14-15 (KAPPI) |
 
 # Virtual cohort
 
@@ -370,7 +370,7 @@ knitr::kable(
   `theta_BALB_on_CL = 0.067 per g/dL` centered at BALB = 4 g/dL (the US
   clinical-lab unit for albumin). The canonical nlmixr2lib covariate `ALB`
   is in g/L (SI). The model file rescales the coefficient by a factor of 10
-  (`e_alb_cl = 0.00670 per g/L`) and centers at 40 g/L. The rescaled term
+  (`cov_alb_cl = 0.00670 per g/L`) and centers at 40 g/L. The rescaled term
   reproduces the paper's +/-5.3% CL shift at the 10th-percentile ALB = 3.2 g/dL
   = 32 g/L and +/-4% CL shift at the 90th-percentile ALB = 4.6 g/dL = 46 g/L.
 - **Weight-normalized (WNCL) vs BSA-normalized (CRCL) creatinine clearance.**

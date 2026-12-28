@@ -65,9 +65,9 @@ Periclou_2020_cariprazine_bipolar_parkinsonism <- function() {
   )
 
   ini({
-    # Table S4 'Parkinsonism'; Eq. 2.8. Logit(p) = logit_ref + e_cav_time_scaled_logit * CAV_TIME_SCALED
+    # Table S4 'Parkinsonism'; Eq. 2.8. Logit(p) = logit_ref + cov_cav_time_scaled_logit * CAV_TIME_SCALED
     logit_ref <- -2.47; label("Logit of the probability of the parkinsonism cluster on placebo (CAV_TIME_SCALED = 0) (unitless)") # Table S4 'Parkinsonism', 'Logit intercept' = -2.47; expit = 0.0780
-    e_cav_time_scaled_logit <- 0.15; label("Change in the logit of the probability of the parkinsonism cluster per nM/day of TCave (1/(nM/day))") # Table S4 'Parkinsonism', 'Slope for TCave term' = 0.15; 'Power for TCave term' = 1 (not estimated)
+    cov_cav_time_scaled_logit <- 0.15; label("Change in the logit of the probability of the parkinsonism cluster per nM/day of TCave (1/(nM/day))") # Table S4 'Parkinsonism', 'Slope for TCave term' = 0.15; 'Power for TCave term' = 1 (not estimated)
 
     # The source is a logistic regression with one record per patient
     # (Bernoulli likelihood, no random effect, no residual). This tiny
@@ -82,7 +82,7 @@ Periclou_2020_cariprazine_bipolar_parkinsonism <- function() {
     # final equation nor the parameter table carries a race term or a
     # value for one, so the race shift is not part of the published final
     # model and is omitted (see the vignette Assumptions and deviations).
-    logit_parkinsonism <- logit_ref + e_cav_time_scaled_logit * CAV_TIME_SCALED
+    logit_parkinsonism <- logit_ref + cov_cav_time_scaled_logit * CAV_TIME_SCALED
     prob_parkinsonism <- expit(logit_parkinsonism)
 
     prob_parkinsonism ~ add(addSd_prob_parkinsonism)

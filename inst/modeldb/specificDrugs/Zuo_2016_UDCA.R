@@ -131,8 +131,8 @@ Zuo_2016_UDCA <- function() {
 
     # Food effects on biliary-system -> intestine rate constants (gallbladder
     # contraction surrogate). Apply to all three analytes simultaneously.
-    le_meal  <- log(35.33); label("Meal scaling factor E_meal on K_BI; 1 h duration (unitless)")    # Table 1
-    le_snack <- log(9.53);  label("Snack scaling factor E_snack on K_BI; 0.5 h duration (unitless)") # Table 1
+    lcov_meal  <- log(35.33); label("Meal scaling factor E_meal on K_BI; 1 h duration (unitless)")    # Table 1
+    lcov_snack <- log(9.53);  label("Snack scaling factor E_snack on K_BI; 0.5 h duration (unitless)") # Table 1
   })
 
   model({
@@ -165,8 +165,8 @@ Zuo_2016_UDCA <- function() {
     k_if0   <- exp(lk_if0);  k_if1 <- exp(lk_if1); k_if2 <- k_if1
     k_conj1 <- exp(lk_conj1); k_conj2 <- exp(lk_conj2)
     k_decj1 <- exp(lk_decj1); k_decj2 <- exp(lk_decj2)
-    e_meal  <- exp(le_meal)
-    e_snack <- exp(le_snack)
+    cov_meal  <- exp(lcov_meal)
+    cov_snack <- exp(lcov_snack)
 
     # === Disease-state scaling on K_LB rate constants. ===
     # When PBC=1 each K_LB,i is multiplied by pbc_klb<i>_fr; when PBC=0 the
@@ -183,7 +183,7 @@ Zuo_2016_UDCA <- function() {
     # food_mult = 1 outside meals and snacks, E_meal during a meal window,
     # E_snack during a snack window. The user supplies MEAL_FLAG and SNACK_FLAG
     # as time-varying covariates with the meal / snack on-times set to 1.
-    food_mult <- 1 + (e_meal - 1) * MEAL_FLAG + (e_snack - 1) * SNACK_FLAG
+    food_mult <- 1 + (cov_meal - 1) * MEAL_FLAG + (cov_snack - 1) * SNACK_FLAG
     k_bi0_eff <- k_bi0 * food_mult
     k_bi1_eff <- k_bi1 * food_mult
     k_bi2_eff <- k_bi2 * food_mult

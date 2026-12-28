@@ -146,7 +146,7 @@ deWitte_2018_morphine_rat_tbecf1 <- function() {
     # ------------------------------------------------------------------
     lkoff <- log(0.0932); label("Drug-target dissociation rate constant, koff (1/min)") # Table 7: koff = 0.0932 /min (CV 37%)
     lkd <- log(283); label("Equilibrium dissociation constant, KD (nM)") # Table 7: KD = 283 nM (CV 40%)
-    e_conmed_elacridar_kd <- log(55.9 / 283); label("Log-ratio of KD with GF120918 to KD without (unitless)") # Table 7: KD-Pgp = 55.9 nM (CV 15%)
+    cov_conmed_elacridar_kd <- log(55.9 / 283); label("Log-ratio of KD with GF120918 to KD without (unitless)") # Table 7: KD-Pgp = 55.9 nM (CV 15%)
     # Table 7 has no Rtot row. The TBPL text fixes Rtot to 1 nM because it
     # could not be estimated, and the same value is assumed here; with no
     # drug depletion, occupancy does not depend on it.
@@ -222,7 +222,7 @@ deWitte_2018_morphine_rat_tbecf1 <- function() {
     # depletion by binding is negligible and occupancy RL / Rtot does not
     # depend on the Rtot value.
     koff <- exp(lkoff)
-    kd <- exp(lkd + e_conmed_elacridar_kd * CONMED_ELACRIDAR)
+    kd <- exp(lkd + cov_conmed_elacridar_kd * CONMED_ELACRIDAR)
     kon <- koff / kd
     rtot <- exp(lrtot)
 

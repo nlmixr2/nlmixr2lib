@@ -92,8 +92,8 @@ in the PK/PD model and held fixed while the PK/PD/CO model was estimated.
 | `emax_fev1pp` | 0.86, fixed | **Not reported**; back-solved by the maintainers from Figure 3D/3E (see below) |
 | `lrbase_asthma_control_test` | log(19.70), fixed | Table 2 (`*`) |
 | `slope_placebo_asthma_control_test` | -0.00083 1/h, fixed | Table 2 alpha (`*`), sign from Eq. 1 |
-| `e_eosinophil_cationic_protein_sputum_asthma_control_test` | 0.00008 | Table 2 beta1 |
-| `e_fev1pp_asthma_control_test` | 0.644 | Table 2 beta2 |
+| `cov_eosinophil_cationic_protein_sputum_asthma_control_test` | 0.00008 | Table 2 beta1 |
+| `cov_fev1pp_asthma_control_test` | 0.644 | Table 2 beta2 |
 | IIV (omega^2 = log(CV^2 + 1)) | 93.3%, 6% (fixed), 91.1%, 85.8%, 113.9%, 32.4%, 12.9%, 110.9%, 14.9% CV | Table 2 IIV columns (NONMEM estimates, not the bootstrap) |
 | `propSd_budesonide`, `propSd_formoterol` | 0.642, 0.808 | Table 2 PK RV |
 | `propSd_eosinophil_cationic_protein_sputum`, `propSd_fev1pp` | 0.721, 0.0635 | Table 2 PD RV |

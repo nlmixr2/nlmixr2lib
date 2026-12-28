@@ -67,13 +67,13 @@ below collects them in one place.
 |----------------------|-------|-----------------|
 | `cl <- exp(lcl + etalcl) * (WT/70)^0.75 * (CRCL/147.6)^0.66` | n/a | Table 2, fixed-effects equation `Cl = Cl_pop x (WT/70)^0.75 x (eGFR/147.6)^beta x e^(eta_Cl)` |
 | `lcl` | `log(6.38)` | Table 2, "CL (L/h/70kg^0.75)" = 6.38 (RSE 5%; bootstrap 5.85-7.04); restated in Sect. 3.2 |
-| `e_wt_cl_q` | `fixed(0.75)` | Sect. 2.6 ("a power function with a fixed exponent of 0.75 for clearance parameters ... scaled to a typical adult weighing 70 kg"); printed in the Table 2 CL and Q equations |
-| `e_crcl_cl` | `0.66` | Table 2, "beta_eGFR" = 0.66 (RSE 11%; bootstrap 0.51-0.79); retention justified in Sect. 3.2 (dOFV 132.3) |
+| `cov_wt_cl_q` | `fixed(0.75)` | Sect. 2.6 ("a power function with a fixed exponent of 0.75 for clearance parameters ... scaled to a typical adult weighing 70 kg"); printed in the Table 2 CL and Q equations |
+| `cov_crcl_cl` | `0.66` | Table 2, "beta_eGFR" = 0.66 (RSE 11%; bootstrap 0.51-0.79); retention justified in Sect. 3.2 (dOFV 132.3) |
 | eGFR normalising constant | `147.6` | Table 2, printed inside the CL equation only |
 | `vc <- exp(lvc + etalvc) * (WT/70) * exp(0.026 * CUM_FLUID_BAL_PCT)` | n/a | Table 2, fixed-effects equation `V1 = V1_pop x (WT/70) x e^(beta x Cum%FB) x e^(eta_V1)` |
 | `lvc` | `log(15)` | Table 2, "V1 (L/70kg)" = 15 (RSE 28%; bootstrap 10.74-20.39); restated in Sect. 3.2 |
-| `e_wt_vc_vp` | `fixed(1)` | Sect. 2.6 ("... and 1 for volume parameters"); the Table 2 volume equations print a bare `(WT/70)` ratio |
-| `e_cum_fluid_bal_pct_vc` | `0.026` | Table 2, "beta_Cum%FB" = 0.026 (RSE 44%; bootstrap 0.002-0.041); retention justified in Sect. 3.2 (dOFV 14.1) |
+| `cov_wt_vc_vp` | `fixed(1)` | Sect. 2.6 ("... and 1 for volume parameters"); the Table 2 volume equations print a bare `(WT/70)` ratio |
+| `cov_cum_fluid_bal_pct_vc` | `0.026` | Table 2, "beta_Cum%FB" = 0.026 (RSE 44%; bootstrap 0.002-0.041); retention justified in Sect. 3.2 (dOFV 14.1) |
 | `q <- exp(lq) * (WT/70)^0.75` | n/a | Table 2, `Q = Q_pop x (WT/70)^0.75` |
 | `lq` | `log(3.65)` | Table 2, "Q (L/h/70kg^0.75)" = 3.65 (RSE 54%; bootstrap 1.12-6.70) |
 | `vp <- exp(lvp) * (WT/70)` | n/a | Table 2, `V2 = V2_pop x (WT/70)` |

@@ -123,9 +123,9 @@ obs_rows <- function(times) {
 | `lvc` (Vc) | 3.532 L | Supplementary Table 4 |
 | `lq` (Q) | 0.676 L/day | Supplementary Table 4 |
 | `lvp` (Vp) | 4.749 L | Supplementary Table 4 |
-| `e_wt_cl` | 0.331 | Supplementary Table 4, 'Body weight influence on CL' |
-| `e_study_hvtn704_cl` | 0.111 | Supplementary Table 4, 'Study influence on CL' |
-| `e_study_hvtn704_vp` | 0.165 | Supplementary Table 4, 'Study influence on Vp' |
+| `cov_wt_cl` | 0.331 | Supplementary Table 4, 'Body weight influence on CL' |
+| `cov_study_hvtn704_cl` | 0.111 | Supplementary Table 4, 'Study influence on CL' |
+| `cov_study_hvtn704_vp` | 0.165 | Supplementary Table 4, 'Study influence on Vp' |
 | `etalcl`, `etalvc`, `etalq`, `etalvp` | SD 0.172, 0.248, 0.064, 0.145 | Supplementary Table 4 |
 | `propSd` | 0.188 | Supplementary Table 4 |
 | `lalpha_s` (alpha_S) | 38.26 cells/uL/day, fixed | Supplementary Table 5, Previous RV217 |

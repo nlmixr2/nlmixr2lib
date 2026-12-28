@@ -112,7 +112,7 @@ Melander_2025_cetirizine <- function() {
     # parameters are apparent parameters").
     #
     # The volume below is the value at the covariate reference
-    # T_PUMP = 0.22 h; see e_t_pump_vc and the model() block.
+    # T_PUMP = 0.22 h; see cov_t_pump_vc and the model() block.
     # ------------------------------------------------------------------
     lka <- log(0.095); label("Apparent first-order absorption rate constant into breast milk, ka (1/h)")                                       # Table 1 'ka (h-1) 0.095, RSE 4.5%, 95% CI 0.088-0.110'
     lcl <- log(25.2);  label("Apparent clearance of cetirizine from breast milk, CL/F_milk (L/h)")                                             # Table 1 'Apparent Clearance milk (L/h) 25.2, RSE 6.7%, 95% CI 22.8-29.7'
@@ -153,7 +153,7 @@ Melander_2025_cetirizine <- function() {
     # form it is a fractional change per hour of pumping, i.e. 1/h. The
     # "(L)" label appears to be carried down from the Vm row above it.
     # ------------------------------------------------------------------
-    e_t_pump_vc <- 3.47; label("Linear effect of pumping duration on the apparent milk volume of distribution, per hour of pumping centred at 0.22 h (1/h)")  # Table 1 'Covariate effect of pumping duration on VM 3.47, RSE 24.1%, 95% CI 1.86-5.20'
+    cov_t_pump_vc <- 3.47; label("Linear effect of pumping duration on the apparent milk volume of distribution, per hour of pumping centred at 0.22 h (1/h)")  # Table 1 'Covariate effect of pumping duration on VM 3.47, RSE 24.1%, 95% CI 1.86-5.20'
 
     # ------------------------------------------------------------------
     # Inter-individual variability. IIV was estimated on apparent milk
@@ -199,7 +199,7 @@ Melander_2025_cetirizine <- function() {
     # effect. 0.22 h (13.2 min) is the centring value carried in the
     # published covariate equation; at that pumping duration the factor
     # is 1 and vc equals the tabulated 19.9 L.
-    vc <- exp(lvc) * (1 + e_t_pump_vc * (T_PUMP - 0.22))
+    vc <- exp(lvc) * (1 + cov_t_pump_vc * (T_PUMP - 0.22))
 
     # ---- 2. Micro-constants (1/h) -------------------------------------
     kel <- cl / vc

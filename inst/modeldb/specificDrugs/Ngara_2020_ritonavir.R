@@ -188,9 +188,9 @@ Ngara_2020_ritonavir <- function() {
     label("Apparent hair volume; Vh (L)") # Table 5 'Vh' 1 fixed; Results: estimate was close to 1
 
     # Covariate effects on Frac, PsN linear form 1 + theta (Table 5)
-    e_occ_enrol_fhair <- -0.42
+    cov_occ_enrol_fhair <- -0.42
     label("Fractional change in Frac at enrolment vs follow-up (unitless)") # Table 5 'Occasion (Enrolment)_Frac' -0.42
-    e_adherence_vas_fhair <- 0.02
+    cov_adherence_vas_fhair <- 0.02
     label("Fractional change in Frac per unit of adherence score (1/%)") # Table 5 'Adherence score_Frac' 0.02
 
     # IIV -- Table 5 'Variability' column, read as NONMEM omega^2
@@ -219,8 +219,8 @@ Ngara_2020_ritonavir <- function() {
 
     # Frac with PsN-linear covariate factors; adherence centred on 84%
     fhair <- exp(lfhair) *
-      (1 + e_occ_enrol_fhair * enrol) *
-      (1 + e_adherence_vas_fhair * (ADHERENCE_VAS - 84))
+      (1 + cov_occ_enrol_fhair * enrol) *
+      (1 + cov_adherence_vas_fhair * (ADHERENCE_VAS - 84))
     vhair <- exp(lvhair)
 
     # Equations 1-3: depot -> central -> hair (no loss from hair)

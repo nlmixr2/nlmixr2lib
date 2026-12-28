@@ -52,8 +52,8 @@ the PK dataset holds 12 infants with six sparse plasma samples each (windows
 | `lvc` (V1, L) | log(0.93) | Table 3: V1 = 0.93 (12.1% RSE), no weight term |
 | `lq` (Q, L/h) | log(1.0) | Table 3: Q = 1.0 (13.2% RSE), no weight term |
 | `lvp` (V2 at 1 kg, L) | log(14.2) | Table 3: V2 = 14.2 x WT (9.2% RSE) |
-| `e_wt_cl` | fixed 0.75 | Methods equation TVCLi = TVCL * WTi^0.75; Results 'using an exponent of 0.75 for CL' |
-| `e_wt_vp` | fixed 1 | Methods equation TVVpi = TVVp * WTi; Results 'and 1 for V2' |
+| `cov_wt_cl` | fixed 0.75 | Methods equation TVCLi = TVCL * WTi^0.75; Results 'using an exponent of 0.75 for CL' |
+| `cov_wt_vp` | fixed 1 | Methods equation TVVpi = TVVp * WTi; Results 'and 1 for V2' |
 | Reference weight | 1 kg (WT enters raw) | Table 3 footnote 'WT: body weight in kilograms'; Results half-life 'for a neonate weighing 1 kg' |
 | `etalcl` | 0.235^2 = 0.055225 | Table 3: ISV 23.5%; footnote: ISV = sqrt(omega^2) x 100 |
 | `etalvp` | 0.262^2 = 0.068644 | Table 3: ISV 26.2% |

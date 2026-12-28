@@ -212,15 +212,15 @@ Fuchs_2014_gentamicin <- function() {
     # (no SE reported in Table 2; canonical allometric exponents 0.75 on
     # clearances and 1 on volumes, per Methods 'Covariate model' citation
     # of the allometric scaling approach).
-    e_wt_cl_q  <- fixed(0.75); label("Allometric body-weight exponent shared across CL and Q (unitless)")  # Fuchs 2014 Table 2 theta_CL_BW = theta_Q_BW = 0.75 (fixed)
-    e_wt_vc_vp <- fixed(1.0);  label("Allometric body-weight exponent shared across Vc and Vp (unitless)") # Fuchs 2014 Table 2 theta_Vc_BW = theta_Vp_BW = 1 (fixed)
+    cov_wt_cl_q  <- fixed(0.75); label("Allometric body-weight exponent shared across CL and Q (unitless)")  # Fuchs 2014 Table 2 theta_CL_BW = theta_Q_BW = 0.75 (fixed)
+    cov_wt_vc_vp <- fixed(1.0);  label("Allometric body-weight exponent shared across Vc and Vp (unitless)") # Fuchs 2014 Table 2 theta_Vc_BW = theta_Vp_BW = 1 (fixed)
 
     # Linear (centred-on-median) covariate effects.
     # Form: f = 1 + theta * (cov / cov_ref - 1).
-    e_ga_cl         <-  1.870; label("Linear GA effect on CL centred on GA = 34 weeks (unitless)")    # Fuchs 2014 Table 2 theta_CL_GA = 1.870 (SE 3%)
-    e_pna_cl        <-  0.054; label("Linear PNA effect on CL centred on PNA = 1 day (unitless)")     # Fuchs 2014 Table 2 theta_CL_PNA = 0.054 (SE 6%)
-    e_conmed_dopa_cl <- -0.120; label("Multiplicative dopamine effect on CL (unitless)")              # Fuchs 2014 Table 2 theta_CL_DOPA = -0.120 (SE 22%)
-    e_ga_vc         <- -0.922; label("Linear GA effect on Vc centred on GA = 34 weeks (unitless)")    # Fuchs 2014 Table 2 theta_Vc_GA = -0.922 (SE 8%)
+    cov_ga_cl         <-  1.870; label("Linear GA effect on CL centred on GA = 34 weeks (unitless)")    # Fuchs 2014 Table 2 theta_CL_GA = 1.870 (SE 3%)
+    cov_pna_cl        <-  0.054; label("Linear PNA effect on CL centred on PNA = 1 day (unitless)")     # Fuchs 2014 Table 2 theta_CL_PNA = 0.054 (SE 6%)
+    cov_conmed_dopa_cl <- -0.120; label("Multiplicative dopamine effect on CL (unitless)")              # Fuchs 2014 Table 2 theta_CL_DOPA = -0.120 (SE 22%)
+    cov_ga_vc         <- -0.922; label("Linear GA effect on Vc centred on GA = 34 weeks (unitless)")    # Fuchs 2014 Table 2 theta_Vc_GA = -0.922 (SE 8%)
 
     # IIV (log-normal). Fuchs 2014 Table 2 reports BSV as CV%; converted to
     # log-scale variance via omega^2 = log(1 + CV^2). The CL-Vc correlation
@@ -246,16 +246,16 @@ Fuchs_2014_gentamicin <- function() {
     # the paper's days-scaled ratio PNA_days / 1.
     pna_ref_months <- 1 / 30.4375
 
-    f_ga_cl  <- 1 + e_ga_cl  * (GA  / 34            - 1)
-    f_ga_vc  <- 1 + e_ga_vc  * (GA  / 34            - 1)
-    f_pna_cl <- 1 + e_pna_cl * (PNA / pna_ref_months - 1)
-    f_dopa_cl <- 1 + e_conmed_dopa_cl * CONMED_DOPA
+    f_ga_cl  <- 1 + cov_ga_cl  * (GA  / 34            - 1)
+    f_ga_vc  <- 1 + cov_ga_vc  * (GA  / 34            - 1)
+    f_pna_cl <- 1 + cov_pna_cl * (PNA / pna_ref_months - 1)
+    f_dopa_cl <- 1 + cov_conmed_dopa_cl * CONMED_DOPA
 
     # ----- Individual PK parameters -----
-    cl <- exp(lcl + etalcl) * (WT / 2.170) ^ e_wt_cl_q  * f_ga_cl * f_pna_cl * f_dopa_cl
-    vc <- exp(lvc + etalvc) * (WT / 2.170) ^ e_wt_vc_vp * f_ga_vc
-    q  <- exp(lq)           * (WT / 2.170) ^ e_wt_cl_q
-    vp <- exp(lvp)          * (WT / 2.170) ^ e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 2.170) ^ cov_wt_cl_q  * f_ga_cl * f_pna_cl * f_dopa_cl
+    vc <- exp(lvc + etalvc) * (WT / 2.170) ^ cov_wt_vc_vp * f_ga_vc
+    q  <- exp(lq)           * (WT / 2.170) ^ cov_wt_cl_q
+    vp <- exp(lvp)          * (WT / 2.170) ^ cov_wt_vc_vp
 
     kel <- cl / vc
     k12 <- q  / vc

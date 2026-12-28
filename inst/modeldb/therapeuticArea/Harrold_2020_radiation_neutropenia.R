@@ -49,7 +49,7 @@ Harrold_2020_radiation_neutropenia <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Allometric-like power effect on the maturation rate constant k_tr (Eq. 14 form), with reference body weight 5.9 kg (combined-studies median baseline weight from Harrold 2020 Table I). Fixed exponent e_wt_ktr = 0.629 (Table II: 'gamma_wt' Fixed).",
+      notes = "Allometric-like power effect on the maturation rate constant k_tr (Eq. 14 form), with reference body weight 5.9 kg (combined-studies median baseline weight from Harrold 2020 Table I). Fixed exponent cov_wt_ktr = 0.629 (Table II: 'gamma_wt' Fixed).",
       source_name = "BWT"
     ),
     STUDY_HARROLD_PEG = list(
@@ -92,7 +92,7 @@ Harrold_2020_radiation_neutropenia <- function() {
     lkel      <- log(0.312)   ; label("K-PD radiation elimination rate k_PD,e (1/day)")                      # Table II: k_PD,e = 0.312 (95% CI 0.296, 0.329; RSE 2.69%)
     lkdecay   <- log(2.14)    ; label("K-PD radiation kill coefficient k_PD,kill; 1/(day * KPD^gamma) (not stated)")     # Table II: k_PD,kill = 2.14 (95% CI 1.43, 2.86; RSE 19.2%)
     lgamma    <- log(1.79)    ; label("Radiation sensitivity exponent gamma; on RAD^gamma (unitless)")       # Table II: gamma = 1.79 (95% CI 1.61, 1.98; RSE 5.14%)
-    e_wt_ktr  <- fixed(0.629) ; label("Allometric-like exponent of WT on k_tr; ref WT 5.9 kg (unitless)")    # Table II: gamma_wt = 0.629 (Fixed)
+    cov_wt_ktr  <- fixed(0.629) ; label("Allometric-like exponent of WT on k_tr; ref WT 5.9 kg (unitless)")    # Table II: gamma_wt = 0.629 (Fixed)
 
     # ----------------------------------------------------------------------
     # OS time-to-event sub-model (Table III of Harrold 2020).
@@ -105,8 +105,8 @@ Harrold_2020_radiation_neutropenia <- function() {
     # power parameter). k_e0 is strictly positive and is reported on the
     # log scale (lke0_*).
     # ----------------------------------------------------------------------
-    e_anc_haz_filg <- -2.15     ; label("Filgrastim study: hazard slope lambda_ANC on Box-Cox(ANCe) (Eq. 10) (unitless)")  # Table III filgrastim: lambda_ANC = -2.15 (95% CI -3.32, -0.966; RSE 28%)
-    e_anc_haz_peg  <- -0.229    ; label("Pegfilgrastim study: hazard slope lambda_ANC on Box-Cox(ANCe) (Eq. 10) (unitless)") # Table III pegfilgrastim: lambda_ANC = -0.229 (95% CI -1.12, -0.00638; RSE 58%)
+    cov_anc_haz_filg <- -2.15     ; label("Filgrastim study: hazard slope lambda_ANC on Box-Cox(ANCe) (Eq. 10) (unitless)")  # Table III filgrastim: lambda_ANC = -2.15 (95% CI -3.32, -0.966; RSE 28%)
+    cov_anc_haz_peg  <- -0.229    ; label("Pegfilgrastim study: hazard slope lambda_ANC on Box-Cox(ANCe) (Eq. 10) (unitless)") # Table III pegfilgrastim: lambda_ANC = -0.229 (95% CI -1.12, -0.00638; RSE 58%)
     lambda_bc_filg <- -0.347    ; label("Filgrastim study: Box-Cox power parameter lambda_BC (unitless)")        # Table III filgrastim: lambda_BC = -0.347 (95% CI -0.616, -0.0772; RSE 40%)
     lambda_bc_peg  <-  0.300    ; label("Pegfilgrastim study: Box-Cox power parameter lambda_BC (unitless)")     # Table III pegfilgrastim: lambda_BC = 0.300 (95% CI -0.107, 0.915; RSE 39%)
     lke0_filg      <- log(0.668); label("Filgrastim study: effect-compartment equilibration rate k_e0 (1/day)")  # Table III filgrastim: k_e0 = 0.668 (95% CI 0.592, 0.745; RSE 6%)
@@ -139,7 +139,7 @@ Harrold_2020_radiation_neutropenia <- function() {
   model({
     # Individual log-normal parameters
     rbase   <- exp(lrbase  + etalrbase)
-    ktr     <- exp(lktr)                * (WT / 5.9) ^ e_wt_ktr   # WT effect on k_tr (Eq. 14), ref body weight 5.9 kg (Table I combined median)
+    ktr     <- exp(lktr)                * (WT / 5.9) ^ cov_wt_ktr   # WT effect on k_tr (Eq. 14), ref body weight 5.9 kg (Table I combined median)
     kout    <- exp(lkout   + etalkout)
     kel     <- exp(lkel    + etalkel)
     kdecay  <- exp(lkdecay + etalkdecay)
@@ -153,7 +153,7 @@ Harrold_2020_radiation_neutropenia <- function() {
 
     # Study-specific OS hazard parameters selected by the STUDY_HARROLD_PEG
     # indicator (0 = filgrastim, 1 = pegfilgrastim; Table III).
-    lambda_anc <- e_anc_haz_filg  * (1 - STUDY_HARROLD_PEG) + e_anc_haz_peg  * STUDY_HARROLD_PEG
+    lambda_anc <- cov_anc_haz_filg  * (1 - STUDY_HARROLD_PEG) + cov_anc_haz_peg  * STUDY_HARROLD_PEG
     lambda_bc  <- lambda_bc_filg  * (1 - STUDY_HARROLD_PEG) + lambda_bc_peg  * STUDY_HARROLD_PEG
     ke0        <- exp(lke0_filg) * (1 - STUDY_HARROLD_PEG) + exp(lke0_peg) * STUDY_HARROLD_PEG
 

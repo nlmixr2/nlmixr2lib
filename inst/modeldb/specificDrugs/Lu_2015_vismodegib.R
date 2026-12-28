@@ -18,7 +18,7 @@ Lu_2015_vismodegib <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power effect on the apparent clearance of unbound drug: CLunbound = exp(lcl + etalcl) * (AGE / 60)^e_age_cl. Reference 60 years is the median patient age in the Lu 2015 cohort (Table 2 footnote / Eq. 5).",
+      notes = "Power effect on the apparent clearance of unbound drug: CLunbound = exp(lcl + etalcl) * (AGE / 60)^cov_age_cl. Reference 60 years is the median patient age in the Lu 2015 cohort (Table 2 footnote / Eq. 5).",
       source_name = "AGE"
     ),
     WT = list(
@@ -26,7 +26,7 @@ Lu_2015_vismodegib <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power effect on the central volume of distribution: Vc = exp(lvc + etalvc) * (WT / 75)^e_wt_vc. Reference 75 kg is the patient-cohort weight reference in Lu 2015 Eq. 5 / Table 2 footnote.",
+      notes = "Power effect on the central volume of distribution: Vc = exp(lvc + etalvc) * (WT / 75)^cov_wt_vc. Reference 75 kg is the patient-cohort weight reference in Lu 2015 Eq. 5 / Table 2 footnote.",
       source_name = "WT"
     ),
     AAG = list(
@@ -94,19 +94,19 @@ Lu_2015_vismodegib <- function() {
     lkd_aag   <- log(0.056);  label("Dissociation constant for fast-equilibrium binding to AAG (uM)")                          # Lu 2015 Table 2: exp(h3) = 0.056 uM
 
     # Covariate effects on disposition (Lu 2015 Eq. 5)
-    e_age_cl <- -0.527;      label("Power exponent of AGE on CLunbound; reference 60 y (unitless)")                           # Lu 2015 Table 2: h9 = -0.527
-    e_wt_vc  <-  0.660;      label("Power exponent of WT on Vc; reference 75 kg (unitless)")                                  # Lu 2015 Table 2: h10 = 0.660
+    cov_age_cl <- -0.527;      label("Power exponent of AGE on CLunbound; reference 60 y (unitless)")                           # Lu 2015 Table 2: h9 = -0.527
+    cov_wt_vc  <-  0.660;      label("Power exponent of WT on Vc; reference 75 kg (unitless)")                                  # Lu 2015 Table 2: h10 = 0.660
 
     # Covariate effects on absorption (Lu 2015 Eq. 4):
-    # ka = exp(lka + e_healthy_ka * DIS_HEALTHY + e_form_phaseI_ka * FORM_VISMO_PHASEI)
-    e_healthy_ka      <-  0.671;  label("Linear-on-log-scale effect of HV on ka; additive on log(ka) (unitless)")             # Lu 2015 Table 2: h5 =  0.671
-    e_form_phaseI_ka  <- -0.602;  label("Linear-on-log-scale effect of Phase I formulation on ka; additive on log(ka) (unitless)")      # Lu 2015 Table 2: h8 = -0.602
+    # ka = exp(lka + cov_healthy_ka * DIS_HEALTHY + cov_form_phaseI_ka * FORM_VISMO_PHASEI)
+    cov_healthy_ka      <-  0.671;  label("Linear-on-log-scale effect of HV on ka; additive on log(ka) (unitless)")             # Lu 2015 Table 2: h5 =  0.671
+    cov_form_phaseI_ka  <- -0.602;  label("Linear-on-log-scale effect of Phase I formulation on ka; additive on log(ka) (unitless)")      # Lu 2015 Table 2: h8 = -0.602
 
     # Covariate effects on relative bioavailability F (Lu 2015 Eq. 4):
-    # F = 1 for FORM_VISMO_PHASEI = 0 (Phase II / commercial reference); F = exp(e_form_phaseI_f + e_healthy_f * DIS_HEALTHY)
+    # F = 1 for FORM_VISMO_PHASEI = 0 (Phase II / commercial reference); F = exp(cov_form_phaseI_f + cov_healthy_f * DIS_HEALTHY)
     # for FORM_VISMO_PHASEI = 1.
-    e_form_phaseI_f   <- -1.061;  label("Linear-on-log-scale effect of Phase I formulation on F in patients; = log(0.346) (unitless)")  # Lu 2015 Table 2: h6 = log(0.346) = -1.061
-    e_healthy_f       <-  0.881;  label("Additional linear-on-log-scale effect of HV on F when Phase I formulation (unitless)")          # Lu 2015 Table 2: h7 =  0.881
+    cov_form_phaseI_f   <- -1.061;  label("Linear-on-log-scale effect of Phase I formulation on F in patients; = log(0.346) (unitless)")  # Lu 2015 Table 2: h6 = log(0.346) = -1.061
+    cov_healthy_f       <-  0.881;  label("Additional linear-on-log-scale effect of HV on F when Phase I formulation (unitless)")          # Lu 2015 Table 2: h7 =  0.881
 
     # Inter-individual variability. Lu 2015 Table 2 reports IIV as %CV
     # (intersubject variability); the stored log-normal variance follows
@@ -144,9 +144,9 @@ Lu_2015_vismodegib <- function() {
     #   CLunbound_i = exp(h1 + h9 * log(AGE/60)) * exp(etalcl)
     #   Vc_i        = exp(h2 + h10 * log(WT/75)) * exp(etalvc)
     #   KDAAG_i     = exp(h3) * exp(etalkdAAG)
-    ka         <- exp(lka + e_healthy_ka * DIS_HEALTHY + e_form_phaseI_ka * FORM_VISMO_PHASEI)
-    cl_unbound <- exp(lcl + etalcl) * (AGE / 60)^e_age_cl
-    vc         <- exp(lvc + etalvc) * (WT  / 75)^e_wt_vc
+    ka         <- exp(lka + cov_healthy_ka * DIS_HEALTHY + cov_form_phaseI_ka * FORM_VISMO_PHASEI)
+    cl_unbound <- exp(lcl + etalcl) * (AGE / 60)^cov_age_cl
+    vc         <- exp(lvc + etalvc) * (WT  / 75)^cov_wt_vc
     kdAAG      <- exp(lkd_aag + etalkd_aag)
 
     # Relative bioavailability F (Lu 2015 Eq. 4):
@@ -155,7 +155,7 @@ Lu_2015_vismodegib <- function() {
     # The single closed-form expression below yields F = 1 when
     # FORM_VISMO_PHASEI = 0 (because exp(0) = 1) and the Phase-I-specific
     # value otherwise.
-    F_rel <- exp(FORM_VISMO_PHASEI * (e_form_phaseI_f + e_healthy_f * DIS_HEALTHY))
+    F_rel <- exp(FORM_VISMO_PHASEI * (cov_form_phaseI_f + cov_healthy_f * DIS_HEALTHY))
 
     # Total drug concentration in central compartment (uM = umol/L; the
     # depot/central amounts carry umol because f(depot) converts the input

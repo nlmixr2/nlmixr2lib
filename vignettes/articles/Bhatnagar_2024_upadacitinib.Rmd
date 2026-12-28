@@ -120,10 +120,10 @@ entry. The table below collects them in one place.
 | `lka_ir` | 2.77 1/h | fixed | Table S3 "Immediate-Release KA"; `THETA(7)` = 1.02 |
 | `ltlag_ir` | 0.200 h | fixed | control-stream `THETA(8)` = -1.61 (Table S3 misprints 2.00; see [Errata]) |
 | `lfrel_er` | 76.2% | fixed | Table S3 "Bioavailability ... Relative to the Immediate-Release"; `THETA(9)` = -0.272 |
-| `e_crcl_cl` | 0.256 | fixed | Table S3; `THETA(13)` |
-| `e_wt_cl` | 0.132 | fixed | Table S3; `THETA(15)` |
-| `e_wt_vc` | 0.804 | fixed | Table S3; `THETA(14)` |
-| `e_patient_cl` | 0.754 | fixed | Table S3 "CL/F Ratio of Diseased Patients ..."; `THETA(12)` |
+| `cov_crcl_cl` | 0.256 | fixed | Table S3; `THETA(13)` |
+| `cov_wt_cl` | 0.132 | fixed | Table S3; `THETA(15)` |
+| `cov_wt_vc` | 0.804 | fixed | Table S3; `THETA(14)` |
+| `cov_patient_cl` | 0.754 | fixed | Table S3 "CL/F Ratio of Diseased Patients ..."; `THETA(12)` |
 | `etalcl`, `etalvc` block | 0.111 / -0.160 / 0.593 | estimated | control-stream `$OMEGA BLOCK(2)`; Table S3 reports only the diagonal as 33% and 77% |
 | `etalka_er` | 0.643 | estimated | control-stream second `$OMEGA`; Table S3 "IIV on Extended-Release KA" 80% |
 | `propSd` | 0.559 | estimated | Table S3; `$SIGMA` 3.12e-01 |

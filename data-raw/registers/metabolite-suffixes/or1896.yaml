@@ -8,7 +8,7 @@ role: OR-1896, the pharmacologically active metabolite of levosimendan, formed b
   responsible for the sustained inotropic effect that persists for up to a week after
   a levosimendan infusion stops. Carries `central_or1896`, the `Cc_or1896` observation,
   the `kmet_or1896` formation rate constant, the `kel_or1896` elimination rate constant,
-  the `e_child_kmet_or1896` covariate effect and the `expSd_or1896` residual.
+  the `cov_child_kmet_or1896` covariate effect and the `expSd_or1896` residual.
 source_aliases:
 - alias: M2
   note: '`M2`, `kM2`, `keM2`, `kM2-M1`, `METABO2` -- Bertin 2026 subscript notation

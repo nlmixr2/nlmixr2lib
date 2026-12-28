@@ -109,8 +109,8 @@ Wang_2025_cinacalcet_pth_mbma <- function() {
 
     # Baseline-PTH covariate on Emax (Wang 2025 Table 1 'theta (baseline)
     # on Emax'): linear additive slope, centered at 636 pg/mL.
-    #   TVEM = emax + (PARATHYROID_HORMONE - 636) * e_parathyroid_hormone_emax
-    e_parathyroid_hormone_emax <- 0.503
+    #   TVEM = emax + (PARATHYROID_HORMONE - 636) * cov_parathyroid_hormone_emax
+    cov_parathyroid_hormone_emax <- 0.503
     label("Linear slope of Emax on baseline PTH, centered at 636 pg/mL; pg/mL of Emax per pg/mL of baseline (unitless)")
     # Wang 2025 Table 1: theta(baseline) on Emax = 0.503 (RSE 8.4%); bootstrap median 0.508 (0.421, 0.626)
 
@@ -158,7 +158,7 @@ Wang_2025_cinacalcet_pth_mbma <- function() {
     # exponential study-level random effect multiplies (Wang 2025
     # Supplementary Method 5: TVEM = THETA(1) + (Baseline-636)*THETA(3);
     # EM = TVEM * EXP(ETA(1))).
-    emaxArm <- (emax + (PARATHYROID_HORMONE - 636) * e_parathyroid_hormone_emax) *
+    emaxArm <- (emax + (PARATHYROID_HORMONE - 636) * cov_parathyroid_hormone_emax) *
       exp(eta_study_emax)
 
     # Arm-level ET50 with its own exponential study-level random effect

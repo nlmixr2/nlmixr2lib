@@ -63,9 +63,9 @@ This table collects them in one place.
 | `lvp` = log(5.89)    | V2 = 5.89 L | Diepstraten 2013 Table 3 final model |
 | `lq2` = log(1.50)    | Q3,70 kg = 1.50 L/min | Diepstraten 2013 Table 3 final model |
 | `lvp2` = log(116)    | V3 = 116 L | Diepstraten 2013 Table 3 final model |
-| `e_wt_cl` = 0.77     | TBW allometric exponent on CL (estimated, not fixed) | Diepstraten 2013 Table 3 final model |
-| `e_age_le41` = 0.0103 | Bilinear age slope on CL for AGE <= 41 y | Diepstraten 2013 Table 3 final model |
-| `e_age_gt41` = -0.00539 | Bilinear age slope on CL for AGE > 41 y | Diepstraten 2013 Table 3 final model |
+| `cov_wt_cl` = 0.77     | TBW allometric exponent on CL (estimated, not fixed) | Diepstraten 2013 Table 3 final model |
+| `cov_age_le41` = 0.0103 | Bilinear age slope on CL for AGE <= 41 y | Diepstraten 2013 Table 3 final model |
+| `cov_age_gt41` = -0.00539 | Bilinear age slope on CL for AGE > 41 y | Diepstraten 2013 Table 3 final model |
 | `etalcl` = 0.030165  | IIV CL = 17.5 % CV (log-normal variance) | Diepstraten 2013 Table 3 final model |
 | `etalvc` = 0.227961  | IIV V1 = 50.6 % CV | Diepstraten 2013 Table 3 final model |
 | `etalvp2` = 0.123141 | IIV V3 = 36.2 % CV | Diepstraten 2013 Table 3 final model |

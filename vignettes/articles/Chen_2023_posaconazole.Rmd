@@ -57,14 +57,14 @@ The per-parameter origin is recorded as an in-file comment next to each `ini()` 
 | `lvp_patient` (`Vp,PAT`) | `log(119 * (1 + 0.844))` (219.4 L; `theta_Vp,PAT = 0.844`, RSE 29.7%) | Table 2 |
 | `lq_hv` (`Q_HV`) | `log(50.6)` (50.6 L/h, RSE 4.90%) | Table 2 |
 | `lq_patient` (`Q_PAT`) | `log(50.6 * (1 - 0.675))` (16.45 L/h; `theta_Q,PAT = -0.675`, RSE 10.3%) | Table 2 |
-| `e_dis_mucositis_fdepot` (`theta_Fsus,MUC`) | `-0.608` (RSE 6.80%) | Table 2 |
-| `e_conmed_ppi_fdepot` (`theta_Fsus,PPIs`) | `-0.484` (RSE 9.0%) | Table 2 |
-| `e_route_ngt_fdepot` (`theta_Fsus,NG`) | `-0.440` (RSE 13.0%) | Table 2 |
-| `e_ae_diarrhea_fdepot` (`theta_Fsus,DIAR`) | `-0.362` (RSE 19.2%) | Table 2 |
-| `e_conmed_metoclopramide_fdepot` (`theta_Fsus,METO`) | `-0.292` (RSE 32.4%) | Table 2 |
-| `e_conmed_ppi_ktr` (`theta_ktr,sus,PPIs`) | `-0.857` (RSE 2.70%) | Table 2 |
-| `e_fed_ktr` (`FOOD effect on KTR-sus`) | `fixed(-0.522)` (HV only) | Supplement `mmc1.docx` NONMEM `THETA(9)` and `$PK` |
-| `e_alb_cl` (`theta_CL,hypoalbuminaemia`) | `-0.276` (RSE 20.3%; cut-off `ALB < 30 g/L`) | Table 2 and Results 3.1 |
+| `cov_dis_mucositis_fdepot` (`theta_Fsus,MUC`) | `-0.608` (RSE 6.80%) | Table 2 |
+| `cov_conmed_ppi_fdepot` (`theta_Fsus,PPIs`) | `-0.484` (RSE 9.0%) | Table 2 |
+| `cov_route_ngt_fdepot` (`theta_Fsus,NG`) | `-0.440` (RSE 13.0%) | Table 2 |
+| `cov_ae_diarrhea_fdepot` (`theta_Fsus,DIAR`) | `-0.362` (RSE 19.2%) | Table 2 |
+| `cov_conmed_metoclopramide_fdepot` (`theta_Fsus,METO`) | `-0.292` (RSE 32.4%) | Table 2 |
+| `cov_conmed_ppi_ktr` (`theta_ktr,sus,PPIs`) | `-0.857` (RSE 2.70%) | Table 2 |
+| `cov_fed_ktr` (`FOOD effect on KTR-sus`) | `fixed(-0.522)` (HV only) | Supplement `mmc1.docx` NONMEM `THETA(9)` and `$PK` |
+| `cov_alb_cl` (`theta_CL,hypoalbuminaemia`) | `-0.276` (RSE 20.3%; cut-off `ALB < 30 g/L`) | Table 2 and Results 3.1 |
 | `etalogitfdepot` (IIV `Fsus`) | `0.285` (logit-domain variance; RSE 22.7%, shrinkage 43.4%) | Table 2 and footnote a |
 | `etalogitfdepot_depot2` (IIV `Ftab`) | `0.553` (logit-domain variance; RSE 58.4%, shrinkage 55.7%) | Table 2 and footnote a |
 | `etalktr` (IIV `ktr,sus`) | `log(0.205^2 + 1)` (20.5% CV; RSE 10.1%, shrinkage 58.3%) | Table 2 |

@@ -71,9 +71,9 @@ The same information is available programmatically via
 | One-compartment model, first-order absorption, absorption lag | structure | Sato 2008 Discussion ("we selected the one-compartment model with first-order absorption as a pharmacokinetic model"); NONMEM `ADVAN2` / `TRANS2`, Sato 2008 Methods |
 | `lka` = log(5.85) | ka = 5.85 1/h | Sato 2008 Table 4; Table 5 theta1 = 5.85 +/- 1.02; Zhang 2026 Appendix S1 `mrgsolve` `$PARAM TVKA = 5.85` |
 | `lcl` = log(0.363) | 0.363 L/h/kg | Sato 2008 Table 4 `CL/F (L/hr/kg) = 0.363 + 0.104 x Ccr`; Table 5 theta2 = 0.363 +/- 0.138; Zhang 2026 Eq. (6) |
-| `e_crcl_cl` = 0.104 | 0.104 (L/h/kg)/(mL/min/kg) | Sato 2008 Table 4 (same equation); Table 5 theta3 = 0.104 +/- 0.0354; Zhang 2026 Eq. (6) |
+| `cov_crcl_cl` = 0.104 | 0.104 (L/h/kg)/(mL/min/kg) | Sato 2008 Table 4 (same equation); Table 5 theta3 = 0.104 +/- 0.0354; Zhang 2026 Eq. (6) |
 | `lvc` = log(1.18) | 1.18 L/kg at age 1 y | Sato 2008 Table 4 `Vd/F (L/kg) = 1.18 x Age^-0.132`; Table 5 theta5 = 1.18 +/- 0.141; Zhang 2026 Eq. (7) |
-| `e_age_vc` = -0.132 | exponent | Sato 2008 Table 4 (exponent printed in the equation); Table 5 theta6 = 0.132 +/- 0.0885; Zhang 2026 Eq. (7) |
+| `cov_age_vc` = -0.132 | exponent | Sato 2008 Table 4 (exponent printed in the equation); Table 5 theta6 = 0.132 +/- 0.0885; Zhang 2026 Eq. (7) |
 | `ltlag` = log(0.239) | Tlag = 0.239 h | Sato 2008 Table 4; Table 5 theta8 = 0.239 +/- 0.0377; Zhang 2026 Appendix S1 `$PARAM TVALAG1 = 0.239` |
 | `fu` = 0.58 | unbound fraction | Zhang 2026 Methods 2.5 (mean unbound plasma fraction 0.58, citing Rodvold 2022); Appendix S1 `freeTBPM <- IPRED * 0.58` |
 | `etalcl` ~ 0.0407 | omega^2(CL/F) | Sato 2008 Table 5 (0.0407 +/- 0.0183); Table 4 omega(CL/F) = 20.2%; Appendix S1 `$OMEGA` element 1 |

@@ -84,7 +84,7 @@ Knebel_2011_pantoprazole <- function() {
         "Knebel 2011 Table II codes sex as 0 = female / 1 = male and the",
         "abstract names female as a reference covariate, so the published",
         "THETA15 = 1.06 is the MALE multiplier. The canonical SEXF column is",
-        "1 = female, so the effect is applied as e_sexf_cl^(1 - SEXF) to",
+        "1 = female, so the effect is applied as cov_sexf_cl^(1 - SEXF) to",
         "preserve the verbatim published coefficient with the canonical",
         "column orientation (same construction as Bajaj_2017_nivolumab.R and",
         "Wada_2023_sparsentan.R). 81 females / 121 males (40% / 60%).",
@@ -324,10 +324,10 @@ Knebel_2011_pantoprazole <- function() {
     # "theta_allo is a fixed allometric power parameter, which was assigned a
     # value of 0.75 for physiologic parameters, such as clearances, and a
     # value of 1 for anatomical volumes." Reference weight WTref = 10 kg.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on (WT/10) for CL (unitless)") # Knebel 2011 Methods equation 3; Table IV row '(WT/10)^THETA10' = 0.75 (fixed)
-    e_wt_q  <- fixed(0.75); label("Allometric exponent on (WT/10) for Q (unitless)")  # Knebel 2011 Methods equation 3; Table IV row '(WT/10)^THETA10' = 0.75 (fixed)
-    e_wt_vc <- fixed(1);    label("Allometric exponent on (WT/10) for V2 (unitless)") # Knebel 2011 Methods equation 3; Table IV row '(WT/10)^THETA11' = 1 (fixed)
-    e_wt_vp <- fixed(1);    label("Allometric exponent on (WT/10) for V3 (unitless)") # Knebel 2011 Methods equation 3; Table IV row '(WT/10)^THETA11' = 1 (fixed)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on (WT/10) for CL (unitless)") # Knebel 2011 Methods equation 3; Table IV row '(WT/10)^THETA10' = 0.75 (fixed)
+    cov_wt_q  <- fixed(0.75); label("Allometric exponent on (WT/10) for Q (unitless)")  # Knebel 2011 Methods equation 3; Table IV row '(WT/10)^THETA10' = 0.75 (fixed)
+    cov_wt_vc <- fixed(1);    label("Allometric exponent on (WT/10) for V2 (unitless)") # Knebel 2011 Methods equation 3; Table IV row '(WT/10)^THETA11' = 1 (fixed)
+    cov_wt_vp <- fixed(1);    label("Allometric exponent on (WT/10) for V3 (unitless)") # Knebel 2011 Methods equation 3; Table IV row '(WT/10)^THETA11' = 1 (fixed)
 
     # ===== Age maturation of allometrically scaled CL (Knebel 2011 equation 6) =====
     # Sigmoid Emax in postnatal age with Emax fixed at 1:
@@ -343,9 +343,9 @@ Knebel_2011_pantoprazole <- function() {
     # ===== Categorical covariate effects on CL (Knebel 2011 equation 6) =====
     # Equation 4 form: a multiplicative factor raised to the 0/1 indicator,
     # i.e. the factor when the indicator is 1 and 1 when it is 0.
-    e_sexf_cl       <- 1.06;   label("Multiplicative factor on CL for male sex, relative to the female reference (unitless)")               # Knebel 2011 Table IV: THETA15_SEX = 1.06, %SE 12, bootstrap 95% CI 0.832-1.34; applied to (1 - SEXF) because the paper's reference is female
-    e_cyp2c19_pm_cl <- 0.0716; label("Multiplicative factor on CL for CYP2C19 poor metabolizers (unitless)")                                # Knebel 2011 Table IV: THETA16_CPH1 = 0.0716, %SE 41, bootstrap 95% CI 0.0274-0.199
-    e_race_black_cl <- 1.29;   label("Multiplicative factor on CL for African American race (unitless)")                                    # Knebel 2011 Table IV: THETA17_RACE2 = 1.29, %SE 12, bootstrap 95% CI 0.995-1.63
+    cov_sexf_cl       <- 1.06;   label("Multiplicative factor on CL for male sex, relative to the female reference (unitless)")               # Knebel 2011 Table IV: THETA15_SEX = 1.06, %SE 12, bootstrap 95% CI 0.832-1.34; applied to (1 - SEXF) because the paper's reference is female
+    cov_cyp2c19_pm_cl <- 0.0716; label("Multiplicative factor on CL for CYP2C19 poor metabolizers (unitless)")                                # Knebel 2011 Table IV: THETA16_CPH1 = 0.0716, %SE 41, bootstrap 95% CI 0.0274-0.199
+    cov_race_black_cl <- 1.29;   label("Multiplicative factor on CL for African American race (unitless)")                                    # Knebel 2011 Table IV: THETA17_RACE2 = 1.29, %SE 12, bootstrap 95% CI 0.995-1.63
 
     # ===== Inter-individual variability (Knebel 2011 Table IV, final model) =====
     # Table IV reports OMEGA on the VARIANCE scale: the printed 'CV%' equals
@@ -402,15 +402,15 @@ Knebel_2011_pantoprazole <- function() {
     # Categorical CL multipliers. The published sex factor is the MALE
     # effect, so it is raised to (1 - SEXF) against the canonical
     # 1 = female column.
-    cov_cl <- e_sexf_cl^(1 - SEXF) *
-              e_cyp2c19_pm_cl^CYP2C19_PM *
-              e_race_black_cl^RACE_BLACK
+    cov_cl <- cov_sexf_cl^(1 - SEXF) *
+              cov_cyp2c19_pm_cl^CYP2C19_PM *
+              cov_race_black_cl^RACE_BLACK
 
     # ----- 2. Individual PK parameters -----
-    cl <- exp(lcl + etalcl) * (WT / 10)^e_wt_cl * maturation_cl * cov_cl
-    vc <- exp(lvc + etalvc) * (WT / 10)^e_wt_vc
-    q  <- exp(lq)           * (WT / 10)^e_wt_q
-    vp <- exp(lvp)          * (WT / 10)^e_wt_vp
+    cl <- exp(lcl + etalcl) * (WT / 10)^cov_wt_cl * maturation_cl * cov_cl
+    vc <- exp(lvc + etalvc) * (WT / 10)^cov_wt_vc
+    q  <- exp(lq)           * (WT / 10)^cov_wt_q
+    vp <- exp(lvp)          * (WT / 10)^cov_wt_vp
 
     # Tablet supplies the default Ka; the granule branch overrides it.
     ka   <- exp(lka_tablet * (1 - FORM_GRANULE) + lka_granule * FORM_GRANULE + etalka)

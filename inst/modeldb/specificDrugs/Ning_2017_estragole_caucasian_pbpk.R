@@ -219,7 +219,7 @@ Ning_2017_estragole_caucasian_pbpk <- function() {
 
     qc_per_kg <- fixed(15)
     label("Cardiac output scaling coefficient (L/h/kg^0.74)") # Table 1 (15 L/h/kg bw^0.74) and Supp 6, QC = 15*BW**0.74
-    e_wt_flow <- fixed(0.74)
+    cov_wt_flow <- fixed(0.74)
     label("Allometric exponent on cardiac output (unitless)") # Table 1 and Supp 6, QC = 15*BW**0.74
     fq_liver <- fixed(0.227)
     label("Liver blood flow, fraction of cardiac output (fraction)") # Table 1 (Caucasian, 22.7%)
@@ -329,7 +329,7 @@ Ning_2017_estragole_caucasian_pbpk <- function() {
     v_slowly_perfused <- fv_slowly_perfused * WT
     v_venous <- fvol_venous * WT
 
-    qc <- qc_per_kg * WT^e_wt_flow
+    qc <- qc_per_kg * WT^cov_wt_flow
     fq_rapidly_perfused <- fq_rapidly_perfused_total - fq_liver
     fq_slowly_perfused <- fq_slowly_perfused_total - fq_fat
 

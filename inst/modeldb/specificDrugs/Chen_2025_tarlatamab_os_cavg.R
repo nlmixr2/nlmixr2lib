@@ -108,14 +108,14 @@ Chen_2025_tarlatamab_os_cavg <- function() {
     # coefficient is log(0.849) = -0.16370. NO BASELINE HAZARD IS ENCODED:
     # a Cox regression leaves h0(t) unspecified, so it is a quantity the
     # fit never produced rather than an unreported parameter.
-    e_cav_haz <- log(0.849); label("Log hazard ratio for death per natural-log unit of Cavg, first cycle (unitless)") # Supplemental Table 1 OS 'HR' 0.849, SE 0.0287, 95% CI [0.794, 0.907]
+    cov_cav_haz <- log(0.849); label("Log hazard ratio for death per natural-log unit of Cavg, first cycle (unitless)") # Supplemental Table 1 OS 'HR' 0.849, SE 0.0287, 95% CI [0.794, 0.907]
   })
 
   model({
     # Relative hazard against a patient with CAV = 1 ng/mL. Only
     # ratios of hr between two exposures are meaningful; the subject
     # hazard is h0(t) * hr for any baseline h0(t) the user supplies.
-    lhr <- e_cav_haz * log(CAV)
+    lhr <- cov_cav_haz * log(CAV)
     hr <- exp(lhr)
   })
 }

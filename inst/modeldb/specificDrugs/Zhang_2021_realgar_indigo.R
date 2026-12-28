@@ -88,7 +88,7 @@ Zhang_2021_realgar_indigo <- function() {
     lka <- log(0.013); label("Absorption rate constant ka (1/h)") # Table 2 theta1 = 0.013 h-1 (RSE 17.3%; bootstrap median 0.013, 5th-95th 0.0098-0.0180)
     lcl <- log(1380); label("Apparent oral clearance CL/F at WT = 27 kg (L/h)") # Table 2 theta2 = 1380 L/h (RSE 7.0%; bootstrap median 1350, 5th-95th 1220-1530)
     lvc <- log(7080); label("Apparent volume of distribution V/F (L)") # Table 2 theta3 = 7080 L (RSE 44.6%; bootstrap median 6450, 5th-95th 3370-13600)
-    e_wt_cl <- 0.629; label("Power exponent of (WT/27) on CL/F (unitless)") # Table 2 theta4 = 0.629 (RSE 23.2%; bootstrap median 0.622, 5th-95th 0.361-0.887)
+    cov_wt_cl <- 0.629; label("Power exponent of (WT/27) on CL/F (unitless)") # Table 2 theta4 = 0.629 (RSE 23.2%; bootstrap median 0.622, 5th-95th 0.361-0.887)
 
     # Table 2 prints the IIV rows under 'Inter-individual variability (%)' as
     # 0.353 (Ka), 0.167 (CL) and 0.787 (V). They are read as omega, the SD of
@@ -115,7 +115,7 @@ Zhang_2021_realgar_indigo <- function() {
 
   model({
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 27)^e_wt_cl
+    cl <- exp(lcl + etalcl) * (WT / 27)^cov_wt_cl
     vc <- exp(lvc + etalvc)
 
     kel <- cl / vc

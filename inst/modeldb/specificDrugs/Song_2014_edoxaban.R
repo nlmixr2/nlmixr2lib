@@ -69,7 +69,7 @@ Song_2014_edoxaban <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Enters apparent clearance as a power function (CRCL / 100)^e_crcl_cl (Song 2014 p. 911 and Table 2). PK dataset mean 91.5 +/- 33.3 mL/min; PD dataset (PRT018) mean 88.4 +/- 29.9 mL/min (Table 1).",
+      notes = "Enters apparent clearance as a power function (CRCL / 100)^cov_crcl_cl (Song 2014 p. 911 and Table 2). PK dataset mean 91.5 +/- 33.3 mL/min; PD dataset (PRT018) mean 88.4 +/- 29.9 mL/min (Table 1).",
       source_name = "CLcr"
     ),
     WT = list(
@@ -77,7 +77,7 @@ Song_2014_edoxaban <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Enters both central and peripheral volumes of distribution with a shared allometric scaling exponent (WT / 80)^e_wt_vc_vp (Song 2014 p. 911 and Table 2). PK dataset mean 77.6 +/- 17.1 kg; PD dataset (PRT018) mean 88.3 +/- 18.2 kg (Table 1).",
+      notes = "Enters both central and peripheral volumes of distribution with a shared allometric scaling exponent (WT / 80)^cov_wt_vc_vp (Song 2014 p. 911 and Table 2). PK dataset mean 77.6 +/- 17.1 kg; PD dataset (PRT018) mean 88.3 +/- 18.2 kg (Table 1).",
       source_name = "WT"
     ),
     DIS_HEALTHY = list(
@@ -115,10 +115,10 @@ Song_2014_edoxaban <- function() {
   ini({
     # Structural PK parameters (Song 2014 Table 2, p. 913; SAEM estimation)
     lcl        <- log(32.1);  label("Apparent clearance CL/F at CLcr = 100 mL/min (L/h)")                             # Table 2: CL = 32.1 L/h (RSE 1.06%)
-    e_crcl_cl  <- 0.604;      label("Power exponent of (CLcr/100) on apparent clearance (unitless)")                  # Table 2: Exponent for (CLCR/100) = 0.604 (RSE 3.69%)
+    cov_crcl_cl  <- 0.604;      label("Power exponent of (CLcr/100) on apparent clearance (unitless)")                  # Table 2: Exponent for (CLCR/100) = 0.604 (RSE 3.69%)
     lvc        <- log(214);   label("Apparent central volume V2/F at WT = 80 kg (L)")                                 # Table 2: V2 = 214 L (RSE 1.87%)
     lvp        <- log(134);   label("Apparent peripheral volume V3/F at WT = 80 kg (L)")                              # Table 2: V3 = 134 L (RSE 4.53%)
-    e_wt_vc_vp <- 0.918;      label("Shared allometric exponent of (WT/80) on central and peripheral volumes (unitless)") # Table 2: Exponent for (WT/80) = 0.918 (RSE 7.25%), shared by V2 and V3
+    cov_wt_vc_vp <- 0.918;      label("Shared allometric exponent of (WT/80) on central and peripheral volumes (unitless)") # Table 2: Exponent for (WT/80) = 0.918 (RSE 7.25%), shared by V2 and V3
     lq         <- log(8.85);  label("Apparent intercompartmental clearance Q/F (L/h)")                                # Table 2: Q = 8.85 L/h (RSE 5.29%)
     lka        <- log(3.54);  label("First-order oral absorption rate constant Ka (1/h)")                             # Table 2: Ka = 3.54 /h (RSE 5.96%)
     ltlag      <- log(0.391); label("Absorption lag time TLAG1 (h)")                                                  # Table 2: TLAG1 = 0.391 h (RSE 0.108%)
@@ -147,9 +147,9 @@ Song_2014_edoxaban <- function() {
 
   model({
     # 1. Individual PK parameters (Song 2014 p. 911)
-    cl   <- exp(lcl + etalcl) * (CRCL / 100)^e_crcl_cl
-    vc   <- exp(lvc + etalvc) * (WT / 80)^e_wt_vc_vp
-    vp   <- exp(lvp + etalvp) * (WT / 80)^e_wt_vc_vp
+    cl   <- exp(lcl + etalcl) * (CRCL / 100)^cov_crcl_cl
+    vc   <- exp(lvc + etalvc) * (WT / 80)^cov_wt_vc_vp
+    vp   <- exp(lvp + etalvp) * (WT / 80)^cov_wt_vc_vp
     q    <- exp(lq + etalq)
     ka   <- exp(lka + etalka)
     tlag <- exp(ltlag + etaltlag)

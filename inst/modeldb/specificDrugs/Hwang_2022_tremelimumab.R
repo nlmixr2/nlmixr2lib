@@ -71,9 +71,9 @@ Hwang_2022_tremelimumab <- function() {
 
     # Covariate effects (Hwang 2022 Table 3 covariate rows and the final-model
     # CL and Vc equations on page 1609). Power-style on continuous covariates.
-    e_alb_cl <- -0.996; label("Power exponent of ALB on CL (unitless)")                                # Hwang 2022 Table 3: covariate 1 ALB on CL = -0.996
-    e_wt_vc  <-  0.606; label("Power exponent of WT on Vc (unitless)")                                 # Hwang 2022 Table 3: covariate 2 WT on Vc  =  0.606
-    e_wt_cl  <-  0.638; label("Power exponent of WT on CL (unitless)")                                 # Hwang 2022 Table 3: covariate 3 WT on CL  =  0.638
+    cov_alb_cl <- -0.996; label("Power exponent of ALB on CL (unitless)")                                # Hwang 2022 Table 3: covariate 1 ALB on CL = -0.996
+    cov_wt_vc  <-  0.606; label("Power exponent of WT on Vc (unitless)")                                 # Hwang 2022 Table 3: covariate 2 WT on Vc  =  0.606
+    cov_wt_cl  <-  0.638; label("Power exponent of WT on CL (unitless)")                                 # Hwang 2022 Table 3: covariate 3 WT on CL  =  0.638
 
     # Time-varying clearance: a sigmoidal-Hill multiplier on log-CL,
     # parameterized separately for monotherapy (mono) and combination-with-
@@ -130,11 +130,11 @@ Hwang_2022_tremelimumab <- function() {
     # the t = 0 individual clearance after covariate adjustment; cl is the
     # time-varying instantaneous clearance.
     cl_base <- exp(lcl + etalcl) *
-      (ALB / 39)^e_alb_cl *
-      (WT  / 71)^e_wt_cl
+      (ALB / 39)^cov_alb_cl *
+      (WT  / 71)^cov_wt_cl
     cl <- cl_base * exp(cl_tv_mult)
 
-    vc <- exp(lvc + etalvc) * (WT / 71)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 71)^cov_wt_vc
     q  <- exp(lq)
     vp <- exp(lvp)
 

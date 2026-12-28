@@ -187,19 +187,19 @@ Zhai_2024_cyclosporine <- function() {
 
     # Covariate effects: Zhai 2024 Table S1, functional forms from the
     # Moes 2014 control stream (Supplementary Model 1).
-    e_wt_cl <- 0.496
+    cov_wt_cl <- 0.496
     label("Power exponent of WT/76 on CL (unitless)")
     # Table S1 'BW on CL/F' = 0.496 (RSE 22%)
 
-    e_wt_vc <- 1.39
+    cov_wt_vc <- 1.39
     label("Power exponent of WT/76 on Vc (unitless)")
     # Table S1 'BW on V2/F' = 1.39 (RSE 16%)
 
-    e_pred_dose_high_f <- -0.547
+    cov_pred_dose_high_f <- -0.547
     label("Fractional change in F for PRED_DOSE >= 20 mg/day (unitless)")
     # Table S1 'Prednisolon dose' = -0.547 (RSE 4%); acts on F, see vignette
 
-    e_snp_cyp3a4_rs35599367_cl <- -0.109
+    cov_snp_cyp3a4_rs35599367_cl <- -0.109
     label("Fractional change in CL for CYP3A4*22 carriers (unitless)")
     # Table S1 'CYP3A4*22' = -0.109 (RSE 54%)
 
@@ -224,12 +224,12 @@ Zhai_2024_cyclosporine <- function() {
     pred_high <- (PRED_DOSE >= 20)
 
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 76)^e_wt_cl *
-      (1 + e_snp_cyp3a4_rs35599367_cl * SNP_CYP3A4_RS35599367)
-    vc <- exp(lvc + etalvc) * (WT / 76)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 76)^cov_wt_cl *
+      (1 + cov_snp_cyp3a4_rs35599367_cl * SNP_CYP3A4_RS35599367)
+    vc <- exp(lvc + etalvc) * (WT / 76)^cov_wt_vc
     q <- exp(lq)
     vp <- exp(lvp)
-    fdepot <- exp(lfdepot) * (1 + e_pred_dose_high_f * pred_high)
+    fdepot <- exp(lfdepot) * (1 + cov_pred_dose_high_f * pred_high)
 
     kel <- cl / vc
     k12 <- q / vc

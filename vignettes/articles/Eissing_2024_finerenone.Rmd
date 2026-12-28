@@ -77,11 +77,11 @@ below collects them in one place for review.
 | Vp/F : Vc/F ratio (fixed)    | 1                            | Supplement Item S2, `$THETA` TH6 FIX |
 | `ltlag` (lag time, fixed)    | 0.215 h                      | Supplement Item S2, `$THETA` TH7 FIX |
 | `lfdepot` (F1 anchor, fixed) | 1                            | Supplement Item S2, `$THETA` TH8 FIX |
-| `e_wt_vc`                    | 0.642                        | Supplement Item S2, `$THETA` TH9 |
-| `e_crcl_cl`                  | 0.124                        | Supplement Item S2, `$THETA` TH10 |
-| `e_alp_cl`                   | -0.0954                      | Supplement Item S2, `$THETA` TH11 |
-| `e_bsa_cl`                   | 0.492                        | Supplement Item S2, `$THETA` TH12 |
-| `e_tpro_cl`                  | -0.246                       | Supplement Item S2, `$THETA` TH13 |
+| `cov_wt_vc`                    | 0.642                        | Supplement Item S2, `$THETA` TH9 |
+| `cov_crcl_cl`                  | 0.124                        | Supplement Item S2, `$THETA` TH10 |
+| `cov_alp_cl`                   | -0.0954                      | Supplement Item S2, `$THETA` TH11 |
+| `cov_bsa_cl`                   | 0.492                        | Supplement Item S2, `$THETA` TH12 |
+| `cov_tpro_cl`                  | -0.246                       | Supplement Item S2, `$THETA` TH13 |
 | `omega^2_CL`                 | 0.0985                       | Supplement Item S2, `$OMEGA BLOCK(2)` |
 | `omega^2_Vc`                 | 0.0925                       | Supplement Item S2, `$OMEGA BLOCK(2)` |
 | `cov(CL, Vc)`                | 0.0330                       | Supplement Item S2, `$OMEGA BLOCK(2)` off-diagonal |

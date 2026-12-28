@@ -106,9 +106,9 @@ Fan_2025_nb457trimer_human <- function() {
     lvc <- log(2.5382)
     label("Central volume of distribution for a 70 kg adult (L)")   # Results, human extrapolation: "scaled human central compartment volume of distribution was 36.26 mL/kg"
 
-    e_wt_cl <- fixed(0.85)
+    cov_wt_cl <- fixed(0.85)
     label("Allometric exponent on linear clearance for log(WT/70) (unitless)")  # Methods, human extrapolation: "the exponent for linear clearance (CL) was set to 0.85"
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent on central volume for log(WT/70) (unitless)")    # Methods, human extrapolation: "The allometric exponent for the volume of distribution (V3) was set to 1"
 
     # ---- Target binding and turnover - assumed equal to the mouse -------
@@ -164,8 +164,8 @@ Fan_2025_nb457trimer_human <- function() {
     # ---- Individual parameters ------------------------------------------
     ka_ip <- exp(lka_ip)
     ka_sc <- exp(lka_sc)
-    cl    <- exp(lcl + e_wt_cl * log(WT / 70) + etalcl)
-    vc    <- exp(lvc + e_wt_vc * log(WT / 70) + etalvc)
+    cl    <- exp(lcl + cov_wt_cl * log(WT / 70) + etalcl)
+    vc    <- exp(lvc + cov_wt_vc * log(WT / 70) + etalvc)
     km    <- exp(lkm)
     kint  <- exp(lkint)
     kdeg  <- kint

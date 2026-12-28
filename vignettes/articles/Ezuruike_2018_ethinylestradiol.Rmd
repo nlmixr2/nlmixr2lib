@@ -127,13 +127,13 @@ trace <- tibble::tribble(
   "fm_cyp2c8", "0.01279", "Figure 3b, 1.06% / 82.88%",
   "fm_ugt1a1", "0.06322", "Figure 3b, 5.24% / 82.88%",
   "fm_other", "0.44462", "Figure 3b, 36.85% / 82.88% ('additional HLM')",
-  "e_conmed_ketoconazole_cyp3a4", "log(0.2223)", "Back-solved from AUC ratio 1.347, Table 4 [Table 3 in print]",
-  "e_conmed_voriconazole_cyp3a4", "log(0.1314)", "Back-solved from predicted AUC ratio 1.40, Table 1",
-  "e_conmed_fluconazole_cyp3a4", "log(0.6655)", "Back-solved from predicted AUC ratio 1.13, Table 1",
-  "e_conmed_cbz_cyp3a4", "log(2.6055)", "Back-solved from predicted AUC ratio 0.61, Table 1",
-  "e_conmed_efv_cyp3a4", "log(2.5796)", "Back-solved from AUC ratio 0.614, Table 4 [Table 3 in print]",
-  "e_conmed_rifampicin_cyp3a4", "log(4.8546)", "Back-solved from predicted AUC ratio 0.36 (600 mg QD), Table 1",
-  "e_dose_rifampicin_cyp3a4", "log(4.8546/4.3542)", "300 mg QD arm gives 4.3542 from AUC ratio 0.40, Table 1",
+  "cov_conmed_ketoconazole_cyp3a4", "log(0.2223)", "Back-solved from AUC ratio 1.347, Table 4 [Table 3 in print]",
+  "cov_conmed_voriconazole_cyp3a4", "log(0.1314)", "Back-solved from predicted AUC ratio 1.40, Table 1",
+  "cov_conmed_fluconazole_cyp3a4", "log(0.6655)", "Back-solved from predicted AUC ratio 1.13, Table 1",
+  "cov_conmed_cbz_cyp3a4", "log(2.6055)", "Back-solved from predicted AUC ratio 0.61, Table 1",
+  "cov_conmed_efv_cyp3a4", "log(2.5796)", "Back-solved from AUC ratio 0.614, Table 4 [Table 3 in print]",
+  "cov_conmed_rifampicin_cyp3a4", "log(4.8546)", "Back-solved from predicted AUC ratio 0.36 (600 mg QD), Table 1",
+  "cov_dose_rifampicin_cyp3a4", "log(4.8546/4.3542)", "300 mg QD arm gives 4.3542 from AUC ratio 0.40, Table 1",
   "propSd", "0 (fixed)", "No residual-error model is reported"
 )
 knitr::kable(trace, caption = "Source trace for every ini() parameter.")

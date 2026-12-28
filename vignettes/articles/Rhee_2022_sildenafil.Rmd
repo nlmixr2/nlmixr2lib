@@ -56,10 +56,10 @@ The same information is available programmatically via
 | `lka` | log(0.414) 1/h | Table 2, KA, final model |
 | `lvc` | log(19.8) L | Table 2, V_Sil/F |
 | `lcl` | log(10.1) L/h | Table 2, theta_CL(Sil) |
-| `e_wt_cl` | 0.899 | Table 2, theta_weight (sildenafil CL) |
+| `cov_wt_cl` | 0.899 | Table 2, theta_weight (sildenafil CL) |
 | `lvc_ndmsil` | log(1.78) L | Table 2, V_DMS/F' |
 | `lcl_ndmsil` | log(14.3) L/h | Table 2, theta_CL(DMS) |
-| `e_wt_cl_ndmsil` | 1.34 | Table 2, theta_weight (DMS CL) |
+| `cov_wt_cl_ndmsil` | 1.34 | Table 2, theta_weight (DMS CL) |
 | `etalvc`, `etalcl`, `etalcl_ndmsil` variances | log(1 + CV^2) of 143.7%, 63.5%, 49.2% | Table 2, interindividual variability (%CV) |
 | eta covariances | r = 0.295, 0.178, 0.0606 times the product of the two SDs | Table 2, correlation between etas |
 | `expSd` | 0.553 | Table 2, residual variability (SD), sildenafil |

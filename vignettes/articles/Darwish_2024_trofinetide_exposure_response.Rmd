@@ -96,7 +96,7 @@ str(rsbq_ui$population)
 | `e0` (RSBQ) | 41.61 | Table 2, RSBQ 'BL' |
 | `slope_placebo` (RSBQ) | -0.00908 /day, FIXED | Table 2, RSBQ 'SLP Slope for time' |
 | `slope_drug` (RSBQ) | -4.147E-05 | Table 2, RSBQ 'Slope for AVGAUCT on SLP' |
-| `e_wt_slope_placebo` | -0.002369 | Table 2, RSBQ 'Slope of (WTKG - 26) on SLP' |
+| `cov_wt_slope_placebo` | -0.002369 | Table 2, RSBQ 'Slope of (WTKG - 26) on SLP' |
 | `etae0` (RSBQ) | 10.74 SD | Table 2, RSBQ 'BL' variability |
 | `etaslope_placebo` (RSBQ) | 0.05211 SD | Table 2, RSBQ 'SLP' variability |
 | `addSd` (RSBQ) | 26.68 variance = 5.165 SD | Table 2, RSBQ 'Additive residual error' |
@@ -110,7 +110,7 @@ str(rsbq_ui$population)
 | RTT-COMC structure `logit P(Y <= m) = sum B_k + f_drug + eta`, `f_drug = exp(0.00366 * Cmax)` | n/a | Results, RTT-COMC equations |
 | `logite0` | -5.07 | Table 2, 'LG01' (score 0 or 1) |
 | `logitstep1` .. `logitstep4` | 1.99, 1.96, 2.72, 3.55 | Table 2, 'LG2' .. 'LG5' |
-| `e_cmax_rttcomc` | 0.00366 | Table 2, 'RATE Exponent for AVGCMAX' |
+| `cov_cmax_rttcomc` | 0.00366 | Table 2, 'RATE Exponent for AVGCMAX' |
 | `etalogite0` | 4.20 SD | Table 2, RTT-COMC variability |
 | Additive form of every eta | n/a | Supplementary Methods 1.1.2 (additive IIV reported as SD) |
 

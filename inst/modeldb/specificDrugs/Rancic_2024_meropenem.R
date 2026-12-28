@@ -260,11 +260,11 @@ Rancic_2024_meropenem <- function() {
     # final-model equation has no centring or normalising constant, unlike the
     # univariate screens in Table 2, which used (AGE/50) and (TBW/70).
     # =========================================================================
-    e_creat_cl                 <- 0.000001; label("Power exponent on raw serum creatinine for CL (unitless)")   # Results final-model equation; Table 3 row 'Effect of CRE' (0.0000, SE 0.0000)
-    e_wbc_cl                   <- -0.165;   label("Power exponent on raw leukocyte count for CL (unitless)")    # Table 3 row 'Effect of WBCs' (-0.165, 95% CI -0.219 to -0.110)
-    e_dis_hypert_cl            <- 0.000001; label("Additive shift on CL for hypertension (L/h)")                # Results final-model equation; Table 3 row 'Effect of HTA' (0.0000, SE 0.0000)
-    e_conmed_vancomycin_cl     <- 0.825;    label("Additive shift on CL for concomitant vancomycin (L/h)")      # Table 3 row 'Effect of VAN' (0.825, 95% CI 0.770 - 0.879)
-    e_conmed_colistimethate_cl <- 1.28;     label("Additive shift on CL for concomitant colistimethate (L/h)")  # Table 3 row 'Effect of COL' (1.28, 95% CI 1.23 - 1.33)
+    cov_creat_cl                 <- 0.000001; label("Power exponent on raw serum creatinine for CL (unitless)")   # Results final-model equation; Table 3 row 'Effect of CRE' (0.0000, SE 0.0000)
+    cov_wbc_cl                   <- -0.165;   label("Power exponent on raw leukocyte count for CL (unitless)")    # Table 3 row 'Effect of WBCs' (-0.165, 95% CI -0.219 to -0.110)
+    cov_dis_hypert_cl            <- 0.000001; label("Additive shift on CL for hypertension (L/h)")                # Results final-model equation; Table 3 row 'Effect of HTA' (0.0000, SE 0.0000)
+    cov_conmed_vancomycin_cl     <- 0.825;    label("Additive shift on CL for concomitant vancomycin (L/h)")      # Table 3 row 'Effect of VAN' (0.825, 95% CI 0.770 - 0.879)
+    cov_conmed_colistimethate_cl <- 1.28;     label("Additive shift on CL for concomitant colistimethate (L/h)")  # Table 3 row 'Effect of COL' (1.28, 95% CI 1.23 - 1.33)
 
     # =========================================================================
     # Between-subject variability. Exponential on clearance, multiplying the
@@ -321,10 +321,10 @@ Rancic_2024_meropenem <- function() {
     #    Covariates enter RAW: creatinine in umol/L and the leukocyte count in
     #    10^9/L, with no centring constant anywhere in the final-model equation.
     # -----------------------------------------------------------------------
-    cl <- (exp(lcl) * CREAT^e_creat_cl * WBC^e_wbc_cl +
-             e_dis_hypert_cl * DIS_HYPERT +
-             e_conmed_vancomycin_cl * CONMED_VANCOMYCIN +
-             e_conmed_colistimethate_cl * CONMED_COLISTIMETHATE) * exp(etalcl)
+    cl <- (exp(lcl) * CREAT^cov_creat_cl * WBC^cov_wbc_cl +
+             cov_dis_hypert_cl * DIS_HYPERT +
+             cov_conmed_vancomycin_cl * CONMED_VANCOMYCIN +
+             cov_conmed_colistimethate_cl * CONMED_COLISTIMETHATE) * exp(etalcl)
 
     # -----------------------------------------------------------------------
     # 2. Central volume - a typical value with no covariates and no reported

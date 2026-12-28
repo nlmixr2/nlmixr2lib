@@ -364,8 +364,8 @@ Liu_2025_selpercatinib <- function() {
     # Table 2 and neither carries a confidence interval, which is the other
     # fixed-parameter signal.
     # -----------------------------------------------------------------------
-    e_wt_cl <- fixed(0.75) ; label("Allometric exponent on CL/F and Q/F, reference 70 kg (unitless)")     # Liu 2025 Methods 'Population PK Analysis'; Table 2 covariate functions
-    e_wt_vc <- fixed(1)    ; label("Allometric exponent on Vc/F and Vp/F, reference 70 kg (unitless)")    # Liu 2025 Methods 'Population PK Analysis'; Table 2 covariate functions
+    cov_wt_cl <- fixed(0.75) ; label("Allometric exponent on CL/F and Q/F, reference 70 kg (unitless)")     # Liu 2025 Methods 'Population PK Analysis'; Table 2 covariate functions
+    cov_wt_vc <- fixed(1)    ; label("Allometric exponent on Vc/F and Vp/F, reference 70 kg (unitless)")    # Liu 2025 Methods 'Population PK Analysis'; Table 2 covariate functions
 
     # -----------------------------------------------------------------------
     # Covariate effects. Both are reported in Table 2 as PERCENTAGES and both
@@ -386,8 +386,8 @@ Liu_2025_selpercatinib <- function() {
     #   F1 = theta_F1 * (1 + theta_Asian race effect on F1),
     # giving F1 = 1.183 for Asian patients against 1.00 for the reference.
     # -----------------------------------------------------------------------
-    e_dose_cl          <- -0.00321 ; label("Linear effect of dose on CL/F per mg above 160 mg (fraction/mg)")   # Liu 2025 Table 2 'Dose effect on CL (%/mg)' = -0.321 (95% CI -0.439/-0.203), /100
-    e_race_asian_fdepot <- 0.183   ; label("Effect of Asian race on relative bioavailability F1 (fraction)")     # Liu 2025 Table 2 'Asian race effect on F1 (%)' = 18.3 (95% CI 10.9/25.8), /100
+    cov_dose_cl          <- -0.00321 ; label("Linear effect of dose on CL/F per mg above 160 mg (fraction/mg)")   # Liu 2025 Table 2 'Dose effect on CL (%/mg)' = -0.321 (95% CI -0.439/-0.203), /100
+    cov_race_asian_fdepot <- 0.183   ; label("Effect of Asian race on relative bioavailability F1 (fraction)")     # Liu 2025 Table 2 'Asian race effect on F1 (%)' = 18.3 (95% CI 10.9/25.8), /100
 
     # -----------------------------------------------------------------------
     # Inter-individual variability. Liu 2025 Table 2 column 'IIV', reported
@@ -461,13 +461,13 @@ Liu_2025_selpercatinib <- function() {
     #    paper modelled it that way to absorb dose reductions), so it is read
     #    from a data column rather than from the event table's amt.
     # ---------------------------------------------------------------------
-    cl <- exp(lcl + etalcl) * (1 + e_dose_cl * (DOSE - 160)) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc
-    q  <- exp(lq)  * (WT / 70)^e_wt_cl
+    cl <- exp(lcl + etalcl) * (1 + cov_dose_cl * (DOSE - 160)) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc
+    q  <- exp(lq)  * (WT / 70)^cov_wt_cl
     ka <- exp(lka + etalka)
     d1 <- exp(ld1 + etald1)
-    fdepot <- exp(lfdepot) * (1 + e_race_asian_fdepot * RACE_ASIAN)
+    fdepot <- exp(lfdepot) * (1 + cov_race_asian_fdepot * RACE_ASIAN)
 
     # 2. Micro-constants for the two-compartment system.
     kel <- cl / vc

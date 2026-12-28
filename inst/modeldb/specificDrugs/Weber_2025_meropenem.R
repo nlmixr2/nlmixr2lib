@@ -137,11 +137,11 @@ Weber_2025_meropenem <- function() {
     lcl_crrt <- log(3.49)
     label("Additional clearance while a SLEDD session runs (L/h)") # Table 2 'CLSLEDD (L/h)' = 3.49
 
-    e_wt_cl_renal <- fixed(0.75)
+    cov_wt_cl_renal <- fixed(0.75)
     label("Allometric exponent of body weight on renal clearance (unitless)") # Table 2 footnote a; Supplementary Eq. S1
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on volume (unitless)") # Table 2 footnote b; Supplementary Eq. S2
-    e_crcl_cl_renal <- 0.0251
+    cov_crcl_cl_renal <- 0.0251
     label("Linear slope of CLCRurine on renal clearance (1/(mL/min))") # Table 2 'Covariate effect of CLCRurine on CLREN' = 0.0251
 
     # %CV converted as omega^2 = log(CV^2 + 1)
@@ -157,12 +157,12 @@ Weber_2025_meropenem <- function() {
     # on the model-weighted median 4.13 mL/min.
     crcl_ref <- 4.13
     cl_renal <- exp(lcl_renal + etalcl_renal) *
-      (WT / 70)^e_wt_cl_renal *
-      (1 + e_crcl_cl_renal * (CRCL - crcl_ref))
+      (WT / 70)^cov_wt_cl_renal *
+      (1 + cov_crcl_cl_renal * (CRCL - crcl_ref))
     # SLEDD arm: its own deviation for every on-SLEDD period (IOV).
     cl_crrt <- exp(lcl_crrt + etaiov_lcl_crrt)
     # Supplementary Eq. S2.
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
 
     # Total clearance as a single gated assignment (see the RRT_CRRT_ACTIVE
     # entry of covariate-columns.md): the SLEDD arm adds to the renal arm

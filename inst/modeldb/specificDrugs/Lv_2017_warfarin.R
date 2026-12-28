@@ -142,10 +142,10 @@ Lv_2017_warfarin <- function() {
     lvc <- log(11.3)  ; label("Apparent volume of distribution V/F (L)")                              # Lv 2017 Table 4 & Table 6 (estimated, RSE 16%)
 
     # Covariate effects: PROC rs5936 genotype multipliers (G/G reference = 1; Table 4 & Table 6)
-    e_snp_proc_rs5936_hom_ka <- 0.0355 ; label("Ka multiplier for PROC rs5936 T/T vs G/G reference (unitless)")    # Lv 2017 Table 4 & Table 6 'PROC on Ka(T/T)' (estimated, RSE 45.6%)
-    e_snp_proc_rs5936_het_ka <- 4.29   ; label("Ka multiplier for PROC rs5936 T/G vs G/G reference (unitless)")    # Lv 2017 Table 4 & Table 6 'PROC on Ka(T/G)' (estimated, RSE 60.1%)
-    e_snp_proc_rs5936_hom_cl <- 0.764  ; label("CL/F multiplier for PROC rs5936 T/T vs G/G reference (unitless)")  # Lv 2017 Table 4 & Table 6 'PROC on CL(T/T)' (estimated, RSE 9.4%)
-    e_snp_proc_rs5936_het_cl <- 0.941  ; label("CL/F multiplier for PROC rs5936 T/G vs G/G reference (unitless)")  # Lv 2017 Table 4 & Table 6 'PROC on CL(T/G)' (estimated, RSE 9.1%)
+    cov_snp_proc_rs5936_hom_ka <- 0.0355 ; label("Ka multiplier for PROC rs5936 T/T vs G/G reference (unitless)")    # Lv 2017 Table 4 & Table 6 'PROC on Ka(T/T)' (estimated, RSE 45.6%)
+    cov_snp_proc_rs5936_het_ka <- 4.29   ; label("Ka multiplier for PROC rs5936 T/G vs G/G reference (unitless)")    # Lv 2017 Table 4 & Table 6 'PROC on Ka(T/G)' (estimated, RSE 60.1%)
+    cov_snp_proc_rs5936_hom_cl <- 0.764  ; label("CL/F multiplier for PROC rs5936 T/T vs G/G reference (unitless)")  # Lv 2017 Table 4 & Table 6 'PROC on CL(T/T)' (estimated, RSE 9.4%)
+    cov_snp_proc_rs5936_het_cl <- 0.941  ; label("CL/F multiplier for PROC rs5936 T/G vs G/G reference (unitless)")  # Lv 2017 Table 4 & Table 6 'PROC on CL(T/G)' (estimated, RSE 9.1%)
 
     # Inter-individual variability (NONMEM OMEGA variances; Table 4 & Table 6)
     # Note: IIVKa/F was 0 (FIX) in Table 4 & Table 6, so no random effect is placed on Ka.
@@ -160,11 +160,11 @@ Lv_2017_warfarin <- function() {
     # PROC rs5936 genotype multipliers (G/G = 1, T/G = het, T/T = hom)
     is_proc_gg   <- 1 - SNP_PROC_RS5936_HET - SNP_PROC_RS5936_HOM
     proc_ka_mult <- is_proc_gg +
-                    e_snp_proc_rs5936_het_ka * SNP_PROC_RS5936_HET +
-                    e_snp_proc_rs5936_hom_ka * SNP_PROC_RS5936_HOM
+                    cov_snp_proc_rs5936_het_ka * SNP_PROC_RS5936_HET +
+                    cov_snp_proc_rs5936_hom_ka * SNP_PROC_RS5936_HOM
     proc_cl_mult <- is_proc_gg +
-                    e_snp_proc_rs5936_het_cl * SNP_PROC_RS5936_HET +
-                    e_snp_proc_rs5936_hom_cl * SNP_PROC_RS5936_HOM
+                    cov_snp_proc_rs5936_het_cl * SNP_PROC_RS5936_HET +
+                    cov_snp_proc_rs5936_hom_cl * SNP_PROC_RS5936_HOM
 
     # Individual PK parameters (log-normal IIV per Eq. 1; IIV on Ka = 0 FIX)
     ka <- exp(lka) * proc_ka_mult

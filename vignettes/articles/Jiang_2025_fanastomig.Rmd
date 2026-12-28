@@ -61,13 +61,13 @@ str(readModelDb("Jiang_2025_fanastomig")()$population)
 | `cl_time_max` (Imax) | -0.954 | Table 1 |
 | `lcl_t50` (T50) | log(180 h) | Table 1 |
 | `cl_time_hill` (Hill) | 8.49 | Table 1 |
-| `e_alb_vc` | -0.924 | Table 1 ('Effect of ALB'); applied to the central volume per Data S1 |
+| `cov_alb_vc` | -0.924 | Table 1 ('Effect of ALB'); applied to the central volume per Data S1 |
 | `etalvc`, `etalcl`, `etacl_time_max`, `etalcl_t50` | 0.035, 0.068, 0.416, 0.394 | Table 1 (variances); diagonal per Data S1 `ranef(diag(...))` |
 | `propSd` | 0.378 | Table 1 (Prop sigma); Data S1 `CEps = 0.378` |
 | `lec50` | log(0.084 mg/L) | Abstract; Results, 'Receptor Occupancy' |
 | `lemax` | log(92.5 %) | Not printed; digitised from the Figure 3 median curve (see Assumptions) |
 | CL(t) = CL0 exp(Imax t^Hill / (t^Hill + T50^Hill)) | n/a | Equation 1; Data S1 `Cl = Cl0*exp(Imax*t^Hill/(t^Hill+T50^Hill))` |
-| Vc = tvV (ALB/36)^e_alb_vc exp(eta) | n/a | Data S1 `stparm(V = tvV *(ALB/36)^dVdALB * exp(nV))` |
+| Vc = tvV (ALB/36)^cov_alb_vc exp(eta) | n/a | Data S1 `stparm(V = tvV *(ALB/36)^dVdALB * exp(nV))` |
 | Two-compartment ODEs | n/a | Data S1 `deriv(A1 = ...)`, `deriv(A2 = ...)` |
 | Cobs = C (1 + eps) | n/a | Equation 4; Data S1 `observe(CObs = C * (1 + CEps))` |
 | RO = Emax C / (EC50 + C) | n/a | Methods 'Receptor Occupancy Assessment'; Results (0.756 ug/mL = 9 x EC50 gives 90 % of maximum) |

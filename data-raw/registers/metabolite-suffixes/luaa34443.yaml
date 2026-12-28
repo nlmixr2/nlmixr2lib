@@ -8,7 +8,7 @@ role: Lu AA34443, the major, pharmacologically inactive benzoic-acid metabolite 
   Drives `depot_luaa34443` (pre-systemically formed metabolite awaiting absorption),
   `central_luaa34443` / `peripheral1_luaa34443`, the `lka_luaa34443` / `lcl_luaa34443`
   / `lvc_luaa34443` / `lvp_luaa34443` / `lq_luaa34443` parameters, the pre-systemic
-  formation fraction `fm_luaa34443`, the `e_crcl_cl_luaa34443` and `e_wt_vc_luaa34443`
+  formation fraction `fm_luaa34443`, the `cov_crcl_cl_luaa34443` and `cov_wt_vc_luaa34443`
   covariate effects, the matching `eta` random effects, and the `Cc_luaa34443` observation;
   parent-side parameters keep the canonical unsuffixed names.
 source_aliases:

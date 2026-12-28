@@ -92,8 +92,8 @@ Vet_2020_salbutamol <- function() {
     lvp <- log(45.5); label("Peripheral volume of each enantiomer for a 70-kg patient (L)") # Vet 2020 Table 2: Vp 45.5 L/70 kg (RSE 9.6%); identical for R and S
 
     # Allometric exponents (Vet 2020 Section 2.3 and Section 3.2).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (both enantiomers) and Q (unitless)") # Vet 2020 Section 3.2: 'fixed at 0.75 for clearance and Q'
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent of body weight on Vc and Vp (unitless)") # Vet 2020 Section 3.2: 'at 1 for Vc and Vp'
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (both enantiomers) and Q (unitless)") # Vet 2020 Section 3.2: 'fixed at 0.75 for clearance and Q'
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent of body weight on Vc and Vp (unitless)") # Vet 2020 Section 3.2: 'at 1 for Vc and Vp'
 
     # IPV, exponential model; Table 2 'IPV (%)' read as CV, omega^2 = log(1 + CV^2).
     etalcl_r_enant ~ 0.16246 # Vet 2020 Table 2: IPV CL R-salbutamol 42%; log(1 + 0.42^2)
@@ -113,11 +113,11 @@ Vet_2020_salbutamol <- function() {
     wt_ref <- 70
 
     ka <- exp(lka)
-    cl_r_enant <- exp(lcl_r_enant + etalcl_r_enant) * (WT / wt_ref)^e_wt_cl
-    cl_s_enant <- exp(lcl_s_enant + etalcl_s_enant) * (WT / wt_ref)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / wt_ref)^e_wt_vc_vp
-    q <- exp(lq) * (WT / wt_ref)^e_wt_cl
-    vp <- exp(lvp) * (WT / wt_ref)^e_wt_vc_vp
+    cl_r_enant <- exp(lcl_r_enant + etalcl_r_enant) * (WT / wt_ref)^cov_wt_cl
+    cl_s_enant <- exp(lcl_s_enant + etalcl_s_enant) * (WT / wt_ref)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / wt_ref)^cov_wt_vc_vp
+    q <- exp(lq) * (WT / wt_ref)^cov_wt_cl
+    vp <- exp(lvp) * (WT / wt_ref)^cov_wt_vc_vp
 
     kel_r_enant <- cl_r_enant / vc
     kel_s_enant <- cl_s_enant / vc

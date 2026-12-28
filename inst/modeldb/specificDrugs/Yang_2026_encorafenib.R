@@ -38,7 +38,7 @@ Yang_2026_encorafenib <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 = melanoma when TUMTP_OTHER is also 0 (melanoma is the reference tumor type in Yang 2026 Eq. 6)",
-      notes = "n = 240 / 1310 (18%) of the pooled cohort (Yang 2026 Table 1), drawn from studies C4221001 (CLGX818X2103) and BEACON (C4221009). Enters CL/F day 1 as the linear categorical multiplier (1 + e_tumtp_crc_cl * TUMTP_CRC) with e_tumtp_crc_cl = -0.175, i.e. mCRC lowers CL/F day 1 by 17.5% relative to the melanoma reference. A subject may have at most one of TUMTP_CRC / TUMTP_OTHER set to 1; both zero means melanoma.",
+      notes = "n = 240 / 1310 (18%) of the pooled cohort (Yang 2026 Table 1), drawn from studies C4221001 (CLGX818X2103) and BEACON (C4221009). Enters CL/F day 1 as the linear categorical multiplier (1 + cov_tumtp_crc_cl * TUMTP_CRC) with cov_tumtp_crc_cl = -0.175, i.e. mCRC lowers CL/F day 1 by 17.5% relative to the melanoma reference. A subject may have at most one of TUMTP_CRC / TUMTP_OTHER set to 1; both zero means melanoma.",
       source_name = "mCRC"
     ),
     TUMTP_OTHER = list(
@@ -46,7 +46,7 @@ Yang_2026_encorafenib <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 = melanoma when TUMTP_CRC is also 0 (melanoma is the reference tumor type in Yang 2026 Eq. 6)",
-      notes = "Per-paper composition: healthy participants n = 15 (1%), lung / NSCLC n = 98 (7%), and other solid tumors n = 65 (5%), pooled to n = 178 / 1310 (13%) (Yang 2026 Table 1 and Methods 2.3.5, 'Tumor type was evaluated as melanoma versus CRC versus all other tumor types, which included healthy (1%), lung (7%), and other (5%)'). Enters CL/F day 1 as the linear categorical multiplier (1 + e_tumtp_other_cl * TUMTP_OTHER) with e_tumtp_other_cl = -0.0938. Because the pool mixes healthy volunteers with two solid-tumor groups, this column is not interchangeable with another paper's TUMTP_OTHER.",
+      notes = "Per-paper composition: healthy participants n = 15 (1%), lung / NSCLC n = 98 (7%), and other solid tumors n = 65 (5%), pooled to n = 178 / 1310 (13%) (Yang 2026 Table 1 and Methods 2.3.5, 'Tumor type was evaluated as melanoma versus CRC versus all other tumor types, which included healthy (1%), lung (7%), and other (5%)'). Enters CL/F day 1 as the linear categorical multiplier (1 + cov_tumtp_other_cl * TUMTP_OTHER) with cov_tumtp_other_cl = -0.0938. Because the pool mixes healthy volunteers with two solid-tumor groups, this column is not interchangeable with another paper's TUMTP_OTHER.",
       source_name = "other tumor"
     )
   )
@@ -205,13 +205,13 @@ Yang_2026_encorafenib <- function() {
     # Covariate effects (Yang 2026 Eqs. 6-7, coefficients in Table 2):
     #   TV(CL/F) = 12.2 * (AGE/58)^-0.326 * (1 - 0.175*mCRC) * (1 - 0.0938*other)
     #   TV(Vc/F) = 61.7 * (BWT/76)^0.588
-    # The categorical terms are written here as (1 + e_* * IND) so that the
+    # The categorical terms are written here as (1 + cov_* * IND) so that the
     # stored coefficient carries the published sign from Table 2 directly.
     # =========================================================================
-    e_age_cl          <- -0.326  ; label("Power exponent on (AGE / 58 years) for CL/F day 1 (unitless)")          # Yang 2026 Table 2: theta_Age on CL/F day 1 = -0.326 (RSE 20.7%; 95% CI -0.459 to -0.194); Eq. 6 prints the same exponent with the 58-year centering value
-    e_wt_vc           <-  0.588  ; label("Power exponent on (WT / 76 kg) for Vc/F (unitless)")                    # Yang 2026 Table 2: theta_BWT on Vc/F = 0.588 (RSE 14.5%; 95% CI 0.421-0.755); Eq. 7 prints the same exponent with the 76-kg centering value
-    e_tumtp_crc_cl    <- -0.175  ; label("Fractional change in CL/F day 1 for metastatic colorectal cancer versus the melanoma reference (unitless)")   # Yang 2026 Table 2: theta_mCRC tumor on CL/F day 1 = -0.175 (RSE 26.9%; 95% CI -0.267 to -0.083); Eq. 6 prints the matching (1 - 0.175 * mCRC) factor
-    e_tumtp_other_cl  <- -0.0938 ; label("Fractional change in CL/F day 1 for the pooled other-tumor group versus the melanoma reference (unitless)")   # Yang 2026 Eq. 6 prints (1 - 0.0938 * other tumor); Table 2 rounds the same theta to -0.094 (RSE 55.2%; 95% CI -0.195 to 0.008)
+    cov_age_cl          <- -0.326  ; label("Power exponent on (AGE / 58 years) for CL/F day 1 (unitless)")          # Yang 2026 Table 2: theta_Age on CL/F day 1 = -0.326 (RSE 20.7%; 95% CI -0.459 to -0.194); Eq. 6 prints the same exponent with the 58-year centering value
+    cov_wt_vc           <-  0.588  ; label("Power exponent on (WT / 76 kg) for Vc/F (unitless)")                    # Yang 2026 Table 2: theta_BWT on Vc/F = 0.588 (RSE 14.5%; 95% CI 0.421-0.755); Eq. 7 prints the same exponent with the 76-kg centering value
+    cov_tumtp_crc_cl    <- -0.175  ; label("Fractional change in CL/F day 1 for metastatic colorectal cancer versus the melanoma reference (unitless)")   # Yang 2026 Table 2: theta_mCRC tumor on CL/F day 1 = -0.175 (RSE 26.9%; 95% CI -0.267 to -0.083); Eq. 6 prints the matching (1 - 0.175 * mCRC) factor
+    cov_tumtp_other_cl  <- -0.0938 ; label("Fractional change in CL/F day 1 for the pooled other-tumor group versus the melanoma reference (unitless)")   # Yang 2026 Eq. 6 prints (1 - 0.0938 * other tumor); Table 2 rounds the same theta to -0.094 (RSE 55.2%; 95% CI -0.195 to 0.008)
 
     # =========================================================================
     # Inter-individual variability. Yang 2026 Eq. 3 uses exponential random
@@ -265,10 +265,10 @@ Yang_2026_encorafenib <- function() {
     #        values (58 years, 76 kg) are the analysis-population medians
     #        reported in Yang 2026 Table 1.
     ka      <- exp(lka + etalka)
-    cl_base <- exp(lcl + etalcl) * (AGE / 58) ^ e_age_cl *
-      (1 + e_tumtp_crc_cl * TUMTP_CRC) *
-      (1 + e_tumtp_other_cl * TUMTP_OTHER)
-    vc      <- exp(lvc + etalvc) * (WT / 76) ^ e_wt_vc
+    cl_base <- exp(lcl + etalcl) * (AGE / 58) ^ cov_age_cl *
+      (1 + cov_tumtp_crc_cl * TUMTP_CRC) *
+      (1 + cov_tumtp_other_cl * TUMTP_OTHER)
+    vc      <- exp(lvc + etalvc) * (WT / 76) ^ cov_wt_vc
     q       <- exp(lq + etalq)
     vp      <- exp(lvp + etalvp)
 

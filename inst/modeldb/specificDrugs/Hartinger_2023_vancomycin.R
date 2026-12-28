@@ -203,8 +203,8 @@ Hartinger_2023_vancomycin <- function() {
     # why the printed equation, not the Results sentence quoting '23.6 L', is
     # the one encoded.
     # ------------------------------------------------------------------
-    e_urine_vol_24h_cl <- 1.26 ; label("Fractional clearance increase with preserved diuresis, theta_RESDIU (unitless)") # Hartinger 2023 Table 2: theta_RESDIU = 1.26 (RSE 31%); bootstrap median 1.36 (0.50-2.25)
-    e_wt_vc            <- 50.9 ; label("Additive effect of the weight ratio BW/75 on central volume, theta_BWV (L)")     # Hartinger 2023 Table 2: theta_BWV = 50.9 (RSE 38%); bootstrap median 45.9 (9.6-76.0)
+    cov_urine_vol_24h_cl <- 1.26 ; label("Fractional clearance increase with preserved diuresis, theta_RESDIU (unitless)") # Hartinger 2023 Table 2: theta_RESDIU = 1.26 (RSE 31%); bootstrap median 1.36 (0.50-2.25)
+    cov_wt_vc            <- 50.9 ; label("Additive effect of the weight ratio BW/75 on central volume, theta_BWV (L)")     # Hartinger 2023 Table 2: theta_BWV = 50.9 (RSE 38%); bootstrap median 45.9 (9.6-76.0)
 
     # ------------------------------------------------------------------
     # Interindividual variability. Hartinger 2023 Table 2 reports IIV as %CV
@@ -268,11 +268,11 @@ Hartinger_2023_vancomycin <- function() {
     # bracket, so the eGFR ratio acts only in patients with residual renal
     # function. 6.76 mL/min/1.73 m^2 is the cohort-median eGFR the ratio is
     # normalised to (Hartinger 2023 Table 1 and Table 2).
-    cl <- exp(lcl + etalcl) * ((1 + e_urine_vol_24h_cl) * (CRCL / 6.76))^resdiu
+    cl <- exp(lcl + etalcl) * ((1 + cov_urine_vol_24h_cl) * (CRCL / 6.76))^resdiu
 
     # Central volume: additive linear-in-weight-ratio term on the natural
     # scale, Hartinger 2023 Table 2 'V2i [L] = V2p + theta BWV x (BW/75)'.
-    vc <- (exp(lvc) + e_wt_vc * (WT / 75)) * exp(etalvc)
+    vc <- (exp(lvc) + cov_wt_vc * (WT / 75)) * exp(etalvc)
 
     # Intercompartmental clearance between the peritoneal cavity and the
     # central compartment, carrying both IIV and IOV.

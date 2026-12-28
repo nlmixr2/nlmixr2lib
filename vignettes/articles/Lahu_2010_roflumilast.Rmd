@@ -136,29 +136,29 @@ collects the same provenance for review.
 | `lq`        | log(20.3 L/h)   | Lahu 2010 Table I theta_5 (parent)  |
 | `lvp`       | log(201 L)      | Lahu 2010 Table I theta_6 (parent)  |
 | `lfdepot`   | log(1) FIXED    | Lahu 2010 Methods page 591 (F1 non-identifiable) |
-| `e_fed_tlag`        | -0.308          | Lahu 2010 Table I theta_9 (parent)  |
-| `e_fed_ka`          | -0.699          | Lahu 2010 Table I theta_11 (parent) |
-| `e_sex_m_cl`        |  0.191          | Lahu 2010 Table I theta_13 (parent) |
-| `e_smoke_cl`        |  0.307          | Lahu 2010 Table I theta_15 (parent) |
-| `e_race_black_cl`   | -0.140          | Lahu 2010 Table I theta_20 (parent) |
-| `e_race_hisp_cl`    | -0.297          | Lahu 2010 Table I theta_21 (parent) |
-| `e_copd_cl`         | -0.394          | Lahu 2010 Table I theta_22 (parent) |
-| `e_copd_vc`         |  1.84           | Lahu 2010 Table I theta_25 (parent) |
+| `cov_fed_tlag`        | -0.308          | Lahu 2010 Table I theta_9 (parent)  |
+| `cov_fed_ka`          | -0.699          | Lahu 2010 Table I theta_11 (parent) |
+| `cov_sex_m_cl`        |  0.191          | Lahu 2010 Table I theta_13 (parent) |
+| `cov_smoke_cl`        |  0.307          | Lahu 2010 Table I theta_15 (parent) |
+| `cov_race_black_cl`   | -0.140          | Lahu 2010 Table I theta_20 (parent) |
+| `cov_race_hisp_cl`    | -0.297          | Lahu 2010 Table I theta_21 (parent) |
+| `cov_copd_cl`         | -0.394          | Lahu 2010 Table I theta_22 (parent) |
+| `cov_copd_vc`         |  1.84           | Lahu 2010 Table I theta_25 (parent) |
 | `ltlag_noxide`      | log(0.156 h)    | Lahu 2010 Table I theta_1 (N-oxide) |
 | `ld1_noxide`        | log(2.21 h)     | Lahu 2010 Table I theta_2 (N-oxide) |
 | `lcl_noxide`        | log(0.883 L/h)  | Lahu 2010 Table I theta_3 (N-oxide) |
 | `lvd_noxide`        | log(65.8 L)     | Lahu 2010 Table I theta_4 (N-oxide) |
-| `e_fed_d1_noxide`   |  2.36           | Lahu 2010 Table I theta_6 (N-oxide) |
-| `e_age_cl_noxide`   | -0.471          | Lahu 2010 Table I theta_7 (N-oxide) |
-| `e_sex_m_cl_noxide` |  0.467          | Lahu 2010 Table I theta_8 (N-oxide) |
-| `e_smoke_cl_noxide` |  0.235          | Lahu 2010 Table I theta_10 (N-oxide) |
-| `e_wt_vd_noxide`    |  1.00           | Lahu 2010 Table I theta_12 (N-oxide) |
-| `e_age_frel`        | -0.269          | Lahu 2010 Table I theta_13 (N-oxide) |
-| `e_sex_m_frel`      |  0.231          | Lahu 2010 Table I theta_14 (N-oxide) |
-| `e_race_black_frel` |  0.431          | Lahu 2010 Table I theta_21 (N-oxide) |
-| `e_race_hisp_frel`  |  0.267          | Lahu 2010 Table I theta_22 (N-oxide) |
-| `e_copd_cl_noxide`  | -0.0785         | Lahu 2010 Table I theta_25 (N-oxide) |
-| `e_copd_vd_noxide`  | -0.214          | Lahu 2010 Table I theta_26 (N-oxide) |
+| `cov_fed_d1_noxide`   |  2.36           | Lahu 2010 Table I theta_6 (N-oxide) |
+| `cov_age_cl_noxide`   | -0.471          | Lahu 2010 Table I theta_7 (N-oxide) |
+| `cov_sex_m_cl_noxide` |  0.467          | Lahu 2010 Table I theta_8 (N-oxide) |
+| `cov_smoke_cl_noxide` |  0.235          | Lahu 2010 Table I theta_10 (N-oxide) |
+| `cov_wt_vd_noxide`    |  1.00           | Lahu 2010 Table I theta_12 (N-oxide) |
+| `cov_age_frel`        | -0.269          | Lahu 2010 Table I theta_13 (N-oxide) |
+| `cov_sex_m_frel`      |  0.231          | Lahu 2010 Table I theta_14 (N-oxide) |
+| `cov_race_black_frel` |  0.431          | Lahu 2010 Table I theta_21 (N-oxide) |
+| `cov_race_hisp_frel`  |  0.267          | Lahu 2010 Table I theta_22 (N-oxide) |
+| `cov_copd_cl_noxide`  | -0.0785         | Lahu 2010 Table I theta_25 (N-oxide) |
+| `cov_copd_vd_noxide`  | -0.214          | Lahu 2010 Table I theta_26 (N-oxide) |
 | IIV omega^2(tlag) (parent)         | 1.73            | Lahu 2010 Table I |
 | IIV omega^2(ka) (parent)           | 0.154           | Lahu 2010 Table I |
 | IIV omega^2(CL) (parent)           | 0.136           | Lahu 2010 Table I |
@@ -241,8 +241,8 @@ parameter values:
 section (printed pages 85-88) contains goodness-of-fit figures and
 narrative only -- there is no COPD parameter table. Its narrative is
 consistent with the shipped values (parent CL "reduced by 39.4
-percent" against `e_copd_cl` = -0.394; central volume "increased by
-nearly two-fold" against `e_copd_vc` = 1.84; N-oxide volume
+percent" against `cov_copd_cl` = -0.394; central volume "increased by
+nearly two-fold" against `cov_copd_vc` = 1.84; N-oxide volume
 "decreased by 21 percent" against -0.214; N-oxide clearance
 "decreased by ... 8 percent" against -0.0785) but supplies no
 independent digits or SEs. The shipped COPD block therefore remains

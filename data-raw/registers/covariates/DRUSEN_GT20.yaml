@@ -30,7 +30,7 @@ notes: Follows the count-covariate policy ("count covariate -> decomposed binary
   reports the integer count, derive `DRUSEN_GT20 = as.integer(count > 20)` and record
   the raw column as a source alias. If a future paper uses a different split (e.g.
   > 10 or > 30) or a different size threshold, register a sibling canonical rather
-  than overloading this name. The covariate-effect parameter form is `e_drusen_<param>`.
+  than overloading this name. The covariate-effect parameter form is `cov_drusen_<param>`.
 gloss: canonical for baseline drusen burden binarised at 20 intermediate or large
   drusen groups
 section: 'Ophthalmology: geographic atrophy lesion characteristics'

@@ -113,8 +113,8 @@ Wang_2025_cinacalcet_ca_mbma <- function() {
     # Vitamin-D-use covariate on Emax (Wang 2025 Table 1 'theta (VD) on
     # Emax'): linear additive slope, centered at the 66% median arm
     # proportion.
-    #   TVEM = emax + (CONMED_VITAMIN_D_PCT - 66) * e_conmed_vitamin_d_pct_emax
-    e_conmed_vitamin_d_pct_emax <- -0.00588
+    #   TVEM = emax + (CONMED_VITAMIN_D_PCT - 66) * cov_conmed_vitamin_d_pct_emax
+    cov_conmed_vitamin_d_pct_emax <- -0.00588
     label("Linear slope of calcium Emax on the arm percentage using vitamin D compounds, centered at 66 percent (mg/dL/%)")
     # Wang 2025 Table 1: theta(VD) on Emax = -0.00588 (RSE 20.7%); bootstrap median -0.00586 (-0.00826, -0.00274)
 
@@ -158,7 +158,7 @@ Wang_2025_cinacalcet_ca_mbma <- function() {
     # exponential study-level random effect multiplies (Wang 2025
     # Supplementary Method 5: TVEM = THETA(1) + (VitaminD-66)*THETA(3);
     # EM = TVEM * exp(ETA(1))).
-    emaxArm <- (emax + (CONMED_VITAMIN_D_PCT - 66) * e_conmed_vitamin_d_pct_emax) *
+    emaxArm <- (emax + (CONMED_VITAMIN_D_PCT - 66) * cov_conmed_vitamin_d_pct_emax) *
       exp(eta_study_emax)
 
     # First-order onset rate (no random effect in the calcium model).

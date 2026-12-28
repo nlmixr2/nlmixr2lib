@@ -62,10 +62,10 @@ Suda_2008_theophylline <- function() {
     lcl <- log(0.0201); label("Apparent oral clearance CL/F at reference 1 kg on TA formulation (L/h)")  # Suda 2008 final model, page 638
 
     # Allometric exponent on WT - Suda 2008 final model.
-    e_wt_cl <- fixed(1.08); label("Allometric exponent of (WT/1 kg) on CL/F (unitless)")  # Suda 2008 final model, page 638; reported as the u_2 exponent in Table 3 row 'u_1 * (BW/1000)^u_2'
+    cov_wt_cl <- fixed(1.08); label("Allometric exponent of (WT/1 kg) on CL/F (unitless)")  # Suda 2008 final model, page 638; reported as the u_2 exponent in Table 3 row 'u_1 * (BW/1000)^u_2'
 
     # Formulation effect on CL/F - Suda 2008 final model.
-    e_form_apnecut_cl <- fixed(-0.282); label("Multiplicative shift on CL/F for APC formulation vs TA reference (unitless)")  # Suda 2008 final model, page 638; reported as the u_3 coefficient in Table 3 row 'Final model ... * (1 + u_3 * AP)'
+    cov_form_apnecut_cl <- fixed(-0.282); label("Multiplicative shift on CL/F for APC formulation vs TA reference (unitless)")  # Suda 2008 final model, page 638; reported as the u_3 coefficient in Table 3 row 'Final model ... * (1 + u_3 * AP)'
 
     # Structural parameters NOT estimated by Suda 2008. The published model is a steady-state
     # regression of dose rate against trough concentration (Methods Section 5, page 637:
@@ -94,7 +94,7 @@ Suda_2008_theophylline <- function() {
     # Individual oral clearance with allometric WT scaling and Apnecut-vs-TA formulation shift.
     # Suda 2008 final model: CL/F = 0.0201 * (BW(g)/1000)^1.08 * (1 - 0.282 * AP), reproduced
     # in nlmixr2lib's (WT(kg)/1)^exponent form because (BW(g)/1000) numerically equals WT(kg).
-    cl <- exp(lcl + etalcl) * (WT / 1)^e_wt_cl * (1 + e_form_apnecut_cl * FORM_THEO_APNECUT)
+    cl <- exp(lcl + etalcl) * (WT / 1)^cov_wt_cl * (1 + cov_form_apnecut_cl * FORM_THEO_APNECUT)
 
     # Apparent central volume scales with body weight allometrically (literature default
     # exponent 1 for theophylline distribution in neonates); ka is body-size-independent.

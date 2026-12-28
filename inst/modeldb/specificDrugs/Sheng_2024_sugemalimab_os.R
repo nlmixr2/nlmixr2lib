@@ -122,9 +122,9 @@ Sheng_2024_sugemalimab_os <- function() {
     # days for the same OS outcome.
     lt_median <- 6.38; label("Intercept: log median OS at all covariates zero (day)") # Table 3 study-specific: Intercept = 6.38, SE 0.140
 
-    e_ttg_sld_tmed <- 0.0318; label("Effect of time to tumor growth on log median OS (1/week)") # Table 3 study-specific: Time-to-tumor growth (week) = 0.0318, SE 0.00326
-    e_metastatic_site_count_tmed <- -0.112; label("Effect of the number of metastatic sites on log median OS, per site (unitless)") # Table 3 study-specific: Number of metastatic sites = -0.112, SE 0.0263
-    e_nlr_tmed <- -0.0680; label("Effect of the neutrophil-to-lymphocyte ratio on log median OS, per unit ratio (unitless)") # Table 3 study-specific: Neutrophil-to-lymphocyte ratio = -0.0680, SE 0.0167
+    cov_ttg_sld_tmed <- 0.0318; label("Effect of time to tumor growth on log median OS (1/week)") # Table 3 study-specific: Time-to-tumor growth (week) = 0.0318, SE 0.00326
+    cov_metastatic_site_count_tmed <- -0.112; label("Effect of the number of metastatic sites on log median OS, per site (unitless)") # Table 3 study-specific: Number of metastatic sites = -0.112, SE 0.0263
+    cov_nlr_tmed <- -0.0680; label("Effect of the neutrophil-to-lymphocyte ratio on log median OS, per unit ratio (unitless)") # Table 3 study-specific: Neutrophil-to-lymphocyte ratio = -0.0680, SE 0.0167
 
     # survreg estimates the log of the scale; the Table 3 footnote defines the
     # scale as the standard deviation of log(OS): exp(-0.141) = 0.868.
@@ -134,9 +134,9 @@ Sheng_2024_sugemalimab_os <- function() {
     # Log-normal accelerated-failure-time model: log(T) = mu_logt + sigma * eps,
     # eps ~ N(0, 1), so exp(mu_logt) is the median survival time (days).
     mu_logt <- lt_median +
-      e_ttg_sld_tmed * TTG_SLD +
-      e_metastatic_site_count_tmed * METASTATIC_SITE_COUNT +
-      e_nlr_tmed * NLR
+      cov_ttg_sld_tmed * TTG_SLD +
+      cov_metastatic_site_count_tmed * METASTATIC_SITE_COUNT +
+      cov_nlr_tmed * NLR
     sd_log_time <- exp(lsd_log_time)
 
     tmed <- exp(mu_logt)

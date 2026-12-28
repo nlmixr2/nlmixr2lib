@@ -108,15 +108,15 @@ Khatri_2019_risankizumab <- function() {
     logitfdepot <- 2.09; label("Logit of absolute SC bioavailability, phase 3 drug supply (unitless)") # Khatri 2019 Table 5 footnote d
 
     # Power covariate exponents (Khatri 2019 Table 5).
-    e_wt_cl <- 0.935; label("Power exponent of body weight on CL (unitless)") # Khatri 2019 Table 5
-    e_wt_vc <- 1.18; label("Power exponent of body weight on Vc (unitless)") # Khatri 2019 Table 5
-    e_wt_vp <- 0.360; label("Power exponent of body weight on Vp (unitless)") # Khatri 2019 Table 5
-    e_alb_cl <- -0.717; label("Power exponent of serum albumin on CL (unitless)") # Khatri 2019 Table 5
-    e_creat_cl <- -0.242; label("Power exponent of serum creatinine on CL (unitless)") # Khatri 2019 Table 5
-    e_crp_cl <- 0.044; label("Power exponent of hs-CRP on CL (unitless)") # Khatri 2019 Table 5
+    cov_wt_cl <- 0.935; label("Power exponent of body weight on CL (unitless)") # Khatri 2019 Table 5
+    cov_wt_vc <- 1.18; label("Power exponent of body weight on Vc (unitless)") # Khatri 2019 Table 5
+    cov_wt_vp <- 0.360; label("Power exponent of body weight on Vp (unitless)") # Khatri 2019 Table 5
+    cov_alb_cl <- -0.717; label("Power exponent of serum albumin on CL (unitless)") # Khatri 2019 Table 5
+    cov_creat_cl <- -0.242; label("Power exponent of serum creatinine on CL (unitless)") # Khatri 2019 Table 5
+    cov_crp_cl <- 0.044; label("Power exponent of hs-CRP on CL (unitless)") # Khatri 2019 Table 5
 
     # ADA titer threshold effect on CL (threshold 128).
-    e_ada_cl <- 0.431; label("Proportional increase in CL for ADA titer >= 128 (fraction)") # Khatri 2019 Table 5
+    cov_ada_cl <- 0.431; label("Proportional increase in CL for ADA titer >= 128 (fraction)") # Khatri 2019 Table 5
 
     # IIV variances (exponential error model) from Khatri 2019 Table 5. The
     # CL-Vc row is labelled '% correlation' but its value (0.031, bootstrap CI
@@ -131,16 +131,16 @@ Khatri_2019_risankizumab <- function() {
   })
   model({
     # ADA threshold effect (Suleiman 2019 Eq. 8, Titer_threshold = 128).
-    ada_eff <- 1 + e_ada_cl * (ADA_TITER >= 128)
+    ada_eff <- 1 + cov_ada_cl * (ADA_TITER >= 128)
 
     cl <- exp(lcl + etalcl) *
-      (WT / 70)^e_wt_cl *
-      (ALB / 44)^e_alb_cl *
-      (CREAT / 76)^e_creat_cl *
-      (CRP / 2.8)^e_crp_cl *
+      (WT / 70)^cov_wt_cl *
+      (ALB / 44)^cov_alb_cl *
+      (CREAT / 76)^cov_creat_cl *
+      (CRP / 2.8)^cov_crp_cl *
       ada_eff
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    vp <- exp(lvp) * (WT / 70)^e_wt_vp
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vp
     q <- exp(lq)
     ka <- exp(lka + etalka)
 

@@ -73,8 +73,8 @@ Pfister_2003_efavirenz_virological_failure <- function() {
     # errors, baseline hazard or equation is printed; the hazard ratios are
     # quoted in prose and the covariate scale is the maintainers' reading
     # (see vignette Errata).
-    e_prior_nnrti_haz <- log(8); label("Log hazard ratio, NNRTI-experienced vs NNRTI-naive at the mean CL/F (unitless)") # Results p. 133: 'the hazard of virological failure was eightfold greater for subjects exposed to NNRTIs than for subjects unexposed'
-    e_cli_haz <- log(2.65); label("Log hazard ratio per 100% of the mean CL/F, NNRTI-naive patients (unitless)") # Results p. 133: 'In patients not previously exposed to NNRTIs ... 2.65-fold greater per 100% increase in CL/F (P < 0.0003)'
+    cov_prior_nnrti_haz <- log(8); label("Log hazard ratio, NNRTI-experienced vs NNRTI-naive at the mean CL/F (unitless)") # Results p. 133: 'the hazard of virological failure was eightfold greater for subjects exposed to NNRTIs than for subjects unexposed'
+    cov_cli_haz <- log(2.65); label("Log hazard ratio per 100% of the mean CL/F, NNRTI-naive patients (unitless)") # Results p. 133: 'In patients not previously exposed to NNRTIs ... 2.65-fold greater per 100% increase in CL/F (P < 0.0003)'
   })
 
   model({
@@ -85,8 +85,8 @@ Pfister_2003_efavirenz_virological_failure <- function() {
     isNnrtiNaive <- 1 - PRIOR_NNRTI
     cli_rel <- CLI / 10.8
 
-    lhr <- e_prior_nnrti_haz * PRIOR_NNRTI +
-      e_cli_haz * isNnrtiNaive * (cli_rel - 1)
+    lhr <- cov_prior_nnrti_haz * PRIOR_NNRTI +
+      cov_cli_haz * isNnrtiNaive * (cli_rel - 1)
 
     hr <- exp(lhr)
   })

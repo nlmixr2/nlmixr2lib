@@ -135,13 +135,13 @@ Abe_2009_linezolid <- function() {
     lfdepot <- fixed(log(1))
     label("Oral bioavailability (fraction)") # Results: 'Bioavailability was fixed at 1 in the structural model'
 
-    e_wt_cl <- 1.91
+    cov_wt_cl <- 1.91
     label("Power exponent of body weight on the weight-dependent CL component (unitless)") # Table III 'theta3' = 1.91 (95% CI 1.302-2.849)
 
-    e_wt_vc <- 0.903
+    cov_wt_vc <- 0.903
     label("Power exponent of body weight on V (unitless)") # Table III 'theta5' = 0.903 (95% CI 0.805-1.021)
 
-    e_age_cl <- 0.0788
+    cov_age_cl <- 0.0788
     label("Slope of the additive age component of CL on (110 - age) (L/h/year)") # Table III 'theta4' = 0.0788 (95% CI 0.0621-0.0953)
 
     lage_hinge <- fixed(log(58))
@@ -162,8 +162,8 @@ Abe_2009_linezolid <- function() {
     # AGE >= 58 and theta1 * (WT/69.5)^theta3 + theta4 * 52 for AGE < 58;
     # max(AGE, age_hinge) writes both arms at once (110 - 58 = 52).
     age_hinge <- exp(lage_hinge)
-    cl <- (exp(lcl) * (WT / 69.5)^e_wt_cl + e_age_cl * (110 - max(AGE, age_hinge))) * exp(etalcl)
-    vc <- exp(lvc + etalvc) * (WT / 69.5)^e_wt_vc
+    cl <- (exp(lcl) * (WT / 69.5)^cov_wt_cl + cov_age_cl * (110 - max(AGE, age_hinge))) * exp(etalcl)
+    vc <- exp(lvc + etalvc) * (WT / 69.5)^cov_wt_vc
     ka <- exp(lka + etalka)
 
     kel <- cl / vc

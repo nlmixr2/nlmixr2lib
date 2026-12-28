@@ -100,7 +100,7 @@ Gupta_2020_brigatinib_ipfs <- function() {
     # 0.737-0.829)') and Table 2 (0.78).
     shape_loglogistic <- 1.47; label("Shape of the log-logistic baseline hazard (unitless)") # Supplementary Section S2, iPFS model $PARAM: SHAPE = 1.47
     scale_loglogistic <- 568; label("Scale of the log-logistic baseline hazard (day)") # Supplementary Section S2, iPFS model $PARAM: SCALE = 568
-    e_auc_haz <- -0.246; label("Log hazard ratio per doubling of the daily AUC relative to AUCREF (unitless)") # Supplementary Section S2, LHR_AUC = -0.246; Results hazard ratio 0.782
+    cov_auc_haz <- -0.246; label("Log hazard ratio per doubling of the daily AUC relative to AUCREF (unitless)") # Supplementary Section S2, LHR_AUC = -0.246; Results hazard ratio 0.782
 
     # The source likelihood is the survival / event density of a
     # time-to-event model; this residual exists only so rxode2 has an error
@@ -117,7 +117,7 @@ Gupta_2020_brigatinib_ipfs <- function() {
     # used here.
     aucref <- 16.877562
 
-    lhr <- e_auc_haz * log(AUC_BRIG_DAY / aucref) / log(2)
+    lhr <- cov_auc_haz * log(AUC_BRIG_DAY / aucref) / log(2)
 
     # Log-logistic baseline hazard as coded in Supplementary Sections S1 and
     # S2, including the 0.001-day offset that keeps the hazard finite at

@@ -47,7 +47,7 @@ deVriesSchultink_2018_anthracycline_troponinT <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (subject not on epirubicin)",
-      notes = "See CONMED_DOXORUBICIN. The two indicators are mutually exclusive in this cohort (exactly one is 1 per subject). The epirubicin-on-SLOPE multiplicative effect is 0.524 (de Vries Schultink 2018 Table 2, 'Proportional anthracycline-type effect on SLOPE', RSE 17.5%); the doxorubicin-driven SLOPE is the population reference. The text-worked example (paper p. 438) confirms: 100 mg doxorubicin raises troponin T from 3 to 5.6 ng/L (an increment of 2.6 ng/L driven by SLOPE * dose at t = 0), and an equivalent epirubicin dose raises troponin T from 3 to 4.3 ng/L (an increment of 1.3 ng/L = 0.524 * 2.6). The encoding here is SLOPE_i = SLOPE_pop * (1 + e_anth_slope * CONMED_EPIRUBICIN - e_anth_slope * CONMED_DOXORUBICIN) = SLOPE_pop * (CONMED_DOXORUBICIN + 0.524 * CONMED_EPIRUBICIN) when the two indicators are mutually exclusive.",
+      notes = "See CONMED_DOXORUBICIN. The two indicators are mutually exclusive in this cohort (exactly one is 1 per subject). The epirubicin-on-SLOPE multiplicative effect is 0.524 (de Vries Schultink 2018 Table 2, 'Proportional anthracycline-type effect on SLOPE', RSE 17.5%); the doxorubicin-driven SLOPE is the population reference. The text-worked example (paper p. 438) confirms: 100 mg doxorubicin raises troponin T from 3 to 5.6 ng/L (an increment of 2.6 ng/L driven by SLOPE * dose at t = 0), and an equivalent epirubicin dose raises troponin T from 3 to 4.3 ng/L (an increment of 1.3 ng/L = 0.524 * 2.6). The encoding here is SLOPE_i = SLOPE_pop * (1 + cov_anth_slope * CONMED_EPIRUBICIN - cov_anth_slope * CONMED_DOXORUBICIN) = SLOPE_pop * (CONMED_DOXORUBICIN + 0.524 * CONMED_EPIRUBICIN) when the two indicators are mutually exclusive.",
       source_name = "ANTH_TYPE (= 'epirubicin')"
     )
   )
@@ -87,14 +87,14 @@ deVriesSchultink_2018_anthracycline_troponinT <- function() {
     # Anthracycline-type covariate effect on SLOPE: encoded as the
     # epirubicin-vs-doxorubicin multiplicative ratio. Since the paper's
     # Table 2 reports 0.524 (i.e., epirubicin SLOPE is 0.524-fold of
-    # doxorubicin SLOPE), the covariate-effect parameter `e_epirubicin_slope`
+    # doxorubicin SLOPE), the covariate-effect parameter `cov_epirubicin_slope`
     # carries the absolute multiplier 0.524 directly. SLOPE_i is then
     # selected via the binary indicators with doxorubicin as reference:
-    #     slope_i = slope_pop * (CONMED_DOXORUBICIN + e_epirubicin_slope * CONMED_EPIRUBICIN)
+    #     slope_i = slope_pop * (CONMED_DOXORUBICIN + cov_epirubicin_slope * CONMED_EPIRUBICIN)
     # When CONMED_DOXORUBICIN = 1 (and CONMED_EPIRUBICIN = 0) the multiplier
     # is 1; when CONMED_EPIRUBICIN = 1 (and CONMED_DOXORUBICIN = 0) the
     # multiplier is 0.524.
-    e_epirubicin_slope <- 0.524; label("Epirubicin-vs-doxorubicin multiplicative ratio on SLOPE; doxorubicin is the reference (unitless)") # Table 2: anthracycline-type effect 0.524, RSE 17.5%
+    cov_epirubicin_slope <- 0.524; label("Epirubicin-vs-doxorubicin multiplicative ratio on SLOPE; doxorubicin is the reference (unitless)") # Table 2: anthracycline-type effect 0.524, RSE 17.5%
 
     # Inter-individual variability (Table 2; CV%). Paper reports
     # log-normal IIV on SLOPE (57.7% CV, shrinkage 31.0%) and TRP0
@@ -116,7 +116,7 @@ deVriesSchultink_2018_anthracycline_troponinT <- function() {
     trp0    <- exp(ltrp0 + etaltrp0)
     kel     <- exp(lkel)
     slope_i <- exp(lslope + etalslope) *
-                 (CONMED_DOXORUBICIN + e_epirubicin_slope * CONMED_EPIRUBICIN)
+                 (CONMED_DOXORUBICIN + cov_epirubicin_slope * CONMED_EPIRUBICIN)
 
     # K-PD virtual body amount compartment with first-order elimination
     # (de Vries Schultink 2018 p. 435, dAant/dt equation). The dose enters

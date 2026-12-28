@@ -67,7 +67,7 @@ Kim_2018_tacrolimus <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (CYP3A5 nonexpresser, *3/*3; 13 of 17 subjects in the Kim 2018 cohort)",
-      notes = "Time-fixed germline genotype. In the Kim 2018 healthy-volunteer cohort 4 of 17 (23.5%) subjects were expressers (Table 1). Used as a multiplicative power-form effect on tacrolimus apparent oral clearance: cl_tac = cl_typ * e_cyp3a5_cl^CYP3A5_EXPR with e_cyp3a5_cl = 1.48 in the integrated model (equation (2); Table 3). The CYP3A5 genotype was the only clinical / genetic covariate retained in the final model.",
+      notes = "Time-fixed germline genotype. In the Kim 2018 healthy-volunteer cohort 4 of 17 (23.5%) subjects were expressers (Table 1). Used as a multiplicative power-form effect on tacrolimus apparent oral clearance: cl_tac = cl_typ * cov_cyp3a5_cl^CYP3A5_EXPR with cov_cyp3a5_cl = 1.48 in the integrated model (equation (2); Table 3). The CYP3A5 genotype was the only clinical / genetic covariate retained in the final model.",
       source_name = "CYP3A5"
     )
   )
@@ -114,14 +114,14 @@ Kim_2018_tacrolimus <- function() {
     ltlag    <- log(0.59);    label("Tacrolimus absorption lag time (h)")                                 # Table 3 Lag time (integrated) = 0.59 h
 
     # CYP3A5 expresser effect on TAC CL/F (multiplicative power-of-indicator).
-    e_cyp3a5_cl <- 1.48;      label("CYP3A5 expresser multiplier on tacrolimus CL/F (unitless)")          # Table 3 CYP3A5 on CL/F (integrated) = 1.48; equation (2)
+    cov_cyp3a5_cl <- 1.48;      label("CYP3A5 expresser multiplier on tacrolimus CL/F (unitless)")          # Table 3 CYP3A5 on CL/F (integrated) = 1.48; equation (2)
     # TAC-MMF interaction: MPA concentration suppresses TAC CL/F via an
     # inverse-exponential relationship cl_tac = cl_typ / exp(slope * Cmpa).
     # Cmpa is in ug/mL (slope therefore has units mL/ug); verified against the
     # Discussion: a 5 ug/mL rise in MPA lowers CL/F by 13.7% (exp(-0.0294*5) =
     # 0.863). This is a structural drug-interaction parameter driven by the
     # model-internal MPA concentration, not a data covariate column.
-    e_cmpa_cl <- 0.0294;      label("Inverse-exponential interaction slope of MPA conc on TAC CL/F (mL/ug)") # Table 3 Interaction (integrated) = 0.0294; equation (2)
+    cov_cmpa_cl <- 0.0294;      label("Inverse-exponential interaction slope of MPA conc on TAC CL/F (mL/ug)") # Table 3 Interaction (integrated) = 0.0294; equation (2)
 
     # --- Mycophenolic acid (MPA) disposition: 2-compartment, first-order
     #     absorption. The dose is the administered MMF amount (mg); CL/F and
@@ -209,7 +209,7 @@ Kim_2018_tacrolimus <- function() {
 
     # Tacrolimus CL/F with the CYP3A5 effect and the inverse-exponential MPA
     # interaction (Kim 2018 equation (2)). kel from CL/F and V2/F.
-    cl      <- exp(lcl + etalcl) / exp(e_cmpa_cl * Cmpa) * e_cyp3a5_cl^CYP3A5_EXPR
+    cl      <- exp(lcl + etalcl) / exp(cov_cmpa_cl * Cmpa) * cov_cyp3a5_cl^CYP3A5_EXPR
     kel     <- cl / vc
 
     # ----------------------------------------------------------------------

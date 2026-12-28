@@ -187,10 +187,10 @@ Chigutsa_2020_abemaciclib <- function() {
     lclint_m2 <- log(254); label("Unbound hepatic intrinsic clearance of M2, 70 kg (L/h)") # Table 2: 'CLint of M2 in liver' = 254 L/h
     lclint_m20 <- log(431); label("Unbound hepatic intrinsic clearance of M20, 70 kg (L/h)") # Table 2: 'CLint of M20 in liver' = 431 L/h
     boxcox_ld1 <- 0.19; label("Box-Cox shape of the zero-order-duration random effect (unitless)") # Table 2: Box-Cox shape for zero-order duration ETAs = 0.19
-    e_ae_diarrhea_fa <- -0.417; label("Additive effect of diarrhea on logit(Fa) (unitless)") # Table 2: diarrhea effect on Fa = -0.417 (footnote d: logit scale)
-    e_form_c2_tlag <- 0.846; label("Fractional increase in lag time for the C2 capsule (unitless)") # Table 2: C2 formulation on absorption lag = 0.846 (footnote e)
-    e_form_c3_tlag <- 0.968; label("Fractional increase in lag time for the C3 capsule (unitless)") # Table 2: C3 formulation on absorption lag = 0.968 (footnote e)
-    e_form_c3_tmax_abs <- -0.513; label("Fractional change in ka,max for the C3 capsule (unitless)") # Table 2: formulation on ka,max = -0.513 (footnote f)
+    cov_ae_diarrhea_fa <- -0.417; label("Additive effect of diarrhea on logit(Fa) (unitless)") # Table 2: diarrhea effect on Fa = -0.417 (footnote d: logit scale)
+    cov_form_c2_tlag <- 0.846; label("Fractional increase in lag time for the C2 capsule (unitless)") # Table 2: C2 formulation on absorption lag = 0.846 (footnote e)
+    cov_form_c3_tlag <- 0.968; label("Fractional increase in lag time for the C3 capsule (unitless)") # Table 2: C3 formulation on absorption lag = 0.968 (footnote e)
+    cov_form_c3_tmax_abs <- -0.513; label("Fractional change in ka,max for the C3 capsule (unitless)") # Table 2: formulation on ka,max = -0.513 (footnote f)
     fu <- fixed(0.027); label("Fraction unbound of abemaciclib in plasma (unitless)") # control stream: FU = 0.027 (measured)
     bpr <- fixed(0.84); label("Blood-to-plasma concentration ratio of abemaciclib (unitless)") # control stream: EH uses FU/0.84
     fu_m2 <- fixed(0.107); label("Fraction unbound of M2 in plasma (unitless)") # control stream: FUMET2 = 0.107 (measured)
@@ -244,16 +244,16 @@ Chigutsa_2020_abemaciclib <- function() {
     qh <- 1.35 * 60 * (WT / 70)^0.75
 
     # ---- Absorption ----
-    fa <- expit(logitfa + etalogitfa + e_ae_diarrhea_fa * AE_DIARRHEA)
+    fa <- expit(logitfa + etalogitfa + cov_ae_diarrhea_fa * AE_DIARRHEA)
     fdepot <- expit(logitfdepot + etalogitfdepot)
-    tmax_abs <- exp(ltmax_abs + etaltmax_abs) * (1 + e_form_c3_tmax_abs * FORM_ABEMACICLIB_C3)
+    tmax_abs <- exp(ltmax_abs + etaltmax_abs) * (1 + cov_form_c3_tmax_abs * FORM_ABEMACICLIB_C3)
     kt_abs <- exp(lkt_abs + etalkt_abs)
     mtt <- exp(lmtt + etalmtt)
     ktr_abs <- (4 + 1) / mtt
     bc_d1 <- (exp(etald1)^boxcox_ld1 - 1) / boxcox_ld1
     d1 <- exp(ld1 + bc_d1)
-    tlag <- exp(ltlag + etaltlag) * (1 + e_form_c2_tlag * FORM_ABEMACICLIB_C2) *
-      (1 + e_form_c3_tlag * FORM_ABEMACICLIB_C3)
+    tlag <- exp(ltlag + etaltlag) * (1 + cov_form_c2_tlag * FORM_ABEMACICLIB_C2) *
+      (1 + cov_form_c3_tlag * FORM_ABEMACICLIB_C3)
     kgutex_m2 <- exp(lkgutex_m2 + etalkgutex_m2)
     kgutex_m20 <- exp(lkgutex_m20 + etalkgutex_m20)
 

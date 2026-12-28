@@ -12,8 +12,8 @@ description: 1 = subject is receiving at least one inotropic / vasoactive agent 
   / transporter DDI.
 reference_category: '0 (not on any inotrope). Effect form in Zhao 2014 is a direct
   multiplicative selection on CL: `F_inotrope = theta8 = 0.708` when `CONMED_INOTROPE
-  == 1` and 1 otherwise; encoded in nlmixr2 as `f_inotrope <- e_inotrope_cl ^ CONMED_INOTROPE`
-  with `e_inotrope_cl = 0.708`.'
+  == 1` and 1 otherwise; encoded in nlmixr2 as `f_inotrope <- cov_inotrope_cl ^ CONMED_INOTROPE`
+  with `cov_inotrope_cl = 0.708`.'
 source_aliases:
 - alias: VASO
   note: '`VASO` / `Vasopressors` -- used in `Romano_2023_nadroparin.R` (control-stream

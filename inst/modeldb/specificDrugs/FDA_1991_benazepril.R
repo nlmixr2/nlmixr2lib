@@ -95,7 +95,7 @@ FDA_1991_benazepril <- function() {
     lvc <- log(203); label("Apparent volume of distribution V/F (L)") # Table 8: V (theta2) = 203 +/- 69.9 L
 
     # Covariate effect -- review Table 7 (PDF p. 34): TVCL = theta1 + (AGE - 0.91) x theta6
-    e_age_cl <- 13.9; label("Additive increase in CL/F per year of age above 0.91 years (L/h/year)") # Table 8: Age on CL (theta6) = 13.9 +/- 4.79
+    cov_age_cl <- 13.9; label("Additive increase in CL/F per year of age above 0.91 years (L/h/year)") # Table 8: Age on CL (theta6) = 13.9 +/- 4.79
 
     # IIV -- review Table 8 (PDF p. 34)
     etalcl ~ 0.11 # Table 8: 'Variance on CL' = 0.11 +/- 0.05; text PDF p. 35: IIV 33.2% for CL = sqrt(0.11)
@@ -108,7 +108,7 @@ FDA_1991_benazepril <- function() {
   model({
     # Individual parameters (review Table 7, model 23)
     ka <- exp(lka)
-    cl <- (exp(lcl) + e_age_cl * (AGE - 0.91)) * exp(etalcl)
+    cl <- (exp(lcl) + cov_age_cl * (AGE - 0.91)) * exp(etalcl)
     vc <- exp(lvc)
 
     kel <- cl / vc

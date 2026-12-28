@@ -182,11 +182,11 @@ Guo_2022_ciprofloxacin <- function() {
     # Covariate effects. Allometric exponents were fixed a priori
     # (Methods 2.2.2); the eGFR slope is fractional per mL/min/1.73 m^2
     # (Equation 3).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)")     # Methods 2.2.2, power 0.75 on CL; Eq. 3
-    e_wt_q <- fixed(0.75); label("Allometric exponent of body weight on Q (unitless)")       # Methods 2.2.2, power 0.75 on intercompartmental CL; Eq. 5
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on V1 (unitless)")        # Methods 2.2.2, power 1 on volumes; Eq. 4
-    e_wt_vp <- fixed(1); label("Allometric exponent of body weight on V2 (unitless)")        # Methods 2.2.2, power 1 on volumes; Eq. 6
-    e_crcl_cl <- 0.008; label("Linear eGFR effect on CL (1/(mL/min/1.73 m^2))") # Table 2, eGFR on CL (linear) = 0.008 (12%); Eq. 3
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)")     # Methods 2.2.2, power 0.75 on CL; Eq. 3
+    cov_wt_q <- fixed(0.75); label("Allometric exponent of body weight on Q (unitless)")       # Methods 2.2.2, power 0.75 on intercompartmental CL; Eq. 5
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on V1 (unitless)")        # Methods 2.2.2, power 1 on volumes; Eq. 4
+    cov_wt_vp <- fixed(1); label("Allometric exponent of body weight on V2 (unitless)")        # Methods 2.2.2, power 1 on volumes; Eq. 6
+    cov_crcl_cl <- 0.008; label("Linear eGFR effect on CL (1/(mL/min/1.73 m^2))") # Table 2, eGFR on CL (linear) = 0.008 (12%); Eq. 3
 
     # IIV reported as CV%; exponential etas, omega^2 = log(1 + CV^2), the
     # inverse of the paper's own CV formula (Equation 2).
@@ -226,10 +226,10 @@ Guo_2022_ciprofloxacin <- function() {
       oc7 * etaiov_cl_7
 
     # Individual parameters (Equations 3-6).
-    cl <- exp(lcl + etalcl + iov_cl) * (WT / 70)^e_wt_cl * (1 + e_crcl_cl * (CRCL - 58.64))
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    q <- exp(lq) * (WT / 70)^e_wt_q
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vp
+    cl <- exp(lcl + etalcl + iov_cl) * (WT / 70)^cov_wt_cl * (1 + cov_crcl_cl * (CRCL - 58.64))
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    q <- exp(lq) * (WT / 70)^cov_wt_q
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vp
 
     kel <- cl / vc
     k12 <- q / vc

@@ -91,7 +91,7 @@ Urien_2005_capecitabine <- function() {
     # multiplicative power.
     lcl <- log(218)
     label("Capecitabine non-transformation apparent clearance CL10/F at TBILI = 8.8 umol/L (L/h)")  # Urien 2005 Table II: TV.CL10 mean 218 L/h; covariate equation page 826: CL10 = 218 * (BILT/8.8)^+0.32
-    e_tbili_cl <- 0.32
+    cov_tbili_cl <- 0.32
     label("Power exponent of (TBILI/8.8) on capecitabine non-transformation CL10/F (unitless)")  # Urien 2005 Table II: BILT effect on CL10 mean +0.32 (median +0.24; 95% CI +0.10 to +0.44); page 826 equation
 
     # Capecitabine -> 5'-DFCR formation apparent clearance CL12/F. ISV
@@ -125,7 +125,7 @@ Urien_2005_capecitabine <- function() {
     # the discrepancy.
     lk_5fu_form <- log(5.30)
     label("5'-DFUR -> 5-FU first-order rate constant K34 at TBILI = 8.8 umol/L (1/h)")  # Urien 2005 Table II: K34 mean 5.30 1/h (page 826 covariate equation reports 5.70 -- see vignette Errata)
-    e_tbili_k_5fu_form <- -0.36
+    cov_tbili_k_5fu_form <- -0.36
     label("Power exponent of (TBILI/8.8) on K34 (unitless)")  # Urien 2005 Table II: BILT effect on K34 mean -0.36 (median -0.42; 95% CI -0.68 to -0.20); page 826 equation
 
     lkel_5fu <- log(66)
@@ -164,7 +164,7 @@ Urien_2005_capecitabine <- function() {
     ka       <- exp(lka)
     tlag     <- exp(ltlag + etaltlag)
     vc       <- exp(lvc + etalvc)
-    cl       <- exp(lcl + etalcl) * (TBILI / 8.8)^e_tbili_cl
+    cl       <- exp(lcl + etalcl) * (TBILI / 8.8)^cov_tbili_cl
     cl_dfcr  <- exp(lcl_dfcr)
 
     # 2. Metabolite apparent volumes (FIXED to 1 L in the source).
@@ -176,7 +176,7 @@ Urien_2005_capecitabine <- function() {
     # scaling on K34 (page 826 equation).
     k_dfur_form <- exp(lk_dfur_form + etalk_dfur_form)
     k_5fu_form  <- exp(lk_5fu_form  + etalk_5fu_form) *
-                     (TBILI / 8.8)^e_tbili_k_5fu_form
+                     (TBILI / 8.8)^cov_tbili_k_5fu_form
     kel_5fu     <- exp(lkel_5fu + etalkel_5fu)
 
     # 4. Capecitabine micro-constants. Total apparent capecitabine

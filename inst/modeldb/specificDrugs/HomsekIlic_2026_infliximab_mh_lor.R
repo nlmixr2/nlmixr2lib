@@ -78,8 +78,8 @@ HomsekIlic_2026_infliximab_mh_lor <- function() {
 
     # ---- Landmark logistic model of mucosal healing (Table 6) ----
     logit_ref <- 4.65; label("Logit of the probability of mucosal healing at CL = 0 without loss of response (unitless)") # Digitised from Figure 2e, category 0 curve; intercept not printed
-    e_cl_logit <- -6.50; label("Log-odds of mucosal healing per 1 L/day increase in individual infliximab clearance (unitless)") # Digitised from Figure 2e, slope shared by the two category curves; not printed
-    e_loss_of_response_logit <- -2.61; label("Log-odds shift for primary or secondary loss of response (unitless)") # Digitised from Figure 2e, category 1 vs 0; Table 6 p = 8.19e-13
+    cov_cl_logit <- -6.50; label("Log-odds of mucosal healing per 1 L/day increase in individual infliximab clearance (unitless)") # Digitised from Figure 2e, slope shared by the two category curves; not printed
+    cov_loss_of_response_logit <- -2.61; label("Log-odds shift for primary or secondary loss of response (unitless)") # Digitised from Figure 2e, category 1 vs 0; Table 6 p = 8.19e-13
 
     # The source maximises a Bernoulli likelihood on a 0/1 outcome; this
     # placeholder residual only lets nlmixr2 accept the model for simulation.
@@ -104,7 +104,7 @@ HomsekIlic_2026_infliximab_mh_lor <- function() {
     Cc ~ prop(propSd)
 
     # Individual (post hoc) clearance in L/day enters the logit linearly.
-    logit_mh <- logit_ref + e_cl_logit * cl + e_loss_of_response_logit * LOSS_OF_RESPONSE
+    logit_mh <- logit_ref + cov_cl_logit * cl + cov_loss_of_response_logit * LOSS_OF_RESPONSE
     prob_endorem <- expit(logit_mh)
     prob_endorem ~ add(addSd_prob_endorem)
   })

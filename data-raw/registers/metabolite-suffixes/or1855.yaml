@@ -7,7 +7,7 @@ role: OR-1855, the pharmacologically inactive proximate metabolite of levosimend
   makes from it. Unlike the parent, whose elimination half-life is about 1 hour, OR-1855
   is produced slowly and cleared slowly, with a half-life of 70-80 hours. Carries
   `central_or1855`, the `Cc_or1855` observation, the `kel_or1855` elimination rate
-  constant, the `kicv_or1855` back-conversion rate constant, the `e_wt_kel_or1855`
+  constant, the `kicv_or1855` back-conversion rate constant, the `cov_wt_kel_or1855`
   covariate exponent and the `expSd_or1855` residual.
 source_aliases:
 - alias: M1

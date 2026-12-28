@@ -72,14 +72,14 @@ and collected below for review.
 |----------------------|-------|-----------------|
 | `lcl` | `log(5.57)` | Table 2 (p. 1292): Clearance (Cl) = 5.57 L/hr/70 kg (RSE 4.24%, 95% CI 5.11-6.03) |
 | `lvc` | `log(44.1)` | Table 2 (p. 1292): Volume of distribution (Vd) = 44.1 L/70 kg (RSE 6.53%, 95% CI 38.5-49.7) |
-| `e_wt_cl` | `fixed(0.75)` | Methods, Covariate Analysis (p. 1290) and Equation 4: allometric exponent fixed to 0.75 for clearance |
-| `e_wt_vc` | `fixed(1)` | Methods, Covariate Analysis (p. 1290): allometric exponent fixed to 1 for Vd |
+| `cov_wt_cl` | `fixed(0.75)` | Methods, Covariate Analysis (p. 1290) and Equation 4: allometric exponent fixed to 0.75 for clearance |
+| `cov_wt_vc` | `fixed(1)` | Methods, Covariate Analysis (p. 1290): allometric exponent fixed to 1 for Vd |
 | `etalcl` | `0.07` | Table 2 (p. 1292): BSV (omega) variance on Cl = 0.07 (RSE 35.5%, CV 26.9%, 95% CI 0.02-0.12); Equation 1 (p. 1290) |
 | `etalvc` | `0.16` | Table 2 (p. 1292): BSV (omega) variance on Vd = 0.16 (RSE 47.5%, CV 39.9%, 95% CI 0.01-0.31); Equation 1 (p. 1290) |
 | `propSd` | `0.2828` | Table 2 (p. 1292): RUV proportional variance = 0.08 (RSE 18.2%, %CV column 0.29) -> SD = sqrt(0.08) = 0.2828; Equation 2 (p. 1290) |
 | `addSd` | `3.507` | Table 2 (p. 1292): RUV additive variance = 12.3 (mg/L)^2 (RSE 30.8%, %CV column 351 = 100*sqrt(12.3)) -> SD = sqrt(12.3) = 3.507 mg/L; Equation 2 (p. 1290) |
-| `cl` equation | `exp(lcl + etalcl) * (WT / 70)^e_wt_cl` | Equations 1 and 4 (p. 1290) |
-| `vc` equation | `exp(lvc + etalvc) * (WT / 70)^e_wt_vc` | Equation 1 and Covariate Analysis prose (p. 1290) |
+| `cl` equation | `exp(lcl + etalcl) * (WT / 70)^cov_wt_cl` | Equations 1 and 4 (p. 1290) |
+| `vc` equation | `exp(lvc + etalvc) * (WT / 70)^cov_wt_vc` | Equation 1 and Covariate Analysis prose (p. 1290) |
 | `d/dt(central)` | `-kel * central` | Methods, Pharmacokinetic Analysis (p. 1290): one-compartment model with first-order elimination and 60-min IV infusion |
 | `Cc` and error | `central / vc`, `add(addSd) + prop(propSd)` | Equation 2 (p. 1290): combined proportional + additive residual error on serum concentration |
 

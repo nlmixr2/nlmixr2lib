@@ -82,7 +82,7 @@ collects each equation / parameter and its source location for review.
 | `lmat` (MAT)                | 1.3 h             | Table 2, "MAT" row, Final model column |
 | `q_liver` (Q_hep, fixed)       | 80 L/h            | Table 2, "Q (Hepatic blood flow, fixed)" row |
 | `lfdepot` (F_doc)           | 0.19              | Table 2, "F1" row, Final model column |
-| `e_rtv_fdepot`              | log(0.39/0.19)    | Table 2, "F_RTV" row paired with F1 |
+| `cov_rtv_fdepot`              | log(0.39/0.19)    | Table 2, "F_RTV" row paired with F1 |
 | `lki` (Ki)                  | 0.028 ug/mL       | Table 2, "K i" row, Final model column |
 | `lcl_rtv` (CL/F RTV)        | 10.5 L/h FIXED    | Kappelhoff 2005 Table 2 (Koolen 2010 ref [8]) |
 | `lvc_rtv` (V/F RTV)         | 96.6 L FIXED      | Kappelhoff 2005 Table 2 (Koolen 2010 ref [8]) |

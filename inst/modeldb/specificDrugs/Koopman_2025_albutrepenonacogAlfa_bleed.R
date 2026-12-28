@@ -109,8 +109,8 @@ Koopman_2025_albutrepenonacogAlfa_bleed <- function() {
     lvc <- log(60.0);  label("Central volume of distribution at the 70 kg reference (dL)") # Table 2: V1 = 60.0 dL (RSE 3%)
     lq  <- log(0.354); label("Intercompartmental clearance (dL/h)")                        # Table 2: Q = 0.354 dL/h (RSE 19%)
     lvp <- log(33.3);  label("Peripheral volume of distribution at the 70 kg reference (dL)") # Table 2: V2 = 33.3 dL (RSE 12%)
-    e_wt_cl    <- 0.588; label("Power exponent of (WT / 70) on CL (unitless)")             # Table 2: WT exponent on CL = 0.588 (RSE 5%)
-    e_wt_vc_vp <- 0.780; label("Shared power exponent of (WT / 70) on V1 and V2 (unitless)") # Table 2: WT exponent on V1 (and V2) = 0.780 (RSE 4%)
+    cov_wt_cl    <- 0.588; label("Power exponent of (WT / 70) on CL (unitless)")             # Table 2: WT exponent on CL = 0.588 (RSE 5%)
+    cov_wt_vc_vp <- 0.780; label("Shared power exponent of (WT / 70) on V1 and V2 (unitless)") # Table 2: WT exponent on V1 (and V2) = 0.780 (RSE 4%)
 
     etalcl + etalvc + etalvp ~ c(
       0.034011,
@@ -141,10 +141,10 @@ Koopman_2025_albutrepenonacogAlfa_bleed <- function() {
   model({
     # --- embedded PopPK -------------------------------------------------
     ws <- WT / 70
-    cl <- exp(lcl + etalcl) * ws^e_wt_cl
-    vc <- exp(lvc + etalvc) * ws^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * ws^cov_wt_cl
+    vc <- exp(lvc + etalvc) * ws^cov_wt_vc_vp
     q  <- exp(lq)
-    vp <- exp(lvp + etalvp) * ws^e_wt_vc_vp
+    vp <- exp(lvp + etalvp) * ws^cov_wt_vc_vp
 
     kel <- cl / vc
     k12 <- q / vc

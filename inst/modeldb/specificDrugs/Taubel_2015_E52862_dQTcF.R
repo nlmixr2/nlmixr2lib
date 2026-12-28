@@ -113,9 +113,9 @@ Taubel_2015_E52862_dQTcF <- function() {
 
     # Taubel 2015 Table 7 'QTcF prediction of change from pre-dose':
     # 6 h -8.1 ms (95% CI -10.4 to -5.9); 8 h -7.2 ms (95% CI -9.4 to -5.0).
-    e_ntime6_e0 <- -8.1
+    cov_ntime6_e0 <- -8.1
     label("Time effect at 6 h relative to pre-dose, 1 h after lunch (ms)")
-    e_ntime8_e0 <- -7.2
+    cov_ntime8_e0 <- -7.2
     label("Time effect at 8 h relative to pre-dose, 3 h after lunch (ms)")
 
     # Random intercept and random slope per subject (model 2) are not
@@ -128,7 +128,7 @@ Taubel_2015_E52862_dQTcF <- function() {
   model({
     nt6 <- (NTIME >= 5) * (NTIME < 7)
     nt8 <- (NTIME >= 7) * (NTIME < 10)
-    ntime_effect <- e_ntime6_e0 * nt6 + e_ntime8_e0 * nt8
+    ntime_effect <- cov_ntime6_e0 * nt6 + cov_ntime8_e0 * nt8
 
     # Change from the pre-dose nominal time: the pre-dose time effect is
     # the reference and the pre-dose concentration is 0, so both cancel.

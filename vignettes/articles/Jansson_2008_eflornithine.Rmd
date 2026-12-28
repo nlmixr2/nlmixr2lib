@@ -49,8 +49,8 @@ The per-parameter origin is recorded as an in-file comment next to each `ini()` 
 | `lkt_abs_d`   | log(41.42) mg | Kt_D = 784 umol/kg | Table 3 |
 | `lfdepot_l`   | log(0.41) | F_L (750-2000 mg/kg) = 41% | Table 3 |
 | `lfdepot_d`   | log(0.623) | F_D (750-2000 mg/kg) = 62.3% | Table 3 |
-| `e_dose_high_efl_fdepot_l` | 0.1463 | F_L (3000) = 47% (+14.6% vs reference) | Table 3 + Results |
-| `e_dose_high_efl_fdepot_d` | 0.3275 | F_D (3000) = 82.7% (+32.8% vs reference) | Table 3 + Results |
+| `cov_dose_high_efl_fdepot_l` | 0.1463 | F_L (3000) = 47% (+14.6% vs reference) | Table 3 + Results |
+| `cov_dose_high_efl_fdepot_d` | 0.3275 | F_D (3000) = 82.7% (+32.8% vs reference) | Table 3 + Results |
 | `etalcl_l`    | 0.02196 | IIV CL_L = 14.9% CV | Table 2 |
 | `etalcl_d`    | 0.03259 | IIV CL_D = 18.2% CV | Table 2 |
 | `etalmtt`     | 0.1349  | IIV MTT = 38% CV (shared) | Table 3 |

@@ -88,12 +88,12 @@ Mistry_2025_mANK101_mouse <- function() {
     # alum-anchored mANK-101 (FORM_MIL12ABP_ALUM = 1) applies exact log-ratio
     # shifts recovering ka,2 = 0.007 1/h and V2/F = 0.026 L.
     lka <- log(0.09); label("First-order absorption rate constant for free mIL-12-ABP ka,1 (1/h)") # Supplementary Table S2: ka,1 mIL-12-ABP = 0.09 (95% CI 0.07-0.10) 1/hour
-    e_form_mil12abp_alum_ka <- log(0.007 / 0.09); label("Log-ratio shift in absorption rate for alum-anchored mANK-101 vs free mIL-12-ABP (unitless)") # Supplementary Table S2: ka,2 mANK-101 = 0.007 (95% CI 0.005-0.007) 1/hour vs ka,1 = 0.09 1/hour
+    cov_form_mil12abp_alum_ka <- log(0.007 / 0.09); label("Log-ratio shift in absorption rate for alum-anchored mANK-101 vs free mIL-12-ABP (unitless)") # Supplementary Table S2: ka,2 mANK-101 = 0.007 (95% CI 0.005-0.007) 1/hour vs ka,1 = 0.09 1/hour
     lkel <- log(0.26); label("First-order elimination rate constant from central compartment ke (1/h)") # Supplementary Table S2: ke = 0.26 (95% CI 0.18-0.37) 1/hour
     lk12 <- log(0.01); label("Central-to-peripheral distribution rate constant k12 (1/h)") # Supplementary Table S2: k12 = 0.01 (95% CI 0.004-0.024) 1/hour
     lk21 <- log(0.02); label("Peripheral-to-central redistribution rate constant k21 (1/h)") # Supplementary Table S2: k21 = 0.02 (95% CI 0.01-0.04) 1/hour
     lvc <- log(0.003); label("Apparent central volume of distribution for free mIL-12-ABP V1/F (L)") # Supplementary Table S2: V/F mIL-12-ABP (SC/IT) = 0.003 (95% CI 0.002-0.004) L
-    e_form_mil12abp_alum_vc <- log(0.026 / 0.003); label("Log-ratio shift in apparent central volume for alum-anchored mANK-101 vs free mIL-12-ABP (unitless)") # Supplementary Table S2: V/F mANK-101 (SC/IT) = 0.026 (95% CI 0.020-0.034) L vs V1/F = 0.003 L
+    cov_form_mil12abp_alum_vc <- log(0.026 / 0.003); label("Log-ratio shift in apparent central volume for alum-anchored mANK-101 vs free mIL-12-ABP (unitless)") # Supplementary Table S2: V/F mANK-101 (SC/IT) = 0.026 (95% CI 0.020-0.034) L vs V1/F = 0.003 L
 
     # Deterministic nonlinear least-squares fit (minpack.lm): no IIV and no
     # residual error SD reported in the paper.
@@ -101,11 +101,11 @@ Mistry_2025_mANK101_mouse <- function() {
   })
 
   model({
-    ka <- exp(lka + e_form_mil12abp_alum_ka * FORM_MIL12ABP_ALUM)
+    ka <- exp(lka + cov_form_mil12abp_alum_ka * FORM_MIL12ABP_ALUM)
     kel <- exp(lkel)
     k12 <- exp(lk12)
     k21 <- exp(lk21)
-    vc <- exp(lvc + e_form_mil12abp_alum_vc * FORM_MIL12ABP_ALUM)
+    vc <- exp(lvc + cov_form_mil12abp_alum_vc * FORM_MIL12ABP_ALUM)
 
     # Methods 'Comparative PK analysis of mIL-12-ABP and mANK-101' & Figure 1.
     d/dt(depot) <- -ka * depot

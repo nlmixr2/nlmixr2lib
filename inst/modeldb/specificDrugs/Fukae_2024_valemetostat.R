@@ -245,22 +245,22 @@ Fukae_2024_valemetostat <- function() {
     lbmax <- log(4500) ; label("Total binding capacity RMAX at the reference AAG of 87 mg/dL (ng/mL)")      # Table 2, 'RMAX' = 4500, RSE 15.1%
 
     # ----- Allometric body-weight exponents, both FIXED -----
-    e_wt_cl <- fixed(0.750) ; label("Allometric exponent of body weight on CL (unitless)")            # Table 2, 'CL/F1 ~ WT' = 0.750, FIXED
-    e_wt_vp <- fixed(1.00)  ; label("Allometric exponent of body weight on V3/F1 and V4/F1 (unitless)") # Table 2, 'V3/F1 ~ WT' = 1.00 and 'V4/F1 ~ WT' = 1.00, both FIXED
+    cov_wt_cl <- fixed(0.750) ; label("Allometric exponent of body weight on CL (unitless)")            # Table 2, 'CL/F1 ~ WT' = 0.750, FIXED
+    cov_wt_vp <- fixed(1.00)  ; label("Allometric exponent of body weight on V3/F1 and V4/F1 (unitless)") # Table 2, 'V3/F1 ~ WT' = 1.00 and 'V4/F1 ~ WT' = 1.00, both FIXED
 
     # ----- Continuous AAG covariate exponents (power model) -----
-    e_aag_cl   <- 0.540 ; label("COMMON exponent of AAG on both CL and F1 (unitless)")                # Table 2, 'CL/F1 ~ AAG' = 0.540 and 'F1 ~ AAG' = 0.540, both RSE 12.5% -- one estimated parameter on two rows (NONMEM THETA(24))
-    e_aag_bmax <- 0.952 ; label("Exponent of AAG on the binding capacity bmax (unitless)")            # Table 2, 'RMAX ~ AAG' = 0.952, RSE 4.65%
+    cov_aag_cl   <- 0.540 ; label("COMMON exponent of AAG on both CL and F1 (unitless)")                # Table 2, 'CL/F1 ~ AAG' = 0.540 and 'F1 ~ AAG' = 0.540, both RSE 12.5% -- one estimated parameter on two rows (NONMEM THETA(24))
+    cov_aag_bmax <- 0.952 ; label("Exponent of AAG on the binding capacity bmax (unitless)")            # Table 2, 'RMAX ~ AAG' = 0.952, RSE 4.65%
 
     # ----- Categorical covariate ratios on CL (reference: patient, Asian, male, normal hepatic, non-U106) -----
-    e_dis_healthy_cl  <- 1.21  ; label("CL ratio for healthy volunteers versus patients (unitless)")         # Table 2, 'CL/F1 ~ HLTHY' = 1.21, RSE 9.97%
-    e_nonasian_cl     <- 0.978 ; label("CL ratio for non-Asian versus Asian (unitless)")                    # Table 2, 'CL/F1 ~ non-ASIAN' = 0.978, RSE 9.15%
-    e_sexf_cl         <- 1.05  ; label("CL ratio for female versus male (unitless)")                         # Table 2, 'CL/F1 ~ FEMALE' = 1.05, RSE 5.56%
-    e_hepimp_cl       <- 0.876 ; label("CL ratio for any hepatic impairment versus normal (unitless)")       # Table 2, 'CL/F1 ~ HEPAT ANY' = 0.876, RSE 9.49%
-    e_study_u106_cl   <- 0.736 ; label("CL ratio for study U106 versus the other studies (unitless)")        # Table 2, 'CL/F1 ~ U106' = 0.736, RSE 26.8%
+    cov_dis_healthy_cl  <- 1.21  ; label("CL ratio for healthy volunteers versus patients (unitless)")         # Table 2, 'CL/F1 ~ HLTHY' = 1.21, RSE 9.97%
+    cov_nonasian_cl     <- 0.978 ; label("CL ratio for non-Asian versus Asian (unitless)")                    # Table 2, 'CL/F1 ~ non-ASIAN' = 0.978, RSE 9.15%
+    cov_sexf_cl         <- 1.05  ; label("CL ratio for female versus male (unitless)")                         # Table 2, 'CL/F1 ~ FEMALE' = 1.05, RSE 5.56%
+    cov_hepimp_cl       <- 0.876 ; label("CL ratio for any hepatic impairment versus normal (unitless)")       # Table 2, 'CL/F1 ~ HEPAT ANY' = 0.876, RSE 9.49%
+    cov_study_u106_cl   <- 0.736 ; label("CL ratio for study U106 versus the other studies (unitless)")        # Table 2, 'CL/F1 ~ U106' = 0.736, RSE 26.8%
 
     # ----- Categorical covariate ratio on the volumes (U106 on V2, V3, V4) -----
-    e_study_u106_vc   <- 1.29  ; label("Volume ratio for study U106 on V2/F1, V3/F1 and V4/F1 (unitless)")   # Table 2, 'Vx/F1 ~ U106' = 1.29, RSE 25.1%
+    cov_study_u106_vc   <- 1.29  ; label("Volume ratio for study U106 on V2/F1, V3/F1 and V4/F1 (unitless)")   # Table 2, 'Vx/F1 ~ U106' = 1.29, RSE 25.1%
 
     # ----- Inter-individual variability (PK) -----
     # Table 2 reports OMEGA VARIANCES on the log scale; the printed CV%
@@ -310,8 +310,8 @@ Fukae_2024_valemetostat <- function() {
     lke0 <- log(log(2) / 43.6) ; label("Effect-compartment equilibration rate constant KEQ = ln(2)/TRTE (1/h)") # Table 2, 'TRTE' = 43.6 h, RSE 23.4%; KEQ = ln(2)/43.6
 
     # ----- Categorical covariate ratios on baseline platelets -----
-    e_nonasian_rbase <- 0.913 ; label("Baseline-platelet ratio for non-Asian versus Asian (unitless)") # Table 2, 'BASE ~ non-Asian' = 0.913, RSE 10.3%
-    e_ecog_ge1_rbase <- 1.07  ; label("Baseline-platelet ratio for ECOG PS >= 1 versus 0 (unitless)")   # Table 2, 'BASE ~ ECOG 1+' = 1.07, RSE 10.5%
+    cov_nonasian_rbase <- 0.913 ; label("Baseline-platelet ratio for non-Asian versus Asian (unitless)") # Table 2, 'BASE ~ non-Asian' = 0.913, RSE 10.3%
+    cov_ecog_ge1_rbase <- 1.07  ; label("Baseline-platelet ratio for ECOG PS >= 1 versus 0 (unitless)")   # Table 2, 'BASE ~ ECOG 1+' = 1.07, RSE 10.5%
 
     # ----- Inter-individual variability (PKPD, 3x3 block) -----
     # Table 2 OMEGA variances with CV% = sqrt(exp(var) - 1) (0.183 ->
@@ -337,30 +337,30 @@ Fukae_2024_valemetostat <- function() {
     # (1 + (ratio - 1) * indicator) so an indicator of 0 is the reference.
     # AAG enters CL and F1 through ONE shared exponent, which is what makes
     # unbound exposure (dose * F1 / CL) independent of AAG.
-    aagCl <- (AAG / 87)^e_aag_cl
+    aagCl <- (AAG / 87)^cov_aag_cl
 
     clCov <-
-      (1 + (e_dis_healthy_cl - 1) * DIS_HEALTHY) *
-      (1 + (e_nonasian_cl - 1) * (1 - RACE_ASIAN)) *
-      (1 + (e_sexf_cl - 1) * SEXF) *
-      (1 + (e_hepimp_cl - 1) * HEPIMP) *
-      (1 + (e_study_u106_cl - 1) * STUDY_U106)
+      (1 + (cov_dis_healthy_cl - 1) * DIS_HEALTHY) *
+      (1 + (cov_nonasian_cl - 1) * (1 - RACE_ASIAN)) *
+      (1 + (cov_sexf_cl - 1) * SEXF) *
+      (1 + (cov_hepimp_cl - 1) * HEPIMP) *
+      (1 + (cov_study_u106_cl - 1) * STUDY_U106)
 
-    vCov <- (1 + (e_study_u106_vc - 1) * STUDY_U106)
+    vCov <- (1 + (cov_study_u106_vc - 1) * STUDY_U106)
 
     # ---- 2. Individual PK parameters ------------------------------------
-    cl  <- exp(lcl + etalcl) * (WT / 63)^e_wt_cl * aagCl * clCov
+    cl  <- exp(lcl + etalcl) * (WT / 63)^cov_wt_cl * aagCl * clCov
     vc  <- exp(lvc) * vCov
     q   <- exp(lq)
-    vp  <- exp(lvp) * (WT / 63)^e_wt_vp * vCov
+    vp  <- exp(lvp) * (WT / 63)^cov_wt_vp * vCov
     q2  <- exp(lq2)
-    vp2 <- exp(lvp2) * (WT / 63)^e_wt_vp * vCov
+    vp2 <- exp(lvp2) * (WT / 63)^cov_wt_vp * vCov
 
     ka <- exp(lka + etalka)
     d1 <- exp(ld1 + etald1)
     f1 <- exp(lfdepot + etalfdepot) * aagCl
 
-    bmax <- exp(lbmax + etalbmax) * (AAG / 87)^e_aag_bmax
+    bmax <- exp(lbmax + etalbmax) * (AAG / 87)^cov_aag_bmax
     kd   <- exp(lkd)
 
     # ---- 3. Saturable binding: unbound concentration from total ---------
@@ -394,8 +394,8 @@ Fukae_2024_valemetostat <- function() {
 
     # ---- 6. Individual platelet parameters ------------------------------
     rbase <- exp(lrbase + etalrbase) *
-      (1 + (e_nonasian_rbase - 1) * (1 - RACE_ASIAN)) *
-      (1 + (e_ecog_ge1_rbase - 1) * ECOG_GE1)
+      (1 + (cov_nonasian_rbase - 1) * (1 - RACE_ASIAN)) *
+      (1 + (cov_ecog_ge1_rbase - 1) * ECOG_GE1)
     mtt         <- exp(lmtt)
     gamma       <- exp(lgamma + etalgamma)
     ec50_effect  <- exp(lec50_effect)

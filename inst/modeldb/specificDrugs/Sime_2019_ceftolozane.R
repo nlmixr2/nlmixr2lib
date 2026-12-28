@@ -129,7 +129,7 @@ Sime_2019_ceftolozane <- function() {
         "central volume of distribution.' For CEFTOLOZANE the exponent is",
         "structurally 1 -- the equation is printed as a bare proportionality with",
         "no exponent, and Table 2 carries no exponent row and therefore no SD or",
-        "CV for it. Encoded as e_wt_vc <- fixed(1). The companion",
+        "CV for it. Encoded as cov_wt_vc <- fixed(1). The companion",
         "Sime_2019_tazobactam model uses 0.75 on the same column; the two",
         "exponents genuinely differ because the two analytes were fitted",
         "separately.",
@@ -315,7 +315,7 @@ Sime_2019_ceftolozane <- function() {
     label("Central volume of distribution at WT = 80 kg (L)")
     # Table 2, Ceftolozane / V (liters): mean 20.4 (SD 3.7, CV 18%); also the
     # Abstract, 'V of 20.4 +/- 3.7'.
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Power exponent of total body weight on central volume, WT/80 (unitless)")
     # Results: 'V 1 = V * WT/80' for ceftolozane -- printed as a bare
     # proportionality with no exponent and no entry in Table 2, so
@@ -397,7 +397,7 @@ Sime_2019_ceftolozane <- function() {
     cl <- cl_nonrenal + cl_renal
 
     # Central volume (Results): V1 = V * WT/80, exponent structurally 1.
-    vc <- exp(lvc + etalvc) * (WT / 80)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 80)^cov_wt_vc
 
     # Primary distribution rate constants (Table 2 Kcp / Kpc).
     kcp <- exp(lk12 + etalk12)

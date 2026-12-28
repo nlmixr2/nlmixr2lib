@@ -102,16 +102,16 @@ Fediuk_2021_varenicline_nausea <- function() {
     # 'LGT = LGT2*THETA(9)**RC3+THETA(2)*AUC+ETA(1)').
     # Reference: 16-year-old White male, FSQ1 score 0 (>60 min), AUC24 = 0.
     base_logit <- -30.9; label("Baseline logit of the nausea-or-vomiting probability at the model reference covariates (unitless)") # Table S2 'Intercept (theta1)' = -30.9 (RSE 1.71%)
-    e_auc_varen_base_logit <- 0.00911; label("Slope of the logit on varenicline AUC(0-24) (1/(ng*h/mL))") # Table S2 'Effect of AUC (theta2)' = 0.00911 (RSE 27.4%)
+    cov_auc_varen_base_logit <- 0.00911; label("Slope of the logit on varenicline AUC(0-24) (1/(ng*h/mL))") # Table S2 'Effect of AUC (theta2)' = 0.00911 (RSE 27.4%)
 
-    e_smoke_ttfc_31_60_base_logit <- 0.0750; label("Multiplicative factor on the baseline logit for first cigarette 31-60 min after waking, vs >60 min (unitless)") # Table S2 'Effect of FSQ1 31-60 min (theta3)' = 0.0750 (RSE 29.7%)
-    e_smoke_ttfc_6_30_base_logit <- 0.0773; label("Multiplicative factor on the baseline logit for first cigarette 6-30 min after waking, vs >60 min (unitless)") # Table S2 'Effect of FSQ1 6-30 min (theta4)' = 0.0773 (RSE 18.0%)
-    e_smoke_ttfc_le5_base_logit <- 0.0779; label("Multiplicative factor on the baseline logit for first cigarette within 5 min of waking, vs >60 min (unitless)") # Table S2 'Effect of FSQ1 within 5 min (theta5)' = 0.0779 (RSE 16.9%)
+    cov_smoke_ttfc_31_60_base_logit <- 0.0750; label("Multiplicative factor on the baseline logit for first cigarette 31-60 min after waking, vs >60 min (unitless)") # Table S2 'Effect of FSQ1 31-60 min (theta3)' = 0.0750 (RSE 29.7%)
+    cov_smoke_ttfc_6_30_base_logit <- 0.0773; label("Multiplicative factor on the baseline logit for first cigarette 6-30 min after waking, vs >60 min (unitless)") # Table S2 'Effect of FSQ1 6-30 min (theta4)' = 0.0773 (RSE 18.0%)
+    cov_smoke_ttfc_le5_base_logit <- 0.0779; label("Multiplicative factor on the baseline logit for first cigarette within 5 min of waking, vs >60 min (unitless)") # Table S2 'Effect of FSQ1 within 5 min (theta5)' = 0.0779 (RSE 16.9%)
 
-    e_age_base_logit <- -0.296; label("Power exponent of (AGE/16) on the baseline logit (unitless)") # Table S2 'Effect of age, years (theta6)' = -0.296 (RSE 245%)
-    e_sexf_base_logit <- 0.554; label("Multiplicative factor on the baseline logit for female sex, vs male (unitless)") # Table S2 'Effect of sex (female) (theta7)' = 0.554 (RSE 21.5%)
-    e_race_black_base_logit <- 0.870; label("Multiplicative factor on the baseline logit for Black race, vs White (unitless)") # Table S2 'Effect of race (black) (theta8)' = 0.870 (RSE 33.6%)
-    e_race_other_base_logit <- 0.966; label("Multiplicative factor on the baseline logit for Other race, vs White (unitless)") # Table S2 'Effect of race (other) (theta9)' = 0.966 (RSE 22.0%)
+    cov_age_base_logit <- -0.296; label("Power exponent of (AGE/16) on the baseline logit (unitless)") # Table S2 'Effect of age, years (theta6)' = -0.296 (RSE 245%)
+    cov_sexf_base_logit <- 0.554; label("Multiplicative factor on the baseline logit for female sex, vs male (unitless)") # Table S2 'Effect of sex (female) (theta7)' = 0.554 (RSE 21.5%)
+    cov_race_black_base_logit <- 0.870; label("Multiplicative factor on the baseline logit for Black race, vs White (unitless)") # Table S2 'Effect of race (black) (theta8)' = 0.870 (RSE 33.6%)
+    cov_race_other_base_logit <- 0.966; label("Multiplicative factor on the baseline logit for Other race, vs White (unitless)") # Table S2 'Effect of race (other) (theta9)' = 0.966 (RSE 22.0%)
 
     # Text S2 carries an additive ETA(1) on the logit with '$OMEGA 0 FIX'
     # (naive-pooled fit, one observation per subject).
@@ -126,20 +126,20 @@ Fediuk_2021_varenicline_nausea <- function() {
 
   model({
     # FSQ1 multiplier: three non-reference indicators (Text S2 FQ2 / FQ3 / FQ4)
-    ttfc_mult <- e_smoke_ttfc_31_60_base_logit^(SMOKE_TTFC_SCORE == 1) *
-      e_smoke_ttfc_6_30_base_logit^(SMOKE_TTFC_SCORE == 2) *
-      e_smoke_ttfc_le5_base_logit^(SMOKE_TTFC_SCORE == 3)
+    ttfc_mult <- cov_smoke_ttfc_31_60_base_logit^(SMOKE_TTFC_SCORE == 1) *
+      cov_smoke_ttfc_6_30_base_logit^(SMOKE_TTFC_SCORE == 2) *
+      cov_smoke_ttfc_le5_base_logit^(SMOKE_TTFC_SCORE == 3)
 
     # Covariate-adjusted baseline logit (Text S2 LGT1, LGT2)
     base_logit_i <- base_logit *
       ttfc_mult *
-      (AGE / 16)^e_age_base_logit *
-      e_sexf_base_logit^SEXF *
-      e_race_black_base_logit^RACE_BLACK *
-      e_race_other_base_logit^RACE_OTHER
+      (AGE / 16)^cov_age_base_logit *
+      cov_sexf_base_logit^SEXF *
+      cov_race_black_base_logit^RACE_BLACK *
+      cov_race_other_base_logit^RACE_OTHER
 
     # Full logit with the additive exposure term (Text S2 LGT)
-    logit_nausea_vomiting <- base_logit_i + e_auc_varen_base_logit * AUC_VAREN + etabase_logit
+    logit_nausea_vomiting <- base_logit_i + cov_auc_varen_base_logit * AUC_VAREN + etabase_logit
 
     prob_nausea_vomiting <- expit(logit_nausea_vomiting)
     prob_nausea_vomiting ~ add(addSd)

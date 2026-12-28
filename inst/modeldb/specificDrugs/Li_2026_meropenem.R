@@ -98,7 +98,7 @@ Li_2026_meropenem <- function() {
     label("Peripheral volume of distribution at 65.6 kg (L)") # Table 5, 'V P' = 4.77 L (RSE 8.28%)
 
     # Covariate effect.
-    e_wt_vp <- 1.07
+    cov_wt_vp <- 1.07
     label("Power exponent of body weight on Vp (unitless)") # Table 5, 'Effect of body weight on V P' = 1.07 (RSE 14.8%)
 
     # IIV. Table 5 reports %CV; omega^2 = log(CV^2 + 1).
@@ -124,7 +124,7 @@ Li_2026_meropenem <- function() {
     cl <- (cl_nonrenal + cl_renal) * exp(etalcl)
     vc <- exp(lvc)
     q <- exp(lq)
-    vp <- exp(lvp + etalvp) * (WT / 65.6)^e_wt_vp
+    vp <- exp(lvp + etalvp) * (WT / 65.6)^cov_wt_vp
 
     # 3. Micro-constants.
     kel <- cl / vc

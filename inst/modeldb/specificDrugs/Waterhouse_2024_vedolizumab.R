@@ -169,11 +169,11 @@ Waterhouse_2024_vedolizumab <- function() {
     lvp <- log(3.95);  label("Peripheral volume of distribution Vp for the reference patient (L)")  # Table 2: Vp = 3.95 L
 
     # Estimated covariate effect parameters (Table 2 "Covariate effect parameters" block).
-    e_wt_cl     <-  0.713;  label("Body-weight power exponent on CL; reference 75 kg (unitless)")             # Table 2
-    e_alb_cl    <- -1.35;   label("Albumin power exponent on CL; reference 40 g/L (unitless)")               # Table 2
-    e_lymph_cl  <- -0.0180; label("Absolute lymphocyte count power exponent on CL; reference 100 cells/uL (unitless)")  # Table 2
-    e_age_cl    <- -0.130;  label("Age power exponent on CL; reference 53 years (unitless)")                 # Table 2
-    e_wt_vc     <-  0.659;  label("Body-weight power exponent on Vc; reference 75 kg (unitless)")            # Table 2
+    cov_wt_cl     <-  0.713;  label("Body-weight power exponent on CL; reference 75 kg (unitless)")             # Table 2
+    cov_alb_cl    <- -1.35;   label("Albumin power exponent on CL; reference 40 g/L (unitless)")               # Table 2
+    cov_lymph_cl  <- -0.0180; label("Absolute lymphocyte count power exponent on CL; reference 100 cells/uL (unitless)")  # Table 2
+    cov_age_cl    <- -0.130;  label("Age power exponent on CL; reference 53 years (unitless)")                 # Table 2
+    cov_wt_vc     <-  0.659;  label("Body-weight power exponent on Vc; reference 75 kg (unitless)")            # Table 2
 
     # Fixed allometric exponents (Waterhouse 2024 Section 3.2.2 and Supplement Equation S2).
     # Note: Table 2 prints "Body weight effect on Q = 0.50 Fixed" but this conflicts with both
@@ -181,14 +181,14 @@ Waterhouse_2024_vedolizumab <- function() {
     # Equation S2 ("theta_11 for Q (fixed to 0.75)"). Following the paper's own equation form
     # (Eq S2) and the standard allometric-clearance convention, Q = 0.75. The Table 2 value
     # 0.50 is treated as a typographical error and is documented in the vignette Errata.
-    e_wt_q  <- fixed(0.75); label("Allometric exponent of WT on Q (unitless)")   # Section 3.2.2 + Supp Eq S2
-    e_wt_vp <- fixed(1.00); label("Allometric exponent of WT on Vp (unitless)")  # Table 2 + Supp Eq S2
+    cov_wt_q  <- fixed(0.75); label("Allometric exponent of WT on Q (unitless)")   # Section 3.2.2 + Supp Eq S2
+    cov_wt_vp <- fixed(1.00); label("Allometric exponent of WT on Vp (unitless)")  # Table 2 + Supp Eq S2
 
     # Estimated categorical covariate multipliers (Waterhouse 2024 Table 2, power form:
     # CL *= multiplier^indicator; null effect = 1).
-    e_liver_gvhd_cl     <- 1.05; label("Liver aGvHD multiplier on CL, power form on AGVHD_LIVER (unitless)")         # Table 2
-    e_skin_gvhd_cl      <- 1.03; label("Skin aGvHD multiplier on CL, power form on AGVHD_SKIN (unitless)")           # Table 2
-    e_intestine_gvhd_cl <- 1.07; label("Intestinal aGvHD multiplier on CL, power form on AGVHD_INTESTINE (unitless)")  # Table 2
+    cov_liver_gvhd_cl     <- 1.05; label("Liver aGvHD multiplier on CL, power form on AGVHD_LIVER (unitless)")         # Table 2
+    cov_skin_gvhd_cl      <- 1.03; label("Skin aGvHD multiplier on CL, power form on AGVHD_SKIN (unitless)")           # Table 2
+    cov_intestine_gvhd_cl <- 1.07; label("Intestinal aGvHD multiplier on CL, power form on AGVHD_INTESTINE (unitless)")  # Table 2
 
     # Interindividual variability -- Waterhouse 2024 Table 3 full block on CL, Vc, Vp.
     #   variance(etalcl) = 0.0827  (CV% = 29.4)
@@ -249,17 +249,17 @@ Waterhouse_2024_vedolizumab <- function() {
       oc7 * etaiov_cl_7
 
     cl <- exp(lcl + etalcl + iov_cl) *
-      (WT / 75)^e_wt_cl *
-      (ALB / 40)^e_alb_cl *
-      (lymph_use / 100)^e_lymph_cl *
-      (AGE / 53)^e_age_cl *
-      e_liver_gvhd_cl^AGVHD_LIVER *
-      e_skin_gvhd_cl^AGVHD_SKIN *
-      e_intestine_gvhd_cl^AGVHD_INTESTINE
+      (WT / 75)^cov_wt_cl *
+      (ALB / 40)^cov_alb_cl *
+      (lymph_use / 100)^cov_lymph_cl *
+      (AGE / 53)^cov_age_cl *
+      cov_liver_gvhd_cl^AGVHD_LIVER *
+      cov_skin_gvhd_cl^AGVHD_SKIN *
+      cov_intestine_gvhd_cl^AGVHD_INTESTINE
 
-    vc <- exp(lvc + etalvc) * (WT / 75)^e_wt_vc
-    vp <- exp(lvp + etalvp) * (WT / 75)^e_wt_vp
-    q  <- exp(lq)           * (WT / 75)^e_wt_q
+    vc <- exp(lvc + etalvc) * (WT / 75)^cov_wt_vc
+    vp <- exp(lvp + etalvp) * (WT / 75)^cov_wt_vp
+    q  <- exp(lq)           * (WT / 75)^cov_wt_q
 
     kel <- cl / vc
     k12 <- q  / vc

@@ -77,8 +77,8 @@ The `population` metadata of each model records these facts programmatically, e.
 | `lka` (ka at 10 mg/kg) | 1.63 /h | Table 1 |
 | `lcl` (CL/F at 10 mg/kg) | 0.384 L/h/kg | Table 1 |
 | `lvc` (Vc/F) | 0.774 L/kg | Table 1 |
-| `e_dose_ka` (power of dose on ka) | -0.407 | Table 1 |
-| `e_dose_cl` (power of dose on CL) | -0.26 | Table 1 |
+| `cov_dose_ka` (power of dose on ka) | -0.407 | Table 1 |
+| `cov_dose_cl` (power of dose on CL) | -0.26 | Table 1 |
 | `etalka` (BSV ka) | 79% CV | Table 1 |
 | `etalcl` (BSV CL) | 45% CV | Table 1 |
 | `expSd` (residual) | variance 0.093 | Table 1 |

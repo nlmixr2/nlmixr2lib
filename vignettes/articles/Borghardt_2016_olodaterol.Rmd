@@ -78,8 +78,8 @@ collects them in one place for review.
 | `logitpbio` (logit PBIO) | logit(0.494) = -0.024 | Borghardt 2016 Table 2 (PBIO = 49.4% of ND, 3.32% RSE) |
 | `logitff1` (logit FF1) | logit(0.701) = 0.852 | Borghardt 2016 Table 2 (FF1 = 70.1%, 2.33% RSE) |
 | `logitff2` (logit FF2) | logit(0.889) = 2.080 | Borghardt 2016 Table 2 (FF2 = 88.9%, 1.89% RSE) |
-| `e_smoke_ka_slow` | -0.380 | Borghardt 2016 Table 2 (smoking impact on ka_slow = -0.380, 10.2% RSE) |
-| `e_smoke_ka_fast` | 1.08 | Borghardt 2016 Table 2 (smoking impact on ka_fast = 1.08, 18.0% RSE) |
+| `cov_smoke_ka_slow` | -0.380 | Borghardt 2016 Table 2 (smoking impact on ka_slow = -0.380, 10.2% RSE) |
+| `cov_smoke_ka_fast` | 1.08 | Borghardt 2016 Table 2 (smoking impact on ka_fast = 1.08, 18.0% RSE) |
 | `etalvc`, `etalq`, `etalq2`, `etalcl_nonrenal` | log(1 + CV^2) for CV = 26.2 / 25.7 / 16.8 / 26.8% | Borghardt 2016 Table 2 (BSV column for VC / Q2 / Q3 / CL_NR) |
 | `etalogitff1`, `etalogitff2` | log(1 + CV^2) for CV = 11.4 / 9.33% | Borghardt 2016 Table 2 (BSV column for FF1 / FF2) |
 | `etalogitpbio` | log(1 + 0.322^2) = 0.0987 | Borghardt 2016 Table 2 (BOV column for PBIO = 32.2% CV; encoded as BSV-equivalent here, see Assumptions and deviations) |

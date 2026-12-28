@@ -105,10 +105,10 @@ in-file comment naming its source location. They are collected here for review.
 | `lka1` (KA1) | 0.000632 1/h | Table 3, risperidone (parent) |
 | `lka2` (KA2) | 0.000408 1/h | Table 3, risperidone (parent) |
 | `lktr` (KTR) | 0.0252 1/h | Table 3, risperidone (parent) |
-| `e_bmi_ka1` (KA1BMI1) | -1.1 | Table 3 |
-| `e_dose_ka1` (KA1INJV1) | -0.384 | Table 3 |
-| `e_injsite_arm_ka1` (KA1ADMSITE1) | 0.331 | Table 3; Results ("33% higher KA1" in the upper arm) |
-| `e_bmi_ka2` (KA2BMI1) | 1.7 | Table 3 |
+| `cov_bmi_ka1` (KA1BMI1) | -1.1 | Table 3 |
+| `cov_dose_ka1` (KA1INJV1) | -0.384 | Table 3 |
+| `cov_injsite_arm_ka1` (KA1ADMSITE1) | 0.331 | Table 3; Results ("33% higher KA1" in the upper arm) |
+| `cov_bmi_ka2` (KA2BMI1) | 1.7 | Table 3 |
 | `lcl_9oh` (CLMO) | 5.78 L/h | Table 3, 9-OH risperidone (metabolite) |
 | `lvc_9oh` (VMO) | 95.7 L | Table 3, 9-OH risperidone (metabolite) |
 | FRMET fixed to 1 | 1 | Table 3 footnote |

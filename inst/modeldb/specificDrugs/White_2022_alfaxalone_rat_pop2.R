@@ -114,9 +114,9 @@ White_2022_alfaxalone_rat_pop2 <- function() {
     lcl <- log(0.0352); label("Clearance, male Lewis rat at 317 g (L/min)") # Section 3.9 text below Eq 4: CL_TV = 35.2 mL/min
     lvc <- log(0.51); label("Volume of distribution, Lewis rat (L)") # Section 3.9 text below Eq 4: Vd_TV = 0.51 L
 
-    e_wt_cl <- 3.64; label("Linear slope of CL on log10(WT / 0.317 kg) (unitless)") # Eq 3: (1 + LCBW * 3.64)
-    e_sexf_cl <- -0.43; label("Exponential effect of female sex on CL (unitless)") # Eq 3: exp(-0.43 * sex covariate)
-    e_strain_sd_vc <- -0.692; label("Exponential effect of Sprague-Dawley strain on Vd (unitless)") # Eq 4: exp(-0.692 * strain covariate); Table 4 SD Vd 0.26 L
+    cov_wt_cl <- 3.64; label("Linear slope of CL on log10(WT / 0.317 kg) (unitless)") # Eq 3: (1 + LCBW * 3.64)
+    cov_sexf_cl <- -0.43; label("Exponential effect of female sex on CL (unitless)") # Eq 3: exp(-0.43 * sex covariate)
+    cov_strain_sd_vc <- -0.692; label("Exponential effect of Sprague-Dawley strain on Vd (unitless)") # Eq 4: exp(-0.692 * strain covariate); Table 4 SD Vd 0.26 L
 
     # Section 3.9: random effects on all parameters, diagonal omega. The
     # variances are not reported anywhere in the paper or its supplement.
@@ -134,8 +134,8 @@ White_2022_alfaxalone_rat_pop2 <- function() {
     # LCBW: log10 of body weight centred at 317 g (0.317 kg); see the WT
     # covariate notes for how the base and centre were recovered.
     lcbw <- log10(WT / 0.317)
-    cl <- exp(lcl + etalcl + e_sexf_cl * SEXF) * (1 + e_wt_cl * lcbw)
-    vc <- exp(lvc + etalvc + e_strain_sd_vc * STRAIN_SD)
+    cl <- exp(lcl + etalcl + cov_sexf_cl * SEXF) * (1 + cov_wt_cl * lcbw)
+    vc <- exp(lvc + etalvc + cov_strain_sd_vc * STRAIN_SD)
     kel <- cl / vc
 
     d / dt(central) <- -kel * central

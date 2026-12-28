@@ -84,7 +84,7 @@ The same information is available programmatically via
 | `lvc` (Vc) | 4.81 L | Supplementary Table 6 |
 | `lq` (Q) | 0.56 L/day | Supplementary Table 6 |
 | `lvp` (Vp) | 4.94 L | Supplementary Table 6 |
-| `e_conmed_tenofovir_disoproxil_cl` | 0.02 on log(CL) | Supplementary Table 6, "PrEP effect on Ln(CL) (PrEP vs. non-PrEP)"; Results: CL "1.02 (95% CI: 1.02, 1.03) fold higher when PrEP was detected" |
+| `cov_conmed_tenofovir_disoproxil_cl` | 0.02 on log(CL) | Supplementary Table 6, "PrEP effect on Ln(CL) (PrEP vs. non-PrEP)"; Results: CL "1.02 (95% CI: 1.02, 1.03) fold higher when PrEP was detected" |
 | `etalcl` | 0.24^2 = 0.0576 | Supplementary Table 6, "SD, clearance" 0.24 |
 | `etalvp` | 0.24^2 = 0.0576 | Supplementary Table 6, "SD, peripheral volume" 0.24 |
 | `propSd` | 0.24 | Supplementary Table 6, "Proportional error" |

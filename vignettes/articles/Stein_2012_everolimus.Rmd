@@ -85,8 +85,8 @@ str(mod_ui$meta$population)
 | `slope_placebo` (r) | 0.0460 cm/day | Table 2, 46.0 x 10^-3 cm/day |
 | `kkill_10mg` (E10) | 0.0039 1/day | Table 2, 3.9 x 10^-3 /day |
 | `kkill_5mg` (E5) | 0.0023 1/day | Table 2, 2.3 x 10^-3 /day |
-| `e_tumsld_slope_placebo` (theta1) | 0.4 | Table 2 |
-| `e_tumsld_kkill` (theta2, shared by E10 and E5) | -0.7 | Table 2; Equation 1 |
+| `cov_tumsld_slope_placebo` (theta1) | 0.4 | Table 2 |
+| `cov_tumsld_kkill` (theta2, shared by E10 and E5) | -0.7 | Table 2; Equation 1 |
 | `etaslope_placebo` | SD 0.0035 cm/day (variance 1.225e-5) | Table 2, eta r = 3.5 x 10^-3; footnote "eta denotes the standard deviation" |
 | `etakkill_10mg` | SD 0.0003 1/day (variance 9e-8) | Table 2, eta E10 = 0.3 x 10^-3 |
 | `etakkill_5mg` | SD 0.0002 1/day (variance 4e-8) | Table 2, eta E5 = 0.2 x 10^-3 |

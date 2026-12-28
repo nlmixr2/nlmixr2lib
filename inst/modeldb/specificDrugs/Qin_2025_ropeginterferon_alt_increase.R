@@ -169,7 +169,7 @@ Qin_2025_ropeginterferon_alt_increase <- function() {
     # rise by 12.3% per ng/mL, i.e. by exp(0.1156*10) = 3.18-fold per
     # 10 ng/mL. This is the steepest exposure-safety slope of the three
     # significant safety endpoints after AST.
-    e_cav_logit <- 0.1156 ; label("Log-odds of a titration-phase ALT increase per 1 ng/mL increase in average total serum ropeg concentration over the titration phase (unitless)")  # Qin 2025 Results 3.4 running text: exposure beta = 0.1156, standard error 0.0399, p = 0.000378 -- significant
+    cov_cav_logit <- 0.1156 ; label("Log-odds of a titration-phase ALT increase per 1 ng/mL increase in average total serum ropeg concentration over the titration phase (unitless)")  # Qin 2025 Results 3.4 running text: exposure beta = 0.1156, standard error 0.0399, p = 0.000378 -- significant
 
     # ----- No between-subject variability, no residual error -----
     # The source is a binomial logistic regression; a Bernoulli
@@ -182,7 +182,7 @@ Qin_2025_ropeginterferon_alt_increase <- function() {
 
   model({
     # ----- Linear predictor, Qin 2025 Equation (3) -----
-    logit_alt_increase <- logit_ref + e_cav_logit * CAV
+    logit_alt_increase <- logit_ref + cov_cav_logit * CAV
 
     prob_alt_increase <- expit(logit_alt_increase)
 

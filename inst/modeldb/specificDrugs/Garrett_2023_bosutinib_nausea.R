@@ -89,8 +89,8 @@ Garrett_2023_bosutinib_nausea <- function() {
     nausea_cut1 <- -5.2; label("Cutpoint of logit P(grade <= 0) (unitless)") # Table S6 nausea 'Intercept: Grade 0 to 1' -5.2 (printed CI -6.9, 3.4)
     nausea_cut2 <- 1.2; label("Cutpoint of logit P(grade <= 1) (unitless)") # Table S6 nausea 'Intercept: Grade 1 to 2' 1.2 (0.6, 1.8)
     nausea_cut3 <- 4.7; label("Cutpoint of logit P(grade <= 2) (unitless)") # Table S6 nausea 'Intercept: Grade 2 to 3' 4.7 (3.2, 6.2)
-    e_ctrough_nausea <- 0.01; label("Log-odds of a higher nausea grade per ng/mL of Ctrough (mL/ng)") # Table S6 nausea 'Ctrough, ng/mL' 0.01 (0.004, 0.02)
-    e_tfirstdose_nausea <- -10.2; label("Log-odds of a higher nausea grade per year of time to event (1/year)") # Table S6 nausea 'Time to event' -10.2 (printed CI -12.2, 8.1)
+    cov_ctrough_nausea <- 0.01; label("Log-odds of a higher nausea grade per ng/mL of Ctrough (mL/ng)") # Table S6 nausea 'Ctrough, ng/mL' 0.01 (0.004, 0.02)
+    cov_tfirstdose_nausea <- -10.2; label("Log-odds of a higher nausea grade per year of time to event (1/year)") # Table S6 nausea 'Time to event' -10.2 (printed CI -12.2, 8.1)
 
     # Placeholder residuals, not from the source: the likelihood is ordinal.
     addSd_prob_nausea <- fixed(0.001); label("Placeholder additive residual SD on prob_nausea; the source likelihood is ordered categorical (fraction)") # not from source; see the vignette Assumptions and deviations
@@ -100,7 +100,7 @@ Garrett_2023_bosutinib_nausea <- function() {
 
   model({
     tte <- T_FIRSTDOSE / 24 / 366
-    eta_nausea <- e_ctrough_nausea * CTROUGH + e_tfirstdose_nausea * tte
+    eta_nausea <- cov_ctrough_nausea * CTROUGH + cov_tfirstdose_nausea * tte
 
     prob_nausea <- expit(eta_nausea - nausea_cut1)
     prob_nausea_grade2 <- expit(eta_nausea - nausea_cut2)

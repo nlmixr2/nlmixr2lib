@@ -89,8 +89,8 @@ Hosawi_2026_hydroxyurea <- function() {
     lq_milk <- log(2.3); label("Apparent plasma-milk inter-compartmental clearance (L/h)") # Table 1 'CL plasma-milk (L/h)' = 2.3 (RSE 17.8%)
     lv_milk <- log(0.79); label("Apparent breast-milk compartment volume, VM (L)") # Table 1 'VM (L)' = 0.79 (RSE 6.80%)
 
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # Methods 'Covariate analysis': theoretical exponent 0.75, standardized to 70 kg
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on V (unitless)") # Methods 'Covariate analysis': theoretical exponent 1, standardized to 70 kg
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # Methods 'Covariate analysis': theoretical exponent 0.75, standardized to 70 kg
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on V (unitless)") # Methods 'Covariate analysis': theoretical exponent 1, standardized to 70 kg
 
     # IIV: Table 1 reports CV%; Methods Eq. 2 CV% = 100 * sqrt(exp(omega^2) - 1),
     # so omega^2 = log(1 + CV^2). No IIV on Q, V2 or F.
@@ -111,8 +111,8 @@ Hosawi_2026_hydroxyurea <- function() {
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag + etaltlag)
     fdepot <- exp(lfdepot)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     q <- exp(lq)
     vp <- exp(lvp)
     q_milk <- exp(lq_milk + etalq_milk)

@@ -180,14 +180,14 @@ Patel_2025_eteplirsen <- function() {
     # uncertainty in Table 2, so they are fixed().
     # -----------------------------------------------------------------
 
-    e_crcl_cl <- 1.60      ; label("Power exponent on (CRCL/145) for CL (unitless)")  # Patel 2025 Table 2: theta8 (eGFR on CL) = 1.60 (95% CI 1.33-1.92); Eq. 1
+    cov_crcl_cl <- 1.60      ; label("Power exponent on (CRCL/145) for CL (unitless)")  # Patel 2025 Table 2: theta8 (eGFR on CL) = 1.60 (95% CI 1.33-1.92); Eq. 1
 
-    e_wt_cl   <- fixed(0.75) ; label("Power exponent on (WT/37) for CL (unitless)")   # Patel 2025 Eq. 1 exponent 0.75; Results section 3.3 "fixed allometric exponents of 0.75 for clearance parameters"
-    e_wt_q    <- fixed(0.75) ; label("Power exponent on (WT/37) for Q2 (unitless)")   # Patel 2025 Eq. 4 exponent 0.75; Results section 3.3
-    e_wt_q2   <- fixed(0.75) ; label("Power exponent on (WT/37) for Q3 (unitless)")   # Patel 2025 Eq. 6 exponent 0.75; Results section 3.3
-    e_wt_vc   <- fixed(1.0)  ; label("Power exponent on (WT/37) for V1 (unitless)")   # Patel 2025 Eq. 2 exponent 1; Results section 3.3 "and 1 for volume parameters"
-    e_wt_vp   <- fixed(1.0)  ; label("Power exponent on (WT/37) for V2 (unitless)")   # Patel 2025 Eq. 3 exponent 1; Results section 3.3
-    e_wt_vp2  <- fixed(1.0)  ; label("Power exponent on (WT/37) for V3 (unitless)")   # Patel 2025 Eq. 5 exponent 1; Results section 3.3
+    cov_wt_cl   <- fixed(0.75) ; label("Power exponent on (WT/37) for CL (unitless)")   # Patel 2025 Eq. 1 exponent 0.75; Results section 3.3 "fixed allometric exponents of 0.75 for clearance parameters"
+    cov_wt_q    <- fixed(0.75) ; label("Power exponent on (WT/37) for Q2 (unitless)")   # Patel 2025 Eq. 4 exponent 0.75; Results section 3.3
+    cov_wt_q2   <- fixed(0.75) ; label("Power exponent on (WT/37) for Q3 (unitless)")   # Patel 2025 Eq. 6 exponent 0.75; Results section 3.3
+    cov_wt_vc   <- fixed(1.0)  ; label("Power exponent on (WT/37) for V1 (unitless)")   # Patel 2025 Eq. 2 exponent 1; Results section 3.3 "and 1 for volume parameters"
+    cov_wt_vp   <- fixed(1.0)  ; label("Power exponent on (WT/37) for V2 (unitless)")   # Patel 2025 Eq. 3 exponent 1; Results section 3.3
+    cov_wt_vp2  <- fixed(1.0)  ; label("Power exponent on (WT/37) for V3 (unitless)")   # Patel 2025 Eq. 5 exponent 1; Results section 3.3
 
     # -----------------------------------------------------------------
     # Interindividual variability: a full 4x4 block on CL, V1, V2 and Q2.
@@ -265,13 +265,13 @@ Patel_2025_eteplirsen <- function() {
     # allometry, the eGFR power effect and the IIV are shared.
     cl_typ <- exp(lcl_agele4) * is_agele4 +
       exp(lcl_agegt4) * (1.0 - is_agele4)
-    cl  <- cl_typ * exp(etalcl) * (WT / 37.0)^e_wt_cl * (CRCL / 145.0)^e_crcl_cl
+    cl  <- cl_typ * exp(etalcl) * (WT / 37.0)^cov_wt_cl * (CRCL / 145.0)^cov_crcl_cl
 
-    vc  <- exp(lvc  + etalvc) * (WT / 37.0)^e_wt_vc
-    vp  <- exp(lvp  + etalvp) * (WT / 37.0)^e_wt_vp
-    q   <- exp(lq   + etalq)  * (WT / 37.0)^e_wt_q
-    vp2 <- exp(lvp2)          * (WT / 37.0)^e_wt_vp2
-    q2  <- exp(lq2)           * (WT / 37.0)^e_wt_q2
+    vc  <- exp(lvc  + etalvc) * (WT / 37.0)^cov_wt_vc
+    vp  <- exp(lvp  + etalvp) * (WT / 37.0)^cov_wt_vp
+    q   <- exp(lq   + etalq)  * (WT / 37.0)^cov_wt_q
+    vp2 <- exp(lvp2)          * (WT / 37.0)^cov_wt_vp2
+    q2  <- exp(lq2)           * (WT / 37.0)^cov_wt_q2
 
     # ---- 3. Micro-constants ----
     kel <- cl / vc

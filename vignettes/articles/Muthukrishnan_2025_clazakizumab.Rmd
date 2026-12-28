@@ -70,9 +70,9 @@ The table below collects them in one place for review.
 | `lvc`                              | log(4.05 L)                     | Table 1 (V1)                                                       |
 | `lq`                               | log(0.443 L/day)                | Table 1 (Q)                                                        |
 | `lvp`                              | log(3.51 L)                     | Table 1 (V2)                                                       |
-| `e_wt_cl`                          | 0.979 (ref 95 kg)               | Table 1 (WT~CL exponent); ref median from Table S1                 |
-| `e_wt_vc`                          | 0.784 (ref 95 kg)               | Table 1 (WT~V1 exponent)                                           |
-| `e_il6_cl`                         | 0.19 (ref 6.80 ng/L)            | Table 1 (Free IL-6~CL); ref median from Table S1                   |
+| `cov_wt_cl`                          | 0.979 (ref 95 kg)               | Table 1 (WT~CL exponent); ref median from Table S1                 |
+| `cov_wt_vc`                          | 0.784 (ref 95 kg)               | Table 1 (WT~V1 exponent)                                           |
+| `cov_il6_cl`                         | 0.19 (ref 6.80 ng/L)            | Table 1 (Free IL-6~CL); ref median from Table S1                   |
 | IIV block (CL, V1)                 | omega^2 back-transformed from CV% via ln(1+CV^2); cov(CL,V1) = 0.152 | Table 1 IIV rows + Table 1 footnote                                 |
 | IIV (V2)                           | omega^2 = ln(1 + 0.724^2) = 0.42156 | Table 1 IIV on V2 (CV% 72.4)                                       |
 | Q                                  | no eta                          | Results 3.1 ("IIV was ... not able to be reliably estimated on Q") |
@@ -83,7 +83,7 @@ The table below collects them in one place for review.
 | `lic50`                            | log(3.39 ng/mL)                 | Table 2 (IC50)                                                     |
 | `limax`                            | fixed at log(1)                 | Table 2 (Imax "1.00 Fixed")                                        |
 | `lhill`                            | log(0.523)                      | Table 2 (Hill factor)                                              |
-| `e_crp_kin`                        | 0.809 (ref 8.15 mg/L)           | Table 2 (Baseline hs-CRP~kin); ref median from Table S2 predose D1 |
+| `cov_crp_kin`                        | 0.809 (ref 8.15 mg/L)           | Table 2 (Baseline hs-CRP~kin); ref median from Table S2 predose D1 |
 | `manly_ic50`                       | -0.143                          | Table 2 (Shape parameter on IC50 IIV)                              |
 | IIV (IC50)                         | omega^2 = ln(1 + 10.02^2) = 4.61932 (Manly-transformed) | Table 2 (IIV on IC50 CV% 1002) + Table 2 footnote                  |
 | `expSd_hsCRP`                      | 0.6508 (back-transformed from 72.6% linear CV) | Table 2 residual (Proportional 72.6%) + "additive on log scale" note |

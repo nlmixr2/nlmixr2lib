@@ -166,14 +166,14 @@ Cai_2020_tacrolimus <- function() {
     lcl <- log(13.1); label("Apparent clearance CL/F at 70 kg, HCT 30%, 3 mg/day, POD 30, CYP3A5 nonexpresser, no voriconazole (L/h)") # Table 2 CL*(WT/70)^0.75/F = 13.1 L/h (RSE 4.8%); Eq 11
     lvc <- log(636); label("Apparent volume of distribution V/F at 70 kg (L)") # Table 2 Vd*(WT/70)/F = 636 L (RSE 15.3%); Eq 12
 
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of WT/70 on CL/F (unitless)") # Methods 2.5.2 Eq 5: fixed at 0.75
-    e_wt_vc <- fixed(1); label("Allometric exponent of WT/70 on V/F (unitless)") # Methods 2.5.2 Eq 5: fixed at 1
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of WT/70 on CL/F (unitless)") # Methods 2.5.2 Eq 5: fixed at 0.75
+    cov_wt_vc <- fixed(1); label("Allometric exponent of WT/70 on V/F (unitless)") # Methods 2.5.2 Eq 5: fixed at 1
 
-    e_hct_cl <- -0.868; label("Power exponent of (HCT / 30%) on CL/F (unitless)") # Table 2 Haematocrit = -0.868 (RSE 18.5%); Eq 11
-    e_dose_tac_cl <- 0.616; label("Power exponent of (daily dose / 3 mg/day) on CL/F (unitless)") # Table 2 Daily dose of tacrolimus = 0.616 (RSE 8.4%); Eq 11
-    e_pod_cl <- 0.0807; label("Power exponent of (POD / 30 days) on CL/F (unitless)") # Table 2 Postoperative days = 0.0807 (RSE 29.0%); Eq 11
-    e_cyp3a5_expr_cl <- 0.3; label("Fractional change in CL/F for CYP3A5 expressers (unitless)") # Table 2 CYP3A5*1*3 = 0.3 (RSE 28.2%); Eq 11 x 1.3
-    e_conmed_voriconazole_cl <- -0.362; label("Fractional change in CL/F with voriconazole co-therapy (unitless)") # Table 2 Co-therapy with Voriconazole = -0.362 (RSE 11.8%); Eq 11 x 0.638
+    cov_hct_cl <- -0.868; label("Power exponent of (HCT / 30%) on CL/F (unitless)") # Table 2 Haematocrit = -0.868 (RSE 18.5%); Eq 11
+    cov_dose_tac_cl <- 0.616; label("Power exponent of (daily dose / 3 mg/day) on CL/F (unitless)") # Table 2 Daily dose of tacrolimus = 0.616 (RSE 8.4%); Eq 11
+    cov_pod_cl <- 0.0807; label("Power exponent of (POD / 30 days) on CL/F (unitless)") # Table 2 Postoperative days = 0.0807 (RSE 29.0%); Eq 11
+    cov_cyp3a5_expr_cl <- 0.3; label("Fractional change in CL/F for CYP3A5 expressers (unitless)") # Table 2 CYP3A5*1*3 = 0.3 (RSE 28.2%); Eq 11 x 1.3
+    cov_conmed_voriconazole_cl <- -0.362; label("Fractional change in CL/F with voriconazole co-therapy (unitless)") # Table 2 Co-therapy with Voriconazole = -0.362 (RSE 11.8%); Eq 11 x 0.638
 
     etalcl ~ 0.03961 # Table 2 BSV CL/F = 20.1 percent; log(0.201^2 + 1) = 0.03961
     etalvc ~ 0.6751 # Table 2 BSV Vd/F = 98.2 percent; log(0.982^2 + 1) = 0.6751
@@ -184,13 +184,13 @@ Cai_2020_tacrolimus <- function() {
   model({
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) *
-      (WT / 70)^e_wt_cl *
-      (HCT / 30)^e_hct_cl *
-      (DOSE_TAC_MGD / 3)^e_dose_tac_cl *
-      (POD / 30)^e_pod_cl *
-      (1 + e_cyp3a5_expr_cl * CYP3A5_EXPR) *
-      (1 + e_conmed_voriconazole_cl * CONMED_VORICONAZOLE)
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+      (WT / 70)^cov_wt_cl *
+      (HCT / 30)^cov_hct_cl *
+      (DOSE_TAC_MGD / 3)^cov_dose_tac_cl *
+      (POD / 30)^cov_pod_cl *
+      (1 + cov_cyp3a5_expr_cl * CYP3A5_EXPR) *
+      (1 + cov_conmed_voriconazole_cl * CONMED_VORICONAZOLE)
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
 
     kel <- cl / vc
 

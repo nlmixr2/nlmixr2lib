@@ -151,19 +151,19 @@ table below collects them.
 | symptomscore | `aucsc_int` | 14.6 score*day | Table 4, composite symptom score AUC, subgroup at or below 1,495 `ng*h/mL` (see Assumptions) |
 | symptomscore | `auc_cut1` | 1495 `ng*h/mL` | Table 6, composite symptom score AUC reference group |
 | symptomscore | `auc_cut2` | 14497 `ng*h/mL` | Table 6, composite symptom score AUC comparison group |
-| symptomscore | `e_auc_oselcarb_mid_aucsc` | -5.36 score*day | Table 6 (95% CI -8.73, -1.99; P = 0.0021) |
-| symptomscore | `e_auc_oselcarb_high_aucsc` | -7.03 score*day | Table 6 (95% CI -11.8, -2.27; P = 0.0042) |
-| symptomscore | `e_ic50_neuraminidase_aucsc` | 1.77 score*day | Table 6 (95% CI -1.31, 4.85; P = 0.257) |
+| symptomscore | `cov_auc_oselcarb_mid_aucsc` | -5.36 score*day | Table 6 (95% CI -8.73, -1.99; P = 0.0021) |
+| symptomscore | `cov_auc_oselcarb_high_aucsc` | -7.03 score*day | Table 6 (95% CI -11.8, -2.27; P = 0.0042) |
+| symptomscore | `cov_ic50_neuraminidase_aucsc` | 1.77 score*day | Table 6 (95% CI -1.31, 4.85; P = 0.257) |
 | symptomalleviation | `auc_cut1` | 1568 `ng*h/mL` | Table 6, time-to-alleviation reference group |
 | symptomalleviation | `auc_cut2` | 13638 `ng*h/mL` | Table 6, time-to-alleviation comparison group |
-| symptomalleviation | `e_auc_oselcarb_mid_haz` | log(1.85) | Table 6, HR 1.85 (95% CI 1.01, 3.39; P = 0.045) |
-| symptomalleviation | `e_auc_oselcarb_high_haz` | log(5.34) | Table 6, HR 5.34 (95% CI 2.37, 12.07; P < 0.001) |
-| symptomalleviation | `e_ic50_neuraminidase_haz` | log(0.82) | Table 6, HR 0.82 (95% CI 0.46, 1.45; P = 0.494) |
+| symptomalleviation | `cov_auc_oselcarb_mid_haz` | log(1.85) | Table 6, HR 1.85 (95% CI 1.01, 3.39; P = 0.045) |
+| symptomalleviation | `cov_auc_oselcarb_high_haz` | log(5.34) | Table 6, HR 5.34 (95% CI 2.37, 12.07; P < 0.001) |
+| symptomalleviation | `cov_ic50_neuraminidase_haz` | log(0.82) | Table 6, HR 0.82 (95% CI 0.46, 1.45; P = 0.494) |
 | shedding | `auc_cut1` | 0 `ng*h/mL` | Table 6, viral-shedding reference group |
 | shedding | `auc_cut2` | 14180 `ng*h/mL` | Table 6, viral-shedding comparison group |
-| shedding | `e_auc_oselcarb_mid_haz` | log(1.72) | Table 6, HR 1.72 (95% CI 0.98, 3.03; P = 0.059) |
-| shedding | `e_auc_oselcarb_high_haz` | log(2.42) | Table 6, HR 2.42 (95% CI 1.20, 4.84; P = 0.013) |
-| shedding | `e_ic50_neuraminidase_haz` | log(0.66) | Table 6, HR 0.66 (95% CI 0.38, 1.14; P = 0.136) |
+| shedding | `cov_auc_oselcarb_mid_haz` | log(1.72) | Table 6, HR 1.72 (95% CI 0.98, 3.03; P = 0.059) |
+| shedding | `cov_auc_oselcarb_high_haz` | log(2.42) | Table 6, HR 2.42 (95% CI 1.20, 4.84; P = 0.013) |
+| shedding | `cov_ic50_neuraminidase_haz` | log(0.66) | Table 6, HR 0.66 (95% CI 0.38, 1.14; P = 0.136) |
 | all three | `ic50_ref` | 0.18 nM | Table 6 IC50 reference group; assay value 0.18 +/- 0.11 nM in Methods, "NA inhibition assay" |
 | all three | 3-group indicator equations | n/a | Methods, "Univariable analyses" (cutoff optimisation) and Table 6 group boundaries |
 | all three | `AUC_OSELCARB` derivation | n/a | Methods, "Determination of plasma drug exposures" |

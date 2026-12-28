@@ -66,7 +66,7 @@ RoshanNS_2024_vancomycin <- function() {
     # level of the route covariate).
     lvc <- log(0.88); label("Central volume per kg body weight (L/kg)") # Table 3: V-pop = 0.88 L/kg (SE 0.096, RSE 10.8%)
     lcl <- log(0.11); label("Clearance per kg body weight, continuous infusion (L/h/kg)") # Table 3: Cl-pop = 0.11 L/h/kg (SE 0.0074, RSE 7.04%)
-    e_intinf_cl <- 0.48; label("Shift in log(CL) for intermittent vs continuous infusion (unitless)") # Table 3: Beta-Cl-route-IIV = 0.48 (SE 0.097, RSE 20.4%)
+    cov_intinf_cl <- 0.48; label("Shift in log(CL) for intermittent vs continuous infusion (unitless)") # Table 3: Beta-Cl-route-IIV = 0.48 (SE 0.097, RSE 20.4%)
 
     # Table 3 reports the SD of the random effects on the log scale
     # (omega 0.33 -> CV 33.96% and 34.31%); variance = 0.33^2.
@@ -84,7 +84,7 @@ RoshanNS_2024_vancomycin <- function() {
     # log(Cl) = log(Cl-pop) + beta-Cl-route-IIV*[route = IIV] + eta-Cl.
     # Per-kg parameters are scaled to the individual by body weight.
     vc <- exp(lvc + etalvc) * WT
-    cl <- exp(lcl + e_intinf_cl * intinf + etalcl) * WT
+    cl <- exp(lcl + cov_intinf_cl * intinf + etalcl) * WT
 
     kel <- cl / vc
 

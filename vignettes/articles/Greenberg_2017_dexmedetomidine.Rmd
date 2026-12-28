@@ -75,9 +75,9 @@ collects every `ini()` parameter and structural equation for review.
 |---|---|---|
 | `lcl` (`theta1`, CL at 70 kg and 43.6 weeks PMA) | `log(48.2)` L/h (RSE 9%) | Table 4, row `theta1 (L/h)` (bootstrap median 47.6, 95% CI 41.6-56.0) |
 | `lvc` (V at 70 kg) | `log(106.0)` L (RSE 30%) | Table 4, row `V (L, 70kg)` (bootstrap median 108.0, 95% CI 77.1-398.9) |
-| `e_wt_cl` (allometric weight exponent on CL) | `fixed(0.75)` | Methods 'PK Analysis', Table 3, and Table 4: `(WT/70)^0.75` |
-| `e_wt_vc` (allometric weight exponent on V) | `fixed(1)` | Methods 'PK Analysis' and Table 3: `(WT/70)^1.0` |
-| `e_page_cl` (`theta2`, PMA power exponent on CL) | `1.94` (RSE 27%) | Table 4, row `theta2` (bootstrap median 1.93, 95% CI 0.82-3.27) |
+| `cov_wt_cl` (allometric weight exponent on CL) | `fixed(0.75)` | Methods 'PK Analysis', Table 3, and Table 4: `(WT/70)^0.75` |
+| `cov_wt_vc` (allometric weight exponent on V) | `fixed(1)` | Methods 'PK Analysis' and Table 3: `(WT/70)^1.0` |
+| `cov_page_cl` (`theta2`, PMA power exponent on CL) | `1.94` (RSE 27%) | Table 4, row `theta2` (bootstrap median 1.93, 95% CI 0.82-3.27) |
 | `etalcl` (IIV variance on CL) | `0.11618` (35.1% CV; RSE 32%, shrinkage 6%) | Table 4, row `CL IIV`; `omega^2 = log(1 + 0.351^2)` (V IIV not estimable per Results) |
 | `propSd` (proportional residual SD) | `0.19` (19.0%; RSE 20%, shrinkage 10%) | Table 4, row `Proportional Error (%)` |
 | `addSd` (additive residual SD) | `0.11` ng/mL (RSE 25%, shrinkage 10%) | Table 4, row `Additive Error (ng/ml)` |

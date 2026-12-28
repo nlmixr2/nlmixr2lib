@@ -324,21 +324,21 @@ Mohanan_2017_fludarabine <- function() {
     # 2.0487, which rounds to the printed 2.05. A multiplicative structure
     # is therefore confirmed, not assumed.
     # --------------------------------------------------------------------
-    e_snp_nt5e_rs2295890_cl <- -0.3474877
+    cov_snp_nt5e_rs2295890_cl <- -0.3474877
     label("Effect of NT5E rs2295890 variant carriage on clearance; log scale (unitless)")
     # Mohanan 2017 Table 2: log(5.03 / 7.12); cells 'HET/MUT, AA' and 'WT, AA' (P = 3.8e-02)
 
-    e_fanconi_cl <- -0.8981970
+    cov_fanconi_cl <- -0.8981970
     label("Effect of Fanconi anemia (vs aplastic anemia) on clearance; log scale (unitless)")
     # Mohanan 2017 Table 2: log(2.90 / 7.12); cells 'WT, FA' and 'WT, AA' (P = 2.7e-07)
 
-    e_age_vc <- 0.013
+    cov_age_vc <- 0.013
     label("Effect of age on central volume; log scale (1/year)")
     # Mohanan 2017 Table 2 row 'Age on V' prints -0.013 (RSE 40.5%, P = 1.3e-02); sign INVERTED to
     # positive per Results, which states that V and k21 INCREASED with age, and per the base-model
     # back-solve documented in covariateData[[AGE]]$notes
 
-    e_age_k21 <- 0.016
+    cov_age_k21 <- 0.016
     label("Effect of age on the peripheral -> central rate constant k21; log scale (1/year)")
     # Mohanan 2017 Table 2, row 'Age on k21': 0.14 x exp(0.016 x age) (RSE 26.5%, P = 1.6e-04)
 
@@ -440,10 +440,10 @@ Mohanan_2017_fludarabine <- function() {
     #    Age enters V and k21 UNCENTRED: exp(beta * AGE), so exp(lvc) and
     #    exp(lk21) are the values at age 0 rather than at a reference age.
     cl <- exp(lcl + etalcl + iov_cl) * BSA *
-      exp(e_snp_nt5e_rs2295890_cl * SNP_NT5E_RS2295890 + e_fanconi_cl * DIS_FANCONI)
-    vc <- exp(lvc + etalvc + iov_vc) * BSA * exp(e_age_vc * AGE)
+      exp(cov_snp_nt5e_rs2295890_cl * SNP_NT5E_RS2295890 + cov_fanconi_cl * DIS_FANCONI)
+    vc <- exp(lvc + etalvc + iov_vc) * BSA * exp(cov_age_vc * AGE)
     k12 <- exp(lk12 + etalk12 + iov_k12)
-    k21 <- exp(lk21 + etalk21 + iov_k21) * exp(e_age_k21 * AGE)
+    k21 <- exp(lk21 + etalk21 + iov_k21) * exp(cov_age_k21 * AGE)
 
     # 3. Micro-constants.
     kel <- cl / vc

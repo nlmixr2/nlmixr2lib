@@ -59,8 +59,8 @@ received dexamethasone (Table 1). The median dose was 10 mg/kg (range
 | `lvc` | log(4.40 L) at 70 kg | Table 2 |
 | `lq` | log(0.031 L/h) | Table 2 |
 | `lvp` | log(4.49 L) | Table 2 |
-| `e_wt_cl` | 0.62 | Table 2 |
-| `e_wt_vc` | 0.50 | Table 2 |
+| `cov_wt_cl` | 0.62 | Table 2 |
+| `cov_wt_vc` | 0.50 | Table 2 |
 | `etalcl` | 0.10291 = 0.3208^2 (32.08 %CV) | Table 2; %CV = 100 sqrt(omega^2), Supplement 2 eMethods |
 | `propSd` | 0.2766 | Table 2 ('Multiplicative error (%)' 27.66); error form Supplement 2 eMethods Eq. 3 |
 | Infusion | 10 mg/kg over ~30 min, max 1000 mg | Methods, Study Design |

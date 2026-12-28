@@ -79,8 +79,8 @@ Standing_2012_oseltamivir <- function() {
     lq_liver    <- fixed(log(75));    label("Liver blood flow at 70 kg, FQ; [ adult value] (L/h)")                       # Standing 2012 Methods: FQ adult value 75 L/h/70 kg (ref 21)
 
     # Fixed allometric exponents (Standing 2012 Methods, Tod et al. 2008 scaling).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on clearances; CLU, CLM, CLI, FQ (unitless)")                              # Standing 2012 Methods: 0.75 on clearance (Tod et al.)
-    e_wt_vc <- fixed(1.0);  label("Allometric exponent on volumes; VD, VDM (unitless)")                                           # Standing 2012 Methods: linear weight scaling on volumes (exponent 1.0)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on clearances; CLU, CLM, CLI, FQ (unitless)")                              # Standing 2012 Methods: 0.75 on clearance (Tod et al.)
+    cov_wt_vc <- fixed(1.0);  label("Allometric exponent on volumes; VD, VDM (unitless)")                                           # Standing 2012 Methods: linear weight scaling on volumes (exponent 1.0)
 
     # HCE1 maturation Hill-sigmoid parameters fitted by Standing 2012 to the
     # Yang et al. 2009 HCE1 expression data (Standing 2012 Fig 2 caption).
@@ -125,11 +125,11 @@ Standing_2012_oseltamivir <- function() {
 
     # Individual structural parameters (typical * IIV * size * maturation).
     ka    <- exp(lka  + etalka)
-    cl    <- exp(lcl  + etalcl)  * (WT / ref_wt)^e_wt_cl * fmat_renal
-    clint_hepatic   <- exp(lclint_hepatic + etalclint_hepatic) * (WT / ref_wt)^e_wt_cl * fmat_hce1
-    q_liver    <- exp(lq_liver)            * (WT / ref_wt)^e_wt_cl
-    vc    <- exp(lvc)            * (WT / ref_wt)^e_wt_vc
-    vc_oselcarb <- exp(lvc_oselcarb)         * (WT / ref_wt)^e_wt_vc
+    cl    <- exp(lcl  + etalcl)  * (WT / ref_wt)^cov_wt_cl * fmat_renal
+    clint_hepatic   <- exp(lclint_hepatic + etalclint_hepatic) * (WT / ref_wt)^cov_wt_cl * fmat_hce1
+    q_liver    <- exp(lq_liver)            * (WT / ref_wt)^cov_wt_cl
+    vc    <- exp(lvc)            * (WT / ref_wt)^cov_wt_vc
+    vc_oselcarb <- exp(lvc_oselcarb)         * (WT / ref_wt)^cov_wt_vc
     kam   <- exp(lkam)
 
     # Well-stirred hepatic model (Standing 2012 Methods):

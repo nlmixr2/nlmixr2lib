@@ -85,10 +85,10 @@ clearance terms by age. That simulated population is not the fitted one.
 | `lka` | log(0.0128) 1/h | PK `$THETA(6)`; Supplementary Table 1 (0.013) |
 | `lvp2` | log(1.47) L | PK `$THETA(7)`; Supplementary Table 1 |
 | `lq2` | log(0.0078) L/h | PK `$THETA(8)`; Supplementary Table 1 |
-| `e_wt_vc_vp` | 1 (fixed) | PK `$PK` `WTV = (WT/70)**1`; Supplementary Methods |
-| `e_wt_cl_q_agege5` | 0.75 (fixed) | PK `$PK` `WTCL = (WT/70)**0.75`; Supplementary Methods (from 5 years) |
-| `e_wt_cl_q_age2to5` | 0.9 (fixed) | Supplementary Methods (2 to 5 years) |
-| `e_wt_cl_q_agelt2` | 1.0 (fixed) | Supplementary Methods (6 months to 2 years) |
+| `cov_wt_vc_vp` | 1 (fixed) | PK `$PK` `WTV = (WT/70)**1`; Supplementary Methods |
+| `cov_wt_cl_q_agege5` | 0.75 (fixed) | PK `$PK` `WTCL = (WT/70)**0.75`; Supplementary Methods (from 5 years) |
+| `cov_wt_cl_q_age2to5` | 0.9 (fixed) | Supplementary Methods (2 to 5 years) |
+| `cov_wt_cl_q_agelt2` | 1.0 (fixed) | Supplementary Methods (6 months to 2 years) |
 | `etalcl + etalvc` | 0.0863, 0.0797, 0.117 | PK `$OMEGA BLOCK(2)`; Supplementary Table 1 (30.0% CV, 35.2% CV, correlation 79%) |
 | `propSd` | sqrt(0.0337) = 0.1836 | PK `$SIGMA`; Supplementary Table 1 (18.5%) |
 | TRA = C^N / (C^N + IC50^N) | -- | Supplementary Methods equation; Figure 1C; PD `$PRED` (`EMAX = 1`) |

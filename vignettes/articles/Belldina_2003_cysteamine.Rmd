@@ -60,7 +60,7 @@ below collects them for review.
 | `lq` (Q/F) | `log(65.26)` L/h | Table 2: Q mean = 29.8 mL/min/kg * 36.5 kg * 60/1000 |
 | `lvp` (Vp/F) | `log(478.15)` L | Table 2: Vss/F mean = 15.1 L/kg * 36.5 kg = 551.15 L; Vp = Vss - Vc |
 | `ltlag` (Alag) | `log(0.44)` h | Table 2: Alag mean = 0.44 h (range 0.22-0.92; geomean 0.41) |
-| `e_wt_cl_q`, `e_wt_vc_vp` | `fixed(1.0)` | Paper per-kg parameterisation -> linear weight scaling |
+| `cov_wt_cl_q`, `cov_wt_vc_vp` | `fixed(1.0)` | Paper per-kg parameterisation -> linear weight scaling |
 | `lec50` (EC50) | `log(15.3)` umol/L | Table 3: EC50 mean = 15.3 uM (range 0.6-61.1; geomean 5.6) |
 | `lke0` (Ke0) | `log(2.2)` 1/h | Table 3: Ke0 mean = 2.2 1/h (range 0.2-8.9; geomean 1.3) |
 | `lrbase` (BL) | `log(0.91)` nmol/mg | Table 3: BL mean = 0.91 nmol/mg (range 0.13-1.9; geomean 0.76) |
@@ -420,7 +420,7 @@ knitr::kable(
   volume terms in Table 2 are reported as per-kg quantities (CL/F in
   mL/min/kg, Vc/F and Vss/F in L/kg, Q in mL/min/kg), implying linear
   (allometric exponent = 1.0) weight scaling. The library encodes this
-  via `e_wt_cl_q <- fixed(1.0)` and `e_wt_vc_vp <- fixed(1.0)` on the
+  via `cov_wt_cl_q <- fixed(1.0)` and `cov_wt_vc_vp <- fixed(1.0)` on the
   shared exponents, with absolute reference values computed at the
   arithmetic-mean weight 36.5 kg of the 11 patients in Table 1
   (43.8 + 39.0 + 57.2 + 22.5 + 18.4 + 14.3 + 29.1 + 47.0 + 60.2 + 38.7 +

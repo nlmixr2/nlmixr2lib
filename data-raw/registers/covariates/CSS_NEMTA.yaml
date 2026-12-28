@@ -23,7 +23,7 @@ example_models:
 - Kemal_2026_nemtabrutinib_hypertension.R
 - Kemal_2026_nemtabrutinib.R
 notes: 'Reference: enters the exposure-response models as an UNCENTRED linear term
-  on the logit scale, `e_css_nemta_logitbor * CSS_NEMTA`, so that each model''s intercept
+  on the logit scale, `cov_css_nemta_logitbor * CSS_NEMTA`, so that each model''s intercept
   is the raw `glm` intercept printed (or digitized) for it. This differs deliberately
   from `CSS_ALBIFN`, which is centred on a reference individual''s exposure because
   its source tabulates fitted probabilities rather than coefficients. Observed distribution

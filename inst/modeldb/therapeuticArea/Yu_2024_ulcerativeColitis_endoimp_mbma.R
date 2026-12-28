@@ -220,16 +220,16 @@ Yu_2024_ulcerativeColitis_endoimp_mbma <- function() {
     # ========================================================================
 
     # ---- Covariate effects ---------------------------------------------------
-    e_t_diag_uc_pbo <- -1.24
+    cov_t_diag_uc_pbo <- -1.24
     label("Power exponent on disease duration, on the placebo logit (unitless)")
     # Table 2 'COV duration (on E0)', endoscopic improvement = -1.24 (-1.60,
     # -0.873); footnote d (power model).
-    e_t_diag_uc_emax <- -5.38e-4
+    cov_t_diag_uc_emax <- -5.38e-4
     label("Additive disease-duration effect on the logit per drug term of the source code; enters 12 times (1/year)")
     # Table 2 'COV duration (on E drug)', endoscopic improvement = -5.38e-4
     # (-7.20e-4, -3.55e-4); footnote e (proportional, i.e. additive
     # Equation 10, model).
-    e_prior_tnf_pct_emax <- -2.85e-2
+    cov_prior_tnf_pct_emax <- -2.85e-2
     label("Additive prior anti-TNF effect on the logit per drug term of the source code, per unit FRACTION; enters 12 times (unitless)")
     # Table 2 'COV TNF (on E drug)', endoscopic improvement = -2.85e-2
     # (-3.82e-2, -1.88e-2); footnote e.
@@ -363,11 +363,11 @@ Yu_2024_ulcerativeColitis_endoimp_mbma <- function() {
     # taken as the Table 1 'Total' medians, 22.4% prior anti-TNF and 7.1
     # years. kRef only matters when T_DIAG_UC differs from 7 years.
     tnfFrac <- PRIOR_TNF_PCT / 100
-    kRef <- 12 * ((0.5 - 0.224) * e_prior_tnf_pct_emax +
-      (7 - 7.1) * e_t_diag_uc_emax)
-    pboEff <- (lpbo_ref - kRef) * (T_DIAG_UC / 7)^e_t_diag_uc_pbo + kRef
-    covEff <- 12 * ((tnfFrac - 0.5) * e_prior_tnf_pct_emax +
-      (T_DIAG_UC - 7) * e_t_diag_uc_emax)
+    kRef <- 12 * ((0.5 - 0.224) * cov_prior_tnf_pct_emax +
+      (7 - 7.1) * cov_t_diag_uc_emax)
+    pboEff <- (lpbo_ref - kRef) * (T_DIAG_UC / 7)^cov_t_diag_uc_pbo + kRef
+    covEff <- 12 * ((tnfFrac - 0.5) * cov_prior_tnf_pct_emax +
+      (T_DIAG_UC - 7) * cov_t_diag_uc_emax)
 
     # ---- Drug effects ----------------------------------------------------------
     edInfliximab <- emax_infliximab * (CONMED_INFLIXIMAB_DOSE > 0)

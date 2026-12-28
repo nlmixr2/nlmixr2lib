@@ -125,7 +125,7 @@ OHanlon_2023_normalGfr <- function() {
     label("Standard GFR for a 70 kg, 176 cm male (56.1 kg FFM), GFR_STD (mL/min)") # Table 3 'GFR_STD' = 116 mL/min/70 kg TBM (95% CI 112-120)
     ffat_gfr <- fixed(0)
     label("Fat-mass fraction of normal fat mass for GFR, Ffat (unitless)") # Table 3 'FFAT' = 0 FIXED
-    e_ffm_gfr <- fixed(0.75)
+    cov_ffm_gfr <- fixed(0.75)
     label("Theory-based allometric exponent on normal fat mass, WBE (unitless)") # Methods Eq. 4 and 'Model for nGFR'; Appendix S2 NGFR(): FSZGFR = (NFMGFR / NFMGFRSTD)^(3/4)
     ltmat50 <- log(33.6)
     label("Postmenstrual age at 50% of mature GFR, PMAT50 (week)") # Table 3 'PMAT50' = 33.6 PMA week (95% CI 29.5-39.1)
@@ -150,7 +150,7 @@ OHanlon_2023_normalGfr <- function() {
     # Eqs. 2-4: NFM = FFM + Ffat * (WT - FFM); NFMstd = 56.1 + Ffat * (70 - 56.1).
     nfm <- FFM + ffat_gfr * (WT - FFM)
     nfm_std <- 56.1 + ffat_gfr * (70 - 56.1)
-    fsize <- (nfm / nfm_std)^e_ffm_gfr
+    fsize <- (nfm / nfm_std)^cov_ffm_gfr
 
     # Eq. 20: sigmoid PMA maturation.
     tmat50 <- exp(ltmat50)

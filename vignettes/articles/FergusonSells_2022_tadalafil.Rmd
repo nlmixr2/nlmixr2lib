@@ -57,12 +57,12 @@ here.
 |----------------------|-------|-----------------|
 | `lka` | log(0.860) 1/h | Table 2, Ka |
 | `lcl` (CL/F, taking bosentan) | log(3.23) L/h | Table 2, 'Patients taking bosentan' |
-| `e_conmed_bosentan_cl` | -0.418 | Table 2, 'Effect of non-bosentan' |
+| `cov_conmed_bosentan_cl` | -0.418 | Table 2, 'Effect of non-bosentan' |
 | `lvc` (V/F at 70 kg) | log(88.1) L | Table 2, 'V/F 70 kg patient' |
-| `e_wt_vc` | 1 (fixed) | Table 2, 'Effect of weight' |
+| `cov_wt_vc` | 1 (fixed) | Table 2, 'Effect of weight' |
 | `lfdepot` | log(1) (fixed) | Table 2, 'F' |
-| `e_dose_fdepot` | -0.227 | Table 2, 'Effect of dose (continuous) on F' |
-| `e_age_fdepot` | 0.100 | Table 2, 'Effect of age on F' |
+| `cov_dose_fdepot` | -0.227 | Table 2, 'Effect of dose (continuous) on F' |
+| `cov_age_fdepot` | 0.100 | Table 2, 'Effect of age on F' |
 | `etalka` | log(1 + 2.01^2) = 1.617 | Table 2, Ka IIV 201% CV (footnote b) |
 | `etalcl` | log(1 + 0.485^2) = 0.211 | Table 2, CL/F IIV 48.5% CV (footnote b) |
 | `etalvc` | log(1 + 0.321^2) = 0.0981 | Table 2, V/F IIV 32.1% CV (footnote b) |
@@ -114,11 +114,11 @@ table3 <- tibble::tribble(
 typical <- tidyr::crossing(cohorts, bosentan = c("No", "Yes")) |>
   dplyr::mutate(
     CONMED_BOSENTAN = as.integer(bosentan == "Yes"),
-    fdepot = exp(th[["lfdepot"]]) * (DOSE / 16.27)^th[["e_dose_fdepot"]] *
-      (AGE / 52.4)^th[["e_age_fdepot"]],
+    fdepot = exp(th[["lfdepot"]]) * (DOSE / 16.27)^th[["cov_dose_fdepot"]] *
+      (AGE / 52.4)^th[["cov_age_fdepot"]],
     cl = exp(th[["lcl"]]) *
-      (1 + th[["e_conmed_bosentan_cl"]] * (1 - CONMED_BOSENTAN)),
-    vc = exp(th[["lvc"]]) * (WT / 70)^th[["e_wt_vc"]],
+      (1 + th[["cov_conmed_bosentan_cl"]] * (1 - CONMED_BOSENTAN)),
+    vc = exp(th[["lvc"]]) * (WT / 70)^th[["cov_wt_vc"]],
     cl_f_model = cl / fdepot,
     v_f_model = vc / fdepot,
     auc_model = 1000 * DOSE / cl_f_model,
@@ -174,7 +174,7 @@ from 2.5 to 20 mg within the same patient, and then declin[es] by 15% as the
 dose increases from 20 to 40 mg":
 
 ```{r dose-effect}
-f_ratio <- function(d1, d2) (d2 / d1)^th[["e_dose_fdepot"]]
+f_ratio <- function(d1, d2) (d2 / d1)^th[["cov_dose_fdepot"]]
 decline <- 100 * (1 - c(f_ratio(2.5, 20), f_ratio(20, 40)))
 decline
 stopifnot(abs(decline[1] - 38) < 1, abs(decline[2] - 15) < 1)

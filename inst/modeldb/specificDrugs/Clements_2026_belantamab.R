@@ -243,14 +243,14 @@ Clements_2026_belantamab <- function() {
     # (Supporting Information, 'Covariate mathematical structures';
     # control stream $PK).
     # ------------------------------------------------------------------
-    e_alb_cl <- -0.879; label("Power exponent of baseline albumin on CL, ALB/38 (unitless)") # Table 2: Baseline albumin effect on CLADC = -0.879 (RSE 17.8%)
-    e_sbcma_cl <- 0.258; label("Power exponent of baseline sBCMA on CL, SBCMA/72.85 (unitless)") # Table 2: Baseline sBCMA effect on CLADC = 0.258 (RSE 13.5%)
-    e_sexf_cl <- -0.126; label("Proportional shift in CL for females (fraction)") # Table 2: Effect of female sex on CLADC = -0.126 (RSE 32.1%)
-    e_wt_cl <- 0.488; label("Power exponent of baseline body weight on CL, WT/74.65 (unitless)") # Table 2: Body weight effect on CLADC = 0.488 (RSE 19.7%)
-    e_sbcma_kkill <- 0.318; label("Power exponent of baseline sBCMA on KDEATH, SBCMA/72.85 (unitless)") # Table 2: Baseline sBCMA effect on KDEATH = 0.318 (RSE 19.6%)
-    e_sexf_vc <- -0.136; label("Proportional shift in VC for females (fraction)") # Table 2: Effect of female sex on belantamab mafodotin VC = -0.136 (RSE 19.4%)
-    e_wt_vc <- 0.506; label("Power exponent of baseline body weight on VC, WT/74.65 (unitless)") # Table 2: Body weight effect on belantamab mafodotin VC = 0.506 (RSE 13.1%)
-    e_dis_emd_kkill <- -0.684; label("Proportional shift in KDEATH with extramedullary disease (fraction)") # Table 2: Extramedullary disease effect on KDEATH = -0.684 (RSE 12.7%)
+    cov_alb_cl <- -0.879; label("Power exponent of baseline albumin on CL, ALB/38 (unitless)") # Table 2: Baseline albumin effect on CLADC = -0.879 (RSE 17.8%)
+    cov_sbcma_cl <- 0.258; label("Power exponent of baseline sBCMA on CL, SBCMA/72.85 (unitless)") # Table 2: Baseline sBCMA effect on CLADC = 0.258 (RSE 13.5%)
+    cov_sexf_cl <- -0.126; label("Proportional shift in CL for females (fraction)") # Table 2: Effect of female sex on CLADC = -0.126 (RSE 32.1%)
+    cov_wt_cl <- 0.488; label("Power exponent of baseline body weight on CL, WT/74.65 (unitless)") # Table 2: Body weight effect on CLADC = 0.488 (RSE 19.7%)
+    cov_sbcma_kkill <- 0.318; label("Power exponent of baseline sBCMA on KDEATH, SBCMA/72.85 (unitless)") # Table 2: Baseline sBCMA effect on KDEATH = 0.318 (RSE 19.6%)
+    cov_sexf_vc <- -0.136; label("Proportional shift in VC for females (fraction)") # Table 2: Effect of female sex on belantamab mafodotin VC = -0.136 (RSE 19.4%)
+    cov_wt_vc <- 0.506; label("Power exponent of baseline body weight on VC, WT/74.65 (unitless)") # Table 2: Body weight effect on belantamab mafodotin VC = 0.506 (RSE 13.1%)
+    cov_dis_emd_kkill <- -0.684; label("Proportional shift in KDEATH with extramedullary disease (fraction)") # Table 2: Extramedullary disease effect on KDEATH = -0.684 (RSE 12.7%)
 
     # ------------------------------------------------------------------
     # Between-subject variability. Table 2 reports CV% = 100 *
@@ -287,15 +287,15 @@ Clements_2026_belantamab <- function() {
     mw_sbcma <- 6
 
     # 1. Individual parameters (control stream $PK)
-    cl <- exp(lcl + etalcl) * (ALB / 38)^e_alb_cl * (SBCMA / 72.85)^e_sbcma_cl *
-      (1 + e_sexf_cl * SEXF) * (WT / 74.65)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (1 + e_sexf_vc * SEXF) * (WT / 74.65)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (ALB / 38)^cov_alb_cl * (SBCMA / 72.85)^cov_sbcma_cl *
+      (1 + cov_sexf_cl * SEXF) * (WT / 74.65)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (1 + cov_sexf_vc * SEXF) * (WT / 74.65)^cov_wt_vc
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)
     kdeg <- exp(lkdeg + etalkdeg)
     kd <- exp(lkd + etalkd)
-    kkill <- exp(lkkill + etalkkill) * (SBCMA / 72.85)^e_sbcma_kkill *
-      (1 + e_dis_emd_kkill * DIS_EMD)
+    kkill <- exp(lkkill + etalkkill) * (SBCMA / 72.85)^cov_sbcma_kkill *
+      (1 + cov_dis_emd_kkill * DIS_EMD)
     p <- exp(lp + etalp)
     kpout <- exp(lkpout + etalkpout)
 

@@ -99,15 +99,15 @@ Swartling_2022_cefotaxime <- function() {
     # Allometric body-weight exponents. Hard-coded (not estimated) in Online
     # Resource 2: TVCL = THETA(1)*(BWAI/92)**0.75, TVV1 = THETA(2)*(BWAI/92),
     # TVV2 = THETA(3)*(BWAI/92), TVQ = THETA(4)*(BWAI/92)**0.75.
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent of WT/92 on CL and Q (unitless)") # Swartling 2022 Table 2 footnotes a and d; Online Resource 2 $PK
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent of WT/92 on Vc and Vp (unitless)")  # Swartling 2022 Table 2 footnotes b and c; Online Resource 2 $PK
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent of WT/92 on CL and Q (unitless)") # Swartling 2022 Table 2 footnotes a and d; Online Resource 2 $PK
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent of WT/92 on Vc and Vp (unitless)")  # Swartling 2022 Table 2 footnotes b and c; Online Resource 2 $PK
 
     # eCLcr effect on CL. Table 2 footnote a and Online Resource 2:
     #   CLCOV = THETA(7)*((COGBWA-94)/1000) for COGBWA <= 120, and
     #   CLCOV = THETA(7)*((120-94)/1000) above it;
     #   TVCL = THETA(1)*(BWAI/92)**0.75*(1+CLCOV)
     # so the coefficient is a fractional change in CL per 1000 mL/min.
-    e_crcl_cl <- 6.67; label("Fractional change in CL per 1000 mL/min of CRCL below the cap (unitless)") # Swartling 2022 Table 2: theta_cov (eCLcr <= 120) 6.67 (RSE 17%)
+    cov_crcl_cl <- 6.67; label("Fractional change in CL per 1000 mL/min of CRCL below the cap (unitless)") # Swartling 2022 Table 2: theta_cov (eCLcr <= 120) 6.67 (RSE 17%)
     crcl_cap <- fixed(120); label("Upper cap applied to CRCL before the CL effect (mL/min)")              # Swartling 2022 Results: slope fixed to zero above 120 mL/min, 'equals truncating eCLcr at high values'; Table 2 footnote a
 
     # Shared random effect. Online Resource 2: CL = TVCL*EXP(ETA(1)) and
@@ -133,9 +133,9 @@ Swartling_2022_cefotaxime <- function() {
   model({
     # Covariate terms (Swartling 2022 Table 2 footnotes a-d; Online Resource 2).
     crcl_capped <- min(CRCL, crcl_cap)
-    crcl_eff <- 1 + e_crcl_cl * (crcl_capped - 94) / 1000
-    wt_cl_q <- (WT / 92)^e_wt_cl_q
-    wt_vc_vp <- (WT / 92)^e_wt_vc_vp
+    crcl_eff <- 1 + cov_crcl_cl * (crcl_capped - 94) / 1000
+    wt_cl_q <- (WT / 92)^cov_wt_cl_q
+    wt_vc_vp <- (WT / 92)^cov_wt_vc_vp
 
     # Individual parameters. One eta is shared by CL and Vc, scaled on Vc.
     cl <- exp(lcl + etalcl) * wt_cl_q * crcl_eff

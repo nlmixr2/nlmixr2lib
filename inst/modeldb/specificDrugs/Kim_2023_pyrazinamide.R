@@ -158,8 +158,8 @@ Kim_2023_pyrazinamide <- function() {
     # exponents of 0.75 and 1, respectively" (Kim 2023 Methods). Confirmed by
     # the FIX flags in Supplementary File S1 $THETA: '(0.75 FIX)' = THETA(6)
     # and '(1 FIX)' = THETA(7). Neither is given an %RSE in Table 2.
-    e_lbm_cl <- fixed(0.75); label("Allometric exponent of lean body weight on CL/F (unitless)")     # Kim 2023 Methods; Suppl. S1 $THETA (0.75 FIX) = S1 THETA(6)
-    e_lbm_vc <- fixed(1.0);  label("Allometric exponent of lean body weight on V/F (unitless)")      # Kim 2023 Methods; Suppl. S1 $THETA (1 FIX) = S1 THETA(7)
+    cov_lbm_cl <- fixed(0.75); label("Allometric exponent of lean body weight on CL/F (unitless)")     # Kim 2023 Methods; Suppl. S1 $THETA (0.75 FIX) = S1 THETA(6)
+    cov_lbm_vc <- fixed(1.0);  label("Allometric exponent of lean body weight on V/F (unitless)")      # Kim 2023 Methods; Suppl. S1 $THETA (1 FIX) = S1 THETA(7)
 
     # Geriatric-diabetes effect on CL/F. Kim 2023 encodes the categorical
     # effect as a fractional increase from 1: Table 2 gives the covariate row
@@ -169,7 +169,7 @@ Kim_2023_pyrazinamide <- function() {
     # theta2 = 0.32 therefore raises CL/F by 32%, giving
     # 4.49 * 1.32 = 5.93 L/h, which matches the 5.9 L/h quoted in the Results
     # text for geriatric diabetic patients.
-    e_age_ge70_diab_cl <- 0.32; label("Fractional increase in CL/F for patients >= 70 years old with diabetes mellitus (unitless)")  # Kim 2023 Table 2 theta2; = S1 THETA(8)
+    cov_age_ge70_diab_cl <- 0.32; label("Fractional increase in CL/F for patients >= 70 years old with diabetes mellitus (unitless)")  # Kim 2023 Table 2 theta2; = S1 THETA(8)
 
     # Interindividual variability. Table 2 reports the IIV rows as
     # "omega^2; <parameter> (%)", i.e. the variance multiplied by 100. The
@@ -217,8 +217,8 @@ Kim_2023_pyrazinamide <- function() {
     #   V/F  = 44.2 * (LBW/48)^1
     #   Ka   = 1.49
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (LBM / 48)^e_lbm_cl * (1 + e_age_ge70_diab_cl * age_ge70_diab)
-    vc <- exp(lvc + etalvc) * (LBM / 48)^e_lbm_vc
+    cl <- exp(lcl + etalcl) * (LBM / 48)^cov_lbm_cl * (1 + cov_age_ge70_diab_cl * age_ge70_diab)
+    vc <- exp(lvc + etalvc) * (LBM / 48)^cov_lbm_vc
 
     kel <- cl / vc
 

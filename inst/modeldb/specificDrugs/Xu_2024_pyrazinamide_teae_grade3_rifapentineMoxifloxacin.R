@@ -89,14 +89,14 @@ Xu_2024_pyrazinamide_teae_grade3_rifapentineMoxifloxacin <- function() {
   )
 
   ini({
-    # logit(P) = logit_ref + e_auc_logit * (AUCss - 349) / 100
-    #            + e_age_logit * (AGE - 31) / 10.
+    # logit(P) = logit_ref + cov_auc_logit * (AUCss - 349) / 100
+    #            + cov_age_logit * (AGE - 31) / 10.
     # Anchor: Results 'In the 4-month rifapentine-moxifloxacin regimen,
     # pyrazinamide AUCss at 349 mg*h/L (95% CI, 299-405 mg*h/L) was
     # associated with 18% probability of grade 3 or higher adverse events'.
     logit_ref <- -1.516347; label("Logit of the probability of a grade >= 3 adverse event at AUCss = 349 mg*h/L and age 31 years (unitless)") # Results: AUCss 349 mg*h/L associated with 18% probability, logit(0.18) = -1.516347; intercept not printed
-    e_auc_logit <- log(1.22); label("Log odds ratio of a grade >= 3 adverse event per 100 mg*h/L increase in AUCss (unitless)") # Table E5 multivariable: OR = 1.22 (95% CI 1.03-1.43) per 100 mg*h/L, P = 0.020
-    e_age_logit <- log(1.19); label("Log odds ratio of a grade >= 3 adverse event per 10-year increase in age (unitless)") # Table E5 multivariable: OR = 1.19 (95% CI 1.02-1.38) per 10 years, P = 0.027
+    cov_auc_logit <- log(1.22); label("Log odds ratio of a grade >= 3 adverse event per 100 mg*h/L increase in AUCss (unitless)") # Table E5 multivariable: OR = 1.22 (95% CI 1.03-1.43) per 100 mg*h/L, P = 0.020
+    cov_age_logit <- log(1.19); label("Log odds ratio of a grade >= 3 adverse event per 10-year increase in age (unitless)") # Table E5 multivariable: OR = 1.19 (95% CI 1.02-1.38) per 10 years, P = 0.027
 
     # Bernoulli likelihood in the source; the additive residual below is a
     # placeholder so rxode2 has an error model to attach to the probability.
@@ -105,8 +105,8 @@ Xu_2024_pyrazinamide_teae_grade3_rifapentineMoxifloxacin <- function() {
 
   model({
     logit_teae_grade3 <- logit_ref +
-      e_auc_logit * (AUC_PYRAZINAMIDE - 349) / 100 +
-      e_age_logit * (AGE - 31) / 10
+      cov_auc_logit * (AUC_PYRAZINAMIDE - 349) / 100 +
+      cov_age_logit * (AGE - 31) / 10
     prob_teae_grade3 <- expit(logit_teae_grade3)
     prob_teae_grade3 ~ add(addSd_prob_teae_grade3)
   })

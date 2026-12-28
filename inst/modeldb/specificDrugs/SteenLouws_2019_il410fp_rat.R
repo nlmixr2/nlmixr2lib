@@ -102,7 +102,7 @@ SteenLouws_2019_il410fp_rat <- function() {
     # 0.14-0.22). Encoded as a bioavailability into central: of the IV dose,
     # only this fraction reaches the slowly cleared, measurable pool.
 
-    e_form_il410fp_highsa_fcentral <- log(0.67 / 0.17)
+    cov_form_il410fp_highsa_fcentral <- log(0.67 / 0.17)
     label("Effect of high sialylation (highSA) on the log surviving fraction (unitless)")
     # Fig. 4c 'F-slow' table: IL4-10 FP highSA fraction = 0.67 (Results: 95% CI
     # 0.5-0.86). On the log scale the highSA glycoform shifts the reference
@@ -132,7 +132,7 @@ SteenLouws_2019_il410fp_rat <- function() {
     # dose survives the fast route (surviving fraction = 1). The asialofetuin
     # override is applied on the linear (fraction) scale because F = 1 is a
     # structural ceiling, not a log-additive shift.
-    fsurv_base <- exp(lfcentral + e_form_il410fp_highsa_fcentral * FORM_IL410FP_HIGHSA)
+    fsurv_base <- exp(lfcentral + cov_form_il410fp_highsa_fcentral * FORM_IL410FP_HIGHSA)
     fsurv <- fsurv_base + (1 - fsurv_base) * CONMED_ASIALOFETUIN
 
     d/dt(central) <- -kel * central

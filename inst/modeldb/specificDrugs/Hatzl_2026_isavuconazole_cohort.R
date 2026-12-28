@@ -120,9 +120,9 @@ Hatzl_2026_isavuconazole_cohort <- function() {
     # Supplementary Methods 'Prior parameter values': Q 6.4 L/h (Figure S3: identical in both panels)
     lvp <- fixed(log(220)); label("Peripheral volume of distribution for a 70 kg adult (L)")
     # Supplementary Methods 'Prior parameter values': V2 220 L (Figure S3: identical in both panels)
-    e_wt_q <- fixed(0.75); label("Allometric exponent on Q (unitless)")
+    cov_wt_q <- fixed(0.75); label("Allometric exponent on Q (unitless)")
     # Supplementary Methods 'Prior parameter values': 0.75 for clearances
-    e_wt_vp <- fixed(1); label("Allometric exponent on V2 (unitless)")
+    cov_wt_vp <- fixed(1); label("Allometric exponent on V2 (unitless)")
     # Supplementary Methods 'Prior parameter values': 1.0 for volumes
 
     # Lognormal CVs converted as omega^2 = log(CV^2 + 1). No covariances.
@@ -136,8 +136,8 @@ Hatzl_2026_isavuconazole_cohort <- function() {
   model({
     cl <- exp(lcl + etalcl)
     vc <- exp(lvc + etalvc)
-    q <- exp(lq) * (WT / 70)^e_wt_q
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vp
+    q <- exp(lq) * (WT / 70)^cov_wt_q
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vp
 
     kel <- cl / vc
     k12 <- q / vc

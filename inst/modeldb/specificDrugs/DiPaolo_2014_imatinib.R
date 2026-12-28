@@ -128,11 +128,11 @@ DiPaolo_2014_imatinib <- function() {
     # ----- Threshold effect of alpha-1 acid glycoprotein -----
     # Multiplicative factors applied only when AAG exceeds 0.94 g/L
     # (94 mg/dL as printed in the source).
-    e_aag_cl <- 0.775; label("CL/F multiplicative factor when AAG exceeds 0.94 g/L (unitless)")  # Yang 2025 Table 1: (0.775 if AGP > 94 mg/dL)
-    e_aag_vc <- 0.793; label("Vc/F multiplicative factor when AAG exceeds 0.94 g/L (unitless)")  # Yang 2025 Table 1: (0.793 if AGP > 94 mg/dL)
+    cov_aag_cl <- 0.775; label("CL/F multiplicative factor when AAG exceeds 0.94 g/L (unitless)")  # Yang 2025 Table 1: (0.775 if AGP > 94 mg/dL)
+    cov_aag_vc <- 0.793; label("Vc/F multiplicative factor when AAG exceeds 0.94 g/L (unitless)")  # Yang 2025 Table 1: (0.793 if AGP > 94 mg/dL)
 
     # ----- SLC22A1 rs683369 genotype effect on CL/F (dominant model) -----
-    e_slc22a1_cl <- 0.882; label("CL/F multiplicative factor for SLC22A1 rs683369 CG or GG carriers (unitless)")  # Yang 2025 Table 1 footnote f: theta_SLC22A1 = 0.882 for CG or GG, 1 for CC
+    cov_slc22a1_cl <- 0.882; label("CL/F multiplicative factor for SLC22A1 rs683369 CG or GG carriers (unitless)")  # Yang 2025 Table 1 footnote f: theta_SLC22A1 = 0.882 for CG or GG, 1 for CC
 
     # ----- Inter-individual variability -----
     # Yang 2025 Table 1 reports only 'CV%(CL): 19.62%' for this row: no
@@ -154,12 +154,12 @@ DiPaolo_2014_imatinib <- function() {
     # Raising the factor to the power of the indicator collapses it to
     # exactly 1 below the threshold.
     aag_high <- (AAG > 0.94)
-    aag_factor_cl <- e_aag_cl^aag_high
-    aag_factor_vc <- e_aag_vc^aag_high
+    aag_factor_cl <- cov_aag_cl^aag_high
+    aag_factor_vc <- cov_aag_vc^aag_high
 
     # Dominant genetic model: the factor applies to CG and GG carriers
     # alike and collapses to 1 for CC wild-type homozygotes.
-    slc22a1_factor <- e_slc22a1_cl^SNP_SLC22A1_RS683369
+    slc22a1_factor <- cov_slc22a1_cl^SNP_SLC22A1_RS683369
 
     # ----- 2. Individual parameters -----
     ka <- exp(lka)

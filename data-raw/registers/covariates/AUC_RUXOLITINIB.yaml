@@ -13,7 +13,7 @@ source_aliases:
     curve over 24 h''). No value transformation.'
   from: bullet
 example_models: Tachet_2026_ruxolitinib_ae_auc24.R
-notes: 'Reference: enters the logit on a log2 scale, uncentred (`logit_ref + e_auc_ruxolitinib_logit
+notes: 'Reference: enters the logit on a log2 scale, uncentred (`logit_ref + cov_auc_ruxolitinib_logit
   * log(AUC_RUXOLITINIB) / log(2)`). Specific scope; ruxolitinib-specific. Follows
   the `AUC_<DRUG>` sibling family (`AUC_IBRU`, `AUC_FENEBRUTINIB`, `AUC_ACALABRUTINIB`,
   ...). Tachet 2026 derived it from the individual post hoc parameters of its population

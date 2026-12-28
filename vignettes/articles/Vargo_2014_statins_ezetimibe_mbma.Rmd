@@ -95,11 +95,11 @@ range (paper Discussion); see the sanity-check chunk below.
 | Structural form (Eq 1-3) | n/a | Vargo 2014 page 103 / Methods |
 | Statin Emax covariate equation (Eq 4) | n/a | Vargo 2014 page 103 |
 | `emax_statin_int` (Emax,1; statin Emax intercept, typical patient) | -0.758 | Table 3, Emax,1 (statin) |
-| `e_ldlc_emax_statin` (Emax,2; coefficient on log(LDL.base/180)) | -0.14 | Table 3, Emax,2 (LDL.base) |
-| `e_trig_emax_statin` (Emax,3; coefficient on log(TG.base/180)) | 0.0506 | Table 3, Emax,3 (TG.base); the row label collapses Emax indices 3-6 (transcription typo); the underlying Eq 4 uses distinct coefficients |
-| `e_chd_emax_statin` (Emax,4; coefficient on CHD%) | -0.000649 | Table 3, Emax,3 (CHD %); per Eq 4 the symbol is Emax,4 |
-| `e_acs_emax_statin` (Emax,5; ACS=yes additive shift) | -0.117 | Table 3, Emax,3 (ACS); per Eq 4 the symbol is Emax,5 |
-| `e_hefh_emax_statin` (Emax,6; HeFH=yes additive shift) | 0.127 | Table 3, Emax,3 (HeFH); per Eq 4 the symbol is Emax,6 |
+| `cov_ldlc_emax_statin` (Emax,2; coefficient on log(LDL.base/180)) | -0.14 | Table 3, Emax,2 (LDL.base) |
+| `cov_trig_emax_statin` (Emax,3; coefficient on log(TG.base/180)) | 0.0506 | Table 3, Emax,3 (TG.base); the row label collapses Emax indices 3-6 (transcription typo); the underlying Eq 4 uses distinct coefficients |
+| `cov_chd_emax_statin` (Emax,4; coefficient on CHD%) | -0.000649 | Table 3, Emax,3 (CHD %); per Eq 4 the symbol is Emax,4 |
+| `cov_acs_emax_statin` (Emax,5; ACS=yes additive shift) | -0.117 | Table 3, Emax,3 (ACS); per Eq 4 the symbol is Emax,5 |
+| `cov_hefh_emax_statin` (Emax,6; HeFH=yes additive shift) | 0.127 | Table 3, Emax,3 (HeFH); per Eq 4 the symbol is Emax,6 |
 | Reference LDL.base centring | 180 mg/dL | Vargo 2014 Results: "a patient population with a mean baseline LDL-C of 180 mg/dl" |
 | Reference TG.base centring | 180 mg/dL | Vargo 2014 Results: "a mean baseline triglyceride level of 180 mg/dl" |
 | `led50_atv` (atorvastatin ED50) | 15.2 mg/day | Table 3, ED50,atorvastatin |
@@ -136,8 +136,8 @@ corrigendum to use the model correctly):
   coefficients distinctly (the values across the four rows are
   unambiguously different: 0.0506, -0.000649, -0.117, 0.127). The model
   file follows Eq 4 by assigning each coefficient a distinct parameter
-  name (`e_trig_emax_statin`, `e_chd_emax_statin`, `e_acs_emax_statin`,
-  `e_hefh_emax_statin`).
+  name (`cov_trig_emax_statin`, `cov_chd_emax_statin`, `cov_acs_emax_statin`,
+  `cov_hefh_emax_statin`).
 
 * Eq 4 prints `E_max,5 * (ACS=yes) + E_max,5 * (HeFH=yes)` -- the second
   coefficient symbol should be Emax,6; this is consistent with the values
@@ -655,8 +655,8 @@ ggplot(env_summary, aes(x = factor(atv_dose))) +
 * **Eq 4 coefficient indexing typo.** The published Table 3 collapses
   four covariate coefficients (Emax,3 through Emax,6 per Eq 4) to a
   single subscript label "Emax,3" with four different values. The model
-  file uses distinct parameter names per coefficient (`e_trig_emax_statin`,
-  `e_chd_emax_statin`, `e_acs_emax_statin`, `e_hefh_emax_statin`)
+  file uses distinct parameter names per coefficient (`cov_trig_emax_statin`,
+  `cov_chd_emax_statin`, `cov_acs_emax_statin`, `cov_hefh_emax_statin`)
   consistent with Eq 4's structure. Eq 4 itself has a typo in which the
   DIS_ACS and HeFH coefficients share the symbol `E_max,5`; their values in
   Table 3 are unambiguously distinct (`-0.117` and `+0.127` respectively).

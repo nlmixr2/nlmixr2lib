@@ -127,17 +127,17 @@ Li_2025_proteinC <- function() {
     lksyn <- fixed(log(203))
     label("Endogenous protein C production rate at 4.1 years, acquired deficiency (IU/h)") # Table 3: Rate of endogenous protein C production 203 IU/h (fixed)
 
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL (unitless)") # Table 3 footnote: fixed exponent 0.75, reference 70 kg
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on V (unitless)") # Table 3 footnote: fixed exponent 1, reference 70 kg
-    e_age_vc <- fixed(-0.112)
+    cov_age_vc <- fixed(-0.112)
     label("Power exponent of age on V (unitless)") # Table 3: Effect of age on volume of distribution -0.112 (fixed); reference age 4.1 y
-    e_age_ksyn <- fixed(0.589)
+    cov_age_ksyn <- fixed(0.589)
     label("Power exponent of age on endogenous production (unitless)") # Table 3: Effect of age on the rate of endogenous protein C production 0.589 (fixed); reference age 4.1 y
-    e_dis_protein_c_congenital_cl <- fixed(-0.575)
+    cov_dis_protein_c_congenital_cl <- fixed(-0.575)
     label("Fractional change in CL for congenital vs acquired deficiency (fraction)") # Table 3: Effect of SCPCD indication on clearance -0.575 (fixed)
-    e_dis_protein_c_congenital_ksyn <- fixed(-0.967)
+    cov_dis_protein_c_congenital_ksyn <- fixed(-0.967)
     label("Fractional change in endogenous production for congenital vs acquired deficiency (fraction)") # Table 3: Effect of SCPCD indication on rate of endogenous protein C production -0.967 (fixed)
 
     # Subcutaneous absorption: estimated from the 13-patient SC dataset.
@@ -168,11 +168,11 @@ Li_2025_proteinC <- function() {
 
   model({
     # Individual parameters (Table 3 and footnotes)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl *
-      (1 + e_dis_protein_c_congenital_cl * DIS_PROTEIN_C_CONGENITAL)
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc * (AGE / 4.1)^e_age_vc
-    ksyn <- exp(lksyn + etalksyn) * (AGE / 4.1)^e_age_ksyn *
-      (1 + e_dis_protein_c_congenital_ksyn * DIS_PROTEIN_C_CONGENITAL)
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl *
+      (1 + cov_dis_protein_c_congenital_cl * DIS_PROTEIN_C_CONGENITAL)
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc * (AGE / 4.1)^cov_age_vc
+    ksyn <- exp(lksyn + etalksyn) * (AGE / 4.1)^cov_age_ksyn *
+      (1 + cov_dis_protein_c_congenital_ksyn * DIS_PROTEIN_C_CONGENITAL)
     ka <- exp(lka + etalka)
     fdepot <- exp(lfdepot + etalfdepot)
     d1 <- exp(ld1 + etald1)

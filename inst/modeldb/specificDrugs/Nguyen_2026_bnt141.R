@@ -84,17 +84,17 @@ Nguyen_2026_bnt141 <- function() {
     lq <- log(1.02)
     label("RiboMab01 intercompartmental clearance at 1 kg (mL/h)") # Table 3, Q Ab = 1.02 (17% RSE)
 
-    e_wt_kel_mrna <- -0.14
+    cov_wt_kel_mrna <- -0.14
     label("Allometric exponent on the mRNA-LNP elimination rate constant (unitless)") # Table 3, -0.14 (42% RSE)
-    e_wt_ksyn <- -0.43
+    cov_wt_ksyn <- -0.43
     label("Allometric exponent on the translation rate (unitless)") # Table 3, -0.43 (8% RSE)
-    e_wt_cl <- 0.79
+    cov_wt_cl <- 0.79
     label("Allometric exponent on RiboMab01 clearance (unitless)") # Table 3, 0.79 (5% RSE)
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent on RiboMab01 central volume (unitless)") # Table 3, 1 (fixed)
-    e_wt_vp <- fixed(1)
+    cov_wt_vp <- fixed(1)
     label("Allometric exponent on RiboMab01 peripheral volume (unitless)") # Table 3, 1 (fixed)
-    e_wt_q <- 1.03
+    cov_wt_q <- 1.03
     label("Allometric exponent on RiboMab01 intercompartmental clearance (unitless)") # Table 3, 1.03 (21% RSE)
 
     # Proportional residual error on RiboMab01 (Methods); its value is not
@@ -104,12 +104,12 @@ Nguyen_2026_bnt141 <- function() {
   })
 
   model({
-    kel_mrna <- exp(lkel_mrna) * WT^e_wt_kel_mrna
-    ksyn <- exp(lksyn) * WT^e_wt_ksyn
-    cl <- exp(lcl) * WT^e_wt_cl
-    vc <- exp(lvc) * WT^e_wt_vc
-    vp <- exp(lvp) * WT^e_wt_vp
-    q <- exp(lq) * WT^e_wt_q
+    kel_mrna <- exp(lkel_mrna) * WT^cov_wt_kel_mrna
+    ksyn <- exp(lksyn) * WT^cov_wt_ksyn
+    cl <- exp(lcl) * WT^cov_wt_cl
+    vc <- exp(lvc) * WT^cov_wt_vc
+    vp <- exp(lvp) * WT^cov_wt_vp
+    q <- exp(lq) * WT^cov_wt_q
 
     # Table 2, eqs 2-4. The mRNA-LNP is not consumed by translation.
     d/dt(lnp_mrna) <- -kel_mrna * lnp_mrna

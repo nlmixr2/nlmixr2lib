@@ -260,15 +260,15 @@ Leil_2021_rheumatoidArthritis_das28_mbma <- function() {
     # on the parameter scale for the normally distributed placebo Emax,
     # in the exponent for the log-normally distributed ET50, gamma and
     # progression slope.
-    e_das28_emax_pbo <- 1.60
+    cov_das28_emax_pbo <- 1.60
     label("Additive effect of log(baseline DAS28 / 6.2) on placebo Emax (unitless)") # Table S3 'Emax,placebo ~ baseline DAS28' = 1.60 (95% CI 1.07 to 2.15)
-    e_tdiag_emax_pbo <- -0.133
+    cov_tdiag_emax_pbo <- -0.133
     label("Additive effect of log(disease duration / 8.2 years) on placebo Emax (unitless)") # Table S3 'Emax,placebo ~ disease duration' = -0.133 (95% CI -0.199 to -0.0679)
-    e_das28_et50_pbo <- 1.30
+    cov_das28_et50_pbo <- 1.30
     label("Exponent of (baseline DAS28 / 6.2) on placebo ET50 (unitless)") # Table S3 'ET50,placebo ~ baseline DAS28' = 1.30 (95% CI 0.867 to 1.61)
-    e_lowmale_hill_pbo <- -0.176
+    cov_lowmale_hill_pbo <- -0.176
     label("Log-scale shift in the placebo Hill coefficient for arms with fewer than 18.5 percent male patients (unitless)") # Table S3 'gamma_placebo ~ male participants < 18.5%' = -0.176 (95% CI -0.256 to -0.0941)
-    e_year_slope <- -397
+    cov_year_slope <- -397
     label("Exponent of (trial year / 2013) on the progression slope (unitless)") # Table S3 'Slope of DAS28 progression ~ trial year' = -397 (95% CI -696 to -80.6)
 
     # ============================================================
@@ -302,10 +302,10 @@ Leil_2021_rheumatoidArthritis_das28_mbma <- function() {
     # ---- Placebo response (Eqs. 8-10) ----
     lowMale <- 0
     if ((100 - SEXF_PCT) < 18.5) lowMale <- 1
-    emaxPbo <- emax_pbo + e_das28_emax_pbo * log(SCORE_DAS28CRP / 6.2) +
-      e_tdiag_emax_pbo * log(T_DIAG_RA / 8.2) + eta_study_emax_pbo * wN
-    et50Pbo <- exp(let50_pbo + e_das28_et50_pbo * log(SCORE_DAS28CRP / 6.2))
-    hillPbo <- exp(lhill_pbo + e_lowmale_hill_pbo * lowMale + eta_study_hill_pbo * wN)
+    emaxPbo <- emax_pbo + cov_das28_emax_pbo * log(SCORE_DAS28CRP / 6.2) +
+      cov_tdiag_emax_pbo * log(T_DIAG_RA / 8.2) + eta_study_emax_pbo * wN
+    et50Pbo <- exp(let50_pbo + cov_das28_et50_pbo * log(SCORE_DAS28CRP / 6.2))
+    hillPbo <- exp(lhill_pbo + cov_lowmale_hill_pbo * lowMale + eta_study_hill_pbo * wN)
 
     # ---- Drug treatment effect (Eqs. 6, 7) ----
     onDrug <- ABATACEPT + ADALIMUMAB + CERTOLIZUMAB + ETANERCEPT +
@@ -330,7 +330,7 @@ Leil_2021_rheumatoidArthritis_das28_mbma <- function() {
     hillDrug <- exp(lhill_drug + eta_study_hill_drug * wN)
 
     # ---- Progression (Eq. 12); PROG is per year, time in weeks ----
-    slopeProg <- exp(lslope + e_year_slope * log(YEAR_PUB / 2013) + eta_study_slope * wN)
+    slopeProg <- exp(lslope + cov_year_slope * log(YEAR_PUB / 2013) + eta_study_slope * wN)
 
     effPbo <- emaxPbo * time^hillPbo / (et50Pbo^hillPbo + time^hillPbo)
     effDrug <- emaxDrug * time^hillDrug / (et50Drug^hillDrug + time^hillDrug)

@@ -61,27 +61,27 @@ streams, which reproduce the Table 3 values to more significant figures.
 | Model | Parameter / equation | Value | Source |
 |-------|----------------------|-------|--------|
 | all | `lfdepot` | log(1), fixed | Table 3 'Bioavailability 100 fixed'; `$THETA 1 FIX` |
-| all | `e_ffm_cl`, `e_ffm_vc` (and `e_ffm_q`) | 0.75, 1 (0.75), fixed | Methods; `ALLMCLFFM`, `ALLMVFFM` with `TVFFM = 43.5` |
+| all | `cov_ffm_cl`, `cov_ffm_vc` (and `cov_ffm_q`) | 0.75, 1 (0.75), fixed | Methods; `ALLMCLFFM`, `ALLMVFFM` with `TVFFM = 43.5` |
 | all | transit chain, `ktr = (NN + 1) / MTT` | NN = 11 / 7 / 3 | `$MODEL` compartments, `$THETA NN FIX`; Table 3 '12 / 8 / 4 fixed' |
 | all | `etaiov_fdepot_*`, `etaiov_ka_*`, `etaiov_mtt_*` | two occasions, shared variance | Table 3 BOV rows; `$OMEGA BLOCK(1)` + `SAME` |
 | all | `Cc ~ add + prop (combined2)` | | `W = SQRT(ADD**2+PROP**2)`, `$SIGMA 1 FIX` |
 | rifampicin | `lcl` | log(8.82) | Table 3 CL; `$THETA 8.8248` |
 | rifampicin | `lvc` | log(56.8) | Table 3 V; `$THETA 56.7748` |
 | rifampicin | `lka`, `lmtt` | log(1.38), log(0.342) | Table 3; `$THETA 1.3798`, `0.34167` |
-| rifampicin | `e_dbil_cl` | -0.333 | Table 3 footnote e and Results equation, `(BRC / 6)^-0.333` |
-| rifampicin | `e_hosp_surv_ka`, `e_hosp_death_ka` | 1/1.499, 1/2.54 | Table 3 '+49.9%' and '+154%' MAT, footnote d (`ka * theta`, `MTT / theta`) |
+| rifampicin | `cov_dbil_cl` | -0.333 | Table 3 footnote e and Results equation, `(BRC / 6)^-0.333` |
+| rifampicin | `cov_hosp_surv_ka`, `cov_hosp_death_ka` | 1/1.499, 1/2.54 | Table 3 '+49.9%' and '+154%' MAT, footnote d (`ka * theta`, `MTT / theta`) |
 | rifampicin | `etalcl` | 0.179394 | Table 3 BSV CL 42.4%; `$OMEGA` |
 | rifampicin | `etaiov_fdepot_1`, `etaiov_ka_1`, `etaiov_mtt_1` | 0.0453815, 1.41447, 0.879587 | Table 3 BOV 21.3%, 119%, 93.8% |
 | rifampicin | `propSd`, `addSd` | 0.172, 0.0234 fixed | Table 3; `ADD = 0.2*LLOQ`, LLOQ 0.117 |
 | isoniazid | `lcl_mix1`, `lcl_mix2`, `p_cohort1` | log(25.5), log(9.76), 0.645 | Table 3 fast / slow CL and proportion fast; `$MIX` |
 | isoniazid | `lvc`, `lq`, `lvp` | log(59.0), log(1.43), log(30.7) | Table 3 and footnote c; `$THETA` 59.0219, exp(0.35836), 59.0219 / exp(0.653065) |
-| isoniazid | `e_ffm_vp` | 2, fixed | `TVV3 = (TVV/TVVRATIO)*ALLMVFFM` with `TVV` already scaled |
+| isoniazid | `cov_ffm_vp` | 2, fixed | `TVV3 = (TVV/TVVRATIO)*ALLMVFFM` with `TVV` already scaled |
 | isoniazid | `lka`, `lmtt` | log(2.43), log(0.442) | Table 3; `$THETA 2.42706`, `0.441855` |
 | isoniazid | `etalcl`, BOV variances | 0.0642373; 0.122052, 1.48417, 0.994496 | Table 3 25.3%; 34.9%, 122%, 99.7% |
 | isoniazid | `propSd`, `addSd` | 0.139, 0.021 fixed | Table 3; LLOQ 0.105 |
 | pyrazinamide | `lcl`, `lvc` | log(2.61), log(36.0) | Table 3; `$THETA 2.61378`, `35.9666` |
 | pyrazinamide | `lka`, `lmtt` | log(1.92), log(0.379) | Table 3; `$THETA 1.91548`, `0.378744` |
-| pyrazinamide | `e_hosp_surv_etalcl`, `e_hosp_death_etalcl` | 1.70, 3.56 | Table 3 fold change in BSV CL, footnote f; `BSVCL = ETA(1) * PATETACL` |
+| pyrazinamide | `cov_hosp_surv_etalcl`, `cov_hosp_death_etalcl` | 1.70, 3.56 | Table 3 fold change in BSV CL, footnote f; `BSVCL = ETA(1) * PATETACL` |
 | pyrazinamide | `etalcl`, BOV variances | 0.0395359; 0.011176, 0.568935, 1.0298 | Table 3 19.9%; 10.5%, 75.3%, 102% |
 | pyrazinamide | `propSd`, `addSd` | 0.114, 2.5206 | Table 3 11.4%, 2.48 + 0.2 x LLOQ 0.203 |
 
@@ -458,7 +458,7 @@ typical rifampicin profile matches the published outpatient median.
 * **Isoniazid peripheral volume scales with the square of fat-free mass.** The
   control stream computes `TVV3 = (TVV/TVVRATIO)*ALLMVFFM` where `TVV` is
   already multiplied by `ALLMVFFM`. The model reproduces the fitted form
-  (`e_ffm_vp = 2`). At the reference 43.5 kg the two forms agree.
+  (`cov_ffm_vp = 2`). At the reference 43.5 kg the two forms agree.
 * **Isoniazid Vc/Vp prior.** The Results text gives a prior Vratio of 3.728
   and Table 3 footnote c gives 2.02; the control stream uses
   log(2.02) = 0.703. The prior only affected estimation. The control stream

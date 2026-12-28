@@ -59,7 +59,7 @@ Adehin_2019_quinine <- function() {
         "Binary indicator matching the source paper's 1_{infection status =",
         "infected} = 1 for patients with acute symptomatic uncomplicated",
         "malaria during the first 48 h of dosing and 0 for healthy",
-        "subjects. Enters V on the log scale as exp(e_dis_malaria_acute_vc",
+        "subjects. Enters V on the log scale as exp(cov_dis_malaria_acute_vc",
         "* DIS_MALARIA_ACUTE) with beta = 0.993 (Monolix 4.4.0 standard",
         "categorical parameterization on a log-normal parameter; the",
         "printed inline equation in Results omits 'e^' before beta_V,",
@@ -144,9 +144,9 @@ Adehin_2019_quinine <- function() {
 
     # Estimated covariate effects from Adehin 2019 Table 3 (Dataset 1)
     # and Results equations.
-    e_wt_vc                <- 2.198 ; label("Allometric exponent of body weight on V (unitless)")          # Adehin 2019 Table 3 (Dataset 1): beta_V, body weight = 2.198 (RSE 15%)
-    e_wt_cl                <- 0.722 ; label("Allometric exponent of body weight on CL (unitless)")         # Adehin 2019 Table 3 (Dataset 1): beta_CL, body weight = 0.722 (RSE 19%)
-    e_dis_malaria_acute_vc <- 0.993 ; label("Log-scale effect of acute malaria infection on V (unitless)") # Adehin 2019 Table 3 (Dataset 1): beta_V, infection status = 0.993 (RSE 27%)
+    cov_wt_vc                <- 2.198 ; label("Allometric exponent of body weight on V (unitless)")          # Adehin 2019 Table 3 (Dataset 1): beta_V, body weight = 2.198 (RSE 15%)
+    cov_wt_cl                <- 0.722 ; label("Allometric exponent of body weight on CL (unitless)")         # Adehin 2019 Table 3 (Dataset 1): beta_CL, body weight = 0.722 (RSE 19%)
+    cov_dis_malaria_acute_vc <- 0.993 ; label("Log-scale effect of acute malaria infection on V (unitless)") # Adehin 2019 Table 3 (Dataset 1): beta_V, infection status = 0.993 (RSE 27%)
 
     # Inter-individual variability (diagonal variance-covariance matrix).
     # Monolix 4.4.0 reports omega as log-scale SD (confirmed by Results
@@ -170,8 +170,8 @@ Adehin_2019_quinine <- function() {
   model({
     # 1. Individual PK parameters (Adehin 2019 Results equations and Table 3)
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 59)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 59)^e_wt_vc * exp(e_dis_malaria_acute_vc * DIS_MALARIA_ACUTE)
+    cl <- exp(lcl + etalcl) * (WT / 59)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 59)^cov_wt_vc * exp(cov_dis_malaria_acute_vc * DIS_MALARIA_ACUTE)
 
     # 2. Elimination rate constant
     kel <- cl / vc

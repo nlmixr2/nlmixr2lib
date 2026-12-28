@@ -173,35 +173,35 @@ Klima_2026_tamoxifen <- function() {
     # Table 3: CLZ4'-ENDX/F = 5.10 L/h (Fixed = CLZ-ENDX); tam_endx.mod THETA(10) = 5.1 FIX
 
     # Covariate effects. tam_endx.mod THETA numbers given in each comment.
-    e_age_cl <- fixed(-0.269)
+    cov_age_cl <- fixed(-0.269)
     label("Power exponent, age on tamoxifen clearance CLTAM/F (unitless)")
     # Table 3: Age exponent on CLTAM/F = -0.269 (RSE 11.5%); THETA(11)
-    e_wt_cl <- fixed(0.170)
+    cov_wt_cl <- fixed(0.170)
     label("Power exponent, body weight on tamoxifen clearance CLTAM/F (unitless)")
     # Table 3: Body weight exponent on CLTAM/F = 0.170 (RSE 21.2%); THETA(12)
-    e_cyp3a4_cl <- fixed(0.163)
+    cov_cyp3a4_cl <- fixed(0.163)
     label("Exponential coefficient, CYP3A4 phenotype on tamoxifen clearance CLTAM/F (unitless)")
     # Table 3: CYP3A4 = 0.163 (RSE 21.2%); THETA(13); exp(0.163*(CYP3A4-2))
-    e_cyp2c9_cl_form_endox <- fixed(0.378)
+    cov_cyp2c9_cl_form_endox <- fixed(0.378)
     label("Exponential coefficient, CYP2C9 phenotype on CYP2D6-independent Z-endoxifen formation CLother/F (unitless)")
     # Table 3: CYP2C9 = 0.378 (RSE 14.6%); THETA(35); exp(0.378*(CYP2C9-2))
-    e_wt_cl_endox <- fixed(0.406)
+    cov_wt_cl_endox <- fixed(0.406)
     label("Power exponent, body weight on Z-endoxifen elimination CLZ-ENDX/F (unitless)")
     # Table 3: Body weight exponent on CLZ-ENDX/F = 0.406 (RSE 8.35%); THETA(34)
-    e_wt_cl_z4endox <- fixed(0.234)
+    cov_wt_cl_z4endox <- fixed(0.234)
     label("Power exponent, body weight on Z4'-endoxifen elimination CLZ4'-ENDX/F (unitless)")
     # Table 3: Body weight exponent on CLZ4'-ENDX/F = 0.234 (RSE 26.4%); THETA(36)
-    e_nonadherent_fdepot <- fixed(-0.726)
+    cov_nonadherent_fdepot <- fixed(-0.726)
     label("Fractional change in tamoxifen bioavailability F due to reported non-adherence (unitless)")
     # Table 3: Non-adherence = -0.726 (RSE 1.57%); THETA(33); F = 1 + (-0.726)*NONADH
 
     # CYP2D6 inhibitor relative-activity multipliers on the CYP2D6-dependent
     # Z-endoxifen formation clearance. These are retained-fraction multipliers
     # (1 = uninhibited reference), not log/additive shifts; see model().
-    e_conmed_cyp2d6_inh_weakmod_cl <- fixed(0.682)
+    cov_conmed_cyp2d6_inh_weakmod_cl <- fixed(0.682)
     label("Relative CYP2D6 activity under a weak/moderate inhibitor, on CYP2D6-dependent Z-endoxifen formation (unitless)")
     # Table 3: CYP2D6 inhibitor (weak/moderate) = 0.682 (RSE 6.76%); THETA(14)
-    e_conmed_cyp2d6_inh_strong_cl <- fixed(0)
+    cov_conmed_cyp2d6_inh_strong_cl <- fixed(0)
     label("Relative CYP2D6 activity under a strong inhibitor, on CYP2D6-dependent Z-endoxifen formation (unitless)")
     # Table 3: CYP2D6 inhibitor (strong) = 0 (Fixed, complete inhibition); THETA(15)
 
@@ -250,24 +250,24 @@ Klima_2026_tamoxifen <- function() {
     # and CYP3A4 effects and the parent IIV.
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) *
-      (AGE / 50)^e_age_cl *
-      (WT / 70)^e_wt_cl *
-      exp(e_cyp3a4_cl * (CYP3A4 - 2))
+      (AGE / 50)^cov_age_cl *
+      (WT / 70)^cov_wt_cl *
+      exp(cov_cyp3a4_cl * (CYP3A4 - 2))
     vc <- exp(lvc)
 
     # CYP2D6 inhibitor relative activity: 1 with no inhibitor, 0.682 under a
     # weak/moderate inhibitor, 0 under a strong inhibitor. Reference is both
     # indicators 0.
     cyp2d6_inh <- (1 - CONMED_CYP2D6_INH_WEAKMOD - CONMED_CYP2D6_INH_STRONG) +
-      e_conmed_cyp2d6_inh_weakmod_cl * CONMED_CYP2D6_INH_WEAKMOD +
-      e_conmed_cyp2d6_inh_strong_cl * CONMED_CYP2D6_INH_STRONG
+      cov_conmed_cyp2d6_inh_weakmod_cl * CONMED_CYP2D6_INH_WEAKMOD +
+      cov_conmed_cyp2d6_inh_strong_cl * CONMED_CYP2D6_INH_STRONG
 
     # Z-endoxifen formation: CYP2D6-dependent arm (scaled by the diplotype
     # CYP2D6 percentage activity and by inhibitor relative activity) plus a
     # CYP2D6-independent arm (scaled by CYP2C9 phenotype). The joint-formation
     # IIV multiplies the sum.
     cl_2d6_endox <- exp(lcl_2d6_endox) * CYP2D6 * cyp2d6_inh
-    cl_other_endox <- exp(lcl_form_endox) * exp(e_cyp2c9_cl_form_endox * (CYP2C9 - 2))
+    cl_other_endox <- exp(lcl_form_endox) * exp(cov_cyp2c9_cl_form_endox * (CYP2C9 - 2))
     cl_form_endox <- (cl_2d6_endox + cl_other_endox) * exp(etalcl_form_endox)
 
     # Z4'-endoxifen formation (no covariate, no IIV).
@@ -276,12 +276,12 @@ Klima_2026_tamoxifen <- function() {
     # Metabolite disposition. Volumes fixed; elimination clearances carry a
     # body-weight power effect.
     vc_endox <- exp(lvc_endox)
-    cl_elim_endox <- exp(lcl_endox) * (WT / 70)^e_wt_cl_endox
+    cl_elim_endox <- exp(lcl_endox) * (WT / 70)^cov_wt_cl_endox
     vc_z4endox <- exp(lvc_z4endox)
-    cl_elim_z4endox <- exp(lcl_z4endox) * (WT / 70)^e_wt_cl_z4endox
+    cl_elim_z4endox <- exp(lcl_z4endox) * (WT / 70)^cov_wt_cl_z4endox
 
     # Bioavailability: fixed reference 1, reduced by reported non-adherence.
-    fdepot <- 1 + e_nonadherent_fdepot * NONADHERENT
+    fdepot <- 1 + cov_nonadherent_fdepot * NONADHERENT
 
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot -

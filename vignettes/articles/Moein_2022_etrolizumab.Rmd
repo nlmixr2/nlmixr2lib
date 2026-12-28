@@ -69,14 +69,14 @@ collects them in one place.
 | `logitfdepot`        | `logit(0.712)`   | Table 4: F = 0.712                                   |
 | `logitmaxred`        | `logit(0.263)`   | Table 4: Maxred = 0.263                              |
 | `lcl_exp_thalf`             | `log(4.81)`      | Table 4: Onset = 4.81 weeks                          |
-| `e_wt_cl_q`          | `0.872`          | Table 4 note a: WT exponent on CL and Q              |
-| `e_wt_vc_vp`         | `0.788`          | Table 4 note b: WT exponent on Vc and Vp             |
-| `e_alb_cl`           | `-0.0314`        | Table 4: Albumin on CL                               |
-| `e_crp_cl`           | `0.00458`        | Table 4: CRP on CL                                   |
-| `e_adat_cl`          | `0.0365`         | Table 4: ADAT on CL                                  |
-| `e_priortnf_cl`      | `0.0490`         | Table 4: Prior TNF on CL                             |
-| `e_extpan_cl`        | `0.0816`         | Table 4: Extensive/pancolitis on CL                  |
-| `e_othext_cl`        | `0.181`          | Table 4: Other disease extension on CL               |
+| `cov_wt_cl_q`          | `0.872`          | Table 4 note a: WT exponent on CL and Q              |
+| `cov_wt_vc_vp`         | `0.788`          | Table 4 note b: WT exponent on Vc and Vp             |
+| `cov_alb_cl`           | `-0.0314`        | Table 4: Albumin on CL                               |
+| `cov_crp_cl`           | `0.00458`        | Table 4: CRP on CL                                   |
+| `cov_adat_cl`          | `0.0365`         | Table 4: ADAT on CL                                  |
+| `cov_priortnf_cl`      | `0.0490`         | Table 4: Prior TNF on CL                             |
+| `cov_extpan_cl`        | `0.0816`         | Table 4: Extensive/pancolitis on CL                  |
+| `cov_othext_cl`        | `0.181`          | Table 4: Other disease extension on CL               |
 | IIV CL (`etalcl`)    | `log(1+0.243^2)` | Table 4: IIV CL CV = 0.243                           |
 | IIV Vc (`etalvc`)    | `log(1+0.252^2)` | Table 4: IIV Vc CV = 0.252                           |
 | IIV Vp (`etalvp`)    | `log(1+0.262^2)` | Table 4: IIV Vp CV = 0.262                           |

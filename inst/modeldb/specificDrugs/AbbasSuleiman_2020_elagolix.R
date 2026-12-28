@@ -179,13 +179,13 @@ AbbasSuleiman_2020_elagolix <- function() {
     label("Maximum stimulation of bone resorption by elagolix, Emax (fraction)") # Table 3 Emax = 0.30 (14.5 %RSE); control stream THETA(5)
     lec50 <- log(240)
     label("Monthly average elagolix concentration at half-maximal stimulation, EC50 (ng/mL)") # Table 3 EC50 = 240 ng/mL (20.9 %RSE); control stream THETA(6)
-    e_bmi_rbase <- 0.10
+    cov_bmi_rbase <- 0.10
     label("Power exponent of (BMI/26.4) on baseline BMD (unitless)") # Table 3 BMI effect on BLBMD = 0.10 (10.3 %RSE); control stream THETA(7)
-    e_race_black_rbase <- 0.05
+    cov_race_black_rbase <- 0.05
     label("Fractional change in baseline BMD for African American race (unitless)") # Table 3 Race effect on BLBMD = 0.05 (16.6 %RSE); control stream THETA(8), (1 + RACE_EFF)
-    e_bmi_kin <- -0.67
+    cov_bmi_kin <- -0.67
     label("Power exponent of (BMI/26.4) on Kin and Kout (unitless)") # Table 3 BMI effect on Kin = -0.67 (23.2 %RSE); control stream THETA(9)
-    e_c_telopeptide_type1_collagen_bl_rbase <- -0.020
+    cov_c_telopeptide_type1_collagen_bl_rbase <- -0.020
     label("Power exponent of (C_TELOPEPTIDE_TYPE1_COLLAGEN_BL/293) on baseline BMD (unitless)") # Table 3 BLCTX effect on BLBMD = -0.020 (23.6 %RSE); control stream THETA(10)
 
     etalrbase ~ 0.00816 # Table 3 IIV on BLBMD = 0.00816 (9.1 %CV); control stream OMEGA(1)
@@ -200,12 +200,12 @@ AbbasSuleiman_2020_elagolix <- function() {
     # Baseline BMD (control stream $PK): scanner-specific typical value with
     # power effects of BMI and baseline CTX and a fractional race effect.
     rbase <- exp(lrbase_hologic * (1 - ASSAY_DXA_LUNAR) + lrbase_lunar * ASSAY_DXA_LUNAR + etalrbase) *
-      (1 + e_race_black_rbase * RACE_BLACK) *
-      (BMI / 26.4)^e_bmi_rbase *
-      (C_TELOPEPTIDE_TYPE1_COLLAGEN_BL / 293)^e_c_telopeptide_type1_collagen_bl_rbase
+      (1 + cov_race_black_rbase * RACE_BLACK) *
+      (BMI / 26.4)^cov_bmi_rbase *
+      (C_TELOPEPTIDE_TYPE1_COLLAGEN_BL / 293)^cov_c_telopeptide_type1_collagen_bl_rbase
 
     slope_placebo <- exp(lslope_placebo + etalslope_placebo)
-    kin <- exp(lkin) * (BMI / 26.4)^e_bmi_kin
+    kin <- exp(lkin) * (BMI / 26.4)^cov_bmi_kin
     kout <- kin
     emax <- exp(lemax)
     ec50 <- exp(lec50 + etalec50)

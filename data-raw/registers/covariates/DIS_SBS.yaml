@@ -8,7 +8,7 @@ description: 1 = patient with short bowel syndrome (SBS) dependent on parenteral
   pools healthy volunteers and subjects with renal or moderate hepatic impairment
   from phase 1 studies). Time-fixed per subject.
 reference_category: 1 (SBS patient) in the founding model, whose typical values describe
-  SBS patients and whose effect is applied to the non-SBS complement as `e_nonsbs_<param>^(1
+  SBS patients and whose effect is applied to the non-SBS complement as `cov_nonsbs_<param>^(1
   - DIS_SBS)`; the column itself keeps the family orientation 1 = disease.
 source_aliases:
 - alias: POP1

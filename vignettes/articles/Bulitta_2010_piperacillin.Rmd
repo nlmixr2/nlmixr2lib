@@ -59,8 +59,8 @@ predictive performance than the S-ADAPT estimates.
 | `lvp2`       (V_3 for 70 kg, L)                  | log(2.71)  | Table 3 column NONMEM            |
 | `lq`         (CL_ic_shallow for 70 kg, L/h)      | log(12.7)  | Table 3 column NONMEM            |
 | `lq2`        (CL_ic_deep for 70 kg, L/h)         | log(1.28)  | Table 3 column NONMEM            |
-| `e_wt_cl`    (allometric exponent on CL / V_max) | 0.75 fixed | Table 3 footnote *                |
-| `e_wt_vc`    (allometric exponent on volumes)    | 1.00 fixed | Table 3 footnote +                |
+| `cov_wt_cl`    (allometric exponent on CL / V_max) | 0.75 fixed | Table 3 footnote *                |
+| `cov_wt_vc`    (allometric exponent on volumes)    | 1.00 fixed | Table 3 footnote +                |
 | `etalcl_renal_nonren` (shared CL eta, 9.62% CV)  | 0.009212   | Table 3 footnote ||; omega^2 = log(0.0962^2 + 1) |
 | `etalvc_vp_vp2` (shared V_ss eta, 13.5% CV)      | 0.018061   | Table 3 V_ss row; omega^2 = log(0.135^2 + 1)     |
 | cov(`etalcl_renal_nonren`, `etalvc_vp_vp2`)      | 0.010835   | Table 3 footnote ++ (r = 0.84)   |

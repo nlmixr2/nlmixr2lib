@@ -62,8 +62,8 @@ The same information is available programmatically via
 | `lec50` EC50 | 0.0705 mg/L | Svensson 2016 Table 2; Smythe 2012 Table 3 |
 | `lkenz` kENZ | 0.00369 /h = 0.0886 /day | Svensson 2016 Table 2; Smythe 2012 Table 3 |
 | `lfdepot` F | 1.00 | Svensson 2016 Table 2 |
-| `e_fat_cl` (Ffat)CL/F | 0.311 | Svensson 2016 Table 2; Smythe 2012 Table 3 |
-| `e_fat_vc` (Ffat)V/F | 0.188 | Svensson 2016 Table 2; Smythe 2012 Table 3 |
+| `cov_fat_cl` (Ffat)CL/F | 0.311 | Svensson 2016 Table 2; Smythe 2012 Table 3 |
+| `cov_fat_vc` (Ffat)V/F | 0.188 | Svensson 2016 Table 2; Smythe 2012 Table 3 |
 | `lkgrow` kG (fast-growth) | 0.206 /day | Svensson 2016 Table 2; Clewe 2016 |
 | `lkfn` kFN | 8.97e-7 /day | Svensson 2016 Table 2; Clewe 2016 |
 | `lksn` kSN | 0.186 /day | Svensson 2016 Table 2; Clewe 2016 |

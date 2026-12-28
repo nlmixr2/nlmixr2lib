@@ -67,8 +67,8 @@ collects them in one place.
 | `lvc` (V1) | 12.3 L | Table 2, "V1 (L)"; RSE 7.4%, bootstrap 10.3-14.5 |
 | `lvp` (V2) | 115 L | Table 2, "V2 (L)"; RSE 18.6%, bootstrap 74.3-180.5 |
 | `lq` (Q) | 5.21 L/h | Table 2, "Q (L/h)"; RSE 7.2%, bootstrap 4.17-6.03 |
-| `e_age_cl` | -0.426 | Table 2, "Age effect on CL"; RSE 39.9% (see Errata: the Results equation prints -0.425) |
-| `e_creat_cl` | -0.00886 per umol/L | Table 2, "Scr effect on CL"; RSE 22.2% |
+| `cov_age_cl` | -0.426 | Table 2, "Age effect on CL"; RSE 39.9% (see Errata: the Results equation prints -0.425) |
+| `cov_creat_cl` | -0.00886 per umol/L | Table 2, "Scr effect on CL"; RSE 22.2% |
 | Age centering | 57.5 y | Results equation `(Age/57.5)`; equals the Table 1 median age 57.50 |
 | Scr centering | 59 umol/L | Results equation `(Scr-59)`; equals the Table 1 median Scr 59.00 |
 | `etalcl` | 0.0803 (variance) | Table 2, "IIV of CL"; footnote "IIV ... (variance value)" |

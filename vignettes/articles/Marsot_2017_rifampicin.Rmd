@@ -57,8 +57,8 @@ below collects them in one place.
 | `lvc`  (V/F  without fusidic acid, L)    | log(61.1)                        | Table 2 row "V/F  (l)      Without fusidic acid" = 61.1 (RSE 56.5 %)               |
 | `lka`  (ka, 1/h; fixed)                  | fixed(log(1.15))                 | Results paragraph 2 and Discussion paragraph 4: "the absorption rate constant was fixed at 1.15 h^-1 to improve the fit" |
 | `lfdepot` (F, fixed anchor)              | fixed(log(1))                    | Standard oral-only apparent parameterisation; no F estimated                       |
-| `e_conmed_fusidic_cl`                    | log(5.1 / 13.7) = -0.988         | Table 2 row "CL/F With / Without" = 5.1 / 13.7                                     |
-| `e_conmed_fusidic_vc`                    | log(23.8 / 61.1) = -0.943        | Table 2 row "V/F  With / Without" = 23.8 / 61.1                                    |
+| `cov_conmed_fusidic_cl`                    | log(5.1 / 13.7) = -0.988         | Table 2 row "CL/F With / Without" = 5.1 / 13.7                                     |
+| `cov_conmed_fusidic_vc`                    | log(23.8 / 61.1) = -0.943        | Table 2 row "V/F  With / Without" = 23.8 / 61.1                                    |
 | IIV `etalcl` (variance on log scale)     | 0.531                            | Table 2 row "omega CL/F" = 0.531 (RSE 38.3 %); consistent with abstract 72.9 % CV  |
 | IIV `etalvc` (variance on log scale)     | 0.349                            | Table 2 row "omega V/F"  = 0.349 (RSE 238.1 %); consistent with abstract 59.1 % CV |
 | `addSd` (additive residual SD, mg/L)     | 2.256                            | Table 2 row "sigma_add (mg l^-1)" = 2.256 (RSE 12.4 %); abstract "2.3 mg l^-1"    |
@@ -308,8 +308,8 @@ comparison |>
   reports separate typical CL/F and V/F values for the two
   fusidic-acid strata rather than a multiplicative coefficient. This
   extraction rewrites the stratification as log-scale offsets
-  `e_conmed_fusidic_cl = log(5.1 / 13.7)` and
-  `e_conmed_fusidic_vc = log(23.8 / 61.1)` applied per-subject via
+  `cov_conmed_fusidic_cl = log(5.1 / 13.7)` and
+  `cov_conmed_fusidic_vc = log(23.8 / 61.1)` applied per-subject via
   `CONMED_FUSIDIC`, exactly reproducing the paper's typical values at
   `CONMED_FUSIDIC` = 0 and 1. No new information is introduced; the
   representation is chosen for compatibility with the standard

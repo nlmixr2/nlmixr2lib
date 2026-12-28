@@ -49,8 +49,8 @@ Bogason_2011_daunorubicin <- function() {
     lvp  <- log(1120); label("Peripheral volume of distribution Vp (L)")    # Bogason 2011 Table 2
 
     # Covariate effect of baseline WBC on Vc (additive-fractional, centred at WBC = 39).
-    # Vc,i = Vc * [1 + e_wbc_vc * (WBC - 39)]   -- Bogason 2011 Table 2 footnote.
-    e_wbc_vc <- 0.0138; label("Additive-fractional effect of (WBC - 39) on Vc (1/(10^9 cells/L))")  # Bogason 2011 Table 2
+    # Vc,i = Vc * [1 + cov_wbc_vc * (WBC - 39)]   -- Bogason 2011 Table 2 footnote.
+    cov_wbc_vc <- 0.0138; label("Additive-fractional effect of (WBC - 39) on Vc (1/(10^9 cells/L))")  # Bogason 2011 Table 2
 
     # Inter-individual variability on CL and Vc (final model only - paper did not
     # retain IIV on Q or Vp). Paper reports IIV as %CV on linear scale, log-normal
@@ -71,7 +71,7 @@ Bogason_2011_daunorubicin <- function() {
     # WBC effect on Vc is centred at the cohort median/mean WBC of 39 x 10^9/L
     # and enters as an additive-fractional multiplier (not power-law).
     cl <- exp(lcl + etalcl)
-    vc <- exp(lvc + etalvc) * (1 + e_wbc_vc * (WBC - 39))
+    vc <- exp(lvc + etalvc) * (1 + cov_wbc_vc * (WBC - 39))
     q  <- exp(lq)
     vp <- exp(lvp)
 

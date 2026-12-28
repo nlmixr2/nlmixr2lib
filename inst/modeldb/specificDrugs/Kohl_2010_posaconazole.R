@@ -26,7 +26,7 @@ Kohl_2010_posaconazole <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no diarrhea)",
-      notes = "Time-fixed per subject in Kohl 2010 (each patient carries a single yes/no flag over the TDM window). Enters CL/F and V/F via the shared power-form multiplier e_diarrhea_cl_vc^DIARRHEA; the equal-magnitude effect on both is algebraically equivalent to a 1.7-fold reduction in oral bioavailability F (F_with/F_without ~= 1/1.69 ~= 0.59 per Kohl 2010 Discussion).",
+      notes = "Time-fixed per subject in Kohl 2010 (each patient carries a single yes/no flag over the TDM window). Enters CL/F and V/F via the shared power-form multiplier cov_diarrhea_cl_vc^DIARRHEA; the equal-magnitude effect on both is algebraically equivalent to a 1.7-fold reduction in oral bioavailability F (F_with/F_without ~= 1/1.69 ~= 0.59 per Kohl 2010 Discussion).",
       source_name = "Diarrhea"
     )
   )
@@ -53,8 +53,8 @@ Kohl_2010_posaconazole <- function() {
     lka       <- fixed(log(0.4));   label("Absorption rate constant (1/h)")            # Kohl 2010 Methods assumption (iii): fixed at 0.4 /h from reference 5
     lcl       <- log(67.0);          label("Apparent clearance at reference (L/h)")  # Kohl 2010 Table 4 final model, no diarrhea
     lvc       <- log(2250);          label("Apparent volume of distribution at reference age 49 yr (L)")  # Kohl 2010 Table 4 final model, no diarrhea, age 49
-    e_age_vc          <- -123;       label("Linear-additive age effect on V/F; above 49 (L/year)")          # Kohl 2010 Table 4 final model: V/F decreases 123 L per year of age above the cohort median 49 yr
-    e_diarrhea_cl_vc  <- 1.69;       label("Shared diarrhea multiplier on CL/F and V/F; theta_Di (unitless)")            # Kohl 2010 Table 4 final model: 113.2/67.0 = 3802.5/2250 = 1.69 for both apparent parameters (Discussion calls this a 1.7-fold reduction in oral bioavailability F; equivalently F_with/F_without ~= 1/1.69 ~= 0.59); applied as theta_Di^Diarrhea per Kohl 2010 Table 3 model 2
+    cov_age_vc          <- -123;       label("Linear-additive age effect on V/F; above 49 (L/year)")          # Kohl 2010 Table 4 final model: V/F decreases 123 L per year of age above the cohort median 49 yr
+    cov_diarrhea_cl_vc  <- 1.69;       label("Shared diarrhea multiplier on CL/F and V/F; theta_Di (unitless)")            # Kohl 2010 Table 4 final model: 113.2/67.0 = 3802.5/2250 = 1.69 for both apparent parameters (Discussion calls this a 1.7-fold reduction in oral bioavailability F; equivalently F_with/F_without ~= 1/1.69 ~= 0.59); applied as theta_Di^Diarrhea per Kohl 2010 Table 3 model 2
 
     # Inter-individual variability on CL/F (exponential).
     # CV = 26.9% per Kohl 2010 Table 4; omega^2 = log(CV^2 + 1) = log(0.269^2 + 1) ~= 0.06985.
@@ -66,11 +66,11 @@ Kohl_2010_posaconazole <- function() {
 
   model({
     # Power-form multiplicative diarrhea effect shared by CL/F and V/F (theta_Di^Diarrhea per Kohl 2010 Table 3 / 4).
-    diarrhea_eff <- e_diarrhea_cl_vc^DIARRHEA
+    diarrhea_eff <- cov_diarrhea_cl_vc^DIARRHEA
 
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) * diarrhea_eff
-    vc <- (exp(lvc) + e_age_vc * (AGE - 49)) * diarrhea_eff
+    vc <- (exp(lvc) + cov_age_vc * (AGE - 49)) * diarrhea_eff
 
     kel <- cl / vc
 

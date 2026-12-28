@@ -116,16 +116,16 @@ Goulooze_2020_DRL17822 <- function() {
 
     lfdepot <- fixed(log(1))
     label("Relative bioavailability, reference bin: nanocrystal after a high-fat or continental breakfast (unitless)") # Table 1 'F reference' = 1.0 [fixed]
-    e_fed_medium_fdepot <- 0.532
+    cov_fed_medium_fdepot <- 0.532
     label("Relative bioavailability, Fmedium bin: ASD after a low- or high-fat breakfast, or nanocrystal after a low-fat breakfast (unitless)") # Table 1 'F medium' = 0.532 [3.2%]
-    e_fasted_asd_fdepot <- 0.151
+    cov_fasted_asd_fdepot <- 0.151
     label("Relative bioavailability, Fmedium-low bin: ASD fasted (unitless)") # Table 1 'F medium-low' = 0.151 [10.7%]
-    e_fasted_nc_fdepot <- 0.056
+    cov_fasted_nc_fdepot <- 0.056
     label("Relative bioavailability, Flow bin: nanocrystal fasted (unitless)") # Table 1 'F low' = 0.056 [8.7%]
 
-    e_bmi_vc <- 0.041
+    cov_bmi_vc <- 0.041
     label("Fractional change in Vc per kg/m^2 of BMI above 23.3 (1/(kg/m^2))") # Table 1 'COV BMI, Vc' = 0.041 [16.3%]; linear form and 23.3 centre from the supplement control stream
-    e_asd_highfat_ka <- 0.599
+    cov_asd_highfat_ka <- 0.599
     label("Fraction of ka for the ASD after a high-fat breakfast (unitless)") # Table 1 'k a,asd,HF' = 0.599 [11.2%]
 
     # IIV: Table 1 reports CV% = sqrt(exp(omega^2) - 1) (footnote a), so
@@ -179,13 +179,13 @@ Goulooze_2020_DRL17822 <- function() {
     bin_fed_medium <- FED_LOWFAT + FED_HIGHFAT * FORM_DRL17822_ASD
     bin_reference <- 1 - bin_fasted_nc - bin_fasted_asd - bin_fed_medium
     frel <- exp(lfdepot) * bin_reference +
-      e_fed_medium_fdepot * bin_fed_medium +
-      e_fasted_asd_fdepot * bin_fasted_asd +
-      e_fasted_nc_fdepot * bin_fasted_nc
+      cov_fed_medium_fdepot * bin_fed_medium +
+      cov_fasted_asd_fdepot * bin_fasted_asd +
+      cov_fasted_nc_fdepot * bin_fasted_nc
 
     ka <- exp(lka + etalka + iovlka) *
-      e_asd_highfat_ka^(FED_HIGHFAT * FORM_DRL17822_ASD)
-    vc <- exp(lvc + etalvc) * (1 + (BMI - 23.3) * e_bmi_vc)
+      cov_asd_highfat_ka^(FED_HIGHFAT * FORM_DRL17822_ASD)
+    vc <- exp(lvc + etalvc) * (1 + (BMI - 23.3) * cov_bmi_vc)
     kel <- exp(lkel + etalkel)
     vp <- exp(lvp)
     q <- exp(lq)

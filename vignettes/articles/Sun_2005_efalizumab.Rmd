@@ -63,12 +63,12 @@ in Results ("Covariate Effects").
 | `lka` | log(0.191) 1/day | Table I, Typical ka |
 | `lcl` | log(1.29) L/day | Table I, Typical CL/F |
 | `lvc` | log(9.13) L | Table I, Typical V/F |
-| `e_wt_cl` | 0.754 | Table I, thetaWT; reference 91.0 kg (CL/F equation) |
-| `e_obese_cl` | 0.0997 | Table I, thetaOBS; linear factor (1 + theta OBS) |
-| `e_pasi_cl` | 0.220 | Table I, thetaPASI; reference 17.1 |
-| `e_lymph_cl` | 0.165 | Table I, thetaLYM; reference 1.82 x 10^3 cells/uL |
-| `e_age_cl` | 0.218 | Table I, thetaAGE; reference 44 years |
-| `e_dose_high_cl` | -0.240 | Table I, thetaDOSE; linear factor (1 + theta DOSE) |
+| `cov_wt_cl` | 0.754 | Table I, thetaWT; reference 91.0 kg (CL/F equation) |
+| `cov_obese_cl` | 0.0997 | Table I, thetaOBS; linear factor (1 + theta OBS) |
+| `cov_pasi_cl` | 0.220 | Table I, thetaPASI; reference 17.1 |
+| `cov_lymph_cl` | 0.165 | Table I, thetaLYM; reference 1.82 x 10^3 cells/uL |
+| `cov_age_cl` | 0.218 | Table I, thetaAGE; reference 44 years |
+| `cov_dose_high_cl` | -0.240 | Table I, thetaDOSE; linear factor (1 + theta DOSE) |
 | `etalcl` | 0.482^2 | Table I, omegaCL/F 48.2% |
 | `etalvc` | 0.286^2 | Table I, omegaV/F 28.6% |
 | `etalka` | fixed(0) | Table I, omegaka 0, footnote b |

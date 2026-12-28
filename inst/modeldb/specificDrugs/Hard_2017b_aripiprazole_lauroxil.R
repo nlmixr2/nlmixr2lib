@@ -173,22 +173,22 @@ Hard_2017b_aripiprazole_lauroxil <- function() {
     # Supplemental Table 2 row 'DHA(0) (ng/mL)' = 0.188 (%RSE 7.07; 95% CI 0.150-0.237)
 
     # ---- Covariate effects ---------------------------------------------------
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Power exponent of body weight on VC/F, centred at 70 kg (unitless)")
     # Supplemental Table 2 row 'WT on VC/F' = 1.00 with no uncertainty; supplement
     # 'with the power effect fixed at 1.0'.
 
-    e_cyp2d6_pm_cl <- 0.767
+    cov_cyp2d6_pm_cl <- 0.767
     label("Multiplicative effect of CYP2D6 poor-metabolizer status on CL/F (unitless)")
     # Supplemental Table 2 row 'CL/F PMs' = 0.767 (%RSE 22.7; 95% CI 0.682-0.863),
     # footnote 'In reference to CL/F non-PM'
 
-    e_form_f1_fdepot_im <- 1.57
+    cov_form_f1_fdepot_im <- 1.57
     label("Multiplicative effect of Formulation 1 on IM bioavailability FIM (unitless)")
     # Supplemental Table 2 row 'FIM FORM1' = 1.57 (%RSE 21.6; 95% CI 1.29-1.89),
     # footnote 'In reference to FIM FORM2'
 
-    e_form_f1_tlag <- 0.247
+    cov_form_f1_tlag <- 0.247
     label("Multiplicative effect of Formulation 1 on the IM lag time ALAG (unitless)")
     # Supplemental Table 2 row 'ALAG FORM 1' = 0.247 (%RSE 12.3; 95% CI 0.176-0.346),
     # footnote 'In reference to ALAG FORM2'
@@ -245,12 +245,12 @@ Hard_2017b_aripiprazole_lauroxil <- function() {
     # ---- 1. Individual parameters -------------------------------------------
     ka <- exp(lka + etalka)
     fdepot <- exp(lfdepot)
-    fdepot_im <- exp(lfdepot_im + etalfdepot_im) * e_form_f1_fdepot_im^FORM_ARIPIPRAZOLELAUROXIL_F1
+    fdepot_im <- exp(lfdepot_im + etalfdepot_im) * cov_form_f1_fdepot_im^FORM_ARIPIPRAZOLELAUROXIL_F1
     d1 <- exp(ld1 + etald1)
-    tlag <- exp(ltlag + etaltlag) * e_form_f1_tlag^FORM_ARIPIPRAZOLELAUROXIL_F1
+    tlag <- exp(ltlag + etaltlag) * cov_form_f1_tlag^FORM_ARIPIPRAZOLELAUROXIL_F1
 
-    cl <- exp(lcl + etalcl) * e_cyp2d6_pm_cl^CYP2D6_PM
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * cov_cyp2d6_pm_cl^CYP2D6_PM
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)
 

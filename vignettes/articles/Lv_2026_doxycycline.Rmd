@@ -64,8 +64,8 @@ The same information is stored in the model metadata
 | `V = 56.57 * (WT/70)` | -- | Table 3 footnote; Table 2 footnote (PK8) |
 | `lcl` = log(5.08 L/h) | 5.08 L/h/70 kg (RSE 4.71%) | Table 3 `thetaCL` |
 | `lvc` = log(56.57 L) | 56.57 L/70 kg (RSE 15.54%) | Table 3 `thetaV` |
-| `e_wt_cl` | 0.75, fixed | Methods 2.3.2; Results 3.2.2 |
-| `e_wt_vc` | 1, fixed | Methods 2.3.2; Results 3.2.2 |
+| `cov_wt_cl` | 0.75, fixed | Methods 2.3.2; Results 3.2.2 |
+| `cov_wt_vc` | 1, fixed | Methods 2.3.2; Results 3.2.2 |
 | `etalcl` (variance) | 0.018 (RSE 28.42%; shrinkage 44.41%) | Table 3 `CL (omega2)` |
 | IIV on V | none (fixed to zero by the authors) | Results 3.2.2 |
 | `propSd` | 0.268 (RSE 7.72%) | Table 3 'Proportional error (%)' = 26.8 |

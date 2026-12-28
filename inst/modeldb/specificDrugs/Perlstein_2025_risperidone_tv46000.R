@@ -294,10 +294,10 @@ Perlstein_2025_risperidone_tv46000 <- function() {
     # (BMI, injection volume) are the cohort MEANS from Table 2, because the
     # paper never prints the medians its own equation refers to -- see the
     # vignette Assumptions and deviations section.
-    e_bmi_ka1          <- -1.1;    label("Power exponent on (BMI / 28.7) for KA1 (unitless)")                        # Table 3: KA1BMI1 = -1.1 (95% CI -1.460 to -0.745 as printed "-1.460 to 0.745"; %RSE 16.6)
-    e_dose_ka1         <- -0.384;  label("Power exponent on (DOSE_TV46000_ML / 0.303) for KA1 (unitless)")           # Table 3: KA1INJV1 = -0.384 (95% CI -0.469 to -0.298; %RSE 11.3)
-    e_injsite_arm_ka1  <- 0.331;   label("Proportional upper-arm-vs-abdomen shift on KA1 (unitless)")                # Table 3: KA1ADMSITE1 = 0.331 (95% CI 0.109-0.553; %RSE 34.2); Results: 33% higher KA1 in the upper arm
-    e_bmi_ka2          <- 1.7;     label("Power exponent on (BMI / 28.7) for KA2 (unitless)")                        # Table 3: KA2BMI1 = 1.7 (95% CI 0.992-2.410; %RSE 21.3)
+    cov_bmi_ka1          <- -1.1;    label("Power exponent on (BMI / 28.7) for KA1 (unitless)")                        # Table 3: KA1BMI1 = -1.1 (95% CI -1.460 to -0.745 as printed "-1.460 to 0.745"; %RSE 16.6)
+    cov_dose_ka1         <- -0.384;  label("Power exponent on (DOSE_TV46000_ML / 0.303) for KA1 (unitless)")           # Table 3: KA1INJV1 = -0.384 (95% CI -0.469 to -0.298; %RSE 11.3)
+    cov_injsite_arm_ka1  <- 0.331;   label("Proportional upper-arm-vs-abdomen shift on KA1 (unitless)")                # Table 3: KA1ADMSITE1 = 0.331 (95% CI 0.109-0.553; %RSE 34.2); Results: 33% higher KA1 in the upper arm
+    cov_bmi_ka2          <- 1.7;     label("Power exponent on (BMI / 28.7) for KA2 (unitless)")                        # Table 3: KA2BMI1 = 1.7 (95% CI 0.992-2.410; %RSE 21.3)
 
     # ---------------- 9-hydroxyrisperidone (metabolite) -------------------
     # FRMET is fixed to 1 (Table 3 footnote: "VMO (apparent) volume of
@@ -378,10 +378,10 @@ Perlstein_2025_risperidone_tv46000 <- function() {
     # leaner participant releases more drug by the direct path. Injection
     # volume and injection site act on ka1 only.
     ka1 <- exp(lka1 + etalka1) *
-      (BMI / 28.7)^e_bmi_ka1 *
-      (DOSE_TV46000_ML / 0.303)^e_dose_ka1 *
-      (1 + e_injsite_arm_ka1)^INJSITE_ARM
-    ka2 <- exp(lka2 + etalka2) * (BMI / 28.7)^e_bmi_ka2
+      (BMI / 28.7)^cov_bmi_ka1 *
+      (DOSE_TV46000_ML / 0.303)^cov_dose_ka1 *
+      (1 + cov_injsite_arm_ka1)^INJSITE_ARM
+    ka2 <- exp(lka2 + etalka2) * (BMI / 28.7)^cov_bmi_ka2
     ktr <- exp(lktr)
     cl  <- exp(lcl + etalcl)
     vc  <- exp(lvc)

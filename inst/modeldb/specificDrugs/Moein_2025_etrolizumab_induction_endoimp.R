@@ -166,18 +166,18 @@ Moein_2025_etrolizumab_induction_endoimp <- function() {
     logite0 <- logit(0.144); label("Logit of the probability of endoscopic improvement at end of induction for the reference placebo patient (unitless)")  # Table S8: Intercept = 0.144 (RSE 13.5%, P < 0.01), on the PROBABILITY scale per the Units line and footnote b
 
     # ----- Exposure slope (log-odds per ug/mL) -----
-    e_ctrough_endoimp <- 0.0682; label("Log-odds of endoscopic improvement at end of induction per ug/mL of single-dose week-4 trough (unitless)")  # Table S8 'ER effect' = 0.0682 (RSE 53.4%); main-text Table 2 gives the same value with P = 0.061
+    cov_ctrough_endoimp <- 0.0682; label("Log-odds of endoscopic improvement at end of induction per ug/mL of single-dose week-4 trough (unitless)")  # Table S8 'ER effect' = 0.0682 (RSE 53.4%); main-text Table 2 gives the same value with P = 0.061
 
     # ----- Covariate effects on the logit -----
-    e_tnfnaive_endoimp <- 1.14;  label("Log-odds shift for TNF-naive vs TNF-experienced patients (unitless)")            # Table S8 'TNF-naive' = 1.14 (RSE 23.0%, P < 0.01)
-    e_ileum_endoimp    <- -1.17; label("Log-odds shift for ileum-only vs ileocolonic disease location (unitless)")       # Table S8 'Disease location Ileum only' = -1.17 (RSE 33.3%, P < 0.05)
+    cov_tnfnaive_endoimp <- 1.14;  label("Log-odds shift for TNF-naive vs TNF-experienced patients (unitless)")            # Table S8 'TNF-naive' = 1.14 (RSE 23.0%, P < 0.01)
+    cov_ileum_endoimp    <- -1.17; label("Log-odds shift for ileum-only vs ileocolonic disease location (unitless)")       # Table S8 'Disease location Ileum only' = -1.17 (RSE 33.3%, P < 0.05)
 
     # Colon-only was NOT retained for this endpoint; Table S8 leaves the
     # cell blank and Figure 4g states colon-only is predicted identically
     # to the ileocolonic reference. Held at exactly zero (fixed, so it is
     # unmistakably a structural zero rather than an estimate) to keep the
     # data-column contract uniform across the six-model family.
-    e_colon_endoimp <- fixed(0); label("Log-odds shift for colon-only vs ileocolonic disease location, not retained by the source model and held at a structural zero (unitless)")  # Table S8: no colon-only row for endoscopic improvement; Figure 4g caption confirms colon only is predicted identically to ileum and colon
+    cov_colon_endoimp <- fixed(0); label("Log-odds shift for colon-only vs ileocolonic disease location, not retained by the source model and held at a structural zero (unitless)")  # Table S8: no colon-only row for endoscopic improvement; Figure 4g caption confirms colon only is predicted identically to ileum and colon
 
     # ----- No between-subject variability, no residual error -----
     # Bernoulli likelihood; the placeholder SD exists only because
@@ -191,10 +191,10 @@ Moein_2025_etrolizumab_induction_endoimp <- function() {
     # ileocolonic), so they vanish for a reference patient.
     logit_endoimp <-
       logite0 +
-      e_ctrough_endoimp * CTROUGH +
-      e_tnfnaive_endoimp * (1 - PRIOR_TNF) +
-      e_ileum_endoimp * DISLOC_ILEUM +
-      e_colon_endoimp * DISLOC_COLON
+      cov_ctrough_endoimp * CTROUGH +
+      cov_tnfnaive_endoimp * (1 - PRIOR_TNF) +
+      cov_ileum_endoimp * DISLOC_ILEUM +
+      cov_colon_endoimp * DISLOC_COLON
 
     prob_endoimp <- expit(logit_endoimp)
 

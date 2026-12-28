@@ -165,15 +165,15 @@ GonzalezSales_2024_imetelstat <- function() {
     # Allometric exponents -- theory-based, fixed (Gonzalez-Sales 2024 Methods, 'Base structural model',
     # Equation 1: 'theory-based allometric exponents for body weight of 1, 0.75, and -0.25 were
     # incorporated on Vc, CL, and Kback'). Reference weight 70 kg.
-    e_wt_cl    <- fixed(0.75);  label("Allometric exponent of (WT/70) on CL (unitless)")              # Methods Eq 1; supplement S1 line 70 FSIZE_CL = (WEIGHT/70)**0.75
-    e_wt_vc    <- fixed(1);     label("Allometric exponent of (WT/70) on Vc (unitless)")              # Methods Eq 1; supplement S1 line 72 FSIZE_VC = (WEIGHT/70)**1
-    e_wt_kback <- fixed(-0.25); label("Allometric exponent of (WT/70) on Kback (unitless)")           # Methods Eq 1; supplement S1 line 74 FSIZE_KBACK = (WEIGHT/70)**(-0.25)
+    cov_wt_cl    <- fixed(0.75);  label("Allometric exponent of (WT/70) on CL (unitless)")              # Methods Eq 1; supplement S1 line 70 FSIZE_CL = (WEIGHT/70)**0.75
+    cov_wt_vc    <- fixed(1);     label("Allometric exponent of (WT/70) on Vc (unitless)")              # Methods Eq 1; supplement S1 line 72 FSIZE_VC = (WEIGHT/70)**1
+    cov_wt_kback <- fixed(-0.25); label("Allometric exponent of (WT/70) on Kback (unitless)")           # Methods Eq 1; supplement S1 line 74 FSIZE_KBACK = (WEIGHT/70)**(-0.25)
 
     # Covariate effects on CL (multiplicative; categorical effects via exp(coef * indicator),
     # continuous effects via power(coef) at the reference value).
-    e_dose_cl  <- -0.401; label("Power exponent of (DOSE/108 umol) on CL (unitless)")                        # Table 2: 'Effect of dose on CL' = -0.401 (RSE 9.69%)
-    e_dis_mf_cl <- 0.511; label("Exponential coefficient of DIS_MF on CL (unitless)")                        # Table 2: 'Effect of MF on CL' = 0.511 (RSE 10.9%); MF patients have exp(0.511) = 1.67-fold higher CL
-    e_sexf_cl  <- -0.299; label("Exponential coefficient of SEXF on CL (unitless)")                          # Table 2: 'Effect of sex on CL' = -0.299 (RSE 17.1%); females have exp(-0.299) = 0.74-fold lower CL
+    cov_dose_cl  <- -0.401; label("Power exponent of (DOSE/108 umol) on CL (unitless)")                        # Table 2: 'Effect of dose on CL' = -0.401 (RSE 9.69%)
+    cov_dis_mf_cl <- 0.511; label("Exponential coefficient of DIS_MF on CL (unitless)")                        # Table 2: 'Effect of MF on CL' = 0.511 (RSE 10.9%); MF patients have exp(0.511) = 1.67-fold higher CL
+    cov_sexf_cl  <- -0.299; label("Exponential coefficient of SEXF on CL (unitless)")                          # Table 2: 'Effect of sex on CL' = -0.299 (RSE 17.1%); females have exp(-0.299) = 0.74-fold lower CL
 
     # Time-on-CL effect: hyperbolic decay of baseline CL with characteristic half-time cl_t50.
     # Supplement S1 line 107-108 / 122: TIME_CL = TIME/(TIME+T50); CL = TVCL * ... * (1 - TIME_CL)
@@ -183,15 +183,15 @@ GonzalezSales_2024_imetelstat <- function() {
     lcl_t50 <- log(5880); label("Half-time of the time effect on CL (h)")              # Table 2: 'Effect of time on CL' = 5880 h (RSE 6.37%)
 
     # Covariate effects on Vc (multiplicative; categorical effects via exp(coef * indicator)).
-    e_dis_mm_vc <- -0.233; label("Exponential coefficient of DIS_MM on Vc (unitless)")                       # Table 2: 'Effect of MM malignancy on Vc' = -0.233 (RSE 28.3%); MM patients have exp(-0.233) = 0.79-fold Vc
-    e_sexf_vc  <- -0.122; label("Exponential coefficient of SEXF on Vc (unitless)")                          # Table 2: 'Effect of sex on Vc' = -0.122 (RSE 27.3%); females have exp(-0.122) = 0.89-fold Vc
+    cov_dis_mm_vc <- -0.233; label("Exponential coefficient of DIS_MM on Vc (unitless)")                       # Table 2: 'Effect of MM malignancy on Vc' = -0.233 (RSE 28.3%); MM patients have exp(-0.233) = 0.79-fold Vc
+    cov_sexf_vc  <- -0.122; label("Exponential coefficient of SEXF on Vc (unitless)")                          # Table 2: 'Effect of sex on Vc' = -0.122 (RSE 27.3%); females have exp(-0.122) = 0.89-fold Vc
 
     # Covariate effects on Bmax (continuous power form for SPLV, categorical exp form for DIS_MF).
     # The SPLV power effect is gated to DIS_MF = 1 subjects only (supplement S1 line 76-80:
     # 'IF(STDY.EQ.6) ... SPLEFF_BMAX = (SPLV0/3010)**THETA(9); ELSE SPLEFF_BMAX = 1'). Reference
     # SPLV = 3010 cm^3 (median in MF cohort; Figure 4 caption).
-    e_orgvol_spleen_bmax    <- 0.772; label("Power exponent of (SPLV/3010 cm^3) on Bmax for MF subjects (unitless)")  # Table 2: 'Effect of spleen volume on Bmax' = 0.772 (RSE 27.3%)
-    e_dis_mf_bmax  <- 1.44;  label("Exponential coefficient of DIS_MF on Bmax (unitless)")                   # Table 2: 'Effect of MF malignancy on Bmax' = 1.44 (RSE 7.25%); MF patients have exp(1.44) = 4.22-fold higher Bmax
+    cov_orgvol_spleen_bmax    <- 0.772; label("Power exponent of (SPLV/3010 cm^3) on Bmax for MF subjects (unitless)")  # Table 2: 'Effect of spleen volume on Bmax' = 0.772 (RSE 27.3%)
+    cov_dis_mf_bmax  <- 1.44;  label("Exponential coefficient of DIS_MF on Bmax (unitless)")                   # Table 2: 'Effect of MF malignancy on Bmax' = 1.44 (RSE 7.25%); MF patients have exp(1.44) = 4.22-fold higher Bmax
 
     # Inter-individual variability (Gonzalez-Sales 2024 Table 2).
     # CL and Vc share a 2x2 BLOCK (correlation r = 0.545; supplement S1 $OMEGA BLOCK(2)).
@@ -227,32 +227,32 @@ GonzalezSales_2024_imetelstat <- function() {
     f_time_cl    <- cl_t50 / (t + cl_t50)
 
     # ---- Spleen-volume effect on Bmax (gated to MF subjects) ----
-    # For MF subjects (DIS_MF = 1): f_splv_bmax = (SPLV / 3010)^e_splv_bmax.
+    # For MF subjects (DIS_MF = 1): f_splv_bmax = (SPLV / 3010)^cov_splv_bmax.
     # For non-MF subjects: f_splv_bmax = 1 (the gating multiplier in the exponent collapses to 0).
-    # Implemented as a power expression on (SPLV/3010) raised to (DIS_MF * e_splv_bmax) so that
+    # Implemented as a power expression on (SPLV/3010) raised to (DIS_MF * cov_splv_bmax) so that
     # non-MF subjects (whose SPLV may be NA or zero in the dataset) do not affect the model.
-    f_splv_bmax  <- (ORGVOL_SPLEEN / 3010)^(DIS_MF * e_orgvol_spleen_bmax)
+    f_splv_bmax  <- (ORGVOL_SPLEEN / 3010)^(DIS_MF * cov_orgvol_spleen_bmax)
 
     # ---- Individual-level PK parameters ----
     # CL: log-typical * size scaling * dose effect (continuous, power) * MF effect (binary, exp)
     #     * sex effect (binary, exp) * time effect (hyperbolic).
-    cl    <- exp(lcl    + etalcl)  * (WT / 70)^e_wt_cl                                      *
-             (DOSE / 108)^e_dose_cl                                                        *
-             exp(e_dis_mf_cl * DIS_MF)                                                     *
-             exp(e_sexf_cl   * SEXF)                                                       *
+    cl    <- exp(lcl    + etalcl)  * (WT / 70)^cov_wt_cl                                      *
+             (DOSE / 108)^cov_dose_cl                                                        *
+             exp(cov_dis_mf_cl * DIS_MF)                                                     *
+             exp(cov_sexf_cl   * SEXF)                                                       *
              f_time_cl
 
     # Vc: log-typical * size scaling * DIS_MM effect (binary, exp) * sex effect (binary, exp).
-    vc    <- exp(lvc    + etalvc)  * (WT / 70)^e_wt_vc                                      *
-             exp(e_dis_mm_vc * DIS_MM)                                                      *
-             exp(e_sexf_vc * SEXF)
+    vc    <- exp(lvc    + etalvc)  * (WT / 70)^cov_wt_vc                                      *
+             exp(cov_dis_mm_vc * DIS_MM)                                                      *
+             exp(cov_sexf_vc * SEXF)
 
     # Kback: log-typical * size scaling (-0.25 exponent).
-    kback <- exp(lkback)           * (WT / 70)^e_wt_kback
+    kback <- exp(lkback)           * (WT / 70)^cov_wt_kback
 
     # Bmax: log-typical * MF effect (binary, exp) * SPLV effect (MF-gated, power).
     bmax  <- exp(lbmax  + etalbmax) *
-             exp(e_dis_mf_bmax * DIS_MF) *
+             exp(cov_dis_mf_bmax * DIS_MF) *
              f_splv_bmax
 
     # Internalisation, binding, dissociation rate constants -- no IIV in the source model.

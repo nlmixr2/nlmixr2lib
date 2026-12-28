@@ -74,13 +74,13 @@ significant covariates retained per drug without printing their numerical
 coefficients; Figure 2 (p. 536) prints 2-decimal steady-state exposure ratios
 (`Cmax,ss` and `AUC24,ss` with 95% CIs). For the three models where baseline
 creatinine clearance (`CRCL`) enters `CL/F` only (dasabuvir, ritonavir,
-ribavirin), the `e_crcl_cl` power exponents are back-solved by the maintainers
+ribavirin), the `cov_crcl_cl` power exponents are back-solved by the maintainers
 from Figure 2's printed `AUC24,ss` ratios at `CrCL = 75 mL/min` and encoded in
 each model file (see Assumptions and deviations / Errata). The remaining
 covariates whose coefficients are unpublished remain documented in
 `covariatesDataExcluded`.
 
-| Drug          | Compartments | ka (1/day)   | CL/F (L/day)        | Vc/F (L)             | Q/F (L/day)    | Vp/F (L)         | `e_crcl_cl` (ref CrCL)       | Residual error           |
+| Drug          | Compartments | ka (1/day)   | CL/F (L/day)        | Vc/F (L)             | Q/F (L/day)    | Vp/F (L)         | `cov_crcl_cl` (ref CrCL)       | Residual error           |
 |---------------|--------------|--------------|---------------------|----------------------|----------------|------------------|------------------------------|--------------------------|
 | Paritaprevir  | 1, with lag  | 1.74 (fixed) | 1580 (1450, 1710)   | 16.7 (11.8, 22.6)    | -              | -                | - (not retained)             | additive on log-transformed: sigma^2 = 1.14 (1.09, 1.20) |
 | Ombitasvir    | 1            | 1.08 (1.01, 1.14) | 453 (441, 467) | 50.1 (44.9, 55.8)   | -              | -                | - (not retained)             | prop. 0.107 + add. 2.4e-5  |
@@ -327,7 +327,7 @@ relationship Dose = CL/F * AUC0-tau,ss must hold at convergence.
 Mensing 2017 Figure 2 (p. 536) reports model-derived steady-state `Cmax,ss` and
 `AUC24,ss` ratios at `CrCL = 75 mL/min` and `CrCL = 105 mL/min` relative to the
 reference `CrCL` (`104 mL/min` for dasabuvir and ritonavir; `105 mL/min` for
-ribavirin). Because `e_crcl_cl` was back-solved solely from the `AUC24,ss`
+ribavirin). Because `cov_crcl_cl` was back-solved solely from the `AUC24,ss`
 ratio at `75 mL/min`, the simulated `Cmax,ss` ratio provides an independent
 check of each model's full ODE dynamics against Figure 2.
 
@@ -435,20 +435,20 @@ ggplot(crcl_cmp, aes(y = interaction(metric_label, paste0("CrCL=", crcl), sep = 
   Supporting Information tables (S1-S5 contain only covariate P-values per
   p. 539) print numerical covariate coefficients. Because all three models are
   linear and `CrCL` enters `CL/F` only, steady-state `AUC24,ss` satisfies
-  `AUC24,ss(CrCL) / AUC24,ss(CrCL_ref) = (CrCL_ref / CrCL)^e_crcl_cl`, so the
-  maintainers back-solved `e_crcl_cl = log(AUC_ratio) / log(CrCL_ref / CrCL)`
+  `AUC24,ss(CrCL) / AUC24,ss(CrCL_ref) = (CrCL_ref / CrCL)^cov_crcl_cl`, so the
+  maintainers back-solved `cov_crcl_cl = log(AUC_ratio) / log(CrCL_ref / CrCL)`
   from the 2-decimal `AUC24,ss` ratios printed in Figure 2 (p. 536) at
   `CrCL = 75 mL/min`:
   - `Mensing_2017_dasabuvir`: `AUC24,ss` ratio `1.08` (95% CI `1.06-1.10`) vs
-    ref `104 mL/min` -> `e_crcl_cl = 0.2354` (rounding band `[0.2212, 0.2496]`,
+    ref `104 mL/min` -> `cov_crcl_cl = 0.2354` (rounding band `[0.2212, 0.2496]`,
     `+/-0.014`); independently predicts `Cmax,ss` ratio `1.060` (Figure 2:
     `1.06`).
   - `Mensing_2017_ritonavir`: `AUC24,ss` ratio `1.12` (95% CI `1.06-1.20`) vs
-    ref `104 mL/min` -> `e_crcl_cl = 0.3467` (rounding band `[0.3330, 0.3603]`,
+    ref `104 mL/min` -> `cov_crcl_cl = 0.3467` (rounding band `[0.3330, 0.3603]`,
     `+/-0.014`); independently predicts `Cmax,ss` ratio `1.098` (Figure 2:
     `1.10`).
   - `Mensing_2017_ribavirin`: `AUC24,ss` ratio `1.08` (95% CI `1.07-1.09`) vs
-    ref `105 mL/min` -> `e_crcl_cl = 0.2287` (rounding band `[0.2149, 0.2425]`,
+    ref `105 mL/min` -> `cov_crcl_cl = 0.2287` (rounding band `[0.2149, 0.2425]`,
     `+/-0.014`); independently predicts `Cmax,ss` ratio `1.075` (Figure 2:
     `1.08`).
   These back-solved values are flagged for author confirmation of the exact

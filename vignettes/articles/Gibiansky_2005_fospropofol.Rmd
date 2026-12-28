@@ -109,9 +109,9 @@ from the Methods / Error Models section.
 | `lk10_ppf` (K10_PR)            | log(0.655) -> 0.655 1/min          | Table 1: K10_PR = 0.655, RSE 8.0% |
 | `lk12_ppf` (K12_PR)            | log(0.732) -> 0.732 1/min          | Table 1: K12_PR = 0.732, RSE 11% |
 | `lk21_ppf` (K21_PR)            | log(0.0383) -> 0.0383 1/min        | Table 1: K21_PR = 0.0383, RSE 20% |
-| `e_lbm_vc` (LBM on Vc_GPI)     | 0.0194 per kg from 55              | Table 1 / Results: 1.8%/kg (Table 1 prints 0.194, see Errata below) |
-| `e_lbm_cl` (LBM on CL_GPI)     | 0.0270 per kg from 55              | Table 1 / Results: 2.5%/kg (Table 1 prints 0.270, see Errata below) |
-| `e_lbm_vc_ppf` (LBM on Vc_PR)  | 0.0155 per kg from 55              | Table 1 / Results: 1.4%/kg (Table 1 prints 0.155, see Errata below) |
+| `cov_lbm_vc` (LBM on Vc_GPI)     | 0.0194 per kg from 55              | Table 1 / Results: 1.8%/kg (Table 1 prints 0.194, see Errata below) |
+| `cov_lbm_cl` (LBM on CL_GPI)     | 0.0270 per kg from 55              | Table 1 / Results: 2.5%/kg (Table 1 prints 0.270, see Errata below) |
+| `cov_lbm_vc_ppf` (LBM on Vc_PR)  | 0.0155 per kg from 55              | Table 1 / Results: 1.4%/kg (Table 1 prints 0.155, see Errata below) |
 | `etalvc` variance              | 0.0727 (CV 27.5%)                  | Table 2: omega^2(Vc_GPI), RSE 29% |
 | `etalka_ppf` variance          | 1.0 (CV 131%, near boundary)       | Table 2: omega^2(K_GPI-PR), RSE 23% |
 | `etalk12` variance             | 1.04 (CV 135%, near boundary)      | Table 2: omega^2(K12_GPI), RSE 49% |

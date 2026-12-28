@@ -206,8 +206,8 @@ Cendros_2025_enflicoxib <- function() {
     lcl_pyrazol  <- log(0.111)         ; label("Log apparent pyrazol metabolite elimination clearance CLM/F at the 9.9 kg allometric reference (L/h)") # Cendros 2025 Table 1 (pyrazol metabolite), Elimination: CLM/F = theta7 * (WGT/9.9)^0.75, theta7 = 0.111 L/hr
 
     # --- Allometric exponents (fixed a priori, not estimated) ---
-    e_wt_cl      <- fixed(0.75)        ; label("Allometric exponent of (WT / 9.9 kg) on every apparent clearance (unitless)") # Cendros 2025 Table 1: every clearance row is written "(WGT/9.9)^0.75"; Discussion confirms the exponents were fixed a priori ("already incorporates allometric exponents in clearances and volumes of distribution (0.75 and 1.00, respectively)")
-    e_wt_vc      <- fixed(1.0)         ; label("Allometric exponent of (WT / 9.9 kg) on every apparent volume (unitless)")    # Cendros 2025 Table 1: every volume row is written "(WGT/9.9)^1.0"; Discussion confirms the exponents were fixed a priori
+    cov_wt_cl      <- fixed(0.75)        ; label("Allometric exponent of (WT / 9.9 kg) on every apparent clearance (unitless)") # Cendros 2025 Table 1: every clearance row is written "(WGT/9.9)^0.75"; Discussion confirms the exponents were fixed a priori ("already incorporates allometric exponents in clearances and volumes of distribution (0.75 and 1.00, respectively)")
+    cov_wt_vc      <- fixed(1.0)         ; label("Allometric exponent of (WT / 9.9 kg) on every apparent volume (unitless)")    # Cendros 2025 Table 1: every volume row is written "(WGT/9.9)^1.0"; Discussion confirms the exponents were fixed a priori
 
     # ------------------------------------------------------------------
     # Inter-individual variability. Cendros 2025 reports IIV as a percent
@@ -246,8 +246,8 @@ Cendros_2025_enflicoxib <- function() {
     # Beagle population in which the parameters were estimated
     # (Cendros 2025: P_POP = theta1 * (WGT / median(WGT))^theta2, and every
     # Table 1 row spells the term out as (WGT/9.9)).
-    allo_cl_factor <- (WT / 9.9)^e_wt_cl
-    allom_v  <- (WT / 9.9)^e_wt_vc
+    allo_cl_factor <- (WT / 9.9)^cov_wt_cl
+    allom_v  <- (WT / 9.9)^cov_wt_vc
 
     # --- Individual enflicoxib (parent) parameters ---
     fdepot     <- exp(lfdepot + etalfdepot)

@@ -73,11 +73,11 @@ Jiang_2024_ruzotolimod_fls_grade2_isg15 <- function() {
   ini({
     # Figure 4f fitted logistic curve, digitised by the maintainers
     # (coefficients not printed in Jiang 2024):
-    # logit(p) = logit_ref + e_isg15_logit * ISG15_FOLD_CHANGE_MAX.
+    # logit(p) = logit_ref + cov_isg15_logit * ISG15_FOLD_CHANGE_MAX.
     # Linear-x residual SD = 0.0017 on the probability scale (vs 0.0176 for
     # log-x); midpoint near 180 fold.
     logit_ref <- -4.092; label("Logit of the probability of moderate-or-severe flu-like symptoms at zero ISG15 fold change (unitless)") # figure-derived: Jiang 2024 Figure 4f fitted curve, digitised; intercept not printed
-    e_isg15_logit <- 0.02272; label("Log-odds of moderate-or-severe flu-like symptoms per 1-unit increase in ISG15 maximum fold change from baseline (unitless)") # figure-derived: Jiang 2024 Figure 4f fitted curve, digitised; slope not printed
+    cov_isg15_logit <- 0.02272; label("Log-odds of moderate-or-severe flu-like symptoms per 1-unit increase in ISG15 maximum fold change from baseline (unitless)") # figure-derived: Jiang 2024 Figure 4f fitted curve, digitised; slope not printed
 
     # Bernoulli likelihood in the source (R GLM, binomial family); no
     # variance components. Placeholder additive residual SD exists only so
@@ -86,7 +86,7 @@ Jiang_2024_ruzotolimod_fls_grade2_isg15 <- function() {
   })
 
   model({
-    logit_fls_grade2 <- logit_ref + e_isg15_logit * ISG15_FOLD_CHANGE_MAX
+    logit_fls_grade2 <- logit_ref + cov_isg15_logit * ISG15_FOLD_CHANGE_MAX
     prob_flu_like_symptoms_grade2 <- expit(logit_fls_grade2)
 
     prob_flu_like_symptoms_grade2 ~ add(addSd_prob_flu_like_symptoms_grade2)

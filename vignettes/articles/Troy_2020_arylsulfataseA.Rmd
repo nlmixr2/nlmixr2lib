@@ -99,8 +99,8 @@ str(readModelDb("Troy_2020_arylsulfataseA")()$population)
 | `lktr` (K_trans, csf -> serum) | 0.581 /h | Table 1, theta4 (RSE 40.2%) |
 | `lcl` (systemic CL at 15 kg) | 3.01 L/h | Table 1, theta5 (RSE 19.3%) |
 | `lvc` (V_central at 15 kg) | 69.1 L | Table 1, theta6 (RSE 5.55%) |
-| `e_wt_cl` | 0.75 (fixed) | Methods display equation `TV_CL = theta_CL * (WT/15 kg)^0.75`; Data S1 `$PK` `CLscale` |
-| `e_wt_vc` | 1 (fixed) | Methods display equation `TV_Vcentral = theta_Vcentral * (WT/15 kg)`; Data S1 `$PK` `Vscale` |
+| `cov_wt_cl` | 0.75 (fixed) | Methods display equation `TV_CL = theta_CL * (WT/15 kg)^0.75`; Data S1 `$PK` `CLscale` |
+| `cov_wt_vc` | 1 (fixed) | Methods display equation `TV_Vcentral = theta_Vcentral * (WT/15 kg)`; Data S1 `$PK` `Vscale` |
 | `etalq_csf_cns_tissue` / `etalktr` / `etalcl` | 0.0607 / 0.176 / 1.05e-08 | Table 1, omega(1,1) / (2,2) / (3,3) |
 | `etalvc` / `etalv_csf` / `etalvcns` | 0.162 / 0.409 / 0.425 | Table 1, omega(4,4) / (5,5) / (6,6) |
 | `expSd` (serum, log scale) | sqrt(0.456) = 0.675 | Table 1, sigma(2,2); SD printed in the CV column |

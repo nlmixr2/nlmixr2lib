@@ -92,7 +92,7 @@ White_2024_levofloxacin <- function() {
       reference_category = "0 (100 mg dispersible pediatric tablet; F anchored at 1)",
       notes = paste(
         "Per-dose indicator. Bioavailability is multiplied by",
-        "(1 + e_form_levofloxacin_nondispersible_fdepot *",
+        "(1 + cov_form_levofloxacin_nondispersible_fdepot *",
         "FORM_LEVOFLOXACIN_NONDISPERSIBLE) with coefficient -0.287",
         "(White 2024 Table 3 row 'Nondispersible tablet formulation on F (%)':",
         "-28.7%, RSE 12%, bootstrap 95% CI -37.8% to -21.1%).",
@@ -282,15 +282,15 @@ White_2024_levofloxacin <- function() {
     lfdepot <- fixed(log(1)); label("Relative bioavailability of dispersible tablet (fraction)")  # Table 3 'F dispersible tablet' = 1.0 (fixed, reference)
 
     # Allometric weight scaling exponents (White 2024 Table 3 footnotes a-c).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL (unitless)")  # Table 3 footnotes a-b: exponent 0.75 on (WT / 13)
-    e_wt_vc <- fixed(1);    label("Allometric exponent on V (unitless)")   # Table 3 footnotes a, c: exponent 1 on (WT / 13)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL (unitless)")  # Table 3 footnotes a-b: exponent 0.75 on (WT / 13)
+    cov_wt_vc <- fixed(1);    label("Allometric exponent on V (unitless)")   # Table 3 footnotes a, c: exponent 1 on (WT / 13)
 
     # Hill-type postmenstrual-age maturation parameters on CL (Table 3 footnote b).
     tm50_cl <- 8.94; label("Postmenstrual age at 50% CL maturation, PMA50 (month)")  # Table 3 'Maturation function for CL--PMA50 (mo)' = 8.94 (RSE 8%, 95% CI 7.94-11.1)
     hill_cl <- 3.46; label("Hill coefficient of CL maturation function (unitless)")  # Table 3 'Maturation function for CL--Hill coefficient' = 3.46 (RSE 18%, 95% CI 2.88-5.01)
 
     # Formulation effect on relative bioavailability (Table 3).
-    e_form_levofloxacin_nondispersible_fdepot <- -0.287; label("Fractional change in F for nondispersible tablet (fraction)") # Table 3 'Nondispersible tablet formulation on F (%)' = -28.7 (RSE 12%, 95% CI -37.8 to -21.1)
+    cov_form_levofloxacin_nondispersible_fdepot <- -0.287; label("Fractional change in F for nondispersible tablet (fraction)") # Table 3 'Nondispersible tablet formulation on F (%)' = -28.7 (RSE 12%, 95% CI -37.8 to -21.1)
 
     # Exponential random effects (Methods 'Data Analyses'). Table 3 reports %CV;
     # converted to log-scale variance via omega^2 = log(1 + CV^2).
@@ -316,12 +316,12 @@ White_2024_levofloxacin <- function() {
     mat_cl <- PAGE^hill_cl / (tm50_cl^hill_cl + PAGE^hill_cl)
 
     # 2. Individual PK parameters (allometric reference 13 kg; Table 3).
-    cl   <- exp(lcl + etalcl + etalcl_study) * (WT / 13)^e_wt_cl * mat_cl
-    vc   <- exp(lvc) * (WT / 13)^e_wt_vc
+    cl   <- exp(lcl + etalcl + etalcl_study) * (WT / 13)^cov_wt_cl * mat_cl
+    vc   <- exp(lvc) * (WT / 13)^cov_wt_vc
     ka   <- exp(lka + etaiov_lka)
     tlag <- exp(ltlag + etaiov_ltlag)
     fbio <- exp(lfdepot + etaiov_lfdepot + etalfdepot_study) *
-      (1 + e_form_levofloxacin_nondispersible_fdepot * FORM_LEVOFLOXACIN_NONDISPERSIBLE)
+      (1 + cov_form_levofloxacin_nondispersible_fdepot * FORM_LEVOFLOXACIN_NONDISPERSIBLE)
 
     # 3. Micro-constant.
     kel <- cl / vc

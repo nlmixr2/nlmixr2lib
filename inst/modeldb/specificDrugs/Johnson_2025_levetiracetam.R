@@ -154,14 +154,14 @@ Johnson_2025_levetiracetam <- function() {
     label("Wu 2022 GFR scale per unit of (birth weight / 1.75 kg) (L/h)") # Methods GFR equation coefficient 0.086
     gfr_pna_frac <- fixed(0.154)
     label("Wu 2022 postnatal GFR increment coefficient, relative to the birth-weight term (unitless)") # Methods GFR equation coefficient 0.154
-    e_ga_gfr <- fixed(9.99)
+    cov_ga_gfr <- fixed(9.99)
     label("Wu 2022 exponent of (GA/34 weeks) on the postnatal GFR increment (unitless)") # Methods GFR equation exponent 9.99
-    e_ga_gfr_pnaexp <- fixed(-1.71)
+    cov_ga_gfr_pnaexp <- fixed(-1.71)
     label("Wu 2022 exponent of (GA/34 weeks) giving the power on (PNA/2 days) (unitless)") # Methods GFR equation exponent -1.71
 
     # Metabolic-clearance scaling (Table 1 footnote c, Equation 1):
     #   CL_M,neonate = 1.36 x (WT/70)^0.75 x OF
-    e_wt_cl_nonrenal <- fixed(0.75)
+    cov_wt_cl_nonrenal <- fixed(0.75)
     label("Allometric exponent of (WT/70 kg) on metabolic clearance (unitless)") # Table 1 'allometric scaling with exponent of 0.75'; Equation 1
     # Ontogeny function OF = a2 x PMA^2 + a1 x PMA + a0 (PMA in weeks),
     # as printed in Figure 2a. Table 1 footnote c and the Results text
@@ -190,7 +190,7 @@ Johnson_2025_levetiracetam <- function() {
     # Wu 2022 neonatal GFR (L/h).
     ga_rel <- GA / 34
     gfr_neo <- exp(lgfr_bw) *
-      (WT_BIRTH / 1.75 + ga_rel^e_ga_gfr * gfr_pna_frac * (pna_d / 2)^(ga_rel^e_ga_gfr_pnaexp))
+      (WT_BIRTH / 1.75 + ga_rel^cov_ga_gfr * gfr_pna_frac * (pna_d / 2)^(ga_rel^cov_ga_gfr_pnaexp))
 
     # Renal clearance, Equation 2.
     cl_renal <- exp(lcl_renal) * gfr_neo / exp(lgfr_adult) * mf_renal
@@ -201,7 +201,7 @@ Johnson_2025_levetiracetam <- function() {
     # so negative values are floored at zero.
     ontog <- of_pma2 * pma_wk^2 + of_pma1 * pma_wk + of_int
     ontog_pos <- max(ontog, 0)
-    cl_nonrenal <- exp(lcl_nonrenal) * (WT / 70)^e_wt_cl_nonrenal * ontog_pos
+    cl_nonrenal <- exp(lcl_nonrenal) * (WT / 70)^cov_wt_cl_nonrenal * ontog_pos
 
     cl <- cl_renal + cl_nonrenal
     vc <- exp(lvc) * WT

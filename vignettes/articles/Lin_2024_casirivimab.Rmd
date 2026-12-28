@@ -65,22 +65,22 @@ seronegative, no supplemental oxygen at baseline.
 | `lka`  (Ka, 1/day)                       | 0.2183              | Lin 2024 Table 2 |
 | `lfdepot`  (F, adult / peds ≥ 6 yr)      | 0.7200              | Lin 2024 Table 2 |
 | `lfdepot_ped`  (F, peds < 6 yr)          | 0.8788              | Lin 2024 Table 2 (Bioavailability in pediatrics) |
-| `e_wt_cl` (weight on CL, adults)         |  0.7959             | Lin 2024 Table 2 (θ13) |
-| `e_wt_vc` (weight on Vc, adults)         |  0.5392             | Lin 2024 Table 2 (θ14) |
+| `cov_wt_cl` (weight on CL, adults)         |  0.7959             | Lin 2024 Table 2 (θ13) |
+| `cov_wt_vc` (weight on Vc, adults)         |  0.5392             | Lin 2024 Table 2 (θ14) |
 | Weight on CL / Vc, peds < 6 yr           | 0.75 / 1.0 (fixed)  | Lin 2024 page 1939 (final-model paragraph: "fixed exponents… (0.75 for CL and 1 for Vc) for children < 6 years of age") |
-| `e_age_cl` (age on CL)                   |  0.07037            | Lin 2024 Table 2 (θ15) |
-| `e_sexf_cl` (sex on CL, casirivimab)     | -0.08051            | Lin 2024 Table 2 (θ16) |
-| `e_white_cl` (race on CL)                | -0.09478            | Lin 2024 Table 2 (θ17) |
-| `e_alb_cl` (albumin on CL, casirivimab)  | -1.078              | Lin 2024 Table 2 (θ18) |
-| `e_hepimp_cl` (hep. imp. on CL)          |  0.06602            | Lin 2024 Table 2 (θ19) |
-| `e_vload_cl` (viral load on CL)          | -0.00754            | Lin 2024 Table 2 (θ20) |
-| `e_seropos_cl` (serostatus on CL)        |  0.07315            | Lin 2024 Table 2 (θ21) |
-| `e_crp_cl` (CRP on CL)                   |  0.02252            | Lin 2024 Table 2 (θ22) |
-| `e_nlr_cl` (NLR on CL)                   |  0.02883            | Lin 2024 Table 2 (θ24) |
-| `e_oxylow_cl` (low-flow O2 on CL)        |  0.1064             | Lin 2024 Table 2 (θ25) |
-| `e_oxyhigh_cl` (high-flow O2 on CL)      |  0.3802             | Lin 2024 Table 2 (θ26) |
-| `e_sexf_vc` (sex on Vc, casirivimab)     | -0.1092             | Lin 2024 Table 2 (θ28) |
-| `e_alb_vc` (albumin on Vc)               | -0.4167             | Lin 2024 Table 2 (θ30) |
+| `cov_age_cl` (age on CL)                   |  0.07037            | Lin 2024 Table 2 (θ15) |
+| `cov_sexf_cl` (sex on CL, casirivimab)     | -0.08051            | Lin 2024 Table 2 (θ16) |
+| `cov_white_cl` (race on CL)                | -0.09478            | Lin 2024 Table 2 (θ17) |
+| `cov_alb_cl` (albumin on CL, casirivimab)  | -1.078              | Lin 2024 Table 2 (θ18) |
+| `cov_hepimp_cl` (hep. imp. on CL)          |  0.06602            | Lin 2024 Table 2 (θ19) |
+| `cov_vload_cl` (viral load on CL)          | -0.00754            | Lin 2024 Table 2 (θ20) |
+| `cov_seropos_cl` (serostatus on CL)        |  0.07315            | Lin 2024 Table 2 (θ21) |
+| `cov_crp_cl` (CRP on CL)                   |  0.02252            | Lin 2024 Table 2 (θ22) |
+| `cov_nlr_cl` (NLR on CL)                   |  0.02883            | Lin 2024 Table 2 (θ24) |
+| `cov_oxylow_cl` (low-flow O2 on CL)        |  0.1064             | Lin 2024 Table 2 (θ25) |
+| `cov_oxyhigh_cl` (high-flow O2 on CL)      |  0.3802             | Lin 2024 Table 2 (θ26) |
+| `cov_sexf_vc` (sex on Vc, casirivimab)     | -0.1092             | Lin 2024 Table 2 (θ28) |
+| `cov_alb_vc` (albumin on Vc)               | -0.4167             | Lin 2024 Table 2 (θ30) |
 | Equation 1 (CL covariate function)       | n/a                 | Lin 2024 page 1939 |
 | Equation 3 (Vc covariate function)       | n/a                 | Lin 2024 page 1939 |
 | `etalcl` (IIV CL, % CV)                  | 30.04 → ω² 0.08640  | Lin 2024 Table 2 (IIV in CL) |
@@ -109,7 +109,7 @@ virtual adult cohort whose covariates approximate the pooled Phase-3 cohort
 median values from Lin 2024 Table 1 (median weight 81.6 kg, median age 45,
 50% female, ~82% White, ALB 43 g/L, no supplemental oxygen at baseline,
 seronegative, no SARS-CoV-2 infection so viral load = 0). With viral load = 0
-the `(SARS_VLOAD/6.4)^e_vload_cl` term is set to 1 to avoid `0^negative` =
+the `(SARS_VLOAD/6.4)^cov_vload_cl` term is set to 1 to avoid `0^negative` =
 ∞; this matches the population-PK convention for non-infected subjects whose
 viral-load column is zero in the source dataset.
 
@@ -218,18 +218,18 @@ get_val <- function(nm) {
 # `cov` takes value `x`. All other covariates are at their reference values.
 rel_cl <- function(cov, x) {
   switch(cov,
-    WT       = (x / 81.6)^get_val("e_wt_cl"),
-    AGE      = (x / 45  )^get_val("e_age_cl"),
-    ALB      = (x / 43  )^get_val("e_alb_cl"),
-    SARS_VLOAD = (x / 6.4)^get_val("e_vload_cl"),
-    CRP      = (x / 5.48)^get_val("e_crp_cl"),
-    NLR      = (x / 2.11)^get_val("e_nlr_cl"),
-    SEXF        = 1 + get_val("e_sexf_cl")    * x,
-    RACE_WHITE  = 1 + get_val("e_white_cl")   * x,
-    HEPIMP_MILD = 1 + get_val("e_hepimp_cl")  * x,
-    SARS_SEROPOS = 1 + get_val("e_seropos_cl") * x,
-    OXYSUP_LOW  = 1 + get_val("e_oxylow_cl")  * x,
-    OXYSUP_HIGH = 1 + get_val("e_oxyhigh_cl") * x
+    WT       = (x / 81.6)^get_val("cov_wt_cl"),
+    AGE      = (x / 45  )^get_val("cov_age_cl"),
+    ALB      = (x / 43  )^get_val("cov_alb_cl"),
+    SARS_VLOAD = (x / 6.4)^get_val("cov_vload_cl"),
+    CRP      = (x / 5.48)^get_val("cov_crp_cl"),
+    NLR      = (x / 2.11)^get_val("cov_nlr_cl"),
+    SEXF        = 1 + get_val("cov_sexf_cl")    * x,
+    RACE_WHITE  = 1 + get_val("cov_white_cl")   * x,
+    HEPIMP_MILD = 1 + get_val("cov_hepimp_cl")  * x,
+    SARS_SEROPOS = 1 + get_val("cov_seropos_cl") * x,
+    OXYSUP_LOW  = 1 + get_val("cov_oxylow_cl")  * x,
+    OXYSUP_HIGH = 1 + get_val("cov_oxyhigh_cl") * x
   )
 }
 
@@ -346,7 +346,7 @@ expectations, well below a 20% deviation threshold.
   `PED` covariate column is required from the user.
 - **Viral load = 0 for non-infected subjects.** The source dataset encodes
   baseline viral load as `0` for non-infected subjects. The model uses a
-  power form `(SARS_VLOAD/6.4)^e_vload_cl` with a small negative exponent;
+  power form `(SARS_VLOAD/6.4)^cov_vload_cl` with a small negative exponent;
   for `SARS_VLOAD = 0` this is undefined (`0^negative = +Inf`). For the
   virtual non-infected adult cohort in this vignette we set
   `SARS_VLOAD = 6.4` (reference) so the term evaluates to 1, equivalent to

@@ -69,7 +69,7 @@ blocks.
 | `propSd`             | `0.432` (NONMEM log-transform-both-sides residual SD; equivalent to proportional in linear nlmixr2 space) | `Output_real_ModelI_Morphine.lst` THETA TH 9 |
 | `lq_adolescent`      | `log(0.500)` L/min, NOT BW-scaled | `Output_real_ModelI_Morphine.lst` THETA TH10 |
 | `lvc_adolescent`     | `log(46.0)` L @ 70 kg, BW-scaled | `Output_real_ModelI_Morphine.lst` THETA TH11 |
-| `e_age_adult_f`      | `0.88` (adult-stratum F1) | `Executable_ModelI1_Morphine.mod` `$PK` `IF (POP.EQ.3) F1 = 0.88` |
+| `cov_age_adult_f`      | `0.88` (adult-stratum F1) | `Executable_ModelI1_Morphine.mod` `$PK` `IF (POP.EQ.3) F1 = 0.88` |
 | `etalcl` IIV         | `0.159` (variance, log scale) | `Output_real_ModelI_Morphine.lst` OMEGA ETA1 (CL) |
 | `etalvc` IIV         | `0.253` (variance, log scale) | `Output_real_ModelI_Morphine.lst` OMEGA ETA3 (V1) |
 | Q / V2 IIV           | 0 (FIXED in `$OMEGA`) | `Output_real_ModelI_Morphine.lst` OMEGA ETA2, ETA4 |
@@ -468,7 +468,7 @@ miscoded equation.
   could not be cross-checked against the paper text. The model here
   preserves the `.mod`'s F1 logic verbatim (`f(central) = 0.88` whenever
   `CHILD = 0` AND `ADOLESCENT = 0`) and exposes the value as
-  `e_age_adult_f` so it is overridable.
+  `cov_age_adult_f` so it is overridable.
 - **POP encoding.** The source data column `POP` (1 = 0-3 yr, 2 = 6-15 yr,
   3 = 18-36 yr) is decomposed into the canonical binary indicators `CHILD`
   (POP = 1) and `ADOLESCENT` (POP = 2). Adults are the implicit baseline

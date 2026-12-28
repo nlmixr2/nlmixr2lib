@@ -97,7 +97,7 @@ FDA_2012_saquinavir_sponsor <- function() {
     label("Apparent volume of distribution V/F (L)") # Table 8: 'V/F (L)' = 169 (RSE 17.1%)
     lka <- log(2.35)
     label("First-order absorption rate constant ka (1/h)") # Table 8: 'ka (h-1)' = 2.35 (RSE 24.5%)
-    e_rtv_auc_12h_cl <- -0.0509
+    cov_rtv_auc_12h_cl <- -0.0509
     label("Power exponent of ritonavir AUC (AUC/8.84) on CL/F (unitless)") # Table 8: 'theta_RTVAUC on CL/F' = -0.0509 (RSE 35.2%)
 
     # Table 8 IIV and IOV columns (%), exponential random effects (Section
@@ -116,7 +116,7 @@ FDA_2012_saquinavir_sponsor <- function() {
     iov_cl <- occ1 * etaiov_lcl_1 + occ2 * etaiov_lcl_2
 
     cl <- exp(lcl + etalcl + iov_cl) *
-      (CONMED_RTV_AUC_12H / 8.84)^e_rtv_auc_12h_cl
+      (CONMED_RTV_AUC_12H / 8.84)^cov_rtv_auc_12h_cl
     vc <- exp(lvc)
     ka <- exp(lka)
     kel <- cl / vc

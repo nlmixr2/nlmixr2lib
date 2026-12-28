@@ -113,11 +113,11 @@ Liu_2016_histamine <- function() {
     lec50 <- log(31.3)
     label("Local histamine concentration at half-maximal effect EC50 (mg/L)") # Table 2: EC50 final 31.3 (95% CI 25.2-37.4)
 
-    e_age_tlag <- 0.148
+    cov_age_tlag <- 0.148
     label("Power exponent of (AGE / 12.2 years) on Tlag (unitless)") # Table 2: beta1 (Age-Tlag) 0.148 (95% CI 0.087-0.209)
-    e_race_black_ec50 <- 0.79
+    cov_race_black_ec50 <- 0.79
     label("Linear fractional effect of African American race on EC50 (unitless)") # Table 2: beta2 (Race-EC50), African American 0.79 (95% CI 0.13-1.44)
-    e_race_asian_ec50 <- 1.01
+    cov_race_asian_ec50 <- 1.01
     label("Linear fractional effect of Asian race on EC50 (unitless)") # Table 2: beta2 (Race-EC50), Asian 1.01 (95% CI 0.08-1.92)
 
     # Exponential BSV retained for CLpar, E0 and Emax (Results); values are
@@ -143,8 +143,8 @@ Liu_2016_histamine <- function() {
 
     # Power age effect on the lag, linear race effect on EC50 (Liu 2016
     # Methods covariate equations; final covariate model Table 2).
-    tlag <- exp(ltlag) * (AGE / 12.2)^e_age_tlag
-    ec50cov <- ec50 * (1 + e_race_black_ec50 * RACE_BLACK + e_race_asian_ec50 * RACE_ASIAN)
+    tlag <- exp(ltlag) * (AGE / 12.2)^cov_age_tlag
+    ec50cov <- ec50 * (1 + cov_race_black_ec50 * RACE_BLACK + cov_race_asian_ec50 * RACE_ASIAN)
 
     alag(depot) <- tlag
     d/dt(depot) <- -ka * depot

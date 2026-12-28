@@ -44,8 +44,8 @@ Chen_2024_quetiapine <- function() {
       notes = paste(
         "The paper's FLU covariate (Section 3.2 Eq. 6; Table 2 'Fluvoxamine maleate tablets').",
         "Only 2 of 96 patients (2.1%) were exposed to fluvoxamine.",
-        "Enters CL/F multiplicatively as (1 + e_conmed_fluvoxamine_cl * CONMED_FLUVOXAMINE)",
-        "with e_conmed_fluvoxamine_cl = -0.536 (53.6% reduction in CL/F).",
+        "Enters CL/F multiplicatively as (1 + cov_conmed_fluvoxamine_cl * CONMED_FLUVOXAMINE)",
+        "with cov_conmed_fluvoxamine_cl = -0.536 (53.6% reduction in CL/F).",
         "Attributed to CYP3A4 inhibition by fluvoxamine (Section 4 Discussion)."
       ),
       source_name = "FLU"
@@ -58,8 +58,8 @@ Chen_2024_quetiapine <- function() {
       notes = paste(
         "The paper's DUL covariate (Section 3.2 Eq. 6; Table 2 'Duloxetine hydrochloride enteric-coated capsules').",
         "Only 2 of 96 patients (2.1%) were exposed to duloxetine.",
-        "Enters CL/F multiplicatively as (1 + e_conmed_duloxetine_cl * CONMED_DULOXETINE)",
-        "with e_conmed_duloxetine_cl = -0.537 (53.7% reduction in CL/F).",
+        "Enters CL/F multiplicatively as (1 + cov_conmed_duloxetine_cl * CONMED_DULOXETINE)",
+        "with cov_conmed_duloxetine_cl = -0.537 (53.7% reduction in CL/F).",
         "Attributed to CYP2D6 inhibition by duloxetine (Section 4 Discussion)."
       ),
       source_name = "DUL"
@@ -142,12 +142,12 @@ Chen_2024_quetiapine <- function() {
     lka <- fixed(log(1.46)); label("First-order absorption rate constant ka, from Zhou 2015 (1/h)") # Section 2.2, Table 3: Ka = 1.46 h-1 (Zhou et al., 2015)
 
     # Allometric weight scaling exponents (Anderson and Holford, 2008)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Section 2.2 Eq. 3, Section 3.2 Eq. 6: N = 0.75
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)") # Section 2.2 Eq. 3, Section 3.2 Eq. 7: N = 1
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Section 2.2 Eq. 3, Section 3.2 Eq. 6: N = 0.75
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)") # Section 2.2 Eq. 3, Section 3.2 Eq. 7: N = 1
 
     # Drug-drug interaction covariate effects on CL/F
-    e_conmed_fluvoxamine_cl <- -0.536; label("Fractional change in CL/F with concomitant fluvoxamine (fraction)") # Table 3, Eq. 6: theta_FLU = -0.536 (SE 4.7%; bootstrap median -0.535 [-0.579, -0.487])
-    e_conmed_duloxetine_cl <- -0.537; label("Fractional change in CL/F with concomitant duloxetine (fraction)") # Table 3, Eq. 6: theta_DUL = -0.537 (SE 12.0%; bootstrap median -0.533 [-0.642, -0.417])
+    cov_conmed_fluvoxamine_cl <- -0.536; label("Fractional change in CL/F with concomitant fluvoxamine (fraction)") # Table 3, Eq. 6: theta_FLU = -0.536 (SE 4.7%; bootstrap median -0.535 [-0.579, -0.487])
+    cov_conmed_duloxetine_cl <- -0.537; label("Fractional change in CL/F with concomitant duloxetine (fraction)") # Table 3, Eq. 6: theta_DUL = -0.537 (SE 12.0%; bootstrap median -0.533 [-0.642, -0.417])
 
     # Inter-individual variability (exponential model, Eq. 1).
     # Table 3 reports omega_CL/F = 0.333 (SE 12.9%, bootstrap 90% CI [0.230, 0.410])
@@ -162,13 +162,13 @@ Chen_2024_quetiapine <- function() {
 
   model({
     # 1. Derived covariate terms (Section 3.2, Eq. 6)
-    flu_cl <- 1 + e_conmed_fluvoxamine_cl * CONMED_FLUVOXAMINE
-    dul_cl <- 1 + e_conmed_duloxetine_cl * CONMED_DULOXETINE
+    flu_cl <- 1 + cov_conmed_fluvoxamine_cl * CONMED_FLUVOXAMINE
+    dul_cl <- 1 + cov_conmed_duloxetine_cl * CONMED_DULOXETINE
 
     # 2. Individual PK parameters (Section 2.2 Eq. 1, 3, 5; Section 3.2 Eq. 6-7)
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * flu_cl * dul_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * flu_cl * dul_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
 
     # 3. Micro-constant
     kel <- cl / vc

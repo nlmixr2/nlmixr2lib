@@ -118,10 +118,10 @@ collects them in one place for review.
 | `thetaka1` (food on ka) | 0.547 | Chan 2008 Table 4, "Structural / theta_ka,1" row |
 | `theta_abs_emax` (food on ABSEmax) | -0.258 | Chan 2008 Table 4, "Structural / theta_ABSE_max" row |
 | `theta_ed50` (food on ED50) | 0.594 | Chan 2008 Table 4, "Structural / q_ED50" row |
-| `e_race_asian_eh` | -0.0948 | Chan 2008 Table 4, "Structural / E_H Race" row |
-| `e_race_asian_vp` | -0.637 | Chan 2008 Table 4, "Structural / V_p Race" row |
-| `e_race_asian_q` | -0.298 | Chan 2008 Table 4, "Structural / CL_ic Race" row |
-| `e_age_q` | 0.349 | Chan 2008 Table 4, "Structural / CL_ic Age" row |
+| `cov_race_asian_eh` | -0.0948 | Chan 2008 Table 4, "Structural / E_H Race" row |
+| `cov_race_asian_vp` | -0.637 | Chan 2008 Table 4, "Structural / V_p Race" row |
+| `cov_race_asian_q` | -0.298 | Chan 2008 Table 4, "Structural / CL_ic Race" row |
+| `cov_age_q` | 0.349 | Chan 2008 Table 4, "Structural / CL_ic Age" row |
 | `absemax` (FIX) | 1 | Chan 2008 Table 4, "Structural / ABSE_max" row (FIX) |
 | `q_liver` (FIX) | 59.59 | Chan 2008 Table 4, "Structural / FQ (l h-1)" row (FIX) |
 | `cl_renal` (FIX) | 12 | Chan 2008 Methods, "It was assumed that any interacting antiretroviral would have no effect on renal clearance (CL_R) and so a fixed value of 12 l h-1 was used for renal clearance" |

@@ -17,7 +17,7 @@ source_aliases:
     mg).'
   from: bullet
 example_models: Hien_2017_cipargamin.R
-notes: 'Reference: enters via `(DOSE_CIPARGAMIN_MG / 10)^e_dose_emax` with reference
+notes: 'Reference: enters via `(DOSE_CIPARGAMIN_MG / 10)^cov_dose_emax` with reference
   dose 10 mg (the smallest study cohort dose in Hien 2017). Follows the `DOSE_<DRUG>_<UNITS>`
   auto-approve family (siblings: `DOSE_EMPA_MGD`, `DOSE_PHT_MGKGD`). Distinct from
   those two because cipargamin is a single-dose administration (mg, not mg/day) in

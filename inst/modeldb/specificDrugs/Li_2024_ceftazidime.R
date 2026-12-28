@@ -159,9 +159,9 @@ Li_2024_ceftazidime <- function() {
     # each theta to its covariate/parameter pair). theta1 is reported as
     # "1 (fixed)" in both the final-model and bootstrap columns, so it is
     # wrapped in fixed(); theta2 and theta3 were estimated and are not.
-    e_wt_vc   <- fixed(1); label("Power exponent on (WT/70) for Vc (unitless)")                 # Li 2024 Table 3 theta1: 1 (fixed); appears in Eq. 6 as an unwritten exponent of 1 on (weight/70)
-    e_wt_cl   <- 0.90;     label("Power exponent on (WT/70) for CL (unitless)")                 # Li 2024 Table 3 theta2: 0.90 (RSE 6.41%); Eq. 5
-    e_crcl_cl <- 0.38;     label("Power exponent on (CRCL/116.93) for CL (unitless)")           # Li 2024 Table 3 theta3: 0.38 (RSE 33.59%); Eq. 5
+    cov_wt_vc   <- fixed(1); label("Power exponent on (WT/70) for Vc (unitless)")                 # Li 2024 Table 3 theta1: 1 (fixed); appears in Eq. 6 as an unwritten exponent of 1 on (weight/70)
+    cov_wt_cl   <- 0.90;     label("Power exponent on (WT/70) for CL (unitless)")                 # Li 2024 Table 3 theta2: 0.90 (RSE 6.41%); Eq. 5
+    cov_crcl_cl <- 0.38;     label("Power exponent on (CRCL/116.93) for CL (unitless)")           # Li 2024 Table 3 theta3: 0.38 (RSE 33.59%); Eq. 5
 
     # Inter-individual variability. Li 2024 Eq. 1 defines the exponential IIV
     # model Pi = theta * exp(eta_i) with eta_i ~ N(0, omega^2), and the Table 3
@@ -181,8 +181,8 @@ Li_2024_ceftazidime <- function() {
     # Li 2024 Eqs. 5 and 6:
     #   CL (L/h) = 7.76  * (weight/70)^0.90 * (eGFR/116.93)^0.38 * exp(eta_CL)
     #   Vd (L)   = 27.83 * (weight/70)^1                         * exp(eta_Vd)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (CRCL / 116.93)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (CRCL / 116.93)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
 
     kel <- cl / vc
 

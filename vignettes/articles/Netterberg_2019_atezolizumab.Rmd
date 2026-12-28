@@ -75,11 +75,11 @@ Every `ini()` value carries an in-file comment naming its source. Collected:
 | `lrbase_tumor_size`, `lrgrowth` | SLD0 4.75 cm, RGrowth 0.0169 cm/week | Table 1, TGI model |
 | `lkshr_drug`, `llambda_drug` | KShr,Drug 2.75e-6 L/mg/day/week, lambdaDrug 0.0609 1/week | Table 1, TGI model |
 | `lkshr_il18` | KShr,IL-18 0.00282 1/week | Table 1, TGI model |
-| `e_lmet_rgrowth`, `e_met_ge3_rbase_tumor_size` | 8.48, 0.927 (as 1 + theta) | Table 1; Results quote 0.16 vs 0.017 cm/week and 9.1 vs 4.8 cm |
+| `cov_lmet_rgrowth`, `cov_met_ge3_rbase_tumor_size` | 8.48, 0.927 (as 1 + theta) | Table 1; Results quote 0.16 vs 0.017 cm/week and 9.1 vs 4.8 cm |
 | `kshr_drug_smoke_never` | 0 fixed | Table 1; Results "set to 0 in the final model" |
 | `etalrbase_tumor_size`, `etalrgrowth`, `etalkshr_drug`, `etalkshr_il18` | IIV 62%, 93%, 124%, 181% | Table 1, TGI model |
 | `propSd_tumor_size` | 13.4% | Table 1, TGI model |
-| `lhaz_base`, `e_tumor_size_rcfb_hazard` | h0 0.0306 1/week, beta 1.56 | Table 1, dropout model |
+| `lhaz_base`, `cov_tumor_size_rcfb_hazard` | h0 0.0306 1/week, beta 1.56 | Table 1, dropout model |
 | Pool indirect-response ODEs, `krel = kout * BioM0 / Pool0` | -- | Eq. 3 |
 | Effect compartment, `ke1 = ke0`, CE(0) = 0 | -- | Eq. 4 and Methods |
 | Tumor-size ODE | -- | Eq. 1 |

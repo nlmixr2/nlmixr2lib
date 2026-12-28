@@ -149,9 +149,9 @@ Maggs_2026_fusidicAcid <- function() {
     lvc <- log(45.3)
     label("Apparent volume V/F at 70 kg (L)") # Table 2 'V/F, l.70 kg-1' = 45.3 (RSE 25%)
 
-    e_autoinh_cl <- -0.756
+    cov_autoinh_cl <- -0.756
     label("Fractional change in CL/F from 24 h after the first dose, autoinhibition (fraction)") # Table 2 'Inhibition (1 + INT) x CL/F after 24 hours from the first dose' = -0.756 (RSE 17%)
-    e_rif_ind_cl <- 1.33
+    cov_rif_ind_cl <- 1.33
     label("Fractional change in CL/F from 7 days after the first dose, rifampicin induction (fraction)") # Table 2 'Rifampicin induction (1 + rIND) x CL/F after 7 days from the first dose' = 1.33 (RSE 81%)
 
     # IIV and residual error are printed as 100% x sqrt(variance estimate)
@@ -165,8 +165,8 @@ Maggs_2026_fusidicAcid <- function() {
   model({
     ka <- exp(lka + etalka)
     cl <- exp(lcl + etalcl) * (WT / 70)^0.75 *
-      (1 + e_autoinh_cl * (T_FIRSTDOSE >= 24)) *
-      (1 + e_rif_ind_cl * (T_FIRSTDOSE >= 168))
+      (1 + cov_autoinh_cl * (T_FIRSTDOSE >= 24)) *
+      (1 + cov_rif_ind_cl * (T_FIRSTDOSE >= 168))
     vc <- exp(lvc) * (WT / 70)
 
     kel <- cl / vc

@@ -80,13 +80,13 @@ tables below collect them.
 | `lka1` (slow pathway) | 0.212 1/h | Table 2 |
 | `lka2` (fast pathway) | 14.9 1/h | Table 2 |
 | `logitffo` (FR1) | 0.692 -> qlogis = 0.8095 | Table 2 |
-| `e_wt_cl_q` | 0.750 (fixed) | Table 2, CL.BW |
-| `e_wt_vc_vp` | 1.00 (fixed) | Table 2, V.BW |
-| `e_wt_ka` | -0.221 | Table 2, ka.BW |
-| `e_wt_vmax` | 0.492 | Table 2, Vmax.BW |
-| `e_crcl_cl` | 0.969 | Table 2, CL.EGFR |
-| `e_crcl_vc` | 0.174 | Table 2, Vc.EGFR |
-| `e_ph1_ka1` | 1.32 | Table 2, Ka1.PH |
+| `cov_wt_cl_q` | 0.750 (fixed) | Table 2, CL.BW |
+| `cov_wt_vc_vp` | 1.00 (fixed) | Table 2, V.BW |
+| `cov_wt_ka` | -0.221 | Table 2, ka.BW |
+| `cov_wt_vmax` | 0.492 | Table 2, Vmax.BW |
+| `cov_crcl_cl` | 0.969 | Table 2, CL.EGFR |
+| `cov_crcl_vc` | 0.174 | Table 2, Vc.EGFR |
+| `cov_ph1_ka1` | 1.32 | Table 2, Ka1.PH |
 | IIV `etalvc` | 27.9 CV% -> 0.07496 | Table 2 |
 | IIV `etalka1` | 49.3 CV% -> 0.21757 | Table 2 |
 | IIV `etalka2` | 53.4 CV% -> 0.25088 | Table 2 |
@@ -120,7 +120,7 @@ with BWref = 70 kg, eGFRref = 90 mL/min/1.73 m^2 and PH = 1 for PH1.
 | `lhill` (gamma) | 2.56 (fixed) | Table 3 |
 | `lkout` (kout) | 0.338 1/wk (fixed) -> /168 for 1/h | Table 3 |
 | `lke0` (ke0) | ln(2)/lambda, lambda = 21.9 wk (fixed) | Table 3 + Fig. 1 |
-| `e_age_rbase` | -0.450 | Table 3, AGE.BSL |
+| `cov_age_rbase` | -0.450 | Table 3, AGE.BSL |
 | IIV `etalrbase` | 42.2 CV% -> 0.16389 | Table 3 |
 | IIV `etalic50` | 85.2 CV% -> 0.54575 | Table 3 |
 | `propSd_uoxcr` | 35.5 CV% -> 0.355 | Table 3, PropError |

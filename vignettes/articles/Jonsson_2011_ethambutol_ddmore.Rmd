@@ -103,7 +103,7 @@ Per-parameter origin (also recorded as in-file comments next to each
 | `lvp`           | log(623)   | `.lst` THETA(6); apparent peripheral V3/F at 50 kg (L). |
 | `lq`            | log(34.3)  | `.lst` THETA(7); apparent inter-compartmental clearance Q/F at 50 kg (L/h). |
 | `lmtt`          | log(0.789) | `.lst` THETA(8); mean transit time MTT (h). |
-| `e_hiv_pos_f`   | -0.154     | `.lst` THETA(9); HIV-positive multiplicative effect on bioavailability (fractional change). |
+| `cov_hiv_pos_f`   | -0.154     | `.lst` THETA(9); HIV-positive multiplicative effect on bioavailability (fractional change). |
 | `etalcl`        | 0.0381     | `.lst` `FINAL PARAMETER ESTIMATE` OMEGA(1,1); IIV log-CL variance. |
 | `etalka`        | 0.153      | `.lst` OMEGA(3,3); IIV log-Ka variance. |
 | `etalmtt`       | 0.862      | `.lst` OMEGA(6,6); IIV log-MTT variance. |

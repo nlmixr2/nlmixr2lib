@@ -348,9 +348,9 @@ OlssonGisleskog_2025_ibrutinib <- function() {
     # minimization terminated due to rounding errors".
     # -----------------------------------------------------------------------
     lfdepot                    <- fixed(log(1))     ; label("Relative bioavailability F1 in the reference (modified-fasting or fed) state (unitless)")  # Table 2 "F1 mod fast/fed (fixed)" = 1 FIX
-    e_fasted_strict_fdepot     <- fixed(0.666)      ; label("Strict-fasting multiplicative effect on F1 (unitless)")                            # Table 2 "F1 fast" = 0.666 FIX -- a 33.4% lower relative bioavailability than the modified-fasting/fed reference
-    e_conmed_cyp3a4_inh_fdepot <- fixed(1.59)       ; label("Concomitant CYP3A inhibitor multiplicative effect on F1 (unitless)")                # Table 2 "Effect of CYP3A inhibitors (ratio)" = 1.59 FIX in the final model (1.59, %SEM 4.82, when estimated in the previous model); Discussion paragraph 8 restates it as "a 59% increase in bioavailability"
-    e_age_fdepot               <- fixed(0.699)      ; label("Power effect of age on F1; reference 65 years (unitless)")                       # Table 2 "Effect of age (power)" = 0.699 FIX in the final model (0.699, %SEM 19.2, when estimated in the previous model). The 65-year centering is NOT reported and was back-solved -- see the vignette Errata
+    cov_fasted_strict_fdepot     <- fixed(0.666)      ; label("Strict-fasting multiplicative effect on F1 (unitless)")                            # Table 2 "F1 fast" = 0.666 FIX -- a 33.4% lower relative bioavailability than the modified-fasting/fed reference
+    cov_conmed_cyp3a4_inh_fdepot <- fixed(1.59)       ; label("Concomitant CYP3A inhibitor multiplicative effect on F1 (unitless)")                # Table 2 "Effect of CYP3A inhibitors (ratio)" = 1.59 FIX in the final model (1.59, %SEM 4.82, when estimated in the previous model); Discussion paragraph 8 restates it as "a 59% increase in bioavailability"
+    cov_age_fdepot               <- fixed(0.699)      ; label("Power effect of age on F1; reference 65 years (unitless)")                       # Table 2 "Effect of age (power)" = 0.699 FIX in the final model (0.699, %SEM 19.2, when estimated in the previous model). The 65-year centering is NOT reported and was back-solved -- see the vignette Errata
 
     # -----------------------------------------------------------------------
     # Between-subject variability. Table 2 reports BSV as "%CV" for exactly
@@ -436,9 +436,9 @@ OlssonGisleskog_2025_ibrutinib <- function() {
     # each collapses to 1 in its reference category, which is the
     # algebraically identical multiplicative-ratio form the paper prints.
     f1 <- exp(lfdepot + etalfdepot) *
-      e_fasted_strict_fdepot^FASTED_STRICT *
-      e_conmed_cyp3a4_inh_fdepot^CONMED_CYP3A4_INH *
-      (AGE / 65)^e_age_fdepot
+      cov_fasted_strict_fdepot^FASTED_STRICT *
+      cov_conmed_cyp3a4_inh_fdepot^CONMED_CYP3A4_INH *
+      (AGE / 65)^cov_age_fdepot
 
     # 2. Micro-constants for the two-compartment system.
     kel <- cl / vc

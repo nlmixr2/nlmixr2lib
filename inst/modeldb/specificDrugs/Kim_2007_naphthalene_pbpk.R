@@ -201,12 +201,12 @@ Kim_2007_naphthalene_pbpk <- function() {
     # --- Physiological scaling constants (Table 1; Brown et al. 1997; ----
     #     Davies and Morris 1993). Reference subject BW = 61 kg, HT = 174 cm.
     v_blood_coef <- fixed(0.072447)
-    label("Blood-volume coefficient; Vb = v_blood_coef * WT^e_bw_blood (L/kg^1.007)") # Table 1 footnote a, 'VB = (72.447/1000) * BW^1.007' (Davies and Morris 1993)
-    e_bw_blood <- fixed(1.007)
+    label("Blood-volume coefficient; Vb = v_blood_coef * WT^cov_bw_blood (L/kg^1.007)") # Table 1 footnote a, 'VB = (72.447/1000) * BW^1.007' (Davies and Morris 1993)
+    cov_bw_blood <- fixed(1.007)
     label("Allometric exponent for blood volume on body weight (unitless)") # Table 1 footnote a exponent
     qc_coef <- fixed(15)
     label("Cardiac-output / ventilation coefficient; Q = qc_coef * WT^0.75 (L/h/kg^0.75)") # Table 1, QP and QC = 15 'L/hr/BW0.75' (Brown et al. 1997)
-    e_bw_flow <- fixed(0.75)
+    cov_bw_flow <- fixed(0.75)
     label("Allometric exponent for cardiac output and ventilation (unitless)") # Table 1, QP/QC unit 'L/hr/BW0.75'
     fq_fat <- fixed(0.05)
     label("Fraction of cardiac output to fat (unitless)") # Table 1, QF = QFC * QC = 16.4 L/h at QC=327 L/h (Brown et al. 1997)
@@ -218,9 +218,9 @@ Kim_2007_naphthalene_pbpk <- function() {
     label("Fat volume as a fraction of body weight (unitless)") # Table 1, VF = 5.5 L / BW 61 kg; printed ln(BMI) formula not reconstructable, see vignette Errata
     surfa_coef <- fixed(71.84)
     label("Body-surface-area coefficient; SURFA = surfa_coef * WT^0.45 * HT^0.725 (cm^2/kg^0.45/cm^0.725)") # Table 1 footnote g, '(BW^0.45)*(HT^0.725)*71.84' = 19238 cm2
-    e_bw_surfa <- fixed(0.45)
+    cov_bw_surfa <- fixed(0.45)
     label("Body-weight exponent in the body-surface-area formula (unitless)") # Table 1 footnote g exponent as printed
-    e_ht_surfa <- fixed(0.725)
+    cov_ht_surfa <- fixed(0.725)
     label("Height exponent in the body-surface-area formula (unitless)") # Table 1 footnote g exponent
     td_ve <- fixed(950)
     label("Exposed-skin depth below the stratum corneum (viable epidermis + dermis), Td_ve (um)") # derived so v_ve = Aexp*Td_ve = 1.9e-3 L at the 20 cm2 reference patch (Table 1 Vve; footnote b 'exposed skin minus SC'); see vignette Errata
@@ -274,11 +274,11 @@ Kim_2007_naphthalene_pbpk <- function() {
     # -------------------------------------------------------------------
     # 1. Body-size scaling of physiology (Table 1 relationships).
     # -------------------------------------------------------------------
-    qc <- qc_coef * WT^e_bw_flow # cardiac output (L/h); Table 1 QC
-    qp <- qc_coef * WT^e_bw_flow # pulmonary ventilation (L/h); Table 1 QP (= QC)
-    surfa <- surfa_coef * WT^e_bw_surfa * HT^e_ht_surfa # total body surface area (cm2); Table 1 footnote g
+    qc <- qc_coef * WT^cov_bw_flow # cardiac output (L/h); Table 1 QC
+    qp <- qc_coef * WT^cov_bw_flow # pulmonary ventilation (L/h); Table 1 QP (= QC)
+    surfa <- surfa_coef * WT^cov_bw_surfa * HT^cov_ht_surfa # total body surface area (cm2); Table 1 footnote g
 
-    v_blood <- v_blood_coef * WT^e_bw_blood # blood volume (L); Table 1 footnote a
+    v_blood <- v_blood_coef * WT^cov_bw_blood # blood volume (L); Table 1 footnote a
     v_sc <- area_exp * thickness_stratum_corneum * 1e-4 * 1e-3 # stratum-corneum volume (L): cm^2 * um * (1e-4 cm/um) * (1e-3 L/cm^3); Table 1 Vsc = Aexp*Td = 2e-5 L
     v_ve <- area_exp * td_ve * 1e-4 * 1e-3 # viable-epidermis volume (L): exposed skin below the SC; Table 1 Vve = 1.9e-3 L at Aexp = 20 cm^2
     v_fat <- fvol_fat * WT # fat volume (L); Table 1 Vf

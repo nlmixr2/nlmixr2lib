@@ -84,7 +84,7 @@ variances are the approximate-%CV reading of Table 2 footnote e,
 | Parameter | Value | Source location |
 |---|---|---|
 | `lrbase` | log(393) ms | Table 2 'QTcF base (ms)' 393 (390-396) |
-| `e_age_rbase` | 0.472 ms/year | Table 2 'Age-effect (ms per year)' 0.472 (0.27-0.685); centred at 37.5 (footnote c) |
+| `cov_age_rbase` | 0.472 ms/year | Table 2 'Age-effect (ms per year)' 0.472 (0.27-0.685); centred at 37.5 (footnote c) |
 | `rbase_circ_famp1` | 0.0113 | Table 2 '24-h cycle amplitude (%)' 1.13 |
 | `rbase_circ_famp2` | 0.00586 | Table 2 '12-h cycle amplitude (%)' 0.586 |
 | `rbase_circ_famp3` | 0.00289 | Table 2 '6-h cycle amplitude (%)' 0.289 |

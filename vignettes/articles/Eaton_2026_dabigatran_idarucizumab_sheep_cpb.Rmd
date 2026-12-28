@@ -81,8 +81,8 @@ table collects them in one place for review.
 | `lvc` | V1 3.89 L/70 kg | Eaton 2026 Table 1; supplement `POP_V1` |
 | `lq` | Q 0.229 L/min/70 kg | Eaton 2026 Table 1; supplement `POP_Q` |
 | `lvp` | V2 11.4 L/70 kg | Eaton 2026 Table 1; supplement `POP_V2` |
-| `e_wt_cl_q`, `e_wt_vc_vp` | 0.75, 1 | Eaton 2026 Methods Eq. 1; supplement `FSZCL`, `FSZV` |
-| `e_cpbon_vp` | FV2 2.25 | Eaton 2026 Table 1; supplement `F_V2` |
+| `cov_wt_cl_q`, `cov_wt_vc_vp` | 0.75, 1 | Eaton 2026 Methods Eq. 1; supplement `FSZCL`, `FSZV` |
+| `cov_cpbon_vp` | FV2 2.25 | Eaton 2026 Table 1; supplement `F_V2` |
 | `v_circuit` | 0.45 L FIX | Eaton 2026 Methods; supplement `POP_V3` FIX |
 | `fcircuit` | 1 FIX | supplement `POP_Q3` FIX (`Q3 = POP_Q3*FLOW`) |
 | `le0` | E0 0.584 min | Eaton 2026 Table 2 |
@@ -90,7 +90,7 @@ table collects them in one place for review.
 | `lec50` | Ce50 40.8 mg/L | Eaton 2026 Table 2 |
 | `lhill` | N 1 FIX | Eaton 2026 Table 2 |
 | `lke0` | T1/2keo 0.011 min FIX, ke0 = ln(2)/0.011 | Eaton 2026 Table 2; supplement `KEQ = LN2/TEQ`, `TEQ` FIX |
-| `e_wt_ke0` | -0.25 | supplement `FSZT = (WT/70)**0.25` applied to T1/2keo |
+| `cov_wt_ke0` | -0.25 | supplement `FSZT = (WT/70)**0.25` applied to T1/2keo |
 | `lcl_ida`, `lvc_ida` | CL_IDA 0.0394 L/min FIX, V_IDA 6.47 L FIX | Eaton 2026 Table 1; supplement `POP_CLI`, `POP_VI` FIX |
 | `lea50` | EA50 29.9 mg/L | Eaton 2026 Table 2; supplement `$THETA EA50` |
 | `etalcl`/`etalvc`/`etalq`/`etalvp` block | %BSV 42.9/62.7/69.5/36.6 + covariances | Eaton 2026 Table 1; supplement `$OMEGA BLOCK(4)` |
@@ -278,7 +278,7 @@ achieved a lower mean dabigatran concentration (3.5 mg/L), which the model
 attributes mostly to the 2.25-fold expansion of the peripheral volume on bypass.
 Below, the published bypass regimen is simulated at the 70 kg standard weight
 twice: once with the bypass effect active (`CPB_ON = 1`) and once with it off, to
-isolate the `e_cpbon_vp` contribution.
+isolate the `cov_cpbon_vp` contribution.
 
 ```{r bypass-regimen}
 wt_std <- 70
@@ -609,7 +609,7 @@ numerical noise.
 - **Peripheral-volume bypass effect only.** The supplement estimates the bypass
   scaling factors `F_CL`, `F_Q`, `F_V1` and `F_V2`, but fixes the first three to
   1 (not retained); only `F_V2 = 2.25` is estimated. The model therefore applies
-  the bypass fold-change to the peripheral volume alone (`e_cpbon_vp`), as fitted.
+  the bypass fold-change to the peripheral volume alone (`cov_cpbon_vp`), as fitted.
 - **Circuit parameterisation.** The supplement carries the CPB circuit as a
   volume `POP_V3 = 0.45 L FIX` (used directly) and an exchange `Q3 = POP_Q3 * FLOW`
   with `POP_Q3 = 1 FIX`. These are encoded as the canonical circuit factor

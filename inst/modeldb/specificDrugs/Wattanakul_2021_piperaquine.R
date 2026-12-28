@@ -157,10 +157,10 @@ Wattanakul_2021_piperaquine <- function() {
     lfdepot <- fixed(log(1))
     label("Relative bioavailability F (fraction)")
     # Table 2: F = '1 Fixed'
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL/F, Q1/F and Q2/F (unitless)")
     # Equation 1 text: 'n was set to be equal to 0.75 for clearance parameters'
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on Vc/F, Vp1/F and Vp2/F (unitless)")
     # Equation 1 text: 'and 1 for volume parameters'
 
@@ -249,8 +249,8 @@ Wattanakul_2021_piperaquine <- function() {
     iov_fdepot <- (OCC == 1) * etaiov_fdepot_1 + (OCC == 2) * etaiov_fdepot_2
     iov_mtt <- (OCC == 1) * etaiov_mtt_1 + (OCC == 2) * etaiov_mtt_2
 
-    allom_cl <- (WT / 69.3)^e_wt_cl
-    allom_v <- (WT / 69.3)^e_wt_vc
+    allom_cl <- (WT / 69.3)^cov_wt_cl
+    allom_v <- (WT / 69.3)^cov_wt_vc
 
     cl <- exp(lcl + etalcl) * allom_cl
     vc <- exp(lvc) * allom_v

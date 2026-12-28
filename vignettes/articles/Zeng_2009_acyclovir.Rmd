@@ -59,9 +59,9 @@ The table below collects the entries in one place.
 | `lcl` (CL at WT = 19.6 kg, CRCL = 106.7 mL/min/1.73 m^2) | 3.55 L/h | Table 3, Final column, CL row |
 | `lvc` (V at WT = 19.6 kg)             | 7.36 L | Table 3, Final column, V row |
 | `lfdepot` (F of acyclovir via oral valacyclovir) | 0.60 | Table 3, Final column, F row |
-| `e_wt_cl` (allometric WT exponent on CL, FIXED) | 0.75 | Covariate-analysis paragraph; "the population CL and V terms were standardized to 19.6 kg" |
-| `e_wt_vc` (allometric WT exponent on V, FIXED) | 1.00 | Covariate-analysis paragraph |
-| `e_crcl_cl` (power exponent of CRCL on CL) | 0.51 | Table 3, Final column, RF factor row |
+| `cov_wt_cl` (allometric WT exponent on CL, FIXED) | 0.75 | Covariate-analysis paragraph; "the population CL and V terms were standardized to 19.6 kg" |
+| `cov_wt_vc` (allometric WT exponent on V, FIXED) | 1.00 | Covariate-analysis paragraph |
+| `cov_crcl_cl` (power exponent of CRCL on CL) | 0.51 | Table 3, Final column, RF factor row |
 | omega(CL) (variance 0.236^2 = 0.0557) | 23.6 % | Table 3, Final column, omega(CL) row |
 | omega(V)  (variance 0.359^2 = 0.1289) | 35.9 % | Table 3, Final column, omega(V) row |
 | omega(ka) (variance 0.581^2 = 0.3376) | 58.1 % | Table 3, Final column, omega(ka) row |

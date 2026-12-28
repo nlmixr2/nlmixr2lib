@@ -117,8 +117,8 @@ Luu_2022_antiVegf_mbma <- function() {
     lec50_brolucizumab <- log(0.0026); label("Brolucizumab EC50 in the vitreous (nM)") # Table 1 'Br_EC 50' 0.0026 nM (RSE 6.11%)
 
     # Baseline SCORE_BCVA covariate effects (Luu 2022 Table 1)
-    e_score_bcva_thalf_kout <- 2.57; label("Power exponent of SCORE_BCVA/56.4 on the kout half-life (unitless)") # Table 1 'Base_HL_kout' 2.57 (RSE 23.9%)
-    e_score_bcva_emaxss <- 2.00; label("Slope of logit(Emax_ss) on log(SCORE_BCVA/56.4) (unitless)") # Table 1 'Base_Emax' 2.00 (RSE 6.95%)
+    cov_score_bcva_thalf_kout <- 2.57; label("Power exponent of SCORE_BCVA/56.4 on the kout half-life (unitless)") # Table 1 'Base_HL_kout' 2.57 (RSE 23.9%)
+    cov_score_bcva_emaxss <- 2.00; label("Slope of logit(Emax_ss) on log(SCORE_BCVA/56.4) (unitless)") # Table 1 'Base_Emax' 2.00 (RSE 6.95%)
 
     # Between-arm variability (Luu 2022 Table 1). The percentages are read as
     # 100 x SD of eta on the transformed scale; variance = (pct/100)^2.
@@ -155,13 +155,13 @@ Luu_2022_antiVegf_mbma <- function() {
     # Disease progression; kin follows from gss = kin/kout
     gss <- exp(lgss)
     lbcva <- log(SCORE_BCVA / 56.4)
-    thalf_kout <- exp(lthalf_kout + e_score_bcva_thalf_kout * lbcva + eta_arm_thalf_kout)
+    thalf_kout <- exp(lthalf_kout + cov_score_bcva_thalf_kout * lbcva + eta_arm_thalf_kout)
     kout <- log(2) / thalf_kout
     kin <- gss * kout
 
     # Drug effect parameters. Emax_ss is logit-normal with the covariate on the
     # logit scale; dEmax0 is log-normal.
-    emaxss <- expit(logitemaxss + e_score_bcva_emaxss * lbcva + eta_arm_emaxss)
+    emaxss <- expit(logitemaxss + cov_score_bcva_emaxss * lbcva + eta_arm_emaxss)
     demax0 <- exp(ldemax0 + eta_arm_demax0)
     kemax <- log(2) / exp(lthalf_kemax)
 

@@ -83,17 +83,17 @@ Mishina_2025_erlotinib_lexp <- function() {
 
     # Covariate effects: log(P_i) = log(P_pop) + beta * log(COV / median) for
     # continuous covariates and + beta * [SMKSTAT = 2] for smoking.
-    e_ast_rbase <- -0.409
+    cov_ast_rbase <- -0.409
     label("Exponent of baseline AST / 19 U/L on Base (unitless)") # S4 LExp table: beta_Base_ASTb = -0.409 (RSE 21.5%)
-    e_ldh_rbase <- 0.641
+    cov_ldh_rbase <- 0.641
     label("Exponent of baseline LDH / 177 U/L on Base (unitless)") # S4 LExp table: beta_Base_LDHb = 0.641 (RSE 13.2%)
-    e_nlr_kse <- -0.799
+    cov_nlr_kse <- -0.799
     label("Exponent of baseline NLR / 3.72 on kd (unitless)") # S4 LExp table: beta_k_d_NLRb = -0.799 (RSE 32.9%)
-    e_tum_sld_kse <- -1.06
+    cov_tum_sld_kse <- -1.06
     label("Exponent of observed baseline SLD / 72 mm on kd (unitless)") # S4 LExp table: beta_k_d_SLDb = -1.06 (RSE 23.1%)
-    e_smoke_kse <- -1.7
+    cov_smoke_kse <- -1.7
     label("Log-scale shift in kd for current smokers vs never smokers (unitless)") # S4 LExp table: beta_k_d_SMKSTAT_2 = -1.7 (RSE 20.5%)
-    e_tum_sld_p <- 2.83
+    cov_tum_sld_p <- 2.83
     label("Exponent of observed baseline SLD / 72 mm on kg (unitless)") # S4 LExp table: beta_k_g_SLDb = 2.83 (RSE 16.1%)
 
     # IIV. cov(Base, kg) = corr * omega_Base * omega_kg = -0.676 * 0.64 * 1.92 = -0.8306688
@@ -109,10 +109,10 @@ Mishina_2025_erlotinib_lexp <- function() {
   })
 
   model({
-    rbase <- exp(lrbase + e_ldh_rbase * log(LDH / 177) + e_ast_rbase * log(AST / 19) + etalrbase)
-    kse <- exp(lkse + e_nlr_kse * log(NLR / 3.72) + e_tum_sld_kse * log(TUM_SLD / 72) +
-      e_smoke_kse * SMOKE + etalkse)
-    p <- exp(lp + e_tum_sld_p * log(TUM_SLD / 72) + etalp)
+    rbase <- exp(lrbase + cov_ldh_rbase * log(LDH / 177) + cov_ast_rbase * log(AST / 19) + etalrbase)
+    kse <- exp(lkse + cov_nlr_kse * log(NLR / 3.72) + cov_tum_sld_kse * log(TUM_SLD / 72) +
+      cov_smoke_kse * SMOKE + etalkse)
+    p <- exp(lp + cov_tum_sld_p * log(TUM_SLD / 72) + etalp)
 
     # Model_Code/explin_LN_DV_fit.txt: SLD = Base * exp(-k_d * t) + k_g * t, t in
     # months from the start of erlotinib (the growth term is not multiplied by Base).

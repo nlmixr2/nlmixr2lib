@@ -41,8 +41,8 @@ Hassan_2011_azithromycin <- function() {
     lq <- log(1.0); label("Inter-compartmental clearance Q (L/h)") # Hassan 2011 Table 3: Q (L/h) = 1.0 (13.2% RSE), not weight-scaled
     lvp <- log(14.2); label("Peripheral volume of distribution V2 at 1 kg body weight (L)") # Hassan 2011 Table 3: V2 (L) = 14.2 x WT (9.2% RSE)
 
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # Hassan 2011 Methods 'Pharmacokinetic data analysis' and Results: exponent 0.75 for CL
-    e_wt_vp <- fixed(1); label("Allometric exponent of body weight on V2 (unitless)") # Hassan 2011 Methods 'Pharmacokinetic data analysis' and Results: exponent 1 for V2
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # Hassan 2011 Methods 'Pharmacokinetic data analysis' and Results: exponent 0.75 for CL
+    cov_wt_vp <- fixed(1); label("Allometric exponent of body weight on V2 (unitless)") # Hassan 2011 Methods 'Pharmacokinetic data analysis' and Results: exponent 1 for V2
 
     # Table 3 footnote: ISV = sqrt(omega^2) x 100, so omega^2 = (ISV/100)^2.
     etalcl ~ 0.055225 # Hassan 2011 Table 3: ISV CL 23.5% (44.6% RSE) -> 0.235^2
@@ -52,10 +52,10 @@ Hassan_2011_azithromycin <- function() {
   })
 
   model({
-    cl <- exp(lcl + etalcl) * WT^e_wt_cl
+    cl <- exp(lcl + etalcl) * WT^cov_wt_cl
     vc <- exp(lvc)
     q <- exp(lq)
-    vp <- exp(lvp + etalvp) * WT^e_wt_vp
+    vp <- exp(lvp + etalvp) * WT^cov_wt_vp
 
     kel <- cl / vc
     k12 <- q / vc

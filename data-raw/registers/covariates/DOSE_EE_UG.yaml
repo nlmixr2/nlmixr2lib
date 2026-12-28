@@ -11,7 +11,7 @@ description: 'Daily dose of ethinyl estradiol (EE), the estrogen component of a 
 example_models: Chen_2024_combinedOralContraceptives_btb_mbma.R
 notes: 'Reference: enters as a power effect on a structural parameter, normalized
   to a reference dose. Reference values observed: 30 ug in `Chen_2024_combinedOralContraceptives_btb_mbma.R`
-  (Chen 2024 Eq. 6, `B_i = theta_B,pop * (DOSE_EE_UG / 30)^e_dose_ee_ug_b`, with `e_dose_ee_ug_b
+  (Chen 2024 Eq. 6, `B_i = theta_B,pop * (DOSE_EE_UG / 30)^cov_dose_ee_ug_b`, with `cov_dose_ee_ug_b
   = -2.45`; the NEGATIVE exponent means lower EE doses raise the slow-phase breakthrough-bleeding
   intercept, giving 2.70x at 20 ug and 5.46x at 15 ug relative to 30 ug). Follows
   the `DOSE_<DRUG>_<UNITS>` auto-approve family (siblings: [[DOSE_EMPA_MGD]], [[DOSE_LOR_MGD]],

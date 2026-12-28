@@ -15,7 +15,7 @@ source_aliases:
   from: bullet
 example_models: Nielsen_2015_vigabatrin.R
 notes: 'Reference: enters as the driver of the "normalized dosage" exposure surrogate
-  `dosenorm = DOSE_VGB_MGD * (WT/60)^e_wt_dosenorm`, which in turn drives a quadratic
+  `dosenorm = DOSE_VGB_MGD * (WT/60)^cov_wt_dosenorm`, which in turn drives a quadratic
   drug effect `exp(aquad * (dosenorm/3000)^2 - blin * (dosenorm/3000))`. A value of
   0 makes `dosenorm` 0 and the drug-effect term exactly 1. Follows the `DOSE_<DRUG>_<UNITS>`
   auto-approve family (siblings: `DOSE_VPA_MGD` for valproic acid, `DOSE_TPM_MGD`

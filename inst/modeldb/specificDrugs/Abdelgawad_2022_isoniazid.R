@@ -137,13 +137,13 @@ Abdelgawad_2022_isoniazid <- function() {
     lfdepot <- fixed(log(1))
     label("Oral bioavailability F (fraction)") # Table 3 'Bioavailability, F (%)' = 100 fixed; control stream $THETA 1 FIX ; 7 BIO
 
-    e_ffm_cl <- fixed(0.75)
+    cov_ffm_cl <- fixed(0.75)
     label("Allometric exponent of fat-free mass on CL (unitless)") # control stream ALLMCLFFM = (FFM/TVFFM)**0.75
-    e_ffm_q <- fixed(0.75)
+    cov_ffm_q <- fixed(0.75)
     label("Allometric exponent of fat-free mass on Q (unitless)") # control stream TVQ = EXP(THETA(2))*ALLMCLFFM
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Allometric exponent of fat-free mass on Vc (unitless)") # control stream TVV = THETA(6) *ALLMVFFM
-    e_ffm_vp <- fixed(2)
+    cov_ffm_vp <- fixed(2)
     label("Allometric exponent of fat-free mass on Vp (unitless)") # control stream TVV3 = (TVV/TVVRATIO)*ALLMVFFM, with TVV already multiplied by ALLMVFFM
 
     # Random effects. Table 3 percentages are log-scale omega SDs:
@@ -171,10 +171,10 @@ Abdelgawad_2022_isoniazid <- function() {
     iov_ka <- oc1 * etaiov_ka_1 + oc2 * etaiov_ka_2
     iov_mtt <- oc1 * etaiov_mtt_1 + oc2 * etaiov_mtt_2
 
-    allm_cl <- (FFM / 43.5)^e_ffm_cl
-    allm_q <- (FFM / 43.5)^e_ffm_q
-    allm_vc <- (FFM / 43.5)^e_ffm_vc
-    allm_vp <- (FFM / 43.5)^e_ffm_vp
+    allm_cl <- (FFM / 43.5)^cov_ffm_cl
+    allm_q <- (FFM / 43.5)^cov_ffm_q
+    allm_vc <- (FFM / 43.5)^cov_ffm_vc
+    allm_vp <- (FFM / 43.5)^cov_ffm_vp
 
     # Control stream $MIX: P(1) = THETA(3) fast, P(2) = 1 - THETA(3) slow,
     # with one shared BSV eta on CL. mix() draws the class per subject; a

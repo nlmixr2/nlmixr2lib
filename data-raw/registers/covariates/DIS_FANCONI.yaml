@@ -20,8 +20,8 @@ source_aliases:
   from: bullet
 example_models: Mohanan_2017_fludarabine.R
 notes: 'Member of the `DIS_<CONDITION>` family; the covariate-effect parameter form
-  drops the `DIS_` prefix, giving `e_fanconi_<param>`, per the `DIS_CANCER -> e_cancer_<param>`
-  and `DIS_CHF -> e_chf_<param>` precedents. **Fanconi anemia is registered as the
+  drops the `DIS_` prefix, giving `cov_fanconi_<param>`, per the `DIS_CANCER -> cov_cancer_<param>`
+  and `DIS_CHF -> cov_chf_<param>` precedents. **Fanconi anemia is registered as the
   indicator and aplastic anemia as the reference**, rather than the reverse, because
   the printed typical value that the source model quotes (7.12 L/h/m^2) belongs to
   the aplastic-anemia group; keeping the published orientation lets the source table''s

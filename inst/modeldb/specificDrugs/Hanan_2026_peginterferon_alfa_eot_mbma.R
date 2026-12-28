@@ -186,7 +186,7 @@ Hanan_2026_peginterferon_alfa_eot_mbma <- function() {
         "d. It is a treatment-arm definition, NOT an additive",
         "covariate effect, which is why the model file carries two",
         "intercepts (logitp_mono, logitp_comb) rather than one",
-        "intercept plus an e_conmed_nuc_* coefficient - that is the",
+        "intercept plus an cov_conmed_nuc_* coefficient - that is the",
         "form the paper estimated and reports in Table 2.",
         "",
         "The class token NUC is used rather than the paper's",
@@ -354,13 +354,13 @@ Hanan_2026_peginterferon_alfa_eot_mbma <- function() {
     # (logit) -2.02, transformed estimate 11.7%, %RSE 10.3, 95% PI
     # 3.1-35.5, p < 0.001.
 
-    e_t_pegifn_logitp <- 0.0133
+    cov_t_pegifn_logitp <- 0.0133
     label("Peg-IFNalpha treatment-duration effect on the logit-scale EOT HBsAg-loss probability (per week above the 48-week reference); OR 1.013 per week (1/week)")
     # Table 2, EOT model, "Peg-IFNalpha treatment duration (per week,
     # ref.=48 weeks)": estimate (logit) 0.0133, transformed estimate
     # OR 1.013, %RSE 32.9, 95% PI 1.00-1.02, p = 0.005.
 
-    e_hbsag_bl_log10_logitp <- -1.57
+    cov_hbsag_bl_log10_logitp <- -1.57
     label("Baseline HBsAg effect on the logit-scale EOT HBsAg-loss probability (above the 3 log10 IU/mL reference); OR 0.21 per log10 IU/mL (unitless)")
     # Table 2, EOT model, "Baseline HBsAg (per log10 IU/mL, ref.=3)":
     # estimate (logit) -1.57, transformed estimate OR 0.21, %RSE 15.5,
@@ -368,7 +368,7 @@ Hanan_2026_peginterferon_alfa_eot_mbma <- function() {
     # unit increase in baseline HBsAg, the odds of achieving HBsAg loss
     # decreased by 79%" (1 - exp(-1.57) = 1 - 0.208 = 0.792).
 
-    e_hbeag_pos_logitp <- 0.863
+    cov_hbeag_pos_logitp <- 0.863
     label("Baseline HBeAg-positive effect on the logit-scale EOT HBsAg-loss probability (reference HBeAg-negative); OR 2.37 (unitless)")
     # Table 2, EOT model, "HBeAg status (ref=negative)": estimate
     # (logit) 0.863, transformed estimate OR 2.37, %RSE 34.7, 95% PI
@@ -429,9 +429,9 @@ Hanan_2026_peginterferon_alfa_eot_mbma <- function() {
 
     # -------- Final covariate model on the logit scale --------------
     logit_p <- drug_eff +
-               e_t_pegifn_logitp       * dur_dev   +
-               e_hbsag_bl_log10_logitp * hbsag_dev +
-               e_hbeag_pos_logitp      * HBEAG_POS +
+               cov_t_pegifn_logitp       * dur_dev   +
+               cov_hbsag_bl_log10_logitp * hbsag_dev +
+               cov_hbeag_pos_logitp      * HBEAG_POS +
                eta_study
 
     # -------- Study-arm HBsAg-loss probability ----------------------

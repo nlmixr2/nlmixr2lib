@@ -266,13 +266,13 @@ Krishnan_2021_docetaxel_multistate <- function() {
     p_mix_second_line <- 0.445
     label("Probability of the second-line subpopulation at age 54 years (fraction)") # Table 3: PPOP1 = 0.445 (RSE 11%)
 
-    e_rcfb_sld_k12 <- -6.42
+    cov_rcfb_sld_k12 <- -6.42
     label("Log-hazard coefficient of RCFB_SLD on stable -> response (unitless)") # Table 3: betaCHBo on lambda12 = -6.42 (RSE 16%), HR 1.90 per 10% decrease
-    e_sld_relative_change_previous_k23 <- 1.36
+    cov_sld_relative_change_previous_k23 <- 1.36
     label("Log-hazard coefficient of SLD_RELATIVE_CHANGE_PREVIOUS on response -> progression (unitless)") # Table 3: betadSLDo on lambda23 = 1.36 (RSE 34%), HR 1.14 per 10% increase
-    e_ttp_k35 <- -0.0477
+    cov_ttp_k35 <- -0.0477
     label("Log-hazard coefficient of T_PROGRESSION on progression/second line -> death (1/week)") # Table 3: betaTTP on lambda35 = -0.0477 (RSE 16%), HR 0.95 per week
-    e_age_mix_second_line <- -0.0512
+    cov_age_mix_second_line <- -0.0512
     label("Logit coefficient of (AGE - 54) on the second-line subpopulation probability (1/year)") # Table 3: betaAge on P_POP1 = -0.0512 (RSE 40%)
 
     # Stable/response -> death fixed to the gamma-Gompertz-Makeham hazard
@@ -305,12 +305,12 @@ Krishnan_2021_docetaxel_multistate <- function() {
     # RCFB_SLD centred at -0.142 (back-solved from Figure 2, week 9); the
     # other two time-varying covariates enter uncentred (see covariateData).
     k12 <- scale12 * shape12 * (scale12 * (t + 1e-16))^(shape12 - 1) *
-      exp(e_rcfb_sld_k12 * (RCFB_SLD + 0.142))
+      exp(cov_rcfb_sld_k12 * (RCFB_SLD + 0.142))
     k13 <- scale13 * shape13 * (scale13 * (t + 1e-16))^(shape13 - 1)
-    k23 <- exp(lk23) * exp(e_sld_relative_change_previous_k23 * SLD_RELATIVE_CHANGE_PREVIOUS)
+    k23 <- exp(lk23) * exp(cov_sld_relative_change_previous_k23 * SLD_RELATIVE_CHANGE_PREVIOUS)
     k34 <- MIX_SECOND_LINE * exp(lk34_secondline) +
       (1 - MIX_SECOND_LINE) * exp(lk34_nosecondline)
-    k35 <- exp(lk35) * exp(e_ttp_k35 * T_PROGRESSION)
+    k35 <- exp(lk35) * exp(cov_ttp_k35 * T_PROGRESSION)
     k45 <- k35
 
     # Gamma-Gompertz-Makeham background mortality. The control stream prints
@@ -325,7 +325,7 @@ Krishnan_2021_docetaxel_multistate <- function() {
 
     # Probability of the second-line subpopulation (Supplementary S3 $MIX).
     lgt_mix <- log(p_mix_second_line / (1 - p_mix_second_line)) +
-      e_age_mix_second_line * (AGE - 54)
+      cov_age_mix_second_line * (AGE - 54)
     prob_mix_second_line <- expit(lgt_mix)
 
     # Equations 3-7; every patient starts in stable disease.

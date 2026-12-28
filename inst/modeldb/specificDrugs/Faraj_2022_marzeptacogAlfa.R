@@ -99,8 +99,8 @@ Faraj_2022_marzeptacogAlfa <- function() {
     ld1 <- log(0.875); label("Duration of zero-order input into the depot (h)") # Table S1: D1 = 0.875 h (RSE 24%)
 
     # Allometric exponents fixed (Methods 'Model building'; Data S1 $PK).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL and Q (unitless)") # Methods: fixed exponent 0.75 on clearance terms
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vc and Vp (unitless)") # Methods: fixed exponent 1 on volume terms
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL and Q (unitless)") # Methods: fixed exponent 0.75 on clearance terms
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vc and Vp (unitless)") # Methods: fixed exponent 1 on volume terms
 
     # Inter-individual variability. Table S1 prints random effects as
     # percentages; they are read as 100 * omega (SD of the eta), so the
@@ -169,10 +169,10 @@ Faraj_2022_marzeptacogAlfa <- function() {
       oc8 * etaiov_lvc_8 + oc9 * etaiov_lvc_9
 
     # Individual parameters (Data S1 $PK). Q and Vp carry no IIV.
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc + iov_lvc) * (WT / 70)^e_wt_vc
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc
-    q <- exp(lq) * (WT / 70)^e_wt_cl
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc + iov_lvc) * (WT / 70)^cov_wt_vc
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc
+    q <- exp(lq) * (WT / 70)^cov_wt_cl
     rbase <- exp(lrbase + etalrbase)
     ka <- exp(lka + etalka)
     fdepot <- expit(logitfdepot + etalogitfdepot + iov_logitfdepot)

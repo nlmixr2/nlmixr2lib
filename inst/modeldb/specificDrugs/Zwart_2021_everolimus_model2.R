@@ -122,7 +122,7 @@ Zwart_2021_everolimus_model2 <- function() {
     lq_liver <- fixed(log(90)); label("Hepatic blood flow QH (L/h)") # Table S1 QH 90 L/h (FIX); ESM 5 'QH=90'
     lv_liver <- fixed(log(1.55)); label("Liver volume VL (L)") # ESM 5 Model 2 'VL=1.55 ; BASED ON MEAN CALCULATED LIVER VOLUME'
     lfu <- fixed(log(0.27)); label("Unbound plasma fraction fu (fraction)") # ESM 5 'FU=0.27*EXP(ETA(5))'
-    e_pred_dose_high_clint <- 0.38; label("Fractional increase in CLint with prednisolone >= 20 mg/day (fraction)") # Table S1 'Increase in CLint due high dose prednisolone' 38% (RSE 8%); ESM 5 THETA(6) 1.38 = 1 + 0.38
+    cov_pred_dose_high_clint <- 0.38; label("Fractional increase in CLint with prednisolone >= 20 mg/day (fraction)") # Table S1 'Increase in CLint due high dose prednisolone' 38% (RSE 8%); ESM 5 THETA(6) 1.38 = 1 + 0.38
 
     # Erythrocyte binding constants, hardcoded in the ESM 5 code as
     # 'DERIVED MG/L'; converted to ug/L here (x 1000).
@@ -157,7 +157,7 @@ Zwart_2021_everolimus_model2 <- function() {
     fu <- exp(lfu + etalfu)
     q_liver <- exp(lq_liver)
     qhp <- q_liver * (1 - hct_frac)
-    clint <- exp(lclint + etalclint) * (1 + e_pred_dose_high_clint * pred_high)
+    clint <- exp(lclint + etalclint) * (1 + cov_pred_dose_high_clint * pred_high)
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
     vp <- exp(lvp)

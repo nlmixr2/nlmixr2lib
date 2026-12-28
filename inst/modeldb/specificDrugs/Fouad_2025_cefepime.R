@@ -133,9 +133,9 @@ Fouad_2025_cefepime <- function() {
   ini({
     # Non-CRRT clearance (supplement: CL (L/h) = 4.75*(BCLCR/77)^0.696*(1-0.613)^ESRD*(1+0.281)^cUTI/AP)
     lcl <- log(4.75); label("Clearance without CRRT at CLcr 77 mL/min (L/h)") # Supplement Monte Carlo section, cefepime CL equation, 4.75
-    e_crcl_cl <- 0.696; label("Power exponent of (CRCL / 77) on clearance (unitless)") # Supplement cefepime CL equation, exponent 0.696
-    e_esrd_cl <- -0.613; label("Fractional change in clearance with ESRD (fraction)") # Supplement cefepime CL equation, (1-0.613)^ESRD
-    e_cuti_cl <- 0.281; label("Fractional change in clearance with cUTI/AP (fraction)") # Supplement cefepime CL equation, (1+0.281)^cUTI/AP
+    cov_crcl_cl <- 0.696; label("Power exponent of (CRCL / 77) on clearance (unitless)") # Supplement cefepime CL equation, exponent 0.696
+    cov_esrd_cl <- -0.613; label("Fractional change in clearance with ESRD (fraction)") # Supplement cefepime CL equation, (1-0.613)^ESRD
+    cov_cuti_cl <- 0.281; label("Fractional change in clearance with cUTI/AP (fraction)") # Supplement cefepime CL equation, (1+0.281)^cUTI/AP
 
     lvc <- log(8.49); label("Central volume of distribution (L)") # Supplement Monte Carlo section, cefepime 'Vc (L), 8.49'
     lq <- log(5.94); label("Intercompartmental clearance (L/h)") # Supplement Monte Carlo section, cefepime 'Q (L/h), 5.94'
@@ -144,7 +144,7 @@ Fouad_2025_cefepime <- function() {
     # CRRT arm: non-renal clearance plus ex vivo transmembrane clearance
     lcl_nonrenal <- log(0.87); label("Non-renal clearance (L/h)") # Supplement: cefepime CL_NR 0.87 L/h (patients with renal impairment, VENATORX-008)
     lcl_crrt <- log(0.41); label("Intercept of the CRRT transmembrane clearance vs effluent flow regression (L/h)") # Results 'Impact of CRRT variables on CLTM': cefepime CLTM (L/h) = 0.41 + (0.86 x effluent flow rate, L/h)
-    e_effl_cl_crrt <- 0.86; label("Slope of CRRT transmembrane clearance on effluent flow rate (L/h/(L/h))") # Results 'Impact of CRRT variables on CLTM': slope 0.86; Table 2 effluent coefficient 0.86 (SE 0.05)
+    cov_effl_cl_crrt <- 0.86; label("Slope of CRRT transmembrane clearance on effluent flow rate (L/h/(L/h))") # Results 'Impact of CRRT variables on CLTM': slope 0.86; Table 2 effluent coefficient 0.86 (SE 0.05)
 
     # Between-subject variability used in the Pmetrics simulations, carried as
     # log-normal with omega^2 = log(CV^2 + 1) (see vignette Assumptions)
@@ -163,12 +163,12 @@ Fouad_2025_cefepime <- function() {
     effluent_lh <- RRT_CRRT_EFFLUENT_FLOW / 1000
 
     # Non-CRRT arm: sponsor population PK clearance
-    cl_nocrrt <- exp(lcl) * (CRCL / 77)^e_crcl_cl *
-      (1 + e_esrd_cl * RENALIMP_ESRD) * (1 + e_cuti_cl * DIS_CUTI)
+    cl_nocrrt <- exp(lcl) * (CRCL / 77)^cov_crcl_cl *
+      (1 + cov_esrd_cl * RENALIMP_ESRD) * (1 + cov_cuti_cl * DIS_CUTI)
 
     # CRRT arm: renal clearance replaced by the ex vivo transmembrane clearance
     cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal)
-    cl_crrt <- exp(lcl_crrt) + e_effl_cl_crrt * effluent_lh
+    cl_crrt <- exp(lcl_crrt) + cov_effl_cl_crrt * effluent_lh
     cl_oncrrt <- cl_nonrenal + cl_crrt
 
     cl <- RRT_CRRT_STATUS * cl_oncrrt + (1 - RRT_CRRT_STATUS) * cl_nocrrt

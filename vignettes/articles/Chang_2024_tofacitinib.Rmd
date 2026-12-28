@@ -73,11 +73,11 @@ extension studies and is time-varying in the model.
 | `lvc` | Table 3, `V/F (L)` | 89.22 |
 | `lka` | Table 3, `k a (h-1)` | 2.78 |
 | `ltlag` | Table 3, `Lag time (h)` | 0.19 |
-| `e_wt_cl` | Table 3, `Exponent on CL/F` | 0.31 |
-| `e_wt_vc` | Table 3, `Exponent on V/F` | 0.54 |
+| `cov_wt_cl` | Table 3, `Exponent on CL/F` | 0.31 |
+| `cov_wt_vc` | Table 3, `Exponent on V/F` | 0.54 |
 | Weight normalization 46.3 kg | Methods; control stream `(WT/46.3)**COEFCL` | 46.3 kg |
 | `vc_eta_scale` | Table 3, `Covariance between CL/F and V/F` (THETA(6) `SCAL`); control stream `V = TVV*EXP(ETA(1)*SCAL)*...` | 0.27 |
-| `e_form_solution_ka` | Table 3, `Formulation effect` (THETA(11)); control stream `KAFORM = (1 + THETA(11))` for FORM 4 | 1.64 |
+| `cov_form_solution_ka` | Table 3, `Formulation effect` (THETA(11)); control stream `KAFORM = (1 + THETA(11))` for FORM 4 | 1.64 |
 | `etalcl` | Results, IIV CL/F 23.5%; Table 3, `IIVCL/F` 0.06 | 0.235^2 |
 | `etalka` | Results, IIV ka 120.9%; Table 3, `IIVka` 1.46 | 1.209^2 |
 | `etaruv` | Table 3, `IIVresidual error` | 0.25 |

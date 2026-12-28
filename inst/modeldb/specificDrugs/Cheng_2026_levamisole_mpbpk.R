@@ -223,7 +223,7 @@ Cheng_2026_levamisole_mpbpk <- function() {
     # ---------------------------------------------------------------------
     lbpr      <- fixed(log(1))  ; label("Blood-to-plasma partition coefficient, Rb (unitless)")    # Methods, Calculation of basic PK parameters: "Rb ... was assumed to be 1"
     qco_ref  <- fixed(14.1)    ; label("Cardiac output at 1 kg body weight (L/h)")                # Eq. 8: Qco (L/h) = 14.1 * BW(kg)^0.75 (Brown 1997)
-    e_wt_qco <- fixed(0.75)    ; label("Allometric exponent on cardiac output (unitless)")        # Eq. 8 exponent 0.75
+    cov_wt_qco <- fixed(0.75)    ; label("Allometric exponent on cardiac output (unitless)")        # Eq. 8 exponent 0.75
 
     # ---------------------------------------------------------------------
     # Species blood volume as a fraction of body weight, from the literature
@@ -330,7 +330,7 @@ Cheng_2026_levamisole_mpbpk <- function() {
     #    for the split of cardiac output between them.
     # -------------------------------------------------------------------
     bpr   <- exp(lbpr)
-    qco  <- qco_ref * WT^e_wt_qco
+    qco  <- qco_ref * WT^cov_wt_qco
     vb   <- fvbSpecies * WT
     ft   <- frac_tissue1
     fd1  <- frac_qco_tissue1

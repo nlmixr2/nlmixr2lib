@@ -86,22 +86,22 @@ equation, so equations 1-8 below were read from the rendered PDF pages.
 | `lka` (Ka) | 3.09 1/h, fixed | Table 2, PPK block ("3.09 FIX"); Discussion confirms 3.09 |
 | `lvc` (V/F) | 2248 L | Table 2, PPK block, Final Model (RSE 10.4%) |
 | `lcl` (CL/F) | 33.7 L/h | Table 2, PPK block, Final Model (RSE 6.9%) |
-| `e_pod_cl` | 0.109 | Table 2, "POD on CL/F" (RSE 4.7%) |
-| `e_conmed_wuzhi_cl` | -0.211 | Table 2, "WZ on CL/F" (RSE 8.5%) |
-| `e_cyp3a5_expr_cl` | -0.381 | Table 2, "CYP3A5*3/*3 on CL/F" (RSE 21.1%) |
+| `cov_pod_cl` | 0.109 | Table 2, "POD on CL/F" (RSE 4.7%) |
+| `cov_conmed_wuzhi_cl` | -0.211 | Table 2, "WZ on CL/F" (RSE 8.5%) |
+| `cov_cyp3a5_expr_cl` | -0.381 | Table 2, "CYP3A5*3/*3 on CL/F" (RSE 21.1%) |
 | `etalcl` | 32.6% CV | Table 2, "IIV CL/F (%)" (RSE 17.1%) |
 | `etalvc` | 88.6% CV | Table 2, "IIV V/F (%)" (RSE 19.3%) |
 | `addSd` (PK) | 2.20 ng/mL | Table 2, "Residual error Additive (ng/mL)" |
 | `lrbase_fpg` (FPG0) | 4.2 mmol/L | Table 2, C0-FPG block (RSE 2.3%) |
 | `lslope` (beta) | 0.264, fixed | Table 2, C0-FPG block ("0.264 FIX"); Discussion gives the provenance |
-| `e_age_rbase_fpg` | 0.232 | Table 2, "Age on FPG0" (RSE 23.9%) |
+| `cov_age_rbase_fpg` | 0.232 | Table 2, "Age on FPG0" (RSE 23.9%) |
 | `etalrbase_fpg` | 17.0% CV | Table 2, "IIV FPG0 (%)" (RSE 19.9%) |
 | `propSd` (FPG) | 23.1% | Table 2, C0-FPG "Residual error Proportional (%)" |
 | `lrbase_egfr` (eGFR0) | 52.3 mL/min/1.73 m^2 | Table 2, C0-eGFR block (RSE 2.8%) |
 | `limax` (Imax) | 30 mL/min/1.73 m^2, fixed | Table 2, C0-eGFR block ("30 FIX"); Discussion gives the CKD-stage-4 anchor |
 | `lic50` (IC50) | 10 ng/mL, fixed | Table 2, C0-eGFR block ("10 FIX"); Discussion gives the nephrotoxicity-incidence anchor |
-| `e_age_rbase_egfr` | -0.403 | Table 2, "Age on eGFR0" (RSE 14.8%) |
-| `e_hgb_rbase_egfr` | 0.254 | Table 2, "HB on eGFR0" (RSE 4.9%) |
+| `cov_age_rbase_egfr` | -0.403 | Table 2, "Age on eGFR0" (RSE 14.8%) |
+| `cov_hgb_rbase_egfr` | 0.254 | Table 2, "HB on eGFR0" (RSE 4.9%) |
 | `etalrbase_egfr` | 22.1% CV | Table 2, "IIV eGFR0 (%)" (RSE 13.8%) |
 | `propSd` (eGFR) | 17.2% | Table 2, C0-eGFR "Residual error Proportional (%)" |
 

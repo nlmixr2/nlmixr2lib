@@ -124,13 +124,13 @@ Higashiyama_2026_pembrolizumab <- function() {
     lvc <- fixed(log(5.34))
     label("Volume of distribution at ALB 37 g/L and BSA 1.58 m^2 (L)") # Supp Table 1: tvV = 5340 mL (bootstrap 5340-5340, CV% NC)
 
-    e_alb_cl <- -1.31
+    cov_alb_cl <- -1.31
     label("Power exponent of albumin on CL (unitless)") # Supp Table 1: dCldAlb = -1.31 (bootstrap -1.72 to -0.92)
-    e_alb_vc <- -1.04
+    cov_alb_vc <- -1.04
     label("Power exponent of albumin on V (unitless)") # Supp Table 1: dVdAlb = -1.04 (bootstrap -1.38 to -0.68)
-    e_bsa_cl <- 1.88
+    cov_bsa_cl <- 1.88
     label("Power exponent of BSA on CL (unitless)") # Supp Table 1: dCldBSA = 1.88 (bootstrap 1.25 to 2.57)
-    e_bsa_vc <- 1.66
+    cov_bsa_vc <- 1.66
     label("Power exponent of BSA on V (unitless)") # Supp Table 1: dVdBSA = 1.66 (bootstrap 1.08 to 2.28)
 
     # Random effects: the final model has etaCl on CL and two regimen-specific
@@ -154,8 +154,8 @@ Higashiyama_2026_pembrolizumab <- function() {
     # Higashiyama 2026 Methods final model:
     #   V  = tvV  x (Alb/median Alb)^dVdAlb  x (BSA/median BSA)^dVdBSA  x exp(eta_V)
     #   Cl = tvCl x (Alb/median Alb)^dCldAlb x (BSA/median BSA)^dCldBSA x exp(etaCl)
-    cl <- exp(lcl + etalcl) * (ALB / 37)^e_alb_cl * (BSA / 1.58)^e_bsa_cl
-    vc <- exp(lvc + iov_vc) * (ALB / 37)^e_alb_vc * (BSA / 1.58)^e_bsa_vc
+    cl <- exp(lcl + etalcl) * (ALB / 37)^cov_alb_cl * (BSA / 1.58)^cov_bsa_cl
+    vc <- exp(lvc + iov_vc) * (ALB / 37)^cov_alb_vc * (BSA / 1.58)^cov_bsa_vc
 
     kel <- cl / vc
     d / dt(central) <- -kel * central

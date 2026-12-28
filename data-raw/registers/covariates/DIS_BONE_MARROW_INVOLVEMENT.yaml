@@ -20,7 +20,7 @@ example_models:
 - Gibiansky_2019_obinutuzumab_pfs.R
 - Gibiansky_2019_obinutuzumab_pfs_tertile.R
 - Gibiansky_2019_obinutuzumab_os.R
-notes: 'Covariate-effect parameters drop the `DIS_` prefix: `e_bone_marrow_involvement_<target>`.
+notes: 'Covariate-effect parameters drop the `DIS_` prefix: `cov_bone_marrow_involvement_<target>`.
   Scope is general because marrow involvement is recorded across lymphomas, leukaemias
   and solid tumours that metastasise to the marrow. Distinct from `DIS_EMD` (myeloma
   outside the marrow), `BONE_MET` (bone metastases of a solid tumour, assessed by

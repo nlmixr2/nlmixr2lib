@@ -107,7 +107,7 @@ provenance comments also appear inline inside `ini()` in each model file.
 | `Ngara_2025_btz043_mouse` | `lec50` (`EC50`) | `log(0.005135)` mg/L (22% RSE) | Table 1, Monotherapy mouse-PKPD model; Eq. S12 |
 | `Ngara_2025_btz043_mouse` | `addSd_log_cfu` | `1.416` ln CFU/lung (5% RSE) | Table 1; Supplementary Figure S3 caption (natural log scale) |
 | `Ngara_2025_btz043_mouse` | `lkgrow` (`Kg`, study 1: Tyagi 170922) | `log(1.27)` 1/day | Table 1 footnote a; Results text |
-| `Ngara_2025_btz043_mouse` | `e_study_kw115_kgrow` (study 2: KW115) | `log(1.20 / 1.27)` (`Kg = 1.20` 1/day) | Table 1 footnote a; Results text |
+| `Ngara_2025_btz043_mouse` | `cov_study_kw115_kgrow` (study 2: KW115) | `log(1.20 / 1.27)` (`Kg = 1.20` 1/day) | Table 1 footnote a; Results text |
 | `Ngara_2025_btz043_mouse` | `lkdeath` (`Kd`) | `fixed(log(0.41))` 1/day | Table 1, Baseline bacterial dynamics [Ref 19]; Eq. S9 |
 | `Ngara_2025_btz043_mouse` | `kb_imm` (`KB`) | `fixed(0.203)` (20.3%) | Table 1, Baseline bacterial dynamics [Ref 19]; Eq. S9 |
 | `Ngara_2025_btz043_mouse` | `lb50_imm` (`B50`) | `fixed(log(10^7.86))` CFU | Table 1, Baseline bacterial dynamics [Ref 19]; Eq. S9 |
@@ -118,11 +118,11 @@ provenance comments also appear inline inside `ini()` in each model file.
 | `Ngara_2025_btz043_mouse` | `lrbase` (`B(0)`) | `fixed(3.3)` (`exp(3.3) ~= 27.1` CFU) | Digitised by maintainers from Supplementary Figure S3 at day 0 |
 | `Ngara_2025_btz043_mouse` | PK & PD ODEs (`depot`, `central`, `peripheral1`, `bacteria`) | n/a | Supplementary Equations S4, S5, S7, S8, S9, S10, S12 |
 | `Ngara_2025_bedaquiline_mouse` | `lcl`, `lvc`, `lka`, `lfdepot` | `log(0.01)` L/h, `log(0.73)` L, `log(0.77)` 1/h, `fixed(log(1))` | Table 2, BPaL mouse-PK model (Bedaquiline); Eq. S1, S6, S8 |
-| `Ngara_2025_bedaquiline_mouse` | `e_conmed_btz043_cl` (`CLT/F`), `propSd` | `2.48` (248%, 29% RSE), `0.47` (47% CV, 13% RSE) | Table 2, BPaL mouse-PK model (Bedaquiline) |
+| `Ngara_2025_bedaquiline_mouse` | `cov_conmed_btz043_cl` (`CLT/F`), `propSd` | `2.48` (248%, 29% RSE), `0.47` (47% CV, 13% RSE) | Table 2, BPaL mouse-PK model (Bedaquiline) |
 | `Ngara_2025_pretomanid_mouse` | `lcl`, `lvc`, `lka`, `lfdepot` | `log(0.01)` L/h, `log(0.11)` L, `log(0.06)` 1/h, `fixed(log(1))` | Table 2, BPaL mouse-PK model (Pretomanid); Eq. S1, S6, S8 |
-| `Ngara_2025_pretomanid_mouse` | `e_conmed_btz043_cl` (`CLT/F`), `propSd` | `3.34` (334%, 19% RSE), `0.58` (58% CV, 15% RSE) | Table 2, BPaL mouse-PK model (Pretomanid) |
+| `Ngara_2025_pretomanid_mouse` | `cov_conmed_btz043_cl` (`CLT/F`), `propSd` | `3.34` (334%, 19% RSE), `0.58` (58% CV, 15% RSE) | Table 2, BPaL mouse-PK model (Pretomanid) |
 | `Ngara_2025_linezolid_mouse` | `lcl`, `lvc`, `lka`, `lfdepot` | `log(0.009)` L/h, `log(0.013)` L, `log(0.22)` 1/h, `fixed(log(1))` | Table 2, BPaL mouse-PK model (Linezolid); Eq. S1, S6, S8 |
-| `Ngara_2025_linezolid_mouse` | `e_conmed_btz043_fdepot` (`FT`), `propSd` | `0.34` (34%, 14% RSE), `0.47` (47% CV, 20% RSE) | Table 2, BPaL mouse-PK model (Linezolid) |
+| `Ngara_2025_linezolid_mouse` | `cov_conmed_btz043_fdepot` (`FT`), `propSd` | `0.34` (34%, 14% RSE), `0.47` (47% CV, 20% RSE) | Table 2, BPaL mouse-PK model (Linezolid) |
 
 # Virtual cohort
 

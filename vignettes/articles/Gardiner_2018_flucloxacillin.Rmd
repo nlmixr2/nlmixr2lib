@@ -48,10 +48,10 @@ The per-parameter provenance is recorded as trailing comments in `inst/modeldb/s
 | `lka` (fasting `ka`) | `log(3.6)` 1/h | Table 2, Fasting column `ka = 3.6 h^-1 (0.71-18.2)` |
 | `lvc` (fasting apparent unbound `V/F`) | `log(670)` L | Table 2, Fasting column `V/F = 670 L (341-1317)` |
 | `lkel` (fasting `kel`) | `log(0.53)` 1/h | Table 2, Fasting column `kel = 0.53 h^-1 (0.34-0.83)` |
-| `e_fed_highfat_tlag` | `log(0.35 / 0.19)` (1.84-fold) | Table 2, Fed `Tlag = 0.35 h` vs Fasting `0.19 h` |
-| `e_fed_highfat_ka` | `log(0.74 / 3.6)` (0.206-fold) | Table 2, Fed `ka = 0.74 h^-1` vs Fasting `3.6 h^-1` |
-| `e_fed_highfat_vc` | `log(822 / 670)` (1.23-fold) | Table 2, Fed `V/F = 822 L` vs Fasting `670 L` |
-| `e_fed_highfat_kel` | `log(0.55 / 0.53)` (1.04-fold) | Table 2, Fed `kel = 0.55 h^-1` vs Fasting `0.53 h^-1` |
+| `cov_fed_highfat_tlag` | `log(0.35 / 0.19)` (1.84-fold) | Table 2, Fed `Tlag = 0.35 h` vs Fasting `0.19 h` |
+| `cov_fed_highfat_ka` | `log(0.74 / 3.6)` (0.206-fold) | Table 2, Fed `ka = 0.74 h^-1` vs Fasting `3.6 h^-1` |
+| `cov_fed_highfat_vc` | `log(822 / 670)` (1.23-fold) | Table 2, Fed `V/F = 822 L` vs Fasting `670 L` |
+| `cov_fed_highfat_kel` | `log(0.55 / 0.53)` (1.04-fold) | Table 2, Fed `kel = 0.55 h^-1` vs Fasting `0.53 h^-1` |
 | `etaltlag` (combined IIV + IOV variance) | `0.1910` (SD 0.437, 45.9% CV) | Table 2 95% intervals: Fed `0.15-0.82`, Fasting `0.08-0.45`; `sigma = mean(log(upper/lower))/(2*1.96)` |
 | `etalka` (combined IIV + IOV variance) | `0.6823` (SD 0.826, 98.9% CV) | Table 2 95% intervals: Fed `0.15-3.8`, Fasting `0.71-18.2`; `sigma = mean(log(upper/lower))/(2*1.96)` |
 | `etalvc` (combined IIV + IOV variance) | `0.1190` (SD 0.345, 35.6% CV) | Table 2 95% intervals: Fed `418-1617`, Fasting `341-1317`; `sigma = mean(log(upper/lower))/(2*1.96)` |

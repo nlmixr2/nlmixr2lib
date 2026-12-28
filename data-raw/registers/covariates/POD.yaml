@@ -47,7 +47,7 @@ example_models:
 - Chen_2020_ciclosporin.R
 - Li_2019_cyclosporine.R
 - Sanghavi_2017_tacrolimus.R
-notes: 'Reference: typically used in centred-deviation form `(1 + e_pod_param * (POD
+notes: 'Reference: typically used in centred-deviation form `(1 + cov_pod_param * (POD
   - ref_pod))`, sometimes with an upper cap (e.g., values > 180 fixed to 180 days
   when the residual time-varying effect plateaus). Time-varying within subject; the
   per-row value is the integer day count from the date of surgery to the observation

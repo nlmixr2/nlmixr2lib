@@ -19,7 +19,7 @@ example_models:
 notes: 'Use the centred form when the source reports the 50%-probability exposure
   as its result. When it reports an intercept and a slope (`logit = b0 + b1 * exposure`),
   keep the intercept form of the `Fukae_2024_valemetostat_*.R` family (`logit_ref`
-  plus `e_<cov>_logit`) instead of converting. Distinct from the time-to-half-effect
+  plus `cov_<cov>_logit`) instead of converting. Distinct from the time-to-half-effect
   `tc50` / `ltc50` of a time-varying Emax (`Bulitta_2009_cefuroxime_axetil.R`, `Almquist_2022_anifrolumab.R`),
   which is a time in hours: the units in the `label()` tell the two apart. Distinct
   from `lauc50` / `auc50`, the midpoint of an Emax term rather than of a logistic

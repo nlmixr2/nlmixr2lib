@@ -36,7 +36,7 @@ Asberg_2013_tacrolimus_reduced <- function() {
       units = "%",
       type = "continuous",
       reference_category = NULL,
-      notes = "Retained in the final model on all four disposition parameters (dAIC 16.1) but with neither functional form nor coefficient printed in Asberg 2013; carried as fixed(0) placeholder power exponents e_hct_cl/q/vc/vp (see model file and vignette Errata). Time-varying post-transplant. Reference 36% (Asberg 2013 Monte Carlo typical patient; the modeling-population median in Table 1 is 34%).",
+      notes = "Retained in the final model on all four disposition parameters (dAIC 16.1) but with neither functional form nor coefficient printed in Asberg 2013; carried as fixed(0) placeholder power exponents cov_hct_cl/q/vc/vp (see model file and vignette Errata). Time-varying post-transplant. Reference 36% (Asberg 2013 Monte Carlo typical patient; the modeling-population median in Table 1 is 34%).",
       source_name = "hematocrit"
     ),
     POD = list(
@@ -93,28 +93,28 @@ Asberg_2013_tacrolimus_reduced <- function() {
     label("Absorption lag time, after first month / day 29 onward (h)") # Asberg 2013 Table 3 No CYP3A5 model 0.44 h (IQR 0.48)
 
     # ----- Allometric exponents (theory-based, fixed) -----
-    e_ffm_cl <- fixed(0.75)
+    cov_ffm_cl <- fixed(0.75)
     label("Allometric exponent on CL/F and Q/F (FFM), theory-based 3/4 (unitless)") # Asberg 2013 Methods: exponents fixed at 3/4 for clearances
-    e_ffm_vp <- fixed(1.00)
+    cov_ffm_vp <- fixed(1.00)
     label("Allometric exponent on Vp/F (FFM), theory-based 1 (unitless)") # Asberg 2013 Methods: exponents fixed at 1 for volumes
-    e_bmi_vc <- fixed(1.00)
+    cov_bmi_vc <- fixed(1.00)
     label("Allometric exponent on V/F (BMI), theory-based 1 (unitless)") # Asberg 2013 Methods: exponents fixed at 1 for volumes
 
     # ----- Hematocrit effect: unprinted-coefficient placeholders -----
     # Retained on all four disposition parameters (dAIC 16.1) but neither form
     # nor coefficient is printed; fixed(0) placeholders keep the structure
     # (identity at 0). Documented in the vignette Errata; author query warranted.
-    e_hct_cl <- fixed(0)
+    cov_hct_cl <- fixed(0)
     label("HCT power exponent on CL/F; placeholder, coefficient/form unprinted (unitless)") # Asberg 2013 retained HCT (dAIC 16.1) but prints no coefficient
-    e_hct_q <- fixed(0)
+    cov_hct_q <- fixed(0)
     label("HCT power exponent on Q/F; placeholder, coefficient/form unprinted (unitless)") # Asberg 2013 retained HCT (dAIC 16.1) but prints no coefficient
-    e_hct_vc <- fixed(0)
+    cov_hct_vc <- fixed(0)
     label("HCT power exponent on V/F; placeholder, coefficient/form unprinted (unitless)") # Asberg 2013 retained HCT (dAIC 16.1) but prints no coefficient
-    e_hct_vp <- fixed(0)
+    cov_hct_vp <- fixed(0)
     label("HCT power exponent on Vp/F; placeholder, coefficient/form unprinted (unitless)") # Asberg 2013 retained HCT (dAIC 16.1) but prints no coefficient
 
     # ----- FFM effect on lag time: unprinted-coefficient placeholder -----
-    e_ffm_tlag <- fixed(0)
+    cov_ffm_tlag <- fixed(0)
     label("FFM power exponent on lag time; placeholder, coefficient/form unprinted (unitless)") # Asberg 2013 retained FFM on lag (dAIC 1.4) but prints no coefficient
 
     # ----- IIV (lognormal approximation of the NPAG support-point marginals) -
@@ -141,16 +141,16 @@ Asberg_2013_tacrolimus_reduced <- function() {
 
   model({
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (FFM / 59)^e_ffm_cl * (HCT / 36)^e_hct_cl
-    vc <- exp(lvc + etalvc) * (BMI / 26)^e_bmi_vc * (HCT / 36)^e_hct_vc
-    q  <- exp(lq + etalq) * (FFM / 59)^e_ffm_cl * (HCT / 36)^e_hct_q
-    vp <- exp(lvp + etalvp) * (FFM / 59)^e_ffm_vp * (HCT / 36)^e_hct_vp
+    cl <- exp(lcl + etalcl) * (FFM / 59)^cov_ffm_cl * (HCT / 36)^cov_hct_cl
+    vc <- exp(lvc + etalvc) * (BMI / 26)^cov_bmi_vc * (HCT / 36)^cov_hct_vc
+    q  <- exp(lq + etalq) * (FFM / 59)^cov_ffm_cl * (HCT / 36)^cov_hct_q
+    vp <- exp(lvp + etalvp) * (FFM / 59)^cov_ffm_vp * (HCT / 36)^cov_hct_vp
 
     fdepot <- exp(lfdepot + etalfdepot)
 
     tlag <- (exp(ltlag1) * (POD <= 7) +
       exp(ltlag2) * (POD > 7 & POD <= 28) +
-      exp(ltlag3) * (POD > 28)) * (FFM / 59)^e_ffm_tlag * exp(etaltlag)
+      exp(ltlag3) * (POD > 28)) * (FFM / 59)^cov_ffm_tlag * exp(etaltlag)
 
     kel <- cl / vc
     k12 <- q / vc

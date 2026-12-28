@@ -76,11 +76,11 @@ metadata (`readModelDb("Downes_2022_tobramycin")()$population`).
 | `lvc` (theta V1) | 21.6 L/70 kg (%RSE 7.41) | Table 2, row "u V1 (L/70 kg)" |
 | `lq` (theta Q) | 4.73 L/hr/70 kg (%RSE 6.24) | Table 2, row "u Q (L/hr/70 kg)" |
 | `lvp` (theta V2) | 6.69 L/70 kg (%RSE 7.55) | Table 2, row "u V2 (L/70 kg)" |
-| `e_wt_cl_q` | 0.75 (fixed) | Results "Model development"; Table 2 footnote `[WT/70]^0.75` |
-| `e_wt_vc_vp` | 1 (fixed) | Results "Model development"; Table 2 footnote `(WT/70)` |
-| `e_age_cl` (theta AGE) | 0.136 (%RSE 12.1) | Table 2, row "u AGE" |
-| `e_crcl_cl` (theta GFR) | 0.246 (%RSE 32.4) | Table 2, row "u GFR" |
-| `e_conmed_vancomycin_cl` (theta VAN) | 0.708 (%RSE 19.1) | Table 2, row "u VAN" |
+| `cov_wt_cl_q` | 0.75 (fixed) | Results "Model development"; Table 2 footnote `[WT/70]^0.75` |
+| `cov_wt_vc_vp` | 1 (fixed) | Results "Model development"; Table 2 footnote `(WT/70)` |
+| `cov_age_cl` (theta AGE) | 0.136 (%RSE 12.1) | Table 2, row "u AGE" |
+| `cov_crcl_cl` (theta GFR) | 0.246 (%RSE 32.4) | Table 2, row "u GFR" |
+| `cov_conmed_vancomycin_cl` (theta VAN) | 0.708 (%RSE 19.1) | Table 2, row "u VAN" |
 | Reference weight 70 kg | | Results "Model development"; Table 2 footnote |
 | Reference age 2.7 years | | Table 2 footnote, `(AGE/2.7)` |
 | Reference eGFR 128 mL/min/1.73 m^2 | | Table 2 footnote, `(GFR/128)` |

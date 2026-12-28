@@ -170,9 +170,9 @@ Hibma_2026_elranatamab <- function() {
     lkd <- log(3.138); label("Equilibrium dissociation constant of elranatamab:sBCMA (nM)") # Table 2 Kd 3.138 (RSE 3.312%)
 
     # --- Covariate effects (Section 3.3 equations; Table 2) ---
-    e_sexf_cl <- -0.492; label("Fractional change in elranatamab CL for females, linear (unitless)") # Table 2 'Sex on CLelranatamab' -0.492 (RSE 12.533%)
-    e_wt_vc <- 1.017; label("Power exponent of baseline body weight on elranatamab Vc (unitless)") # Table 2 'BWT on Vc,elranatamab' 1.017 (RSE 22.351%)
-    e_age_ka <- -1.459; label("Power exponent of baseline age on ka (unitless)") # Table 2 'Age on ka' -1.459 (RSE 20.025%); printed CI '(2.031; -0.886)' drops the minus sign on the lower bound
+    cov_sexf_cl <- -0.492; label("Fractional change in elranatamab CL for females, linear (unitless)") # Table 2 'Sex on CLelranatamab' -0.492 (RSE 12.533%)
+    cov_wt_vc <- 1.017; label("Power exponent of baseline body weight on elranatamab Vc (unitless)") # Table 2 'BWT on Vc,elranatamab' 1.017 (RSE 22.351%)
+    cov_age_ka <- -1.459; label("Power exponent of baseline age on ka (unitless)") # Table 2 'Age on ka' -1.459 (RSE 20.025%); printed CI '(2.031; -0.886)' drops the minus sign on the lower bound
 
     # --- Inter-individual variability ---
     # Table 2 reports IIV as 'CV (%)'. That CV is 100 * sqrt(omega^2) (the
@@ -219,11 +219,11 @@ Hibma_2026_elranatamab <- function() {
     mg_to_nmol <- 1000 / mw_elra
 
     # --- Individual parameters (Section 3.3 equations) ---
-    cl <- exp(lcl + etalcl) * (1 + e_sexf_cl * SEXF)
-    vc <- exp(lvc + etalvc) * (WT / 71.45)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (1 + cov_sexf_cl * SEXF)
+    vc <- exp(lvc + etalvc) * (WT / 71.45)^cov_wt_vc
     vp <- exp(lvp + etalvp)
     q <- exp(lq + etalq)
-    ka <- exp(lka + etalka) * (AGE / 66)^e_age_ka
+    ka <- exp(lka + etalka) * (AGE / 66)^cov_age_ka
     fdepot <- exp(lfdepot + etalfdepot)
 
     cl_target <- exp(lcl_target + etalcl_target)

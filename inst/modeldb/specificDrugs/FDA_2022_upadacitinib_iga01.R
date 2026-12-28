@@ -80,7 +80,7 @@ FDA_2022_upadacitinib_iga01 <- function() {
     label("Upadacitinib CAV producing half the maximal logit increase at 20 years disease duration (ng/mL)") # Table 96 IGA 0/1 'EC50 (ng/mL)' = 9.56 (95% CI 7.30 to 12.5)
     hill <- 2.61
     label("Hill coefficient of the concentration-response sigmoid (unitless)") # Table 96 IGA 0/1 'Hill Factor' = 2.61 (95% CI 0.713 to 4.51)
-    e_t_diag_atopic_dermatitis_ec50 <- 0.0195
+    cov_t_diag_atopic_dermatitis_ec50 <- 0.0195
     label("Log-scale change in EC50 per year of atopic dermatitis disease duration (1/year)") # Table 96 IGA 0/1 'Disease Duration on EC50' = 0.0195 (95% CI 0.00955 to 0.0295)
 
     addSd_prob_iga01 <- fixed(0.001)
@@ -91,7 +91,7 @@ FDA_2022_upadacitinib_iga01 <- function() {
     # Centring value: Table 95 median disease duration of the monotherapy set.
     ref_t_diag <- 20
     emax <- exp(lemax)
-    ec50 <- exp(lec50 + e_t_diag_atopic_dermatitis_ec50 * (T_DIAG_ATOPIC_DERMATITIS - ref_t_diag))
+    ec50 <- exp(lec50 + cov_t_diag_atopic_dermatitis_ec50 * (T_DIAG_ATOPIC_DERMATITIS - ref_t_diag))
     logit_iga01 <- logite0 + emax * CAV^hill / (CAV^hill + ec50^hill)
     prob_iga01 <- expit(logit_iga01)
     prob_iga01 ~ add(addSd_prob_iga01)

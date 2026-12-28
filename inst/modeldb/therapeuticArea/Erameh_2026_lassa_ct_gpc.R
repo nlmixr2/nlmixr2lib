@@ -59,7 +59,7 @@ Erameh_2026_lassa_ct_gpc <- function() {
     label("Typical Ct at study inclusion, Ct0, in PCR cycles (unitless)") # Extended Data Table 4 GPC gene 'Theta Ct0' = 34.5 (95% CI 33.5-35.6)
     slope <- 0.0714
     label("Typical rise of Ct per hour on ribavirin, alpha, in PCR cycles per hour (1/h)") # Extended Data Table 4 GPC gene 'Theta alpha, ribavirin' = 0.0714 1/h (95% CI 0.0496-0.1047)
-    e_trt_favipiravir_slope <- 0.0467 / 0.0714 - 1
+    cov_trt_favipiravir_slope <- 0.0467 / 0.0714 - 1
     label("Fractional change in alpha on favipiravir vs ribavirin (unitless)") # Extended Data Table 4 GPC gene 'Theta alpha, favipiravir' = 0.0467 1/h (95% CI 0.0346-0.0597); effect = 0.0467/0.0714 - 1 = -0.346
 
     # Normally distributed IIV reported as omega = sqrt(omega^2) in %CV
@@ -78,7 +78,7 @@ Erameh_2026_lassa_ct_gpc <- function() {
     # Methods (Statistical analysis): Ct = Ct0 + alpha * t, t in hours since
     # study inclusion; normal IIV on both parameters.
     rbase_i <- rbase * (1 + etarbase)
-    slope_i <- slope * (1 + e_trt_favipiravir_slope * TRT_FAVIPIRAVIR) * (1 + etaslope)
+    slope_i <- slope * (1 + cov_trt_favipiravir_slope * TRT_FAVIPIRAVIR) * (1 + etaslope)
     pcr_ct <- rbase_i + slope_i * t
     pcr_ct ~ prop(propSd_pcr_ct)
   })

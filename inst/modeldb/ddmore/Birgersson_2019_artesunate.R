@@ -50,7 +50,7 @@ Birgersson_2019_artesunate <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = 0,
-      notes = "1 = pregnant, 0 = non-pregnant. The Birgersson 2019 cohort consists of 24 pregnant women in their second or third trimester paired with 24 non-pregnant women, all with uncomplicated Plasmodium falciparum malaria. The source NONMEM .mod uses pregnant women as the within-paper reference (CLMPREG = 1 when PREG = 1; CLMPREG = 1 + THETA(7) when PREG = 0). Verbatim source values are preserved by applying the effect parameter via (1 - PREG) in the model code: structural TVCLM = 190 L/h corresponds to pregnant women, and non-pregnant women have CLM scaled by (1 + e_preg_cl_dihydroart) = 0.786.",
+      notes = "1 = pregnant, 0 = non-pregnant. The Birgersson 2019 cohort consists of 24 pregnant women in their second or third trimester paired with 24 non-pregnant women, all with uncomplicated Plasmodium falciparum malaria. The source NONMEM .mod uses pregnant women as the within-paper reference (CLMPREG = 1 when PREG = 1; CLMPREG = 1 + THETA(7) when PREG = 0). Verbatim source values are preserved by applying the effect parameter via (1 - PREG) in the model code: structural TVCLM = 190 L/h corresponds to pregnant women, and non-pregnant women have CLM scaled by (1 + cov_preg_cl_dihydroart) = 0.786.",
       source_name = "PREG"
     ),
     ALT = list(
@@ -58,7 +58,7 @@ Birgersson_2019_artesunate <- function() {
       units = "U/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Centered at the population median 20.75 U/L (hard-coded in the source NONMEM .mod). Linear-deviation effect on artesunate relative bioavailability F1: F1ALT = 1 + e_alt_fdepot * (ALT - 20.75) with e_alt_fdepot = +0.0215 per U/L. Birgersson 2019 includes ALT as a marker of acute liver-status change in symptomatic malaria.",
+      notes = "Centered at the population median 20.75 U/L (hard-coded in the source NONMEM .mod). Linear-deviation effect on artesunate relative bioavailability F1: F1ALT = 1 + cov_alt_fdepot * (ALT - 20.75) with cov_alt_fdepot = +0.0215 per U/L. Birgersson 2019 includes ALT as a marker of acute liver-status change in symptomatic malaria.",
       source_name = "ALT"
     ),
     LNPC = list(
@@ -66,7 +66,7 @@ Birgersson_2019_artesunate <- function() {
       units = "log(parasites/uL)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed at admission. Centered at the population median 5.88 log(parasites/uL) (hard-coded in the source NONMEM .mod). Linear-deviation effect on artesunate relative bioavailability F1: F1LNPC = 1 + e_lnpc_fdepot * (LNPC - 5.88) with e_lnpc_fdepot = +0.138 per log-unit increase in parasitaemia. The companion source column PARA carries the raw parasite count per microlitre; LNPC = log(PARA) is the active model covariate.",
+      notes = "Time-fixed at admission. Centered at the population median 5.88 log(parasites/uL) (hard-coded in the source NONMEM .mod). Linear-deviation effect on artesunate relative bioavailability F1: F1LNPC = 1 + cov_lnpc_fdepot * (LNPC - 5.88) with cov_lnpc_fdepot = +0.138 per log-unit increase in parasitaemia. The companion source column PARA carries the raw parasite count per microlitre; LNPC = log(PARA) is the active model covariate.",
       source_name = "LNPC"
     )
   )
@@ -97,15 +97,15 @@ Birgersson_2019_artesunate <- function() {
 
     lcl   <- log(3570)   ; label("Apparent artesunate elimination clearance, CLP/F at WT = 52 kg; equivalent to the artesunate-to-DHA conversion clearance under the source paper's assumption of complete in-vivo conversion (L/h)")  # Executable_run1.mod $THETA TH 1 (CLP) = 3570 L/h
     lvc   <- log(1700)   ; label("Apparent artesunate central volume of distribution, V2/F at WT = 52 kg (L)")  # Executable_run1.mod $THETA TH 2 (V2) = 1700 L
-    lcl_dihydroart <- log(190)  ; label("Apparent dihydroartemisinin elimination clearance, CLM/F at WT = 52 kg in pregnant women; non-pregnant women have CLM reduced via the e_preg_cl_dihydroart covariate effect (L/h)")  # Executable_run1.mod $THETA TH 3 (CLM) = 190 L/h
+    lcl_dihydroart <- log(190)  ; label("Apparent dihydroartemisinin elimination clearance, CLM/F at WT = 52 kg in pregnant women; non-pregnant women have CLM reduced via the cov_preg_cl_dihydroart covariate effect (L/h)")  # Executable_run1.mod $THETA TH 3 (CLM) = 190 L/h
     lvc_dihydroart <- log(267)  ; label("Apparent dihydroartemisinin central volume of distribution, V3/F at WT = 52 kg (L)")  # Executable_run1.mod $THETA TH 4 (V3) = 267 L
     lmtt  <- log(0.832)  ; label("Mean transit time of the 3-compartment transit-absorption chain, MTT (h)")  # Executable_run1.mod $THETA TH 5 (MTT) = 0.832 h
     lfdepot <- fixed(log(1))   ; label("Reference relative bioavailability of artesunate, F1; (the source paper estimates F1 only via covariate effects of ALT and parasitaemia, with no absolute reference) (unitless)")  # Executable_run1.mod $THETA TH 6 (F1) = 1 FIX
 
     # Covariate effects
-    e_preg_cl_dihydroart <- -0.214 ; label("Pregnancy-status effect on DHA elimination clearance, applied as (1 + e_preg_cl_dihydroart * (1 - PREG)) so that pregnant women (PREG = 1) match the structural TVCLM = 190 L/h and non-pregnant women (PREG = 0) have CLM scaled by 0.786; ~21% lower CLM than pregnant women (unitless)")  # Executable_run1.mod $THETA TH 7 (CLMPREG1) = -0.214
-    e_alt_fdepot  <-  0.0215 ; label("Linear-deviation effect of admission ALT (centered at 20.75 U/L) on artesunate relative bioavailability (1/(U/L))")  # Executable_run1.mod $THETA TH 8 (F1ALT1) = 0.0215
-    e_lnpc_fdepot <-  0.138  ; label("Linear-deviation effect of admission log-asexual-parasite-count (centered at 5.88 log(parasites/uL)) on artesunate relative bioavailability (unitless)")  # Executable_run1.mod $THETA TH 9 (F1LNPC1) = 0.138
+    cov_preg_cl_dihydroart <- -0.214 ; label("Pregnancy-status effect on DHA elimination clearance, applied as (1 + cov_preg_cl_dihydroart * (1 - PREG)) so that pregnant women (PREG = 1) match the structural TVCLM = 190 L/h and non-pregnant women (PREG = 0) have CLM scaled by 0.786; ~21% lower CLM than pregnant women (unitless)")  # Executable_run1.mod $THETA TH 7 (CLMPREG1) = -0.214
+    cov_alt_fdepot  <-  0.0215 ; label("Linear-deviation effect of admission ALT (centered at 20.75 U/L) on artesunate relative bioavailability (1/(U/L))")  # Executable_run1.mod $THETA TH 8 (F1ALT1) = 0.0215
+    cov_lnpc_fdepot <-  0.138  ; label("Linear-deviation effect of admission log-asexual-parasite-count (centered at 5.88 log(parasites/uL)) on artesunate relative bioavailability (unitless)")  # Executable_run1.mod $THETA TH 9 (F1LNPC1) = 0.138
 
     # IIV (log-normal). The source $OMEGA carries six diagonal entries; the
     # entries for V2 and V3 are 0 FIXED (no IIV on artesunate or DHA volume),
@@ -137,7 +137,7 @@ Birgersson_2019_artesunate <- function() {
     cl     <- exp(lcl     + etalcl)     * (WT / 52)^0.75
     vc     <- exp(lvc)                  * (WT / 52)
     cl_dihydroart <- exp(lcl_dihydroart + etalcl_dihydroart) * (WT / 52)^0.75 *
-              (1 + e_preg_cl_dihydroart * (1 - PREG))
+              (1 + cov_preg_cl_dihydroart * (1 - PREG))
     vc_dihydroart <- exp(lvc_dihydroart)              * (WT / 52)
 
     # Mean transit time and chain rate. With NN = 3 transit compartments,
@@ -173,8 +173,8 @@ Birgersson_2019_artesunate <- function() {
     # F1COV = (1 + theta_alt * (ALT - 20.75)) * (1 + theta_lnpc * (LNPC -
     # 5.88)). Translated as a multiplicative chain on f(depot).
     f(depot) <- exp(lfdepot + etalfdepot) *
-                (1 + e_alt_fdepot  * (ALT  - 20.75)) *
-                (1 + e_lnpc_fdepot * (LNPC -  5.88))
+                (1 + cov_alt_fdepot  * (ALT  - 20.75)) *
+                (1 + cov_lnpc_fdepot * (LNPC -  5.88))
 
     # Plasma concentrations in nmol/L. Source data file comment:
     # "DOSE(NMOL)CP(NMOL/L)" -- doses in nmol, concentrations in nmol/L.

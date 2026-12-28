@@ -87,8 +87,8 @@ log-normal distribution, so each variance is (%CV / 100)^2.
 | `lfdepot` | `fixed(log(1))` | Table 2 prehepatic relative bioavailability, fixed |
 | `lq_liver` | `fixed(log(37.4))` L/h | Table S2 footnote, hepatic plasma flow (see below) |
 | `fu` | `fixed(0.95)` | Table 2 fu 95% fixed; Methods |
-| `e_preg_clint` | 0.262 | Table 2 pregnancy effect on CL +26.2% |
-| `e_ffm_cl`, `e_wt_vc` | `fixed(0.75)`, `fixed(1)` | Methods, allometric scaling (exponents not printed) |
+| `cov_preg_clint` | 0.262 | Table 2 pregnancy effect on CL +26.2% |
+| `cov_ffm_cl`, `cov_wt_vc` | `fixed(0.75)`, `fixed(1)` | Methods, allometric scaling (exponents not printed) |
 | `etalclint` | 0.478864 | Table 2 BSV 69.2% |
 | `etaiov_lka`, `etaiov_lmtt`, `etaiov_lfdepot` | 2.1025, 1.3456, 0.015129 | Table 2 BOV 145%, 116%, 12.3% |
 | `propSd`, `addSd` | 0.132, 0.0378 mg/L | Table 2 residual error |
@@ -105,10 +105,10 @@ log-normal distribution, so each variance is (%CV / 100)^2.
 | `lfdepot` | `fixed(log(1))` | Table 3 prehepatic relative bioavailability, fixed |
 | `lq_liver` | `fixed(log(37.4))` L/h | Table S3 footnote, hepatic plasma flow (see below) |
 | `fu` | `fixed(0.005)` | Table 3 fu 0.5% fixed; Methods |
-| `e_preg_clint` | 0.159 | Table 3 pregnancy effect on CL +15.9% |
-| `e_conmed_isoniazid_clint` | -0.0687 | Table 3 INH effect, CYP2B6 normal ("fast") metabolizers |
-| `e_conmed_isoniazid_clint_impm` | -0.134 | Table 3 INH effect, intermediate and slow metabolizers |
-| `e_ffm_cl`, `e_wt_vc` | `fixed(0.75)`, `fixed(1)` | Methods, allometric scaling (exponents not printed) |
+| `cov_preg_clint` | 0.159 | Table 3 pregnancy effect on CL +15.9% |
+| `cov_conmed_isoniazid_clint` | -0.0687 | Table 3 INH effect, CYP2B6 normal ("fast") metabolizers |
+| `cov_conmed_isoniazid_clint_impm` | -0.134 | Table 3 INH effect, intermediate and slow metabolizers |
+| `cov_ffm_cl`, `cov_wt_vc` | `fixed(0.75)`, `fixed(1)` | Methods, allometric scaling (exponents not printed) |
 | `etalclint` | 0.289444 | Table 3 BSV 53.8% |
 | `etaiov_lka`, `etaiov_lmtt`, `etaiov_lfdepot` | 3.24, 1.7161, 0.053824 | Table 3 BOV 180%, 131%, 23.2% |
 | `propSd`, `addSd` | 0.0691, 0.353 mg/L | Table 3 residual error |

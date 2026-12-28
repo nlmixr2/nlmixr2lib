@@ -63,7 +63,7 @@ below collects them in one place.
 | `lvc` (= log V1)                | log(5.85 L)                | Table 2, Final model: V1 = 5.85 L (4% RSE)       |
 | `lq`  (= log Q)                 | log(0.843 L/h)             | Table 2, Final model: Q  = 0.843 L/h (13% RSE)   |
 | `lvp` (= log V2)                | log(6.53 L)                | Table 2, Final model: V2 = 6.53 L (15% RSE)      |
-| `e_wt_cl_vc` (shared WT effect) | 0.0102 / kg                | Table 2, Final model: Factor body wt on CL, V1 = 0.0102 (20% RSE); centred on cohort median 76 kg (Table 2 footnote *a*) |
+| `cov_wt_cl_vc` (shared WT effect) | 0.0102 / kg                | Table 2, Final model: Factor body wt on CL, V1 = 0.0102 (20% RSE); centred on cohort median 76 kg (Table 2 footnote *a*) |
 | IIV(CL) variance                | log(1 + 0.285^2) = 0.07809 | Table 2, Final model: IIV for CL = 28.5% (11% RSE) |
 | IIV(V1) variance                | log(1 + 0.288^2) = 0.07968 | Table 2, Final model: IIV for V1 = 28.8% (10% RSE) |
 | IIV(V2) variance                | log(1 + 0.668^2) = 0.36896 | Table 2, Final model: IIV for V2 = 66.8% (20% RSE) |

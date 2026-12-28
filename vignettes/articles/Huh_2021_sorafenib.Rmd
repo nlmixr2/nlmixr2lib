@@ -66,7 +66,7 @@ and 8 completers per arm). The same information is available from
 | `ltgb1` (Tgb1) | 8.14 h | Table 2 |
 | `ltgb2` (Tgb2) | 12.2 h | Table 2 |
 | `hill` | 40, fixed | Results 3.3, "The slope of the sigmoid function was set to 40" |
-| `e_form_syo1644_fdepot` | log(1.62) | Table 2, relative bioavailability (SYO-1644 to Nexavar) |
+| `cov_form_syo1644_fdepot` | log(1.62) | Table 2, relative bioavailability (SYO-1644 to Nexavar) |
 | `etalka` | 0.5665 | Table 2, IIV ka 87.3 %CV, omega^2 = log(1 + CV^2) |
 | `etalcl` | 0.06590 | Table 2, IIV CL 26.1 %CV; Results 3.3 text gives the variance 6.6% |
 | `etalvc` | 0.04519 | Table 2, IIV V 21.5 %CV; Results 3.3 text gives the variance 4.5% |
@@ -371,7 +371,7 @@ range that the paper's 500-trial bioequivalence simulations identified
 (Results 3.4, Table S2).
 
 ```{r equivalent-dose}
-eq_dose <- 200 / exp(mod$theta[["e_form_syo1644_fdepot"]])
+eq_dose <- 200 / exp(mod$theta[["cov_form_syo1644_fdepot"]])
 eq_dose
 stopifnot(eq_dose >= 120, eq_dose <= 125)
 ```

@@ -70,18 +70,18 @@ The per-parameter origin is recorded next to each `ini()` entry in
 | Hazard `TV * p/Te * (t/Te)^(p-1)`, 0 before t = 0.1 day | -- | Results, "Survival model" second equation; Mlxtran `haz` |
 | Covariate equations | -- | Table 1 footnote |
 | `lkgrow` (kg) | 0.388 /day | Table 1 |
-| `e_sjdipgx7_kgrow` (beta line7 on kg) | -0.639 | Table 1 |
+| `cov_sjdipgx7_kgrow` (beta line7 on kg) | -0.639 | Table 1 |
 | `ltsmax` (TVMAX) | 1.44e9 p/s | Table 1 |
 | `lkkill` (k1) | 34.9 | Table 1 |
-| `e_tum_bioluminescence_kkill` (beta base, power on BLI/843900) | -0.259 | Table 1 and footnote |
+| `cov_tum_bioluminescence_kkill` (beta base, power on BLI/843900) | -0.259 | Table 1 and footnote |
 | `ltau` (tau) | 3.29 day | Table 1 |
-| `e_tum_bioluminescence_high_tau` (beta high base) | -0.46 | Table 1 |
+| `cov_tum_bioluminescence_high_tau` (beta high base) | -0.46 | Table 1 |
 | `lic50` (IC50) | 32.8 Gy | Table 1; Results text |
 | `hill` (gamma) | 5 (fixed) | Mlxtran `gamma = 5` (not in Table 1) |
 | `llam_haz` (Te) | 1320 day | Table 1 |
 | `lalfa_haz` (p) | 5.3 | Table 1 |
-| `e_sjdipgx7_lam_haz` (beta line7 on Te) | 0.323 | Table 1 |
-| `e_on_treatment_lam_haz` (beta treat on Te) | 0.663 | Table 1 |
+| `cov_sjdipgx7_lam_haz` (beta line7 on Te) | 0.323 | Table 1 |
+| `cov_on_treatment_lam_haz` (beta treat on Te) | 0.663 | Table 1 |
 | IIV SD kg / TVMAX / k1 / tau / Te | 0.315 / 1.06 / 0.239 / 0.288 / 0.115 | Table 1 (variances are the squares) |
 | `propSd` | 0.39 | Table 1 (both the growth and the inhibition fits) |
 

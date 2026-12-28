@@ -39,7 +39,7 @@ The per-parameter origin is recorded as an in-file comment next to each `ini()` 
 | `lvc` (central V standardised to 70 kg) | log(21.07 L) | Padari 2012 Abstract: Vss = 0.301 L/kg * 70 kg |
 | `tmat50` (PMA at 50 % renal maturation) | 47.7 weeks (fixed) | Padari 2012 ref (25): Rhodin et al. 2009 Pediatr Nephrol 24:67-76 |
 | `hill_mat` (renal maturation Hill exponent) | 3.4 (fixed) | Padari 2012 ref (25): Rhodin et al. 2009 |
-| `e_wt_cl` (allometric exponent on CL) | 0.75 (fixed) | Padari 2012 ref (25): Rhodin et al. 2009 |
+| `cov_wt_cl` (allometric exponent on CL) | 0.75 (fixed) | Padari 2012 ref (25): Rhodin et al. 2009 |
 | `etalcl`, `etalvc` (IIV variances) | `fixed(0)` | Padari 2012 does NOT report OMEGA values; figures 2-3 confirm an IIV component was fitted but its magnitude is not published (see Assumptions and deviations) |
 | `propSd` (residual SD) | `fixed(0.001)` placeholder | Padari 2012 does NOT report SIGMA; placeholder keeps the model parseable for deterministic simulation (see Assumptions and deviations) |
 | `d/dt(central) = -kel * central` | n/a | Padari 2012 Results "Population modeling": one-compartment fit |

@@ -65,11 +65,11 @@ table below collects them in one place for review.
 | `lk_m8m_m8c` (= log 0.35)    | k_M8m_M8c = 0.35 1/h  | Table 5 row `k_M8m_M8c` |
 | `lk_m8c_m8af` (= log 0.59)   | k_M8c_M8af = 0.59 1/h | Table 5 row `k_M8c_M8af` |
 | `lk_m8af_out` (= log 0.49)   | k_M8af_M8o = 0.49 1/h | Table 5 row `k_M8af_M8o` |
-| `e_day_delivery_cl_vc`       | theta_DEL = 1.92      | Table 5 row `CL_Nm_No/F and V, theta_DEL` |
-| `e_wt_cl`                    | theta_BW(DEL) = 2.81  | Table 5 row `CL_Nm_No/F, theta_BW (on DEL)` |
-| `e_preg_k_m8m_out`           | theta_PREG = 0.67     | Table 5 row `k_M8m_M8o, theta_PREG` |
-| `e_wt_k_m8m_out`             | theta_BW = 1.41       | Table 5 row `k_M8m_M8o, theta_BW` |
-| `e_conmed_nnrti_k_m8m_out`   | theta_NNRTI = 1.48    | Table 5 row `k_M8m_M8o, theta_NNRTI` |
+| `cov_day_delivery_cl_vc`       | theta_DEL = 1.92      | Table 5 row `CL_Nm_No/F and V, theta_DEL` |
+| `cov_wt_cl`                    | theta_BW(DEL) = 2.81  | Table 5 row `CL_Nm_No/F, theta_BW (on DEL)` |
+| `cov_preg_k_m8m_out`           | theta_PREG = 0.67     | Table 5 row `k_M8m_M8o, theta_PREG` |
+| `cov_wt_k_m8m_out`             | theta_BW = 1.41       | Table 5 row `k_M8m_M8o, theta_BW` |
+| `cov_conmed_nnrti_k_m8m_out`   | theta_NNRTI = 1.48    | Table 5 row `k_M8m_M8o, theta_NNRTI` |
 | `etalvc` variance            | CV 132%, omega^2 = log(1+1.32^2) = 1.0088 | Table 5 row w(V) |
 | `etalcl` variance            | CV 53%, omega^2 = 0.2476  | Table 5 row w(CL_Nm_No/F) |
 | `etalk_m8m_out` variance     | CV 74%, omega^2 = 0.4367  | Table 5 row w(k_M8m_M8o/F) |

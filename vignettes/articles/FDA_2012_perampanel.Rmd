@@ -112,14 +112,14 @@ collect every equation and parameter in one place.
 | `CL/F = 0.770 * (1 + COV1 + COV2) * exp(etalcl + iov_cl)` | Multiplicative linear bracket | Section 4.2, p. 67 (PDF p. 59); verified against Appendix 1 (pp. 84-85) |
 | `lcl` (`theta3`, CL basal) | `log(0.770)` L/h | Section 4.2, Table 4 (p. 68, PDF p. 60), SEE 0.0452 (6%), 95% CI [0.681; 0.859] |
 | `lvc` (`V/F`, fixed) | `fixed(log(129))` L | Section 4.2, p. 67 (PDF p. 59): "The apparent volume of distribution (V) was fixed to 129 L." |
-| `e_fm_cl` (`theta4`, FBM / 17.1 kg) | `-0.138` | Section 4.2, p. 67 & Table 4 (PDF p. 60), SEE 0.0314 (23%), 95% CI [-0.2; -0.076] |
-| `e_dose_perampanel_mgd_cl` (`theta5`, `DOS - 2`) | `0.0220` day/mg | Section 4.2, p. 67 & Table 4 (PDF p. 60), SEE 0.00696 (32%), 95% CI [0.008; 0.036] |
-| `e_sexf_cl` (`theta6`, `SEX - 1 = SEXF`) | `-0.162` | Section 4.2, p. 67 & Table 4 (PDF p. 60), SEE 0.0438 (27%), 95% CI [-0.248; -0.076] |
-| `e_occ_cl` (`theta7`, `VIS - 6 = OCC - 1`) | `-0.0231` | Section 4.2, p. 67 & Table 4 (PDF p. 60), SEE 0.00771 (33%), 95% CI [-0.038; -0.008] |
-| `e_conmed_cbz_cl` (`theta8`, carbamazepine) | `1.67` | Section 4.2, p. 67 & Table 4 (PDF p. 60), SEE 0.137 (8%), 95% CI [1.401; 1.939] |
-| `e_conmed_oxc_cl` (`theta9`, oxcarbazepine) | `0.841` | Section 4.2, p. 67 & Table 4 (PDF p. 60), SEE 0.0942 (11%), 95% CI [0.656; 1.026] |
-| `e_cp_phenytoin_ngml_cl` (`theta10`, `FENC / 16204`) | `0.942` | Section 4.2, p. 67, Table 4 (PDF p. 60), & Appendix 1 p. 85 (16204 ng/mL), SEE 0.137 (15%), 95% CI [0.673; 1.211] |
-| `e_conmed_tpm_cl` (`theta11`, topiramate) | `0.228` | Section 4.2, p. 67 & Table 4 (PDF p. 60), SEE 0.0565 (25%), 95% CI [0.117; 0.339] |
+| `cov_fm_cl` (`theta4`, FBM / 17.1 kg) | `-0.138` | Section 4.2, p. 67 & Table 4 (PDF p. 60), SEE 0.0314 (23%), 95% CI [-0.2; -0.076] |
+| `cov_dose_perampanel_mgd_cl` (`theta5`, `DOS - 2`) | `0.0220` day/mg | Section 4.2, p. 67 & Table 4 (PDF p. 60), SEE 0.00696 (32%), 95% CI [0.008; 0.036] |
+| `cov_sexf_cl` (`theta6`, `SEX - 1 = SEXF`) | `-0.162` | Section 4.2, p. 67 & Table 4 (PDF p. 60), SEE 0.0438 (27%), 95% CI [-0.248; -0.076] |
+| `cov_occ_cl` (`theta7`, `VIS - 6 = OCC - 1`) | `-0.0231` | Section 4.2, p. 67 & Table 4 (PDF p. 60), SEE 0.00771 (33%), 95% CI [-0.038; -0.008] |
+| `cov_conmed_cbz_cl` (`theta8`, carbamazepine) | `1.67` | Section 4.2, p. 67 & Table 4 (PDF p. 60), SEE 0.137 (8%), 95% CI [1.401; 1.939] |
+| `cov_conmed_oxc_cl` (`theta9`, oxcarbazepine) | `0.841` | Section 4.2, p. 67 & Table 4 (PDF p. 60), SEE 0.0942 (11%), 95% CI [0.656; 1.026] |
+| `cov_cp_phenytoin_ngml_cl` (`theta10`, `FENC / 16204`) | `0.942` | Section 4.2, p. 67, Table 4 (PDF p. 60), & Appendix 1 p. 85 (16204 ng/mL), SEE 0.137 (15%), 95% CI [0.673; 1.211] |
+| `cov_conmed_tpm_cl` (`theta11`, topiramate) | `0.228` | Section 4.2, p. 67 & Table 4 (PDF p. 60), SEE 0.0565 (25%), 95% CI [0.117; 0.339] |
 | `etalcl` (`omega1^2`, IIV on CL) | `0.215` (46.4% CV) | Section 4.2, Table 4 (PDF p. 60), SEE 0.0143 (7%), 95% CI [0.187; 0.243] |
 | `etaiov_cl_1..3` (IOV on CL, Visits 6-8) | `0.0455` (21.3% CV) | Section 4.2, Table 4 (PDF p. 60), SEE 0.00485 (11%), 95% CI [0.036; 0.055]; 3 visits on p. 64 |
 | `propSd` (`theta1`, proportional residual SD) | `0.0800` (8.0%) | Section 4.2, Table 4 (PDF p. 60), SEE 0.00436 (5%), 95% CI [0.0715; 0.0885] |
@@ -129,10 +129,10 @@ collect every equation and parameter in one place.
 
 | Equation / parameter | Value | Source location |
 |---|---|---|
-| `lsr28 = LSR28_BL + e0 + e_conmed_clb_e0 * CONMED_CLB + slope_drug * CAV` | Linear log-rate model | Section 4.2, p. 70 (PDF p. 62) |
+| `lsr28 = LSR28_BL + e0 + cov_conmed_clb_e0 * CONMED_CLB + slope_drug * CAV` | Linear log-rate model | Section 4.2, p. 70 (PDF p. 62) |
 | `Cav,ss = (DOSE_PERAMPANEL_MGD / 24) * 1000 / (CL/F)` | Steady-state average concentration (ng/mL) | Section 4.2, p. 70 (PDF p. 62) |
 | `e0` (maintenance placebo shift) | `-0.368` | Section 4.2, p. 70 (PDF p. 62) equation |
-| `e_conmed_clb_e0` (concomitant clobazam shift) | `0.245` | Section 4.2, p. 70 (PDF p. 62) equation |
+| `cov_conmed_clb_e0` (concomitant clobazam shift) | `0.245` | Section 4.2, p. 70 (PDF p. 62) equation |
 | `slope_drug` (concentration slope) | `-0.000595` mL/ng | Section 4.2, p. 70 (PDF p. 62) equation (`-0.000595 x Cavss(ng/mL)`) |
 | `ETA2` on slope and residual error | Not printed (omitted) | Section 4.2, p. 70 mentions additive IIV on slope without printing variance or RUV |
 

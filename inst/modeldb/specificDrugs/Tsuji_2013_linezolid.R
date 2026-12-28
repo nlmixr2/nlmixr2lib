@@ -188,9 +188,9 @@ Tsuji_2013_linezolid <- function() {
     lvc <- log(1.310);   label("Central volume of distribution per kg body weight (L/kg)")                                # Table 4 theta2 = 1.310 (SE 0.217)
 
     # Covariate effects on CL (Tsuji 2013 Table 4, p. 972; Table 2 Full model, p. 969)
-    e_crcl_cl <- 0.428;  label("Power exponent of eGFR on CL (unitless)")                                                 # Table 4 theta3 = 0.428 (SE 0.062)
-    e_hgb_cl  <- 0.502;  label("Power exponent of hemoglobin on CL (unitless)")                                           # Table 4 theta4 = 0.502 (SE 0.152)
-    e_alt_cl  <- 0.283;  label("Multiplicative factor on CL when ALT >= 100 IU/L (unitless)")                             # Table 4 theta5 = 0.283 (SE 0.042)
+    cov_crcl_cl <- 0.428;  label("Power exponent of eGFR on CL (unitless)")                                                 # Table 4 theta3 = 0.428 (SE 0.062)
+    cov_hgb_cl  <- 0.502;  label("Power exponent of hemoglobin on CL (unitless)")                                           # Table 4 theta4 = 0.502 (SE 0.152)
+    cov_alt_cl  <- 0.283;  label("Multiplicative factor on CL when ALT >= 100 IU/L (unitless)")                             # Table 4 theta5 = 0.283 (SE 0.042)
 
     # Inter-individual variability (Tsuji 2013 Table 4, p. 972; Results, p. 969).
     # Methods Eq. 1 uses proportional IIV P_j = P'_j * (1 + eta_j) under NONMEM FO;
@@ -207,10 +207,10 @@ Tsuji_2013_linezolid <- function() {
 
   model({
     # 1. Derived covariate terms (Tsuji 2013 Results p. 969; Table 2 Full model)
-    f_alt <- ifelse(ALT >= 100, e_alt_cl, 1)
+    f_alt <- ifelse(ALT >= 100, cov_alt_cl, 1)
 
     # 2. Individual PK parameters
-    cl <- exp(lcl + etalcl) * WT * (CRCL^e_crcl_cl) * (HGB^e_hgb_cl) * f_alt
+    cl <- exp(lcl + etalcl) * WT * (CRCL^cov_crcl_cl) * (HGB^cov_hgb_cl) * f_alt
     vc <- exp(lvc + etalvc) * WT
 
     # 3. Micro-constants

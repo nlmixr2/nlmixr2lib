@@ -54,7 +54,7 @@ Mohamed_2020_upadacitinib_pstat3 <- function() {
     # Upadacitinib PK layer (typical values; the PD fit used individual Bayes
     # PK estimates, and no PK variability is printed).
     lcl <- fixed(log(36)); label("Upadacitinib apparent oral clearance CL/F, RA patients (L/h)") # Mohamed 2020 Methods: CL/F 36 L/h in subjects with RA
-    e_dis_healthy_cl <- fixed(log(45 / 36)); label("Log ratio of upadacitinib CL/F, healthy vs RA (unitless)") # Mohamed 2020 Methods: CL/F 45 L/h in healthy subjects vs 36 L/h in RA
+    cov_dis_healthy_cl <- fixed(log(45 / 36)); label("Log ratio of upadacitinib CL/F, healthy vs RA (unitless)") # Mohamed 2020 Methods: CL/F 45 L/h in healthy subjects vs 36 L/h in RA
     lvc <- fixed(log(218 * 146 / (146 + 64.3))); label("Upadacitinib apparent central volume Vc/F (L)") # Mohamed 2020 Methods: Vss/F 218 L, split in the Klunder 2017 Table 3 ratio Vc 146 : Vp 64.3
     lvp <- fixed(log(218 * 64.3 / (146 + 64.3))); label("Upadacitinib apparent peripheral volume Vp/F (L)") # Mohamed 2020 Methods: Vss/F 218 L, split in the Klunder 2017 Table 3 ratio Vc 146 : Vp 64.3
     lq <- fixed(log(3.23)); label("Upadacitinib apparent intercompartmental clearance Q/F (L/h)") # Not printed in Mohamed 2020; Klunder 2017 Table 3 Q/F = 3.23 L/h (Mohamed 2020 ref 28)
@@ -70,7 +70,7 @@ Mohamed_2020_upadacitinib_pstat3 <- function() {
     e0 <- 34; label("Intercept: typical drug-free IL-6-induced pSTAT3 (unitless)") # Table 2 IL-6: Intercept (AU) = 34 (RSE 3%)
     lec50 <- log(61); label("Upadacitinib EC50 at baseline pSTAT3 32.95 AU (nM)") # Table 2 IL-6: EC50 for upadacitinib = 61 nM (RSE 11%)
     lec50_tofacitinib <- log(119); label("Tofacitinib EC50 at baseline pSTAT3 32.95 AU (nM)") # Table 2 IL-6: EC50 for tofacitinib = 119 nM (RSE 24%)
-    e_phospho_stat3_il6_base_ec50 <- 1.2; label("Power exponent of baseline IL-6-induced pSTAT3 on both EC50s (unitless)") # Table 2 IL-6: exponent = 1.2 (RSE 20%), footnote a
+    cov_phospho_stat3_il6_base_ec50 <- 1.2; label("Power exponent of baseline IL-6-induced pSTAT3 on both EC50s (unitless)") # Table 2 IL-6: exponent = 1.2 (RSE 20%), footnote a
 
     etae0 ~ 42.25 # Table 2 IL-6: SD of additive ISV of intercept and residual error = 6.5 AU (RSE 7.8%); 6.5^2
 
@@ -86,7 +86,7 @@ Mohamed_2020_upadacitinib_pstat3 <- function() {
     phospho_stat3_il6_base_ref <- 32.95 # AU, data median (Table 2 footnote a)
 
     # Upadacitinib PK
-    cl <- exp(lcl + e_dis_healthy_cl * DIS_HEALTHY)
+    cl <- exp(lcl + cov_dis_healthy_cl * DIS_HEALTHY)
     vc <- exp(lvc)
     vp <- exp(lvp)
     q <- exp(lq)
@@ -117,7 +117,7 @@ Mohamed_2020_upadacitinib_pstat3 <- function() {
     # Exposure-response: intercept plus a direct Emax drug effect. Emax is the
     # negative of the TYPICAL intercept (Table 2: -34, fixed). Both EC50s scale
     # with the observed baseline signal (Table 2 footnote a).
-    ec50_base_scale <- (PHOSPHO_STAT3_IL6_BASE / phospho_stat3_il6_base_ref)^e_phospho_stat3_il6_base_ec50
+    ec50_base_scale <- (PHOSPHO_STAT3_IL6_BASE / phospho_stat3_il6_base_ref)^cov_phospho_stat3_il6_base_ec50
     ec50 <- exp(lec50) * ec50_base_scale
     ec50_tofacitinib <- exp(lec50_tofacitinib) * ec50_base_scale
     emax <- -e0

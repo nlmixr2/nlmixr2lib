@@ -95,13 +95,13 @@ table collects them.
 | `fu` | 0.05 | Table S2 `Fr` |
 | `kp_rbc` | 0.28 | Table S2 `Pr` |
 | `lvmax`, `lkm` | log(1.11 ug/mL/h), log(3.90 ug/mL) | Table S2 `Vmax`, `Km` |
-| `e_cyp2c9em_lvmax`, `e_cyp2c9em_lkm` | log(2.216/1.11), log(1.951/3.90) | Table 1 `Vmax,EM`, `Km,EM` |
-| `e_cyp2c9im_lvmax`, `e_cyp2c9im_lkm` | log(0.886/1.11), log(5.073/3.90) | Table 1 `Vmax,IM`, `Km,IM` |
-| `e_cyp2c9pm_lvmax`, `e_cyp2c9pm_lkm` | log(0.222/1.11), log(8.242/3.90) | Table 1 `Vmax,PM`, `Km,PM` |
+| `cov_cyp2c9em_lvmax`, `cov_cyp2c9em_lkm` | log(2.216/1.11), log(1.951/3.90) | Table 1 `Vmax,EM`, `Km,EM` |
+| `cov_cyp2c9im_lvmax`, `cov_cyp2c9im_lkm` | log(0.886/1.11), log(5.073/3.90) | Table 1 `Vmax,IM`, `Km,IM` |
+| `cov_cyp2c9pm_lvmax`, `cov_cyp2c9pm_lkm` | log(0.222/1.11), log(8.242/3.90) | Table 1 `Vmax,PM`, `Km,PM` |
 | `lka`, `lkurine`, `lkgutex` | log(5.50, 18.50, 1.00 1/h) | Table S2 `Ka`, `Ku`, `Ke` (estimated) |
 | `le0`, `lemax`, `lec50`, `hill` | log(4.39 mEq/h), log(105.1 mEq/h), log(345.5 ug/h), 2.13 | Table 5 Healthy (`P` = -2.13) |
-| `e_hepimp_*` | E0 4.33, Emax 65.24, EC50 388.8, P -2.82 | Table 5 Cirrhosis, as shifts from Healthy |
-| `e_chf_*` | E0 3.25, Emax 83.45, EC50 3985, P -1.16 | Table 5 CHF, as shifts from Healthy |
+| `cov_hepimp_*` | E0 4.33, Emax 65.24, EC50 388.8, P -2.82 | Table 5 Cirrhosis, as shifts from Healthy |
+| `cov_chf_*` | E0 3.25, Emax 83.45, EC50 3985, P -1.16 | Table 5 CHF, as shifts from Healthy |
 | Cirrhosis fractions and levels | CP-A / B / C | Table 2 |
 | Cirrhosis partition coefficients | 0.233/0.237/0.243 (lung) ... 1.041/1.078/1.139 (rest) | Figure S10, digitised by the maintainers |
 | CKD fractions | mild / moderate / severe | Table 3 |
@@ -537,8 +537,8 @@ cirrhosis PK gives 33.6 mEq/h:
 
 ```{r fig5a-check}
 chf_pd_on_cirrhosis <- c(
-  e_hepimp_le0 = log(3.25 / 4.39), e_hepimp_lemax = log(83.45 / 105.1),
-  e_hepimp_lec50 = log(3985 / 345.5), e_hepimp_hill = 1.16 - 2.13
+  cov_hepimp_le0 = log(3.25 / 4.39), cov_hepimp_lemax = log(83.45 / 105.1),
+  cov_hepimp_lec50 = log(3985 / 345.5), cov_hepimp_hill = 1.16 - 2.13
 )
 s5a <- as.data.frame(rxode2::rxSolve(
   mod,

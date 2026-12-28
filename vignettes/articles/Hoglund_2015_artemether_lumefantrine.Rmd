@@ -58,10 +58,10 @@ Per-parameter source locations are recorded inline next to each `ini()` entry in
 | `lfdepot <- fixed(log(1))` (F)                                      | 1 (fixed) | Table 2 |
 | `lcl_desbutlum <- log(489)` (CL/F_desbutlum, L/h)                   | 489  | Table 2 (RSE 5.98 %; 95 % CI 435-554) |
 | `lvc_desbutlum <- log(22800)` (Vc/F_desbutlum, L)                   | 22 800 | Table 2 (RSE 7.93 %; 95 % CI 19 600-26 800) |
-| `e_efv_cl <- 0.726` (EFZ effect on LF CL/F)                         | +72.6 % | Table 2 (RSE 17.2 %; 95 % CI 51.5-100) |
-| `e_lpv_cl <- -0.621` (LOP effect on LF CL/F)                        | -62.1 % | Table 2 (RSE 8.48 %; 95 % CI -72.1 to -51.8) |
-| `e_nvp_fdepot <- -0.248` (NEV effect on F)                          | -24.8 % | Table 2 (RSE 38.6 %; 95 % CI -42.4 to -4.66) |
-| `e_lpv_cl_desbutlum <- 3.92` (LOP effect on desbutyl-LF CL/F)       | +392 % | Table 2 (RSE 17.6 %; 95 % CI 239-488) |
+| `cov_efv_cl <- 0.726` (EFZ effect on LF CL/F)                         | +72.6 % | Table 2 (RSE 17.2 %; 95 % CI 51.5-100) |
+| `cov_lpv_cl <- -0.621` (LOP effect on LF CL/F)                        | -62.1 % | Table 2 (RSE 8.48 %; 95 % CI -72.1 to -51.8) |
+| `cov_nvp_fdepot <- -0.248` (NEV effect on F)                          | -24.8 % | Table 2 (RSE 38.6 %; 95 % CI -42.4 to -4.66) |
+| `cov_lpv_cl_desbutlum <- 3.92` (LOP effect on desbutyl-LF CL/F)       | +392 % | Table 2 (RSE 17.6 %; 95 % CI 239-488) |
 | `etalcl ~ log(0.148^2 + 1)` (CL/F IIV)                              | CV 14.8 % | Table 2 (RSE 50.7 %; 95 % CI 5.68-22.7) |
 | `etalmtt ~ log(0.314^2 + 1)` (MTT IIV)                              | CV 31.4 % | Table 2 (RSE 106 %; 95 % CI 15.1-94.6) |
 | `etalfdepot ~ log(0.474^2 + 1)` (F IIV)                             | CV 47.4 % | Table 2 (RSE 18.3 %; 95 % CI 38.2-57.4) |
@@ -82,11 +82,11 @@ Per-parameter source locations are recorded inline next to each `ini()` entry in
 | `mat_hill <- 0.445` (auto-induction Hill exponent)                  | 0.445 | Table 3 (RSE 43.9 % based on 1000 reduced-dataset bootstrap) |
 | `lcl_dha <- log(160)` (CL/F_DHA, L/h)                               | 160  | Table 3 (RSE 4.93 %; 95 % CI 145-174) |
 | `lvc_dha <- log(14.9)` (Vc/F_DHA, L)                                | 14.9 | Table 3 (RSE 39.8 %; 95 % CI 4.22-27.9) |
-| `e_lpv_cl <- 0.328` (LOP on AM CL/F)                                | +32.8 % | Table 3 (RSE 21.5 %; 95 % CI 21.0-47.0) |
-| `e_efv_fdepot <- -0.715` (EFZ on F)                                 | -71.5 % | Table 3 (RSE 5.94 %; 95 % CI -79.3 to -62.0) |
-| `e_nvp_fdepot <- -0.663` (NEV on F)                                 | -66.3 % | Table 3 (RSE 7.41 %; 95 % CI -75.3 to -55.9) |
-| `e_lpv_cl_dha <- 1.43` (LOP on DHA CL/F)                            | +143 % | Table 3 (RSE 19.7 %; 95 % CI 96.2-207) |
-| `e_nvp_cl_dha <- -0.445` (NEV on DHA CL/F)                          | -44.5 % | Table 3 (RSE 14.5 %; 95 % CI -56.6 to -31.2) |
+| `cov_lpv_cl <- 0.328` (LOP on AM CL/F)                                | +32.8 % | Table 3 (RSE 21.5 %; 95 % CI 21.0-47.0) |
+| `cov_efv_fdepot <- -0.715` (EFZ on F)                                 | -71.5 % | Table 3 (RSE 5.94 %; 95 % CI -79.3 to -62.0) |
+| `cov_nvp_fdepot <- -0.663` (NEV on F)                                 | -66.3 % | Table 3 (RSE 7.41 %; 95 % CI -75.3 to -55.9) |
+| `cov_lpv_cl_dha <- 1.43` (LOP on DHA CL/F)                            | +143 % | Table 3 (RSE 19.7 %; 95 % CI 96.2-207) |
+| `cov_nvp_cl_dha <- -0.445` (NEV on DHA CL/F)                          | -44.5 % | Table 3 (RSE 14.5 %; 95 % CI -56.6 to -31.2) |
 | `etalcl ~ log(0.098^2 + 1)` (AM CL/F IIV)                           | CV 9.8 % | Table 3 (RSE 60.6 %; 95 % CI 2.75-16.1) |
 | `etalmtt ~ log(0.516^2 + 1)` (MTT IIV)                              | CV 51.6 % | Table 3 (RSE 18.6 %; 95 % CI 41.1-61.6) |
 | `etalfdepot ~ log(0.586^2 + 1)` (F IIV)                             | CV 58.6 % | Table 3 (RSE 27.6 %; 95 % CI 39.9-76.6) |
@@ -497,7 +497,7 @@ knitr::kable(
 # Assumptions and deviations
 
 - **Auto-induction time variable.** The artemether maturation function is computed as a Hill function of model time `t`. In rxode2 this is the simulation time relative to dose-time 0; users who want time-since-first-dose semantics must arrange their event tables so the first artemether dose lands at t = 0. This vignette satisfies that requirement by starting each subject's regimen at t = 0.
-- **Mutually exclusive ARV regimens.** Each trial subject was on at most one of EFV, NVP, or LPV/r at a time. The encoded multiplicative form `CL = TVCL * (1 + e_efv_cl * CONMED_EFV) * (1 + e_lpv_cl * CONMED_LPV)` is the canonical encoding for independently estimated categorical effects; for any single subject only one of the indicators is 1, so the multiplicative form collapses to a single linear-deviation factor.
+- **Mutually exclusive ARV regimens.** Each trial subject was on at most one of EFV, NVP, or LPV/r at a time. The encoded multiplicative form `CL = TVCL * (1 + cov_efv_cl * CONMED_EFV) * (1 + cov_lpv_cl * CONMED_LPV)` is the canonical encoding for independently estimated categorical effects; for any single subject only one of the indicators is 1, so the multiplicative form collapses to a single linear-deviation factor.
 - **Molecular weights.** Molar conversion at the AM -> DHA and LF -> desbutyl-lumefantrine formation steps uses canonical values from the IUPAC compound database (AM C16H26O5 = 298.37 g/mol; DHA C15H24O5 = 284.35 g/mol; LF C30H32Cl3NO = 528.94 g/mol; desbutyl-lumefantrine C26H24Cl3NO = 472.83 g/mol). The source paper does not state MWs explicitly.
 - **No body-weight, BMI, age, sex, or study covariate.** All were tested in the source paper's stepwise covariate search and none were retained in the final lumefantrine or artemether model (Results paragraphs). The cohort WT distribution in this vignette is illustrative only.
 - **Saturable lumefantrine absorption is NOT encoded.** Hoglund 2015 mentions the well-known saturable bioavailability of high-dose lumefantrine (~70 % exposure increase for a 100 % dose increase, Discussion citing reference 13) and uses it post-hoc in dose-optimisation simulations. The packaged `Hoglund_2015_lumefantrine` model is the structural fit from Table 2 (linear F = 1 with IIV); users who simulate doses other than the standard 4-tablet (480 mg) regimen should be aware that exposure may not scale linearly above 480 mg.

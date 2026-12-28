@@ -33,7 +33,7 @@ vanderLaan_2021_abacavir <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (oral suspension); the paper's typical MTT is the tablet value",
-      notes = "The paper estimates MTT for tablets and a fractional change of -81.6% for the suspension (van der Laan 2021 Table 2), so model() applies mtt * (1 + e_susp_mtt * (1 - FORM_TABLET)). Crushed tablets are grouped with tablets: the paper tested formulation as 'suspension/whole tablets' and tablet crushing separately as an administration method that was not retained.",
+      notes = "The paper estimates MTT for tablets and a fractional change of -81.6% for the suspension (van der Laan 2021 Table 2), so model() applies mtt * (1 + cov_susp_mtt * (1 - FORM_TABLET)). Crushed tablets are grouped with tablets: the paper tested formulation as 'suspension/whole tablets' and tablet crushing separately as an administration method that was not retained.",
       source_name = "FORM"
     ),
     OCC = list(
@@ -114,11 +114,11 @@ vanderLaan_2021_abacavir <- function() {
     lfdepot <- fixed(log(1)); label("Relative bioavailability F, typical value (fraction)") # Table 2 F = 1 (fixed)
 
     # Formulation effect on MTT
-    e_susp_mtt <- -0.816; label("Fractional change in MTT for the oral suspension relative to tablets (fraction)") # Table 2 'Effect of suspension on MTT' = -81.6%
+    cov_susp_mtt <- -0.816; label("Fractional change in MTT for the oral suspension relative to tablets (fraction)") # Table 2 'Effect of suspension on MTT' = -81.6%
 
     # Allometric exponents (Anderson and Holford 2008 values; Methods)
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)") # Methods 'Allometric scaling' (Anderson and Holford, 2008)
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent on Vc and Vp (unitless)") # Methods 'Allometric scaling' (Anderson and Holford, 2008)
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)") # Methods 'Allometric scaling' (Anderson and Holford, 2008)
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent on Vc and Vp (unitless)") # Methods 'Allometric scaling' (Anderson and Holford, 2008)
 
     # Maturation of CL on postmenstrual age (Eq. 1)
     tmat50 <- 11.9; label("Postmenstrual age at 50% of mature CL (month)") # Table 2 PMAGE50 = 11.9 months from conception
@@ -152,12 +152,12 @@ vanderLaan_2021_abacavir <- function() {
     iov_fdepot <- oc1 * etaiov_fdepot_1 + oc2 * etaiov_fdepot_2
 
     # 3. Individual parameters
-    cl <- exp(lcl + etalcl) * (WT / 15)^e_wt_cl_q * maturation_cl
-    vc <- exp(lvc) * (WT / 15)^e_wt_vc_vp
-    q <- exp(lq) * (WT / 15)^e_wt_cl_q
-    vp <- exp(lvp) * (WT / 15)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 15)^cov_wt_cl_q * maturation_cl
+    vc <- exp(lvc) * (WT / 15)^cov_wt_vc_vp
+    q <- exp(lq) * (WT / 15)^cov_wt_cl_q
+    vp <- exp(lvp) * (WT / 15)^cov_wt_vc_vp
     ka <- exp(lka + iov_ka)
-    mtt <- exp(lmtt + iov_mtt) * (1 + e_susp_mtt * (1 - FORM_TABLET))
+    mtt <- exp(lmtt + iov_mtt) * (1 + cov_susp_mtt * (1 - FORM_TABLET))
     ntr <- exp(lntr)
     fdepot <- exp(lfdepot + iov_fdepot)
 

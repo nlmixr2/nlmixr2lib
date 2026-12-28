@@ -59,7 +59,7 @@ Ngara_2025_bedaquiline_mouse <- function() {
     lfdepot <- fixed(log(1))  ; label("Relative oral bioavailability F, structural anchor (fraction)")                    # Table 2 'F = 1' (footnote a: fixed parameter value)
 
     # BTZ-043 drug-drug interaction covariate effect on CL/F
-    e_conmed_btz043_cl <- 2.48 ; label("Multiplicative factor on bedaquiline CL/F during BTZ-043 coadministration (unitless)") # Table 2 'CLT/F, % = 248 (29% RSE)'; Results: '2.48-fold increase in bedaquiline clearance'
+    cov_conmed_btz043_cl <- 2.48 ; label("Multiplicative factor on bedaquiline CL/F during BTZ-043 coadministration (unitless)") # Table 2 'CLT/F, % = 248 (29% RSE)'; Results: '2.48-fold increase in bedaquiline clearance'
 
     # Residual unexplained variability (no IIV estimated in combotherapy PK)
     propSd <- 0.47 ; label("Proportional residual error on bedaquiline plasma concentration (fraction)")                   # Table 2 'Proportional error, CV % = 47 (13% RSE)'
@@ -67,7 +67,7 @@ Ngara_2025_bedaquiline_mouse <- function() {
 
   model({
     # 1. Individual parameters (Table 2 footnote: CL/F = Typicalvalue * CLT/F)
-    cl  <- exp(lcl) * e_conmed_btz043_cl^CONMED_BTZ043
+    cl  <- exp(lcl) * cov_conmed_btz043_cl^CONMED_BTZ043
     vc  <- exp(lvc)
     ka  <- exp(lka)
     kel <- cl / vc

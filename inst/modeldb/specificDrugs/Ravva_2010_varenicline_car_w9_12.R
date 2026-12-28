@@ -59,7 +59,7 @@ Ravva_2010_varenicline_car_w9_12 <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power scaling on the baseline logit with reference 45 years, (AGE/45)^e_age_base_logit (Ravva 2010 Equation 2). Cohort mean 43 years, range 18-75 years (Ravva 2010 Table 1, CAR weeks 9-12 column). The negative exponent means the baseline quit probability RISES with age: Results report a baseline quit probability increasing from 0.35 at age 18 to 0.64 at age 75.",
+      notes = "Power scaling on the baseline logit with reference 45 years, (AGE/45)^cov_age_base_logit (Ravva 2010 Equation 2). Cohort mean 43 years, range 18-75 years (Ravva 2010 Table 1, CAR weeks 9-12 column). The negative exponent means the baseline quit probability RISES with age: Results report a baseline quit probability increasing from 0.35 at age 18 to 0.64 at age 75.",
       source_name = "Age"
     ),
     SEXF = list(
@@ -67,7 +67,7 @@ Ravva_2010_varenicline_car_w9_12 <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 = male (the Ravva 2010 reference population is male)",
-      notes = "Ravva 2010 Equation 2 writes this term as theta7^(1-Sex) with the effect row labelled 'Female' in Table 3 and the reference population defined as male, so the paper's 'Sex' column is 1 = male and (1 - Sex) is identically the canonical SEXF (1 = female). Encoded directly as e_sexf_base_logit^SEXF with no value transformation. Cohort 889 female (47%) of 1,892 (Ravva 2010 Table 1). The estimate 1.02 is essentially null; Results conclude 'Gender had no influence on the efficacy of varenicline.'",
+      notes = "Ravva 2010 Equation 2 writes this term as theta7^(1-Sex) with the effect row labelled 'Female' in Table 3 and the reference population defined as male, so the paper's 'Sex' column is 1 = male and (1 - Sex) is identically the canonical SEXF (1 = female). Encoded directly as cov_sexf_base_logit^SEXF with no value transformation. Cohort 889 female (47%) of 1,892 (Ravva 2010 Table 1). The estimate 1.02 is essentially null; Results conclude 'Gender had no influence on the efficacy of varenicline.'",
       source_name = "Sex"
     ),
     RACE_BLACK = list(
@@ -75,7 +75,7 @@ Ravva_2010_varenicline_car_w9_12 <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 = White (the Ravva 2010 reference population is Caucasian)",
-      notes = "Power-of-indicator form on the baseline logit: e_race_black_base_logit^RACE_BLACK (Ravva 2010 Equation 2). Cohort 210 (11%) of 1,892 (Ravva 2010 Table 1). Same canonical column as the companion Ravva_2009_varenicline.R population PK model. Because the intercept is negative, a factor above 1 LOWERS the quit probability; Results note 'a trend, albeit less precisely defined, toward a decreased baseline quit probability in blacks as compared with whites'.",
+      notes = "Power-of-indicator form on the baseline logit: cov_race_black_base_logit^RACE_BLACK (Ravva 2010 Equation 2). Cohort 210 (11%) of 1,892 (Ravva 2010 Table 1). Same canonical column as the companion Ravva_2009_varenicline.R population PK model. Because the intercept is negative, a factor above 1 LOWERS the quit probability; Results note 'a trend, albeit less precisely defined, toward a decreased baseline quit probability in blacks as compared with whites'.",
       source_name = "Race (Black)"
     ),
     RACE_OTHER = list(
@@ -83,7 +83,7 @@ Ravva_2010_varenicline_car_w9_12 <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 = White (the Ravva 2010 reference population is Caucasian)",
-      notes = "Power-of-indicator form on the baseline logit: e_race_other_base_logit^RACE_OTHER (Ravva 2010 Equation 2). Table 1 footnote a: 'Other includes asian, hispanic, and Other races.' Cohort 141 (8%) of 1,892 (Ravva 2010 Table 1). Same canonical column and same composite definition as the companion Ravva_2009_varenicline.R population PK model, which is why RACE_OTHER is used here in preference to the semantically narrower RACE_NONBLACK_NONWHITE.",
+      notes = "Power-of-indicator form on the baseline logit: cov_race_other_base_logit^RACE_OTHER (Ravva 2010 Equation 2). Table 1 footnote a: 'Other includes asian, hispanic, and Other races.' Cohort 141 (8%) of 1,892 (Ravva 2010 Table 1). Same canonical column and same composite definition as the companion Ravva_2009_varenicline.R population PK model, which is why RACE_OTHER is used here in preference to the semantically narrower RACE_NONBLACK_NONWHITE.",
       source_name = "Race (other)"
     )
   )
@@ -146,24 +146,24 @@ Ravva_2010_varenicline_car_w9_12 <- function() {
     base_logit                    <- -0.657   ; label("Baseline logit of the weeks 9-12 quit probability at the reference covariates (unitless)")  # Ravva 2010 Table 3 'Intercept (theta1)' = -0.657 (25.7% RSE)
 
     # ----- Drug effect: linear in AUC(0-24)ss, ADDITIVE on the logit -----
-    e_auc_varen_base_logit        <- 0.00813  ; label("Slope of the logit on varenicline AUC(0-24)ss (1/(ng*h/mL))")  # Ravva 2010 Table 3 'Drug effect, AUC (theta2)' = 0.00813 (7.2% RSE)
+    cov_auc_varen_base_logit        <- 0.00813  ; label("Slope of the logit on varenicline AUC(0-24)ss (1/(ng*h/mL))")  # Ravva 2010 Table 3 'Drug effect, AUC (theta2)' = 0.00813 (7.2% RSE)
 
     # ----- Nicotine dependence (FSQ1): one exponent per non-reference level -----
     # Multiplicative factors on the intercept. Because base_logit is negative,
     # a factor > 1 makes the logit more negative and LOWERS the quit
     # probability, which is the reported direction: quit probability falls
     # from 0.70 (>60 min) to 0.45 (<=5 min) at 1 mg b.i.d.
-    e_smoke_ttfc_31_60_base_logit <- 1.54     ; label("Multiplicative factor on the baseline logit for first cigarette 31-60 min after waking, vs >60 min (unitless)")  # Ravva 2010 Table 3 'Effect of FSQ1: 31-60min' = 1.54 (26.9% RSE); theta3
-    e_smoke_ttfc_6_30_base_logit  <- 1.92     ; label("Multiplicative factor on the baseline logit for first cigarette 6-30 min after waking, vs >60 min (unitless)")   # Ravva 2010 Table 3 'Effect of FSQ1: 6-30min' = 1.92 (24.6% RSE); theta4
-    e_smoke_ttfc_le5_base_logit   <- 2.59     ; label("Multiplicative factor on the baseline logit for first cigarette within 5 min of waking, vs >60 min (unitless)")  # Ravva 2010 Table 3 'Effect of FSQ1: <=5min' = 2.59 (24.6% RSE); theta5
+    cov_smoke_ttfc_31_60_base_logit <- 1.54     ; label("Multiplicative factor on the baseline logit for first cigarette 31-60 min after waking, vs >60 min (unitless)")  # Ravva 2010 Table 3 'Effect of FSQ1: 31-60min' = 1.54 (26.9% RSE); theta3
+    cov_smoke_ttfc_6_30_base_logit  <- 1.92     ; label("Multiplicative factor on the baseline logit for first cigarette 6-30 min after waking, vs >60 min (unitless)")   # Ravva 2010 Table 3 'Effect of FSQ1: 6-30min' = 1.92 (24.6% RSE); theta4
+    cov_smoke_ttfc_le5_base_logit   <- 2.59     ; label("Multiplicative factor on the baseline logit for first cigarette within 5 min of waking, vs >60 min (unitless)")  # Ravva 2010 Table 3 'Effect of FSQ1: <=5min' = 2.59 (24.6% RSE); theta5
 
     # ----- Age: power function of AGE/45 on the intercept -----
-    e_age_base_logit              <- -0.563   ; label("Power exponent of (AGE/45) on the baseline logit (unitless)")  # Ravva 2010 Table 3 'Effect of age, 18-75 years' = -0.563 (24.7% RSE); theta6
+    cov_age_base_logit              <- -0.563   ; label("Power exponent of (AGE/45) on the baseline logit (unitless)")  # Ravva 2010 Table 3 'Effect of age, 18-75 years' = -0.563 (24.7% RSE); theta6
 
     # ----- Sex and race: power-of-indicator factors on the intercept -----
-    e_sexf_base_logit             <- 1.02     ; label("Multiplicative factor on the baseline logit for female sex, vs male (unitless)")  # Ravva 2010 Table 3 'Effect of gender: Female' = 1.02 (7.1% RSE); theta7
-    e_race_black_base_logit       <- 1.27     ; label("Multiplicative factor on the baseline logit for Black race, vs White (unitless)")  # Ravva 2010 Table 3 'Effect of race: Black' = 1.27 (10.8% RSE); theta8
-    e_race_other_base_logit       <- 1.09     ; label("Multiplicative factor on the baseline logit for Other race, vs White (unitless)")  # Ravva 2010 Table 3 'Effect of race: Other' = 1.09 (13.9% RSE); theta9
+    cov_sexf_base_logit             <- 1.02     ; label("Multiplicative factor on the baseline logit for female sex, vs male (unitless)")  # Ravva 2010 Table 3 'Effect of gender: Female' = 1.02 (7.1% RSE); theta7
+    cov_race_black_base_logit       <- 1.27     ; label("Multiplicative factor on the baseline logit for Black race, vs White (unitless)")  # Ravva 2010 Table 3 'Effect of race: Black' = 1.27 (10.8% RSE); theta8
+    cov_race_other_base_logit       <- 1.09     ; label("Multiplicative factor on the baseline logit for Other race, vs White (unitless)")  # Ravva 2010 Table 3 'Effect of race: Other' = 1.09 (13.9% RSE); theta9
 
     # ----- Residual error (placeholder; NOT from the source) -----
     # The source fit is a NONMEM Laplacian Bernoulli likelihood on the
@@ -183,20 +183,20 @@ Ravva_2010_varenicline_car_w9_12 <- function() {
     # FSQ1 is carried as the published 0-3 ordinal score and decomposed here
     # into the three non-reference indicators the source model uses. Score 0
     # (>60 min) makes every indicator 0, so the product collapses to 1.
-    ttfc_mult <- e_smoke_ttfc_31_60_base_logit^(SMOKE_TTFC_SCORE == 1) *
-                 e_smoke_ttfc_6_30_base_logit^(SMOKE_TTFC_SCORE == 2) *
-                 e_smoke_ttfc_le5_base_logit^(SMOKE_TTFC_SCORE == 3)
+    ttfc_mult <- cov_smoke_ttfc_31_60_base_logit^(SMOKE_TTFC_SCORE == 1) *
+                 cov_smoke_ttfc_6_30_base_logit^(SMOKE_TTFC_SCORE == 2) *
+                 cov_smoke_ttfc_le5_base_logit^(SMOKE_TTFC_SCORE == 3)
 
     # ----- Individual baseline logit: covariates multiply the intercept -----
     base_logit_i <- base_logit *
                     ttfc_mult *
-                    (AGE / 45)^e_age_base_logit *
-                    e_sexf_base_logit^SEXF *
-                    e_race_black_base_logit^RACE_BLACK *
-                    e_race_other_base_logit^RACE_OTHER
+                    (AGE / 45)^cov_age_base_logit *
+                    cov_sexf_base_logit^SEXF *
+                    cov_race_black_base_logit^RACE_BLACK *
+                    cov_race_other_base_logit^RACE_OTHER
 
     # ----- Drug effect adds linearly on the logit (Ravva 2010 Equation 2) -----
-    logit_car <- base_logit_i + e_auc_varen_base_logit * AUC_VAREN
+    logit_car <- base_logit_i + cov_auc_varen_base_logit * AUC_VAREN
 
     # ----- Probability of continuous abstinence at weeks 9-12 -----
     p_car <- expit(logit_car)

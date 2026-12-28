@@ -67,7 +67,7 @@ st <- tibble::tribble(
   ~Parameter,          ~Value,   ~Source,
   "lcl_hv (CL adults)",   "6.29 L/hr/20kg",  "Table 1 (p. 16)",
   "lcl_patient (CL ped)", "3.13 L/hr/20kg",  "Table 1 (p. 16)",
-  "e_hepimp_cl (BIL factor)", "-0.77",       "Table 1 (p. 16); CL_ped eq. (p. 9)",
+  "cov_hepimp_cl (BIL factor)", "-0.77",       "Table 1 (p. 16); CL_ped eq. (p. 9)",
   "lvc (V)",            "2.92 L/20kg",       "Table 1 (p. 16)",
   "lvp (Vp)",           "1.57 L/20kg",       "Table 1 (p. 16)",
   "lq (CLic)",          "1.0 L/hr/20kg",     "Table 1 (p. 16)",

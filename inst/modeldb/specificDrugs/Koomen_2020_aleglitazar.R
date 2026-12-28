@@ -116,12 +116,12 @@ Koomen_2020_aleglitazar <- function() {
 
     # Allometric exponents: Results 'Allometric scaling with fixed power
     # coefficients'; values not printed, standard 0.75 (clearances) and 1 (volumes).
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent of body weight on CL/F and Q/F (unitless)") # Results 'fixed power coefficients'; value not printed, standard 0.75 assumed
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent of body weight on V2/F and V3/F (unitless)") # Results 'fixed power coefficients'; value not printed, standard 1 assumed
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent of body weight on CL/F and Q/F (unitless)") # Results 'fixed power coefficients'; value not printed, standard 0.75 assumed
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent of body weight on V2/F and V3/F (unitless)") # Results 'fixed power coefficients'; value not printed, standard 1 assumed
 
     # Categorical covariate effects: 'linear coefficient' multiplying the parameter.
-    e_fed_ka <- 0.807; label("Non-fasted multiplicative factor on ka; power-form base (unitless)") # Table 2 'Linear coefficient for non-fasted conditions on absorption rate constant' = 0.807 (RSE 6.0%)
-    e_conmed_clopidogrel_cl <- 0.836; label("Clopidogrel multiplicative factor on CL/F; power-form base (unitless)") # Table 2 'Linear coefficient for clopidogrel use on apparent clearance' = 0.836 (RSE 6.9%)
+    cov_fed_ka <- 0.807; label("Non-fasted multiplicative factor on ka; power-form base (unitless)") # Table 2 'Linear coefficient for non-fasted conditions on absorption rate constant' = 0.807 (RSE 6.0%)
+    cov_conmed_clopidogrel_cl <- 0.836; label("Clopidogrel multiplicative factor on CL/F; power-form base (unitless)") # Table 2 'Linear coefficient for clopidogrel use on apparent clearance' = 0.836 (RSE 6.9%)
 
     # Inter-individual variability (log-normal). Table 2 reports CV% only;
     # omega^2 = log(1 + CV^2). No IIV covariance reported.
@@ -133,12 +133,12 @@ Koomen_2020_aleglitazar <- function() {
   })
 
   model({
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q *
-      e_conmed_clopidogrel_cl^CONMED_CLOPIDOGREL
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    q <- exp(lq) * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc_vp
-    ka <- exp(lka) * e_fed_ka^FED
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q *
+      cov_conmed_clopidogrel_cl^CONMED_CLOPIDOGREL
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    q <- exp(lq) * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc_vp
+    ka <- exp(lka) * cov_fed_ka^FED
 
     kel <- cl / vc
     k12 <- q / vc

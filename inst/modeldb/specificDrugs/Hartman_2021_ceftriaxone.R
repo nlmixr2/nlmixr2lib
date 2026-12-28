@@ -83,14 +83,14 @@ Hartman_2021_ceftriaxone <- function() {
     lvp <- log(2.9); label("Peripheral volume V2pop (L)") # Table 2: V2pop 2.9 L (RSE 17.6%); stream THETA(4) TVV2
 
     # Covariate exponents (Table 2)
-    e_wt_cl <- 0.67; label("Power exponent of body weight (WT/14) on CL (unitless)") # Table 2: Theta1 0.67 (RSE 11.9%); stream THETA(5) COV_WT_CL exponent
-    e_crcl_cl <- 0.575; label("Power exponent of median eGFR (eGFR/85.22) on CL (unitless)") # Table 2: Theta2 0.575 (RSE 19.1%); stream THETA(7) COV_EGFR_KREAT_EXP_CL
-    e_wt_vc <- 1.28; label("Power exponent of body weight (WT/14) on V1 (unitless)") # Table 2: Theta3 1.28 (RSE 15.3%); stream THETA(6) COV_WT_V1 exponent. Results text rounds it to 1.29.
+    cov_wt_cl <- 0.67; label("Power exponent of body weight (WT/14) on CL (unitless)") # Table 2: Theta1 0.67 (RSE 11.9%); stream THETA(5) COV_WT_CL exponent
+    cov_crcl_cl <- 0.575; label("Power exponent of median eGFR (eGFR/85.22) on CL (unitless)") # Table 2: Theta2 0.575 (RSE 19.1%); stream THETA(7) COV_EGFR_KREAT_EXP_CL
+    cov_wt_vc <- 1.28; label("Power exponent of body weight (WT/14) on V1 (unitless)") # Table 2: Theta3 1.28 (RSE 15.3%); stream THETA(6) COV_WT_V1 exponent. Results text rounds it to 1.29.
 
     # Saturable plasma protein binding (Table 2; ESM Equation 1)
     lbmax_pb <- log(223); label("Maximum protein-binding capacity BMAXpop at albumin 27 g/L (mg/L)") # Table 2: BMAXpop 223 mg/L (RSE 22.3%). The ESM stream $THETA(9) prints 228; the Table 2 final estimate is used (see vignette).
     lkd_pb <- log(30.3); label("Dissociation constant Kd of ceftriaxone protein binding (mg/L)") # Table 2: Kd 30.3 mg/L (RSE 26.6%); stream THETA(10) KD
-    e_alb_bmax_pb <- fixed(1); label("Power exponent of albumin (ALB/27) on BMAX (unitless)") # Table 2 equation 'BMAX = BMAXpop x (ALBi/27)^1'; stream '(1) FIX ; COV_ALB_FU'
+    cov_alb_bmax_pb <- fixed(1); label("Power exponent of albumin (ALB/27) on BMAX (unitless)") # Table 2 equation 'BMAX = BMAXpop x (ALBi/27)^1'; stream '(1) FIX ; COV_ALB_FU'
 
     # IIV: log-normal on CL and V1 with a full 2x2 block (variances).
     # CV check: sqrt(exp(0.135) - 1) = 38%, sqrt(exp(0.427) - 1) = 73%,
@@ -108,13 +108,13 @@ Hartman_2021_ceftriaxone <- function() {
 
   model({
     # 1. Individual PK parameters (stream $PK)
-    cl <- exp(lcl + etalcl) * (WT / 14)^e_wt_cl * (CRCL / 85.22)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (WT / 14)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 14)^cov_wt_cl * (CRCL / 85.22)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (WT / 14)^cov_wt_vc
     q <- exp(lq)
     vp <- exp(lvp)
 
     # 2. Saturable protein binding constants (stream $PK)
-    bmax_pb <- exp(lbmax_pb) * (ALB / 27)^e_alb_bmax_pb
+    bmax_pb <- exp(lbmax_pb) * (ALB / 27)^cov_alb_bmax_pb
     kd_pb <- exp(lkd_pb)
 
     # 3. Micro-constants

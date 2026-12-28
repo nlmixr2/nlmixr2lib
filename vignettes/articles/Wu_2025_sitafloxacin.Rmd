@@ -86,10 +86,10 @@ Absorption: zero-order, fasting D1 = 0.281 h; fed D1 = 0.846 h
 | `lka` (ka) | 5.19 1/h | Table 2, row `Ka` (RSE 16.3%) |
 | `ld1` (D1, fasting) | 0.281 h | Table 2, row `D1` (RSE 4.2%); Section 2.2 "in fasting state D1(h) = 0.281" |
 | `ltlag` (TLAG) | 0.205 h | Table 2, row `TLAG` (RSE 1.1%) |
-| `e_crcl_cl` | 0.460 | Table 2, row `CRCL on CL` (RSE 6.5%); Section 2.2 equation `(CRCL/106.88)^0.46` |
-| `e_wt_vc` | 0.966 | Table 2, row `WT on V2` (RSE 13.5%); Section 2.2 equation `(WT/58.55)^0.966` |
-| `e_age_vc` | 0.286 | Table 2, row `Age on V2` (RSE 17.9%); Section 2.2 equation `(AGE/31)^0.286` |
-| `e_fed_d1` | 1.59 | Table 2, row `Food on D1` (RSE 3.8%); Section 2.2 equation `(1 + FOOD)^1.59` |
+| `cov_crcl_cl` | 0.460 | Table 2, row `CRCL on CL` (RSE 6.5%); Section 2.2 equation `(CRCL/106.88)^0.46` |
+| `cov_wt_vc` | 0.966 | Table 2, row `WT on V2` (RSE 13.5%); Section 2.2 equation `(WT/58.55)^0.966` |
+| `cov_age_vc` | 0.286 | Table 2, row `Age on V2` (RSE 17.9%); Section 2.2 equation `(AGE/31)^0.286` |
+| `cov_fed_d1` | 1.59 | Table 2, row `Food on D1` (RSE 3.8%); Section 2.2 equation `(1 + FOOD)^1.59` |
 | `etalcl` | var 0.0515 | Table 2, `eta1` under "Interindividual variability (omega^2)"; footnote "eta1, interindividual variability of CL" |
 | `etalvc` | var 0.0635 | Table 2, `eta2`; footnote "eta2, ... of V2" |
 | `etald1` | var 3.46 | Table 2, `eta3`; footnote "eta3, ... of D1" |

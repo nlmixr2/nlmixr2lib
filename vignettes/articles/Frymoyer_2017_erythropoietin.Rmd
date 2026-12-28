@@ -47,12 +47,12 @@ The per-parameter origin is recorded as an in-file comment next to each `ini()` 
 | `lvc` (`V1` at 3.4 kg) | `log(0.250)` L (SE 4.1%; bootstrap 0.250, 95% CI 0.230-0.270) | Frymoyer 2017 Table 2 and footnote 2 |
 | `lvp` (`V2` at 3.4 kg) | `log(0.326)` L (SE 10.9%; bootstrap 0.328, 95% CI 0.266-0.408) | Frymoyer 2017 Table 2 and footnote 3 |
 | `lq` (`Q` at 3.4 kg) | `log(0.0308)` L/h (SE 13.5%; bootstrap 0.0315, 95% CI 0.0218-0.0398) | Frymoyer 2017 Table 2 and footnote 4 |
-| `e_wt_birth_cl_q` | `fixed(0.75)` (unitless) | Methods "Population Pharmacokinetic Analysis" and Table 2 footnotes 1 and 4 |
-| `e_wt_birth_vc_vp` | `fixed(1)` (unitless) | Methods "Population Pharmacokinetic Analysis" and Table 2 footnotes 2 and 3 |
+| `cov_wt_birth_cl_q` | `fixed(0.75)` (unitless) | Methods "Population Pharmacokinetic Analysis" and Table 2 footnotes 1 and 4 |
+| `cov_wt_birth_vc_vp` | `fixed(1)` (unitless) | Methods "Population Pharmacokinetic Analysis" and Table 2 footnotes 2 and 3 |
 | `etalcl` (IIV on `CL`) | `0.03961` (`log(1 + 0.201^2)` from 20.1% CV, SE 32.4%; bootstrap 19.5%, 95% CI 9.6%-25.1%) | Table 2; Methods "exponential error model"; Results (IIV on `V1` removed) |
 | `propSd` | `0.351` (35.1% CV, SE 13.4%; bootstrap 35.0%, 95% CI 30.2%-39.4%) | Table 2; Results "proportional error model" |
-| `allom_cl <- (WT_BIRTH / 3.4)^e_wt_birth_cl_q` | Reference birth weight 3.4 kg | Table 2 footnotes 1 and 4 |
-| `allom_v <- (WT_BIRTH / 3.4)^e_wt_birth_vc_vp` | Reference birth weight 3.4 kg | Table 2 footnotes 2 and 3 |
+| `allom_cl <- (WT_BIRTH / 3.4)^cov_wt_birth_cl_q` | Reference birth weight 3.4 kg | Table 2 footnotes 1 and 4 |
+| `allom_v <- (WT_BIRTH / 3.4)^cov_wt_birth_vc_vp` | Reference birth weight 3.4 kg | Table 2 footnotes 2 and 3 |
 | `d/dt(central)` and `d/dt(peripheral1)` | Two-compartment linear IV ODEs | Results "Population Pharmacokinetic Analysis" (Delta OFV -157 vs 1-cmt; MM Km = 1,520,000 mU/mL) |
 | `Cc <- central / vc` | `U / L = U/L = mU/mL` | Methods (doses in U/kg, plasma Epo in mU/mL; Table 2 volumes in L) |
 

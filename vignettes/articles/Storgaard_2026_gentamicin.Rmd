@@ -76,8 +76,8 @@ str(mod_ui$population)
 | `lvc` | log(9.69 L) | Table 2 final, V1 |
 | `lq` | log(8.05 L/h) | Table 2 final, Q |
 | `lvp` | log(7.70 L) | Table 2 final, V2 |
-| `e_crcl_cl` | 1.06 | Table 2 final, theta CL-mGFR |
-| `e_wt_vc` | 1.39 | Table 2 final, theta V1-WT |
+| `cov_crcl_cl` | 1.06 | Table 2 final, theta CL-mGFR |
+| `cov_wt_vc` | 1.39 | Table 2 final, theta V1-WT |
 | `etalcl` | log(1 + 0.123^2) = 0.015016 | Table 2 final, IIV CL 12.3% |
 | `etalvc` | log(1 + 0.448^2) = 0.18291 | Table 2 final, IIV V1 44.8% |
 | `etalq` | log(1 + 0.385^2) = 0.13822 | Table 2 final, IIV Q 38.5% |

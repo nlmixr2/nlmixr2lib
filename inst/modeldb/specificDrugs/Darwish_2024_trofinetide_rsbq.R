@@ -58,7 +58,7 @@ Darwish_2024_trofinetide_rsbq <- function() {
     label("Slope of the RSBQ total score over time without trofinetide, at 26 kg, in points per day; SLP (1/day)") # Table 2 RSBQ row 'SLP Slope for time (1/day)' = -0.009080 FIXED; Eq. 2
     slope_drug <- -4.147e-05
     label("Change in the RSBQ slope per unit of average daily trofinetide AUC0-12; in points per day per ug*h/mL; SLP slope for AVGAUCT (1/day/(ug*h/mL))") # Table 2 RSBQ row 'Slope for AVGAUCT on SLP' = -4.147E-05 (RSE 28.29%); Eq. 2 '-0.00004147 x AUC'
-    e_wt_slope_placebo <- -0.002369
+    cov_wt_slope_placebo <- -0.002369
     label("Change in the RSBQ slope per kg of baseline body weight above 26 kg, in points per day per kg (1/day/kg)") # Table 2 RSBQ row 'Slope of (WTKG - 26) on SLP' = -0.002369 (RSE 26.73%); Eq. 2
 
     # Table 2 reports the IIV as SDs of additive etas ('Magnitude of
@@ -74,7 +74,7 @@ Darwish_2024_trofinetide_rsbq <- function() {
     # take either sign.
     bl_i <- e0 + etae0
     slope_i <- slope_placebo + slope_drug * AUC_TROFINETIDE +
-      e_wt_slope_placebo * (WT - 26) + etaslope_placebo
+      cov_wt_slope_placebo * (WT - 26) + etaslope_placebo
 
     # t is days since the start of double-blind treatment (DAY_ij in Eq. 1).
     rsbq <- bl_i + slope_i * t

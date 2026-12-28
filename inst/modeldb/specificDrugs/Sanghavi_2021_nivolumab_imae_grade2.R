@@ -83,7 +83,7 @@ Sanghavi_2021_nivolumab_imae_grade2 <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (first line) is the paper's reference; the canonical 0 = second line or later carries the coefficient",
-      notes = "Table S6 row 'Line of therapy (> 1:1)', applied as e_line_2l_haz * (1 - LINE_1L); 2390 second-line-or-later vs 468 first-line patients (Figure 3). Adjuvant therapy after resection counts as first line (Table 1).",
+      notes = "Table S6 row 'Line of therapy (> 1:1)', applied as cov_line_2l_haz * (1 - LINE_1L); 2390 second-line-or-later vs 468 first-line patients (Figure 3). Adjuvant therapy after resection counts as first line (Table 1).",
       source_name = "Line of therapy"
     ),
     TUMTP_MEL_ADJUVANT = list(
@@ -174,20 +174,20 @@ Sanghavi_2021_nivolumab_imae_grade2 <- function() {
     # applied without a backward-elimination step. NO BASELINE HAZARD IS
     # ENCODED.
     # ==================================================================
-    e_log_cmax_haz <- 0.1651; label("Log hazard ratio per natural-log unit of nivolumab Cmax1 (unitless)") # Table S6, 'Log(Cmax1) (ug/mL)': 0.1651 (SE 0.06163), HR 1.179 (1.045-1.331)
-    e_wt_haz <- 0.00139; label("Log hazard ratio per kg of baseline body weight (1/kg)") # Table S6, 'Baseline body weight (kg)': 0.00139 (SE 0.001943), HR 1.001 (0.9976-1.005)
-    e_age_haz <- 0.004353; label("Log hazard ratio per year of age (1/year)") # Table S6, 'Age (years)': 0.004353 (SE 0.003126), HR 1.004 (0.9982-1.011)
-    e_sexf_haz <- 0.1862; label("Log hazard ratio for female versus male; log scale (unitless)") # Table S6, 'Sex (Female:Male)': 0.1862 (SE 0.08183), HR 1.205 (1.026-1.414)
-    e_ecog_ge1_haz <- 0.2823; label("Log hazard ratio for ECOG performance status >= 1 versus 0; log scale (unitless)") # Table S6, 'ECOG PS (> 0:0)': 0.2823 (SE 0.07758), HR 1.326 (1.139-1.544)
-    e_line_2l_haz <- -0.1628; label("Log hazard ratio for second-or-later line versus first line; log scale (unitless)") # Table S6, 'Line of therapy (> 1:1)': -0.1628 (SE 0.1697), HR 0.8497 (0.6093-1.185)
-    e_tumtp_mel_adjuvant_haz <- -0.1329; label("Log hazard ratio for adjuvant versus advanced melanoma; log scale (unitless)") # Table S6, 'Tumor type (adjuvant MEL:MEL)': -0.1329 (SE 0.1691), HR 0.8756 (0.6285-1.22)
-    e_tumtp_rcc_haz <- 0.2043; label("Log hazard ratio for renal cell carcinoma versus advanced melanoma; log scale (unitless)") # Table S6, 'Tumor type (RCC:MEL)': 0.2043 (SE 0.1313), HR 1.227 (0.9483-1.587)
-    e_tumtp_nsclc_nonsquam_haz <- -0.08151; label("Log hazard ratio for non-squamous NSCLC versus advanced melanoma; log scale (unitless)") # Table S6, 'Tumor type (NSQ NSCLC:MEL)': -0.08151 (SE 0.1552), HR 0.9217 (0.68-1.249)
-    e_tumtp_nsclc_squam_haz <- -0.113; label("Log hazard ratio for squamous NSCLC versus advanced melanoma; log scale (unitless)") # Table S6, 'Tumor type (SQ NSCLC:MEL)': -0.113 (SE 0.1646), HR 0.8932 (0.6468-1.233)
-    e_tumtp_bladder_haz <- 0.35; label("Log hazard ratio for urothelial carcinoma versus advanced melanoma; log scale (unitless)") # Table S6, 'Tumor type (UC:MEL)': 0.35 (SE 0.1502), HR 1.419 (1.057-1.905)
-    e_tumtp_hodgkin_classical_haz <- 0.5008; label("Log hazard ratio for classical Hodgkin lymphoma versus advanced melanoma; log scale (unitless)") # Table S6, 'Tumor type (cHL:MEL)': 0.5008 (SE 0.174), HR 1.65 (1.173-2.321)
-    e_tumtp_scchn_haz <- -0.3586; label("Log hazard ratio for SCCHN versus advanced melanoma; log scale (unitless)") # Table S6, 'Tumor type (SCCHN:MEL)': -0.3586 (SE 0.2215), HR 0.6987 (0.4526-1.078)
-    e_tumtp_other_haz <- 0.2443; label("Log hazard ratio for other tumour types versus advanced melanoma; log scale (unitless)") # Table S6, 'Tumor type (Other:MEL)': 0.2443 (SE 0.224), HR 1.277 (0.8231-1.98)
+    cov_log_cmax_haz <- 0.1651; label("Log hazard ratio per natural-log unit of nivolumab Cmax1 (unitless)") # Table S6, 'Log(Cmax1) (ug/mL)': 0.1651 (SE 0.06163), HR 1.179 (1.045-1.331)
+    cov_wt_haz <- 0.00139; label("Log hazard ratio per kg of baseline body weight (1/kg)") # Table S6, 'Baseline body weight (kg)': 0.00139 (SE 0.001943), HR 1.001 (0.9976-1.005)
+    cov_age_haz <- 0.004353; label("Log hazard ratio per year of age (1/year)") # Table S6, 'Age (years)': 0.004353 (SE 0.003126), HR 1.004 (0.9982-1.011)
+    cov_sexf_haz <- 0.1862; label("Log hazard ratio for female versus male; log scale (unitless)") # Table S6, 'Sex (Female:Male)': 0.1862 (SE 0.08183), HR 1.205 (1.026-1.414)
+    cov_ecog_ge1_haz <- 0.2823; label("Log hazard ratio for ECOG performance status >= 1 versus 0; log scale (unitless)") # Table S6, 'ECOG PS (> 0:0)': 0.2823 (SE 0.07758), HR 1.326 (1.139-1.544)
+    cov_line_2l_haz <- -0.1628; label("Log hazard ratio for second-or-later line versus first line; log scale (unitless)") # Table S6, 'Line of therapy (> 1:1)': -0.1628 (SE 0.1697), HR 0.8497 (0.6093-1.185)
+    cov_tumtp_mel_adjuvant_haz <- -0.1329; label("Log hazard ratio for adjuvant versus advanced melanoma; log scale (unitless)") # Table S6, 'Tumor type (adjuvant MEL:MEL)': -0.1329 (SE 0.1691), HR 0.8756 (0.6285-1.22)
+    cov_tumtp_rcc_haz <- 0.2043; label("Log hazard ratio for renal cell carcinoma versus advanced melanoma; log scale (unitless)") # Table S6, 'Tumor type (RCC:MEL)': 0.2043 (SE 0.1313), HR 1.227 (0.9483-1.587)
+    cov_tumtp_nsclc_nonsquam_haz <- -0.08151; label("Log hazard ratio for non-squamous NSCLC versus advanced melanoma; log scale (unitless)") # Table S6, 'Tumor type (NSQ NSCLC:MEL)': -0.08151 (SE 0.1552), HR 0.9217 (0.68-1.249)
+    cov_tumtp_nsclc_squam_haz <- -0.113; label("Log hazard ratio for squamous NSCLC versus advanced melanoma; log scale (unitless)") # Table S6, 'Tumor type (SQ NSCLC:MEL)': -0.113 (SE 0.1646), HR 0.8932 (0.6468-1.233)
+    cov_tumtp_bladder_haz <- 0.35; label("Log hazard ratio for urothelial carcinoma versus advanced melanoma; log scale (unitless)") # Table S6, 'Tumor type (UC:MEL)': 0.35 (SE 0.1502), HR 1.419 (1.057-1.905)
+    cov_tumtp_hodgkin_classical_haz <- 0.5008; label("Log hazard ratio for classical Hodgkin lymphoma versus advanced melanoma; log scale (unitless)") # Table S6, 'Tumor type (cHL:MEL)': 0.5008 (SE 0.174), HR 1.65 (1.173-2.321)
+    cov_tumtp_scchn_haz <- -0.3586; label("Log hazard ratio for SCCHN versus advanced melanoma; log scale (unitless)") # Table S6, 'Tumor type (SCCHN:MEL)': -0.3586 (SE 0.2215), HR 0.6987 (0.4526-1.078)
+    cov_tumtp_other_haz <- 0.2443; label("Log hazard ratio for other tumour types versus advanced melanoma; log scale (unitless)") # Table S6, 'Tumor type (Other:MEL)': 0.2443 (SE 0.224), HR 1.277 (0.8231-1.98)
   })
 
   model({
@@ -197,20 +197,20 @@ Sanghavi_2021_nivolumab_imae_grade2 <- function() {
     # Cmax1 = 58 ug/mL. The subject hazard is h(t) = h0(t) * hr, with h0
     # unspecified by the Cox fit.
     # ------------------------------------------------------------------
-    lhr <- e_log_cmax_haz * log(CMAX / 58) +
-      e_wt_haz * (WT - 80) +
-      e_age_haz * (AGE - 61) +
-      e_sexf_haz * SEXF +
-      e_ecog_ge1_haz * ECOG_GE1 +
-      e_line_2l_haz * (1 - LINE_1L) +
-      e_tumtp_mel_adjuvant_haz * TUMTP_MEL_ADJUVANT +
-      e_tumtp_rcc_haz * TUMTP_RCC +
-      e_tumtp_nsclc_nonsquam_haz * TUMTP_NSCLC_NONSQUAM +
-      e_tumtp_nsclc_squam_haz * TUMTP_NSCLC_SQUAM +
-      e_tumtp_bladder_haz * TUMTP_BLADDER +
-      e_tumtp_hodgkin_classical_haz * TUMTP_HODGKIN_CLASSICAL +
-      e_tumtp_scchn_haz * TUMTP_SCCHN +
-      e_tumtp_other_haz * TUMTP_OTHER
+    lhr <- cov_log_cmax_haz * log(CMAX / 58) +
+      cov_wt_haz * (WT - 80) +
+      cov_age_haz * (AGE - 61) +
+      cov_sexf_haz * SEXF +
+      cov_ecog_ge1_haz * ECOG_GE1 +
+      cov_line_2l_haz * (1 - LINE_1L) +
+      cov_tumtp_mel_adjuvant_haz * TUMTP_MEL_ADJUVANT +
+      cov_tumtp_rcc_haz * TUMTP_RCC +
+      cov_tumtp_nsclc_nonsquam_haz * TUMTP_NSCLC_NONSQUAM +
+      cov_tumtp_nsclc_squam_haz * TUMTP_NSCLC_SQUAM +
+      cov_tumtp_bladder_haz * TUMTP_BLADDER +
+      cov_tumtp_hodgkin_classical_haz * TUMTP_HODGKIN_CLASSICAL +
+      cov_tumtp_scchn_haz * TUMTP_SCCHN +
+      cov_tumtp_other_haz * TUMTP_OTHER
 
     hr <- exp(lhr)
   })

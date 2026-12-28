@@ -76,9 +76,9 @@ Hassan_2020_meropenem <- function() {
 
     # Body-weight exponents (Table 3). One exponent is shared by CL and Q,
     # another by V1 and V2 (Results 'PopPK model development and qualification').
-    e_wt_cl_q <- 1.20
+    cov_wt_cl_q <- 1.20
     label("Power exponent of WT/70 on CL and Q (unitless)") # Table 3: dCLdWT = 1.20 (SE 0.05)
-    e_wt_vc_vp <- 0.97
+    cov_wt_vc_vp <- 0.97
     label("Power exponent of WT/70 on V1 and V2 (unitless)") # Table 3: dVdWT = 0.97 (SE 0.03)
 
     # Postnatal-age maturation on CL and Q: PNA^gamma / (PNA^gamma + Age50),
@@ -89,9 +89,9 @@ Hassan_2020_meropenem <- function() {
     label("Hill coefficient of the postnatal-age maturation function (unitless)") # Table 3: gamma = 0.27 (SE 0.04)
 
     # Renal-function and gestational-age effects on CL (Table 3).
-    e_creat_cl <- -0.25
+    cov_creat_cl <- -0.25
     label("Power exponent of serum creatinine (mg/dL) on CL (unitless)") # Table 3: dCLdSCR = -0.25 (SE 0.03)
-    e_ga_cl <- 0.84
+    cov_ga_cl <- 0.84
     label("Power exponent of GA/40 on CL (unitless)") # Table 3: dCLdGA = 0.84 (SE 0.16)
 
     # IIV (Table 3 'Intersubject variability'; exponential model, Appendix S1
@@ -116,10 +116,10 @@ Hassan_2020_meropenem <- function() {
     # Age50 enters the denominator un-exponentiated.
     f_mat <- pnah / (pnah + pna50)
 
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q * f_mat * CREAT^e_creat_cl * (GA / 40)^e_ga_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    q <- exp(lq + etalq) * (WT / 70)^e_wt_cl_q * f_mat
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q * f_mat * CREAT^cov_creat_cl * (GA / 40)^cov_ga_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    q <- exp(lq + etalq) * (WT / 70)^cov_wt_cl_q * f_mat
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp
 
     kel <- cl / vc
     k12 <- q / vc

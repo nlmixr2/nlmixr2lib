@@ -113,11 +113,11 @@ Kunz_2025_NG004 <- function() {
 
     # ---- Body-weight allometric exponents (Kunz 2025 Table 2 covariate
     #      coefficients; Eq. 11 power model phi * (BW/2.5)^beta). All fixed.
-    e_wt_vc    <- fixed(1);      label("Allometric exponent of (BW/2.5) on V1 (unitless)")       # Kunz 2025 Table 2: betaV1_logtBW = 1 (Fixed, based on refs. 34,35)
-    e_wt_vp    <- fixed(1);      label("Allometric exponent of (BW/2.5) on V2 (unitless)")       # Kunz 2025 Table 2: betaV2_logtBW = 1 (Fixed, based on ref. 34)
-    e_wt_q     <- fixed(0.67);   label("Allometric exponent of (BW/2.5) on Q (unitless)")        # Kunz 2025 Table 2: betaQ_logtBW = 0.67 (Fixed, based on ref. 34)
-    e_wt_cl    <- fixed(0.8);    label("Allometric exponent of (BW/2.5) on Cl (unitless)")       # Kunz 2025 Table 2: betaCl_logtBW = 0.8 (Fixed, based on refs. 34,35)
-    e_wt_v_csf  <- fixed(0.475);  label("Allometric exponent of (BW/2.5) on V1csf (unitless)")    # Kunz 2025 Table 2: betaV1csf_logtBW = 0.475 (Fixed, based on ref. 36)
+    cov_wt_vc    <- fixed(1);      label("Allometric exponent of (BW/2.5) on V1 (unitless)")       # Kunz 2025 Table 2: betaV1_logtBW = 1 (Fixed, based on refs. 34,35)
+    cov_wt_vp    <- fixed(1);      label("Allometric exponent of (BW/2.5) on V2 (unitless)")       # Kunz 2025 Table 2: betaV2_logtBW = 1 (Fixed, based on ref. 34)
+    cov_wt_q     <- fixed(0.67);   label("Allometric exponent of (BW/2.5) on Q (unitless)")        # Kunz 2025 Table 2: betaQ_logtBW = 0.67 (Fixed, based on ref. 34)
+    cov_wt_cl    <- fixed(0.8);    label("Allometric exponent of (BW/2.5) on Cl (unitless)")       # Kunz 2025 Table 2: betaCl_logtBW = 0.8 (Fixed, based on refs. 34,35)
+    cov_wt_v_csf  <- fixed(0.475);  label("Allometric exponent of (BW/2.5) on V1csf (unitless)")    # Kunz 2025 Table 2: betaV1csf_logtBW = 0.475 (Fixed, based on ref. 36)
 
     # ---- IIV (Kunz 2025 Table 2 'Standard deviations'; Eq. 9 phi_i =
     #      phi_pop * exp(eta), eta ~ N(0, omega). Reported omega is the SD,
@@ -145,11 +145,11 @@ Kunz_2025_NG004 <- function() {
     k_central_csf <- exp(lk_central_csf + etalk_central_csf) / 24 # 1/d -> 1/h
     ktr           <- exp(lktr + etalktr)                          # 1/h
 
-    vc   <- exp(lvc)          * wt_ratio^e_wt_vc    # mL
-    vp   <- exp(lvp)          * wt_ratio^e_wt_vp    # mL
-    q    <- exp(lq) / 24      * wt_ratio^e_wt_q     # mL/d -> mL/h
-    cl   <- exp(lcl + etalcl) / 24 * wt_ratio^e_wt_cl # mL/d -> mL/h
-    v_csf <- exp(lv_csf)        * wt_ratio^e_wt_v_csf  # mL
+    vc   <- exp(lvc)          * wt_ratio^cov_wt_vc    # mL
+    vp   <- exp(lvp)          * wt_ratio^cov_wt_vp    # mL
+    q    <- exp(lq) / 24      * wt_ratio^cov_wt_q     # mL/d -> mL/h
+    cl   <- exp(lcl + etalcl) / 24 * wt_ratio^cov_wt_cl # mL/d -> mL/h
+    v_csf <- exp(lv_csf)        * wt_ratio^cov_wt_v_csf  # mL
 
     # Concentrations (ug/mL): amount [ug] / volume [mL].
     Ccsf <- csf     / v_csf

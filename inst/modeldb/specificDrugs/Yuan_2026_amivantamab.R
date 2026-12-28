@@ -45,7 +45,7 @@ Yuan_2026_amivantamab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (female; 60.6% of pooled CHRYSALIS + PAPILLON estimation dataset)",
-      notes = "Source NONMEM column SEX is coded 0 = male, 1 = female (identical orientation to canonical SEXF; confirmed in Supplement NONMEM $PK and R code comments). Female (SEXF = 1) is the reference category; male (SEXF = 0) applies multiplicative shifts (1 + e_sexf_cl * (1 - SEXF)) on CL (+23.6%) and (1 + e_sexf_vc * (1 - SEXF)) on Vc (+15.0%), matching NONMEM IF (SEX.EQ.0) SEXCL = 1 + THETA(9) and IF (SEX.EQ.0) SEXV1 = 1 + THETA(11).",
+      notes = "Source NONMEM column SEX is coded 0 = male, 1 = female (identical orientation to canonical SEXF; confirmed in Supplement NONMEM $PK and R code comments). Female (SEXF = 1) is the reference category; male (SEXF = 0) applies multiplicative shifts (1 + cov_sexf_cl * (1 - SEXF)) on CL (+23.6%) and (1 + cov_sexf_vc * (1 - SEXF)) on Vc (+15.0%), matching NONMEM IF (SEX.EQ.0) SEXCL = 1 + THETA(9) and IF (SEX.EQ.0) SEXV1 = 1 + THETA(11).",
       source_name = "SEX"
     ),
     AGE = list(
@@ -120,12 +120,12 @@ Yuan_2026_amivantamab <- function() {
     lkm   <- log(3.71);    label("Michaelis-Menten constant (ug/mL)")                               # Table S3: Km = 3.71 ug/mL (SE 1.61, RSE 43.3%)
 
     # Covariate effects. Final estimates from Yuan 2026 Table S3 and Supplement NONMEM $PK.
-    e_wt_cl    <- 0.531;   label("Power exponent of baseline body weight on CL (unitless)")         # Table S3: Weight on CL = 0.531 (SE 0.0577, RSE 10.9%)
-    e_wt_vc_vp <- 0.468;   label("Shared power exponent of baseline body weight on Vc and Vp (unitless)") # Table S3: Weight on V1 and V2 = 0.468 (SE 0.0467, RSE 9.98%)
-    e_sexf_cl  <- 0.236;   label("Fractional change in CL for male vs female reference (fraction)") # Table S3: Sex Male on CL = 0.236 (SE 0.0328, RSE 13.9%); applied to (1 - SEXF)
-    e_sexf_vc  <- 0.150;   label("Fractional change in Vc for male vs female reference (fraction)") # Table S3: Sex Male on V1 = 0.150 (SE 0.0261, RSE 17.4%); applied to (1 - SEXF)
-    e_age_cl   <- -0.241;  label("Power exponent of baseline age on CL (unitless)")                 # Table S3: Age on CL = -0.241 (SE 0.0555, RSE 23.0%)
-    e_alb_cl   <- -0.489;  label("Power exponent of baseline serum albumin on CL (unitless)")       # Table S3: Albumin on CL = -0.489 (SE 0.115, RSE 23.5%)
+    cov_wt_cl    <- 0.531;   label("Power exponent of baseline body weight on CL (unitless)")         # Table S3: Weight on CL = 0.531 (SE 0.0577, RSE 10.9%)
+    cov_wt_vc_vp <- 0.468;   label("Shared power exponent of baseline body weight on Vc and Vp (unitless)") # Table S3: Weight on V1 and V2 = 0.468 (SE 0.0467, RSE 9.98%)
+    cov_sexf_cl  <- 0.236;   label("Fractional change in CL for male vs female reference (fraction)") # Table S3: Sex Male on CL = 0.236 (SE 0.0328, RSE 13.9%); applied to (1 - SEXF)
+    cov_sexf_vc  <- 0.150;   label("Fractional change in Vc for male vs female reference (fraction)") # Table S3: Sex Male on V1 = 0.150 (SE 0.0261, RSE 17.4%); applied to (1 - SEXF)
+    cov_age_cl   <- -0.241;  label("Power exponent of baseline age on CL (unitless)")                 # Table S3: Age on CL = -0.241 (SE 0.0555, RSE 23.0%)
+    cov_alb_cl   <- -0.489;  label("Power exponent of baseline serum albumin on CL (unitless)")       # Table S3: Albumin on CL = -0.489 (SE 0.115, RSE 23.5%)
 
     # Inter-individual variability (diagonal OMEGA on CL, V1, V2; Vmax ETA fixed to 0 in NONMEM $OMEGA).
     # Table S3 reports log-normal variances and CV% = 100 * sqrt(exp(var) - 1).
@@ -141,12 +141,12 @@ Yuan_2026_amivantamab <- function() {
 
   model({
     # 1. Derived covariate terms (Supplement NONMEM $PK and Table S3 footnotes)
-    wt_cl    <- (WT / 60)^e_wt_cl
-    wt_vc_vp <- (WT / 60)^e_wt_vc_vp
-    age_cl   <- (AGE / 63)^e_age_cl
-    alb_cl   <- (ALB / 40)^e_alb_cl
-    sex_cl   <- 1 + e_sexf_cl * (1 - SEXF)
-    sex_vc   <- 1 + e_sexf_vc * (1 - SEXF)
+    wt_cl    <- (WT / 60)^cov_wt_cl
+    wt_vc_vp <- (WT / 60)^cov_wt_vc_vp
+    age_cl   <- (AGE / 63)^cov_age_cl
+    alb_cl   <- (ALB / 40)^cov_alb_cl
+    sex_cl   <- 1 + cov_sexf_cl * (1 - SEXF)
+    sex_vc   <- 1 + cov_sexf_vc * (1 - SEXF)
 
     # 2. Individual PK parameters
     cl   <- exp(lcl + etalcl) * wt_cl * sex_cl * age_cl * alb_cl

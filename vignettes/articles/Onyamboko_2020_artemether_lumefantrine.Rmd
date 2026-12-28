@@ -103,7 +103,7 @@ below.
 | `lvp_desbutlum` (L) | 32,500 | Table 7 Vp1/F |
 | `lq2_desbutlum` (L/h) | 4,340 | Table 7 Q2/F |
 | `lvp2_desbutlum` (L) | 12,800 | Table 7 Vp2/F |
-| `e_wt_cl`, `e_wt_vc` | 0.75, 1 fixed | Supplement PK methods; 57-kg reference from Table 7 footnote |
+| `cov_wt_cl`, `cov_wt_vc` | 0.75, 1 fixed | Supplement PK methods; 57-kg reference from Table 7 footnote |
 | `etalfdepot`, `etalmtt`, `etalvc` | 45.1%, 51.7%, 26.5% CV | Table 7 BSV column |
 | `etalcl_desbutlum`, `etalvc_desbutlum`, `etalq2_desbutlum`, `etalvp2_desbutlum` | 39.5%, 181%, 67.6%, 63.7% CV | Table 7 BSV column |
 | `propSd`, `propSd_desbutlum` | sqrt(0.159), sqrt(0.0398) | Table 7 'RUV' |
@@ -119,8 +119,8 @@ below.
 | `lvc` (Vc/F, L) | 1,350 | Table 9 |
 | `lcl_dihydroart` (L/h) | 363 | Table 9 DHA CL/F |
 | `lvc_dihydroart` (L) | 110 | Table 9 DHA Vc/F |
-| `e_ega_fdepot` (1/week) | -0.012 | Results text: 1.2% decrease in F per week of EGA |
-| `e_wt_cl`, `e_wt_vc` | 0.75, 1 fixed | Supplement PK methods |
+| `cov_ega_fdepot` (1/week) | -0.012 | Results text: 1.2% decrease in F per week of EGA |
+| `cov_wt_cl`, `cov_wt_vc` | 0.75, 1 fixed | Supplement PK methods |
 | `etaiov_fdepot_1..10` | 36.5% CV, per dose | Table 9 'IIV/IOV' column, F row |
 | `etaiov_mtt_1..10` | 67.3% CV, per dose | Table 9 'IIV/IOV' column, MTT row |
 | `etalcl`, `etalvc` | 20.5%, 17.5% CV | Table 9 'IIV/IOV' column |

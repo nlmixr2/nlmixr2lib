@@ -18,7 +18,7 @@ Bellanti_2014_deferiprone <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male)",
-      notes = "Final-model covariate on V/F: females show a ~17% lower apparent volume of distribution relative to males (Bellanti 2014 Table 1: V/F males = 78.4 L, V/F females = 65.3 L). Encoded as multiplicative effect e_sexf_vc on V_typical (reference category = male).",
+      notes = "Final-model covariate on V/F: females show a ~17% lower apparent volume of distribution relative to males (Bellanti 2014 Table 1: V/F males = 78.4 L, V/F females = 65.3 L). Encoded as multiplicative effect cov_sexf_vc on V_typical (reference category = male).",
       source_name = "Gender"
     )
   )
@@ -68,7 +68,7 @@ Bellanti_2014_deferiprone <- function() {
 
     # Sex effect on V/F: V_female / V_male - 1 = 65.3 / 78.4 - 1 = -0.16709
     # Encoded as multiplicative deviation from the male reference; reference category is male (SEXF = 0).
-    e_sexf_vc <- -0.16709
+    cov_sexf_vc <- -0.16709
     label("Sex effect on V/F: fractional change in V/F for females vs males; reference = male (unitless)")  # Bellanti 2014 Table 1, derived from V/F males = 78.4 L and V/F females = 65.3 L
 
     # IIV - block correlation between etalcl and etalvc; etalka separate.
@@ -96,7 +96,7 @@ Bellanti_2014_deferiprone <- function() {
   model({
     # Sex effect applied multiplicatively to V/F. Reference category is male (SEXF = 0),
     # so for males the sex term is 1 and V/F = exp(lvc + etalvc).
-    sex_vc <- 1 + e_sexf_vc * SEXF
+    sex_vc <- 1 + cov_sexf_vc * SEXF
 
     cl   <- exp(lcl + etalcl)
     vc   <- exp(lvc + etalvc) * sex_vc

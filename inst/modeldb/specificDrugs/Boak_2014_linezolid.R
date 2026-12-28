@@ -206,8 +206,8 @@ Boak_2014_linezolid <- function() {
 
     # Fixed allometric exponents (Boak 2014 Methods 'Covariate effect model';
     # reference 31 in Boak).
-    e_wt_cl     <- fixed(0.75) ; label("Allometric exponent on CL (unitless)")                                         # Boak 2014 Methods
-    e_wt_vc     <- fixed(1.00) ; label("Allometric exponent on V (unitless)")                                          # Boak 2014 Methods
+    cov_wt_cl     <- fixed(0.75) ; label("Allometric exponent on CL (unitless)")                                         # Boak 2014 Methods
+    cov_wt_vc     <- fixed(1.00) ; label("Allometric exponent on V (unitless)")                                          # Boak 2014 Methods
 
     # ---- PD (platelet-turnover) structural parameters (Boak 2014 Table 2) ----
     lrbase      <- log(252)    ; label("Steady-state platelet baseline Base_PL (10^9/L)")                                              # Boak 2014 Table 2 (Base_PL)
@@ -266,8 +266,8 @@ Boak_2014_linezolid <- function() {
     rf      <- gfr_65 / 120
 
     # ---- Allometric size factors (reference 65 kg) ----
-    fsize_cl <- (WT / 65)^e_wt_cl
-    fsize_vc <- (WT / 65)^e_wt_vc
+    fsize_cl <- (WT / 65)^cov_wt_cl
+    fsize_vc <- (WT / 65)^cov_wt_vc
 
     # ---- Individual PK parameters ----
     cl_nonrenal <- exp(lcl_nonrenal)

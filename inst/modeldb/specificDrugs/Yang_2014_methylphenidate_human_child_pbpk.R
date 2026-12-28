@@ -257,13 +257,13 @@ Yang_2014_methylphenidate_human_child_pbpk <- function() {
     b_liver_m <- fixed(-65.624); label("Pediatric male liver volume age^2 coefficient (mL/year^2)") # Text S3 b_Liver_M = -65.624
     c_liver_m <- fixed(7.9052); label("Pediatric male liver volume age^3 coefficient (mL/year^3)") # Text S3 c_Liver_M = 7.9052
     d_liver_m <- fixed(-0.3975); label("Pediatric male liver volume age^4 coefficient (mL/year^4)") # Text S3 d_Liver_M = -0.3975
-    e_liver_m <- fixed(0.0072); label("Pediatric male liver volume age^5 coefficient (mL/year^5)") # Text S3 e_Liver_M = 0.0072
+    cov_liver_m <- fixed(0.0072); label("Pediatric male liver volume age^5 coefficient (mL/year^5)") # Text S3 e_Liver_M = 0.0072
     y0_liver_f <- fixed(139.65); label("Pediatric female liver volume intercept (mL)") # Text S3 y0_Liver_F = 139.65
     a_liver_f <- fixed(251.9); label("Pediatric female liver volume age^1 coefficient (mL/year)") # Text S3 a_Liver_F = 251.9
     b_liver_f <- fixed(-59.539); label("Pediatric female liver volume age^2 coefficient (mL/year^2)") # Text S3 b_Liver_F = -59.539
     c_liver_f <- fixed(7.0134); label("Pediatric female liver volume age^3 coefficient (mL/year^3)") # Text S3 c_Liver_F = 7.0134
     d_liver_f <- fixed(-0.3396); label("Pediatric female liver volume age^4 coefficient (mL/year^4)") # Text S3 d_Liver_F = -0.3396
-    e_liver_f <- fixed(0.0057); label("Pediatric female liver volume age^5 coefficient (mL/year^5)") # Text S3 e_Liver_F = 0.0057
+    cov_liver_f <- fixed(0.0057); label("Pediatric female liver volume age^5 coefficient (mL/year^5)") # Text S3 e_Liver_F = 0.0057
 
     y0_heart_m <- fixed(20.364); label("Pediatric male heart volume intercept (mL)") # Text S3 y0_Heart_M = 20.364
     a_heart_m <- fixed(32.213); label("Pediatric male heart volume age^1 coefficient (mL/year)") # Text S3 a_Heart_M = 32.213
@@ -275,7 +275,7 @@ Yang_2014_methylphenidate_human_child_pbpk <- function() {
     b_heart_f <- fixed(-5.5116); label("Pediatric female heart volume age^2 coefficient (mL/year^2)") # Text S3 b_Heart_F = -5.5116
     c_heart_f <- fixed(0.6539); label("Pediatric female heart volume age^3 coefficient (mL/year^3)") # Text S3 c_Heart_F = 0.6539
     d_heart_f <- fixed(-0.0297679); label("Pediatric female heart volume age^4 coefficient (mL/year^4)") # Text S3 d_Heart_F = -2.97679E-2
-    e_heart_f <- fixed(0.0004246); label("Pediatric female heart volume age^5 coefficient (mL/year^5)") # Text S3 e_Heart_F = 4.246E-4
+    cov_heart_f <- fixed(0.0004246); label("Pediatric female heart volume age^5 coefficient (mL/year^5)") # Text S3 e_Heart_F = 4.246E-4
 
     a_brain_m <- fixed(10000); label("Pediatric male brain volume rational scale (mL)") # Text S3 a_Brain_M = 10000
     b_brain_m <- fixed(0.213); label("Pediatric male brain volume numerator offset (year)") # Text S3 b_Brain_M = 0.213
@@ -350,15 +350,15 @@ Yang_2014_methylphenidate_human_child_pbpk <- function() {
     qbrain <- qbrain_m * (1 - SEXF) + qbrain_f * SEXF
 
     vliver_m <- (y0_liver_m + a_liver_m * AGE + b_liver_m * AGE^2 + c_liver_m * AGE^3 +
-      d_liver_m * AGE^4 + e_liver_m * AGE^5) * 0.001
+      d_liver_m * AGE^4 + cov_liver_m * AGE^5) * 0.001
     vliver_f <- (y0_liver_f + a_liver_f * AGE + b_liver_f * AGE^2 + c_liver_f * AGE^3 +
-      d_liver_f * AGE^4 + e_liver_f * AGE^5) * 0.001
+      d_liver_f * AGE^4 + cov_liver_f * AGE^5) * 0.001
     vliver <- vliver_m * (1 - SEXF) + vliver_f * SEXF
 
     vheart_m <- (y0_heart_m + a_heart_m * AGE + b_heart_m * AGE^2 + c_heart_m * AGE^3 +
       d_heart_m * AGE^4) * 0.001
     vheart_f <- (y0_heart_f + a_heart_f * AGE + b_heart_f * AGE^2 + c_heart_f * AGE^3 +
-      d_heart_f * AGE^4 + e_heart_f * AGE^5) * 0.001
+      d_heart_f * AGE^4 + cov_heart_f * AGE^5) * 0.001
     vheart <- vheart_m * (1 - SEXF) + vheart_f * SEXF
 
     vbrain_m <- a_brain_m * ((AGE + b_brain_m) / (c_brain_m + d_brain_m * AGE)) * 0.001

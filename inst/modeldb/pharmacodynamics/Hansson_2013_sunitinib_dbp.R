@@ -82,7 +82,7 @@ Hansson_2013_sunitinib_dbp <- function() {
 
     # Multiplicative shift for placebo subjects: dBP0_placebo / dBP0 = 77.6 / 71.8 = 1.0808.
     # Encoded as an exponential effect on log(dBP0): log(77.6/71.8) = 0.0777.
-    e_placebo_dbp0 <- log(77.6 / 71.8); label("Multiplicative shift on log(dBP0) for placebo-arm subjects yielding dBP0_placebo = 77.6 mmHg; Hansson 2013 Table 2 row 'dBP0 placebo' (unitless)") # Table 2 dBP0 placebo = 77.6 mmHg (RSE 1.6%)
+    cov_placebo_dbp0 <- log(77.6 / 71.8); label("Multiplicative shift on log(dBP0) for placebo-arm subjects yielding dBP0_placebo = 77.6 mmHg; Hansson 2013 Table 2 row 'dBP0 placebo' (unitless)") # Table 2 dBP0 placebo = 77.6 mmHg (RSE 1.6%)
 
     # Mean residence time (= 1 / kout) in hours.
     lmrt           <- log(361);  label("Mean residence time MRT = 1/kout for dBP; Hansson 2013 Table 2 row 'MRT (= 1/kout)' (h)") # Table 2 MRT = 361 h (RSE 17%)
@@ -123,7 +123,7 @@ Hansson_2013_sunitinib_dbp <- function() {
     # the placebo dBP0 as a separately fitted typical value because placebo
     # patients had higher baseline dBP. PLACEBO = 1 -> dBP0 = 77.6;
     # PLACEBO = 0 -> dBP0 = 71.8.
-    dbp0      <- exp(ldbp0 + e_placebo_dbp0 * PLACEBO + etaldbp0)
+    dbp0      <- exp(ldbp0 + cov_placebo_dbp0 * PLACEBO + etaldbp0)
     mrt       <- exp(lmrt + etalmrt)
     dbp_slope <- exp(ldbp_slope + etaldbp_slope)
 

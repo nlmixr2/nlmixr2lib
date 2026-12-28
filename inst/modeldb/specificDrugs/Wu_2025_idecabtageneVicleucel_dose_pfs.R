@@ -163,40 +163,40 @@ Wu_2025_idecabtageneVicleucel_dose_pfs <- function() {
   ini({
     # Wu 2025 Table S13, 'Parameter Estimates of PFS Dose-Response Model'
     # (log hazard ratios).
-    e_dose_idecel_haz <- -0.003; label("Log hazard ratio per 10^6 CAR+ T cells of actual dose (1/(10^6 cells))") # Table S13 'Actual dose (x10^6 cells)' -0.003 (SE 0.002)
-    e_wt_haz <- 0.008; label("Log hazard ratio per kg of body weight (1/kg)") # Table S13 'Baseline Body Weight (kg)' 0.008 (SE 0.006)
-    e_sbcma_haz <- 0.183; label("Log hazard ratio per doubling of baseline soluble BCMA (unitless)") # Table S13 'Log2(Baseline Soluble BCMA)' 0.183 (SE 0.072)
-    e_sexm_haz <- -0.088; label("Log hazard ratio for male vs female sex (unitless)") # Table S13 'Sex (Male vs Female)' -0.088 (SE 0.225)
-    e_line_4l_haz <- 0.135; label("Log hazard ratio for 3 vs 2 prior MM regimens (unitless)") # Table S13 'No. of prior MM Regimens (3 vs 2)' 0.135 (SE 0.226)
-    e_line_5l_haz <- 0.161; label("Log hazard ratio for 4 vs 2 prior MM regimens (unitless)") # Table S13 'No. of prior MM Regimens (4 vs 2)' 0.161 (SE 0.242)
-    e_form_idecel_b_haz <- -0.466; label("Log hazard ratio for Formulation B vs A (unitless)") # Table S13 'Product Attributes (Formulation B vs A)' -0.466 (SE 0.273)
-    e_ada_pos_haz <- -0.879; label("Log hazard ratio for post-infusion ADA positivity (unitless)") # Table S13 'Post-infusion ADA Positive (Yes vs No)' -0.879 (SE 0.204)
-    e_refractory_triple_class_haz <- 0.414; label("Log hazard ratio for triple-class refractory disease (unitless)") # Table S13 'Prior Triple Refractory (Yes vs No)' 0.414 (SE 0.217)
-    e_emd_haz <- 0.527; label("Log hazard ratio for baseline extramedullary plasmacytoma (unitless)") # Table S13 'Baseline Extramedullary Plasmacytoma (Yes vs No)' 0.527 (SE 0.204)
-    e_ferritin_bl_haz <- 0.088; label("Log hazard ratio per doubling of baseline ferritin (unitless)") # Table S13 'Log2(Baseline Ferritin)' 0.088 (SE 0.06)
-    e_last_prior_corticosteroid_haz <- 0.385; label("Log hazard ratio for a corticosteroid in the last prior regimen (unitless)") # Table S13 'Last Prior Med: Steroids (Yes vs No)' 0.385 (SE 0.443)
+    cov_dose_idecel_haz <- -0.003; label("Log hazard ratio per 10^6 CAR+ T cells of actual dose (1/(10^6 cells))") # Table S13 'Actual dose (x10^6 cells)' -0.003 (SE 0.002)
+    cov_wt_haz <- 0.008; label("Log hazard ratio per kg of body weight (1/kg)") # Table S13 'Baseline Body Weight (kg)' 0.008 (SE 0.006)
+    cov_sbcma_haz <- 0.183; label("Log hazard ratio per doubling of baseline soluble BCMA (unitless)") # Table S13 'Log2(Baseline Soluble BCMA)' 0.183 (SE 0.072)
+    cov_sexm_haz <- -0.088; label("Log hazard ratio for male vs female sex (unitless)") # Table S13 'Sex (Male vs Female)' -0.088 (SE 0.225)
+    cov_line_4l_haz <- 0.135; label("Log hazard ratio for 3 vs 2 prior MM regimens (unitless)") # Table S13 'No. of prior MM Regimens (3 vs 2)' 0.135 (SE 0.226)
+    cov_line_5l_haz <- 0.161; label("Log hazard ratio for 4 vs 2 prior MM regimens (unitless)") # Table S13 'No. of prior MM Regimens (4 vs 2)' 0.161 (SE 0.242)
+    cov_form_idecel_b_haz <- -0.466; label("Log hazard ratio for Formulation B vs A (unitless)") # Table S13 'Product Attributes (Formulation B vs A)' -0.466 (SE 0.273)
+    cov_ada_pos_haz <- -0.879; label("Log hazard ratio for post-infusion ADA positivity (unitless)") # Table S13 'Post-infusion ADA Positive (Yes vs No)' -0.879 (SE 0.204)
+    cov_refractory_triple_class_haz <- 0.414; label("Log hazard ratio for triple-class refractory disease (unitless)") # Table S13 'Prior Triple Refractory (Yes vs No)' 0.414 (SE 0.217)
+    cov_emd_haz <- 0.527; label("Log hazard ratio for baseline extramedullary plasmacytoma (unitless)") # Table S13 'Baseline Extramedullary Plasmacytoma (Yes vs No)' 0.527 (SE 0.204)
+    cov_ferritin_bl_haz <- 0.088; label("Log hazard ratio per doubling of baseline ferritin (unitless)") # Table S13 'Log2(Baseline Ferritin)' 0.088 (SE 0.06)
+    cov_last_prior_corticosteroid_haz <- 0.385; label("Log hazard ratio for a corticosteroid in the last prior regimen (unitless)") # Table S13 'Last Prior Med: Steroids (Yes vs No)' 0.385 (SE 0.443)
     # Table S13 prints this row as 'Baseline TNF-alpha (pg/mL)' with no
     # transform. Per pg/mL it would give a hazard ratio of exp(0.406 * 151)
     # = 4e26 across the observed 8.8-160 pg/mL range, so it is read as
     # log2, the transform of the same covariate in Table S7 (0.33 per
     # doubling) and of every other continuous biomarker in Table S13.
-    e_tnfa_haz <- 0.406; label("Log hazard ratio per doubling of baseline TNF-alpha (unitless)") # Table S13 'Baseline TNF-alpha (pg/mL)' 0.406 (SE 0.143); log2 scale assumed
+    cov_tnfa_haz <- 0.406; label("Log hazard ratio per doubling of baseline TNF-alpha (unitless)") # Table S13 'Baseline TNF-alpha (pg/mL)' 0.406 (SE 0.143); log2 scale assumed
   })
 
   model({
-    lhr <- e_dose_idecel_haz * (DOSE_IDECEL_MCELLS - 450) +
-      e_wt_haz * (WT - 75) +
-      e_sbcma_haz * log2(SBCMA / 144.5) +
-      e_sexm_haz * (1 - SEXF) +
-      e_line_4l_haz * LINE_4L +
-      e_line_5l_haz * LINE_5L +
-      e_form_idecel_b_haz * FORM_IDECEL_B +
-      e_ada_pos_haz * ADA_POS +
-      e_refractory_triple_class_haz * REFRACTORY_TRIPLE_CLASS +
-      e_emd_haz * DIS_EMD +
-      e_ferritin_bl_haz * log2(FERRITIN_BL / 163) +
-      e_last_prior_corticosteroid_haz * LAST_PRIOR_CORTICOSTEROID +
-      e_tnfa_haz * log2(TNFA / 27)
+    lhr <- cov_dose_idecel_haz * (DOSE_IDECEL_MCELLS - 450) +
+      cov_wt_haz * (WT - 75) +
+      cov_sbcma_haz * log2(SBCMA / 144.5) +
+      cov_sexm_haz * (1 - SEXF) +
+      cov_line_4l_haz * LINE_4L +
+      cov_line_5l_haz * LINE_5L +
+      cov_form_idecel_b_haz * FORM_IDECEL_B +
+      cov_ada_pos_haz * ADA_POS +
+      cov_refractory_triple_class_haz * REFRACTORY_TRIPLE_CLASS +
+      cov_emd_haz * DIS_EMD +
+      cov_ferritin_bl_haz * log2(FERRITIN_BL / 163) +
+      cov_last_prior_corticosteroid_haz * LAST_PRIOR_CORTICOSTEROID +
+      cov_tnfa_haz * log2(TNFA / 27)
 
     hr <- exp(lhr)
   })

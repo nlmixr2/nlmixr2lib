@@ -9,7 +9,7 @@ description: 'Administered single oral dose of the Plasmodium eEF2 inhibitor cab
   in the usual sense -- the amount already appears on the dose record via `amt` --
   but it is required as a data column because the model uses it as the regressor in
   an empirical power effect of dose on the apparent central volume, `V2/F = 2363 *
-  (WT/70)^1 * DOSE_CABAMIQUINE_MG^e_dose_vc` with `e_dose_vc = -0.50` (Courlet 2023
+  (WT/70)^1 * DOSE_CABAMIQUINE_MG^cov_dose_vc` with `cov_dose_vc = -0.50` (Courlet 2023
   Supplementary Material 1). The authors introduced the term to describe greater-than-dose-proportional
   exposure that they could not explain mechanistically: "it was ultimately necessary
   to include an empirical covariate effect of dose on V2/F in the model". Units: free
@@ -23,7 +23,7 @@ source_aliases:
 example_models:
 - Courlet_2023_cabamiquine_pk.R
 - Courlet_2023_cabamiquine.R
-notes: 'Reference: enters as an **uncentred** power term, `DOSE_CABAMIQUINE_MG^e_dose_vc`,
+notes: 'Reference: enters as an **uncentred** power term, `DOSE_CABAMIQUINE_MG^cov_dose_vc`,
   i.e. an implicit reference dose of 1 mg. Courlet 2023 never reports a centering
   dose for the term; the uncentred reading is the only one compatible with the reported
   146-193 h terminal half-life, because centering on a typical study dose would leave

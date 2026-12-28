@@ -49,7 +49,7 @@ Bienczak_2016_nevirapine <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (any non-IM phenotype: EM, SM, or USM; EM is the structural reference when CYP2B6_IM = CYP2B6_SM = CYP2B6_USM = 0)",
-      notes = "First of three sibling binary indicators (CYP2B6_IM / CYP2B6_SM / CYP2B6_USM) encoding the four-level EM / IM / SM / USM CYP2B6 metabolizer phenotype defined by the combined 516G>T (rs3745274) | 983T>C (rs28399499) SNP vector (Bienczak 2016 Methods 'Covariate effects' paragraph 2 phenotype-assignment list). Multiplicative log-additive effect on CLint: -17% relative to EM (Table 3 absolute typical values 3.27 L/h EM vs 2.72 L/h IM; the encoded log-effect coefficient e_cyp2b6_im_cl = log(2.72/3.27) = -0.184). Cohort prevalence 44.6% IM (Bienczak 2016 Table 2; 141 of 319 genotyped CHAPAS-3 children).",
+      notes = "First of three sibling binary indicators (CYP2B6_IM / CYP2B6_SM / CYP2B6_USM) encoding the four-level EM / IM / SM / USM CYP2B6 metabolizer phenotype defined by the combined 516G>T (rs3745274) | 983T>C (rs28399499) SNP vector (Bienczak 2016 Methods 'Covariate effects' paragraph 2 phenotype-assignment list). Multiplicative log-additive effect on CLint: -17% relative to EM (Table 3 absolute typical values 3.27 L/h EM vs 2.72 L/h IM; the encoded log-effect coefficient cov_cyp2b6_im_cl = log(2.72/3.27) = -0.184). Cohort prevalence 44.6% IM (Bienczak 2016 Table 2; 141 of 319 genotyped CHAPAS-3 children).",
       source_name = "metabolizer status (IM)"
     ),
     CYP2B6_SM = list(
@@ -57,7 +57,7 @@ Bienczak_2016_nevirapine <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (any non-SM phenotype: EM, IM, or USM; EM is the structural reference when CYP2B6_IM = CYP2B6_SM = CYP2B6_USM = 0)",
-      notes = "Second of three sibling binary indicators (CYP2B6_IM / CYP2B6_SM / CYP2B6_USM) encoding the four-level EM / IM / SM / USM CYP2B6 metabolizer phenotype. Multiplicative log-additive effect on CLint: -50% relative to EM (Table 3 absolute typical values 3.27 L/h EM vs 1.65 L/h SM; the encoded log-effect coefficient e_cyp2b6_sm_cl = log(1.65/3.27) = -0.684). Cohort prevalence 21.7% SM (Bienczak 2016 Table 2; 70 of 319 genotyped CHAPAS-3 children).",
+      notes = "Second of three sibling binary indicators (CYP2B6_IM / CYP2B6_SM / CYP2B6_USM) encoding the four-level EM / IM / SM / USM CYP2B6 metabolizer phenotype. Multiplicative log-additive effect on CLint: -50% relative to EM (Table 3 absolute typical values 3.27 L/h EM vs 1.65 L/h SM; the encoded log-effect coefficient cov_cyp2b6_sm_cl = log(1.65/3.27) = -0.684). Cohort prevalence 21.7% SM (Bienczak 2016 Table 2; 70 of 319 genotyped CHAPAS-3 children).",
       source_name = "metabolizer status (SM)"
     ),
     CYP2B6_USM = list(
@@ -65,7 +65,7 @@ Bienczak_2016_nevirapine <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (any non-USM phenotype: EM, IM, or SM; EM is the structural reference when CYP2B6_IM = CYP2B6_SM = CYP2B6_USM = 0)",
-      notes = "Third of three sibling binary indicators (CYP2B6_IM / CYP2B6_SM / CYP2B6_USM) encoding the four-level EM / IM / SM / USM CYP2B6 metabolizer phenotype. Multiplicative log-additive effect on CLint: -68% relative to EM (Table 3 absolute typical values 3.27 L/h EM vs 1.04 L/h USM; the encoded log-effect coefficient e_cyp2b6_usm_cl = log(1.04/3.27) = -1.146). Cohort prevalence 0.6% USM (Bienczak 2016 Table 2; 2 of 319 genotyped CHAPAS-3 children). Bienczak 2016 is the first study to quantify the 983CC homozygote (USM) effect on nevirapine clearance; the 983T>C loss-of-function allele is essentially absent from European-ancestry populations and reaches appreciable frequency only in sub-Saharan African cohorts.",
+      notes = "Third of three sibling binary indicators (CYP2B6_IM / CYP2B6_SM / CYP2B6_USM) encoding the four-level EM / IM / SM / USM CYP2B6 metabolizer phenotype. Multiplicative log-additive effect on CLint: -68% relative to EM (Table 3 absolute typical values 3.27 L/h EM vs 1.04 L/h USM; the encoded log-effect coefficient cov_cyp2b6_usm_cl = log(1.04/3.27) = -1.146). Cohort prevalence 0.6% USM (Bienczak 2016 Table 2; 2 of 319 genotyped CHAPAS-3 children). Bienczak 2016 is the first study to quantify the 983CC homozygote (USM) effect on nevirapine clearance; the 983T>C loss-of-function allele is essentially absent from European-ancestry populations and reaches appreciable frequency only in sub-Saharan African cohorts.",
       source_name = "metabolizer status (USM)"
     )
   )
@@ -135,8 +135,8 @@ Bienczak_2016_nevirapine <- function() {
     # stage (before covariate testing), as suggested by Anderson and Holford,
     # and applied to all clearance and volume parameters.'
     # =========================================================================
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on intrinsic clearance CLint and hepatic plasma flow QH with body weight (unitless)") # Bienczak 2016 Methods 'Covariate effects' paragraph 1 (carried from Anderson and Holford 2008, ref 43)
-    e_wt_vc  <- fixed(1.0);  label("Allometric exponent on central volume Vc and liver volume VH with body weight (unitless)")                # Bienczak 2016 Methods 'Covariate effects' paragraph 1 (carried from Anderson and Holford 2008, ref 43)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on intrinsic clearance CLint and hepatic plasma flow QH with body weight (unitless)") # Bienczak 2016 Methods 'Covariate effects' paragraph 1 (carried from Anderson and Holford 2008, ref 43)
+    cov_wt_vc  <- fixed(1.0);  label("Allometric exponent on central volume Vc and liver volume VH with body weight (unitless)")                # Bienczak 2016 Methods 'Covariate effects' paragraph 1 (carried from Anderson and Holford 2008, ref 43)
 
     # =========================================================================
     # FpreH parameters (Bienczak 2016 Results 'Population pharmacokinetics'
@@ -181,9 +181,9 @@ Bienczak_2016_nevirapine <- function() {
     # (paper's reported '17% lower' for IM relative to EM, since
     # 1 - exp(-0.184) = 0.168 ~ 17%).
     # =========================================================================
-    e_cyp2b6_im_cl  <- -0.184;  label("Log-additive effect of CYP2B6 IM phenotype on CLint (unitless)")  # Bienczak 2016 Table 3 / Results 'Population pharmacokinetics' paragraph 3: IM = 17% lower than EM; log(2.72/3.27) = -0.184
-    e_cyp2b6_sm_cl  <- -0.684;  label("Log-additive effect of CYP2B6 SM phenotype on CLint (unitless)")  # Bienczak 2016 Table 3 / Results 'Population pharmacokinetics' paragraph 3: SM = 50% lower than EM; log(1.65/3.27) = -0.684
-    e_cyp2b6_usm_cl <- -1.146;  label("Log-additive effect of CYP2B6 USM phenotype on CLint (unitless)") # Bienczak 2016 Table 3 / Results 'Population pharmacokinetics' paragraph 3: USM = 68% lower than EM; log(1.04/3.27) = -1.146
+    cov_cyp2b6_im_cl  <- -0.184;  label("Log-additive effect of CYP2B6 IM phenotype on CLint (unitless)")  # Bienczak 2016 Table 3 / Results 'Population pharmacokinetics' paragraph 3: IM = 17% lower than EM; log(2.72/3.27) = -0.184
+    cov_cyp2b6_sm_cl  <- -0.684;  label("Log-additive effect of CYP2B6 SM phenotype on CLint (unitless)")  # Bienczak 2016 Table 3 / Results 'Population pharmacokinetics' paragraph 3: SM = 50% lower than EM; log(1.65/3.27) = -0.684
+    cov_cyp2b6_usm_cl <- -1.146;  label("Log-additive effect of CYP2B6 USM phenotype on CLint (unitless)") # Bienczak 2016 Table 3 / Results 'Population pharmacokinetics' paragraph 3: USM = 68% lower than EM; log(1.04/3.27) = -1.146
 
     # =========================================================================
     # Inter-individual variability (Bienczak 2016 Table 3 'Variability (%)'
@@ -228,9 +228,9 @@ Bienczak_2016_nevirapine <- function() {
 
     # CYP2B6 metabolizer effect on CLint (log-additive composition; EM is the
     # reference when all three indicators are 0).
-    cl_meta <- exp(e_cyp2b6_im_cl  * CYP2B6_IM  +
-                   e_cyp2b6_sm_cl  * CYP2B6_SM  +
-                   e_cyp2b6_usm_cl * CYP2B6_USM)
+    cl_meta <- exp(cov_cyp2b6_im_cl  * CYP2B6_IM  +
+                   cov_cyp2b6_sm_cl  * CYP2B6_SM  +
+                   cov_cyp2b6_usm_cl * CYP2B6_USM)
 
     # Diurnal cosine on CLint. t is in hours from midnight (simulation
     # convention: anchor t = 0 to clock midnight 00:00); modulo 24, the
@@ -242,18 +242,18 @@ Bienczak_2016_nevirapine <- function() {
     # weight (reference 14.5 kg), modulated by metabolizer phenotype and the
     # diurnal cosine, with BSV on the log scale.
     clint <- exp(lcl_em + etalcl_em) *
-             (WT / 14.5)^e_wt_cl *
+             (WT / 14.5)^cov_wt_cl *
              cl_meta *
              diurnal_cl
 
     # Central volume of distribution: allometric on body weight, no IIV
     # reported in Bienczak 2016 Table 3.
-    vc <- exp(lvc) * (WT / 14.5)^e_wt_vc
+    vc <- exp(lvc) * (WT / 14.5)^cov_wt_vc
 
     # Physiological constants (allometrically scaled from the 70-kg adult
     # reference of the well-stirred liver model).
-    qh <- exp(lq_liver_70) * (WT / 70)^e_wt_cl
-    vh <- exp(lv_liver_70) * (WT / 70)^e_wt_vc  # reported for transparency; not used in the algebraic well-stirred extraction below
+    qh <- exp(lq_liver_70) * (WT / 70)^cov_wt_cl
+    vh <- exp(lv_liver_70) * (WT / 70)^cov_wt_vc  # reported for transparency; not used in the algebraic well-stirred extraction below
 
     # Pre-hepatic bioavailability: older-child reference * age-driven
     # maturation, with BSV on the log scale (paper estimates an IIV term on

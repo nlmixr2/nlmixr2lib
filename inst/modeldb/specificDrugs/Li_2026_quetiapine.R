@@ -130,8 +130,8 @@ Li_2026_quetiapine <- function() {
 
     # Covariate effects on CL/F -- Equation 5:
     #   CL/F = 107 * (AGE/20.5)^-0.252 * (1 + Sertraline * 0.412)
-    e_age_cl <- -0.252; label("Power exponent of AGE/20.5 on CL/F (unitless)") # Table 2: theta_CL-Age = -0.252 (RSE 30%; bootstrap median -0.256 [-0.407, -0.106])
-    e_sertraline_cl <- 0.412; label("Proportional change in CL/F with concomitant sertraline (fraction)") # Table 2: theta_CL-Sertraline = 0.412 (RSE 64%; bootstrap median 0.274 [0.024, 0.491])
+    cov_age_cl <- -0.252; label("Power exponent of AGE/20.5 on CL/F (unitless)") # Table 2: theta_CL-Age = -0.252 (RSE 30%; bootstrap median -0.256 [-0.407, -0.106])
+    cov_sertraline_cl <- 0.412; label("Proportional change in CL/F with concomitant sertraline (fraction)") # Table 2: theta_CL-Sertraline = 0.412 (RSE 64%; bootstrap median 0.274 [0.024, 0.491])
 
     # Between-subject variability. Methods Equation (1): P_i = P_pop * exp(eta_i),
     # eta with variance omega^2. Table 2 reports the IIV as a percentage (CV%);
@@ -150,7 +150,7 @@ Li_2026_quetiapine <- function() {
   model({
     # 1. Individual parameters. Results Equations (5)-(7).
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (AGE / 20.5)^e_age_cl * (1 + e_sertraline_cl * CONMED_SERTRALINE)
+    cl <- exp(lcl + etalcl) * (AGE / 20.5)^cov_age_cl * (1 + cov_sertraline_cl * CONMED_SERTRALINE)
     vc <- exp(lvc + etalvc)
 
     # 2. Micro-constant

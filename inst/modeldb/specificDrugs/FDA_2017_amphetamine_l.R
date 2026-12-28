@@ -128,10 +128,10 @@ FDA_2017_amphetamine_l <- function() {
     logitfrel <- qlogis(0.450); label("Fraction of the dose entering depot, F1; depot2 receives 1 - F1 = F3 (unitless)") # Table 4.3.3 'F1(theta7)' = 0.450 (95% CI 0.395, 0.505); 'F3' = 0.550 = 1 - F1
 
     # Covariate effects: Table 4.3.3.
-    e_wt_cl <- fixed(0.75); label("Allometric body-weight exponent on CL/F (unitless)") # Table 4.3.3 'CL/F(theta1) (WT/70)^0.75', no estimate or CI (fixed)
-    e_wt_vc <- fixed(1); label("Allometric body-weight exponent on V/F (unitless)") # Table 4.3.3 'V/F(theta2) (WT/70)^1', no estimate or CI (fixed)
-    e_sexf_cl <- 1.01; label("Multiplier on CL/F in females (unitless)") # Table 4.3.3 'CLeff_FEMALE(theta10)' = 1.01 (95% CI 0.903, 1.13)
-    e_sexf_vc <- 0.939; label("Multiplier on V/F in females (unitless)") # Table 4.3.3 'Veff_FEMALE(theta11)' = 0.939 (95% CI 0.873, 1.01)
+    cov_wt_cl <- fixed(0.75); label("Allometric body-weight exponent on CL/F (unitless)") # Table 4.3.3 'CL/F(theta1) (WT/70)^0.75', no estimate or CI (fixed)
+    cov_wt_vc <- fixed(1); label("Allometric body-weight exponent on V/F (unitless)") # Table 4.3.3 'V/F(theta2) (WT/70)^1', no estimate or CI (fixed)
+    cov_sexf_cl <- 1.01; label("Multiplier on CL/F in females (unitless)") # Table 4.3.3 'CLeff_FEMALE(theta10)' = 1.01 (95% CI 0.903, 1.13)
+    cov_sexf_vc <- 0.939; label("Multiplier on V/F in females (unitless)") # Table 4.3.3 'Veff_FEMALE(theta11)' = 0.939 (95% CI 0.873, 1.01)
 
     # Interindividual variability: Table 4.3.3 4 x 4 OMEGA block on CL/F,
     # V/F, Ka1, Ka3 and a separate diagonal OMEGA on D1 (the table prints no
@@ -152,8 +152,8 @@ FDA_2017_amphetamine_l <- function() {
 
   model({
     # Individual disposition parameters: 70 kg male reference.
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * e_sexf_cl^SEXF
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc * e_sexf_vc^SEXF
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * cov_sexf_cl^SEXF
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc * cov_sexf_vc^SEXF
 
     # Absorption. Ka3 takes the study-110 value in that study and D1 the fed
     # value for a dose taken with food; each shares the eta of its parameter

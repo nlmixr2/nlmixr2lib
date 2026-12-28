@@ -85,18 +85,18 @@ Lon_2025_elranatamab_orr_event <- function() {
     # 59.54); exp(-1.18) = 0.307 (printed 0.3066); exp(-1.01) = 0.364
     # (printed 0.3628).
     logit_ref <- -13.5; label("Logit of objective response at Cave,event = 1 ng/mL without extramedullary disease and without prior BCMA-directed therapy (unitless)") # Supplementary Table 3 Intercept -13.5 (95% CI -17.5 to -10.1), p < 0.001
-    e_cav_logit <- 4.09; label("Log-odds of objective response per unit of log10(Cave,event in ng/mL) (unitless)") # Supplementary Table 3 'Log free (Cave, Event) (ng/mL)' 4.09 (3.12-5.21), OR 59.54
-    e_dis_emd_logit <- -1.18; label("Log-odds of objective response with versus without extramedullary disease at baseline (unitless)") # Supplementary Table 3 'With EMD at Baseline' -1.18 (-1.92 to -0.471), OR 0.3066, p = 0.0013
-    e_prior_bcma_logit <- -1.01; label("Log-odds of objective response after prior BCMA-directed therapy versus none (unitless)") # Supplementary Table 3 'With Prior BCMA Therapy' -1.01 (-1.79 to -0.267), OR 0.3628, p = 0.0086
+    cov_cav_logit <- 4.09; label("Log-odds of objective response per unit of log10(Cave,event in ng/mL) (unitless)") # Supplementary Table 3 'Log free (Cave, Event) (ng/mL)' 4.09 (3.12-5.21), OR 59.54
+    cov_dis_emd_logit <- -1.18; label("Log-odds of objective response with versus without extramedullary disease at baseline (unitless)") # Supplementary Table 3 'With EMD at Baseline' -1.18 (-1.92 to -0.471), OR 0.3066, p = 0.0013
+    cov_prior_bcma_logit <- -1.01; label("Log-odds of objective response after prior BCMA-directed therapy versus none (unitless)") # Supplementary Table 3 'With Prior BCMA Therapy' -1.01 (-1.79 to -0.267), OR 0.3628, p = 0.0086
 
     addSd_prob_orr_investigator <- fixed(0.001); label("Placeholder additive residual SD on the response probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({
     logit_orr <- logit_ref +
-      e_cav_logit * log10(CAV) +
-      e_dis_emd_logit * DIS_EMD +
-      e_prior_bcma_logit * PRIOR_BCMA
+      cov_cav_logit * log10(CAV) +
+      cov_dis_emd_logit * DIS_EMD +
+      cov_prior_bcma_logit * PRIOR_BCMA
 
     prob_orr_investigator <- expit(logit_orr)
 

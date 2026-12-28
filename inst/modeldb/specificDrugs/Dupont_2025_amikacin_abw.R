@@ -72,11 +72,11 @@ Dupont_2025_amikacin_abw <- function() {
     lvp <- log(26.77)
     label("Peripheral volume (L)") # Dupont 2025 Supplemental Table 4: V2_pop = 26.77 (RSE 24.27%)
 
-    e_rrt_crrt_active_cl_dialysis <- -0.95
+    cov_rrt_crrt_active_cl_dialysis <- -0.95
     label("Log-scale effect of continuous RRT modality on dialytic clearance (unitless)") # Dupont 2025 Supplemental Table 4: 'beta_Cld_Continous RRT modality=Yes' = -0.95 (RSE 28.6%)
-    e_dis_chronic_kidney_disease_cl_dialysis <- -0.56
+    cov_dis_chronic_kidney_disease_cl_dialysis <- -0.56
     label("Log-scale effect of CKD history on dialytic clearance (unitless)") # Dupont 2025 Supplemental Table 4: 'beta_Cld_CKD=Yes' = -0.56 (RSE 34.48%)
-    e_abw_vc <- 0.95
+    cov_abw_vc <- 0.95
     label("Power exponent of ABW/68.31 on central volume (unitless)") # Dupont 2025 Supplemental Table 4: beta_V1_logtABW = 0.95 (RSE 28.68%); Results equation 3
 
     # Monolix omega is the SD of the log-normal random effect; variance = omega^2.
@@ -95,14 +95,14 @@ Dupont_2025_amikacin_abw <- function() {
   model({
     # Dialytic clearance, Supplemental Table 4 footnote:
     # log(Cld) = log(Cld_pop) + beta_CKD * [CKD] + beta_cont * [continuous] + eta_Cld.
-    cl_dialysis <- exp(lcl_dialysis + e_rrt_crrt_active_cl_dialysis * RRT_CRRT_ACTIVE +
-      e_dis_chronic_kidney_disease_cl_dialysis * DIS_CHRONIC_KIDNEY_DISEASE + etalcl_dialysis)
+    cl_dialysis <- exp(lcl_dialysis + cov_rrt_crrt_active_cl_dialysis * RRT_CRRT_ACTIVE +
+      cov_dis_chronic_kidney_disease_cl_dialysis * DIS_CHRONIC_KIDNEY_DISEASE + etalcl_dialysis)
     # 'if/else' total clearance (Methods): residual clearance, plus the
     # dialytic clearance only while a session is running. The gated total is
     # written into cl itself (see RRT_HEMODIAL_ACTIVE in covariate-columns.md).
     cl <- exp(lcl + etalcl) + (RRT_HEMODIAL_ACTIVE + RRT_CRRT_ACTIVE) * cl_dialysis
     # Results equation 3: log(V1) = log(V1_pop) + 0.95 * log(ABW / 68.31) + eta_V1.
-    vc <- exp(lvc + e_abw_vc * log(ABW / 68.31) + etalvc)
+    vc <- exp(lvc + cov_abw_vc * log(ABW / 68.31) + etalvc)
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)
 

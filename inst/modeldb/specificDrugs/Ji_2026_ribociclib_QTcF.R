@@ -62,7 +62,7 @@ Ji_2026_ribociclib_QTcF <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Time-fixed per patient. Enters additively as e_qtc_bl_e0 * (QTC_BL - 413.00)",
+        "Time-fixed per patient. Enters additively as cov_qtc_bl_e0 * (QTC_BL - 413.00)",
         "(Table 2 footnote: 'Baseline QTcF was adjusted as baseline QTcF - median",
         "baseline QTcF'). Table S4 reports pooled N = 1372 median = 413.00 ms",
         "(mean 413.38, SD 17.600, range 354.3-463.5 ms) and NATALEE median =",
@@ -164,19 +164,19 @@ Ji_2026_ribociclib_QTcF <- function() {
     label("Intercept on DeltaQTcF for EBC + NSAI at median baseline QTcF and C = 0 (ms)")
     # Table 2 'Intercept' = 1.76 (90% CI -0.30 to 3.82, SE 1.25, p = 0.160)
 
-    e_qtc_bl_e0 <- -0.23
+    cov_qtc_bl_e0 <- -0.23
     label("Effect of centered baseline QTcF on DeltaQTcF intercept (ms/ms)")
     # Table 2 'Baseline QTcF' = -0.23 (90% CI -0.26 to -0.20, SE 0.02, p < 0.001)
 
-    e_conmed_fulvestrant_e0 <- -0.60
+    cov_conmed_fulvestrant_e0 <- -0.60
     label("Intercept shift on DeltaQTcF for fulvestrant vs NSAI combination (ms)")
     # Table 2 'Combination: Fulvestrant' = -0.60 (90% CI -2.49 to 1.30, SE 1.15, p = 0.603)
 
-    e_conmed_antineo_none_e0 <- -7.84
+    cov_conmed_antineo_none_e0 <- -7.84
     label("Intercept shift on DeltaQTcF for monotherapy vs NSAI combination (ms)")
     # Table 2 'Combination: No combination' = -7.84 (90% CI -9.87 to -5.81, SE 1.23, p < 0.001)
 
-    e_tumtp_non_ebc_e0 <- 5.37
+    cov_tumtp_non_ebc_e0 <- 5.37
     label("Intercept shift on DeltaQTcF for non-EBC vs EBC population (ms)")
     # Table 2 'Population: Non-early breast cancer' = 5.37 (90% CI 3.26-7.49, SE 1.29, p < 0.001)
 
@@ -184,11 +184,11 @@ Ji_2026_ribociclib_QTcF <- function() {
     label("Slope of DeltaQTcF on log(C / median_C + 1) for NSAI reference (ms)")
     # Table 2 'Slope - Log(concentration)' = 11.09 (90% CI 9.76-12.41, SE 0.80, p < 0.001)
 
-    e_conmed_fulvestrant_slope <- 2.87
+    cov_conmed_fulvestrant_slope <- 2.87
     label("Log-concentration slope interaction for fulvestrant vs NSAI (ms)")
     # Table 2 'Log(concentration) *fulvestrant' = 2.87 (90% CI 0.98-4.75, SE 1.15, p = 0.012)
 
-    e_conmed_antineo_none_slope <- 4.94
+    cov_conmed_antineo_none_slope <- 4.94
     label("Log-concentration slope interaction for monotherapy vs NSAI (ms)")
     # Table 2 'Log(concentration) *no combination' = 4.94 (90% CI 3.37-6.50, SE 0.95, p < 0.001)
 
@@ -210,14 +210,14 @@ Ji_2026_ribociclib_QTcF <- function() {
     log_conc <- log(CP_RIB_NGML / conc_med_ref + 1)
 
     e0_i <- e0 +
-      e_qtc_bl_e0 * (QTC_BL - qtc_bl_ref) +
-      e_conmed_fulvestrant_e0 * CONMED_FULVESTRANT +
-      e_conmed_antineo_none_e0 * CONMED_ANTINEO_NONE +
-      e_tumtp_non_ebc_e0 * TUMTP_NON_EBC
+      cov_qtc_bl_e0 * (QTC_BL - qtc_bl_ref) +
+      cov_conmed_fulvestrant_e0 * CONMED_FULVESTRANT +
+      cov_conmed_antineo_none_e0 * CONMED_ANTINEO_NONE +
+      cov_tumtp_non_ebc_e0 * TUMTP_NON_EBC
 
     slope_i <- slope +
-      e_conmed_fulvestrant_slope * CONMED_FULVESTRANT +
-      e_conmed_antineo_none_slope * CONMED_ANTINEO_NONE
+      cov_conmed_fulvestrant_slope * CONMED_FULVESTRANT +
+      cov_conmed_antineo_none_slope * CONMED_ANTINEO_NONE
 
     # Predicted change from baseline in QTcF (DeltaQTcF, ms)
     QTcF <- e0_i + slope_i * log_conc

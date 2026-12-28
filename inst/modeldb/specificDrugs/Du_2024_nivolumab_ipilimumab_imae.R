@@ -103,7 +103,7 @@ Du_2024_nivolumab_ipilimumab_imae <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (first line) is the paper's reference; the canonical 0 = second line or later carries the coefficient",
-      notes = "Du 2024 Table 1 row 'Line of therapy [>=2L:1L]' estimates the effect of second-or-later line against first line, so the model applies it as e_line_2l_haz * (1 - LINE_1L). Line was missing for 23 patients (Table S1); the paper does not say how they were coded.",
+      notes = "Du 2024 Table 1 row 'Line of therapy [>=2L:1L]' estimates the effect of second-or-later line against first line, so the model applies it as cov_line_2l_haz * (1 - LINE_1L). Line was missing for 23 patients (Table S1); the paper does not say how they were coded.",
       source_name = "LINEM"
     ),
     TUMTP_MEL_ADJUVANT = list(
@@ -231,22 +231,22 @@ Du_2024_nivolumab_ipilimumab_imae <- function() {
     # No variance components are reported, so there is no IIV and no
     # residual error, and no observation endpoint is declared.
     # ==================================================================
-    e_cav_nivo_haz <- -0.0004655; label("Log hazard ratio per 1 ug/mL of nivolumab daily Cavg; HR 0.9995, not significant (1/(ug/mL))")                  # Du 2024 Table 1, 'Nivolumab daily C avg (ug/mL)': -0.0004655 (SE 0.0009231), HR 0.9995 (0.9977-1.001)
-    e_cav_ipi_haz <- 0.007693; label("Log hazard ratio per 1 ug/mL of ipilimumab daily Cavg; HR 1.008 (1/(ug/mL))")                                          # Du 2024 Table 1, 'Ipilimumab daily C avg (ug/mL)': 0.007693 (SE 0.003228), HR 1.008 (1.001-1.014)
-    e_cav_nivo_ipi_haz <- -0.000549; label("Log hazard ratio per (ug/mL)^2 of the nivolumab x ipilimumab daily Cavg product; HR 0.9995 (1/(ug/mL)^2)")         # Du 2024 Table 1, 'C avg nivolumab:C avg ipilimumab': -0.000549 (SE 0.000159), HR 0.9995 (0.9991-0.9998)
-    e_age_haz <- 0.00414; label("Log hazard ratio per year of age; HR 1.004 (1/year)")                                                                    # Du 2024 Table 1, 'Age (years)': 0.00414 (SE 0.001987), HR 1.004 (1-1.008)
-    e_wt_haz <- 0.006033; label("Log hazard ratio per kg of baseline body weight; HR 1.006 (1/kg)")                                                     # Du 2024 Table 1, 'Body weight (kg)': 0.006033 (SE 0.00156), HR 1.006 (1.003-1.009)
-    e_line_2l_haz <- -0.2079; label("Log hazard ratio for second-or-later line versus first line; log scale; HR 0.8123 (unitless)")                                   # Du 2024 Table 1, 'Line of therapy [>=2L:1L]': -0.2079 (SE 0.09439), HR 0.8123 (0.6751-0.9774)
-    e_tumtp_mel_adjuvant_haz <- -0.2972; label("Log hazard ratio for adjuvant versus advanced melanoma; log scale; HR 0.7429 (unitless)")                             # Du 2024 Table 1, 'Treatment setting [adjMEL:MEL]': -0.2972 (SE 0.0889), HR 0.7429 (0.6241-0.8843)
-    e_tumtp_other_haz <- 0.3119; label("Log hazard ratio for other tumour type / setting versus advanced melanoma; log scale; HR 1.366 (unitless)")                   # Du 2024 Table 1, 'Treatment setting [others:MEL]': 0.3119 (SE 0.207), HR 1.366 (0.9105-2.05)
-    e_pdl1_pos_haz <- -0.02175; label("Log hazard ratio for tumour PD-L1 >= 5% versus < 5%; log scale; HR 0.9785 (unitless)")                                         # Du 2024 Table 1, 'PD-L1 status [>=5%:<5%]': -0.02175 (SE 0.06456), HR 0.9785 (0.8622-1.11)
-    e_pdl1_missing_haz <- -0.1229; label("Log hazard ratio for missing tumour PD-L1 versus < 5%; log scale; HR 0.8844 (unitless)")                                    # Du 2024 Table 1, 'PD-L1 status [missing:<5%]': -0.1229 (SE 0.08553), HR 0.8844 (0.7479-1.046)
-    e_ecog_ge1_haz <- 0.0877; label("Log hazard ratio for ECOG performance status >= 1 versus 0; log scale; HR 1.092 (unitless)")                                     # Du 2024 Table 1, 'Performance status [>=1:0]': 0.0877 (SE 0.06695), HR 1.092 (0.9574-1.245)
-    e_sexf_haz <- 0.3423; label("Log hazard ratio for female versus male; log scale; HR 1.408 (unitless)")                                                             # Du 2024 Table 1, 'Sex [female:male]': 0.3423 (SE 0.05882), HR 1.408 (1.255-1.58)
-    e_race_asian_haz <- 0.2104; label("Log hazard ratio for Asian versus White race; log scale; HR 1.234 (unitless)")                                                 # Du 2024 Table 1, 'Race [Asian:white]': 0.2104 (SE 0.2139), HR 1.234 (0.8115-1.877)
-    e_race_black_haz <- -0.3134; label("Log hazard ratio for Black / African American versus White race; log scale; HR 0.7309 (unitless)")                           # Du 2024 Table 1, 'Race [Black/African American:White]': -0.3134 (SE 0.4529), HR 0.7309 (0.3008-1.776)
-    e_race_other_haz <- -0.3504; label("Log hazard ratio for other / unknown versus White race; log scale; HR 0.7044 (unitless)")                                     # Du 2024 Table 1, 'Race [others/unknown:White]': -0.3504 (SE 0.2276), HR 0.7044 (0.4509-1.101)
-    e_log_ldhr_haz <- -0.0209; label("Log hazard ratio per natural-log unit of baseline LDH / ULN; HR 0.9793 (unitless)")                                  # Du 2024 Table 1, 'Log LDH (xULN)': -0.0209 (SE 0.04906), HR 0.9793 (0.8895-1.078)
+    cov_cav_nivo_haz <- -0.0004655; label("Log hazard ratio per 1 ug/mL of nivolumab daily Cavg; HR 0.9995, not significant (1/(ug/mL))")                  # Du 2024 Table 1, 'Nivolumab daily C avg (ug/mL)': -0.0004655 (SE 0.0009231), HR 0.9995 (0.9977-1.001)
+    cov_cav_ipi_haz <- 0.007693; label("Log hazard ratio per 1 ug/mL of ipilimumab daily Cavg; HR 1.008 (1/(ug/mL))")                                          # Du 2024 Table 1, 'Ipilimumab daily C avg (ug/mL)': 0.007693 (SE 0.003228), HR 1.008 (1.001-1.014)
+    cov_cav_nivo_ipi_haz <- -0.000549; label("Log hazard ratio per (ug/mL)^2 of the nivolumab x ipilimumab daily Cavg product; HR 0.9995 (1/(ug/mL)^2)")         # Du 2024 Table 1, 'C avg nivolumab:C avg ipilimumab': -0.000549 (SE 0.000159), HR 0.9995 (0.9991-0.9998)
+    cov_age_haz <- 0.00414; label("Log hazard ratio per year of age; HR 1.004 (1/year)")                                                                    # Du 2024 Table 1, 'Age (years)': 0.00414 (SE 0.001987), HR 1.004 (1-1.008)
+    cov_wt_haz <- 0.006033; label("Log hazard ratio per kg of baseline body weight; HR 1.006 (1/kg)")                                                     # Du 2024 Table 1, 'Body weight (kg)': 0.006033 (SE 0.00156), HR 1.006 (1.003-1.009)
+    cov_line_2l_haz <- -0.2079; label("Log hazard ratio for second-or-later line versus first line; log scale; HR 0.8123 (unitless)")                                   # Du 2024 Table 1, 'Line of therapy [>=2L:1L]': -0.2079 (SE 0.09439), HR 0.8123 (0.6751-0.9774)
+    cov_tumtp_mel_adjuvant_haz <- -0.2972; label("Log hazard ratio for adjuvant versus advanced melanoma; log scale; HR 0.7429 (unitless)")                             # Du 2024 Table 1, 'Treatment setting [adjMEL:MEL]': -0.2972 (SE 0.0889), HR 0.7429 (0.6241-0.8843)
+    cov_tumtp_other_haz <- 0.3119; label("Log hazard ratio for other tumour type / setting versus advanced melanoma; log scale; HR 1.366 (unitless)")                   # Du 2024 Table 1, 'Treatment setting [others:MEL]': 0.3119 (SE 0.207), HR 1.366 (0.9105-2.05)
+    cov_pdl1_pos_haz <- -0.02175; label("Log hazard ratio for tumour PD-L1 >= 5% versus < 5%; log scale; HR 0.9785 (unitless)")                                         # Du 2024 Table 1, 'PD-L1 status [>=5%:<5%]': -0.02175 (SE 0.06456), HR 0.9785 (0.8622-1.11)
+    cov_pdl1_missing_haz <- -0.1229; label("Log hazard ratio for missing tumour PD-L1 versus < 5%; log scale; HR 0.8844 (unitless)")                                    # Du 2024 Table 1, 'PD-L1 status [missing:<5%]': -0.1229 (SE 0.08553), HR 0.8844 (0.7479-1.046)
+    cov_ecog_ge1_haz <- 0.0877; label("Log hazard ratio for ECOG performance status >= 1 versus 0; log scale; HR 1.092 (unitless)")                                     # Du 2024 Table 1, 'Performance status [>=1:0]': 0.0877 (SE 0.06695), HR 1.092 (0.9574-1.245)
+    cov_sexf_haz <- 0.3423; label("Log hazard ratio for female versus male; log scale; HR 1.408 (unitless)")                                                             # Du 2024 Table 1, 'Sex [female:male]': 0.3423 (SE 0.05882), HR 1.408 (1.255-1.58)
+    cov_race_asian_haz <- 0.2104; label("Log hazard ratio for Asian versus White race; log scale; HR 1.234 (unitless)")                                                 # Du 2024 Table 1, 'Race [Asian:white]': 0.2104 (SE 0.2139), HR 1.234 (0.8115-1.877)
+    cov_race_black_haz <- -0.3134; label("Log hazard ratio for Black / African American versus White race; log scale; HR 0.7309 (unitless)")                           # Du 2024 Table 1, 'Race [Black/African American:White]': -0.3134 (SE 0.4529), HR 0.7309 (0.3008-1.776)
+    cov_race_other_haz <- -0.3504; label("Log hazard ratio for other / unknown versus White race; log scale; HR 0.7044 (unitless)")                                     # Du 2024 Table 1, 'Race [others/unknown:White]': -0.3504 (SE 0.2276), HR 0.7044 (0.4509-1.101)
+    cov_log_ldhr_haz <- -0.0209; label("Log hazard ratio per natural-log unit of baseline LDH / ULN; HR 0.9793 (unitless)")                                  # Du 2024 Table 1, 'Log LDH (xULN)': -0.0209 (SE 0.04906), HR 0.9793 (0.8895-1.078)
   })
 
   model({
@@ -266,23 +266,23 @@ Du_2024_nivolumab_ipilimumab_imae <- function() {
     # switches the >= 5% term off so that the two PD-L1 levels stay
     # mutually exclusive.
     # ------------------------------------------------------------------
-    lhr_exposure <- e_cav_nivo_haz * CAV_NIVOLUMAB +
-      e_cav_ipi_haz * CAV_IPILIMUMAB +
-      e_cav_nivo_ipi_haz * CAV_NIVOLUMAB * CAV_IPILIMUMAB
+    lhr_exposure <- cov_cav_nivo_haz * CAV_NIVOLUMAB +
+      cov_cav_ipi_haz * CAV_IPILIMUMAB +
+      cov_cav_nivo_ipi_haz * CAV_NIVOLUMAB * CAV_IPILIMUMAB
 
-    lhr_baseline <- e_age_haz * (AGE - 60) +
-      e_wt_haz * (WT - 75) +
-      e_line_2l_haz * (1 - LINE_1L) +
-      e_tumtp_mel_adjuvant_haz * TUMTP_MEL_ADJUVANT +
-      e_tumtp_other_haz * TUMTP_OTHER +
-      e_pdl1_pos_haz * PDL1_TUM_POS * (1 - PDL1_TUM_MISSING) +
-      e_pdl1_missing_haz * PDL1_TUM_MISSING +
-      e_ecog_ge1_haz * ECOG_GE1 +
-      e_sexf_haz * SEXF +
-      e_race_asian_haz * RACE_ASIAN +
-      e_race_black_haz * RACE_BLACK +
-      e_race_other_haz * RACE_OTHER +
-      e_log_ldhr_haz * log(LDHR)
+    lhr_baseline <- cov_age_haz * (AGE - 60) +
+      cov_wt_haz * (WT - 75) +
+      cov_line_2l_haz * (1 - LINE_1L) +
+      cov_tumtp_mel_adjuvant_haz * TUMTP_MEL_ADJUVANT +
+      cov_tumtp_other_haz * TUMTP_OTHER +
+      cov_pdl1_pos_haz * PDL1_TUM_POS * (1 - PDL1_TUM_MISSING) +
+      cov_pdl1_missing_haz * PDL1_TUM_MISSING +
+      cov_ecog_ge1_haz * ECOG_GE1 +
+      cov_sexf_haz * SEXF +
+      cov_race_asian_haz * RACE_ASIAN +
+      cov_race_black_haz * RACE_BLACK +
+      cov_race_other_haz * RACE_OTHER +
+      cov_log_ldhr_haz * log(LDHR)
 
     lhr <- lhr_exposure + lhr_baseline
 

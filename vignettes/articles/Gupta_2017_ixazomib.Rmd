@@ -94,7 +94,7 @@ Per-parameter origin (recorded as in-file comments next to each
 | `lq2`     (log Q4)              | log(26.1)   | Gupta 2017 Table 3: log Q4 = 3.26 (RSE 2%); Q4 = 26.1 L/h |
 | `lvp2`    (log V4 / peripheral2) | log(205)   | Gupta 2017 Table 3: log V4 = 5.32 (RSE 1%); V4 = 205 L |
 | `ltlag`   (log TLAG)            | log(13/60)  | Gupta 2017 Table 3: log TLAG = -1.52 (RSE 0%); TLAG = 13 min = 0.2167 h |
-| `e_bsa_vp2` (BSA exponent on V4) | 2.06       | Gupta 2017 Table 3 V4[BSA] = 2.06 (RSE 18%); reference BSA 1.87 m^2; -37% / +46% effect at the 5th / 95th percentile (1.5 / 2.25 m^2) |
+| `cov_bsa_vp2` (BSA exponent on V4) | 2.06       | Gupta 2017 Table 3 V4[BSA] = 2.06 (RSE 18%); reference BSA 1.87 m^2; -37% / +46% effect at the 5th / 95th percentile (1.5 / 2.25 m^2) |
 | `etalcl`  (IIV log CL)          | 0.17697     | Table 3 IIV CL = 44% (RSE 11%); variance = log(1 + 0.44^2) = 0.17697 |
 | `etalfdepot` (IIV log F)        | 0.42716     | Table 3 IIV F = 73% (RSE 8%); variance = log(1 + 0.73^2) = 0.42716 |
 | `cov(etalcl, etalfdepot)`       | 0.22545     | Table 3 correlation log CL <-> log F = 82% (RSE 11%); cov = 0.82 * sqrt(0.17697 * 0.42716) = 0.22545 |

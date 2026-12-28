@@ -78,7 +78,7 @@ Dari_2023_ad26cov2s_wtvna <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (< 60 years; the analysed younger cohort was 18-55 years)",
-      notes = "Multiplicative fractional effect on the antigen-independent memory-B-cell growth rate kpM: kpM * (1 + e_age_ge60_kp_m * AGE_GE60). Table 1 and Table 2 dichotomise age at 60 years ('decrease for age >= 60 years').",
+      notes = "Multiplicative fractional effect on the antigen-independent memory-B-cell growth rate kpM: kpM * (1 + cov_age_ge60_kp_m * AGE_GE60). Table 1 and Table 2 dichotomise age at 60 years ('decrease for age >= 60 years').",
       source_name = "Age (dichotomic)"
     ),
     SEXF = list(
@@ -86,7 +86,7 @@ Dari_2023_ad26cov2s_wtvna <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male)",
-      notes = "Multiplicative fractional effect on the long-lived-plasma-cell antibody production rate kAbL: kAbL * (1 + e_sexf_kab_l * SEXF).",
+      notes = "Multiplicative fractional effect on the long-lived-plasma-cell antibody production rate kAbL: kAbL * (1 + cov_sexf_kab_l * SEXF).",
       source_name = "Sex"
     )
   )
@@ -161,9 +161,9 @@ Dari_2023_ad26cov2s_wtvna <- function() {
     label("Serum antibody elimination rate keAb (1/day)") # Table 2 'Ab decay rate, keAb' = 0.0556, fixed (Davda 2014)
 
     # Covariate effects, form theta * (1 + estimate * indicator) (Supplementary Materials 1.7)
-    e_age_ge60_kp_m <- fixed(-0.441)
+    cov_age_ge60_kp_m <- fixed(-0.441)
     label("Fractional change in kpM for age >= 60 years (unitless)") # Table 2 'kpM_AGE' wtVNA = -0.441, carried over from the S-ELISA model
-    e_sexf_kab_l <- 1.10
+    cov_sexf_kab_l <- 1.10
     label("Fractional change in kAbL for females (unitless)") # Table 2 'kAbL_SEX' wtVNA = 1.10 (95% CI 0.087-2.11)
 
     # IIV, final updated model; omega^2 = log(1 + CV^2) from Table 2 CV% (footnote a).
@@ -182,9 +182,9 @@ Dari_2023_ad26cov2s_wtvna <- function() {
 
   model({
     # Individual parameters
-    kp_m <- exp(lkp_m) * (1 + e_age_ge60_kp_m * AGE_GE60)
+    kp_m <- exp(lkp_m) * (1 + cov_age_ge60_kp_m * AGE_GE60)
     kab_s <- exp(lkab_s + etalkab_s)
-    kab_l <- exp(lkab_l + etalkab_l) * (1 + e_sexf_kab_l * SEXF)
+    kab_l <- exp(lkab_l + etalkab_l) * (1 + cov_sexf_kab_l * SEXF)
 
     # kpS and kpL from their sum and fixed ratio (Table 2 'Derived' rows)
     kp_s <- kdiff_plasma_cell / (1 + 1 / r_kp_s_l)

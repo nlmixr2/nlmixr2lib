@@ -81,8 +81,8 @@ Hsu_2021_alectinib <- function() {
     lcl <- log(81.9); label("Apparent clearance CL/F at 75 kg (L/h)") # Table S1 CL/F: 1965 L/day (81.9 L/h), RSE 3.50%
     lvc <- log(4016); label("Apparent volume of distribution V/F at 75 kg (L)") # Table S1 V/F: 4016 L, RSE 4.30%
 
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Table S1 'Effect of WT on CL/F' 0.75, footnote a: allometric coefficients fixed
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)") # Table S1 'Effect of WT on V/F' 1, footnote a: allometric coefficients fixed
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Table S1 'Effect of WT on CL/F' 0.75, footnote a: allometric coefficients fixed
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)") # Table S1 'Effect of WT on V/F' 1, footnote a: allometric coefficients fixed
 
     # Between-patient variability printed as CV%; converted with
     # omega^2 = log(1 + CV^2) because the table does not define its CV.
@@ -102,8 +102,8 @@ Hsu_2021_alectinib <- function() {
   model({
     ka <- exp(lka + etalka)
     d1 <- exp(ld1 + etald1)
-    cl <- exp(lcl + etalcl) * (WT / 75)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 75)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 75)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 75)^cov_wt_vc
 
     kel <- cl / vc
 

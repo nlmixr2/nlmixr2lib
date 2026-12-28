@@ -64,7 +64,7 @@ EuropePMC full-text XML of the same article.
 | `lmtt` (MAT, non-pregnant) | log(2.12 h) | Table 2 |
 | `lmtt_preg` (MAT, pregnant) | log(1.67 h) | Table 2 |
 | `lfdepot` | fixed log(1) | Methods 2.3 |
-| `e_preg_fdepot` | 0.16 | Table 2, 'F (%) relative to non-pregnant women' = 116 |
+| `cov_preg_fdepot` | 0.16 | Table 2, 'F (%) relative to non-pregnant women' = 116 |
 | `lclint` (EM) | log(4580 L/h) | Table 2 |
 | `lclint_hepatic_im` | log(3340 L/h) | Table 2 |
 | `lclint_hepatic_pm` | log(1380 L/h) | Table 2 |
@@ -73,7 +73,7 @@ EuropePMC full-text XML of the same article.
 | `lq` | log(35 L/h) | Table 2 |
 | `lq_liver` (Qhep) | fixed log(109 L/h) | Methods 2.2 |
 | `lkd` (kD) | fixed log(2.05 uM) | Methods 2.2 |
-| `e_wt_cl`, `e_wt_vc` | fixed 0.75, 1 | Methods 2.3 (70 kg reference) |
+| `cov_wt_cl`, `cov_wt_vc` | fixed 0.75, 1 | Methods 2.3 (70 kg reference) |
 | `etalclint` | 0.0975 (32% CV) | Table 2 |
 | `etalmtt` | 0.177 (44% CV) | Table 2 |
 | `etaiov_lfdepot_1..6` | 0.0560 (24% CV) | Table 2; Methods 2.3 (1-6 visits) |

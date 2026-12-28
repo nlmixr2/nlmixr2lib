@@ -131,13 +131,13 @@ Nyangwa_2026_moxifloxacin <- function() {
     label("Apparent peripheral volume Vp/F at BSA 1.692716 m^2 (L)") # deposited fit tvp <- fix(); exp() = 86.94; Table S1 vp prints 87.4 FIXED (the fitted value is kept)
 
     # Allometric exponents; literal constants in the deposited model code.
-    e_bsa_cl <- fixed(0.75)
+    cov_bsa_cl <- fixed(0.75)
     label("Allometric exponent of body size on CL/F (unitless)") # deposited fit 'logFFM * 0.75' in cl; Table S1 footnote 'power fixed to 0.75'
-    e_bsa_q <- fixed(0.75)
+    cov_bsa_q <- fixed(0.75)
     label("Allometric exponent of body size on Q/F (unitless)") # deposited fit 'logFFM * 0.75' in q
-    e_bsa_vc <- fixed(1)
+    cov_bsa_vc <- fixed(1)
     label("Allometric exponent of body size on Vc/F (unitless)") # deposited fit '+ logFFM' in vc; Table S1 footnote 'and 1'
-    e_bsa_vp <- fixed(1)
+    cov_bsa_vp <- fixed(1)
     label("Allometric exponent of body size on Vp/F (unitless)") # deposited fit '+ logFFM' in vp
 
     # Between-subject variability: log-scale variances with covariance.
@@ -160,10 +160,10 @@ Nyangwa_2026_moxifloxacin <- function() {
     bsa_ratio <- BSA / 1.692716
 
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * bsa_ratio^e_bsa_cl
-    vc <- exp(lvc + etalvc) * bsa_ratio^e_bsa_vc
-    q <- exp(lq) * bsa_ratio^e_bsa_q
-    vp <- exp(lvp) * bsa_ratio^e_bsa_vp
+    cl <- exp(lcl + etalcl) * bsa_ratio^cov_bsa_cl
+    vc <- exp(lvc + etalvc) * bsa_ratio^cov_bsa_vc
+    q <- exp(lq) * bsa_ratio^cov_bsa_q
+    vp <- exp(lvp) * bsa_ratio^cov_bsa_vp
 
     kel <- cl / vc
     k12 <- q / vc

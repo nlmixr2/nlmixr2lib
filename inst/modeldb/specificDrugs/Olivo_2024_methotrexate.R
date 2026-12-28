@@ -339,8 +339,8 @@ Olivo_2024_methotrexate <- function() {
     # Covariate effects, both power-form and normalized by the cohort median of
     # the covariate (Methods 2.3: 'linear, power, and exponential functions
     # normalized by their respective medians').
-    e_creat_cl <- -0.192; label("Power exponent of serum creatinine on CL (unitless)")       # Table 3 theta_SCr = -0.192 (RSE 31%; bootstrap median -0.201, 95% CI -0.32 to -0.08); Eq. 8
-    e_bsa_vc   <-  0.301; label("Power exponent of body surface area on Vc (unitless)")      # Table 3 theta_BSA = 0.301 (RSE 36%; bootstrap median 0.298, 95% CI 0.025-0.481); Eq. 9
+    cov_creat_cl <- -0.192; label("Power exponent of serum creatinine on CL (unitless)")       # Table 3 theta_SCr = -0.192 (RSE 31%; bootstrap median -0.201, 95% CI -0.32 to -0.08); Eq. 8
+    cov_bsa_vc   <-  0.301; label("Power exponent of body surface area on Vc (unitless)")      # Table 3 theta_BSA = 0.301 (RSE 36%; bootstrap median 0.298, 95% CI 0.025-0.481); Eq. 9
 
     # Between-subject variability. Table 3 reports omega as a percentage; those
     # percentages are the log-scale SDs rather than CV%, which the exponential
@@ -402,8 +402,8 @@ Olivo_2024_methotrexate <- function() {
     # Individual PK parameters, Eqs. 8-11. Both covariate effects are power
     # functions of the covariate divided by its cohort median. Q and Vp carry
     # neither a covariate nor a random effect.
-    cl <- exp(lcl + etalcl + iov_cl) * (CREAT / 0.58)^e_creat_cl
-    vc <- exp(lvc + etalvc)          * (BSA / 1.45)^e_bsa_vc
+    cl <- exp(lcl + etalcl + iov_cl) * (CREAT / 0.58)^cov_creat_cl
+    vc <- exp(lvc + etalvc)          * (BSA / 1.45)^cov_bsa_vc
     q  <- exp(lq)
     vp <- exp(lvp)
 

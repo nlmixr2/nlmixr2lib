@@ -157,9 +157,9 @@ Mouksassi_2015_thrombomodulinAlfa <- function() {
 
     # Covariate effects, all estimated (each carries a % SE in Table 2 and each
     # was added by the stepwise procedure in Supplemental Table S2).
-    e_wt_cl   <- 0.56; label("Power exponent on (WT / 68) for clearance (unitless)")       # Mouksassi 2015 Table 2, CL row: 0.56 (14.15% SE); Table S2 step 1
-    e_crcl_cl <- 0.27; label("Power exponent on (CRCL / 72.6) for clearance (unitless)")   # Mouksassi 2015 Table 2, CL row: 0.27 (12.56% SE); Table S2 step 2
-    e_wt_vc   <- 0.50; label("Power exponent on (WT / 68) for central volume (unitless)")  # Mouksassi 2015 Table 2, V row: 0.50 (21.14% SE); Table S2 step 3
+    cov_wt_cl   <- 0.56; label("Power exponent on (WT / 68) for clearance (unitless)")       # Mouksassi 2015 Table 2, CL row: 0.56 (14.15% SE); Table S2 step 1
+    cov_crcl_cl <- 0.27; label("Power exponent on (CRCL / 72.6) for clearance (unitless)")   # Mouksassi 2015 Table 2, CL row: 0.27 (12.56% SE); Table S2 step 2
+    cov_wt_vc   <- 0.50; label("Power exponent on (WT / 68) for central volume (unitless)")  # Mouksassi 2015 Table 2, V row: 0.50 (21.14% SE); Table S2 step 3
 
     # Correlated log-normal between-subject variability on CL and Vc.
     #
@@ -193,8 +193,8 @@ Mouksassi_2015_thrombomodulinAlfa <- function() {
     # normalized to the reference covariate values printed inside the Table 2
     # equations (68 kg, 72.6 mL/min). CRCL must be supplied as the BASELINE
     # Cockcroft-Gault value truncated at 150 mL/min - see covariateData.
-    cl <- exp(lcl + etalcl) * (WT / 68)^e_wt_cl * (CRCL / 72.6)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (WT / 68)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 68)^cov_wt_cl * (CRCL / 72.6)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (WT / 68)^cov_wt_vc
 
     kel <- cl / vc
 

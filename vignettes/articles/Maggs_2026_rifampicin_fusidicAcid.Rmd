@@ -127,8 +127,8 @@ of its clearance factor. The paper reports a 4.09-fold rise by Day 2 and a
 ```{r fa-cl-ratio}
 mod_fa <- readModelDb("Maggs_2026_fusidicAcid")
 ini_fa <- rxode2::rxode(mod_fa)$theta
-f_inh <- 1 + ini_fa[["e_autoinh_cl"]]
-f_ind <- 1 + ini_fa[["e_rif_ind_cl"]]
+f_inh <- 1 + ini_fa[["cov_autoinh_cl"]]
+f_ind <- 1 + ini_fa[["cov_rif_ind_cl"]]
 ratio_tab <- tibble::tibble(
   Phase = c("Day 2 (autoinhibition only)", "Steady state (both factors)"),
   `CL/F factor` = c(f_inh, f_inh * f_ind),
@@ -429,7 +429,7 @@ auc_typ <- sim_typ |>
     .groups = "drop"
   )
 th <- rxode2::rxode(mod_rif)$theta
-expected_m_ratio <- 1 / (1 + th[["e_conmed_fusidic_cl_desacetylrif"]])
+expected_m_ratio <- 1 / (1 + th[["cov_conmed_fusidic_cl_desacetylrif"]])
 check_tab <- tibble::tibble(
   Quantity = c("Rifampicin AUCtau, without / with fusidic acid",
                "Metabolite AUCtau, with / without fusidic acid",

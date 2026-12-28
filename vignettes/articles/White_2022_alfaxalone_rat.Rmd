@@ -82,15 +82,15 @@ covariate coefficients only.
 | Structure | one-compartment, IV infusion | Sections 3.4 and 3.9 |
 | pop1 `lcl` | log(0.0252 L/min) | Section 3.4: CL_TV = 25.2 mL/min |
 | pop1 `lvc` | log(0.57 L) | Section 3.4: Vd_TV = 0.57 L |
-| pop1 `e_sexf_cl` | -0.841 | Eq 1 |
-| pop1 `e_strain_sd_cl` | 0.478 | Eq 1 |
-| pop1 `e_strain_sd_vc` | -0.0237 | Eq 2 |
+| pop1 `cov_sexf_cl` | -0.841 | Eq 1 |
+| pop1 `cov_strain_sd_cl` | 0.478 | Eq 1 |
+| pop1 `cov_strain_sd_vc` | -0.0237 | Eq 2 |
 | pop2 `lcl` | log(0.0352 L/min) | Section 3.9: CL_TV = 35.2 mL/min |
 | pop2 `lvc` | log(0.51 L) | Section 3.9: Vd_TV = 0.51 L |
-| pop2 `e_wt_cl` | 3.64 | Eq 3: (1 + LCBW * 3.64) |
+| pop2 `cov_wt_cl` | 3.64 | Eq 3: (1 + LCBW * 3.64) |
 | pop2 LCBW | log10(WT / 0.317 kg) | Methods 2.8.1 names it; base and centre recovered from Figure S7 source data (see below) |
-| pop2 `e_sexf_cl` | -0.43 | Eq 3 |
-| pop2 `e_strain_sd_vc` | -0.692 | Eq 4; Table 4 SD Vd = 0.26 L |
+| pop2 `cov_sexf_cl` | -0.43 | Eq 3 |
+| pop2 `cov_strain_sd_vc` | -0.692 | Eq 4; Table 4 SD Vd = 0.26 L |
 | `etalcl`, `etalvc` (both) | 0 (not reported) | Sections 3.4, 3.9: diagonal omega, values not printed |
 | `addSd`, `propSd` (both) | 0 (not reported) | Methods 2.8.1: mixed ratio error, values not printed |
 | Covariate coding | SEXF: male 0, female 1; STRAIN_SD: Lewis 0, SD 1 | Methods 2.8.1 |

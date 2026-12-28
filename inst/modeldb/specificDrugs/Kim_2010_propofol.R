@@ -134,13 +134,13 @@ Kim_2010_propofol <- function() {
     # ke0 titration (Kim 2010 Table 2 and footnote).
     lvc <- fixed(log(4.27)); label("Central compartment volume Vc from Schnider 1998 (L)") # Table 2: Vc = 4.27 L
     lcl <- fixed(log(1.89)); label("Elimination clearance Cl1 at WT 77 kg, LBM 59 kg, HT 177 cm from Schnider 1998 (L/min)") # Table 2 footnote: Cl1 intercept = 1.89 L/min
-    e_wt_cl <- fixed(0.0456); label("Linear slope of Cl1 on body weight from Schnider 1998 (L/min/kg)") # Table 2 footnote: +0.0456 (mass - 77)
-    e_lbm_cl <- fixed(-0.0681); label("Linear slope of Cl1 on lean body mass from Schnider 1998 (L/min/kg)") # Table 2 footnote: -0.0681 (lbm - 59)
-    e_ht_cl <- fixed(0.0264); label("Linear slope of Cl1 on height from Schnider 1998 (L/min/cm)") # Table 2 footnote: +0.0264 (height - 177)
+    cov_wt_cl <- fixed(0.0456); label("Linear slope of Cl1 on body weight from Schnider 1998 (L/min/kg)") # Table 2 footnote: +0.0456 (mass - 77)
+    cov_lbm_cl <- fixed(-0.0681); label("Linear slope of Cl1 on lean body mass from Schnider 1998 (L/min/kg)") # Table 2 footnote: -0.0681 (lbm - 59)
+    cov_ht_cl <- fixed(0.0264); label("Linear slope of Cl1 on height from Schnider 1998 (L/min/cm)") # Table 2 footnote: +0.0264 (height - 177)
     lq <- fixed(log(1.29)); label("Fast inter-compartmental clearance Cl2 at age 53 years from Schnider 1998 (L/min)") # Table 2 footnote: Cl2 intercept = 1.29 L/min
-    e_age_q <- fixed(-0.024); label("Linear slope of Cl2 on age from Schnider 1998 (L/min/year)") # Table 2 footnote: -0.024 (age - 53)
+    cov_age_q <- fixed(-0.024); label("Linear slope of Cl2 on age from Schnider 1998 (L/min/year)") # Table 2 footnote: -0.024 (age - 53)
     lvp <- fixed(log(18.9)); label("Fast peripheral compartment volume V2 at age 53 years from Schnider 1998 (L)") # Table 2 footnote: V2 intercept = 18.9 L
-    e_age_vp <- fixed(-0.391); label("Linear slope of V2 on age from Schnider 1998 (L/year)") # Table 2 footnote: -0.391 (age - 53)
+    cov_age_vp <- fixed(-0.391); label("Linear slope of V2 on age from Schnider 1998 (L/year)") # Table 2 footnote: -0.391 (age - 53)
     lk13 <- fixed(log(0.1958)); label("Central to slow peripheral rate constant K13 from Schnider 1998 (1/min)") # Table 2: K13 = 0.1958 /min
     lk31 <- fixed(log(0.0035)); label("Slow peripheral to central rate constant K31 from Schnider 1998 (1/min)") # Table 2: K31 = 0.0035 /min
 
@@ -157,9 +157,9 @@ Kim_2010_propofol <- function() {
     # 1. Individual PK parameters (Kim 2010 Table 2; Schnider 1998 additive
     #    linear covariate equations).
     vc <- exp(lvc)
-    cl <- exp(lcl) + e_wt_cl * (WT - 77) + e_lbm_cl * (LBM - 59) + e_ht_cl * (HT - 177)
-    q <- exp(lq) + e_age_q * (AGE - 53)
-    vp <- exp(lvp) + e_age_vp * (AGE - 53)
+    cl <- exp(lcl) + cov_wt_cl * (WT - 77) + cov_lbm_cl * (LBM - 59) + cov_ht_cl * (HT - 177)
+    q <- exp(lq) + cov_age_q * (AGE - 53)
+    vp <- exp(lvp) + cov_age_vp * (AGE - 53)
 
     # 2. Micro-constants (Kim 2010 Table 2).
     kel <- cl / vc

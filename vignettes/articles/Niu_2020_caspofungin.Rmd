@@ -52,9 +52,9 @@ an in-file comment giving its origin. The table below collects them.
 |----------------------|-------|-----------------|
 | `lcl` | log(0.14 L/h) | Table 3, theta CL = 0.14 (SE 8.50%); final-model CL equation (Results, "Population Pharmacokinetic Model Building") |
 | `lvc` | log(1.36 L) | Table 3, theta Vd = 1.36 (SE 15.58%); final-model Vd equation |
-| `e_bsa_cl` | 0.89 | Table 3, theta 1 = 0.89 (SE 11.36%); CL equation `(BSA/0.79)^0.89` |
-| `e_ast_cl` | -0.23 | Table 3, theta 2 = -0.23 (SE 39.13%); CL equation `(lnAST/3.38)^-0.23` |
-| `e_bsa_vc` | 1 (fixed) | Vd equation `1.36 x (BSA/0.79)`: exponent 1, not in Table 3 |
+| `cov_bsa_cl` | 0.89 | Table 3, theta 1 = 0.89 (SE 11.36%); CL equation `(BSA/0.79)^0.89` |
+| `cov_ast_cl` | -0.23 | Table 3, theta 2 = -0.23 (SE 39.13%); CL equation `(lnAST/3.38)^-0.23` |
+| `cov_bsa_vc` | 1 (fixed) | Vd equation `1.36 x (BSA/0.79)`: exponent 1, not in Table 3 |
 | `etalcl` | 0.333^2 = 0.1109 | Table 3, omega CL = 33.3%; the footnote defines omega as the "square root of inter-individual variance" |
 | `etalvc` | 0.329^2 = 0.1082 | Table 3, omega Vd = 32.9% |
 | `propSd` | 0.266 | Table 3, residual variability sigma = 26.6% (proportional; Results) |
@@ -384,7 +384,7 @@ cohort-mean AUC24.
   equations put the 0.89 exponent on CL and give Vd = 1.36 x (BSA/0.79),
   exponent 1. The text also says that BSA and AST were retained "as significant
   impacts on caspofungin clearance", and Table 2 screened covariates on CL only.
-  The equations are used: `e_bsa_cl = 0.89`, and `e_bsa_vc` is fixed at 1.
+  The equations are used: `cov_bsa_cl = 0.89`, and `cov_bsa_vc` is fixed at 1.
 - **ln(AST) covariate form.** The CL factor is `(ln(AST) / 3.38)^-0.23`, which
   follows the printed equation exactly. The reference is AST = exp(3.38),
   about 29.4 U/L. The form is undefined for AST <= 1 U/L.

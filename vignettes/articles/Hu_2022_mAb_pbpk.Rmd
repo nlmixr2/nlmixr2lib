@@ -62,9 +62,9 @@ are:
 | Parameter / equation | Value | Source location |
 |----------------------|-------|-----------------|
 | `hep_rt`, `fcrn_rt`, `mw` (defaults) | 0.66, 0.46, 148000 g/mol | Hu 2022 Table 1, trastuzumab row |
-| `spino_int`, `e_heprt_spino` | 0.53, 0.75 | Figure 4a caption |
-| `sdiffconv_int`, `e_heprt_sdiffconv` | 0.35, 0.73 | Figure 4b caption |
-| `kd60_0`, `e_fcrnrt_kd60` | 1136 nM, 0.52 | Results and Figure 2 |
+| `spino_int`, `cov_heprt_spino` | 0.53, 0.75 | Figure 4a caption |
+| `sdiffconv_int`, `cov_heprt_sdiffconv` | 0.35, 0.73 | Figure 4b caption |
+| `kd60_0`, `cov_fcrnrt_kd60` | 1136 nM, 0.52 | Results and Figure 2 |
 | `rse_spino`, `rse_sdiffconv` | 0.148, 0.197 | Figure 4 captions (residual standard error) |
 | `n_mab_reg`, `heprt_mean`, `heprt_sxx` | 22, 0.6582, 0.5475 | computed from the 22 Table 1 `Hep_RT` values |
 | `tau`, `f_recyc`, `koff60`, `kon74`, `koff74` | 0.00375 day, 0.715, 573.1/day, 0.06336/(nM day), 573.1/day | Table 4 |
@@ -253,8 +253,8 @@ reproduces the fitted profiles of Figure 3. One dose per antibody is shown.
 ```{r figure-3}
 fit_prm <- mabs |>
   transmute(id, fcrn_rt, mw,
-            spino_int = spino, e_heprt_spino = 0, rse_spino = 0,
-            sdiffconv_int = sdiffconv, e_heprt_sdiffconv = 0, rse_sdiffconv = 0)
+            spino_int = spino, cov_heprt_spino = 0, rse_spino = 0,
+            sdiffconv_int = sdiffconv, cov_heprt_sdiffconv = 0, rse_sdiffconv = 0)
 make_events <- function(d, times) {
   bind_rows(
     d |> transmute(id, time = 0, evid = 1, amt = mg_to_nmol(dose_mg, mw), cmt = "venous_mab"),

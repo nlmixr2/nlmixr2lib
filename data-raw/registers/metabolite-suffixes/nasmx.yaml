@@ -7,7 +7,7 @@ role: 'N-acetyl sulfamethoxazole (NASMX), the predominant metabolite of sulfamet
   impairment, and plasma concentrations above 75 mg/L are the accepted upper limit
   of the therapeutic range. Roughly 46% of a sulfamethoxazole dose is recovered as
   this metabolite versus 16% as unchanged parent. Drives `central_nasmx`, the `lcl_nasmx`
-  / `lvc_nasmx` parameters, the `e_<cov>_<param>_nasmx` covariate effects, the `etalcl_nasmx`
+  / `lvc_nasmx` parameters, the `cov_<cov>_<param>_nasmx` covariate effects, the `etalcl_nasmx`
   random effect, the `propSd_nasmx` residual SD and the `Cc_nasmx` observable.'
 example_models: Leegwater_2025_sulfamethoxazole.R
 notes: The `na` + parent-stem construction follows `napa` (N-acetylprocainamide),

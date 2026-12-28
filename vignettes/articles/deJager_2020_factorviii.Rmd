@@ -83,11 +83,11 @@ The same information is available programmatically via
 | `lvc` | log(3.28 L) at 70 kg | Table 2, Final FVIII Estimate, Volume of distribution |
 | `lcl` | log(0.037 L/h) at 70 kg | Table 2, Final, Clearance |
 | `lfvirtual` | log(0.200) | Table 2, Final, Bioavailability virtual dose; Appendix S1 Eq. 3 |
-| `e_wt_vc` | 1 (fixed a priori) | Methods 2.2; Appendix S1 Eq. 4; Table 2 footnote |
-| `e_wt_cl` | 0.75 (fixed a priori) | Methods 2.2; Appendix S1 Eq. 5; Table 2 footnote |
-| `e_tsurg_cl` | -0.416, reference 81 min | Table 2, Final, Surgery duration on CL; footnote |
-| `e_asa_ge3_cl` | 0.555 | Table 2, Final, ASA class III or IV on CL; footnote |
-| `e_vwf_cl` | -0.263, reference 1.65 IU/mL | Table 2, Final, VWF activity on CL; footnote |
+| `cov_wt_vc` | 1 (fixed a priori) | Methods 2.2; Appendix S1 Eq. 4; Table 2 footnote |
+| `cov_wt_cl` | 0.75 (fixed a priori) | Methods 2.2; Appendix S1 Eq. 5; Table 2 footnote |
+| `cov_tsurg_cl` | -0.416, reference 81 min | Table 2, Final, Surgery duration on CL; footnote |
+| `cov_asa_ge3_cl` | 0.555 | Table 2, Final, ASA class III or IV on CL; footnote |
+| `cov_vwf_cl` | -0.263, reference 1.65 IU/mL | Table 2, Final, VWF activity on CL; footnote |
 | `etalcl`, `etalvc` | 84.1% CV, 30.9% CV, r = 0.47 | Table 2, Final, IIV CL, IIV V, correlation; CV definition in Table 2 abbreviations |
 | `etaiov_lfvirtual_1` | 154.5% CV | Table 2, Final, IOV bioavailability virtual dose |
 | `propSd` | 0.203 | Table 2, Final, proportional residual variability; Appendix S1 Eq. 2 |

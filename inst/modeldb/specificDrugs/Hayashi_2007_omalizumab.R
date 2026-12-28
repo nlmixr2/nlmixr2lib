@@ -75,10 +75,10 @@ Hayashi_2007_omalizumab <- function() {
     lkd0         <- log(1.07);         label("Equilibrium dissociation constant at central = total_target (nM)")                                 # Hayashi 2007 Table 3
 
     # Covariate effects (power form; Hayashi 2007 page 555 equations).
-    e_wt_cl      <-  0.911;  label("Power exponent of body weight on CL_X/f (unitless)")     # Hayashi 2007 Table 3
-    e_wt_vc      <-  0.658;  label("Power exponent of body weight on V_X/f (unitless)")      # Hayashi 2007 Table 3
-    e_ige_cl_ige <- -0.281;  label("Power exponent of baseline IgE on CL_E/f (unitless)")    # Hayashi 2007 Table 3
-    e_ige_p_ige  <-  0.657;  label("Power exponent of baseline IgE on P_E/f (unitless)")     # Hayashi 2007 Table 3
+    cov_wt_cl      <-  0.911;  label("Power exponent of body weight on CL_X/f (unitless)")     # Hayashi 2007 Table 3
+    cov_wt_vc      <-  0.658;  label("Power exponent of body weight on V_X/f (unitless)")      # Hayashi 2007 Table 3
+    cov_ige_cl_ige <- -0.281;  label("Power exponent of baseline IgE on CL_E/f (unitless)")    # Hayashi 2007 Table 3
+    cov_ige_p_ige  <-  0.657;  label("Power exponent of baseline IgE on P_E/f (unitless)")     # Hayashi 2007 Table 3
     alpha        <-  0.157;  label("Concentration-dependence exponent on Kd (unitless)")     # Hayashi 2007 Table 3
 
     # IIV - log-normal; omega^2 = log(CV^2 + 1) for log-normal parameters.
@@ -120,12 +120,12 @@ Hayashi_2007_omalizumab <- function() {
     # 1. Individual parameters.
     # ------------------------------------------------------------------
     ka          <- exp(lka          + etalka)
-    cl          <- exp(lcl          + etalcl)          * (WT  / 61.1)^e_wt_cl
+    cl          <- exp(lcl          + etalcl)          * (WT  / 61.1)^cov_wt_cl
     dcl_complex <- exp(ldcl_complex + etaldcl_complex)
     cl_complex  <- cl + dcl_complex
-    cl_ige      <- exp(lcl_ige      + etalcl_ige)      * (IGE / 482.4)^e_ige_cl_ige
-    p_ige       <- exp(lp_ige       + etalp_ige)       * (IGE / 482.4)^e_ige_p_ige
-    vc          <- exp(lvc          + etalvc)          * (WT  / 61.1)^e_wt_vc
+    cl_ige      <- exp(lcl_ige      + etalcl_ige)      * (IGE / 482.4)^cov_ige_cl_ige
+    p_ige       <- exp(lp_ige       + etalp_ige)       * (IGE / 482.4)^cov_ige_p_ige
+    vc          <- exp(lvc          + etalvc)          * (WT  / 61.1)^cov_wt_vc
     v_ige       <- vc                                # V_E/f = V_X/f (Hayashi 2007 Table 3 footnote double-dagger)
     vc_complex  <- exp(lvc_complex  + etalvc_complex)
     kd0         <- exp(lkd0)

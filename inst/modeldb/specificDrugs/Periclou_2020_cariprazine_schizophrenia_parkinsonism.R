@@ -65,10 +65,10 @@ Periclou_2020_cariprazine_schizophrenia_parkinsonism <- function() {
   )
 
   ini({
-    # Table S3 'Parkinsonism'; Eq. 1.13. Logit(p) = logit_ref + e_cav_time_scaled_logit * (CAV_TIME_SCALED / 1.54)^e_cav_time_scaled_logit_pow
+    # Table S3 'Parkinsonism'; Eq. 1.13. Logit(p) = logit_ref + cov_cav_time_scaled_logit * (CAV_TIME_SCALED / 1.54)^cov_cav_time_scaled_logit_pow
     logit_ref <- -2.989; label("Logit of the probability of the parkinsonism cluster on placebo (CAV_TIME_SCALED = 0) (unitless)") # Table S3 'Parkinsonism', 'Logit intercept' = -2.989; expit = 0.0479
-    e_cav_time_scaled_logit <- 0.7774; label("Logit increment of the probability of the parkinsonism cluster at TCave = 1.54 nM/day (unitless)") # Table S3 'Parkinsonism', 'Slope for TCave term' = 0.7774
-    e_cav_time_scaled_logit_pow <- 0.6376; label("Power exponent on (TCave / 1.54 nM/day) in the exposure term (unitless)") # Table S3 'Parkinsonism', 'Power for TCave term' = 0.6376; normaliser 1.54 nM/day from Eq. 1.13 and Supplementary Material S1
+    cov_cav_time_scaled_logit <- 0.7774; label("Logit increment of the probability of the parkinsonism cluster at TCave = 1.54 nM/day (unitless)") # Table S3 'Parkinsonism', 'Slope for TCave term' = 0.7774
+    cov_cav_time_scaled_logit_pow <- 0.6376; label("Power exponent on (TCave / 1.54 nM/day) in the exposure term (unitless)") # Table S3 'Parkinsonism', 'Power for TCave term' = 0.6376; normaliser 1.54 nM/day from Eq. 1.13 and Supplementary Material S1
 
     # The source is a logistic regression with one record per patient
     # (Bernoulli likelihood, no random effect, no residual). This tiny
@@ -83,7 +83,7 @@ Periclou_2020_cariprazine_schizophrenia_parkinsonism <- function() {
     # final equation nor the parameter table carries a race term or a
     # value for one, so the race shift is not part of the published final
     # model and is omitted (see the vignette Assumptions and deviations).
-    logit_parkinsonism <- logit_ref + e_cav_time_scaled_logit * (CAV_TIME_SCALED / 1.54)^e_cav_time_scaled_logit_pow
+    logit_parkinsonism <- logit_ref + cov_cav_time_scaled_logit * (CAV_TIME_SCALED / 1.54)^cov_cav_time_scaled_logit_pow
     prob_parkinsonism <- expit(logit_parkinsonism)
 
     prob_parkinsonism ~ add(addSd_prob_parkinsonism)

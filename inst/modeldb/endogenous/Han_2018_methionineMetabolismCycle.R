@@ -69,11 +69,11 @@ Han_2018_methionineMetabolismCycle <- function() {
     # Eq 11 is reproduced for the last cohort-different rate constant in Table 1.
     # The five coefficients below correspond, one-for-one, to the five Table 1 rate
     # constants whose point estimates differ between cohorts.
-    e_t2dm_ksh <- fixed(log(13.5 / 11.6));  label("DIS_DIAB (ZDF) log-scale effect on K_SH (unitless)")  # log(13.5/11.6) = +0.1519; Han 2018 Table 1
-    e_t2dm_khm <- fixed(log(2.54 / 30.7));  label("DIS_DIAB (ZDF) log-scale effect on K_HM; Eq 8 (unitless)")  # log(2.54/30.7) = -2.4910; Han 2018 Table 1
-    e_t2dm_khc <- fixed(log(0.52 / 11.1));  label("DIS_DIAB (ZDF) log-scale effect on K_HC; Eq 10 (unitless)") # log(0.52/11.1) = -3.0606; Han 2018 Table 1
-    e_t2dm_khp <- fixed(log(20.4 / 142));   label("DIS_DIAB (ZDF) log-scale effect on K_HP; Eq 9 (unitless)")  # log(20.4/142)  = -1.9405; Han 2018 Table 1
-    e_t2dm_k_homocysteine_plasma_liver <- fixed(log(0.032 / 5.13)); label("DIS_DIAB (ZDF) log-scale effect on K_PH (unitless)")         # log(0.032/5.13)= -5.0760; Han 2018 Table 1
+    cov_t2dm_ksh <- fixed(log(13.5 / 11.6));  label("DIS_DIAB (ZDF) log-scale effect on K_SH (unitless)")  # log(13.5/11.6) = +0.1519; Han 2018 Table 1
+    cov_t2dm_khm <- fixed(log(2.54 / 30.7));  label("DIS_DIAB (ZDF) log-scale effect on K_HM; Eq 8 (unitless)")  # log(2.54/30.7) = -2.4910; Han 2018 Table 1
+    cov_t2dm_khc <- fixed(log(0.52 / 11.1));  label("DIS_DIAB (ZDF) log-scale effect on K_HC; Eq 10 (unitless)") # log(0.52/11.1) = -3.0606; Han 2018 Table 1
+    cov_t2dm_khp <- fixed(log(20.4 / 142));   label("DIS_DIAB (ZDF) log-scale effect on K_HP; Eq 9 (unitless)")  # log(20.4/142)  = -1.9405; Han 2018 Table 1
+    cov_t2dm_k_homocysteine_plasma_liver <- fixed(log(0.032 / 5.13)); label("DIS_DIAB (ZDF) log-scale effect on K_PH (unitless)")         # log(0.032/5.13)= -5.0760; Han 2018 Table 1
 
     # Inter-individual variability (Han 2018 Table 1 reports IIV as %; interpreted as CV%).
     # variance = log((CV/100)^2 + 1) for a log-normal random effect on the underlying rate constant.
@@ -96,11 +96,11 @@ Han_2018_methionineMetabolismCycle <- function() {
     vc  <- exp(lvc)
 
     # Cohort-stratified rate constants (DIS_DIAB = 0 -> control; DIS_DIAB = 1 -> ZDF).
-    ksh <- exp(lksh           + e_t2dm_ksh * DIS_DIAB)
-    khm <- exp(lkhm + etalkhm + e_t2dm_khm * DIS_DIAB)
-    khc <- exp(lkhc           + e_t2dm_khc * DIS_DIAB)
-    khp <- exp(lkhp + etalkhp + e_t2dm_khp * DIS_DIAB)
-    k_homocysteine_plasma_liver <- exp(lk_homocysteine_plasma_liver           + e_t2dm_k_homocysteine_plasma_liver * DIS_DIAB)
+    ksh <- exp(lksh           + cov_t2dm_ksh * DIS_DIAB)
+    khm <- exp(lkhm + etalkhm + cov_t2dm_khm * DIS_DIAB)
+    khc <- exp(lkhc           + cov_t2dm_khc * DIS_DIAB)
+    khp <- exp(lkhp + etalkhp + cov_t2dm_khp * DIS_DIAB)
+    k_homocysteine_plasma_liver <- exp(lk_homocysteine_plasma_liver           + cov_t2dm_k_homocysteine_plasma_liver * DIS_DIAB)
 
     # ODE system (Han 2018 Eqs 1-7). Compartment paper-mapping:
     #   met    = A(1) methionine systemic circulation (plasma; observed)

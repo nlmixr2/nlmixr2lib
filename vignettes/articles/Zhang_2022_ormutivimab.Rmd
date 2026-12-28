@@ -229,14 +229,14 @@ published Table 3 values:
 lEmax            <- log(3.6)
 let50            <- log(10.5)
 e_drug_ormu_Emax <-  0.143
-e_drug_ormu_ET50 <- -3.8
+cov_drug_ormu_ET50 <- -3.8
 lgamma           <- log(7.66)
 E0               <- -3.19
 
 emax_hrig <- exp(lEmax)
 emax_ormu <- emax_hrig + e_drug_ormu_Emax
 et50_hrig <- exp(let50)
-et50_ormu <- et50_hrig + e_drug_ormu_ET50
+et50_ormu <- et50_hrig + cov_drug_ormu_ET50
 gamma     <- exp(lgamma)
 
 asymptotic <- tibble::tibble(

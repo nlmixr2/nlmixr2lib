@@ -252,7 +252,7 @@ Geerts_2018_amyloidNeurotransmission_qsp <- function() {
     # Methods, 'APOE genotype': 1.50 units/13 weeks for APOE4+/+ and 0.50
     # for APOE4-/-, 'a 50% difference compared to the deposition rates of
     # the heterozygote APOE4+/- form at 1 unit/13 weeks'.
-    e_apoe4_kdep <- fixed(0.50)
+    cov_apoe4_kdep <- fixed(0.50)
     label("Fractional change in A-beta deposition rate per APOE4 allele above the heterozygote (unitless)")
 
     # ----- Progressive neurodegeneration -----
@@ -268,7 +268,7 @@ Geerts_2018_amyloidNeurotransmission_qsp <- function() {
     # Methods, 'APOE genotype': synaptic density '-20% for APOE4+/+ and
     # +20% for APOE4-/- relative to the APOE4+/- heterozygote genotype'.
     # Applies to SYNAPSES ONLY -- neuron density carries no APOE effect.
-    e_apoe4_syn <- fixed(0.20)
+    cov_apoe4_syn <- fixed(0.20)
     label("Fractional change in baseline synapse density per APOE4 allele above the heterozygote (unitless)")
 
     # ----- Disease state -----
@@ -323,9 +323,9 @@ Geerts_2018_amyloidNeurotransmission_qsp <- function() {
     # APOE4 effects are centred on the HETEROZYGOTE (APOE4_COUNT = 1), which
     # is the genotype the paper states both effects relative to.
     # apoeDep: 0.50 / 1.00 / 1.50 for 0 / 1 / 2 epsilon-4 alleles.
-    apoeDep <- 1 + e_apoe4_kdep * (APOE4_COUNT - 1)
+    apoeDep <- 1 + cov_apoe4_kdep * (APOE4_COUNT - 1)
     # apoeSyn: 1.20 / 1.00 / 0.80 for 0 / 1 / 2 epsilon-4 alleles.
-    apoeSyn <- 1 - e_apoe4_syn * (APOE4_COUNT - 1)
+    apoeSyn <- 1 - cov_apoe4_syn * (APOE4_COUNT - 1)
 
     # Disease-state baselines. MCI lowers BOTH densities by 3%; APOE acts on
     # synapses only. The AD arm starts at the trial baseline (1), since the

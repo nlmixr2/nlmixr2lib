@@ -81,7 +81,7 @@ for review.
 | `lq` | 10.80 L/h | Table 2, `Q` |
 | `ltclchange` | 350.0 h | Table 2, `T_CLchange` |
 | `lcl` | 12.40 L/h | Table 2, `CL_M,<TCLchange` |
-| `e_sexf_cl` | log(4.82 / 12.40) | Table 2, `CL_F,<TCLchange` = 4.82 vs male 12.40 |
+| `cov_sexf_cl` | log(4.82 / 12.40) | Table 2, `CL_F,<TCLchange` = 4.82 vs male 12.40 |
 | `lcl_late` | 45.80 L/h | Table 2, `CL_>TCLchange` |
 | `lrbase_il7` | 0.05 ng/mL | Results, "median baseline serum IL-7 concentration was 0.05 ng/mL" |
 | `etalka` / `etalfdepot` / `etalvc` / `etalq` / `etalcl` | 0.609 / 0.377 / 0.198 / 1.81 / 0.613 | Table 2 IIV rows (variances; see below) |

@@ -56,14 +56,14 @@ The same information is available programmatically via
 |----------------------|-------|-----------------|
 | `lcl` (CL at CrCl 100 mL/min) | log(1.57) L/h | Table 2 'CL, l.h-1.(100 mL/min)-1'; Results 'CL = 1.57 x CrCl/100' |
 | `lvc` (Vc at 70 kg, 60 years) | log(17.6) L | Table 2 'Vc, l.70kg-1 for a 60 years old' |
-| `e_age_vc` | 0.0094 /year | Table 2 'thetaAGE where Vc x EXP(thetaAGE*(AGE-60))' |
+| `cov_age_vc` | 0.0094 /year | Table 2 'thetaAGE where Vc x EXP(thetaAGE*(AGE-60))' |
 | `lvp` (Vp at 70 kg) | log(12.9) L | Table 2 'VP, l.70kg-1' |
 | `lq` (Q at 70 kg) | log(0.917) L/h | Table 2 'Q, l.h-1.70kg-1' |
 | `lfdepot` (F_SC) | log(0.958) | Table 2 'FSC' |
 | `lka` (KA_SC) | log(0.764) 1/h | Table 2 'KASC, h-1' |
-| `e_crcl_cl` | 1 (fixed) | Results 'CL = 1.57 x CrCl/100' (linear) |
-| `e_wt_vc`, `e_wt_vp` | 1 (fixed) | Methods (a priori allometry, exponent 1 on volumes); Results equation for Vc; Table 2 units |
-| `e_wt_q` | 0.75 (fixed) | Methods (a priori allometry, exponent 0.75 on clearances); Table 2 unit 'l.h-1.70kg-1' |
+| `cov_crcl_cl` | 1 (fixed) | Results 'CL = 1.57 x CrCl/100' (linear) |
+| `cov_wt_vc`, `cov_wt_vp` | 1 (fixed) | Methods (a priori allometry, exponent 1 on volumes); Results equation for Vc; Table 2 units |
+| `cov_wt_q` | 0.75 (fixed) | Methods (a priori allometry, exponent 0.75 on clearances); Table 2 unit 'l.h-1.70kg-1' |
 | `etalcl` | 0.453^2 = 0.2052 | Table 2 'IIV CL' 45.3%, reported as 100 x sqrt(variance) |
 | `etalvc` | 0.24^2 = 0.0576 | Table 2 'IIV VC' 24% |
 | `propSd` | 0.157 | Table 2 'Proportional error (%)' 15.7 |

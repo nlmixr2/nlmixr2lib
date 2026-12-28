@@ -88,11 +88,11 @@ Chu_2025_ravuconazole <- function() {
     lfdepot <- fixed(log(1)); label("Relative bioavailability of maintenance doses (fraction)") # Methods: 'Relative bioavailability (F) ... were assumed to be 1'
 
     # Empirical increase in F for the loading doses (study days 1-3).
-    e_trtph_loading_fdepot <- 1.63; label("Fold change in relative bioavailability for the loading doses on days 1-3 (unitless)") # Table 2: 'Fold increase in F during the loading dose phase' 1.63 (95% CI 1.38-1.9); footnote c
+    cov_trtph_loading_fdepot <- 1.63; label("Fold change in relative bioavailability for the loading doses on days 1-3 (unitless)") # Table 2: 'Fold increase in F during the loading dose phase' 1.63 (95% CI 1.38-1.9); footnote c
 
     # Allometric exponents, fixed a priori (Methods; Table 2 footnote b).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on Vmax and Q (unitless)") # Methods: 'Fixed power exponents of 0.75 and 1 were applied to CL and Vd parameters'; Table 2 footnote b applies 0.75 to Vmax
-    e_wt_vc <- fixed(1); label("Allometric exponent on Vc and Vp (unitless)") # Methods: 'Fixed power exponents of 0.75 and 1 were applied to CL and Vd parameters'
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on Vmax and Q (unitless)") # Methods: 'Fixed power exponents of 0.75 and 1 were applied to CL and Vd parameters'; Table 2 footnote b applies 0.75 to Vmax
+    cov_wt_vc <- fixed(1); label("Allometric exponent on Vc and Vp (unitless)") # Methods: 'Fixed power exponents of 0.75 and 1 were applied to CL and Vd parameters'
 
     # IIV / IOV: Table 2 reports CV% = sqrt(exp(omega^2) - 1), so
     # omega^2 = log(1 + CV^2).
@@ -107,8 +107,8 @@ Chu_2025_ravuconazole <- function() {
 
   model({
     ref_wt <- 70
-    wt_cl <- (WT / ref_wt)^e_wt_cl
-    wt_v <- (WT / ref_wt)^e_wt_vc
+    wt_cl <- (WT / ref_wt)^cov_wt_cl
+    wt_v <- (WT / ref_wt)^cov_wt_vc
 
     ka <- exp(lka)
     vmax <- exp(lvmax) * wt_cl
@@ -130,7 +130,7 @@ Chu_2025_ravuconazole <- function() {
     d/dt(central) <- ka * depot - vmax * Cc / (km + Cc) - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
-    f(depot) <- exp(lfdepot + etaiov_lfdepot) * e_trtph_loading_fdepot^TRTPH_LOADING
+    f(depot) <- exp(lfdepot + etaiov_lfdepot) * cov_trtph_loading_fdepot^TRTPH_LOADING
 
     Cc ~ prop(propSd)
   })

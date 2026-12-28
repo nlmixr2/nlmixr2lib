@@ -111,13 +111,13 @@ Saito_2019_ipragliflozin <- function() {
     lvp <- log(68.1)
     label("Apparent peripheral volume Vp/F (L)") # Table 3 'Vp (L)' = 68.1
 
-    e_crcl_cl <- 0.233
+    cov_crcl_cl <- 0.233
     label("Power exponent of GFR (mL/min, ref 90) on CL/F (unitless)") # Table 3 'GFR effect on CL' = 0.233; Equation 4
-    e_tpro_cl <- -0.417
+    cov_tpro_cl <- -0.417
     label("Power exponent of total protein (g/dL, ref 7.0) on CL/F (unitless)") # Table 3 'TPRO effect on CL' = -0.417; Equation 4
-    e_tbili_cl <- -0.0681
+    cov_tbili_cl <- -0.0681
     label("Power exponent of total bilirubin (mg/dL, ref 0.8) on CL/F (unitless)") # Table 3 'TBIL effect on CL' = -0.0681; Equation 4
-    e_bsa_cl <- 0.610
+    cov_bsa_cl <- 0.610
     label("Power exponent of body surface area (m^2, ref 1.73) on CL/F (unitless)") # Table 3 'BSA effect on CL' = 0.610; Equation 4
 
     etalcl ~ 0.0533 # Table 3 'omega2: CL' = 0.0533 (CV 23.4%)
@@ -133,10 +133,10 @@ Saito_2019_ipragliflozin <- function() {
     # Equation 4
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) *
-      (CRCL / 90)^e_crcl_cl *
-      (tpro_gdl / 7.0)^e_tpro_cl *
-      (tbili_mgdl / 0.8)^e_tbili_cl *
-      (BSA / 1.73)^e_bsa_cl
+      (CRCL / 90)^cov_crcl_cl *
+      (tpro_gdl / 7.0)^cov_tpro_cl *
+      (tbili_mgdl / 0.8)^cov_tbili_cl *
+      (BSA / 1.73)^cov_bsa_cl
     vc <- exp(lvc)
     q <- exp(lq)
     vp <- exp(lvp)

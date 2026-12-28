@@ -74,16 +74,16 @@ The same information is available programmatically via
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lktr` (transit rate, ER reference) | 3.34 1/h | Methods eq. `ktr = 3.34 x 1.53^formulation`; Woillard 2011 Table 4 |
-| `e_form_tac_ir_ktr` | 1.53 | same equation |
+| `cov_form_tac_ir_ktr` | 1.53 | same equation |
 | `lcl` (CL/F at HCT 35 %, nonexpresser) | 21.2 L/h | Methods eq. `CL/F = 21.2 x (Hct/35)^-1.14 x 2.00^CYP` |
-| `e_hct_cl` | -1.14 | same equation |
-| `e_cyp3a5_expr_cl` | 2.00 | same equation |
+| `cov_hct_cl` | -1.14 | same equation |
+| `cov_cyp3a5_expr_cl` | 2.00 | same equation |
 | `lq` (Q/F) | 79 L/h | Methods eq. `Q/F = 79 L/h` |
 | `lvc` (Vc/F, ER reference) | 486 L | Methods eq. `Vc/F = 486 x 0.29^formulation` |
-| `e_form_tac_ir_vc` | 0.29 | same equation |
+| `cov_form_tac_ir_vc` | 0.29 | same equation |
 | `lvp` (Vp/F) | 271 L | Methods eq. `Vp/F = 271 L` |
-| `e_conmed_rtv_cl` (thetaCL) | 0 (fixed) | Table 2 `thetaCL 0 FIXED` |
-| `e_conmed_rtv_f` (thetaF) | 7.99 | Table 2 `thetaF 7.99` (RSE 24.3 %) |
+| `cov_conmed_rtv_cl` (thetaCL) | 0 (fixed) | Table 2 `thetaCL 0 FIXED` |
+| `cov_conmed_rtv_f` (thetaF) | 7.99 | Table 2 `thetaF 7.99` (RSE 24.3 %) |
 | `lkout` | 0.0125 1/h | Table 2 `kout 0.0125` (RSE 31.2 %) |
 | IIV `ktr`/`CL`/`Vc`/`Q`/`Vp` | 24/28/31/54/60 CV% | Woillard 2011 Table 4 (IPV) |
 | IIV thetaF | 120 CV% | Table 2 `IIV for thetaF 120` |

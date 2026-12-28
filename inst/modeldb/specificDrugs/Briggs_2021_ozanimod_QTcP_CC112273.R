@@ -7,7 +7,7 @@ Briggs_2021_ozanimod_QTcP_CC112273 <- function() {
     "1.84 mg once daily) or placebo. Its AIC was 5 units above the",
     "CC1084037 model; it is one of the two single-analyte models (with",
     "the CC1084037 model) the authors used for their DeltaDeltaQTcP",
-    "predictions. QTcP = rbase * exp(etalrbase) + e_sexf_rbase * SEXF +",
+    "predictions. QTcP = rbase * exp(etalrbase) + cov_sexf_rbase * SEXF +",
     "(emax + etaemax) * C / (ec50 + C), with additive IIV on Emax and",
     "combined additive + proportional residual error. PD-only model: the",
     "CC112273 plasma concentration (pmol/L) is supplied as a",
@@ -95,7 +95,7 @@ Briggs_2021_ozanimod_QTcP_CC112273 <- function() {
   ini({
     lrbase <- log(394)
     label("Typical baseline QTcP for a man (ms)") # Table 1 CC112273 'Baseline, msec' = 394 (SE 2.4)
-    e_sexf_rbase <- 22.4
+    cov_sexf_rbase <- 22.4
     label("Additive effect of female sex on the baseline QTcP (ms)") # Table 1 CC112273 'Sex, msec' = 22.4 (SE 3.43)
     emax <- 1.26
     label("Maximum CC112273-related increase in QTcP (ms)") # Table 1 CC112273 'Emax, msec' = 1.26 (SE 1.37)
@@ -113,7 +113,7 @@ Briggs_2021_ozanimod_QTcP_CC112273 <- function() {
 
   model({
     ec50 <- exp(lec50)
-    rbase <- exp(lrbase + etalrbase) + e_sexf_rbase * SEXF
+    rbase <- exp(lrbase + etalrbase) + cov_sexf_rbase * SEXF
     emax_i <- emax + etaemax
     QTcP <- rbase + emax_i * CP_OZANIMOD_CC112273_PM / (ec50 + CP_OZANIMOD_CC112273_PM)
     QTcP ~ add(addSd) + prop(propSd) + combined2()

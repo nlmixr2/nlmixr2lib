@@ -129,9 +129,9 @@ Courlet_2021_rosuvastatin <- function() {
     lrbase <- log(3.6); label("Typical baseline non-HDL-cholesterol at age 60 without ARV effects (mmol/L)") # Table 2, 'Baseline (mmol.L-1)' = 3.6 (RSE 7%)
     lic50 <- log(15.8); label("Rosuvastatin concentration for 50% inhibition of non-HDL-cholesterol production IC50 (ng/mL)") # Table 2, 'IC50 (ng/mL)' = 15.8 (RSE 30%)
 
-    e_conmed_antiretroviral_lipid_adverse_rbase <- 0.12; label("Fractional change in baseline with a lipid-adverse ARV (unitless)") # Table 2, 'theta ARV' = 0.12 (RSE 65%)
-    e_conmed_etravirine_rbase <- -0.14; label("Fractional change in baseline with etravirine (unitless)") # Table 2, 'theta ETV' = -0.14 (RSE 39%)
-    e_age_rbase <- -0.81; label("Linear effect of (AGE - 60)/60 on baseline (unitless)") # Table 2, 'theta age' = -0.81 (RSE 24%)
+    cov_conmed_antiretroviral_lipid_adverse_rbase <- 0.12; label("Fractional change in baseline with a lipid-adverse ARV (unitless)") # Table 2, 'theta ARV' = 0.12 (RSE 65%)
+    cov_conmed_etravirine_rbase <- -0.14; label("Fractional change in baseline with etravirine (unitless)") # Table 2, 'theta ETV' = -0.14 (RSE 39%)
+    cov_age_rbase <- -0.81; label("Linear effect of (AGE - 60)/60 on baseline (unitless)") # Table 2, 'theta age' = -0.81 (RSE 24%)
 
     # Between-subject variability, CV% converted with omega^2 = log(1 + CV^2)
     etalcl ~ 0.231191 # Table 2, 'omega Cl (CV%)' = 51
@@ -169,9 +169,9 @@ Courlet_2021_rosuvastatin <- function() {
     # Table 2 footnote 'Final model':
     # baseline = 3.6 x (1 + 0.12 x ARV) x (1 - 0.14 x ETV) x (1 - 0.81 x (age - 60)/60)
     rbase <- exp(lrbase + etalrbase) *
-      (1 + e_conmed_antiretroviral_lipid_adverse_rbase * CONMED_ANTIRETROVIRAL_LIPID_ADVERSE) *
-      (1 + e_conmed_etravirine_rbase * CONMED_ETRAVIRINE) *
-      (1 + e_age_rbase * (AGE - 60) / 60)
+      (1 + cov_conmed_antiretroviral_lipid_adverse_rbase * CONMED_ANTIRETROVIRAL_LIPID_ADVERSE) *
+      (1 + cov_conmed_etravirine_rbase * CONMED_ETRAVIRINE) *
+      (1 + cov_age_rbase * (AGE - 60) / 60)
     kin <- exp(lkin)
     ic50 <- exp(lic50 + etalic50)
     # Kout = Kin / baseline (Methods, Pharmacokinetic/Pharmacodynamic model)

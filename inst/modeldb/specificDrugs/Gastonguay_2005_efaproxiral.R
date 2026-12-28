@@ -127,22 +127,22 @@ Gastonguay_2005_efaproxiral <- function() {
     # Sign convention matches Equation 1: parameter_i = TVP *
     #   prod_k (cov_k / cov_ref_k)^theta_k.
     # ------------------------------------------------------------------
-    e_bsa_cl  <-  0.528;  label("Power-model exponent of (BSA/1.8) on CL (unitless)")    # Table 3: theta_CL~BSA = 0.528 (RSE 101%)
-    e_age_cl  <- -1.0;    label("Power-model exponent of (AGE/60) on CL (unitless)")    # Table 3: theta_CL~AGE = -1 (RSE 25%)
-    e_bsa_vc  <-  1.15;   label("Power-model exponent of (BSA/1.8) on V1 (unitless)")    # Table 3: theta_V1~BSA = 1.15 (RSE 11%)
-    e_age_vc  <- -0.282;  label("Power-model exponent of (AGE/60) on V1 (unitless)")    # Table 3: theta_V1~AGE = -0.282 (RSE 27%)
-    e_alb_vc  <-  0.357;  label("Power-model exponent of (BALB/3.5) on V1 (unitless)")   # Table 3: theta_V1~BALB = 0.357 (RSE 47%)
-    e_bsa_q   <-  0.199;  label("Power-model exponent of (BSA/1.8) on Q (unitless)")    # Table 3: theta_Q~BSA = 0.199 (RSE 426%)
-    e_bsa_vp  <-  2.62;   label("Power-model exponent of (BSA/1.8) on V2 (unitless)")    # Table 3: theta_V2~BSA = 2.62 (RSE 29%)
-    e_age_vp  <-  0.524;  label("Power-model exponent of (AGE/60) on V2 (unitless)")    # Table 3: theta_V2~AGE = 0.524 (RSE 81%)
-    e_alb_vp  <- -2.35;   label("Power-model exponent of (BALB/3.5) on V2 (unitless)")   # Table 3: theta_V2~BALB = -2.35 (RSE 57%)
+    cov_bsa_cl  <-  0.528;  label("Power-model exponent of (BSA/1.8) on CL (unitless)")    # Table 3: theta_CL~BSA = 0.528 (RSE 101%)
+    cov_age_cl  <- -1.0;    label("Power-model exponent of (AGE/60) on CL (unitless)")    # Table 3: theta_CL~AGE = -1 (RSE 25%)
+    cov_bsa_vc  <-  1.15;   label("Power-model exponent of (BSA/1.8) on V1 (unitless)")    # Table 3: theta_V1~BSA = 1.15 (RSE 11%)
+    cov_age_vc  <- -0.282;  label("Power-model exponent of (AGE/60) on V1 (unitless)")    # Table 3: theta_V1~AGE = -0.282 (RSE 27%)
+    cov_alb_vc  <-  0.357;  label("Power-model exponent of (BALB/3.5) on V1 (unitless)")   # Table 3: theta_V1~BALB = 0.357 (RSE 47%)
+    cov_bsa_q   <-  0.199;  label("Power-model exponent of (BSA/1.8) on Q (unitless)")    # Table 3: theta_Q~BSA = 0.199 (RSE 426%)
+    cov_bsa_vp  <-  2.62;   label("Power-model exponent of (BSA/1.8) on V2 (unitless)")    # Table 3: theta_V2~BSA = 2.62 (RSE 29%)
+    cov_age_vp  <-  0.524;  label("Power-model exponent of (AGE/60) on V2 (unitless)")    # Table 3: theta_V2~AGE = 0.524 (RSE 81%)
+    cov_alb_vp  <- -2.35;   label("Power-model exponent of (BALB/3.5) on V2 (unitless)")   # Table 3: theta_V2~BALB = -2.35 (RSE 57%)
 
     # ------------------------------------------------------------------
     # Covariate effects on SLPRBC (continuous power model).
     # ------------------------------------------------------------------
-    e_dose_efp_max_slprbc <- -0.125;  label("Power-model exponent of (MDOS/6800) on SLPRBC (unitless)") # Table 3: theta_SLPRBC~MDOS = -0.125 (RSE 42%)
-    e_age_slprbc          <- -0.109;  label("Power-model exponent of (AGE/60) on SLPRBC (unitless)")   # Table 3: theta_SLPRBC~AGE = -0.109 (RSE 49%)
-    e_alb_slprbc          <-  0.367;  label("Power-model exponent of (BALB/3.5) on SLPRBC (unitless)") # Table 3: theta_SLPRBC~BALB = 0.367 (RSE 38%)
+    cov_dose_efp_max_slprbc <- -0.125;  label("Power-model exponent of (MDOS/6800) on SLPRBC (unitless)") # Table 3: theta_SLPRBC~MDOS = -0.125 (RSE 42%)
+    cov_age_slprbc          <- -0.109;  label("Power-model exponent of (AGE/60) on SLPRBC (unitless)")   # Table 3: theta_SLPRBC~AGE = -0.109 (RSE 49%)
+    cov_alb_slprbc          <-  0.367;  label("Power-model exponent of (BALB/3.5) on SLPRBC (unitless)") # Table 3: theta_SLPRBC~BALB = 0.367 (RSE 38%)
 
     # ------------------------------------------------------------------
     # Covariate effects on SLPp50 (categorical power model with lung as
@@ -150,12 +150,12 @@ Gastonguay_2005_efaproxiral <- function() {
     #   (theta_CATP2)^CATP2 * (theta_CATP3)^CATP3 * (theta_CATP4)^CATP4
     # is equivalent to the log-linear form
     #   log(SLPp50) = log(theta) + CATP2 * log(theta_CATP2) + ...
-    # so the canonical e_<cov>_<param> effect parameters carry the
+    # so the canonical cov_<cov>_<param> effect parameters carry the
     # natural log of the paper's linear-scale multipliers.
     # ------------------------------------------------------------------
-    e_breast_slope_p50 <- log(1.11);   label("Log-multiplier on SLPp50 for breast; CATP=2 vs lung (unitless)")        # Table 3: theta_SLPp50~CATP2 = 1.11 (RSE 8%)
-    e_glio_slope_p50   <- log(1.28);   label("Log-multiplier on SLPp50 for cranial GBM; CATP=3 vs lung (unitless)")   # Table 3: theta_SLPp50~CATP3 = 1.28 (RSE 18%)
-    e_other_slope_p50  <- log(0.854);  label("Log-multiplier on SLPp50 for other cancer type; CATP=4 vs lung (unitless)") # Table 3: theta_SLPp50~CATP4 = 0.854 (RSE 11%)
+    cov_breast_slope_p50 <- log(1.11);   label("Log-multiplier on SLPp50 for breast; CATP=2 vs lung (unitless)")        # Table 3: theta_SLPp50~CATP2 = 1.11 (RSE 8%)
+    cov_glio_slope_p50   <- log(1.28);   label("Log-multiplier on SLPp50 for cranial GBM; CATP=3 vs lung (unitless)")   # Table 3: theta_SLPp50~CATP3 = 1.28 (RSE 18%)
+    cov_other_slope_p50  <- log(0.854);  label("Log-multiplier on SLPp50 for other cancer type; CATP=4 vs lung (unitless)") # Table 3: theta_SLPp50~CATP4 = 0.854 (RSE 11%)
 
     # ------------------------------------------------------------------
     # IIV - Table 3 reports omega^2 directly (and a back-converted CV%);
@@ -201,31 +201,31 @@ Gastonguay_2005_efaproxiral <- function() {
 
     # ---- 2. Individual PK parameters (power-model covariate effects) ----
     cl <- exp(lcl + etalcl) *
-            (BSA / 1.8)^e_bsa_cl *
-            (AGE / 60)^e_age_cl
+            (BSA / 1.8)^cov_bsa_cl *
+            (AGE / 60)^cov_age_cl
     vc <- exp(lvc + etalvc) *
-            (BSA / 1.8)^e_bsa_vc *
-            (AGE / 60)^e_age_vc *
-            (alb_gdL / 3.5)^e_alb_vc
+            (BSA / 1.8)^cov_bsa_vc *
+            (AGE / 60)^cov_age_vc *
+            (alb_gdL / 3.5)^cov_alb_vc
     q  <- exp(lq  + etalq) *
-            (BSA / 1.8)^e_bsa_q
+            (BSA / 1.8)^cov_bsa_q
     vp <- exp(lvp + etalvp) *
-            (BSA / 1.8)^e_bsa_vp *
-            (AGE / 60)^e_age_vp *
-            (alb_gdL / 3.5)^e_alb_vp
+            (BSA / 1.8)^cov_bsa_vp *
+            (AGE / 60)^cov_age_vp *
+            (alb_gdL / 3.5)^cov_alb_vp
 
     # ---- 3. Individual RBC:plasma proportionality ----
     slprbc <- exp(lslprbc + etalslprbc) *
-                (DOSE_EFP_MAX_MG / 6800)^e_dose_efp_max_slprbc *
-                (AGE / 60)^e_age_slprbc *
-                (alb_gdL / 3.5)^e_alb_slprbc
+                (DOSE_EFP_MAX_MG / 6800)^cov_dose_efp_max_slprbc *
+                (AGE / 60)^cov_age_slprbc *
+                (alb_gdL / 3.5)^cov_alb_slprbc
 
     # ---- 4. Individual PD parameters ----
     rbase_p50 <- exp(lrbase_p50 + etalrbase_p50)
     slope_p50 <- exp(lslope_p50 + etalslope_p50 +
-                       e_breast_slope_p50 * TUMTP_BREAST +
-                       e_glio_slope_p50   * TUMTP_GLIO   +
-                       e_other_slope_p50  * TUMTP_OTHER)
+                       cov_breast_slope_p50 * TUMTP_BREAST +
+                       cov_glio_slope_p50   * TUMTP_GLIO   +
+                       cov_other_slope_p50  * TUMTP_OTHER)
 
     # ---- 5. Micro-constants ----
     kel <- cl / vc

@@ -349,7 +349,7 @@ Larson_2026_sulbactam_durlobactam_pediatric_allometry <- function() {
 
     fe <- fixed(0.660); label("Durlobactam fraction of total CL excreted renally (unitless)")  # Poster P-444 durlobactam panel: FE = 0.660 in CL_NR_DUR and CL_R_DUR; fixed per Cammarata 2024 Results ('refit using the corrected FE values of 0.660 for durlobactam')
 
-    e_crcl_cl_renal <- 0.694; label("Durlobactam CLcr power exponent on the renal CL arm (unitless)") # Poster P-444 durlobactam panel: CL_R_DUR = 0.660 x 9.36 x [CLcr/90]^0.694
+    cov_crcl_cl_renal <- 0.694; label("Durlobactam CLcr power exponent on the renal CL arm (unitless)") # Poster P-444 durlobactam panel: CL_R_DUR = 0.660 x 9.36 x [CLcr/90]^0.694
 
     # ---------------------------------------------------------------------
     # ALLOMETRIC BODY-SIZE EXPONENTS (printed in red in the poster panels).
@@ -358,22 +358,22 @@ Larson_2026_sulbactam_durlobactam_pediatric_allometry <- function() {
     # and Vp for both drugs'. The panels print (WTKG/75)^0.75 on the SUM
     # CL_NR + CL_R and on Q, and (WTKG/75)^1.00 on Vc and Vp.
     # ---------------------------------------------------------------------
-    e_wt_cl <- fixed(0.75); label("Durlobactam allometric exponent on total CL (unitless)") # Poster P-444 durlobactam panel: (CL_NR + CL_R) x [WTKG/75]^0.75
-    e_wt_vc <- fixed(1.0);  label("Durlobactam allometric exponent on Vc (unitless)")       # Poster P-444 durlobactam panel: Vc_DUR = 12.5 x [WTKG/75]^1.00
-    e_wt_q  <- fixed(0.75); label("Durlobactam allometric exponent on Q (unitless)")        # Poster P-444 durlobactam panel: Q_DUR = 4.42 x [WTKG/75]^0.75
-    e_wt_vp <- fixed(1.0);  label("Durlobactam allometric exponent on Vp (unitless)")       # Poster P-444 durlobactam panel: Vp_DUR = 5.83 x [WTKG/75]^1.00
+    cov_wt_cl <- fixed(0.75); label("Durlobactam allometric exponent on total CL (unitless)") # Poster P-444 durlobactam panel: (CL_NR + CL_R) x [WTKG/75]^0.75
+    cov_wt_vc <- fixed(1.0);  label("Durlobactam allometric exponent on Vc (unitless)")       # Poster P-444 durlobactam panel: Vc_DUR = 12.5 x [WTKG/75]^1.00
+    cov_wt_q  <- fixed(0.75); label("Durlobactam allometric exponent on Q (unitless)")        # Poster P-444 durlobactam panel: Q_DUR = 4.42 x [WTKG/75]^0.75
+    cov_wt_vp <- fixed(1.0);  label("Durlobactam allometric exponent on Vp (unitless)")       # Poster P-444 durlobactam panel: Vp_DUR = 5.83 x [WTKG/75]^1.00
 
-    e_renalimp_sev_cl     <- -0.508; label("Durlobactam proportional shift in total CL for CLcr < 30 mL/min/1.73 m^2 (fraction)") # Poster P-444 durlobactam panel: (1 - 0.508 x BCLCRNLT30)
-    e_region_eastasia_cl  <- -0.191; label("Durlobactam proportional shift in total CL for East Asian region (fraction)")         # Poster P-444 durlobactam panel: (1 - 0.191 x EASIAFL) on CLtot_DUR
-    e_region_eastasia_vc  <- -0.261; label("Durlobactam proportional shift in Vc for East Asian region (fraction)")               # Poster P-444 durlobactam panel: (1 - 0.261 x EASIAFL) on Vc_DUR
+    cov_renalimp_sev_cl     <- -0.508; label("Durlobactam proportional shift in total CL for CLcr < 30 mL/min/1.73 m^2 (fraction)") # Poster P-444 durlobactam panel: (1 - 0.508 x BCLCRNLT30)
+    cov_region_eastasia_cl  <- -0.191; label("Durlobactam proportional shift in total CL for East Asian region (fraction)")         # Poster P-444 durlobactam panel: (1 - 0.191 x EASIAFL) on CLtot_DUR
+    cov_region_eastasia_vc  <- -0.261; label("Durlobactam proportional shift in Vc for East Asian region (fraction)")               # Poster P-444 durlobactam panel: (1 - 0.261 x EASIAFL) on Vc_DUR
 
     # Infection type: the poster panel prints (1 + Theta(VcINFTYPN)) on Vc
     # without values, so the coefficients are Cammarata 2024 Table 1's. That
     # paper reports that the refit altered 'only ... the relationships
     # between CL and CLcr' to a noticeable extent.
-    e_habp_vabp_vc   <- 1.52;  label("Durlobactam proportional shift in Vc for HABP or VABP (fraction)")  # Cammarata 2024 Table 1 Durlobactam: V1INFTYPN1&2 = 1.52 (%SEM 26.5)
-    e_cuti_vc        <- 0.343; label("Durlobactam proportional shift in Vc for cUTI (fraction)")          # Cammarata 2024 Table 1 Durlobactam: V1INFTYPN3 = 0.343 (%SEM 62.3)
-    e_bacteremia_vc  <- 3.32;  label("Durlobactam proportional shift in Vc for bacteremia (fraction)")    # Cammarata 2024 Table 1 Durlobactam: V1INFTYPN4 = 3.32 (%SEM 53.7)
+    cov_habp_vabp_vc   <- 1.52;  label("Durlobactam proportional shift in Vc for HABP or VABP (fraction)")  # Cammarata 2024 Table 1 Durlobactam: V1INFTYPN1&2 = 1.52 (%SEM 26.5)
+    cov_cuti_vc        <- 0.343; label("Durlobactam proportional shift in Vc for cUTI (fraction)")          # Cammarata 2024 Table 1 Durlobactam: V1INFTYPN3 = 0.343 (%SEM 62.3)
+    cov_bacteremia_vc  <- 3.32;  label("Durlobactam proportional shift in Vc for bacteremia (fraction)")    # Cammarata 2024 Table 1 Durlobactam: V1INFTYPN4 = 3.32 (%SEM 53.7)
 
     # =====================================================================
     # SULBACTAM structural parameters, as printed in poster P-444's 'Adult
@@ -395,28 +395,28 @@ Larson_2026_sulbactam_durlobactam_pediatric_allometry <- function() {
 
     fe_sbt <- fixed(0.648); label("Sulbactam fraction of total CL excreted renally (unitless)") # Poster P-444 sulbactam panel: FE = 0.648 in CL_NR_SUL and CL_R_SUL; fixed per Cammarata 2024 Results ('0.648 for sulbactam')
 
-    e_crcl_cl_renal_sbt <- 0.932; label("Sulbactam CLcr power exponent on the renal CL arm (unitless)") # Poster P-444 sulbactam panel: CL_R_SUL = 0.648 x 13.6 x [CLcr/90]^0.932
+    cov_crcl_cl_renal_sbt <- 0.932; label("Sulbactam CLcr power exponent on the renal CL arm (unitless)") # Poster P-444 sulbactam panel: CL_R_SUL = 0.648 x 13.6 x [CLcr/90]^0.932
 
-    e_wt_cl_sbt <- fixed(0.75); label("Sulbactam allometric exponent on total CL (unitless)") # Poster P-444 sulbactam panel: (CL_NR + CL_R) x [WTKG/75]^0.75
-    e_wt_vc_sbt <- fixed(1.0);  label("Sulbactam allometric exponent on Vc (unitless)")       # Poster P-444 sulbactam panel: Vc_SUL = 12.1 x [WTKG/75]^1.00
-    e_wt_q_sbt  <- fixed(0.75); label("Sulbactam allometric exponent on Q (unitless)")        # Poster P-444 sulbactam panel: Q_SUL = 7.82 x [WTKG/75]^0.75
-    e_wt_vp_sbt <- fixed(1.0);  label("Sulbactam allometric exponent on Vp (unitless)")       # Poster P-444 sulbactam panel: Vp_SUL = 6.98 x [WTKG/75]^1.00
+    cov_wt_cl_sbt <- fixed(0.75); label("Sulbactam allometric exponent on total CL (unitless)") # Poster P-444 sulbactam panel: (CL_NR + CL_R) x [WTKG/75]^0.75
+    cov_wt_vc_sbt <- fixed(1.0);  label("Sulbactam allometric exponent on Vc (unitless)")       # Poster P-444 sulbactam panel: Vc_SUL = 12.1 x [WTKG/75]^1.00
+    cov_wt_q_sbt  <- fixed(0.75); label("Sulbactam allometric exponent on Q (unitless)")        # Poster P-444 sulbactam panel: Q_SUL = 7.82 x [WTKG/75]^0.75
+    cov_wt_vp_sbt <- fixed(1.0);  label("Sulbactam allometric exponent on Vp (unitless)")       # Poster P-444 sulbactam panel: Vp_SUL = 6.98 x [WTKG/75]^1.00
 
-    e_renalimp_sev_cl_sbt <- -0.560; label("Sulbactam proportional shift in total CL for CLcr < 30 mL/min/1.73 m^2 (fraction)") # Poster P-444 sulbactam panel: (1 - 0.560 x BCLCRNLT30)
+    cov_renalimp_sev_cl_sbt <- -0.560; label("Sulbactam proportional shift in total CL for CLcr < 30 mL/min/1.73 m^2 (fraction)") # Poster P-444 sulbactam panel: (1 - 0.560 x BCLCRNLT30)
 
     # Infection type: printed only as (1 + Theta(CLINFTYPN)) and
     # (1 + Theta(VcINFTYPN)); coefficients from Cammarata 2024 Table 1.
-    e_habp_cl_sbt       <- -0.424; label("Sulbactam proportional shift in total CL for HABP (fraction)")       # Cammarata 2024 Table 1 Sulbactam: CLINFTYPN1 = -0.424 (%SEM 19.4)
-    e_vabp_cl_sbt       <- -0.298; label("Sulbactam proportional shift in total CL for VABP (fraction)")       # Cammarata 2024 Table 1 Sulbactam: CLINFTYPN2 = -0.298 (%SEM 36.5)
-    e_cuti_cl_sbt       <- -0.157; label("Sulbactam proportional shift in total CL for cUTI (fraction)")       # Cammarata 2024 Table 1 Sulbactam: CLINFTYPN3 = -0.157 (%SEM 96.8)
-    e_bacteremia_cl_sbt <- -0.444; label("Sulbactam proportional shift in total CL for bacteremia (fraction)") # Cammarata 2024 Table 1 Sulbactam: CLINFTYPN4 = -0.444 (%SEM 20.9)
-    e_ap_cl_sbt         <- -0.382; label("Sulbactam proportional shift in total CL for acute pyelonephritis (fraction)") # Cammarata 2024 Table 1 Sulbactam: CLINFTYPN5 = -0.382 (%SEM 28.8)
+    cov_habp_cl_sbt       <- -0.424; label("Sulbactam proportional shift in total CL for HABP (fraction)")       # Cammarata 2024 Table 1 Sulbactam: CLINFTYPN1 = -0.424 (%SEM 19.4)
+    cov_vabp_cl_sbt       <- -0.298; label("Sulbactam proportional shift in total CL for VABP (fraction)")       # Cammarata 2024 Table 1 Sulbactam: CLINFTYPN2 = -0.298 (%SEM 36.5)
+    cov_cuti_cl_sbt       <- -0.157; label("Sulbactam proportional shift in total CL for cUTI (fraction)")       # Cammarata 2024 Table 1 Sulbactam: CLINFTYPN3 = -0.157 (%SEM 96.8)
+    cov_bacteremia_cl_sbt <- -0.444; label("Sulbactam proportional shift in total CL for bacteremia (fraction)") # Cammarata 2024 Table 1 Sulbactam: CLINFTYPN4 = -0.444 (%SEM 20.9)
+    cov_ap_cl_sbt         <- -0.382; label("Sulbactam proportional shift in total CL for acute pyelonephritis (fraction)") # Cammarata 2024 Table 1 Sulbactam: CLINFTYPN5 = -0.382 (%SEM 28.8)
 
-    e_habp_vc_sbt       <-  0.836; label("Sulbactam proportional shift in Vc for HABP (fraction)")       # Cammarata 2024 Table 1 Sulbactam: V3INFTYPN1 = 0.836 (%SEM 25.3)
-    e_vabp_vc_sbt       <-  1.43;  label("Sulbactam proportional shift in Vc for VABP (fraction)")       # Cammarata 2024 Table 1 Sulbactam: V3INFTYPN2 = 1.43 (%SEM 19.5)
-    e_cuti_vc_sbt       <-  0.17;  label("Sulbactam proportional shift in Vc for cUTI (fraction)")       # Cammarata 2024 Table 1 Sulbactam: V3INFTYPN3 = 0.17 (%SEM 89.8)
-    e_bacteremia_vc_sbt <-  1.85;  label("Sulbactam proportional shift in Vc for bacteremia (fraction)") # Cammarata 2024 Table 1 Sulbactam: V3INFTYPN4 = 1.85 (%SEM 44.7)
-    e_ap_vc_sbt         <- -0.704; label("Sulbactam proportional shift in Vc for acute pyelonephritis (fraction)") # Cammarata 2024 Table 1 Sulbactam: V3INFTYPN5 = -0.704 (%SEM 13.2)
+    cov_habp_vc_sbt       <-  0.836; label("Sulbactam proportional shift in Vc for HABP (fraction)")       # Cammarata 2024 Table 1 Sulbactam: V3INFTYPN1 = 0.836 (%SEM 25.3)
+    cov_vabp_vc_sbt       <-  1.43;  label("Sulbactam proportional shift in Vc for VABP (fraction)")       # Cammarata 2024 Table 1 Sulbactam: V3INFTYPN2 = 1.43 (%SEM 19.5)
+    cov_cuti_vc_sbt       <-  0.17;  label("Sulbactam proportional shift in Vc for cUTI (fraction)")       # Cammarata 2024 Table 1 Sulbactam: V3INFTYPN3 = 0.17 (%SEM 89.8)
+    cov_bacteremia_vc_sbt <-  1.85;  label("Sulbactam proportional shift in Vc for bacteremia (fraction)") # Cammarata 2024 Table 1 Sulbactam: V3INFTYPN4 = 1.85 (%SEM 44.7)
+    cov_ap_vc_sbt         <- -0.704; label("Sulbactam proportional shift in Vc for acute pyelonephritis (fraction)") # Cammarata 2024 Table 1 Sulbactam: V3INFTYPN5 = -0.704 (%SEM 13.2)
 
     # =====================================================================
     # EPITHELIAL LINING FLUID SUB-MODEL (Cammarata 2024 Table S6). Not in
@@ -472,62 +472,62 @@ Larson_2026_sulbactam_durlobactam_pediatric_allometry <- function() {
     #    mutually exclusive, so the proportional shifts are summed inside a
     #    single (1 + ...) bracket -- the poster's (1 + Theta(...INFTYPN)).
     # ------------------------------------------------------------------
-    infect_vc     <- 1 + e_habp_vabp_vc  * (DIS_HABP + DIS_VABP) +
-                         e_cuti_vc       * DIS_CUTI +
-                         e_bacteremia_vc * DIS_BACTEREMIA
+    infect_vc     <- 1 + cov_habp_vabp_vc  * (DIS_HABP + DIS_VABP) +
+                         cov_cuti_vc       * DIS_CUTI +
+                         cov_bacteremia_vc * DIS_BACTEREMIA
 
-    infect_cl_sbt <- 1 + e_habp_cl_sbt       * DIS_HABP +
-                         e_vabp_cl_sbt       * DIS_VABP +
-                         e_cuti_cl_sbt       * DIS_CUTI +
-                         e_bacteremia_cl_sbt * DIS_BACTEREMIA +
-                         e_ap_cl_sbt         * DIS_AP
+    infect_cl_sbt <- 1 + cov_habp_cl_sbt       * DIS_HABP +
+                         cov_vabp_cl_sbt       * DIS_VABP +
+                         cov_cuti_cl_sbt       * DIS_CUTI +
+                         cov_bacteremia_cl_sbt * DIS_BACTEREMIA +
+                         cov_ap_cl_sbt         * DIS_AP
 
-    infect_vc_sbt <- 1 + e_habp_vc_sbt       * DIS_HABP +
-                         e_vabp_vc_sbt       * DIS_VABP +
-                         e_cuti_vc_sbt       * DIS_CUTI +
-                         e_bacteremia_vc_sbt * DIS_BACTEREMIA +
-                         e_ap_vc_sbt         * DIS_AP
+    infect_vc_sbt <- 1 + cov_habp_vc_sbt       * DIS_HABP +
+                         cov_vabp_vc_sbt       * DIS_VABP +
+                         cov_cuti_vc_sbt       * DIS_CUTI +
+                         cov_bacteremia_vc_sbt * DIS_BACTEREMIA +
+                         cov_ap_vc_sbt         * DIS_AP
 
     # ------------------------------------------------------------------
     # 2. Durlobactam individual PK parameters (poster durlobactam panel).
     # ------------------------------------------------------------------
-    cl_renal  <- exp(lcl) * fe * (CRCL / 90)^e_crcl_cl_renal
+    cl_renal  <- exp(lcl) * fe * (CRCL / 90)^cov_crcl_cl_renal
     cl_nonren <- exp(lcl) * (1 - fe)
 
     cl <- (cl_renal + cl_nonren) *
-      (WT / 75)^e_wt_cl *
-      (1 + e_renalimp_sev_cl * RENALIMP_SEV) *
-      (1 + e_region_eastasia_cl * REGION_EASTASIA) *
+      (WT / 75)^cov_wt_cl *
+      (1 + cov_renalimp_sev_cl * RENALIMP_SEV) *
+      (1 + cov_region_eastasia_cl * REGION_EASTASIA) *
       exp(etalcl)
 
     vc <- exp(lvc + etalvc) *
-      (WT / 75)^e_wt_vc *
-      (1 + e_region_eastasia_vc * REGION_EASTASIA) *
+      (WT / 75)^cov_wt_vc *
+      (1 + cov_region_eastasia_vc * REGION_EASTASIA) *
       infect_vc
 
-    q  <- exp(lq)           * (WT / 75)^e_wt_q
-    vp <- exp(lvp + etalvp) * (WT / 75)^e_wt_vp
+    q  <- exp(lq)           * (WT / 75)^cov_wt_q
+    vp <- exp(lvp + etalvp) * (WT / 75)^cov_wt_vp
 
     # ------------------------------------------------------------------
     # 3. Sulbactam individual PK parameters (poster sulbactam panel;
     #    sulbactam carries no region effect but does carry infection-type
     #    effects on both CL and Vc).
     # ------------------------------------------------------------------
-    cl_renal_sbt  <- exp(lcl_sbt) * fe_sbt * (CRCL / 90)^e_crcl_cl_renal_sbt
+    cl_renal_sbt  <- exp(lcl_sbt) * fe_sbt * (CRCL / 90)^cov_crcl_cl_renal_sbt
     cl_nonren_sbt <- exp(lcl_sbt) * (1 - fe_sbt)
 
     cl_sbt <- (cl_renal_sbt + cl_nonren_sbt) *
-      (WT / 75)^e_wt_cl_sbt *
-      (1 + e_renalimp_sev_cl_sbt * RENALIMP_SEV) *
+      (WT / 75)^cov_wt_cl_sbt *
+      (1 + cov_renalimp_sev_cl_sbt * RENALIMP_SEV) *
       infect_cl_sbt *
       exp(etalcl_sbt)
 
     vc_sbt <- exp(lvc_sbt + etalvc_sbt) *
-      (WT / 75)^e_wt_vc_sbt *
+      (WT / 75)^cov_wt_vc_sbt *
       infect_vc_sbt
 
-    q_sbt  <- exp(lq_sbt)               * (WT / 75)^e_wt_q_sbt
-    vp_sbt <- exp(lvp_sbt + etalvp_sbt) * (WT / 75)^e_wt_vp_sbt
+    q_sbt  <- exp(lq_sbt)               * (WT / 75)^cov_wt_q_sbt
+    vp_sbt <- exp(lvp_sbt + etalvp_sbt) * (WT / 75)^cov_wt_vp_sbt
 
     # ------------------------------------------------------------------
     # 4. Micro-constants.

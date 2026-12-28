@@ -80,8 +80,8 @@ respectively; "SDC1 S<n>" refers to section `n` of Supplemental Digital Content 
 | `lvc` (Vc at FFM 70 kg) | `log(64.9)` L | `log(104)` L | Table 2, Vc row |
 | `lq` (Q) | `log(6.36)` L/h | `log(7.5)` L/h | Table 2, Q row |
 | `lvp` (Vp at FFM 70 kg) | `log(66.4)` L | `log(142)` L | Table 2, Vp row |
-| `e_crcl_cl` (exponent on CrCl/100) | `0.887` | `1.05` | Table 2, u3 row |
-| `e_ffm_vc_vp` (exponent on FFM/70) | `fixed(1)` | `fixed(1)` | Table 2, u2 row (FIX) |
+| `cov_crcl_cl` (exponent on CrCl/100) | `0.887` | `1.05` | Table 2, u3 row |
+| `cov_ffm_vc_vp` (exponent on FFM/70) | `fixed(1)` | `fixed(1)` | Table 2, u2 row (FIX) |
 | `etalcl` | `0.249^2` | `log(0.222^2+1)` | Table 2, CL BSV (24.9 / 22.2 %CV) |
 | `etalvc` | `0.178^2` | `log(0.252^2+1)` | Table 2, Vc BSV (17.8 / 25.2 %CV) |
 | `etalq` | absent | `log(0.54^2+1)` | Table 2, Q BSV ("-" / 54 %CV); Table 3 |
@@ -225,10 +225,10 @@ CL and V than nlmixr2".
 ```{r typical-values}
 tv_of <- function(mod, crcl, ffm) {
   th <- rxode2::rxode(mod)$theta
-  c(CL = unname(exp(th[["lcl"]]) * (crcl / 100)^th[["e_crcl_cl"]]),
-    Vc = unname(exp(th[["lvc"]]) * (ffm / 70)^th[["e_ffm_vc_vp"]]),
+  c(CL = unname(exp(th[["lcl"]]) * (crcl / 100)^th[["cov_crcl_cl"]]),
+    Vc = unname(exp(th[["lvc"]]) * (ffm / 70)^th[["cov_ffm_vc_vp"]]),
     Q  = unname(exp(th[["lq"]])),
-    Vp = unname(exp(th[["lvp"]]) * (ffm / 70)^th[["e_ffm_vc_vp"]]))
+    Vp = unname(exp(th[["lvp"]]) * (ffm / 70)^th[["cov_ffm_vc_vp"]]))
 }
 
 # At the reference profile the covariate terms are 1, so this must return Table 2.

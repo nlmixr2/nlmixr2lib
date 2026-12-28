@@ -124,14 +124,14 @@ FDA_2019_teduglutide <- function() {
     ltlag <- log(0.207); label("Absorption lag time (h)") # Table 36: ALAG (h) = 0.207
 
     # ---- Covariate effects (Table 36) ----
-    e_wt_cl <- 0.590; label("Power exponent of WT/70 on CL/F (unitless)") # Table 36: (Body Weight/70)^0.590
-    e_crcl_cl <- 0.322; label("Power exponent of capped eGFR/102 on CL/F (unitless)") # Table 36: (eGFRT/102)^0.322
-    e_alt_cl <- 0.125; label("Power exponent of ALT/24.0 on CL/F (unitless)") # Table 36: (ALT/24.0)^0.125
-    e_nonsbscd_cl <- 0.833; label("Multiplier on CL/F for subjects without SBS or Crohn's disease (unitless)") # Table 36: x 0.833 if not SBS or Crohn's Disease
-    e_wt_vc <- 1.65; label("Power exponent of WT/70 on Vc/F (unitless)") # Table 36: (Body Weight/70)^1.65
-    e_age_vc <- -0.332; label("Power exponent of AGE/34.0 on Vc/F (unitless)") # Table 36: (Age/34.0)^-0.332
-    e_wt_ka <- -0.624; label("Power exponent of WT/70 on Ka (unitless)") # Table 36: (Body Weight/70)^-0.624
-    e_injsite_ka <- 0.690; label("Multiplier on Ka for injection outside the abdomen (unitless)") # Table 36: x 0.690 for SC administration other than abdomen
+    cov_wt_cl <- 0.590; label("Power exponent of WT/70 on CL/F (unitless)") # Table 36: (Body Weight/70)^0.590
+    cov_crcl_cl <- 0.322; label("Power exponent of capped eGFR/102 on CL/F (unitless)") # Table 36: (eGFRT/102)^0.322
+    cov_alt_cl <- 0.125; label("Power exponent of ALT/24.0 on CL/F (unitless)") # Table 36: (ALT/24.0)^0.125
+    cov_nonsbscd_cl <- 0.833; label("Multiplier on CL/F for subjects without SBS or Crohn's disease (unitless)") # Table 36: x 0.833 if not SBS or Crohn's Disease
+    cov_wt_vc <- 1.65; label("Power exponent of WT/70 on Vc/F (unitless)") # Table 36: (Body Weight/70)^1.65
+    cov_age_vc <- -0.332; label("Power exponent of AGE/34.0 on Vc/F (unitless)") # Table 36: (Age/34.0)^-0.332
+    cov_wt_ka <- -0.624; label("Power exponent of WT/70 on Ka (unitless)") # Table 36: (Body Weight/70)^-0.624
+    cov_injsite_ka <- 0.690; label("Multiplier on Ka for injection outside the abdomen (unitless)") # Table 36: x 0.690 for SC administration other than abdomen
 
     # ---- IIV (Table 36 'BSV (%)') ----
     # BSV reported as %CV of log-normal random effects, so
@@ -157,10 +157,10 @@ FDA_2019_teduglutide <- function() {
     nonsbscd <- 1 - DIS_SBS - DIS_CD
 
     # ---- 2. Individual PK parameters ----
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (crcl_capped / 102)^e_crcl_cl *
-      (ALT / 24.0)^e_alt_cl * e_nonsbscd_cl^nonsbscd
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc * (AGE / 34.0)^e_age_vc
-    ka <- exp(lka + etalka) * (WT / 70)^e_wt_ka * e_injsite_ka^injsite_nonabd
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (crcl_capped / 102)^cov_crcl_cl *
+      (ALT / 24.0)^cov_alt_cl * cov_nonsbscd_cl^nonsbscd
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc * (AGE / 34.0)^cov_age_vc
+    ka <- exp(lka + etalka) * (WT / 70)^cov_wt_ka * cov_injsite_ka^injsite_nonabd
     tlag <- exp(ltlag)
 
     # ---- 3. Micro-constants ----

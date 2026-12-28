@@ -34,7 +34,7 @@ Almquist_2022_anifrolumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (IFNGS-high)",
-      notes = "1 = baseline 21-gene IFN signature score >= 4-gene-test cut-off (IFNGS-high; reference category, factor on CL = 1); 0 = IFNGS-low (factor on CL = e_ifngslow_cl < 1, so CL is reduced for IFNGS-low subjects). The 4-gene IFNGS test (IFI27, IFI44, IFI44L, RSAD2) classifies high vs low using an analytically validated cut-off; >=75% of patients across the SLE studies were IFNGS-high (Almquist 2022 Methods, 21-Gene IFNGS PD Assay section).",
+      notes = "1 = baseline 21-gene IFN signature score >= 4-gene-test cut-off (IFNGS-high; reference category, factor on CL = 1); 0 = IFNGS-low (factor on CL = cov_ifngslow_cl < 1, so CL is reduced for IFNGS-low subjects). The 4-gene IFNGS test (IFI27, IFI44, IFI44L, RSAD2) classifies high vs low using an analytically validated cut-off; >=75% of patients across the SLE studies were IFNGS-high (Almquist 2022 Methods, 21-Gene IFNGS PD Assay section).",
       source_name = "BGENEFLG"
     )
   )
@@ -77,9 +77,9 @@ Almquist_2022_anifrolumab <- function() {
     kdeg   <- fixed(77.4); label("Receptor degradation rate kdeg; equals internalisation rate kint per supplement (1/day)")  # Supplement appendix: kdeg = kint = 77.4 d^-1 fixed
 
     # Covariate effects on linear CL and Vc
-    e_ifngslow_cl <- 0.793;  label("Multiplicative factor on CL for IFNGS-low subjects; 1 = high reference, below 1 = low (unitless)")  # Table 1: F_IFNGS-low = 0.793
-    e_wt_cl       <- 0.601;  label("Allometric power exponent of (WT/69.1) on CL (unitless)")                            # Table 1: BW on CL = 0.601
-    e_wt_vc       <- 0.764;  label("Allometric power exponent of (WT/69.1) on Vc (unitless)")                            # Table 1: BW on Vc = 0.764
+    cov_ifngslow_cl <- 0.793;  label("Multiplicative factor on CL for IFNGS-low subjects; 1 = high reference, below 1 = low (unitless)")  # Table 1: F_IFNGS-low = 0.793
+    cov_wt_cl       <- 0.601;  label("Allometric power exponent of (WT/69.1) on CL (unitless)")                            # Table 1: BW on CL = 0.601
+    cov_wt_vc       <- 0.764;  label("Allometric power exponent of (WT/69.1) on Vc (unitless)")                            # Table 1: BW on Vc = 0.764
 
     # Time-varying linear CL: empirical Emax-on-time multiplicative factor
     # F_emp(t) = exp((tmax + eta_tmax) * t / (tc50 + t))   per Almquist 2022 main-text Eq. for F_EMPIR (paper text reduces the supplement's Hill form to Hill power = 1)
@@ -106,11 +106,11 @@ Almquist_2022_anifrolumab <- function() {
     wtref  <- 69.1   # kg
 
     # Covariate-corrected individual PK parameters
-    f_ifngs <- e_ifngslow_cl^(1 - BGENE21_HIGH)               # 1 if BGENE21_HIGH=1 (high), else e_ifngslow_cl
+    f_ifngs <- cov_ifngslow_cl^(1 - BGENE21_HIGH)               # 1 if BGENE21_HIGH=1 (high), else cov_ifngslow_cl
     f_emp   <- exp((tmax + etatmax) * t / (tc50 + t))         # Emax-on-time multiplicative factor for linear CL
 
-    cl    <- exp(lcl + etalcl) * f_ifngs * (WT / wtref)^e_wt_cl * f_emp
-    vc    <- exp(lvc + etalvc) * (WT / wtref)^e_wt_vc
+    cl    <- exp(lcl + etalcl) * f_ifngs * (WT / wtref)^cov_wt_cl * f_emp
+    vc    <- exp(lvc + etalvc) * (WT / wtref)^cov_wt_vc
     q     <- exp(lq)
     vp    <- exp(lvp)
     kss   <- exp(lkss)                                        # nmol/L

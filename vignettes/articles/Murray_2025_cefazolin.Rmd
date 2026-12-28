@@ -67,9 +67,9 @@ equation origins in one place.
 | `lvc` (Vc at WT = 70 kg) | `log(48.7)` L | Table 1 'Vc, (L) 70 kg-1' = 48.7 (RSE 7%) |
 | `lfdepot` (SC bioavailability, F_SC) | `log(0.744)` | Table 1 'FSC' = 0.744 (RSE 7%); Discussion 'Bioavailability was 0.744' |
 | `lka` (SC absorption rate, BMI < 30 kg/m^2) | `log(0.759)` 1/h | Table 1 'KaSC (h-1)' = 0.759 (RSE 18%) |
-| `e_bmi_ka` (fractional change in Ka for BMI >= 30 kg/m^2) | `-0.598` | Table 1 'KaSC,BMI (%)' = 59.8 (RSE 16%); Results: BMI >= 30 increases absorption time (1/Ka) 2.5-fold (`1 / (1 - 0.598) = 2.49`) |
-| `e_crcl_cl` | `fixed(1)` | Results 'CL (L/h) = 19.6 x (CLCR/100)' (linear through origin, no exponent estimated) |
-| `e_wt_vc` | `fixed(1)` | Methods / Results (a priori allometric exponent 1 on V); Table 1 'Vc, (L) 70 kg-1' |
+| `cov_bmi_ka` (fractional change in Ka for BMI >= 30 kg/m^2) | `-0.598` | Table 1 'KaSC,BMI (%)' = 59.8 (RSE 16%); Results: BMI >= 30 increases absorption time (1/Ka) 2.5-fold (`1 / (1 - 0.598) = 2.49`) |
+| `cov_crcl_cl` | `fixed(1)` | Results 'CL (L/h) = 19.6 x (CLCR/100)' (linear through origin, no exponent estimated) |
+| `cov_wt_vc` | `fixed(1)` | Methods / Results (a priori allometric exponent 1 on V); Table 1 'Vc, (L) 70 kg-1' |
 | `etalcl` | `0.291^2 = 0.084681` | Table 1 IIV 'CLCLCR' = 29.1% (shrinkage 3%, RSE 15%); footnote `100% x sqrt(variability estimate)` |
 | `etalvc` | `0.212^2 = 0.044944` | Table 1 IIV 'Vc' = 21.2% (shrinkage 12%, RSE 20%) |
 | `etalfdepot` | `0.164^2 = 0.026896` | Table 1 IIV 'FSC' = 16.4% (shrinkage 24%, RSE 50%) |

@@ -90,9 +90,9 @@ Clark_2026_avb001 <- function() {
     label("Central (serum) volume at the median 66.6 kg body weight VB,0 (mL)") # Supplementary Table S7, V_B,0 = 5,500 (units misprinted as days^-1; mL per Tables S5 and S6)
     kpro <- fixed(15424)
     label("IL-2 production rate per capsule kprod (pg/day)") # Supplementary Table S5 'Set by individual patient data' (per-patient values not printed); typical value = Supplementary Table S4 'hIL-2 Production/Capsule' average 15424 pg/capsule/day; units pg/day per capsule per Table S5
-    e_wt_kel <- fixed(-0.15)
+    cov_wt_kel <- fixed(-0.15)
     label("Allometric exponent of body weight on the elimination rate constant (unitless)") # Supplementary Text Eq. S6, fixed from the literature (Germovsek 2021)
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on the central volume (unitless)") # Supplementary Text Eq. S7, fixed from the literature (Germovsek 2021)
 
     etalkdecay ~ 0.1094 # Supplementary Table S7, lambda BSV 34% -> log(0.34^2 + 1)
@@ -105,8 +105,8 @@ Clark_2026_avb001 <- function() {
     kdecay <- exp(lkdecay + etalkdecay)
     ka_ip <- exp(lka_ip)
     # Eqs. S6-S7: body weight normalised to the 66.6 kg cohort median.
-    kel <- exp(lkel) * (WT / 66.6)^e_wt_kel
-    vc <- exp(lvc) * (WT / 66.6)^e_wt_vc
+    kel <- exp(lkel) * (WT / 66.6)^cov_wt_kel
+    vc <- exp(lvc) * (WT / 66.6)^cov_wt_vc
 
     # Eq. S1: capsule count, initial condition N0 supplied as a dose of
     # capsules into `capsule` at implantation.

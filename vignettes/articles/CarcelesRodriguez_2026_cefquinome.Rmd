@@ -74,9 +74,9 @@ and its goat sibling.
 |---|---|---|---|
 | `logitfdepot` (F) | logit(0.64) | logit(0.46) | Table 1 F; Tables S1/S2 F_pop |
 | `lra` (Weibull rate, conventional SC) | log(0.25) 1/h | log(0.53) 1/h | Table 1 ka; Tables S1/S2 ka_pop |
-| `e_form_la_ra` | -1.26 | -1.93 | Table 1 beta_ka; Tables S1/S2 beta_ka_tFORMULATION_G_C |
+| `cov_form_la_ra` | -1.26 | -1.93 | Table 1 beta_ka; Tables S1/S2 beta_ka_tFORMULATION_G_C |
 | `lgam1` (Weibull shape) | log(1.53) | log(1.05) | Table 1 gamma; Tables S1/S2 gamma_pop |
-| `e_form_la_gam1` | -0.28 | (none) | Table 1 beta_gamma (Table S1 prints -0.29) |
+| `cov_form_la_gam1` | -0.28 | (none) | Table 1 beta_gamma (Table S1 prints -0.29) |
 | `lcl` | log(0.18) L/h/kg | log(0.12) L/h/kg | Table 1 Cl |
 | `lvc` (V1) | log(0.16) L/kg | log(0.12) L/kg | Table 1 V1 |
 | `lq` | log(0.17) L/h/kg | log(0.067) L/h/kg | Table 1 Q |
@@ -160,8 +160,8 @@ sec <- bind_rows(lapply(names(mods), function(sp) {
   q <- exp(p[["lq"]]); vp <- exp(p[["lvp"]])
   k10 <- fu * cl / vc; k12 <- fu * q / vc; k21 <- q / vp
   beta <- 0.5 * (k10 + k12 + k21 - sqrt((k10 + k12 + k21)^2 - 4 * k21 * k10))
-  e_gam <- if ("e_form_la_gam1" %in% names(p)) p[["e_form_la_gam1"]] else 0
-  ra_sc <- exp(p[["lra"]]); ra_la <- exp(p[["lra"]] + p[["e_form_la_ra"]])
+  e_gam <- if ("cov_form_la_gam1" %in% names(p)) p[["cov_form_la_gam1"]] else 0
+  ra_sc <- exp(p[["lra"]]); ra_la <- exp(p[["lra"]] + p[["cov_form_la_ra"]])
   g_sc <- exp(p[["lgam1"]]); g_la <- exp(p[["lgam1"]] + e_gam)
   vss <- vc / fu + vp
   tibble::tibble(
@@ -196,7 +196,7 @@ stopifnot(
 The Table 2 values are the means of the six animals' individual estimates, so
 the half-life, MRT and MAT agree with the typical values to within the 5-15%
 expected from that averaging. The SC-LA by-formulation `ra` and `gam1`
-rebuilt from `lra + e_form_la_ra` and `lgam1 + e_form_la_gam1` reproduce the
+rebuilt from `lra + cov_form_la_ra` and `lgam1 + cov_form_la_gam1` reproduce the
 printed 0.072/0.077 1/h and 1.15 (sheep).
 
 ## Exposure against Table 2

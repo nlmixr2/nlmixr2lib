@@ -170,7 +170,7 @@ OHanlon_2023_creatinineProduction <- function() {
     label("Standard CPR for a 40-year-old 70 kg male on the Jaffe scale (mmol/h)") # Methods 'CPRstd ... (0.386 mmol/h/70 kg = 0.516 mmol/h/70 kg x FScr)' from Matthews 2004; Appendix S2 STDCPR = 0.516
     ffat_cpr <- fixed(0)
     label("Fat-mass fraction of normal fat mass for CPR, Ffat (unitless)") # Results 'FfatCPR = 0'; Appendix S2 CPR_FFAT = 0
-    e_ffm_cpr <- fixed(1)
+    cov_ffm_cpr <- fixed(1)
     label("Theory-based allometric exponent on normal fat mass for CPR (unitless)") # Methods 'The allometric exponent for CPR uses the theory-based value of one'; Appendix S2 PWRCPR = 1
 
     cpr_int_female <- 0.720
@@ -223,7 +223,7 @@ OHanlon_2023_creatinineProduction <- function() {
     # Eqs. 2-4: NFM = FFM + Ffat * (WT - FFM); NFMstd = 56.1 + Ffat * 13.9.
     nfm <- FFM + ffat_cpr * (WT - FFM)
     nfm_std <- 56.1 + ffat_cpr * (70 - 56.1)
-    fsize <- (nfm / nfm_std)^e_ffm_cpr
+    fsize <- (nfm / nfm_std)^cov_ffm_cpr
 
     cpr <- cpr_std * fsize * fmat_cpr
 

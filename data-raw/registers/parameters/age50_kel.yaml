@@ -3,9 +3,9 @@ names:
 type: bare-pk
 role: 'Chronological age, in years, at which half of the maximal fractional change
   in a parameter has occurred, in the hyperbolic (Imax / Emax with hill = 1) form
-  `kel <- exp(lkel) * (1 - e_age_kel * AGE / (age50_kel + AGE))` for a decline or
-  `... * (1 + e_age_kel * AGE / (age50_kel + AGE))` for a rise. Log form `lage50_kel`.
-  The magnitude is the fraction `e_age_kel` of the AGE = 0 value, carried by the ordinary
+  `kel <- exp(lkel) * (1 - cov_age_kel * AGE / (age50_kel + AGE))` for a decline or
+  `... * (1 + cov_age_kel * AGE / (age50_kel + AGE))` for a rise. Log form `lage50_kel`.
+  The magnitude is the fraction `cov_age_kel` of the AGE = 0 value, carried by the ordinary
   covariate-effect grammar, so a paper that fixes that fraction (Fra = 1) keeps the
   `fixed()` provenance on its own line. The family is `age50_<param>[_<metab>]`: substitute
   the parameter''s own stem for other parameters, and append a registered metabolite
@@ -29,7 +29,7 @@ notes: 'Ratified by the maintainers 2026-10-02 with the Ogungbenro 2019 simvasta
   Several shipped models carry the bare spelling for an increasing `AGE / (AGE + age50_cl)`
   maturation -- `age50_cl` (`Cleary_2023_risdiplam.R`, `SchaedeliStark_2024_balovaptan.R`)
   and `age50_vc` (`Cleary_2023_risdiplam.R`, `Zhou_2021_belimumab.R`) -- which is
-  the same role with `e_age_<param>` = 1 implicit; they are candidates to migrate
+  the same role with `cov_age_<param>` = 1 implicit; they are candidates to migrate
   onto the log form. The same `<cov>50_<param>` grammar applies to any continuous
   covariate driving a hyperbolic fractional change in a parameter: see [[vload50_cl]]
   for plasma HIV-1 RNA.'

@@ -74,9 +74,9 @@ below collects them in one place for review.
 | `lka` (ka) | 1.19 1/h | Table 2, `k a (h-1)`, 1% rse |
 | `lcl` (CLu/F) | 54.3 L/h per 70 kg | Table 2, `CL U /F`, 7% rse; 95% CI 48-62 (Abstract) |
 | `lvc` (Vu/F) | 235 L per 70 kg | Table 2, `V U /F`, 8% rse; 95% CI 203-274 (Abstract) |
-| `e_wt_cl` | 0.75 (fixed) | Table 2 covariate column `(BW/70)^0.75`; Methods 2.3 "power exponents fixed to 0.75 and 1 for CL and V" |
-| `e_wt_vc` | 1 (fixed) | Table 2 covariate column `(BW/70)^1`; Methods 2.3 |
-| `e_dose_fdepot` (betaFdose) | -0.28 | Table 2, `beta Fdose`, 2% rse |
+| `cov_wt_cl` | 0.75 (fixed) | Table 2 covariate column `(BW/70)^0.75`; Methods 2.3 "power exponents fixed to 0.75 and 1 for CL and V" |
+| `cov_wt_vc` | 1 (fixed) | Table 2 covariate column `(BW/70)^1`; Methods 2.3 |
+| `cov_dose_fdepot` (betaFdose) | -0.28 | Table 2, `beta Fdose`, 2% rse |
 | F reference dose | 80 000 nmol | Table 2 covariate column `(Dose/80000)^betaFdose`; footnote "80 000 nmol corresponds to 30 mg of prednisone" |
 | `lbmax` (Bmax) | 6.77 (fixed) | Table 2, `B max`, marked `*` = fixed; Methods 2.3, set per Petersen et al. |
 | `kaff` (K1) | 0.0095 L/nmol (fixed) | Table 2, `K 1 (L/nmol)`, marked `*` |

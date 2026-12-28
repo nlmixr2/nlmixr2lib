@@ -83,7 +83,7 @@ Heitzmann_2022_daptomycin <- function() {
     # Table 2 'Kpc (h-1)': median 0.449, mean 0.667, variance 0.424,
     # CV 97.7%.
 
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Exponent of (WT / 70) on central volume (unitless)")
     # Table 2 and section 2.3: V1 expressed 'in L/70 kg', i.e. linear in
     # body weight. A structural constant, not estimated.
@@ -126,7 +126,7 @@ Heitzmann_2022_daptomycin <- function() {
     wt_ref <- 70 # kg
     crcl_ref <- 100 # mL/min, raw Cockcroft-Gault
 
-    vc <- exp(lvc + etalvc) * (WT / wt_ref)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / wt_ref)^cov_wt_vc
     kel_renal <- exp(lkel_renal + etalkel_renal)
     kel_nonrenal <- exp(lkel_nonrenal + etalkel_nonrenal)
     k12 <- exp(lk12 + etalk12)

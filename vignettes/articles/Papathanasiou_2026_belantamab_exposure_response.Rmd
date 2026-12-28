@@ -492,7 +492,7 @@ The PK model that produces the exposures is validated in the
   while the Results text says Cmax was associated with a HIGHER probability.
   The model follows the table (the printed estimate and its interval agree with
   each other); a user who reads the text as authoritative would reverse the
-  sign of `e_cmax_cysmcmmaf_logit`.
+  sign of `cov_cmax_cysmcmmaf_logit`.
 - **Discrepancy in BCVA both eyes.** At the DREAMM-7 mean better-eye BCVA
   (0.051 logMAR) the model gives 39.9%, against the observed 43.4%; the
   better-eye BCVA distribution is strongly right-skewed (median 0, maximum 2.0

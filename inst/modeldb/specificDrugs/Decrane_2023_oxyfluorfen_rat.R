@@ -168,7 +168,7 @@ Decrane_2023_oxyfluorfen_rat <- function() {
     lka                <- log(0.00375)     ; label("Log first-order oral absorption rate constant from gut lumen (1/h)")  # Table 4, Ka rat = 0.00375 (footnote 5: fit to rat data)
     frac               <- fixed(0.08)      ; label("Fraction of oxyfluorfen unbound in blood (unitless)")      # Table 4, frac (footnote 2: GastroPlus 9.8)
     gfr_coef           <- fixed(0.60)      ; label("Glomerular filtration rate per body weight (L/h/kg)")      # Table 4, GFR rat = 60e-2*BW (footnote 3: Carrara et al. 2016)
-    e_wt_cl            <- fixed(0.75)      ; label("Allometric exponent on cardiac output and hepatic clearance (unitless)")  # Table 1 (BW^.75) and Table 4 (Avg.BW^0.75)
+    cov_wt_cl            <- fixed(0.75)      ; label("Allometric exponent on cardiac output and hepatic clearance (unitless)")  # Table 1 (BW^.75) and Table 4 (Avg.BW^0.75)
 
     # =====================================================================
     # Empirical in-vitro NIS-inhibition function -- paper p. 5:
@@ -198,7 +198,7 @@ Decrane_2023_oxyfluorfen_rat <- function() {
     prod_t3_coef       <- 3.43e-5          ; label("Thyroidal T3 zero-order production coefficient (mg/h/kg^0.66)")  # Table 5, T3prod rat = 3.43e-5*rat_BW^0.66 (footnote 1)
     met_t4thy          <- 0.065            ; label("Thyroidal T4-to-T3 conversion rate constant (1/h)")        # Table 5, T4met rat (footnote 1)
     met_t3thy          <- 0.045            ; label("Thyroidal T3 metabolism rate constant (1/h)")              # Table 5, T3met rat (footnote 1)
-    e_wt_th            <- fixed(0.66)      ; label("Allometric exponent on thyroid-hormone production and transfer rates (unitless)")  # Table 5, rat_BW^0.66 exponents
+    cov_wt_th            <- fixed(0.66)      ; label("Allometric exponent on thyroid-hormone production and transfer rates (unitless)")  # Table 5, rat_BW^0.66 exponents
 
     # Basal (homeostatic) levels used to set the initial conditions and to
     # normalise the HPT feedback terms.
@@ -241,7 +241,7 @@ Decrane_2023_oxyfluorfen_rat <- function() {
     #    Table 1: cardiac output = 0.235 * BW^0.75 * 60 (L/min/kg^0.75 -> L/h).
     #    Each regional flow is its Table 1 fraction of cardiac output.
     # -------------------------------------------------------------------
-    qc                 <- qc_coef * WT^e_wt_cl * 60
+    qc                 <- qc_coef * WT^cov_wt_cl * 60
 
     q_thyroid          <- fq_thyroid          * qc
     q_fat              <- fq_fat              * qc
@@ -291,7 +291,7 @@ Decrane_2023_oxyfluorfen_rat <- function() {
     # 3. Hepatic clearance and renal filtration (L/h).
     # -------------------------------------------------------------------
     ka                 <- exp(lka)
-    clr                <- clr_coef * WT^e_wt_cl
+    clr                <- clr_coef * WT^cov_wt_cl
     gfr                <- gfr_coef * WT
 
     # -------------------------------------------------------------------
@@ -420,10 +420,10 @@ Decrane_2023_oxyfluorfen_rat <- function() {
     # 7. Thyroid-hormone kinetics (paper pp. 3-4).
     #    Body-weight-scaled production and transfer rate constants.
     # -------------------------------------------------------------------
-    prod_t4 <- prod_t4_coef   * WT^e_wt_th
-    prod_t3 <- prod_t3_coef   * WT^e_wt_th
-    f_t4srm <- f_t4srm_coef   * WT^e_wt_th
-    f_t3srm <- f_t3srm_coef   * WT^e_wt_th
+    prod_t4 <- prod_t4_coef   * WT^cov_wt_th
+    prod_t3 <- prod_t3_coef   * WT^cov_wt_th
+    f_t4srm <- f_t4srm_coef   * WT^cov_wt_th
+    f_t3srm <- f_t3srm_coef   * WT^cov_wt_th
 
     # Hormone volumes of distribution (L), linear in body weight (Table 5).
     vd_t4  <- f_vd_t4  * WT

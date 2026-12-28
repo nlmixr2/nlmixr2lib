@@ -65,13 +65,13 @@ The per-parameter provenance is recorded inline in
 |---|---|---|
 | `lvc` (`Vc`) | `log(4.27)` L (fixed) | Kim 2010 Table 2 (p. 232): `Vc (L) = 4.27` (Schnider 1998) |
 | `lcl` (`Cl1` intercept) | `log(1.89)` L/min (fixed) | Kim 2010 Table 2 footnote (p. 232): `Cl1 = 1.89 + 0.0456 (mass - 77) - 0.0681 (lbm - 59) + 0.0264 (height - 177)` |
-| `e_wt_cl` | `0.0456` L/min/kg (fixed) | Kim 2010 Table 2 footnote (p. 232) |
-| `e_lbm_cl` | `-0.0681` L/min/kg (fixed) | Kim 2010 Table 2 footnote (p. 232) |
-| `e_ht_cl` | `0.0264` L/min/cm (fixed) | Kim 2010 Table 2 footnote (p. 232) |
+| `cov_wt_cl` | `0.0456` L/min/kg (fixed) | Kim 2010 Table 2 footnote (p. 232) |
+| `cov_lbm_cl` | `-0.0681` L/min/kg (fixed) | Kim 2010 Table 2 footnote (p. 232) |
+| `cov_ht_cl` | `0.0264` L/min/cm (fixed) | Kim 2010 Table 2 footnote (p. 232) |
 | `lq` (`Cl2` intercept) | `log(1.29)` L/min (fixed) | Kim 2010 Table 2 footnote (p. 232): `Cl2 = 1.29 - 0.024 (age - 53)` |
-| `e_age_q` | `-0.024` L/min/year (fixed) | Kim 2010 Table 2 footnote (p. 232) |
+| `cov_age_q` | `-0.024` L/min/year (fixed) | Kim 2010 Table 2 footnote (p. 232) |
 | `lvp` (`V2` intercept) | `log(18.9)` L (fixed) | Kim 2010 Table 2 footnote (p. 232): `V2 = 18.9 - 0.391 (age - 53)` |
-| `e_age_vp` | `-0.391` L/year (fixed) | Kim 2010 Table 2 footnote (p. 232) |
+| `cov_age_vp` | `-0.391` L/year (fixed) | Kim 2010 Table 2 footnote (p. 232) |
 | `lk13` (`K13`) | `log(0.1958)` 1/min (fixed) | Kim 2010 Table 2 (p. 232): `K13 (/min) = 0.1958` |
 | `lk31` (`K31`) | `log(0.0035)` 1/min (fixed) | Kim 2010 Table 2 (p. 232): `K31 (/min) = 0.0035` |
 | `lke0` (`ke0`) | `log(0.3692)` 1/min | Kim 2010 Abstract, Results (p. 236), Fig. 4, Table 5, Table 6 (primary Concentration-Probability-Time link method; secondary median-Ce method: `0.3788 /min`) |

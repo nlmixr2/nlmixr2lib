@@ -166,8 +166,8 @@ Chotsiri_2021_piperaquine <- function() {
     # Methods: 'a fixed allometric function on all volume (exponent of
     # n = 1.00) and clearance (exponent of n = 0.75) parameters, scaled to
     # the median body weight (48.5 kg) of the prior study population'.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F, Q1/F and Q2/F (unitless)") # Methods 'Population pharmacokinetic analysis': clearance exponent 0.75, fixed
-    e_wt_vc <- fixed(1); label("Allometric exponent on Vc/F, Vp1/F and Vp2/F (unitless)") # Methods 'Population pharmacokinetic analysis': volume exponent 1.00, fixed
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F, Q1/F and Q2/F (unitless)") # Methods 'Population pharmacokinetic analysis': clearance exponent 0.75, fixed
+    cov_wt_vc <- fixed(1); label("Allometric exponent on Vc/F, Vp1/F and Vp2/F (unitless)") # Methods 'Population pharmacokinetic analysis': volume exponent 1.00, fixed
 
     # ---- Capillary dried-blood-spot : venous plasma conversion -------
     # CF_CAP-VEN, 'proportional conversion factor between capillary and
@@ -210,12 +210,12 @@ Chotsiri_2021_piperaquine <- function() {
   model({
     # Methods: theta_ij = theta x exp(eta_i + kappa_ij) x (BW_i / 48.5)^n
     mtt <- exp(lmtt + etaiov_lmtt)
-    cl <- exp(lcl + etalcl) * (WT / 48.5)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 48.5)^e_wt_vc
-    q <- exp(lq) * (WT / 48.5)^e_wt_cl
-    vp <- exp(lvp) * (WT / 48.5)^e_wt_vc
-    q2 <- exp(lq2 + etalq2) * (WT / 48.5)^e_wt_cl
-    vp2 <- exp(lvp2) * (WT / 48.5)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 48.5)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 48.5)^cov_wt_vc
+    q <- exp(lq) * (WT / 48.5)^cov_wt_cl
+    vp <- exp(lvp) * (WT / 48.5)^cov_wt_vc
+    q2 <- exp(lq2 + etalq2) * (WT / 48.5)^cov_wt_cl
+    vp2 <- exp(lvp2) * (WT / 48.5)^cov_wt_vc
 
     # Dose compartment + 5 transit compartments, 6 transfers to central
     ktr <- (5 + 1) / mtt

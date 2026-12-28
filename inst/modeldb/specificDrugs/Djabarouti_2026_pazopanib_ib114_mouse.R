@@ -82,15 +82,15 @@ Djabarouti_2026_pazopanib_ib114_mouse <- function() {
     # IB114 block, and its footnotes a and b; Monolix SAEM, MonolixSuite 2020R1).
     lalpha <- log(0.28)
     label("Gompertz initial tumour growth rate alpha, control cohort 1 (1/day)") # Table S5 IB114 'alpha (day-1)' fixed effect = 0.28 (RSE 5.95%)
-    e_study_exp2_alpha <- -0.012
+    cov_study_exp2_alpha <- -0.012
     label("Log-scale shift in alpha for control cohort 2 (unitless)") # Table S5 IB114 'theta alpha, group' alpha-group control 2 = -0.012 (RSE 57.9%)
-    e_dose40_alpha <- -0.14
+    cov_dose40_alpha <- -0.14
     label("Log-scale shift in alpha for pazopanib 40 mg/kg BID (unitless)") # Table S5 IB114 'theta alpha, group' pazopanib 40 mg/kg BID = -0.14 (RSE 40%)
-    e_dose80_alpha <- -0.029
+    cov_dose80_alpha <- -0.029
     label("Log-scale shift in alpha for pazopanib 80 mg/kg BID (unitless)") # Table S5 IB114 'theta alpha, group' pazopanib 80 mg/kg BID = -0.029 (RSE 59.9%)
     lbeta <- log(0.024)
     label("Gompertz decay rate of the growth rate beta at a tumour-to-blood ratio of 0 (1/day)") # Table S5 IB114 'beta (day -1)' fixed effect = 0.024 (RSE 16.8%)
-    e_tbr_beta <- 1.06
+    cov_tbr_beta <- 1.06
     label("Log-linear effect of the tumour-to-blood concentration ratio on beta, per unit of ratio (unitless)") # Table S5 IB114 'theta beta, tumor-to-blood ratio' = 1.06 (RSE 36.7%)
 
     # IIV: Table S5 omega = SD of the log-normal random effect; variance = omega^2.
@@ -112,8 +112,8 @@ Djabarouti_2026_pazopanib_ib114_mouse <- function() {
     grp_dose80 <- 0
     if (DOSE_PAZOPANIB_MGKG == 80) grp_dose80 <- 1
 
-    alpha <- exp(lalpha + e_study_exp2_alpha * grp_ctrl2 + e_dose40_alpha * grp_dose40 + e_dose80_alpha * grp_dose80 + etalalpha)
-    beta <- exp(lbeta + e_tbr_beta * TUMOR_TO_BLOOD_RATIO + etalbeta)
+    alpha <- exp(lalpha + cov_study_exp2_alpha * grp_ctrl2 + cov_dose40_alpha * grp_dose40 + cov_dose80_alpha * grp_dose80 + etalalpha)
+    beta <- exp(lbeta + cov_tbr_beta * TUMOR_TO_BLOOD_RATIO + etalbeta)
 
     # Gompertz growth; the ODE form of V(t) = V0 * exp((alpha / beta) *
     # (1 - exp(-beta * t))) with t = time since treatment initiation.

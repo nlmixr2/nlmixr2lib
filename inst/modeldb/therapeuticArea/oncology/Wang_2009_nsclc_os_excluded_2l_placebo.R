@@ -87,11 +87,11 @@ Wang_2009_nsclc_os_excluded_2l_placebo <- function() {
     # Wang 2009 Table 3, row 'Excluded population / Second-line (placebo)' (p. 169); Eq. 2 (p. 169).
     mu_os_int_logdays <- 5.32
     label("Intercept alpha0 of log(time to death) at ECOG 0; log scale (day)") # Table 3, Excluded Second-line (placebo): alpha0 = 5.32 (SE 0.34)
-    e_ecog1_mu_os <- -0.68
+    cov_ecog1_mu_os <- -0.68
     label("Additive effect alpha1 of ECOG 1 vs ECOG 0 on log(time to death) (unitless)") # Table 3, Excluded Second-line (placebo): alpha1 ECOG1-ECOG0 = -0.68 (SE 0.37)
-    e_ecog2_mu_os <- -1.41
+    cov_ecog2_mu_os <- -1.41
     label("Additive effect alpha1 of ECOG 2 vs ECOG 0 on log(time to death) (unitless)") # Table 3, Excluded Second-line (placebo): alpha1 ECOG2-ECOG0 = -1.41 (SE 0.39)
-    e_ecog3_mu_os <- -1.75
+    cov_ecog3_mu_os <- -1.75
     label("Additive effect alpha1 of ECOG 3 vs ECOG 0 on log(time to death) (unitless)") # Table 3, Excluded Second-line (placebo): alpha1 ECOG3-ECOG0 = -1.75 (SE 0.45)
     sigma_os <- 0.94
     label("Scale SD sigma_TD of log(time to death) for the log-normal AFT distribution (unitless)") # Table 3, Excluded Second-line (placebo): sigma_TD = 0.94 (SE 0.074); SD of log(T) per SAS LIFEREG
@@ -100,9 +100,9 @@ Wang_2009_nsclc_os_excluded_2l_placebo <- function() {
   model({
     # Eq. 2 (p. 169): log(T) = alpha0 + alpha1 * ECOG + eps_TD
     mu_os_logdays <- mu_os_int_logdays +
-      e_ecog1_mu_os * (WHO_PS == 1) +
-      e_ecog2_mu_os * (WHO_PS == 2) +
-      e_ecog3_mu_os * (WHO_PS == 3)
+      cov_ecog1_mu_os * (WHO_PS == 1) +
+      cov_ecog2_mu_os * (WHO_PS == 2) +
+      cov_ecog3_mu_os * (WHO_PS == 3)
 
     # Log-normal survivor function S(t) = 1 - Phi((log(t) - mu) / sigma), density, hazard, and cumulative hazard.
     del_t <- 1e-6

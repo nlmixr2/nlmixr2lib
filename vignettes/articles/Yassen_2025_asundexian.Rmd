@@ -74,14 +74,14 @@ collects them in one place for review.
 | `lvc` (Vc/F)                | 35.3 L    | Table 4, structural row "Vc/F" (Vp/F constrained equal) |
 | `lka` (Ka)                  | 1.87 1/h  | Table 4, structural row "Ka" |
 | `lq` (Q/F)                  | 27.4 L/h  | Table 4, structural row "Q/F" |
-| `e_age_cl`                  | -0.426    | Table 4, "Age on CL/F" |
-| `e_wt_cl`                   |  0.396    | Table 4, "Weight on CL/F" |
-| `e_sexf_cl`                 | -0.121    | Table 4, "Sex on CL/F" |
-| `e_crcl_cl`                 |  0.184    | Table 4, "eGFR on CL/F" |
-| `e_cyp3a4_inh_cl`           | -0.0531   | Table 4, "CYP3A4 inhibitors on CL/F" |
-| `e_age_vc`                  | -0.176    | Table 4, "Age on Vc/F" |
-| `e_wt_vc`                   |  0.754    | Table 4, "Weight on Vc/F" |
-| `e_sexf_vc`                 | -0.14     | Table 4, "Sex on Vc/F" |
+| `cov_age_cl`                  | -0.426    | Table 4, "Age on CL/F" |
+| `cov_wt_cl`                   |  0.396    | Table 4, "Weight on CL/F" |
+| `cov_sexf_cl`                 | -0.121    | Table 4, "Sex on CL/F" |
+| `cov_crcl_cl`                 |  0.184    | Table 4, "eGFR on CL/F" |
+| `cov_cyp3a4_inh_cl`           | -0.0531   | Table 4, "CYP3A4 inhibitors on CL/F" |
+| `cov_age_vc`                  | -0.176    | Table 4, "Age on Vc/F" |
+| `cov_wt_vc`                   |  0.754    | Table 4, "Weight on Vc/F" |
+| `cov_sexf_vc`                 | -0.14     | Table 4, "Sex on Vc/F" |
 | `omega^2_CL`                |  0.0867   | Table 4, derived from CV(CL/F) = 30.1% |
 | `omega^2_Vc`                |  0.0292   | Table 4, derived from CV(Vc/F) = 17.2% |
 | `omega^2_Ka`                |  0.2168   | Table 4, derived from CV(Ka) = 49.2% |

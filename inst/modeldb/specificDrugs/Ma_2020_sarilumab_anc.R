@@ -100,9 +100,9 @@ Ma_2020_sarilumab_anc <- function() {
     lhill <- log(0.862); label("Hill coefficient for sigmoidicity of ANC effect (unitless)")  # Ma 2020 Table 4
 
     # Covariate effect parameters (power-form exponents)
-    e_wt_kout       <- 0.875; label("Weight exponent on Kout; ref 71 kg (unitless)")                           # Ma 2020 Table 4
-    e_smoke_rbase    <- 1.15;  label("Smoking multiplier on baseline ANC, power form on SMOKE (unitless)")      # Ma 2020 Table 4
-    e_pricort_emax  <- 0.819; label("Prior corticosteroid multiplier on Emax, power form on PRICORT (unitless)")  # Ma 2020 Table 4
+    cov_wt_kout       <- 0.875; label("Weight exponent on Kout; ref 71 kg (unitless)")                           # Ma 2020 Table 4
+    cov_smoke_rbase    <- 1.15;  label("Smoking multiplier on baseline ANC, power form on SMOKE (unitless)")      # Ma 2020 Table 4
+    cov_pricort_emax  <- 0.819; label("Prior corticosteroid multiplier on Emax, power form on PRICORT (unitless)")  # Ma 2020 Table 4
 
     # ---------------------------------------------------------------------
     # Inter-individual variability (omega^2 = log(CV^2 + 1))
@@ -168,10 +168,10 @@ Ma_2020_sarilumab_anc <- function() {
     #   Eff          = Emax * Cc^hill / (EC50^hill + Cc^hill)
     # At baseline (Cc = 0): Kin = Kout * BASE, so effect(0) = BASE.
     # -------------------------------------------------------------------
-    rbase  <- exp(lrbase  + etalrbase)  * (e_smoke_rbase)^SMOKE
-    emax  <- exp(lemax  + etalemax)  * (e_pricort_emax)^PRICORT
+    rbase  <- exp(lrbase  + etalrbase)  * (cov_smoke_rbase)^SMOKE
+    emax  <- exp(lemax  + etalemax)  * (cov_pricort_emax)^PRICORT
     ec50  <- exp(lec50  + etalec50)
-    kout  <- exp(lkout  + etalkout)  * (WT / 71)^e_wt_kout
+    kout  <- exp(lkout  + etalkout)  * (WT / 71)^cov_wt_kout
     hill <- exp(lhill + etalhill)
 
     kin <- kout * rbase

@@ -70,7 +70,7 @@ experimental cohorts feed the joint fit:
 3. A double-dose study at 3.8 mg/kg IV with varying inter-dose
    intervals (`STUDY_DD = 1`, encoded via `STUD == 3` in the
    source data; the typical baseline is shifted by
-   `1 + e_studydd_bsl = 1 - 0.290 = 0.710` for this group).
+   `1 + cov_studydd_bsl = 1 - 0.290 = 0.710` for this group).
 
 The PK structural parameters are fixed from a previously published
 rat remoxipride PK study (Stevens et al. 2011, Drug Metab Dispos
@@ -113,7 +113,7 @@ comments in `inst/modeldb/ddmore/Stevens_2012_remoxipride.R`):
 | `lrbase`                 | `log(6.64)`          | `.lst` L1284, `TH14` (.mod L56: typical baseline plasma prolactin, single-dose study) |
 | `lemax_prl`            | `log(17.5)`          | `.lst` L1284, `TH15` (.mod L61) |
 | `lstdm`                | `log(0.125)`         | `.lst` L1284, `TH16` (.mod L63: positive-feedback synthesis-stimulation slope) |
-| `e_studydd_bsl`        | `-0.290`             | `.lst` L1284, `TH17` (.mod L56: TBSL = THETA(14) * (1 + THETA(17) * STDY)) |
+| `cov_studydd_bsl`        | `-0.290`             | `.lst` L1284, `TH17` (.mod L56: TBSL = THETA(14) * (1 + THETA(17) * STDY)) |
 | `lk_release` (= K67)   | `log(0.740)`         | `.lst` L1284, `TH18` (.mod L59: lactotroph->plasma release rate) |
 | `gamma_prl`            | `fixed(1.00)`        | `.lst` L1284, `TH19 FIX` (.mod L64: Hill coefficient on the brain-ECF remoxipride stimulation term) |
 | `etalrbase`              | `~ 0.0465`           | `.lst` line 1294, `OMEGA(1,1)` (log-scale variance on baseline prolactin; the .mod also fixes OMEGA(2,2) and OMEGA(3,3) to zero) |
@@ -229,7 +229,7 @@ knitr::kable(
 ```
 
 The same hold for the double-dosing-study cohort
-(`STUDY_DD = 1`) shifts the baseline by `1 + e_studydd_bsl = 0.71`
+(`STUDY_DD = 1`) shifts the baseline by `1 + cov_studydd_bsl = 0.71`
 to `prolactin = 6.64 * 0.71 ~= 4.71` ug/L.
 
 ```{r baseline-no-drug-dd}

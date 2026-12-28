@@ -26,6 +26,6 @@ notes: Mutually exclusive with `KDIGO_AKI_1`, `KDIGO_AKI_2`. The `_AKI_` token d
   this ACUTE staging from the KDIGO CHRONIC-kidney-disease G/A staging (see `UACR`).
   Distinct from `DIS_ARF`, a single binary acute-renal-failure flag that would collapse
   the three stage-specific coefficients, and from the chronic `RENALIMP_*` severity
-  bands defined on creatinine clearance. The covariate-effect parameter form is `e_kdigo_aki_3_<param>`.
+  bands defined on creatinine clearance. The covariate-effect parameter form is `cov_kdigo_aki_3_<param>`.
 gloss: canonical for KDIGO acute-kidney-injury stage 3 indicator
 section: Disease severity scores

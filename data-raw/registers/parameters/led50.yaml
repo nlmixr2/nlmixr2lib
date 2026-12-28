@@ -20,7 +20,7 @@ notes: 'Ratified by the maintainers 2026-08-26 alongside the Kastrissios 2006 ap
   can reuse it. Distinct from `lec50` / `lic50`, which are half-maximal CONCENTRATIONS
   -- reusing `lec50` for a dose would make the model''s units incoherent and mislead
   a reader into treating the value as a plasma concentration. Distinct also from the
-  covariate-effect family `e_<cov>_<param>`: `ed50` is a structural constant of the
+  covariate-effect family `cov_<cov>_<param>`: `ed50` is a structural constant of the
   bioavailability (or dose-response) model, not a slope on a covariate. Not every
   dose-dependent-`F` model needs it -- `Wada_2023_sparsentan.R` and `Comisar_2025_rimegepant.R`
   both use power forms on the `DOSE` covariate and `Maleki_2024_brepocitinib.R` uses

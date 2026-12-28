@@ -67,13 +67,13 @@ Mishina_2025_erlotinib_biexp <- function() {
 
     # Covariate effects: log(P_i) = log(P_pop) + beta * log(COV / median) for
     # continuous covariates and + beta * [SMKSTAT = 2] for smoking.
-    e_ldh_rbase <- 0.456
+    cov_ldh_rbase <- 0.456
     label("Exponent of baseline LDH / 177 U/L on Base (unitless)") # S4 BiExp table: beta_Base_LDHb = 0.456 (RSE 18.5%)
-    e_nlr_kse <- -0.685
+    cov_nlr_kse <- -0.685
     label("Exponent of baseline NLR / 3.72 on kd (unitless)") # S4 BiExp table: beta_k_d_NLRb = -0.685 (RSE 38.5%)
-    e_smoke_kse <- -1.54
+    cov_smoke_kse <- -1.54
     label("Log-scale shift in kd for current smokers vs never smokers (unitless)") # S4 BiExp table: beta_k_d_SMKSTAT_2 = -1.54 (RSE 22.8%)
-    e_ldh_kge <- 0.945
+    cov_ldh_kge <- 0.945
     label("Exponent of baseline LDH / 177 U/L on kg (unitless)") # S4 BiExp table: beta_k_g_LDHb = 0.945 (RSE 27.8%)
 
     # IIV. cov(Base, kd) = corr * omega_Base * omega_kd = -0.273 * 0.66 * 2.01 = -0.3621618
@@ -89,9 +89,9 @@ Mishina_2025_erlotinib_biexp <- function() {
   })
 
   model({
-    rbase <- exp(lrbase + e_ldh_rbase * log(LDH / 177) + etalrbase)
-    kse <- exp(lkse + e_nlr_kse * log(NLR / 3.72) + e_smoke_kse * SMOKE + etalkse)
-    kge <- exp(lkge + e_ldh_kge * log(LDH / 177) + etalkge)
+    rbase <- exp(lrbase + cov_ldh_rbase * log(LDH / 177) + etalrbase)
+    kse <- exp(lkse + cov_nlr_kse * log(NLR / 3.72) + cov_smoke_kse * SMOKE + etalkse)
+    kge <- exp(lkge + cov_ldh_kge * log(LDH / 177) + etalkge)
 
     # Paper Table 1 BiExp and Model_Code/biexp_LN_DV_fit.txt:
     # SLD = Base * (exp(k_g * t) + exp(-k_d * t) - 1), t in months from the start of erlotinib.

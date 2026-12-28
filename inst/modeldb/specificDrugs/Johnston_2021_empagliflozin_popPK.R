@@ -197,27 +197,27 @@ Johnston_2021_empagliflozin_popPK <- function() {
     cl_smoke_current  <- 1.08 / 1.02; label("Multiplicative effect of current-smoker (canonical vs former ref) on CL/F = theta_13_paper / theta_12_paper (unitless)")  # Recoded from Table S2 theta_13 = 1.08 (current smoker vs never) and theta_12 = 1.02
 
     # ---- Continuous (power-form) covariate effects on CL/F (Table S2) ----
-    e_wt_cl        <-  0.394;  label("Power exponent of (WT/70) on CL/F (unitless)")            # Table S2 theta_17 = 0.394
-    e_tpro_cl      <- -0.245;  label("Power exponent of (TPRO/68) on CL/F (unitless)")          # Table S2 theta_21 = -0.245
-    e_ap_cl        <- -0.0541; label("Power exponent of (ALP/73) on CL/F (unitless)")           # Table S2 theta_24 = -0.0541
-    e_egfr_cl      <-  0.271;  label("Power exponent of (CRCL/99) on CL/F (unitless)")          # Table S2 theta_25 = 0.271
-    e_tdid_cl      <-  0.0469; label("Power exponent of (INSDOSE_BL/0.6) on CL/F (unitless)")   # Table S2 theta_26 = 0.0469
+    cov_wt_cl        <-  0.394;  label("Power exponent of (WT/70) on CL/F (unitless)")            # Table S2 theta_17 = 0.394
+    cov_tpro_cl      <- -0.245;  label("Power exponent of (TPRO/68) on CL/F (unitless)")          # Table S2 theta_21 = -0.245
+    cov_ap_cl        <- -0.0541; label("Power exponent of (ALP/73) on CL/F (unitless)")           # Table S2 theta_24 = -0.0541
+    cov_egfr_cl      <-  0.271;  label("Power exponent of (CRCL/99) on CL/F (unitless)")          # Table S2 theta_25 = 0.271
+    cov_tdid_cl      <-  0.0469; label("Power exponent of (INSDOSE_BL/0.6) on CL/F (unitless)")   # Table S2 theta_26 = 0.0469
 
     # ---- Continuous (power-form) covariate effects on V2/F (Table S2) ----
-    e_age_vc       <- -1.54;   label("Power exponent of (AGE/44) on V2/F; now vc (unitless)")   # Table S2 theta_14 = -1.54
-    e_tpro_vc      <- -4.27;   label("Power exponent of (TPRO/68) on V2/F; now vc (unitless)")  # Table S2 theta_22 = -4.27
-    e_wt_vc        <-  2.57;   label("Power exponent of (WT/70) on V2/F; now vc (unitless)")    # Table S2 theta_18 = 2.57
+    cov_age_vc       <- -1.54;   label("Power exponent of (AGE/44) on V2/F; now vc (unitless)")   # Table S2 theta_14 = -1.54
+    cov_tpro_vc      <- -4.27;   label("Power exponent of (TPRO/68) on V2/F; now vc (unitless)")  # Table S2 theta_22 = -4.27
+    cov_wt_vc        <-  2.57;   label("Power exponent of (WT/70) on V2/F; now vc (unitless)")    # Table S2 theta_18 = 2.57
 
     # ---- Continuous (power-form) covariate effects on V3/F (Table S2) ----
-    e_age_vp       <-  0.190;  label("Power exponent of (AGE/44) on V3/F; now vp (unitless)")   # Table S2 theta_15 = 0.190
-    e_tpro_vp      <- -0.381;  label("Power exponent of (TPRO/68) on V3/F; now vp (unitless)")  # Table S2 theta_23 = -0.381
-    e_wt_vp        <-  0.414;  label("Power exponent of (WT/70) on V3/F; now vp (unitless)")    # Table S2 theta_20 = 0.414
+    cov_age_vp       <-  0.190;  label("Power exponent of (AGE/44) on V3/F; now vp (unitless)")   # Table S2 theta_15 = 0.190
+    cov_tpro_vp      <- -0.381;  label("Power exponent of (TPRO/68) on V3/F; now vp (unitless)")  # Table S2 theta_23 = -0.381
+    cov_wt_vp        <-  0.414;  label("Power exponent of (WT/70) on V3/F; now vp (unitless)")    # Table S2 theta_20 = 0.414
 
     # ---- Continuous (power-form) covariate effect on Q/F (Table S2) ----
-    e_wt_q         <-  1.11;   label("Power exponent of (WT/70) on Q/F (unitless)")              # Table S2 theta_19 = 1.11
+    cov_wt_q         <-  1.11;   label("Power exponent of (WT/70) on Q/F (unitless)")              # Table S2 theta_19 = 1.11
 
     # ---- Continuous (power-form) covariate effect on ka (Table S2) ----
-    e_age_ka       <-  0.0419; label("Power exponent of (AGE/44) on ka (unitless)")              # Table S2 theta_16 = 0.0419
+    cov_age_ka       <-  0.0419; label("Power exponent of (AGE/44) on ka (unitless)")              # Table S2 theta_16 = 0.0419
 
     # ---- PK inter-individual variability (Table S2; log-normal on-diagonal blocks) ----
     # CL/F, Q/F, and V3/F share a full 3x3 covariance block (Cov: CL-Q, CL-V3, Q-V3).
@@ -261,30 +261,30 @@ Johnston_2021_empagliflozin_popPK <- function() {
           cl_female^SEXF *
           cl_smoke_never^SMOKE_NEVER *
           cl_smoke_current^SMOKE_CURRENT *
-          (WT / ref_wt)^e_wt_cl *
-          (TPRO / ref_tpro)^e_tpro_cl *
-          (ALP / ref_ap)^e_ap_cl *
-          (CRCL / ref_egfr)^e_egfr_cl *
-          (INSDOSE_BL / ref_tdid)^e_tdid_cl
+          (WT / ref_wt)^cov_wt_cl *
+          (TPRO / ref_tpro)^cov_tpro_cl *
+          (ALP / ref_ap)^cov_ap_cl *
+          (CRCL / ref_egfr)^cov_egfr_cl *
+          (INSDOSE_BL / ref_tdid)^cov_tdid_cl
 
     vc <- exp(lvc) *
           vc_female^SEXF *
-          (AGE / ref_age)^e_age_vc *
-          (TPRO / ref_tpro)^e_tpro_vc *
-          (WT / ref_wt)^e_wt_vc
+          (AGE / ref_age)^cov_age_vc *
+          (TPRO / ref_tpro)^cov_tpro_vc *
+          (WT / ref_wt)^cov_wt_vc
 
     vp <- exp(lvp + etalvp) *
           vp_female^SEXF *
-          (AGE / ref_age)^e_age_vp *
-          (TPRO / ref_tpro)^e_tpro_vp *
-          (WT / ref_wt)^e_wt_vp
+          (AGE / ref_age)^cov_age_vp *
+          (TPRO / ref_tpro)^cov_tpro_vp *
+          (WT / ref_wt)^cov_wt_vp
 
     q  <- exp(lq + etalq) *
-          (WT / ref_wt)^e_wt_q
+          (WT / ref_wt)^cov_wt_q
 
     ka <- exp(lka + etalka) *
           ka_female^SEXF *
-          (AGE / ref_age)^e_age_ka
+          (AGE / ref_age)^cov_age_ka
 
     d1        <- exp(ld1)
     alag_dpt  <- exp(ltlag)

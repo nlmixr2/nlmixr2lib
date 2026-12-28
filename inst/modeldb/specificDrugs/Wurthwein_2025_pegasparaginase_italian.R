@@ -175,20 +175,20 @@ Wurthwein_2025_pegasparaginase_italian <- function() {
     lq  <- log(0.787); label("Intercompartmental clearance driving the de-PEGylation transit chain, for a child with BSA 1 m^2 (L/day)")  # ESM Table S13 Italian (Qtr 0.787, RSE 2.3%; bootstrap 0.787, 95% CI 0.744-0.828)
 
     # ---- Body surface area -------------------------------------------------
-    e_bsa_vc   <- 1.48; label("Linear slope of BSA on V, centred on 0.79 m^2 (1/m^2)")                  # ESM Table S13 Italian (FBSA on V 1.48, RSE 1.7%; bootstrap 1.48, 95% CI 1.43-1.53)
-    e_bsa_cl_q <- 1.39; label("Linear slope of BSA on CLinitial and Qtr, centred on 0.79 m^2 (1/m^2)")  # ESM Table S13 Italian (FBSA on CLinitial + Qtr 1.39, RSE 2.0%; bootstrap 1.39, 95% CI 1.34-1.45)
+    cov_bsa_vc   <- 1.48; label("Linear slope of BSA on V, centred on 0.79 m^2 (1/m^2)")                  # ESM Table S13 Italian (FBSA on V 1.48, RSE 1.7%; bootstrap 1.48, 95% CI 1.43-1.53)
+    cov_bsa_cl_q <- 1.39; label("Linear slope of BSA on CLinitial and Qtr, centred on 0.79 m^2 (1/m^2)")  # ESM Table S13 Italian (FBSA on CLinitial + Qtr 1.39, RSE 2.0%; bootstrap 1.39, 95% CI 1.34-1.45)
 
     # ---- Treatment-phase fractional changes --------------------------------
     # Relative to the first induction dose (protocol IA day 12), which is the
     # reference and carries no parameter -- ESM Table S13 footnote (b).
-    e_piad26_vc <- -0.155; label("Fractional change in V at the second induction dose, protocol IA day 26 (unitless)")          # ESM Table S13 Italian (F(V PIAd26) -0.155, RSE 6.0%; bootstrap -0.155, 95% CI -0.174 to -0.137)
-    e_piid8_vc  <- -0.256; label("Fractional change in V at the re-induction dose, protocol II day 8 (unitless)")               # ESM Table S13 Italian (F(V PIId8) -0.256, RSE 3.8%; bootstrap -0.256, 95% CI -0.277 to -0.239)
-    e_piad26_cl <- -0.095; label("Fractional change in CLinitial at the second induction dose, protocol IA day 26 (unitless)")  # ESM Table S13 Italian (F(CLinitial PIAd26) -0.095, RSE 12.7%; bootstrap -0.094, 95% CI -0.117 to -0.071)
-    e_piid8_cl  <- -0.293; label("Fractional change in CLinitial at the re-induction dose, protocol II day 8 (unitless)")       # ESM Table S13 Italian (F(CLinitial PIId8) -0.293, RSE 3.4%; bootstrap -0.292, 95% CI -0.313 to -0.272)
+    cov_piad26_vc <- -0.155; label("Fractional change in V at the second induction dose, protocol IA day 26 (unitless)")          # ESM Table S13 Italian (F(V PIAd26) -0.155, RSE 6.0%; bootstrap -0.155, 95% CI -0.174 to -0.137)
+    cov_piid8_vc  <- -0.256; label("Fractional change in V at the re-induction dose, protocol II day 8 (unitless)")               # ESM Table S13 Italian (F(V PIId8) -0.256, RSE 3.8%; bootstrap -0.256, 95% CI -0.277 to -0.239)
+    cov_piad26_cl <- -0.095; label("Fractional change in CLinitial at the second induction dose, protocol IA day 26 (unitless)")  # ESM Table S13 Italian (F(CLinitial PIAd26) -0.095, RSE 12.7%; bootstrap -0.094, 95% CI -0.117 to -0.071)
+    cov_piid8_cl  <- -0.293; label("Fractional change in CLinitial at the re-induction dose, protocol II day 8 (unitless)")       # ESM Table S13 Italian (F(CLinitial PIId8) -0.293, RSE 3.4%; bootstrap -0.292, 95% CI -0.313 to -0.272)
 
     # ---- Age and sex on initial clearance ----------------------------------
-    e_age_cl  <- 0.017;  label("Linear slope of age above 8 years on CLinitial (1/year)")  # ESM Table S13 Italian (F(Age > 8 years) 0.017, RSE 23.9%; bootstrap 0.017, 95% CI 0.010-0.025)
-    e_sexf_cl <- -0.070; label("Fractional change in CLinitial for females (unitless)")    # ESM Table S13 Italian (F(Sex) -0.070, RSE 18.2%; bootstrap -0.070, 95% CI -0.095 to -0.044)
+    cov_age_cl  <- 0.017;  label("Linear slope of age above 8 years on CLinitial (1/year)")  # ESM Table S13 Italian (F(Age > 8 years) 0.017, RSE 23.9%; bootstrap 0.017, 95% CI 0.010-0.025)
+    cov_sexf_cl <- -0.070; label("Fractional change in CLinitial for females (unitless)")    # ESM Table S13 Italian (F(Sex) -0.070, RSE 18.2%; bootstrap -0.070, 95% CI -0.095 to -0.044)
 
     # ---- Inter-individual variability --------------------------------------
     # Exponential IIV; the printed percentage is the log-normal CV, so
@@ -229,15 +229,15 @@ Wurthwein_2025_pegasparaginase_italian <- function() {
     # ---- Body surface area -------------------------------------------------
     # Linear and centred on 0.79 m^2, renormalised to 1 at BSA = 1 m^2 so the
     # ini() values are the printed table entries unaltered.
-    fbsa_vc <- (1 + e_bsa_vc   * (BSA - 0.79)) / (1 + e_bsa_vc   * 0.21)
-    fbsa_cl <- (1 + e_bsa_cl_q * (BSA - 0.79)) / (1 + e_bsa_cl_q * 0.21)
+    fbsa_vc <- (1 + cov_bsa_vc   * (BSA - 0.79)) / (1 + cov_bsa_vc   * 0.21)
+    fbsa_cl <- (1 + cov_bsa_cl_q * (BSA - 0.79)) / (1 + cov_bsa_cl_q * 0.21)
 
     # ---- Age, sex and treatment phase on initial clearance -----------------
-    fage_cl <- 1 + e_age_cl * (AGE - 8) * (AGE > 8)
-    fsex_cl <- 1 + e_sexf_cl * SEXF
+    fage_cl <- 1 + cov_age_cl * (AGE - 8) * (AGE > 8)
+    fsex_cl <- 1 + cov_sexf_cl * SEXF
 
-    fphase_vc <- 1 + occ2 * e_piad26_vc + occ3 * e_piid8_vc
-    fphase_cl <- 1 + occ2 * e_piad26_cl + occ3 * e_piid8_cl
+    fphase_vc <- 1 + occ2 * cov_piad26_vc + occ3 * cov_piid8_vc
+    fphase_cl <- 1 + occ2 * cov_piad26_cl + occ3 * cov_piid8_cl
 
     # ---- Individual parameters ---------------------------------------------
     vc <- exp(lvc + iov_vc) * fbsa_vc * fphase_vc

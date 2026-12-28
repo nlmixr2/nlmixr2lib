@@ -111,7 +111,7 @@ Sime_2019_tazobactam <- function() {
         "canonical allometric 0.75, printed in the equation itself. Table 2",
         "carries no exponent row and therefore no SD or CV for it, so it is a",
         "structural constant rather than an estimate; encoded as",
-        "e_wt_vc <- fixed(0.75).",
+        "cov_wt_vc <- fixed(0.75).",
         "THE TWO ANALYTES GENUINELY DIFFER. The companion Sime_2019_ceftolozane",
         "model uses a bare proportionality (exponent 1) on the same column,",
         "because the two drugs were fitted in separate NPAG runs. Do not",
@@ -294,7 +294,7 @@ Sime_2019_tazobactam <- function() {
     label("Central volume of distribution at WT = 80 kg (L)")
     # Table 2, Tazobactam / V (liters): mean 32.4 (SD 10, CV 31%); also the
     # Abstract, 'V of ... 32.4 +/- 10'.
-    e_wt_vc <- fixed(0.75)
+    cov_wt_vc <- fixed(0.75)
     label("Power exponent of total body weight on central volume, WT/80 (unitless)")
     # Results: 'V 1 = V * [WT/80] 0.75' for tazobactam -- the canonical
     # allometric exponent, printed in the equation and absent from Table 2,
@@ -382,7 +382,7 @@ Sime_2019_tazobactam <- function() {
     cl <- cl_nonrenal + cl_renal
 
     # Central volume (Results): V1 = V * (WT/80)^0.75.
-    vc <- exp(lvc + etalvc) * (WT / 80)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 80)^cov_wt_vc
 
     # Primary distribution rate constants (Table 2 Kcp / Kpc).
     kcp <- exp(lk12 + etalk12)

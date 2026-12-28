@@ -86,9 +86,9 @@ Barnett_2018_rosuvastatin <- function() {
     # paper reports separate '(RIF)' rows in Table 1; the encoding here
     # uses the multiplicative form param = param_baseline * (1 + e * CONMED_RIF)
     # with e = param_RIF / param_baseline - 1.
-    e_rif_vc <- -0.99307;  label("Multiplicative reduction in V1,RSV during the rifampicin phase (unitless)")  # Table 1, RSV row 'V1 RSV (L) (RIF) b' = 2.98 (SE 50%); 2.98/430 - 1 = -0.99307
-    e_rif_q  <- -0.88896;  label("Multiplicative reduction in Q,RSV during the rifampicin phase (unitless)")   # Table 1, RSV row 'Q RSV (L/h) (RIF) b' = 5.03 (SE 18%); 5.03/45.3 - 1 = -0.88896
-    e_rif_vp <- -0.85202;  label("Multiplicative reduction in V2,RSV during the rifampicin phase (unitless)")  # Table 1, RSV row 'V2 RSV (L) (RIF) b' = 128 (SE 42%); 128/865 - 1 = -0.85202
+    cov_rif_vc <- -0.99307;  label("Multiplicative reduction in V1,RSV during the rifampicin phase (unitless)")  # Table 1, RSV row 'V1 RSV (L) (RIF) b' = 2.98 (SE 50%); 2.98/430 - 1 = -0.99307
+    cov_rif_q  <- -0.88896;  label("Multiplicative reduction in Q,RSV during the rifampicin phase (unitless)")   # Table 1, RSV row 'Q RSV (L/h) (RIF) b' = 5.03 (SE 18%); 5.03/45.3 - 1 = -0.88896
+    cov_rif_vp <- -0.85202;  label("Multiplicative reduction in V2,RSV during the rifampicin phase (unitless)")  # Table 1, RSV row 'V2 RSV (L) (RIF) b' = 128 (SE 42%); 128/865 - 1 = -0.85202
 
     # IIV -- log-normal variances computed from Table 1 IIV CV% column
     # via the standard omega^2 = log(1 + CV^2) conversion. V2,RSV had
@@ -150,9 +150,9 @@ Barnett_2018_rosuvastatin <- function() {
     ka     <- exp(lka  + etalka + iov_ka)
     cl_r   <- exp(lcl_renal + etalcl_renal)
     cl_b   <- exp(lclb + etalclb)
-    vc     <- exp(lvc  + etalvc)  * (1 + e_rif_vc * CONMED_RIF)
-    q      <- exp(lq   + etalq)   * (1 + e_rif_q  * CONMED_RIF)
-    vp     <- exp(lvp)            * (1 + e_rif_vp * CONMED_RIF)
+    vc     <- exp(lvc  + etalvc)  * (1 + cov_rif_vc * CONMED_RIF)
+    q      <- exp(lq   + etalq)   * (1 + cov_rif_q  * CONMED_RIF)
+    vp     <- exp(lvp)            * (1 + cov_rif_vp * CONMED_RIF)
     ki     <- exp(lki  + etalki)
 
     # Rifampicin competitive inhibition of biliary RSV clearance

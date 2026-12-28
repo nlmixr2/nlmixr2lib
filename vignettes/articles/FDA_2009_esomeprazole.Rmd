@@ -72,16 +72,16 @@ carries its own page numbers, given here as "p. A<n>").
 |----------------------|-------|-----------------|
 | `lcl` (CL/F at 10 kg, mature) | log(6.1) L/h | Table 4, 'CL (L/h/10 kg)', Reviewer's Model (p. A14) |
 | `lvc` (V/F at 10 kg) | log(5.4) L | Table 4, 'Vd (L/10 kg)', Reviewer's Model |
-| `e_wt_cl` | 0.41 | Table 4, 'Power coefficient of weight on CL' |
-| `e_wt_vc` | 0.58 | Table 4, 'Power coefficient of weight on Vd' |
+| `cov_wt_cl` | 0.41 | Table 4, 'Power coefficient of weight on CL' |
+| `cov_wt_vc` | 0.58 | Table 4, 'Power coefficient of weight on Vd' |
 | `lmat` (MAT, ka = 1/MAT) | log(1.11) h | Table 4, 'MAT (h)' |
 | `ltlag` | log(0.49) h | Table 4, 'ALAG(h)' |
 | `lage50_cl` (A50) | log(0.11) years | Table 4, 'A50'; unit from Figure 6 right (p. A13) |
 | `etalcl` | 0.2798 (52.9% CV) | Table 3, row 'Final', 'Interindividual variability in CL (CV%)' (p. A11) |
 | `propSd` | 0.537 | Table 4, Residual Error 'Proportional (%)' = 53.7 |
 | `addSd` | 0.09 umol/L | Table 4, Residual Error 'Additive (umol/l)' |
-| `cl <- exp(lcl + etalcl) * (WT/10)^e_wt_cl * AGE/(AGE + age50_cl)` | n/a | Section 4.1.5; Table 3 'Base + Age factor on CL (Age/(Age+A50))'; Table 4 'CL (L/h/10 kg)' |
-| `vc <- exp(lvc) * (WT/10)^e_wt_vc` | n/a | Section 4.1.5 ('The power coefficients on weight for CL and Vd were estimated'); Table 4 |
+| `cl <- exp(lcl + etalcl) * (WT/10)^cov_wt_cl * AGE/(AGE + age50_cl)` | n/a | Section 4.1.5; Table 3 'Base + Age factor on CL (Age/(Age+A50))'; Table 4 'CL (L/h/10 kg)' |
+| `vc <- exp(lvc) * (WT/10)^cov_wt_vc` | n/a | Section 4.1.5 ('The power coefficients on weight for CL and Vd were estimated'); Table 4 |
 | One compartment, first-order absorption with lag | n/a | Section 4.1.5 ('Base model (one compartment) was similar to sponsor's base model'); Table 4 MAT and ALAG |
 | `Cc <- central / vc * 1000 / 345.42` | n/a | Concentrations and AUC reported in umol/L and umol h/L (Tables 4, 5); molecular weight of esomeprazole 345.42 g/mol |
 
@@ -332,7 +332,7 @@ inf_cov <- bind_rows(lapply(seq_len(nrow(inf_groups)), function(i) {
 th <- rxode2::rxode(mod)$theta
 inf_auc <- inf_cov |>
   mutate(
-    cl = exp(th[["lcl"]] + rnorm(n(), 0, sqrt(0.2798))) * (WT / 10)^th[["e_wt_cl"]] *
+    cl = exp(th[["lcl"]] + rnorm(n(), 0, sqrt(0.2798))) * (WT / 10)^th[["cov_wt_cl"]] *
       AGE / (AGE + exp(th[["lage50_cl"]])),
     auc = dose_mgkg * WT / cl * 1000 / 345.42
   ) |>

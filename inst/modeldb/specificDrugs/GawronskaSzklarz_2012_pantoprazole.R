@@ -138,9 +138,9 @@ GawronskaSzklarz_2012_pantoprazole <- function() {
     # Table 4 does not print the final-model genotype thetas; the Results
     # print the per-genotype typical CL/F, and each factor is that value
     # divided by the 12.5 L/h reference.
-    e_cyp2c19_im_cl <- 0.64;   label("Multiplicative factor on CL/F for CYP2C19 *1/*2 (unitless)")    # Results: '*1/*2 genotype was 8 L/h'; 8 / 12.5 = 0.64
-    e_cyp2c19_pm_cl <- 0.2944; label("Multiplicative factor on CL/F for CYP2C19 *2/*2 (unitless)")    # Results and Abstract: *2/*2 CL/F 3.68 L/h; 3.68 / 12.5 = 0.2944
-    e_cyp2c19_um_cl <- 2.4904; label("Multiplicative factor on CL/F for CYP2C19 *17/*17 (unitless)")  # Results and Abstract: *17/*17 CL/F 31.13 L/h; 31.13 / 12.5 = 2.4904
+    cov_cyp2c19_im_cl <- 0.64;   label("Multiplicative factor on CL/F for CYP2C19 *1/*2 (unitless)")    # Results: '*1/*2 genotype was 8 L/h'; 8 / 12.5 = 0.64
+    cov_cyp2c19_pm_cl <- 0.2944; label("Multiplicative factor on CL/F for CYP2C19 *2/*2 (unitless)")    # Results and Abstract: *2/*2 CL/F 3.68 L/h; 3.68 / 12.5 = 0.2944
+    cov_cyp2c19_um_cl <- 2.4904; label("Multiplicative factor on CL/F for CYP2C19 *17/*17 (unitless)")  # Results and Abstract: *17/*17 CL/F 31.13 L/h; 31.13 / 12.5 = 2.4904
 
     # ===== Inter-individual variability (Table 4, %CV) =====
     # Exponential IIV; omega^2 = log(CV^2 + 1).
@@ -156,9 +156,9 @@ GawronskaSzklarz_2012_pantoprazole <- function() {
   model({
     # ----- CYP2C19 genotype effect on CL/F -----
     # *1/*1, *1/*17 and *2/*17 are the reference (all indicators 0).
-    cov_cl <- e_cyp2c19_im_cl^CYP2C19_IM *
-      e_cyp2c19_pm_cl^CYP2C19_PM *
-      e_cyp2c19_um_cl^CYP2C19_UM
+    cov_cl <- cov_cyp2c19_im_cl^CYP2C19_IM *
+      cov_cyp2c19_pm_cl^CYP2C19_PM *
+      cov_cyp2c19_um_cl^CYP2C19_UM
 
     # ----- Individual parameters -----
     cl <- exp(lcl + etalcl) * cov_cl

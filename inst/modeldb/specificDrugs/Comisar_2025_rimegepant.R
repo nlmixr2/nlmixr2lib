@@ -252,7 +252,7 @@ Comisar_2025_rimegepant <- function() {
 
     # F1 is a purely relative bioavailability anchored at 1 for the 10 mg
     # fasted reference dose; the entire dose-dependence is carried by
-    # e_dose_rimegepant_mg_fdepot below. The upstream schematic prints the
+    # cov_dose_rimegepant_mg_fdepot below. The upstream schematic prints the
     # whole model for F1 as "F1 = (Dose/10)^0.191" with no separate scale
     # term, so there is no estimated typical value to place here.
     lfdepot <- fixed(log(1)); label("Relative bioavailability F1 at the 10 mg fasted reference dose (fraction)")  # Comisar 2025 CPT:PSP Figure 2 schematic
@@ -261,29 +261,29 @@ Comisar_2025_rimegepant <- function() {
     #      pediatric+adult model (the upstream adult-only model fixed them at
     #      0.75 and 1); a single exponent is shared by the two clearances and
     #      a second single exponent by the two volumes.
-    e_wt_cl_q  <- 0.575; label("Allometric exponent on WT/70 for CL/F and Q/F (unitless)")     # Table 2: Body weight effect on CL/F and Q/F 0.575 (14.4% RSE); 95% CI 0.413-0.737
-    e_wt_vc_vp <- 1.18;  label("Allometric exponent on WT/70 for Vc/F and Vp/F (unitless)")    # Table 2: Body weight effect on V 1 /F and V 2 /F 1.18 (8.3% RSE); 95% CI 0.988-1.372
+    cov_wt_cl_q  <- 0.575; label("Allometric exponent on WT/70 for CL/F and Q/F (unitless)")     # Table 2: Body weight effect on CL/F and Q/F 0.575 (14.4% RSE); 95% CI 0.413-0.737
+    cov_wt_vc_vp <- 1.18;  label("Allometric exponent on WT/70 for Vc/F and Vp/F (unitless)")    # Table 2: Body weight effect on V 1 /F and V 2 /F 1.18 (8.3% RSE); 95% CI 0.988-1.372
 
     # ---- Covariate effects on apparent clearance. Categorical covariates use
     #      the upstream supplement's form theta_TV,REF * (1 + theta_x)^X with
     #      X in {0, 1}, i.e. a fractional change: -0.744 is a 74.4% reduction.
-    e_hepimp_mod_cl          <- -0.203; label("Fractional change in CL/F with moderate hepatic impairment (unitless)")  # Table 2: Moderate hepatic impairment on CL/F -0.203 (27.6% RSE)
-    e_hepimp_sev_cl          <- -0.410; label("Fractional change in CL/F with severe hepatic impairment (unitless)")    # Table 2: Severe hepatic impairment on CL/F -0.410 (25.9% RSE)
-    e_conmed_fluconazole_cl  <- -0.429; label("Fractional change in CL/F with concomitant fluconazole (unitless)")      # Table 2: Fluconazole use on CL/F -0.429 (2.9% RSE)
-    e_conmed_itraconazole_cl <- -0.744; label("Fractional change in CL/F with concomitant itraconazole (unitless)")     # Table 2: Itraconazole use on CL/F -0.744 (1.3% RSE)
+    cov_hepimp_mod_cl          <- -0.203; label("Fractional change in CL/F with moderate hepatic impairment (unitless)")  # Table 2: Moderate hepatic impairment on CL/F -0.203 (27.6% RSE)
+    cov_hepimp_sev_cl          <- -0.410; label("Fractional change in CL/F with severe hepatic impairment (unitless)")    # Table 2: Severe hepatic impairment on CL/F -0.410 (25.9% RSE)
+    cov_conmed_fluconazole_cl  <- -0.429; label("Fractional change in CL/F with concomitant fluconazole (unitless)")      # Table 2: Fluconazole use on CL/F -0.429 (2.9% RSE)
+    cov_conmed_itraconazole_cl <- -0.744; label("Fractional change in CL/F with concomitant itraconazole (unitless)")     # Table 2: Itraconazole use on CL/F -0.744 (1.3% RSE)
 
     # ---- Covariate effects on the transit absorption rate constant.
-    e_fed_ktr                 <- -0.698; label("Fractional change in ktr when dosed fed (unitless)")                 # Table 2: Fed on k tr -0.698 (3.9% RSE)
-    e_form_odt_ktr            <-  0.470; label("Fractional change in ktr for the ODT vs tablet (unitless)")          # Table 2: ODT on k tr 0.470 (18.4% RSE)
-    e_form_capsule_ktr        <-  2.19;  label("Fractional change in ktr for the capsule vs tablet (unitless)")      # Table 2: Capsule formulation on k tr 2.19 (22.6% RSE)
-    e_conmed_itraconazole_ktr <- -0.361; label("Fractional change in ktr with concomitant itraconazole (unitless)")  # Table 2: Itraconazole use on k tr -0.361 (28.3% RSE)
-    e_dose_low_ktr            <-  0.596; label("Fractional change in ktr at the 10 mg and 25 mg dose levels (unitless)")  # Table 2: 10/25mg dose effect on k tr 0.596 (45.5% RSE); footnote a "Increase in the transit rate constant for 10-25 mg doses"
+    cov_fed_ktr                 <- -0.698; label("Fractional change in ktr when dosed fed (unitless)")                 # Table 2: Fed on k tr -0.698 (3.9% RSE)
+    cov_form_odt_ktr            <-  0.470; label("Fractional change in ktr for the ODT vs tablet (unitless)")          # Table 2: ODT on k tr 0.470 (18.4% RSE)
+    cov_form_capsule_ktr        <-  2.19;  label("Fractional change in ktr for the capsule vs tablet (unitless)")      # Table 2: Capsule formulation on k tr 2.19 (22.6% RSE)
+    cov_conmed_itraconazole_ktr <- -0.361; label("Fractional change in ktr with concomitant itraconazole (unitless)")  # Table 2: Itraconazole use on k tr -0.361 (28.3% RSE)
+    cov_dose_low_ktr            <-  0.596; label("Fractional change in ktr at the 10 mg and 25 mg dose levels (unitless)")  # Table 2: 10/25mg dose effect on k tr 0.596 (45.5% RSE); footnote a "Increase in the transit rate constant for 10-25 mg doses"
 
     # ---- Covariate effects on relative bioavailability. Dose is a continuous
     #      covariate and takes the supplement's power form (dose / 10 mg)^theta;
     #      fed status is categorical and takes the (1 + theta) form.
-    e_dose_rimegepant_mg_fdepot <-  0.192; label("Power exponent on (dose/10 mg) for F1 (unitless)")  # Table 2: Dose effect on F 1 0.192 (12.4% RSE); form from CPT:PSP Figure 2 "F1 = (Dose/10)^0.191"
-    e_fed_fdepot                <- -0.331; label("Fractional change in F1 when dosed fed (unitless)")  # Table 2: Fed on F 1 -0.331 (6.9% RSE)
+    cov_dose_rimegepant_mg_fdepot <-  0.192; label("Power exponent on (dose/10 mg) for F1 (unitless)")  # Table 2: Dose effect on F 1 0.192 (12.4% RSE); form from CPT:PSP Figure 2 "F1 = (Dose/10)^0.191"
+    cov_fed_fdepot                <- -0.331; label("Fractional change in F1 when dosed fed (unitless)")  # Table 2: Fed on F 1 -0.331 (6.9% RSE)
 
     # ---- Inter-individual variability. Values are the variances and
     #      covariances tabulated in supplement Table S3 for the pooled (final)
@@ -305,31 +305,31 @@ Comisar_2025_rimegepant <- function() {
     # ---- Individual disposition parameters. Allometric scaling is centred at
     #      70 kg on all four parameters, with one shared exponent for the
     #      clearances and one for the volumes.
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q *
-      (1 + e_hepimp_mod_cl * HEPIMP_MOD) *
-      (1 + e_hepimp_sev_cl * HEPIMP_SEV) *
-      (1 + e_conmed_fluconazole_cl * CONMED_FLUCONAZOLE) *
-      (1 + e_conmed_itraconazole_cl * CONMED_ITRACONAZOLE)
-    q  <- exp(lq) * (WT / 70)^e_wt_cl_q
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q *
+      (1 + cov_hepimp_mod_cl * HEPIMP_MOD) *
+      (1 + cov_hepimp_sev_cl * HEPIMP_SEV) *
+      (1 + cov_conmed_fluconazole_cl * CONMED_FLUCONAZOLE) *
+      (1 + cov_conmed_itraconazole_cl * CONMED_ITRACONAZOLE)
+    q  <- exp(lq) * (WT / 70)^cov_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp
 
     # ---- Individual absorption parameters. Formulation, food, itraconazole,
     #      and the low-dose step all act multiplicatively on ktr; ka has no
     #      covariates and no IIV.
     ka <- exp(lka)
     ktr <- exp(lktr + etalktr) *
-      (1 + e_fed_ktr * FED) *
-      (1 + e_form_odt_ktr * FORM_ODT) *
-      (1 + e_form_capsule_ktr * FORM_CAPSULE) *
-      (1 + e_conmed_itraconazole_ktr * CONMED_ITRACONAZOLE) *
-      (1 + e_dose_low_ktr * DOSE_LOW)
+      (1 + cov_fed_ktr * FED) *
+      (1 + cov_form_odt_ktr * FORM_ODT) *
+      (1 + cov_form_capsule_ktr * FORM_CAPSULE) *
+      (1 + cov_conmed_itraconazole_ktr * CONMED_ITRACONAZOLE) *
+      (1 + cov_dose_low_ktr * DOSE_LOW)
 
     # ---- Relative bioavailability: nonlinear in dose (power form, 10 mg
     #      reference) and reduced when dosed fed.
     fdepot <- exp(lfdepot) *
-      (DOSE_RIMEGEPANT_MG / 10)^e_dose_rimegepant_mg_fdepot *
-      (1 + e_fed_fdepot * FED)
+      (DOSE_RIMEGEPANT_MG / 10)^cov_dose_rimegepant_mg_fdepot *
+      (1 + cov_fed_fdepot * FED)
 
     kel <- cl / vc
     k12 <- q / vc

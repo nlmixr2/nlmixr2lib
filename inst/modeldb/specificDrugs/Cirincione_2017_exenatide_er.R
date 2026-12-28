@@ -101,8 +101,8 @@ Cirincione_2017_exenatide_er <- function() {
     lvp       <- fixed(log(7.04));   label("Peripheral volume (L)")                                                                # Table II / IR Table 2: Vp = 7.04 L
     lvmax     <- fixed(log(37.2));   label("Maximum Michaelis-Menten elimination rate (ug/day)")                                   # Table II: Vmax = 0.0372 mg/day = 37.2 ug/day (matches IR 1.55 ug/h * 24)
     lkm       <- fixed(log(0.567));  label("Michaelis-Menten constant for saturable elimination (ng/mL)")                          # Table II: Km = 567 pg/mL expressed as 0.567 ng/mL for unit-consistency with Cc_ngmL = central/vc (matches IR Km)
-    e_crcl_cl <- fixed(0.838);       label("Power effect of CRCL (MDRD eGFR) on linear clearance (unitless)")                      # Table II / IR Table 2: CL_eGFR = 0.838
-    e_wt_vc   <- fixed(2.67);        label("Power effect of body weight on central volume (unitless)")                             # Table II / IR Table 2: Vc_wtkg = 2.67
+    cov_crcl_cl <- fixed(0.838);       label("Power effect of CRCL (MDRD eGFR) on linear clearance (unitless)")                      # Table II / IR Table 2: CL_eGFR = 0.838
+    cov_wt_vc   <- fixed(2.67);        label("Power effect of body weight on central volume (unitless)")                             # Table II / IR Table 2: Vc_wtkg = 2.67
 
     # Inter-individual variability (combined model). Paper reports CV% on log-normal IIV;
     # nlmixr2 variance = log(1 + CV^2).
@@ -135,8 +135,8 @@ Cirincione_2017_exenatide_er <- function() {
     frel   <- frelMD * STUDY_MD + frelSD * (1 - STUDY_MD)
 
     # Disposition parameters (fixed-from-IR with the published covariate effects on CL and Vc)
-    cl   <- exp(lcl) * (CRCL / 80)^e_crcl_cl
-    vc   <- exp(lvc) * (WT / 84.8)^e_wt_vc
+    cl   <- exp(lcl) * (CRCL / 80)^cov_crcl_cl
+    vc   <- exp(lvc) * (WT / 84.8)^cov_wt_vc
     q    <- exp(lq)
     vp   <- exp(lvp)
     vmax <- exp(lvmax)

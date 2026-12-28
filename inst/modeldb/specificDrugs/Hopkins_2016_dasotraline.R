@@ -61,9 +61,9 @@ Hopkins_2016_dasotraline <- function() {
     lcl_exp_inf_phase1 <- log(8.16); label("Induced (asymptotic) linear CL/F, phase I studies, CLind1 (L/h)") # Table S1 'CLind1' = 8.16 L/h (12.4 %SEM)
     lcl_exp_inf_phase2 <- log(15.0); label("Induced (asymptotic) linear CL/F, phase II Study 201, CLind2 (L/h)") # Table S1 'CLind2' = 15.0 L/h (7.54 %SEM)
     lcl_exp_kdes <- log(0.00644); label("First-order rate of induction of linear CL/F, INDrate (1/h)") # Table S1 'Rate of induction' = 0.00644 1/h (34.2 %SEM)
-    e_wt_vc <- 0.777; label("Power of weight on V/F (unitless)") # Table S1 'Power of weight on V' = 0.777
-    e_wt_cl <- 1.64; label("Power of weight on the CL/F intercept CLint, POW2 (unitless)") # Table S1 'Power of weight on CLint' = 1.64
-    e_wt_cl_exp_inf <- 1.18; label("Power of weight on the induced CL/F CLind, POW1 (unitless)") # Table S1 'Power of weight on CLind' = 1.18
+    cov_wt_vc <- 0.777; label("Power of weight on V/F (unitless)") # Table S1 'Power of weight on V' = 0.777
+    cov_wt_cl <- 1.64; label("Power of weight on the CL/F intercept CLint, POW2 (unitless)") # Table S1 'Power of weight on CLint' = 1.64
+    cov_wt_cl_exp_inf <- 1.18; label("Power of weight on the induced CL/F CLind, POW1 (unitless)") # Table S1 'Power of weight on CLind' = 1.18
 
     # IIV: exponential; Table S1 %CV = sqrt(omega^2) * 100 (the convention that
     # reproduces the printed Table S3 r^2 = 0.351, see vignette).
@@ -91,7 +91,7 @@ Hopkins_2016_dasotraline <- function() {
     # --- ADHD RS-IV total score, sigmoid Emax time course (Appendix D, Eq. 3, Table S3) ---
     rbase <- 36.8; label("Typical baseline ADHD RS-IV total score; ADHD RS-IV points (unitless)") # Table S3 'BL' = 36.8 (0.991 %SEM)
     emax <- -10.2; label("Maximum change in ADHD RS-IV total score due to time alone; ADHD RS-IV points (unitless)") # Table S3 'Emax' = -10.2 (8.90 %SEM)
-    e_cav_emax <- -0.422; label("Slope of average dasotraline concentration on Emax; ADHD RS-IV points per ng/mL (mL/ng)") # Table S3 'SLP' = -0.422 (26.2 %SEM)
+    cov_cav_emax <- -0.422; label("Slope of average dasotraline concentration on Emax; ADHD RS-IV points per ng/mL (mL/ng)") # Table S3 'SLP' = -0.422 (26.2 %SEM)
     lt50max_placebo <- log(0.762); label("Time to 50% of Emax, placebo (week)") # Table S3 'T50' = 0.762 weeks (10.9 %SEM)
     lt50max_active <- log(1.08); label("Time to 50% of Emax, dasotraline 4 and 8 mg/day (week)") # Table S3 'T50A' = 1.08 weeks (7.79 %SEM)
     hill <- 1.14; label("Hill coefficient of the time course (unitless)") # Table S3 'S' = 1.14 (11.3 %SEM)
@@ -113,7 +113,7 @@ Hopkins_2016_dasotraline <- function() {
     # IIV on ka and D1 was estimated in the phase I data only.
     ka <- exp(lka + etalka * phase1)
     d1 <- exp(ld1 + etald1 * phase1)
-    vc <- exp(lvc + etalvc) * (WT / wt_ref)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / wt_ref)^cov_wt_vc
     vmax <- exp(lvmax)
     km <- exp(lkm + etalkm)
 
@@ -122,8 +122,8 @@ Hopkins_2016_dasotraline <- function() {
     # time = time since the first dose. The single 'IIV on CL' multiplies the
     # whole linear CL/F expression.
     cl_exp_inf <- exp(lcl_exp_inf_phase1 * phase1 + lcl_exp_inf_phase2 * STUDY_PHASE2) *
-      (WT / wt_ref)^e_wt_cl_exp_inf
-    cl0 <- exp(lcl) * (WT / wt_ref)^e_wt_cl
+      (WT / wt_ref)^cov_wt_cl_exp_inf
+    cl0 <- exp(lcl) * (WT / wt_ref)^cov_wt_cl
     cl_exp_kdes <- exp(lcl_exp_kdes)
     cl <- (cl_exp_inf + (cl0 - cl_exp_inf) * exp(-cl_exp_kdes * t)) * exp(etalcl)
     kel <- cl / vc
@@ -151,7 +151,7 @@ Hopkins_2016_dasotraline <- function() {
     # Emax_i = -10.2 - 0.422 * Cav_ij; Cav_ij is the model-predicted average
     # concentration at the visit, represented here by Cc (see vignette).
     week <- t / 168
-    emax_i <- emax + etaemax + e_cav_emax * Cc
+    emax_i <- emax + etaemax + cov_cav_emax * Cc
     t50 <- exp(lt50max_placebo * PLACEBO + lt50max_active * (1 - PLACEBO) + etalt50max)
     hill_i <- hill * exp(etahill)
     adhdrs <- rbase + etarbase + emax_i * week^hill_i / (t50^hill_i + week^hill_i)

@@ -219,61 +219,61 @@ Nassar_2022_midazolam <- function() {
 
     # Oral voriconazole: fractional change in midazolam CL per interval of
     # time since the dose (Table 1; control stream THETA(16)-THETA(23))
-    e_conmed_voriconazole_oral_cl_t0to1 <- -0.399
+    cov_conmed_voriconazole_oral_cl_t0to1 <- -0.399
     label("Oral voriconazole effect on midazolam CL, (0, 1] h after dose (fraction)") # Table 1 '[0, 1]' -39.9%
-    e_conmed_voriconazole_oral_cl_t1to2 <- -0.290
+    cov_conmed_voriconazole_oral_cl_t1to2 <- -0.290
     label("Oral voriconazole effect on midazolam CL, (1, 2] h after dose (fraction)") # Table 1 '(1, 2]' -29.0%
-    e_conmed_voriconazole_oral_cl_t2to3 <- -0.238
+    cov_conmed_voriconazole_oral_cl_t2to3 <- -0.238
     label("Oral voriconazole effect on midazolam CL, (2, 3] h after dose (fraction)") # Table 1 '(2, 3]' -23.8%
-    e_conmed_voriconazole_oral_cl_t3to4 <- -0.319
+    cov_conmed_voriconazole_oral_cl_t3to4 <- -0.319
     label("Oral voriconazole effect on midazolam CL, (3, 4] h after dose (fraction)") # Table 1 '(3, 4]' -31.9%
-    e_conmed_voriconazole_oral_cl_t4to5 <- -0.639
+    cov_conmed_voriconazole_oral_cl_t4to5 <- -0.639
     label("Oral voriconazole effect on midazolam CL, (4, 5] h after dose (fraction)") # Table 1 '(4, 5]' -63.9%
-    e_conmed_voriconazole_oral_cl_t5to6 <- -0.540
+    cov_conmed_voriconazole_oral_cl_t5to6 <- -0.540
     label("Oral voriconazole effect on midazolam CL, (5, 6] h after dose (fraction)") # Table 1 '(5, 6]' -54.0%
-    e_conmed_voriconazole_oral_cl_t6to7 <- -0.706
+    cov_conmed_voriconazole_oral_cl_t6to7 <- -0.706
     label("Oral voriconazole effect on midazolam CL, (6, 7] h after dose (fraction)") # Table 1 '(6, 7]' -70.6%
-    e_conmed_voriconazole_oral_cl_t7to8 <- -0.694
+    cov_conmed_voriconazole_oral_cl_t7to8 <- -0.694
     label("Oral voriconazole effect on midazolam CL, after 7 h (fraction)")  # Table 1 '(7, 8]' printed '--69.4' (double minus is a typesetting slip); ESM Table S4 relative change -69.4%
 
     # Intravenous voriconazole (Table 1; control stream THETA(24)-THETA(30))
-    e_conmed_voriconazole_iv_cl_t0to1 <- -0.166
+    cov_conmed_voriconazole_iv_cl_t0to1 <- -0.166
     label("IV voriconazole effect on midazolam CL, (0, 1] h after infusion start (fraction)") # Table 1 '[0, 1]' -16.6%
-    e_conmed_voriconazole_iv_cl_t1to3 <- -0.111
+    cov_conmed_voriconazole_iv_cl_t1to3 <- -0.111
     label("IV voriconazole effect on midazolam CL, (1, 3] h after infusion start (fraction)") # Table 1 '(1, 3]' -11.1%
-    e_conmed_voriconazole_iv_cl_t3to4 <- -0.152
+    cov_conmed_voriconazole_iv_cl_t3to4 <- -0.152
     label("IV voriconazole effect on midazolam CL, (3, 4] h after infusion start (fraction)") # Table 1 '(3, 4]' -15.2%
-    e_conmed_voriconazole_iv_cl_t4to5 <- -0.364
+    cov_conmed_voriconazole_iv_cl_t4to5 <- -0.364
     label("IV voriconazole effect on midazolam CL, (4, 5] h after infusion start (fraction)") # Table 1 '(4, 5]' -36.4%
-    e_conmed_voriconazole_iv_cl_t5to6 <- -0.393
+    cov_conmed_voriconazole_iv_cl_t5to6 <- -0.393
     label("IV voriconazole effect on midazolam CL, (5, 6] h after infusion start (fraction)") # Table 1 '(5, 6]' -39.3%
-    e_conmed_voriconazole_iv_cl_t6to7 <- -0.611
+    cov_conmed_voriconazole_iv_cl_t6to7 <- -0.611
     label("IV voriconazole effect on midazolam CL, (6, 7] h after infusion start (fraction)") # Table 1 '(6, 7]' -61.1%
-    e_conmed_voriconazole_iv_cl_t7to8 <- -0.583
+    cov_conmed_voriconazole_iv_cl_t7to8 <- -0.583
     label("IV voriconazole effect on midazolam CL, after 7 h (fraction)")    # Table 1 '(7, 8]' -58.3%
 
     # Oral efavirenz (Table 1; control stream THETA(6)-THETA(10))
-    e_conmed_efv_cl_t0to2 <- 0.150
+    cov_conmed_efv_cl_t0to2 <- 0.150
     label("Efavirenz effect on midazolam CL, (0, 2] h after dose (fraction)") # Table 1 '[0, 2]' 15.0%
-    e_conmed_efv_cl_t2to3 <- 0.591
+    cov_conmed_efv_cl_t2to3 <- 0.591
     label("Efavirenz effect on midazolam CL, (2, 3] h after dose (fraction)") # Table 1 '(2, 3]' 59.1%
-    e_conmed_efv_cl_t3to4 <- 0.560
+    cov_conmed_efv_cl_t3to4 <- 0.560
     label("Efavirenz effect on midazolam CL, (3, 4] h after dose (fraction)") # Table 1 '(3, 4]' 56.0%
-    e_conmed_efv_cl_t4to5 <- 0.285
+    cov_conmed_efv_cl_t4to5 <- 0.285
     label("Efavirenz effect on midazolam CL, (4, 5] h after dose (fraction)") # Table 1 '(4, 5]' 28.5%
-    e_conmed_efv_cl_t5to6 <- 0.333
+    cov_conmed_efv_cl_t5to6 <- 0.333
     label("Efavirenz effect on midazolam CL, (5, 6] h after dose (fraction)") # Table 1 '(5, 6]' 33.3%
 
     # Oral rifampicin (Table 1; control stream THETA(11)-THETA(15))
-    e_conmed_rifampicin_cl_t22to24 <- 0.279
+    cov_conmed_rifampicin_cl_t22to24 <- 0.279
     label("Rifampicin effect on midazolam CL, (22, 24] h after first dose (fraction)") # Table 1 '[22, 24]' 27.9%
-    e_conmed_rifampicin_cl_t24to26 <- 0.176
+    cov_conmed_rifampicin_cl_t24to26 <- 0.176
     label("Rifampicin effect on midazolam CL, (24, 26] h after first dose (fraction)") # Table 1 '(24, 26]' 17.6%
-    e_conmed_rifampicin_cl_t26to28 <- 0.237
+    cov_conmed_rifampicin_cl_t26to28 <- 0.237
     label("Rifampicin effect on midazolam CL, (26, 28] h after first dose (fraction)") # Table 1 '(26, 28]' 23.7%
-    e_conmed_rifampicin_cl_t28to30 <- 0.467
+    cov_conmed_rifampicin_cl_t28to30 <- 0.467
     label("Rifampicin effect on midazolam CL, (28, 30] h after first dose (fraction)") # Table 1 '(28, 30]' 46.7%
-    e_conmed_rifampicin_cl_t30to34 <- 0.102
+    cov_conmed_rifampicin_cl_t30to34 <- 0.102
     label("Rifampicin effect on midazolam CL, after 30 h (fraction)")        # Table 1 '(30, 34]' 10.2%
 
     # Between-subject variability. Table 1 reports %CV; variances are
@@ -299,38 +299,38 @@ Nassar_2022_midazolam <- function() {
     tconmed <- t - T_CONMED
 
     # Oral voriconazole: eight windows, the last open-ended (TIME.GT.9).
-    eff_vori_oral <- e_conmed_voriconazole_oral_cl_t0to1 * (tconmed > 0) * (tconmed <= 1) +
-      e_conmed_voriconazole_oral_cl_t1to2 * (tconmed > 1) * (tconmed <= 2) +
-      e_conmed_voriconazole_oral_cl_t2to3 * (tconmed > 2) * (tconmed <= 3) +
-      e_conmed_voriconazole_oral_cl_t3to4 * (tconmed > 3) * (tconmed <= 4) +
-      e_conmed_voriconazole_oral_cl_t4to5 * (tconmed > 4) * (tconmed <= 5) +
-      e_conmed_voriconazole_oral_cl_t5to6 * (tconmed > 5) * (tconmed <= 6) +
-      e_conmed_voriconazole_oral_cl_t6to7 * (tconmed > 6) * (tconmed <= 7) +
-      e_conmed_voriconazole_oral_cl_t7to8 * (tconmed > 7)
+    eff_vori_oral <- cov_conmed_voriconazole_oral_cl_t0to1 * (tconmed > 0) * (tconmed <= 1) +
+      cov_conmed_voriconazole_oral_cl_t1to2 * (tconmed > 1) * (tconmed <= 2) +
+      cov_conmed_voriconazole_oral_cl_t2to3 * (tconmed > 2) * (tconmed <= 3) +
+      cov_conmed_voriconazole_oral_cl_t3to4 * (tconmed > 3) * (tconmed <= 4) +
+      cov_conmed_voriconazole_oral_cl_t4to5 * (tconmed > 4) * (tconmed <= 5) +
+      cov_conmed_voriconazole_oral_cl_t5to6 * (tconmed > 5) * (tconmed <= 6) +
+      cov_conmed_voriconazole_oral_cl_t6to7 * (tconmed > 6) * (tconmed <= 7) +
+      cov_conmed_voriconazole_oral_cl_t7to8 * (tconmed > 7)
 
     # Intravenous voriconazole: seven windows, the last open-ended.
-    eff_vori_iv <- e_conmed_voriconazole_iv_cl_t0to1 * (tconmed > 0) * (tconmed <= 1) +
-      e_conmed_voriconazole_iv_cl_t1to3 * (tconmed > 1) * (tconmed <= 3) +
-      e_conmed_voriconazole_iv_cl_t3to4 * (tconmed > 3) * (tconmed <= 4) +
-      e_conmed_voriconazole_iv_cl_t4to5 * (tconmed > 4) * (tconmed <= 5) +
-      e_conmed_voriconazole_iv_cl_t5to6 * (tconmed > 5) * (tconmed <= 6) +
-      e_conmed_voriconazole_iv_cl_t6to7 * (tconmed > 6) * (tconmed <= 7) +
-      e_conmed_voriconazole_iv_cl_t7to8 * (tconmed > 7)
+    eff_vori_iv <- cov_conmed_voriconazole_iv_cl_t0to1 * (tconmed > 0) * (tconmed <= 1) +
+      cov_conmed_voriconazole_iv_cl_t1to3 * (tconmed > 1) * (tconmed <= 3) +
+      cov_conmed_voriconazole_iv_cl_t3to4 * (tconmed > 3) * (tconmed <= 4) +
+      cov_conmed_voriconazole_iv_cl_t4to5 * (tconmed > 4) * (tconmed <= 5) +
+      cov_conmed_voriconazole_iv_cl_t5to6 * (tconmed > 5) * (tconmed <= 6) +
+      cov_conmed_voriconazole_iv_cl_t6to7 * (tconmed > 6) * (tconmed <= 7) +
+      cov_conmed_voriconazole_iv_cl_t7to8 * (tconmed > 7)
 
     # Efavirenz: five windows, back to placebo after 6 h (TIME.GT.8 -> 1).
-    eff_efv <- e_conmed_efv_cl_t0to2 * (tconmed > 0) * (tconmed <= 2) +
-      e_conmed_efv_cl_t2to3 * (tconmed > 2) * (tconmed <= 3) +
-      e_conmed_efv_cl_t3to4 * (tconmed > 3) * (tconmed <= 4) +
-      e_conmed_efv_cl_t4to5 * (tconmed > 4) * (tconmed <= 5) +
-      e_conmed_efv_cl_t5to6 * (tconmed > 5) * (tconmed <= 6)
+    eff_efv <- cov_conmed_efv_cl_t0to2 * (tconmed > 0) * (tconmed <= 2) +
+      cov_conmed_efv_cl_t2to3 * (tconmed > 2) * (tconmed <= 3) +
+      cov_conmed_efv_cl_t3to4 * (tconmed > 3) * (tconmed <= 4) +
+      cov_conmed_efv_cl_t4to5 * (tconmed > 4) * (tconmed <= 5) +
+      cov_conmed_efv_cl_t5to6 * (tconmed > 5) * (tconmed <= 6)
 
     # Rifampicin: placebo up to 22 h (TIME.LE.24 -> 1), then five windows,
     # the last open-ended (TIME.GT.32).
-    eff_rif <- e_conmed_rifampicin_cl_t22to24 * (tconmed > 22) * (tconmed <= 24) +
-      e_conmed_rifampicin_cl_t24to26 * (tconmed > 24) * (tconmed <= 26) +
-      e_conmed_rifampicin_cl_t26to28 * (tconmed > 26) * (tconmed <= 28) +
-      e_conmed_rifampicin_cl_t28to30 * (tconmed > 28) * (tconmed <= 30) +
-      e_conmed_rifampicin_cl_t30to34 * (tconmed > 30)
+    eff_rif <- cov_conmed_rifampicin_cl_t22to24 * (tconmed > 22) * (tconmed <= 24) +
+      cov_conmed_rifampicin_cl_t24to26 * (tconmed > 24) * (tconmed <= 26) +
+      cov_conmed_rifampicin_cl_t26to28 * (tconmed > 26) * (tconmed <= 28) +
+      cov_conmed_rifampicin_cl_t28to30 * (tconmed > 28) * (tconmed <= 30) +
+      cov_conmed_rifampicin_cl_t30to34 * (tconmed > 30)
 
     # Eq. 1: CL_ij = CLpop * (1 + theta_ij) * exp(eta_CL)
     eff_conmed_cl <- CONMED_VORICONAZOLE_ORAL * eff_vori_oral +

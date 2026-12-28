@@ -64,8 +64,8 @@ Yang_2016_dilmapimod <- function() {
     lvp2   <- log(115.6)  ; label("Peripheral volume of distribution peripheral2 (L)")                     # Yang 2016 Table 2: exp(theta_pop,6) = 115.6, theta_pop,6 = 4.75
 
     # BMI covariate (power model centred at 27.4 kg/m^2 per Yang 2016 Results section 3.2)
-    e_bmi_cl  <- 1.36     ; label("Power exponent of (BMI/27.4) on CL (unitless)")                              # Yang 2016 Table 2: BMI covariate on CL = 1.36 (95% CI 0.866-1.85)
-    e_bmi_q2  <- 2.42     ; label("Power exponent of (BMI/27.4) on Q2 (unitless)")                              # Yang 2016 Table 2: BMI covariate on Q2 = 2.42 (95% CI 1.40-3.36)
+    cov_bmi_cl  <- 1.36     ; label("Power exponent of (BMI/27.4) on CL (unitless)")                              # Yang 2016 Table 2: BMI covariate on CL = 1.36 (95% CI 0.866-1.85)
+    cov_bmi_q2  <- 2.42     ; label("Power exponent of (BMI/27.4) on Q2 (unitless)")                              # Yang 2016 Table 2: BMI covariate on Q2 = 2.42 (95% CI 1.40-3.36)
 
     # Inter-individual variability (log-normal; final model retained IIV only on CL and Q2;
     # Yang 2016 Results section 3.2: data did not support adding IIV on other PK parameters).
@@ -107,11 +107,11 @@ Yang_2016_dilmapimod <- function() {
 
     # Individual PK parameters; BMI as a power covariate on CL and Q2 only (Yang 2016
     # Table 2: covariate effects on CL and Q2 only retained after backward elimination).
-    cl   <- exp(lcl + etalcl) * (BMI / bmi_ref)^e_bmi_cl
+    cl   <- exp(lcl + etalcl) * (BMI / bmi_ref)^cov_bmi_cl
     vc   <- exp(lvc)
     q    <- exp(lq)
     vp   <- exp(lvp)
-    q2   <- exp(lq2 + etalq2) * (BMI / bmi_ref)^e_bmi_q2
+    q2   <- exp(lq2 + etalq2) * (BMI / bmi_ref)^cov_bmi_q2
     vp2  <- exp(lvp2)
 
     # Individual CRP parameters. No drug-effect link (Yang 2016 Results section 3.3.1: none

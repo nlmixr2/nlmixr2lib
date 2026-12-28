@@ -62,7 +62,7 @@ Passot_2016_infliximab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no methotrexate)",
-      notes = "Methotrexate was tested and retained as a covariate in rheumatoid-arthritis patients only (Methods 'Covariates'; 9 of 18 RA patients were cotreated). The model applies the CL effect as e_conmed_mtx_cl * CONMED_MTX * DIS_RA, so methotrexate has no effect in the other diseases.",
+      notes = "Methotrexate was tested and retained as a covariate in rheumatoid-arthritis patients only (Methods 'Covariates'; 9 of 18 RA patients were cotreated). The model applies the CL effect as cov_conmed_mtx_cl * CONMED_MTX * DIS_RA, so methotrexate has no effect in the other diseases.",
       source_name = "MTX"
     )
   )
@@ -89,19 +89,19 @@ Passot_2016_infliximab <- function() {
 
     # Covariate effects on V. WT is a power exponent on WT/67; the others are
     # log-additive shifts (ln(theta_TV) = ln(theta_ref) + beta).
-    e_wt_vc <- 0.277; label("Power exponent of WT/67 on V (unitless)") # Table 3 'WT on V' 0.277 (RSE 45%)
-    e_sexmale_vc <- 0.209; label("Log-scale male effect on V (unitless)") # Table 3 'Male sex on V' 0.209 (RSE 30%)
-    e_ped_vc <- -0.396; label("Log-scale effect of age < 15 years on V (unitless)") # Table 3 '<= 15 y.o. on V' -0.396 (RSE 37%)
-    e_dis_cd_vc <- 0.399; label("Log-scale Crohn's disease effect on V vs ankylosing spondylitis (unitless)") # Table 3 'CD on V' 0.399 (RSE 17%)
-    e_dis_uc_vc <- 0.417; label("Log-scale ulcerative colitis effect on V vs ankylosing spondylitis (unitless)") # Table 3 'UC on V' 0.417 (RSE 27%)
+    cov_wt_vc <- 0.277; label("Power exponent of WT/67 on V (unitless)") # Table 3 'WT on V' 0.277 (RSE 45%)
+    cov_sexmale_vc <- 0.209; label("Log-scale male effect on V (unitless)") # Table 3 'Male sex on V' 0.209 (RSE 30%)
+    cov_ped_vc <- -0.396; label("Log-scale effect of age < 15 years on V (unitless)") # Table 3 '<= 15 y.o. on V' -0.396 (RSE 37%)
+    cov_dis_cd_vc <- 0.399; label("Log-scale Crohn's disease effect on V vs ankylosing spondylitis (unitless)") # Table 3 'CD on V' 0.399 (RSE 17%)
+    cov_dis_uc_vc <- 0.417; label("Log-scale ulcerative colitis effect on V vs ankylosing spondylitis (unitless)") # Table 3 'UC on V' 0.417 (RSE 27%)
 
     # Covariate effects on CL, same functional forms.
-    e_wt_cl <- 0.603; label("Power exponent of WT/67 on CL (unitless)") # Table 3 'WT on CL' 0.603 (RSE 18%)
-    e_sexmale_cl <- 0.181; label("Log-scale male effect on CL (unitless)") # Table 3 'SEX on CL' 0.181 (RSE 30%)
-    e_dis_cd_cl <- 0.384; label("Log-scale Crohn's disease effect on CL vs ankylosing spondylitis (unitless)") # Table 3 'CD on CL' 0.384 (RSE 15%)
-    e_dis_uc_cl <- 0.472; label("Log-scale ulcerative colitis effect on CL vs ankylosing spondylitis (unitless)") # Table 3 'UC on CL' 0.472 (RSE 21%)
-    e_dis_ra_cl <- 0.392; label("Log-scale rheumatoid arthritis effect on CL vs ankylosing spondylitis (unitless)") # Table 3 'RA on CL' 0.392 (RSE 32%)
-    e_conmed_mtx_cl <- -0.336; label("Log-scale methotrexate effect on CL in rheumatoid arthritis (unitless)") # Table 3 'MTX on CL' -0.336 (RSE 52%)
+    cov_wt_cl <- 0.603; label("Power exponent of WT/67 on CL (unitless)") # Table 3 'WT on CL' 0.603 (RSE 18%)
+    cov_sexmale_cl <- 0.181; label("Log-scale male effect on CL (unitless)") # Table 3 'SEX on CL' 0.181 (RSE 30%)
+    cov_dis_cd_cl <- 0.384; label("Log-scale Crohn's disease effect on CL vs ankylosing spondylitis (unitless)") # Table 3 'CD on CL' 0.384 (RSE 15%)
+    cov_dis_uc_cl <- 0.472; label("Log-scale ulcerative colitis effect on CL vs ankylosing spondylitis (unitless)") # Table 3 'UC on CL' 0.472 (RSE 21%)
+    cov_dis_ra_cl <- 0.392; label("Log-scale rheumatoid arthritis effect on CL vs ankylosing spondylitis (unitless)") # Table 3 'RA on CL' 0.392 (RSE 32%)
+    cov_conmed_mtx_cl <- -0.336; label("Log-scale methotrexate effect on CL in rheumatoid arthritis (unitless)") # Table 3 'MTX on CL' -0.336 (RSE 52%)
 
     # Inter-individual variability: Table 3 reports omega as a standard
     # deviation; the variances below are its squares.
@@ -119,23 +119,23 @@ Passot_2016_infliximab <- function() {
 
     vc <- exp(
       lvc +
-        e_sexmale_vc * (1 - SEXF) +
-        e_ped_vc * ped +
-        e_dis_cd_vc * DIS_CD +
-        e_dis_uc_vc * DIS_UC +
+        cov_sexmale_vc * (1 - SEXF) +
+        cov_ped_vc * ped +
+        cov_dis_cd_vc * DIS_CD +
+        cov_dis_uc_vc * DIS_UC +
         etalvc
     ) *
-      (WT / 67)^e_wt_vc
+      (WT / 67)^cov_wt_vc
     cl <- exp(
       lcl +
-        e_sexmale_cl * (1 - SEXF) +
-        e_dis_cd_cl * DIS_CD +
-        e_dis_uc_cl * DIS_UC +
-        e_dis_ra_cl * DIS_RA +
-        e_conmed_mtx_cl * CONMED_MTX * DIS_RA +
+        cov_sexmale_cl * (1 - SEXF) +
+        cov_dis_cd_cl * DIS_CD +
+        cov_dis_uc_cl * DIS_UC +
+        cov_dis_ra_cl * DIS_RA +
+        cov_conmed_mtx_cl * CONMED_MTX * DIS_RA +
         etalcl
     ) *
-      (WT / 67)^e_wt_cl
+      (WT / 67)^cov_wt_cl
 
     kel <- cl / vc
 

@@ -20,7 +20,7 @@ example_models:
 - Zhou_2022_alisertib_febrile_neutropenia.R
 - Zhou_2022_alisertib.R
 notes: 'Reference: enters each logit LINEARLY and UNCENTRED, `logit(p) = logit_ref
-  + e_css_logit * CSS_ALIS`, so the intercept is the logit at zero exposure. Reference
+  + cov_css_logit * CSS_ALIS`, so the intercept is the logit at zero exposure. Reference
   values printed in Zhou 2022 Results: geometric mean 2.218 uM at the paediatric recommended
   dose of 80 mg/m^2 once daily (enteric-coated tablet) and 1.66 uM at the level -1
   dose of 60 mg/m^2. Figure 6 plots the analysis range from about 0.7 to 24 uM. Registered

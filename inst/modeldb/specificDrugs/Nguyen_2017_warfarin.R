@@ -51,8 +51,8 @@ Nguyen_2017_warfarin <- function() {
     lvc <- fixed(log(8.03)); label("Volume of distribution at 70 kg (L)") # Supp Table S2 'muV (L)' = 8.03
     lthalf_abs <- fixed(log(0.588)); label("Absorption half-life (h)") # Supp Table S2 'muTabs (h)' = 0.588
     ltlag <- fixed(log(0.842)); label("Absorption lag time (h)") # Supp Table S2 'muTlag (h)' = 0.842
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of WT/70 on CL (unitless)") # Supp Table S2 'beta Weight on CL' = 0.75 (fixed)
-    e_wt_vc <- fixed(1); label("Allometric exponent of WT/70 on V (unitless)") # Supp Table S2 'beta Weight on V' = 1 (fixed)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of WT/70 on CL (unitless)") # Supp Table S2 'beta Weight on CL' = 0.75 (fixed)
+    cov_wt_vc <- fixed(1); label("Allometric exponent of WT/70 on V (unitless)") # Supp Table S2 'beta Weight on V' = 1 (fixed)
 
     lrbase <- fixed(log(96.6)); label("Baseline PCA0; % of normal activity (%)") # Supp Table S2 'muPCA0 (PCA units)' = 96.6
     limax <- fixed(log(1)); label("Maximal fractional inhibition of PCA production (unitless)") # Supp Table S2 'muEMAX (-)' = -1 (fixed); magnitude 1 = complete inhibition, sign per vignette
@@ -74,8 +74,8 @@ Nguyen_2017_warfarin <- function() {
 
   model({
     # Eq. 25: theta_i = mu * (Weight/70)^beta * exp(eta_i)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     tabs <- exp(lthalf_abs + etalthalf_abs)
     tlag <- exp(ltlag + etaltlag)
     rbase <- exp(lrbase + etalrbase)

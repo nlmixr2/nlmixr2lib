@@ -83,13 +83,13 @@ stranded `74` on the following line.
 | `lq` (Q) | 0.0390 L/day | Table 2, RSE 55.5% |
 | `lka` (Ka) | 0.133 1/day | Table 2, RSE 7.73% |
 | `lfdepot` (F) | 0.718 | Table 2, RSE 7.38% |
-| `e_wt_cl_exp_inf` | 0.704 | Table 2 footnote a, RSE 21.8% |
-| `e_iss_ii_cl_exp_inf` | 1.31 | Table 2 footnote a, RSE 7.83% |
-| `e_iss_iii_cl_exp_inf` | 1.67 | Table 2 footnote a, RSE 11.1% |
-| `e_nigg_cl_exp_inf` | 0.689 | Table 2 footnote a, RSE 7.76% |
-| `e_nigg_cl_exp_component` | 0.295 | Table 2 footnote b, RSE 21.6% |
-| `e_wt_vc` | 0.358 | Table 2 footnote c, RSE 60.9% |
-| `e_wt_vp` | 1.40 | Table 2 footnote d, RSE 25.5% |
+| `cov_wt_cl_exp_inf` | 0.704 | Table 2 footnote a, RSE 21.8% |
+| `cov_iss_ii_cl_exp_inf` | 1.31 | Table 2 footnote a, RSE 7.83% |
+| `cov_iss_iii_cl_exp_inf` | 1.67 | Table 2 footnote a, RSE 11.1% |
+| `cov_nigg_cl_exp_inf` | 0.689 | Table 2 footnote a, RSE 7.76% |
+| `cov_nigg_cl_exp_component` | 0.295 | Table 2 footnote b, RSE 21.6% |
+| `cov_wt_vc` | 0.358 | Table 2 footnote c, RSE 60.9% |
+| `cov_wt_vp` | 1.40 | Table 2 footnote d, RSE 25.5% |
 | `etalcl_exp_inf` | 0.2525 = log(0.536^2 + 1) | Table 2 IIV column, CV 53.6% |
 | `etalcl_exp_component` | 0.7631 = log(1.07^2 + 1) | Table 2 IIV column, CV 107% |
 | `etalvc` | 0.2136 = log(0.488^2 + 1) | Table 2 IIV column, CV 48.8% |

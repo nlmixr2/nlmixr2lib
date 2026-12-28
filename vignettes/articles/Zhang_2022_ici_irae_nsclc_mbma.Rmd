@@ -105,17 +105,17 @@ metadata, e.g. `rxode2::rxode(readModelDb("Zhang_2022_ici_irae_mbma"))$populatio
 | Indicator definitions (Factor_PD-1, Factor_PD-L1, Factor_CTLA-4) | n/a | Methods, text after Equation 3 |
 | `cnorm_ctla4 <- CAV / IC50_CTLA4` | n/a | Methods, "ICI exposure normalization"; Table S3 |
 | any `logit_ref` ($\beta_0$) | -1.2696 | Table 3, any grade |
-| any `e_antipdl1_logit` ($\beta_1$) | -0.3484 | Table 3, any grade |
-| any `e_cnorm_ctla4_logit` ($\beta_2$) | 0.0013 | Table 3, any grade |
-| any `e_line2_logit` ($\beta_3$) | -0.4757 | Table 3, any grade |
-| any `e_chemo_target_logit` ($\beta_4$) | 0.9093 | Table 3, any grade |
+| any `cov_antipdl1_logit` ($\beta_1$) | -0.3484 | Table 3, any grade |
+| any `cov_cnorm_ctla4_logit` ($\beta_2$) | 0.0013 | Table 3, any grade |
+| any `cov_line2_logit` ($\beta_3$) | -0.4757 | Table 3, any grade |
+| any `cov_chemo_target_logit` ($\beta_4$) | 0.9093 | Table 3, any grade |
 | grade >= 3 `logit_ref` ($\beta_0$) | -3.1445 | Table 3, grade >= 3 |
-| grade >= 3 `e_antipdl1_logit` ($\beta_1$) | -0.6271 | Table 3, grade >= 3 |
-| grade >= 3 `e_cnorm_ctla4_logit` ($\beta_2$) | 0.0014 | Table 3, grade >= 3 |
-| grade >= 3 `e_cnorm_ctla4_antipd1_logit` ($\beta_3$) | 0.0176 | Table 3, grade >= 3 |
-| grade >= 3 `e_antipdl1_antictla4_logit` ($\beta_4$) | 1.3525 | Table 3, grade >= 3 |
-| grade >= 3 `e_line2_logit` ($\beta_5$) | -0.6285 | Table 3, grade >= 3 |
-| grade >= 3 `e_chemo_target_logit` ($\beta_6$) | 0.8790 | Table 3, grade >= 3 |
+| grade >= 3 `cov_antipdl1_logit` ($\beta_1$) | -0.6271 | Table 3, grade >= 3 |
+| grade >= 3 `cov_cnorm_ctla4_logit` ($\beta_2$) | 0.0014 | Table 3, grade >= 3 |
+| grade >= 3 `cov_cnorm_ctla4_antipd1_logit` ($\beta_3$) | 0.0176 | Table 3, grade >= 3 |
+| grade >= 3 `cov_antipdl1_antictla4_logit` ($\beta_4$) | 1.3525 | Table 3, grade >= 3 |
+| grade >= 3 `cov_line2_logit` ($\beta_5$) | -0.6285 | Table 3, grade >= 3 |
+| grade >= 3 `cov_chemo_target_logit` ($\beta_6$) | 0.8790 | Table 3, grade >= 3 |
 | `addSd_prob_*` | 0.001 (fixed) | not from source; see Assumptions |
 | Ipilimumab / tremelimumab PK parameters and IC50 | see table below | Supplementary Table S3 |
 | Normalized exposure per anti-CTLA-4 regimen | see table below | Supplementary dataset, column CCTLA4 |
@@ -387,16 +387,16 @@ because the any-grade model has no combination term.
 # Table 3 odds ratios are exp(beta) of the printed coefficients.
 or_tab <- tibble::tribble(
   ~model, ~parameter,                    ~or_printed,
-  "any",  "e_antipdl1_logit",            0.7058,
-  "any",  "e_cnorm_ctla4_logit",         1.0013,
-  "any",  "e_line2_logit",               0.6215,
-  "any",  "e_chemo_target_logit",        2.4826,
-  "g3",   "e_antipdl1_logit",            0.5341,
-  "g3",   "e_cnorm_ctla4_logit",         1.0014,
-  "g3",   "e_cnorm_ctla4_antipd1_logit", 1.0178,
-  "g3",   "e_antipdl1_antictla4_logit",  3.8671,
-  "g3",   "e_line2_logit",               0.5334,
-  "g3",   "e_chemo_target_logit",        2.4085
+  "any",  "cov_antipdl1_logit",            0.7058,
+  "any",  "cov_cnorm_ctla4_logit",         1.0013,
+  "any",  "cov_line2_logit",               0.6215,
+  "any",  "cov_chemo_target_logit",        2.4826,
+  "g3",   "cov_antipdl1_logit",            0.5341,
+  "g3",   "cov_cnorm_ctla4_logit",         1.0014,
+  "g3",   "cov_cnorm_ctla4_antipd1_logit", 1.0178,
+  "g3",   "cov_antipdl1_antictla4_logit",  3.8671,
+  "g3",   "cov_line2_logit",               0.5334,
+  "g3",   "cov_chemo_target_logit",        2.4085
 )
 or_tab$or_model <- mapply(function(m, p) exp(coefs[[m]][[p]]), or_tab$model, or_tab$parameter)
 or_tab |>

@@ -114,7 +114,7 @@ str(uis$pain$population)
 | Baseline covariate on Emax, linear and centred | centre 25 / 10.23 / 83.75 | eResults Eqs. 9-11; eMethods 5 `EMCOV` |
 | `emax` | 4.73 / 1.76 / 13.2 points | Table 1, 'Emax' |
 | `lkplacebo` = log(k) | 0.427 / 0.327 / 0.325 per week | Table 1, 'K'; eResults (units week^-1) |
-| `e_score_womac_<sub>_emax` | 0.0646 / 0.0836 / 0.0140 per point | Table 1, 'theta baseline' |
+| `cov_score_womac_<sub>_emax` | 0.0646 / 0.0836 / 0.0140 per point | Table 1, 'theta baseline' |
 | `eta_study_emax` (variance) | 3.56^2 / 1.41^2 / 11.8^2 | Table 1, 'eta Emax' (an SD in points) |
 | `eta_study_lkpbo` (variance) | 0.832^2 / 1.09^2 / 0.937^2 | Table 1, 'eta k, %' (read as 100 * omega) |
 | `addSd` | 3.92 / 1.74 / 12.4 points | Table 1, 'epsilon' (an SD in points) |
@@ -140,9 +140,9 @@ parameter values.
 k <- vapply(uis, function(u) exp(u$theta[["lkplacebo"]]), numeric(1))
 emax <- vapply(uis, function(u) u$theta[["emax"]], numeric(1))
 theta_bl <- c(
-  uis$pain$theta[["e_score_womac_pain_emax"]],
-  uis$stiffness$theta[["e_score_womac_stiffness_emax"]],
-  uis$`function`$theta[["e_score_womac_function_emax"]]
+  uis$pain$theta[["cov_score_womac_pain_emax"]],
+  uis$stiffness$theta[["cov_score_womac_stiffness_emax"]],
+  uis$`function`$theta[["cov_score_womac_function_emax"]]
 )
 # eResults quotes the Emax increase per 5 / 2 / 17 baseline points.
 step <- c(5, 2, 17)

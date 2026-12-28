@@ -79,9 +79,9 @@ exposure-response analysis received 100 mg (n = 7), 200 mg (n = 13), 300 mg
 | `etalcl` | log(1 + 0.53^2) = 0.2475 | Table 3, IIV CL/F 53% CV (shrinkage 6%) |
 | `propSd` | 0.32 | Table 3, sigma prop 32% |
 | `Cc = 1000 * central / vc` | ng/mL | Analytical Methods (LC-MS/MS in ng/mL); unit conversion only |
-| E-R: `logit(p) = logit_ref + e_cav_logit * CAV` | -- | Methods, "Exposure-Efficacy Relationship Evaluation"; Figure 4B |
+| E-R: `logit(p) = logit_ref + cov_cav_logit * CAV` | -- | Methods, "Exposure-Efficacy Relationship Evaluation"; Figure 4B |
 | `logit_ref` | -0.9055 | Figure 4B fitted curve, digitised (not printed) |
-| `e_cav_logit` | 0.0006443 per ng/mL | Figure 4B fitted curve, digitised (not printed; p = 0.0239 printed) |
+| `cov_cav_logit` | 0.0006443 per ng/mL | Figure 4B fitted curve, digitised (not printed; p = 0.0239 printed) |
 | `addSd_prob_orr_investigator` | 0.001, fixed | Not from source; placeholder residual for a Bernoulli likelihood |
 | `CAV` = daily dose / (24 x CL/F) | ng/mL | Methods, "Exposure-Efficacy Relationship Evaluation" (post hoc PK parameters) |
 
@@ -367,7 +367,7 @@ val <- data.frame(
   packaged_model = c(
     "--",
     sprintf("%.4f", ui_er$theta[["logit_ref"]]),
-    sprintf("%.3e", ui_er$theta[["e_cav_logit"]]),
+    sprintf("%.3e", ui_er$theta[["cov_cav_logit"]]),
     sprintf("%.2f", aic_pkg),
     "--",
     sprintf("%.2f", sum(er_pred$prob_orr_investigator))
@@ -395,7 +395,7 @@ stopifnot(
   abs(refit_p - 0.0239) < 0.0005,
   abs(aic_pkg - 81.81) < 0.05,
   abs(sum(er_pred$prob_orr_investigator) - 37) < 0.5,
-  abs(coef(refit)[[2]] / ui_er$theta[["e_cav_logit"]] - 1) < 0.02
+  abs(coef(refit)[[2]] / ui_er$theta[["cov_cav_logit"]] - 1) < 0.02
 )
 ```
 
@@ -447,7 +447,7 @@ orr_sim |>
   demographic and laboratory covariates are listed in the model's
   `covariatesDataExcluded`.
 * **Exposure-response coefficients digitised.** `logit_ref` and
-  `e_cav_logit` were traced from Figure 4B of the publisher's PDF; the
+  `cov_cav_logit` were traced from Figure 4B of the publisher's PDF; the
   validation above reproduces the printed AIC, p value and quartile counts.
   The individual Cave values in this vignette were digitised from Figure 4A
   and are approximate to a few ng/mL.

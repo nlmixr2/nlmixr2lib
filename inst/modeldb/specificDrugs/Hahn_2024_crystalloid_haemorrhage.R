@@ -44,7 +44,7 @@ Hahn_2024_crystalloid_haemorrhage <- function() {
     lk_peripheral2_peripheral1 <- log(0.037194609);   label("Slow- to fast-exchange interstitial catenary rate constant (1/min)")               # Supplement Section 14, tvk32 = 0.037194609 (SE 0.0044980427)
 
     # Covariate effects (Supplementary Material Section 14 Phoenix output)
-    e_infusion_k_peripheral1_peripheral2 <- -5.3061308; label("Exponential inhibition of k_peripheral1_peripheral2 during infusion (unitless)") # Supplement Section 14, dk23dCov11 = -5.3061308 (SE 0.3401294)
+    cov_infusion_k_peripheral1_peripheral2 <- -5.3061308; label("Exponential inhibition of k_peripheral1_peripheral2 during infusion (unitless)") # Supplement Section 14, dk23dCov11 = -5.3061308 (SE 0.3401294)
 
     # Residual error (Supplementary Material Section 14; IIV variances not reported for this subgroup)
     addSd       <- 0.022267944; label("Additive residual SD on fractional plasma dilution (unitless)")  # Supplement Section 14, stdev0 = 0.022267944 (SE 0.001174206)
@@ -62,7 +62,7 @@ Hahn_2024_crystalloid_haemorrhage <- function() {
     kel                       <- exp(lkel)
     k12                       <- exp(lk12)
     k21                       <- exp(lk21)
-    k_peripheral1_peripheral2 <- exp(lk_peripheral1_peripheral2) * exp(e_infusion_k_peripheral1_peripheral2 * in_inf)
+    k_peripheral1_peripheral2 <- exp(lk_peripheral1_peripheral2) * exp(cov_infusion_k_peripheral1_peripheral2 * in_inf)
     k_peripheral2_peripheral1 <- exp(lk_peripheral2_peripheral1)
 
     # 3. Catenary 3-volume ODE system (states are excess fluid volumes in mL)

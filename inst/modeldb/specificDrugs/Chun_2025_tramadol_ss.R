@@ -11,7 +11,7 @@ Chun_2025_tramadol_ss <- function() {
       units = "kg/m^2",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power effect on the apparent unbound central volume of tramadol, (BMI / 26.045)^e_bmi_vc; 26.045 kg/m^2 is the cohort median (Chun 2025 Methods, Covariate Analysis). Cohort mean (SD) 27.26 (6.51), range 17.2-38.9 kg/m^2 (Table S2 and Results).",
+      notes = "Power effect on the apparent unbound central volume of tramadol, (BMI / 26.045)^cov_bmi_vc; 26.045 kg/m^2 is the cohort median (Chun 2025 Methods, Covariate Analysis). Cohort mean (SD) 27.26 (6.51), range 17.2-38.9 kg/m^2 (Table S2 and Results).",
       source_name = "BMI"
     ),
     CYP2D6 = list(
@@ -188,7 +188,7 @@ Chun_2025_tramadol_ss <- function() {
 
     # Unbound tramadol disposition (apparent values)
     lvc <- log(78.1); label("Apparent unbound central volume of tramadol at BMI 26.045 kg/m^2, Vc,u/F (L)") # Table 1 'Vc parent,u/F' = 78.1 L (RSE 9.6%)
-    e_bmi_vc <- 3.43; label("Power exponent of BMI on Vc,u/F (unitless)") # Table 1 'beta1' = 3.43 (RSE 30.6%); Table S3 'BMI on Vc parent,u/F'; NONMEM Table S7 (i) applies it to V2 (central)
+    cov_bmi_vc <- 3.43; label("Power exponent of BMI on Vc,u/F (unitless)") # Table 1 'beta1' = 3.43 (RSE 30.6%); Table S3 'BMI on Vc parent,u/F'; NONMEM Table S7 (i) applies it to V2 (central)
     lvp <- log(465); label("Apparent unbound peripheral volume of tramadol, Vp,u/F (L)") # Table 1 'Vp peripheral,u/F' = 465 L (RSE 3.1%)
     lq <- log(337); label("Apparent unbound intercompartmental clearance of tramadol, Q,u/F (L/h)") # Table 1 'Q parent,u/F' = 337 L/h (RSE 6.1%)
     lcl <- log(38.6); label("Apparent unbound 'other' clearance of tramadol, CLother,u/F (L/h)") # Table 1 'CLother parent,u' = 38.6 L/h (RSE 0.3%)
@@ -196,13 +196,13 @@ Chun_2025_tramadol_ss <- function() {
 
     # Plasma protein binding of tramadol: Ctotal = Cunbound * (1 + Kb) (Equations 1-3)
     lkns <- log(0.774); label("Linear binding proportionality constant of tramadol, Kb = Cbound/Cunbound, no diabetes (unitless)") # Table 1 'Kb parent' = 0.774 (RSE 9.7%); fu = 0.564
-    e_t1dm_kns <- 0.15; label("Multiplicative factor on tramadol Kb for type 1 diabetes (unitless)") # Table 1 'beta2' = 0.15 (RSE 30.0%)
-    e_t2dm_kns <- 0.93; label("Multiplicative factor on tramadol Kb for type 2 diabetes (unitless)") # Table 1 'beta3' = 0.93 (RSE 56.0%)
+    cov_t1dm_kns <- 0.15; label("Multiplicative factor on tramadol Kb for type 1 diabetes (unitless)") # Table 1 'beta2' = 0.15 (RSE 30.0%)
+    cov_t2dm_kns <- 0.93; label("Multiplicative factor on tramadol Kb for type 2 diabetes (unitless)") # Table 1 'beta3' = 0.93 (RSE 56.0%)
 
     # M1 formation and first-pass input
     fm_m1 <- 0.415; label("Fraction of tramadol converted to M1, multiplier on CLF,M1 (unitless)") # Table 1 'fm1' = 0.415 (RSE 1.4%)
     lcl_form_m1 <- log(159); label("Apparent unbound formation clearance of M1 at CYP2D6 ratio 0.610, CLF,M1,u/F (L/h)") # Table 1 'CLF M1,u/F' = 159 L/h (RSE 1.6%)
-    e_cyp2d6_cl_form_m1 <- -0.161; label("Power exponent of the urinary metoprolol metabolic ratio on CLF,M1,u/F (unitless)") # Table 1 'beta4' = -0.161 (RSE 61.4%)
+    cov_cyp2d6_cl_form_m1 <- -0.161; label("Power exponent of the urinary metoprolol metabolic ratio on CLF,M1,u/F (unitless)") # Table 1 'beta4' = -0.161 (RSE 61.4%)
     lfprat_m1 <- log(0.0639); label("Ratio of first-pass M1 input to bioavailable tramadol, FRAC; fp = FRAC/(1 + FRAC) (unitless)") # Table 1 'FRAC' = 0.0639 (RSE 2.0%); fp = 6.0%
     lka_m1 <- log(1.51); label("First-order rate of first-pass M1 input, Kmet1 (1/h)") # Table 1 'Kmet1' = 1.51 1/h (RSE 1.5%); Table S8 (ii) code uses 1.59
 
@@ -211,8 +211,8 @@ Chun_2025_tramadol_ss <- function() {
     lvc_m1 <- fixed(log(0.255 * 72.2 / 0.235)); label("Apparent total central volume of M1, allometrically scaled from rat (L)") # Methods: Vc S-M1,t,rat = 0.255 L, WT human 72.2 kg, WT rat 0.235 kg; Table S7 V6 = 78.34468/FUN2
     lcl_m1 <- log(120); label("Apparent unbound clearance of M1, CLM1,u/F (L/h)") # Table 1 'CLM1,u/F' = 120 L/h (RSE 0.5%)
     lkns_m1 <- log(3.65); label("Linear binding proportionality constant of M1, Kb,M1, no diabetes (unitless)") # Table 1 'Kb M1' = 3.65 (RSE 2.2%); fu = 0.215
-    e_t1dm_kns_m1 <- 0.414; label("Multiplicative factor on M1 Kb for type 1 diabetes (unitless)") # Table 1 'beta5' = 0.414 (RSE 1.4%)
-    e_t2dm_kns_m1 <- 0.467; label("Multiplicative factor on M1 Kb for type 2 diabetes (unitless)") # Table 1 'beta6' = 0.467 (RSE 1.7%)
+    cov_t1dm_kns_m1 <- 0.414; label("Multiplicative factor on M1 Kb for type 1 diabetes (unitless)") # Table 1 'beta5' = 0.414 (RSE 1.4%)
+    cov_t2dm_kns_m1 <- 0.467; label("Multiplicative factor on M1 Kb for type 2 diabetes (unitless)") # Table 1 'beta6' = 0.467 (RSE 1.7%)
 
     # Enterohepatic circulation of M1
     lcl_bile_m1 <- log(406); label("Apparent unbound biliary clearance of M1 into the gallbladder, CLbile,u/F (L/h)") # Table 1 'CLbile u/F' = 406 L/h (RSE 4.6%)
@@ -225,7 +225,7 @@ Chun_2025_tramadol_ss <- function() {
     lkm_m2 <- log(21500); label("Michaelis-Menten constant of M2 formation, in nmol of central amount (nmol)") # Table 1 'Km' = 21,500 (RSE 1.8%); printed as nmol/L but NONMEM Table S7 (iii) divides by A(3), an amount
     lvc_m2 <- log(2.03); label("Apparent unbound volume of M2, VM2,u/F (L)") # Table 1 'VM2,u/F' = 2.03 L (RSE 6.5%)
     lcl_m2 <- log(13.4); label("Apparent unbound clearance of M2 at CYP2D6 ratio 0.610, CLM2,u/F (L/h)") # Table 1 'CLM2,u/F' = 13.4 L/h (RSE 2.0%)
-    e_cyp2d6_cl_m2 <- -0.401; label("Power exponent of the urinary metoprolol metabolic ratio on CLM2,u/F (unitless)") # Table 1 'beta7' = -0.401 (RSE 10.1%)
+    cov_cyp2d6_cl_m2 <- -0.401; label("Power exponent of the urinary metoprolol metabolic ratio on CLM2,u/F (unitless)") # Table 1 'beta7' = -0.401 (RSE 10.1%)
 
     # IIV (variances), exponential. The eta on beta is carried on ra = 1/beta
     # (same variance, opposite sign of eta).
@@ -259,19 +259,19 @@ Chun_2025_tramadol_ss <- function() {
     tlag <- exp(ltlag)
 
     # Unbound tramadol
-    vc <- exp(lvc + etalvc) * (BMI / 26.045)^e_bmi_vc
+    vc <- exp(lvc + etalvc) * (BMI / 26.045)^cov_bmi_vc
     vp <- exp(lvp)
     q <- exp(lq)
     cl <- exp(lcl)
-    kns <- exp(lkns + etalkns) * e_t1dm_kns^t1dm * e_t2dm_kns^t2dm
+    kns <- exp(lkns + etalkns) * cov_t1dm_kns^t1dm * cov_t2dm_kns^t2dm
     fu <- 1 / (1 + kns)
 
     # M1
-    cl_form_m1 <- exp(lcl_form_m1 + etalcl_form_m1) * (CYP2D6 / 0.610)^e_cyp2d6_cl_form_m1
+    cl_form_m1 <- exp(lcl_form_m1 + etalcl_form_m1) * (CYP2D6 / 0.610)^cov_cyp2d6_cl_form_m1
     fprat_m1 <- exp(lfprat_m1)
     fp_m1 <- fprat_m1 / (1 + fprat_m1)
     ka_m1 <- exp(lka_m1)
-    kns_m1 <- exp(lkns_m1 + etalkns_m1) * e_t1dm_kns_m1^t1dm * e_t2dm_kns_m1^t2dm
+    kns_m1 <- exp(lkns_m1 + etalkns_m1) * cov_t1dm_kns_m1^t1dm * cov_t2dm_kns_m1^t2dm
     fu_m1 <- 1 / (1 + kns_m1)
     vc_m1 <- exp(lvc_m1)
     vcu_m1 <- vc_m1 / fu_m1
@@ -283,7 +283,7 @@ Chun_2025_tramadol_ss <- function() {
     vmax_m2 <- exp(lvmax_m2 + etalvmax_m2)
     km_m2 <- exp(lkm_m2 + etalkm_m2)
     vc_m2 <- exp(lvc_m2)
-    cl_m2 <- exp(lcl_m2 + etalcl_m2) * (CYP2D6 / 0.610)^e_cyp2d6_cl_m2
+    cl_m2 <- exp(lcl_m2 + etalcl_m2) * (CYP2D6 / 0.610)^cov_cyp2d6_cl_m2
 
     # Time-dependent absorption rate and gallbladder gate, both read against the
     # time after the most recent dose (the source fits single-dose data, where

@@ -7,8 +7,8 @@ Chen_2021_inotuzumabOzogamicin_crcri_trt <- function() {
     "relapsed or refractory CD22-positive B-cell acute lymphoblastic leukemia ",
     "(ALL) (Chen 2021, N = 377 pooled from Study 1010 InO n = 72, INO-VATE ",
     "InO n = 162, and INO-VATE control chemotherapy n = 143). The probability ",
-    "of CR/CRi is expit(logit_ref + e_trt_logit * TRT + e_ecog_ge1_logit * ",
-    "ECOG_GE1 + e_blstabl_logit * log(BLSTABL * 1e9 + 1)), where TRT = 1 for ",
+    "of CR/CRi is expit(logit_ref + cov_trt_logit * TRT + cov_ecog_ge1_logit * ",
+    "ECOG_GE1 + cov_blstabl_logit * log(BLSTABL * 1e9 + 1)), where TRT = 1 for ",
     "InO and 0 for control chemotherapy (OR = 7.128, 95% CI 4.2733-12.2623), ",
     "ECOG_GE1 = 1 for baseline ECOG performance status >= 1, and BLSTABL is ",
     "the baseline absolute peripheral-blood blast count in canonical ",
@@ -158,9 +158,9 @@ Chen_2021_inotuzumabOzogamicin_crcri_trt <- function() {
     # -0.0410, confirmed by OR upper CI exp(-0.0410) = 0.9598).
     # ==================================================================
     logit_ref        <-  0.573 ; label("Logit of CR/CRi probability for control arm, ECOG PS 0, zero peripheral blasts (unitless)") # Chen 2021 Table 4, CR/CRi treatment-response model, Intercept = 0.573 (P = 0.0317)
-    e_trt_logit      <-  1.964 ; label("Log-odds shift of CR/CRi for InO arm vs control chemotherapy arm (unitless)")               # Chen 2021 Table 4, CR/CRi treatment-response model, ARM = 1.964 (OR 7.128, P < 0.0001)
-    e_ecog_ge1_logit <- -0.873 ; label("Log-odds shift of CR/CRi for baseline ECOG PS >= 1 vs ECOG PS 0 (unitless)")                # Chen 2021 Table 4, CR/CRi treatment-response model, 'BECOG> 0' = -0.873 (OR 0.418, P = 0.0011)
-    e_blstabl_logit  <- -0.063 ; label("Log-odds of CR/CRi per unit increase in natural-log peripheral-blood blast count (unitless)") # Chen 2021 Table 4, CR/CRi treatment-response model, 'Log(BLSTABL)' = -0.063 (OR 0.939, P < 0.0001)
+    cov_trt_logit      <-  1.964 ; label("Log-odds shift of CR/CRi for InO arm vs control chemotherapy arm (unitless)")               # Chen 2021 Table 4, CR/CRi treatment-response model, ARM = 1.964 (OR 7.128, P < 0.0001)
+    cov_ecog_ge1_logit <- -0.873 ; label("Log-odds shift of CR/CRi for baseline ECOG PS >= 1 vs ECOG PS 0 (unitless)")                # Chen 2021 Table 4, CR/CRi treatment-response model, 'BECOG> 0' = -0.873 (OR 0.418, P = 0.0011)
+    cov_blstabl_logit  <- -0.063 ; label("Log-odds of CR/CRi per unit increase in natural-log peripheral-blood blast count (unitless)") # Chen 2021 Table 4, CR/CRi treatment-response model, 'Log(BLSTABL)' = -0.063 (OR 0.939, P < 0.0001)
 
     # ==================================================================
     # Source likelihood is Bernoulli (no residual variance estimated).
@@ -177,9 +177,9 @@ Chen_2021_inotuzumabOzogamicin_crcri_trt <- function() {
 
     # Linear predictor (Chen 2021 Results p. 188 and Table 4).
     logit_crcri <- logit_ref +
-      e_trt_logit * TRT +
-      e_ecog_ge1_logit * ECOG_GE1 +
-      e_blstabl_logit * log_blstabl
+      cov_trt_logit * TRT +
+      cov_ecog_ge1_logit * ECOG_GE1 +
+      cov_blstabl_logit * log_blstabl
 
     prob_crcri <- expit(logit_crcri)
 

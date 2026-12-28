@@ -110,9 +110,9 @@ Fan_2026_atomoxetine_activity_score <- function() {
     lcl <- log(15.6); label("Apparent clearance CL/F at 30.7 kg and activity score 1.25 (L/h)") # Table 2 Model III: TVCL = 15.6 L/h (RSE 10%); Equation 5
     lvc <- log(67.8); label("Apparent volume of distribution V/F at 30.7 kg (L)") # Table 2 Model III: TVV = 67.8 L (RSE 7%); Equation 6
 
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Equation 5 exponent 0.75; Section 2.6 'fixed allometric exponents of 0.75 for CL/F and 1 for V/F (Model B)'
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)") # Equation 6 (linear in BW/30.7); Section 2.6 Model B
-    e_cyp2d6_cl <- 0.584; label("Power exponent of CYP2D6 activity score on CL/F (unitless)") # Table 2 Model III: theta AS = 0.584 (RSE 30%); Equation 5 (AS/1.25)^0.584
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Equation 5 exponent 0.75; Section 2.6 'fixed allometric exponents of 0.75 for CL/F and 1 for V/F (Model B)'
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)") # Equation 6 (linear in BW/30.7); Section 2.6 Model B
+    cov_cyp2d6_cl <- 0.584; label("Power exponent of CYP2D6 activity score on CL/F (unitless)") # Table 2 Model III: theta AS = 0.584 (RSE 30%); Equation 5 (AS/1.25)^0.584
 
     # Table 2 reports IIV as %CV = 100 * sqrt(omega^2): Table S2 (Model II)
     # lists omega^2 CL/F 0.156 and V/F 0.329 next to Table 2's 39.5% and 57.4%,
@@ -125,8 +125,8 @@ Fan_2026_atomoxetine_activity_score <- function() {
 
   model({
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 30.7)^e_wt_cl * (CYP2D6 / 1.25)^e_cyp2d6_cl
-    vc <- exp(lvc + etalvc) * (WT / 30.7)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 30.7)^cov_wt_cl * (CYP2D6 / 1.25)^cov_cyp2d6_cl
+    vc <- exp(lvc + etalvc) * (WT / 30.7)^cov_wt_vc
 
     kel <- cl / vc
 

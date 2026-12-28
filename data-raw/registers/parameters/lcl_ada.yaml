@@ -13,7 +13,7 @@ source_aliases:
 example_models: Yoshida_2024_fazpilodemab.R
 notes: Maintainers' ruling 2026-12-02 (sidecar maint-tvcl-names request-001 q2). The
   `cl_ada` stem names the ADA-driven ARM; a model whose typical clearance is simply
-  stratified by ADA status uses an ADA covariate effect (`e_ada_cl`) or the stratified
+  stratified by ADA status uses an ADA covariate effect (`cov_ada_cl`) or the stratified
   spellings instead. The onset members reuse the time-family role tokens `_t50` (as
   `cl_t50`, `ec50_t50`) and `_kslope`.
 gloss: canonical log-transformed maximum of an ADA-mediated clearance arm

@@ -55,7 +55,7 @@ Tortorici_2017_a1pi <- function() {
       units = "L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Linear-deviation effect on the lung-density decline rate: e_fev1_dpr * (FEV1 - 1.6), where 1.6 L is the cohort reference from Tortorici 2017 (Table 1 shows mean (SD) of 1.6 (0.5) L in both arms of RAPID-RCT; Rogers 2016 Table 4 uses 1.5 L for its reference row). Estimate = +0.5600 (g/L/year per L FEV1; Rogers 2016 Table 3 theta4 = 0.5600, Tortorici 2017 Table 3 theta5 = 0.56); patients with lower FEV1 have steeper natural decline rates independent of A1-PI exposure. The covariate effect modifies the natural disease-progression rate, not the exposure response itself.",
+      notes = "Linear-deviation effect on the lung-density decline rate: cov_fev1_dpr * (FEV1 - 1.6), where 1.6 L is the cohort reference from Tortorici 2017 (Table 1 shows mean (SD) of 1.6 (0.5) L in both arms of RAPID-RCT; Rogers 2016 Table 4 uses 1.5 L for its reference row). Estimate = +0.5600 (g/L/year per L FEV1; Rogers 2016 Table 3 theta4 = 0.5600, Tortorici 2017 Table 3 theta5 = 0.56); patients with lower FEV1 have steeper natural decline rates independent of A1-PI exposure. The covariate effect modifies the natural disease-progression rate, not the exposure response itself.",
       source_name = "FEV1"
     )
   )
@@ -105,11 +105,11 @@ Tortorici_2017_a1pi <- function() {
     lcslope   <- log(0.0152)       ; label("A1-PI exposure slope vs dose rate ((umol/L)/(mg/day))")  # Rogers 2016 Table 2 theta2 = 0.0152 (95% CI 0.0146-0.0158); rounded to 0.02 in Tortorici 2017 Table 2
     # Allometric weight exponent on the dose-rate slope; -0.8507 is consistent
     # with Kleiber's law (weight-based clearance) per both sources
-    e_wt_cslope    <- -0.8507      ; label("WT power exponent on dose-rate slope (unitless)")  # Rogers 2016 Table 2 theta3 = -0.8507 (95% CI -1.0198 to -0.6817); Tortorici 2017 Table 2 theta3 = -0.85
+    cov_wt_cslope    <- -0.8507      ; label("WT power exponent on dose-rate slope (unitless)")  # Rogers 2016 Table 2 theta3 = -0.8507 (95% CI -1.0198 to -0.6817); Tortorici 2017 Table 2 theta3 = -0.85
     # Power exponent on baseline endogenous A1-PI for the dose-rate slope
-    e_a1pi_cslope  <- -0.1186      ; label("Baseline A1PI power exponent on dose-rate slope (unitless)")  # Rogers 2016 Table 2 theta4 = -0.1186 (95% CI -0.2745 to -0.0372 [poster UB sign typo for +0.0372]); Tortorici 2017 Table 2 theta4 = -0.12
+    cov_a1pi_cslope  <- -0.1186      ; label("Baseline A1PI power exponent on dose-rate slope (unitless)")  # Rogers 2016 Table 2 theta4 = -0.1186 (95% CI -0.2745 to -0.0372 [poster UB sign typo for +0.0372]); Tortorici 2017 Table 2 theta4 = -0.12
     # Power exponent on baseline endogenous A1-PI for the placebo intercept
-    e_a1pi_cpbo    <-  0.7293      ; label("Baseline A1PI power exponent on placebo intercept (unitless)")  # Rogers 2016 Table 2 theta7 = 0.7293 (95% CI 0.6195-0.8391); Tortorici 2017 Table 2 theta5 = 0.73
+    cov_a1pi_cpbo    <-  0.7293      ; label("Baseline A1PI power exponent on placebo intercept (unitless)")  # Rogers 2016 Table 2 theta7 = 0.7293 (95% CI 0.6195-0.8391); Tortorici 2017 Table 2 theta5 = 0.73
 
     # IIV on placebo-arm typical exposure (log-scale SD = 0.0662; variance 0.00438244)
     etalc_pbo ~ 0.00438244         # Rogers 2016 Table 2 omega1 = 0.0662 (log-scale SD; 0.0662^2 = 0.00438244); Tortorici 2017 Table 2 omega1 = 0.07
@@ -142,11 +142,11 @@ Tortorici_2017_a1pi <- function() {
     # Placebo-arm lung-density decline rate (g/L/year); negative = density loss
     dpr_pbo      <-  -2.1789       ; label("Placebo-arm lung-density decline rate (g/L/year)")  # Rogers 2016 Table 3 theta2 = -2.1789 (95% CI -2.6142 to -1.7436); Tortorici 2017 Table 3 theta2 = -2.18
     # Slope of decline rate vs A1-PI exposure (centered at typical placebo level)
-    e_cc_dpr     <-  0.0625        ; label("A1-PI exposure effect on decline rate ((g/L/year)/(umol/L))")  # Rogers 2016 Table 3 theta3 = 0.0625 (95% CI 0.0147-0.1103); Tortorici 2017 Table 3 theta3 = 0.06
+    cov_cc_dpr     <-  0.0625        ; label("A1-PI exposure effect on decline rate ((g/L/year)/(umol/L))")  # Rogers 2016 Table 3 theta3 = 0.0625 (95% CI 0.0147-0.1103); Tortorici 2017 Table 3 theta3 = 0.06
     # Phase-2 (RAPID-OLE) increment on decline rate (g/L/year)
     dpr_phase2   <-  0.2025        ; label("RAPID-OLE phase increment on decline rate (g/L/year)")  # Rogers 2016 Table 3 theta5 = 0.2025 (95% CI -0.970 to 0.7020); Tortorici 2017 Table 3 theta4 = 0.20
     # Baseline FEV1 effect on decline rate ((g/L/year)/L deviation from median)
-    e_fev1_dpr   <-  0.5600        ; label("Baseline FEV1 effect on decline rate ((g/L/year)/L)")  # Rogers 2016 Table 3 theta4 = 0.5600 (95% CI 0.1249-0.9952); Tortorici 2017 Table 3 theta5 = 0.56
+    cov_fev1_dpr   <-  0.5600        ; label("Baseline FEV1 effect on decline rate ((g/L/year)/L)")  # Rogers 2016 Table 3 theta4 = 0.5600 (95% CI 0.1249-0.9952); Tortorici 2017 Table 3 theta5 = 0.56
 
     # 3x3 correlated IIV block on (intercept, decline-rate, exposure-effect):
     # variances and covariances reconstructed from Rogers 2016 Table 3 SDs
@@ -161,7 +161,7 @@ Tortorici_2017_a1pi <- function() {
     #   cov13 =  0.2629*15.2815*0.0903  =  0.362781
     #   cov23 = -0.7546*1.3176*0.0903   = -0.089782
     #   var3                            = 0.0903^2               = 0.008154
-    etabld + etadpr_pbo + etae_cc_dpr ~ c(
+    etabld + etadpr_pbo + etacov_cc_dpr ~ c(
       233.524242,
       -5.426357, 1.736070,
       0.362781, -0.089782, 0.008154
@@ -193,9 +193,9 @@ Tortorici_2017_a1pi <- function() {
 
     # ----- Dose-exposure layer (Tortorici 2017 Eq 6 / Rogers 2016 Methods) -----
     # Subject-specific placebo-arm exposure: theta1 * exp(eta1) * (Cbase/5.5)^theta7
-    cc_pbo   <- exp(lc_pbo + etalc_pbo) * (A1PI / ref_a1pi)^e_a1pi_cpbo
+    cc_pbo   <- exp(lc_pbo + etalc_pbo) * (A1PI / ref_a1pi)^cov_a1pi_cpbo
     # Subject-specific dose-rate slope: theta2 * (WT/77)^theta3 * (Cbase/5.5)^theta4
-    cc_slope <- exp(lcslope) * (WT / ref_wt_kg)^e_wt_cslope * (A1PI / ref_a1pi)^e_a1pi_cslope
+    cc_slope <- exp(lcslope) * (WT / ref_wt_kg)^cov_wt_cslope * (A1PI / ref_a1pi)^cov_a1pi_cslope
     # Predicted A1-PI exposure (Cc) given subject-specific dose rate (DOSE)
     Cc <- cc_pbo + cc_slope * DOSE
 
@@ -217,10 +217,10 @@ Tortorici_2017_a1pi <- function() {
     # mu-referenced line for rxode2 / nlmixr2 mu-reference parsing).
     Int_i      <- bld + etabld
     dpr_pbo_i  <- dpr_pbo + etadpr_pbo
-    ecc_dpr_i  <- e_cc_dpr + etae_cc_dpr
+    ecc_dpr_i  <- cov_cc_dpr + etacov_cc_dpr
     dpr_p2_i   <- dpr_phase2 + etadpr_phase2
 
-    DP1_i <- dpr_pbo_i + ecc_dpr_i * Cc_centered + e_fev1_dpr * (FEV1 - ref_fev1_l)
+    DP1_i <- dpr_pbo_i + ecc_dpr_i * Cc_centered + cov_fev1_dpr * (FEV1 - ref_fev1_l)
     DP2_i <- DP1_i + dpr_p2_i
 
     # Piecewise-linear lung density (g/L) over time

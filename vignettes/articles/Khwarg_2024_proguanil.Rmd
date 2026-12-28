@@ -78,7 +78,7 @@ table below collects them in one place for review.
 | `lq` (Q/F) | 41.4 L/h | Table 3, Proguanil (RSE 7.2%) |
 | `lvp` (Vp/F) | 1400 L | Table 3, Proguanil (RSE 26.0%) |
 | `lclint` (CLint) | 78.3 L/h | Table 3, Proguanil (RSE 18.6%) |
-| `e_snp_oct1_clint` (FUP) | 0.416 | Table 3, Proguanil (RSE 54.1%) |
+| `cov_snp_oct1_clint` (FUP) | 0.416 | Table 3, Proguanil (RSE 54.1%) |
 | `lktr_cycloguanil` (mKT) | 1.03 1/h | Table 3, Cycloguanil (RSE 5.8%) |
 | `lcl_cycloguanil` (CLM/F) | 97.0 L/h | Table 3, Cycloguanil (RSE 13.8%) |
 | `etalcl` | 31.7 %CV -> 0.095755 | Table 3 IIV CL/F; footnote CV = sqrt(exp(omega^2)-1)*100 |
@@ -93,8 +93,8 @@ table below collects them in one place for review.
 | `hct_fix` (hematocrit) | 0.45 | Methods "Structural model" / Equation 7 |
 | `lv_liver_70` (VH at 70 kg) | 1 L | Equation 5 |
 | `lq_liver_70` (QBH at 70 kg) | 90 L/h | Equation 6 |
-| `e_wt_vh` | 1 | Equation 5, `(body weight / 70 kg)` with no exponent |
-| `e_wt_qbh` | 0.75 | Equation 6, `(body weight / 70 kg)^0.75` |
+| `cov_wt_vh` | 1 | Equation 5, `(body weight / 70 kg)` with no exponent |
+| `cov_wt_qbh` | 0.75 | Equation 6, `(body weight / 70 kg)^0.75` |
 | `fub = fu / (CB/CP)` | n/a | Equation 3 |
 | `eh` well-stirred with `FUP^GENO` | n/a | Equation 8 (Equation 1 is its GENO = 0 case) |
 | `CLBH = eh * QBH` | n/a | Equation 2 |

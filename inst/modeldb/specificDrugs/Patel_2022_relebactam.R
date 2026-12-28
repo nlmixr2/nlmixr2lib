@@ -327,15 +327,15 @@ Patel_2022_relebactam <- function() {
     # V1_RLVENT2 = 1 + THETA(15) for VENT2 = 1). There is no weight effect on
     # relebactam CL (Table 3 'NA'; TVCL_RL = THETA(5)).
     # =========================================================================
-    e_crcl_cl <- 0.75
+    cov_crcl_cl <- 0.75
     label("Power exponent of (CRCL / 105.5) on CL (unitless)") # Table 3 'Covariates on CL / CrCl (power)' 0.75 (RSE 4.2), 95% CI 0.68-0.81
-    e_habp_vabp_cl <- -0.43
+    cov_habp_vabp_cl <- -0.43
     label("Proportional shift in CL for pneumonia, HABP or VABP (fraction)") # Table 3 'Covariates on CL / Pneumonia' -0.43 (RSE 5.0), 95% CI -0.48 to -0.39
-    e_wt_vc <- 0.65
+    cov_wt_vc <- 0.65
     label("Power exponent of (WT / 75) on V1 (unitless)") # Table 3 'Covariates on V1 / WT (power)' 0.65 (RSE 10.7), 95% CI 0.51-0.79
-    e_habp_vabp_vc <- -0.29
+    cov_habp_vabp_vc <- -0.29
     label("Proportional shift in V1 for pneumonia, HABP or VABP (fraction)") # Table 3 'Covariates on V1 / Pneumonia' -0.29 (RSE 16.2), 95% CI -0.38 to -0.19
-    e_mech_vent_vc <- 0.36
+    cov_mech_vent_vc <- 0.36
     label("Proportional shift in V1 for ventilated versus nonventilated pneumonia (fraction)") # Table 3 'Covariates on V1 / Ventilation' 0.36 (RSE 32.0), 95% CI 0.13-0.58; bootstrap 0.36
 
     # =========================================================================
@@ -385,10 +385,10 @@ Patel_2022_relebactam <- function() {
     #    it would contradict the tabulated typical CL of 7.23 L/h.
     #    Supply CRCL in raw Cockcroft-Gault mL/min and WT in kg.
     # -----------------------------------------------------------------------
-    cl <- exp(lcl + etalcl) * (CRCL / 105.5)^e_crcl_cl *
-      (1 + e_habp_vabp_cl * pneumonia)
-    vc <- exp(lvc + etalvc) * (WT / 75)^e_wt_vc *
-      (1 + e_habp_vabp_vc * pneumonia) * (1 + e_mech_vent_vc * vent_pneumonia)
+    cl <- exp(lcl + etalcl) * (CRCL / 105.5)^cov_crcl_cl *
+      (1 + cov_habp_vabp_cl * pneumonia)
+    vc <- exp(lvc + etalvc) * (WT / 75)^cov_wt_vc *
+      (1 + cov_habp_vabp_vc * pneumonia) * (1 + cov_mech_vent_vc * vent_pneumonia)
     vp <- exp(lvp + etalvp)
     q <- exp(lq)
 

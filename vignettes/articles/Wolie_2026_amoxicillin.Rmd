@@ -54,7 +54,7 @@ The same information is available programmatically via
 | `logitfdepot` | logit(0.77) | Table 1, F_pop; logit-normal per Supplementary information S1 |
 | `lvc` | log(49.23) L | Table 1, V_pop/F (systemic volume; see Assumptions) |
 | `lcl` | log(18.71) L/h | Table 1, Cl_pop/F(G = 0) (systemic clearance; see Assumptions) |
-| `e_conmed_probenecid_cl` | log(11.12 / 18.71) = -0.520 | Table 1, Cl_pop/F(G = 1); Results CL equation |
+| `cov_conmed_probenecid_cl` | log(11.12 / 18.71) = -0.520 | Table 1, Cl_pop/F(G = 1); Results CL equation |
 | `etaltlag` | 0.47^2 = 0.2209 | Table 1, IIV_Tlag (Monolix omega is an SD) |
 | `etald1` | 0.26^2 = 0.0676 | Table 1, IIV_Tk0 |
 | `etalvc` | 0.29^2 = 0.0841 | Table 1, IIV_V |
@@ -309,7 +309,7 @@ run_pta <- function(model, n = 200) {
     a <- arms[j, ]
     m <- model
     if (a$probenecid == "Probenecid 2 g") {
-      m <- rxode2::ini(m, e_conmed_probenecid_cl = e_prob + log(0.64))
+      m <- rxode2::ini(m, cov_conmed_probenecid_cl = e_prob + log(0.64))
     }
     rxode2::rxSolve(
       m, iv_events(a, n), keep = "arm_id", addlKeepsCov = FALSE
@@ -447,7 +447,7 @@ trough, differ less.
   (Supplementary information S1, a 36% clearance reduction from 1 g to 2 g
   taken from cefoxitin data). It is a simulation assumption, not part of the
   fit, so it is not built into the model; the PTA section applies it by
-  overriding `e_conmed_probenecid_cl`.
+  overriding `cov_conmed_probenecid_cl`.
 * **Tlag units.** Table 1 gives no unit for Tlag_pop (0.22); hours are assumed,
   consistent with the other time parameters.
 * **No IIV on F.** Table 1 lists no IIV for F; F is a fixed population value.

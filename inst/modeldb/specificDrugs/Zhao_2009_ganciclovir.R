@@ -132,8 +132,8 @@ Zhao_2009_ganciclovir <- function() {
     # Covariate effects. The CLcr exponent 2.93 is transcribed verbatim from
     # Yang 2023 Table 3 (see covariateData[[CRCL]]$notes for the flag). The weight
     # exponent is 1 (linear) as printed and is encoded as fixed.
-    e_crcl_cl <- 2.93    ; label("Power exponent of CLcr on the renal arm of CL/F; reference 89 mL/min (unitless)")   # Yang 2023 Table 3 (Zhao 2009): (CLcr/89)^2.93
-    e_wt_cl   <- fixed(1); label("Power exponent of WT on the weight arm of CL/F; linear, reference 28 kg (unitless)") # Yang 2023 Table 3 (Zhao 2009): (BW/28)
+    cov_crcl_cl <- 2.93    ; label("Power exponent of CLcr on the renal arm of CL/F; reference 89 mL/min (unitless)")   # Yang 2023 Table 3 (Zhao 2009): (CLcr/89)^2.93
+    cov_wt_cl   <- fixed(1); label("Power exponent of WT on the weight arm of CL/F; linear, reference 28 kg (unitless)") # Yang 2023 Table 3 (Zhao 2009): (BW/28)
 
     # Between-subject variability. Yang 2023 Methods: %CV = sqrt(omega^2) * 100%,
     # so variance = (BSV% / 100)^2. The source reports a single BSV for CL/F, which
@@ -154,8 +154,8 @@ Zhao_2009_ganciclovir <- function() {
   model({
     # Two-component additive apparent clearance; the single reported CL/F eta is
     # applied to the sum.
-    cl_renal  <- exp(lcl_renal)  * (CRCL / 89)^e_crcl_cl
-    cl_nonrenal <- exp(lcl_nonrenal) * (WT / 28)^e_wt_cl
+    cl_renal  <- exp(lcl_renal)  * (CRCL / 89)^cov_crcl_cl
+    cl_nonrenal <- exp(lcl_nonrenal) * (WT / 28)^cov_wt_cl
     cl <- (cl_renal + cl_nonrenal) * exp(etalcl)
 
     vc <- exp(lvc + etalvc)

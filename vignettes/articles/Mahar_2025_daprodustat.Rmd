@@ -81,19 +81,19 @@ from the NONMEM control stream printed in the Supplementary Methods
 | `rbase_nd_esanaive`, `rbase_nd_esa`, `rbase_hd_esa`, `rbase_pd_esa` | 93.3, 103, 105, 103 g/L | Table 2; control stream THETA(1)-THETA(4) |
 | `rbase_hd_start`, `rbase_pd_start` | 95.5, 101 g/L | Table 2; THETA(5)-THETA(6) |
 | `rbase_true_nd_esa`, `rbase_true_dial_esa` | 95.3, 94.9 g/L | Table 2; THETA(7)-THETA(8) |
-| `e_esad_rbase_true` | -0.00797 | Table 2; `PEPL = EXP((THETA(9)/1000) * PEPOD2)` |
-| `e_esa_hyporesponder_rbase` | -0.0307 | Table 2; `BLHYP = 1 + THETA(10)` |
-| `e_chronic_kidney_disease_stage_rbase`, `e_wt_rbase`, `e_hepcidin_bl_rbase` | -0.107, 0.0520, -0.0170 | Table 2; BLSTAG, BLWT, BLHEP with medians 5, 73.3 kg, 121.356 ng/mL |
-| `e_race_asian_rbase_true`, `e_race_black_rbase` | -0.0467, -0.0376 | Table 2; RACE_TBSL, RACE_BBSL |
+| `cov_esad_rbase_true` | -0.00797 | Table 2; `PEPL = EXP((THETA(9)/1000) * PEPOD2)` |
+| `cov_esa_hyporesponder_rbase` | -0.0307 | Table 2; `BLHYP = 1 + THETA(10)` |
+| `cov_chronic_kidney_disease_stage_rbase`, `cov_wt_rbase`, `cov_hepcidin_bl_rbase` | -0.107, 0.0520, -0.0170 | Table 2; BLSTAG, BLWT, BLHEP with medians 5, 73.3 kg, 121.356 ng/mL |
+| `cov_race_asian_rbase_true`, `cov_race_black_rbase` | -0.0467, -0.0376 | Table 2; RACE_TBSL, RACE_BBSL |
 | `lmtt`, `lmtt_rbc` | log(3.19), log(82.819), both fixed | Table 2 (Fixed); THETA(16), THETA(17) |
-| `e_esa_mtt_rbc`, `e_wt_mtt_rbc`, `e_hd_mtt_rbc`, `e_study_201410_mtt_rbc` | 0.100, 0.271, 0.138, 0.309 | Table 2; EPO_TRBC, WTBL_TRBC, POP_TRBC |
-| `lslope`, `gamma_slope_ratio`, `e_race_black_slope` | log(0.0580), 14.9, -0.128 | Table 2; `SLOPE`, `GAMMA = corGAMMA * SLOPE`, RACE_SLP |
-| `e_wt_dose` | 0.75 (fixed) | Table 2; `WTSL = (WTBL/medWtbl)**THETA(25)` |
-| `e_study_204837_slope` | 0.422 | Table 2; `TIW = THETA(26)` for study 204837 |
-| `e_conmed_clopidogrel_dose` | -0.102 | Table 2; `CLOP_DOSE` |
+| `cov_esa_mtt_rbc`, `cov_wt_mtt_rbc`, `cov_hd_mtt_rbc`, `cov_study_201410_mtt_rbc` | 0.100, 0.271, 0.138, 0.309 | Table 2; EPO_TRBC, WTBL_TRBC, POP_TRBC |
+| `lslope`, `gamma_slope_ratio`, `cov_race_black_slope` | log(0.0580), 14.9, -0.128 | Table 2; `SLOPE`, `GAMMA = corGAMMA * SLOPE`, RACE_SLP |
+| `cov_wt_dose` | 0.75 (fixed) | Table 2; `WTSL = (WTBL/medWtbl)**THETA(25)` |
+| `cov_study_204837_slope` | 0.422 | Table 2; `TIW = THETA(26)` for study 204837 |
+| `cov_conmed_clopidogrel_dose` | -0.102 | Table 2; `CLOP_DOSE` |
 | `kprog`, `kin_min` | -0.0851 per 1000 days, -0.678 g/L/day | Table 2; THETA(28), THETA(29) |
-| `e_esa_kprog`, `e_dial_kprog`, `e_study_201410_kprog` | -0.318, -0.573, 0.968 | Table 2; EPO_DISPR, POP_DISPR |
-| `e_study_205270_etarbase`, `e_study_201410_etarbase` | 0.729, 1.13 | Table 2; OM1F |
+| `cov_esa_kprog`, `cov_dial_kprog`, `cov_study_201410_kprog` | -0.318, -0.573, 0.968 | Table 2; EPO_DISPR, POP_DISPR |
+| `cov_study_205270_etarbase`, `cov_study_201410_etarbase` | 0.729, 1.13 | Table 2; OM1F |
 | `etarbase + etarbase_true` | 50.1, 40.3, 131 | Table 2 (variance, covariance, variance) |
 | `etalslope`, `etalmtt_rbc` | 0.0280, 0.206 | Table 2 |
 | `etabvv_kprog_1..3` block | 0.0504; 0.0212, 0.0178; 0.0121, 0.0108, 0.0104 | Table 2 |
@@ -286,7 +286,7 @@ sim_tiw <- rxode2::rxSolve(mod_typ, ev_tiw, returnType = "data.frame")
 eff_ratio <- (sim_tiw$eff[sim_tiw$id == 2][1] - 1) / (sim_tiw$eff[sim_tiw$id == 1][1] - 1)
 gamma_typ <- theta[["gamma_slope_ratio"]] * exp(theta[["lslope"]])
 eff_ratio
-stopifnot(abs(eff_ratio - theta[["e_study_204837_slope"]] * (7 / 3)^gamma_typ) < 1e-6)
+stopifnot(abs(eff_ratio - theta[["cov_study_204837_slope"]] * (7 / 3)^gamma_typ) < 1e-6)
 sim_tiw |> filter(time == 182) |> select(id, hb)
 ```
 

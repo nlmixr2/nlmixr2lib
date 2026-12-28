@@ -212,8 +212,8 @@ Nguyen_2019_cabozantinib <- function() {
     # (Ka) that was characterized using a power model.' The exponent is NOT
     # marked with Table 3 footnote c (the multiplicative-categorical marker)
     # and is therefore the untransformed power exponent.
-    e_dose_ka <- 0.734
-    label("Power exponent for dose on Ka, applied as (DOSE / 60 mg)^e_dose_ka (unitless)") # Nguyen 2019 Table 3 col 1 'Dose-dependent Ka' = 0.734 (90% CI 0.331, 1.14)
+    cov_dose_ka <- 0.734
+    label("Power exponent for dose on Ka, applied as (DOSE / 60 mg)^cov_dose_ka (unitless)") # Nguyen 2019 Table 3 col 1 'Dose-dependent Ka' = 0.734 (90% CI 0.331, 1.14)
 
     # ---- Categorical covariate effects ----
     # Table 3 footnote c: 'For categorical covariates (eg, capsule),
@@ -230,69 +230,69 @@ Nguyen_2019_cabozantinib <- function() {
     # CL/F comparable to 13% lower in RCC'.
 
     # Formulation effects (capsule vs tablet reference)
-    e_form_capsule_ka <- 0.402
+    cov_form_capsule_ka <- 0.402
     label("Capsule (vs tablet) multiplicative factor on Ka (unitless)") # Nguyen 2019 Table 3 col 1 'Capsule on Ka' = 0.402 (90% CI 0.223, 0.725)
-    e_form_capsule_f <- 0.847
+    cov_form_capsule_f <- 0.847
     label("Capsule (vs tablet) multiplicative factor on overall relative oral bioavailability (unitless)") # Nguyen 2019 Table 3 col 1 'Capsule on overall relative oral availability' = 0.847 (90% CI 0.83, 0.865)
 
     # Sex effects (female vs male reference)
-    e_sexf_cl <- 0.76
+    cov_sexf_cl <- 0.76
     label("Female (vs male) multiplicative factor on CL/F (unitless)") # Nguyen 2019 Table 3 col 1 'Female on CL/F' = 0.76 (90% CI 0.714, 0.81)
-    e_sexf_vc <- 1.1
+    cov_sexf_vc <- 1.1
     label("Female (vs male) multiplicative factor on Vc/F (unitless)") # Nguyen 2019 Table 3 col 1 'Female on Vc/F' = 1.1 (90% CI 0.973, 1.24)
 
     # Race effects (Black / Asian / Other vs White reference)
-    e_race_black_cl <- 1.18
+    cov_race_black_cl <- 1.18
     label("Race Black (vs White) multiplicative factor on CL/F (unitless)") # Nguyen 2019 Table 3 col 1 'Black on CL/F' = 1.18 (90% CI 1.04, 1.33)
-    e_race_black_vc <- 1.05
+    cov_race_black_vc <- 1.05
     label("Race Black (vs White) multiplicative factor on Vc/F (unitless)") # Nguyen 2019 Table 3 col 1 'Black on Vc/F' = 1.05 (90% CI 0.773, 1.41)
-    e_race_asian_cl <- 0.935
+    cov_race_asian_cl <- 0.935
     label("Race Asian (vs White) multiplicative factor on CL/F (unitless)") # Nguyen 2019 Table 3 col 1 'Asian on CL/F' = 0.935 (90% CI 0.869, 1.01)
-    e_race_asian_vc <- 0.696
+    cov_race_asian_vc <- 0.696
     label("Race Asian (vs White) multiplicative factor on Vc/F (unitless)") # Nguyen 2019 Table 3 col 1 'Asian on Vc/F' = 0.696 (90% CI 0.558, 0.867)
-    e_race_other_cl <- 1.03
+    cov_race_other_cl <- 1.03
     label("Race Other (vs White) multiplicative factor on CL/F (unitless)") # Nguyen 2019 Table 3 col 1 'Other race on CL/F' = 1.03 (90% CI 0.903, 1.17)
-    e_race_other_vc <- 0.882
+    cov_race_other_vc <- 0.882
     label("Race Other (vs White) multiplicative factor on Vc/F (unitless)") # Nguyen 2019 Table 3 col 1 'Other Race on Vc/F' = 0.882 (90% CI 0.615, 1.26)
 
     # Tumor-type effects (HCC / RCC / CRPC / MTC / GB / Other vs healthy-volunteer reference)
-    e_hcc_cl <- 0.878
+    cov_hcc_cl <- 0.878
     label("Hepatocellular carcinoma (vs healthy volunteer) multiplicative factor on CL/F (unitless)") # Nguyen 2019 Table 3 col 1 'HCC on CL/F' = 0.878 (90% CI 0.794, 0.971)
-    e_hcc_vc <- 0.847
+    cov_hcc_vc <- 0.847
     label("Hepatocellular carcinoma (vs healthy volunteer) multiplicative factor on Vc/F (unitless)") # Nguyen 2019 Table 3 col 1 'HCC on Vc/F' = 0.847 (90% CI 0.694, 1.03)
-    e_rcc_cl <- 0.87
+    cov_rcc_cl <- 0.87
     label("RCC (vs healthy volunteer) multiplicative factor on CL/F (unitless)") # Nguyen 2019 Table 3 col 1 'RCC on CL/F' = 0.87 (90% CI 0.785, 0.965)
-    e_rcc_vc <- 0.656
+    cov_rcc_vc <- 0.656
     label("RCC (vs healthy volunteer) multiplicative factor on Vc/F (unitless)") # Nguyen 2019 Table 3 col 1 'RCC on Vc/F' = 0.656 (90% CI 0.41, 1.05)
-    e_hrpc_cl <- 0.989
+    cov_hrpc_cl <- 0.989
     label("CRPC (vs healthy volunteer) multiplicative factor on CL/F (unitless)") # Nguyen 2019 Table 3 col 1 'CRPC on CL/F' = 0.989 (90% CI 0.893, 1.09)
-    e_hrpc_vc <- 0.743
+    cov_hrpc_vc <- 0.743
     label("CRPC (vs healthy volunteer) multiplicative factor on Vc/F (unitless)") # Nguyen 2019 Table 3 col 1 'CRPC on Vc/F' = 0.743 (90% CI 0.602, 0.917)
-    e_mtc_cl <- 1.9
+    cov_mtc_cl <- 1.9
     label("MTC (vs healthy volunteer) multiplicative factor on CL/F (unitless)") # Nguyen 2019 Table 3 col 1 'MTC on CL/F' = 1.9 (90% CI 1.72, 2.11)
-    e_mtc_vc <- 0.936
+    cov_mtc_vc <- 0.936
     label("MTC (vs healthy volunteer) multiplicative factor on Vc/F (unitless)") # Nguyen 2019 Table 3 col 1 'MTC on Vc/F' = 0.936 (90% CI 0.79, 1.11)
-    e_glio_cl <- 1.2
+    cov_glio_cl <- 1.2
     label("Glioblastoma multiforme (vs healthy volunteer) multiplicative factor on CL/F (unitless)") # Nguyen 2019 Table 3 col 1 'GB on CL/F' = 1.2 (90% CI 0.997, 1.43)
-    e_glio_vc <- 0.479
+    cov_glio_vc <- 0.479
     label("Glioblastoma multiforme (vs healthy volunteer) multiplicative factor on Vc/F (unitless)") # Nguyen 2019 Table 3 col 1 'GB on Vc/F' = 0.479 (90% CI 0.333, 0.689)
-    e_oth_cl <- 1.19
+    cov_oth_cl <- 1.19
     label("Other malignancies (vs healthy volunteer) multiplicative factor on CL/F (unitless)") # Nguyen 2019 Table 3 col 1 'Other malignancies on CL/F' = 1.19 (90% CI 1.01, 1.4)
-    e_oth_vc <- 0.762
+    cov_oth_vc <- 0.762
     label("Other malignancies (vs healthy volunteer) multiplicative factor on Vc/F (unitless)") # Nguyen 2019 Table 3 col 1 'Other malignancies on Vc/F' = 0.762 (90% CI 0.593, 0.979)
 
     # ---- Continuous covariate effects (power exponents, untransformed) ----
     # These rows carry no footnote c marker, and the negative age and weight
     # values could not be exponentiated estimates, so they are the raw power
     # exponents of the centered power model described in Methods.
-    e_age_cl <- -0.157
-    label("Power exponent for age on CL/F, applied as (AGE / 64 y)^e_age_cl (unitless)") # Nguyen 2019 Table 3 col 1 'Age on CL/F' = -0.157 (90% CI -0.264, -0.0509)
-    e_age_vc <- 0.0644
-    label("Power exponent for age on Vc/F, applied as (AGE / 64 y)^e_age_vc (unitless)") # Nguyen 2019 Table 3 col 1 'Age on Vc/F' = 0.0644 (90% CI -0.148, 0.277)
-    e_wt_cl <- -0.0393
-    label("Power exponent for body weight on CL/F, applied as (WT / 78 kg)^e_wt_cl (unitless)") # Nguyen 2019 Table 3 col 1 'Weight on CL/F' = -0.0393 (90% CI -0.147, 0.0679)
-    e_wt_vc <- 1.19
-    label("Power exponent for body weight on Vc/F, applied as (WT / 78 kg)^e_wt_vc (unitless)") # Nguyen 2019 Table 3 col 1 'Weight on Vc/F' = 1.19 (90% CI 0.934, 1.46)
+    cov_age_cl <- -0.157
+    label("Power exponent for age on CL/F, applied as (AGE / 64 y)^cov_age_cl (unitless)") # Nguyen 2019 Table 3 col 1 'Age on CL/F' = -0.157 (90% CI -0.264, -0.0509)
+    cov_age_vc <- 0.0644
+    label("Power exponent for age on Vc/F, applied as (AGE / 64 y)^cov_age_vc (unitless)") # Nguyen 2019 Table 3 col 1 'Age on Vc/F' = 0.0644 (90% CI -0.148, 0.277)
+    cov_wt_cl <- -0.0393
+    label("Power exponent for body weight on CL/F, applied as (WT / 78 kg)^cov_wt_cl (unitless)") # Nguyen 2019 Table 3 col 1 'Weight on CL/F' = -0.0393 (90% CI -0.147, 0.0679)
+    cov_wt_vc <- 1.19
+    label("Power exponent for body weight on Vc/F, applied as (WT / 78 kg)^cov_wt_vc (unitless)") # Nguyen 2019 Table 3 col 1 'Weight on Vc/F' = 1.19 (90% CI 0.934, 1.46)
 
     # ---- Inter-individual variability ----
     # Nguyen 2019 Table 3 col 1 'Variance' block. The table footnote defines
@@ -334,43 +334,43 @@ Nguyen_2019_cabozantinib <- function() {
     # ---- Categorical covariate multipliers ----
     # Applied as factor^indicator so that an indicator of 0 contributes a
     # multiplier of exactly 1 (Table 3 footnote c).
-    cl_sex <- e_sexf_cl^SEXF
-    vc_sex <- e_sexf_vc^SEXF
+    cl_sex <- cov_sexf_cl^SEXF
+    vc_sex <- cov_sexf_vc^SEXF
 
-    cl_race <- e_race_black_cl^RACE_BLACK *
-      e_race_asian_cl^RACE_ASIAN *
-      e_race_other_cl^RACE_OTHER
-    vc_race <- e_race_black_vc^RACE_BLACK *
-      e_race_asian_vc^RACE_ASIAN *
-      e_race_other_vc^RACE_OTHER
+    cl_race <- cov_race_black_cl^RACE_BLACK *
+      cov_race_asian_cl^RACE_ASIAN *
+      cov_race_other_cl^RACE_OTHER
+    vc_race <- cov_race_black_vc^RACE_BLACK *
+      cov_race_asian_vc^RACE_ASIAN *
+      cov_race_other_vc^RACE_OTHER
 
-    cl_tumtp <- e_hcc_cl^TUMTP_HCC *
-      e_rcc_cl^TUMTP_RCC *
-      e_hrpc_cl^TUMTP_HRPC *
-      e_mtc_cl^TUMTP_MTC *
-      e_glio_cl^TUMTP_GLIO *
-      e_oth_cl^TUMTP_OTHER
-    vc_tumtp <- e_hcc_vc^TUMTP_HCC *
-      e_rcc_vc^TUMTP_RCC *
-      e_hrpc_vc^TUMTP_HRPC *
-      e_mtc_vc^TUMTP_MTC *
-      e_glio_vc^TUMTP_GLIO *
-      e_oth_vc^TUMTP_OTHER
+    cl_tumtp <- cov_hcc_cl^TUMTP_HCC *
+      cov_rcc_cl^TUMTP_RCC *
+      cov_hrpc_cl^TUMTP_HRPC *
+      cov_mtc_cl^TUMTP_MTC *
+      cov_glio_cl^TUMTP_GLIO *
+      cov_oth_cl^TUMTP_OTHER
+    vc_tumtp <- cov_hcc_vc^TUMTP_HCC *
+      cov_rcc_vc^TUMTP_RCC *
+      cov_hrpc_vc^TUMTP_HRPC *
+      cov_mtc_vc^TUMTP_MTC *
+      cov_glio_vc^TUMTP_GLIO *
+      cov_oth_vc^TUMTP_OTHER
 
-    ka_form <- e_form_capsule_ka^FORM_CAPSULE
-    f_form <- e_form_capsule_f^FORM_CAPSULE
+    ka_form <- cov_form_capsule_ka^FORM_CAPSULE
+    f_form <- cov_form_capsule_f^FORM_CAPSULE
 
     # ---- Individual PK parameters ----
     ka <- exp(lka + etalka) *
-      (DOSE / ref_dose)^e_dose_ka *
+      (DOSE / ref_dose)^cov_dose_ka *
       ka_form
     cl <- exp(lcl + etalcl) *
-      (AGE / ref_age)^e_age_cl *
-      (WT / ref_wt)^e_wt_cl *
+      (AGE / ref_age)^cov_age_cl *
+      (WT / ref_wt)^cov_wt_cl *
       cl_sex * cl_race * cl_tumtp
     vc <- exp(lvc + etalvc) *
-      (AGE / ref_age)^e_age_vc *
-      (WT / ref_wt)^e_wt_vc *
+      (AGE / ref_age)^cov_age_vc *
+      (WT / ref_wt)^cov_wt_vc *
       vc_sex * vc_race * vc_tumtp
     q <- exp(lq)
     vp <- exp(lvp)

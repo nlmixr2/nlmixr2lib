@@ -54,7 +54,7 @@ notes: 'Reference: used in piecewise-linear, power, or exponential effect forms 
   / breakpoint value (Kloft 2006, Netterberg 2017, Ozawa 2007); and (b) a *structural*
   binding-capacity input with no reference value, where AAG multiplies a molar scale
   factor to give Bmax inside a saturable-binding equation (Said 2025). Papers of type
-  (b) should record no reference value and no `e_aag_*` coefficient. The Kloft 2006
+  (b) should record no reference value and no `cov_aag_*` coefficient. The Kloft 2006
   piecewise-linear breakpoint at 1.34 g/L corresponds to the population median in
   their pooled cancer cohort; the Ozawa 2007 normalisation reference 0.94 g/L is the
   cohort median used inside that paper''s NONMEM control stream. Future papers may

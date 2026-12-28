@@ -177,13 +177,13 @@ Zhao_2026_infliximab <- function() {
     lq  <- fixed(log(0.0697)); label("Inter-compartmental clearance for a 65 kg subject (L/day)")      # Table 2 final model: Q = 0.0697 L/day/65 kg (FIX), also Table 3 refined-model column
 
     # Allometric exponents, fixed a priori rather than estimated.
-    e_wt_cl_q   <- fixed(0.75); label("Allometric body-weight exponent on CL and Q (unitless)")        # Eq. 3 and Eq. 4 carry (body weight/65 kg)^0.75 for clearance; Results 3.3 'The allometric exponent was fixed at 0.75 for all CL terms'
-    e_wt_vc_vp  <- fixed(1);    label("Allometric body-weight exponent on V1 and V2 (unitless)")       # Eq. 3 and Eq. 4 text: 'if the parameter is volume of distribution, the exponential for body weight/65 kg is 1'; Results 3.3 'and 1 for all volume of distribution terms a priori'
+    cov_wt_cl_q   <- fixed(0.75); label("Allometric body-weight exponent on CL and Q (unitless)")        # Eq. 3 and Eq. 4 carry (body weight/65 kg)^0.75 for clearance; Results 3.3 'The allometric exponent was fixed at 0.75 for all CL terms'
+    cov_wt_vc_vp  <- fixed(1);    label("Allometric body-weight exponent on V1 and V2 (unitless)")       # Eq. 3 and Eq. 4 text: 'if the parameter is volume of distribution, the exponential for body weight/65 kg is 1'; Results 3.3 'and 1 for all volume of distribution terms a priori'
 
     # Covariate effects on clearance, both power exponents on a
     # median-normalised covariate (Eq. 3).
-    e_alb_cl <- -0.758; label("Power exponent for serum albumin on CL (unitless)")                     # Table 2 final model: 'ALB on CL' = -0.758 (RSE 32%); bootstrap median -0.754, 95% CI -1.270 to -0.246
-    e_crp_cl <- 0.0545; label("Power exponent for C-reactive protein on CL (unitless)")                # Table 2 final model: 'CRP on CL' = 0.0545 (RSE 36%); bootstrap median 0.0541, 95% CI 0.016-0.093
+    cov_alb_cl <- -0.758; label("Power exponent for serum albumin on CL (unitless)")                     # Table 2 final model: 'ALB on CL' = -0.758 (RSE 32%); bootstrap median -0.754, 95% CI -1.270 to -0.246
+    cov_crp_cl <- 0.0545; label("Power exponent for C-reactive protein on CL (unitless)")                # Table 2 final model: 'CRP on CL' = 0.0545 (RSE 36%); bootstrap median 0.0541, 95% CI 0.016-0.093
 
     # Inter-individual variability on clearance only. Table 2 reports it as
     # 41.1% CV, converted to a log-normal variance by omega^2 = log(1 + CV^2)
@@ -210,10 +210,10 @@ Zhao_2026_infliximab <- function() {
     #    centring constants are the Table 1 cohort medians named in
     #    Results 3.3 (40.5 g/L and 3 mg/L); the 65 kg weight reference is the
     #    normalising constant in Eq. 3 and Eq. 4 themselves.
-    cl <- exp(lcl + etalcl) * (ALB / 40.5)^e_alb_cl * (CRP / 3)^e_crp_cl * (WT / 65)^e_wt_cl_q
-    vc <- exp(lvc) * (WT / 65)^e_wt_vc_vp
-    vp <- exp(lvp) * (WT / 65)^e_wt_vc_vp
-    q  <- exp(lq)  * (WT / 65)^e_wt_cl_q
+    cl <- exp(lcl + etalcl) * (ALB / 40.5)^cov_alb_cl * (CRP / 3)^cov_crp_cl * (WT / 65)^cov_wt_cl_q
+    vc <- exp(lvc) * (WT / 65)^cov_wt_vc_vp
+    vp <- exp(lvp) * (WT / 65)^cov_wt_vc_vp
+    q  <- exp(lq)  * (WT / 65)^cov_wt_cl_q
 
     # 2. Micro-constants
     kel <- cl / vc

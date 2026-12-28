@@ -119,14 +119,14 @@ Wu_2025_idecabtageneVicleucel_dose_orr <- function() {
   ini({
     # Wu 2025 Table S12, 'Parameter Estimates of ORR Dose-Response Model'.
     logit_ref <- 1.4139; label("Overall-response logit for the reference subject at zero dose (unitless)") # Table S12 Intercept 1.4139 (SE 1.477)
-    e_dose_idecel_logit <- 9.00e-04; label("Slope of the overall-response logit per 10^6 CAR+ T cells of actual dose (1/(10^6 cells))") # Table S12 'Actual dose (x10^6 cells)' 9.00E-04 (SE 0.003)
-    e_sexm_logit <- 0.3363; label("Shift in the overall-response logit for male vs female sex (unitless)") # Table S12 'Sex (Male vs Female)' 0.3363 (SE 0.402)
-    e_wt_logit <- -0.0244; label("Slope of the overall-response logit per kg of body weight above 75 kg (1/kg)") # Table S12 'Baseline Body Weight (kg)' -0.0244 (SE 0.011)
-    e_form_idecel_b_logit <- -0.0118; label("Shift in the overall-response logit for Formulation B vs A (unitless)") # Table S12 'Product Attributes (Formulation B vs A)' -0.0118 (SE 0.409)
-    e_sbcma_logit <- -0.2853; label("Slope of the overall-response logit per unit log(soluble BCMA / 144.5 ng/mL) (unitless)") # Table S12 'Log(Baseline Soluble BCMA)' -0.2853 (SE 0.176)
-    e_line_4l_logit <- -0.2228; label("Shift in the overall-response logit for 3 vs 2 prior MM regimens (unitless)") # Table S12 'No. of prior MM Regimens (3 vs 2)' -0.2228 (SE 0.427)
-    e_line_5l_logit <- 0.1596; label("Shift in the overall-response logit for 4 vs 2 prior MM regimens (unitless)") # Table S12 'No. of prior MM Regimens (4 vs 2)' 0.1596 (SE 0.466)
-    e_emd_logit <- -1.1973; label("Shift in the overall-response logit for baseline extramedullary plasmacytoma (unitless)") # Table S12 'Baseline Extramedullary Plasmacytoma (Yes vs No)' -1.1973 (SE 0.377)
+    cov_dose_idecel_logit <- 9.00e-04; label("Slope of the overall-response logit per 10^6 CAR+ T cells of actual dose (1/(10^6 cells))") # Table S12 'Actual dose (x10^6 cells)' 9.00E-04 (SE 0.003)
+    cov_sexm_logit <- 0.3363; label("Shift in the overall-response logit for male vs female sex (unitless)") # Table S12 'Sex (Male vs Female)' 0.3363 (SE 0.402)
+    cov_wt_logit <- -0.0244; label("Slope of the overall-response logit per kg of body weight above 75 kg (1/kg)") # Table S12 'Baseline Body Weight (kg)' -0.0244 (SE 0.011)
+    cov_form_idecel_b_logit <- -0.0118; label("Shift in the overall-response logit for Formulation B vs A (unitless)") # Table S12 'Product Attributes (Formulation B vs A)' -0.0118 (SE 0.409)
+    cov_sbcma_logit <- -0.2853; label("Slope of the overall-response logit per unit log(soluble BCMA / 144.5 ng/mL) (unitless)") # Table S12 'Log(Baseline Soluble BCMA)' -0.2853 (SE 0.176)
+    cov_line_4l_logit <- -0.2228; label("Shift in the overall-response logit for 3 vs 2 prior MM regimens (unitless)") # Table S12 'No. of prior MM Regimens (3 vs 2)' -0.2228 (SE 0.427)
+    cov_line_5l_logit <- 0.1596; label("Shift in the overall-response logit for 4 vs 2 prior MM regimens (unitless)") # Table S12 'No. of prior MM Regimens (4 vs 2)' 0.1596 (SE 0.466)
+    cov_emd_logit <- -1.1973; label("Shift in the overall-response logit for baseline extramedullary plasmacytoma (unitless)") # Table S12 'Baseline Extramedullary Plasmacytoma (Yes vs No)' -1.1973 (SE 0.377)
 
     # Bernoulli likelihood in the source: no between-subject variability and
     # no residual error. The tiny fixed additive residual lets rxode2 attach
@@ -136,14 +136,14 @@ Wu_2025_idecabtageneVicleucel_dose_orr <- function() {
 
   model({
     logit_orr_central <- logit_ref +
-      e_dose_idecel_logit * DOSE_IDECEL_MCELLS +
-      e_sexm_logit * (1 - SEXF) +
-      e_wt_logit * (WT - 75) +
-      e_form_idecel_b_logit * FORM_IDECEL_B +
-      e_sbcma_logit * log(SBCMA / 144.5) +
-      e_line_4l_logit * LINE_4L +
-      e_line_5l_logit * LINE_5L +
-      e_emd_logit * DIS_EMD
+      cov_dose_idecel_logit * DOSE_IDECEL_MCELLS +
+      cov_sexm_logit * (1 - SEXF) +
+      cov_wt_logit * (WT - 75) +
+      cov_form_idecel_b_logit * FORM_IDECEL_B +
+      cov_sbcma_logit * log(SBCMA / 144.5) +
+      cov_line_4l_logit * LINE_4L +
+      cov_line_5l_logit * LINE_5L +
+      cov_emd_logit * DIS_EMD
 
     prob_orr_central <- expit(logit_orr_central)
 

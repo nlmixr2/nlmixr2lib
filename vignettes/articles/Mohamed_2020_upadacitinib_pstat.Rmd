@@ -62,7 +62,7 @@ The same information is available programmatically via
 
 | Equation / parameter | Value | Source location |
 |---|---|---|
-| Upadacitinib `lcl` (RA) / `e_dis_healthy_cl` | 36 L/h; log(45/36) | Methods, 'Pharmacokinetic Models': CL/F 45 L/h healthy, 36 L/h RA |
+| Upadacitinib `lcl` (RA) / `cov_dis_healthy_cl` | 36 L/h; log(45/36) | Methods, 'Pharmacokinetic Models': CL/F 45 L/h healthy, 36 L/h RA |
 | Upadacitinib `lvc`, `lvp` | 151.3 L, 66.7 L | Methods: Vss/F 218 L, split in the Klunder 2017 Table 3 ratio 146 : 64.3 |
 | Upadacitinib `lq`, `lka`, `ltlag` | 3.23 L/h, 12.3 1/h, 0.48 h | Not printed; Klunder 2017 Table 3 (Mohamed 2020 ref 28) |
 | Tofacitinib `lcl_tofacitinib`, `lvc_tofacitinib` | 34.9 L/h, 110 L | Methods: one-compartment, CL/F 34.9 L/h, V/F 110 L |
@@ -70,7 +70,7 @@ The same information is available programmatically via
 | pSTAT3 `e0` | 34 AU | Table 2, IL-6: intercept |
 | pSTAT3 `emax` | -34 AU (= -`e0`) | Table 2 'Emax -34 (fixed)'; Results: Emax fixed to the negative intercept |
 | pSTAT3 `lec50` / `lec50_tofacitinib` | 61 / 119 nM | Table 2, IL-6 |
-| pSTAT3 `e_phospho_stat3_il6_base_ec50` | 1.2, reference 32.95 AU | Table 2 and footnote a |
+| pSTAT3 `cov_phospho_stat3_il6_base_ec50` | 1.2, reference 32.95 AU | Table 2 and footnote a |
 | pSTAT3 `etae0`, `addSd_phospho_stat3_il6` | SD 6.5 AU each | Table 2: one SD shared by intercept ISV and residual error |
 | pSTAT3 `propSd_phospho_stat3_il6` | 0.24 | Table 2 |
 | pSTAT5 `e0` | 23 AU | Table 2, IL-7: intercept |

@@ -58,8 +58,8 @@ estimates are the **Integrated model** column of Kim 2018 Table 3.
 | `lvc` (V2/F TAC) | 93 L | Table 3, V2/F (integrated) |
 | `lk23`, `lk32` (TAC distribution) | 0.313, 0.0719 1/h | Table 3, k23 / k32 (integrated) |
 | `ltlag` (TAC lag time) | 0.59 h | Table 3, Lag time (integrated) |
-| `e_cyp3a5_cl` (CYP3A5 on CL/F) | 1.48 | Table 3 + equation (2) |
-| `e_cmpa_cl` (MPA-TAC interaction slope) | 0.0294 mL/ug | Table 3, Interaction + equation (2) |
+| `cov_cyp3a5_cl` (CYP3A5 on CL/F) | 1.48 | Table 3 + equation (2) |
+| `cov_cmpa_cl` (MPA-TAC interaction slope) | 0.0294 mL/ug | Table 3, Interaction + equation (2) |
 | `lka_mpa` (Ka MPA) | 2.29 1/h | Table 3, Ka MPA (integrated) |
 | `lcl_mpa` (CL/F MPA) | 16.3 L/h | Table 3, CL/F MPA (integrated) |
 | `lvc_mpa` (V5/F MPA) | 19.7 L | Table 3, V5/F (integrated) |
@@ -322,7 +322,7 @@ parameters were tuned to match the published values.
   paper's notation rather than the canonical CL/Q/V scheme, so
   `checkModelConventions()` reports naming warnings. These are intentional and
   preserve a direct line-by-line correspondence with Figure 1 and Table 3. The
-  interaction parameter `e_cmpa_cl` is a structural drug-interaction slope
+  interaction parameter `cov_cmpa_cl` is a structural drug-interaction slope
   driven by the model-internal MPA concentration, not a data covariate column.
 
 - **Virtual cohort.** CYP3A5 expresser status was sampled at the published

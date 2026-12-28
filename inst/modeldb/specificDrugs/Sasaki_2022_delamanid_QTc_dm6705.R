@@ -28,7 +28,7 @@ Sasaki_2022_delamanid_QTc_dm6705 <- function() {
       units = "ms",
       type = "continuous",
       reference_category = NULL,
-      notes = "Bazett correction. Baseline is the triplicate-averaged QTcB at the time-matched day -1 timepoint (Sasaki 2022 Methods and Table S1). Enters as e_qtc_bl_e0 * (QTC_BL - 421). The paper defines the centering constant QTc0 as the mean of all baseline QTc values but does not print it; 421 ms is derived from the baseline QTcB-versus-RR regression of Figure S5 (QTcB = 0.03 * RR + 403.167, a least-squares line that passes through the mean point) at the mean RR of about 600 ms implied by the Discussion's baseline heart rate of 'approximately 100 bpm'. With theta2 = 0.0309, a 10-ms error in this constant shifts the prediction by 0.3 ms.",
+      notes = "Bazett correction. Baseline is the triplicate-averaged QTcB at the time-matched day -1 timepoint (Sasaki 2022 Methods and Table S1). Enters as cov_qtc_bl_e0 * (QTC_BL - 421). The paper defines the centering constant QTc0 as the mean of all baseline QTc values but does not print it; 421 ms is derived from the baseline QTcB-versus-RR regression of Figure S5 (QTcB = 0.03 * RR + 403.167, a least-squares line that passes through the mean point) at the mean RR of about 600 ms implied by the Discussion's baseline heart rate of 'approximately 100 bpm'. With theta2 = 0.0309, a 10-ms error in this constant shifts the prediction by 0.3 ms.",
       source_name = "QTc_ij0"
     )
   )
@@ -59,7 +59,7 @@ Sasaki_2022_delamanid_QTc_dm6705 <- function() {
     label("Population mean intercept theta0 on DeltaQTcB (ms)") # Table S5 'Intercept (ms)' = 0.923 (SE 1.61; 90% CI -2.22, 4.07)
     slope <- 0.0613
     label("DM-6705 concentration-DeltaQTcB slope theta1 (ms/(ng/mL))") # Table S5 'Slope (ms/[ng/mL])' = 0.0613 (SE 0.0231; 90% CI 0.016, 0.107)
-    e_qtc_bl_e0 <- 0.0309
+    cov_qtc_bl_e0 <- 0.0309
     label("Effect of centered baseline QTcB on DeltaQTcB (ms/ms)") # Table S5 'Baseline QTcB effect' = 0.0309 (SE 0.0728)
 
     # Random effects are normally distributed and additive (Methods);
@@ -79,7 +79,7 @@ Sasaki_2022_delamanid_QTc_dm6705 <- function() {
     # see covariateData$QTC_BL$notes.
     qtc_bl_ref <- 421
 
-    QTc <- e0_i + slope_i * CP_DM6705_NGML + e_qtc_bl_e0 * (QTC_BL - qtc_bl_ref)
+    QTc <- e0_i + slope_i * CP_DM6705_NGML + cov_qtc_bl_e0 * (QTC_BL - qtc_bl_ref)
 
     QTc ~ add(addSd)
   })

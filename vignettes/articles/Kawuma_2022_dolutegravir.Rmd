@@ -89,11 +89,11 @@ the structure.
 | `lka` | `log(1.61)` | Table 2, `ka (h-1)` = 1.61 (1.04, 2.87); THETA(3), female reference |
 | `lfdepot` | `fixed(log(1))` | Table 2, `Relative bioavailability` = 1 fixed; `$THETA 1 FIX` |
 | `ltlag` | `log(0.185)` | Table 2, `Absorption lag time in NCT01231542 study (h)` = 0.185 (0.00185, 0.406); THETA(7) |
-| `e_fed_tlag` | `log(0.984 / 0.185)` | Table 2, `Absorption lag time in RADIO study (h)` = 0.984 (0.579, 1.44); THETA(11) |
-| `e_wt_cl` | `fixed(0.75)` | Methods, "allometric exponents for clearance and volume parameters were fixed at 0.75 and 1"; Table 2 footnote b |
-| `e_wt_vc` | `fixed(1)` | as above |
-| `e_rifampicin_cl` | `1.44` | Table 2, `Rifampicin coadministration on CL (%)` = +144 (+126, +161); THETA(10) multiplies CL |
-| `e_sexf_ka` | `-0.43` | Table 2, `Male sex on ka (%)` = -43.0 (-23.5, -60.1); THETA(12) multiplies KA when SEX = 1 |
+| `cov_fed_tlag` | `log(0.984 / 0.185)` | Table 2, `Absorption lag time in RADIO study (h)` = 0.984 (0.579, 1.44); THETA(11) |
+| `cov_wt_cl` | `fixed(0.75)` | Methods, "allometric exponents for clearance and volume parameters were fixed at 0.75 and 1"; Table 2 footnote b |
+| `cov_wt_vc` | `fixed(1)` | as above |
+| `cov_rifampicin_cl` | `1.44` | Table 2, `Rifampicin coadministration on CL (%)` = +144 (+126, +161); THETA(10) multiplies CL |
+| `cov_sexf_ka` | `-0.43` | Table 2, `Male sex on ka (%)` = -43.0 (-23.5, -60.1); THETA(12) multiplies KA when SEX = 1 |
 | `etalcl` | `0.063504` | Table 2, CL BSV = 25.2% CV; footnote c, %CV = sqrt(omega^2) x 100, so 0.252^2 |
 | `etaiov_fdepot_1`, `_2` | `0.186624` | Table 2, bioavailability BOV = 43.2% CV; 0.432^2 |
 | `etaiov_tlag_1`, `_2` | `0.209764` | Table 2, lag-time BOV = 45.8% CV; 0.458^2 |

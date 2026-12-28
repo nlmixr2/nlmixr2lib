@@ -224,17 +224,17 @@ Sambol_2015_piperaquine <- function() {
 
     # Unconditional allometric body-weight exponents (Results and Table 1
     # footnote a: clearances scaled by (WT/8.36)^0.75, volumes by (WT/8.36)).
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric body-weight exponent on CL/F, Q2/F, and Q3/F (unitless)")
     # Results and Table 1 footnote a: (WT/8.36)^0.75
 
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric body-weight exponent on Vc/F, V2/F, and V3/F (unitless)")
     # Results: (WT/8.36)^1 on each volume of distribution parameter
 
     # Estimated power exponent of chronological age on CL/F (Equation 1
     # and Table 1: (AGE_months / 12)^0.35).
-    e_age_cl <- 0.35
+    cov_age_cl <- 0.35
     label("Power exponent of chronological age on CL/F (unitless)")
     # Table 1, 'Age effect on CL' = 0.35 (SE 41%, 95% CI 0.06-0.67); Eq 1
 
@@ -280,13 +280,13 @@ Sambol_2015_piperaquine <- function() {
     # 1. Derived covariate and occasion terms
     # Allometric scaling centred on 8.36 kg (approximate median 1-year-old
     # weight in the Ugandan cohort; Results and Table 1 footnote a).
-    allom_cl <- (WT / 8.36)^e_wt_cl
-    allom_v  <- (WT / 8.36)^e_wt_vc
+    allom_cl <- (WT / 8.36)^cov_wt_cl
+    allom_v  <- (WT / 8.36)^cov_wt_vc
 
     # Chronological age in months (canonical AGE is in years), centred at
     # 12 months per Equation 1: (AGE_months / 12)^0.35.
     age_mo <- AGE * 12
-    age_cl <- (age_mo / 12)^e_age_cl
+    age_cl <- (age_mo / 12)^cov_age_cl
 
     # Inter-occasion random effects selected by episode index OCC (1..4).
     # OCC = 0 (or outside 1..4) zeroes all IOV terms.

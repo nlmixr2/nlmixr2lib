@@ -92,11 +92,11 @@ entry. The table below collects them in one place for review.
 |---|---|---|---|
 | QTcF | `e0` | -0.125 ms | Table 2 'Mean intercept' (95% CI -1.98, 1.73) |
 | QTcF | `slope` | 0.00244 ms/(ng/mL) | Table 2 'Tuvusertib plasma concentration slope' (95% CI 0.000708, 0.00417) |
-| QTcF | `e_tad0h_e0` | -1.59 ms | Table 2 'Nominal time after dose (0h)' (95% CI -3.34, 0.167) |
-| QTcF | `e_tad1h_e0` | 1.11 ms | Table 2 'Nominal time after dose (1h)' (95% CI -0.162, 2.38) |
-| QTcF | `e_tad2h_e0` | 2.87 ms | Table 2 'Nominal time after dose (2h)' (95% CI 1.51, 4.23) |
-| QTcF | `e_tad3h_e0` | -0.402 ms | Table 2 'Nominal time after dose (3h)' (95% CI -1.69, 0.884) |
-| QTcF | `e_qtc_bl_e0` | -0.0980 ms/ms | Table 2 'Baseline QTcF' (95% CI -0.176, -0.0196) |
+| QTcF | `cov_tad0h_e0` | -1.59 ms | Table 2 'Nominal time after dose (0h)' (95% CI -3.34, 0.167) |
+| QTcF | `cov_tad1h_e0` | 1.11 ms | Table 2 'Nominal time after dose (1h)' (95% CI -0.162, 2.38) |
+| QTcF | `cov_tad2h_e0` | 2.87 ms | Table 2 'Nominal time after dose (2h)' (95% CI 1.51, 4.23) |
+| QTcF | `cov_tad3h_e0` | -0.402 ms | Table 2 'Nominal time after dose (3h)' (95% CI -1.69, 0.884) |
+| QTcF | `cov_qtc_bl_e0` | -0.0980 ms/ms | Table 2 'Baseline QTcF' (95% CI -0.176, -0.0196) |
 | QTcF | `etae0` SD | 5.41 ms | Table 2 'SD of intercept' |
 | QTcF | `etaslope` SD | 0.0026 ms/(ng/mL) | Table 2 'SD of tuvusertib plasma concentration effect' |
 | QTcF | eta correlation | -0.00273 | Table 2 'Correlation between intercept and ... effect' |
@@ -104,12 +104,12 @@ entry. The table below collects them in one place for review.
 | QTcF | `qtc_bl_ref` | 422 ms | Equation 1 legend (`QTcF0`) + Table 1 mean baseline QTcF |
 | HR | `e0` | 3.00 bpm | Table S1 'Mean intercept' (95% CI 1.49, 4.50) |
 | HR | `slope` | 0.00111 bpm/(ng/mL) | Table S1 'Tuvusertib plasma concentration slope' (95% CI -0.000250, 0.00247) |
-| HR | `e_tad0h_e0` | -1.19 bpm | Table S1 'Nominal time after dose (0 h)' |
-| HR | `e_tad1h_e0` | -5.16 bpm | Table S1 'Nominal time after dose (1 h)' |
-| HR | `e_tad2h_e0` | 0.694 bpm | Table S1 'Nominal time after dose (2 h)' |
-| HR | `e_tad3h_e0` | 2.80 bpm | Table S1 'Nominal time after dose (3 h)' |
-| HR | `e_day8_e0` | 2.84 bpm | Table S1 'Dosing day (Day 8 versus Day 1)' |
-| HR | `e_hr_bl_e0` | -0.0214 bpm/bpm | Table S1 'Baseline HR' (95% CI -0.148, 0.105) |
+| HR | `cov_tad0h_e0` | -1.19 bpm | Table S1 'Nominal time after dose (0 h)' |
+| HR | `cov_tad1h_e0` | -5.16 bpm | Table S1 'Nominal time after dose (1 h)' |
+| HR | `cov_tad2h_e0` | 0.694 bpm | Table S1 'Nominal time after dose (2 h)' |
+| HR | `cov_tad3h_e0` | 2.80 bpm | Table S1 'Nominal time after dose (3 h)' |
+| HR | `cov_day8_e0` | 2.84 bpm | Table S1 'Dosing day (Day 8 versus Day 1)' |
+| HR | `cov_hr_bl_e0` | -0.0214 bpm/bpm | Table S1 'Baseline HR' (95% CI -0.148, 0.105) |
 | HR | `etae0` SD / `etaslope` SD / corr | 4.43 / 0.00173 / 0.400 | Table S1 variance components |
 | HR | `addSd` | 5.40 bpm | Table S1 'SD of residual variability' |
 | HR | `hr_bl_ref` | 70 bpm | NOT published -- rounded standard (see Errata) |

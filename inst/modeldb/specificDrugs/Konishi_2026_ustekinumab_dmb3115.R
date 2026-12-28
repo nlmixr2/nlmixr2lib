@@ -73,8 +73,8 @@ Konishi_2026_ustekinumab_dmb3115 <- function() {
     lvc <- log(15.6); label("Apparent volume of distribution V/F (L)") # Table 3: V/F = 15.6 L (RSE 2.3%)
     lcl <- log(0.0211); label("Apparent clearance CL/F for a 79-kg ADA-negative participant (L/h)") # Table 3: CL/F = 0.0211 L/h (RSE 2.1%)
 
-    e_wt_cl <- 0.399; label("Power exponent of body weight on CL/F, reference 79 kg (unitless)") # Table 3: Weight on CL/F = 0.399 (RSE 11.5%); Results equation (bodyweight/79)^0.399
-    e_ada_cl <- 1.13; label("Multiplicative factor on CL/F for ADA-positive participants (unitless)") # Table 3: ADA on CL/F = 1.13 (RSE 2.0%); Results equation x 1.13 (ADA-positive)
+    cov_wt_cl <- 0.399; label("Power exponent of body weight on CL/F, reference 79 kg (unitless)") # Table 3: Weight on CL/F = 0.399 (RSE 11.5%); Results equation (bodyweight/79)^0.399
+    cov_ada_cl <- 1.13; label("Multiplicative factor on CL/F for ADA-positive participants (unitless)") # Table 3: ADA on CL/F = 1.13 (RSE 2.0%); Results equation x 1.13 (ADA-positive)
 
     # IIV: Table 3 prints CV%; omega^2 = log(CV^2 + 1) for exponential IIV.
     etalka ~ 0.3163 # Table 3: IIV KA 61.0 CV% -> log(0.610^2 + 1)
@@ -90,7 +90,7 @@ Konishi_2026_ustekinumab_dmb3115 <- function() {
   model({
     ka <- exp(lka + etalka)
     vc <- exp(lvc + etalvc)
-    cl <- exp(lcl + etalcl) * (WT / 79)^e_wt_cl * e_ada_cl^ADA_POS
+    cl <- exp(lcl + etalcl) * (WT / 79)^cov_wt_cl * cov_ada_cl^ADA_POS
 
     kel <- cl / vc
 

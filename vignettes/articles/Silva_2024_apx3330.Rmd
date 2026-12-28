@@ -97,10 +97,10 @@ from the **"Combined data"** column of Silva 2024 Table 2.
 | `lvc` | `log(4.05)` L | Table 2, row `V 1/F (mL)` = 4050 mL (RSE 2.51%) |
 | `lq` | `log(0.276)` L/h | Table 2, row `Q/F (mL/h)` = 276 mL/h (RSE 4.02%) |
 | `lvp` | `log(4.78)` L | Table 2, row `V 2/F (mL)` = 4780 mL (RSE 2.00%) |
-| `e_wt_cl` | `0.659` | Table 2, row `beta WT,CL` (RSE 17.6%); applied via Eq. 1 |
-| `e_wt_vc` | `0.839` | Table 2, row `beta WT,V1` (RSE 12.8%); applied via Eq. 1 |
-| `e_cancer_cl` | `0.409` | Table 2, row `beta SubjectSource,CL` (RSE 13.0%); applied via Eq. 2 |
-| `e_fed_tlag` | `0.815` | Table 2, row `beta Food,tlag` (RSE 13.5%); applied via Eq. 2 |
+| `cov_wt_cl` | `0.659` | Table 2, row `beta WT,CL` (RSE 17.6%); applied via Eq. 1 |
+| `cov_wt_vc` | `0.839` | Table 2, row `beta WT,V1` (RSE 12.8%); applied via Eq. 1 |
+| `cov_cancer_cl` | `0.409` | Table 2, row `beta SubjectSource,CL` (RSE 13.0%); applied via Eq. 2 |
+| `cov_fed_tlag` | `0.815` | Table 2, row `beta Food,tlag` (RSE 13.5%); applied via Eq. 2 |
 | `etalcl` | `0.142^2 = 0.020164` | Table 2, `omega CL/F` = 0.142 (RSE 9.67%), an SD |
 | `etalvc` | `0.141^2 = 0.019881` | Table 2, `omega V 1/F` = 0.141 (RSE 12.2%), an SD |
 | `cov(etalcl, etalvc)` | `0.349 * 0.142 * 0.141 = 0.0069877` | Table 2, `Correlations`, `CL/F ~ V 1/F` = 0.349 (RSE 37.0%) |
@@ -507,7 +507,7 @@ affected `ka` during forward inclusion but "did not meet the inclusion criteria
 on backward elimination, and hence is not included as a covariate effect in the
 final model", so the final popPK model has no mechanism for a larger delay. The
 authors turned to the GastroPlus ACAT model to explain the observed shift, and
-that model predicted Tmax moving from 2 h to 5.5 h. Do not tune `e_fed_tlag` to
+that model predicted Tmax moving from 2 h to 5.5 h. Do not tune `cov_fed_tlag` to
 close this gap -- the gap is a faithful property of the published popPK model.
 
 *The four starred fasted arms (10, 60, 120 and 600 mg) are an artefact of
@@ -628,7 +628,7 @@ Cmax values sit modestly above the IPRED predictions in eight of the ten arms.
   fed-state Tmax shift is 0.50 h under the exponential reading and 0.33 h under
   the linear one, against a 4 h observed shift, so both readings miss it), the
   equation is used. A user who wants the literal-percentage reading can set
-  `e_cancer_cl <- log(1.409)` and `e_fed_tlag <- log(1.815)`.
+  `cov_cancer_cl <- log(1.409)` and `cov_fed_tlag <- log(1.815)`.
 
 * **Body weight is treated as time-fixed.** Weights were measured on three to
   eight occasions in the oncology cohort, but the paper states there was "no

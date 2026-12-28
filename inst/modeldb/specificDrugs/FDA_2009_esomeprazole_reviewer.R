@@ -98,9 +98,9 @@ FDA_2009_esomeprazole_reviewer <- function() {
     label("Apparent oral clearance CL/F for a 10-kg child with a mature maturation factor (L/h)") # Table 4 'CL (L/h/10 kg)' Reviewer's Model = 6.1
     lvc <- log(5.4)
     label("Apparent volume of distribution V/F for a 10-kg child (L)") # Table 4 'Vd (L/10 kg)' Reviewer's Model = 5.4
-    e_wt_cl <- 0.41
+    cov_wt_cl <- 0.41
     label("Power exponent of body weight on CL/F (unitless)") # Table 4 'Power coefficient of weight on CL' Reviewer's Model = 0.41
-    e_wt_vc <- 0.58
+    cov_wt_vc <- 0.58
     label("Power exponent of body weight on V/F (unitless)") # Table 4 'Power coefficient of weight on Vd' Reviewer's Model = 0.58
     lmat <- log(1.11)
     label("Mean absorption time MAT = 1/ka (h)") # Table 4 'MAT (h)' Reviewer's Model = 1.11
@@ -127,8 +127,8 @@ FDA_2009_esomeprazole_reviewer <- function() {
     age50_cl <- exp(lage50_cl)
     fmat_cl <- AGE / (AGE + age50_cl)
 
-    cl <- exp(lcl + etalcl) * (WT / 10)^e_wt_cl * fmat_cl
-    vc <- exp(lvc) * (WT / 10)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 10)^cov_wt_cl * fmat_cl
+    vc <- exp(lvc) * (WT / 10)^cov_wt_vc
     ka <- 1 / exp(lmat)
     tlag <- exp(ltlag)
     kel <- cl / vc

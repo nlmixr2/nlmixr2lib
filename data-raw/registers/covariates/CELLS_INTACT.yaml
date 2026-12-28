@@ -24,7 +24,7 @@ notes: General scope because the intact-versus-lysed contrast is a standard desi
   in Gram-negative target-site-penetration work and is not specific to beta-lactams
   or to PBPs; a new model using the same design should reuse this name rather than
   register a sibling. Because the flag changes model structure rather than scaling
-  a parameter, it has no associated `e_<cov>_<param>` covariate-effect coefficient.
+  a parameter, it has no associated `cov_<cov>_<param>` covariate-effect coefficient.
 gloss: canonical for the intact-versus-lysed cell-preparation flag in an in-vitro
   target-binding assay
 section: Drug exposure metrics

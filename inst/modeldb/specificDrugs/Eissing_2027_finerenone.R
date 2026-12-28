@@ -114,13 +114,13 @@ Eissing_2027_finerenone <- function() {
     ltlag <- fixed(log(0.150)); label("Absorption lag time (h)") # Table S1 'Absorption lagtime (h)' = 0.150; $THETA TH7 = 0.149916
     lfdepot <- fixed(log(1)); label("Relative bioavailability anchor (fraction)") # Table S1 'Relative bioavailability (fixed)' = 1.00; $THETA TH8 FIX. Vp/F:Vc/F ratio fixed to 1 ($THETA TH6 FIX); encoded as vp <- vc inline.
 
-    e_wt_vc <- 0.745; label("Power exponent of body weight on Vc/F (unitless)") # Table S1 'effect of WGHT0 on V/F' = 0.745; $THETA TH9
-    e_crcl_cl <- 0.150; label("Power exponent of eGFR-EPI on CL/F and inverse on F1 (unitless)") # Table S1 'Effect of EGFREPI on CL/F and F1' = 0.150; $THETA TH10
-    e_alt_cl <- -0.0254; label("Power exponent of alanine aminotransferase on CL/F only (unitless)") # Table S1 'Effect of ALT0 on CL/F and F1' = -0.0254; $THETA TH11 (code CV3 multiplies CL only; F1 divides by the eGFR/WT/race factors, not ALT/BILI)
-    e_bili_cl <- -0.0479; label("Power exponent of total bilirubin on CL/F only (unitless)") # Table S1 'Effect of BILI0 on CL/F and F1' = -0.0479; $THETA TH12
-    e_wt_cl <- 0.175; label("Power exponent of body weight on CL/F and inverse on F1 (unitless)") # Table S1 'Effect of WGHT0 on CL/F and F1' = 0.175; $THETA TH15
-    e_nyha_vc <- 1.06; label("Multiplicative factor on Vc/F for NYHA class III/IV (unitless)") # Table S1 'Effect of NYHA (CLASS III or IV) on V/F' = 1.06; $THETA TH13 (code ENYHA = TH13^SNYHA1)
-    e_amind_cl <- 0.857; label("Multiplicative factor on CL/F for American Indian or Alaska Native (unitless)") # Table S1 'Effect of race ... American indian and Alaska native' = 0.857; $THETA TH14 (code ERACEASIA1 = TH14^SRACEASIA11)
+    cov_wt_vc <- 0.745; label("Power exponent of body weight on Vc/F (unitless)") # Table S1 'effect of WGHT0 on V/F' = 0.745; $THETA TH9
+    cov_crcl_cl <- 0.150; label("Power exponent of eGFR-EPI on CL/F and inverse on F1 (unitless)") # Table S1 'Effect of EGFREPI on CL/F and F1' = 0.150; $THETA TH10
+    cov_alt_cl <- -0.0254; label("Power exponent of alanine aminotransferase on CL/F only (unitless)") # Table S1 'Effect of ALT0 on CL/F and F1' = -0.0254; $THETA TH11 (code CV3 multiplies CL only; F1 divides by the eGFR/WT/race factors, not ALT/BILI)
+    cov_bili_cl <- -0.0479; label("Power exponent of total bilirubin on CL/F only (unitless)") # Table S1 'Effect of BILI0 on CL/F and F1' = -0.0479; $THETA TH12
+    cov_wt_cl <- 0.175; label("Power exponent of body weight on CL/F and inverse on F1 (unitless)") # Table S1 'Effect of WGHT0 on CL/F and F1' = 0.175; $THETA TH15
+    cov_nyha_vc <- 1.06; label("Multiplicative factor on Vc/F for NYHA class III/IV (unitless)") # Table S1 'Effect of NYHA (CLASS III or IV) on V/F' = 1.06; $THETA TH13 (code ENYHA = TH13^SNYHA1)
+    cov_amind_cl <- 0.857; label("Multiplicative factor on CL/F for American Indian or Alaska Native (unitless)") # Table S1 'Effect of race ... American indian and Alaska native' = 0.857; $THETA TH14 (code ERACEASIA1 = TH14^SRACEASIA11)
 
     # IIV: separate diagonal omegas on CL/F and on Vc/F (Vp/F shares the Vc/F
     # eta via vp <- vc). $OMEGA is NOT a block in this model.
@@ -139,21 +139,21 @@ Eissing_2027_finerenone <- function() {
 
     # eGFR is time-varying; a record with a non-positive eGFR takes factor 1
     # (NONMEM code: CV2 = 1 unless EGFREPI >= 0).
-    cov_crcl <- (CRCL / ref_crcl)^e_crcl_cl
+    cov_crcl <- (CRCL / ref_crcl)^cov_crcl_cl
     if (CRCL <= 0) cov_crcl <- 1
 
     # Factor shared by CL/F (multiplies) and F1 (divides): eGFR, body weight,
     # and American Indian/Alaska Native race.
     covfac_cl_f <- cov_crcl *
-      (WT / ref_wt)^e_wt_cl *
-      e_amind_cl^RACE_AMIND
+      (WT / ref_wt)^cov_wt_cl *
+      cov_amind_cl^RACE_AMIND
 
     # Factor on CL/F only (does not enter F1): ALT and total bilirubin.
-    covfac_cl_only <- (ALT / ref_alt)^e_alt_cl *
-      (TBILI / ref_bili)^e_bili_cl
+    covfac_cl_only <- (ALT / ref_alt)^cov_alt_cl *
+      (TBILI / ref_bili)^cov_bili_cl
 
     cl <- exp(lcl + etalcl) * covfac_cl_f * covfac_cl_only
-    vc <- exp(lvc + etalvc) * (WT / ref_wt)^e_wt_vc * e_nyha_vc^DIS_CHF_NYHA3
+    vc <- exp(lvc + etalvc) * (WT / ref_wt)^cov_wt_vc * cov_nyha_vc^DIS_CHF_NYHA3
     vp <- vc # $THETA TH6 = 1 FIX: V3 = TH6 * V2
     q <- exp(lq)
     ka <- exp(lka)

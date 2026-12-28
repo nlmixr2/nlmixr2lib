@@ -115,7 +115,7 @@ Niloy_2026b_MTMSATrp_mouse <- function() {
     # ------------------------------------------------------------
     lcl <- fixed(log(39.18)); label("Apparent clearance at the 3 mg/kg reference dose, taken from the Niloy 2026 PK model (mL/h/kg)") # Niloy 2026 Res Sq Table 1: CL = 39.18
     lvc <- fixed(log(53.06)); label("Volume of distribution, taken from the Niloy 2026 PK model (mL/kg)") # Niloy 2026 Res Sq Table 1: V = 53.06
-    e_cohdose_cl <- fixed(-0.30); label("Dose (mg/kg) power exponent on clearance, taken from the Niloy 2026 PK model (unitless)") # Niloy 2026 Res Sq Table 1: beta = -0.30
+    cov_cohdose_cl <- fixed(-0.30); label("Dose (mg/kg) power exponent on clearance, taken from the Niloy 2026 PK model (unitless)") # Niloy 2026 Res Sq Table 1: beta = -0.30
 
     # ------------------------------------------------------------
     # Simeoni TGI model -- Table 1 (estimates in 1/h, mm^3/h, mL/ng/h)
@@ -130,9 +130,9 @@ Niloy_2026b_MTMSATrp_mouse <- function() {
     # ------------------------------------------------------------
     llambda <- log(703.17); label("Typical log-logistic scale Te,pop (median event time at median covariates and zero exposure) (h)") # Table 2: Te = 703.17 (RSE 4.72)
     lgamma <- fixed(log(4)); label("Log-logistic shape s (unitless)") # Table 2: s = 4, not estimated; Table S6 note: s not identifiable
-    e_tumorExpGrowth_lambda <- -0.75; label("Coefficient of median-normalized lambda0 on the TTE scale (unitless)") # Table 2: beta_lambda0 = -0.75 (RSE 8.3)
-    e_tumorLinGrowth_lambda <- -0.46; label("Coefficient of median-normalized lambda1 on the TTE scale (unitless)") # Table 2: beta_lambda1 = -0.46 (RSE 17.9)
-    e_cav_lambda <- 0.63; label("Coefficient of median-normalized regimen average concentration on the TTE scale (unitless)") # Table 2: beta_Cavg = 0.63 (RSE 10.4)
+    cov_tumorExpGrowth_lambda <- -0.75; label("Coefficient of median-normalized lambda0 on the TTE scale (unitless)") # Table 2: beta_lambda0 = -0.75 (RSE 8.3)
+    cov_tumorLinGrowth_lambda <- -0.46; label("Coefficient of median-normalized lambda1 on the TTE scale (unitless)") # Table 2: beta_lambda1 = -0.46 (RSE 17.9)
+    cov_cav_lambda <- 0.63; label("Coefficient of median-normalized regimen average concentration on the TTE scale (unitless)") # Table 2: beta_Cavg = 0.63 (RSE 10.4)
 
     # ------------------------------------------------------------
     # IIV. Table 1 and Table 2 report omega (SD of the log-normal
@@ -159,7 +159,7 @@ Niloy_2026b_MTMSATrp_mouse <- function() {
     # ------------------------------------------------------------
     cohdose_cl <- COHDOSE
     if (COHDOSE <= 0) cohdose_cl <- 3
-    cl <- exp(lcl) * (cohdose_cl / 3)^e_cohdose_cl
+    cl <- exp(lcl) * (cohdose_cl / 3)^cov_cohdose_cl
     vc <- exp(lvc)
     kel <- cl / vc
 
@@ -196,9 +196,9 @@ Niloy_2026b_MTMSATrp_mouse <- function() {
     med_cav <- 393.7
 
     lambda <- exp(llambda + etallambda) *
-      exp(e_tumorExpGrowth_lambda * (tumorExpGrowth / med_tumorExpGrowth - 1)) *
-      exp(e_tumorLinGrowth_lambda * (tumorLinGrowth / med_tumorLinGrowth - 1)) *
-      exp(e_cav_lambda * CAV / med_cav)
+      exp(cov_tumorExpGrowth_lambda * (tumorExpGrowth / med_tumorExpGrowth - 1)) *
+      exp(cov_tumorLinGrowth_lambda * (tumorLinGrowth / med_tumorLinGrowth - 1)) *
+      exp(cov_cav_lambda * CAV / med_cav)
     gamma <- exp(lgamma)
 
     # Closed-form log-logistic survival; shape 4 > 1 so the hazard is 0 at t = 0

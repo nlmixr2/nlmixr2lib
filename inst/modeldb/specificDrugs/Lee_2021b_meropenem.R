@@ -218,8 +218,8 @@ Lee_2021b_meropenem <- function() {
 
     # ---- Covariate effects (Lee 2021 Table 2 structural-model rows) ----
     # CL = theta1 * (1 + theta2 * (CG - 49.7)); VC = theta3 * (1 + theta4 * (LPM - 3.7)).
-    e_crcl_cl <- 0.0104; label("Linear slope of Cockcroft-Gault CLCR on CL (1/(mL/min))") # Table 2 theta2 = 0.0104 (RSE 30.3%; bootstrap 0.0107, 95% CI 0.00582-0.0182)
-    e_qecmo_vc <- 0.337; label("Linear slope of ECMO blood flow on VC (1/(L/min))") # Table 2 theta4 = 0.337 (RSE 7.10%; bootstrap 0.334, 95% CI 0.224-0.383)
+    cov_crcl_cl <- 0.0104; label("Linear slope of Cockcroft-Gault CLCR on CL (1/(mL/min))") # Table 2 theta2 = 0.0104 (RSE 30.3%; bootstrap 0.0107, 95% CI 0.00582-0.0182)
+    cov_qecmo_vc <- 0.337; label("Linear slope of ECMO blood flow on VC (1/(L/min))") # Table 2 theta4 = 0.337 (RSE 7.10%; bootstrap 0.334, 95% CI 0.224-0.383)
 
     # ---- Plasma protein binding ----
     # Methods, PD Target Attainment: 'The f was fixed at 0.98 (Ulldemolins et
@@ -247,8 +247,8 @@ Lee_2021b_meropenem <- function() {
   model({
     # 1. Individual PK parameters. Cockcroft-Gault CLCR acts linearly on CL and
     #    ECMO blood flow acts linearly on VC.
-    cl <- exp(lcl + etalcl) * (1 + e_crcl_cl * (CRCL - 49.7))
-    vc <- exp(lvc + etalvc) * (1 + e_qecmo_vc * (Q_ECMO - 3.7))
+    cl <- exp(lcl + etalcl) * (1 + cov_crcl_cl * (CRCL - 49.7))
+    vc <- exp(lvc + etalvc) * (1 + cov_qecmo_vc * (Q_ECMO - 3.7))
     q <- exp(lq)
     vp <- exp(lvp + etalvp)
 

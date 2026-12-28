@@ -142,8 +142,8 @@ Smit_2019_ivermectin <- function() {
     lcfcap <- log(1.33); label("Capillary-to-venous plasma ivermectin concentration ratio (unitless)") # Table 1 'Capillary/venous ratio' simultaneous PK/PD median = 1.33 (p5-p95: 0.98-1.63)
 
     # Allometric exponents (Supplement 2 Text S2, Eqs. S12-S13; Table 1)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Table 1 and Eq. S12: (WT/60)^0.75
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vc/F (unitless)") # Table 1 and Eq. S13: (WT/60)^1
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Table 1 and Eq. S12: (WT/60)^0.75
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vc/F (unitless)") # Table 1 and Eq. S13: (WT/60)^1
 
     # Structural PD parameters: simultaneous direct-effect Emax model of
     # mosquito mortality incidence density rate (deaths per 100 mosquito-days
@@ -182,8 +182,8 @@ Smit_2019_ivermectin <- function() {
   model({
     # 1. Individual PK parameters (Eqs. S12-S13; Q1/F and Vp1/F weight-independent)
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 60)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 60)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 60)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 60)^cov_wt_vc
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)
     cfcap <- exp(lcfcap + etalcfcap)

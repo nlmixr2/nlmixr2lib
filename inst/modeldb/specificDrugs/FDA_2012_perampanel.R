@@ -55,7 +55,7 @@ FDA_2012_perampanel <- function() {
         "Time-fixed at baseline. Cohort median 17.1 kg (range 1.6-98.1 kg;",
         "5th-95th percentiles 7.93-40.72 kg; Table 3 and Appendix 1).",
         "Enters the additive relative bracket on CL/F literally as",
-        "e_fm_cl * (FM / 17.1) (NOT (FM - 17.1)/17.1): at FM = 17.1 kg,",
+        "cov_fm_cl * (FM / 17.1) (NOT (FM - 17.1)/17.1): at FM = 17.1 kg,",
         "Dose = 8 mg, Visit 8, male, no inducing AEDs, this yields",
         "0.770 * (1 - 0.138 + 0.0220*6 - 0.0231*2) = 0.7298 L/h, matching",
         "the reported 0.730 L/h and all 26 cells of Appendix 1 (pp. 84-85)."
@@ -70,7 +70,7 @@ FDA_2012_perampanel <- function() {
       notes = paste(
         "Once-daily bedtime dose (studied maintenance levels: 2, 4, 8, and",
         "12 mg/day). Enters the additive relative bracket on CL/F as",
-        "e_dose_perampanel_mgd_cl * (DOSE_PERAMPANEL_MGD - 2), centred at",
+        "cov_dose_perampanel_mgd_cl * (DOSE_PERAMPANEL_MGD - 2), centred at",
         "the minimum daily dose of 2 mg/day (Section 4.2 p. 67)."
       ),
       source_name = "DOS"
@@ -83,7 +83,7 @@ FDA_2012_perampanel <- function() {
       notes = paste(
         "Section 4.2 p. 67 writes -0.162 * (SEX - 1) with SEX = 1 for male",
         "and 2 for female (while p. 65 prose states 0 = male, 1 = female);",
-        "both reduce identically to e_sexf_cl * SEXF with SEXF = 0 (male)",
+        "both reduce identically to cov_sexf_cl * SEXF with SEXF = 0 (male)",
         "or 1 (female) and no sign change."
       ),
       source_name = "SEX"
@@ -136,7 +136,7 @@ FDA_2012_perampanel <- function() {
       notes = paste(
         "91 patients in the Phase 3 PK dataset received phenytoin (Section",
         "2.4 p. 39). Enters the CL/F relative bracket linearly as",
-        "e_cp_phenytoin_ngml_cl * (CP_PHENYTOIN_NGML / 16204), where",
+        "cov_cp_phenytoin_ngml_cl * (CP_PHENYTOIN_NGML / 16204), where",
         "16204 ng/mL is the reference concentration printed in Table 4 and",
         "Appendix 1 p. 85 (increasing CL/F ~1.99-fold in males and",
         "~2.20-fold in females at 16204 ng/mL). Set to 0 when phenytoin",
@@ -271,14 +271,14 @@ FDA_2012_perampanel <- function() {
     # Covariate effects on basal CL/F (additive inside 1 + COV1 + COV2).
     # Equation on Section 4.2 p. 67 (PDF p. 59) and Table 4 (PDF p. 60).
     # ------------------------------------------------------------------
-    e_fm_cl <- -0.138; label("Fractional change in basal CL/F per unit of FM/17.1 kg (unitless)")                                  # Table 4 theta4 'Effect of FBM (centred to 17.1 kg)' = -0.138 (SEE 0.0314, 23%, 95% CI [-0.2; -0.076])
-    e_dose_perampanel_mgd_cl <- 0.0220; label("Fractional change in basal CL/F per mg/day of perampanel dose above 2 mg/day (day/mg)") # Table 4 theta5 'Effect of perampanel dose' = 0.0220 (SEE 0.00696, 32%, 95% CI [0.008; 0.036])
-    e_sexf_cl <- -0.162; label("Fractional change in basal CL/F for females relative to males (unitless)")                         # Table 4 theta6 'Effect of sex' = -0.162 (SEE 0.0438, 27%, 95% CI [-0.248; -0.076])
-    e_occ_cl <- -0.0231; label("Fractional change in basal CL/F per maintenance visit after Visit 6 (unitless)")                   # Table 4 theta7 'Effect of visit relative to Visit 6' = -0.0231 (SEE 0.00771, 33%, 95% CI [-0.038; -0.008])
-    e_conmed_cbz_cl <- 1.67; label("Fractional change in basal CL/F with concomitant carbamazepine (unitless)")                    # Table 4 theta8 'Effect of carbamazepine co-administration' = 1.67 (SEE 0.137, 8%, 95% CI [1.401; 1.939])
-    e_conmed_oxc_cl <- 0.841; label("Fractional change in basal CL/F with concomitant oxcarbazepine (unitless)")                   # Table 4 theta9 'Effect of oxcarbazepine co-administration' = 0.841 (SEE 0.0942, 11%, 95% CI [0.656; 1.026])
-    e_cp_phenytoin_ngml_cl <- 0.942; label("Fractional change in basal CL/F per unit of phenytoin concentration divided by 16204 ng/mL (unitless)") # Table 4 theta10 'Effect of phenytoin co-administration by concentration (centralized to 16204)' = 0.942 (SEE 0.137, 15%, 95% CI [0.673; 1.211])
-    e_conmed_tpm_cl <- 0.228; label("Fractional change in basal CL/F with concomitant topiramate (unitless)")                      # Table 4 theta11 'Effect of topiramate co-administration' = 0.228 (SEE 0.0565, 25%, 95% CI [0.117; 0.339])
+    cov_fm_cl <- -0.138; label("Fractional change in basal CL/F per unit of FM/17.1 kg (unitless)")                                  # Table 4 theta4 'Effect of FBM (centred to 17.1 kg)' = -0.138 (SEE 0.0314, 23%, 95% CI [-0.2; -0.076])
+    cov_dose_perampanel_mgd_cl <- 0.0220; label("Fractional change in basal CL/F per mg/day of perampanel dose above 2 mg/day (day/mg)") # Table 4 theta5 'Effect of perampanel dose' = 0.0220 (SEE 0.00696, 32%, 95% CI [0.008; 0.036])
+    cov_sexf_cl <- -0.162; label("Fractional change in basal CL/F for females relative to males (unitless)")                         # Table 4 theta6 'Effect of sex' = -0.162 (SEE 0.0438, 27%, 95% CI [-0.248; -0.076])
+    cov_occ_cl <- -0.0231; label("Fractional change in basal CL/F per maintenance visit after Visit 6 (unitless)")                   # Table 4 theta7 'Effect of visit relative to Visit 6' = -0.0231 (SEE 0.00771, 33%, 95% CI [-0.038; -0.008])
+    cov_conmed_cbz_cl <- 1.67; label("Fractional change in basal CL/F with concomitant carbamazepine (unitless)")                    # Table 4 theta8 'Effect of carbamazepine co-administration' = 1.67 (SEE 0.137, 8%, 95% CI [1.401; 1.939])
+    cov_conmed_oxc_cl <- 0.841; label("Fractional change in basal CL/F with concomitant oxcarbazepine (unitless)")                   # Table 4 theta9 'Effect of oxcarbazepine co-administration' = 0.841 (SEE 0.0942, 11%, 95% CI [0.656; 1.026])
+    cov_cp_phenytoin_ngml_cl <- 0.942; label("Fractional change in basal CL/F per unit of phenytoin concentration divided by 16204 ng/mL (unitless)") # Table 4 theta10 'Effect of phenytoin co-administration by concentration (centralized to 16204)' = 0.942 (SEE 0.137, 15%, 95% CI [0.673; 1.211])
+    cov_conmed_tpm_cl <- 0.228; label("Fractional change in basal CL/F with concomitant topiramate (unitless)")                      # Table 4 theta11 'Effect of topiramate co-administration' = 0.228 (SEE 0.0565, 25%, 95% CI [0.117; 0.339])
 
     # ------------------------------------------------------------------
     # Inter-individual and inter-occasion variability on CL/F.
@@ -308,14 +308,14 @@ FDA_2012_perampanel <- function() {
     iov_cl <- oc1 * etaiov_cl_1 + oc2 * etaiov_cl_2 + oc3 * etaiov_cl_3
 
     # 2. Additive relative covariate terms on basal CL/F (Section 4.2 p. 67)
-    cov1 <- e_fm_cl * (FM / 17.1) +
-      e_dose_perampanel_mgd_cl * (DOSE_PERAMPANEL_MGD - 2) +
-      e_sexf_cl * SEXF +
-      e_occ_cl * (OCC - 1)
-    cov2 <- e_conmed_cbz_cl * CONMED_CBZ +
-      e_conmed_oxc_cl * CONMED_OXC +
-      e_cp_phenytoin_ngml_cl * (CP_PHENYTOIN_NGML / 16204) +
-      e_conmed_tpm_cl * CONMED_TPM
+    cov1 <- cov_fm_cl * (FM / 17.1) +
+      cov_dose_perampanel_mgd_cl * (DOSE_PERAMPANEL_MGD - 2) +
+      cov_sexf_cl * SEXF +
+      cov_occ_cl * (OCC - 1)
+    cov2 <- cov_conmed_cbz_cl * CONMED_CBZ +
+      cov_conmed_oxc_cl * CONMED_OXC +
+      cov_cp_phenytoin_ngml_cl * (CP_PHENYTOIN_NGML / 16204) +
+      cov_conmed_tpm_cl * CONMED_TPM
 
     # 3. Individual PK parameters
     cl <- exp(lcl) * (1 + cov1 + cov2) * exp(etalcl + iov_cl)

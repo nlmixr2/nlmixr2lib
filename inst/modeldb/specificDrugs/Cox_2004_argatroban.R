@@ -135,7 +135,7 @@ Cox_2004_argatroban <- function() {
     # Linear weight covariate effect on CL (Table II footnote b, p. 985):
     # CL = 22.0 + 0.018 * (weight - 87). Estimated in Model 4 (OFV drop 76 pts;
     # Table I, p. 985); RSE not tabulated.
-    e_wt_cl <- 0.018
+    cov_wt_cl <- 0.018
     label("Linear slope of body weight on clearance (L/h/kg)")                             # Table II footnote b, p. 985: CL = 22.0 + 0.018 * (weight - 87)
 
     # PK inter-individual variability -- exponential model Eq. (1), p. 983:
@@ -183,7 +183,7 @@ Cox_2004_argatroban <- function() {
   model({
     # 1. Individual PK parameters (Eq. 1, p. 983; Table II, p. 985)
     # Linear weight covariate on CL centered at median 87 kg (Table II note b)
-    tvcl <- exp(lcl) + e_wt_cl * (WT - 87)
+    tvcl <- exp(lcl) + cov_wt_cl * (WT - 87)
     cl   <- tvcl * exp(etalcl)
     vc   <- exp(lvc + etalvc)
     vp   <- exp(lvp + etalvp)

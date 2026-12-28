@@ -75,12 +75,12 @@ values are from the Supplementary Material.
 |---|---|---|
 | `lcl` | log(3.96 L/h) | Parameter table, CL (RSE 2.4%) |
 | `lvc` | log(10.8 L) | Parameter table, V (RSE 1.2%) |
-| `e_ffm_cl` | 0.75, fixed | Final structural model, (FFM/12)^0.75 |
-| `e_ffm_vc` | 1, fixed | Final structural model, (FFM/12) |
+| `cov_ffm_cl` | 0.75, fixed | Final structural model, (FFM/12)^0.75 |
+| `cov_ffm_vc` | 1, fixed | Final structural model, (FFM/12) |
 | `cl_pna_famp` | -0.549 | Parameter table, MAT = 0.451; MAT - 1 |
 | `lcl_pna_kdes` | log(1.37 1/year) | Parameter table, HL = 1.37 |
-| `e_conmed_clofarabine_cl` | -0.2 | Parameter table, Eff. conditioning regimen ~ CL |
-| `e_day1_cl` | -0.135 | Parameter table, Eff. treatment day ~ CL |
+| `cov_conmed_clofarabine_cl` | -0.2 | Parameter table, Eff. conditioning regimen ~ CL |
+| `cov_day1_cl` | -0.135 | Parameter table, Eff. treatment day ~ CL |
 | `etalcl`, `etalvc` block | 0.0595, 0.0323, 0.0293 | Variability table, Var. est column |
 | `etaiov_lcl_1` to `_4` | 0.0166 | Variability table, IOV in CL |
 | `etaiov_lvc_1` to `_4` | 0.0178 | Variability table, IOV in V |
@@ -185,8 +185,8 @@ quarter of the cAUC target, the same ratio the paper reports in Table 2.
 cl_typ <- function(ffm, age, clo, day1) {
   exp(p$est[p$name == "lcl"]) *
     (1 + famp * exp(-kdes * age)) *
-    (1 + p$est[p$name == "e_conmed_clofarabine_cl"] * clo) *
-    (1 + p$est[p$name == "e_day1_cl"] * day1) *
+    (1 + p$est[p$name == "cov_conmed_clofarabine_cl"] * clo) *
+    (1 + p$est[p$name == "cov_day1_cl"] * day1) *
     (ffm / 12)^0.75
 }
 
@@ -376,7 +376,7 @@ dose_mipd <- auc1 |>
   left_join(cl_day1, by = "id") |>
   left_join(dose_model_day1, by = "id") |>
   mutate(
-    cl_pred = cl_d1 / (1 + p$est[p$name == "e_day1_cl"]),
+    cl_pred = cl_d1 / (1 + p$est[p$name == "cov_day1_cl"]),
     amt_later = pmax(cauc_target - auc_day1, 0) / 3 * cl_pred
   ) |>
   select(id, amt1, amt_later) |>

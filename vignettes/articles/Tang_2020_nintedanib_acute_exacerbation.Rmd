@@ -69,19 +69,19 @@ str(readModelDb("Tang_2020_nintedanib_exacerbation")()$population)
 | Model | Parameter | Value | Source |
 |-------|-----------|-------|--------|
 | exacerbation | `lhaz_base` | log(0.0300) /year | Table 3 lower block, lambda |
-| exacerbation | `e_age_haz` | 0.0474 /year | Table 3 lower block, theta AGE |
-| exacerbation | `e_fvcpp_haz` | -0.0366 /% | Table 3 lower block, theta B0FVCPP |
-| exacerbation | `e_oxysup_haz` | 1.06 | Table 3 lower block, theta OXYGEN |
-| exacerbation | `e_fvcdecline_haz` | 3.69 /L | Table 3 lower block, theta PFW52 = 0.369 /dL, x 10 |
+| exacerbation | `cov_age_haz` | 0.0474 /year | Table 3 lower block, theta AGE |
+| exacerbation | `cov_fvcpp_haz` | -0.0366 /% | Table 3 lower block, theta B0FVCPP |
+| exacerbation | `cov_oxysup_haz` | 1.06 | Table 3 lower block, theta OXYGEN |
+| exacerbation | `cov_fvcdecline_haz` | 3.69 /L | Table 3 lower block, theta PFW52 = 0.369 /dL, x 10 |
 | exacerbation | centring 67 y, 77.36 %, 0.15 L | | Equation 8; control stream `BASEAGE`, `BASEB0FVCPP`, `BASEPFW52` |
 | exacerbation_baseline | `lhaz_base` | log(0.0458) /year | Table 3 upper block, lambda |
-| exacerbation_baseline | `e_age_haz` | 0.0431 /year | Table 3 upper block, theta AGE |
-| exacerbation_baseline | `e_fvcpp_haz` | -0.0435 /% | Table 3 upper block, theta B0FVCPP |
-| exacerbation_baseline | `e_oxysup_haz` | 0.763 | Table 3 upper block, theta OXYGEN |
+| exacerbation_baseline | `cov_age_haz` | 0.0431 /year | Table 3 upper block, theta AGE |
+| exacerbation_baseline | `cov_fvcpp_haz` | -0.0435 /% | Table 3 upper block, theta B0FVCPP |
+| exacerbation_baseline | `cov_oxysup_haz` | 0.763 | Table 3 upper block, theta OXYGEN |
 | both | `d/dt(cumhaz) <- hazard`, `sur <- exp(-cumhaz)` | | Control stream `$DES DADT(1)=BASE`, `SUR=EXP(-CHZ)` |
 | fvc | `lrbase` | log(2.77) L | Table S1 part 2, baseline FVC alpha |
 | fvc | `slope_placebo`, `slope_dose50mg`, `slope_dose100mg`, `slope_dose150mg` | -0.223, -0.191, -0.114, -0.109 L/year | Table S1 part 2, beta 0 / 50 / 100 / 150 |
-| fvc | `e_ht_rbase`, `e_age_rbase`, `e_sexf_rbase` | 0.0135 /cm, -0.00474 /year, -0.188 | Table S1 part 2, covariate effects on alpha |
+| fvc | `cov_ht_rbase`, `cov_age_rbase`, `cov_sexf_rbase` | 0.0135 /cm, -0.00474 /year, -0.188 | Table S1 part 2, covariate effects on alpha |
 | fvc | `etalrbase`, `etaslope_placebo` | 0.04396, 0.059049 | Table S1 part 2, IIV alpha 21.2 % CV, IIV beta SD 0.243 L/year |
 | fvc | `propSd`, `addSd` | 0.0335, 0.0817 L | Table S1 part 2, residual error |
 | fvcpp | `lrbase` | log(78.1) % | Table S1 part 1, baseline alpha |

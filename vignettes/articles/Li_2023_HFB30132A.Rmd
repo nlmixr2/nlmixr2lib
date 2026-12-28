@@ -75,12 +75,12 @@ Every `ini()` value carries an in-file comment pointing to its source in
 | `lvp` | 1.47 L | Table 5 'V2' |
 | `lq2` | 0.0022 L/h | Table 5 'Q3' |
 | `lvp2` | 33.1 L | Table 5 'V3' |
-| `e_tbili_vc` | 0.30 | Table 5 'V1BILI1' |
-| `e_tbili_q` | -1.18 | Table 5 'Q2BILI1' |
-| `e_wt_vp` | 6.00 | Table 5 'V2WEIGHTBL1' |
-| `e_mono_vp` | -2.20 | Table 5 'V2MONO1' |
-| `e_rbc_q2` | -4.16 | Table 5 'Q3RBC1' |
-| `e_hgb_q2` | 4.30 | Table 5 'Q3HGB1' |
+| `cov_tbili_vc` | 0.30 | Table 5 'V1BILI1' |
+| `cov_tbili_q` | -1.18 | Table 5 'Q2BILI1' |
+| `cov_wt_vp` | 6.00 | Table 5 'V2WEIGHTBL1' |
+| `cov_mono_vp` | -2.20 | Table 5 'V2MONO1' |
+| `cov_rbc_q2` | -4.16 | Table 5 'Q3RBC1' |
+| `cov_hgb_q2` | 4.30 | Table 5 'Q3HGB1' |
 | `etalvc` | 0.0102 (CV 10.10%) | Table 5 'etaV1_IIV' |
 | `etalvp` | 0.0529 (CV 23.00%) | Table 5 'etaV2_IIV' |
 | `etalvp2` | 1.10 (CV 104.88%) | Table 5 'etaV3_IIV' |

@@ -84,9 +84,9 @@ Results section quotes a change relative to them.
 | `ld1` (D1, not fed) | 2.45 h (%SEM 6.11) | Table 2, row `D1 fast/mod fast (h)` |
 | `ld1fed` (D1, fed) | 3.29 h FIX | Table 2, row `D1 fed (h)` |
 | `lfdepot` (F1 reference) | 1 FIX | Table 2, row `F1 mod fast/fed (fixed)` |
-| `e_fasted_strict_fdepot` | 0.666 FIX | Table 2, row `F1 fast` |
-| `e_conmed_cyp3a4_inh_fdepot` | 1.59 FIX | Table 2, row `Effect of CYP3A inhibitors (ratio)`; restated as "a 59% increase in bioavailability" in Discussion para 8 |
-| `e_age_fdepot` | 0.699 FIX | Table 2, row `Effect of age (power)`. **Centering value 65 y is not reported** -- back-solved; see Errata |
+| `cov_fasted_strict_fdepot` | 0.666 FIX | Table 2, row `F1 fast` |
+| `cov_conmed_cyp3a4_inh_fdepot` | 1.59 FIX | Table 2, row `Effect of CYP3A inhibitors (ratio)`; restated as "a 59% increase in bioavailability" in Discussion para 8 |
+| `cov_age_fdepot` | 0.699 FIX | Table 2, row `Effect of age (power)`. **Centering value 65 y is not reported** -- back-solved; see Errata |
 | Both covariate effects held FIX in the final model | n/a | Results 3.1: re-estimation "led to minimization terminated due to rounding errors" |
 | `etalvc` | 133.4 %CV (%SEM 10.41) | Table 2, final `V2/F` BSV column; shrinkage 39% per Table 2 note |
 | `etalq` | 55.02 %CV (%SEM 14.45) | Table 2, final `Q/F` BSV column; shrinkage 65% |

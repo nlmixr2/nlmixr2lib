@@ -133,9 +133,9 @@ Wickramasinghe_2026_ribociclib <- function() {
     lka <- log(0.52); label("First-order absorption rate constant Ka (1/h)") # Table 2 'theta1 (Ka)' Final Model = 0.52 (RSE 19.7%)
     lvc <- log(995.61); label("Apparent volume of distribution of ribociclib Vp/F (L)") # Table 2 'theta2 (Vp/F)' Final Model = 995.61 (RSE 11.0%)
     lcl_nonmet <- log(51.38); label("Apparent ribociclib clearance via pathways other than LEQ803 formation, CLp/Fother, at height 175.26 cm (L/h)") # Table 2 'theta4 (CLp/Fother)' Final Model = 51.38 (RSE 5.85%)
-    e_ht_cl_nonmet <- 2.04; label("Power exponent of height (cm / 175.26) on CLp/Fother (unitless)") # Table 2 'beta1 (Height on CLp/Fother)' = 2.04 (RSE 43.7%)
+    cov_ht_cl_nonmet <- 2.04; label("Power exponent of height (cm / 175.26) on CLp/Fother (unitless)") # Table 2 'beta1 (Height on CLp/Fother)' = 2.04 (RSE 43.7%)
     lcl_met <- log(3.57); label("CYP3A-mediated metabolic clearance of ribociclib to LEQ803, CLpm, at zero 4beta-hydroxycholesterol (L/h)") # Table 2 'theta5 (CLpm)' Final Model = 3.57 (RSE 17.6%)
-    e_hydroxycholesterol_4beta_cl_met <- 11.35; label("Exponential coefficient of 24 h plasma 4beta-hydroxycholesterol on CLpm (L/umol)") # Table 2 'beta2 (4betaOHC_24 h on Clpm)' = 11.35 (RSE 27.7%)
+    cov_hydroxycholesterol_4beta_cl_met <- 11.35; label("Exponential coefficient of 24 h plasma 4beta-hydroxycholesterol on CLpm (L/umol)") # Table 2 'beta2 (4betaOHC_24 h on Clpm)' = 11.35 (RSE 27.7%)
     lvc_leq803 <- log(23.39); label("Volume of distribution of LEQ803 Vm (L)") # Table 2 'theta3 (Vm)' Final Model = 23.39 (RSE 20.2%)
     lcl_leq803 <- log(53.14); label("Systemic clearance of LEQ803 CLm (L/h)") # Table 2 'theta6 (CLm)' Final Model = 53.14 (RSE 15.1%)
 
@@ -159,10 +159,10 @@ Wickramasinghe_2026_ribociclib <- function() {
     ka <- exp(lka + etalka)
     vc <- exp(lvc + etalvc)
     # Table 2 footnote dagger: TV_CLp/Fother = theta4 * (Height / 175.26)^beta1
-    cl_nonmet <- exp(lcl_nonmet + etalcl_nonmet) * (HT / 175.26)^e_ht_cl_nonmet
+    cl_nonmet <- exp(lcl_nonmet + etalcl_nonmet) * (HT / 175.26)^cov_ht_cl_nonmet
     # Table 2 footnote double-dagger: TV_CLpm = theta5 * exp(beta2 * 4betaOHC_24h),
     # uncentred (6.48 L/h at the 0.05248 umol/L median)
-    cl_met <- exp(lcl_met + e_hydroxycholesterol_4beta_cl_met * HYDROXYCHOLESTEROL_4BETA + etalcl_met)
+    cl_met <- exp(lcl_met + cov_hydroxycholesterol_4beta_cl_met * HYDROXYCHOLESTEROL_4BETA + etalcl_met)
     vc_leq803 <- exp(lvc_leq803 + etalvc_leq803)
     cl_leq803 <- exp(lcl_leq803 + etalcl_leq803)
 

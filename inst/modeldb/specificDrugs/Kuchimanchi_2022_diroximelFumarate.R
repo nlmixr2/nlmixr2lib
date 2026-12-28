@@ -290,40 +290,40 @@ Kuchimanchi_2022_diroximelFumarate <- function() {
     lfdepot <- log(0.162); label("MMF bioavailability F1 relative to the HES-scaled volume (fraction)") # Table 2 theta 9 F1 = 0.162
 
     # Continuous covariate effects (power functions)
-    e_wt_vc <- 0.878; label("Power exponent of (WT/78) on Vc (unitless)") # Table 2 theta 10 'WT on Vc' = 0.878
-    e_crcl_cl_hes <- 0.547; label("Power exponent of (eGFR/111.9) on CLHES (unitless)") # Table 2 theta 26 'eGFR on CLHES' = 0.547
-    e_wt_cl <- 0.831; label("Power exponent of (WT/78) on CLMMF (unitless)") # Table 2 theta 27 = 0.831 (row mislabelled 'eGFR on CLHES'; the stream comment and model equation give WT on CLM)
-    e_wt_cl_hes <- 0.335; label("Power exponent of (WT/78) on CLHES (unitless)") # Table 2 theta 28 'WT on CLHES' = 0.335
+    cov_wt_vc <- 0.878; label("Power exponent of (WT/78) on Vc (unitless)") # Table 2 theta 10 'WT on Vc' = 0.878
+    cov_crcl_cl_hes <- 0.547; label("Power exponent of (eGFR/111.9) on CLHES (unitless)") # Table 2 theta 26 'eGFR on CLHES' = 0.547
+    cov_wt_cl <- 0.831; label("Power exponent of (WT/78) on CLMMF (unitless)") # Table 2 theta 27 = 0.831 (row mislabelled 'eGFR on CLHES'; the stream comment and model equation give WT on CLM)
+    cov_wt_cl_hes <- 0.335; label("Power exponent of (WT/78) on CLHES (unitless)") # Table 2 theta 28 'WT on CLHES' = 0.335
 
     # Patient status (PTST = 1 - DIS_HEALTHY): fractional change, (1 + theta * PTST)
-    e_patient_cl <- -0.284; label("Fractional change in CLMMF for patients with MS vs healthy volunteers (unitless)") # Table 2 theta 35 'PTST on CLMMF' = -0.284
-    e_patient_cl_hes <- -0.122; label("Fractional change in CLHES for patients with MS vs healthy volunteers (unitless)") # Table 2 theta 36 'PTST on CLHES' = -0.122
+    cov_patient_cl <- -0.284; label("Fractional change in CLMMF for patients with MS vs healthy volunteers (unitless)") # Table 2 theta 35 'PTST on CLMMF' = -0.284
+    cov_patient_cl_hes <- -0.122; label("Fractional change in CLHES for patients with MS vs healthy volunteers (unitless)") # Table 2 theta 36 'PTST on CLHES' = -0.122
 
     # Meal and dose-time effects on KaMMF: fractional change, (1 + theta * indicator).
     # All except the unknown-meal effect were fixed at the phase I base-model
     # estimates (Table 2 footnote; ESM Table S5).
-    e_dosetime_evening_ka <- fixed(-0.592); label("Fractional change in KaMMF for an evening dose (unitless)") # Table 2 theta 11 'PM dosing on KaMMF' = -0.592 FIXED
-    e_fed_lowfat_ka <- fixed(-0.368); label("Fractional change in KaMMF with a low-fat meal (unitless)") # Table 2 theta 12 'LOW on KaMMF' = -0.368 FIXED
-    e_fed_medfat_ka <- fixed(-0.512); label("Fractional change in KaMMF with a medium-fat meal (unitless)") # Table 2 theta 13 'MED on KaMMF' = -0.512 FIXED
-    e_fed_highfat_ka <- fixed(-0.666); label("Fractional change in KaMMF with a high-fat meal (unitless)") # Table 2 theta 14 'HI on KaMMF' = -0.666 FIXED
-    e_fed_missing_ka <- 0.843; label("Fractional change in KaMMF with an unknown meal state (unitless)") # Table 2 theta 15 'UNK on KaMMF' = 0.843
+    cov_dosetime_evening_ka <- fixed(-0.592); label("Fractional change in KaMMF for an evening dose (unitless)") # Table 2 theta 11 'PM dosing on KaMMF' = -0.592 FIXED
+    cov_fed_lowfat_ka <- fixed(-0.368); label("Fractional change in KaMMF with a low-fat meal (unitless)") # Table 2 theta 12 'LOW on KaMMF' = -0.368 FIXED
+    cov_fed_medfat_ka <- fixed(-0.512); label("Fractional change in KaMMF with a medium-fat meal (unitless)") # Table 2 theta 13 'MED on KaMMF' = -0.512 FIXED
+    cov_fed_highfat_ka <- fixed(-0.666); label("Fractional change in KaMMF with a high-fat meal (unitless)") # Table 2 theta 14 'HI on KaMMF' = -0.666 FIXED
+    cov_fed_missing_ka <- 0.843; label("Fractional change in KaMMF with an unknown meal state (unitless)") # Table 2 theta 15 'UNK on KaMMF' = 0.843
 
     # Meal effects on MMF bioavailability F1
-    e_fed_lowfat_fdepot <- fixed(-0.296); label("Fractional change in F1 with a low-fat meal (unitless)") # Table 2 theta 16 'LOW on F1' = -0.296 FIXED
-    e_fed_medfat_fdepot <- fixed(-0.301); label("Fractional change in F1 with a medium-fat meal (unitless)") # Table 2 theta 17 = -0.301 FIXED (row mislabelled 'LOW on F1'; stream comment 'MED FAT ON F1')
-    e_fed_highfat_fdepot <- fixed(-0.131); label("Fractional change in F1 with a high-fat meal (unitless)") # Table 2 theta 18 'HI on F1' = -0.131 FIXED
+    cov_fed_lowfat_fdepot <- fixed(-0.296); label("Fractional change in F1 with a low-fat meal (unitless)") # Table 2 theta 16 'LOW on F1' = -0.296 FIXED
+    cov_fed_medfat_fdepot <- fixed(-0.301); label("Fractional change in F1 with a medium-fat meal (unitless)") # Table 2 theta 17 = -0.301 FIXED (row mislabelled 'LOW on F1'; stream comment 'MED FAT ON F1')
+    cov_fed_highfat_fdepot <- fixed(-0.131); label("Fractional change in F1 with a high-fat meal (unitless)") # Table 2 theta 18 'HI on F1' = -0.131 FIXED
 
     # Meal and dose-time effects on KaHES
-    e_dosetime_evening_ka_hes <- fixed(-0.267); label("Fractional change in KaHES for an evening dose (unitless)") # Table 2 theta 19 'PM dosing on KaHES' = -0.267 FIXED
-    e_fed_lowfat_ka_hes <- fixed(-0.335); label("Fractional change in KaHES with a low-fat meal (unitless)") # Table 2 theta 20 'LOW on KaHES' = -0.335 FIXED
-    e_fed_medfat_ka_hes <- fixed(-0.492); label("Fractional change in KaHES with a medium-fat meal (unitless)") # Table 2 theta 21 'MED on KaHES' = -0.492 FIXED
-    e_fed_highfat_ka_hes <- fixed(-0.621); label("Fractional change in KaHES with a high-fat meal (unitless)") # Table 2 theta 22 'HI on KaHES' = -0.621 FIXED
-    e_fed_missing_ka_hes <- 0.399; label("Fractional change in KaHES with an unknown meal state (unitless)") # Table 2 theta 23 'UNK on KaHES' = 0.399
+    cov_dosetime_evening_ka_hes <- fixed(-0.267); label("Fractional change in KaHES for an evening dose (unitless)") # Table 2 theta 19 'PM dosing on KaHES' = -0.267 FIXED
+    cov_fed_lowfat_ka_hes <- fixed(-0.335); label("Fractional change in KaHES with a low-fat meal (unitless)") # Table 2 theta 20 'LOW on KaHES' = -0.335 FIXED
+    cov_fed_medfat_ka_hes <- fixed(-0.492); label("Fractional change in KaHES with a medium-fat meal (unitless)") # Table 2 theta 21 'MED on KaHES' = -0.492 FIXED
+    cov_fed_highfat_ka_hes <- fixed(-0.621); label("Fractional change in KaHES with a high-fat meal (unitless)") # Table 2 theta 22 'HI on KaHES' = -0.621 FIXED
+    cov_fed_missing_ka_hes <- 0.399; label("Fractional change in KaHES with an unknown meal state (unitless)") # Table 2 theta 23 'UNK on KaHES' = 0.399
 
     # HES absorption lag: additive contributions on a zero baseline,
     # ALAG4 = 0 + PM1 * theta24 + BFAT1 * theta25 (ESM control stream $PK)
-    e_dosetime_evening_tlag_hes <- fixed(1.96); label("HES absorption lag time for an evening dose (h)") # Table 2 theta 24 'HES ALAG4 PM dosing' = 1.96 h FIXED
-    e_fed_lowfat_tlag_hes <- fixed(0.421); label("HES absorption lag time with a low-fat meal (h)") # Table 2 theta 25 'HES ALAG4 LOW' = 0.421 h FIXED
+    cov_dosetime_evening_tlag_hes <- fixed(1.96); label("HES absorption lag time for an evening dose (h)") # Table 2 theta 24 'HES ALAG4 PM dosing' = 1.96 h FIXED
+    cov_fed_lowfat_tlag_hes <- fixed(0.421); label("HES absorption lag time with a low-fat meal (h)") # Table 2 theta 25 'HES ALAG4 LOW' = 0.421 h FIXED
 
     # IIV: log-normal, diagonal OMEGA. The ESM (Random Effects Model
     # Development) reports %CV = sqrt(omega^2) * 100, so omega^2 = (CV/100)^2.
@@ -361,31 +361,31 @@ Kuchimanchi_2022_diroximelFumarate <- function() {
     fed_any <- FED_LOWFAT + FED_MEDFAT + FED_HIGHFAT
 
     # Individual parameters (ESM control stream $PK)
-    cl <- exp(lcl + etalcl) * (WT / 78)^e_wt_cl * (1 + e_patient_cl * patient)
-    cl_hes <- exp(lcl_hes + etalcl_hes) * (CRCL / 111.9)^e_crcl_cl_hes *
-      (WT / 78)^e_wt_cl_hes * (1 + e_patient_cl_hes * patient)
-    vc <- exp(lvc + etalvc) * (WT / 78)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 78)^cov_wt_cl * (1 + cov_patient_cl * patient)
+    cl_hes <- exp(lcl_hes + etalcl_hes) * (CRCL / 111.9)^cov_crcl_cl_hes *
+      (WT / 78)^cov_wt_cl_hes * (1 + cov_patient_cl_hes * patient)
+    vc <- exp(lvc + etalvc) * (WT / 78)^cov_wt_vc
 
     ka <- exp(lka + etalka) *
-      (1 + e_dosetime_evening_ka * DOSETIME_EVENING) *
-      (1 + e_fed_lowfat_ka * FED_LOWFAT) *
-      (1 + e_fed_medfat_ka * FED_MEDFAT) *
-      (1 + e_fed_highfat_ka * FED_HIGHFAT) *
-      (1 + e_fed_missing_ka * FED_MISSING)
+      (1 + cov_dosetime_evening_ka * DOSETIME_EVENING) *
+      (1 + cov_fed_lowfat_ka * FED_LOWFAT) *
+      (1 + cov_fed_medfat_ka * FED_MEDFAT) *
+      (1 + cov_fed_highfat_ka * FED_HIGHFAT) *
+      (1 + cov_fed_missing_ka * FED_MISSING)
     ka_hes <- exp(lka_hes + etalka_hes) *
-      (1 + e_dosetime_evening_ka_hes * DOSETIME_EVENING) *
-      (1 + e_fed_lowfat_ka_hes * FED_LOWFAT) *
-      (1 + e_fed_medfat_ka_hes * FED_MEDFAT) *
-      (1 + e_fed_highfat_ka_hes * FED_HIGHFAT) *
-      (1 + e_fed_missing_ka_hes * FED_MISSING)
+      (1 + cov_dosetime_evening_ka_hes * DOSETIME_EVENING) *
+      (1 + cov_fed_lowfat_ka_hes * FED_LOWFAT) *
+      (1 + cov_fed_medfat_ka_hes * FED_MEDFAT) *
+      (1 + cov_fed_highfat_ka_hes * FED_HIGHFAT) *
+      (1 + cov_fed_missing_ka_hes * FED_MISSING)
 
     fdepot <- exp(lfdepot) *
-      (1 + e_fed_lowfat_fdepot * FED_LOWFAT) *
-      (1 + e_fed_medfat_fdepot * FED_MEDFAT) *
-      (1 + e_fed_highfat_fdepot * FED_HIGHFAT)
+      (1 + cov_fed_lowfat_fdepot * FED_LOWFAT) *
+      (1 + cov_fed_medfat_fdepot * FED_MEDFAT) *
+      (1 + cov_fed_highfat_fdepot * FED_HIGHFAT)
     fdepot_hes <- exp(lfdepot_hes)
-    tlag_hes <- e_dosetime_evening_tlag_hes * DOSETIME_EVENING +
-      e_fed_lowfat_tlag_hes * FED_LOWFAT
+    tlag_hes <- cov_dosetime_evening_tlag_hes * DOSETIME_EVENING +
+      cov_fed_lowfat_tlag_hes * FED_LOWFAT
 
     kel <- cl / vc
     kel_hes <- cl_hes / vc

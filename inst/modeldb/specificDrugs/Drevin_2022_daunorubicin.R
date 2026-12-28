@@ -74,9 +74,9 @@ Drevin_2022_daunorubicin <- function() {
     lvp_dol <- log(79.2); label("Daunorubicinol peripheral volume V5 at BSA = 0, uncentred intercept (L)") # Table 2 V5 = 79.2 L (RSE 35.7%); Results equation ln(V5i) = ln(79.2) + 0.98 x BSAi
     lcl_dol <- log(35.8); label("Daunorubicinol clearance Clm at BSA = 0 and creatinine = 0, uncentred intercept (L/h)") # Table 2 Clm = 35.8 L/h (RSE 55.6%); Results equation ln(Clmi) = ln(35.8) - 0.027 x creatininei + 1.04 x BSAi
 
-    e_bsa_vp_dol <- 0.98; label("Coefficient of BSA in ln(V5) (1/m^2)") # Table 2 'beta BSA (m2) on V5' = 0.98 (RSE 18.3%)
-    e_creat_cl_dol <- -0.027; label("Coefficient of plasma creatinine in ln(Clm) (L/umol)") # Table 2 'beta creatinine (umol/L) on Clm' = -0.027 (RSE 23.3%)
-    e_bsa_cl_dol <- 1.04; label("Coefficient of BSA in ln(Clm) (1/m^2)") # Table 2 'beta BSA (m2) on Clm' = 1.04 (RSE 25.5%)
+    cov_bsa_vp_dol <- 0.98; label("Coefficient of BSA in ln(V5) (1/m^2)") # Table 2 'beta BSA (m2) on V5' = 0.98 (RSE 18.3%)
+    cov_creat_cl_dol <- -0.027; label("Coefficient of plasma creatinine in ln(Clm) (L/umol)") # Table 2 'beta creatinine (umol/L) on Clm' = -0.027 (RSE 23.3%)
+    cov_bsa_cl_dol <- 1.04; label("Coefficient of BSA in ln(Clm) (1/m^2)") # Table 2 'beta BSA (m2) on Clm' = 1.04 (RSE 25.5%)
 
     # Table 2 reports the correlation between the Q1 and Q2 random effects as
     # 1 (RSE 0.690%). A correlation of 1 makes the 2 x 2 omega block singular,
@@ -109,8 +109,8 @@ Drevin_2022_daunorubicin <- function() {
     k_dol_form <- exp(lk_dol_form + etalk_dol_form)
     k_peripheral1_dol_form <- exp(lk_peripheral1_dol_form)
     q_dol <- exp(lq_dol + etalq_dol)
-    vp_dol <- exp(lvp_dol + e_bsa_vp_dol * BSA + etalvp_dol)
-    cl_dol <- exp(lcl_dol + e_creat_cl_dol * CREAT + e_bsa_cl_dol * BSA + etalcl_dol)
+    vp_dol <- exp(lvp_dol + cov_bsa_vp_dol * BSA + etalvp_dol)
+    cl_dol <- exp(lcl_dol + cov_creat_cl_dol * CREAT + cov_bsa_cl_dol * BSA + etalcl_dol)
 
     # Appendix A: the daunorubicinol central compartment uses volume V1
     # ('V1 = V4'), and k45 = Q3/V1, kem = Clm/V1.

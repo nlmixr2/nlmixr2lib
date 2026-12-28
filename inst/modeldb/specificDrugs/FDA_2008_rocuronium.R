@@ -55,7 +55,7 @@ FDA_2008_rocuronium <- function() {
     label("Weight-proportional component of the central volume at 70 kg (L)") # Review p.44 table: Vc = 6.23 L (RSE 7.8%); p.39 equation term 6.23 * (bw/70)^1
     lvc <- log(0.779)
     label("Weight-independent, age-decaying component of the central volume at age 0 (L)") # Review p.44 table: B = 0.779 L (RSE 16.9%, 95% CI 0.614-1.02); p.39 equation term 0.779 * exp(-0.463 * age)
-    e_age_vc <- -0.463
+    cov_age_vc <- -0.463
     label("Exponential age coefficient of the weight-independent central-volume component (1/year)") # Review p.44 table: A = -0.463 (RSE 36.5%, 95% CI -2.191 to -0.006); p.39 equation exp(-0.463 * age)
     lq <- log(10.7)
     label("Intercompartmental clearance at 70 kg (L/h)") # Review p.44 table: Q = 10.7 L/hr (RSE 31.0%, 95% CI 7.16-39.51)
@@ -65,9 +65,9 @@ FDA_2008_rocuronium <- function() {
     # Allometric exponents fixed to 1 in the final model (review p.38: 'scaled
     # using allometric scaling based on body weight with the allometric
     # coefficients set to 1'; run 103 'CL,Q~1; Vc,V2~1').
-    e_wt_cl <- fixed(1)
+    cov_wt_cl <- fixed(1)
     label("Body-weight exponent on CL and Q (unitless)") # Review p.38 text and model-building table run 103: CL,Q~1
-    e_wt_vc_vp <- fixed(1)
+    cov_wt_vc_vp <- fixed(1)
     label("Body-weight exponent on the weight-proportional Vc component and on V2 (unitless)") # Review p.38-39: Vc,V2~1; p.39 equation (bw/70)^1
 
     # Inter-individual variability (exponential, diagonal omega). Variances as
@@ -82,12 +82,12 @@ FDA_2008_rocuronium <- function() {
   model({
     # Individual parameters; all scaled linearly to a 70 kg reference.
     wt_ratio <- WT / 70
-    cl <- exp(lcl + etalcl) * wt_ratio^e_wt_cl
-    q <- exp(lq) * wt_ratio^e_wt_cl
-    vp <- exp(lvp) * wt_ratio^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * wt_ratio^cov_wt_cl
+    q <- exp(lq) * wt_ratio^cov_wt_cl
+    vp <- exp(lvp) * wt_ratio^cov_wt_vc_vp
     # Additive central volume (review p.39 equation); the Vc random effect
     # multiplies the whole volume.
-    vc <- (exp(lvc_wtslope) * wt_ratio^e_wt_vc_vp + exp(lvc) * exp(e_age_vc * AGE)) * exp(etalvc)
+    vc <- (exp(lvc_wtslope) * wt_ratio^cov_wt_vc_vp + exp(lvc) * exp(cov_age_vc * AGE)) * exp(etalvc)
 
     kel <- cl / vc
     k12 <- q / vc

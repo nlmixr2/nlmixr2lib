@@ -90,9 +90,9 @@ Le_2015_lampalizumab <- function() {
     # block). Power-form on AGE/80 for kout and k; multiplicative on k
     # for female sex (reference = male).
     # ------------------------------------------------------------------
-    e_age_kout <- -0.770;          label("Power exponent for (AGE/80) on log-kout (unitless)")                                            # Le 2015 Table 1, row 'Power for age effect on kout'
-    e_age_k    <- -1.63;           label("Power exponent for (AGE/80) on log-k (unitless)")                                              # Le 2015 Table 1, row 'Power for age effect on k'
-    e_sexf_k   <-  0.739;          label("Multiplicative effect on k for female sex; reference = male (unitless)")                       # Le 2015 Table 1, row 'Multiplier for sex effect on k'
+    cov_age_kout <- -0.770;          label("Power exponent for (AGE/80) on log-kout (unitless)")                                            # Le 2015 Table 1, row 'Power for age effect on kout'
+    cov_age_k    <- -1.63;           label("Power exponent for (AGE/80) on log-k (unitless)")                                              # Le 2015 Table 1, row 'Power for age effect on k'
+    cov_sexf_k   <-  0.739;          label("Multiplicative effect on k for female sex; reference = male (unitless)")                       # Le 2015 Table 1, row 'Multiplier for sex effect on k'
 
     # ------------------------------------------------------------------
     # Inter-subject variability (log-normal). Paper reports CV% for the
@@ -125,7 +125,7 @@ Le_2015_lampalizumab <- function() {
 
   model({
     # ---- Individual parameters (Le 2015 Methods + Table 1 covariate forms) ----
-    kout  <- exp(lkout + etalkout) * (AGE / 80)^e_age_kout
+    kout  <- exp(lkout + etalkout) * (AGE / 80)^cov_age_kout
     koutC <- exp(lkoutc)
     kinT  <- exp(lkin_target)
     factor_assay_correction    <- exp(lfactor_assay_correction + etalfactor_assay_correction)
@@ -133,7 +133,7 @@ Le_2015_lampalizumab <- function() {
     koutT <- exp(lkoutt)
     kAQ   <- exp(lpc_vitreous_aqueous)
     Vc    <- exp(lvc)
-    k     <- exp(lk + etalk) * (AGE / 80)^e_age_k * (e_sexf_k^SEXF)
+    k     <- exp(lk + etalk) * (AGE / 80)^cov_age_k * (cov_sexf_k^SEXF)
     Kss   <- exp(lkss)
 
     # ---- Derived: target vitreous-to-aqueous partition coefficient (Eq. 7) ----

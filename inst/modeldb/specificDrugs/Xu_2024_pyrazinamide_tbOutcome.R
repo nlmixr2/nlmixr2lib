@@ -131,16 +131,16 @@ Xu_2024_pyrazinamide_tbOutcome <- function() {
 
     # Covariate effects on lambda (Table E2 footnotes give the functional
     # forms: power, exponential and linear, centred at population medians).
-    e_auc_haz <- -0.87; label("Power exponent of pyrazinamide AUCss / 323 on lambda (unitless)") # Table E2: Pyrazinamide exposure = -0.87 (RSE 62.3%), power relationship
-    e_ct_xpert_haz <- -0.083; label("Exponential effect on lambda per Xpert MTB/RIF cycle threshold unit (unitless)") # Table E2: Xpert MTB/RIF cycle threshold = -0.083 (RSE 49.5%), exponential relationship
-    e_age_haz <- 0.028; label("Linear effect of age on lambda, per year above 30 (1/year)") # Table E2: Age = 0.028 (RSE 63.5%), linear relationship
+    cov_auc_haz <- -0.87; label("Power exponent of pyrazinamide AUCss / 323 on lambda (unitless)") # Table E2: Pyrazinamide exposure = -0.87 (RSE 62.3%), power relationship
+    cov_ct_xpert_haz <- -0.083; label("Exponential effect on lambda per Xpert MTB/RIF cycle threshold unit (unitless)") # Table E2: Xpert MTB/RIF cycle threshold = -0.083 (RSE 49.5%), exponential relationship
+    cov_age_haz <- 0.028; label("Linear effect of age on lambda, per year above 30 (1/year)") # Table E2: Age = 0.028 (RSE 63.5%), linear relationship
   })
 
   model({
     lam_haz <- exp(llam_haz) *
-      (AUC_PYRAZINAMIDE / 323)^e_auc_haz *
-      exp(e_ct_xpert_haz * (XPERT_CYCLE_THRESHOLD_BL - 17.1)) *
-      (1 + e_age_haz * (AGE - 30))
+      (AUC_PYRAZINAMIDE / 323)^cov_auc_haz *
+      exp(cov_ct_xpert_haz * (XPERT_CYCLE_THRESHOLD_BL - 17.1)) *
+      (1 + cov_age_haz * (AGE - 30))
     alfa_haz <- exp(lalfa_haz)
 
     # Weibull hazard (supplement EQ1). t is time since randomization in days.

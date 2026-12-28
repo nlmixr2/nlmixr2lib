@@ -217,18 +217,18 @@ Cerou_2026_tusamitamab_tgi_pfs <- function() {
     # ----- Tumour size (Claret TGI): Cerou 2026 Table 3, efficacy model -----
     lrbase <- log(64.064); label("Typical baseline tumour size TS0 (mm)") # Cerou 2026 Table 3: TS0 = 64.064 mm (RSE 8%)
     lp <- log(0.002); label("Exponential tumour growth rate kge (1/day)") # Cerou 2026 Table 3: kge = 0.002 day-1 (RSE 15%)
-    e_tbilir_p <- -0.516; label("Power exponent of normalized bilirubin on the growth rate (unitless)") # Cerou 2026 Table 3: beta logtBILN = -0.516 (RSE 50%)
-    e_bmi_p <- -2.796; label("Power exponent of BMI on the growth rate (unitless)") # Cerou 2026 Table 3: beta logtBMI = -2.796 (RSE 26%)
+    cov_tbilir_p <- -0.516; label("Power exponent of normalized bilirubin on the growth rate (unitless)") # Cerou 2026 Table 3: beta logtBILN = -0.516 (RSE 50%)
+    cov_bmi_p <- -2.796; label("Power exponent of BMI on the growth rate (unitless)") # Cerou 2026 Table 3: beta logtBMI = -2.796 (RSE 26%)
     lkkill <- log(0.031); label("Log-kill rate constant per uM of conjugated ADC (1/uM/day)") # Cerou 2026 Table 3: kkill = 0.031 day-1 (RSE 20%)
     lres <- log(0.024); label("Resistance rate damping the drug effect over time, lambda (1/day)") # Cerou 2026 Table 3: lambda = 0.024 day-1 (RSE 27%)
 
     # ----- PFS: Cerou 2026 Table 3, efficacy model -----
     lscale_haz <- log(117.270); label("Scale of the log-logistic baseline hazard of progression Te (day)") # Cerou 2026 Table 3: Te = 117.270 days (RSE 12%)
     lshape <- log(2.433); label("Shape of the log-logistic baseline hazard of progression s (unitless)") # Cerou 2026 Table 3: s = 2.433 (RSE 10%)
-    e_slope_haz <- 5.031; label("Log-hazard change per mm/day of instantaneous tumour-size slope (day/mm)") # Cerou 2026 Table 3: beta link_TS: slopeTS = 5.031 (RSE 15%)
-    e_alpr_haz <- 0.974; label("Power exponent of normalized alkaline phosphatase on the PFS hazard (unitless)") # Cerou 2026 Table 3: beta logtALKN = 0.974 (RSE 35%)
-    e_bmi_haz <- -2.017; label("Power exponent of BMI on the PFS hazard (unitless)") # Cerou 2026 Table 3: beta logtBMI = -2.017 (RSE 36%)
-    e_sexf_haz <- -0.742; label("Log hazard ratio of progression for female vs male (unitless)") # Cerou 2026 Table 3: beta SEX (Female) = -0.742 (RSE 29%)
+    cov_slope_haz <- 5.031; label("Log-hazard change per mm/day of instantaneous tumour-size slope (day/mm)") # Cerou 2026 Table 3: beta link_TS: slopeTS = 5.031 (RSE 15%)
+    cov_alpr_haz <- 0.974; label("Power exponent of normalized alkaline phosphatase on the PFS hazard (unitless)") # Cerou 2026 Table 3: beta logtALKN = 0.974 (RSE 35%)
+    cov_bmi_haz <- -2.017; label("Power exponent of BMI on the PFS hazard (unitless)") # Cerou 2026 Table 3: beta logtBMI = -2.017 (RSE 36%)
+    cov_sexf_haz <- -0.742; label("Log hazard ratio of progression for female vs male (unitless)") # Cerou 2026 Table 3: beta SEX (Female) = -0.742 (RSE 29%)
 
     # ----- PK IIV (Pouzin 2022 Table 4 SDs squared), fixed -----
     etalvc ~ fixed(0.060025) # carried from modellib('Pouzin_2022_tusamitamab'): Vc omega 0.245
@@ -320,7 +320,7 @@ Cerou_2026_tusamitamab_tgi_pfs <- function() {
     cm_adc <- Cc / 150000 * 1000 # Data S3 'CM_ADC = C_ADC/MW_ADC*1000', MW_ADC = 150000 g/mol: ug/mL -> uM
 
     # ----- Tumour size: Claret model with log-kill drug effect (Data S3) -----
-    p <- exp(lp + etalp + e_tbilir_p * log(TBILIR / 0.296) + e_bmi_p * log(BMI / 22.747))
+    p <- exp(lp + etalp + cov_tbilir_p * log(TBILIR / 0.296) + cov_bmi_p * log(BMI / 22.747))
     kkill <- exp(lkkill + etalkkill)
     res <- exp(lres + etalres)
     kill <- kkill * cm_adc * exp(-res * t) # Data S3: K = kkill * EXPOSURE * exp(-lambda * (t - Tstart)), Tstart = 0 at the first dose
@@ -337,12 +337,12 @@ Cerou_2026_tusamitamab_tgi_pfs <- function() {
     scale_haz <- exp(lscale_haz)
     shape <- exp(lshape)
     haz0 <- (shape / scale_haz) * (t / scale_haz)^(shape - 1) / (1 + (t / scale_haz)^shape)
-    hazmult <- exp(e_alpr_haz * log(ALPR / 0.75) + e_bmi_haz * log(BMI / 22.747) + e_sexf_haz * SEXF)
+    hazmult <- exp(cov_alpr_haz * log(ALPR / 0.75) + cov_bmi_haz * log(BMI / 22.747) + cov_sexf_haz * SEXF)
     # Numerical guards, not part of the source model: in fast-growing tumours
     # exp(5.031 * dTS/dt) overflows and the solver fails. Capping the link term
     # at exp(30) and freezing cumhaz once it exceeds 50 change sur only where
     # it is already below exp(-50), about 2e-22.
-    slope_term <- e_slope_haz * dts
+    slope_term <- cov_slope_haz * dts
     if (slope_term > 30) {
       slope_term <- 30
     }

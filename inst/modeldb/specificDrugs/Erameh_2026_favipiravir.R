@@ -92,7 +92,7 @@ Erameh_2026_favipiravir <- function() {
     label("Absorption lag time (h)") # Extended Data Table 1 favipiravir 'Theta ALAG' = 0.316 h (95% CI 0.176-0.446)
     lfdepot <- fixed(log(1))
     label("Bioavailability, typical value (unitless)") # Extended Data Table 1 'F = Theta F' prints no estimate, only IOV on F; fixed at 1 (apparent CL/F and V/F)
-    e_wt_cl <- 1.18
+    cov_wt_cl <- 1.18
     label("Power exponent of body weight on CL/F (unitless)") # Extended Data Table 1 favipiravir 'COV WT' = 1.18 (95% CI 0.170-1.99)
 
     # IIV and IOV are reported as %CV = sqrt(exp(omega^2) - 1) (Extended Data
@@ -151,7 +151,7 @@ Erameh_2026_favipiravir <- function() {
       oc9 * etaiov_lfdepot_9 + oc10 * etaiov_lfdepot_10
 
     # Extended Data Table 1: CL = THETA_CL * (WT/62.5)^COV_WT
-    cl <- exp(lcl + etalcl) * (WT / 62.5)^e_wt_cl
+    cl <- exp(lcl + etalcl) * (WT / 62.5)^cov_wt_cl
     vc <- exp(lvc)
     ka <- exp(lka + iovlka)
     tlag <- exp(ltlag + etaltlag)

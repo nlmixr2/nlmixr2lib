@@ -73,15 +73,15 @@ McCarthy_2017_dsm265 <- function() {
     lvc <- log(7.68); label("Central volume of distribution (L)")                                          # Appendix Table S12 p. 28: V = 7.68 L (SE 2.74, RSE 35.7%)
     lcl <- log(0.24); label("Central clearance (L/h)")                                                     # Appendix Table S12 p. 28: CL = 0.24 L/h (SE 0.04, RSE 15.1%)
     ld1 <- log(1.84); label("Zero-order absorption duration for doses <= 250 mg (h)")                      # Appendix Table S12 p. 28: D1 (<=250 mg) = 1.84 h (SE 0.17, RSE 9.1%)
-    e_dosehigh_d1 <- log(3.51 / 1.84); label("Log ratio of D1 for doses >= 400 mg vs <= 250 mg (unitless)") # Appendix Table S12 p. 28: D1 (>=400 mg) = 3.51 h (SE 0.46, RSE 13.0%) vs 1.84 h
+    cov_dosehigh_d1 <- log(3.51 / 1.84); label("Log ratio of D1 for doses >= 400 mg vs <= 250 mg (unitless)") # Appendix Table S12 p. 28: D1 (>=400 mg) = 3.51 h (SE 0.46, RSE 13.0%) vs 1.84 h
     lvp <- log(23.4); label("Peripheral volume of distribution (L)")                                       # Appendix Table S12 p. 28: V2 = 23.4 L (SE 6.49, RSE 27.7%)
     lq <- log(11.8); label("Inter-compartmental clearance (L/h)")                                          # Appendix Table S12 p. 28: CL2 = 11.8 L/h (SE 6.50, RSE 55.1%)
 
     # Relative bioavailability (F1 = 1 reference for <= 250 mg; estimated for 400, 600, 800 mg)
     lfcentral <- fixed(log(1)); label("Reference relative bioavailability for doses <= 250 mg (fraction)") # Appendix Table S12 p. 28: reference F1 = 1 for doses <= 250 mg
-    e_dose400_fcentral <- 0.87; label("Relative bioavailability at 400 mg vs <= 250 mg reference (fraction)") # Appendix Table S12 p. 28: F1 (400 mg) = 0.87 (SE 0.98, RSE 112.5%)
-    e_dose600_fcentral <- 0.75; label("Relative bioavailability at 600 mg vs <= 250 mg reference (fraction)") # Appendix Table S12 p. 28: F1 (600 mg) = 0.75 (SE 0.13, RSE 16.8%)
-    e_dose800_fcentral <- 0.62; label("Relative bioavailability at 800 mg vs <= 250 mg reference (fraction)") # Appendix Table S12 p. 28: F1 (800 mg) = 0.62 (SE 0.10, RSE 16.7%)
+    cov_dose400_fcentral <- 0.87; label("Relative bioavailability at 400 mg vs <= 250 mg reference (fraction)") # Appendix Table S12 p. 28: F1 (400 mg) = 0.87 (SE 0.98, RSE 112.5%)
+    cov_dose600_fcentral <- 0.75; label("Relative bioavailability at 600 mg vs <= 250 mg reference (fraction)") # Appendix Table S12 p. 28: F1 (600 mg) = 0.75 (SE 0.13, RSE 16.8%)
+    cov_dose800_fcentral <- 0.62; label("Relative bioavailability at 800 mg vs <= 250 mg reference (fraction)") # Appendix Table S12 p. 28: F1 (800 mg) = 0.62 (SE 0.10, RSE 16.7%)
 
     # Inter-individual variability (Appendix Table S12, p. 28; NONMEM omega variances)
     etalvc ~ 0.4140       # Appendix Table S12 p. 28: ETA 'V (L)' = 0.4140 (SE 0.3510, RSE 84.8%)
@@ -103,11 +103,11 @@ McCarthy_2017_dsm265 <- function() {
 
     f_dose <- 1
     if (dose_amt >= 800) {
-      f_dose <- e_dose800_fcentral
+      f_dose <- cov_dose800_fcentral
     } else if (dose_amt >= 600) {
-      f_dose <- e_dose600_fcentral
+      f_dose <- cov_dose600_fcentral
     } else if (dose_amt >= 400) {
-      f_dose <- e_dose400_fcentral
+      f_dose <- cov_dose400_fcentral
     }
 
     # 2. Individual PK parameters (simple exponential independent random effects)
@@ -115,7 +115,7 @@ McCarthy_2017_dsm265 <- function() {
     cl <- exp(lcl + etalcl)
     vp <- exp(lvp + etalvp)
     q <- exp(lq)
-    d1 <- exp(ld1 + e_dosehigh_d1 * dose_ge400)
+    d1 <- exp(ld1 + cov_dosehigh_d1 * dose_ge400)
     fcentral <- exp(lfcentral + etalfcentral) * f_dose
 
     # 3. Micro-constants

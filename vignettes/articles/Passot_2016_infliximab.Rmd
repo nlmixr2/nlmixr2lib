@@ -68,12 +68,12 @@ residual error models", "Covariates").
 | Reference patient | adult female, AS, 67 kg | Methods "Covariates"; Table 2 (median weight) |
 | `lvc` | log(5.2) L | Table 3 "V (L)" |
 | `lcl` | log(0.23) L/day | Table 3 "CL (L/day)" |
-| `e_wt_vc`, `e_wt_cl` | 0.277, 0.603 | Table 3 "WT on V", "WT on CL"; power of WT/median(WT), Methods "Covariates" |
-| `e_sexmale_vc`, `e_sexmale_cl` | 0.209, 0.181 | Table 3 "Male sex on V", "SEX on CL"; log-additive, Methods "Covariates" |
-| `e_ped_vc` | -0.396 | Table 3 "<= 15 y.o. on V"; paediatric = age < 15 y, Methods "Covariates" |
-| `e_dis_cd_vc`, `e_dis_uc_vc` | 0.399, 0.417 | Table 3 "CD on V", "UC on V" |
-| `e_dis_cd_cl`, `e_dis_uc_cl`, `e_dis_ra_cl` | 0.384, 0.472, 0.392 | Table 3 "CD on CL", "UC on CL", "RA on CL" |
-| `e_conmed_mtx_cl` | -0.336 | Table 3 "MTX on CL"; tested in RA patients only, Methods "Covariates" |
+| `cov_wt_vc`, `cov_wt_cl` | 0.277, 0.603 | Table 3 "WT on V", "WT on CL"; power of WT/median(WT), Methods "Covariates" |
+| `cov_sexmale_vc`, `cov_sexmale_cl` | 0.209, 0.181 | Table 3 "Male sex on V", "SEX on CL"; log-additive, Methods "Covariates" |
+| `cov_ped_vc` | -0.396 | Table 3 "<= 15 y.o. on V"; paediatric = age < 15 y, Methods "Covariates" |
+| `cov_dis_cd_vc`, `cov_dis_uc_vc` | 0.399, 0.417 | Table 3 "CD on V", "UC on V" |
+| `cov_dis_cd_cl`, `cov_dis_uc_cl`, `cov_dis_ra_cl` | 0.384, 0.472, 0.392 | Table 3 "CD on CL", "UC on CL", "RA on CL" |
+| `cov_conmed_mtx_cl` | -0.336 | Table 3 "MTX on CL"; tested in RA patients only, Methods "Covariates" |
 | `etalvc`, `etalcl` | 0.224^2, 0.304^2 | Table 3 "omega V", "omega CL" (SDs); exponential IIV, Methods |
 | `addSd`, `propSd` | 0.72 mg/L, 0.223 | Table 3 "sigma add", "sigma prop"; Y = f (1 + eps_prop) + eps_add, Methods |
 
@@ -91,15 +91,15 @@ th <- setNames(ini_df$est, ini_df$name)
 
 pct <- tibble::tribble(
   ~effect, ~coef, ~paper_pct,
-  "Male sex on V", "e_sexmale_vc", 23.2,
-  "Male sex on CL", "e_sexmale_cl", 19.8,
-  "Age < 15 y on V", "e_ped_vc", -32.7,
-  "CD on V", "e_dis_cd_vc", 49,
-  "UC on V", "e_dis_uc_vc", 52,
-  "CD on CL", "e_dis_cd_cl", 47,
-  "UC on CL", "e_dis_uc_cl", 60,
-  "RA on CL", "e_dis_ra_cl", 48,
-  "MTX on CL (RA)", "e_conmed_mtx_cl", -28.5
+  "Male sex on V", "cov_sexmale_vc", 23.2,
+  "Male sex on CL", "cov_sexmale_cl", 19.8,
+  "Age < 15 y on V", "cov_ped_vc", -32.7,
+  "CD on V", "cov_dis_cd_vc", 49,
+  "UC on V", "cov_dis_uc_vc", 52,
+  "CD on CL", "cov_dis_cd_cl", 47,
+  "UC on CL", "cov_dis_uc_cl", 60,
+  "RA on CL", "cov_dis_ra_cl", 48,
+  "MTX on CL (RA)", "cov_conmed_mtx_cl", -28.5
 ) |>
   mutate(model_pct = round(100 * (exp(th[coef]) - 1), 1))
 knitr::kable(
@@ -215,12 +215,12 @@ typ <- groups |>
   mutate(
     cl = exp(
       th[["lcl"]] +
-        th[["e_dis_cd_cl"]] * DIS_CD +
-        th[["e_dis_uc_cl"]] * DIS_UC +
-        th[["e_dis_ra_cl"]] * DIS_RA +
-        th[["e_conmed_mtx_cl"]] * CONMED_MTX * DIS_RA
+        th[["cov_dis_cd_cl"]] * DIS_CD +
+        th[["cov_dis_uc_cl"]] * DIS_UC +
+        th[["cov_dis_ra_cl"]] * DIS_RA +
+        th[["cov_conmed_mtx_cl"]] * CONMED_MTX * DIS_RA
     ),
-    v = exp(th[["lvc"]] + th[["e_dis_cd_vc"]] * DIS_CD + th[["e_dis_uc_vc"]] * DIS_UC),
+    v = exp(th[["lvc"]] + th[["cov_dis_cd_vc"]] * DIS_CD + th[["cov_dis_uc_vc"]] * DIS_UC),
     thalf_closed = log(2) * v / cl
   )
 nca_wide <- as.data.frame(nca) |>

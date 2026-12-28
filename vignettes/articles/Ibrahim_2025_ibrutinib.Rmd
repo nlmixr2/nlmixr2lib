@@ -134,9 +134,9 @@ iniCll <- mCll$iniDf
 th <- function(nm) iniCll$est[match(nm, iniCll$name)]
 
 kout_tn <- exp(th("lkout_pbtk"))
-kout_rr <- exp(th("lkout_pbtk") + th("e_rr_kout_pbtk"))
+kout_rr <- exp(th("lkout_pbtk") + th("cov_rr_kout_pbtk"))
 kdb_tn  <- exp(th("lkd_bld"))
-kdb_rr  <- exp(th("lkd_bld") + th("e_rr_kd_bld"))
+kdb_rr  <- exp(th("lkd_bld") + th("cov_rr_kd_bld"))
 
 # 1. "a 76% longer phospho-Btk half-life ... in TN versus R/R patients"
 pbtk_hl_ratio <- (log(2) / kout_tn) / (log(2) / kout_rr)
@@ -155,7 +155,7 @@ leuknrm_ratio <- exp(th("lleuknrm_tn")) / exp(th("lleuknrm_rr"))
 leuknrm_drop <- 1 - exp(th("lleuknrm_rr")) / exp(th("lleuknrm_tn"))
 
 # 5. "The 58% higher SPD in R/R patients compared to TN patients"
-spd_ratio <- exp(th("e_rr_rbase_spd"))
+spd_ratio <- exp(th("cov_rr_rbase_spd"))
 
 stopifnot(
   isTRUE(all.equal(pbtk_hl_ratio,     1.76,  tolerance = 1e-3)),

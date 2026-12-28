@@ -69,25 +69,25 @@ categorical covariate), the same forms ESM 13 uses for the parent.
 | `lvp` (Vp/F) | 1180 L | Table 3; ESM 13 |
 | `ld1` (D1) | 4.09 h | Table 3; ESM 13 |
 | `lfdepot` (relative F) | 1 (held constant) | Table 3 |
-| `e_fasted_d1`, `e_hepimp_d1` | -0.370, -0.332 | Table 3; ESM 13 |
-| `e_dose_fdepot` | -0.0412 per 100 mg, `1 + e/100 * (DOSE - 500)` | Table 3; ESM 13 |
-| `e_fasted_fdepot`, `e_fed_highfat_fdepot` | -0.209, 0.320 | Table 3; ESM 13 |
-| `e_form_cf1_fdepot`, `e_form_tf3_fdepot` | -0.656, 0.154 | Table 3; ESM 13 |
-| `e_wt_fdepot` | -0.475, `(WT / 72)^e` | Table 3; ESM 13 |
-| `e_hepimp_fdepot` | -0.0729 | Table 3; ESM 13 |
-| `e_fasted_ka`, `e_form_cf1_ka`, `e_form_tf1_ka`, `e_form_tf1fine_ka` | -0.561, -0.442, 0.305, 0.674 | Table 3; ESM 13 |
-| `e_crcl_cl` | 0.199, `(eGFR / 97.28)^e` | Table 3; ESM 13 |
-| `e_tumtp_hcc_cl`, `e_tumtp_crc_cl` | 0.130, -0.281 | Table 3; ESM 13 |
-| `e_conmed_opioid_cl`, `e_study_0028_cl` | -0.167, -0.115 | Table 3; ESM 13 |
-| `e_inr_q`, `e_alb_q` | 3.81 `(INR / 1.06)^e`, 4.14 `(ALB / 40)^e` | Table 3; ESM 13 |
-| `e_age_vc`, `e_tumtp_nsclc_vc` | 0.219 `(AGE / 59)^e`, -0.232 | Table 3; ESM 13 |
-| `e_dis_healthy_vp` | -0.810 (healthy volunteers) | Table 3; ESM 13 |
+| `cov_fasted_d1`, `cov_hepimp_d1` | -0.370, -0.332 | Table 3; ESM 13 |
+| `cov_dose_fdepot` | -0.0412 per 100 mg, `1 + e/100 * (DOSE - 500)` | Table 3; ESM 13 |
+| `cov_fasted_fdepot`, `cov_fed_highfat_fdepot` | -0.209, 0.320 | Table 3; ESM 13 |
+| `cov_form_cf1_fdepot`, `cov_form_tf3_fdepot` | -0.656, 0.154 | Table 3; ESM 13 |
+| `cov_wt_fdepot` | -0.475, `(WT / 72)^e` | Table 3; ESM 13 |
+| `cov_hepimp_fdepot` | -0.0729 | Table 3; ESM 13 |
+| `cov_fasted_ka`, `cov_form_cf1_ka`, `cov_form_tf1_ka`, `cov_form_tf1fine_ka` | -0.561, -0.442, 0.305, 0.674 | Table 3; ESM 13 |
+| `cov_crcl_cl` | 0.199, `(eGFR / 97.28)^e` | Table 3; ESM 13 |
+| `cov_tumtp_hcc_cl`, `cov_tumtp_crc_cl` | 0.130, -0.281 | Table 3; ESM 13 |
+| `cov_conmed_opioid_cl`, `cov_study_0028_cl` | -0.167, -0.115 | Table 3; ESM 13 |
+| `cov_inr_q`, `cov_alb_q` | 3.81 `(INR / 1.06)^e`, 4.14 `(ALB / 40)^e` | Table 3; ESM 13 |
+| `cov_age_vc`, `cov_tumtp_nsclc_vc` | 0.219 `(AGE / 59)^e`, -0.232 | Table 3; ESM 13 |
+| `cov_dis_healthy_vp` | -0.810 (healthy volunteers) | Table 3; ESM 13 |
 | `lcl_msc2571109a`, `lvc_msc2571109a`, `lq_msc2571109a`, `lvp_msc2571109a` | 40.2 L/h, 131 L, 106 L/h, 152 L | Table 3 |
 | `lfm` | 1 (held constant) | Results, MSC2571109A population PK model |
-| `e_crcl_cl_msc2571109a`, `e_wt_cl_msc2571109a` | 0.311, -0.696 | Table 3; Formula 1 |
-| `e_tumtp_nsclc_cl_msc2571109a`, `e_tumtp_hcc_fm` | 0.498, -0.398 | Table 3; Formula 2 |
-| `e_race_asian_northeast_q_msc2571109a` | 1.40 | Table 3; Formula 2 |
-| `e_dis_healthy_vp_msc2571109a`, `e_hepimp_vc_msc2571109a` | 2.31, 0.520 | Table 3; Formula 2 |
+| `cov_crcl_cl_msc2571109a`, `cov_wt_cl_msc2571109a` | 0.311, -0.696 | Table 3; Formula 1 |
+| `cov_tumtp_nsclc_cl_msc2571109a`, `cov_tumtp_hcc_fm` | 0.498, -0.398 | Table 3; Formula 2 |
+| `cov_race_asian_northeast_q_msc2571109a` | 1.40 | Table 3; Formula 2 |
+| `cov_dis_healthy_vp_msc2571109a`, `cov_hepimp_vc_msc2571109a` | 2.31, 0.520 | Table 3; Formula 2 |
 | IIV CL/F (patients / healthy) | 0.335 / 0.128 | Table 3 |
 | IIV ka, D1 | 0.653, 0.652 | Table 3 |
 | IIV F (patients / CF1 doses / healthy) | 0.283 / 0.713 / 0.188 | Table 3 |

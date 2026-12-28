@@ -53,7 +53,7 @@ Lv_2017_warfarin_s <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (warfarin alone; Period 1 without CDDP)",
-      notes = "Time-varying period indicator (0 = Period 1 without CDDP; 1 = Period 2 with CDDP 10 dripping pills orally TID for >= 4 weeks; Lv 2017 Tables 4 and 5 footnote). Applied as fractional linear factor (1 + e_conmed_cddp_ka * CONMED_CDDP) on S-warfarin Ka.",
+      notes = "Time-varying period indicator (0 = Period 1 without CDDP; 1 = Period 2 with CDDP 10 dripping pills orally TID for >= 4 weeks; Lv 2017 Tables 4 and 5 footnote). Applied as fractional linear factor (1 + cov_conmed_cddp_ka * CONMED_CDDP) on S-warfarin Ka.",
       source_name = "CDDP"
     ),
     CYP2C9_S3_COUNT = list(
@@ -71,7 +71,7 @@ Lv_2017_warfarin_s <- function() {
       units = "U/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Linear fractional effect on effect-compartment equilibration rate ke0 centered at 22.9 U/L (Table 1 cohort mean; range 8-80 U/L) per Methods Eq. 5: ke0 = TVke0 * (1 + e_ast_ke0 * (AST - 22.9)).",
+      notes = "Linear fractional effect on effect-compartment equilibration rate ke0 centered at 22.9 U/L (Table 1 cohort mean; range 8-80 U/L) per Methods Eq. 5: ke0 = TVke0 * (1 + cov_ast_ke0 * (AST - 22.9)).",
       source_name = "AST"
     )
   )
@@ -155,10 +155,10 @@ Lv_2017_warfarin_s <- function() {
     lvc <- log(26.1)  ; label("Apparent volume of distribution V/F relative to racemic dose (L)")                # Lv 2017 Table 5 & Table 6 'V/F' (estimated, RSE 14.3%)
 
     # PK covariate effects (Table 5 & Table 6)
-    e_snp_proc_rs5936_hom_ka <- 0.272  ; label("Ka multiplier for PROC rs5936 T/T vs G/G reference (unitless)")  # Lv 2017 Table 5 & Table 6 'PROC on Ka(T/T)' (estimated, RSE 64%)
-    e_snp_proc_rs5936_het_ka <- 12.2   ; label("Ka multiplier for PROC rs5936 T/G vs G/G reference (unitless)")  # Lv 2017 Table 5 & Table 6 'PROC on Ka(T/G)' (estimated, RSE 65.1%)
-    e_conmed_cddp_ka         <- -0.728 ; label("Fractional linear effect of concomitant CDDP on Ka (unitless)")  # Lv 2017 Table 5 & Table 6 'CDDP* on Ka' (estimated, RSE 20.1%)
-    e_cyp2c9_s3_cl           <- 0.69   ; label("CL/F multiplier for CYP2C9*3 A/C vs A/A reference (unitless)")   # Lv 2017 Table 5 & Table 6 'CYP2C9*3 on CL(A/C)' (estimated, RSE 14.5%)
+    cov_snp_proc_rs5936_hom_ka <- 0.272  ; label("Ka multiplier for PROC rs5936 T/T vs G/G reference (unitless)")  # Lv 2017 Table 5 & Table 6 'PROC on Ka(T/T)' (estimated, RSE 64%)
+    cov_snp_proc_rs5936_het_ka <- 12.2   ; label("Ka multiplier for PROC rs5936 T/G vs G/G reference (unitless)")  # Lv 2017 Table 5 & Table 6 'PROC on Ka(T/G)' (estimated, RSE 65.1%)
+    cov_conmed_cddp_ka         <- -0.728 ; label("Fractional linear effect of concomitant CDDP on Ka (unitless)")  # Lv 2017 Table 5 & Table 6 'CDDP* on Ka' (estimated, RSE 20.1%)
+    cov_cyp2c9_s3_cl           <- 0.69   ; label("CL/F multiplier for CYP2C9*3 A/C vs A/A reference (unitless)")   # Lv 2017 Table 5 & Table 6 'CYP2C9*3 on CL(A/C)' (estimated, RSE 14.5%)
 
     # Structural PD parameters (biophase Emax model for INR; Table 5 & Table 6)
     lke0  <- log(0.0365) ; label("Effect-compartment equilibration rate constant ke0 at AST 22.9 U/L (1/h)")     # Lv 2017 Table 5 & Table 6 'KE0' (estimated, RSE 48.2%)
@@ -167,7 +167,7 @@ Lv_2017_warfarin_s <- function() {
     lec50 <- log(0.889)  ; label("Effect-site S-warfarin concentration for half-maximal INR increase (mg/L)")    # Lv 2017 Table 5 & Table 6 'EC50' (estimated, RSE 113.6%)
 
     # PD covariate effect (Table 5 & Table 6; centered at Table 1 mean AST = 22.9 U/L per Methods Eq. 5)
-    e_ast_ke0 <- 0.0006  ; label("Fractional linear effect of AST on ke0; reference 22.9 U/L (L/U)")             # Lv 2017 Table 5 & Table 6 'AST ON KE0' (estimated, RSE 0.7%)
+    cov_ast_ke0 <- 0.0006  ; label("Fractional linear effect of AST on ke0; reference 22.9 U/L (L/U)")             # Lv 2017 Table 5 & Table 6 'AST ON KE0' (estimated, RSE 0.7%)
 
     # Inter-individual variability (NONMEM OMEGA variances; Table 5 & Table 6)
     etalka   ~ 2.14   # Lv 2017 Table 5 & Table 6 'IIV KA' variance (RSE 58.9%)
@@ -187,11 +187,11 @@ Lv_2017_warfarin_s <- function() {
     # Genotype and comedication multipliers
     is_proc_gg    <- 1 - SNP_PROC_RS5936_HET - SNP_PROC_RS5936_HOM
     proc_ka_mult  <- is_proc_gg +
-                     e_snp_proc_rs5936_het_ka * SNP_PROC_RS5936_HET +
-                     e_snp_proc_rs5936_hom_ka * SNP_PROC_RS5936_HOM
-    cddp_ka_mult  <- 1 + e_conmed_cddp_ka * CONMED_CDDP
+                     cov_snp_proc_rs5936_het_ka * SNP_PROC_RS5936_HET +
+                     cov_snp_proc_rs5936_hom_ka * SNP_PROC_RS5936_HOM
+    cddp_ka_mult  <- 1 + cov_conmed_cddp_ka * CONMED_CDDP
     is_cyp2c9_ac  <- ifelse(CYP2C9_S3_COUNT >= 1, 1, 0)
-    cyp2c9_mult   <- (1 - is_cyp2c9_ac) + e_cyp2c9_s3_cl * is_cyp2c9_ac
+    cyp2c9_mult   <- (1 - is_cyp2c9_ac) + cov_cyp2c9_s3_cl * is_cyp2c9_ac
 
     # Individual PK parameters (log-normal IIV per Eq. 1)
     ka <- exp(lka + etalka) * proc_ka_mult * cddp_ka_mult
@@ -199,7 +199,7 @@ Lv_2017_warfarin_s <- function() {
     vc <- exp(lvc + etalvc)
 
     # Individual PD parameters (Methods Eq. 5 for AST on ke0; log-normal IIV on E0 and EC50)
-    ke0  <- exp(lke0) * (1 + e_ast_ke0 * (AST - 22.9))
+    ke0  <- exp(lke0) * (1 + cov_ast_ke0 * (AST - 22.9))
     e0   <- exp(le0 + etale0)
     emax <- exp(lemax)
     ec50 <- exp(lec50 + etalec50)

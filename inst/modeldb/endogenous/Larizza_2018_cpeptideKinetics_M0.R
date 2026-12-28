@@ -140,15 +140,15 @@ Larizza_2018_cpeptideKinetics_M0 <- function() {
 
     # ---- Long half-life tl: linear in AGE (Larizza 2018 Table 1, M0 column) ----
     thalf_long_intercept <- 27.797 ; label("Intercept of the C-peptide long half-life vs age regression (min)") # Table 1 M0: atl = 27.797 min, 4.802 %RSE
-    e_age_thalfLong <- 0.177 ; label("Effect of AGE on the C-peptide long half-life (min/year)") # Table 1 M0: btl = 0.177 min/years, 22.728 %RSE
+    cov_age_thalfLong <- 0.177 ; label("Effect of AGE on the C-peptide long half-life (min/year)") # Table 1 M0: btl = 0.177 min/years, 22.728 %RSE
 
     # ---- Central volume V: linear in BSA, separate male and female strata ----
     # Both sexes carry their own intercept AND slope, so both are stratum-suffixed; neither
     # sex is an offset from the other (Larizza 2018 Mathematical Models, theta_V equation).
     vc_intercept_male <- 0.495 ; label("Intercept of the C-peptide central volume vs BSA regression, male (L)") # Table 1 M0: aVm = 0.495 L, 181.584 %RSE
-    e_bsa_vc_male <- 1.982 ; label("Effect of BSA on the C-peptide central volume, male (L/m^2)") # Table 1 M0: bVm = 1.982 L/m^2, 22.630 %RSE
+    cov_bsa_vc_male <- 1.982 ; label("Effect of BSA on the C-peptide central volume, male (L/m^2)") # Table 1 M0: bVm = 1.982 L/m^2, 22.630 %RSE
     vc_intercept_female <- 1.520 ; label("Intercept of the C-peptide central volume vs BSA regression, female (L)") # Table 1 M0: aVf = 1.520 L, 48.365 %RSE
-    e_bsa_vc_female <- 1.432 ; label("Effect of BSA on the C-peptide central volume, female (L/m^2)") # Table 1 M0: bVf = 1.432 L/m^2, 28.790 %RSE
+    cov_bsa_vc_female <- 1.432 ; label("Effect of BSA on the C-peptide central volume, female (L/m^2)") # Table 1 M0: bVf = 1.432 L/m^2, 28.790 %RSE
 
     # ---- Additive residual errors, one per macro constant ----
     # Larizza 2018 Table 1 footnote c: 'SDs of the additive residual errors' -- these are
@@ -178,10 +178,10 @@ Larizza_2018_cpeptideKinetics_M0 <- function() {
 
     thalfShort <- thalf_short_normal * isNormal + thalf_short_obese * DIS_OBESE + thalf_short_diab * DIS_DIAB
     famp <- famp_normal * isNormal + famp_obese * DIS_OBESE + famp_diab * DIS_DIAB
-    thalfLong <- thalf_long_intercept + e_age_thalfLong * AGE
+    thalfLong <- thalf_long_intercept + cov_age_thalfLong * AGE
     vc <-
-      (vc_intercept_male + e_bsa_vc_male * BSA) * (1 - SEXF) +
-      (vc_intercept_female + e_bsa_vc_female * BSA) * SEXF
+      (vc_intercept_male + cov_bsa_vc_male * BSA) * (1 - SEXF) +
+      (vc_intercept_female + cov_bsa_vc_female * BSA) * SEXF
 
     # The micro rate constants of the linear two-compartment C-peptide model follow from the
     # macro constants by the algebraic relations in Larizza 2018 Mathematical Models:

@@ -129,14 +129,14 @@ Axelsen_2024_selexipag_adult <- function() {
     # model; for the categorical covariates it is exp(beta * indicator), NOT
     # the (1 + beta * indicator) form used by the sibling Krause_2017_selexipag
     # extraction.
-    e_wt_cl        <-  0.546;  label("Power exponent of body weight on selexipag CL/F (unitless)")                  # Table 1 adult column: beta_CL(WEIGHTBL) = 0.546, RSE 36.4% (control stream $THETA 12 = 0.545841)
-    e_tbili_cl     <- -0.442;  label("Power exponent of total bilirubin on selexipag CL/F (unitless)")              # Table 1 adult column: beta_CL(BILIBL) = -0.442, RSE 21.6% (control stream $THETA 13 = -0.441952)
-    e_wt_vc        <-  1.04;   label("Power exponent of body weight on selexipag Vp/F (unitless)")                  # Table 1 adult column: beta_Vp(WEIGHTBL) = 1.04, RSE 17.7% (control stream $THETA 15 = 1.03797)
-    e_wt_vc_act    <-  0.803;  label("Power exponent of body weight on JNJ-68006861 Vm/F (unitless)")               # Table 1 adult column: beta_Vm(WEIGHTBL) = 0.803, RSE 12.7% (control stream $THETA 14 = 0.80287)
-    e_sexf_km_act  <-  0.148;  label("Log-scale effect of male sex on JNJ-68006861 km (unitless)")                  # Table 1 adult column: beta_km(SEXN_0) = 0.148, RSE 31.6%; carried on the male indicator (1 - SEXF) because females are the reference
-    e_era_km_act   <-  0.164;  label("Log-scale effect of ERA-only PAH comedication on JNJ-68006861 km (unitless)")            # Table 1 adult column: beta_km(COPAH1_1) = 0.164, RSE 41.5%
-    e_pde5_km_act  <-  0.0633; label("Log-scale effect of PDE5I-only PAH comedication on JNJ-68006861 km (unitless)")          # Table 1 adult column: beta_km(COPAH2_1) = 0.0633, RSE 96.1% (imprecise but retained to keep the four-level categorical intact)
-    e_combo_km_act <-  0.358;  label("Log-scale effect of ERA + PDE5I PAH comedication on JNJ-68006861 km (unitless)")         # Table 1 adult column: beta_km(COPAH3_1) = 0.358, RSE 17.2%
+    cov_wt_cl        <-  0.546;  label("Power exponent of body weight on selexipag CL/F (unitless)")                  # Table 1 adult column: beta_CL(WEIGHTBL) = 0.546, RSE 36.4% (control stream $THETA 12 = 0.545841)
+    cov_tbili_cl     <- -0.442;  label("Power exponent of total bilirubin on selexipag CL/F (unitless)")              # Table 1 adult column: beta_CL(BILIBL) = -0.442, RSE 21.6% (control stream $THETA 13 = -0.441952)
+    cov_wt_vc        <-  1.04;   label("Power exponent of body weight on selexipag Vp/F (unitless)")                  # Table 1 adult column: beta_Vp(WEIGHTBL) = 1.04, RSE 17.7% (control stream $THETA 15 = 1.03797)
+    cov_wt_vc_act    <-  0.803;  label("Power exponent of body weight on JNJ-68006861 Vm/F (unitless)")               # Table 1 adult column: beta_Vm(WEIGHTBL) = 0.803, RSE 12.7% (control stream $THETA 14 = 0.80287)
+    cov_sexf_km_act  <-  0.148;  label("Log-scale effect of male sex on JNJ-68006861 km (unitless)")                  # Table 1 adult column: beta_km(SEXN_0) = 0.148, RSE 31.6%; carried on the male indicator (1 - SEXF) because females are the reference
+    cov_era_km_act   <-  0.164;  label("Log-scale effect of ERA-only PAH comedication on JNJ-68006861 km (unitless)")            # Table 1 adult column: beta_km(COPAH1_1) = 0.164, RSE 41.5%
+    cov_pde5_km_act  <-  0.0633; label("Log-scale effect of PDE5I-only PAH comedication on JNJ-68006861 km (unitless)")          # Table 1 adult column: beta_km(COPAH2_1) = 0.0633, RSE 96.1% (imprecise but retained to keep the four-level categorical intact)
+    cov_combo_km_act <-  0.358;  label("Log-scale effect of ERA + PDE5I PAH comedication on JNJ-68006861 km (unitless)")         # Table 1 adult column: beta_km(COPAH3_1) = 0.358, RSE 17.2%
 
     # ---------------- IIV (variances on the log / logit scale) ----------------
     # Table 1's note states "omega values reported as standard deviation", and
@@ -173,8 +173,8 @@ Axelsen_2024_selexipag_adult <- function() {
     # ----- Individual parameters: selexipag (parent) --------------------------
     ka   <- exp(lka + etalka)
     kmet <- exp(lkmet + etalkmet)
-    cl   <- exp(lcl + etalcl) * (WT / ref_wt)^e_wt_cl * (TBILI / ref_tbili)^e_tbili_cl
-    vc   <- exp(lvc + etalvc) * (WT / ref_wt)^e_wt_vc
+    cl   <- exp(lcl + etalcl) * (WT / ref_wt)^cov_wt_cl * (TBILI / ref_tbili)^cov_tbili_cl
+    vc   <- exp(lvc + etalvc) * (WT / ref_wt)^cov_wt_vc
     k12  <- exp(lk12 + etalk12)
     k21  <- exp(lk21 + etalk21)
 
@@ -188,12 +188,12 @@ Axelsen_2024_selexipag_adult <- function() {
     # control stream adds them to MU_7 on the log scale before exponentiating.
     # The male indicator is (1 - SEXF): the control stream's SEXN_0 flags
     # SEXN == 0 with females (SEXN == 1) as the reference.
-    vc_act  <- exp(lvc_act + etalvc_act) * (WT / ref_wt)^e_wt_vc_act
+    vc_act  <- exp(lvc_act + etalvc_act) * (WT / ref_wt)^cov_wt_vc_act
     km_act  <- exp(lkm_act + etalkm_act +
-                     e_sexf_km_act  * (1 - SEXF) +
-                     e_era_km_act   * CONMED_ERA +
-                     e_pde5_km_act  * CONMED_PDE5I +
-                     e_combo_km_act * CONMED_ERA_PDE5I)
+                     cov_sexf_km_act  * (1 - SEXF) +
+                     cov_era_km_act   * CONMED_ERA +
+                     cov_pde5_km_act  * CONMED_PDE5I +
+                     cov_combo_km_act * CONMED_ERA_PDE5I)
     k34_act <- exp(lk34_act + etalk34_act)
     k43_act <- exp(lk43_act + etalk43_act)
 

@@ -87,10 +87,10 @@ across the three models.
 | `lka` (`Ka`, G/G ref) | `log(0.999)` 1/h (RSE 43.7%) | Table 4 & Table 6 ('Warfarin') |
 | `lcl` (`CL/F`, G/G ref) | `log(0.117)` L/h (RSE 8%) | Table 4 & Table 6 ('Warfarin') |
 | `lvc` (`V/F`) | `log(11.3)` L (RSE 16%) | Table 4 & Table 6 ('Warfarin') |
-| `e_snp_proc_rs5936_hom_ka` (`PROC on Ka(T/T)`) | `0.0355` (RSE 45.6%) | Table 4 & Table 6 ('Warfarin', G/G = 1) |
-| `e_snp_proc_rs5936_het_ka` (`PROC on Ka(T/G)`) | `4.29` (RSE 60.1%) | Table 4 & Table 6 ('Warfarin', G/G = 1) |
-| `e_snp_proc_rs5936_hom_cl` (`PROC on CL(T/T)`) | `0.764` (RSE 9.4%) | Table 4 & Table 6 ('Warfarin', G/G = 1) |
-| `e_snp_proc_rs5936_het_cl` (`PROC on CL(T/G)`) | `0.941` (RSE 9.1%) | Table 4 & Table 6 ('Warfarin', G/G = 1) |
+| `cov_snp_proc_rs5936_hom_ka` (`PROC on Ka(T/T)`) | `0.0355` (RSE 45.6%) | Table 4 & Table 6 ('Warfarin', G/G = 1) |
+| `cov_snp_proc_rs5936_het_ka` (`PROC on Ka(T/G)`) | `4.29` (RSE 60.1%) | Table 4 & Table 6 ('Warfarin', G/G = 1) |
+| `cov_snp_proc_rs5936_hom_cl` (`PROC on CL(T/T)`) | `0.764` (RSE 9.4%) | Table 4 & Table 6 ('Warfarin', G/G = 1) |
+| `cov_snp_proc_rs5936_het_cl` (`PROC on CL(T/G)`) | `0.941` (RSE 9.1%) | Table 4 & Table 6 ('Warfarin', G/G = 1) |
 | `IIVKa/F` | `0 (FIX)` (omitted) | Table 4 & Table 6 ('Warfarin') |
 | `etalcl` (`IIV CL/F`) | `0.0552` variance (RSE 8.8%) | Table 4 & Table 6 ('Warfarin') |
 | `etalvc` (`IIV V/F`) | `0.501` variance (RSE 17%) | Table 4 & Table 6 ('Warfarin') |
@@ -104,8 +104,8 @@ across the three models.
 | `lka` (`Ka`, G/G ref) | `log(0.586)` 1/h (RSE 129.4%) | Table 4 & Table 6 ('R-warfarin') |
 | `lcl` (`CL/F`) | `log(0.158)` L/h (RSE 3.7%) | Table 4 & Table 6 ('R-warfarin') |
 | `lvc` (`V/F`) | `log(17.8)` L (RSE 17.9%) | Table 4 & Table 6 ('R-warfarin') |
-| `e_snp_proc_rs5936_hom_ka` (`PROC on Ka(T/T)`) | `0.055` (RSE 120.9%) | Table 4 & Table 6 ('R-warfarin', G/G = 1) |
-| `e_snp_proc_rs5936_het_ka` (`PROC on Ka(T/G)`) | `4.52` (RSE 121.2%) | Table 4 & Table 6 ('R-warfarin', G/G = 1) |
+| `cov_snp_proc_rs5936_hom_ka` (`PROC on Ka(T/T)`) | `0.055` (RSE 120.9%) | Table 4 & Table 6 ('R-warfarin', G/G = 1) |
+| `cov_snp_proc_rs5936_het_ka` (`PROC on Ka(T/G)`) | `4.52` (RSE 121.2%) | Table 4 & Table 6 ('R-warfarin', G/G = 1) |
 | `etalka` (`IIVKa/F`) | `0.206` variance (RSE 115.3%) | Table 4 & Table 6 ('R-warfarin') |
 | `etalcl` (`IIV CL/F`) | `0.072` variance (RSE 9.4%) | Table 4 & Table 6 ('R-warfarin') |
 | `etalvc` (`IIV V/F`) | `0.588` variance (RSE 18.9%) | Table 4 & Table 6 ('R-warfarin') |
@@ -120,15 +120,15 @@ across the three models.
 | `lka` (`KA`, PROC G/G, CDDP = 0) | `log(1.44)` 1/h (RSE 44.2%) | Table 5 & Table 6 (Table 4 PK-only: 1.69) |
 | `lcl` (`CL/F`, CYP2C9*3 A/A) | `log(0.356)` L/h (RSE 4.7%) | Table 5 & Table 6 (Table 4 PK-only: 0.357) |
 | `lvc` (`V/F`) | `log(26.1)` L (RSE 14.3%) | Table 5 & Table 6 (Table 4 PK-only: 25.5) |
-| `e_snp_proc_rs5936_hom_ka` (`PROC on Ka(T/T)`) | `0.272` (RSE 64%) | Table 5 & Table 6 (Table 4 PK-only: 0.21) |
-| `e_snp_proc_rs5936_het_ka` (`PROC on Ka(T/G)`) | `12.2` (RSE 65.1%) | Table 5 & Table 6 (Table 4 PK-only: 15.7) |
-| `e_conmed_cddp_ka` (`CDDP* on Ka`) | `-0.728` (RSE 20.1%) | Table 5 & Table 6 (Table 4 PK-only: -0.796) |
-| `e_cyp2c9_s3_cl` (`CYP2C9*3 on CL(A/C)`) | `0.69` (RSE 14.5%) | Table 5 & Table 6 (Table 4 PK-only: 0.686) |
+| `cov_snp_proc_rs5936_hom_ka` (`PROC on Ka(T/T)`) | `0.272` (RSE 64%) | Table 5 & Table 6 (Table 4 PK-only: 0.21) |
+| `cov_snp_proc_rs5936_het_ka` (`PROC on Ka(T/G)`) | `12.2` (RSE 65.1%) | Table 5 & Table 6 (Table 4 PK-only: 15.7) |
+| `cov_conmed_cddp_ka` (`CDDP* on Ka`) | `-0.728` (RSE 20.1%) | Table 5 & Table 6 (Table 4 PK-only: -0.796) |
+| `cov_cyp2c9_s3_cl` (`CYP2C9*3 on CL(A/C)`) | `0.69` (RSE 14.5%) | Table 5 & Table 6 (Table 4 PK-only: 0.686) |
 | `lke0` (`KE0` at AST 22.9 U/L) | `log(0.0365)` 1/h (RSE 48.2%) | Table 5 & Table 6 |
 | `le0` (`E0`) | `log(1.21)` (RSE 4.9%) | Table 5 & Table 6 |
 | `lemax` (`EMAX`) | `log(3.54)` (RSE 81.1%) | Table 5 & Table 6 |
 | `lec50` (`EC50`) | `log(0.889)` mg/L (RSE 113.6%) | Table 5 & Table 6 |
-| `e_ast_ke0` (`AST ON KE0`, ref 22.9 U/L) | `0.0006` L/U (RSE 0.7%) | Table 5 & Table 6; Methods Eq. 5 |
+| `cov_ast_ke0` (`AST ON KE0`, ref 22.9 U/L) | `0.0006` L/U (RSE 0.7%) | Table 5 & Table 6; Methods Eq. 5 |
 | `etalka` (`IIV KA`) | `2.14` variance (RSE 58.9%) | Table 5 & Table 6 (Table 4 PK-only: 2.29) |
 | `etalcl` (`IIV CL/F`) | `0.0984` variance (RSE 14.5%) | Table 5 & Table 6 (Table 4 PK-only: 0.105) |
 | `etalvc` (`IIV V/F`) | `0.503` variance (RSE 41.6%) | Table 5 & Table 6 (Table 4 PK-only: 0.438) |
@@ -703,7 +703,7 @@ shift between Period 1 (warfarin alone) and Period 2 (warfarin + CDDP).
   For concomitant CDDP (`CDDP* on Ka = -0.728`, bootstrap 95% CI `-0.866` to
   `0.095`), an additive shift would yield negative `Ka` in *PROC* T/T subjects
   and at the lower bootstrap CI; it is encoded as the sign-preserving fractional
-  linear form `1 + e_conmed_cddp_ka * CONMED_CDDP` (Methods Equation 5 with
+  linear form `1 + cov_conmed_cddp_ka * CONMED_CDDP` (Methods Equation 5 with
   reference 0), giving a 72.8% reduction in `Ka` when CDDP is co-administered.
 - **AST centering value on `ke0`:** Methods Equation (5) specifies linear
   centering around the cohort median, but Table 1 reports only the cohort mean

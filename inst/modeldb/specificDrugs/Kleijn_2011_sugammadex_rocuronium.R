@@ -252,17 +252,17 @@ Kleijn_2011_sugammadex_rocuronium <- function() {
 
     # Sugammadex CL covariate effects (Table 4 'Pharmacokinetic model
     # sugammadex' rows). The REN saturation form is CL = exp(lcl) *
-    # (2 * CRCL / (CRCL + 119))^e_crcl_cl; at CRCL = 119 the bracket
+    # (2 * CRCL / (CRCL + 119))^cov_crcl_cl; at CRCL = 119 the bracket
     # is 1 and structural CL is recovered.
-    e_crcl_cl <- 1.29;     label("Sugammadex CL renal-function power exponent (unitless)")  # Table 4 sug: REN = [2*CR/(CR+119)]^theta = 1.29, RSE 4.77%
-    e_wt_cl   <- 0.00378;  label("Sugammadex CL linear BW shift from BW = 74.5 kg (1/kg)")  # Table 4 sug: CL_BW = 1 + theta*(BW-74.5) = 0.00378, RSE 19.1%
+    cov_crcl_cl <- 1.29;     label("Sugammadex CL renal-function power exponent (unitless)")  # Table 4 sug: REN = [2*CR/(CR+119)]^theta = 1.29, RSE 4.77%
+    cov_wt_cl   <- 0.00378;  label("Sugammadex CL linear BW shift from BW = 74.5 kg (1/kg)")  # Table 4 sug: CL_BW = 1 + theta*(BW-74.5) = 0.00378, RSE 19.1%
 
     # Sugammadex V1 covariate effects.
-    e_wt_vc       <- -0.00354;  label("Sugammadex V1 linear BW shift from BW = 74.5 kg (1/kg)")  # Table 4 sug: V1_BW = 1 + theta*(BW-74.5) = -0.00354, RSE 23.1%
-    e_race_asian_vc <- -0.16;   label("Sugammadex V1 multiplicative Asian-vs-non-Asian fractional change (unitless)")  # Table 4 sug: V1_RAC (Asian) = 1 + theta = -0.16, RSE 22.9%
+    cov_wt_vc       <- -0.00354;  label("Sugammadex V1 linear BW shift from BW = 74.5 kg (1/kg)")  # Table 4 sug: V1_BW = 1 + theta*(BW-74.5) = -0.00354, RSE 23.1%
+    cov_race_asian_vc <- -0.16;   label("Sugammadex V1 multiplicative Asian-vs-non-Asian fractional change (unitless)")  # Table 4 sug: V1_RAC (Asian) = 1 + theta = -0.16, RSE 22.9%
 
     # Sugammadex V2 covariate effects.
-    e_crcl_vp <- -0.00305;  label("Sugammadex V2 exponential CRCL shift from 119 mL/min (1/(mL/min))")  # Table 4 sug: V2_CR = Exp[theta*(CR-119)] = -0.00305, RSE 18.3%
+    cov_crcl_vp <- -0.00305;  label("Sugammadex V2 exponential CRCL shift from 119 mL/min (1/(mL/min))")  # Table 4 sug: V2_CR = Exp[theta*(CR-119)] = -0.00305, RSE 18.3%
 
     # ============================================================
     # ROCURONIUM PK (Table 4 'Pharmacokinetic model rocuronium'
@@ -275,16 +275,16 @@ Kleijn_2011_sugammadex_rocuronium <- function() {
     lvp_roc <- log(6.76);  label("Rocuronium V2 at BW = 70 kg, AGE = 43 y (L)")                    # Table 4 roc: V2 = 6.76 L, RSE 2.22%
 
     # Rocuronium CL covariate effects.
-    e_age_cl_roc <- -0.00678; label("Rocuronium CL linear AGE shift from 43 years (1/year)")     # Table 4 roc: CL_AGE = 1 + theta*(AGE-43) = -0.00678, RSE 16.1%
+    cov_age_cl_roc <- -0.00678; label("Rocuronium CL linear AGE shift from 43 years (1/year)")     # Table 4 roc: CL_AGE = 1 + theta*(AGE-43) = -0.00678, RSE 16.1%
 
     # Rocuronium V1 covariate effects.
-    e_crcl_vc_roc <- -0.00143; label("Rocuronium V1 exponential CRCL shift from 119 mL/min (1/(mL/min))")  # Table 4 roc: V1_CR = Exp[theta*(CR-119)] = -0.00143, RSE 26.4%
+    cov_crcl_vc_roc <- -0.00143; label("Rocuronium V1 exponential CRCL shift from 119 mL/min (1/(mL/min))")  # Table 4 roc: V1_CR = Exp[theta*(CR-119)] = -0.00143, RSE 26.4%
 
     # Rocuronium Q2 covariate effects.
-    e_race_asian_q_roc <- -0.212; label("Rocuronium Q2 multiplicative Asian-vs-non-Asian fractional change (unitless)")  # Table 4 roc: Q2_RAC (Asian) = 1 + theta = -0.212, RSE 38.2%
+    cov_race_asian_q_roc <- -0.212; label("Rocuronium Q2 multiplicative Asian-vs-non-Asian fractional change (unitless)")  # Table 4 roc: Q2_RAC (Asian) = 1 + theta = -0.212, RSE 38.2%
 
     # Rocuronium V2 covariate effects.
-    e_age_vp_roc <- 0.00613; label("Rocuronium V2 exponential AGE shift from 43 years (1/year)")  # Table 4 roc: V2_AGE = Exp[theta*(AGE-43)] = 0.00613, RSE 20.6%
+    cov_age_vp_roc <- 0.00613; label("Rocuronium V2 exponential AGE shift from 43 years (1/year)")  # Table 4 roc: V2_AGE = Exp[theta*(AGE-43)] = 0.00613, RSE 20.6%
 
     # ============================================================
     # COMPLEX-FORMATION KINETICS (Table 4 'Pharmacokinetic model
@@ -310,8 +310,8 @@ Kleijn_2011_sugammadex_rocuronium <- function() {
     le0   <- log(104);   label("Typical baseline T4/T1 twitch ratio; paper reports E0 = theta * 100 with theta = 1.04 so E0 = 104 on T4/T1 x 100 scale (unitless)")  # Table 4 roc PD: E0 = theta * 100 = 1.04 * 100 = 104, RSE 1.51%
 
     # Sevoflurane covariate effects on keo and EC50 (Table 4 roc PD).
-    e_conmed_sevo_ke0  <- -0.567; label("Sevoflurane multiplicative fractional change on keo (unitless)")   # Table 4 roc PD: keo_SEV = 1 + theta = -0.567, RSE 8.94%; sevoflurane slows equilibration t1/2 from 5.2 min to 12 min
-    e_conmed_sevo_ec50 <- -0.395; label("Sevoflurane multiplicative fractional change on EC50 (unitless)")  # Table 4 roc PD: EC50_SEV = 1 + theta = -0.395, RSE 12.0%; sevoflurane drops EC50 from 1.62 uM to 0.98 uM (40% potentiation)
+    cov_conmed_sevo_ke0  <- -0.567; label("Sevoflurane multiplicative fractional change on keo (unitless)")   # Table 4 roc PD: keo_SEV = 1 + theta = -0.567, RSE 8.94%; sevoflurane slows equilibration t1/2 from 5.2 min to 12 min
+    cov_conmed_sevo_ec50 <- -0.395; label("Sevoflurane multiplicative fractional change on EC50 (unitless)")  # Table 4 roc PD: EC50_SEV = 1 + theta = -0.395, RSE 12.0%; sevoflurane drops EC50 from 1.62 uM to 0.98 uM (40% potentiation)
 
     # ============================================================
     # SUGAMMADEX PD (Table 4 'Pharmacodynamic model sugammadex'
@@ -385,18 +385,18 @@ Kleijn_2011_sugammadex_rocuronium <- function() {
     # REN saturates from 0 (CRCL = 0) to 2 at CRCL >> 119; at the
     # reference CRCL = 119 mL/min, REN = 1 and structural CL is
     # recovered.
-    ren_factor <- (2 * CRCL / (CRCL + 119))^e_crcl_cl
-    cl_bw_sug  <- 1 + e_wt_cl * (WT - 74.5)
+    ren_factor <- (2 * CRCL / (CRCL + 119))^cov_crcl_cl
+    cl_bw_sug  <- 1 + cov_wt_cl * (WT - 74.5)
     cl <- exp(lcl + etalcl) * ren_factor * cl_bw_sug
     # Note: NO allometric (BW/70)^0.75 on sugammadex CL per paper.
 
-    vc_bw_sug   <- 1 + e_wt_vc * (WT - 74.5)
-    vc_race_sug <- 1 + e_race_asian_vc * RACE_ASIAN
+    vc_bw_sug   <- 1 + cov_wt_vc * (WT - 74.5)
+    vc_race_sug <- 1 + cov_race_asian_vc * RACE_ASIAN
     vc <- exp(lvc) * vc_bw_sug * vc_race_sug * wt_ratio
 
     q  <- exp(lq) * wt_ratio^0.75
 
-    vp <- exp(lvp) * exp(e_crcl_vp * (CRCL - 119)) * wt_ratio
+    vp <- exp(lvp) * exp(cov_crcl_vp * (CRCL - 119)) * wt_ratio
 
     # Micro-rates for the sugammadex PK subsystem (also reused for
     # the complex subsystem since complex PK = sugammadex PK).
@@ -407,15 +407,15 @@ Kleijn_2011_sugammadex_rocuronium <- function() {
     # ---------------------------------------------------------------
     # ROCURONIUM PK individual parameters
     # ---------------------------------------------------------------
-    cl_age_roc <- 1 + e_age_cl_roc * (AGE - 43)
+    cl_age_roc <- 1 + cov_age_cl_roc * (AGE - 43)
     cl_roc <- exp(lcl_roc + etalcl_roc) * cl_age_roc * wt_ratio^0.75
 
-    vc_roc <- exp(lvc_roc + etalvc_roc) * exp(e_crcl_vc_roc * (CRCL - 119)) * wt_ratio
+    vc_roc <- exp(lvc_roc + etalvc_roc) * exp(cov_crcl_vc_roc * (CRCL - 119)) * wt_ratio
 
-    q_race_roc <- 1 + e_race_asian_q_roc * RACE_ASIAN
+    q_race_roc <- 1 + cov_race_asian_q_roc * RACE_ASIAN
     q_roc <- exp(lq_roc) * q_race_roc * wt_ratio^0.75
 
-    vp_roc <- exp(lvp_roc + etalvp_roc) * exp(e_age_vp_roc * (AGE - 43)) * wt_ratio
+    vp_roc <- exp(lvp_roc + etalvp_roc) * exp(cov_age_vp_roc * (AGE - 43)) * wt_ratio
 
     kel_roc <- cl_roc / vc_roc
     k12_roc <- q_roc  / vc_roc
@@ -432,10 +432,10 @@ Kleijn_2011_sugammadex_rocuronium <- function() {
     # ---------------------------------------------------------------
     # ROCURONIUM PD individual parameters
     # ---------------------------------------------------------------
-    ke0_sev_factor <- 1 + e_conmed_sevo_ke0 * CONMED_SEVO
+    ke0_sev_factor <- 1 + cov_conmed_sevo_ke0 * CONMED_SEVO
     ke0 <- exp(lke0 + etalke0) * ke0_sev_factor * wt_ratio^(-0.25)
 
-    ec50_sev_factor <- 1 + e_conmed_sevo_ec50 * CONMED_SEVO
+    ec50_sev_factor <- 1 + cov_conmed_sevo_ec50 * CONMED_SEVO
     ec50 <- exp(lec50 + etalec50) * ec50_sev_factor
 
     hill_i <- hill * exp(etahill)

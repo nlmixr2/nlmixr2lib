@@ -316,21 +316,21 @@ Kengo_2025_atazanavir <- function() {
     # prints the resulting fold-changes and percentage changes, which are the
     # values used here; the control stream initials reproduce them
     # (1 + 2.08781 = 3.09, 1 + 1.01864 = 2.02, 1 - 0.784495 = 0.216).
-    e_rif_qd_cl <- 3.05
+    cov_rif_qd_cl <- 3.05
     label("Fold-change in CL when rifampicin is added to once-daily ATV/r (unitless)")                  # Table 2 fold-change in CL for ATV/r QD + RIF 3.05 (2.67-3.45); THETA 12
-    e_rif_bid_cl <- 2.03
+    cov_rif_bid_cl <- 2.03
     label("Fold-change in CL when rifampicin is given with twice-daily ATV/r (unitless)")               # Table 2 fold-change in CL for ATV/r BID + RIF 2.03 (1.82-2.25); THETA 13
-    e_rif_qd_fdepot <- -0.525
+    cov_rif_qd_fdepot <- -0.525
     label("Change in bioavailability when rifampicin is added to once-daily ATV/r (fraction)")       # Table 2 change in F for ATV/r QD + RIF -52.5% (-62.5 to -41.4); THETA 14
-    e_rif_ka <- -0.673
+    cov_rif_ka <- -0.673
     label("Change in ka on rifampicin, both once- and twice-daily ATV/r (fraction)")                 # Table 2 change in ka due to RIF -67.3% (-76.2 to -53.2); THETA 16
-    e_selfadmin_iov <- 1.63
+    cov_selfadmin_iov <- 1.63
     label("Multiplier on the between-occasion etas of ka, MTT and F for a self-administered dose (unitless)")  # Table 2 scaling factor on BOV for unobserved dose 1.63 (1.26-2.10); THETA 10
 
     # --- Allometric exponents, fixed by the authors rather than estimated.
-    e_ffm_cl <- fixed(0.75)
+    cov_ffm_cl <- fixed(0.75)
     label("Allometric exponent of fat-free mass on CL and Q (unitless)")                             # Kengo 2025 Methods 2.3 allometric scaling; control stream ALLMCL_FFM = (FFM/42)**0.75
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Allometric exponent of fat-free mass on Vc and Vp (unitless)")                            # Kengo 2025 Methods 2.3 allometric scaling; control stream ALLMV_FFM = (FFM/42)
 
     # --- Random effects. Kengo 2025 Table 2 footnote c defines the tabulated
@@ -437,7 +437,7 @@ Kengo_2025_atazanavir <- function() {
     # Doses that were not directly observed inflate the between-occasion etas
     # of all three absorption parameters, per $PK
     #   IF (OBS.EQ.0) THEN BOVKA = SCALE_BOV*BOVKA ... ENDIF
-    iov_scale <- 1 + (e_selfadmin_iov - 1) * SELFADMIN
+    iov_scale <- 1 + (cov_selfadmin_iov - 1) * SELFADMIN
 
     # Between-visit variability on clearance. The control stream selects
     # ETA(42)-ETA(45) on a separate VISIT column; the DERIVE design pairs two
@@ -454,22 +454,22 @@ Kengo_2025_atazanavir <- function() {
 
     # Clearance rises 3.05-fold on once-daily and 2.03-fold on twice-daily
     # ATV/r with rifampicin; exactly one of the two branches is active.
-    cl_rif <- 1 + (e_rif_qd_cl - 1) * rif_qd + (e_rif_bid_cl - 1) * rif_bid
+    cl_rif <- 1 + (cov_rif_qd_cl - 1) * rif_qd + (cov_rif_bid_cl - 1) * rif_bid
     # Bioavailability falls 52.5% on once-daily ATV/r with rifampicin and is
     # fully restored on twice-daily ATV/r (Table 2 prints no BID + RIF entry
     # and Results 3.4 states that doubling the dosing frequency restored
     # atazanavir bioavailability), so only the QD + RIF branch appears.
-    fdepot_rif <- 1 + e_rif_qd_fdepot * rif_qd
+    fdepot_rif <- 1 + cov_rif_qd_fdepot * rif_qd
     # Absorption slows by the same 67.3% in both rifampicin arms.
-    ka_rif <- 1 + e_rif_ka * CONMED_RIF
+    ka_rif <- 1 + cov_rif_ka * CONMED_RIF
 
     # 3. Individual parameters. Clearance and both volumes are allometrically
     # scaled on fat-free mass against the 42 kg reference; ka, MTT and NN are
     # not size-scaled.
-    cl <- exp(lcl + etalcl + bvv_cl) * (FFM / 42)^e_ffm_cl * cl_rif
-    vc <- exp(lvc) * (FFM / 42)^e_ffm_vc
-    q <- exp(lq) * (FFM / 42)^e_ffm_cl
-    vp <- exp(lvp) * (FFM / 42)^e_ffm_vc
+    cl <- exp(lcl + etalcl + bvv_cl) * (FFM / 42)^cov_ffm_cl * cl_rif
+    vc <- exp(lvc) * (FFM / 42)^cov_ffm_vc
+    q <- exp(lq) * (FFM / 42)^cov_ffm_cl
+    vp <- exp(lvp) * (FFM / 42)^cov_ffm_vc
     ka <- exp(lka + iov_ka * iov_scale) * ka_rif
     mtt <- exp(lmtt + iov_mtt * iov_scale)
     ntr <- exp(lntr)

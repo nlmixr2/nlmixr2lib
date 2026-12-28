@@ -95,7 +95,7 @@ Zhou_2018_alisertib_stomatitis <- function() {
 
   ini({
     # ================================================================
-    #   logit(p) = logit_ref + e_auc_logit * log(AUC_ALIS)
+    #   logit(p) = logit_ref + cov_auc_logit * log(AUC_ALIS)
     #
     # FIGURE-DERIVED PARAMETERS. Zhou 2018 publishes no coefficient
     # table for the exposure-safety logistic regressions; Figure 7
@@ -117,7 +117,7 @@ Zhou_2018_alisertib_stomatitis <- function() {
     # ================================================================
 
     logit_ref <- -6.485; label("Logit of the grade 2 or higher stomatitis probability at a time-averaged alisertib AUC of 1 umol*h/L/day (unitless)")  # digitised from Zhou 2018 Figure 7 panel B; not tabulated in the source
-    e_auc_logit <- 1.434; label("Change in the log-odds of grade 2 or higher stomatitis per unit increase in the natural log of the time-averaged alisertib AUC (unitless)")  # digitised from Zhou 2018 Figure 7 panel B; not tabulated in the source
+    cov_auc_logit <- 1.434; label("Change in the log-odds of grade 2 or higher stomatitis per unit increase in the natural log of the time-averaged alisertib AUC (unitless)")  # digitised from Zhou 2018 Figure 7 panel B; not tabulated in the source
 
     # The source likelihood is Bernoulli, so it estimates neither a
     # random effect nor a residual variance. The small additive term
@@ -127,7 +127,7 @@ Zhou_2018_alisertib_stomatitis <- function() {
   })
 
   model({
-    logit_stomatitis_grade2 <- logit_ref + e_auc_logit * log(AUC_ALIS)
+    logit_stomatitis_grade2 <- logit_ref + cov_auc_logit * log(AUC_ALIS)
     prob_stomatitis_grade2 <- expit(logit_stomatitis_grade2)
 
     prob_stomatitis_grade2 ~ add(addSd_prob_stomatitis_grade2)

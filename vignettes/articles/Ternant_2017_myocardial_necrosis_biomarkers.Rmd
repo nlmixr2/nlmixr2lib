@@ -92,8 +92,8 @@ deviations (omega) and encoded as variances (omega squared).
 | Parameter | CK | cTnI | CK-MB | Source |
 |-----------|----|------|-------|--------|
 | `lbtot` (BTOT at AAR = 0, control) | 2120 | 196 | 167 | Table 2 'B TOT' |
-| `e_trt_btot` (conditioning arm on log BTOT) | -0.43 | -0.56 | -0.75 | Table 2 'Arm on BTOT' |
-| `e_aar_btot` (AAR on BTOT, per % ACS) | 0.020 | 0.019 | 0.037 | Table 2 'AAR on BTOT' |
+| `cov_trt_btot` (conditioning arm on log BTOT) | -0.43 | -0.56 | -0.75 | Table 2 'Arm on BTOT' |
+| `cov_aar_btot` (AAR on BTOT, per % ACS) | 0.020 | 0.019 | 0.037 | Table 2 'AAR on BTOT' |
 | `lb0` (level at first sample) | 173 | 0.11 | 43.1 | Table 2 'B1' |
 | `logitfslow` (Fr) | 0.15 | 0.53 | -- | Table 2 'Fr' |
 | `lntr1` (n1) | 2.5 | 2.0 | 1.0 | Table 2 'n1' |

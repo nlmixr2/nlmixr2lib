@@ -72,11 +72,11 @@ Jiang_2024_ruzotolimod_fls_grade2_cxcl10 <- function() {
   ini({
     # Figure 4d fitted logistic curve, digitised by the maintainers
     # (coefficients not printed in Jiang 2024):
-    # logit(p) = logit_ref + e_cxcl10_logit * CXCL10_FOLD_CHANGE_MAX.
+    # logit(p) = logit_ref + cov_cxcl10_logit * CXCL10_FOLD_CHANGE_MAX.
     # Linear-x residual SD = 0.0020 on the probability scale (vs 0.0203 for
     # log-x); midpoint near 34.9-fold change from baseline.
     logit_ref <- -4.122; label("Logit of the probability of moderate-or-severe flu-like symptoms at zero CXCL10 fold change (unitless)") # figure-derived: Jiang 2024 Figure 4d fitted curve, digitised; intercept not printed
-    e_cxcl10_logit <- 0.1182; label("Log-odds of moderate-or-severe flu-like symptoms per 1-unit increase in CXCL10 maximum fold change from baseline (unitless)") # figure-derived: Jiang 2024 Figure 4d fitted curve, digitised; slope not printed
+    cov_cxcl10_logit <- 0.1182; label("Log-odds of moderate-or-severe flu-like symptoms per 1-unit increase in CXCL10 maximum fold change from baseline (unitless)") # figure-derived: Jiang 2024 Figure 4d fitted curve, digitised; slope not printed
 
     # Bernoulli likelihood in the source (R GLM, binomial family); no
     # variance components. Placeholder additive residual SD exists only so
@@ -85,7 +85,7 @@ Jiang_2024_ruzotolimod_fls_grade2_cxcl10 <- function() {
   })
 
   model({
-    logit_fls_grade2 <- logit_ref + e_cxcl10_logit * CXCL10_FOLD_CHANGE_MAX
+    logit_fls_grade2 <- logit_ref + cov_cxcl10_logit * CXCL10_FOLD_CHANGE_MAX
     prob_flu_like_symptoms_grade2 <- expit(logit_fls_grade2)
 
     prob_flu_like_symptoms_grade2 ~ add(addSd_prob_flu_like_symptoms_grade2)

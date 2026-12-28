@@ -107,11 +107,11 @@ Zitzmann_2026_bemnifosbuvir_ruzasvir <- function() {
     # Modes of action (Table 3 / Table 2 model B24)
     logiteps_alpha <- logit(0.9859)
     label("Drug effectiveness in blocking HCV RNA production eps_alpha, F0-F3 (fraction)") # Table 3: eps_alpha F0-F3 = 0.9859 (RSE 0.21%)
-    e_dis_cirrhosis_eps_alpha <- logit(0.9935) - logit(0.9859)
+    cov_dis_cirrhosis_eps_alpha <- logit(0.9935) - logit(0.9859)
     label("Logit-scale shift of eps_alpha for compensated cirrhosis F4 (unitless)") # Table 3: eps_alpha F4 = 0.9935 (RSE 0.22%), P = 0.00913
     logiteps_s <- logit(0.9978)
     label("Drug effectiveness in blocking virion assembly/secretion eps_s, F0-F3 (fraction)") # Table 3: eps_s F0-F3 = 0.9978 (RSE 0.04%)
-    e_dis_cirrhosis_eps_s <- logit(0.9904) - logit(0.9978)
+    cov_dis_cirrhosis_eps_s <- logit(0.9904) - logit(0.9978)
     label("Logit-scale shift of eps_s for compensated cirrhosis F4 (unitless)") # Table 3: eps_s F4 = 0.9904 (RSE 0.37%), P = 2.4e-5
     lkappa <- log(1.705)
     label("Drug-induced enhancement factor kappa of intracellular HCV RNA degradation (unitless)") # Table S5 model B24: kappa = 1.705 [1.516, 1.963]; Table 3 rounds to 1.70 (RSE 6.70%)
@@ -155,8 +155,8 @@ Zitzmann_2026_bemnifosbuvir_ruzasvir <- function() {
     alpha_r <- exp(lalpha_r)
     rho <- exp(lrho)
     mu <- exp(lmu)
-    eps_alpha <- expit(logiteps_alpha + e_dis_cirrhosis_eps_alpha * DIS_CIRRHOSIS + etalogiteps_alpha)
-    eps_s <- expit(logiteps_s + e_dis_cirrhosis_eps_s * DIS_CIRRHOSIS + etalogiteps_s)
+    eps_alpha <- expit(logiteps_alpha + cov_dis_cirrhosis_eps_alpha * DIS_CIRRHOSIS + etalogiteps_alpha)
+    eps_s <- expit(logiteps_s + cov_dis_cirrhosis_eps_s * DIS_CIRRHOSIS + etalogiteps_s)
     kappa <- exp(lkappa + etalkappa)
     gamma <- gamma_rc
 

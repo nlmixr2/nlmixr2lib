@@ -41,7 +41,7 @@ Klein_2026_alprazolam <- function() {
       reference_category = NULL,
       notes = paste(
         "Scales the central and peripheral volumes through a single freely estimated exponent",
-        "(e_wt_vc_vp = 0.470; Table S3 'Allometric scaling Vc and Vp'). Weight was tested on CL",
+        "(cov_wt_vc_vp = 0.470; Table S3 'Allometric scaling Vc and Vp'). Weight was tested on CL",
         "and Q and NO relationship could be detected, so CL and Q are NOT weight-scaled (Methods",
         "section 2.2 and Table S3 title). The paper does not state the normalising reference",
         "weight; 70 kg is assumed here as the rounded standard -- see the vignette Assumptions",
@@ -60,7 +60,7 @@ Klein_2026_alprazolam <- function() {
         "hepatic enzyme-inducing antiseizure medications (Methods section 2.2 and Introduction).",
         "15/99 subjects (15.2%) were on one at baseline, all in the adult ENGAGE-E-001 trial;",
         "no adolescent received one (Table S1). Applied on the log scale as",
-        "cl = exp(lcl + etalcl + e_conmed_eiaed_cl * CONMED_EIAED), giving a 95.5% increase in",
+        "cl = exp(lcl + etalcl + cov_conmed_eiaed_cl * CONMED_EIAED), giving a 95.5% increase in",
         "clearance. Patients on strong CYP3A4 inducers were excluded from the adolescent trial",
         "UP0100 by protocol (Methods section 2.1.2)."
       ),
@@ -186,14 +186,14 @@ Klein_2026_alprazolam <- function() {
     # ---------------------------------------------------------------
     # Covariate effects
     # ---------------------------------------------------------------
-    e_wt_vc_vp <- 0.470; label("Allometric exponent on (WT/70) shared by Vc and Vp (unitless)")         # Table S3: 'Allometric scaling Vc and Vp' 0.470 (95% CI 0.341-0.598); CI is symmetric on the natural scale ((0.341 + 0.598)/2 = 0.4695), so this is a plain THETA
+    cov_wt_vc_vp <- 0.470; label("Allometric exponent on (WT/70) shared by Vc and Vp (unitless)")         # Table S3: 'Allometric scaling Vc and Vp' 0.470 (95% CI 0.341-0.598); CI is symmetric on the natural scale ((0.341 + 0.598)/2 = 0.4695), so this is a plain THETA
 
     # Reported in Table S3 as a "% change" of 95.5 (95% CI 50.5-154.0). That CI
     # is symmetric on the log scale and not on the linear one:
     #   (log 1.505 + log 2.540)/2 = 0.67048 = log(1.955)   -> 95.5% increase
     #   (50.5 + 154.0)/2          = 102.25                 -> would be 102.3%
     # so the effect multiplies CL by exp(coefficient), as encoded in model().
-    e_conmed_eiaed_cl <- log(1.955); label("Log fold-change in CL/F with a concomitant enzyme-inducing antiseizure medication (unitless)")  # Table S3: effect of inducer ASMs on CL, +95.5% (95% CI 50.5-154.0%)
+    cov_conmed_eiaed_cl <- log(1.955); label("Log fold-change in CL/F with a concomitant enzyme-inducing antiseizure medication (unitless)")  # Table S3: effect of inducer ASMs on CL, +95.5% (95% CI 50.5-154.0%)
 
     # ---------------------------------------------------------------
     # Interindividual variability -- Table S3 "IIV" column.
@@ -229,10 +229,10 @@ Klein_2026_alprazolam <- function() {
     # 1. Individual parameters. CL and Q are deliberately NOT weight-scaled:
     #    the paper found no detectable weight relationship for either.
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl + e_conmed_eiaed_cl * CONMED_EIAED)
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl + cov_conmed_eiaed_cl * CONMED_EIAED)
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
     q  <- exp(lq  + etalq)
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp
 
     # Fraction of the dose taking the slow, first-order route through the depot.
     fdepot <- expit(logitfdepot + etalogitfdepot)

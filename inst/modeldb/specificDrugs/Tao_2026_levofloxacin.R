@@ -246,9 +246,9 @@ Tao_2026_levofloxacin <- function() {
     # exponent of 1.83 the central volume grows faster than body weight,
     # so weight-normalized V1 rises with size rather than staying flat.
     # ------------------------------------------------------------------
-    e_wt_cl <- 1.11; label("Power exponent on (WT / 24.05 kg) for CL (unitless)")           # Table 2 theta_BW_CL = 1.11 (RSE 12.88%); bootstrap median 1.09, 95% CI 0.76-1.29
-    e_creat_cl <- -0.20; label("Power exponent on (CREAT / 31.77 umol/L) for CL (unitless)") # Table 2 theta_SCr_CL = -0.20 (RSE 24.86%); bootstrap median -0.20, 95% CI -0.31 to -0.10
-    e_wt_vc <- 1.83; label("Power exponent on (WT / 24.05 kg) for Vc (unitless)")            # Table 2 theta_BW_V1 = 1.83 (RSE 14.66%); bootstrap median 1.77, 95% CI 1.24-2.18
+    cov_wt_cl <- 1.11; label("Power exponent on (WT / 24.05 kg) for CL (unitless)")           # Table 2 theta_BW_CL = 1.11 (RSE 12.88%); bootstrap median 1.09, 95% CI 0.76-1.29
+    cov_creat_cl <- -0.20; label("Power exponent on (CREAT / 31.77 umol/L) for CL (unitless)") # Table 2 theta_SCr_CL = -0.20 (RSE 24.86%); bootstrap median -0.20, 95% CI -0.31 to -0.10
+    cov_wt_vc <- 1.83; label("Power exponent on (WT / 24.05 kg) for Vc (unitless)")            # Table 2 theta_BW_V1 = 1.83 (RSE 14.66%); bootstrap median 1.77, 95% CI 1.24-2.18
 
     # ------------------------------------------------------------------
     # Interindividual variability, exponential (Methods: 'Interindividual
@@ -291,8 +291,8 @@ Tao_2026_levofloxacin <- function() {
     #      CL = theta_CL * (BW/24.05)^theta_BW_CL * (SCr/31.77)^theta_SCr_CL * exp(eta_CL)
     #      V1 = theta_V1 * (BW/24.05)^theta_BW_V1
     #    Q and V2 carry no covariate and no eta.
-    cl <- exp(lcl + etalcl) * (WT / 24.05)^e_wt_cl * (CREAT / 31.77)^e_creat_cl
-    vc <- exp(lvc) * (WT / 24.05)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 24.05)^cov_wt_cl * (CREAT / 31.77)^cov_creat_cl
+    vc <- exp(lvc) * (WT / 24.05)^cov_wt_vc
     q <- exp(lq)
     vp <- exp(lvp)
 

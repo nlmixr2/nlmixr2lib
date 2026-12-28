@@ -107,9 +107,9 @@ indices to `theta5` and `theta4` / `omega4`.)
 | Dose-exposure structural form | n/a | n/a | Tortorici 2017 Eq. 6 (p. 2389); Rogers 2016 Methods |
 | `lc_pbo` (typical placebo-arm A1-PI exposure, log-scale parameterisation of linear value) | 5.4180 umol/L | 5.42 umol/L | Rogers 2016 Table 2 theta1 (95% CI 5.2273-5.6153); Tortorici 2017 Table 2 theta1 |
 | `lcslope` (slope of A1-PI exposure on dose rate) | 0.0152 (umol/L)/(mg/day) | 0.02 (umol/L)/(mg/day) | Rogers 2016 Table 2 theta2 (95% CI 0.0146-0.0158); Tortorici 2017 Table 2 theta2 |
-| `e_wt_cslope` (WT power exponent on slope) | -0.8507 | -0.85 | Rogers 2016 Table 2 theta3 (95% CI -1.0198 to -0.6817); Tortorici 2017 Table 2 theta3 |
-| `e_a1pi_cslope` (Cbase power exponent on slope) | -0.1186 | -0.12 | Rogers 2016 Table 2 theta4 (95% CI -0.2745 to -0.0372 [poster UB sign typo]); Tortorici 2017 Table 2 theta4 |
-| `e_a1pi_cpbo` (Cbase power exponent on placebo intercept) | 0.7293 | 0.73 | Rogers 2016 Table 2 theta7 (95% CI 0.6195-0.8391); Tortorici 2017 Table 2 theta5 |
+| `cov_wt_cslope` (WT power exponent on slope) | -0.8507 | -0.85 | Rogers 2016 Table 2 theta3 (95% CI -1.0198 to -0.6817); Tortorici 2017 Table 2 theta3 |
+| `cov_a1pi_cslope` (Cbase power exponent on slope) | -0.1186 | -0.12 | Rogers 2016 Table 2 theta4 (95% CI -0.2745 to -0.0372 [poster UB sign typo]); Tortorici 2017 Table 2 theta4 |
+| `cov_a1pi_cpbo` (Cbase power exponent on placebo intercept) | 0.7293 | 0.73 | Rogers 2016 Table 2 theta7 (95% CI 0.6195-0.8391); Tortorici 2017 Table 2 theta5 |
 | Reference WT for power-form effect | 77 kg | 77 kg | Rogers 2016 Methods equation; Tortorici 2017 Methods |
 | Reference Cbase for power-form effect | 5.5 umol/L | 5.5 umol/L | Rogers 2016 Methods equation; Tortorici 2017 Methods |
 | `etalc_pbo` (IIV log-scale SD on placebo-arm exposure) | 0.0662 (var 0.00438244) | 0.07 (var 0.0049) | Rogers 2016 Table 2 omega1 (95% CI 0.0155-0.2831); Tortorici 2017 Table 2 omega1 |
@@ -117,9 +117,9 @@ indices to `theta5` and `theta4` / `omega4`.)
 | Exposure-response structural form | n/a | n/a | Tortorici 2017 Eqs. 7-10 (pp. 2389-2390); Rogers 2016 Methods |
 | `bld` (pre-treatment lung density intercept) | 46.8898 g/L | 46.89 g/L | Rogers 2016 Table 3 theta1 (95% CI 44.5295-49.2501); Tortorici 2017 Table 3 theta1 |
 | `dpr_pbo` (placebo-arm lung-density decline rate) | -2.1789 g/L/year | -2.18 g/L/year | Rogers 2016 Table 3 theta2 (95% CI -2.6142 to -1.7436); Tortorici 2017 Table 3 theta2 |
-| `e_cc_dpr` (A1-PI exposure effect on decline rate) | 0.0625 (g/L/year)/(umol/L) | 0.06 (g/L/year)/(umol/L) | Rogers 2016 Table 3 theta3 (95% CI 0.0147-0.1103); Tortorici 2017 Table 3 theta3 |
+| `cov_cc_dpr` (A1-PI exposure effect on decline rate) | 0.0625 (g/L/year)/(umol/L) | 0.06 (g/L/year)/(umol/L) | Rogers 2016 Table 3 theta3 (95% CI 0.0147-0.1103); Tortorici 2017 Table 3 theta3 |
 | `dpr_phase2` (RAPID-OLE phase increment on decline rate) | 0.2025 g/L/year | 0.20 g/L/year | Rogers 2016 Table 3 theta5 (95% CI -0.970 to 0.7020); Tortorici 2017 Table 3 theta4 |
-| `e_fev1_dpr` (FEV1 effect on decline rate) | 0.5600 (g/L/year)/L | 0.56 (g/L/year)/L | Rogers 2016 Table 3 theta4 (95% CI 0.1249-0.9952); Tortorici 2017 Table 3 theta5 |
+| `cov_fev1_dpr` (FEV1 effect on decline rate) | 0.5600 (g/L/year)/L | 0.56 (g/L/year)/L | Rogers 2016 Table 3 theta4 (95% CI 0.1249-0.9952); Tortorici 2017 Table 3 theta5 |
 | Reference FEV1 for linear-deviation effect | 1.6 L | 1.6 L | Tortorici 2017 Table 1 mean (1.6 L in both arms); Rogers 2016 Table 4 Ref row uses 1.5 L |
 | Knot day | 720 days | 720 days | Tortorici 2017 Eqs. 7-10 (p. 2389) |
 | Days-per-year unit conversion | 365.25 | 365.25 | Decline rates in Tables 3 are g/L/year while Eqs. 7-10 carry t in days |

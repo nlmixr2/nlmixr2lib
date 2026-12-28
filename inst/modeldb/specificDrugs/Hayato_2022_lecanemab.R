@@ -241,15 +241,15 @@ Hayato_2022_lecanemab <- function() {
     # Process A bioavailability is the structural anchor: Model S1 $PK
     # sets 'F1=1' with no THETA.
     lfcentral <- fixed(log(1)); label("Relative bioavailability of the intravenous dose for Process A (unitless)") # Model S1 $PK 'F1=1'
-    e_processb_f <- 0.998; label("Relative bioavailability for Process B vs Process A (unitless)") # Table 1 'F for process B' = 0.998 (%RSE 4.07)
+    cov_processb_f <- 0.998; label("Relative bioavailability for Process B vs Process A (unitless)") # Table 1 'F for process B' = 0.998 (%RSE 4.07)
 
-    e_wt_cl <- 0.403; label("Power exponent on (WT/73.7 kg) for CL (unitless)") # Table 1 'Weight ~ CL (exponent)' = 0.403
-    e_alb_cl <- -0.243; label("Power exponent on (ALB/42.9 g/L) for CL (unitless)") # Table 1 'Albumin ~ CL (exponent)' = -0.243
-    e_female_cl <- 0.792; label("CL ratio for females vs males, applied as ratio^SEXF (unitless)") # Table 1 'Females ~ CL (ratio)' = 0.792
-    e_ada_cl <- 1.09; label("CL ratio for ADA-positive vs ADA-negative, applied as ratio^ADA_POS (unitless)") # Table 1 'ADA positive ~ CL (ratio to ADA negative)' = 1.09
-    e_wt_vc <- 0.606; label("Power exponent on (WT/73.7 kg) for V1 (unitless)") # Table 1 'Weight ~ V1 (exponent)' = 0.606
-    e_female_vc <- 0.893; label("V1 ratio for females vs males, applied as ratio^SEXF (unitless)") # Table 1 'Females ~ V1 (ratio)' = 0.893
-    e_japanese_vp <- 0.455; label("V2 ratio for Japanese vs non-Japanese, applied as ratio^RACE_JAPANESE (unitless)") # Table 1 'Japanese race ~ V2 (ratio)' = 0.455
+    cov_wt_cl <- 0.403; label("Power exponent on (WT/73.7 kg) for CL (unitless)") # Table 1 'Weight ~ CL (exponent)' = 0.403
+    cov_alb_cl <- -0.243; label("Power exponent on (ALB/42.9 g/L) for CL (unitless)") # Table 1 'Albumin ~ CL (exponent)' = -0.243
+    cov_female_cl <- 0.792; label("CL ratio for females vs males, applied as ratio^SEXF (unitless)") # Table 1 'Females ~ CL (ratio)' = 0.792
+    cov_ada_cl <- 1.09; label("CL ratio for ADA-positive vs ADA-negative, applied as ratio^ADA_POS (unitless)") # Table 1 'ADA positive ~ CL (ratio to ADA negative)' = 1.09
+    cov_wt_vc <- 0.606; label("Power exponent on (WT/73.7 kg) for V1 (unitless)") # Table 1 'Weight ~ V1 (exponent)' = 0.606
+    cov_female_vc <- 0.893; label("V1 ratio for females vs males, applied as ratio^SEXF (unitless)") # Table 1 'Females ~ V1 (ratio)' = 0.893
+    cov_japanese_vp <- 0.455; label("V2 ratio for Japanese vs non-Japanese, applied as ratio^RACE_JAPANESE (unitless)") # Table 1 'Japanese race ~ V2 (ratio)' = 0.455
 
     # Table 1 footnote defines CV% as 'square root of variance x 100', so
     # omega^2 = (CV%/100)^2. Model S1 $OMEGA is diagonal.
@@ -267,10 +267,10 @@ Hayato_2022_lecanemab <- function() {
 
   model({
     # Individual parameters (Table 1 equations; Model S1 $PK)
-    cl <- exp(lcl + etalcl) * (WT / 73.7)^e_wt_cl * (ALB / 42.9)^e_alb_cl *
-      e_female_cl^SEXF * e_ada_cl^ADA_POS
-    vc <- exp(lvc + etalvc) * (WT / 73.7)^e_wt_vc * e_female_vc^SEXF
-    vp <- exp(lvp + etalvp) * e_japanese_vp^RACE_JAPANESE
+    cl <- exp(lcl + etalcl) * (WT / 73.7)^cov_wt_cl * (ALB / 42.9)^cov_alb_cl *
+      cov_female_cl^SEXF * cov_ada_cl^ADA_POS
+    vc <- exp(lvc + etalvc) * (WT / 73.7)^cov_wt_vc * cov_female_vc^SEXF
+    vp <- exp(lvp + etalvp) * cov_japanese_vp^RACE_JAPANESE
     q <- exp(lq)
 
     kel <- cl / vc
@@ -283,7 +283,7 @@ Hayato_2022_lecanemab <- function() {
     # Model S1 $PK: 'F1=1; IF (FORM.EQ.1) F1=THETA(11)*EXP(ETA(4))' --
     # Process A has F = 1 exactly with no variability; the ratio and its
     # eta apply to Process B doses only.
-    fprocessb <- exp(lfcentral + etalfcentral) * e_processb_f
+    fprocessb <- exp(lfcentral + etalfcentral) * cov_processb_f
     f(central) <- (1 - FORM_LEC_PROCESSB) + FORM_LEC_PROCESSB * fprocessb
 
     # Dose (mg) / volume (L) = mg/L = ug/mL

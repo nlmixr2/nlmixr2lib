@@ -87,12 +87,12 @@ below collects them in one place.
 | `lcl` | 13.3 L/h | Table 2, Population PK column, CL/F 516GG (RSE 7%); also Results, "Population PK model" |
 | `lvc` | 4.3 L/kg x 70.5 kg = 303 L | Table 2, Population PK column, Vd = 4.3 (RSE 10%); cohort median weight from Results, "Population PK model" |
 | `lfdepot` | 1 (fixed) | Structural anchor: the paper reports apparent CL/F and V/F only |
-| `e_516gt_cl` | 9.7 - 13.3 = -3.6 L/h | Table 2, Population PK column, CL/F 516GT = 9.7 L/h (RSE 12%); form from Methods, "Population PK model at standard regimens" |
-| `e_516tt_cl` | 2.6 - 13.3 = -10.7 L/h | Table 2, Population PK column, CL/F 516TT = 2.6 L/h (RSE 41%) |
+| `cov_516gt_cl` | 9.7 - 13.3 = -3.6 L/h | Table 2, Population PK column, CL/F 516GT = 9.7 L/h (RSE 12%); form from Methods, "Population PK model at standard regimens" |
+| `cov_516tt_cl` | 2.6 - 13.3 = -10.7 L/h | Table 2, Population PK column, CL/F 516TT = 2.6 L/h (RSE 41%) |
 | `logite0_supp` | -8.38 | Results, "PD of dose reduction", below Equation 1 (SE 100%) |
-| `e_c816_supp` | 3.12 | Results, "PD of dose reduction" (SE 42%); corroborated by OR = 22.6 for log10 C8-16h |
+| `cov_c816_supp` | 3.12 | Results, "PD of dose reduction" (SE 42%); corroborated by OR = 22.6 for log10 C8-16h |
 | `logite0_cns` | -6.65 | Results, "PD of dose reduction" (SE 43%) |
-| `e_c816_cns` | 1.68 | Results, "PD of dose reduction" (SE 51%); corroborated by OR = 5.4 for log10 C8-16h |
+| `cov_c816_cns` | 1.68 | Results, "PD of dose reduction" (SE 51%); corroborated by OR = 5.4 for log10 C8-16h |
 | `etalcl` | log(0.574^2 + 1) = 0.28478 | Results, "Population PK model": 57.4% CV on CL/F (base model), exponential IIV model |
 | `propSd` | 0 (fixed) | Results, "Population PK model": proportional structure stated, magnitude never reported |
 | One-compartment first-order absorption | n/a | Results, "Population PK model": "A one-compartment model described the data better than a two-compartment model" |
@@ -122,7 +122,7 @@ th  <- rxode2::rxode(mod)$theta
 
 or_check <- tibble::tibble(
   endpoint  = c("Viral suppression", "CNS side effects"),
-  B         = c(th[["e_c816_supp"]], th[["e_c816_cns"]]),
+  B         = c(th[["cov_c816_supp"]], th[["cov_c816_cns"]]),
   or_natural = exp(B),
   or_base10  = 10^B,
   or_published = c(22.6, 5.4)
@@ -310,9 +310,9 @@ the model object rather than retyped.
 identity_chk <- typical |>
   dplyr::mutate(
     psupp_eq1 = 1 / (1 + exp(-(th[["logite0_supp"]] +
-                                 th[["e_c816_supp"]] * log10(c816)))),
+                                 th[["cov_c816_supp"]] * log10(c816)))),
     pcns_eq1  = 1 / (1 + exp(-(th[["logite0_cns"]] +
-                                 th[["e_c816_cns"]]  * log10(c816)))),
+                                 th[["cov_c816_cns"]]  * log10(c816)))),
     d_supp    = abs(psupp - psupp_eq1),
     d_cns     = abs(pcns  - pcns_eq1)
   )
@@ -339,8 +339,8 @@ concentration and a 1,000-4,000 ng/mL therapeutic range.
 ```{r gate-thresholds}
 thresh <- tibble::tibble(c816 = c(1000, 4000)) |>
   dplyr::mutate(
-    psupp = 1 / (1 + exp(-(th[["logite0_supp"]] + th[["e_c816_supp"]] * log10(c816)))),
-    pcns  = 1 / (1 + exp(-(th[["logite0_cns"]]  + th[["e_c816_cns"]]  * log10(c816))))
+    psupp = 1 / (1 + exp(-(th[["logite0_supp"]] + th[["cov_c816_supp"]] * log10(c816)))),
+    pcns  = 1 / (1 + exp(-(th[["logite0_cns"]]  + th[["cov_c816_cns"]]  * log10(c816))))
   )
 thresh |>
   dplyr::rename(
@@ -354,7 +354,7 @@ thresh |>
 # Monotonic and bracketing: suppression rises across the therapeutic window,
 # CNS risk rises with it, and the concentration at which suppression is
 # even-odds sits below the quoted minimum effective concentration.
-c50_supp <- 10^(-th[["logite0_supp"]] / th[["e_c816_supp"]])
+c50_supp <- 10^(-th[["logite0_supp"]] / th[["cov_c816_supp"]])
 stopifnot(
   diff(thresh$psupp) > 0, diff(thresh$pcns) > 0,
   c50_supp < 1000
@@ -443,8 +443,8 @@ cohort <- lapply(seq_len(nrow(arms)), function(i) {
 }) |>
   dplyr::bind_rows() |>
   dplyr::mutate(
-    psupp = 1 / (1 + exp(-(th[["logite0_supp"]] + th[["e_c816_supp"]] * log10(c816)))),
-    pcns  = 1 / (1 + exp(-(th[["logite0_cns"]]  + th[["e_c816_cns"]]  * log10(c816))))
+    psupp = 1 / (1 + exp(-(th[["logite0_supp"]] + th[["cov_c816_supp"]] * log10(c816)))),
+    pcns  = 1 / (1 + exp(-(th[["logite0_cns"]]  + th[["cov_c816_cns"]]  * log10(c816))))
   )
 
 cat("cohort rows:", nrow(cohort), "\n")
@@ -563,7 +563,7 @@ stopifnot(all(supp_ggt$d_supp > 0))   # systematic, one-directional
 # B = 3.12 (which the odds-ratio gate above already confirmed).
 obj <- function(a) {
   p <- cohort |>
-    dplyr::mutate(p = 1 / (1 + exp(-(a + th[["e_c816_supp"]] * log10(c816))))) |>
+    dplyr::mutate(p = 1 / (1 + exp(-(a + th[["cov_c816_supp"]] * log10(c816))))) |>
     dplyr::group_by(genotype, dose_mg) |>
     dplyr::summarise(p = mean(p), .groups = "drop") |>
     dplyr::left_join(published_t3, by = c("genotype", "dose_mg"))
@@ -594,8 +594,8 @@ tt_fix <- cohort |>
   dplyr::filter(genotype == "516TT") |>
   dplyr::mutate(
     c816_ivive = c816 * 2.6 / 7.2,
-    psupp_i = 1 / (1 + exp(-(th[["logite0_supp"]] + th[["e_c816_supp"]] * log10(c816_ivive)))),
-    pcns_i  = 1 / (1 + exp(-(th[["logite0_cns"]]  + th[["e_c816_cns"]]  * log10(c816_ivive))))
+    psupp_i = 1 / (1 + exp(-(th[["logite0_supp"]] + th[["cov_c816_supp"]] * log10(c816_ivive)))),
+    pcns_i  = 1 / (1 + exp(-(th[["logite0_cns"]]  + th[["cov_c816_cns"]]  * log10(c816_ivive))))
   ) |>
   dplyr::group_by(dose_mg) |>
   dplyr::summarise(psupp_i = mean(psupp_i), pcns_i = mean(pcns_i), .groups = "drop") |>
@@ -659,8 +659,8 @@ t1route <- published_t1 |>
     s2    = log1p(cvar^2),
     mu    = log(cavg) - s2 / 2,
     sigma = sqrt(s2),
-    psupp = mapply(expected_p, mu, sigma, th[["logite0_supp"]], th[["e_c816_supp"]]),
-    pcns  = mapply(expected_p, mu, sigma, th[["logite0_cns"]],  th[["e_c816_cns"]])
+    psupp = mapply(expected_p, mu, sigma, th[["logite0_supp"]], th[["cov_c816_supp"]]),
+    pcns  = mapply(expected_p, mu, sigma, th[["logite0_cns"]],  th[["cov_c816_cns"]])
   ) |>
   dplyr::left_join(published_t3, by = c("genotype", "dose_mg")) |>
   dplyr::mutate(d_supp = psupp - psupp_pub, d_cns = pcns - pcns_pub)
@@ -694,7 +694,7 @@ stopifnot(
 
 a_fit_t1 <- optimize(
   function(a) sum((mapply(expected_p, t1route$mu, t1route$sigma, a,
-                          th[["e_c816_supp"]]) - t1route$psupp_pub)^2),
+                          th[["cov_c816_supp"]]) - t1route$psupp_pub)^2),
   c(-14, -5)
 )$minimum
 cat(sprintf("suppression intercept implied by Tables 1 + 3: %.2f (printed %.2f)\n",

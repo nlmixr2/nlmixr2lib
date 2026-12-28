@@ -177,20 +177,20 @@ Maleki_2024b_brepocitinib <- function() {
     lslope <- log(0.0232)
     label("Ctrough per mg of drug applied, reference patient ((ng/mL)/mg)") # Table 2 'Slope (1/L)' = 0.0232 (footnote a: 3.0% once-daily, atopic dermatitis)
 
-    e_wt_slope <- fixed(-0.75)
+    cov_wt_slope <- fixed(-0.75)
     label("Power exponent of body weight on the slope (unitless)") # Eq. 1 fixed exponent -0.75; Monolix beta_slope_logtBWT = -0.75 method = FIXED
 
     # Additive shifts in a single slope multiplier (Monolix 'Cov' with
     # typical value 1 FIXED and a normal distribution with no variability).
-    e_dis_psoriasis_slope <- -0.449
+    cov_dis_psoriasis_slope <- -0.449
     label("Additive shift in the slope multiplier for psoriasis (unitless)") # Table 2 'Effect of moderate patients with PsO on slope' = -0.449
-    e_regi_bid_slope <- 0.564
+    cov_regi_bid_slope <- 0.564
     label("Additive shift in the slope multiplier for twice-daily dosing (unitless)") # Table 2 'Effect of twice daily dosing regimen on slope' = 0.564
-    e_form_cream0p1pct_slope <- 6.38
+    cov_form_cream0p1pct_slope <- 6.38
     label("Additive shift in the slope multiplier for 0.1% cream (unitless)") # Table 2 'Effect of 0.1% dose strength on slope' = 6.38
-    e_form_cream0p3pct_slope <- 2.91
+    cov_form_cream0p3pct_slope <- 2.91
     label("Additive shift in the slope multiplier for 0.3% cream (unitless)") # Table 2 'Effect of 1.3% dose strength on slope' = 2.91 (a typo for 0.3%; Monolix G_0_3_)
-    e_form_cream1pct_slope <- 0.946
+    cov_form_cream1pct_slope <- 0.946
     label("Additive shift in the slope multiplier for 1% cream (unitless)") # Table 2 'Effect of 1.0% dose strength on slope' = 0.946
 
     etalslope ~ 0.840889 # Table 2 omega_slope (SD) = 0.917; variance = 0.917^2
@@ -203,13 +203,13 @@ Maleki_2024b_brepocitinib <- function() {
   model({
     # Single multiplier of the slope, additive in the covariate shifts
     # (Monolix Cov = Cov_pop + sum of beta * indicator, Cov_pop = 1 fixed).
-    cov_mult <- 1 + e_dis_psoriasis_slope * DIS_PSORIASIS +
-      e_regi_bid_slope * REGI_BID +
-      e_form_cream0p1pct_slope * FORM_BREPOCITINIB_CREAM0P1PCT +
-      e_form_cream0p3pct_slope * FORM_BREPOCITINIB_CREAM0P3PCT +
-      e_form_cream1pct_slope * FORM_BREPOCITINIB_CREAM1PCT
+    cov_mult <- 1 + cov_dis_psoriasis_slope * DIS_PSORIASIS +
+      cov_regi_bid_slope * REGI_BID +
+      cov_form_cream0p1pct_slope * FORM_BREPOCITINIB_CREAM0P1PCT +
+      cov_form_cream0p3pct_slope * FORM_BREPOCITINIB_CREAM0P3PCT +
+      cov_form_cream1pct_slope * FORM_BREPOCITINIB_CREAM1PCT
 
-    slope <- exp(lslope + etalslope) * (WT / 70)^e_wt_slope
+    slope <- exp(lslope + etalslope) * (WT / 70)^cov_wt_slope
 
     # Steady-state systemic trough, ng/mL; intercept fixed at 0 (Eq. 1).
     Cc <- cov_mult * slope * DOSE_BREPOCITINIB_MG

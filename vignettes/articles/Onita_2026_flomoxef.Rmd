@@ -64,7 +64,7 @@ str(ui$population)
 | Covariate model | `CL = thetaCL x (CLcr/36.9)^thetaCLcr` | Table 2 row 'CL (L/h)'; Methods 2.2 power form |
 | Covariate reference | 36.9 mL/min (cohort median) | Table 2 footnote a |
 | `lcl` | log(4.39 L/h) | Table 2, thetaCL |
-| `e_crcl_cl` | 0.474 | Table 2, theta CLcr on CL |
+| `cov_crcl_cl` | 0.474 | Table 2, theta CLcr on CL |
 | `lvc` | log(8.93 L) | Table 2, thetaVcentral |
 | `lq` | log(9.68 L/h) | Table 2, thetaQ |
 | `lvp` | log(8.88 L) | Table 2, thetaVperipheral |

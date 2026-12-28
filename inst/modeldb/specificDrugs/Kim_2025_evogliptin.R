@@ -106,10 +106,10 @@ Kim_2025_evogliptin <- function() {
 
     # Allometric exponents, all held at their canonical values and
     # applied before any other covariate was tested.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)")  # Kim 2025 Table 1: WT ~ CL/F = 0.75, RSE NA, footnote d ("Fixed allometric (WT) exponent")
-    e_wt_vc <- fixed(1);    label("Allometric exponent of body weight on Vc/F (unitless)")  # Kim 2025 Table 1: WT ~ Vc/F = 1, RSE NA, footnote d
-    e_wt_q  <- fixed(0.75); label("Allometric exponent of body weight on Q/F (unitless)")   # Kim 2025 Table 1: WT ~ Q/F = 0.75, RSE NA, footnote d
-    e_wt_vp <- fixed(1);    label("Allometric exponent of body weight on Vp/F (unitless)")  # Kim 2025 Table 1: WT ~ Vp/F = 1, RSE NA, footnote d
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)")  # Kim 2025 Table 1: WT ~ CL/F = 0.75, RSE NA, footnote d ("Fixed allometric (WT) exponent")
+    cov_wt_vc <- fixed(1);    label("Allometric exponent of body weight on Vc/F (unitless)")  # Kim 2025 Table 1: WT ~ Vc/F = 1, RSE NA, footnote d
+    cov_wt_q  <- fixed(0.75); label("Allometric exponent of body weight on Q/F (unitless)")   # Kim 2025 Table 1: WT ~ Q/F = 0.75, RSE NA, footnote d
+    cov_wt_vp <- fixed(1);    label("Allometric exponent of body weight on Vp/F (unitless)")  # Kim 2025 Table 1: WT ~ Vp/F = 1, RSE NA, footnote d
 
     # Covariate effects on relative bioavailability. The exponents are
     # taken from the printed equation in Results ('Final covariate
@@ -117,8 +117,8 @@ Kim_2025_evogliptin <- function() {
     # rounded 0.36 / 0.27; the control-stream THETA ordering confirms
     # THETA(10) is the amylase exponent and THETA(9) the triglyceride
     # exponent.
-    e_amyl_fdepot <- 0.363; label("Power-model exponent of blood amylase on F1 (unitless)")        # Kim 2025 Results equation F1 = (Amyl/59.5)^0.363 * (TG/112.5)^0.268; Table 1 rounds to 0.36, RSE 34.2%, bootstrap 0.35 (0.17-0.64)
-    e_trig_fdepot <- 0.268; label("Power-model exponent of blood triglyceride on F1 (unitless)")   # Kim 2025 Results equation F1 = (Amyl/59.5)^0.363 * (TG/112.5)^0.268; Table 1 rounds to 0.27, RSE 31.0%, bootstrap 0.26 (0.09-0.43)
+    cov_amyl_fdepot <- 0.363; label("Power-model exponent of blood amylase on F1 (unitless)")        # Kim 2025 Results equation F1 = (Amyl/59.5)^0.363 * (TG/112.5)^0.268; Table 1 rounds to 0.36, RSE 34.2%, bootstrap 0.35 (0.17-0.64)
+    cov_trig_fdepot <- 0.268; label("Power-model exponent of blood triglyceride on F1 (unitless)")   # Kim 2025 Results equation F1 = (Amyl/59.5)^0.363 * (TG/112.5)^0.268; Table 1 rounds to 0.27, RSE 31.0%, bootstrap 0.26 (0.09-0.43)
 
     # ==================================================================
     # Interindividual variability. The paper's IIV model is log-normal,
@@ -176,13 +176,13 @@ Kim_2025_evogliptin <- function() {
     #    volumes allometrically about the 65 kg reference; relative
     #    bioavailability carries the two retained covariate effects.
     ka     <- exp(lka + etalka)
-    cl     <- exp(lcl + etalcl) * (WT / 65)^e_wt_cl
-    vc     <- exp(lvc + etalvc) * (WT / 65)^e_wt_vc
-    q      <- exp(lq)           * (WT / 65)^e_wt_q
-    vp     <- exp(lvp)          * (WT / 65)^e_wt_vp
+    cl     <- exp(lcl + etalcl) * (WT / 65)^cov_wt_cl
+    vc     <- exp(lvc + etalvc) * (WT / 65)^cov_wt_vc
+    q      <- exp(lq)           * (WT / 65)^cov_wt_q
+    vp     <- exp(lvp)          * (WT / 65)^cov_wt_vp
     fdepot <- exp(lfdepot + etalfdepot) *
-              (AMYL / 59.5)^e_amyl_fdepot *
-              (TRIG / 112.5)^e_trig_fdepot
+              (AMYL / 59.5)^cov_amyl_fdepot *
+              (TRIG / 112.5)^cov_trig_fdepot
 
     # 2. Micro-constants (control stream: K12 = Q/V2, K21 = Q/V3, K = CL/V2)
     kel <- cl / vc

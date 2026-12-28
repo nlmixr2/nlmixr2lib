@@ -139,9 +139,9 @@ Wang_2019_vancomycin <- function() {
     lcl <- log(1.08); label("Clearance at WT=9 kg and CRCL=121.5 mL/min/1.73 m^2 (L/h)") # Table 4: theta_CL = 1.08 (SE 0.54, bootstrap median 0.98, 95% CI 0.401-2.574)
 
     # Covariate exponents (Table 4 and Results: Population Pharmacokinetics)
-    e_wt_vc <- 1.027; label("Power exponent of body weight on Vc (unitless)") # Table 4: Exponent for Weight as covariate for Vd = 1.027 (SE 0.063, bootstrap 95% CI 0.858-1.183)
-    e_wt_cl <- 0.858; label("Power exponent of body weight on CL (unitless)") # Table 4: Exponent for Weight as covariate for CL = 0.858 (SE 0.083, bootstrap 95% CI 0.686-1.022)
-    e_crcl_cl <- 2.367; label("Power exponent of ln(CRCL) on CL (unitless)") # Table 4: Exponent for lnGFR as covariate for CL = 2.367 (SE 0.430, bootstrap 95% CI 1.503-3.253)
+    cov_wt_vc <- 1.027; label("Power exponent of body weight on Vc (unitless)") # Table 4: Exponent for Weight as covariate for Vd = 1.027 (SE 0.063, bootstrap 95% CI 0.858-1.183)
+    cov_wt_cl <- 0.858; label("Power exponent of body weight on CL (unitless)") # Table 4: Exponent for Weight as covariate for CL = 0.858 (SE 0.083, bootstrap 95% CI 0.686-1.022)
+    cov_crcl_cl <- 2.367; label("Power exponent of ln(CRCL) on CL (unitless)") # Table 4: Exponent for lnGFR as covariate for CL = 2.367 (SE 0.430, bootstrap 95% CI 1.503-3.253)
 
     # Inter-individual variability (Table 4; exponential model Equ. 1; variance = log(CV^2 + 1))
     etalvc ~ log(0.214^2 + 1) # Table 4: omega_Vd = 21.4% (SE 2.5%, bootstrap 95% CI 15.5-27.1%); variance = 0.044778
@@ -156,8 +156,8 @@ Wang_2019_vancomycin <- function() {
     #   Vd = 5.33 * (WT / 9)^1.027 * exp(etalvc)  [= 0.5581 * WT^1.027 * exp(etalvc)]
     #   CL = 1.08 * (WT / 9)^0.858 * (log(CRCL) / log(121.5))^2.367 * exp(etalcl)
     #        [= 0.004001 * WT^0.858 * (log(CRCL))^2.367 * exp(etalcl)]
-    vc <- exp(lvc + etalvc) * (WT / 9)^e_wt_vc
-    cl <- exp(lcl + etalcl) * (WT / 9)^e_wt_cl * (log(CRCL) / log(121.5))^e_crcl_cl
+    vc <- exp(lvc + etalvc) * (WT / 9)^cov_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 9)^cov_wt_cl * (log(CRCL) / log(121.5))^cov_crcl_cl
 
     kel <- cl / vc
 

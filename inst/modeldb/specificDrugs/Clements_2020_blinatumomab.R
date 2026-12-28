@@ -63,7 +63,7 @@ Clements_2020_blinatumomab <- function() {
     lvc <- log(5.98); label("Central volume of distribution V (L)") # Table 3 'Volume (L)' = 5.98 (RSE 8.86%, 95% CI 5.14-6.98)
 
     # Table 3 footnote a: CL_individual = CL * (BSA/1.876)^theta_BSA
-    e_bsa_cl <- 0.620; label("Power exponent of body surface area on CL, normalised to 1.876 m2 (unitless)") # Table 3 'Effect of BSA on CL (theta)' = 0.620 (RSE 12.7%, 95% CI 0.46-0.76)
+    cov_bsa_cl <- 0.620; label("Power exponent of body surface area on CL, normalised to 1.876 m2 (unitless)") # Table 3 'Effect of BSA on CL (theta)' = 0.620 (RSE 12.7%, 95% CI 0.46-0.76)
 
     # =========================================================================
     # Inter-individual variability -- Table 3 reports %CV only. ESM
@@ -91,7 +91,7 @@ Clements_2020_blinatumomab <- function() {
     # -----------------------------------------------------------------------
     # 1. Individual PK parameters (Table 3 footnote a).
     # -----------------------------------------------------------------------
-    cl <- exp(lcl + etalcl) * (BSA / 1.876)^e_bsa_cl
+    cl <- exp(lcl + etalcl) * (BSA / 1.876)^cov_bsa_cl
     vc <- exp(lvc)
 
     # -----------------------------------------------------------------------

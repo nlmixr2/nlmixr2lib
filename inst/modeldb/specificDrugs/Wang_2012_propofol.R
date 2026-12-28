@@ -91,7 +91,7 @@ Wang_2012_propofol <- function() {
     # both use a linear (BW/70) scaling -- exponent fixed at 1 -- so they
     # do not carry a separate estimated exponent parameter here; their
     # scaling is encoded directly in model().
-    e_wt_vp <- 0.55;            label("Allometric exponent of WT/70 on V2 (unitless)")          # Wang 2012 Table IV Final model: m = 0.55 (CV% 17.5)
+    cov_wt_vp <- 0.55;            label("Allometric exponent of WT/70 on V2 (unitless)")          # Wang 2012 Table IV Final model: m = 0.55 (CV% 17.5)
 
     # Inter-individual variability (log-normal eta on log-scale parameters).
     # Wang 2012 Table IV Final model reports IIV directly as the variance
@@ -136,7 +136,7 @@ Wang_2012_propofol <- function() {
     cl  <- exp(lcl  + etalcl)  * (WT / 70)^k_cl
     vc  <- exp(lvc  + etalvc)  * v1_scale
     q   <- exp(lq)
-    vp  <- exp(lvp  + etalvp)  * (WT / 70)^e_wt_vp
+    vp  <- exp(lvp  + etalvp)  * (WT / 70)^cov_wt_vp
     q2  <- exp(lq2  + etalq2)  * (WT / 70)
     vp2 <- exp(lvp2 + etalvp2) * (WT / 70)
 

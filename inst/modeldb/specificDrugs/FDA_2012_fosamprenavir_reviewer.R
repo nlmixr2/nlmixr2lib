@@ -145,13 +145,13 @@ FDA_2012_fosamprenavir_reviewer <- function() {
     lvp <- fixed(log(8000));  label("Apparent peripheral volume of distribution V3/F at 70 kg (L)")     # Table 13 col 3: V3/F = 8000 L (FIXED)
 
     # Allometric scaling exponents (Table 13 col 3; theory-based, fixed at 0.75 and 1).
-    e_wt_cl_q  <- fixed(0.75); label("Allometric exponent of body weight on CL/F and Q/F (unitless)")   # Table 13 col 3: CL/F~WT, Q/F~WT = 0.75 (FIXED)
-    e_wt_vc_vp <- fixed(1);    label("Allometric exponent of body weight on V2/F and V3/F (unitless)")  # Table 13 col 3: V2/F~WT, V3/F~WT = 1 (FIXED)
+    cov_wt_cl_q  <- fixed(0.75); label("Allometric exponent of body weight on CL/F and Q/F (unitless)")   # Table 13 col 3: CL/F~WT, Q/F~WT = 0.75 (FIXED)
+    cov_wt_vc_vp <- fixed(1);    label("Allometric exponent of body weight on V2/F and V3/F (unitless)")  # Table 13 col 3: V2/F~WT, V3/F~WT = 1 (FIXED)
 
     # Concomitant ritonavir effect on CL/F (multiplicative ratio CL/F(+RTV) / CL/F(-RTV)).
     # Table 13 col 3 reports CL/F + RTV = 27.6 L/h and CL/F (- RTV) = 65.8 L/h;
     # ratio = 27.6 / 65.8 = 0.419453 (a 58.1% decrease).
-    e_conmed_rtv_cl <- 0.4195; label("CL/F multiplier with concomitant ritonavir vs unboosted (unitless)") # Derived from Table 13 col 3: 27.6 / 65.8 = 0.4195
+    cov_conmed_rtv_cl <- 0.4195; label("CL/F multiplier with concomitant ritonavir vs unboosted (unitless)") # Derived from Table 13 col 3: 27.6 / 65.8 = 0.4195
 
     # Piecewise age effect on CL/F (review p. 56 & Table 13 col 3):
     # FAGE = 1 + AMAX * (1 - 0.5 * PNA / AG50) for PNA < 2*AG50; FAGE = 1 otherwise.
@@ -159,8 +159,8 @@ FDA_2012_fosamprenavir_reviewer <- function() {
     ag50_cl <- 13.5; label("Postnatal age at half-maximal age effect on CL/F (month)")                  # Table 13 col 3: AG50 = 13.5 months (RSE 15%)
 
     # Categorical covariate effects (Table 13 col 3).
-    e_race_black_cl <- 0.89; label("CL/F multiplier for Black race vs other race (unitless)")           # Table 13 col 3: CL/F -Black Race = 0.89 (RSE 7%)
-    e_fed_fdepot    <- 0.89; label("Relative bioavailability of fed oral suspension vs reference (fraction)") # Table 13 col 3: Fsus, fed = 0.89 (RSE 6%)
+    cov_race_black_cl <- 0.89; label("CL/F multiplier for Black race vs other race (unitless)")           # Table 13 col 3: CL/F -Black Race = 0.89 (RSE 7%)
+    cov_fed_fdepot    <- 0.89; label("Relative bioavailability of fed oral suspension vs reference (fraction)") # Table 13 col 3: Fsus, fed = 0.89 (RSE 6%)
 
     # Inter-individual variability (Table 13 col 3 reports 100 * sqrt(omega^2),
     # confirmed by comparing Table 13 col 1 Sponsor values 45, 50, 100 against
@@ -181,15 +181,15 @@ FDA_2012_fosamprenavir_reviewer <- function() {
     # 1. Derived covariate terms
     wt70 <- WT / 70
     f_age <- 1 + amax_cl * max(0, 1 - 0.5 * PNA / ag50_cl)
-    f_rtv <- e_conmed_rtv_cl ^ CONMED_RTV
-    f_race <- e_race_black_cl ^ RACE_BLACK
+    f_rtv <- cov_conmed_rtv_cl ^ CONMED_RTV
+    f_race <- cov_race_black_cl ^ RACE_BLACK
 
     # 2. Individual PK parameters
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * wt70 ^ e_wt_cl_q * f_rtv * f_age * f_race
-    vc <- exp(lvc + etalvc) * wt70 ^ e_wt_vc_vp
-    q  <- exp(lq  + etalq)  * wt70 ^ e_wt_cl_q
-    vp <- exp(lvp)          * wt70 ^ e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * wt70 ^ cov_wt_cl_q * f_rtv * f_age * f_race
+    vc <- exp(lvc + etalvc) * wt70 ^ cov_wt_vc_vp
+    q  <- exp(lq  + etalq)  * wt70 ^ cov_wt_cl_q
+    vp <- exp(lvp)          * wt70 ^ cov_wt_vc_vp
 
     # 3. Micro-constants
     kel <- cl / vc
@@ -203,7 +203,7 @@ FDA_2012_fosamprenavir_reviewer <- function() {
 
     # 5. Relative bioavailability: F = Fsus,fed only for fed oral suspension
     # (FORM_TABLET = 0 and FED = 1); F = 1 for tablets or fasted suspension.
-    f(depot) <- e_fed_fdepot ^ ((1 - FORM_TABLET) * FED)
+    f(depot) <- cov_fed_fdepot ^ ((1 - FORM_TABLET) * FED)
 
     # 6. Plasma amprenavir concentration (mg FPV-equivalent dose / L = ug/mL)
     Cc <- central / vc

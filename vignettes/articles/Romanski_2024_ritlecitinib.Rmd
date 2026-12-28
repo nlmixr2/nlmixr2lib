@@ -64,8 +64,8 @@ str(readModelDb("Romanski_2024_ritlecitinib")()$population)
 | `lvc` | log(86.69 L) | Table 1, V1/F |
 | `lq` | log(41.43 L/h) | Table 1, Q/F |
 | `lvp` | log(31.38 L) | Table 1, V2/F |
-| `e_wt_cl` | 1.21 | Table 1, beta CL/F, weight |
-| `e_wt_vc` | 0.73 | Table 1, beta V1/F, weight |
+| `cov_wt_cl` | 1.21 | Table 1, beta CL/F, weight |
+| `cov_wt_vc` | 0.73 | Table 1, beta V1/F, weight |
 | `etaltlag_tablet` | SD 0.688 (variance 0.4733) | Table S3 diagonal; Table 1 BSV 77.86% |
 | `etalka_tablet` | SD 0.8736 (variance 0.7631) | Table 1 BSV 107.0% (Table S3 diagonal misprinted, see below) |
 | tablet tlag-ka correlation | -0.589 | Table S3 |

@@ -219,7 +219,7 @@ Li_2025_lacosamide_cyp2c19 <- function() {
     #   CL/F = 1.7 * (BW/30)^0.319 * theta_rs12769205,
     # which is Results Eq. 3.
     # ================================================================
-    e_wt_cl <- 0.319; label("Power exponent on (WT/30 kg) for CL/F (unitless)")              # Table 2 Model II: "CL-BW" = 0.319, RSE 13.3% (bootstrap median 0.317, 95% CI 0.231-0.408). Also the exponent printed in Results Eq. 3.
+    cov_wt_cl <- 0.319; label("Power exponent on (WT/30 kg) for CL/F (unitless)")              # Table 2 Model II: "CL-BW" = 0.319, RSE 13.3% (bootstrap median 0.317, 95% CI 0.231-0.408). Also the exponent printed in Results Eq. 3.
 
     # ================================================================
     # Covariate effects on CL/F -- CYP2C19*2 rs12769205 genotype.
@@ -255,8 +255,8 @@ Li_2025_lacosamide_cyp2c19 <- function() {
     # is the direction the Discussion asserts and the direction
     # annotated for CYP2C19*2 in PharmGKB. Consistent.
     # ================================================================
-    e_snp_cyp2c19_rs12769205_ga_cl <- 0.879; label("Multiplicative factor on CL/F for CYP2C19*2 rs12769205 GA vs AA (unitless)") # Table 2 Model II: "CL-rs12769205*GA" = 0.879, RSE 4.0% (bootstrap median 0.880, 95% CI 0.818-0.950). The Results gloss under Eq. 4 says 0.887 instead; see the block comment above and the vignette Errata.
-    e_snp_cyp2c19_rs12769205_gg_cl <- 0.736; label("Multiplicative factor on CL/F for CYP2C19*2 rs12769205 GG vs AA (unitless)") # Table 2 Model II: "CL-rs12769205*GG" = 0.736, RSE 5.5% (bootstrap median 0.736, 95% CI 0.661-0.825). Confirmed by the Discussion's "26.4% reduction in CL/F (i.e., 0.736 x wild-type)". The Results gloss under Eq. 4 says 0.744 instead; see the block comment above.
+    cov_snp_cyp2c19_rs12769205_ga_cl <- 0.879; label("Multiplicative factor on CL/F for CYP2C19*2 rs12769205 GA vs AA (unitless)") # Table 2 Model II: "CL-rs12769205*GA" = 0.879, RSE 4.0% (bootstrap median 0.880, 95% CI 0.818-0.950). The Results gloss under Eq. 4 says 0.887 instead; see the block comment above and the vignette Errata.
+    cov_snp_cyp2c19_rs12769205_gg_cl <- 0.736; label("Multiplicative factor on CL/F for CYP2C19*2 rs12769205 GG vs AA (unitless)") # Table 2 Model II: "CL-rs12769205*GG" = 0.736, RSE 5.5% (bootstrap median 0.736, 95% CI 0.661-0.825). Confirmed by the Discussion's "26.4% reduction in CL/F (i.e., 0.736 x wild-type)". The Results gloss under Eq. 4 says 0.744 instead; see the block comment above.
 
     # ================================================================
     # Inter-individual variability -- Li 2025 Table 2, "IIV in CL/F,
@@ -314,8 +314,8 @@ Li_2025_lacosamide_cyp2c19 <- function() {
     # levels while keeping Table 2's published fold-changes literal in
     # ini().
     genoCl <- 1 +
-      (e_snp_cyp2c19_rs12769205_ga_cl - 1) * SNP_CYP2C19_RS12769205_GA +
-      (e_snp_cyp2c19_rs12769205_gg_cl - 1) * SNP_CYP2C19_RS12769205_GG
+      (cov_snp_cyp2c19_rs12769205_ga_cl - 1) * SNP_CYP2C19_RS12769205_GA +
+      (cov_snp_cyp2c19_rs12769205_gg_cl - 1) * SNP_CYP2C19_RS12769205_GG
 
     # ---- Individual PK parameters ---------------------------------
     # Body weight scales CL/F as a power function normalized to the
@@ -323,7 +323,7 @@ Li_2025_lacosamide_cyp2c19 <- function() {
     # (Results Eq. 3). V/F carries no covariate and no eta (Results
     # Eq. 4); ka is fixed.
     ka  <- exp(lka)
-    cl  <- exp(lcl + etalcl) * (WT / 30)^e_wt_cl * genoCl
+    cl  <- exp(lcl + etalcl) * (WT / 30)^cov_wt_cl * genoCl
     vc  <- exp(lvc)
 
     # ---- Micro-constant -------------------------------------------

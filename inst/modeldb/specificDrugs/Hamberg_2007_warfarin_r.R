@@ -62,7 +62,7 @@ Hamberg_2007_warfarin_r <- function() {
     # Age effect: CL_R decreases ~0.98% per year of age above 71; Table 3 reports magnitude only,
     # prose ("CLR was reduced with increasing age, decreasing by approximately 10% per decade")
     # establishes the negative sign.
-    e_age_cl  <- -0.00980          ; label("Age effect on CL_R; ref 71 y (1/year)")  # Table 3 magnitude 0.98 (% change/year), RSE 25.4% (sign from prose)
+    cov_age_cl  <- -0.00980          ; label("Age effect on CL_R; ref 71 y (1/year)")  # Table 3 magnitude 0.98 (% change/year), RSE 25.4% (sign from prose)
 
     # ============================================================
     # IIV block: omega(CL_R) 25.5%, omega(V) 26.8%, with covariance term between CL_R and V.
@@ -82,7 +82,7 @@ Hamberg_2007_warfarin_r <- function() {
 
   model({
     # ---- Individual structural parameters ----
-    cl <- exp(lcl + etalcl) * (1 + e_age_cl * (AGE - 71))
+    cl <- exp(lcl + etalcl) * (1 + cov_age_cl * (AGE - 71))
     vc <- exp(lvc + etalvc)
     ka <- exp(lka)
 

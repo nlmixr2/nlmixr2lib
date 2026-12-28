@@ -36,7 +36,7 @@ example_models:
 notes: 'Joins the established `lcl_*` clearance-arm family (`lcl_ss`, `lcl_time`,
   `lcl_renal`, `lcl_nonrenal`, `lcl_hemodialysis`, `lcl_dialysis`, `lcl_crrt`, `lcl_tsnet`,
   ...) as another additive arm of the central clearance, with `hemoadsorption` registered
-  in `R/conventions.R::clComponents` so covariate effects classify as `e_<cov>_clmax_hemoadsorption`.
+  in `R/conventions.R::clComponents` so covariate effects classify as `cov_<cov>_clmax_hemoadsorption`.
   Deliberately device-generic: hemoadsorption is a distinct extracorporeal modality
   from intermittent hemodialysis (`_hemodialysis`) and continuous RRT (`_crrt`) --
   it removes solute by sorbent binding rather than by diffusion or convection across

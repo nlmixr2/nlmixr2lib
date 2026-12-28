@@ -128,15 +128,15 @@ Vongjarudech_2025_bedaquiline_hr <- function() {
     label("M2 concentration giving half the maximal decrease (ng/mL)") # Table 2 'E50 (ng/mL)' = 2600 (RSE 13%) [1936, 3260]
 
     # Covariate effects, power form (Supplement S2 Eqs. E-G; Supplement S3).
-    e_ttp_rbase <- -0.05
+    cov_ttp_rbase <- -0.05
     label("Power exponent of baseline MGIT TTP / 230.5 h on baseline heart rate (unitless)") # Table 2 'Effect of baseline TTP MGIT on baseline HR' = -0.05 (RSE 22.9%) [-0.07, -0.03]
-    e_age_rmin_hr <- 0.08
+    cov_age_rmin_hr <- 0.08
     label("Power exponent of age / 33 years on recovered heart rate (unitless)") # Table 2 'Effect of age on recovered HR' = 0.08 (RSE 30.1%) [0.03, 0.13]
-    e_wt_hr <- -0.2
+    cov_wt_hr <- -0.2
     label("Power exponent of time-varying body weight / 56 kg on composite heart rate (unitless)") # Table 2 'Effect of time varying body weight on HR' = -0.2 (RSE 15.2%) [-0.26, -0.14]
-    e_alb_hr <- -0.22
+    cov_alb_hr <- -0.22
     label("Power exponent of baseline albumin / 35 g/L on composite heart rate (unitless)") # Table 2 'Effect of baseline serum albumin on HR' = -0.22 (RSE 17.6%) [-0.3, -0.14]
-    e_study_c209_hr <- 0.047
+    cov_study_c209_hr <- 0.047
     label("Fractional change in composite heart rate in C209 relative to C208 (fraction)") # Table 2 'Effect of study on HR (Study C209 vs C208)' = 0.047 (RSE 31.3%) [0.018, 0.076]
 
     # IIV. Table 2 prints %CV = sqrt(exp(omega^2) - 1) (footnote; Supplement S4
@@ -163,13 +163,13 @@ Vongjarudech_2025_bedaquiline_hr <- function() {
   model({
     # Covariate reference values: Supplement S3 medians (MGIT TTP 230.5 h,
     # age 33 years, time-varying weight 56 kg, albumin 35 g/L).
-    cov_ttp_rbase <- (TTP_MGIT_BASE * 24 / 230.5)^e_ttp_rbase
-    cov_age_rmin <- (AGE / 33)^e_age_rmin_hr
-    cov_wt_hr <- (WT / 56)^e_wt_hr
-    cov_alb_hr <- (ALB / 35)^e_alb_hr
-    cov_study_hr <- 1 + e_study_c209_hr * STUDY_C209
+    mult_ttp_rbase <- (TTP_MGIT_BASE * 24 / 230.5)^cov_ttp_rbase
+    cov_age_rmin <- (AGE / 33)^cov_age_rmin_hr
+    mult_wt_hr <- (WT / 56)^cov_wt_hr
+    mult_alb_hr <- (ALB / 35)^cov_alb_hr
+    cov_study_hr <- 1 + cov_study_c209_hr * STUDY_C209
 
-    rbase <- exp(lrbase + etalrbase) * cov_ttp_rbase
+    rbase <- exp(lrbase + etalrbase) * mult_ttp_rbase
     rmin_hr <- exp(lrmin_hr + etalrmin_hr) * cov_age_rmin
     k_recovery_hr <- exp(lk_recovery_hr)
 
@@ -195,7 +195,7 @@ Vongjarudech_2025_bedaquiline_hr <- function() {
 
     # Composite heart rate (Supplement S2 Eq. D-E; Supplement S3
     # 'HR = (A(1) + DIUR) * (1-M2EF) * (COVWT) * (COVALB) * (1+COVSTUDY)').
-    hr <- (hr_disease + circ) * (1 - m2_effect) * cov_wt_hr * cov_alb_hr * cov_study_hr
+    hr <- (hr_disease + circ) * (1 - m2_effect) * mult_wt_hr * mult_alb_hr * cov_study_hr
 
     # Each residual magnitude carries its own log-normal eta; the two epsilons
     # are independent, so the variance is the sum of squares (combined2).

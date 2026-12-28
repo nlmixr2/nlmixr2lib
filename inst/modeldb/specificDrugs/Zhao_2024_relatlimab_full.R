@@ -47,7 +47,7 @@ Zhao_2024_relatlimab_full <- function() {
       units = "U/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Enters CL0 as a power of a ratio of logs, (log(LDH) / log(235))^e_ldh_cl, the BMS form also used in Sanghavi_2020_ipilimumab.R. The source prints the term as (log(LDHN * LDHULN_REF) / log(LDHULN_REF))^CL_LDHN with LDHN = LDH / ULN, but never prints LDHULN_REF, and states the reference subject has LDHN = 0.8, which the printed denominator would not make the reference. The maintainers therefore centre the term on the Figure 2 reference subject, 235 U/L (= LDHN 0.8), so CL0_REF is CL0 at the stated reference. A user holding only LDH normalized to the ULN can supply LDH = LDHN x 293.75 U/L (235 / 0.8). See the vignette Assumptions and deviations.",
+      notes = "Enters CL0 as a power of a ratio of logs, (log(LDH) / log(235))^cov_ldh_cl, the BMS form also used in Sanghavi_2020_ipilimumab.R. The source prints the term as (log(LDHN * LDHULN_REF) / log(LDHULN_REF))^CL_LDHN with LDHN = LDH / ULN, but never prints LDHULN_REF, and states the reference subject has LDHN = 0.8, which the printed denominator would not make the reference. The maintainers therefore centre the term on the Figure 2 reference subject, 235 U/L (= LDHN 0.8), so CL0_REF is CL0 at the stated reference. A user holding only LDH normalized to the ULN can supply LDH = LDHN x 293.75 U/L (235 / 0.8). See the vignette Assumptions and deviations.",
       source_name = "BLDH"
     ),
     SEXF = list(
@@ -103,7 +103,7 @@ Zhao_2024_relatlimab_full <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (combination with nivolumab)",
-      notes = "The source codes the contrast as monotherapy (CL_MONO applied 'if monotherapy'); this model applies it as exp(e_conmed_nivolumab_cl * (1 - CONMED_NIVOLUMAB)), so the reference subject has CONMED_NIVOLUMAB = 1. Relatlimab monotherapy was 21 of 1,713 patients (Table 1).",
+      notes = "The source codes the contrast as monotherapy (CL_MONO applied 'if monotherapy'); this model applies it as exp(cov_conmed_nivolumab_cl * (1 - CONMED_NIVOLUMAB)), so the reference subject has CONMED_NIVOLUMAB = 1. Relatlimab monotherapy was 21 of 1,713 patients (Table 1).",
       source_name = "MONO"
     ),
     FORM_RELATLIMAB_SAV = list(
@@ -154,10 +154,10 @@ Zhao_2024_relatlimab_full <- function() {
     lkm   <- log(1.37);        label("Michaelis-Menten constant KM (ug/mL)")                                     # Table S2: KM = 1.37 mg/L
 
     # Body-weight power exponents (reference 75 kg).
-    e_wt_cl <- 0.740; label("Power exponent of WT on CL0 (unitless)") # Table S2: CL_WTB = 0.740
-    e_wt_vc <- 0.367; label("Power exponent of WT on VC (unitless)")  # Table S2: VC_WTB = 0.367
-    e_wt_q  <- 0.281; label("Power exponent of WT on Q (unitless)")   # Table S2: Q_WTB = 0.281
-    e_wt_vp <- 0.653; label("Power exponent of WT on VP (unitless)")  # Table S2: VP_WTB = 0.653
+    cov_wt_cl <- 0.740; label("Power exponent of WT on CL0 (unitless)") # Table S2: CL_WTB = 0.740
+    cov_wt_vc <- 0.367; label("Power exponent of WT on VC (unitless)")  # Table S2: VC_WTB = 0.367
+    cov_wt_q  <- 0.281; label("Power exponent of WT on Q (unitless)")   # Table S2: Q_WTB = 0.281
+    cov_wt_vp <- 0.653; label("Power exponent of WT on VP (unitless)")  # Table S2: VP_WTB = 0.653
 
     # Time-varying linear clearance, CL0 * exp(EMAX * t^HILL / (T50^HILL + t^HILL)).
     # T50 printed in hours (3.19E+03 h = 132.9 days, 'approximately 133 days').
@@ -167,32 +167,32 @@ Zhao_2024_relatlimab_full <- function() {
 
     # Covariate effects on CL0: power on continuous covariates, exponential
     # on indicators (Supplementary Information CL0_TV equation).
-    e_age_cl                        <- -0.0715; label("Power exponent of AGE on CL0 (unitless)")                                          # Table S2: CL_AGE = -0.0715
-    e_crcl_cl                       <-  0.209;  label("Power exponent of eGFR (CRCL) on CL0 (unitless)")                                  # Table S2: CL_BGFR = 0.209
-    e_alb_cl                        <- -0.758;  label("Power exponent of ALB on CL0 (unitless)")                                          # Table S2: CL_BALB = -0.758
-    e_ldh_cl                        <-  1.12;   label("Power exponent on log(LDH)/log(235) for CL0 (unitless)")                           # Table S2: CL_BLDH = 1.12
-    e_sexf_cl                       <- -0.211;  label("Exponential coefficient of female sex on CL0 (unitless)")                          # Table S2: CL_SEX = -0.211
-    e_race_black_cl                 <- -0.120;  label("Exponential coefficient of African American race on CL0 (unitless)")               # Table S2: CL_RACE-AA = -0.120
-    e_race_asian_cl                 <- -0.0862; label("Exponential coefficient of Asian race on CL0 (unitless)")                          # Table S2: CL_RACE-ASIAN = -0.0862
-    e_ecog_ge1_cl                   <-  0.100;  label("Exponential coefficient of ECOG PS > 0 on CL0 (unitless)")                         # Table S2: CL_PS = 0.100
-    e_prior_checkpoint_inhibitor_cl <- -0.0675; label("Exponential coefficient of prior-IO melanoma on CL0 (unitless)")                   # Table S2: CL_Prior-IO MEL = -0.0675
-    e_tumtp_other_cl                <-  0.0675; label("Exponential coefficient of other (non-melanoma) tumors on CL0 (unitless)")         # Table S2: CL_OTHER TUMOR = 0.0675
-    e_conmed_nivolumab_cl           <-  0.0351; label("Exponential coefficient of relatlimab monotherapy (CONMED_NIVOLUMAB = 0) on CL0 (unitless)") # Table S2: CL_MONO = 0.0351
-    e_form_relatlimab_sav_cl        <-  0.164;  label("Exponential coefficient of single-agent-vial drug product on CL0 (unitless)")      # Table S2: CL_SAV = 0.164
+    cov_age_cl                        <- -0.0715; label("Power exponent of AGE on CL0 (unitless)")                                          # Table S2: CL_AGE = -0.0715
+    cov_crcl_cl                       <-  0.209;  label("Power exponent of eGFR (CRCL) on CL0 (unitless)")                                  # Table S2: CL_BGFR = 0.209
+    cov_alb_cl                        <- -0.758;  label("Power exponent of ALB on CL0 (unitless)")                                          # Table S2: CL_BALB = -0.758
+    cov_ldh_cl                        <-  1.12;   label("Power exponent on log(LDH)/log(235) for CL0 (unitless)")                           # Table S2: CL_BLDH = 1.12
+    cov_sexf_cl                       <- -0.211;  label("Exponential coefficient of female sex on CL0 (unitless)")                          # Table S2: CL_SEX = -0.211
+    cov_race_black_cl                 <- -0.120;  label("Exponential coefficient of African American race on CL0 (unitless)")               # Table S2: CL_RACE-AA = -0.120
+    cov_race_asian_cl                 <- -0.0862; label("Exponential coefficient of Asian race on CL0 (unitless)")                          # Table S2: CL_RACE-ASIAN = -0.0862
+    cov_ecog_ge1_cl                   <-  0.100;  label("Exponential coefficient of ECOG PS > 0 on CL0 (unitless)")                         # Table S2: CL_PS = 0.100
+    cov_prior_checkpoint_inhibitor_cl <- -0.0675; label("Exponential coefficient of prior-IO melanoma on CL0 (unitless)")                   # Table S2: CL_Prior-IO MEL = -0.0675
+    cov_tumtp_other_cl                <-  0.0675; label("Exponential coefficient of other (non-melanoma) tumors on CL0 (unitless)")         # Table S2: CL_OTHER TUMOR = 0.0675
+    cov_conmed_nivolumab_cl           <-  0.0351; label("Exponential coefficient of relatlimab monotherapy (CONMED_NIVOLUMAB = 0) on CL0 (unitless)") # Table S2: CL_MONO = 0.0351
+    cov_form_relatlimab_sav_cl        <-  0.164;  label("Exponential coefficient of single-agent-vial drug product on CL0 (unitless)")      # Table S2: CL_SAV = 0.164
 
     # Covariate effect on VC.
-    e_sexf_vc <- -0.155; label("Exponential coefficient of female sex on VC (unitless)") # Table S2: VC_SEX = -0.155
+    cov_sexf_vc <- -0.155; label("Exponential coefficient of female sex on VC (unitless)") # Table S2: VC_SEX = -0.155
 
     # Adolescent (12-17 years) extrapolation. No adolescent received
     # relatlimab; for the adolescent dose simulations the paper applied the
     # nivolumab model's estimated adolescent effects to linear relatlimab CL
     # and VC (Methods 'Simulations to inform adolescent pediatric dose
     # recommendations'; Discussion). Fixed here at the nivolumab estimates.
-    e_ado_cl <- fixed(-0.449); label("Exponential coefficient of adolescent age (12-17 y) on linear CL0, borrowed from nivolumab (unitless)") # Table S4: CL_ADO = -0.449 (nivolumab), applied to relatlimab per Methods
-    e_ado_vc <- fixed(-0.171); label("Exponential coefficient of adolescent age (12-17 y) on VC, borrowed from nivolumab (unitless)")        # Table S4: VC_ADO = -0.171 (nivolumab), applied to relatlimab per Methods
+    cov_ado_cl <- fixed(-0.449); label("Exponential coefficient of adolescent age (12-17 y) on linear CL0, borrowed from nivolumab (unitless)") # Table S4: CL_ADO = -0.449 (nivolumab), applied to relatlimab per Methods
+    cov_ado_vc <- fixed(-0.171); label("Exponential coefficient of adolescent age (12-17 y) on VC, borrowed from nivolumab (unitless)")        # Table S4: VC_ADO = -0.171 (nivolumab), applied to relatlimab per Methods
 
     # Additive covariate effect on EMAX.
-    e_ecog_ge1_cl_time_max <- -0.145; label("Additive effect of ECOG PS > 0 on EMAX (unitless)") # Table S2: EMAX_PS = -0.145
+    cov_ecog_ge1_cl_time_max <- -0.145; label("Additive effect of ECOG PS > 0 on EMAX (unitless)") # Table S2: EMAX_PS = -0.145
 
     # Inter-individual variability (Table S2 'Random Effects', variance with
     # SD in parentheses; CL:V1 covariance with correlation 0.413). V1 = VC,
@@ -219,27 +219,27 @@ Zhao_2024_relatlimab_full <- function() {
     ado <- (AGE >= 12) * (1 - (AGE >= 18))
 
     cl_base <- exp(lcl + etalcl) *
-      (WT / 75)^e_wt_cl *
-      (AGE / 60)^e_age_cl *
-      (CRCL / 90)^e_crcl_cl *
-      (ALB / 4)^e_alb_cl *
-      (log(LDH) / log(235))^e_ldh_cl *
-      exp(e_sexf_cl * SEXF +
-        e_ecog_ge1_cl * ECOG_GE1 +
-        e_race_black_cl * RACE_BLACK +
-        e_race_asian_cl * RACE_ASIAN +
-        e_prior_checkpoint_inhibitor_cl * prior_io_mel +
-        e_tumtp_other_cl * TUMTP_OTHER +
-        e_form_relatlimab_sav_cl * FORM_RELATLIMAB_SAV +
-        e_conmed_nivolumab_cl * mono +
-        e_ado_cl * ado)
+      (WT / 75)^cov_wt_cl *
+      (AGE / 60)^cov_age_cl *
+      (CRCL / 90)^cov_crcl_cl *
+      (ALB / 4)^cov_alb_cl *
+      (log(LDH) / log(235))^cov_ldh_cl *
+      exp(cov_sexf_cl * SEXF +
+        cov_ecog_ge1_cl * ECOG_GE1 +
+        cov_race_black_cl * RACE_BLACK +
+        cov_race_asian_cl * RACE_ASIAN +
+        cov_prior_checkpoint_inhibitor_cl * prior_io_mel +
+        cov_tumtp_other_cl * TUMTP_OTHER +
+        cov_form_relatlimab_sav_cl * FORM_RELATLIMAB_SAV +
+        cov_conmed_nivolumab_cl * mono +
+        cov_ado_cl * ado)
 
-    vc <- exp(lvc + etalvc) * (WT / 75)^e_wt_vc * exp(e_sexf_vc * SEXF + e_ado_vc * ado)
-    q  <- exp(lq) * (WT / 75)^e_wt_q
-    vp <- exp(lvp + etalvp) * (WT / 75)^e_wt_vp
+    vc <- exp(lvc + etalvc) * (WT / 75)^cov_wt_vc * exp(cov_sexf_vc * SEXF + cov_ado_vc * ado)
+    q  <- exp(lq) * (WT / 75)^cov_wt_q
+    vp <- exp(lvp + etalvp) * (WT / 75)^cov_wt_vp
 
     # Time-varying linear clearance; t is time since the first dose.
-    cl_time_max_i <- cl_time_max + e_ecog_ge1_cl_time_max * ECOG_GE1 + etacl_time_max
+    cl_time_max_i <- cl_time_max + cov_ecog_ge1_cl_time_max * ECOG_GE1 + etacl_time_max
     cl <- cl_base * exp(cl_time_max_i * t^cl_time_hill / (cl_t50^cl_time_hill + t^cl_time_hill))
 
     vmax <- exp(lvmax + etalvmax)

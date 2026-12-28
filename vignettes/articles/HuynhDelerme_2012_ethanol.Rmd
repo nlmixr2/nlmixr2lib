@@ -99,7 +99,7 @@ trailing comment tracing its value to Table 1 of Huynh-Delerme et al. (2012).
 | `WT` (covariate) | 70 (reference) | kg | Table 1, Body weight |
 | `qc_per_kg` | 18 | L/h/kg^0.75 | Table 1, Cardiac output (L/h/kg)^0.75 |
 | `qp_per_kg` | 18 | L/h/kg^0.75 | Table 1, Alveolar ventilation (L/h/kg)^0.75 |
-| `e_wt_flow` | 0.75 | unitless | Table 1, allometric exponent on flows and Vmax |
+| `cov_wt_flow` | 0.75 | unitless | Table 1, allometric exponent on flows and Vmax |
 | `f_abs` | 0.62 | fraction | Table 1, Absorbed fraction (Section 2.3 notes 55-62%) |
 | `fq_fat` | 0.05 | fraction | Table 1, Fraction of cardiac output -- Fat |
 | `fq_liver` | 0.25 | fraction | Table 1, Fraction of cardiac output -- Liver |

@@ -67,9 +67,9 @@ The same information is available programmatically via
 | `lka` (ka, monomer) | 0.91 1/day | Table 1 |
 | `lcl` (CL/F, monomer, ADA-negative) | 1.83 mL/day | Table 1 |
 | `lvc` (Vd/F) | 32.6 mL | Table 1 |
-| `e_aggregate_cl` | 2.40 | Table 1, Equation 3 |
-| `e_aggregate_ka` | 0.12 | Table 1, Equation 3 |
-| `e_ada_cl` | 0.37 | Table 1, Equation 4 |
+| `cov_aggregate_cl` | 2.40 | Table 1, Equation 3 |
+| `cov_aggregate_ka` | 0.12 | Table 1, Equation 3 |
+| `cov_ada_cl` | 0.37 | Table 1, Equation 4 |
 | `sn_cutoff`, `sn_cutoff_s2` | 2, 1.5 | Section 2.1 (ADA-positivity threshold); Figure 2 legend |
 | `etalcl` | 0.178^2 | Table 1 (IIV 17.8%) |
 | `etalvc`, `etalvc_s2` | 0.869^2, 0.212^2 | Table 1 (IIV 86.9% Study 1, 21.2% Study 2) |

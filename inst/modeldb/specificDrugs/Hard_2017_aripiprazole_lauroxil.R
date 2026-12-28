@@ -182,12 +182,12 @@ Hard_2017_aripiprazole_lauroxil <- function() {
     # (as reference for FPO ...)'. Its IIV was also fixed to zero (ESM Sect. 4), so no eta.
 
     # ---- Covariate effects ---------------------------------------------------
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent on body weight for VC/F, centred at 70 kg (unitless)")
     # Supplemental Table 7 row 'WT ON VC/F' = 1.00, flagged '**' and footnote 'b'
     # 'at allometric value for WT on VC/F'. Centering weight 70 kg from the earlier model.
 
-    e_cyp2d6_pm_cl <- 0.767
+    cov_cyp2d6_pm_cl <- 0.767
     label("Multiplicative effect of CYP2D6 poor-metabolizer status on CL/F (unitless)")
     # Supplemental Table 7 row 'CL/F PMs' = 0.767 (%RSE 10.2; 95% CI 0.614, 0.921),
     # footnote 'c' 'In reference to non-PM'; a 23% reduction in CL/F.
@@ -253,8 +253,8 @@ Hard_2017_aripiprazole_lauroxil <- function() {
 
     # ---- 2. Individual parameters -------------------------------------------
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * e_cyp2d6_pm_cl^CYP2D6_PM
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * cov_cyp2d6_pm_cl^CYP2D6_PM
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     vp <- exp(lvp + etalvp)
     q <- exp(lq + etalq)
     d1 <- exp(ld1 + etald1 + iov_d1)

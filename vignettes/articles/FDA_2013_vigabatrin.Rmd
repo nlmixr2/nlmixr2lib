@@ -71,13 +71,13 @@ equations are on Review page 22 and the estimates in Review Table 13 (p. 23).
 | `Vc/F_TV = 23.9 * (WT/70)^0.406`; `k_i = CL/F_TV / Vc/F_TV * exp(eta_k)`; `Vc/F_i = Vc/F_TV * exp(eta_Vc)` | -- | Review p. 22, equations 3-5 |
 | `Q/F = 3.59 * (WT/70)^0.692`; `Vp/F = 32.3 * (WT/70)^1.03`; `F1 = 1 * exp(kappa)` | -- | Review p. 22, equations 6-8 |
 | `lktr` | log(11.4) | Table 13, ktr |
-| `e_age_ktr` | 0.3 | Table 13, AGE on ktr |
+| `cov_age_ktr` | 0.3 | Table 13, AGE on ktr |
 | `lcl` | log(6.52) | Table 13, CL/F |
-| `e_crcl_cl` | 0.538 | Table 13, CRCL on CL/F |
-| `e_study_118_cl`, `e_study_192_cl`, `e_study_221_cl` | -0.644, -0.385, -0.608 | Table 13, Study 118/192/221 on CL/F |
-| `lvc`, `e_wt_vc` | log(23.9), 0.406 | Table 13, Vc/F and WTKG on Vc/F |
-| `lq`, `e_wt_q` | log(3.59), 0.692 | Table 13, Q/F and WTKG on Q/F |
-| `lvp`, `e_wt_vp` | log(32.3), 1.03 | Table 13, Vp/F and WTKG on Vp/F |
+| `cov_crcl_cl` | 0.538 | Table 13, CRCL on CL/F |
+| `cov_study_118_cl`, `cov_study_192_cl`, `cov_study_221_cl` | -0.644, -0.385, -0.608 | Table 13, Study 118/192/221 on CL/F |
+| `lvc`, `cov_wt_vc` | log(23.9), 0.406 | Table 13, Vc/F and WTKG on Vc/F |
+| `lq`, `cov_wt_q` | log(3.59), 0.692 | Table 13, Q/F and WTKG on Q/F |
+| `lvp`, `cov_wt_vp` | log(32.3), 1.03 | Table 13, Vp/F and WTKG on Vp/F |
 | `lfdepot` | fixed(log(1)) | Review p. 22, F1 = 1 x exp(kappa) |
 | `etalktr` | exp(2 x -1.42) = 0.0584 | Table 13, IIV ktr (log omega) = -1.42 |
 | `etalkel` | exp(2 x -1.92) = 0.0215 | Table 13, IIV k (log omega) = -1.92 |

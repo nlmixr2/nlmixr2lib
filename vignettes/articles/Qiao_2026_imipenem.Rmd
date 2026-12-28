@@ -66,7 +66,7 @@ collects them in one place for review.
 | `lvc` (V1) | 24.4 L (RSE 9%) | Table 2, final model |
 | `lq` (Q) | 3.19 L/h (RSE 30%) | Table 2, final model |
 | `lvp` (V2) | 12.0 L (RSE 36%) | Table 2, final model |
-| `e_crcl_cl` | 0.383 (RSE 26%) | Table 2 row 'CLCR-CL'; Equation 10 |
+| `cov_crcl_cl` | 0.383 (RSE 26%) | Table 2 row 'CLCR-CL'; Equation 10 |
 | `CRCL` centring constant | 40.07 mL/min (cohort median) | Equation 10; Table 1 |
 | `etalcl` | omega^2 = 0.192 (RSE 29%) | Table 2 row 'IIV-CL' |
 | `etalvc` | omega^2 = 0.161 (RSE 36%) | Table 2 row 'IIV-V1' |

@@ -67,7 +67,7 @@ The same information is available programmatically via
 | `lvp` | log(19824.20) L | Table 3 'V3/F' |
 | `lq` | log(296.3) L/h | Table 3 'Q/F' |
 | `ltlag` | log(0.36) h | Table 3 'Tlag' |
-| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | Results after Table 2; Discussion |
+| `cov_wt_cl`, `cov_wt_vc` | 0.75, 1 (fixed) | Results after Table 2; Discussion |
 | Reference weight | 70 kg (assumed) | not printed; see Assumptions |
 | `kd_ca` | 1.2 mM (fixed) | Table 2, Equation 1 |
 | `f_ionized_ca` | 0.45 (fixed) | Table 2, Equation 1 |

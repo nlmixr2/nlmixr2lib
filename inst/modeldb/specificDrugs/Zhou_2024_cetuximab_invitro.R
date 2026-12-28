@@ -135,9 +135,9 @@ Zhou_2024_cetuximab_invitro <- function() {
     label("Sensitive-cell death rate ds under ADCC (1/day)") # Table 1 'ds' = 5, 'Fixed per prior analysis'
     lkkill_resist <- log(4.26)
     label("Resistant-cell death rate dr under ADCC, parental clone (1/day)") # Table 1 'dr - Parental' = 4.26 (RSE 21.1%)
-    e_cellline_lim1215r20_kkill_resist <- log(0.78 / 4.26)
+    cov_cellline_lim1215r20_kkill_resist <- log(0.78 / 4.26)
     label("Log ratio of the R20 to the parental resistant-cell death rate (unitless)") # Table 1 'dr - R20' = 0.78 (RSE 19.9%) over 'dr - Parental' = 4.26; deposited populationParameters.txt 'beta_dr_TYPE_R20' = -1.7036
-    e_cellline_lim1215w20_kkill_resist <- log(3.76 / 4.26)
+    cov_cellline_lim1215w20_kkill_resist <- log(3.76 / 4.26)
     label("Log ratio of the W20 to the parental resistant-cell death rate (unitless)") # Table 1 'dr - W20' = 3.76 (RSE 75.7%) over 'dr - Parental' = 4.26; deposited populationParameters.txt 'beta_dr_TYPE_W20' = -0.1265
     lkdecay <- log(2.67)
     label("ADCC efficacy decay rate k within a challenge (1/day)") # Table 1 'k' = 2.67 (RSE 17.7%)
@@ -153,7 +153,7 @@ Zhou_2024_cetuximab_invitro <- function() {
     kmut <- exp(lkmut)
     krev <- exp(lkrev)
     kkill_sens <- exp(lkkill_sens)
-    kkill_resist <- exp(lkkill_resist + e_cellline_lim1215r20_kkill_resist * CELLLINE_LIM1215R20 + e_cellline_lim1215w20_kkill_resist * CELLLINE_LIM1215W20)
+    kkill_resist <- exp(lkkill_resist + cov_cellline_lim1215r20_kkill_resist * CELLLINE_LIM1215R20 + cov_cellline_lim1215w20_kkill_resist * CELLLINE_LIM1215W20)
     kdecay <- exp(lkdecay)
     res <- exp(lres)
     rbase <- exp(lrbase)

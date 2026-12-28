@@ -72,13 +72,13 @@ comment naming its source location. They are collected here for review.
 |----------------------|-------|-----------------|
 | `lcl` (CL_T, 70 kg reference) | `log(1.24)` L/h | Table 2, "Clearance, CL (L/h)" = 1.24 (%RSE 23.23) |
 | `lvc` (V_T, 70 kg reference) | `log(104.07)` L | Table 2, "Volume, V (L)" = 104.07 (%RSE 21.59) |
-| `e_wt_cl` | `fixed(0.75)` | Table 2, "Weight (kg), WT on CL: fixed 0.75"; Equation (1) |
-| `e_wt_vc` | `fixed(1.00)` | Table 2, "Weight (kg), WT on V: fixed 1.00"; Equation (2) |
+| `cov_wt_cl` | `fixed(0.75)` | Table 2, "Weight (kg), WT on CL: fixed 0.75"; Equation (1) |
+| `cov_wt_vc` | `fixed(1.00)` | Table 2, "Weight (kg), WT on V: fixed 1.00"; Equation (2) |
 | `etalcl` | `0.578821` | Table 2, "IIV on CL (CV%)" = 88.54, back-transformed with the Table 2 footnote `CV% = sqrt(exp(omega^2) - 1) * 100%` |
 | `etalvc` | `0.271493` | Table 2, "IIV on V (CV%)" = 55.85, same back-transformation |
 | `propSd` | `0.2519` | Table 2, "Proportional residual error (CV%)" = 25.19; Section 3.2 "The proportional error model resulted in the best data fit" |
-| `cl <- exp(lcl + etalcl) * (WT/70)^e_wt_cl` | n/a | Equation (1): `CL = CL_T * (WT/70)^0.75` |
-| `vc <- exp(lvc + etalvc) * (WT/70)^e_wt_vc` | n/a | Equation (2): `V = V_T * (WT/70)^1` |
+| `cl <- exp(lcl + etalcl) * (WT/70)^cov_wt_cl` | n/a | Equation (1): `CL = CL_T * (WT/70)^0.75` |
+| `vc <- exp(lvc + etalvc) * (WT/70)^cov_wt_vc` | n/a | Equation (2): `V = V_T * (WT/70)^1` |
 | `d/dt(central) <- -(cl/vc) * central` | n/a | Section 3.2 "one-compartment model with clearance from plasma"; Supplementary "nlmixr2 final model code": `d/dt(A_cen) = - cl/vc * A_cen` |
 | `Cc <- central/vc`; `Cc ~ prop(propSd)` | n/a | Supplementary "nlmixr2 final model code": `cp = A_cen/vc`; `cp ~ prop(prop.err)` |
 | Diagonal (uncorrelated) IIV on CL and V | n/a | Supplementary "nlmixr2 final model code": `eta.cl ~ 0.8`, `eta.vc ~ 0.4` declared as separate diagonal terms |

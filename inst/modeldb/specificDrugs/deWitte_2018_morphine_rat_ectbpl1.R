@@ -156,7 +156,7 @@ deWitte_2018_morphine_rat_ectbpl1 <- function() {
     lkoff <- log(0.0275); label("Drug-target dissociation rate constant, koff (1/min)") # Table 6: koff = 0.0275 /min (CV 14%); the Discussion's '0.275' is a typo
     lkd <- log(1520); label("Equilibrium dissociation constant, KD (nM)") # Table 6: KD = 1520 nM (CV 34%)
     # Table 6 estimates a separate KD-Pgp for the GF120918 arm; koff and keo are shared.
-    e_conmed_elacridar_kd <- log(296 / 1520); label("Log-ratio of KD with GF120918 to KD without (unitless)") # Table 6: KD-Pgp = 296 nM (CV 93%)
+    cov_conmed_elacridar_kd <- log(296 / 1520); label("Log-ratio of KD with GF120918 to KD without (unitless)") # Table 6: KD-Pgp = 296 nM (CV 93%)
     lrtot <- fixed(log(1)); label("Total target concentration, Rtot (nM)") # Table 6: Rtot = 1 FIX nM
     le0 <- log(45.0); label("Baseline EEG delta amplitude at t = 0, E0 (uV)") # Table 6: E0 = 45.0 uV (CV 4%)
     lemax <- log(31.8); label("EEG amplitude increase at full target occupancy, Emax (uV)") # Table 6: Emax = 31.8 uV (CV 11%)
@@ -236,7 +236,7 @@ deWitte_2018_morphine_rat_ectbpl1 <- function() {
     # depletion by binding is negligible and occupancy RL / Rtot does not
     # depend on the Rtot value.
     koff <- exp(lkoff)
-    kd <- exp(lkd + e_conmed_elacridar_kd * CONMED_ELACRIDAR)
+    kd <- exp(lkd + cov_conmed_elacridar_kd * CONMED_ELACRIDAR)
     kon <- koff / kd
     rtot <- exp(lrtot)
 

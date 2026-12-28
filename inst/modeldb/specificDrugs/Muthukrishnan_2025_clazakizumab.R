@@ -151,11 +151,11 @@ Muthukrishnan_2025_clazakizumab <- function() {
     # Body-weight allometric exponents. Estimated freely (not fixed to
     # 0.75/1); the Discussion notes weight-based allometry likely accounts
     # for the absence of a retained sex effect.
-    e_wt_cl <- 0.979; label("Power exponent of WT/95 on CL (unitless)")   # Muthukrishnan 2025 Table 1 (WT~CL)
-    e_wt_vc <- 0.784; label("Power exponent of WT/95 on V1 (unitless)")   # Muthukrishnan 2025 Table 1 (WT~V1)
+    cov_wt_cl <- 0.979; label("Power exponent of WT/95 on CL (unitless)")   # Muthukrishnan 2025 Table 1 (WT~CL)
+    cov_wt_vc <- 0.784; label("Power exponent of WT/95 on V1 (unitless)")   # Muthukrishnan 2025 Table 1 (WT~V1)
 
     # Baseline free IL-6 covariate effect on CL.
-    e_il6_cl <- 0.19; label("Power exponent of IL6/6.80 on CL (unitless)")  # Muthukrishnan 2025 Table 1 (Free IL-6~CL)
+    cov_il6_cl <- 0.19; label("Power exponent of IL6/6.80 on CL (unitless)")  # Muthukrishnan 2025 Table 1 (Free IL-6~CL)
 
     # ---------------------------------------------------------------------
     # PK inter-individual variability. Muthukrishnan 2025 Table 1 reports
@@ -203,7 +203,7 @@ Muthukrishnan_2025_clazakizumab <- function() {
     lhill <- log(0.523); label("Hill coefficient on the clazakizumab-vs-kin sigmoid (unitless)")            # Muthukrishnan 2025 Table 2 Hill factor
 
     # Baseline hs-CRP covariate effect on kin.
-    e_crp_kin <- 0.809; label("Power exponent of CRP/8.15 on kin (unitless)")  # Muthukrishnan 2025 Table 2 (Baseline hs-CRP~kin)
+    cov_crp_kin <- 0.809; label("Power exponent of CRP/8.15 on kin (unitless)")  # Muthukrishnan 2025 Table 2 (Baseline hs-CRP~kin)
 
     # ---------------------------------------------------------------------
     # PD inter-individual variability. Only IC50 has an eta and it uses a
@@ -235,8 +235,8 @@ Muthukrishnan_2025_clazakizumab <- function() {
     # covariate values are the PK-dataset medians (Table S1): WT = 95 kg,
     # IL6 = 6.80 ng/L.
     # =====================================================================
-    cl <- exp(lcl + etalcl) * (WT / 95)^e_wt_cl * (IL6 / 6.80)^e_il6_cl
-    vc <- exp(lvc + etalvc) * (WT / 95)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 95)^cov_wt_cl * (IL6 / 6.80)^cov_il6_cl
+    vc <- exp(lvc + etalvc) * (WT / 95)^cov_wt_vc
     q  <- exp(lq)
     vp <- exp(lvp + etalvp)
 
@@ -263,7 +263,7 @@ Muthukrishnan_2025_clazakizumab <- function() {
     #   IC50 uses a Manly-transformed eta (paper Methods 2.4 / Results 3.2).
     # =====================================================================
     kout <- exp(lkout)
-    kin  <- exp(lkin) * (CRP / 8.15)^e_crp_kin
+    kin  <- exp(lkin) * (CRP / 8.15)^cov_crp_kin
     imax <- exp(limax)
     hill <- exp(lhill)
 

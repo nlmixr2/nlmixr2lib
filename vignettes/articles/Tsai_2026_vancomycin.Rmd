@@ -68,7 +68,7 @@ str(ui$population[c("species", "n_subjects", "n_courses", "n_samples",
 | `lcl` (CLnoniHD) | 0.54 L/h | Table 2 (RSE 4.23%) |
 | `lcl_hemodialysis` (CLiHD) | 4.84 L/h | Table 2 (RSE 7.95%) |
 | `lvc` (V at 75 kg) | 87.02 L | Table 2 (RSE 3.62%); Results equation for V |
-| `e_wt_vc` | 0.46 | Table 2, 'ABW effect on V' (RSE 32.9%) |
+| `cov_wt_vc` | 0.46 | Table 2, 'ABW effect on V' (RSE 32.9%) |
 | Weight reference 75 kg | constant | Results equation for V; Table 1 median weight |
 | `etalcl` | omega^2 = 0.049471 | Table 2, IIV_CL noniHD 0.22 (CV 22.52%) |
 | `etalvc` | omega^2 = 0.080697 | Table 2, IIV_V 0.28 (CV 28.99%) |
@@ -108,7 +108,7 @@ draw_params <- function(n) {
     lvc = ui$theta[["lvc"]] + rnorm(n, 0, sqrt(omega["etalvc", "etalvc"]))
   )
 }
-vol <- function(lvc, WT) exp(lvc) * (WT / 75)^ui$theta[["e_wt_vc"]]
+vol <- function(lvc, WT) exp(lvc) * (WT / 75)^ui$theta[["cov_wt_vc"]]
 
 SESSION_H <- 4
 

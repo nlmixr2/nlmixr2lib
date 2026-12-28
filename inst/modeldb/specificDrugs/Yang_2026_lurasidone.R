@@ -110,8 +110,8 @@ Yang_2026_lurasidone <- function() {
     lvc <- log(13600); label("Apparent volume of distribution (L)")                                               # Table 3 V/F = 13600 (RSD 20%; bootstrap median 13531, 95% CI 8802-19807)
 
     # Covariate effects on CL/F -- both enter multiplicatively; see model() for the exact form.
-    e_age_cl <- 0.0125; label("Fractional decrease in CL/F per year of age above the 22-year reference (1/year)")      # Table 3 theta CL-AGE = 0.0125 (RSD 16%; bootstrap median 0.0122, 95% CI 0.0062-0.0172). Table 3 reports the positive magnitude; the minus sign is carried by the Section 3.3 equation.
-    e_conmed_vpa_cl <- 0.477; label("Fractional increase in CL/F with concomitant valproate (fraction)")               # Table 3 theta CL-VPA = 0.477 (RSD 29%; bootstrap median 0.478, 95% CI 0.109-0.880) = the +47.7% clearance increase quoted in the Abstract and Section 3.3
+    cov_age_cl <- 0.0125; label("Fractional decrease in CL/F per year of age above the 22-year reference (1/year)")      # Table 3 theta CL-AGE = 0.0125 (RSD 16%; bootstrap median 0.0122, 95% CI 0.0062-0.0172). Table 3 reports the positive magnitude; the minus sign is carried by the Section 3.3 equation.
+    cov_conmed_vpa_cl <- 0.477; label("Fractional increase in CL/F with concomitant valproate (fraction)")               # Table 3 theta CL-VPA = 0.477 (RSD 29%; bootstrap median 0.478, 95% CI 0.109-0.880) = the +47.7% clearance increase quoted in the Abstract and Section 3.3
 
     # IIV -- exponential on CL/F and V/F (Section 2.5). Table 3 "Random effects" block reports
     # NONMEM OMEGA variances on the log scale; CV% = sqrt(exp(omega^2) - 1).
@@ -134,8 +134,8 @@ Yang_2026_lurasidone <- function() {
     # printed equation governs.
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) *
-      (1 - e_age_cl * (AGE - 22)) *
-      (1 + e_conmed_vpa_cl * CONMED_VPA)
+      (1 - cov_age_cl * (AGE - 22)) *
+      (1 + cov_conmed_vpa_cl * CONMED_VPA)
     # The printed V/F line carries no eta, but Section 2.5 states IIV on both CL/F and V/F was
     # modelled with exponential error models, and Table 3 reports the V/F random effect (1.24)
     # with a 41% eta-shrinkage -- a shrinkage figure only exists for an estimated eta.

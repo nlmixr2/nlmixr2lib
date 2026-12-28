@@ -20,7 +20,7 @@ notes: 'Per-subject time-fixed (the source paper aggregates i.m. or oral cortico
   (approved by the maintainers). Distinct from the existing CONMED_STEROID canonical
   (which is per-record acute administration or per-subject baseline / chronic concurrent
   use) and from PRICORT (strictly pre-study). Enters EX1 as a multiplicative shift
-  on the logit-domain extent-of-response: EX1_j = TVEX1 * (1 + e_conmed_steroid_fu_ex1
+  on the logit-domain extent-of-response: EX1_j = TVEX1 * (1 + cov_conmed_steroid_fu_ex1
   * CONMED_STEROID_FU). Worked example from the paper text: TVEX1 = -1.28, so for
   CONMED_STEROID_FU = 0 EX1 = -1.28 and for CONMED_STEROID_FU = 1 EX1 = -1.28 * (1
   + (-0.237)) = -0.977 (paper Eq 8 text: ''EX1 = -0.977 if the patient received systemic

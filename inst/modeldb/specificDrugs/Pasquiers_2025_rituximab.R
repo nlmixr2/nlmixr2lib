@@ -118,13 +118,13 @@ Pasquiers_2025_rituximab <- function() {
     # means from the covariate equations of Supplement S5.
     lcl <- log(0.15)
     label("Rituximab elimination clearance (L/day)")                                   # Table 2: CL = 0.15 L/day (RSE 3.4%)
-    e_age_cl <- -0.33
+    cov_age_cl <- -0.33
     label("Power exponent of (AGE/52) on CL (unitless)")                               # Table 2: 'Effect of age on CL' = -0.33 (RSE 23.7%); Supplement S5 CLi = CLpop*(agei/52)^-0.33
-    e_sexf_cl <- -0.23
-    label("Effect of female sex on CL, exp(e_sexf_cl * SEXF) (unitless)")              # Table 2: 'Effect of sex on CL' = -0.23 (RSE 25.7%); Supplement S5 e^(-0.23 if SEX=1)
+    cov_sexf_cl <- -0.23
+    label("Effect of female sex on CL, exp(cov_sexf_cl * SEXF) (unitless)")              # Table 2: 'Effect of sex on CL' = -0.23 (RSE 25.7%); Supplement S5 e^(-0.23 if SEX=1)
     lvc <- log(2.61)
     label("Central volume of distribution V1 (L)")                                     # Table 2: V1 = 2.61 L (RSE 2.4%)
-    e_wt_vc <- 0.71
+    cov_wt_vc <- 0.71
     label("Power exponent of (WT/68) on V1 (unitless)")                                # Table 2: 'Effect of BW on V1' = 0.71 (RSE 15.2%); Supplement S5 V1i = V1pop*(BWi/68)^0.71
     lvp <- log(3.01)
     label("Peripheral volume of distribution V2 (L)")                                  # Table 2: V2 = 3.01 L (RSE 3.1%)
@@ -142,7 +142,7 @@ Pasquiers_2025_rituximab <- function() {
     # --- ANCA two-compartment (Bensalem) production-and-circulation model ---
     lrbase_anca <- log(75.6)
     label("Baseline ANCA titre BASEANCA (U/mL)")                                       # Table 2: BASEANCA = 75.6 U/mL (RSE 12.0%)
-    e_crp_rbase_anca <- 0.21
+    cov_crp_rbase_anca <- 0.21
     label("Power exponent of (CRP/11) on baseline ANCA (unitless)")                    # Table 2: 'Effect of CRP on BASEANCA' = 0.21 (RSE 28.3%); Supplement S5 BASEANCAi = BASEANCApop*(CRPi/11)^0.21
     lmtt_anca <- log(31.9)
     label("Mean transit time of ANCA MTTANCA (day)")                                   # Table 2: MTTANCA = 31.9 days (RSE 13.7%); ktr = kprod = krem = 1/MTT (Supplement S2)
@@ -150,7 +150,7 @@ Pasquiers_2025_rituximab <- function() {
     label("Power of the negative feedback of circulating ANCA on production (unitless)") # Table 2: GammaANCA = 0.03 (RSE 25.2%)
     lic50_anca <- log(264)
     label("Rituximab IC50 for ANCA production inhibition, MPO-ANCA reference (mg/L)")  # Table 2: IC50ANCA = 264 mg/L (RSE 29.4%), MPO-ANCA reference; Supplement S2 Imax fixed to 1
-    e_pr3_anca_pos_ic50_anca <- -0.96
+    cov_pr3_anca_pos_ic50_anca <- -0.96
     label("Effect of PR3-ANCA serotype on IC50,ANCA, exp(e * PR3_ANCA_POS) (unitless)") # Table 2: 'Effect of PR3-ANCA on IC50,ANCA' = -0.96 (RSE 25.1%); gives 264*exp(-0.96) = 101 mg/L for PR3-ANCA
 
     # --- Interindividual variability (Monolix omega = SD of eta; variance = omega^2) ---
@@ -174,8 +174,8 @@ Pasquiers_2025_rituximab <- function() {
 
   model({
     # --- Individual PK parameters (reference 52 years, 68 kg) ---
-    cl <- exp(lcl + etalcl) * (AGE / 52)^e_age_cl * exp(e_sexf_cl * SEXF)
-    vc <- exp(lvc + etalvc) * (WT / 68)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (AGE / 52)^cov_age_cl * exp(cov_sexf_cl * SEXF)
+    vc <- exp(lvc + etalvc) * (WT / 68)^cov_wt_vc
     vp <- exp(lvp)
     q <- exp(lq)
 
@@ -204,10 +204,10 @@ Pasquiers_2025_rituximab <- function() {
     # --- ANCA production-and-circulation with negative feedback (Imax fixed to 1) ---
     # kprod = ktr = krem = 1/MTT (Supplement S2). The feedback uses the
     # individual baseline as ANCA_blood_0.
-    base_anca <- exp(lrbase_anca + etalrbase_anca) * (CRP / 11)^e_crp_rbase_anca
+    base_anca <- exp(lrbase_anca + etalrbase_anca) * (CRP / 11)^cov_crp_rbase_anca
     ktr_anca <- 1 / exp(lmtt_anca + etalmtt_anca)
     gamma_anca <- exp(lgamma_anca)
-    ic50_anca <- exp(lic50_anca + e_pr3_anca_pos_ic50_anca * PR3_ANCA_POS + etalic50_anca)
+    ic50_anca <- exp(lic50_anca + cov_pr3_anca_pos_ic50_anca * PR3_ANCA_POS + etalic50_anca)
     edrug_anca <- Cc / (ic50_anca + Cc)
 
     anca_production(0) <- base_anca

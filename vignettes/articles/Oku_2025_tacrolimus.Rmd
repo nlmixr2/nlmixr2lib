@@ -100,8 +100,8 @@ success rate).
 | Continuous covariate power model: `P_i = theta_p * (COV_i / COV_median)^theta_COV` | -- | Patients and Methods, Eq. (3) |
 | `Vd (L) = theta1 * (HGB / 8.6)^theta2 * (WT / 54.5)^theta3 * exp(etalvc)` | -- | Table 4; Table 1 medians (`Hb = 8.6 g/dL`, `TBW = 54.5 kg`) |
 | `lvc` (`theta1`, typical `Vd` at HGB 8.6 g/dL, WT 54.5 kg) | `log(100.4)` (`100.4 L`, RSE 6.1%, bootstrap 96.3 [83.2, 111.7]) | Table 4, Structure parameters |
-| `e_hgb_vc` (`theta2`, power exponent of `HGB` on `Vd`) | `-1.10` (RSE 7.2%, bootstrap -1.10 [-1.28, -0.93]) | Table 4, Structure parameters |
-| `e_wt_vc` (`theta3`, power exponent of `WT` on `Vd`) | `0.57` (RSE 11.1%, bootstrap 0.56 [0.30, 0.90]) | Table 4, Structure parameters |
+| `cov_hgb_vc` (`theta2`, power exponent of `HGB` on `Vd`) | `-1.10` (RSE 7.2%, bootstrap -1.10 [-1.28, -0.93]) | Table 4, Structure parameters |
+| `cov_wt_vc` (`theta3`, power exponent of `WT` on `Vd`) | `0.57` (RSE 11.1%, bootstrap 0.56 [0.30, 0.90]) | Table 4, Structure parameters |
 | `lkel` (`theta4`, typical `Ke`) | `log(0.027)` (`0.027 1/h`, RSE 6.5%, bootstrap 0.027 [0.023, 0.032]) | Table 4, Structure parameters |
 | `etalvc` (IIV on `Vd`, CV 16.5%, RSE 18.1%, bootstrap 16.1 [3.64, 29.8]) | `0.026861` (`log(0.165^2 + 1)`) | Table 4, Interindividual variability; Eq. (1) |
 | `etalkel` (IIV on `Ke`, CV 24.7%, RSE 22.6%, bootstrap 24.8 [17.1, 39.6]) | `0.059220` (`log(0.247^2 + 1)`) | Table 4, Interindividual variability; Eq. (1) |
@@ -395,7 +395,7 @@ stopifnot(ss_median > 13, ss_median < 21)
 ## Hemoglobin effect on steady-state tacrolimus exposure
 
 Consistent with the paper's central clinical finding, lower hemoglobin increases
-`Vd` (`e_hgb_vc = -1.10`) and therefore lowers whole-blood tacrolimus
+`Vd` (`cov_hgb_vc = -1.10`) and therefore lowers whole-blood tacrolimus
 concentrations at a fixed mg/kg/day infusion rate, whereas higher hemoglobin
 increases whole-blood concentrations above the 20 ng/mL upper target.
 

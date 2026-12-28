@@ -65,8 +65,8 @@ The same information is available programmatically via
 | `lmtt` (h) | 2.75 | 1.4 | ESM 2 `$THETA` TVMTT (see Assumptions); Table 2, MTT |
 | `lfdepot` | 1 (fixed) | 1 (fixed) | Table 2, F |
 | FFM allometry, `(FFM/45)^x` | -- | 0.75 on CL, Q; 1 on V, Vp (fixed) | Table 2 footnote b; ESM 3 `FCL`, `FV` |
-| `e_susp_mtt` | -0.222 | -0.35 | Table 2, effect of suspension on MTT |
-| `e_susp_iovmtt` | -0.458 | -0.629 | Table 2, effect of suspension on MTT variation; ESM 2 / ESM 3 `MTT` for `OFORM = 2` |
+| `cov_susp_mtt` | -0.222 | -0.35 | Table 2, effect of suspension on MTT |
+| `cov_susp_iovmtt` | -0.458 | -0.629 | Table 2, effect of suspension on MTT variation; ESM 2 / ESM 3 `MTT` for `OFORM = 2` |
 | IIV CL (%CV) | 19.9 | 17.4 | Table 2 |
 | IIV F (%CV) | 17.3 | 18.1 | Table 2 |
 | IOV F (%CV) | 12.2 | 7.1 | Table 2 |
@@ -348,7 +348,7 @@ stopifnot(all(abs(chk$pct_diff) < 35))
   these indicator-weighted etas and warns about it; the warning affects only
   estimation speed, not simulation. `OCC` values outside 1-4 apply no IOV.
   In the suspension form the IOV deviation on MTT is multiplied by
-  `1 + e_susp_iovmtt`, as in the streams.
+  `1 + cov_susp_iovmtt`, as in the streams.
 - **Rifapentine dose.** No dose effect on bioavailability was estimated
   (only 900 mg was given), so the rifapentine parameters apply to 900 mg.
 - **Virtual cohort.** Fat-free mass is drawn log-normal from the Table 1

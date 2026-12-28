@@ -90,16 +90,16 @@ Rodier_2022_osimertinib_os_cmin <- function() {
     # z = log(11.31) / 0.871 = 2.79, p = 0.005, as printed.
     #
     # NO BASELINE HAZARD IS ENCODED; see the description.
-    e_ctrough_haz <- log(11.31); label("Log hazard ratio for death per natural-log unit of the mean steady-state osimertinib trough; HR 11.31 (unitless)") # Table 6, multivariate, risk of death: 'Log Cmin,ss' HR 11.31 (2.05-62.42), p = 0.005; Results 3.5
-    e_crp_haz <- log(1.03); label("Log hazard ratio for death per mg/L of baseline C-reactive protein; HR 1.03 (1/(mg/L))") # Table 6, multivariate, risk of death: 'CRP' HR 1.03 (1.01-1.06), p = 0.009
+    cov_ctrough_haz <- log(11.31); label("Log hazard ratio for death per natural-log unit of the mean steady-state osimertinib trough; HR 11.31 (unitless)") # Table 6, multivariate, risk of death: 'Log Cmin,ss' HR 11.31 (2.05-62.42), p = 0.005; Results 3.5
+    cov_crp_haz <- log(1.03); label("Log hazard ratio for death per mg/L of baseline C-reactive protein; HR 1.03 (1/(mg/L))") # Table 6, multivariate, risk of death: 'CRP' HR 1.03 (1.01-1.06), p = 0.009
   })
 
   model({
     # Linear predictor against the reference patient (trough 200.5 ng/mL,
     # CRP 3.5 mg/L). The subject hazard is h(t) = h0(t) * hr for an
     # unspecified baseline h0(t).
-    lhr <- e_ctrough_haz * log(CTROUGH / 200.5) +
-      e_crp_haz * (CRP - 3.5)
+    lhr <- cov_ctrough_haz * log(CTROUGH / 200.5) +
+      cov_crp_haz * (CRP - 3.5)
 
     hr <- exp(lhr)
   })

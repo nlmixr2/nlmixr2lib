@@ -82,8 +82,8 @@ Mathematica framework. The same information is available programmatically via
 | `lgamma_rad_study1`, `_study2`, `_study3` (gamma) | 0.0027, 0.0044, 0.0022 1/Gy | Table 4 (printed 0.027, 0.044, 0.02; see Assumptions), Results prose, Fig. 5a |
 | `lalpha` (LQ alpha) | 0.06 1/Gy | Table 4 |
 | `abratio` (alpha/beta, fixed) | 10 Gy | Methods, "Computational methods" |
-| `e_cmax_rs1_radkill`, `_rs2_`, `_rs3_` (a) | 0.65, 0.2, 0.14 mL/ug | Table 4 |
-| `e_cmax_rs1_raddose`, `_rs2_`, `_rs3_` (b) | 0.26, 0.4, 0.16 mL/ug | Table 4 |
+| `cov_cmax_rs1_radkill`, `_rs2_`, `_rs3_` (a) | 0.65, 0.2, 0.14 mL/ug | Table 4 |
+| `cov_cmax_rs1_raddose`, `_rs2_`, `_rs3_` (b) | 0.26, 0.4, 0.16 mL/ug | Table 4 |
 | `radDose` (dose per fraction, fixed input) | 2 Gy | Methods; Table 1 |
 | `etalalpha` | 0.50^2 | Table 4 (BSV 50%, footnote a) |
 | `etalgammaRad` | 0.64^2 | Table 4 (BSV 64%) |

@@ -103,9 +103,9 @@ Nolain_2022_alirocumab <- function() {
     lhill <- log(11.6); label("Hill coefficient gamma of the free-PCSK9 Imax function (unitless)") # Table 4 'theta gamma' 11.6
 
     # ---- Covariate effects (Eqs. 3, 5, 6; Table 4) ----
-    e_conmed_statin_vc <- 1.75; label("Multiplicative factor on Vc with statin co-administration, Vc = theta * factor^STATIN (unitless)") # Table 4 'theta V_STATIN' 1.75; Eq. 3
-    e_conmed_statin_imax <- 0.140; label("Additive increment in typical Imax with statin co-administration (fraction)") # Table 4 'theta Imax STATIN' 0.140; Eq. 5 (74.1% -> 88.1%)
-    e_tpcsk9_base_ki50 <- 0.930; label("Power exponent of baseline total PCSK9 (TPCSK9_BASE / 6.99 nM) on IC50 (unitless)") # Table 4 'theta IC50 TBSPCSK' 0.930; Eq. 6
+    cov_conmed_statin_vc <- 1.75; label("Multiplicative factor on Vc with statin co-administration, Vc = theta * factor^STATIN (unitless)") # Table 4 'theta V_STATIN' 1.75; Eq. 3
+    cov_conmed_statin_imax <- 0.140; label("Additive increment in typical Imax with statin co-administration (fraction)") # Table 4 'theta Imax STATIN' 0.140; Eq. 5 (74.1% -> 88.1%)
+    cov_tpcsk9_base_ki50 <- 0.930; label("Power exponent of baseline total PCSK9 (TPCSK9_BASE / 6.99 nM) on IC50 (unitless)") # Table 4 'theta IC50 TBSPCSK' 0.930; Eq. 6
 
     # ---- Between-subject variability (Table 4 variances; CV = sqrt(exp(omega^2) - 1)) ----
     etalcl ~ 0.270 # Table 4 omega2 CL 0.270 (55.7%)
@@ -135,7 +135,7 @@ Nolain_2022_alirocumab <- function() {
 
     # ---- Individual parameters ----
     cl <- exp(lcl + etalcl)
-    vc <- exp(lvc + etalvc) * e_conmed_statin_vc^CONMED_STATIN
+    vc <- exp(lvc + etalvc) * cov_conmed_statin_vc^CONMED_STATIN
     q <- exp(lq)
     vp <- exp(lvp)
     ka <- exp(lka + etalka)
@@ -152,9 +152,9 @@ Nolain_2022_alirocumab <- function() {
     kout <- exp(lkout + etalkout)
     # Eq. 5: statin effect is additive on the probability scale; the logit-normal
     # between-subject variability is applied around that typical value.
-    imax_typ <- expit(logitimax) + e_conmed_statin_imax * CONMED_STATIN
+    imax_typ <- expit(logitimax) + cov_conmed_statin_imax * CONMED_STATIN
     imax <- expit(logit(imax_typ) + etalogitimax)
-    ki50 <- exp(lki50 + etalki50) * (TPCSK9_BASE / 6.99)^e_tpcsk9_base_ki50
+    ki50 <- exp(lki50 + etalki50) * (TPCSK9_BASE / 6.99)^cov_tpcsk9_base_ki50
     hill <- exp(lhill)
 
     # ---- Micro-constants (Table 3) ----

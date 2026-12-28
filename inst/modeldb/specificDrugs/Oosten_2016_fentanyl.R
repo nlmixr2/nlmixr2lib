@@ -75,8 +75,8 @@ Oosten_2016_fentanyl <- function() {
     # theoretical allometric values (0.75 on CL, 1.0 on V); the paper's narrative
     # records "allometrically scaled body weight on CL/F and V/F" without listing
     # numeric exponents.
-    e_wt_cl    <- fixed(0.75);     label("Body-weight allometric exponent on CL/F (unitless)")              # Oosten 2016 Methods + Results: allometric scaling on CL/F; exponent inferred at the theoretical 0.75 because the paper does not list a custom value and the "70 kg" normalization in Table 2 implies the canonical form
-    e_wt_vc    <- fixed(1);        label("Body-weight allometric exponent on V/F (unitless)")               # Oosten 2016 Methods + Results: allometric scaling on V/F; exponent inferred at the theoretical 1.0 (linear weight on volume) under the same reasoning as e_wt_cl
+    cov_wt_cl    <- fixed(0.75);     label("Body-weight allometric exponent on CL/F (unitless)")              # Oosten 2016 Methods + Results: allometric scaling on CL/F; exponent inferred at the theoretical 0.75 because the paper does not list a custom value and the "70 kg" normalization in Table 2 implies the canonical form
+    cov_wt_vc    <- fixed(1);        label("Body-weight allometric exponent on V/F (unitless)")               # Oosten 2016 Methods + Results: allometric scaling on V/F; exponent inferred at the theoretical 1.0 (linear weight on volume) under the same reasoning as cov_wt_cl
 
     # Inter-individual variability. Oosten 2016 Table 2 reports IIV as CV%; the
     # log-normal variance is omega^2 = log(1 + CV^2).
@@ -142,8 +142,8 @@ Oosten_2016_fentanyl <- function() {
     ka_td      <- exp(lka_td + etalka_td + iov_ka_td)
     tlag_td    <- exp(llag_td)
     fdepot_td  <- exp(lfdepot_td + etalfdepot_td)
-    cl         <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc         <- exp(lvc)          * (WT / 70)^e_wt_vc
+    cl         <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc         <- exp(lvc)          * (WT / 70)^cov_wt_vc
     kel        <- cl / vc
 
     # Parallel first-order absorption from two depots into a single central

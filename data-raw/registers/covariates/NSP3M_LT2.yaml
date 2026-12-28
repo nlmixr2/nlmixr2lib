@@ -23,6 +23,6 @@ notes: 'Specific scope because the concept is tied to the pre-trial-seizure-coun
   4-level decomposition. Data assemblers must enforce mutual exclusivity: at most
   one of {`NSP3M_LT2`, `NSP3M_7_50`, `NSP3M_GT50`} is 1 for each subject; if all three
   are 0 the subject belongs to the reference 2-6 bin. The covariate-effect parameter
-  form is `e_nsp3m_lt2_<param>` (drops `_LT2` structure into the coefficient name).'
+  form is `cov_nsp3m_lt2_<param>` (drops `_LT2` structure into the coefficient name).'
 gloss: canonical for baseline seizure count fewer than 2 in the previous 3 months
 section: Epilepsy baseline seizure-severity indicators

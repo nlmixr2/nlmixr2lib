@@ -10,7 +10,7 @@ description: Individual steady-state area under the plasma concentration-time cu
 example_models:
 - Yao_2025_acalabrutinib_teae_grade2.R
 - Yao_2025_acalabrutinib_teae_grade3.R
-notes: 'Reference: enters the logit linearly and uncentred (`logit_ref + e_auc_logit
+notes: 'Reference: enters the logit linearly and uncentred (`logit_ref + cov_auc_logit
   * AUC_ACALABRUTINIB`). Specific scope; acalabrutinib-specific. Follows the `AUC_<DRUG>`
   sibling family (`AUC_IBRU`, `AUC_FENEBRUTINIB`, `AUC_EMPA`, ...). Parent drug only:
   the active metabolite ACP-5862 and the potency- and protein-binding-adjusted total

@@ -73,8 +73,8 @@ collects them in one place for review.
 | `lka` (ka) | `fixed(log(3.86))` 1/h | Wang 2024 Table 2, theta1, all three model columns |
 | `lvc` (V/F) | `log(2560)` L | Wang 2024 Table 2, final model theta2 (RSE 10.7%) |
 | `lcl` (CL/F) | `log(70.6)` L/h | Wang 2024 Table 2, final model theta3 (RSE 9.75%) |
-| `e_cyp3a5_cl` | -0.348 | Wang 2024 Table 2, final model theta5 (RSE 12.2%) |
-| `e_hct_cl` | -0.122 | Wang 2024 Table 2, final model theta4 (RSE 47.1%) |
+| `cov_cyp3a5_cl` | -0.348 | Wang 2024 Table 2, final model theta5 (RSE 12.2%) |
+| `cov_hct_cl` | -0.122 | Wang 2024 Table 2, final model theta4 (RSE 47.1%) |
 | `etalvc` | 0.4225 (= 0.650^2) | Wang 2024 Table 2, final model eta1: omega V/F = 65.0% (RSE 22.5%) |
 | `etalcl` | 0.0529 (= 0.230^2) | Wang 2024 Table 2, final model eta2: omega CL/F = 23.0% (RSE 23.1%) |
 | `propSd` | 0.356 | Wang 2024 Table 2, final model delta = 35.6% (RSE 12.0%) |

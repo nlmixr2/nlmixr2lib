@@ -89,15 +89,15 @@ Time-kill assays ran in 10 mL Iso-Sensitest broth at 37 degrees C from about
 | Covariate form | Eq 7 | `theta * (1 + theta_cov)` |
 | Combination loss of effect (`tde`) | Eq 8 | `1 - beta * (1 - exp(-t * (tau_col C_col + tau_fus C_fus + tau_comb C_col C_fus)))` |
 | `ec50_col`, `emax_col`, `hill_col`, `tau_col`, `beta_col` | Table 2 | 9.86, 39.5 1/h, 0.855, 0.177, 0.895 |
-| `e_ab205_ec50_col` | Table 2 | 65.2 |
+| `cov_ab205_ec50_col` | Table 2 | 65.2 |
 | `ec50_fus`, `emax_fus`, `hill_fus`, `tau_fus` | Table 2 | 310, 23.2 1/h, 0.776, 0.0102 |
 | `beta_fus` | Table 2; Methods after Eq 6 | 0.895, fixed to the colistin value |
-| `e_ab205_tau_fus`, `e_ab205_beta_fus` | Table 2 | 2.12, -0.124 |
-| `e_fus_ec50_col`, `e_fus_ec50_col_ab205` | Table 2 | -0.826, -0.986 |
-| `e_col_emax_fus` | Table 2 | 0.579 |
+| `cov_ab205_tau_fus`, `cov_ab205_beta_fus` | Table 2 | 2.12, -0.124 |
+| `cov_fus_ec50_col`, `cov_fus_ec50_col_ab205` | Table 2 | -0.826, -0.986 |
+| `cov_col_emax_fus` | Table 2 | 0.579 |
 | `tau_comb` | Table 2 | 1.44 |
 | `beta_comb` | Table 2; Methods after Eq 6 | 0.895, fixed to the colistin value |
-| `e_ab12_beta_comb` | Table 2 | -0.0523 |
+| `cov_ab12_beta_comb` | Table 2 | -0.0523 |
 | `addSd_growth`, `addSd_col`, `addSd_fus`, `addSd_comb` | Table 2 | 0.129, 2.8, 0.698, 5.14 (log10 CFU/mL) |
 | Broth model, `lkdeg` | Eq 2; Results, Drug degradation experiments | log(0.0175 1/h) |
 
@@ -185,7 +185,7 @@ ggplot(sim_205, aes(time, pmax(log_cfu, 0), colour = label)) +
 ```
 
 AB205 grows through colistin alone up to 64 mg/L (its colistin EC50 is
-`r signif(p[["ec50_col"]] * (1 + p[["e_ab205_ec50_col"]]), 3)` mg/L), and
+`r signif(p[["ec50_col"]] * (1 + p[["cov_ab205_ec50_col"]]), 3)` mg/L), and
 fusidic acid restores colistin activity at the higher colistin
 concentrations.
 
@@ -205,14 +205,14 @@ bound is tight.
 closed_form <- function(time, col, fus, ab205 = 0, ab12 = 0, inoc = 6) {
   on_col <- as.numeric(col > 0)
   on_fus <- as.numeric(fus > 0)
-  e_fus <- if (ab205 == 1) p[["e_fus_ec50_col_ab205"]] else p[["e_fus_ec50_col"]]
-  ec50c <- p[["ec50_col"]] * (1 + p[["e_ab205_ec50_col"]] * ab205) * (1 + e_fus * on_fus)
-  emaxf <- p[["emax_fus"]] * (1 + p[["e_col_emax_fus"]] * on_col)
-  tauf <- p[["tau_fus"]] * (1 + p[["e_ab205_tau_fus"]] * ab205)
+  e_fus <- if (ab205 == 1) p[["cov_fus_ec50_col_ab205"]] else p[["cov_fus_ec50_col"]]
+  ec50c <- p[["ec50_col"]] * (1 + p[["cov_ab205_ec50_col"]] * ab205) * (1 + e_fus * on_fus)
+  emaxf <- p[["emax_fus"]] * (1 + p[["cov_col_emax_fus"]] * on_col)
+  tauf <- p[["tau_fus"]] * (1 + p[["cov_ab205_tau_fus"]] * ab205)
   beta <- if (on_col && on_fus) {
-    p[["beta_comb"]] * (1 + p[["e_ab12_beta_comb"]] * ab12)
+    p[["beta_comb"]] * (1 + p[["cov_ab12_beta_comb"]] * ab12)
   } else if (on_fus) {
-    p[["beta_fus"]] * (1 + p[["e_ab205_beta_fus"]] * ab205)
+    p[["beta_fus"]] * (1 + p[["cov_ab205_beta_fus"]] * ab205)
   } else {
     p[["beta_col"]]
   }

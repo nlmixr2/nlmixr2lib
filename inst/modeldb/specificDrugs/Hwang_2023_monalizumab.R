@@ -99,17 +99,17 @@ Hwang_2023_monalizumab <- function() {
 
     # Covariate effects on CL (Hwang 2023 Table 2; continuous power form per
     # Methods 'Covariate Considerations', p. 820: P = theta * (X / M(X))^theta_j).
-    e_alb_cl <- -1.20;  label("Power exponent of ALB on CL; reference ALB 3.80 g/dL (unitless)")  # Hwang 2023 Table 2, p. 821: BALB on CL = -1.20
-    e_wt_cl  <-  0.626; label("Power exponent of WT on CL; reference WT 70.6 kg (unitless)")      # Hwang 2023 Table 2, p. 821: BLWT on CL =  0.626
+    cov_alb_cl <- -1.20;  label("Power exponent of ALB on CL; reference ALB 3.80 g/dL (unitless)")  # Hwang 2023 Table 2, p. 821: BALB on CL = -1.20
+    cov_wt_cl  <-  0.626; label("Power exponent of WT on CL; reference WT 70.6 kg (unitless)")      # Hwang 2023 Table 2, p. 821: BLWT on CL =  0.626
 
     # Covariate effects on V1 (Hwang 2023 Table 2). Continuous covariates use the
     # power form; categorical covariates use the proportional-shift form
     # P = theta * (1 + theta_j)^X (Methods 'Covariate Considerations', p. 820).
-    e_alb_vc           <- -0.299;  label("Power exponent of ALB on V1; reference ALB 3.80 g/dL (unitless)")           # Hwang 2023 Table 2, p. 821: BALB on V1 = -0.299
-    e_wt_vc            <-  0.495;  label("Power exponent of WT on V1; reference WT 70.6 kg (unitless)")               # Hwang 2023 Table 2, p. 821: BLWT on V1 =  0.495
-    e_sexf_vc          <-  0.111;  label("Proportional-shift coefficient of women (SEXF = 1) on V1 (unitless)")       # Hwang 2023 Table 2, p. 821: women on V1 =  0.111
-    e_smoke_current_vc <-  0.0484; label("Proportional-shift coefficient of current smoker on V1 (unitless)")         # Hwang 2023 Table 2, p. 821: current smoker on V1 =  0.0484
-    e_smoke_never_vc   <- -0.141;  label("Proportional-shift coefficient of never smoker on V1 (unitless)")           # Hwang 2023 Table 2, p. 821: never smoker on V1   = -0.141
+    cov_alb_vc           <- -0.299;  label("Power exponent of ALB on V1; reference ALB 3.80 g/dL (unitless)")           # Hwang 2023 Table 2, p. 821: BALB on V1 = -0.299
+    cov_wt_vc            <-  0.495;  label("Power exponent of WT on V1; reference WT 70.6 kg (unitless)")               # Hwang 2023 Table 2, p. 821: BLWT on V1 =  0.495
+    cov_sexf_vc          <-  0.111;  label("Proportional-shift coefficient of women (SEXF = 1) on V1 (unitless)")       # Hwang 2023 Table 2, p. 821: women on V1 =  0.111
+    cov_smoke_current_vc <-  0.0484; label("Proportional-shift coefficient of current smoker on V1 (unitless)")         # Hwang 2023 Table 2, p. 821: current smoker on V1 =  0.0484
+    cov_smoke_never_vc   <- -0.141;  label("Proportional-shift coefficient of never smoker on V1 (unitless)")           # Hwang 2023 Table 2, p. 821: never smoker on V1   = -0.141
 
     # Inter-individual variability. CL, V1, V2 form a 3x3 log-normal block; the
     # paper does not estimate IIV on Q (Hwang 2023 Results 'Base Structural Model',
@@ -144,14 +144,14 @@ Hwang_2023_monalizumab <- function() {
 
     # Covariate factors. Reference values are the population medians from
     # Hwang 2023 Table 1 (p. 821): alb_gdL = 3.80 g/dL, WT = 70.6 kg.
-    alb_cl <- (alb_gdL / 3.80)^e_alb_cl
-    wt_cl  <- (WT  / 70.6)^e_wt_cl
+    alb_cl <- (alb_gdL / 3.80)^cov_alb_cl
+    wt_cl  <- (WT  / 70.6)^cov_wt_cl
 
-    alb_vc           <- (alb_gdL / 3.80)^e_alb_vc
-    wt_vc            <- (WT  / 70.6)^e_wt_vc
-    sexf_vc          <- (1 + e_sexf_vc)^SEXF
-    smoke_current_vc <- (1 + e_smoke_current_vc)^SMOKE_CURRENT
-    smoke_never_vc   <- (1 + e_smoke_never_vc)^SMOKE_NEVER
+    alb_vc           <- (alb_gdL / 3.80)^cov_alb_vc
+    wt_vc            <- (WT  / 70.6)^cov_wt_vc
+    sexf_vc          <- (1 + cov_sexf_vc)^SEXF
+    smoke_current_vc <- (1 + cov_smoke_current_vc)^SMOKE_CURRENT
+    smoke_never_vc   <- (1 + cov_smoke_never_vc)^SMOKE_NEVER
 
     # Individual PK parameters (Hwang 2023 Table 2 + covariate equations)
     cl <- exp(lcl + etalcl) * alb_cl * wt_cl

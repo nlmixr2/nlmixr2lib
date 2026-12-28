@@ -57,13 +57,13 @@ The same information is available programmatically via
 | `lvc` | `log(0.396)` (kL) | Table 6, final model, V1 |
 | `lq` | `log(2.26)` (kL/day, at HCT = 0) | Table 6, final model, Q |
 | `lvp` | `log(39.1)` (kL) | Table 6, final model, V2 |
-| `e_snp_cyp3a4_rs2740574_cl` | -0.259 | Table 6, `beta_Cl_CYP3A4*1/*1.001` |
-| `e_hct_q` | -0.0382 (1/%) | Table 6, beta_Q_Hematocrit |
+| `cov_snp_cyp3a4_rs2740574_cl` | -0.259 | Table 6, `beta_Cl_CYP3A4*1/*1.001` |
+| `cov_hct_q` | -0.0382 (1/%) | Table 6, beta_Q_Hematocrit |
 | `etaltlag` .. `etalvp` | 0.239^2, 0.557^2, 0.393^2, 0.632^2, 0.38^2, 1.16^2 | Table 7, final model, omega (SD of the random effects) |
 | `propSd` | 0.307 | Table 7, final model, error parameter b |
 | Structure | 2-cmt, first-order absorption, lag, linear elimination | Results 3.3 |
-| `cl <- exp(lcl + etalcl + e_snp_cyp3a4_rs2740574_cl * SNP_CYP3A4_RS2740574)` | | Monolix categorical-covariate form; Results 3.3 '23% lower' = 1 - exp(-0.259) |
-| `q <- exp(lq + etalq + e_hct_q * HCT)` | | Monolix continuous-covariate form for an untransformed covariate |
+| `cl <- exp(lcl + etalcl + cov_snp_cyp3a4_rs2740574_cl * SNP_CYP3A4_RS2740574)` | | Monolix categorical-covariate form; Results 3.3 '23% lower' = 1 - exp(-0.259) |
+| `q <- exp(lq + etalq + cov_hct_q * HCT)` | | Monolix continuous-covariate form for an untransformed covariate |
 
 # Units
 

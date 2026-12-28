@@ -96,8 +96,8 @@ chosen final model.
 | `lcl_nonrenal` (`CLm`) | 9.47 L/h/70 kg | Table 2, Model 2, `CLm` mean (95% CI 8.24-10.65) |
 | `lvd` (`Vd`) | 2.13 L/kg LBMc | Table 2, Model 2, `Vd` mean (95% CI 1.39-3.26) |
 | `lfdepot` (`F`) | 0.82, fixed | Table 2, `F`; footnote "literature value from SPC". Results: "bioavailability was fixed in all parameterizations at the literature value of 0.82" |
-| `e_wt_vd` (`fd`) | 5, fixed | Table 2, "Fat distribution". Supplement 4 AIC grid 1:1 = 3743.29, 1:2 = 3676.84, 1:5 = 3603.29, 1:10 = 3630.27, 1:20 = 3602.20 |
-| `e_crcl_cl_renal` (`fr`) | 0, fixed | Table 2, Model 2, `fr`. Supplement 4: `fr` = 0.12 gives AIC 1611.08, `fr` = 0 gives 1584.89 |
+| `cov_wt_vd` (`fd`) | 5, fixed | Table 2, "Fat distribution". Supplement 4 AIC grid 1:1 = 3743.29, 1:2 = 3676.84, 1:5 = 3603.29, 1:10 = 3630.27, 1:20 = 3602.20 |
+| `cov_crcl_cl_renal` (`fr`) | 0, fixed | Table 2, Model 2, `fr`. Supplement 4: `fr` = 0.12 gives AIC 1611.08, `fr` = 0 gives 1584.89 |
 | `etalcl_nonrenal` | 0.355749 | Table 2, Model 2, `CLm` SD 6.19 (4.85-7.76) -> CV 65.4% -> `log(1 + CV^2)` |
 | `etalvd` | 0.912284 | Table 2, Model 2, `Vd` SD 2.60 (1.43-4.66) -> CV 122.1% -> `log(1 + CV^2)` |
 | `addSd`, `propSd` | 0.2 mg/L, 0.05, fixed | Methods: "the residual error was assumed to be normally distributed and equal to the SD of the assay, which was estimated as 0.2 + 0.05 * C" |
@@ -277,12 +277,12 @@ base_vc <- base$vc[1]
 
 # (1) fr: restoring the SPC renal fraction of 0.12 that Supplement 4 rejected
 #     must add exactly fr * CLcr(L/h) to total clearance.
-mut_fr <- solve_one(c(e_crcl_cl_renal = 0.12))
+mut_fr <- solve_one(c(cov_crcl_cl_renal = 0.12))
 expect_fr <- base_cl + 0.12 * 0.06 * 100
 
 # (2) fd: fd = 1 collapses LBMc to total body weight, by construction
 #     (LBMc = LBM + (WT - LBM) * 1 = WT). An algebraic identity, so exact.
-mut_fd <- solve_one(c(e_wt_vd = 1))
+mut_fd <- solve_one(c(cov_wt_vd = 1))
 
 # (3) F: setting bioavailability to 1 must scale every concentration by 1/0.82.
 mut_f <- solve_one(c(lfdepot = log(1)))
@@ -979,10 +979,10 @@ volume of 2.6 L. The per-kg reading of Table 2 is used.
 The published clearance equation is `CL = CLm * (WT / 70) + fr * CLcr`, and
 `fr` is fixed at 0 in the final model, so creatinine clearance has no effect on
 any prediction. The arm is nevertheless retained in the model file, with `fr`
-encoded as `e_crcl_cl_renal <- fixed(0)`, because Supplement 4 shows it was
+encoded as `cov_crcl_cl_renal <- fixed(0)`, because Supplement 4 shows it was
 tested at the SPC value of 0.12 and rejected on AIC (1611.08 vs 1584.89) rather
 than never considered. A user can restore it by overriding
-`e_crcl_cl_renal`; the mutation control above verifies that doing so changes
+`cov_crcl_cl_renal`; the mutation control above verifies that doing so changes
 clearance by exactly `fr * CLcr`. The consequence for simulation is that a
 `CRCL` column must be supplied even though it does nothing.
 

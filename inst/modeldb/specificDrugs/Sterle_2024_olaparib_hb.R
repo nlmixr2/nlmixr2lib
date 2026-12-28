@@ -91,7 +91,7 @@ Sterle_2024_olaparib_hb <- function() {
     lka_depot2 <- fixed(log(0.598)); label("First-order absorption rate constant, capsule formulation (1/h)") # Table 2: Ka capsule pop = 0.598 /h
     lcl <- fixed(log(5.95)); label("Apparent clearance CL/F at age 64.5 years (L/h)") # Table 2: Cl/Fpop = 5.95 L/h
     lvc <- fixed(log(49.8)); label("Apparent volume of distribution V/F (L)") # Table 2: V/Fpop = 49.8 L
-    e_age_cl <- fixed(-0.957); label("Exponent of the (AGE / 64.5 years) power effect on CL/F (unitless)") # Table 2: 'beta Cl-logt(Age)' = -0.957
+    cov_age_cl <- fixed(-0.957); label("Exponent of the (AGE / 64.5 years) power effect on CL/F (unitless)") # Table 2: 'beta Cl-logt(Age)' = -0.957
 
     # ---- PD: Table 3 'Final model' ----
     lrbase <- log(11.62); label("Baseline haemoglobin HB0 (g/dL)") # Table 3: HB0pop = 11.62 g/dL (RSE 1.35%)
@@ -114,7 +114,7 @@ Sterle_2024_olaparib_hb <- function() {
     # ---- PK (Sterle_2024_olaparib) ----
     ka <- exp(lka)
     ka_depot2 <- exp(lka_depot2)
-    cl <- exp(lcl + etalcl) * (AGE / 64.5)^e_age_cl
+    cl <- exp(lcl + etalcl) * (AGE / 64.5)^cov_age_cl
     vc <- exp(lvc + etalvc)
     kel <- cl / vc
 

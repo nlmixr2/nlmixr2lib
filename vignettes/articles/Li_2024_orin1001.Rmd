@@ -69,10 +69,10 @@ were taken from the base model (Supplementary Table S1).
 | `lvp` | 26.60 L | Table 4, `V2/F`, final-model estimate (9.72% RSE) |
 | `lcl` | 1.07 L/h | Table 4, `CL/F`, final-model estimate (5.31% RSE) |
 | `lq` | 0.75 L/h | Table 4, `CL2/F`, final-model estimate (12.57% RSE) |
-| `e_tbili_cl` | -0.46 | Table 4, `TBIL on CL/F`; Eq. 3 |
-| `e_lbm_cl` | 1.11 | Table 4, `LBW on CL/F`; Eq. 3 |
-| `e_lbm_q` | 2.21 | Table 4, `LBW on CL2/F`; Eq. S1 |
-| `e_ldh_vp` | 0.99 | Table 4, `LDH on V2/F`; Eq. S3 |
+| `cov_tbili_cl` | -0.46 | Table 4, `TBIL on CL/F`; Eq. 3 |
+| `cov_lbm_cl` | 1.11 | Table 4, `LBW on CL/F`; Eq. 3 |
+| `cov_lbm_q` | 2.21 | Table 4, `LBW on CL2/F`; Eq. S1 |
+| `cov_ldh_vp` | 0.99 | Table 4, `LDH on V2/F`; Eq. S3 |
 | `etalka` | 0.534 | Table 4, `omega^2 Ka` (a variance, per Table 4 footnote a) |
 | `etaltlag` | 0.438 | Table 4, `omega^2 Tlag` |
 | `etalvc` | 0.049 | Table 4, `omega^2 V/F` |
@@ -80,10 +80,10 @@ were taken from the base model (Supplementary Table S1).
 | `propSd` | 0.197 | Table 4, `stdev0` (a standard deviation, per Table 4 footnote a); Results 3.2 states the intra-individual model was proportional |
 | Exponential IIV, `P = TVP * exp(eta)` | n/a | Equation 1 |
 | Median-normalized power covariate form | n/a | Equation 2 |
-| `cl <- ... * (TBILI/10.3)^e_tbili_cl * (LBM/45.13)^e_lbm_cl` | n/a | Equation 3; medians from Table 1 |
-| `q <- ... * (LBM/45.13)^e_lbm_q` | n/a | Equation S1 |
+| `cl <- ... * (TBILI/10.3)^cov_tbili_cl * (LBM/45.13)^cov_lbm_cl` | n/a | Equation 3; medians from Table 1 |
+| `q <- ... * (LBM/45.13)^cov_lbm_q` | n/a | Equation S1 |
 | `vc <- ...` (no covariate) | n/a | Equation S2 |
-| `vp <- ... * (LDH/214)^e_ldh_vp` | n/a | Equation S3; median from Table 1 |
+| `vp <- ... * (LDH/214)^cov_ldh_vp` | n/a | Equation S3; median from Table 1 |
 | Two-compartment, first-order absorption with lag, first-order elimination | n/a | Results 3.2 and Discussion paragraph 1 |
 | Retained covariate set `CL/F-TBIL-LBW`, `CL2/F-LBW`, `V2/F-LDH` | n/a | Table 3 step 9 (final model); Supplementary stepwise log, scenario `cstep0323` |
 

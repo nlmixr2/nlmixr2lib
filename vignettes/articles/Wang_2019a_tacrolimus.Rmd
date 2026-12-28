@@ -83,9 +83,9 @@ within the paper.
 | `lcl` (CL/F equation intercept) | 5.46 L/h | Table IV, row `CL/F (l/h)`, estimate 5.4600 (SE 22.7%) |
 | `lvc` (V/F) | 57.1 L | Table IV, row `V/F (l)`, estimate 57.1000 (SE 46.8%) |
 | `lka` (fixed) | 4.48 1/h | Table IV, row `Ka (h-1)`, "4.4800 (fixed)"; Methods "the Ka of the model was set as 4.48 h-1, according to what was previously set in the literature" |
-| `e_age_cl` | 0.0323 per year | Table IV, row `theta AGE`, estimate 0.0323 (SE 35.0%) |
-| `e_cysc_cl` | -0.359 per mg/L | Table IV, row `theta CYSC`, estimate -0.3590 (SE 26.1%) |
-| `e_dose_tac_cl` | 0.148 per mg/day | Table IV, row `theta TAMT`, estimate 0.1480 (SE 47.9%) |
+| `cov_age_cl` | 0.0323 per year | Table IV, row `theta AGE`, estimate 0.0323 (SE 35.0%) |
+| `cov_cysc_cl` | -0.359 per mg/L | Table IV, row `theta CYSC`, estimate -0.3590 (SE 26.1%) |
+| `cov_dose_tac_cl` | 0.148 per mg/day | Table IV, row `theta TAMT`, estimate 0.1480 (SE 47.9%) |
 | `etalcl` | 0.222 (variance) | Table IV, row `omega CL/F`, estimate 0.2220 (SE 18.5%) |
 | `etalvc` | 0.002 (variance) | Table IV, row `omega V/F`, estimate 0.0020 (SE 48.5%) |
 | `propSd` | sqrt(0.359) = 0.5992 | Table IV, row `sigma 1`, estimate 0.3590 (SE 8.2%); footnote "sigma 1, residual variability, proportional error" |
@@ -276,9 +276,9 @@ cov_effects <- tibble::tribble(
 # covariates fixed and move the third by exactly one unit.
 ui <- rxode2::rxode(mod)
 theta <- setNames(ui$theta, names(ui$theta))
-stopifnot(abs(theta[["e_age_cl"]] - 0.0323) < 1e-12)
-stopifnot(abs(theta[["e_cysc_cl"]] - (-0.359)) < 1e-12)
-stopifnot(abs(theta[["e_dose_tac_cl"]] - 0.148) < 1e-12)
+stopifnot(abs(theta[["cov_age_cl"]] - 0.0323) < 1e-12)
+stopifnot(abs(theta[["cov_cysc_cl"]] - (-0.359)) < 1e-12)
+stopifnot(abs(theta[["cov_dose_tac_cl"]] - 0.148) < 1e-12)
 
 knitr::kable(cov_effects, digits = c(0, 0, 4, 4, 2), caption = "Per-unit covariate effects on CL/F (Wang 2019 Table IV).")
 ```

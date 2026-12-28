@@ -116,9 +116,9 @@ Bokor_2025_procalcitonin <- function() {
     label("PCT clearance CLPCT at 70 kg, fully mature (L/h)") # Table 2 Scenario 3 CLPCT = 0.493 L/h/70kg (RSE 3.66%)
     lvc <- fixed(log(15))
     label("PCT volume of distribution VPCT at 70 kg (L)") # Table 2 VPCT = 15.0 L/70kg FIX (calcitonin volume, paper reference 17)
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of weight on CLPCT (unitless)") # Methods 'Modelling methods': fixed theory-based exponent 3/4; control stream PWRCL=3/4
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of weight on VPCT (unitless)") # Methods 'Modelling methods': fixed exponent 1; control stream VC=THETA(3)*FSZ
     ltmat50 <- log(24.7)
     label("Postmenstrual age at 50% maturation of CLPCT, TM50PCT (week)") # Table 2 Scenario 3 TM50PCT = 24.7 weeks (RSE 3.04%)
@@ -158,8 +158,8 @@ Bokor_2025_procalcitonin <- function() {
 
     # Individual parameters
     kin <- exp(lkin + etalkin)
-    cl <- exp(lcl + etalcl) * fsz^e_wt_cl * fmat
-    vc <- exp(lvc) * fsz^e_wt_vc
+    cl <- exp(lcl + etalcl) * fsz^cov_wt_cl * fmat
+    vc <- exp(lvc) * fsz^cov_wt_vc
     thalf_birth <- exp(lthalf_birth)
     kel_birth <- log(2) / thalf_birth
     slope_birth <- exp(lslope_birth + etalslope_birth)

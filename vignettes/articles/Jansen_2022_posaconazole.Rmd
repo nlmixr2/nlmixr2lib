@@ -85,8 +85,8 @@ The final model (Results, Pharmacokinetic model; Figure S1; supplementary
 | `ld1` (D) | log(4.5) h | Table 2 final; `$THETA` TVD3 |
 | `lfdepot` (F) | log(0.676) | Table 2 final; `$THETA` TVF3 |
 | `fu` | 0.027 | Table 2 final; `$THETA` TVFU |
-| `e_citrulline_lt10_fdepot` | 0.761 | Table 2 final, 'Mucositis impact on F'; `$THETA(9)` |
-| `e_wt_cl`, `e_wt_vc`, `e_wt_ka` | 0.75, 1, -0.25 (fixed) | Methods, Pharmacokinetic model; `$PK` |
+| `cov_citrulline_lt10_fdepot` | 0.761 | Table 2 final, 'Mucositis impact on F'; `$THETA(9)` |
+| `cov_wt_cl`, `cov_wt_vc`, `cov_wt_ka` | 0.75, 1, -0.25 (fixed) | Methods, Pharmacokinetic model; `$PK` |
 | `etalclint`, `etalvc`, `etalka`, `etalfdepot` | 0.257, 0.474, 0.467, 0.25 | `$OMEGA`; Table 2 final %CV 54.1, 77.9, 77.1, 53.3 |
 | `propSd`, `propSd_Cu` | sqrt(0.0367), sqrt(0.06) | `$SIGMA BLOCK(2)`; Table 2 final %CV 19.3, 24.9 |
 | Hepatic blood flow QH | 90 L/h x (WT/70)^0.75 | Methods; `$PK` QH |

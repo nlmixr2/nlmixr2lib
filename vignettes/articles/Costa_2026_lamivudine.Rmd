@@ -66,8 +66,8 @@ Supplementary Methods and the final NONMEM control stream in the supplement.
 | `ltlag` | log(0.290) h | Table 3 (ALAG) |
 | `lfdepot` (tablet / capsule / DT) | log(0.642) | Table 3 'F, FCT or DT' |
 | `lfdepot_sol` (oral solution) | log(0.493) | Table 3 'F, solution' |
-| `e_wt_cl` | 0.701 | Table 3 'WT effect on CL (exponent)' |
-| `e_wt_vc` | 0.818 | Table 3 'WT effect on V (exponent)' |
+| `cov_wt_cl` | 0.701 | Table 3 'WT effect on CL (exponent)' |
+| `cov_wt_vc` | 0.818 | Table 3 'WT effect on V (exponent)' |
 | `ltmat50` | log(51.4) weeks | Table 3 TM50 |
 | `lhill_cl` | log(4.81) | Table 3 Hill |
 | `etalcl`, `etalvc`, `etalka` | 0.0771, 0.0983, 0.609 | Table 3 IIV (variances) |

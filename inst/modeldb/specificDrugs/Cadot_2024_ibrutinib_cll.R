@@ -216,11 +216,11 @@ Cadot_2024_ibrutinib_cll <- function() {
     # --- leukemic B cells ------------------------------------------------
     lfout <- log(0.001)
     label("Leukemic B-cell lymph-node exit rate Fout, tHL group (1/day)") # S6 Table Fout^t = 0.001 (SD 0.0003) d-1
-    e_lymphocytosis_prolonged_fout <- log(44)
+    cov_lymphocytosis_prolonged_fout <- log(44)
     label("Log ratio of Fout in the pHL vs the tHL group (unitless)") # S6 Table Fout^p = 0.044 (SD 0.009); log(0.044/0.001); text '44 times higher'
     lfin <- log(0.99)
     label("Leukemic B-cell production rate in lymph nodes Fin, tHL group (10^9 cells/day)") # S6 Table Fin^t = 0.99 (SD 0.08) cells.d-1
-    e_lymphocytosis_prolonged_fin <- log(0.219 / 0.99)
+    cov_lymphocytosis_prolonged_fin <- log(0.219 / 0.99)
     label("Log ratio of Fin in the pHL vs the tHL group (unitless)") # S6 Table Fin^p = 0.219 (SD 0.02); log(0.219/0.99); text '5 times lower'
     lkdeath <- log(0.023)
     label("Leukemic B-cell death rate muB, same in lymph nodes and blood (1/day)") # S6 Table muB = 0.023 (SD 0.0004) d-1
@@ -228,7 +228,7 @@ Cadot_2024_ibrutinib_cll <- function() {
     # --- T cells: Treg-mediated death coefficients -------------------------
     lmu_cd4 <- log(7.17)
     label("CD4 T-cell Treg-mediated death coefficient mu4, tHL group (L/(10^9 cells*day))") # S6 Table mu4^t = 7.17 (SD 0.37) cells-1.d-1
-    e_lymphocytosis_prolonged_mu_cd4 <- log(9.27 / 7.17)
+    cov_lymphocytosis_prolonged_mu_cd4 <- log(9.27 / 7.17)
     label("Log ratio of mu4 in the pHL vs the tHL group (unitless)") # S6 Table mu4^p = 9.27 (SD 0.53); log(9.27/7.17); text '1.3 times higher'
     lmu_cd8 <- log(9.21)
     label("CD8 T-cell Treg-mediated death coefficient mu8 (L/(10^9 cells*day))") # S6 Table mu8 = 9.21 (SD 0.50) cells-1.d-1
@@ -280,10 +280,10 @@ Cadot_2024_ibrutinib_cll <- function() {
     tnk0 <- NATURAL_KILLER_CELL_ABS / 1000
     treg0 <- REGULATORY_TCELL_ABS / 1000
 
-    fout <- exp(lfout + e_lymphocytosis_prolonged_fout * LYMPHOCYTOSIS_PROLONGED + etalfout)
-    fin <- exp(lfin + e_lymphocytosis_prolonged_fin * LYMPHOCYTOSIS_PROLONGED + etalfin)
+    fout <- exp(lfout + cov_lymphocytosis_prolonged_fout * LYMPHOCYTOSIS_PROLONGED + etalfout)
+    fin <- exp(lfin + cov_lymphocytosis_prolonged_fin * LYMPHOCYTOSIS_PROLONGED + etalfin)
     kdeath <- exp(lkdeath + etalkdeath)
-    mu_cd4 <- exp(lmu_cd4 + e_lymphocytosis_prolonged_mu_cd4 * LYMPHOCYTOSIS_PROLONGED + etalmu_cd4)
+    mu_cd4 <- exp(lmu_cd4 + cov_lymphocytosis_prolonged_mu_cd4 * LYMPHOCYTOSIS_PROLONGED + etalmu_cd4)
     mu_cd8 <- exp(lmu_cd8 + etalmu_cd8)
     mu_nk <- exp(lmu_nk + etalmu_nk)
     mu_treg <- exp(lmu_treg + etalmu_treg)

@@ -18,7 +18,7 @@ AchiniGutzwiller_2023_alemtuzumab <- function() {
       units = "cells/uL",
       type = "continuous",
       reference_category = NULL,
-      notes = "Baseline value just before the first alemtuzumab infusion; the paper reports it in 10^9 cells/L (numerically 1/1000 of cells/uL). Enters linear CL as the linear-ratio form (1 + e_lymph_cl * LYMPH_ABS / 2240). Reference 2240 cells/uL = 2.24 x 10^9/L per Table 2 ('LYmed = 2.24 x 10^9/L'); supplement Table S2 footnote prints the median as 2.14 x 10^9/L and supplement Table S1 gives the cohort MEAN as 2.24 (SD 1.87) x 10^9/L.",
+      notes = "Baseline value just before the first alemtuzumab infusion; the paper reports it in 10^9 cells/L (numerically 1/1000 of cells/uL). Enters linear CL as the linear-ratio form (1 + cov_lymph_cl * LYMPH_ABS / 2240). Reference 2240 cells/uL = 2.24 x 10^9/L per Table 2 ('LYmed = 2.24 x 10^9/L'); supplement Table S2 footnote prints the median as 2.14 x 10^9/L and supplement Table S1 gives the cohort MEAN as 2.24 (SD 1.87) x 10^9/L.",
       source_name = "LYB"
     )
   )
@@ -59,9 +59,9 @@ AchiniGutzwiller_2023_alemtuzumab <- function() {
     lkm <- log(0.633); label("Michaelis-Menten constant of saturable elimination (ug/mL)") # Table 2 'Km (ug/mL)' = 0.633
 
     # Covariate effects (Table 2 equations; supplement Table S2 model 7)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on linear clearance (unitless)") # Table 2 'Exponent WTmed on CLpop (fixed)' = 0.75
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on central volume (unitless)") # Table 2 'Exponent WTmed on Vd (fixed)' = 1
-    e_lymph_cl <- 0.8; label("Linear coefficient of baseline lymphocyte count ratio on linear clearance (unitless)") # Table 2 'Linear function LYmed on CLpop' = 0.8
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on linear clearance (unitless)") # Table 2 'Exponent WTmed on CLpop (fixed)' = 0.75
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on central volume (unitless)") # Table 2 'Exponent WTmed on Vd (fixed)' = 1
+    cov_lymph_cl <- 0.8; label("Linear coefficient of baseline lymphocyte count ratio on linear clearance (unitless)") # Table 2 'Linear function LYmed on CLpop' = 0.8
 
     # IIV reported as CV%; omega^2 = log(CV^2 + 1). Diagonal (no covariances reported).
     etalcl ~ 0.44053 # Table 2 IIV CL = 74.4 CV%
@@ -76,8 +76,8 @@ AchiniGutzwiller_2023_alemtuzumab <- function() {
   model({
     # Reference values: 18 kg body weight (Table 2 'WTmed = 18 kg') and
     # 2240 cells/uL baseline lymphocyte count (Table 2 'LYmed = 2.24 x 10^9/L').
-    cl <- exp(lcl + etalcl) * (WT / 18)^e_wt_cl * (1 + e_lymph_cl * LYMPH_ABS / 2240)
-    vc <- exp(lvc + etalvc) * (WT / 18)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 18)^cov_wt_cl * (1 + cov_lymph_cl * LYMPH_ABS / 2240)
+    vc <- exp(lvc + etalvc) * (WT / 18)^cov_wt_vc
     k21 <- exp(lk21)
     vmax_peripheral1 <- exp(lvmax_peripheral1)
     km_peripheral1 <- exp(lkm_peripheral1 + etalkm_peripheral1)

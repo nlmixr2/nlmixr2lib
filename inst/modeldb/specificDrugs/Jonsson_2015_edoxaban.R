@@ -189,15 +189,15 @@ Jonsson_2015_edoxaban <- function() {
     #    below. At the anchor, cl_renal = 10.9 L/h, so total CL = 10.1 +
     #    10.9 = 21.0 L/h, reproducing the Abstract exactly. Recover the
     #    paper's slope as exp(lcl_renal)/100. NOTE this arm carries NO
-    #    allometric weight term (see e_wt_cl_q below).
+    #    allometric weight term (see cov_wt_cl_q below).
     lcl_renal   <- log(0.109 * 100); label("Renal clearance CLR at CLcr = 100 mL/min (L/h)")                # Jonsson 2015 Table 1 'CLcr on CL (slopeCLcr) = 0.109' L/h per mL/min (RSE 11.1%), anchored at the paper's typical CLcr = 100 mL/min; control stream initial slope 0.0862453
 
     # -- Covariate effects.
     #    Fixed allometric exponents, applied to the clearance terms that are
     #    NOT a function of kidney function (cl_nonren, q, cl_m4) and to all
     #    volume terms (vc, vp, vc_m4).
-    e_wt_cl_q       <- fixed(0.75) ; label("Allometric exponent on CLNR, Q and CLM4 (unitless)")                # Jonsson 2015 Results 'Final Population PK Model': exponents 'fixed to 1 and 3/4 for volume and clearance terms'; control stream $THETA 0.75 FIX
-    e_wt_vc_vp      <- fixed(1)    ; label("Allometric exponent on Vc, Vp and VM4 (unitless)")                  # Jonsson 2015 Results 'Final Population PK Model': exponents 'fixed to 1 and 3/4 for volume and clearance terms'; control stream $THETA 1 FIX
+    cov_wt_cl_q       <- fixed(0.75) ; label("Allometric exponent on CLNR, Q and CLM4 (unitless)")                # Jonsson 2015 Results 'Final Population PK Model': exponents 'fixed to 1 and 3/4 for volume and clearance terms'; control stream $THETA 0.75 FIX
+    cov_wt_vc_vp      <- fixed(1)    ; label("Allometric exponent on Vc, Vp and VM4 (unitless)")                  # Jonsson 2015 Results 'Final Population PK Model': exponents 'fixed to 1 and 3/4 for volume and clearance terms'; control stream $THETA 1 FIX
 
     # ---------------------------------------------------------------------
     # Inter-individual variability. Jonsson 2015 Results: 'Interindividual
@@ -267,8 +267,8 @@ Jonsson_2015_edoxaban <- function() {
     # 1. Fixed allometric size scaling around a 70 kg reference subject.
     #    Jonsson 2015 Results: 'Typical Vc = Vc,typ * (WT/70)^1' and
     #    'Typical Q = Q_typ * (WT/70)^(3/4)'.
-    allcl <- (WT / 70)^e_wt_cl_q
-    allv  <- (WT / 70)^e_wt_vc_vp
+    allcl <- (WT / 70)^cov_wt_cl_q
+    allv  <- (WT / 70)^cov_wt_vc_vp
 
     # 2. Individual absorption parameters. ktr is the transit rate constant
     #    of the Savic 2007 chain; the depot empties into central at this

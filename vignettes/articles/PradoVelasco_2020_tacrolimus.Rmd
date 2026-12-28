@@ -65,7 +65,7 @@ str(readModelDb("PradoVelasco_2020_tacrolimus")()$population, give.attr = FALSE)
 | `lcirc_night_ratio` (rchr) | 0.29 | Table 3 `thetarchr` |
 | `ltcirc_shift` (tchr, fixed) | 0.7 h | Table 3 `thetatchr` (RSE "-") |
 | `ld1` (FDT, fixed) | 0.0833 h | Supplement, "Pharmacokinetics model" and "Adaptive WLS optimization" |
-| `e_bsa_q` | 1.17 | Results, "Fitting and evaluation of PK model" |
+| `cov_bsa_q` | 1.17 | Results, "Fitting and evaluation of PK model" |
 | BSA reference | 1.328443 m^2 | Median of the BSA column of Supplementary File 2 (paper: "taken as the median value") |
 | `etalcl`, `etalclabs`, `etalmtt` | 0.10, 0.33, 0.05 | Table 3 IIV rows (variances; CV 31%, 57%, 22%) |
 | `etalcirc_night_ratio` | 0.003 | Table 3 `IIVchrred` |

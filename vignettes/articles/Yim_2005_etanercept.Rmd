@@ -57,11 +57,11 @@ The per-parameter provenance is recorded inline in
 |----------------------|-------|-----------------|
 | `lka` (`Ka`) | `log(0.05)` (0.05 1/h; 95% CI 0.01-0.99) | Yim 2005 Table II (p. 252) |
 | `lcl` (male `CL/F`) | `log(0.0772)` (0.0772 L/h; 95% CI 0.066-0.0870) | Yim 2005 Table II (p. 252), Eq. 3 (p. 250) |
-| `e_sexf_cl` (female/male `CL/F` ratio) | `0.0576 / 0.0772` (`0.7461`; female `CL/F` 0.0576 L/h, 95% CI 0.0525-0.0657) | Yim 2005 Table II (p. 252), Eq. 3 (p. 250) |
-| `e_bsa_cl` (BSA power exponent on `CL/F`) | `1.41` | Yim 2005 Abstract (p. 246), Eq. 3 (p. 250) |
+| `cov_sexf_cl` (female/male `CL/F` ratio) | `0.0576 / 0.0772` (`0.7461`; female `CL/F` 0.0576 L/h, 95% CI 0.0525-0.0657) | Yim 2005 Table II (p. 252), Eq. 3 (p. 250) |
+| `cov_bsa_cl` (BSA power exponent on `CL/F`) | `1.41` | Yim 2005 Abstract (p. 246), Eq. 3 (p. 250) |
 | Reference BSA | `1.071` m^2 (Haycock formula) | Yim 2005 Eq. 3 (p. 250), Table II footnote b (p. 252) |
 | `lvc` (`V/F`) | `log(7.88)` (7.88 L; 95% CI 3.03-8.69) | Yim 2005 Table II (p. 252), Eq. 4 (p. 250) |
-| `e_wt_vc` (WT exponent on `V/F`) | `fixed(1)` (proportional scaling) | Yim 2005 Abstract (p. 246), Eq. 4 (p. 250) |
+| `cov_wt_vc` (WT exponent on `V/F`) | `fixed(1)` (proportional scaling) | Yim 2005 Abstract (p. 246), Eq. 4 (p. 250) |
 | Reference WT | `30.8` kg | Yim 2005 Table I (p. 248), Eq. 4 (p. 250), Table II footnote b |
 | `etalcl` (IIV on `CL/F`) | `log(1 + 0.29^2)` (29% CV; 95% CI 22%-35%) | Yim 2005 Eq. 2 (p. 248), Table II (p. 252) |
 | `etalvc` (IIV on `V/F`) | `log(1 + 0.87^2)` (87% CV; 95% CI 25%-2020%) | Yim 2005 Eq. 2 (p. 248), Table II (p. 252) |
@@ -516,7 +516,7 @@ Assumptions and deviations below).
   values for females (`0.0576 L/h`) and males (`0.0772 L/h`) at median BSA
   `1.071 m^2`. The packaged model uses canonical `SEXF` (`1 = female`,
   `0 = male`) with male as the reference (`lcl = log(0.0772)`) and
-  `e_sexf_cl = 0.0576 / 0.0772`, reproducing both sex-specific clearances
+  `cov_sexf_cl = 0.0576 / 0.0772`, reproducing both sex-specific clearances
   exactly.
 - **Virtual cohort covariates and parameter uncertainty:** The sex-specific
   correlation matrix of `(age, weight, height)` and the 100-replicate bootstrap

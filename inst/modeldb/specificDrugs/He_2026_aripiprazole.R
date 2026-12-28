@@ -150,9 +150,9 @@ He_2026_aripiprazole <- function() {
     # ==================================================================
     logit_ref <- 3.825; label("Logit of P(total aripiprazole < 150 ng/mL) for a female patient without valproate at 0 mg/day (unitless)") # He 2026 Results, logistic regression equation, constant 3.825
 
-    e_sexm_logit <- 1.367; label("Log-odds of a subtherapeutic total concentration for male vs female sex (unitless)") # He 2026 Results equation 1.367 x Gender; OR 3.922 (95% CI 1.732-9.169), P = 0.0012
-    e_dose_ari_logit <- -0.645; label("Log-odds of a subtherapeutic total concentration per 1 mg/day increase in daily aripiprazole dose (1/(mg/day))") # He 2026 Results equation -0.645 x Daily dose; OR 0.525 (95% CI 0.444-0.608), P < 0.001
-    e_conmed_vpa_logit <- 1.472; label("Log-odds of a subtherapeutic total concentration with vs without concomitant valproate (unitless)") # He 2026 Results equation 1.472 x Valproate; OR 4.360 (95% CI 2.013-9.883), P < 0.001
+    cov_sexm_logit <- 1.367; label("Log-odds of a subtherapeutic total concentration for male vs female sex (unitless)") # He 2026 Results equation 1.367 x Gender; OR 3.922 (95% CI 1.732-9.169), P = 0.0012
+    cov_dose_ari_logit <- -0.645; label("Log-odds of a subtherapeutic total concentration per 1 mg/day increase in daily aripiprazole dose (1/(mg/day))") # He 2026 Results equation -0.645 x Daily dose; OR 0.525 (95% CI 0.444-0.608), P < 0.001
+    cov_conmed_vpa_logit <- 1.472; label("Log-odds of a subtherapeutic total concentration with vs without concomitant valproate (unitless)") # He 2026 Results equation 1.472 x Valproate; OR 4.360 (95% CI 2.013-9.883), P < 0.001
 
     # ----- No between-subject variability, no residual error -----
     # The source is an ordinary binary logistic regression (SPSS / R
@@ -167,9 +167,9 @@ He_2026_aripiprazole <- function() {
     # He 2026 codes Gender male = 1; SEXF is 1 for female, so the male
     # indicator is (1 - SEXF).
     logit_subtherapeutic <- logit_ref +
-      e_sexm_logit * (1 - SEXF) +
-      e_dose_ari_logit * DOSE_ARI_MGD +
-      e_conmed_vpa_logit * CONMED_VPA
+      cov_sexm_logit * (1 - SEXF) +
+      cov_dose_ari_logit * DOSE_ARI_MGD +
+      cov_conmed_vpa_logit * CONMED_VPA
 
     prob_subtherapeutic <- expit(logit_subtherapeutic)
 

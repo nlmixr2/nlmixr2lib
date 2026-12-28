@@ -103,19 +103,19 @@ Itohara_2026_tacrolimus <- function() {
     # values of the tacrolimus pharmacokinetic ... parameters', Simulation
     # Studies).
     lktr <- log(3.34); label("Transit rate constant ktr for the extended-release reference (1/h)") # Methods equation 'ktr = 3.34 x 1.53^formulation /hr'
-    e_form_tac_ir_ktr <- 1.53; label("Immediate-release multiplier on ktr (unitless)") # Methods equation 'ktr = 3.34 x 1.53^formulation /hr'
+    cov_form_tac_ir_ktr <- 1.53; label("Immediate-release multiplier on ktr (unitless)") # Methods equation 'ktr = 3.34 x 1.53^formulation /hr'
     lcl <- log(21.2); label("Apparent clearance CL/F at HCT = 35 %, CYP3A5 nonexpresser (L/h)") # Methods equation 'CL/F = 21.2 x (Hematocrit/35)^-1.14 x 2.00^CYP L/h'
-    e_hct_cl <- -1.14; label("Haematocrit power exponent on CL/F, reference 35 % (unitless)") # Methods equation 'CL/F = 21.2 x (Hematocrit/35)^-1.14 x 2.00^CYP L/h'
-    e_cyp3a5_expr_cl <- 2.00; label("CYP3A5 expresser multiplier on CL/F (unitless)") # Methods equation 'CL/F = 21.2 x (Hematocrit/35)^-1.14 x 2.00^CYP L/h'
+    cov_hct_cl <- -1.14; label("Haematocrit power exponent on CL/F, reference 35 % (unitless)") # Methods equation 'CL/F = 21.2 x (Hematocrit/35)^-1.14 x 2.00^CYP L/h'
+    cov_cyp3a5_expr_cl <- 2.00; label("CYP3A5 expresser multiplier on CL/F (unitless)") # Methods equation 'CL/F = 21.2 x (Hematocrit/35)^-1.14 x 2.00^CYP L/h'
     lq <- log(79); label("Apparent inter-compartmental clearance Q/F (L/h)") # Methods equation 'Q/F = 79 L/h'
     lvc <- log(486); label("Apparent central volume Vc/F for the extended-release reference (L)") # Methods equation 'Vc/F = 486 x 0.29^formulation L'
-    e_form_tac_ir_vc <- 0.29; label("Immediate-release multiplier on Vc/F (unitless)") # Methods equation 'Vc/F = 486 x 0.29^formulation L'
+    cov_form_tac_ir_vc <- 0.29; label("Immediate-release multiplier on Vc/F (unitless)") # Methods equation 'Vc/F = 486 x 0.29^formulation L'
     lvp <- log(271); label("Apparent peripheral volume Vp/F (L)") # Methods equation 'Vp/F = 271 L'
 
     # Nirmatrelvir/ritonavir interaction (Itohara 2026 Table 2 and the
     # 'final model' equations in Results).
-    e_conmed_rtv_cl <- fixed(0); label("Multiplier on CL/F during nirmatrelvir/ritonavir; complete inhibition (unitless)") # Table 2 'thetaCL 0 FIXED'
-    e_conmed_rtv_f <- 7.99; label("Multiplier on relative bioavailability during nirmatrelvir/ritonavir (unitless)") # Table 2 'thetaF 7.99' (RSE 24.3 %)
+    cov_conmed_rtv_cl <- fixed(0); label("Multiplier on CL/F during nirmatrelvir/ritonavir; complete inhibition (unitless)") # Table 2 'thetaCL 0 FIXED'
+    cov_conmed_rtv_f <- 7.99; label("Multiplier on relative bioavailability during nirmatrelvir/ritonavir (unitless)") # Table 2 'thetaF 7.99' (RSE 24.3 %)
     lkout <- log(0.0125); label("First-order rate at which the inhibition of CL/F and F wanes after tend (1/h)") # Table 2 'kout (/h) 0.0125' (RSE 31.2 %)
 
     # IIV on the tacrolimus disposition: Woillard 2011 Table 4 inter-patient
@@ -130,7 +130,7 @@ Itohara_2026_tacrolimus <- function() {
 
     # IIV on the bioavailability multiplier, exponential: Table 2 120 CV%,
     # omega^2 = log(1 + 1.20^2) = 0.8920.
-    etae_conmed_rtv_f ~ 0.8920 # Table 2 'IIV for thetaF' 120 CV% (RSE 18.0 %, shrinkage 8.9 %)
+    etacov_conmed_rtv_f ~ 0.8920 # Table 2 'IIV for thetaF' 120 CV% (RSE 18.0 %, shrinkage 8.9 %)
 
     # Residual error, NONMEM Y = F*(1+EPS(1)) + EPS(2) (Data S1 control stream)
     propSd <- 0.334; label("Proportional residual error (fraction)") # Table 2 'Proportional error, CV%' 33.4
@@ -139,9 +139,9 @@ Itohara_2026_tacrolimus <- function() {
 
   model({
     # Tacrolimus disposition (Woillard 2011 covariate model).
-    ktr <- exp(lktr + etalktr) * e_form_tac_ir_ktr^FORM_TAC_IR
-    clbase <- exp(lcl + etalcl) * (HCT / 35)^e_hct_cl * e_cyp3a5_expr_cl^CYP3A5_EXPR
-    vc <- exp(lvc + etalvc) * e_form_tac_ir_vc^FORM_TAC_IR
+    ktr <- exp(lktr + etalktr) * cov_form_tac_ir_ktr^FORM_TAC_IR
+    clbase <- exp(lcl + etalcl) * (HCT / 35)^cov_hct_cl * cov_cyp3a5_expr_cl^CYP3A5_EXPR
+    vc <- exp(lvc + etalvc) * cov_form_tac_ir_vc^FORM_TAC_IR
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)
     kout <- exp(lkout)
@@ -161,8 +161,8 @@ Itohara_2026_tacrolimus <- function() {
     # Equations 1-4 as coded in the control stream:
     # CL = CL_i * (1 + (CL_change - 1) * exp(-kout * TAP)),
     # F1 = 1 + (F_change - 1) * exp(-kout * TAP), F_change = (thetaF * exp(eta))^PaxF.
-    clchange <- 1 + (e_conmed_rtv_cl - 1) * conmed_on
-    fchange <- (e_conmed_rtv_f * exp(etae_conmed_rtv_f))^conmed_on
+    clchange <- 1 + (cov_conmed_rtv_cl - 1) * conmed_on
+    fchange <- (cov_conmed_rtv_f * exp(etacov_conmed_rtv_f))^conmed_on
     cl <- clbase * (1 + (clchange - 1) * recov)
     frel <- 1 + (fchange - 1) * recov
 

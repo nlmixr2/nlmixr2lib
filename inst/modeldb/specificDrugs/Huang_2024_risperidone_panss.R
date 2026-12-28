@@ -144,10 +144,10 @@ Huang_2024_risperidone_panss <- function() {
     limax <- log(0.661); label("Typical maximal fractional reduction of PANSS from baseline Emax at LDH = 155 U/L (fraction)") # Table 2 'Emax' = 0.661 (0.631, 0.691); Eq. 4
 
     # Covariate effects
-    e_calcium_hill <- 2.56; label("Power exponent of (CALCIUM / 2.3) on the Hill coefficient (unitless)") # Table 2 'Plasma Calcium on gamma' = 2.56 (1.12, 4.00); Eq. 2
-    e_t_diag_scz_t50max <- 0.267; label("Power exponent of (T_DIAG_SCZ / 5) on ET50 (unitless)") # Table 2 'Course of Disease on ET50' = 0.267 (0.180, 0.354); Eq. 3
-    e_sexf_t50max <- 0.726; label("Multiplicative factor on ET50 for women vs men (unitless)") # Table 2 'Sex on ET50' = 0.726 (0.569, 0.883); Eq. 3 '0.726^Female'
-    e_ldh_imax <- 0.191; label("Power exponent of (LDH / 155) on Emax (unitless)") # Table 2 'Lactate Dehydrogenase on Emax' = 0.191 (0.0689, 0.313); Eq. 4
+    cov_calcium_hill <- 2.56; label("Power exponent of (CALCIUM / 2.3) on the Hill coefficient (unitless)") # Table 2 'Plasma Calcium on gamma' = 2.56 (1.12, 4.00); Eq. 2
+    cov_t_diag_scz_t50max <- 0.267; label("Power exponent of (T_DIAG_SCZ / 5) on ET50 (unitless)") # Table 2 'Course of Disease on ET50' = 0.267 (0.180, 0.354); Eq. 3
+    cov_sexf_t50max <- 0.726; label("Multiplicative factor on ET50 for women vs men (unitless)") # Table 2 'Sex on ET50' = 0.726 (0.569, 0.883); Eq. 3 '0.726^Female'
+    cov_ldh_imax <- 0.191; label("Power exponent of (LDH / 155) on Emax (unitless)") # Table 2 'Lactate Dehydrogenase on Emax' = 0.191 (0.0689, 0.313); Eq. 4
 
     # IIV: exponential (Eq. 10). Table 2 prints IIV as percentages whose 95% CIs
     # are symmetric on the printed scale, so the percentage is the SD of eta
@@ -164,11 +164,11 @@ Huang_2024_risperidone_panss <- function() {
   model({
     # Individual parameters (Results Eqs. 1-4)
     e0 <- exp(le0 + etale0)
-    hill_i <- hill * (CALCIUM / 2.3)^e_calcium_hill * exp(etahill)
+    hill_i <- hill * (CALCIUM / 2.3)^cov_calcium_hill * exp(etahill)
     t50max <- exp(lt50max + etalt50max) *
-      (T_DIAG_SCZ / 5)^e_t_diag_scz_t50max *
-      e_sexf_t50max^SEXF
-    imax <- exp(limax) * (LDH / 155)^e_ldh_imax
+      (T_DIAG_SCZ / 5)^cov_t_diag_scz_t50max *
+      cov_sexf_t50max^SEXF
+    imax <- exp(limax) * (LDH / 155)^cov_ldh_imax
 
     # Proportionally parameterised sigmoid Emax model in time (Methods Eq. 8);
     # t is weeks since the start of risperidone

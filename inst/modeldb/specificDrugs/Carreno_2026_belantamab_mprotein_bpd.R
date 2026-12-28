@@ -195,20 +195,20 @@ Carreno_2026_belantamab_mprotein_bpd <- function() {
     lcl_t50 <- log(66.3585); label("Time of half-maximal change in clearance, TI50 (day)") # File S2 THETA6 = 66.3585 (TVTI50)
     cl_time_hill <- 2.86905; label("Hill exponent of time on clearance, gamma (unitless)") # File S2 THETA7 = 2.86905 (TVGAMMA)
 
-    e_wt_vc_vp <- 0.928527; label("Power exponent of WT on V1 and V2 (unitless)") # File S2 THETA8 = 0.928527 (WTBLonV)
-    e_wt_cl_q <- 0.54204; label("Power exponent of WT on CL and Q (unitless)") # File S2 THETA9 = 0.54204 (WTBLonCL)
-    e_alb_cl <- -0.698039; label("Power exponent of ALB on CL (unitless)") # File S2 THETA10 = -0.698039 (ALBBLonCL)
-    e_alb_vc <- -0.301545; label("Power exponent of ALB on V1 (unitless)") # File S2 THETA11 = -0.301545 (ALBBLonV1)
-    e_sbcma_cl <- 0.112764; label("Power exponent of SBCMA on CL (unitless)") # File S2 THETA12 = 0.112764 (SBCMABLonCL)
-    e_igg_cl <- 0.169878; label("Power exponent of IGG on CL (unitless)") # File S2 THETA13 = 0.169878 (IGGBLonCL)
-    e_bmi_vc <- -0.45933; label("Power exponent of BMI on V1 (unitless)") # File S2 THETA14 = -0.45933 (V1IBMIBL1)
-    e_sbcma_vc <- 0.0400974; label("Power exponent of SBCMA on V1 (unitless)") # File S2 THETA15 = 0.0400974 (V1SBCMABL1)
-    e_race_asian_cl <- 0.912487; label("Multiplicative factor on CL for Asian race (unitless)") # File S2 THETA116 = 0.912487 (CLFDARACEN1)
-    e_race_black_cl <- 0.861015; label("Multiplicative factor on CL for Black race (unitless)") # File S2 THETA117 = 0.861015 (CLFDARACEN2)
-    e_combo_imax <- 1.44166; label("Multiplicative factor on Imax for combination therapy (unitless)") # File S2 THETA118 = 1.44166 (IMAXCOMBO1)
-    e_igg_imax <- 0.191848; label("Power exponent of IGG on Imax (unitless)") # File S2 THETA119 = 0.191848 (IMAXIGGBL1)
-    e_sbcma_imax <- 0.15972; label("Power exponent of SBCMA on Imax (unitless)") # File S2 THETA120 = 0.15972 (IMAXSBCMABL1)
-    e_alb_vp <- 0.566902; label("Power exponent of ALB on V2 (unitless)") # File S2 THETA121 = 0.566902 (V2ALBBL1)
+    cov_wt_vc_vp <- 0.928527; label("Power exponent of WT on V1 and V2 (unitless)") # File S2 THETA8 = 0.928527 (WTBLonV)
+    cov_wt_cl_q <- 0.54204; label("Power exponent of WT on CL and Q (unitless)") # File S2 THETA9 = 0.54204 (WTBLonCL)
+    cov_alb_cl <- -0.698039; label("Power exponent of ALB on CL (unitless)") # File S2 THETA10 = -0.698039 (ALBBLonCL)
+    cov_alb_vc <- -0.301545; label("Power exponent of ALB on V1 (unitless)") # File S2 THETA11 = -0.301545 (ALBBLonV1)
+    cov_sbcma_cl <- 0.112764; label("Power exponent of SBCMA on CL (unitless)") # File S2 THETA12 = 0.112764 (SBCMABLonCL)
+    cov_igg_cl <- 0.169878; label("Power exponent of IGG on CL (unitless)") # File S2 THETA13 = 0.169878 (IGGBLonCL)
+    cov_bmi_vc <- -0.45933; label("Power exponent of BMI on V1 (unitless)") # File S2 THETA14 = -0.45933 (V1IBMIBL1)
+    cov_sbcma_vc <- 0.0400974; label("Power exponent of SBCMA on V1 (unitless)") # File S2 THETA15 = 0.0400974 (V1SBCMABL1)
+    cov_race_asian_cl <- 0.912487; label("Multiplicative factor on CL for Asian race (unitless)") # File S2 THETA116 = 0.912487 (CLFDARACEN1)
+    cov_race_black_cl <- 0.861015; label("Multiplicative factor on CL for Black race (unitless)") # File S2 THETA117 = 0.861015 (CLFDARACEN2)
+    cov_combo_imax <- 1.44166; label("Multiplicative factor on Imax for combination therapy (unitless)") # File S2 THETA118 = 1.44166 (IMAXCOMBO1)
+    cov_igg_imax <- 0.191848; label("Power exponent of IGG on Imax (unitless)") # File S2 THETA119 = 0.191848 (IMAXIGGBL1)
+    cov_sbcma_imax <- 0.15972; label("Power exponent of SBCMA on Imax (unitless)") # File S2 THETA120 = 0.15972 (IMAXSBCMABL1)
+    cov_alb_vp <- 0.566902; label("Power exponent of ALB on V2 (unitless)") # File S2 THETA121 = 0.566902 (V2ALBBL1)
 
     # ------------------------------------------------------------------
     # Serum M-protein TGI, BPd model (Table S4 'BPd model' column). File
@@ -264,17 +264,17 @@ Carreno_2026_belantamab_mprotein_bpd <- function() {
   model({
     # 1. PK driver (File S2 $PK). Imax takes its covariates before the
     #    additive eta; COMBO_BELAMAF = 1 for BPd.
-    cl_time_max_i <- cl_time_max * e_combo_imax^COMBO_BELAMAF *
-      (IGG / 15)^e_igg_imax * (SBCMA / 50)^e_sbcma_imax + etacl_time_max
+    cl_time_max_i <- cl_time_max * cov_combo_imax^COMBO_BELAMAF *
+      (IGG / 15)^cov_igg_imax * (SBCMA / 50)^cov_sbcma_imax + etacl_time_max
     cl_t50_i <- exp(lcl_t50 + etalcl_t50)
-    cl_base <- exp(lcl + etalcl) * (WT / 75)^e_wt_cl_q * (ALB / 40)^e_alb_cl *
-      (SBCMA / 50)^e_sbcma_cl * (IGG / 15)^e_igg_cl *
-      e_race_asian_cl^RACE_ASIAN * e_race_black_cl^RACE_BLACK
+    cl_base <- exp(lcl + etalcl) * (WT / 75)^cov_wt_cl_q * (ALB / 40)^cov_alb_cl *
+      (SBCMA / 50)^cov_sbcma_cl * (IGG / 15)^cov_igg_cl *
+      cov_race_asian_cl^RACE_ASIAN * cov_race_black_cl^RACE_BLACK
     cl <- cl_base * exp(cl_time_max_i * t^cl_time_hill / (cl_t50_i^cl_time_hill + t^cl_time_hill))
-    vc <- exp(lvc + etalvc) * (WT / 75)^e_wt_vc_vp * (ALB / 40)^e_alb_vc *
-      (BMI / 27)^e_bmi_vc * (SBCMA / 50)^e_sbcma_vc
-    q <- exp(lq + etalq) * (WT / 75)^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * (WT / 75)^e_wt_vc_vp * (ALB / 40)^e_alb_vp
+    vc <- exp(lvc + etalvc) * (WT / 75)^cov_wt_vc_vp * (ALB / 40)^cov_alb_vc *
+      (BMI / 27)^cov_bmi_vc * (SBCMA / 50)^cov_sbcma_vc
+    q <- exp(lq + etalq) * (WT / 75)^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * (WT / 75)^cov_wt_vc_vp * (ALB / 40)^cov_alb_vp
 
     kel <- cl / vc
     k12 <- q / vc

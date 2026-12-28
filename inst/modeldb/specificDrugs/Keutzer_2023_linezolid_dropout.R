@@ -89,7 +89,7 @@ Keutzer_2023_linezolid_dropout <- function() {
     label("SD sigma of the log-normal dropout-time distribution, on the natural-log scale of time in days (unitless)")
     # Table 5 row 'sigma SD of the log-normal hazard model for dropout' = 0.983 (0.786-1.180)
 
-    e_ctrough_haz <- 0.251
+    cov_ctrough_haz <- 0.251
     label("Linear effect of the linezolid trough concentration on the log dropout hazard (L/mg)")
     # Table 5 row 'betaER (Cmin) [(mg/L)-1]' = 0.251 (0.119-0.383)
   })
@@ -110,7 +110,7 @@ Keutzer_2023_linezolid_dropout <- function() {
     # 2.2.3: h(t) = h0(t) * exp(beta * Cmin). Unlike the anemia and
     # neuropathy models the baseline hazard is not removed, so dropout
     # occurs also without linezolid exposure.
-    hazard <- haz0 * exp(e_ctrough_haz * CTROUGH)
+    hazard <- haz0 * exp(cov_ctrough_haz * CTROUGH)
 
     d/dt(cumhaz) <- hazard
     cumhaz(0) <- 0

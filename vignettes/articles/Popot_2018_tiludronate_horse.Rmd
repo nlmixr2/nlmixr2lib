@@ -61,11 +61,11 @@ below collects every equation and parameter in one place for review.
 |----------------------|-------|-----------------|
 | `lc0` (Intercept, `Int` / `C0`) | `log(0.0207)` (`0.0207 mg/L`, RSE 8.7%) | Table 2, p. 490; Eq. 1, p. 489 |
 | `lkel` (`ln(2) / T1/2` in resting horses) | `log(log(2) / 289)` (`T1/2 = 289 h`, RSE 12%) | Table 2, p. 490; Eq. 1, p. 489 |
-| `e_exercise_kel` (`Beta`, change of `T1/2` in exercising horses) | `0.282` (`+28.2%`, RSE 29%, P < 0.001; yields `T1/2 = 370 h`) | Table 2, p. 490; Eq. 4, p. 489; Results, p. 490 |
+| `cov_exercise_kel` (`Beta`, change of `T1/2` in exercising horses) | `0.282` (`+28.2%`, RSE 29%, P < 0.001; yields `T1/2 = 370 h`) | Table 2, p. 490; Eq. 4, p. 489; Results, p. 490 |
 | `etalc0` (IIV variance on `Int`) | `0.0582925` (`24.5% CV`, RSE 14.5%; `log(1 + 0.245^2)`) | Table 2, p. 490; Eq. 2, p. 489 |
 | `propSd` (proportional residual error) | `0.22` (`22% CV`, RSE 10.7%) | Table 2, p. 490; Eq. 1, p. 489 |
 | `central(0) <- c0; d/dt(central) <- -kel * central` | Monoexponential terminal elimination `C(t) = Int * exp(-ln(2) / T1/2 * t)` | Eq. 1, p. 489 |
-| `thalf_scale <- 1 + e_exercise_kel * EXERCISE` | Categorical covariate model `theta_i = theta_pop * (1 + theta_cov)` | Eq. 4, p. 489; Results, p. 489-490 |
+| `thalf_scale <- 1 + cov_exercise_kel * EXERCISE` | Categorical covariate model `theta_i = theta_pop * (1 + theta_cov)` | Eq. 4, p. 489; Results, p. 489-490 |
 
 # Virtual cohort
 
@@ -440,12 +440,12 @@ knitr::kable(
   records only (`evid = 0`, `cmt = "central"`) and note that the model
   describes the terminal bone-release elimination phase for the 1 mg/kg IV
   regimen rather than the rapid early distribution phase (0-7 days).
-- **Rate-constant parameterization (`lkel` and `e_exercise_kel`):** Popot 2018
+- **Rate-constant parameterization (`lkel` and `cov_exercise_kel`):** Popot 2018
   reports resting half-life (`T1/2 = 289 h`) and a fractional increase in
   half-life during exercise (`Beta = +28.2%`, giving `370.5 h`, rounded to
   `370 h` in Results). In the model file, `lkel <- log(log(2) / 289)` stores
-  the resting elimination rate constant and `e_exercise_kel <- 0.282` scales
-  the half-life in the denominator (`kel <- exp(lkel) / (1 + e_exercise_kel *
+  the resting elimination rate constant and `cov_exercise_kel <- 0.282` scales
+  the half-life in the denominator (`kel <- exp(lkel) / (1 + cov_exercise_kel *
   EXERCISE)`), reproducing Equation 1 and Equation 4 identically while keeping
   the exact published parameter values visible in `ini()`.
 - **Activity distribution in Table 3 simulations:** Table 1b reports 93 blood

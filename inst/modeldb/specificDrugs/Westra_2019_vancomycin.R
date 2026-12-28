@@ -156,7 +156,7 @@ Westra_2019_vancomycin <- function() {
     lcl_nonrenal <- log(0.473)
     label("Non-renal clearance CLm (L/h)") # Table 2 CLm Mean = 0.473 L/h (95% CI 0.291-0.633); Abstract CLm = 0.473 (0.271) L/h
 
-    e_crcl_cl_renal <- fixed(0.1)
+    cov_crcl_cl_renal <- fixed(0.1)
     label("Renal vancomycin clearance as a fraction fr of creatinine clearance (unitless)") # Table 2 Fr Mean = 0.100 (fixed), SD 0; Methods Eq 2
 
     lvc <- log(0.278)
@@ -206,7 +206,7 @@ Westra_2019_vancomycin <- function() {
     # dialysis session. CLcr and Qec are in mL/min; 0.06 converts to L/h.
     # The gated total is written into `cl` itself.
     cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal)
-    cl_renal <- e_crcl_cl_renal * CRCL * 0.06
+    cl_renal <- cov_crcl_cl_renal * CRCL * 0.06
     edia <- exp(ledia + etaledia)
     cl_hemodialysis <- BFR * 0.06 * edia
     cl <- cl_nonrenal + cl_renal + RRT_HEMODIAL_ACTIVE * cl_hemodialysis

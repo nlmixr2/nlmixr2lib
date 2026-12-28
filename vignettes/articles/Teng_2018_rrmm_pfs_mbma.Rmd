@@ -92,14 +92,14 @@ table1 |>
 
 | Model quantity | Source location | Printed value | Encoded as |
 |---|---|---|---|
-| Structural equation | Methods, "MBMA": PFS = beta0 + beta1 * ORR | linear, unweighted OLS ("Linear regression in R") | `mpfs <- int_mpfs + e_orr_mpfs * RESP_ORR_PCT` |
+| Structural equation | Methods, "MBMA": PFS = beta0 + beta1 * ORR | linear, unweighted OLS ("Linear regression in R") | `mpfs <- int_mpfs + cov_orr_mpfs * RESP_ORR_PCT` |
 | `int_mpfs` (ORR model) | Results, "Relationship between response rates and PFS"; Figure 1a panel | -23.46 months | `-23.46` |
-| `e_orr_mpfs` | same | 0.56 months per % | `0.56` |
+| `cov_orr_mpfs` | same | 0.56 months per % | `0.56` |
 | `addSd` (ORR model) | not printed (only R^2 = 0.84) | - | `2.3472`, OLS residual SE of refitting Table 1 (derived below) |
 | `int_mpfs` (>=VGPR model) | Results; Figure 1b panel | 2.62 months | `2.62` |
-| `e_vgpr_mpfs` | same | 0.34 months per % | `0.34` |
+| `cov_vgpr_mpfs` | same | 0.34 months per % | `0.34` |
 | `addSd` (>=VGPR model) | not printed (only R^2 = 0.75) | - | `2.9638`, OLS residual SE of refitting Table 1 |
-| `mpfs_se` | Methods, "MBMA", step 1: ORR ~ N(ORR_hat, ORR_hat (1 - ORR_hat) / n2) | n2 = phase II sample size | `e_orr_mpfs * 100 * sqrt(p (1 - p) / N_ARM)` |
+| `mpfs_se` | Methods, "MBMA", step 1: ORR ~ N(ORR_hat, ORR_hat (1 - ORR_hat) / n2) | n2 = phase II sample size | `cov_orr_mpfs * 100 * sqrt(p (1 - p) / N_ARM)` |
 | Fitted dataset | Table 1 | 12 arms with median PFS reached | the `fitset` table above |
 | Supported ORR range | Results, end of "Bayesian analysis for predicting PTS" | "only when the observed ORR is 50-85%" | `covariateData` notes |
 
@@ -230,9 +230,9 @@ ini_val <- function(ui, nm) ui$iniDf$est[ui$iniDf$name == nm]
 
 fig1 <- dplyr::bind_rows(
   data.frame(panel = "a: ORR", x = band_orr$orr, lwr = band_orr$lwr, upr = band_orr$upr,
-             model = typ_line(band_orr$orr, ini_val(ui_orr, "int_mpfs"), ini_val(ui_orr, "e_orr_mpfs"))),
+             model = typ_line(band_orr$orr, ini_val(ui_orr, "int_mpfs"), ini_val(ui_orr, "cov_orr_mpfs"))),
   data.frame(panel = "b: >=VGPR", x = band_vgpr$vgpr, lwr = band_vgpr$lwr, upr = band_vgpr$upr,
-             model = typ_line(band_vgpr$vgpr, ini_val(ui_vgpr, "int_mpfs"), ini_val(ui_vgpr, "e_vgpr_mpfs")))
+             model = typ_line(band_vgpr$vgpr, ini_val(ui_vgpr, "int_mpfs"), ini_val(ui_vgpr, "cov_vgpr_mpfs")))
 )
 pts <- dplyr::bind_rows(
   data.frame(panel = "a: ORR", x = fitset$orr, pfs = fitset$pfs),
@@ -276,7 +276,7 @@ pts_tbl <- data.frame(
     pts_out$mpfs,
     1 - pnorm(15, pts_out$mpfs, pts_out$mpfs_se),
     1 - pnorm(12.6, pts_out$mpfs, pts_out$mpfs_se),
-    (13.5 - ini_val(ui_orr, "int_mpfs")) / ini_val(ui_orr, "e_orr_mpfs")
+    (13.5 - ini_val(ui_orr, "int_mpfs")) / ini_val(ui_orr, "cov_orr_mpfs")
   ),
   # The probabilities are printed as whole percentages: 0.5948 is printed as
   # 60%, so they are compared within one percentage point rather than by

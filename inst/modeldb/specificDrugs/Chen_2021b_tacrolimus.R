@@ -237,16 +237,16 @@ Chen_2021b_tacrolimus <- function() {
     # ---- Covariate effects on CL/F (Chen 2021 Results equation) --------
     # CL/F = 14.4 x (CCR/45.5)^0.179 x (28.9/HCT)^0.503 x (DOSE/5)^0.351
     #        x 1.29 (CYP3A5*1 carriers) x Wuzhi multiplier
-    e_crcl_cl <- 0.179; label("Power exponent of (CRCL / 45.5 mL/min) on CL/F (unitless)")  # Table 2 'Creatinine clearance rate' = 0.179 (RSE 18%); bootstrap 0.176 (0.097-0.236)
-    e_hct_cl <- 0.503; label("Power exponent of the inverse ratio (28.9 % / HCT) on CL/F (unitless)")  # Table 2 'Haematocrit' = 0.503 (RSE 14%); bootstrap 0.508 (0.385-0.657)
-    e_dose_tac_cl <- 0.351; label("Power exponent of (DOSE_TAC_MGD / 5 mg/day) on CL/F (unitless)")  # Table 2 'DOSE' = 0.351 (RSE 13%); bootstrap 0.343 (0.250-0.432)
-    e_cyp3a5_expr_cl <- 1.29; label("CL/F multiplier for CYP3A5 expressers (*1/*1 or *1/*3) (unitless)")  # Table 2 'CYP3A5*1/*1 and *1/*3' = 1.29 (RSE 5%); bootstrap 1.288 (1.160-1.424)
+    cov_crcl_cl <- 0.179; label("Power exponent of (CRCL / 45.5 mL/min) on CL/F (unitless)")  # Table 2 'Creatinine clearance rate' = 0.179 (RSE 18%); bootstrap 0.176 (0.097-0.236)
+    cov_hct_cl <- 0.503; label("Power exponent of the inverse ratio (28.9 % / HCT) on CL/F (unitless)")  # Table 2 'Haematocrit' = 0.503 (RSE 14%); bootstrap 0.508 (0.385-0.657)
+    cov_dose_tac_cl <- 0.351; label("Power exponent of (DOSE_TAC_MGD / 5 mg/day) on CL/F (unitless)")  # Table 2 'DOSE' = 0.351 (RSE 13%); bootstrap 0.343 (0.250-0.432)
+    cov_cyp3a5_expr_cl <- 1.29; label("CL/F multiplier for CYP3A5 expressers (*1/*1 or *1/*3) (unitless)")  # Table 2 'CYP3A5*1/*1 and *1/*3' = 1.29 (RSE 5%); bootstrap 1.288 (1.160-1.424)
 
     # Wuzhi capsule, 48-h cumulative dose, four bins; 0 mg is the reference
     # with multiplier 1 (Table 2 'WZ=0mg' = 1).
-    e_wuzhi_lt45_cl <- 0.566; label("CL/F multiplier for 48-h Wuzhi capsule dose below 45 mg (unitless)")  # Table 2 'WZ<45mg' = 0.566 (RSE 27%); bootstrap 0.575 (0.366-0.810)
-    e_wuzhi_eq45_cl <- 0.783; label("CL/F multiplier for 48-h Wuzhi capsule dose of exactly 45 mg (unitless)")  # Table 2 'WZ=45mg' = 0.783 (RSE 8%); bootstrap 0.778 (0.671-0.921)
-    e_wuzhi_gt45_cl <- 0.598; label("CL/F multiplier for 48-h Wuzhi capsule dose above 45 mg (unitless)")  # Table 2 'WZ>45mg' = 0.598 (RSE 6%); bootstrap 0.6 (0.527-0.691)
+    cov_wuzhi_lt45_cl <- 0.566; label("CL/F multiplier for 48-h Wuzhi capsule dose below 45 mg (unitless)")  # Table 2 'WZ<45mg' = 0.566 (RSE 27%); bootstrap 0.575 (0.366-0.810)
+    cov_wuzhi_eq45_cl <- 0.783; label("CL/F multiplier for 48-h Wuzhi capsule dose of exactly 45 mg (unitless)")  # Table 2 'WZ=45mg' = 0.783 (RSE 8%); bootstrap 0.778 (0.671-0.921)
+    cov_wuzhi_gt45_cl <- 0.598; label("CL/F multiplier for 48-h Wuzhi capsule dose above 45 mg (unitless)")  # Table 2 'WZ>45mg' = 0.598 (RSE 6%); bootstrap 0.6 (0.527-0.691)
 
     # ---- Inter-individual variability (Chen 2021 Table 2) ---------------
     # Exponential BSV (Methods Eq. 1). Table 2 prints BSV as a percent
@@ -267,19 +267,19 @@ Chen_2021b_tacrolimus <- function() {
 
   model({
     # ---- 1. Covariate factors on CL/F (Chen 2021 Results equation) ------
-    crcl_factor <- (CRCL / 45.5)^e_crcl_cl
-    hct_factor <- (28.9 / HCT)^e_hct_cl
-    dose_factor <- (DOSE_TAC_MGD / 5)^e_dose_tac_cl
-    cyp3a5_factor <- 1 + (e_cyp3a5_expr_cl - 1) * CYP3A5_EXPR
+    crcl_factor <- (CRCL / 45.5)^cov_crcl_cl
+    hct_factor <- (28.9 / HCT)^cov_hct_cl
+    dose_factor <- (DOSE_TAC_MGD / 5)^cov_dose_tac_cl
+    cyp3a5_factor <- 1 + (cov_cyp3a5_expr_cl - 1) * CYP3A5_EXPR
 
     # Wuzhi capsule 48-h cumulative dose bins: 0 (reference), < 45, = 45,
     # > 45 mg. The '= 45' bin uses a 0.01 mg tolerance.
     wz_eq45 <- (abs(DOSE_WUZHI_MG48H - 45) < 0.01)
     wz_lt45 <- (DOSE_WUZHI_MG48H > 0) * (DOSE_WUZHI_MG48H < 45) * (1 - wz_eq45)
     wz_gt45 <- (DOSE_WUZHI_MG48H > 45) * (1 - wz_eq45)
-    wuzhi_factor <- 1 + (e_wuzhi_lt45_cl - 1) * wz_lt45 +
-      (e_wuzhi_eq45_cl - 1) * wz_eq45 +
-      (e_wuzhi_gt45_cl - 1) * wz_gt45
+    wuzhi_factor <- 1 + (cov_wuzhi_lt45_cl - 1) * wz_lt45 +
+      (cov_wuzhi_eq45_cl - 1) * wz_eq45 +
+      (cov_wuzhi_gt45_cl - 1) * wz_gt45
 
     # ---- 2. Individual parameters ----------------------------------------
     ka <- exp(lka)

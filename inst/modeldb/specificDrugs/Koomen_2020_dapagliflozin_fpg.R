@@ -58,7 +58,7 @@ Koomen_2020_dapagliflozin_fpg <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Baseline multiplied by 1 + e_t_diag_diab_rbase * log(T_DIAG_DIAB / 10) when T_DIAG_DIAB > 0, and by 1 when T_DIAG_DIAB = 0 (Supplement 2 code). Cohort mean 8.1 (SD 8.0) years (Table 2).",
+      notes = "Baseline multiplied by 1 + cov_t_diag_diab_rbase * log(T_DIAG_DIAB / 10) when T_DIAG_DIAB > 0, and by 1 when T_DIAG_DIAB = 0 (Supplement 2 code). Cohort mean 8.1 (SD 8.0) years (Table 2).",
       source_name = "DURDIABY"
     )
   )
@@ -87,7 +87,7 @@ Koomen_2020_dapagliflozin_fpg <- function() {
   ini({
     lrbase_placebo <- log(160); label("Baseline FPG, placebo arm (mg/dL)") # Supplemental Table 2 theta1 'Baseline (placebo)' = 160 (RSE 0.55%)
     lrbase_dapa <- log(159); label("Baseline FPG, dapagliflozin arm (mg/dL)") # Supplemental Table 2 theta7 'Baseline (dapagliflozin)' = 159 (RSE 1.77%)
-    e_t_diag_diab_rbase <- 0.0274; label("Proportional baseline change per unit of log(T_DIAG_DIAB/10) (unitless)") # Supplemental Table 2 theta9 'Covariate on baseline' = 0.0274 (RSE 6.21%)
+    cov_t_diag_diab_rbase <- 0.0274; label("Proportional baseline change per unit of log(T_DIAG_DIAB/10) (unitless)") # Supplemental Table 2 theta9 'Covariate on baseline' = 0.0274 (RSE 6.21%)
     alpha_pbo <- 0.0386; label("Amplitude of the proportional Weibull placebo/disease term at time zero (fraction)") # Supplemental Table 2 theta2 'Alpha' = 0.0386 (RSE 16.6%)
     lbeta_pbo <- log(0.927); label("Shape exponent of the Weibull placebo/disease term (unitless)") # Supplemental Table 2 theta3 'Beta' = 0.927 (RSE 7.39%)
     ltd_pbo <- log(42.5); label("Time scale of the Weibull placebo/disease term (day)") # Supplemental Table 2 theta4 'Td' = 42.5 (RSE 10.9%)
@@ -110,7 +110,7 @@ Koomen_2020_dapagliflozin_fpg <- function() {
 
     cov_dur <- 0
     if (T_DIAG_DIAB > 0) {
-      cov_dur <- log(T_DIAG_DIAB / 10) * e_t_diag_diab_rbase
+      cov_dur <- log(T_DIAG_DIAB / 10) * cov_t_diag_diab_rbase
     }
     base_arm <- exp(lrbase_placebo + etalrbase_placebo)
     if (DOSE_DAPA_MGD > 0) {

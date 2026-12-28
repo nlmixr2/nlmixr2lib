@@ -139,12 +139,12 @@ Li_2017_CC292 <- function() {
     # CL/F: CL/F = 134 * (1 - 0.26 * SEXF). Coefficient sign is negative to
     # encode the reduction; the paper's Table 2 entry "Effect of sex on
     # CL/F = 0.26" reports the magnitude.
-    e_sexf_cl <- -0.26;  label("Linear-deviation effect of female sex on CL/F (fraction)")           # Li 2017 Table 2 (Effect of sex on CL/F = 0.26 magnitude; females -26%)
+    cov_sexf_cl <- -0.26;  label("Linear-deviation effect of female sex on CL/F (fraction)")           # Li 2017 Table 2 (Effect of sex on CL/F = 0.26 magnitude; females -26%)
 
     # Age effect on V2/F: power form (preferred over linear by OFV decrease
     # -2758 -> -2722 in stepwise covariate selection). Reference age 62
     # years (cohort median). V2/F = 158 * (AGE / 62)^0.946.
-    e_age_vc  <-  0.946; label("Power exponent of (AGE / 62) on V2/F (unitless)")                      # Li 2017 Table 2 (Effect of age on V2/F = 0.946)
+    cov_age_vc  <-  0.946; label("Power exponent of (AGE / 62) on V2/F (unitless)")                      # Li 2017 Table 2 (Effect of age on V2/F = 0.946)
 
     # IIV (Li 2017 Table 2: variance/covariance reported on log-eta scale).
     #   omega^2 V2/F           = 0.755                    -> CV = sqrt(exp(0.755) - 1) = 87%
@@ -173,8 +173,8 @@ Li_2017_CC292 <- function() {
     # CC-292 CL/F and V2/F for male subjects with a median age of 62 years
     # were 134 L/h and 158 L").
     ka     <- exp(lka)
-    cl     <- exp(lcl + etalcl) * (1 + e_sexf_cl * SEXF)
-    vc     <- exp(lvc + etalvc) * (AGE / 62)^e_age_vc
+    cl     <- exp(lcl + etalcl) * (1 + cov_sexf_cl * SEXF)
+    vc     <- exp(lvc + etalvc) * (AGE / 62)^cov_age_vc
     q      <- exp(lq)
     vp     <- exp(lvp)
     alag_d <- exp(ltlag)

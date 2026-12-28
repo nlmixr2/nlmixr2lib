@@ -78,10 +78,10 @@ AnlikerOrt_2023_ACT10146470 <- function() {
     lkm <- log(0.0865); label("Michaelis-Menten constant Km (mg/L)") # Table S4 Km = 0.0865 mg/L (RSE 2.9%)
 
     # Covariate effects (power exponents): Table S4 'Covariate effect' rows.
-    e_lbm_cl <- 1.023; label("Power exponent of LBM / 55 kg on CL (unitless)") # Table S4 'Covariate effect of LBM' on CL = 1.023 (RSE 15.4%)
-    e_lbm_vc <- 1.031; label("Power exponent of LBM / 55 kg on Vc (unitless)") # Table S4 'Covariate effect of LBM' on Vc = 1.031 (RSE 12.8%)
-    e_fm_q <- 0.965; label("Power exponent of body fat / 20 kg on Q1 (unitless)") # Table S4 'Covariate effect of BF' on Q1 = 0.965 (RSE 14.3%)
-    e_fm_vp <- 0.965; label("Power exponent of body fat / 20 kg on Vp1 (unitless)") # Table S4 'Covariate effect of BF' on Vp,1 = 0.965 (RSE 28%)
+    cov_lbm_cl <- 1.023; label("Power exponent of LBM / 55 kg on CL (unitless)") # Table S4 'Covariate effect of LBM' on CL = 1.023 (RSE 15.4%)
+    cov_lbm_vc <- 1.031; label("Power exponent of LBM / 55 kg on Vc (unitless)") # Table S4 'Covariate effect of LBM' on Vc = 1.031 (RSE 12.8%)
+    cov_fm_q <- 0.965; label("Power exponent of body fat / 20 kg on Q1 (unitless)") # Table S4 'Covariate effect of BF' on Q1 = 0.965 (RSE 14.3%)
+    cov_fm_vp <- 0.965; label("Power exponent of body fat / 20 kg on Vp1 (unitless)") # Table S4 'Covariate effect of BF' on Vp,1 = 0.965 (RSE 28%)
 
     # QT structural parameters: Table S4.
     lamp <- log(5.02); label("Amplitude A of the 24-h circadian cosine on change from baseline in QTcF (ms)") # Table S4 A = 5.02 (RSE 17.4%)
@@ -134,10 +134,10 @@ AnlikerOrt_2023_ACT10146470 <- function() {
 
     # Disposition with power covariate effects (references 55 kg LBM, 20 kg
     # body fat; see covariateData).
-    cl <- exp(lcl + etalcl) * (LBM / 55)^e_lbm_cl
-    vc <- exp(lvc + etalvc) * (LBM / 55)^e_lbm_vc
-    q <- exp(lq + etalq) * (FM / 20)^e_fm_q
-    vp <- exp(lvp + etalvp) * (FM / 20)^e_fm_vp
+    cl <- exp(lcl + etalcl) * (LBM / 55)^cov_lbm_cl
+    vc <- exp(lvc + etalvc) * (LBM / 55)^cov_lbm_vc
+    q <- exp(lq + etalq) * (FM / 20)^cov_fm_q
+    vp <- exp(lvp + etalvp) * (FM / 20)^cov_fm_vp
     q2 <- exp(lq2 + etalq2)
     vp2 <- exp(lvp2 + etalvp2)
     vmax <- exp(lvmax + etalvmax)

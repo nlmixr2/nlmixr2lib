@@ -67,9 +67,9 @@ Seaton_2023_vrc01 <- function() {
     lvp <- log(4.749); label("Volume of the peripheral compartment (L)") # Suppl. Fig. S4: Vp = 4.749 L (RSE 2.12%)
 
     # Covariate effects (log-scale coefficients, Monolix covariate model).
-    e_wt_cl <- 0.331; label("Power exponent of body weight on CL (unitless)") # Suppl. Fig. S4: 'Body weight influence on CL' = 0.331 (RSE 21.39%)
-    e_study_hvtn704_cl <- 0.111; label("Log-scale effect of HVTN 704/HPTN 085 vs HVTN 703/HPTN 081 on CL (unitless)") # Suppl. Fig. S4: 'Study influence on CL' = 0.111 (RSE 24.99%)
-    e_study_hvtn704_vp <- 0.165; label("Log-scale effect of HVTN 704/HPTN 085 vs HVTN 703/HPTN 081 on Vp (unitless)") # Suppl. Fig. S4: 'Study influence on Vp' = 0.165 (RSE 16.41%)
+    cov_wt_cl <- 0.331; label("Power exponent of body weight on CL (unitless)") # Suppl. Fig. S4: 'Body weight influence on CL' = 0.331 (RSE 21.39%)
+    cov_study_hvtn704_cl <- 0.111; label("Log-scale effect of HVTN 704/HPTN 085 vs HVTN 703/HPTN 081 on CL (unitless)") # Suppl. Fig. S4: 'Study influence on CL' = 0.111 (RSE 24.99%)
+    cov_study_hvtn704_vp <- 0.165; label("Log-scale effect of HVTN 704/HPTN 085 vs HVTN 703/HPTN 081 on Vp (unitless)") # Suppl. Fig. S4: 'Study influence on Vp' = 0.165 (RSE 16.41%)
 
     # Between-subject variability: Suppl. Fig. S4 reports the standard
     # deviations of the (log-normal) random effects; variances = SD^2.
@@ -81,10 +81,10 @@ Seaton_2023_vrc01 <- function() {
     propSd <- 0.188; label("Proportional residual error (fraction)") # Suppl. Fig. S4: 'Residual error (proportional)' = 0.188 (18.81%)
   })
   model({
-    cl <- exp(lcl + etalcl + e_study_hvtn704_cl * STUDY_HVTN704) * (WT / 70)^e_wt_cl
+    cl <- exp(lcl + etalcl + cov_study_hvtn704_cl * STUDY_HVTN704) * (WT / 70)^cov_wt_cl
     vc <- exp(lvc + etalvc)
     q <- exp(lq + etalq)
-    vp <- exp(lvp + etalvp + e_study_hvtn704_vp * STUDY_HVTN704)
+    vp <- exp(lvp + etalvp + cov_study_hvtn704_vp * STUDY_HVTN704)
 
     kel <- cl / vc
     k12 <- q / vc

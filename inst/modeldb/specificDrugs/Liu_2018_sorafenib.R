@@ -98,8 +98,8 @@ Liu_2018_sorafenib <- function() {
     lvc_noxsora <- log(89.8); label("Apparent volume of distribution of sorafenib N-oxide V7 (L)") # Table 2 V7 = 89.80 L
 
     # Allometric exponents, fixed by the authors (Methods, CL / CLm / V / V7 equations).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of WT on CL and CLm (unitless)") # Methods 'exponent of 0.75'
-    e_wt_vc <- fixed(1); label("Allometric exponent of WT on V and V7 (unitless)") # Methods 'exponent of 1'
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of WT on CL and CLm (unitless)") # Methods 'exponent of 0.75'
+    cov_wt_vc <- fixed(1); label("Allometric exponent of WT on V and V7 (unitless)") # Methods 'exponent of 1'
 
     # Potency of the N-oxide relative to sorafenib on FLT3-ITD, from in vitro data (Methods, Cadjusted equation).
     pot_noxsora <- fixed(14.59); label("FLT3-ITD potency of the N-oxide relative to sorafenib (unitless)") # Methods '14.59-fold higher potency'
@@ -136,10 +136,10 @@ Liu_2018_sorafenib <- function() {
     mw_noxsora <- 480.825
 
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 80)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 80)^e_wt_vc
-    cl_noxsora <- exp(lcl_noxsora + etalcl_noxsora) * (WT / 80)^e_wt_cl
-    vc_noxsora <- exp(lvc_noxsora + etalvc_noxsora) * (WT / 80)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 80)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 80)^cov_wt_vc
+    cl_noxsora <- exp(lcl_noxsora + etalcl_noxsora) * (WT / 80)^cov_wt_cl
+    vc_noxsora <- exp(lvc_noxsora + etalvc_noxsora) * (WT / 80)^cov_wt_vc
     kehc <- exp(lkehc)
     tprime <- exp(ltprime)
     fu <- exp(lfu + etalfu)

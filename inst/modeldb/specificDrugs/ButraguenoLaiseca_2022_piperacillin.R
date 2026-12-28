@@ -406,8 +406,8 @@ ButraguenoLaiseca_2022_piperacillin <- function() {
     # The reference multiplier itself is a structural 1 that the authors fixed
     # ("theta_FILT_High = 1 Fixed"), so it is not carried as an ini() entry.
     # -----------------------------------------------------------------------
-    e_filt_sa_med_cl_hemodialysis   <- 0.74; label("Multiplicative factor on CLCKRT for a medium 0.6 m2 filter; vs large (unitless)")  # Table 2: theta_FILT_Med = 0.74
-    e_filt_sa_small_cl_hemodialysis <- 0.28; label("Multiplicative factor on CLCKRT for a small 0.2 m2 filter; vs large (unitless)")   # Table 2: theta_FILT_Low = 0.28
+    cov_filt_sa_med_cl_hemodialysis   <- 0.74; label("Multiplicative factor on CLCKRT for a medium 0.6 m2 filter; vs large (unitless)")  # Table 2: theta_FILT_Med = 0.74
+    cov_filt_sa_small_cl_hemodialysis <- 0.28; label("Multiplicative factor on CLCKRT for a small 0.2 m2 filter; vs large (unitless)")   # Table 2: theta_FILT_Low = 0.28
 
     # -----------------------------------------------------------------------
     # INTERPATIENT VARIABILITY -- Table 2, "IPV" column.
@@ -500,8 +500,8 @@ ButraguenoLaiseca_2022_piperacillin <- function() {
 
     cl_hemodialysis <-
       RRT_CRRT_ACTIVE * exp(lcl_hemodialysis + etalcl_hemodialysis) *
-      e_filt_sa_med_cl_hemodialysis^FILT_SA_MED *
-      e_filt_sa_small_cl_hemodialysis^filt_sa_small
+      cov_filt_sa_med_cl_hemodialysis^FILT_SA_MED *
+      cov_filt_sa_small_cl_hemodialysis^filt_sa_small
 
     # NON-RENAL ARM and the volumes. All three carry the plain linear weight
     # ratio (WGT/8.1) with NO allometric exponent -- Results: "Adding the

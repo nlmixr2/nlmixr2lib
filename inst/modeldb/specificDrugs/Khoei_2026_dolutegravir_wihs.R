@@ -125,9 +125,9 @@ Khoei_2026_dolutegravir_wihs <- function() {
     ltlag <- fixed(log(0.353)); label("Absorption lag time tlag, transferred from iPK (h)")           # Supplement 1B: ALAG1 = 0.353 FIX; Table 2 rounds to 0.35 (FIX)
 
     # Covariate effects -- Khoei 2026 Table 2 and Supplement 1B $PK
-    e_tbili_cl <- -0.20;     label("Power exponent of total bilirubin on CL/F (unitless)")                           # Table 2: Total bilirubin on CL/F = -0.20 (34.2% RSE)
-    e_smoke_cl <- log(1.21); label("Log-scale multiplier of current smoking on CL/F; exp(e_smoke_cl) = 1.21 (unitless)") # Table 2: Smoking status on CL/F = 1.21 (5.3% RSE)
-    e_wt_vc    <- 0.58;      label("Power exponent of body weight on V/F (unitless)")                                # Table 2: Body Weight on V/F = 0.58 (52.5% RSE)
+    cov_tbili_cl <- -0.20;     label("Power exponent of total bilirubin on CL/F (unitless)")                           # Table 2: Total bilirubin on CL/F = -0.20 (34.2% RSE)
+    cov_smoke_cl <- log(1.21); label("Log-scale multiplier of current smoking on CL/F; exp(cov_smoke_cl) = 1.21 (unitless)") # Table 2: Smoking status on CL/F = 1.21 (5.3% RSE)
+    cov_wt_vc    <- 0.58;      label("Power exponent of body weight on V/F (unitless)")                                # Table 2: Body Weight on V/F = 0.58 (52.5% RSE)
 
     # Diagonal IIV variances -- Khoei 2026 Table 2 and Supplement 1B '$OMEGA'
     # (KA and ALAG IIV fixed to 0 in Supplement 1B; Table 4 reports SD scale 0.39 and 0.55)
@@ -145,8 +145,8 @@ Khoei_2026_dolutegravir_wihs <- function() {
     tbili_mgdL <- TBILI / 17.1
 
     ka   <- exp(lka)
-    cl   <- exp(lcl + etalcl) * (tbili_mgdL / 0.41)^e_tbili_cl * exp(e_smoke_cl * SMOKE)
-    vc   <- exp(lvc + etalvc) * (WT / 77.38)^e_wt_vc
+    cl   <- exp(lcl + etalcl) * (tbili_mgdL / 0.41)^cov_tbili_cl * exp(cov_smoke_cl * SMOKE)
+    vc   <- exp(lvc + etalvc) * (WT / 77.38)^cov_wt_vc
     tlag <- exp(ltlag)
 
     kel <- cl / vc

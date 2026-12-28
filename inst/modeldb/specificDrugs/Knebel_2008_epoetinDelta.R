@@ -114,8 +114,8 @@ Knebel_2008_epoetinDelta <- function() {
     # scaled by weight using a power model with the exponents fixed to 0.75 for
     # CL and 1 for V, as described in equation (3)". Table III shows these rows
     # as NA in every estimate column, confirming they were not estimated.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on (WT/35) for CL (unitless)")  # Knebel 2008 Results and equation (3); Table III row *(WT/35)^0.75 reported NA
-    e_wt_vc <- fixed(1);    label("Allometric exponent on (WT/35) for Vc (unitless)")  # Knebel 2008 Results and equation (3); Table III row *(WT/35)^1 reported NA
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on (WT/35) for CL (unitless)")  # Knebel 2008 Results and equation (3); Table III row *(WT/35)^0.75 reported NA
+    cov_wt_vc <- fixed(1);    label("Allometric exponent on (WT/35) for Vc (unitless)")  # Knebel 2008 Results and equation (3); Table III row *(WT/35)^1 reported NA
 
     # Covariate effects, all estimated. Knebel 2008 equation (4) gives the
     # normalized-power form for continuous covariates and the
@@ -123,14 +123,14 @@ Knebel_2008_epoetinDelta <- function() {
     # the age coefficients are exponents on (AGE/10) while the sex, dialysis,
     # and product coefficients are multiplicative factors raised to the 0/1
     # indicator. None of these are held fixed by the paper.
-    e_age_cl         <- 0.999; label("Power exponent on (AGE/10) for CL above the 10-year reference age (unitless)")  # Knebel 2008 Table III final model: theta8 = 0.999 (54% SE; bootstrap 95% CI -0.0690, 2.1)
-    e_sexf_cl        <- 0.923; label("Multiplicative factor on CL when SEXF = 1 (unitless)")                          # Knebel 2008 Table III final model: theta9 = 0.923 (18% SE; bootstrap 95% CI 0.594, 1.32)
-    e_age_vc         <- 2.89;  label("Power exponent on (AGE/10) for Vc above the 10-year reference age (unitless)")  # Knebel 2008 Table III final model: theta13 = 2.89 (29% SE; bootstrap 95% CI 0.0281, 4.95)
-    e_sexf_vc        <- 0.994; label("Multiplicative factor on Vc when SEXF = 1 (unitless)")                          # Knebel 2008 Table III final model: theta10 = 0.994 (39% SE; bootstrap 95% CI 0.370, 2.31)
-    e_hemodial_vc    <- 4.53;  label("Multiplicative factor on Vc when RRT_HEMODIAL_STATUS = 1 (unitless)")           # Knebel 2008 Table III final model: theta11 = 4.53 (45% SE; bootstrap 95% CI 1.65, 16.5)
-    e_perit_dial_vc  <- 2.48;  label("Multiplicative factor on Vc when PERIT_DIAL = 1 (unitless)")                    # Knebel 2008 Table III final model: theta12 = 2.48 (39% SE; bootstrap 95% CI 1.08, 6.13)
-    e_epoalfa_ka     <- 1.23;  label("Multiplicative factor on Ka when FORM_EPO_ALFA = 1 (unitless)")                 # Knebel 2008 Table III final model: theta6 = 1.23 (14% SE; bootstrap 95% CI 0.495, 1.62); Results quote it as relative Ka = 123% [50%, 162%]
-    e_epoalfa_fdepot <- 0.544; label("Multiplicative factor on F1 when FORM_EPO_ALFA = 1 (unitless)")                 # Knebel 2008 Table III final model: theta7 = 0.544 (19% SE; bootstrap 95% CI 0.368, 0.824); Results quote it as relative bioavailability F1 = 54.4% [36.8%, 82.4%]
+    cov_age_cl         <- 0.999; label("Power exponent on (AGE/10) for CL above the 10-year reference age (unitless)")  # Knebel 2008 Table III final model: theta8 = 0.999 (54% SE; bootstrap 95% CI -0.0690, 2.1)
+    cov_sexf_cl        <- 0.923; label("Multiplicative factor on CL when SEXF = 1 (unitless)")                          # Knebel 2008 Table III final model: theta9 = 0.923 (18% SE; bootstrap 95% CI 0.594, 1.32)
+    cov_age_vc         <- 2.89;  label("Power exponent on (AGE/10) for Vc above the 10-year reference age (unitless)")  # Knebel 2008 Table III final model: theta13 = 2.89 (29% SE; bootstrap 95% CI 0.0281, 4.95)
+    cov_sexf_vc        <- 0.994; label("Multiplicative factor on Vc when SEXF = 1 (unitless)")                          # Knebel 2008 Table III final model: theta10 = 0.994 (39% SE; bootstrap 95% CI 0.370, 2.31)
+    cov_hemodial_vc    <- 4.53;  label("Multiplicative factor on Vc when RRT_HEMODIAL_STATUS = 1 (unitless)")           # Knebel 2008 Table III final model: theta11 = 4.53 (45% SE; bootstrap 95% CI 1.65, 16.5)
+    cov_perit_dial_vc  <- 2.48;  label("Multiplicative factor on Vc when PERIT_DIAL = 1 (unitless)")                    # Knebel 2008 Table III final model: theta12 = 2.48 (39% SE; bootstrap 95% CI 1.08, 6.13)
+    cov_epoalfa_ka     <- 1.23;  label("Multiplicative factor on Ka when FORM_EPO_ALFA = 1 (unitless)")                 # Knebel 2008 Table III final model: theta6 = 1.23 (14% SE; bootstrap 95% CI 0.495, 1.62); Results quote it as relative Ka = 123% [50%, 162%]
+    cov_epoalfa_fdepot <- 0.544; label("Multiplicative factor on F1 when FORM_EPO_ALFA = 1 (unitless)")                 # Knebel 2008 Table III final model: theta7 = 0.544 (19% SE; bootstrap 95% CI 0.368, 0.824); Results quote it as relative bioavailability F1 = 54.4% [36.8%, 82.4%]
 
     # Inter-individual variability. Knebel 2008 equation (1) is the exponential
     # / lognormal form Pi = P * exp(eta_Pi) with eta ~ N(0, omega^2), so the
@@ -177,14 +177,14 @@ Knebel_2008_epoetinDelta <- function() {
     #   V  = theta2 * (WT/35)^1    * theta10^SEX * theta11^DIT1 * theta12^DIT2 * (AGE/10)^theta13
     #   Ka = theta3 * theta6^TRT
     #   F1 = theta4 * theta7^TRT
-    cl <- exp(lcl + etalcl) * (WT / wt_ref)^e_wt_cl * age_term^e_age_cl * e_sexf_cl^SEXF
-    vc <- exp(lvc + etalvc) * (WT / wt_ref)^e_wt_vc * age_term^e_age_vc * e_sexf_vc^SEXF *
-      e_hemodial_vc^RRT_HEMODIAL_STATUS * e_perit_dial_vc^PERIT_DIAL
+    cl <- exp(lcl + etalcl) * (WT / wt_ref)^cov_wt_cl * age_term^cov_age_cl * cov_sexf_cl^SEXF
+    vc <- exp(lvc + etalvc) * (WT / wt_ref)^cov_wt_vc * age_term^cov_age_vc * cov_sexf_vc^SEXF *
+      cov_hemodial_vc^RRT_HEMODIAL_STATUS * cov_perit_dial_vc^PERIT_DIAL
 
     # Absorption rate and bioavailability carry no IIV in Table III and shift
     # only with the product indicator.
-    ka     <- exp(lka)     * e_epoalfa_ka^FORM_EPO_ALFA
-    fdepot <- exp(lfdepot) * e_epoalfa_fdepot^FORM_EPO_ALFA
+    ka     <- exp(lka)     * cov_epoalfa_ka^FORM_EPO_ALFA
+    fdepot <- exp(lfdepot) * cov_epoalfa_fdepot^FORM_EPO_ALFA
 
     # Endogenous baseline erythropoietin, a population constant (no eta).
     rbase <- exp(lrbase)

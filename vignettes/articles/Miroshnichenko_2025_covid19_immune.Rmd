@@ -234,17 +234,17 @@ to these rate parameters:
   `p_B_lnl`, `p_B_lnua`
 - CD8+ differentiation into CTL: `a_cd8_ctl_lnl`, `a_cd8_ctl_lnua`
 - Dendritic-cell maturation / migration: `m_idc_ln_lnl`, `m_idc_ln_lnua`
-- Virion neutralization by antibody: `e_V_IgA_l`, `e_V_IgG_l`, `e_V_IgM_l`,
-  `e_V_Ig_ua`
-- Infected-epithelium elimination by CTL: `e_EPi_CTL_l`, `e_EPi_CTL_ua`
+- Virion neutralization by antibody: `cov_V_IgA_l`, `cov_V_IgG_l`, `cov_V_IgM_l`,
+  `cov_V_Ig_ua`
+- Infected-epithelium elimination by CTL: `cov_EPi_CTL_l`, `cov_EPi_CTL_ua`
 - Macrophage activation: `a_mr_ma_l`
 
 ```{r severity}
 eff_params <- c(
   "p_CD4_lnl", "p_CD8_lnl", "p_CD8_lnua", "p_B_lnl", "p_B_lnua",
   "a_cd8_ctl_lnl", "a_cd8_ctl_lnua", "m_idc_ln_lnl", "m_idc_ln_lnua",
-  "e_V_IgA_l", "e_V_IgG_l", "e_V_IgM_l", "e_V_Ig_ua",
-  "e_EPi_CTL_l", "e_EPi_CTL_ua", "a_mr_ma_l"
+  "cov_V_IgA_l", "cov_V_IgG_l", "cov_V_IgM_l", "cov_V_Ig_ua",
+  "cov_EPi_CTL_l", "cov_EPi_CTL_ua", "a_mr_ma_l"
 )
 naive_params <- c("b_0_lnl", "cd8_0_lnl", "cd4_0_lnl", "b_0_lnua", "cd8_0_lnua")
 

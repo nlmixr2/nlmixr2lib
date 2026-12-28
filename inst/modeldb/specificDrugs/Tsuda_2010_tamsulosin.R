@@ -146,10 +146,10 @@ Tsuda_2010_tamsulosin <- function() {
     # Body-weight exponents are theory-fixed at the final-model step (see
     # comment above); AAG exponents are estimated power-form covariates.
     # =========================================================================
-    e_wt_cl   <- fixed(0.75)   ; label("Allometric exponent of (WT/70) on CL/F; theory value (unitless)") # Tsuda 2010 Table 3 structural-model equation 'CL/F = theta_CL * (WT/70)^0.75 * ...'; Results 'Model building' Step 2: estimated 0.768 (95% CI 0.598-0.938), CI included 0.75 -> theory value used in final model
-    e_wt_vc   <- fixed(1.0)    ; label("Allometric exponent of (WT/70) on V/F; theory value (unitless)")  # Tsuda 2010 Table 3 structural-model equation 'V/F = theta_V * (WT/70) * ...'; Results 'Model building' Step 2: estimated 0.807 (95% CI 0.603-1.01), CI included 1 -> theory value used in final model
-    e_aag_cl  <- -0.844        ; label("Exponent of (AAG/20 uM) on CL/F; estimated (unitless)") # Tsuda 2010 Table 3 row 'theta_AAG_CL = -0.844' (RSE -15.1%)
-    e_aag_vc  <- -0.663        ; label("Exponent of (AAG/20 uM) on V/F; estimated (unitless)")  # Tsuda 2010 Table 3 row 'theta_AAG_V = -0.663' (RSE -24.3%)
+    cov_wt_cl   <- fixed(0.75)   ; label("Allometric exponent of (WT/70) on CL/F; theory value (unitless)") # Tsuda 2010 Table 3 structural-model equation 'CL/F = theta_CL * (WT/70)^0.75 * ...'; Results 'Model building' Step 2: estimated 0.768 (95% CI 0.598-0.938), CI included 0.75 -> theory value used in final model
+    cov_wt_vc   <- fixed(1.0)    ; label("Allometric exponent of (WT/70) on V/F; theory value (unitless)")  # Tsuda 2010 Table 3 structural-model equation 'V/F = theta_V * (WT/70) * ...'; Results 'Model building' Step 2: estimated 0.807 (95% CI 0.603-1.01), CI included 1 -> theory value used in final model
+    cov_aag_cl  <- -0.844        ; label("Exponent of (AAG/20 uM) on CL/F; estimated (unitless)") # Tsuda 2010 Table 3 row 'theta_AAG_CL = -0.844' (RSE -15.1%)
+    cov_aag_vc  <- -0.663        ; label("Exponent of (AAG/20 uM) on V/F; estimated (unitless)")  # Tsuda 2010 Table 3 row 'theta_AAG_V = -0.663' (RSE -24.3%)
 
     # =========================================================================
     # Inter-individual variability (Tsuda 2010 Table 3 'IIV' rows). The paper
@@ -183,8 +183,8 @@ Tsuda_2010_tamsulosin <- function() {
   model({
     # --- Individual PK parameters (Tsuda 2010 Table 3 structural-model
     # equations). Reference subject: WT 70 kg, AAG 20 uM.
-    cl   <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (AAG / 20.0)^e_aag_cl
-    vc   <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc * (AAG / 20.0)^e_aag_vc
+    cl   <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (AAG / 20.0)^cov_aag_cl
+    vc   <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc * (AAG / 20.0)^cov_aag_vc
     ka   <- exp(lka + etalka)
     tlag <- exp(ltlag)
 

@@ -159,17 +159,17 @@ Sten_2023_fitusiran_mpbpk_rat <- function() {
     gfr <- fixed(168); label("Glomerular filtration rate GFR (mL/h)") # ESM code: GFR = 168
     bw <- fixed(0.28); label("Body weight of the simulated animal or human (kg)") # ESM figure scripts: BW = 0.28 kg
     bw_ref <- fixed(0.028); label("Body weight of the reference mouse for allometric scaling (kg)") # ESM code: the 28 (g) in the scaling factor (28/BW_g)
-    e_bw_cl <- fixed(0.75); label("Allometric exponent on PS, CLuplivin and CLupliveff (unitless)") # ESM code: ^0.75
-    e_bw_kint <- fixed(-0.25); label("Allometric exponent on kint (unitless)") # ESM code: ^-0.25
+    cov_bw_cl <- fixed(0.75); label("Allometric exponent on PS, CLuplivin and CLupliveff (unitless)") # ESM code: ^0.75
+    cov_bw_kint <- fixed(-0.25); label("Allometric exponent on kint (unitless)") # ESM code: ^-0.25
     mw <- fixed(15000); label("Molecular weight of the siRNA duplex MW (g/mol)") # ESM code: MW = 15000
   })
 
   model({
     # Allometric scaling from the 28 g reference mouse (ESM code, all non-mouse branches)
-    kint <- kint_ref * (bw / bw_ref)^e_bw_kint
-    ps <- ps_kidney_ref * (bw / bw_ref)^e_bw_cl
-    clup_in <- cl_liver_interstitial_uptake_ref * (bw / bw_ref)^e_bw_cl
-    clup_eff <- cl_liver_interstitial_efflux_ref * (bw / bw_ref)^e_bw_cl
+    kint <- kint_ref * (bw / bw_ref)^cov_bw_kint
+    ps <- ps_kidney_ref * (bw / bw_ref)^cov_bw_cl
+    clup_in <- cl_liver_interstitial_uptake_ref * (bw / bw_ref)^cov_bw_cl
+    clup_eff <- cl_liver_interstitial_efflux_ref * (bw / bw_ref)^cov_bw_cl
 
     ka <- exp(lka)
     fdepot <- exp(lfdepot)

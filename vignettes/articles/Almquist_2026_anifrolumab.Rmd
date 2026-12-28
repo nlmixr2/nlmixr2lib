@@ -93,18 +93,18 @@ str(mod_fn()$population, give.attr = FALSE)
 | `lkss` | fixed log(0.712) nM | Table 1 KSS 0.712 (fixed); Data S1 THETA(5) FIX |
 | `lrbase_target` | log(0.103958) nM | Table 1 R0 0.104; Data S1 THETA(6) |
 | `kint` | fixed 77.4 1/day | Table 1 KINT 77.4 (fixed); Data S1 THETA(7) FIX, `KINT = KR` |
-| `e_ifngslow_cl` | 0.781244 | Table 1 CLIFNLOW 0.781; Data S1 THETA(10) |
-| `e_wt_cl` | 0.408395 | Table 1 CLWT 0.408; Equation 2; Data S1 THETA(11) |
-| `e_wt_vc` | 0.584791 | Table 1 VWT 0.585; Data S1 THETA(13) |
-| `e_upcr_cl` | 0.209832 per mg/mg | Table 1 CLUPCR 0.210; Equation 3; Data S1 THETA(12) |
+| `cov_ifngslow_cl` | 0.781244 | Table 1 CLIFNLOW 0.781; Data S1 THETA(10) |
+| `cov_wt_cl` | 0.408395 | Table 1 CLWT 0.408; Equation 2; Data S1 THETA(11) |
+| `cov_wt_vc` | 0.584791 | Table 1 VWT 0.585; Data S1 THETA(13) |
+| `cov_upcr_cl` | 0.209832 per mg/mg | Table 1 CLUPCR 0.210; Equation 3; Data S1 THETA(12) |
 | `lrbase_upcr` | log(2.38133) mg/mg | Table 1 Ub 2.38; Data S1 THETA(14) |
 | `iplac` | 0.733591 | Table 1 Es 0.734; Data S1 THETA(15) |
 | `lthalf_upcr` | log(71.7026) day | Table 1 k 71.7; Data S1 THETA(16) |
 | `shape_upcr` | 0.511903 | Table 1 x 0.512; Data S1 THETA(18) |
 | `slope` | 1.11424 1/uM | Table 1 a 1.11; Equation 5; Data S1 THETA(17) |
 | `lhaz_base` | log(0.253) 1/year | Table 1 beta0 0.253 |
-| `e_cc_haz` | -4.94 1/uM | Table 1 betaPK -4.94 |
-| `e_upcr_haz` | 0.304 per mg/mg | Table 1 betaUPCR 0.304 |
+| `cov_cc_haz` | -4.94 1/uM | Table 1 betaPK -4.94 |
+| `cov_upcr_haz` | 0.304 per mg/mg | Table 1 betaUPCR 0.304 |
 | `etalcl` | 0.0548076 | Table 1 IIV CL 23.4% CV; Data S1 $OMEGA 1 |
 | `etalrbase_target` | 0.0345197 | Table 1 IIV R0 18.6% CV; Data S1 $OMEGA 2 |
 | `etalrbase_upcr` | 0.292335 | Table 1 IIV Ub 54.1% CV; Data S1 $OMEGA 3 |
@@ -211,7 +211,7 @@ In the typical patient, clearance is linear in the modelled UPCR24:
 exactly.
 
 ```{r fig-s2, fig.cap = "Replicates Figure S2 of Almquist 2026: typical linear clearance against UPCR24."}
-cl_formula <- function(u) exp(th[["lcl"]]) * (1 + (u - 2.528505) * th[["e_upcr_cl"]])
+cl_formula <- function(u) exp(th[["lcl"]]) * (1 + (u - 2.528505) * th[["cov_upcr_cl"]])
 stopifnot(isTRUE(all.equal(typ$cl, cl_formula(pmax(typ$upcr, 0)), tolerance = 1e-8)))
 
 ggplot(data.frame(upcr = seq(0, 10, by = 0.1)), aes(upcr, cl_formula(upcr))) +
@@ -228,8 +228,8 @@ versus none. Both follow in closed form from the hazard (21 ug/mL is
 21/148 uM).
 
 ```{r hazard-ratios}
-hr_upcr <- exp(th[["e_upcr_haz"]] * (2.8 - 0.5))
-hr_conc <- exp(th[["e_cc_haz"]] * 21 / 148)
+hr_upcr <- exp(th[["cov_upcr_haz"]] * (2.8 - 0.5))
+hr_conc <- exp(th[["cov_cc_haz"]] * 21 / 148)
 c(hr_upcr_2.8_vs_0.5 = hr_upcr, hr_21ugmL_vs_0 = hr_conc)
 stopifnot(abs(hr_upcr - 2) < 0.05, abs(hr_conc - 0.5) < 0.02)
 ```

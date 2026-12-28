@@ -263,9 +263,9 @@ LohyDas_2018_artemether <- function() {
     # (Vc/F, Vp/F, V_ARM/F, and V_DHA/F).' The exponents are structural choices
     # imposed by the authors rather than estimated quantities (no RSE or CI is
     # given for either), so both are encoded as fixed.
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric WT exponent on clearances (CL_ARM/F, CL_DHA/F), unitless (unitless)")  # Lohy Das 2018 Methods: allometric power exponent 0.75 for clearances
-    e_wt_vc <- fixed(1.00)
+    cov_wt_vc <- fixed(1.00)
     label("Allometric WT exponent on volumes (V_ARM/F, V_DHA/F), unitless (unitless)")  # Lohy Das 2018 Methods: allometric power exponent 1 for volumes of distribution
 
     # Between-subject variability. Lohy Das 2018 Table 2 footnote a states the
@@ -339,10 +339,10 @@ LohyDas_2018_artemether <- function() {
     # centered on the cohort median WT = 59 kg (Lohy Das 2018 Methods; Results
     # 'Covariates'). `cl` is the PRE-INDUCED artemether clearance; the
     # time-varying induced clearance is formed below from the enzyme state.
-    cl <- exp(lcl + etalcl) * (WT / 59)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 59)^e_wt_vc
-    cl_dihydroart <- exp(lcl_dihydroart + etalcl_dihydroart) * (WT / 59)^e_wt_cl
-    vc_dihydroart <- exp(lvc_dihydroart + etalvc_dihydroart) * (WT / 59)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 59)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 59)^cov_wt_vc
+    cl_dihydroart <- exp(lcl_dihydroart + etalcl_dihydroart) * (WT / 59)^cov_wt_cl
+    vc_dihydroart <- exp(lvc_dihydroart + etalvc_dihydroart) * (WT / 59)^cov_wt_vc
 
     emax <- exp(lemax)
     ec50 <- exp(lec50)

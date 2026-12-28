@@ -71,8 +71,8 @@ AitOudhia_2012_canakinumab <- function() {
     # Allometric exponents on body weight, fixed at the canonical values
     # (Ait-Oudhia 2012 Methods, Data analysis paragraph, page 9).
     # ------------------------------------------------------------------
-    e_wt_cl_q   <- fixed(0.75); label("Allometric exponent on CL, CLDL, CLL, Q (unitless)")              # Ait-Oudhia 2012 Methods page 9 (fixed at 3/4)
-    e_wt_vc_vp  <- fixed(1);    label("Allometric exponent on Vc, Vp (unitless)")                        # Ait-Oudhia 2012 Methods page 9 (fixed at 1)
+    cov_wt_cl_q   <- fixed(0.75); label("Allometric exponent on CL, CLDL, CLL, Q (unitless)")              # Ait-Oudhia 2012 Methods page 9 (fixed at 3/4)
+    cov_wt_vc_vp  <- fixed(1);    label("Allometric exponent on Vc, Vp (unitless)")                        # Ait-Oudhia 2012 Methods page 9 (fixed at 1)
 
     # ------------------------------------------------------------------
     # CRP transduction parameters (Ait-Oudhia 2012 Table 2).
@@ -156,11 +156,11 @@ AitOudhia_2012_canakinumab <- function() {
     #    (Ait-Oudhia 2012 Data analysis paragraph, page 9).
     # ------------------------------------------------------------------
     ka     <- exp(lka  + etalka)
-    cl     <- exp(lcl  + etalcl)  * (WT / 70)^e_wt_cl_q
-    vc     <- exp(lvc  + etalvc)  * (WT / 70)^e_wt_vc_vp
-    vp     <- exp(lvp  + etalvp)  * (WT / 70)^e_wt_vc_vp
-    q      <- exp(lq   + etalq)   * (WT / 70)^e_wt_cl_q
-    cll    <- exp(lcl_ligand + etalcl_ligand) * (WT / 70)^e_wt_cl_q
+    cl     <- exp(lcl  + etalcl)  * (WT / 70)^cov_wt_cl_q
+    vc     <- exp(lvc  + etalvc)  * (WT / 70)^cov_wt_vc_vp
+    vp     <- exp(lvp  + etalvp)  * (WT / 70)^cov_wt_vc_vp
+    q      <- exp(lq   + etalq)   * (WT / 70)^cov_wt_cl_q
+    cll    <- exp(lcl_ligand + etalcl_ligand) * (WT / 70)^cov_wt_cl_q
     kd     <- exp(lkd  + etalkd)
     fdepot <- exp(lfdepot + etalfdepot)
     cl_dl  <- cl                   # CLDL = CL (Ait-Oudhia 2012 Results, 'During the model building process...' page 2)

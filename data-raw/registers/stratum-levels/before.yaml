@@ -24,6 +24,6 @@ notes: Ratified 2026-12-10. Spelled out because `pre` already means "precursor" 
   and `prealbumin` is a protein (transthyretin). Not for a continuous change over
   time (`lcl_time_*`) or a clearance step at an estimated breakpoint (`ltclchange`
   / `lcl_late`), and not for the complement of a covariate effect, where the bare
-  name plus `e_<cov>_<param>` applies.
+  name plus `cov_<cov>_<param>` applies.
 gloss: intervention-period stratum levels
 section: Stratum-suffixed parameters

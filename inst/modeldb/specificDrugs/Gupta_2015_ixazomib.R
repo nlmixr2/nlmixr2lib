@@ -28,7 +28,7 @@ Gupta_2015_ixazomib <- function() {
       units = "m^2",
       type = "continuous",
       reference_category = NULL,
-      notes = "Used as a power covariate on the second peripheral volume V4 (canonical name `lvp2`) with reference BSA = 1.90 m^2 and exponent 2.3 (Gupta 2015 Table 3 BSA-on-V4 entry; Appendix 1 NONMEM control stream V0 = (BSAC/1.90)**THETA(9); V4 = (THETA(6)*V0)*EXP(ETA(6))). The paper does not state the BSA formula (DuBois / Mosteller / Haycock); recorded as unspecified. The covariate-effect coefficient is encoded as `e_bsa_vp2` consistent with the e_<cov>_<param> convention. BSA was retained on V4 in preference to body weight because BSA and weight gave the same drop in OFV (35 points each), they are collinear, and BSA matched the BSA-based dosing convention used in the source phase I studies (Gupta 2015 Results, BSA versus weight comparison).",
+      notes = "Used as a power covariate on the second peripheral volume V4 (canonical name `lvp2`) with reference BSA = 1.90 m^2 and exponent 2.3 (Gupta 2015 Table 3 BSA-on-V4 entry; Appendix 1 NONMEM control stream V0 = (BSAC/1.90)**THETA(9); V4 = (THETA(6)*V0)*EXP(ETA(6))). The paper does not state the BSA formula (DuBois / Mosteller / Haycock); recorded as unspecified. The covariate-effect coefficient is encoded as `cov_bsa_vp2` consistent with the cov_<cov>_<param> convention. BSA was retained on V4 in preference to body weight because BSA and weight gave the same drop in OFV (35 points each), they are collinear, and BSA matched the BSA-based dosing convention used in the source phase I studies (Gupta 2015 Results, BSA versus weight comparison).",
       source_name = "BSAC"
     )
   )
@@ -138,9 +138,9 @@ Gupta_2015_ixazomib <- function() {
     # 1.90 m^2. NONMEM Appendix 1:
     #   V0 = (BSAC/1.90)**THETA(9)
     #   V4 = (THETA(6) * V0) * EXP(ETA(6))
-    # i.e. V4_i = lvp2_typical * (BSA_i / 1.90)^e_bsa_vp2 * exp(etalvp2_i)
+    # i.e. V4_i = lvp2_typical * (BSA_i / 1.90)^cov_bsa_vp2 * exp(etalvp2_i)
     # ------------------------------------------------------------------
-    e_bsa_vp2 <- 2.3       ; label("Power exponent for BSA effect on V4 (unitless)")        # Gupta 2015 Table 3 BSA-on-V4 = 2.3 (RSE 18.9%); Appendix 1 THETA(9)
+    cov_bsa_vp2 <- 2.3       ; label("Power exponent for BSA effect on V4 (unitless)")        # Gupta 2015 Table 3 BSA-on-V4 = 2.3 (RSE 18.9%); Appendix 1 THETA(9)
 
     # ------------------------------------------------------------------
     # Inter-individual variability. The paper uses an exponential
@@ -184,7 +184,7 @@ Gupta_2015_ixazomib <- function() {
     q      <- exp(lq)
     vp     <- exp(lvp)
     q2     <- exp(lq2)
-    vp2    <- exp(lvp2 + etalvp2) * (BSA / 1.90) ^ e_bsa_vp2
+    vp2    <- exp(lvp2 + etalvp2) * (BSA / 1.90) ^ cov_bsa_vp2
     fdepot <- exp(lfdepot + etalfdepot)
 
     # ------------------------------------------------------------------

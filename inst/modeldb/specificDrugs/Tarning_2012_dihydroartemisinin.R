@@ -87,8 +87,8 @@ Tarning_2012_dihydroartemisinin <- function() {
         "(estimated gestational age 13.1-33.4 weeks, median 25.3) and 24",
         "matched non-pregnant women on the Thai-Myanmar border (Table 1).",
         "Pregnancy enters the dihydroartemisinin model as a proportional",
-        "decrease in F: F = F_typ * (1 + e_preg_f * PREG) with",
-        "e_preg_f = -0.375, i.e. F is 37.5% lower in pregnant than in",
+        "decrease in F: F = F_typ * (1 + cov_preg_f * PREG) with",
+        "cov_preg_f = -0.375, i.e. F is 37.5% lower in pregnant than in",
         "non-pregnant women (Results 'Pharmacokinetics of",
         "dihydroartemisinin'). Reference category 0 = non-pregnant.",
         sep = " "
@@ -113,8 +113,8 @@ Tarning_2012_dihydroartemisinin <- function() {
         "interpreted as log10. Applied as a linear effect on relative",
         "bioavailability F with the log10 transform performed inside",
         "model():",
-        "F_para = 1 + e_para_f * (log10(max(PARA, 1)) - 3.98)",
-        "with e_para_f = +0.278 per log10 unit (Results: '27.8% linear",
+        "F_para = 1 + cov_para_f * (log10(max(PARA, 1)) - 3.98)",
+        "with cov_para_f = +0.278 per log10 unit (Results: '27.8% linear",
         "increase per unit logarithmic parasitemia'). The max(PARA, 1)",
         "gate keeps F_para finite for PARA <= 0; for downstream",
         "simulations where the absence of parasites should give no",
@@ -227,26 +227,26 @@ Tarning_2012_dihydroartemisinin <- function() {
     # x (individual body weight / median body weight in the
     # population)^0.75].' Retained in the final dihydroartemisinin
     # covariate model (delta-OFV = -9.08).
-    e_wt_cl <- fixed(3/4) ; label("Allometric exponent on CL/F (unitless)")             # Tarning 2012 Methods + Results 'Pharmacokinetics of dihydroartemisinin'
-    e_wt_vc <- fixed(1)   ; label("Allometric exponent on V/F (unitless)")              # Tarning 2012 Methods + Results 'Pharmacokinetics of dihydroartemisinin'
+    cov_wt_cl <- fixed(3/4) ; label("Allometric exponent on CL/F (unitless)")             # Tarning 2012 Methods + Results 'Pharmacokinetics of dihydroartemisinin'
+    cov_wt_vc <- fixed(1)   ; label("Allometric exponent on V/F (unitless)")              # Tarning 2012 Methods + Results 'Pharmacokinetics of dihydroartemisinin'
 
     # Pregnancy proportional effect on F. Tarning 2012 Results
     # 'Pharmacokinetics of dihydroartemisinin': 'a 37.5% lower relative
     # bioavailability in pregnant women than non-pregnant women.'
     # Encoded as multiplicative (1 + e * PREG) with e = -0.375 so the
     # pregnant cohort (PREG = 1) gets F * 0.625.
-    e_preg_f <- -0.375 ; label("Pregnancy effect on F: F_pregnant / F_nonpregnant - 1 = -0.375 (unitless)") # Tarning 2012 Table 4: Pregnancy on F = -37.5% (RSE 17.2%; 95% CI 24.0-49.0)
+    cov_preg_f <- -0.375 ; label("Pregnancy effect on F: F_pregnant / F_nonpregnant - 1 = -0.375 (unitless)") # Tarning 2012 Table 4: Pregnancy on F = -37.5% (RSE 17.2%; 95% CI 24.0-49.0)
 
     # log10 admission parasitaemia linear effect on F. Tarning 2012
     # Results 'Pharmacokinetics of dihydroartemisinin': 'an increase in
     # relative bioavailability with increasing initial parasitemia
     # (27.8% linear increase per unit logarithmic parasitemia)'.
     # Centered at the typical patient's log10(PARA) = 3.98 (Table 4
-    # footnote). The covariate name e_para_f is used because the active
+    # footnote). The covariate name cov_para_f is used because the active
     # covariate column is the raw PARA count with the log10 transform
     # applied inside model() (same log10-inside-model() idiom as the
     # Kloprogge 2014 / 2018 Mahidol-Oxford precedents).
-    e_para_f <- 0.278 ; label("Linear effect of log10 admission parasitaemia on F; centered at 3.98; per log10 parasites/uL (unitless)") # Tarning 2012 Table 4: Parasitemia on F = +27.8% (RSE 12.7%; 95% CI 21.3-37.3)
+    cov_para_f <- 0.278 ; label("Linear effect of log10 admission parasitaemia on F; centered at 3.98; per log10 parasites/uL (unitless)") # Tarning 2012 Table 4: Parasitemia on F = +27.8% (RSE 12.7%; 95% CI 21.3-37.3)
 
     # IIV. Tarning 2012 Table 4 reports %CV in the 'IIV/BOV' column
     # (footnote: 'Coefficient of variation (%CV) for interindividual
@@ -297,8 +297,8 @@ Tarning_2012_dihydroartemisinin <- function() {
     #    CL/F (exponent 3/4) and V/F (exponent 1), plus a proportional
     #    pregnancy effect and a linear log10-parasitaemia effect on F.
     #    Allometric centering at the cohort reference 48.5 kg.
-    cl  <- exp(lcl)              * (WT / 48.5)^e_wt_cl
-    vc  <- exp(lvc + etalvc)     * (WT / 48.5)^e_wt_vc
+    cl  <- exp(lcl)              * (WT / 48.5)^cov_wt_cl
+    vc  <- exp(lvc + etalvc)     * (WT / 48.5)^cov_wt_vc
     mtt <- exp(lmtt + iov_mtt)
 
     # Transit absorption rate constant. Fig 1B: ktr = (n+1)/MTT with
@@ -325,12 +325,12 @@ Tarning_2012_dihydroartemisinin <- function() {
     #    Three multiplicative factors:
     #      a. Log-normal IIV: exp(lfdepot + etalfdepot), centered at F
     #         = 1.
-    #      b. Proportional pregnancy effect: (1 + e_preg_f * PREG).
-    #      c. log10-parasitaemia linear effect: 1 + e_para_f *
+    #      b. Proportional pregnancy effect: (1 + cov_preg_f * PREG).
+    #      c. log10-parasitaemia linear effect: 1 + cov_para_f *
     #         (log10(max(PARA, 1)) - 3.98).
     #    The max(PARA, 1) gate keeps the log10 finite for PARA <= 0.
-    fpara <- 1 + e_para_f * (log10(max(PARA, 1)) - 3.98)
-    fpreg <- 1 + e_preg_f * PREG
+    fpara <- 1 + cov_para_f * (log10(max(PARA, 1)) - 3.98)
+    fpreg <- 1 + cov_preg_f * PREG
     f(depot) <- exp(lfdepot + etalfdepot) * fpreg * fpara
 
     # 6. Dihydroartemisinin plasma concentration. Dose units are mg,

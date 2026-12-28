@@ -138,23 +138,23 @@ Thorsted_2026_depemokimab <- function() {
     lka <- log(0.212); label("First-order absorption rate constant ka for the reference subject (1/day)") # Table S3 ka 0.212 /day
     lfdepot <- fixed(log(1)); label("Relative bioavailability Frel (fraction)") # Table S3 Frel 1.00 [FIX]
 
-    e_wt_cl <- 0.841; label("Allometric exponent of body weight on CL/F (unitless)") # Table S3 'WT on CL' 0.841
-    e_wt_vc <- 0.887; label("Allometric exponent of body weight on V/F (unitless)") # Table S3 'WT on V' 0.887
-    e_alb_cl <- -0.00684; label("Exponential effect of albumin on CL/F (1/(g/L))") # Table S3 'Albumin on CL' -0.00684
-    e_crcl_cl <- 0.00134; label("Exponential effect of eGFR on CL/F (1/(mL/min/1.73 m^2))") # Table S3 'eGFR on CL' 0.00134
-    e_dis_chronic_rhinosinusitis_nasal_polyps_cl <- 0.0625; label("Fractional change in CL/F for the CRSwNP population (unitless)") # Table S3 'CRSwNP participant population on CL' 0.0625
-    e_study_205722_cl <- 0.155; label("Fractional change in CL/F for the first-time-in-human asthma study (unitless)") # Table S3 'FTIH Asthma study population on CL' 0.155
-    e_study_208021_cl <- -0.219; label("Fractional change in CL/F for the China HV study (unitless)") # Table S3 'China HV study population on CL' -0.219
-    e_dose_low_cl <- -0.349; label("Fractional change in CL/F for the 2 mg dose cohort (unitless)") # Table S3 '2 mg dose on CL' -0.349
-    e_race_asian_vc <- 0.0788; label("Fractional change in V/F for Asian race (unitless)") # Table S3 'Asian race on V' 0.0788
-    e_dis_healthy_vc <- -0.0513; label("Fractional change in V/F for the healthy-volunteer population (unitless)") # Table S3 'HV participant population on V' -0.0513
-    e_age_ka <- -0.00735; label("Exponential effect of age on ka (1/year)") # Table S3 'Age on ka' -0.00735
-    e_injsite_abdomen_ka <- 0.520; label("Fractional change in ka for an abdominal injection (unitless)") # Table S3 'Abdomen injection site on ka' 0.520
-    e_dis_healthy_ka <- 0.588; label("Fractional change in ka for the healthy-volunteer population (unitless)") # Table S3 'HV participant population on ka' 0.588
-    e_study_205722_ka <- 0.627; label("Fractional change in ka for the first-time-in-human asthma study (unitless)") # Table S3 'FTIH Asthma study population on ka' 0.627
-    e_study_208021_ka <- 0.405; label("Fractional change in ka for the China HV study (unitless)") # Table S3 'China HV study population on ka' 0.405
-    e_dis_chronic_rhinosinusitis_nasal_polyps_fdepot <- -0.0509; label("Fractional change in Frel for the CRSwNP population (unitless)") # Table S3 'CRSwNP participant population on Frel' -0.0509
-    e_study_205722_fdepot <- -0.173; label("Fractional change in Frel for the first-time-in-human asthma study (unitless)") # Table S3 'FTIH Asthma study population on Frel' -0.173
+    cov_wt_cl <- 0.841; label("Allometric exponent of body weight on CL/F (unitless)") # Table S3 'WT on CL' 0.841
+    cov_wt_vc <- 0.887; label("Allometric exponent of body weight on V/F (unitless)") # Table S3 'WT on V' 0.887
+    cov_alb_cl <- -0.00684; label("Exponential effect of albumin on CL/F (1/(g/L))") # Table S3 'Albumin on CL' -0.00684
+    cov_crcl_cl <- 0.00134; label("Exponential effect of eGFR on CL/F (1/(mL/min/1.73 m^2))") # Table S3 'eGFR on CL' 0.00134
+    cov_dis_chronic_rhinosinusitis_nasal_polyps_cl <- 0.0625; label("Fractional change in CL/F for the CRSwNP population (unitless)") # Table S3 'CRSwNP participant population on CL' 0.0625
+    cov_study_205722_cl <- 0.155; label("Fractional change in CL/F for the first-time-in-human asthma study (unitless)") # Table S3 'FTIH Asthma study population on CL' 0.155
+    cov_study_208021_cl <- -0.219; label("Fractional change in CL/F for the China HV study (unitless)") # Table S3 'China HV study population on CL' -0.219
+    cov_dose_low_cl <- -0.349; label("Fractional change in CL/F for the 2 mg dose cohort (unitless)") # Table S3 '2 mg dose on CL' -0.349
+    cov_race_asian_vc <- 0.0788; label("Fractional change in V/F for Asian race (unitless)") # Table S3 'Asian race on V' 0.0788
+    cov_dis_healthy_vc <- -0.0513; label("Fractional change in V/F for the healthy-volunteer population (unitless)") # Table S3 'HV participant population on V' -0.0513
+    cov_age_ka <- -0.00735; label("Exponential effect of age on ka (1/year)") # Table S3 'Age on ka' -0.00735
+    cov_injsite_abdomen_ka <- 0.520; label("Fractional change in ka for an abdominal injection (unitless)") # Table S3 'Abdomen injection site on ka' 0.520
+    cov_dis_healthy_ka <- 0.588; label("Fractional change in ka for the healthy-volunteer population (unitless)") # Table S3 'HV participant population on ka' 0.588
+    cov_study_205722_ka <- 0.627; label("Fractional change in ka for the first-time-in-human asthma study (unitless)") # Table S3 'FTIH Asthma study population on ka' 0.627
+    cov_study_208021_ka <- 0.405; label("Fractional change in ka for the China HV study (unitless)") # Table S3 'China HV study population on ka' 0.405
+    cov_dis_chronic_rhinosinusitis_nasal_polyps_fdepot <- -0.0509; label("Fractional change in Frel for the CRSwNP population (unitless)") # Table S3 'CRSwNP participant population on Frel' -0.0509
+    cov_study_205722_fdepot <- -0.173; label("Fractional change in Frel for the first-time-in-human asthma study (unitless)") # Table S3 'FTIH Asthma study population on Frel' -0.173
 
     # Table S3 reports IIV as SDs of exponential etas, so omega^2 = SD^2.
     etalcl ~ 0.101^2 # Table S3 'IIV CL' 0.101
@@ -165,7 +165,7 @@ Thorsted_2026_depemokimab <- function() {
     etaruv_cc ~ 0.488^2 # Table S3 'IIV RUV' 0.488 (exponential IIV on the residual SD)
 
     expSd <- 0.178; label("Residual SD of log concentration; log ug/mL (unitless)") # Table S3 'RUV' 0.178 (additive on the log scale)
-    e_tadlt3h_expSd <- 5.18; label("Fractional change in the concentration residual SD within 3 h after a dose (unitless)") # Table S3 'TAD <3 h on RUV' 5.18
+    cov_tadlt3h_expSd <- 5.18; label("Fractional change in the concentration residual SD within 3 h after a dose (unitless)") # Table S3 'TAD <3 h on RUV' 5.18
 
     # ---- PD: Table S4 (final blood eosinophil count model, run 18) ----
     # Reference subject (Table S4 footnote b): non-Asian SWIFT-1/-2 asthma
@@ -177,21 +177,21 @@ Thorsted_2026_depemokimab <- function() {
     lec50 <- log(0.194); label("Depemokimab concentration at half-maximal effect EC50 (ug/mL)") # Table S4 'EC50' 0.194 ug/mL
     lhill <- log(1.64); label("Hill coefficient (unitless)") # Table S4 'Hill coefficient' 1.64
 
-    e_lrbase_emax <- 0.834; label("Effect of log predicted baseline count on logit Emax; per log unit (unitless)") # Table S4 'Predicted baseline blood eosinophils on Emax' 0.834
-    e_dis_chronic_rhinosinusitis_nasal_polyps_emax <- 0.320; label("Additive effect of the CRSwNP population on logit Emax (unitless)") # Table S4 'CRSwNP participant population on Emax' 0.320
-    e_age_emax <- 0.00660; label("Additive effect of age on logit Emax (1/year)") # Table S4 'Age on Emax' 0.00660
-    e_wt_emax <- -0.00471; label("Additive effect of body weight on logit Emax (1/kg)") # Table S4 'Weight on Emax' -0.00471
-    e_race_asian_asthma_emax <- 0.450; label("Additive effect of Asian race in the asthma population on logit Emax (unitless)") # Table S4 'Asian race in Asthma population on Emax' 0.450
-    e_race_asian_crswnp_emax <- 0.187; label("Additive effect of Asian race in the CRSwNP population on logit Emax (unitless)") # Table S4 'Asian race in CRSwNP population on Emax' 0.187
-    e_study_205722_ec50 <- -0.561; label("Fractional change in EC50 for the first-time-in-human asthma study (unitless)") # Table S4 'FTIH Asthma study population on EC50' -0.561
-    e_study_205722_slope_placebo <- 0.357; label("Additive change in the placebo slope for the first-time-in-human asthma study (1/year)") # Table S4 'FTIH Asthma study population on Pslp' 0.357
+    cov_lrbase_emax <- 0.834; label("Effect of log predicted baseline count on logit Emax; per log unit (unitless)") # Table S4 'Predicted baseline blood eosinophils on Emax' 0.834
+    cov_dis_chronic_rhinosinusitis_nasal_polyps_emax <- 0.320; label("Additive effect of the CRSwNP population on logit Emax (unitless)") # Table S4 'CRSwNP participant population on Emax' 0.320
+    cov_age_emax <- 0.00660; label("Additive effect of age on logit Emax (1/year)") # Table S4 'Age on Emax' 0.00660
+    cov_wt_emax <- -0.00471; label("Additive effect of body weight on logit Emax (1/kg)") # Table S4 'Weight on Emax' -0.00471
+    cov_race_asian_asthma_emax <- 0.450; label("Additive effect of Asian race in the asthma population on logit Emax (unitless)") # Table S4 'Asian race in Asthma population on Emax' 0.450
+    cov_race_asian_crswnp_emax <- 0.187; label("Additive effect of Asian race in the CRSwNP population on logit Emax (unitless)") # Table S4 'Asian race in CRSwNP population on Emax' 0.187
+    cov_study_205722_ec50 <- -0.561; label("Fractional change in EC50 for the first-time-in-human asthma study (unitless)") # Table S4 'FTIH Asthma study population on EC50' -0.561
+    cov_study_205722_slope_placebo <- 0.357; label("Additive change in the placebo slope for the first-time-in-human asthma study (1/year)") # Table S4 'FTIH Asthma study population on Pslp' 0.357
 
     etalrbase ~ 0.646^2 # Table S4 'IIV baseline' 0.646
     etalogitemax ~ 0.497^2 # Table S4 'IIV Emax' 0.497 (SD on the logit scale)
     etaruv_eos ~ 0.396^2 # Table S4 'IIV RUV' 0.396 (exponential IIV on the residual SD)
 
     expSd_blood_eosinophils <- 0.426; label("Residual SD of log blood eosinophil count; log cells/uL (unitless)") # Table S4 'RUV' 0.426
-    e_study_205722_expSd_blood_eosinophils <- -0.242; label("Fractional change in the eosinophil residual SD for the first-time-in-human asthma study (unitless)") # Table S4 'Change in RUV for FTIH Asthma study population' -0.242
+    cov_study_205722_expSd_blood_eosinophils <- -0.242; label("Fractional change in the eosinophil residual SD for the first-time-in-human asthma study (unitless)") # Table S4 'Change in RUV for FTIH Asthma study population' -0.242
   })
 
   model({
@@ -200,40 +200,40 @@ Thorsted_2026_depemokimab <- function() {
     injsite_abdomen <- 1 - INJSITE_ARM - INJSITE_THIGH
 
     # ---- PK ----
-    cl <- exp(lcl + etalcl) * (WT / 76)^e_wt_cl *
-      exp(e_alb_cl * (ALB - 45)) * exp(e_crcl_cl * (CRCL - 94)) *
-      (1 + e_dis_chronic_rhinosinusitis_nasal_polyps_cl * crswnp) *
-      (1 + e_study_205722_cl * STUDY_205722) *
-      (1 + e_study_208021_cl * STUDY_208021) *
-      (1 + e_dose_low_cl * DOSE_LOW)
-    vc <- exp(lvc) * (WT / 76)^e_wt_vc *
-      (1 + e_race_asian_vc * RACE_ASIAN) *
-      (1 + e_dis_healthy_vc * DIS_HEALTHY)
-    ka <- exp(lka + etalka) * exp(e_age_ka * (AGE - 50)) *
-      (1 + e_injsite_abdomen_ka * injsite_abdomen) *
-      (1 + e_dis_healthy_ka * DIS_HEALTHY) *
-      (1 + e_study_205722_ka * STUDY_205722) *
-      (1 + e_study_208021_ka * STUDY_208021)
+    cl <- exp(lcl + etalcl) * (WT / 76)^cov_wt_cl *
+      exp(cov_alb_cl * (ALB - 45)) * exp(cov_crcl_cl * (CRCL - 94)) *
+      (1 + cov_dis_chronic_rhinosinusitis_nasal_polyps_cl * crswnp) *
+      (1 + cov_study_205722_cl * STUDY_205722) *
+      (1 + cov_study_208021_cl * STUDY_208021) *
+      (1 + cov_dose_low_cl * DOSE_LOW)
+    vc <- exp(lvc) * (WT / 76)^cov_wt_vc *
+      (1 + cov_race_asian_vc * RACE_ASIAN) *
+      (1 + cov_dis_healthy_vc * DIS_HEALTHY)
+    ka <- exp(lka + etalka) * exp(cov_age_ka * (AGE - 50)) *
+      (1 + cov_injsite_abdomen_ka * injsite_abdomen) *
+      (1 + cov_dis_healthy_ka * DIS_HEALTHY) *
+      (1 + cov_study_205722_ka * STUDY_205722) *
+      (1 + cov_study_208021_ka * STUDY_208021)
     fdepot <- exp(lfdepot + etalfdepot) *
-      (1 + e_dis_chronic_rhinosinusitis_nasal_polyps_fdepot * crswnp) *
-      (1 + e_study_205722_fdepot * STUDY_205722)
+      (1 + cov_dis_chronic_rhinosinusitis_nasal_polyps_fdepot * crswnp) *
+      (1 + cov_study_205722_fdepot * STUDY_205722)
     kel <- cl / vc
 
     # ---- PD (Figure S4): indirect response, inhibition of production ----
     rbase <- exp(lrbase + etalrbase)
     kout <- exp(lkout)
     hill <- exp(lhill)
-    ec50 <- exp(lec50) * (1 + e_study_205722_ec50 * STUDY_205722)
+    ec50 <- exp(lec50) * (1 + cov_study_205722_ec50 * STUDY_205722)
     # Logit-additive covariate model (Supplementary Methods Equation 2); the
     # baseline effect acts on the individual predicted baseline, centred on
     # log(317) (Table S4 footnote c).
     emax <- expit(logitemax + etalogitemax +
-      e_lrbase_emax * (log(rbase) - log(317)) +
-      e_dis_chronic_rhinosinusitis_nasal_polyps_emax * crswnp +
-      e_age_emax * (AGE - 54) + e_wt_emax * (WT - 77.4) +
-      e_race_asian_asthma_emax * RACE_ASIAN * asthma_pop +
-      e_race_asian_crswnp_emax * RACE_ASIAN * crswnp)
-    slope_pbo <- slope_placebo + e_study_205722_slope_placebo * STUDY_205722
+      cov_lrbase_emax * (log(rbase) - log(317)) +
+      cov_dis_chronic_rhinosinusitis_nasal_polyps_emax * crswnp +
+      cov_age_emax * (AGE - 54) + cov_wt_emax * (WT - 77.4) +
+      cov_race_asian_asthma_emax * RACE_ASIAN * asthma_pop +
+      cov_race_asian_crswnp_emax * RACE_ASIAN * crswnp)
+    slope_pbo <- slope_placebo + cov_study_205722_slope_placebo * STUDY_205722
     # Placebo count: linear proportional drift of the baseline, per year.
     eos_placebo <- rbase * (1 + slope_pbo * t / 365.25)
     d_eos_placebo <- rbase * slope_pbo / 365.25
@@ -257,9 +257,9 @@ Thorsted_2026_depemokimab <- function() {
     # magnitude; the PK SD is 6.18-fold within 3 h of a dose.
     tad_depot <- tad(depot)
     early_obs <- (tad_depot < 3 / 24)
-    sd_cc <- expSd * (1 + e_tadlt3h_expSd * early_obs) * exp(etaruv_cc)
+    sd_cc <- expSd * (1 + cov_tadlt3h_expSd * early_obs) * exp(etaruv_cc)
     sd_eos <- expSd_blood_eosinophils *
-      (1 + e_study_205722_expSd_blood_eosinophils * STUDY_205722) * exp(etaruv_eos)
+      (1 + cov_study_205722_expSd_blood_eosinophils * STUDY_205722) * exp(etaruv_eos)
 
     Cc ~ lnorm(sd_cc)
     blood_eosinophils ~ lnorm(sd_eos)

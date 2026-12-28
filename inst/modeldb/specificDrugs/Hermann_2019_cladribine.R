@@ -164,15 +164,15 @@ Hermann_2019_cladribine <- function() {
     # Sex-specific pre-dose baseline QTcF (Hermann 2019, Results Section 3.8)
     lrbase <- log(385)
     label("Typical pre-dose baseline QTcF for males (ms)") # Section 3.8: '385 ms for men'
-    e_sexf_rbase <- 20
+    cov_sexf_rbase <- 20
     label("Additive baseline QTcF shift for females vs males (ms)") # Section 3.8: '405 ms for women and 385 ms for men' (405 - 385 = 20 ms)
 
     # Shared post-dose QTcF shift (0.5-4 h after dosing, placebo and cladribine)
-    e_t_lastdose_rbase <- 2.0
+    cov_t_lastdose_rbase <- 2.0
     label("Additive post-dose QTcF shift at 0.5-4 h after dosing (ms)") # Section 3.8: 'mean post-dose increase of 2.0 ms in QTcF 0.5-4 hours after treatment administration'
 
     # Subgroup step shift from Week 13 onward (females in 5.25 mg/kg arm only)
-    e_dose_high_sexf_rbase <- 4.3
+    cov_dose_high_sexf_rbase <- 4.3
     label("Additive QTcF shift from Week 13 onward in females on 5.25 mg/kg cladribine (ms)") # Section 3.8: '4.3 ms QTcF increase ... female patients of the 5.25 mg cladribine group, starting at Week 13'
 
     # Inter-individual and inter-occasion variability on baseline QTcF (%CV -> log(CV^2 + 1))
@@ -202,7 +202,7 @@ Hermann_2019_cladribine <- function() {
       oc5 * etaiov_lrbase_5 + oc6 * etaiov_lrbase_6
 
     # 2. Individual visit-baseline QTcF (385 ms male, 405 ms female; IIV 3.5% CV, IOV 1.7% CV)
-    rbase_typ <- exp(lrbase) + e_sexf_rbase * SEXF
+    rbase_typ <- exp(lrbase) + cov_sexf_rbase * SEXF
     rbase_i <- rbase_typ * exp(etalrbase + iov_lrbase)
 
     # 3. Post-dose window (0.5-4 h after dosing) and Week 13+ step indicator (12 elapsed weeks = 2016 h)
@@ -211,8 +211,8 @@ Hermann_2019_cladribine <- function() {
 
     # 4. Predicted QTcF and additive residual error
     QTcF <- rbase_i +
-      e_t_lastdose_rbase * is_postdose +
-      e_dose_high_sexf_rbase * SEXF * DOSE_HIGH * is_wk13_plus
+      cov_t_lastdose_rbase * is_postdose +
+      cov_dose_high_sexf_rbase * SEXF * DOSE_HIGH * is_wk13_plus
 
     QTcF ~ add(addSd)
   })

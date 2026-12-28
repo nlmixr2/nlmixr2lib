@@ -151,9 +151,9 @@ Xu_2024_pyrazinamide <- function() {
     f_dose2000 <- 0.70; label("Relative bioavailability of the 2000 mg dose vs 1000 mg (fraction)") # Table 2: DOSEF (2,000 mg) = 0.70 (95% CI 0.66-0.73)
 
     # Covariate effects (fractional changes, Table 2 footnote equations).
-    e_sexf_fdepot <- 0.163; label("Fractional increase in relative bioavailability in women (unitless)") # Table 2: '% Increase in FEMALEF' = 16.3 (95% CI 13.8-18.7)
-    e_race_asian_mtt <- -0.418; label("Fractional change in MTT in Asian vs Black/mixed-race participants (unitless)") # Table 2: '% Decrease in RACEMTT' = 41.8 (95% CI 28.9-49.2)
-    e_fasted_mtt <- -0.519; label("Fractional change in MTT when the regimen is taken fasting vs with food (unitless)") # Table 2: '% Decrease in FOODMTT' = 51.9 (95% CI 47.0-55.9); FOODMTT = 'mean transit time at fasting state'
+    cov_sexf_fdepot <- 0.163; label("Fractional increase in relative bioavailability in women (unitless)") # Table 2: '% Increase in FEMALEF' = 16.3 (95% CI 13.8-18.7)
+    cov_race_asian_mtt <- -0.418; label("Fractional change in MTT in Asian vs Black/mixed-race participants (unitless)") # Table 2: '% Decrease in RACEMTT' = 41.8 (95% CI 28.9-49.2)
+    cov_fasted_mtt <- -0.519; label("Fractional change in MTT when the regimen is taken fasting vs with food (unitless)") # Table 2: '% Decrease in FOODMTT' = 51.9 (95% CI 47.0-55.9); FOODMTT = 'mean transit time at fasting state'
 
     # IIV, log-normal; Table 2 reports %CV = 100 * sqrt(exp(omega^2) - 1),
     # so omega^2 = log(1 + CV^2).
@@ -175,7 +175,7 @@ Xu_2024_pyrazinamide <- function() {
 
     # Absorption: MTT = TVMTT * (1 + FOODMTT * fasting) * (1 + RACEMTT * RACE)
     # (Table 2 footnote), with the fed regimens as the reference.
-    mtt <- exp(lmtt + etalmtt) * (1 + e_fasted_mtt * (1 - FED)) * (1 + e_race_asian_mtt * RACE_ASIAN)
+    mtt <- exp(lmtt + etalmtt) * (1 + cov_fasted_mtt * (1 - FED)) * (1 + cov_race_asian_mtt * RACE_ASIAN)
     # One transit compartment between the dosing depot and central; the
     # transit and absorption rate constants are equal, ktr = ka = 2 / MTT
     # (data supplement Figure E1).
@@ -191,7 +191,7 @@ Xu_2024_pyrazinamide <- function() {
     if (DOSE >= 1750) {
       dosef <- f_dose2000
     }
-    fdepot <- (1 + e_sexf_fdepot * SEXF) * dosef
+    fdepot <- (1 + cov_sexf_fdepot * SEXF) * dosef
 
     d/dt(depot) <- -ktr * depot
     d/dt(transit1) <- ktr * depot - ktr * transit1

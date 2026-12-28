@@ -850,29 +850,29 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     #    generator rather than quantities estimated from the PK data, so
     #    they are fixed.
     # ---------------------------------------------------------------
-    e_ugt1a1_het_clglu <- fixed(0.602)
+    cov_ugt1a1_het_clglu <- fixed(0.602)
     label("Relative UGT1A1-mediated SN-38 glucuronidation activity, UGT1A1 *28 heterozygote (unitless)") # Suppl Table 2A row 'UGT1A1 *28': heterozygote 60.2 percent of wild type; reference (1)a, activity ratio for UGT1A1 *6 used
-    e_ugt1a1_hom_clglu <- fixed(0.322)
+    cov_ugt1a1_hom_clglu <- fixed(0.322)
     label("Relative UGT1A1-mediated SN-38 glucuronidation activity, UGT1A1 *28 homozygous variant (unitless)") # Suppl Table 2A row 'UGT1A1 *28': homozygote 32.2 percent of wild type; reference (1)a, activity ratio for UGT1A1 *6 used
-    e_slco1b1_521_het_psact <- fixed(0.634)
+    cov_slco1b1_521_het_psact <- fixed(0.634)
     label("Relative OATP1B1-mediated hepatic uptake activity, SLCO1B1 521T>C heterozygote (unitless)") # Suppl Table 2A row 'SLCO1B1 521T>C': heterozygote 63.4 percent of wild type; reference in-house, unpublished (footnote b)
-    e_slco1b1_521_hom_psact <- fixed(0.268)
+    cov_slco1b1_521_hom_psact <- fixed(0.268)
     label("Relative OATP1B1-mediated hepatic uptake activity, SLCO1B1 521T>C homozygous variant (unitless)") # Suppl Table 2A row 'SLCO1B1 521T>C': homozygote 26.8 percent of wild type; reference in-house, unpublished (footnote b)
-    e_slco1b1_388_het_psact <- fixed(1.61)
+    cov_slco1b1_388_het_psact <- fixed(1.61)
     label("Relative OATP1B1-mediated hepatic uptake activity, SLCO1B1 388A>G heterozygote (unitless)") # Suppl Table 2A row 'SLCO1B1 388A>G': heterozygote 161 percent of wild type; reference in-house, unpublished (footnote b)
-    e_slco1b1_388_hom_psact <- fixed(2.21)
+    cov_slco1b1_388_hom_psact <- fixed(2.21)
     label("Relative OATP1B1-mediated hepatic uptake activity, SLCO1B1 388A>G homozygous variant (unitless)") # Suppl Table 2A row 'SLCO1B1 388A>G': homozygote 221 percent of wild type; reference in-house, unpublished (footnote b)
-    e_abcg2_het_efflux <- fixed(0.875)
+    cov_abcg2_het_efflux <- fixed(0.875)
     label("Relative BCRP-mediated efflux activity, ABCG2 421C>A heterozygote (unitless)") # Suppl Table 2A row 'ABCG2 421C>A': heterozygote 87.5 percent of wild type; reference in-house, unpublished (footnote b)
-    e_abcg2_hom_efflux <- fixed(0.513)
+    cov_abcg2_hom_efflux <- fixed(0.513)
     label("Relative BCRP-mediated efflux activity, ABCG2 421C>A homozygous variant (unitless)") # Suppl Table 2A row 'ABCG2 421C>A': homozygote 51.3 percent of wild type; reference in-house, unpublished (footnote b)
-    e_abcb1_het_efflux <- fixed(0.666)
+    cov_abcb1_het_efflux <- fixed(0.666)
     label("Relative MDR1-mediated efflux activity, ABCB1 3435C>T heterozygote (unitless)") # Suppl Table 2A row 'ABCB1 3435C>T': heterozygote 66.6 percent of wild type; reference Assumption
-    e_abcb1_hom_efflux <- fixed(0.333)
+    cov_abcb1_hom_efflux <- fixed(0.333)
     label("Relative MDR1-mediated efflux activity, ABCB1 3435C>T homozygous variant (unitless)") # Suppl Table 2A row 'ABCB1 3435C>T': homozygote 33.3 percent of wild type; reference Assumption
-    e_abcc2_het_efflux <- fixed(0.666)
+    cov_abcc2_het_efflux <- fixed(0.666)
     label("Relative MRP2-mediated efflux activity, ABCC2 -24C>T heterozygote (unitless)") # Suppl Table 2A row 'ABCC2 -24C>T': heterozygote 66.6 percent of wild type; reference Assumption
-    e_abcc2_hom_efflux <- fixed(0.333)
+    cov_abcc2_hom_efflux <- fixed(0.333)
     label("Relative MRP2-mediated efflux activity, ABCC2 -24C>T homozygous variant (unitless)") # Suppl Table 2A row 'ABCC2 -24C>T': homozygote 33.3 percent of wild type; reference Assumption
 
     # ---------------------------------------------------------------
@@ -1193,18 +1193,18 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     #    on the same protein and are combined multiplicatively, which is
     #    the haplotype reading -- see the vignette Errata.
     # ===============================================================
-    a_ugt1a1 <- 1 + (e_ugt1a1_het_clglu - 1) * SNP_UGT1A1_RS8175347_HET +
-      (e_ugt1a1_hom_clglu - 1) * SNP_UGT1A1_RS8175347_HOM
-    a_oatp521 <- 1 + (e_slco1b1_521_het_psact - 1) * SNP_SLCO1B1_RS4149056_HET +
-      (e_slco1b1_521_hom_psact - 1) * SNP_SLCO1B1_RS4149056_HOM
-    a_oatp388 <- 1 + (e_slco1b1_388_het_psact - 1) * SNP_SLCO1B1_RS2306283_HET +
-      (e_slco1b1_388_hom_psact - 1) * SNP_SLCO1B1_RS2306283_HOM
-    a_abcg2 <- 1 + (e_abcg2_het_efflux - 1) * SNP_ABCG2_RS2231142_HET +
-      (e_abcg2_hom_efflux - 1) * SNP_ABCG2_RS2231142_HOM
-    a_abcb1 <- 1 + (e_abcb1_het_efflux - 1) * ABCB1_C3435T_HET +
-      (e_abcb1_hom_efflux - 1) * ABCB1_C3435T_MUT
-    a_abcc2 <- 1 + (e_abcc2_het_efflux - 1) * SNP_ABCC2_RS717620_HET +
-      (e_abcc2_hom_efflux - 1) * SNP_ABCC2_RS717620_HOM
+    a_ugt1a1 <- 1 + (cov_ugt1a1_het_clglu - 1) * SNP_UGT1A1_RS8175347_HET +
+      (cov_ugt1a1_hom_clglu - 1) * SNP_UGT1A1_RS8175347_HOM
+    a_oatp521 <- 1 + (cov_slco1b1_521_het_psact - 1) * SNP_SLCO1B1_RS4149056_HET +
+      (cov_slco1b1_521_hom_psact - 1) * SNP_SLCO1B1_RS4149056_HOM
+    a_oatp388 <- 1 + (cov_slco1b1_388_het_psact - 1) * SNP_SLCO1B1_RS2306283_HET +
+      (cov_slco1b1_388_hom_psact - 1) * SNP_SLCO1B1_RS2306283_HOM
+    a_abcg2 <- 1 + (cov_abcg2_het_efflux - 1) * SNP_ABCG2_RS2231142_HET +
+      (cov_abcg2_hom_efflux - 1) * SNP_ABCG2_RS2231142_HOM
+    a_abcb1 <- 1 + (cov_abcb1_het_efflux - 1) * ABCB1_C3435T_HET +
+      (cov_abcb1_hom_efflux - 1) * ABCB1_C3435T_MUT
+    a_abcc2 <- 1 + (cov_abcc2_het_efflux - 1) * SNP_ABCC2_RS717620_HET +
+      (cov_abcc2_hom_efflux - 1) * SNP_ABCC2_RS717620_HOM
 
     #    Protein-level activity = genotype activity times the lognormal
     #    random effect of Supplementary Table 3B.

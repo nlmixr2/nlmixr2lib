@@ -100,7 +100,7 @@ Morris_2011_telapristone <- function() {
         "elimination screen of age, weight, height, BMI, AST, ALT, CrCl,",
         "renal impairment status, and hepatic impairment status. Encoded",
         "as a proportional fractional-change effect on Ka:",
-        "Ka_i = Ka_typ * (1 + e_renalimp_mod_ka * RENALIMP_MOD), giving a",
+        "Ka_i = Ka_typ * (1 + cov_renalimp_mod_ka * RENALIMP_MOD), giving a",
         "74 % decrease in Ka in moderate-renal-impaired subjects. The",
         "Discussion notes that the effect is not directly attributed to",
         "decreased GFR (creatinine clearance itself was screened and did",
@@ -179,7 +179,7 @@ Morris_2011_telapristone <- function() {
     # Ka = theta1 * (1 + theta2 * RENAL); theta2 = -0.744 corresponds to
     # a 74 % decrease in absorption rate in moderate-renal-impaired
     # subjects vs the healthy / mild-renal reference.
-    e_renalimp_mod_ka <- -0.744
+    cov_renalimp_mod_ka <- -0.744
     label("Proportional Ka effect of moderate renal impairment (unitless)")        # Table II 'Moderate renal impairment on Ka' (Estimate -0.744, RSE 11.6 %)
 
     # Metabolite (CDB-4453) parameters
@@ -244,7 +244,7 @@ Morris_2011_telapristone <- function() {
     # healthy / mild-renal subjects (RENALIMP_MOD = 0) reduces to
     # exp(lka + etalka); moderate-renal subjects (RENALIMP_MOD = 1) carry
     # the additional (1 - 0.744) = 0.256 factor (a 74 % decrease).
-    ka <- exp(lka + etalka) * (1 + e_renalimp_mod_ka * RENALIMP_MOD)
+    ka <- exp(lka + etalka) * (1 + cov_renalimp_mod_ka * RENALIMP_MOD)
 
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp + etalvp)

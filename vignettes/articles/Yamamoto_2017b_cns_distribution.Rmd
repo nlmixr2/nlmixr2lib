@@ -178,7 +178,7 @@ allo <- data.frame(
                 "morphine Q_PL_ECF (4 mg/kg rat value)", "morphine Q_DIFF"),
   rat = c(exp(theta_of(rat_ui$acetaminophen, "lcl_plasma_brain_ecf")),
           exp(theta_of(rat_ui$acetaminophen, "lq_diff")),
-          exp(theta_of(rat_ui$morphine, "lcl_plasma_brain_ecf") + theta_of(rat_ui$morphine, "e_dose_low_cl_plasma_brain_ecf")),
+          exp(theta_of(rat_ui$morphine, "lcl_plasma_brain_ecf") + theta_of(rat_ui$morphine, "cov_dose_low_cl_plasma_brain_ecf")),
           exp(theta_of(rat_ui$morphine, "lq_diff"))),
   human_table_iv = c(exp(theta_of(human_ui$acetaminophen, "lcl_plasma_brain_ecf")),
                      exp(theta_of(human_ui$acetaminophen, "lq_diff")),
@@ -352,13 +352,13 @@ for (i in seq_len(nrow(rat_design))) {
     s <- solve_typical(rat_models[[r$drug]], ev)
     s <- s[s$time == 5990, ]
     cl_plasma_brain_ecf <- exp(theta_of(u, "lcl_plasma_brain_ecf"))
-    eff <- if (a == "none") 0 else theta_of(u, paste0("e_", tolower(a), "_cl_plasma_brain_ecf"))
+    eff <- if (a == "none") 0 else theta_of(u, paste0("cov_", tolower(a), "_cl_plasma_brain_ecf"))
     cl_plasma_brain_ecf <- cl_plasma_brain_ecf * (1 + eff)
     qd <- exp(theta_of(u, "lq_diff"))
     clcsf <- exp(theta_of(u, "lcl_csf"))
     if (is.na(clcsf)) clcsf <- 0
     if (a != "none" && r$drug == "methotrexate") {
-      clcsf <- clcsf * (1 + theta_of(u, "e_conmed_probenecid_cl_csf"))
+      clcsf <- clcsf * (1 + theta_of(u, "cov_conmed_probenecid_cl_csf"))
     }
     ss_rows[[length(ss_rows) + 1]] <- data.frame(
       drug = r$drug,
@@ -650,7 +650,7 @@ stopifnot(all(evd_samples$C_evd > 0),
 * **Morphine dose effect.** Table III reports separate Q_PL_ECF estimates for
   the 4 mg/kg group and the 10/40 mg/kg groups. The model carries the
   10/40 mg/kg value as `lcl_plasma_brain_ecf` and the 4 mg/kg value through the
-  `DOSE_LOW` indicator as the log-ratio `e_dose_low_cl_plasma_brain_ecf`, so both printed
+  `DOSE_LOW` indicator as the log-ratio `cov_dose_low_cl_plasma_brain_ecf`, so both printed
   values are returned exactly.
 * **Phenytoin inhibitor arms.** Phenytoin was studied with tariquidar and
   with tariquidar + probenecid; only a P-gp effect was identified, so

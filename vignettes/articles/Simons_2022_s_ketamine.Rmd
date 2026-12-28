@@ -98,7 +98,7 @@ Simons 2022 Table 4 unless stated otherwise.
 | `fm_shnk` | 0.7 (fixed) | Methods "Population Pharmacokinetic Analysis"; Figure 2 "30% loss" |
 | `lvc_shnk`, `lvp_shnk` (VH1, VH2) | 4.4, 87.5 L | Table 4 |
 | `lcl_shnk`, `lq_shnk` (CLH1, CLH2) | 0.933, 1.70 L/min | Table 4 |
-| `e_wt_cl_q`, `e_wt_vc_vp` | 0.75, 1 (fixed) | Not printed; Table 4 reports values "@ 70 kg" (see Assumptions) |
+| `cov_wt_cl_q`, `cov_wt_vc_vp` | 0.75, 1 (fixed) | Not printed; Table 4 reports values "@ 70 kg" (see Assumptions) |
 | IIV (omega^2) on VK1/VN1, CLK1, CLK3, CLN1, MTT K->NK, VH1, CLH1, CLH2 | 0.057, 0.029, 0.026, 0.050, 0.021, 1.22, 0.103, 0.287 | Table 4 |
 | IOV (nu^2) on F1, D1, KA1, F2, D2, KA2, MTTG | 0.060, 0.154, 0.062, 0.057, 0.611, 0.376, 0.937 | Table 4 |
 | IOV (nu^2) on MTT K->NK | 0.751 | Table 4, printed on the S-norketamine additive-error row (see Assumptions) |

@@ -102,8 +102,8 @@ below consolidate every equation and `ini()` parameter against Reeves 2016.
 | `lvc` | `log(455)` (L; RSE 13%) | Table 3, Combined column |
 | `lq` | `log(111)` (L/h; RSE 16%) | Table 3, Combined column |
 | `lvp` | `log(736)` (L; RSE 11%) | Table 3, Combined column |
-| `e_wt_cl` | `fixed(0.75)` (RSE `ne`) | Table 3, Combined column, `beta-Cl,weight` |
-| `e_age_cl` | `-2.9` (`p = 2.3e-7`) | Table 3, Combined column, `beta-Cl,Age` |
+| `cov_wt_cl` | `fixed(0.75)` (RSE `ne`) | Table 3, Combined column, `beta-Cl,weight` |
+| `cov_age_cl` | `-2.9` (`p = 2.3e-7`) | Table 3, Combined column, `beta-Cl,Age` |
 | `etalka` variance | `0.2304` (`omega_ka = 48%`, RSE 24%) | Table 3, Combined column, `omega_ka%` |
 | `etalcl` variance | `0.1296` (`omega_Cl = 36%`, RSE 16%) | Table 3, Combined column, `omega_Cl%` |
 | `etalvc` variance | `0.1849` (`omega_V1 = 43%`, RSE 27%) | Table 3, Combined column, `omega_V1%` |
@@ -129,9 +129,9 @@ below consolidate every equation and `ini()` parameter against Reeves 2016.
 | `lvc` | `log(668)` (L, men at 70 kg; RSE 15%) | Table 3, Group 1 column, `V1` |
 | `lq` | `log(117)` (L/h; RSE 15%) | Table 3, Group 1 column |
 | `lvp` | `log(808)` (L; RSE 12%) | Table 3, Group 1 column |
-| `e_wt_cl_q` | `fixed(0.75)` (RSE `ne`) | Table 3, Group 1 column, `beta-Cl,weight`, `beta-Q,weight` |
-| `e_wt_vc_vp` | `fixed(1)` (RSE `ne`) | Table 3, Group 1 column, `beta-V1,weight`, `beta-V2,weight` |
-| `e_sexf_vc` | `-0.52` (RSE 25%, `p = 6.6e-5`) | Table 3, Group 1 column, `beta-V1,Gender` |
+| `cov_wt_cl_q` | `fixed(0.75)` (RSE `ne`) | Table 3, Group 1 column, `beta-Cl,weight`, `beta-Q,weight` |
+| `cov_wt_vc_vp` | `fixed(1)` (RSE `ne`) | Table 3, Group 1 column, `beta-V1,weight`, `beta-V2,weight` |
+| `cov_sexf_vc` | `-0.52` (RSE 25%, `p = 6.6e-5`) | Table 3, Group 1 column, `beta-V1,Gender` |
 | `etalka` variance | `0.1369` (`omega_ka = 37%`, RSE 21%) | Table 3, Group 1 column, `omega_ka%` |
 | `etalcl` variance | `0.0961` (`omega_Cl = 31%`, RSE 16%) | Table 3, Group 1 column, `omega_Cl%` |
 | `etalvc` variance | `0.1764` (`omega_V1 = 42%`, RSE 21%) | Table 3, Group 1 column, `omega_V1%` |

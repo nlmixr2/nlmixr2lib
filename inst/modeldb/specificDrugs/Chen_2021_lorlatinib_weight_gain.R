@@ -193,8 +193,8 @@ Chen_2021_lorlatinib_weight_gain <- function() {
     # about its estimate, as profile-likelihood intervals from R's
     # confint.glm() are, so a CI midpoint is not an estimator here
     # (vignette Errata item 4).
-    e_wt_logit          <- 0.029  ; label("Log-odds of grade >= 2 weight gain per 1 kg increase in baseline body weight (unitless)")  # Chen 2021 Table 3, Estimate 0.029 (0.0108, 0.0482), P = 0.0021; printed OR 1.030, consistent with the Estimate under the interval test above (exp(0.029) = 1.0294)
-    e_t_firstdose_logit <- 0.003  ; label("Log-odds of grade >= 2 weight gain per additional day on study prior to the event (unitless)")  # Chen 2021 Table 3, Estimate 0.003 (0.0013, 0.0050), P = 0.0007; printed OR 1.003 = exp(0.003)
+    cov_wt_logit          <- 0.029  ; label("Log-odds of grade >= 2 weight gain per 1 kg increase in baseline body weight (unitless)")  # Chen 2021 Table 3, Estimate 0.029 (0.0108, 0.0482), P = 0.0021; printed OR 1.030, consistent with the Estimate under the interval test above (exp(0.029) = 1.0294)
+    cov_t_firstdose_logit <- 0.003  ; label("Log-odds of grade >= 2 weight gain per additional day on study prior to the event (unitless)")  # Chen 2021 Table 3, Estimate 0.003 (0.0013, 0.0050), P = 0.0007; printed OR 1.003 = exp(0.003)
 
     # ----- No between-subject variability, no residual error -----
     # The source is a generalized binomial logistic regression fitted
@@ -216,8 +216,8 @@ Chen_2021_lorlatinib_weight_gain <- function() {
     # No exposure term: none of the nine candidate lorlatinib exposure
     # metrics was significant for this endpoint.
     logit_weight_gain <- logit_ref +
-      e_wt_logit          * WT +
-      e_t_firstdose_logit * te_days
+      cov_wt_logit          * WT +
+      cov_t_firstdose_logit * te_days
 
     prob_weight_gain <- expit(logit_weight_gain)
 

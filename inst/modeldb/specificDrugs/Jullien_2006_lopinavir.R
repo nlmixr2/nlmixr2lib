@@ -34,7 +34,7 @@ Jullien_2006_lopinavir <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male)",
-      notes = "Jullien 2006 used the inverse coding S = 1 for boys / 0 for girls. The canonical SEXF column inverts the source values (SEXF = 1 - S). The published 39% increase in CL/F for boys older than 12 years is preserved by applying the effect as exp(e_sexf_cl * (1 - SEXF) * (AGE > 12)) inside model().",
+      notes = "Jullien 2006 used the inverse coding S = 1 for boys / 0 for girls. The canonical SEXF column inverts the source values (SEXF = 1 - S). The published 39% increase in CL/F for boys older than 12 years is preserved by applying the effect as exp(cov_sexf_cl * (1 - SEXF) * (AGE > 12)) inside model().",
       source_name = "SEX"
     ),
     CONMED_NVP = list(
@@ -75,21 +75,21 @@ Jullien_2006_lopinavir <- function() {
 
     # Allometric exponents on body weight, reference WT = 27 kg (cohort median).
     # Estimated -- reported with SEs in Table 3; NOT held fixed.
-    e_wt_cl <- 0.46; label("Allometric exponent on CL/F with body weight (unitless)")  # Table 3: theta_BW on CL/F
-    e_wt_vc <- 0.72; label("Allometric exponent on V/F with body weight (unitless)")   # Table 3: theta_BW on V/F
+    cov_wt_cl <- 0.46; label("Allometric exponent on CL/F with body weight (unitless)")  # Table 3: theta_BW on CL/F
+    cov_wt_vc <- 0.72; label("Allometric exponent on V/F with body weight (unitless)")   # Table 3: theta_BW on V/F
 
     # Nevirapine coadministration effect on CL/F. Paper reports the multiplicative
     # factor as 1.34 (Table 3 theta_nevirapine and the final covariate submodel
-    # equation). Encoded as a log-additive coefficient: exp(e_nvp_cl) = 1.34.
-    e_nvp_cl <- log(1.34); label("Effect of nevirapine coadministration on log CL/F; multiplier 1.34 (unitless)")  # Table 3: theta_nevirapine
+    # equation). Encoded as a log-additive coefficient: exp(cov_nvp_cl) = 1.34.
+    cov_nvp_cl <- log(1.34); label("Effect of nevirapine coadministration on log CL/F; multiplier 1.34 (unitless)")  # Table 3: theta_nevirapine
 
     # Sex effect on CL/F among adolescents (AGE > 12). Paper reports the
     # multiplicative factor as 1.39 (Table 3 theta_SEX (if age > 12 yr) and the
     # final covariate submodel equation). Paper convention: S = 1 for boys, so
     # the +39% applies to boys older than 12. Encoded with the SEXF canonical
     # (SEXF = 1 - S), so the effect is applied to (1 - SEXF) * (AGE > 12) inside
-    # model() and exp(e_sexf_cl) = 1.39 multiplies CL/F for adolescent boys only.
-    e_sexf_cl <- log(1.39); label("Effect of male sex on log CL/F when AGE > 12 yr; multiplier 1.39 (unitless)")  # Table 3: theta_SEX (if age > 12 yr)
+    # model() and exp(cov_sexf_cl) = 1.39 multiplies CL/F for adolescent boys only.
+    cov_sexf_cl <- log(1.39); label("Effect of male sex on log CL/F when AGE > 12 yr; multiplier 1.39 (unitless)")  # Table 3: theta_SEX (if age > 12 yr)
 
     # Inter-individual variability block on log CL/F and log V/F.
     # Jullien 2006 Table 3 reports omega^2(CL/F) = 0.0957, omega^2(V/F) = 0.180,
@@ -116,11 +116,11 @@ Jullien_2006_lopinavir <- function() {
     # Individual PK parameters. CL/F is allometrically scaled with body weight
     # (reference 27 kg) and modified by the nevirapine coadministration indicator
     # and the adolescent-male sex indicator (effective only when AGE > 12).
-    cl_size <- (WT / 27)^e_wt_cl
-    cl_nvp  <- exp(e_nvp_cl * CONMED_NVP)
-    cl_sex  <- exp(e_sexf_cl * (1 - SEXF) * (AGE > 12))
+    cl_size <- (WT / 27)^cov_wt_cl
+    cl_nvp  <- exp(cov_nvp_cl * CONMED_NVP)
+    cl_sex  <- exp(cov_sexf_cl * (1 - SEXF) * (AGE > 12))
     cl <- exp(lcl + etalcl) * cl_size * cl_nvp * cl_sex
-    vc <- exp(lvc + etalvc) * (WT / 27)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 27)^cov_wt_vc
 
     # Simplified one-compartment kinetics with a single shared rate constant
     # k = CL/V used for both absorption and elimination (Wahlby 2002, cited as

@@ -460,12 +460,12 @@ paper does not state which covariates it used for the FTIH curve.
 expit <- function(x) 1 / (1 + exp(-x))
 emax_of <- function(crswnp) {
   expit(theta[["logitemax"]] +
-    theta[["e_dis_chronic_rhinosinusitis_nasal_polyps_emax"]] * crswnp)
+    theta[["cov_dis_chronic_rhinosinusitis_nasal_polyps_emax"]] * crswnp)
 }
 pop <- data.frame(
   population = c("SWIFT-1/-2", "ANCHOR-1/-2", "FTIH Asthma study"),
   emax = c(emax_of(0), emax_of(1), emax_of(0)),
-  ec50 = exp(theta[["lec50"]]) * c(1, 1, 1 + theta[["e_study_205722_ec50"]])
+  ec50 = exp(theta[["lec50"]]) * c(1, 1, 1 + theta[["cov_study_205722_ec50"]])
 )
 hill <- exp(theta[["lhill"]])
 conc_grid <- 10^seq(-2, 2, by = 0.02)

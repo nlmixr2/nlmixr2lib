@@ -85,15 +85,15 @@ Iyaniwura_2025_vebicorvir <- function() {
 
     # Infection rate beta (Monolix beta = 10^beta_exp, normal on the log10 scale).
     lbeta_inf <- log(4.2e-7); label("Infection rate constant beta, HBeAg negative (mL/copies/day)") # Table 2: beta (HBeAg-negative) = 4.2 x 10^-7 mL/copies/day
-    e_hbeag_pos_lbeta_inf <- log(1.1e-10 / 4.2e-7); label("HBeAg-positive shift in log beta (unitless)") # Table 2: beta (HBeAg-positive) = 1.1 x 10^-10 mL/copies/day
+    cov_hbeag_pos_lbeta_inf <- log(1.1e-10 / 4.2e-7); label("HBeAg-positive shift in log beta (unitless)") # Table 2: beta (HBeAg-positive) = 1.1 x 10^-10 mL/copies/day
 
     # Production rate of encapsidated pgRNA alpha (Monolix alpha = 10^alpha_exp).
     lalpha_pgrna <- log(0.199); label("Production rate of encapsidated pgRNA alpha, HBeAg negative (copies/cell/day)") # Table 2: alpha (HBeAg-negative) = 0.199 copies/cell/day
-    e_hbeag_pos_lalpha_pgrna <- log(390.8 / 0.199); label("HBeAg-positive shift in log alpha (unitless)") # Table 2: alpha (HBeAg-positive) = 390.8 copies/cell/day
+    cov_hbeag_pos_lalpha_pgrna <- log(390.8 / 0.199); label("HBeAg-positive shift in log alpha (unitless)") # Table 2: alpha (HBeAg-positive) = 390.8 copies/cell/day
 
     # Death rate of infected hepatocytes delta (log-normal).
     lkdeath_infected <- log(0.070); label("Death rate of infected hepatocytes delta, HBeAg negative (1/day)") # Table 2: delta (HBeAg-negative) = 0.070 /day
-    e_hbeag_pos_lkdeath_infected <- log(0.025 / 0.070); label("HBeAg-positive shift in log delta (unitless)") # Table 2: delta (HBeAg-positive) = 0.025 /day
+    cov_hbeag_pos_lkdeath_infected <- log(0.025 / 0.070); label("HBeAg-positive shift in log delta (unitless)") # Table 2: delta (HBeAg-positive) = 0.025 /day
 
     lpi_rt <- log(204.6); label("Reverse transcription rate of pgRNA to rcDNA pi (1/day)") # Table 2: pi = 204.6 /day
     lrho_sec <- log(2.48); label("Secretion rate of encapsidated pgRNA and rcDNA rho (1/day)") # Table 2: rho = 2.48 /day, no random effect
@@ -141,9 +141,9 @@ Iyaniwura_2025_vebicorvir <- function() {
     # Individual parameters
     lambda <- exp(llambda_target)
     dT <- exp(lkdeath_target)
-    beta <- exp(lbeta_inf + e_hbeag_pos_lbeta_inf * HBEAG_POS + etalbeta_inf)
-    alpha <- exp(lalpha_pgrna + e_hbeag_pos_lalpha_pgrna * HBEAG_POS + etalalpha_pgrna)
-    delta <- exp(lkdeath_infected + e_hbeag_pos_lkdeath_infected * HBEAG_POS + etalkdeath_infected)
+    beta <- exp(lbeta_inf + cov_hbeag_pos_lbeta_inf * HBEAG_POS + etalbeta_inf)
+    alpha <- exp(lalpha_pgrna + cov_hbeag_pos_lalpha_pgrna * HBEAG_POS + etalalpha_pgrna)
+    delta <- exp(lkdeath_infected + cov_hbeag_pos_lkdeath_infected * HBEAG_POS + etalkdeath_infected)
     pi_rt <- exp(lpi_rt + etalpi_rt)
     rho <- exp(lrho_sec)
     c_virus <- exp(lc_virus)

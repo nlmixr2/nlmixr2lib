@@ -220,17 +220,17 @@ Chu_2024_paromomycin <- function() {
     label("Maximal paromomycin accumulation capacity in renal tubules Bmax in PKDL (mg)") # Table 4 'Maximal drug accumulation in renal tubules (Bmax)': 85 mg (95% CI 50-134)
 
     # Allometric exponents (Table 4 footnote b)
-    e_wt_q <- fixed(0.75)
+    cov_wt_q <- fixed(0.75)
     label("Allometric body weight exponent on Q/F (unitless)") # Table 4 footnote b: power exponent of 0.75 for clearance, ref 25 kg
-    e_wt_vc_vp <- fixed(1)
+    cov_wt_vc_vp <- fixed(1)
     label("Allometric body weight exponent shared by Vc/F and Vp/F (unitless)") # Table 4 footnote b: power exponent of 1 for volume of distribution, ref 25 kg
 
     # Disease-specific eGFR adjustment and tubular capacity scaling (Table 4, Eq. 2)
-    e_crcl_cl <- fixed(1)
+    cov_crcl_cl <- fixed(1)
     label("Adjustment factor relating creatinine-based eGFR to renal clearance in PKDL (unitless)") # Table 4 'Factor adjusting creatinine-based eGFR to renal clearance, In PKDL': 1 (fixed); Eq. 2 theta_PKDL
-    e_dis_visceral_leishmaniasis_cl <- 1.44
+    cov_dis_visceral_leishmaniasis_cl <- 1.44
     label("Adjustment factor relating creatinine-based eGFR to renal clearance in VL relative to PKDL (unitless)") # Table 4 'Factor adjusting creatinine-based eGFR to renal clearance, In VL': 1.44 (95% CI 1.23-1.71); Eq. 2 theta_VL
-    e_dis_visceral_leishmaniasis_bmax <- 0.55
+    cov_dis_visceral_leishmaniasis_bmax <- 0.55
     label("Fold difference in tubular reabsorption capacity Bmax in VL relative to PKDL (unitless)") # Table 4 'Fold difference in Bmax (VL relative to PKDL)': 0.55 (95% CI 0.41-0.74)
 
     # Inter-individual variability and between-occasion variability (Table 4)
@@ -252,17 +252,17 @@ Chu_2024_paromomycin <- function() {
     oc1 <- (OCC == 1)
     oc2 <- (OCC == 2)
     iov_egfr <- oc1 * etaiov_e_crcl_cl_1 + oc2 * etaiov_e_crcl_cl_2
-    egfr_adj <- CRCL * (BSA / 1.73) * 0.06 * e_crcl_cl *
-      (e_dis_visceral_leishmaniasis_cl^DIS_VISCERAL_LEISHMANIASIS) *
+    egfr_adj <- CRCL * (BSA / 1.73) * 0.06 * cov_crcl_cl *
+      (cov_dis_visceral_leishmaniasis_cl^DIS_VISCERAL_LEISHMANIASIS) *
       exp(iov_egfr)
 
     # 2. Individual PK and tubular reabsorption parameters -- Table 4
     ka <- exp(lka)
-    vc <- exp(lvc + etalvc) * (WT / 25)^e_wt_vc_vp
-    q <- exp(lq) * (WT / 25)^e_wt_q
-    vp <- exp(lvp) * (WT / 25)^e_wt_vc_vp
+    vc <- exp(lvc + etalvc) * (WT / 25)^cov_wt_vc_vp
+    q <- exp(lq) * (WT / 25)^cov_wt_q
+    vp <- exp(lvp) * (WT / 25)^cov_wt_vc_vp
     kout <- exp(lkout)
-    bmax <- exp(lbmax) * (e_dis_visceral_leishmaniasis_bmax^DIS_VISCERAL_LEISHMANIASIS)
+    bmax <- exp(lbmax) * (cov_dis_visceral_leishmaniasis_bmax^DIS_VISCERAL_LEISHMANIASIS)
 
     # 3. Renal clearance split and intercompartmental micro-constants -- Eqs. 3-4, Fig. 1
     clr <- (fu * egfr_adj) * (1 - freab)

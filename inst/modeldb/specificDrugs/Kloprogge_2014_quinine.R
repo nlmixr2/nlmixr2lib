@@ -74,8 +74,8 @@ Kloprogge_2014_quinine <- function() {
         "Admission body temperature, time-fixed per subject. Kloprogge",
         "2014 cohort median 37.2 degC (Table 1, range 36.0-38.9 degC).",
         "Applied as an exponential effect on elimination clearance:",
-        "CL_indiv = TVCL * exp(e_bodytemp_cl * (BODYTEMP - 37.2)) with",
-        "e_bodytemp_cl = -0.243 per degC, centered at the cohort median.",
+        "CL_indiv = TVCL * exp(cov_bodytemp_cl * (BODYTEMP - 37.2)) with",
+        "cov_bodytemp_cl = -0.243 per degC, centered at the cohort median.",
         "Higher admission temperature is associated with lower apparent",
         "elimination clearance, reflecting acute-phase reductions in",
         "CYP3A4 metabolic activity (Discussion). The effect was retained",
@@ -101,9 +101,9 @@ Kloprogge_2014_quinine <- function() {
         "parasites/uL (Table 1). Applied as a linear effect on relative",
         "bioavailability with the log10 transform applied inside the",
         "model:",
-        "F_indiv = (1 + e_para_f * log10(max(PARA, 1))) *",
+        "F_indiv = (1 + cov_para_f * log10(max(PARA, 1))) *",
         "exp(lfdepot + etalfdepot)",
-        "with e_para_f = +0.389 per log10 parasitaemia (38.9% increase",
+        "with cov_para_f = +0.389 per log10 parasitaemia (38.9% increase",
         "per log10 parasites/uL). The max(PARA, 1) gate enforces the",
         "paper's wording that the covariate effect applies only during",
         "the acute phase when parasitaemia is above detection: values of",
@@ -192,15 +192,15 @@ Kloprogge_2014_quinine <- function() {
     # better fit of the model compared with a coefficient of 3/4 ...
     # in good agreement with the observed physiology since clearance
     # does not normally scale linearly with body weight").
-    e_wt_cl  <- fixed(2/3) ; label("Allometric exponent on CL/F and Q/F (unitless)")    # Kloprogge 2014 Methods + Results paragraph 2
-    e_wt_vc  <- fixed(1)   ; label("Allometric exponent on Vc/F and Vp/F (unitless)")   # Kloprogge 2014 Methods + Results paragraph 2
+    cov_wt_cl  <- fixed(2/3) ; label("Allometric exponent on CL/F and Q/F (unitless)")    # Kloprogge 2014 Methods + Results paragraph 2
+    cov_wt_vc  <- fixed(1)   ; label("Allometric exponent on Vc/F and Vp/F (unitless)")   # Kloprogge 2014 Methods + Results paragraph 2
 
     # Covariate effects.
     # Body temperature is encoded as an exponential effect on CL/F,
     # centered at the cohort median 37.2 degC (Table 1). The Kloprogge
     # 2014 form gives a 51.8% lower CL/F at 39 degC vs 36 degC
     # (exp(-0.243 * 3) = 0.482).
-    e_bodytemp_cl <- -0.243 ; label("Exponential effect of admission body temperature on CL/F; centered at 37.2 degC (1/degC)") # Kloprogge 2014 Table 2: Temperature on CL/F = -0.243 (RSE 21.1%; 95% CI -0.427 to -0.180)
+    cov_bodytemp_cl <- -0.243 ; label("Exponential effect of admission body temperature on CL/F; centered at 37.2 degC (1/degC)") # Kloprogge 2014 Table 2: Temperature on CL/F = -0.243 (RSE 21.1%; 95% CI -0.427 to -0.180)
     # Parasitaemia is encoded as a linear effect on F with log10
     # transform applied inside model(). 38.9% increase per log10
     # parasites/uL. Reference parasitaemia is log10(PARA) = 0,
@@ -208,7 +208,7 @@ Kloprogge_2014_quinine <- function() {
     # PARA values are gated to PARA = 1 to collapse the effect to
     # F = F_typ (Discussion: "effect only during the acute phase when
     # parasitaemia was above the limit of detection").
-    e_para_f      <-  0.389 ; label("Linear effect of parasitaemia on F; 1/(log10 parasites/uL) (unitless)")    # Kloprogge 2014 Table 2: Parasitaemia (log10) on F = 38.9 (RSE 9.33%; 95% CI 32.4-47.2)
+    cov_para_f      <-  0.389 ; label("Linear effect of parasitaemia on F; 1/(log10 parasites/uL) (unitless)")    # Kloprogge 2014 Table 2: Parasitaemia (log10) on F = 38.9 (RSE 9.33%; 95% CI 32.4-47.2)
 
     # Inter-individual variability. Kloprogge 2014 Table 2 reports CV%
     # (footnote: 100 * sqrt(exp(omega^2) - 1)). The internal log-normal
@@ -239,10 +239,10 @@ Kloprogge_2014_quinine <- function() {
     # Individual structural parameters with allometric WT scaling and
     # the body-temperature exponential effect on CL/F.
     ka  <- exp(lka + etalka)
-    cl  <- exp(lcl + etalcl) * (WT / 56)^e_wt_cl * exp(e_bodytemp_cl * (BODYTEMP - 37.2))
-    vc  <- exp(lvc)          * (WT / 56)^e_wt_vc
-    q   <- exp(lq)           * (WT / 56)^e_wt_cl
-    vp  <- exp(lvp + etalvp) * (WT / 56)^e_wt_vc
+    cl  <- exp(lcl + etalcl) * (WT / 56)^cov_wt_cl * exp(cov_bodytemp_cl * (BODYTEMP - 37.2))
+    vc  <- exp(lvc)          * (WT / 56)^cov_wt_vc
+    q   <- exp(lq)           * (WT / 56)^cov_wt_cl
+    vp  <- exp(lvp + etalvp) * (WT / 56)^cov_wt_vc
 
     # Two-compartment disposition micro-constants.
     kel <- cl / vc
@@ -259,7 +259,7 @@ Kloprogge_2014_quinine <- function() {
     # linear parasitaemia covariate is applied to F via the log10
     # transform inside the model; max(PARA, 1) gates PARA values below
     # detection (effectively zero) to no covariate effect (F = F_typ).
-    f(depot) <- (1 + e_para_f * log10(max(PARA, 1))) * exp(lfdepot + etalfdepot)
+    f(depot) <- (1 + cov_para_f * log10(max(PARA, 1))) * exp(lfdepot + etalfdepot)
 
     # Quinine plasma concentration in mg/L (== ug/mL). Dose units are
     # quinine-base mg, Vc is L, so central/vc has units mg/L. Confirm

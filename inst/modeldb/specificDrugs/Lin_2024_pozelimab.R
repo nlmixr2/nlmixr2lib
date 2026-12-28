@@ -29,7 +29,7 @@ Lin_2024_pozelimab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (non-PNH: healthy volunteer or CHAPLE disease patient)",
-      notes = "Additive-fractional effect on Vc: Vc = Vc_TV * (1 + e_pnh_vc * DIS_PNH); PNH patients have a 34.07% larger Vc than non-PNH subjects. The supplement's Supplemental Text 1 specifies only the structural ODEs and not the categorical-covariate equation form; the additive-fractional form is assumed because Table 2's 95% CI for the estimate (0.156-0.5254) is bracketed cleanly above zero and the alternative power form theta^DIS_PNH (= 0.3407) implies an implausible 66% reduction in Vc.",
+      notes = "Additive-fractional effect on Vc: Vc = Vc_TV * (1 + cov_pnh_vc * DIS_PNH); PNH patients have a 34.07% larger Vc than non-PNH subjects. The supplement's Supplemental Text 1 specifies only the structural ODEs and not the categorical-covariate equation form; the additive-fractional form is assumed because Table 2's 95% CI for the estimate (0.156-0.5254) is bracketed cleanly above zero and the alternative power form theta^DIS_PNH (= 0.3407) implies an implausible 66% reduction in Vc.",
       source_name = "PNH (disease state, PNH versus healthy volunteer)"
     )
   )
@@ -80,12 +80,12 @@ Lin_2024_pozelimab <- function() {
     # ---------------------------------------------------------------------------
     # Covariate effects (Lin 2024 Table 2)
     # ---------------------------------------------------------------------------
-    # Body weight on CL: power form CL = CL_TV * (WT/70)^e_wt_cl
-    # Body weight on Vc and Vp (single shared exponent): Vc = Vc_TV * (WT/70)^e_wt_vc_vp
-    # PNH on Vc: additive-fractional, Vc = Vc_TV * (1 + e_pnh_vc * DIS_PNH)
-    e_wt_cl    <- 0.9989; label("Power exponent of body weight on CL; reference 70 kg (unitless)")  # Lin 2024 Table 2 ("Weight on CL")
-    e_wt_vc_vp <- 0.7560; label("Shared power exponent of body weight on Vc and Vp; reference 70 kg (unitless)")  # Lin 2024 Table 2 ("Weight on Vc and Vp")
-    e_pnh_vc   <- 0.3407; label("Additive-fractional effect of PNH disease state on Vc (unitless)")  # Lin 2024 Table 2 ("Patients with PNH on Vc")
+    # Body weight on CL: power form CL = CL_TV * (WT/70)^cov_wt_cl
+    # Body weight on Vc and Vp (single shared exponent): Vc = Vc_TV * (WT/70)^cov_wt_vc_vp
+    # PNH on Vc: additive-fractional, Vc = Vc_TV * (1 + cov_pnh_vc * DIS_PNH)
+    cov_wt_cl    <- 0.9989; label("Power exponent of body weight on CL; reference 70 kg (unitless)")  # Lin 2024 Table 2 ("Weight on CL")
+    cov_wt_vc_vp <- 0.7560; label("Shared power exponent of body weight on Vc and Vp; reference 70 kg (unitless)")  # Lin 2024 Table 2 ("Weight on Vc and Vp")
+    cov_pnh_vc   <- 0.3407; label("Additive-fractional effect of PNH disease state on Vc (unitless)")  # Lin 2024 Table 2 ("Patients with PNH on Vc")
 
     # ---------------------------------------------------------------------------
     # Inter-individual variability (Lin 2024 Table 2; %CV)
@@ -131,9 +131,9 @@ Lin_2024_pozelimab <- function() {
     # ---------------------------------------------------------------------------
     # Individual PK parameters with covariates
     # ---------------------------------------------------------------------------
-    cl <- exp(lcl + etalcl) * (WT/WT_ref)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT/WT_ref)^e_wt_vc_vp * (1 + e_pnh_vc * DIS_PNH)
-    vp <- exp(lvp + etalvp) * (WT/WT_ref)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT/WT_ref)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT/WT_ref)^cov_wt_vc_vp * (1 + cov_pnh_vc * DIS_PNH)
+    vp <- exp(lvp + etalvp) * (WT/WT_ref)^cov_wt_vc_vp
     q  <- exp(lq)
     ka <- exp(lka)
 

@@ -155,27 +155,27 @@ Mascarenhas_2015_pentadecanoic_triheptadecanoic <- function() {
     # -----------------------------------------------------------------
     # Allometric exponents. Paper-fixed, no uncertainty reported.
     # -----------------------------------------------------------------
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F for both analytes (unitless)") # Results, Population Pharmacokinetic Analysis: allometric model, exponent 0.75 on CL/F, reference weight 70 kg
-    e_wt_vc <- fixed(1.0);  label("Allometric exponent on V/F for both analytes (unitless)")  # Results, Population Pharmacokinetic Analysis: allometric model, exponent 1.0 on V/F, reference weight 70 kg
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F for both analytes (unitless)") # Results, Population Pharmacokinetic Analysis: allometric model, exponent 0.75 on CL/F, reference weight 70 kg
+    cov_wt_vc <- fixed(1.0);  label("Allometric exponent on V/F for both analytes (unitless)")  # Results, Population Pharmacokinetic Analysis: allometric model, exponent 1.0 on V/F, reference weight 70 kg
 
     # -----------------------------------------------------------------
     # Relative bioavailability. Healthy subjects are the reference
     # (F = 1 for both analytes, fixed by construction, not estimated).
     # The CF branches below are relative to that reference.
     # -----------------------------------------------------------------
-    e_cf_fdepot           <- 1.07;   label("Relative bioavailability of pentadecanoic acid in CF without enzymes; fraction of healthy (fraction)")   # Table 2 PA F_CF = 1.07 (RSE 26.0%, 95%CI 0.827-1.42) = theta7
-    e_cf_enz_fdepot       <- 0.877;  label("Relative bioavailability of pentadecanoic acid in CF with enzymes taken WITH the MBT; fraction of healthy (fraction)") # Table 2 PA F_CF,ENZ = 0.877 (RSE 30.0%, 95%CI 0.720-1.09) = theta8
-    e_cf_fdepot_hepta     <- 0.0292; label("Relative bioavailability of heptadecanoic acid in CF without enzymes; fraction of healthy (fraction)")    # Table 2 HA F_CF = 0.0292 (RSE 67.8%, 95%CI 0.0192-0.0459) = theta15
-    e_cf_enz_fdepot_hepta <- 0.606;  label("Relative bioavailability of heptadecanoic acid in CF with enzymes taken WITH the MBT; fraction of healthy (fraction)") # Table 2 HA F_CF,ENZ = 0.606 (RSE 26.9%, 95%CI 0.482-0.823) = theta16
+    cov_cf_fdepot           <- 1.07;   label("Relative bioavailability of pentadecanoic acid in CF without enzymes; fraction of healthy (fraction)")   # Table 2 PA F_CF = 1.07 (RSE 26.0%, 95%CI 0.827-1.42) = theta7
+    cov_cf_enz_fdepot       <- 0.877;  label("Relative bioavailability of pentadecanoic acid in CF with enzymes taken WITH the MBT; fraction of healthy (fraction)") # Table 2 PA F_CF,ENZ = 0.877 (RSE 30.0%, 95%CI 0.720-1.09) = theta8
+    cov_cf_fdepot_hepta     <- 0.0292; label("Relative bioavailability of heptadecanoic acid in CF without enzymes; fraction of healthy (fraction)")    # Table 2 HA F_CF = 0.0292 (RSE 67.8%, 95%CI 0.0192-0.0459) = theta15
+    cov_cf_enz_fdepot_hepta <- 0.606;  label("Relative bioavailability of heptadecanoic acid in CF with enzymes taken WITH the MBT; fraction of healthy (fraction)") # Table 2 HA F_CF,ENZ = 0.606 (RSE 26.9%, 95%CI 0.482-0.823) = theta16
 
     # Enzyme-timing effects on heptadecanoic acid bioavailability, as
     # multiplicative factors relative to enzymes taken WITH the MBT.
     # No corresponding PA terms: the PA column of the equation block
     # carries no timing effect (Discussion: "PA was absorbed similarly
     # to healthy subjects regardless of timing of enzymes").
-    e_pre30_fdepot_hepta  <- 0.911; label("Heptadecanoic acid bioavailability factor, enzymes 30 min BEFORE the MBT; relative to enzymes with the MBT (unitless)") # Table 2 HA F_T1 = 0.911 (RSE 21.0%, 95%CI 0.710-1.12) = theta17
-    e_post30_fdepot_hepta <- 0.829; label("Heptadecanoic acid bioavailability factor, enzymes 30 min AFTER the MBT; relative to enzymes with the MBT (unitless)")  # Table 2 HA F_T2 = 0.829 (RSE 25.0%, 95%CI 0.664-0.979) = theta18
-    e_post60_fdepot_hepta <- 0.78;  label("Heptadecanoic acid bioavailability factor, enzymes 60 min AFTER the MBT; relative to enzymes with the MBT (unitless)")  # Table 2 HA F_T3 = 0.78 (RSE 26.7%, 95%CI 0.491-1.13) = theta19
+    cov_pre30_fdepot_hepta  <- 0.911; label("Heptadecanoic acid bioavailability factor, enzymes 30 min BEFORE the MBT; relative to enzymes with the MBT (unitless)") # Table 2 HA F_T1 = 0.911 (RSE 21.0%, 95%CI 0.710-1.12) = theta17
+    cov_post30_fdepot_hepta <- 0.829; label("Heptadecanoic acid bioavailability factor, enzymes 30 min AFTER the MBT; relative to enzymes with the MBT (unitless)")  # Table 2 HA F_T2 = 0.829 (RSE 25.0%, 95%CI 0.664-0.979) = theta18
+    cov_post60_fdepot_hepta <- 0.78;  label("Heptadecanoic acid bioavailability factor, enzymes 60 min AFTER the MBT; relative to enzymes with the MBT (unitless)")  # Table 2 HA F_T3 = 0.78 (RSE 26.7%, 95%CI 0.491-1.13) = theta19
 
     # -----------------------------------------------------------------
     # Random-effect sharing factors. Mascarenhas 2015 Results: "PA and
@@ -301,15 +301,15 @@ Mascarenhas_2015_pentadecanoic_triheptadecanoic <- function() {
     # ---------------------------------------------------------------
     wt70 <- WT / 70
 
-    cl    <- exp(lcl + etalcl) * wt70^e_wt_cl
-    vc    <- exp(lvc + etalvc) * wt70^e_wt_vc
+    cl    <- exp(lcl + etalcl) * wt70^cov_wt_cl
+    vc    <- exp(lvc + etalvc) * wt70^cov_wt_vc
     rbase <- exp(lrbase + etalrbase)
     mtt   <- exp(lmtt + iov_mtt)
     ka    <- exp(lka)
     ntr    <- exp(lntr)
 
-    cl_hepta    <- exp(lcl_hepta + etalcl * cl_hepta_eta_scale) * wt70^e_wt_cl
-    vc_hepta    <- exp(lvc_hepta + etalvc * vc_hepta_eta_scale) * wt70^e_wt_vc
+    cl_hepta    <- exp(lcl_hepta + etalcl * cl_hepta_eta_scale) * wt70^cov_wt_cl
+    vc_hepta    <- exp(lvc_hepta + etalvc * vc_hepta_eta_scale) * wt70^cov_wt_vc
     rbase_hepta <- exp(lrbase_hepta + etalrbase * rbase_hepta_eta_scale)
     mtt_hepta   <- exp(lmtt_hepta + iov_mtt_hepta)
     ka_hepta    <- exp(lka_hepta)
@@ -334,15 +334,15 @@ Mascarenhas_2015_pentadecanoic_triheptadecanoic <- function() {
     #    zero) contributes a factor of exactly 1.
     # ---------------------------------------------------------------
     fdepot <- (1 - DIS_CF) +
-      DIS_CF * ((1 - CONMED_PANCRELIPASE) * e_cf_fdepot +
-                CONMED_PANCRELIPASE * e_cf_enz_fdepot * exp(iov_fdepot))
+      DIS_CF * ((1 - CONMED_PANCRELIPASE) * cov_cf_fdepot +
+                CONMED_PANCRELIPASE * cov_cf_enz_fdepot * exp(iov_fdepot))
 
     fdepot_hepta <- (1 - DIS_CF) +
-      DIS_CF * ((1 - CONMED_PANCRELIPASE) * e_cf_fdepot_hepta +
-                CONMED_PANCRELIPASE * e_cf_enz_fdepot_hepta *
-                  e_pre30_fdepot_hepta^CONMED_PANCRELIPASE_PRE30 *
-                  e_post30_fdepot_hepta^CONMED_PANCRELIPASE_POST30 *
-                  e_post60_fdepot_hepta^CONMED_PANCRELIPASE_POST60 *
+      DIS_CF * ((1 - CONMED_PANCRELIPASE) * cov_cf_fdepot_hepta +
+                CONMED_PANCRELIPASE * cov_cf_enz_fdepot_hepta *
+                  cov_pre30_fdepot_hepta^CONMED_PANCRELIPASE_PRE30 *
+                  cov_post30_fdepot_hepta^CONMED_PANCRELIPASE_POST30 *
+                  cov_post60_fdepot_hepta^CONMED_PANCRELIPASE_POST60 *
                   exp(iov_fdepot_hepta))
 
     # ---------------------------------------------------------------

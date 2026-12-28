@@ -111,29 +111,29 @@ tibble::tribble(
   "Paromomycin", "Vc/F (lvc)", "6.92 L at 25 kg (6.55-7.3)", "Table 4 'Volume of central compartment (Vc/F)', footnote b",
   "Paromomycin", "Q/F (lq)", "0.12 L/h at 25 kg (0.10-0.15)", "Table 4 'Intercompartmental clearance (Q/F)', footnote b",
   "Paromomycin", "Vp/F (lvp)", "20.2 L at 25 kg (7.6-38.7)", "Table 4 'Volume of peripheral compartment (Vp/F)', footnote b",
-  "Paromomycin", "WT allometry (e_wt_q, e_wt_vc_vp)", "0.75 (Q/F), 1 (Vc/F, Vp/F), ref 25 kg (fixed)", "Table 4 footnote b",
+  "Paromomycin", "WT allometry (cov_wt_q, cov_wt_vc_vp)", "0.75 (Q/F), 1 (Vc/F, Vp/F), ref 25 kg (fixed)", "Table 4 footnote b",
   "Paromomycin", "fu", "0.67 (fixed)", "Methods p. e1376 (below Eq. 3, citing ref 11)",
   "Paromomycin", "FR (freab)", "0.30 (0.20-0.39)", "Table 4 'Fraction tubular reabsorption (FR)'; Eqs. 3-4",
   "Paromomycin", "kout (lkout)", "0.009 1/h (0.005-0.015)", "Table 4 'kout' (printed 'L/h' typo for 1/h); Eq. 5",
   "Paromomycin", "Bmax in PKDL (lbmax)", "85 mg (50-134)", "Table 4 'Maximal drug accumulation in renal tubules (Bmax)'",
-  "Paromomycin", "VL fold difference on Bmax (e_dis_visceral_leishmaniasis_bmax)", "0.55 (0.41-0.74)", "Table 4 'Fold difference in Bmax (VL relative to PKDL)'",
-  "Paromomycin", "eGFR adjustment in PKDL (e_crcl_cl)", "1 (fixed)", "Table 4 'Factor adjusting creatinine-based eGFR... In PKDL'; Eq. 2",
-  "Paromomycin", "eGFR adjustment in VL (e_dis_visceral_leishmaniasis_cl)", "1.44 (1.23-1.71)", "Table 4 'Factor adjusting creatinine-based eGFR... In VL'; Eq. 2",
+  "Paromomycin", "VL fold difference on Bmax (cov_dis_visceral_leishmaniasis_bmax)", "0.55 (0.41-0.74)", "Table 4 'Fold difference in Bmax (VL relative to PKDL)'",
+  "Paromomycin", "eGFR adjustment in PKDL (cov_crcl_cl)", "1 (fixed)", "Table 4 'Factor adjusting creatinine-based eGFR... In PKDL'; Eq. 2",
+  "Paromomycin", "eGFR adjustment in VL (cov_dis_visceral_leishmaniasis_cl)", "1.44 (1.23-1.71)", "Table 4 'Factor adjusting creatinine-based eGFR... In VL'; Eq. 2",
   "Paromomycin", "BSV on Vc/F (etalvc)", "11% CV (6-15) -> omega^2 = 0.012027", "Table 4 'Between-subject variability in Vc/F'; Methods",
   "Paromomycin", "BOV on adjusted eGFR (etaiov_e_crcl_cl_1/2)", "40% CV (35-49) -> omega^2 = 0.148420", "Table 4 'Between occasion variability in adjusted eGFR'; Supplement S1",
   "Paromomycin", "Proportional residual error (propSd)", "17% CV (15-19) -> 0.17", "Table 4 'Residual proportional error'",
   "Paromomycin", "Equations: eGFRadjusted, CLR, CLreabsorption, dA_tubular/dt", "n/a", "Methods Eqs. 2-5 and Figure 1",
   "Miltefosine", "ka in PKDL (lka)", "5.43 1/day (4.54-6.26)", "Table 5 'ka PKDL' (printed 'L/day' typo); Results p. e1379 '5.43 day^-1'",
-  "Miltefosine", "ka in VL (e_dis_visceral_leishmaniasis_ka)", "log(0.99 / 5.43); ka VL = 0.99 1/day (0.84-1.17)", "Table 5 'ka VL' (printed 'L/day' typo); Results p. e1379 '0.99 day^-1'",
+  "Miltefosine", "ka in VL (cov_dis_visceral_leishmaniasis_ka)", "log(0.99 / 5.43); ka VL = 0.99 1/day (0.84-1.17)", "Table 5 'ka VL' (printed 'L/day' typo); Results p. e1379 '0.99 day^-1'",
   "Miltefosine", "CL/F (lcl)", "1.53 L/day at FFM 25 kg (1.40-1.66)", "Table 5 'Clearance (CL/F)', footnote a",
   "Miltefosine", "V2/F (lvc)", "13.8 L at FFM 25 kg (12.66-14.89)", "Table 5 'Volume of central compartment (V2/F)', footnote a",
   "Miltefosine", "Q/F (lq)", "0.039 L/day (0.032-0.049), unscaled", "Table 5 'Intercompartmental clearance (Q/F)'",
   "Miltefosine", "V3/F (lvp)", "2.01 L at FFM 25 kg (1.69-2.54)", "Table 5 'Volume of peripheral compartment (V3/F)', footnote a",
-  "Miltefosine", "FFM allometry (e_ffm_cl, e_ffm_vc_vp)", "0.75 (CL/F), 1 (V2/F, V3/F), ref 25 kg (fixed)", "Table 5 footnote a; Supplement S2",
+  "Miltefosine", "FFM allometry (cov_ffm_cl, cov_ffm_vc_vp)", "0.75 (CL/F), 1 (V2/F, V3/F), ref 25 kg (fixed)", "Table 5 footnote a; Supplement S2",
   "Miltefosine", "Reference F after week 1 (lfdepot)", "100% (fixed)", "Table 5 'F after a week of treatment'",
   "Miltefosine", "Week-1 F reduction COVF,W1 (lfred_mult)", "PKDL 0% (fixed); VL 69% (62-76) -> log(1 - 0.69)", "Table 5 'COVF,W1'; Supplement S4 Eq. 3",
-  "Miltefosine", "LAmB week-1 interaction COVF,LAmB (e_conmed_amphotericinb_fdepot)", "-0.086 (8.6% reduction, 2-15)", "Table 5 'Coadministration of LAmB'; Supplement S4 Eq. 3",
-  "Miltefosine", "Cumulative-dose exponent COVF,CD (e_dose_mf_cum_mgkg_fdepot)", "-0.13 (-0.16 to -0.11)", "Table 5 'COVF,CD'; Supplement S4 Eq. 4",
+  "Miltefosine", "LAmB week-1 interaction COVF,LAmB (cov_conmed_amphotericinb_fdepot)", "-0.086 (8.6% reduction, 2-15)", "Table 5 'Coadministration of LAmB'; Supplement S4 Eq. 3",
+  "Miltefosine", "Cumulative-dose exponent COVF,CD (cov_dose_mf_cum_mgkg_fdepot)", "-0.13 (-0.16 to -0.11)", "Table 5 'COVF,CD'; Supplement S4 Eq. 4",
   "Miltefosine", "BSV on CL/F (etalcl)", "20% CV (17-22) -> omega^2 = 0.039221", "Table 5 'Between-subject variability (IIV) CL/F'",
   "Miltefosine", "BSV on V2/F (shared ETA)", "13% CV; sqrt(0.45) * etalcl -> 13.3% CV", "Table 5 'V2/F' and footnote b; Supplement S4",
   "Miltefosine", "BSV on COVF,W1 in VL (etalfred_mult)", "71% CV (61-83) -> omega^2 = 0.408195", "Table 5 'COVF,W1 in VL patients'",
@@ -933,7 +933,7 @@ stopifnot(all(!is.na(mf_pct)), max(abs(mf_pct)) < 25)
   V2/F, and a scaling factor of 0.45 was estimated," while Supplement S4 states
   that the same ETA distribution was assumed with 100% correlation and a scaling
   factor of 0.45. The maintainers implemented variance scaling
-  `vc <- exp(lvc + sqrt(0.45) * etalcl) * (FFM / 25)^e_ffm_vc_vp`, which yields
+  `vc <- exp(lvc + sqrt(0.45) * etalcl) * (FFM / 25)^cov_ffm_vc_vp`, which yields
   `sqrt(exp(0.45 * log(1 + 0.20^2)) - 1) = 13.3% CV` and matches Table 5's
   printed 13% CV. The alternative linear-ETA-multiplier reading
   (`exp(lvc + 0.45 * etalcl)`) would yield 9.0% CV; this ambiguity is flagged

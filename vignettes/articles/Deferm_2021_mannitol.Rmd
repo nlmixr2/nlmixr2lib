@@ -68,13 +68,13 @@ str(mod_meta$population)
 | Structure: one compartment, first-order elimination | -- | Results 'PK Model Building' |
 | `lcl` | log(0.441) L/h | Table 3, final model CL |
 | `lvc` | log(1.400) L | Table 3, final model V |
-| `e_wt_birth_cl` | 0.75 (fixed) | Table 3 'Birthweight on CL'; footnote a |
-| `e_wt_birth_vc` | 1 (fixed) | Table 3 'Birthweight on V'; footnote b |
+| `cov_wt_birth_cl` | 0.75 (fixed) | Table 3 'Birthweight on CL'; footnote a |
+| `cov_wt_birth_vc` | 1 (fixed) | Table 3 'Birthweight on V'; footnote b |
 | Birth-weight reference | 3.4 kg | Table 3 legend ('median birth weight in this cohort was 3.4 kg') |
 | `tmat50` | 47.7 weeks (fixed) | Table 3 'Maturation half time'; footnote c (Rhodin 2009) |
 | `hill_mat` | 3.4 (fixed) | Table 3 'Hill coefficient'; footnote c |
 | Maturation form `GA^hill / (TM50^hill + GA^hill)` | -- | Equation 3; Table 3 footnote a |
-| `e_therapeutic_hypothermia_cl` | 0.399 | Table 3 'Asphyxia treated with hypothermia' |
+| `cov_therapeutic_hypothermia_cl` | 0.399 | Table 3 'Asphyxia treated with hypothermia' |
 | TH coding `CL_noTH (1 - TH) + CL_TH TH` | -- | Equation 1 |
 | `etalcl` | log(1 + 1.37^2) = 1.057 | Table 3, IIV CL 137 CV% |
 | `etalvc` | log(1 + 0.419^2) = 0.162 | Table 3, IIV V 41.9 CV% |
@@ -93,12 +93,12 @@ from the packaged parameters in closed form.
 th <- rxode2::rxode(mod)$theta
 cl_typ <- function(ga, bw, th_ind) {
   fmat <- ga^th[["hill_mat"]] / (th[["tmat50"]]^th[["hill_mat"]] + ga^th[["hill_mat"]])
-  exp(th[["lcl"]]) * (bw / 3.4)^th[["e_wt_birth_cl"]] * fmat *
-    th[["e_therapeutic_hypothermia_cl"]]^th_ind
+  exp(th[["lcl"]]) * (bw / 3.4)^th[["cov_wt_birth_cl"]] * fmat *
+    th[["cov_therapeutic_hypothermia_cl"]]^th_ind
 }
 cl_ref <- cl_typ(39.5, 3.25, 0)
 cl_ref_th <- cl_typ(39.5, 3.25, 1)
-v_ref <- exp(th[["lvc"]]) * (3.25 / 3.4)^th[["e_wt_birth_vc"]]
+v_ref <- exp(th[["lvc"]]) * (3.25 / 3.4)^th[["cov_wt_birth_vc"]]
 typ_tab <- data.frame(
   Quantity = c(
     "CL, 39.5 wk, 3.25 kg, not cooled (L/h)",
@@ -219,7 +219,7 @@ cf <- sim_typ |>
   left_join(cohort |> select(id, GA, WT_BIRTH), by = "id") |>
   mutate(
     cl_i = cl_typ(GA, WT_BIRTH, 0),
-    v_i = exp(th[["lvc"]]) * (WT_BIRTH / 3.4)^th[["e_wt_birth_vc"]],
+    v_i = exp(th[["lvc"]]) * (WT_BIRTH / 3.4)^th[["cov_wt_birth_vc"]],
     k_i = cl_i / v_i,
     r0 = 20 * WT_BIRTH / infusion_h,
     c_cf = ifelse(

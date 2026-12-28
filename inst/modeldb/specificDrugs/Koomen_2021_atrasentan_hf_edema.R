@@ -110,12 +110,12 @@ Koomen_2021_atrasentan_hf_edema <- function() {
     sd_log_time <- 1.89; label("Scale sigma of the log-normal event-time distribution, the SD of log time (unitless)") # Table 2 Baseline hazard = 1.89 (RSE 4.64%); control stream BASE = THETA(1)
     lt_median <- log(3880); label("Median event time of the log-normal distribution without atrasentan (day)") # Table 2 Shape parameter = 3.88 (RSE 27.10%); control stream ALPHA = THETA(2)*1000
     lauc50 <- log(174.00); label("Atrasentan AUC giving half the maximal shortening of the median time (ng*h/mL)") # Table 2 AUC50 = 174.00 ng.h/mL (RSE 50.62%)
-    e_b_type_natriuretic_peptide_haz <- 0.10; label("Coefficient of B-type natriuretic peptide / 51 pg/mL in the log hazard (unitless)") # Table 2 BNP = 0.10 (RSE 22.65%)
-    e_crcl_haz <- -0.44; label("Coefficient of eGFR / 40 mL/min/1.73 m^2 in the log hazard (unitless)") # Table 2 eGFR = -0.44 (RSE 29.60%)
-    e_race_asian_haz <- -0.54; label("Additive effect of Asian race on the log hazard (unitless)") # Table 2 Asians = -0.54 (RSE 19.98%)
-    e_race_hispanic_haz <- -0.39; label("Additive effect of Hispanic or Latino ethnicity on the log hazard (unitless)") # Table 2 Ethnicity (Hispanic / Latino) = -0.39 (RSE 29.45%)
-    e_t_diag_diab_haz <- 0.17; label("Coefficient of diabetes duration / 15 years in the log hazard (unitless)") # Table 2 Duration of diabetes = 0.17 (RSE 38.74%)
-    e_conmed_diuretic_haz <- -1.03; label("Additive effect on the log hazard of NOT taking a diuretic (control-stream DIUR = 1 - CONMED_DIURETIC) (unitless)") # Table 2 Diuretic comedication = -1.03 (RSE 17.72%)
+    cov_b_type_natriuretic_peptide_haz <- 0.10; label("Coefficient of B-type natriuretic peptide / 51 pg/mL in the log hazard (unitless)") # Table 2 BNP = 0.10 (RSE 22.65%)
+    cov_crcl_haz <- -0.44; label("Coefficient of eGFR / 40 mL/min/1.73 m^2 in the log hazard (unitless)") # Table 2 eGFR = -0.44 (RSE 29.60%)
+    cov_race_asian_haz <- -0.54; label("Additive effect of Asian race on the log hazard (unitless)") # Table 2 Asians = -0.54 (RSE 19.98%)
+    cov_race_hispanic_haz <- -0.39; label("Additive effect of Hispanic or Latino ethnicity on the log hazard (unitless)") # Table 2 Ethnicity (Hispanic / Latino) = -0.39 (RSE 29.45%)
+    cov_t_diag_diab_haz <- 0.17; label("Coefficient of diabetes duration / 15 years in the log hazard (unitless)") # Table 2 Duration of diabetes = 0.17 (RSE 38.74%)
+    cov_conmed_diuretic_haz <- -1.03; label("Additive effect on the log hazard of NOT taking a diuretic (control-stream DIUR = 1 - CONMED_DIURETIC) (unitless)") # Table 2 Diuretic comedication = -1.03 (RSE 17.72%)
     # The control stream carries ETA(1) on THETA(1) with '$OMEGA 0.0 FIX', so
     # there is no between-subject variability and no residual error.
   })
@@ -131,9 +131,9 @@ Koomen_2021_atrasentan_hf_edema <- function() {
     # Control stream COV: uncentred covariate terms summed in the exponent.
     # DIUR is read as 1 for patients not on a diuretic (1 - CONMED_DIURETIC);
     # see covariateData$CONMED_DIURETIC$notes.
-    lcov <- e_b_type_natriuretic_peptide_haz * B_TYPE_NATRIURETIC_PEPTIDE / 51 + e_crcl_haz * CRCL / 40 + e_race_asian_haz * RACE_ASIAN +
-      e_race_hispanic_haz * RACE_HISPANIC + e_t_diag_diab_haz * T_DIAG_DIAB / 15 +
-      e_conmed_diuretic_haz * (1 - CONMED_DIURETIC)
+    lcov <- cov_b_type_natriuretic_peptide_haz * B_TYPE_NATRIURETIC_PEPTIDE / 51 + cov_crcl_haz * CRCL / 40 + cov_race_asian_haz * RACE_ASIAN +
+      cov_race_hispanic_haz * RACE_HISPANIC + cov_t_diag_diab_haz * T_DIAG_DIAB / 15 +
+      cov_conmed_diuretic_haz * (1 - CONMED_DIURETIC)
 
     # Control stream $DES: log-normal hazard PDF / (1 - PHI(NUM/BASE)) with
     # NUM = LOG(T/ALPHA), zero at t <= 0.

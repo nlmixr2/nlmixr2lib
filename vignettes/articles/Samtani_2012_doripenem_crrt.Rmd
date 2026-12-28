@@ -64,9 +64,9 @@ The same information is available programmatically via each model's
 | `lvp` (V2, L) | log(15.8) | log(23.7) | Supplementary Table 1 means (SD 5.5 / 8.2) |
 | `sc_crrt` (Sc, fixed) | 0.67 | 0.7 | Supplementary Table 1; footnote: fixed from Cirillo 2011 |
 | `RRT_CRRT_EFFLUENT_FLOW` (QCRRT) | 2000 mL/h in the fit | 2000 mL/h in the fit | Supplementary Table 1 (2.0 L/h); varied in Tables 2-3 and Supplementary Tables 2-10 |
-| `lcl_crcl98`, `e_crcl_cl` (fixed) | log(13.6), 0.659 | same | Introduction: Nandy 2010 `CL = 13.6 (CrCL/98)^0.659` |
+| `lcl_crcl98`, `cov_crcl_cl` (fixed) | log(13.6), 0.659 | same | Introduction: Nandy 2010 `CL = 13.6 (CrCL/98)^0.659` |
 | `cl_nonren_healthy` (fixed) | 3.7 L/h | same | Section 2.5 and Results 3.2.1: healthy-subject CLNR (Cirillo [5]) |
-| `e_dis_arf_cl_nonren` (fixed) | 2 | 2 | Sections 2.5 and 2.6 (1): CLNR doubled to 7.4 / 9.4 L/h in acute kidney injury |
+| `cov_dis_arf_cl_nonren` (fixed) | 2 | 2 | Sections 2.5 and 2.6 (1): CLNR doubled to 7.4 / 9.4 L/h in acute kidney injury |
 | `fu` (fixed) | 0.915 | 0.915 | Section 2.2.2: protein binding 8.5% |
 | `etalcl_nonren`, `etalvc`, `etalq`, `etalvp` | 0.14842 each | same | Section 2.5: 40% CV, `log(0.4^2 + 1)` |
 | `propSd` (fixed 0) | 0 | 0 | Section 2.4 (log-additive form); 2.6 (8): not used in simulations |

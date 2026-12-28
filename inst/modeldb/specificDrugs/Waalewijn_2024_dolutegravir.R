@@ -57,8 +57,8 @@ Waalewijn_2024_dolutegravir <- function() {
       notes = paste(
         "Time-fixed per subject (CHAPAS-4 randomised each child to one",
         "backbone). Applied as a linear additive effect on relative",
-        "bioavailability: F *= (1 + e_taf_fdepot * CONMED_TAF) with",
-        "e_taf_fdepot = -0.196, i.e. F = 0.804 on FTC/TAF versus 1 (fixed) on",
+        "bioavailability: F *= (1 + cov_taf_fdepot * CONMED_TAF) with",
+        "cov_taf_fdepot = -0.196, i.e. F = 0.804 on FTC/TAF versus 1 (fixed) on",
         "the SOC reference (Supplementary Table S3 'Effect of FTC/TAF on",
         "bioavailability' -19.6%; NONMEM $PK BB_BIO = THETA(14) = 0.804 when",
         "BB == 1, THETA(4) = 1 FIX otherwise).",
@@ -250,15 +250,15 @@ Waalewijn_2024_dolutegravir <- function() {
     # "We incorporated fixed allometric scaling exponents of 0.75 for clearance
     # and 1.0 for volume in disposition parameters". Reference weight 30 kg
     # (Table S3 footnote b; NONMEM $PK TVWT = 30).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)")
-    e_wt_vc <- fixed(1.0);  label("Allometric exponent on Vc and Vp (unitless)")
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)")
+    cov_wt_vc <- fixed(1.0);  label("Allometric exponent on Vc and Vp (unitless)")
 
     # ---- Covariate effect on relative bioavailability ----------------------
-    # Linear additive form F *= (1 + e_taf_fdepot * CONMED_TAF), so the FTC/TAF
+    # Linear additive form F *= (1 + cov_taf_fdepot * CONMED_TAF), so the FTC/TAF
     # arm carries F = 1 - 0.196 = 0.804, matching NONMEM $THETA(14) = 0.804
     # exactly (the one structural THETA in the control stream that equals its
     # Table S3 final value).
-    e_taf_fdepot <- -0.196; label("Factor change in F on an FTC/TAF backbone; 19.6% with CONMED_TAF = 1 (fraction)") # Table S3 'Effect of FTC/TAF on bioavailability' -19.6% (-30.8%, -8.13%)
+    cov_taf_fdepot <- -0.196; label("Factor change in F on an FTC/TAF backbone; 19.6% with CONMED_TAF = 1 (fraction)") # Table S3 'Effect of FTC/TAF on bioavailability' -19.6% (-30.8%, -8.13%)
 
     # ---- Between-subject variability ---------------------------------------
     # Table S3 footnote c defines the reported CV% on the log-scale SD:
@@ -321,17 +321,17 @@ Waalewijn_2024_dolutegravir <- function() {
     # --- 2. Individual PK parameters ----------------------------------------
     # Allometric scaling on total body weight referenced to 30 kg. Only CL
     # carries between-subject variability.
-    cl <- exp(lcl + etalcl) * (WT / 30)^e_wt_cl
-    vc <- exp(lvc)          * (WT / 30)^e_wt_vc
-    q  <- exp(lq)           * (WT / 30)^e_wt_cl
-    vp <- exp(lvp)          * (WT / 30)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 30)^cov_wt_cl
+    vc <- exp(lvc)          * (WT / 30)^cov_wt_vc
+    q  <- exp(lq)           * (WT / 30)^cov_wt_cl
+    vp <- exp(lvp)          * (WT / 30)^cov_wt_vc
 
     ka  <- exp(lka  + iov_ka)
     mtt <- exp(lmtt + iov_mtt)
     ntr  <- exp(lntr)
 
     # Relative bioavailability: SOC reference F = 1 (fixed), FTC/TAF arm 0.804.
-    fdepot <- exp(lfdepot + iov_fdepot) * (1 + e_taf_fdepot * CONMED_TAF)
+    fdepot <- exp(lfdepot + iov_fdepot) * (1 + cov_taf_fdepot * CONMED_TAF)
 
     # --- 3. Micro-constants --------------------------------------------------
     kel <- cl / vc

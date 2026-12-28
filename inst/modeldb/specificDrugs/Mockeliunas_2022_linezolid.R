@@ -287,11 +287,11 @@ Mockeliunas_2022_linezolid <- function() {
     # Allometric exponents (Methods 2.2.3: 'fixed to 0.75 and 1 for CL/F and
     # V/F, respectively ... scaled to 70 kg'; Text S1 TVCL and TVV lines).
     # =========================================================================
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL/F (unitless)")
     # Methods 2.2.3; Text S1 TVCL = THETA(1)*(BWAD/70)**0.75
 
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on V/F (unitless)")
     # Methods 2.2.3; Text S1 TVV = THETA(2)*(BWAD/70)
 
@@ -299,15 +299,15 @@ Mockeliunas_2022_linezolid <- function() {
     # Covariate effects (Table 2 'Covariates'). Each is a fractional change
     # applied as (1 + theta) when the indicator is 1 (Text S1).
     # =========================================================================
-    e_hiv_pos_cl <- 0.43
+    cov_hiv_pos_cl <- 0.43
     label("Fractional change in CL/F with HIV co-infection (unitless)")
     # Table 2 row 'HIV co-infection on CL/F = 0.43 (0.07-0.90; 122.0%)'; THETA(10)
 
-    e_sexf_ka <- 0.95
+    cov_sexf_ka <- 0.95
     label("Fractional change in ka for females (unitless)")
     # Table 2 row 'Sex on ka = 0.95 (0.78-1.10; 14.0%)'; THETA(11)
 
-    e_conmed_pgp_inh_mtt <- 0.96
+    cov_conmed_pgp_inh_mtt <- 0.96
     label("Fractional change in MTT with a concomitant P-gp inhibitor (unitless)")
     # Table 2 row 'P-gp inhibitor on MTT = 0.96 (0.84-1.09; 9.0%)'; THETA(12)
 
@@ -408,12 +408,12 @@ Mockeliunas_2022_linezolid <- function() {
     # TVMTT = THETA(6) * MTTPGP_INH. CL = TVCL * EXP(ETA(1) + IOV_CL),
     # V = TVV * EXP(IOV_V), KA = TVKA * EXP(IOV_KA),
     # MTT = TVMTT * EXP(ETA(2) + IOV_MTT).
-    cl <- exp(lcl + etalcl + iov_cl) * (WT / 70)^e_wt_cl *
-      (1 + e_hiv_pos_cl * HIV_POS)
-    vc <- exp(lvc + iov_vc) * (WT / 70)^e_wt_vc
-    ka <- exp(lka + iov_ka) * (1 + e_sexf_ka * SEXF)
+    cl <- exp(lcl + etalcl + iov_cl) * (WT / 70)^cov_wt_cl *
+      (1 + cov_hiv_pos_cl * HIV_POS)
+    vc <- exp(lvc + iov_vc) * (WT / 70)^cov_wt_vc
+    ka <- exp(lka + iov_ka) * (1 + cov_sexf_ka * SEXF)
     mtt <- exp(lmtt + etalmtt + iov_mtt) *
-      (1 + e_conmed_pgp_inh_mtt * CONMED_PGP_INH)
+      (1 + cov_conmed_pgp_inh_mtt * CONMED_PGP_INH)
     ke0 <- exp(lke0)
     ic50 <- exp(lic50)
     fcl_noinh <- exp(lfcl_noinh)

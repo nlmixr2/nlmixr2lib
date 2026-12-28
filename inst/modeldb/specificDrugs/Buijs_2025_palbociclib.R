@@ -70,8 +70,8 @@ Buijs_2025_palbociclib <- function() {
 
     # Control stream: THETA(7) = 0.75 FIXED is shared by CL and Q, THETA(8) = 1
     # FIXED by both volumes.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F and Q/F (unitless)") # Control stream THETA(7) '0.75 FIXED ; WT CL and Q'
-    e_wt_vc <- fixed(1); label("Allometric exponent on Vc/F and Vp/F (unitless)") # Control stream THETA(8) '1 FIXED ; WT V'
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F and Q/F (unitless)") # Control stream THETA(7) '0.75 FIXED ; WT CL and Q'
+    cov_wt_vc <- fixed(1); label("Allometric exponent on Vc/F and Vp/F (unitless)") # Control stream THETA(8) '1 FIXED ; WT V'
 
     # IIV exponential; CV% = sqrt(exp(omega^2) - 1), confirmed by the fixed ka
     # entry ($OMEGA 0.943 FIXED <-> 125.2% CV). The control stream puts ETA(2)
@@ -86,10 +86,10 @@ Buijs_2025_palbociclib <- function() {
   model({
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    q <- exp(lq) * (WT / 70)^e_wt_cl
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    q <- exp(lq) * (WT / 70)^cov_wt_cl
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc
 
     kel <- cl / vc
     k12 <- q / vc

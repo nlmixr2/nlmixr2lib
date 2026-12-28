@@ -80,9 +80,9 @@ Thomson_1999_doxorubicin_hpma_free <- function() {
     lvp <- log(21300); label("Apparent peripheral volume V2 at 345 mg and 1.7 m height (L)") # Table 3 'Full model': V2 = 21 300 L (RSE 8.7%)
     lq <- log(6950); label("Apparent intercompartmental clearance Q (L/h)") # Table 3 'Full model': Q = 6950 L/h (RSE 12%)
 
-    e_dose_vc <- 0.0013; label("Fractional change in apparent V1 per mg of dose about 345 mg (1/mg)") # Table 3 'Influence of dose on V1' = 0.0013 (RSE 29%)
-    e_dose_vp <- -0.0013; label("Fractional change in apparent V2 per mg of dose about 345 mg (1/mg)") # Table 3 'Influence of dose on V2' = -0.0013 (RSE 40%)
-    e_ht_vp <- 2.95; label("Fractional change in apparent V2 per m of height about 1.7 m (1/m)") # Table 3 'Influence of height on V2' = 2.95 (RSE 17%)
+    cov_dose_vc <- 0.0013; label("Fractional change in apparent V1 per mg of dose about 345 mg (1/mg)") # Table 3 'Influence of dose on V1' = 0.0013 (RSE 29%)
+    cov_dose_vp <- -0.0013; label("Fractional change in apparent V2 per mg of dose about 345 mg (1/mg)") # Table 3 'Influence of dose on V2' = -0.0013 (RSE 40%)
+    cov_ht_vp <- 2.95; label("Fractional change in apparent V2 per m of height about 1.7 m (1/m)") # Table 3 'Influence of height on V2' = 2.95 (RSE 17%)
 
     # IIV is exponential; Table 3 prints it as CV%, converted as omega^2 = CV^2
     # (this author group's convention, printed alongside omega^2 in Thomson 1989).
@@ -99,8 +99,8 @@ Thomson_1999_doxorubicin_hpma_free <- function() {
 
   model({
     cl <- exp(lcl + etalcl)
-    vc <- exp(lvc + etalvc) * (1 + e_dose_vc * (DOSE - 345))
-    vp <- exp(lvp + etalvp) * (1 + e_dose_vp * (DOSE - 345)) * (1 + e_ht_vp * (HT / 100 - 1.7))
+    vc <- exp(lvc + etalvc) * (1 + cov_dose_vc * (DOSE - 345))
+    vp <- exp(lvp + etalvp) * (1 + cov_dose_vp * (DOSE - 345)) * (1 + cov_ht_vp * (HT / 100 - 1.7))
     q <- exp(lq + etalq)
 
     kel <- cl / vc

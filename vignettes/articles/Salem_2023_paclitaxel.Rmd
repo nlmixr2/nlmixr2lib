@@ -60,13 +60,13 @@ more digits than Table S1.
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | `lvc` (paclitaxel Vc) | 12.8 L, fixed | Appendix S1 `@pre`; Figure S2A |
-| `lvp2`, `e_bsa_vp2` (paclitaxel Vp) | 252 L x (BSA/1.8)^1.17, fixed | Appendix S1 `@pre`; Figure S2A |
-| `lq2`, `e_bsa_q2` (paclitaxel Q) | 20.1 L/h x (BSA/1.8)^0.724, fixed | Appendix S1 `@pre`; Figure S2A |
-| `lvmax`, `e_sexm_vmax`, `e_bsa_vmax`, `e_tbili_vmax`, `e_age_vmax` (VMEL) | 37.4 umol/h x 1.2^SEX x (BSA/1.8)^0.842 x (BILI/7)^-0.167 x (AGE/56)^-0.352, fixed | Appendix S1 `@pre`; Figure S2A |
+| `lvp2`, `cov_bsa_vp2` (paclitaxel Vp) | 252 L x (BSA/1.8)^1.17, fixed | Appendix S1 `@pre`; Figure S2A |
+| `lq2`, `cov_bsa_q2` (paclitaxel Q) | 20.1 L/h x (BSA/1.8)^0.724, fixed | Appendix S1 `@pre`; Figure S2A |
+| `lvmax`, `cov_sexm_vmax`, `cov_bsa_vmax`, `cov_tbili_vmax`, `cov_age_vmax` (VMEL) | 37.4 umol/h x 1.2^SEX x (BSA/1.8)^0.842 x (BILI/7)^-0.167 x (AGE/56)^-0.352, fixed | Appendix S1 `@pre`; Figure S2A |
 | `lkm` (KMEL) | 0.53 umol/L, fixed | Appendix S1 `@pre`; Figure S2A |
-| `lvmtr`, `e_sexm_vmtr`, `e_bsa_vmtr` (VMTR) | 169 umol/h x 1.2^SEX x (BSA/1.8)^0.911, fixed | Appendix S1 `@pre`; Figure S2A |
-| `lkmtr`, `e_sexm_kmtr` (KMTR) | 0.83 umol/L x 2.11^SEX, fixed | Appendix S1 `@pre`; Figure S2A |
-| `lk21`, `e_sexm_k21` (K21) | 1.15 1/h x 0.893^SEX, fixed | Appendix S1 `@pre`; Figure S2A |
+| `lvmtr`, `cov_sexm_vmtr`, `cov_bsa_vmtr` (VMTR) | 169 umol/h x 1.2^SEX x (BSA/1.8)^0.911, fixed | Appendix S1 `@pre`; Figure S2A |
+| `lkmtr`, `cov_sexm_kmtr` (KMTR) | 0.83 umol/L x 2.11^SEX, fixed | Appendix S1 `@pre`; Figure S2A |
+| `lk21`, `cov_sexm_k21` (K21) | 1.15 1/h x 0.893^SEX, fixed | Appendix S1 `@pre`; Figure S2A |
 | `lcl_carboplatin`, `lvc_carboplatin`, `lq_carboplatin`, `lvp_carboplatin` | 7.38 L/h, 11.9 L, 90.5 L/h, 8.23 L, fixed | Appendix S1 `@pre`; Figure S2A |
 | `lcirc0` | 6.2787 x 10^9/L | Appendix S1 estimate; Table S1 (6.3, RSE 3%) |
 | `lmtt` | 143.71 h | Appendix S1 estimate; Table S1 (143.7, RSE 3%) |

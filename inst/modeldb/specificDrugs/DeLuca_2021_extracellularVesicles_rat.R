@@ -85,14 +85,14 @@ DeLuca_2021_extracellularVesicles_rat <- function() {
     # Cell-line effects -- Supplementary Note model code:
     # P = tvP * exp(dPdCellLinenum1 * (CellLinenum == 1)) *
     #     exp(dPdCellLinenum2 * (CellLinenum == 2)) * exp(eta).
-    e_form_ev_rfl6_vp <- -0.024705900; label("Log-scale effect of RFL-6 vs clone 9 sEVs on V2 (unitless)") # Suppl. Note THETA7 dV2dCellLinenum1 = -0.24705900E-01
-    e_form_ev_rmc_vp <- -1.4021015; label("Log-scale effect of RMC vs clone 9 sEVs on V2 (unitless)") # Suppl. Note THETA8 dV2dCellLinenum2 = -0.14021015E+01
-    e_form_ev_rfl6_vp2 <- 1.7229560; label("Log-scale effect of RFL-6 vs clone 9 sEVs on V3 (unitless)") # Suppl. Note THETA9 dV3dCellLinenum1 = 0.17229560E+01
-    e_form_ev_rmc_vp2 <- 0.077727348; label("Log-scale effect of RMC vs clone 9 sEVs on V3 (unitless)") # Suppl. Note THETA10 dV3dCellLinenum2 = 0.77727348E-01
-    e_form_ev_rfl6_cl <- -1.5698417; label("Log-scale effect of RFL-6 vs clone 9 sEVs on Cl (unitless)") # Suppl. Note THETA11 dCldCellLinenum1 = -0.15698417E+01
-    e_form_ev_rmc_cl <- -0.34293142; label("Log-scale effect of RMC vs clone 9 sEVs on Cl (unitless)") # Suppl. Note THETA12 dCldCellLinenum2 = -0.34293142E+00
-    e_form_ev_rfl6_q2 <- 1.7677641; label("Log-scale effect of RFL-6 vs clone 9 sEVs on Cl3 (unitless)") # Suppl. Note THETA13 dCl3dCellLinenum1 = 0.17677641E+01
-    e_form_ev_rmc_q2 <- 1.0907973; label("Log-scale effect of RMC vs clone 9 sEVs on Cl3 (unitless)") # Suppl. Note THETA14 dCl3dCellLinenum2 = 0.10907973E+01
+    cov_form_ev_rfl6_vp <- -0.024705900; label("Log-scale effect of RFL-6 vs clone 9 sEVs on V2 (unitless)") # Suppl. Note THETA7 dV2dCellLinenum1 = -0.24705900E-01
+    cov_form_ev_rmc_vp <- -1.4021015; label("Log-scale effect of RMC vs clone 9 sEVs on V2 (unitless)") # Suppl. Note THETA8 dV2dCellLinenum2 = -0.14021015E+01
+    cov_form_ev_rfl6_vp2 <- 1.7229560; label("Log-scale effect of RFL-6 vs clone 9 sEVs on V3 (unitless)") # Suppl. Note THETA9 dV3dCellLinenum1 = 0.17229560E+01
+    cov_form_ev_rmc_vp2 <- 0.077727348; label("Log-scale effect of RMC vs clone 9 sEVs on V3 (unitless)") # Suppl. Note THETA10 dV3dCellLinenum2 = 0.77727348E-01
+    cov_form_ev_rfl6_cl <- -1.5698417; label("Log-scale effect of RFL-6 vs clone 9 sEVs on Cl (unitless)") # Suppl. Note THETA11 dCldCellLinenum1 = -0.15698417E+01
+    cov_form_ev_rmc_cl <- -0.34293142; label("Log-scale effect of RMC vs clone 9 sEVs on Cl (unitless)") # Suppl. Note THETA12 dCldCellLinenum2 = -0.34293142E+00
+    cov_form_ev_rfl6_q2 <- 1.7677641; label("Log-scale effect of RFL-6 vs clone 9 sEVs on Cl3 (unitless)") # Suppl. Note THETA13 dCl3dCellLinenum1 = 0.17677641E+01
+    cov_form_ev_rmc_q2 <- 1.0907973; label("Log-scale effect of RMC vs clone 9 sEVs on Cl3 (unitless)") # Suppl. Note THETA14 dCl3dCellLinenum2 = 0.10907973E+01
 
     # IIV -- diagonal, log-normal (Pi = Ptv * exp(eta_i)); variances from the
     # Supplementary Note final OMEGA block, ranef(diag(nV, nV2, nCl, nCl2,
@@ -112,11 +112,11 @@ DeLuca_2021_extracellularVesicles_rat <- function() {
   model({
     # Individual parameters (Supplementary Note stparm() statements).
     vc <- exp(lvc + etalvc)
-    vp <- exp(lvp + e_form_ev_rfl6_vp * FORM_EV_RFL6 + e_form_ev_rmc_vp * FORM_EV_RMC + etalvp)
-    vp2 <- exp(lvp2 + e_form_ev_rfl6_vp2 * FORM_EV_RFL6 + e_form_ev_rmc_vp2 * FORM_EV_RMC + etalvp2)
-    cl <- exp(lcl + e_form_ev_rfl6_cl * FORM_EV_RFL6 + e_form_ev_rmc_cl * FORM_EV_RMC + etalcl)
+    vp <- exp(lvp + cov_form_ev_rfl6_vp * FORM_EV_RFL6 + cov_form_ev_rmc_vp * FORM_EV_RMC + etalvp)
+    vp2 <- exp(lvp2 + cov_form_ev_rfl6_vp2 * FORM_EV_RFL6 + cov_form_ev_rmc_vp2 * FORM_EV_RMC + etalvp2)
+    cl <- exp(lcl + cov_form_ev_rfl6_cl * FORM_EV_RFL6 + cov_form_ev_rmc_cl * FORM_EV_RMC + etalcl)
     q <- exp(lq + etalq)
-    q2 <- exp(lq2 + e_form_ev_rfl6_q2 * FORM_EV_RFL6 + e_form_ev_rmc_q2 * FORM_EV_RMC + etalq2)
+    q2 <- exp(lq2 + cov_form_ev_rfl6_q2 * FORM_EV_RFL6 + cov_form_ev_rmc_q2 * FORM_EV_RMC + etalq2)
 
     # cfMicro(A1, Cl/V, Cl2/V, Cl2/V2, Cl3/V, Cl3/V3): Phoenix compartment 2
     # (V2, Cl2) is peripheral1 and compartment 3 (V3, Cl3) is peripheral2.

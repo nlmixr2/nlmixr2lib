@@ -89,15 +89,15 @@ Mould_2026_infliximab_ada <- function() {
     # Mould 2026 Supplementary Table 3, 'ADAFL Logistic Regression
     # Parameters'. No omega or sigma is estimated.
     logit_ref <- -1.88; label("Logit of ADA positivity at zero clearance, zero age and zero dose (unitless)") # Supplementary Table 3 '(Intercept)' -1.88 (SE 0.823)
-    e_cl_indiv_logit <- 8.28; label("Log-odds of ADA positivity per L/day of individual initial infliximab clearance (day/L)") # Supplementary Table 3 'CL' 8.28 (SE 1.64), P = 4.67E-07
-    e_age_logit <- 0.0210; label("Log-odds of ADA positivity per year of age (1/year)") # Supplementary Table 3 'AGE' 0.0210 (SE 0.0124), P = 0.0897
-    e_dose_logit <- -0.00407; label("Log-odds of ADA positivity per mg of infliximab dose (1/mg)") # Supplementary Table 3 'DOSE' -0.00407 (SE 0.00251), P = 0.105
+    cov_cl_indiv_logit <- 8.28; label("Log-odds of ADA positivity per L/day of individual initial infliximab clearance (day/L)") # Supplementary Table 3 'CL' 8.28 (SE 1.64), P = 4.67E-07
+    cov_age_logit <- 0.0210; label("Log-odds of ADA positivity per year of age (1/year)") # Supplementary Table 3 'AGE' 0.0210 (SE 0.0124), P = 0.0897
+    cov_dose_logit <- -0.00407; label("Log-odds of ADA positivity per mg of infliximab dose (1/mg)") # Supplementary Table 3 'DOSE' -0.00407 (SE 0.00251), P = 0.105
 
     addSd_prob_ada <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
   model({
-    logit_ada <- logit_ref + e_cl_indiv_logit * CL_INDIV +
-      e_age_logit * AGE + e_dose_logit * DOSE
+    logit_ada <- logit_ref + cov_cl_indiv_logit * CL_INDIV +
+      cov_age_logit * AGE + cov_dose_logit * DOSE
     prob_ada <- expit(logit_ada)
     prob_ada ~ add(addSd_prob_ada)
   })

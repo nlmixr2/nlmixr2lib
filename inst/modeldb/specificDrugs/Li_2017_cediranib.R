@@ -78,9 +78,9 @@ Li_2017_cediranib <- function() {
     # Covariate effects -- Li 2017 page 1727 final covariate equations:
     #   CL/F = 26.3 * (Age/59)^-0.409 * (WT/73)^0.517
     #   Vc/F = 489  * (WT/73)^0.65
-    e_age_cl <- -0.409 ; label("Age power exponent on CL/F; Age/59 y (unitless)")                              # Li 2017 Table 2 AGECL = -0.409
-    e_wt_cl  <-  0.517 ; label("Body-weight power exponent on CL/F; WT/73 kg (unitless)")                      # Li 2017 Table 2 WTCL = 0.517
-    e_wt_vc  <-  0.65  ; label("Body-weight power exponent on Vc/F; WT/73 kg (unitless)")                      # Li 2017 Table 2 WTVc = 0.65
+    cov_age_cl <- -0.409 ; label("Age power exponent on CL/F; Age/59 y (unitless)")                              # Li 2017 Table 2 AGECL = -0.409
+    cov_wt_cl  <-  0.517 ; label("Body-weight power exponent on CL/F; WT/73 kg (unitless)")                      # Li 2017 Table 2 WTCL = 0.517
+    cov_wt_vc  <-  0.65  ; label("Body-weight power exponent on Vc/F; WT/73 kg (unitless)")                      # Li 2017 Table 2 WTVc = 0.65
 
     # Inter-individual variability -- Li 2017 Table 2 reports IIV as %CV.
     # Convert to log-scale variance via omega^2 = log(CV^2 + 1):
@@ -109,8 +109,8 @@ Li_2017_cediranib <- function() {
     # Individual PK parameters with Li 2017 covariate equations. Reference
     # subject: 73-kg, 59-year-old adult.
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (AGE / 59) ^ e_age_cl * (WT / 73) ^ e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 73) ^ e_wt_vc
+    cl <- exp(lcl + etalcl) * (AGE / 59) ^ cov_age_cl * (WT / 73) ^ cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 73) ^ cov_wt_vc
     q  <- exp(lq)
     vp <- exp(lvp)
     d1 <- exp(ld1)

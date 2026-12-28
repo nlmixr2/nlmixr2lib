@@ -103,12 +103,12 @@ Mitra_2026_ziftomenib <- function() {
     logitfdepot <- fixed(-1.91); label("Logit-transformed base fraction of oral absorption F1; logit^-1(1.91) = 0.129 = paper's F1 (unitless)")  # Supp NONMEM TH1 = -1.91 FIX; Table 1 F1 = 0.129 Fixed
 
     # ---------------- Covariate effects on parent parameters ----------------
-    e_fed_logitfdepot          <- 3.21    ; label("Additive shift on logit(F1) for fed vs fasted state; +3.21 -> F1 x 6.09 (unitless)")                # Supp TH14 = 3.21 -> logit^-1(-1.91 + 3.21) / logit^-1(-1.91) = 0.786 / 0.129 = 6.09; Table 1 'Effect of FED on F1' = x6.09
-    e_conmed_ppi_logitfdepot   <- -0.520  ; label("Additive shift on logit(F1) for concomitant PPI; 0.520 -> F1 x 0.627 (unitless)")                  # Supp TH15 = -0.520 -> logit^-1(-1.91 - 0.520) / logit^-1(-1.91) = 0.0809 / 0.129 = 0.627; Table 1 'Effect of PPI on F1' = x0.627
-    e_conmed_ppi_ka            <- -0.485  ; label("Additive shift on log(KA) for concomitant PPI; 0.485 -> KA x 0.616 (unitless)")                    # Supp TH13 = -0.485 -> exp(-0.485) = 0.616; Table 1 'Effect of PPI on Ka' = x0.616
-    e_fed_ltlag                <- 0.322   ; label("Additive shift on log(ALAG1) for fed vs fasted state; +0.322 -> ALAG1 x 1.38 (unitless)")           # Supp TH16 = 0.322 -> exp(0.322) = 1.38; Table 1 'Effect of FED on Lag' = x1.38
-    e_dis_healthy_cl           <- 0.950   ; label("Additive shift on log(CL) for healthy-volunteer cohort; +0.950 -> CL x 2.59 (unitless)")            # Supp TH12 = 0.950 -> exp(0.950) = 2.586; Table 1 'Healthy volunteers on CL' = x2.59
-    e_conmed_cyp3a4_inh_strong_cl <- -0.778 ; label("Additive shift on log(CL) for concomitant strong CYP3A4 inhibitor; 0.778 -> CL x 0.459 (unitless)")  # Supp TH11 = -0.778 -> exp(-0.778) = 0.459; Table 1 'Strong CYP3A4 inhibitors on CL' = x0.459
+    cov_fed_logitfdepot          <- 3.21    ; label("Additive shift on logit(F1) for fed vs fasted state; +3.21 -> F1 x 6.09 (unitless)")                # Supp TH14 = 3.21 -> logit^-1(-1.91 + 3.21) / logit^-1(-1.91) = 0.786 / 0.129 = 6.09; Table 1 'Effect of FED on F1' = x6.09
+    cov_conmed_ppi_logitfdepot   <- -0.520  ; label("Additive shift on logit(F1) for concomitant PPI; 0.520 -> F1 x 0.627 (unitless)")                  # Supp TH15 = -0.520 -> logit^-1(-1.91 - 0.520) / logit^-1(-1.91) = 0.0809 / 0.129 = 0.627; Table 1 'Effect of PPI on F1' = x0.627
+    cov_conmed_ppi_ka            <- -0.485  ; label("Additive shift on log(KA) for concomitant PPI; 0.485 -> KA x 0.616 (unitless)")                    # Supp TH13 = -0.485 -> exp(-0.485) = 0.616; Table 1 'Effect of PPI on Ka' = x0.616
+    cov_fed_ltlag                <- 0.322   ; label("Additive shift on log(ALAG1) for fed vs fasted state; +0.322 -> ALAG1 x 1.38 (unitless)")           # Supp TH16 = 0.322 -> exp(0.322) = 1.38; Table 1 'Effect of FED on Lag' = x1.38
+    cov_dis_healthy_cl           <- 0.950   ; label("Additive shift on log(CL) for healthy-volunteer cohort; +0.950 -> CL x 2.59 (unitless)")            # Supp TH12 = 0.950 -> exp(0.950) = 2.586; Table 1 'Healthy volunteers on CL' = x2.59
+    cov_conmed_cyp3a4_inh_strong_cl <- -0.778 ; label("Additive shift on log(CL) for concomitant strong CYP3A4 inhibitor; 0.778 -> CL x 0.459 (unitless)")  # Supp TH11 = -0.778 -> exp(-0.778) = 0.459; Table 1 'Strong CYP3A4 inhibitors on CL' = x0.459
 
     # ---------------- Parent IIV ----------------
     # Only CL and Vc carry IIV in the paper's final parent model (Supp OMEGA
@@ -148,11 +148,11 @@ Mitra_2026_ziftomenib <- function() {
     logitfm <- fixed(0.14); label("Logit-transformed base fraction of parent metabolized to KO-739 + KO-516; logit^-1(0.14) = 0.535 (unitless)")  # Supp meta TH9 = 0.14 FIX; Table 1 FM = 0.535 Fixed
 
     # ---------------- Covariate effects on metabolite parameters ----------------
-    e_dis_healthy_logitfm            <- -1.62 ; label("Additive shift on logit(FM) for healthy-volunteer cohort; 1.62 -> FM x 0.348 (unitless)")        # Supp meta TH17 = -1.62 -> logit^-1(0.14 - 1.62) / logit^-1(0.14) = 0.186 / 0.535 = 0.348; Table 1 'Healthy volunteers on FM' = x0.348
-    e_conmed_cyp3a4_inh_strong_cl_ko739 <- -1.64 ; label("Additive shift on log(CL_KO-739) for concomitant strong CYP3A4 inhibitor; 1.64 -> CL_KO-739 x 0.195 (unitless)")  # Supp meta TH18 = -1.64 -> exp(-1.64) = 0.194; Table 1 'Strong CYP3A4 inhibitors on CL of KO-739' = x0.195
-    e_conmed_cyp3a4_inh_strong_cl_ko516 <- -0.802; label("Additive shift on log(CL_KO-516) for concomitant strong CYP3A4 inhibitor; 0.802 -> CL_KO-516 x 0.449 (unitless)")  # Supp meta TH19 = -0.802 -> exp(-0.802) = 0.448; Table 1 'Strong CYP3A4 inhibitors on CL of KO-516' = x0.449
-    e_dis_healthy_vc_ko739           <- -1.62 ; label("Additive shift on log(Vc_KO-739) for healthy-volunteer cohort; 1.62 -> Vc_KO-739 x 0.197 (unitless)")  # Supp meta TH21 = -1.62 -> exp(-1.62) = 0.198; Table 1 'Healthy volunteers on Vc of KO-739' = x0.197
-    e_dis_healthy_vc_ko516           <- -1.87 ; label("Additive shift on log(Vc_KO-516) for healthy-volunteer cohort; 1.87 -> Vc_KO-516 x 0.154 (unitless)")  # Supp meta TH22 = -1.87 -> exp(-1.87) = 0.154; Table 1 'Healthy volunteers on Vc of KO-516' = x0.154
+    cov_dis_healthy_logitfm            <- -1.62 ; label("Additive shift on logit(FM) for healthy-volunteer cohort; 1.62 -> FM x 0.348 (unitless)")        # Supp meta TH17 = -1.62 -> logit^-1(0.14 - 1.62) / logit^-1(0.14) = 0.186 / 0.535 = 0.348; Table 1 'Healthy volunteers on FM' = x0.348
+    cov_conmed_cyp3a4_inh_strong_cl_ko739 <- -1.64 ; label("Additive shift on log(CL_KO-739) for concomitant strong CYP3A4 inhibitor; 1.64 -> CL_KO-739 x 0.195 (unitless)")  # Supp meta TH18 = -1.64 -> exp(-1.64) = 0.194; Table 1 'Strong CYP3A4 inhibitors on CL of KO-739' = x0.195
+    cov_conmed_cyp3a4_inh_strong_cl_ko516 <- -0.802; label("Additive shift on log(CL_KO-516) for concomitant strong CYP3A4 inhibitor; 0.802 -> CL_KO-516 x 0.449 (unitless)")  # Supp meta TH19 = -0.802 -> exp(-0.802) = 0.448; Table 1 'Strong CYP3A4 inhibitors on CL of KO-516' = x0.449
+    cov_dis_healthy_vc_ko739           <- -1.62 ; label("Additive shift on log(Vc_KO-739) for healthy-volunteer cohort; 1.62 -> Vc_KO-739 x 0.197 (unitless)")  # Supp meta TH21 = -1.62 -> exp(-1.62) = 0.198; Table 1 'Healthy volunteers on Vc of KO-739' = x0.197
+    cov_dis_healthy_vc_ko516           <- -1.87 ; label("Additive shift on log(Vc_KO-516) for healthy-volunteer cohort; 1.87 -> Vc_KO-516 x 0.154 (unitless)")  # Supp meta TH22 = -1.87 -> exp(-1.87) = 0.154; Table 1 'Healthy volunteers on Vc of KO-516' = x0.154
 
     # ---------------- Metabolite IIV ----------------
     # OMEGA final estimates from the metabolite NONMEM output. All diagonals
@@ -187,35 +187,35 @@ Mitra_2026_ziftomenib <- function() {
     # ==================== Individual PK parameters ====================
     # Parent (ziftomenib).
     # Log-scale covariate effects enter as additive shifts inside exp().
-    ka   <- exp(lka + e_conmed_ppi_ka * CONMED_PPI)
+    ka   <- exp(lka + cov_conmed_ppi_ka * CONMED_PPI)
     cl   <- exp(lcl + etalcl +
-                e_dis_healthy_cl * DIS_HEALTHY +
-                e_conmed_cyp3a4_inh_strong_cl * CONMED_CYP3A4_INH_STRONG)
+                cov_dis_healthy_cl * DIS_HEALTHY +
+                cov_conmed_cyp3a4_inh_strong_cl * CONMED_CYP3A4_INH_STRONG)
     vc   <- exp(lvc + etalvc)
     q    <- exp(lq)
     vp   <- exp(lvp)
-    tlag <- exp(ltlag + e_fed_ltlag * FED)
+    tlag <- exp(ltlag + cov_fed_ltlag * FED)
 
     # Fraction of oral dose that is absorbed (F1). Logit link keeps F1 in
     # (0, 1) regardless of covariate combinations; FED and PPI enter as
     # additive shifts on the logit scale (paper NONMEM PK block).
     logitfdepot_i <- logitfdepot +
-               e_fed_logitfdepot        * FED +
-               e_conmed_ppi_logitfdepot * CONMED_PPI
+               cov_fed_logitfdepot        * FED +
+               cov_conmed_ppi_logitfdepot * CONMED_PPI
     fd      <- expit(logitfdepot_i)
 
     # Metabolites (KO-739 and KO-516).
     q_ko739  <- exp(lq_ko739  + etalq_ko739)
-    vc_ko739 <- exp(lvc_ko739 + etalvc_ko739 + e_dis_healthy_vc_ko739 * DIS_HEALTHY)
+    vc_ko739 <- exp(lvc_ko739 + etalvc_ko739 + cov_dis_healthy_vc_ko739 * DIS_HEALTHY)
     vp_ko739 <- exp(lvp_ko739)
     cl_ko739 <- exp(lcl_ko739 + etalcl_ko739 +
-                    e_conmed_cyp3a4_inh_strong_cl_ko739 * CONMED_CYP3A4_INH_STRONG)
+                    cov_conmed_cyp3a4_inh_strong_cl_ko739 * CONMED_CYP3A4_INH_STRONG)
 
     q_ko516  <- exp(lq_ko516  + etalq_ko516)
-    vc_ko516 <- exp(lvc_ko516 + etalvc_ko516 + e_dis_healthy_vc_ko516 * DIS_HEALTHY)
+    vc_ko516 <- exp(lvc_ko516 + etalvc_ko516 + cov_dis_healthy_vc_ko516 * DIS_HEALTHY)
     vp_ko516 <- exp(lvp_ko516)
     cl_ko516 <- exp(lcl_ko516 + etalcl_ko516 +
-                    e_conmed_cyp3a4_inh_strong_cl_ko516 * CONMED_CYP3A4_INH_STRONG)
+                    cov_conmed_cyp3a4_inh_strong_cl_ko516 * CONMED_CYP3A4_INH_STRONG)
 
     # Fraction of parent CL routed to metabolites (FM). Logit scale keeps FM
     # in (0, 1) regardless of covariate + eta combinations. Healthy-volunteer
@@ -224,7 +224,7 @@ Mitra_2026_ziftomenib <- function() {
     # (1:1 KO-739 : KO-516) is fixed based on in-vitro human-liver-microsome
     # relative abundance (Kura Oncology Inc., data on file per Table 1
     # footnote d); no covariate and no IIV.
-    logitfm_ind   <- logitfm + e_dis_healthy_logitfm * DIS_HEALTHY + etalogitfm
+    logitfm_ind   <- logitfm + cov_dis_healthy_logitfm * DIS_HEALTHY + etalogitfm
     fm            <- expit(logitfm_ind)
     fm_ko516_frac <- 0.5
 

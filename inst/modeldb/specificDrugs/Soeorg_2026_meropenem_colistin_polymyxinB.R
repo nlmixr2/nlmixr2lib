@@ -81,7 +81,7 @@ Soeorg_2026_meropenem_colistin_polymyxinB <- function() {
       source_name = "MIC_COLPMB"
     ),
     CARBAPENEMASE_POS = list(
-      description = "1 = the isolate carries an acquired meropenem-degrading beta-lactamase (OXA-23, OXA-24/40, OXA-58, OXA-72, VIM-1 or NDM-1); 0 = none reported. Multiplies the meropenem Emax by e_carbapenemase_emax_mero.",
+      description = "1 = the isolate carries an acquired meropenem-degrading beta-lactamase (OXA-23, OXA-24/40, OXA-58, OXA-72, VIM-1 or NDM-1); 0 = none reported. Multiplies the meropenem Emax by cov_carbapenemase_emax_mero.",
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no acquired carbapenemase)",
@@ -89,7 +89,7 @@ Soeorg_2026_meropenem_colistin_polymyxinB <- function() {
       source_name = "BL"
     ),
     INOC_LOG10CFU = list(
-      description = "Starting inoculum of the time-kill experiment, log10 CFU/mL. Sets the initial bacterial count (10^INOC_LOG10CFU), scales the meropenem Emax as (INOC_LOG10CFU/6)^e_inoc_emax_mero, and at 8 log10 CFU/mL multiplies the colistin/polymyxin B Emax by e_inoc8_emax_col.",
+      description = "Starting inoculum of the time-kill experiment, log10 CFU/mL. Sets the initial bacterial count (10^INOC_LOG10CFU), scales the meropenem Emax as (INOC_LOG10CFU/6)^cov_inoc_emax_mero, and at 8 log10 CFU/mL multiplies the colistin/polymyxin B Emax by cov_inoc8_emax_col.",
       units = "log10 CFU/mL",
       type = "continuous",
       notes = "The intended inocula of the pooled studies were 4, 5, 6, 7 and 8 log10 CFU/mL and served as the typical inoculum (Methods). The 8-log10 indicator I(INOC = 8) of Eq 8 is coded as INOC_LOG10CFU >= 7.5 so that it switches on at the nominal 8 log10 inoculum. The paper's clinical simulations drew the inoculum from a normal distribution with mean 6 and SD 0.25 log10 CFU/mL. Reference: 6 log10 CFU/mL (meropenem Emax reference inoculum, Eq 7).",
@@ -125,14 +125,14 @@ Soeorg_2026_meropenem_colistin_polymyxinB <- function() {
     # --- Meropenem kill (Table 1, Eq 3-4, 7, 9) ---
     emax_mero <- 3.47; label("Maximum meropenem kill rate at inoculum 6 log10 CFU/mL, no colistin/polymyxin B (1/h)") # Table 1: EmaxMERO 3.47 (RSE 12.7%)
     kon_mero <- 0.033; label("Attenuation rate of meropenem killing, Katten,MERO (1/h)") # Table 1: Katten,MERO 0.033 (RSE 19.1%)
-    e_inoc_emax_mero <- -0.63; label("Power exponent of the inoculum effect on the meropenem Emax, gammaMERO (unitless)") # Table 1: gammaMERO -0.63 (RSE 24.0%)
-    e_carbapenemase_emax_mero <- 0.83; label("Multiplicative change in the meropenem Emax with an acquired carbapenemase, thetaBL (unitless)") # Table 1: thetaBL 0.83 (RSE 9.2%)
+    cov_inoc_emax_mero <- -0.63; label("Power exponent of the inoculum effect on the meropenem Emax, gammaMERO (unitless)") # Table 1: gammaMERO -0.63 (RSE 24.0%)
+    cov_carbapenemase_emax_mero <- 0.83; label("Multiplicative change in the meropenem Emax with an acquired carbapenemase, thetaBL (unitless)") # Table 1: thetaBL 0.83 (RSE 9.2%)
     lec50_mero <- fixed(log(1)); label("Meropenem EC50 as a multiple of the meropenem MIC, log scale; log(x MIC) (unitless)") # Table 1: EC50MERO 'Fixed to MIC, if no colistin/polymyxin B'
 
     # --- Colistin/polymyxin B kill (Table 1, Eq 5-6, 8, 10) ---
     emax_col <- 3.62; label("Maximum colistin/polymyxin B kill rate at inoculum below 8 log10 CFU/mL (1/h)") # Table 1: EmaxCOLPMB 3.62 (RSE 2.7%)
     kon_col <- 0.075; label("Attenuation rate of colistin/polymyxin B killing, Katten,COLPMB (1/h)") # Table 1: Katten,COLPMB 0.075 (RSE 6.0%)
-    e_inoc8_emax_col <- 0.005; label("Multiplicative change in the colistin/polymyxin B Emax at inoculum 8 log10 CFU/mL, gammaCOLPMB (unitless)") # Table 1: gammaCOLPMB 0.005 (RSE 11.7%)
+    cov_inoc8_emax_col <- 0.005; label("Multiplicative change in the colistin/polymyxin B Emax at inoculum 8 log10 CFU/mL, gammaCOLPMB (unitless)") # Table 1: gammaCOLPMB 0.005 (RSE 11.7%)
     lec50_col <- log(0.33); label("Colistin/polymyxin B EC50 as a multiple of the polymyxin MIC, log scale; log(x MIC) (unitless)") # Table 1: EC50COLPMB 0.33 'If MIC = 1 mg/L' (RSE 13.2%); linear EC50 = a x MIC (Table S2, model P6)
 
     # --- General pharmacodynamic interaction (Table 1, Eq 11) ---
@@ -171,12 +171,12 @@ Soeorg_2026_meropenem_colistin_polymyxinB <- function() {
     }
 
     # Inoculum effects (Eq 7-8).
-    emax_mero_inoc <- emax_mero * (INOC_LOG10CFU / 6)^e_inoc_emax_mero
+    emax_mero_inoc <- emax_mero * (INOC_LOG10CFU / 6)^cov_inoc_emax_mero
     inoc8 <- 0
     if (INOC_LOG10CFU >= 7.5) {
       inoc8 <- 1
     }
-    emax_col_inoc <- emax_col * e_inoc8_emax_col^inoc8
+    emax_col_inoc <- emax_col * cov_inoc8_emax_col^inoc8
 
     # EC50 as a multiple of the MIC with interisolate variability.
     ec50_mero_i <- exp(lec50_mero + etalec50_mero) * MIC_MEROPENEM
@@ -189,7 +189,7 @@ Soeorg_2026_meropenem_colistin_polymyxinB <- function() {
 
     # Single-drug kill rates (Eq 9-10); the carbapenemase effect multiplies the
     # meropenem Emax when CARBAPENEMASE_POS = 1.
-    k_mero <- emax_mero_inoc * e_carbapenemase_emax_mero^CARBAPENEMASE_POS *
+    k_mero <- emax_mero_inoc * cov_carbapenemase_emax_mero^CARBAPENEMASE_POS *
       (1 + int_emax) * (1 - aron_mero) * c_mero /
       (ec50_mero_i * (1 - int_ec50) + c_mero)
     k_col <- emax_col_inoc * (1 - aron_col) * c_col / (ec50_col_i + c_col)

@@ -97,9 +97,9 @@ Kumar_2026_csx1004_squirrelmonkey <- function() {
     # Treatment-group effect on the central volume of distribution: the
     # high-dose (40 mg/kg) shift relative to the 10 mg/kg IV reference,
     # estimated separately in the IV and SC strata (Kumar 2026 Eq 3, Table 2).
-    e_dose_high_vc_iv <- 0.68
+    cov_dose_high_vc_iv <- 0.68
     label("Central-volume shift of the 40 mg/kg IV cohort vs 10 mg/kg IV reference (unitless)")
-    e_dose_high_vc_sc <- 0.86
+    cov_dose_high_vc_sc <- 0.86
     label("Central-volume shift of the 40 mg/kg SC cohort vs 10 mg/kg IV reference (unitless)")
 
     # Inter-individual variability (Table 2, reported as omega SD; variance = SD^2)
@@ -119,7 +119,7 @@ Kumar_2026_csx1004_squirrelmonkey <- function() {
 
     ka <- exp(lka)
     cl <- exp(lcl + etalcl)
-    vc <- exp(lvc + e_dose_high_vc_iv * grpIV40 + e_dose_high_vc_sc * grpSC40 + etalvc)
+    vc <- exp(lvc + cov_dose_high_vc_iv * grpIV40 + cov_dose_high_vc_sc * grpSC40 + etalvc)
     vp <- exp(lvp + etalvp)
     q <- exp(lq)
     fdepot <- exp(lfdepot)

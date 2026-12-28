@@ -73,11 +73,11 @@ pointing at its origin. They are collected here for review.
 | Final clearance equation | `CL = 5.29 * CRE^1e-6 * WBC^-0.165 + 1e-6*HTA + 0.825*VAN + 1.28*COL` | Abstract; Results paragraph following Table 2 (the display equation itself is a figure in the PDF and is transcribed from the Abstract, which prints it in full) |
 | `lcl` = `log(5.29)` | 5.29 L/h | Table 3, row "Clearance (L/h) (theta 1)"; SE 0.038, 95% CI 5.215 - 5.365 |
 | `lvc` = `log(2.05)` | 2.05 L | Table 3, row "Volume of distribution (L) (theta 2)"; SE 0.006, 95% CI 2.039 - 2.061 |
-| `e_creat_cl` | 0.000001 | Abstract equation; Table 3 row "Effect of CRE" prints estimate, SE and both CI limits as 0.0000 |
-| `e_wbc_cl` | -0.165 | Table 3, row "Effect of WBCs"; SE 0.0545, 95% CI -0.219 to -0.110 |
-| `e_dis_hypert_cl` | 0.000001 | Abstract equation; Table 3 row "Effect of HTA" prints estimate, SE and both CI limits as 0.0000 |
-| `e_conmed_vancomycin_cl` | 0.825 L/h | Table 3, row "Effect of VAN"; SE 0.054, 95% CI 0.770 - 0.879 |
-| `e_conmed_colistimethate_cl` | 1.28 L/h | Table 3, row "Effect of COL"; SE 0.05, 95% CI 1.23 - 1.33 |
+| `cov_creat_cl` | 0.000001 | Abstract equation; Table 3 row "Effect of CRE" prints estimate, SE and both CI limits as 0.0000 |
+| `cov_wbc_cl` | -0.165 | Table 3, row "Effect of WBCs"; SE 0.0545, 95% CI -0.219 to -0.110 |
+| `cov_dis_hypert_cl` | 0.000001 | Abstract equation; Table 3 row "Effect of HTA" prints estimate, SE and both CI limits as 0.0000 |
+| `cov_conmed_vancomycin_cl` | 0.825 L/h | Table 3, row "Effect of VAN"; SE 0.054, 95% CI 0.770 - 0.879 |
+| `cov_conmed_colistimethate_cl` | 1.28 L/h | Table 3, row "Effect of COL"; SE 0.05, 95% CI 1.23 - 1.33 |
 | `etalcl` variance | 0.0215 | Table 3, row "Inter-individual variance of CL (omega^2 CL)"; SE 0.0146, 95% CI 0.0000 - 0.0501 |
 | Exponential IIV placement (multiplies the whole bracket) | n/a | Table 2, base / univariate / full model rows, all of the form `[...] x Exp[ETA(1)]` |
 | `propSd` = `sqrt(0.44)` = 0.6633 | 0.44 (variance) | Table 3, row "Residual error variance (sigma^2 CL)"; SE 0.066, 95% CI 0.310 - 0.570. Form from Methods 2.3; see Errata |

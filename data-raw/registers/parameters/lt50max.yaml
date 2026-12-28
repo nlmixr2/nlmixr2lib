@@ -7,7 +7,7 @@ role: 'The value of the sigmoid''s driver (in the founding examples, the subject
   `dmax` / `imax` of a disease-progression measure has occurred: `S = S0 * (1 - imax
   * age^hill / (t50max^hill + age^hill))` for a decline, or `S0 + dmax * ...` for
   a rise. Log form `lt50max` carries the `ini()` typical value and the exponential
-  IIV `etalt50max`; covariate effects are `e_<cov>_t50max`.'
+  IIV `etalt50max`; covariate effects are `cov_<cov>_t50max`.'
 source_aliases:
 - alias: DPT50
   note: '`DPT50`, `TV_DPT50` -- Ramesh 2025 Table 2A (age at half of the maximum fractional

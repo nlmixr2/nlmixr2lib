@@ -139,11 +139,11 @@ Ali_2026_dolutegravir <- function() {
     lvc <- log(30.8)
     label("Apparent volume of distribution V/F for a 70 kg adult (L)") # Table 2 V/F 30.8 L (RSE 15.7%, 95% CI 21.314-40.286); Data S1 THETA(2)
 
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL/F (unitless)") # Table 2 footnote 'CL/F = TVCL x (WT/70)*0.75'; Data S1 '(WT/70)**0.75' (literal)
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on V/F (unitless)") # Table 2 footnote 'V/F = TVV x (WT/70)*1.0'; Data S1 'TVV = THETA(2)*(WT/70)'
-    e_smoke_cl <- 0.625
+    cov_smoke_cl <- 0.625
     label("Fractional increase in CL/F for current smokers (unitless)") # Table 2 Smoking 0.625 (RSE 47.2%, 95% CI 0.047-1.203), footnote 'Smokers 62.5% higher clearance'; Data S1 THETA(7)
 
     # CSF effect compartment (second, sequential step)
@@ -172,8 +172,8 @@ Ali_2026_dolutegravir <- function() {
   model({
     # Individual parameters (Data S1 plasma $PK)
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (1 + e_smoke_cl * SMOKE)
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (1 + cov_smoke_cl * SMOKE)
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
     kel <- cl / vc
     ke0 <- exp(lke0)
     kp_csf <- exp(lkp_csf)

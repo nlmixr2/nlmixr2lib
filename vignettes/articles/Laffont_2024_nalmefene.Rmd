@@ -50,7 +50,7 @@ collects them for review.
 | Equation / parameter        | Value                  | Source location |
 |-----------------------------|------------------------|-----------------|
 | `lcl` (CL/F)                | `log(63.7)` L/h        | Table 1 |
-| `e_wt_cl` (allometric on CL/F) | `0.572`             | Table 1 (exponent of (WT/74.7) for CL/F) |
+| `cov_wt_cl` (allometric on CL/F) | `0.572`             | Table 1 (exponent of (WT/74.7) for CL/F) |
 | `lvc` (Vc/F)                | `log(15.2)` L          | Table 1 |
 | `lq` (Q/F)                  | `log(81.3)` L/h        | Table 1 |
 | `lvp` (Vp/F)                | `log(522)` L           | Table 1 |

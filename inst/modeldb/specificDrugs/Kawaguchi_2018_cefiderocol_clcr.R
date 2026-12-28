@@ -272,11 +272,11 @@ Kawaguchi_2018_cefiderocol_clcr <- function() {
     #   V2 = 5.41 * (body weight/74.1)^0.689
     # Each exponent / factor also appears as its own Table 2 row, so every
     # value below is printed twice in the paper and the two agree.
-    e_crcl_cl <- 0.653; label("Power exponent on (CRCL / 90.0) for CL (unitless)") # Table 2, 'Effect of renal function marker on CL', CLCR column = 0.653 (RSE 3.9%); footnote c
-    e_wt_vc <- 0.798; label("Power exponent on (WT / 74.1) for V1 (unitless)") # Table 2, 'Effect of body wt on V 1', CLCR column = 0.798 (RSE 12.2%); footnote c
-    e_wt_vp <- 0.698; label("Power exponent on (WT / 74.1) for V2 (unitless)") # Table 2, 'Effect of body wt on V 2', CLCR column = 0.698 (RSE 17.3%); footnote c
-    e_infect_cl <- 1.26; label("Multiplicative effect of active infection on CL (unitless)") # Table 2, 'Effect of disease status on CL', CLCR column = 1.26 (RSE 3.1%); footnote c exponentiated by disease status
-    e_infect_vc <- 1.36; label("Multiplicative effect of active infection on V1 (unitless)") # Table 2, 'Effect of disease status on V 1', CLCR column = 1.36 (RSE 4.9%); footnote c exponentiated by disease status
+    cov_crcl_cl <- 0.653; label("Power exponent on (CRCL / 90.0) for CL (unitless)") # Table 2, 'Effect of renal function marker on CL', CLCR column = 0.653 (RSE 3.9%); footnote c
+    cov_wt_vc <- 0.798; label("Power exponent on (WT / 74.1) for V1 (unitless)") # Table 2, 'Effect of body wt on V 1', CLCR column = 0.798 (RSE 12.2%); footnote c
+    cov_wt_vp <- 0.698; label("Power exponent on (WT / 74.1) for V2 (unitless)") # Table 2, 'Effect of body wt on V 2', CLCR column = 0.698 (RSE 17.3%); footnote c
+    cov_infect_cl <- 1.26; label("Multiplicative effect of active infection on CL (unitless)") # Table 2, 'Effect of disease status on CL', CLCR column = 1.26 (RSE 3.1%); footnote c exponentiated by disease status
+    cov_infect_vc <- 1.36; label("Multiplicative effect of active infection on V1 (unitless)") # Table 2, 'Effect of disease status on V 1', CLCR column = 1.36 (RSE 4.9%); footnote c exponentiated by disease status
 
     # Interindividual variability. Table 2 reports IIV as a percent CV. For
     # THIS research group the percent CV is the omega standard deviation
@@ -317,10 +317,10 @@ Kawaguchi_2018_cefiderocol_clcr <- function() {
     # raw mL/min creatinine clearance already carries body scale, so CL takes
     # no separate body-weight term, and the disease-status factor acts on
     # BOTH CL and V1. Q2, Q3 and V3 carry neither covariates nor IIV.
-    cl <- exp(lcl + etalcl) * (CRCL / 90.0)^e_crcl_cl * e_infect_cl^DIS_INFECT_ACTIVE
-    vc <- exp(lvc + etalvc) * (WT / 74.1)^e_wt_vc * e_infect_vc^DIS_INFECT_ACTIVE
+    cl <- exp(lcl + etalcl) * (CRCL / 90.0)^cov_crcl_cl * cov_infect_cl^DIS_INFECT_ACTIVE
+    vc <- exp(lvc + etalvc) * (WT / 74.1)^cov_wt_vc * cov_infect_vc^DIS_INFECT_ACTIVE
     q <- exp(lq)
-    vp <- exp(lvp + etalvp) * (WT / 74.1)^e_wt_vp
+    vp <- exp(lvp + etalvp) * (WT / 74.1)^cov_wt_vp
     q2 <- exp(lq2)
     vp2 <- exp(lvp2)
 

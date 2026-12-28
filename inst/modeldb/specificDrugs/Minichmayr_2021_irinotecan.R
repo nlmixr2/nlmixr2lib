@@ -144,7 +144,7 @@ Minichmayr_2021_irinotecan <- function() {
     # SN-38. Apparent parameters (divided by the formation fraction).
     # ---------------------------------------------------------------
     lcl_sn38 <- log(1040); label("SN-38 apparent clearance in UGT1A1 wild type, CL_SN-38_WT (L/h)") # Table I CLSN-38_WT = 1040 L/h
-    e_ugt1a1pm_cl_sn38 <- fixed(-0.357); label("Fractional change in SN-38 clearance in UGT1A1 poor metabolisers (unitless)") # Methods 'CLSN-38 -35.7% for UGT1A1*28/*28 or *1/*28' (ref 17); Table I CLSN-38_PM '(668.7) calc.' = 1040 * (1 - 0.357)
+    cov_ugt1a1pm_cl_sn38 <- fixed(-0.357); label("Fractional change in SN-38 clearance in UGT1A1 poor metabolisers (unitless)") # Methods 'CLSN-38 -35.7% for UGT1A1*28/*28 or *1/*28' (ref 17); Table I CLSN-38_PM '(668.7) calc.' = 1040 * (1 - 0.357)
     lq_sn38 <- log(1690); label("SN-38 apparent intercompartmental clearance in wild type, Q5_WT (L/h)") # Table I Q5WT = 1690 L/h
     lq_sn38_pm <- log(1290); label("SN-38 apparent intercompartmental clearance in poor metabolisers, Q5_PM (L/h)") # Table I Q5PM = 1290 L/h
     lvc_sn38 <- log(411); label("SN-38 apparent central volume V4 (L)") # Table I V4 = 411 L
@@ -219,7 +219,7 @@ Minichmayr_2021_irinotecan <- function() {
     # Mixture subpopulations: separate SN-38 clearance IIV and Q5 per group
     cl_sn38 <- bsa_scale *
       ((1 - ugt1a1_pm) * exp(lcl_sn38 + etalcl_sn38) +
-        ugt1a1_pm * exp(lcl_sn38 + etalcl_sn38_pm) * (1 + e_ugt1a1pm_cl_sn38))
+        ugt1a1_pm * exp(lcl_sn38 + etalcl_sn38_pm) * (1 + cov_ugt1a1pm_cl_sn38))
     q_sn38 <- bsa_scale *
       ((1 - ugt1a1_pm) * exp(lq_sn38 + q_sn38_eta_scale * etalcl_sn38) +
         ugt1a1_pm * exp(lq_sn38_pm + q_sn38_pm_eta_scale * etalcl_sn38_pm))

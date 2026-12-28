@@ -108,13 +108,13 @@ Fujita_2026_influenza <- function() {
     lv0 <- log(0.492)
     label("Viral titre at inoculation V(0), influenza A (TCID50/mL)") # S8 Table: V(0) population value 0.492 TCID50/mL
 
-    e_influenza_b_beta <- 1.65
+    cov_influenza_b_beta <- 1.65
     label("Influenza B shift in log(beta) (unitless)") # S8 Table: covariate for genotype B on beta = 1.65 (Wald p = 1.37 x 10^-2)
-    e_influenza_b_gamma <- -0.739
+    cov_influenza_b_gamma <- -0.739
     label("Influenza B shift in log(gamma) (unitless)") # S8 Table: covariate for genotype B on gamma = -0.739 (Wald p = 2.47 x 10^-13)
-    e_influenza_b_delta <- -0.595
+    cov_influenza_b_delta <- -0.595
     label("Influenza B shift in log(delta) (unitless)") # S8 Table: covariate for genotype B on delta = -0.595 (Wald p = 2.98 x 10^-3)
-    e_influenza_b_V0 <- 0.959
+    cov_influenza_b_V0 <- 0.959
     label("Influenza B shift in log(V(0)) (unitless)") # S8 Table: covariate for genotype B on V(0) = 0.959 (Wald p = 0.659)
 
     # S8 Table column 'Variance of individual parameters'. Read as the Monolix
@@ -130,10 +130,10 @@ Fujita_2026_influenza <- function() {
   })
 
   model({
-    beta <- exp(lbeta + e_influenza_b_beta * INFLUENZA_B + etalbeta)
-    gamma <- exp(lgamma + e_influenza_b_gamma * INFLUENZA_B + etalgamma)
-    delta <- exp(ldelta + e_influenza_b_delta * INFLUENZA_B + etaldelta)
-    V0 <- exp(lv0 + e_influenza_b_V0 * INFLUENZA_B + etalv0)
+    beta <- exp(lbeta + cov_influenza_b_beta * INFLUENZA_B + etalbeta)
+    gamma <- exp(lgamma + cov_influenza_b_gamma * INFLUENZA_B + etalgamma)
+    delta <- exp(ldelta + cov_influenza_b_delta * INFLUENZA_B + etaldelta)
+    V0 <- exp(lv0 + cov_influenza_b_V0 * INFLUENZA_B + etalv0)
 
     # Equation 1: target-cell fraction f and viral titre V, with free virus
     # in quasi-steady state with infected cells.

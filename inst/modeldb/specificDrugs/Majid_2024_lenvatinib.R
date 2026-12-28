@@ -164,19 +164,19 @@ Majid_2024_lenvatinib <- function() {
 
     # ---- Allometric exponents. Both were held FIXED in the source control
     # stream (Text S1 $THETA slots 12 and 13 carry the FIX flag).
-    e_wt_cl    <- fixed(0.75); label("Allometric exponent of body weight on CL/F, Q1/F and Q2/F (unitless)")     # Majid 2024 Text S1 $THETA 12: '0.75 FIX ;[WGT_CL]'; Table 1 footnote CL/F = 6.28 * (BW/73.2)^0.75
-    e_wt_vc_vp     <- fixed(1.0);  label("Allometric exponent of body weight on V1/F, V2/F and V3/F (unitless)")     # Majid 2024 Text S1 $THETA 13: '1 FIX ;[WGT_Volume]'; Table 1 footnote V1/F = 46.0 * (BW/73.2)
+    cov_wt_cl    <- fixed(0.75); label("Allometric exponent of body weight on CL/F, Q1/F and Q2/F (unitless)")     # Majid 2024 Text S1 $THETA 12: '0.75 FIX ;[WGT_CL]'; Table 1 footnote CL/F = 6.28 * (BW/73.2)^0.75
+    cov_wt_vc_vp     <- fixed(1.0);  label("Allometric exponent of body weight on V1/F, V2/F and V3/F (unitless)")     # Majid 2024 Text S1 $THETA 13: '1 FIX ;[WGT_Volume]'; Table 1 footnote V1/F = 46.0 * (BW/73.2)
 
     # ---- Covariate effects on CL/F. The source reports each as a
     # multiplicative ratio entering the power form theta^covariate; they are
-    # stored on the log scale here so exp(e_* * cov) reproduces theta^cov.
-    e_cyp3a4_inh_cl  <- log(0.896); label("Log-effect of concomitant CYP3A4 inhibitor on CL/F (unitless)")   # Majid 2024 Table 1: CYP3A4 inhibitors ~ CL/F ratio 0.896 (%RSE 5.30); Discussion: CL/F decreased by 10.4 percent
-    e_alb_cl         <- log(0.900); label("Log-effect of serum albumin < 30 g/L on CL/F (unitless)")         # Majid 2024 Table 1: Albumin ~ CL/F ratio 0.900 (%RSE 1.98); Discussion: CL/F decreased by 10.0 percent with albumin below 30 g/L
-    e_alp_cl         <- log(0.910); label("Log-effect of alkaline phosphatase > ULN on CL/F (unitless)")     # Majid 2024 Table 1: ALP (> ULN) ~ CL/F ratio 0.910 (%RSE 0.956); Discussion: CL/F decreased by 9 percent
-    e_dis_healthy_cl <- log(1.19);  label("Log-effect of healthy-subject cohort on CL/F (unitless)")         # Majid 2024 Table 1: Healthy population ~ CL/F ratio 1.19 (%RSE 4.81)
-    e_tumtp_dtc_cl   <- log(0.951); label("Log-effect of DTC tumor type on CL/F (unitless)")                 # Majid 2024 Table 1: DTC population ~ CL/F ratio 0.951 (%RSE 3.65)
-    e_tumtp_hcc_cl   <- log(0.862); label("Log-effect of HCC tumor type on CL/F (unitless)")                 # Majid 2024 Table 1: HCC population ~ CL/F ratio 0.862 (%RSE 3.63)
-    e_tumtp_rcc_cl   <- log(0.851); label("Log-effect of RCC tumor type on CL/F (unitless)")                 # Majid 2024 Table 1: RCC population ~ CL/F ratio 0.851 (%RSE 3.48)
+    # stored on the log scale here so exp(cov_* * cov) reproduces theta^cov.
+    cov_cyp3a4_inh_cl  <- log(0.896); label("Log-effect of concomitant CYP3A4 inhibitor on CL/F (unitless)")   # Majid 2024 Table 1: CYP3A4 inhibitors ~ CL/F ratio 0.896 (%RSE 5.30); Discussion: CL/F decreased by 10.4 percent
+    cov_alb_cl         <- log(0.900); label("Log-effect of serum albumin < 30 g/L on CL/F (unitless)")         # Majid 2024 Table 1: Albumin ~ CL/F ratio 0.900 (%RSE 1.98); Discussion: CL/F decreased by 10.0 percent with albumin below 30 g/L
+    cov_alp_cl         <- log(0.910); label("Log-effect of alkaline phosphatase > ULN on CL/F (unitless)")     # Majid 2024 Table 1: ALP (> ULN) ~ CL/F ratio 0.910 (%RSE 0.956); Discussion: CL/F decreased by 9 percent
+    cov_dis_healthy_cl <- log(1.19);  label("Log-effect of healthy-subject cohort on CL/F (unitless)")         # Majid 2024 Table 1: Healthy population ~ CL/F ratio 1.19 (%RSE 4.81)
+    cov_tumtp_dtc_cl   <- log(0.951); label("Log-effect of DTC tumor type on CL/F (unitless)")                 # Majid 2024 Table 1: DTC population ~ CL/F ratio 0.951 (%RSE 3.65)
+    cov_tumtp_hcc_cl   <- log(0.862); label("Log-effect of HCC tumor type on CL/F (unitless)")                 # Majid 2024 Table 1: HCC population ~ CL/F ratio 0.862 (%RSE 3.63)
+    cov_tumtp_rcc_cl   <- log(0.851); label("Log-effect of RCC tumor type on CL/F (unitless)")                 # Majid 2024 Table 1: RCC population ~ CL/F ratio 0.851 (%RSE 3.48)
 
     # ---- Inter-individual variability. Majid 2024 Table 1 reports IIV under
     # a 'CV%' header whose abbreviation footnote defines it explicitly as
@@ -222,23 +222,23 @@ Majid_2024_lenvatinib <- function() {
     d1 <- exp(ld1 + etald1)
 
     cl <- exp(lcl + etalcl) *
-      (WT / ref_wt)^e_wt_cl *
-      exp(e_cyp3a4_inh_cl  * CONMED_CYP3A4_INH) *
-      exp(e_alb_cl         * alb_low) *
-      exp(e_alp_cl         * alp_high) *
-      exp(e_dis_healthy_cl * DIS_HEALTHY) *
-      exp(e_tumtp_dtc_cl   * TUMTP_DTC) *
-      exp(e_tumtp_hcc_cl   * TUMTP_HCC) *
-      exp(e_tumtp_rcc_cl   * TUMTP_RCC)
+      (WT / ref_wt)^cov_wt_cl *
+      exp(cov_cyp3a4_inh_cl  * CONMED_CYP3A4_INH) *
+      exp(cov_alb_cl         * alb_low) *
+      exp(cov_alp_cl         * alp_high) *
+      exp(cov_dis_healthy_cl * DIS_HEALTHY) *
+      exp(cov_tumtp_dtc_cl   * TUMTP_DTC) *
+      exp(cov_tumtp_hcc_cl   * TUMTP_HCC) *
+      exp(cov_tumtp_rcc_cl   * TUMTP_RCC)
 
-    vc  <- exp(lvc  + etalvc)  * (WT / ref_wt)^e_wt_vc_vp
-    vp  <- exp(lvp  + etalvp)  * (WT / ref_wt)^e_wt_vc_vp
-    vp2 <- exp(lvp2 + etalvp2) * (WT / ref_wt)^e_wt_vc_vp
+    vc  <- exp(lvc  + etalvc)  * (WT / ref_wt)^cov_wt_vc_vp
+    vp  <- exp(lvp  + etalvp)  * (WT / ref_wt)^cov_wt_vc_vp
+    vp2 <- exp(lvp2 + etalvp2) * (WT / ref_wt)^cov_wt_vc_vp
 
     # No IIV on the inter-compartmental clearances (Text S1 assigns no ETA
     # to Q3 or Q4, and Table 1 reports no IIV row for Q1 or Q2).
-    q  <- exp(lq)  * (WT / ref_wt)^e_wt_cl
-    q2 <- exp(lq2) * (WT / ref_wt)^e_wt_cl
+    q  <- exp(lq)  * (WT / ref_wt)^cov_wt_cl
+    q2 <- exp(lq2) * (WT / ref_wt)^cov_wt_cl
 
     # ---- ODE system. Text S1 uses ADVAN12 TRANS4, whose compartment 1 is
     # the absorption depot, and defines a duration parameter D1 for that

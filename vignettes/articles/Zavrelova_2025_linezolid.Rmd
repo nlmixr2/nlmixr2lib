@@ -69,12 +69,12 @@ collects them in one place for review.
 | One compartment, linear elimination, combined residual error | n/a | Results 3.2, first paragraph |
 | `lvc` (Vd_pop) | 99.44 L | Table 2, Fixed effects (RSE 23.1%) |
 | `lcl` (CL_pop) | 46.93 L/h | Table 2, Fixed effects (RSE 25.2%) |
-| `e_age_vc` (beta_Vd_Age) | -0.013 /year | Table 2, Fixed effects (RSE 28.8%) |
-| `e_age_cl` (beta_CL_Age) | -0.023 /year | Table 2, Fixed effects (RSE 18.4%) |
-| `e_day4_cl` (beta_CL_4th day) | -0.40 | Table 2, Fixed effects (RSE 13.3%) |
+| `cov_age_vc` (beta_Vd_Age) | -0.013 /year | Table 2, Fixed effects (RSE 28.8%) |
+| `cov_age_cl` (beta_CL_Age) | -0.023 /year | Table 2, Fixed effects (RSE 18.4%) |
+| `cov_day4_cl` (beta_CL_4th day) | -0.40 | Table 2, Fixed effects (RSE 13.3%) |
 | `etalvc` (Omega_Vd) | 0.23 SD -> 0.0529 var | Table 2, SD of random effects (RSE 21.2%) |
 | `etalcl` (Omega_CL) | 0.26 SD -> 0.0676 var | Table 2, SD of random effects (RSE 18.4%) |
-| `etae_day4_cl` (Omega_CL_4th day) | 0.21 SD -> 0.0441 var | Table 2, SD of random effects (RSE 20.7%) |
+| `etacov_day4_cl` (Omega_CL_4th day) | 0.21 SD -> 0.0441 var | Table 2, SD of random effects (RSE 20.7%) |
 | `addSd` (Constant) | 0.63 mg/L | Table 2, Error model parameters (RSE 20.2%) |
 | `propSd` (Proportional) | 0.052 | Table 2, Error model parameters (RSE 33.3%) |
 | `AGE` covariate, uncentred | median 59 y | Table 1; Results 3.2 worked example |
@@ -814,8 +814,8 @@ underexposure for overexposure, and age-scaling improves on both fixed regimens
   `omega_<name>` random-effect SD under the same name, as Table 2 shows. Monolix
   reports inter-occasion variability as `gamma_<parameter>` instead, and the
   source never mentions occasions. The model file therefore writes
-  `(e_day4_cl + etae_day4_cl) * DAY4`, following the same
-  `(e_<cov>_<param> + etae_<cov>_<param>) * COV` idiom as
+  `(cov_day4_cl + etacov_day4_cl) * DAY4`, following the same
+  `(cov_<cov>_<param> + etacov_<cov>_<param>) * COV` idiom as
   `Cammarata_2024_sulbactam_durlobactam.R`. The alternative reading -- IOV on CL
   across two occasions -- would give day-4 log-CL the same total SD
   (`sqrt(0.26^2 + 0.21^2)` = 0.335) but would also inflate day-1 log-CL SD from

@@ -132,10 +132,10 @@ Park_2021_acute_ischemic_stroke_mrs <- function() {
     emax_diab <- 0.322
     label("Maximum fractional decrease of the disease-progression multiplier in patients with diabetes (unitless)")
     # Table 3 'Emax, DM(+)' = 0.322 (RSE 22.3%)
-    e_infarct_volume_delta_emax <- -0.102
+    cov_infarct_volume_delta_emax <- -0.102
     label("Additive effect of transformed infarct growth (TDLV / 21 cm3) on Emax (unitless)")
     # Table 3 'Theta Emax-TDLV' = -0.102 (RSE 34.2%)
-    e_score_nihss_emax <- -0.149
+    cov_score_nihss_emax <- -0.149
     label("Additive effect of baseline NIHSS (NIHSS / 4) on Emax (unitless)")
     # Table 3 'Theta Emax-NIHSS' = -0.149 (RSE 17.0%)
     lt50max <- log(0.713)
@@ -157,8 +157,8 @@ Park_2021_acute_ischemic_stroke_mrs <- function() {
     # Park 2021 equation for TVEmax: EmaxDM(-) is 0 in patients with DM and
     # EmaxDM(+) is 0 in patients without DM (Table 3 footnote).
     emax <- emax_nodiab * (1 - DIS_DIAB) + emax_diab * DIS_DIAB +
-      e_infarct_volume_delta_emax * (tdlv / 21) +
-      e_score_nihss_emax * (SCORE_NIHSS / 4)
+      cov_infarct_volume_delta_emax * (tdlv / 21) +
+      cov_score_nihss_emax * (SCORE_NIHSS / 4)
     t50max <- exp(lt50max)
 
     # Inhibitory Emax disease progression, Park 2021 Equation 2.

@@ -83,15 +83,15 @@ str(mod_ui$population)
 | `lvc` | log(72.973) L | Table 2 'V1'; `$THETA(2)` |
 | `lq` | log(2.438) L/h | Table 2 'Q'; `$THETA(3)` |
 | `lvp` | log(46.306) L | Table 2 'V2'; `$THETA(4)` |
-| `e_ffm_cl` | 0.75 (fixed) | Results text; code `(FFM/70) ** 0.75` on CL and Q |
-| `e_ffm_vc` | 0.6 (fixed) | Results text; code `(FFM/70) ** 0.6` on V1 and V2 |
-| `e_crcl_cl` | 0.841 | Table 2 'CKDEPICL'; `$THETA(5)` |
-| `e_age_cl` | -0.4 | Table 2 'AGECL'; `$THETA(8)` |
+| `cov_ffm_cl` | 0.75 (fixed) | Results text; code `(FFM/70) ** 0.75` on CL and Q |
+| `cov_ffm_vc` | 0.6 (fixed) | Results text; code `(FFM/70) ** 0.6` on V1 and V2 |
+| `cov_crcl_cl` | 0.841 | Table 2 'CKDEPICL'; `$THETA(5)` |
+| `cov_age_cl` | -0.4 | Table 2 'AGECL'; `$THETA(8)` |
 | IIV block CL, V1, CL_CRRT | 0.132; 0.046, 0.0888; 0.115, 0.0879, 0.275 | supplement `$OMEGA BLOCK(3)`; Table 2 %CV = 100 * sqrt(element) |
 | `etalvp` | 0.706 | supplement `$OMEGA`; Table 2 'IIV V2' 84.039 |
 | `propSd` | sqrt(0.0111) = 0.10536 | supplement `$SIGMA` PROP (see Assumptions) |
 | `addSd` | sqrt(2.64) = 1.6248 mg/L | supplement `$SIGMA` ADD (see Assumptions) |
-| `e_rrt_crrt_active_sd` | 0.702 | Table 2 'ERRFAC'; `$THETA(7)` |
+| `cov_rrt_crrt_active_sd` | 0.702 | Table 2 'ERRFAC'; `$THETA(7)` |
 | CL equation | `CL_renal + CRRT * CL_CRRT` | Results structural equations; supplement `$PK` |
 | Residual error | `Y = C(1 + ERRFAC*eps1) + ERRFAC*eps2` | supplement `$ERROR` |
 | CKD-EPI 2021, CG eGFR | covariate derivation | Methods equations |

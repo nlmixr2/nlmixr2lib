@@ -80,7 +80,7 @@ Alhadab_2020_venetoclax_digoxin <- function() {
     lka <- log(0.777); label("Digoxin absorption rate constant without venetoclax (1/h)") # Table 3 digoxin Ka = 0.777 1/h (RSE 19%)
     ltlag <- log(0.536); label("Digoxin absorption lag time (h)") # Table 3 D_ALAG = 0.536 h (RSE 19%)
     fe <- 0.438; label("Fraction of digoxin clearance excreted unchanged in urine (fraction)") # Table 3 Fe = 0.438 (RSE 2%); control stream DADT(6) = FE*CL2*CP2
-    e_venetoclax_f <- 1.08; label("Digoxin relative bioavailability when given with venetoclax, as a multiple of F alone (fraction)") # Table 3 digoxin F1 = 1.08 (RSE 2%)
+    cov_venetoclax_f <- 1.08; label("Digoxin relative bioavailability when given with venetoclax, as a multiple of F alone (fraction)") # Table 3 digoxin F1 = 1.08 (RSE 2%)
 
     # Venetoclax (Table 3, 'Venetoclax pharmacokinetics')
     lcl_venetoclax <- log(4.47); label("Venetoclax clearance CL (L/h)") # Table 3 venetoclax CL = 4.47 L/h (RSE 8%)
@@ -152,7 +152,7 @@ Alhadab_2020_venetoclax_digoxin <- function() {
       q_venetoclax / vp_venetoclax * peripheral1_venetoclax
 
     alag(depot) <- tlag
-    f(depot) <- 1 + (e_venetoclax_f - 1) * CONMED_VENETOCLAX
+    f(depot) <- 1 + (cov_venetoclax_f - 1) * CONMED_VENETOCLAX
     alag(depot_venetoclax) <- tlag_venetoclax
     f(depot_venetoclax) <- exp(lfdepot_venetoclax)
 

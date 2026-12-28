@@ -146,8 +146,8 @@ Wu_2026_linezolid <- function() {
 
     # Power exponents, Results 3.2.2: V = 30.7 x (WT/61.5)^2.16 and
     # CL = 7.37 x (CLcr/106.5)^1.35.
-    e_wt_vc <- 2.16; label("Power exponent of (WT/61.5) on central volume (unitless)") # Wu 2026 Table 2 WT_V = 2.16 (RSE 21.5%; bootstrap median 2.19, 95% CI 0.51-2.99)
-    e_crcl_cl <- 1.35; label("Power exponent of (CLcr/106.5) on CL (unitless)")       # Wu 2026 Table 2 CLcr_CL = 1.35 (RSE 22.9%; bootstrap median 1.35, 95% CI 0.72-1.93)
+    cov_wt_vc <- 2.16; label("Power exponent of (WT/61.5) on central volume (unitless)") # Wu 2026 Table 2 WT_V = 2.16 (RSE 21.5%; bootstrap median 2.19, 95% CI 0.51-2.99)
+    cov_crcl_cl <- 1.35; label("Power exponent of (CLcr/106.5) on CL (unitless)")       # Wu 2026 Table 2 CLcr_CL = 1.35 (RSE 22.9%; bootstrap median 1.35, 95% CI 0.72-1.93)
 
     # Inter-individual variability, exponential (Methods Equation 1). Methods
     # 2.2.1 defines the reported percentage as CV% = sqrt(omega^2) x 100, so
@@ -170,8 +170,8 @@ Wu_2026_linezolid <- function() {
 
     # Individual PK parameters, Results 3.2.2 with exponential IIV
     # (Methods Equation 1).
-    vc <- exp(lvc + etalvc) * wt_norm^e_wt_vc
-    cl <- exp(lcl + etalcl) * crcl_norm^e_crcl_cl
+    vc <- exp(lvc + etalvc) * wt_norm^cov_wt_vc
+    cl <- exp(lcl + etalcl) * crcl_norm^cov_crcl_cl
 
     kel <- cl / vc
 

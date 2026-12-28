@@ -27,7 +27,7 @@ Kawuma_2022_dolutegravir <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male) in the canonical register; the SOURCE paper's reference category is FEMALE",
-      notes = "The control stream multiplies ka by THETA(12) when SEX = 1, and Table 2 labels the effect 'Male sex on ka (%)' = -43.0, so the source reference category is female and the printed typical ka of 1.61 /h belongs to women. The effect is applied to the complement, ka * (1 + e_sexf_ka * (1 - SEXF)), as in Kawuma_2023_dolutegravir.R.",
+      notes = "The control stream multiplies ka by THETA(12) when SEX = 1, and Table 2 labels the effect 'Male sex on ka (%)' = -43.0, so the source reference category is female and the printed typical ka of 1.61 /h belongs to women. The effect is applied to the complement, ka * (1 + cov_sexf_ka * (1 - SEXF)), as in Kawuma_2023_dolutegravir.R.",
       source_name = "SEX (1 = male)"
     ),
     CONMED_RIFAMPICIN = list(
@@ -127,30 +127,30 @@ Kawuma_2022_dolutegravir <- function() {
     # =========================================================================
     # Covariate effects.
     # =========================================================================
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent on the clearance parameters (unitless)")
     # Methods 'Pharmacokinetic analysis': 'The allometric exponents for
     # clearance and volume parameters were fixed at 0.75 and 1, respectively';
     # Table 2 footnote b (70 kg reference, on CL, Q, Vc and Vp).
 
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent on the volume parameters (unitless)")
     # Methods (fixed at 1 for volume parameters); Table 2 footnote b.
 
-    e_fed_tlag <- log(0.984 / 0.185)
+    cov_fed_tlag <- log(0.984 / 0.185)
     label("Log-ratio of the fed to the fasted absorption lag time (unitless)")
     # Table 2 rows 'Absorption lag time in RADIO study (h)' = 0.984 (0.579,
     # 1.44) and 'Absorption lag time in NCT01231542 study (h)' = 0.185;
     # control stream THETA(11) for STUDY = 2. RADIO dosed after a standard
-    # breakfast (Methods). exp(ltlag + e_fed_tlag) = 0.984 h exactly.
+    # breakfast (Methods). exp(ltlag + cov_fed_tlag) = 0.984 h exactly.
 
-    e_rifampicin_cl <- 1.44
+    cov_rifampicin_cl <- 1.44
     label("Fractional increase in CL/F with rifampicin coadministration (unitless)")
     # Table 2 row 'Rifampicin coadministration on CL (%)' = +144 (+126, +161);
     # Results 'Rifampicin coadministration increased dolutegravir clearance by
     # 144%'. Control stream multiplies CL by THETA(10) = 1 + 1.44 = 2.44.
 
-    e_sexf_ka <- -0.43
+    cov_sexf_ka <- -0.43
     label("Fractional change in ka in men relative to the female reference (unitless)")
     # Table 2 row 'Male sex on ka (%)' = -43.0 (-23.5, -60.1); Results 'Males
     # had a 43% lower absorption rate constant'. Control stream multiplies KA
@@ -206,13 +206,13 @@ Kawuma_2022_dolutegravir <- function() {
 
     # 2. Individual parameters. Allometric scaling on all four disposition
     #    parameters with a 70 kg reference.
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl *
-      (1 + e_rifampicin_cl * CONMED_RIFAMPICIN)
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
-    q <- exp(lq) * (WT / 70)^e_wt_cl
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc
-    ka <- exp(lka + iov_ka) * (1 + e_sexf_ka * (1 - SEXF))
-    tlag <- exp(ltlag + e_fed_tlag * FED + iov_tlag)
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl *
+      (1 + cov_rifampicin_cl * CONMED_RIFAMPICIN)
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
+    q <- exp(lq) * (WT / 70)^cov_wt_cl
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc
+    ka <- exp(lka + iov_ka) * (1 + cov_sexf_ka * (1 - SEXF))
+    tlag <- exp(ltlag + cov_fed_tlag * FED + iov_tlag)
     fdepot <- exp(lfdepot + iov_fdepot)
 
     # 3. Micro-constants (ADVAN4 TRANS1: K, K23, K32).

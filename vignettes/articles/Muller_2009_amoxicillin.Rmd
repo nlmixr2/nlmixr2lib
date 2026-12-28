@@ -116,7 +116,7 @@ Per-parameter origin is also recorded as in-file comments in
 | `lk50`    | `log(0.16)` 1/h | Table 2 row k50 (SE 0.033, CI 0.098-0.23) |
 | `lv4`     | `fixed(log(3.4))` L | Results paragraph 4 ("3.4 liters for the venous umbilical cord") |
 | `lv5`     | `fixed(log(11.9))` L | Results paragraph 4 ("11.9 liters for the neonate") |
-| `e_ga_vc` | `0.042` per week | Results paragraph 4 ("An increase in V1 of 4.2% per week") |
+| `cov_ga_vc` | `0.042` per week | Results paragraph 4 ("An increase in V1 of 4.2% per week") |
 | `etalcl` variance | `0.076` | Table 2 row `Interindividual variability in CL` (SE 0.026, CI 0.026-0.13) |
 | `etalvc` variance | `0.038` | Table 2 row `Interindividual variability in V1` (SE 0.013, CI 0.014-0.063) |
 | `propSd`, `propSd_Ccord`, `propSd_Cneonate` | `sqrt(0.03)` (= 0.173, 17.3%) | Table 2 row `Residual variability` (SE 0.004, CI 0.022-0.037); one proportional model shared by all matrices (Methods "PK analysis") |
@@ -668,7 +668,7 @@ Other deviations and assumptions:
   error, were "calculated" rather than estimated, and are scaling
   constants for the concentration observables only; they do not enter the
   amount dynamics.
-* **The gestational-age coefficient is a prose value.** `e_ga_vc = 0.042`
+* **The gestational-age coefficient is a prose value.** `cov_ga_vc = 0.042`
   comes from the sentence "An increase in V1 of 4.2% per week was found",
   not from a table row, and carries no reported uncertainty. The centring
   value 36.8 weeks is printed inside the covariate equation itself and

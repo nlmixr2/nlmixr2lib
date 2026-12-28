@@ -119,9 +119,9 @@ Zhang_2023_vancomycin_simultaneous <- function() {
     lvp <- log(56.4); label("Peripheral volume (L)") # Table 2: Vp = 56.4 L (RSE 10%)
 
     # Covariate effects
-    e_wt_cl <- 0.836; label("Power exponent of (TBW/60) on CL (unitless)") # Table 2: theta1 = 0.836 (RSE 8%)
-    e_age_cl <- -0.00570; label("Linear slope of (AGE - 40) on CL (1/year)") # Table 2: theta2 = -0.00570 (RSE 13%)
-    e_wt_vc <- 0.775; label("Power exponent of (TBW/60) on Vc (unitless)") # Table 2: theta3 = 0.775 (RSE 16%)
+    cov_wt_cl <- 0.836; label("Power exponent of (TBW/60) on CL (unitless)") # Table 2: theta1 = 0.836 (RSE 8%)
+    cov_age_cl <- -0.00570; label("Linear slope of (AGE - 40) on CL (1/year)") # Table 2: theta2 = -0.00570 (RSE 13%)
+    cov_wt_vc <- 0.775; label("Power exponent of (TBW/60) on Vc (unitless)") # Table 2: theta3 = 0.775 (RSE 16%)
 
     # Between-subject variability printed as CV%; omega^2 = log(1 + CV^2)
     # (the log-normal convention of the Leiden group's tables).
@@ -137,8 +137,8 @@ Zhang_2023_vancomycin_simultaneous <- function() {
     # Individual parameters (Table 2, simultaneous-model equations):
     #   CL = TVCL1 * (TBW/60)^theta1 * (1 + theta2 * (AGE - 40))
     #   Vc = TVVc1 * (TBW/60)^theta3
-    cl <- exp(lcl + etalcl) * (WT / 60)^e_wt_cl * (1 + e_age_cl * (AGE - 40))
-    vc <- exp(lvc) * (WT / 60)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 60)^cov_wt_cl * (1 + cov_age_cl * (AGE - 40))
+    vc <- exp(lvc) * (WT / 60)^cov_wt_vc
     q <- exp(lq)
     vp <- exp(lvp + etalvp)
 

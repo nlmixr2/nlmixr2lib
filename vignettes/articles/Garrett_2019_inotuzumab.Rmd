@@ -87,13 +87,13 @@ control stream.
 | `lcl_exp_kdes` (kdes) | 0.0337 1/h | Table 2, "k des, h-1" |
 | `lq` (Q) | 0.0405 L/h | Table 2, "Q, L/h" |
 | `lvp` (V2) | 5.10 L | Table 2, "V 2, L" |
-| `e_bsa_cl_exp_inf` | 1.54 | Table 2, "CL1 / BBSA effect"; OR3 `CL1BBSA` |
-| `e_bsa_cl_exp_component` | 1.64 | Table 2, "CL2 / BBSA effect"; OR3 `CL2BBSA` |
-| `e_bsa_vc` | 0.774 | Table 2, "V1 / BBSA effect"; OR3 `V1BBSA` (linear, not power) |
-| `e_all_cl_exp_inf` | -0.745 | Table 2, "CL1 / ALL effect"; OR3 `CLPTST` |
-| `e_all_cl_exp_kdes` | -0.860 | Table 2, "kdes / ALL effect"; OR3 `KDPTST` |
-| `e_blstpb_cl_exp_kdes` | -0.0401 | Table 2, "kdes / BLSTPB effect"; OR3 `KDESBLSTPB` |
-| `e_ritux_cl_exp_inf` | 0.155 | Table 2, "CL1 / RITX + InO effect"; OR3 `CL1RITX` |
+| `cov_bsa_cl_exp_inf` | 1.54 | Table 2, "CL1 / BBSA effect"; OR3 `CL1BBSA` |
+| `cov_bsa_cl_exp_component` | 1.64 | Table 2, "CL2 / BBSA effect"; OR3 `CL2BBSA` |
+| `cov_bsa_vc` | 0.774 | Table 2, "V1 / BBSA effect"; OR3 `V1BBSA` (linear, not power) |
+| `cov_all_cl_exp_inf` | -0.745 | Table 2, "CL1 / ALL effect"; OR3 `CLPTST` |
+| `cov_all_cl_exp_kdes` | -0.860 | Table 2, "kdes / ALL effect"; OR3 `KDPTST` |
+| `cov_blstpb_cl_exp_kdes` | -0.0401 | Table 2, "kdes / BLSTPB effect"; OR3 `KDESBLSTPB` |
+| `cov_ritux_cl_exp_inf` | 0.155 | Table 2, "CL1 / RITX + InO effect"; OR3 `CL1RITX` |
 | IIV variances (4) | 0.1789 / 0.1697 / 0.4516 / 0.2070 | Table 2 %CV column (42.3 / 41.2 / 67.2 / 45.5) squared, per footnote c |
 | IIV covariances (3) | 0.156 / 0.213 / 0.222 | Table 2, "CL1-V1", "CL1-CL2", "CL2-V1" |
 | `expSd` | 0.619 (ALL); 0.453 (NHL) | Table 2, sigma rows, read as SDs per OR3 `$SIGMA 1 FIX` |
@@ -215,9 +215,9 @@ kdes <- exp(th[["lcl_exp_kdes"]])
 # no-rituximab term applies. Published ALL equations:
 #   CL1  = 0.0333 L/h * (BBSA/1.84)^1.54
 #   kdes = 0.00472 /h * (BLSTPB/5.25)^-0.0401
-cl1_all <- cl1 * (1 + th[["e_all_cl_exp_inf"]]) *
-  (1 + th[["e_ritux_cl_exp_inf"]] * (1 - 0))
-kdes_all <- kdes * (1 + th[["e_all_cl_exp_kdes"]])
+cl1_all <- cl1 * (1 + th[["cov_all_cl_exp_inf"]]) *
+  (1 + th[["cov_ritux_cl_exp_inf"]] * (1 - 0))
+kdes_all <- kdes * (1 + th[["cov_all_cl_exp_kdes"]])
 
 # The published values are rounded to 3 significant figures, so compare with an
 # absolute tolerance set by that rounding, not a relative one.
@@ -257,14 +257,14 @@ bl_hi <- 69 # 90th percentile of BLSTPB, %
 
 cov_chk <- tibble::tribble(
   ~Parameter, ~Covariate, ~Level, ~Published_pct, ~Model_pct,
-  "CL1", "BSA 1.55 m^2", "10th", -23, 100 * ((bsa_lo / 1.84)^th[["e_bsa_cl_exp_inf"]] - 1),
-  "CL1", "BSA 2.21 m^2", "90th", 33, 100 * ((bsa_hi / 1.84)^th[["e_bsa_cl_exp_inf"]] - 1),
-  "CL2", "BSA 1.55 m^2", "10th", -25, 100 * ((bsa_lo / 1.84)^th[["e_bsa_cl_exp_component"]] - 1),
-  "CL2", "BSA 2.21 m^2", "90th", 35, 100 * ((bsa_hi / 1.84)^th[["e_bsa_cl_exp_component"]] - 1),
-  "V1", "BSA 1.55 m^2", "10th", -23, 100 * ((1 + th[["e_bsa_vc"]] * (bsa_lo - 1.84)) - 1),
-  "V1", "BSA 2.21 m^2", "90th", 29, 100 * ((1 + th[["e_bsa_vc"]] * (bsa_hi - 1.84)) - 1),
-  "kdes", "BLSTPB 0.0001%", "10th", 55, 100 * ((bl_lo / 5.25)^th[["e_blstpb_cl_exp_kdes"]] - 1),
-  "kdes", "BLSTPB 69%", "90th", -10, 100 * ((bl_hi / 5.25)^th[["e_blstpb_cl_exp_kdes"]] - 1)
+  "CL1", "BSA 1.55 m^2", "10th", -23, 100 * ((bsa_lo / 1.84)^th[["cov_bsa_cl_exp_inf"]] - 1),
+  "CL1", "BSA 2.21 m^2", "90th", 33, 100 * ((bsa_hi / 1.84)^th[["cov_bsa_cl_exp_inf"]] - 1),
+  "CL2", "BSA 1.55 m^2", "10th", -25, 100 * ((bsa_lo / 1.84)^th[["cov_bsa_cl_exp_component"]] - 1),
+  "CL2", "BSA 2.21 m^2", "90th", 35, 100 * ((bsa_hi / 1.84)^th[["cov_bsa_cl_exp_component"]] - 1),
+  "V1", "BSA 1.55 m^2", "10th", -23, 100 * ((1 + th[["cov_bsa_vc"]] * (bsa_lo - 1.84)) - 1),
+  "V1", "BSA 2.21 m^2", "90th", 29, 100 * ((1 + th[["cov_bsa_vc"]] * (bsa_hi - 1.84)) - 1),
+  "kdes", "BLSTPB 0.0001%", "10th", 55, 100 * ((bl_lo / 5.25)^th[["cov_blstpb_cl_exp_kdes"]] - 1),
+  "kdes", "BLSTPB 69%", "90th", -10, 100 * ((bl_hi / 5.25)^th[["cov_blstpb_cl_exp_kdes"]] - 1)
 ) |>
   dplyr::mutate(Difference = Model_pct - Published_pct)
 
@@ -275,7 +275,7 @@ stopifnot(max(abs(cov_chk$Difference)) < 1.5)
 # The V1 effect is LINEAR in (BSA - 1.84). Prove the gate discriminates: the
 # power-model misreading is wrong by far more than the tolerance above, so this
 # check would go red if the model file used the wrong functional form.
-v1_power_err <- 100 * ((bsa_hi / 1.84)^th[["e_bsa_vc"]] - 1) - 29
+v1_power_err <- 100 * ((bsa_hi / 1.84)^th[["cov_bsa_vc"]] - 1) - 29
 stopifnot(abs(v1_power_err) > 10)
 
 cov_chk |>
@@ -291,7 +291,7 @@ cov_chk |>
 ## Decay of the time-dependent clearance component
 
 ```{r kdes-timescale}
-kdes_at <- function(blstpb) kdes_all * (blstpb / 5.25)^th[["e_blstpb_cl_exp_kdes"]]
+kdes_at <- function(blstpb) kdes_all * (blstpb / 5.25)^th[["cov_blstpb_cl_exp_kdes"]]
 half <- function(k) log(2) / k
 
 # "for patients with ALL, after approximately 147 h (i.e. ln(2)/kdes when
@@ -784,8 +784,8 @@ disease <- tibble::tibble(
   Parameter = c("CL1", "kdes"),
   `Published decrease (%)` = c(75, 86),
   `Model decrease (%)` = c(
-    -100 * th[["e_all_cl_exp_inf"]],
-    -100 * th[["e_all_cl_exp_kdes"]]
+    -100 * th[["cov_all_cl_exp_inf"]],
+    -100 * th[["cov_all_cl_exp_kdes"]]
   )
 ) |>
   dplyr::mutate(Difference = `Model decrease (%)` - `Published decrease (%)`)
@@ -804,9 +804,9 @@ knitr::kable(disease, digits = 1, caption = "Disease/assay effect on clearance p
 # consequence is that the curves CROSS twice, which the gate below pins.
 tt <- seq(0, 1848, by = 6)
 cl_curve <- function(is_all) {
-  cl1_i <- cl1 * (1 + th[["e_all_cl_exp_inf"]] * is_all) *
-    (1 + th[["e_ritux_cl_exp_inf"]] * (1 - ifelse(is_all == 1, 0, 1)))
-  kdes_i <- kdes * (1 + th[["e_all_cl_exp_kdes"]] * is_all)
+  cl1_i <- cl1 * (1 + th[["cov_all_cl_exp_inf"]] * is_all) *
+    (1 + th[["cov_ritux_cl_exp_inf"]] * (1 - ifelse(is_all == 1, 0, 1)))
+  kdes_i <- kdes * (1 + th[["cov_all_cl_exp_kdes"]] * is_all)
   cl1_i + exp(th[["lcl_exp_component"]]) * exp(-kdes_i * tt)
 }
 tibble::tibble(
@@ -881,8 +881,8 @@ cat(sprintf(
 # "the absence of concomitant rituximab use resulted in an estimated increase of
 # CL1 by 16% (95% CI 5-26%) in patients receiving single-agent InO versus those
 # receiving rituximab plus InO."
-with_ritux <- cl1 * (1 + th[["e_ritux_cl_exp_inf"]] * (1 - 1))
-without_ritux <- cl1 * (1 + th[["e_ritux_cl_exp_inf"]] * (1 - 0))
+with_ritux <- cl1 * (1 + th[["cov_ritux_cl_exp_inf"]] * (1 - 1))
+without_ritux <- cl1 * (1 + th[["cov_ritux_cl_exp_inf"]] * (1 - 0))
 pct_increase <- 100 * (without_ritux / with_ritux - 1)
 
 # Published as "16%" (the coefficient itself is 0.155, so the paper rounded);

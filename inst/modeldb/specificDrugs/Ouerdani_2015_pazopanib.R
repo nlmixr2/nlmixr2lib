@@ -77,8 +77,8 @@ Ouerdani_2015_pazopanib <- function() {
 
     # Drug-exposure covariate effects on the two drug-effect rates (both
     # estimated in the clinical fit, vs only b_c estimated in the mouse fit).
-    e_auc_pazo_k_aa   <- 0.142;   label("Power exponent of AUC_PAZO on antiangiogenic rate c (unitless)")  # Ouerdani 2015 Table 1 clinical b_c = 0.142 (RSE 7%)
-    e_auc_pazo_k_cyto <- 0.125;   label("Power exponent of AUC_PAZO on cytotoxic rate a (unitless)")        # Ouerdani 2015 Table 1 clinical b_a = 0.125 (RSE 14%)
+    cov_auc_pazo_k_aa   <- 0.142;   label("Power exponent of AUC_PAZO on antiangiogenic rate c (unitless)")  # Ouerdani 2015 Table 1 clinical b_c = 0.142 (RSE 7%)
+    cov_auc_pazo_k_cyto <- 0.125;   label("Power exponent of AUC_PAZO on cytotoxic rate a (unitless)")        # Ouerdani 2015 Table 1 clinical b_a = 0.125 (RSE 14%)
 
     # Empirical structural exponent on tumour-driven capacity growth
     # dK/dt = b * P^n - c * K. Fixed at 0.5 for the clinical fit (vs 1 for
@@ -124,8 +124,8 @@ Ouerdani_2015_pazopanib <- function() {
     # zero drug effect rather than the AUC^0 = 1 / NONMEM-convention
     # spurious activation.
     if (AUC_PAZO > 0) {
-      cyto_rate <- a0 * AUC_PAZO^e_auc_pazo_k_cyto
-      aa_rate   <- c0 * AUC_PAZO^e_auc_pazo_k_aa
+      cyto_rate <- a0 * AUC_PAZO^cov_auc_pazo_k_cyto
+      aa_rate   <- c0 * AUC_PAZO^cov_auc_pazo_k_aa
     } else {
       cyto_rate <- 0
       aa_rate   <- 0

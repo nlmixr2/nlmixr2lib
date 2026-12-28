@@ -85,9 +85,9 @@ Romano_2021_remdesivir <- function() {
     lvp_gs441524 <- log(78.6)
     label("GS-441524 peripheral volume V3 at 7.7 kg (L)") # Table S14 $THETA(7) 78.6; Table S4 'VP GS-441524' 78.6
 
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on all clearances (unitless)") # Table S14 $PK (WT/7.7)**0.75 on CLM, CL20, Q
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on all volumes (unitless)") # Table S14 $PK (WT/7.7) on V1, V2, V3
 
     etalcl_met ~ fixed(0.1) # Table S14 $OMEGA(1) 0.1 FIX on CLM; Section 2.3 '30%' added IIV
@@ -100,8 +100,8 @@ Romano_2021_remdesivir <- function() {
   })
   model({
     # Table S14 $PK: fixed allometry on the 7.7 kg macaque reference weight
-    wtcl <- (WT / 7.7)^e_wt_cl
-    wtv <- (WT / 7.7)^e_wt_vc
+    wtcl <- (WT / 7.7)^cov_wt_cl
+    wtv <- (WT / 7.7)^cov_wt_vc
 
     cl_met <- exp(lcl_met + etalcl_met) * wtcl
     vc <- exp(lvc + etalvc) * wtv

@@ -185,10 +185,10 @@ anchors <- tibble::tibble(
     4 / exp(ini[["lktr_fast"]]),
     # Section 3.2 quotes the ephedrine EC50s computed from its own rounded C/T
     # values (61.4 / 64 / 5.6), so reproduce them on the same basis.
-    61.4 * (1 + ini[["e_trt_ephedrine_ec50"]]),
-    64.0 * (1 + ini[["e_trt_ephedrine_ec50"]]),
-    5.6  * (1 + ini[["e_trt_ephedrine_ec50"]]),
-    77.9 * (1 + ini[["e_trt_ephedrine_rmax_hr"]]),
+    61.4 * (1 + ini[["cov_trt_ephedrine_ec50"]]),
+    64.0 * (1 + ini[["cov_trt_ephedrine_ec50"]]),
+    5.6  * (1 + ini[["cov_trt_ephedrine_ec50"]]),
+    77.9 * (1 + ini[["cov_trt_ephedrine_rmax_hr"]]),
     (ini[["eff_event_pp"]] / 3) / ini[["eff_event_pp"]]
   ),
   Published = c(7.14, 28.0, 2.27, 17.7, 18.5, 1.6, 89.6, 1 / 3),
@@ -496,7 +496,7 @@ neo_pred <- neo_arms |>
     s <- solve_typical(dose, ephedrine)
     dur <- dur_below_presurg(s, typical$MEAN_ARTERIAL_PRESSURE_PRESURG, t_cordclamp)
     # The maternal model's own per-subject parameters feed the base-excess model.
-    maxhr <- exp(ini[["lrmax_hr"]]) * (1 + ini[["e_trt_ephedrine_rmax_hr"]] * ephedrine)
+    maxhr <- exp(ini[["lrmax_hr"]]) * (1 + ini[["cov_trt_ephedrine_rmax_hr"]] * ephedrine)
     kel_i <- exp(ini[["lcl"]]) / exp(ini[["lvc"]])
     cov <- data.frame(
       DUR_MEAN_ARTERIAL_PRESSURE_BELOW_PRESURG = dur,
@@ -571,18 +571,18 @@ treatment indicator, via `MAXHR_KPD`.
 be_vs_maxhr <- tibble::tibble(maxhr = seq(60, 110, by = 0.5)) |>
   dplyr::mutate(
     be = nini[["be_ua_int"]] +
-      nini[["e_trt_cafedrine_theodrenaline_be"]] * 1 +
-      nini[["e_dur_mean_arterial_pressure_below_presurg_be"]] * t_cordclamp +
-      nini[["e_spinal_block_be"]] * 5 +
-      nini[["e_dose_bupivacaine_mg_be"]] * 10.5 +
-      nini[["e_wt_be"]] * 87.6 +
-      nini[["e_maxhr_kpd_be"]] * maxhr +
-      nini[["e_kel_kpd_be"]] * (exp(ini[["lcl"]]) / exp(ini[["lvc"]]))
+      nini[["cov_trt_cafedrine_theodrenaline_be"]] * 1 +
+      nini[["cov_dur_mean_arterial_pressure_below_presurg_be"]] * t_cordclamp +
+      nini[["cov_spinal_block_be"]] * 5 +
+      nini[["cov_dose_bupivacaine_mg_be"]] * 10.5 +
+      nini[["cov_wt_be"]] * 87.6 +
+      nini[["cov_maxhr_kpd_be"]] * maxhr +
+      nini[["cov_kel_kpd_be"]] * (exp(ini[["lcl"]]) / exp(ini[["lvc"]]))
   )
 
 marks <- tibble::tibble(
   arm = c("C/T", "Ephedrine"),
-  maxhr = exp(ini[["lrmax_hr"]]) * c(1, 1 + ini[["e_trt_ephedrine_rmax_hr"]])
+  maxhr = exp(ini[["lrmax_hr"]]) * c(1, 1 + ini[["cov_trt_ephedrine_rmax_hr"]])
 )
 
 ggplot(be_vs_maxhr, aes(maxhr, be)) +
@@ -596,7 +596,7 @@ ggplot(be_vs_maxhr, aes(maxhr, be)) +
 # Sec 3.3 / Table A3: base excess falls by 0.0256 mmol/L per beat/min. Recover
 # the slope from the simulated line as a check on the coupling.
 slope <- coef(lm(be ~ maxhr, be_vs_maxhr))[["maxhr"]]
-stopifnot(abs(slope - nini[["e_maxhr_kpd_be"]]) < 1e-9)
+stopifnot(abs(slope - nini[["cov_maxhr_kpd_be"]]) < 1e-9)
 ```
 
 The 11.7 beats/min difference between the two treatments' typical MAXHR

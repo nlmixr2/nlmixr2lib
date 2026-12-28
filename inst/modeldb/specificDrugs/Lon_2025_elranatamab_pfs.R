@@ -100,18 +100,18 @@ Lon_2025_elranatamab_pfs <- function() {
     # No baseline hazard is encoded: a Cox fit leaves h0(t) nonparametric,
     # so it is not an unreported parameter but a quantity the method never
     # produces. No IIV and no residual error either.
-    e_cav_haz <- -0.3422; label("Log hazard ratio for progression or death per unit of log10(Cave,t) (unitless)") # Table 3 'Log free (Cave,t) (ng/mL)' coefficient -0.3422, HR 0.7102 (0.6554-0.7696), p < 0.001
-    e_sbcma_haz <- 1.065; label("Log hazard ratio for progression or death per unit of log10(baseline sBCMA) (unitless)") # Table 3 'Log baseline sBCMA' coefficient 1.065, HR 2.901 (2.177-3.866), p < 0.001
-    e_prior_bcma_haz <- 0.7482; label("Log hazard ratio for progression or death after prior BCMA-directed therapy versus none (unitless)") # Table 3 'With prior BCMA therapy' coefficient 0.7482, HR 2.113 (1.548-2.884), p < 0.001
+    cov_cav_haz <- -0.3422; label("Log hazard ratio for progression or death per unit of log10(Cave,t) (unitless)") # Table 3 'Log free (Cave,t) (ng/mL)' coefficient -0.3422, HR 0.7102 (0.6554-0.7696), p < 0.001
+    cov_sbcma_haz <- 1.065; label("Log hazard ratio for progression or death per unit of log10(baseline sBCMA) (unitless)") # Table 3 'Log baseline sBCMA' coefficient 1.065, HR 2.901 (2.177-3.866), p < 0.001
+    cov_prior_bcma_haz <- 0.7482; label("Log hazard ratio for progression or death after prior BCMA-directed therapy versus none (unitless)") # Table 3 'With prior BCMA therapy' coefficient 0.7482, HR 2.113 (1.548-2.884), p < 0.001
   })
 
   model({
     # Linear predictor against a hypothetical patient with CAV = 1 ng/mL,
     # SBCMA = 1 ng/mL and no prior BCMA-directed therapy. The subject
     # hazard is h(t) = h0(t) * hr for any baseline h0(t) the user supplies.
-    lhr <- e_cav_haz * log10(CAV) +
-      e_sbcma_haz * log10(SBCMA) +
-      e_prior_bcma_haz * PRIOR_BCMA
+    lhr <- cov_cav_haz * log10(CAV) +
+      cov_sbcma_haz * log10(SBCMA) +
+      cov_prior_bcma_haz * PRIOR_BCMA
 
     hr <- exp(lhr)
   })

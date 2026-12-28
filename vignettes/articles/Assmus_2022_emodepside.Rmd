@@ -83,11 +83,11 @@ initial values equal the Table 3 final estimates, and its `$OMEGA` and
 | `lq2`, `lvp2` (deep peripheral) | log(8.45 L/h), log(647 L) | Table 3 Q2/F, Vp2/F; S1 Code THETA(4), THETA(5) |
 | `lfdepot` | fixed(log(1)) | Table 3 'F 1 fixed'; S1 Code THETA(8) FIX |
 | `bpr` (DBS / plasma) | 0.618 | Table 3 scaling factor 61.8%; S1 Code THETA(9) |
-| `e_wt_cl`, `e_wt_vc` | fixed 0.75, fixed 1 (reference 75 kg) | Methods Eq 4; S1 Code |
-| `e_form_emodepside_asda_fdepot`, `..._asdb_fdepot` | -0.314, -0.200 | Table 3; S1 Code THETA(10), THETA(11) |
-| `e_form_emodepside_asda_mtt`, `..._asdb_mtt` | 2.43, 1.24 | Table 3; S1 Code THETA(12), THETA(13) |
-| `e_fed_fdepot`, `e_fed_mtt` | -0.244, 1.14 | Table 3; S1 Code THETA(15), THETA(14) |
-| `e_dose_emodepside_mgkgd_mtt` (centred at 0.08 mg/kg/day) | 1.05 | Table 3; S1 Code THETA(16), `COV4` |
+| `cov_wt_cl`, `cov_wt_vc` | fixed 0.75, fixed 1 (reference 75 kg) | Methods Eq 4; S1 Code |
+| `cov_form_emodepside_asda_fdepot`, `..._asdb_fdepot` | -0.314, -0.200 | Table 3; S1 Code THETA(10), THETA(11) |
+| `cov_form_emodepside_asda_mtt`, `..._asdb_mtt` | 2.43, 1.24 | Table 3; S1 Code THETA(12), THETA(13) |
+| `cov_fed_fdepot`, `cov_fed_mtt` | -0.244, 1.14 | Table 3; S1 Code THETA(15), THETA(14) |
+| `cov_dose_emodepside_mgkgd_mtt` (centred at 0.08 mg/kg/day) | 1.05 | Table 3; S1 Code THETA(16), `COV4` |
 | IIV variances (F, MTT, CL, Vc, Q1, Q2, Vp2) | 0.0351, 0.135, 0.044, 0.0926, 0.0843, 0.017, 0.0908 | S1 Code `$OMEGA`; Table 3 %CV |
 | `etaiov_mtt_1`, `etaiov_mtt_2` | 0.0692 (second fixed, SAME) | S1 Code `$OMEGA BLOCK(1)`; Table 3 IOV 26.8% |
 | `expSd`, `expSd_Cb` | sqrt(0.0203) = 0.1425, sqrt(0.0366) = 0.1913 | Table 3 sigma rows; S1 Code `$SIGMA` |

@@ -159,7 +159,7 @@ Frederiksen_2021_tedatioxetine <- function() {
     # * exp(eta).
     lk_precursor_luaa37208_form <- log(11.1)
     label("Pre-systemic Lu AA37208-precursor formation rate constant, fasted (1/h)") # Table 2, row 'Absorption rate constant, Lu AA37208 (ka,met) fasted' [control-stream KGMET fasting, THETA(3)]: 11.1 1/h (35.6 %RSE)
-    e_fed_k_precursor_luaa37208_form <- -0.99742
+    cov_fed_k_precursor_luaa37208_form <- -0.99742
     label("Food effect on the pre-systemic formation rate constant; fractional deviation (unitless)") # Table 2: fed value [control-stream KGMET fed, THETA(13)] 0.0286 1/h; e_fed = 0.0286/11.1 - 1 = -0.99742
 
     # ---- Precursor to Lu AA37208 conversion ----
@@ -187,7 +187,7 @@ Frederiksen_2021_tedatioxetine <- function() {
     # deviation on that linear scale, so both are kept off the log scale.
     tvcl_luaa37208 <- 11.9
     label("Lu AA37208 clearance at age 37; CLmet (L/h)") # Table 2, row 'Clearance, Lu AA37208 (CLmet)' [control-stream THETA(9)]: 11.9 L/h (3.4 %RSE)
-    e_age_cl_luaa37208 <- -0.0830
+    cov_age_cl_luaa37208 <- -0.0830
     label("Age effect on Lu AA37208 clearance; linear (L/h/year)") # Table 2, row 'Age on CLmet' [control-stream THETA(14)]: -0.0830 (20.0 %RSE)
     lvc_luaa37208 <- log(33.1)
     label("Lu AA37208 central volume; V5 (L)") # Table 2, row 'Volume of distribution, central compartment, Lu AA37208 (V5)': 33.1 L (5.9 %RSE)
@@ -235,7 +235,7 @@ Frederiksen_2021_tedatioxetine <- function() {
     # Food effect on the pre-systemic formation rate (control-stream KGMET),
     # in the canonical linear-deviation form: fasted base * (1 + e_fed * FED).
     k_precursor_luaa37208_form <- exp(lk_precursor_luaa37208_form + etalk_precursor_luaa37208_form) *
-      (1 + e_fed_k_precursor_luaa37208_form * FED)
+      (1 + cov_fed_k_precursor_luaa37208_form * FED)
     k_luaa37208_form <- exp(lk_luaa37208_form + etalk_luaa37208_form)
     # The control stream declares etas on Q, V4, Qmet, V6 and ALAG1 but fixes
     # their variance to 0 ('0 FIX'), so they carry no IIV and are written here
@@ -248,7 +248,7 @@ Frederiksen_2021_tedatioxetine <- function() {
     # Linear age effect (additive) on the linear metabolite clearance scale,
     # then log-normal IIV (control stream: CLMET = (THETA9 + (AGE-37)*THETA14)
     # * exp(eta)).
-    lcl_luaa37208 <- log(tvcl_luaa37208 + (AGE - 37) * e_age_cl_luaa37208)
+    lcl_luaa37208 <- log(tvcl_luaa37208 + (AGE - 37) * cov_age_cl_luaa37208)
     cl_luaa37208 <- exp(lcl_luaa37208 + etalcl_luaa37208)
     vc_luaa37208 <- exp(lvc_luaa37208 + etalvc_luaa37208)
     q_luaa37208 <- exp(lq_luaa37208)

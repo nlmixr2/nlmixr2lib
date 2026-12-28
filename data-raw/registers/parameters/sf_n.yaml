@@ -21,8 +21,8 @@ example_models:
 notes: A value of 1 means the bottom-up prediction needs no correction, so `sf<n>`
   estimates are directly interpretable as fold-bias. Do NOT reuse `sf<n>` for a generic
   "scaling factor" on a non-partition-coefficient parameter -- allometric exponents
-  use `e_wt_<param>`, and covariate multipliers use the wider `e_<cov>_<param>` family
-  that `e_wt_<param>` belongs to. Paired with the `kpurr_<tissue>` derived `model`
+  use `cov_wt_<param>`, and covariate multipliers use the wider `cov_<cov>_<param>` family
+  that `cov_wt_<param>` belongs to. Paired with the `kpurr_<tissue>` derived `model`
   quantities in the founding examples. Introduced 2026-07-26 with the Yau 2023 diazepam
   PBPK extraction.
 gloss: canonical clustered Kpu scaling factor

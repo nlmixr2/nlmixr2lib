@@ -158,26 +158,26 @@ Zielhuis_2026_ipilimumab_nivolumab <- function() {
     cl_time_max_ipilimumab <- fixed(-0.0644); label("Ipilimumab maximal change in log CL over time (unitless)") # Suppl. File 3 THETA(16) IPI_AEMAX -0.0644 FIX
     lcl_t50_ipilimumab <- fixed(log(2540)); label("Ipilimumab time to half the maximal CL change (h)") # Suppl. File 3 THETA(17) IPI_AT50 2540 FIX
     cl_time_hill_ipilimumab <- fixed(7.43); label("Ipilimumab Hill coefficient of the time-varying CL (unitless)") # Suppl. File 3 THETA(18) IPI_HILL 7.43 FIX
-    e_wt_cl_ipilimumab <- fixed(0.694); label("Ipilimumab power exponent of WT on CL and Q (unitless)") # Suppl. File 3 THETA(13) IPI_CL_BW 0.694 FIX
-    e_wt_vc_ipilimumab <- fixed(0.600); label("Ipilimumab power exponent of WT on V1 and V2 (unitless)") # Suppl. File 3 THETA(14) IPI_V_BW 0.600 FIX
-    e_logldh_cl_ipilimumab <- fixed(0.703); label("Ipilimumab power exponent of log(LDH)/log(217) on CL (unitless)") # Suppl. File 3 THETA(15) IPI_CL_LDH 0.703 FIX
-    e_line_cl_ipilimumab <- fixed(-0.0949); label("Ipilimumab exponential effect of first-line therapy on CL (unitless)") # Suppl. File 3 THETA(19) IPI_LINE -0.0949 FIX
+    cov_wt_cl_ipilimumab <- fixed(0.694); label("Ipilimumab power exponent of WT on CL and Q (unitless)") # Suppl. File 3 THETA(13) IPI_CL_BW 0.694 FIX
+    cov_wt_vc_ipilimumab <- fixed(0.600); label("Ipilimumab power exponent of WT on V1 and V2 (unitless)") # Suppl. File 3 THETA(14) IPI_V_BW 0.600 FIX
+    cov_logldh_cl_ipilimumab <- fixed(0.703); label("Ipilimumab power exponent of log(LDH)/log(217) on CL (unitless)") # Suppl. File 3 THETA(15) IPI_CL_LDH 0.703 FIX
+    cov_line_cl_ipilimumab <- fixed(-0.0949); label("Ipilimumab exponential effect of first-line therapy on CL (unitless)") # Suppl. File 3 THETA(19) IPI_LINE -0.0949 FIX
 
     # Nivolumab time-varying clearance and covariate effects, all fixed to
     # the Zhang 2019 values (Supplementary File 3 THETA 20-32, FIX).
     cl_time_max_nivolumab <- fixed(-0.240); label("Nivolumab maximal change in log CL over time at PS 0 (unitless)") # Suppl. File 3 THETA(28) NIVO_CL_EMAX -0.240 FIX
     lcl_t50_nivolumab <- fixed(log(2200)); label("Nivolumab time to half the maximal CL change (h)") # Suppl. File 3 THETA(29) NIVO_CL_T50 2200 FIX
     cl_time_hill_nivolumab <- fixed(2.77); label("Nivolumab Hill coefficient of the time-varying CL (unitless)") # Suppl. File 3 THETA(30) NIVO_CL_HILL 2.77 FIX
-    e_ecog_cl_time_max_nivolumab <- fixed(-0.138); label("Nivolumab additive effect of PS >= 1 on the maximal CL change (unitless)") # Suppl. File 3 THETA(32) NIVO_EMAX_PS_1 -0.138 FIX
-    e_wt_cl_nivolumab <- fixed(0.530); label("Nivolumab power exponent of WT on CL and Q (unitless)") # Suppl. File 3 THETA(20) NIVO_CL_BBWT 0.530 FIX
-    e_egfr_cl_nivolumab <- fixed(0.202); label("Nivolumab power exponent of eGFR on CL (unitless)") # Suppl. File 3 THETA(21) NIVO_CL_GFR 0.202 FIX
-    e_sexf_cl_nivolumab <- fixed(-0.181); label("Nivolumab exponential effect of female sex on CL (unitless)") # Suppl. File 3 THETA(22) NIVO_CL_FEMALE -0.181 FIX
-    e_ecog_cl_nivolumab <- fixed(0.181); label("Nivolumab exponential effect of PS >= 1 on CL (unitless)") # Suppl. File 3 THETA(23) NIVO_CL_PS_1 0.181 FIX
-    e_black_cl_nivolumab <- fixed(0.0374); label("Nivolumab exponential effect of African American race on CL (unitless)") # Suppl. File 3 THETA(24) NIVO_CL_RAAA 0.0374 FIX
-    e_asian_cl_nivolumab <- fixed(-0.0354); label("Nivolumab exponential effect of Asian race on CL (unitless)") # Suppl. File 3 THETA(25) NIVO_CL_RAAS -0.0354 FIX
-    e_chemo_cl_nivolumab <- fixed(-0.104); label("Nivolumab exponential effect of chemotherapy co-administration on CL (unitless)") # Suppl. File 3 THETA(31) NIVO_CL_CHEMO -0.104 FIX
-    e_wt_vc_nivolumab <- fixed(0.534); label("Nivolumab power exponent of WT on V1 and V2 (unitless)") # Suppl. File 3 THETA(26) NIVO_V1_BBWT 0.534 FIX
-    e_sexf_vc_nivolumab <- fixed(-0.161); label("Nivolumab exponential effect of female sex on V1 (unitless)") # Suppl. File 3 THETA(27) NIVO_V1_FEMALE -0.161 FIX
+    cov_ecog_cl_time_max_nivolumab <- fixed(-0.138); label("Nivolumab additive effect of PS >= 1 on the maximal CL change (unitless)") # Suppl. File 3 THETA(32) NIVO_EMAX_PS_1 -0.138 FIX
+    cov_wt_cl_nivolumab <- fixed(0.530); label("Nivolumab power exponent of WT on CL and Q (unitless)") # Suppl. File 3 THETA(20) NIVO_CL_BBWT 0.530 FIX
+    cov_egfr_cl_nivolumab <- fixed(0.202); label("Nivolumab power exponent of eGFR on CL (unitless)") # Suppl. File 3 THETA(21) NIVO_CL_GFR 0.202 FIX
+    cov_sexf_cl_nivolumab <- fixed(-0.181); label("Nivolumab exponential effect of female sex on CL (unitless)") # Suppl. File 3 THETA(22) NIVO_CL_FEMALE -0.181 FIX
+    cov_ecog_cl_nivolumab <- fixed(0.181); label("Nivolumab exponential effect of PS >= 1 on CL (unitless)") # Suppl. File 3 THETA(23) NIVO_CL_PS_1 0.181 FIX
+    cov_black_cl_nivolumab <- fixed(0.0374); label("Nivolumab exponential effect of African American race on CL (unitless)") # Suppl. File 3 THETA(24) NIVO_CL_RAAA 0.0374 FIX
+    cov_asian_cl_nivolumab <- fixed(-0.0354); label("Nivolumab exponential effect of Asian race on CL (unitless)") # Suppl. File 3 THETA(25) NIVO_CL_RAAS -0.0354 FIX
+    cov_chemo_cl_nivolumab <- fixed(-0.104); label("Nivolumab exponential effect of chemotherapy co-administration on CL (unitless)") # Suppl. File 3 THETA(31) NIVO_CL_CHEMO -0.104 FIX
+    cov_wt_vc_nivolumab <- fixed(0.534); label("Nivolumab power exponent of WT on V1 and V2 (unitless)") # Suppl. File 3 THETA(26) NIVO_V1_BBWT 0.534 FIX
+    cov_sexf_vc_nivolumab <- fixed(-0.161); label("Nivolumab exponential effect of female sex on V1 (unitless)") # Suppl. File 3 THETA(27) NIVO_V1_FEMALE -0.161 FIX
 
     # IIV (Table 2). Table 2 prints CV% for the variances and the raw
     # covariance for CL:V1; variances are log(CV^2 + 1). The ipilimumab and
@@ -208,35 +208,35 @@ Zielhuis_2026_ipilimumab_nivolumab <- function() {
     # Ipilimumab (Supplementary File 3 $PK, Ipilimumab block). t is the time
     # since the first dose in hours, as TIME in the source data.
     cl0_ipilimumab <- exp(lcl_ipilimumab + etalcl_ipilimumab) *
-      (WT / 80)^e_wt_cl_ipilimumab *
-      (log(LDH) / log(217))^e_logldh_cl_ipilimumab *
-      exp(e_line_cl_ipilimumab * LINE_1L)
+      (WT / 80)^cov_wt_cl_ipilimumab *
+      (log(LDH) / log(217))^cov_logldh_cl_ipilimumab *
+      exp(cov_line_cl_ipilimumab * LINE_1L)
     cl_time_max_i_ipilimumab <- cl_time_max_ipilimumab + etacl_time_max_ipilimumab
     cl_t50_ipilimumab <- exp(lcl_t50_ipilimumab)
     cl_ipilimumab <- cl0_ipilimumab *
       exp(cl_time_max_i_ipilimumab * t^cl_time_hill_ipilimumab /
         (cl_t50_ipilimumab^cl_time_hill_ipilimumab + t^cl_time_hill_ipilimumab))
-    vc_ipilimumab <- exp(lvc_ipilimumab + etalvc_ipilimumab) * (WT / 80)^e_wt_vc_ipilimumab
-    q_ipilimumab <- exp(lq_ipilimumab) * (WT / 80)^e_wt_cl_ipilimumab
-    vp_ipilimumab <- exp(lvp_ipilimumab) * (WT / 80)^e_wt_vc_ipilimumab
+    vc_ipilimumab <- exp(lvc_ipilimumab + etalvc_ipilimumab) * (WT / 80)^cov_wt_vc_ipilimumab
+    q_ipilimumab <- exp(lq_ipilimumab) * (WT / 80)^cov_wt_cl_ipilimumab
+    vp_ipilimumab <- exp(lvp_ipilimumab) * (WT / 80)^cov_wt_vc_ipilimumab
 
     # Nivolumab (Supplementary File 3 $PK, Nivolumab block).
     cl0_nivolumab <- exp(lcl_nivolumab + etalcl_nivolumab) *
-      (WT / 80)^e_wt_cl_nivolumab *
-      (CRCL / 90)^e_egfr_cl_nivolumab *
-      exp(e_sexf_cl_nivolumab * SEXF) *
-      exp(e_ecog_cl_nivolumab * ECOG_GE1) *
-      exp(e_black_cl_nivolumab * RACE_BLACK) *
-      exp(e_asian_cl_nivolumab * RACE_ASIAN) *
-      exp(e_chemo_cl_nivolumab * CONMED_CHEMO)
-    cl_time_max_i_nivolumab <- cl_time_max_nivolumab + e_ecog_cl_time_max_nivolumab * ECOG_GE1 + etacl_time_max_nivolumab
+      (WT / 80)^cov_wt_cl_nivolumab *
+      (CRCL / 90)^cov_egfr_cl_nivolumab *
+      exp(cov_sexf_cl_nivolumab * SEXF) *
+      exp(cov_ecog_cl_nivolumab * ECOG_GE1) *
+      exp(cov_black_cl_nivolumab * RACE_BLACK) *
+      exp(cov_asian_cl_nivolumab * RACE_ASIAN) *
+      exp(cov_chemo_cl_nivolumab * CONMED_CHEMO)
+    cl_time_max_i_nivolumab <- cl_time_max_nivolumab + cov_ecog_cl_time_max_nivolumab * ECOG_GE1 + etacl_time_max_nivolumab
     cl_t50_nivolumab <- exp(lcl_t50_nivolumab)
     cl_nivolumab <- cl0_nivolumab *
       exp(cl_time_max_i_nivolumab * (t / cl_t50_nivolumab)^cl_time_hill_nivolumab /
         (1 + (t / cl_t50_nivolumab)^cl_time_hill_nivolumab))
-    vc_nivolumab <- exp(lvc_nivolumab + etalvc_nivolumab) * (WT / 80)^e_wt_vc_nivolumab * exp(e_sexf_vc_nivolumab * SEXF)
-    q_nivolumab <- exp(lq_nivolumab) * (WT / 80)^e_wt_cl_nivolumab
-    vp_nivolumab <- exp(lvp_nivolumab) * (WT / 80)^e_wt_vc_nivolumab
+    vc_nivolumab <- exp(lvc_nivolumab + etalvc_nivolumab) * (WT / 80)^cov_wt_vc_nivolumab * exp(cov_sexf_vc_nivolumab * SEXF)
+    q_nivolumab <- exp(lq_nivolumab) * (WT / 80)^cov_wt_cl_nivolumab
+    vp_nivolumab <- exp(lvp_nivolumab) * (WT / 80)^cov_wt_vc_nivolumab
 
     kel_ipilimumab <- cl_ipilimumab / vc_ipilimumab
     k12_ipilimumab <- q_ipilimumab / vc_ipilimumab

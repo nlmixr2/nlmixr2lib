@@ -80,7 +80,7 @@ carries an in-file comment naming its source. They are collected here.
 | `lka` (ka) | 0.495 1/h | Table 2, structural model (RSE 16.4%; bootstrap median 0.495, 95% CI 0.073-1.09) |
 | `lcl` (CL/F) | 0.211 L/h | Table 2, structural model (RSE 9.4%; bootstrap median 0.207, 95% CI 0.063-0.259) |
 | `lvc` (Vd/F) | 1.55 L | Table 2, structural model (RSE 13.7%; bootstrap median 1.51, 95% CI 0.02-2.79) |
-| `e_crcl_cl` | 0.238 | Table 2, covariate model row `CL/F_CLCR` (RSE 29.2%; bootstrap median 0.235, 95% CI 0.056-0.381) |
+| `cov_crcl_cl` | 0.238 | Table 2, covariate model row `CL/F_CLCR` (RSE 29.2%; bootstrap median 0.235, 95% CI 0.056-0.381) |
 | CRCL normalising median | 51.1 mL/min/1.73 m^2 | Table 1, CLCR median (supplies `Cov_median` of equation (5)) |
 | `etalcl` | 0.0678689 | Table 2, IIV on CL/F = 26.5% CV; equation (1) is exponential IIV and the Table 2 footnote defines CV as the CV of the parameter values, so `omega^2 = log(1 + 0.265^2)` |
 | no eta on `lvc` or `lka` | n/a | Results "Population PK modeling": "The variance for volume distribution and the absorption rate constant were fixed to zero, as they approached zero during the model-building process." |

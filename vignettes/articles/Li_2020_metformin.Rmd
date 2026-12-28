@@ -56,8 +56,8 @@ collects them in one place for review.
 | `lcl` = log(53.0) | 53.0 L/h | Table 4, theta1 (RSE 4.6%); final CL/F equation, Results section 3.4 |
 | `lvc` = log(438) | 438 L | Table 4, V/F (RSE 15.0%); Results section 3.4 |
 | `ltlag` = log(0.914) | 0.914 h | Table 4, tlag (RSE 30.3%) |
-| `e_wt_cl` | 0.688 | Table 4, theta2 (RSE 24.6%) |
-| `e_crcl_cl` | 0.914 | Table 4, theta3 (RSE 19.9%) |
+| `cov_wt_cl` | 0.688 | Table 4, theta2 (RSE 24.6%) |
+| `cov_crcl_cl` | 0.914 | Table 4, theta3 (RSE 19.9%) |
 | CL/F = theta1 (WT/75)^theta2 (eGFR/102.5)^theta3 exp(eta) | n/a | Table 4 row header; Results section 3.4; abstract |
 | `etalcl` variance | 0.0323 | Table 4 IIV CL/F 18.0%; eta term printed as EXP(0.1797) in the CL/F equation (0.1797^2 = 0.0323) |
 | `propSd` | 0.3507 | Table 4, residual variability 35.07% (exponential model, Results section 3.3) |
@@ -80,7 +80,7 @@ mod_typ <- mod |> rxode2::zeroRe()
 th <- rxode2::rxode(mod)$theta
 
 typ_cl <- function(wt, crcl) {
-  exp(th[["lcl"]]) * (wt / 75)^th[["e_wt_cl"]] * (crcl / 102.5)^th[["e_crcl_cl"]]
+  exp(th[["lcl"]]) * (wt / 75)^th[["cov_wt_cl"]] * (crcl / 102.5)^th[["cov_crcl_cl"]]
 }
 
 cl_ref <- typ_cl(75, 102.5)

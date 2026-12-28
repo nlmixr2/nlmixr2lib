@@ -12,7 +12,7 @@ source_aliases:
     on Frel" and "Exponential dose effect on ka".'
   from: bullet
 example_models: Schlachter_2026_atogepant.R
-notes: 'Reference: enters as the ratio power terms `(DOSE_ATOGEPANT_MG / 60)^e_dose_atogepant_mg_<param>`.
+notes: 'Reference: enters as the ratio power terms `(DOSE_ATOGEPANT_MG / 60)^cov_dose_atogepant_mg_<param>`.
   Reference dose 60 mg, the marketed once-daily dose. Auto-approved member of the
   `DOSE_<drug>_<units>` family. As with every member of that family, the column **must
   not be named `DOSE`**: a covariate column literally named `DOSE` (any casing) is

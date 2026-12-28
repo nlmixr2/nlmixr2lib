@@ -96,10 +96,10 @@ Yin_2021b_trastuzumabDeruxtecan_discontinuation <- function() {
     #   + 7.13e-4 * AUCSS,intact (if Asian-Japan)
     #   - 1.39e-3 * AUCSS,intact (if Asian-non-Japan)
     logite0 <- -3.79; label("Logit of the AE-related discontinuation probability at zero intact T-DXd exposure for the reference patient (unitless)") # Table S5 'Intercept' = -3.79 (SE 0.468)
-    e_auc_logit <- 0.00154; label("Change in the logit per unit of intact T-DXd AUCss for non-Asian patients (1/(ug*day/mL))") # Table S5 'Slope' = 1.54e-3 (SE 0.47e-3)
-    e_prior_therapy_ge6_logit <- 0.64; label("Logit shift for 6 or more prior nonhormonal cancer therapies (unitless)") # Table S5 'No. of prior nonhormonal cancer therapies >= 6 on intercept' = 0.64 (SE 0.251)
-    e_asian_japan_auc_logit <- 0.000713; label("Additional slope on intact T-DXd AUCss for Asian-Japan patients (1/(ug*day/mL))") # Table S5 'Asian-Japan on slope' = 7.13e-4 (SE 2.64e-4)
-    e_asian_nonjapan_auc_logit <- -0.00139; label("Additional slope on intact T-DXd AUCss for Asian-non-Japan patients (1/(ug*day/mL))") # Table S5 'Asian-non-Japan on slope' = -1.39e-3 (SE 0.77e-3)
+    cov_auc_logit <- 0.00154; label("Change in the logit per unit of intact T-DXd AUCss for non-Asian patients (1/(ug*day/mL))") # Table S5 'Slope' = 1.54e-3 (SE 0.47e-3)
+    cov_prior_therapy_ge6_logit <- 0.64; label("Logit shift for 6 or more prior nonhormonal cancer therapies (unitless)") # Table S5 'No. of prior nonhormonal cancer therapies >= 6 on intercept' = 0.64 (SE 0.251)
+    cov_asian_japan_auc_logit <- 0.000713; label("Additional slope on intact T-DXd AUCss for Asian-Japan patients (1/(ug*day/mL))") # Table S5 'Asian-Japan on slope' = 7.13e-4 (SE 2.64e-4)
+    cov_asian_nonjapan_auc_logit <- -0.00139; label("Additional slope on intact T-DXd AUCss for Asian-non-Japan patients (1/(ug*day/mL))") # Table S5 'Asian-non-Japan on slope' = -1.39e-3 (SE 0.77e-3)
 
     # The source likelihood is Bernoulli with no residual error; the
     # placeholder below only lets the nlmixr2 observation machinery accept
@@ -110,11 +110,11 @@ Yin_2021b_trastuzumabDeruxtecan_discontinuation <- function() {
   model({
     asian_japan <- RACE_ASIAN * REGION_JAPAN
     asian_nonjapan <- RACE_ASIAN * (1 - REGION_JAPAN)
-    slope_auc <- e_auc_logit +
-      e_asian_japan_auc_logit * asian_japan +
-      e_asian_nonjapan_auc_logit * asian_nonjapan
+    slope_auc <- cov_auc_logit +
+      cov_asian_japan_auc_logit * asian_japan +
+      cov_asian_nonjapan_auc_logit * asian_nonjapan
     logit_discontinuation <- logite0 + slope_auc * AUC_TRASTUZUMAB_DERUXTECAN_SS +
-      e_prior_therapy_ge6_logit * PRIOR_THERAPY_GE6
+      cov_prior_therapy_ge6_logit * PRIOR_THERAPY_GE6
     prob_treatment_discontinuation <- expit(logit_discontinuation)
     prob_treatment_discontinuation ~ add(addSd_prob_treatment_discontinuation)
   })

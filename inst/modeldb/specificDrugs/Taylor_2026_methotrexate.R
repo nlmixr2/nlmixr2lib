@@ -203,8 +203,8 @@ Taylor_2026_methotrexate <- function() {
     # double-sourced: they are the denominators printed in Eq. 1, and ESM
     # Table S2 records the tested forms as '(eGFR/76)^theta' (model 8) and
     # '(Alb/4)^theta' (model 3).
-    e_crcl_cl <- 0.80 ; label("Power exponent of CKD-EPI Cr-CysC eGFR (CRCL / 76) on CL (unitless)")  # Taylor 2026 Table 2: theta_eGFR 0.80, RSE 11.5%, bootstrap median 0.79 (95% CI 0.64-0.95)
-    e_alb_cl  <- 0.69 ; label("Power exponent of baseline serum albumin (ALB / 4 g/dL) on CL (unitless)")  # Taylor 2026 Table 2: theta_Albumin 0.69, RSE 21.3%, bootstrap median 0.67 (95% CI 0.42-0.97)
+    cov_crcl_cl <- 0.80 ; label("Power exponent of CKD-EPI Cr-CysC eGFR (CRCL / 76) on CL (unitless)")  # Taylor 2026 Table 2: theta_eGFR 0.80, RSE 11.5%, bootstrap median 0.79 (95% CI 0.64-0.95)
+    cov_alb_cl  <- 0.69 ; label("Power exponent of baseline serum albumin (ALB / 4 g/dL) on CL (unitless)")  # Taylor 2026 Table 2: theta_Albumin 0.69, RSE 21.3%, bootstrap median 0.67 (95% CI 0.42-0.97)
 
     # Inter-individual variability. The Table 2 footnote states "IIV and
     # residual error are reported as the variance of the selected parameter",
@@ -241,7 +241,7 @@ Taylor_2026_methotrexate <- function() {
     # Individual parameters. Taylor 2026 Eq. 1 puts both covariates on CL only;
     # V1, Q and V2 carry no covariate. CRCL is time-varying (see
     # covariateData), so cl is re-evaluated at every record.
-    cl <- exp(lcl + etalcl) * (CRCL / 76)^e_crcl_cl * (alb_gdL / 4)^e_alb_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 76)^cov_crcl_cl * (alb_gdL / 4)^cov_alb_cl
     vc <- exp(lvc)
     q  <- exp(lq)
     vp <- exp(lvp + etalvp)

@@ -81,8 +81,8 @@ Morse_2025_lysergide_hr <- function() {
     lcl <- log(7.78); label("Apparent elimination clearance CL/F for a 70 kg adult (L/h)") # Table 1: CL = 7.78 L/h/70 kg (95% CI 6.75, 8.77)
     lvc <- log(32.9); label("Apparent central volume of distribution V1/F for a 70 kg adult (L)") # Table 1: V1 = 32.9 L/70 kg (95% CI 30.1, 36.0)
     lthalf_abs <- log(0.47); label("First-order absorption half-life T1/2 ABS (h)") # Table 1: T_ABS = 0.47 h (95% CI 0.36, 0.57)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F (unitless)") # Methods Eq. 1: fixed at 3/4
-    e_wt_vc <- fixed(1); label("Allometric exponent on V1/F (unitless)") # Methods Eq. 1: fixed at 1
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F (unitless)") # Methods Eq. 1: fixed at 3/4
+    cov_wt_vc <- fixed(1); label("Allometric exponent on V1/F (unitless)") # Methods Eq. 1: fixed at 1
 
     # Heart-rate PD layer (Supplementary Table S3, 'Pharmacodynamics - Heart Rate')
     le0 <- log(63.1); label("Baseline heart rate E0, active LSD arm (beats/min)") # Table S3 HR: E0 Active = 63.1 bpm (95% CI 60.1, 66.2)
@@ -119,8 +119,8 @@ Morse_2025_lysergide_hr <- function() {
 
   model({
     # 1. PK allometric scaling and individual parameters (Eqs. 1, 5)
-    fsize_cl <- (WT / 70)^e_wt_cl
-    fsize_vc <- (WT / 70)^e_wt_vc
+    fsize_cl <- (WT / 70)^cov_wt_cl
+    fsize_vc <- (WT / 70)^cov_wt_vc
 
     cl <- exp(lcl + etalcl) * fsize_cl
     vc <- exp(lvc + etalvc) * fsize_vc

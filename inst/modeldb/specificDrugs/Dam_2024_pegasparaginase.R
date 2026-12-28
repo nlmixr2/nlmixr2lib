@@ -130,8 +130,8 @@ Dam_2024_pegasparaginase <- function() {
     q_time_hill <- 13.1; label("Hill coefficient of the time-dependent increase in transit clearance (unitless)") # Table S1 'HILL' = 13.1 (RSE 17.3%)
 
     # Allometric exponents fixed by the authors (Supplementary 2, Covariate component)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on the clearances (unitless)") # Supplementary 2: 'fixed exponents 0.75 and 1 for the clearance and V parameters'
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on volume (unitless)") # Supplementary 2: 'fixed exponents 0.75 and 1 for the clearance and V parameters'
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on the clearances (unitless)") # Supplementary 2: 'fixed exponents 0.75 and 1 for the clearance and V parameters'
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on volume (unitless)") # Supplementary 2: 'fixed exponents 0.75 and 1 for the clearance and V parameters'
 
     # IIV: Table S1 reports CV = sqrt(exp(omega^2) - 1), so omega^2 = log(1 + CV^2)
     etalvc ~ 0.161745 # Table S1 'IIV V' = 41.9% CV (RSE 8.1%)
@@ -146,10 +146,10 @@ Dam_2024_pegasparaginase <- function() {
 
   model({
     # Individual parameters with allometric weight scaling at 70 kg
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    cl_last <- exp(lcl_last) * (WT / 70)^e_wt_cl
-    q <- exp(lq) * (WT / 70)^e_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    cl_last <- exp(lcl_last) * (WT / 70)^cov_wt_cl
+    q <- exp(lq) * (WT / 70)^cov_wt_cl
     ka <- exp(lka)
 
     # Hill increase of Qtr with time since the first peg-asparaginase dose

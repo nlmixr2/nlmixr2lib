@@ -174,9 +174,9 @@ Namour_2015_filgotinib <- function() {
     probitfm_dose450 <- 0.363; label("Probit of the fraction of filgotinib clearance forming the metabolite, 450 mg/day (unitless)") # Table 4 'FRAC450 mg' = 0.363 (probit; RSE 38.5%) -> fm = 0.642
 
     # Covariate effects (final model after backward elimination)
-    e_wt_cl <- 0.679; label("Power exponent of body weight on CL_P/F (unitless)") # Table 4 'Effect of weight' = 0.679 (RSE 32.5%)
-    e_sexf_vc <- 2.95; label("Fractional increase in V_C/F for females vs males (unitless)") # Table 4 'Effect of sex' = 2.95 (RSE 47.7%)
-    e_dis_ra_fdepot <- 0.216; label("Fractional increase in relative bioavailability in RA patients vs healthy volunteers (unitless)") # Table 4 'Relative increase in bioavailability in RA patients vs healthy volunteers' = 0.216 (RSE 39.0%)
+    cov_wt_cl <- 0.679; label("Power exponent of body weight on CL_P/F (unitless)") # Table 4 'Effect of weight' = 0.679 (RSE 32.5%)
+    cov_sexf_vc <- 2.95; label("Fractional increase in V_C/F for females vs males (unitless)") # Table 4 'Effect of sex' = 2.95 (RSE 47.7%)
+    cov_dis_ra_fdepot <- 0.216; label("Fractional increase in relative bioavailability in RA patients vs healthy volunteers (unitless)") # Table 4 'Relative increase in bioavailability in RA patients vs healthy volunteers' = 0.216 (RSE 39.0%)
 
     # pSTAT1 direct-response model (Table 5; Eq. 2)
     rbase <- 22.3; label("Typical baseline percentage of pSTAT1-positive CD4+ cells after IL-6 stimulation (%)") # Table 5 'pSTAT1BL' = 22.3 (RSE 9.283%)
@@ -209,8 +209,8 @@ Namour_2015_filgotinib <- function() {
   model({
     # 1. Individual PK parameters. Weight centred on 75 kg (see covariateData).
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 75)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (1 + e_sexf_vc * SEXF)
+    cl <- exp(lcl + etalcl) * (WT / 75)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (1 + cov_sexf_vc * SEXF)
     q <- exp(lq)
     vp <- exp(lvp)
     cl_metab <- exp(lcl_metab + etalcl_metab)
@@ -231,7 +231,7 @@ Namour_2015_filgotinib <- function() {
     d/dt(central_metab) <- fm * cl * central / vc - cl_metab * central_metab / vc_metab
 
     # 4. Relative bioavailability, 1 in healthy volunteers.
-    f(depot) <- 1 + e_dis_ra_fdepot * DIS_RA
+    f(depot) <- 1 + cov_dis_ra_fdepot * DIS_RA
 
     # 5. Plasma concentrations (ng/mL).
     Cc <- 1000 * central / vc

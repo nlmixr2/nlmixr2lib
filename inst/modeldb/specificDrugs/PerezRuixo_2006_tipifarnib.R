@@ -93,23 +93,23 @@ PerezRuixo_2006_tipifarnib <- function() {
     # subjects : cancer subjects' column). The reference cohort is cancer
     # patients (DIS_HEALTHY = 0); healthy subjects (DIS_HEALTHY = 1) receive
     # the indicated multiplicative ratio on each structural parameter.
-    e_healthy_cl  <- 1.21; label("Healthy-vs-cancer CL ratio; applied as ratio^DIS_HEALTHY (unitless)")  # Perez-Ruixo 2006 Table 4 ratio CL = 1.21
-    e_healthy_vc  <- 0.55; label("Healthy-vs-cancer V2 ratio; applied as ratio^DIS_HEALTHY (unitless)")  # Perez-Ruixo 2006 Table 4 ratio V2 = 0.55
-    e_healthy_q2  <- 8.83; label("Healthy-vs-cancer Q4 ratio; applied as ratio^DIS_HEALTHY (unitless)")  # Perez-Ruixo 2006 Table 4 ratio Q4 = 8.83
-    e_healthy_vp2 <- 2.66; label("Healthy-vs-cancer V4 ratio; applied as ratio^DIS_HEALTHY (unitless)")  # Perez-Ruixo 2006 Table 4 ratio V4 = 2.66
-    e_healthy_ka  <- 2.31; label("Healthy-vs-cancer Ka ratio; applied as ratio^DIS_HEALTHY (unitless)")  # Perez-Ruixo 2006 Table 4 ratio Ka = 2.31
+    cov_healthy_cl  <- 1.21; label("Healthy-vs-cancer CL ratio; applied as ratio^DIS_HEALTHY (unitless)")  # Perez-Ruixo 2006 Table 4 ratio CL = 1.21
+    cov_healthy_vc  <- 0.55; label("Healthy-vs-cancer V2 ratio; applied as ratio^DIS_HEALTHY (unitless)")  # Perez-Ruixo 2006 Table 4 ratio V2 = 0.55
+    cov_healthy_q2  <- 8.83; label("Healthy-vs-cancer Q4 ratio; applied as ratio^DIS_HEALTHY (unitless)")  # Perez-Ruixo 2006 Table 4 ratio Q4 = 8.83
+    cov_healthy_vp2 <- 2.66; label("Healthy-vs-cancer V4 ratio; applied as ratio^DIS_HEALTHY (unitless)")  # Perez-Ruixo 2006 Table 4 ratio V4 = 2.66
+    cov_healthy_ka  <- 2.31; label("Healthy-vs-cancer Ka ratio; applied as ratio^DIS_HEALTHY (unitless)")  # Perez-Ruixo 2006 Table 4 ratio Ka = 2.31
 
     # Solution-vs-solid formulation multipliers (Perez-Ruixo 2006 Table 4
     # footnotes i, j, k). The reference (FORM_SOLUTION = 0) is the pooled
     # solid oral cohort (capsule or tablet; both had statistically
     # indistinguishable absorption profiles per Results).
-    e_solution_d1   <- 0.348; label("Solution-vs-solid D1 ratio; applied as ratio^FORM_SOLUTION (unitless)") # Perez-Ruixo 2006 Table 4 footnote i
-    e_solution_ka   <- 2.07;  label("Solution-vs-solid Ka ratio; applied as ratio^FORM_SOLUTION (unitless)") # Perez-Ruixo 2006 Table 4 footnote j
-    e_solution_tlag <- 0.183; label("Solution-vs-solid tlag ratio; applied as ratio^FORM_SOLUTION (unitless)") # Perez-Ruixo 2006 Table 4 footnote k
+    cov_solution_d1   <- 0.348; label("Solution-vs-solid D1 ratio; applied as ratio^FORM_SOLUTION (unitless)") # Perez-Ruixo 2006 Table 4 footnote i
+    cov_solution_ka   <- 2.07;  label("Solution-vs-solid Ka ratio; applied as ratio^FORM_SOLUTION (unitless)") # Perez-Ruixo 2006 Table 4 footnote j
+    cov_solution_tlag <- 0.183; label("Solution-vs-solid tlag ratio; applied as ratio^FORM_SOLUTION (unitless)") # Perez-Ruixo 2006 Table 4 footnote k
 
     # Continuous-covariate exponents.
-    e_wt_vc      <- fixed(1);     label("WT exponent on V2; 1 per Table 3 footnote 2 (unitless)")    # Perez-Ruixo 2006 Table 3 footnote 2: exponent not different from 1, set to 1
-    e_tbili_cl   <- -0.103;       label("TBILI power exponent on CL; reference 9 umol/L (unitless)")          # Perez-Ruixo 2006 Table 4 footnote a: theta_TBIL = -0.103
+    cov_wt_vc      <- fixed(1);     label("WT exponent on V2; 1 per Table 3 footnote 2 (unitless)")    # Perez-Ruixo 2006 Table 3 footnote 2: exponent not different from 1, set to 1
+    cov_tbili_cl   <- -0.103;       label("TBILI power exponent on CL; reference 9 umol/L (unitless)")          # Perez-Ruixo 2006 Table 4 footnote a: theta_TBIL = -0.103
 
     # Inter-individual variability (cancer-patient values; Perez-Ruixo 2006
     # Table 4 IIV column). Lognormal variances computed as
@@ -147,16 +147,16 @@ PerezRuixo_2006_tipifarnib <- function() {
     # Healthy-vs-cancer ratio-form effects on five structural parameters.
     # DIS_HEALTHY = 0 (cancer reference) leaves every ratio inactive; = 1
     # applies the per-parameter healthy:cancer multiplier.
-    f_healthy_cl  <- e_healthy_cl  ^ DIS_HEALTHY
-    f_healthy_vc  <- e_healthy_vc  ^ DIS_HEALTHY
-    f_healthy_q2  <- e_healthy_q2  ^ DIS_HEALTHY
-    f_healthy_vp2 <- e_healthy_vp2 ^ DIS_HEALTHY
-    f_healthy_ka  <- e_healthy_ka  ^ DIS_HEALTHY
+    f_healthy_cl  <- cov_healthy_cl  ^ DIS_HEALTHY
+    f_healthy_vc  <- cov_healthy_vc  ^ DIS_HEALTHY
+    f_healthy_q2  <- cov_healthy_q2  ^ DIS_HEALTHY
+    f_healthy_vp2 <- cov_healthy_vp2 ^ DIS_HEALTHY
+    f_healthy_ka  <- cov_healthy_ka  ^ DIS_HEALTHY
 
     # Solution-vs-solid formulation effects on absorption.
-    f_solution_d1   <- e_solution_d1   ^ FORM_SOLUTION
-    f_solution_ka   <- e_solution_ka   ^ FORM_SOLUTION
-    f_solution_tlag <- e_solution_tlag ^ FORM_SOLUTION
+    f_solution_d1   <- cov_solution_d1   ^ FORM_SOLUTION
+    f_solution_ka   <- cov_solution_ka   ^ FORM_SOLUTION
+    f_solution_tlag <- cov_solution_tlag ^ FORM_SOLUTION
 
     # Correlated-IIV expansion factors (Perez-Ruixo 2006 Table 4 footnotes
     # c, d, e: 'Correlation between IIV of <X> and <Y> set to 1. Expansion
@@ -170,8 +170,8 @@ PerezRuixo_2006_tipifarnib <- function() {
     # Individual structural PK parameters with the Perez-Ruixo 2006
     # covariate equations applied. Bilirubin enters as a centred power law
     # on CL; body weight enters as a linear (exponent 1) ratio on V2.
-    cl  <- exp(lcl + etalcl) * (TBILI / ref_tbil) ^ e_tbili_cl * f_healthy_cl
-    vc  <- exp(lvc + etalvc) * (WT / ref_wt) ^ e_wt_vc          * f_healthy_vc
+    cl  <- exp(lcl + etalcl) * (TBILI / ref_tbil) ^ cov_tbili_cl * f_healthy_cl
+    vc  <- exp(lvc + etalvc) * (WT / ref_wt) ^ cov_wt_vc          * f_healthy_vc
     q   <- exp(lq  + etalq)
     vp  <- exp(lvp + eta_lvp_corr)
     q2  <- exp(lq2 + eta_lq2_corr)                              * f_healthy_q2

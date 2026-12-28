@@ -44,7 +44,7 @@ Passey_2023_tisotumabVedotin_dose_reduction_adc_cmax <- function() {
 
   ini({
     logit_ref <- -3.312; label("Logit of the probability of dose reduction at CMAX = 0 ug/mL (unitless)") # digitised from Figure S1Bb (fitted curve, slope fixed at the printed value; not printed)
-    e_cmax_logit <- 0.038; label("Log-odds of dose reduction per ug/mL increase in Cycle-1 ADC Cmax (1/(ug/mL))") # Passey 2023 Table 1, 'dose reduction' base model: coefficient 0.038 (SE 0.021, p = 0.066); full covariate model 0.034 (SE 0.026, p = 0.195) not packaged
+    cov_cmax_logit <- 0.038; label("Log-odds of dose reduction per ug/mL increase in Cycle-1 ADC Cmax (1/(ug/mL))") # Passey 2023 Table 1, 'dose reduction' base model: coefficient 0.038 (SE 0.021, p = 0.066); full covariate model 0.034 (SE 0.026, p = 0.195) not packaged
 
     # The source is a Bernoulli-likelihood logistic regression with no
     # random effect and no residual error; the placeholder below exists only
@@ -55,7 +55,7 @@ Passey_2023_tisotumabVedotin_dose_reduction_adc_cmax <- function() {
   model({
     # Linear predictor, linear and uncentred in the exposure metric
     # (Passey 2023 supplementary code: glm(y ~ x, family = binomial)).
-    logit_dose_reduction <- logit_ref + e_cmax_logit * CMAX
+    logit_dose_reduction <- logit_ref + cov_cmax_logit * CMAX
     prob_dose_reduction <- expit(logit_dose_reduction)
     prob_dose_reduction ~ add(addSd_prob_dose_reduction)
   })

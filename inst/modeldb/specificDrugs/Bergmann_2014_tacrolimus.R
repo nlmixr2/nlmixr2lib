@@ -94,14 +94,14 @@ Bergmann_2014_tacrolimus <- function() {
     # Covariate effects on CL/F -- Bergmann 2014 Table 2 footnote covariate
     # equation: CL/F_i = theta_CL/F * theta_CYP3A5^X * (1 + theta_HEM * (HEM -
     # 0.33)) * (WT/70)^0.75 * (1 + theta_POD * (POD - 22.7)).
-    e_cyp3a5_expr_cl <- 1.60     ; label("CYP3A5*1-carrier multiplicative factor on CL/F; theta_CYP3A5; expressers have 60% higher CL/F (unitless)") # Bergmann 2014 Table 2 theta_CYP3A5 = 1.60
-    e_hct_cl         <- -1.01    ; label("Hematocrit linear-deviation coefficient on CL/F; per unit fraction, centred at 0.33 (unitless)")          # Bergmann 2014 Table 2 theta_HEM = -1.01
-    e_pod_cl         <- -0.0021  ; label("Post-transplant-day linear-deviation coefficient on CL/F; centred at 22.7 d, capped at 180 d (1/day)") # Bergmann 2014 Table 2 theta_POD = -0.21% per day
-    e_wt_cl          <- fixed(0.75)     ; label("Allometric exponent of (WT/70 kg) on CL/F (unitless)")                                    # Bergmann 2014 Table 2 footnote: power 0.75 fixed (allometric theory)
+    cov_cyp3a5_expr_cl <- 1.60     ; label("CYP3A5*1-carrier multiplicative factor on CL/F; theta_CYP3A5; expressers have 60% higher CL/F (unitless)") # Bergmann 2014 Table 2 theta_CYP3A5 = 1.60
+    cov_hct_cl         <- -1.01    ; label("Hematocrit linear-deviation coefficient on CL/F; per unit fraction, centred at 0.33 (unitless)")          # Bergmann 2014 Table 2 theta_HEM = -1.01
+    cov_pod_cl         <- -0.0021  ; label("Post-transplant-day linear-deviation coefficient on CL/F; centred at 22.7 d, capped at 180 d (1/day)") # Bergmann 2014 Table 2 theta_POD = -0.21% per day
+    cov_wt_cl          <- fixed(0.75)     ; label("Allometric exponent of (WT/70 kg) on CL/F (unitless)")                                    # Bergmann 2014 Table 2 footnote: power 0.75 fixed (allometric theory)
 
     # Covariate effect on V1/F -- Bergmann 2014 Table 2 footnote: V1/F_i =
     # theta_V1/F * (1 + theta_PRED * (PredCmax,free - 155.5)).
-    e_pred_cmax_free_vc <- -0.0028 ; label("Free prednisolone Cmax linear-deviation coefficient on V1/F; centred at 155.5 (1/(nmol/L))")  # Bergmann 2014 Table 2 theta_PRED = -0.28% per nmol/L
+    cov_pred_cmax_free_vc <- -0.0028 ; label("Free prednisolone Cmax linear-deviation coefficient on V1/F; centred at 155.5 (1/(nmol/L))")  # Bergmann 2014 Table 2 theta_PRED = -0.28% per nmol/L
 
     # Inter-individual variability -- Bergmann 2014 Table 2 reports IIV as
     # %CV. Convert to log-scale variance via omega^2 = log(CV^2 + 1):
@@ -136,11 +136,11 @@ Bergmann_2014_tacrolimus <- function() {
     # HCT 0.33, POD <= 22.7 d (capped at 180 d), free prednisolone Cmax
     # 155.5 nmol/L.
     cl <- exp(lcl + etalcl) *
-          e_cyp3a5_expr_cl ^ CYP3A5_EXPR *
-          (1 + e_hct_cl * (HCT - 0.33)) *
-          (WT / 70) ^ e_wt_cl *
-          (1 + e_pod_cl * (pod_capped - 22.7))
-    vc <- exp(lvc + etalvc) * (1 + e_pred_cmax_free_vc * (PRED_CMAX_FREE - 155.5))
+          cov_cyp3a5_expr_cl ^ CYP3A5_EXPR *
+          (1 + cov_hct_cl * (HCT - 0.33)) *
+          (WT / 70) ^ cov_wt_cl *
+          (1 + cov_pod_cl * (pod_capped - 22.7))
+    vc <- exp(lvc + etalvc) * (1 + cov_pred_cmax_free_vc * (PRED_CMAX_FREE - 155.5))
     q  <- exp(lq)
     vp <- exp(lvp + etalvp)
     ka <- exp(lka + etalka)

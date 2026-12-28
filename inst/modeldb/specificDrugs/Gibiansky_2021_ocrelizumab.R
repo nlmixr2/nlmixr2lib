@@ -24,7 +24,7 @@ Gibiansky_2021_ocrelizumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (female)",
-      notes = "The paper's reference patient is female (Results). V1 is multiplied by 1.12 in males (Table 3 theta13 'V1,Male'; Table 4 +11.7%), applied here as e_sex_vc^(1 - SEXF).",
+      notes = "The paper's reference patient is female (Results). V1 is multiplied by 1.12 in males (Table 3 theta13 'V1,Male'; Table 4 +11.7%), applied here as cov_sex_vc^(1 - SEXF).",
       source_name = "SEX"
     ),
     BLBCELL = list(
@@ -90,13 +90,13 @@ Gibiansky_2021_ocrelizumab <- function() {
     lcl_exp_component_ole <- log(0.0199); label("Initial time-dependent clearance CL_T02 at the start of the WA21493 open-label extension (L/day)") # Table 3 theta7 CLT02 = 0.0199 L/d
 
     # Covariate effects (Table 3; power models with reference 75 kg)
-    e_wt_cl_exp_inf <- 0.684; label("Power exponent of (WT/75) on CL_inf (unitless)") # Table 3 theta8 CLinf,WT = 0.684
-    e_wt_vc <- 0.397; label("Power exponent of (WT/75) on V1 (unitless)") # Table 3 theta9 V1,WT = 0.397
-    e_wt_vp <- 0.853; label("Power exponent of (WT/75) on V2 (unitless)") # Table 3 theta10 V2,WT = 0.853
-    e_wt_q <- fixed(0.75); label("Power exponent of (WT/75) on Q (unitless)") # Table 3 theta11 Q,WT = 0.75 fix
-    e_wt_cl_exp_component <- 0.981; label("Power exponent of (WT/75) on the time-dependent clearance CL_T0 (unitless)") # Table 3 theta12 CLT0,WT = 0.981
-    e_sex_vc <- 1.12; label("Multiplicative factor on V1 for males vs females (unitless)") # Table 3 theta13 V1,Male = 1.12
-    e_blbcell_cl_exp_inf <- 0.0403; label("Coefficient of (BLBCELL/225 - 1) on CL_inf (unitless)") # Table 3 theta14 'VLinf,BCD19' = 0.0403 (form from Table 4)
+    cov_wt_cl_exp_inf <- 0.684; label("Power exponent of (WT/75) on CL_inf (unitless)") # Table 3 theta8 CLinf,WT = 0.684
+    cov_wt_vc <- 0.397; label("Power exponent of (WT/75) on V1 (unitless)") # Table 3 theta9 V1,WT = 0.397
+    cov_wt_vp <- 0.853; label("Power exponent of (WT/75) on V2 (unitless)") # Table 3 theta10 V2,WT = 0.853
+    cov_wt_q <- fixed(0.75); label("Power exponent of (WT/75) on Q (unitless)") # Table 3 theta11 Q,WT = 0.75 fix
+    cov_wt_cl_exp_component <- 0.981; label("Power exponent of (WT/75) on the time-dependent clearance CL_T0 (unitless)") # Table 3 theta12 CLT0,WT = 0.981
+    cov_sex_vc <- 1.12; label("Multiplicative factor on V1 for males vs females (unitless)") # Table 3 theta13 V1,Male = 1.12
+    cov_blbcell_cl_exp_inf <- 0.0403; label("Coefficient of (BLBCELL/225 - 1) on CL_inf (unitless)") # Table 3 theta14 'VLinf,BCD19' = 0.0403 (form from Table 4)
 
     # Inter-individual variability (Table 3; omega^2, log-normal). No IIV on V2
     # (Table 2 run 105) or on kdes.
@@ -112,11 +112,11 @@ Gibiansky_2021_ocrelizumab <- function() {
 
   model({
     # Individual parameters (Table 3 footnotes a-c)
-    cl_exp_inf <- exp(lcl_exp_inf + etalcl_exp_inf) * (WT / 75)^e_wt_cl_exp_inf *
-      (1 + e_blbcell_cl_exp_inf * (BLBCELL / 225 - 1))
-    vc <- exp(lvc + etalvc) * (WT / 75)^e_wt_vc * e_sex_vc^(1 - SEXF)
-    vp <- exp(lvp) * (WT / 75)^e_wt_vp
-    q <- exp(lq + etalq) * (WT / 75)^e_wt_q
+    cl_exp_inf <- exp(lcl_exp_inf + etalcl_exp_inf) * (WT / 75)^cov_wt_cl_exp_inf *
+      (1 + cov_blbcell_cl_exp_inf * (BLBCELL / 225 - 1))
+    vc <- exp(lvc + etalvc) * (WT / 75)^cov_wt_vc * cov_sex_vc^(1 - SEXF)
+    vp <- exp(lvp) * (WT / 75)^cov_wt_vp
+    q <- exp(lq + etalq) * (WT / 75)^cov_wt_q
     cl_exp_kdes <- exp(lcl_exp_kdes)
 
     # CLT0 at the start of treatment, or CLT02 at the start of the WA21493 OLE;
@@ -126,7 +126,7 @@ Gibiansky_2021_ocrelizumab <- function() {
         lcl_exp_component_ole * STUDY_WA21493_OLE +
         etalcl_exp_component
     ) *
-      (WT / 75)^e_wt_cl_exp_component
+      (WT / 75)^cov_wt_cl_exp_component
 
     # Total clearance (Table 2 run 103: CLt = CLT0 * exp(-kdes * t)); time is
     # the time since the first dose (since the first OLE dose for the WA21493 OLE).

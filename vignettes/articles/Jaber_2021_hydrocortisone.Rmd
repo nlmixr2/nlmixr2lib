@@ -67,9 +67,9 @@ The same information is available programmatically via
 | `lktr` | log(8.2) 1/h | Table 1 'KTR', Erlang column |
 | `lktr_splitpeak` | log(5.2) 1/h | Table 1 'KTR', Split-Peak column |
 | `logitffo` | logit(1 - 0.78) | Table 1 'Fraction (%)' = 78, the share through the transit chain (control stream `F1 = FR`; Figure 2C 'Dose x F') |
-| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | control stream `TVCL`, `TVV` |
+| `cov_wt_cl`, `cov_wt_vc` | 0.75, 1 (fixed) | control stream `TVCL`, `TVV` |
 | `lkin`, `lkin_salt_wasting` | log(3.26), log(1.15) | control stream `$THETA` 9 'CORT SV', 8 'CORT SW' |
-| `e_wt_kin` | 0.75 (fixed) | control stream `TVCORT` |
+| `cov_wt_kin` | 0.75 (fixed) | control stream `TVCORT` |
 | `lic50` | log(1.55) ug/dL | control stream `$THETA` 10 'IC50' |
 | `hill` | 3 (fixed) | control stream `GAM = 3` |
 | `e0_cortisol`, `e0_cortisol_fourier_*` | 1.311; 0.35, 0.2445, 0.004036, -0.04736; period 24 h (all fixed) | control stream Fourier block `A0`, `A1`, `B1`, `A2`, `B2`; `COS(2*PI*T/24)` |

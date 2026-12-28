@@ -167,7 +167,7 @@ Kang_2025_radotinib <- function() {
     # 1000-replicate nonparametric bootstrap are quoted alongside for
     # reference. The typical CL/F of 23.0 L/h is the value for a CML-CP
     # patient at the circadian mesor (cos term = 0); the healthy-volunteer
-    # value 23.0 * 1.646 = 37.9 L/h is recovered through e_dis_cml_cl.
+    # value 23.0 * 1.646 = 37.9 L/h is recovered through cov_dis_cml_cl.
     # =====================================================================
     lcl <- log(23.0)
     label("Typical apparent oral clearance CL/F in a CML-CP patient at the circadian mesor (L/h)")
@@ -224,11 +224,11 @@ Kang_2025_radotinib <- function() {
     # =====================================================================
     # Covariate effects.
     # =====================================================================
-    e_dis_cml_cl <- 0.646
+    cov_dis_cml_cl <- 0.646
     label("Fractional increase in CL/F for a healthy volunteer (DIS_CML = 0) relative to a CML-CP patient (unitless)")
     # Table 2 row 'CL/F Disease status' = 0.646 (RSE 30.0%); bootstrap 0.625 (0.249-1.02); enters as (1 - DIS_CML) per equation 1
 
-    e_age_vc <- -0.0129
+    cov_age_vc <- -0.0129
     label("Fractional change in Vc/F per year of age above the median of 31 years (1/year)")
     # Table 2 row 'Vc/F Age' = -0.0129 (RSE 37.6%); bootstrap -0.0127 (-0.0258 to -0.003)
 
@@ -299,9 +299,9 @@ Kang_2025_radotinib <- function() {
     #    CL/F: equation 1. The disease coefficient multiplies (1 - DIS_CML)
     #    so that the typical value 23.0 L/h applies to a CML-CP patient and
     #    a healthy volunteer gets 23.0 * 1.646 = 37.9 L/h.
-    cl  <- exp(lcl + etalcl) * (1 + e_dis_cml_cl * (1 - DIS_CML)) * (1 + amp_cl_t)
+    cl  <- exp(lcl + etalcl) * (1 + cov_dis_cml_cl * (1 - DIS_CML)) * (1 + amp_cl_t)
     #    Vc/F: equation 2, linear in age centred at the cohort median 31 y.
-    vc  <- exp(lvc + iov_v) * (1 + e_age_vc * (AGE - 31))
+    vc  <- exp(lvc + iov_v) * (1 + cov_age_vc * (AGE - 31))
     #    Q/F: equation 3, no covariate and no random effect.
     q   <- exp(lq)
     #    Vp/F: equation 4, IOV only.

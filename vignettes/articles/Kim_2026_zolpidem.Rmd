@@ -126,19 +126,19 @@ tibble::tribble(
   "DSST: BASE 68.2 score", "`lrbase`", "Table 3 DSST block; Data S2 `$THETA(11)`",
   "DSST: MAXlearn 14.4 score", "`lemax_learn`", "Table 3 DSST block; Data S2 `$THETA(12)`",
   "DSST: LRPAR 4.3 h", "`lt50_learn`", "Table 3 DSST block; Data S2 `$THETA(13)`",
-  "DSST: weight on IC50, -1.57", "`e_wt_ic50`", "Table 3 row; Data S2 `$THETA(18)` (**not** footnote a -- see Errata)",
-  "DSST: albumin on IC50, 0.541", "`e_alb_ic50`", "Table 3 row and footnote a; Data S2 `$THETA(17)`",
-  "DSST: age on BASE, -0.0143", "`e_age_rbase`", "Table 3 row and footnote b; Data S2 `$THETA(16)`",
+  "DSST: weight on IC50, -1.57", "`cov_wt_ic50`", "Table 3 row; Data S2 `$THETA(18)` (**not** footnote a -- see Errata)",
+  "DSST: albumin on IC50, 0.541", "`cov_alb_ic50`", "Table 3 row and footnote a; Data S2 `$THETA(17)`",
+  "DSST: age on BASE, -0.0143", "`cov_age_rbase`", "Table 3 row and footnote b; Data S2 `$THETA(16)`",
   "CRT: EC50 282 ug/L", "`lec50`", "Table 3 CRT block; Data S3 `$THETA(9)`",
   "CRT: HILL 6", "`lhill`", "Table 3 CRT block; Data S3 `$THETA(12)`",
   "CRT: BASE 437 msec", "`lrbase`", "Table 3 CRT block; Data S3 `$THETA(10)`",
   "CRT: MAXdrug 5.6 (fixed)", "`lemax`", "Table 3 CRT block; Data S3 `$THETA(11)` FIX; Results 3.2.3",
-  "CRT: weight on EC50, -0.0193", "`e_wt_ec50`", "Table 3 row and footnote c; Data S3 `$THETA(18)`",
-  "CRT: albumin on EC50, 3.89", "`e_alb_ec50`", "Table 3 row and footnote c; Data S3 `$THETA(16)`",
-  "CRT: CRTB1 on EC50, -1.28", "`e_crt_bl_ec50`", "Table 3 row and footnote c; Data S3 `$THETA(17)`",
-  "CRT: albumin on HILL, -5.26", "`e_alb_hill`", "Table 3 row and footnote d; Data S3 `$THETA(19)`",
-  "CRT: CRTB1 on HILL, 0.00637", "`e_crt_bl_hill`", "Table 3 row and footnote d; Data S3 `$THETA(20)`",
-  "CRT: age on BASE, 0.0112", "`e_age_rbase`", "Table 3 row and footnote e; Data S3 `$THETA(15)`",
+  "CRT: weight on EC50, -0.0193", "`cov_wt_ec50`", "Table 3 row and footnote c; Data S3 `$THETA(18)`",
+  "CRT: albumin on EC50, 3.89", "`cov_alb_ec50`", "Table 3 row and footnote c; Data S3 `$THETA(16)`",
+  "CRT: CRTB1 on EC50, -1.28", "`cov_crt_bl_ec50`", "Table 3 row and footnote c; Data S3 `$THETA(17)`",
+  "CRT: albumin on HILL, -5.26", "`cov_alb_hill`", "Table 3 row and footnote d; Data S3 `$THETA(19)`",
+  "CRT: CRTB1 on HILL, 0.00637", "`cov_crt_bl_hill`", "Table 3 row and footnote d; Data S3 `$THETA(20)`",
+  "CRT: age on BASE, 0.0112", "`cov_age_rbase`", "Table 3 row and footnote e; Data S3 `$THETA(15)`",
   "VAS: EC50 146 ug/L", "`lec50`", "Table 3 VAS block; Data S4 `$THETA(9)`",
   "VAS: HILL 1.92", "`lhill`", "Table 3 VAS block; Data S4 `$THETA(10)`",
   "VAS: knots H1-H4", "`logitrbase_t1`..`_t4`", "Table 3 VAS block and Results 3.2.4; Data S4 `$THETA(11)`-`$THETA(14)`",
@@ -686,7 +686,7 @@ stopifnot(
   # ... and the footnote's literal linear reading is off by more than 90%.
   abs(ratio_if_linear - 0.66) / 0.66 > 0.9,
   # The exponent itself is the value printed in the Table 3 row.
-  abs(ui_dsst$theta[["e_wt_ic50"]] - (-1.57)) < 1e-12
+  abs(ui_dsst$theta[["cov_wt_ic50"]] - (-1.57)) < 1e-12
 )
 
 sprintf("Weight effect on DSST IC50 at 78.0 kg: encoded power form %.4f vs published 0.66; literal linear reading of footnote a would give %.4f.",
@@ -776,8 +776,8 @@ grid_cov <- tidyr::expand_grid(
 ) |>
   mutate(
     ic50 = 205 *
-      (WT / 60.05)^ui_dsst$theta[["e_wt_ic50"]] *
-      (1 + ui_dsst$theta[["e_alb_ic50"]] * (ALB * 0.1 - 4.4))
+      (WT / 60.05)^ui_dsst$theta[["cov_wt_ic50"]] *
+      (1 + ui_dsst$theta[["cov_alb_ic50"]] * (ALB * 0.1 - 4.4))
   )
 
 # Cross-check one grid point against the solved model so the plotted surface is

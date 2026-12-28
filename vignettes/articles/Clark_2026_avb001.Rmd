@@ -89,8 +89,8 @@ h after implantation.
 | `lkel` (`kclear,0`) | log(7.4) 1/day | Supplementary Table S7 |
 | `lvc` (`VB,0`) | log(5500) mL | Supplementary Table S7 (unit misprinted; see Errata) |
 | `kpro` (`kprod`) | fixed 15424 pg/capsule/day | Supplementary Table S4, average per patient dose (see Assumptions) |
-| `e_wt_kel` | fixed -0.15 | Supplementary Text Eq. S6 |
-| `e_wt_vc` | fixed 1 | Supplementary Text Eq. S7 |
+| `cov_wt_kel` | fixed -0.15 | Supplementary Text Eq. S6 |
+| `cov_wt_vc` | fixed 1 | Supplementary Text Eq. S7 |
 | `etalkdecay` | 0.1094 (34% CV) | Supplementary Table S7, `log(0.34^2 + 1)` |
 | `propSd` | fixed 0 | Methods: proportional error, magnitude not reported |
 

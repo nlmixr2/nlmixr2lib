@@ -35,7 +35,7 @@ non-ECMO controls). Clearance scales linearly with body weight and is
 modulated by serum creatinine via a centered power function
 `(CREAT/0.4)^-0.29`. Central volume scales linearly with body weight
 and is increased 1.39-fold for subjects on ECMO support via the
-multiplicative power factor `e_ecmo_status_vc^ECMO_STATUS`. Residual
+multiplicative power factor `cov_ecmo_status_vc^ECMO_STATUS`. Residual
 error is proportional only (15.3% CV); IIV (lognormal exponential) is
 estimated on CL (33.2% CV) and V (22.2% CV) only, with a diagonal Omega
 matrix (the paper found no improvement from a CL-V covariance term).
@@ -95,8 +95,8 @@ collects them in one place for review.
 | Final model CL equation: `CL = 0.019 * WT * (CREAT/0.4)^-0.29 * exp(eta_CL)` | structural | Watt 2015 abstract; Table 2 univariable footnote ("CL = theta_CL * wt * (creatinine/0.4)^-0.29"); Methods median-centering rule; Table 1 median initial SCR = 0.4 mg/dL. See Errata for the Results-section typo. |
 | `lcl` -> CL = 0.019 L/h/kg | 0.019 | Watt 2015 Table 3 (Fixed effects; %RSE 5.6; bootstrap 95% CI 0.017-0.021) |
 | `lvc` -> V = 0.93 L/kg | 0.93 | Watt 2015 Table 3 (Fixed effects; %RSE 5.8; bootstrap 95% CI 0.83-1.06) |
-| `e_ecmo_status_vc` -> ECMO multiplier on V = 1.39 | 1.39 | Watt 2015 Table 3 ('Coefficient for ECMO on V'; %RSE 7.8; bootstrap 95% CI 1.17-1.63) |
-| `e_creat_cl` -> SCR exponent on CL = -0.29 | -0.29 | Watt 2015 Table 3 ('Exponent for creatinine on CL'; %RSE 9.9; bootstrap 95% CI -0.41 to -0.24) |
+| `cov_ecmo_status_vc` -> ECMO multiplier on V = 1.39 | 1.39 | Watt 2015 Table 3 ('Coefficient for ECMO on V'; %RSE 7.8; bootstrap 95% CI 1.17-1.63) |
+| `cov_creat_cl` -> SCR exponent on CL = -0.29 | -0.29 | Watt 2015 Table 3 ('Exponent for creatinine on CL'; %RSE 9.9; bootstrap 95% CI -0.41 to -0.24) |
 | SCR centering value | 0.4 mg/dL | Watt 2015 Methods ('All continuous variables were centered using the median value'); Table 1 median initial SCR; Table 2 footnote `(creatinine/0.4)^-0.29` |
 | IIV CL | 33.2 % CV -> log(1 + 0.332^2) | Watt 2015 Table 3 (Random effects; %RSE 21.3; bootstrap 95% CI 25.0-39.2) |
 | IIV V  | 22.2 % CV -> log(1 + 0.222^2) | Watt 2015 Table 3 (Random effects; %RSE 28.6; bootstrap 95% CI 14.7-27.7) |

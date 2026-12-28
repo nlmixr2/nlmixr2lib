@@ -157,11 +157,11 @@ FDA_1996_olanzapine <- function() {
     # reported smoking-by-sex cells including their interaction.
     lcl_mix2 <- log(18.01)
     label("Apparent oral clearance CL/F in Population 2 male nonsmokers (L/h)") # Appendix p. A-63 table: Population 2 Cl2/FF* Male Nonsmoker = 18.01 L/h (Precision 4.84% CV)
-    e_sexf_cl <- log(12.01 / 18.01)
+    cov_sexf_cl <- log(12.01 / 18.01)
     label("Log ratio of Population 2 CL/F in female vs male nonsmokers (unitless)") # Appendix p. A-63 table: Population 2 Cl2/FF* Female Nonsmoker = 12.01 L/h (Precision 7.02% CV) vs Male Nonsmoker 18.01 L/h
-    e_smoke_cl_male <- log(28.40 / 18.01)
+    cov_smoke_cl_male <- log(28.40 / 18.01)
     label("Log ratio of Population 2 CL/F in male smokers vs male nonsmokers (unitless)") # Appendix p. A-63 table: Population 2 Cl2/FF* Male Smoker = 28.40 L/h (Precision 2.91% CV) vs Male Nonsmoker 18.01 L/h
-    e_smoke_cl_female <- log(23.06 / 12.01)
+    cov_smoke_cl_female <- log(23.06 / 12.01)
     label("Log ratio of Population 2 CL/F in female smokers vs female nonsmokers (unitless)") # Appendix p. A-63 table: Population 2 Cl2/FF* Female Smoker = 23.06 L/h (Precision 3.82% CV) vs Female Nonsmoker 12.01 L/h
 
     # Apparent volume of distribution Vss/FF* across the entire population (both mixture
@@ -170,11 +170,11 @@ FDA_1996_olanzapine <- function() {
     # four reported smoking-by-sex cells.
     lvc <- log(918.0)
     label("Apparent central volume of distribution Vc/F in male nonsmokers (L)") # Appendix p. A-63 table: Vss/FF* Male Nonsmoker = 918.0 L (Precision 13.19% CV)
-    e_sexf_vc <- log(788.80 / 918.0)
+    cov_sexf_vc <- log(788.80 / 918.0)
     label("Log ratio of Vc/F in female vs male nonsmokers (unitless)") # Appendix p. A-63 table: Vss/FF* Female Nonsmoker = 788.80 L (Precision 12.12% CV) vs Male Nonsmoker 918.0 L
-    e_smoke_vc_male <- log(1360.0 / 918.0)
+    cov_smoke_vc_male <- log(1360.0 / 918.0)
     label("Log ratio of Vc/F in male smokers vs male nonsmokers (unitless)") # Appendix p. A-63 table: Vss/FF* Male Smoker = 1360.0 L (Precision 8.46% CV) vs Male Nonsmoker 918.0 L
-    e_smoke_vc_female <- log(961.52 / 788.80)
+    cov_smoke_vc_female <- log(961.52 / 788.80)
     label("Log ratio of Vc/F in female smokers vs female nonsmokers (unitless)") # Appendix p. A-63 table: Vss/FF* Female Smoker = 961.52 L (Precision 17.11% CV) vs Female Nonsmoker 788.80 L
 
     # Inter-individual variability. Page A-61 states a constant coefficient of variation
@@ -195,15 +195,15 @@ FDA_1996_olanzapine <- function() {
     # 1. Subpopulation and smoking-by-sex covariate terms
     mix_fast <- MIX_FAST_ELIM
     mix_slow <- 1 - mix_fast
-    smoke_cl <- SMOKE * ((1 - SEXF) * e_smoke_cl_male + SEXF * e_smoke_cl_female)
-    smoke_vc <- SMOKE * ((1 - SEXF) * e_smoke_vc_male + SEXF * e_smoke_vc_female)
+    smoke_cl <- SMOKE * ((1 - SEXF) * cov_smoke_cl_male + SEXF * cov_smoke_cl_female)
+    smoke_vc <- SMOKE * ((1 - SEXF) * cov_smoke_vc_male + SEXF * cov_smoke_vc_female)
 
     # 2. Individual PK parameters
     ka <- exp(lka)
     cl_mix1 <- exp(lcl_mix1 + etalcl_mix1)
-    cl_mix2 <- exp(lcl_mix2 + e_sexf_cl * SEXF + smoke_cl + etalcl_mix2)
+    cl_mix2 <- exp(lcl_mix2 + cov_sexf_cl * SEXF + smoke_cl + etalcl_mix2)
     cl <- mix_slow * cl_mix1 + mix_fast * cl_mix2
-    vc <- exp(lvc + e_sexf_vc * SEXF + smoke_vc + etalvc)
+    vc <- exp(lvc + cov_sexf_vc * SEXF + smoke_vc + etalvc)
 
     # 3. Micro-constants
     kel <- cl / vc

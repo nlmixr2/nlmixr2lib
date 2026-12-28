@@ -142,13 +142,13 @@ Wassef_2026_cefazolin <- function() {
 
     # Covariate coefficients -- Table S2. Encoded in the uncentred exponential
     # form P = Ppop * exp(beta * COV); see model() for why.
-    e_age_cl <- -0.011; label("Exponential age coefficient on CL (1/year)") # Table S2 'beta CL-AGE' = -0.011 (RSE 20.49%)
-    e_ffm_cl <- 0.0052; label("Exponential fat-free-mass coefficient on CL (1/kg)") # Table S2 'beta CL-FFMAMT' = 0.0052 (RSE 39.8%)
-    e_ffm_trunk_vc <- -0.64; label("Exponential trunk fat-free-mass coefficient on V1 (1/kg)") # Table S2 'beta V1-MBDFFMAMT' = -0.64 (RSE 41.01%)
-    e_muscle_mass_trunk_vc <- 0.69; label("Exponential trunk muscle-mass coefficient on V1 (1/kg)") # Table S2 'beta V1-MBDMSLAMT' = 0.69 (RSE 39.46%)
-    e_bodywater_pct_vp <- 0.033; label("Exponential body-water-percentage coefficient on V2 (1/%)") # Table S2 'beta V2-WTRPER' = 0.033 (RSE 24.3%)
-    e_wt_ke0 <- 0.025; label("Exponential body-weight coefficient on ke0 (1/kg)") # Table S2 'beta ke0-WTKG' = 0.025 (RSE 22.59%)
-    e_bodyfat_pct_kp_adipose <- -0.063; label("Exponential body-fat-percentage coefficient on Kp (1/%)") # Table S2 'beta Kp-FATPER' = -0.063 (RSE 12.31%)
+    cov_age_cl <- -0.011; label("Exponential age coefficient on CL (1/year)") # Table S2 'beta CL-AGE' = -0.011 (RSE 20.49%)
+    cov_ffm_cl <- 0.0052; label("Exponential fat-free-mass coefficient on CL (1/kg)") # Table S2 'beta CL-FFMAMT' = 0.0052 (RSE 39.8%)
+    cov_ffm_trunk_vc <- -0.64; label("Exponential trunk fat-free-mass coefficient on V1 (1/kg)") # Table S2 'beta V1-MBDFFMAMT' = -0.64 (RSE 41.01%)
+    cov_muscle_mass_trunk_vc <- 0.69; label("Exponential trunk muscle-mass coefficient on V1 (1/kg)") # Table S2 'beta V1-MBDMSLAMT' = 0.69 (RSE 39.46%)
+    cov_bodywater_pct_vp <- 0.033; label("Exponential body-water-percentage coefficient on V2 (1/%)") # Table S2 'beta V2-WTRPER' = 0.033 (RSE 24.3%)
+    cov_wt_ke0 <- 0.025; label("Exponential body-weight coefficient on ke0 (1/kg)") # Table S2 'beta ke0-WTKG' = 0.025 (RSE 22.59%)
+    cov_bodyfat_pct_kp_adipose <- -0.063; label("Exponential body-fat-percentage coefficient on Kp (1/%)") # Table S2 'beta Kp-FATPER' = -0.063 (RSE 12.31%)
 
     # IIV -- Table S2 'Standard Deviation of the Random Effects' (log-scale
     # SDs; each row's C.V.(%) column equals sqrt(exp(omega^2) - 1)). Variances
@@ -175,12 +175,12 @@ Wassef_2026_cefazolin <- function() {
     # adipose concentrations ~15-fold above Fig. 3 with a plasma half-life of
     # ~1 h. Uncentred, the same estimates reproduce Fig. 2, the Table 2 NCA
     # and the Table 3 adipose target attainment (see the vignette).
-    cl <- exp(lcl + etalcl + e_age_cl * AGE + e_ffm_cl * FFM)
-    vc <- exp(lvc + etalvc + e_ffm_trunk_vc * FFM_TRUNK + e_muscle_mass_trunk_vc * MUSCLE_MASS_TRUNK)
+    cl <- exp(lcl + etalcl + cov_age_cl * AGE + cov_ffm_cl * FFM)
+    vc <- exp(lvc + etalvc + cov_ffm_trunk_vc * FFM_TRUNK + cov_muscle_mass_trunk_vc * MUSCLE_MASS_TRUNK)
     q <- exp(lq + etalq)
-    vp <- exp(lvp + etalvp + e_bodywater_pct_vp * BODYWATER_PCT)
-    ke0 <- exp(lke0 + etalke0 + e_wt_ke0 * WT)
-    kp_adipose <- exp(lkp_adipose + etalkp_adipose + e_bodyfat_pct_kp_adipose * BODYFAT_PCT)
+    vp <- exp(lvp + etalvp + cov_bodywater_pct_vp * BODYWATER_PCT)
+    ke0 <- exp(lke0 + etalke0 + cov_wt_ke0 * WT)
+    kp_adipose <- exp(lkp_adipose + etalkp_adipose + cov_bodyfat_pct_kp_adipose * BODYFAT_PCT)
 
     kel <- cl / vc
     k12 <- q / vc

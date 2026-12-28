@@ -123,27 +123,27 @@ FDA_2017_nivolumab <- function() {
     # Covariate effects on baseline CL (Table 3: power form for continuous
     # covariates marked superscript c; exponential form for categorical
     # covariates marked superscript d).
-    e_wt_cl <- 0.529
+    cov_wt_cl <- 0.529
     label("Power exponent of baseline body weight on CL (unitless)") # Table 3: CL: Power of BBWT on CL = 0.529 (%RSE 11.4)
-    e_crcl_cl <- 0.158
+    cov_crcl_cl <- 0.158
     label("Power exponent of baseline eGFR on CL (unitless)") # Table 3: CL: Power of GFR on CL = 0.158 (%RSE 29.9)
-    e_sexf_cl <- -0.208
+    cov_sexf_cl <- -0.208
     label("Exponential coefficient of female sex on CL (unitless)") # Table 3: CL: Sex Effect on CL = -0.208 (%RSE 14.8)
-    e_ecog_ge1_cl <- 0.0747
+    cov_ecog_ge1_cl <- 0.0747
     label("Exponential coefficient of ECOG PS > 0 on CL (unitless)") # Table 3: CL: PS Effect on CL = 0.0747 (%RSE 33.3)
-    e_tumtp_other_cl <- 0.0642
+    cov_tumtp_other_cl <- 0.0642
     label("Exponential coefficient of OTHER tumor type on CL, versus NSCLC 2L+ (unitless)") # Table 3: CL: Tumor Type (OTHER) Effect on CL = 0.0642 (%RSE 49.0)
-    e_race_asian_cl <- -0.0630
+    cov_race_asian_cl <- -0.0630
     label("Exponential coefficient of Asian race on CL (unitless)") # Table 3: CL: Race (Asian) Effect on CL = -0.0630 (%RSE 60.2)
-    e_tumtp_hcc_cl <- -0.0211
+    cov_tumtp_hcc_cl <- -0.0211
     label("Exponential coefficient of HCC tumor type on CL, versus NSCLC 2L+ (unitless)") # Table 3: CL: Tumor Type (HCC) Effect on CL = -0.0211 (%RSE 203)
-    e_alb_cl <- -0.800
+    cov_alb_cl <- -0.800
     label("Power exponent of baseline serum albumin on CL (unitless)") # Table 3: CL: Baseline Albumin Effect on CL = -0.800 (%RSE 11.9)
 
     # Covariate effects on VC (Table 3).
-    e_wt_vc <- 0.734
+    cov_wt_vc <- 0.734
     label("Power exponent of baseline body weight on VC (unitless)") # Table 3: VC: Power of BBWT on VC = 0.734 (%RSE 6.63)
-    e_sexf_vc <- -0.142
+    cov_sexf_vc <- -0.142
     label("Exponential coefficient of female sex on VC (unitless)") # Table 3: VC: Sex Effect on VC = -0.142 (%RSE 19.1)
 
     # Time-varying clearance: sigmoidal Emax function of time since first dose.
@@ -155,7 +155,7 @@ FDA_2017_nivolumab <- function() {
     label("Maximal change in log-clearance at time-effect saturation (unitless)") # Table 3: EMAX: Time-varying CL = -0.302 (%RSE 21.1)
     lcl_t50 <- log(1530)
     label("Time to half-maximal change in CL for reference tumor types (h)") # Table 3: T50: Time-varying CL = 1530 h (%RSE 17.9)
-    e_tumtp_hcc_cl_t50 <- 1.38
+    cov_tumtp_hcc_cl_t50 <- 1.38
     label("Exponential coefficient of HCC tumor type on T50 (unitless)") # Table 3: T50: Tumor Type (HCC) Effect on T50 = 1.38 (%RSE 22.2)
     cl_time_hill <- 1.63
     label("Hill sigmoidicity exponent for time-varying CL (unitless)") # Table 3: HILL: Coefficient for Time-varying CL = 1.63 (%RSE 17.8)
@@ -186,24 +186,24 @@ FDA_2017_nivolumab <- function() {
 
     # 2. Individual baseline PK parameters at t = 0
     cl_base <- exp(lcl + etalcl) *
-      (WT / 80)^e_wt_cl *
-      (CRCL / 90)^e_crcl_cl *
-      (alb_gdL / 4)^e_alb_cl *
-      exp(e_sexf_cl * SEXF) *
-      exp(e_ecog_ge1_cl * ECOG_GE1) *
-      exp(e_tumtp_other_cl * TUMTP_OTHER) *
-      exp(e_race_asian_cl * RACE_ASIAN) *
-      exp(e_tumtp_hcc_cl * TUMTP_HCC)
+      (WT / 80)^cov_wt_cl *
+      (CRCL / 90)^cov_crcl_cl *
+      (alb_gdL / 4)^cov_alb_cl *
+      exp(cov_sexf_cl * SEXF) *
+      exp(cov_ecog_ge1_cl * ECOG_GE1) *
+      exp(cov_tumtp_other_cl * TUMTP_OTHER) *
+      exp(cov_race_asian_cl * RACE_ASIAN) *
+      exp(cov_tumtp_hcc_cl * TUMTP_HCC)
 
     vc <- exp(lvc + etalvc) *
-      (WT / 80)^e_wt_vc *
-      exp(e_sexf_vc * SEXF)
+      (WT / 80)^cov_wt_vc *
+      exp(cov_sexf_vc * SEXF)
 
     q <- exp(lq)
     vp <- exp(lvp + etalvp)
 
     # Time-varying clearance (t = time since first dose in hours; place first dose at t = 0)
-    cl_t50 <- exp(lcl_t50 + e_tumtp_hcc_cl_t50 * TUMTP_HCC)
+    cl_t50 <- exp(lcl_t50 + cov_tumtp_hcc_cl_t50 * TUMTP_HCC)
     cl_time_max_i <- cl_time_max + etacl_time_max
     cl <- cl_base * exp(cl_time_max_i * t^cl_time_hill / (cl_t50^cl_time_hill + t^cl_time_hill))
 

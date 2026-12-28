@@ -112,11 +112,11 @@ Zou_2022_furmonertinib <- function() {
     lk21_ast5902        <- log(0.0542) ; label("AST5902 peripheral-to-central distribution rate constant k76 (1/h)")                  # Zou 2022 Table 2: k76 = 0.0542 1/h, %RSE 9.20; bootstrap median 0.0540 (0.0471, 0.0711)
 
     # --- Covariate effects (power exponents; reference values are cohort medians) ---
-    e_alp_cl_base    <- fixed(-0.505) ; label("Power exponent of ALP on CLbase/F; reference 77.2 U/L (unitless)")             # Zou 2022 Table 2: theta_CLbase/F,ALP = -0.505, %RSE 17.5; bootstrap median -0.501 (-0.679, -0.235). Fixed here as a covariate coefficient without IIV, per convention.
-    e_alp_cl_ast5902 <- fixed(-0.278) ; label("Power exponent of ALP on Clm/(F*Fm); reference 77.2 U/L (unitless)")           # Zou 2022 Table 2: theta_CLm/(F*Fm),ALP = -0.278, %RSE 32.7; bootstrap median -0.258 (-0.430, 0.0667)
-    e_wt_cl_ast5902  <- fixed(0.622)  ; label("Power exponent of body weight on Clm/(F*Fm); reference 65 kg (unitless)")      # Zou 2022 Table 2: theta_CLm/(F*Fm),body weight = 0.622, %RSE 27.8; bootstrap median 0.629 (0.144, 0.956)
-    e_fed_f          <- fixed(0.224)  ; label("Linear fed-vs-fasted coefficient on parent oral bioavailability F (unitless)") # Zou 2022 Table 2: theta_F,food = 0.224, %RSE 38.3; bootstrap median 0.225 (0.0500, 0.405). Applied as F = 1 + 0.224 * FED_HIGHFAT.
-    e_fed_fm         <- fixed(-0.335) ; label("Linear fed-vs-fasted coefficient on fraction Fm of parent converted to AST5902 (unitless)") # Zou 2022 Table 2: theta_Fm,food = -0.335, %RSE 7.87; bootstrap median -0.332 (-0.382, -0.272). Applied as Fm_scaling = 1 - 0.335 * FED_HIGHFAT on the parent-to-metabolite formation flux.
+    cov_alp_cl_base    <- fixed(-0.505) ; label("Power exponent of ALP on CLbase/F; reference 77.2 U/L (unitless)")             # Zou 2022 Table 2: theta_CLbase/F,ALP = -0.505, %RSE 17.5; bootstrap median -0.501 (-0.679, -0.235). Fixed here as a covariate coefficient without IIV, per convention.
+    cov_alp_cl_ast5902 <- fixed(-0.278) ; label("Power exponent of ALP on Clm/(F*Fm); reference 77.2 U/L (unitless)")           # Zou 2022 Table 2: theta_CLm/(F*Fm),ALP = -0.278, %RSE 32.7; bootstrap median -0.258 (-0.430, 0.0667)
+    cov_wt_cl_ast5902  <- fixed(0.622)  ; label("Power exponent of body weight on Clm/(F*Fm); reference 65 kg (unitless)")      # Zou 2022 Table 2: theta_CLm/(F*Fm),body weight = 0.622, %RSE 27.8; bootstrap median 0.629 (0.144, 0.956)
+    cov_fed_f          <- fixed(0.224)  ; label("Linear fed-vs-fasted coefficient on parent oral bioavailability F (unitless)") # Zou 2022 Table 2: theta_F,food = 0.224, %RSE 38.3; bootstrap median 0.225 (0.0500, 0.405). Applied as F = 1 + 0.224 * FED_HIGHFAT.
+    cov_fed_fm         <- fixed(-0.335) ; label("Linear fed-vs-fasted coefficient on fraction Fm of parent converted to AST5902 (unitless)") # Zou 2022 Table 2: theta_Fm,food = -0.335, %RSE 7.87; bootstrap median -0.332 (-0.382, -0.272). Applied as Fm_scaling = 1 - 0.335 * FED_HIGHFAT on the parent-to-metabolite formation flux.
 
     # =========================================================================
     # Inter-individual variability. Zou 2022 Table 2 reports the omega^2
@@ -156,15 +156,15 @@ Zou_2022_furmonertinib <- function() {
     #   CLm_TV = 119 * (ALP / 77.2) ^ (-0.278) * (WT / 65) ^ 0.622.
     # There is no reported IIV on Q/F, Vp/F, kENZ, S, k67, or k76.
     ka          <- exp(lka          + etalka)
-    cl_base_iiv <- exp(lcl_base     + etalcl) * (ALP / 77.2) ^ e_alp_cl_base
+    cl_base_iiv <- exp(lcl_base     + etalcl) * (ALP / 77.2) ^ cov_alp_cl_base
     vc          <- exp(lvc          + etalvc)
     q           <- exp(lq)
     vp          <- exp(lvp)
     kenz        <- exp(lkenz)
     s_ind       <- exp(lslope_enzyme_induction)
     cl_ast5902  <- exp(lcl_ast5902  + etalcl_ast5902) *
-                     (ALP / 77.2) ^ e_alp_cl_ast5902 *
-                     (WT  / 65)   ^ e_wt_cl_ast5902
+                     (ALP / 77.2) ^ cov_alp_cl_ast5902 *
+                     (WT  / 65)   ^ cov_wt_cl_ast5902
     vc_ast5902  <- exp(lvc_ast5902  + etalvc_ast5902)
     k12_ast5902         <- exp(lk12_ast5902)
     k21_ast5902         <- exp(lk21_ast5902)
@@ -203,10 +203,10 @@ Zou_2022_furmonertinib <- function() {
     # central (the total parent apparent elimination flux; in the (F * Fm)-
     # absorbed apparent-metabolite frame the fraction Fm is already carried
     # by the metabolite compartment's scaling). The food effect on Fm is
-    # applied as a multiplicative modifier (1 + e_fed_fm * FED_HIGHFAT) on
+    # applied as a multiplicative modifier (1 + cov_fed_fm * FED_HIGHFAT) on
     # this formation flux (Zou 2022 covariate equations below Table 2:
     # Fm_TV = 1 - 0.335 * FOOD).
-    d/dt(central_ast5902)     <- (1 + e_fed_fm * FED_HIGHFAT) * cl / vc * central -
+    d/dt(central_ast5902)     <- (1 + cov_fed_fm * FED_HIGHFAT) * cl / vc * central -
                                    cl_ast5902 / vc_ast5902 * central_ast5902 -
                                    k12_ast5902 * central_ast5902 + k21_ast5902 * peripheral1_ast5902
     d/dt(peripheral1_ast5902) <-  k12_ast5902 * central_ast5902 - k21_ast5902 * peripheral1_ast5902
@@ -221,7 +221,7 @@ Zou_2022_furmonertinib <- function() {
     #    shifts F by +22.4% (Zou 2022 covariate equations below Table 2:
     #    F_TV = 1 + 0.224 * FOOD).
     # ------------------------------------------------------------------------
-    f(depot) <- 1 + e_fed_f * FED_HIGHFAT
+    f(depot) <- 1 + cov_fed_f * FED_HIGHFAT
 
     # ------------------------------------------------------------------------
     # 6. Observation model. Zou 2022 fit additive residual error on

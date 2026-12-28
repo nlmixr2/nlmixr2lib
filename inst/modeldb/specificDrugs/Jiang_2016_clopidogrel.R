@@ -98,7 +98,7 @@ Jiang_2016_clopidogrel <- function() {
       reference_category = "0 together with CYP2C19_PM = 0 (extensive metabolizers: *1/*1, *1/*17, *17/*17).",
       notes = paste(
         "Time-fixed germline genotype-derived phenotype (Methods 2.2 and 2.5.4).",
-        "Multiplies TVVmax-CYP by e_cyp2c19_im_vmax = 0.738 (73.8% of EM,",
+        "Multiplies TVVmax-CYP by cov_cyp2c19_im_vmax = 0.738 (73.8% of EM,",
         "i.e. 26.2% reduction in clopidogrel bioactivation; Table 2, Eq. 23)."
       ),
       source_name = "CYP2C19-IM"
@@ -110,7 +110,7 @@ Jiang_2016_clopidogrel <- function() {
       reference_category = "0 together with CYP2C19_IM = 0 (extensive metabolizers: *1/*1, *1/*17, *17/*17).",
       notes = paste(
         "Time-fixed germline genotype-derived phenotype (Methods 2.2 and 2.5.4).",
-        "Multiplies TVVmax-CYP by e_cyp2c19_pm_vmax = 0.605 (60.5% of EM,",
+        "Multiplies TVVmax-CYP by cov_cyp2c19_pm_vmax = 0.605 (60.5% of EM,",
         "i.e. 39.5% reduction in clopidogrel bioactivation; Table 2, Eq. 23)."
       ),
       source_name = "CYP2C19-PM"
@@ -124,7 +124,7 @@ Jiang_2016_clopidogrel <- function() {
         "Time-fixed germline SNP rs71647871 (Methods 2.2 and 2.5.4; Table 1:",
         "n = 1 TC in PGXB2B, n = 7 TC in PAPI estimation, n = 0 TC in PAPI",
         "qualification). Multiplies CES1 intrinsic clearance (both clopidogrel",
-        "and clop-AM hydrolysis) by e_snp_ces1_rs71647871_clint = 0.829",
+        "and clop-AM hydrolysis) by cov_snp_ces1_rs71647871_clint = 0.829",
         "(82.9% of wild-type CES1 activity; Table 2, Eq. 23, Discussion)."
       ),
       source_name = "CES1-TC"
@@ -136,7 +136,7 @@ Jiang_2016_clopidogrel <- function() {
       reference_category = NULL,
       notes = paste(
         "Normalized to BMIp = 25 kg/m^2 in a power function on Vmax,CYPs",
-        "(Methods 2.5.4 Eq. 22): (BMI / 25)^e_bmi_vmax with e_bmi_vmax = -0.668.",
+        "(Methods 2.5.4 Eq. 22): (BMI / 25)^cov_bmi_vmax with cov_bmi_vmax = -0.668.",
         "Table 2 prints the magnitude 0.668 without a minus sign, whereas the",
         "Abstract, Results, and Discussion explicitly state that higher BMI",
         "decreases clopidogrel bioactivation and increases on-treatment MPA."
@@ -150,8 +150,8 @@ Jiang_2016_clopidogrel <- function() {
       reference_category = NULL,
       notes = paste(
         "Normalized to agep = 65 years in a power function on baseline platelet",
-        "reactivity MPA0 (Methods 2.5.4 Eq. 22; Table 2): (AGE / 65)^e_age_rbase",
-        "with e_age_rbase = 0.117."
+        "reactivity MPA0 (Methods 2.5.4 Eq. 22; Table 2): (AGE / 65)^cov_age_rbase",
+        "with cov_age_rbase = 0.117."
       ),
       source_name = "AGE"
     )
@@ -279,19 +279,19 @@ Jiang_2016_clopidogrel <- function() {
     # ------------------------------------------------------------------
     # COVARIATE EFFECTS
     # ------------------------------------------------------------------
-    e_cyp2c19_pm_vmax <- 0.605
+    cov_cyp2c19_pm_vmax <- 0.605
     label("Multiplicative factor of CYP2C19 PM phenotype on Vmax,CYPs (fraction)")  # Jiang 2016 Table 2: theta_CYP2C19-PM on TVVmax-CYP = 60.5% = 0.605 (SE 38.2%), Eq. 23
 
-    e_cyp2c19_im_vmax <- 0.738
+    cov_cyp2c19_im_vmax <- 0.738
     label("Multiplicative factor of CYP2C19 IM phenotype on Vmax,CYPs (fraction)")  # Jiang 2016 Table 2: theta_CYP2C19-IM on TVVmax-CYP = 73.8% = 0.738 (SE 13.7%), Eq. 23
 
-    e_snp_ces1_rs71647871_clint <- 0.829
+    cov_snp_ces1_rs71647871_clint <- 0.829
     label("Multiplicative factor of CES1 G143E (TC) on CES1 intrinsic clearance (fraction)")  # Jiang 2016 Table 2: theta_CES1-TC on TVCLint,CES1 = 82.9% = 0.829 (SE 55.9%), Eq. 23
 
-    e_bmi_vmax <- -0.668
+    cov_bmi_vmax <- -0.668
     label("Power exponent of BMI normalized to 25 kg/m^2 on Vmax,CYPs (unitless)")  # Jiang 2016 Table 2: theta_BMI on TVVmax-CYP = 0.668 (SE 28%); negative sign applied per Eq. 22 + Abstract/Results/Discussion stating bioactivation decreases with BMI
 
-    e_age_rbase <- 0.117
+    cov_age_rbase <- 0.117
     label("Power exponent of age normalized to 65 years on baseline MPA0 (unitless)")  # Jiang 2016 Table 2: theta_AGE on TVMPA0 = 0.117 (SE 34.5%), Eq. 22
 
     # ------------------------------------------------------------------
@@ -339,16 +339,16 @@ Jiang_2016_clopidogrel <- function() {
     km       <- exp(lkm)
     vc_h4    <- exp(lvc_h4)
 
-    ces1_cov <- e_snp_ces1_rs71647871_clint ^ SNP_CES1_RS71647871
+    ces1_cov <- cov_snp_ces1_rs71647871_clint ^ SNP_CES1_RS71647871
     clint    <- exp(lclint) * ces1_cov
     clint_h4 <- exp(lclint_h4) * ces1_cov
 
     vmax     <- exp(lvmax + etalvmax) *
-      (e_cyp2c19_pm_vmax ^ CYP2C19_PM) *
-      (e_cyp2c19_im_vmax ^ CYP2C19_IM) *
-      ((BMI / 25) ^ e_bmi_vmax)
+      (cov_cyp2c19_pm_vmax ^ CYP2C19_PM) *
+      (cov_cyp2c19_im_vmax ^ CYP2C19_IM) *
+      ((BMI / 25) ^ cov_bmi_vmax)
 
-    rbase    <- exp(lrbase + etalrbase) * ((AGE / 65) ^ e_age_rbase)
+    rbase    <- exp(lrbase + etalrbase) * ((AGE / 65) ^ cov_age_rbase)
     kout     <- exp(lkout)
     kin      <- kout
     kirrev   <- exp(lkirrev)

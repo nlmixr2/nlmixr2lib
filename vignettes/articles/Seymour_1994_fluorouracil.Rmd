@@ -61,9 +61,9 @@ The same information is available programmatically via
 | `lvmax` (Vmax) | log(181.8) uM/h | Table II, control mean (s.d. 58.7) |
 | `lkm` (Km) | fixed(log(15)) uM | Results, 'Michaelis constant' |
 | `lkel` (k10) | log(4.352) 1/h | Table II, control mean (s.d. 0.575) |
-| `e_ifna_lvc` | log(10.00/10.39) | Table II, IFN-alpha mean / control mean |
-| `e_ifna_lvmax` | log(141.3/181.8) | Table II, IFN-alpha mean / control mean |
-| `e_ifna_lkel` | log(3.961/4.352) | Table II, IFN-alpha mean / control mean |
+| `cov_ifna_lvc` | log(10.00/10.39) | Table II, IFN-alpha mean / control mean |
+| `cov_ifna_lvmax` | log(141.3/181.8) | Table II, IFN-alpha mean / control mean |
+| `cov_ifna_lkel` | log(3.961/4.352) | Table II, IFN-alpha mean / control mean |
 | `etalvc` | 0.03255 | log(1 + (1.89/10.39)^2), Table II control arm |
 | `etalvmax` | 0.09917 | log(1 + (58.7/181.8)^2), Table II control arm |
 | `etalkel` | 0.01731 | log(1 + (0.575/4.352)^2), Table II control arm |
@@ -78,9 +78,9 @@ ui <- rxode2::rxode(mod)
 ifn_typical <- with(
   as.list(ui$theta),
   c(
-    vd = exp(lvc + e_ifna_lvc),
-    vmax = exp(lvmax + e_ifna_lvmax),
-    kel = exp(lkel + e_ifna_lkel)
+    vd = exp(lvc + cov_ifna_lvc),
+    vmax = exp(lvmax + cov_ifna_lvmax),
+    kel = exp(lkel + cov_ifna_lkel)
   )
 )
 ifn_typical
@@ -197,8 +197,8 @@ each arm from the packaged parameters.
 ```{r partial-area}
 part <- sim_typ |>
   mutate(
-    vmax_i = exp(ui$theta[["lvmax"]] + ui$theta[["e_ifna_lvmax"]] * CONMED_IFNALPHA),
-    kel_i = exp(ui$theta[["lkel"]] + ui$theta[["e_ifna_lkel"]] * CONMED_IFNALPHA),
+    vmax_i = exp(ui$theta[["lvmax"]] + ui$theta[["cov_ifna_lvmax"]] * CONMED_IFNALPHA),
+    kel_i = exp(ui$theta[["lkel"]] + ui$theta[["cov_ifna_lkel"]] * CONMED_IFNALPHA),
     lin = kel_i * Cc,
     nonlin = vmax_i * Cc / (15 + Cc)
   ) |>
@@ -229,9 +229,9 @@ is a check of the unit conversions in the model file.
 ss_check <- sim_typ |>
   filter(time == 22) |>
   mutate(
-    vd = exp(ui$theta[["lvc"]] + ui$theta[["e_ifna_lvc"]] * CONMED_IFNALPHA),
-    vmax_i = exp(ui$theta[["lvmax"]] + ui$theta[["e_ifna_lvmax"]] * CONMED_IFNALPHA),
-    kel_i = exp(ui$theta[["lkel"]] + ui$theta[["e_ifna_lkel"]] * CONMED_IFNALPHA),
+    vd = exp(ui$theta[["lvc"]] + ui$theta[["cov_ifna_lvc"]] * CONMED_IFNALPHA),
+    vmax_i = exp(ui$theta[["lvmax"]] + ui$theta[["cov_ifna_lvmax"]] * CONMED_IFNALPHA),
+    kel_i = exp(ui$theta[["lkel"]] + ui$theta[["cov_ifna_lkel"]] * CONMED_IFNALPHA),
     k0 = 400 / 22 / vd * 1000 / 130.08
   )
 ss_check$css_closed_form <- mapply(

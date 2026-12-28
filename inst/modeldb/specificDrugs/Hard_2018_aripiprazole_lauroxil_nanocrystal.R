@@ -203,7 +203,7 @@ Hard_2018_aripiprazole_lauroxil_nanocrystal <- function() {
     # patients with quantifiable pre-dose aripiprazole (Online Resource 2).
 
     # ---- Covariate effect ------------------------------------------------------
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent on body weight for VC/F, centred at 70 kg (unitless)")
     # Supplementary Table S3 row 'Weight ON VC/F' = 1, footnote 'a' 'Fixed at 1.00'
     # and footnote 'f' 'Power effect = VC/F*(weight/70)1.0'.
@@ -248,7 +248,7 @@ Hard_2018_aripiprazole_lauroxil_nanocrystal <- function() {
   model({
     # ---- 1. Individual parameters ---------------------------------------------
     cl <- exp(lcl + etalcl)
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     vp <- exp(lvp + etalvp)
     q <- exp(lq + etalq)
     ka <- exp(lka + etalka)

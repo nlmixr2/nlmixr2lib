@@ -90,12 +90,12 @@ Dimelow_2021_belimumab <- function() {
     # Covariate effects -- Dimelow 2021 Table 2. The FFM exponent on CL is
     # shared by Q and the one on V1 by V2 (Results, 'Final Model': 'exponents
     # for the CL and Q (0.691) and for V1 and V2 (0.944)').
-    e_ffm_cl <- 0.691; label("Power exponent of baseline FFM on CL and Q (unitless)") # Table 2: x (BFFM/34.4)^theta on CL = 0.691
-    e_ffm_vc <- 0.944; label("Power exponent of baseline FFM on V1 and V2 (unitless)") # Table 2: x (BFFM/34.4)^theta on V1 = 0.944
-    e_crcl_cl <- 0.561; label("Power exponent of baseline eGFR on CL (unitless)") # Table 2: x (BEGFR/105.21)^theta = 0.561
-    e_igg_cl <- 0.396; label("Power exponent of baseline IgG on CL (unitless)") # Table 2: x (BIGG/14.5)^theta = 0.396
-    e_upcr_cl <- 0.184; label("Power exponent of baseline urine protein-to-creatinine ratio on CL (unitless)") # Table 2: x (BPROT/0.132)^theta = 0.184
-    e_wbc_vc <- 0.245; label("Power exponent of baseline WBC on V1 (unitless)") # Table 2: x (BWBC/5.9)^theta = 0.245
+    cov_ffm_cl <- 0.691; label("Power exponent of baseline FFM on CL and Q (unitless)") # Table 2: x (BFFM/34.4)^theta on CL = 0.691
+    cov_ffm_vc <- 0.944; label("Power exponent of baseline FFM on V1 and V2 (unitless)") # Table 2: x (BFFM/34.4)^theta on V1 = 0.944
+    cov_crcl_cl <- 0.561; label("Power exponent of baseline eGFR on CL (unitless)") # Table 2: x (BEGFR/105.21)^theta = 0.561
+    cov_igg_cl <- 0.396; label("Power exponent of baseline IgG on CL (unitless)") # Table 2: x (BIGG/14.5)^theta = 0.396
+    cov_upcr_cl <- 0.184; label("Power exponent of baseline urine protein-to-creatinine ratio on CL (unitless)") # Table 2: x (BPROT/0.132)^theta = 0.184
+    cov_wbc_vc <- 0.245; label("Power exponent of baseline WBC on V1 (unitless)") # Table 2: x (BWBC/5.9)^theta = 0.245
 
     # IIV -- log-scale variances, Dimelow 2021 Table 2 (no IIV on Q)
     etalcl + etalvc ~ c(0.0477, 0.0366, 0.0620) # Table 2: w2 CL = 0.0477, w2 CL/V1 = 0.0366, w2 V1 = 0.0620
@@ -107,12 +107,12 @@ Dimelow_2021_belimumab <- function() {
   })
   model({
     # Covariate effects (Dimelow 2021 Table 2), all baseline values
-    ffm_cl <- (FFM / 34.4)^e_ffm_cl
-    ffm_vc <- (FFM / 34.4)^e_ffm_vc
-    crcl_cl <- (CRCL / 105.21)^e_crcl_cl
-    igg_cl <- (IGG / 14.5)^e_igg_cl
-    upcr_cl <- (UPCR_BL / 0.132)^e_upcr_cl
-    wbc_vc <- (WBC / 5.9)^e_wbc_vc
+    ffm_cl <- (FFM / 34.4)^cov_ffm_cl
+    ffm_vc <- (FFM / 34.4)^cov_ffm_vc
+    crcl_cl <- (CRCL / 105.21)^cov_crcl_cl
+    igg_cl <- (IGG / 14.5)^cov_igg_cl
+    upcr_cl <- (UPCR_BL / 0.132)^cov_upcr_cl
+    wbc_vc <- (WBC / 5.9)^cov_wbc_vc
 
     cl <- exp(lcl + etalcl) * ffm_cl * crcl_cl * igg_cl * upcr_cl
     vc <- exp(lvc + etalvc) * ffm_vc * wbc_vc

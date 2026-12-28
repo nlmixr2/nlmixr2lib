@@ -83,8 +83,8 @@ Ivaturi_2017_RBP_7000 <- function() {
         "and Inconclusive = reference, Poor Metabolizers (PM), Intermediate",
         "Metabolizers (IM)'. Both indicators 0 maps to the pooled EM +",
         "Inconclusive reference. Multiplicative effect on the metabolite",
-        "formation rate kr9: kr9_PM = kr9_typical * (1 + e_cyp2d6_pm_kmet)",
-        "with e_cyp2d6_pm_kmet = -0.94 (Table 2; 94% lower metabolite",
+        "formation rate kr9: kr9_PM = kr9_typical * (1 + cov_cyp2d6_pm_kmet)",
+        "with cov_cyp2d6_pm_kmet = -0.94 (Table 2; 94% lower metabolite",
         "formation than EM / Inconclusive). Phenotype distribution in this",
         "Phase 3 cohort: 82-88% EM, 3.6-7.1% IM, 0.9-2.6% PM, 5.2-7.1%",
         "Inconclusive (Table 1)."
@@ -101,7 +101,7 @@ Ivaturi_2017_RBP_7000 <- function() {
         "reduced enzyme activity), 0 otherwise. Paired with CYP2D6_PM with",
         "the pooled EM + Inconclusive reference (both indicators 0).",
         "Multiplicative effect on the metabolite formation rate kr9: kr9_IM =",
-        "kr9_typical * (1 + e_cyp2d6_im_kmet) with e_cyp2d6_im_kmet = -0.76",
+        "kr9_typical * (1 + cov_cyp2d6_im_kmet) with cov_cyp2d6_im_kmet = -0.76",
         "(Table 2; 76% lower metabolite formation than EM / Inconclusive)."
       ),
       source_name = "CYP2D6 phenotype (Table 1; from CYP2D6 genotyping in pharmacogenetic sub-study)"
@@ -236,8 +236,8 @@ Ivaturi_2017_RBP_7000 <- function() {
     # kr9 relative to the pooled extensive-metabolizer + inconclusive
     # reference (Methods 'Covariate model' for categorical covariates:
     # P_TV = P_TV * (1 + prop_factor) if Cov = 1).
-    e_cyp2d6_im_kmet <- -0.76; label("Proportional CYP2D6 intermediate-metabolizer shift on kr9 (unitless)") # Table 2: CYP2D6 Intermediate effect on metabolite formation = -0.76 (95% CI -0.85, -0.56)
-    e_cyp2d6_pm_kmet <- -0.94; label("Proportional CYP2D6 poor-metabolizer shift on kr9 (unitless)")          # Table 2: CYP2D6 Poor effect on metabolite formation = -0.94 (95% CI -0.96, -0.88)
+    cov_cyp2d6_im_kmet <- -0.76; label("Proportional CYP2D6 intermediate-metabolizer shift on kr9 (unitless)") # Table 2: CYP2D6 Intermediate effect on metabolite formation = -0.76 (95% CI -0.85, -0.56)
+    cov_cyp2d6_pm_kmet <- -0.94; label("Proportional CYP2D6 poor-metabolizer shift on kr9 (unitless)")          # Table 2: CYP2D6 Poor effect on metabolite formation = -0.94 (95% CI -0.96, -0.88)
 
     # ------------------- Inter-individual variability on PK -----------------
     # IIV on the log-transformed parameter; omega^2 = log(CV^2 + 1) using
@@ -317,7 +317,7 @@ Ivaturi_2017_RBP_7000 <- function() {
     # Pooled EM + Inconclusive reference: both CYP2D6_PM = 0 and
     # CYP2D6_IM = 0 -> phenotype_factor = 1; PM -> 1 + (-0.94) = 0.06;
     # IM -> 1 + (-0.76) = 0.24.
-    cyp2d6_factor <- 1 + e_cyp2d6_im_kmet * CYP2D6_IM + e_cyp2d6_pm_kmet * CYP2D6_PM
+    cyp2d6_factor <- 1 + cov_cyp2d6_im_kmet * CYP2D6_IM + cov_cyp2d6_pm_kmet * CYP2D6_PM
     kmet          <- exp(lkmet + etalkmet) * cyp2d6_factor
 
     # ------------------- Individual PANSS PD parameters ---------------------

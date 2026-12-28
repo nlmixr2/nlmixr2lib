@@ -54,14 +54,14 @@ Park_2026_DMD_CFS_FFSOL <- function() {
   )
 
   paper_specific_parameters <- c(
-    "e_ff_sol_bl_old_emax_ff_sol",
-    "e_ff_sol_bl_old_hill_ff_sol",
-    "e_stair_climb_vel_bl_old_e0_ff_sol",
-    "e_stair_climb_vel_bl_old_hill_stair_climb_vel",
-    "e_stair_climb_vel_bl_old_rmax_stair_climb_vel",
-    "e_stair_climb_vel_bl_young_rmax_stair_climb_vel",
-    "e_stair_climb_vel_bl_young_t50max_ff_sol",
-    "e_stair_climb_vel_bl_young_t50max_stair_climb_vel"
+    "cov_ff_sol_bl_old_emax_ff_sol",
+    "cov_ff_sol_bl_old_hill_ff_sol",
+    "cov_stair_climb_vel_bl_old_e0_ff_sol",
+    "cov_stair_climb_vel_bl_old_hill_stair_climb_vel",
+    "cov_stair_climb_vel_bl_old_rmax_stair_climb_vel",
+    "cov_stair_climb_vel_bl_young_rmax_stair_climb_vel",
+    "cov_stair_climb_vel_bl_young_t50max_ff_sol",
+    "cov_stair_climb_vel_bl_young_t50max_stair_climb_vel"
   )
 
   population <- list(
@@ -97,18 +97,18 @@ Park_2026_DMD_CFS_FFSOL <- function() {
 
     # Covariate effects (Supplement S1 Equation S1.4): power terms of the
     # baseline scores centred on the age-group medians, exp(beta) for steroid use.
-    e_conmed_steroid_t50max_stair_climb_vel <- 0.23; label("Steroid use effect on DPT50,TFT, exp(beta) (unitless)") # Table 2 'CFS-SOL' column, row 'beta_DPT50,TFT_STERUSE_1' = 0.23 (RSE 24.1%)
-    e_stair_climb_vel_bl_young_t50max_stair_climb_vel <- 0.2; label("Power exponent of baseline CFS velocity (young group) on DPT50,TFT (unitless)") # Table 2 'CFS-SOL' column, row 'beta_DPT50,TFT_logtBSTFTYOUNG' = 0.2 (RSE 37.9%)
-    e_stair_climb_vel_bl_old_hill_stair_climb_vel <- -0.65; label("Power exponent of baseline CFS velocity (old group) on gammaTFT (unitless)") # Table 2 'CFS-SOL' column, row 'beta_gammaTFT_logBSTFTOLD' = -0.65 (RSE 34.4%)
-    e_stair_climb_vel_bl_old_rmax_stair_climb_vel <- 0.96; label("Power exponent of baseline CFS velocity (old group) on Gmax,TFT (unitless)") # Table 2 'CFS-SOL' column, row 'beta_Gmax,TFT_logtBSTFTOLD' = 0.96 (RSE 6.65%)
-    e_stair_climb_vel_bl_young_rmax_stair_climb_vel <- 0.81; label("Power exponent of baseline CFS velocity (young group) on Gmax,TFT (unitless)") # Table 2 'CFS-SOL' column, row 'beta_Gmax,TFT_logtBSTFTYOUNG' = 0.81 (RSE 6.49%)
-    e_ff_sol_bl_old_emax_ff_sol <- 0.51; label("Power exponent of baseline FF-SOL (old group) on DPmax,FF (unitless)") # Table 2 'CFS-SOL' column, row 'beta_DPmax,FF_logtBSFFOLD' = 0.51 (RSE 24.3%)
-    e_conmed_steroid_t50max_ff_sol <- 0.16; label("Steroid use effect on DPT50,FF, exp(beta) (unitless)") # Table 2 'CFS-SOL' column, row 'beta_DPT50,FF_STERUSE_1' = 0.16 (RSE 29.5%)
-    e_stair_climb_vel_bl_young_t50max_ff_sol <- 0.22; label("Power exponent of baseline CFS velocity (young group) on DPT50,FF (unitless)") # Table 2 'CFS-SOL' column, row 'beta_DPT50,FF_logtBSTFTYOUNG' = 0.22 (RSE 31.3%)
-    e_ff_sol_bl_old_hill_ff_sol <- -0.3; label("Power exponent of baseline FF-SOL (old group) on gammaFF (unitless)") # Table 2 'CFS-SOL' column, row 'beta_gammaFF_logtBSFFOLD' = -0.3 (RSE 26.7%)
-    e_stair_climb_vel_bl_old_e0_ff_sol <- 0.39; label("Power exponent of baseline CFS velocity (old group) on S0FF (unitless)") # Table 2 'CFS-SOL' column, row 'beta_S0FF_logtBSTFTOLD' = 0.39 (RSE 25.7%)
-    e_ff_sol_bl_old_e0_ff_sol <- 0.83; label("Power exponent of baseline FF-SOL (old group) on S0FF (unitless)") # Table 2 'CFS-SOL' column, row 'beta_S0FF_logtBSFFOLD' = 0.83 (RSE 7.85%)
-    e_ff_sol_bl_young_e0_ff_sol <- 0.96; label("Power exponent of baseline FF-SOL (young group) on S0FF (unitless)") # Table 2 'CFS-SOL' column, row 'beta_S0FF_logtBSFFYOUNG' = 0.96 (RSE 6.04%)
+    cov_conmed_steroid_t50max_stair_climb_vel <- 0.23; label("Steroid use effect on DPT50,TFT, exp(beta) (unitless)") # Table 2 'CFS-SOL' column, row 'beta_DPT50,TFT_STERUSE_1' = 0.23 (RSE 24.1%)
+    cov_stair_climb_vel_bl_young_t50max_stair_climb_vel <- 0.2; label("Power exponent of baseline CFS velocity (young group) on DPT50,TFT (unitless)") # Table 2 'CFS-SOL' column, row 'beta_DPT50,TFT_logtBSTFTYOUNG' = 0.2 (RSE 37.9%)
+    cov_stair_climb_vel_bl_old_hill_stair_climb_vel <- -0.65; label("Power exponent of baseline CFS velocity (old group) on gammaTFT (unitless)") # Table 2 'CFS-SOL' column, row 'beta_gammaTFT_logBSTFTOLD' = -0.65 (RSE 34.4%)
+    cov_stair_climb_vel_bl_old_rmax_stair_climb_vel <- 0.96; label("Power exponent of baseline CFS velocity (old group) on Gmax,TFT (unitless)") # Table 2 'CFS-SOL' column, row 'beta_Gmax,TFT_logtBSTFTOLD' = 0.96 (RSE 6.65%)
+    cov_stair_climb_vel_bl_young_rmax_stair_climb_vel <- 0.81; label("Power exponent of baseline CFS velocity (young group) on Gmax,TFT (unitless)") # Table 2 'CFS-SOL' column, row 'beta_Gmax,TFT_logtBSTFTYOUNG' = 0.81 (RSE 6.49%)
+    cov_ff_sol_bl_old_emax_ff_sol <- 0.51; label("Power exponent of baseline FF-SOL (old group) on DPmax,FF (unitless)") # Table 2 'CFS-SOL' column, row 'beta_DPmax,FF_logtBSFFOLD' = 0.51 (RSE 24.3%)
+    cov_conmed_steroid_t50max_ff_sol <- 0.16; label("Steroid use effect on DPT50,FF, exp(beta) (unitless)") # Table 2 'CFS-SOL' column, row 'beta_DPT50,FF_STERUSE_1' = 0.16 (RSE 29.5%)
+    cov_stair_climb_vel_bl_young_t50max_ff_sol <- 0.22; label("Power exponent of baseline CFS velocity (young group) on DPT50,FF (unitless)") # Table 2 'CFS-SOL' column, row 'beta_DPT50,FF_logtBSTFTYOUNG' = 0.22 (RSE 31.3%)
+    cov_ff_sol_bl_old_hill_ff_sol <- -0.3; label("Power exponent of baseline FF-SOL (old group) on gammaFF (unitless)") # Table 2 'CFS-SOL' column, row 'beta_gammaFF_logtBSFFOLD' = -0.3 (RSE 26.7%)
+    cov_stair_climb_vel_bl_old_e0_ff_sol <- 0.39; label("Power exponent of baseline CFS velocity (old group) on S0FF (unitless)") # Table 2 'CFS-SOL' column, row 'beta_S0FF_logtBSTFTOLD' = 0.39 (RSE 25.7%)
+    cov_ff_sol_bl_old_e0_ff_sol <- 0.83; label("Power exponent of baseline FF-SOL (old group) on S0FF (unitless)") # Table 2 'CFS-SOL' column, row 'beta_S0FF_logtBSFFOLD' = 0.83 (RSE 7.85%)
+    cov_ff_sol_bl_young_e0_ff_sol <- 0.96; label("Power exponent of baseline FF-SOL (young group) on S0FF (unitless)") # Table 2 'CFS-SOL' column, row 'beta_S0FF_logtBSFFYOUNG' = 0.96 (RSE 6.04%)
 
     # Between-subject variability: Table 2 prints omega as the SD of the
     # log-normal random effect; variances are omega^2. Correlated etas are one block.
@@ -145,26 +145,26 @@ Park_2026_DMD_CFS_FFSOL <- function() {
     old <- 1 - young
 
     rmax_stair_climb_vel <- exp(lrmax_stair_climb_vel + etalrmax_stair_climb_vel) *
-      (STAIR_CLIMB_VEL_BL / 0.26)^(e_stair_climb_vel_bl_old_rmax_stair_climb_vel * old) *
-      (STAIR_CLIMB_VEL_BL / 0.27)^(e_stair_climb_vel_bl_young_rmax_stair_climb_vel * young)
+      (STAIR_CLIMB_VEL_BL / 0.26)^(cov_stair_climb_vel_bl_old_rmax_stair_climb_vel * old) *
+      (STAIR_CLIMB_VEL_BL / 0.27)^(cov_stair_climb_vel_bl_young_rmax_stair_climb_vel * young)
     k_growth_stair_climb_vel <- exp(lk_growth_stair_climb_vel)
     imax_stair_climb_vel <- exp(limax_stair_climb_vel)
     t50max_stair_climb_vel <- exp(lt50max_stair_climb_vel + etalt50max_stair_climb_vel) *
-      exp(e_conmed_steroid_t50max_stair_climb_vel * CONMED_STEROID) *
-      (STAIR_CLIMB_VEL_BL / 0.27)^(e_stair_climb_vel_bl_young_t50max_stair_climb_vel * young)
+      exp(cov_conmed_steroid_t50max_stair_climb_vel * CONMED_STEROID) *
+      (STAIR_CLIMB_VEL_BL / 0.27)^(cov_stair_climb_vel_bl_young_t50max_stair_climb_vel * young)
     hill_stair_climb_vel <- exp(lhill_stair_climb_vel + etalhill_stair_climb_vel) *
-      (STAIR_CLIMB_VEL_BL / 0.26)^(e_stair_climb_vel_bl_old_hill_stair_climb_vel * old)
+      (STAIR_CLIMB_VEL_BL / 0.26)^(cov_stair_climb_vel_bl_old_hill_stair_climb_vel * old)
     e0_ff_sol <- exp(le0_ff_sol + etale0_ff_sol) *
-      (STAIR_CLIMB_VEL_BL / 0.26)^(e_stair_climb_vel_bl_old_e0_ff_sol * old) *
-      (FF_SOL_BL / 0.09)^(e_ff_sol_bl_old_e0_ff_sol * old) *
-      (FF_SOL_BL / 0.06)^(e_ff_sol_bl_young_e0_ff_sol * young)
+      (STAIR_CLIMB_VEL_BL / 0.26)^(cov_stair_climb_vel_bl_old_e0_ff_sol * old) *
+      (FF_SOL_BL / 0.09)^(cov_ff_sol_bl_old_e0_ff_sol * old) *
+      (FF_SOL_BL / 0.06)^(cov_ff_sol_bl_young_e0_ff_sol * young)
     emax_ff_sol <- exp(lemax_ff_sol + etalemax_ff_sol) *
-      (FF_SOL_BL / 0.09)^(e_ff_sol_bl_old_emax_ff_sol * old)
+      (FF_SOL_BL / 0.09)^(cov_ff_sol_bl_old_emax_ff_sol * old)
     t50max_ff_sol <- exp(lt50max_ff_sol + etalt50max_ff_sol) *
-      exp(e_conmed_steroid_t50max_ff_sol * CONMED_STEROID) *
-      (STAIR_CLIMB_VEL_BL / 0.27)^(e_stair_climb_vel_bl_young_t50max_ff_sol * young)
+      exp(cov_conmed_steroid_t50max_ff_sol * CONMED_STEROID) *
+      (STAIR_CLIMB_VEL_BL / 0.27)^(cov_stair_climb_vel_bl_young_t50max_ff_sol * young)
     hill_ff_sol <- exp(lhill_ff_sol + etalhill_ff_sol) *
-      (FF_SOL_BL / 0.09)^(e_ff_sol_bl_old_hill_ff_sol * old)
+      (FF_SOL_BL / 0.09)^(cov_ff_sol_bl_old_hill_ff_sol * old)
 
     # Park 2026 Equation 1: Gmax * (1 - exp(-g * Age)) * (1 - DPmax * Age^gamma /
     # (DPT50^gamma + Age^gamma)). The age fraction is written 1 / (1 + (DPT50 /

@@ -131,9 +131,9 @@ Hsu_2021_alectinib_pfs <- function() {
     # ==================================================================
     cav_cut <- 1040; label("Caverage_6 week cutoff separating low and high alectinib exposure (nmol/L)") # Results: optimal cutoff 1040 nmol/L by log-likelihood profiling (95% CI 990-1130 nmol/L in the pooled analyses)
 
-    e_cav_low_haz <- -0.2738; label("Log hazard ratio, low alectinib exposure (Caverage_6 week below cutoff) versus crizotinib; HR 0.7605 (unitless)") # Table S3 'Low alectinib exposure vs. crizotinib': beta -0.2738 (SE 0.2545), HR 0.7605 (0.4618-1.252)
-    e_cav_high_haz <- -1.032; label("Log hazard ratio, high alectinib exposure (Caverage_6 week at or above cutoff) versus crizotinib; HR 0.3563 (unitless)") # Table S3 'High alectinib exposure vs. crizotinib': beta -1.032 (SE 0.1305), HR 0.3563 (0.2759-0.4602)
-    e_tumsld_haz <- 0.007832; label("Log hazard ratio per mm of baseline tumour size; HR 1.008 (1/mm)") # Table S3 'Baseline tumor size': beta 0.007832 (SE 0.001099), HR 1.008 (1.006-1.01)
+    cov_cav_low_haz <- -0.2738; label("Log hazard ratio, low alectinib exposure (Caverage_6 week below cutoff) versus crizotinib; HR 0.7605 (unitless)") # Table S3 'Low alectinib exposure vs. crizotinib': beta -0.2738 (SE 0.2545), HR 0.7605 (0.4618-1.252)
+    cov_cav_high_haz <- -1.032; label("Log hazard ratio, high alectinib exposure (Caverage_6 week at or above cutoff) versus crizotinib; HR 0.3563 (unitless)") # Table S3 'High alectinib exposure vs. crizotinib': beta -1.032 (SE 0.1305), HR 0.3563 (0.2759-0.4602)
+    cov_tumsld_haz <- 0.007832; label("Log hazard ratio per mm of baseline tumour size; HR 1.008 (1/mm)") # Table S3 'Baseline tumor size': beta 0.007832 (SE 0.001099), HR 1.008 (1.006-1.01)
   })
 
   model({
@@ -141,8 +141,8 @@ Hsu_2021_alectinib_pfs <- function() {
     # is not used for crizotinib patients (TRT_ALECTINIB = 0).
     cav_high <- (CAV_ALECTINIB_M4_6WK >= cav_cut)
 
-    lhr_exposure <- TRT_ALECTINIB * (e_cav_low_haz * (1 - cav_high) + e_cav_high_haz * cav_high)
-    lhr_tumour <- e_tumsld_haz * (TUM_SLD - 52)
+    lhr_exposure <- TRT_ALECTINIB * (cov_cav_low_haz * (1 - cav_high) + cov_cav_high_haz * cav_high)
+    lhr_tumour <- cov_tumsld_haz * (TUM_SLD - 52)
 
     lhr <- lhr_exposure + lhr_tumour
     hr <- exp(lhr)

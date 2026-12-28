@@ -59,7 +59,7 @@ Andrews_2021_artefenomel <- function() {
       notes = paste(
         "Time-fixed per subject (100, 200 or 500 mg). Relative bioavailability",
         "takes a proportional shift at doses >= 200 mg against the 100 mg",
-        "reference: F = 1 + e_dose200_fdepot (Table 1 'F1')."
+        "reference: F = 1 + cov_dose200_fdepot (Table 1 'F1')."
       ),
       source_name = "dose group"
     )
@@ -101,8 +101,8 @@ Andrews_2021_artefenomel <- function() {
     lq2 <- log(27.6); label("Apparent intercompartmental clearance Q4, central to second peripheral (L/h)") # Table 1 'Q4' = 27.6 (RSE 19.7%)
     lvp2 <- log(280); label("Apparent second peripheral volume V4 (L)") # Table 1 'V4: volume of second peripheral compartment, L' = 280 (RSE 18.5%)
     ld1 <- log(3.00); label("Duration of the zero-order input into the gut depot D1 (h)") # Table 1 'D1: duration of zero-order input, hours' = 3.00 (RSE 10.0%)
-    e_dose200_fdepot <- 0.694; label("Proportional shift in relative bioavailability at doses >= 200 mg vs the 100 mg reference (unitless)") # Table 1 'F1: proportional shift in relative bioavailability for 200 and 500 mg' = 0.694 (RSE 27.1%)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on clearance (unitless)") # Table 1 'CL: exponent of weight on CL' = 0.750 FIXED
+    cov_dose200_fdepot <- 0.694; label("Proportional shift in relative bioavailability at doses >= 200 mg vs the 100 mg reference (unitless)") # Table 1 'F1: proportional shift in relative bioavailability for 200 and 500 mg' = 0.694 (RSE 27.1%)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on clearance (unitless)") # Table 1 'CL: exponent of weight on CL' = 0.750 FIXED
 
     # ---- PD: Table 2 and Figure 3 ------------------------------------------
     lkgrow <- log(0.00990); label("First-order parasite growth rate constant Kg (1/h)") # Table 2 'Kg: first-order growth rate of parasite, 1/h' = 0.00990 (RSE 25.7%)
@@ -127,7 +127,7 @@ Andrews_2021_artefenomel <- function() {
   model({
     # ---- Individual PK parameters ------------------------------------------
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
     vc <- exp(lvc)
     q <- exp(lq)
     vp <- exp(lvp)
@@ -137,7 +137,7 @@ Andrews_2021_artefenomel <- function() {
 
     # Results 'Pharmacokinetic model': proportional shift in F for doses >= 200 mg
     fdepot <- 1
-    if (DOSE_ARTEFENOMEL_MG >= 200) fdepot <- 1 + e_dose200_fdepot
+    if (DOSE_ARTEFENOMEL_MG >= 200) fdepot <- 1 + cov_dose200_fdepot
 
     kel <- cl / vc
     k12 <- q / vc

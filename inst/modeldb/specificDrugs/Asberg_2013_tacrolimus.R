@@ -36,7 +36,7 @@ Asberg_2013_tacrolimus <- function() {
       units = "%",
       type = "continuous",
       reference_category = NULL,
-      notes = "Retained in the final model on all four disposition parameters (CL/F, Q/F, V/F, Vp/F); Asberg 2013 Results 'Covariate analysis': 'scaling CL/F, Q/F, V/F, and Vp/F to hematocrit improved the AIC by 16.1 biologically plausible given the intracellular distribution of Tac into erythrocytes'. The functional form and coefficient are NOT printed in Asberg 2013 (no Table 3 row), so the effect is carried as fixed(0) placeholder power exponents e_hct_cl/q/vc/vp -- see the model file's in-file comment and the vignette Errata. Time-varying post-transplant. Reference 36% (Asberg 2013 Monte Carlo typical patient, Methods; the modeling-population median in Table 1 is 34%).",
+      notes = "Retained in the final model on all four disposition parameters (CL/F, Q/F, V/F, Vp/F); Asberg 2013 Results 'Covariate analysis': 'scaling CL/F, Q/F, V/F, and Vp/F to hematocrit improved the AIC by 16.1 biologically plausible given the intracellular distribution of Tac into erythrocytes'. The functional form and coefficient are NOT printed in Asberg 2013 (no Table 3 row), so the effect is carried as fixed(0) placeholder power exponents cov_hct_cl/q/vc/vp -- see the model file's in-file comment and the vignette Errata. Time-varying post-transplant. Reference 36% (Asberg 2013 Monte Carlo typical patient, Methods; the modeling-population median in Table 1 is 34%).",
       source_name = "hematocrit"
     ),
     CYP3A5_EXPR = list(
@@ -105,17 +105,17 @@ Asberg_2013_tacrolimus <- function() {
     # ----- Allometric exponents (theory-based, fixed) -----
     # Asberg 2013 Methods: exponents fixed at 3/4 for clearances and 1 for
     # volumes; continuous covariates centralized to the population median.
-    e_ffm_cl <- fixed(0.75)
+    cov_ffm_cl <- fixed(0.75)
     label("Allometric exponent on CL/F and Q/F (FFM), theory-based 3/4 (unitless)") # Asberg 2013 Methods: exponents fixed at 3/4 for clearances
-    e_ffm_vp <- fixed(1.00)
+    cov_ffm_vp <- fixed(1.00)
     label("Allometric exponent on Vp/F (FFM), theory-based 1 (unitless)") # Asberg 2013 Methods: exponents fixed at 1 for volumes
-    e_bmi_vc <- fixed(1.00)
+    cov_bmi_vc <- fixed(1.00)
     label("Allometric exponent on V/F (BMI), theory-based 1 (unitless)") # Asberg 2013 Methods: exponents fixed at 1 for volumes
 
     # ----- CYP3A5 expresser effects (Asberg 2013 Table 3, full model) -----
-    e_cyp3a5_exp_cl <- log(26.7 / 21.2)
+    cov_cyp3a5_exp_cl <- log(26.7 / 21.2)
     label("Log-multiplicative CYP3A5-expresser effect on CL/F (unitless)") # Asberg 2013 Table 3: CL/F 26.7 (expr) vs 21.2 (non-expr) L/h, factor 1.259, ~26% higher
-    e_cyp3a5_exp_fdepot <- log(0.63)
+    cov_cyp3a5_exp_fdepot <- log(0.63)
     label("Log-multiplicative CYP3A5-expresser effect on relative bioavailability (unitless)") # Asberg 2013 Table 3: FA 0.63 in expressers vs 1.0 reference in non-expressers
     lfdepot <- fixed(log(1))
     label("Reference relative bioavailability for CYP3A5 non-expressers (unitless)") # Asberg 2013 Table 3: FA set to 1.0 (reference) for non-expressers in the full model; carries the bioavailability IIV
@@ -129,20 +129,20 @@ Asberg_2013_tacrolimus <- function() {
     # packaged model omits the HCT effect. Documented in the vignette Errata;
     # an author query is warranted. One shared value in the source, encoded as
     # four placeholders so each disposition parameter carries its own.
-    e_hct_cl <- fixed(0)
+    cov_hct_cl <- fixed(0)
     label("HCT power exponent on CL/F; placeholder, coefficient/form unprinted (unitless)") # Asberg 2013 retained HCT (dAIC 16.1) but prints no coefficient
-    e_hct_q <- fixed(0)
+    cov_hct_q <- fixed(0)
     label("HCT power exponent on Q/F; placeholder, coefficient/form unprinted (unitless)") # Asberg 2013 retained HCT (dAIC 16.1) but prints no coefficient
-    e_hct_vc <- fixed(0)
+    cov_hct_vc <- fixed(0)
     label("HCT power exponent on V/F; placeholder, coefficient/form unprinted (unitless)") # Asberg 2013 retained HCT (dAIC 16.1) but prints no coefficient
-    e_hct_vp <- fixed(0)
+    cov_hct_vp <- fixed(0)
     label("HCT power exponent on Vp/F; placeholder, coefficient/form unprinted (unitless)") # Asberg 2013 retained HCT (dAIC 16.1) but prints no coefficient
 
     # ----- FFM effect on lag time: unprinted-coefficient placeholder -----
     # Asberg 2013 Results: 'Scaling the lag time to FFM also improved the AIC
     # by 1.4, and this was retained in the final model'. Coefficient/form not
     # printed; carried as a fixed(0) placeholder power exponent (Errata).
-    e_ffm_tlag <- fixed(0)
+    cov_ffm_tlag <- fixed(0)
     label("FFM power exponent on lag time; placeholder, coefficient/form unprinted (unitless)") # Asberg 2013 retained FFM on lag (dAIC 1.4) but prints no coefficient
 
     # ----- IIV (between-subject spread, lognormal approximation) -----
@@ -180,23 +180,23 @@ Asberg_2013_tacrolimus <- function() {
     # placeholder (identity at the fixed(0) exponents). Reference subject
     # FFM 59 kg, BMI 26, HCT 36%, CYP3A5 non-expresser.
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (FFM / 59)^e_ffm_cl *
-      exp(e_cyp3a5_exp_cl * CYP3A5_EXPR) * (HCT / 36)^e_hct_cl
-    vc <- exp(lvc + etalvc) * (BMI / 26)^e_bmi_vc * (HCT / 36)^e_hct_vc
-    q  <- exp(lq + etalq) * (FFM / 59)^e_ffm_cl * (HCT / 36)^e_hct_q
-    vp <- exp(lvp + etalvp) * (FFM / 59)^e_ffm_vp * (HCT / 36)^e_hct_vp
+    cl <- exp(lcl + etalcl) * (FFM / 59)^cov_ffm_cl *
+      exp(cov_cyp3a5_exp_cl * CYP3A5_EXPR) * (HCT / 36)^cov_hct_cl
+    vc <- exp(lvc + etalvc) * (BMI / 26)^cov_bmi_vc * (HCT / 36)^cov_hct_vc
+    q  <- exp(lq + etalq) * (FFM / 59)^cov_ffm_cl * (HCT / 36)^cov_hct_q
+    vp <- exp(lvp + etalvp) * (FFM / 59)^cov_ffm_vp * (HCT / 36)^cov_hct_vp
 
     # Relative oral bioavailability: non-expresser reference 1 (at eta 0),
     # CYP3A5-expresser factor 0.63. The log-normal eta gives between-subject
     # variability around the reference.
-    fdepot <- exp(lfdepot + e_cyp3a5_exp_fdepot * CYP3A5_EXPR + etalfdepot)
+    fdepot <- exp(lfdepot + cov_cyp3a5_exp_fdepot * CYP3A5_EXPR + etalfdepot)
 
     # Absorption lag time: piecewise-constant across post-transplant windows
     # (week 1 / weeks 2-4 / after first month), scaled on FFM (placeholder)
     # with a single between-subject eta.
     tlag <- (exp(ltlag1) * (POD <= 7) +
       exp(ltlag2) * (POD > 7 & POD <= 28) +
-      exp(ltlag3) * (POD > 28)) * (FFM / 59)^e_ffm_tlag * exp(etaltlag)
+      exp(ltlag3) * (POD > 28)) * (FFM / 59)^cov_ffm_tlag * exp(etaltlag)
 
     # ----- Micro-rate constants -----
     kel <- cl / vc

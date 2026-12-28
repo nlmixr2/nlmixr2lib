@@ -147,11 +147,11 @@ Brussee_2018b_midazolam_children_pbpk <- function() {
     # 27.4 kg cohort median.
     lclint_hepatic <- log(527.0)
     label("Midazolam whole-organ intrinsic hepatic clearance at WT = 16 kg (L/h)") # Brussee 2018 Table II (CL_H,int,16kg = 527.0 L/h, RSE 7%)
-    e_wt_clint_hepatic <- 0.472
+    cov_wt_clint_hepatic <- 0.472
     label("Body-weight power exponent on midazolam intrinsic hepatic clearance (unitless)") # Brussee 2018 Table II (k1 = 0.472, RSE 16%)
     lclint_gut <- log(5.08)
     label("Midazolam whole-organ intrinsic gut wall clearance at WT = 16 kg (L/h)") # Brussee 2018 Table II (CL_G,int,16kg = 5.08 L/h, RSE 10%)
-    e_wt_clint_gut <- 0.807
+    cov_wt_clint_gut <- 0.807
     label("Body-weight power exponent on midazolam intrinsic gut wall clearance (unitless)") # Brussee 2018 Table II (k2 = 0.807, RSE 10%)
 
     # ---- Midazolam distribution -------------------------------------------
@@ -163,12 +163,12 @@ Brussee_2018b_midazolam_children_pbpk <- function() {
     label("Midazolam first peripheral volume of distribution at WT = 76 kg; blood basis (L)") # Brussee 2018 Table II (V_p1,76kg = 55.2 L fix; from Frechen 2013)
     lvp2 <- fixed(log(79.1))
     label("Midazolam second peripheral volume of distribution at WT = 76 kg; blood basis (L)") # Brussee 2018 Table II (V_p2,76kg = 79.1 L fix; from Frechen 2013)
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Body-weight power exponent on all midazolam distribution volumes (unitless)") # Brussee 2018 Table II (k3 = 1 fix)
 
     lq <- log(14.9)
     label("Midazolam inter-compartmental clearance to peripheral1 at WT = 16 kg (L/h)") # Brussee 2018 Table II (Q_cp1 = 14.9 L/h, RSE 19%)
-    e_wt_q <- 0.92
+    cov_wt_q <- 0.92
     label("Body-weight power exponent on inter-compartmental clearance to peripheral1 (unitless)") # Brussee 2018 Table II (k4 = 0.92, RSE 21%)
     lq2 <- log(7.5)
     label("Midazolam inter-compartmental clearance to peripheral2 (L/h)") # Brussee 2018 Table II (Q_cp2 = 7.5 L/h, RSE 10%; no covariate identified)
@@ -178,7 +178,7 @@ Brussee_2018b_midazolam_children_pbpk <- function() {
     label("Molar fraction of midazolam metabolised to 1-OH-midazolam (unitless)") # Brussee 2018 Table II (f_M = 1 fix) and Structural Model ('assumed 100%')
     lclint_hepatic_1ohm <- log(235.0)
     label("1-OH-midazolam whole-organ intrinsic hepatic clearance at WT = 16 kg (L/h)") # Brussee 2018 Table II (CL_H,int,M,16kg = 235.0 L/h, RSE 6%)
-    e_wt_clint_hepatic_1ohm <- 0.651
+    cov_wt_clint_hepatic_1ohm <- 0.651
     label("Body-weight power exponent on 1-OH-midazolam intrinsic hepatic clearance (unitless)") # Brussee 2018 Table II (k5 = 0.651, RSE 9%)
 
     # The 1-OH-midazolam gut wall intrinsic clearance could not be estimated
@@ -197,7 +197,7 @@ Brussee_2018b_midazolam_children_pbpk <- function() {
 
     lvc_1ohm <- fixed(log(65.7))
     label("1-OH-midazolam central volume of distribution at WT = 76 kg; blood basis (L)") # Brussee 2018 Table II (V_M,76kg = 65.7 L fix; from Frechen 2013)
-    e_wt_vc_1ohm <- fixed(1)
+    cov_wt_vc_1ohm <- fixed(1)
     label("Body-weight power exponent on the 1-OH-midazolam distribution volume (unitless)") # Brussee 2018 Table II (k7 = 1 fix)
 
     # ---- Inter-individual variability -------------------------------------
@@ -313,20 +313,20 @@ Brussee_2018b_midazolam_children_pbpk <- function() {
     # INDIVIDUAL PARAMETERS
     # =====================================================================
     ka <- exp(lka)
-    clint_hepatic <- exp(lclint_hepatic + etalclint_hepatic) * (WT / 16)^e_wt_clint_hepatic
-    clint_gut <- exp(lclint_gut + etalclint_gut) * (WT / 16)^e_wt_clint_gut
-    clint_hepatic_1ohm <- exp(lclint_hepatic_1ohm + etalclint_hepatic_1ohm) * (WT / 16)^e_wt_clint_hepatic_1ohm
+    clint_hepatic <- exp(lclint_hepatic + etalclint_hepatic) * (WT / 16)^cov_wt_clint_hepatic
+    clint_gut <- exp(lclint_gut + etalclint_gut) * (WT / 16)^cov_wt_clint_gut
+    clint_hepatic_1ohm <- exp(lclint_hepatic_1ohm + etalclint_hepatic_1ohm) * (WT / 16)^cov_wt_clint_hepatic_1ohm
     # CL_G,int,M,i = k6 * CL_G,int,i -- the individual (post-eta) parent gut
     # wall intrinsic clearance, so the metabolite inherits its IIV.
     cl_int_g_1ohm <- ratio_cl_int_g_1ohm * clint_gut
 
-    q_cp1 <- exp(lq + etalq) * (WT / 16)^e_wt_q
+    q_cp1 <- exp(lq + etalq) * (WT / 16)^cov_wt_q
     q_cp2 <- exp(lq2 + etalq2)
 
-    vc <- exp(lvc) * (WT / 76)^e_wt_vc
-    vp1 <- exp(lvp) * (WT / 76)^e_wt_vc
-    vp2 <- exp(lvp2) * (WT / 76)^e_wt_vc
-    vc_1ohm <- exp(lvc_1ohm) * (WT / 76)^e_wt_vc_1ohm
+    vc <- exp(lvc) * (WT / 76)^cov_wt_vc
+    vp1 <- exp(lvp) * (WT / 76)^cov_wt_vc
+    vp2 <- exp(lvp2) * (WT / 76)^cov_wt_vc
+    vc_1ohm <- exp(lvc_1ohm) * (WT / 76)^cov_wt_vc_1ohm
 
     # =====================================================================
     # DERIVED FIRST-PASS QUANTITIES

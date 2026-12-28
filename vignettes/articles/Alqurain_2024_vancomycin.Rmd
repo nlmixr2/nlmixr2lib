@@ -69,8 +69,8 @@ comment naming its source location. They are collected here for review.
 |----------------------|-------|-----------------|
 | `lvc` (V) | 193.65 L (RSE 7.41%) | Table 2, "Final Model / Population" column, row `V (L)` |
 | `lcl` (CL intercept) | 3.52 L/h (RSE 62.5%) | Table 2, "Final Model / Population" column, row `CL (L/h)` |
-| `e_crp_cl` | -0.05 per mg/L (RSE 28%) | Table 2, "Final Model / Population" column, row `CRP effect on CL` |
-| `e_crcl_cl` | 0.0088 per mL/min (RSE 48.4%) | Table 2, "Final Model / Population" column, row `CrCl effect on CL` |
+| `cov_crp_cl` | -0.05 per mg/L (RSE 28%) | Table 2, "Final Model / Population" column, row `CRP effect on CL` |
+| `cov_crcl_cl` | 0.0088 per mL/min (RSE 48.4%) | Table 2, "Final Model / Population" column, row `CrCl effect on CL` |
 | `etalvc` | variance 0.1089 (= 0.33^2) | Table 2, row `Omega V` = 0.33; Table 2 footnote: "Omega, Inter-individual variability presented as standard deviation" |
 | `etalcl` | variance 0.6561 (= 0.81^2) | Table 2, row `Omega Cl` = 0.81; same footnote. Cross-checks against the Results text "reduction in BSV for CL from 173% to 81%" (= 100 x omega) |
 | `propSd` | 0.30 | Table 2, "Final Model / Population" column, row `Residual error, b` |
@@ -499,7 +499,7 @@ litres giving mg/L) are all encoded as intended.
   orders of magnitude above any plausible mg/dL CRP and match the range
   routinely reported in mg/L for a serious-infection cohort. The canonical
   register unit `mg/L` is used and the source numbers are carried across
-  unchanged, so `e_crp_cl` applies per mg/L. The same magnitude concern
+  unchanged, so `cov_crp_cl` applies per mg/L. The same magnitude concern
   applies to the serum creatinine in Table 1 (183 +/- 171, labelled mg/dL,
   consistent with umol/L), but serum creatinine is not a covariate in the
   final model.

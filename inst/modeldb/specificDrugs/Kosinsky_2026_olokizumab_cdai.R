@@ -105,19 +105,19 @@ Kosinsky_2026_olokizumab_cdai <- function() {
     lvp <- log(2.32); label("Peripheral volume V2 (L)") # Table S6 V2 = 2.32 L
     lfdepot <- fixed(log(0.88)); label("SC bioavailability F (fraction)") # Table S6 F = 0.88 (Fixed)
 
-    e_alt_vc <- -0.22; label("Power exponent of ALT/17 on V1 (unitless)") # Table S6 'betaV1_logBALT' = -0.22
-    e_wt_vc <- 1.16; label("Power exponent of WT/73 on V1 (unitless)") # Table S6 'betaV1_logBWGT' = 1.16
-    e_alb_cl <- -1.02; label("Power exponent of ALB/42 on CL (unitless)") # Table S6 'betaCl_logBALB' = -1.02
-    e_hdlc_cl <- -0.34; label("Power exponent of HDLC/54.83 on CL (unitless)") # Table S6 'betaCl_logBHDLC' = -0.34
-    e_wt_cl <- 0.49; label("Power exponent of WT/73 on CL (unitless)") # Table S6 'betaCl_logBWGT' = 0.49
+    cov_alt_vc <- -0.22; label("Power exponent of ALT/17 on V1 (unitless)") # Table S6 'betaV1_logBALT' = -0.22
+    cov_wt_vc <- 1.16; label("Power exponent of WT/73 on V1 (unitless)") # Table S6 'betaV1_logBWGT' = 1.16
+    cov_alb_cl <- -1.02; label("Power exponent of ALB/42 on CL (unitless)") # Table S6 'betaCl_logBALB' = -1.02
+    cov_hdlc_cl <- -0.34; label("Power exponent of HDLC/54.83 on CL (unitless)") # Table S6 'betaCl_logBHDLC' = -0.34
+    cov_wt_cl <- 0.49; label("Power exponent of WT/73 on CL (unitless)") # Table S6 'betaCl_logBWGT' = 0.49
 
     # --- CDAI turnover model on the square-root scale (Kosinsky 2026 Table 4 = Supplement Table S10, final model) ---
     lrbase <- log(6.21); label("Square root of the CDAI baseline R0 at CRP = 12.5 mg/L (unitless)") # Table 4 R0 = 6.21
-    e_crp_rbase <- 0.0204; label("Power exponent of CRP/12.5 on R0 (unitless)") # Table 4 'betaR0_logBCRP' = 0.0204
+    cov_crp_rbase <- 0.0204; label("Power exponent of CRP/12.5 on R0 (unitless)") # Table 4 'betaR0_logBCRP' = 0.0204
     lkout <- log(0.0911); label("CDAI turnover rate constant kout (1/day)") # Table 4 kout = 0.0911 1/d
     logitimax <- logit(0.438); label("Logit of the asymptotic maximal inhibition Imax (unitless)") # Table 4 Imax = 0.438 (logit-normal; see vignette)
-    e_adalimumab_imax <- 0.418; label("Shift in logit(Imax) for an adalimumab arm (unitless)") # Table 4 'betaImax_ADLMTRTc=1' = 0.418
-    e_region_latinamerica_imax <- 0.347; label("Shift in logit(Imax) for a Latin America site (unitless)") # Table 4 'betaImax_RGN2=1' = 0.347
+    cov_adalimumab_imax <- 0.418; label("Shift in logit(Imax) for an adalimumab arm (unitless)") # Table 4 'betaImax_ADLMTRTc=1' = 0.418
+    cov_region_latinamerica_imax <- 0.347; label("Shift in logit(Imax) for a Latin America site (unitless)") # Table 4 'betaImax_RGN2=1' = 0.347
     lic50 <- log(0.992); label("Olokizumab concentration at half-maximal inhibition IC50 (ug/mL)") # Table 4 IC50 = 0.992 ug/mL
     lceq_mtx <- log(2.07); label("Concentration-equivalent of the background methotrexate effect, DMARD (ug/mL)") # Table 4 DMARD = 2.07 ug/mL
     fceq_adalimumab_ic50 <- fixed(10); label("Adalimumab concentration-equivalent as a multiple of IC50, fPADLM (unitless)") # Table 4 fPADLM = 10 (no SE; fixed, Section 3.2)
@@ -148,8 +148,8 @@ Kosinsky_2026_olokizumab_cdai <- function() {
     # the covariate normalized to the CREDO 1 + 2 median (log-transformed
     # covariates on log-normal parameters in Monolix).
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (ALB / 42)^e_alb_cl * (HDLC / 54.83)^e_hdlc_cl * (WT / 73)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (ALT / 17)^e_alt_vc * (WT / 73)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (ALB / 42)^cov_alb_cl * (HDLC / 54.83)^cov_hdlc_cl * (WT / 73)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (ALT / 17)^cov_alt_vc * (WT / 73)^cov_wt_vc
     q <- exp(lq)
     vp <- exp(lvp)
 
@@ -159,9 +159,9 @@ Kosinsky_2026_olokizumab_cdai <- function() {
 
     # Individual PD parameters. Imax is logit-normal: the region and adalimumab
     # shifts and the random effect add on the logit scale.
-    rbase <- exp(lrbase + etalrbase) * (CRP / 12.5)^e_crp_rbase
+    rbase <- exp(lrbase + etalrbase) * (CRP / 12.5)^cov_crp_rbase
     kout <- exp(lkout)
-    imax <- expit(logitimax + e_region_latinamerica_imax * REGION_LATINAMERICA + e_adalimumab_imax * ADALIMUMAB + etalogitimax)
+    imax <- expit(logitimax + cov_region_latinamerica_imax * REGION_LATINAMERICA + cov_adalimumab_imax * ADALIMUMAB + etalogitimax)
     ic50 <- exp(lic50)
     ceq_mtx <- exp(lceq_mtx)
     ceq_adalimumab <- fceq_adalimumab_ic50 * ic50

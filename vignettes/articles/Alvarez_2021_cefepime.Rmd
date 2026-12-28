@@ -61,7 +61,7 @@ Every `ini()` entry carries an in-file comment naming its origin in
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | `lcl` (theta0) | 20.6 L/h | Table 2, row theta0 (RSE 19.67%) |
-| `e_creat_cl` (theta1) | -0.415 | Table 2, row theta1 (RSE 44.08%) |
+| `cov_creat_cl` (theta1) | -0.415 | Table 2, row theta1 (RSE 44.08%) |
 | `lvc` (V1) | 23.8 L | Table 2, row V1 (RSE 9.47%) |
 | `lq` (Q) | 23.4 L/h, fixed | Table 2, row Q (no RSE); Section 3.1, "fixed at a value of 23.4 L/h" |
 | `lvp` (V2) | 13.3 L | Table 2, row V2 (RSE 28.38%) |
@@ -70,7 +70,7 @@ Every `ini()` entry carries an in-file comment naming its origin in
 | `etalq` | 1.203^2 | Table 2, row omega Q = 120.30 |
 | `etalvp` | 0.939^2 | Table 2, row omega V2 = 93.90 |
 | `addSd` | 1.86 mg/L | Table 2, row Additive (RSE 11.11%) |
-| `cl = exp(lcl + e_creat_cl * CREAT / 0.47 + etalcl)` | | Table 2, "TVCL = theta0 x exp(theta1 x SCR/0.47)" |
+| `cl = exp(lcl + cov_creat_cl * CREAT / 0.47 + etalcl)` | | Table 2, "TVCL = theta0 x exp(theta1 x SCR/0.47)" |
 | Log-normal IIV, `P_i = P_pop * exp(eta_i)` | | Section 2.5 |
 | Two-compartment linear disposition | | Sections 2.5 and 3.1 |
 | Additive residual error | | Section 3.1 |

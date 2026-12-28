@@ -69,7 +69,7 @@ Hennig_2006_itraconazole <- function() {
     # arm shifts ka multiplicatively via a binary FORM_CAPSULE covariate effect.
     lka          <- log(0.96);                                                                                   # Hennig 2006 Table II, final model: ka(oral solution) = 0.96 h^-1
     label("First-order absorption rate constant for oral solution (1/h)")
-    e_capsule_ka <- log(0.09 / 0.96);                                                                            # Hennig 2006 Table II, final model: ka(capsule) = 0.09 h^-1; log-shift = log(0.09/0.96) = -2.367
+    cov_capsule_ka <- log(0.09 / 0.96);                                                                            # Hennig 2006 Table II, final model: ka(capsule) = 0.09 h^-1; log-shift = log(0.09/0.96) = -2.367
     label("Log-ratio shift on ka for capsule formulation (unitless)")
 
     # Lag time (same for capsule and oral solution per the .ctl).
@@ -85,8 +85,8 @@ Hennig_2006_itraconazole <- function() {
 
     # Allometric scaling exponents - fixed per the paper's Methods (Eq. 5 and
     # surrounding text) and the .ctl lines 20-21.
-    e_wt_cl <- fixed(0.75);  label("Allometric exponent on CL/F of itraconazole (unitless)")                         # Hennig 2006 Methods (Eq. 5): "exponent x was fixed to 0.75 for clearance"
-    e_wt_vc <- fixed(1.0);   label("Allometric exponent on Vd/F of itraconazole (unitless)")                         # Hennig 2006 Methods (Eq. 5): "and 1 for volume of distribution"
+    cov_wt_cl <- fixed(0.75);  label("Allometric exponent on CL/F of itraconazole (unitless)")                         # Hennig 2006 Methods (Eq. 5): "exponent x was fixed to 0.75 for clearance"
+    cov_wt_vc <- fixed(1.0);   label("Allometric exponent on Vd/F of itraconazole (unitless)")                         # Hennig 2006 Methods (Eq. 5): "and 1 for volume of distribution"
 
     # IIV. Hennig 2006 reports omega as %CV (Table II footer); convert to
     # log-normal variance via omega^2 = log(1 + CV^2). Block on CL_itra and
@@ -124,8 +124,8 @@ Hennig_2006_itraconazole <- function() {
     mw_ratio <- 722.64 / 705.64
 
     # Individual parameters - parent itraconazole.
-    cl <- exp(lcl + etalcl) * (WT / ref_wt)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / ref_wt)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / ref_wt)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / ref_wt)^cov_wt_vc
 
     # Individual parameters - hydroxy-itraconazole metabolite (no IIV on
     # vc_ohi per Table II; mw_ratio applied to both clearance and volume
@@ -134,7 +134,7 @@ Hennig_2006_itraconazole <- function() {
     vc_ohi <- exp(lvc_ohi) * mw_ratio
 
     # Absorption: solution baseline + capsule log-shift.
-    ka <- exp(lka + e_capsule_ka * FORM_CAPSULE)
+    ka <- exp(lka + cov_capsule_ka * FORM_CAPSULE)
 
     # Relative bioavailability on the depot:
     #   FORM_CAPSULE = 0 (solution): exp(0) = 1 (reference)

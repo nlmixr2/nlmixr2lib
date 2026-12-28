@@ -89,13 +89,13 @@ FDA_2022_selpercatinib_alt <- function() {
   ini({
     # Figures 19-9 and 19-10: coxph coefficients ('coef' column, log-hazard scale).
     # No baseline hazard, no IIV, no residual error.
-    e_auc_haz <- -3.099e-05; label("Log hazard ratio per ng*h/mL of steady-state AUC24 (1/(ng*h/mL))") # Figure 19-9 'ALT_AUC24' coef -3.099e-05, se 5.259e-06; Figure 19-10 HR 0.24 at median AUC24 46669
-    e_dose_reduced_haz <- 1.991; label("Log hazard ratio, dose reduction vs none (unitless)") # Figure 19-9 'REDUCEDFReduction' coef 1.991, se 0.2561; HR 7.321 (4.432, 12.09)
+    cov_auc_haz <- -3.099e-05; label("Log hazard ratio per ng*h/mL of steady-state AUC24 (1/(ng*h/mL))") # Figure 19-9 'ALT_AUC24' coef -3.099e-05, se 5.259e-06; Figure 19-10 HR 0.24 at median AUC24 46669
+    cov_dose_reduced_haz <- 1.991; label("Log hazard ratio, dose reduction vs none (unitless)") # Figure 19-9 'REDUCEDFReduction' coef 1.991, se 0.2561; HR 7.321 (4.432, 12.09)
   })
 
   model({
-    lhr <- e_auc_haz * AUC_SELPERCATINIB +
-      e_dose_reduced_haz * DOSE_REDUCED
+    lhr <- cov_auc_haz * AUC_SELPERCATINIB +
+      cov_dose_reduced_haz * DOSE_REDUCED
     hr <- exp(lhr)
   })
 }

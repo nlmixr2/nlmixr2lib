@@ -61,9 +61,9 @@ The same information is available programmatically via
 | Structure | one compartment, linear elimination, IV input | Methods 'Development of base model'; Results 'Model development' |
 | `lcl` | log(4.2) L/h | Table 5, CL 4.2 (RSE 10.1%) |
 | `lvc` | log(75.9) L | Table 5, V 75.9 (RSE 21.7%) |
-| `e_crcl_cl` | 0.427 | Table 5 THETACCr; CL equation `(CCr/87)^0.427` |
-| `e_crp_cl` | -0.155 | Table 5 THETACRP 0.155 with the sign of the CL equation `(CRP/48.9)^-0.155` |
-| `e_conmed_omeprazole_vc` | log(1.79) | Table 5 THETAOMEP; V equation `1.79^(omeprazole - 1)` |
+| `cov_crcl_cl` | 0.427 | Table 5 THETACCr; CL equation `(CCr/87)^0.427` |
+| `cov_crp_cl` | -0.155 | Table 5 THETACRP 0.155 with the sign of the CL equation `(CRP/48.9)^-0.155` |
+| `cov_conmed_omeprazole_vc` | log(1.79) | Table 5 THETAOMEP; V equation `1.79^(omeprazole - 1)` |
 | `etalcl` | 0.604 (variance) | Table 5 OMEGA1 (IIV-CL) |
 | `etalvc` | 0.393 (variance) | Table 5 OMEGA2 (IIV-V) |
 | `propSd` | sqrt(0.169) = 0.411 | Table 5 EPS(1) |

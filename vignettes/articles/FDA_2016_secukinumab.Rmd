@@ -71,15 +71,15 @@ population in their forties, with mean body weights of 75-82 kg (range
 | `lvp` (Vp1) | 2.38 L | Table 4-5 |
 | `lka` (fixed) | 0.18 1/day | Table 4-5; p. 31 (fixed from the psoriasis model) |
 | `lfdepot` | 0.79 | Table 4-5 'Fabs1' 79%; p. 14 'bioavailability ... is 79%' |
-| `e_wt_cl` | 0.83 | Table 4-5 'WT0 on CL' |
-| `e_wt_vc` | 1.24 | Table 4-5 'WT0 on Vc' |
+| `cov_wt_cl` | 0.83 | Table 4-5 'WT0 on CL' |
+| `cov_wt_vc` | 1.24 | Table 4-5 'WT0 on Vc' |
 | Reference weight | 77 kg | Figure 6 legend (review p. 15): 'CL=0.16 L/Day in a typical AS patient of 77 kg' |
 | IIV SD CL / Vc / Vp1 | 0.32 / 0.3 / 0.3 | Table 4-5 'Inter-individual variability (std)'; p. 16 'inter-subject variability on CL is 32.8%' |
 | IIV correlations CL-Vc / CL-Vp1 / Vc-Vp1 | 0.62 / 0.28 / 0.3 | Table 4-5 'Covariance' |
 | `addSd` | 0.49 ug/mL | Table 4-5 'Additive Error (std)' |
 | `propSd` | 0.16 | Table 4-5 'Proportional error (std)' |
 | Combined error form `a + b*f` | -- | p. 31 'combined (additive + proportional) error model'; Monolix 4.x default combined form |
-| `cl = exp(lcl + etalcl) * (WT/77)^e_wt_cl` | -- | p. 31 log-normal random effects; Table 4-5 covariate rows |
+| `cl = exp(lcl + etalcl) * (WT/77)^cov_wt_cl` | -- | p. 31 log-normal random effects; Table 4-5 covariate rows |
 
 The 32.8% on p. 16 equals `sqrt(exp(0.32^2) - 1)`, which confirms that the
 Table 4-5 IIV entries are standard deviations of the log-scale random effects.

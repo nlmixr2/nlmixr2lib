@@ -116,14 +116,14 @@ Gengiah_2012_efavirenz <- function() {
     lka <- fixed(log(log(2) / 1))
     label("First-order absorption rate constant ka (1/h)") # Methods: absorption half-life fixed to 1 h
 
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL/F (unitless)") # Methods: 'CL/F = CL/FPOP x (weight/70)^0.75'
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on V/F (unitless)") # Methods: 'V/F = V/FPOP x (weight/70)'
 
-    e_mix_slow_elim_efv_cl <- 0.364
+    cov_mix_slow_elim_efv_cl <- 0.364
     label("Fold of CL/F in slow metabolizers relative to fast metabolizers (unitless)") # Table 3 'Ratio of CL/F in slow metabolizers to CL/F in fast metabolizers' bootstrap average 0.364 (95% PI 0.291-0.464); original 0.365 (RSE 11.3%)
-    e_conmed_rif_cl <- 0.705
+    cov_conmed_rif_cl <- 0.705
     label("Fold of CL/F while on tuberculosis treatment (unitless)") # Table 3 'Ratio of CL/F when taking TB treatment to CL/F without TB treatment' bootstrap average 0.705 (95% PI 0.574-0.836); original 0.705 (RSE 9.20%)
 
     # Variability is reported as apparent CVs (Results: '43.5%' and '19.5%'
@@ -164,10 +164,10 @@ Gengiah_2012_efavirenz <- function() {
     # folds collapse to 1 when their indicator is 0. Checks against the
     # Results: fast on TB 12.9 * 0.705 = 9.1, slow off TB 12.9 * 0.364 = 4.7,
     # slow on TB 12.9 * 0.364 * 0.705 = 3.3 L/h/70 kg.
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl *
-      e_mix_slow_elim_efv_cl^MIX_SLOW_ELIM_EFV *
-      e_conmed_rif_cl^CONMED_RIF
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl *
+      cov_mix_slow_elim_efv_cl^MIX_SLOW_ELIM_EFV *
+      cov_conmed_rif_cl^CONMED_RIF
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
     ka <- exp(lka)
     kel <- cl / vc
 

@@ -184,8 +184,8 @@ Nie_2023_nalbuphine <- function() {
 
     # Power-function exponent for the hourly net fluid volume infused on Q,
     # normalized to 617.96 mL/h. Applied in model() as
-    # (PFA_NET_RATE / 617.96)^e_pfa_net_rate_q, matching the printed equation.
-    e_pfa_net_rate_q <- -0.58; label("Power exponent of hourly net fluid volume infused on Q (unitless)")  # Nie 2023 Table 4 final model "HNF on Q" = -0.58 (RSE 14.11%; bootstrap median -0.557, 95% CI -0.802 to -0.084)
+    # (PFA_NET_RATE / 617.96)^cov_pfa_net_rate_q, matching the printed equation.
+    cov_pfa_net_rate_q <- -0.58; label("Power exponent of hourly net fluid volume infused on Q (unitless)")  # Nie 2023 Table 4 final model "HNF on Q" = -0.58 (RSE 14.11%; bootstrap median -0.557, 95% CI -0.802 to -0.084)
 
     # Between-subject variability, exponential on every disposition parameter
     # (Methods 2.3.1: "BSV ... was assumed to be log-normally distributed and
@@ -226,7 +226,7 @@ Nie_2023_nalbuphine <- function() {
     # Q = 245 * (HNF/617.96)^-0.58 (Nie 2023 Results 3.2 printed equation).
     # 617.96 mL/h is the model-building cohort MEAN hourly net fluid volume
     # infused (Table 1), so exp(lq) is Q for a patient at that mean fluid load.
-    q <- exp(lq + etalq) * (PFA_NET_RATE / 617.96)^e_pfa_net_rate_q
+    q <- exp(lq + etalq) * (PFA_NET_RATE / 617.96)^cov_pfa_net_rate_q
 
     # Two-compartment IV disposition micro-constants.
     kel <- cl / vc

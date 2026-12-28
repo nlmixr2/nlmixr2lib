@@ -56,9 +56,9 @@ The same information is available programmatically via
 | `lvc` | Vc/F = 18.4 L | Table 3, final model |
 | `lq` | Q/F = 0.063 L/h | Table 3, final model |
 | `lvp` | Vp/F = 2.18 L | Table 3, final model |
-| `e_crcl_cl` | 0.49, on (CrCL/98) | Table 3; Results 3.2.2 equation |
-| `e_alb_cl` | 0.35, on (ALB/40) | Table 3; Results 3.2.2 equation |
-| `e_age_gt60_cl` | 0.89 if age > 60 years | Table 3; Results 3.2.2 equation |
+| `cov_crcl_cl` | 0.49, on (CrCL/98) | Table 3; Results 3.2.2 equation |
+| `cov_alb_cl` | 0.35, on (ALB/40) | Table 3; Results 3.2.2 equation |
+| `cov_age_gt60_cl` | 0.89 if age > 60 years | Table 3; Results 3.2.2 equation |
 | `etalcl` | 20.9% CV -> 0.042754 | Table 3 BSV |
 | `etalvc` | 19.6% CV -> 0.037696 | Table 3 BSV |
 | `etalq` | 40.6% CV -> 0.152580 | Table 3 BSV |
@@ -88,8 +88,8 @@ exponents, the reference values and the direction of each effect.
 ini_df <- mod$iniDf
 th <- setNames(ini_df$est, ini_df$name)
 cl_ratio <- function(crcl = 98, alb = 40, age = 50) {
-  (crcl / 98)^th[["e_crcl_cl"]] * (alb / 40)^th[["e_alb_cl"]] *
-    th[["e_age_gt60_cl"]]^(age > 60)
+  (crcl / 98)^th[["cov_crcl_cl"]] * (alb / 40)^th[["cov_alb_cl"]] *
+    th[["cov_age_gt60_cl"]]^(age > 60)
 }
 claims <- data.frame(
   claim = c(
@@ -393,8 +393,8 @@ nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = interv
 ```{r pknca-compare}
 reference <- nca_grid |>
   dplyr::mutate(
-    cl = exp(th[["lcl"]]) * (CRCL / 98)^th[["e_crcl_cl"]] * (ALB / 40)^th[["e_alb_cl"]] *
-      th[["e_age_gt60_cl"]]^(AGE > 60),
+    cl = exp(th[["lcl"]]) * (CRCL / 98)^th[["cov_crcl_cl"]] * (ALB / 40)^th[["cov_alb_cl"]] *
+      th[["cov_age_gt60_cl"]]^(AGE > 60),
     vc = exp(th[["lvc"]]), q = exp(th[["lq"]]), vp = exp(th[["lvp"]]),
     kel = cl / vc, k12 = q / vc, k21 = q / vp,
     beta = 0.5 * ((kel + k12 + k21) - sqrt((kel + k12 + k21)^2 - 4 * kel * k21)),

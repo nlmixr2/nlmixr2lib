@@ -53,7 +53,7 @@ Yao_2025_flurbiprofen_r <- function() {
         "Time-fixed per subject (germline genotype). Yao 2025 Table 1 reports rs1057868 as",
         "AA/GA/GG = 17/41/9 and Table 3 estimates a separate CL coefficient for GA and for GG,",
         "so AA is the reference category. Effect enters CL multiplicatively as",
-        "exp(e_snp_por_rs1057868_ga_cl) = exp(-0.29) = 0.748, i.e. GA subjects have about 25%",
+        "exp(cov_snp_por_rs1057868_ga_cl) = exp(-0.29) = 0.748, i.e. GA subjects have about 25%",
         "lower apparent CL than AA subjects. POR encodes cytochrome P450 oxidoreductase, which",
         "supplies electrons to microsomal CYP enzymes. This locus deviates from Hardy-Weinberg",
         "equilibrium in this cohort (Results), which the authors attribute to the small sample",
@@ -71,7 +71,7 @@ Yao_2025_flurbiprofen_r <- function() {
       notes = paste(
         "Time-fixed per subject (germline genotype). Paired with SNP_POR_RS1057868_GA; the two",
         "indicators are mutually exclusive and both are 0 for the AA reference group. Effect",
-        "enters CL multiplicatively as exp(e_snp_por_rs1057868_gg_cl) = exp(-2.01) = 0.134, i.e.",
+        "enters CL multiplicatively as exp(cov_snp_por_rs1057868_gg_cl) = exp(-2.01) = 0.134, i.e.",
         "GG subjects have about 87% lower apparent CL than AA subjects. Yao 2025 Discussion:",
         "'the GA and GG genotypes of the POR gene significantly inhibit the clearance of",
         "R-flurbiprofen compared to the AA genotype ... may be attributed to compromised electron",
@@ -225,7 +225,7 @@ Yao_2025_flurbiprofen_r <- function() {
     # with a greater apparent volume of distribution for
     # R-flurbiprofen" -- a positive exponent. Consistent.
     # ================================================================
-    e_bsa_vc <- 1.37; label("Power exponent on (BSA / 2.6 m^2) for Vc (unitless)")            # Table 3: BSA on Vc = 1.37 (bootstrap median 0.59, 95% CI -0.07 to 1.96 -- the bootstrap CI spans zero; see vignette Errata)
+    cov_bsa_vc <- 1.37; label("Power exponent on (BSA / 2.6 m^2) for Vc (unitless)")            # Table 3: BSA on Vc = 1.37 (bootstrap median 0.59, 95% CI -0.07 to 1.96 -- the bootstrap CI spans zero; see vignette Errata)
 
     # ================================================================
     # Covariate effects on CL -- POR rs1057868 (POR*28) genotype.
@@ -243,8 +243,8 @@ Yao_2025_flurbiprofen_r <- function() {
     # (25% lower) and exp(-2.01) = 0.134 (87% lower). Both negative,
     # monotonic in G-allele count. Consistent.
     # ================================================================
-    e_snp_por_rs1057868_ga_cl <- -0.29; label("Exponential coefficient on CL for POR rs1057868 GA vs AA (unitless)") # Table 3: POR (rs1057868) on CL, GA = -0.29 (bootstrap median -0.15, 95% CI -0.42 to -0.05)
-    e_snp_por_rs1057868_gg_cl <- -2.01; label("Exponential coefficient on CL for POR rs1057868 GG vs AA (unitless)") # Table 3: POR (rs1057868) on CL, GG = -2.01 (bootstrap median -1.42, 95% CI -5.2 to -1.2)
+    cov_snp_por_rs1057868_ga_cl <- -0.29; label("Exponential coefficient on CL for POR rs1057868 GA vs AA (unitless)") # Table 3: POR (rs1057868) on CL, GA = -0.29 (bootstrap median -0.15, 95% CI -0.42 to -0.05)
+    cov_snp_por_rs1057868_gg_cl <- -2.01; label("Exponential coefficient on CL for POR rs1057868 GG vs AA (unitless)") # Table 3: POR (rs1057868) on CL, GG = -2.01 (bootstrap median -1.42, 95% CI -5.2 to -1.2)
 
     # ================================================================
     # Inter-individual variability -- Yao 2025 Table 3, "Interindividual
@@ -296,9 +296,9 @@ Yao_2025_flurbiprofen_r <- function() {
     # indicators, both 0 for the AA reference group (Methods Equation
     # II; Table 3).
     cl   <- exp(lcl + etalcl) *
-            exp(e_snp_por_rs1057868_ga_cl * SNP_POR_RS1057868_GA +
-                e_snp_por_rs1057868_gg_cl * SNP_POR_RS1057868_GG)
-    vc   <- exp(lvc + etalvc) * (BSA / 2.6)^e_bsa_vc
+            exp(cov_snp_por_rs1057868_ga_cl * SNP_POR_RS1057868_GA +
+                cov_snp_por_rs1057868_gg_cl * SNP_POR_RS1057868_GG)
+    vc   <- exp(lvc + etalvc) * (BSA / 2.6)^cov_bsa_vc
     v_csf <- exp(lv_csf + etalv_csf)
     q    <- exp(lq    + etalq)
 

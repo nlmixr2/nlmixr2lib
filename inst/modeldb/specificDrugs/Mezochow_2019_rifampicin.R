@@ -140,13 +140,13 @@ Mezochow_2019_rifampicin <- function() {
     label("Fraction of rifampicin unbound (fraction)") # Table 2 'Fraction of unbound rifampicin (fu)' = 0.2
 
     # ----- Allometric exponents (Table 2 footnotes a and b) ----------------
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on V (unitless)") # Table 2 footnote a 'Allometrically scaled according to (weight/55 kg)'
-    e_wt_v_liver <- fixed(1)
+    cov_wt_v_liver <- fixed(1)
     label("Allometric exponent of body weight on VH (unitless)") # Table 2 footnote a on VH
-    e_wt_clint_max <- fixed(0.75)
+    cov_wt_clint_max <- fixed(0.75)
     label("Allometric exponent of body weight on CLint,max0 and CLint,maxss (unitless)") # Table 2 footnote b 'Allometrically scaled according to (weight/55 kg)0.75'
-    e_wt_q_liver <- fixed(0.75)
+    cov_wt_q_liver <- fixed(0.75)
     label("Allometric exponent of body weight on QH (unitless)") # Table 2 footnote b on QH
 
     # ----- Between-subject variability --------------------------------------
@@ -171,10 +171,10 @@ Mezochow_2019_rifampicin <- function() {
 
   model({
     # Allometric scaling to a 55 kg adult (Table 2 footnotes a and b).
-    allm_v <- (WT / 55)^e_wt_vc
-    allm_vh <- (WT / 55)^e_wt_v_liver
-    allm_cl <- (WT / 55)^e_wt_clint_max
-    allm_qh <- (WT / 55)^e_wt_q_liver
+    allm_v <- (WT / 55)^cov_wt_vc
+    allm_vh <- (WT / 55)^cov_wt_v_liver
+    allm_cl <- (WT / 55)^cov_wt_clint_max
+    allm_qh <- (WT / 55)^cov_wt_q_liver
 
     vc <- exp(lvc + etalvc) * allm_v
     v_liver <- exp(lv_liver) * allm_vh

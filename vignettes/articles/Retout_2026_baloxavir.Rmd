@@ -84,14 +84,14 @@ collects them in one place for review.
 | `lka` (ka) | 1.39 1/h | Table 1, fixed effects (RSE 14.6%) |
 | `ltlag` (Tlag) | 0.223 h | Table 1, fixed effects (RSE 39.6%) |
 | `lfdepot` (F_rel) | 1.00, fixed | Methods, "PopPK analysis": F_rel set at 1.00 for all formulations except the T0822 10 mg tablet |
-| `e_form_bxm_tab10_fdepot` | 0.88, fixed | Methods, "PopPK analysis" (Roche data on file) |
-| `e_wt_cl_q` | 0.467 | Table 1, covariate effects: BW on CL/F and Q/F (RSE 5.61%) |
-| `e_wt_vc_vp` | 0.887 | Table 1, covariate effects: BW on Vc/F and Vp/F (RSE 4.09%) |
-| `e_race_asian_cl` | 0.504 | Table 1, covariate effects: race (Asian) on CL/F (RSE 2.4%) |
-| `e_race_asian_vc` | 0.335 | Table 1, covariate effects: race (Asian) on V/F (RSE 5.28%) |
-| `e_race_asian_q` | 0.391 | Table 1, covariate effects: race (Asian) on Q/F (RSE 7.21%) |
-| `e_sexf_ka` | 0.205 | Table 1, covariate effects: sex (female) on ka (RSE 36.4%) |
-| `e_age_ka` | 0.242 | Table 1, covariate effects: age on ka (RSE 21.4%) |
+| `cov_form_bxm_tab10_fdepot` | 0.88, fixed | Methods, "PopPK analysis" (Roche data on file) |
+| `cov_wt_cl_q` | 0.467 | Table 1, covariate effects: BW on CL/F and Q/F (RSE 5.61%) |
+| `cov_wt_vc_vp` | 0.887 | Table 1, covariate effects: BW on Vc/F and Vp/F (RSE 4.09%) |
+| `cov_race_asian_cl` | 0.504 | Table 1, covariate effects: race (Asian) on CL/F (RSE 2.4%) |
+| `cov_race_asian_vc` | 0.335 | Table 1, covariate effects: race (Asian) on V/F (RSE 5.28%) |
+| `cov_race_asian_q` | 0.391 | Table 1, covariate effects: race (Asian) on Q/F (RSE 7.21%) |
+| `cov_sexf_ka` | 0.205 | Table 1, covariate effects: sex (female) on ka (RSE 36.4%) |
+| `cov_age_ka` | 0.242 | Table 1, covariate effects: age on ka (RSE 21.4%) |
 | IIV CL/F, Vc/F, Q/F, ka, Tlag | CV 45.6, 45.7, 48.6, 113, 62.6% | Table 1, random effects; converted as omega^2 = log(CV^2 + 1) |
 | IIV Vp/F | CV 15%, fixed | Table 1, random effects ("15% (Fixed)") |
 | IIV correlations | 10 pairwise values | Table 1, "Correlation ..." rows |

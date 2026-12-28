@@ -139,9 +139,9 @@ Plock_2014_ferumoxytol <- function() {
     lvp   <- log(0.348);   label("Peripheral volume V2 (L)")                                         # Table 4: V2 = 0.348 L (RSE 11.5%)
 
     # Covariate effects on V1 (linear / fractional-change forms; Plock 2014 Methods Eqs 1-2)
-    e_wt_vc   <- 0.614;    label("WT effect on V1; linear centered at 80 kg (%/kg)")             # Table 4: WGT on V1 = 0.614 %/kg (RSE 24.9%)
-    e_sexf_vc <- -18.3;    label("SEXF effect on V1; reduction for females (%)")                      # Table 4: V1 change for females = -18.3% (RSE 16.7%)
-    e_rrt_hemodial_weight_loss_vc <- 7.22; label("Intradialytic weight-loss effect on initial V1; linear from 0 kg (%/kg)") # Table 4: WLO on V1 = 7.22 %/kg weight loss (RSE 23.4%)
+    cov_wt_vc   <- 0.614;    label("WT effect on V1; linear centered at 80 kg (%/kg)")             # Table 4: WGT on V1 = 0.614 %/kg (RSE 24.9%)
+    cov_sexf_vc <- -18.3;    label("SEXF effect on V1; reduction for females (%)")                      # Table 4: V1 change for females = -18.3% (RSE 16.7%)
+    cov_rrt_hemodial_weight_loss_vc <- 7.22; label("Intradialytic weight-loss effect on initial V1; linear from 0 kg (%/kg)") # Table 4: WLO on V1 = 7.22 %/kg weight loss (RSE 23.4%)
 
     # Haemodialysis effect on V1 (Plock 2014 Eq. 5)
     vslope_hemodial <- -0.198; label("Rate of change of V1 during a haemodialysis session (L/h)")    # Table 4: VSLOPE = -0.198 L/h (RSE 7.8%)
@@ -158,7 +158,7 @@ Plock_2014_ferumoxytol <- function() {
   })
 
   model({
-    # Reference body weight for the WT centering (matches e_wt_vc above; see covariateData$WT$notes)
+    # Reference body weight for the WT centering (matches cov_wt_vc above; see covariateData$WT$notes)
     wt_ref <- 80
 
     # Individual PK parameters. vc0 is the paper's V1, the initial value of
@@ -167,9 +167,9 @@ Plock_2014_ferumoxytol <- function() {
     vmax <- exp(lvmax + etalvmax)
     km   <- exp(lkm)
     vc0  <- exp(lvc + etalvc) *
-              (1 + e_wt_vc   / 100 * (WT - wt_ref)) *
-              (1 + e_sexf_vc / 100 * SEXF) *
-              (1 + e_rrt_hemodial_weight_loss_vc / 100 * RRT_HEMODIAL_WEIGHT_LOSS)
+              (1 + cov_wt_vc   / 100 * (WT - wt_ref)) *
+              (1 + cov_sexf_vc / 100 * SEXF) *
+              (1 + cov_rrt_hemodial_weight_loss_vc / 100 * RRT_HEMODIAL_WEIGHT_LOSS)
     q    <- exp(lq)
     vp   <- exp(lvp + etalvp)
 

@@ -64,8 +64,8 @@ The same information is available programmatically via
 | `lka` (Ka, fixed) | 1.1 /h | Table 2, row `Ka (/h)` = `FIX 1.100`; Section 2.2 (fixed from Pascual 2012) |
 | `lcl` (CL/F) | 3.43 L/h | Table 2, row `CL/F (L/h)` |
 | `lvc` (V/F) | 47.6 L | Table 2, row `V/F (L)` |
-| `e_alb_cl` | 0.249 per g/dL | Table 2, row `CL-albumin` |
-| `e_ome40_cl` | -0.306 | Table 2, row `CL-omeprazole >= 40 mg/day` |
+| `cov_alb_cl` | 0.249 per g/dL | Table 2, row `CL-albumin` |
+| `cov_ome40_cl` | -0.306 | Table 2, row `CL-omeprazole >= 40 mg/day` |
 | `etalcl` | 0.226 (50.4% CV) | Table 2, row `IIV-CL` |
 | `addSd` | sqrt(2.67) = 1.634 mg/L | Table 2, row `RUV (mg/L)` = 2.67, read as a variance (see below) |
 | `CL/F = 3.43 x [1 + 0.249 x (ALB - 3.2)] x [1 + (-0.306 x OME)]` | n/a | Section 2.2, final-model equation |

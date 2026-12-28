@@ -111,13 +111,13 @@ back-transformation + first-pass + dose-apportionment model).
 | `lka` (Ka, fixed)                | 8.06 1/h                    | `fixed(log(8.06))`             | Table IV (fixed at W4 estimate)     |
 | `lvc` (V = Vp = Vm)              | 19.4 L                      | `log(19.4)`                    | Table IV                            |
 | `lfdepot` (f, fixed)             | 1.00                        | `fixed(log(1.00))`             | Table IV (fixed; Methods)           |
-| `e_dose_fdepot` (beta_f,D)       | -0.02 (1/mg)                | `-0.02`                        | Table IV; unit per Results (Errata) |
+| `cov_dose_fdepot` (beta_f,D)       | -0.02 (1/mg)                | `-0.02`                        | Table IV; unit per Results (Errata) |
 | `logitfp` (logit(Fp))            | logit(0.87)                 | `logit(0.87)`                  | Table IV (Fp = 0.87)                |
-| `e_dose_fp` (beta_Fp,D)          | -0.06 (1/mg)                | `-0.06`                        | Table IV; unit per Results (Errata) |
+| `cov_dose_fp` (beta_Fp,D)          | -0.06 (1/mg)                | `-0.06`                        | Table IV; unit per Results (Errata) |
 | `lcl_other_parent` (CLpo)                   | 0.67 L/h                    | `log(0.67)`                    | Table IV                            |
 | `lcl_form` (CLpm)                   | 2.09 L/h                    | `log(2.09)`                    | Table IV                            |
 | `lcl_other_metabolite` (CLmo)                   | 0.50 L/h                    | `log(0.50)`                    | Table IV                            |
-| `e_cyp2d6_pm_cl_other_metabolite`               | -0.42 (log L/h)             | `-0.42`                        | Table IV; -34% PM vs EM             |
+| `cov_cyp2d6_pm_cl_other_metabolite`               | -0.42 (log L/h)             | `-0.42`                        | Table IV; -34% PM vs EM             |
 | `lclmp` (CLmp)                   | 0.09 L/h                    | `log(0.09)`                    | Table IV                            |
 | `etalfdepot` (omega_f^2)         | 0.27^2 = 0.0729             | `0.0729`                       | Table IV omega_f = 0.27             |
 | `etalka` (omega_Ka^2)            | 1.41^2 = 1.9881             | `1.9881`                       | Table IV omega_Ka = 1.41            |
@@ -461,7 +461,7 @@ is qualitative rather than quantitative.
   dose effect" on `Fp` and the paper's BSV statement specifies a
   logit-IIV structure on `Fp`. The packaged model encodes the dose
   effect on `Fp` consistently with the logit-IIV structure as
-  `logit(Fp(Dose)) = logit(Fp_pop) + e_dose_fp * (Dose_mg - 10)`. The
+  `logit(Fp(Dose)) = logit(Fp_pop) + cov_dose_fp * (Dose_mg - 10)`. The
   source paper's Results paragraph reports "Fp* was 22% higher for a
   5 mg dose and 33% lower for a 20 mg dose" -- these percentages match
   a multiplicative-exponential form

@@ -33,7 +33,7 @@ Yao_2025_flurbiprofen_s <- function() {
         "Time-fixed per subject (germline genotype). Yao 2025 Table 1 reports rs1045642 as",
         "AA/GA/GG = 12/40/15 and Table 2 estimates a separate CL coefficient for GA and for GG,",
         "so AA is the reference category. Effect enters CL multiplicatively as",
-        "exp(e_snp_abcb1_rs1045642_ga_cl) = exp(-1.52) = 0.219, i.e. GA subjects have about 78%",
+        "exp(cov_snp_abcb1_rs1045642_ga_cl) = exp(-1.52) = 0.219, i.e. GA subjects have about 78%",
         "lower apparent CL than AA subjects. The paper does NOT state which genotype is the",
         "wild type, so this indicator is named by the reported genotype letters rather than by",
         "wild-type/variant status; see the covariate register entry for the unresolved strand",
@@ -50,7 +50,7 @@ Yao_2025_flurbiprofen_s <- function() {
       notes = paste(
         "Time-fixed per subject (germline genotype). Paired with SNP_ABCB1_RS1045642_GA; the two",
         "indicators are mutually exclusive and both are 0 for the AA reference group. Effect enters",
-        "CL multiplicatively as exp(e_snp_abcb1_rs1045642_gg_cl) = exp(0.19) = 1.21, i.e. GG",
+        "CL multiplicatively as exp(cov_snp_abcb1_rs1045642_gg_cl) = exp(0.19) = 1.21, i.e. GG",
         "subjects have about 21% higher apparent CL than AA subjects. Yao 2025 Discussion:",
         "'the GA genotype of the ABCB1 gene inhibits the clearance of S-flurbiprofen, while the",
         "GG genotype increases its clearance rate'. The non-monotonic GA/GG pattern is reported",
@@ -215,8 +215,8 @@ Yao_2025_flurbiprofen_s <- function() {
     # genotype increases its clearance rate" -- exp(-1.52) = 0.219
     # (78% lower) and exp(0.19) = 1.21 (21% higher). Consistent.
     # ================================================================
-    e_snp_abcb1_rs1045642_ga_cl <- -1.52; label("Exponential coefficient on CL for ABCB1 rs1045642 GA vs AA (unitless)") # Table 2: ABCB1 (rs1045642) on CL, GA = -1.52 (bootstrap median -0.96, 95% CI -3.85 to -0.10)
-    e_snp_abcb1_rs1045642_gg_cl <-  0.19; label("Exponential coefficient on CL for ABCB1 rs1045642 GG vs AA (unitless)") # Table 2: ABCB1 (rs1045642) on CL, GG = 0.19 (bootstrap median 0.29, 95% CI -0.16 to 0.93)
+    cov_snp_abcb1_rs1045642_ga_cl <- -1.52; label("Exponential coefficient on CL for ABCB1 rs1045642 GA vs AA (unitless)") # Table 2: ABCB1 (rs1045642) on CL, GA = -1.52 (bootstrap median -0.96, 95% CI -3.85 to -0.10)
+    cov_snp_abcb1_rs1045642_gg_cl <-  0.19; label("Exponential coefficient on CL for ABCB1 rs1045642 GG vs AA (unitless)") # Table 2: ABCB1 (rs1045642) on CL, GG = 0.19 (bootstrap median 0.29, 95% CI -0.16 to 0.93)
 
     # ================================================================
     # Inter-individual variability -- Yao 2025 Table 2, "Interindividual
@@ -267,8 +267,8 @@ Yao_2025_flurbiprofen_s <- function() {
     # exclusive indicators, both 0 for the AA reference group
     # (Yao 2025 Methods Equation II; Table 2).
     cl   <- exp(lcl + etalcl) *
-            exp(e_snp_abcb1_rs1045642_ga_cl * SNP_ABCB1_RS1045642_GA +
-                e_snp_abcb1_rs1045642_gg_cl * SNP_ABCB1_RS1045642_GG)
+            exp(cov_snp_abcb1_rs1045642_ga_cl * SNP_ABCB1_RS1045642_GA +
+                cov_snp_abcb1_rs1045642_gg_cl * SNP_ABCB1_RS1045642_GG)
     vc   <- exp(lvc   + etalvc)
     v_csf <- exp(lv_csf + etalv_csf)
     q    <- exp(lq    + etalq)

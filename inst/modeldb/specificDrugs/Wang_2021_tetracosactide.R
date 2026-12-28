@@ -109,9 +109,9 @@ Wang_2021_tetracosactide <- function() {
     logitffo <- qlogis(1 - 0.3)
     label("Logit of the first-order (lagged) fraction of the dose, 1 - F0 (unitless)") # Table S1 'F0' 0.3 (RSE 4%)
 
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of WT on CL and CL2 (unitless)") # Table S1 '(WT/75)^0.75' on CL and CL2, no RSE
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of WT on V and V2 (unitless)") # Table S1 '(WT/75)' on V and V2, no RSE
 
     # BSV/IOV reported as CV%; no CV definition is given, so variances are
@@ -157,10 +157,10 @@ Wang_2021_tetracosactide <- function() {
     oc2 <- (OCC == 2)
     iov_cl <- oc1 * etaiov_cl_1 + oc2 * etaiov_cl_2
 
-    cl <- exp(lcl + etalcl + iov_cl) * (WT / 75)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 75)^e_wt_vc
-    q <- exp(lq) * (WT / 75)^e_wt_cl
-    vp <- exp(lvp) * (WT / 75)^e_wt_vc
+    cl <- exp(lcl + etalcl + iov_cl) * (WT / 75)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 75)^cov_wt_vc
+    q <- exp(lq) * (WT / 75)^cov_wt_cl
+    vp <- exp(lvp) * (WT / 75)^cov_wt_vc
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag)
     d1 <- exp(ld1)

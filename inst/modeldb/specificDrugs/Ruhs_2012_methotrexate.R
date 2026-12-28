@@ -87,7 +87,7 @@ Ruhs_2012_methotrexate <- function() {
     lvp <- log(3.09);  label("Typical MTX peripheral volume V2 per m^2 BSA (L/m^2)")        # Ruhs 2012 Table 2 theta_V2 = 3.09
 
     # Power exponent on the renal-function factor (CREAT_REF / CREAT) on CL.
-    e_creat_cl <- 0.314; label("Power exponent on (CREAT_REF / CREAT) for MTX CL (unitless)")  # Ruhs 2012 Table 2 theta_CR = 0.314; Eq. 1
+    cov_creat_cl <- 0.314; label("Power exponent on (CREAT_REF / CREAT) for MTX CL (unitless)")  # Ruhs 2012 Table 2 theta_CR = 0.314; Eq. 1
 
     # ---------------------------------------------------------------
     # HCY PD structural parameters (Ruhs 2012 Table 2).
@@ -99,7 +99,7 @@ Ruhs_2012_methotrexate <- function() {
     lkout       <- log(0.027); label("Typical HCY elimination rate constant kout (1/h)")    # Ruhs 2012 Table 2 theta_kout = 0.027
     lec50       <- log(0.648); label("Typical MTX EC50 for inhibition of HCY elimination (uM)")  # Ruhs 2012 Table 2 theta_EC50 = 0.648
     emax        <- fixed(1);   label("MTX maximum fractional inhibition of HCY elimination (unitless)")  # Ruhs 2012 Table 2 theta_Emax = 1 (fixed)
-    e_age_hcybl <- 0.116;      label("Linear effect of age on typical HCY baseline (uM/year)")  # Ruhs 2012 Table 2 theta_BL,AGE = 0.116
+    cov_age_hcybl <- 0.116;      label("Linear effect of age on typical HCY baseline (uM/year)")  # Ruhs 2012 Table 2 theta_BL,AGE = 0.116
 
     # ---------------------------------------------------------------
     # IIV (Ruhs 2012 Table 2 % CV; omega^2 = log(1 + CV^2)).
@@ -143,7 +143,7 @@ Ruhs_2012_methotrexate <- function() {
     #      CL_i = theta_CL * BSA * (CCR,adj / CCR)^theta_CR
     # CREAT_REF = CCR,adj (age/gender-adjusted reference SCR).
     # ---------------------------------------------------------------
-    f_scr <- (CREAT_REF / CREAT)^e_creat_cl
+    f_scr <- (CREAT_REF / CREAT)^cov_creat_cl
 
     # ---------------------------------------------------------------
     # 2. Individual MTX PK parameters. BSA scaling is linear (the
@@ -184,7 +184,7 @@ Ruhs_2012_methotrexate <- function() {
     # matching the reported 1.93% residual kout; at 65 uM (SHR Cpss)
     # the factor is 0.0099, matching the reported 0.99%.
     # ---------------------------------------------------------------
-    hcybl_tv <- exp(lhcybl) + e_age_hcybl * AGE
+    hcybl_tv <- exp(lhcybl) + cov_age_hcybl * AGE
     hcybl    <- hcybl_tv * exp(etalhcybl)
     kout     <- exp(lkout + etalkout)
     ec50     <- exp(lec50 + etalec50)

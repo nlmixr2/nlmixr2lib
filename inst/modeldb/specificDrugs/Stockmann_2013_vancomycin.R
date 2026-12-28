@@ -135,8 +135,8 @@ Stockmann_2013_vancomycin <- function() {
     lvc <- log(44.1); label("Central volume of distribution at WT = 70 kg (L)")  # Table 2, p. 1292: Vd = 44.1 L/70 kg (RSE 6.53%, 95% CI 38.5-49.7)
 
     # Allometric body-weight exponents (Methods, Covariate Analysis, p. 1290)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on clearance (unitless)")  # Methods, p. 1290 & Eq. 4: allometric exponent 0.75 on Cl
-    e_wt_vc <- fixed(1);    label("Allometric exponent of body weight on central volume (unitless)")  # Methods, p. 1290: allometric exponent 1 on Vd
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on clearance (unitless)")  # Methods, p. 1290 & Eq. 4: allometric exponent 0.75 on Cl
+    cov_wt_vc <- fixed(1);    label("Allometric exponent of body weight on central volume (unitless)")  # Methods, p. 1290: allometric exponent 1 on Vd
 
     # Between-subject variability (Table 2, p. 1292; Eq. 1, p. 1290)
     # Diagonal log-normal OMEGA variances directly from Table 2 Parameter Estimates.
@@ -156,8 +156,8 @@ Stockmann_2013_vancomycin <- function() {
 
   model({
     # 1. Individual PK parameters with allometric scaling to 70 kg (Eq. 1 & Eq. 4, p. 1290)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
 
     # 2. Micro-constant
     kel <- cl / vc

@@ -63,13 +63,13 @@ Carral_2023_levofloxacin <- function() {
     # Appendix B control stream ($THETA, ADVAN4 TRANS1). THETA(1) = 0.7
     # 'Blood creatine mean value' is not referenced in the printed $PK.
     lcl <- log(5.94); label("Constant term of the linear CL/F regression, THETA(2) (L/h)") # Appendix B THETA(2) = 5.94 'Constant for prediction of CL'
-    e_crcl_cl <- fixed(0.07); label("Linear slope of CL/F on Cockcroft-Gault CLcr ((L/h)/(mL/min))") # Appendix B TVCL = THETA(2) - 1.486 + 0.07*CLcr - 0.032*SIMAGE (hard-coded)
-    e_age_cl <- fixed(-0.032); label("Linear slope of CL/F on age ((L/h)/year)") # Appendix B TVCL regression (hard-coded)
+    cov_crcl_cl <- fixed(0.07); label("Linear slope of CL/F on Cockcroft-Gault CLcr ((L/h)/(mL/min))") # Appendix B TVCL = THETA(2) - 1.486 + 0.07*CLcr - 0.032*SIMAGE (hard-coded)
+    cov_age_cl <- fixed(-0.032); label("Linear slope of CL/F on age ((L/h)/year)") # Appendix B TVCL regression (hard-coded)
     lvc <- log(72.096); label("Constant term of the linear V2/F regression, THETA(3) (L)") # Appendix B THETA(3) = 72.096 'Regression coefficient for V'
-    e_age_vc <- fixed(-0.332); label("Linear slope of V2/F on age (L/year)") # Appendix B TVV2 = THETA(3) - 0.332*SIMAGE + 16.51 (hard-coded)
+    cov_age_vc <- fixed(-0.332); label("Linear slope of V2/F on age (L/year)") # Appendix B TVV2 = THETA(3) - 0.332*SIMAGE + 16.51 (hard-coded)
     lk12 <- log(0.308); label("Constant term of the K23 (central to peripheral) regression, THETA(4) (1/h)") # Appendix B THETA(4) = 0.308; TVK23 = THETA(4) + 0.083
     lk21 <- log(0.430); label("Constant term of the K32 (peripheral to central) regression, THETA(5) (1/h)") # Appendix B THETA(5) = 0.430; TVK32 = THETA(5) + SIMAGE*0.005 - 0.066
-    e_age_k21 <- fixed(0.005); label("Linear slope of K32 on age ((1/h)/year)") # Appendix B TVK32 regression (hard-coded)
+    cov_age_k21 <- fixed(0.005); label("Linear slope of K32 on age ((1/h)/year)") # Appendix B TVK32 regression (hard-coded)
     lka <- log(2.38); label("First-order absorption rate constant KA (1/h)") # Appendix B THETA(6) = 2.38 'Ka'
 
     # Appendix B $OMEGA, in ETA order. ETA(1) (ideal body weight, 0.0003)
@@ -90,10 +90,10 @@ Carral_2023_levofloxacin <- function() {
 
     # The additive constants -1.486, +16.51, +0.083 and -0.066 are written
     # as literals in the Appendix B $PK block.
-    cl <- (exp(lcl) - 1.486 + e_crcl_cl * crcl_cg + e_age_cl * AGE) * exp(etalcl)
-    vc <- (exp(lvc) + e_age_vc * AGE + 16.51) * exp(etalvc)
+    cl <- (exp(lcl) - 1.486 + cov_crcl_cl * crcl_cg + cov_age_cl * AGE) * exp(etalcl)
+    vc <- (exp(lvc) + cov_age_vc * AGE + 16.51) * exp(etalvc)
     k12 <- (exp(lk12) + 0.083) * exp(etalk12)
-    k21 <- (exp(lk21) + e_age_k21 * AGE - 0.066) * exp(etalk21)
+    k21 <- (exp(lk21) + cov_age_k21 * AGE - 0.066) * exp(etalk21)
     ka <- exp(lka)
     kel <- cl / vc
 

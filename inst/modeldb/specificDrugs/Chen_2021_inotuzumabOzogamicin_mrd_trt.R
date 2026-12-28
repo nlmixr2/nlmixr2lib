@@ -8,10 +8,10 @@ Chen_2021_inotuzumabOzogamicin_mrd_trt <- function() {
     "acute lymphoblastic leukemia (ALL) (Chen 2021, N = 366 pooled from ",
     "Study 1010 InO n = 72, INO-VATE InO n = 156, and INO-VATE control ",
     "chemotherapy n = 138). The probability of MRD-negativity is ",
-    "expit(logit_ref + e_trt_logit * TRT + e_ecog_ge1_logit * ECOG_GE1 + ",
-    "e_tum_cytogenetic_complex_t411_logit * TUM_CYTOGENETIC_COMPLEX_T411 + ",
-    "e_tum_cytogenetic_missing_logit * TUM_CYTOGENETIC_MISSING + ",
-    "e_blstabl_logit * log(BLSTABL * 1e9 + 1) + e_hct_prior_logit * ",
+    "expit(logit_ref + cov_trt_logit * TRT + cov_ecog_ge1_logit * ECOG_GE1 + ",
+    "cov_tum_cytogenetic_complex_t411_logit * TUM_CYTOGENETIC_COMPLEX_T411 + ",
+    "cov_tum_cytogenetic_missing_logit * TUM_CYTOGENETIC_MISSING + ",
+    "cov_blstabl_logit * log(BLSTABL * 1e9 + 1) + cov_hct_prior_logit * ",
     "HCT_PRIOR), where TRT = 1 for InO and 0 for control chemotherapy ",
     "(OR = 12.735, 95% CI 7.0300-24.3163), ECOG_GE1 = 1 for baseline ECOG ",
     "performance status >= 1, the two cytogenetic indicators contrast ",
@@ -190,12 +190,12 @@ Chen_2021_inotuzumabOzogamicin_mrd_trt <- function() {
     # -0.0362 -- all confirmed by the corresponding OR upper CI bounds).
     # ==================================================================
     logit_ref                            <- -0.630 ; label("Logit of MRD-negativity for control arm, ECOG 0, ref cytogenetics, zero blasts, no prior HSCT (unitless)") # Chen 2021 Table 4, MRD treatment-response model, Intercept = -0.630 (P = 0.0412)
-    e_trt_logit                          <-  2.544 ; label("Log-odds shift of MRD-negativity for InO arm vs control chemotherapy arm (unitless)")                        # Chen 2021 Table 4, MRD treatment-response model, ARM = 2.544 (OR 12.735, P < 0.0001)
-    e_ecog_ge1_logit                     <- -0.730 ; label("Log-odds shift of MRD-negativity for baseline ECOG PS >= 1 vs ECOG PS 0 (unitless)")                         # Chen 2021 Table 4, MRD treatment-response model, 'BECOG> 0' = -0.730 (OR 0.482, P = 0.0086)
-    e_tum_cytogenetic_complex_t411_logit <- -0.958 ; label("Log-odds shift of MRD-negativity for complex or t(4;11) cytogenetics vs reference (unitless)")               # Chen 2021 Table 4, MRD treatment-response model, 'Baseline cytogenetics' (BCYTOC1) = -0.958 (OR 0.383, P = 0.0040)
-    e_tum_cytogenetic_missing_logit      <- -0.738 ; label("Log-odds shift of MRD-negativity for missing or <20-metaphase cytogenetics vs reference (unitless)")         # Chen 2021 Table 4, MRD treatment-response model, 'Baseline cytogenetics (missing/unknown)' (BCYTOC2) = -0.738 (OR 0.478, P = 0.0335)
-    e_blstabl_logit                      <- -0.059 ; label("Log-odds of MRD-negativity per unit increase in natural-log peripheral-blood blast count (unitless)")        # Chen 2021 Table 4, MRD treatment-response model, 'Log(BLSTABL)' = -0.059 (OR 0.942, P < 0.0001)
-    e_hct_prior_logit                    <-  0.939 ; label("Log-odds shift of MRD-negativity for prior study HSCT vs no prior HSCT (unitless)")                          # Chen 2021 Table 4, MRD treatment-response model, PSCT = 0.939 (OR 2.557, P = 0.0029)
+    cov_trt_logit                          <-  2.544 ; label("Log-odds shift of MRD-negativity for InO arm vs control chemotherapy arm (unitless)")                        # Chen 2021 Table 4, MRD treatment-response model, ARM = 2.544 (OR 12.735, P < 0.0001)
+    cov_ecog_ge1_logit                     <- -0.730 ; label("Log-odds shift of MRD-negativity for baseline ECOG PS >= 1 vs ECOG PS 0 (unitless)")                         # Chen 2021 Table 4, MRD treatment-response model, 'BECOG> 0' = -0.730 (OR 0.482, P = 0.0086)
+    cov_tum_cytogenetic_complex_t411_logit <- -0.958 ; label("Log-odds shift of MRD-negativity for complex or t(4;11) cytogenetics vs reference (unitless)")               # Chen 2021 Table 4, MRD treatment-response model, 'Baseline cytogenetics' (BCYTOC1) = -0.958 (OR 0.383, P = 0.0040)
+    cov_tum_cytogenetic_missing_logit      <- -0.738 ; label("Log-odds shift of MRD-negativity for missing or <20-metaphase cytogenetics vs reference (unitless)")         # Chen 2021 Table 4, MRD treatment-response model, 'Baseline cytogenetics (missing/unknown)' (BCYTOC2) = -0.738 (OR 0.478, P = 0.0335)
+    cov_blstabl_logit                      <- -0.059 ; label("Log-odds of MRD-negativity per unit increase in natural-log peripheral-blood blast count (unitless)")        # Chen 2021 Table 4, MRD treatment-response model, 'Log(BLSTABL)' = -0.059 (OR 0.942, P < 0.0001)
+    cov_hct_prior_logit                    <-  0.939 ; label("Log-odds shift of MRD-negativity for prior study HSCT vs no prior HSCT (unitless)")                          # Chen 2021 Table 4, MRD treatment-response model, PSCT = 0.939 (OR 2.557, P = 0.0029)
 
     # ==================================================================
     # Source likelihood is Bernoulli (no residual variance estimated).
@@ -212,12 +212,12 @@ Chen_2021_inotuzumabOzogamicin_mrd_trt <- function() {
 
     # Linear predictor (Chen 2021 Results p. 188 and Table 4).
     logit_mrd_negative <- logit_ref +
-      e_trt_logit * TRT +
-      e_ecog_ge1_logit * ECOG_GE1 +
-      e_tum_cytogenetic_complex_t411_logit * TUM_CYTOGENETIC_COMPLEX_T411 +
-      e_tum_cytogenetic_missing_logit * TUM_CYTOGENETIC_MISSING +
-      e_blstabl_logit * log_blstabl +
-      e_hct_prior_logit * HCT_PRIOR
+      cov_trt_logit * TRT +
+      cov_ecog_ge1_logit * ECOG_GE1 +
+      cov_tum_cytogenetic_complex_t411_logit * TUM_CYTOGENETIC_COMPLEX_T411 +
+      cov_tum_cytogenetic_missing_logit * TUM_CYTOGENETIC_MISSING +
+      cov_blstabl_logit * log_blstabl +
+      cov_hct_prior_logit * HCT_PRIOR
 
     prob_mrd_negative <- expit(logit_mrd_negative)
 

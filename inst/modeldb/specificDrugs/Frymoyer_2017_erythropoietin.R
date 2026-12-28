@@ -225,10 +225,10 @@ Frymoyer_2017_erythropoietin <- function() {
     label("Intercompartmental clearance at reference birth weight 3.4 kg (L/h)") # Frymoyer 2017 Table 2: Q = 0.0308 L/h (SE 13.5%; bootstrap median 0.0315, 95% CI 0.0218-0.0398)
 
     # Allometric birth-weight exponents (Frymoyer 2017 Methods and Table 2 footnotes 1-4)
-    e_wt_birth_cl_q <- fixed(0.75)
+    cov_wt_birth_cl_q <- fixed(0.75)
     label("Allometric birth-weight exponent on CL and Q (unitless)") # Frymoyer 2017 Methods 'Population Pharmacokinetic Analysis' and Table 2 footnotes 1 and 4: exponent set to 0.75
 
-    e_wt_birth_vc_vp <- fixed(1)
+    cov_wt_birth_vc_vp <- fixed(1)
     label("Allometric birth-weight exponent on Vc and Vp (unitless)") # Frymoyer 2017 Methods 'Population Pharmacokinetic Analysis' and Table 2 footnotes 2 and 3: exponent set to 1
 
     # Inter-individual variability (Frymoyer 2017 Table 2: CL 20.1% CV, SE 32.4%;
@@ -245,8 +245,8 @@ Frymoyer_2017_erythropoietin <- function() {
 
   model({
     # 1. Derived allometric birth-weight scaling terms (reference 3.4 kg, Table 2)
-    allom_cl <- (WT_BIRTH / 3.4)^e_wt_birth_cl_q
-    allom_v <- (WT_BIRTH / 3.4)^e_wt_birth_vc_vp
+    allom_cl <- (WT_BIRTH / 3.4)^cov_wt_birth_cl_q
+    allom_v <- (WT_BIRTH / 3.4)^cov_wt_birth_vc_vp
 
     # 2. Individual PK parameters
     cl <- exp(lcl + etalcl) * allom_cl

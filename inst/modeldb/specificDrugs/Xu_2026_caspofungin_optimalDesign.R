@@ -221,13 +221,13 @@ Xu_2026_caspofungin_optimalDesign <- function() {
     # the Table S2 footnote equations and the control stream's $PK block.
     # -----------------------------------------------------------------------
 
-    e_wt_cl_q <- fixed(0.75)
+    cov_wt_cl_q <- fixed(0.75)
     label("Allometric exponent on (WT / 70) for CL and Q (unitless)")
     # Table S2 rows 'The effect of weight on CL' and '... on Q' = 0.75 FIX.
     # Control stream: TVCL = THETA(1) * (WT/70)**0.75 and
     # TVQ = THETA(3) * (WT/70)**0.75 * (AST/52.5)**0.898.
 
-    e_wt_vc_vp <- fixed(1)
+    cov_wt_vc_vp <- fixed(1)
     label("Allometric exponent on (WT / 70) for V1 and V2 (unitless)")
     # Table S2 rows 'The effect of weight on V 1' and '... on V 2' = 1 FIX.
     # Control stream: TVV1 = THETA(2) * (WT/70)**1 and
@@ -239,7 +239,7 @@ Xu_2026_caspofungin_optimalDesign <- function() {
     # 52.5 U/L.
     # -----------------------------------------------------------------------
 
-    e_ast_q <- 0.898
+    cov_ast_q <- 0.898
     label("Power exponent on (AST / 52.5) for Q (unitless)")
     # Table S2 row 'The effect of AST on Q' = 0.898 (RSE 16%); SIR median
     # 0.875 [0.655-1.075]. Control stream: (AST/52.5)**0.898. The interval
@@ -317,9 +317,9 @@ Xu_2026_caspofungin_optimalDesign <- function() {
     # centred on the n = 14 subset median of 52.5 U/L. Both forms are
     # printed verbatim in the Table S2 footnote and the control stream's
     # $PK block; see covariateData for the quotations.
-    wt_cl_factor <- (WT / 70)^e_wt_cl_q
-    wt_v_factor  <- (WT / 70)^e_wt_vc_vp
-    ast_q_factor <- (AST / 52.5)^e_ast_q
+    wt_cl_factor <- (WT / 70)^cov_wt_cl_q
+    wt_v_factor  <- (WT / 70)^cov_wt_vc_vp
+    ast_q_factor <- (AST / 52.5)^cov_ast_q
 
     # Individual disposition parameters. Exponential IIV on CL and V1 only
     # -- $OMEGA fixes the Q and V2 variances to zero, so those parameters

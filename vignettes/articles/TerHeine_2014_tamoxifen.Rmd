@@ -55,8 +55,8 @@ table below collects them in one place for review.
 | `lvc` (V2/F, L)      | 753   | PDF Table 2 (RSE 9.00%) |
 | `lq`  (Q/F, L/h)     | 61.8  | PDF Table 2 (RSE 65.4%) |
 | `lcl_endox` (CL23/F, L/h) | 0.324 | PDF Table 2 (RSE 17.0%) |
-| `e_cyp2d6_cl_endox`   | 0.262 | PDF Table 2 (RSE 14.0%) |
-| `e_cyp3a4_cl_endox`   | 0.157 | PDF Table 2 (RSE 72.0%) |
+| `cov_cyp2d6_cl_endox`   | 0.262 | PDF Table 2 (RSE 14.0%) |
+| `cov_cyp3a4_cl_endox`   | 0.157 | PDF Table 2 (RSE 72.0%) |
 | `etalcl` (ω CL20/F)  | %CV 37.8 → log-variance 0.1336 | PDF Table 2 (RSE 19.2%) |
 | `etalvc` (ω V2/F)    | %CV 26.6 → log-variance 0.0683 | PDF Table 2 (RSE 53.9%) |
 | `etalcl_endox` (ω CL23/F) | %CV 25.5 → log-variance 0.0630 | PDF Table 2 (RSE 19.3%) |

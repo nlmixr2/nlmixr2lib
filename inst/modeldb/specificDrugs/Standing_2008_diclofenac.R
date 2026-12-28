@@ -122,8 +122,8 @@ Standing_2008_diclofenac <- function() {
     # (Anderson and Holford size-and-maturity framework; Kleiber 3/4
     # power rule for CL). Reported without uncertainty so encoded as
     # fixed.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL (unitless)") # Methods page 848: CL = thetaCL * (W/70)^0.75
-    e_wt_vc <- fixed(1.00); label("Allometric exponent on Vc (unitless)") # Methods page 848: V  = thetaV  * (W/70)^1
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL (unitless)") # Methods page 848: CL = thetaCL * (W/70)^0.75
+    cov_wt_vc <- fixed(1.00); label("Allometric exponent on Vc (unitless)") # Methods page 848: V  = thetaV  * (W/70)^1
 
     # Inter-individual variability. Standing 2008 Table 2 reports
     # IIV as CV%; the internal variance is omega^2 = log(1 + CV^2).
@@ -185,8 +185,8 @@ Standing_2008_diclofenac <- function() {
     oc2 <- (OCC == 2)
     iov_vc <- oc1 * etaiov_vc_1 + oc2 * etaiov_vc_2
     iov_cl <- oc1 * etaiov_cl_1 + oc2 * etaiov_cl_2
-    vc     <- exp(lvc     + etalvc + iov_vc) * (WT / 70)^e_wt_vc
-    cl     <- exp(lcl     + etalcl + iov_cl) * (WT / 70)^e_wt_cl
+    vc     <- exp(lvc     + etalvc + iov_vc) * (WT / 70)^cov_wt_vc
+    cl     <- exp(lcl     + etalcl + iov_cl) * (WT / 70)^cov_wt_cl
 
     kel <- cl / vc
 

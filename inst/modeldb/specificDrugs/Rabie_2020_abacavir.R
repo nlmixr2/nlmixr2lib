@@ -165,9 +165,9 @@ Rabie_2020_abacavir <- function() {
 
     # Allometric exponents on total body weight (Rabie 2020 Methods: 'exponents
     # fixed to 3/4 for clearance parameters and 1 for volumes of distribution')
-    e_wt_cl_q <- fixed(0.75)
+    cov_wt_cl_q <- fixed(0.75)
     label("Allometric exponent of body weight on CL and Q (unitless)") # Methods, Statistical analysis (i)
-    e_wt_vc_vp <- fixed(1)
+    cov_wt_vc_vp <- fixed(1)
     label("Allometric exponent of body weight on Vc and Vp (unitless)") # Methods, Statistical analysis (i)
 
     # Maturation of CL on postmenstrual age (Rabie 2020 Eq. 1)
@@ -177,7 +177,7 @@ Rabie_2020_abacavir <- function() {
     label("Hill coefficient of the CL maturation function (unitless)") # Table 2 gamma 4.35 (3.23-5.50)
 
     # Cotreatment with rifampin and superboosted LPV/r 4:4
-    e_rif_lpvr4_fdepot <- -0.360
+    cov_rif_lpvr4_fdepot <- -0.360
     label("Rifampin + LPV/r 4:4 effect on bioavailability relative to LPV/r 4:1 (fraction)") # Table 2 'LPV/r-4:4 + rifampin effect on bioavailability' -36.0 (-38.7 to -32.9) percent
 
     # Between-subject variability. Table 2 footnote a: random effects
@@ -255,15 +255,15 @@ Rabie_2020_abacavir <- function() {
     fmat <- PAGE^hill_cl / (tm50_cl^hill_cl + PAGE^hill_cl)
 
     # 3. Individual parameters; allometric reference 9.4 kg.
-    cl <- exp(lcl + etalcl + bvv_cl) * (WT / 9.4)^e_wt_cl_q * fmat
-    vc <- exp(lvc) * (WT / 9.4)^e_wt_vc_vp
-    vp <- exp(lvp + etalvp) * (WT / 9.4)^e_wt_vc_vp
-    q <- exp(lq + etalq) * (WT / 9.4)^e_wt_cl_q
+    cl <- exp(lcl + etalcl + bvv_cl) * (WT / 9.4)^cov_wt_cl_q * fmat
+    vc <- exp(lvc) * (WT / 9.4)^cov_wt_vc_vp
+    vp <- exp(lvp + etalvp) * (WT / 9.4)^cov_wt_vc_vp
+    q <- exp(lq + etalq) * (WT / 9.4)^cov_wt_cl_q
     ka <- exp(lka + iov_ka)
     mtt <- exp(lmtt + iov_mtt)
     ntr <- exp(lntr)
     fdepot <- exp(lfdepot + iov_fdepot) *
-      (1 + e_rif_lpvr4_fdepot * CONMED_RIF_LPVR4)
+      (1 + cov_rif_lpvr4_fdepot * CONMED_RIF_LPVR4)
     tlag <- exp(ltlag + bvv_tlag)
 
     kel <- cl / vc

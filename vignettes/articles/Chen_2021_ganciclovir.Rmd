@@ -59,7 +59,7 @@ The table below collects the entries in one place.
 | `lvp` (V3/F) | 174 L | Table 3, Final column, theta4 row |
 | `lka` (ka) | 0.23 1/h | Table 3, Final column, theta5 row |
 | `ltlag` (Tlag) | 0.93 h | Table 3, Final column, theta6 row |
-| `e_crcl_cl` (CrCl coefficient on CL/F) | 1.08 | Table 3, Final column, CLcr theta7 row |
+| `cov_crcl_cl` (CrCl coefficient on CL/F) | 1.08 | Table 3, Final column, CLcr theta7 row |
 | Covariate equation for CL/F_i | `theta1 * (1 + CLcr/68.3 * theta_CLcr) * exp(eta_CL)` | Table 3 footnote |
 | omega(CL/F) (variance 0.272^2 = 0.0740) | 27.2 | Table 3, Final column, omega(CL) row |
 | omega(V2/F) (variance 1.53^2 = 2.3409) | 153 | Table 3, Final column, omega(V2) row |

@@ -124,16 +124,16 @@ Li_2026_adalimumab <- function() {
     lvc <- log(8.63);   label("Apparent volume of distribution V/F (L)")                # Table 2: V/F = 8.63 L (RSE 2.4%)
 
     # Continuous covariates: power model (cov / median)^theta (Methods).
-    e_wt_cl    <- 1.12;   label("Power exponent of (WT/69.9) on CL/F (unitless)")       # Table 2: BW ON CL/F = 1.12 (RSE 10.4%)
-    e_tbili_cl <- -0.134; label("Power exponent of (TBILI/12.7) on CL/F (unitless)")    # Table 2: TBIL ON CL/F = -0.134 (RSE 35.8%)
-    e_wt_vc    <- 1.04;   label("Power exponent of (WT/69.9) on V/F (unitless)")        # Table 2: BW ON V/F = 1.04 (RSE 10.6%)
-    e_alt_vc   <- -0.104; label("Power exponent of (ALT/21.0) on V/F (unitless)")       # Table 2: ALT ON V/F = -0.104 (RSE 33.5%)
+    cov_wt_cl    <- 1.12;   label("Power exponent of (WT/69.9) on CL/F (unitless)")       # Table 2: BW ON CL/F = 1.12 (RSE 10.4%)
+    cov_tbili_cl <- -0.134; label("Power exponent of (TBILI/12.7) on CL/F (unitless)")    # Table 2: TBIL ON CL/F = -0.134 (RSE 35.8%)
+    cov_wt_vc    <- 1.04;   label("Power exponent of (WT/69.9) on V/F (unitless)")        # Table 2: BW ON V/F = 1.04 (RSE 10.6%)
+    cov_alt_vc   <- -0.104; label("Power exponent of (ALT/21.0) on V/F (unitless)")       # Table 2: ALT ON V/F = -0.104 (RSE 33.5%)
 
     # Categorical covariates: P = PTV * (1 + theta) in the non-reference
     # category (Methods).
-    e_ada_neg_cl <- -0.358; label("Fractional change in CL/F for ADA-negative vs ADA-positive subjects (unitless)")  # Table 2: ADA ON CL/F = -0.358 (RSE 12.8%)
-    e_healthy_cl <- 0.317;  label("Fractional change in CL/F for healthy participants vs psoriasis patients (unitless)")  # Table 2: TYPE ON CL/F = 0.317 (RSE 21.1%); Discussion '31.7% higher CL/F'
-    e_humira_vc  <- 0.185;  label("Fractional change in V/F for Humira vs SCT630 (unitless)")  # Table 2: DRUG ON V/F = 0.185 (RSE 20.1%)
+    cov_ada_neg_cl <- -0.358; label("Fractional change in CL/F for ADA-negative vs ADA-positive subjects (unitless)")  # Table 2: ADA ON CL/F = -0.358 (RSE 12.8%)
+    cov_healthy_cl <- 0.317;  label("Fractional change in CL/F for healthy participants vs psoriasis patients (unitless)")  # Table 2: TYPE ON CL/F = 0.317 (RSE 21.1%); Discussion '31.7% higher CL/F'
+    cov_humira_vc  <- 0.185;  label("Fractional change in V/F for Humira vs SCT630 (unitless)")  # Table 2: DRUG ON V/F = 0.185 (RSE 20.1%)
 
     # IIV: exponential model, diagonal OMEGA (the block in Supplementary
     # Table S2 run 7 was not carried into the final model). Table 2 reports
@@ -152,14 +152,14 @@ Li_2026_adalimumab <- function() {
     # Individual parameters at the typical-individual reference set.
     ka <- exp(lka + etalka)
     cl <- exp(lcl + etalcl) *
-      (WT / 69.9)^e_wt_cl *
-      (TBILI / 12.7)^e_tbili_cl *
-      (1 + e_ada_neg_cl * (1 - ADA_POS)) *
-      (1 + e_healthy_cl * DIS_HEALTHY)
+      (WT / 69.9)^cov_wt_cl *
+      (TBILI / 12.7)^cov_tbili_cl *
+      (1 + cov_ada_neg_cl * (1 - ADA_POS)) *
+      (1 + cov_healthy_cl * DIS_HEALTHY)
     vc <- exp(lvc + etalvc) *
-      (WT / 69.9)^e_wt_vc *
-      (ALT / 21.0)^e_alt_vc *
-      (1 + e_humira_vc * (1 - TRT_SCT630))
+      (WT / 69.9)^cov_wt_vc *
+      (ALT / 21.0)^cov_alt_vc *
+      (1 + cov_humira_vc * (1 - TRT_SCT630))
 
     kel <- cl / vc
 

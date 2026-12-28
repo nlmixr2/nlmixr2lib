@@ -105,8 +105,8 @@ vanDijkman_2019_dexmedetomidine_pilot <- function() {
     ltmat50 <- log(36.4); label("Postmenstrual age at 50% CL maturation, TM50 (week)") # Table 3 'TM50 (week)' = 36.4 (RSE 3.9%)
     lhill_mat <- log(7.57); label("Hill coefficient of the CL maturation function, N (unitless)") # Table 3 'N' = 7.57 (RSE 64.3%)
 
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/70) on CL and Q (unitless)") # Methods 'Initial dose selection' and Equations 1, 3: fixed exponent 0.75 on clearance parameters
-    e_wt_vc <- fixed(1); label("Allometric exponent of (WT/70) on V1 and V2 (unitless)") # Methods 'Initial dose selection' and Equations 2, 4: exponent 1 on volumes
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/70) on CL and Q (unitless)") # Methods 'Initial dose selection' and Equations 1, 3: fixed exponent 0.75 on clearance parameters
+    cov_wt_vc <- fixed(1); label("Allometric exponent of (WT/70) on V1 and V2 (unitless)") # Methods 'Initial dose selection' and Equations 2, 4: exponent 1 on volumes
 
     # Equation 5, exponential IIV; Table 3 'BSV (%)' is a CV relative to the
     # point estimate, converted with omega^2 = log(CV^2 + 1).
@@ -124,10 +124,10 @@ vanDijkman_2019_dexmedetomidine_pilot <- function() {
     hill_mat <- exp(lhill_mat)
     fmat <- PAGE^hill_mat / (tmat50^hill_mat + PAGE^hill_mat)
 
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * fmat
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    q <- exp(lq + etalq) * (WT / 70)^e_wt_cl
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * fmat
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    q <- exp(lq + etalq) * (WT / 70)^cov_wt_cl
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc
 
     kel <- cl / vc
     k12 <- q / vc

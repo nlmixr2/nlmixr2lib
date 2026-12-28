@@ -105,8 +105,8 @@ Mehta_2018_vilanterol <- function() {
     # a downstream user can supply exponents from the historical analysis.
     # See the vignette 'Assumptions and deviations' section.
     # -----------------------------------------------------------------------
-    e_wt_cl <- fixed(0); label("Power exponent on (WT/70) for CL/F (unitless)") # Supplementary Table 3 '$PK WTEX1 = THETA(8)' in 'MU_1=LOG(THETA(1)) + WTEX1*LOG(WT/70)'; no combined-dataset estimate reported in Table 2
-    e_age_cl <- fixed(0); label("Power exponent on (AGE/60) for CL/F (unitless)") # Supplementary Table 3 '$PK AGEX = THETA(9)' in 'MU_1=... + AGEX*LOG(AGE/60)'; no combined-dataset estimate reported in Table 2
+    cov_wt_cl <- fixed(0); label("Power exponent on (WT/70) for CL/F (unitless)") # Supplementary Table 3 '$PK WTEX1 = THETA(8)' in 'MU_1=LOG(THETA(1)) + WTEX1*LOG(WT/70)'; no combined-dataset estimate reported in Table 2
+    cov_age_cl <- fixed(0); label("Power exponent on (AGE/60) for CL/F (unitless)") # Supplementary Table 3 '$PK AGEX = THETA(9)' in 'MU_1=... + AGEX*LOG(AGE/60)'; no combined-dataset estimate reported in Table 2
 
     # -----------------------------------------------------------------------
     # Inter-individual variability. Supplementary Table 3 places an exponential
@@ -149,7 +149,7 @@ Mehta_2018_vilanterol <- function() {
     # Power covariate models on CL/F only, exactly as written in Supplementary
     # Table 3's $PK block: the log-additive MU_ formulation is algebraically
     # identical to the multiplicative power form used here.
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (AGE / 60)^e_age_cl
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (AGE / 60)^cov_age_cl
     vc <- exp(lvc + etalvc)
     ka <- exp(lka + etalka)
     q <- exp(lq + etalq)

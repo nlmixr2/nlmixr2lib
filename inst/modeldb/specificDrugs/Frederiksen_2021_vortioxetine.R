@@ -190,17 +190,17 @@ Frederiksen_2021_vortioxetine <- function() {
     label("CYP2D6-mediated vortioxetine clearance forming Lu AA34443; CL_CYP2D6 (L/h)") # Table 2, 'CYP2D6 mediated clearance (CL CYP2D6)': 13.1 (0.8 %RSE)
     lcl_nonmet <- fixed(log(12.5))
     label("Non-CYP2D6 vortioxetine clearance, CYP2C19 NM, age 29 y, LBM 55 kg; CLother (L/h)") # Table 2, 'Non-CYP2D6 mediated clearance (CL other)', 'CYP2C19 normal metabolizers': 12.5 fixed
-    e_cyp2c19_im_cl_nonmet <- 0.6864
+    cov_cyp2c19_im_cl_nonmet <- 0.6864
     label("Ratio of CYP2C19 IM to NM typical CLother (unitless)") # Table 2, 'CYP2C19 intermediate metabolizers': 8.58 L/h (5.1 %RSE); 8.58/12.5 = 0.6864
-    e_cyp2c19_pm_cl_nonmet <- 0.616
+    cov_cyp2c19_pm_cl_nonmet <- 0.616
     label("Ratio of CYP2C19 PM to NM typical CLother (unitless)") # Table 2, 'CYP2C19 poor metabolizers': 7.70 L/h (7.1 %RSE); 7.70/12.5 = 0.616
-    e_age_cl_nonmet <- 0.157
+    cov_age_cl_nonmet <- 0.157
     label("Additive age effect on CLother per year above 29 years (L/h/year)") # Table 2, 'Age on CL other': 0.157 (7.2 %RSE)
-    e_lbm_cl_nonmet <- 1.36
+    cov_lbm_cl_nonmet <- 1.36
     label("Power exponent of LBM (ref 55 kg) on CLother (unitless)") # Table 2, 'LBM on CL other': 1.36 (9.6 %RSE)
-    e_ht_vc <- 1.48
+    cov_ht_vc <- 1.48
     label("Power exponent of height (ref 171 cm) on V3 (unitless)") # Table 2, 'Height on V3': 1.48 (11.1 %RSE)
-    e_wt_vp <- 0.918
+    cov_wt_vp <- 0.918
     label("Power exponent of weight (ref 72 kg) on V4 (unitless)") # Table 2, 'Weight on V4': 0.918 (21.0 %RSE)
 
     # ---- Lu AA34443 disposition ----
@@ -212,9 +212,9 @@ Frederiksen_2021_vortioxetine <- function() {
     label("Lu AA34443 peripheral volume; V6 (L)") # Table 2, 'Volume of distribution, Lu AA34443 peripheral compartment, V6': 211 (0.8 %RSE)
     lcl_luaa34443 <- log(22.5)
     label("Lu AA34443 clearance at creatinine clearance 118 mL/min; CLmet (L/h)") # Table 2, 'Lu AA34443 clearance, CL met': 22.5 (1.8 %RSE)
-    e_crcl_cl_luaa34443 <- 0.0668
+    cov_crcl_cl_luaa34443 <- 0.0668
     label("Additive creatinine-clearance effect on CLmet per mL/min above 118 mL/min (L/h/(mL/min))") # Table 2, row labelled 'Creatinine clearance on CL other': 0.0668 (6.5 %RSE); applied to CLmet per Results text
-    e_wt_vc_luaa34443 <- 0.455
+    cov_wt_vc_luaa34443 <- 0.455
     label("Power exponent of weight (ref 72 kg) on V5 (unitless)") # Table 2, 'Weight on V5': 0.455 (13.1 %RSE)
 
     # ---- Between-subject variability ----
@@ -262,21 +262,21 @@ Frederiksen_2021_vortioxetine <- function() {
     fm_luaa34443 <- exp(lfm_luaa34443 + etalfm_luaa34443)
     tlag <- exp(ltlag + etaltlag)
 
-    vc <- exp(lvc + etalvc) * (HT / 171)^e_ht_vc
+    vc <- exp(lvc + etalvc) * (HT / 171)^cov_ht_vc
     q <- exp(lq + etalq)
-    vp <- exp(lvp + etalvp) * (WT / 72)^e_wt_vp
+    vp <- exp(lvp + etalvp) * (WT / 72)^cov_wt_vp
     cl_met <- exp(lcl_met + etalcl_met)
     # CYP2C19 group typical value (12.5 / 8.58 / 7.70 L/h), additive age
     # deviation on the linear scale, power LBM scaling, then log-normal IIV.
-    tvcl_nonmet <- exp(lcl_nonmet) * e_cyp2c19_im_cl_nonmet^CYP2C19_IM *
-      e_cyp2c19_pm_cl_nonmet^CYP2C19_PM
-    cl_nonmet <- (tvcl_nonmet + e_age_cl_nonmet * (AGE - 29)) *
-      (LBM / 55)^e_lbm_cl_nonmet * exp(etalcl_nonmet)
+    tvcl_nonmet <- exp(lcl_nonmet) * cov_cyp2c19_im_cl_nonmet^CYP2C19_IM *
+      cov_cyp2c19_pm_cl_nonmet^CYP2C19_PM
+    cl_nonmet <- (tvcl_nonmet + cov_age_cl_nonmet * (AGE - 29)) *
+      (LBM / 55)^cov_lbm_cl_nonmet * exp(etalcl_nonmet)
 
-    vc_luaa34443 <- exp(lvc_luaa34443 + etalvc_luaa34443) * (WT / 72)^e_wt_vc_luaa34443
+    vc_luaa34443 <- exp(lvc_luaa34443 + etalvc_luaa34443) * (WT / 72)^cov_wt_vc_luaa34443
     q_luaa34443 <- exp(lq_luaa34443 + etalq_luaa34443)
     vp_luaa34443 <- exp(lvp_luaa34443 + etalvp_luaa34443)
-    cl_luaa34443 <- (exp(lcl_luaa34443) + e_crcl_cl_luaa34443 * (CRCL - 118)) *
+    cl_luaa34443 <- (exp(lcl_luaa34443) + cov_crcl_cl_luaa34443 * (CRCL - 118)) *
       exp(etalcl_luaa34443)
 
     # Concentrations in mg/L for the clearance-parameterised ODEs

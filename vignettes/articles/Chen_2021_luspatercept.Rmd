@@ -447,7 +447,7 @@ q2b <- tibble::tibble(
   dplyr::mutate(predicted = predict_er(er[[2]], auc, "prob_hb_increase_1g"))
 knitr::kable(q2b, digits = 3)
 
-or50 <- exp(50 * er[[2]]$iniDf$est[er[[2]]$iniDf$name == "e_auc_logit"])
+or50 <- exp(50 * er[[2]]$iniDf$est[er[[2]]$iniDf$name == "cov_auc_logit"])
 stopifnot(
   abs(or50 - 3.73) < 0.01,
   max(abs(q2b$predicted - q2b$observed)) < 0.06

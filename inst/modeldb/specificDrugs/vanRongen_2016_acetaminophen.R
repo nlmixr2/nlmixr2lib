@@ -119,13 +119,13 @@ vanRongen_2016_acetaminophen <- function() {
     # rate constant, and glucuronide elimination CL); one is on TBW (the
     # glucuronide volume of distribution). All exponents are fitted with
     # RSE reported in Table 2, so they are estimated (no fixed()).
-    e_lbm_vc          <- 0.90  ; label("Power exponent of LBW on parent V (unitless)")                                                # Table 2 final S = 0.90 (RSE 17.4%)
-    e_lbm_cl_gluc     <- 1.33  ; label("Power exponent of LBW on glucuronidation formation CL (unitless)")                            # Table 2 final T = 1.33 (RSE 17%)
-    e_lbm_cl_sulf     <- 0.92  ; label("Power exponent of LBW on sulphation formation CL (unitless)")                                 # Table 2 final U = 0.92 (RSE 19.9%)
-    e_lbm_cl_cysmer   <- 0.67  ; label("Power exponent of LBW on CYP2E1 formation CL (unitless)")                                     # Table 2 final W = 0.67 (RSE 27.4%)
-    e_wt_vc_gluc      <- 0.55  ; label("Power exponent of TBW on glucuronide volume of distribution (unitless)")                      # Table 2 final X = 0.55 (RSE 23.3%)
-    e_lbm_ktr_cysmer  <- 1.1   ; label("Power exponent of LBW on CYP2E1 transit rate constant (unitless)")                            # Table 2 final Y = 1.1 (RSE 33%)
-    e_lbm_cle_gluc    <- 0.89  ; label("Power exponent of LBW on glucuronide elimination CL (unitless)")                              # Table 2 final Z = 0.89 (RSE 31%)
+    cov_lbm_vc          <- 0.90  ; label("Power exponent of LBW on parent V (unitless)")                                                # Table 2 final S = 0.90 (RSE 17.4%)
+    cov_lbm_cl_gluc     <- 1.33  ; label("Power exponent of LBW on glucuronidation formation CL (unitless)")                            # Table 2 final T = 1.33 (RSE 17%)
+    cov_lbm_cl_sulf     <- 0.92  ; label("Power exponent of LBW on sulphation formation CL (unitless)")                                 # Table 2 final U = 0.92 (RSE 19.9%)
+    cov_lbm_cl_cysmer   <- 0.67  ; label("Power exponent of LBW on CYP2E1 formation CL (unitless)")                                     # Table 2 final W = 0.67 (RSE 27.4%)
+    cov_wt_vc_gluc      <- 0.55  ; label("Power exponent of TBW on glucuronide volume of distribution (unitless)")                      # Table 2 final X = 0.55 (RSE 23.3%)
+    cov_lbm_ktr_cysmer  <- 1.1   ; label("Power exponent of LBW on CYP2E1 transit rate constant (unitless)")                            # Table 2 final Y = 1.1 (RSE 33%)
+    cov_lbm_cle_gluc    <- 0.89  ; label("Power exponent of LBW on glucuronide elimination CL (unitless)")                              # Table 2 final Z = 0.89 (RSE 31%)
 
     # Inter-individual variability. Table 2 reports IIV as CV% on the
     # log-normal scale; the internal variance is omega^2 = log(1 + CV^2).
@@ -158,20 +158,20 @@ vanRongen_2016_acetaminophen <- function() {
     # 65.2 kg; TBW enters on the glucuronide V with reference 130.9 kg.
     # CL_unchanged is held at a fixed typical value (no covariate, no
     # IIV) per Methods page 836.
-    vc         <- exp(lvc          + etalvc)         * (LBM / 65.2)^e_lbm_vc
-    cl_gluc    <- exp(lcl_gluc     + etalcl_gluc)    * (LBM / 65.2)^e_lbm_cl_gluc
-    cl_sulf    <- exp(lcl_sulf     + etalcl_sulf)    * (LBM / 65.2)^e_lbm_cl_sulf
-    cl_cysmer  <- exp(lcl_cysmer   + etalcl_cysmer)  * (LBM / 65.2)^e_lbm_cl_cysmer
+    vc         <- exp(lvc          + etalvc)         * (LBM / 65.2)^cov_lbm_vc
+    cl_gluc    <- exp(lcl_gluc     + etalcl_gluc)    * (LBM / 65.2)^cov_lbm_cl_gluc
+    cl_sulf    <- exp(lcl_sulf     + etalcl_sulf)    * (LBM / 65.2)^cov_lbm_cl_sulf
+    cl_cysmer  <- exp(lcl_cysmer   + etalcl_cysmer)  * (LBM / 65.2)^cov_lbm_cl_cysmer
     cl_renal   <- exp(lcl_renal)
-    vc_gluc    <- exp(lvc_gluc     + etalvc_gluc)    * (WT  / 130.9)^e_wt_vc_gluc
+    vc_gluc    <- exp(lvc_gluc     + etalvc_gluc)    * (WT  / 130.9)^cov_wt_vc_gluc
     ktr_gluc   <- exp(lktr_gluc)
-    cle_gluc   <- exp(lcle_gluc    + etalcle_gluc)   * (LBM / 65.2)^e_lbm_cle_gluc
+    cle_gluc   <- exp(lcle_gluc    + etalcle_gluc)   * (LBM / 65.2)^cov_lbm_cle_gluc
     vc_sulf    <- exp(lvc_sulf)
     vp_sulf    <- exp(lvp_sulf)
     q_sulf     <- exp(lq_sulf)
     cle_sulf   <- exp(lcle_sulf)
     vc_cysmer  <- exp(lvc_cysmer)
-    ktr_cysmer <- exp(lktr_cysmer) * (LBM / 65.2)^e_lbm_ktr_cysmer
+    ktr_cysmer <- exp(lktr_cysmer) * (LBM / 65.2)^cov_lbm_ktr_cysmer
     cle_cysmer <- exp(lcle_cysmer  + etalcle_cysmer)
 
     # Micro-constants. Each formation rate is the partial CL of the

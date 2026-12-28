@@ -340,8 +340,8 @@ CRCL = 20 mL/min where the elimination half-life is much longer.
   paper.
 - **Linear CRCL-on-CL form encoded as a power scaling with exponent 1.** The
   paper's Eq. (footnote c, Table 3) is `CL = 7.49 * (CLCR / 57)`. The model
-  file expresses this as `cl = exp(lcl + etalcl) * (CRCL / 57)^e_crcl_cl` with
-  `e_crcl_cl = 1.0`. The linear-vs-power form is identical at the reported
+  file expresses this as `cl = exp(lcl + etalcl) * (CRCL / 57)^cov_crcl_cl` with
+  `cov_crcl_cl = 1.0`. The linear-vs-power form is identical at the reported
   reference CLCR = 57 mL/min, and the exponent-of-1 form is identifiable to
   `checkModelConventions()` and matches the typical canonical form for
   renal-function effects on CL.

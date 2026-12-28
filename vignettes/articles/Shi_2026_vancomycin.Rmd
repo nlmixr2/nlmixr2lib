@@ -67,11 +67,11 @@ collects all parameters and equations in one place for review.
 |---|---|---|
 | `lcl` | `log(6.73)` (6.73 L/h, RSE 4%) | Shi 2026 Table 2, Table 3, Equation 2 |
 | `lvc` | `log(49.1)` (49.1 L, RSE 5%) | Shi 2026 Table 2, Table 3, Equation 1 |
-| `e_crcl_cl` | `0.708` (RSE 14%) | Shi 2026 Table 2, Table 3, Equation 2 |
+| `cov_crcl_cl` | `0.708` (RSE 14%) | Shi 2026 Table 2, Table 3, Equation 2 |
 | `etalcl` | `0.134217` (37.90% CV, RSE 12%, shrinkage 7%) | Shi 2026 Table 2, Table 3; `omega^2 = log(CV^2 + 1)` per Table S1 footnote a |
 | `etalvc` | `0.123141` (36.20% CV, RSE 17%, shrinkage 24%) | Shi 2026 Table 2, Table 3; `omega^2 = log(CV^2 + 1)` per Table S1 footnote a |
 | `propSd` | `0.141` (14.1% CV, RSE 19%, shrinkage 49%) | Shi 2026 Table 2, Table 3 (`sigma_pro = 14.10%`) |
-| `cl <- exp(lcl + etalcl) * (CRCL / 111.67)^e_crcl_cl` | Reference CrCL = 111.67 mL/min | Shi 2026 Equation 2, Table S1 footnote a |
+| `cl <- exp(lcl + etalcl) * (CRCL / 111.67)^cov_crcl_cl` | Reference CrCL = 111.67 mL/min | Shi 2026 Equation 2, Table S1 footnote a |
 | `vc <- exp(lvc + etalvc)` | n/a | Shi 2026 Equation 1, Table S1 footnote a |
 | `kel <- cl / vc` | n/a | One-compartment linear elimination (Materials and methods, NONMEM ADVAN1 TRANS2) |
 | `d/dt(central) <- -kel * central` | n/a | One-compartment IV model (Materials and methods, NONMEM ADVAN1 TRANS2) |

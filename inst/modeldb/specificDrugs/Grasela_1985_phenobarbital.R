@@ -79,7 +79,7 @@ Grasela_1985_phenobarbital <- function() {
     lvc <- log(0.96);   label("Weight-normalized volume of distribution (L/kg)") # abstract Results
 
     # Covariate effect: 5-minute Apgar < 5 increases V by 13% (p < 0.05).
-    e_asphyxia_vc <- 0.13; label("Effect of perinatal asphyxia (5-min Apgar < 5) on V (fraction)")  # abstract Results
+    cov_asphyxia_vc <- 0.13; label("Effect of perinatal asphyxia (5-min Apgar < 5) on V (fraction)")  # abstract Results
 
     # Inter-individual variability. Abstract reports CV%; convert to the
     # internal log-normal variance via omega^2 = log(CV^2 + 1).
@@ -97,7 +97,7 @@ Grasela_1985_phenobarbital <- function() {
     #    (exponent = 1, per-kg parameterisation in the abstract); ASPHYXIA
     #    is a linear-deviation +13% increment on V.
     cl <- exp(lcl + etalcl) * WT
-    vc <- exp(lvc + etalvc) * WT * (1 + e_asphyxia_vc * ASPHYXIA)
+    vc <- exp(lvc + etalvc) * WT * (1 + cov_asphyxia_vc * ASPHYXIA)
 
     # 2. Micro-constant for the 1-compartment ODE
     kel <- cl / vc

@@ -115,10 +115,10 @@ Chigutsa_2012_ofloxacin <- function() {
         "Town patients (FED = 1) received the dose after a standardised",
         "breakfast of oatmeal porridge, bread, and a cup of tea.",
         "Encoded as a multiplicative effect on mean transit time:",
-        "(1 + e_fed_mtt * FED). Reference MTT (fasted) = 0.74 h",
+        "(1 + cov_fed_mtt * FED). Reference MTT (fasted) = 0.74 h",
         "(Chigutsa 2012 Table 3 'Durban mean transit time'); fed MTT =",
         "1.76 h (Chigutsa 2012 Table 3 'Cape Town mean transit time'),",
-        "implying e_fed_mtt = (1.76 - 0.74) / 0.74 = 1.378 (a 2.4-fold",
+        "implying cov_fed_mtt = (1.76 - 0.74) / 0.74 = 1.378 (a 2.4-fold",
         "increase under fed conditions, as reported in Chigutsa 2012",
         "Results 'Ofloxacin pharmacokinetics' final paragraph). The",
         "paper notes that the food-vs-site interpretation is partially",
@@ -238,8 +238,8 @@ Chigutsa_2012_ofloxacin <- function() {
     # analysis' paragraph 4, citing reference (1) Anderson & Holford 2008
     # for allometric scaling).
     allo_cl_q <- fixed(0.75); label("Allometric exponent on CL_nonGFR and Q (unitless)")                           # Chigutsa 2012 Methods: 'introduced using allometric scaling (1)' -- standard 0.75 for clearances
-    e_lbm_vc  <- fixed(1);    label("Allometric exponent of lean body mass on Vc (unitless)")   # Chigutsa 2012 Methods: 'allometrically scaled' -- standard 1.0 for volumes
-    e_wt_vp   <- fixed(1);    label("Allometric exponent of total body weight on Vp (unitless)") # Chigutsa 2012 Methods: 'allometrically scaled' -- standard 1.0 for volumes
+    cov_lbm_vc  <- fixed(1);    label("Allometric exponent of lean body mass on Vc (unitless)")   # Chigutsa 2012 Methods: 'allometrically scaled' -- standard 1.0 for volumes
+    cov_wt_vp   <- fixed(1);    label("Allometric exponent of total body weight on Vp (unitless)") # Chigutsa 2012 Methods: 'allometrically scaled' -- standard 1.0 for volumes
 
     # Food / site effect on mean transit time.
     # Chigutsa 2012 Table 3 reports two separately estimated MTT typical
@@ -247,10 +247,10 @@ Chigutsa_2012_ofloxacin <- function() {
     # narrate as 'a 2.4-fold increase'. Encoded here as a single fasted-
     # reference MTT (lmtt) with a fractional fed-effect coefficient so the
     # food covariate is structurally explicit:
-    #   e_fed_mtt = (1.76 - 0.74) / 0.74 = 1.378
+    #   cov_fed_mtt = (1.76 - 0.74) / 0.74 = 1.378
     # No separate RSE is reported for this derived ratio; the underlying
     # MTT estimates carry RSE 11-18%.
-    e_fed_mtt <- 1.378; label("Fractional increase in MTT under fed (FED = 1) vs fasted; FED = 0 (unitless)")               # Chigutsa 2012 Table 3 ratio (Cape Town MTT 1.76) / (Durban MTT 0.74) - 1 = 1.378 (~ 2.4-fold)
+    cov_fed_mtt <- 1.378; label("Fractional increase in MTT under fed (FED = 1) vs fasted; FED = 0 (unitless)")               # Chigutsa 2012 Table 3 ratio (Cape Town MTT 1.76) / (Durban MTT 0.74) - 1 = 1.378 (~ 2.4-fold)
 
     # Inter-individual variability (Chigutsa 2012 Table 3 PPV column,
     # reported as % CV; converted to log-normal variance via
@@ -283,7 +283,7 @@ Chigutsa_2012_ofloxacin <- function() {
 
   model({
     # 1. Derived covariate terms.
-    fed_mtt <- 1 + e_fed_mtt * FED                       # multiplicative food/site effect on MTT (1.0 fasted, 2.378 fed)
+    fed_mtt <- 1 + cov_fed_mtt * FED                       # multiplicative food/site effect on MTT (1.0 fasted, 2.378 fed)
 
     # 2. Individual PK parameters. Total apparent CL is the sum of the
     #    CrCl-driven (glomerular) and weight-driven (extraglomerular)
@@ -294,8 +294,8 @@ Chigutsa_2012_ofloxacin <- function() {
     cl_typ        <- cl_renal_typ + cl_nonren_typ
     cl            <- cl_typ * exp(etalcl)
 
-    vc <- exp(lvc + etalvc) * (LBM / 46)^e_lbm_vc                 # allometric scaling, reference 46 kg lean body mass
-    vp <- exp(lvp)          * (WT / 70)^e_wt_vp                  # allometric scaling, reference 70 kg total body weight
+    vc <- exp(lvc + etalvc) * (LBM / 46)^cov_lbm_vc                 # allometric scaling, reference 46 kg lean body mass
+    vp <- exp(lvp)          * (WT / 70)^cov_wt_vp                  # allometric scaling, reference 70 kg total body weight
     q  <- exp(lq)           * (WT / 70)^allo_cl_q               # allometric scaling, reference 70 kg total body weight
 
     mtt    <- exp(lmtt + etalmtt) * fed_mtt

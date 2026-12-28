@@ -57,9 +57,9 @@ was fitted to 492 patients (Table 5).
 | `lemax` | log(79.7) cells/uL | Table 5 'Emax' |
 | `hill` | 0.2, fixed | Table 5 'gamma' |
 | `lt50max` | log(235) days, BSV fixed 0 | Table 5 'T50' |
-| `e_cd4_abs_emax` | 0.0055 per cell/uL, centred on 98 | Table 5 'EmaxCD40' |
-| `e_region_tanzania_emax` | 0.495 | Table 5 'EmaxSITE' |
-| `e_cd4_abs_hill` | -0.0025 per cell/uL, centred on 98 | Table 5 'gammaCD40' |
+| `cov_cd4_abs_emax` | 0.0055 per cell/uL, centred on 98 | Table 5 'EmaxCD40' |
+| `cov_region_tanzania_emax` | 0.495 | Table 5 'EmaxSITE' |
+| `cov_cd4_abs_hill` | -0.0025 per cell/uL, centred on 98 | Table 5 'gammaCD40' |
 | `etalemax` | log(1 + 0.57^2) = 0.28135 | Table 5 'Emax' BSV 57% |
 | `etahill` | log(1 + 0.93^2) = 0.62322 | Table 5 'gamma' BSV 93% |
 | `addSd` | 74.3 cells/uL | Table 5 'ADD' |
@@ -110,9 +110,9 @@ against the equation evaluated by hand from the `ini()` values.
 ```{r closed-form}
 th <- mod$theta
 hand <- function(t, cd4, tz) {
-  emax <- exp(th[["lemax"]]) * (1 + th[["e_cd4_abs_emax"]] * (cd4 - 98)) *
-    (1 + th[["e_region_tanzania_emax"]] * tz)
-  hill <- th[["hill"]] * (1 + th[["e_cd4_abs_hill"]] * (cd4 - 98))
+  emax <- exp(th[["lemax"]]) * (1 + th[["cov_cd4_abs_emax"]] * (cd4 - 98)) *
+    (1 + th[["cov_region_tanzania_emax"]] * tz)
+  hill <- th[["hill"]] * (1 + th[["cov_cd4_abs_hill"]] * (cd4 - 98))
   exp(th[["le0"]]) + emax * t^hill / (exp(th[["lt50max"]])^hill + t^hill)
 }
 chk <- typ |>

@@ -81,8 +81,8 @@ Chen_2017_tacrolimus <- function() {
 
     # Covariate effects on CL/F (Chen 2017 Eq. 3, power-of-ratio form referenced
     # to the cohort medians from Table 1).
-    e_bun_cl <- 1.42  ; label("Power exponent of (BUN / 4.2) on CL/F (unitless)")  # Chen 2017 Table 2 final-model BUN_CL = 1.42 (RSE 16%)
-    e_hct_cl <- 4.31  ; label("Power exponent of (HCT / 38.4) on CL/F (unitless)") # Chen 2017 Table 2 final-model HCT_CL = 4.31 (RSE 19%)
+    cov_bun_cl <- 1.42  ; label("Power exponent of (BUN / 4.2) on CL/F (unitless)")  # Chen 2017 Table 2 final-model BUN_CL = 1.42 (RSE 16%)
+    cov_hct_cl <- 4.31  ; label("Power exponent of (HCT / 38.4) on CL/F (unitless)") # Chen 2017 Table 2 final-model HCT_CL = 4.31 (RSE 19%)
 
     # Inter-individual variability -- Chen 2017 Methods state IIV was modelled
     # exponentially (log-normal eta). Final-model values reported in Table 2 as
@@ -106,7 +106,7 @@ Chen_2017_tacrolimus <- function() {
     #                       * (BUN_i / BUN_median)^theta_BUN * exp(eta_i)
     # V/F retains no covariate effects in the final model (Table 3 backward
     # elimination removed PRO_V).
-    cl   <- exp(lcl + etalcl) * (HCT / 38.4) ^ e_hct_cl * (BUN / 4.2) ^ e_bun_cl
+    cl   <- exp(lcl + etalcl) * (HCT / 38.4) ^ cov_hct_cl * (BUN / 4.2) ^ cov_bun_cl
     vc   <- exp(lvc + etalvc)
     ka   <- exp(lka)
     tlag <- exp(ltlag)

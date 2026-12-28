@@ -67,7 +67,7 @@ Every parameter value and equation is traced inline in
 | `lka` (`ka`) | `log(2.15)` (2.15 1/h, RSE 20.8%) | Table III, p. 701 |
 | `lcl` (`CL/F` at `CRCL = 80 mL/min`) | `log(79.0)` (79.0 L/h, RSE 6.8%) | Table III, p. 701; Abstract, p. 696 |
 | `lvc` (`V/F`) | `log(648)` (648 L, RSE 13.8%) | Table III, p. 701; Abstract, p. 696 |
-| `e_crcl_cl` (`POW`) | `0.822` (RSE 21.4%) | Table III, p. 701; Table II Model 3, p. 700 |
+| `cov_crcl_cl` (`POW`) | `0.822` (RSE 21.4%) | Table III, p. 701; Table II Model 3, p. 700 |
 | `lrbase_fpg` (`FPG0`) | `log(241)` (241 mg/dL, RSE 4.6%) | Table III, p. 701 |
 | `lkout` (`kout`) | `fixed(log(0.8))` (0.8 1/h, literature value) | Table III footnote b, p. 701; Methods, p. 698 (citing Bergman 1979) |
 | `lic50` (`IC50`) | `log(4230)` (4230 ng/mL, RSE 31.0%) | Table III, p. 701 (Abstract: 4.23 mg/L) |

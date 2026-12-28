@@ -111,7 +111,7 @@ Laffont_2015_risperidone <- function() {
         "(White 18.9% and Others 2.2%). Table 2 estimates separate slow",
         "absorption rates ka2 for Blacks (0.0513 1/h) and Others (0.0258 1/h),",
         "encoded here as reference lka_slow = log(0.0258) plus log-ratio",
-        "e_race_black_ka_slow = log(0.0513 / 0.0258)."
+        "cov_race_black_ka_slow = log(0.0513 / 0.0258)."
       ),
       source_name = "Race (Blacks vs Others)"
     )
@@ -194,9 +194,9 @@ Laffont_2015_risperidone <- function() {
   ini({
     # ---------------- Structural PK parameters (Table 2, p. 97) -------------
     lka_fast <- log(0.0151); label("Fast SC absorption rate constant ka1 at median BMI 29.2 kg/m^2 (1/h)") # Table 2: ka1 (theta1) = 0.0151 1/h (RSE 11%)
-    e_bmi_ka_fast <- 0.0803; label("Exponential BMI attenuation slope theta2 on ka1 (m^2/kg)") # Table 2: BMI on ka1 (theta2) = 0.0803 (RSE 18%); ka1tv = theta1 * exp(-theta2 * (BMI - 29.2))
+    cov_bmi_ka_fast <- 0.0803; label("Exponential BMI attenuation slope theta2 on ka1 (m^2/kg)") # Table 2: BMI on ka1 (theta2) = 0.0803 (RSE 18%); ka1tv = theta1 * exp(-theta2 * (BMI - 29.2))
     lka_slow <- log(0.0258); label("Slow SC transit-entry absorption rate constant ka2 in non-Black subjects (1/h)") # Table 2: ka2, Others = 0.0258 1/h (RSE 16%)
-    e_race_black_ka_slow <- log(0.0513 / 0.0258); label("Log-ratio effect of Black race on slow SC absorption rate ka2 (unitless)") # Table 2: ka2, Blacks = 0.0513 1/h (RSE 11%) vs ka2, Others = 0.0258 1/h (RSE 16%)
+    cov_race_black_ka_slow <- log(0.0513 / 0.0258); label("Log-ratio effect of Black race on slow SC absorption rate ka2 (unitless)") # Table 2: ka2, Blacks = 0.0513 1/h (RSE 11%) vs ka2, Others = 0.0258 1/h (RSE 16%)
     lktr <- log(0.0283); label("Transit rate constant ktr through the 5-compartment ATRIGEL chain (1/h)") # Table 2: ktr = 0.0283 1/h (RSE 7.1%)
 
     # Table 2 footnote: apparent volume of distribution is V*SF for risperidone
@@ -243,8 +243,8 @@ Laffont_2015_risperidone <- function() {
 
   model({
     # 1. Individual PK and PD parameters (Table 2 and p. 96)
-    ka_fast <- exp(lka_fast - e_bmi_ka_fast * (BMI - 29.2) + etalka_fast)
-    ka_slow <- exp(lka_slow + e_race_black_ka_slow * RACE_BLACK + etalka_slow)
+    ka_fast <- exp(lka_fast - cov_bmi_ka_fast * (BMI - 29.2) + etalka_fast)
+    ka_slow <- exp(lka_slow + cov_race_black_ka_slow * RACE_BLACK + etalka_slow)
     ktr <- exp(lktr + etalktr)
     vc_9oh <- exp(lvc_9oh + etalvc_9oh)
     vc <- exp(lvc + etalvc_9oh)

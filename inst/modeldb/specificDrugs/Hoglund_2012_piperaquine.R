@@ -151,11 +151,11 @@ Hoglund_2012_piperaquine <- function() {
 
     # Allometric exponents fixed by the source paper (strong biological prior;
     # exponents are written into the model rather than estimated).
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric WT exponent on all apparent clearance parameters; CL/F, Q1/F, Q2/F (unitless)")
     # Hoglund 2012 Methods page 4: clearance power = 0.75 (fixed)
 
-    e_wt_vc <- fixed(1.00)
+    cov_wt_vc <- fixed(1.00)
     label("Allometric WT exponent on all apparent volume parameters; Vc/F, Vp1/F, Vp2/F (unitless)")
     # Hoglund 2012 Methods page 4: volume power = 1 (fixed)
 
@@ -201,12 +201,12 @@ Hoglund_2012_piperaquine <- function() {
     # approximate median; the paper does not state the reference, see WT
     # covariate notes). The Q1 and Q2 parameters take the clearance exponent
     # (0.75); the peripheral volumes take the volume exponent (1.0).
-    cl  <- exp(lcl  + etalcl) * (WT / 56)^e_wt_cl
-    vc  <- exp(lvc)           * (WT / 56)^e_wt_vc
-    q   <- exp(lq)            * (WT / 56)^e_wt_cl
-    vp  <- exp(lvp)           * (WT / 56)^e_wt_vc
-    q2  <- exp(lq2)           * (WT / 56)^e_wt_cl
-    vp2 <- exp(lvp2)          * (WT / 56)^e_wt_vc
+    cl  <- exp(lcl  + etalcl) * (WT / 56)^cov_wt_cl
+    vc  <- exp(lvc)           * (WT / 56)^cov_wt_vc
+    q   <- exp(lq)            * (WT / 56)^cov_wt_cl
+    vp  <- exp(lvp)           * (WT / 56)^cov_wt_vc
+    q2  <- exp(lq2)           * (WT / 56)^cov_wt_cl
+    vp2 <- exp(lvp2)          * (WT / 56)^cov_wt_vc
 
     # Mean transit time and chain rate constant. The Hoglund 2012 final
     # absorption model uses 3 transit compartments with ka = ktr (Hoglund

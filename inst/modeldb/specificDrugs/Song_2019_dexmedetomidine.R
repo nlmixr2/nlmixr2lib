@@ -142,9 +142,9 @@ Song_2019_dexmedetomidine <- function() {
     # Allometric exponents. Methods 2.5 states they were held at the
     # theory-based values (0.75 for flows, 1 for volumes) citing refs 23-24,
     # and Table 2 reports no uncertainty for them, so both are fixed.
-    e_wt_cl_q <- fixed(0.75)
+    cov_wt_cl_q <- fixed(0.75)
     label("Allometric exponent of body weight on CL and Q (unitless)") # Methods 2.5; Table 2 footnote c
-    e_wt_vc_vp <- fixed(1)
+    cov_wt_vc_vp <- fixed(1)
     label("Allometric exponent of body weight on V1 and V2 (unitless)") # Methods 2.5; Table 2 footnote c
 
     # Inter-individual variability. Methods 2.5 specifies an exponential
@@ -169,10 +169,10 @@ Song_2019_dexmedetomidine <- function() {
   model({
     # Individual parameters: fixed allometric power model on body weight,
     # standardised to 70 kg (Song 2019 Table 2 footnote c).
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    q <- exp(lq + etalq) * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    q <- exp(lq + etalq) * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp
 
     # Micro-constants
     kel <- cl / vc

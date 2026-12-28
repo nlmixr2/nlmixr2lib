@@ -18,7 +18,7 @@ Delattre_2010_amikacin <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source column CLCR. Computed by the Cockcroft-Gault equation in raw mL/min (NOT BSA-normalized to mL/min/1.73 m^2). Stored under the canonical CRCL column per inst/references/covariate-columns.md (CRCL accepts raw mL/min when the source paper does not apply BSA normalization, with the per-model description recording the assay form). Reference value 55.5 mL/min (population median, Delattre 2010 Table 1). The effect is applied to CL as a divisive normalization (CRCL / 55.5) inside an additive linear covariate term: TVCL = exp(lcl) + e_crcl_cl * (CRCL / 55.5).",
+      notes = "Source column CLCR. Computed by the Cockcroft-Gault equation in raw mL/min (NOT BSA-normalized to mL/min/1.73 m^2). Stored under the canonical CRCL column per inst/references/covariate-columns.md (CRCL accepts raw mL/min when the source paper does not apply BSA normalization, with the per-model description recording the assay form). Reference value 55.5 mL/min (population median, Delattre 2010 Table 1). The effect is applied to CL as a divisive normalization (CRCL / 55.5) inside an additive linear covariate term: TVCL = exp(lcl) + cov_crcl_cl * (CRCL / 55.5).",
       source_name = "CLCR"
     )
   )
@@ -56,7 +56,7 @@ Delattre_2010_amikacin <- function() {
     # centering yields physically absurd CL values across the observed CRCL
     # range whereas divisive normalization reconciles with the
     # structural-model CL of 2.21 L/h at typical patient (0.77 + 1.42 = 2.19 L/h).
-    e_crcl_cl <- 1.42; label("Renal CL slope per (CRCL / 55.5) (L/h)") # Delattre 2010 Table 2: theta_CL-CLCR = 1.42 (slope of additive linear CL ~ CRCL covariate term)
+    cov_crcl_cl <- 1.42; label("Renal CL slope per (CRCL / 55.5) (L/h)") # Delattre 2010 Table 2: theta_CL-CLCR = 1.42 (slope of additive linear CL ~ CRCL covariate term)
 
     # Inter-individual variability (Delattre 2010 Table 2 final-model CV%);
     # omega^2 = log(CV^2 + 1) for log-normal etas.
@@ -73,7 +73,7 @@ Delattre_2010_amikacin <- function() {
     # Individual PK parameters. CL has an additive linear covariate term on CRCL
     # with divisive normalization (TVCL = intercept + slope * CRCL / 55.5), wrapped
     # in exp(etalcl) to give log-normal IIV.
-    cl <- (exp(lcl) + e_crcl_cl * (CRCL / 55.5)) * exp(etalcl)
+    cl <- (exp(lcl) + cov_crcl_cl * (CRCL / 55.5)) * exp(etalcl)
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp + etalvp)
     q  <- exp(lq  + etalq)

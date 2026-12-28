@@ -87,7 +87,7 @@ FDA_2008_argatroban <- function() {
         "proposed label text describes it as elevated bilirubin 'secondary to",
         "cardiac complications or hepatic impairment' (p. 2). Four pediatric",
         "patients were coded 1. Enters pediatric clearance as",
-        "(1 + e_hepimp_cl * HEPIMP); the review applies it only in pediatric",
+        "(1 + cov_hepimp_cl * HEPIMP); the review applies it only in pediatric",
         "patients, so the model gates it by (1 - DIS_HEALTHY). No bilirubin",
         "threshold is printed."
       ),
@@ -142,7 +142,7 @@ FDA_2008_argatroban <- function() {
     label("Clearance in healthy adults at 20 kg (L/h)") # Table 1 CL Adults 6.29 L/hr/20kg (RSE 3.7%)
     lcl_patient <- log(3.13)
     label("Clearance in pediatric patients at 20 kg, normal bilirubin (L/h)") # Table 1 CL Pediatrics 3.13 L/hr/20kg (RSE 15.6%)
-    e_hepimp_cl <- -0.77
+    cov_hepimp_cl <- -0.77
     label("Fractional change in pediatric clearance with elevated bilirubin (unitless)") # Table 1 'Bilirubin Factor' -0.77 (RSE 9.8%); p. 9 CL_Ped equation
     lvc <- log(2.92)
     label("Central volume of distribution at 20 kg (L)") # Table 1 V 2.92 L/20kg (RSE 9.6%)
@@ -179,7 +179,7 @@ FDA_2008_argatroban <- function() {
 
     # Bilirubin factor applies to pediatric patients only (p. 9 CL_Ped equation)
     lcltv <- lcl_hv * DIS_HEALTHY + lcl_patient * (1 - DIS_HEALTHY)
-    bilfactor <- 1 + e_hepimp_cl * HEPIMP * (1 - DIS_HEALTHY)
+    bilfactor <- 1 + cov_hepimp_cl * HEPIMP * (1 - DIS_HEALTHY)
 
     cl <- exp(lcltv + etalcl) * wtratio * bilfactor
     vc <- exp(lvc + etalvc) * wtratio

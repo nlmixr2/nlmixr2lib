@@ -130,28 +130,28 @@ Wang_2024_sugemalimab <- function() {
     # Continuous covariate effects on CL and Vc - power form on log-transformed
     # covariates, equivalent to (cov / ref)^exponent in linear space (Wang 2024
     # Table 3 footnote final-model equations).
-    e_wt_cl     <-  0.585;  label("Power exponent of body weight on baseline CL (unitless)")        # Wang 2024 Table 3: theta8 = 0.585
-    e_wt_vc     <-  0.471;  label("Power exponent of body weight on Vc (unitless)")                 # Wang 2024 Table 3: theta9 = 0.471
-    e_alb_cl    <- -0.836;  label("Power exponent of albumin on baseline CL (unitless)")            # Wang 2024 Table 3: theta10 = -0.836
-    e_alb_vc    <- -0.364;  label("Power exponent of albumin on Vc (unitless)")                     # Wang 2024 Table 3: theta11 = -0.364
-    e_tumsz_cl  <-  0.0421; label("Power exponent of baseline tumour burden on baseline CL (unitless)") # Wang 2024 Table 3: theta23 = 0.0421
+    cov_wt_cl     <-  0.585;  label("Power exponent of body weight on baseline CL (unitless)")        # Wang 2024 Table 3: theta8 = 0.585
+    cov_wt_vc     <-  0.471;  label("Power exponent of body weight on Vc (unitless)")                 # Wang 2024 Table 3: theta9 = 0.471
+    cov_alb_cl    <- -0.836;  label("Power exponent of albumin on baseline CL (unitless)")            # Wang 2024 Table 3: theta10 = -0.836
+    cov_alb_vc    <- -0.364;  label("Power exponent of albumin on Vc (unitless)")                     # Wang 2024 Table 3: theta11 = -0.364
+    cov_tumsz_cl  <-  0.0421; label("Power exponent of baseline tumour burden on baseline CL (unitless)") # Wang 2024 Table 3: theta23 = 0.0421
 
     # Categorical covariate effects on CL (exponential form: exp(theta * indicator)).
     # Wang 2024 Table 3 reports the back-transformed multiplicative factor exp(theta_k);
     # the natural-log of that factor is the additive coefficient on log(CL).
-    e_sexf_cl   <- log(0.865); label("Exponential coefficient of female sex on baseline CL; log(exp(theta12)) (unitless)") # Wang 2024 Table 3: exp(theta12) = 0.865
-    e_ada_cl    <- log(1.11);  label("Exponential coefficient of ADA-positive on baseline CL; log(exp(theta14)) (unitless)") # Wang 2024 Table 3: exp(theta14) = 1.11
-    e_lymph_cl  <- log(0.877); label("Exponential coefficient of lymphoma tumour type (TTYPE1) on baseline CL; log(exp(theta15)) (unitless)") # Wang 2024 Table 3: exp(theta15) = 0.877
-    e_oth_cl    <- log(0.885); label("Exponential coefficient of 'other' tumour type (TTYPE3) on baseline CL; log(exp(theta16)) (unitless)") # Wang 2024 Table 3: exp(theta16) = 0.885
-    e_gc_cl     <- log(1.13);  label("Exponential coefficient of GCGEJ tumour type (TTYPE4) on baseline CL; log(exp(theta17)) (unitless)") # Wang 2024 Table 3: exp(theta17) = 1.13
-    e_escc_cl   <- log(0.99);  label("Exponential coefficient of ESCC tumour type (TTYPE5) on baseline CL; log(exp(theta18)) (unitless)") # Wang 2024 Table 3: exp(theta18) = 0.99
+    cov_sexf_cl   <- log(0.865); label("Exponential coefficient of female sex on baseline CL; log(exp(theta12)) (unitless)") # Wang 2024 Table 3: exp(theta12) = 0.865
+    cov_ada_cl    <- log(1.11);  label("Exponential coefficient of ADA-positive on baseline CL; log(exp(theta14)) (unitless)") # Wang 2024 Table 3: exp(theta14) = 1.11
+    cov_lymph_cl  <- log(0.877); label("Exponential coefficient of lymphoma tumour type (TTYPE1) on baseline CL; log(exp(theta15)) (unitless)") # Wang 2024 Table 3: exp(theta15) = 0.877
+    cov_oth_cl    <- log(0.885); label("Exponential coefficient of 'other' tumour type (TTYPE3) on baseline CL; log(exp(theta16)) (unitless)") # Wang 2024 Table 3: exp(theta16) = 0.885
+    cov_gc_cl     <- log(1.13);  label("Exponential coefficient of GCGEJ tumour type (TTYPE4) on baseline CL; log(exp(theta17)) (unitless)") # Wang 2024 Table 3: exp(theta17) = 1.13
+    cov_escc_cl   <- log(0.99);  label("Exponential coefficient of ESCC tumour type (TTYPE5) on baseline CL; log(exp(theta18)) (unitless)") # Wang 2024 Table 3: exp(theta18) = 0.99
 
     # Categorical covariate effects on Vc (exponential form).
-    e_sexf_vc   <- log(0.866); label("Exponential coefficient of female sex on Vc; log(exp(theta13)) (unitless)") # Wang 2024 Table 3: exp(theta13) = 0.866
-    e_lymph_vc  <- log(0.879); label("Exponential coefficient of lymphoma tumour type (TTYPE1) on Vc; log(exp(theta19)) (unitless)") # Wang 2024 Table 3: exp(theta19) = 0.879
-    e_oth_vc    <- log(0.926); label("Exponential coefficient of 'other' tumour type (TTYPE3) on Vc; log(exp(theta20)) (unitless)") # Wang 2024 Table 3: exp(theta20) = 0.926
-    e_gc_vc     <- log(1.14);  label("Exponential coefficient of GCGEJ tumour type (TTYPE4) on Vc; log(exp(theta21)) (unitless)") # Wang 2024 Table 3: exp(theta21) = 1.14
-    e_escc_vc   <- log(1.08);  label("Exponential coefficient of ESCC tumour type (TTYPE5) on Vc; log(exp(theta22)) (unitless)") # Wang 2024 Table 3: exp(theta22) = 1.08
+    cov_sexf_vc   <- log(0.866); label("Exponential coefficient of female sex on Vc; log(exp(theta13)) (unitless)") # Wang 2024 Table 3: exp(theta13) = 0.866
+    cov_lymph_vc  <- log(0.879); label("Exponential coefficient of lymphoma tumour type (TTYPE1) on Vc; log(exp(theta19)) (unitless)") # Wang 2024 Table 3: exp(theta19) = 0.879
+    cov_oth_vc    <- log(0.926); label("Exponential coefficient of 'other' tumour type (TTYPE3) on Vc; log(exp(theta20)) (unitless)") # Wang 2024 Table 3: exp(theta20) = 0.926
+    cov_gc_vc     <- log(1.14);  label("Exponential coefficient of GCGEJ tumour type (TTYPE4) on Vc; log(exp(theta21)) (unitless)") # Wang 2024 Table 3: exp(theta21) = 1.14
+    cov_escc_vc   <- log(1.08);  label("Exponential coefficient of ESCC tumour type (TTYPE5) on Vc; log(exp(theta22)) (unitless)") # Wang 2024 Table 3: exp(theta22) = 1.08
 
     # ---- Inter-individual variability (Wang 2024 Table 3) ----
     # CL and Vc form a 2x2 log-normal block; Vp and T50 are independent
@@ -212,24 +212,24 @@ Wang_2024_sugemalimab <- function() {
     # exp(theta_k * indicator_k). Reference covariates: WT 61 kg, ALB 41.5 g/L,
     # TUMSZ 47 mm, SEXF 0, ADA_POS 0, all TUMTP_* indicators 0 (NSCLC).
     cl0 <- exp(lcl + etalcl) *
-      (WT    / 61)^e_wt_cl *
-      (ALB   / 41.5)^e_alb_cl *
-      (TUMSZ / 47)^e_tumsz_cl *
-      exp(e_sexf_cl  * SEXF) *
-      exp(e_ada_cl   * ADA_POS) *
-      exp(e_lymph_cl * TUMTP_LYMPH) *
-      exp(e_oth_cl   * TUMTP_OTHER) *
-      exp(e_gc_cl    * TUMTP_GASTRIC) *
-      exp(e_escc_cl  * TUMTP_ESCC)
+      (WT    / 61)^cov_wt_cl *
+      (ALB   / 41.5)^cov_alb_cl *
+      (TUMSZ / 47)^cov_tumsz_cl *
+      exp(cov_sexf_cl  * SEXF) *
+      exp(cov_ada_cl   * ADA_POS) *
+      exp(cov_lymph_cl * TUMTP_LYMPH) *
+      exp(cov_oth_cl   * TUMTP_OTHER) *
+      exp(cov_gc_cl    * TUMTP_GASTRIC) *
+      exp(cov_escc_cl  * TUMTP_ESCC)
 
     vc <- exp(lvc + etalvc) *
-      (WT  / 61)^e_wt_vc *
-      (ALB / 41.5)^e_alb_vc *
-      exp(e_sexf_vc  * SEXF) *
-      exp(e_lymph_vc * TUMTP_LYMPH) *
-      exp(e_oth_vc   * TUMTP_OTHER) *
-      exp(e_gc_vc    * TUMTP_GASTRIC) *
-      exp(e_escc_vc  * TUMTP_ESCC)
+      (WT  / 61)^cov_wt_vc *
+      (ALB / 41.5)^cov_alb_vc *
+      exp(cov_sexf_vc  * SEXF) *
+      exp(cov_lymph_vc * TUMTP_LYMPH) *
+      exp(cov_oth_vc   * TUMTP_OTHER) *
+      exp(cov_gc_vc    * TUMTP_GASTRIC) *
+      exp(cov_escc_vc  * TUMTP_ESCC)
 
     q  <- exp(lq)              # Q has no IIV in Wang 2024
     vp <- exp(lvp + etalvp)

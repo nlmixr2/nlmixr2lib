@@ -62,8 +62,8 @@ Oostenbrink_2024_atlg <- function() {
     lkm <- log(0.261); label("Michaelis-Menten constant for saturable elimination; AU/mL equivalent, Table 1 printed AU/L (mg/L)") # Table 1 'Km, AU/L' = 0.261 (RSE 18%); Supplement p. 34 THETA(7) = 0.261
 
     # Allometric body-weight exponents referenced to median weight 30.3 kg
-    e_wt_cl <- 0.788; label("Allometric body-weight power exponent on linear clearance (unitless)") # Table 1 'Theta 10' = 0.788 (RSE 13%); Supplement p. 34 THETA(10) = 0.788
-    e_wt_vc <- 0.583; label("Allometric body-weight power exponent on central volume (unitless)") # Table 1 'Theta 11' = 0.583 (RSE 16%); Supplement p. 34 THETA(11) = 0.583
+    cov_wt_cl <- 0.788; label("Allometric body-weight power exponent on linear clearance (unitless)") # Table 1 'Theta 10' = 0.788 (RSE 13%); Supplement p. 34 THETA(10) = 0.788
+    cov_wt_vc <- 0.583; label("Allometric body-weight power exponent on central volume (unitless)") # Table 1 'Theta 11' = 0.583 (RSE 16%); Supplement p. 34 THETA(11) = 0.583
 
     # Inter-individual variability from Table 1 final CV% via omega^2 = log(1 + CV^2).
     # CL-V1 covariance uses the $OMEGA BLOCK(2) structure (Supplement p. 34) with the
@@ -84,8 +84,8 @@ Oostenbrink_2024_atlg <- function() {
   model({
     wt_ratio <- WT / 30.3
 
-    cl <- exp(lcl + etalcl) * wt_ratio^e_wt_cl
-    vc <- exp(lvc + etalvc) * wt_ratio^e_wt_vc
+    cl <- exp(lcl + etalcl) * wt_ratio^cov_wt_cl
+    vc <- exp(lvc + etalvc) * wt_ratio^cov_wt_vc
     k21 <- exp(lk21)
     vmax_peripheral1 <- exp(lvmax_peripheral1)
     km_peripheral1 <- exp(lkm_peripheral1 + etalkm_peripheral1)

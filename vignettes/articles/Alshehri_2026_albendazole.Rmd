@@ -76,8 +76,8 @@ infection status were screened; only sex was retained.
 | `lvp_ricobendazole` (Vp_ALB-OX/F) | 108.5 L | Table 3 |
 | `lcl_ricobendazole` (CL_ALB-OX/F, female) | 61.2 L/h | Table 3; Results sex equation |
 | `lq_ricobendazole` (Q_ALB-OX) | 20.3 L/h | Table 3 |
-| `e_male_cl_ricobendazole` | 0.44 | Table 3; Results sex equation |
-| `e_male_vc_ricobendazole` | 0.44 | Table 3; Results sex equation |
+| `cov_male_cl_ricobendazole` | 0.44 | Table 3; Results sex equation |
+| `cov_male_vc_ricobendazole` | 0.44 | Table 3; Results sex equation |
 | IIV variances (omega^2) | 0.54, 0.05, 0.56, 1.2, 0.13, 0.96, 0.68, 0.4, 0.3, 0.4 | Table 3 random effects |
 | V_ALB-OX/F - CL_ALB-OX/F correlation | 0.88 | Table 3 |
 | `propSd` (ALB) | 0.57 | Table 3 |
@@ -148,7 +148,7 @@ man). The female-to-male AUC ratio must then be exactly `exp(0.44)`.
 theta <- ui$theta
 th <- list(
   clF = exp(theta[["lcl_ricobendazole"]]),
-  clM = exp(theta[["lcl_ricobendazole"]] + theta[["e_male_cl_ricobendazole"]])
+  clM = exp(theta[["lcl_ricobendazole"]] + theta[["cov_male_cl_ricobendazole"]])
 )
 aucExpected <- c(Female = 400 / th$clF * 1000, Male = 400 / th$clM * 1000)
 aucSim <- setNames(typSummary$auc_ox, typSummary$sex)

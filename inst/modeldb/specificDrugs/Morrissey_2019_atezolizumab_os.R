@@ -170,28 +170,28 @@ Morrissey_2019_atezolizumab_os <- function() {
     lt_median <- 2.946
     label("Intercept: log median OS with every covariate term at zero (day)") # Table S2 'Intercept' 2.946 (SE 0.3142)
 
-    e_tumtpbladder_tmed <- -0.1661
+    cov_tumtpbladder_tmed <- -0.1661
     label("Effect of UC versus NSCLC tumor type on log median OS (unitless)") # Table S2 'mUC tumor type' -0.1661 (SE 0.06302, P = 0.008378)
 
-    e_logkg_tmed <- -0.6185
+    cov_logkg_tmed <- -0.6185
     label("Effect of the natural log of the tumor growth rate constant KG on log median OS (1/week)") # Table S2 'Log(KG, week-1)' -0.6185 (SE 0.03816)
 
-    e_ecogge1_tmed <- -0.3406
+    cov_ecogge1_tmed <- -0.3406
     label("Effect of ECOG performance status > 0 on log median OS (unitless)") # Table S2 'ECOG PS > 0' -0.3406 (SE 0.06253)
 
-    e_alb_tmed <- 0.02767
+    cov_alb_tmed <- 0.02767
     label("Effect of baseline albumin on log median OS (1/(g/L))") # Table S2 'Albumin (g/L)' 0.02767 (SE 0.006164)
 
-    e_tumsld_tmed <- -0.002817
+    cov_tumsld_tmed <- -0.002817
     label("Effect of baseline tumor burden on log median OS (1/mm)") # Table S2 'Tumor burden (mm)' -0.002817 (SE 0.0006747)
 
-    e_ldh_tmed <- -0.0005352
+    cov_ldh_tmed <- -0.0005352
     label("Effect of baseline lactate dehydrogenase on log median OS (1/(U/L))") # Table S2 'Lactate dehydrogenase (IU)' -0.0005352 (SE 0.0001895)
 
-    e_pdl1ic23_tmed <- 0.2535
+    cov_pdl1ic23_tmed <- 0.2535
     label("Effect of PD-L1 IC2/3 versus IC0/1 on log median OS (unitless)") # Table S2 'IC2/3 (vs IC0/1)' 0.2535 (SE 0.08514)
 
-    e_alp_tmed <- -0.001383
+    cov_alp_tmed <- -0.001383
     label("Effect of baseline alkaline phosphatase on log median OS (1/(U/L))") # Table S2 'Alkaline phosphatase (IU)' -0.001383 (SE 0.0003242)
 
     sd_log_time <- exp(-0.3191)
@@ -200,14 +200,14 @@ Morrissey_2019_atezolizumab_os <- function() {
   model({
     # Log-normal AFT location: exp(mu_logt) is the median survival time.
     mu_logt <- lt_median +
-      e_tumtpbladder_tmed * TUMTP_BLADDER +
-      e_logkg_tmed * log(KG) +
-      e_ecogge1_tmed * ECOG_GE1 +
-      e_alb_tmed * ALB +
-      e_tumsld_tmed * TUM_SLD +
-      e_ldh_tmed * LDH +
-      e_pdl1ic23_tmed * PDL1_IC23 +
-      e_alp_tmed * ALP
+      cov_tumtpbladder_tmed * TUMTP_BLADDER +
+      cov_logkg_tmed * log(KG) +
+      cov_ecogge1_tmed * ECOG_GE1 +
+      cov_alb_tmed * ALB +
+      cov_tumsld_tmed * TUM_SLD +
+      cov_ldh_tmed * LDH +
+      cov_pdl1ic23_tmed * PDL1_IC23 +
+      cov_alp_tmed * ALP
 
     # Median survival time, days.
     tmed <- exp(mu_logt)

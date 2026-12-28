@@ -86,13 +86,13 @@ collects them here.
 |---|---|---|
 | `lcl` (CL) | 0.0553 L/h (Table 2 heads the row "L/day"; see Errata) | Table 2 |
 | `lvc` (Vc at 80.8 kg) | 5.08 L | Table 2 |
-| `e_wt_vc` | 0.509 | Table 2 and footnote b |
+| `cov_wt_vc` | 0.509 | Table 2 and footnote b |
 | `lq` (Q) | 0.137 L/h (Table 2 heads the row "L/day"; see Errata) | Table 2 |
 | `lvp` (Vp) | 4.01 L | Table 2 |
 | `lvmax` (Vmax) | 4.77 nmol/h | Table 2 |
 | `lkm` (KM) | 1.26 nM | Table 2 |
 | `lrtot_ada` (Rtot,ADA at titer 81) | 1.35 nM | Table 2 |
-| `e_ada_titer_rtot_ada` | 0.412 | Table 2 (footnote c prints 4.12; see Errata) |
+| `cov_ada_titer_rtot_ada` | 0.412 | Table 2 (footnote c prints 4.12; see Errata) |
 | `lkon_ada` | 3.6 1/(nM*h), fixed | Table 2, from Chen 2016 |
 | `lkoff_ada_max` / `lkoff_ada_min` | 3600 / 0.036 1/h, fixed | Table 2, from Chen 2016 |
 | `kdecay_ada` (kdec) | 0.0275 | Table 2 |
@@ -105,7 +105,7 @@ collects them here.
 | `koff,ADA` titer function | n/a | Table 2 footnote d; Figure S6 |
 | ADA binding ODEs (kon / koff / kel,ADA, Rfree = Rtot - complex) | n/a | Figure 1 and the popPK `$DES` block |
 | `lrbase` (MP0 at 3.6 g/dL albumin) | 17.4 g/L | Table 3 |
-| `e_alb_rbase` | -2.74 | Table 3 and footnote a |
+| `cov_alb_rbase` | -2.74 | Table 3 and footnote a |
 | `lp` (kg) | 0.0303 1/week | Table 3 |
 | `llambda` (kr) | 0.0568 1/week | Table 3 |
 | `lkkill_max` | 0.816 1/week | Table 3 |

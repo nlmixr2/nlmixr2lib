@@ -77,20 +77,20 @@ Every `ini()` value carries an in-file comment in
 | `lka` (Kfm) | `fixed(log(0.77117))` 1/h | Code S2 `$THETA` 5 FIX (PK fixed from the PK fit); Table 3 0.771 |
 | `lcl` (CL/Fm) | `fixed(log(1.74283))` L/h | Code S2 `$THETA` 3 = 1742.83 mL/h FIX; Table 3 1.74 L/h |
 | `lvc` (V/Fm, men) | `fixed(log(57.0135))` L | Code S2 `$THETA` 4 = 57013.5 mL FIX; Table 3 57.0 L |
-| `e_sexf_vc` | `fixed(-0.248189)` | Code S2 `$THETA` 6 FIX; Table 3 theta gender (female) -0.248 |
+| `cov_sexf_vc` | `fixed(-0.248189)` | Code S2 `$THETA` 6 FIX; Table 3 theta gender (female) -0.248 |
 | `le0` (BASE) | `log(4.61)` mg/dL | Table 3 theta BaselineSUA |
 | `lemax` (Emax) | `fixed(log(1))` mg/dL | Table 3 Emax 1; Code S2 `$THETA` 7 FIX |
 | `lec50` (C50) | `log(2590)` ng/mL | Table 3 |
-| `e_abcg2_het_e0` | 0.354 | Table 3 theta genotype (CA) |
-| `e_abcg2_hom_e0` | 0.244 | Table 3 theta genotype (AA) |
-| `e_creat_e0` | 0.488 per mg/dL | Table 3 theta SCR |
+| `cov_abcg2_het_e0` | 0.354 | Table 3 theta genotype (CA) |
+| `cov_abcg2_hom_e0` | 0.244 | Table 3 theta genotype (AA) |
+| `cov_creat_e0` | 0.488 per mg/dL | Table 3 theta SCR |
 | `etalka`, `etalcl`, `etalvc` | `fixed(0.304355)`, `fixed(0.0556119)`, `fixed(0.034849)` | Code S2 `$OMEGA` FIX; Table 3 BSV 55.2%, 23.6%, 18.7% (CV = sqrt(omega)) |
 | `etale0` | 0.017689 | Table 3 BSV baseline SUA 13.3%, squared |
 | `addSd` | `fixed(0.01)` ng/mL | Code S2 `$THETA` 1 FIX; Table 3 footnote |
 | `propSd` | `fixed(0.253467)` | Code S2 `$THETA` 2 FIX; Table 3 25.4% |
 | `propSd_sUA` | 0.0767 | Table 3 7.67% (additive part fixed to 0 mg/dL, footnote) |
 | `d/dt(depot)`, `d/dt(central)` | n/a | Code S2 `$DES` |
-| `vc = V x (1 + e_sexf_vc x SEXF)` | n/a | Table 3 V/Fm equation; Code S2 `VGENDER` |
+| `vc = V x (1 + cov_sexf_vc x SEXF)` | n/a | Table 3 V/Fm equation; Code S2 `VGENDER` |
 | `e0 = BASE x (1 + theta_genotype) x (1 + theta_SCR x (CREAT - 0.78))` | n/a | Table 3 BaselineSUA equation; Code S2 `BASECOV` |
 | `sUA = e0 - emax x Cc / (ec50 + Cc)` | n/a | Code S2 `$ERROR` `E = BASE - (EMAX*CP)/(C50+CP)` |
 | `Cc ~ add + prop`, `sUA ~ prop` | n/a | Code S2 `$ERROR` `W = SQRT(WA**2+(WP*IPRED)**2)`, `$SIGMA 1 FIX` |

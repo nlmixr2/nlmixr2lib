@@ -101,7 +101,7 @@ estimates), Table 4 FFM-allometric row (disease factors), the Methods
 | `logitfm_norflox(_cf)` | Table 3, Norfloxacin formation fraction | 0.174 (HV), 0.201 (CF) |
 | `logitfm_noxpeflox(_cf)` | Table 3, Pefloxacin N-oxide formation fraction | 0.178 (HV), 0.244 (CF) |
 | `fcyf_clr` / `fcyf_clnr` / `fcyf_vss` | Table 4, FFM allometric row | 1.53 / 0.861 / 0.916 |
-| `e_ffm_cl`, `e_ffm_vc`, `e_ffm_vp`, `ffm_std` | Methods, eqs. 9-10 | 0.75, 1.0, 1.0, 53 kg |
+| `cov_ffm_cl`, `cov_ffm_vc`, `cov_ffm_vp`, `ffm_std` | Methods, eqs. 9-10 | 0.75, 1.0, 1.0, 53 kg |
 | all `eta*` | Table 3 BSV columns, squared | see below |
 | `addSd`, `propSd` | Table 3 footnote | 0.00984 mg/L, 15.1% |
 | `addSd_Aurine*` | Methods, residual error model | 1% of the 400 mg dose = 4 mg |

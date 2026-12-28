@@ -69,8 +69,8 @@ vanMoort_2021_factorviii <- function() {
 
     # Estimated allometric exponents (Table 2 'Covariate relations'); the
     # footnote equations apply the CL exponent to Q and the V1 exponent to V2.
-    e_ibw_cl <- 1.65; label("Exponent of (IBW/73.1) on CL and Q (unitless)")  # Table 2 final model: CL allometric exponent = 1.65 (RSE 21%)
-    e_ibw_vc <- 1.34; label("Exponent of (IBW/73.1) on V1 and V2 (unitless)") # Table 2 final model: V1 allometric exponent = 1.34 (RSE 19%)
+    cov_ibw_cl <- 1.65; label("Exponent of (IBW/73.1) on CL and Q (unitless)")  # Table 2 final model: CL allometric exponent = 1.65 (RSE 21%)
+    cov_ibw_vc <- 1.34; label("Exponent of (IBW/73.1) on V1 and V2 (unitless)") # Table 2 final model: V1 allometric exponent = 1.34 (RSE 19%)
 
     # B-domain-deleted product correction: fixed in the source model
     # (Supplementary Table S2 model 13) but its value is unreported.
@@ -93,10 +93,10 @@ vanMoort_2021_factorviii <- function() {
     #   V2 = 821 * (IBW/IBWmed)^1.34
     # IBWmed = 73.1 kg (Table 1).
     ibws <- IBW / 73.1
-    cl <- exp(lcl + etalcl) * ibws^e_ibw_cl
-    vc <- exp(lvc + etalvc) * ibws^e_ibw_vc
-    q <- exp(lq) * ibws^e_ibw_cl
-    vp <- exp(lvp) * ibws^e_ibw_vc
+    cl <- exp(lcl + etalcl) * ibws^cov_ibw_cl
+    vc <- exp(lvc + etalvc) * ibws^cov_ibw_vc
+    q <- exp(lq) * ibws^cov_ibw_cl
+    vp <- exp(lvp) * ibws^cov_ibw_vc
 
     kel <- cl / vc
     k12 <- q / vc

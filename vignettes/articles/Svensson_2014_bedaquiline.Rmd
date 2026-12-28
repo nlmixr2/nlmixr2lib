@@ -71,10 +71,10 @@ collects them in one place for review.
 | `lvc_m2` (VM2/F/fm)  | log(882) | Table 2 "VM2/F/fm = 882 L" (RSE 4.9%) |
 | `lq_m2` (Q1M2/F/fm)  | log(105) | Table 2 "Q1M2/F/fm = 105 L/h" (RSE 8.6%) |
 | `lvp_m2` (VP1M2/F/fm)| log(3349) | Table 2 "VP1M2/F/fm = 3349 L" (RSE 3.8%) |
-| `e_wt_cl_q`          | fixed(0.75) | Methods "Allometric scaling was applied to CL and V using body weight and fixed coefficients of 0.75 and 1, respectively." |
-| `e_wt_vc_vp`         | fixed(1)    | same Methods sentence |
-| `e_rif_cl`           | 4.78  | Table 2 "Factor change BDQ/M2 CL with RIF = 4.78" (RSE 9.1%) |
-| `e_rpt_cl`           | 3.96  | Table 2 "Factor change BDQ/M2 CL with RPT = 3.96" (RSE 5.0%) |
+| `cov_wt_cl_q`          | fixed(0.75) | Methods "Allometric scaling was applied to CL and V using body weight and fixed coefficients of 0.75 and 1, respectively." |
+| `cov_wt_vc_vp`         | fixed(1)    | same Methods sentence |
+| `cov_rif_cl`           | 4.78  | Table 2 "Factor change BDQ/M2 CL with RIF = 4.78" (RSE 9.1%) |
+| `cov_rpt_cl`           | 3.96  | Table 2 "Factor change BDQ/M2 CL with RPT = 3.96" (RSE 5.0%) |
 | Block IIV CL, CL_M2  | var 0.07652, 0.09232; cor 0.538 | Table 2 BSV CL = 28.2% CV, BSV CLM2 = 31.1% CV, corr 53.8% |
 | `etalvc` (BSV V)     | 0.16821 | Table 2 BSV V = 42.8% CV (RSE 14.6%) |
 | `etalq` (BSV Q1)     | 0.04356 | Table 2 BSV Q1 = 21.1% CV (RSE 13.2%) |

@@ -67,13 +67,13 @@ The table below collects all model parameters and equations for audit.
 | `lvc` (`V/F`) | `log(64.3)` (64.3 L; 4.70% RSE; 95% CI 58.4-70.2) | Rolan 2025 Table 2 |
 | `lka` (`ka`) | `log(1.74)` (1.74 1/h; 92.5% RSE; 95% CI -1.42 to 4.90) | Rolan 2025 Table 2 |
 | `ltlag` (`ALAG`) | `log(0.900)` (0.900 h; 38.1% RSE; 95% CI 0.228-1.57) | Rolan 2025 Table 2 |
-| `e_wt_vc` (`WT on V/F`) | `fixed(1.00)` (no RSE/CI reported) | Rolan 2025 Table 2 |
+| `cov_wt_vc` (`WT on V/F`) | `fixed(1.00)` (no RSE/CI reported) | Rolan 2025 Table 2 |
 | `etalcl` | `0.224745` (`log(0.502^2 + 1)`; 50.2% CV; shrinkage 3.77%) | Rolan 2025 Table 2 |
 | `etalvc` | `0.103369` (`log(0.330^2 + 1)`; 33.0% CV; shrinkage 12.8%) | Rolan 2025 Table 2 |
 | `etalka` | `0.235250` (`log(0.515^2 + 1)`; 51.5% CV; shrinkage 32.1%) | Rolan 2025 Table 2 |
 | `etaltlag` | `0.453978` (`log(0.758^2 + 1)`; 75.8% CV; shrinkage 22.2%) | Rolan 2025 Table 2 |
 | `propSd` | `fixed(0)` (residual error not published) | Rolan 2025 (unreported) |
-| `vc = exp(lvc + etalvc) * (WT / 70)^e_wt_vc` | Linear body-weight scaling on `V/F` | Rolan 2025 Methods & Table 2 (70 kg reference assumed) |
+| `vc = exp(lvc + etalvc) * (WT / 70)^cov_wt_vc` | Linear body-weight scaling on `V/F` | Rolan 2025 Methods & Table 2 (70 kg reference assumed) |
 | `d/dt(depot) = -ka * depot`; `alag(depot) = tlag` | One-compartment oral absorption with lag time | Rolan 2025 Methods & Table 2 |
 | `d/dt(central) = ka * depot - kel * central` | Linear elimination (`kel = cl / vc`) | Rolan 2025 Methods & Table 2 footnote |
 | `Cc = central / vc * 1000` | Dose in mg, volume in L -> plasma concentration in ng/mL | Rolan 2025 Table 1, Table 2, Figure 2, Supplement Bioanalysis |

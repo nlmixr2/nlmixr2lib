@@ -79,7 +79,7 @@ Dubbelboer_2025_amoxicillin_cat <- function() {
         "Dubbelboer 2025 reports the covariate effect for MALES relative to a",
         "FEMALE reference (Table 2: kapo = 0.6 1/h; Kapo_covariate sex 'male'",
         "= -1.7, RSE 22.3%). The coefficient is applied as",
-        "exp(e_sexf_ka_oral * (1 - SEXF)) so the verbatim values (0.6 1/h for",
+        "exp(cov_sexf_ka_oral * (1 - SEXF)) so the verbatim values (0.6 1/h for",
         "females, 0.6 * exp(-1.7) = 0.110 1/h for males) are preserved without",
         "a sign flip, following Bajaj_2017_nivolumab.R and",
         "Wada_2023_sparsentan.R. Four female and two male neutered cats were",
@@ -172,7 +172,7 @@ Dubbelboer_2025_amoxicillin_cat <- function() {
     label("Oral absorption lag time Tlagpo (h)") # Table 2 Tlagpo = 0.25 h (RSE 3.9%)
     lka_oral <- log(0.6)
     label("Oral absorption rate constant in female cats kapo (1/h)") # Table 2 kapo = 0.6 1/h (RSE 20.5%), female reference
-    e_sexf_ka_oral <- -1.7
+    cov_sexf_ka_oral <- -1.7
     label("Log-scale effect of male sex on oral absorption rate constant, female reference (unitless)") # Table 2 Kapo_covariate sex 'male' = -1.7 (RSE 22.3%)
     logitfdepot_oral <- log(0.33 / (1 - 0.33))
     label("Logit of oral bioavailability Foral (fraction)") # Table 2 Foral = 33% (RSE 8.2%); Methods: F assumed logitnormally distributed
@@ -218,7 +218,7 @@ Dubbelboer_2025_amoxicillin_cat <- function() {
     # 2. Individual oral and subcutaneous absorption parameters
     # Male sex (SEXF == 0) lowers oral ka by exp(-1.7) relative to females.
     tlag_oral <- exp(ltlag_oral + etaltlag_oral)
-    ka_oral <- exp(lka_oral + e_sexf_ka_oral * (1 - SEXF) + etalka_oral)
+    ka_oral <- exp(lka_oral + cov_sexf_ka_oral * (1 - SEXF) + etalka_oral)
     fdepot_oral <- expit(logitfdepot_oral + etalogitfdepot_oral)
 
     tlag_sc <- exp(ltlag_sc + etaltlag_sc)

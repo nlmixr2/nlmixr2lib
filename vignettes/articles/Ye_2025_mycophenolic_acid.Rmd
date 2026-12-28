@@ -73,7 +73,7 @@ below collects them in one place for review.
 | `lcl` (CL/F)   | 15.23 L/h | Ye 2025 Table 3, `theta_CL/F` (RSE 1.85%) |
 | `lq` (Q/F)     | 37.65 L/h | Ye 2025 Table 3, `theta_CL2/F` (RSE 3.32%) |
 | `ltlag` (Tlag) | 0.40 h | Ye 2025 Table 3, `Tlag` (RSE 3.29%) |
-| `e_wt_vp`      | 2.05 | Ye 2025 Table 3, `theta_v2,weight` (RSE 11.99%); functional form from online supplemental table 5 |
+| `cov_wt_vp`      | 2.05 | Ye 2025 Table 3, `theta_v2,weight` (RSE 11.99%); functional form from online supplemental table 5 |
 | `etalvc`       | 1.02 | Ye 2025 Table 3, `omega^2 V/F` (RSE 14.89%) |
 | `etalvp`       | 1.24 | Ye 2025 Table 3, `omega^2 V2/F` (RSE 13.80%) |
 | `etalq`        | 0.20 | Ye 2025 Table 3, `omega^2 CL2/F` (RSE 17.51%) |
@@ -99,7 +99,7 @@ DOSE    <- 369.9                 # mg per dose = 739.81 mg/day / 2 (Ye 2025 Tabl
 
 c(CL_F = CL_F, Vc_F = exp(theta[["lvc"]]), Vp_F = exp(theta[["lvp"]]),
   Q_F = exp(theta[["lq"]]), ka = exp(theta[["lka"]]), Tlag = exp(theta[["ltlag"]]),
-  e_wt_vp = theta[["e_wt_vp"]])
+  cov_wt_vp = theta[["cov_wt_vp"]])
 ```
 
 # Structural checks
@@ -280,7 +280,7 @@ probe_summary <- probe |>
     .groups = "drop"
   ) |>
   dplyr::mutate(
-    vp_expected = exp(theta[["lvp"]]) * (WT / WT_REF)^theta[["e_wt_vp"]],
+    vp_expected = exp(theta[["lvp"]]) * (WT / WT_REF)^theta[["cov_wt_vp"]],
     auc_ratio   = auc_ss / (DOSE / CL_F)
   )
 

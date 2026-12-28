@@ -62,11 +62,11 @@ collects them.
 | `lka` (ka) | log(0.68) 1/h | Table 3 |
 | `lcl` (CL/F) | log(12.9) L/h | Table 3 |
 | `lvc` (V/F) | log(152) L | Table 3 |
-| `e_aag_cl` | -0.61 per g/L, exponential | Table 3; equation form Methods 2.6 and ESM Online Resource 2 |
-| `e_aag_vc` | -0.68 per g/L, exponential | Table 3; ESM Online Resource 2 |
-| `e_sexf_cl` | -0.21, exponential | Table 3; ESM Online Resource 2 |
-| `e_cyp3a5_cl` | -0.16, categorical on nonexpressers | Table 3; ESM Online Resource 2; Results 3.3 ('19% higher in expressors') |
-| `e_snp_slco3a1_rs8027174_vc` | 0.81, categorical | Table 3; ESM Online Resource 2; Results 3.3 ('increased by 81%') |
+| `cov_aag_cl` | -0.61 per g/L, exponential | Table 3; equation form Methods 2.6 and ESM Online Resource 2 |
+| `cov_aag_vc` | -0.68 per g/L, exponential | Table 3; ESM Online Resource 2 |
+| `cov_sexf_cl` | -0.21, exponential | Table 3; ESM Online Resource 2 |
+| `cov_cyp3a5_cl` | -0.16, categorical on nonexpressers | Table 3; ESM Online Resource 2; Results 3.3 ('19% higher in expressors') |
+| `cov_snp_slco3a1_rs8027174_vc` | 0.81, categorical | Table 3; ESM Online Resource 2; Results 3.3 ('increased by 81%') |
 | `etalka` | 0.60^2 = 0.36 | Table 3, 'omega ka (SD)' |
 | `etalcl` | 0.22^2 = 0.0484 | Table 3, 'omega CL (SD)' |
 | `etalvc` | 0.33^2 = 0.1089 | Table 3, 'omega V (SD)' |
@@ -93,11 +93,11 @@ ui <- rxode2::rxode(readModelDb("Stillemans_2021_darunavir"))
 th <- ui$theta
 typical <- tibble::tribble(
   ~Effect, ~Model, ~Paper,
-  "CL/F expresser / nonexpresser", 1 / (1 + th[["e_cyp3a5_cl"]]), 1.19,
-  "CL/F female / male", exp(th[["e_sexf_cl"]]), exp(-0.21),
-  "V/F SLCO3A1 T carrier / G/G", 1 + th[["e_snp_slco3a1_rs8027174_vc"]], 1.81,
-  "CL/F at AAG + 1 g/L / at centre", exp(th[["e_aag_cl"]]), exp(-0.61),
-  "V/F at AAG + 1 g/L / at centre", exp(th[["e_aag_vc"]]), exp(-0.68)
+  "CL/F expresser / nonexpresser", 1 / (1 + th[["cov_cyp3a5_cl"]]), 1.19,
+  "CL/F female / male", exp(th[["cov_sexf_cl"]]), exp(-0.21),
+  "V/F SLCO3A1 T carrier / G/G", 1 + th[["cov_snp_slco3a1_rs8027174_vc"]], 1.81,
+  "CL/F at AAG + 1 g/L / at centre", exp(th[["cov_aag_cl"]]), exp(-0.61),
+  "V/F at AAG + 1 g/L / at centre", exp(th[["cov_aag_vc"]]), exp(-0.68)
 )
 knitr::kable(typical, digits = 3, caption = "Typical-value covariate ratios.")
 # 'CL being 19% higher in expressors' is the paper's rounding of 1/0.84.

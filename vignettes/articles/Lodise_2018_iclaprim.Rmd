@@ -60,11 +60,11 @@ them in one place for review.
 | `lvc` (V1 intercept at WT=0, L) | `log(48.2)` | Lodise 2018 Table 1: theta1 = 48.2 (SE 4.22; 95% CI 39.76-56.64) |
 | `lvp` (V2, L) | `log(36.8)` | Lodise 2018 Table 1: theta3 = 36.8 (SE 2.62; 95% CI 31.56-42.04) |
 | `lq` (Q intercept at non-severe, L/h) | `log(1.85)` | Lodise 2018 Table 1: theta4 = 1.85 (SE 0.851; 95% CI 0.148-3.552) |
-| `e_age_cl` (additive slope on CL, L/h per year) | `-0.210` | Lodise 2018 Table 1: theta5 = -0.210 (SE 0.031; 95% CI -0.272 to -0.148) |
-| `e_wt_vc` (additive slope on V1, L per kg) | `0.353` | Lodise 2018 Table 1: theta6 = 0.353 (SE 0.046; 95% CI 0.261-0.445) |
-| `e_sex_cl` (additive male shift on CL, L/h; applied as `(1 - SEXF)`) | `2.78` | Lodise 2018 Table 1: theta7 = 2.78 (SE 1.06; 95% CI 0.66-4.90) |
-| `e_occ_cl` (additive day-4 shift on CL, L/h) | `3.97` | Lodise 2018 Table 1: theta9 = 3.97 (SE 0.694; 95% CI 2.58-5.36) |
-| `e_infect_csssi_sev_q` (additive severe-cSSSI shift on Q, L/h) | `13.5` | Lodise 2018 Table 1: theta8 = 13.5 (SE 2.29; 95% CI 8.92-18.08) |
+| `cov_age_cl` (additive slope on CL, L/h per year) | `-0.210` | Lodise 2018 Table 1: theta5 = -0.210 (SE 0.031; 95% CI -0.272 to -0.148) |
+| `cov_wt_vc` (additive slope on V1, L per kg) | `0.353` | Lodise 2018 Table 1: theta6 = 0.353 (SE 0.046; 95% CI 0.261-0.445) |
+| `cov_sex_cl` (additive male shift on CL, L/h; applied as `(1 - SEXF)`) | `2.78` | Lodise 2018 Table 1: theta7 = 2.78 (SE 1.06; 95% CI 0.66-4.90) |
+| `cov_occ_cl` (additive day-4 shift on CL, L/h) | `3.97` | Lodise 2018 Table 1: theta9 = 3.97 (SE 0.694; 95% CI 2.58-5.36) |
+| `cov_infect_csssi_sev_q` (additive severe-cSSSI shift on Q, L/h) | `13.5` | Lodise 2018 Table 1: theta8 = 13.5 (SE 2.29; 95% CI 8.92-18.08) |
 | `etalcl` (omega_CL, log-normal variance) | `0.15538` (41% CV) | Lodise 2018 Table 1: CV% 41 on CL (95% CI 38-44); omega^2 = log(1 + CV^2) |
 | `etalvc` (omega_V1, log-normal variance) | `0.23119` (51% CV) | Lodise 2018 Table 1: CV% 51 on V1 (95% CI 45-56); omega^2 = log(1 + CV^2) |
 | `etalvp` (omega_V2, log-normal variance) | `0.55366` (86% CV) | Lodise 2018 Table 1: CV% 86 on V2 (95% CI 65-104); omega^2 = log(1 + CV^2) |
@@ -368,13 +368,13 @@ synthetic cohort.
   multiplicative-power form (`CL = theta_ref * (AGE / AGE_ref)^theta_age * ...`)
   used by most popPK papers. The model file reproduces the additive form
   verbatim so the source-paper equations match line-for-line; this means
-  reading `cl_typ <- exp(lcl) + e_age_cl * AGE + ...` inside `model()` rather
+  reading `cl_typ <- exp(lcl) + cov_age_cl * AGE + ...` inside `model()` rather
   than the `exp(lcl + etalcl) * (1 + ...)` pattern seen elsewhere in
   nlmixr2lib (`Chung_2013_vancomycin.R` shows the multiplicative-deviation
   form; this file follows a different convention dictated by the source).
-  The covariate-effect parameter names (`e_age_cl`, `e_wt_vc`, `e_sex_cl`,
-  `e_occ_cl`, `e_infect_csssi_sev_q`) follow the canonical
-  `e_<cov>_<param>` rule with units L/h-per-year, L-per-kg, etc. (additive
+  The covariate-effect parameter names (`cov_age_cl`, `cov_wt_vc`, `cov_sex_cl`,
+  `cov_occ_cl`, `cov_infect_csssi_sev_q`) follow the canonical
+  `cov_<cov>_<param>` rule with units L/h-per-year, L-per-kg, etc. (additive
   slopes), not unitless multiplicative coefficients.
 
 - **Sex coded as SEXF (canonical) but Lodise uses a male indicator.** The
@@ -382,7 +382,7 @@ synthetic cohort.
   reference category (CL intercept theta2 = 36.1 is the female value).
   The packaged model stores sex under the canonical SEXF (1 = female,
   0 = male) and recovers the literal source-paper coefficient by computing
-  `sex_male <- 1 - SEXF` and applying `e_sex_cl * sex_male` inside model().
+  `sex_male <- 1 - SEXF` and applying `cov_sex_cl * sex_male` inside model().
   This is the Bajaj_2017_nivolumab convention (see covariate-columns.md
   SEXF entry, Bajaj 2017 example).
 

@@ -194,11 +194,11 @@ Groenendaal_2007_morphine_brain_rat <- function() {
     # unaffected. See vignette Errata.
     # ------------------------------------------------------------------
     lcl     <- log(20.0);  label("Blood clearance CL at the reference body weight (mL/min)")                        # Table 2, Cl Intercept = 20.0 mL/min (CV 5.6%)
-    e_wt_cl <- 5.35;       label("Linear body-weight slope factor on CL; applied as CL * (1 + e_wt_cl * (WT - 0.300)) (1/kg)") # Table 2, Cl Slope factor = 5.35 (CV 25.2%); paper equation 7
+    cov_wt_cl <- 5.35;       label("Linear body-weight slope factor on CL; applied as CL * (1 + cov_wt_cl * (WT - 0.300)) (1/kg)") # Table 2, Cl Slope factor = 5.35 (CV 25.2%); paper equation 7
     lvc     <- log(68.1);  label("Central blood volume of distribution V1 (mL)")                                    # Table 2: V1 = 68.1 mL (CV 16.7%)
     lq      <- log(15.5);  label("Inter-compartmental clearance central <-> peripheral1, Q2 (mL/min)")              # Table 2: Q2 = 15.5 mL/min (CV 11.3%)
     lvp     <- log(739);   label("Peripheral 1 volume of distribution V2 at the reference body weight (mL)")        # Table 2, V2 Intercept = 739 mL (CV 7.6%)
-    e_wt_vp <- 8.50;       label("Linear body-weight slope factor on V2; applied as V2 * (1 + e_wt_vp * (WT - 0.300)) (1/kg)") # Table 2, V2 Slope factor = 8.50 (CV 17.1%); paper equation 7
+    cov_wt_vp <- 8.50;       label("Linear body-weight slope factor on V2; applied as V2 * (1 + cov_wt_vp * (WT - 0.300)) (1/kg)") # Table 2, V2 Slope factor = 8.50 (CV 17.1%); paper equation 7
     lq2     <- log(17.8);  label("Inter-compartmental clearance central <-> peripheral2, Q3 (mL/min)")              # Table 2: Q3 = 17.8 mL/min (CV 18.4%)
     lvp2    <- log(133);   label("Peripheral 2 volume of distribution V3 (mL)")                                     # Table 2: V3 = 133 mL (CV 15.9%)
 
@@ -225,8 +225,8 @@ Groenendaal_2007_morphine_brain_rat <- function() {
     # 0.0113 elacridar). The canonical multiplicative-exponential form
     # below is numerically identical: CONMED_ELACRIDAR = 0 gives 0.0195
     # and CONMED_ELACRIDAR = 1 gives 0.0195 * (0.0113/0.0195) = 0.0113.
-    # Same encoding as Xie_2000_m3g_rat.R's e_conmed_probenecid_cluin.
-    e_conmed_elacridar_kefflux_bbb <- log(0.0113 / 0.0195); label("Exponential effect of CONMED_ELACRIDAR on keff; log(0.0113/0.0195) = -0.5455; the 42% reduction reported in the abstract (unitless)") # Table 3: keff, +GF120918 = 0.0113 /min (CV 25.4%) vs vehicle reference 0.0195 /min
+    # Same encoding as Xie_2000_m3g_rat.R's cov_conmed_probenecid_cluin.
+    cov_conmed_elacridar_kefflux_bbb <- log(0.0113 / 0.0195); label("Exponential effect of CONMED_ELACRIDAR on keff; log(0.0113/0.0195) = -0.5455; the 42% reduction reported in the abstract (unitless)") # Table 3: keff, +GF120918 = 0.0113 /min (CV 25.4%) vs vehicle reference 0.0195 /min
 
     # ------------------------------------------------------------------
     # Inter-animal variability. Paper equations 3-4 give the log-normal
@@ -274,10 +274,10 @@ Groenendaal_2007_morphine_brain_rat <- function() {
     # covariate factor multiplies the exponentiated typical value rather
     # than entering the exponent. The reference weight 0.300 kg stands in
     # for the paper's unprinted `median BW` (vignette Errata).
-    cl  <- exp(lcl + etalcl) * (1 + e_wt_cl * (WT - 0.300))
+    cl  <- exp(lcl + etalcl) * (1 + cov_wt_cl * (WT - 0.300))
     vc  <- exp(lvc)
     q   <- exp(lq)
-    vp  <- exp(lvp + etalvp) * (1 + e_wt_vp * (WT - 0.300))
+    vp  <- exp(lvp + etalvp) * (1 + cov_wt_vp * (WT - 0.300))
     q2  <- exp(lq2)
     vp2 <- exp(lvp2)
 
@@ -289,7 +289,7 @@ Groenendaal_2007_morphine_brain_rat <- function() {
 
     # ---- Individual BBB transport parameters ----
     kdiff_bbb   <- exp(lkdiff_bbb + etalkdiff_bbb)
-    kefflux_bbb <- exp(lkefflux_bbb + e_conmed_elacridar_kefflux_bbb * CONMED_ELACRIDAR + etalkefflux_bbb)
+    kefflux_bbb <- exp(lkefflux_bbb + cov_conmed_elacridar_kefflux_bbb * CONMED_ELACRIDAR + etalkefflux_bbb)
     NstarMax    <- exp(lnstar_max)
     c50         <- exp(lc50)
 

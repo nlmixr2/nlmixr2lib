@@ -141,22 +141,22 @@ Vujkovic_2018_efavirenz <- function() {
     # the shifts below are exact log-ratios of published values against the
     # 516GG reference and reproduce all three numbers exactly:
     #   GG: exp(lcl)                    = 9.439 L/h per 70 kg
-    #   GT: exp(lcl + e_516gt_cl)       = 7.233 L/h per 70 kg
-    #   TT: exp(lcl + e_516tt_cl)       = 4.033 L/h per 70 kg
+    #   GT: exp(lcl + cov_516gt_cl)       = 7.233 L/h per 70 kg
+    #   TT: exp(lcl + cov_516tt_cl)       = 4.033 L/h per 70 kg
     # A single per-allele slope cannot reproduce these (the TT log-shift is
     # -0.8503, not twice the GT log-shift of -0.2662), so the count column
     # is decomposed into two mutually exclusive indicators in model(),
     # following the Schipani 2011 / Siccardi 2012 precedent.
     # =========================================================================
-    e_516gt_cl <- log(7.233 / 9.439)
+    cov_516gt_cl <- log(7.233 / 9.439)
     label("Log-ratio of CYP2B6 516GT heterozygote CL/F vs the 516GG wild-type reference (unitless)")
     # Vujkovic 2018 Results 'Population Pharmacokinetics' paragraph 1: 'slow (GT, 7.233 L/hr/70kg)'; log(7.233/9.439) = -0.2662
 
-    e_516tt_cl <- log(4.033 / 9.439)
+    cov_516tt_cl <- log(4.033 / 9.439)
     label("Log-ratio of CYP2B6 516TT homozygous-variant CL/F vs the 516GG wild-type reference (unitless)")
     # Vujkovic 2018 Results 'Population Pharmacokinetics' paragraph 1: 'very slow (TT, 4.033 L/hr/70kg)'; log(4.033/9.439) = -0.8503
 
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent on CL/F with body weight (unitless)")
     # Vujkovic 2018 Methods 'Population PK Model Development' paragraph 2: 'Weight was included in an allometric model and fixed at 0.75 CL/F and normalized to a reference weight of 70 kg.'
 
@@ -216,8 +216,8 @@ Vujkovic_2018_efavirenz <- function() {
     # Apparent oral clearance: 516GG typical CL/F shifted multiplicatively by
     # genotype, scaled allometrically to a 70 kg reference weight, with
     # exponential between-subject variability on the log scale.
-    cl <- exp(lcl + e_516gt_cl * is_516gt + e_516tt_cl * is_516tt + etalcl) *
-      (WT / 70)^e_wt_cl
+    cl <- exp(lcl + cov_516gt_cl * is_516gt + cov_516tt_cl * is_516tt + etalcl) *
+      (WT / 70)^cov_wt_cl
 
     # Apparent volume of distribution and absorption rate constant: inherited
     # constants, not weight-scaled and carrying no reported variability.

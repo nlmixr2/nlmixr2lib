@@ -84,12 +84,12 @@ mg/L, BLPHYVAS 66, BLHAQ 1.75, WT 72.8 kg).
 | `lKout`                                                 | `log(0.0264)` 1/day | Ma 2020 Table 3, Kout row |
 | `lPLB` (placebo/background DMARD equiv. concentration)  | `log(0.991)` mg/L   | Ma 2020 Table 3, PLB row |
 | `gamma` (Hill coefficient)                              | `fixed(1)`          | Ma 2020 Table 3, gamma row (fixed to 1) |
-| `e_crp_base`                                          | `0.0564`            | Ma 2020 Table 3, CRP on BASE |
-| `e_blphyvas_base`                                       | `0.105`             | Ma 2020 Table 3, BLPHYVAS on BASE |
-| `e_blhaq_base`                                          | `0.0779`            | Ma 2020 Table 3, BLHAQ on BASE |
-| `e_wt_base`                                             | `0.0522`            | Ma 2020 Table 3, Weight on BASE |
-| `e_crp_lemax`                                         | `0.333`             | Ma 2020 Table 3, CRP on Log(Emax) |
-| `e_pricort_kout` (Kout multiplier for PRICORT = 1)      | `1.26`              | Ma 2020 Table 3, PRICORT on Kout; 0.0264 * 1.26 = 0.0333 matches paper narrative |
+| `cov_crp_base`                                          | `0.0564`            | Ma 2020 Table 3, CRP on BASE |
+| `cov_blphyvas_base`                                       | `0.105`             | Ma 2020 Table 3, BLPHYVAS on BASE |
+| `cov_blhaq_base`                                          | `0.0779`            | Ma 2020 Table 3, BLHAQ on BASE |
+| `cov_wt_base`                                             | `0.0522`            | Ma 2020 Table 3, Weight on BASE |
+| `cov_crp_lemax`                                         | `0.333`             | Ma 2020 Table 3, CRP on Log(Emax) |
+| `cov_pricort_kout` (Kout multiplier for PRICORT = 1)      | `1.26`              | Ma 2020 Table 3, PRICORT on Kout; 0.0264 * 1.26 = 0.0333 matches paper narrative |
 | `var(etalvmax)`                                         | `log(0.324^2 + 1) = 0.0998` | Xu 2019 Table 3: Vm IIV 32.4% CV |
 | `var(etalcl)`                                           | `log(0.553^2 + 1) = 0.2668` | Xu 2019 Table 3: CLO/F IIV 55.3% CV |
 | `cov(etalvmax, etalcl)`                                 | `-0.566 * sqrt(0.0998 * 0.2668) = -0.0924` | Xu 2019 Table 3: Vm-CLO/F correlation -0.566 |

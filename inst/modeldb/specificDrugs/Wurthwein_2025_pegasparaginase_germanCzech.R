@@ -176,23 +176,23 @@ Wurthwein_2025_pegasparaginase_germanCzech <- function() {
     # Linear and centred on the model-building median 0.79 m^2, with a single
     # shared slope on CLinitial and Qtr (Table S13 rows 'FBSA on V' and
     # 'FBSA on CLinitial + Qtr'). Shared-exponent naming per
-    # parameter-names.md: e_<cov>_<param1>_<param2>.
-    e_bsa_vc   <- 1.57; label("Linear slope of BSA on V, centred on 0.79 m^2 (1/m^2)")                     # ESM Table S13 German/Czech (FBSA on V 1.57, RSE 1.6%; bootstrap 1.57, 95% CI 1.52-1.62)
-    e_bsa_cl_q <- 1.45; label("Linear slope of BSA on CLinitial and Qtr, centred on 0.79 m^2 (1/m^2)")     # ESM Table S13 German/Czech (FBSA on CLinitial + Qtr 1.45, RSE 1.6%; bootstrap 1.45, 95% CI 1.40-1.50)
+    # parameter-names.md: cov_<cov>_<param1>_<param2>.
+    cov_bsa_vc   <- 1.57; label("Linear slope of BSA on V, centred on 0.79 m^2 (1/m^2)")                     # ESM Table S13 German/Czech (FBSA on V 1.57, RSE 1.6%; bootstrap 1.57, 95% CI 1.52-1.62)
+    cov_bsa_cl_q <- 1.45; label("Linear slope of BSA on CLinitial and Qtr, centred on 0.79 m^2 (1/m^2)")     # ESM Table S13 German/Czech (FBSA on CLinitial + Qtr 1.45, RSE 1.6%; bootstrap 1.45, 95% CI 1.40-1.50)
 
     # ---- Treatment-phase fractional changes --------------------------------
     # Multiplicative (1 + F) factors relative to the FIRST induction dose
     # (protocol IA day 12), which is the reference and carries no parameter --
     # ESM Table S13 footnote (b), 'fractional change in V / CLinitial compared
     # to the 1st administration in induction'.
-    e_piad26_vc <- -0.15;  label("Fractional change in V at the second induction dose, protocol IA day 26 (unitless)")   # ESM Table S13 German/Czech (F(V PIAd26) -0.15, RSE 5.6%; bootstrap -0.150, 95% CI -0.169 to -0.134)
-    e_piid8_vc  <- -0.272; label("Fractional change in V at the re-induction dose, protocol II day 8 (unitless)")        # ESM Table S13 German/Czech (F(V PIId8) -0.272, RSE 3.1%; bootstrap -0.274, 95% CI -0.294 to -0.255)
-    e_piad26_cl <- -0.111; label("Fractional change in CLinitial at the second induction dose, protocol IA day 26 (unitless)")  # ESM Table S13 German/Czech (F(CLinitial PIAd26) -0.111, RSE 9.6%; bootstrap -0.111, 95% CI -0.131 to -0.089)
-    e_piid8_cl  <- -0.411; label("Fractional change in CLinitial at the re-induction dose, protocol II day 8 (unitless)")       # ESM Table S13 German/Czech (F(CLinitial PIId8) -0.411, RSE 2.4%; bootstrap -0.411, 95% CI -0.432 to -0.390)
+    cov_piad26_vc <- -0.15;  label("Fractional change in V at the second induction dose, protocol IA day 26 (unitless)")   # ESM Table S13 German/Czech (F(V PIAd26) -0.15, RSE 5.6%; bootstrap -0.150, 95% CI -0.169 to -0.134)
+    cov_piid8_vc  <- -0.272; label("Fractional change in V at the re-induction dose, protocol II day 8 (unitless)")        # ESM Table S13 German/Czech (F(V PIId8) -0.272, RSE 3.1%; bootstrap -0.274, 95% CI -0.294 to -0.255)
+    cov_piad26_cl <- -0.111; label("Fractional change in CLinitial at the second induction dose, protocol IA day 26 (unitless)")  # ESM Table S13 German/Czech (F(CLinitial PIAd26) -0.111, RSE 9.6%; bootstrap -0.111, 95% CI -0.131 to -0.089)
+    cov_piid8_cl  <- -0.411; label("Fractional change in CLinitial at the re-induction dose, protocol II day 8 (unitless)")       # ESM Table S13 German/Czech (F(CLinitial PIId8) -0.411, RSE 2.4%; bootstrap -0.411, 95% CI -0.432 to -0.390)
 
     # ---- Age and sex on initial clearance ----------------------------------
-    e_age_cl  <- 0.017;  label("Linear slope of age above 8 years on CLinitial (1/year)")  # ESM Table S13 German/Czech (F(Age > 8 years) 0.017, RSE 20.1%; bootstrap 0.017, 95% CI 0.011-0.024)
-    e_sexf_cl <- -0.073; label("Fractional change in CLinitial for females (unitless)")    # ESM Table S13 German/Czech (F(Sex) -0.073, RSE 16.5%; bootstrap -0.073, 95% CI -0.097 to -0.048)
+    cov_age_cl  <- 0.017;  label("Linear slope of age above 8 years on CLinitial (1/year)")  # ESM Table S13 German/Czech (F(Age > 8 years) 0.017, RSE 20.1%; bootstrap 0.017, 95% CI 0.011-0.024)
+    cov_sexf_cl <- -0.073; label("Fractional change in CLinitial for females (unitless)")    # ESM Table S13 German/Czech (F(Sex) -0.073, RSE 16.5%; bootstrap -0.073, 95% CI -0.097 to -0.048)
 
     # ---- Inter-individual variability --------------------------------------
     # Table S13 reports IIV on CLinitial as 24.2 percent. The variability is
@@ -244,18 +244,18 @@ Wurthwein_2025_pegasparaginase_germanCzech <- function() {
     # than THETA(1) itself, the factor is divided by its own value at
     # BSA = 1 m^2 (i.e. by 1 + slope * 0.21). At BSA = 1 both factors are
     # exactly 1, so the ini() values are the table values unaltered.
-    fbsa_vc <- (1 + e_bsa_vc   * (BSA - 0.79)) / (1 + e_bsa_vc   * 0.21)
-    fbsa_cl <- (1 + e_bsa_cl_q * (BSA - 0.79)) / (1 + e_bsa_cl_q * 0.21)
+    fbsa_vc <- (1 + cov_bsa_vc   * (BSA - 0.79)) / (1 + cov_bsa_vc   * 0.21)
+    fbsa_cl <- (1 + cov_bsa_cl_q * (BSA - 0.79)) / (1 + cov_bsa_cl_q * 0.21)
 
     # ---- Age, sex and treatment phase on initial clearance -----------------
     # Age is a hockey stick with the break point fixed at 8 years: the
     # sub-8-year branch has its slope fixed to 0 in the control stream, so the
     # factor is 1 there.
-    fage_cl <- 1 + e_age_cl * (AGE - 8) * (AGE > 8)
-    fsex_cl <- 1 + e_sexf_cl * SEXF
+    fage_cl <- 1 + cov_age_cl * (AGE - 8) * (AGE > 8)
+    fsex_cl <- 1 + cov_sexf_cl * SEXF
 
-    fphase_vc <- 1 + occ2 * e_piad26_vc + occ3 * e_piid8_vc
-    fphase_cl <- 1 + occ2 * e_piad26_cl + occ3 * e_piid8_cl
+    fphase_vc <- 1 + occ2 * cov_piad26_vc + occ3 * cov_piid8_vc
+    fphase_cl <- 1 + occ2 * cov_piad26_cl + occ3 * cov_piid8_cl
 
     # ---- Individual parameters ---------------------------------------------
     # V and CLinitial carry IOV; CLinitial additionally carries IIV. Qtr has

@@ -153,8 +153,8 @@ Smit_2019_piperaquine <- function() {
     lcfcap <- log(1.55); label("Capillary-to-venous plasma piperaquine concentration ratio (unitless)") # Table 1 'Capillary/venous ratio' Piperaquine median = 1.55 (p5-p95: 1.1-2.8)
 
     # Allometric exponents (Supplement 2 Text S2, Eqs. S12-S13; Table 1)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Table 1 and Eq. S12: (WT/60)^0.75
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vc/F (unitless)") # Table 1 and Eq. S13: (WT/60)^1
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Table 1 and Eq. S12: (WT/60)^0.75
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vc/F (unitless)") # Table 1 and Eq. S13: (WT/60)^1
 
     # Structural PD parameters: simultaneous direct-effect Emax model of
     # QTcF interval (Eq. 1; Hill coefficient = 1). Results ('Piperaquine PD')
@@ -194,8 +194,8 @@ Smit_2019_piperaquine <- function() {
     # 1. Individual PK parameters (Eqs. S12-S13; Q1/F, Vp1/F, Q2/F, Vp2/F
     # are weight-independent per Supplement 2 Text S2)
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 60)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 60)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 60)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 60)^cov_wt_vc
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)
     q2 <- exp(lq2 + etalq2)

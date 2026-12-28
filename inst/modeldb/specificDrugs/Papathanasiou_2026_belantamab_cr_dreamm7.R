@@ -5,7 +5,7 @@ Papathanasiou_2026_belantamab_cr_dreamm7 <- function() {
     "relapsed/refractory multiple myeloma treated with belantamab",
     "mafodotin, bortezomib and dexamethasone; fitted to the BVd arm of",
     "DREAMM-7 (n = 242, 2.5 mg/kg Q3W) (Papathanasiou 2026).",
-    "logit(prob_cr) = logite0 + e_igg_logit * IGG. No exposure measure",
+    "logit(prob_cr) = logite0 + cov_igg_logit * IGG. No exposure measure",
     "was retained. There is no PK layer: exposure, when present, is",
     "supplied as data (Cycle 1 post hoc exposures from the population",
     "PK model). No random effect; the Bernoulli likelihood has no",
@@ -65,7 +65,7 @@ Papathanasiou_2026_belantamab_cr_dreamm7 <- function() {
     # Supplementary Methods (2 ug/mL for Cavg, 3 g/L IgG, 25 x 10^9/L
     # platelets, 0.22 ng/mL cys-mcMMAF Cmax; 1 otherwise).
     logite0 <- 0.054; label("Logit of the probability with every covariate at zero (unitless)") # Supplementary Table 5 '>=CR' Intercept = 0.054 (RSE 413.1%)
-    e_igg_logit <- -0.036; label("Log-odds change per unit of baseline IgG (1/(g/L))") # Supplementary Table 5 'Baseline IgG' = -0.036 per g/L (RSE 28.0%); OR 0.896 per 3 g/L
+    cov_igg_logit <- -0.036; label("Log-odds change per unit of baseline IgG (1/(g/L))") # Supplementary Table 5 'Baseline IgG' = -0.036 per g/L (RSE 28.0%); OR 0.896 per 3 g/L
 
     # The source likelihood is Bernoulli with no residual error; this
     # placeholder only lets the nlmixr2 observation machinery accept the
@@ -74,7 +74,7 @@ Papathanasiou_2026_belantamab_cr_dreamm7 <- function() {
   })
   model({
     logit_p <- logite0 +
-      e_igg_logit * IGG
+      cov_igg_logit * IGG
     prob_cr <- expit(logit_p)
     prob_cr ~ add(addSd_prob_cr)
   })

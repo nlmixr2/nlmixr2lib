@@ -71,11 +71,11 @@ below collects them in one place for review.
 |----------------------|-------|-----------------|
 | `lcl` (CL) | 0.55 L/h | Table 2, "CL (L/h)" = 0.55 (%RSE 11.9); bootstrap median 0.55 (95% CI 0.42-0.68); restated in the Abstract |
 | `lvc` (V at FFM = 58.9 kg) | 8.13 L | Table 2, "V (L)" = 8.13 (%RSE 7.15); bootstrap median 8.27 (95% CI 7.07-10.8); restated in the Abstract |
-| `e_ffm_vc` | 1.24 | Table 2, "LBW effect on V" = 1.24 (%RSE 23.3); bootstrap median 1.24 (95% CI 0.08-1.91) |
+| `cov_ffm_vc` | 1.24 | Table 2, "LBW effect on V" = 1.24 (%RSE 23.3); bootstrap median 1.24 (95% CI 0.08-1.91) |
 | `etalcl` (BSV on CL) | 0.062998 = log(1 + 0.255^2) | Table 2, BSV "CL (%)" = 25.5 (%RSE 34.3) |
 | `etalvc` (BSV on V) | 0.0054758 = log(1 + 0.0741^2) | Table 2, BSV "V (%)" = 7.41 (%RSE 101) |
 | `addSd` | 1.20 mg/L | Table 2, Residual error "Additive (mg/L)" = 1.20 (%RSE 10.0) |
-| `vc <- exp(lvc + etalvc) * (FFM / 58.9)^e_ffm_vc` | n/a | Displayed equation in Results, "Covariate screening and model development": `V = Vpop * (LBW / 58.9)^1.24`. The 58.9 kg divisor is the cohort median lean body weight (Table 1), per the Methods statement that continuous covariates were centred on their medians |
+| `vc <- exp(lvc + etalvc) * (FFM / 58.9)^cov_ffm_vc` | n/a | Displayed equation in Results, "Covariate screening and model development": `V = Vpop * (LBW / 58.9)^1.24`. The 58.9 kg divisor is the cohort median lean body weight (Table 1), per the Methods statement that continuous covariates were centred on their medians |
 | `cl <- exp(lcl + etalcl)` | n/a | Methods, "Structural model development": BSV "described using an exponential model" `theta_j = theta_p * exp(eta_j)`. No covariate retained on clearance (serum albumin was tested and rejected) |
 | `d/dt(central) <- -kel * central` | n/a | Results, "Population pharmacokinetic model building": "best described by a one-compartment model with first-order elimination"; a two-compartment model did not reduce BICc |
 | `Cc ~ add(addSd)` | n/a | Results: "Residual unexplained variability was described by an additive error model" |

@@ -80,11 +80,11 @@ Moes_2014_cyclosporine <- function() {
 
     # Covariate effects: Table 4 Final model; functional forms from the
     # control stream $PK block (supplementary model 1).
-    e_wt_cl <- 0.3; label("Power exponent of body weight / 76 kg on CL (unitless)") # Table 4 'BW on CL/F' = 0.3 (RSE 32.7%); $PK (BW/76)**THETA(7)
-    e_wt_vc <- 0.61; label("Power exponent of body weight / 76 kg on Vc (unitless)") # Table 4 'BW on Vc/F' = 0.61 (RSE 36%); $PK (BW/76)**THETA(8)
-    e_snp_cyp3a4_rs35599367_cl <- -0.15; label("Fractional change in CL for CYP3A4*22 carriers (fraction)") # Table 4 'CYP3A4*22 on CL/F' = -0.15 (RSE 21%); $PK TVCL*(1+COV1), COV1 = THETA(14) if CYP3A4 > 1
-    e_pred_dose_high_fdepot <- -0.12; label("Fractional change in bioavailability at prednisolone >= 20 mg/day (fraction)") # Table 4 'DDPR >= 20 mg' under F = -0.12 (RSE 17.3%); $PK TVF1 = THETA(6)*(1+THETA(9)*HPR)
-    e_pred_dose_high_ka <- -0.45; label("Fractional change in ka at prednisolone >= 20 mg/day (fraction)") # Table 4 'DDPR >= 20 mg' under Ka = -0.45 (RSE 11%); $PK TVKA = THETA(1)*(1+THETA(13)*HPR)
+    cov_wt_cl <- 0.3; label("Power exponent of body weight / 76 kg on CL (unitless)") # Table 4 'BW on CL/F' = 0.3 (RSE 32.7%); $PK (BW/76)**THETA(7)
+    cov_wt_vc <- 0.61; label("Power exponent of body weight / 76 kg on Vc (unitless)") # Table 4 'BW on Vc/F' = 0.61 (RSE 36%); $PK (BW/76)**THETA(8)
+    cov_snp_cyp3a4_rs35599367_cl <- -0.15; label("Fractional change in CL for CYP3A4*22 carriers (fraction)") # Table 4 'CYP3A4*22 on CL/F' = -0.15 (RSE 21%); $PK TVCL*(1+COV1), COV1 = THETA(14) if CYP3A4 > 1
+    cov_pred_dose_high_fdepot <- -0.12; label("Fractional change in bioavailability at prednisolone >= 20 mg/day (fraction)") # Table 4 'DDPR >= 20 mg' under F = -0.12 (RSE 17.3%); $PK TVF1 = THETA(6)*(1+THETA(9)*HPR)
+    cov_pred_dose_high_ka <- -0.45; label("Fractional change in ka at prednisolone >= 20 mg/day (fraction)") # Table 4 'DDPR >= 20 mg' under Ka = -0.45 (RSE 11%); $PK TVKA = THETA(1)*(1+THETA(13)*HPR)
 
     # IIV: Table 4 Final model, reported as CV%; omega^2 = log(1 + CV^2).
     # The control stream estimates a CL-Vc covariance ($OMEGA BLOCK(2)) whose
@@ -116,13 +116,13 @@ Moes_2014_cyclosporine <- function() {
       (OCC == 3) * etaiov_lfdepot_3 + (OCC == 4) * etaiov_lfdepot_4 +
       (OCC == 5) * etaiov_lfdepot_5
 
-    ka <- exp(lka + etalka) * (1 + e_pred_dose_high_ka * pred_high)
-    cl <- exp(lcl + etalcl) * (WT / 76)^e_wt_cl *
-      (1 + e_snp_cyp3a4_rs35599367_cl * SNP_CYP3A4_RS35599367)
-    vc <- exp(lvc + etalvc) * (WT / 76)^e_wt_vc
+    ka <- exp(lka + etalka) * (1 + cov_pred_dose_high_ka * pred_high)
+    cl <- exp(lcl + etalcl) * (WT / 76)^cov_wt_cl *
+      (1 + cov_snp_cyp3a4_rs35599367_cl * SNP_CYP3A4_RS35599367)
+    vc <- exp(lvc + etalvc) * (WT / 76)^cov_wt_vc
     q <- exp(lq)
     vp <- exp(lvp)
-    fdepot <- exp(lfdepot + iov_fdepot) * (1 + e_pred_dose_high_fdepot * pred_high)
+    fdepot <- exp(lfdepot + iov_fdepot) * (1 + cov_pred_dose_high_fdepot * pred_high)
 
     kel <- cl / vc
     k12 <- q / vc

@@ -136,7 +136,7 @@ Elmokadem_2023_mavoglurant_pbpk <- function() {
 
     # ---- Cardiac output ---------------------------------------------------
     qc_coef <- fixed(187)  ; label("Cardiac output coefficient; at 1 kg (mL/min)")                  # supplement mavoPBPKGenODE.stan: CO = (187.00*WT^0.81)*60/1000, from White et al (1968)
-    e_wt_qc <- fixed(0.81) ; label("Body-weight exponent on cardiac output (unitless)")            # supplement mavoPBPKGenODE.stan: CO = (187.00*WT^0.81)*60/1000
+    cov_wt_qc <- fixed(0.81) ; label("Body-weight exponent on cardiac output (unitless)")            # supplement mavoPBPKGenODE.stan: CO = (187.00*WT^0.81)*60/1000
 
     # ---- Fractional organ blood flows (fraction of cardiac output) --------
     # The supplement writes each as <pct>*CO/100; the fractions are recorded here.
@@ -207,7 +207,7 @@ Elmokadem_2023_mavoglurant_pbpk <- function() {
   model({
     # ---- 1. Physiology derived from body weight ---------------------------
     # Cardiac output, mL/min converted to L/h.
-    qc <- qc_coef * WT^e_wt_qc * 60 / 1000
+    qc <- qc_coef * WT^cov_wt_qc * 60 / 1000
 
     q_heart    <- fq_heart    * qc
     q_brain    <- fq_brain    * qc

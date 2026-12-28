@@ -169,8 +169,8 @@ Roberts_2025_tazobactam <- function() {
 
     # Covariate effects -- Supplement 1 p. 8:
     #   CLRRT = 1.9 * (intensity/2.2)^0.55;  CLbody = 0.51 * exp(1.1 * urine_output)
-    e_rrt_crrt_effluent_flow_cl_crrt <- 0.55; label("Power exponent of RRT intensity/2.2 L/h on CLRRT (unitless)") # Table F: theta_INTENSITY 0.55 (RSE 8.3%)
-    e_urine_vol_24h_cl <- 1.1; label("Exponential effect of urine output >= 100 mL/24h on CLbody (unitless)") # Table F: theta_URINE_OUTPUT 1.1 (RSE 30.6%)
+    cov_rrt_crrt_effluent_flow_cl_crrt <- 0.55; label("Power exponent of RRT intensity/2.2 L/h on CLRRT (unitless)") # Table F: theta_INTENSITY 0.55 (RSE 8.3%)
+    cov_urine_vol_24h_cl <- 1.1; label("Exponential effect of urine output >= 100 mL/24h on CLbody (unitless)") # Table F: theta_URINE_OUTPUT 1.1 (RSE 30.6%)
 
     # Inter-individual variability -- Table F, SD (Monolix omega).
     etalcl ~ 0.5776 # Table F: IIV_CLbody SD 0.76 -> 0.76^2
@@ -201,9 +201,9 @@ Roberts_2025_tazobactam <- function() {
     # RRT clearance, gated off between SLED sessions. Intensity in L/h.
     intensity <- RRT_CRRT_EFFLUENT_FLOW / 1000
     cl_crrt <- RRT_CRRT_ACTIVE * exp(lcl_crrt + etalcl_crrt + etaiov_lcl_crrt) *
-      (intensity / 2.2)^e_rrt_crrt_effluent_flow_cl_crrt
+      (intensity / 2.2)^cov_rrt_crrt_effluent_flow_cl_crrt
 
-    cl <- exp(lcl + etalcl + etaiov_lcl + e_urine_vol_24h_cl * urine_ge100) + cl_crrt
+    cl <- exp(lcl + etalcl + etaiov_lcl + cov_urine_vol_24h_cl * urine_ge100) + cl_crrt
     vc <- exp(lvc + etalvc + etaiov_lvc)
     vp <- exp(lvp + etalvp)
     q <- exp(lq + etalq)

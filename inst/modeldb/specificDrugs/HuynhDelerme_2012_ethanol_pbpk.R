@@ -106,7 +106,7 @@ HuynhDelerme_2012_ethanol_pbpk <- function() {
     # =====================================================================
     qc_per_kg <- fixed(18); label("Cardiac output (L/h/kg^0.75)") # Table 1, 'Cardiac output (L/h/kg)^0.75' = 18
     qp_per_kg <- fixed(18); label("Alveolar ventilation (L/h/kg^0.75)") # Table 1, 'Alveolar ventilation (L/h/kg)^0.75' = 18
-    e_wt_flow <- fixed(0.75); label("Allometric exponent on cardiac output, ventilation and Vmax (unitless)") # Table 1, '(L/h/kg)^0.75' and '(mg/h/kg)^0.75'
+    cov_wt_flow <- fixed(0.75); label("Allometric exponent on cardiac output, ventilation and Vmax (unitless)") # Table 1, '(L/h/kg)^0.75' and '(mg/h/kg)^0.75'
     f_abs <- fixed(0.62); label("Fractional ethanol uptake in the airways (fraction)") # Table 1, 'Absorbed fraction' = 0.62
 
     # Fractions of cardiac output to each compartment (sum = 1.00) -- Table 1
@@ -154,8 +154,8 @@ HuynhDelerme_2012_ethanol_pbpk <- function() {
     # 1. Scaled physiological volumes (L), blood flows (L/h) and metabolic
     #    capacity (mg/h) from body weight WT (kg).
     # -------------------------------------------------------------------
-    qc <- qc_per_kg * WT^e_wt_flow
-    qp <- qp_per_kg * WT^e_wt_flow
+    qc <- qc_per_kg * WT^cov_wt_flow
+    qp <- qp_per_kg * WT^cov_wt_flow
 
     q_fat <- fq_fat * qc
     q_liver <- fq_liver * qc
@@ -169,7 +169,7 @@ HuynhDelerme_2012_ethanol_pbpk <- function() {
     v_slowly_perfused <- fvol_slowly_perfused * WT
     v_brain <- fvol_brain * WT
 
-    vmax <- vmax_per_kg * WT^e_wt_flow
+    vmax <- vmax_per_kg * WT^cov_wt_flow
 
     # Tissue:blood partition coefficients derived from tissue:air / blood:air
     pc_fat <- pc_fat_air / pc_blood_air

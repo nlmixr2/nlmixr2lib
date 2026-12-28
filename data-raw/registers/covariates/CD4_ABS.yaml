@@ -30,7 +30,7 @@ example_models:
 - Cadot_2024_ibrutinib_cll_thl.R
 - Cadot_2024_ibrutinib_cll_phl.R
 notes: 'Reference: enters either as a raw additive linear slope (McLachlan 1996, `CL
-  = exp(lcl) + e_crcl_cl * CRCL + e_cd4_abs_cl * CD4_ABS`; coefficient in L/h per
+  = exp(lcl) + cov_crcl_cl * CRCL + cov_cd4_abs_cl * CD4_ABS`; coefficient in L/h per
   cell/mm^3) or as a centred linear / power term `(CD4_ABS / ref)^exponent` against
   a population reference (typical reference 50 or 200 cells/mm^3 in HIV cohorts).
   Document the form and reference value in each model''s `covariateData[[CD4_ABS]]$notes`.

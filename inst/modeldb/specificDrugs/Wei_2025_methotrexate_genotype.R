@@ -17,7 +17,7 @@ Wei_2025_methotrexate_genotype <- function() {
       units = "mL/min/1.73 m^2",
       type = "continuous",
       reference_category = NULL,
-      notes = "Computed by the 2021 race-free CKD-EPI creatinine equation (Methods 'Study design', Equation 3, citing Inker 2021), NOT by Cockcroft-Gault. Normalized to 101.8 mL/min/1.73 m^2 in Equation 14, matching the Table 3 cohort median exactly. Cohort range 5.4-162.9 mL/min/1.73 m^2. Time-varying, monitored daily for at least three days after each administration. Enters clearance only, as a power term with the estimated exponent `e_crcl_cl` = 0.67 -- numerically identical to the nongene model.",
+      notes = "Computed by the 2021 race-free CKD-EPI creatinine equation (Methods 'Study design', Equation 3, citing Inker 2021), NOT by Cockcroft-Gault. Normalized to 101.8 mL/min/1.73 m^2 in Equation 14, matching the Table 3 cohort median exactly. Cohort range 5.4-162.9 mL/min/1.73 m^2. Time-varying, monitored daily for at least three days after each administration. Enters clearance only, as a power term with the estimated exponent `cov_crcl_cl` = 0.67 -- numerically identical to the nongene model.",
       source_name = "eGFR"
     ),
     BUN = list(
@@ -25,7 +25,7 @@ Wei_2025_methotrexate_genotype <- function() {
       units = "mmol/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "SI units (mmol/L), NOT mg/dL -- the Table 3 median of 4.6 with range 0.5-19 is the mmol/L scale. Normalized to 4.6 mmol/L in Equation 14, matching the Table 3 median exactly. Enters clearance only, as a power term with the estimated exponent `e_bun_cl` = -0.08, identical to the nongene model.",
+      notes = "SI units (mmol/L), NOT mg/dL -- the Table 3 median of 4.6 with range 0.5-19 is the mmol/L scale. Normalized to 4.6 mmol/L in Equation 14, matching the Table 3 median exactly. Enters clearance only, as a power term with the estimated exponent `cov_bun_cl` = -0.08, identical to the nongene model.",
       source_name = "BUN"
     ),
     ALT = list(
@@ -33,7 +33,7 @@ Wei_2025_methotrexate_genotype <- function() {
       units = "U/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Normalized to 25 U/L in Equation 14, matching the Table 3 cohort median exactly. Cohort range 2.2-1141.7 U/L. Enters clearance only, as a power term with the estimated exponent `e_alt_cl` = +0.03, identical to the nongene model. The sign is POSITIVE: liver injury raises methotrexate clearance in this cohort, which the authors flag as counterintuitive (Discussion).",
+      notes = "Normalized to 25 U/L in Equation 14, matching the Table 3 cohort median exactly. Cohort range 2.2-1141.7 U/L. Enters clearance only, as a power term with the estimated exponent `cov_alt_cl` = +0.03, identical to the nongene model. The sign is POSITIVE: liver injury raises methotrexate clearance in this cohort, which the authors flag as counterintuitive (Discussion).",
       source_name = "ALT"
     ),
     TPRO = list(
@@ -41,7 +41,7 @@ Wei_2025_methotrexate_genotype <- function() {
       units = "g/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Enters the inter-compartmental clearance Q1 only, as a power term with the estimated exponent `e_tpro_q` = -1.72. This is the ONE covariate exponent that differs between the two final models (-1.72 here against -1.68 in the nongene model). NOTE the same paper-internal mismatch recorded in the companion file, transcribed as printed: Equation 15 normalizes to 58 g/L while the Table 3 cohort median is 61.8 g/L, despite Methods 'Covariate model' stating that continuous covariates were standardized to their medians. The printed equation constant 58 is used.",
+      notes = "Enters the inter-compartmental clearance Q1 only, as a power term with the estimated exponent `cov_tpro_q` = -1.72. This is the ONE covariate exponent that differs between the two final models (-1.72 here against -1.68 in the nongene model). NOTE the same paper-internal mismatch recorded in the companion file, transcribed as printed: Equation 15 normalizes to 58 g/L while the Table 3 cohort median is 61.8 g/L, despite Methods 'Covariate model' stating that continuous covariates were standardized to their medians. The printed equation constant 58 is used.",
       source_name = "TP"
     ),
     SNP_ABCC4_RS2274407_G_COUNT = list(
@@ -114,10 +114,10 @@ Wei_2025_methotrexate_genotype <- function() {
     #   CL (L/h) = 8.45 * (eGFR/101.8)^0.67 * (BUN/4.6)^-0.08 * (ALT/25)^0.03
     #              * 0.91 (if ABCC-ABCG-ADORA2A mutation)
     # and Equation 15 is Q1 (L/h) = 0.04 * (TP/58)^-1.72.
-    e_crcl_cl <-  0.67 ; label("Power exponent on (CRCL / 101.8 mL/min/1.73 m^2) for CL (unitless)")              # Table 5 gene theta_eGFR = 0.67 (%RSE 2.10) [0.64, 0.70]
-    e_bun_cl  <- -0.08 ; label("Power exponent on (BUN / 4.6 mmol/L) for CL (unitless)")                          # Table 5 gene theta_BUN = -0.08 (%RSE 10.20) [-0.09, -0.06]
-    e_alt_cl  <-  0.03 ; label("Power exponent on (ALT / 25 U/L) for CL (unitless)")                              # Table 5 gene theta_ALT = 0.03 (%RSE 14.23) [0.02, 0.03]
-    e_tpro_q  <- -1.72 ; label("Power exponent on (TPRO / 58 g/L) for Q1 (unitless)")                             # Table 5 gene theta_TP = -1.72 (%RSE 8.12) [-1.99, -1.44]
+    cov_crcl_cl <-  0.67 ; label("Power exponent on (CRCL / 101.8 mL/min/1.73 m^2) for CL (unitless)")              # Table 5 gene theta_eGFR = 0.67 (%RSE 2.10) [0.64, 0.70]
+    cov_bun_cl  <- -0.08 ; label("Power exponent on (BUN / 4.6 mmol/L) for CL (unitless)")                          # Table 5 gene theta_BUN = -0.08 (%RSE 10.20) [-0.09, -0.06]
+    cov_alt_cl  <-  0.03 ; label("Power exponent on (ALT / 25 U/L) for CL (unitless)")                              # Table 5 gene theta_ALT = 0.03 (%RSE 14.23) [0.02, 0.03]
+    cov_tpro_q  <- -1.72 ; label("Power exponent on (TPRO / 58 g/L) for Q1 (unitless)")                             # Table 5 gene theta_TP = -1.72 (%RSE 8.12) [-1.99, -1.44]
 
     # Composite-genotype effect on clearance, encoded as the DIRECT
     # MULTIPLIER 0.91 that Equation 14 and the Abstract both print
@@ -128,7 +128,7 @@ Wei_2025_methotrexate_genotype <- function() {
     # after rounding, and the Discussion quotes 'an approximately 9%
     # reduction in MTX clearance', so the multiplier is taken as printed
     # rather than back-transformed. The two readings differ by 0.4% in CL.
-    e_gene_cl <- 0.91 ; label("Multiplicative effect of the ABCC4-ABCG2-ADORA2A composite mutation on CL; non-carrier = reference (unitless)") # Table 5 gene theta_ABCC4-ABCG2-ADORA2A = -0.09 (%RSE -30.63) [-0.14, -0.03]; Equation 14 prints the multiplier as 0.91
+    cov_gene_cl <- 0.91 ; label("Multiplicative effect of the ABCC4-ABCG2-ADORA2A composite mutation on CL; non-carrier = reference (unitless)") # Table 5 gene theta_ABCC4-ABCG2-ADORA2A = -0.09 (%RSE -30.63) [-0.14, -0.03]; Equation 14 prints the multiplier as 0.91
 
     # Inter-individual variability -- Equation 10, theta_i = theta_TV *
     # exp(eta), eta ~ N(0, omega^2). Table 5 heads these rows 'IIV<param>
@@ -172,13 +172,13 @@ Wei_2025_methotrexate_genotype <- function() {
     #    covariate terms plus the composite-genotype multiplier of
     #    Equation 14; the first inter-compartmental clearance carries the
     #    total-protein term of Equation 15. The multiplier is applied as
-    #    e_gene_cl^gene_carrier so that non-carriers (indicator 0) get a
+    #    cov_gene_cl^gene_carrier so that non-carriers (indicator 0) get a
     #    factor of exactly 1, matching the 'otherwise a = 1' of the Abstract.
-    cl  <- exp(lcl + etalcl) * (CRCL / 101.8)^e_crcl_cl *
-      (BUN / 4.6)^e_bun_cl * (ALT / 25)^e_alt_cl *
-      e_gene_cl^gene_carrier
+    cl  <- exp(lcl + etalcl) * (CRCL / 101.8)^cov_crcl_cl *
+      (BUN / 4.6)^cov_bun_cl * (ALT / 25)^cov_alt_cl *
+      cov_gene_cl^gene_carrier
     vc  <- exp(lvc + etalvc)
-    q   <- exp(lq + etalq) * (TPRO / 58)^e_tpro_q
+    q   <- exp(lq + etalq) * (TPRO / 58)^cov_tpro_q
     vp  <- exp(lvp + etalvp)
     q2  <- exp(lq2)
     vp2 <- exp(lvp2 + etalvp2)

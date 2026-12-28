@@ -89,8 +89,8 @@ Chiesa_2020_treosulfan <- function() {
     # Allometric exponents, fixed a priori (Methods: 'theta_c was 0.75 for
     # clearance and intercompartmental clearance, and 1 for central and
     # peripheral volume'); hardcoded in the control stream.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on (WT/70) for CL and Q (unitless)") # Methods 'PK model building'; control stream WTCL = (WT / 70) ** 0.75
-    e_wt_vc <- fixed(1); label("Allometric exponent on (WT/70) for V1 and V2 (unitless)") # Methods 'PK model building'; control stream WTV = (WT / 70)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on (WT/70) for CL and Q (unitless)") # Methods 'PK model building'; control stream WTCL = (WT / 70) ** 0.75
+    cov_wt_vc <- fixed(1); label("Allometric exponent on (WT/70) for V1 and V2 (unitless)") # Methods 'PK model building'; control stream WTV = (WT / 70)
 
     # Sigmoid maturation of CL on postmenstrual age (Methods equation
     # p_i = theta_p / (1 + (theta_a / a_i)^theta_gamma)). The control stream
@@ -100,7 +100,7 @@ Chiesa_2020_treosulfan <- function() {
     pma_hill <- 2.11914; label("Hill coefficient of the postmenstrual-age CL maturation function (unitless)") # Suppl. section 5 $THETA (0.5,2.11914,10) ; 6. HILL; Table 2 theta_gamma 2.12 (RSE 3.2%)
 
     # Power effect of serum creatinine relative to the age-expected value.
-    e_creat_cl <- -0.30042; label("Exponent of (CREAT / age-expected creatinine) on CL (unitless)") # Suppl. section 5 $THETA -0.30042 ; 7. SCOV; Table 2 theta_c -0.3 (RSE 30.7%)
+    cov_creat_cl <- -0.30042; label("Exponent of (CREAT / age-expected creatinine) on CL (unitless)") # Suppl. section 5 $THETA -0.30042 ; 7. SCOV; Table 2 theta_c -0.3 (RSE 30.7%)
 
     # IIV. $OMEGA BLOCK(2) on CL and V1 (variances on the log scale); the
     # Table 2 IIV %CV are sqrt(variance): sqrt(0.09057) = 30%,
@@ -133,8 +133,8 @@ Chiesa_2020_treosulfan <- function() {
     ref_wt <- 70
 
     # Size scaling (control stream WTCL, WTV).
-    size_cl <- (WT / ref_wt)^e_wt_cl
-    size_vc <- (WT / ref_wt)^e_wt_vc
+    size_cl <- (WT / ref_wt)^cov_wt_cl
+    size_vc <- (WT / ref_wt)^cov_wt_vc
 
     # Sigmoid maturation on postmenstrual age in weeks (control stream
     # AGEF = 1 / (1 + (PM50 / PMAW) ** HILL)). Applied to CL only.
@@ -152,7 +152,7 @@ Chiesa_2020_treosulfan <- function() {
         creat_ref <- 4.7137 * AGE - 15.347
       }
     }
-    f_creat <- (CREAT / creat_ref)^e_creat_cl
+    f_creat <- (CREAT / creat_ref)^cov_creat_cl
 
     # Interoccasion deviation on CL: occasion 1 = first dose, 2 = third dose.
     oc1 <- (OCC == 1)

@@ -66,7 +66,7 @@ Tsai_2026_vancomycin <- function() {
     label("Volume of distribution V at 75 kg actual body weight (L)")
     # Tsai 2026 Table 2: V 87.02 L (RSE 3.62%); bootstrap median 86.89 (80.47-93.29)
 
-    e_wt_vc <- 0.46
+    cov_wt_vc <- 0.46
     label("Power exponent of actual body weight on V (unitless)")
     # Tsai 2026 Table 2: ABW effect on V 0.46 (RSE 32.9%); Results equation V = 87.02*(weight/75)^0.46
 
@@ -90,7 +90,7 @@ Tsai_2026_vancomycin <- function() {
     # body weight (Tsai 2026 Table 1; Results equation for V).
     wt_ref <- 75
 
-    vc <- exp(lvc + etalvc) * (WT / wt_ref)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / wt_ref)^cov_wt_vc
     cl_hemodialysis <- exp(lcl_hemodialysis)
 
     # Dialysis REPLACES the interdialytic clearance rather than adding to

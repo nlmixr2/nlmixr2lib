@@ -110,17 +110,17 @@ sensitivity-analysis (`Model 2`) columns for provenance.
 | Reference individual | >4 yr, 70 kg, non-Black, tablet or fasted suspension, unboosted (`CONMED_RTV = 0`) | Same (`PNA >= 2*AG50`) | Table 9 footnote c (p. 57); unboosted `CL/F (- RTV)` is the `lcl` anchor |
 | `lka` (`Ka1`, 1/h) | `log(0.682)` [RSE 16.3%] | `log(1.01)` [RSE 21%] | Table 9 (p. 57) / Table 13 col 3 (p. 71) |
 | `lcl` (`CL/F (- RTV)`, L/h) | `log(52.1)` [RSE 19.6%] | `log(65.8)` [RSE 12%] | Table 9 (p. 57) / Table 13 col 3 (p. 71) |
-| `e_conmed_rtv_cl` (`CL/F (+RTV) / CL/F (-RTV)`) | `0.5125` (`26.7 / 52.1`; 49% decrease) | `0.4195` (`27.6 / 65.8`; 58.1% decrease) | Derived from Table 9 `CL/F (+ RTV) = 26.7` [5.84%] / Table 13 col 3 `27.6` [6%] |
+| `cov_conmed_rtv_cl` (`CL/F (+RTV) / CL/F (-RTV)`) | `0.5125` (`26.7 / 52.1`; 49% decrease) | `0.4195` (`27.6 / 65.8`; 58.1% decrease) | Derived from Table 9 `CL/F (+ RTV) = 26.7` [5.84%] / Table 13 col 3 `27.6` [6%] |
 | `lvc` (`V2/F`, L) | `log(134)` [RSE 27.4%] | `log(210)` [RSE 19%] | Table 9 (p. 57) / Table 13 col 3 (p. 71) |
 | `lq` (`Q/F`, L/h) | `log(74.2)` [RSE 12.0%] | `log(69.7)` [RSE 12%] | Table 9 (p. 57) / Table 13 col 3 (p. 71) |
 | `lvp` (`V3/F`, L) | `fixed(log(8000))` | `fixed(log(8000))` | Table 9 (p. 57) & Table 13 (p. 71): `8000 (FIXED)` (redacted in p. 54 prose, unredacted in Tables 9 and 13) |
-| `e_wt_cl_q` (`CL/F~WT, Q/F~WT`) | `fixed(0.75)` | `fixed(0.75)` | Table 9 / Table 13: `0.75 (FIXED)`, reference `WT = 70 kg` |
-| `e_wt_vc_vp` (`V2/F~WT, V3/F~WT`) | `fixed(1)` | `fixed(1)` | Table 9 / Table 13: `1.00 (FIXED)`, reference `WT = 70 kg` |
+| `cov_wt_cl_q` (`CL/F~WT, Q/F~WT`) | `fixed(0.75)` | `fixed(0.75)` | Table 9 / Table 13: `0.75 (FIXED)`, reference `WT = 70 kg` |
+| `cov_wt_vc_vp` (`V2/F~WT, V3/F~WT`) | `fixed(1)` | `fixed(1)` | Table 9 / Table 13: `1.00 (FIXED)`, reference `WT = 70 kg` |
 | `f_age` equation on `CL/F` | `1 + AMAX * max(0, 1 - 0.5 * PNA / AG50)` | Same | Review p. 56 & Table 9 footnote c; clamped at 1 for `PNA >= 2 * AG50` |
 | `amax_cl` (`AMAX`, unitless) | `0.809` [RSE 38.3%] | `0.94` [RSE 21%] | Table 9 (p. 57) / Table 13 col 3 (p. 71) |
 | `ag50_cl` (`AG50`, months) | `24.6` [RSE 0.052%] | `13.5` [RSE 15%] | Table 9 (p. 57) / Table 13 col 3 (p. 71); bootstrap median 14.5 (9.00, 27.0) |
-| `e_race_black_cl` (`CL/F~Black Race`) | `0.876` [RSE 8.42%] | `0.89` [RSE 7%] | Table 9 (p. 57) / Table 13 col 3 (p. 71); `TVPi = theta1 * theta2^INDi` (p. 56) |
-| `e_fed_fdepot` (`Fsus,fed`) | `0.861` [RSE 6.21%] | `0.89` [RSE 6%] | Table 9 (p. 57) / Table 13 col 3 (p. 71); applied via `f(depot) = e_fed_fdepot^((1 - FORM_TABLET) * FED)` |
+| `cov_race_black_cl` (`CL/F~Black Race`) | `0.876` [RSE 8.42%] | `0.89` [RSE 7%] | Table 9 (p. 57) / Table 13 col 3 (p. 71); `TVPi = theta1 * theta2^INDi` (p. 56) |
+| `cov_fed_fdepot` (`Fsus,fed`) | `0.861` [RSE 6.21%] | `0.89` [RSE 6%] | Table 9 (p. 57) / Table 13 col 3 (p. 71); applied via `f(depot) = cov_fed_fdepot^((1 - FORM_TABLET) * FED)` |
 | `etalcl` (IIV variance on `lcl`) | `0.199` [RSE 18.2%] (`CV = 44.6%`) | `0.1681` (`0.41^2`; Table 13: `41 [8]`) | Table 9 / Table 13 col 3 (Table 13 reports `100 * sqrt(omega^2)`) |
 | `etalvc` (IIV variance on `lvc`) | `0.252` [RSE 61.9%] (`CV = 50.2%`) | `0.09` (`0.30^2`; Table 13: `30 [32]`) | Table 9 / Table 13 col 3 |
 | `etalq` (IIV variance on `lq`) | `1.01` [RSE 34.9%] (`CV = 100%`) | `0.8281` (`0.91^2`; Table 13: `91 [17]`) | Table 9 / Table 13 col 3 |

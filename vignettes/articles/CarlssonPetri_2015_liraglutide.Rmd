@@ -75,9 +75,9 @@ an adult female weighing 90 kg.
 | `lcl` (CL/F) | 1.06 L/h (RSE 10 %) | ESM Table 1, row `CL/F`, full-model column; footnote: reference = adult female, 90 kg |
 | `lvc` (V/F) | 15.3 L (RSE 19 %) | ESM Table 1, row `V/F`, full-model column |
 | `lfdepot` (F) | 1 (fixed) | ESM Table 1, row `F` |
-| `e_wt_cl` | 0.929 (RSE 15 %) | ESM Table 1, row `Cov CL-BWT` |
-| `e_male_cl` | 0.365 (RSE 29 %) | ESM Table 1, row `Cov CL-Gen` |
-| `e_child_cl` | 0.107 (RSE 91 %) | ESM Table 1, row `Cov CL-AGEgr` |
+| `cov_wt_cl` | 0.929 (RSE 15 %) | ESM Table 1, row `Cov CL-BWT` |
+| `cov_male_cl` | 0.365 (RSE 29 %) | ESM Table 1, row `Cov CL-Gen` |
+| `cov_child_cl` | 0.107 (RSE 91 %) | ESM Table 1, row `Cov CL-AGEgr` |
 | `etalcl` | 34 %CV -> omega^2 = 0.1156 | ESM Table 1, row `CL/F (dose 1.8 mg)`, "BSV in CL/F", full model (shrinkage 1 %) |
 | `etalvc` | fixed 0 (not published) | Main article Sect. 2.2 declares BSV on V/F; ESM Table 1 reports no estimate |
 | `propSd` | 0.23 (23 %CV) | ESM Table 1, row `Sigma`, residual error (proportional), shrinkage 7 % |

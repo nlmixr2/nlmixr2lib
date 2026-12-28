@@ -123,7 +123,7 @@ scenarios_typ <- lapply(scenarios, rxode2::zeroRe)
 | `clint_*_healthy` | see file | `Run_simulation.m` `Optim_list.CLint`; Table 2 healthy column |
 | `fx_oat2_slope`, `fx_oat2_int` | 0.4973, 0.5027 | Eq S9 |
 | `coeff_ckd_tp` | 0.8763 (uptake) / 0.7046 (bidirectional) | `Run_simulation.m`; Results (0.88 / 0.70) |
-| Trimethoprim `lcl`, `lvc`, `lka`, `e_wt_cl`, `e_wt_vc` | 5.07 L/h, 105 L, 1.24 1/h, 0.822, 0.532 | Table S7; Text S1 |
+| Trimethoprim `lcl`, `lvc`, `lka`, `cov_wt_cl`, `cov_wt_vc` | 5.07 L/h, 105 L, 1.24 1/h, 0.822, 0.532 | Table S7; Text S1 |
 | Trimethoprim IIV (CL, V, ka) and residual | 0.0552, 0.0157, 0.0817; proportional variance 0.00722 | Text S1 `$OMEGA`; Table S7 |
 | Cimetidine `CL`, `V2`, `ka`, `Q`, `V3`, `F` | 27.30, 35.60, 0.23, 38.80, 39.30, 1 | Table S6 |
 | Famotidine `CL`, `V2`, `ka`, `Q`, `V3`, `F` | 2.61, 24.19, 0.44, 74.24, 46.67, 0.47 | Table S6 |

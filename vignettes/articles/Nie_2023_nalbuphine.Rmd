@@ -99,7 +99,7 @@ Every value in the model file, with the location in Nie 2023 it came from.
 | `lvc` | V1 = 32.5 L | Table 4 final model; Results 3.2 printed equation `V1 (L) = 32.5` |
 | `lq` | Q = 245 L/h | Table 4 final model; Results 3.2 printed equation |
 | `lvp` | V2 = 83.5 L | Table 4 final model; Results 3.2 printed equation `V2 (L) = 83.5` |
-| `e_pfa_net_rate_q` | -0.58 | Table 4 final model, row "HNF on Q" |
+| `cov_pfa_net_rate_q` | -0.58 | Table 4 final model, row "HNF on Q" |
 | Q covariate form | `245 * (HNF/617.96)^-0.58` | Results 3.2 printed equation |
 | HNF normalizing constant | 617.96 mL/h | Table 1, model-building cohort **mean** HNF |
 | HNF definition | `(FVI + BVI - UVO) / OT` | Table 1 footnote |

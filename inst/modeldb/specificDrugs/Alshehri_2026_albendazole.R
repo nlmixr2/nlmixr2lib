@@ -174,8 +174,8 @@ Alshehri_2026_albendazole <- function() {
     lq_ricobendazole <- log(20.3); label("Apparent intercompartmental clearance of albendazole sulfoxide Q_ALB-OX (L/h)") # Table 3 'QALB-OX (L/h) 20.3 (32)'
 
     # Male sex effects, exp(theta * Sex) with Sex = 1 for males.
-    e_male_cl_ricobendazole <- 0.44; label("Male sex effect on log CL_ALB-OX/F, applied as (1 - SEXF) (unitless)") # Table 3 'Sex (male) on CLALB-OX/F 0.44 (29)'; Results equation 'e^(0.44 x Sex)'
-    e_male_vc_ricobendazole <- 0.44; label("Male sex effect on log V_ALB-OX/F, applied as (1 - SEXF) (unitless)") # Table 3 'Sex (male) on VALB-OX/F 0.44 (32)'; Results equation 'e^(0.44 x Sex)'
+    cov_male_cl_ricobendazole <- 0.44; label("Male sex effect on log CL_ALB-OX/F, applied as (1 - SEXF) (unitless)") # Table 3 'Sex (male) on CLALB-OX/F 0.44 (29)'; Results equation 'e^(0.44 x Sex)'
+    cov_male_vc_ricobendazole <- 0.44; label("Male sex effect on log V_ALB-OX/F, applied as (1 - SEXF) (unitless)") # Table 3 'Sex (male) on VALB-OX/F 0.44 (32)'; Results equation 'e^(0.44 x Sex)'
 
     # Inter-individual variability. Table 3 random-effect values are
     # omega^2 variances: the parenthesised CV% equals
@@ -211,9 +211,9 @@ Alshehri_2026_albendazole <- function() {
     k_ricobendazole_form <- exp(lk_ricobendazole_form + etalk_ricobendazole_form)
 
     male <- 1 - SEXF
-    vc_ricobendazole <- exp(lvc_ricobendazole + etalvc_ricobendazole + e_male_vc_ricobendazole * male)
+    vc_ricobendazole <- exp(lvc_ricobendazole + etalvc_ricobendazole + cov_male_vc_ricobendazole * male)
     vp_ricobendazole <- exp(lvp_ricobendazole + etalvp_ricobendazole)
-    cl_ricobendazole <- exp(lcl_ricobendazole + etalcl_ricobendazole + e_male_cl_ricobendazole * male)
+    cl_ricobendazole <- exp(lcl_ricobendazole + etalcl_ricobendazole + cov_male_cl_ricobendazole * male)
     q_ricobendazole <- exp(lq_ricobendazole)
 
     # ---- Micro-constants -------------------------------------------------

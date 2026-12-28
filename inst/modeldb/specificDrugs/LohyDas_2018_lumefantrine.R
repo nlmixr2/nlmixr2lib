@@ -236,9 +236,9 @@ LohyDas_2018_lumefantrine <- function() {
     # (Vc/F, Vp/F, V_ARM/F, and V_DHA/F).' The exponents are structural choices
     # imposed by the authors rather than estimated quantities (no RSE or CI is
     # given for either), so both are encoded as fixed.
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric WT exponent on clearances (CL/F, Q/F), unitless (unitless)")  # Lohy Das 2018 Methods: allometric power exponent 0.75 for clearances
-    e_wt_vc <- fixed(1.00)
+    cov_wt_vc <- fixed(1.00)
     label("Allometric WT exponent on volumes (Vc/F, Vp/F), unitless (unitless)")  # Lohy Das 2018 Methods: allometric power exponent 1 for volumes of distribution
 
     # Between-subject variability. Lohy Das 2018 Table 2 footnote a states the
@@ -304,10 +304,10 @@ LohyDas_2018_lumefantrine <- function() {
     # clearances (exponent 0.75) and both apparent volumes (exponent 1),
     # centered on the cohort median WT = 59 kg (Lohy Das 2018 Methods; Results
     # 'Covariates'). CL/F, Q/F and Vp/F carry no between-subject random effect.
-    cl <- exp(lcl) * (WT / 59)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 59)^e_wt_vc
-    q <- exp(lq) * (WT / 59)^e_wt_cl
-    vp <- exp(lvp) * (WT / 59)^e_wt_vc
+    cl <- exp(lcl) * (WT / 59)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 59)^cov_wt_vc
+    q <- exp(lq) * (WT / 59)^cov_wt_cl
+    vp <- exp(lvp) * (WT / 59)^cov_wt_vc
 
     # Mean transit time carries both between-subject and between-occasion
     # random effects. Transit-chain rate constant in the Savic (2007)

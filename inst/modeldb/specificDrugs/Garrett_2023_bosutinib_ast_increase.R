@@ -92,8 +92,8 @@ Garrett_2023_bosutinib_ast_increase <- function() {
     ast_increase_cut2 <- 4.1; label("Cutpoint of logit P(grade <= 1) (unitless)") # Table S7 elevated AST 'Intercept: Grade 1 to 2' 4.1 (2.4, 5.9)
     ast_increase_cut3 <- 4.8; label("Cutpoint of logit P(grade <= 2) (unitless)") # Table S7 elevated AST 'Intercept: Grade 2 to 3' 4.8 (3.0, 6.6)
     ast_increase_cut4 <- 7.5; label("Cutpoint of logit P(grade <= 3) (unitless)") # Table S7 elevated AST 'Intercept: Grade 3 to 4' 7.5 (5.5, 9.5)
-    e_ctrough_ast_increase <- 0.006; label("Log-odds of a higher AST grade per ng/mL of Ctrough (mL/ng)") # Table S7 elevated AST 'Ctrough, ng/mL' 0.006 (0.001, 0.01)
-    e_ast_base_ast_increase <- 0.6; label("Log-odds of a higher AST grade per unit increase in log(baseline AST) (unitless)") # Table S7 elevated AST 'log(BAST), U/L' 0.6 (0.1, 1.2); odds ratio 1.9
+    cov_ctrough_ast_increase <- 0.006; label("Log-odds of a higher AST grade per ng/mL of Ctrough (mL/ng)") # Table S7 elevated AST 'Ctrough, ng/mL' 0.006 (0.001, 0.01)
+    cov_ast_base_ast_increase <- 0.6; label("Log-odds of a higher AST grade per unit increase in log(baseline AST) (unitless)") # Table S7 elevated AST 'log(BAST), U/L' 0.6 (0.1, 1.2); odds ratio 1.9
 
     # Placeholder residuals, not from the source: the likelihood is ordinal.
     addSd_prob_ast_increase <- fixed(0.001); label("Placeholder additive residual SD on prob_ast_increase; the source likelihood is ordered categorical (fraction)") # not from source; see the vignette Assumptions and deviations
@@ -103,8 +103,8 @@ Garrett_2023_bosutinib_ast_increase <- function() {
   })
 
   model({
-    eta_ast_increase <- e_ctrough_ast_increase * CTROUGH +
-      e_ast_base_ast_increase * log(AST_BASE)
+    eta_ast_increase <- cov_ctrough_ast_increase * CTROUGH +
+      cov_ast_base_ast_increase * log(AST_BASE)
 
     prob_ast_increase <- expit(eta_ast_increase - ast_increase_cut1)
     prob_ast_increase_grade2 <- expit(eta_ast_increase - ast_increase_cut2)

@@ -67,16 +67,16 @@ collects them in one place for review.
 | `lcl`                | `log(0.685)`     | Table 3 (theta2): CL/F, ATB-ve = 0.685 L/day         |
 | `lvc`                | `log(7.61)`      | Table 3 (theta3): V/F = 7.61 L                       |
 | `lbaseline`          | `log(1.23)`      | Table 3 (theta4): Baseline = 1.23 ug/mL              |
-| `e_ada_cl`           | `2.74/0.685 - 1` | Table 3 (theta5 = 2.74 L/day vs theta2 = 0.685 L/day; ~3.0 fractional increase) |
-| `e_alb_lo_cl`        | `-0.0598`        | Table 3 (theta7): ALB on CL, ALB <= 41 g/L           |
-| `e_alb_hi_cl`        | `-0.0177`        | Table 3 (theta8): ALB on CL, ALB > 41 g/L            |
-| `e_crp_lo_cl`        | ` 0.0205`        | Table 3 (theta10): CRP on CL, CRP <= 8 mg/L          |
-| `e_crp_hi_cl`        | ` 0.000561`      | Table 3 (theta11): CRP on CL, CRP > 8 mg/L           |
-| `e_bsa_cl`           | ` 0.715`         | Table 3 (theta9): BSA on CL, per m^2 centered at 1.76 |
-| `e_bsa_vc`           | ` 0.656`         | Table 3 (theta12): BSA on V, per m^2 centered at 1.76 |
-| `e_japanese_vc`      | `-0.250`         | Table 3 (theta13): RACE(J) on V (Japanese)           |
-| `e_black_vc`         | ` 0.265`         | Table 3 (theta14): RACE(B) on V (Black)              |
-| `e_asian_vc`         | ` 0.415`         | Table 3 (theta15): RACE(A) on V (Asian)              |
+| `cov_ada_cl`           | `2.74/0.685 - 1` | Table 3 (theta5 = 2.74 L/day vs theta2 = 0.685 L/day; ~3.0 fractional increase) |
+| `cov_alb_lo_cl`        | `-0.0598`        | Table 3 (theta7): ALB on CL, ALB <= 41 g/L           |
+| `cov_alb_hi_cl`        | `-0.0177`        | Table 3 (theta8): ALB on CL, ALB > 41 g/L            |
+| `cov_crp_lo_cl`        | ` 0.0205`        | Table 3 (theta10): CRP on CL, CRP <= 8 mg/L          |
+| `cov_crp_hi_cl`        | ` 0.000561`      | Table 3 (theta11): CRP on CL, CRP > 8 mg/L           |
+| `cov_bsa_cl`           | ` 0.715`         | Table 3 (theta9): BSA on CL, per m^2 centered at 1.76 |
+| `cov_bsa_vc`           | ` 0.656`         | Table 3 (theta12): BSA on V, per m^2 centered at 1.76 |
+| `cov_japanese_vc`      | `-0.250`         | Table 3 (theta13): RACE(J) on V (Japanese)           |
+| `cov_black_vc`         | ` 0.265`         | Table 3 (theta14): RACE(B) on V (Black)              |
+| `cov_asian_vc`         | ` 0.415`         | Table 3 (theta15): RACE(A) on V (Asian)              |
 | IIV KA (`etalka`)    | `log(1+0.501^2)` | Table 3: IIV KA CV = 50.1%                           |
 | IIV CL/F (`etalcl`)  | `log(1+0.275^2)` | Table 3: IIV CL/F (ADA-) CV = 27.5% (ADA+ CV = 83.6%) |
 | IIV V/F (`etalvc`)   | `log(1+0.167^2)` | Table 3: IIV V/F CV = 16.7%                          |

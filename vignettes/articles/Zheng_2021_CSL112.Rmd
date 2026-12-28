@@ -406,15 +406,15 @@ higher ABCA1-dependent CEC elevation at a 50% increment.
 th <- setNames(mod$iniDf$est, mod$iniDf$name)
 th <- th[!is.na(mod$iniDf$ntheta)]
 cec_tv <- function(conc, wt, female, ami) {
-  ec50 <- exp(th[["lec50"]]) * (wt / 84)^th[["e_wt_ec50"]] *
-    th[["e_dis_acs_ec50"]]^ami * th[["e_sexf_ec50"]]^female
-  hill <- th[["hill"]] * th[["e_dis_acs_hill"]]^ami
+  ec50 <- exp(th[["lec50"]]) * (wt / 84)^th[["cov_wt_ec50"]] *
+    th[["cov_dis_acs_ec50"]]^ami * th[["cov_sexf_ec50"]]^female
+  hill <- th[["hill"]] * th[["cov_dis_acs_hill"]]^ami
   abca1 <- exp(th[["lemax"]]) / (1 + (ec50 / conc)^hill)
-  slope <- exp(th[["lslope_drug"]]) * th[["e_dis_acs_slope_drug"]]^ami
+  slope <- exp(th[["lslope_drug"]]) * th[["cov_dis_acs_slope_drug"]]^ami
   c(abca1 = abca1, total = abca1 + slope * conc + exp(th[["le0"]]))
 }
 bl_tv <- function(wt, female) {
-  exp(th[["lrbase"]]) * (wt / 84)^th[["e_wt_rbase"]] * th[["e_sexf_rbase"]]^female
+  exp(th[["lrbase"]]) * (wt / 84)^th[["cov_wt_rbase"]] * th[["cov_sexf_rbase"]]^female
 }
 subjects5 <- tibble::tribble(
   ~subject, ~wt, ~female, ~ami,

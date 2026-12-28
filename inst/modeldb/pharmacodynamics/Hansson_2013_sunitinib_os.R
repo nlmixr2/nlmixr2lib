@@ -99,9 +99,9 @@ Hansson_2013_sunitinib_os <- function() {
     lalfa_haz <- log(1.15);         label("Weibull baseline-hazard shape alpha; Hansson 2013 Table 2 row 'alpha' (unitless)")              # Table 2 alpha = 1.15 (RSE 9.1%)
 
     # Log-linear hazard modulators.
-    e_neut_haz     <- 4.76;     label("Hazard log-linear coefficient on ANC; Hansson 2013 Table 2 row 'beta1 ANC (l/.10^9)' (L/10^9 cells)") # Table 2 beta1 ANC = 4.76 (RSE 31%)
-    e_dbprel_haz  <- -1.29;    label("Hazard log-linear coefficient on relative change in dBP; unitless per unit fractional dBP increase; Hansson 2013 Table 2 row 'beta2 dBPREL' (unitless)") # Table 2 beta2 dBPREL = -1.29 (RSE 27%)
-    e_tumor_haz   <- -0.00172; label("Hazard log-linear coefficient on baseline tumor size; Hansson 2013 Table 2 row 'beta3 Tumor base (/mm)' (1/mm)") # Table 2 beta3 Tumor base = -0.00172 (RSE 46%)
+    cov_neut_haz     <- 4.76;     label("Hazard log-linear coefficient on ANC; Hansson 2013 Table 2 row 'beta1 ANC (l/.10^9)' (L/10^9 cells)") # Table 2 beta1 ANC = 4.76 (RSE 31%)
+    cov_dbprel_haz  <- -1.29;    label("Hazard log-linear coefficient on relative change in dBP; unitless per unit fractional dBP increase; Hansson 2013 Table 2 row 'beta2 dBPREL' (unitless)") # Table 2 beta2 dBPREL = -1.29 (RSE 27%)
+    cov_tumor_haz   <- -0.00172; label("Hazard log-linear coefficient on baseline tumor size; Hansson 2013 Table 2 row 'beta3 Tumor base (/mm)' (1/mm)") # Table 2 beta3 Tumor base = -0.00172 (RSE 46%)
 
     # Censoring Weibull (used for forward dropout simulation). Fixed in
     # this model file (the paper does not report estimated uncertainty in
@@ -139,7 +139,7 @@ Hansson_2013_sunitinib_os <- function() {
     # Mirrors the Zecchin_2016_survival convention.
     del <- 1e-6
     hazard <- lam_haz * alfa_haz * (lam_haz * (t + del))^(alfa_haz - 1) *
-      exp(e_neut_haz * NEUT + e_dbprel_haz * DBP_REL + e_tumor_haz * TUMSZ)
+      exp(cov_neut_haz * NEUT + cov_dbprel_haz * DBP_REL + cov_tumor_haz * TUMSZ)
 
     # Cumulative hazard and survival probability (death).
     d/dt(cumhaz) <- hazard

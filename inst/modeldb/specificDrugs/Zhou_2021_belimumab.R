@@ -96,15 +96,15 @@ Zhou_2021_belimumab <- function() {
     lvp <- log(2.318); label("Peripheral volume of distribution (L)")            # Table 2: theta4 = 2318 mL
 
     # Covariate effects on CL (Zhou 2021 Table 2)
-    e_ffm_cl  <-  0.673; label("FFM power exponent on CL, reference FFM 40.69 kg (unitless)")           # Table 2: theta7
-    e_alb_cl  <- -1.12;  label("Baseline albumin power exponent on CL; reference 40 g/L (unitless)")    # Table 2: theta9
-    e_igg_cl  <-  0.293; label("Baseline IgG power exponent on CL; reference 14.8 g/L (unitless)")      # Table 2: theta10
-    e_stdy_cl <-  1.63;  label("Multiplicative factor on CL when STUDY_LBSL = 1, studies LBSL01 and LBSL02 (unitless)")  # Table 2: theta11
+    cov_ffm_cl  <-  0.673; label("FFM power exponent on CL, reference FFM 40.69 kg (unitless)")           # Table 2: theta7
+    cov_alb_cl  <- -1.12;  label("Baseline albumin power exponent on CL; reference 40 g/L (unitless)")    # Table 2: theta9
+    cov_igg_cl  <-  0.293; label("Baseline IgG power exponent on CL; reference 14.8 g/L (unitless)")      # Table 2: theta10
+    cov_stdy_cl <-  1.63;  label("Multiplicative factor on CL when STUDY_LBSL = 1, studies LBSL01 and LBSL02 (unitless)")  # Table 2: theta11
 
     # Covariate effects on V1 (Zhou 2021 Table 2)
-    e_ffm_vc  <-  0.891; label("FFM power exponent on V1, reference FFM 40.69 kg (unitless)")               # Table 2: theta8
-    e_stdy_vc <-  1.26;  label("Multiplicative factor on V1 when STUDY_LBSL = 1, studies LBSL01 and LBSL02 (unitless)")      # Table 2: theta12
-    e_neas_vc <-  1.07;  label("Multiplicative factor on V1 when RACE_ASIAN_NORTHEAST = 1, North East Asian (unitless)") # Table 2: theta13 (printed as theta12 due to a labelling typo)
+    cov_ffm_vc  <-  0.891; label("FFM power exponent on V1, reference FFM 40.69 kg (unitless)")               # Table 2: theta8
+    cov_stdy_vc <-  1.26;  label("Multiplicative factor on V1 when STUDY_LBSL = 1, studies LBSL01 and LBSL02 (unitless)")      # Table 2: theta12
+    cov_neas_vc <-  1.07;  label("Multiplicative factor on V1 when RACE_ASIAN_NORTHEAST = 1, North East Asian (unitless)") # Table 2: theta13 (printed as theta12 due to a labelling typo)
     age50_vc  <-  1.58;  label("Age at half-maximal V1 in the saturable AGE/(AGE+age50_vc) maturation term (year)") # Table 2: theta14
 
     # IIV (omega^2 from Table 2; CL and V2 correlated, no IIV on Q)
@@ -118,14 +118,14 @@ Zhou_2021_belimumab <- function() {
   })
   model({
     # Covariate effects (multiplicative on CL and V1)
-    ffm_cl  <- (FFM / 40.69)^e_ffm_cl
-    alb_cl  <- (ALB / 40)^e_alb_cl
-    igg_cl  <- (IGG / 14.8)^e_igg_cl
-    stdy_cl <- e_stdy_cl^STUDY_LBSL
+    ffm_cl  <- (FFM / 40.69)^cov_ffm_cl
+    alb_cl  <- (ALB / 40)^cov_alb_cl
+    igg_cl  <- (IGG / 14.8)^cov_igg_cl
+    stdy_cl <- cov_stdy_cl^STUDY_LBSL
 
-    ffm_vc  <- (FFM / 40.69)^e_ffm_vc
-    stdy_vc <- e_stdy_vc^STUDY_LBSL
-    neas_vc <- e_neas_vc^RACE_ASIAN_NORTHEAST
+    ffm_vc  <- (FFM / 40.69)^cov_ffm_vc
+    stdy_vc <- cov_stdy_vc^STUDY_LBSL
+    neas_vc <- cov_neas_vc^RACE_ASIAN_NORTHEAST
     age_vc  <- AGE / (AGE + age50_vc)
 
     # PK parameters

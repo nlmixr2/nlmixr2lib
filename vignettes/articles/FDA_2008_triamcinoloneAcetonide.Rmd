@@ -78,9 +78,9 @@ proportional.
 st <- tibble::tribble(
   ~Parameter, ~Value, ~Source,
   "lcl (CL/F adults)", "141 L/h", "Table 1 (p. 28)",
-  "e_child_cl (CL/F pediatrics)", "69.8 L/h, entered as log(69.8/141)", "Table 1 (p. 28)",
+  "cov_child_cl (CL/F pediatrics)", "69.8 L/h, entered as log(69.8/141)", "Table 1 (p. 28)",
   "lvc (V/F adults)", "488 L", "Table 1 (p. 28)",
-  "e_child_vc (V/F pediatrics)", "275 L, entered as log(275/488)", "Table 1 (p. 28)",
+  "cov_child_vc (V/F pediatrics)", "275 L, entered as log(275/488)", "Table 1 (p. 28)",
   "etalcl", "50.4 CV%, omega^2 = 0.504^2", "Table 1 (p. 28)",
   "etalvc", "57.4 CV%, omega^2 = 0.574^2", "Table 1 (p. 28)",
   "propSd", "38.0 %", "Table 1 (p. 28)",
@@ -361,7 +361,7 @@ individual estimates (review Figures 3 and 4).
   proportional SD of 0.38.
 * **Pediatric typical values as ratios.** The pediatric CL/F (69.8 L/h) and V/F
   (275 L) are carried as log-ratios to the adult values so that the canonical
-  `lcl` / `lvc` hold the adult reference; `exp(lcl + e_child_cl)` returns
+  `lcl` / `lvc` hold the adult reference; `exp(lcl + cov_child_cl)` returns
   69.8 L/h exactly.
 * **Concentration units.** Dose in ug and volume in L give ug/L (ng/mL); the
   model multiplies by 1000 to report pg/mL, the units of the review.

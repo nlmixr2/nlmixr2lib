@@ -1,0 +1,21 @@
+names:
+- cov_bmi_logitp_init_adaneg
+- cov_bmi_thalf_neg_pos
+- cov_cav_thalf_neg_pos
+- cov_bmi_logitp_pos_neg
+- cov_cav_lam_adapos
+- cov_lam_adapos_logitp_pos_neg
+type: paper-named-param
+role: Effects on the transformed parameters of a discrete-time ADA hidden Markov model.
+  `cov_bmi_logitp_init_adaneg` and `cov_bmi_logitp_pos_neg` are linear BMI effects on
+  the logits (per kg/m^2 from the centre); `cov_bmi_thalf_neg_pos` and `cov_cav_thalf_neg_pos`
+  are exponential effects on `thalf_neg_pos`; `cov_cav_lam_adapos` is an exponential
+  exposure effect on `lam_adapos`; `cov_lam_adapos_logitp_pos_neg` is a linear feedback
+  of the individual titer rate (`lam_adapos` minus its typical value) on `logit(p_pos_neg)`.
+example_models: Leisegang_2024_satralizumab.R
+notes: Ratified by the maintainers 2026-12-24 (PMC11646947). Follows the `cov_<covariate>_<parameter>`
+  pattern; the `cov_lam_adapos_` effect is driven by a model quantity rather than a
+  covariate column, as `cov_rbase_kin_circ_famp1` is.
+gloss: canonical covariate and titer-feedback effects on the parameters of an anti-drug-antibody
+  hidden Markov model
+section: Paper-named mechanistic parameters

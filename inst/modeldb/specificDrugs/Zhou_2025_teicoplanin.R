@@ -275,7 +275,7 @@ Zhou_2025_teicoplanin <- function() {
 
     # ------------------------------------------------------------------
     # Covariate effect: POWER exponent of real-time Cockcroft-Gault CrCL on
-    # CL, normalised to 17 mL/min. Applied in model() as (CRCL / 17)^e_crcl_cl,
+    # CL, normalised to 17 mL/min. Applied in model() as (CRCL / 17)^cov_crcl_cl,
     # matching the printed equation exactly.
     #
     # The Results prose calls this 'a proportional model'; the equation printed
@@ -283,7 +283,7 @@ Zhou_2025_teicoplanin <- function() {
     # covariateData[[CRCL]]$notes for why the magnitude of 0.198 also rules out
     # a per-mL/min linear slope.
     # ------------------------------------------------------------------
-    e_crcl_cl <- 0.198; label("Power exponent of real-time CrCL on CL (unitless)")  # Zhou 2025 Table 2 row 'CrCLCL', the influence coefficient of CrCL on CL = 0.198 (SE 30%; bootstrap median 0.196, 90% CI 0.073-0.319)
+    cov_crcl_cl <- 0.198; label("Power exponent of real-time CrCL on CL (unitless)")  # Zhou 2025 Table 2 row 'CrCLCL', the influence coefficient of CrCL on CL = 0.198 (SE 30%; bootstrap median 0.196, 90% CI 0.073-0.319)
 
     # ------------------------------------------------------------------
     # Between-subject variability, exponential (Methods: 'The inter-individual
@@ -329,7 +329,7 @@ Zhou_2025_teicoplanin <- function() {
     # column CRCL, raw mL/min) enters CL only, as the power term normalised to
     # 17 mL/min printed in the Zhou 2025 Results equation block. Vc carries
     # log-normal IIV with no covariate; CLd and Vp carry neither.
-    cl <- exp(lcl + etalcl) * (CRCL / 17)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 17)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
     q  <- exp(lq)
     vp <- exp(lvp)

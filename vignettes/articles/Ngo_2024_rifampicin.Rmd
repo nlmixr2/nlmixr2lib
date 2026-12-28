@@ -57,10 +57,10 @@ The same information is available programmatically via
 | `lcl` | log(19.6 L/h) | Table 2 'CL/F' |
 | `lvc` | log(49.3 L) | Table 2 'V/F' |
 | `lmtt` | log(2.06 h) | Table 2 'MTT' |
-| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed), WT / 70 | Table 2 footnote a |
-| `e_race_asian_cl` | -0.101 | Table 2 'Asian relative to Black/mixed race' |
-| `e_sexf_cl` | -0.229 | Table 2 'Female relative to male' (CL/F) |
-| `e_sexf_vc` | -0.207 | Table 2 'Female relative to male' (V/F) |
+| `cov_wt_cl`, `cov_wt_vc` | 0.75, 1 (fixed), WT / 70 | Table 2 footnote a |
+| `cov_race_asian_cl` | -0.101 | Table 2 'Asian relative to Black/mixed race' |
+| `cov_sexf_cl` | -0.229 | Table 2 'Female relative to male' (CL/F) |
+| `cov_sexf_vc` | -0.207 | Table 2 'Female relative to male' (V/F) |
 | IIV CL/F, V/F, MTT | 44.8%, 32.1%, 57.4% CV | Table 2 'Interindividual variability' |
 | Correlations | CL-V 0.505, CL-MTT 0.769, V-MTT 0.575 | Table 2 'Correlation' |
 | `expSd` | 0.256 | Table 2 'eps_prop in log scale' |
@@ -99,9 +99,9 @@ grid <- expand.grid(WT = wt_grid, SEXF = 0:1, RACE_ASIAN = 0:1) |>
 
 # Typical CL/F from the packaged parameters for a given reference weight.
 cl_typ <- function(d, ref_wt) {
-  exp(theta[["lcl"]]) * (d$WT / ref_wt)^theta[["e_wt_cl"]] *
-    (1 + theta[["e_race_asian_cl"]] * d$RACE_ASIAN) *
-    (1 + theta[["e_sexf_cl"]] * d$SEXF)
+  exp(theta[["lcl"]]) * (d$WT / ref_wt)^theta[["cov_wt_cl"]] *
+    (1 + theta[["cov_race_asian_cl"]] * d$RACE_ASIAN) *
+    (1 + theta[["cov_sexf_cl"]] * d$SEXF)
 }
 
 # Median of a weighted mixture of log-normal AUCss distributions.

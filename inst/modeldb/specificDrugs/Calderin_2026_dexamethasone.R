@@ -197,15 +197,15 @@ Calderin_2026_dexamethasone <- function() {
     label("Log of relative oral bioavailability (fraction)") # Table 2 'Bioavailability (.)' = 1 Fixed
 
     # Allometric exponents on fat-free mass (Methods, Supplement S2, Table 2 footnote b)
-    e_ffm_cl <- fixed(0.75)
+    cov_ffm_cl <- fixed(0.75)
     label("Allometric exponent on fat-free mass for clearance (unitless)") # Methods & Supplement S2 'exponents for clearance and volume were fixed to 0.75 and 1, respectively'
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Allometric exponent on fat-free mass for central volume (unitless)") # Methods & Supplement S2 'exponents for clearance and volume were fixed to 0.75 and 1, respectively'
 
     # Concomitant lopinavir/ritonavir effect on clearance (Table 2; dOFV = -34.6, 1 df, P < 0.001)
     # Table 2 reports typical CL/F = 131 L/h (no LPV/r) and 11.5 L/h (with LPV/r) at FFM = 45 kg;
     # encoded as multiplicative ratio 11.5 / 131 = 0.08779 (-91.2% change in CL/F).
-    e_lpv_cl <- 11.5 / 131
+    cov_lpv_cl <- 11.5 / 131
     label("Multiplicative factor on clearance with concomitant lopinavir/ritonavir (unitless)") # Table 2 'Clearance with lopinavir/ritonavir-based ART (L/h)' = 11.5 (95% CI: 6.15-20.2) / 131
 
     # Between-subject variability (Table 2)
@@ -256,8 +256,8 @@ Calderin_2026_dexamethasone <- function() {
       oc5 * etaiov_lka_5 + oc6 * etaiov_lka_6
 
     # 2. Individual PK parameters (allometric scaling on FFM, reference 45 kg)
-    cl <- exp(lcl + etalcl) * (FFM / 45)^e_ffm_cl * e_lpv_cl^CONMED_LPV
-    vc <- exp(lvc) * (FFM / 45)^e_ffm_vc
+    cl <- exp(lcl + etalcl) * (FFM / 45)^cov_ffm_cl * cov_lpv_cl^CONMED_LPV
+    vc <- exp(lvc) * (FFM / 45)^cov_ffm_vc
     ka <- exp(lka + iov_ka)
     fdepot <- exp(lfdepot + iov_fdepot)
 

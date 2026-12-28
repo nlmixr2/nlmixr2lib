@@ -89,10 +89,10 @@ initial estimates and were not used.
 | `lke0` (kIC) | fixed(log(0.0005)) 1/h | Table 2 (FIX, Keel et al.); Results 3.1 |
 | `lic50` (IC50) | fixed(log(0.38)) mg/L | Table 2 (FIX, Keel et al.); Results 3.1 |
 | `lfcl_noinh` (RCLF) | log(0.798) | Table 2; THETA(8) |
-| `e_wt_cl`, `e_wt_vc` | fixed(0.75), fixed(1) | Methods 2.2.3; Text S1 TVCL / TVV |
-| `e_hiv_pos_cl` | 0.43 | Table 2; Text S1 `CLHIV = (1 + THETA(10))` |
-| `e_sexf_ka` | 0.95 | Table 2; Text S1 `KASEX = (1 + THETA(11))`, SEX = 1 female (Discussion) |
-| `e_conmed_pgp_inh_mtt` | 0.96 | Table 2; Text S1 `MTTPGP_INH = (1 + THETA(12))` |
+| `cov_wt_cl`, `cov_wt_vc` | fixed(0.75), fixed(1) | Methods 2.2.3; Text S1 TVCL / TVV |
+| `cov_hiv_pos_cl` | 0.43 | Table 2; Text S1 `CLHIV = (1 + THETA(10))` |
+| `cov_sexf_ka` | 0.95 | Table 2; Text S1 `KASEX = (1 + THETA(11))`, SEX = 1 female (Discussion) |
+| `cov_conmed_pgp_inh_mtt` | 0.96 | Table 2; Text S1 `MTTPGP_INH = (1 + THETA(12))` |
 | `etalcl`, `etalmtt` | 0.26^2, 0.62^2 | Table 2 IIV rows, footnote a (SD) |
 | `etaiov_cl_1..7` | 0.27^2 | Table 2 IOV row, footnote b (SD); Text S1 BLOCK(1) SAME x 7 |
 | `etaiov_vc_1..7` | 0.26^2 | Table 2 IOV row; Text S1 |

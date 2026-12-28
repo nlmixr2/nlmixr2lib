@@ -74,7 +74,7 @@ Taylor_2020_methotrexate <- function() {
     lvp2 <- log(13.1)  ; label("Non-vascular peripheral volume; normalized to 1.73 m^2 (L)")                            # Taylor 2020 Table 3: V3 13.1 L/1.73 m^2 (RSE 5%)
 
     # Covariate effect: power exponent of SCr / 29 on CL only.
-    e_creat_cl <- -0.247; label("Power exponent of serum creatinine (SCr / 29) on CL (unitless)")   # Taylor 2020 Table 3: SCr -0.247 (RSE 5.7%); covariate equation on page 638
+    cov_creat_cl <- -0.247; label("Power exponent of serum creatinine (SCr / 29) on CL (unitless)")   # Taylor 2020 Table 3: SCr -0.247 (RSE 5.7%); covariate equation on page 638
 
     # Inter-individual variability (log-normal). Taylor 2020 Table 3 reports
     # the "Interindividual variability" column as the variance (omega^2) on the
@@ -105,7 +105,7 @@ Taylor_2020_methotrexate <- function() {
     # with BSA (normalized to 1.73 m^2). Only CL carries the serum-creatinine
     # power effect; SCr enters as a time-varying covariate. V1 and Q2 have no
     # IIV (fixed at 0 above) so their etas contribute zero by construction.
-    cl  <- exp(lcl  + etalcl)  * (BSA / 1.73) * (CREAT / 29)^e_creat_cl
+    cl  <- exp(lcl  + etalcl)  * (BSA / 1.73) * (CREAT / 29)^cov_creat_cl
     vc  <- exp(lvc  + etalvc)  * (BSA / 1.73)
     q   <- exp(lq   + etalq)   * (BSA / 1.73)
     vp  <- exp(lvp  + etalvp)  * (BSA / 1.73)

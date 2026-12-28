@@ -69,11 +69,11 @@ Kenmotsu_2017_docetaxel_anc <- function() {
     # Pharmacokinetics -- identical to modellib('Kenmotsu_2017_docetaxel').
     lcl <- log(14.5)
     label("Total docetaxel clearance per m^2 body surface area at AAG = 121 mg/dL, theta1 (L/h/m^2)") # Table 2, theta1 = 14.5 (SE 0.516)
-    e_aag_cl <- -0.495
+    cov_aag_cl <- -0.495
     label("Power exponent of AAG/121 mg/dL on CL, theta2 (unitless)") # Table 2, theta2 = -0.495 (SE 0.0816)
     lvc <- log(8.89)
     label("Central volume at ALB = 3.7 g/dL, theta3 (L)") # Table 2, theta3 = 8.89 (SE 0.403)
-    e_alb_vc <- -0.550
+    cov_alb_vc <- -0.550
     label("Power exponent of ALB/3.7 g/dL on Vc, theta4 (unitless)") # Table 2, theta4 = -0.550 (SE 0.185)
     lvss <- log(129)
     label("Volume of distribution at steady state, Vss (L)") # Table 2, Vss = 129 (SE 8.28)
@@ -99,8 +99,8 @@ Kenmotsu_2017_docetaxel_anc <- function() {
   })
 
   model({
-    cl <- exp(lcl + etalcl) * BSA * (AAG / 1.21)^e_aag_cl
-    vc <- exp(lvc + etalvc) * (ALB / 37)^e_alb_vc
+    cl <- exp(lcl + etalcl) * BSA * (AAG / 1.21)^cov_aag_cl
+    vc <- exp(lvc + etalvc) * (ALB / 37)^cov_alb_vc
     vss <- exp(lvss + etalvss)
     q <- exp(lq)
     vp <- vss - vc

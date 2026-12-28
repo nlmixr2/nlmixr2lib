@@ -83,11 +83,11 @@ pages 37-39 and in the model-building table on page 38 (final model = run
 | `lcl` | log(20.5 L/h) at 70 kg | p.44 table, CL (RSE 4.3%) |
 | `lvc_wtslope` | log(6.23 L) at 70 kg | p.44 table, Vc (RSE 7.8%); p.39 equation |
 | `lvc` | log(0.779 L) | p.44 table, B (RSE 16.9%); p.39 equation |
-| `e_age_vc` | -0.463 1/year | p.44 table, A (RSE 36.5%); p.39 equation |
+| `cov_age_vc` | -0.463 1/year | p.44 table, A (RSE 36.5%); p.39 equation |
 | `lq` | log(10.7 L/h) at 70 kg | p.44 table, Q (RSE 31.0%) |
 | `lvp` | log(5.95 L) at 70 kg | p.44 table, V2 (RSE 8.1%) |
-| `e_wt_cl` | 1 (fixed), on CL and Q | p.38 text; run 103 'CL,Q~1' |
-| `e_wt_vc_vp` | 1 (fixed), on Vc weight term and V2 | p.38-39 text; run 103 'Vc,V2~1'; p.39 equation |
+| `cov_wt_cl` | 1 (fixed), on CL and Q | p.38 text; run 103 'CL,Q~1' |
+| `cov_wt_vc_vp` | 1 (fixed), on Vc weight term and V2 | p.38-39 text; run 103 'Vc,V2~1'; p.39 equation |
 | `etalcl` | variance 0.184 | p.44 table, omega1^2 (IIV 42.9%) |
 | `etalvc` | variance 0.0982 | p.44 table, omega2^2 (IIV 31.3%) |
 | `propSd` | sqrt(0.108) = 0.3286 | p.44 table, sigma1^2 proportional (CV 32.8%) |
@@ -384,7 +384,7 @@ adolescents).
   constants as Vc, B and A. Following the additive-volume precedent in
   `Kim_2025_infliximab_ternant`, the weight-proportional term is
   `lvc_wtslope`, the weight-independent term is `lvc`, and the uncentred
-  exponential age coefficient on that term is `e_age_vc`.
+  exponential age coefficient on that term is `cov_age_vc`.
 * **Random effect on Vc.** The review places log-normal IIV on "central
   volume of distribution" without printing the code. The packaged model
   applies `etalvc` to the total Vc (both components), the usual NONMEM

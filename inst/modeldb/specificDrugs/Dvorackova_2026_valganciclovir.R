@@ -345,7 +345,7 @@ Dvorackova_2026_valganciclovir <- function() {
     # Covariate effect. Additive on the natural scale, so it is a
     # clearance in L/h rather than a unitless exponent.
     # ------------------------------------------------------------------
-    e_crcl_cl <- 4.96
+    cov_crcl_cl <- 4.96
     label("Additive eGFR slope theta_eGFR on CL, per unit of eGFR/85.2 (L/h)")
     # Table 3 theta_eGFR = 4.96 (RSE 16%), bootstrap 4.93 (2.70-6.78),
     # inside the equation 'CL = CLp + theta_eGFR x (eGFR/85.2), L/h'. The
@@ -396,7 +396,7 @@ Dvorackova_2026_valganciclovir <- function() {
     # This deliberately does not mu-reference etalcl -- an additive
     # covariate model cannot be written in mu-referenced form.
     # ------------------------------------------------------------------
-    cl <- (exp(lcl) + e_crcl_cl * (CRCL / 85.2)) * exp(etalcl)
+    cl <- (exp(lcl) + cov_crcl_cl * (CRCL / 85.2)) * exp(etalcl)
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp)
     q <- exp(lq)

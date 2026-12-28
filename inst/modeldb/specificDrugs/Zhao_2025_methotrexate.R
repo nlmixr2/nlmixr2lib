@@ -155,7 +155,7 @@ Zhao_2025_methotrexate <- function() {
         "Source column BLM. Enters CL as an EXPONENTIAL term, not a power",
         "term, per Zhao 2025 Eq. 5: 'CL = ... x e^BLM x ...' with",
         "'BLM = 0.08 when combined with BLM, otherwise = 0'. Encoded here as",
-        "exp(e_bleomycin_cl * CONMED_BLEOMYCIN) so the coefficient 0.08 and",
+        "exp(cov_bleomycin_cl * CONMED_BLEOMYCIN) so the coefficient 0.08 and",
         "the 0/1 indicator are separated; exp(0.08) = 1.083, matching the",
         "paper's headline claim in the Abstract and Discussion",
         "('Co-administration with bleomycin could increase MTX CL by a factor",
@@ -412,12 +412,12 @@ Zhao_2025_methotrexate <- function() {
     # covariate divided by its cohort median (Methods 2.5.2: 'Continuous
     # covariates were standardized to their respective median values before
     # analysis'); the bleomycin term is exponential.
-    e_crcl_cl      <-  0.23; label("Power exponent of BSA-normalized eGFR on CL (unitless)")      # Table 3 'eGFR on CL' = 0.23 (%RSE 0.14, 95% CI 0.17-0.29; bootstrap 0.23, 95% CI 0.17-0.29); Eq. 5
-    e_wt_cl        <-  0.39; label("Power exponent of body weight on CL (unitless)")              # Table 3 'BW on CL' = 0.39 (%RSE 0.09, 95% CI 0.32-0.46; bootstrap 0.39, 95% CI 0.32-0.46); Eq. 5
-    e_tbili_cl     <- -0.05; label("Power exponent of total bilirubin on CL (unitless)")          # Table 3 'TBIL on CL' = -0.05 (95% CI -0.07 to -0.02; bootstrap -0.05, same CI); Eq. 5
-    e_alb_cl       <- -0.18; label("Power exponent of serum albumin on CL (unitless)")            # Table 3 'ALB on CL' = -0.18 (95% CI -0.31 to -0.04; bootstrap -0.18, same CI); Eq. 5
-    e_bleomycin_cl <-  0.08; label("Log-scale effect of concomitant bleomycin on CL (unitless)")  # Table 3 'BLM on CL' = 0.08 (%RSE 0.16, 95% CI 0.05-0.10; bootstrap 0.08, 95% CI 0.05-0.10); Eq. 5 'BLM = 0.08 when combined with BLM, otherwise = 0'; exp(0.08) = 1.083, the 1.08-fold increase quoted in the Abstract
-    e_wt_vc        <-  0.31; label("Power exponent of body weight on Vc (unitless)")              # Table 3 'BW on V (L)' = 0.31 (%RSE 0.12, 95% CI 0.24-0.39; bootstrap 0.31, 95% CI 0.24-0.39); Eq. 6
+    cov_crcl_cl      <-  0.23; label("Power exponent of BSA-normalized eGFR on CL (unitless)")      # Table 3 'eGFR on CL' = 0.23 (%RSE 0.14, 95% CI 0.17-0.29; bootstrap 0.23, 95% CI 0.17-0.29); Eq. 5
+    cov_wt_cl        <-  0.39; label("Power exponent of body weight on CL (unitless)")              # Table 3 'BW on CL' = 0.39 (%RSE 0.09, 95% CI 0.32-0.46; bootstrap 0.39, 95% CI 0.32-0.46); Eq. 5
+    cov_tbili_cl     <- -0.05; label("Power exponent of total bilirubin on CL (unitless)")          # Table 3 'TBIL on CL' = -0.05 (95% CI -0.07 to -0.02; bootstrap -0.05, same CI); Eq. 5
+    cov_alb_cl       <- -0.18; label("Power exponent of serum albumin on CL (unitless)")            # Table 3 'ALB on CL' = -0.18 (95% CI -0.31 to -0.04; bootstrap -0.18, same CI); Eq. 5
+    cov_bleomycin_cl <-  0.08; label("Log-scale effect of concomitant bleomycin on CL (unitless)")  # Table 3 'BLM on CL' = 0.08 (%RSE 0.16, 95% CI 0.05-0.10; bootstrap 0.08, 95% CI 0.05-0.10); Eq. 5 'BLM = 0.08 when combined with BLM, otherwise = 0'; exp(0.08) = 1.083, the 1.08-fold increase quoted in the Abstract
+    cov_wt_vc        <-  0.31; label("Power exponent of body weight on Vc (unitless)")              # Table 3 'BW on V (L)' = 0.31 (%RSE 0.12, 95% CI 0.24-0.39; bootstrap 0.31, 95% CI 0.24-0.39); Eq. 6
 
     # Between-subject variability, exponential per Methods 2.5.1 Eq. 1
     # (theta = theta_TV x e^eta, eta ~ N(0, omega^2)). Table 3 labels its two
@@ -473,12 +473,12 @@ Zhao_2025_methotrexate <- function() {
     # term multiply the typical clearance; a single power term scales Vc.
     # Q and Vp carry neither a covariate nor a random effect.
     cl <- exp(lcl + etalcl) *
-      (CRCL / 102.2)^e_crcl_cl *
-      (WT / 47)^e_wt_cl *
-      exp(e_bleomycin_cl * CONMED_BLEOMYCIN) *
-      (TBILI / 15.3)^e_tbili_cl *
-      (ALB / 40.9)^e_alb_cl
-    vc <- exp(lvc + etalvc) * (WT / 47)^e_wt_vc
+      (CRCL / 102.2)^cov_crcl_cl *
+      (WT / 47)^cov_wt_cl *
+      exp(cov_bleomycin_cl * CONMED_BLEOMYCIN) *
+      (TBILI / 15.3)^cov_tbili_cl *
+      (ALB / 40.9)^cov_alb_cl
+    vc <- exp(lvc + etalvc) * (WT / 47)^cov_wt_vc
     q  <- exp(lq)
     vp <- exp(lvp)
 

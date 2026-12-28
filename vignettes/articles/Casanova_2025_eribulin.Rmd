@@ -86,10 +86,10 @@ source trace for all parameters and equations.
 | `lvp` (`Theta_V2`) | `log(2.03)` (2.03 L, RSE 6.11%, 95% CI 1.79-2.27) | Supplementary Table 5; main text Pharmacokinetics |
 | `lq2` (`Theta_Q3`) | `log(5.31)` (5.31 L/h, RSE 2.82%, 95% CI 5.02-5.60) | Supplementary Table 5 |
 | `lvp2` (`Theta_V3`) | `log(106)` (106 L, RSE 2.60%, 95% CI 101-111) | Supplementary Table 5; main text Pharmacokinetics |
-| `e_wt_cl`, `e_wt_q`, `e_wt_q2` | `fixed(0.75)` (reference WT 67 kg) | Supplementary Table 5 (`(WGT/67)^0.75`) |
-| `e_wt_vc`, `e_wt_vp`, `e_wt_vp2` | `fixed(1)` (reference WT 67 kg) | Supplementary Table 5 (`(WGT/67)`) |
-| `e_alb_cl` (`Theta_ALB`) | `0.734` (RSE 16.1%, 95% CI 0.503-0.965; ref 4.1 g/dL) | Supplementary Table 5 (`(ALB/4.1)^Theta_ALB`) |
-| `e_tbili_cl` (`Theta_BILI`) | `-0.143` (RSE 33.7%, 95% CI -0.237 to -0.0485; ref 0.43 mg/dL) | Supplementary Table 5 (`(BILI/0.43)^Theta_BILI`) |
+| `cov_wt_cl`, `cov_wt_q`, `cov_wt_q2` | `fixed(0.75)` (reference WT 67 kg) | Supplementary Table 5 (`(WGT/67)^0.75`) |
+| `cov_wt_vc`, `cov_wt_vp`, `cov_wt_vp2` | `fixed(1)` (reference WT 67 kg) | Supplementary Table 5 (`(WGT/67)`) |
+| `cov_alb_cl` (`Theta_ALB`) | `0.734` (RSE 16.1%, 95% CI 0.503-0.965; ref 4.1 g/dL) | Supplementary Table 5 (`(ALB/4.1)^Theta_ALB`) |
+| `cov_tbili_cl` (`Theta_BILI`) | `-0.143` (RSE 33.7%, 95% CI -0.237 to -0.0485; ref 0.43 mg/dL) | Supplementary Table 5 (`(BILI/0.43)^Theta_BILI`) |
 | `etalcl` (`omega^2 CL`) | `0.225` (RSE 8.84%, 47.4% CV) | Supplementary Table 5 |
 | `etalvc` (`omega^2 V1`) | `0.0580` (RSE 25.3%, 24.1% CV) | Supplementary Table 5 |
 | `etalq2` (`omega^2 Q3`) | `0.233` (RSE 13.9%, 48.3% CV) | Supplementary Table 5 |

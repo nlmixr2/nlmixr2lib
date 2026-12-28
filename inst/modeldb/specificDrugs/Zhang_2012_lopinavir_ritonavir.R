@@ -171,9 +171,9 @@ Zhang_2012_lopinavir_ritonavir <- function() {
     # allometric scaling of central and peripheral volumes' (Results 'Model
     # description' paragraph 4).
     # ==========================================================================
-    e_ffm_cl <- fixed(0.75);  label("Allometric exponent of FFM on CL/F for both LPV and RTV; Holford convention (unitless)")
-    e_wt_vc  <- fixed(1.0);   label("Allometric exponent of WT on Vc/F for both LPV and RTV; Holford convention (unitless)")
-    e_wt_vp  <- fixed(1.0);   label("Allometric exponent of WT on Vp/F for RTV; Holford convention (unitless)")
+    cov_ffm_cl <- fixed(0.75);  label("Allometric exponent of FFM on CL/F for both LPV and RTV; Holford convention (unitless)")
+    cov_wt_vc  <- fixed(1.0);   label("Allometric exponent of WT on Vc/F for both LPV and RTV; Holford convention (unitless)")
+    cov_wt_vp  <- fixed(1.0);   label("Allometric exponent of WT on Vp/F for RTV; Holford convention (unitless)")
 
     # ==========================================================================
     # Concomitant rifampicin (CONMED_RIF) effects (Zhang 2012 Table 2 rows
@@ -181,11 +181,11 @@ Zhang_2012_lopinavir_ritonavir <- function() {
     # Implemented as multiplicative perturbations gated by the binary
     # CONMED_RIF indicator.
     # ==========================================================================
-    e_rif_cl     <- 0.710;  label("Multiplicative effect of CONMED_RIF on LPV CL/F; fraction increase (unitless)")                         # Table 2 RIF on LPV CL/F (+) = 71.0% (95% CI 65.7%-75.4%)
-    e_rif_cl_rtv <- 0.360;  label("Multiplicative effect of CONMED_RIF on RTV CL/F; fraction increase (unitless)")                         # Table 2 RIF on RTV CL/F (+) = 36.0% (95% CI 35.2%-40.0%)
-    e_rif_f      <- -0.20;  label("Multiplicative effect of CONMED_RIF on LPV F; fraction change (unitless)")                              # Table 2 LPV Relative F with RIF = 0.80 (95% CI 0.76-0.85); -20% vs no-RIF reference
-    e_rif_f_rtv  <- -0.45;  label("Multiplicative effect of CONMED_RIF on RTV F at the 100 mg reference RTV dose; fraction change (unitless)") # Table 2 RTV Relative F with RIF = 0.55 (95% CI 0.54-0.59) at standard 100 mg RTV dose; -45% vs no-RIF reference; the dose-dependent boost (e_dose_f_rtv) is applied multiplicatively on top of this RIF reduction
-    e_dose_f_rtv <- 0.0081; label("Multiplicative effect on RTV F per mg of RTV dose above the 100 mg reference; active only when CONMED_RIF = 1 (1/mg)") # Table 2 RTV 'Bioavailability/10 mg ritonavir (+)' = 8.1% (95% CI 5.7%-11.2%); per-10-mg coefficient -> 0.081/10 = 0.0081 per mg; reproduces Results 'Model description' paragraph 5: RTV F with RIF at 100 mg = 0.55, at 150 mg = 0.77, at 200 mg = 0.996
+    cov_rif_cl     <- 0.710;  label("Multiplicative effect of CONMED_RIF on LPV CL/F; fraction increase (unitless)")                         # Table 2 RIF on LPV CL/F (+) = 71.0% (95% CI 65.7%-75.4%)
+    cov_rif_cl_rtv <- 0.360;  label("Multiplicative effect of CONMED_RIF on RTV CL/F; fraction increase (unitless)")                         # Table 2 RIF on RTV CL/F (+) = 36.0% (95% CI 35.2%-40.0%)
+    cov_rif_f      <- -0.20;  label("Multiplicative effect of CONMED_RIF on LPV F; fraction change (unitless)")                              # Table 2 LPV Relative F with RIF = 0.80 (95% CI 0.76-0.85); -20% vs no-RIF reference
+    cov_rif_f_rtv  <- -0.45;  label("Multiplicative effect of CONMED_RIF on RTV F at the 100 mg reference RTV dose; fraction change (unitless)") # Table 2 RTV Relative F with RIF = 0.55 (95% CI 0.54-0.59) at standard 100 mg RTV dose; -45% vs no-RIF reference; the dose-dependent boost (cov_dose_f_rtv) is applied multiplicatively on top of this RIF reduction
+    cov_dose_f_rtv <- 0.0081; label("Multiplicative effect on RTV F per mg of RTV dose above the 100 mg reference; active only when CONMED_RIF = 1 (1/mg)") # Table 2 RTV 'Bioavailability/10 mg ritonavir (+)' = 8.1% (95% CI 5.7%-11.2%); per-10-mg coefficient -> 0.081/10 = 0.0081 per mg; reproduces Results 'Model description' paragraph 5: RTV F with RIF at 100 mg = 0.55, at 150 mg = 0.77, at 200 mg = 0.996
 
     # ==========================================================================
     # Diurnal variation (Zhang 2012 Results 'Model description' paragraph 6 and
@@ -197,9 +197,9 @@ Zhang_2012_lopinavir_ritonavir <- function() {
     # bioavailability boost (+42.0% LPV, +45.0% RTV) and the time-varying CL/F
     # reduction (-32.7% for both drugs).
     # ==========================================================================
-    e_eve_f        <-  0.420;  label("Multiplicative effect of evening-window dose on LPV F; fraction increase (unitless)")        # Table 2 Evening on LPV F (+) = 42.0% (95% CI 38.0%-48.2%)
-    e_eve_f_rtv    <-  0.450;  label("Multiplicative effect of evening-window dose on RTV F; fraction increase (unitless)")        # Table 2 Evening on RTV F (+) = 45.0% (95% CI 41.4%-53.6%)
-    e_overnight_cl <- -0.327;  label("Multiplicative effect of the overnight window on LPV and RTV CL/F; fraction change (unitless)") # Table 2 Evening on CL/F (-) = 32.7% (95% CI 29.6%-38.4%); shared between LPV and RTV per paper
+    cov_eve_f        <-  0.420;  label("Multiplicative effect of evening-window dose on LPV F; fraction increase (unitless)")        # Table 2 Evening on LPV F (+) = 42.0% (95% CI 38.0%-48.2%)
+    cov_eve_f_rtv    <-  0.450;  label("Multiplicative effect of evening-window dose on RTV F; fraction increase (unitless)")        # Table 2 Evening on RTV F (+) = 45.0% (95% CI 41.4%-53.6%)
+    cov_overnight_cl <- -0.327;  label("Multiplicative effect of the overnight window on LPV and RTV CL/F; fraction change (unitless)") # Table 2 Evening on CL/F (-) = 32.7% (95% CI 29.6%-38.4%); shared between LPV and RTV per paper
 
     # ==========================================================================
     # Inter-individual variability (Zhang 2012 Table 2 rows 'IIV CL/F (%CV)',
@@ -257,9 +257,9 @@ Zhang_2012_lopinavir_ritonavir <- function() {
     #    explicitly stated by Zhang 2012; the 70 / 50 kg defaults follow the
     #    most common Holford-school convention.
     # ------------------------------------------------------------------------
-    all_cl <- (FFM / 50)^e_ffm_cl
-    all_vc <- (WT  / 70)^e_wt_vc
-    all_vp <- (WT  / 70)^e_wt_vp
+    all_cl <- (FFM / 50)^cov_ffm_cl
+    all_vc <- (WT  / 70)^cov_wt_vc
+    all_vp <- (WT  / 70)^cov_wt_vp
 
     # ------------------------------------------------------------------------
     # 3. Ritonavir individual PK parameters. Computed first so that the RTV
@@ -273,14 +273,14 @@ Zhang_2012_lopinavir_ritonavir <- function() {
     vp_rtv  <- exp(lvp_rtv)              * all_vp
     q_rtv   <- exp(lq_rtv)               * all_cl
     cl_rtv  <- exp(lcl_rtv + etalcl_rtv) * all_cl *
-               (1 + e_rif_cl_rtv * CONMED_RIF) *
-               (1 + e_overnight_cl * overnight)
+               (1 + cov_rif_cl_rtv * CONMED_RIF) *
+               (1 + cov_overnight_cl * overnight)
 
     # ------------------------------------------------------------------------
     # 4. Ritonavir bioavailability. Composition (gated by the binary
     #    CONMED_RIF indicator on the rifampicin co-administration arm):
     #      Without RIF: F = 1 (reference).
-    #      With RIF:    F = (1 + e_rif_f_rtv) * (1 + e_dose_f_rtv * (DOSE-100))
+    #      With RIF:    F = (1 + cov_rif_f_rtv) * (1 + cov_dose_f_rtv * (DOSE-100))
     #                     = 0.55 at DOSE = 100 mg, 0.773 at 150 mg, 0.996 at 200 mg
     #                     (Zhang 2012 Results 'Model description' paragraph 5).
     #    On top of this, the evening-dose window applies a +45% multiplier
@@ -288,8 +288,8 @@ Zhang_2012_lopinavir_ritonavir <- function() {
     #    etalfdepot_rtv).
     # ------------------------------------------------------------------------
     fdepot_rtv <- ((1 - CONMED_RIF) +
-                   CONMED_RIF * (1 + e_rif_f_rtv) * (1 + e_dose_f_rtv * (DOSE - 100))) *
-                  (1 + e_eve_f_rtv * overnight) *
+                   CONMED_RIF * (1 + cov_rif_f_rtv) * (1 + cov_dose_f_rtv * (DOSE - 100))) *
+                  (1 + cov_eve_f_rtv * overnight) *
                   exp(lfdepot_rtv + etalfdepot_rtv)
 
     # ------------------------------------------------------------------------
@@ -307,17 +307,17 @@ Zhang_2012_lopinavir_ritonavir <- function() {
     ka_lpv <- exp(lka + etalka)
     vc_lpv <- exp(lvc + etalvc) * all_vc
     cl_lpv <- exp(lcl + etalcl) * all_cl *
-              (1 + e_rif_cl * CONMED_RIF) *
+              (1 + cov_rif_cl * CONMED_RIF) *
               (1 - inhib) *
-              (1 + e_overnight_cl * overnight)
+              (1 + cov_overnight_cl * overnight)
 
     # ------------------------------------------------------------------------
     # 7. Lopinavir bioavailability. Composition: CONMED_RIF reduces F by 20%,
     #    evening-window dose adds +42%, and the fixed F = 1 anchor plus IIV
     #    enter via exp(lfdepot + etalfdepot).
     # ------------------------------------------------------------------------
-    fdepot_lpv <- (1 + e_rif_f * CONMED_RIF) *
-                  (1 + e_eve_f * overnight) *
+    fdepot_lpv <- (1 + cov_rif_f * CONMED_RIF) *
+                  (1 + cov_eve_f * overnight) *
                   exp(lfdepot + etalfdepot)
 
     # ------------------------------------------------------------------------

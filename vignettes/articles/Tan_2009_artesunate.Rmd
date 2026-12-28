@@ -92,8 +92,8 @@ collects them in one place for review.
 | `lvc_dihydroart` -> V3/F = 97.1 L | log(97.1) | Table 2 (%RSE 4.85) |
 | `lq_dihydroart` -> Q/F = 5.74 L/h | log(5.74) | Table 2 (%RSE 12.8) |
 | `lvp_dihydroart` -> V4/F = 18.5 L | log(18.5) | Table 2 (%RSE 10.6) |
-| `e_fed_ka` -> -0.84 (multiplicative, fed reduces Ka 84%) | -0.84 | Table 2 (theta_FOOD-Ka, %RSE 2.32); Results p.7 (covariate equation Ka = 3.85 * (1 - 0.84 * FOOD)) |
-| `e_wt_cl_dihydroart` -> 1.9 L/h per kg above 61.5 kg | 1.9 | Table 2 (theta_WT-CLM/F, %RSE 16.3); Results p.7 (CLM/F = 93.7 + 1.9 * (WT - 61.5)) |
+| `cov_fed_ka` -> -0.84 (multiplicative, fed reduces Ka 84%) | -0.84 | Table 2 (theta_FOOD-Ka, %RSE 2.32); Results p.7 (covariate equation Ka = 3.85 * (1 - 0.84 * FOOD)) |
+| `cov_wt_cl_dihydroart` -> 1.9 L/h per kg above 61.5 kg | 1.9 | Table 2 (theta_WT-CLM/F, %RSE 16.3); Results p.7 (CLM/F = 93.7 + 1.9 * (WT - 61.5)) |
 | Reference body weight | 61.5 kg | Table 1 combined-cohort median; Results p.7 covariate centering |
 | IIV `var(etalcl)` | 0.131 (CV 36.2%) | Table 2 (eta_CL_AS, %RSE 17.8) |
 | IIV `var(etalvc)` | 0.330 (CV 57.4%) | Table 2 (eta_V2_AS, %RSE 20.9) |

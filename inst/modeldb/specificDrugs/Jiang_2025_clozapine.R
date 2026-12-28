@@ -202,14 +202,14 @@ Jiang_2025_clozapine <- function() {
     # Allometric exponents. Methods, Equation (v): 'N represents the allometric
     # coefficient: 0.75,1 for CL/F and V/F, respectively', citing Anderson &
     # Holford (2008). Asserted, not estimated: neither appears in Table 3.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F for WT/70, from Anderson & Holford 2008 (unitless)") # Methods Eq. (v) and Results Eq. (ix) exponent 0.75
-    e_wt_vc <- fixed(1); label("Allometric exponent on V/F for WT/70, from Anderson & Holford 2008 (unitless)") # Methods Eq. (v) and Results Eq. (x) exponent 1
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F for WT/70, from Anderson & Holford 2008 (unitless)") # Methods Eq. (v) and Results Eq. (ix) exponent 0.75
+    cov_wt_vc <- fixed(1); label("Allometric exponent on V/F for WT/70, from Anderson & Holford 2008 (unitless)") # Methods Eq. (v) and Results Eq. (x) exponent 1
 
     # Concomitant-fluvoxamine effect on CL/F, entered in the linear-shift form
     # of Methods Equation (vii), O_i = TV(O)*(1 + S*P_i). Results Equation (ix)
     # prints the assembled term as (1 - 0.565 * FLU), a 56.5% reduction in
     # apparent oral clearance (Results, Figure 3; Abstract).
-    e_flu_cl <- -0.565; label("Proportional change in CL/F with concomitant fluvoxamine (fraction)") # Table 3: theta_FLU = -0.565 (SE 9.6%; bootstrap median -0.558 [-0.822, -0.397])
+    cov_flu_cl <- -0.565; label("Proportional change in CL/F with concomitant fluvoxamine (fraction)") # Table 3: theta_FLU = -0.565 (SE 9.6%; bootstrap median -0.558 [-0.822, -0.397])
 
     # Between-subject variability. Methods Equation (i) is F_i = TV(F)*exp(eta_i),
     # exponential IIV. Table 3 labels the rows omega_CL/F and omega_V/F (not
@@ -234,8 +234,8 @@ Jiang_2025_clozapine <- function() {
     #      CL/F = 21.6 * (weight/70)^0.75 * (1 - 0.565 * FLU)
     #      V/F  = 140  * (weight/70)
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (1 + e_flu_cl * CONMED_FLUVOXAMINE)
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (1 + cov_flu_cl * CONMED_FLUVOXAMINE)
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
 
     # 2. Micro-constants
     kel <- cl / vc

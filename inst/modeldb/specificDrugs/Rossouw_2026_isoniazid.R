@@ -100,7 +100,7 @@ Rossouw_2026_isoniazid <- function() {
         "twice daily to week 12, taken together with the fixed-dose TB",
         "combination; all PK sampling was at week 5, so the indicator is",
         "time-fixed within the modelled period. Multiplies the prehepatic",
-        "bioavailability by (1 + e_conmed_metformin_fdepot) (control stream",
+        "bioavailability by (1 + cov_conmed_metformin_fdepot) (control stream",
         "MET_BIO = 1 + THETA(13)). dOFV -6.76."
       ),
       source_name = "METFORMIN"
@@ -192,7 +192,7 @@ Rossouw_2026_isoniazid <- function() {
     # CLint * fu is discussed in the vignette.
     lclint <- log(10.5)
     label("Intrinsic clearance CLint in slow acetylators at the reference fat-free mass of 45 kg (L/h)") # Table 3 'Slow acetylator (L/h)' = 10.5 (8.97-11.3); control stream THETA(2)
-    e_mix_fast_elim_clint <- log(28.8 / 10.5)
+    cov_mix_fast_elim_clint <- log(28.8 / 10.5)
     label("Log ratio of fast/intermediate- to slow-acetylator CLint (unitless)") # Table 3 'Fast/intermediate acetylator (L/h)' = 28.8 (24.3-29.5) over slow 10.5; control stream THETA(1) / THETA(2)
     lvc <- log(41.3)
     label("Central volume of distribution at the reference fat-free mass of 45 kg (L)") # Table 3 central volume = 41.3 L (37.7-45.0); control stream THETA(3)
@@ -208,12 +208,12 @@ Rossouw_2026_isoniazid <- function() {
     label("Hepatic plasma flow at the reference fat-free mass of 56.1 kg (L/h)") # Methods 'Qh fixed to 90 L/h for a standard 70 kg male'; control stream THETA(11) = 90 FIX with (FFM/56.1)^0.75; Table 3 76.3 L/h fixed at 45 kg
     fu <- fixed(0.95)
     label("Fraction of isoniazid unbound in plasma (unitless)") # Methods 'unbound fraction at 95%'; control stream THETA(12) = 0.95 FIX
-    e_conmed_metformin_fdepot <- -0.156
+    cov_conmed_metformin_fdepot <- -0.156
     label("Fractional change in prehepatic bioavailability with concomitant metformin (unitless)") # Table 3 metformin effect on bioavailability = -15.6% (-4.45 to -26.4); control stream THETA(13) initial value is -0.143
 
-    e_ffm_cl <- fixed(0.75)
+    cov_ffm_cl <- fixed(0.75)
     label("Allometric exponent of fat-free mass on clearance terms (unitless)") # Methods 'fixed allometric exponents (0.75 for clearances and 1 for volumes)'; control stream ALLMCL_FFM
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Allometric exponent of fat-free mass on volume terms (unitless)") # Methods; control stream ALLMV_FFM
 
     # Table 3 percentages are sqrt(exp(omega^2) - 1) of the control stream
@@ -241,15 +241,15 @@ Rossouw_2026_isoniazid <- function() {
     iov_ka <- oc1 * etaiov_ka_1 + oc2 * etaiov_ka_2
 
     # Mixture class selects the typical CLint (control stream IMP_NAT).
-    clint <- exp(lclint + e_mix_fast_elim_clint * MIX_FAST_ELIM + etalclint) *
-      (FFM / 45)^e_ffm_cl
-    vc <- exp(lvc) * (FFM / 45)^e_ffm_vc
-    vp <- exp(lvp) * (FFM / 45)^e_ffm_vc
-    q <- exp(lq) * (FFM / 45)^e_ffm_cl
-    q_liver <- exp(lq_liver) * (FFM / 56.1)^e_ffm_cl
+    clint <- exp(lclint + cov_mix_fast_elim_clint * MIX_FAST_ELIM + etalclint) *
+      (FFM / 45)^cov_ffm_cl
+    vc <- exp(lvc) * (FFM / 45)^cov_ffm_vc
+    vp <- exp(lvp) * (FFM / 45)^cov_ffm_vc
+    q <- exp(lq) * (FFM / 45)^cov_ffm_cl
+    q_liver <- exp(lq_liver) * (FFM / 56.1)^cov_ffm_cl
     ka <- exp(lka + iov_ka)
     fdepot <- exp(lfdepot + iov_fdepot) *
-      (1 + e_conmed_metformin_fdepot * CONMED_METFORMIN)
+      (1 + cov_conmed_metformin_fdepot * CONMED_METFORMIN)
 
     # Well-stirred liver without a liver compartment (control stream $PK):
     # EH = CLINT*FU/(CLINT*FU + QH); FH = 1 - EH; K = QH*EH/V; F1 = FH*BIO.

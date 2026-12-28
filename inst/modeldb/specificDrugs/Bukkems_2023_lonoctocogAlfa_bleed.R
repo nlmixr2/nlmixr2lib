@@ -124,9 +124,9 @@ Bukkems_2023_lonoctocogAlfa_bleed <- function() {
     lq <- log(1.52841); label("Intercompartmental clearance (dL/h)") # Appendix S2 THETA(4) = 1.52841; Table 2 Q 1.53 dL/h
     lvp <- log(2.40027); label("Peripheral volume of distribution (dL)") # Appendix S2 THETA(2) = 2.40027; Table 2 V2 2.40 dL
     lrbase <- log(0.265462); label("Endogenous FVIII activity (IU/dL)") # Appendix S2 THETA(7) = 0.265462; Table 2 0.27 IU/dL
-    e_wt_vc <- 0.833885; label("Power exponent of body weight on V1, centred at 68 kg (unitless)") # Appendix S2 THETA(5) = 0.833885; Table 2 0.84
-    e_wt_cl <- 0.702087; label("Power exponent of body weight on CL, centred at 68 kg (unitless)") # Appendix S2 THETA(6) = 0.702087; Table 2 0.70
-    e_vwf_cl <- -0.652459; label("Power exponent of VWF antigen on CL, centred at 113 IU/dL (unitless)") # Appendix S2 THETA(10) = -0.652459; Table 2 -0.65
+    cov_wt_vc <- 0.833885; label("Power exponent of body weight on V1, centred at 68 kg (unitless)") # Appendix S2 THETA(5) = 0.833885; Table 2 0.84
+    cov_wt_cl <- 0.702087; label("Power exponent of body weight on CL, centred at 68 kg (unitless)") # Appendix S2 THETA(6) = 0.702087; Table 2 0.70
+    cov_vwf_cl <- -0.652459; label("Power exponent of VWF antigen on CL, centred at 113 IU/dL (unitless)") # Appendix S2 THETA(10) = -0.652459; Table 2 -0.65
 
     etalvc ~ 0.0238443 # Appendix S2 $OMEGA 0.0238443 (IIV V1); Table 2 15.5 CV%
     etalcl + etalrbase ~ c(
@@ -156,8 +156,8 @@ Bukkems_2023_lonoctocogAlfa_bleed <- function() {
 
   model({
     # --- embedded PK (identical to modellib('Bukkems_2023_lonoctocogAlfa')) ---
-    cl <- exp(lcl + etalcl) * (WT / 68)^e_wt_cl * (VWF / 113)^e_vwf_cl
-    vc <- exp(lvc + etalvc) * (WT / 68)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 68)^cov_wt_cl * (VWF / 113)^cov_vwf_cl
+    vc <- exp(lvc + etalvc) * (WT / 68)^cov_wt_vc
     q <- exp(lq)
     vp <- exp(lvp)
     rbase <- exp(lrbase + etalrbase)

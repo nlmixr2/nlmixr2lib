@@ -67,12 +67,12 @@ below collects them in one place for review.
 | `lkbm` (biliary)                 | `log(11.7)` 1/h         | Table 2 kbm = 11.7 1/h (RSE 5.9%)                     |
 | `lkicv` (interconversion)        | `log(0.79)` 1/h         | Table 2 kint = 0.79 1/h (RSE 7.3%); renamed to kicv   |
 | `lvc_gluc` (Vcm)                 | `log(8.5)` L            | Table 2 Vcm = 8.5 L (RSE 17%)                         |
-| `e_fu_cl_met`                    | `5.55` per unit fu (%)  | Table 2 fu on CLmt 555 %/unit fu (RSE 23%)            |
-| `e_crcl_cl_renal`                | `0.0099` per mL/min/m2  | Table 2 GFR on CLrt 0.99 %/(mL/min/1.73 m^2) (RSE 7.7%)|
-| `e_sexf_cl_renal`                | `-0.31`                 | Table 2 Gender on CLrt -31% (RSE 17%)                 |
-| `e_probenecid_cl_renal`          | `-0.75`                 | Table 2 Probenecid on CLrt and Vmax -75% (RSE 3.9%)   |
-| `e_probenecid_vmax_gluc`         | `-0.75`                 | Table 2 (same shared estimate as above)               |
-| `e_wt_vc_vp`                     | `0.0094` per kg         | Table 2 Body weight on Vct and Vpt 0.94 %/kg (RSE 33%)|
+| `cov_fu_cl_met`                    | `5.55` per unit fu (%)  | Table 2 fu on CLmt 555 %/unit fu (RSE 23%)            |
+| `cov_crcl_cl_renal`                | `0.0099` per mL/min/m2  | Table 2 GFR on CLrt 0.99 %/(mL/min/1.73 m^2) (RSE 7.7%)|
+| `cov_sexf_cl_renal`                | `-0.31`                 | Table 2 Gender on CLrt -31% (RSE 17%)                 |
+| `cov_probenecid_cl_renal`          | `-0.75`                 | Table 2 Probenecid on CLrt and Vmax -75% (RSE 3.9%)   |
+| `cov_probenecid_vmax_gluc`         | `-0.75`                 | Table 2 (same shared estimate as above)               |
+| `cov_wt_vc_vp`                     | `0.0094` per kg         | Table 2 Body weight on Vct and Vpt 0.94 %/kg (RSE 33%)|
 | `etalcl_met` (CV%)               | `0.0319` (18% CV)       | Table 2 parametric CLmt 18% CV                        |
 | `etalcl_renal` (CV%)             | `0.0392` (20% CV)       | Table 2 parametric CLrt 20% CV                        |
 | `etalvc` (CV%)                   | `0.1416` (39% CV)       | Table 2 parametric Vct 39% CV                         |
@@ -492,9 +492,9 @@ attributes to the interconversion mechanism.
   value.** Hamren 2008 Table 2 reports a single shared theta for the
   probenecid effect that was applied jointly to CLrt and Vmax during NONMEM
   estimation (Methods 'Pharmacokinetic modelling'). The packaged model
-  carries `e_probenecid_cl_renal` and `e_probenecid_vmax_gluc` as two
+  carries `cov_probenecid_cl_renal` and `cov_probenecid_vmax_gluc` as two
   separate parameters initialised to the same -0.75 value so that each
-  covariate-parameter pair follows the canonical `e_<cov>_<param>` naming.
+  covariate-parameter pair follows the canonical `cov_<cov>_<param>` naming.
   Numerically identical to the source paper's encoding for any simulation
   use case; the deviation is structural only.
 
@@ -543,7 +543,7 @@ attributes to the interconversion mechanism.
   the per-cohort median (0.11% IRF, 0.09% controls) and SEXF at a
   per-cohort fraction (0.30 IRF, 0.40 controls) -- so the simulated SEXF
   column is a real-valued probability rather than a hard 0/1 indicator,
-  which the linear `(1 + e_sexf_cl_renal * SEXF)` form accepts because
+  which the linear `(1 + cov_sexf_cl_renal * SEXF)` form accepts because
   the coefficient is small (-0.31). For a hard 0/1 cohort, redefine SEXF
   per-subject (binomial draw with the cohort median p) rather than
   per-cohort.
@@ -552,7 +552,7 @@ attributes to the interconversion mechanism.
   time-fixed at the per-cohort median (84 kg IRF, 75 kg controls).
   Subject-level variability across the published WT range
   (62-107 kg IRF, 60-97 kg controls) is not simulated here because the
-  WT covariate effect on Vct and Vpt is small (`e_wt_vc_vp = 0.0094`
+  WT covariate effect on Vct and Vpt is small (`cov_wt_vc_vp = 0.0094`
   per kg over 80 kg, so the realised effect is approximately +/-25%
   across the cohort range and contributes a minor share of the plasma
   variability seen in Figures 3-4 relative to the IIV on CLmt, CLrt,

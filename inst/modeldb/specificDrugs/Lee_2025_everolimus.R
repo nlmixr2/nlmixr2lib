@@ -25,8 +25,8 @@ Lee_2025_everolimus <- function() {
       notes = paste(
         "Supplied in the canonical SI unit g/L and converted inside model()",
         "to the g/dL the paper used (alb_gdL = ALB * 0.1). Enters CL/F",
-        "exponentially, exp(e_alb_cl * (ALB_gdL - 4.09)), and Vd/F linearly,",
-        "1 + e_alb_vc * (ALB_gdL - 4.09). The centring value 4.09 g/dL is the",
+        "exponentially, exp(cov_alb_cl * (ALB_gdL - 4.09)), and Vd/F linearly,",
+        "1 + cov_alb_vc * (ALB_gdL - 4.09). The centring value 4.09 g/dL is the",
         "population median printed in the paper's covariate equations for the",
         "retrospective model; the refined (Table 5) model is stated to use the",
         "same covariates and procedures but its centring values are not",
@@ -42,7 +42,7 @@ Lee_2025_everolimus <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Enters CL/F linearly, 1 + e_bsa_cl * (BSA - 1.71); 1.71 m^2 is the",
+        "Enters CL/F linearly, 1 + cov_bsa_cl * (BSA - 1.71); 1.71 m^2 is the",
         "population median printed in the paper's covariate equations and is",
         "carried over to the refined model (see ALB notes). Retrospective",
         "cohort 1.7 +/- 0.1 m^2 (Table 1); prospective cohort 1.76 +/- 0.19",
@@ -56,7 +56,7 @@ Lee_2025_everolimus <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Enters CL/F linearly, 1 + e_cp_tacrolimus_cl * (CP_TACROLIMUS_NGML -",
+        "Enters CL/F linearly, 1 + cov_cp_tacrolimus_cl * (CP_TACROLIMUS_NGML -",
         "4.11), with a negative slope (higher tacrolimus trough, lower",
         "everolimus CL/F; both are CYP3A / P-glycoprotein substrates).",
         "4.11 ng/mL is the population median printed in the paper's covariate",
@@ -152,10 +152,10 @@ Lee_2025_everolimus <- function() {
     lcl <- log(15.0); label("Apparent oral clearance CL/F at ALB 4.09 g/dL, BSA 1.71 m^2, tacrolimus trough 4.11 ng/mL (L/h)") # Table 5 CL/F = 15.0 L/h (RSE 3.3%)
     lvc <- log(862.0); label("Apparent volume of distribution Vd/F at ALB 4.09 g/dL (L)") # Table 5 Vd/F = 862.0 L (RSE 9.2%)
 
-    e_alb_cl <- 0.122; label("Exponential albumin coefficient on CL/F (1/(g/dL))") # Table 5 CL ALB = 0.122 (RSE 22.9%)
-    e_bsa_cl <- 0.474; label("Linear BSA coefficient on CL/F (1/m^2)") # Table 5 CL BSA = 0.474 (RSE 91.4%)
-    e_cp_tacrolimus_cl <- -0.026; label("Linear tacrolimus-trough coefficient on CL/F (1/(ng/mL))") # Table 5 CL TAC = -0.026 (RSE 17.9%)
-    e_alb_vc <- 0.101; label("Linear albumin coefficient on Vd/F (1/(g/dL))") # Table 5 Vd ALB = 0.101 (RSE 19.3%)
+    cov_alb_cl <- 0.122; label("Exponential albumin coefficient on CL/F (1/(g/dL))") # Table 5 CL ALB = 0.122 (RSE 22.9%)
+    cov_bsa_cl <- 0.474; label("Linear BSA coefficient on CL/F (1/m^2)") # Table 5 CL BSA = 0.474 (RSE 91.4%)
+    cov_cp_tacrolimus_cl <- -0.026; label("Linear tacrolimus-trough coefficient on CL/F (1/(ng/mL))") # Table 5 CL TAC = -0.026 (RSE 17.9%)
+    cov_alb_vc <- 0.101; label("Linear albumin coefficient on Vd/F (1/(g/dL))") # Table 5 Vd ALB = 0.101 (RSE 19.3%)
 
     etalcl ~ 0.127 # Table 5 omega2 CL/F = 0.127 (36.8% CV)
     etalvc ~ 0.743 # Table 5 omega2 Vd/F = 0.743 (105% CV)
@@ -170,10 +170,10 @@ Lee_2025_everolimus <- function() {
     # Covariate equations (Results): CL_ALB = exp(theta * (ALB - 4.09)),
     # CL_BSA = 1 + theta * (BSA - 1.71), CL_TAC = 1 - 0.0236 * (TAC - 4.11)
     # in the retrospective print; Vd/F = TV * (1 + theta * (ALB - 4.09)).
-    cl_alb <- exp(e_alb_cl * (alb_gdL - 4.09))
-    cl_bsa <- 1 + e_bsa_cl * (BSA - 1.71)
-    cl_tac <- 1 + e_cp_tacrolimus_cl * (CP_TACROLIMUS_NGML - 4.11)
-    vc_alb <- 1 + e_alb_vc * (alb_gdL - 4.09)
+    cl_alb <- exp(cov_alb_cl * (alb_gdL - 4.09))
+    cl_bsa <- 1 + cov_bsa_cl * (BSA - 1.71)
+    cl_tac <- 1 + cov_cp_tacrolimus_cl * (CP_TACROLIMUS_NGML - 4.11)
+    vc_alb <- 1 + cov_alb_vc * (alb_gdL - 4.09)
 
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) * cl_alb * cl_bsa * cl_tac

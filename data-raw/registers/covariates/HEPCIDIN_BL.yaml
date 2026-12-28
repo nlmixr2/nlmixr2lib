@@ -16,6 +16,6 @@ notes: 'Reference: used with a normalized power form `(HEPCIDIN_BL / ref)^expone
   Reference observed: 121.356 ng/mL (Mahar 2025 control stream `medBhep`, also imputed
   when missing). Distinct from the `hep` hepcidin state of `Angeli_2016_iron_hepcidin.R`,
   which is a modelled time-varying output rather than a baseline covariate. The covariate-effect
-  parameter form is `e_hepcidin_bl_<param>`. Name ratified 2026-11-06.'
+  parameter form is `cov_hepcidin_bl_<param>`. Name ratified 2026-11-06.'
 gloss: canonical for baseline serum hepcidin concentration
 section: Hematology

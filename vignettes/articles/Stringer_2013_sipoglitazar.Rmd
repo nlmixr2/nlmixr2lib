@@ -91,7 +91,7 @@ entry in `inst/modeldb/specificDrugs/Stringer_2013_sipoglitazar.R` and
 | `lq` | 0.313 L/h | 0.311 L/h | Table 2 / Suppl. Table A1, `Q` |
 | `lka` | 2.07 1/h | 2.15 1/h | Table 2 / Suppl. Table A1, `ka` / `ka1` |
 | `ld1` | 0.568 h | 0.637 h | Table 2 / Suppl. Table A1, `D1` |
-| `e_ffm_vc` | 0.00349 1/kg | 0.00556 1/kg | Table 2 / Suppl. Table A1, `theta(f)`; form from equation 4 |
+| `cov_ffm_vc` | 0.00349 1/kg | 0.00556 1/kg | Table 2 / Suppl. Table A1, `theta(f)`; form from equation 4 |
 | Covariate equation | `P = theta(i) * (1 + theta(f) * (COV - COV_median))` | same | Equation 4, p. 258 |
 | IIV form | `theta_i = theta_mean * exp(eta_i)` | same | Equation 1, p. 258 |
 | `etalcl` | 40.25% CV | 38.21% CV | Table 2 / Suppl. Table A1, IIV column |

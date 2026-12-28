@@ -36,7 +36,7 @@ Ali_2023_TB_maxdQTcF <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Enters as e_age_e0 * (AGE - 2.83) (supplemental Table S2 equation).",
+      notes = "Enters as cov_age_e0 * (AGE - 2.83) (supplemental Table S2 equation).",
       source_name = "Age"
     ),
     QTC_BL = list(
@@ -44,7 +44,7 @@ Ali_2023_TB_maxdQTcF <- function() {
       units = "ms",
       type = "continuous",
       reference_category = NULL,
-      notes = "Fridericia correction. 'QTcF at pre-dose (or time after dose = 0)' (supplemental Table S2 footnote); not a pre-treatment baseline. The paper does not say which visit's pre-dose value is used when a child had several visits. Enters as e_qtc_bl_e0 * (QTC_BL - 363) / 10.",
+      notes = "Fridericia correction. 'QTcF at pre-dose (or time after dose = 0)' (supplemental Table S2 footnote); not a pre-treatment baseline. The paper does not say which visit's pre-dose value is used when a child had several visits. Enters as cov_qtc_bl_e0 * (QTC_BL - 363) / 10.",
       source_name = "QTcF0"
     ),
     CONMED_CLOFAZIMINE = list(
@@ -109,11 +109,11 @@ Ali_2023_TB_maxdQTcF <- function() {
     # Ali 2023 supplemental Table S2, 'Multivariate analysis' column.
     e0 <- 14.5
     label("Maximum DeltaQTcF at 2.83 years and pre-dose QTcF 363 ms, without clofazimine+moxifloxacin (ms)") # Table S2 'Intercept (ms)' = 14.5 (95% CI 10.1, 18.9)
-    e_clofazimine_moxifloxacin_e0 <- 13.4
+    cov_clofazimine_moxifloxacin_e0 <- 13.4
     label("Additive increase in maximum DeltaQTcF with clofazimine and moxifloxacin together (ms)") # Table S2 'theta, CFZ+MFX' = 13.4 (95% CI 6.1, 20.7); Results 'The maximum DeltaQTcF was 13.4 ms greater in CFZ+MFX recipients'
-    e_age_e0 <- 1.1
+    cov_age_e0 <- 1.1
     label("Additive effect of age on maximum DeltaQTcF, per year from 2.83 years (ms/year)") # Table S2 'theta, Age (ms per year)' = 1.1 (95% CI 0.3, 1.9)
-    e_qtc_bl_e0 <- -2.1
+    cov_qtc_bl_e0 <- -2.1
     label("Additive effect of pre-dose QTcF on maximum DeltaQTcF, per 10 ms from 363 ms (ms/(10 ms))") # Table S2 'theta, QTcF0 (ms/10 ms)' = -2.1 (95% CI -3.3, -0.9)
 
     addSd <- fixed(0)
@@ -127,9 +127,9 @@ Ali_2023_TB_maxdQTcF <- function() {
 
     cfz_mfx <- CONMED_CLOFAZIMINE * CONMED_MOXIFLOXACIN
 
-    QTcF <- e0 + e_clofazimine_moxifloxacin_e0 * cfz_mfx +
-      e_age_e0 * (AGE - age_ref) +
-      e_qtc_bl_e0 * (QTC_BL - qtc_bl_ref) / 10
+    QTcF <- e0 + cov_clofazimine_moxifloxacin_e0 * cfz_mfx +
+      cov_age_e0 * (AGE - age_ref) +
+      cov_qtc_bl_e0 * (QTC_BL - qtc_bl_ref) / 10
     QTcF ~ add(addSd)
   })
 }

@@ -92,7 +92,7 @@ Sidamo_2022_levofloxacin <- function() {
     # Power exponent of serum creatinine on CL/F (Methods Equation 1). Not
     # reported: Table 2 prints one value for the 'Cr (mg/dL)' row, 1.1, read
     # here as the centring value COVmean; see the vignette Assumptions.
-    e_creat_cl <- fixed(0); label("Power exponent of (CREAT/1.1) on CL/F; unreported in source (unitless)")
+    cov_creat_cl <- fixed(0); label("Power exponent of (CREAT/1.1) on CL/F; unreported in source (unitless)")
 
     # IIV: Table 2 '%CV (Shrinkage, %)' column, converted to log-normal
     # variances omega^2 = log(1 + CV^2) (Methods Equation 3, exponential IIV).
@@ -111,7 +111,7 @@ Sidamo_2022_levofloxacin <- function() {
   model({
     ka <- exp(lka + etalka)
     vc <- exp(lvc + etalvc)
-    cl <- exp(lcl + etalcl) * (CREAT / 1.1)^e_creat_cl
+    cl <- exp(lcl + etalcl) * (CREAT / 1.1)^cov_creat_cl
     tlag <- exp(ltlag + etaltlag)
 
     kel <- cl / vc

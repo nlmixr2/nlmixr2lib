@@ -94,7 +94,7 @@ collects them in one place.
 | `lvp` | 10.82 L | Table 3, `tvV2` (RSE 9.51%, 95% CI 8.78-12.86) |
 | `lcl` | 3.20 L/h | Table 3, `tvCl` (RSE 10.16%, 95% CI 2.55-3.84) |
 | `lq` | 3.23 L/h | Table 3, `tvCl2` (RSE 27.03%, 95% CI 1.50-4.96) |
-| `e_crcl_cl` | 0.39 | Table 3, `dCldCrCL` (RSE 13.18%, 95% CI 0.29-0.50; bootstrap 95% CI -0.94 to 1.20) |
+| `cov_crcl_cl` | 0.39 | Table 3, `dCldCrCL` (RSE 13.18%, 95% CI 0.29-0.50; bootstrap 95% CI -0.94 to 1.20) |
 | CrCL centring | 116.3 mL/min | Results text: "where 116.3 mL/min was the median of CrCL" |
 | `etalvc` variance | 0.807 | Table 3, `omega^2 V` (eta-shrinkage 3.88%) |
 | `etalcl` variance | 0.151 | Table 3, `omega^2 CL` (eta-shrinkage 0.94%) |

@@ -125,15 +125,15 @@ MohmaedAli_2026_alectinib <- function() {
     label("Relative bioavailability, fed (unitless)") # Table 2 'Ffed' = 1 Fixed; THETA(5) 1 FIX
 
     # Fasted-state effects, multiplicative on the fed value: THETA**FASTED.
-    e_fasted_mtt <- 0.72
+    cov_fasted_mtt <- 0.72
     label("Fasted-to-fed ratio of the mean transit time (unitless)") # Table 2 'MTTfasted (fraction of fed state)' = 0.72 (RSE 20.5%); THETA(4)
-    e_fasted_fdepot <- 0.65
+    cov_fasted_fdepot <- 0.65
     label("Fasted-to-fed ratio of relative bioavailability (unitless)") # Table 2 'Ffasted (fraction of fed state)' = 0.65 (RSE 12.4%); THETA(6)
 
     # Allometric exponents fixed a priori (Methods 'Model development').
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL/F (unitless)") # Methods: 'fixed exponents of 0.75 and 1 for CL/F and VD/F'; Data S1 (WT/70)**0.75
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on V/F (unitless)") # Methods: 'fixed exponents of 0.75 and 1 for CL/F and VD/F'; Data S1 (WT/70)**1
 
     # IIV on CL/F and V/F fixed to the EMA alectinib model; the Data S1
@@ -171,10 +171,10 @@ MohmaedAli_2026_alectinib <- function() {
     fasted <- 1 - FED
 
     # Individual parameters (Data S1 $PK).
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    mtt <- exp(lmtt + etalmtt + iov_mtt) * e_fasted_mtt^fasted
-    fdepot <- exp(lfdepot + etalfdepot + iov_fdepot) * e_fasted_fdepot^fasted
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    mtt <- exp(lmtt + etalmtt + iov_mtt) * cov_fasted_mtt^fasted
+    fdepot <- exp(lfdepot + etalfdepot + iov_fdepot) * cov_fasted_fdepot^fasted
 
     # ADVAN5: depot -> transit1 -> transit2 -> central, K12 = K23 = K34 =
     # KTR = 3 / MTT; K40 = CL / V.

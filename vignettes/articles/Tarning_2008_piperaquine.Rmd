@@ -54,8 +54,8 @@ collects them in one place for review.
 | `lq` (Q/F) | 131 L/h | Table 2 (%RSE 13) |
 | `lvp` (Vp/F) | 24 000 L | Table 2 (%RSE 13) |
 | `lka` (absorption rate) | 0.717 1/h | Table 2 (%RSE 25) |
-| `e_wt_cl` (linear WT effect on CL/F) | 0.0262 per kg from 48 kg | Table 2 (%RSE 2.9) |
-| `e_wt_vc` (linear WT effect on Vc/F) | 0.0273 per kg from 48 kg | Table 2 (%RSE 11) |
+| `cov_wt_cl` (linear WT effect on CL/F) | 0.0262 per kg from 48 kg | Table 2 (%RSE 2.9) |
+| `cov_wt_vc` (linear WT effect on Vc/F) | 0.0273 per kg from 48 kg | Table 2 (%RSE 11) |
 | `etalcl` (IIV on CL/F) | 42% CV -> omega^2 = 0.162459 | Table 2 (%RSE 44) |
 | `etalvc` (IIV on Vc/F) | 101% CV -> omega^2 = 0.703147 | Table 2 (%RSE 17) |
 | `etalq` (IIV on Q/F) | 85% CV -> omega^2 = 0.543777 | Table 2 (%RSE 18) |

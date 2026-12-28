@@ -4,7 +4,7 @@ role: Sulbactam (beta-lactamase-inhibitor beta-lactam) sibling-drug suffix, used
   sulbactam is co-modelled with a partner beta-lactam or beta-lactamase inhibitor
   and is not the unsuffixed parent. Drives `central_sbt` / `peripheral1_sbt` compartments,
   `lcl_sbt` / `lvc_sbt` / `lq_sbt` / `lvp_sbt` PK parameters, `f_renal_sbt` and the
-  `e_<cov>_<param>_sbt` covariate-effect forms, and the `propSd_sbt` / `addSd_sbt`
+  `cov_<cov>_<param>_sbt` covariate-effect forms, and the `propSd_sbt` / `addSd_sbt`
   residuals on the `Cc_sbt` sulbactam plasma concentration.
 source_aliases:
 - alias: SUL

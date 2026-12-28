@@ -101,7 +101,7 @@ Xie_2000_m3g_rat <- function() {
     # reference (without-probenecid) value so that CONMED_PROBENECID = 0
     # reproduces the reference 0.11 uL/min/g-brain and CONMED_PROBENECID = 1
     # gives 0.11 * exp(log(0.17 / 0.11)) = 0.17 uL/min/g-brain.
-    e_conmed_probenecid_cl_bbb_influx_density <- log(0.17 / 0.11); label("Exponential effect of CONMED_PROBENECID on CL_u,in; log(0.17/0.11) = 0.4353; the 1.55-fold paper-reported increase (unitless)") # Xie 2000 Table 3: with-probenecid CL_u,in = 0.17 uL/min/g-brain vs reference 0.11 uL/min/g-brain
+    cov_conmed_probenecid_cl_bbb_influx_density <- log(0.17 / 0.11); label("Exponential effect of CONMED_PROBENECID on CL_u,in; log(0.17/0.11) = 0.4353; the 1.55-fold paper-reported increase (unitless)") # Xie 2000 Table 3: with-probenecid CL_u,in = 0.17 uL/min/g-brain vs reference 0.11 uL/min/g-brain
 
     # ------------------------------------------------------------------
     # Inter-animal variability (Xie 2000 "IAV", exponential model per
@@ -131,7 +131,7 @@ Xie_2000_m3g_rat <- function() {
     # ---- Individual structural parameters ----
     cl      <- exp(lcl)
     vc      <- exp(lvc)
-    cl_bbb_influx_density   <- exp(lcl_bbb_influx_density + e_conmed_probenecid_cl_bbb_influx_density * CONMED_PROBENECID + etalcl_bbb_influx_density)
+    cl_bbb_influx_density   <- exp(lcl_bbb_influx_density + cov_conmed_probenecid_cl_bbb_influx_density * CONMED_PROBENECID + etalcl_bbb_influx_density)
     cl_bbb_efflux_density  <- exp(lcl_bbb_efflux_density + etalcl_bbb_efflux_density)
     q_brain     <- exp(lq_brain)
     vubr1   <- exp(lvubr1)

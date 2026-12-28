@@ -56,10 +56,10 @@ The same information is available programmatically via
 |----------------------|-------|-----------------|
 | `lka` (= log(0.294)) | Ka = 0.294 1/h | Table 2, "Ka (h-1)", 0.294 [0.17; 0.606] |
 | `vc_int` | V/F intercept b0 = -5.73 L | Table 2, "V/F (L) b0+b1xWT", b0 = -5.73 [-8.106; -2.999]; displayed equation `V/F = -5.73 + 0.707 x Weight (kg)` |
-| `e_wt_vc` | V/F slope b1 = 0.707 L/kg | Same row and equation, b1 = 0.707 [0.632; 0.802] |
+| `cov_wt_vc` | V/F slope b1 = 0.707 L/kg | Same row and equation, b1 = 0.707 [0.632; 0.802] |
 | `lcl` (= log(0.418)) | CL/F intercept b0 = 0.418 L/h | Table 2, "CL/F (L/h) b0+b1xAGE+(WT/70)^b2", b0 = 0.418 [0; 1.654]; displayed equation `CL/F = 0.418 + 0.0049 x Age (ys) + (Weight/70)^0.0743` |
-| `e_age_cl` | 0.0049 L/h per year | Same row and equation, b1 = 0.0049 [0; 0.0186] |
-| `e_wt_cl` | 0.0743 | Same row and equation, b2 = 0.0743 [0; 3.497] |
+| `cov_age_cl` | 0.0049 L/h per year | Same row and equation, b1 = 0.0049 [0; 0.0186] |
+| `cov_wt_cl` | 0.0743 | Same row and equation, b2 = 0.0743 [0; 3.497] |
 | `etalka` | log(1 + 2.46^2) = 1.953 | Table 2 IIV column, Ka 246%; Methods "Error models": exponential IIV |
 | `etavc` | log(1 + 0.2705^2) = 0.0706 | Table 2 IIV column, V/F 27.05% |
 | `etalcl` | log(1 + 0.4335^2) = 0.1722 | Table 2 IIV column, CL/F 43.35% |
@@ -70,8 +70,8 @@ Both covariate relationships are **additive on the natural scale**, exactly
 as printed:
 
 ```r
-vc <- (vc_int + e_wt_vc * WT) * exp(etavc)
-cl <- (exp(lcl) + e_age_cl * AGE + (WT / 70)^e_wt_cl) * exp(etalcl)
+vc <- (vc_int + cov_wt_vc * WT) * exp(etavc)
+cl <- (exp(lcl) + cov_age_cl * AGE + (WT / 70)^cov_wt_cl) * exp(etalcl)
 ```
 
 Two consequences follow. Typical V/F reaches zero at WT = 5.73 / 0.707 =

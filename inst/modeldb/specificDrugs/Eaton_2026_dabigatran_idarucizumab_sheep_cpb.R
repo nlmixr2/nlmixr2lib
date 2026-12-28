@@ -159,15 +159,15 @@ Eaton_2026_dabigatran_idarucizumab_sheep_cpb <- function() {
     # ('Dabigatran pharmacokinetics', Eq. 1): Pi = PSTD * (Wi/WSTD)^EXP, with
     # 'The EXP exponent was 0.75 for clearance and 1 for distribution volumes'.
     # Supplement NM-TRAN: FSZV = WT/70, FSZCL = FSZV**0.75.
-    e_wt_cl_q  <- fixed(0.75); label("Shared allometric exponent on CL and Q (unitless)")  # Eaton 2026 Methods Eq. 1; supplement FSZCL = (WT/70)**0.75
-    e_wt_vc_vp <- fixed(1);    label("Shared allometric exponent on Vc and Vp (unitless)") # Eaton 2026 Methods Eq. 1; supplement FSZV = WT/70
+    cov_wt_cl_q  <- fixed(0.75); label("Shared allometric exponent on CL and Q (unitless)")  # Eaton 2026 Methods Eq. 1; supplement FSZCL = (WT/70)**0.75
+    cov_wt_vc_vp <- fixed(1);    label("Shared allometric exponent on Vc and Vp (unitless)") # Eaton 2026 Methods Eq. 1; supplement FSZV = WT/70
 
     # Cardiopulmonary-bypass effect on the peripheral volume of distribution.
     # Eaton 2026 Table 1: FV2 = 2.25 (95% CI 1.84-16.3). Supplement NM-TRAN:
     # V2 = FSZV*POP_V2*FV2*EXP(PPV_V2) with FV2 = F_V2 (2.25) when CPB == 1 and
     # 1 otherwise; F_CL, F_Q, F_V1 were all fixed to 1 (not retained), so only
     # the peripheral volume carries a bypass effect.
-    e_cpbon_vp <- 2.25; label("Fold-change in peripheral volume during cardiopulmonary bypass (unitless)") # Eaton 2026 Table 1: FV2 = 2.25 (95% CI 1.84-16.3); S3 THETA F_V2
+    cov_cpbon_vp <- 2.25; label("Fold-change in peripheral volume during cardiopulmonary bypass (unitless)") # Eaton 2026 Table 1: FV2 = 2.25 (95% CI 1.84-16.3); S3 THETA F_V2
 
     # Cardiopulmonary-bypass circuit compartment. Supplement NM-TRAN:
     # V3 = POP_V3*EXP(PPV_V3) with POP_V3 = 0.45 FIX (the 0.45 L circuit prime
@@ -195,7 +195,7 @@ Eaton_2026_dabigatran_idarucizumab_sheep_cpb <- function() {
     # -0.25 on ke0 itself. Fixed because Table 2 reports neither a CI nor a
     # %BSV for T1/2keo and the supplement $THETA TEQ carries FIX.
     lke0     <- fixed(log(log(2) / 0.011)); label("Effect-compartment equilibration rate constant ke0 (1/min)") # Eaton 2026 Table 2: T1/2keo = 0.011 min -> ke0 = ln(2)/0.011; supplement TEQ FIX
-    e_wt_ke0 <- fixed(-0.25);               label("Allometric exponent on ke0 (unitless)")                      # supplement: FSZT = (WT/70)**0.25 applied to T1/2keo, i.e. -0.25 on ke0
+    cov_wt_ke0 <- fixed(-0.25);               label("Allometric exponent on ke0 (unitless)")                      # supplement: FSZT = (WT/70)**0.25 applied to T1/2keo, i.e. -0.25 on ke0
 
     # -----------------------------------------------------------------
     # Idarucizumab pharmacokinetics. Eaton 2026 Methods
@@ -255,11 +255,11 @@ Eaton_2026_dabigatran_idarucizumab_sheep_cpb <- function() {
     # 1. Individual parameters, allometrically scaled to the 70 kg standard,
     #    with the peripheral volume expanded 2.25-fold while on bypass
     #    (supplement $PK: V2 = FSZV*POP_V2*FV2*EXP(PPV_V2)).
-    cl  <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q
-    q   <- exp(lq + etalq) * (WT / 70)^e_wt_cl_q
-    vc  <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    vp  <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp * e_cpbon_vp^cpb_switch
-    ke0 <- exp(lke0) * (WT / 70)^e_wt_ke0
+    cl  <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q
+    q   <- exp(lq + etalq) * (WT / 70)^cov_wt_cl_q
+    vc  <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    vp  <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp * cov_cpbon_vp^cpb_switch
+    ke0 <- exp(lke0) * (WT / 70)^cov_wt_ke0
 
     e0   <- exp(le0)
     emax <- exp(lemax)

@@ -91,20 +91,20 @@ collects the same provenance for review.
 | `lalag1` (absorption lag time) | log(0.784 h) | Lacy 2018 Table 3 FM column |
 | `logitf1` (logit of F1; F1 = 0.854 back-transformed) | 1.7665 | Lacy 2018 Table 3 FM column and footnote a |
 | `lfdepot` (tablet overall F, fixed at 1) | log(1) FIXED | Lacy 2018 Methods (tablet is the reference formulation) |
-| `e_dose_ka` (dose power exponent on Ka) | 0.677 | Lacy 2018 Table 3 FM column |
-| `e_form_capsule_ka` (capsule vs tablet on Ka) | -0.579 | Lacy 2018 Table 3 FM column and footnote b |
-| `e_form_capsule_f` (capsule vs tablet on overall F) | -0.144 | Lacy 2018 Table 3 FM column and footnote b |
-| `e_sexf_cl`, `e_sexf_vc` | -0.230, +0.11 | Lacy 2018 Table 3 FM column |
-| `e_race_black_cl`, `e_race_black_vc` | +0.301, -0.022 | Lacy 2018 Table 3 FM column |
-| `e_race_asian_cl`, `e_race_asian_vc` | -0.078, +0.05 | Lacy 2018 Table 3 FM column |
-| `e_race_other_cl`, `e_race_other_vc` | -0.007, -0.059 | Lacy 2018 Table 3 FM column |
-| `e_tumtp_rcc_cl`, `e_tumtp_rcc_vc` | -0.129, -0.63 | Lacy 2018 Table 3 FM column |
-| `e_tumtp_hrpc_cl`, `e_tumtp_hrpc_vc` (CRPC) | -0.009, -0.241 | Lacy 2018 Table 3 FM column |
-| `e_tumtp_mtc_cl`, `e_tumtp_mtc_vc` | +0.928, -0.07 | Lacy 2018 Table 3 FM column |
-| `e_tumtp_glio_cl`, `e_tumtp_glio_vc` (GB) | +0.216, -0.569 | Lacy 2018 Table 3 FM column |
-| `e_tumtp_oth_cl`, `e_tumtp_oth_vc` | +0.178, -0.186 | Lacy 2018 Table 3 FM column |
-| `e_age_cl`, `e_age_vc` (power exponents, ref 64 y) | -0.162, -0.012 | Lacy 2018 Table 3 FM column and footnote c |
-| `e_wt_cl`, `e_wt_vc` (power exponents, ref 81 kg) | -0.028, +1.019 | Lacy 2018 Table 3 FM column and footnote c |
+| `cov_dose_ka` (dose power exponent on Ka) | 0.677 | Lacy 2018 Table 3 FM column |
+| `cov_form_capsule_ka` (capsule vs tablet on Ka) | -0.579 | Lacy 2018 Table 3 FM column and footnote b |
+| `cov_form_capsule_f` (capsule vs tablet on overall F) | -0.144 | Lacy 2018 Table 3 FM column and footnote b |
+| `cov_sexf_cl`, `cov_sexf_vc` | -0.230, +0.11 | Lacy 2018 Table 3 FM column |
+| `cov_race_black_cl`, `cov_race_black_vc` | +0.301, -0.022 | Lacy 2018 Table 3 FM column |
+| `cov_race_asian_cl`, `cov_race_asian_vc` | -0.078, +0.05 | Lacy 2018 Table 3 FM column |
+| `cov_race_other_cl`, `cov_race_other_vc` | -0.007, -0.059 | Lacy 2018 Table 3 FM column |
+| `cov_tumtp_rcc_cl`, `cov_tumtp_rcc_vc` | -0.129, -0.63 | Lacy 2018 Table 3 FM column |
+| `cov_tumtp_hrpc_cl`, `cov_tumtp_hrpc_vc` (CRPC) | -0.009, -0.241 | Lacy 2018 Table 3 FM column |
+| `cov_tumtp_mtc_cl`, `cov_tumtp_mtc_vc` | +0.928, -0.07 | Lacy 2018 Table 3 FM column |
+| `cov_tumtp_glio_cl`, `cov_tumtp_glio_vc` (GB) | +0.216, -0.569 | Lacy 2018 Table 3 FM column |
+| `cov_tumtp_oth_cl`, `cov_tumtp_oth_vc` | +0.178, -0.186 | Lacy 2018 Table 3 FM column |
+| `cov_age_cl`, `cov_age_vc` (power exponents, ref 64 y) | -0.162, -0.012 | Lacy 2018 Table 3 FM column and footnote c |
+| `cov_wt_cl`, `cov_wt_vc` (power exponents, ref 81 kg) | -0.028, +1.019 | Lacy 2018 Table 3 FM column and footnote c |
 | IIV variances (diagonal; maintainer decision) `etalka`, `etalcl`, `etalvc`, `etalogitf1` | 2.063, 0.202, 0.233, 0.466 | Lacy 2018 Table 3 footnote d |
 | Residual error (LTBS additive) | sqrt(0.118) = 0.3435 | Lacy 2018 Table 3 footnote d (sigma^2 = 0.118) |
 | ODE structure (2-cmt + parallel first-order depot1 with lag + zero-order infusion into central) | n/a | Lacy 2018 Results, "FM" model description |

@@ -79,8 +79,8 @@ Li_2026_anakinra <- function() {
     lrbase_il1ra <- log(0.00664); label("Baseline endogenous IL-1Ra concentration (mg/L)") # Table 2 'BSL, pg/mL' = 6,640 (RSE 27.0%); ctl THETA(3) = 6640 pg/mL
 
     # Allometric exponents on total body mass, fixed a priori (Methods).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # Table 2 'WT on CL' = 0.75 (Fixed); ctl FWTCL = (WTKG/70)**0.75
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on V (unitless)") # Table 2 'WT on V' = 1 (Fixed); ctl FWTV = (WTKG/70)**1
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # Table 2 'WT on CL' = 0.75 (Fixed); ctl FWTCL = (WTKG/70)**0.75
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on V (unitless)") # Table 2 'WT on V' = 1 (Fixed); ctl FWTV = (WTKG/70)**1
 
     # Postnatal-age maturation of CL (Eq. 3 and 6):
     # Fmat = 1 - FCL * exp(-ln2 * PNA_days / PNAT50), written in the
@@ -108,8 +108,8 @@ Li_2026_anakinra <- function() {
     cl_pna_kdes <- exp(lcl_pna_kdes)
     fpna_cl <- 1 + cl_pna_famp * exp(-cl_pna_kdes * pna_days)
 
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * fpna_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * fpna_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
     bl_il1ra <- exp(lrbase_il1ra + etalrbase_il1ra)
 
     kel <- cl / vc

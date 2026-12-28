@@ -80,7 +80,7 @@ collects them in one place.
 | `kmax_cl` = 0.79     | BDE max decrement         | Wang 2012 Table IV Final model |
 | `k50_cl` = 3.78 kg   | BDE half-decrement weight | Wang 2012 Table IV Final model |
 | `hill_cl` = 5.24 FIX | BDE Hill coefficient      | Wang 2012 Table IV Final model |
-| `e_wt_vp` = 0.55     | Power exponent of WT/70 on V2 | Wang 2012 Table IV Final model |
+| `cov_wt_vp` = 0.55     | Power exponent of WT/70 on V2 | Wang 2012 Table IV Final model |
 | `etalcl`  = 0.09     | omega^2 CL                | Wang 2012 Table IV Final model |
 | `etalvc`  = 1.19     | omega^2 V1                | Wang 2012 Table IV Final model |
 | `etalvp`  = 0.52     | omega^2 V2                | Wang 2012 Table IV Final model |

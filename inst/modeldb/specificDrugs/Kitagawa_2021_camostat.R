@@ -74,8 +74,8 @@ Kitagawa_2021_camostat <- function() {
     lvp <- log(151); label("Apparent peripheral volume of distribution (L)") # Kitagawa 2021 Table 2: V3/F = 151 L (RSE 19.9%)
     ltlag <- log(0.319); label("Absorption lag time (h)") # Kitagawa 2021 Table 2: Lag time = 0.319 h (RSE 2.39%)
 
-    e_fed_ka <- 0.0807; label("Multiplicative effect of dosing after a meal on ka (unitless)") # Kitagawa 2021 Table 2: food effect on KA, Fed = 0.0807 (RSE 42.9%); 30 min and 1 h before a meal 1.0 FIXED
-    e_fed_fdepot <- 0.527; label("Multiplicative effect of dosing after a meal or 30 min before a meal on relative bioavailability (unitless)") # Kitagawa 2021 Table 2: food effect on FA, Fed and 30 min before a meal = 0.527 (RSE 9.17%), one shared estimate; 1 h before a meal 1.0 FIXED
+    cov_fed_ka <- 0.0807; label("Multiplicative effect of dosing after a meal on ka (unitless)") # Kitagawa 2021 Table 2: food effect on KA, Fed = 0.0807 (RSE 42.9%); 30 min and 1 h before a meal 1.0 FIXED
+    cov_fed_fdepot <- 0.527; label("Multiplicative effect of dosing after a meal or 30 min before a meal on relative bioavailability (unitless)") # Kitagawa 2021 Table 2: food effect on FA, Fed and 30 min before a meal = 0.527 (RSE 9.17%), one shared estimate; 1 h before a meal 1.0 FIXED
 
     # Inter-occasion variances are the Data S2 $OMEGA entries; Table 2 reports
     # them as sqrt(omega^2) labelled %CV (sqrt(1.10) = 105%, sqrt(0.128) = 35.8%).
@@ -100,7 +100,7 @@ Kitagawa_2021_camostat <- function() {
     iov_ka <- oc1 * etaiov_ka_1 + oc2 * etaiov_ka_2 + oc3 * etaiov_ka_3
     iov_fdepot <- oc1 * etaiov_fdepot_1 + oc2 * etaiov_fdepot_2 + oc3 * etaiov_fdepot_3
 
-    ka <- exp(lka + iov_ka) * e_fed_ka^FED
+    ka <- exp(lka + iov_ka) * cov_fed_ka^FED
     cl <- exp(lcl)
     vc <- exp(lvc)
     q <- exp(lq)
@@ -113,7 +113,7 @@ Kitagawa_2021_camostat <- function() {
 
     # FED and MEAL_DELAY_30MIN are mutually exclusive and share one estimate
     # (Data S2: COVFA = THETA(12) for FOOD = 1 and FOOD = 2).
-    fdepot <- exp(iov_fdepot) * e_fed_fdepot^(FED + MEAL_DELAY_30MIN)
+    fdepot <- exp(iov_fdepot) * cov_fed_fdepot^(FED + MEAL_DELAY_30MIN)
 
     d / dt(depot) <- -ka * depot
     d / dt(central) <- ka * depot - kel * central - k12 * central + k21 * peripheral1

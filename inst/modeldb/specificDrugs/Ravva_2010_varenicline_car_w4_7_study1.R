@@ -88,7 +88,7 @@ Ravva_2010_varenicline_car_w4_7_study1 <- function() {
     # =====================================================================
 
     base_logit             <- -1.44    ; label("Baseline logit of the weeks 4-7 quit probability at zero varenicline exposure (unitless)")  # Ravva 2010 Results p.337: study 1 intercept = -1.44 (10.8% RSE)
-    e_auc_varen_base_logit <- 0.00623  ; label("Slope of the logit on varenicline AUC(0-24)ss (1/(ng*h/mL))")  # Ravva 2010 Results p.337: study 1 slope = 0.00623 (22.5% RSE)
+    cov_auc_varen_base_logit <- 0.00623  ; label("Slope of the logit on varenicline AUC(0-24)ss (1/(ng*h/mL))")  # Ravva 2010 Results p.337: study 1 slope = 0.00623 (22.5% RSE)
 
     # ----- Residual error (placeholder; NOT from the source) -----
     # The source fit is a NONMEM Laplacian Bernoulli likelihood on the
@@ -102,7 +102,7 @@ Ravva_2010_varenicline_car_w4_7_study1 <- function() {
 
   model({
     # Additive intercept plus linear exposure effect on the logit.
-    logit_car <- base_logit + e_auc_varen_base_logit * AUC_VAREN
+    logit_car <- base_logit + cov_auc_varen_base_logit * AUC_VAREN
 
     # Probability of continuous abstinence at weeks 4-7.
     p_car <- expit(logit_car)

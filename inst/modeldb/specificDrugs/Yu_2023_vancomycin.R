@@ -14,7 +14,7 @@ Yu_2023_vancomycin <- function() {
       units = "mL/24h",
       type = "continuous",
       reference_category = NULL,
-      notes = "Yu 2023 Methods ('24-h urine volume (UV)') and Table 1: median 160 mL/24h (IQR 7.00-780, range 0.00-6220); 33/71 (46.5%) at or below 100 mL, 12/71 (16.9%) 100-500 mL, 6/71 (8.45%) at or above 2500 mL. The only covariate retained in the final model (Supplementary Table S1 forward-inclusion / backward-elimination sequence: adding UV on CL drops OFV by 16.14, p < 0.001; removing it raises OFV by 16.14). Enters CL as the multiplicative power term e_urine_vol_24h_cl^(log10(URINE_VOL_24H + 10) / 2.3), printed in the Table 2 footnote as 'CL (L/h)=1.05*1.90^(LOG(UV+10)/2.3)'. The +10 mL offset keeps the term finite for the anuric subjects (UV = 0) that make up nearly half the cohort. The divisor 2.3 is the cohort median-normalising constant log10(160 + 10) = 2.230 rounded to two significant figures, consistent with Yu 2023 Methods ('the effects of continuous covariates were modeled using a median-normalized model'), so LOG in the footnote is base-10 and not the NONMEM natural log. The natural-log reading is falsified by the paper's own Figure 3: it would put CL at 9.79 L/h for a 3000 mL/24h subject, giving 1500 mg q12h a probability of AUC >= 400 mg*h/L of about 22%, whereas Figure 3A places 1500 mg q12h at 100% across every simulated urine volume. See the vignette section 'Which logarithm?' for the full adjudication.",
+      notes = "Yu 2023 Methods ('24-h urine volume (UV)') and Table 1: median 160 mL/24h (IQR 7.00-780, range 0.00-6220); 33/71 (46.5%) at or below 100 mL, 12/71 (16.9%) 100-500 mL, 6/71 (8.45%) at or above 2500 mL. The only covariate retained in the final model (Supplementary Table S1 forward-inclusion / backward-elimination sequence: adding UV on CL drops OFV by 16.14, p < 0.001; removing it raises OFV by 16.14). Enters CL as the multiplicative power term cov_urine_vol_24h_cl^(log10(URINE_VOL_24H + 10) / 2.3), printed in the Table 2 footnote as 'CL (L/h)=1.05*1.90^(LOG(UV+10)/2.3)'. The +10 mL offset keeps the term finite for the anuric subjects (UV = 0) that make up nearly half the cohort. The divisor 2.3 is the cohort median-normalising constant log10(160 + 10) = 2.230 rounded to two significant figures, consistent with Yu 2023 Methods ('the effects of continuous covariates were modeled using a median-normalized model'), so LOG in the footnote is base-10 and not the NONMEM natural log. The natural-log reading is falsified by the paper's own Figure 3: it would put CL at 9.79 L/h for a 3000 mL/24h subject, giving 1500 mg q12h a probability of AUC >= 400 mg*h/L of about 22%, whereas Figure 3A places 1500 mg q12h at 100% across every simulated urine volume. See the vignette section 'Which logarithm?' for the full adjudication.",
       source_name = "UV"
     )
   )
@@ -113,7 +113,7 @@ Yu_2023_vancomycin <- function() {
     # a power whose exponent is the median-normalised log10 urine volume
     # (Yu 2023 Table 2 footnote). See covariateData$URINE_VOL_24H$notes and the
     # vignette section "Which logarithm?" for why LOG is read as base-10.
-    e_urine_vol_24h_cl <- 1.90; label("Base of the (URINE_VOL_24H + 10) power term on CL (unitless)")  # Yu 2023 Table 2: theta_UV-CL = 1.90 (RSE 16.5%); bootstrap median 1.91, 95% CI 1.31-2.71
+    cov_urine_vol_24h_cl <- 1.90; label("Base of the (URINE_VOL_24H + 10) power term on CL (unitless)")  # Yu 2023 Table 2: theta_UV-CL = 1.90 (RSE 16.5%); bootstrap median 1.91, 95% CI 1.31-2.71
 
     # Interindividual variability. Yu 2023 Table 2 row "omega (%) for CL": 12.1
     # (RSE 47.9%), bootstrap median 11.5, 95% CI 2.45-22.0. The Table 2
@@ -150,7 +150,7 @@ Yu_2023_vancomycin <- function() {
     #
     # URINE_VOL_24H is in mL/24h; the +10 offset is inside the log so that
     # anuric subjects (UV = 0) give a finite exponent of log10(10)/2.3.
-    cl <- exp(lcl + etalcl) * e_urine_vol_24h_cl^(log10(URINE_VOL_24H + 10) / 2.3)
+    cl <- exp(lcl + etalcl) * cov_urine_vol_24h_cl^(log10(URINE_VOL_24H + 10) / 2.3)
     vc <- exp(lvc)
 
     kel <- cl / vc

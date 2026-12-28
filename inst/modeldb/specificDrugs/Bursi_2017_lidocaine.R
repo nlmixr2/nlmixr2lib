@@ -271,15 +271,15 @@ Bursi_2017_lidocaine <- function() {
     # dimensionless) and three of the five are NEGATIVE, which cannot be a
     # parameter value for a rate constant. They are the (h1 - h2) increments of
     # Sect. 2.7.4 eq. (3) with the DLVL baseline above supplying h2.
-    e_tbili_kel_gx <- -0.526
+    cov_tbili_kel_gx <- -0.526
     label("Additive change in k30 when bilirubin > 0.53 (1/h)") # Table 3 row 'Effect of BIL [0.53 on k 30 (h - 1 )': -0.526, SEE 0.148, 95% CI (-0.816; -0.236)
-    e_crcl_kel_gx <- -0.32
+    cov_crcl_kel_gx <- -0.32
     label("Additive change in k30 when creatinine clearance <= 52.7 mL/min (1/h)") # Table 3 row 'Effect of CL CR B 52.7 on k 30 (h - 1 )': -0.32, SEE 0.166, 95% CI (-0.645; 0.005)
-    e_s1a2_kel_gx <- 0.852
+    cov_s1a2_kel_gx <- 0.852
     label("Additive change in k30 with concomitant CYP1A2 substrate (1/h)") # Table 3 row 'Effect of CYP1A2 substrate on k 30 (h - 1 )': 0.852, SEE 0.27, 95% CI (0.323; 1.381)
-    e_bmi_kel_gx <- 0.938
+    cov_bmi_kel_gx <- 0.938
     label("Additive change in k30 when body mass index > 27.9 kg/m^2 (1/h)") # Table 3 row 'Effect of BMI [27.9 on k 30 (h - 1 )': 0.938, SEE 0.309, 95% CI (0.332; 1.544)
-    e_alt_kel_gx <- -0.492
+    cov_alt_kel_gx <- -0.492
     label("Additive change in k30 when ALT > 11 U/L (1/h)") # Table 3 row 'Effect of ALT [11 on k 30 (h - 1 )': -0.492, SEE 0.193, 95% CI (-0.87; -0.114)
 
     # ---- 2,6-xylidine elimination rate constant, LDH strata (Table 3) ----
@@ -288,7 +288,7 @@ Bursi_2017_lidocaine <- function() {
     lkel_xyl_ldhgt195 <- log(0.41)
     label("2,6-xylidine elimination rate constant for LDH > 195 U/L; k40 (1/h)") # Table 3 row 'k 40 (h - 1 ) for LDH [ 195': 0.41, SEE 0.0614, 95% CI (0.29; 0.53)
 
-    e_alt_kel_xyl <- 0.229
+    cov_alt_kel_xyl <- 0.229
     label("Additive change in k40 when ALT > 11 U/L (1/h)") # Table 3 row 'Effect of ALT [11 on k 40 (h - 1 )': 0.229, SEE 0.0975, 95% CI (0.038; 0.420)
 
     # ---- Lidocaine apparent central volume, DLVL strata (Table 3) ----
@@ -378,18 +378,18 @@ Bursi_2017_lidocaine <- function() {
     # which is positive. The vignette asserts this by enumeration.
     typ_kel_gx <-
       exp(lkel_gx_dlvlle2) * (1 - DLVL_HIGH) + exp(lkel_gx_dlvlgt2) * DLVL_HIGH +
-      e_tbili_kel_gx * TBILI_HIGH +
-      e_crcl_kel_gx * CRCL_LOW +
-      e_s1a2_kel_gx * S1A2_IND +
-      e_bmi_kel_gx * BMI_HIGH +
-      e_alt_kel_gx * ALT_HIGH
+      cov_tbili_kel_gx * TBILI_HIGH +
+      cov_crcl_kel_gx * CRCL_LOW +
+      cov_s1a2_kel_gx * S1A2_IND +
+      cov_bmi_kel_gx * BMI_HIGH +
+      cov_alt_kel_gx * ALT_HIGH
     kel_gx <- typ_kel_gx * exp(etalkel_gx)
 
     # 4. 2,6-xylidine elimination rate constant. LDH stratum baseline plus the
     # single ALT modifier. Minimum attainable typical value is 0.41 /h.
     typ_kel_xyl <-
       exp(lkel_xyl_ldhle195) * (1 - LDH_HIGH) + exp(lkel_xyl_ldhgt195) * LDH_HIGH +
-      e_alt_kel_xyl * ALT_HIGH
+      cov_alt_kel_xyl * ALT_HIGH
     kel_xyl <- typ_kel_xyl * exp(etalkel_xyl)
 
     # 5. Volumes. Lidocaine apparent central volume is DLVL-stratified and

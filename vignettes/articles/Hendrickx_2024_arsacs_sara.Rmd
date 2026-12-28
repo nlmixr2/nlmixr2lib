@@ -62,9 +62,9 @@ $y_{ij} = f(t_{ij}, \psi_i) + \sigma \epsilon_{ij}$ (Eq. 1, additive error).
 | `lrmax_sara` ($\mu_{S_{max}}$, women) | log(34.3) | Table II, with covariates |
 | `lkprog` ($\mu_k$) | log(0.12 /year) | Table II, with covariates |
 | `lt50max` ($\mu_{T_{50}}$, onset before 15 years) | log(38.1 years) | Table II, with covariates |
-| `e_male_rbase` ($\beta_{men,S_0}$) | -0.28 | Table II |
-| `e_male_rmax_sara` ($\beta_{men,S_{max}}$) | 0.08 | Table II |
-| `e_age_onset_ge15_t50max` ($\beta_{AOO>15,T_{50}}$) | -0.43 | Table II |
+| `cov_male_rbase` ($\beta_{men,S_0}$) | -0.28 | Table II |
+| `cov_male_rmax_sara` ($\beta_{men,S_{max}}$) | 0.08 | Table II |
+| `cov_age_onset_ge15_t50max` ($\beta_{AOO>15,T_{50}}$) | -0.43 | Table II |
 | `etalrbase` ($\omega_{S_0}^2$) | 0.19^2 = 0.0361 | Table II (SD 0.19) |
 | `etalkprog` ($\omega_k^2$) | 0.58^2 = 0.3364 | Table II (SD 0.58) |
 | `etalt50max` ($\omega_{T_{50}}^2$) | 0.16^2 = 0.0256 | Table II (SD 0.16) |
@@ -252,8 +252,8 @@ packaged; this only checks the function.
 mod_base <- mod |>
   rxode2::ini(
     lrbase = log(6.9), lrmax_sara = log(35.8), lkprog = log(0.11),
-    lt50max = log(36.8), e_male_rbase = 0, e_male_rmax_sara = 0,
-    e_age_onset_ge15_t50max = 0
+    lt50max = log(36.8), cov_male_rbase = 0, cov_male_rmax_sara = 0,
+    cov_age_onset_ge15_t50max = 0
   ) |>
   rxode2::zeroRe()
 sim_base <- rxode2::rxSolve(
@@ -351,7 +351,7 @@ stopifnot(all(abs(med_chk$rel[med_chk$time == 0]) < 0.08))
   A user supplies TSO in the `time` column; there are no doses.
 * **Sex coding.** The source codes `SEX` = 0 for women (the reference class)
   and 1 for men. The packaged model takes the canonical `SEXF` (1 = female)
-  and applies the Table II male effects as `e_male_* * (1 - SEXF)`, so the
+  and applies the Table II male effects as `cov_male_* * (1 - SEXF)`, so the
   printed typical values and coefficients are used unchanged.
 * **Late onset.** `AGE_ONSET_GE15` = 1 when the age at onset is 15 years or
   more, following the authors' code (`between(ONSET, 15, 100)`); the text

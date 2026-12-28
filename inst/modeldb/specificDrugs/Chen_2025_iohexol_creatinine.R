@@ -202,11 +202,11 @@ Chen_2025_iohexol_creatinine <- function() {
     lksyn_creatinine <- fixed(log(1))    ; label("Multiplier on the Cockcroft-Gault creatinine generation rate CGR (unitless)")  # $THETA 5 CGR = '1 FIX'; Table 3 CGR row prints the formula rather than an estimate
 
     # ---- Allometric scaling, reference weight 70 kg -------------------------
-    e_wt_cl <- fixed(0.75) ; label("Allometric exponent of total body weight on all clearance terms (unitless)")   # Table 3 'TBW on GFR, Qp1, Qp2, and nCTS' = 0.75 FIX; control-stream TBWonCL = (TBW/70)**0.75
-    e_wt_vc <- fixed(1)    ; label("Allometric exponent of total body weight on all volume terms (unitless)")      # Methods: exponent 'of 1.0 for iohexol central compartment volume (Vc), creatinine Vd, and iohexol peripheral compartment volumes (Vp1 and Vp2)'; control-stream TBWonV = (TBW/70)**1. Table 3's row label 'TBW on iohexol Vc and creatinine Vd' omits Vp1/Vp2 -- see vignette Errata.
+    cov_wt_cl <- fixed(0.75) ; label("Allometric exponent of total body weight on all clearance terms (unitless)")   # Table 3 'TBW on GFR, Qp1, Qp2, and nCTS' = 0.75 FIX; control-stream TBWonCL = (TBW/70)**0.75
+    cov_wt_vc <- fixed(1)    ; label("Allometric exponent of total body weight on all volume terms (unitless)")      # Methods: exponent 'of 1.0 for iohexol central compartment volume (Vc), creatinine Vd, and iohexol peripheral compartment volumes (Vp1 and Vp2)'; control-stream TBWonV = (TBW/70)**1. Table 3's row label 'TBW on iohexol Vc and creatinine Vd' omits Vp1/Vp2 -- see vignette Errata.
 
     # ---- Covariate effect ---------------------------------------------------
-    e_sexf_cl_tsnet_creatinine <- 0.628122 ; label("Multiplicative effect of female sex on nCTS (unitless)")       # $THETA 15 SEXonTS = 0.628122, entering as SEXonTS = THETA(15)**(1-SEX); Table 3 'SEX on CTS' = 0.627 (RSE 15.0%, 95% CI 0.455-0.857)
+    cov_sexf_cl_tsnet_creatinine <- 0.628122 ; label("Multiplicative effect of female sex on nCTS (unitless)")       # $THETA 15 SEXonTS = 0.628122, entering as SEXonTS = THETA(15)**(1-SEX); Table 3 'SEX on CTS' = 0.627 (RSE 15.0%, 95% CI 0.455-0.857)
 
     # ---- Circadian rhythm on GFR and nCTS -----------------------------------
     # Signed fractional amplitudes; stored as the positive magnitudes Table 3
@@ -245,8 +245,8 @@ Chen_2025_iohexol_creatinine <- function() {
   model({
     # ---- 1. Derived covariate terms ---------------------------------------
     # Standard allometric scaling to a 70 kg reference weight.
-    wt_cl <- (WT / 70)^e_wt_cl
-    wt_v  <- (WT / 70)^e_wt_vc
+    wt_cl <- (WT / 70)^cov_wt_cl
+    wt_v  <- (WT / 70)^cov_wt_vc
 
     # Circadian rhythm shared by GFR and nCTS. The deposited control stream
     # splits the day into a 14 h daytime window in which the rhythm rises and a
@@ -284,7 +284,7 @@ Chen_2025_iohexol_creatinine <- function() {
     ka_creatinine <- exp(lka_creatinine)
     vc_creatinine <- exp(lvc_creatinine + etalvc_creatinine) * wt_v
     cl_tsnet_creatinine <- exp(lcl_tsnet_creatinine + etalcl_tsnet_creatinine) *
-      wt_cl * cir * e_sexf_cl_tsnet_creatinine^SEXF
+      wt_cl * cir * cov_sexf_cl_tsnet_creatinine^SEXF
     ksyn_creatinine <- exp(lksyn_creatinine + etalksyn_creatinine) * cg
 
     # Total creatinine clearance = glomerular filtration + net tubular secretion.
@@ -325,7 +325,7 @@ Chen_2025_iohexol_creatinine <- function() {
     # C0 = CGR/CL_CRE; A_0(2) = C0*V_CRE).
     cl_creatinine_t0 <- exp(lcl + etalcl) * wt_cl +
       exp(lcl_tsnet_creatinine + etalcl_tsnet_creatinine) * wt_cl *
-      e_sexf_cl_tsnet_creatinine^SEXF
+      cov_sexf_cl_tsnet_creatinine^SEXF
     central_creatinine(0) <- ksyn_creatinine / cl_creatinine_t0 * vc_creatinine
 
     # ---- 6. Outputs and residual error --------------------------------------

@@ -299,24 +299,24 @@ Wang_2019_daunorubicin_cpx351 <- function() {
     # estimated; those on Q and Vp carry 'fixed' in the Table S3 SE column and
     # a dash for RSE and CI. Results describe the base model as carrying 'an
     # allometric model of BSA on CL, Vc, Q, and Vp (estimated exponents)'.
-    e_bsa_cl <- 0.829; label("Body surface area exponent on CL (unitless)") # Table S3 row 'BSA_CL' = 0.829 (SE 0.302, RSE 36.4%, 95% CI 0.237-1.42); Table 2
-    e_bsa_vc <- 1.12; label("Body surface area exponent on Vc (unitless)") # Table S3 row 'BSA_Vc' = 1.12 (SE 0.162, RSE 14.5%, 95% CI 0.802-1.44); Table 2
-    e_bsa_q <- fixed(1.00); label("Body surface area exponent on Q (unitless)") # Table S3 row 'BSA_Q' = 1.00, SE column reads 'fixed'
-    e_bsa_vp <- fixed(1.00); label("Body surface area exponent on Vp (unitless)") # Table S3 row 'BSA_Vp' = 1.00, SE column reads 'fixed'
+    cov_bsa_cl <- 0.829; label("Body surface area exponent on CL (unitless)") # Table S3 row 'BSA_CL' = 0.829 (SE 0.302, RSE 36.4%, 95% CI 0.237-1.42); Table 2
+    cov_bsa_vc <- 1.12; label("Body surface area exponent on Vc (unitless)") # Table S3 row 'BSA_Vc' = 1.12 (SE 0.162, RSE 14.5%, 95% CI 0.802-1.44); Table 2
+    cov_bsa_q <- fixed(1.00); label("Body surface area exponent on Q (unitless)") # Table S3 row 'BSA_Q' = 1.00, SE column reads 'fixed'
+    cov_bsa_vp <- fixed(1.00); label("Body surface area exponent on Vp (unitless)") # Table S3 row 'BSA_Vp' = 1.00, SE column reads 'fixed'
 
     # Total-bilirubin power effect on CL, referenced to 0.60 mg/dL. Its 95% CI
     # spans zero; it is retained because the paper ran a full model with no
     # reduction step, per Harrell.
-    e_tbili_cl <- 0.0829; label("Total bilirubin exponent on CL (unitless)") # Table S3 row 'BILI_CL' = 0.0829 (SE 0.0524, RSE 63.2%, 95% CI -0.0198 to 0.186); Table 2
+    cov_tbili_cl <- 0.0829; label("Total bilirubin exponent on CL (unitless)") # Table S3 row 'BILI_CL' = 0.0829 (SE 0.0524, RSE 63.2%, 95% CI -0.0198 to 0.186); Table 2
 
     # Frozen-formulation effects, on the log scale as Table S3 estimates them
     # ('x exp(Form_X) if Frozen'). Exponentiating reproduces the multipliers
     # Table 2 prints: exp(-0.275) = 0.760 on CL, exp(-0.221) = 0.802 on Vc,
     # exp(-0.551) = 0.576 on Q, exp(-0.686) = 0.504 on Vp.
-    e_form_cpx351_frozen_cl <- -0.275; label("Log-scale frozen-formulation effect on CL (unitless)") # Table S3 row 'Form_CL' = -0.275 (SE 0.107, RSE 39.0%, 95% CI -0.484 to -0.0649)
-    e_form_cpx351_frozen_vc <- -0.221; label("Log-scale frozen-formulation effect on Vc (unitless)") # Table S3 row 'Form_Vc' = -0.221 (SE 0.057, RSE 25.7%, 95% CI -0.333 to -0.110)
-    e_form_cpx351_frozen_q <- -0.551; label("Log-scale frozen-formulation effect on Q (unitless)") # Table S3 row 'Form_Q' = -0.551 (SE 0.285, RSE 51.9%, 95% CI -1.11 to 0.00902)
-    e_form_cpx351_frozen_vp <- -0.686; label("Log-scale frozen-formulation effect on Vp (unitless)") # Table S3 row 'Form_Vp' = -0.686 (SE 0.173, RSE 25.2%, 95% CI -1.03 to -0.347)
+    cov_form_cpx351_frozen_cl <- -0.275; label("Log-scale frozen-formulation effect on CL (unitless)") # Table S3 row 'Form_CL' = -0.275 (SE 0.107, RSE 39.0%, 95% CI -0.484 to -0.0649)
+    cov_form_cpx351_frozen_vc <- -0.221; label("Log-scale frozen-formulation effect on Vc (unitless)") # Table S3 row 'Form_Vc' = -0.221 (SE 0.057, RSE 25.7%, 95% CI -0.333 to -0.110)
+    cov_form_cpx351_frozen_q <- -0.551; label("Log-scale frozen-formulation effect on Q (unitless)") # Table S3 row 'Form_Q' = -0.551 (SE 0.285, RSE 51.9%, 95% CI -1.11 to 0.00902)
+    cov_form_cpx351_frozen_vp <- -0.686; label("Log-scale frozen-formulation effect on Vp (unitless)") # Table S3 row 'Form_Vp' = -0.686 (SE 0.173, RSE 25.2%, 95% CI -1.03 to -0.347)
 
     # Between-subject variability. Table S3 reports these as omega^2 with the
     # matching %CV in parentheses, and its footnote states the conversion
@@ -356,14 +356,14 @@ Wang_2019_daunorubicin_cpx351 <- function() {
     # Table 2, daunorubicin column, written out term by term. The formulation
     # term is an indicator-scaled log-scale shift, so it is exactly 1 for the
     # lyophilized reference (FORM_CPX351_FROZEN = 0).
-    cl <- exp(lcl + etalcl + e_form_cpx351_frozen_cl * FORM_CPX351_FROZEN) *
-      (BSA / 1.95)^e_bsa_cl * (tbili_mgdL / 0.60)^e_tbili_cl
-    vc <- exp(lvc + etalvc + e_form_cpx351_frozen_vc * FORM_CPX351_FROZEN) *
-      (BSA / 1.95)^e_bsa_vc
-    q <- exp(lq + etalq + e_form_cpx351_frozen_q * FORM_CPX351_FROZEN) *
-      (BSA / 1.95)^e_bsa_q
-    vp <- exp(lvp + etalvp + e_form_cpx351_frozen_vp * FORM_CPX351_FROZEN) *
-      (BSA / 1.95)^e_bsa_vp
+    cl <- exp(lcl + etalcl + cov_form_cpx351_frozen_cl * FORM_CPX351_FROZEN) *
+      (BSA / 1.95)^cov_bsa_cl * (tbili_mgdL / 0.60)^cov_tbili_cl
+    vc <- exp(lvc + etalvc + cov_form_cpx351_frozen_vc * FORM_CPX351_FROZEN) *
+      (BSA / 1.95)^cov_bsa_vc
+    q <- exp(lq + etalq + cov_form_cpx351_frozen_q * FORM_CPX351_FROZEN) *
+      (BSA / 1.95)^cov_bsa_q
+    vp <- exp(lvp + etalvp + cov_form_cpx351_frozen_vp * FORM_CPX351_FROZEN) *
+      (BSA / 1.95)^cov_bsa_vp
 
     # Per-subject residual error magnitude: the log-scale residual SD is
     # expSd x exp(etaexpSd) (Table S3 equation column).

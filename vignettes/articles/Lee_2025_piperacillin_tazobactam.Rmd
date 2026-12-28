@@ -74,16 +74,16 @@ its source location. The tables below collect them for review.
 |---|---|---|
 | `CL = theta1 * (CE / 108.25)^theta2` | structural | Table 2, "Structural model" row |
 | `lcl` (theta1) | 11.2 L/h | Table 2 (RSE 3.40%; bootstrap 11.2, 95% CI 10.5-12.1) |
-| `e_crcl_cl` (theta2) | 1.16 | Table 2 (RSE 13.1%; bootstrap 1.15, 95% CI 0.811-1.59) |
+| `cov_crcl_cl` (theta2) | 1.16 | Table 2 (RSE 13.1%; bootstrap 1.15, 95% CI 0.811-1.59) |
 | `crcl_ref` | 108.25 mL/min | Table 2 equation; cohort median in Table 1 (108) |
 | `V1 = theta3`; `lvc` | 6.24 L | Table 2 (RSE 8.99%; bootstrap 6.19, 95% CI 5.27-7.57) |
 | `Q = theta4 * (LBM / 50.08)^theta5` | structural | Table 2 |
 | `lq` (theta4) | 4.32 L/h, FIXED | Table 2, footnote a ("fixed"; no RSE, no bootstrap CI) |
-| `e_lbm_q` (theta5) | 2.50 | Table 2 (RSE 13.9%; bootstrap 2.45, 95% CI 1.39-3.56) |
+| `cov_lbm_q` (theta5) | 2.50 | Table 2 (RSE 13.9%; bootstrap 2.45, 95% CI 1.39-3.56) |
 | `lbm_ref` | 50.08 kg | Table 2 equation; cohort median in Table 1 (50.1) |
 | `V2 = theta6 * exp(theta7 * (WT - 61.7))` | structural | Table 2 |
 | `lvp` (theta6) | 2.59 L | Table 2 (RSE 3.11%; bootstrap 2.59, 95% CI 2.28-2.74) |
-| `e_wt_vp` (theta7) | 0.0288 per kg | Table 2 (RSE 8.38%; bootstrap 0.0284, 95% CI 0.0208-0.0371) |
+| `cov_wt_vp` (theta7) | 0.0288 per kg | Table 2 (RSE 8.38%; bootstrap 0.0284, 95% CI 0.0208-0.0371) |
 | `wt_ref` | 61.7 kg | Table 2 equation; cohort median in Table 1 |
 | `etalcl` | 7.17% -> var 0.00512772 | Table 2 IIV CL (RSE 30.3%, shrinkage 18.7%) |
 | `etalvc` | 18.4% -> var 0.03329550 | Table 2 IIV V1 (RSE 28.7%, shrinkage 19.1%) |
@@ -96,13 +96,13 @@ its source location. The tables below collect them for review.
 |---|---|---|
 | `CL = theta1 * (CE / 108.25)^theta2` | structural | Table 3, "Structural model" row |
 | `lcl` (theta1) | 12.4 L/h | Table 3 (RSE 3.26%; bootstrap 12.3, 95% CI 11.6-13.3) |
-| `e_crcl_cl` (theta2) | 0.857 | Table 3 (RSE 13.1%; bootstrap 0.858, 95% CI 0.602-1.21) |
+| `cov_crcl_cl` (theta2) | 0.857 | Table 3 (RSE 13.1%; bootstrap 0.858, 95% CI 0.602-1.21) |
 | `crcl_ref` | 108.25 mL/min | Table 3 equation; cohort median in Table 1 (108) |
 | `V1 = theta3`; `lvc` | 9.03 L | Table 3 (RSE 6.40%; bootstrap 9.02, 95% CI 8.05-10.4) |
 | `Q = theta4`; `lq` | 4.39 L/h, FIXED | Table 3, footnote a ("fixed"; no RSE, no bootstrap CI) |
 | `V2 = theta5 * exp(theta6 * (WT - 61.7))` | structural | Table 3 |
 | `lvp` (theta5) | 3.21 L | Table 3 (RSE 5.48%; bootstrap 3.23, 95% CI 2.68-3.48) |
-| `e_wt_vp` (theta6) | 0.0145 per kg | Table 3 (RSE 16.9%; bootstrap 0.0142, 95% CI 0.0106-0.0238) |
+| `cov_wt_vp` (theta6) | 0.0145 per kg | Table 3 (RSE 16.9%; bootstrap 0.0142, 95% CI 0.0106-0.0238) |
 | `wt_ref` | 61.7 kg | Table 3 equation; cohort median in Table 1 |
 | `etalcl` | 6.95% -> var 0.00481862 | Table 3 IIV CL (RSE 29.0%, shrinkage 7.37%) |
 | (no `etalvc`) | dropped | Section 2.2: IIV on V1 excluded, RSE > 70% |
@@ -277,31 +277,31 @@ cov_curves <- bind_rows(
     analyte = "Piperacillin", parameter = "CL (L/h)",
     x = seq(40, 180, length.out = 100)
   ) |>
-    mutate(y = exp(th_pip[["lcl"]]) * (x / 108.25)^th_pip[["e_crcl_cl"]],
+    mutate(y = exp(th_pip[["lcl"]]) * (x / 108.25)^th_pip[["cov_crcl_cl"]],
            xlab = "BSA-adjusted eGFR (mL/min)"),
   tibble(
     analyte = "Tazobactam", parameter = "CL (L/h)",
     x = seq(40, 180, length.out = 100)
   ) |>
-    mutate(y = exp(th_taz[["lcl"]]) * (x / 108.25)^th_taz[["e_crcl_cl"]],
+    mutate(y = exp(th_taz[["lcl"]]) * (x / 108.25)^th_taz[["cov_crcl_cl"]],
            xlab = "BSA-adjusted eGFR (mL/min)"),
   tibble(
     analyte = "Piperacillin", parameter = "V2 (L)",
     x = seq(45, 90, length.out = 100)
   ) |>
-    mutate(y = exp(th_pip[["lvp"]] + th_pip[["e_wt_vp"]] * (x - 61.7)),
+    mutate(y = exp(th_pip[["lvp"]] + th_pip[["cov_wt_vp"]] * (x - 61.7)),
            xlab = "Body weight (kg)"),
   tibble(
     analyte = "Tazobactam", parameter = "V2 (L)",
     x = seq(45, 90, length.out = 100)
   ) |>
-    mutate(y = exp(th_taz[["lvp"]] + th_taz[["e_wt_vp"]] * (x - 61.7)),
+    mutate(y = exp(th_taz[["lvp"]] + th_taz[["cov_wt_vp"]] * (x - 61.7)),
            xlab = "Body weight (kg)"),
   tibble(
     analyte = "Piperacillin", parameter = "Q (L/h)",
     x = seq(36, 66, length.out = 100)
   ) |>
-    mutate(y = exp(th_pip[["lq"]]) * (x / 50.08)^th_pip[["e_lbm_q"]],
+    mutate(y = exp(th_pip[["lq"]]) * (x / 50.08)^th_pip[["cov_lbm_q"]],
            xlab = "Lean body mass (kg)")
 )
 

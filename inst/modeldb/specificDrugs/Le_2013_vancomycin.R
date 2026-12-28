@@ -124,9 +124,9 @@ Le_2013_vancomycin <- function() {
     lcl <- log(0.248); label("Clearance coefficient at CREAT = 0.48 mg/dL and ln(age in days) = 7.8 (L/h/kg^0.75)") # Table 4 theta2 = 0.248 (SE 0.005)
     lvc <- log(0.636); label("Volume of distribution per kg body weight (L/kg)") # Table 4 theta1 = 0.636 (SE 0.019)
 
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # Table 3 and Table 4 footnote: Wt^0.75, not estimated (no theta in Table 4)
-    e_creat_cl <- 0.362; label("Power exponent on (0.48 / CREAT) for CL (unitless)") # Table 4 theta3 = 0.362 (SE 0.051); Table 3 and Abstract print 0.361
-    e_age_cl <- 0.995; label("Power exponent on (ln(age in days) / 7.8) for CL (unitless)") # Table 4 theta4 = 0.995 (SE 0.122)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # Table 3 and Table 4 footnote: Wt^0.75, not estimated (no theta in Table 4)
+    cov_creat_cl <- 0.362; label("Power exponent on (0.48 / CREAT) for CL (unitless)") # Table 4 theta3 = 0.362 (SE 0.051); Table 3 and Abstract print 0.361
+    cov_age_cl <- 0.995; label("Power exponent on (ln(age in days) / 7.8) for CL (unitless)") # Table 4 theta4 = 0.995 (SE 0.122)
 
     # Table 4 eta1 (Vd) = 0.031 and eta2 (CL) = 0.125 are variances: sqrt gives
     # the 18% and 35% intersubject variability printed in Table 3. The
@@ -140,8 +140,8 @@ Le_2013_vancomycin <- function() {
     # Age in days, the paper's covariate scale (Table 3 footnote).
     age_days <- AGE * 365.25
 
-    cl <- exp(lcl + etalcl) * WT^e_wt_cl * (0.48 / CREAT)^e_creat_cl *
-      (log(age_days) / 7.8)^e_age_cl
+    cl <- exp(lcl + etalcl) * WT^cov_wt_cl * (0.48 / CREAT)^cov_creat_cl *
+      (log(age_days) / 7.8)^cov_age_cl
     vc <- exp(lvc + etalvc) * WT
 
     kel <- cl / vc

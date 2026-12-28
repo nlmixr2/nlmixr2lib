@@ -78,8 +78,8 @@ after the last dose; each subject contributed one BAL at one of the same times.
 | `lvp2` | log(122 L) | Table 1 (Vp2) |
 | `lkpu_elf` | log(8.26) | Table 1 ('Ratio'); supplement eq. 12 |
 | `fucoef`, `fupow` | 0.141, 0.873 (fixed) | Supplement eq. 1 and 9 |
-| `e_wt_cl`, `e_wt_q`, `e_wt_q2` | 0.75 (fixed) | Table 1 footnote a |
-| `e_wt_vc`, `e_wt_vp`, `e_wt_vp2` | 1 (fixed) | Table 1 footnote a |
+| `cov_wt_cl`, `cov_wt_q`, `cov_wt_q2` | 0.75 (fixed) | Table 1 footnote a |
+| `cov_wt_vc`, `cov_wt_vp`, `cov_wt_vp2` | 1 (fixed) | Table 1 footnote a |
 | Reference weight | 81.4 kg | Table 1 footnote a; Table 5 median |
 | `etalcl` | log(1 + 0.136^2) | Table 1 IIV CL 13.6% |
 | `etalvc` | log(1 + 1.16^2) | Table 1 IIV Vc 116% |

@@ -60,9 +60,9 @@ to 678 pre-filter plasma (119 unbound), 285 post-filter plasma (111 unbound) and
 | `lq` | 14.6 L/h | Table 2 |
 | `logitfu` | logit(0.80) | Table 2 ('fu Cpre'); Supplement 5 (logit-normal) |
 | `logitfu_postfilter` | logit(0.75) | Table 2 ('fu Cpost') |
-| `e_effluent_cl_crrt` | 0.64 | Table 2; Supplement 5 `CLRRT = 1.2 * (intensity / 6)^0.64` |
-| `e_wt_vc` | 1.2 | Table 2; Supplement 5 `Vc = 19.6 * (WT / 86.3)^1.2` |
-| `e_wt_vp` | 0.97 | Table 2; Supplement 5 `Vp = 31.3 * (WT / 86.3)^0.97` |
+| `cov_effluent_cl_crrt` | 0.64 | Table 2; Supplement 5 `CLRRT = 1.2 * (intensity / 6)^0.64` |
+| `cov_wt_vc` | 1.2 | Table 2; Supplement 5 `Vc = 19.6 * (WT / 86.3)^1.2` |
+| `cov_wt_vp` | 0.97 | Table 2; Supplement 5 `Vp = 31.3 * (WT / 86.3)^0.97` |
 | `etalvc`, `etalcl_crrt`, `etalvp`, `etalq` | SD 0.59, 0.74, 0.48, 0.62 (variances 0.3481, 0.5476, 0.2304, 0.3844) | Table 2 (footnote: IIV reported as SD) |
 | `propSd`, `propSd_Cpostfilter`, `propSd_Cu`, `propSd_Cu_postfilter` | 0.17, 0.10, 0.14, 0.11 | Table 2 |
 | `propSd_Ceffluent` | 9.5 (as printed) | Table 2; see Assumptions and deviations |

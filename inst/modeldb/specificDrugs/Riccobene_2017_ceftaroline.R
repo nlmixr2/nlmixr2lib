@@ -170,14 +170,14 @@ Riccobene_2017_ceftaroline <- function() {
     # Shared allometric exponents, printed under every row of Supplemental
     # Table S2 as (WT/70)^0.75 on clearances and (WT/70)^1 on volumes. No
     # uncertainty is reported for either, so both are fixed.
-    e_wt_cl_q  <- fixed(0.75); label("Allometric exponent shared by all clearances (unitless)")  # Suppl Table S2: (WT/70)^0.75 under CLcf, Q1cf, CLc, Qc
-    e_wt_vc_vp <- fixed(1);    label("Allometric exponent shared by all volumes (unitless)")     # Suppl Table S2: (WT/70)^1 under Vccf, Vp1cf, Vcc, Vp1c
+    cov_wt_cl_q  <- fixed(0.75); label("Allometric exponent shared by all clearances (unitless)")  # Suppl Table S2: (WT/70)^0.75 under CLcf, Q1cf, CLc, Qc
+    cov_wt_vc_vp <- fixed(1);    label("Allometric exponent shared by all volumes (unitless)")     # Suppl Table S2: (WT/70)^1 under Vccf, Vp1cf, Vcc, Vp1c
 
-    e_crcl_cl_ceftaroline        <- 0.472;  label("Exponent of (CRCL/80) on ceftaroline CL below 80 mL/min/1.73 m^2, age over 2 y (unitless)")  # Suppl Table S2: (nCRCL/80)^theta11, theta11 = 0.472 (95% CI 0.384, 0.553); Suppl Eq S1 COV3
-    e_age_cl_ceftaroline         <- -0.807; label("Exponent of (AGE/50) on ceftaroline CL above 50 years (unitless)")                           # Suppl Table S2: (AGE/50)^theta13, theta13 = -0.807 (95% CI -0.936, -0.653); Suppl Eq S1 COV5
-    e_dis_healthy_cl_ceftaroline <- 3.23;   label("Patient multiplier on ceftaroline CL, applied as base^(1 - DIS_HEALTHY) (unitless)")         # Suppl Table S2: theta16^PAT = 3.23 (95% CI 3.17, 3.46); Suppl Eq S1 COV7 = 3.23 for patients
-    e_dis_healthy_vc_ceftaroline <- 4.33;   label("Patient multiplier on ceftaroline Vc, applied as base^(1 - DIS_HEALTHY) (unitless)")         # Suppl Table S2: theta15^PAT = 4.33 (95% CI 3.94, 4.9); Suppl Eq S1 COV6 = 4.33 for patients
-    e_rrt_hemodial_status_cl_ceftaroline <- 0.331; label("Hemodialysis multiplier on interdialytic ceftaroline CL; power-form base (unitless)") # Suppl Table S2: theta12^ESRD = 0.331 (95% CI 0.298, 0.392); Suppl Eq S1 COV4
+    cov_crcl_cl_ceftaroline        <- 0.472;  label("Exponent of (CRCL/80) on ceftaroline CL below 80 mL/min/1.73 m^2, age over 2 y (unitless)")  # Suppl Table S2: (nCRCL/80)^theta11, theta11 = 0.472 (95% CI 0.384, 0.553); Suppl Eq S1 COV3
+    cov_age_cl_ceftaroline         <- -0.807; label("Exponent of (AGE/50) on ceftaroline CL above 50 years (unitless)")                           # Suppl Table S2: (AGE/50)^theta13, theta13 = -0.807 (95% CI -0.936, -0.653); Suppl Eq S1 COV5
+    cov_dis_healthy_cl_ceftaroline <- 3.23;   label("Patient multiplier on ceftaroline CL, applied as base^(1 - DIS_HEALTHY) (unitless)")         # Suppl Table S2: theta16^PAT = 3.23 (95% CI 3.17, 3.46); Suppl Eq S1 COV7 = 3.23 for patients
+    cov_dis_healthy_vc_ceftaroline <- 4.33;   label("Patient multiplier on ceftaroline Vc, applied as base^(1 - DIS_HEALTHY) (unitless)")         # Suppl Table S2: theta15^PAT = 4.33 (95% CI 3.94, 4.9); Suppl Eq S1 COV6 = 4.33 for patients
+    cov_rrt_hemodial_status_cl_ceftaroline <- 0.331; label("Hemodialysis multiplier on interdialytic ceftaroline CL; power-form base (unitless)") # Suppl Table S2: theta12^ESRD = 0.331 (95% CI 0.298, 0.392); Suppl Eq S1 COV4
 
     # Renal maturation on ceftaroline clearance, active only for AGE <= 2 y.
     # Supplemental Equation S1: FPMA_i = PMA_i^1.6 / (47.7^1.6 + PMA_i^1.6).
@@ -190,7 +190,7 @@ Riccobene_2017_ceftaroline <- function() {
     # i.e. a fractional volume excess of Bvol at PMA = 33 weeks that decays
     # with half-life Tvol. The 33-week pivot is a hardcoded constant of the
     # published equation, not a reported parameter.
-    e_page_vc_ceftaroline <- 1.71; label("Fractional increase in ceftaroline Vc at 33 weeks PMA due to maturation, Bvol (unitless)")  # Suppl Table S2: theta18 Bvol = 1.71 (95% CI 0.67, 2.51)
+    cov_page_vc_ceftaroline <- 1.71; label("Fractional increase in ceftaroline Vc at 33 weeks PMA due to maturation, Bvol (unitless)")  # Suppl Table S2: theta18 Bvol = 1.71 (95% CI 0.67, 2.51)
     thalf_vc_ceftaroline  <- 5.51; label("Maturational half-life for the ceftaroline Vc excess, Tvol (week)")                        # Suppl Table S2: theta19 Tvol = 5.51 weeks (95% CI 3.87, 8.07)
 
     # ---------------------------------------------------------------------
@@ -245,8 +245,8 @@ Riccobene_2017_ceftaroline <- function() {
     ref_crcl <- 80   # mL/min/1.73 m^2, pivot of the COV3 renal term
     ref_page <- 33   # weeks PMA, pivot of the COV9 volume-maturation term
 
-    allom_cl <- (WT / ref_wt)^e_wt_cl_q
-    allom_v  <- (WT / ref_wt)^e_wt_vc_vp
+    allom_cl <- (WT / ref_wt)^cov_wt_cl_q
+    allom_v  <- (WT / ref_wt)^cov_wt_vc_vp
 
     # ----- Maturation gate. Supplemental Equation S1 activates COV8 and
     # COV9 only "For age <= 2" (years) and the Methods state that for these
@@ -262,11 +262,11 @@ Riccobene_2017_ceftaroline <- function() {
     # COV3: power term on ceftaroline CL, only above 2 years of age and
     # only in subjects not on a hemodialysis programme. Zeroing the
     # exponent reproduces both gates without branching.
-    crcl_cl <- renal_ratio^(e_crcl_cl_ceftaroline * (1 - is_mat) * (1 - RRT_HEMODIAL_STATUS))
+    crcl_cl <- renal_ratio^(cov_crcl_cl_ceftaroline * (1 - is_mat) * (1 - RRT_HEMODIAL_STATUS))
 
     # COV5: age term on ceftaroline CL, only above 50 years. The max()
     # holds the ratio at 1 up to the pivot.
-    age_cl <- (max(AGE, ref_age) / ref_age)^e_age_cl_ceftaroline
+    age_cl <- (max(AGE, ref_age) / ref_age)^cov_age_cl_ceftaroline
 
     # COV8: Rhodin-style renal maturation on ceftaroline CL for age <= 2 y,
     # scaled linearly by CRCL/80 to carry mild renal impairment in this age
@@ -276,7 +276,7 @@ Riccobene_2017_ceftaroline <- function() {
 
     # COV9: exponentially decaying volume excess on ceftaroline Vc for
     # age <= 2 y. Inert (exactly 1) above 2 years.
-    mat_vc <- 1 + is_mat * e_page_vc_ceftaroline *
+    mat_vc <- 1 + is_mat * cov_page_vc_ceftaroline *
       exp(-(PAGE - ref_page) * log(2) / thalf_vc_ceftaroline)
 
     # ----- Individual parameters: ceftaroline fosamil (parent prodrug)
@@ -294,12 +294,12 @@ Riccobene_2017_ceftaroline <- function() {
     # PAT = 1 - DIS_HEALTHY.
     cl_ceftaroline <-
       exp(lcl_ceftaroline + etalcl_ceftaroline) * allom_cl * crcl_cl * age_cl * mat_cl *
-        e_rrt_hemodial_status_cl_ceftaroline^RRT_HEMODIAL_STATUS *
-        e_dis_healthy_cl_ceftaroline^(1 - DIS_HEALTHY) *
+        cov_rrt_hemodial_status_cl_ceftaroline^RRT_HEMODIAL_STATUS *
+        cov_dis_healthy_cl_ceftaroline^(1 - DIS_HEALTHY) *
         (1 - RRT_HEMODIAL_ACTIVE) +
       exp(lcl_hemodialysis_ceftaroline) * RRT_HEMODIAL_ACTIVE
     vc_ceftaroline <- exp(lvc_ceftaroline + etalvc_ceftaroline) * allom_v * mat_vc *
-      e_dis_healthy_vc_ceftaroline^(1 - DIS_HEALTHY)
+      cov_dis_healthy_vc_ceftaroline^(1 - DIS_HEALTHY)
     q_ceftaroline  <- exp(lq_ceftaroline)                       * allom_cl
     vp_ceftaroline <- exp(lvp_ceftaroline + etalvp_ceftaroline) * allom_v
 

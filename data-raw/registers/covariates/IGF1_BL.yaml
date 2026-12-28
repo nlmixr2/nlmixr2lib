@@ -17,7 +17,7 @@ source_aliases:
 example_models: Wu_2026_somatropin.R
 notes: 'Reference: used with a median-normalised power form. Reference observed: 32.3
   ng/mL (Wu 2026 Study 2 median of twelve children with GHD; not printed, digitised
-  from Figure S4). The covariate-effect parameter form is `e_igf1_bl_<param>`. Follows
+  from Figure S4). The covariate-effect parameter form is `cov_igf1_bl_<param>`. Follows
   the `<BIOMARKER>_BL` family (`FERRITIN_BL`, `HEPCIDIN_BL`, `HGB_BL`); name ratified
   2026-12-24.'
 gloss: canonical for baseline serum insulin-like growth factor 1 concentration

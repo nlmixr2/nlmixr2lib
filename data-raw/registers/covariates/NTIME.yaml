@@ -14,7 +14,7 @@ description: Protocol-scheduled ("nominal") time, in whole hours after the most 
   parameters.
 reference_category: 0 (the pre-dose nominal time point). `NTIME = 0` sets every derived
   indicator to zero and recovers the reference intercept. The typical `model()` decomposition
-  is `nt1 <- (NTIME == 1);...; ntime_effect <- e_ntime1_e0 * nt1 +...`, following
+  is `nt1 <- (NTIME == 1);...; ntime_effect <- cov_ntime1_e0 * nt1 +...`, following
   the pattern the `OCC` entry prescribes ("decompose into binary indicators inside
   `model()`").
 source_aliases:

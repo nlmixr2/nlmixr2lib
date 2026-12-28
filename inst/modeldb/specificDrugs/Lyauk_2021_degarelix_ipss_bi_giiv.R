@@ -64,7 +64,7 @@ Lyauk_2021_degarelix_ipss_bi_giiv <- function() {
     label("Maximal placebo effect on the latent probit scale; z-score (unitless)") # Table I IPSS-D 'Asymptote' = -0.284 (RSE 24.7%)
     lthalfrec <- log(19)
     label("Half-life to reach the maximal placebo effect, Tprog (day)") # Table I IPSS-D 'Progression half-life' = 19 (RSE 6.6%)
-    e_on_treatment_ipssprobit <- -0.145
+    cov_on_treatment_ipssprobit <- -0.145
     label("Offset degarelix effect on the latent probit scale from day 0; z-score (unitless)") # Table I IPSS-D 'Drug effect' = -0.145 (RSE 9.9%)
     addSd_ipssprobit <- 0.162
     label("Typical BI scaling SD g() on the latent probit scale; z-score (unitless)") # Table I IPSS-D 'Standard deviation BI (g())' = 0.162 (RSE 10.1%)
@@ -85,7 +85,7 @@ Lyauk_2021_degarelix_ipss_bi_giiv <- function() {
 
     # Offset drug effect for every post-dose record of a degarelix-arm subject
     drug <- 0
-    if (ON_TREATMENT == 1 && t > 0) drug <- e_on_treatment_ipssprobit
+    if (ON_TREATMENT == 1 && t > 0) drug <- cov_on_treatment_ipssprobit
 
     # Latent value (Supplement 3.1 IPRED); time in days since the dose
     ipssprobit <- rbase_i + pmax_i * (1 - exp(-log(2) / thalfrec * t)) + drug

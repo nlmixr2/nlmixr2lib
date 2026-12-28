@@ -69,13 +69,13 @@ collects every parameter and structural equation in one place for review.
 | `lka` (`ka`, fixed) | `log(0.0298 * 24)` (`0.7152 1/day`) | Ding 2024 Methods fixes `KA` based on ref 14 without printing its value; Zeng et al. 2022 Table 3 `theta_KApop = 0.0298 1/h` and Eq. 7 (`TYPE = 1` for AS patients), converted to `1/day` |
 | `lcl` (`CL/F`) | `log(0.862)` (`0.862 L/day`, RSE 10%) | Ding 2024 Supplementary Table S4 (bootstrap median 0.874, 95% CI 0.703-1.04) |
 | `lvc` (`V/F`) | `log(14.5)` (`14.5 L`, RSE 6.8%) | Ding 2024 Supplementary Table S4 (bootstrap median 14.4, 95% CI 12.5-16.4) |
-| `e_ffm_cl` (fixed) | `0.75` (unitless) | Ding 2024 Supplementary Table S4 equation `(FFM / 56.1)^0.75` |
-| `e_ffm_vc` (fixed) | `1` (unitless) | Ding 2024 Supplementary Table S4 equation `FFM / 56.1` |
-| `e_ada_signal_to_noise_cl` | `0.292` (unitless, RSE 16.4%) | Ding 2024 Supplementary Table S4 (`ADA for CL/F`; bootstrap median 0.296, 95% CI 0.187-0.376) and equation `(ADA / 30)^0.292` |
+| `cov_ffm_cl` (fixed) | `0.75` (unitless) | Ding 2024 Supplementary Table S4 equation `(FFM / 56.1)^0.75` |
+| `cov_ffm_vc` (fixed) | `1` (unitless) | Ding 2024 Supplementary Table S4 equation `FFM / 56.1` |
+| `cov_ada_signal_to_noise_cl` | `0.292` (unitless, RSE 16.4%) | Ding 2024 Supplementary Table S4 (`ADA for CL/F`; bootstrap median 0.296, 95% CI 0.187-0.376) and equation `(ADA / 30)^0.292` |
 | `etalcl` (variance) | `0.118064` (`log(0.354^2 + 1)`) | Ding 2024 Supplementary Table S4 `IIV_CL/F = 0.354` (RSE 13.6%; bootstrap median 0.346, 95% CI 0.235-0.442); Results text `35.4%` |
 | `addSd` | `0.410 mg/L` (RSE 21%) | Ding 2024 Supplementary Table S4 `Additive error (mg/L)` (bootstrap median 0.392, 95% CI 0.140-0.548) |
-| `cl` equation | `exp(lcl + etalcl) * (FFM / 56.1)^e_ffm_cl * (ADA_SIGNAL_TO_NOISE / 30)^e_ada_signal_to_noise_cl` | Ding 2024 Supplementary Table S4 final model equation |
-| `vc` equation | `exp(lvc) * (FFM / 56.1)^e_ffm_vc` | Ding 2024 Supplementary Table S4 final model equation |
+| `cl` equation | `exp(lcl + etalcl) * (FFM / 56.1)^cov_ffm_cl * (ADA_SIGNAL_TO_NOISE / 30)^cov_ada_signal_to_noise_cl` | Ding 2024 Supplementary Table S4 final model equation |
+| `vc` equation | `exp(lvc) * (FFM / 56.1)^cov_ffm_vc` | Ding 2024 Supplementary Table S4 final model equation |
 | `d/dt(depot)`, `d/dt(central)` | 1-compartment SC first-order absorption & elimination | Ding 2024 Methods (`NONMEM 7.5.0`, `ADVAN2 TRANS2`, `FOCE-I`) |
 | `Cc ~ add(addSd)` | Additive residual error on plasma concentration (`mg/L`) | Ding 2024 Supplementary Table S4 & Supplementary Figure S7B |
 
@@ -718,7 +718,7 @@ comparable to the `ADA-S/N = 1` stratum's `125 mg*day/L`).
   with `covsInterpolation = "locf"` on a 1-day grid (verified against `"nocb"` to
   agree within <2%).
 - **Covariate register addition:** The new canonical covariate
-  `ADA_SIGNAL_TO_NOISE` (with effect `e_ada_signal_to_noise_cl`) was ratified by
+  `ADA_SIGNAL_TO_NOISE` (with effect `cov_ada_signal_to_noise_cl`) was ratified by
   the maintainers on 2026-12-19 to represent uncalibrated assay signal-to-negative-control
   ratios without conflating them with reciprocal dilution titers (`ADA_TITER`) or
   calibrated concentrations (`CONC_ADA_NGML` / `CONC_ADA_AUML`).

@@ -231,14 +231,14 @@ Leebeek_2024_vonicogAlfa <- function() {
     lq <- log(3.55); label("Intercompartmental clearance of VWF:RCo (dL/h)") # Table S5: Q 3.55 dL/h (RSE 11.5%)
     lvp <- log(15.8); label("Peripheral volume of distribution of VWF:RCo (dL)") # Table S5: Vp 15.8 dL (RSE 4.7%)
 
-    e_wt_cl <- 0.596; label("Power exponent of (WT/70) on CL and Q (unitless)") # Table S5: CL and Q x (WT/70)^0.596
-    e_wt_vc <- 0.598; label("Power exponent of (WT/70) on Vc and Vp (unitless)") # Table S5: Vc and Vp x (WT/70)^0.598
-    e_age_cl <- 0.148; label("Power exponent of (AGE/35) on CL (unitless)") # Table S5: CL x (Age/35)^0.148
-    e_pdvwf_cl <- 1.59; label("Multiplicative factor on CL for pdVWF/FVIII vs rVWF (unitless)") # Table S5 note: CL after pdVWF/FVIII 59% faster than rVWF
-    e_study_nct02973087_cl <- 1.50; label("Multiplicative factor on CL in the prophylaxis study NCT02973087 (unitless)") # Table S5: CL x 1.50 if prophylaxis study (NCT02973087)
-    e_study_nct02973087_vc <- 1.20; label("Multiplicative factor on Vc in the prophylaxis study NCT02973087 (unitless)") # Table S5: Vc x 1.20 if prophylaxis study (NCT02973087)
-    e_study_nct00816660_cl <- 1.26; label("Multiplicative factor on CL in the phase 1 study NCT00816660 (unitless)") # Table S5 note: CL in NCT00816660 26% higher than in NCT01410227
-    e_study_nct00816660_vc <- 1.22; label("Multiplicative factor on Vc in the phase 1 study NCT00816660 (unitless)") # Table S5 note: Vc in NCT00816660 22% higher than in NCT01410227
+    cov_wt_cl <- 0.596; label("Power exponent of (WT/70) on CL and Q (unitless)") # Table S5: CL and Q x (WT/70)^0.596
+    cov_wt_vc <- 0.598; label("Power exponent of (WT/70) on Vc and Vp (unitless)") # Table S5: Vc and Vp x (WT/70)^0.598
+    cov_age_cl <- 0.148; label("Power exponent of (AGE/35) on CL (unitless)") # Table S5: CL x (Age/35)^0.148
+    cov_pdvwf_cl <- 1.59; label("Multiplicative factor on CL for pdVWF/FVIII vs rVWF (unitless)") # Table S5 note: CL after pdVWF/FVIII 59% faster than rVWF
+    cov_study_nct02973087_cl <- 1.50; label("Multiplicative factor on CL in the prophylaxis study NCT02973087 (unitless)") # Table S5: CL x 1.50 if prophylaxis study (NCT02973087)
+    cov_study_nct02973087_vc <- 1.20; label("Multiplicative factor on Vc in the prophylaxis study NCT02973087 (unitless)") # Table S5: Vc x 1.20 if prophylaxis study (NCT02973087)
+    cov_study_nct00816660_cl <- 1.26; label("Multiplicative factor on CL in the phase 1 study NCT00816660 (unitless)") # Table S5 note: CL in NCT00816660 26% higher than in NCT01410227
+    cov_study_nct00816660_vc <- 1.22; label("Multiplicative factor on Vc in the phase 1 study NCT00816660 (unitless)") # Table S5 note: Vc in NCT00816660 22% higher than in NCT01410227
 
     lbl_vwf <- log(8.94); label("Endogenous VWF:RCo activity, VWD type 1 or 2 (IU/dL)") # Table S5: baseline endogenous VWF:RCo 8.94 IU/dL (RSE 13.4%) if VWD type 1 or type 2
     bl_vwf_type3 <- fixed(0.5); label("Endogenous VWF:RCo activity, VWD type 3 (IU/dL)") # Table S5: 0.5 if VWD type 3 (fixed)
@@ -249,21 +249,21 @@ Leebeek_2024_vonicogAlfa <- function() {
     # -----------------------------------------------------------------
     lkout <- log(3.21); label("First-order degradation rate constant of FVIII:C, Kout (1/h)") # Table S6: Kout 3.21 1/h (RSE 9.0%)
     lvfviii <- log(34.4); label("Volume of distribution of FVIII, VFVIII (dL)") # Table S6: VFVIII 34.4 dL (RSE 3.7%)
-    e_wt_vfviii <- 0.617; label("Power exponent of (WT/70) on VFVIII (unitless)") # Table S6: VFVIII x (WT/70)^0.617
+    cov_wt_vfviii <- 0.617; label("Power exponent of (WT/70) on VFVIII (unitless)") # Table S6: VFVIII x (WT/70)^0.617
     lic50 <- fixed(log(1)); label("VWF:RCo activity giving half-maximal inhibition of Kout, IC50 (IU/dL)") # Table S6: IC50 1 IU/dL, Fixed
     lhill <- log(1.95); label("Hill coefficient of the VWF:RCo inhibition of Kout, VWD type 3 (unitless)") # Table S6: Hill 1.95 (RSE 5.2%) if VWD type 3
-    e_dis_vwd_type12_hill <- 0.589; label("Multiplicative factor on Hill for VWD type 1 or 2 (unitless)") # Table S6: Hill x 0.589 if VWD type 1/2
+    cov_dis_vwd_type12_hill <- 0.589; label("Multiplicative factor on Hill for VWD type 1 or 2 (unitless)") # Table S6: Hill x 0.589 if VWD type 1/2
     logitimax <- logit(0.974); label("Maximum fractional inhibition of Kout by VWF:RCo, Imax, logit scale (fraction)") # Table S6: Imax 0.974 (RSE 0.3%)
     lrbase <- log(3.76); label("Baseline FVIII:C, VWD type 3 (IU/dL)") # Table S6: baseline FVIII 3.76 IU/dL (RSE 8.6%) for VWD type 3
     lrbase_type12 <- log(33.9); label("Baseline FVIII:C, VWD type 1 or 2 (IU/dL)") # Table S6: baseline FVIII 33.9 IU/dL (RSE 4.9%) for VWD type 1/2
 
-    e_study_nct02973087_kout <- 0.566; label("Multiplicative factor on Kout in the prophylaxis study NCT02973087 (unitless)") # Table S6: Kout x 0.566 if study NCT02973087 (prophylaxis)
-    e_study_nct02973087_imax <- 0.973; label("Multiplicative factor on Imax in the prophylaxis study NCT02973087 (unitless)") # Table S6: Imax x 0.973 if study NCT02973087 (prophylaxis)
-    e_study_nct02973087_rbase <- 1.58; label("Multiplicative factor on baseline FVIII:C in the prophylaxis study NCT02973087 (unitless)") # Table S6: baseline FVIII x 1.58 if study NCT02973087 (prophylaxis)
-    e_study_nct00816660_kout <- 0.13; label("Multiplicative factor on Kout in the phase 1 study NCT00816660 (unitless)") # Table S6 note: Kout in NCT00816660 87% lower than in NCT01410227
-    e_study_nct00816660_hill <- 0.55; label("Multiplicative factor on Hill in the phase 1 study NCT00816660 (unitless)") # Table S6 note: Hill in NCT00816660 45% lower than in NCT01410227
-    e_study_nct00816660_rbase <- 1.59; label("Multiplicative factor on baseline FVIII:C in the phase 1 study NCT00816660 (unitless)") # Table S6 note: baseline FVIII in NCT00816660 59% higher than in NCT01410227
-    e_study_nct02283268_rbase <- 0.82; label("Multiplicative factor on baseline FVIII:C in the surgery study NCT02283268 (unitless)") # Table S6 note: baseline FVIII in NCT02283268 (surgery) 18% lower
+    cov_study_nct02973087_kout <- 0.566; label("Multiplicative factor on Kout in the prophylaxis study NCT02973087 (unitless)") # Table S6: Kout x 0.566 if study NCT02973087 (prophylaxis)
+    cov_study_nct02973087_imax <- 0.973; label("Multiplicative factor on Imax in the prophylaxis study NCT02973087 (unitless)") # Table S6: Imax x 0.973 if study NCT02973087 (prophylaxis)
+    cov_study_nct02973087_rbase <- 1.58; label("Multiplicative factor on baseline FVIII:C in the prophylaxis study NCT02973087 (unitless)") # Table S6: baseline FVIII x 1.58 if study NCT02973087 (prophylaxis)
+    cov_study_nct00816660_kout <- 0.13; label("Multiplicative factor on Kout in the phase 1 study NCT00816660 (unitless)") # Table S6 note: Kout in NCT00816660 87% lower than in NCT01410227
+    cov_study_nct00816660_hill <- 0.55; label("Multiplicative factor on Hill in the phase 1 study NCT00816660 (unitless)") # Table S6 note: Hill in NCT00816660 45% lower than in NCT01410227
+    cov_study_nct00816660_rbase <- 1.59; label("Multiplicative factor on baseline FVIII:C in the phase 1 study NCT00816660 (unitless)") # Table S6 note: baseline FVIII in NCT00816660 59% higher than in NCT01410227
+    cov_study_nct02283268_rbase <- 0.82; label("Multiplicative factor on baseline FVIII:C in the surgery study NCT02283268 (unitless)") # Table S6 note: baseline FVIII in NCT02283268 (surgery) 18% lower
 
     # -----------------------------------------------------------------
     # IIV. Tables S5 and S6 report BSV as %CV; log-normal variances are
@@ -290,18 +290,18 @@ Leebeek_2024_vonicogAlfa <- function() {
 
   model({
     # 1. Covariate terms ------------------------------------------------
-    wt_cl <- (WT / 70)^e_wt_cl
-    wt_v <- (WT / 70)^e_wt_vc
+    wt_cl <- (WT / 70)^cov_wt_cl
+    wt_v <- (WT / 70)^cov_wt_vc
     type12 <- 1 - DIS_VON_WILLEBRAND_TYPE3
 
     # 2. VWF:RCo PK (Supplementary Figure S1, Table S5) -----------------
-    cl <- exp(lcl + etalcl) * wt_cl * (AGE / 35)^e_age_cl *
-      e_pdvwf_cl^TRT_PDFVIII_VWF *
-      e_study_nct02973087_cl^STUDY_NCT02973087 *
-      e_study_nct00816660_cl^STUDY_NCT00816660
+    cl <- exp(lcl + etalcl) * wt_cl * (AGE / 35)^cov_age_cl *
+      cov_pdvwf_cl^TRT_PDFVIII_VWF *
+      cov_study_nct02973087_cl^STUDY_NCT02973087 *
+      cov_study_nct00816660_cl^STUDY_NCT00816660
     vc <- exp(lvc + etalvc) * wt_v *
-      e_study_nct02973087_vc^STUDY_NCT02973087 *
-      e_study_nct00816660_vc^STUDY_NCT00816660
+      cov_study_nct02973087_vc^STUDY_NCT02973087 *
+      cov_study_nct00816660_vc^STUDY_NCT00816660
     q <- exp(lq) * wt_cl
     vp <- exp(lvp) * wt_v
 
@@ -322,18 +322,18 @@ Leebeek_2024_vonicogAlfa <- function() {
 
     # 3. FVIII:C indirect response (Supplementary Figure S2, Table S6) ---
     kout <- exp(lkout + etalkout) *
-      e_study_nct02973087_kout^STUDY_NCT02973087 *
-      e_study_nct00816660_kout^STUDY_NCT00816660
-    vfviii <- exp(lvfviii + etalvfviii) * (WT / 70)^e_wt_vfviii
+      cov_study_nct02973087_kout^STUDY_NCT02973087 *
+      cov_study_nct00816660_kout^STUDY_NCT00816660
+    vfviii <- exp(lvfviii + etalvfviii) * (WT / 70)^cov_wt_vfviii
     ic50 <- exp(lic50)
-    hill <- exp(lhill + etalhill) * e_dis_vwd_type12_hill^type12 *
-      e_study_nct00816660_hill^STUDY_NCT00816660
+    hill <- exp(lhill + etalhill) * cov_dis_vwd_type12_hill^type12 *
+      cov_study_nct00816660_hill^STUDY_NCT00816660
     imax <- expit(logitimax + etalogitimax) *
-      e_study_nct02973087_imax^STUDY_NCT02973087
+      cov_study_nct02973087_imax^STUDY_NCT02973087
     rbase <- exp(DIS_VON_WILLEBRAND_TYPE3 * lrbase + type12 * lrbase_type12 + etalrbase) *
-      e_study_nct02973087_rbase^STUDY_NCT02973087 *
-      e_study_nct00816660_rbase^STUDY_NCT00816660 *
-      e_study_nct02283268_rbase^STUDY_NCT02283268
+      cov_study_nct02973087_rbase^STUDY_NCT02973087 *
+      cov_study_nct00816660_rbase^STUDY_NCT00816660 *
+      cov_study_nct02283268_rbase^STUDY_NCT02283268
 
     # Total VWF:RCo (exogenous + endogenous, the dashed box of Figure S2)
     # inhibits the degradation of FVIII.

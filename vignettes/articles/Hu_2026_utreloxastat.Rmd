@@ -75,9 +75,9 @@ naming its source location. They are collected here for review.
 | `lvp` (paper `V2/F`) | 1827.15 L | Table 3 theta4 |
 | `lq` (paper `Q/F`) | 37.39 L/h | Table 3 theta5 |
 | `expSd` (paper "Additive residual") | 0.46 | Table 3 theta6; Methods observation equation `Ln(Y) = Ln(f(theta, eta, t)) + epsilon` |
-| `e_fed_lowfat_fdepot` | 0.36 | Table 3 theta7 |
-| `e_fed_highfat_fdepot` | 0.57 | Table 3 theta8 |
-| `e_dose_fdepot` | 0.21 | Table 3 theta9 |
+| `cov_fed_lowfat_fdepot` | 0.36 | Table 3 theta7 |
+| `cov_fed_highfat_fdepot` | 0.57 | Table 3 theta8 |
+| `cov_dose_fdepot` | 0.21 | Table 3 theta9 |
 | `lcl_exp_kdes` (paper `KTMCL`) | 0.096 | Table 3 theta10; supplemental Table S1, Model 8 row |
 | `etalktr` | 0.16 (variance) | Table 3 ETA/IIV row 1 (IIV-Ka, %CV 42.26, shrinkage 1.21%) |
 | `etalcl_exp_inf` | 0.027 (variance) | Table 3 ETA/IIV row 2 (IIV-CL/F, %CV 16.53, shrinkage 11.24%) |

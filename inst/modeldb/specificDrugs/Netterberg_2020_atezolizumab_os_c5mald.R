@@ -208,9 +208,9 @@ Netterberg_2020_atezolizumab_os_c5mald <- function() {
     label("Rate constant for waning AUC effect on tumor shrinkage lambdaDrug (1/week)") # Supplement 8 $THETA(13) FIX; Table S2 = 0.0602 1/week (RSE 12%)
     lkshr_il18 <- fixed(log(0.00453838))
     label("Tumor shrinkage rate constant per unit IL-18 relative change at day 21 (1/week)") # Supplement 8 $THETA(14)/1e6 FIX; Table S2 = 0.00454 (RSE 56%)
-    e_lmet_rgrowth <- fixed(6.71028)
+    cov_lmet_rgrowth <- fixed(6.71028)
     label("Fractional change in RGrowth with liver metastases at baseline, as 1 + theta (unitless)") # Supplement 8 $THETA(15) FIX; Table S2 = 6.71 (RSE 44%)
-    e_met_ge3_rbase_tumor_size <- fixed(0.726411)
+    cov_met_ge3_rbase_tumor_size <- fixed(0.726411)
     label("Fractional change in SLD0 with more than two metastatic sites, as 1 + theta (unitless)") # Supplement 8 $THETA(16) FIX; Table S2 = 0.726 (RSE 37%)
     kshr_drug_smoke_never <- fixed(0)
     label("AUC-related tumor shrinkage rate constant in never smokers (L/mg/day/week)") # Table S2 row 'theta KShr,Drug-Non-Smoking' = 0; Supplement 8 IF(SMK.EQ.1) KDRUG = 0
@@ -220,11 +220,11 @@ Netterberg_2020_atezolizumab_os_c5mald <- function() {
     label("Gompertz baseline hazard scale at t = 0 Scale_Gomp (1/week)") # Table 3 C5MALD Scale_Gomp = 6.39e-3 week^-1 (RSE 56%)
     gomp_haz <- -17.8e-3
     label("Gompertz shape parameter on log hazard Shape_Gomp (1/week)") # Table 3 C5MALD Shape_Gomp = -17.8e-3 week^-1 (RSE 62%)
-    e_nlr_haz <- 0.175
+    cov_nlr_haz <- 0.175
     label("Log-hazard slope for baseline neutrophil-to-lymphocyte ratio centered at 3.7 (unitless)") # Table 3 C5MALD beta_NLR = 0.175 (RSE 83%)
-    e_alp_haz <- 5.12e-3
+    cov_alp_haz <- 5.12e-3
     label("Log-hazard slope for baseline alkaline phosphatase centered at 82 U/L (L/U)") # Table 3 C5MALD beta_ALP = 5.12e-3 L/U (RSE 8.4%)
-    e_tumor_size_rcfb_haz <- 1.63
+    cov_tumor_size_rcfb_haz <- 1.63
     label("Log-hazard slope for extrapolated relative change from baseline tumor size (unitless)") # Table 3 C5MALD beta_RCFB-TS(t) (ext.) = 1.63 (RSE 39%)
 
     # IIV variances directly from Supplement 8 $OMEGA (all FIX during OS estimation)
@@ -267,8 +267,8 @@ Netterberg_2020_atezolizumab_os_c5mald <- function() {
 
     # Individual tumor-model parameters (per week)
     rbase_tumor_size <- exp(lrbase_tumor_size + etalrbase_tumor_size) *
-      (1 + e_met_ge3_rbase_tumor_size * MET_GE3)
-    rgrowth <- exp(lrgrowth + etalrgrowth) * (1 + e_lmet_rgrowth * LMET)
+      (1 + cov_met_ge3_rbase_tumor_size * MET_GE3)
+    rgrowth <- exp(lrgrowth + etalrgrowth) * (1 + cov_lmet_rgrowth * LMET)
     kshr_drug <- (1 - SMOKE_NEVER) * exp(lkshr_drug + etalkshr_drug) +
       SMOKE_NEVER * kshr_drug_smoke_never
     lambda_drug <- exp(llambda_drug)
@@ -307,9 +307,9 @@ Netterberg_2020_atezolizumab_os_c5mald <- function() {
     # Overall survival hazard (Eq. 1, C5MALD Gompertz model; per day, t/7 in weeks)
     hazard <- haz_base / 7 * exp(
       gomp_haz * (t / 7) +
-        e_nlr_haz * (NLR - 3.7) +
-        e_alp_haz * (ALP - 82) +
-        e_tumor_size_rcfb_haz * tumor_size_rcfb
+        cov_nlr_haz * (NLR - 3.7) +
+        cov_alp_haz * (ALP - 82) +
+        cov_tumor_size_rcfb_haz * tumor_size_rcfb
     )
     d/dt(cumhaz) <- hazard
     cumhaz(0) <- 0

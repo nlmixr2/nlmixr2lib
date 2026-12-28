@@ -73,9 +73,9 @@ comment naming its origin. They are collected here for review.
 | `lvc` (V1/F) | 17.5 L, fixed | Liu 2024 Table 1, marked "(fixed)" |
 | `lvp` (V2/F at 64 kg) | 58.1 L (RSE 8.3%) | Liu 2024 Table 1 |
 | `lq` (CLd/F) | 12.5 L/h, fixed | Liu 2024 Table 1, marked "(fixed)" |
-| `e_wt_vp` | 1.83 (RSE 25.6%) | Liu 2024 Table 1, row "BW on V2/F" |
+| `cov_wt_vp` | 1.83 (RSE 25.6%) | Liu 2024 Table 1, row "BW on V2/F" |
 | Body-weight reference | 64.0 kg | Liu 2024 Results (Simulation), "the typical value of body weight (64.0 kg)"; equals the Table S3 median |
-| Covariate functional form | `(WT / 64)^e_wt_vp` | Liu 2024 Methods (Covariate Model) Equation 3 |
+| Covariate functional form | `(WT / 64)^cov_wt_vp` | Liu 2024 Methods (Covariate Model) Equation 3 |
 | IIV form | `P_i = P_hat * exp(eta_i)` | Liu 2024 Methods (Statistical Model) Equation 1 |
 | `etalcl` | 0.0274 (RSE 41.6%, shrinkage 2.40%) | Liu 2024 Table 1, omega CL/F |
 | `etalvp` | 0.0446 (RSE 38.1%, shrinkage 6.40%) | Liu 2024 Table 1, omega V2/F |
@@ -603,12 +603,12 @@ Table S3 body-weight range, and this is recorded as a deviation rather than
 gated.
 
 ```{r v2-deviation}
-e_wt <- theta[["e_wt_vp"]]
+cov_wt <- theta[["cov_wt_vp"]]
 wt_grid <- c(46, 50, 64, 81)
 tibble::tibble(
   `Body weight (kg)` = wt_grid,
-  `V2/F (L)`         = vp_typ * (wt_grid / 64)^e_wt,
-  `% vs 64 kg`       = 100 * ((wt_grid / 64)^e_wt - 1)
+  `V2/F (L)`         = vp_typ * (wt_grid / 64)^cov_wt,
+  `% vs 64 kg`       = 100 * ((wt_grid / 64)^cov_wt - 1)
 ) |>
   knitr::kable(digits = 1,
                caption = paste("V2/F across the full Table S3 body-weight range",

@@ -126,7 +126,7 @@ Purohit_2026_linezolid <- function() {
     lkp_csf <- log(0.535)
     label("Log of the CSF-to-plasma partition coefficient PC (unitless)") # Table 2 PC 0.535 (.458-.612) [RSE 7.4%]
 
-    e_dose_rifampicin_cl <- 0.342
+    cov_dose_rifampicin_cl <- 0.342
     label("Fractional increase in CL with a rifampicin dose of 1650 or 2100 mg/day (unitless)") # Table 2 effect of 1650 or 2100 mg rifampicin on CL 34.2% (2.4-66.4) [RSE 47.4%]
 
     # Table 2 footnote: 'Interindividual variability is expressed as percent
@@ -148,7 +148,7 @@ Purohit_2026_linezolid <- function() {
     rif_high <- (DOSE_RIFAMPICIN_MG >= 1650)
 
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (1 + e_dose_rifampicin_cl * rif_high)
+    cl <- exp(lcl + etalcl) * (1 + cov_dose_rifampicin_cl * rif_high)
     vc <- exp(lvc)
     ke0 <- exp(lke0 + etalke0)
     kp_csf <- exp(lkp_csf)

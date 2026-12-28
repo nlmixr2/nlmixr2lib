@@ -166,9 +166,9 @@ Nardotto_2024_rifampicin <- function() {
     label("Apparent 25-O-desacetyl-rifampicin volume Vm/(F*Fm) at 55.7 kg (L)") # Supplementary NONMEM control stream $THETA(6) = 226.079 (Table 1 'Vm/(F*Fm) (L)' = 226, RSE 15.2%)
 
     # Fixed allometric exponents (Methods 2.2, Table 1, NONMEM control stream).
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric body weight exponent on clearances (unitless)") # Methods 2.2, Table 1, and Supplementary NONMEM control stream '(WEIGHT/55.7)**0.75'
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric body weight exponent on volumes (unitless)") # Methods 2.2, Table 1, and Supplementary NONMEM control stream '(WEIGHT/55.7)'
 
     # Inter-individual variability from Supplementary NONMEM control stream $OMEGA.
@@ -202,8 +202,8 @@ Nardotto_2024_rifampicin <- function() {
 
   model({
     # 1. Allometric scaling referenced to 55.7 kg median body weight
-    wt_cl <- (WT / 55.7)^e_wt_cl
-    wt_vc <- (WT / 55.7)^e_wt_vc
+    wt_cl <- (WT / 55.7)^cov_wt_cl
+    wt_vc <- (WT / 55.7)^cov_wt_vc
 
     # 2. Individual PK parameters
     fdepot <- exp(lfdepot + etalfdepot)

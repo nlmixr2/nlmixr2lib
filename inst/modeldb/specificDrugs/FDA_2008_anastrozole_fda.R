@@ -93,9 +93,9 @@ FDA_2008_anastrozole_fda <- function() {
     lka     <- log(2.06)     ; label("First-order absorption rate constant ka (1/h)")                                  # Table 12 (p. 74): theta5 = 2.06 1/h (RSE 27.0%)
 
     # Body-weight allometric exponents (Table 12, p. 74; WT_ref = 70 kg assumed due to (b)(4)-redacted control stream)
-    e_wt_cl <- 0.298         ; label("Allometric body-weight exponent on CL/F (unitless)")                             # Table 12 (p. 74): theta6 = 0.298 (RSE 29.4%)
-    e_wt_vc <- 0.64          ; label("Allometric body-weight exponent on V/F (unitless)")                              # Table 12 (p. 74): theta7 = 0.64 (RSE 21.6%)
-    e_wt_q  <- 1.55          ; label("Allometric body-weight exponent on Q/F (unitless)")                              # Table 12 (p. 74): theta8 = 1.55 (RSE 38.6%)
+    cov_wt_cl <- 0.298         ; label("Allometric body-weight exponent on CL/F (unitless)")                             # Table 12 (p. 74): theta6 = 0.298 (RSE 29.4%)
+    cov_wt_vc <- 0.64          ; label("Allometric body-weight exponent on V/F (unitless)")                              # Table 12 (p. 74): theta7 = 0.64 (RSE 21.6%)
+    cov_wt_q  <- 1.55          ; label("Allometric body-weight exponent on Q/F (unitless)")                              # Table 12 (p. 74): theta8 = 1.55 (RSE 38.6%)
 
     # Inter-individual variability (exponential; diagonal OMEGA)
     etalcl  ~ 0.11           # Table 12 (p. 74): eta1 variance = 0.11 (CV 33%, RSE 17.7%)
@@ -111,9 +111,9 @@ FDA_2008_anastrozole_fda <- function() {
     # Reference body weight 70 kg is assumed because the NONMEM control stream
     # (pp. 73-74) is redacted under FOIA (b)(4).
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    q  <- exp(lq) * (WT / 70)^e_wt_q
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    q  <- exp(lq) * (WT / 70)^cov_wt_q
     vp <- exp(lvp)
 
     # 2. Micro-constants

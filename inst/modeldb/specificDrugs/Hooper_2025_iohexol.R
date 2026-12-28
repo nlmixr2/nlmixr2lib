@@ -30,7 +30,7 @@ Hooper_2025_iohexol <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Computed using the 2021 CKD-EPI combined SCr-CysC equation without race and de-indexed to individual BSA (Supplement Table S2; mL/min). Enters CL as a power function normalized to 80 mL/min: (CRCL / 80)^e_crcl_cl (Table 2 footnote; Supplement Tables S7 and S13).",
+      notes = "Computed using the 2021 CKD-EPI combined SCr-CysC equation without race and de-indexed to individual BSA (Supplement Table S2; mL/min). Enters CL as a power function normalized to 80 mL/min: (CRCL / 80)^cov_crcl_cl (Table 2 footnote; Supplement Tables S7 and S13).",
       source_name = "eGFR_comb"
     ),
     SEXF = list(
@@ -38,7 +38,7 @@ Hooper_2025_iohexol <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (female) is the published reference category; canonical SEXF uses 1 = female, 0 = male",
-      notes = "Hooper 2025 codes Sex as 0 = female (reference) and 1 = male (Table 2 footnote; Supplement Table S2). To use canonical SEXF (1 = female, 0 = male) while preserving the published female-reference Cl_pop and V1_pop and positive male-vs-female beta coefficients verbatim, the effect is applied to the male indicator (1 - SEXF) as exp(e_sexf_cl * (1 - SEXF)) and exp(e_sexf_vc * (1 - SEXF)).",
+      notes = "Hooper 2025 codes Sex as 0 = female (reference) and 1 = male (Table 2 footnote; Supplement Table S2). To use canonical SEXF (1 = female, 0 = male) while preserving the published female-reference Cl_pop and V1_pop and positive male-vs-female beta coefficients verbatim, the effect is applied to the male indicator (1 - SEXF) as exp(cov_sexf_cl * (1 - SEXF)) and exp(cov_sexf_vc * (1 - SEXF)).",
       source_name = "Sex"
     ),
     WT = list(
@@ -46,7 +46,7 @@ Hooper_2025_iohexol <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Baseline total body weight in kg (Supplement Table S2). Enters peripheral volume Vp as a power function normalized to 72 kg: (WT / 72)^e_wt_vp (Table 2 footnote; Supplement Tables S7 and S13).",
+      notes = "Baseline total body weight in kg (Supplement Table S2). Enters peripheral volume Vp as a power function normalized to 72 kg: (WT / 72)^cov_wt_vp (Table 2 footnote; Supplement Tables S7 and S13).",
       source_name = "wt"
     )
   )
@@ -133,16 +133,16 @@ Hooper_2025_iohexol <- function() {
     label("Iohexol peripheral volume of distribution at WT = 72 kg (mL)") # Table 2 & Supplement Table S13: V2_pop = 6021.421 mL (RSE 5.816%)
 
     # Covariate effects
-    e_crcl_cl <- 0.685
+    cov_crcl_cl <- 0.685
     label("Power exponent of eGFRcr-cys/80 on iohexol CL (unitless)") # Table 2 & Supplement Table S13: beta_Cl_logtEGFR_comb = 0.685 (RSE 11.175%)
 
-    e_sexf_cl <- 0.152
+    cov_sexf_cl <- 0.152
     label("Log-scale effect of male sex (1 - SEXF) on iohexol CL (unitless)") # Table 2 & Supplement Table S13: beta_Cl_Sex_1 = 0.152 (RSE 43.329%); Cl_Sex_1 = 81.12 mL/min
 
-    e_sexf_vc <- 0.425
+    cov_sexf_vc <- 0.425
     label("Log-scale effect of male sex (1 - SEXF) on iohexol Vc (unitless)") # Table 2 & Supplement Table S13: beta_V1_Sex_1 = 0.425 (RSE 31.457%); V1_Sex_1 = 9059.099 mL
 
-    e_wt_vp <- 0.883
+    cov_wt_vp <- 0.883
     label("Power exponent of WT/72 on iohexol Vp (unitless)") # Table 2 & Supplement Table S13: beta_V2_logtWeight = 0.883 (RSE 32.757%)
 
     # Inter-individual variability (Monolix omega SD squared to variance)
@@ -166,10 +166,10 @@ Hooper_2025_iohexol <- function() {
     sex_male <- 1 - SEXF
 
     # 2. Individual PK parameters
-    cl <- exp(lcl + etalcl) * (CRCL / 80)^e_crcl_cl * exp(e_sexf_cl * sex_male)
-    vc <- exp(lvc + etalvc) * exp(e_sexf_vc * sex_male)
+    cl <- exp(lcl + etalcl) * (CRCL / 80)^cov_crcl_cl * exp(cov_sexf_cl * sex_male)
+    vc <- exp(lvc + etalvc) * exp(cov_sexf_vc * sex_male)
     q <- exp(lq + etalq)
-    vp <- exp(lvp + etalvp) * (WT / 72)^e_wt_vp
+    vp <- exp(lvp + etalvp) * (WT / 72)^cov_wt_vp
 
     # 3. Micro-constants
     kel <- cl / vc

@@ -70,12 +70,12 @@ Gupta_2017b_ixazomib_neuropathy_grade2 <- function() {
   )
 
   ini({
-    # Gupta 2017 Figure 4g: logit(p) = logit_ref + e_auc_logit * AUC_IXAZ_EVT.
+    # Gupta 2017 Figure 4g: logit(p) = logit_ref + cov_auc_logit * AUC_IXAZ_EVT.
     # The intercept is read off the fitted (black) curve of the panel with
     # the slope held at the value below; the vignette checks it against
     # the observed event total and the per-quartile counts.
     logit_ref <- -2.913; label("Logit of the probability of grade >= 2 peripheral neuropathy at zero ixazomib exposure (unitless)") # figure-derived: Figure 4g fitted curve with the slope fixed; observed 35/347; quartiles 8/87, 6/87, 9/87, 12/86
-    e_auc_logit <- log(1.234) / 35; label("Log-odds of grade >= 2 peripheral neuropathy per 1 ng*h/mL/day increase in AUC_IXAZ_EVT (unitless)") # Gupta 2017 Results, Exposure-Safety Analysis: OR 1.006 (95 percent CI 1.000-1.012) per 1 ng*h/mL/day (p = 0.0495); slope = log(1.234) / 35 from the printed OR 1.234 per 35 ng*h/mL/day increase, the more precise of the two
+    cov_auc_logit <- log(1.234) / 35; label("Log-odds of grade >= 2 peripheral neuropathy per 1 ng*h/mL/day increase in AUC_IXAZ_EVT (unitless)") # Gupta 2017 Results, Exposure-Safety Analysis: OR 1.006 (95 percent CI 1.000-1.012) per 1 ng*h/mL/day (p = 0.0495); slope = log(1.234) / 35 from the printed OR 1.234 per 35 ng*h/mL/day increase, the more precise of the two
 
     # The source is a binomial logistic regression (Bernoulli likelihood, no
     # random effects). This residual exists only so rxode2 has an error
@@ -86,7 +86,7 @@ Gupta_2017b_ixazomib_neuropathy_grade2 <- function() {
   model({
     # Exposure enters linearly and uncentred, so logit_ref is the logit at
     # zero exposure, an extrapolation below the observed range.
-    logit_peripheral_neuropathy_grade2 <- logit_ref + e_auc_logit * AUC_IXAZ_EVT
+    logit_peripheral_neuropathy_grade2 <- logit_ref + cov_auc_logit * AUC_IXAZ_EVT
 
     prob_peripheral_neuropathy_grade2 <- expit(logit_peripheral_neuropathy_grade2)
 

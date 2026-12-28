@@ -15,8 +15,8 @@ reference_category: 0 (no heart failure). In a pooled healthy-volunteer-plus-pat
   instance -- also takes 0, so the complement is "no heart failure" rather than "healthy".
 example_models: Sunnaker_2026_mitiperstat.R
 notes: 'Member of the `DIS_<CONDITION>` family; covariate-effect parameter form is
-  `e_hfpef_<param>`, dropping the `DIS_` prefix per the `DIS_CANCER -> e_cancer_<param>`
-  and `DIS_CHF -> e_chf_<param>` precedents. **Registered separately from `DIS_CHF`
+  `cov_hfpef_<param>`, dropping the `DIS_` prefix per the `DIS_CANCER -> cov_cancer_<param>`
+  and `DIS_CHF -> cov_chf_<param>` precedents. **Registered separately from `DIS_CHF`
   rather than folded into it.** `DIS_CHF` is an ejection-fraction-agnostic "compensated
   congestive heart failure" indicator whose founding example (`Thomson_1989_lisinopril.R`)
   predates the HFpEF/HFrEF split, and modern heart-failure trials enrol on ejection

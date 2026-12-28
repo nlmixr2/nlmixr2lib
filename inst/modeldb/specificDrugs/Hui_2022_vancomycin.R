@@ -156,13 +156,13 @@ Hui_2022_vancomycin <- function() {
     lhill <- log(7.02); label("Hill coefficient of the PMA maturation of clearance (unitless)") # Table 3 'theta PMA,CL,Hill' = 7.02 (5.05-9.76)
 
     # Serum creatinine: power of the inverted ratio (40 / SCr).
-    e_creat_cl <- 0.541; label("Power exponent of the inverted ratio (40 umol/L / CREAT) on CL (unitless)") # Table 3 'theta Scr,CL' = 0.541 (0.455-0.644)
+    cov_creat_cl <- 0.541; label("Power exponent of the inverted ratio (40 umol/L / CREAT) on CL (unitless)") # Table 3 'theta Scr,CL' = 0.541 (0.455-0.644)
 
     # Allometric exponents, fixed (Table 3 'Fixed at 0.75' / 'Fixed at 1').
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of (WT / 1.7) on CL (unitless)") # Table 3 'theta WT,CL and theta WT,Q' = Fixed at 0.75
-    e_wt_q <- fixed(0.75); label("Allometric exponent of (WT / 1.7) on Q (unitless)") # Table 3 'theta WT,CL and theta WT,Q' = Fixed at 0.75
-    e_wt_vc <- fixed(1); label("Allometric exponent of (WT / 1.7) on Vc (unitless)") # Table 3 'theta WT,Vc and theta WT,Vp' = Fixed at 1
-    e_wt_vp <- fixed(1); label("Allometric exponent of (WT / 1.7) on Vp (unitless)") # Table 3 'theta WT,Vc and theta WT,Vp' = Fixed at 1
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of (WT / 1.7) on CL (unitless)") # Table 3 'theta WT,CL and theta WT,Q' = Fixed at 0.75
+    cov_wt_q <- fixed(0.75); label("Allometric exponent of (WT / 1.7) on Q (unitless)") # Table 3 'theta WT,CL and theta WT,Q' = Fixed at 0.75
+    cov_wt_vc <- fixed(1); label("Allometric exponent of (WT / 1.7) on Vc (unitless)") # Table 3 'theta WT,Vc and theta WT,Vp' = Fixed at 1
+    cov_wt_vp <- fixed(1); label("Allometric exponent of (WT / 1.7) on Vp (unitless)") # Table 3 'theta WT,Vc and theta WT,Vp' = Fixed at 1
 
     # Table 3 footnote n: CV% = sqrt(exp(omega^2) - 1) x 100, so
     # omega^2 = log(1 + CV^2).
@@ -183,10 +183,10 @@ Hui_2022_vancomycin <- function() {
     tm50_cl <- exp(ltmat50)
     f_mat_cl <- pma_days^hill / (pma_days^hill + tm50_cl^hill)
 
-    cl <- exp(lcl + etalcl + etaiov_lcl) * (WT / 1.7)^e_wt_cl * f_mat_cl * (40 / CREAT)^e_creat_cl
-    vc <- exp(lvc) * (WT / 1.7)^e_wt_vc
-    q <- exp(lq) * (WT / 1.7)^e_wt_q
-    vp <- exp(lvp) * (WT / 1.7)^e_wt_vp
+    cl <- exp(lcl + etalcl + etaiov_lcl) * (WT / 1.7)^cov_wt_cl * f_mat_cl * (40 / CREAT)^cov_creat_cl
+    vc <- exp(lvc) * (WT / 1.7)^cov_wt_vc
+    q <- exp(lq) * (WT / 1.7)^cov_wt_q
+    vp <- exp(lvp) * (WT / 1.7)^cov_wt_vp
 
     kel <- cl / vc
     k12 <- q / vc

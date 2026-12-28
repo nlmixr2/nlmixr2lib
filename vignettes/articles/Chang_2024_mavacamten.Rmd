@@ -67,17 +67,17 @@ parameters and the FDA review's Table 4-2 repeats every value.
 | `lka` (KA) | log(0.301 1/h) | Table S5, Table 3 |
 | `ltlag` (ALAG1) | log(0.192 h) | Table S5, Table 3 |
 | `lfdepot` (F) | fixed log(1) | Table S5, Table 3 |
-| `e_wt_cl` | 0.75 (fixed) | Table S5 'Body weight-CLx/F'; Methods |
-| `e_wt_vc_vp` | 0.813 | Table S5 'Body weight-Vx/F' |
-| `e_cyp2c19_pm_cl`, `_im_cl`, `_rm_cl`, `_um_cl`, `_missing_cl` | -0.722, -0.331, -0.00218, 0.253, -0.14 | Table S5 |
-| `e_healthy_cl` | 0.272 | Table S5 'Healthy individual-CL/F' |
-| `e_crcl_cl` | 0.205 | Table S5 'eGFR-CL/F' |
-| `e_esomeprazole_cl`, `e_omeprazole_cl` | -0.421, -0.332 | Table S5 |
-| `e_sexf_cl`, `e_sexf_f` | 0.273, 0.0945 | Table S5 'Female sex-CL/F', 'Female sex-F' |
-| `e_form_solution_ka`, `e_form_solution_f` | 0.681, -0.194 | Table S5 |
-| `e_healthy_fast_ka` | 0.873 | Table S5 'Healthy individual, fasted-KA' |
-| `e_dose_ka`, `e_dose_tlag`, `e_dose_f` | -0.135, -0.087, 0.0777 | Table S5 |
-| `e_healthy_fast_f`, `e_healthy_fed_f` | -0.314, -0.433 | Table S5 |
+| `cov_wt_cl` | 0.75 (fixed) | Table S5 'Body weight-CLx/F'; Methods |
+| `cov_wt_vc_vp` | 0.813 | Table S5 'Body weight-Vx/F' |
+| `cov_cyp2c19_pm_cl`, `_im_cl`, `_rm_cl`, `_um_cl`, `_missing_cl` | -0.722, -0.331, -0.00218, 0.253, -0.14 | Table S5 |
+| `cov_healthy_cl` | 0.272 | Table S5 'Healthy individual-CL/F' |
+| `cov_crcl_cl` | 0.205 | Table S5 'eGFR-CL/F' |
+| `cov_esomeprazole_cl`, `cov_omeprazole_cl` | -0.421, -0.332 | Table S5 |
+| `cov_sexf_cl`, `cov_sexf_f` | 0.273, 0.0945 | Table S5 'Female sex-CL/F', 'Female sex-F' |
+| `cov_form_solution_ka`, `cov_form_solution_f` | 0.681, -0.194 | Table S5 |
+| `cov_healthy_fast_ka` | 0.873 | Table S5 'Healthy individual, fasted-KA' |
+| `cov_dose_ka`, `cov_dose_tlag`, `cov_dose_f` | -0.135, -0.087, 0.0777 | Table S5 |
+| `cov_healthy_fast_f`, `cov_healthy_fed_f` | -0.314, -0.433 | Table S5 |
 | `etalcl`, `etalvc`, `etalvp` block | CV 57.2%, 217%, 22.9%; r = -0.021, 0.576, 0.0307 | Table S5 random effects |
 | `etalka`, `etalq`, `etaruv` | CV 42.9%, 23.3%, 49.3% | Table S5 random effects |
 | `expSd`, `expSdMyk461014` | sqrt(0.0292), sqrt(0.478) | Table S5 'EP', 'EP14' |
@@ -100,35 +100,35 @@ th <- rxode2::rxode(mod)$theta
 
 fig1 <- tibble::tribble(
   ~parameter, ~covariate,                         ~computed,                                            ~published,
-  "ALAG1",    "Dose 1 mg vs 5 mg",                 100 * (1 / 5)^th[["e_dose_tlag"]],                     115,
-  "ALAG1",    "Dose 25 mg vs 5 mg",                100 * (25 / 5)^th[["e_dose_tlag"]],                    86.9,
-  "CL/F",     "WT 58 kg vs 84 kg",                 100 * (58 / 84)^th[["e_wt_cl"]],                       75.7,
-  "CL/F",     "WT 108 kg vs 84 kg",                100 * (108 / 84)^th[["e_wt_cl"]],                      121,
-  "CL/F",     "Omeprazole",                        100 * (1 + th[["e_omeprazole_cl"]]),                   66.8,
-  "CL/F",     "Healthy participant",               100 * (1 + th[["e_healthy_cl"]]),                      127,
-  "CL/F",     "Female",                            100 * (1 + th[["e_sexf_cl"]]),                         127,
-  "CL/F",     "Esomeprazole",                      100 * (1 + th[["e_esomeprazole_cl"]]),                 57.9,
-  "CL/F",     "eGFR 60 vs 95",                     100 * (60 / 95)^th[["e_crcl_cl"]],                     91.0,
-  "CL/F",     "eGFR 127 vs 95",                    100 * (127 / 95)^th[["e_crcl_cl"]],                    106,
-  "CL/F",     "CYP2C19 missing",                   100 * (1 + th[["e_cyp2c19_missing_cl"]]),              86.0,
-  "CL/F",     "CYP2C19 UM",                        100 * (1 + th[["e_cyp2c19_um_cl"]]),                   125,
-  "CL/F",     "CYP2C19 RM",                        100 * (1 + th[["e_cyp2c19_rm_cl"]]),                   99.8,
-  "CL/F",     "CYP2C19 PM",                        100 * (1 + th[["e_cyp2c19_pm_cl"]]),                   27.8,
-  "CL/F",     "CYP2C19 IM",                        100 * (1 + th[["e_cyp2c19_im_cl"]]),                   66.9,
-  "F",        "Healthy, fed",                      100 * (1 + th[["e_healthy_fed_f"]]),                   56.7,
-  "F",        "Dose 1 mg vs 5 mg",                 100 * (1 / 5)^th[["e_dose_f"]],                        88.2,
-  "F",        "Dose 25 mg vs 5 mg",                100 * (25 / 5)^th[["e_dose_f"]],                       113,
-  "F",        "Healthy, fasted",                   100 * (1 + th[["e_healthy_fast_f"]]),                  68.6,
-  "F",        "Oral solution",                     100 * (1 + th[["e_form_solution_f"]]),                 80.6,
-  "F",        "Female",                            100 * (1 + th[["e_sexf_f"]]),                          109,
-  "KA",       "Dose 1 mg vs 5 mg",                 100 * (1 / 5)^th[["e_dose_ka"]],                       124,
-  "KA",       "Dose 25 mg vs 5 mg",                100 * (25 / 5)^th[["e_dose_ka"]],                      80.4,
-  "KA",       "Healthy, fasted",                   100 * (1 + th[["e_healthy_fast_ka"]]),                 187,
-  "KA",       "Oral solution",                     100 * (1 + th[["e_form_solution_ka"]]),                168,
-  "Q/F",      "WT 58 kg vs 84 kg",                 100 * (58 / 84)^th[["e_wt_cl"]],                       75.7,
-  "Q/F",      "WT 108 kg vs 84 kg",                100 * (108 / 84)^th[["e_wt_cl"]],                      121,
-  "V2/F",     "WT 58 kg vs 84 kg",                 100 * (58 / 84)^th[["e_wt_vc_vp"]],                    74.0,
-  "V2/F",     "WT 108 kg vs 84 kg",                100 * (108 / 84)^th[["e_wt_vc_vp"]],                   123
+  "ALAG1",    "Dose 1 mg vs 5 mg",                 100 * (1 / 5)^th[["cov_dose_tlag"]],                     115,
+  "ALAG1",    "Dose 25 mg vs 5 mg",                100 * (25 / 5)^th[["cov_dose_tlag"]],                    86.9,
+  "CL/F",     "WT 58 kg vs 84 kg",                 100 * (58 / 84)^th[["cov_wt_cl"]],                       75.7,
+  "CL/F",     "WT 108 kg vs 84 kg",                100 * (108 / 84)^th[["cov_wt_cl"]],                      121,
+  "CL/F",     "Omeprazole",                        100 * (1 + th[["cov_omeprazole_cl"]]),                   66.8,
+  "CL/F",     "Healthy participant",               100 * (1 + th[["cov_healthy_cl"]]),                      127,
+  "CL/F",     "Female",                            100 * (1 + th[["cov_sexf_cl"]]),                         127,
+  "CL/F",     "Esomeprazole",                      100 * (1 + th[["cov_esomeprazole_cl"]]),                 57.9,
+  "CL/F",     "eGFR 60 vs 95",                     100 * (60 / 95)^th[["cov_crcl_cl"]],                     91.0,
+  "CL/F",     "eGFR 127 vs 95",                    100 * (127 / 95)^th[["cov_crcl_cl"]],                    106,
+  "CL/F",     "CYP2C19 missing",                   100 * (1 + th[["cov_cyp2c19_missing_cl"]]),              86.0,
+  "CL/F",     "CYP2C19 UM",                        100 * (1 + th[["cov_cyp2c19_um_cl"]]),                   125,
+  "CL/F",     "CYP2C19 RM",                        100 * (1 + th[["cov_cyp2c19_rm_cl"]]),                   99.8,
+  "CL/F",     "CYP2C19 PM",                        100 * (1 + th[["cov_cyp2c19_pm_cl"]]),                   27.8,
+  "CL/F",     "CYP2C19 IM",                        100 * (1 + th[["cov_cyp2c19_im_cl"]]),                   66.9,
+  "F",        "Healthy, fed",                      100 * (1 + th[["cov_healthy_fed_f"]]),                   56.7,
+  "F",        "Dose 1 mg vs 5 mg",                 100 * (1 / 5)^th[["cov_dose_f"]],                        88.2,
+  "F",        "Dose 25 mg vs 5 mg",                100 * (25 / 5)^th[["cov_dose_f"]],                       113,
+  "F",        "Healthy, fasted",                   100 * (1 + th[["cov_healthy_fast_f"]]),                  68.6,
+  "F",        "Oral solution",                     100 * (1 + th[["cov_form_solution_f"]]),                 80.6,
+  "F",        "Female",                            100 * (1 + th[["cov_sexf_f"]]),                          109,
+  "KA",       "Dose 1 mg vs 5 mg",                 100 * (1 / 5)^th[["cov_dose_ka"]],                       124,
+  "KA",       "Dose 25 mg vs 5 mg",                100 * (25 / 5)^th[["cov_dose_ka"]],                      80.4,
+  "KA",       "Healthy, fasted",                   100 * (1 + th[["cov_healthy_fast_ka"]]),                 187,
+  "KA",       "Oral solution",                     100 * (1 + th[["cov_form_solution_ka"]]),                168,
+  "Q/F",      "WT 58 kg vs 84 kg",                 100 * (58 / 84)^th[["cov_wt_cl"]],                       75.7,
+  "Q/F",      "WT 108 kg vs 84 kg",                100 * (108 / 84)^th[["cov_wt_cl"]],                      121,
+  "V2/F",     "WT 58 kg vs 84 kg",                 100 * (58 / 84)^th[["cov_wt_vc_vp"]],                    74.0,
+  "V2/F",     "WT 108 kg vs 84 kg",                100 * (108 / 84)^th[["cov_wt_vc_vp"]],                   123
 ) |>
   mutate(difference = computed - published)
 

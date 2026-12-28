@@ -64,10 +64,10 @@ Papathanasiou_2026_belantamab_dor <- function() {
     # h(t | X) = h0(t) * exp(sum(bk * Xk)) (Supplementary Methods).
     # Hazard ratios are exp(b * delta) with the Supplementary Methods
     # deltas (2 ug/mL for Cavg, 50 U/L for LDH; 1 otherwise).
-    e_prior_anticd38_haz <- 1.46; label("Log hazard ratio shift for prior anti-CD38 therapy (unitless)") # Supplementary Table 3 'DOR' 'Prior anti-CD38 treatment' = 1.46 (RSE 17.2%); HR 4.32
+    cov_prior_anticd38_haz <- 1.46; label("Log hazard ratio shift for prior anti-CD38 therapy (unitless)") # Supplementary Table 3 'DOR' 'Prior anti-CD38 treatment' = 1.46 (RSE 17.2%); HR 4.32
   })
   model({
-    lhr <- e_prior_anticd38_haz * PRIOR_ANTICD38
+    lhr <- cov_prior_anticd38_haz * PRIOR_ANTICD38
     hr <- exp(lhr)
   })
 }

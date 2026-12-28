@@ -70,9 +70,9 @@ Diack_2024_faricimab_dme_q4w_q8w_q12w <- function() {
     # Supplementary Table S3, 'Q4W, Q8W, or Q12W at W52' block (PDF screenshot
     # verified for minus signs dropped by text extraction).
     logit_ref <- -2.553; label("Logit intercept for Q4W, Q8W, or Q12W dosing at Week 52 in DME (unitless)") # Table S3: Intercept = -2.553 (SE 0.5194, RSE 20.34%, 95% CI -3.571 to -1.535, P < 0.0005)
-    e_thalf_vitreous_logit <- -0.1368; label("Log-odds of Q4W/Q8W/Q12W dosing per 1 day increase in VH t1/2 (1/day)") # Table S3: VH t1/2 = -0.1368 (SE 0.04337, RSE 31.7%, 95% CI -0.2218 to -0.0518, P = 0.002)
-    e_central_subfield_thickness_bl_logit <- 0.006959; label("Log-odds of Q4W/Q8W/Q12W dosing per 1 um increase in baseline CST (1/um)") # Table S3: CST = 0.006959 (SE 0.000892, RSE 12.82%, 95% CI 0.005211-0.008707, P < 0.0005)
-    e_prior_cataract_surgery_logit <- 0.5062; label("Log-odds shift for prior cataract surgery vs none in DME (unitless)") # Table S3: Cataract = 0.5062 (SE 0.1839, RSE 36.33%, 95% CI 0.1457-0.8667, P = 0.006)
+    cov_thalf_vitreous_logit <- -0.1368; label("Log-odds of Q4W/Q8W/Q12W dosing per 1 day increase in VH t1/2 (1/day)") # Table S3: VH t1/2 = -0.1368 (SE 0.04337, RSE 31.7%, 95% CI -0.2218 to -0.0518, P = 0.002)
+    cov_central_subfield_thickness_bl_logit <- 0.006959; label("Log-odds of Q4W/Q8W/Q12W dosing per 1 um increase in baseline CST (1/um)") # Table S3: CST = 0.006959 (SE 0.000892, RSE 12.82%, 95% CI 0.005211-0.008707, P < 0.0005)
+    cov_prior_cataract_surgery_logit <- 0.5062; label("Log-odds shift for prior cataract surgery vs none in DME (unitless)") # Table S3: Cataract = 0.5062 (SE 0.1839, RSE 36.33%, 95% CI 0.1457-0.8667, P = 0.006)
 
     # Bernoulli source likelihood (R glm); fixed placeholder additive SD.
     addSd_prob_q4w_q8w_q12w_w52 <- fixed(0.001); label("Placeholder additive residual SD on typical-value event probability; Bernoulli source likelihood; not published (fraction)") # not from source; see vignette Assumptions and deviations
@@ -80,9 +80,9 @@ Diack_2024_faricimab_dme_q4w_q8w_q12w <- function() {
 
   model({
     logit_q4w_q8w_q12w_w52 <- logit_ref +
-      e_thalf_vitreous_logit * THALF_VITREOUS +
-      e_central_subfield_thickness_bl_logit * CENTRAL_SUBFIELD_THICKNESS_BL +
-      e_prior_cataract_surgery_logit * PRIOR_CATARACT_SURGERY
+      cov_thalf_vitreous_logit * THALF_VITREOUS +
+      cov_central_subfield_thickness_bl_logit * CENTRAL_SUBFIELD_THICKNESS_BL +
+      cov_prior_cataract_surgery_logit * PRIOR_CATARACT_SURGERY
     prob_q4w_q8w_q12w_w52 <- expit(logit_q4w_q8w_q12w_w52)
     prob_q4w_q8w_q12w_w52 ~ add(addSd_prob_q4w_q8w_q12w_w52)
   })

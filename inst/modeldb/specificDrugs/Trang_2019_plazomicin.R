@@ -325,7 +325,7 @@ Trang_2019_plazomicin <- function() {
     # saturable renal arm driven by creatinine clearance:
     #
     #   CL = (CL_nonrenal + CL_Rmax * CRCL^hill / (CRCL50^hill + CRCL^hill))
-    #        * (WT / 75)^e_wt_cl * infection-type shift
+    #        * (WT / 75)^cov_wt_cl * infection-type shift
     #
     # Results '(iv) Final population PK model': 'The relationship between
     # renal clearance (CLR) and CLCR was described using a sigmoidal
@@ -347,55 +347,55 @@ Trang_2019_plazomicin <- function() {
     label("Creatinine clearance giving half-maximal renal clearance (mL/min/1.73 m^2)") # Table 2, 'Baseline CLCR50 (ml/min/1.73 m2)' = 45.3 (%SEE 5.27)
     lhill <- log(2.49)
     label("Hill coefficient of the renal-clearance / creatinine-clearance relationship (unitless)") # Table 2, 'Hill coefficient' = 2.49 (%SEE 13.9)
-    e_wt_cl <- 0.529
+    cov_wt_cl <- 0.529
     label("Body-weight power on clearance (unitless)") # Table 2, 'CL-weight power' = 0.529 (%SEE 14.0)
-    e_ap_cl <- 0.130
+    cov_ap_cl <- 0.130
     label("Proportional change in clearance for acute-pyelonephritis patients (fraction)") # Table 2, 'Proportional increase for AP patients' = 0.130 (%SEE 22.9)
-    e_bsi_cl <- -0.189
+    cov_bsi_cl <- -0.189
     label("Proportional change in clearance for bloodstream-infection patients (fraction)") # Table 2, 'Proportional increase for BSI patients' = -0.189 (%SEE 41.0)
 
     # Central volume
     lvc <- log(9.10)
     label("Central volume at BSA = 1.73 m^2 in a healthy subject (L)") # Table 2, Vc 'Coefficient' = 9.10 (%SEE 4.07)
-    e_bsa_vc <- 1.23
+    cov_bsa_vc <- 1.23
     label("Body-surface-area power on the central volume (unitless)") # Table 2, 'Vc-BSA power' = 1.23 (%SEE 17.5)
-    e_cutiap_vc <- 1.05
+    cov_cutiap_vc <- 1.05
     label("Proportional change in the central volume for cUTI and AP patients (fraction)") # Table 2, Vc 'Proportional increase for cUTI and AP patients' = 1.05 (%SEE 10.6)
-    e_bsihabp_vc <- 1.55
+    cov_bsihabp_vc <- 1.55
     label("Proportional change in the central volume for BSI and HABP/VABP patients (fraction)") # Table 2, Vc 'Proportional increase for BSI and HABP/VABP patients' = 1.55 (%SEE 17.0)
 
     # First distributional clearance (the paper's CLd1)
     lq <- log(8.05)
     label("Distributional clearance to peripheral1 in a healthy subject (L/h)") # Table 2, CLd1 'Coefficient' = 8.05 (%SEE 7.97)
-    e_cutiap_q <- -0.831
+    cov_cutiap_q <- -0.831
     label("Proportional change in the first distributional clearance for cUTI and AP patients (fraction)") # Table 2, CLd1 'Proportional increase for cUTI and AP patients' = -0.831 (%SEE 4.85)
 
     # First peripheral volume (the paper's Vp1)
     lvp <- log(8.71)
     label("First peripheral volume at BSA = 1.73 m^2 and age 39 y in a healthy subject (L)") # Table 2, Vp1 'Coefficient' = 8.71 (%SEE 3.97)
-    e_bsa_vp <- 1.17
+    cov_bsa_vp <- 1.17
     label("Body-surface-area power on the first peripheral volume (unitless)") # Table 2, 'Vp1-BSA power' = 1.17 (%SEE 22.2)
-    e_age_vp <- 0.00954
+    cov_age_vp <- 0.00954
     label("Linear age slope on the first peripheral volume (1/year)") # Table 2, 'Vp1-age slope' = 0.00954 (%SEE 11.1)
-    e_cutiap_vp <- -0.437
+    cov_cutiap_vp <- -0.437
     label("Proportional change in the first peripheral volume for cUTI and AP patients (fraction)") # Table 2, Vp1 'Proportional increase for cUTI and AP patients' = -0.437 (%SEE 14.6)
 
     # Second distributional clearance (the paper's CLd2)
     lq2 <- log(0.199)
     label("Distributional clearance to peripheral2 at height 170 cm in a healthy subject (L/h)") # Table 2, CLd2 'Coefficient' = 0.199 (%SEE 3.64)
-    e_ht_q2 <- 3.38
+    cov_ht_q2 <- 3.38
     label("Height power on the second distributional clearance (unitless)") # Table 2, 'CLd2-height power' = 3.38 (%SEE 17.5)
-    e_cutiap_q2 <- -0.299
+    cov_cutiap_q2 <- -0.299
     label("Proportional change in the second distributional clearance for cUTI and AP patients (fraction)") # Table 2, CLd2 'Proportional increase for cUTI and AP patients' = -0.299 (%SEE 46.0)
-    e_bsihabp_q2 <- 2.86
+    cov_bsihabp_q2 <- 2.86
     label("Proportional change in the second distributional clearance for BSI and HABP/VABP patients (fraction)") # Table 2, CLd2 'Proportional increase for BSI and HABP/VABP patients' = 2.86 (%SEE 31.7)
 
     # Second peripheral volume (the paper's Vp2)
     lvp2 <- log(6.98)
     label("Second peripheral volume at WT = 75 kg without vasopressors (L)") # Table 2, Vp2 'Coefficient' = 6.98 (%SEE 9.21)
-    e_wt_vp2 <- 1.62
+    cov_wt_vp2 <- 1.62
     label("Body-weight power on the second peripheral volume (unitless)") # Table 2, 'Vp2-weight power' = 1.62 (%SEE 20.8)
-    e_inotrope_vp2 <- 3.90
+    cov_inotrope_vp2 <- 3.90
     label("Proportional change in the second peripheral volume for vasopressor use (fraction)") # Table 2, Vp2 'Proportional increase for vasopressor use' = 3.90 (%SEE 36.0)
 
     # Continuous renal replacement therapy
@@ -488,25 +488,25 @@ Trang_2019_plazomicin <- function() {
 
     # 2. Individual PK parameters.
     cl <- (cl_nonrenal + cl_renal) *
-      (WT / 75)^e_wt_cl *
-      (1 + e_ap_cl * DIS_AP + e_bsi_cl * DIS_BACTEREMIA) *
+      (WT / 75)^cov_wt_cl *
+      (1 + cov_ap_cl * DIS_AP + cov_bsi_cl * DIS_BACTEREMIA) *
       exp(etalcl + iov_cl) +
       cl_crrt
     vc <- exp(lvc + etalvc) *
-      (BSA / 1.73)^e_bsa_vc *
-      (1 + e_cutiap_vc * cutiap + e_bsihabp_vc * bsihabp)
+      (BSA / 1.73)^cov_bsa_vc *
+      (1 + cov_cutiap_vc * cutiap + cov_bsihabp_vc * bsihabp)
     q <- exp(lq + etalq) *
-      (1 + e_cutiap_q * cutiap)
+      (1 + cov_cutiap_q * cutiap)
     vp <- exp(lvp + etalvp) *
-      (BSA / 1.73)^e_bsa_vp *
-      (1 + e_age_vp * (AGE - 39)) *
-      (1 + e_cutiap_vp * cutiap)
+      (BSA / 1.73)^cov_bsa_vp *
+      (1 + cov_age_vp * (AGE - 39)) *
+      (1 + cov_cutiap_vp * cutiap)
     q2 <- exp(lq2 + etalq2) *
-      (HT / 170)^e_ht_q2 *
-      (1 + e_cutiap_q2 * cutiap + e_bsihabp_q2 * bsihabp)
+      (HT / 170)^cov_ht_q2 *
+      (1 + cov_cutiap_q2 * cutiap + cov_bsihabp_q2 * bsihabp)
     vp2 <- exp(lvp2 + etalvp2) *
-      (WT / 75)^e_wt_vp2 *
-      (1 + e_inotrope_vp2 * CONMED_INOTROPE)
+      (WT / 75)^cov_wt_vp2 *
+      (1 + cov_inotrope_vp2 * CONMED_INOTROPE)
 
     # 3. Micro-constants.
     kel <- cl / vc

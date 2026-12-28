@@ -101,10 +101,10 @@ Majid_2014_eribulin_tumor <- function() {
     # the tumor model used 'individual clearance ... predicted by the population
     # PK model' (Methods). Only CL is needed because exposure is dose / CL.
     lcl <- fixed(log(3.11)); label("Eribulin clearance CL at the median covariates (L/h)")                     # Table 1: Theta1CL = 3.11 L/h
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of weight on CL (unitless)")                            # Table 1 equation: WGT^0.75
-    e_alb_cl <- fixed(0.946); label("Power exponent of serum albumin on CL (unitless)")                         # Results: exponent = 0.946 (Table 1: 0.95)
-    e_alp_cl <- fixed(-0.209); label("Power exponent of alkaline phosphatase on CL (unitless)")                  # Results: exponent = -0.209 (Table 1: -0.21)
-    e_tbili_cl <- fixed(-0.180); label("Power exponent of total bilirubin on CL (unitless)")                    # Results: exponent = -0.180 (Table 1: -0.18)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of weight on CL (unitless)")                            # Table 1 equation: WGT^0.75
+    cov_alb_cl <- fixed(0.946); label("Power exponent of serum albumin on CL (unitless)")                         # Results: exponent = 0.946 (Table 1: 0.95)
+    cov_alp_cl <- fixed(-0.209); label("Power exponent of alkaline phosphatase on CL (unitless)")                  # Results: exponent = -0.209 (Table 1: -0.21)
+    cov_tbili_cl <- fixed(-0.180); label("Power exponent of total bilirubin on CL (unitless)")                    # Results: exponent = -0.180 (Table 1: -0.18)
 
     # Table 2 CVs equal sqrt(omega^2) (3.31 -> 182%, 2.46 -> 157%).
     etalp ~ 3.31  # Table 2: omega2 KG = 3.31 (RSE 23.7%), CV 182.0%
@@ -120,7 +120,7 @@ Majid_2014_eribulin_tumor <- function() {
     tbili_mgdl <- TBILI / 17.1 # umol/L -> mg/dL
 
     # Individual clearance from the population PK model (L/h).
-    cl <- exp(lcl + etalcl) * (WT / 68.7)^e_wt_cl * (alb_gdl / 4.0)^e_alb_cl * (ALP / 132)^e_alp_cl * (tbili_mgdl / 0.5)^e_tbili_cl
+    cl <- exp(lcl + etalcl) * (WT / 68.7)^cov_wt_cl * (alb_gdl / 4.0)^cov_alb_cl * (ALP / 132)^cov_alp_cl * (tbili_mgdl / 0.5)^cov_tbili_cl
 
     # Per-administration exposure, ng.h/mL: mg / (L/h) = ug.h/mL, x 1000.
     auc_dose <- DOSE_ERIBULINMESYLATE_MG * 1000 / cl

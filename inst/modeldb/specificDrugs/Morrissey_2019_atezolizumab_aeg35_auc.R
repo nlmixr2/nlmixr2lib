@@ -103,7 +103,7 @@ Morrissey_2019_atezolizumab_aeg35_auc <- function() {
     # range; only differences across the plotted range are supported.
     # ==================================================================
     logit_ref <- -1.646; label("Logit of the probability of an adverse event of NCI CTCAE v4 grade 3 to 5 at AUC_ATEZO = 0 (unitless)")  # digitised from Figure 3a (see comment block above)
-    e_auc_atezo_logit <- 0.02419; label("Log-odds of an adverse event of NCI CTCAE v4 grade 3 to 5 per 1000 ug*day/mL increase in Cycle-1 AUC (day 0 to 21) (unitless)")  # digitised from Figure 3a; printed Wald P = 0.752 (not significant)
+    cov_auc_atezo_logit <- 0.02419; label("Log-odds of an adverse event of NCI CTCAE v4 grade 3 to 5 per 1000 ug*day/mL increase in Cycle-1 AUC (day 0 to 21) (unitless)")  # digitised from Figure 3a; printed Wald P = 0.752 (not significant)
 
     # No between-subject variability and no residual error: the source is
     # a Bernoulli-likelihood logistic regression. The placeholder additive
@@ -114,7 +114,7 @@ Morrissey_2019_atezolizumab_aeg35_auc <- function() {
 
   model({
     # Linear predictor, linear and uncentred in the exposure metric.
-    logit_aeg35 <- logit_ref + e_auc_atezo_logit * (AUC_ATEZO / 1000)
+    logit_aeg35 <- logit_ref + cov_auc_atezo_logit * (AUC_ATEZO / 1000)
 
     prob_aeg35 <- expit(logit_aeg35)
 

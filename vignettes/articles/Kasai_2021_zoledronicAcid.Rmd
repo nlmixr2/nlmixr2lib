@@ -75,8 +75,8 @@ str(readModelDb("Kasai_2021_zoledronicAcid_fracture_tracp5b")()$population[c("n_
 | Weibull hazard $h(t) = \lambda\gamma t^{\gamma-1}$ | -- | Table 2 and Table 4 footnotes |
 | $\log\lambda = \theta_1 + \theta_2(\log \mathrm{TRACP5b} - \log 400) + \theta_3\,\mathrm{NUMVFB}$ | -- | Table 2 footnote |
 | $\log\lambda_{BMD} = \theta_1 + \theta_2\,\mathrm{BMD\%change} + \theta_3\,\mathrm{NUMVFB}$ | -- | Table 4 footnote |
-| TRACP-5b model: $\gamma$ / $\theta_1$ / $\theta_2$ / $\theta_3$ (`lalfa_haz`, `llam_haz`, `e_tracp5b_haz`, `e_vertebral_fracture_count_bl_haz`) | 1.06 / -9.37 / 0.781 / 0.351 | Table 2 |
-| BMD model: $\gamma$ / $\theta_1$ / $\theta_2$ / $\theta_3$ (`lalfa_haz`, `llam_haz`, `e_bmdpct_haz`, `e_vertebral_fracture_count_bl_haz`) | 1.06 / -9.36 / -0.115 / 0.352 | Table 4 |
+| TRACP-5b model: $\gamma$ / $\theta_1$ / $\theta_2$ / $\theta_3$ (`lalfa_haz`, `llam_haz`, `cov_tracp5b_haz`, `cov_vertebral_fracture_count_bl_haz`) | 1.06 / -9.37 / 0.781 / 0.351 | Table 2 |
+| BMD model: $\gamma$ / $\theta_1$ / $\theta_2$ / $\theta_3$ (`lalfa_haz`, `llam_haz`, `cov_bmdpct_haz`, `cov_vertebral_fracture_count_bl_haz`) | 1.06 / -9.36 / -0.115 / 0.352 | Table 4 |
 | $dA/dt = -K_D A$; EFF $= (K_D A)^\gamma / (EKD_{50}^\gamma + (K_D A)^\gamma)$ | -- | Table S1 equations |
 | $d\mathrm{TRACP5b}/dt = K_{in}(1 - \mathrm{EFF}) - K_{out}\,\mathrm{TRACP5b}$, $K_{in} = K_{out}\times$ baseline | -- | Table S1, Figure 1 legend |
 | $\mathrm{TRACP5b}(t) = \mathrm{TRACP5b}(1 + \mathrm{Slope}\,t + E_{max} t / (T_{50} + t))$ | -- | Table S1 equations |

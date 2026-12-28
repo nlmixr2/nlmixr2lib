@@ -11,7 +11,7 @@ source_aliases:
   note: '`dose` -- Savic 2022 Table 2 row label ''Nominal dose on Rbp, (dose/900)^TH''.'
   from: bullet
 example_models: Savic_2022_voxelotor.R
-notes: 'Reference: enters as `(DOSE_VOXELOTOR_MG / 900)^e_dose_bpr` on the whole-blood-to-plasma
+notes: 'Reference: enters as `(DOSE_VOXELOTOR_MG / 900)^cov_dose_bpr` on the whole-blood-to-plasma
   ratio Rbp, with exponent -0.37 in the founding model, so Rbp is 17.2% lower at 1500
   mg than at 900 mg at the same hematocrit. Member of the auto-approved `DOSE_<DRUG>_<UNITS>`
   family. A dedicated column rather than `podo()` because the source uses the NOMINAL

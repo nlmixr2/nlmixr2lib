@@ -85,12 +85,12 @@ with body-weight power scaling `TV_theta = beta_theta * (WT / MBW)^beta_BW` on
 | `F` (`logitfdepot`, fraction; logit-normal IIV) | `0.77` | `0.81` | `0.56` | Supplementary Table S2 |
 | `Ka` (`lka`, 1/day) | `0.26` | `0.25` | `0.22` | Supplementary Table S2 |
 | `CL` (`lcl`, L/day at `MBW`) | `0.068` | `0.051` | `0.12` | Supplementary Table S2 |
-| `betaCL` (`e_wt_cl`, unitless) | `0.41` | `0.56` | `0.62` | Results; Supplementary Table S2 |
+| `betaCL` (`cov_wt_cl`, unitless) | `0.41` | `0.56` | `0.62` | Results; Supplementary Table S2 |
 | `VC` (`lvc`, L at `MBW`) | `2.44` | `1.91` | `2.47` | Supplementary Table S2 |
-| `betaVC` (`e_wt_vc`, unitless) | `0.48` | `0.94` | `0.67` | Results; Supplementary Table S2 |
+| `betaVC` (`cov_wt_vc`, unitless) | `0.48` | `0.94` | `0.67` | Results; Supplementary Table S2 |
 | `Q` (`lq`, L/day) | `0.45` | `0.47` | `0.45` | Supplementary Table S2 |
 | `VP` (`lvp`, L at `MBW`) | `2.58` | `2.80` | `4.29` | Supplementary Table S2 |
-| `betaVP` (`e_wt_vp`, unitless) | `0.66` | `0.66` | `0.63` | Results; Supplementary Table S2 |
+| `betaVP` (`cov_wt_vp`, unitless) | `0.66` | `0.66` | `0.63` | Results; Supplementary Table S2 |
 | `omegaF` SD (`etalogitfdepot ~ omegaF^2`, logit scale) | `1.02` | `1.00` | `0.75` | Supplementary Table S2 |
 | `omegaKa` SD (`etalka ~ omegaKa^2`, log scale) | `0.22` | `0.11` | `0.22` | Supplementary Table S2 |
 | `omegaCL` SD (`etalcl ~ omegaCL^2`, log scale) | `0.18` | `0.19` | `0.21` | Supplementary Table S2 |

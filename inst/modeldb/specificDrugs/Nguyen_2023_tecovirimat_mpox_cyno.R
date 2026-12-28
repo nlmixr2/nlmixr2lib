@@ -150,11 +150,11 @@ Nguyen_2023_tecovirimat_mpox_cyno <- function() {
     lvc <- log(20.054); label("Apparent central volume Vc/F at WT = 3.105 kg and 10 mg/kg (L)") # S2 Table infected NHP 'Vc/F (liters)' = 20.054 x (wt/3.105)^1 x (dose/10)^0.623
     lq <- log(3.244); label("Apparent intercompartmental clearance Q/F at WT = 3.105 kg (L/h)") # S2 Table infected NHP 'Q/F (liters/hour)' = 3.244 x (wt/3.105)^0.75
     lvp <- log(13.34); label("Apparent peripheral volume Vp/F at WT = 3.105 kg (L)") # S2 Table infected NHP 'Vp/F (liters)' = 13.34 x (wt/3.105)^1
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent on CL/F and Q/F (unitless)") # S2 Table infected NHP CL/F and Q/F formulae, exponent 0.75
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent on Vc/F and Vp/F (unitless)") # S2 Table infected NHP Vc/F and Vp/F formulae, exponent 1
-    e_dose_tecovirimat_mgkg_ka <- 0.160; label("Power exponent on (dose / 10 mg/kg) for ka (unitless)") # S2 Table infected NHP 'ka': (dose/10)^0.160
-    e_dose_tecovirimat_mgkg_cl <- 0.093; label("Power exponent on (dose / 10 mg/kg) for CL/F (unitless)") # S2 Table infected NHP 'CL/F': (dose/10)^0.093
-    e_dose_tecovirimat_mgkg_vc <- 0.623; label("Power exponent on (dose / 10 mg/kg) for Vc/F (unitless)") # S2 Table infected NHP 'Vc/F': (dose/10)^0.623
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent on CL/F and Q/F (unitless)") # S2 Table infected NHP CL/F and Q/F formulae, exponent 0.75
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent on Vc/F and Vp/F (unitless)") # S2 Table infected NHP Vc/F and Vp/F formulae, exponent 1
+    cov_dose_tecovirimat_mgkg_ka <- 0.160; label("Power exponent on (dose / 10 mg/kg) for ka (unitless)") # S2 Table infected NHP 'ka': (dose/10)^0.160
+    cov_dose_tecovirimat_mgkg_cl <- 0.093; label("Power exponent on (dose / 10 mg/kg) for CL/F (unitless)") # S2 Table infected NHP 'CL/F': (dose/10)^0.093
+    cov_dose_tecovirimat_mgkg_vc <- 0.623; label("Power exponent on (dose / 10 mg/kg) for Vc/F (unitless)") # S2 Table infected NHP 'Vc/F': (dose/10)^0.623
 
     # Concentration-effect relationship -- S1 Table.
     lke0 <- log(4.0e-3); label("Plasma-to-effect-compartment rate constant ke0 (1/day)") # S1 Table 'ke0 (per day)' = 4.0 x 10^-3 (RSE 61.2%)
@@ -196,12 +196,12 @@ Nguyen_2023_tecovirimat_mpox_cyno <- function() {
   model({
     # Tecovirimat PK; per-hour rates and the lag time converted to days.
     dose_term <- DOSE_TECOVIRIMAT_MGKG / 10
-    ka <- 24 * exp(lka + etalka) * dose_term^e_dose_tecovirimat_mgkg_ka
+    ka <- 24 * exp(lka + etalka) * dose_term^cov_dose_tecovirimat_mgkg_ka
     tlag <- exp(ltlag) / 24
-    cl <- 24 * exp(lcl + etalcl) * (WT / 3.105)^e_wt_cl_q * dose_term^e_dose_tecovirimat_mgkg_cl
-    vc <- exp(lvc + etalvc) * (WT / 3.105)^e_wt_vc_vp * dose_term^e_dose_tecovirimat_mgkg_vc
-    q <- 24 * exp(lq + etalq) * (WT / 3.105)^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * (WT / 3.105)^e_wt_vc_vp
+    cl <- 24 * exp(lcl + etalcl) * (WT / 3.105)^cov_wt_cl_q * dose_term^cov_dose_tecovirimat_mgkg_cl
+    vc <- exp(lvc + etalvc) * (WT / 3.105)^cov_wt_vc_vp * dose_term^cov_dose_tecovirimat_mgkg_vc
+    q <- 24 * exp(lq + etalq) * (WT / 3.105)^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * (WT / 3.105)^cov_wt_vc_vp
 
     kel <- cl / vc
     k12 <- q / vc

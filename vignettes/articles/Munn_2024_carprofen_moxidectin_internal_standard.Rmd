@@ -128,8 +128,8 @@ The Raw column is the "Raw Analysis" panel; the Corrected column is the
 | k21 (1/h) | `lk21` | 0.30 (RSE 32.2%) | 0.32 (RSE 31.8%) | Suppl Table S1, Fixed Effects |
 | k13, 6 cm cage (1/h) | `lk13` | 0.052 (RSE 25.3%) | 0.053 (RSE 25.3%) | Suppl Table S1, Fixed Effects |
 | k31, 6 cm cage (1/h) | `lk31` | 0.22 (RSE 35.8%) | 0.21 (RSE 35.9%) | Suppl Table S1, Fixed Effects |
-| k13 effect, 10 cm vs 6 cm | `e_cage10_k13` | -0.056 (RSE 54.0%) | -0.057 (RSE 53.1%) | Suppl Table S1; 6 cm row printed as `0*` |
-| k31 effect, 10 cm vs 6 cm | `e_cage10_k31` | -0.17 (RSE 26.5%) | -0.17 (RSE 27.0%) | Suppl Table S1; 6 cm row printed as `0*` |
+| k13 effect, 10 cm vs 6 cm | `cov_cage10_k13` | -0.056 (RSE 54.0%) | -0.057 (RSE 53.1%) | Suppl Table S1; 6 cm row printed as `0*` |
+| k31 effect, 10 cm vs 6 cm | `cov_cage10_k31` | -0.17 (RSE 26.5%) | -0.17 (RSE 27.0%) | Suppl Table S1; 6 cm row printed as `0*` |
 | IIV Vc (log-scale SD) | `etalvc` | 0.000091 | 0.00026 | Suppl Table S1, SD of Random Effects |
 | IIV k12 (log-scale SD) | `etalk12` | 0.42 | 0.41 | Suppl Table S1, SD of Random Effects |
 | IIV k21 (log-scale SD) | `etalk21` | 0.00052 | 0.00089 | Suppl Table S1, SD of Random Effects |
@@ -283,8 +283,8 @@ stopifnot(length(c0_pred) == 1L, abs(c0_pred / c0_theo - 1) < 1e-8)
 # Cage plateau ratio -> k13 / k31 (each cage independently)
 k13_6  <- exp(theta(mod_raw, "lk13"))
 k31_6  <- exp(theta(mod_raw, "lk31"))
-k13_10 <- exp(theta(mod_raw, "lk13") + theta(mod_raw, "e_cage10_k13"))
-k31_10 <- exp(theta(mod_raw, "lk31") + theta(mod_raw, "e_cage10_k31"))
+k13_10 <- exp(theta(mod_raw, "lk13") + theta(mod_raw, "cov_cage10_k13"))
+k31_10 <- exp(theta(mod_raw, "lk31") + theta(mod_raw, "cov_cage10_k31"))
 
 tibble::tibble(
   Check = c("C0 = Dose/Vc (ug/mL)",

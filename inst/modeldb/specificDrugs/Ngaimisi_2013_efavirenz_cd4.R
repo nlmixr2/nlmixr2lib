@@ -76,11 +76,11 @@ Ngaimisi_2013_efavirenz_cd4 <- function() {
     lt50max <- log(235)
     label("Time after HAART start at which half of the maximum CD4 gain is reached (day)") # Table 5 'T50' = 235 days (RSE 2.5%); BSV fixed to 0
 
-    e_cd4_abs_emax <- 0.0055
+    cov_cd4_abs_emax <- 0.0055
     label("Fractional change in emax per cell/uL of baseline CD4 above 98 (1/(cells/uL))") # Table 5 'EmaxCD40' = 0.0055 (RSE 7.3%)
-    e_region_tanzania_emax <- 0.495
+    cov_region_tanzania_emax <- 0.495
     label("Fractional increase in emax for Tanzanian patients, Ethiopia reference (unitless)") # Table 5 'EmaxSITE' = 0.495 (RSE 22.3%)
-    e_cd4_abs_hill <- -0.0025
+    cov_cd4_abs_hill <- -0.0025
     label("Fractional change in hill per cell/uL of baseline CD4 above 98 (1/(cells/uL))") # Table 5 'gammaCD40' = -0.0025 (RSE 8.5%)
 
     # BSV in Table 5 is a percentage; converted as omega^2 = log(1 + CV^2).
@@ -99,9 +99,9 @@ Ngaimisi_2013_efavirenz_cd4 <- function() {
     # median) with the pooled median baseline CD4 of 98 cells/uL; the
     # categorical country effect is 1 + theta for the non-reference level.
     emax <- exp(lemax + etalemax) *
-      (1 + e_cd4_abs_emax * (CD4_ABS - 98)) *
-      (1 + e_region_tanzania_emax * REGION_TANZANIA)
-    hill_i <- hill * (1 + e_cd4_abs_hill * (CD4_ABS - 98)) * exp(etahill)
+      (1 + cov_cd4_abs_emax * (CD4_ABS - 98)) *
+      (1 + cov_region_tanzania_emax * REGION_TANZANIA)
+    hill_i <- hill * (1 + cov_cd4_abs_hill * (CD4_ABS - 98)) * exp(etahill)
     t50max <- exp(lt50max)
 
     blood_cd4_tcells <- e0 + emax * time^hill_i / (t50max^hill_i + time^hill_i)

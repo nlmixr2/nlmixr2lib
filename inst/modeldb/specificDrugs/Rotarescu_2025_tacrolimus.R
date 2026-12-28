@@ -174,8 +174,8 @@ Rotarescu_2025_tacrolimus <- function() {
     lq <- log(2.26); label("Apparent intercompartmental clearance Q/F at HCT = 0 (kL/day)") # Table 6 final, Q = 2.26 (SE 0.227, RSE 10%)
     lvp <- log(39.1); label("Apparent peripheral volume V2/F (kL)") # Table 6 final, V2 = 39.1 (SE 5.4, RSE 13.8%)
 
-    e_snp_cyp3a4_rs2740574_cl <- -0.259; label("Log-scale effect of CYP3A4*1.001 carriage on CL (unitless)") # Table 6 final, beta_Cl_CYP3A4*1/*1.001 = -0.259 (SE 0.0307, RSE 11.8%)
-    e_hct_q <- -0.0382; label("Log-scale effect of haematocrit on Q (1/%)") # Table 6 final, beta_Q_Hematocrit = -0.0382 (SE 0.00235, RSE 6.14%)
+    cov_snp_cyp3a4_rs2740574_cl <- -0.259; label("Log-scale effect of CYP3A4*1.001 carriage on CL (unitless)") # Table 6 final, beta_Cl_CYP3A4*1/*1.001 = -0.259 (SE 0.0307, RSE 11.8%)
+    cov_hct_q <- -0.0382; label("Log-scale effect of haematocrit on Q (1/%)") # Table 6 final, beta_Q_Hematocrit = -0.0382 (SE 0.00235, RSE 6.14%)
 
     # Table 7 reports omega as the SD of the random effect; variance = omega^2.
     etaltlag ~ 0.057121 # Table 7 final, omega_Tlag = 0.239 (0.239^2)
@@ -193,9 +193,9 @@ Rotarescu_2025_tacrolimus <- function() {
   model({
     tlag <- exp(ltlag + etaltlag)
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl + e_snp_cyp3a4_rs2740574_cl * SNP_CYP3A4_RS2740574)
+    cl <- exp(lcl + etalcl + cov_snp_cyp3a4_rs2740574_cl * SNP_CYP3A4_RS2740574)
     vc <- exp(lvc + etalvc)
-    q <- exp(lq + etalq + e_hct_q * HCT)
+    q <- exp(lq + etalq + cov_hct_q * HCT)
     vp <- exp(lvp + etalvp)
 
     kel <- cl / vc

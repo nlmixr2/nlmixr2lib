@@ -174,7 +174,7 @@ Ivaturi_2017_fludarabine <- function() {
     # volume and f-ara-a peaks about 15-fold below the ~1000 ng/mL of
     # Figure 1A, so all four are taken per 15 kg.
     lcl <- log(3.1); label("Typical f-ara-a clearance at 15 kg and CRCL 100 mL/min/1.73 m^2 (L/h)") # Table 2 'Typical value for f-ara-a CL, L/h/15 kg' = 3.1 (RSE 3.3%); Results: '3.1L/hour is the typical value of f-ara-a CL'
-    e_crcl_cl <- 0.006; label("Linear creatinine-clearance effect on f-ara-a clearance per mL/min/1.73 m^2 above 100 (1/(mL/min/1.73 m^2))") # Table 2 'Effect of creatinine clearance on f-ara-a CL' = .006 (RSE 9.5%); Results equation CRCLEFF
+    cov_crcl_cl <- 0.006; label("Linear creatinine-clearance effect on f-ara-a clearance per mL/min/1.73 m^2 above 100 (1/(mL/min/1.73 m^2))") # Table 2 'Effect of creatinine clearance on f-ara-a CL' = .006 (RSE 9.5%); Results equation CRCLEFF
     lvc <- log(13.4); label("Central volume of distribution at 15 kg (L)") # Table 2 'Vc, L/kg' = 13.4 (RSE 6.3%); read per 15 kg
     lq <- log(2.2); label("Intercompartmental clearance at 15 kg (L/h)") # Table 2 'Intercompartmental CL, L/h/kg' = 2.2 (RSE 10.4%); read per 15 kg
     lvp <- log(13.4); label("Peripheral volume of distribution at 15 kg (L)") # Table 2 'Vp, L/15' = 13.4 (RSE 4.8%)
@@ -188,7 +188,7 @@ Ivaturi_2017_fludarabine <- function() {
     # reproduces the Table 3 observed medians and the within-day decline of
     # Figure 1B at the printed exponent (see the vignette).
     lkmet_faraatp <- log(0.005); label("f-ara-ATP formation rate constant Kin at 1 h after the first dose ((pmol/10^6 cells)/h/(ng/mL))") # Table 2 'K in' = .005 (RSE 15.4%)
-    e_time_kmet_faraatp <- -0.41; label("Power exponent of time after first dose on Kin (unitless)") # Table 2 'Time effect on kin' = -.41 (RSE 12.7%; bootstrap 95% CI -.52 to -.30)
+    cov_time_kmet_faraatp <- -0.41; label("Power exponent of time after first dose on Kin (unitless)") # Table 2 'Time effect on kin' = -.41 (RSE 12.7%; bootstrap 95% CI -.52 to -.30)
     lkel_faraatp <- log(0.09); label("f-ara-ATP elimination rate constant Kout from PBMCs (1/h)") # Table 2 'K out' = .09 (RSE 7.2%)
 
     # ---- Between-subject variability: Table 2 labels the percentages %CV, but
@@ -214,7 +214,7 @@ Ivaturi_2017_fludarabine <- function() {
   model({
     # 1. Individual f-ara-a parameters. Results equation:
     #    CL = CLpop * (WT/15)^0.75 * [1 + (CRCL - 100) * CRCLEFF].
-    cl <- exp(lcl + etalcl) * (WT / 15)^0.75 * (1 + (CRCL - 100) * e_crcl_cl)
+    cl <- exp(lcl + etalcl) * (WT / 15)^0.75 * (1 + (CRCL - 100) * cov_crcl_cl)
     vc <- exp(lvc + etalvc) * (WT / 15)
     q <- exp(lq) * (WT / 15)^0.75
     vp <- exp(lvp) * (WT / 15)
@@ -228,7 +228,7 @@ Ivaturi_2017_fludarabine <- function() {
     #    dose, where the plasma concentration (and so the uptake flux) is zero.
     tfd <- tafd(central)
     tfdPos <- max(tfd, 1e-4)
-    kmet_faraatp <- exp(lkmet_faraatp + etalkmet_faraatp) * tfdPos^e_time_kmet_faraatp
+    kmet_faraatp <- exp(lkmet_faraatp + etalkmet_faraatp) * tfdPos^cov_time_kmet_faraatp
     kel_faraatp <- exp(lkel_faraatp)
 
     # 3. ODEs. Plasma f-ara-a in mg; the PBMC state is f-ara-ATP in pmol per

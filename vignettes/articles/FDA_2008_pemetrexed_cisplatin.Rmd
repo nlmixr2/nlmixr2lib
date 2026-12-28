@@ -71,7 +71,7 @@ readModelDb("FDA_2008_cisplatin")()$population$notes
 |-------|----------------------|-------|-----------------|
 | pemetrexed | structure: 3-compartment IV, proportional residual error | n/a | Review p. 31 (Appendix 4.2, '1) LY231514') |
 | pemetrexed | `lcl` | log(82.7/1000) (82.7 mL/min) | FDA Table 2, TVCL, Combined |
-| pemetrexed | `e_crcl_cl` | 0.512 | FDA Table 2, 'Effect of CRCL on CL (theta1)' |
+| pemetrexed | `cov_crcl_cl` | 0.512 | FDA Table 2, 'Effect of CRCL on CL (theta1)' |
 | pemetrexed | `lvc` | log(8.07) | FDA Table 2, TVV1 |
 | pemetrexed | `lq` | log(0.899/1000) (0.899 mL/min) | FDA Table 2, TVQ2 (V1 and V2) |
 | pemetrexed | `lvp` | log(1.36) | FDA Table 2, TVV2 |
@@ -82,12 +82,12 @@ readModelDb("FDA_2008_cisplatin")()$population$notes
 | pemetrexed | `cl = TVCL * (CRCL/90)^theta1` | n/a | Form and reference assumed (footnote 'a' not printed) |
 | platinum | structure: 2-compartment IV, CRCL on CL, study on V1, WT on V2 | n/a | Review p. 34 ('2) Total Platinum') |
 | platinum | `lcl` | log(0.694) | FDA Table 3, TVCL (L/h), Combined |
-| platinum | `e_crcl_cl` | 0.465 | FDA Table 3, 'Effect of CGCL on CL (theta1)' |
+| platinum | `cov_crcl_cl` | 0.465 | FDA Table 3, 'Effect of CGCL on CL (theta1)' |
 | platinum | `lvc_study308` | log(26.5) | FDA Table 3, 'Study JMCH TVV1' |
 | platinum | `lvc_study101` | log(12.8) | FDA Table 3, 'Study ME01 TVV1' |
 | platinum | `lq` | log(25.6) | FDA Table 3, row printed 'TVQ3 (L/h)' |
 | platinum | `lvp` | log(56.9) | FDA Table 3, row printed 'TVV3 (L)' |
-| platinum | `e_wt_vp` | 0.981 | FDA Table 3, 'Effect of WTV on V2 (theta2)' |
+| platinum | `cov_wt_vp` | 0.981 | FDA Table 3, 'Effect of WTV on V2 (theta2)' |
 | platinum | `etalcl`, `etalvc`, `etalvp` | 0.0848^2, 0.432^2, 0.273^2 | FDA Table 3, interpatient variability 8.48%, 43.2%, 27.3% |
 | platinum | `propSd` | 0.137 | FDA Table 3, residual error 13.7% |
 | platinum | `cl = TVCL * (CRCL/90)^theta1`, `vp = TVV2 * (WT/76)^theta2` | n/a | Forms and references assumed (footnote 'a' not printed) |
@@ -289,8 +289,8 @@ vss_pem
 # post-hoc Table 3 medians are 53.7 L (ME01) and 83.5 / 86.2 L (JMCH A / B).
 th_pt <- rxode2::rxode2(mod_pt)$theta
 vss_pt <- c(
-  ME01 = unname(exp(th_pt["lvc_study101"]) + exp(th_pt["lvp"]) * (58 / 76)^th_pt["e_wt_vp"]),
-  JMCH = unname(exp(th_pt["lvc_study308"]) + exp(th_pt["lvp"]) * (81 / 76)^th_pt["e_wt_vp"])
+  ME01 = unname(exp(th_pt["lvc_study101"]) + exp(th_pt["lvp"]) * (58 / 76)^th_pt["cov_wt_vp"]),
+  JMCH = unname(exp(th_pt["lvc_study308"]) + exp(th_pt["lvp"]) * (81 / 76)^th_pt["cov_wt_vp"])
 )
 vss_pt
 

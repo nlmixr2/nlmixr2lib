@@ -85,7 +85,7 @@ Supporting Figure S2.
 |---|---|---|
 | `Hba1c` (structural equation) | `rbase + placebo_eff - drug_eff` | Main text Methods; Supplement NONMEM code (`A1c = BL + PL - TRTEFF`) |
 | `temax` (reparameterization) | `e10 * (593 + auc50) / 593` | Table S4 footnote; Supplement NONMEM code (`AUC10 = 593`) |
-| `emax` (covariate + IIV) | `temax * exp(etaemax) * (HBA1C / 8.40)^e_hba1c_emax` | Supplement NONMEM code (`EMAXBHBA1C`, `TVEMAX`, `EMAX`) |
+| `emax` (covariate + IIV) | `temax * exp(etaemax) * (HBA1C / 8.40)^cov_hba1c_emax` | Supplement NONMEM code (`EMAXBHBA1C`, `TVEMAX`, `EMAX`) |
 | `drug_eff` | `emax * AUC_DAPA / (auc50 + AUC_DAPA)` | Main text Methods; Supplement NONMEM code (`TRTEFF`) |
 | `lrbase` | `log(8.46)` (8.46%, RSE 0.196%) | Table S4, row 'Baseline HbA1c' |
 | `e10_wk4` | `0.298` % (RSE 16.5%) | Table S4, row 'E10, week 4' |
@@ -104,7 +104,7 @@ Supporting Figure S2.
 | `placebo_wk18_depict2` | `0.101` % (RSE 27%) | Table S4, row 'Placebo, week 18 (study 230)'; Figure S2B |
 | `placebo_wk24_depict2` | `0.049` % (RSE 58.9%) | Table S4, row 'Placebo, week 24 (study 230)'; Figure S2B |
 | `lauc50` | `3.44` (exp = 31.19 ng*h/mL; RSE 23.6%) | Table S4, row 'Log EAUC50'; main text 31.13 ng/mL*h (95% CI 6.35-152.68) |
-| `e_hba1c_emax` | `1.53` (RSE 27.4%) | Table S4, row 'Baseline HbA1c~Emax' |
+| `cov_hba1c_emax` | `1.53` (RSE 27.4%) | Table S4, row 'Baseline HbA1c~Emax' |
 | `etalrbase` | `0.00582169` (`0.0763^2`, 7.63% CV, RSE 2.07%) | Table S4, row 'IIV baseline HbA1c (CV%)'; Supplement 'Variability' (`%CV = sqrt(omega^2)`) |
 | `etaemax` | `0.346921` (`0.589^2`, 58.9% CV, RSE 6.56%) | Table S4, row 'IIV Emax (CV%)'; Supplement 'Variability' (`%CV = sqrt(omega^2)`) |
 | `addSd` | `0.378` % (RSE 2.48%) | Table S4, row 'Error (additive)'; Main text Methods; Figures S4-S5 |
@@ -341,7 +341,7 @@ p2b
 
 # 3. Baseline HbA1c covariate effect (Figure 3)
 
-Baseline HbA1c was the only retained covariate (`e_hba1c_emax = 1.53`,
+Baseline HbA1c was the only retained covariate (`cov_hba1c_emax = 1.53`,
 reference `8.40%`). The Results text states that following 10 mg dapagliflozin,
 patients with baseline HbA1c of **7.0%**, **8.4%**, and **9.0%** are predicted
 to achieve **-0.34%**, **-0.45%**, and **-0.50%** HbA1c reduction at week 24,

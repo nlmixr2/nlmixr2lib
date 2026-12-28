@@ -110,8 +110,8 @@ Lon_2025_elranatamab_orr <- function() {
     # (printed 195.9, i.e. an unrounded slope of 5.2776); exp(-1.05) = 0.350
     # (printed 0.351).
     logit_ref <- -17.5; label("Logit of objective response at Cave,day28 = 1 ng/mL in a BCMA-therapy-naive patient (unitless)") # Table 1 Intercept -17.5 (95% CI -22 to -13.6), p < 0.001
-    e_cav_logit <- 5.28; label("Log-odds of objective response per unit of log10(Cave,day28 in ng/mL) (unitless)") # Table 1 'Log free (Cave,day28) (ng/mL)' 5.28 (4.14-6.59), OR 195.9 (62.7-728.3)
-    e_prior_bcma_logit <- -1.05; label("Log-odds of objective response after prior BCMA-directed therapy versus none (unitless)") # Table 1 'With prior BCMA therapy' -1.05 (-1.79 to -0.333), OR 0.351, p = 0.0047
+    cov_cav_logit <- 5.28; label("Log-odds of objective response per unit of log10(Cave,day28 in ng/mL) (unitless)") # Table 1 'Log free (Cave,day28) (ng/mL)' 5.28 (4.14-6.59), OR 195.9 (62.7-728.3)
+    cov_prior_bcma_logit <- -1.05; label("Log-odds of objective response after prior BCMA-directed therapy versus none (unitless)") # Table 1 'With prior BCMA therapy' -1.05 (-1.79 to -0.333), OR 0.351, p = 0.0047
 
     # No between-subject variability and no residual error: Bernoulli
     # likelihood. The tiny fixed additive residual exists only so rxode2 has
@@ -124,8 +124,8 @@ Lon_2025_elranatamab_orr <- function() {
     # Linear predictor (Table 1). The log is base 10; see the description
     # and the vignette's log-base check.
     logit_orr <- logit_ref +
-      e_cav_logit * log10(CAV) +
-      e_prior_bcma_logit * PRIOR_BCMA
+      cov_cav_logit * log10(CAV) +
+      cov_prior_bcma_logit * PRIOR_BCMA
 
     prob_orr_investigator <- expit(logit_orr)
 

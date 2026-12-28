@@ -157,7 +157,7 @@ Yang_2025_plasmalyteA_cat <- function() {
     # Covariate effect of general anesthesia on k21 -- Equation 7 and Table 2.
     # Gives k21_anesthetized = 0.1608 * exp(-6.028) = 0.0003876/min
     # (reported as 0.0004/min in Table 3).
-    e_anesth_ga_k21 <- -6.028
+    cov_anesth_ga_k21 <- -6.028
     label("Log-scale effect of general anesthesia on k21 (unitless)")
     # Table 2, row 'Effect of anesthesia on k21 (covariance)':
     # -6.028 (95% CI -9.492 to -2.564, RSE -29.2%); Equation 7.
@@ -186,7 +186,7 @@ Yang_2025_plasmalyteA_cat <- function() {
     vc <- exp(lvc)
     kel <- exp(lkel)
     k12 <- exp(lk12)
-    k21 <- exp(lk21 + e_anesth_ga_k21 * ANESTH_GA)
+    k21 <- exp(lk21 + cov_anesth_ga_k21 * ANESTH_GA)
 
     # 2. ODE system -- 2-VOFS volume kinetics (Equations 5-6) written in terms
     #    of absolute volume expansions central = v_c - V_c (mL) and

@@ -89,13 +89,13 @@ Part VI, Population Analysis, pp. A-61 to A-64 (PDF pp. 381-384) of the FDA NDA
 | `lka` (`ka`, fixed) | `log(0.543)` (`0.543 1/h`) | Fixed | Appendix p. A-63 table, row `ka (hr^-1)^a`, footnote a ('Value fixed from the final model in study HGAD') |
 | `lcl_mix1` (`Cl1/FF*`, Pop 1) | `log(13.50)` (`13.50 L/h`) | `5.53` | Appendix p. A-63 table, Population 1 `Cl1/FF*`; p. A-62 ('Smoking and gender were important factors on clearance only in the high-clearance group') |
 | `lcl_mix2` (`Cl2/FF*`, Pop 2 Male Nonsmoker) | `log(18.01)` (`18.01 L/h`) | `4.84` | Appendix p. A-63 table, Population 2 `Cl2/FF*` Male Nonsmoker |
-| `e_sexf_cl` (Pop 2 Female vs Male Nonsmoker) | `log(12.01 / 18.01)` (`-0.4052`; `12.01 L/h`) | `7.02` (`12.01`) | Appendix p. A-63 table, Population 2 `Cl2/FF*` Female Nonsmoker (`12.01 L/h`) vs Male Nonsmoker (`18.01 L/h`); p. A-62 (-33% in nonsmokers) |
-| `e_smoke_cl_male` (Pop 2 Male Smoker vs Nonsmoker) | `log(28.40 / 18.01)` (`+0.4555`; `28.40 L/h`) | `2.91` (`28.40`) | Appendix p. A-63 table, Population 2 `Cl2/FF*` Male Smoker (`28.40 L/h`) vs Male Nonsmoker (`18.01 L/h`); p. A-62 (-37% nonsmokers vs smokers) |
-| `e_smoke_cl_female` (Pop 2 Female Smoker vs Nonsmoker) | `log(23.06 / 12.01)` (`+0.6524`; `23.06 L/h`) | `3.82` (`23.06`) | Appendix p. A-63 table, Population 2 `Cl2/FF*` Female Smoker (`23.06 L/h`) vs Female Nonsmoker (`12.01 L/h`); p. A-62 (-48% nonsmokers vs smokers, -19% women vs men in smokers) |
+| `cov_sexf_cl` (Pop 2 Female vs Male Nonsmoker) | `log(12.01 / 18.01)` (`-0.4052`; `12.01 L/h`) | `7.02` (`12.01`) | Appendix p. A-63 table, Population 2 `Cl2/FF*` Female Nonsmoker (`12.01 L/h`) vs Male Nonsmoker (`18.01 L/h`); p. A-62 (-33% in nonsmokers) |
+| `cov_smoke_cl_male` (Pop 2 Male Smoker vs Nonsmoker) | `log(28.40 / 18.01)` (`+0.4555`; `28.40 L/h`) | `2.91` (`28.40`) | Appendix p. A-63 table, Population 2 `Cl2/FF*` Male Smoker (`28.40 L/h`) vs Male Nonsmoker (`18.01 L/h`); p. A-62 (-37% nonsmokers vs smokers) |
+| `cov_smoke_cl_female` (Pop 2 Female Smoker vs Nonsmoker) | `log(23.06 / 12.01)` (`+0.6524`; `23.06 L/h`) | `3.82` (`23.06`) | Appendix p. A-63 table, Population 2 `Cl2/FF*` Female Smoker (`23.06 L/h`) vs Female Nonsmoker (`12.01 L/h`); p. A-62 (-48% nonsmokers vs smokers, -19% women vs men in smokers) |
 | `lvc` (`Vss/FF*`, Male Nonsmoker) | `log(918.0)` (`918.0 L`) | `13.19` | Appendix p. A-63 table, `Vss/FF* (L)` Male Nonsmoker; p. A-62 ('Smoking and gender were also important factors for the volume of distribution across the entire population') |
-| `e_sexf_vc` (Female vs Male Nonsmoker V) | `log(788.80 / 918.0)` (`-0.1517`; `788.80 L`) | `12.12` (`788.80`) | Appendix p. A-63 table, `Vss/FF* (L)` Female Nonsmoker (`788.80 L`) vs Male Nonsmoker (`918.0 L`) |
-| `e_smoke_vc_male` (Male Smoker vs Nonsmoker V) | `log(1360.0 / 918.0)` (`+0.3930`; `1360.0 L`) | `8.46` (`1360.0`) | Appendix p. A-63 table, `Vss/FF* (L)` Male Smoker (`1360.0 L`) vs Male Nonsmoker (`918.0 L`) |
-| `e_smoke_vc_female` (Female Smoker vs Nonsmoker V) | `log(961.52 / 788.80)` (`+0.1980`; `961.52 L`) | `17.11` (`961.52`) | Appendix p. A-63 table, `Vss/FF* (L)` Female Smoker (`961.52 L`) vs Female Nonsmoker (`788.80 L`) |
+| `cov_sexf_vc` (Female vs Male Nonsmoker V) | `log(788.80 / 918.0)` (`-0.1517`; `788.80 L`) | `12.12` (`788.80`) | Appendix p. A-63 table, `Vss/FF* (L)` Female Nonsmoker (`788.80 L`) vs Male Nonsmoker (`918.0 L`) |
+| `cov_smoke_vc_male` (Male Smoker vs Nonsmoker V) | `log(1360.0 / 918.0)` (`+0.3930`; `1360.0 L`) | `8.46` (`1360.0`) | Appendix p. A-63 table, `Vss/FF* (L)` Male Smoker (`1360.0 L`) vs Male Nonsmoker (`918.0 L`) |
+| `cov_smoke_vc_female` (Female Smoker vs Nonsmoker V) | `log(961.52 / 788.80)` (`+0.1980`; `961.52 L`) | `17.11` (`961.52`) | Appendix p. A-63 table, `Vss/FF* (L)` Female Smoker (`961.52 L`) vs Female Nonsmoker (`788.80 L`) |
 | `P` (Population 2 mixture fraction, covariate prior) | `0.731` (`1 - P = 0.269` in Pop 1) | `6.43` | Appendix p. A-63 table, row `P^d`, footnote d ('Fraction of patients in Population 2'); supplied via `MIX_FAST_ELIM ~ Bernoulli(0.731)` |
 | `etalcl_mix1` (Pop 1 CL IIV variance) | `log(1 + 0.3536^2)` (`0.1178`) | `16.16` | Appendix p. A-63 table, Population 1 Omega = `35.36% CV`, footnote b |
 | `etalcl_mix2` (Pop 2 CL IIV variance) | `log(1 + 0.2592^2)` (`0.0650`) | `11.56` | Appendix p. A-63 table, Population 2 Omega = `25.92% CV`, footnote c |
@@ -634,8 +634,8 @@ stopifnot(
   interaction (for `Cl2/FF*`, female/male ratio is `0.812` in smokers vs `0.667`
   in nonsmokers; for `Vss/FF*`, `0.707` in smokers vs `0.859` in nonsmokers).
   Encoding these as `lcl_mix2` / `lvc` at the canonical male nonsmoker reference
-  (`SEXF = 0, SMOKE = 0`) plus `e_sexf_*`, `e_smoke_*_male`, and
-  `e_smoke_*_female` log-ratios reproduces all eight published cell estimates
+  (`SEXF = 0, SMOKE = 0`) plus `cov_sexf_*`, `cov_smoke_*_male`, and
+  `cov_smoke_*_female` log-ratios reproduces all eight published cell estimates
   verbatim without rounding loss.
 - **Sample size provenance**: The exact HGAJ PK analysis sample size is not
   printed verbatim in the FDA appendix because the sponsor's patient description

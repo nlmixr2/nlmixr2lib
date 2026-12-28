@@ -206,9 +206,9 @@ Chen_2025b_remimazolam <- function() {
     # with theta2 set to 0.75 for clearance and 1 for volume (not
     # estimated, no RSE in Table 3).
     # -----------------------------------------------------------------
-    e_wt_cl_q <- fixed(0.75)
+    cov_wt_cl_q <- fixed(0.75)
     label("Allometric exponent on body weight for all clearance terms (unitless)") # Chen 2025b Eq. 6: exponent set to 0.75 for clearance
-    e_wt_vc_vp <- fixed(1)
+    cov_wt_vc_vp <- fixed(1)
     label("Allometric exponent on body weight for all volume terms (unitless)") # Chen 2025b Eq. 6: exponent set to 1 for volume
 
     # -----------------------------------------------------------------
@@ -272,8 +272,8 @@ Chen_2025b_remimazolam <- function() {
     mgL_to_ngmL <- 1000
 
     # Allometric weight scaling multipliers (Equation 6).
-    wt_cl <- (WT / ref_wt)^e_wt_cl_q
-    wt_v <- (WT / ref_wt)^e_wt_vc_vp
+    wt_cl <- (WT / ref_wt)^cov_wt_cl_q
+    wt_v <- (WT / ref_wt)^cov_wt_vc_vp
 
     # Individual PK disposition parameters (Equations 1 and 6; Table 3).
     cl <- exp(lcl + etalcl) * wt_cl

@@ -198,15 +198,15 @@ Zhou_2021_remimazolam_moaas <- function() {
     label("Remimazolam intercompartmental clearance Q3 for 70 kg (L/min)") # Zhou_2021_remimazolam Table 2: 1.92 L/min/70 kg
     lvp2 <- fixed(log(18))
     label("Remimazolam peripheral2 volume V3 for 70 kg (L)") # Zhou_2021_remimazolam Table 2: 18 L/70 kg
-    e_wt_cl_q <- fixed(0.75)
+    cov_wt_cl_q <- fixed(0.75)
     label("Allometric exponent on remimazolam CL, Q2 and Q3 (unitless)") # Zhou_2021_remimazolam Methods Eq. 1
-    e_wt_vc_vp <- fixed(1)
+    cov_wt_vc_vp <- fixed(1)
     label("Allometric exponent on remimazolam V1, V2 and V3 (unitless)") # Zhou_2021_remimazolam Methods Eq. 1
-    e_sexf_cl <- fixed(log(1.1))
+    cov_sexf_cl <- fixed(log(1.1))
     label("Log female:male ratio of remimazolam CL (unitless)") # Zhou_2021_remimazolam Table 2: 1.1
-    e_race_black_cl <- fixed(log(0.87))
+    cov_race_black_cl <- fixed(log(0.87))
     label("Log African-American:other ratio of remimazolam CL (unitless)") # Zhou_2021_remimazolam Table 2: 0.87
-    e_race_black_vc_vp <- fixed(log(0.839))
+    cov_race_black_vc_vp <- fixed(log(0.839))
     label("Log African-American:other ratio of remimazolam V1, V2 and V3 (unitless)") # Zhou_2021_remimazolam Table 2: 0.839
 
     # ---------------------------------------------------------------------
@@ -235,11 +235,11 @@ Zhou_2021_remimazolam_moaas <- function() {
     # ---------------------------------------------------------------------
     lke0 <- log(0.619)
     label("Remimazolam effect-site equilibration rate constant keo, healthy volunteer with BMI <= 25 (1/min)") # Table 1 'keo for remimazolam' = 0.619 (11.9%); THETA(1)
-    e_bmi_gt25_ke0 <- log(1.29)
+    cov_bmi_gt25_ke0 <- log(1.29)
     label("Log ratio of remimazolam keo for BMI > 25 kg/m^2 (unitless)") # Table 1 'Effect of BMI >25 kg/m2 on keo' = 1.29 (8.5%); THETA(24)
-    e_procedure_colonoscopy_ke0 <- log(1.78)
+    cov_procedure_colonoscopy_ke0 <- log(1.78)
     label("Log ratio of remimazolam keo, colonoscopy patient vs healthy volunteer (unitless)") # Table 1 'Effect of colonoscopy relative to HV on keo' = 1.78 (13.0%); THETA(25)
-    e_procedure_bronchoscopy_ke0 <- log(1.25)
+    cov_procedure_bronchoscopy_ke0 <- log(1.25)
     label("Log ratio of remimazolam keo, bronchoscopy patient vs healthy volunteer (unitless)") # Table 1 'Effect of bronchoscopy relative to HV on keo' = 1.25 (13.5%); THETA(26)
     lec50 <- log(0.258)
     label("Remimazolam effect-site EC50 (ug/mL)") # Table 1 'EC50 for remimazolam' = 0.258 ug/mL (8.7%); THETA(3)
@@ -303,9 +303,9 @@ Zhou_2021_remimazolam_moaas <- function() {
     label("Probability of moving from deep sedation to rescue per scoring (fraction)") # Figure S1 'P16 = 1/2438'
 
     # Covariate effects on the transition logits.
-    e_age_logit_trup <- -1.19
+    cov_age_logit_trup <- -1.19
     label("Slope of (AGE - 54)/54 on every upward-transition logit (unitless)") # Table 1 'Slope of age effect on upward transitions' = -1.19 (8%); THETA(23); Figure S1 'AGEEFF = SLOPE*(AGE-54)/54'
-    e_placebo_logit_trrescue <- 2.81
+    cov_placebo_logit_trrescue <- 2.81
     label("Placebo shift on the rescue logits from not sedated and light sedation (unitless)") # Table 1 'Placebo dropout' = 2.81 (7.1%); THETA(22)
 
     # ---------------------------------------------------------------------
@@ -336,9 +336,9 @@ Zhou_2021_remimazolam_moaas <- function() {
     # volumes in L, so central / vc is mg/L = ug/mL, the unit of the EC50.
     # The PopPK switch that withholds the V1 eta in studies without early
     # sampling is an estimation device and is not carried.
-    cov_cl <- exp(e_sexf_cl * SEXF + e_race_black_cl * RACE_BLACK)
-    as_cl <- (WT / 70)^e_wt_cl_q
-    as_v <- (WT / 70)^e_wt_vc_vp * exp(e_race_black_vc_vp * RACE_BLACK)
+    cov_cl <- exp(cov_sexf_cl * SEXF + cov_race_black_cl * RACE_BLACK)
+    as_cl <- (WT / 70)^cov_wt_cl_q
+    as_v <- (WT / 70)^cov_wt_vc_vp * exp(cov_race_black_vc_vp * RACE_BLACK)
     cl <- exp(lcl + etalcl) * as_cl * cov_cl
     vc <- exp(lvc + etalvc) * as_v
     q <- exp(lq) * as_cl
@@ -368,9 +368,9 @@ Zhou_2021_remimazolam_moaas <- function() {
     # keo with the BMI and procedure-type ratios (Figure S1 KEO).
     bmi_gt25 <- 0
     if (BMI > 25) bmi_gt25 <- 1
-    ke0 <- exp(lke0 + etalke0 + e_bmi_gt25_ke0 * bmi_gt25 +
-      e_procedure_colonoscopy_ke0 * PROCEDURE_COLONOSCOPY +
-      e_procedure_bronchoscopy_ke0 * PROCEDURE_BRONCHOSCOPY)
+    ke0 <- exp(lke0 + etalke0 + cov_bmi_gt25_ke0 * bmi_gt25 +
+      cov_procedure_colonoscopy_ke0 * PROCEDURE_COLONOSCOPY +
+      cov_procedure_bronchoscopy_ke0 * PROCEDURE_BRONCHOSCOPY)
     ke0_fentanyl <- exp(lke0_fentanyl)
 
     d/dt(central) <- -kel * central - k12 * central + k21 * peripheral1 -
@@ -408,7 +408,7 @@ Zhou_2021_remimazolam_moaas <- function() {
     eff_up <- emax_trup * u_combined / (1 + u_combined)
 
     # Age on upward transitions (Figure S1 AGEEFF).
-    age_up <- e_age_logit_trup * (AGE - 54) / 54
+    age_up <- cov_age_logit_trup * (AGE - 54) / 54
 
     # Transition logits (Figure S1 G41 ... G14). The source gates each
     # transition eta by a per-subject flag for whether that transition was
@@ -417,11 +417,11 @@ Zhou_2021_remimazolam_moaas <- function() {
     g_awake_deep <- logit_tr_awake_deep + eff_down
     g_awake_moderate <- logit_tr_awake_moderate + eff_down
     g_awake_light <- logit_tr_awake_light + etalogit_trdown + eff_down
-    g_awake_rescue <- logit_tr_awake_rescue + e_placebo_logit_trrescue * PLACEBO
+    g_awake_rescue <- logit_tr_awake_rescue + cov_placebo_logit_trrescue * PLACEBO
     g_light_deep <- logit_tr_light_deep + eff_down
     g_light_moderate <- logit_tr_light_moderate + etalogit_trdown + eff_down
     g_light_awake <- logit_tr_light_awake + etalogit_trup - eff_up + age_up
-    g_light_rescue <- logit_tr_light_rescue + e_placebo_logit_trrescue * PLACEBO
+    g_light_rescue <- logit_tr_light_rescue + cov_placebo_logit_trrescue * PLACEBO
     g_moderate_deep <- logit_tr_moderate_deep + etalogit_trdown + eff_down
     g_moderate_light <- logit_tr_moderate_light + etalogit_trup - eff_up + age_up
     g_moderate_awake <- logit_tr_moderate_awake + etalogit_trup - eff_up + age_up

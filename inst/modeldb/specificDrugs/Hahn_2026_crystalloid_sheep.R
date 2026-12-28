@@ -110,13 +110,13 @@ Hahn_2026_crystalloid_sheep <- function() {
     lk_peripheral2_peripheral1 <- log(8.69e-4); label("Slow- to fast-exchange interstitial catenary rate constant k32 (1/min)")      # Table 3 tvk32 = 86.9e-5 /min
 
     # Covariate effects (main paper Table 3 and Supplementary File 1 'Complete parameter equations')
-    e_score_adrenergic_beta1_k12                 <-  0.0628; label("Linear slope of beta1-adrenergic score on k12 (unitless)")                                         # Supplement eq: k12 = 0.0567 * (1 + 0.0628 * (beta1 - 0.62))
-    e_score_adrenergic_beta1_k21                 <- -0.16;   label("Linear slope of beta1-adrenergic score on k21 (unitless)")                                         # Table 3 / Supplement eq: k21 = 0.0635 * (1 - 0.16 * (beta1 - 0.62))
-    e_dis_sepsis_k_peripheral1_peripheral2       <-  7.43;   label("Exponential effect of sepsis on k_peripheral1_peripheral2 (unitless)")                             # Table 3 / Supplement eq: k23 = 4.47e-5 * exp(7.43 * sepsis) * ...
-    e_infusion_k_peripheral1_peripheral2         <- -6.40;   label("Exponential inhibition of k_peripheral1_peripheral2 during the ongoing infusion (unitless)")       # Table 3 / Supplement eq: k23 = ... * exp(-6.40 * during_infusion)
-    e_dis_sepsis_kel                             <- -2.94;   label("Exponential effect of sepsis on the urinary-elimination rate constant kel (unitless)")             # Table 3 / Supplement eq: k10 = 0.0474 * exp(-2.94 * sepsis) * ...
-    e_score_adrenergic_beta1_kel                 <- -0.40;   label("Linear slope of beta1-adrenergic score on kel (unitless)")                                         # Table 3 / Supplement eq: k10 = ... * (1 - 0.40 * (beta1 - 0.62)) * ...
-    e_score_adrenergic_alpha1_kel                <-  0.45;   label("Linear slope of alpha1-adrenergic score on kel (unitless)")                                        # Table 3 / Supplement eq: k10 = ... * (1 + 0.45 * (alpha1 - 0.94))
+    cov_score_adrenergic_beta1_k12                 <-  0.0628; label("Linear slope of beta1-adrenergic score on k12 (unitless)")                                         # Supplement eq: k12 = 0.0567 * (1 + 0.0628 * (beta1 - 0.62))
+    cov_score_adrenergic_beta1_k21                 <- -0.16;   label("Linear slope of beta1-adrenergic score on k21 (unitless)")                                         # Table 3 / Supplement eq: k21 = 0.0635 * (1 - 0.16 * (beta1 - 0.62))
+    cov_dis_sepsis_k_peripheral1_peripheral2       <-  7.43;   label("Exponential effect of sepsis on k_peripheral1_peripheral2 (unitless)")                             # Table 3 / Supplement eq: k23 = 4.47e-5 * exp(7.43 * sepsis) * ...
+    cov_infusion_k_peripheral1_peripheral2         <- -6.40;   label("Exponential inhibition of k_peripheral1_peripheral2 during the ongoing infusion (unitless)")       # Table 3 / Supplement eq: k23 = ... * exp(-6.40 * during_infusion)
+    cov_dis_sepsis_kel                             <- -2.94;   label("Exponential effect of sepsis on the urinary-elimination rate constant kel (unitless)")             # Table 3 / Supplement eq: k10 = 0.0474 * exp(-2.94 * sepsis) * ...
+    cov_score_adrenergic_beta1_kel                 <- -0.40;   label("Linear slope of beta1-adrenergic score on kel (unitless)")                                         # Table 3 / Supplement eq: k10 = ... * (1 - 0.40 * (beta1 - 0.62)) * ...
+    cov_score_adrenergic_alpha1_kel                <-  0.45;   label("Linear slope of alpha1-adrenergic score on kel (unitless)")                                        # Table 3 / Supplement eq: k10 = ... * (1 + 0.45 * (alpha1 - 0.94))
 
     # Residual error (Supplementary File 1 Phoenix program code; final residual SDs not
     # separately tabulated, so the PML-embedded error() values are transcribed literally)
@@ -135,14 +135,14 @@ Hahn_2026_crystalloid_sheep <- function() {
     # 2. Individual volume-kinetic rate constants and central scaling volume
     vc                        <- exp(lvc)
     kel                       <- exp(lkel) *
-      exp(e_dis_sepsis_kel * DIS_SEPSIS) *
-      (1 + e_score_adrenergic_beta1_kel * dbeta1) *
-      (1 + e_score_adrenergic_alpha1_kel * dalpha1)
-    k12                       <- exp(lk12) * (1 + e_score_adrenergic_beta1_k12 * dbeta1)
-    k21                       <- exp(lk21) * (1 + e_score_adrenergic_beta1_k21 * dbeta1)
+      exp(cov_dis_sepsis_kel * DIS_SEPSIS) *
+      (1 + cov_score_adrenergic_beta1_kel * dbeta1) *
+      (1 + cov_score_adrenergic_alpha1_kel * dalpha1)
+    k12                       <- exp(lk12) * (1 + cov_score_adrenergic_beta1_k12 * dbeta1)
+    k21                       <- exp(lk21) * (1 + cov_score_adrenergic_beta1_k21 * dbeta1)
     k_peripheral1_peripheral2 <- exp(lk_peripheral1_peripheral2) *
-      exp(e_dis_sepsis_k_peripheral1_peripheral2 * DIS_SEPSIS) *
-      exp(e_infusion_k_peripheral1_peripheral2 * in_inf)
+      exp(cov_dis_sepsis_k_peripheral1_peripheral2 * DIS_SEPSIS) *
+      exp(cov_infusion_k_peripheral1_peripheral2 * in_inf)
     k_peripheral2_peripheral1 <- exp(lk_peripheral2_peripheral1)
 
     # 3. Catenary 3-volume ODE system (states are excess fluid volumes in mL above baseline)

@@ -92,16 +92,16 @@ Wahlby_2004_voriconazole <- function() {
 
     # Covariate effects on CL (Wahlby 2004 Eq 7 final-model form: log(ALT) effect, log(DALKP)
     # effect, and a CYP2C19 non-EM multiplicative discount)
-    e_logalt_cl   <- 0.75; label("log(ALT) effect on CL: coefficient in 1 - e_logalt_cl_i * (log(ALT) - log(25)) (unitless)")        # Table 7: theta_log(ALT)-CL = 0.75 (RSE 26%); reported constrained per footnote a (0.66*0.75-0.33 = 0.23 lower bound)
-    e_logdalkp_cl <- 0.59; label("log(ALP/ALP_BASE) effect on CL: coefficient in 1 - e_logdalkp_cl_i * log(ALP/ALP_BASE) (unitless)") # Table 7: theta_log(DALKP)-CL = 0.59 (RSE 64%)
-    e_pm_cl       <- 0.46; label("CYP2C19_NON_EM effect on CL: multiplicative factor (1 - e_pm_cl * CYP2C19_NON_EM) (unitless)")     # Table 7: theta_PM-CL = 0.46 (RSE 31%); encoded as 1 - theta_PM * PM per the biological constraint that PM = 0 must return factor 1
+    cov_logalt_cl   <- 0.75; label("log(ALT) effect on CL: coefficient in 1 - cov_logalt_cl_i * (log(ALT) - log(25)) (unitless)")        # Table 7: theta_log(ALT)-CL = 0.75 (RSE 26%); reported constrained per footnote a (0.66*0.75-0.33 = 0.23 lower bound)
+    cov_logdalkp_cl <- 0.59; label("log(ALP/ALP_BASE) effect on CL: coefficient in 1 - cov_logdalkp_cl_i * log(ALP/ALP_BASE) (unitless)") # Table 7: theta_log(DALKP)-CL = 0.59 (RSE 64%)
+    cov_pm_cl       <- 0.46; label("CYP2C19_NON_EM effect on CL: multiplicative factor (1 - cov_pm_cl * CYP2C19_NON_EM) (unitless)")     # Table 7: theta_PM-CL = 0.46 (RSE 31%); encoded as 1 - theta_PM * PM per the biological constraint that PM = 0 must return factor 1
 
     # Inter-individual variability on CL (the standard parameter-IIV term)
     etalcl ~ 0.61^2  # Table 7: omega_CL = 0.61 (RSE 11% relative to variance term)
 
     # IIV in the covariate-effect coefficients (Wahlby 2004 Eq 3 demonstrated)
-    etae_logalt_cl   ~ 0.30^2  # Table 7: omega_log(ALT) = 0.30 (RSE 61% rel. to variance); footnote b: 'Approximate SD from logit transformation' - the source paper used a logit constraint to keep CL positive; this entry uses the reported SD directly
-    etae_logdalkp_cl ~ 1.94^2  # Table 7: omega_log(DALKP) = 1.94 (RSE 21% relative to variance term)
+    etacov_logalt_cl   ~ 0.30^2  # Table 7: omega_log(ALT) = 0.30 (RSE 61% rel. to variance); footnote b: 'Approximate SD from logit transformation' - the source paper used a logit constraint to keep CL positive; this entry uses the reported SD directly
+    etacov_logdalkp_cl ~ 1.94^2  # Table 7: omega_log(DALKP) = 1.94 (RSE 21% relative to variance term)
 
     # Residual error (Wahlby 2004 Table 7 Final-Model column)
     # The source paper used log-transformed data with additive residual error whose magnitude
@@ -113,8 +113,8 @@ Wahlby_2004_voriconazole <- function() {
 
   model({
     # Individual covariate-effect coefficients (Wahlby 2004 Eq 3)
-    e_logalt_cl_i   <- e_logalt_cl   * exp(etae_logalt_cl)
-    e_logdalkp_cl_i <- e_logdalkp_cl * exp(etae_logdalkp_cl)
+    cov_logalt_cl_i   <- cov_logalt_cl   * exp(etacov_logalt_cl)
+    cov_logdalkp_cl_i <- cov_logdalkp_cl * exp(etacov_logdalkp_cl)
 
     # log(DALKP) is interpreted as log(ALP / ALP_BASE) - the within-subject log-ratio,
     # which is positive when ALP increases above its baseline and negative when ALP falls
@@ -123,15 +123,15 @@ Wahlby_2004_voriconazole <- function() {
     log_dalkp <- log(ALP / ALP_BASE)
 
     # CL with the Wahlby 2004 Eq 7 final-model substitutions. The CYP2C19 non-EM term is
-    # encoded as (1 - e_pm_cl * CYP2C19_NON_EM): with theta_PM = 0.46, a homozygous-EM
+    # encoded as (1 - cov_pm_cl * CYP2C19_NON_EM): with theta_PM = 0.46, a homozygous-EM
     # (CYP2C19_NON_EM = 0) gets factor 1, and a non-EM (CYP2C19_NON_EM = 1) gets factor
     # 0.54 - i.e. 46 percent lower CL. Reading the published equation literally
     # ([PM * (1 - theta_PM)]) would zero out CL when PM = 0, which is biologically
     # nonsensical; this multiplicative-discount form is the standard NONMEM equivalent.
     cl <- exp(lcl + etalcl) * WT *
-      (1 - e_logalt_cl_i   * (log(ALT) - log(25)) -
-           e_logdalkp_cl_i * log_dalkp) *
-      (1 - e_pm_cl * CYP2C19_NON_EM)
+      (1 - cov_logalt_cl_i   * (log(ALT) - log(25)) -
+           cov_logdalkp_cl_i * log_dalkp) *
+      (1 - cov_pm_cl * CYP2C19_NON_EM)
 
     # Linear WT scaling on the rest of the disposition parameters per Methods
     vc <- exp(lvc) * WT

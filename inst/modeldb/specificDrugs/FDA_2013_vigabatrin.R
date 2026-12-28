@@ -240,33 +240,33 @@ FDA_2013_vigabatrin <- function() {
   ini({
     lktr <- log(11.4)
     label("Transit rate constant for a 28-year-old (1/h)") # Table 13 'ktr [1/hr]' = 11.4 (95% CI 9.24-13.5)
-    e_age_ktr <- 0.3
+    cov_age_ktr <- 0.3
     label("Power exponent of AGE/28 on ktr (unitless)") # Table 13 'AGE on ktr' = 0.3 (95% CI 0.172-0.429)
 
     lcl <- log(6.52)
     label("Apparent clearance CL/F at CRCL 100 mL/min, adult and Study 97 reference (L/h)") # Table 13 'CL/F [L/hr]' = 6.52 (95% CI 6.16-6.89)
-    e_crcl_cl <- 0.538
+    cov_crcl_cl <- 0.538
     label("Power exponent of CRCL/100 on CL/F (unitless)") # Table 13 'CRCL on CL/F' = 0.538 (95% CI 0.445-0.632)
-    e_study_118_cl <- -0.644
+    cov_study_118_cl <- -0.644
     label("Exponential shift on CL/F for Study 118 (unitless)") # Table 13 'Study 118 on CL/F' = -0.644 (95% CI -0.766 to -0.522)
-    e_study_192_cl <- -0.385
+    cov_study_192_cl <- -0.385
     label("Exponential shift on CL/F for Study 192 (unitless)") # Table 13 'Study 192 on CL/F' = -0.385 (95% CI -0.498 to -0.273)
-    e_study_221_cl <- -0.608
+    cov_study_221_cl <- -0.608
     label("Exponential shift on CL/F for Study 221 (unitless)") # Table 13 'Study 221 on CL/F' = -0.608 (95% CI -0.721 to -0.496)
 
     lvc <- log(23.9)
     label("Apparent central volume Vc/F at 70 kg (L)") # Table 13 'Vc/F [L]' = 23.9 (95% CI 20.9-26.9)
-    e_wt_vc <- 0.406
+    cov_wt_vc <- 0.406
     label("Power exponent of WT/70 on Vc/F (unitless)") # Table 13 'WTKG on Vc/F' = 0.406 (95% CI 0.248-0.564)
 
     lq <- log(3.59)
     label("Apparent intercompartmental clearance Q/F at 70 kg (L/h)") # Table 13 'Q/F [L/hr]' = 3.59 (95% CI 2.95-4.24)
-    e_wt_q <- 0.692
+    cov_wt_q <- 0.692
     label("Power exponent of WT/70 on Q/F (unitless)") # Table 13 'WTKG on Q/F' = 0.692 (95% CI 0.232-1.15)
 
     lvp <- log(32.3)
     label("Apparent peripheral volume Vp/F at 70 kg (L)") # Table 13 'Vp/F [L]' = 32.3 (95% CI 25.3-39.2)
-    e_wt_vp <- 1.03
+    cov_wt_vp <- 1.03
     label("Power exponent of WT/70 on Vp/F (unitless)") # Table 13 'WTKG on Vp/F' = 1.03 (95% CI 0.751-1.31)
 
     lfdepot <- fixed(log(1))
@@ -301,23 +301,23 @@ FDA_2013_vigabatrin <- function() {
     iov_ktr <- STUDY_97 * etaiov_lktr
     iov_f <- STUDY_97 * etaiov_lfdepot
 
-    ktr <- exp(lktr + etalktr + iov_ktr) * (AGE / 28)^e_age_ktr
+    ktr <- exp(lktr + etalktr + iov_ktr) * (AGE / 28)^cov_age_ktr
 
     # Typical values; IIV sits on k and Vc/F, so CL/F_i = k_i * Vc/F_i.
     cl_tv <- exp(
       lcl +
-        e_study_118_cl * STUDY_118 +
-        e_study_192_cl * STUDY_192 +
-        e_study_221_cl * STUDY_221
+        cov_study_118_cl * STUDY_118 +
+        cov_study_192_cl * STUDY_192 +
+        cov_study_221_cl * STUDY_221
     ) *
-      (CRCL / 100)^e_crcl_cl
-    vc_tv <- exp(lvc) * (WT / 70)^e_wt_vc
+      (CRCL / 100)^cov_crcl_cl
+    vc_tv <- exp(lvc) * (WT / 70)^cov_wt_vc
 
     kel <- cl_tv / vc_tv * exp(etalkel)
     vc <- vc_tv * exp(etalvc)
     cl <- kel * vc
-    q <- exp(lq) * (WT / 70)^e_wt_q
-    vp <- exp(lvp) * (WT / 70)^e_wt_vp
+    q <- exp(lq) * (WT / 70)^cov_wt_q
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vp
 
     k12 <- q / vc
     k21 <- q / vp

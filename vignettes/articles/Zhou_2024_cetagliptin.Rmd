@@ -80,7 +80,7 @@ applied once in `model()` via `f(depot) <- 1000`.
 | `lq` | 9.671 L/h | Supplementary Table 1, `tvCl2` (RSE 2.050%) |
 | `lkm` | 171.5 ng/mL | Supplementary Table 1, `tvKm` (RSE 6.694%) |
 | `lvmax` | 9373 ug/h | Supplementary Table 1, `tvVmax` (RSE 5.044%) |
-| `e_tbili_vp` | 0.3723 | Supplementary Table 1, `dV2dTBIL` (RSE 3.066%) |
+| `cov_tbili_vp` | 0.3723 | Supplementary Table 1, `dV2dTBIL` (RSE 3.066%) |
 | `lemax` | 91.78 % | Supplementary Table 1, `tvEmax` (RSE 0.6484%) |
 | `lec50` | 5.120 ng/mL | Supplementary Table 1, `tvEC50` (RSE 3.850%) |
 | `hill` | 1.008 | Supplementary Table 1, `tvGam` (RSE 4.296%) |

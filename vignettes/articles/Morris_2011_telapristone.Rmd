@@ -61,7 +61,7 @@ collects every value used in the packaged model.
 | `lvp`                           | log(120 L)                    | Table II row "V4/F (L)" (RSE 12.4 %)                                |
 | `lq`                            | log(21.9 L/h)                 | Table II row "Q/F (L/h)" (RSE 14.4 %)                               |
 | `lka`                           | log(1.26 1/h)                 | Table II row "Ka (h^-1)" (RSE 7.21 %)                               |
-| `e_renalimp_mod_ka`             | -0.744                        | Table II row "Moderate renal impairment on Ka" (RSE 11.6 %)         |
+| `cov_renalimp_mod_ka`             | -0.744                        | Table II row "Moderate renal impairment on Ka" (RSE 11.6 %)         |
 | `lvc_cdb4453`                   | log(1 L) (FIXED)              | Table II row "V3/F (L)" = 1; Methods "V3/F was fixed to 1 L"        |
 | `lcl_cdb4453`                   | log(2.43 L/h)                 | Table II row "CLM/F (L/h)" (RSE 15.1 %)                             |
 | `lfmetest`                      | log(0.201 1/L)                | Table II row "Fmet est (L^-1)" (RSE 16.8 %)                         |

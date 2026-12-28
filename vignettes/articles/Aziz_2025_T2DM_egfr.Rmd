@@ -58,15 +58,15 @@ str(mod_ui$population)
 | Element | Value in the model | Source |
 |---|---|---|
 | Structural equation | `egfr = rbase * (1 + slope_dp * t) * cov_factor` | Table 5 rows 2-11: S(t) = S0 * (1 + alpha t) x (1 + theta1 metformin + ...) |
-| Covariate factor | `1 + e_conmed_metformin_rbase * CONMED_METFORMIN + e_fpg_rbase * (FPG - 7.4) + e_conmed_arb_rbase * CONMED_ARB + e_conmed_statin_rbase * CONMED_STATIN + e_dis_cvd_rbase * DIS_CVD` | Table 5 row 6 (final forward-addition model); rows 7-11 confirm the set |
+| Covariate factor | `1 + cov_conmed_metformin_rbase * CONMED_METFORMIN + cov_fpg_rbase * (FPG - 7.4) + cov_conmed_arb_rbase * CONMED_ARB + cov_conmed_statin_rbase * CONMED_STATIN + cov_dis_cvd_rbase * DIS_CVD` | Table 5 row 6 (final forward-addition model); rows 7-11 confirm the set |
 | Time | `t` in years since the T2DM diagnosis | Table 5 footnote ('t, time since diagnosis'); Figure 1 x-axis |
 | `lrbase` | log(84.6) mL/min/1.73 m^2 | Table 6, Baseline eGFR 84.6 (RSE 2%) |
 | `slope_dp` | -0.0041 1/year | Table 6, Rate of DP -0.0041 (RSE 20%) |
-| `e_conmed_metformin_rbase` | 0.029 | Table 6, Metformin (RSE 28%) |
-| `e_fpg_rbase` | -0.0038 per mmol/L | Table 6, FBS (RSE 34%) |
-| `e_conmed_arb_rbase` | 0.0361 | Table 6, ARBs (RSE 32%) |
-| `e_conmed_statin_rbase` | 0.0314 | Table 6, Statin (RSE 33%) |
-| `e_dis_cvd_rbase` | -0.0925 | Table 6, CVD (RSE 25%) |
+| `cov_conmed_metformin_rbase` | 0.029 | Table 6, Metformin (RSE 28%) |
+| `cov_fpg_rbase` | -0.0038 per mmol/L | Table 6, FBS (RSE 34%) |
+| `cov_conmed_arb_rbase` | 0.0361 | Table 6, ARBs (RSE 32%) |
+| `cov_conmed_statin_rbase` | 0.0314 | Table 6, Statin (RSE 33%) |
+| `cov_dis_cvd_rbase` | -0.0925 | Table 6, CVD (RSE 25%) |
 | `etalrbase` | log(1 + 0.187^2) | Table 6, BSV base 18.7% (RSE 9%); exponential BSV, Data S1 Equation 2 |
 | `etaslope_dp` | log(1 + 1.578^2) | Table 6, BSV alpha 157.8% (RSE 16%) |
 | `addSd` | 6.29 mL/min/1.73 m^2 | Table 6 residual error 6.29 (RSE 3%); additive per Tables 2-3 (see Assumptions) |

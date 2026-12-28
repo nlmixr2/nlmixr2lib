@@ -357,24 +357,24 @@ Li_2018_guanfacine <- function() {
     # potency classification - ketoconazole is the strongest inhibitor
     # and rifampicin the strongest inducer - which is itself a
     # consistency check on the back-solving.
-    e_conmed_ketoconazole_cyp3a4 <- fixed(-2.2315747467)
+    cov_conmed_ketoconazole_cyp3a4 <- fixed(-2.2315747467)
     label("log relative CYP3A4 activity with ketoconazole 400 mg once daily (unitless)")
 
-    e_conmed_rifampicin_cyp3a4 <- fixed(1.0043012336)
+    cov_conmed_rifampicin_cyp3a4 <- fixed(1.0043012336)
     label("log relative CYP3A4 activity with rifampicin 600 mg once daily (unitless)")
 
-    e_conmed_fluconazole_cyp3a4 <- fixed(-1.1875914226)
+    cov_conmed_fluconazole_cyp3a4 <- fixed(-1.1875914226)
     label("log relative CYP3A4 activity with fluconazole 200 mg once daily (unitless)")
 
-    e_conmed_erythromycin_cyp3a4 <- fixed(-1.6997279711)
+    cov_conmed_erythromycin_cyp3a4 <- fixed(-1.6997279711)
     label("log relative CYP3A4 activity with erythromycin 500 mg three times daily (unitless)")
 
-    e_conmed_efv_cyp3a4 <- fixed(0.5751309406)
+    cov_conmed_efv_cyp3a4 <- fixed(0.5751309406)
     label("log relative CYP3A4 activity with efavirenz 400 mg once daily (unitless)")
 
-    e_dose_efavirenz_mg_cyp3a4 <- fixed(0.4750705574)
+    cov_dose_efavirenz_mg_cyp3a4 <- fixed(0.4750705574)
     label("Additional log relative CYP3A4 activity when the efavirenz dose is 600 mg once daily (unitless)")
-    # Increment on top of e_conmed_efv_cyp3a4, so the 600 mg activity is
+    # Increment on top of cov_conmed_efv_cyp3a4, so the 600 mg activity is
     # exp(0.5751309 + 0.4750706) = 2.8582, back-solved from the
     # published AUC ratio of 0.33.
 
@@ -406,12 +406,12 @@ Li_2018_guanfacine <- function() {
     efv_hi <- CONMED_EFV * (DOSE_EFAVIRENZ_MG >= 500)
 
     a3a4 <- exp(
-      e_conmed_ketoconazole_cyp3a4 * CONMED_KETOCONAZOLE +
-        e_conmed_rifampicin_cyp3a4 * CONMED_RIFAMPICIN +
-        e_conmed_fluconazole_cyp3a4 * CONMED_FLUCONAZOLE +
-        e_conmed_erythromycin_cyp3a4 * CONMED_ERYTHROMYCIN +
-        e_conmed_efv_cyp3a4 * CONMED_EFV +
-        e_dose_efavirenz_mg_cyp3a4 * efv_hi
+      cov_conmed_ketoconazole_cyp3a4 * CONMED_KETOCONAZOLE +
+        cov_conmed_rifampicin_cyp3a4 * CONMED_RIFAMPICIN +
+        cov_conmed_fluconazole_cyp3a4 * CONMED_FLUCONAZOLE +
+        cov_conmed_erythromycin_cyp3a4 * CONMED_ERYTHROMYCIN +
+        cov_conmed_efv_cyp3a4 * CONMED_EFV +
+        cov_dose_efavirenz_mg_cyp3a4 * efv_hi
     )
 
     # Well-stirred scaling of each extraction ratio. Multiplying an

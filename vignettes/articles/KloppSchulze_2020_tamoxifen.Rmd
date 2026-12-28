@@ -63,16 +63,16 @@ table collects them.
 | `lcl_met` (CL23/F) | log(0.493) L/h | Table 2, CL23/F (Ref.) |
 | `lcl_endox` (CL30/F) | fixed(log(5.1)) L/h | Table 2, fixed from Ahmad 2010b |
 | `lvc_endox` (V ENDX/F) | fixed(log(400)) L | Table 2, fixed from Ahmad 2010b |
-| `e_age_cl_nonmet` | -0.886 | Table 2, CL20/F_Age (power model, Supplement Eq. 4, reference 65 years); sign from Results |
-| `e_conmed_rifampicin_cl_nonmet` | 6.51 | Table 2, CL20/F_Rifampicin (fractional change, Supplement Eq. 1) |
-| `e_conmed_rifampicin_vc` | 0.581 | Table 2, V TAM/F_Rifampicin |
-| `e_conmed_rifampicin_cl_met` | 1.18 | Table 2, CL23_Rifampicin |
-| `e_conmed_cyp2d6_inh_cl_met` | -0.654 | Table 2, CL23_SSRI; sign from Results |
-| `e_cyp2d6_as0_cl_met` | -0.722 | Table 2, CL23/F_AS: 0 (Supplement Eq. 8); sign from Results |
-| `e_cyp2d6_as05_cl_met` | -0.510 | Table 2, CL23/F_AS: 0.5 |
-| `e_cyp2d6_as1_cl_met` | -0.323 | Table 2, CL23/F_AS: 1 |
-| `e_cyp2d6_as15_cl_met` | -0.211 | Table 2, CL23/F_AS: 1.5 |
-| `e_cyp2d6_as25_cl_met` | 0.533 | Table 2, CL23/F_AS: 2.5-3 |
+| `cov_age_cl_nonmet` | -0.886 | Table 2, CL20/F_Age (power model, Supplement Eq. 4, reference 65 years); sign from Results |
+| `cov_conmed_rifampicin_cl_nonmet` | 6.51 | Table 2, CL20/F_Rifampicin (fractional change, Supplement Eq. 1) |
+| `cov_conmed_rifampicin_vc` | 0.581 | Table 2, V TAM/F_Rifampicin |
+| `cov_conmed_rifampicin_cl_met` | 1.18 | Table 2, CL23_Rifampicin |
+| `cov_conmed_cyp2d6_inh_cl_met` | -0.654 | Table 2, CL23_SSRI; sign from Results |
+| `cov_cyp2d6_as0_cl_met` | -0.722 | Table 2, CL23/F_AS: 0 (Supplement Eq. 8); sign from Results |
+| `cov_cyp2d6_as05_cl_met` | -0.510 | Table 2, CL23/F_AS: 0.5 |
+| `cov_cyp2d6_as1_cl_met` | -0.323 | Table 2, CL23/F_AS: 1 |
+| `cov_cyp2d6_as15_cl_met` | -0.211 | Table 2, CL23/F_AS: 1.5 |
+| `cov_cyp2d6_as25_cl_met` | 0.533 | Table 2, CL23/F_AS: 2.5-3 |
 | `etalcl_nonmet` | 0.148 | Table 2, IIV CL20/F (39.9% CV) |
 | `etalcl_met` | 0.201 | Table 2, IIV CL23/F (47.2% CV) |
 | `etaiov_lcl_nonmet` | 0.0222 \| OCC | Table 2, IOV CL20/F (15.0% CV); Eq. 2 |

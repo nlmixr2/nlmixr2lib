@@ -144,7 +144,7 @@ deWitte_2018_morphine_rat_ieecf1 <- function() {
     lkdeg <- log(0.124); label("First-order loss rate constant of the EEG amplitude, kdeg (1/min)") # Table 7: kdeg = 0.124 /min (CV 34%)
     le0 <- log(49.1); label("Baseline EEG delta amplitude at t = 0, E0 (uV)") # Table 7: E0 = 49.1 uV (CV 6%)
     lemax <- log(25.4); label("Maximal steady-state increase in EEG amplitude, (ksyn,max - ksyn,0) / kdeg (uV)") # Table 7: Emax = 25.4 uV (CV 36%), footnote a
-    e_conmed_elacridar_emax <- log(43.3 / 25.4); label("Log-ratio of Emax with GF120918 to Emax without (unitless)") # Table 7: Emax-Pgp = 43.3 uV (CV 42%)
+    cov_conmed_elacridar_emax <- log(43.3 / 25.4); label("Log-ratio of Emax with GF120918 to Emax without (unitless)") # Table 7: Emax-Pgp = 43.3 uV (CV 42%)
     lec50 <- log(182); label("Brain-ECF concentration giving half-maximal stimulation, EC50 (nM)") # Table 7: EC50 = 182 nM (CV 25%)
     lhill <- log(2.07); label("Hill coefficient, NH (unitless)") # Table 7: NH = 2.07 (CV 43%)
     slope_time <- -0.0377; label("Linear change of the EEG amplitude per minute of experiment time, slope (uV/min)") # Table 7: slope = -0.0377 uV/min (CV 19%)
@@ -212,7 +212,7 @@ deWitte_2018_morphine_rat_ieecf1 <- function() {
 
     # ---- EEG amplitude, sigmoidal Emax (Figure 4d) ----
     e0 <- exp(le0 + etale0)
-    emax <- exp(lemax + e_conmed_elacridar_emax * CONMED_ELACRIDAR)
+    emax <- exp(lemax + cov_conmed_elacridar_emax * CONMED_ELACRIDAR)
     ec50 <- exp(lec50)
     hill <- exp(lhill)
     cdrv <- max(brain_ecf, 0)

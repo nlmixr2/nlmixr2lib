@@ -82,18 +82,18 @@ healthy-volunteer column and "Int" the integrated-model column.
 | `lvc` (V2/F, L) | 235 | 235 (held constant) | Table 2 V2/F |
 | `lq` (Q/F, L/h) | 35.5 (held constant) | 35.5 (held constant) | Table 2 Q/F |
 | `lvp` (V3/F, L) | 345 (held constant) | 345 (held constant) | Table 2 V3/F |
-| `e_age_cl` | 0.506 | 0.506 (held constant) | Table 2 "Impact of AGE on CL/F" |
-| `e_hdlc_cl` | 0.694 | 0.694 (held constant) | Table 2 "Impact of HDL on CL/F" |
+| `cov_age_cl` | 0.506 | 0.506 (held constant) | Table 2 "Impact of AGE on CL/F" |
+| `cov_hdlc_cl` | 0.694 | 0.694 (held constant) | Table 2 "Impact of HDL on CL/F" |
 | `lrbase_aPTT` (E0, s) | 30.4 | 32 | Table 2 APTT E0 |
 | `lslope_aPTT` (K1, s per ng/mL) | 0.0911 | 0.0643 | Table 2 K1 |
-| `e_age_rbase_aPTT` | -- | 0.0381 | Table 2 "Impact of AGE on E0" |
-| `e_crcl_rbase_aPTT` | -- | 0.252 | Table 2 "Impact of CRCL on E0" |
+| `cov_age_rbase_aPTT` | -- | 0.0381 | Table 2 "Impact of AGE on E0" |
+| `cov_crcl_rbase_aPTT` | -- | 0.252 | Table 2 "Impact of CRCL on E0" |
 | `lrbase_PT` (E1, s) | 11.7 | 11.8 | Table 2 PT E1 |
 | `lslope_PT` (K2, s per ng/mL) | 0.00836 | 0.006 | Table 2 K2 |
-| `e_crcl_slope_PT` | -- | 2.02 | Table 2 "Impact of CRCL on K2" |
+| `cov_crcl_slope_PT` | -- | 2.02 | Table 2 "Impact of CRCL on K2" |
 | `lrbase_antiFIIa` (E2, ng/mL) | 14.9 | 20.5 | Table 2 Anti-IIa E2 |
 | `lslope_antiFIIa` (K3) | 0.628 | 0.562 | Table 2 K3 |
-| `e_crcl_slope_antiFIIa` | -- | 1.35 | Table 2 "Impact of CRCL on K3" |
+| `cov_crcl_slope_antiFIIa` | -- | 1.35 | Table 2 "Impact of CRCL on K3" |
 | `etalcl` (omega^2) | 0.142 | 0.142 (carried forward, held constant) | Table 2 CL/F IIV |
 | `etalvc` (omega^2) | 1.14 | 1.14 (held constant) | Table 2 V2/F IIV |
 | `etalrbase_aPTT` (omega^2) | 0.0144 | 0.0258 | Table 2 APTT E0 IIV |
@@ -149,7 +149,7 @@ cl_forms <- c(
   "0.506^(AGE / 22) x 0.694 (Equation 3 as printed)" = 166 * 0.506^(75 / 22) * 0.694
 )
 disc <- lapply(names(cl_forms), function(nm) {
-  m <- rxode2::ini(mod, lcl = log(cl_forms[[nm]]), e_age_cl = 0, e_hdlc_cl = 0)
+  m <- rxode2::ini(mod, lcl = log(cl_forms[[nm]]), cov_age_cl = 0, cov_hdlc_cl = 0)
   s <- as.data.frame(rxode2::rxSolve(m, ev_disc, omega = NA, sigma = NA,
                                      useLinCmt = FALSE))
   data.frame(form = nm, `CL/F (L/h)` = round(cl_forms[[nm]], 1),

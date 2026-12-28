@@ -105,11 +105,11 @@ its source location. They are collected here for review.
 | Parameter | Value | Source location |
 |---|---|---|
 | `lt_median` (beta_0) | 3.02 | Table 1, RSE 5%, 95% CI 2.72-3.31 |
-| `e_tumsld_tmed` (beta_1) | -0.00231 /mm | Table 1, RSE 19%, 95% CI -0.00316 to -0.00146 |
-| `e_rcfb6sld_tmed` (beta_2) | -0.801 | Table 1, RSE 17%, 95% CI -1.060 to -0.541 |
-| `e_whops_tmed` (beta_3) | -0.352 | Table 1, RSE 17%, 95% CI -0.468 to -0.236 |
-| `e_metge2_tmed` (beta_4) | -0.200 | Table 1, RSE 36%; footnote c gives the 1/2 coding |
-| `e_studyno16853_tmed` (beta_5) | 0.131 | Table 1, RSE 44%; footnote c gives the 1/2 coding |
+| `cov_tumsld_tmed` (beta_1) | -0.00231 /mm | Table 1, RSE 19%, 95% CI -0.00316 to -0.00146 |
+| `cov_rcfb6sld_tmed` (beta_2) | -0.801 | Table 1, RSE 17%, 95% CI -1.060 to -0.541 |
+| `cov_whops_tmed` (beta_3) | -0.352 | Table 1, RSE 17%, 95% CI -0.468 to -0.236 |
+| `cov_metge2_tmed` (beta_4) | -0.200 | Table 1, RSE 36%; footnote c gives the 1/2 coding |
+| `cov_studyno16853_tmed` (beta_5) | 0.131 | Table 1, RSE 44%; footnote c gives the 1/2 coding |
 | `sd_log_time` (sigma) | 0.773 | Table 1, "Random variability" |
 | log-normal AFT form | n/a | Suppl. Information survival-model equation |
 
@@ -118,10 +118,10 @@ its source location. They are collected here for review.
 | Parameter | Value | Source location |
 |---|---|---|
 | `lt_median` (beta_0) | 1.38 | Table 2, RSE 7%, 95% CI 1.20-1.56 |
-| `e_tumsld_tmed` (beta_1) | -0.00165 /mm | Table 2, RSE 26%, 95% CI -0.00248 to -0.00082 |
-| `e_rcfb6sld_tmed` (beta_2) | -1.18 | Table 2, RSE 11%, 95% CI -1.43 to -0.92 |
-| `e_whops_tmed` (beta_3) | -0.195 | Table 2, RSE 29%; printed CI has a typesetting error, see Errata |
-| `e_studyno16853_tmed` (beta_4) | 0.216 | Table 2, RSE 26%, 95% CI 0.107-0.325; footnote c gives the 1/2 coding |
+| `cov_tumsld_tmed` (beta_1) | -0.00165 /mm | Table 2, RSE 26%, 95% CI -0.00248 to -0.00082 |
+| `cov_rcfb6sld_tmed` (beta_2) | -1.18 | Table 2, RSE 11%, 95% CI -1.43 to -0.92 |
+| `cov_whops_tmed` (beta_3) | -0.195 | Table 2, RSE 29%; printed CI has a typesetting error, see Errata |
+| `cov_studyno16853_tmed` (beta_4) | 0.216 | Table 2, RSE 26%, 95% CI 0.107-0.325; footnote c gives the 1/2 coding |
 | `sd_log_time` (sigma) | 0.799 | Table 2, "Random variability" |
 
 # Check 1: the survival models reproduce the paper's own worked examples
@@ -146,8 +146,8 @@ pfs_par <- rxode2::rxode2(pfs_fun)$theta
 ratio_chk <- tibble::tibble(
   model     = c("Overall survival", "Progression-free survival"),
   published = c(19.3 / 11.8, 7.7 / 3.8),
-  model_ratio = c(exp(-os_par[["e_rcfb6sld_tmed"]] * 0.6),
-                  exp(-pfs_par[["e_rcfb6sld_tmed"]] * 0.6))
+  model_ratio = c(exp(-os_par[["cov_rcfb6sld_tmed"]] * 0.6),
+                  exp(-pfs_par[["cov_rcfb6sld_tmed"]] * 0.6))
 ) |>
   mutate(pct_diff = 100 * (model_ratio - published) / published)
 

@@ -152,10 +152,10 @@ Ouerdani_2025_ibrutinib <- function() {
     ld1 <- fixed(log(3.29)); label("Duration of zero-order input into the depot D, fed (h)") # Table 1 'D (h)' = 3.29 ('duration of zero-order input on fed conditions')
     lfdepot <- fixed(log(1)); label("Relative bioavailability F1, moderate fast or fed (unitless)") # Table 1 'F1 for fed patients' = 1 FIX
 
-    e_fasted_d1 <- fixed(1.10 / 3.29); label("Ratio of the not-fed to the fed zero-order input duration (unitless)") # Methods 'High-fat meal increased the duration of the zero-order absorption phase from 1.10 to 3.29 h'
-    e_fasted_strict_fdepot <- fixed(0.67); label("Multiplicative effect of an overnight fast on F1 (unitless)") # Methods F1 'estimated to be approximately 67% when the compound was given after an overnight fast'
-    e_conmed_antacid_d1 <- fixed(1.61); label("Multiplicative effect of antacids on D (unitless)") # Table 1 'Antiacids on D (factor)' = 1.61
-    e_wt_vc <- fixed(0.641); label("Power exponent of body weight on V2/F and V3/F (unitless)") # Table 1 'WT_V' = 0.641, '(WT/median body weight)power', median 80.4 kg
+    cov_fasted_d1 <- fixed(1.10 / 3.29); label("Ratio of the not-fed to the fed zero-order input duration (unitless)") # Methods 'High-fat meal increased the duration of the zero-order absorption phase from 1.10 to 3.29 h'
+    cov_fasted_strict_fdepot <- fixed(0.67); label("Multiplicative effect of an overnight fast on F1 (unitless)") # Methods F1 'estimated to be approximately 67% when the compound was given after an overnight fast'
+    cov_conmed_antacid_d1 <- fixed(1.61); label("Multiplicative effect of antacids on D (unitless)") # Table 1 'Antiacids on D (factor)' = 1.61
+    cov_wt_vc <- fixed(0.641); label("Power exponent of body weight on V2/F and V3/F (unitless)") # Table 1 'WT_V' = 0.641, '(WT/median body weight)power', median 80.4 kg
 
     # Between-subject variability, exponential model ('IIV on all the PK
     # parameters, except on ka'); omega^2 = log(1 + CV^2).
@@ -189,13 +189,13 @@ Ouerdani_2025_ibrutinib <- function() {
   model({
     # Individual PK parameters (exponential IIV; WT centred on 80.4 kg)
     cl <- exp(lcl + etalcl)
-    vc <- exp(lvc + etalvc) * (WT / 80.4)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 80.4)^cov_wt_vc
     q <- exp(lq + etalq)
-    vp <- exp(lvp + etalvp) * (WT / 80.4)^e_wt_vc
+    vp <- exp(lvp + etalvp) * (WT / 80.4)^cov_wt_vc
     ka <- exp(lka)
     tlag <- exp(ltlag + etaltlag)
-    d1 <- exp(ld1 + etald1) * e_fasted_d1^(1 - FED) * e_conmed_antacid_d1^CONMED_ANTACID
-    fdepot <- exp(lfdepot + etalfdepot) * e_fasted_strict_fdepot^FASTED_STRICT
+    d1 <- exp(ld1 + etald1) * cov_fasted_d1^(1 - FED) * cov_conmed_antacid_d1^CONMED_ANTACID
+    fdepot <- exp(lfdepot + etalfdepot) * cov_fasted_strict_fdepot^FASTED_STRICT
 
     kel <- cl / vc
     k12 <- q / vc

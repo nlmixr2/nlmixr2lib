@@ -66,10 +66,10 @@ Feng_2014_ipilimumab <- function() {
 
     # Allometric power exponents on baseline body weight (Feng 2014 Table 2
     # and Results "PPK model development" final-model equations).
-    e_wt_cl  <- 0.642;  label("Power exponent of WT on CL (unitless)") # Feng 2014 Table 2: CL_BW  = 0.642
-    e_wt_vc  <- 0.708;  label("Power exponent of WT on Vc (unitless)") # Feng 2014 Table 2: V_cBW  = 0.708
+    cov_wt_cl  <- 0.642;  label("Power exponent of WT on CL (unitless)") # Feng 2014 Table 2: CL_BW  = 0.642
+    cov_wt_vc  <- 0.708;  label("Power exponent of WT on Vc (unitless)") # Feng 2014 Table 2: V_cBW  = 0.708
 
-    # Power exponent on the ratio of logs: (log(LDH)/log(206))^e_logldh_cl.
+    # Power exponent on the ratio of logs: (log(LDH)/log(206))^cov_logldh_cl.
     # Feng 2014 Results state the LDH value was log-transformed because of
     # its right-skewed distribution; the same modelling group's later
     # ipilimumab popPK (Sanghavi 2020 doi:10.1002/psp4.12477) writes the
@@ -77,7 +77,7 @@ Feng_2014_ipilimumab <- function() {
     # literal "power of log ratio" form is consistent with the paper's
     # narrative that the LDH-driven AUCss change is small (Figure 5A) and
     # not clinically meaningful.
-    e_logldh_cl <- 1.13; label("Power exponent on log(LDH)/log(206) for CL (unitless)") # Feng 2014 Table 2: CL_LDH = 1.13
+    cov_logldh_cl <- 1.13; label("Power exponent on log(LDH)/log(206) for CL (unitless)") # Feng 2014 Table 2: CL_LDH = 1.13
 
     # IIV: log-normal on CL and Vc with a single CL:Vc covariance.
     # Variance / covariance entered in lower-triangular row-major order:
@@ -101,11 +101,11 @@ Feng_2014_ipilimumab <- function() {
     #   CL_i = CL_REF * (BW/80)^CL_BW * (log(LDH)/log(206))^CL_LDH * exp(eta_CL)
     #   Vc_i = Vc_REF * (BW/80)^Vc_BW * exp(eta_Vc)
     cl <- exp(lcl + etalcl) *
-      (WT / 80)^e_wt_cl *
-      (log(LDH) / log(206))^e_logldh_cl
+      (WT / 80)^cov_wt_cl *
+      (log(LDH) / log(206))^cov_logldh_cl
 
     vc <- exp(lvc + etalvc) *
-      (WT / 80)^e_wt_vc
+      (WT / 80)^cov_wt_vc
 
     # Q and Vp have no covariate effects and no IIV (Feng 2014 Results;
     # IIV in Q and Vp were fixed to zero because they could not be

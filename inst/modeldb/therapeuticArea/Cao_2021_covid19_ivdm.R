@@ -124,9 +124,9 @@ Cao_2021_covid19_ivdm <- function() {
     delta_time_max <- 175
     label("Maximal immune-induced fold increase in delta, Imax (unitless)") # Table 1 'Imax_pop' = 175 (printed unit day-1; SI Results '175-fold')
 
-    e_dis_covid19_mod_delta <- -0.294
+    cov_dis_covid19_mod_delta <- -0.294
     label("Log-scale effect of moderate COVID-19 on delta (unitless)") # Table 1 'delta_moderate beta' = -0.294; SI Results delta_moderate = delta_pop*exp(beta_moderate)
-    e_dis_covid19_sev_delta <- -0.942
+    cov_dis_covid19_sev_delta <- -0.942
     label("Log-scale effect of severe COVID-19 on delta (unitless)") # Table 1 'delta_severe beta' = -0.942; SI Results delta_severe = delta_pop*exp(beta_severe)
 
     imax_rho <- fixed(0)
@@ -147,8 +147,8 @@ Cao_2021_covid19_ivdm <- function() {
     beta <- exp(lbeta)
     # SI Results: delta_moderate = delta_pop*exp(beta_moderate),
     # delta_severe = delta_pop*exp(beta_severe); mild is the reference.
-    delta <- exp(ldelta + e_dis_covid19_mod_delta * DIS_COVID19_MOD +
-      e_dis_covid19_sev_delta * DIS_COVID19_SEV + etaldelta)
+    delta <- exp(ldelta + cov_dis_covid19_mod_delta * DIS_COVID19_MOD +
+      cov_dis_covid19_sev_delta * DIS_COVID19_SEV + etaldelta)
     rho <- exp(lrho + etalrho)
     kel_virus <- exp(lkel_virus + etalkel_virus)
     delta_t50 <- exp(ldelta_t50 + etaldelta_t50)

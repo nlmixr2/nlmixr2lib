@@ -119,8 +119,8 @@ Wattanakul_2024_primaquine <- function() {
     cfcap_cpq <- 1.06;             label("Capillary:venous conversion factor CF_CPQ for carboxyprimaquine (unitless)")     # Table 2 'CF CPQ 1.06 (1.25% RSE)'; $THETA 12
 
     # Allometric exponents, fixed a priori (not estimated).
-    e_wt_cl <- fixed(0.75);        label("Allometric exponent on CL/F_PQ and CL/F_CPQ (unitless)")   # Methods, 'Pharmacokinetics in breastfeeding women'; $PK '(WT/51)**0.75'
-    e_wt_vc <- fixed(1);           label("Allometric exponent on V/F_PQ and V/F_CPQ (unitless)")     # Methods, 'Pharmacokinetics in breastfeeding women'; $PK '(WT/51)'
+    cov_wt_cl <- fixed(0.75);        label("Allometric exponent on CL/F_PQ and CL/F_CPQ (unitless)")   # Methods, 'Pharmacokinetics in breastfeeding women'; $PK '(WT/51)**0.75'
+    cov_wt_vc <- fixed(1);           label("Allometric exponent on V/F_PQ and V/F_CPQ (unitless)")     # Methods, 'Pharmacokinetics in breastfeeding women'; $PK '(WT/51)'
 
     # Breastfeeding pattern. These four constants define the square-wave
     # gate on the plasma <-> breast-milk exchange and the milk-compartment
@@ -211,10 +211,10 @@ Wattanakul_2024_primaquine <- function() {
 
     # ---- 2. Individual parameters -------------------------------------
     fdepot  <- exp(lfdepot + etalfdepot + iov_fdepot)
-    cl      <- exp(lcl     + etalcl)     * (WT / 51)^e_wt_cl
-    vc      <- exp(lvc     + etalvc)     * (WT / 51)^e_wt_vc
-    cl_cpq  <- exp(lcl_cpq + etalcl_cpq) * (WT / 51)^e_wt_cl
-    vc_cpq  <- exp(lvc_cpq + etalvc_cpq) * (WT / 51)^e_wt_vc
+    cl      <- exp(lcl     + etalcl)     * (WT / 51)^cov_wt_cl
+    vc      <- exp(lvc     + etalvc)     * (WT / 51)^cov_wt_vc
+    cl_cpq  <- exp(lcl_cpq + etalcl_cpq) * (WT / 51)^cov_wt_cl
+    vc_cpq  <- exp(lvc_cpq + etalvc_cpq) * (WT / 51)^cov_wt_vc
     mtt     <- exp(lmtt    + etalmtt + iov_mtt)
     q_milk  <- exp(lq_milk + etalq_milk)
 

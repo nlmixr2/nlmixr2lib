@@ -228,9 +228,9 @@ Netterberg_2020_atezolizumab_os_aad <- function() {
     label("Rate constant for waning AUC effect on tumor shrinkage lambdaDrug (1/week)") # Supplement 8 $THETA(13) = 0.0601567 FIX; Table S2 = 0.0602 1/week (RSE 12%)
     lkshr_il18 <- fixed(log(0.00453838))
     label("Tumor shrinkage rate constant per unit IL-18 relative change at day 21 (1/week)") # Supplement 8 $THETA(14)/1e6 = 4538.38/1e6 FIX; Table S2 = 0.00454 (RSE 56%)
-    e_lmet_rgrowth <- fixed(6.71028)
+    cov_lmet_rgrowth <- fixed(6.71028)
     label("Fractional change in RGrowth with liver metastases at baseline, as 1 + theta (unitless)") # Supplement 8 $THETA(15) = 6.71028 FIX; Table S2 = 6.71 (RSE 44%)
-    e_met_ge3_rbase_tumor_size <- fixed(0.726411)
+    cov_met_ge3_rbase_tumor_size <- fixed(0.726411)
     label("Fractional change in SLD0 with more than two metastatic sites, as 1 + theta (unitless)") # Supplement 8 $THETA(16) = 0.726411 FIX; Table S2 = 0.726 (RSE 37%)
     kshr_drug_smoke_never <- fixed(0)
     label("AUC-related tumor shrinkage rate constant in never smokers (L/mg/day/week)") # Table S2 row 'theta KShr,Drug-Non-Smoking' = 0; Supplement 8 IF(SMK.EQ.1) KDRUG = 0
@@ -238,11 +238,11 @@ Netterberg_2020_atezolizumab_os_aad <- function() {
     # Overall survival model - AAD censoring strategy (Table 3; Supplement 8 $THETA(20..23))
     lhaz_base <- log(0.00968876)
     label("Exponential baseline hazard of death Scale_exp (1/week)") # Supplement 8 $THETA(20) = 0.00968876; Table 3 AAD Scale_exp = 9.69e-3 week^-1 (RSE 12%)
-    e_lymph_abs_haz <- -0.779978
+    cov_lymph_abs_haz <- -0.779978
     label("Log-hazard slope for baseline lymphocyte count centered at 1.2 x 10^9 cells/L (L/(10^9 cells))") # Supplement 8 $THETA(21) = -0.779978; Table 3 AAD beta_LYM = -0.780 (RSE 37%)
-    e_alp_haz <- 0.0058953
+    cov_alp_haz <- 0.0058953
     label("Log-hazard slope for baseline alkaline phosphatase centered at 82 U/L (L/U)") # Supplement 8 $THETA(22) = 0.0058953; Table 3 AAD beta_ALP = 5.90e-3 (RSE 22%)
-    e_tumor_size_rcfb_haz <- 1.44389
+    cov_tumor_size_rcfb_haz <- 1.44389
     label("Log-hazard slope for carried-forward relative change from baseline tumor size (unitless)") # Supplement 8 $THETA(23) = 1.44389; Table 3 AAD beta_RCFB-TS(t) (c-f.) = 1.44 (RSE 18%)
 
     # IIV variances directly from Supplement 8 $OMEGA (all FIX during OS estimation)
@@ -285,8 +285,8 @@ Netterberg_2020_atezolizumab_os_aad <- function() {
 
     # Individual tumor-model parameters (per week)
     rbase_tumor_size <- exp(lrbase_tumor_size + etalrbase_tumor_size) *
-      (1 + e_met_ge3_rbase_tumor_size * MET_GE3)
-    rgrowth <- exp(lrgrowth + etalrgrowth) * (1 + e_lmet_rgrowth * LMET)
+      (1 + cov_met_ge3_rbase_tumor_size * MET_GE3)
+    rgrowth <- exp(lrgrowth + etalrgrowth) * (1 + cov_lmet_rgrowth * LMET)
     kshr_drug <- (1 - SMOKE_NEVER) * exp(lkshr_drug + etalkshr_drug) +
       SMOKE_NEVER * kshr_drug_smoke_never
     lambda_drug <- exp(llambda_drug)
@@ -330,9 +330,9 @@ Netterberg_2020_atezolizumab_os_aad <- function() {
 
     # Overall survival hazard (Eq. 1, AAD exponential model; per day)
     hazard <- haz_base / 7 * exp(
-      e_lymph_abs_haz * (LYMPH_ABS - 1.2) +
-        e_alp_haz * (ALP - 82) +
-        e_tumor_size_rcfb_haz * tumor_size_rcfb_cf
+      cov_lymph_abs_haz * (LYMPH_ABS - 1.2) +
+        cov_alp_haz * (ALP - 82) +
+        cov_tumor_size_rcfb_haz * tumor_size_rcfb_cf
     )
     d/dt(cumhaz) <- hazard
     cumhaz(0) <- 0

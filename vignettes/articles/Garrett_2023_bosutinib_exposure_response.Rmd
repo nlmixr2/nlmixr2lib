@@ -86,16 +86,16 @@ str(readModelDb("Garrett_2023_bosutinib")()$population)
 | PK `lvc` | 1325.7 L | Garrett 2023 Results (1330 in Wu 2026 Supp. Table 2) |
 | PK `lq`, `lvp` | 37.0 L/h, 1940 L | Wu 2026 Supp. Table 2 (not printed in Garrett 2023) |
 | PK `lka`, `ltlag`, `lfdepot` | 0.358 1/h, 0.442 h, 0.331 | Garrett 2023 Results; Wu 2026 Supp. Table 2 |
-| PK `e_race_asian_cl`, `e_race_asian_vc` | -0.184, -0.202 | Wu 2026 Supp. Table 2; Garrett 2023 Results (-18.4%, -20.2%) |
-| PK `e_crcl_base_cl` | 0.198, reference 98.62 mL/min | Wu 2026 Supp. Table 2 and control stream; Garrett 2023 Results (98.6 mL/min) |
-| PK `e_age_vc` | 0.178, reference 51 years | Wu 2026 Supp. Table 2 and control stream; Garrett 2023 Results (median 51) |
-| PK `e_wt_vc` | 0.499, reference 72.5 kg | Wu 2026 Supp. Table 2; Garrett 2023 Results (median 72.5 kg) |
+| PK `cov_race_asian_cl`, `cov_race_asian_vc` | -0.184, -0.202 | Wu 2026 Supp. Table 2; Garrett 2023 Results (-18.4%, -20.2%) |
+| PK `cov_crcl_base_cl` | 0.198, reference 98.62 mL/min | Wu 2026 Supp. Table 2 and control stream; Garrett 2023 Results (98.6 mL/min) |
+| PK `cov_age_vc` | 0.178, reference 51 years | Wu 2026 Supp. Table 2 and control stream; Garrett 2023 Results (median 51) |
+| PK `cov_wt_vc` | 0.499, reference 72.5 kg | Wu 2026 Supp. Table 2; Garrett 2023 Results (median 72.5 kg) |
 | PK `etalcl`, `etalvc`, covariance | 0.434^2, 0.381^2, 0.145 | Garrett 2023 Results (43.4%, 38.1%); Wu 2026 Supp. Table 2 |
 | PK `etalq`, `etalvp`, covariance | 0.4, 0.4, 0.1 (fixed) | Wu 2026 Supp. Table 2 (63.2% FIX) |
 | PK `etalka` | 1.121^2 | Garrett 2023 Results (112.1%) |
 | PK `propSd_Cc_oral`, `propSd_Cc_iv` | 0.481, 0.399 | Wu 2026 Supp. Table 2; Garrett 2023 Results (see Assumptions) |
-| MMR `logit_ref`, `e_ctrough_logit` | -4.5, 1.3 | Table S2; MMR equation (Results) |
-| CCyR `logit_ref`, `e_cav_logit` | -10.5, 2.7 | Table S2; CCyR equation (Results) |
+| MMR `logit_ref`, `cov_ctrough_logit` | -4.5, 1.3 | Table S2; MMR equation (Results) |
+| CCyR `logit_ref`, `cov_cav_logit` | -10.5, 2.7 | Table S2; CCyR equation (Results) |
 | Diarrhea cutpoints, log(Cavg), time to event | 1.7, 5.6, 7.2; 1.3; -6.5 | Table S6 |
 | Nausea cutpoints, Ctrough, time to event | -5.2, 1.2, 4.7; 0.01; -10.2 | Table S6 |
 | Vomiting cutpoints, Cavg, time to event | -3.8, 0.7, 2.7; 0.009; -8.6 | Table S6 |
@@ -117,16 +117,16 @@ named covariate values. The packaged equations reproduce every one of them.
 pk_ini <- rxode2::rxode2(readModelDb("Garrett_2023_bosutinib"))$theta
 cov_check <- tibble::tribble(
   ~effect, ~published_pct, ~packaged_pct,
-  "V2, age 29 vs 51 years", -9.6, 100 * ((29 / 51)^pk_ini[["e_age_vc"]] - 1),
-  "V2, age 69 vs 51 years", 5.5, 100 * ((69 / 51)^pk_ini[["e_age_vc"]] - 1),
-  "V2, 55 vs 72.5 kg", -12.9, 100 * ((55 / 72.5)^pk_ini[["e_wt_vc"]] - 1),
-  "V2, 100 vs 72.5 kg", 17.4, 100 * ((100 / 72.5)^pk_ini[["e_wt_vc"]] - 1),
-  "CL, CrCL 75 vs 98.6 mL/min", -5.3, 100 * ((75 / 98.62)^pk_ini[["e_crcl_base_cl"]] - 1),
-  "CL, CrCL 45 vs 98.6 mL/min", -14.4, 100 * ((45 / 98.62)^pk_ini[["e_crcl_base_cl"]] - 1),
-  "CL, CrCL 22 vs 98.6 mL/min", -25.7, 100 * ((22 / 98.62)^pk_ini[["e_crcl_base_cl"]] - 1),
-  "CL, CrCL 15 vs 98.6 mL/min", -31.1, 100 * ((15 / 98.62)^pk_ini[["e_crcl_base_cl"]] - 1),
-  "CL, Asian vs non-Asian", -18.4, 100 * pk_ini[["e_race_asian_cl"]],
-  "V2, Asian vs non-Asian", -20.2, 100 * pk_ini[["e_race_asian_vc"]]
+  "V2, age 29 vs 51 years", -9.6, 100 * ((29 / 51)^pk_ini[["cov_age_vc"]] - 1),
+  "V2, age 69 vs 51 years", 5.5, 100 * ((69 / 51)^pk_ini[["cov_age_vc"]] - 1),
+  "V2, 55 vs 72.5 kg", -12.9, 100 * ((55 / 72.5)^pk_ini[["cov_wt_vc"]] - 1),
+  "V2, 100 vs 72.5 kg", 17.4, 100 * ((100 / 72.5)^pk_ini[["cov_wt_vc"]] - 1),
+  "CL, CrCL 75 vs 98.6 mL/min", -5.3, 100 * ((75 / 98.62)^pk_ini[["cov_crcl_base_cl"]] - 1),
+  "CL, CrCL 45 vs 98.6 mL/min", -14.4, 100 * ((45 / 98.62)^pk_ini[["cov_crcl_base_cl"]] - 1),
+  "CL, CrCL 22 vs 98.6 mL/min", -25.7, 100 * ((22 / 98.62)^pk_ini[["cov_crcl_base_cl"]] - 1),
+  "CL, CrCL 15 vs 98.6 mL/min", -31.1, 100 * ((15 / 98.62)^pk_ini[["cov_crcl_base_cl"]] - 1),
+  "CL, Asian vs non-Asian", -18.4, 100 * pk_ini[["cov_race_asian_cl"]],
+  "V2, Asian vs non-Asian", -20.2, 100 * pk_ini[["cov_race_asian_vc"]]
 )
 cov_check |>
   dplyr::mutate(packaged_pct = round(packaged_pct, 1)) |>

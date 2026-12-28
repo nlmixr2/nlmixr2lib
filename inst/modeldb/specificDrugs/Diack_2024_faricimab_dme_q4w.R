@@ -61,8 +61,8 @@ Diack_2024_faricimab_dme_q4w <- function() {
     # Supplementary Table S3, 'Q4W at W52' block (PDF screenshot verified for
     # minus signs dropped by text extraction).
     logit_ref <- -1.919; label("Logit intercept for Q4W dosing at Week 52 in DME (unitless)") # Table S3: Intercept = -1.919 (SE 0.6759, RSE 35.22%, 95% CI -3.244 to -0.5942, P = 0.005)
-    e_thalf_vitreous_logit <- -0.2795; label("Log-odds of Q4W dosing per 1 day increase in VH t1/2 (1/day)") # Table S3: VH t1/2 = -0.2795 (SE 0.07552, RSE 27.02%, 95% CI -0.4275 to -0.1315, P < 0.0005)
-    e_central_subfield_thickness_bl_logit <- 0.003753; label("Log-odds of Q4W dosing per 1 um increase in baseline CST (1/um)") # Table S3: CST = 0.003753 (SE 0.000946, RSE 25.2%, 95% CI 0.001899-0.005606, P < 0.0005)
+    cov_thalf_vitreous_logit <- -0.2795; label("Log-odds of Q4W dosing per 1 day increase in VH t1/2 (1/day)") # Table S3: VH t1/2 = -0.2795 (SE 0.07552, RSE 27.02%, 95% CI -0.4275 to -0.1315, P < 0.0005)
+    cov_central_subfield_thickness_bl_logit <- 0.003753; label("Log-odds of Q4W dosing per 1 um increase in baseline CST (1/um)") # Table S3: CST = 0.003753 (SE 0.000946, RSE 25.2%, 95% CI 0.001899-0.005606, P < 0.0005)
 
     # Bernoulli source likelihood (R glm); fixed placeholder additive SD.
     addSd_prob_q4w_w52 <- fixed(0.001); label("Placeholder additive residual SD on typical-value event probability; Bernoulli source likelihood; not published (fraction)") # not from source; see vignette Assumptions and deviations
@@ -70,8 +70,8 @@ Diack_2024_faricimab_dme_q4w <- function() {
 
   model({
     logit_q4w_w52 <- logit_ref +
-      e_thalf_vitreous_logit * THALF_VITREOUS +
-      e_central_subfield_thickness_bl_logit * CENTRAL_SUBFIELD_THICKNESS_BL
+      cov_thalf_vitreous_logit * THALF_VITREOUS +
+      cov_central_subfield_thickness_bl_logit * CENTRAL_SUBFIELD_THICKNESS_BL
     prob_q4w_w52 <- expit(logit_q4w_w52)
     prob_q4w_w52 ~ add(addSd_prob_q4w_w52)
   })

@@ -69,8 +69,8 @@ Karakitsios_2025_bedaquiline_human_pbpk <- function() {
       reference_category = NULL,
       notes = paste(
         "Allometric power on the plasma-layer clearances and volumes around a 70 kg reference:",
-        "`cl = cl_typ * (WT/70)^e_wt_cl` (estimated exponent 0.181) and",
-        "`vc = vc_typ * (WT/70)^e_wt_vc` (exponent fixed to 1.0). Inherited unchanged from",
+        "`cl = cl_typ * (WT/70)^cov_wt_cl` (estimated exponent 0.181) and",
+        "`vc = vc_typ * (WT/70)^cov_wt_vc` (exponent fixed to 1.0). Inherited unchanged from",
         "Svensson 2016 Table 3; see modellib('Svensson_2016_bedaquiline') for the full",
         "parent-plus-metabolite model and its time-varying weight trajectory. The LUNG layer",
         "does NOT scale with WT: the Table S3 human lung blood flow, sub-volumes and cell",
@@ -86,8 +86,8 @@ Karakitsios_2025_bedaquiline_human_pbpk <- function() {
       reference_category = NULL,
       notes = paste(
         "Power effect around the typical population steady-state value Ass = 4.04 g/dL:",
-        "`cl = cl_typ * (ALB/4.04)^e_alb_cl` with estimated exponent 1.64, and an additional",
-        "fixed-coefficient unbound-fraction adjustment `(4.04/ALB)^e_alb_vc` applied to the",
+        "`cl = cl_typ * (ALB/4.04)^cov_alb_cl` with estimated exponent 1.64, and an additional",
+        "fixed-coefficient unbound-fraction adjustment `(4.04/ALB)^cov_alb_vc` applied to the",
         "apparent volumes in the observation equation only. Inherited unchanged from",
         "Svensson 2016 Table 3.",
         sep = " "
@@ -101,7 +101,7 @@ Karakitsios_2025_bedaquiline_human_pbpk <- function() {
       reference_category = NULL,
       notes = paste(
         "Linear deviation around the cohort median of 32 years applied to clearance:",
-        "`cl = cl_typ * (1 + e_age_cl * (32 - AGE))` with estimated coefficient 0.00881 1/year.",
+        "`cl = cl_typ * (1 + cov_age_cl * (32 - AGE))` with estimated coefficient 0.00881 1/year.",
         "Inherited unchanged from Svensson 2016 Table 3.",
         sep = " "
       ),
@@ -113,7 +113,7 @@ Karakitsios_2025_bedaquiline_human_pbpk <- function() {
       type = "binary",
       reference_category = "0 (non-Black; the reference category includes White, Asian, Hispanic and Other in the Svensson 2016 cohort).",
       notes = paste(
-        "Multiplicative effect on clearance: `cl = cl_typ * (1 + e_race_black_cl * RACE_BLACK)`",
+        "Multiplicative effect on clearance: `cl = cl_typ * (1 + cov_race_black_cl * RACE_BLACK)`",
         "with estimated coefficient 0.84, i.e. about 84% higher clearance in Black patients.",
         "Inherited unchanged from Svensson 2016 Table 3.",
         sep = " "
@@ -176,12 +176,12 @@ Karakitsios_2025_bedaquiline_human_pbpk <- function() {
     lvp2      <- log(2690.91)                  ; label("Apparent second peripheral volume Vp2/F (L)")         # inherited from Svensson 2016 Table 3: VP2/F = 2690 L per 70 kg
     lfdepot   <- fixed(log(1))                 ; label("Bioavailability F; CL and V are apparent, F-relative values (fraction)")
 
-    e_wt_cl         <- 0.1809      ; label("Allometric body-weight exponent on clearances; 70 kg reference (unitless)")   # inherited from Svensson 2016 Table 3
-    e_wt_vc         <- fixed(1.0)  ; label("Allometric body-weight exponent on volumes; 70 kg reference (unitless)")      # inherited from Svensson 2016 Table 3, coefficient fixed to 1
-    e_alb_vc        <- fixed(1.0)  ; label("Albumin unbound-fraction exponent on apparent volumes; Ass 4.04 (unitless)")  # inherited from Svensson 2016 Table 3, fixed
-    e_alb_cl        <- 1.640       ; label("Albumin power exponent on clearance; Ass = 4.04 g/dL (unitless)")             # inherited from Svensson 2016 Table 3
-    e_race_black_cl <- 0.8387      ; label("Multiplicative Black-race effect on clearance (unitless)")                     # inherited from Svensson 2016 Table 3
-    e_age_cl        <- 0.008808    ; label("Linear age effect on clearance; around 32 years (1/year)")          # inherited from Svensson 2016 Table 3
+    cov_wt_cl         <- 0.1809      ; label("Allometric body-weight exponent on clearances; 70 kg reference (unitless)")   # inherited from Svensson 2016 Table 3
+    cov_wt_vc         <- fixed(1.0)  ; label("Allometric body-weight exponent on volumes; 70 kg reference (unitless)")      # inherited from Svensson 2016 Table 3, coefficient fixed to 1
+    cov_alb_vc        <- fixed(1.0)  ; label("Albumin unbound-fraction exponent on apparent volumes; Ass 4.04 (unitless)")  # inherited from Svensson 2016 Table 3, fixed
+    cov_alb_cl        <- 1.640       ; label("Albumin power exponent on clearance; Ass = 4.04 g/dL (unitless)")             # inherited from Svensson 2016 Table 3
+    cov_race_black_cl <- 0.8387      ; label("Multiplicative Black-race effect on clearance (unitless)")                     # inherited from Svensson 2016 Table 3
+    cov_age_cl        <- 0.008808    ; label("Linear age effect on clearance; around 32 years (1/year)")          # inherited from Svensson 2016 Table 3
 
     # =====================================================================
     # 2. Drug-related parameters, independent of species (Table S2).
@@ -260,12 +260,12 @@ Karakitsios_2025_bedaquiline_human_pbpk <- function() {
     # -------------------------------------------------------------------
     # 1. Covariate factors on the inherited plasma layer.
     # -------------------------------------------------------------------
-    blackcl <- 1 + e_race_black_cl * RACE_BLACK
-    agecl   <- 1 + e_age_cl * (32 - AGE)
-    allcl   <- (WT / 70)^e_wt_cl
-    allv    <- (WT / 70)^e_wt_vc
-    albcl   <- (ALB / 4.04)^e_alb_cl
-    albvfu  <- (4.04 / ALB)^e_alb_vc
+    blackcl <- 1 + cov_race_black_cl * RACE_BLACK
+    agecl   <- 1 + cov_age_cl * (32 - AGE)
+    allcl   <- (WT / 70)^cov_wt_cl
+    allv    <- (WT / 70)^cov_wt_vc
+    albcl   <- (ALB / 4.04)^cov_alb_cl
+    albvfu  <- (4.04 / ALB)^cov_alb_vc
 
     # -------------------------------------------------------------------
     # 2. Individual plasma parameters.

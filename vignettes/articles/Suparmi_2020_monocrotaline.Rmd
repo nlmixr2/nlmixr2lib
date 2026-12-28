@@ -67,7 +67,7 @@ below collects every parameter and structural equation in one place.
 |---|---|---|
 | `WT` (covariate, source `BW`) | 0.25 kg (reference) | Table 1; Supplement 1 `BW = 0.250 {Kg}` |
 | `qc_per_kg` | 15 L/h/kg^0.74 | Table 1 `QC`; Supplement 1 `QC = 15*BW^0.74` (Brown et al. 1997) |
-| `e_wt_qc` | 0.74 (unitless) | Table 1 `QC`; Supplement 1 `BW^0.74` |
+| `cov_wt_qc` | 0.74 (unitless) | Table 1 `QC`; Supplement 1 `BW^0.74` |
 | `fv_fat` | 0.07 (fraction) | Table 1 `VFc`; Supplement 1 `VFc = 0.07` |
 | `fv_liver` | 0.034 (fraction) | Table 1 `VLc`; Supplement 1 `VLc = 0.034` |
 | `fv_intestine` | 0.014 (fraction) | Table 1 `VSic`; Supplement 1 `VSic = 0.014` |

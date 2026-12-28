@@ -14,7 +14,7 @@ source_aliases:
     (`BASEC = TOTBASE - 32`); ''DisSev'' in Table 2; `YMRS_BL`, `BLYMRS`.'
   from: bullet
 example_models: Periclou_2020_cariprazine_ymrs.R
-notes: 'Reference: centred linear additive term `e_young_mania_rating_scale_bl_<param>
+notes: 'Reference: centred linear additive term `cov_young_mania_rating_scale_bl_<param>
   * (YOUNG_MANIA_RATING_SCALE_BL - 32)` in the founding model (32 points, the placebo-arm
   median). Member of the `_BL` per-subject-baseline instrument-readout family. Spelled
   out rather than `YMRS_BL` under the spelled-out preference for new covariate columns;

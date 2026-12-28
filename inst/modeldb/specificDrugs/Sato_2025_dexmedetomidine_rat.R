@@ -94,7 +94,7 @@ Sato_2025_dexmedetomidine_rat <- function() {
     # theta_i = theta_pop * dic * exp(eta) is read as theta_pop * dic^ECMO.
     # Table 3 also prints theta CL ECMO = 0.34 L/hr (RSE 201.8%), vs
     # 1.15 * 0.29 = 0.3335 L/h (1.9% rounding difference).
-    e_ecmo_status_cl <- 0.29; label("Multiplicative factor on CL for ECMO_STATUS = 1 (unitless)") # Table 3: ECMO = 0.29 (RSE 262.9%)
+    cov_ecmo_status_cl <- 0.29; label("Multiplicative factor on CL for ECMO_STATUS = 1 (unitless)") # Table 3: ECMO = 0.29 (RSE 262.9%)
 
     # IIV reported as CV%; omega^2 = log(CV^2 + 1) for the exponential model.
     etalcl ~ 0.035464 # Table 3: omega CL = 19.0 CV% (RSE 71.8%) -> log(0.19^2 + 1)
@@ -106,7 +106,7 @@ Sato_2025_dexmedetomidine_rat <- function() {
     propSd <- 0.129; label("Proportional residual error (fraction)") # Table 3: Proportional = 12.9% (RSE 74.1%)
   })
   model({
-    cl <- exp(lcl + etalcl) * e_ecmo_status_cl^ECMO_STATUS
+    cl <- exp(lcl + etalcl) * cov_ecmo_status_cl^ECMO_STATUS
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp)
     q <- exp(lq)

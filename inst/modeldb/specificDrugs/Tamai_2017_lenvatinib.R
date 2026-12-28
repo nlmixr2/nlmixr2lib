@@ -279,18 +279,18 @@ Tamai_2017_lenvatinib <- function() {
     # ----- Covariate effects -----
     # The two body-weight powers are ESTIMATED, not fixed at allometric
     # defaults, so they are written bare rather than inside fixed().
-    e_wt_cl <- 0.708; label("Power of (WT/75) on CL/F, Q1/F and Q2/F (unitless)") # Tamai 2017 Table 2 final theta_WGT1 = 0.708 (RSE 6.58%; bootstrap 0.711, 0.538-0.886)
-    e_wt_vc_vp <- 1.08; label("Power of (WT/75) on V1/F, V2/F and V3/F (unitless)") # Tamai 2017 Table 2 final theta_WGT2 = 1.08 (RSE 5.42%; bootstrap 1.08, 0.876-1.28)
+    cov_wt_cl <- 0.708; label("Power of (WT/75) on CL/F, Q1/F and Q2/F (unitless)") # Tamai 2017 Table 2 final theta_WGT1 = 0.708 (RSE 6.58%; bootstrap 0.711, 0.538-0.886)
+    cov_wt_vc_vp <- 1.08; label("Power of (WT/75) on V1/F, V2/F and V3/F (unitless)") # Tamai 2017 Table 2 final theta_WGT2 = 1.08 (RSE 5.42%; bootstrap 1.08, 0.876-1.28)
 
     # Categorical effects are entered in Tamai 2017 as index variables in
     # the power form theta^covariate (Methods, "Categorical covariates
     # were tested and incorporated in the model as index variables"). They
     # are stored here on the log scale so that exp(e * cov) reproduces the
     # source multiplier exactly when cov is 0 or 1.
-    e_cyp3a4_ind_cl <- log(1.30); label("Log-effect of concomitant CYP3A4 inducer on CL/F (unitless)") # Tamai 2017 Table 2 final theta_INDU = 1.30 (RSE 0.534%; bootstrap 1.30, 1.23-1.38); Results: CL/F increased by 30%
-    e_cyp3a4_inh_cl <- log(0.922); label("Log-effect of concomitant CYP3A inhibitor on CL/F (unitless)") # Tamai 2017 Table 2 final theta_INHIB = 0.922 (RSE 0.922%; bootstrap 0.921, 0.893-0.951); Results: CL/F decreased by 7.8%
-    e_dis_healthy_cl <- log(1.19); label("Log-effect of the healthy-participant cohort on CL/F versus cancer patients (unitless)") # Tamai 2017 Table 2 final theta_TM = 1.19 (RSE 3.26%; bootstrap 1.19, 1.11-1.27); Results: healthy subjects had 19% higher CL/F
-    e_alp_cl <- log(0.852); label("Log-effect of alkaline phosphatase above the ULN on CL/F (unitless)") # Tamai 2017 Table 2 final theta_ALP = 0.852 (RSE 1.24%; bootstrap 0.855, 0.807-0.910); Results: CL/F decreased by 14.8%
+    cov_cyp3a4_ind_cl <- log(1.30); label("Log-effect of concomitant CYP3A4 inducer on CL/F (unitless)") # Tamai 2017 Table 2 final theta_INDU = 1.30 (RSE 0.534%; bootstrap 1.30, 1.23-1.38); Results: CL/F increased by 30%
+    cov_cyp3a4_inh_cl <- log(0.922); label("Log-effect of concomitant CYP3A inhibitor on CL/F (unitless)") # Tamai 2017 Table 2 final theta_INHIB = 0.922 (RSE 0.922%; bootstrap 0.921, 0.893-0.951); Results: CL/F decreased by 7.8%
+    cov_dis_healthy_cl <- log(1.19); label("Log-effect of the healthy-participant cohort on CL/F versus cancer patients (unitless)") # Tamai 2017 Table 2 final theta_TM = 1.19 (RSE 3.26%; bootstrap 1.19, 1.11-1.27); Results: healthy subjects had 19% higher CL/F
+    cov_alp_cl <- log(0.852); label("Log-effect of alkaline phosphatase above the ULN on CL/F (unitless)") # Tamai 2017 Table 2 final theta_ALP = 0.852 (RSE 1.24%; bootstrap 0.855, 0.807-0.910); Results: CL/F decreased by 14.8%
 
     # ----- Interindividual variability -----
     # Tamai 2017 Table 2 footnote a defines the printed column exactly:
@@ -354,20 +354,20 @@ Tamai_2017_lenvatinib <- function() {
     #   CL/F = theta_CL * (WGT/75)^theta_WGT1 * theta_INDU^INDU
     #          * theta_INHIB^INHIB * theta_TM^TM * theta_ALP^ALP
     cl <- exp(lcl + etalcl) *
-      (WT / ref_wt)^e_wt_cl *
-      exp(e_cyp3a4_ind_cl * CONMED_CYP3A4_IND) *
-      exp(e_cyp3a4_inh_cl * CONMED_CYP3A4_INH) *
-      exp(e_dis_healthy_cl * DIS_HEALTHY) *
-      exp(e_alp_cl * alp_high)
+      (WT / ref_wt)^cov_wt_cl *
+      exp(cov_cyp3a4_ind_cl * CONMED_CYP3A4_IND) *
+      exp(cov_cyp3a4_inh_cl * CONMED_CYP3A4_INH) *
+      exp(cov_dis_healthy_cl * DIS_HEALTHY) *
+      exp(cov_alp_cl * alp_high)
 
     # Q1/F and Q2/F share theta_WGT1 with CL/F and carry no IIV.
-    q <- exp(lq) * (WT / ref_wt)^e_wt_cl
-    q2 <- exp(lq2) * (WT / ref_wt)^e_wt_cl
+    q <- exp(lq) * (WT / ref_wt)^cov_wt_cl
+    q2 <- exp(lq2) * (WT / ref_wt)^cov_wt_cl
 
     # All three volumes share the separately estimated theta_WGT2.
-    vc <- exp(lvc + etalvc) * (WT / ref_wt)^e_wt_vc_vp
-    vp <- exp(lvp + etalvp) * (WT / ref_wt)^e_wt_vc_vp
-    vp2 <- exp(lvp2 + etalvp2) * (WT / ref_wt)^e_wt_vc_vp
+    vc <- exp(lvc + etalvc) * (WT / ref_wt)^cov_wt_vc_vp
+    vp <- exp(lvp + etalvp) * (WT / ref_wt)^cov_wt_vc_vp
+    vp2 <- exp(lvp2 + etalvp2) * (WT / ref_wt)^cov_wt_vc_vp
 
     ka <- exp(lka + etalka)
     d1 <- exp(ld1 + etald1)

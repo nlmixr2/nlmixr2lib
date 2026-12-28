@@ -87,13 +87,13 @@ collected here for review.
 | `lq` (Q/F) | 25.2 L/h | Table 2, %RSE 7.7, 95% CI 21.4-29.0 |
 | `lka` (ka) | 3.67 1/h | Table 2, %RSE 12.2, 95% CI 2.79-4.55 |
 | `ld1` (D1) | 0.810 h | Table 2, %RSE 3.0, 95% CI 0.763-0.857 |
-| `e_phosbinder_cl` | -0.155 | Table 2 "Phosphate binder on CL/F, %" = -15.5% |
-| `e_male_cl` | +0.262 | Table 2 "Male sex on CL/F, %" = +26.2% |
-| `e_ppi_ka` | -0.620 | Table 2 "PPI on Ka, %" = -62.0% |
-| `e_male_ka` | -0.583 | Table 2 "Male sex on Ka, %" = -58.3% |
-| `e_h2ra_d1` | -0.334 | Table 2 "H2B antagonist on D1, %" = -33.4% |
-| `e_wt_vc` | 0.842 | Table 2; Appendix S1 `V2BWT = ((BWT/73.9)**THETA(12))` |
-| `e_wt_vp` | 1.13 | Table 2; Appendix S1 `V3BWT = ((BWT/73.9)**THETA(13))` |
+| `cov_phosbinder_cl` | -0.155 | Table 2 "Phosphate binder on CL/F, %" = -15.5% |
+| `cov_male_cl` | +0.262 | Table 2 "Male sex on CL/F, %" = +26.2% |
+| `cov_ppi_ka` | -0.620 | Table 2 "PPI on Ka, %" = -62.0% |
+| `cov_male_ka` | -0.583 | Table 2 "Male sex on Ka, %" = -58.3% |
+| `cov_h2ra_d1` | -0.334 | Table 2 "H2B antagonist on D1, %" = -33.4% |
+| `cov_wt_vc` | 0.842 | Table 2; Appendix S1 `V2BWT = ((BWT/73.9)**THETA(12))` |
+| `cov_wt_vp` | 1.13 | Table 2; Appendix S1 `V3BWT = ((BWT/73.9)**THETA(13))` |
 | Reference weight | 73.9 kg | Appendix S1 control stream; = Table 1 cohort median |
 | `etalcl`, `etalvc` block | 0.200704, 0.129, 0.190969 | Table 2 IIV 44.8 / 43.7 %CV; covariance 0.129 from Table 2 footnote a |
 | `etalka` | 1.69 | Table 2 IIV Ka 130 %CV |
@@ -109,7 +109,7 @@ collected here for review.
 |---|---|---|
 | `lemax` | 5.51 mg/dL | Table S2, approximate SE 0.368, 95% CL 4.79-6.23 |
 | `lec50` | 1665 h*nM | Table S2, approximate SE 357, 95% CL 963-2367 |
-| `e_phos_base` | -0.185 per mg/dL, carried as -0.5730 per mmol/L | Table S2, approximate SE 0.0812, 95% CL -0.345 to -0.0250; rescaled by 3.0975 mg/dL per mmol/L |
+| `cov_phos_base` | -0.185 per mg/dL, carried as -0.5730 per mmol/L | Table S2, approximate SE 0.0812, 95% CL -0.345 to -0.0250; rescaled by 3.0975 mg/dL per mmol/L |
 | `phosChange = Emax * AUC / (EC50 + AUC) + coef * PHOS` | n/a | Methods "Exposure-response evaluation"; additive form confirmed by the Results sentence quoted below |
 | Baseline phosphate is a covariate | n/a | Methods: "Serum phosphate at baseline was entered into the model as a covariate" |
 | Residual error | not reported | absent from Table S2 and main text; encoded `fixed(0)` |

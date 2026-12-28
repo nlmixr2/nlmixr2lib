@@ -42,7 +42,7 @@ Laffont_2024_nalmefene <- function() {
   ini({
     # Structural parameters -- Laffont 2024 Table 1 (IN nalmefene, reference WT = 74.7 kg)
     lcl     <- log(63.7);   label("Apparent clearance (L/h)")                                  # Table 1: CL/F = 63.7 L/h
-    e_wt_cl <- 0.572;       label("Allometric exponent of (WT/74.7) on CL/F (unitless)")             # Table 1: Exponent of (WT/74.7) for CL/F = 0.572
+    cov_wt_cl <- 0.572;       label("Allometric exponent of (WT/74.7) on CL/F (unitless)")             # Table 1: Exponent of (WT/74.7) for CL/F = 0.572
     lvc     <- log(15.2);   label("Apparent central volume of distribution (L)")               # Table 1: Vc/F = 15.2 L
     lq      <- log(81.3);   label("Apparent intercompartmental clearance (L/h)")                # Table 1: Q/F = 81.3 L/h
     lvp     <- log(522);    label("Apparent peripheral volume of distribution (L)")            # Table 1: Vp/F = 522 L
@@ -64,7 +64,7 @@ Laffont_2024_nalmefene <- function() {
 
   model({
     # Individual PK parameters -- IN nalmefene, rescue setting (no hypercapnic mask, so STDEFF = 0)
-    cl    <- exp(lcl + etalcl) * (WT / 74.7)^e_wt_cl
+    cl    <- exp(lcl + etalcl) * (WT / 74.7)^cov_wt_cl
     vc    <- exp(lvc + etalvc)
     q     <- exp(lq)
     vp    <- exp(lvp)

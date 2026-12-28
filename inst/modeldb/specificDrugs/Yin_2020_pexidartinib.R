@@ -132,21 +132,21 @@ Yin_2020_pexidartinib <- function() {
     # fixed exponents 0.75 on clearances and 1 on volumes, identical to the
     # standard size-scaling convention; reported in the table as the trailing
     # superscripts in the parameter equations).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/80) on CL/F; theory value (unitless)")  # Yin 2020 Table 2 row 1 trailing exponent
-    e_wt_vc <- fixed(1)   ; label("Allometric exponent of (WT/80) on Vc/F; theory value (unitless)")  # Yin 2020 Table 2 row 8 trailing exponent
-    e_wt_vp <- fixed(1)   ; label("Allometric exponent of (WT/80) on Vp/F; theory value (unitless)")  # Yin 2020 Table 2 row 9 trailing exponent
-    e_wt_q  <- fixed(0.75); label("Allometric exponent of (WT/80) on Q/F; theory value (unitless)")   # Yin 2020 Table 2 row 10 trailing exponent
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/80) on CL/F; theory value (unitless)")  # Yin 2020 Table 2 row 1 trailing exponent
+    cov_wt_vc <- fixed(1)   ; label("Allometric exponent of (WT/80) on Vc/F; theory value (unitless)")  # Yin 2020 Table 2 row 8 trailing exponent
+    cov_wt_vp <- fixed(1)   ; label("Allometric exponent of (WT/80) on Vp/F; theory value (unitless)")  # Yin 2020 Table 2 row 9 trailing exponent
+    cov_wt_q  <- fixed(0.75); label("Allometric exponent of (WT/80) on Q/F; theory value (unitless)")   # Yin 2020 Table 2 row 10 trailing exponent
 
     # Covariate effects on CL/F. The table reports raw power-exponent estimates
     # for the continuous-covariate piecewise effects (CRCL, AST, TBILI) and
     # already-exponentiated multiplicative estimates for the binary-covariate
     # effects (Asian, StHT/healthy, Female).
-    e_crcl_cl   <- -0.0941; label("Piecewise power exponent of (CRCL/90) on CL/F, active only when CRCL < 90 mL/min (unitless)")             # Yin 2020 Table 2: theta9 = -0.0941 (95% CI -0.402, 0.214)
-    e_asian_cl  <-  1.27  ; label("Multiplicative effect on CL/F for Asian race; RACE_ASIAN = 1 (unitless)")                                  # Yin 2020 Table 2: exp(theta10) = 1.27 (95% CI 1.05-1.54)
-    e_ast_cl    <-  0.0709; label("Piecewise power exponent of (AST/80) on CL/F, active only when AST > 80 U/L (unitless)")                    # Yin 2020 Table 2: theta11 = 0.0709 (95% CI -0.180, 0.322)
-    e_tbili_cl  <-  0.244 ; label("Piecewise power exponent of (TBILI/20.5) on CL/F, active only when TBILI > 20.5 umol/L (unitless)")         # Yin 2020 Table 2: theta12 = 0.244 (95% CI 0.183-0.306)
-    e_healthy_cl<-  1.26  ; label("Multiplicative effect on CL/F for healthy-subject cohort; DIS_HEALTHY = 1 (unitless)")                    # Yin 2020 Table 2: exp(theta13) = 1.26 (95% CI 1.16-1.36)
-    e_female_cl <-  0.869 ; label("Multiplicative effect on CL/F for female sex; SEXF = 1 (unitless)")                                       # Yin 2020 Table 2: exp(theta14) = 0.869 (95% CI 0.808-0.934)
+    cov_crcl_cl   <- -0.0941; label("Piecewise power exponent of (CRCL/90) on CL/F, active only when CRCL < 90 mL/min (unitless)")             # Yin 2020 Table 2: theta9 = -0.0941 (95% CI -0.402, 0.214)
+    cov_asian_cl  <-  1.27  ; label("Multiplicative effect on CL/F for Asian race; RACE_ASIAN = 1 (unitless)")                                  # Yin 2020 Table 2: exp(theta10) = 1.27 (95% CI 1.05-1.54)
+    cov_ast_cl    <-  0.0709; label("Piecewise power exponent of (AST/80) on CL/F, active only when AST > 80 U/L (unitless)")                    # Yin 2020 Table 2: theta11 = 0.0709 (95% CI -0.180, 0.322)
+    cov_tbili_cl  <-  0.244 ; label("Piecewise power exponent of (TBILI/20.5) on CL/F, active only when TBILI > 20.5 umol/L (unitless)")         # Yin 2020 Table 2: theta12 = 0.244 (95% CI 0.183-0.306)
+    cov_healthy_cl<-  1.26  ; label("Multiplicative effect on CL/F for healthy-subject cohort; DIS_HEALTHY = 1 (unitless)")                    # Yin 2020 Table 2: exp(theta13) = 1.26 (95% CI 1.16-1.36)
+    cov_female_cl <-  0.869 ; label("Multiplicative effect on CL/F for female sex; SEXF = 1 (unitless)")                                       # Yin 2020 Table 2: exp(theta14) = 0.869 (95% CI 0.808-0.934)
 
     # Inter-individual variability. Yin 2020 Table 2 reports the Omega matrix
     # entries directly (variances on the log-eta scale; off-diagonal covariances
@@ -188,27 +188,27 @@ Yin_2020_pexidartinib <- function() {
     # Andrews_2017_tacrolimus precedent: raise the power-form factor to the
     # 0/1 indicator so that anything^0 = 1 selects the no-effect branch.
     crcl_below <- (CRCL < 90)
-    f_crcl     <- ((CRCL / 90) ^ e_crcl_cl) ^ crcl_below
+    f_crcl     <- ((CRCL / 90) ^ cov_crcl_cl) ^ crcl_below
 
     ast_above  <- (AST > 80)
-    f_ast      <- ((AST / 80) ^ e_ast_cl) ^ ast_above
+    f_ast      <- ((AST / 80) ^ cov_ast_cl) ^ ast_above
 
     tbili_above <- (TBILI > 20.5)
-    f_tbili     <- ((TBILI / 20.5) ^ e_tbili_cl) ^ tbili_above
+    f_tbili     <- ((TBILI / 20.5) ^ cov_tbili_cl) ^ tbili_above
 
-    # Binary-covariate multiplicative effects on CL/F. Multiplier = e_<cov>_cl
+    # Binary-covariate multiplicative effects on CL/F. Multiplier = cov_<cov>_cl
     # when the indicator = 1, else 1.0. Encoded as 1 + (multiplier - 1) *
     # indicator (Andrews_2017_tacrolimus precedent).
-    f_asian   <- 1 + (e_asian_cl   - 1) * RACE_ASIAN
-    f_healthy <- 1 + (e_healthy_cl - 1) * DIS_HEALTHY
-    f_female  <- 1 + (e_female_cl  - 1) * SEXF
+    f_asian   <- 1 + (cov_asian_cl   - 1) * RACE_ASIAN
+    f_healthy <- 1 + (cov_healthy_cl - 1) * DIS_HEALTHY
+    f_female  <- 1 + (cov_female_cl  - 1) * SEXF
 
     # Individual PK parameters with the Yin 2020 final-model covariate
     # equations (Table 2).
-    cl   <- exp(lcl + etalcl) * wt80 ^ e_wt_cl * f_crcl * f_asian * f_ast * f_tbili * f_healthy * f_female
-    vc   <- exp(lvc + etalvc) * wt80 ^ e_wt_vc
-    vp   <- exp(lvp + etalvp) * wt80 ^ e_wt_vp
-    q    <- exp(lq  + etalq)  * wt80 ^ e_wt_q
+    cl   <- exp(lcl + etalcl) * wt80 ^ cov_wt_cl * f_crcl * f_asian * f_ast * f_tbili * f_healthy * f_female
+    vc   <- exp(lvc + etalvc) * wt80 ^ cov_wt_vc
+    vp   <- exp(lvp + etalvp) * wt80 ^ cov_wt_vp
+    q    <- exp(lq  + etalq)  * wt80 ^ cov_wt_q
     ka   <- exp(lka + etalka)
     tlag <- exp(ltlag)
     d1   <- exp(ld1)

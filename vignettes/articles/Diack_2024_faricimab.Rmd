@@ -56,19 +56,19 @@ Every structural equation and parameter value carries an in-file trailing commen
 | `lk_vitreous_aqueous_humour` (`kVH`) | `log(0.0929)` (0.0929 1/day) | Table 3 theta3 (RSE 0.674%; units 1/day confirmed in Fig 3) |
 | `lk_aqueous_humour_central` (`kAH`) | `log(15.6)` (15.6 1/day) | Table 3 theta4 (RSE 12.9%; units 1/day confirmed in Fig 3) |
 | `lcl` (`CL`) | `log(2.33)` (2.33 L/day) | Table 3 theta5 (RSE 1.29%) |
-| `e_wt_vc` (`VC,WT`) | `1.00` (ref 80 kg) | Table 3 theta9 (RSE 10.6%); ref weight Figure 3 |
-| `e_wt_cl` (`CLWT`) | `0.773` (ref 80 kg) | Table 3 theta10 (RSE 4.88%); ref weight Figure 3 |
-| `e_sexf_cl` (`CLfemale`) | `0.863` | Table 3 theta11 (RSE 1.56%); Results (13.7% slower) |
-| `e_form_faricimab_phase12_cl` (`CLformulation1`) | `0.816` | Table 3 theta12 (RSE 1.71%); Figure 3 top-right |
-| `e_age_k_vitreous_aqueous_humour` (`kVH,age`) | `-0.533` (ref 65 yr) | Table 3 theta13 (RSE 6.46%); ref age Figure 3 |
-| `e_ada_pos_k_vitreous_aqueous_humour` (`kVH,ADA`) | `1.30` | Table 3 theta14 (RSE 1.5%); Results (30.4% faster) |
-| `e_form_faricimab_phase12_k_aqueous_humour_central` | `0.717` | Digitised by the maintainers from Figure 3 top-left (95% CI 0.623-0.812); omitted from Table 3 |
+| `cov_wt_vc` (`VC,WT`) | `1.00` (ref 80 kg) | Table 3 theta9 (RSE 10.6%); ref weight Figure 3 |
+| `cov_wt_cl` (`CLWT`) | `0.773` (ref 80 kg) | Table 3 theta10 (RSE 4.88%); ref weight Figure 3 |
+| `cov_sexf_cl` (`CLfemale`) | `0.863` | Table 3 theta11 (RSE 1.56%); Results (13.7% slower) |
+| `cov_form_faricimab_phase12_cl` (`CLformulation1`) | `0.816` | Table 3 theta12 (RSE 1.71%); Figure 3 top-right |
+| `cov_age_k_vitreous_aqueous_humour` (`kVH,age`) | `-0.533` (ref 65 yr) | Table 3 theta13 (RSE 6.46%); ref age Figure 3 |
+| `cov_ada_pos_k_vitreous_aqueous_humour` (`kVH,ADA`) | `1.30` | Table 3 theta14 (RSE 1.5%); Results (30.4% faster) |
+| `cov_form_faricimab_phase12_k_aqueous_humour_central` | `0.717` | Digitised by the maintainers from Figure 3 top-left (95% CI 0.623-0.812); omitted from Table 3 |
 | `etalvc` (`omega2_VC`) | `1.34` | Table 3 Omega(1,1) (RSE 5.4%, CV 115.6%) |
 | `etalk_vitreous_aqueous_humour`, `etalk_aqueous_humour_central`, `etalcl` | `0.087`, `0.24`, `0.0331`; cov `0.0251`, `0`, `0.0311` | Table 3 Omega(2,2)-Omega(4,4) (R = 0.174 and 0.349) |
 | `etaruv` (`omega2_eps`) | `0.086` | Table 3 Omega(5,5) (RSE 7.03%, CV 29.3%) |
 | `propSd`, `propSd_Caqueous_humour` (`SDprop`) | `0.414` | Table 3 theta6 (RSE 1.44%), Sigma(1,1) = Sigma(2,2) = 1 Fixed |
-| `e_study_phase1_sd` (`SDPhaseI`) | `0.614` | Table 3 theta7 (RSE 5.28%) |
-| `e_study_phase2_sd` (`SDPhaseII`) | `0.788` | Table 3 theta8 (RSE 2.61%) |
+| `cov_study_phase1_sd` (`SDPhaseI`) | `0.614` | Table 3 theta7 (RSE 5.28%) |
+| `cov_study_phase2_sd` (`SDPhaseII`) | `0.788` | Table 3 theta8 (RSE 2.61%) |
 | `Diack_2024_faricimab_namd_q8w` | Intercept `1.234`, VH t1/2 `-0.4365`, PED `0.00305`, ADA `-1.008` | Supplementary Table S2 (PDF verified) |
 | `Diack_2024_faricimab_dme_q4w` | Intercept `-1.919`, VH t1/2 `-0.2795`, CST `0.003753` | Supplementary Table S3 ('Q4W at W52', PDF verified) |
 | `Diack_2024_faricimab_dme_q4w_q8w` | Intercept `-1.51`, VH t1/2 `-0.1777`, CST `0.004783`, Naive `-0.6854` | Supplementary Table S3 ('Q4W, Q8W at W52', PDF verified) |
@@ -547,8 +547,8 @@ All primary exposure metrics (`AUCQ8W`, `Cmax`, and `Tmax`) across vitreous humo
 
 # Assumptions and deviations
 
-- **Unprinted residual-error equation (Table 3):** Methods state that the initial residual error was combined additive plus proportional, separate for plasma and AH, whereas Table 3 prints `SDprop = 0.414` (theta6), `SDPhaseI = 0.614` (theta7), `SDPhaseII = 0.788` (theta8), `omega2_eps = 0.086` (Omega(5,5)), and `sigma2_AH = sigma2_plasma = 1 Fixed` without printing the `$ERROR` block. Following the authors' QuantPharm/NONMEM convention, the maintainers encoded `SDprop = 0.414` as the Phase 3 reference proportional SD shared across plasma (`Cc`) and aqueous humor (`Caqueous_humour`), multiplied by `e_study_phase1_sd = 0.614` in Phase 1 (giving 25.4% CV), `e_study_phase2_sd = 0.788` in Phase 2 (giving 32.6% CV), and individual `exp(etaruv)`.
-- **Figure 3 top-left vs. Table 3 discrepancy (`Phase 1-2 formulation on kAH`):** Figure 3 top-left plots a `Phase 1-2 formation [formulation] on kAH` covariate effect, whereas Table 3 lists contiguous `theta1-theta14` with `theta12 = CLformulation1 = 0.816` and omits any `kAH` formulation row (`theta15` is not printed). The maintainers digitised the point estimate from full-resolution Figure 3 top-left (`0.717`, 95% CI `0.623-0.812`, pixel-calibrated to within 0.001 on the known CL and kVH bars) and included it as `e_form_faricimab_phase12_k_aqueous_humour_central <- 0.717`. Setting `FORM_FARICIMAB_PHASE12 = 0` reproduces the Phase 3 commercial formulation unaffected by this term.
+- **Unprinted residual-error equation (Table 3):** Methods state that the initial residual error was combined additive plus proportional, separate for plasma and AH, whereas Table 3 prints `SDprop = 0.414` (theta6), `SDPhaseI = 0.614` (theta7), `SDPhaseII = 0.788` (theta8), `omega2_eps = 0.086` (Omega(5,5)), and `sigma2_AH = sigma2_plasma = 1 Fixed` without printing the `$ERROR` block. Following the authors' QuantPharm/NONMEM convention, the maintainers encoded `SDprop = 0.414` as the Phase 3 reference proportional SD shared across plasma (`Cc`) and aqueous humor (`Caqueous_humour`), multiplied by `cov_study_phase1_sd = 0.614` in Phase 1 (giving 25.4% CV), `cov_study_phase2_sd = 0.788` in Phase 2 (giving 32.6% CV), and individual `exp(etaruv)`.
+- **Figure 3 top-left vs. Table 3 discrepancy (`Phase 1-2 formulation on kAH`):** Figure 3 top-left plots a `Phase 1-2 formation [formulation] on kAH` covariate effect, whereas Table 3 lists contiguous `theta1-theta14` with `theta12 = CLformulation1 = 0.816` and omits any `kAH` formulation row (`theta15` is not printed). The maintainers digitised the point estimate from full-resolution Figure 3 top-left (`0.717`, 95% CI `0.623-0.812`, pixel-calibrated to within 0.001 on the known CL and kVH bars) and included it as `cov_form_faricimab_phase12_k_aqueous_humour_central <- 0.717`. Setting `FORM_FARICIMAB_PHASE12 = 0` reproduces the Phase 3 commercial formulation unaffected by this term.
 - **Printed typos in the source article:** Table 3 prints `L/day` as the unit for `kVH` and `kAH`; Equations 1-3 and Figure 3 confirm these are first-order rate constants in `1/day`. Table 3 also prints `VA` in `mL` (`0.253 mL`), which is stored in `L` (`0.000253 L`) so `mg / L = ug / mL` across all three compartments. Table 1's caption reads "Number of Quantifiable AH and Plasma Samples Per Time Window", whereas its tabulated values are the vitreous elimination half-life distributions by disease (DME median 6.90 days, nAMD median 7.78 days); sample counts appear in Supplementary Table S1.
 - **Supplementary logistic-regression models (Tables S2 and S3):** Negative signs dropped by plain-text PDF extraction in Tables S2 and S3 were verified directly from the published supplementary PDF images (`VH t1/2` `-0.4365` and `ADA = Yes` `-1.008` in Table S2; DME intercepts `-1.919`, `-1.51`, `-2.553`, `VH t1/2` `-0.2795`, `-0.1777`, `-0.1368`, and `Naive` `-0.6854` in Table S3). The non-significant DME dropout check (`P = 0.811`, Table S3 top block) was excluded as a missingness check. Because the source likelihood is Bernoulli (`glm`), each logistic model carries a `fixed(0.001)` placeholder additive residual SD on its `prob_*` output.
 - **Virtual cohort assumptions:** Covariate distributions approximate Table 2 using truncated normal distributions for age and body weight, pooled 48% female sex, and time-fixed 10% ADA prevalence (`ADA_POS` was time-varying in the source fit).

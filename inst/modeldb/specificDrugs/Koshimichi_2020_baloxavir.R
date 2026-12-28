@@ -107,11 +107,11 @@ Koshimichi_2020_baloxavir <- function() {
     ltlag <- log(0.345); label("Absorption lag time (h)")                               # Koshimichi 2020 Table 2: lag time = 0.345 h (RSE 3.3%)
 
     # Covariate effects
-    e_wt_cl_q       <- 0.362; label("Power exponent on (WT/67.7) shared by CL/F, Q1/F and Q2/F (unitless)")    # Koshimichi 2020 Table 2: effect of body wt on CL/F, Q1/F and Q2/F = 0.362 (RSE 10.4%)
-    e_wt_vc_vp      <- 0.833; label("Power exponent on (WT/67.7) shared by Vc/F, Vp1/F and Vp2/F (unitless)")  # Koshimichi 2020 Table 2: effect of body wt on Vc/F, Vp1/F and Vp2/F = 0.833 (RSE 5.0%)
-    e_race_asian_cl <- 0.519; label("Multiplicative factor on CL/F for Asian vs non-Asian subjects (unitless)")  # Koshimichi 2020 Table 2: effect of race (Asian) on CL/F = 0.519 (RSE 2.2%)
-    e_race_asian_vc <- 0.564; label("Multiplicative factor on Vc/F for Asian vs non-Asian subjects (unitless)")  # Koshimichi 2020 Table 2: effect of race (Asian) on Vc/F = 0.564 (RSE 3.6%)
-    e_sexf_ka       <- 0.682; label("Multiplicative factor on ka for female vs male subjects (unitless)")        # Koshimichi 2020 Table 2: effect of gender on Ka = 0.682 (RSE 9.1%)
+    cov_wt_cl_q       <- 0.362; label("Power exponent on (WT/67.7) shared by CL/F, Q1/F and Q2/F (unitless)")    # Koshimichi 2020 Table 2: effect of body wt on CL/F, Q1/F and Q2/F = 0.362 (RSE 10.4%)
+    cov_wt_vc_vp      <- 0.833; label("Power exponent on (WT/67.7) shared by Vc/F, Vp1/F and Vp2/F (unitless)")  # Koshimichi 2020 Table 2: effect of body wt on Vc/F, Vp1/F and Vp2/F = 0.833 (RSE 5.0%)
+    cov_race_asian_cl <- 0.519; label("Multiplicative factor on CL/F for Asian vs non-Asian subjects (unitless)")  # Koshimichi 2020 Table 2: effect of race (Asian) on CL/F = 0.519 (RSE 2.2%)
+    cov_race_asian_vc <- 0.564; label("Multiplicative factor on Vc/F for Asian vs non-Asian subjects (unitless)")  # Koshimichi 2020 Table 2: effect of race (Asian) on Vc/F = 0.564 (RSE 3.6%)
+    cov_sexf_ka       <- 0.682; label("Multiplicative factor on ka for female vs male subjects (unitless)")        # Koshimichi 2020 Table 2: effect of gender on Ka = 0.682 (RSE 9.1%)
 
     # Inter-individual variability. Table 2 prints each IIV as '% CV' and the
     # CL/F-Vc/F covariance as a raw value (0.209), so the diagonals are on the
@@ -137,13 +137,13 @@ Koshimichi_2020_baloxavir <- function() {
     #   Vp1/F = 141  * (WT/67.7)^0.833
     #   Vp2/F = 139  * (WT/67.7)^0.833
     #   Ka    = 1.03 * 0.682^gender
-    cl   <- exp(lcl + etalcl) * (WT / 67.7)^e_wt_cl_q * e_race_asian_cl^RACE_ASIAN
-    vc   <- exp(lvc + etalvc) * (WT / 67.7)^e_wt_vc_vp * e_race_asian_vc^RACE_ASIAN
-    q    <- exp(lq) * (WT / 67.7)^e_wt_cl_q
-    vp   <- exp(lvp + etalvp) * (WT / 67.7)^e_wt_vc_vp
-    q2   <- exp(lq2) * (WT / 67.7)^e_wt_cl_q
-    vp2  <- exp(lvp2 + etalvp2) * (WT / 67.7)^e_wt_vc_vp
-    ka   <- exp(lka + etalka) * e_sexf_ka^SEXF
+    cl   <- exp(lcl + etalcl) * (WT / 67.7)^cov_wt_cl_q * cov_race_asian_cl^RACE_ASIAN
+    vc   <- exp(lvc + etalvc) * (WT / 67.7)^cov_wt_vc_vp * cov_race_asian_vc^RACE_ASIAN
+    q    <- exp(lq) * (WT / 67.7)^cov_wt_cl_q
+    vp   <- exp(lvp + etalvp) * (WT / 67.7)^cov_wt_vc_vp
+    q2   <- exp(lq2) * (WT / 67.7)^cov_wt_cl_q
+    vp2  <- exp(lvp2 + etalvp2) * (WT / 67.7)^cov_wt_vc_vp
+    ka   <- exp(lka + etalka) * cov_sexf_ka^SEXF
     tlag <- exp(ltlag)
 
     kel <- cl / vc

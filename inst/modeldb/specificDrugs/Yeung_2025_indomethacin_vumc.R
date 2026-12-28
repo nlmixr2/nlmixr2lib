@@ -85,8 +85,8 @@ Yeung_2025_indomethacin_vumc <- function() {
     lvc <- log(0.164); label("Volume of distribution (L)") # Table S2, VUMC 'theta V [L]' = 0.164 (RSE 6.2%)
     lcl_renal <- fixed(log(0.0000172)); label("Renal clearance at PNA = 1.25 days (L/h)") # Table S2, VUMC 'theta CLR' = NA (renal terms held fixed, Table S2 footnote); value from the CMH re-estimate 0.0000172
     lcl_nonrenal <- log(0.000572); label("Non-renal (hepatic) clearance at PNA = 1.25 days (L/h)") # Table S2, VUMC 'theta CLH [L/h]' = 0.000572 (RSE 22.4%)
-    e_pna_cl_renal <- fixed(-0.192); label("Power exponent of PNA on renal clearance (unitless)") # Table S2, VUMC 'theta PNA-CLR' = NA (held fixed); value from the CMH re-estimate -0.192
-    e_pna_cl_nonrenal <- 1.21; label("Power exponent of PNA on non-renal clearance (unitless)") # Table S2, VUMC 'theta PNA-CLH' = 1.21 (RSE 11.5%)
+    cov_pna_cl_renal <- fixed(-0.192); label("Power exponent of PNA on renal clearance (unitless)") # Table S2, VUMC 'theta PNA-CLR' = NA (held fixed); value from the CMH re-estimate -0.192
+    cov_pna_cl_nonrenal <- 1.21; label("Power exponent of PNA on non-renal clearance (unitless)") # Table S2, VUMC 'theta PNA-CLH' = 1.21 (RSE 11.5%)
 
     etalvc ~ log(1 + 0.263^2) # Table S2, VUMC 'IIV V (%)' = 26.3
     etalcl_renal ~ fixed(log(1 + 0.690^2)) # Table S2, VUMC 'IIV CLR (%)' = NA (not re-estimated); CMH re-estimate 69.0
@@ -101,8 +101,8 @@ Yeung_2025_indomethacin_vumc <- function() {
     pna_days <- PNA * 30.4375
 
     vc <- exp(lvc + etalvc)
-    cl_renal <- exp(lcl_renal + etalcl_renal) * (pna_days / 1.25)^e_pna_cl_renal
-    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal) * (pna_days / 1.25)^e_pna_cl_nonrenal
+    cl_renal <- exp(lcl_renal + etalcl_renal) * (pna_days / 1.25)^cov_pna_cl_renal
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal) * (pna_days / 1.25)^cov_pna_cl_nonrenal
 
     d/dt(central) <- -(cl_renal + cl_nonrenal) / vc * central
     d/dt(urine) <- cl_renal / vc * central

@@ -147,13 +147,13 @@ Poppe_2022_pantoprazole <- function() {
     lvp <- log(3.25); label("Peripheral volume of distribution at 90 kg (L)")                       # Table 4 'Peripheral distribution volume' thetaVp = 3.25 L (RSE 12.3%); Supplement NONMEM THETA(4) = 3.25
 
     # Fixed a priori allometric scaling exponents relative to 90 kg.
-    e_wt_cl_q  <- fixed(0.75); label("Allometric exponent of body weight on CL and Q relative to 90 kg (unitless)")  # Table 4 'Allometric scaling: CL, Q' = 0.75 FIX; Supplement Eq. 3
-    e_wt_vc_vp <- fixed(1);    label("Allometric exponent of body weight on Vc and Vp relative to 90 kg (unitless)") # Table 4 'Allometric scaling: Vc, Vp' = 1 FIX; Supplement Eq. 4
+    cov_wt_cl_q  <- fixed(0.75); label("Allometric exponent of body weight on CL and Q relative to 90 kg (unitless)")  # Table 4 'Allometric scaling: CL, Q' = 0.75 FIX; Supplement Eq. 3
+    cov_wt_vc_vp <- fixed(1);    label("Allometric exponent of body weight on Vc and Vp relative to 90 kg (unitless)") # Table 4 'Allometric scaling: Vc, Vp' = 1 FIX; Supplement Eq. 4
 
     # Categorical study-period multiplicative factors relative to P3 (OCC = 3).
-    e_occ1_cl <- 0.598; label("Multiplicative factor on CL during hypothermia period 1 versus period 3 (unitless)")                  # Table 4 'Factor P1 on CL' thetaCL-P1 = 0.598 (RSE 17.2%); Supplement NONMEM THETA(7) = 0.598
-    e_occ2_cl <- 0.709; label("Multiplicative factor on CL during normothermia ICU period 2 versus period 3 (unitless)")             # Table 4 'Factor P2 on CL' thetaCL-P2 = 0.709 (RSE 17.2%); Supplement NONMEM THETA(8) = 0.709
-    e_occ2_vc <- 1.64;  label("Multiplicative factor on Vc during normothermia ICU period 2 versus periods 1 and 3 (unitless)")      # Table 4 'Factor P2 on Vc' thetaVc-P2 = 1.64 (RSE 11.2%); Supplement NONMEM THETA(9) initial = 1.65
+    cov_occ1_cl <- 0.598; label("Multiplicative factor on CL during hypothermia period 1 versus period 3 (unitless)")                  # Table 4 'Factor P1 on CL' thetaCL-P1 = 0.598 (RSE 17.2%); Supplement NONMEM THETA(7) = 0.598
+    cov_occ2_cl <- 0.709; label("Multiplicative factor on CL during normothermia ICU period 2 versus period 3 (unitless)")             # Table 4 'Factor P2 on CL' thetaCL-P2 = 0.709 (RSE 17.2%); Supplement NONMEM THETA(8) = 0.709
+    cov_occ2_vc <- 1.64;  label("Multiplicative factor on Vc during normothermia ICU period 2 versus periods 1 and 3 (unitless)")      # Table 4 'Factor P2 on Vc' thetaVc-P2 = 1.64 (RSE 11.2%); Supplement NONMEM THETA(9) initial = 1.65
 
     # Inter-individual variability on CL. Table 4 reports CV% = sqrt(exp(omega^2) - 1) * 100%;
     # log(1 + 0.468^2) = 0.19805, matching Supplement NONMEM $OMEGA = 0.198.
@@ -188,11 +188,11 @@ Poppe_2022_pantoprazole <- function() {
 
     # 2. Individual PK parameters with a priori allometric scaling to 90 kg
     #    and study-period covariate factors (Supplement NONMEM $PK).
-    wt_cl <- (WT / 90)^e_wt_cl_q
-    wt_v  <- (WT / 90)^e_wt_vc_vp
+    wt_cl <- (WT / 90)^cov_wt_cl_q
+    wt_v  <- (WT / 90)^cov_wt_vc_vp
 
-    cl <- exp(lcl + etalcl + iov_cl) * wt_cl * e_occ1_cl^oc1 * e_occ2_cl^oc2
-    vc <- exp(lvc + iov_vc)          * wt_v  * e_occ2_vc^oc2
+    cl <- exp(lcl + etalcl + iov_cl) * wt_cl * cov_occ1_cl^oc1 * cov_occ2_cl^oc2
+    vc <- exp(lvc + iov_vc)          * wt_v  * cov_occ2_vc^oc2
     q  <- exp(lq)                    * wt_cl
     vp <- exp(lvp)                   * wt_v
 

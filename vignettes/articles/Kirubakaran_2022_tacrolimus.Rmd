@@ -83,9 +83,9 @@ collects them in one place for review.
 | `lvc` -> V2/F                | 197 L         | Kirubakaran 2022 Table 3 / Section 3.3.3 final-model equation |
 | `lq` -> Q/F                  | 55.0 L/h      | Kirubakaran 2022 Table 3 / Section 3.3.3 final-model equation |
 | `lvp` -> V3/F                | 297 L         | Kirubakaran 2022 Table 3 / Section 3.3.3 final-model equation |
-| `e_ffm_cl_q` (FFM exp on CL/Q) | 0.75 fixed  | Kirubakaran 2022 Section 2.5.1 / Section 3.3.3 (Anderson and Holford 2009 allometry, retained from Sikma 2017) |
-| `e_ffm_vc_vp` (FFM exp on V2/V3) | 1.00 fixed | Kirubakaran 2022 Section 2.5.1 / Section 3.3.3 (Anderson and Holford 2009 allometry, retained from Sikma 2017) |
-| `e_hct_cl` (HCT exp on CL/F) | -0.84         | Kirubakaran 2022 Table 3 final-model HCT effect on CL/F       |
+| `cov_ffm_cl_q` (FFM exp on CL/Q) | 0.75 fixed  | Kirubakaran 2022 Section 2.5.1 / Section 3.3.3 (Anderson and Holford 2009 allometry, retained from Sikma 2017) |
+| `cov_ffm_vc_vp` (FFM exp on V2/V3) | 1.00 fixed | Kirubakaran 2022 Section 2.5.1 / Section 3.3.3 (Anderson and Holford 2009 allometry, retained from Sikma 2017) |
+| `cov_hct_cl` (HCT exp on CL/F) | -0.84         | Kirubakaran 2022 Table 3 final-model HCT effect on CL/F       |
 | FFM reference                | 57 kg         | Kirubakaran 2022 Section 3.3.3 (Sikma 2017 cohort median, retained for parameter coherence) |
 | HCT reference                | 0.34          | Kirubakaran 2022 Section 3.3.3 final-model equations          |
 | F (bioavailability)          | 1.0 fixed     | Kirubakaran 2022 Methods 2.5.1 ("oral bioavailability fixed to one") |

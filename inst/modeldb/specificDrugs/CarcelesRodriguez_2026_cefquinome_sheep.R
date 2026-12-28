@@ -79,9 +79,9 @@ CarcelesRodriguez_2026_cefquinome_sheep <- function() {
     # standard deviations of the random effects from Table S1.
     logitfdepot <- log(0.64 / (1 - 0.64)); label("Logit of subcutaneous bioavailability (unitless)") # Table 1 F = 0.64; Table S1 F_pop = 0.64
     lra <- log(0.25); label("Weibull absorption rate scaler ra, conventional SC (1/h)") # Table 1 ka = 0.25 1/h; Table S1 ka_pop = 0.25
-    e_form_la_ra <- -1.26; label("Long-acting formulation effect on log(ra) (unitless)") # Table 1 beta_ka = -1.26; Table S1 beta_ka_tFORMULATION_G_C = -1.26
+    cov_form_la_ra <- -1.26; label("Long-acting formulation effect on log(ra) (unitless)") # Table 1 beta_ka = -1.26; Table S1 beta_ka_tFORMULATION_G_C = -1.26
     lgam1 <- log(1.53); label("Weibull absorption shape gam1, conventional SC (unitless)") # Table 1 gamma = 1.53; Table S1 gamma_pop = 1.53
-    e_form_la_gam1 <- -0.28; label("Long-acting formulation effect on log(gam1) (unitless)") # Table 1 beta_gamma = -0.28 (Table S1 prints -0.29)
+    cov_form_la_gam1 <- -0.28; label("Long-acting formulation effect on log(gam1) (unitless)") # Table 1 beta_gamma = -0.28 (Table S1 prints -0.29)
     lcl <- log(0.18); label("Clearance of unbound drug (L/h/kg)") # Table 1 Cl = 0.18 L/h/kg
     lvc <- log(0.16); label("Central volume V1, referenced to total concentration (L/kg)") # Table 1 V1 = 0.16 L/kg
     lq <- log(0.17); label("Intercompartmental clearance of unbound drug (L/h/kg)") # Table 1 Q = 0.17 L/h/kg
@@ -124,8 +124,8 @@ CarcelesRodriguez_2026_cefquinome_sheep <- function() {
     # Monolix logit-normal bioavailability and Equation 6 covariate form
     logitf_ind <- logitfdepot + etalogitfdepot + iov_fdepot
     fdepot <- expit(logitf_ind)
-    ra <- exp(lra + etalra + iov_ra + e_form_la_ra * FORM_CEFQUINOME_LA)
-    gam1 <- exp(lgam1 + etalgam1 + iov_gam1 + e_form_la_gam1 * FORM_CEFQUINOME_LA)
+    ra <- exp(lra + etalra + iov_ra + cov_form_la_ra * FORM_CEFQUINOME_LA)
+    gam1 <- exp(lgam1 + etalgam1 + iov_gam1 + cov_form_la_gam1 * FORM_CEFQUINOME_LA)
     cl <- exp(lcl + etalcl)
     vc <- exp(lvc + etalvc)
     q <- exp(lq + etalq)

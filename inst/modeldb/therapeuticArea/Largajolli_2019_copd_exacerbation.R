@@ -70,8 +70,8 @@ Largajolli_2019_copd_exacerbation <- function() {
         "Default ini() values are the Data 1 contrast, salmeterol 50 ug",
         "inhaled twice daily (1) versus placebo (0), parallel-group and",
         "time-fixed (Largajolli 2019 Table 4). Multiplies the log-logistic",
-        "scales by exp(e_trt_scale12 * (ON_TREATMENT - 0.5089)) and",
-        "exp(e_trt_scale21 * (ON_TREATMENT - 0.5089)), centred at the Data",
+        "scales by exp(cov_trt_scale12 * (ON_TREATMENT - 0.5089)) and",
+        "exp(cov_trt_scale21 * (ON_TREATMENT - 0.5089)), centred at the Data",
         "1 salmeterol fraction 315 / 619 (Table 1). Table 4 also gives the",
         "contrasts fluticasone furoate / vilanterol versus vilanterol (Data",
         "2) and losmapimod 15 mg versus placebo and lower doses (Data 3);",
@@ -174,14 +174,14 @@ Largajolli_2019_copd_exacerbation <- function() {
 
     # Disease stage (ATS 1995 moderate or severe versus mild), log-scale
     # coefficients on the scale (Eq. 6). Negative values shorten the sojourn.
-    e_copdnonmild_scale12 <- -0.40; label("Disease-stage coefficient on the log state 1 scale (unitless)") # Table 3 Loglogistic + disease stage (ATS) Beta11 median -0.40 (95% CI -0.78 to -0.05)
-    e_copdnonmild_scale21 <- -0.11; label("Disease-stage coefficient on the log state 2 scale (unitless)") # Table 3 Loglogistic + disease stage (ATS) Beta12 median -0.11 (95% CI -0.29 to 0.09)
-    e_copdnonmild_scale_drop <- -0.68; label("Disease-stage coefficient on the log dropout scale (unitless)") # Results, Drop out model: median -0.68 (95% CI -1.28 to -0.1)
+    cov_copdnonmild_scale12 <- -0.40; label("Disease-stage coefficient on the log state 1 scale (unitless)") # Table 3 Loglogistic + disease stage (ATS) Beta11 median -0.40 (95% CI -0.78 to -0.05)
+    cov_copdnonmild_scale21 <- -0.11; label("Disease-stage coefficient on the log state 2 scale (unitless)") # Table 3 Loglogistic + disease stage (ATS) Beta12 median -0.11 (95% CI -0.29 to 0.09)
+    cov_copdnonmild_scale_drop <- -0.68; label("Disease-stage coefficient on the log dropout scale (unitless)") # Results, Drop out model: median -0.68 (95% CI -1.28 to -0.1)
 
     # Drug effect, Data 1 (salmeterol versus placebo), log-scale coefficients
     # on the scale (Eq. 6). Positive values lengthen the sojourn.
-    e_trt_scale12 <- 0.310; label("Treatment coefficient on the log state 1 scale (unitless)") # Table 4 Data 1 Beta11 median 0.310 (95% CI 0.046-0.559)
-    e_trt_scale21 <- -0.031; label("Treatment coefficient on the log state 2 scale (unitless)") # Table 4 Data 1 Beta12 median -0.031 (95% CI -0.162 to 0.104)
+    cov_trt_scale12 <- 0.310; label("Treatment coefficient on the log state 1 scale (unitless)") # Table 4 Data 1 Beta11 median 0.310 (95% CI 0.046-0.559)
+    cov_trt_scale21 <- -0.031; label("Treatment coefficient on the log state 2 scale (unitless)") # Table 4 Data 1 Beta12 median -0.031 (95% CI -0.162 to 0.104)
 
     # Random effects on the two transition scales were retained (Results,
     # Model selection) but their variances were not reported.
@@ -199,14 +199,14 @@ Largajolli_2019_copd_exacerbation <- function() {
     # 0.5089 (Table 1). The study-length term beta_k0 * log(T_j) of Eq. 6
     # was not reported and is absorbed into the digitised scales.
     scale12 <- exp(lscale12 + etalscale12 +
-      e_copdnonmild_scale12 * (copd_nonmild - 0.5428) +
-      e_trt_scale12 * (ON_TREATMENT - 0.5089))
+      cov_copdnonmild_scale12 * (copd_nonmild - 0.5428) +
+      cov_trt_scale12 * (ON_TREATMENT - 0.5089))
     shape12 <- exp(lshape12)
     scale21 <- exp(lscale21 + etalscale21 +
-      e_copdnonmild_scale21 * (copd_nonmild - 0.5428) +
-      e_trt_scale21 * (ON_TREATMENT - 0.5089))
+      cov_copdnonmild_scale21 * (copd_nonmild - 0.5428) +
+      cov_trt_scale21 * (ON_TREATMENT - 0.5089))
     shape21 <- exp(lshape21)
-    scale_drop <- exp(lscale_drop + e_copdnonmild_scale_drop * copd_nonmild)
+    scale_drop <- exp(lscale_drop + cov_copdnonmild_scale_drop * copd_nonmild)
     shape_drop <- exp(lshape_drop)
 
     # Semi-Markov clock: time since entry into the current state

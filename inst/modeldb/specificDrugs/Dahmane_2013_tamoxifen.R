@@ -32,8 +32,8 @@ Dahmane_2013_tamoxifen <- function() {
   # of moles), so a first-order transfer conserves moles and one molar mass
   # converts every state to nmol/L.
   paper_specific_parameters <- c(
-    "e_conmed_cyp2d6_inh_mod_k_endox_form_ndmtam",
-    "e_conmed_cyp2d6_inh_strong_k_endox_form_ndmtam"
+    "cov_conmed_cyp2d6_inh_mod_k_endox_form_ndmtam",
+    "cov_conmed_cyp2d6_inh_strong_k_endox_form_ndmtam"
   )
 
   compartmentData <- list(
@@ -65,7 +65,7 @@ Dahmane_2013_tamoxifen <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Linear median-normalised effect on tamoxifen CL/F, (1 + e_age_cl * (AGE - 50) / 50); 50 years is the cohort median (Dahmane 2013 Table 1, Chapter V).",
+      notes = "Linear median-normalised effect on tamoxifen CL/F, (1 + cov_age_cl * (AGE - 50) / 50); 50 years is the cohort median (Dahmane 2013 Table 1, Chapter V).",
       source_name = "Age"
     ),
     CYP3A4 = list(
@@ -182,23 +182,23 @@ Dahmane_2013_tamoxifen <- function() {
     # for continuous covariates and theta * (1 + b * I) for indicators
     # (Section V.3.4.3). Table 2 prints magnitudes; the signs follow the
     # direction stated in Section V.4.2.2 and the abstract.
-    e_age_cl <- -0.5
+    cov_age_cl <- -0.5
     label("Linear median-normalised effect of age on tamoxifen CL/F (unitless)") # Table 2 CLTam/F 'Age' = 0.5, RSE 26%; CL/F decreases with age (Section V.4.2.2)
-    e_cyp3a4_cl <- 0.16
+    cov_cyp3a4_cl <- 0.16
     label("Linear median-normalised effect of the midazolam metabolic ratio on tamoxifen CL/F (unitless)") # Table 2 CLTam/F 'MR' = 0.16, RSE 41%; CL/F increases with MR
-    e_adherence_le80_cl <- 0.09
+    cov_adherence_le80_cl <- 0.09
     label("Proportional increase in tamoxifen CL/F with self-reported adherence <= 80% (unitless)") # Table 2 CLTam/F 'Compliance' = 0.09, RSE 43%
-    e_cyp3a4_k_ndmtam_form <- 0.07
+    cov_cyp3a4_k_ndmtam_form <- 0.07
     label("Linear median-normalised effect of the midazolam metabolic ratio on k23 (unitless)") # Table 2 k23 'MR' = 0.07, RSE 38%
-    e_cyp2d6_pmim_k_ohtam_form <- -0.26
+    cov_cyp2d6_pmim_k_ohtam_form <- -0.26
     label("Proportional change in k24 for CYP2D6 poor or intermediate metabolizers (unitless)") # Table 2 k24 'CYP2D6 PM/IM' = 0.26, RSE 17%; 26% lower (abstract)
-    e_cyp2d6_pm_k_endox_form_ndmtam <- -0.96
+    cov_cyp2d6_pm_k_endox_form_ndmtam <- -0.96
     label("Proportional change in k35 for CYP2D6 poor metabolizers (unitless)") # Table 2 k35 'CYP2D6PM' = 0.96, RSE 4%; 96% lower (abstract)
-    e_cyp2d6_im_k_endox_form_ndmtam <- -0.56
+    cov_cyp2d6_im_k_endox_form_ndmtam <- -0.56
     label("Proportional change in k35 for CYP2D6 intermediate metabolizers (unitless)") # Table 2 k35 'CYP2D6 IM' = 0.56, RSE 12%; 56% lower (abstract)
-    e_conmed_cyp2d6_inh_strong_k_endox_form_ndmtam <- -0.85
+    cov_conmed_cyp2d6_inh_strong_k_endox_form_ndmtam <- -0.85
     label("Proportional change in k35 with a potent CYP2D6 inhibitor (unitless)") # Table 2 k35 'potent 2D6 inhibitor' = 0.85, RSE 12%; 85% lower (abstract)
-    e_conmed_cyp2d6_inh_mod_k_endox_form_ndmtam <- -0.41
+    cov_conmed_cyp2d6_inh_mod_k_endox_form_ndmtam <- -0.41
     label("Proportional change in k35 with a moderate CYP2D6 inhibitor (unitless)") # Table 2 k35 'moderate 2D6 inhibitor' = 0.41, RSE 30%; 41% lower (abstract)
 
     # IIV, exponential (Section V.3.4.2). Table 2 reports IIV as CV%; no CV
@@ -230,19 +230,19 @@ Dahmane_2013_tamoxifen <- function() {
 
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) *
-      (1 + e_age_cl * (AGE - age_ref) / age_ref) *
-      (1 + e_cyp3a4_cl * (CYP3A4 - mr_ref) / mr_ref) *
-      (1 + e_adherence_le80_cl * ADHERENCE_LE80)
+      (1 + cov_age_cl * (AGE - age_ref) / age_ref) *
+      (1 + cov_cyp3a4_cl * (CYP3A4 - mr_ref) / mr_ref) *
+      (1 + cov_adherence_le80_cl * ADHERENCE_LE80)
     vc <- exp(lvc)
     k_ndmtam_form <- exp(lk_ndmtam_form + etalk_ndmtam_form) *
-      (1 + e_cyp3a4_k_ndmtam_form * (CYP3A4 - mr_ref) / mr_ref)
+      (1 + cov_cyp3a4_k_ndmtam_form * (CYP3A4 - mr_ref) / mr_ref)
     k_ohtam_form <- exp(lk_ohtam_form + etalk_ohtam_form) *
-      (1 + e_cyp2d6_pmim_k_ohtam_form * (CYP2D6_PM + CYP2D6_IM))
+      (1 + cov_cyp2d6_pmim_k_ohtam_form * (CYP2D6_PM + CYP2D6_IM))
     # Phenotype and inhibitor effects on k35 combined multiplicatively.
     k_endox_form_ndmtam <- exp(lk_endox_form_ndmtam + etalk_endox_form_ndmtam) *
-      (1 + e_cyp2d6_pm_k_endox_form_ndmtam * CYP2D6_PM + e_cyp2d6_im_k_endox_form_ndmtam * CYP2D6_IM) *
-      (1 + e_conmed_cyp2d6_inh_strong_k_endox_form_ndmtam * CONMED_CYP2D6_INH_STRONG +
-        e_conmed_cyp2d6_inh_mod_k_endox_form_ndmtam * CONMED_CYP2D6_INH_MOD)
+      (1 + cov_cyp2d6_pm_k_endox_form_ndmtam * CYP2D6_PM + cov_cyp2d6_im_k_endox_form_ndmtam * CYP2D6_IM) *
+      (1 + cov_conmed_cyp2d6_inh_strong_k_endox_form_ndmtam * CONMED_CYP2D6_INH_STRONG +
+        cov_conmed_cyp2d6_inh_mod_k_endox_form_ndmtam * CONMED_CYP2D6_INH_MOD)
     k_endox_form_ohtam <- exp(lk_endox_form_ohtam)
     cl_ndmtam <- exp(lcl_ndmtam)
     cl_ohtam <- exp(lcl_ohtam)

@@ -53,8 +53,8 @@ collects them in one place.
 | `lvc` (theta_VC) | 18.7 L | Table II Fixed effects |
 | `lq`  (theta_CLD) | 0.88 L/h | Table II Fixed effects |
 | `lvp` (theta_VP) | 25.2 L | Table II Fixed effects |
-| `e_wt_cl_q` (allometric exponent on CL, CLD) | 0.75 FIXED | Methods para 4 / Results para 2 |
-| `e_wt_vc_vp` (allometric exponent on VC, VP) | 1.0 FIXED | Methods para 4 / Results para 2 |
+| `cov_wt_cl_q` (allometric exponent on CL, CLD) | 0.75 FIXED | Methods para 4 / Results para 2 |
+| `cov_wt_vc_vp` (allometric exponent on VC, VP) | 1.0 FIXED | Methods para 4 / Results para 2 |
 | Reference WT (allometric normalisation) | 6 kg (study median) | Methods para 4 |
 | `lkeo_m3g` (theta_Kint,M3G at GFR = 70) | 0.30 1/h | Table II Fixed effects |
 | `lkeo_m6g` (theta_Kint,M6G at GFR = 70) | 0.24 1/h | Table II Fixed effects |
@@ -478,7 +478,7 @@ asymptote.
   authors fit free GFR exponents on Kint and Mmax, found them very close
   to unity, and fixed them to +1 and -1 with only a +2 OFV penalty. The
   packaged model inlines the +/-1 exponents in `model()` rather than
-  carrying explicit `e_crcl_*` parameters, since the structural assumption
+  carrying explicit `cov_crcl_*` parameters, since the structural assumption
   is a paper-imposed equality rather than a free fitted parameter.
 - **Shared M3G / M6G inter-individual variability.** Paper Results
   ("Between-subject random effects of M3G and M6G were very close.

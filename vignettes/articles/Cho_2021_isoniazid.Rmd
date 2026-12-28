@@ -55,16 +55,16 @@ collects every model parameter and structural equation in one place for review.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lcl` (`CL/F`, rapid NAT2, 50 kg LBM) | `log(22.2)` L/h | Table 2, p. 1572 (`theta1 = 22.2`, RSE 0.62%) |
-| `e_nat2_int_cl` (intermediate vs rapid) | `-0.274` | Table 2, p. 1572 (`theta2 = -0.274`, RSE 12.4%) |
-| `e_nat2_slow_cl` (slow vs rapid) | `-0.646` | Table 2, p. 1572 (`theta3 = -0.646`, RSE 2.2%) |
+| `cov_nat2_int_cl` (intermediate vs rapid) | `-0.274` | Table 2, p. 1572 (`theta2 = -0.274`, RSE 12.4%) |
+| `cov_nat2_slow_cl` (slow vs rapid) | `-0.646` | Table 2, p. 1572 (`theta3 = -0.646`, RSE 2.2%) |
 | `lvc` (`Vc/F`, 50 kg LBM) | `log(16.5)` L | Table 2, p. 1572 (`theta4 = 16.5`, RSE 26.8%) |
 | `lq` (`Q/F`) | `log(18.4)` L/h | Table 2, p. 1572 (`theta5 = 18.4`, RSE 0.12%) |
 | `lvp` (`Vp/F`) | `log(36.8)` L | Table 2, p. 1572 (`theta6 = 36.8`, RSE 0.82%) |
 | `lka` (`ka`) | `log(1.21)` 1/h | Table 2, p. 1572 (`theta7 = 1.21`, RSE 5.0%) |
 | `ltlag` (`Alag`) | `fixed(log(0.02))` h | Table 2, p. 1572 (`theta8 = 0.02 (FIX)`) |
 | `ld1` (`D0`, zero-order duration) | `log(0.47)` h | Table 2, p. 1572 (`theta9 = 0.47`, RSE 1.0%) |
-| `e_lbm_cl` (allometric exponent on `CL/F`) | `fixed(0.75)` | Methods, p. 1569 (fixed a priori per Anderson and Holford) |
-| `e_lbm_vc` (allometric exponent on `Vc/F`) | `fixed(1)` | Methods, p. 1569 (fixed a priori per Anderson and Holford) |
+| `cov_lbm_cl` (allometric exponent on `CL/F`) | `fixed(0.75)` | Methods, p. 1569 (fixed a priori per Anderson and Holford) |
+| `cov_lbm_vc` (allometric exponent on `Vc/F`) | `fixed(1)` | Methods, p. 1569 (fixed a priori per Anderson and Holford) |
 | Reference lean body weight | `50` kg | Table 2 footnote, p. 1572 ("median lean body weight of the cohort (50 kg)") |
 | `etalcl` (`omega^2, CL/F`) | `0.14` | Table 2, p. 1572 (`0.14`, RSE 0.155%) |
 | `etalvc` (`omega^2, Vc/F`) | `fixed(0.03)` | Table 2, p. 1572 (`0.03 (FIX)`) |

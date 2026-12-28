@@ -63,14 +63,14 @@ unless noted.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lcl` = log(CL/F) at male reference | 3.44 | Table 3, `theta_pop,1` |
-| Sex effect on log(CL/F): `e_sex_cl` | -0.238 | Table 3, Sex row; footnote c ("male as reference") |
+| Sex effect on log(CL/F): `cov_sex_cl` | -0.238 | Table 3, Sex row; footnote c ("male as reference") |
 | `lvc` = log(V1) at age 54 y | 3.53 | Table 3, `theta_pop,2` |
-| Age effect on log(V1): `e_age_vc` (power exponent on AGE/54) | -0.881 | Table 3, Age row; footnote d ("median age = 54 years") |
+| Age effect on log(V1): `cov_age_vc` (power exponent on AGE/54) | -0.881 | Table 3, Age row; footnote d ("median age = 54 years") |
 | `lq` = log(Q) | 2.42 | Table 3, `theta_pop,3` |
 | `lvp` = log(V2) | 4.80 | Table 3, `theta_pop,4` |
 | `lka1` = log(XKA1) at 74 kg reference | -2.02 | Table 3, `theta_pop,5` |
 | `lka2` = log(XKA2) at 74 kg reference | -1.62 | Table 3, `theta_pop,6` |
-| Body-weight effect on log(ka): `e_wt_ka` (power exponent on WT/74, shared XKA1 + XKA2) | -0.787 | Table 3, Bodyweight row in ka block; footnote e ("median bodyweight = 74 kg") |
+| Body-weight effect on log(ka): `cov_wt_ka` (power exponent on WT/74, shared XKA1 + XKA2) | -0.787 | Table 3, Bodyweight row in ka block; footnote e ("median bodyweight = 74 kg") |
 | `MTIME` = time of ka change-point | 0.811 h | Table 3, MTIME row |
 | `ALAG1` = absorption lag time | 0.233 h | Table 3, ALAG1 row |
 | omega^2(CL/F) | 0.131 | Table 3, IIV block |
@@ -383,7 +383,7 @@ typ_compare |>
 
 The typical-value AUC values simulated here recover the paper's ratios and
 approximate magnitudes; the female / male AUC ratio (paper: 305 / 240 ~ 1.27)
-matches exp(-e_sex_cl) = exp(0.238) ~ 1.27 by construction. Any residual
+matches exp(-cov_sex_cl) = exp(0.238) ~ 1.27 by construction. Any residual
 percentage difference is driven by the trapezoidal + log-linear AUCinf
 approximation used by PKNCA versus the analytical AUC = dose / CL implied by
 the two-compartment model (dose / CL_male = 7500 / 31.19 ~ 240 ng*h/mL for

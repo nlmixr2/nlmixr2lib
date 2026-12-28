@@ -14,8 +14,8 @@ source_aliases:
   from: bullet
 example_models: Schmulenson_2020_capecitabine_hfs.R
 notes: 'Reference: enters as a linear centred term on the grade >= 1 logit intercept
-  of a hand-foot syndrome proportional-odds model, `e_dose_alpha1 * (DOSE_CAPECITABINE_MGD
-  - 3000)`, with 3000 mg/day the population median (Schmulenson 2020 Eq. 7; `e_dose_alpha1
+  of a hand-foot syndrome proportional-odds model, `cov_dose_alpha1 * (DOSE_CAPECITABINE_MGD
+  - 3000)`, with 3000 mg/day the population median (Schmulenson 2020 Eq. 7; `cov_dose_alpha1
   = 8.33e-4` per mg/day, Table 3). Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>`
   family, following the `DOSE_LOR_MGD` daily-dose convention. Capecitabine is labelled
   per body-surface area (1250 mg/m^2 b.i.d.); this column is the ABSOLUTE dose, because

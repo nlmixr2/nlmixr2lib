@@ -147,8 +147,8 @@ LarrosaGarcia_2025_rituximab <- function() {
     # ordinary least-squares regression on 35 individual half-lives and are
     # fixed here because no mixed-effects model was fitted.
     lthalf <- fixed(log(515.0)); label("Intercept of the elimination half-life regression (h)") # Table 3 'Constant' 515.0 (95% CI 128.8-901.3); Figure 1
-    e_upro_bl_thalf <- fixed(-108.6); label("Change in half-life per unit log10 24-hour proteinuria in mg/24 h (h)") # Table 3 'Proteinuria (Log, g/24 h)' -108.6 (95% CI -182.1 to -35.4); Figure 1 '108,6'
-    e_alb_thalf <- fixed(39.5); label("Change in half-life per g/dL serum albumin (h*dL/g)") # Table 3 'Albumin (g/dL)' 39.5 (95% CI -10.9 to 89.9); Figure 1
+    cov_upro_bl_thalf <- fixed(-108.6); label("Change in half-life per unit log10 24-hour proteinuria in mg/24 h (h)") # Table 3 'Proteinuria (Log, g/24 h)' -108.6 (95% CI -182.1 to -35.4); Figure 1 '108,6'
+    cov_alb_thalf <- fixed(39.5); label("Change in half-life per g/dL serum albumin (h*dL/g)") # Table 3 'Albumin (g/dL)' 39.5 (95% CI -10.9 to 89.9); Figure 1
 
     # Table 2, '1-Compartment, Linear Regression' column (the method the
     # authors selected), mean (SD) of the 35 individual estimates: Vd 78.9
@@ -162,7 +162,7 @@ LarrosaGarcia_2025_rituximab <- function() {
     upro_mg <- UPRO_BL * 1000 # canonical g/day -> mg/24 h used by the regression
     alb_gdL <- ALB * 0.1 # canonical g/L -> g/dL used by the regression
 
-    thalf <- exp(lthalf) + e_upro_bl_thalf * log10(upro_mg) + e_alb_thalf * alb_gdL
+    thalf <- exp(lthalf) + cov_upro_bl_thalf * log10(upro_mg) + cov_alb_thalf * alb_gdL
     kel <- log(2) / thalf
     vc <- exp(lvc) * WT
     cl <- kel * vc

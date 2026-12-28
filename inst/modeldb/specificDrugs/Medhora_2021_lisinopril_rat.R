@@ -99,10 +99,10 @@ Medhora_2021_lisinopril_rat <- function() {
 
     # Table 3 ratios (irradiated / non-irradiated), applied multiplicatively.
     # No volume ratio is reported: V2 and V3 are shared by both groups.
-    e_prior_radiation_ka <- 0.883; label("Ratio on ka for irradiated rats (unitless)") # Table 3 'Absorption rate ratio' 0.883 (0.599-1.300), p = 0.527
-    e_prior_radiation_cl <- 0.943; label("Ratio on CL for irradiated rats (unitless)") # Table 3 'Renal clearance rate ratio' 0.943 (0.756-1.177), p = 0.605
-    e_prior_radiation_q <- 0.615; label("Ratio on Q for irradiated rats (unitless)") # Table 3 'Inter-compartmental clearance rate ratio' 0.615 (0.445-0.850), p = 0.003
-    e_prior_radiation_fdepot <- 1.326; label("Ratio on F for irradiated rats (unitless)") # Table 3 'Bioavailability ratio' 1.326 (1.142-1.538), p < 0.001
+    cov_prior_radiation_ka <- 0.883; label("Ratio on ka for irradiated rats (unitless)") # Table 3 'Absorption rate ratio' 0.883 (0.599-1.300), p = 0.527
+    cov_prior_radiation_cl <- 0.943; label("Ratio on CL for irradiated rats (unitless)") # Table 3 'Renal clearance rate ratio' 0.943 (0.756-1.177), p = 0.605
+    cov_prior_radiation_q <- 0.615; label("Ratio on Q for irradiated rats (unitless)") # Table 3 'Inter-compartmental clearance rate ratio' 0.615 (0.445-0.850), p = 0.003
+    cov_prior_radiation_fdepot <- 1.326; label("Ratio on F for irradiated rats (unitless)") # Table 3 'Bioavailability ratio' 1.326 (1.142-1.538), p < 0.001
 
     # Methods: "Multiple measurements from the same animal were linked via a
     # log-normally distributed multiplicative random effect on the
@@ -118,12 +118,12 @@ Medhora_2021_lisinopril_rat <- function() {
     addSd_urine <- fixed(0); label("Additive residual SD, cumulative urine lisinopril; not reported (umol)") # Methods 'Two-Compartment Pharmacokinetics Model'; value not reported
   })
   model({
-    ka <- exp(lka) * e_prior_radiation_ka^PRIOR_RADIATION
-    cl <- exp(lcl) * e_prior_radiation_cl^PRIOR_RADIATION
+    ka <- exp(lka) * cov_prior_radiation_ka^PRIOR_RADIATION
+    cl <- exp(lcl) * cov_prior_radiation_cl^PRIOR_RADIATION
     vc <- exp(lvc)
-    q <- exp(lq) * e_prior_radiation_q^PRIOR_RADIATION
+    q <- exp(lq) * cov_prior_radiation_q^PRIOR_RADIATION
     vp <- exp(lvp)
-    fdepot <- exp(lfdepot) * e_prior_radiation_fdepot^PRIOR_RADIATION
+    fdepot <- exp(lfdepot) * cov_prior_radiation_fdepot^PRIOR_RADIATION
 
     Cc <- central / vc
 

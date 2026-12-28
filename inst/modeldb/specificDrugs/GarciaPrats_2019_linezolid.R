@@ -112,8 +112,8 @@ GarciaPrats_2019_linezolid <- function() {
     lvc <- log(54.8);  label("Apparent volume of distribution V/F at 70 kg reference weight (L)") # Table 2: 'V/F (L) = theta_V x (WT / 70)', theta_V = 54.8 (RSE 8%)
 
     # Allometric scaling exponents referenced to 70 kg (canonical values, no RSE reported)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F (unitless)")                # Table 2 & Results: CL/F exponent 0.75 on (WT / 70)
-    e_wt_vc <- fixed(1);    label("Allometric exponent on V/F (unitless)")                 # Table 2 & Results: V/F exponent 1 on (WT / 70)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F (unitless)")                # Table 2 & Results: CL/F exponent 0.75 on (WT / 70)
+    cov_wt_vc <- fixed(1);    label("Allometric exponent on V/F (unitless)")                 # Table 2 & Results: V/F exponent 1 on (WT / 70)
 
     # Inter-individual variability -- exponential BSV reported as %CV in Table 2,
     # converted to log-normal variance via omega^2 = log(1 + CV^2).
@@ -127,8 +127,8 @@ GarciaPrats_2019_linezolid <- function() {
 
   model({
     # Individual allometrically scaled apparent PK parameters (referenced to 70 kg)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
 
     # First-order elimination rate constant and flip-flop-guarded absorption rate
     kel <- cl / vc

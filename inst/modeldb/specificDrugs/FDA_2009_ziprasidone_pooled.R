@@ -138,11 +138,11 @@ FDA_2009_ziprasidone_pooled <- function() {
     lka <- log(0.0638)
     label("First-order absorption rate constant at 50 years (1/h)") # Table 2 theta3 'KA (h-1)' 0.0638 (SE 11.4%)
 
-    e_wt_cl <- 0.460
+    cov_wt_cl <- 0.460
     label("Power exponent of body weight on CL/F (unitless)") # Table 2 theta4 'Effect of WT' 0.460 (SE 21.0%)
-    e_age_cl <- 0.0747
+    cov_age_cl <- 0.0747
     label("Power exponent of age on CL/F (unitless)") # Table 2 theta5 'Effect of AGE' 0.0747 (SE 72.7%)
-    e_age_ka <- -0.253
+    cov_age_ka <- -0.253
     label("Power exponent of age on ka (unitless)") # Table 2 theta6 'Effect of AGE' -0.253 (SE 87.4%)
 
     # IIV: Table 2 '%CV Inter-Individual Variance'; variance = (CV/100)^2
@@ -164,9 +164,9 @@ FDA_2009_ziprasidone_pooled <- function() {
     # CL/F = theta1*(WT/70)^theta4*(AGE/50)^theta5*exp(eta1)
     # V/F  = theta2*exp(eta2)
     # Ka   = theta3*(AGE/50)^theta6*exp(eta3)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (AGE / 50)^e_age_cl
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (AGE / 50)^cov_age_cl
     vc <- exp(lvc + etalvc)
-    ka <- exp(lka + etalka) * (AGE / 50)^e_age_ka
+    ka <- exp(lka + etalka) * (AGE / 50)^cov_age_ka
 
     kel <- cl / vc
 

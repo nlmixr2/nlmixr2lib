@@ -154,11 +154,11 @@ Greenberg_2017_dexmedetomidine <- function() {
     lvc <- log(106.0); label("Central volume of distribution at 70 kg (L)") # Table 4, row 'V (L, 70kg)' = 106.0 (RSE 30%; bootstrap median 108.0, 95% CI 77.1-398.9)
 
     # Allometric weight exponents fixed a priori (Methods 'PK Analysis', Tables 3 and 4)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # Methods 'PK Analysis' and Table 4: (WT/70)^0.75
-    e_wt_vc <- fixed(1);    label("Allometric exponent of body weight on V (unitless)")  # Methods 'PK Analysis' and Table 3: (WT/70)^1.0
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # Methods 'PK Analysis' and Table 4: (WT/70)^0.75
+    cov_wt_vc <- fixed(1);    label("Allometric exponent of body weight on V (unitless)")  # Methods 'PK Analysis' and Table 3: (WT/70)^1.0
 
     # Postmenstrual age maturation power exponent on CL (Tables 3 and 4)
-    e_page_cl <- 1.94; label("Power exponent of postmenstrual age on CL (unitless)") # Table 4, row 'theta2' = 1.94 (RSE 27%; bootstrap median 1.93, 95% CI 0.82-3.27)
+    cov_page_cl <- 1.94; label("Power exponent of postmenstrual age on CL (unitless)") # Table 4, row 'theta2' = 1.94 (RSE 27%; bootstrap median 1.93, 95% CI 0.82-3.27)
 
     # Inter-individual variability on CL only (V IIV could not be estimated; Results and Table 4)
     # Table 4 reports 35.1% CV -> log-normal variance omega^2 = log(1 + 0.351^2) = 0.11618
@@ -173,8 +173,8 @@ Greenberg_2017_dexmedetomidine <- function() {
     # 1. Individual PK parameters (Table 3 and Table 4 final model):
     #    CL = theta1 * (WT / 70)^0.75 * (PMA / 43.6)^theta2
     #    V  = V_70kg * (WT / 70)^1.0
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (PAGE / 43.6)^e_page_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (PAGE / 43.6)^cov_page_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
 
     # 2. Micro-constant
     kel <- cl / vc

@@ -80,9 +80,9 @@ Badawi_2024_venetoclax_sae <- function() {
 
   ini({
     # Badawi 2024 Supplementary Table S4, 'AUCss STEAEs (any grade)' block. Uncentred model:
-    #   logit(p) = logit_ref + e_auc_logit * log(1 + AUC_VENETOCLAX_SS)
+    #   logit(p) = logit_ref + cov_auc_logit * log(1 + AUC_VENETOCLAX_SS)
     logit_ref <- -0.9612; label("Logit of the probability of any serious treatment-emergent adverse event at zero venetoclax exposure (Kd control) (unitless)") # Table S4 'AUCss STEAEs (any grade)' Intercept = -0.9612
-    e_auc_logit <- 0.4990; label("Log-odds of any serious treatment-emergent adverse event per unit of log(1 + venetoclax AUCss in ug*day/mL) (unitless)") # Table S4 'AUCss STEAEs (any grade)' log(1+AUCss) = 0.4990, p = 0.3823
+    cov_auc_logit <- 0.4990; label("Log-odds of any serious treatment-emergent adverse event per unit of log(1 + venetoclax AUCss in ug*day/mL) (unitless)") # Table S4 'AUCss STEAEs (any grade)' log(1+AUCss) = 0.4990, p = 0.3823
 
     # Logistic regression: Bernoulli likelihood, no random effects and no
     # residual error. The tiny additive residual exists only so rxode2 has
@@ -92,7 +92,7 @@ Badawi_2024_venetoclax_sae <- function() {
   })
 
   model({
-    logit_sae <- logit_ref + e_auc_logit * log(1 + AUC_VENETOCLAX_SS)
+    logit_sae <- logit_ref + cov_auc_logit * log(1 + AUC_VENETOCLAX_SS)
     prob_sae <- expit(logit_sae)
 
     prob_sae ~ add(addSd_prob_sae)

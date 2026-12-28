@@ -149,7 +149,7 @@ Hong_2016_pregabalin <- function() {
     # Table 5 prints the covariate model as its parameter description:
     #   CL/F = CLt/F x (CLCR/120)^theta_CLCR
     # CLCR on CL was the only covariate retained in the final model.
-    e_crcl_cl <- 0.511
+    cov_crcl_cl <- 0.511
     label("Exponent of mean-normalized creatinine clearance on CL/F (unitless)")
     # Hong 2016 Table 5 row 'theta CLCR' = 0.511 (RSE 8.96%; bootstrap median 0.509, 95% CI 0.405-0.601)
 
@@ -222,7 +222,7 @@ Hong_2016_pregabalin <- function() {
     # CL/F was predicted to be 5.89 L/h by our transit compartment model', and
     # 6.25 * (107/120)^0.511 = 5.894 L/h, which confirms the intercept, the
     # exponent and the 120 mL/min centring value simultaneously.
-    cl <- exp(lcl + etalcl) * (CRCL / 120)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 120)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
     vp <- exp(lvp)

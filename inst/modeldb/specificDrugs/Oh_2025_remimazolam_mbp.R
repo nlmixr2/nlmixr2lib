@@ -119,18 +119,18 @@ Oh_2025_remimazolam_mbp <- function() {
     e0 <- fixed(100)
     label("Baseline fractional MBP, the low-cumulative-dose asymptote (%)") # structural: baseline MBP defined as 100% (Methods, Development of a Prediction Model)
 
-    # emax = -phi1 = -(phi10 + e_wt_emax*WTc). phi1 is the overall range of MBP
+    # emax = -phi1 = -(phi10 + cov_wt_emax*WTc). phi1 is the overall range of MBP
     # reduction, so the signed increment to the high-dose asymptote is -phi1.
     emax <- -41.23
     label("Signed maximal change in fractional MBP at the reference weight 40 kg, = -phi10 (%)") # Table 3 phi10 = 41.23 (SE 2.63, RSE 6.38%); emax = -phi10
-    e_wt_emax <- 20.03
-    label("Additive WTc effect on emax, = -phi11; WTc is unitless (%)") # Table 3 phi11 = -20.03 (SE 5.62); e_wt_emax = -phi11, so emax = -(41.23 - 20.03*WTc)
+    cov_wt_emax <- 20.03
+    label("Additive WTc effect on emax, = -phi11; WTc is unitless (%)") # Table 3 phi11 = -20.03 (SE 5.62); cov_wt_emax = -phi11, so emax = -(41.23 - 20.03*WTc)
 
-    # ed50 = phi2 = ed500 + e_wt_ed50*WTc: cumulative dose at the logistic
+    # ed50 = phi2 = ed500 + cov_wt_ed50*WTc: cumulative dose at the logistic
     # inflection point (half-maximal MBP reduction).
     ed50 <- 18.60
     label("Cumulative remimazolam dose at the inflection point at the reference weight 40 kg, phi20 (mg)") # Table 3 phi20 = 18.60 (SE 1.38, RSE 7.42%)
-    e_wt_ed50 <- 14.55
+    cov_wt_ed50 <- 14.55
     label("Additive WTc effect on ed50, phi21; WTc is unitless (mg)") # Table 3 phi21 = 14.55 (SE 3.34, RSE 22.96%)
 
     # slope = 1/phi3: logistic steepness per mg of cumulative dose. phi3 was a
@@ -155,8 +155,8 @@ Oh_2025_remimazolam_mbp <- function() {
 
     # Individual logistic parameters: covariate and IIV additive on the natural
     # scale (Oh 2025 Eqs 1-2).
-    emaxi <- emax + e_wt_emax * WTc + etaemax
-    ed50i <- ed50 + e_wt_ed50 * WTc + etaed50
+    emaxi <- emax + cov_wt_emax * WTc + etaemax
+    ed50i <- ed50 + cov_wt_ed50 * WTc + etaed50
     slope <- exp(lslope)
 
     # Single accumulation state: the zero-order remimazolam infusion is dosed

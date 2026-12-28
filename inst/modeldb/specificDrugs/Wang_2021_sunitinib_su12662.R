@@ -139,9 +139,9 @@ Wang_2021_sunitinib_su12662 <- function() {
     label("SU012662 apparent intercompartmental clearance Q/F (L/h)") # Table 3 Q/F (theta6) 6.7 (RSE 319%)
 
     # BSA power exponents -- Results 3.3 printed final equations.
-    e_bsa_cl_su12662 <- 0.87
+    cov_bsa_cl_su12662 <- 0.87
     label("Power exponent of BSA/1.44 on SU012662 CL/F (unitless)") # Results 3.3 CL/F = 11.1 l/h * (BSA/1.44)^0.87; Table 3 theta9 0.87 (RSE 26%)
-    e_bsa_vc_su12662 <- 1.61
+    cov_bsa_vc_su12662 <- 1.61
     label("Power exponent of BSA/1.44 on SU012662 Vc/F (unitless)") # Results 3.3 Vc/F = 1060 l * (BSA/1.44)^1.61; Table 3 theta8 1.61 (RSE 20%)
 
     # IIV -- Table 3 omega rows reported as %; variances via
@@ -159,8 +159,8 @@ Wang_2021_sunitinib_su12662 <- function() {
 
   model({
     # Individual parameters (theta_i = theta * exp(eta_i), Methods 2.3)
-    cl_su12662 <- exp(lcl_su12662 + etalcl_su12662) * (BSA / 1.44)^e_bsa_cl_su12662
-    vc_su12662 <- exp(lvc_su12662 + etalvc_su12662) * (BSA / 1.44)^e_bsa_vc_su12662
+    cl_su12662 <- exp(lcl_su12662 + etalcl_su12662) * (BSA / 1.44)^cov_bsa_cl_su12662
+    vc_su12662 <- exp(lvc_su12662 + etalvc_su12662) * (BSA / 1.44)^cov_bsa_vc_su12662
     ka_su12662 <- exp(lka_su12662 + etalka_su12662)
     tlag_su12662 <- exp(ltlag_su12662)
     vp_su12662 <- exp(lvp_su12662)

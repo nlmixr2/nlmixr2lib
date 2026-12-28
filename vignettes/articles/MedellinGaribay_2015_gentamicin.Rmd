@@ -81,7 +81,7 @@ covariates).
 | `lvc` (log of theta2)            | log(0.35)                                                 | Table 3 row `theta_2` (Vc = 0.35 +/- 0.02 L/kg)          |
 | `lq`  (log of theta3)            | log(0.23)                                                 | Table 3 row `theta_3` (Q  = 0.23 +/- 0.05 L/h)           |
 | `lvp` (log of theta4)            | log(2.3)                                                  | Table 3 row `theta_4` (Vp = 2.3 +/- 1.0 L)               |
-| `e_crcl_cl` (theta5)             | 0.06                                                      | Table 3 row `theta_5` (0.06 +/- 0.11 L/h per (CLCR/75))  |
+| `cov_crcl_cl` (theta5)             | 0.06                                                      | Table 3 row `theta_5` (0.06 +/- 0.11 L/h per (CLCR/75))  |
 | IIV CL                           | 26.4% CV  ->  omega^2 = log(1 + 0.264^2) = 0.067374       | Table 3 row `omega^2 CL`                                  |
 | IIV Vc                           | 26.5% CV  ->  omega^2 = log(1 + 0.265^2) = 0.067869       | Table 3 row `omega^2 V_c`                                 |
 | `propSd` (proportional SD)       | 0.112                                                     | Table 3 row `sigma` (11.2 +/- 2.9 %)                      |

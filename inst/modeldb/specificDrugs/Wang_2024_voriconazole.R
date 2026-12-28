@@ -37,7 +37,7 @@ Wang_2024_voriconazole <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no CRRT running)",
-      notes = "Record-level and time-varying: CRRT was recorded per concentration, 185 of the 746 concentrations and 122 of the 501 on-machine occasions being on CRRT (Wang 2024 Section 2.1 and Table 1). Every CRRT patient in this cohort underwent continuous veno-venous hemofiltration (CVVH) with blood flow 120-150 mL/min, replacement-fluid rate 25-30 mL/kg/h and predilution, on Fresenius machines (Discussion Section 3.3) - a continuous modality, which is why RRT_CRRT_ACTIVE is used rather than the intermittent-hemodialysis counterpart. Enters CL multiplicatively as 1.46^CRRT, encoded here as the log-additive shift e_crrt_cl = log(1.46). This is the paper's headline finding: it contradicts the conventional view that voriconazole clearance is unaffected by renal replacement.",
+      notes = "Record-level and time-varying: CRRT was recorded per concentration, 185 of the 746 concentrations and 122 of the 501 on-machine occasions being on CRRT (Wang 2024 Section 2.1 and Table 1). Every CRRT patient in this cohort underwent continuous veno-venous hemofiltration (CVVH) with blood flow 120-150 mL/min, replacement-fluid rate 25-30 mL/kg/h and predilution, on Fresenius machines (Discussion Section 3.3) - a continuous modality, which is why RRT_CRRT_ACTIVE is used rather than the intermittent-hemodialysis counterpart. Enters CL multiplicatively as 1.46^CRRT, encoded here as the log-additive shift cov_crrt_cl = log(1.46). This is the paper's headline finding: it contradicts the conventional view that voriconazole clearance is unaffected by renal replacement.",
       source_name = "CRRT"
     ),
     PLT = list(
@@ -165,10 +165,10 @@ Wang_2024_voriconazole <- function() {
     # 1.46, 0.166, 0.875, 0.218). Every sign cross-checks against the
     # Discussion, which reads clearance as rising with CRRT, CLCR and PLT
     # and falling as qCRP and PT rise.
-    e_crp_cl    <- -0.142;      label("Exponent of (qCRP / 73.6 mg/L) on clearance (unitless)")               # Wang 2024 Section 2.2 equation; magnitude also in Table 2 (theta qCRP_CL 0.142, RSE 14.6%, bootstrap 95% CI 0.10-0.19)
-    e_crcl_cl   <-  0.218;      label("Exponent of (CLCR / 71.8 mL/min) on clearance (unitless)")             # Wang 2024 Section 2.2 equation; magnitude also in Table 2 (theta CLCR_CL 0.218, RSE 15.6%, bootstrap 95% CI 0.14-0.30)
-    e_plt_cl    <-  0.166;      label("Exponent of (PLT / 144 x 10^9/L) on clearance (unitless)")             # Wang 2024 Section 2.2 equation; magnitude also in Table 2 (theta PLT_CL 0.166, RSE 25.2%, bootstrap 95% CI 0.10-0.24)
-    e_ptsec_cl  <- -0.875;      label("Exponent of (PT / 15 s) on clearance (unitless)")                      # Wang 2024 Section 2.2 equation; magnitude also in Table 2 (theta PT_CL 0.875, RSE 23.2%, bootstrap 95% CI 0.48-1.44)
+    cov_crp_cl    <- -0.142;      label("Exponent of (qCRP / 73.6 mg/L) on clearance (unitless)")               # Wang 2024 Section 2.2 equation; magnitude also in Table 2 (theta qCRP_CL 0.142, RSE 14.6%, bootstrap 95% CI 0.10-0.19)
+    cov_crcl_cl   <-  0.218;      label("Exponent of (CLCR / 71.8 mL/min) on clearance (unitless)")             # Wang 2024 Section 2.2 equation; magnitude also in Table 2 (theta CLCR_CL 0.218, RSE 15.6%, bootstrap 95% CI 0.14-0.30)
+    cov_plt_cl    <-  0.166;      label("Exponent of (PLT / 144 x 10^9/L) on clearance (unitless)")             # Wang 2024 Section 2.2 equation; magnitude also in Table 2 (theta PLT_CL 0.166, RSE 25.2%, bootstrap 95% CI 0.10-0.24)
+    cov_ptsec_cl  <- -0.875;      label("Exponent of (PT / 15 s) on clearance (unitless)")                      # Wang 2024 Section 2.2 equation; magnitude also in Table 2 (theta PT_CL 0.875, RSE 23.2%, bootstrap 95% CI 0.48-1.44)
     # CRRT is a SUPERSCRIPT in the printed equation (1.46^CRRT, confirmed
     # in a 400 dpi render of the published page), so it is a 1.46-fold
     # multiplier while CRRT is running and no effect otherwise. Stored on
@@ -177,7 +177,7 @@ Wang_2024_voriconazole <- function() {
     # Desai_2016_isavuconazole.R. A product reading (1.46 * CRRT) is
     # arithmetically impossible: it would send clearance to zero in the
     # 379 of 501 occasions that were off CRRT.
-    e_crrt_cl   <- log(1.46);   label("Log fold-change in clearance while CRRT is running (unitless)")        # Wang 2024 Section 2.2 equation and Table 2 (theta CRRT_CL 1.46, RSE 5.9%, bootstrap median 1.46, 95% CI 1.29-1.65)
+    cov_crrt_cl   <- log(1.46);   label("Log fold-change in clearance while CRRT is running (unitless)")        # Wang 2024 Section 2.2 equation and Table 2 (theta CRRT_CL 1.46, RSE 5.9%, bootstrap median 1.46, 95% CI 1.29-1.65)
 
     # IIV. Wang 2024 Section 4.4.2 specifies exponential interindividual
     # variability, Pij = Ppop * exp(eta_ij) with eta of variance omega^2.
@@ -212,11 +212,11 @@ Wang_2024_voriconazole <- function() {
     # exp() as a log-additive shift so the whole typical value stays
     # mu-referenced; the four continuous covariates keep the paper's
     # power form.
-    cl <- exp(lcl + e_crrt_cl * RRT_CRRT_ACTIVE + etalcl) *
-      (CRP / 73.6)^e_crp_cl *
-      (CRCL / 71.8)^e_crcl_cl *
-      (PLT / 144)^e_plt_cl *
-      (PT_SEC / 15)^e_ptsec_cl
+    cl <- exp(lcl + cov_crrt_cl * RRT_CRRT_ACTIVE + etalcl) *
+      (CRP / 73.6)^cov_crp_cl *
+      (CRCL / 71.8)^cov_crcl_cl *
+      (PLT / 144)^cov_plt_cl *
+      (PT_SEC / 15)^cov_ptsec_cl
 
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp + etalvp)

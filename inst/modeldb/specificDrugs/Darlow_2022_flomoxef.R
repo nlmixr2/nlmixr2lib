@@ -110,8 +110,8 @@ Darlow_2022_flomoxef <- function() {
     lvc <- log(22.499); label("Central volume VStd at WT = 70 kg (L)") # Table 2 VStd mean 22.499 (median 19.595, 95% CrI 18.23-21.585, SD 13.361)
     lk12 <- log(5.890); label("Central to peripheral rate constant KCP (1/h)") # Table 2 KCP mean 5.890 (median 2.770, 95% CrI 1.709-4.696, SD 6.516)
     lk21 <- log(11.443); label("Peripheral to central rate constant KPC (1/h)") # Table 2 KPC mean 11.443 (median 7.007, 95% CrI 2.438-13.201, SD 10.764)
-    e_pna_cl <- 0.400; label("Exponent A of (PNA_days + 1) on clearance (unitless)") # Erratum Table 2 A mean 0.400 (median 0.350, 95% CrI 0.299-0.458, SD 0.233)
-    e_wt_cl <- 0.75 + 0.693; label("Allometric exponent 0.75 + B of (WT/70) on clearance (unitless)") # Methods: 0.75 fixed; Erratum Table 2 B mean 0.693 (median 0.744, 95% CrI 0.695-0.790, SD 0.260)
+    cov_pna_cl <- 0.400; label("Exponent A of (PNA_days + 1) on clearance (unitless)") # Erratum Table 2 A mean 0.400 (median 0.350, 95% CrI 0.299-0.458, SD 0.233)
+    cov_wt_cl <- 0.75 + 0.693; label("Allometric exponent 0.75 + B of (WT/70) on clearance (unitless)") # Methods: 0.75 fixed; Erratum Table 2 B mean 0.693 (median 0.744, 95% CrI 0.695-0.790, SD 0.260)
 
     # Inter-individual variability. NPAG estimates a discrete joint density,
     # not an omega; Table 2 gives the SD of each parameter's marginal.
@@ -149,9 +149,9 @@ Darlow_2022_flomoxef <- function() {
     #   V  = VStd  * (Weight/70)
     # 0.75 is the standard allometric exponent the paper fixes (Methods,
     # 'A standard allometric scaling exponent of 0.75 was included'); B is the
-    # estimated addition to it, and e_wt_cl is the whole exponent 0.75 + B.
+    # estimated addition to it, and cov_wt_cl is the whole exponent 0.75 + B.
     # Age is postnatal age in days.
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (pna_days + 1)^e_pna_cl
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (pna_days + 1)^cov_pna_cl
     vc <- exp(lvc + etalvc) * (WT / 70)
     k12 <- exp(lk12 + etalk12)
     k21 <- exp(lk21 + etalk21)

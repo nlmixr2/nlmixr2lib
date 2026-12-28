@@ -29,7 +29,7 @@ Schmid_2017_nintedanib <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed baseline. Reference 62 years (cohort median, Schmid 2017 Table 2). Effect: F1 = ... * (1 + e_age_fdepot * (AGE - 62)) per Schmid 2017 Table 3 footer.",
+      notes = "Time-fixed baseline. Reference 62 years (cohort median, Schmid 2017 Table 2). Effect: F1 = ... * (1 + cov_age_fdepot * (AGE - 62)) per Schmid 2017 Table 3 footer.",
       source_name = "AGE"
     ),
     WT = list(
@@ -37,7 +37,7 @@ Schmid_2017_nintedanib <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed baseline. Reference 71.5 kg (cohort median, Schmid 2017 Table 2). Parent CL: CL = theta_CL * (WT/71.5)^e_wt_cl with e_wt_cl = 0.619 estimated (Schmid 2017 Table 3). BIBF 1202 F2 (relative to F1): F2 = F1 * theta_F2F1 * (WT/71.5)^e_wt_fdepot_bibf with e_wt_fdepot_bibf = -0.848 estimated (Schmid 2017 Online Resource Table S5).",
+      notes = "Time-fixed baseline. Reference 71.5 kg (cohort median, Schmid 2017 Table 2). Parent CL: CL = theta_CL * (WT/71.5)^cov_wt_cl with cov_wt_cl = 0.619 estimated (Schmid 2017 Table 3). BIBF 1202 F2 (relative to F1): F2 = F1 * theta_F2F1 * (WT/71.5)^cov_wt_fdepot_bibf with cov_wt_fdepot_bibf = -0.848 estimated (Schmid 2017 Online Resource Table S5).",
       source_name = "WT"
     ),
     SMOKE = list(
@@ -93,7 +93,7 @@ Schmid_2017_nintedanib <- function() {
       units = "U/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed baseline (Schmid 2017 used LDH at start of treatment). Effect on BIBF 1202 F2: F2 = ... * (1 - e_ldh_coef_fdepot_bibf * (e_ldh_bp_fdepot_bibf - LDH)) when LDH < e_ldh_bp_fdepot_bibf, else F2 = ... * 1. Schmid 2017 Online Resource Table S5 estimates: e_ldh_coef_fdepot_bibf = 0.000656 (RSE 22.1%) and e_ldh_bp_fdepot_bibf = 688 U/L (RSE 22.0%). Cohort median 238 U/L, 5th-95th 141-576 U/L (Schmid 2017 Table 2).",
+      notes = "Time-fixed baseline (Schmid 2017 used LDH at start of treatment). Effect on BIBF 1202 F2: F2 = ... * (1 - cov_ldh_coef_fdepot_bibf * (cov_ldh_bp_fdepot_bibf - LDH)) when LDH < cov_ldh_bp_fdepot_bibf, else F2 = ... * 1. Schmid 2017 Online Resource Table S5 estimates: cov_ldh_coef_fdepot_bibf = 0.000656 (RSE 22.1%) and cov_ldh_bp_fdepot_bibf = 688 U/L (RSE 22.0%). Cohort median 238 U/L, 5th-95th 141-576 U/L (Schmid 2017 Table 2).",
       source_name = "LDH"
     ),
     TUMTP_NSCLC_NONADENO = list(
@@ -222,13 +222,13 @@ Schmid_2017_nintedanib <- function() {
     lfdepot  <- fixed(log(1)); label("Log nintedanib reference bioavailability F1; = 1 (unitless)")  # Schmid 2017 Table 3 footnote b: F1 reference fixed = 1
 
     # ----- Nintedanib covariate effects (Schmid 2017 Table 3) -----
-    e_wt_cl                <- 0.619;     label("Power exponent of WT/71.5 on nintedanib CL (unitless)")            # Schmid 2017 Table 3: theta_WT = 0.619 (RSE 16.5%; 95% CI 0.453-0.789)
-    e_age_fdepot           <- 0.00959;   label("Linear coefficient on (AGE - 62) for nintedanib F1 (1/year)")     # Schmid 2017 Table 3: theta_Age = 0.00959 (RSE 16.0%; 95% CI 0.00635-0.0126)
-    e_smoke_fdepot         <- 0.794;     label("Multiplicative effect on nintedanib F1 for current smokers (unitless)")      # Schmid 2017 Table 3: theta_Smok 'Current smoker' = 0.794 (RSE 4.46%; 95% CI 0.725-0.864); reference 'Ex- or non-smoker' = 1.00 (fixed)
-    e_indchitwn_fdepot     <- 1.33;      label("Multiplicative effect on nintedanib F1 for Indian/Chinese/Taiwanese (unitless)")  # Schmid 2017 Table 3: theta_Ethnicity 'Indian/Chinese/Taiwanese' = 1.33 (RSE 5.21%; 95% CI 1.19-1.47); reference 'Caucasian/Black/other Asian' = 1.00 (fixed)
-    e_korean_fdepot        <- 0.781;     label("Multiplicative effect on nintedanib F1 for Korean origin (unitless)")        # Schmid 2017 Table 3: theta_Ethnicity 'Korean' = 0.781 (RSE 6.53%; 95% CI 0.690-0.893)
-    e_studyhi_fdepot       <- 1.30;      label("Multiplicative effect on nintedanib F1 for NSCLC phase II / LUME-Lung 2 trials (unitless)")  # Schmid 2017 Table 3: theta_Trial F1 'NSCLC Phase II [23] and LUME-Lung 2 [6]' = 1.30 (RSE 3.77%; 95% CI 1.21-1.39); reference 'IPF Phase II [11] and LUME-Lung 1 [5]' = 1.00 (fixed)
-    e_studyphii_ka         <- 2.20;      label("Multiplicative effect on nintedanib ka for NSCLC phase II / IPF phase II trials (unitless)")  # Schmid 2017 Table 3: theta_Trial ka 'NSCLC Phase II [23] and IPF Phase II [11]' = 2.20 (RSE 8.00%; 95% CI 1.87-2.58); reference 'LUME-Lung 1 [5] and LUME-Lung 2 [6]' = 1.00 (fixed)
+    cov_wt_cl                <- 0.619;     label("Power exponent of WT/71.5 on nintedanib CL (unitless)")            # Schmid 2017 Table 3: theta_WT = 0.619 (RSE 16.5%; 95% CI 0.453-0.789)
+    cov_age_fdepot           <- 0.00959;   label("Linear coefficient on (AGE - 62) for nintedanib F1 (1/year)")     # Schmid 2017 Table 3: theta_Age = 0.00959 (RSE 16.0%; 95% CI 0.00635-0.0126)
+    cov_smoke_fdepot         <- 0.794;     label("Multiplicative effect on nintedanib F1 for current smokers (unitless)")      # Schmid 2017 Table 3: theta_Smok 'Current smoker' = 0.794 (RSE 4.46%; 95% CI 0.725-0.864); reference 'Ex- or non-smoker' = 1.00 (fixed)
+    cov_indchitwn_fdepot     <- 1.33;      label("Multiplicative effect on nintedanib F1 for Indian/Chinese/Taiwanese (unitless)")  # Schmid 2017 Table 3: theta_Ethnicity 'Indian/Chinese/Taiwanese' = 1.33 (RSE 5.21%; 95% CI 1.19-1.47); reference 'Caucasian/Black/other Asian' = 1.00 (fixed)
+    cov_korean_fdepot        <- 0.781;     label("Multiplicative effect on nintedanib F1 for Korean origin (unitless)")        # Schmid 2017 Table 3: theta_Ethnicity 'Korean' = 0.781 (RSE 6.53%; 95% CI 0.690-0.893)
+    cov_studyhi_fdepot       <- 1.30;      label("Multiplicative effect on nintedanib F1 for NSCLC phase II / LUME-Lung 2 trials (unitless)")  # Schmid 2017 Table 3: theta_Trial F1 'NSCLC Phase II [23] and LUME-Lung 2 [6]' = 1.30 (RSE 3.77%; 95% CI 1.21-1.39); reference 'IPF Phase II [11] and LUME-Lung 1 [5]' = 1.00 (fixed)
+    cov_studyphii_ka         <- 2.20;      label("Multiplicative effect on nintedanib ka for NSCLC phase II / IPF phase II trials (unitless)")  # Schmid 2017 Table 3: theta_Trial ka 'NSCLC Phase II [23] and IPF Phase II [11]' = 2.20 (RSE 8.00%; 95% CI 1.87-2.58); reference 'LUME-Lung 1 [5] and LUME-Lung 2 [6]' = 1.00 (fixed)
 
     # ----- BIBF 1202 structural parameters (Schmid 2017 Online Resource Table S5) -----
     # Encoded as absolute metabolite parameters derived from the paper's
@@ -247,14 +247,14 @@ Schmid_2017_nintedanib <- function() {
     lffm      <- fixed(log(0.000931));  label("Log fraction of nintedanib systemic CL forming BIBF 1202 (unitless)")  # Schmid 2017 Online Resource Table S5: theta_ffM = 0.000931 (fixed); derived from healthy-volunteer IV nintedanib PK (Online Resource Table S4)
 
     # ----- BIBF 1202 covariate effects (Schmid 2017 Online Resource Table S5) -----
-    e_wt_fdepot_bibf       <- -0.848;    label("Power exponent of WT/71.5 on BIBF 1202 F2 (unitless)")             # Schmid 2017 Online Resource Table S5: theta_WT (F2) = -0.848 (RSE 12.2%; 95% CI -0.646 to -1.05)
-    e_indian_fdepot_bibf   <- 1.90;      label("Multiplicative effect on BIBF 1202 F2 for Indian origin alone (unitless)")   # Schmid 2017 Online Resource Table S5: theta_Ethnicity 'Indian' = 1.90 (RSE 13.5%; 95% CI 1.40-2.40); reference 'Caucasian/Black' = 1.00 (fixed)
-    e_asiannonind_fdepot_bibf <- 1.20;   label("Multiplicative effect on BIBF 1202 F2 for non-Indian Asian origin (unitless)")  # Schmid 2017 Online Resource Table S5: theta_Ethnicity 'Asian except Indian' = 1.20 (RSE 4.83%; 95% CI 1.09-1.31)
-    e_ldh_coef_fdepot_bibf <- 0.000656;  label("Hockey-stick LDH slope on BIBF 1202 F2 (1/(U/L))")                # Schmid 2017 Online Resource Table S5: theta_LDH = 0.000656 (RSE 22.1%; 95% CI 0.000372-0.000940)
-    e_ldh_bp_fdepot_bibf   <- 688;       label("Hockey-stick LDH breakpoint on BIBF 1202 F2 (U/L)")               # Schmid 2017 Online Resource Table S5: theta_LDH_breakpoint = 688 (RSE 22.0%; 95% CI 391-985)
-    e_ecog_fdepot_bibf     <- 1.16;      label("Multiplicative effect on BIBF 1202 F2 for ECOG >= 1 (unitless)")             # Schmid 2017 Online Resource Table S5: theta_ECOG 'ECOG >= 1' = 1.16 (RSE 4.16%; 95% CI 1.07-1.25); reference 'ECOG = 0' = 1.00 (fixed)
-    e_studyphii_ka_bibf    <- 0.756;     label("Multiplicative effect on BIBF 1202 ka2 for NSCLC phase II / IPF phase II trials (unitless)")  # Schmid 2017 Online Resource Table S5: theta_Trial (ka2) = 0.756 (RSE 7.72%; 95% CI 0.642-0.870); reference 'LUME-Lung 1 + LUME-Lung 2' = 1.00 (fixed)
-    e_nonaden_ka_bibf      <- 1.36;      label("Multiplicative effect on BIBF 1202 ka2 for non-adenocarcinoma NSCLC (unitless)")  # Schmid 2017 Online Resource Table S5: theta_NSCLC_histology 'non-adenocarcinoma' = 1.36 (RSE 8.90%; 95% CI 1.12-1.60); reference 'adenocarcinoma' = 1.00 (fixed)
+    cov_wt_fdepot_bibf       <- -0.848;    label("Power exponent of WT/71.5 on BIBF 1202 F2 (unitless)")             # Schmid 2017 Online Resource Table S5: theta_WT (F2) = -0.848 (RSE 12.2%; 95% CI -0.646 to -1.05)
+    cov_indian_fdepot_bibf   <- 1.90;      label("Multiplicative effect on BIBF 1202 F2 for Indian origin alone (unitless)")   # Schmid 2017 Online Resource Table S5: theta_Ethnicity 'Indian' = 1.90 (RSE 13.5%; 95% CI 1.40-2.40); reference 'Caucasian/Black' = 1.00 (fixed)
+    cov_asiannonind_fdepot_bibf <- 1.20;   label("Multiplicative effect on BIBF 1202 F2 for non-Indian Asian origin (unitless)")  # Schmid 2017 Online Resource Table S5: theta_Ethnicity 'Asian except Indian' = 1.20 (RSE 4.83%; 95% CI 1.09-1.31)
+    cov_ldh_coef_fdepot_bibf <- 0.000656;  label("Hockey-stick LDH slope on BIBF 1202 F2 (1/(U/L))")                # Schmid 2017 Online Resource Table S5: theta_LDH = 0.000656 (RSE 22.1%; 95% CI 0.000372-0.000940)
+    cov_ldh_bp_fdepot_bibf   <- 688;       label("Hockey-stick LDH breakpoint on BIBF 1202 F2 (U/L)")               # Schmid 2017 Online Resource Table S5: theta_LDH_breakpoint = 688 (RSE 22.0%; 95% CI 391-985)
+    cov_ecog_fdepot_bibf     <- 1.16;      label("Multiplicative effect on BIBF 1202 F2 for ECOG >= 1 (unitless)")             # Schmid 2017 Online Resource Table S5: theta_ECOG 'ECOG >= 1' = 1.16 (RSE 4.16%; 95% CI 1.07-1.25); reference 'ECOG = 0' = 1.00 (fixed)
+    cov_studyphii_ka_bibf    <- 0.756;     label("Multiplicative effect on BIBF 1202 ka2 for NSCLC phase II / IPF phase II trials (unitless)")  # Schmid 2017 Online Resource Table S5: theta_Trial (ka2) = 0.756 (RSE 7.72%; 95% CI 0.642-0.870); reference 'LUME-Lung 1 + LUME-Lung 2' = 1.00 (fixed)
+    cov_nonaden_ka_bibf      <- 1.36;      label("Multiplicative effect on BIBF 1202 ka2 for non-adenocarcinoma NSCLC (unitless)")  # Schmid 2017 Online Resource Table S5: theta_NSCLC_histology 'non-adenocarcinoma' = 1.36 (RSE 8.90%; 95% CI 1.12-1.60); reference 'adenocarcinoma' = 1.00 (fixed)
 
     # ----- Inter-individual variability (Schmid 2017 Table 3 and Online Resource Table S5) -----
     # Convert reported CV% to omega^2 via the exact log-normal identity
@@ -303,13 +303,13 @@ Schmid_2017_nintedanib <- function() {
 
     # ----- Individual nintedanib parameters -----
     # Allometric WT on CL (estimated exponent 0.619).
-    cl <- exp(lcl) * (WT / ref_wt)^e_wt_cl
+    cl <- exp(lcl) * (WT / ref_wt)^cov_wt_cl
 
     # V2 with IIV (no covariates other than the log-normal random effect).
     vc <- exp(lvc + etalvc)
 
     # Absorption rate ka with IIV and the phase-II trial multiplier.
-    ka <- exp(lka + etalka) * e_studyphii_ka^trial_KA_ph2
+    ka <- exp(lka + etalka) * cov_studyphii_ka^trial_KA_ph2
 
     # Absorption lag time (no IIV, no covariates).
     tlag <- exp(ltlag)
@@ -321,11 +321,11 @@ Schmid_2017_nintedanib <- function() {
     #   - Trial group (NSCLC phase II + LUME-Lung 2 vs reference)
     #   - IIV on F1
     fdepot <- exp(lfdepot + etalfdepot) *
-              e_indchitwn_fdepot^RACE_IND_CHI_TWN *
-              e_korean_fdepot^RACE_KOREAN *
-              (1 + e_age_fdepot * (AGE - ref_age)) *
-              e_smoke_fdepot^SMOKE *
-              e_studyhi_fdepot^trial_F1_hi
+              cov_indchitwn_fdepot^RACE_IND_CHI_TWN *
+              cov_korean_fdepot^RACE_KOREAN *
+              (1 + cov_age_fdepot * (AGE - ref_age)) *
+              cov_smoke_fdepot^SMOKE *
+              cov_studyhi_fdepot^trial_F1_hi
 
     # ----- Individual BIBF 1202 parameters -----
     # CL2/F estimated, no IIV reported.
@@ -346,8 +346,8 @@ Schmid_2017_nintedanib <- function() {
     # The model body computes ka2 by multiplying the parent ka by the
     # encoded ratio and applying the metabolite-specific covariates.
     ka_bibf <- ka * exp(lka_bibf - lka) *
-               e_studyphii_ka_bibf^trial_KA_ph2 *
-               e_nonaden_ka_bibf^TUMTP_NSCLC_NONADENO
+               cov_studyphii_ka_bibf^trial_KA_ph2 *
+               cov_nonaden_ka_bibf^TUMTP_NSCLC_NONADENO
 
     # ALAG2 = ALAG * theta_ALAG2ALAG (theta_ALAG2ALAG = 1.00 fixed); no
     # additional covariates. The encoded ltlag_bibf is fixed at the
@@ -355,12 +355,12 @@ Schmid_2017_nintedanib <- function() {
     tlag_bibf <- exp(ltlag_bibf)
 
     # BIBF 1202 hockey-stick LDH factor: (1 - coef * (bp - LDH)) when
-    # LDH < bp, else 1. The (LDH < e_ldh_bp_fdepot_bibf) term returns
+    # LDH < bp, else 1. The (LDH < cov_ldh_bp_fdepot_bibf) term returns
     # 1 if true and 0 if false in rxode2, so multiplying by that flag
     # zeros out the correction when LDH is at or above the breakpoint.
-    ldh_below_bp <- (LDH < e_ldh_bp_fdepot_bibf)
-    ldh_drop     <- (e_ldh_bp_fdepot_bibf - LDH) * ldh_below_bp
-    ldh_factor   <- 1 - e_ldh_coef_fdepot_bibf * ldh_drop
+    ldh_below_bp <- (LDH < cov_ldh_bp_fdepot_bibf)
+    ldh_drop     <- (cov_ldh_bp_fdepot_bibf - LDH) * ldh_below_bp
+    ldh_factor   <- 1 - cov_ldh_coef_fdepot_bibf * ldh_drop
 
     # BIBF 1202 F2 = F1 * theta_F2F1 * (WT/71.5)^theta_WT *
     #   theta_Ethnicity_BIBF * theta_ECOG * ldh_factor * exp(eta_F2)
@@ -369,10 +369,10 @@ Schmid_2017_nintedanib <- function() {
     # (parent F1 already includes etalfdepot via the fdepot factor).
     fdepot_bibf <- fdepot *
                    exp(lfdepot_bibf + etalfdepot_bibf) *
-                   (WT / ref_wt)^e_wt_fdepot_bibf *
-                   e_indian_fdepot_bibf^RACE_INDIAN *
-                   e_asiannonind_fdepot_bibf^race_asian_nonind *
-                   e_ecog_fdepot_bibf^ECOG_GE1 *
+                   (WT / ref_wt)^cov_wt_fdepot_bibf *
+                   cov_indian_fdepot_bibf^RACE_INDIAN *
+                   cov_asiannonind_fdepot_bibf^race_asian_nonind *
+                   cov_ecog_fdepot_bibf^ECOG_GE1 *
                    ldh_factor
 
     # ----- Metabolite formation rate constant -----

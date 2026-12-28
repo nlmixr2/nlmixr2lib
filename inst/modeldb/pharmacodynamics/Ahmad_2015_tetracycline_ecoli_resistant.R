@@ -151,7 +151,7 @@ Ahmad_2015_tetracycline_ecoli_resistant <- function() {
     # the intercept as EC50 at the reference MIC of 1 ug/mL.
     lec50 <- log(0.493)
     label("Log tetracycline EC50 at the reference MIC of 1 ug/mL (ug/mL)") # Figure 3d (digitised): log-log intercept, EC50 = 0.493 ug/mL at MIC = 1 ug/mL
-    e_mic_ec50 <- 1.001
+    cov_mic_ec50 <- 1.001
     label("Log-log slope of EC50 on MIC, power exponent (unitless)") # Figure 3d (digitised): slope 1.001 on log-log scale, R^2 = 0.99 (EC50 approximately proportional to MIC)
     micref <- fixed(1)
     label("Reference MIC for the EC50-MIC power relationship (ug/mL)") # design constant: EC50 intercept is referenced to MIC = 1 ug/mL
@@ -173,7 +173,7 @@ Ahmad_2015_tetracycline_ecoli_resistant <- function() {
     hill <- exp(lhill)
 
     # EC50 as a power function of the strain MIC (Figure 3d log-log line).
-    ec50 <- exp(lec50) * (MIC / micref)^e_mic_ec50
+    ec50 <- exp(lec50) * (MIC / micref)^cov_mic_ec50
 
     # Ahmad 2015 Equation 2 (simplified): net E. coli growth rate under a
     # static tetracycline concentration. alpha = alphamax at zero drug and

@@ -44,7 +44,7 @@ Tang_2020_nintedanib_exacerbation_baseline <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Log-linear effect centred at 67 years, the cohort median: exp(e_age_haz * (AGE - 67)) (Equation 7).",
+      notes = "Log-linear effect centred at 67 years, the cohort median: exp(cov_age_haz * (AGE - 67)) (Equation 7).",
       source_name = "AGE"
     ),
     FVC_PCTPRED = list(
@@ -54,7 +54,7 @@ Tang_2020_nintedanib_exacerbation_baseline <- function() {
       reference_category = NULL,
       notes = paste(
         "Log-linear effect centred at 77.36 %, the cohort median:",
-        "exp(e_fvcpp_haz * (FVC_PCTPRED - 77.36)) (Equation 7). The OBSERVED",
+        "exp(cov_fvcpp_haz * (FVC_PCTPRED - 77.36)) (Equation 7). The OBSERVED",
         "baseline spirometry value. Baseline absolute FVC was also",
         "significant univariately but was dropped from the stepwise search",
         "because it is highly correlated with FVC percent predicted",
@@ -106,18 +106,18 @@ Tang_2020_nintedanib_exacerbation_baseline <- function() {
   #   likelihood directly).
   ini({
     lhaz_base <- log(0.0458); label("Baseline hazard of a first acute exacerbation at the reference covariates (1/year)") # Table 3 upper block 'lambda (year-1)' = 0.0458 (RSE 16.5%)
-    e_age_haz <- 0.0431; label("Log-hazard change per year of age above 67 years (1/year)") # Table 3 upper block 'theta AGE (year-1)' = 0.0431 (RSE 34.4%)
-    e_fvcpp_haz <- -0.0435; label("Log-hazard change per percent of baseline FVC percent predicted above 77.36 % (1/%)") # Table 3 upper block 'theta B0FVCPP (%-1)' = -0.0435 (RSE 23.3%)
-    e_oxysup_haz <- 0.763; label("Log-hazard change with supplemental oxygen use at baseline (unitless)") # Table 3 upper block 'theta OXYGEN' = 0.763 (RSE 38.2%)
+    cov_age_haz <- 0.0431; label("Log-hazard change per year of age above 67 years (1/year)") # Table 3 upper block 'theta AGE (year-1)' = 0.0431 (RSE 34.4%)
+    cov_fvcpp_haz <- -0.0435; label("Log-hazard change per percent of baseline FVC percent predicted above 77.36 % (1/%)") # Table 3 upper block 'theta B0FVCPP (%-1)' = -0.0435 (RSE 23.3%)
+    cov_oxysup_haz <- 0.763; label("Log-hazard change with supplemental oxygen use at baseline (unitless)") # Table 3 upper block 'theta OXYGEN' = 0.763 (RSE 38.2%)
   })
   model({
     # Equation 7: proportional hazards, continuous covariates centred at
     # their cohort medians.
     hazard <- exp(
       lhaz_base +
-        e_age_haz * (AGE - 67) +
-        e_fvcpp_haz * (FVC_PCTPRED - 77.36) +
-        e_oxysup_haz * OXYSUP_LOW
+        cov_age_haz * (AGE - 67) +
+        cov_fvcpp_haz * (FVC_PCTPRED - 77.36) +
+        cov_oxysup_haz * OXYSUP_LOW
     )
 
     cumhaz(0) <- 0

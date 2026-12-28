@@ -517,7 +517,7 @@ same typical values, albumin exponent and body-weight exponents:
 ```{r frymoyer-agreement}
 fry_ui <- rxode2::rxode2(readModelDb("Frymoyer_2017_infliximab"))
 kim_ui <- rxode2::rxode2(readModelDb("Kim_2025_infliximab_fasanmade_combined"))
-shared <- c("lcl", "lvc", "lvp", "lq", "e_wt_cl", "e_wt_vc", "e_wt_vp", "e_alb_cl")
+shared <- c("lcl", "lvc", "lvp", "lq", "cov_wt_cl", "cov_wt_vc", "cov_wt_vp", "cov_alb_cl")
 agreement <- tibble::tibble(
   parameter = shared,
   `Frymoyer 2017` = unname(fry_ui$theta[shared]),
@@ -565,7 +565,7 @@ rounding of 1.292 vs 1.291.
   * *Clearance is stratified, not offset.* A wholly separate typical CL **and a
     separate CL eta** are estimated in each ADA stratum (0.288 vs 0.768 L/day),
     so the file uses the stratum-suffix convention (`lcl_ada_neg` /
-    `lcl_ada_pos`) rather than a reference value plus `e_ada_cl`.
+    `lcl_ada_pos`) rather than a reference value plus `cov_ada_cl`.
   * *The central volume is an additive decomposition.* `Vc = 1.7*(WT/67) +
     [1.1 female | 2.3 male]` -- a weight-proportional term plus a
     weight-independent sex intercept, each with its own eta, and linear in
@@ -582,9 +582,9 @@ rounding of 1.292 vs 1.291.
   Fasanmade streams state CL, Vc and Vp per kilogram (`TVCL = THETA(1)*WGT/1000`)
   and estimate the weight exponent on the per-kg value. Multiplying by `WT` to
   obtain the total parameter adds 1, so the files write
-  `e_wt_cl <- 1 + (-0.313)` (combined) and `e_wt_cl <- 1 + (-0.34)` (paediatric),
-  and likewise for Vc and Vp, and apply `(WT / ref)^e_wt_cl` in `model()`. Each
-  `e_wt_*` is therefore the exponent on the total parameter, as everywhere else in
+  `cov_wt_cl <- 1 + (-0.313)` (combined) and `cov_wt_cl <- 1 + (-0.34)` (paediatric),
+  and likewise for Vc and Vp, and apply `(WT / ref)^cov_wt_cl` in `model()`. Each
+  `cov_wt_*` is therefore the exponent on the total parameter, as everywhere else in
   the library, and the source theta stays visible in the `ini()` line.
 * **IIV scale.** Kim 2025's streams use `OMEGA = CV^2`, not the exact log-normal
   `omega^2 = log(1 + CV^2)`. The published variances are carried through

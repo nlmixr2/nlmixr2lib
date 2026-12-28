@@ -79,16 +79,16 @@ identical for THETA(1) to THETA(67).
 |----------------------|-------|-----------------|
 | Two-compartment PK, zero-order input into depot then lagged first-order absorption | -- | Methods, "Population PK model predictions"; code `ADVAN4 TRANS4`, `D1`, `ALAG1` |
 | `lcl` (CL, healthy) | 111.640 L/h, fixed | code THETA(1) |
-| `e_patient_cl` | -0.449422, fixed | code THETA(59) `CL_Disease`; `HEAL = 1` hard-coded |
+| `cov_patient_cl` | -0.449422, fixed | code THETA(59) `CL_Disease`; `HEAL = 1` hard-coded |
 | `lvc` (Vc, male) | 427.286 L, fixed | code THETA(2) |
-| `e_sexf_vc` | -0.179533, fixed | code THETA(56) `VC_SEX` |
+| `cov_sexf_vc` | -0.179533, fixed | code THETA(56) `VC_SEX` |
 | `lq` | 13.2628 L/h, fixed | code THETA(4) |
 | `lvp` | 238.293 L, fixed | code THETA(5) |
 | `ld1` | 0.404137 h, fixed | code THETA(13) `Common D1` |
 | `lka` (SD-OCT) | 0.966598 1/h, fixed | code THETA(7) `KaOCT`; THETA(60) `Ka_Migraine` = 0 |
 | `lka_hme` (HME, low compression) | 7.70373 1/h, fixed | code THETA(21) `KaHME_LowCompre` |
 | `lfdepot` (SD-OCT) | 1, fixed | code THETA(10) `F1OCT` |
-| `e_attack_fdepot` | -0.313590, fixed | code THETA(61) `F1_Migraine`; `MIGRAINE = 1` hard-coded |
+| `cov_attack_fdepot` | -0.313590, fixed | code THETA(61) `F1_Migraine`; `MIGRAINE = 1` hard-coded |
 | `lfdepot_hme` | 1.13816, fixed | code THETA(25) `F1HME_LowCompre` |
 | `ltlag` (SD-OCT) | 0.119507 h, fixed | code THETA(29) `ALAG1OCT` |
 | `ltlag_hme` | 0.218030 h, fixed | code THETA(33) x THETA(34) (= 1) |
@@ -97,7 +97,7 @@ identical for THETA(1) to THETA(67).
 | `logite0` ($\beta_0$) | -2.09 (final), -2.32 (delinked) | Table 2 |
 | `logitstep1` ($\beta_1$) | 1.83 (final, `beta1,pbo`); 1.76 (delinked, `beta1,trt`) | Table 2 |
 | `logitstep1_placebo` | 2.30 (delinked only, `beta1,pbo`) | Table 2; code THETA(69) for `DOSE = 0` |
-| `e_headache_sev_bl_logit` | -0.563 (final), -0.575 (delinked) | Table 2, "Headache severity"; code THETA(76) |
+| `cov_headache_sev_bl_logit` | -0.563 (final), -0.575 (delinked) | Table 2, "Headache severity"; code THETA(76) |
 | `emax` | 1.12 (final), 1.31 (delinked) | Table 2 |
 | `lec50` | 41.9 nM (final), 20.2 nM (delinked) | Table 2 |
 | Molecular weight 549.55 g/mol | -- | ubrogepant C29H26F3N5O3 (not in the article; see Assumptions) |
@@ -216,7 +216,7 @@ Figure S7 shows typical plasma profiles after 50 mg in fasted male patients.
 The HME tablet absorbs about eight times faster (`ka` 7.70 versus 0.967 1/h)
 with 14% higher relative bioavailability. The figure's SD-OCT curve matches the
 packaged model only when the migraine-attack reduction of SD-OCT
-bioavailability (`e_attack_fdepot`, exp(-0.314) = 0.73) is switched off, so
+bioavailability (`cov_attack_fdepot`, exp(-0.314) = 0.73) is switched off, so
 both versions are drawn below; the points are read off Figure S7 by the
 maintainers.
 
@@ -228,7 +228,7 @@ pk_events <- function(form) {
     as.data.frame() |>
     mutate(SEXF = 0, HEADACHE_SEV_BL = 0, FORM_UBROGEPANT_HME = form)
 }
-mod_noattack <- mod_final |> rxode2::ini(e_attack_fdepot = 0)
+mod_noattack <- mod_final |> rxode2::ini(cov_attack_fdepot = 0)
 pk <- bind_rows(
   rxode2::rxSolve(mod_final, pk_events(0), returnType = "data.frame") |>
     mutate(formulation = "SD-OCT, dosed during an attack (model)"),

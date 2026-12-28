@@ -88,8 +88,8 @@ Ji_2020_benapenem <- function() {
     lvp <- log(2.93); label("Peripheral volume (L)") # Table 4: V2 = 2.93 L (RSE 4%)
     ld1 <- log(0.404); label("Estimated infusion duration D1 (h)") # Table 4: D1 = 0.404 h (RSE 1%)
 
-    e_dose_cl <- 0.183; label("Power exponent of dose / 250 mg on CL (unitless)") # Table 4: Dose_CL = 0.183 (RSE 8%); Equation 3
-    e_dose_vc <- 0.184; label("Power exponent of dose / 250 mg on V1 (unitless)") # Table 4: Dose_V1 = 0.184 (RSE 7%); Equation 4
+    cov_dose_cl <- 0.183; label("Power exponent of dose / 250 mg on CL (unitless)") # Table 4: Dose_CL = 0.183 (RSE 8%); Equation 3
+    cov_dose_vc <- 0.184; label("Power exponent of dose / 250 mg on V1 (unitless)") # Table 4: Dose_V1 = 0.184 (RSE 7%); Equation 4
 
     # Two-site plasma protein-binding model (Equation 9), human column of
     # Table 5. Fitted to in vitro binding data before the PK model was
@@ -109,8 +109,8 @@ Ji_2020_benapenem <- function() {
     addSd <- 0.233; label("Additive residual error (mg/L)") # Table 4: Add. error = 0.233 (RSE 15%)
   })
   model({
-    cl <- exp(lcl + etalcl) * (DOSE_BENAPENEM_MG / 250)^e_dose_cl
-    vc <- exp(lvc + etalvc) * (DOSE_BENAPENEM_MG / 250)^e_dose_vc * (WT / 70)
+    cl <- exp(lcl + etalcl) * (DOSE_BENAPENEM_MG / 250)^cov_dose_cl
+    vc <- exp(lvc + etalvc) * (DOSE_BENAPENEM_MG / 250)^cov_dose_vc * (WT / 70)
     q <- exp(lq)
     vp <- exp(lvp)
 

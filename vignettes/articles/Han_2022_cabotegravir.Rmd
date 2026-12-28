@@ -67,13 +67,13 @@ Methods 2.2-2.3.
 | `lvc` (V2/F) | log(5.27) L | Table 3 |
 | `lq` (Q/F) | log(0.507) L/h | Table 3 |
 | `lvp` (V3/F) | log(2.43) L | Table 3 |
-| `e_wt_cl_q` | 0.618 | Table 3 'BWT on CL/F and Q/F'; reference 76.6 kg from the Results 3.2 equations |
-| `e_wt_vc_vp` | 0.702 | Table 3 'BWT on V2/F and V3/F' |
-| `e_smoke_cl` | 0.174 | Table 3 'Smoke on CL/F 17.4%'; equation '(1 + 17.4% if current smoker)' |
-| `e_sexf_ka_im` | -0.509 | Table 3 'Female on KALA 50.9%'; equation '(1 - 50.9% if female)' |
-| `e_bmi_ka_im` | -0.766 | Table 3 'BMI exponent on KALA 0.766', reference 25.4 kg/m^2; sign from Discussion |
-| `e_inj_split_ka_im` | 0.478 | Table 3 'Split on KALA 47.8%'; equation '(1 + 47.8% if split)' |
-| `e_needle_len_in_ka_im` | 0.478 | Table 3 'NDL exponent on KALA', reference 1.5 inch |
+| `cov_wt_cl_q` | 0.618 | Table 3 'BWT on CL/F and Q/F'; reference 76.6 kg from the Results 3.2 equations |
+| `cov_wt_vc_vp` | 0.702 | Table 3 'BWT on V2/F and V3/F' |
+| `cov_smoke_cl` | 0.174 | Table 3 'Smoke on CL/F 17.4%'; equation '(1 + 17.4% if current smoker)' |
+| `cov_sexf_ka_im` | -0.509 | Table 3 'Female on KALA 50.9%'; equation '(1 - 50.9% if female)' |
+| `cov_bmi_ka_im` | -0.766 | Table 3 'BMI exponent on KALA 0.766', reference 25.4 kg/m^2; sign from Discussion |
+| `cov_inj_split_ka_im` | 0.478 | Table 3 'Split on KALA 47.8%'; equation '(1 + 47.8% if split)' |
+| `cov_needle_len_in_ka_im` | 0.478 | Table 3 'NDL exponent on KALA', reference 1.5 inch |
 | `etalka_oral` | 0.58736 | Table 3 IIV 89.4%, log(1 + 0.894^2) |
 | `etalka_im` | 0.28911 | Table 3 IIV 57.9% |
 | `etalcl` | 0.052867 | Table 3 IIV 23.3% |
@@ -107,9 +107,9 @@ beta_half_life <- function(cl, vc, q, vp) {
 }
 
 cl_ns <- exp(p[["lcl"]])
-cl_sm <- exp(p[["lcl"]]) * (1 + p[["e_smoke_cl"]])
+cl_sm <- exp(p[["lcl"]]) * (1 + p[["cov_smoke_cl"]])
 ka_im_m <- exp(p[["lka_im"]])
-ka_im_f <- exp(p[["lka_im"]]) * (1 + p[["e_sexf_ka_im"]])
+ka_im_f <- exp(p[["lka_im"]]) * (1 + p[["cov_sexf_ka_im"]])
 
 hl <- tibble::tribble(
   ~quantity, ~published, ~model,
@@ -117,7 +117,7 @@ hl <- tibble::tribble(
   "Oral t1/2, current smoker (h)", 31.2, beta_half_life(cl_sm, exp(p[["lvc"]]), exp(p[["lq"]]), exp(p[["lvp"]])),
   "LA t1/2, men (weeks)", 5.6, log(2) / ka_im_m / 168,
   "LA t1/2, women (weeks)", 11.5, log(2) / ka_im_f / 168,
-  "KALA ratio, BMI 32.5 vs 20.9", 1 - 0.286, (32.5 / 20.9)^p[["e_bmi_ka_im"]]
+  "KALA ratio, BMI 32.5 vs 20.9", 1 - 0.286, (32.5 / 20.9)^p[["cov_bmi_ka_im"]]
 ) |>
   mutate(pct_diff = 100 * (model - published) / published)
 

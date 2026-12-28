@@ -168,8 +168,8 @@ Yoon_2023_vancomycin <- function() {
     # Allometric exponents. Yoon 2023 Eq. 1-2 write the exponents into the
     # model as the canonical 0.75 / 1 without reporting an estimate or an
     # RSE for either, so both are fixed.
-    e_wt_cl_q  <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)")      # Yoon 2023 Eq. 2 (WT/70)^0.75
-    e_wt_vc_vp <- fixed(1);    label("Allometric exponent on V and Vp (unitless)")      # Yoon 2023 Eq. 1 (WT/70)
+    cov_wt_cl_q  <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)")      # Yoon 2023 Eq. 2 (WT/70)^0.75
+    cov_wt_vc_vp <- fixed(1);    label("Allometric exponent on V and Vp (unitless)")      # Yoon 2023 Eq. 1 (WT/70)
 
     # ------------------------------------------------------------------
     # Renal-function submodel (Yoon 2023 Eq. 5-7).
@@ -181,7 +181,7 @@ Yoon_2023_vancomycin <- function() {
     # ------------------------------------------------------------------
     kcr_agege30 <- -0.0127; label("Age coefficient of creatinine production rate for age >= 30 years (1/year)")  # Yoon 2023 Table 3 kCr (if age >= 30) = -0.0127 (RSE 14.3%)
     kcr_agelt30 <-  0.0193; label("Age coefficient of creatinine production rate for age < 30 years (1/year)")   # Yoon 2023 Table 3 kCr (if age < 30) = 0.0193 (RSE 37.9%)
-    e_crcl_cl   <-  0.655;  label("Exponent on the creatinine-clearance ratio for CL (unitless)")                # Yoon 2023 Table 3 lambda = 0.655 (RSE 3.66%)
+    cov_crcl_cl   <-  0.655;  label("Exponent on the creatinine-clearance ratio for CL (unitless)")                # Yoon 2023 Table 3 lambda = 0.655 (RSE 3.66%)
     ktox        <-  0.00598; label("First-order rate of nephrotoxicity-driven decline in creatinine clearance (1/day)")  # Yoon 2023 Table 3 ktox = 0.00598 (RSE 19.9%)
 
     # Maturation of clearance with postmenstrual age (Yoon 2023 Eq. 8).
@@ -191,11 +191,11 @@ Yoon_2023_vancomycin <- function() {
     # ------------------------------------------------------------------
     # Covariate effects on CL and V (Yoon 2023 Eq. 15-16, Table 3).
     # ------------------------------------------------------------------
-    e_age_vc       <-  0.00957; label("Exponential coefficient of age on V, centred at 40 years (1/year)")  # Yoon 2023 Table 3 kV = 0.00957 (RSE 8.88%)
-    e_bun_cl       <- -0.00874; label("Exponential coefficient of BUN on CL, centred at 15 mg/dL (dL/mg)")  # Yoon 2023 Table 3 kBUN = -0.00874 (RSE 13.2%)
-    e_dis_renal_cl <- -0.237;   label("Proportional change in CL with a history of renal disease (fraction)")  # Yoon 2023 Table 3 thetaREN = -0.237 (RSE 13.0%)
-    e_sexf_cl      <- -0.199;   label("Proportional change in CL for female sex (fraction)")                   # Yoon 2023 Table 3 thetaFEM = -0.199 (RSE 12.7%)
-    e_dis_diab_cl  <- -0.151;   label("Proportional change in CL with diabetes (fraction)")                    # Yoon 2023 Table 3 thetaDM = -0.151 (RSE 22.3%)
+    cov_age_vc       <-  0.00957; label("Exponential coefficient of age on V, centred at 40 years (1/year)")  # Yoon 2023 Table 3 kV = 0.00957 (RSE 8.88%)
+    cov_bun_cl       <- -0.00874; label("Exponential coefficient of BUN on CL, centred at 15 mg/dL (dL/mg)")  # Yoon 2023 Table 3 kBUN = -0.00874 (RSE 13.2%)
+    cov_dis_renal_cl <- -0.237;   label("Proportional change in CL with a history of renal disease (fraction)")  # Yoon 2023 Table 3 thetaREN = -0.237 (RSE 13.0%)
+    cov_sexf_cl      <- -0.199;   label("Proportional change in CL for female sex (fraction)")                   # Yoon 2023 Table 3 thetaFEM = -0.199 (RSE 12.7%)
+    cov_dis_diab_cl  <- -0.151;   label("Proportional change in CL with diabetes (fraction)")                    # Yoon 2023 Table 3 thetaDM = -0.151 (RSE 22.3%)
 
     # ------------------------------------------------------------------
     # PD: CRP proliferation-transit cascade (Yoon 2023 Eq. 9-14, Table 4).
@@ -206,8 +206,8 @@ Yoon_2023_vancomycin <- function() {
     lkdis  <- log(0.00192); label("First-order disease-progression rate constant (1/h)")                         # Yoon 2023 Table 4 kD = 0.00192 (RSE 29.2%)
     scrp   <- 102;          label("Scaling factor of disease severity on CRP production (unitless)")             # Yoon 2023 Table 4 SCRP = 102 (RSE 6.56%)
 
-    e_dis_pneumonia_ktr <- 0.0058;   label("Additive change in the CRP transit rate constant with pneumonia (1/h)")  # Yoon 2023 Table 4 thetaPNE = 0.0058 (RSE 17.2%)
-    e_auc_kdis          <- 0.000239; label("Coefficient of cumulative vancomycin AUC on the drug effect (L/(mg*h))") # Yoon 2023 Table 4 alpha = 0.000239 (RSE 8.12%)
+    cov_dis_pneumonia_ktr <- 0.0058;   label("Additive change in the CRP transit rate constant with pneumonia (1/h)")  # Yoon 2023 Table 4 thetaPNE = 0.0058 (RSE 17.2%)
+    cov_auc_kdis          <- 0.000239; label("Coefficient of cumulative vancomycin AUC on the drug effect (L/(mg*h))") # Yoon 2023 Table 4 alpha = 0.000239 (RSE 8.12%)
 
     # ------------------------------------------------------------------
     # Between-subject variability. Table 3 and Table 4 report these on the
@@ -262,7 +262,7 @@ Yoon_2023_vancomycin <- function() {
     kcr  <- kcr_agege30 * (AGE >= 30) + kcr_agelt30 * (AGE < 30)
     rcr  <- 64.2 * exp(kcr * (AGE - 30))
     crcl <- rcr / CREAT * exp(-ktox * t / 24)
-    fren <- (crcl / 64.2)^e_crcl_cl
+    fren <- (crcl / 64.2)^cov_crcl_cl
 
     # 2. Maturation factor Fmat (Yoon 2023 Eq. 8); PAGE in weeks.
     #    Applied continuously rather than gated at age 4: the paper's prose
@@ -272,21 +272,21 @@ Yoon_2023_vancomycin <- function() {
     fmat <- PAGE^h_pma_cl / (tmat50_cl^h_pma_cl + PAGE^h_pma_cl)
 
     # 3. Remaining covariate functions (Yoon 2023 Eq. 15-16).
-    covcl <- exp(e_bun_cl * (BUN - 15)) *
-      (1 + e_sexf_cl * SEXF) *
-      (1 + e_dis_diab_cl * DIS_DIAB) *
-      (1 + e_dis_renal_cl * DIS_RENAL)
-    covv <- exp(e_age_vc * (AGE - 40))
+    covcl <- exp(cov_bun_cl * (BUN - 15)) *
+      (1 + cov_sexf_cl * SEXF) *
+      (1 + cov_dis_diab_cl * DIS_DIAB) *
+      (1 + cov_dis_renal_cl * DIS_RENAL)
+    covv <- exp(cov_age_vc * (AGE - 40))
 
     # 4. Individual PK parameters (Yoon 2023 Eq. 1-2).
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q * fren * fmat * covcl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc_vp * covv
-    q  <- exp(lq) * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q * fren * fmat * covcl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc_vp * covv
+    q  <- exp(lq) * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp
 
     # 5. Individual PD parameters (Yoon 2023 Table 4 and Results 3.3).
     #    ktr rises ADDITIVELY with pneumonia: ktr = theta_ktr + thetaPNE * PNE.
-    ktr   <- exp(lktr) + e_dis_pneumonia_ktr * DIS_PNEUMONIA
+    ktr   <- exp(lktr) + cov_dis_pneumonia_ktr * DIS_PNEUMONIA
     kcrp  <- exp(lkout)
     crp0  <- exp(lrbase + etalrbase)
     kdis  <- exp(lkdis + etalkdis)
@@ -310,7 +310,7 @@ Yoon_2023_vancomycin <- function() {
     #    which is exactly where Figure 6 shows the dose arms separating.
     d/dt(auc_total) <- Cc
 
-    edrug <- e_auc_kdis * auc_total
+    edrug <- cov_auc_kdis * auc_total
 
     # 9. CRP cascade (Yoon 2023 Eq. 9-13). Kin = Kout = ktr, "assumed for
     #    numerical simplicity" (Methods section 2.5).

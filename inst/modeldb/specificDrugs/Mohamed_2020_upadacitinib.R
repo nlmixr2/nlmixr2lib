@@ -129,17 +129,17 @@ Mohamed_2020_upadacitinib <- function() {
     label("Absorption lag time, IR formulation (h)") # Table S3 'ALAG1 (h)' = 0.4690 (RSE 0.0147%)
 
     # ---- Covariate effects (Table S3 footnotes b-d) -----------------------------
-    e_dis_ra_cl <- log(0.779)
+    cov_dis_ra_cl <- log(0.779)
     label("Log ratio of CL/F, RA patients vs non-RA subjects (unitless)") # Table S3 'Ratio of CL/F in RA Patients Compared to non-RA subjects' = 0.779
-    e_sexf_cl <- log(0.850)
+    cov_sexf_cl <- log(0.850)
     label("Log ratio of CL/F, female vs male (unitless)") # Table S3 'Ratio of CL/F in Females Compared to Males' = 0.850
-    e_crcl_cl <- 0.313
+    cov_crcl_cl <- 0.313
     label("Power exponent of creatinine clearance on CL/F (unitless)") # Table S3 'Exponent for the Effect of CrCL on CL/F' = 0.313
-    e_sexf_vc <- log(0.748)
+    cov_sexf_vc <- log(0.748)
     label("Log ratio of Vc/F, female vs male (unitless)") # Table S3 'Ratio of Vc/F in Females Compared to Males' = 0.748
-    e_wt_vc <- 0.490
+    cov_wt_vc <- 0.490
     label("Power exponent of body weight on Vc/F (unitless)") # Table S3 'Exponent for the Effect of Bodyweight on Vc/F' = 0.490
-    e_pat_ka <- log(1.63)
+    cov_pat_ka <- log(1.63)
     label("Log ratio of Ka, RA or CD patients vs healthy subjects (unitless)") # Table S3 'Ratio of KA in RA or CD Patients Compared to healthy subjects' = 1.63
 
     # ---- Lag-time inter-occasion variability shape (Table S3) --------------------
@@ -194,15 +194,15 @@ Mohamed_2020_upadacitinib <- function() {
 
     # ---- Disease-stratified interindividual variability --------------------
     # Only the variance differs between the strata; the typical CL/F is shared
-    # by healthy and CD subjects and scaled by e_dis_ra_cl for RA.
+    # by healthy and CD subjects and scaled by cov_dis_ra_cl for RA.
     etalcl_eff <- etalcl_hv * is_hv + etalcl_ra * DIS_RA + etalcl_cd * DIS_CD
     etalvc_eff <- etalvc_hv * is_hv + etalvc_pat * pat
 
     cl <- exp(
-      lcl + etalcl_eff + e_dis_ra_cl * DIS_RA + e_sexf_cl * SEXF +
-        e_crcl_cl * log(CRCL / ref_crcl)
+      lcl + etalcl_eff + cov_dis_ra_cl * DIS_RA + cov_sexf_cl * SEXF +
+        cov_crcl_cl * log(CRCL / ref_crcl)
     )
-    vc <- exp(lvc + etalvc_eff + e_sexf_vc * SEXF + e_wt_vc * log(WT / ref_wt))
+    vc <- exp(lvc + etalvc_eff + cov_sexf_vc * SEXF + cov_wt_vc * log(WT / ref_wt))
     vp <- exp(lvp)
     q <- exp(lq)
 
@@ -214,7 +214,7 @@ Mohamed_2020_upadacitinib <- function() {
     tlag_ir <- exp(
       ltlag + etaltlag * STUDY_UPA_PHASE1 + iov_bc * (1 - STUDY_UPA_PHASE1)
     )
-    ka_ir <- exp(lka + e_pat_ka * pat + etalka)
+    ka_ir <- exp(lka + cov_pat_ka * pat + etalka)
 
     # ER branch (Table S4 control stream, FORM.EQ.2): KA, ALAG1 = ALAG2,
     # F1 = Frel * Frac, F2 = Frel * (1 - Frac), D2.

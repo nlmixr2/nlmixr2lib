@@ -192,7 +192,7 @@ Khwarg_2024_proguanil <- function() {
     # 0.42-fold lower in the CT genotype, compared to the CC genotype."
     # (0.416 rounds to the 0.42 quoted in the Abstract and Results.)
 
-    e_snp_oct1_clint <- 0.416
+    cov_snp_oct1_clint <- 0.416
     label("Relative fraction of OCT1-mediated hepatocyte uptake, SLC22A1 1022C>T CT vs CC (unitless)")  # Khwarg 2024 Table 3: FUP = 0.416 (RSE 54.1%)
 
     # ==================================================================
@@ -232,10 +232,10 @@ Khwarg_2024_proguanil <- function() {
     lq_liver_70 <- fixed(log(90))
     label("Hepatic blood flow of a typical 70 kg adult; assumed (L/h)")         # Khwarg 2024 Methods 'Structural model' / Equation 6: Q_BH = 90 L/h * (body weight / 70 kg)^0.75
 
-    e_wt_vh <- fixed(1)
+    cov_wt_vh <- fixed(1)
     label("Allometric exponent on body weight for liver volume (unitless)")          # Khwarg 2024 Equation 5 prints (body weight / 70 kg) with no exponent, i.e. exponent 1
 
-    e_wt_qbh <- fixed(0.75)
+    cov_wt_qbh <- fixed(0.75)
     label("Allometric exponent on body weight for hepatic blood flow (unitless)")    # Khwarg 2024 Equation 6 prints (body weight / 70 kg)^0.75
 
     # ==================================================================
@@ -330,8 +330,8 @@ Khwarg_2024_proguanil <- function() {
     #   Eq 6:  QBH = 90 L/h * (WT / 70 kg)^0.75
     #   Eq 7:  QH  = QBH * (1 - Hematocrit)
     fub <- fu_fix / bpr_fix
-    vh <- exp(lv_liver_70) * (WT / 70)^e_wt_vh
-    qbh <- exp(lq_liver_70) * (WT / 70)^e_wt_qbh
+    vh <- exp(lv_liver_70) * (WT / 70)^cov_wt_vh
+    qbh <- exp(lq_liver_70) * (WT / 70)^cov_wt_qbh
     qh <- qbh * (1 - hct_fix)
 
     # ------------------------------------------------------------------
@@ -344,7 +344,7 @@ Khwarg_2024_proguanil <- function() {
     # coded separately. EH is built on the blood-side flow QBH and blood
     # unbound fraction fub; CLH is then referenced back to plasma so that
     # it can multiply a plasma concentration in the ODEs.
-    uptake_clint <- fub * clint * e_snp_oct1_clint^SNP_SLC22A1_RS2282143
+    uptake_clint <- fub * clint * cov_snp_oct1_clint^SNP_SLC22A1_RS2282143
     eh <- uptake_clint / (qbh + uptake_clint)
     cl_h <- eh * qbh * bpr_fix
 

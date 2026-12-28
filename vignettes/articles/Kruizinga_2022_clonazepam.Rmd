@@ -103,8 +103,8 @@ table below collects them.
 | `lq` | log(61.37) L/h | Table 2, 'Q' |
 | `lvp` | log(130.6) L | Table 2, 'VD peripheral' |
 | `lfdepot` | fixed(log(1)) | Methods 2.4 (no bioavailability estimable from oral-only data) |
-| `e_wt_cl` (CL, Q) | fixed(0.75) | Methods 2.4; Table 2 footnote |
-| `e_wt_vc` (Vc, Vp) | fixed(1) | Methods 2.4; Table 2 footnote |
+| `cov_wt_cl` (CL, Q) | fixed(0.75) | Methods 2.4; Table 2 footnote |
+| `cov_wt_vc` (Vc, Vp) | fixed(1) | Methods 2.4; Table 2 footnote |
 | `lfcontam_saliva` | log(0.033e-3) | Table 2, 'F saliva' = 0.033 (% 1000^-1, per mille) |
 | `lkel_saliva` | log(1.95) 1/h | Table 2, 'Kel saliva'; Equation 1 |
 | `lv_saliva` | fixed(log(0.001)) L | Results 3.1 (1 mL fixed); Equation 3 |

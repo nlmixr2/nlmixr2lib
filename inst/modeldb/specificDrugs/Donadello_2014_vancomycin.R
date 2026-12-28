@@ -19,7 +19,7 @@ Donadello_2014_vancomycin <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = 0,
-      notes = "Source covariate 'presence of CRRT' (Results, 'Population pharmacokinetic model building'). CRRT was CVVHDF or CVVHF on a Prisma-Flex machine (Methods, 'Continuous renal replacement therapy'); 7/11 ECMO patients and 7/11 controls were on CRRT (Table 2, 'CRRT intensity ... (n = 7)'). The paper writes TVCL = CL * CL_CRRT * CL_NOCRRT, where CL_CRRT is 1 without CRRT and CL_NOCRRT is 1 with CRRT, so the estimated CL_CRRT = 0.6 multiplies CL in CRRT patients and the estimated CL_NOCRRT = 1.0 multiplies it in the others (Table 4 footnote: both are 'CL relative to population parameter estimate for CL'). Encoded as e_rrt_crrt_status_cl^RRT_CRRT_STATUS * e_nocrrt_cl^(1 - RRT_CRRT_STATUS). Direction: CRRT LOWERS total vancomycin CL (Discussion: 'total drug CL during CRRT was lower than in patients without CRRT'); in this cohort CRRT was started for acute kidney injury, so the CRRT group's native renal clearance is low.",
+      notes = "Source covariate 'presence of CRRT' (Results, 'Population pharmacokinetic model building'). CRRT was CVVHDF or CVVHF on a Prisma-Flex machine (Methods, 'Continuous renal replacement therapy'); 7/11 ECMO patients and 7/11 controls were on CRRT (Table 2, 'CRRT intensity ... (n = 7)'). The paper writes TVCL = CL * CL_CRRT * CL_NOCRRT, where CL_CRRT is 1 without CRRT and CL_NOCRRT is 1 with CRRT, so the estimated CL_CRRT = 0.6 multiplies CL in CRRT patients and the estimated CL_NOCRRT = 1.0 multiplies it in the others (Table 4 footnote: both are 'CL relative to population parameter estimate for CL'). Encoded as cov_rrt_crrt_status_cl^RRT_CRRT_STATUS * cov_nocrrt_cl^(1 - RRT_CRRT_STATUS). Direction: CRRT LOWERS total vancomycin CL (Discussion: 'total drug CL during CRRT was lower than in patients without CRRT'); in this cohort CRRT was started for acute kidney injury, so the CRRT group's native renal clearance is low.",
       source_name = "CRRT"
     )
   )
@@ -84,8 +84,8 @@ Donadello_2014_vancomycin <- function() {
     # Covariate effects: TVCL = CL * CL_CRRT * CL_NOCRRT (Results equation).
     # Table 4 prints both rows with '(L/h)' but its footnote defines them as
     # CL relative to the population CL, i.e. unitless multipliers.
-    e_rrt_crrt_status_cl <- 0.6; label("Multiplicative factor on CL in patients receiving CRRT (unitless)") # Table 4: CL_CRRT = 0.6 (SE 20.2%; bootstrap mean 0.6, 95% CI 0.2-0.8)
-    e_nocrrt_cl <- 1.0; label("Multiplicative factor on CL in patients not receiving CRRT (unitless)") # Table 4: CL_NOCRRT = 1.0 (SE 8.0%; bootstrap mean 0.9, 95% CI 0.6-1.2)
+    cov_rrt_crrt_status_cl <- 0.6; label("Multiplicative factor on CL in patients receiving CRRT (unitless)") # Table 4: CL_CRRT = 0.6 (SE 20.2%; bootstrap mean 0.6, 95% CI 0.2-0.8)
+    cov_nocrrt_cl <- 1.0; label("Multiplicative factor on CL in patients not receiving CRRT (unitless)") # Table 4: CL_NOCRRT = 1.0 (SE 8.0%; bootstrap mean 0.9, 95% CI 0.6-1.2)
 
     # Between-subject variability: Table 4 'Random effects BSV, % CV'; the
     # Methods use an exponential variability model, so omega^2 = log(1 + CV^2).
@@ -100,8 +100,8 @@ Donadello_2014_vancomycin <- function() {
   })
   model({
     cl <- exp(lcl + etalcl) *
-      e_rrt_crrt_status_cl^RRT_CRRT_STATUS *
-      e_nocrrt_cl^(1 - RRT_CRRT_STATUS)
+      cov_rrt_crrt_status_cl^RRT_CRRT_STATUS *
+      cov_nocrrt_cl^(1 - RRT_CRRT_STATUS)
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp + etalvp)
     q <- exp(lq)

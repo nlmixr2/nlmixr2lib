@@ -56,7 +56,7 @@ Kloprogge_2013_lumefantrine <- function() {
         "and 17 non-pregnant post-partum controls with dense venous",
         "sampling. The paper applies pregnancy as a categorical relative",
         "difference on intercompartmental clearance Q/F:",
-        "Q_indiv = TVQ * (1 + e_preg_q * PREG) with e_preg_q = -0.365,",
+        "Q_indiv = TVQ * (1 + cov_preg_q * PREG) with cov_preg_q = -0.365,",
         "so pregnant women have ~36.5% lower Q/F than non-pregnant women",
         "(reference category 0 = non-pregnant). Sign convention matches",
         "Table 2 'Pregnancy on Q'.",
@@ -74,8 +74,8 @@ Kloprogge_2013_lumefantrine <- function() {
         "median 36.9 degC (Table 1, all-cohort column); range 36.0-39.8",
         "degC. Kloprogge 2013 applies a linear-deviation effect on the",
         "mean absorption transit time:",
-        "MTT_indiv = TVMTT * (1 + e_bodytemp_mtt * (BODYTEMP - 36.9))",
-        "with e_bodytemp_mtt = +0.165 per degC. Per the paper's",
+        "MTT_indiv = TVMTT * (1 + cov_bodytemp_mtt * (BODYTEMP - 36.9))",
+        "with cov_bodytemp_mtt = +0.165 per degC. Per the paper's",
         "Discussion, higher fever is plausibly associated with reduced",
         "gut motility and prolonged lumefantrine absorption; the effect",
         "is significant within the observed 36.0-39.8 degC range and",
@@ -149,8 +149,8 @@ Kloprogge_2013_lumefantrine <- function() {
     # as a 'relative difference (%) between groups' and the continuous
     # body-temperature effect as the linear form of Equation 1 centered
     # on the population median).
-    e_preg_q       <- -0.365 ; label("Pregnancy effect on Q/F: Q_pregnant / Q_nonpregnant - 1 = -0.365 (unitless)") # Kloprogge 2013 Table 2: 'Pregnancy on Q' = -0.365 (RSE 14.3%; 95% CI -0.455 to -0.259)
-    e_bodytemp_mtt <-  0.165 ; label("Body-temperature effect on MTT: per-degC fractional increase; centered at 36.9 degC (1/degC)") # Kloprogge 2013 Table 2: 'Temperature on MTT' = 0.165 (RSE 44.1%; 95% CI 0.0328-0.329)
+    cov_preg_q       <- -0.365 ; label("Pregnancy effect on Q/F: Q_pregnant / Q_nonpregnant - 1 = -0.365 (unitless)") # Kloprogge 2013 Table 2: 'Pregnancy on Q' = -0.365 (RSE 14.3%; 95% CI -0.455 to -0.259)
+    cov_bodytemp_mtt <-  0.165 ; label("Body-temperature effect on MTT: per-degC fractional increase; centered at 36.9 degC (1/degC)") # Kloprogge 2013 Table 2: 'Temperature on MTT' = 0.165 (RSE 44.1%; 95% CI 0.0328-0.329)
 
     # IIV. Kloprogge 2013 Table 2 reports CV% (footnote: 100 *
     # sqrt(exp(omega^2) - 1)). The internal variances are recovered by
@@ -185,9 +185,9 @@ Kloprogge_2013_lumefantrine <- function() {
     # effect; CL, Vc, Vp are not modified by retained covariates.
     cl  <- exp(lcl  + etalcl)
     vc  <- exp(lvc)
-    q   <- exp(lq)              * (1 + e_preg_q * PREG)
+    q   <- exp(lq)              * (1 + cov_preg_q * PREG)
     vp  <- exp(lvp  + etalvp)
-    mtt <- exp(lmtt + etalmtt)  * (1 + e_bodytemp_mtt * (BODYTEMP - 36.9))
+    mtt <- exp(lmtt + etalmtt)  * (1 + cov_bodytemp_mtt * (BODYTEMP - 36.9))
 
     # Transit-absorption chain rate constant. NN = 5 transit
     # compartments fixed by the paper; with the absorption chain

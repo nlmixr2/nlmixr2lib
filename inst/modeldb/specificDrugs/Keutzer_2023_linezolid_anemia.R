@@ -93,7 +93,7 @@ Keutzer_2023_linezolid_anemia <- function() {
     label("Shape factor gamma of the Gompertz anemia hazard (1/day)")
     # Table 3 row 'gamma Shape factor of the Gompertz distribution' Anemia = -0.0056 (-0.015 to -0.001)
 
-    e_ctrough_haz <- 0.417
+    cov_ctrough_haz <- 0.417
     label("Power exponent of the linezolid trough concentration (CTROUGH in mg/L) in the anemia hazard (unitless)")
     # Table 3 row 'betaER (Cmin)' Anemia = 0.417 (0.258-0.631); printed unit '(mg/L)-1', but Results 2.2.1 states a power function and the exponent form reproduces the published targets (vignette)
   })
@@ -108,7 +108,7 @@ Keutzer_2023_linezolid_anemia <- function() {
     # hazard so that the hazard is 0 at zero exposure (Methods 4.3.1, 'when
     # drug exposure is 0 mg/L, the hazard is 0'). This form reproduces the
     # Table 6 targets and the Results 2.2.4 dose-group probabilities.
-    hazard <- lam_haz * exp(gomp_haz * t) * (exp(CTROUGH^e_ctrough_haz) - 1)
+    hazard <- lam_haz * exp(gomp_haz * t) * (exp(CTROUGH^cov_ctrough_haz) - 1)
 
     d/dt(cumhaz) <- hazard
     cumhaz(0) <- 0

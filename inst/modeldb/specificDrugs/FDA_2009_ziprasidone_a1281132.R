@@ -139,9 +139,9 @@ FDA_2009_ziprasidone_a1281132 <- function() {
     ltlag <- log(0.259)
     label("Absorption lag time (h)") # Table 1 theta4 'ALAG (h)' 0.259 (SE 24.3%)
 
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL/F (unitless)") # Table 1 'Effect of Weight' 0.75 FIX
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on V2/F (unitless)") # Table 1 'Effect of Weight' 1 FIX
 
     # IIV: Table 1 '%CV Inter-Individual Variance'. The sponsor's methods
@@ -161,8 +161,8 @@ FDA_2009_ziprasidone_a1281132 <- function() {
   model({
     # Review PDF p. 53 equations: CL/F = theta1*exp(eta1)*(WT/60)^0.75,
     # V2/F = theta2*exp(eta2)*(WT/60)^1, Ka = theta3, ALAG1 = theta4.
-    cl <- exp(lcl + etalcl) * (WT / 60)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 60)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 60)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 60)^cov_wt_vc
     ka <- exp(lka)
     tlag <- exp(ltlag)
 

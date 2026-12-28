@@ -111,13 +111,13 @@ Durairaj_2018_palbociclib_QTcB <- function() {
     # carries the +/- 1 ms rounding of the printed values).
     e0 <- 426
     label("Intercept: mean QTc without drug at nominal time 0 h (ms)") # SDC4 Table 2 theta1 = 426 (95% CI 422, 431)
-    e_ntime2_e0 <- 430 - 426
+    cov_ntime2_e0 <- 430 - 426
     label("Shift of the intercept at nominal time 2 h relative to 0 h (ms)") # SDC4 Table 2 theta2 = 430 (425, 434) minus theta1 = 426
-    e_ntime4_e0 <- 430 - 426
+    cov_ntime4_e0 <- 430 - 426
     label("Shift of the intercept at nominal time 4 h relative to 0 h (ms)") # SDC4 Table 2 theta3 = 430 (426, 435) minus theta1 = 426
-    e_ntime6_e0 <- 430 - 426
+    cov_ntime6_e0 <- 430 - 426
     label("Shift of the intercept at nominal time 6 h relative to 0 h (ms)") # SDC4 Table 2 theta4 = 430 (426, 434) minus theta1 = 426
-    e_ntime8_e0 <- 429 - 426
+    cov_ntime8_e0 <- 429 - 426
     label("Shift of the intercept at nominal time 8 h relative to 0 h (ms)") # SDC4 Table 2 theta5 = 429 (424, 433) minus theta1 = 426
 
     slope <- 0.0272
@@ -144,7 +144,7 @@ Durairaj_2018_palbociclib_QTcB <- function() {
     nt6 <- (ntime_bin == 6)
     nt8 <- (ntime_bin >= 8)
 
-    e0_i <- e0 + e_ntime2_e0 * nt2 + e_ntime4_e0 * nt4 + e_ntime6_e0 * nt6 + e_ntime8_e0 * nt8 + etae0
+    e0_i <- e0 + cov_ntime2_e0 * nt2 + cov_ntime4_e0 * nt4 + cov_ntime6_e0 * nt6 + cov_ntime8_e0 * nt8 + etae0
     slope_i <- slope + etaslope
 
     # Durairaj 2018 Eq. (2): QTc_ij = theta_(time j) + eta1_i + (theta6 + eta2_i) * Conc_ij + eps_ij

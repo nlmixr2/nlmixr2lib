@@ -124,7 +124,7 @@ Shi_2026_vancomycin <- function() {
     lvc <- log(49.1); label("Central volume of distribution (L)")                   # Shi 2026 Table 2/3 & Eq 1: TVV = 49.1 L (RSE 5%)
 
     # Covariate effect on CL (Shi 2026 Table 2, Table 3, Equation 2)
-    e_crcl_cl <- 0.708; label("Power exponent of CrCL on CL (unitless)")            # Shi 2026 Table 2/3 & Eq 2: theta1 = 0.708 (RSE 14%)
+    cov_crcl_cl <- 0.708; label("Power exponent of CrCL on CL (unitless)")            # Shi 2026 Table 2/3 & Eq 2: theta1 = 0.708 (RSE 14%)
 
     # Inter-individual variability (Shi 2026 Table 2, Table 3, Table S1 footnote a)
     # Table S1 footnote a defines BSV = sqrt(exp(omega^2) - 1), so omega^2 = log(CV^2 + 1).
@@ -138,7 +138,7 @@ Shi_2026_vancomycin <- function() {
 
   model({
     # Individual PK parameters (Shi 2026 Equations 1-2, Table S1 footnote a)
-    cl <- exp(lcl + etalcl) * (CRCL / 111.67)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 111.67)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
 
     # Micro-constant

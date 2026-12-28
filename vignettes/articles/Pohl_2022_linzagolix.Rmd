@@ -85,9 +85,9 @@ collects them in one place for review.
 | `lvp` (V3/F) | 3.12 L | Table 4, "V3/F (L)", 95% CI 2.83-3.41 |
 | `lka` (KA) | 2.49 /h | Table 4, "KA", 95% CI 2.04-3.08 |
 | `ld1` (D1) | 0.644 h | Table 4, "D1 (h)", 95% CI 0.314-1.24 |
-| `e_wt_cl` | 0.75 (fixed) | Table 4, "CL/F ~ (weight 58 kg)" = 0.75 FIXED; Supporting Information section 4.1 |
-| `e_wt_vc` | 1.00 (fixed) | Table 4, "V2/F ~ (weight 58 kg)" = 1.00 FIXED; Supporting Information section 4.1 |
-| `e_nonwhite_cl` | 0.08 | Table 4, "CL/F ~ non-Caucasian" ratio 1.08, 95% CI 1.05-1.12 |
+| `cov_wt_cl` | 0.75 (fixed) | Table 4, "CL/F ~ (weight 58 kg)" = 0.75 FIXED; Supporting Information section 4.1 |
+| `cov_wt_vc` | 1.00 (fixed) | Table 4, "V2/F ~ (weight 58 kg)" = 1.00 FIXED; Supporting Information section 4.1 |
+| `cov_nonwhite_cl` | 0.08 | Table 4, "CL/F ~ non-Caucasian" ratio 1.08, 95% CI 1.05-1.12 |
 | `etalcl` | 0.0354 | Table 4, "IIV-CL/F", shrinkage 16.5% |
 | `etalvc` | 0.0444 | Table 4, "IIV-V2/F", shrinkage 62.0% |
 | `etald1` | 0.510 | Table 4, "IIV-D1", shrinkage 46.2% |
@@ -111,13 +111,13 @@ Supporting Information and its values from Table 5.
 | `lauc50` | 1.68e5 ng*h/mL | Table 5, "Linzagolix AUC50", 95% CI 1.44e5-1.91e5; Supporting Information section 4.2 |
 | `lhill` | 1.78 | Table 5, "Sigmoidicity parameter", 95% CI 1.49-2.08; Supporting Information section 4.2 |
 | `limax` | 1 (fixed) | **Not reported anywhere in the source**; fixed by falsification against the paper's own published outputs, see below |
-| `e_wt_bl_e2` | -0.699 | Table 5, "Baseline E2 ~ (weight 58 kg)", 95% CI -0.958 to -0.441 |
-| `e_age_bl_e2` | 0.0829 | Table 5, "Baseline E2 ~ (age 35 y)", 95% CI -0.157 to 0.323 |
-| `e_nonwhite_bl_e2` | 0.804 | Table 5, "Baseline E2 ~ non-Caucasian", 95% CI 0.702-0.907 |
-| `e_bl_e2_drug` | -0.120 | Table 5, "Baseline E2 ~ linzagolix drug effect", 95% CI -0.212 to -0.0279 |
+| `cov_wt_bl_e2` | -0.699 | Table 5, "Baseline E2 ~ (weight 58 kg)", 95% CI -0.958 to -0.441 |
+| `cov_age_bl_e2` | 0.0829 | Table 5, "Baseline E2 ~ (age 35 y)", 95% CI -0.157 to 0.323 |
+| `cov_nonwhite_bl_e2` | 0.804 | Table 5, "Baseline E2 ~ non-Caucasian", 95% CI 0.702-0.907 |
+| `cov_bl_e2_drug` | -0.120 | Table 5, "Baseline E2 ~ linzagolix drug effect", 95% CI -0.212 to -0.0279 |
 | `lemax_pbo` | 0.65 | Table 5, "Placebo increase factor", 95% CI 0.465-0.834; Supporting Information section 4.2 gives the same quantity as a 1.650-fold maximum increase |
 | `lkp_e2` | 0.231 /week (fixed) | Table 5, "Placebo effect rate constant", FIXED; Supporting Information section 3.2 |
-| `e_abt_e2` | 1.58 pg/mL/week | Table 5, "E2 increase rate on add-back therapy", 95% CI 0.990-2.16; **functional form not printed by the source** |
+| `cov_abt_e2` | 1.58 pg/mL/week | Table 5, "E2 increase rate on add-back therapy", 95% CI 0.990-2.16; **functional form not printed by the source** |
 | `etalrbase_e2` | 0.310 | Table 5, "IIV-baseline E2", shrinkage 11.9% |
 | `expSd_e2_patient` | sqrt(0.610) = 0.78102 | Table 5, "Patients", 95% CI 0.571-0.649 |
 | `expSd_e2_hv` | sqrt(0.241) = 0.49092 | Table 5, "Healthy", 95% CI 0.179-0.303 |
@@ -810,7 +810,7 @@ source-side reasons given below.
 - **Add-back therapy: value published, functional form not.** Table 5 reports
   an "E2 increase rate on add-back therapy" of 1.58 pg/mL/week, but the term
   appears in no printed equation. It is encoded as an additive
-  linear-in-time increment `e_abt_e2 * T_ABT`, the only form consistent with
+  linear-in-time increment `cov_abt_e2 * T_ABT`, the only form consistent with
   the published pg/mL/week unit. `T_ABT` defaults to 0, which is the entire
   EDELWEISS population and the whole dose-selection analysis, so every result
   in this vignette is independent of this choice.

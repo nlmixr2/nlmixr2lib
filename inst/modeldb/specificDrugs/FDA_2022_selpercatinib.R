@@ -189,11 +189,11 @@ FDA_2022_selpercatinib <- function() {
     # Allometric exponents and 70 kg reference: not printed in the review
     # ('allometric body weight scaling', Section 19.4.1.2); values from
     # Liu 2025 Methods for the same sponsor model lineage.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F and Q/F, reference 70 kg (unitless)") # Liu 2025 Methods 'exponents fixed at 0.75 (CL/F and Q/F)'
-    e_wt_vc <- fixed(1); label("Allometric exponent on Vc/F and Vp/F, reference 70 kg (unitless)") # Liu 2025 Methods 'or 1 (Vc/F and Vp/F)'
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F and Q/F, reference 70 kg (unitless)") # Liu 2025 Methods 'exponents fixed at 0.75 (CL/F and Q/F)'
+    cov_wt_vc <- fixed(1); label("Allometric exponent on Vc/F and Vp/F, reference 70 kg (unitless)") # Liu 2025 Methods 'or 1 (Vc/F and Vp/F)'
 
-    e_dose_cl <- -0.003; label("Linear effect of dose on CL/F per mg from 160 mg (1/mg)") # Table 19-3 'Effect of dose on CL/F (%/mg)' -0.3%, /100
-    e_race_asian_fdepot <- 0.184; label("Fractional effect of Asian race on relative bioavailability (fraction)") # Table 19-3 'Effect of Asian race on Frel (%)' 18.4%, /100
+    cov_dose_cl <- -0.003; label("Linear effect of dose on CL/F per mg from 160 mg (1/mg)") # Table 19-3 'Effect of dose on CL/F (%/mg)' -0.3%, /100
+    cov_race_asian_fdepot <- 0.184; label("Fractional effect of Asian race on relative bioavailability (fraction)") # Table 19-3 'Effect of Asian race on Frel (%)' 18.4%, /100
 
     # IIV printed as CV%; omega^2 = log(CV^2 + 1).
     etalcl ~ 0.1997 # Table 19-3 CL/F IIV 47.01%: log(0.4701^2 + 1)
@@ -206,13 +206,13 @@ FDA_2022_selpercatinib <- function() {
   })
 
   model({
-    cl <- exp(lcl + etalcl) * (1 + e_dose_cl * (DOSE - 160)) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc
-    q <- exp(lq) * (WT / 70)^e_wt_cl
+    cl <- exp(lcl + etalcl) * (1 + cov_dose_cl * (DOSE - 160)) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc
+    q <- exp(lq) * (WT / 70)^cov_wt_cl
     ka <- exp(lka + etalka)
     d1 <- exp(ld1 + etald1)
-    fdepot <- exp(lfdepot) * (1 + e_race_asian_fdepot * RACE_ASIAN)
+    fdepot <- exp(lfdepot) * (1 + cov_race_asian_fdepot * RACE_ASIAN)
 
     kel <- cl / vc
     k12 <- q / vc

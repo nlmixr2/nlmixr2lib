@@ -54,7 +54,7 @@ The same information is available programmatically via
 | `lka` (ka) | 1.38 1/h | Table 2 |
 | `lcl` (CL/F, 70 kg) | 42.3 L/h | Table 2 |
 | `lvc` (V/F, 70 kg) | 82.4 L | Table 2 |
-| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | Methods 'Modeling strategy'; Table 2 footnote |
+| `cov_wt_cl`, `cov_wt_vc` | 0.75, 1 (fixed) | Methods 'Modeling strategy'; Table 2 footnote |
 | `etalcl` | 0.28^2 = 0.0784 | Table 2 (omega CL/F = 0.28) |
 | `propSd` (cysteamine) | 0.45 | Table 2 (PK sigma) |
 | `lrbase` (R0) | 1.59 nmol half-cystine/mg protein | Table 2 |

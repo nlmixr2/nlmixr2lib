@@ -103,7 +103,7 @@ Husband_2021_radiation_dipg_mouse <- function() {
     # Tumour growth (logistic), fitted to the untreated mice (Table 1).
     lkgrow <- log(0.388)
     label("Tumour growth rate constant kg, SJDIPGx37 reference (1/day)") # Table 1: kg = 0.388 per day (RSE 11.9%)
-    e_sjdipgx7_kgrow <- -0.639
+    cov_sjdipgx7_kgrow <- -0.639
     label("Log-scale shift in kg for the SJDIPGx7 line (unitless)") # Table 1: beta line7 on kg = -0.639 (RSE 21.6%)
     ltsmax <- log(1.44e9)
     label("Maximum tumour BLI TVMAX (photons/s)") # Table 1: TVMAX = 1.44 x 10^9 p/s (RSE 28%)
@@ -111,11 +111,11 @@ Husband_2021_radiation_dipg_mouse <- function() {
     # Radiation effect: signal distribution model (Table 1).
     lkkill <- log(34.9)
     label("Radiation killing rate constant k1 at the median baseline BLI, per Gy in rad_depot (1/(Gy*day))") # Table 1: k1 = 34.9 per day (RSE 5.3%)
-    e_tum_bioluminescence_kkill <- -0.259
+    cov_tum_bioluminescence_kkill <- -0.259
     label("Power exponent of baseline BLI / 843900 p/s on k1 (unitless)") # Table 1: beta base = -0.259 (RSE 14.6%)
     ltau <- log(3.29)
     label("Radiation effect transduction time tau (day)") # Table 1: tau = 3.29 (RSE 7.3%)
-    e_tum_bioluminescence_high_tau <- -0.46
+    cov_tum_bioluminescence_high_tau <- -0.46
     label("Log-scale shift in tau for baseline BLI > 4e6 p/s (unitless)") # Table 1: beta high base on tau = -0.46 (RSE 29%)
     lic50 <- log(32.8)
     label("Cumulative radiation dose giving 50% inhibition of kg, IC50 (Gy)") # Table 1: IC50 = 32.8 Gy (RSE 3.5%); Results text 'estimated at 32.8 Gy'
@@ -127,9 +127,9 @@ Husband_2021_radiation_dipg_mouse <- function() {
     label("Weibull scale Te of the survival hazard, SJDIPGx37 untreated reference (day)") # Table 1: Te = 1320 (RSE 6.3%)
     lalfa_haz <- log(5.3)
     label("Weibull shape p of the survival hazard (unitless)") # Table 1: p = 5.3 (RSE 0.36%)
-    e_sjdipgx7_lam_haz <- 0.323
+    cov_sjdipgx7_lam_haz <- 0.323
     label("Log-scale shift in Te for the SJDIPGx7 line (unitless)") # Table 1: beta line7 on Te = 0.323 (RSE 19.5%)
-    e_on_treatment_lam_haz <- 0.663
+    cov_on_treatment_lam_haz <- 0.663
     label("Log-scale shift in Te for radiated mice (unitless)") # Table 1: beta treat on Te = 0.663 (RSE 8.3%)
 
     # IIV: Table 1 reports the SD of the log-normal random effect; variance = SD^2.
@@ -148,13 +148,13 @@ Husband_2021_radiation_dipg_mouse <- function() {
     # Individual parameters (Table 1 footnote covariate equations).
     high_bli <- 0
     if (TUM_BIOLUMINESCENCE > 4e6) high_bli <- 1
-    kgrow <- exp(lkgrow + e_sjdipgx7_kgrow * CELLLINE_SJDIPGX7 + etalkgrow)
+    kgrow <- exp(lkgrow + cov_sjdipgx7_kgrow * CELLLINE_SJDIPGX7 + etalkgrow)
     tsmax <- exp(ltsmax + etaltsmax)
-    kkill <- exp(lkkill + etalkkill) * (TUM_BIOLUMINESCENCE / 843900)^e_tum_bioluminescence_kkill
-    tau <- exp(ltau + e_tum_bioluminescence_high_tau * high_bli + etaltau)
+    kkill <- exp(lkkill + etalkkill) * (TUM_BIOLUMINESCENCE / 843900)^cov_tum_bioluminescence_kkill
+    tau <- exp(ltau + cov_tum_bioluminescence_high_tau * high_bli + etaltau)
     ic50 <- exp(lic50)
-    lam_haz <- exp(llam_haz + e_sjdipgx7_lam_haz * CELLLINE_SJDIPGX7 +
-      e_on_treatment_lam_haz * ON_TREATMENT + etallam_haz)
+    lam_haz <- exp(llam_haz + cov_sjdipgx7_lam_haz * CELLLINE_SJDIPGX7 +
+      cov_on_treatment_lam_haz * ON_TREATMENT + etallam_haz)
     alfa_haz <- exp(lalfa_haz)
 
     # Radiation input: each fraction (Gy) is a bolus into rad_depot, which

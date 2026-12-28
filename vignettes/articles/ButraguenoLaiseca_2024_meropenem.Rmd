@@ -81,14 +81,14 @@ collects them in one place for review.
 |----------------------|-------|-----------------|
 | `lcl_renal` (theta_CLR) | 5.5 L/h | Table 4 (RSE 13%); Results, Selection of covariates ("CLR for a patient with normal and fully mature renal function is 5.5 L/h") |
 | `tm50_cl_renal` (theta_50) | 15.6 months | Table 4 (RSE 16%; SIR 95% CI 11.3-20) |
-| `e_rrt_crrt_active_cl_renal` (theta_CLR_CKRT) | 0.96 L/h | Table 4 (RSE 53%; SIR 95% CI 0.5-1.8) |
+| `cov_rrt_crrt_active_cl_renal` (theta_CLR_CKRT) | 0.96 L/h | Table 4 (RSE 53%; SIR 95% CI 0.5-1.8) |
 | `lcl_nonren` (theta_CLM) | 0.91 L/h | Table 4 (RSE 25%; SIR 95% CI 0.6-1.3) |
 | `lcl_hemodialysis` (theta_CLCKRT) | 1.26 L/h | Table 4 (RSE 19%; SIR 95% CI 0.9-1.6), medium 0.6 m2 filter |
-| `e_filt_sa_small_cl_hemodialysis` (theta_FILT_Low) | 0.27 | Table 4 (RSE 22%) |
-| `e_filt_sa_large_cl_hemodialysis` (theta_FILT_High) | 1.5 | Table 4 (RSE 23%) |
+| `cov_filt_sa_small_cl_hemodialysis` (theta_FILT_Low) | 0.27 | Table 4 (RSE 22%) |
+| `cov_filt_sa_large_cl_hemodialysis` (theta_FILT_High) | 1.5 | Table 4 (RSE 23%) |
 | theta_FILT_Med = 1 (reference) | 1 | Table 4 and its footnote (filter surfaces 0.2 / 0.6 / 1.2 m2) |
 | `lvc` (theta_V1) | 4.75 L | Table 4 (RSE 17%; SIR 95% CI 3.6-5.9) |
-| `e_wt_vc` | 1 (fixed) | Table 4 Parameter model column, `theta_V1 x WGT/10` |
+| `cov_wt_vc` | 1 (fixed) | Table 4 Parameter model column, `theta_V1 x WGT/10` |
 | reference weight | 10 kg | Table 4 footnote ("WGT, body weight (median = 10 kg)") |
 | reference eGFR | 95 mL/min/1.73 m2 | Table 4 footnote ("eGFR ... (median = 95 mL/min/1.73 m2)") |
 | `lvp` (theta_VT) | 10.7 L | Table 4 (RSE 41%; SIR 95% CI 6.6-17.6) |
@@ -123,13 +123,13 @@ th <- ui$theta
 
 theta_clr      <- exp(th[["lcl_renal"]])
 theta_50       <- exp(th[["tm50_cl_renal"]])
-theta_clr_ckrt <- th[["e_rrt_crrt_active_cl_renal"]]
+theta_clr_ckrt <- th[["cov_rrt_crrt_active_cl_renal"]]
 theta_clm      <- exp(th[["lcl_nonrenal"]])
 theta_clckrt   <- exp(th[["lcl_hemodialysis"]])
 theta_v1       <- exp(th[["lvc"]])
 theta_v2       <- exp(th[["lvp"]])
-filt_low       <- th[["e_filt_sa_small_cl_hemodialysis"]]
-filt_high      <- th[["e_filt_sa_large_cl_hemodialysis"]]
+filt_low       <- th[["cov_filt_sa_small_cl_hemodialysis"]]
+filt_high      <- th[["cov_filt_sa_large_cl_hemodialysis"]]
 
 ref_wt   <- 10   # Table 4 footnote
 ref_egfr <- 95   # Table 4 footnote
@@ -143,7 +143,7 @@ clr_no_ckrt <- function(pna_months, egfr = ref_egfr) {
 ## Disposition volumes
 
 ```{r check-volumes}
-v1_10kg <- theta_v1 * (10 / ref_wt)^th[["e_wt_vc"]]
+v1_10kg <- theta_v1 * (10 / ref_wt)^th[["cov_wt_vc"]]
 vss     <- v1_10kg + theta_v2
 
 # Discussion: "the resulting total apparent volume of distribution was 15.4 L"

@@ -94,9 +94,9 @@ White_2022_alfaxalone_rat_pop1 <- function() {
     lcl <- log(0.0252); label("Clearance, male Lewis rat (L/min)") # Section 3.4 text below Eq 2: CL_TV = 25.2 mL/min
     lvc <- log(0.57); label("Volume of distribution, Lewis rat (L)") # Section 3.4 text below Eq 2: Vd_TV = 0.57 L
 
-    e_sexf_cl <- -0.841; label("Exponential effect of female sex on CL (unitless)") # Eq 1: exp(-0.841 * sex covariate)
-    e_strain_sd_cl <- 0.478; label("Exponential effect of Sprague-Dawley strain on CL (unitless)") # Eq 1: exp(0.478 * strain covariate)
-    e_strain_sd_vc <- -0.0237; label("Exponential effect of Sprague-Dawley strain on Vd (unitless)") # Eq 2: exp(-0.0237 * strain covariate)
+    cov_sexf_cl <- -0.841; label("Exponential effect of female sex on CL (unitless)") # Eq 1: exp(-0.841 * sex covariate)
+    cov_strain_sd_cl <- 0.478; label("Exponential effect of Sprague-Dawley strain on CL (unitless)") # Eq 1: exp(0.478 * strain covariate)
+    cov_strain_sd_vc <- -0.0237; label("Exponential effect of Sprague-Dawley strain on Vd (unitless)") # Eq 2: exp(-0.0237 * strain covariate)
 
     # Section 3.4: random effects on all parameters, diagonal omega. The
     # variances are not reported anywhere in the paper or its supplement.
@@ -111,8 +111,8 @@ White_2022_alfaxalone_rat_pop1 <- function() {
   })
 
   model({
-    cl <- exp(lcl + etalcl + e_sexf_cl * SEXF + e_strain_sd_cl * STRAIN_SD)
-    vc <- exp(lvc + etalvc + e_strain_sd_vc * STRAIN_SD)
+    cl <- exp(lcl + etalcl + cov_sexf_cl * SEXF + cov_strain_sd_cl * STRAIN_SD)
+    vc <- exp(lvc + etalvc + cov_strain_sd_vc * STRAIN_SD)
     kel <- cl / vc
 
     d / dt(central) <- -kel * central

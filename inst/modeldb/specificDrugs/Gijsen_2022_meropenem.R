@@ -171,7 +171,7 @@ Gijsen_2022_meropenem <- function() {
     # Power exponent of Cockcroft-Gault CrCl on clearance. File S2 THETA(5) =
     # 0.637 and Table 2 'eCrCl CG on CL' = 0.64 (bootstrap median 0.64) agree;
     # Equation 2 in the Results prints 0.725, a typo (see vignette Errata).
-    e_crcl_cl <- 0.637; label("Power exponent of CRCL on clearance (unitless)")  # File S2 THETA(5) = 0.637; Table 2 = 0.64 (RSE 20.9%)
+    cov_crcl_cl <- 0.637; label("Power exponent of CRCL on clearance (unitless)")  # File S2 THETA(5) = 0.637; Table 2 = 0.64 (RSE 20.9%)
 
     # Interindividual variability. File S2 $OMEGA BLOCK(2) on CL and V1 plus a
     # separate $OMEGA on V2, all exponential (Equation 1: CL_i = TVCL x
@@ -200,7 +200,7 @@ Gijsen_2022_meropenem <- function() {
     # 1. Individual PK parameters (File S2 $PK). Clearance scales with
     # Cockcroft-Gault CrCl by a power function normalised to 111.7 mL/min
     # (CLCG = (CG/111.7)**THETA(5); TVCL = CLCOV * THETA(1)).
-    cl <- exp(lcl + etalcl) * (CRCL / 111.7)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 111.7)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
     vp <- exp(lvp + etalvp)

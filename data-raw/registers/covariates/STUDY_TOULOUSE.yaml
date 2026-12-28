@@ -12,8 +12,8 @@ source_aliases:
   note: '`CEN` -- source spelling in `Puisset_2007_docetaxel.R`; no value transformation.'
   from: bullet
 example_models: Puisset_2007_docetaxel.R
-notes: 'Multiplicative effect on the drug-effect slope: slope = ... * e_study_toulouse_slope^STUDY_TOULOUSE
-  with e_study_toulouse_slope = 1.82 (Puisset 2007 Table 3 final model). Patients
+notes: 'Multiplicative effect on the drug-effect slope: slope = ... * cov_study_toulouse_slope^STUDY_TOULOUSE
+  with cov_study_toulouse_slope = 1.82 (Puisset 2007 Table 3 final model). Patients
   enrolled in Toulouse have an 82% higher Slope than the Paris cohort, attributed
   by the authors (Discussion, page 293) to an HPLC-assay underestimation of plasma
   docetaxel in Toulouse and a coarser PK sampling schedule (4 sampling times vs 3)

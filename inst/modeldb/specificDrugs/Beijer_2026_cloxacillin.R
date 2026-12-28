@@ -205,8 +205,8 @@ Beijer_2026_cloxacillin <- function() {
     # mL/min/1.73 m^2) and NOT the Table 1 cohort medians of 83 kg and
     # 72 mL/min/1.73 m^2. Neither exponent is fixed -- both carry an RSE
     # and a bootstrap CI that excludes zero.
-    e_wt_cl   <- 0.67; label("Power exponent on (WT/84) for unbound clearance (unitless)")    # Table S2: beta1 = 0.67 (RSE 22%), bootstrap median 0.71 (0.39-1.07)
-    e_crcl_cl <- 0.51; label("Power exponent on (CRCL/67) for unbound clearance (unitless)")  # Table S2: beta2 = 0.51 (RSE 18%), bootstrap median 0.53 (0.33-0.75)
+    cov_wt_cl   <- 0.67; label("Power exponent on (WT/84) for unbound clearance (unitless)")    # Table S2: beta1 = 0.67 (RSE 22%), bootstrap median 0.71 (0.39-1.07)
+    cov_crcl_cl <- 0.51; label("Power exponent on (CRCL/67) for unbound clearance (unitless)")  # Table S2: beta2 = 0.51 (RSE 18%), bootstrap median 0.53 (0.33-0.75)
 
     # ------------------------------------------------------------------
     # Plasma protein binding. Supplementary Material Eq. 1 gives the
@@ -257,7 +257,7 @@ Beijer_2026_cloxacillin <- function() {
     # 1. Individual parameters. Unbound clearance carries body weight and
     #    relative eGFR as power terms centred on the Figure 1 typical
     #    patient (84 kg, eGFR 67 mL/min/1.73 m^2).
-    cl   <- exp(lcl + etalcl) * (WT / 84)^e_wt_cl * (CRCL / 67)^e_crcl_cl
+    cl   <- exp(lcl + etalcl) * (WT / 84)^cov_wt_cl * (CRCL / 67)^cov_crcl_cl
     vc   <- exp(lvc + etalvc)
     q    <- exp(lq + etalq)
     vp   <- exp(lvp)

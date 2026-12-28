@@ -133,7 +133,7 @@ weeks, the gestational age the Discussion uses for it).
 ```{r derived}
 p <- lapply(uis, function(u) {
   th <- u$theta
-  list(cl = exp(th[["lcl"]]), vc = exp(th[["lvc"]]), fu = exp(th[["lfu"]]), coef = th[["e_ega_cl"]])
+  list(cl = exp(th[["lcl"]]), vc = exp(th[["lvc"]]), fu = exp(th[["lfu"]]), coef = th[["cov_ega_cl"]])
 })
 derived <- tibble::tibble(
   Quantity = c("LPV CL/F (L/h)", "LPV V/F (L)", "RTV CL/F per 70 kg (L/h)", "RTV V/F per 70 kg (L)"),

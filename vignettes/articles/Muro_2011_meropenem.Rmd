@@ -62,11 +62,11 @@ collected below for review.
 |----------------------|-------|-----------------|
 | `lcl` | `log(11.1)` (CL = 11.1 L/h; RSE 8.59%) | Table 3 (p. 233); final model equation (p. 234) |
 | `lvc` | `log(33.6)` (V = 33.6 L; RSE 12.1%) | Table 3 (p. 233); final model equation (p. 234) |
-| `e_creat_cl` | `fixed(-1)` (PWSCR = -1 Fixed; estimated -0.997, dOFV +0.001) | Table 2 & Table 3 (p. 233); Results (p. 234) |
+| `cov_creat_cl` | `fixed(-1)` (PWSCR = -1 Fixed; estimated -0.997, dOFV +0.001) | Table 2 & Table 3 (p. 233); Results (p. 234) |
 | `etalcl` | `0.240151` (`log(0.521^2 + 1)` from IIV CL = 52.1% CV; RSE 21.4%) | Methods Eq. 2 (p. 231); Table 3 (p. 233) |
 | `addSd` | `0.827` ug/mL (RSE 48.7%; bootstrap median 0.806, 95% CI 0.315-1.16) | Methods Eq. 3 (p. 231); Results & Table 3 (p. 233) |
 | `mscr <- max(CREAT, 0.4)` | Lower normal limit floor 0.4 mg/dL | Methods (p. 232); Table 2 footnote (p. 233); Results (p. 234) |
-| `cl <- exp(lcl + etalcl) * (mscr / 0.7)^e_creat_cl` | Median SCR reference = 0.7 mg/dL | Table 1 (p. 232); Table 2 (p. 233); Results (p. 234) |
+| `cl <- exp(lcl + etalcl) * (mscr / 0.7)^cov_creat_cl` | Median SCR reference = 0.7 mg/dL | Table 1 (p. 232); Table 2 (p. 233); Results (p. 234) |
 | `vc <- exp(lvc)` | No IIV on V | Results (p. 233); Discussion (p. 236) |
 | `d/dt(central) <- -kel * central` | One-compartment IV disposition (`kel = cl / vc`) | Results (p. 233) |
 | `Cc <- central / vc; Cc ~ add(addSd)` | Serum concentration (ug/mL = mg/L), additive residual error | Methods Eq. 3 (p. 231); Results (p. 233) |

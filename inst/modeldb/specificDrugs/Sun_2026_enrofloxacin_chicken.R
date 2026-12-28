@@ -72,7 +72,7 @@ Sun_2026_enrofloxacin_chicken <- function() {
         "Retained in the final model as a power covariate on the ciprofloxacin",
         "volume (V2): Supplementary eq S2 'tvV2*(weight/55)^dvdweight', with weight",
         "in grams centred on the 55 g data-set median (Table S3). In kg the term is",
-        "(WT / 0.055)^e_wt_vc_cipro. The exponent dvdweight is NOT reported anywhere",
+        "(WT / 0.055)^cov_wt_vc_cipro. The exponent dvdweight is NOT reported anywhere",
         "in the paper or supplement, so it is fixed(0) here: the model is valid for",
         "the 55 g reference bird and V2 does not change with weight unless the user",
         "supplies an exponent. Data-set range 45-936.15 g.",
@@ -150,8 +150,8 @@ Sun_2026_enrofloxacin_chicken <- function() {
     # Covariate coefficients -- retained in the final model (Results; eq S2)
     # but not reported anywhere in the paper or supplement; fixed(0) so the
     # model reproduces the reference subject only.
-    e_wt_vc_cipro <- fixed(0); label("Power exponent of body weight on the ciprofloxacin volume; not published (unitless)") # eq S2 'dvdweight'; no value reported
-    e_dis_healthy_cl_cipro <- fixed(0); label("Log-scale health-status shift on the ciprofloxacin clearance; not published (unitless)") # eq S2 'gamma'; no value reported
+    cov_wt_vc_cipro <- fixed(0); label("Power exponent of body weight on the ciprofloxacin volume; not published (unitless)") # eq S2 'dvdweight'; no value reported
+    cov_dis_healthy_cl_cipro <- fixed(0); label("Log-scale health-status shift on the ciprofloxacin clearance; not published (unitless)") # eq S2 'gamma'; no value reported
 
     # Between-subject variability. eq S1/S2 carry exponential etas on Ka, V,
     # V3, CL2, CL, V2 and CL3, and Results report eta-shrinkage for V2, V, Ka,
@@ -182,8 +182,8 @@ Sun_2026_enrofloxacin_chicken <- function() {
     vp <- exp(lvp + etalvp)
     q <- exp(lq + etalq)
     cl <- exp(lcl + etalcl)
-    vc_cipro <- exp(lvc_cipro + etalvc_cipro) * (WT / 0.055)^e_wt_vc_cipro
-    cl_cipro <- exp(lcl_cipro + e_dis_healthy_cl_cipro * DIS_HEALTHY + etalcl_cipro)
+    vc_cipro <- exp(lvc_cipro + etalvc_cipro) * (WT / 0.055)^cov_wt_vc_cipro
+    cl_cipro <- exp(lcl_cipro + cov_dis_healthy_cl_cipro * DIS_HEALTHY + etalcl_cipro)
 
     # 2. ODEs (Figure 8A). The oral depot drains into enrofloxacin central at ka
     #    and directly into ciprofloxacin at k_cipro_form. Enrofloxacin exchanges

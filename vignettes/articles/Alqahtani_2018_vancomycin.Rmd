@@ -59,9 +59,9 @@ place for review.
 | `lvc` (V1)                      | 40 L            | Table 3, row "V1 (liters)" (RSE 15%)              |
 | `lq`  (Q)                       | 0.22 L/h        | Table 3, row "Q (liters/h)" (RSE 10%)             |
 | `lvp` (V2)                      | 3.88 L          | Table 3, row "V2 (liters)" (RSE 16%)              |
-| `e_crcl_cl`                     | 0.514           | Table 3 footnote: CL = 6.13 * (CLCR/83.5)^0.514   |
-| `e_alb_cl`                      | 0.854           | Table 3 footnote: CL = ... * (albumin/35.5)^0.854 |
-| `e_wt_vc`                       | 0.466           | Table 3 footnote: V1 = 40 * (weight/79.6)^0.466   |
+| `cov_crcl_cl`                     | 0.514           | Table 3 footnote: CL = 6.13 * (CLCR/83.5)^0.514   |
+| `cov_alb_cl`                      | 0.854           | Table 3 footnote: CL = ... * (albumin/35.5)^0.854 |
+| `cov_wt_vc`                       | 0.466           | Table 3 footnote: V1 = 40 * (weight/79.6)^0.466   |
 | `etalcl` (22.1% CV on CL)       | 0.047686        | Table 3, IIV row "IIV for CL"                     |
 | `etalvc` (6.34% CV on V1)       | 0.004012        | Table 3, IIV row "IIV for V1"                     |
 | `etalq`  (57.8% CV on Q)        | 0.288245        | Table 3, IIV row "IIV for Q"                      |

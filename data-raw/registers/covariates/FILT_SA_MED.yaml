@@ -21,9 +21,9 @@ reference_category: '0 for the COLUMN, meaning the smallest filter the source pa
   small (0.28) multipliers below it. Keep the column encoding fixed (`FILT_SA_MED`
   and `FILT_SA_LARGE` both 0 => small filter) and absorb the paper''s choice of reference
   level into the effect expression. For a small-filter reference that is `cl_hemodialysis
-  * e_filt_sa_med_<arm>^FILT_SA_MED * e_filt_sa_large_<arm>^FILT_SA_LARGE`; for a
+  * cov_filt_sa_med_<arm>^FILT_SA_MED * cov_filt_sa_large_<arm>^FILT_SA_LARGE`; for a
   large-filter reference, derive the small indicator inside `model` and write `cl_hemodialysis
-  * e_filt_sa_med_<arm>^FILT_SA_MED * e_filt_sa_small_<arm>^(1 - FILT_SA_MED - FILT_SA_LARGE)`.
+  * cov_filt_sa_med_<arm>^FILT_SA_MED * cov_filt_sa_small_<arm>^(1 - FILT_SA_MED - FILT_SA_LARGE)`.
   Both forms let every multiplier the paper prints appear verbatim in `ini`.'
 source_aliases:
 - alias: FILT

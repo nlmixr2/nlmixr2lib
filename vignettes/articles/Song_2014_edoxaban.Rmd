@@ -80,10 +80,10 @@ summarizes every equation and parameter across both files.
 | Model | Equation / parameter | Value | Source location |
 |-------|----------------------|-------|-----------------|
 | `Song_2014_edoxaban` | `lcl` (`CL`) | `log(32.1)` L/h (RSE 1.06%) | Song 2014 Table 2, p. 913 (SAEM) |
-| `Song_2014_edoxaban` | `e_crcl_cl` (`gamma`) | `0.604` (RSE 3.69%) | Song 2014 p. 911 Eq. & Table 2, p. 913 |
+| `Song_2014_edoxaban` | `cov_crcl_cl` (`gamma`) | `0.604` (RSE 3.69%) | Song 2014 p. 911 Eq. & Table 2, p. 913 |
 | `Song_2014_edoxaban` | `lvc` (`V2`) | `log(214)` L (RSE 1.87%) | Song 2014 Table 2, p. 913 |
 | `Song_2014_edoxaban` | `lvp` (`V3`) | `log(134)` L (RSE 4.53%) | Song 2014 Table 2, p. 913 |
-| `Song_2014_edoxaban` | `e_wt_vc_vp` (`delta`) | `0.918` (RSE 7.25%, shared V2/V3) | Song 2014 p. 911 Eq. & Table 2, p. 913 |
+| `Song_2014_edoxaban` | `cov_wt_vc_vp` (`delta`) | `0.918` (RSE 7.25%, shared V2/V3) | Song 2014 p. 911 Eq. & Table 2, p. 913 |
 | `Song_2014_edoxaban` | `lq` (`Q`) | `log(8.85)` L/h (RSE 5.29%) | Song 2014 Table 2, p. 913 |
 | `Song_2014_edoxaban` | `lka` (`Ka`) | `log(3.54)` 1/h (RSE 5.96%) | Song 2014 Table 2, p. 913 |
 | `Song_2014_edoxaban` | `ltlag` (`TLAG1`) | `log(0.391)` h (RSE 0.108%) | Song 2014 Table 2, p. 913 |
@@ -103,9 +103,9 @@ summarizes every equation and parameter across both files.
 | `Song_2014_edoxaban` | PK ODEs (`depot`, `central`, `peripheral1`) | 2-cmt, 1st-order absorption + lag | Song 2014 Methods, p. 911 |
 | `Song_2014_edoxaban` | PD ODEs (`target`, `complex`) | `d/dt(target) = -k1*target*Cc + k2*complex`, `k1 = k2/kd`, `target(0) = 100`, `complex(0) = 0` | Song 2014 Methods, p. 912-913 |
 | `Song_2014_edoxaban_bleeding` | `logit_ref` (Intercept) | `-3.24` (SE 0.37) | Song 2014 Table 3, p. 914 (`T(iFXa <= 15%)`) |
-| `Song_2014_edoxaban_bleeding` | `e_t_ifxa_le15_logit` (Slope) | `0.0674` 1/h (SE 0.0188, p = 0.000126) | Song 2014 Table 3, p. 914 (`T(iFXa <= 15%)`) |
+| `Song_2014_edoxaban_bleeding` | `cov_t_ifxa_le15_logit` (Slope) | `0.0674` 1/h (SE 0.0188, p = 0.000126) | Song 2014 Table 3, p. 914 (`T(iFXa <= 15%)`) |
 | `Song_2014_edoxaban_bleeding` | `addSd_prob_bleeding` | `fixed(0.001)` (placeholder) | Not in source (Bernoulli likelihood) |
-| `Song_2014_edoxaban_bleeding` | Logistic equation | `prob_bleeding = expit(logit_ref + e_t_ifxa_le15_logit * T_IFXA_LE15)` | Song 2014 Methods, p. 912 & Table 3 |
+| `Song_2014_edoxaban_bleeding` | Logistic equation | `prob_bleeding = expit(logit_ref + cov_t_ifxa_le15_logit * T_IFXA_LE15)` | Song 2014 Methods, p. 912 & Table 3 |
 
 # Virtual cohort
 
@@ -732,7 +732,7 @@ stopifnot(bleed_60bid - bleed_30qd > 4)
   and no continuous residual error). Following library convention for static
   landmark `prob_<endpoint>` models, `addSd_prob_bleeding <- fixed(0.001)` is
   included as a structural placeholder; `prob_bleeding` is evaluated deterministically
-  from `expit(logit_ref + e_t_ifxa_le15_logit * T_IFXA_LE15)`.
+  from `expit(logit_ref + cov_t_ifxa_le15_logit * T_IFXA_LE15)`.
 - **BID `Cmin` discrepancy**: As noted in the NCA comparison section, simulated
   steady-state 12-hour troughs for 30 mg BID (~39 ng/mL) and 60 mg BID (~78
   ng/mL) are roughly twice Table 4's printed `Cmin` values (22.4 and 40.5 ng/mL),

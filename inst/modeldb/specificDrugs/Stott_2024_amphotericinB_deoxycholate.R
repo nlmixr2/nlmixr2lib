@@ -107,7 +107,7 @@ Stott_2024_amphotericinB_deoxycholate <- function() {
     label("Clearance from central (L/h)") # Stott 2024 Table 1: CL mean 3.25 L/h (SD 1.77, median 2.48)
     lvc <- log(3.14)
     label("Central volume intercept of the linear V-versus-weight relation (L)") # Stott 2024 Table 1: Intercept mean 3.14 L (SD 3.93, median 1.01)
-    e_wt_vc <- 0.53
+    cov_wt_vc <- 0.53
     label("Body-weight slope of the linear V-versus-weight relation (L/kg)") # Stott 2024 Table 1: Slope mean 0.53 L/kg (SD 0.40, median 0.59)
     lk12 <- log(12.50)
     label("Central-to-peripheral first-order rate constant, paper's K24 (1/h)") # Stott 2024 Table 1: K24 mean 12.50 /h (SD 5.89, median 11.76)
@@ -126,7 +126,7 @@ Stott_2024_amphotericinB_deoxycholate <- function() {
     # 'Assumptions and deviations' section.
     etalcl ~ 0.259750 # Table 1: CL        SD 1.77 / mean 3.25 -> log(1 + (1.77/3.25)^2)
     etalvc ~ 0.942537 # Table 1: Intercept SD 3.93 / mean 3.14 -> log(1 + (3.93/3.14)^2)
-    etae_wt_vc ~ 0.450819 # Table 1: Slope SD 0.40 / mean 0.53 -> log(1 + (0.40/0.53)^2)
+    etacov_wt_vc ~ 0.450819 # Table 1: Slope SD 0.40 / mean 0.53 -> log(1 + (0.40/0.53)^2)
     etalk12 ~ 0.200513 # Table 1: K24       SD 5.89 / mean 12.50 -> log(1 + (5.89/12.50)^2)
     etalk21 ~ 0.608861 # Table 1: K42       SD 7.92 / mean 8.65 -> log(1 + (7.92/8.65)^2)
 
@@ -146,7 +146,7 @@ Stott_2024_amphotericinB_deoxycholate <- function() {
     # is the additive linear function of weight (intercept + slope x WT). In a
     # nonparametric fit the intercept and the slope are each subject-level
     # parameters, so each carries its own log-normal eta.
-    wt_vc <- e_wt_vc * exp(etae_wt_vc)
+    wt_vc <- cov_wt_vc * exp(etacov_wt_vc)
     cl <- exp(lcl + etalcl)
     vc <- exp(lvc + etalvc) + wt_vc * WT
     k12 <- exp(lk12 + etalk12)

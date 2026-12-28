@@ -154,8 +154,8 @@ Fu_2022_teicoplanin <- function() {
     lcl <- log(11.7); label("Unbound clearance at eGFR = 84 (L/h)")                       # Fu 2022 Table 2: thetaCL = 11.7 L/h (RSE 7.4%; bootstrap median 11.38, 95% CI 9.06-13.4); Eq 10
     lvc <- log(811); label("Unbound volume of distribution at ALB = 32 g/L (L)")           # Fu 2022 Table 2: thetaV = 811 L (RSE 11.1%; bootstrap median 822, 95% CI 616-1025); Eq 11
 
-    e_crcl_cl <- 0.476; label("Power exponent of eGFR on unbound CL (unitless)")           # Fu 2022 Table 2: thetaeGFR = 0.476 (RSE 50%; bootstrap median 0.501, 95% CI 0.229-1.40); Eq 10 exponent
-    e_alb_vc <- 1.60; label("Power exponent of serum albumin on unbound V (unitless)")     # Fu 2022 Table 2: thetaALB = 1.60 (RSE 27.4%; bootstrap median 1.55, 95% CI 0.690-2.55); Eq 11 exponent
+    cov_crcl_cl <- 0.476; label("Power exponent of eGFR on unbound CL (unitless)")           # Fu 2022 Table 2: thetaeGFR = 0.476 (RSE 50%; bootstrap median 0.501, 95% CI 0.229-1.40); Eq 10 exponent
+    cov_alb_vc <- 1.60; label("Power exponent of serum albumin on unbound V (unitless)")     # Fu 2022 Table 2: thetaALB = 1.60 (RSE 27.4%; bootstrap median 1.55, 95% CI 0.690-2.55); Eq 11 exponent
 
     # Fu 2022 Table 2 reports IIV as a percentage ('etaCL (%)', 'etaV (%)')
     # under an exponential model (Methods Eq 5), read here as omega x 100
@@ -175,8 +175,8 @@ Fu_2022_teicoplanin <- function() {
   model({
     # CKD-EPI eGFR (canonical CRCL) on CL and serum albumin (g/L) on V, both
     # as power terms normalised to the covariate medians printed in Eqs 10-11.
-    cl <- exp(lcl + etalcl) * (CRCL / 84)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (ALB / 32)^e_alb_vc
+    cl <- exp(lcl + etalcl) * (CRCL / 84)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (ALB / 32)^cov_alb_vc
 
     kel <- cl / vc
 

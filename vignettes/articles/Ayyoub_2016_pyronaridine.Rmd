@@ -106,8 +106,8 @@ below collects them in one place for review.
 | `lvc` -> V2/F = 2230 L at 20 kg | log(2230) | Table 2 (%RSE 6.59) |
 | `lvp` -> V3/F = 3230 L at 20 kg, 7 yr | log(3230) | Table 2 (%RSE 15.0) |
 | `lq`  -> Q/F = 804 L/day at 20 kg | log(804) | Table 2 (%RSE 11.2) |
-| `e_age_vp` -> 0.624 power exponent on AGE/7 affecting V3/F | 0.624 | Table 2 (theta_6, %RSE 38.6); Results p. 1454 |
-| `e_form_granule_ka` -> 1.63 additive-multiplier on tablet Ka | 1.63 | Table 2 (theta_7, %RSE 37.8); Results p. 1454 |
+| `cov_age_vp` -> 0.624 power exponent on AGE/7 affecting V3/F | 0.624 | Table 2 (theta_6, %RSE 38.6); Results p. 1454 |
+| `cov_form_granule_ka` -> 1.63 additive-multiplier on tablet Ka | 1.63 | Table 2 (theta_7, %RSE 37.8); Results p. 1454 |
 | IIV `var(etalcl)` | 0.166 (CV 40.7%) | Table 2 (%RSE 26.7) |
 | IIV `var(etalvc)` | 0.993 (CV 99.6%) | Table 2 (%RSE 8.76) |
 | IIV `var(etalvp)` | 0.256 (CV 50.6%) | Table 2 (%RSE 48.4) |
@@ -451,7 +451,7 @@ comparison <- tibble::tibble(
   ),
   `Simulated (typical 20 kg, 7 yr, reference subject)` = c(
     sprintf("%.1f", t_half_d),
-    "2.63 (encoded directly via `e_form_granule_ka`)"
+    "2.63 (encoded directly via `cov_form_granule_ka`)"
   )
 )
 knitr::kable(comparison,

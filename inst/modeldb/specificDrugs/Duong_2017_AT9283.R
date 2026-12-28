@@ -118,13 +118,13 @@ Duong_2017_AT9283 <- function() {
     # 70 kg" combined with Equations 2-3 indicates the canonical 0.75 / 1.0
     # were held fixed during estimation, matching the convention in
     # AbdulAziz_2016_doripenem.R and other allometric-fixed registry models.
-    e_wt_cl_q   <- fixed(0.75); label("Allometric exponent on (WT/70) shared by CL and Q (unitless)")  # Duong 2017 Methods, Equation 2 (clearances)
-    e_wt_vc_vp  <- fixed(1.0);  label("Allometric exponent on (WT/70) shared by Vc and Vp (unitless)") # Duong 2017 Methods, Equation 3 (volumes)
+    cov_wt_cl_q   <- fixed(0.75); label("Allometric exponent on (WT/70) shared by CL and Q (unitless)")  # Duong 2017 Methods, Equation 2 (clearances)
+    cov_wt_vc_vp  <- fixed(1.0);  label("Allometric exponent on (WT/70) shared by Vc and Vp (unitless)") # Duong 2017 Methods, Equation 3 (volumes)
 
     # ===== Renal-function effect on CL (Duong 2017 Equation 6, Table 3) =====
     # Power effect of estimated GFR on CL, normalised to 100 mL/min (= 6 L/h):
     #   CL = CL_pop * (WT/70)^0.75 * (CRCL/100)^theta_EC
-    e_crcl_cl   <- 0.453; label("Power exponent on (CRCL / 100) for CL (unitless)") # Duong 2017 Table 3 final model: GFR exponent = 0.453 (RSE 23%; bootstrap median 0.452, 95% CI 0.206-0.606)
+    cov_crcl_cl   <- 0.453; label("Power exponent on (CRCL / 100) for CL (unitless)") # Duong 2017 Table 3 final model: GFR exponent = 0.453 (RSE 23%; bootstrap median 0.452, 95% CI 0.206-0.606)
     crcl_ref_cl <- 100;   label("Reference CRCL for the GFR power effect on CL (mL/min/1.73 m^2)") # Duong 2017 Methods: "normalized to a standard of 6 l h-1 (100 ml min-1)"
 
     # ===== Inter-individual variability (Duong 2017 Table 3 final-model estimates) =====
@@ -151,10 +151,10 @@ Duong_2017_AT9283 <- function() {
     # ===== Individual PK parameters =====
     # Allometric weight scaling on all four parameters (Equations 2 and 3)
     # plus a power effect of estimated GFR on CL (Equation 6).
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q  * (CRCL / crcl_ref_cl)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    q  <- exp(lq  + etalq)  * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q  * (CRCL / crcl_ref_cl)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    q  <- exp(lq  + etalq)  * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp
 
     # ===== Micro-constants =====
     kel <- cl / vc

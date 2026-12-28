@@ -133,12 +133,12 @@ Zhang_2024_nedosiran <- function() {
     # ==========================================================================
     # Covariate effects -- Zhang 2024 Table 1.
     # ==========================================================================
-    e_wt_cl       <- fixed(0.75) ; label("Allometric exponent for WT on CL/F and Q/F (unitless)")            # Table 1: "Exponent for WT on CL/F and Q/F" = 0.75 FIX
-    e_wt_vc       <- fixed(1)    ; label("Allometric exponent for WT on Vc/F and Vp/F (unitless)")           # Table 1: "Exponent for WT on Vc/F and Vp/F" = 1 FIX
-    e_crcl_cl     <- 0.87        ; label("Exponent for eGFR on CL/F, normalised to 90 mL/min/1.73 m^2 (unitless)")  # Table 1: 0.87 (%RSE 17.5)
-    e_crcl_vc     <- 0.19        ; label("Exponent for eGFR on Vc/F, normalised to 90 mL/min/1.73 m^2 (unitless)")  # Table 1: 0.19 (%RSE 18.0)
-    e_wt_ka       <- 0.83        ; label("Allometric exponent for WT on ka1 and ka2 (unitless)")             # Table 1: "Exponent for WT on ka1 and ka2" = 0.83 (%RSE 11.5)
-    e_dis_ph1_ka1 <- 1.54        ; label("Multiplicative effect of PH1 disease status on ka1 (unitless)")    # Table 1: "Covariate effect of PH1 on ka1" = 1.54 (%RSE 7.8)
+    cov_wt_cl       <- fixed(0.75) ; label("Allometric exponent for WT on CL/F and Q/F (unitless)")            # Table 1: "Exponent for WT on CL/F and Q/F" = 0.75 FIX
+    cov_wt_vc       <- fixed(1)    ; label("Allometric exponent for WT on Vc/F and Vp/F (unitless)")           # Table 1: "Exponent for WT on Vc/F and Vp/F" = 1 FIX
+    cov_crcl_cl     <- 0.87        ; label("Exponent for eGFR on CL/F, normalised to 90 mL/min/1.73 m^2 (unitless)")  # Table 1: 0.87 (%RSE 17.5)
+    cov_crcl_vc     <- 0.19        ; label("Exponent for eGFR on Vc/F, normalised to 90 mL/min/1.73 m^2 (unitless)")  # Table 1: 0.19 (%RSE 18.0)
+    cov_wt_ka       <- 0.83        ; label("Allometric exponent for WT on ka1 and ka2 (unitless)")             # Table 1: "Exponent for WT on ka1 and ka2" = 0.83 (%RSE 11.5)
+    cov_dis_ph1_ka1 <- 1.54        ; label("Multiplicative effect of PH1 disease status on ka1 (unitless)")    # Table 1: "Covariate effect of PH1 on ka1" = 1.54 (%RSE 7.8)
 
     # ==========================================================================
     # Pharmacodynamics -- Zhang 2024 Table 2 (POP-PKPD model parameter
@@ -219,10 +219,10 @@ Zhang_2024_nedosiran <- function() {
     #    eGFR acts on CL/F and Vc/F only; Q/F and Vp/F carry weight alone.
     #    No BSV was estimated on CL/F, Q/F, Vp/F or KM (Table 1).
     # ------------------------------------------------------------------------
-    cl   <- exp(lcl)             * (WT / 70)^e_wt_cl * (CRCL / 90)^e_crcl_cl
-    vc   <- exp(lvc + etalvc)    * (WT / 70)^e_wt_vc * (CRCL / 90)^e_crcl_vc
-    q    <- exp(lq)              * (WT / 70)^e_wt_cl
-    vp   <- exp(lvp)             * (WT / 70)^e_wt_vc
+    cl   <- exp(lcl)             * (WT / 70)^cov_wt_cl * (CRCL / 90)^cov_crcl_cl
+    vc   <- exp(lvc + etalvc)    * (WT / 70)^cov_wt_vc * (CRCL / 90)^cov_crcl_vc
+    q    <- exp(lq)              * (WT / 70)^cov_wt_cl
+    vp   <- exp(lvp)             * (WT / 70)^cov_wt_vc
     vmax <- exp(lvmax + etalvmax)
     km   <- exp(lkm)
 
@@ -233,8 +233,8 @@ Zhang_2024_nedosiran <- function() {
     #    ffo is FR1, the slow-pathway dose fraction; 1 - ffo goes to the fast
     #    pathway (Figure 3).
     # ------------------------------------------------------------------------
-    ka1 <- exp(lka1 + etalka1) * (WT / 70)^e_wt_ka * e_dis_ph1_ka1^DIS_PH1
-    ka2 <- exp(lka2 + etalka2) * (WT / 70)^e_wt_ka
+    ka1 <- exp(lka1 + etalka1) * (WT / 70)^cov_wt_ka * cov_dis_ph1_ka1^DIS_PH1
+    ka2 <- exp(lka2 + etalka2) * (WT / 70)^cov_wt_ka
     ffo <- expit(logitffo + etalogitffo)
 
     # ------------------------------------------------------------------------

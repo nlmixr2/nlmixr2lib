@@ -99,11 +99,11 @@ Chakraborty_2012_canakinumab <- function() {
     # Covariate exponents -- centred-power model
     # (Chakraborty 2012 Table IV "Covariates" block; equations 10 and 11).
     # ------------------------------------------------------------------
-    e_wt_cl  <-  0.695;  label("Power exponent of body weight on CLD (unitless)")                                  # Chakraborty 2012 Table IV
-    e_alb_cl <- -0.916;  label("Power exponent of serum albumin on CLD (unitless)")                                # Chakraborty 2012 Table IV
-    e_wt_vc  <-  0.684;  label("Power exponent of body weight on VC (unitless)")                                   # Chakraborty 2012 Table IV
-    e_wt_vp  <-  0.798;  label("Power exponent of body weight on VP (unitless)")                                   # Chakraborty 2012 Table IV
-    e_age_ka <- -0.555;  label("Power exponent of age on ka (unitless)")                                           # Chakraborty 2012 Table IV
+    cov_wt_cl  <-  0.695;  label("Power exponent of body weight on CLD (unitless)")                                  # Chakraborty 2012 Table IV
+    cov_alb_cl <- -0.916;  label("Power exponent of serum albumin on CLD (unitless)")                                # Chakraborty 2012 Table IV
+    cov_wt_vc  <-  0.684;  label("Power exponent of body weight on VC (unitless)")                                   # Chakraborty 2012 Table IV
+    cov_wt_vp  <-  0.798;  label("Power exponent of body weight on VP (unitless)")                                   # Chakraborty 2012 Table IV
+    cov_age_ka <- -0.555;  label("Power exponent of age on ka (unitless)")                                           # Chakraborty 2012 Table IV
 
     # ------------------------------------------------------------------
     # IIV -- diagonal (no inter-parameter correlations reported).
@@ -148,11 +148,11 @@ Chakraborty_2012_canakinumab <- function() {
     # 1. Individual parameters (centred-power covariate model;
     #    Chakraborty 2012 equation 10 / equation 11).
     # ------------------------------------------------------------------
-    cl    <- exp(lcl  + etalcl)  * (WT / 70)^e_wt_cl * (ALB / 43)^e_alb_cl
-    vc    <- exp(lvc  + etalvc)  * (WT / 70)^e_wt_vc
-    vp    <- exp(lvp  + etalvp)  * (WT / 70)^e_wt_vp
+    cl    <- exp(lcl  + etalcl)  * (WT / 70)^cov_wt_cl * (ALB / 43)^cov_alb_cl
+    vc    <- exp(lvc  + etalvc)  * (WT / 70)^cov_wt_vc
+    vp    <- exp(lvp  + etalvp)  * (WT / 70)^cov_wt_vp
     q   <- exp(lq + etalq)
-    ka    <- exp(lka  + etalka)  * (AGE / 34)^e_age_ka
+    ka    <- exp(lka  + etalka)  * (AGE / 34)^cov_age_ka
     cll   <- exp(lcl_ligand + etalcl_ligand)
     ksyn   <- exp(lksyn + etalksyn)
     kd    <- exp(lkd  + etalkd)

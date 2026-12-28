@@ -152,12 +152,12 @@ Kirubakaran_2022_tacrolimus <- function() {
     # FFM-allometric exponents (fixed at 0.75 / 1.0; Section 3.3.3 final-model
     # equations cite the reported allometry scale of Anderson and Holford 2009 /
     # carried from Sikma 2017). Shared across CL/F + Q/F and V2/F + V3/F
-    # respectively per the e_<cov>_<param1>_<param2> convention.
-    e_ffm_cl_q  <- 0.75;  label("Power exponent of FFM on CL/F and Q/F (unitless)")  # Kirubakaran 2022 Section 2.5.1 / Section 3.3.3 (fixed allometry)
-    e_ffm_vc_vp <- 1.00;  label("Power exponent of FFM on V2/F and V3/F (unitless)")  # Kirubakaran 2022 Section 2.5.1 / Section 3.3.3 (fixed allometry)
+    # respectively per the cov_<cov>_<param1>_<param2> convention.
+    cov_ffm_cl_q  <- 0.75;  label("Power exponent of FFM on CL/F and Q/F (unitless)")  # Kirubakaran 2022 Section 2.5.1 / Section 3.3.3 (fixed allometry)
+    cov_ffm_vc_vp <- 1.00;  label("Power exponent of FFM on V2/F and V3/F (unitless)")  # Kirubakaran 2022 Section 2.5.1 / Section 3.3.3 (fixed allometry)
 
     # Haematocrit power effect on CL/F (estimated; ref HCT = 0.34).
-    e_hct_cl <- -0.84;  label("Power exponent of haematocrit on CL/F (unitless)")  # Kirubakaran 2022 Table 3 final-model HCT effect on CL/F = -0.84 (RSE 15%)
+    cov_hct_cl <- -0.84;  label("Power exponent of haematocrit on CL/F (unitless)")  # Kirubakaran 2022 Table 3 final-model HCT effect on CL/F = -0.84 (RSE 15%)
 
     # ----- IIV (Kirubakaran 2022 Table 3 final-model column) -----
     # State-dependent BSV magnitude on log(CL/F): 61.0% CV without azole, 89.5%
@@ -181,9 +181,9 @@ Kirubakaran_2022_tacrolimus <- function() {
     # ----- 1. Derived covariate terms -----
     # FFM-allometric scaling: reference 57 kg (Kirubakaran 2022 Methods 2.5.1 /
     # Sikma 2017 cohort median). HCT power effect: reference 0.34.
-    ffm_cl_q  <- (FFM / 57)^e_ffm_cl_q
-    ffm_vc_vp <- (FFM / 57)^e_ffm_vc_vp
-    hct_cl    <- (HCT / 0.34)^e_hct_cl
+    ffm_cl_q  <- (FFM / 57)^cov_ffm_cl_q
+    ffm_vc_vp <- (FFM / 57)^cov_ffm_vc_vp
+    hct_cl    <- (HCT / 0.34)^cov_hct_cl
 
     # ----- 2. Individual PK parameters -----
     # State-dependent CL/F: typical value 21.1 L/h without azole and 4.2 L/h

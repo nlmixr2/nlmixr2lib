@@ -6,7 +6,7 @@ role: 'Extra first-order clearance (volume / time) that acts only on the LAST co
   base clearance [[lcl]]: the last compartment is eliminated at `(cl + cl_last) /
   vc`. In de-PEGylation models of PEGylated proteins the chain stands for stepwise
   loss of PEG, and `cl_last` is the faster clearance of the fully de-PEGylated enzyme.
-  Bare name inside `model()`: `cl_last`; covariate effects follow it (`e_<cov>_cl_last`).'
+  Bare name inside `model()`: `cl_last`; covariate effects follow it (`cov_<cov>_cl_last`).'
 source_aliases:
 - alias: CLlast
   note: '`CLlast` -- Dam 2024 Supplementary 2, Table S1 and Figure S1.'

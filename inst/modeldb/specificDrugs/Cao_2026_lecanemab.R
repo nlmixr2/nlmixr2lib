@@ -528,7 +528,7 @@ Cao_2026_lecanemab <- function() {
     # Both act as additive clearance enhancement driven by CSS_LEC.
     # =====================================================================
     ldelecaf <- log(0.068)  ; label("Lecanemab drug effect on protofibril clearance DELECAF; log-mL/ug (mL/ug)") # Table S13 DELECAF = 0.068 (RSE 10.1%)
-    ldelecap <- log(0.0015) ; label("Lecanemab drug effect on plaque clearance DELECAP; log-mL/ug (mL/ug)")      # Table S13 DELECAP = 0.0015 (RSE 24.7%); this is the value at AGE = 0 -- see e_AGE_DELECAP
+    ldelecap <- log(0.0015) ; label("Lecanemab drug effect on plaque clearance DELECAP; log-mL/ug (mL/ug)")      # Table S13 DELECAP = 0.0015 (RSE 24.7%); this is the value at AGE = 0 -- see cov_AGE_DELECAP
 
     # =====================================================================
     # COVARIATE EFFECTS -- Supplementary Table S14 ("Final QSP Model
@@ -539,23 +539,23 @@ Cao_2026_lecanemab <- function() {
     # three back-calculations against Supplementary Table S15 that
     # establish this).
     # =====================================================================
-    e_APOE4HET_kAggAO   <- 0.15    ; label("Effect of APOE-e4 heterozygosity on kAggAO; log-scale (unitless)")            # Table S14 beta_kAggAO_APOEGEN_Hetero = 0.15 (RSE 5.22%)
-    e_APOE4HOM_kAggAO   <- 0.18    ; label("Effect of APOE-e4 homozygosity on kAggAO; log-scale (unitless)")              # Table S14 beta_kAggAO_APOEGEN_Homo = 0.18 (RSE 6.93%)
-    e_MCI_kAggAO        <- 0.12    ; label("Effect of baseline MCI diagnosis on kAggAO; log-scale (unitless)")            # Table S14 beta_kAggAO_DIAG_MCI = 0.12 (RSE 9.14%)
-    e_MILD_kAggAO       <- 0.032   ; label("Effect of baseline mild-AD-dementia diagnosis on kAggAO; log-scale (unitless)") # Table S14 beta_kAggAO_DIAG_Mild_AD = 0.032 (RSE 34.4%)
-    e_AGE_PABFLOOR      <- -0.0019 ; label("Effect of age on PABFLOOR; uncentred; log-scale per year, uncentred (1/year)")         # Table S14 beta_PABFLOOR_AGE = -0.0019 (RSE 13.0%)
-    e_ASIAN_PABFLOOR    <- 0.038   ; label("Effect of Asian race on PABFLOOR; log-scale (unitless)")                      # Table S14 beta_PABFLOOR_RACE_Asian = 0.038 (RSE 13.4%)
-    e_APOE4CAR_alphaCdr <- -0.21   ; label("Effect of APOE-e4 carriage on alpha_cdr; log-scale (unitless)")               # Table S14 beta_alpha_tAPOECarrier = -0.21 (RSE 9.00%)
-    e_DEM_alphaCdr      <- 0.39    ; label("Effect of the ADNI AD-dementia diagnosis on alpha_cdr; log-scale (unitless)") # Table S14 beta_alpha_bDIAG_AD = 0.39 (RSE 7.37%)
-    e_MILD_alphaCdr     <- 0.18    ; label("Effect of mild dementia due to AD on alpha_cdr; log-scale (unitless)")        # Table S14 beta_alpha_bDIAG_Mild_AD = 0.18 (RSE 10.8%)
-    e_APOE4CAR_alphaAdas<- -0.097  ; label("Effect of APOE-e4 carriage on alpha_adas; log-scale (unitless)")              # Table S14 beta_alpha_adas_tAPOECarrier = -0.097 (RSE 12.1%)
-    e_ASIAN_alphaAdas   <- 0.14    ; label("Effect of Asian race on alpha_adas; log-scale (unitless)")                    # Table S14 beta_alpha_adas_RACE_Asian = 0.14 (RSE 11.2%)
-    e_DEM_alphaAdas     <- 0.39    ; label("Effect of the ADNI AD-dementia diagnosis on alpha_adas; log-scale (unitless)")# Table S14 beta_alpha_adas_bDIAG_AD = 0.39 (RSE 8.11%)
-    e_LMCI_alphaAdas    <- 0.13    ; label("Effect of baseline LMCI diagnosis on alpha_adas; log-scale (unitless)")       # Table S14 beta_alpha_adas_bDIAG_LMCI = 0.13 (RSE 22.4%)
-    e_MCI_alphaAdas     <- 0.14    ; label("Effect of baseline MCI diagnosis on alpha_adas; log-scale (unitless)")        # Table S14 beta_alpha_adas_bDIAG_MCI = 0.14 (RSE 20.0%)
-    e_MILD_alphaAdas    <- 0.16    ; label("Effect of mild dementia due to AD on alpha_adas; log-scale (unitless)")       # Table S14 beta_alpha_adas_bDIAG_Mild_AD = 0.16 (RSE 17.8%)
-    e_AGE_shapeAdas     <- -0.021  ; label("Effect of age on shape_adas; uncentred; log-scale per year, uncentred (1/year)")       # Table S14 beta_shape_adas_AGE = -0.021 (RSE 8.66%)
-    e_AGE_DELECAP       <- 0.041   ; label("Effect of age on DELECAP; uncentred; log-scale per year, uncentred (1/year)")          # Table S14 beta_DELECAP_AGE = 0.041 (RSE 8.14%)
+    cov_APOE4HET_kAggAO   <- 0.15    ; label("Effect of APOE-e4 heterozygosity on kAggAO; log-scale (unitless)")            # Table S14 beta_kAggAO_APOEGEN_Hetero = 0.15 (RSE 5.22%)
+    cov_APOE4HOM_kAggAO   <- 0.18    ; label("Effect of APOE-e4 homozygosity on kAggAO; log-scale (unitless)")              # Table S14 beta_kAggAO_APOEGEN_Homo = 0.18 (RSE 6.93%)
+    cov_MCI_kAggAO        <- 0.12    ; label("Effect of baseline MCI diagnosis on kAggAO; log-scale (unitless)")            # Table S14 beta_kAggAO_DIAG_MCI = 0.12 (RSE 9.14%)
+    cov_MILD_kAggAO       <- 0.032   ; label("Effect of baseline mild-AD-dementia diagnosis on kAggAO; log-scale (unitless)") # Table S14 beta_kAggAO_DIAG_Mild_AD = 0.032 (RSE 34.4%)
+    cov_AGE_PABFLOOR      <- -0.0019 ; label("Effect of age on PABFLOOR; uncentred; log-scale per year, uncentred (1/year)")         # Table S14 beta_PABFLOOR_AGE = -0.0019 (RSE 13.0%)
+    cov_ASIAN_PABFLOOR    <- 0.038   ; label("Effect of Asian race on PABFLOOR; log-scale (unitless)")                      # Table S14 beta_PABFLOOR_RACE_Asian = 0.038 (RSE 13.4%)
+    cov_APOE4CAR_alphaCdr <- -0.21   ; label("Effect of APOE-e4 carriage on alpha_cdr; log-scale (unitless)")               # Table S14 beta_alpha_tAPOECarrier = -0.21 (RSE 9.00%)
+    cov_DEM_alphaCdr      <- 0.39    ; label("Effect of the ADNI AD-dementia diagnosis on alpha_cdr; log-scale (unitless)") # Table S14 beta_alpha_bDIAG_AD = 0.39 (RSE 7.37%)
+    cov_MILD_alphaCdr     <- 0.18    ; label("Effect of mild dementia due to AD on alpha_cdr; log-scale (unitless)")        # Table S14 beta_alpha_bDIAG_Mild_AD = 0.18 (RSE 10.8%)
+    cov_APOE4CAR_alphaAdas<- -0.097  ; label("Effect of APOE-e4 carriage on alpha_adas; log-scale (unitless)")              # Table S14 beta_alpha_adas_tAPOECarrier = -0.097 (RSE 12.1%)
+    cov_ASIAN_alphaAdas   <- 0.14    ; label("Effect of Asian race on alpha_adas; log-scale (unitless)")                    # Table S14 beta_alpha_adas_RACE_Asian = 0.14 (RSE 11.2%)
+    cov_DEM_alphaAdas     <- 0.39    ; label("Effect of the ADNI AD-dementia diagnosis on alpha_adas; log-scale (unitless)")# Table S14 beta_alpha_adas_bDIAG_AD = 0.39 (RSE 8.11%)
+    cov_LMCI_alphaAdas    <- 0.13    ; label("Effect of baseline LMCI diagnosis on alpha_adas; log-scale (unitless)")       # Table S14 beta_alpha_adas_bDIAG_LMCI = 0.13 (RSE 22.4%)
+    cov_MCI_alphaAdas     <- 0.14    ; label("Effect of baseline MCI diagnosis on alpha_adas; log-scale (unitless)")        # Table S14 beta_alpha_adas_bDIAG_MCI = 0.14 (RSE 20.0%)
+    cov_MILD_alphaAdas    <- 0.16    ; label("Effect of mild dementia due to AD on alpha_adas; log-scale (unitless)")       # Table S14 beta_alpha_adas_bDIAG_Mild_AD = 0.16 (RSE 17.8%)
+    cov_AGE_shapeAdas     <- -0.021  ; label("Effect of age on shape_adas; uncentred; log-scale per year, uncentred (1/year)")       # Table S14 beta_shape_adas_AGE = -0.021 (RSE 8.66%)
+    cov_AGE_DELECAP       <- 0.041   ; label("Effect of age on DELECAP; uncentred; log-scale per year, uncentred (1/year)")          # Table S14 beta_DELECAP_AGE = 0.041 (RSE 8.14%)
 
     # =====================================================================
     # INTER-INDIVIDUAL VARIABILITY -- 32 parameters, matching the paper's
@@ -635,10 +635,10 @@ Cao_2026_lecanemab <- function() {
 
     pNA      <- exp(lpna + etalp_na)
     kAggAO   <- exp(lk_agg_ao +
-                      e_APOE4HET_kAggAO * APOE4_HET +
-                      e_APOE4HOM_kAggAO * APOE4_HOM +
-                      e_MCI_kAggAO      * DIS_AD_MCI +
-                      e_MILD_kAggAO     * DIS_AD_MILD +
+                      cov_APOE4HET_kAggAO * APOE4_HET +
+                      cov_APOE4HOM_kAggAO * APOE4_HOM +
+                      cov_MCI_kAggAO      * DIS_AD_MCI +
+                      cov_MILD_kAggAO     * DIS_AD_MILD +
                       etalk_agg_ao)
     kDeAggOA <- exp(lk_deagg_oa + etalk_deagg_oa)
     kAggOF   <- exp(lk_agg_of)
@@ -655,8 +655,8 @@ Cao_2026_lecanemab <- function() {
     cP       <- exp(lkel_abeta_plaque + etalkel_abeta_plaque)
     sC2PAb   <- exp(lsc2pab)
     PABFLOOR <- exp(lpabfloor +
-                      e_AGE_PABFLOOR   * AGE +
-                      e_ASIAN_PABFLOOR * RACE_ASIAN +
+                      cov_AGE_PABFLOOR   * AGE +
+                      cov_ASIAN_PABFLOOR * RACE_ASIAN +
                       etalpabfloor)
     ABSUVR0  <- exp(labsuvr0 + etalabsuvr0)
 
@@ -696,9 +696,9 @@ Cao_2026_lecanemab <- function() {
 
     CDR0      <- exp(lcdr0)
     alphaCdr  <- exp(lalpha_cdr +
-                       e_APOE4CAR_alphaCdr * APOE4_CARRIER +
-                       e_DEM_alphaCdr      * DIS_AD_DEMENTIA +
-                       e_MILD_alphaCdr     * DIS_AD_MILD +
+                       cov_APOE4CAR_alphaCdr * APOE4_CARRIER +
+                       cov_DEM_alphaCdr      * DIS_AD_DEMENTIA +
+                       cov_MILD_alphaCdr     * DIS_AD_MILD +
                        etalalpha_cdr)
     ehcCdr    <- exp(lehc_cdr + etalehc_cdr)
     shapeCdr  <- exp(lshape_cdr + etalshape_cdr)
@@ -707,15 +707,15 @@ Cao_2026_lecanemab <- function() {
     dc1Cdr    <- exp(ldc1_cdr)
     ADAS0     <- exp(ladas0)
     alphaAdas <- exp(lalpha_adas +
-                       e_APOE4CAR_alphaAdas * APOE4_CARRIER +
-                       e_ASIAN_alphaAdas    * RACE_ASIAN +
-                       e_DEM_alphaAdas      * DIS_AD_DEMENTIA +
-                       e_LMCI_alphaAdas     * DIS_AD_LMCI +
-                       e_MCI_alphaAdas      * DIS_AD_MCI +
-                       e_MILD_alphaAdas     * DIS_AD_MILD +
+                       cov_APOE4CAR_alphaAdas * APOE4_CARRIER +
+                       cov_ASIAN_alphaAdas    * RACE_ASIAN +
+                       cov_DEM_alphaAdas      * DIS_AD_DEMENTIA +
+                       cov_LMCI_alphaAdas     * DIS_AD_LMCI +
+                       cov_MCI_alphaAdas      * DIS_AD_MCI +
+                       cov_MILD_alphaAdas     * DIS_AD_MILD +
                        etalalpha_adas)
     ehcAdas   <- exp(lehc_adas + etalehc_adas)
-    shapeAdas <- exp(lshape_adas + e_AGE_shapeAdas * AGE + etalshape_adas)
+    shapeAdas <- exp(lshape_adas + cov_AGE_shapeAdas * AGE + etalshape_adas)
     dcdnAdas  <- exp(ldcdn_adas)
     dc2Adas   <- exp(ldc2_adas)
     dc1Adas   <- exp(ldc1_adas)
@@ -727,7 +727,7 @@ Cao_2026_lecanemab <- function() {
     fPFC <- exp(lfpfc)
 
     DELECAF <- exp(ldelecaf + etaldelecaf)
-    DELECAP <- exp(ldelecap + e_AGE_DELECAP * AGE + etaldelecap)
+    DELECAP <- exp(ldelecap + cov_AGE_DELECAP * AGE + etaldelecap)
 
     # ---------------------------------------------------------------------
     # 2. Anti-amyloid drug effect (Methods, "Full ODE system"). The paper

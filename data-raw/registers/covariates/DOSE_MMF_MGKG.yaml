@@ -15,8 +15,8 @@ source_aliases:
   from: bullet
 example_models: Wei_2022_mycophenolic_acid.R
 notes: 'Reference: enters as a power term on MPA apparent clearance normalised to
-  the cohort median, `cl = CL/F * (DOSE_MMF_MGKG / 11.16)^e_dose_cl` in `Wei_2022_mycophenolic_acid.R`
-  (Wei 2022 Eq. 1, `e_dose_cl = 0.452`). Must be strictly positive. A well-formed
+  the cohort median, `cl = CL/F * (DOSE_MMF_MGKG / 11.16)^cov_dose_cl` in `Wei_2022_mycophenolic_acid.R`
+  (Wei 2022 Eq. 1, `cov_dose_cl = 0.452`). Must be strictly positive. A well-formed
   member of the auto-approved `DOSE_<DRUG>_<UNITS>` family, distinct from `DOSE_MPA_MGD`
   (total daily dose, MPA-equivalent mass, not weight-normalised): a q12h MMF regimen
   of `x` mg/kg per dose in a `WT` kg patient gives `DOSE_MPA_MGD = 2 * 0.739 * x *

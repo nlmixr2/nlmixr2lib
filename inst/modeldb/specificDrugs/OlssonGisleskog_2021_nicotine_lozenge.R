@@ -125,9 +125,9 @@ OlssonGisleskog_2021_nicotine_lozenge <- function() {
     label("Inter-compartmental flow Q3 to peripheral2 for a 70-kg subject (L/h)") # ESM $THETA 216.29 FIX (Table 3 Q3 216)
     lvp2 <- fixed(log(53.4189))
     label("Peripheral volume V3 for a 70-kg subject (L)") # ESM $THETA 53.4189 FIX (Table 3 V3 53.4)
-    e_wt_cl_q <- fixed(0.75)
+    cov_wt_cl_q <- fixed(0.75)
     label("Allometric exponent on CL, Q2 and Q3 (unitless)") # Sect. 2.3.1
-    e_wt_vc_vp <- fixed(1)
+    cov_wt_vc_vp <- fixed(1)
     label("Allometric exponent on V1, V2 and V3 (unitless)") # Sect. 2.3.1
 
     # Release and absorption (Table 5, Lozenge column).
@@ -139,9 +139,9 @@ OlssonGisleskog_2021_nicotine_lozenge <- function() {
     label("Oromucosal absorption rate constant ka (1/h)") # Table 5 'Ka (h-1)' 11.6
     logitfsw <- logit(0.688)
     label("Fraction of the dose swallowed for a 4-mg NiQuitin lozenge, Frsw; logit scale (unitless)") # Table 5 'Frsw (%)' 68.8 at 4 mg (footnote e); ESM output TH10 0.688
-    e_form_nicotine_nicorette_lozenge_fsw <- 0.412
+    cov_form_nicotine_nicorette_lozenge_fsw <- 0.412
     label("Nicorette-lozenge shift in the logit of the fraction swallowed (unitless)") # Table 5 'Nicorette on Frsw' 0.412 (footnote g, additive on logit scale)
-    e_dose2mg_fsw <- -0.217
+    cov_dose2mg_fsw <- -0.217
     label("2-mg-lozenge shift in the logit of the fraction swallowed (unitless)") # ESM output TH14 -2.17E-01; reproduces Table 5 Frsw 64.0% at 2 mg
     lktr <- log(3.54)
     label("Transit rate constant Ktrg of the swallowed fraction (1/h)") # Table 5 'Ktrg (h-1)' 3.54
@@ -226,8 +226,8 @@ OlssonGisleskog_2021_nicotine_lozenge <- function() {
       oc4 * etaiov_ktr_4 + oc5 * etaiov_ktr_5
 
     # 2. Allometric scaling (ESM $PK).
-    wt_cl <- (WT / 70)^e_wt_cl_q
-    wt_v <- (WT / 70)^e_wt_vc_vp
+    wt_cl <- (WT / 70)^cov_wt_cl_q
+    wt_v <- (WT / 70)^cov_wt_vc_vp
 
     # 3. Time-dependent clearance change, Eq. 2, with T the time since the
     #    first dose of the period (ESM TSSP), taken as the time after the
@@ -258,8 +258,8 @@ OlssonGisleskog_2021_nicotine_lozenge <- function() {
     # Fraction swallowed, logit-normal; reference NiQuitin 4 mg (ESM
     # EFF_FRSW1, EFF_FRSW2, LFRSW).
     dose2mg <- (DOSE_NICOTINE_MG == 2)
-    logit_fsw <- logitfsw + e_form_nicotine_nicorette_lozenge_fsw * FORM_NICOTINE_NICORETTE_LOZENGE +
-      e_dose2mg_fsw * dose2mg + iov_fsw
+    logit_fsw <- logitfsw + cov_form_nicotine_nicorette_lozenge_fsw * FORM_NICOTINE_NICORETTE_LOZENGE +
+      cov_dose2mg_fsw * dose2mg + iov_fsw
     fsw <- expit(logit_fsw)
 
     kel <- cl / vc

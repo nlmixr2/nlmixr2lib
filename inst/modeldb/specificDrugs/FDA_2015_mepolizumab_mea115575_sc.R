@@ -90,8 +90,8 @@ FDA_2015_mepolizumab_mea115575_sc <- function() {
     lk21 <- fixed(log(0.283)); label("Peripheral-to-central transfer rate constant K32, from Study MEA114092 IV (1/day)")  # Table 4.26 'K32 (/day)' 0.283 FIX
 
     # Allometric body-weight exponents (fixed in NONMEM)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Table 4.26 'CL ~ WT exponent' 0.75 FIX
-    e_wt_vc <- fixed(1);    label("Allometric exponent of body weight on V2/F (unitless)") # Table 4.26 'V2 ~ WT exponent' 1.0 FIX
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Table 4.26 'CL ~ WT exponent' 0.75 FIX
+    cov_wt_vc <- fixed(1);    label("Allometric exponent of body weight on V2/F (unitless)") # Table 4.26 'V2 ~ WT exponent' 1.0 FIX
 
     # Inter-individual variability on CL/F: prose p. 83 (PDF p. 79) reports CV = 32.9%;
     # omega^2 = 0.329^2 = 0.1082 following GSK's CV% = sqrt(omega^2)*100 convention in Tables 1 and 2
@@ -101,8 +101,8 @@ FDA_2015_mepolizumab_mea115575_sc <- function() {
 
   model({
     ka  <- exp(lka)
-    cl  <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc  <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl  <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc  <- exp(lvc) * (WT / 70)^cov_wt_vc
     k12 <- exp(lk12)
     k21 <- exp(lk21)
     kel <- cl / vc

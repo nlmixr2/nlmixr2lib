@@ -22,7 +22,7 @@ notes: Use this canonical when the source paper tests a binary cardiac-failure i
   and from haemodynamic / autonomic covariates such as `HR` and the blood-pressure
   outputs. For papers that decompose CHF severity into NYHA classes, prefer a per-class
   encoding (e.g., `DIS_CHF_NYHA3`, `DIS_CHF_NYHA4`) when the strata are retained in
-  the final model. The covariate-effect parameter form is `e_chf_<param>` (drops the
-  `DIS_` prefix per the existing `DIS_CANCER -> e_cancer_<param>` precedent).
+  the final model. The covariate-effect parameter form is `cov_chf_<param>` (drops the
+  `DIS_` prefix per the existing `DIS_CANCER -> cov_cancer_<param>` precedent).
 gloss: canonical for compensated congestive heart failure indicator
 section: Disease state (cross-population indicators)

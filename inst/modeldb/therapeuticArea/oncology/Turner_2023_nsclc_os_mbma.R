@@ -196,12 +196,12 @@ Turner_2023_nsclc_os_mbma <- function() {
     # =========================================================================
     # COVARIATE AND TREATMENT EFFECTS ON log(HR) (Table 1 & Table S5, Model 120f)
     # =========================================================================
-    e_orr_chemo_lhr <- -0.0231  ; label("Change in OS log(HR) per 1% increase in ORR on chemotherapy-alone arms (1/%)")           # Table 1 and Table S5 'ORR x chemo alone' = -0.0231 (SE 0.0068, CV 30%)
-    e_orr_io_lhr    <- -0.0123  ; label("Change in OS log(HR) per 1% increase in ORR on any PD-1 inhibitor arm (1/%)")            # Table 1 and Table S5 'ORR x any IO' = -0.0123 (SE 0.0026, CV 21%)
-    e_io_alone_lhr  <- -0.410   ; label("Durability shift in OS log(HR) for PD-1 monotherapy versus chemotherapy alone (unitless)") # Table 1 and Table S5 'IO alone' = -0.41 (SE 0.084, CV 20%)
-    e_io_chemo_lhr  <- -0.33128 ; label("Durability shift in OS log(HR) for PD-1 plus chemotherapy versus chemotherapy alone (unitless)") # Table S5 'IO chemo' = -0.33128 (SE 0.20172, CV 61%); Table 1 rounds to -0.331 (SE 0.202)
-    e_line2_lhr     <-  0.223   ; label("Change in OS log(HR) for second-line-or-greater therapy versus 1L (unitless)")           # Table 1 '>=2L' and Table S5 'line factor' = 0.223 (SE 0.101, CV 45%)
-    e_squam_lhr     <-  0.00426 ; label("Change in OS log(HR) per 1% increase in squamous histology (1/%)")                       # Table 1 '% Squamous histology' and Table S5 'squamous factor' = 0.00426 (SE 0.00097, CV 23%)
+    cov_orr_chemo_lhr <- -0.0231  ; label("Change in OS log(HR) per 1% increase in ORR on chemotherapy-alone arms (1/%)")           # Table 1 and Table S5 'ORR x chemo alone' = -0.0231 (SE 0.0068, CV 30%)
+    cov_orr_io_lhr    <- -0.0123  ; label("Change in OS log(HR) per 1% increase in ORR on any PD-1 inhibitor arm (1/%)")            # Table 1 and Table S5 'ORR x any IO' = -0.0123 (SE 0.0026, CV 21%)
+    cov_io_alone_lhr  <- -0.410   ; label("Durability shift in OS log(HR) for PD-1 monotherapy versus chemotherapy alone (unitless)") # Table 1 and Table S5 'IO alone' = -0.41 (SE 0.084, CV 20%)
+    cov_io_chemo_lhr  <- -0.33128 ; label("Durability shift in OS log(HR) for PD-1 plus chemotherapy versus chemotherapy alone (unitless)") # Table S5 'IO chemo' = -0.33128 (SE 0.20172, CV 61%); Table 1 rounds to -0.331 (SE 0.202)
+    cov_line2_lhr     <-  0.223   ; label("Change in OS log(HR) for second-line-or-greater therapy versus 1L (unitless)")           # Table 1 '>=2L' and Table S5 'line factor' = 0.223 (SE 0.101, CV 45%)
+    cov_squam_lhr     <-  0.00426 ; label("Change in OS log(HR) per 1% increase in squamous histology (1/%)")                       # Table 1 '% Squamous histology' and Table S5 'squamous factor' = 0.00426 (SE 0.00097, CV 23%)
 
     # =========================================================================
     # BETWEEN-TRIAL RANDOM EFFECT (Table 1 OS block & Table S5 'trial sd')
@@ -244,12 +244,12 @@ Turner_2023_nsclc_os_mbma <- function() {
 
     # Proportional-hazards linear predictor (Turner 2023 Table 1 & Table S5, Model 120f)
     lhr <-
-      e_orr_chemo_lhr * RESP_ORR_PCT * is_chemo_alone +
-      e_orr_io_lhr * RESP_ORR_PCT * TRT_ANTIPD1 +
-      e_io_alone_lhr * is_io_alone +
-      e_io_chemo_lhr * is_io_chemo +
-      e_line2_lhr * line2plus +
-      e_squam_lhr * TUMTP_SQUAM_PCT +
+      cov_orr_chemo_lhr * RESP_ORR_PCT * is_chemo_alone +
+      cov_orr_io_lhr * RESP_ORR_PCT * TRT_ANTIPD1 +
+      cov_io_alone_lhr * is_io_alone +
+      cov_io_chemo_lhr * is_io_chemo +
+      cov_line2_lhr * line2plus +
+      cov_squam_lhr * TUMTP_SQUAM_PCT +
       eta_study
 
     hr <- exp(lhr)

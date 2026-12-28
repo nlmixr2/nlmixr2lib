@@ -64,10 +64,10 @@ Papathanasiou_2026_belantamab_ttr_dreamm7 <- function() {
     # h(t | X) = h0(t) * exp(sum(bk * Xk)) (Supplementary Methods).
     # Hazard ratios are exp(b * delta) with the Supplementary Methods
     # deltas (2 ug/mL for Cavg, 50 U/L for LDH; 1 otherwise).
-    e_cav_haz <- 0.211; label("Log hazard ratio change per unit of Cycle 1 belantamab mafodotin Cavg (1/(ug/mL))") # Supplementary Table 5 'TTR*' 'Cavg over 21 days post-dose' = 0.211 per ug/mL (RSE 20.1%); HR 1.52 per 2 ug/mL
+    cov_cav_haz <- 0.211; label("Log hazard ratio change per unit of Cycle 1 belantamab mafodotin Cavg (1/(ug/mL))") # Supplementary Table 5 'TTR*' 'Cavg over 21 days post-dose' = 0.211 per ug/mL (RSE 20.1%); HR 1.52 per 2 ug/mL
   })
   model({
-    lhr <- e_cav_haz * (CAV - 7.8318)
+    lhr <- cov_cav_haz * (CAV - 7.8318)
     hr <- exp(lhr)
   })
 }

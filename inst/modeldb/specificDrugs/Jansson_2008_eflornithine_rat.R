@@ -74,8 +74,8 @@ Jansson_2008_eflornithine_rat <- function() {
     # adds a multiplicative bump on F for both enantiomers.
     lfdepot_l <- log(0.41);  label("L-eflornithine oral bioavailability F_L at 750-2000 mg/kg (fraction)")  # Jansson 2008 Table 3: F_L = 41% at 750-2000 mg/kg
     lfdepot_d <- log(0.623); label("D-eflornithine oral bioavailability F_D at 750-2000 mg/kg (fraction)")  # Jansson 2008 Table 3: F_D = 62.3% at 750-2000 mg/kg
-    e_dose_high_efl_fdepot_l <- 0.1463; label("Relative change in F_L at 3000 mg/kg vs 750-2000 mg/kg reference (fraction)")  # Jansson 2008 Table 3: F_L (3000) = 47% vs 41%; (47/41) - 1 = 0.1463
-    e_dose_high_efl_fdepot_d <- 0.3275; label("Relative change in F_D at 3000 mg/kg vs 750-2000 mg/kg reference (fraction)")  # Jansson 2008 Table 3: F_D (3000) = 82.7% vs 62.3%; (82.7/62.3) - 1 = 0.3275
+    cov_dose_high_efl_fdepot_l <- 0.1463; label("Relative change in F_L at 3000 mg/kg vs 750-2000 mg/kg reference (fraction)")  # Jansson 2008 Table 3: F_L (3000) = 47% vs 41%; (47/41) - 1 = 0.1463
+    cov_dose_high_efl_fdepot_d <- 0.3275; label("Relative change in F_D at 3000 mg/kg vs 750-2000 mg/kg reference (fraction)")  # Jansson 2008 Table 3: F_D (3000) = 82.7% vs 62.3%; (82.7/62.3) - 1 = 0.3275
 
     # Inter-individual variability (omega^2 = log(1 + CV^2) for log-normal).
     # Per-enantiomer eta on CL (paper reports separately for L and D).
@@ -123,8 +123,8 @@ Jansson_2008_eflornithine_rat <- function() {
     # cmt = depot_d dose rows so each transit chain reads its own podo() /
     # tad() (rxode2 transit() requires that the dose target compartment be
     # the same compartment whose d/dt() carries the transit() call).
-    fdepot_l <- exp(lfdepot_l + etalfdepot) * (1 + e_dose_high_efl_fdepot_l * DOSE_HIGH_EFL)
-    fdepot_d <- exp(lfdepot_d + etalfdepot) * (1 + e_dose_high_efl_fdepot_d * DOSE_HIGH_EFL)
+    fdepot_l <- exp(lfdepot_l + etalfdepot) * (1 + cov_dose_high_efl_fdepot_l * DOSE_HIGH_EFL)
+    fdepot_d <- exp(lfdepot_d + etalfdepot) * (1 + cov_dose_high_efl_fdepot_d * DOSE_HIGH_EFL)
 
     # Micro-rate constants for the two-compartment disposition; Q and Vp
     # are shared between L and D so k21_l = k21_d = q / vp.

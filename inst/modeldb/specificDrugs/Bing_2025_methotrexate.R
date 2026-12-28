@@ -154,7 +154,7 @@ Bing_2025_methotrexate <- function() {
     lcl_7ohmtx <- log(10.6); label("7-OHMTX clearance (L/h)") # Table 2, final model 'tvCL7-OHMTX (L/h)' = 10.6 (RSE 12.6%)
 
     # Covariate effect (Table 2 and Results final equation for VpMTX)
-    e_ast_vp <- -0.4; label("Power exponent of AST/27 on MTX peripheral volume (unitless)") # Table 2, final model 'theta AST' = -0.4 (RSE -47.5%); Results eq. 8
+    cov_ast_vp <- -0.4; label("Power exponent of AST/27 on MTX peripheral volume (unitless)") # Table 2, final model 'theta AST' = -0.4 (RSE -47.5%); Results eq. 8
 
     # Inter-individual variability (Table 2, Final model '%CV' converted via omega^2 = log(CV^2 + 1))
     etalvc ~ 1.5438 # Table 2, final model 'eta VcMTX, %CV' = 191.9 (RSE 106.6%); log(1.919^2 + 1) = 1.5438
@@ -171,7 +171,7 @@ Bing_2025_methotrexate <- function() {
   model({
     # Individual parameters (Equation 1 and Results VpMTX covariate equation)
     vc <- exp(lvc + etalvc)
-    vp <- exp(lvp + etalvp) * (AST / 27)^e_ast_vp
+    vp <- exp(lvp + etalvp) * (AST / 27)^cov_ast_vp
     cl <- exp(lcl + etalcl)
     q <- exp(lq)
     vc_7ohmtx <- exp(lvc_7ohmtx + etalvc_7ohmtx)

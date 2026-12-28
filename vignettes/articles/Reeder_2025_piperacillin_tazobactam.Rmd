@@ -68,8 +68,8 @@ table collects them.
 | piperacillin | `lcl_nonrenal` | log(2.58 L/h) | Table 2, CLNR (RSE 27%) |
 | piperacillin | `lcl_crrt` | log(3.32 L/h) | Table 2, CLCRRT = CLT,CRRT (RSE 12%); footnote a |
 | piperacillin | `lvc` | log(23.5 L) | Table 2, V (RSE 10%) |
-| piperacillin | `e_crcl_cl_renal` | 1.00, held constant | Table 2, `CLR * (CLCR,LBW/51 mL/min)^theta` |
-| piperacillin | `e_lbm_cl_nonrenal` | 0.75, held constant | Table 2, `CLNR * (LBW/57 kg)^theta` |
+| piperacillin | `cov_crcl_cl_renal` | 1.00, held constant | Table 2, `CLR * (CLCR,LBW/51 mL/min)^theta` |
+| piperacillin | `cov_lbm_cl_nonrenal` | 0.75, held constant | Table 2, `CLNR * (LBW/57 kg)^theta` |
 | piperacillin | `etalcl` | 0.1996 (47% CV) | Table 2, IIV CL; footnote c (total CL) |
 | piperacillin | `etalvc` | 0.1034 (33% CV) | Table 2, IIV V |
 | piperacillin | `propSd`, `addSd` | 0.39, 0.326 mg/L | Table 2, CVCP and SDCP |
@@ -78,7 +78,7 @@ table collects them.
 | tazobactam | `lcl_nonrenal` | log(1.63 L/h) | Table 2, CLNR (RSE 38%) |
 | tazobactam | `lcl_crrt` | log(0.957 L/h) | Table 2, CLCRRT (RSE 70%) |
 | tazobactam | `lvc` | log(25.3 L) | Table 2, V (RSE 14%) |
-| tazobactam | `e_crcl_cl_renal` | 1.00, held constant | Table 2, `CLR * (CLCR,LBW/51 mL/min)^theta` |
+| tazobactam | `cov_crcl_cl_renal` | 1.00, held constant | Table 2, `CLR * (CLCR,LBW/51 mL/min)^theta` |
 | tazobactam | `etalcl` | 0.1484 (40% CV) | Table 2, IIV CL; footnote c (total CL) |
 | tazobactam | `etalvc` | 0.0975 (32% CV) | Table 2, IIV V |
 | tazobactam | `propSd`, `addSd` | 0.40, 0.255 mg/L | Table 2, CVCP and SDCP |

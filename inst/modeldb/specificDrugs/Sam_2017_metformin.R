@@ -86,9 +86,9 @@ Sam_2017_metformin <- function() {
     lfdepot <- log(0.446); label("Fraction f of the dose absorbed at the first site (fraction)") # Table 3: 'F' = 0.446 (RSE 13.4%); the footnote defines it as f, the fraction absorbed at the first site
 
     # Covariate effects
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Methods Eq. 1: exponent 0.75, fixed
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)") # Methods Eq. 2: exponent 1, fixed
-    e_crcl_cl <- 1.10; label("Power exponent of eGFR on CL/F (unitless)") # Table 3: Effect of eGFR on CL/F = 1.10 (RSE 34.5%)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Methods Eq. 1: exponent 0.75, fixed
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)") # Methods Eq. 2: exponent 1, fixed
+    cov_crcl_cl <- 1.10; label("Power exponent of eGFR on CL/F (unitless)") # Table 3: Effect of eGFR on CL/F = 1.10 (RSE 34.5%)
 
     # IIV: Table 3 reports omega^2; the CV% column is 100 * sqrt(omega^2)
     # (sqrt(0.406) = 0.637, sqrt(0.0804) = 0.284, sqrt(0.103) = 0.321,
@@ -108,8 +108,8 @@ Sam_2017_metformin <- function() {
     expSd <- sqrt(0.158); label("Additive residual SD on natural-log concentrations (unitless)") # Table 3: 1.58 read as misprinted variance 0.158 -> SD 0.397
   })
   model({
-    cl <- exp(lcl + etalcl) * (WT / 77.6)^e_wt_cl * (CRCL / 116)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (WT / 77.6)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 77.6)^cov_wt_cl * (CRCL / 116)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (WT / 77.6)^cov_wt_vc
     ka <- exp(lka + etalka)
     ka_depot2 <- exp(lka_depot2 + etalka_depot2)
     tlag <- exp(ltlag)

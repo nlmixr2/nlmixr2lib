@@ -88,12 +88,12 @@ the forest-plot comparison below; it does not supply any model value.
 | `ltlag` = log(lag time) | Table 3, `Lag time, h` | 0.236 (RSE 0.52%) |
 | Continuous covariate form | Methods; Results; Table 3 footnote d | power of (cov / median) |
 | Categorical covariate form | Table 3 footnote d | fraction of the reference category |
-| `e_crcl_base_cl` | Table 3, CL/F ~ BCCL | 0.354 |
-| `e_sexf_cl` | Table 3, CL/F ~ Female | 0.868 |
-| `e_race_asian_cl` | Table 3, CL/F ~ Asian | 0.932 |
-| `e_wt_vc` | Table 3, V/F ~ Body weight | 0.585 |
-| `e_age_vc` | Table 3, V/F ~ Age | -0.116 |
-| `e_sexf_vc` | Table 3, V/F ~ Female | 0.845 |
+| `cov_crcl_base_cl` | Table 3, CL/F ~ BCCL | 0.354 |
+| `cov_sexf_cl` | Table 3, CL/F ~ Female | 0.868 |
+| `cov_race_asian_cl` | Table 3, CL/F ~ Asian | 0.932 |
+| `cov_wt_vc` | Table 3, V/F ~ Body weight | 0.585 |
+| `cov_age_vc` | Table 3, V/F ~ Age | -0.116 |
+| `cov_sexf_vc` | Table 3, V/F ~ Female | 0.845 |
 | Reference covariate values | Results, Final Model Results | 72.0 kg, 40.0 y, 108.7 mL/min |
 | `etalcl` | Table 3, `CL/F` IIV column | 22.2% |
 | `vc_eta_scale` | Table 3, `Scaling parameter`; Equation 1b | 0.392 |

@@ -74,8 +74,8 @@ review.
 | `lvc` (Vc/F) | 108 L | Table 2, row "V2 (L)", RSE 16% |
 | `lq` (Q/F) | 29.4 L/h | Table 2, row "Q (L.h-1)", RSE 30% |
 | `lvp` (Vp/F) | 286 L | Table 2, row "V3 (L)", RSE 25% |
-| `e_age_cl` | -0.69 | Table 2, row "thetaAGE", RSE 32% |
-| `e_ffm_cl` | 1.41 | Table 2, row "thetaFFM", RSE 17% |
+| `cov_age_cl` | -0.69 | Table 2, row "thetaAGE", RSE 32% |
+| `cov_ffm_cl` | 1.41 | Table 2, row "thetaFFM", RSE 17% |
 | `etalcl` | 23% CV -> omega^2 = 0.0515483 | Table 2, row "IIV_CL (%)", RSE 14% |
 | `propSd` | 20% | Table 2, row "sigma_prop (%)", RSE 10% |
 | CL covariate equation | `CL = thetaCL * (1 + thetaAGE * (AGE - 63)/63) * (1 + thetaFFM * (FFM - 46.35)/46.35)` | Table 2 footnote ("Final equation") |
@@ -145,8 +145,8 @@ both are exact identities that the packaged `ini()` values must reproduce:
 th <- ui$theta
 cl_typ <- function(AGE, FFM) {
   exp(th[["lcl"]]) *
-    (1 + th[["e_age_cl"]] * (AGE - 63) / 63) *
-    (1 + th[["e_ffm_cl"]] * (FFM - 46.35) / 46.35)
+    (1 + th[["cov_age_cl"]] * (AGE - 63) / 63) *
+    (1 + th[["cov_ffm_cl"]] * (FFM - 46.35) / 46.35)
 }
 
 cl_age30 <- cl_typ(AGE = 30, FFM = 46.35)
@@ -170,7 +170,7 @@ stopifnot(
 
 Both reproduce to the precision the paper prints them at. This is what confirms
 the reading of the Table 2 footnote equation as a product of two linear
-median-centred deviation terms, and it pins the sign of `e_age_cl` -- which the
+median-centred deviation terms, and it pins the sign of `cov_age_cl` -- which the
 PDF text layer renders ambiguously -- because only a negative coefficient makes
 clearance fall with age.
 

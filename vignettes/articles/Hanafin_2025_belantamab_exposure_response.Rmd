@@ -75,18 +75,18 @@ MRD-negative at >= CR. Grade >= 2 events: 105 (70.0%) ocular adverse events,
 ```{r source-trace, echo = FALSE}
 trace <- tribble(
   ~Model, ~Quantity, ~Value, ~Source,
-  "cr", "e_cav_logit", "log(3.4) / 2 per ug/mL", "Table S1, >= CR final model, Cavg28 OR 3.4 (1.98-6.24); delta 2.0 ug/mL from Supplementary Methods",
-  "cr", "e_prior_anticd38_logit", "log(0.183)", "Table S1, >= CR final model, prior anti-CD38 OR 0.183 (0.0606-0.476)",
+  "cr", "cov_cav_logit", "log(3.4) / 2 per ug/mL", "Table S1, >= CR final model, Cavg28 OR 3.4 (1.98-6.24); delta 2.0 ug/mL from Supplementary Methods",
+  "cr", "cov_prior_anticd38_logit", "log(0.183)", "Table S1, >= CR final model, prior anti-CD38 OR 0.183 (0.0606-0.476)",
   "cr", "logit_ref", "-4.296", "Back-solved from Table 2 (>= CR 23.5% at Cavg 5.09 ug/mL, 45.1% at 6.70 ug/mL)",
-  "mrd_neg", "e_cav_logit", "log(2.53) / 2 per ug/mL", "Table S1, MRD negativity final model, Cavg28 OR 2.53 (1.48-4.58)",
+  "mrd_neg", "cov_cav_logit", "log(2.53) / 2 per ug/mL", "Table S1, MRD negativity final model, Cavg28 OR 2.53 (1.48-4.58)",
   "mrd_neg", "logit_ref", "-4.425", "Figure 2 MRD(-) curve, digitised with the slope held at Table S1",
   "vgpr", "logit_ref", "-2.358", "Figure 2 >= VGPR curve (univariate, p = 0.0004), digitised",
-  "vgpr", "e_cav_logit", "0.4484 per ug/mL", "Figure 2 >= VGPR curve, digitised",
-  "oae_grade2", "e_cav_haz", "log(1.71) / 2 per ug/mL", "Table S3, time to first grade >= 2 oAE (CTCAE), Cavg28 HR 1.71 (1.3-2.25)",
-  "oef_grade2", "e_cav_haz", "log(1.57) / 2 per ug/mL", "Table S3, time to first grade >= 2 OEF (KVA), Cavg28 HR 1.57 (1.26-1.95)",
-  "corneal_grade2", "e_cav_haz", "log(1.55) / 2 per ug/mL", "Table S3, time to first grade >= 2 corneal exam finding (KVA), Cavg28 HR 1.55 (1.23-1.95)",
+  "vgpr", "cov_cav_logit", "0.4484 per ug/mL", "Figure 2 >= VGPR curve, digitised",
+  "oae_grade2", "cov_cav_haz", "log(1.71) / 2 per ug/mL", "Table S3, time to first grade >= 2 oAE (CTCAE), Cavg28 HR 1.71 (1.3-2.25)",
+  "oef_grade2", "cov_cav_haz", "log(1.57) / 2 per ug/mL", "Table S3, time to first grade >= 2 OEF (KVA), Cavg28 HR 1.57 (1.26-1.95)",
+  "corneal_grade2", "cov_cav_haz", "log(1.55) / 2 per ug/mL", "Table S3, time to first grade >= 2 corneal exam finding (KVA), Cavg28 HR 1.55 (1.23-1.95)",
   "all logistic", "logit(P) = logit_ref + sum(beta * X)", "", "Methods, Statistical Analysis (binomial logistic regression)",
-  "all Cox", "h(t) = h0(t) * exp(e_cav_haz * CAV)", "", "Methods, Statistical Analysis (Cox proportional hazards)",
+  "all Cox", "h(t) = h0(t) * exp(cov_cav_haz * CAV)", "", "Methods, Statistical Analysis (Cox proportional hazards)",
   "all", "CAV = cycle 1 Cavg28", "", "Methods, Exposure Measures; Figure 2 x-axis; Table S1 'Belantamab mafodotin Cavg28'"
 )
 knitr::kable(trace)

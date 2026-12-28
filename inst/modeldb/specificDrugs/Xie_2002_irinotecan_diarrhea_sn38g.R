@@ -98,10 +98,10 @@ Xie_2002_irinotecan_diarrhea_sn38g <- function() {
     logitstep1 <- 1.10; label("Increment from logit P(grade <= 0) to logit P(grade <= 1) (unitless)") # Table V SN-38G 'Intercept, m = 2' = -1.10 (SE 0.26), sign-flipped
     logitstep2 <- 1.58; label("Increment from logit P(grade <= 1) to logit P(grade <= 2) (unitless)") # Table V SN-38G 'Intercept, m = 3' = -1.58 (SE 0.39), sign-flipped
     logitstep3 <- 0.90; label("Increment from logit P(grade <= 2) to logit P(grade <= 3) (unitless)") # Table V SN-38G 'Intercept, m = 4' = -0.90 (SE 0.53), sign-flipped
-    e_auc_logit <- 1.87e-4; label("Increase in every cumulative logit of P(grade >= m) per ng*h/mL of SN-38G AUC(0-60) (mL/(ng*h))") # Table V SN-38G 'Slope' = 1.87E-04 (SE 6.0E-05); Table IV dOFV -8.43, P = .0038
+    cov_auc_logit <- 1.87e-4; label("Increase in every cumulative logit of P(grade >= m) per ng*h/mL of SN-38G AUC(0-60) (mL/(ng*h))") # Table V SN-38G 'Slope' = 1.87E-04 (SE 6.0E-05); Table IV dOFV -8.43, P = .0038
   })
   model({
-    eff <- e_auc_logit * AUC_SN38G
+    eff <- cov_auc_logit * AUC_SN38G
 
     # Cumulative logits of P(grade >= m), m = 1..4
     logit_ge1 <- -logite0 + eff

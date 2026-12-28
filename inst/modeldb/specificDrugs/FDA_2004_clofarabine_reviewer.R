@@ -107,13 +107,13 @@ FDA_2004_clofarabine_reviewer <- function() {
     lvp <- log(103)
     label("Peripheral volume V2 for a 40 kg patient (L)") # Table PM3 (p. 87), model excluding WBC: V2 = 103 x (Wt/40)^1.0; Table IV 103 L
 
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of (WT/40) on CL (unitless)") # Table PM3 / Table IV: exponent 0.75, carried fixed from the sponsor's model
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of (WT/40) on V1 (unitless)") # Table PM3 / Table IV: exponent 1.0, fixed
-    e_wt_q <- fixed(0.75)
+    cov_wt_q <- fixed(0.75)
     label("Allometric exponent of (WT/40) on Q2 (unitless)") # Table PM3 / Table IV: exponent 0.75, fixed
-    e_wt_vp <- fixed(1)
+    cov_wt_vp <- fixed(1)
     label("Allometric exponent of (WT/40) on V2 (unitless)") # Table PM3 / Table IV: exponent 1.0, fixed
 
     # Log-normal IIV. Table PM3 prints 'Population Variance [%]' in the same
@@ -130,10 +130,10 @@ FDA_2004_clofarabine_reviewer <- function() {
     label("Additive residual error SD (ng/mL)") # Not printed for the refit; the sponsor's fixed additive variance 0.00001 (Table PM2 footnote, p. 83) carried, sqrt(0.00001)
   })
   model({
-    cl <- exp(lcl + etalcl) * (WT / 40)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 40)^e_wt_vc
-    q <- exp(lq + etalq) * (WT / 40)^e_wt_q
-    vp <- exp(lvp + etalvp) * (WT / 40)^e_wt_vp
+    cl <- exp(lcl + etalcl) * (WT / 40)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 40)^cov_wt_vc
+    q <- exp(lq + etalq) * (WT / 40)^cov_wt_q
+    vp <- exp(lvp + etalvp) * (WT / 40)^cov_wt_vp
 
     kel <- cl / vc
     k12 <- q / vc

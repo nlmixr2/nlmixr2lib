@@ -211,12 +211,12 @@ Cho_2021_isoniazid <- function() {
     ld1   <- log(0.47);        label("Zero-order absorption duration D0 into depot (h)")                       # Table 2, p. 1572: theta9 = 0.47 h (RSE 1.0%; bootstrap median 0.49, 90% CI 0.42-0.52)
 
     # Allometric scaling exponents (a priori Anderson and Holford; Methods p. 1569; Table 2 footnote p. 1572)
-    e_lbm_cl <- fixed(0.75); label("Allometric exponent of lean body weight on CL/F (unitless)") # Methods p. 1569: fixed a priori at 0.75 on CL/F
-    e_lbm_vc <- fixed(1);    label("Allometric exponent of lean body weight on Vc/F (unitless)") # Methods p. 1569: fixed a priori at 1 on Vc/F
+    cov_lbm_cl <- fixed(0.75); label("Allometric exponent of lean body weight on CL/F (unitless)") # Methods p. 1569: fixed a priori at 0.75 on CL/F
+    cov_lbm_vc <- fixed(1);    label("Allometric exponent of lean body weight on Vc/F (unitless)") # Methods p. 1569: fixed a priori at 1 on Vc/F
 
     # NAT2 acetylator phenotype covariate effects on CL/F (Equation 2, p. 1569; Table 2, p. 1572)
-    e_nat2_int_cl  <- -0.274; label("Proportional shift in CL/F, NAT2 intermediate vs rapid acetylator (unitless)") # Table 2, p. 1572: theta2 = -0.274 (RSE 12.4%; bootstrap median -0.274, 90% CI -0.353 to -0.171)
-    e_nat2_slow_cl <- -0.646; label("Proportional shift in CL/F, NAT2 slow vs rapid acetylator (unitless)")         # Table 2, p. 1572: theta3 = -0.646 (RSE 2.2%; bootstrap median -0.642, 90% CI -0.703 to -0.579)
+    cov_nat2_int_cl  <- -0.274; label("Proportional shift in CL/F, NAT2 intermediate vs rapid acetylator (unitless)") # Table 2, p. 1572: theta2 = -0.274 (RSE 12.4%; bootstrap median -0.274, 90% CI -0.353 to -0.171)
+    cov_nat2_slow_cl <- -0.646; label("Proportional shift in CL/F, NAT2 slow vs rapid acetylator (unitless)")         # Table 2, p. 1572: theta3 = -0.646 (RSE 2.2%; bootstrap median -0.642, 90% CI -0.703 to -0.579)
 
     # Interindividual variability -- diagonal omega^2 variances (Table 2, p. 1572)
     etalcl   ~ 0.14         # Table 2, p. 1572: 'omega^2, CL/F' = 0.14 (RSE 0.155%; bootstrap median 0.14, 90% CI 0.00002-0.25)
@@ -236,11 +236,11 @@ Cho_2021_isoniazid <- function() {
     # Rapid acetylator (NAT2_RAPID = 1, NAT2_SLOW = 0) is the reference group.
     # Intermediate acetylator is the joint state (NAT2_RAPID = 0, NAT2_SLOW = 0).
     nat2_int <- (1 - NAT2_RAPID) * (1 - NAT2_SLOW)
-    nat2_cl  <- 1 + e_nat2_int_cl * nat2_int + e_nat2_slow_cl * NAT2_SLOW
+    nat2_cl  <- 1 + cov_nat2_int_cl * nat2_int + cov_nat2_slow_cl * NAT2_SLOW
 
     # 2. Individual PK parameters (allometric scaling by LBM/50 on CL/F and Vc/F only)
-    cl   <- exp(lcl + etalcl) * nat2_cl * (LBM / 50)^e_lbm_cl
-    vc   <- exp(lvc + etalvc) * (LBM / 50)^e_lbm_vc
+    cl   <- exp(lcl + etalcl) * nat2_cl * (LBM / 50)^cov_lbm_cl
+    vc   <- exp(lvc + etalvc) * (LBM / 50)^cov_lbm_vc
     q    <- exp(lq)
     vp   <- exp(lvp + etalvp)
     ka   <- exp(lka + etalka)

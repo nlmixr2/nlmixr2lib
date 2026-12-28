@@ -66,7 +66,7 @@ Chatelut_1999_interferon_alfa_2b <- function() {
     # CL/F = theta1 * (1 - theta2 * DIA) with theta2 = 0.638 (95% CI 0.568-0.708).
     # The estimate is reported with a CI -> the coefficient was estimated (not
     # fixed); CL/F in dialysis = 36.5 * (1 - 0.638) = 13.2 L/h matches Table 3.
-    e_hemodial_cl <- 0.638; label("Proportional reduction in CL/F for chronic-haemodialysis patients (unitless)")  # Results, paragraph 2: theta2 = 0.638 (95% CI 0.568-0.708)
+    cov_hemodial_cl <- 0.638; label("Proportional reduction in CL/F for chronic-haemodialysis patients (unitless)")  # Results, paragraph 2: theta2 = 0.638 (95% CI 0.568-0.708)
 
     # Inter-individual variability. Table 3 reports interindividual variability
     # as %CV with 95% CI. The paper Methods state 'A proportional error model
@@ -98,7 +98,7 @@ Chatelut_1999_interferon_alfa_2b <- function() {
     vc    <- exp(lvc + etalvc) * BSA
 
     # CL/F = theta1 * (1 - theta2 * RRT_HEMODIAL_STATUS) (Chatelut 1999 Results, paragraph 2).
-    cl    <- exp(lcl + etalcl) * (1 - e_hemodial_cl * RRT_HEMODIAL_STATUS)
+    cl    <- exp(lcl + etalcl) * (1 - cov_hemodial_cl * RRT_HEMODIAL_STATUS)
 
     kel <- cl / vc
 

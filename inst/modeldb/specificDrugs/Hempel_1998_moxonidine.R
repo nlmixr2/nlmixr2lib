@@ -136,7 +136,7 @@ Hempel_1998_moxonidine <- function() {
     # ====================================================================
     lcl <- log(35.0)
     label("Apparent clearance CL/F at CLcr = 90 mL/min (L/h)") # Table II: apparent clearance 35.0 L/h (RSE 5.71%); Eq. 6 reference CLcr 90 mL/min
-    e_crcl_cl <- 0.00671
+    cov_crcl_cl <- 0.00671
     label("Linear slope of apparent clearance on creatinine clearance, centred at 90 mL/min (1/(mL/min))") # Table II: 'change per 10 mL/min = 6.71%' -> 0.00671 per mL/min; Eq. 6 CL/F = CLbar*(1 + 0.00671*(CLcr - 90))
     lvc <- log(132)
     label("Apparent volume of distribution V/F (L)") # Table II: apparent volume of distribution 132 L (RSE 4.33%)
@@ -212,7 +212,7 @@ Hempel_1998_moxonidine <- function() {
   model({
     # ---- Pharmacokinetics ----
     # Apparent clearance falls linearly with creatinine clearance (Eq. 6).
-    cl <- exp(lcl + etalcl) * (1 + e_crcl_cl * (CRCL - 90))
+    cl <- exp(lcl + etalcl) * (1 + cov_crcl_cl * (CRCL - 90))
     vc <- exp(lvc)
     ka <- exp(lka + etalka)
     kel <- cl / vc # typical 35/132 = 0.265 1/h (Results: kel = 0.265, t1/2 = 2.61 h)

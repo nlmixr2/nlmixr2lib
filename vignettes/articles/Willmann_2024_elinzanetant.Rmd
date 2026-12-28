@@ -77,11 +77,11 @@ comment naming its source location. The table below collects them.
 | `lka` | 2.37 1/h | Table 2, `KaREF` |
 | `ltlag` | 0.292 h | Table 2, `ALAGREF` |
 | `lfdepot` | 0.367 | Table 2, `FREF` |
-| `e_fed_highfat_ka` | -0.911 | Table 2, `KaFED2` |
-| `e_form_elz_hardgel_ka` | -0.264 | Table 2, `KaFORM3` |
-| `e_fed_highfat_tlag` | 0.545 | Table 2, `ALFED2` |
-| `e_form_elz_hardgel_tlag` | 0.548 | Table 2, `ALFORM3` |
-| `e_fed_highfat_fdepot` | -0.227 | Table 2, `FFED2` |
+| `cov_fed_highfat_ka` | -0.911 | Table 2, `KaFED2` |
+| `cov_form_elz_hardgel_ka` | -0.264 | Table 2, `KaFORM3` |
+| `cov_fed_highfat_tlag` | 0.545 | Table 2, `ALFED2` |
+| `cov_form_elz_hardgel_tlag` | 0.548 | Table 2, `ALFORM3` |
+| `cov_fed_highfat_fdepot` | -0.227 | Table 2, `FFED2` |
 | `lcl_m3034`, `lvc_m3034`, `lvp_m3034`, `lq_m3034` | 4.14 L/h, 3.58 L, 15.6 L, 3.65 L/h | Table 2, `CL3034pop` / `Vc3034` / `Vp3034` / `Q3034` |
 | `lvmax_m3034`, `lkm_m3034` | 24.1 ug/L/h, 7.87 ug/L | Table 2, `Vmax3034` / `Km3034` |
 | `lcl_m27`, `lvc_m27`, `lvp_m27`, `lq_m27` | 4.11 L/h, 1.85 L, 40.4 L, 4.45 L/h | Table 2, `CL27pop` / `Vc27` / `Vp27` / `Q27` |

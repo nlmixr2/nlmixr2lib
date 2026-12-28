@@ -78,15 +78,15 @@ Additional file 8 (Monolix structural model text), and Additional file 9
 | `lq_artefenomel` (`Q1x1`) | `log(10.6)` (L/h; RSE 4.32%) | Additional file 2, Table S6 |
 | `lvp_artefenomel` (`Vp1x1`) | `log(1070)` (L; RSE 7.61%) | Additional file 2, Table S6 |
 | `ltlag_artefenomel` (`Tlag1`) | `log(0.409)` (h; RSE 2.18%) | Additional file 2, Table S6 |
-| `e_dose_ka_artefenomel` (`beta_kax1(AUC1)`) | `-0.377` (RSE 11.6%) | Additional file 2, Table S6 |
-| `e_dose_cl_artefenomel` (`beta_CLx1(AUC1)`) | `-0.383` (RSE 16.7%) | Additional file 2, Table S6 |
+| `cov_dose_ka_artefenomel` (`beta_kax1(AUC1)`) | `-0.377` (RSE 11.6%) | Additional file 2, Table S6 |
+| `cov_dose_cl_artefenomel` (`beta_CLx1(AUC1)`) | `-0.383` (RSE 16.7%) | Additional file 2, Table S6 |
 | `lka_piperaquine` (`kax2`) | `log(0.0794)` (1/h; RSE 9.32%) | Additional file 2, Table S6 |
 | `lcl_piperaquine` (`CLx2`) | `log(72.3)` (L/h; RSE 7.28%) | Additional file 2, Table S6 |
 | `lvc_piperaquine` (`Vcx2`) | `log(582)` (L; RSE 11.8%) | Additional file 2, Table S6 |
 | `lq_piperaquine` (`Q1x2`) | `log(334)` (L/h; RSE 7.38%) | Additional file 2, Table S6 |
 | `lvp_piperaquine` (`Vp1x2`) | `log(30800)` (L; RSE 8.11%) | Additional file 2, Table S6 |
 | `ltlag_piperaquine` (`Tlag2`) | `log(0.39)` (h; RSE 2.8%) | Additional file 2, Table S6 |
-| `e_wt_cl_q`, `e_wt_vc_vp` | `fixed(0.75)`, `fixed(1)` | Additional file 2, Table S6 (`WT0`, FIX) |
+| `cov_wt_cl_q`, `cov_wt_vc_vp` | `fixed(0.75)`, `fixed(1)` | Additional file 2, Table S6 (`WT0`, FIX) |
 | Reference `WT` / `AUC1` | `71.2 kg` / `7.37 mg/kg^0.75` | Medians in Additional file 5; verified against individual EBEs in Additional file 4 |
 | `lrbase` (`PLbase`) | `-3.64` (ln parasites/mL; RSE 19%) | Additional file 2, Table S7; Additional file 9 |
 | `lkgrow` (`kgrow` / `GR`) | `log(0.0709)` (1/h; RSE 6.22%) | Additional file 2, Table S7; Additional file 9 |

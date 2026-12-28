@@ -200,9 +200,9 @@ Tiraboschi_2023_avalglucosidaseAlfa <- function() {
     # Table 3 rows "Effect of WT on CL / V1 / Vm" (theta10, theta11, theta12 in footnotes a-c).
     # All three were estimated, not fixed at the canonical 0.75 / 1: a sensitivity analysis
     # comparing optimized versus fixed exponents is reported in the Methods.
-    e_wt_cl   <- 0.896; label("Allometric exponent of WT/70.5 on linear CL (unitless)")   # Table 3, Effect of WT on CL (RSE 7.91%, 95% CI 0.754-1.04)
-    e_wt_vc   <- 0.661; label("Allometric exponent of WT/70.5 on Vc (unitless)")          # Table 3, Effect of WT on V1 (RSE 6.29%, 95% CI 0.578-0.744)
-    e_wt_vmax <- 0.463; label("Allometric exponent of WT/70.5 on Vmax (unitless)")        # Table 3, Effect of WT on Vm (RSE 12%, 95% CI 0.352-0.574)
+    cov_wt_cl   <- 0.896; label("Allometric exponent of WT/70.5 on linear CL (unitless)")   # Table 3, Effect of WT on CL (RSE 7.91%, 95% CI 0.754-1.04)
+    cov_wt_vc   <- 0.661; label("Allometric exponent of WT/70.5 on Vc (unitless)")          # Table 3, Effect of WT on V1 (RSE 6.29%, 95% CI 0.578-0.744)
+    cov_wt_vmax <- 0.463; label("Allometric exponent of WT/70.5 on Vmax (unitless)")        # Table 3, Effect of WT on Vm (RSE 12%, 95% CI 0.352-0.574)
 
     # Inter-individual variability. The paper states "Log-normal inter-individual variability
     # of the parameters" (Methods, Model development), so the Table 3 "Inter-individual
@@ -234,9 +234,9 @@ Tiraboschi_2023_avalglucosidaseAlfa <- function() {
     # reference weight 70.5 kg (Tiraboschi 2023 Table 3 footnotes a-c). No allometric factor
     # is applied to the peripheral-compartment parameters -- the extensive model search
     # (supplementary Table 1) did not support one.
-    cl   <- exp(lcl   + etalcl)   * (WT / 70.5)^e_wt_cl
-    vc   <- exp(lvc   + etalvc)   * (WT / 70.5)^e_wt_vc
-    vmax <- exp(lvmax + etalvmax) * (WT / 70.5)^e_wt_vmax
+    cl   <- exp(lcl   + etalcl)   * (WT / 70.5)^cov_wt_cl
+    vc   <- exp(lvc   + etalvc)   * (WT / 70.5)^cov_wt_vc
+    vmax <- exp(lvmax + etalvmax) * (WT / 70.5)^cov_wt_vmax
     km   <- exp(lkm   + etalkm)
 
     q       <- exp(lq)

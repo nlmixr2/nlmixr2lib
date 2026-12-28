@@ -79,7 +79,7 @@ collects them.
 | alectinib | `ld1` | log(3.44 h) | Table S1, D1 0.143 day (3.44 h) |
 | alectinib | `lcl` | log(81.9 L/h) | Table S1, CL/F 1965 L/day (81.9 L/h) |
 | alectinib | `lvc` | log(4016 L) | Table S1, V/F 4016 L |
-| alectinib | `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | Table S1, effect of WT on CL/F and V/F, footnote a (fixed) |
+| alectinib | `cov_wt_cl`, `cov_wt_vc` | 0.75, 1 (fixed) | Table S1, effect of WT on CL/F and V/F, footnote a (fixed) |
 | alectinib | `etalcl`, `etalvc`, covariance | log(1 + 0.402^2), log(1 + 0.401^2), r = 0.487 | Table S1, BPV 40.2 and 40.1 CV%, correlation CL-V 0.487 |
 | alectinib | `etalka`, `etald1` | log(1 + 0.631^2), log(1 + 0.422^2) | Table S1, BPV 63.1 and 42.2 CV% |
 | alectinib | `addSd`, `propSd` | 41.9 ng/mL, 0.190 | Table S1, sigma1 41.9 ng/mL, sigma2 19.0% |
@@ -87,7 +87,7 @@ collects them.
 | M4 | `ld1_m4` | log(5.02 h) | Table S2, D1formation 0.209 day (5.02 h) |
 | M4 | `lcl_m4` | log(217 L/h) | Table S2, CL/F 5,205 L/day (217 L/h) |
 | M4 | `lvc_m4` | log(10093 L) | Table S2, V/F 10,093 L |
-| M4 | `e_wt_cl_m4`, `e_wt_vc_m4` | 0.75, 1 (fixed) | Table S2, footnote a (fixed) |
+| M4 | `cov_wt_cl_m4`, `cov_wt_vc_m4` | 0.75, 1 (fixed) | Table S2, footnote a (fixed) |
 | M4 | `etalcl_m4`, `etalvc_m4`, covariance | log(1 + 0.360^2), log(1 + 0.589^2), r = 0.475 | Table S2, BPV 36.0 and 58.9 CV%, correlation 0.475 |
 | M4 | `etalk_m4_form` | log(1 + 0.727^2) | Table S2, BPV 72.7 CV% |
 | M4 | `addSd_m4`, `propSd_m4` | 10.9 ng/mL, 0.159 | Table S2, sigma1 10.9 ng/mL, sigma2 15.9% |
@@ -95,9 +95,9 @@ collects them.
 | both | reference weight 75 kg | 75 kg | Read from the population-prediction lines of Figure 1a-d (see Assumptions) |
 | both | `dur(depot)`; one-compartment, first-order elimination | n/a | Results: one-compartment open models with sequential zero- and first-order input |
 | PFS | `cav_cut` | 1040 nmol/L | Results: optimal Caverage_6 week cutoff 1040 nmol/L (log-likelihood profiling) |
-| PFS | `e_cav_low_haz` | -0.2738 | Supplement 3 Table S3, low alectinib exposure vs. crizotinib |
-| PFS | `e_cav_high_haz` | -1.032 | Table S3, high alectinib exposure vs. crizotinib |
-| PFS | `e_tumsld_haz` | 0.007832 per mm | Table S3, baseline tumor size; centred at 52 mm (Figure 3 reference) |
+| PFS | `cov_cav_low_haz` | -0.2738 | Supplement 3 Table S3, low alectinib exposure vs. crizotinib |
+| PFS | `cov_cav_high_haz` | -1.032 | Table S3, high alectinib exposure vs. crizotinib |
+| PFS | `cov_tumsld_haz` | 0.007832 per mm | Table S3, baseline tumor size; centred at 52 mm (Figure 3 reference) |
 
 # Typical-value checks
 

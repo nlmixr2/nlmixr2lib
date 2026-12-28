@@ -292,7 +292,7 @@ strata <- list("10-30" = c(10, 30), "30-80" = c(30, 80), "80-130" = c(80, 130), 
 theta <- ui_pk$theta
 cl_draws <- function(stratum, omega2, n = 20000) {
   crcl <- stats::runif(n, strata[[stratum]][1], strata[[stratum]][2])
-  exp(theta[["lcl"]]) * (crcl / 76.9)^theta[["e_crcl_cl"]] * exp(stats::rnorm(n, 0, sqrt(omega2)))
+  exp(theta[["lcl"]]) * (crcl / 76.9)^theta[["cov_crcl_cl"]] * exp(stats::rnorm(n, 0, sqrt(omega2)))
 }
 pta_grid <- function(omega2, mg_mu) {
   bind_rows(lapply(names(strata), function(st) {

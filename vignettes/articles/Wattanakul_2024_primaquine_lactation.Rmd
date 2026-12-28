@@ -116,7 +116,7 @@ to three significant figures for nine of the ten random-effect terms.
 | `kp_milk_cpq` (PC CPQ) | 0.00889 | Table 2; `$THETA` 10 |
 | `cfcap` (CF PQ) | 0.898 | Table 2; `$THETA` 11 |
 | `cfcap_cpq` (CF CPQ) | 1.06 | Table 2; `$THETA` 12 |
-| `e_wt_cl`, `e_wt_vc` | 0.75, 1 fixed a priori | Methods; `$PK` `(WT/51)**0.75`, `(WT/51)` |
+| `cov_wt_cl`, `cov_wt_vc` | 0.75, 1 fixed a priori | Methods; `$PK` `(WT/51)**0.75`, `(WT/51)` |
 | `feed_n`, `feed_window`, `feed_first` | 10/day, 0.4 h, 1 h | Results "Predicting infant concentrations"; `$PK`/`$DES` |
 | `milk_intake` | 0.15 L/kg/day | Eq. 1 (150 mL/kg infant body weight) |
 | `kmilkinf` (MTINF) | 100 /h fixed | Results; `$PK` `MTINFPQ=MTINFCPQ=100` |

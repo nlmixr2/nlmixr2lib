@@ -59,9 +59,9 @@ Gardner_2024_olaratumab <- function() {
     lq <- log(0.0412); label("Intercompartmental clearance (L/h)") # Table S3 Q 0.0412 L/h (20.7 %SEE)
 
     # Covariate effects, Table S3 'Covariate Effects' with footnotes a and b.
-    e_wt_cl <- 0.465; label("Power exponent of WT on CL (unitless)") # Table S3 WTECL 0.465 (18.4 %SEE)
-    e_wt_vc <- 0.624; label("Power exponent of WT on V1 (unitless)") # Table S3 WTEV1 0.624 (6.7 %SEE)
-    e_tumsz_cl <- 0.00106; label("Linear coefficient of (TUMSZ - 89) on CL (1/mm)") # Table S3 TUMRCL 0.00106 (26.9 %SEE)
+    cov_wt_cl <- 0.465; label("Power exponent of WT on CL (unitless)") # Table S3 WTECL 0.465 (18.4 %SEE)
+    cov_wt_vc <- 0.624; label("Power exponent of WT on V1 (unitless)") # Table S3 WTEV1 0.624 (6.7 %SEE)
+    cov_tumsz_cl <- 0.00106; label("Linear coefficient of (TUMSZ - 89) on CL (1/mm)") # Table S3 TUMRCL 0.00106 (26.9 %SEE)
 
     # IIV reported as %CV; log-normal variance omega^2 = log(CV^2 + 1).
     # No IIV on V2 or Q ('-' in Table S3); no covariance reported, so diagonal.
@@ -76,8 +76,8 @@ Gardner_2024_olaratumab <- function() {
     # Table S3 footnotes:
     #   a CLind = CL * ((WTE/76.0)^WTECL) * (1 + TUMRCL * (TUMR - 89))
     #   b V1ind = V1 * ((WTE/76.0)^WTEV1)
-    cl <- exp(lcl + etalcl) * (WT / 76.0)^e_wt_cl * (1 + e_tumsz_cl * (TUMSZ - 89))
-    vc <- exp(lvc + etalvc) * (WT / 76.0)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 76.0)^cov_wt_cl * (1 + cov_tumsz_cl * (TUMSZ - 89))
+    vc <- exp(lvc + etalvc) * (WT / 76.0)^cov_wt_vc
     vp <- exp(lvp)
     q <- exp(lq)
 

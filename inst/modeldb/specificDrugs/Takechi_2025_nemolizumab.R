@@ -171,17 +171,17 @@ Takechi_2025_nemolizumab <- function() {
     # fixed(). 0.75 is the theoretical allometric clearance exponent; the V/F
     # equation is printed WITHOUT an exponent, i.e. exactly proportional to
     # body weight, so the exponent is 1.
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent on CL/F for body weight referenced to 70 kg (unitless)")
     # Takechi 2025 Results 'PopPK Analysis', displayed CL/F equation.
 
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent on V/F for body weight referenced to 70 kg (unitless)")
     # Takechi 2025 Results 'PopPK Analysis', displayed V/F equation:
     # V/F (L) = 8.44 * (body weight / 70), i.e. an implicit exponent of 1.
 
     # ---- Covariate effect ---------------------------------------------------
-    e_alb_cl <- -1.52
+    cov_alb_cl <- -1.52
     label("Power exponent for serum albumin on CL/F referenced to 4.5 g/dL (unitless)")
     # Table 2 'Covariate effect of ALB' = -1.52 (%RSE 9.5; bootstrap median
     # -1.51, 95% CI -1.78 to -1.22). Negative: lower albumin gives higher
@@ -223,9 +223,9 @@ Takechi_2025_nemolizumab <- function() {
 
     # ---- 2. Individual parameters -------------------------------------------
     # CL/F (L/day) = 0.340 * (WT / 70)^0.75 * (ALB / 4.5)^-1.52
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (alb_gdL / 4.5)^e_alb_cl
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (alb_gdL / 4.5)^cov_alb_cl
     # V/F (L) = 8.44 * (WT / 70)
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     ka <- exp(lka + etalka)
 
     # ---- 3. Micro-constants --------------------------------------------------

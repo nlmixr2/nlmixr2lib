@@ -65,8 +65,8 @@ Kloprogge_2020_isoniazid <- function() {
 
     # Allometric exponents: not printed; the standard values of the Seng 2015
     # source model (which also uses the 63 kg reference weight).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F and Q/F (unitless)") # Supplementary section 2 'using allometry'; exponent value from Seng 2015
-    e_wt_vc <- fixed(1); label("Allometric exponent on Vc/F and Vp/F (unitless)")   # Supplementary section 2 'using allometry'; exponent value from Seng 2015
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F and Q/F (unitless)") # Supplementary section 2 'using allometry'; exponent value from Seng 2015
+    cov_wt_vc <- fixed(1); label("Allometric exponent on Vc/F and Vp/F (unitless)")   # Supplementary section 2 'using allometry'; exponent value from Seng 2015
 
     # IIV: S1 Table footnote 'IIV was calculated as 100 x sqrt(e^eta - 1)',
     # so omega^2 = log(1 + CV^2).
@@ -76,10 +76,10 @@ Kloprogge_2020_isoniazid <- function() {
     propSd <- 0.211; label("Proportional residual error (fraction)") # S1 Table 'Proportional residual variability (%)' isoniazid = 21.10
   })
   model({
-    cl <- exp(lcl + etalcl) * (WT / 63)^e_wt_cl
-    vc <- exp(lvc) * (WT / 63)^e_wt_vc
-    q <- exp(lq) * (WT / 63)^e_wt_cl
-    vp <- exp(lvp) * (WT / 63)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 63)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 63)^cov_wt_vc
+    q <- exp(lq) * (WT / 63)^cov_wt_cl
+    vp <- exp(lvp) * (WT / 63)^cov_wt_vc
     ka <- exp(lka + etalka)
 
     kel <- cl / vc

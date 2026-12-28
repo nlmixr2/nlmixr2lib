@@ -90,14 +90,14 @@ Cerou_2026_tusamitamab_dmae <- function() {
 
   ini({
     lhaz_corneal <- log(0.00006); label("Baseline corneal DMAE hazard at zero exposure (1/day)") # Cerou 2026 Table 3 safety model: corneal Rate = 0.00006 day-1 (RSE 37.43%)
-    e_cmax_haz_corneal <- 7.6; label("Log-hazard increase per uM of current-cycle ADC Cmax, corneal DMAE (1/uM)") # Cerou 2026 Table 3: corneal beta link_AE:Cmax = 7.6 (RSE 8.41%)
-    e_age_haz_corneal <- -2.27; label("Power exponent of age on the corneal DMAE hazard (unitless)") # Cerou 2026 Table 3: corneal beta logtAGE = -2.27 (RSE 33.01%)
+    cov_cmax_haz_corneal <- 7.6; label("Log-hazard increase per uM of current-cycle ADC Cmax, corneal DMAE (1/uM)") # Cerou 2026 Table 3: corneal beta link_AE:Cmax = 7.6 (RSE 8.41%)
+    cov_age_haz_corneal <- -2.27; label("Power exponent of age on the corneal DMAE hazard (unitless)") # Cerou 2026 Table 3: corneal beta logtAGE = -2.27 (RSE 33.01%)
     logitp_corneal_grade_le2 <- 2.23; label("Logit of the probability that a corneal DMAE is grade 2 or lower (unitless)") # Cerou 2026 Table 3: corneal Logit(p <= 2) = 2.23 (RSE 23.53%)
     ldur_corneal <- log(15.29); label("Typical corneal DMAE duration until resolution (day)") # Cerou 2026 Table 3: corneal Duration = 15.29 day (RSE 5.43%)
 
     lhaz_noncorneal <- log(0.0017); label("Baseline non-corneal DMAE hazard (1/day)") # Cerou 2026 Table 3 safety model: non-corneal Rate = 0.0017 day-1 (RSE 18.23%)
-    e_astr_haz_noncorneal <- 0.88; label("Power exponent of normalized AST on the non-corneal DMAE hazard (unitless)") # Cerou 2026 Table 3: non-corneal beta logtASTN = 0.88 (RSE 28.18%)
-    e_bmi_haz_noncorneal <- 2.61; label("Power exponent of BMI on the non-corneal DMAE hazard (unitless)") # Cerou 2026 Table 3: non-corneal beta logtBMI = 2.61 (RSE 27.42%)
+    cov_astr_haz_noncorneal <- 0.88; label("Power exponent of normalized AST on the non-corneal DMAE hazard (unitless)") # Cerou 2026 Table 3: non-corneal beta logtASTN = 0.88 (RSE 28.18%)
+    cov_bmi_haz_noncorneal <- 2.61; label("Power exponent of BMI on the non-corneal DMAE hazard (unitless)") # Cerou 2026 Table 3: non-corneal beta logtBMI = 2.61 (RSE 27.42%)
     logitp_noncorneal_grade_le2 <- 1.74; label("Logit of the probability that a non-corneal DMAE is grade 2 or lower (unitless)") # Cerou 2026 Table 3: non-corneal Logit(p <= 2) = 1.74 (RSE 18.05%)
     ldur_noncorneal <- log(13.31); label("Typical non-corneal DMAE duration until resolution (day)") # Cerou 2026 Table 3: non-corneal Duration = 13.31 day (RSE 6.84%)
 
@@ -118,11 +118,11 @@ Cerou_2026_tusamitamab_dmae <- function() {
     # Exponential (Weibull shape fixed to 1) hazards; Table 3 'h (-) 1 (fixed)'
     # is the typical value of the individual hazard multiplier h_iiv.
     haz_corneal <- exp(lhaz_corneal + etalhaz_corneal +
-      e_age_haz_corneal * log(AGE / 62) +
-      e_cmax_haz_corneal * CMAX)
+      cov_age_haz_corneal * log(AGE / 62) +
+      cov_cmax_haz_corneal * CMAX)
     haz_noncorneal <- exp(lhaz_noncorneal + etalhaz_noncorneal +
-      e_astr_haz_noncorneal * log(ASTR / 0.64) +
-      e_bmi_haz_noncorneal * log(BMI / 24.102))
+      cov_astr_haz_noncorneal * log(ASTR / 0.64) +
+      cov_bmi_haz_noncorneal * log(BMI / 24.102))
 
     # Expected cumulative number of events since the first dose (t = 0).
     d/dt(cumhaz_corneal) <- haz_corneal

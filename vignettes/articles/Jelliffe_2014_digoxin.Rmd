@@ -370,7 +370,7 @@ knitr::kable(
   allometric exponent estimated -- the paper applies a strictly linear
   WT scaling.
 - **CRCL effect is linear-additive on `kel`, not power-form on CL.** The
-  conventional nlmixr2lib pattern `(CRCL / ref)^e_crcl_cl` is multiplicative;
+  conventional nlmixr2lib pattern `(CRCL / ref)^cov_crcl_cl` is multiplicative;
   here the renal contribution is `kr * CRCL` added to a constant nonrenal
   rate `knr`, which keeps the model identical to the published equations.
 - **Residual error is a placeholder, not from the paper.** The paper does

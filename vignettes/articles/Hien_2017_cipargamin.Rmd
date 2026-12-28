@@ -58,13 +58,13 @@ collects them in one place for review.
 | `lmtt` (MTT)         | 0.867 h | Table 3, PK model row 'MTT' |
 | `lka` (Ka)           | 1.65 /h | Table 3, PK model row 'Ka' |
 | `lfdepot` (F)        | 100% fix | Table 3, PK model row 'F' |
-| `e_wt_cl` / `e_wt_vc` (allometric) | 0.75 / 1.0 fix | Methods 'Pharmacokinetic modeling'; supplement Text S1 not available |
+| `cov_wt_cl` / `cov_wt_vc` (allometric) | 0.75 / 1.0 fix | Methods 'Pharmacokinetic modeling'; supplement Text S1 not available |
 | `lkgrow` (K_grow)    | 0.0479 /h fix | Table 3, PD model row 'K_grow'; = ln(10)/48 |
 | `lemax` (typical E_max at 10 mg) | 0.564 /h | Table 3, PD model row 'E_max' |
 | `lec50` (EC50)       | 0.354 ng/mL | Table 3, PD model row 'EC50' |
 | `lfsen` (F_sen)      | 99.1% | Table 3, PD model row 'F_sen' |
 | `lkact` (K_act)      | 0.0987 /h | Table 3, PD model row 'K_act' |
-| `e_dose_emax` (COV_dose_Emax) | 0.0463 | Table 3, PD model row 'COV_dose_E_max'; equation 7 in supplemental text |
+| `cov_dose_emax` (COV_dose_Emax) | 0.0463 | Table 3, PD model row 'COV_dose_E_max'; equation 7 in supplemental text |
 | `propSd` (PK)        | 17.5% CV | Table 3, PK model row 'sigma' |
 | `propSd_parasitemia_total` (PD) | 109% CV | Table 3, PK-PD model row 'sigma' |
 | IIV CL/F, MTT, Ka, F | 18.5%, 65.2%, 176%, 26.2% CV | Table 3, PK model IIV column |

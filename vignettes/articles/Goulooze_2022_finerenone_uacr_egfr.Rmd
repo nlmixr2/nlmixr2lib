@@ -104,14 +104,14 @@ entry. All values are the **final** estimates in ESM Tables S1 and S2; the
 | `epow` | 0.613 | ESM Table S1, theta_pop,EPOW |
 | `eslope2` | -1.66e-4 g/mg | ESM Table S1, theta_pop,ESLOPE2 |
 | `lke0` | 1.36e-4 /h | ESM Table S1, theta_pop,KE0,UACR |
-| `e_uacr_rbase` | 0.877 | ESM Table S1, theta_UACR0,BSLUACR |
-| `e_crcl_rbase` | -0.124 | ESM Table S1, theta_EGFREPI0,BSLUACR |
-| `e_hepimp_mod_rbase` | 0.0943 | ESM Table S1, theta_CHILDPUGH,BSLUACR |
-| `e_crcl_prog` | -0.00257 | ESM Table S1, theta_EGFREPI0,PROG |
-| `e_race_asian_prog` | 0.0634 /year | ESM Table S1, theta_ASIAN,PROG |
-| `e_age_eslope` | 0.864 | ESM Table S1, theta_AGE,ESLOPE |
-| `e_race_japanese_eslope` | -0.261 | ESM Table S1, theta_JAPAN,ESLOPE |
-| `e_conmed_sglt2i_uacr` | -0.212 | ESM Table S1, theta_SGLT2i,UACR |
+| `cov_uacr_rbase` | 0.877 | ESM Table S1, theta_UACR0,BSLUACR |
+| `cov_crcl_rbase` | -0.124 | ESM Table S1, theta_EGFREPI0,BSLUACR |
+| `cov_hepimp_mod_rbase` | 0.0943 | ESM Table S1, theta_CHILDPUGH,BSLUACR |
+| `cov_crcl_prog` | -0.00257 | ESM Table S1, theta_EGFREPI0,PROG |
+| `cov_race_asian_prog` | 0.0634 /year | ESM Table S1, theta_ASIAN,PROG |
+| `cov_age_eslope` | 0.864 | ESM Table S1, theta_AGE,ESLOPE |
+| `cov_race_japanese_eslope` | -0.261 | ESM Table S1, theta_JAPAN,ESLOPE |
+| `cov_conmed_sglt2i_uacr` | -0.212 | ESM Table S1, theta_SGLT2i,UACR |
 | `boxcox_prog`, `boxcox_eslope` | -0.545, -0.955 | ESM Table S1, BOXCOX PROG / ESLOPE |
 | omega block (BSLUACR, PROG, ESLOPE) | see `ini()` | ESM Table S1, omega^2 and covariance rows |
 | `expSd` | sqrt(0.141) | ESM Table S1, sigma^2 (additive on log-scale) |
@@ -129,16 +129,16 @@ entry. All values are the **final** estimates in ESM Tables S1 and S2; the
 | `lke0` | 0.00230 /h | ESM Table S2, theta_pop,KE0,eGFR |
 | `ldslope` (DSLOPE) | 0.0475 | ESM Table S2, theta_pop,DSLOPE |
 | `dpow` (DPOW) | 0.555 | ESM Table S2, theta_pop,DPOW |
-| `e_uacr_pdecline` | 8.59e-4 | ESM Table S2, theta_UACR,PMAX |
-| `e_crcl_uacr_pdecline` | -0.560 | ESM Table S2, theta_EGFREPI0,INTER |
-| `e_crcl_rbase_egfr` | 0.882 | ESM Table S2, theta_EGFREPI0,BSLEGFR |
-| `e_crcl_pdecline` | 0.387 | ESM Table S2, theta_EGFREPI0,PMAX |
-| `e_race_black_pdecline` | 1.24 | ESM Table S2, theta_BAA,PMAX |
-| `e_hepimp_mod_pdecline` | 1.18 | ESM Table S2, theta_CHILDPUGH,PMAX |
-| `e_pot_dslope` | -1.38 | ESM Table S2, theta_K0,DSLOPE |
-| `e_conmed_sglt2i_acute` | -0.0558 | ESM Table S2, theta_SGLT2i,acute,eGFR |
-| `e_conmed_sglt2i_pdecline` | -0.457 | ESM Table S2, theta_SGLT2i,PMAX |
-| `e_uacr_iiv_pdecline` | 0.306 | ESM Table S2, theta_UACR0,IIV,PMAX |
+| `cov_uacr_pdecline` | 8.59e-4 | ESM Table S2, theta_UACR,PMAX |
+| `cov_crcl_uacr_pdecline` | -0.560 | ESM Table S2, theta_EGFREPI0,INTER |
+| `cov_crcl_rbase_egfr` | 0.882 | ESM Table S2, theta_EGFREPI0,BSLEGFR |
+| `cov_crcl_pdecline` | 0.387 | ESM Table S2, theta_EGFREPI0,PMAX |
+| `cov_race_black_pdecline` | 1.24 | ESM Table S2, theta_BAA,PMAX |
+| `cov_hepimp_mod_pdecline` | 1.18 | ESM Table S2, theta_CHILDPUGH,PMAX |
+| `cov_pot_dslope` | -1.38 | ESM Table S2, theta_K0,DSLOPE |
+| `cov_conmed_sglt2i_acute` | -0.0558 | ESM Table S2, theta_SGLT2i,acute,eGFR |
+| `cov_conmed_sglt2i_pdecline` | -0.457 | ESM Table S2, theta_SGLT2i,PMAX |
+| `cov_uacr_iiv_pdecline` | 0.306 | ESM Table S2, theta_UACR0,IIV,PMAX |
 | `boxcox_rbase_egfr`, `boxcox_pdecline` | 7.63, 0.145 | ESM Table S2, BOXCOX BSL / PROG |
 | omega block, `etapdecline`, `etalpint` | see `ini()` | ESM Table S2, omega^2 and covariance rows |
 | `propSd`, `addSd` | sqrt(0.0101), sqrt(2.01) | ESM Table S2, sigma^2 PROP / ADD |
@@ -163,7 +163,7 @@ UACR model, 365.25 in the eGFR model.
 | `aucSs = podo(depot)/cl` | mg*h/L | mg / (L/h) |
 | `egfr` state | mL/min/1.73 m^2 | initial condition `rbase_egfr` |
 | `pdeclineHr` | mL/min/1.73 m^2 per h | (per year -> per h) |
-| `(uacrDriver - 850) * e_uacr_pdecline` | unitless | mg/g x (per mg/g) |
+| `(uacrDriver - 850) * cov_uacr_pdecline` | unitless | mg/g x (per mg/g) |
 | `pa20 * exp((egfr*(1-acuteEff) - 20) * pslope)` | mL/min/1.73 m^2 per h | `pslope` in 1.73 m^2 min/mL makes the exponent unitless |
 | `acuteEff = effect1^dpow * dslope` | unitless | fractional reduction of eGFR at the observation |
 

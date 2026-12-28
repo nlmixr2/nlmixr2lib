@@ -65,10 +65,10 @@ Papathanasiou_2026_belantamab_time_oef_grade3 <- function() {
     # h(t | X) = h0(t) * exp(sum(bk * Xk)) (Supplementary Methods).
     # Hazard ratios are exp(b * delta) with the Supplementary Methods
     # deltas (2 ug/mL for Cavg, 50 U/L for LDH; 1 otherwise).
-    e_cav_haz <- log(1.48) / 2; label("Log hazard ratio change per unit of Cycle 1 belantamab mafodotin Cavg (1/(ug/mL))") # Supplementary Table 7 'Time to first grade >=3 OEF (KVA scale)' Cavg HR 1.48 (1.32, 1.67) per 2 ug/mL
+    cov_cav_haz <- log(1.48) / 2; label("Log hazard ratio change per unit of Cycle 1 belantamab mafodotin Cavg (1/(ug/mL))") # Supplementary Table 7 'Time to first grade >=3 OEF (KVA scale)' Cavg HR 1.48 (1.32, 1.67) per 2 ug/mL
   })
   model({
-    lhr <- e_cav_haz * (CAV - 7.8318)
+    lhr <- cov_cav_haz * (CAV - 7.8318)
     hr <- exp(lhr)
   })
 }

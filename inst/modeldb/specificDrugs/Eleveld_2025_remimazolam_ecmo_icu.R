@@ -165,22 +165,22 @@ Eleveld_2025_remimazolam_ecmo_icu <- function() {
     lq2 <- fixed(-1.211240); label("Remimazolam intercompartmental clearance Q3ref (L/min)") # Table 1 Q3ref = 0.298 L/min; $THETA(6) FIXED
     lfven_delay <- fixed(-2.022110); label("Mixing fraction of the delayed venous state in venous plasma (fraction)") # Table 1 Fven = 13.2%; $THETA(9) FIXED
     lkdelay_ven <- fixed(-4.237270); label("Arterio-venous first-order delay rate constant Kdelayref at 70 kg (1/min)") # Table 1 Kdelayref = 0.0144 1/min; $THETA(10) FIXED
-    e_age_vp2 <- fixed(7.308170); label("Age effect on remimazolam V3, K/1000 per year (unitless)") # Table 1 KV3~age = 7.31; $THETA(11) FIXED
-    e_sexf_cl <- fixed(16.28020); label("Female sex effect on remimazolam CL, K/100 (unitless)") # Table 1 KCL~sex = 16.3; $THETA(12) FIXED
-    e_sexf_vp2 <- fixed(28.70370); label("Female sex effect on remimazolam V3, K/100 (unitless)") # Table 1 KV3~sex = 28.7; $THETA(13) FIXED
-    e_opioid_cl <- fixed(-13.93400); label("Concomitant opioid effect on remimazolam CL, K/100 (unitless)") # Table 1 KCL~opiates = -13.9; $THETA(14) FIXED
-    e_hepimp_vp2 <- fixed(82.37880); label("Child-Pugh score > 8 effect on remimazolam V3, K/100 (unitless)") # Table 1 KV3~Pugh = 82.4; $THETA(15) FIXED
+    cov_age_vp2 <- fixed(7.308170); label("Age effect on remimazolam V3, K/1000 per year (unitless)") # Table 1 KV3~age = 7.31; $THETA(11) FIXED
+    cov_sexf_cl <- fixed(16.28020); label("Female sex effect on remimazolam CL, K/100 (unitless)") # Table 1 KCL~sex = 16.3; $THETA(12) FIXED
+    cov_sexf_vp2 <- fixed(28.70370); label("Female sex effect on remimazolam V3, K/100 (unitless)") # Table 1 KV3~sex = 28.7; $THETA(13) FIXED
+    cov_opioid_cl <- fixed(-13.93400); label("Concomitant opioid effect on remimazolam CL, K/100 (unitless)") # Table 1 KCL~opiates = -13.9; $THETA(14) FIXED
+    cov_hepimp_vp2 <- fixed(82.37880); label("Child-Pugh score > 8 effect on remimazolam V3, K/100 (unitless)") # Table 1 KV3~Pugh = 82.4; $THETA(15) FIXED
     f_venonly_etalcl <- fixed(1.861520); label("Multiplier of the remimazolam CL random-effect SD for venous-only sampling (unitless)") # Table 1 Kw2CL~ven = 1.86; $THETA(16) FIXED
     lktr <- fixed(-1.535490); label("CNS 7054 formation (depot) rate constant Kdepot at 70 kg (1/min)") # Table 1 Kdepot = 0.215 1/min; $THETA(21) FIXED
     lvc_cns7054 <- fixed(1.924610); label("CNS 7054 central volume V1ref at 70 kg (L)") # Table 1 V1ref = 6.85 L; $THETA(19) FIXED
     lvp_cns7054 <- fixed(1.633100); label("CNS 7054 peripheral volume V2ref at 70 kg (L)") # Table 1 V2ref = 5.12 L; $THETA(24) FIXED
     lcl_cns7054 <- fixed(-2.710040); label("CNS 7054 clearance CLref at 70 kg (L/min)") # Table 1 CLref = 0.0665 L/min; $THETA(20) FIXED
     lq_cns7054 <- fixed(-1.961730); label("CNS 7054 intercompartmental clearance Q2ref (L/min)") # Table 1 Q2ref = 0.141 L/min; $THETA(25) FIXED
-    e_esrd_cl_cns7054 <- fixed(-218.2610); label("End-stage renal disease effect on CNS 7054 CL, K/100 (unitless)") # Table 1 KCL~renal = -218; $THETA(26) FIXED
-    e_wt_cns7054 <- fixed(0.5184820); label("CNS 7054 weight size exponent Kscale (unitless)") # Table 1 Kscale = 0.518; $THETA(27) FIXED
-    e_opioid_cl_cns7054 <- fixed(-32.75030); label("Concomitant opioid effect on CNS 7054 CL, K/100 (unitless)") # Table 1 KCL~opiates = -32.8; $THETA(28) FIXED
-    e_hepimp_q_cns7054 <- fixed(188.2800); label("Child-Pugh score > 8 effect on CNS 7054 Q2, K/100 (unitless)") # Table 1 KQ2~Pugh = 188; $THETA(29) FIXED
-    e_age_q_cns7054 <- fixed(15.74090); label("Age effect on CNS 7054 Q2, K/1000 per year (unitless)") # Table 1 KQ2~age = 15.7; $THETA(30) FIXED
+    cov_esrd_cl_cns7054 <- fixed(-218.2610); label("End-stage renal disease effect on CNS 7054 CL, K/100 (unitless)") # Table 1 KCL~renal = -218; $THETA(26) FIXED
+    cov_wt_cns7054 <- fixed(0.5184820); label("CNS 7054 weight size exponent Kscale (unitless)") # Table 1 Kscale = 0.518; $THETA(27) FIXED
+    cov_opioid_cl_cns7054 <- fixed(-32.75030); label("Concomitant opioid effect on CNS 7054 CL, K/100 (unitless)") # Table 1 KCL~opiates = -32.8; $THETA(28) FIXED
+    cov_hepimp_q_cns7054 <- fixed(188.2800); label("Child-Pugh score > 8 effect on CNS 7054 Q2, K/100 (unitless)") # Table 1 KQ2~Pugh = 188; $THETA(29) FIXED
+    cov_age_q_cns7054 <- fixed(15.74090); label("Age effect on CNS 7054 Q2, K/1000 per year (unitless)") # Table 1 KQ2~age = 15.7; $THETA(30) FIXED
 
     # ---------------------------------------------------------------------
     # Post hoc ECMO / ICU adjustment factors, Table 2. These are estimated
@@ -188,14 +188,14 @@ Eleveld_2025_remimazolam_ecmo_icu <- function() {
     # so they are left as ordinary parameters; no full-precision or IIV values
     # are published for them.
     # ---------------------------------------------------------------------
-    e_ecmo_active_vc <- 46.1; label("Remimazolam V1 multiplier while ECMO is running, KV1~ECMO (unitless)") # Table 2 KV1~ECMO = 46.1
-    e_ecmo_vc <- 0.189; label("Remimazolam V1 and V2 multiplier for ECMO patients, KV~IECMO (unitless)") # Table 2 KV~IECMO = 0.189
-    e_ecmo_vp_cns7054 <- 2.03; label("CNS 7054 V2 multiplier for ECMO patients, KV2~IECMO (unitless)") # Table 2 KV2~IECMO = 2.03
-    e_ecmo_vp2 <- 0.722; label("Remimazolam V3 multiplier for ECMO patients, KV3~IECMO (unitless)") # Table 2 KV3~IECMO = 0.722
-    e_icu_vp2 <- 1.59; label("Remimazolam V3 multiplier for ICU patients, KV3~ICU (unitless)") # Table 2 KV3~ICU = 1.59
-    e_ecmo_cl <- 0.815; label("Remimazolam and CNS 7054 CL multiplier for ECMO patients, KCL~IECMO (unitless)") # Table 2 KCL~IECMO = 0.815
-    e_icu24_cl <- 0.264; label("Remimazolam CL multiplier after 24 h of ICU treatment, KCL~24h (unitless)") # Table 2 KCL~24h = 0.264
-    e_icu_cl_cns7054 <- 0.426; label("CNS 7054 CL multiplier for ICU patients, KCL~ICU (unitless)") # Table 2 KCL~ICU = 0.426
+    cov_ecmo_active_vc <- 46.1; label("Remimazolam V1 multiplier while ECMO is running, KV1~ECMO (unitless)") # Table 2 KV1~ECMO = 46.1
+    cov_ecmo_vc <- 0.189; label("Remimazolam V1 and V2 multiplier for ECMO patients, KV~IECMO (unitless)") # Table 2 KV~IECMO = 0.189
+    cov_ecmo_vp_cns7054 <- 2.03; label("CNS 7054 V2 multiplier for ECMO patients, KV2~IECMO (unitless)") # Table 2 KV2~IECMO = 2.03
+    cov_ecmo_vp2 <- 0.722; label("Remimazolam V3 multiplier for ECMO patients, KV3~IECMO (unitless)") # Table 2 KV3~IECMO = 0.722
+    cov_icu_vp2 <- 1.59; label("Remimazolam V3 multiplier for ICU patients, KV3~ICU (unitless)") # Table 2 KV3~ICU = 1.59
+    cov_ecmo_cl <- 0.815; label("Remimazolam and CNS 7054 CL multiplier for ECMO patients, KCL~IECMO (unitless)") # Table 2 KCL~IECMO = 0.815
+    cov_icu24_cl <- 0.264; label("Remimazolam CL multiplier after 24 h of ICU treatment, KCL~24h (unitless)") # Table 2 KCL~24h = 0.264
+    cov_icu_cl_cns7054 <- 0.426; label("CNS 7054 CL multiplier for ICU patients, KCL~ICU (unitless)") # Table 2 KCL~ICU = 0.426
 
     # PK-layer inter-individual variability, Table 1 'IIV (omega2)'.
     etalvc ~ 0.0631 # Table 1 remimazolam V1ref omega2 = 0.0631 (CV 25.5%)
@@ -223,7 +223,7 @@ Eleveld_2025_remimazolam_ecmo_icu <- function() {
 
     vsiz <- WT / 70
     csiz <- vsiz^0.75
-    vsiz_cns7054 <- vsiz^e_wt_cns7054
+    vsiz_cns7054 <- vsiz^cov_wt_cns7054
 
     # ICU-longer-than-24 h switch (Table 2 Fx~24h).
     icu24 <- DIS_CRITILL * (T_FIRSTDOSE > 24)
@@ -233,31 +233,31 @@ Eleveld_2025_remimazolam_ecmo_icu <- function() {
     # are not themselves adjusted by the post hoc factors.
     vc_pk <- vsiz * exp(lvc + etalvc)
     vp_pk <- vsiz * exp(lvp + etalvp)
-    vp2_pk <- vsiz * exp(lvp2 + etalvp2 + e_age_vp2 / 1000 * (AGE - 35) +
-      e_sexf_vp2 / 100 * SEXF + e_hepimp_vp2 / 100 * HEPIMP_MODSEV)
+    vp2_pk <- vsiz * exp(lvp2 + etalvp2 + cov_age_vp2 / 1000 * (AGE - 35) +
+      cov_sexf_vp2 / 100 * SEXF + cov_hepimp_vp2 / 100 * HEPIMP_MODSEV)
     etacl_scale <- 1 + (f_venonly_etalcl - 1) * SAMPLE_VENOUS_ONLY
-    cl_pk <- csiz * exp(lcl + etalcl * etacl_scale + e_sexf_cl / 100 * SEXF +
-      e_opioid_cl / 100 * CONMED_OPIOID)
+    cl_pk <- csiz * exp(lcl + etalcl * etacl_scale + cov_sexf_cl / 100 * SEXF +
+      cov_opioid_cl / 100 * CONMED_OPIOID)
     q <- (vp_pk / exp(lvp))^0.75 * exp(lq + etalq)
     q2 <- (vp2_pk / exp(lvp2))^0.75 * exp(lq2 + etalq2)
     vc_cns7054 <- exp(lvc_cns7054 + etalvc_cns7054) * vsiz_cns7054
     vp_cns7054_pk <- exp(lvp_cns7054 + etalvp_cns7054) * vsiz_cns7054
     cl_cns7054_pk <- exp(lcl_cns7054 + etalcl_cns7054 +
-      e_esrd_cl_cns7054 / 100 * RENALIMP_ESRD +
-      e_opioid_cl_cns7054 / 100 * CONMED_OPIOID) * vsiz_cns7054^0.75
+      cov_esrd_cl_cns7054 / 100 * RENALIMP_ESRD +
+      cov_opioid_cl_cns7054 / 100 * CONMED_OPIOID) * vsiz_cns7054^0.75
     q_cns7054 <- exp(lq_cns7054 + etalq_cns7054 +
-      e_hepimp_q_cns7054 / 100 * HEPIMP_MODSEV + e_age_q_cns7054 / 1000 * (AGE - 35)) *
+      cov_hepimp_q_cns7054 / 100 * HEPIMP_MODSEV + cov_age_q_cns7054 / 1000 * (AGE - 35)) *
       (vp_cns7054_pk / exp(lvp_cns7054))^0.75
     ktr <- exp(lktr + etalktr) * vsiz_cns7054^(-0.25)
 
     # Post hoc ECMO / ICU multipliers (Table 2). All equal 1 outside the ECMO
     # and ICU cohorts.
-    vc <- vc_pk * e_ecmo_active_vc^ECMO_ACTIVE * e_ecmo_vc^ECMO_STATUS
-    vp <- vp_pk * e_ecmo_vc^ECMO_STATUS
-    vp2 <- vp2_pk * e_ecmo_vp2^ECMO_STATUS * e_icu_vp2^DIS_CRITILL
-    cl <- cl_pk * e_ecmo_cl^ECMO_STATUS * e_icu24_cl^icu24
-    vp_cns7054 <- vp_cns7054_pk * e_ecmo_vp_cns7054^ECMO_STATUS
-    cl_cns7054 <- cl_cns7054_pk * e_ecmo_cl^ECMO_STATUS * e_icu_cl_cns7054^DIS_CRITILL
+    vc <- vc_pk * cov_ecmo_active_vc^ECMO_ACTIVE * cov_ecmo_vc^ECMO_STATUS
+    vp <- vp_pk * cov_ecmo_vc^ECMO_STATUS
+    vp2 <- vp2_pk * cov_ecmo_vp2^ECMO_STATUS * cov_icu_vp2^DIS_CRITILL
+    cl <- cl_pk * cov_ecmo_cl^ECMO_STATUS * cov_icu24_cl^icu24
+    vp_cns7054 <- vp_cns7054_pk * cov_ecmo_vp_cns7054^ECMO_STATUS
+    cl_cns7054 <- cl_cns7054_pk * cov_ecmo_cl^ECMO_STATUS * cov_icu_cl_cns7054^DIS_CRITILL
 
     # Arterio-venous mixing (shared by remimazolam and CNS 7054).
     fven_delay <- exp(lfven_delay)

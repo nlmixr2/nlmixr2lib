@@ -73,12 +73,12 @@ The same information is available programmatically via
 | `lkp_pbmc_m2` | log(22.2) | Table 3 |
 | `f_kp_pbmc_t0` | 0.123 | Table 3 |
 | `t_kp_pbmc_max` | 1500 h, fixed | Results text; supplement code |
-| `e_hiv_pos_kp_pbmc` | -0.54 | Table 3 (factor 0.46 = 1 + theta); Abstract (54% decrease) |
+| `cov_hiv_pos_kp_pbmc` | -0.54 | Table 3 (factor 0.46 = 1 + theta); Abstract (54% decrease) |
 | `etalkp_pbmc` | 0.2328 (51.2% CV) | Table 3; shared by both ratios (supplement `ETA(1)` on `ACRBDQ` and `ACRM2`) |
 | `expSd_Cpbmc` | 0.8678 (106% CV) | Table 3; log-scale additive error (supplement `$ERROR`) |
 | `expSd_Cpbmc_m2` | 0.7061 (80.4% CV) | Table 3 |
-| `e_lopinavir_cl`, `e_lopinavir_cl_m2` | -0.75, -0.41, fixed | Brill 2017 abstract (clearances to 25% and 59%); fixed per Methods |
-| Plasma structure, `logitmat` ... `e_age_cl`, plasma IIV, BOV and residual error | see model file | Svensson 2016 DDMORE control stream `$THETA`, `$OMEGA`, `$SIGMA` |
+| `cov_lopinavir_cl`, `cov_lopinavir_cl_m2` | -0.75, -0.41, fixed | Brill 2017 abstract (clearances to 25% and 59%); fixed per Methods |
+| Plasma structure, `logitmat` ... `cov_age_cl`, plasma IIV, BOV and residual error | see model file | Svensson 2016 DDMORE control stream `$THETA`, `$OMEGA`, `$SIGMA` |
 
 # Virtual cohort
 

@@ -84,7 +84,7 @@ NMTRAN control stream
 | `lcl_ohi` (CLm/(F*fm))       | log(10.6) -> 10.6 L/h              | Table II final model |
 | `lvc_ohi` (Vd(m)/(F*fm))     | log(5.29) -> 5.29 L                | Table II final model |
 | `lka` (oral solution ka)     | log(0.96) -> 0.96 h^-1             | Table II final model |
-| `e_capsule_ka`               | log(0.09 / 0.96) -> -2.367         | Table II final model: capsule ka 0.09 h^-1 |
+| `cov_capsule_ka`               | log(0.09 / 0.96) -> -2.367         | Table II final model: capsule ka 0.09 h^-1 |
 | `llag` (lag time)            | log(19.1 / 60) -> 0.318 h          | Table II final model: 19.1 min |
 | `lfdepot` (capsule Frel)     | log(0.55)                          | Table II final model: Frel 0.55 |
 | `allo_cl` (fixed)            | 0.75                               | Methods Eq. 5 + .ctl line 20 |
@@ -375,9 +375,9 @@ they do, investigate the source rather than tuning parameters.
 - **Absorption ka via covariate effect on a canonical `lka`.** The paper
   estimates two separate THETAs for ka (capsule 0.09 h^-1 and oral solution
   0.96 h^-1). The packaged model encodes this with one canonical `lka` (the
-  oral-solution value) plus a binary `e_capsule_ka` covariate effect that is
+  oral-solution value) plus a binary `cov_capsule_ka` covariate effect that is
   added to `lka` when `FORM_CAPSULE == 1`. This preserves the canonical `lka`
-  parameter name and standard `e_<cov>_<param>` covariate-effect form while
+  parameter name and standard `cov_<cov>_<param>` covariate-effect form while
   reproducing the exact two-formulation behaviour.
 - **Relative-bioavailability IIV gated on the capsule arm only.** The
   supplied .ctl applies the `EXP(ETA(3))` BSV term on `F1` only when

@@ -108,8 +108,8 @@ collects them in one place for review.
 | `lvp_m8` (Vp_met) | 51.4 L | Table 2 |
 | `lq_m8` (Qmet) | 29.0 L/h | Table 2 |
 | `lcl_m8` (CLmet) | 22.8 L/h | Table 2 |
-| `e_lbm_vc` (power_LBM) | 1.21 | Table 2; Equation 7 |
-| `e_crcl_cl_renal` (power_CLcr) | 0.903 | Table 2; Equation 5 |
+| `cov_lbm_vc` (power_LBM) | 1.21 | Table 2; Equation 7 |
+| `cov_crcl_cl_renal` (power_CLcr) | 0.903 | Table 2; Equation 5 |
 | `CLR/F = CL/F * frenal * (CLCR/95)^p` | n/a | Equation 5 |
 | `CLNR/F = CL/F * fm` | n/a | Equation 6 |
 | `Vc/F = Vc/F * (LBM/48)^p` | n/a | Equation 7 |

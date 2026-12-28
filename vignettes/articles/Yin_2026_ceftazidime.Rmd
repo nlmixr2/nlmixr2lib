@@ -66,16 +66,16 @@ collects them in one place for review.
 |----------------------|-------|-----------------|
 | `lcl` (typical blood CL at 70 kg, full maturation) | `log(19.6)` L/h | Table 2, "CL (L/h/70 kg)" = 19.6 (RSE 4.2%; bootstrap 19.5, 95% CI 17.9-21.2) |
 | `lvc` (typical blood V at 70 kg) | `log(70.6)` L | Table 2, "V (L/70 kg)" = 70.6 (RSE 7.5%; bootstrap 71.3, 95% CI 61.3-82.8) |
-| `e_wt_cl` (allometric exponent on CL) | `fixed(0.75)` | Methods "PopPK modeling" / equation 1; fixed a priori, absent from Table 2 |
-| `e_wt_vc` (allometric exponent on V) | `fixed(1.00)` | Methods "PopPK modeling" / equation 2; fixed a priori, absent from Table 2 |
+| `cov_wt_cl` (allometric exponent on CL) | `fixed(0.75)` | Methods "PopPK modeling" / equation 1; fixed a priori, absent from Table 2 |
+| `cov_wt_vc` (allometric exponent on V) | `fixed(1.00)` | Methods "PopPK modeling" / equation 2; fixed a priori, absent from Table 2 |
 | `tmat50` (PMA at 50% mature CL) | `fixed(47.7)` weeks | Methods "PopPK modeling" and Discussion; Rhodin et al. 2009 GFR model (source reference 25) |
 | `hill_mat` (maturation Hill coefficient) | `fixed(3.40)` | Methods "PopPK modeling" and Discussion; Rhodin et al. 2009 (source reference 25) |
 | `etalcl` (IIV on CL) | `0.0760` | Table 2, IIV CL = 28.1% CV; footnote c gives CV% = sqrt(exp(omega^2) - 1) x 100, so omega^2 = log(1 + 0.281^2) |
 | `etalvc` (IIV on V) | `0.1653` | Table 2, IIV V = 42.4% CV; same inversion, omega^2 = log(1 + 0.424^2) |
 | `propSd` (residual error) | `0.223` | Table 2, "Proportional error (%)" = 22.3 (RSE 45%; bootstrap 22.2, 95% CI 13.1-32.1) |
 | `fmat <- PAGE^hill_mat / (PAGE^hill_mat + tmat50^hill_mat)` | n/a | Equation 1 (sigmoidal maturation term) |
-| `cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * fmat` | n/a | Equation 1 |
-| `vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc` | n/a | Equation 2 |
+| `cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * fmat` | n/a | Equation 1 |
+| `vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc` | n/a | Equation 2 |
 | `d/dt(central) <- -kel * central` | n/a | Results "PopPK model building": "The concentration-time data were best described by a one-compartment model" |
 | `Cc ~ prop(propSd)` | n/a | Table 2 footnote a (exponential error, reported and interpreted as proportional in the normal domain) |
 | Reference weight 70 kg | n/a | Equations 1-2, "WT / 70 kg"; Table 2 parameter units |

@@ -167,9 +167,9 @@ Faggionato_2023_glucagon <- function() {
     ltlag <- log(10.55); label("Infusion delay t0 (min)") # Table III 't0pop = 10.55 min' (RSE 7%)
 
     # Fixed allometric exponents, eq. (8)-(10) and Allometric Scaling section.
-    e_bsa_cl_q <- fixed(0.75); label("Allometric exponent of BSA on CL and BCL (unitless)") # eq. (10) '(BSA/BSA-bar)^(3/4)' on CL and BCL; eq. (9)
-    e_wt_vc <- fixed(1); label("Allometric exponent of TBM on V1 (unitless)") # eq. (10) 'V1 = V1pop (TBM/TBM-bar)'; eq. (8) linear for volumes
-    e_bsa_vp <- fixed(1); label("Allometric exponent of BSA on V2 (unitless)") # eq. (10) 'V2 = V2pop (BSA/BSA-bar)'; eq. (8)
+    cov_bsa_cl_q <- fixed(0.75); label("Allometric exponent of BSA on CL and BCL (unitless)") # eq. (10) '(BSA/BSA-bar)^(3/4)' on CL and BCL; eq. (9)
+    cov_wt_vc <- fixed(1); label("Allometric exponent of TBM on V1 (unitless)") # eq. (10) 'V1 = V1pop (TBM/TBM-bar)'; eq. (8) linear for volumes
+    cov_bsa_vp <- fixed(1); label("Allometric exponent of BSA on V2 (unitless)") # eq. (10) 'V2 = V2pop (BSA/BSA-bar)'; eq. (8)
 
     # Table III reports the SD of each log-normal random effect (omega);
     # variances are omega^2. Covariance CL-V1 = rho * omega_CL * omega_V1 =
@@ -189,10 +189,10 @@ Faggionato_2023_glucagon <- function() {
   model({
     # Individual parameters, Faggionato 2023 eq. (10); reference sizes are
     # the Table I population means.
-    cl <- exp(lcl + etalcl) * (BSA / 1.92)^e_bsa_cl_q
-    vc <- exp(lvc + etalvc) * (WT / 81.3)^e_wt_vc
-    q <- exp(lq + etalq) * (BSA / 1.92)^e_bsa_cl_q
-    vp <- exp(lvp + etalvp) * (BSA / 1.92)^e_bsa_vp
+    cl <- exp(lcl + etalcl) * (BSA / 1.92)^cov_bsa_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 81.3)^cov_wt_vc
+    q <- exp(lq + etalq) * (BSA / 1.92)^cov_bsa_cl_q
+    vp <- exp(lvp + etalvp) * (BSA / 1.92)^cov_bsa_vp
     tlag <- exp(ltlag + etaltlag)
 
     # Eq. (3)-(4): CL = V1 k01, BCL = V1 k21 = V2 k12 (paper indexing:

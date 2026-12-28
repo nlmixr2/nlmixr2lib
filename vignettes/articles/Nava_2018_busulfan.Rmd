@@ -76,14 +76,14 @@ collects them in one place.
 |---|---|---|
 | `lcl` (CL at 70 kg) | 13.70 L/h | Table 2, Final model (RSE 2.43%); also the displayed clearance equation, p. 1497 |
 | `lvc` (V at 70 kg) | 49.57 L | Table 2, Final model (RSE 1.15%) |
-| `e_wt_cl` | 0.75 (fixed) | Displayed clearance equation, p. 1497: `CL = 13.7 * (ABW/70)^0.75 * Fmat * F_GSTA1`; Supplemental Table S2 equation C row label |
-| `e_wt_vc` | 1 (fixed) | Supplemental Table S2, equation C row label `Fsize, where pwr = 1 for V and 0.75 for CL`; Results, "Base model" -- "theoretical allometric scaling of the actual body weight (ABW)" |
+| `cov_wt_cl` | 0.75 (fixed) | Displayed clearance equation, p. 1497: `CL = 13.7 * (ABW/70)^0.75 * Fmat * F_GSTA1`; Supplemental Table S2 equation C row label |
+| `cov_wt_vc` | 1 (fixed) | Supplemental Table S2, equation C row label `Fsize, where pwr = 1 for V and 0.75 for CL`; Results, "Base model" -- "theoretical allometric scaling of the actual body weight (ABW)" |
 | `tm50_mat` | 46 weeks (fixed) | Supplemental Table S2, row label `Fmat, where TM50=46; Hill's coefficient=2.3`; restated in Discussion, p. 1499 |
 | `hill_mat` | 2.3 (fixed) | Supplemental Table S2, same row label |
-| `e_page_vc` | -0.06 | Table 2, Final model, "PMA on V" (RSE 23.40%) |
+| `cov_page_vc` | -0.06 | Table 2, Final model, "PMA on V" (RSE 23.40%) |
 | `pma_ref` | 320.8 weeks (fixed) | **Not printed.** Derived from Table 1 median age 5.4 y via Supplemental Table S2 equation E (`PMA = 52 * AGE + 40`); see "Assumptions and deviations" |
-| `e_gsta1_rm_cl` | 1.07 | Table 2, Final model, G1 (RSE 4.40%); p. 1497 "`F_GSTA1` = 1.07 for G1" |
-| `e_gsta1_pm_cl` | 0.88 | Table 2, Final model, G3 (RSE 0.40%); p. 1497 "0.88 for G3 patients" |
+| `cov_gsta1_rm_cl` | 1.07 | Table 2, Final model, G1 (RSE 4.40%); p. 1497 "`F_GSTA1` = 1.07 for G1" |
+| `cov_gsta1_pm_cl` | 0.88 | Table 2, Final model, G3 (RSE 0.40%); p. 1497 "0.88 for G3 patients" |
 | `etalcl` (BSV CL) | 13.30% CV | Table 2, Final model (RSE 8.80%, shrinkage 6.00%); restated in Discussion, p. 1500 |
 | `etalvc` (BSV V) | 7.00% CV | Table 2, Final model (RSE 19.20%, shrinkage 24.60%); restated in Discussion, p. 1500 |
 | `etaiov_cl_*` (BOV CL) | 7.30% CV | Table 2, Final model (RSE 8.10%, shrinkage 46.60%) |

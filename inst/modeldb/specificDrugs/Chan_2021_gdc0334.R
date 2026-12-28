@@ -208,7 +208,7 @@ Chan_2021_gdc0334 <- function() {
     ltlag_fed <- log(0.959)
     label("Absorption lag time, fed dose, FED = 1 (h)")
     # Table 4 row 'Tlag_fed (h)' = 0.959 (95% CI 0.935-0.983)
-    e_fed_fdepot <- log(1.46)
+    cov_fed_fdepot <- log(1.46)
     label("Food effect on relative bioavailability, log scale (unitless)")
     # Table 4 row 'Frel_fed' = 1.46 (95% CI 1.30-1.65) = exp(THETA(9)); Data S1 code F1 = 1*EXP(FED*THETA(9)), fasted F1 = 1
 
@@ -228,10 +228,10 @@ Chan_2021_gdc0334 <- function() {
     ec50_hill <- 1480
     label("EC50 raised to the Hill coefficient, DEC50 ((ng/mL)^1.48)")
     # Table S12 row 'DEC50 (ng/mL)' = 1480 (95% CI 191 to 4.25E17); natural-scale THETA(3) in the Data S1 code. The fitted term is DEC50 + PKCONC**DGAM, so DEC50 is in (ng/mL)^gamma, not ng/mL; the equivalent EC50 is 1480^(1/1.48) = 138.7 ng/mL
-    e_dermal_blood_flow_bl_e0 <- -1.22
+    cov_dermal_blood_flow_bl_e0 <- -1.22
     label("Power exponent of DERMAL_BLOOD_FLOW_BL / 40 on DE0 (unitless)")
     # Table S12 row 'Baseline on DE0' = -1.22 (95% CI -1.78 to -0.673)
-    e_dermal_blood_flow_bl_emax <- -0.793
+    cov_dermal_blood_flow_bl_emax <- -0.793
     label("Power exponent of DERMAL_BLOOD_FLOW_BL / 40 on DEmax (unitless)")
     # Table S12 row 'Baseline on DEmax' = -0.793 (95% CI -1.94 to 0.0764)
 
@@ -276,7 +276,7 @@ Chan_2021_gdc0334 <- function() {
     vp <- exp(lvp + etalvp)
     ka <- exp(lka_fasted * (1 - FED) + lka_fed * FED + etalka)
     tlag <- exp(ltlag_fasted * (1 - FED) + ltlag_fed * FED)
-    fdepot <- exp(e_fed_fdepot * FED)
+    fdepot <- exp(cov_fed_fdepot * FED)
 
     # --- 2. Micro-constants ---
     kel <- cl / vc
@@ -300,8 +300,8 @@ Chan_2021_gdc0334 <- function() {
     # Driven by the time-matched individual plasma concentration (the
     # source PK-PD dataset carried PopPK post hoc predictions as PKCONC).
     # The response at Cc = 0 is DE0, the screening / placebo response.
-    e0 <- exp(le0 + etale0) * (DERMAL_BLOOD_FLOW_BL / 40)^e_dermal_blood_flow_bl_e0
-    emax <- exp(lemax) * (DERMAL_BLOOD_FLOW_BL / 40)^e_dermal_blood_flow_bl_emax
+    e0 <- exp(le0 + etale0) * (DERMAL_BLOOD_FLOW_BL / 40)^cov_dermal_blood_flow_bl_e0
+    emax <- exp(lemax) * (DERMAL_BLOOD_FLOW_BL / 40)^cov_dermal_blood_flow_bl_emax
     aitc_dermal_blood_flow_auc <- e0 - emax * Cc^hill / (ec50_hill + Cc^hill)
 
     Cc ~ add(addSd) + prop(propSd) + combined2()

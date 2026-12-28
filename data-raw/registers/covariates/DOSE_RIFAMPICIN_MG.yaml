@@ -12,7 +12,7 @@ example_models:
 - Ezuruike_2018_ethinylestradiol.R
 - Purohit_2026_linezolid.R
 notes: 'Reference: enters as a linear deviation from a stated reference dose. In `Ezuruike_2018_ethinylestradiol.R`
-  the reference is 600 mg once daily and the term is `e_dose_rifampicin_cyp3a4 * (DOSE_RIFAMPICIN_MG
+  the reference is 600 mg once daily and the term is `cov_dose_rifampicin_cyp3a4 * (DOSE_RIFAMPICIN_MG
   - 600) / 300` on the log-activity scale, so the two simulated levels (300 and 600
   mg once daily) are reproduced exactly and intermediate doses interpolate. Member
   of the `DOSE_<drug>_<units>` auto-approve family. Distinct from the rxode2/nlmixr2

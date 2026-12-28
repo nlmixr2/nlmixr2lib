@@ -49,13 +49,13 @@ Zuo_2024_enfortumab_rash_grade3_adc <- function() {
     # the value below. A free two-parameter fit to the same digitised
     # curve returns an odds ratio of 3.517.
     rash_grade3_intercept <- -7.033; label("Logit of the probability of Grade >= 3 rash/severe cutaneous AE at Cavg = 0 (unitless)") # digitised from Figure S3C with the slope fixed; no printed value
-    e_cav_rash_grade3 <- log(3.586); label("Log-odds of Grade >= 3 rash/severe cutaneous AE per 1 ug/mL increase in ADC Cavg (1/(ug/mL))") # Table 3: OR printed 4.54 (95% CI 2.82-4.56); slope uses the CI geometric midpoint sqrt(2.82 * 4.56) = 3.586
+    cov_cav_rash_grade3 <- log(3.586); label("Log-odds of Grade >= 3 rash/severe cutaneous AE per 1 ug/mL increase in ADC Cavg (1/(ug/mL))") # Table 3: OR printed 4.54 (95% CI 2.82-4.56); slope uses the CI geometric midpoint sqrt(2.82 * 4.56) = 3.586
 
     addSd_prob_rash_grade3 <- fixed(0.001); label("Placeholder additive residual SD on prob_rash_grade3; the source likelihood is binomial (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({
-    logit_rash_grade3 <- rash_grade3_intercept + e_cav_rash_grade3 * CAV
+    logit_rash_grade3 <- rash_grade3_intercept + cov_cav_rash_grade3 * CAV
     prob_rash_grade3 <- expit(logit_rash_grade3)
 
     prob_rash_grade3 ~ add(addSd_prob_rash_grade3)

@@ -71,8 +71,8 @@ third moderate, fourth high.
 | Baseline-TTP effects on BASEH and beta, centred at 16.38 days | linear | Supplementary 'Model Equations'; Table 2 footnotes |
 | `llam_haz` (BASEH) | log(0.031) 1/day | Table 2 'Base' |
 | `lgam_haz` (beta) | log(1.61) | Table 2 'Shape' |
-| `e_ttp_lam_haz` | 0.0095 | Table 2 'Baseline TTP effect on base' |
-| `e_ttp_gam_haz` | -0.018 | Table 2 'Baseline TTP effect on shape' |
+| `cov_ttp_lam_haz` | 0.0095 | Table 2 'Baseline TTP effect on base' |
+| `cov_ttp_gam_haz` | -0.018 | Table 2 'Baseline TTP effect on shape' |
 | TTP model `TTP = BASE + ALPHA * t`, M3 censoring at 42 days | linear | Supplementary 'Model Equations'; Methods 'Time to Positivity in MGIT Assay' |
 | `lrbase_ttp_risk_low` / `_moderate` / `_high` | log(25.81) / log(15.53) / log(11.11) day | Table 2 'Baseline low / moderate / high risk' |
 | `lttp_slope_risk_low` / `_moderate` / `_high` | log(1.75) / log(1.13) / log(1.00) day/day | Table 2 'Slope low / moderate / high risk' |

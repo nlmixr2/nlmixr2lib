@@ -147,38 +147,38 @@ Jamois_2019_obinutuzumab <- function() {
     lq <- log(1.32); label("Intercompartmental clearance Q (L/day)") # Table S1 exp(theta6) Q = 1.32 L/day
 
     # Body weight (power on WT/75; Table S2 reference 75 kg)
-    e_wt_cl_exp_inf <- 0.721; label("Power exponent of (WT/75) on CL_inf (unitless)") # Table S1 theta7 CL_inf,WT = 0.721
-    e_wt_vc <- 0.437; label("Power exponent of (WT/75) on V1 (unitless)") # Table S1 theta8 V1,WT = 0.437
-    e_wt_vp <- 0.776; label("Power exponent of (WT/75) on V2 (unitless)") # Table S1 theta9 V2,WT = 0.776
+    cov_wt_cl_exp_inf <- 0.721; label("Power exponent of (WT/75) on CL_inf (unitless)") # Table S1 theta7 CL_inf,WT = 0.721
+    cov_wt_vc <- 0.437; label("Power exponent of (WT/75) on V1 (unitless)") # Table S1 theta8 V1,WT = 0.437
+    cov_wt_vp <- 0.776; label("Power exponent of (WT/75) on V2 (unitless)") # Table S1 theta9 V2,WT = 0.776
 
     # Chemotherapy backbone on k_des (log of the reported ratio exp(theta))
-    e_conmed_chop_cl_exp_kdes <- log(0.285); label("Log ratio of k_des with CHOP or CVP vs no chemotherapy (unitless)") # Table S1 exp(theta10) k_des,CHOP-CVP = 0.285
-    e_conmed_bendamustine_cl_exp_kdes <- log(0.466); label("Log ratio of k_des with bendamustine vs no chemotherapy (unitless)") # Table S1 exp(theta11) k_des,bendamustine = 0.466
-    e_conmed_fc_cl_exp_kdes <- log(2.88); label("Log ratio of k_des with fludarabine + cyclophosphamide vs no chemotherapy (unitless)") # Table S1 exp(theta12) k_des,FC = 2.88
+    cov_conmed_chop_cl_exp_kdes <- log(0.285); label("Log ratio of k_des with CHOP or CVP vs no chemotherapy (unitless)") # Table S1 exp(theta10) k_des,CHOP-CVP = 0.285
+    cov_conmed_bendamustine_cl_exp_kdes <- log(0.466); label("Log ratio of k_des with bendamustine vs no chemotherapy (unitless)") # Table S1 exp(theta11) k_des,bendamustine = 0.466
+    cov_conmed_fc_cl_exp_kdes <- log(2.88); label("Log ratio of k_des with fludarabine + cyclophosphamide vs no chemotherapy (unitless)") # Table S1 exp(theta12) k_des,FC = 2.88
 
     # Effects on the time-dependent clearance CL_T
-    e_mzl_cl_exp_component <- log(1.4); label("Log ratio of CL_T for MZL vs FL (unitless)") # Table S1 exp(theta13) CL_T,MZL = 1.4
-    e_cll_cl_exp_component <- log(2.28); label("Log ratio of CL_T for CLL vs FL (unitless)") # Table S1 exp(theta14) CL_T,CLL = 2.28
-    e_mcl_cl_exp_component <- log(2.98); label("Log ratio of CL_T for MCL vs FL (unitless)") # Table S1 exp(theta15) CL_T,MCL = 2.98
-    e_tumsz_cl_exp_component <- 0.345; label("Power exponent of (TUMSZ/3000) on CL_T (unitless)") # Table S1 theta16 CL_T,BSIZ = 0.345
-    e_sex_cl_exp_component <- log(1.48); label("Log ratio of CL_T for males vs females, applied via 1 - SEXF (unitless)") # Table S1 exp(theta17) CL_T,SEX = 1.48
+    cov_mzl_cl_exp_component <- log(1.4); label("Log ratio of CL_T for MZL vs FL (unitless)") # Table S1 exp(theta13) CL_T,MZL = 1.4
+    cov_cll_cl_exp_component <- log(2.28); label("Log ratio of CL_T for CLL vs FL (unitless)") # Table S1 exp(theta14) CL_T,CLL = 2.28
+    cov_mcl_cl_exp_component <- log(2.98); label("Log ratio of CL_T for MCL vs FL (unitless)") # Table S1 exp(theta15) CL_T,MCL = 2.98
+    cov_tumsz_cl_exp_component <- 0.345; label("Power exponent of (TUMSZ/3000) on CL_T (unitless)") # Table S1 theta16 CL_T,BSIZ = 0.345
+    cov_sex_cl_exp_component <- log(1.48); label("Log ratio of CL_T for males vs females, applied via 1 - SEXF (unitless)") # Table S1 exp(theta17) CL_T,SEX = 1.48
 
     # Effects on the time-independent clearance CL_inf (Table S2 groups
     # theta18-theta24 under CL_inf)
-    e_sll_cl_exp_inf <- log(1.38); label("Log ratio of CL_inf for SLL vs FL (unitless)") # Table S1 exp(theta18) CL_SLL = 1.38
-    e_cll_cl_exp_inf <- log(1.45); label("Log ratio of CL_inf for CLL vs FL (unitless)") # Table S1 exp(theta19) CL_CLL = 1.45
-    e_mcl_cl_exp_inf <- log(2.04); label("Log ratio of CL_inf for MCL vs FL (unitless)") # Table S1 exp(theta20) CL_MCL = 2.04
-    e_tumsz_cl_exp_inf <- 0.0596; label("Power exponent of (TUMSZ/3000) on CL_inf (unitless)") # Table S1 theta21 CL_BSIZ = 0.0596
-    e_sex_cl_exp_inf <- log(1.18); label("Log ratio of CL_inf for males vs females, applied via 1 - SEXF (unitless)") # Table S1 exp(theta22) CL_SEX = 1.18
-    e_age_cl_exp_inf <- -0.211; label("Power exponent of (AGE/65) on CL_inf (unitless)") # Table S1 theta23 CL_AGE = -0.211
-    e_alb_cl_exp_inf <- -0.493; label("Power exponent of (ALB/40) on CL_inf (unitless)") # Table S1 theta24 CL_ALB = -0.493
+    cov_sll_cl_exp_inf <- log(1.38); label("Log ratio of CL_inf for SLL vs FL (unitless)") # Table S1 exp(theta18) CL_SLL = 1.38
+    cov_cll_cl_exp_inf <- log(1.45); label("Log ratio of CL_inf for CLL vs FL (unitless)") # Table S1 exp(theta19) CL_CLL = 1.45
+    cov_mcl_cl_exp_inf <- log(2.04); label("Log ratio of CL_inf for MCL vs FL (unitless)") # Table S1 exp(theta20) CL_MCL = 2.04
+    cov_tumsz_cl_exp_inf <- 0.0596; label("Power exponent of (TUMSZ/3000) on CL_inf (unitless)") # Table S1 theta21 CL_BSIZ = 0.0596
+    cov_sex_cl_exp_inf <- log(1.18); label("Log ratio of CL_inf for males vs females, applied via 1 - SEXF (unitless)") # Table S1 exp(theta22) CL_SEX = 1.18
+    cov_age_cl_exp_inf <- -0.211; label("Power exponent of (AGE/65) on CL_inf (unitless)") # Table S1 theta23 CL_AGE = -0.211
+    cov_alb_cl_exp_inf <- -0.493; label("Power exponent of (ALB/40) on CL_inf (unitless)") # Table S1 theta24 CL_ALB = -0.493
 
     # Sex on V1
-    e_sex_vc <- log(1.19); label("Log ratio of V1 for males vs females, applied via 1 - SEXF (unitless)") # Table S1 exp(theta25) V1,SEX = 1.19
+    cov_sex_vc <- log(1.19); label("Log ratio of V1 for males vs females, applied via 1 - SEXF (unitless)") # Table S1 exp(theta25) V1,SEX = 1.19
 
     # Anti-drug antibodies
-    e_ada_cl_exp_component <- log(3.09); label("Log ratio of CL_T with anti-drug antibodies detected (unitless)") # Table S1 exp(theta29) CL_T,ADA = 3.09
-    e_ada_cl_exp_kdes <- log(1.74); label("Log ratio of k_des with anti-drug antibodies detected (unitless)") # Table S1 exp(theta30) k_des,ADA = 1.74
+    cov_ada_cl_exp_component <- log(3.09); label("Log ratio of CL_T with anti-drug antibodies detected (unitless)") # Table S1 exp(theta29) CL_T,ADA = 3.09
+    cov_ada_cl_exp_kdes <- log(1.74); label("Log ratio of k_des with anti-drug antibodies detected (unitless)") # Table S1 exp(theta30) k_des,ADA = 1.74
 
     # Residual error: exponential (log-scale) error whose SD follows an Emax
     # function of the concentration, falling from sdL at low to sdH at high
@@ -206,29 +206,29 @@ Jamois_2019_obinutuzumab <- function() {
     # to the Table S2 reference values; exp(theta)^indicator on binary ones)
     cl_exp_kdes <- exp(
       lcl_exp_kdes + etalcl_exp_kdes +
-        e_conmed_chop_cl_exp_kdes * CONMED_CHOP +
-        e_conmed_bendamustine_cl_exp_kdes * CONMED_BENDAMUSTINE +
-        e_conmed_fc_cl_exp_kdes * CONMED_FC +
-        e_ada_cl_exp_kdes * ADA_POS
+        cov_conmed_chop_cl_exp_kdes * CONMED_CHOP +
+        cov_conmed_bendamustine_cl_exp_kdes * CONMED_BENDAMUSTINE +
+        cov_conmed_fc_cl_exp_kdes * CONMED_FC +
+        cov_ada_cl_exp_kdes * ADA_POS
     )
     cl_exp_component <- exp(
       lcl_exp_component + etalcl_exp_component +
-        e_mzl_cl_exp_component * TUMTP_MZL +
-        e_cll_cl_exp_component * TUMTP_CLL +
-        e_mcl_cl_exp_component * TUMTP_MCL +
-        e_sex_cl_exp_component * sex_male +
-        e_ada_cl_exp_component * ADA_POS
-    ) * (TUMSZ / 3000)^e_tumsz_cl_exp_component
+        cov_mzl_cl_exp_component * TUMTP_MZL +
+        cov_cll_cl_exp_component * TUMTP_CLL +
+        cov_mcl_cl_exp_component * TUMTP_MCL +
+        cov_sex_cl_exp_component * sex_male +
+        cov_ada_cl_exp_component * ADA_POS
+    ) * (TUMSZ / 3000)^cov_tumsz_cl_exp_component
     cl_exp_inf <- exp(
       lcl_exp_inf + etalcl_exp_inf +
-        e_sll_cl_exp_inf * TUMTP_SLL +
-        e_cll_cl_exp_inf * TUMTP_CLL +
-        e_mcl_cl_exp_inf * TUMTP_MCL +
-        e_sex_cl_exp_inf * sex_male
-    ) * (WT / 75)^e_wt_cl_exp_inf * (TUMSZ / 3000)^e_tumsz_cl_exp_inf *
-      (AGE / 65)^e_age_cl_exp_inf * (ALB / 40)^e_alb_cl_exp_inf
-    vc <- exp(lvc + etalvc + e_sex_vc * sex_male) * (WT / 75)^e_wt_vc
-    vp <- exp(lvp + etalvp) * (WT / 75)^e_wt_vp
+        cov_sll_cl_exp_inf * TUMTP_SLL +
+        cov_cll_cl_exp_inf * TUMTP_CLL +
+        cov_mcl_cl_exp_inf * TUMTP_MCL +
+        cov_sex_cl_exp_inf * sex_male
+    ) * (WT / 75)^cov_wt_cl_exp_inf * (TUMSZ / 3000)^cov_tumsz_cl_exp_inf *
+      (AGE / 65)^cov_age_cl_exp_inf * (ALB / 40)^cov_alb_cl_exp_inf
+    vc <- exp(lvc + etalvc + cov_sex_vc * sex_male) * (WT / 75)^cov_wt_vc
+    vp <- exp(lvp + etalvp) * (WT / 75)^cov_wt_vp
     q <- exp(lq + etalq)
 
     # Total clearance: CL(t) = CL_inf + CL_T * exp(-k_des * t), with t the

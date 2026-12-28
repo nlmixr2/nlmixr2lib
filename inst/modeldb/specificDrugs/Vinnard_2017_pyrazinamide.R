@@ -34,7 +34,7 @@ Vinnard_2017_pyrazinamide <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male); lcl is the apparent oral clearance in men at reference weight and immune activation.",
-      notes = "S1 Table encodes GENDER as 1 = male and 2 = female; map SEXF = as.integer(GENDER == 2). Male is the reference category in both the source model and the canonical register, so the published Table 2 coefficient (-0.40) applies directly without sign inversion. Enters CL/F exponentially as exp(e_sexf_cl * SEXF), giving 33.0% lower CL/F in women than men (exp(-0.40) = 0.6703), verified against Figure 6 population predictions and direct FOCE re-estimation of S1 Table.",
+      notes = "S1 Table encodes GENDER as 1 = male and 2 = female; map SEXF = as.integer(GENDER == 2). Male is the reference category in both the source model and the canonical register, so the published Table 2 coefficient (-0.40) applies directly without sign inversion. Enters CL/F exponentially as exp(cov_sexf_cl * SEXF), giving 33.0% lower CL/F in women than men (exp(-0.40) = 0.6703), verified against Figure 6 population predictions and direct FOCE re-estimation of S1 Table.",
       source_name = "GENDER"
     ),
     CD8_CD38DR_PCT = list(
@@ -128,16 +128,16 @@ Vinnard_2017_pyrazinamide <- function() {
     lvc <- log(28.57); label("Apparent central volume of distribution V/F at 55.5 kg (L)")                              # Table 2: V/F = 28.57 L (RSE 9.07%); bootstrap median 28.35 (95% CI 25.56, 32.13)
 
     # Allometric weight scaling exponents, explicitly marked '*Fixed' in Table 2.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)")  # Table 2: Theta_CL/F,WT = 0.75* (*Fixed)
-    e_wt_vc <- fixed(1);    label("Allometric exponent of body weight on V/F (unitless)")   # Table 2: Theta_V/F,WT = 1* (*Fixed)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)")  # Table 2: Theta_CL/F,WT = 0.75* (*Fixed)
+    cov_wt_vc <- fixed(1);    label("Allometric exponent of body weight on V/F (unitless)")   # Table 2: Theta_V/F,WT = 1* (*Fixed)
 
     # Covariate effects on apparent oral clearance (Table 2).
     # The paper does not print the covariate equations; exponential sex effect
     # and mean-normalised power immune-activation effect were verified against
     # Figure 6 (OBS vs PRED), Figure 5 (eta_CL slope), Table 1 (BSV drop), and
     # direct FOCE re-estimation of the S1 Table supplementary dataset.
-    e_sexf_cl           <- -0.40; label("Exponential effect of female sex on CL/F (unitless)")                          # Table 2: Theta_CL/F,gender = -0.40 (RSE 20.44%); bootstrap median -0.40 (95% CI -0.51, -0.23)
-    e_cd8_cd38dr_pct_cl <- -0.22; label("Power exponent on mean-normalised %CD38+HLA-DR+CD8+ for CL/F (unitless)")      # Table 2: Theta_CL/F,%CD38+HLADR+CD8+ = -0.22 (RSE 30.38%); bootstrap median -0.24 (95% CI -0.40, -0.07)
+    cov_sexf_cl           <- -0.40; label("Exponential effect of female sex on CL/F (unitless)")                          # Table 2: Theta_CL/F,gender = -0.40 (RSE 20.44%); bootstrap median -0.40 (95% CI -0.51, -0.23)
+    cov_cd8_cd38dr_pct_cl <- -0.22; label("Power exponent on mean-normalised %CD38+HLA-DR+CD8+ for CL/F (unitless)")      # Table 2: Theta_CL/F,%CD38+HLADR+CD8+ = -0.22 (RSE 30.38%); bootstrap median -0.24 (95% CI -0.40, -0.07)
 
     # Between-subject variability (Table 2). Reported as CV% and converted to
     # log-normal variances via omega^2 = log(1 + CV^2).
@@ -163,10 +163,10 @@ Vinnard_2017_pyrazinamide <- function() {
     # 1. Derived covariate and occasion terms.
     #    Body weight normalised to 55.5 kg (mean WT in S1 Table) and
     #    %CD38+HLA-DR+CD8+ normalised to 36.13% (mean CD38 in S1 Table).
-    wt_cl     <- (WT / 55.5)^e_wt_cl
-    wt_vc     <- (WT / 55.5)^e_wt_vc
-    sex_cl    <- exp(e_sexf_cl * SEXF)
-    immune_cl <- (CD8_CD38DR_PCT / 36.13)^e_cd8_cd38dr_pct_cl
+    wt_cl     <- (WT / 55.5)^cov_wt_cl
+    wt_vc     <- (WT / 55.5)^cov_wt_vc
+    sex_cl    <- exp(cov_sexf_cl * SEXF)
+    immune_cl <- (CD8_CD38DR_PCT / 36.13)^cov_cd8_cd38dr_pct_cl
 
     oc1    <- (OCC == 1)
     oc2    <- (OCC == 2)

@@ -234,8 +234,8 @@ draw_arm <- function(dis, id0) {
     lkout        = log(1.23) + eta$kout,
     lrbase       = log(3.21) + eta$rbase,
     surge_shape  = 12,
-    e_dis_delayed_sleep_wake_phase_tacro = 0.2136,
-    e_dis_delayed_sleep_wake_phase_rbase = -1.144,
+    cov_dis_delayed_sleep_wake_phase_tacro = 0.2136,
+    cov_dis_delayed_sleep_wake_phase_rbase = -1.144,
     propSd       = 0.21,
     DIS          = dis
   )

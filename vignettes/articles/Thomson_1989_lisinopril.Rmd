@@ -59,9 +59,9 @@ collects them in one place for review.
 | `lcl` (theta1, CL/F coefficient per kg) | 0.251 L/(h*kg) | Table 3 column "theta1" (SE 0.029) |
 | `lvc` (theta2, V/F) | 36.7 L | Table 3 column "theta2" (SE 3.9) |
 | `lka` (theta3, ka) | 0.104 1/h | Table 3 column "theta3" (SE 0.006); Methods / Table 2 model 19 retained over the zero-order alternative model 20 |
-| `e_creat_cl` (theta4) | -0.887 | Table 3 column "theta4" (SE 0.108); the (CREAT/70)^theta4 power form is Table 2 model 5 / 6 / 11 |
-| `e_age_cl` (theta5) | -0.451 | Table 3 column "theta5" (SE 0.172); the (AGE/65)^theta5 power form is Table 2 model 7 / 11 |
-| `e_chf_cl` (theta6) | 0.645 | Table 3 column "theta6" (SE 0.112); CL/F multiplied by theta6^DIS_CHF per Table 2 model 11 |
+| `cov_creat_cl` (theta4) | -0.887 | Table 3 column "theta4" (SE 0.108); the (CREAT/70)^theta4 power form is Table 2 model 5 / 6 / 11 |
+| `cov_age_cl` (theta5) | -0.451 | Table 3 column "theta5" (SE 0.172); the (AGE/65)^theta5 power form is Table 2 model 7 / 11 |
+| `cov_chf_cl` (theta6) | 0.645 | Table 3 column "theta6" (SE 0.112); CL/F multiplied by theta6^DIS_CHF per Table 2 model 11 |
 | `etalcl` variance | 0.266 | Table 3 (ii) "Interindividual variability, Clearance" (SE 0.059); CV ~ sqrt(0.266) = 52 percent |
 | `etalvc` variance | 1.61 | Table 3 (ii) "Interindividual variability, Volume" (SE 0.52); CV ~ sqrt(1.61) = 127 percent |
 | `etalka` variance | 0.538 | Table 3 (ii) "Interindividual variability, ka" (SE 0.198); CV ~ sqrt(0.538) = 73 percent |

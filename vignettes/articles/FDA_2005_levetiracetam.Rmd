@@ -75,14 +75,14 @@ collected at every visit.
 |---|---|---|
 | Structure: one compartment, first-order absorption and elimination, log-transformed data, first-order method | -- | Review p. 85 (PDF p. 63), 'Data Analysis' and 'Pharmacokinetic Results' |
 | `lka`: KA at 10 years | 1.46 1/h | Table 7:6 (PDF p. 75) |
-| `e_age_ka`: KA = theta_KA * (AGE/10)^theta | 0.270 | Table 7:6 |
+| `cov_age_ka`: KA = theta_KA * (AGE/10)^theta | 0.270 | Table 7:6 |
 | `lcl`: CL/F at 30 kg, DOSE 500, CLCR 100, no inducer | 2.17 L/h | Table 7:6 |
-| `e_wt_cl`: (BW/30)^theta | 0.640 | Table 7:6 |
-| `e_eiaed_cl`: factor when AEDC = 2 or 4 | 1.22 | Table 7:6 and footnote |
-| `e_dose_cl`: (DOSE/500)^theta | 0.0443 | Table 7:6 |
-| `e_crcl_cl`: (CLCR/100)^theta | 0.111 | Table 7:6 |
+| `cov_wt_cl`: (BW/30)^theta | 0.640 | Table 7:6 |
+| `cov_eiaed_cl`: factor when AEDC = 2 or 4 | 1.22 | Table 7:6 and footnote |
+| `cov_dose_cl`: (DOSE/500)^theta | 0.0443 | Table 7:6 |
+| `cov_crcl_cl`: (CLCR/100)^theta | 0.111 | Table 7:6 |
 | `lvc`: V/F at 30 kg | 21.5 L | Table 7:6 (the text equation on PDF p. 63 misprints 2.15) |
-| `e_wt_vc`: (BW/30)^theta | 0.901 | Table 7:6 |
+| `cov_wt_vc`: (BW/30)^theta | 0.901 | Table 7:6 |
 | `etalka` | 100% -> 1.00 | Table 7:6, footnote (b): %CV = sqrt(variance) x 100 |
 | `etalcl` | 19.0% -> 0.0361 | Table 7:6 |
 | `etalvc` | 19.1% -> 0.036481 | Table 7:6 |
@@ -105,7 +105,7 @@ mod_pk_typ <- rxode2::zeroRe(rxode2::rxode(mod_pk))
 
 The review tabulates typical V/F, CL/F and half-life at six median body
 weights. V/F depends only on body weight, so it is an exact check of
-`lvc` and `e_wt_vc`. The CL/F column also depends on the group's median dose and
+`lvc` and `cov_wt_vc`. The CL/F column also depends on the group's median dose and
 CLCR, which the review does not print, so the model cannot reproduce it alone;
 the ratio of the two CL/F columns checks the inducer factor, and the half-life
 columns check the V/F values against the review's own CL/F.

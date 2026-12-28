@@ -61,14 +61,14 @@ collects them in one place for review.
 | `lvc` typical (V/F = 266 L) | log(266) | Table 4 |
 | `ltlag` typical (tlag = 0.913 h) | log(0.913) | Table 4 |
 | `lfdepot` typical (Frel = 1, capsule + no RTV reference) | fixed(log(1)) | Table 4 (structural anchor) |
-| `e_age_ka` (age exponent on ka) | -0.822 | Table 4 |
-| `e_wt_vc` (weight exponent on V/F) | 0.706 | Table 4 |
-| `e_wt_cl` (weight exponent on CL/F) | 0.600 | Table 4 |
-| `e_region_africa_cl` | 0.145 | Table 4 |
-| `e_sexf_cl` | -0.115 | Table 4 |
-| `e_rtv_cl` | -0.409 | Table 4 |
-| `e_form_powder_frel` | -0.355 | Table 4 |
-| `e_rtv_frel` | 1.32 | Table 4 |
+| `cov_age_ka` (age exponent on ka) | -0.822 | Table 4 |
+| `cov_wt_vc` (weight exponent on V/F) | 0.706 | Table 4 |
+| `cov_wt_cl` (weight exponent on CL/F) | 0.600 | Table 4 |
+| `cov_region_africa_cl` | 0.145 | Table 4 |
+| `cov_sexf_cl` | -0.115 | Table 4 |
+| `cov_rtv_cl` | -0.409 | Table 4 |
+| `cov_form_powder_frel` | -0.355 | Table 4 |
+| `cov_rtv_frel` | 1.32 | Table 4 |
 | `etalka` variance (IIV CV 173% on ka) | 1.3845 | Table 4 (IIV column); omega^2 = log(1 + 1.73^2) |
 | `etalcl` variance (combined ke + V/F IIV translated to CL) | 0.1871 | Table 4 (IIV K_e = 14.6% + IIV V/F = 42.5%, sum of log-CV^2 components) |
 | `etalvc` variance (CV 42.5%) | 0.1660 | Table 4 (IIV V/F = 42.5%); omega^2 = log(1 + 0.425^2) |

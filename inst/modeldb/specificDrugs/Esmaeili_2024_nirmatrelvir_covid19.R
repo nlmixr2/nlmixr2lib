@@ -189,15 +189,15 @@ Esmaeili_2024_nirmatrelvir_covid19 <- function() {
     logitt_detection <- log(2.07532 / (20 - 2.07532))
     label("Delay from infection to detection tzero, logit of tzero on (0, 20) days (unitless)") # Table S1 't0' = 2.08, 'logit[0,20]'; deposit tzero_pop = 2.07532
 
-    e_omicron_phi <- 0.323549
+    cov_omicron_phi <- 0.323549
     label("Omicron shift in log10 phi, log10 scale (unitless)") # Table S1 row 'Deviation from log10 phi' = 0.324; deposit beta_log10phi_tCat_LineageBroad_G_Omicron = 0.323549
-    e_unknownvariant_phi <- 1.52550
+    cov_unknownvariant_phi <- 1.52550
     label("Undetermined-lineage shift in log10 phi, log10 scale (unitless)") # deposit beta_log10phi_tCat_LineageBroad_G_None = 1.52550 (not printed in Table S1)
-    e_omicron_tau <- -0.364109
+    cov_omicron_tau <- -0.364109
     label("Omicron shift in log tau, log scale (unitless)") # Table S1 row 'Deviation from tau' = -0.364; deposit beta_tau_tCat_LineageBroad_G_Omicron = -0.364109
-    e_unknownvariant_tau <- -0.422383
+    cov_unknownvariant_tau <- -0.422383
     label("Undetermined-lineage shift in log tau, log scale (unitless)") # deposit beta_tau_tCat_LineageBroad_G_None = -0.422383 (not printed in Table S1)
-    e_vacc_tau <- -0.141255
+    cov_vacc_tau <- -0.141255
     label("Two-or-more-dose vaccination shift in log tau, log scale (unitless)") # Table S1 row 'Deviation from tau' = -0.141; deposit beta_tau_tCat_VaccStatus_G_Boosted_Second_dose = -0.141255
 
     lv0 <- fixed(log(97))
@@ -264,10 +264,10 @@ Esmaeili_2024_nirmatrelvir_covid19 <- function() {
     beta <- exp(lbeta + etalbeta)
     p <- exp(lp + etalp)
     rho <- exp(lrho + etalrho)
-    phi <- exp(lphi + log(10) * (e_omicron_phi * SARS_VARIANT_OMICRON + e_unknownvariant_phi * SARS_VARIANT_UNKNOWN) + etalphi)
+    phi <- exp(lphi + log(10) * (cov_omicron_phi * SARS_VARIANT_OMICRON + cov_unknownvariant_phi * SARS_VARIANT_UNKNOWN) + etalphi)
     delta <- exp(ldelta + etaldelta)
     m_adapt <- exp(lm_adapt + etalm_adapt)
-    tau_adapt <- exp(ltau_adapt + e_omicron_tau * SARS_VARIANT_OMICRON + e_unknownvariant_tau * SARS_VARIANT_UNKNOWN + e_vacc_tau * SARS_VACCINE_GE2DOSES + etaltau_adapt)
+    tau_adapt <- exp(ltau_adapt + cov_omicron_tau * SARS_VARIANT_OMICRON + cov_unknownvariant_tau * SARS_VARIANT_UNKNOWN + cov_vacc_tau * SARS_VACCINE_GE2DOSES + etaltau_adapt)
     logittzero_i <- logitt_detection + etalogitt_detection
     t_detection <- 20 / (1 + exp(-logittzero_i))
     kel_virus <- exp(lkel_virus)

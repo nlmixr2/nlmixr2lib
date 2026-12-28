@@ -160,8 +160,8 @@ Winning_2025_certepetide <- function() {
     # the final model carries renal function on CL instead (Results,
     # Pharmacokinetic Model).
     # -------------------------------------------------------------------
-    e_wt_vc <- 0.933; label("Power exponent on (WT / 70) for Vc (unitless)")                          # Table 1 theta_WT-Vc = 0.933 (95% CI 0.602, 1.26)
-    e_wt_vp <- 0.879; label("Power exponent on (WT / 70) for Vp (unitless)")                          # Table 1 theta_WT-Vp = 0.879 (95% CI 0.558, 1.20)
+    cov_wt_vc <- 0.933; label("Power exponent on (WT / 70) for Vc (unitless)")                          # Table 1 theta_WT-Vc = 0.933 (95% CI 0.602, 1.26)
+    cov_wt_vp <- 0.879; label("Power exponent on (WT / 70) for Vp (unitless)")                          # Table 1 theta_WT-Vp = 0.879 (95% CI 0.558, 1.20)
 
     # -------------------------------------------------------------------
     # Interindividual variability. Log-normal per Equation (1),
@@ -210,8 +210,8 @@ Winning_2025_certepetide <- function() {
     #
     # Q carries no covariate effect and no IIV (Table 1).
     # -------------------------------------------------------------------
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vp
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vp
     q  <- exp(lq)
     cl <- (exp(lcl_nonrenal) + exp(lcl_renal) * (CRCL / 90)) * exp(etalcl)
 

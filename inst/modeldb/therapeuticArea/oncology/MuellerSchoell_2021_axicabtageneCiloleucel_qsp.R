@@ -144,8 +144,8 @@ MuellerSchoell_2021_axicabtageneCiloleucel_qsp <- function() {
     lvmax1_base_low <- log(0.000700); label("Baseline max expansion rate per mL tumour volume, low-expansion subpopulation (cells/uL/day/mL)")  # Table 1 'Vmax1,base,low' = 0.000700 (RSE 17%)
 
     # Covariate effects on the baseline maximum expansion rate
-    e_hct_prior_vmax1 <- 2.53; label("Fractional change in Vmax1,base due to a previous ASCT (unitless)")  # Table 1 'ASCTVmax1' = 2.53 (RSE 31%); enters (1 + e_hct_prior_vmax1 * HCT_PRIOR)
-    e_cd4cd8_vmax1 <- -0.385; label("Power exponent for day-7 CD4+/CD8+ CAR-T cell ratio on Vmax1,base,ref (unitless)")  # Table 1 'CD4/CD8 exp' = -0.385 (RSE 45%); referenced to a ratio of 1
+    cov_hct_prior_vmax1 <- 2.53; label("Fractional change in Vmax1,base due to a previous ASCT (unitless)")  # Table 1 'ASCTVmax1' = 2.53 (RSE 31%); enters (1 + cov_hct_prior_vmax1 * HCT_PRIOR)
+    cov_cd4cd8_vmax1 <- -0.385; label("Power exponent for day-7 CD4+/CD8+ CAR-T cell ratio on Vmax1,base,ref (unitless)")  # Table 1 'CD4/CD8 exp' = -0.385 (RSE 45%); referenced to a ratio of 1
 
     # Michaelis-Menten half-max expansion concentration (TN/TCM/TEM)
     lkm1 <- log(1.13); label("TN/TCM/TEM concentration at half-maximum expansion (cells/uL)")  # Table 1 'KM1' = 1.13 (RSE 22%)
@@ -222,10 +222,10 @@ MuellerSchoell_2021_axicabtageneCiloleucel_qsp <- function() {
     #    Low-expansion subpopulation (Eq 11): prior-ASCT change only.
     # -----------------------------------------------------------------
     vmax1_ref <- exp(lvmax1_base_ref + etalvmax1_base_ref) *
-      (1 + e_hct_prior_vmax1 * HCT_PRIOR) *
-      CD4CD8_RATIO^e_cd4cd8_vmax1
+      (1 + cov_hct_prior_vmax1 * HCT_PRIOR) *
+      CD4CD8_RATIO^cov_cd4cd8_vmax1
     vmax1_low <- exp(lvmax1_base_low) *
-      (1 + e_hct_prior_vmax1 * HCT_PRIOR)
+      (1 + cov_hct_prior_vmax1 * HCT_PRIOR)
     vmax1 <- mix_low * vmax1_low + (1 - mix_low) * vmax1_ref
 
     # -----------------------------------------------------------------

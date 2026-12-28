@@ -82,7 +82,7 @@ Schaedeli_1998_vancomycin <- function() {
     lk21 <- log(0.162); label("Peripheral-to-central rate constant k21 (1/h)") # Table III k21 = 0.162 1/h
     # CL_R = b + c * CLCR (Appendix II); b = 2.25 mL/min = 2.25 * 60 / 1000 L/h
     lcl <- log(0.135); label("Basic endogenous (residual total body) clearance b (L/h)") # Table III CL_R = 2.25 mL/min (both CLCR strata)
-    e_crcl_cl <- 0.585; label("Residual-renal slope c of CL_R on CLCR, applied for CLCR >= 2 mL/min (unitless)") # Table III CL_R = 2.25 + 0.585 * CLCR if CLCR >= 2
+    cov_crcl_cl <- 0.585; label("Residual-renal slope c of CL_R on CLCR, applied for CLCR >= 2 mL/min (unitless)") # Table III CL_R = 2.25 + 0.585 * CLCR if CLCR >= 2
     # CLD_V = d * CLD_BUN (Appendix II), written as a clearance at a urea
     # dialyser clearance of 1 mL/min: 0.336 mL/min = 0.336 * 60 / 1000 L/h
     lcl_hemodialysis <- log(0.02016); label("Vancomycin dialyser clearance per 1 mL/min of urea dialyser clearance, d (L/h)") # Table III CLD_V = 0.336 * CLD_BUN (13% CV)
@@ -110,7 +110,7 @@ Schaedeli_1998_vancomycin <- function() {
       rrf <- 1
     }
     cl_low <- exp(lcl + etalcl)
-    cl_high <- (exp(lcl) + e_crcl_cl * CRCL * 60 / 1000) * exp(etalcl_rrf)
+    cl_high <- (exp(lcl) + cov_crcl_cl * CRCL * 60 / 1000) * exp(etalcl_rrf)
 
     # Dialyser clearance, Appendix II: CLD_V = d * CLD_BUN (CLD_BUN in mL/min)
     cl_hemodialysis <- exp(lcl_hemodialysis + etalcl_hemodialysis) * RRT_HEMODIAL_UREA_CL

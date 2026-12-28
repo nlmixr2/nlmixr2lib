@@ -160,10 +160,10 @@ Nassar_2023_paclitaxel_crp <- function() {
     lkout <- fixed(log(0.0365)); label("CRP first-order degradation rate constant kout (1/h)") # Table 2: Kout = 0.0365 1/h fixed (footnote d; ln2 / 19 h, Section S1c)
     lslope <- log(0.819); label("Slope linking the tumor size ratio TS(t)/TS(0) to CRP production (unitless)") # Table 2 coupled model: Slope = 0.819 (RSE 6.70%)
 
-    e_il6_kin <- 0.315; label("Linear effect of baseline IL-6 on kin, centered at 2.57 pg/mL (1/(pg/mL))") # Table 2 coupled model: Baseline IL-6 = 0.315 (RSE 8.20%); Section S1e Equation 5
-    e_stage3b_kin <- -0.392; label("Fractional change in kin for disease stage IIIB vs stage IV (unitless)") # Table 2 coupled model: stage IIIB = -0.392 (RSE 26%)
-    e_smokeformer_kin <- 0.645; label("Fractional change in kin for former vs never smokers (unitless)") # Table 2 coupled model: former smokers = 0.645 (RSE 12.1%)
-    e_smokecurrent_kin <- 1.26; label("Fractional change in kin for current vs never smokers (unitless)") # Table 2 coupled model: current smokers = 1.26 (RSE 19%)
+    cov_il6_kin <- 0.315; label("Linear effect of baseline IL-6 on kin, centered at 2.57 pg/mL (1/(pg/mL))") # Table 2 coupled model: Baseline IL-6 = 0.315 (RSE 8.20%); Section S1e Equation 5
+    cov_stage3b_kin <- -0.392; label("Fractional change in kin for disease stage IIIB vs stage IV (unitless)") # Table 2 coupled model: stage IIIB = -0.392 (RSE 26%)
+    cov_smokeformer_kin <- 0.645; label("Fractional change in kin for former vs never smokers (unitless)") # Table 2 coupled model: former smokers = 0.645 (RSE 12.1%)
+    cov_smokecurrent_kin <- 1.26; label("Fractional change in kin for current vs never smokers (unitless)") # Table 2 coupled model: current smokers = 1.26 (RSE 19%)
 
     # Table 2 prints IIV as CV%; variance = (CV/100)^2 (the fixed '100' CV%
     # rows are the variance-1 device of the sequential method, which pins this
@@ -188,9 +188,9 @@ Nassar_2023_paclitaxel_crp <- function() {
     # coupled model removed in favour of the longitudinal tumor size ratio.
     smoke_former <- 1 - SMOKE_CURRENT - SMOKE_NEVER
     kin <- exp(lkin + etalkin) *
-      (1 + e_il6_kin * (IL6 - 2.57)) *
-      (1 + e_smokeformer_kin * smoke_former + e_smokecurrent_kin * SMOKE_CURRENT) *
-      (1 + e_stage3b_kin * TNM_STAGE_IIIB)
+      (1 + cov_il6_kin * (IL6 - 2.57)) *
+      (1 + cov_smokeformer_kin * smoke_former + cov_smokecurrent_kin * SMOKE_CURRENT) *
+      (1 + cov_stage3b_kin * TNM_STAGE_IIIB)
     kin_basal <- exp(lkin_basal)
     kout <- exp(lkout)
     slope <- exp(lslope + etalslope)

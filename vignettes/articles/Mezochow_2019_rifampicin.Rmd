@@ -76,8 +76,8 @@ patients on 600 mg oral) and 7 patients with intraventricular shunts given
 | `lkm` (Km) | 3.35 mg/L, fixed | Table 2 |
 | `lke0` (Ke0) | 0.081 1/h | Table 2, footnote c |
 | `lppc` (PC) | 0.18 | Table 2, footnote c |
-| `e_wt_vc`, `e_wt_vh` | 1, fixed | Table 2, footnote a |
-| `e_wt_clint_max`, `e_wt_qh` | 0.75, fixed | Table 2, footnote b |
+| `cov_wt_vc`, `cov_wt_vh` | 1, fixed | Table 2, footnote a |
+| `cov_wt_clint_max`, `cov_wt_qh` | 0.75, fixed | Table 2, footnote b |
 | `addSd` (serum) | 0.2 mg/L | Table 2 |
 | `propSd` (serum) | 0.5 | Table 2 |
 | `propSd_Ccsf` (CSF) | 0.5 | Table 2 |

@@ -208,8 +208,8 @@ Nagy_2017_obiltoxaximab <- function() {
     # cynomolgus macaques" (Results) and does not report the exponents.
     # The standard values are assumed here.
     # ------------------------------------------------------------------
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL and Q; assumed standard value, not reported by Nagy 2017 (unitless)")
-    e_wt_vc <- fixed(1);    label("Allometric exponent on Vc and Vp; assumed standard value, not reported by Nagy 2017 (unitless)")
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL and Q; assumed standard value, not reported by Nagy 2017 (unitless)")
+    cov_wt_vc <- fixed(1);    label("Allometric exponent on Vc and Vp; assumed standard value, not reported by Nagy 2017 (unitless)")
 
     # ------------------------------------------------------------------
     # Nagy 2017 Supplementary Table S1 reports typical (fixed-effect)
@@ -245,10 +245,10 @@ Nagy_2017_obiltoxaximab <- function() {
     vpRef <- isRabbit * exp(lvp_rabbit) + isMacaque * exp(lvp_macaque) + isHuman * exp(lvp)
     qRef  <- isRabbit * exp(lq_rabbit)  + isMacaque * exp(lq_macaque)  + isHuman * exp(lq)
 
-    cl <- clRef * (WT / wtRef)^e_wt_cl
-    vc <- vcRef * (WT / wtRef)^e_wt_vc
-    vp <- vpRef * (WT / wtRef)^e_wt_vc
-    q  <- qRef  * (WT / wtRef)^e_wt_cl
+    cl <- clRef * (WT / wtRef)^cov_wt_cl
+    vc <- vcRef * (WT / wtRef)^cov_wt_vc
+    vp <- vpRef * (WT / wtRef)^cov_wt_vc
+    q  <- qRef  * (WT / wtRef)^cov_wt_cl
 
     # ------------------------------------------------------------------
     # 3. Intramuscular absorption. Only the two animal species were dosed
@@ -274,7 +274,7 @@ Nagy_2017_obiltoxaximab <- function() {
     vmaxRef <- isRabbit * exp(lvmax_rabbit) + (1 - isRabbit) * exp(lvmax_macaque)
     km      <- isRabbit * exp(lkm_rabbit)   + (1 - isRabbit) * exp(lkm_macaque)
 
-    vmax <- DIS_ANTHRAX * vmaxRef * (WT / wtRefVmax)^e_wt_cl
+    vmax <- DIS_ANTHRAX * vmaxRef * (WT / wtRefVmax)^cov_wt_cl
 
     # ------------------------------------------------------------------
     # 5. Two-compartment disposition with first-order depot absorption.

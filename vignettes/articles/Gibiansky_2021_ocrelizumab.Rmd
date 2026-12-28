@@ -75,13 +75,13 @@ Every `ini()` value carries an in-file comment pointing to its source.
 | `lcl_exp_kdes` (kdes) | 1.11 1/year = 1.11/365.25 1/day | Table 3 theta5 |
 | `lcl_exp_component_start` (CLT0) | 0.0489 L/day | Table 3 theta6 |
 | `lcl_exp_component_ole` (CLT02) | 0.0199 L/day | Table 3 theta7 |
-| `e_wt_cl_exp_inf` | 0.684 | Table 3 theta8 (reference 75 kg, footnote a) |
-| `e_wt_vc` | 0.397 | Table 3 theta9 |
-| `e_wt_vp` | 0.853 | Table 3 theta10 |
-| `e_wt_q` | 0.75 (fixed) | Table 3 theta11 |
-| `e_wt_cl_exp_component` | 0.981 | Table 3 theta12 |
-| `e_sex_vc` (male / female) | 1.12 | Table 3 theta13; Table 4 (+11.7%) |
-| `e_blbcell_cl_exp_inf`, form `1 + theta * (BLBCELL/225 - 1)` | 0.0403 | Table 3 theta14 (reference 0.225 x 10^9/L, footnote c); form from Table 4 |
+| `cov_wt_cl_exp_inf` | 0.684 | Table 3 theta8 (reference 75 kg, footnote a) |
+| `cov_wt_vc` | 0.397 | Table 3 theta9 |
+| `cov_wt_vp` | 0.853 | Table 3 theta10 |
+| `cov_wt_q` | 0.75 (fixed) | Table 3 theta11 |
+| `cov_wt_cl_exp_component` | 0.981 | Table 3 theta12 |
+| `cov_sex_vc` (male / female) | 1.12 | Table 3 theta13; Table 4 (+11.7%) |
+| `cov_blbcell_cl_exp_inf`, form `1 + theta * (BLBCELL/225 - 1)` | 0.0403 | Table 3 theta14 (reference 0.225 x 10^9/L, footnote c); form from Table 4 |
 | `etalcl_exp_inf`, `etalvc` block | 0.0535, 0.026, 0.0453 | Table 3 Omega(1,1), Omega(1,2), Omega(2,2) |
 | `etalq` | 0.239 | Table 3 Omega(3,3) |
 | `etalcl_exp_component` | 0.125 | Table 3 Omega(4,4) |

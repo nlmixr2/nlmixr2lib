@@ -75,10 +75,10 @@ str(readModelDb("AbbasSuleiman_2020_elagolix")()$population)
 | `lkin` | log(0.0015) 1/day | Table 3 Kin (and Kout) |
 | `lemax` | log(0.30) | Table 3 Emax |
 | `lec50` | log(240) ng/mL | Table 3 EC50 |
-| `e_bmi_rbase` | 0.10 | Table 3 BMI effect on BLBMD; control stream `(BMI/26.4)**THETA(7)` |
-| `e_race_black_rbase` | 0.05 | Table 3 Race effect on BLBMD; control stream `(1+RACE_EFF)`, `RACE.EQ.2` |
-| `e_c_telopeptide_type1_collagen_bl_rbase` | -0.020 | Table 3 BLCTX effect on BLBMD; control stream `(BLCTX/293)**THETA(10)` |
-| `e_bmi_kin` | -0.67 | Table 3 BMI effect on Kin; control stream `(BMI/26.4)**THETA(9)` |
+| `cov_bmi_rbase` | 0.10 | Table 3 BMI effect on BLBMD; control stream `(BMI/26.4)**THETA(7)` |
+| `cov_race_black_rbase` | 0.05 | Table 3 Race effect on BLBMD; control stream `(1+RACE_EFF)`, `RACE.EQ.2` |
+| `cov_c_telopeptide_type1_collagen_bl_rbase` | -0.020 | Table 3 BLCTX effect on BLBMD; control stream `(BLCTX/293)**THETA(10)` |
+| `cov_bmi_kin` | -0.67 | Table 3 BMI effect on Kin; control stream `(BMI/26.4)**THETA(9)` |
 | `etalrbase` | 0.00816 | Table 3 IIV on BLBMD (9.1% CV) |
 | `etalslope_placebo` | 0.93, fixed | Table 3 IIV on PLAC_EFF (fix); control stream `9.30E-01 FIX` |
 | `etalec50` | 0.77 | Table 3 IIV on EC50 (107% CV) |
@@ -115,11 +115,11 @@ control stream; the rounded 0.00002 in Table 3 would give 0.336%.
 contrasts <- tibble::tribble(
   ~claim, ~paper, ~model,
   "African American vs other: baseline BMD", "5% higher",
-  100 * p[["e_race_black_rbase"]],
+  100 * p[["cov_race_black_rbase"]],
   "BMI 30 vs 18.5 kg/m^2: baseline BMD", "5% higher",
-  100 * ((30 / 18.5)^p[["e_bmi_rbase"]] - 1),
+  100 * ((30 / 18.5)^p[["cov_bmi_rbase"]] - 1),
   "CTX 1057 vs 35 pg/mL (observed range): baseline BMD", "7% drop",
-  100 * ((1057 / 35)^p[["e_c_telopeptide_type1_collagen_bl_rbase"]] - 1)
+  100 * ((1057 / 35)^p[["cov_c_telopeptide_type1_collagen_bl_rbase"]] - 1)
 )
 contrasts |>
   dplyr::mutate(model = sprintf("%+.1f%%", model)) |>

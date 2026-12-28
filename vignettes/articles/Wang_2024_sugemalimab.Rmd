@@ -91,22 +91,22 @@ collects them in one place for review.
 | `Emax` (unitless; theta5) | -0.528 | Wang 2024 Table 3: theta5 = -0.528 |
 | `lcl_t50` (T50, log days) | log(53.6) | Wang 2024 Table 3: theta6 = 53.6 day |
 | `cl_time_hill` (lambda, unitless) | 2.60 | Wang 2024 Table 3: theta7 = 2.60 |
-| `e_wt_cl` | 0.585 | Wang 2024 Table 3: theta8 = 0.585 |
-| `e_wt_vc` | 0.471 | Wang 2024 Table 3: theta9 = 0.471 |
-| `e_alb_cl` | -0.836 | Wang 2024 Table 3: theta10 = -0.836 |
-| `e_alb_vc` | -0.364 | Wang 2024 Table 3: theta11 = -0.364 |
-| `e_sexf_cl` | log(0.865) = -0.1450 | Wang 2024 Table 3: exp(theta12) = 0.865 |
-| `e_sexf_vc` | log(0.866) = -0.1438 | Wang 2024 Table 3: exp(theta13) = 0.866 |
-| `e_ada_cl` | log(1.11) = 0.1044 | Wang 2024 Table 3: exp(theta14) = 1.11 |
-| `e_lymph_cl` (TUMTP_LYMPH on CL) | log(0.877) = -0.1313 | Wang 2024 Table 3: exp(theta15) = 0.877 |
-| `e_oth_cl` (TUMTP_OTHER on CL) | log(0.885) = -0.1222 | Wang 2024 Table 3: exp(theta16) = 0.885 |
-| `e_gc_cl` (TUMTP_GASTRIC on CL) | log(1.13) = 0.1222 | Wang 2024 Table 3: exp(theta17) = 1.13 |
-| `e_escc_cl` (TUMTP_ESCC on CL) | log(0.99) = -0.01005 | Wang 2024 Table 3: exp(theta18) = 0.99 |
-| `e_lymph_vc` (TUMTP_LYMPH on Vc) | log(0.879) = -0.1290 | Wang 2024 Table 3: exp(theta19) = 0.879 |
-| `e_oth_vc` (TUMTP_OTHER on Vc) | log(0.926) = -0.0769 | Wang 2024 Table 3: exp(theta20) = 0.926 |
-| `e_gc_vc` (TUMTP_GASTRIC on Vc) | log(1.14) = 0.1310 | Wang 2024 Table 3: exp(theta21) = 1.14 |
-| `e_escc_vc` (TUMTP_ESCC on Vc) | log(1.08) = 0.0770 | Wang 2024 Table 3: exp(theta22) = 1.08 |
-| `e_tumsz_cl` (tumour-burden on CL) | 0.0421 | Wang 2024 Table 3: theta23 = 0.0421 |
+| `cov_wt_cl` | 0.585 | Wang 2024 Table 3: theta8 = 0.585 |
+| `cov_wt_vc` | 0.471 | Wang 2024 Table 3: theta9 = 0.471 |
+| `cov_alb_cl` | -0.836 | Wang 2024 Table 3: theta10 = -0.836 |
+| `cov_alb_vc` | -0.364 | Wang 2024 Table 3: theta11 = -0.364 |
+| `cov_sexf_cl` | log(0.865) = -0.1450 | Wang 2024 Table 3: exp(theta12) = 0.865 |
+| `cov_sexf_vc` | log(0.866) = -0.1438 | Wang 2024 Table 3: exp(theta13) = 0.866 |
+| `cov_ada_cl` | log(1.11) = 0.1044 | Wang 2024 Table 3: exp(theta14) = 1.11 |
+| `cov_lymph_cl` (TUMTP_LYMPH on CL) | log(0.877) = -0.1313 | Wang 2024 Table 3: exp(theta15) = 0.877 |
+| `cov_oth_cl` (TUMTP_OTHER on CL) | log(0.885) = -0.1222 | Wang 2024 Table 3: exp(theta16) = 0.885 |
+| `cov_gc_cl` (TUMTP_GASTRIC on CL) | log(1.13) = 0.1222 | Wang 2024 Table 3: exp(theta17) = 1.13 |
+| `cov_escc_cl` (TUMTP_ESCC on CL) | log(0.99) = -0.01005 | Wang 2024 Table 3: exp(theta18) = 0.99 |
+| `cov_lymph_vc` (TUMTP_LYMPH on Vc) | log(0.879) = -0.1290 | Wang 2024 Table 3: exp(theta19) = 0.879 |
+| `cov_oth_vc` (TUMTP_OTHER on Vc) | log(0.926) = -0.0769 | Wang 2024 Table 3: exp(theta20) = 0.926 |
+| `cov_gc_vc` (TUMTP_GASTRIC on Vc) | log(1.14) = 0.1310 | Wang 2024 Table 3: exp(theta21) = 1.14 |
+| `cov_escc_vc` (TUMTP_ESCC on Vc) | log(1.08) = 0.0770 | Wang 2024 Table 3: exp(theta22) = 1.08 |
+| `cov_tumsz_cl` (tumour-burden on CL) | 0.0421 | Wang 2024 Table 3: theta23 = 0.0421 |
 | IIV CL (`etalcl`) | omega^2 = 0.195^2 = 0.038025 | Wang 2024 Table 3: IIV CL 19.5 % (= omega x 100) |
 | IIV Vc (`etalvc`) | omega^2 = 0.155^2 = 0.024025 | Wang 2024 Table 3: IIV Vc 15.5 % (= omega x 100) |
 | Cov(CL, Vc) | 0.0161 (correlation 0.533) | Wang 2024 Table 3: Cov CL_Vc = 0.0161 (raw covariance) |

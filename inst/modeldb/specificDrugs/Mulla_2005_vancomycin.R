@@ -142,10 +142,10 @@ Mulla_2005_vancomycin <- function() {
     # CL (L/kg/h) = 4.3 / Cr (umol/L)                         if Age > 1000 days
     lcl      <- log(4.3);       label("Mature clearance coefficient on WT/CREAT for age >= 1000 days (L*umol/L/h/kg)")  # Mulla 2005 Table 3: 4.3/Cr if Age > 1000 days (SE 0.24)
     lcl_pna0 <- log(2.4);       label("Clearance coefficient on WT/CREAT at age 0 days for age < 1000 days (L*umol/L/h/kg)")  # Mulla 2005 Table 3: [2.4 + 0.0018*Age]/Cr if Age < 1000 days (SE 0.18)
-    e_age_cl <- 0.0018;         label("Linear postnatal-age slope on clearance coefficient for age < 1000 days (L*umol/L/h/kg/day)")  # Mulla 2005 Table 3: 0.0018 * Age (days) if Age < 1000 days
+    cov_age_cl <- 0.0018;         label("Linear postnatal-age slope on clearance coefficient for age < 1000 days (L*umol/L/h/kg/day)")  # Mulla 2005 Table 3: 0.0018 * Age (days) if Age < 1000 days
     lq       <- log(0.09);      label("Inter-compartmental clearance per kg (L/h/kg)")                                  # Mulla 2005 Table 3: Q = 0.09 L/kg/h (SE 0.023)
     lvc      <- log(0.45);      label("Central volume of distribution per kg for age < 4000 days (L/kg)")               # Mulla 2005 Table 3: V1 = 0.45 L/kg if Age < 4000 days (SE 0.038)
-    e_age_vc <- 0.37 - 0.45;    label("Dichotomous age shift on central volume per kg for age >= 4000 days (L/kg)")     # Mulla 2005 Table 2 '(V1 - theta5)*Weight' and Table 3: V1 = 0.37 L/kg (SE 0.042) if Age > 4000 days (Abstract/Discussion prose report 0.36 L/kg)
+    cov_age_vc <- 0.37 - 0.45;    label("Dichotomous age shift on central volume per kg for age >= 4000 days (L/kg)")     # Mulla 2005 Table 2 '(V1 - theta5)*Weight' and Table 3: V1 = 0.37 L/kg (SE 0.042) if Age > 4000 days (Abstract/Discussion prose report 0.36 L/kg)
     lvp      <- log(0.25);      label("Peripheral (tissue) volume of distribution per kg (L/kg)")                       # Mulla 2005 Table 3: VT = 0.25 L/kg (SE 0.037)
 
     # Inter-individual variability (Mulla 2005 Table 3, p. 271; diagonal omega)
@@ -164,14 +164,14 @@ Mulla_2005_vancomycin <- function() {
     # 1. Derived covariate terms (canonical AGE is in years; Table 3 uses days)
     age_days <- AGE * 365.25
     if (age_days < 1000) {
-      cl_coef <- exp(lcl_pna0) + e_age_cl * age_days
+      cl_coef <- exp(lcl_pna0) + cov_age_cl * age_days
     } else {
       cl_coef <- exp(lcl)
     }
     if (age_days < 4000) {
       vc_per_kg <- exp(lvc)
     } else {
-      vc_per_kg <- exp(lvc) + e_age_vc
+      vc_per_kg <- exp(lvc) + cov_age_vc
     }
 
     # 2. Individual PK parameters (linear weight scaling; log-normal IIV)

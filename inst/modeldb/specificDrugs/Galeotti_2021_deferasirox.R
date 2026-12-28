@@ -157,8 +157,8 @@ Galeotti_2021_deferasirox <- function() {
     lcl <- log(1.39); label("Clearance with all lab ratios at zero (L/h)") # Table 3, theta1 = 1.39 L/h
     lvc <- log(1.40); label("Volume of distribution per kg^0.75 of body weight (L/kg^0.75)") # Table 3, theta2 = 1.40 'L/Kg'; Eq. 3 V = theta2 * WT^0.75
     lka <- log(1.02); label("Absorption rate constant extrapolated to zero lean body mass (1/h)") # Table 3, theta3 = 1.02 1/h; Eq. 4
-    e_dbil_alt_creat_cl <- 0.0916; label("Exponential coefficient of the direct bilirubin x ALT x creatinine threshold-ratio product on clearance (unitless)") # Table 3, theta4 = 9.16 x 10^-2 (printed unit 'L/h', but it multiplies a unitless ratio product inside exp())
-    e_wt_vc <- fixed(0.75); label("Allometric exponent of body weight on volume (unitless)") # Eq. 3, exponent 0.75 printed as a constant with no estimate
+    cov_dbil_alt_creat_cl <- 0.0916; label("Exponential coefficient of the direct bilirubin x ALT x creatinine threshold-ratio product on clearance (unitless)") # Table 3, theta4 = 9.16 x 10^-2 (printed unit 'L/h', but it multiplies a unitless ratio product inside exp())
+    cov_wt_vc <- fixed(0.75); label("Allometric exponent of body weight on volume (unitless)") # Eq. 3, exponent 0.75 printed as a constant with no estimate
 
     # Table 3 prints omega and sigma (not omega^2). omega1's printed RSE 11.9% matches
     # the SD reading (1/sqrt(2*39) = 11.3%) rather than the variance reading (22.6%),
@@ -193,8 +193,8 @@ Galeotti_2021_deferasirox <- function() {
     slope_mult <- 3 - 2 * all_normal
     lab_product <- ratio_dbil * ratio_alt * ratio_creat
 
-    cl <- exp(lcl + etalcl - slope_mult * e_dbil_alt_creat_cl * lab_product)
-    vc <- exp(lvc + etalvc) * WT^e_wt_vc
+    cl <- exp(lcl + etalcl - slope_mult * cov_dbil_alt_creat_cl * lab_product)
+    vc <- exp(lvc + etalvc) * WT^cov_wt_vc
     # Eq. 4: ka = theta3 * exp(-LBM / 60)
     ka <- exp(lka + etalka - LBM / 60)
 

@@ -51,8 +51,8 @@ HourcadePotelleret_2014_trastuzumab <- function() {
     # Body-weight exponents fixed to the earlier IV trastuzumab popPK model
     # (Results 'PopPK modeling'; Table 1 CVSE column reads 'Fix'; control
     # stream $THETA 0.591 FIX and 0.48 FIX).
-    e_wt_cl <- fixed(0.591); label("Power exponent of body weight on CL (unitless)") # Table 1 'Influence of body weight on CL' = 0.591 Fix
-    e_wt_vc <- fixed(0.48); label("Power exponent of body weight on V2 (unitless)") # Table 1 'Influence of body weight on V2' = 0.48 Fix
+    cov_wt_cl <- fixed(0.591); label("Power exponent of body weight on CL (unitless)") # Table 1 'Influence of body weight on CL' = 0.591 Fix
+    cov_wt_vc <- fixed(0.48); label("Power exponent of body weight on V2 (unitless)") # Table 1 'Influence of body weight on V2' = 0.48 Fix
 
     # IIV: exponential (log-normal) etas; variances are the OMEGA diagonal of
     # the supplementary NONMEM output. Table 1 reports their square roots as
@@ -73,8 +73,8 @@ HourcadePotelleret_2014_trastuzumab <- function() {
     #   CL = THETA(1) * (WT/68)**THETA(7) * EXP(ETA(1))
     #   V2 = THETA(2) * (WT/68)**THETA(8) * EXP(ETA(2))
     #   F1 = THETA(5) * EXP(ETA(4));  KA = THETA(6) * EXP(ETA(5))
-    cl <- exp(lcl + etalcl) * (WT / 68)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 68)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 68)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 68)^cov_wt_vc
     q <- exp(lq)
     vp <- exp(lvp)
     ka <- exp(lka + etalka)

@@ -42,7 +42,7 @@ Abdelwahab_2026_bedaquiline_pretomanid_clofazimine <- function() {
       reference_category = NULL,
       notes = paste(
         "Time-fixed. Shifts the baseline QTcF linearly,",
-        "e_age_rbase * (AGE - 37.5) ms, centred at 37.5 years (Table 2",
+        "cov_age_rbase * (AGE - 37.5) ms, centred at 37.5 years (Table 2",
         "footnote c). The only covariate retained after backward elimination",
         "(potassium was significant in forward selection but dropped)."
       ),
@@ -155,7 +155,7 @@ Abdelwahab_2026_bedaquiline_pretomanid_clofazimine <- function() {
     # the paper's own simulated dQTcF rates (Supplement Table 1, Table 3).
     lrbase <- log(393)
     label("Typical baseline QTcF at age 37.5 years (ms)") # Table 2 'QTcF base (ms)' 393 (390-396)
-    e_age_rbase <- 0.472
+    cov_age_rbase <- 0.472
     label("Additive effect of age on baseline QTcF, per year from 37.5 (ms/year)") # Table 2 'Age-effect (ms per year)' 0.472 (0.27-0.685); centred at 37.5 (footnote c)
 
     # Three-harmonic diurnal cosine on the baseline (Table 2 'Diurnal model
@@ -206,7 +206,7 @@ Abdelwahab_2026_bedaquiline_pretomanid_clofazimine <- function() {
   model({
     # Baseline QTcF with the age shift, centred at 37.5 years (Table 2
     # footnote c), then multiplied by the three-harmonic diurnal cosine.
-    base_age <- exp(lrbase + etalrbase) + e_age_rbase * (AGE - 37.5)
+    base_age <- exp(lrbase + etalrbase) + cov_age_rbase * (AGE - 37.5)
     circ <- rbase_circ_famp1 * cos(2 * pi * (TCLOCK - tacro1) / 24) +
       rbase_circ_famp2 * cos(2 * pi * (TCLOCK - tacro2) / 12) +
       rbase_circ_famp3 * cos(2 * pi * (TCLOCK - tacro3) / 6)

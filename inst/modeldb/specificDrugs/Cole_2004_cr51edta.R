@@ -132,9 +132,9 @@ Cole_2004_cr51edta <- function() {
     # carried on the canonical log scale (lcl) with linear-additive slopes.
     lcl <- log(36.76)
     label("Intercept of the linear-additive typical CL (mL/min)") # Table 3 'Creatinine model' 36.76; Discussion 'GFR=36.76+1.91 x Wt-0.47 x SCr'
-    e_wt_cl <- 1.91
+    cov_wt_cl <- 1.91
     label("Linear slope of CL on body weight (mL/min/kg)") # Table 3 'Creatinine model' 1.91 x Wt
-    e_creat_cl <- -0.47
+    cov_creat_cl <- -0.47
     label("Linear slope of CL on serum creatinine (mL/min/(umol/L))") # Table 3 'Creatinine model' -0.47 x SCr
 
     # Exponential between-subject variability on CL, CV 28% in the creatinine
@@ -144,7 +144,7 @@ Cole_2004_cr51edta <- function() {
 
   model({
     # Typical 51Cr-EDTA clearance (Table 3 'Creatinine model').
-    cl_tv <- exp(lcl) + e_wt_cl * WT + e_creat_cl * CREAT
+    cl_tv <- exp(lcl) + cov_wt_cl * WT + cov_creat_cl * CREAT
     # Exponential between-subject error on clearance (Results).
     cl <- cl_tv * exp(etalcl)
     # 51Cr-EDTA clearance is taken as the GFR (Methods).

@@ -58,7 +58,7 @@ All values come from the final-model column of Table 2 as reprinted in the
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lcl` (CL at MDRD 115 mL/min) | log(6.33) L/h | Corrected Table 2, CL_MDRD115 |
-| `e_crcl_cl` (Z) | 0.0099 per mL/min | Corrected Table 2, Z; Fig. 5 nomogram equation |
+| `cov_crcl_cl` (Z) | 0.0099 per mL/min | Corrected Table 2, Z; Fig. 5 nomogram equation |
 | `lvc` (Vc at 70 kg) | log(10.6) L | Corrected Table 2, Vc70kg |
 | `lq` | log(6.69) L/h | Corrected Table 2, Q |
 | `lvp` | log(4.34) L | Corrected Table 2, Vp |

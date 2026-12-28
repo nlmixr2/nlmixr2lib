@@ -120,9 +120,9 @@ Hatzl_2026_isavuconazole <- function() {
     # clearances and 1.0 for volumes; reference weight 70 kg'); the SAEM fit
     # is described as 'a two-compartment model with allometric scaling' with
     # no separate exponents, so the same fixed values are used.
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)")
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)")
     # Supplementary Methods 'Prior parameter values': 0.75 for clearances
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent on V1 and V2 (unitless)")
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent on V1 and V2 (unitless)")
     # Supplementary Methods 'Prior parameter values': 1.0 for volumes
 
     # ------------------------------------------------------------------------
@@ -145,10 +145,10 @@ Hatzl_2026_isavuconazole <- function() {
     # not reported in the main text or the Supplementary Material
   })
   model({
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    q <- exp(lq + etalq) * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    q <- exp(lq + etalq) * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp
 
     kel <- cl / vc
     k12 <- q / vc

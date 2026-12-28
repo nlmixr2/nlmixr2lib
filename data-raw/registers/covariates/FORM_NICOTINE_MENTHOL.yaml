@@ -25,7 +25,7 @@ notes: Carries four distinct effects in the founding model, which is why it is a
   in the S&MAD study are 18% lower than in the SAD study for the same amount. The
   paper attributes this to the two trials using different bioanalytical laboratories
   (Choi 2016 Eqs. 7-8 and Table 2 footnote d, and `Delta`MOFV -21.037 for its inclusion).
-  Because the scaling divides the volume, it is encoded as `e_study_smad_vc` rather
+  Because the scaling divides the volume, it is encoded as `cov_study_smad_vc` rather
   than as a separate assay parameter. (ii) The sigmoidicity `gamma` of the coagulation-factor-X
   PD model (1.07 SAD versus 0.60 S&MAD, Table 3a). (iii) The EC50 of both prothrombin-time
   PD models (426 versus 1350 ng/mL for INR, Table 3d; 563 versus 1450 ng/mL for seconds,

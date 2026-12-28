@@ -58,7 +58,7 @@ Pargatzi_2024_r_ketamine_dog <- function() {
     lq <- log(0.16); label("R-ketamine intercompartmental clearance Cl(R-12) per kg (L/kg/min)") # Table 1 'ClS/R-12' R-Ket = 0.16; Suppl. S1 Table S1_4.2.4 Q_pop = 0.16 (RSE 26.4%)
     lcl <- log(0.11); label("R-ketamine elimination clearance Cl(Re) per kg (L/kg/min)") # Table 1 'ClS/R-e' R-Ket = 0.11; Suppl. S1 Table S1_4.2.4 Cl_pop = 0.11 (RSE 16.8%)
     lkmet_rnk <- log(0.016); label("R-norketamine formation rate constant Kpm out of the R-ketamine central compartment at WT = 0 (1/min)") # Table 1 'ClS/R-1N' R-Ket = 0.016; Suppl. S1 Table S1_4.2.4 Kpm_pop = 0.016 (RSE 50.4%)
-    e_wt_kmet_rnk <- 0.11; label("Uncentred exponential body-weight effect on log R-norketamine formation rate constant (1/kg)") # Table 1 'ClS/R-1N' covariate '+0.11 BW'; Suppl. S1 Table S1_4.2.4 beta_Kpm_Weight_kg_ = 0.11 (RSE 49.6%)
+    cov_wt_kmet_rnk <- 0.11; label("Uncentred exponential body-weight effect on log R-norketamine formation rate constant (1/kg)") # Table 1 'ClS/R-1N' covariate '+0.11 BW'; Suppl. S1 Table S1_4.2.4 beta_Kpm_Weight_kg_ = 0.11 (RSE 49.6%)
     lcl_rnk <- log(0.091); label("R-norketamine elimination clearance Cl(RNe) per kg (L/kg/min)") # Table 1 'ClS/R-Ne' R-Ket = 0.091; Suppl. S1 Table S1_4.2.4 Clm_pop = 0.091 (RSE 15.4%)
 
     # Inter-occasion variability only; Monolix gamma values are log-scale SDs,
@@ -94,7 +94,7 @@ Pargatzi_2024_r_ketamine_dog <- function() {
     q <- exp(lq + iov_q) * WT
     cl <- exp(lcl + iov_cl) * WT
     cl_rnk <- exp(lcl_rnk) * WT
-    kmet_rnk <- exp(lkmet_rnk + e_wt_kmet_rnk * WT + iov_kmet_rnk)
+    kmet_rnk <- exp(lkmet_rnk + cov_wt_kmet_rnk * WT + iov_kmet_rnk)
 
     kel <- cl / vc
     k12 <- q / vc

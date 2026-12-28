@@ -130,10 +130,10 @@ table below collects them in one place for review.
 | `lke0` (TVKEO) | 0.0284 /day (95% CI 0.0248, 0.0326) | Table 1 |
 | `la50` (A50) | 1.16 g/L (95% CI 0.839, 1.481) | Table 1 value; **unit** from Methods text ("50% growth reduction at M-protein < 1.16 g/L") -- see Errata |
 | `ltsmax` (carrying capacity) | 150 g/L, `fixed()` | Methods ("carrying capacity fixed at 150 g/L based on existing literature"); also printed in the Figure 1a `KGR'(t)` equation |
-| `e_b2m_kgrow` | 0.219 (95% CI 0.011, 0.427) | Table 1 "Effect of bB2M on KGR"; equation `KGRpop = TVKGR*(bB2M/350)^theta` |
-| `e_mcprot_kd` | 1.41 (95% CI 1.08, 1.85) | Table 1 "Effect of bMPROT < 20 on KD"; equation `KDpop = TVKD*theta` |
-| `e_emd_ke0` | 0.108 (95% CI 0.0617, 0.187) | Table 1 "Effect of MEDFL on KEO"; equation `KEOpop = TVKEO*theta_Extramedullary*(sBCMA/100)^theta` |
-| `e_sbcma_ke0` | -0.414 (95% CI -0.561, -0.267) | Table 1 "Effect of baseline sBCMA on KEO" |
+| `cov_b2m_kgrow` | 0.219 (95% CI 0.011, 0.427) | Table 1 "Effect of bB2M on KGR"; equation `KGRpop = TVKGR*(bB2M/350)^theta` |
+| `cov_mcprot_kd` | 1.41 (95% CI 1.08, 1.85) | Table 1 "Effect of bMPROT < 20 on KD"; equation `KDpop = TVKD*theta` |
+| `cov_emd_ke0` | 0.108 (95% CI 0.0617, 0.187) | Table 1 "Effect of MEDFL on KEO"; equation `KEOpop = TVKEO*theta_Extramedullary*(sBCMA/100)^theta` |
+| `cov_sbcma_ke0` | -0.414 (95% CI -0.561, -0.267) | Table 1 "Effect of baseline sBCMA on KEO" |
 | `etalkgrow`, `etalkd`, `etallambda` 3x3 block | 0.677 / 0.546 / 1.07 / 0.217 / 1.12 / 3.04 | Table 1 random-effects rows (omega^2 KGR, Cov(KGR~KD), omega^2 KD, Cov(KGR~LAMBDA), Cov(KD~LAMBDA), omega^2 LAMBDA) |
 | `etalke0` | `fixed(0.015)` | Table 1 "omega^2 KEO FIXED" |
 | `etalslope` | `fixed(0.015)` | Table 1 "omega^2 Slope fixed" |

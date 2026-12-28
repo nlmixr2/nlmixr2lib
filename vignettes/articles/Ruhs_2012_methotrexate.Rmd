@@ -72,12 +72,12 @@ Ruhs 2012 Table 2 unless otherwise noted.
 | `lvc` -- MTX V1 (per m^2 BSA) | log(18.6) L/m^2 | Table 2 theta_V1 = 18.6 |
 | `lq`  -- MTX Q (per m^2 BSA) | log(0.161) L/h/m^2 | Table 2 theta_Q = 0.161 |
 | `lvp` -- MTX V2 (per m^2 BSA) | log(3.09) L/m^2 | Table 2 theta_V2 = 3.09 |
-| `e_creat_cl` | 0.314 | Table 2 theta_CR; Eq. 1 power on (CCR,adj / CCR) |
+| `cov_creat_cl` | 0.314 | Table 2 theta_CR; Eq. 1 power on (CCR,adj / CCR) |
 | `lhcybl` -- HCY baseline at age 0 y | log(4.88) uM | Table 2 theta_BL = 4.88 (linear-age intercept) |
 | `lkout` -- HCY kout | log(0.027) 1/h | Table 2 theta_kout = 0.027 |
 | `lec50` -- MTX EC50 for HCY inhibition | log(0.648) uM | Table 2 theta_EC50 = 0.648 |
 | `emax` -- max fractional inhibition (FIXED) | 1 | Table 2 theta_Emax (fixed); Methods Eq. 3 |
-| `e_age_hcybl` -- linear age effect on HCY baseline | 0.116 uM/year | Table 2 theta_BL,AGE = 0.116 |
+| `cov_age_hcybl` -- linear age effect on HCY baseline | 0.116 uM/year | Table 2 theta_BL,AGE = 0.116 |
 | `etalcl` IIV variance | 0.02089 | Table 2 CL IIV 14.53% CV; omega^2 = log(1 + CV^2) |
 | `etalvc` IIV variance | 0.03199 | Table 2 V1 IIV 18.03% CV |
 | `etalq`  IIV variance | 0.12578 | Table 2 Q IIV 36.61% CV |

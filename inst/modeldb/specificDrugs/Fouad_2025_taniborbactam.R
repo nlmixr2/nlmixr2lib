@@ -118,8 +118,8 @@ Fouad_2025_taniborbactam <- function() {
   ini({
     # Non-CRRT clearance (supplement: CL (L/h) = 4.81*(BCLCR/82)^0.733*(1-0.689)^ESRD)
     lcl <- log(4.81); label("Clearance without CRRT at CLcr 82 mL/min (L/h)") # Supplement Monte Carlo section, taniborbactam CL equation, 4.81
-    e_crcl_cl <- 0.733; label("Power exponent of (CRCL / 82) on clearance (unitless)") # Supplement taniborbactam CL equation, exponent 0.733
-    e_esrd_cl <- -0.689; label("Fractional change in clearance with ESRD (fraction)") # Supplement taniborbactam CL equation, (1-0.689)^ESRD
+    cov_crcl_cl <- 0.733; label("Power exponent of (CRCL / 82) on clearance (unitless)") # Supplement taniborbactam CL equation, exponent 0.733
+    cov_esrd_cl <- -0.689; label("Fractional change in clearance with ESRD (fraction)") # Supplement taniborbactam CL equation, (1-0.689)^ESRD
 
     lvc <- log(12.2); label("Central volume of distribution (L)") # Supplement Monte Carlo section, taniborbactam 'Vc (L), 12.2'
     lq <- log(3.49); label("Intercompartmental clearance (L/h)") # Supplement Monte Carlo section, taniborbactam 'Q (L/h), 3.49'
@@ -128,7 +128,7 @@ Fouad_2025_taniborbactam <- function() {
     # CRRT arm: non-renal clearance plus ex vivo transmembrane clearance
     lcl_nonrenal <- log(0.77); label("Non-renal clearance (L/h)") # Supplement: taniborbactam CL_NR 0.77 L/h (patients with renal impairment, VENATORX-008)
     lcl_crrt <- log(0.38); label("Intercept of the CRRT transmembrane clearance vs effluent flow regression (L/h)") # Results 'Impact of CRRT variables on CLTM': taniborbactam CLTM (L/h) = 0.38 + (0.79 x effluent flow rate, L/h)
-    e_effl_cl_crrt <- 0.79; label("Slope of CRRT transmembrane clearance on effluent flow rate (L/h/(L/h))") # Results 'Impact of CRRT variables on CLTM': slope 0.79; Table 2 effluent coefficient 0.79 (SE 0.04)
+    cov_effl_cl_crrt <- 0.79; label("Slope of CRRT transmembrane clearance on effluent flow rate (L/h/(L/h))") # Results 'Impact of CRRT variables on CLTM': slope 0.79; Table 2 effluent coefficient 0.79 (SE 0.04)
 
     # Between-subject variability used in the Pmetrics simulations, carried as
     # log-normal with omega^2 = log(CV^2 + 1) (see vignette Assumptions). No
@@ -147,11 +147,11 @@ Fouad_2025_taniborbactam <- function() {
     effluent_lh <- RRT_CRRT_EFFLUENT_FLOW / 1000
 
     # Non-CRRT arm: sponsor population PK clearance
-    cl_nocrrt <- exp(lcl) * (CRCL / 82)^e_crcl_cl * (1 + e_esrd_cl * RENALIMP_ESRD)
+    cl_nocrrt <- exp(lcl) * (CRCL / 82)^cov_crcl_cl * (1 + cov_esrd_cl * RENALIMP_ESRD)
 
     # CRRT arm: renal clearance replaced by the ex vivo transmembrane clearance
     cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal)
-    cl_crrt <- exp(lcl_crrt) + e_effl_cl_crrt * effluent_lh
+    cl_crrt <- exp(lcl_crrt) + cov_effl_cl_crrt * effluent_lh
     cl_oncrrt <- cl_nonrenal + cl_crrt
 
     cl <- RRT_CRRT_STATUS * cl_oncrrt + (1 - RRT_CRRT_STATUS) * cl_nocrrt

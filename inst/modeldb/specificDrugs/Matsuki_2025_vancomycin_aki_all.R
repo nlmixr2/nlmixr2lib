@@ -101,7 +101,7 @@ Matsuki_2025_vancomycin_aki_all <- function() {
     # ratio 1.005. The printed value is kept; the vignette shows both.
     # ==================================================================
     logit_ref <- -4.60; label("Logit of the nephrotoxicity probability at zero vancomycin AUCss, all patients (unitless)") # Matsuki 2025 Results: all-cases intercept -4.60 (SE 0.834)
-    e_auc_logit <- 0.005; label("Log-odds of nephrotoxicity per mg*h/L of steady-state vancomycin AUC, all patients (unitless)") # Matsuki 2025 Results: all-cases partial regression coefficient 0.005 (SE 0.001); Table 3 univariate OR 1.005; Table 5 implies about 0.00547 unrounded
+    cov_auc_logit <- 0.005; label("Log-odds of nephrotoxicity per mg*h/L of steady-state vancomycin AUC, all patients (unitless)") # Matsuki 2025 Results: all-cases partial regression coefficient 0.005 (SE 0.001); Table 3 univariate OR 1.005; Table 5 implies about 0.00547 unrounded
 
     # No between-subject variability and no residual error: the source is a
     # logistic regression with a Bernoulli likelihood. The fixed additive
@@ -111,7 +111,7 @@ Matsuki_2025_vancomycin_aki_all <- function() {
   })
 
   model({
-    logit_aki <- logit_ref + e_auc_logit * AUC_VANCOMYCIN_SS
+    logit_aki <- logit_ref + cov_auc_logit * AUC_VANCOMYCIN_SS
 
     prob_aki <- expit(logit_aki)
 

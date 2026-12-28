@@ -71,12 +71,12 @@ collects the key values (all from Buet 2026 Table 2 unless noted).
 | `kd` (KD) | 0.02 IU/mL (fixed) | Table 2, Fixed effects |
 | `alpha_fviii` | 1.28 | Table 2, Fixed effects |
 | `fconst_fviii` | 0.05 (fixed) | Table 2, Fixed effects |
-| `e_wt_cl`, `e_wt_vc` | 0.32, 0.73 | Table 2, Covariate effects |
-| `e_wt_rbase_vwf` | 0.29 | Table 2, Covariate effects |
-| `e_blood_group_o_rbase_vwf` | -0.20 | Table 2, Covariate effects |
-| `e_age_kout_vwf` | -0.23 | Table 2, Covariate effects |
-| `e_sexf_rbase_fviii` (male, 1-SEXF) | -0.48 | Table 2, Covariate effects |
-| `e_age_rbase_fviii` | 0.31 | Table 2, Covariate effects |
+| `cov_wt_cl`, `cov_wt_vc` | 0.32, 0.73 | Table 2, Covariate effects |
+| `cov_wt_rbase_vwf` | 0.29 | Table 2, Covariate effects |
+| `cov_blood_group_o_rbase_vwf` | -0.20 | Table 2, Covariate effects |
+| `cov_age_kout_vwf` | -0.23 | Table 2, Covariate effects |
+| `cov_sexf_rbase_fviii` (male, 1-SEXF) | -0.48 | Table 2, Covariate effects |
+| `cov_age_rbase_fviii` | 0.31 | Table 2, Covariate effects |
 | `d/dt(pool)`, `d/dt(vwf)`, `d/dt(fviii)` | n/a | Methods, release / turnover equations |
 
 ```{r load-model}

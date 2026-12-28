@@ -97,19 +97,19 @@ place.
 | Equation / parameter | Value | Source location |
 | --- | --- | --- |
 | `lcl` (typical CL/F, no LPV/r, FFM 45 kg) | `log(131)` (131 L/h; 95% CI: 108-148) | Table 2, row 'Clearance (L/h)' and footnote b |
-| `e_lpv_cl` (CL/F multiplier with LPV/r) | `11.5 / 131` (0.08779; CL/F = 11.5 L/h, 95% CI: 6.15-20.2) | Table 2, row 'Clearance with lopinavir/ritonavir-based ART (L/h)'; Results (dOFV = -34.6, 1 df, P < 0.001) |
+| `cov_lpv_cl` (CL/F multiplier with LPV/r) | `11.5 / 131` (0.08779; CL/F = 11.5 L/h, 95% CI: 6.15-20.2) | Table 2, row 'Clearance with lopinavir/ritonavir-based ART (L/h)'; Results (dOFV = -34.6, 1 df, P < 0.001) |
 | `lvc` (typical V/F, FFM 45 kg) | `log(26.6)` (26.6 L; 95% CI: 17.9-41.0) | Table 2, row 'Volume of distribution (L)' and footnote b |
 | `lfdepot` (relative oral bioavailability F) | `fixed(log(1))` (1 Fixed) | Table 2, row 'Bioavailability (.)' |
 | `lka` (first-order absorption rate constant) | `log(0.397)` (0.397 1/h; 95% CI: 0.359-0.437) | Table 2, row 'First-order absorption rate constant (h-1)' |
-| `e_ffm_cl` (allometric exponent on CL/F) | `fixed(0.75)` | Methods (Pharmacokinetic Modeling); Supplement S2; Table 2 footnote b |
-| `e_ffm_vc` (allometric exponent on V/F) | `fixed(1)` | Methods (Pharmacokinetic Modeling); Supplement S2; Table 2 footnote b |
+| `cov_ffm_cl` (allometric exponent on CL/F) | `fixed(0.75)` | Methods (Pharmacokinetic Modeling); Supplement S2; Table 2 footnote b |
+| `cov_ffm_vc` (allometric exponent on V/F) | `fixed(1)` | Methods (Pharmacokinetic Modeling); Supplement S2; Table 2 footnote b |
 | `etalcl` (BSV on CL/F, log-scale variance) | `0.381924` (61.8%; 95% CI: 45.9-81.6; `0.618^2`) | Table 2, row 'Between-subject variability in clearance (%)' |
 | `etaiov_lfdepot_1..6` (BOV on F, log-scale variance) | `0.186624` (43.2%; 95% CI: 25.7-55.4; `0.432^2`) | Table 2, row 'Between-occasion variability in bioavailability'; Supplement S2 |
 | `etaiov_lka_1..6` (BOV on ka, log-scale variance) | `0.0729` (27.0%; 95% CI: 17.9-35.1; `0.270^2`) | Table 2, row 'Between-occasion variability in first-order absorption rate constant (%)'; Supplement S2 |
 | `propSd` (proportional residual error SD) | `0.334` (33.4%; 95% CI: 31.0-40.5) | Table 2, row 'Proportional error (%)' |
 | `addSd` (additive residual error SD) | `fixed(0.00018)` (0.180 x 10^-3 mg/L Fixed) | Table 2, row 'Additive error (x10-3 mg/L)' and footnote c |
-| `cl <- exp(lcl + etalcl) * (FFM / 45)^e_ffm_cl * e_lpv_cl^CONMED_LPV` | n/a | Methods, Results, Table 2 footnote b |
-| `vc <- exp(lvc) * (FFM / 45)^e_ffm_vc` | n/a | Methods, Results, Table 2 footnote b |
+| `cl <- exp(lcl + etalcl) * (FFM / 45)^cov_ffm_cl * cov_lpv_cl^CONMED_LPV` | n/a | Methods, Results, Table 2 footnote b |
+| `vc <- exp(lvc) * (FFM / 45)^cov_ffm_vc` | n/a | Methods, Results, Table 2 footnote b |
 | `ka <- exp(lka + iov_ka)`, `fdepot <- exp(lfdepot + iov_fdepot)` | n/a | Methods, Supplement S2, Table 2 |
 | `d/dt(depot) <- -ka * depot`; `d/dt(central) <- ka * depot - (cl / vc) * central` | n/a | Methods & Results (one-compartment with first-order absorption and elimination) |
 | `Cc <- central / vc`; `Cc ~ add(addSd) + prop(propSd)` | n/a | Methods, Supplement S2, Table 2 |

@@ -139,9 +139,9 @@ Zhang_2013_lopinavir_ritonavir <- function() {
     # Pediatric vs adult shifts on lopinavir CL and ka (log-additive on the
     # log-transformed parameter). Encoded as log(child / adult) so adding to
     # lcl / lka gives the child typical value exactly.
-    e_child_cl <- log(15 / 23)
+    cov_child_cl <- log(15 / 23)
     label("Log shift on lopinavir CL for CHILD = 1; = log(15/23) (unitless)")            # Table 2 col 2 LPV children CL = 15 (13, 17) L/h
-    e_child_ka <- log(0.38 / 1.1)
+    cov_child_ka <- log(0.38 / 1.1)
     label("Log shift on lopinavir ka for CHILD = 1; = log(0.38/1.1) (unitless)")         # Table 2 col 2 LPV children ka = 0.38 (0.30, 0.46) /h
 
     # --- Ritonavir (perpetrator + second sampled substrate) ------------------
@@ -158,18 +158,18 @@ Zhang_2013_lopinavir_ritonavir <- function() {
     lmtt_rtv   <- log(1.1)
     label("Ritonavir mean transit time adult typical value (h)")              # Table 2 col 4 RTV MTT = 1.1 (0.94, 1.3) h
 
-    e_child_cl_rtv <- log(13 / 22)
+    cov_child_cl_rtv <- log(13 / 22)
     label("Log shift on ritonavir CL for CHILD = 1; = log(13/22) (unitless)")            # Table 2 col 5 RTV children CL = 13 (10, 16) L/h
-    e_child_mtt_rtv <- log(2.2 / 1.1)
+    cov_child_mtt_rtv <- log(2.2 / 1.1)
     label("Log shift on ritonavir MTT for CHILD = 1; = log(2.2/1.1) (unitless)")         # Table 2 col 5 RTV children MTT = 2.2 (2.0, 2.4) h
 
     # Allometric exponents fixed at canonical values per the paper's Methods
     # ("Similar formulas were used for inter-compartmental clearance (Q) and
     # peripheral volume (Vp)" -- allometric scaling on CL/Q with exponent
     # 0.75 and on V/Vp with exponent 1).
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent on apparent CL and Q (unitless)")        # Zhang 2013 Methods: allometric scaling
-    e_wt_vc <- fixed(1.00)
+    cov_wt_vc <- fixed(1.00)
     label("Allometric exponent on apparent V and Vp (unitless)")        # Zhang 2013 Methods: allometric scaling
 
     # =========================================================================
@@ -177,13 +177,13 @@ Zhang_2013_lopinavir_ritonavir <- function() {
     # Table 2 'RIF on CL (+)' row: adult and child shifts differ; encoded as
     # per-population multiplicative factors.
     # =========================================================================
-    e_rif_cl_adult     <- 0.58
+    cov_rif_cl_adult     <- 0.58
     label("RIF multiplicative shift on lopinavir CL, adults (unitless)")       # Table 2 col 1 LPV adults RIF on CL = +58% (55%, 61%)
-    e_rif_cl_child     <- 0.48
+    cov_rif_cl_child     <- 0.48
     label("RIF multiplicative shift on lopinavir CL, children (unitless)")     # Table 2 col 2 LPV children RIF on CL = +48% (46%, 50%)
-    e_rif_cl_rtv_adult <- 0.34
+    cov_rif_cl_rtv_adult <- 0.34
     label("RIF multiplicative shift on ritonavir CL, adults (unitless)")       # Table 2 col 4 RTV adults RIF on CL = +34% (32%, 36%)
-    e_rif_cl_rtv_child <- 0.22
+    cov_rif_cl_rtv_child <- 0.22
     label("RIF multiplicative shift on ritonavir CL, children (unitless)")     # Table 2 col 5 RTV children RIF on CL = +22% (20%, 24%)
 
     # =========================================================================
@@ -200,21 +200,21 @@ Zhang_2013_lopinavir_ritonavir <- function() {
     # Lopinavir bioavailability anchors (adult-no-RIF = 1 FIX = reference).
     lfdepot                <- fixed(log(1))
     label("LPV F adult no-RIF reference, FIX = 1 (unitless)")                  # Table 2 col 1 'Bioavailability no RIF' = 1 FIX
-    e_child_fdepot         <- log(0.79 / 1)
+    cov_child_fdepot         <- log(0.79 / 1)
     label("Log shift on LPV F for CHILD = 1 at no-RIF; = log(0.79) (unitless)")          # Table 2 col 2 LPV children no-RIF F = 0.79 (0.75, 0.83) (at median RTV dose 2.9 mg/kg)
-    e_rif_fdepot           <- log(0.75 / 1)
+    cov_rif_fdepot           <- log(0.75 / 1)
     label("Log shift on LPV F for CONMED_RIF = 1 in adults; = log(0.75) (unitless)")     # Table 2 col 1 LPV adults with-RIF F = 0.75 (0.74, 0.76)
-    e_child_rif_fdepot     <- log(0.33 / (0.79 * 0.75))
-    label("Log interaction shift on LPV F for CHILD * CONMED_RIF; =log(0.33/(0.79*0.75)) (unitless)") # Table 2 col 2 LPV children with-RIF F = 0.33 (0.31, 0.35); interaction so that exp(0+e_child+e_rif+e_child_rif)=0.33
+    cov_child_rif_fdepot     <- log(0.33 / (0.79 * 0.75))
+    label("Log interaction shift on LPV F for CHILD * CONMED_RIF; =log(0.33/(0.79*0.75)) (unitless)") # Table 2 col 2 LPV children with-RIF F = 0.33 (0.31, 0.35); interaction so that exp(0+e_child+e_rif+cov_child_rif)=0.33
 
     # Ritonavir bioavailability anchors (adult-no-RIF = 1 FIX = reference).
     lfdepot_rtv            <- fixed(log(1))
     label("RTV F adult no-RIF reference, FIX = 1 (unitless)")                  # Table 2 col 4 'Bioavailability no RIF' = 1 FIX
-    e_child_fdepot_rtv     <- log(0.25 / 1)
+    cov_child_fdepot_rtv     <- log(0.25 / 1)
     label("Log shift on RTV F for CHILD = 1 at no-RIF; = log(0.25) (unitless)")          # Table 2 col 5 RTV children no-RIF F = 0.25 (0.24, 0.26) (at median RTV dose 2.9 mg/kg)
-    e_rif_fdepot_rtv       <- log(0.48 / 1)
+    cov_rif_fdepot_rtv       <- log(0.48 / 1)
     label("Log shift on RTV F for CONMED_RIF = 1 in adults; = log(0.48) (unitless)")     # Table 2 col 4 RTV adults with-RIF F = 0.48 (0.47, 0.49)
-    e_child_rif_fdepot_rtv <- log(0.021 / (0.25 * 0.48))
+    cov_child_rif_fdepot_rtv <- log(0.021 / (0.25 * 0.48))
     label("Log interaction shift on RTV F for CHILD * CONMED_RIF; =log(0.021/(0.25*0.48)) (unitless)") # Table 2 col 5 RTV children with-RIF F = 0.021 (0.019, 0.023)
 
     # =========================================================================
@@ -226,11 +226,11 @@ Zhang_2013_lopinavir_ritonavir <- function() {
     # data and is therefore zero in this row of the table; encoded as a
     # CHILD-gated child-only effect on LPV F.
     # =========================================================================
-    e_dose_rtv_fdepot_child     <- 0.019
+    cov_dose_rtv_fdepot_child     <- 0.019
     label("Per-mg/kg RTV dose slope on LPV F, children only (1/(mg/kg))")      # Table 2 col 2 LPV children RTV-dose slope = 0.019 (0.017, 0.021)
-    e_dose_rtv_fdepot_rtv_adult <- 0.46
+    cov_dose_rtv_fdepot_rtv_adult <- 0.46
     label("Per-mg/kg RTV dose slope on RTV F, adults (1/(mg/kg))")             # Table 2 col 4 RTV adults RTV-dose slope = 0.46 (0.44, 0.48)
-    e_dose_rtv_fdepot_rtv_child <- 0.026
+    cov_dose_rtv_fdepot_rtv_child <- 0.026
     label("Per-mg/kg RTV dose slope on RTV F, children (1/(mg/kg))")           # Table 2 col 5 RTV children RTV-dose slope = 0.026 (0.024, 0.028)
 
     # =========================================================================
@@ -241,16 +241,16 @@ Zhang_2013_lopinavir_ritonavir <- function() {
     # diurnal magnitude per the paper's column layout, indicated by the
     # repeated value across the LPV and RTV columns).
     # =========================================================================
-    e_evening_cl_adult <- -0.51
+    cov_evening_cl_adult <- -0.51
     label("Overnight (PM) multiplicative shift on CL, adults (unitless)")      # Table 2 col 1/4 'Evening effect on CL (-)' = 51% (48%, 54%) (both LPV and RTV)
-    e_evening_cl_child <- -0.27
+    cov_evening_cl_child <- -0.27
     label("Overnight (PM) multiplicative shift on CL, children (unitless)")    # Table 2 col 2/5 'Evening effect on CL (-)' = 27% (25%, 29%) (both LPV and RTV)
 
     # =========================================================================
     # Diurnal effect on relative bioavailability at the evening lopinavir dose
     # (adults only; not supported for children or for ritonavir in this paper).
     # =========================================================================
-    e_evening_fdepot_adult <- 0.19
+    cov_evening_fdepot_adult <- 0.19
     label("Evening-dose multiplicative shift on LPV F, adults only (unitless)") # Table 2 col 1 'Evening effect on F (+)' = 19% (18%, 21%); blank in LPV-child / RTV-adult / RTV-child columns
 
     # =========================================================================
@@ -351,27 +351,27 @@ Zhang_2013_lopinavir_ritonavir <- function() {
 
     # --- Ritonavir (compute first so its central concentration is available
     # for the lopinavir CL inhibition term below) -----------------------------
-    cl_rtv_rif_factor <- 1 + e_rif_cl_rtv_adult * (1 - CHILD) * CONMED_RIF +
-                              e_rif_cl_rtv_child * CHILD * CONMED_RIF
+    cl_rtv_rif_factor <- 1 + cov_rif_cl_rtv_adult * (1 - CHILD) * CONMED_RIF +
+                              cov_rif_cl_rtv_child * CHILD * CONMED_RIF
     cl_diurnal        <- 1 + evening_period *
-                              (e_evening_cl_adult * (1 - CHILD) +
-                               e_evening_cl_child * CHILD)
+                              (cov_evening_cl_adult * (1 - CHILD) +
+                               cov_evening_cl_child * CHILD)
 
-    cl_rtv <- exp(lcl_rtv + etalcl_rtv + e_child_cl_rtv * CHILD) *
-              (WT / 65)^e_wt_cl *
+    cl_rtv <- exp(lcl_rtv + etalcl_rtv + cov_child_cl_rtv * CHILD) *
+              (WT / 65)^cov_wt_cl *
               cl_rtv_rif_factor *
               cl_diurnal
 
-    vc_rtv <- exp(lvc_rtv) * (WT / 65)^e_wt_vc
-    vp_rtv <- exp(lvp_rtv) * (WT / 65)^e_wt_vc
-    q_rtv  <- exp(lq_rtv)  * (WT / 65)^e_wt_cl
+    vc_rtv <- exp(lvc_rtv) * (WT / 65)^cov_wt_vc
+    vp_rtv <- exp(lvp_rtv) * (WT / 65)^cov_wt_vc
+    q_rtv  <- exp(lq_rtv)  * (WT / 65)^cov_wt_cl
     ka_rtv <- exp(lka_rtv)
 
     # Number of transit compartments fixed at NN = 2 (carried over from the
     # adult-only Zhang 2012 precursor doi:10.1111/j.1365-2125.2011.04154.x
     # Table 2 NN = 2.03). The transit-chain rate ktr_rtv = NN / MTT per the
     # Savic 2007 parameterisation.
-    mtt_rtv <- exp(lmtt_rtv + e_child_mtt_rtv * CHILD)
+    mtt_rtv <- exp(lmtt_rtv + cov_child_mtt_rtv * CHILD)
     ktr_rtv <- 2 / mtt_rtv
 
     # Ritonavir plasma concentration used both as the model observation and as
@@ -380,16 +380,16 @@ Zhang_2013_lopinavir_ritonavir <- function() {
 
     # --- Lopinavir (the substrate; CL is reduced by ritonavir Cp) ------------
     inhib            <- emax * crtv^hill / (ec50^hill + crtv^hill)
-    cl_rif_factor    <- 1 + e_rif_cl_adult * (1 - CHILD) * CONMED_RIF +
-                             e_rif_cl_child * CHILD * CONMED_RIF
+    cl_rif_factor    <- 1 + cov_rif_cl_adult * (1 - CHILD) * CONMED_RIF +
+                             cov_rif_cl_child * CHILD * CONMED_RIF
 
-    cl <- exp(lcl + etalcl + e_child_cl * CHILD) *
-          (WT / 65)^e_wt_cl *
+    cl <- exp(lcl + etalcl + cov_child_cl * CHILD) *
+          (WT / 65)^cov_wt_cl *
           cl_rif_factor *
           cl_diurnal *
           (1 - inhib)
-    vc <- exp(lvc + etalvc) * (WT / 65)^e_wt_vc
-    ka <- exp(lka + e_child_ka * CHILD)
+    vc <- exp(lvc + etalvc) * (WT / 65)^cov_wt_vc
+    ka <- exp(lka + cov_child_ka * CHILD)
 
     # Micro-constants
     kel <- cl  / vc
@@ -441,21 +441,21 @@ Zhang_2013_lopinavir_ritonavir <- function() {
     # Log-normal IIV (etalfdepot / etalfdepot_rtv) acts multiplicatively on the
     # composite typical-value F.
     # =========================================================================
-    f_lpv_base       <- exp(lfdepot + e_child_fdepot * CHILD +
-                            e_rif_fdepot * CONMED_RIF +
-                            e_child_rif_fdepot * CHILD * CONMED_RIF)
-    f_lpv_dose_delta <- e_dose_rtv_fdepot_child * CHILD *
+    f_lpv_base       <- exp(lfdepot + cov_child_fdepot * CHILD +
+                            cov_rif_fdepot * CONMED_RIF +
+                            cov_child_rif_fdepot * CHILD * CONMED_RIF)
+    f_lpv_dose_delta <- cov_dose_rtv_fdepot_child * CHILD *
                               (DOSE_RTV_MGKG - dose_rtv_std)
-    f_lpv_evening    <- 1 + e_evening_fdepot_adult * (1 - CHILD) * evening_period
+    f_lpv_evening    <- 1 + cov_evening_fdepot_adult * (1 - CHILD) * evening_period
     f_lpv            <- (f_lpv_base + f_lpv_dose_delta) *
                               f_lpv_evening *
                               exp(etalfdepot)
 
-    f_rtv_base       <- exp(lfdepot_rtv + e_child_fdepot_rtv * CHILD +
-                            e_rif_fdepot_rtv * CONMED_RIF +
-                            e_child_rif_fdepot_rtv * CHILD * CONMED_RIF)
-    f_rtv_dose_delta <- (e_dose_rtv_fdepot_rtv_adult * (1 - CHILD) +
-                         e_dose_rtv_fdepot_rtv_child * CHILD) *
+    f_rtv_base       <- exp(lfdepot_rtv + cov_child_fdepot_rtv * CHILD +
+                            cov_rif_fdepot_rtv * CONMED_RIF +
+                            cov_child_rif_fdepot_rtv * CHILD * CONMED_RIF)
+    f_rtv_dose_delta <- (cov_dose_rtv_fdepot_rtv_adult * (1 - CHILD) +
+                         cov_dose_rtv_fdepot_rtv_child * CHILD) *
                               (DOSE_RTV_MGKG - dose_rtv_std)
     f_rtv            <- (f_rtv_base + f_rtv_dose_delta) * exp(etalfdepot_rtv)
 

@@ -69,7 +69,7 @@ Rosario_2008_maraviroc <- function() {
 
     # F1 reference anchor at 100 mg b.i.d. The relative bioavailability for the
     # other dose groups (3, 10, 25, 300, 600 mg) enters in model() via the
-    # e_dose_<level>_fdepot multipliers below. Held fixed at log(1) = 0 because
+    # cov_dose_<level>_fdepot multipliers below. Held fixed at log(1) = 0 because
     # the paper anchors the 100 mg dose group F1 = 1.00 (Table 2, no SE).
     lfdepot <- fixed(log(1)); label("Relative bioavailability F1 at 100 mg b.i.d. reference (fraction)") # Table 2: F1 (100 mg) = 1.00 anchor
 
@@ -77,20 +77,20 @@ Rosario_2008_maraviroc <- function() {
     # Wrapped in fixed() because each value is a single point estimate from the
     # Table 2 dose-stratified F1 fit; reproducing the source model requires
     # holding these at their published values rather than re-estimating.
-    e_dose_3mg_fdepot   <- fixed(0.139); label("F1 at 3 mg b.i.d.; multiplier on lfdepot (fraction)")     # Table 2: F1 (3 mg)   = 0.139 (SE 18%)
-    e_dose_10mg_fdepot  <- fixed(0.166); label("F1 at 10 mg b.i.d. (fraction)")                            # Table 2: F1 (10 mg)  = 0.166 (SE 12%)
-    e_dose_25mg_fdepot  <- fixed(0.265); label("F1 at 25 mg b.i.d. (fraction)")                            # Table 2: F1 (25 mg)  = 0.265 (SE 16%)
-    e_dose_300mg_fdepot <- fixed(2.27);  label("F1 at 300 mg b.i.d. (fraction)")                           # Table 2: F1 (300 mg) = 2.27 (SE 17%)
-    e_dose_600mg_fdepot <- fixed(2.50);  label("F1 at 600 mg q.d. (fraction)")                             # Table 2: F1 (600 mg) = 2.50 (SE 12%)
+    cov_dose_3mg_fdepot   <- fixed(0.139); label("F1 at 3 mg b.i.d.; multiplier on lfdepot (fraction)")     # Table 2: F1 (3 mg)   = 0.139 (SE 18%)
+    cov_dose_10mg_fdepot  <- fixed(0.166); label("F1 at 10 mg b.i.d. (fraction)")                            # Table 2: F1 (10 mg)  = 0.166 (SE 12%)
+    cov_dose_25mg_fdepot  <- fixed(0.265); label("F1 at 25 mg b.i.d. (fraction)")                            # Table 2: F1 (25 mg)  = 0.265 (SE 16%)
+    cov_dose_300mg_fdepot <- fixed(2.27);  label("F1 at 300 mg b.i.d. (fraction)")                           # Table 2: F1 (300 mg) = 2.27 (SE 17%)
+    cov_dose_600mg_fdepot <- fixed(2.50);  label("F1 at 600 mg q.d. (fraction)")                             # Table 2: F1 (600 mg) = 2.50 (SE 12%)
 
     # ---- Dose-dependent kel multipliers (Table 2 K rows; K(dose) / K(100 mg)) ----
     # Five fixed ratios that scale lkel per dose group. The 100 mg reference
     # implies multiplier = 1 and is not encoded as a parameter.
-    e_dose_3mg_kel   <- fixed(0.104 / 0.288); label("kel ratio at 3 mg vs 100 mg reference (unitless)")   # Table 2: K(3 mg)   = 0.104 /h
-    e_dose_10mg_kel  <- fixed(0.117 / 0.288); label("kel ratio at 10 mg vs 100 mg reference (unitless)")  # Table 2: K(10 mg)  = 0.117 /h
-    e_dose_25mg_kel  <- fixed(0.129 / 0.288); label("kel ratio at 25 mg vs 100 mg reference (unitless)")  # Table 2: K(25 mg)  = 0.129 /h
-    e_dose_300mg_kel <- fixed(0.358 / 0.288); label("kel ratio at 300 mg vs 100 mg reference (unitless)") # Table 2: K(300 mg) = 0.358 /h
-    e_dose_600mg_kel <- fixed(0.376 / 0.288); label("kel ratio at 600 mg vs 100 mg reference (unitless)") # Table 2: K(600 mg) = 0.376 /h
+    cov_dose_3mg_kel   <- fixed(0.104 / 0.288); label("kel ratio at 3 mg vs 100 mg reference (unitless)")   # Table 2: K(3 mg)   = 0.104 /h
+    cov_dose_10mg_kel  <- fixed(0.117 / 0.288); label("kel ratio at 10 mg vs 100 mg reference (unitless)")  # Table 2: K(10 mg)  = 0.117 /h
+    cov_dose_25mg_kel  <- fixed(0.129 / 0.288); label("kel ratio at 25 mg vs 100 mg reference (unitless)")  # Table 2: K(25 mg)  = 0.129 /h
+    cov_dose_300mg_kel <- fixed(0.358 / 0.288); label("kel ratio at 300 mg vs 100 mg reference (unitless)") # Table 2: K(300 mg) = 0.358 /h
+    cov_dose_600mg_kel <- fixed(0.376 / 0.288); label("kel ratio at 600 mg vs 100 mg reference (unitless)") # Table 2: K(600 mg) = 0.376 /h
 
     # =========================================================================
     # PD -- CCR5 receptor occupancy direct-effect Emax with baseline (Equation 1)
@@ -141,19 +141,19 @@ Rosario_2008_maraviroc <- function() {
     # 1. Dose-group lookup for F1 and kel. (DOSE == d) evaluates to 1 if the
     #    subject is in dose-cohort d and 0 otherwise; the sum picks the
     #    matching multiplier. The 100 mg reference contributes the literal 1.
-    fdepot_dose <- (DOSE ==   3) * e_dose_3mg_fdepot +
-                   (DOSE ==  10) * e_dose_10mg_fdepot +
-                   (DOSE ==  25) * e_dose_25mg_fdepot +
+    fdepot_dose <- (DOSE ==   3) * cov_dose_3mg_fdepot +
+                   (DOSE ==  10) * cov_dose_10mg_fdepot +
+                   (DOSE ==  25) * cov_dose_25mg_fdepot +
                    (DOSE == 100) * 1 +
-                   (DOSE == 300) * e_dose_300mg_fdepot +
-                   (DOSE == 600) * e_dose_600mg_fdepot
+                   (DOSE == 300) * cov_dose_300mg_fdepot +
+                   (DOSE == 600) * cov_dose_600mg_fdepot
 
-    kel_dose <- (DOSE ==   3) * e_dose_3mg_kel +
-                (DOSE ==  10) * e_dose_10mg_kel +
-                (DOSE ==  25) * e_dose_25mg_kel +
+    kel_dose <- (DOSE ==   3) * cov_dose_3mg_kel +
+                (DOSE ==  10) * cov_dose_10mg_kel +
+                (DOSE ==  25) * cov_dose_25mg_kel +
                 (DOSE == 100) * 1 +
-                (DOSE == 300) * e_dose_300mg_kel +
-                (DOSE == 600) * e_dose_600mg_kel
+                (DOSE == 300) * cov_dose_300mg_kel +
+                (DOSE == 600) * cov_dose_600mg_kel
 
     # 2. Individual PK parameters.
     ka   <- exp(lka  + etalka)

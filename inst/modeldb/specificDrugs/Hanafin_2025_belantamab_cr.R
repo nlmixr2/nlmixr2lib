@@ -87,8 +87,8 @@ Hanafin_2025_belantamab_cr <- function() {
     # and logit(0.451) - slope * 6.70 = -4.2963. Their mean, -4.2955, is
     # rounded to -4.296 and reproduces both Table 2 rows to 0.0002.
     logit_ref <- -4.296; label("Logit of the >= CR probability at zero cycle 1 Cavg28 in an anti-CD38-naive patient (unitless)") # back-solved from Table 2 '>= CR' 23.5% (1.9 mg/kg) and 45.1% (2.5 mg/kg) with the Table S1 slope; not printed
-    e_cav_logit <- log(3.4) / 2; label("Log-odds of >= CR per 1 ug/mL increase in cycle 1 Cavg28 (1/(ug/mL))") # Table S1 'Belantamab mafodotin Cavg28' OR 3.4 (1.98-6.24) per 2.0 ug/mL (Supplementary Methods delta)
-    e_prior_anticd38_logit <- log(0.183); label("Log-odds shift of >= CR for prior anti-CD38 antibody therapy (unitless)") # Table S1 'Prior anti-CD38 treatment' OR 0.183 (0.0606-0.476)
+    cov_cav_logit <- log(3.4) / 2; label("Log-odds of >= CR per 1 ug/mL increase in cycle 1 Cavg28 (1/(ug/mL))") # Table S1 'Belantamab mafodotin Cavg28' OR 3.4 (1.98-6.24) per 2.0 ug/mL (Supplementary Methods delta)
+    cov_prior_anticd38_logit <- log(0.183); label("Log-odds shift of >= CR for prior anti-CD38 antibody therapy (unitless)") # Table S1 'Prior anti-CD38 treatment' OR 0.183 (0.0606-0.476)
 
     # Bernoulli likelihood in the source; the fixed additive residual is a
     # placeholder so rxode2 has an error model, not a published quantity.
@@ -96,7 +96,7 @@ Hanafin_2025_belantamab_cr <- function() {
   })
 
   model({
-    logit_cr <- logit_ref + e_cav_logit * CAV + e_prior_anticd38_logit * PRIOR_ANTICD38
+    logit_cr <- logit_ref + cov_cav_logit * CAV + cov_prior_anticd38_logit * PRIOR_ANTICD38
     prob_cr <- expit(logit_cr)
     prob_cr ~ add(addSd_prob_cr)
   })

@@ -139,7 +139,7 @@ Daryani_2016_fluorouracil_mouse <- function() {
 
     # Tumor growth and 5-FU effect (Table 1, 'Efficacy study'; Equations 1-9).
     lkgrow <- log(0.158); label("Exponential tumor growth rate, experiment one (1/h)") # Table 1 theta_Kexp,m,1 = 0.158 (0.079-0.337)
-    e_study_exp23_kgrow <- 0.102; label("Additive change in exponential growth rate for experiments two and three (1/h)") # Table 1 theta_Kexp,m,2/3 = 0.102 (0.031-0.287); Equation 8
+    cov_study_exp23_kgrow <- 0.102; label("Additive change in exponential growth rate for experiments two and three (1/h)") # Table 1 theta_Kexp,m,2/3 = 0.102 (0.031-0.287); Equation 8
     lkgrow_lin <- log(214000); label("Linear tumor growth rate (1/h)") # Table 1 Klin,m = 214,000 (66,700-1,480,000)
     psi <- 0.0936; label("Exponent switching tumor growth from exponential to linear (unitless)") # Table 1 Psi_m = 0.0936 (0.085-0.104)
     lkkill <- log(0.658); label("Maximum 5-FU kill rate of proliferating tumor cells (1/h)") # Table 1 Kmax,m = 0.658 (0.316-1.134)
@@ -183,7 +183,7 @@ Daryani_2016_fluorouracil_mouse <- function() {
     km_ecf <- exp(lkm_ecf)
 
     # Equations 7-9: additive experiment effect, then one exponential eta.
-    kgrow <- (exp(lkgrow) + e_study_exp23_kgrow * STUDY_EXP23) * exp(etalkgrow)
+    kgrow <- (exp(lkgrow) + cov_study_exp23_kgrow * STUDY_EXP23) * exp(etalkgrow)
     kgrow_lin <- exp(lkgrow_lin)
     kmax <- exp(lkkill)
     ec50 <- exp(lec50 + etalec50)

@@ -57,9 +57,9 @@ The same information is available programmatically via
 | `lka` | log(0.583) 1/h | Table III 'Ka, h-1' |
 | `lcl` (theta1) | log(1.28) L/h | Table III 'theta1, L/h' |
 | `lvc` (theta2) | log(47.0) L | Table III 'theta2, L' |
-| `e_wt_cl` (theta3) | 1.91 | Table III 'theta3' |
-| `e_age_cl` (theta4) | 0.0788 L/h/year | Table III 'theta4' |
-| `e_wt_vc` (theta5) | 0.903 | Table III 'theta5' |
+| `cov_wt_cl` (theta3) | 1.91 | Table III 'theta3' |
+| `cov_age_cl` (theta4) | 0.0788 L/h/year | Table III 'theta4' |
+| `cov_wt_vc` (theta5) | 0.903 | Table III 'theta5' |
 | `lage_hinge` | fixed(log(58)) years | Methods eq 2-3; Results 'Model Building' (P1 = 58 years) |
 | `lfdepot` | fixed(log(1)) | Results 'Model Building': bioavailability fixed at 1 |
 | `etalcl` | 0.211 | Table III 'omegaCL' (Table II 46.6%) |

@@ -198,11 +198,11 @@ Chirehwa_2020_cycloserine <- function() {
     label("Oral bioavailability of cycloserine from terizidone (fraction)") # Table 2 'Bioavailability (%)' 100, fixed
 
     # --- Covariate effects.
-    e_ffm_cl_nonrenal <- fixed(0.75)
+    cov_ffm_cl_nonrenal <- fixed(0.75)
     label("Allometric exponent of FFM on non-renal clearance (unitless)") # Methods 'allometric exponents were fixed to 0.75 and 1'
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Allometric exponent of FFM on volume of distribution (unitless)") # Methods 'allometric exponents were fixed to 0.75 and 1'
-    e_smoke_cl_nonrenal <- 0.411
+    cov_smoke_cl_nonrenal <- 0.411
     label("Fractional increase in non-renal clearance in current smokers (unitless)") # Table 2 'Change in nonrenal clearance due to smoking (%)' +41.1 (6.21, 94.5)
 
     # --- Variability. This group prints each variability as
@@ -267,11 +267,11 @@ Chirehwa_2020_cycloserine <- function() {
     # 2. Individual parameters. Both clearance arms share the subject and
     # visit etas; renal clearance scales linearly with Cockcroft-Gault
     # creatinine clearance relative to 100 mL/min.
-    cl_nonrenal <- exp(lcl_nonrenal + etalcl + bvv_cl) * (FFM / 40.7)^e_ffm_cl_nonrenal *
-      (1 + e_smoke_cl_nonrenal * SMOKE)
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl + bvv_cl) * (FFM / 40.7)^cov_ffm_cl_nonrenal *
+      (1 + cov_smoke_cl_nonrenal * SMOKE)
     cl_renal <- exp(lcl_renal + etalcl + bvv_cl) * (CRCL / 100)
     cl <- cl_nonrenal + cl_renal
-    vc <- exp(lvc) * (FFM / 40.7)^e_ffm_vc
+    vc <- exp(lvc) * (FFM / 40.7)^cov_ffm_vc
     ka <- exp(lka + iov_ka)
     mtt <- exp(lmtt * (1 - FORM_TERIZIDONE_CRUSHED) +
       lmtt_crushed * FORM_TERIZIDONE_CRUSHED + iov_mtt)

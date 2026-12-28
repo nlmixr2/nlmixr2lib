@@ -54,8 +54,8 @@ table below collects them in one place.
 | `lka` (KA)           | 0.317 1/h              | Salinger 2013 Table 2 |
 | `lfdepot` (F, IM)    | 0.862 (86.2%)          | Salinger 2013 Table 2 |
 | `lbl` (BL)           | 20.8 mg/L (= 0.85 mmol/L = 2.08 mg/dL) | Salinger 2013 Table 2 |
-| `e_wt_vc` (theta_1)  | 0.692                  | Salinger 2013 Table 2 |
-| `e_creat_cl` (theta_2) | 1.48                 | Salinger 2013 Table 2 |
+| `cov_wt_vc` (theta_1)  | 0.692                  | Salinger 2013 Table 2 |
+| `cov_creat_cl` (theta_2) | 1.48                 | Salinger 2013 Table 2 |
 | `propSd`             | 0.229 (22.9% CV)       | Salinger 2013 Table 2 |
 | V_i = V * (WT_i/55)^theta_1            | n/a | Salinger 2013 Table 2 footnote |
 | CL_i = CL * (0.8/CREAT_i)^theta_2      | n/a | Salinger 2013 Table 2 footnote |

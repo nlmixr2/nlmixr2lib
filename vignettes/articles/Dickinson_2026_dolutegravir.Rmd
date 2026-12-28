@@ -64,10 +64,10 @@ Median age was 33.3 years (range 20-67) and median weight 64.4 kg (range
 | `lka` (ka, female) | 2.58 1/h | Table 2; Results ('0.71 versus 2.58 h-1') |
 | `ltlag` (lag time) | 0.836 h | Table 2 |
 | `lfdepot` (relative F) | 1 fixed | Table 2 |
-| `e_wt_cl` (weight on CL/F and Q/F) | 0.75 fixed | Table 2, footnote b |
-| `e_wt_vc` (weight on Vc/F and Vp/F) | 1 fixed | Table 2, footnote b |
+| `cov_wt_cl` (weight on CL/F and Q/F) | 0.75 fixed | Table 2, footnote b |
+| `cov_wt_vc` (weight on Vc/F and Vp/F) | 1 fixed | Table 2, footnote b |
 | Reference weight | 70 kg (assumed) | Not printed; see Assumptions |
-| `e_sexf_ka` (male:female ka ratio) | 0.274 | Table 2 'Male sex on ka'; Results ('72.6% lower') |
+| `cov_sexf_ka` (male:female ka ratio) | 0.274 | Table 2 'Male sex on ka'; Results ('72.6% lower') |
 | `etalcl` | log(1 + 0.215^2) | Table 2 'IIV CL/F' 21.5% |
 | `etalka` | log(1 + 1.36^2) | Table 2 'IIV ka' 136% |
 | `etaiov_fdepot_1..4` | log(1 + 0.303^2) | Table 2 'IOV F' 30.3% |

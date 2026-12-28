@@ -67,8 +67,8 @@ final SIGMA block in the same listing.
 |----------------------|-------|-----------------|
 | `lk25` (K25 elimination at 3 dpf, 1/min) | `log(0.0193)` | DDMODEL00000294 .lst FINAL THETA(1) = 1.93E-02 |
 | `lk12` (K12 absorption at 3 dpf, pmol/min) | `log(0.289)` | DDMODEL00000294 .lst FINAL THETA(2) = 2.89E-01 |
-| `e_age_dpf_k12` (fractional K12 step at >= 4 dpf) | `1.06` | DDMODEL00000294 .lst FINAL THETA(3) = 1.06E+00 |
-| `e_age_dpf_k25` (per-day fractional K25 increase) | `0.174` | DDMODEL00000294 .lst FINAL THETA(4) = 1.74E-01 |
+| `cov_age_dpf_k12` (fractional K12 step at >= 4 dpf) | `1.06` | DDMODEL00000294 .lst FINAL THETA(3) = 1.06E+00 |
+| `cov_age_dpf_k25` (per-day fractional K25 increase) | `0.174` | DDMODEL00000294 .lst FINAL THETA(4) = 1.74E-01 |
 | `propSd` (Cc proportional, fraction) | `sqrt(0.10906)` | DDMODEL00000294 .lst FINAL SIGMA EPS1 (variance) |
 | `addSd` (Cc additive, pmol/larva) | `sqrt(0.0084383)` | DDMODEL00000294 .lst FINAL SIGMA EPS2 (variance) |
 | ETA on K25 | held FIX 0 (no IIV) | DDMODEL00000294 .mod $OMEGA 0 FIX (.mod line 47) |
@@ -76,8 +76,8 @@ final SIGMA block in the same listing.
 | `d/dt(central) = k12 * depot - k25 * central` | n/a | DDMODEL00000294 .mod $DES line `DADT(2) = K12*A(1) - K25*A(2)` |
 | `Cc = central` (DV in pmol/larva, no V) | n/a | DDMODEL00000294 .mod $ERROR `IPRED = F`, default `S2 = 1` |
 | `Y = IPRED*(1 + EPS(1)) + EPS(2)` (combined error) | prop + add | DDMODEL00000294 .mod $ERROR line 40 |
-| Step covariate `(AGE > 3) -> K12 *= (1 + e_age_dpf_k12)` | step | DDMODEL00000294 .mod $PK line `IF(AGE.GT.3) TVK12 = THETA(2)*(1+THETA(3))` |
-| Power covariate `K25 *= (1 + e_age_dpf_k25)^(AGE - 3)` | per-day | DDMODEL00000294 .mod $PK line `K25 = TVK25*((1+THETA(4))**(AGE-3))` |
+| Step covariate `(AGE > 3) -> K12 *= (1 + cov_age_dpf_k12)` | step | DDMODEL00000294 .mod $PK line `IF(AGE.GT.3) TVK12 = THETA(2)*(1+THETA(3))` |
+| Power covariate `K25 *= (1 + cov_age_dpf_k25)^(AGE - 3)` | per-day | DDMODEL00000294 .mod $PK line `K25 = TVK25*((1+THETA(4))**(AGE-3))` |
 
 # Validation strategy
 

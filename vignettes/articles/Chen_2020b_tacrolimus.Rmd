@@ -57,10 +57,10 @@ not report the number of concentrations or their sampling times.
 | `lka` | 4.48 1/h (fixed) | Table 3; Methods (refs 23, 25) |
 | `lcl` | 6.57 L/h | Table 3; Eq. 7 |
 | `lvc` | 77.6 L | Table 3; Eq. 8 |
-| `e_wt_cl` | 0.75 (fixed), reference 70 kg | Methods Eq. 3 |
-| `e_wt_vc` | 1 (fixed), reference 70 kg | Methods Eq. 3; Eq. 8 |
-| `e_cyp3a5_expr_cl` | 1.61, form `theta^CYP3A5` | Table 3; Methods Eq. 4; Eq. 7 |
-| `e_conmed_wuzhi_cl` | -0.108, form `(1 + theta * WZ)` | Table 3; Methods Eq. 6; Eq. 7 |
+| `cov_wt_cl` | 0.75 (fixed), reference 70 kg | Methods Eq. 3 |
+| `cov_wt_vc` | 1 (fixed), reference 70 kg | Methods Eq. 3; Eq. 8 |
+| `cov_cyp3a5_expr_cl` | 1.61, form `theta^CYP3A5` | Table 3; Methods Eq. 4; Eq. 7 |
+| `cov_conmed_wuzhi_cl` | -0.108, form `(1 + theta * WZ)` | Table 3; Methods Eq. 6; Eq. 7 |
 | Exponential IIV `P = TV * exp(eta)` | -- | Methods Eq. 1 |
 | `etalvc` | 0.396^2 = 0.156816 | Table 3 (omega V/F = 0.396, read as SD; see Assumptions) |
 | Residual error `C = Cpre * (1 + eps1) + eps2` | -- | Methods Eq. 2 |

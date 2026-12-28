@@ -41,7 +41,7 @@ FDA_2017_ledipasvir_adult <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Power scaling (WT / 80)^e_wt_cl on CL/F and (WT / 80)^e_wt_vc on",
+        "Power scaling (WT / 80)^cov_wt_cl on CL/F and (WT / 80)^cov_wt_vc on",
         "Vc/F; 80 kg is the typical subject of 2014 Table 4. The power form",
         "reproduces the Table 4 5th/95th-percentile values (55 kg -> CL/F 11,",
         "Vc/F 257; 111 kg -> 15.2, 588). Adult 5th-95th percentile 55-111 kg."
@@ -53,7 +53,7 @@ FDA_2017_ledipasvir_adult <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male)",
-      notes = "CL/F * exp(e_sexf_cl * SEXF) (2017 Table 3 'Influence of gender on CL/F' = -0.40; 2014 Table 4 female CL/F 8.78 vs 13.1 L/h).",
+      notes = "CL/F * exp(cov_sexf_cl * SEXF) (2017 Table 3 'Influence of gender on CL/F' = -0.40; 2014 Table 4 female CL/F 8.78 vs 13.1 L/h).",
       source_name = "gender"
     ),
     CONMED_RIBAVIRIN = list(
@@ -61,7 +61,7 @@ FDA_2017_ledipasvir_adult <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no ribavirin)",
-      notes = "CL/F * exp(e_conmed_ribavirin_cl * CONMED_RIBAVIRIN) (2017 Table 3 'Influence of RBV on CL/F' = 0.17; 2014 Table 4 'With RBV' 15.5 L/h).",
+      notes = "CL/F * exp(cov_conmed_ribavirin_cl * CONMED_RIBAVIRIN) (2017 Table 3 'Influence of RBV on CL/F' = 0.17; 2014 Table 4 'With RBV' 15.5 L/h).",
       source_name = "RBV"
     ),
     DIS_HEALTHY = list(
@@ -69,7 +69,7 @@ FDA_2017_ledipasvir_adult <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (HCV-infected patient)",
-      notes = "Healthy subjects take CL/F * e_dis_healthy_cl and F = e_dis_healthy_fdepot (2014 Table 4: healthy volunteer CL/F 16.6 L/h; F1 1.57). LINE_1L is ignored when DIS_HEALTHY = 1.",
+      notes = "Healthy subjects take CL/F * cov_dis_healthy_cl and F = cov_dis_healthy_fdepot (2014 Table 4: healthy volunteer CL/F 16.6 L/h; F1 1.57). LINE_1L is ignored when DIS_HEALTHY = 1.",
       source_name = "Disease status"
     ),
     LINE_1L = list(
@@ -77,7 +77,7 @@ FDA_2017_ledipasvir_adult <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (treatment-naive); the effect applies to treatment-experienced patients",
-      notes = "Treatment-experienced HCV patients take F = e_txexp_fdepot (2017 Table 3 'Influence of patient status on F' = 0.83; 2014 Table 4 F1 0.83).",
+      notes = "Treatment-experienced HCV patients take F = cov_txexp_fdepot (2017 Table 3 'Influence of patient status on F' = 0.83; 2014 Table 4 F1 0.83).",
       source_name = "Disease status (treatment-naive / treatment-experienced)"
     )
   )
@@ -110,13 +110,13 @@ FDA_2017_ledipasvir_adult <- function() {
     ltlag <- log(0.442); label("Absorption lag time (h)") # 2014 Table 4 typical lag time = 0.442 hr; 2017 Table 3 adult = 0.44
     lfdepot <- fixed(log(1)); label("Relative bioavailability, treatment-naive HCV patients (reference) (fraction)") # 2014 Table 4 'Relative Bioavailability, F1 (TN)' = 1.00
 
-    e_wt_cl <- 0.47; label("Power exponent of (WT/80) on CL/F (unitless)") # 2017 Table 3 'Influence of weight on CL/F' adult = 0.47
-    e_sexf_cl <- -0.40; label("Exponential effect of female sex on CL/F (unitless)") # 2017 Table 3 'Influence of gender on CL/F' adult = -0.40
-    e_conmed_ribavirin_cl <- 0.17; label("Exponential effect of ribavirin co-administration on CL/F (unitless)") # 2017 Table 3 'Influence of RBV on CL/F' adult = 0.17
-    e_dis_healthy_cl <- 1.2672; label("CL/F multiplier for healthy subjects vs HCV patients (unitless)") # 2014 Table 4 healthy volunteer CL 16.6 / 13.1 = 1.2672 (+26.7%)
-    e_wt_vc <- 1.18; label("Power exponent of (WT/80) on Vc/F (unitless)") # 2017 Table 3 'Influence of weight on Vc/F' adult = 1.18
-    e_txexp_fdepot <- 0.83; label("Relative bioavailability, treatment-experienced vs treatment-naive HCV patients (fraction)") # 2017 Table 3 'Influence of patient status on F' adult = 0.83; 2014 Table 4 F1 treatment experienced = 0.83
-    e_dis_healthy_fdepot <- 1.57; label("Relative bioavailability, healthy subjects vs treatment-naive HCV patients (fraction)") # 2014 Table 4 F1 healthy volunteer = 1.57
+    cov_wt_cl <- 0.47; label("Power exponent of (WT/80) on CL/F (unitless)") # 2017 Table 3 'Influence of weight on CL/F' adult = 0.47
+    cov_sexf_cl <- -0.40; label("Exponential effect of female sex on CL/F (unitless)") # 2017 Table 3 'Influence of gender on CL/F' adult = -0.40
+    cov_conmed_ribavirin_cl <- 0.17; label("Exponential effect of ribavirin co-administration on CL/F (unitless)") # 2017 Table 3 'Influence of RBV on CL/F' adult = 0.17
+    cov_dis_healthy_cl <- 1.2672; label("CL/F multiplier for healthy subjects vs HCV patients (unitless)") # 2014 Table 4 healthy volunteer CL 16.6 / 13.1 = 1.2672 (+26.7%)
+    cov_wt_vc <- 1.18; label("Power exponent of (WT/80) on Vc/F (unitless)") # 2017 Table 3 'Influence of weight on Vc/F' adult = 1.18
+    cov_txexp_fdepot <- 0.83; label("Relative bioavailability, treatment-experienced vs treatment-naive HCV patients (fraction)") # 2017 Table 3 'Influence of patient status on F' adult = 0.83; 2014 Table 4 F1 treatment experienced = 0.83
+    cov_dis_healthy_fdepot <- 1.57; label("Relative bioavailability, healthy subjects vs treatment-naive HCV patients (fraction)") # 2014 Table 4 F1 healthy volunteer = 1.57
 
     # IIV: %CV printed with covariances on the variance scale;
     # omega^2 = (CV/100)^2 (see vignette).
@@ -131,14 +131,14 @@ FDA_2017_ledipasvir_adult <- function() {
   })
 
   model({
-    cl <- exp(lcl + etalcl) * (WT / 80)^e_wt_cl * exp(e_sexf_cl * SEXF + e_conmed_ribavirin_cl * CONMED_RIBAVIRIN) *
-      e_dis_healthy_cl^DIS_HEALTHY
-    vc <- exp(lvc + etalvc) * (WT / 80)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 80)^cov_wt_cl * exp(cov_sexf_cl * SEXF + cov_conmed_ribavirin_cl * CONMED_RIBAVIRIN) *
+      cov_dis_healthy_cl^DIS_HEALTHY
+    vc <- exp(lvc + etalvc) * (WT / 80)^cov_wt_vc
     q <- exp(lq)
     vp <- exp(lvp + etalvp)
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag)
-    fdepot <- exp(lfdepot) * e_dis_healthy_fdepot^DIS_HEALTHY * e_txexp_fdepot^((1 - DIS_HEALTHY) * (1 - LINE_1L))
+    fdepot <- exp(lfdepot) * cov_dis_healthy_fdepot^DIS_HEALTHY * cov_txexp_fdepot^((1 - DIS_HEALTHY) * (1 - LINE_1L))
 
     kel <- cl / vc
     k12 <- q / vc

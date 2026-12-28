@@ -112,7 +112,7 @@ the packaged `Muhamad_2025_cholecalciferol_pbpk` sibling.
 | `lc50` (C50) | 86.3 nmol/L, fixed | Muhamad 2025 Table S4 |
 | `lhill` (gamma) | 5.64, fixed | Muhamad 2025 Table S4 |
 | `fm_25d3` (Fm) | 1/3, fixed | Huang 2021 / Muhamad 2025; equations use 3 and 1/3 |
-| `e_wt_clmax` | 0.75, fixed | Huang 2026 Section 2.4 (`CLmax x (WT/30)^0.75`) |
+| `cov_wt_clmax` | 0.75, fixed | Huang 2026 Section 2.4 (`CLmax x (WT/30)^0.75`) |
 | Cardiac output Qco | 273 L/h | Muhamad 2025 Table S3 |
 | Hepatic flow Ql | 61.97 L/h | Muhamad 2025 Table S3 |
 | Rest-of-body flow Qrb | 211.03 L/h | Muhamad 2025 Table S3 (`Qrb = Qco - Ql`) |

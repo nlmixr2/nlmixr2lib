@@ -131,13 +131,13 @@ FDA_2012_perampanel_lsr28 <- function() {
     # predictions only.
     # ------------------------------------------------------------------
     e0 <- -0.368; label("Maintenance-phase placebo shift on log 28-day seizure frequency (unitless)")              # Section 4.2 p. 70 (PDF p. 62) equation: -0.368
-    e_conmed_clb_e0 <- 0.245; label("Additive shift on log 28-day seizure frequency with concomitant clobazam (unitless)") # Section 4.2 p. 70 (PDF p. 62) equation: +0.245*CLOB
+    cov_conmed_clb_e0 <- 0.245; label("Additive shift on log 28-day seizure frequency with concomitant clobazam (unitless)") # Section 4.2 p. 70 (PDF p. 62) equation: +0.245*CLOB
     slope_drug <- -0.000595; label("Linear concentration-effect slope on log 28-day seizure frequency (mL/ng)")   # Section 4.2 p. 70 (PDF p. 62) equation: -0.000595 x Cavss(ng/mL)
   })
 
   model({
     # Maintenance log 28-day seizure frequency (Section 4.2 p. 70)
-    lsr28  <- LSR28_BL + e0 + e_conmed_clb_e0 * CONMED_CLB + slope_drug * CAV
+    lsr28  <- LSR28_BL + e0 + cov_conmed_clb_e0 * CONMED_CLB + slope_drug * CAV
     dlsr28 <- lsr28 - LSR28_BL
     seiz28 <- exp(lsr28)
   })

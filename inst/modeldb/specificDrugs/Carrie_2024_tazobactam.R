@@ -206,8 +206,8 @@ Carrie_2024_tazobactam <- function() {
 
     # Covariate effects on log(Cl1) -- Carrie 2024 Table 3 and Equation 2 (p. 8).
     # Reference category is Groups A + D combined (beta_{Cl1, Cl cat = A} = 0).
-    e_crrt_cl <- -5.602; label("Log-scale effect of CRRT on central clearance Cl1 (unitless)") # Table 3: beta_{Cl1, Cl cat = B} = -5.602 (SE 3.529, RSE 63%)
-    e_renalimp_mod_cl <- -2.303; label("Log-scale effect of moderate renal impairment on central clearance Cl1 (unitless)") # Table 3: beta_{Cl1, Cl cat = C} = -2.303 (SE 0.667, RSE 29%)
+    cov_crrt_cl <- -5.602; label("Log-scale effect of CRRT on central clearance Cl1 (unitless)") # Table 3: beta_{Cl1, Cl cat = B} = -5.602 (SE 3.529, RSE 63%)
+    cov_renalimp_mod_cl <- -2.303; label("Log-scale effect of moderate renal impairment on central clearance Cl1 (unitless)") # Table 3: beta_{Cl1, Cl cat = C} = -2.303 (SE 0.667, RSE 29%)
 
     # Inter-individual variability -- Monolix reports SD (omega) on natural-log
     # scale (Equation 2: eta ~ N(0, omega^2)); nlmixr2 takes variance omega^2.
@@ -243,8 +243,8 @@ Carrie_2024_tazobactam <- function() {
     q_peritoneum <- exp(lq_peritoneum)
     cl <- exp(
       lcl +
-        e_crrt_cl * RRT_CRRT_STATUS +
-        e_renalimp_mod_cl * RENALIMP_MOD +
+        cov_crrt_cl * RRT_CRRT_STATUS +
+        cov_renalimp_mod_cl * RENALIMP_MOD +
         etalcl +
         iov_cl
     )

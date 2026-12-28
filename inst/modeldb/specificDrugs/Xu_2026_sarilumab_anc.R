@@ -56,13 +56,13 @@ Xu_2026_sarilumab_anc <- function() {
     # b3*Weight + b4*Baseline ANC*ln(exposure). Covariates are uncentred.
     e0 <- 72.4026
     label("Intercept of the ANC percentage change at zero covariates and CTROUGH = 1 mg/L (%)") # Supplemental Table S7, ANC 'b0' = 72.4026 (95% CI 24.6912, 120.11), P = 0.0042
-    e_neut_anccfb <- -20.9733
+    cov_neut_anccfb <- -20.9733
     label("ANC percentage change per 10^9/L of baseline ANC; percentage points (%*L/10^9)") # Supplemental Table S7, ANC 'b1: Baseline ANC' = -20.9733 (95% CI -28.4597, -13.4870), P < .0001
-    e_ctrough_anccfb <- -40.7372
+    cov_ctrough_anccfb <- -40.7372
     label("ANC percentage change per unit increase in ln(CTROUGH) (%)") # Supplemental Table S7, ANC 'b2: ln(exposure)' = -40.7372 (95% CI -57.5967, -23.8778), P < .0001
-    e_wt_anccfb <- 0.4846
+    cov_wt_anccfb <- 0.4846
     label("ANC percentage change per kg of baseline body weight; percentage points (%/kg)") # Supplemental Table S7, ANC 'b3: Weight' = 0.4846 (95% CI -0.3750, 1.3442), P = 0.2591
-    e_neut_ctrough_anccfb <- 5.2146
+    cov_neut_ctrough_anccfb <- 5.2146
     label("Interaction of baseline ANC and ln(CTROUGH) on the ANC percentage change, per 10^9/L ANC and unit ln(CTROUGH); percentage points (%*L/10^9)") # Supplemental Table S7, ANC 'b4: Baseline ANC * ln(exposure)' = 5.2146 (95% CI 2.1506, 8.2786), P = 0.0015
 
     # The residual SD of the linear regression is not reported; this
@@ -73,10 +73,10 @@ Xu_2026_sarilumab_anc <- function() {
   model({
     lnc <- log(CTROUGH)
     anccfb <- e0 +
-      e_neut_anccfb * NEUT +
-      e_ctrough_anccfb * lnc +
-      e_wt_anccfb * WT +
-      e_neut_ctrough_anccfb * NEUT * lnc
+      cov_neut_anccfb * NEUT +
+      cov_ctrough_anccfb * lnc +
+      cov_wt_anccfb * WT +
+      cov_neut_ctrough_anccfb * NEUT * lnc
     anccfb ~ add(addSd_anccfb)
   })
 }

@@ -104,7 +104,7 @@ Morrissey_2019_atezolizumab_orr_auc <- function() {
     # range; only differences across the plotted range are supported.
     # ==================================================================
     logit_ref <- -1.912; label("Logit of the probability of objective response (confirmed complete or partial response, investigator-assessed RECIST 1.1) at AUC_ATEZO = 0 (unitless)")  # digitised from Figure 1a (see comment block above)
-    e_auc_atezo_logit <- 0.08358; label("Log-odds of objective response (confirmed complete or partial response, investigator-assessed RECIST 1.1) per 1000 ug*day/mL increase in Cycle-1 AUC (day 0 to 21) (unitless)")  # digitised from Figure 1a; printed Wald P = 0.4195 (not significant)
+    cov_auc_atezo_logit <- 0.08358; label("Log-odds of objective response (confirmed complete or partial response, investigator-assessed RECIST 1.1) per 1000 ug*day/mL increase in Cycle-1 AUC (day 0 to 21) (unitless)")  # digitised from Figure 1a; printed Wald P = 0.4195 (not significant)
 
     # No between-subject variability and no residual error: the source is
     # a Bernoulli-likelihood logistic regression. The placeholder additive
@@ -115,7 +115,7 @@ Morrissey_2019_atezolizumab_orr_auc <- function() {
 
   model({
     # Linear predictor, linear and uncentred in the exposure metric.
-    logit_orr <- logit_ref + e_auc_atezo_logit * (AUC_ATEZO / 1000)
+    logit_orr <- logit_ref + cov_auc_atezo_logit * (AUC_ATEZO / 1000)
 
     prob_orr_investigator <- expit(logit_orr)
 

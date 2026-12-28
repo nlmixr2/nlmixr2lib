@@ -4,8 +4,8 @@ type: log-transformed-pk
 role: Log of the elimination half-life of a one-compartment model (time), with `kel
   = log(2) / thalf`. Use it where the source parameterised elimination by its half-life,
   in particular where a covariate regression is linear in the half-life itself (`thalf
-  = exp(lthalf) + e_<cov>_thalf * <cov>`), which cannot be written on `lkel` or `lcl`.
-  Covariate effects on it take the usual `e_<cov>_thalf` form.
+  = exp(lthalf) + cov_<cov>_thalf * <cov>`), which cannot be written on `lkel` or `lcl`.
+  Covariate effects on it take the usual `cov_<cov>_thalf` form.
 example_models: LarrosaGarcia_2025_rituximab.R
 notes: Maintainers' ruling 2026-12-23. A positive intercept of an 'intercept + covariate
   terms' expression takes this log form; the signed `<param>_int` form is reserved

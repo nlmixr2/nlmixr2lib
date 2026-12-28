@@ -69,8 +69,8 @@ Supplementary Tables S1 and S2.
 |----------------------|-------|-----------------|
 | `Vmax1,base,ref` (`lvmax1_base_ref`) | 0.00846 | Table 1 (RSE 36%) |
 | `Vmax1,base,low` (`lvmax1_base_low`) | 0.000700 | Table 1 (RSE 17%) |
-| `ASCTVmax1` (`e_hct_prior_vmax1`) | 2.53 | Table 1 (RSE 31%) |
-| `CD4/CD8 exp` (`e_cd4cd8_vmax1`) | -0.385 | Table 1 (RSE 45%) |
+| `ASCTVmax1` (`cov_hct_prior_vmax1`) | 2.53 | Table 1 (RSE 31%) |
+| `CD4/CD8 exp` (`cov_cd4cd8_vmax1`) | -0.385 | Table 1 (RSE 45%) |
 | `KM1` (`lkm1`) | 1.13 | Table 1 (RSE 22%) |
 | `k12` / `k23` / `k_tem_effector` | 0.140 / 0.191 / 0.355 | Table 1 |
 | `ke4` (`lke4`) | 0.518 | Table 1 (RSE 13%) |

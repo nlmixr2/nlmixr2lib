@@ -78,13 +78,13 @@ comment naming its source location. They are collected here for review.
 | `lvc` (V1) | 3.08 L per 70 kg | Table 1 "V1, Typical value"; Table S2 "V1, L/70 kg" |
 | `lq` (Q) | 0.105 L/h per 70 kg | Table 1 "Q, Typical value"; Table S2 "Q, L/h/70 kg" |
 | `lvp` (V2) | 4.28 L per 70 kg | Table 1 "V2, Typical value"; Table S2 "V2, L/70 kg" |
-| `e_wt_cl` | 0.75 (fixed) | Table S2 `CLs_BW` |
-| `e_wt_vc` | 1 (fixed) | Table S2 `Vs_BW` |
-| `e_age_cl` | 0.188 | Table 1 "CL, Q age effect, exponent" (Table S2 `CLs_AGE` = 0.187) |
-| `e_age_vc` | -0.104 | Table 1 "V1, Age effect, exponent"; Table S2 `V1_AGE` |
-| `e_tbili` | 0.162 | Table 1 "CL, V1, V2 bilirubin effect, exponent"; Table S2 `CLs_V1_TBIL` |
-| `e_ifng_cl_tmdd` | 0.542 | Table 1 "IFNg effect, exponent"; Table S2 `CLNL_IFNg` |
-| `e_mas_cl_tmdd` | -1 (fixed) | Table S2 `CLNL_MAS` |
+| `cov_wt_cl` | 0.75 (fixed) | Table S2 `CLs_BW` |
+| `cov_wt_vc` | 1 (fixed) | Table S2 `Vs_BW` |
+| `cov_age_cl` | 0.188 | Table 1 "CL, Q age effect, exponent" (Table S2 `CLs_AGE` = 0.187) |
+| `cov_age_vc` | -0.104 | Table 1 "V1, Age effect, exponent"; Table S2 `V1_AGE` |
+| `cov_tbili` | 0.162 | Table 1 "CL, V1, V2 bilirubin effect, exponent"; Table S2 `CLs_V1_TBIL` |
+| `cov_ifng_cl_tmdd` | 0.542 | Table 1 "IFNg effect, exponent"; Table S2 `CLNL_IFNg` |
+| `cov_mas_cl_tmdd` | -1 (fixed) | Table S2 `CLNL_MAS` |
 | `etalcl` | 0.361 (SD) | Table 1 "CL, Inter-individual variability" |
 | `etalvc`, `etalvp`, correlation | 0.207, 0.711, 0.569 | Table 1 V1 / V2 IIV and "Correlation (V1, V2)" |
 | `propSd` | 0.301 | Table 1 "RUV, Additive component, log" |

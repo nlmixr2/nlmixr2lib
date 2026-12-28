@@ -61,9 +61,9 @@ The same information is available programmatically via
 | `lvc` | log(15.5) L | Table 1, V |
 | `cl_time_max` | -0.439 | Table 1, Emax; Eq. 2 |
 | `cl_t50` | 34.0 day = 816 h | Table 1, T50 |
-| `e_crcl_cl` | 0.475, reference 95.14 mL/min | Table 1, CL-CRCL; Eqs. 5-7 |
-| `e_region_usa_cl` | 0.891 | Table 1, CL-AMERICAN; Eq. 6 |
-| `e_region_japan_cl` | 0.740 | Table 1, CL-JAPANESE; Eq. 7 |
+| `cov_crcl_cl` | 0.475, reference 95.14 mL/min | Table 1, CL-CRCL; Eqs. 5-7 |
+| `cov_region_usa_cl` | 0.891 | Table 1, CL-AMERICAN; Eq. 6 |
+| `cov_region_japan_cl` | 0.740 | Table 1, CL-JAPANESE; Eq. 7 |
 | `etalka`, `etalcl`, `etalvc` | IIV 60.9%, 30.6%, 55.8% | Table 1, IIV%; Eq. 3 |
 | `propSd` | sqrt(0.0501) | Table 1, Epsilon; Eq. 4 |
 

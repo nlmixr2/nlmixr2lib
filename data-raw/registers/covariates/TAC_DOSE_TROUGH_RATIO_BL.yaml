@@ -9,7 +9,7 @@ description: Tacrolimus dose divided by the tacrolimus whole-blood trough concen
   capacity, used as a covariate on the clearance of another CYP3A substrate.
 example_models: Itohara_2022_everolimus_prior_tacrolimus.R
 notes: 'Reference: enters as a power term on a normalised ratio, `(TAC_DOSE_TROUGH_RATIO_BL
-  / 0.44)^e_tac_dose_trough_ratio_bl_cl`, on apparent oral clearance of everolimus.
+  / 0.44)^cov_tac_dose_trough_ratio_bl_cl`, on apparent oral clearance of everolimus.
   Reference value observed: 0.44 mg/(ng/mL) (Itohara 2022 Results equation). Exponent
   observed: 0.230. The `_BL` suffix marks the value as fixed at the pre-switch measurement;
   it is not updated as tacrolimus is tapered or stopped. Distinct from [[DOSE_TAC_MGD]]

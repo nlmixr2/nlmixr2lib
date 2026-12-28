@@ -202,8 +202,8 @@ McBride_2025_radamts13_qsp <- function() {
     lvc     <- fixed(log(2.69));   label("Central volume of distribution at the reference body weight (L)")     # Table S1 Human PK "V1"; Data S2 L75
     lq      <- fixed(log(0.0456)); label("Intercompartmental clearance at the reference body weight (L/h)")     # Data S2 ADAMTS13_Model.m L78 (Table S1 Human PK "Q": 0.456)
     lvp     <- fixed(log(3.71));   label("Peripheral volume of distribution at the reference body weight (L)")  # Table S1 Human PK "V2"; Data S2 L76
-    e_wt_cl <- fixed(0.75);        label("Allometric exponent on CL and Q (unitless)")                          # Table S1 Human PK; Data S2 L77-L78
-    e_wt_vc <- fixed(1.0);         label("Allometric exponent on Vc and Vp (unitless)")                         # Table S1 Human PK; Data S2 L75-L76
+    cov_wt_cl <- fixed(0.75);        label("Allometric exponent on CL and Q (unitless)")                          # Table S1 Human PK; Data S2 L77-L78
+    cov_wt_vc <- fixed(1.0);         label("Allometric exponent on Vc and Vp (unitless)")                         # Table S1 Human PK; Data S2 L75-L76
     wt_ref  <- fixed(68.7);        label("Reference body weight for allometric scaling (kg)")                   # Table S1 Human PK
     lfrel   <- fixed(log(1 - 0.0737)); label("Relative ADAMTS13 activity of the dosed product (unitless)")      # Table S1 Human PK "Frel"; rADAMTS13 = (1 - 0.0737), PBT = (1 - 0.390)
 
@@ -294,10 +294,10 @@ McBride_2025_radamts13_qsp <- function() {
     # ==================================================================
     # 1. rADAMTS13 PK - two-compartment, allometrically scaled
     # ==================================================================
-    cl <- exp(lcl) * (WT / wt_ref)^e_wt_cl   # L/h
-    vc <- exp(lvc) * (WT / wt_ref)^e_wt_vc   # L
-    q  <- exp(lq)  * (WT / wt_ref)^e_wt_cl   # L/h
-    vp <- exp(lvp) * (WT / wt_ref)^e_wt_vc   # L
+    cl <- exp(lcl) * (WT / wt_ref)^cov_wt_cl   # L/h
+    vc <- exp(lvc) * (WT / wt_ref)^cov_wt_vc   # L
+    q  <- exp(lq)  * (WT / wt_ref)^cov_wt_cl   # L/h
+    vp <- exp(lvp) * (WT / wt_ref)^cov_wt_vc   # L
 
     kel <- cl / vc
     k12 <- q  / vc

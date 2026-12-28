@@ -189,9 +189,9 @@ Wu_2024_gfr_maturation <- function() {
     label("Hill coefficient gamma on PNA in the GFR maturation function (unitless)")  # Wu 2024 Table II: gamma = 1.03 (RSE 7 %)
 
     # ---- Covariate-effect parameters (Wu 2024 Table II) ----
-    e_wt_gfrmax <- 0.738
+    cov_wt_gfrmax <- 0.738
     label("Allometric exponent of current weight (WT / 1.75 kg) on GFRmax (unitless)")  # Wu 2024 Table II: fCW = 0.738 (RSE 5 %)
-    e_ga_pna50  <- -3.61
+    cov_ga_pna50  <- -3.61
     label("Power exponent of (GA / 34 weeks) on PNA50; negative = higher GA accelerates maturation (unitless)")  # Wu 2024 Table II: GAPNA50 = -3.61 (RSE 18 %)
 
     # ---- Inter-individual variability (Wu 2024 Table II) ----
@@ -231,9 +231,9 @@ Wu_2024_gfr_maturation <- function() {
     # canonical column is in kg so (WT_BIRTH / 1.75) reproduces (Bwb_g / 1750).
     gfrbirth <- exp(lgfrbirth + etalgfrbirth) * (WT_BIRTH / 1.75)
     # GFRmax = TVGFRmax * (WT / 1.75 kg)^fCW per Table II.
-    gfrmax   <- exp(lgfrmax + etalgfrmax) * (WT / 1.75)^e_wt_gfrmax
+    gfrmax   <- exp(lgfrmax + etalgfrmax) * (WT / 1.75)^cov_wt_gfrmax
     # PNA50 = TVPNA50 * (GA / 34 weeks)^GAPNA50 per Table II.
-    pna50_d  <- exp(lpna50 + etalpna50) * (GA / 34)^e_ga_pna50
+    pna50_d  <- exp(lpna50 + etalpna50) * (GA / 34)^cov_ga_pna50
     hill     <- exp(lhill + etalhill)
 
     # ---- GFR maturation function (Eq. 4 with covariate substitutions) ----

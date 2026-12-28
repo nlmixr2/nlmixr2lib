@@ -91,13 +91,13 @@ Challenger_2023_tb31f <- function() {
     # Allometric exponents (fixed; Supplementary Methods). The fitted adult model
     # uses 0.75 on every clearance term; the paediatric extrapolation switches the
     # clearance exponent by age band.
-    e_wt_vc_vp <- fixed(1)
+    cov_wt_vc_vp <- fixed(1)
     label("Allometric exponent on V1, V2 and V3 (unitless)") # control stream WTV = (WT/70)**1; Supplementary Methods 'exponents of respectively 1 and 0.75 for volume and clearance'
-    e_wt_cl_q_agege5 <- fixed(0.75)
+    cov_wt_cl_q_agege5 <- fixed(0.75)
     label("Allometric exponent on CL, Q and Q2 from 5 years of age (unitless)") # control stream WTCL = (WT/70)**0.75; Supplementary Methods 'An exponent of 0.75 was used from the age of 5 years onwards'
-    e_wt_cl_q_age2to5 <- fixed(0.9)
+    cov_wt_cl_q_age2to5 <- fixed(0.9)
     label("Allometric exponent on CL, Q and Q2 for 2 to 5 years of age (unitless)") # Supplementary Methods 'For younger children 2 to 5 years ... exponents of 0.9'
-    e_wt_cl_q_agelt2 <- fixed(1)
+    cov_wt_cl_q_agelt2 <- fixed(1)
     label("Allometric exponent on CL, Q and Q2 below 2 years of age (unitless)") # Supplementary Methods '6 months to 2 years of age ... 1.0'
 
     # Transmission-reducing activity (final PD control stream; EMAX fixed to 1 in code)
@@ -120,11 +120,11 @@ Challenger_2023_tb31f <- function() {
   model({
     # Age-dependent allometric exponent on the clearance terms (Supplementary
     # Methods; ages in years). Adults take the fitted exponent 0.75.
-    e_wt_cl_q <- e_wt_cl_q_agege5 * (AGE >= 5) +
-      e_wt_cl_q_age2to5 * (AGE >= 2) * (AGE < 5) +
-      e_wt_cl_q_agelt2 * (AGE < 2)
-    wtcl <- (WT / 70)^e_wt_cl_q
-    wtv <- (WT / 70)^e_wt_vc_vp
+    cov_wt_cl_q <- cov_wt_cl_q_agege5 * (AGE >= 5) +
+      cov_wt_cl_q_age2to5 * (AGE >= 2) * (AGE < 5) +
+      cov_wt_cl_q_agelt2 * (AGE < 2)
+    wtcl <- (WT / 70)^cov_wt_cl_q
+    wtv <- (WT / 70)^cov_wt_vc_vp
 
     cl <- exp(lcl + etalcl) * wtcl
     vc <- exp(lvc + etalvc) * wtv

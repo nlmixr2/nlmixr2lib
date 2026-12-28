@@ -11,8 +11,8 @@ description: 'Binary subject-level indicator that the neonate was treated with t
   with moderate-to-severe encephalopathy, the effect usually also carries the difference
   in asphyxia severity.'
 reference_category: 0 (not cooled). Effect form in Deferm 2021 is a multiplicative
-  factor on clearance, `CL = CL_ref * e_therapeutic_hypothermia_cl^THERAPEUTIC_HYPOTHERMIA`
-  with `e_therapeutic_hypothermia_cl = 0.399` (Equation 1 coding `CL_noTH * (1 - TH)
+  factor on clearance, `CL = CL_ref * cov_therapeutic_hypothermia_cl^THERAPEUTIC_HYPOTHERMIA`
+  with `cov_therapeutic_hypothermia_cl = 0.399` (Equation 1 coding `CL_noTH * (1 - TH)
   + CL_TH * TH`).
 source_aliases:
 - alias: TH

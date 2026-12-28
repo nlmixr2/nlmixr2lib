@@ -108,13 +108,13 @@ for Monalizumab").
 | `lvc`  (V1, L)                          | log(3.58)         | Table 2 row 'V1, L'                                 |
 | `lq`   (Q, L/day)                       | log(0.567)        | Table 2 row 'Q, L/day'                              |
 | `lvp`  (V2, L)                          | log(2.78)         | Table 2 row 'V2, L'                                 |
-| `e_alb_cl` (power, ALB on CL)           | -1.20             | Table 2 row 'Exponent ... BALB on CL'               |
-| `e_wt_cl`  (power, WT on CL)            |  0.626            | Table 2 row 'Exponent ... BLWT on CL'               |
-| `e_alb_vc` (power, ALB on V1)           | -0.299            | Table 2 row 'Exponent ... BALB on V1'               |
-| `e_wt_vc`  (power, WT on V1)            |  0.495            | Table 2 row 'Exponent ... BLWT on V1'               |
-| `e_sexf_vc` (proportional shift, women on V1) |  0.111      | Table 2 row 'Coefficient ... women on V1'           |
-| `e_smoke_current_vc` (proportional shift, current smoker on V1) |  0.0484 | Table 2 row 'Coefficient ... current smoker on V1' |
-| `e_smoke_never_vc`  (proportional shift, never smoker on V1)    | -0.141  | Table 2 row 'Coefficient ... never smoker on V1'   |
+| `cov_alb_cl` (power, ALB on CL)           | -1.20             | Table 2 row 'Exponent ... BALB on CL'               |
+| `cov_wt_cl`  (power, WT on CL)            |  0.626            | Table 2 row 'Exponent ... BLWT on CL'               |
+| `cov_alb_vc` (power, ALB on V1)           | -0.299            | Table 2 row 'Exponent ... BALB on V1'               |
+| `cov_wt_vc`  (power, WT on V1)            |  0.495            | Table 2 row 'Exponent ... BLWT on V1'               |
+| `cov_sexf_vc` (proportional shift, women on V1) |  0.111      | Table 2 row 'Coefficient ... women on V1'           |
+| `cov_smoke_current_vc` (proportional shift, current smoker on V1) |  0.0484 | Table 2 row 'Coefficient ... current smoker on V1' |
+| `cov_smoke_never_vc`  (proportional shift, never smoker on V1)    | -0.141  | Table 2 row 'Coefficient ... never smoker on V1'   |
 | IIV block `etalcl + etalvc + etalvp`    | c(0.136, 0.055, 0.0618, 0.074, 0.0904, 0.318) | Table 2 rows 'Variance of IIV on CL/V1/V2', 'Covariance of CL and V1', 'Covariance of CL and V2', 'Covariance of V1 and V2' |
 | `propSd` (combined error)               | sqrt(0.0772) ≈ 0.278 | Table 2 row 'Variance of proportional error' = 0.0772 |
 | `addSd`  (combined error, mg/L)         | sqrt(0.00766) ≈ 0.0875 | Table 2 row 'Variance of additive error'  = 0.00766 |

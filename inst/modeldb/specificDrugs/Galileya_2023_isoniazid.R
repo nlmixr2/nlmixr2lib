@@ -315,9 +315,9 @@ Galileya_2023_isoniazid <- function() {
     lfdepot <- fixed(log(1))
     label("Oral bioavailability at adult age (unitless)") # Table 3 'Bioavailability-F' 1 FIXED; control stream THETA(6) = 1 FIX
 
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL and Q (unitless)") # Methods; control stream ALLMCL_WT = (WT/TVWT)**0.75
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on V and V2 (unitless)") # Methods; control stream ALLMV_WT = (WT/TVWT)
 
     ltmat50 <- log(10.9)
@@ -330,13 +330,13 @@ Galileya_2023_isoniazid <- function() {
     lage_hinge <- log(26.5)
     label("Postnatal age at which adult bioavailability is reached (month)") # Table 3 'Age at adult F' 26.5 months (14.2-41.0); control stream THETA(18) = 26.4461
 
-    e_lopinavir_simultaneous_fdepot <- -0.392
+    cov_lopinavir_simultaneous_fdepot <- -0.392
     label("Fractional change in bioavailability with simultaneously ingested lopinavir/ritonavir (unitless)") # Table 3 'Lopinavir/ritonavir on F (if ingested simultaneously)' -39.2% (-32.1 to -45.2); control stream THETA(22) = 0.609381
-    e_efv_fdepot <- -0.372
+    cov_efv_fdepot <- -0.372
     label("Fractional change in bioavailability with efavirenz (unitless)") # Table 3 'Efavirenz on F' -37.2% (-21.8 to -51.9); control stream THETA(15) = 0.604936 (-39.5%)
-    e_form_isoniazid_adult_fdc_fdepot <- -0.339
+    cov_form_isoniazid_adult_fdc_fdepot <- -0.339
     label("Fractional change in bioavailability with the McLeod's adult fixed-dose combination (unitless)") # Table 3 'Formulation on F' -33.9% (-20.0 to -46.5), footnote 3; control stream THETA(16) = 0.626442 (-37.4%)
-    e_study_dndi_iov_fdepot <- 1.76
+    cov_study_dndi_iov_fdepot <- 1.76
     label("Fold scaling of the occasion deviate on bioavailability in the DNDi study (unitless)") # Table 3 'Study or site on BOV on F' 1.76 (1.45-2.11), footnote 'for the DNDi study'; control stream THETA(21) = 1.76164
 
     # Random effects: Table 3 percentages are omega standard deviations on
@@ -395,18 +395,18 @@ Galileya_2023_isoniazid <- function() {
     if (agem < age_hinge) {
       f_age <- fdepot_pna0 + (1 - fdepot_pna0) / age_hinge * agem
     }
-    f_cov <- (1 + e_efv_fdepot * CONMED_EFV) *
-      (1 + e_form_isoniazid_adult_fdc_fdepot * FORM_ISONIAZID_ADULT_FDC) *
-      (1 + e_lopinavir_simultaneous_fdepot * CONMED_LOPINAVIR_SIMULTANEOUS)
-    # The DNDi occasion deviate on F is scaled by e_study_dndi_iov_fdepot
+    f_cov <- (1 + cov_efv_fdepot * CONMED_EFV) *
+      (1 + cov_form_isoniazid_adult_fdc_fdepot * FORM_ISONIAZID_ADULT_FDC) *
+      (1 + cov_lopinavir_simultaneous_fdepot * CONMED_LOPINAVIR_SIMULTANEOUS)
+    # The DNDi occasion deviate on F is scaled by cov_study_dndi_iov_fdepot
     # (control stream BOVBIO_DN = BOVBIO*THETA(21)).
-    iov_fdepot_scaled <- iov_fdepot * e_study_dndi_iov_fdepot^STUDY_DNDI
+    iov_fdepot_scaled <- iov_fdepot * cov_study_dndi_iov_fdepot^STUDY_DNDI
     fdepot <- exp(lfdepot + iov_fdepot_scaled) * f_age * f_cov
 
-    cl <- exp(lcl_typ + etalcl) * (WT / 14)^e_wt_cl * mat_cl
-    vc <- exp(lvc + etalvc) * (WT / 14)^e_wt_vc
-    q <- exp(lq) * (WT / 14)^e_wt_cl
-    vp <- exp(lvp) * (WT / 14)^e_wt_vc
+    cl <- exp(lcl_typ + etalcl) * (WT / 14)^cov_wt_cl * mat_cl
+    vc <- exp(lvc + etalvc) * (WT / 14)^cov_wt_vc
+    q <- exp(lq) * (WT / 14)^cov_wt_cl
+    vp <- exp(lvp) * (WT / 14)^cov_wt_vc
     ka <- exp(lka + iov_ka)
     mtt <- exp(lmtt + iov_mtt)
     ntr <- exp(lntr)

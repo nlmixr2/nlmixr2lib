@@ -96,8 +96,8 @@ below collects them in one place.
 | `lka` (k01) | 0.138 1/h | Table 1, row `theta k 01`, "Overall (all groups)" |
 | `lkel` (k10) | 0.505 1/h | Table 1, row `theta k 10`, "Overall (all groups)" |
 | `lvc` (V/F, reference) | 0.151 L/kg | Table 1, row `theta V`, "Overall (all groups)" |
-| `e_conmed_pb_vc` | log(0.39 / 0.151) = 0.949 | Table 1, row `theta V`, "LEV-XR + phenobarbital" = 0.39 L/kg |
-| `e_conmed_zns_vc` | log(0.15 / 0.15) = 0 | Table 1, row `theta V`, "LEV-XR + Zonisamide" = 0.15 L/kg, equal to the "LEV-XR alone" column |
+| `cov_conmed_pb_vc` | log(0.39 / 0.151) = 0.949 | Table 1, row `theta V`, "LEV-XR + phenobarbital" = 0.39 L/kg |
+| `cov_conmed_zns_vc` | log(0.15 / 0.15) = 0 | Table 1, row `theta V`, "LEV-XR + Zonisamide" = 0.15 L/kg, equal to the "LEV-XR alone" column |
 | `etalka` | 0.058 | Table 1, row `theta k 01`, "Overall" Omega^2 (CV 24.39%) |
 | `etalkel` | 0.001 | Table 1, row `theta k 10`, "Overall" Omega^2 (CV 3.32%) |
 | `etalvc` | 0.221 | Table 1, row `theta V`, "Overall" Omega^2 (CV 49.66%) |
@@ -572,7 +572,7 @@ ref <- trough |> dplyr::filter(treatment == "LEV-XR alone")
 # Cohort-derived, so the bounds are absolute and carry wide headroom rather
 # than racing the two arms against each other. Typical troughs are 6.6 ug/mL
 # (phenobarbital) and 17.1 ug/mL (reference) with omega^2(V) = 0.221, which puts
-# the expected proportions near 80% and 15%. A sign error on e_conmed_pb_vc, or
+# the expected proportions near 80% and 15%. A sign error on cov_conmed_pb_vc, or
 # dropping the covariate, collapses both numbers onto the same value and breaks
 # these bounds; rendering on 2 / 8 / 16 threads moved them by under 5 points.
 stopifnot(

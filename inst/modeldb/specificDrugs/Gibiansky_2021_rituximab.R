@@ -138,13 +138,13 @@ Gibiansky_2021_rituximab <- function() {
     lfdepot <- log(0.633); label("Absolute subcutaneous bioavailability F_SC (fraction)") # Table 3 theta8 F_SC = 0.633
 
     # Covariate effects (Table 3; functional forms from Supplementary Table S5)
-    e_bsa_cl_q <- 1.37; label("Power exponent of (BSA/1.9) on CL_T, CL_inf and Q (unitless)") # Table 3 theta14 CL_BSA = Q_BSA = 1.37
-    e_bsa_vc_vp <- 0.8; label("Power exponent of (BSA/1.9) on VC and VP (unitless)") # Table 3 theta15 VC_BSA = VP_BSA = 0.8
-    e_wbc_cl_exp_component <- 0.223; label("Power exponent of (WBC/100) on CL_T (unitless)") # Table 3 theta16 CL_T,WBC = 0.223
-    e_tumsz_cl_exp_component <- 0.261; label("Power exponent of (BSIZ/7000) on CL_T (unitless)") # Table 3 theta20 CL_T,BSIZ = 0.261
-    e_sexf_vc <- 0.909; label("Multiplicative factor on VC for female sex, theta^SEXF (unitless)") # Table 3 theta17 VC,SEXF = 0.909
-    e_bmi_ka <- -1.01; label("Power exponent of (BMI/27) on ka (unitless)") # Table 3 theta18 ka,BMI = -1.01
-    e_bmi_fdepot <- -0.465; label("Power exponent of (BMI/27) on F_SC (unitless)") # Table 3 theta19 F_SC,BMI = -0.465
+    cov_bsa_cl_q <- 1.37; label("Power exponent of (BSA/1.9) on CL_T, CL_inf and Q (unitless)") # Table 3 theta14 CL_BSA = Q_BSA = 1.37
+    cov_bsa_vc_vp <- 0.8; label("Power exponent of (BSA/1.9) on VC and VP (unitless)") # Table 3 theta15 VC_BSA = VP_BSA = 0.8
+    cov_wbc_cl_exp_component <- 0.223; label("Power exponent of (WBC/100) on CL_T (unitless)") # Table 3 theta16 CL_T,WBC = 0.223
+    cov_tumsz_cl_exp_component <- 0.261; label("Power exponent of (BSIZ/7000) on CL_T (unitless)") # Table 3 theta20 CL_T,BSIZ = 0.261
+    cov_sexf_vc <- 0.909; label("Multiplicative factor on VC for female sex, theta^SEXF (unitless)") # Table 3 theta17 VC,SEXF = 0.909
+    cov_bmi_ka <- -1.01; label("Power exponent of (BMI/27) on ka (unitless)") # Table 3 theta18 ka,BMI = -1.01
+    cov_bmi_fdepot <- -0.465; label("Power exponent of (BMI/27) on F_SC (unitless)") # Table 3 theta19 F_SC,BMI = -0.465
 
     # Residual error (Table 3; Supplementary Information residual error model
     # and Supplementary Table S5 $ERROR). Log-scale SD
@@ -153,8 +153,8 @@ Gibiansky_2021_rituximab <- function() {
     sdl <- 0.81; label("Log-scale residual SD at low concentrations (unitless)") # Table 3 theta9 sigma_L = 0.81
     sdh <- 0.134; label("Log-scale residual SD at high concentrations (unitless)") # Table 3 theta10 sigma_H = 0.134
     sd50 <- 6.35; label("Concentration at which the residual SD is (sdL + sdH)/2 (ug/mL)") # Table 3 theta11 sigma_50 = 6.35 ug/mL
-    e_study_reach_ruv <- 1.42; label("Multiplicative factor on the residual SD for the REACH study (unitless)") # Table 3 theta12 sigma_17072 = 1.42
-    e_study_sawyer1_ruv <- 0.568; label("Multiplicative factor on the residual SD for SAWYER part 1 (unitless)") # Table 3 theta13 sigma_CohA = 0.568
+    cov_study_reach_ruv <- 1.42; label("Multiplicative factor on the residual SD for the REACH study (unitless)") # Table 3 theta12 sigma_17072 = 1.42
+    cov_study_sawyer1_ruv <- 0.568; label("Multiplicative factor on the residual SD for SAWYER part 1 (unitless)") # Table 3 theta13 sigma_CohA = 0.568
 
     # Inter-individual variability (Table 3; omega^2 on the log scale)
     etalcl_exp_kdes ~ 0.357 # Table 3 Omega(1,1) k_des = 0.357 (CV 59.7%)
@@ -178,13 +178,13 @@ Gibiansky_2021_rituximab <- function() {
     # Individual parameters
     cl_exp_kdes <- exp(lcl_exp_kdes + etalcl_exp_kdes)
     cl_exp_component <- exp(lcl_exp_component + etalcl_exp_component) *
-      iwbc^e_wbc_cl_exp_component * isiz^e_tumsz_cl_exp_component * ibsa^e_bsa_cl_q
-    cl_exp_inf <- exp(lcl_exp_inf + etalcl_exp_inf) * ibsa^e_bsa_cl_q
-    vc <- exp(lvc + etalvc) * e_sexf_vc^SEXF * ibsa^e_bsa_vc_vp
-    vp <- exp(lvp) * ibsa^e_bsa_vc_vp
-    q <- exp(lq) * ibsa^e_bsa_cl_q
-    ka <- exp(lka + etalka) * ibmi^e_bmi_ka
-    fdepot <- exp(lfdepot + etalfdepot) * ibmi^e_bmi_fdepot
+      iwbc^cov_wbc_cl_exp_component * isiz^cov_tumsz_cl_exp_component * ibsa^cov_bsa_cl_q
+    cl_exp_inf <- exp(lcl_exp_inf + etalcl_exp_inf) * ibsa^cov_bsa_cl_q
+    vc <- exp(lvc + etalvc) * cov_sexf_vc^SEXF * ibsa^cov_bsa_vc_vp
+    vp <- exp(lvp) * ibsa^cov_bsa_vc_vp
+    q <- exp(lq) * ibsa^cov_bsa_cl_q
+    ka <- exp(lka + etalka) * ibmi^cov_bmi_ka
+    fdepot <- exp(lfdepot + etalfdepot) * ibmi^cov_bmi_fdepot
 
     # Total clearance decays from CL_T + CL_inf towards CL_inf (Methods;
     # Supplementary Table S5 $DES: CL = CLT*EXP(-KDES*T)+CLINF). time is the
@@ -207,7 +207,7 @@ Gibiansky_2021_rituximab <- function() {
 
     # Log-scale residual error: Y = log(IPRED) + W * EPS with EPS ~ N(0, 1).
     w <- (sdl - (sdl - sdh) * Cc / (sd50 + Cc)) *
-      e_study_reach_ruv^STUDY_REACH * e_study_sawyer1_ruv^STUDY_SAWYER_PART1 * exp(etaRUV)
+      cov_study_reach_ruv^STUDY_REACH * cov_study_sawyer1_ruv^STUDY_SAWYER_PART1 * exp(etaRUV)
     Cc ~ lnorm(w)
   })
 }

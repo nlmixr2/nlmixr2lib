@@ -98,12 +98,12 @@ Salem_2014_efavirenz <- function() {
     # CL/F is multiplied by 0.49 when the subject is CYP2B6-516 T/T (51% reduction).
     # Encoded as a log-shift on lcl that is gated by the binary T/T indicator
     # derived inline from SNP_CYP2B6_RS3745274_T_COUNT >= 2.
-    e_cyp2b6_tt_cl <- log(0.49); label("Log-ratio of T/T CL/F vs non-T/T; 51% reduction (unitless)") # Salem 2014 Table 2 final CYP2B6 T/T GT = 0.49 (RSE 11.5%; 90% CI 0.40-0.58); log(0.49) = -0.7133
+    cov_cyp2b6_tt_cl <- log(0.49); label("Log-ratio of T/T CL/F vs non-T/T; 51% reduction (unitless)") # Salem 2014 Table 2 final CYP2B6 T/T GT = 0.49 (RSE 11.5%; 90% CI 0.40-0.58); log(0.49) = -0.7133
 
     # ---- Fixed allometric exponents on body weight (Salem 2014 Methods 'Development of the covariate model' paragraph 3) ----
     # "The exponents in the allometric model were fixed to 0.75 and 1 for CL/F and V/F, respectively."
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/70) on CL/F (unitless)")        # Salem 2014 Methods 'Development of the covariate model' paragraph 3
-    e_wt_vc <- fixed(1.0);  label("Allometric exponent of (WT/70) on V/F (unitless)")         # Salem 2014 Methods 'Development of the covariate model' paragraph 3
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/70) on CL/F (unitless)")        # Salem 2014 Methods 'Development of the covariate model' paragraph 3
+    cov_wt_vc <- fixed(1.0);  label("Allometric exponent of (WT/70) on V/F (unitless)")         # Salem 2014 Methods 'Development of the covariate model' paragraph 3
 
     # ---- Bioavailability: oral liquid (suspension or solution) vs capsule (reference) ----
     # Salem 2014 Results paragraph 4 + equation following: "F_solution_and_suspension = 0.79 * [AGE/(AGE+10.6)]"
@@ -164,8 +164,8 @@ Salem_2014_efavirenz <- function() {
     # 3. Individual PK parameters with fixed-exponent allometric weight scaling
     #    (reference WT = 70 kg), maturation, and CYP2B6 T/T genotype effect.
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl + e_cyp2b6_tt_cl * is_tt) * (WT / 70)^e_wt_cl * maturation_cl
-    vc <- exp(lvc + etalvc)                          * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl + cov_cyp2b6_tt_cl * is_tt) * (WT / 70)^cov_wt_cl * maturation_cl
+    vc <- exp(lvc + etalvc)                          * (WT / 70)^cov_wt_vc
 
     # 4. Micro-constants
     kel <- cl / vc

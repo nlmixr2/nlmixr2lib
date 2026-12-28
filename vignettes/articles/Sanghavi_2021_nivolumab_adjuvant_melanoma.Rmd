@@ -178,79 +178,79 @@ reproduces the printed CI within 1% (the printed SEs are themselves rounded).
 tab <- tibble::tribble(
   ~model, ~param, ~estimate, ~se, ~hr, ~lo, ~hi,
   # Table S2, Cmind14
-  "rfs_cmind14", "e_sexm_haz", "0.3326", 0.1826, "1.395", "0.975", "1.995",
-  "rfs_cmind14", "e_ecog_ge1_haz", "0.1150", 0.2639, "1.122", "0.669", "1.882",
-  "rfs_cmind14", "e_pdl1_pos_haz", "-0.7260", 0.1878, "0.484", "0.335", "0.699",
-  "rfs_cmind14", "e_line_2l_haz", "-0.4111", 0.5224, "0.663", "0.238", "1.846",
-  "rfs_cmind14", "e_tnm_m1ab_haz", "0.3269", 0.2140, "1.387", "0.912", "2.109",
-  "rfs_cmind14", "e_tnm_m1c_haz", "0.0958", 0.3742, "1.101", "0.529", "2.291",
-  "rfs_cmind14", "e_age_haz", "0.0154", 0.0061, "1.016", "1.003", "1.028",
-  "rfs_cmind14", "e_wt_haz", "-0.0098", 0.0052, "0.99", "0.98", "1.001",
-  "rfs_cmind14", "e_log_ldhr_haz", "-0.7306", 0.3706, "0.482", "0.233", "0.996",
-  "rfs_cmind14", "e_ctrough_haz", "0.0178", 0.0166, "1.018", "0.985", "1.052",
+  "rfs_cmind14", "cov_sexm_haz", "0.3326", 0.1826, "1.395", "0.975", "1.995",
+  "rfs_cmind14", "cov_ecog_ge1_haz", "0.1150", 0.2639, "1.122", "0.669", "1.882",
+  "rfs_cmind14", "cov_pdl1_pos_haz", "-0.7260", 0.1878, "0.484", "0.335", "0.699",
+  "rfs_cmind14", "cov_line_2l_haz", "-0.4111", 0.5224, "0.663", "0.238", "1.846",
+  "rfs_cmind14", "cov_tnm_m1ab_haz", "0.3269", 0.2140, "1.387", "0.912", "2.109",
+  "rfs_cmind14", "cov_tnm_m1c_haz", "0.0958", 0.3742, "1.101", "0.529", "2.291",
+  "rfs_cmind14", "cov_age_haz", "0.0154", 0.0061, "1.016", "1.003", "1.028",
+  "rfs_cmind14", "cov_wt_haz", "-0.0098", 0.0052, "0.99", "0.98", "1.001",
+  "rfs_cmind14", "cov_log_ldhr_haz", "-0.7306", 0.3706, "0.482", "0.233", "0.996",
+  "rfs_cmind14", "cov_ctrough_haz", "0.0178", 0.0166, "1.018", "0.985", "1.052",
   # Table S2, Cmind28
-  "rfs_cmind28", "e_sexm_haz", "0.3067", 0.1835, "1.359", "0.948", "1.947",
-  "rfs_cmind28", "e_ecog_ge1_haz", "0.1194", 0.2639, "1.127", "0.672", "1.89",
-  "rfs_cmind28", "e_pdl1_pos_haz", "-0.7316", 0.1878, "0.481", "0.333", "0.695",
-  "rfs_cmind28", "e_line_2l_haz", "-0.4066", 0.5225, "0.666", "0.239", "1.854",
-  "rfs_cmind28", "e_tnm_m1ab_haz", "0.3327", 0.2145, "1.395", "0.916", "2.124",
-  "rfs_cmind28", "e_tnm_m1c_haz", "0.0750", 0.3733, "1.078", "0.519", "2.24",
-  "rfs_cmind28", "e_age_haz", "0.0150", 0.0061, "1.015", "1.003", "1.027",
-  "rfs_cmind28", "e_wt_haz", "-0.0083", 0.0052, "0.992", "0.982", "1.002",
-  "rfs_cmind28", "e_log_ldhr_haz", "-0.7451", 0.3723, "0.475", "0.229", "0.985",
-  "rfs_cmind28", "e_ctrough_haz", "0.0032", 0.0104, "1.003", "0.983", "1.024",
+  "rfs_cmind28", "cov_sexm_haz", "0.3067", 0.1835, "1.359", "0.948", "1.947",
+  "rfs_cmind28", "cov_ecog_ge1_haz", "0.1194", 0.2639, "1.127", "0.672", "1.89",
+  "rfs_cmind28", "cov_pdl1_pos_haz", "-0.7316", 0.1878, "0.481", "0.333", "0.695",
+  "rfs_cmind28", "cov_line_2l_haz", "-0.4066", 0.5225, "0.666", "0.239", "1.854",
+  "rfs_cmind28", "cov_tnm_m1ab_haz", "0.3327", 0.2145, "1.395", "0.916", "2.124",
+  "rfs_cmind28", "cov_tnm_m1c_haz", "0.0750", 0.3733, "1.078", "0.519", "2.24",
+  "rfs_cmind28", "cov_age_haz", "0.0150", 0.0061, "1.015", "1.003", "1.027",
+  "rfs_cmind28", "cov_wt_haz", "-0.0083", 0.0052, "0.992", "0.982", "1.002",
+  "rfs_cmind28", "cov_log_ldhr_haz", "-0.7451", 0.3723, "0.475", "0.229", "0.985",
+  "rfs_cmind28", "cov_ctrough_haz", "0.0032", 0.0104, "1.003", "0.983", "1.024",
   # Table S3, Cmind14
-  "dmfs_cmind14", "e_sexm_haz", "0.3903", 0.1960, "1.477", "1.006", "2.169",
-  "dmfs_cmind14", "e_ecog_ge1_haz", "-0.0387", 0.2828, "0.962", "0.553", "1.674",
-  "dmfs_cmind14", "e_pdl1_pos_haz", "-0.6098", 0.1929, "0.543", "0.372", "0.793",
-  "dmfs_cmind14", "e_line_2l_haz", "-1.9176", 1.0102, "0.147", "0.02", "1.064",
-  "dmfs_cmind14", "e_tnm_m1ab_haz", "0.1504", 0.2501, "1.162", "0.712", "1.898",
-  "dmfs_cmind14", "e_tnm_m1c_haz", "0.4526", 0.3489, "1.572", "0.794", "3.115",
-  "dmfs_cmind14", "e_age_haz", "0.0154", 0.0064, "1.016", "1.003", "1.028",
-  "dmfs_cmind14", "e_wt_haz", "-0.0063", 0.0054, "0.994", "0.983", "1.004",
-  "dmfs_cmind14", "e_log_ldhr_haz", "-0.6886", 0.3654, "0.502", "0.245", "1.028",
-  "dmfs_cmind14", "e_ctrough_haz", "0.0108", 0.0174, "1.011", "0.977", "1.046",
+  "dmfs_cmind14", "cov_sexm_haz", "0.3903", 0.1960, "1.477", "1.006", "2.169",
+  "dmfs_cmind14", "cov_ecog_ge1_haz", "-0.0387", 0.2828, "0.962", "0.553", "1.674",
+  "dmfs_cmind14", "cov_pdl1_pos_haz", "-0.6098", 0.1929, "0.543", "0.372", "0.793",
+  "dmfs_cmind14", "cov_line_2l_haz", "-1.9176", 1.0102, "0.147", "0.02", "1.064",
+  "dmfs_cmind14", "cov_tnm_m1ab_haz", "0.1504", 0.2501, "1.162", "0.712", "1.898",
+  "dmfs_cmind14", "cov_tnm_m1c_haz", "0.4526", 0.3489, "1.572", "0.794", "3.115",
+  "dmfs_cmind14", "cov_age_haz", "0.0154", 0.0064, "1.016", "1.003", "1.028",
+  "dmfs_cmind14", "cov_wt_haz", "-0.0063", 0.0054, "0.994", "0.983", "1.004",
+  "dmfs_cmind14", "cov_log_ldhr_haz", "-0.6886", 0.3654, "0.502", "0.245", "1.028",
+  "dmfs_cmind14", "cov_ctrough_haz", "0.0108", 0.0174, "1.011", "0.977", "1.046",
   # Table S3, Cmind28
-  "dmfs_cmind28", "e_sexm_haz", "0.3611", 0.1970, "1.435", "0.975", "2.111",
-  "dmfs_cmind28", "e_ecog_ge1_haz", "-0.0230", 0.2824, "0.977", "0.562", "1.7",
-  "dmfs_cmind28", "e_pdl1_pos_haz", "-0.6174", 0.1929, "0.539", "0.37", "0.787",
-  "dmfs_cmind28", "e_line_2l_haz", "-1.8984", 1.0104, "0.15", "0.021", "1.085",
-  "dmfs_cmind28", "e_tnm_m1ab_haz", "0.1585", 0.2505, "1.172", "0.717", "1.914",
-  "dmfs_cmind28", "e_tnm_m1c_haz", "0.4332", 0.3478, "1.542", "0.78", "3.049",
-  "dmfs_cmind28", "e_age_haz", "0.0151", 0.0064, "1.015", "1.003", "1.028",
-  "dmfs_cmind28", "e_wt_haz", "-0.0048", 0.0054, "0.995", "0.985", "1.006",
-  "dmfs_cmind28", "e_log_ldhr_haz", "-0.7204", 0.3691, "0.487", "0.236", "1.003",
-  "dmfs_cmind28", "e_ctrough_haz", "-0.0016", 0.0108, "0.998", "0.978", "1.02",
+  "dmfs_cmind28", "cov_sexm_haz", "0.3611", 0.1970, "1.435", "0.975", "2.111",
+  "dmfs_cmind28", "cov_ecog_ge1_haz", "-0.0230", 0.2824, "0.977", "0.562", "1.7",
+  "dmfs_cmind28", "cov_pdl1_pos_haz", "-0.6174", 0.1929, "0.539", "0.37", "0.787",
+  "dmfs_cmind28", "cov_line_2l_haz", "-1.8984", 1.0104, "0.15", "0.021", "1.085",
+  "dmfs_cmind28", "cov_tnm_m1ab_haz", "0.1585", 0.2505, "1.172", "0.717", "1.914",
+  "dmfs_cmind28", "cov_tnm_m1c_haz", "0.4332", 0.3478, "1.542", "0.78", "3.049",
+  "dmfs_cmind28", "cov_age_haz", "0.0151", 0.0064, "1.015", "1.003", "1.028",
+  "dmfs_cmind28", "cov_wt_haz", "-0.0048", 0.0054, "0.995", "0.985", "1.006",
+  "dmfs_cmind28", "cov_log_ldhr_haz", "-0.7204", 0.3691, "0.487", "0.236", "1.003",
+  "dmfs_cmind28", "cov_ctrough_haz", "-0.0016", 0.0108, "0.998", "0.978", "1.02",
   # Table S5
-  "ae_grade3", "e_log_cmax_haz", "-0.07249", 0.04359, "0.9301", "0.8539", "1.013",
-  "ae_grade3", "e_wt_haz", "-0.00451", 0.001496, "0.9955", "0.9926", "0.9984",
-  "ae_grade3", "e_age_haz", "-0.00045", 0.002284, "0.9995", "0.9951", "1.004",
-  "ae_grade3", "e_sexf_haz", "0.05214", 0.06019, "1.054", "0.9363", "1.185",
-  "ae_grade3", "e_ecog_ge1_haz", "0.5313", 0.05651, "1.701", "1.523", "1.9",
-  "ae_grade3", "e_line_2l_haz", "0.2843", 0.1283, "1.329", "1.033", "1.709",
-  "ae_grade3", "e_tumtp_mel_adjuvant_haz", "-0.6339", 0.1499, "0.5305", "0.3955", "0.7117",
-  "ae_grade3", "e_tumtp_rcc_haz", "-0.1998", 0.09137, "0.8189", "0.6846", "0.9795",
-  "ae_grade3", "e_tumtp_nsclc_nonsquam_haz", "-0.1095", 0.1031, "0.8962", "0.7322", "1.097",
-  "ae_grade3", "e_tumtp_nsclc_squam_haz", "0.1151", 0.1046, "1.122", "0.914", "1.377",
-  "ae_grade3", "e_tumtp_bladder_haz", "0.3658", 0.1007, "1.442", "1.183", "1.756",
-  "ae_grade3", "e_tumtp_hodgkin_classical_haz", "-0.6025", 0.1463, "0.5475", "0.4109", "0.7293",
-  "ae_grade3", "e_tumtp_scchn_haz", "0.1147", 0.1252, "1.121", "0.8775", "1.433",
-  "ae_grade3", "e_tumtp_other_haz", "0.3586", 0.1484, "1.431", "1.07", "1.915",
+  "ae_grade3", "cov_log_cmax_haz", "-0.07249", 0.04359, "0.9301", "0.8539", "1.013",
+  "ae_grade3", "cov_wt_haz", "-0.00451", 0.001496, "0.9955", "0.9926", "0.9984",
+  "ae_grade3", "cov_age_haz", "-0.00045", 0.002284, "0.9995", "0.9951", "1.004",
+  "ae_grade3", "cov_sexf_haz", "0.05214", 0.06019, "1.054", "0.9363", "1.185",
+  "ae_grade3", "cov_ecog_ge1_haz", "0.5313", 0.05651, "1.701", "1.523", "1.9",
+  "ae_grade3", "cov_line_2l_haz", "0.2843", 0.1283, "1.329", "1.033", "1.709",
+  "ae_grade3", "cov_tumtp_mel_adjuvant_haz", "-0.6339", 0.1499, "0.5305", "0.3955", "0.7117",
+  "ae_grade3", "cov_tumtp_rcc_haz", "-0.1998", 0.09137, "0.8189", "0.6846", "0.9795",
+  "ae_grade3", "cov_tumtp_nsclc_nonsquam_haz", "-0.1095", 0.1031, "0.8962", "0.7322", "1.097",
+  "ae_grade3", "cov_tumtp_nsclc_squam_haz", "0.1151", 0.1046, "1.122", "0.914", "1.377",
+  "ae_grade3", "cov_tumtp_bladder_haz", "0.3658", 0.1007, "1.442", "1.183", "1.756",
+  "ae_grade3", "cov_tumtp_hodgkin_classical_haz", "-0.6025", 0.1463, "0.5475", "0.4109", "0.7293",
+  "ae_grade3", "cov_tumtp_scchn_haz", "0.1147", 0.1252, "1.121", "0.8775", "1.433",
+  "ae_grade3", "cov_tumtp_other_haz", "0.3586", 0.1484, "1.431", "1.07", "1.915",
   # Table S6
-  "imae_grade2", "e_log_cmax_haz", "0.1651", 0.06163, "1.179", "1.045", "1.331",
-  "imae_grade2", "e_wt_haz", "0.00139", 0.001943, "1.001", "0.9976", "1.005",
-  "imae_grade2", "e_age_haz", "0.004353", 0.003126, "1.004", "0.9982", "1.011",
-  "imae_grade2", "e_sexf_haz", "0.1862", 0.08183, "1.205", "1.026", "1.414",
-  "imae_grade2", "e_ecog_ge1_haz", "0.2823", 0.07758, "1.326", "1.139", "1.544",
-  "imae_grade2", "e_line_2l_haz", "-0.1628", 0.1697, "0.8497", "0.6093", "1.185",
-  "imae_grade2", "e_tumtp_mel_adjuvant_haz", "-0.1329", 0.1691, "0.8756", "0.6285", "1.22",
-  "imae_grade2", "e_tumtp_rcc_haz", "0.2043", 0.1313, "1.227", "0.9483", "1.587",
-  "imae_grade2", "e_tumtp_nsclc_nonsquam_haz", "-0.08151", 0.1552, "0.9217", "0.68", "1.249",
-  "imae_grade2", "e_tumtp_nsclc_squam_haz", "-0.113", 0.1646, "0.8932", "0.6468", "1.233",
-  "imae_grade2", "e_tumtp_bladder_haz", "0.35", 0.1502, "1.419", "1.057", "1.905",
-  "imae_grade2", "e_tumtp_hodgkin_classical_haz", "0.5008", 0.174, "1.65", "1.173", "2.321",
-  "imae_grade2", "e_tumtp_scchn_haz", "-0.3586", 0.2215, "0.6987", "0.4526", "1.078",
-  "imae_grade2", "e_tumtp_other_haz", "0.2443", 0.224, "1.277", "0.8231", "1.98"
+  "imae_grade2", "cov_log_cmax_haz", "0.1651", 0.06163, "1.179", "1.045", "1.331",
+  "imae_grade2", "cov_wt_haz", "0.00139", 0.001943, "1.001", "0.9976", "1.005",
+  "imae_grade2", "cov_age_haz", "0.004353", 0.003126, "1.004", "0.9982", "1.011",
+  "imae_grade2", "cov_sexf_haz", "0.1862", 0.08183, "1.205", "1.026", "1.414",
+  "imae_grade2", "cov_ecog_ge1_haz", "0.2823", 0.07758, "1.326", "1.139", "1.544",
+  "imae_grade2", "cov_line_2l_haz", "-0.1628", 0.1697, "0.8497", "0.6093", "1.185",
+  "imae_grade2", "cov_tumtp_mel_adjuvant_haz", "-0.1329", 0.1691, "0.8756", "0.6285", "1.22",
+  "imae_grade2", "cov_tumtp_rcc_haz", "0.2043", 0.1313, "1.227", "0.9483", "1.587",
+  "imae_grade2", "cov_tumtp_nsclc_nonsquam_haz", "-0.08151", 0.1552, "0.9217", "0.68", "1.249",
+  "imae_grade2", "cov_tumtp_nsclc_squam_haz", "-0.113", 0.1646, "0.8932", "0.6468", "1.233",
+  "imae_grade2", "cov_tumtp_bladder_haz", "0.35", 0.1502, "1.419", "1.057", "1.905",
+  "imae_grade2", "cov_tumtp_hodgkin_classical_haz", "0.5008", 0.174, "1.65", "1.173", "2.321",
+  "imae_grade2", "cov_tumtp_scchn_haz", "-0.3586", 0.2215, "0.6987", "0.4526", "1.078",
+  "imae_grade2", "cov_tumtp_other_haz", "0.2443", 0.224, "1.277", "0.8231", "1.98"
 ) |>
   mutate(
     model = paste0("Sanghavi_2021_nivolumab_", model),
@@ -316,10 +316,10 @@ eff_rows <- function(model, cref_p95, cref_p05, ldh_ref, printed) {
       "Age P95 = 74 y", "Age P05 = 31 y"
     ),
     param = c(
-      "e_tnm_m1c_haz", "e_tnm_m1ab_haz", "e_line_2l_haz", "e_pdl1_pos_haz",
-      "e_ecog_ge1_haz", "e_sexm_haz", "e_ctrough_haz", "e_ctrough_haz",
-      "e_log_ldhr_haz", "e_log_ldhr_haz", "e_wt_haz", "e_wt_haz",
-      "e_age_haz", "e_age_haz"
+      "cov_tnm_m1c_haz", "cov_tnm_m1ab_haz", "cov_line_2l_haz", "cov_pdl1_pos_haz",
+      "cov_ecog_ge1_haz", "cov_sexm_haz", "cov_ctrough_haz", "cov_ctrough_haz",
+      "cov_log_ldhr_haz", "cov_log_ldhr_haz", "cov_wt_haz", "cov_wt_haz",
+      "cov_age_haz", "cov_age_haz"
     ),
     dx = c(
       1, 1, 1, 1, 1, 1, abs(cref_p95 - cref),
@@ -366,9 +366,9 @@ saf_rows <- function(model, printed) {
       "Cmax1 P95 = 169 ug/mL", "Cmax1 P05 = 23.7 ug/mL"
     ),
     param = c(
-      paste0("e_", tolower(tumours), "_haz"), "e_line_2l_haz",
-      "e_ecog_ge1_haz", "e_sexf_haz", "e_age_haz", "e_age_haz", "e_wt_haz",
-      "e_wt_haz", "e_log_cmax_haz", "e_log_cmax_haz"
+      paste0("cov_", tolower(tumours), "_haz"), "cov_line_2l_haz",
+      "cov_ecog_ge1_haz", "cov_sexf_haz", "cov_age_haz", "cov_age_haz", "cov_wt_haz",
+      "cov_wt_haz", "cov_log_cmax_haz", "cov_log_cmax_haz"
     ),
     dx = c(rep(1, 11), 17, 30, 34, 29.6, abs(log(169 / 58)), abs(log(23.7 / 58))),
     dx_round = 0,
@@ -462,9 +462,9 @@ P95 effects would not be reproduced:
 
 ```{r log-base}
 log10_check <- c(
-  ldh_rfs28_p95 = exp(mods$Sanghavi_2021_nivolumab_rfs_cmind28$theta[["e_log_ldhr_haz"]] *
+  ldh_rfs28_p95 = exp(mods$Sanghavi_2021_nivolumab_rfs_cmind28$theta[["cov_log_ldhr_haz"]] *
     (log10(exp(0.0629)) - log10(exp(-0.31)))),
-  cmax_imae_p95 = exp(mods$Sanghavi_2021_nivolumab_imae_grade2$theta[["e_log_cmax_haz"]] *
+  cmax_imae_p95 = exp(mods$Sanghavi_2021_nivolumab_imae_grade2$theta[["cov_log_cmax_haz"]] *
     log10(169 / 58))
 )
 round(log10_check, 3)
@@ -754,13 +754,13 @@ wide <- expo |>
 
 theta <- function(m, p) mods[[paste0("Sanghavi_2021_nivolumab_", m)]]$theta[[p]]
 per_subject <- tibble(
-  `RFS, 240 mg q2w (Cmind14)` = exp(theta("rfs_cmind14", "e_ctrough_haz") *
+  `RFS, 240 mg q2w (Cmind14)` = exp(theta("rfs_cmind14", "cov_ctrough_haz") *
     (wide$`cmind14_240 mg q2w` - wide$`cmind14_3 mg/kg q2w`)),
-  `RFS, 480 mg q4w (Cmind28)` = exp(theta("rfs_cmind28", "e_ctrough_haz") *
+  `RFS, 480 mg q4w (Cmind28)` = exp(theta("rfs_cmind28", "cov_ctrough_haz") *
     (wide$`cmind28_480 mg q4w` - wide$`cmind28_3 mg/kg q2w`)),
-  `Grade 3+ AE, 480 mg q4w` = exp(theta("ae_grade3", "e_log_cmax_haz") *
+  `Grade 3+ AE, 480 mg q4w` = exp(theta("ae_grade3", "cov_log_cmax_haz") *
     log(wide$`cmax1_480 mg q4w` / wide$`cmax1_3 mg/kg q2w`)),
-  `Grade 2+ IMAE, 480 mg q4w` = exp(theta("imae_grade2", "e_log_cmax_haz") *
+  `Grade 2+ IMAE, 480 mg q4w` = exp(theta("imae_grade2", "cov_log_cmax_haz") *
     log(wide$`cmax1_480 mg q4w` / wide$`cmax1_3 mg/kg q2w`))
 ) |>
   pivot_longer(everything(), names_to = "Endpoint and regimen", values_to = "hr")
@@ -801,8 +801,8 @@ stopifnot(abs(imae_med - 1.12) < 0.03)
   baseline, so its troughs need not match Table S1.
 * **Sex and line of therapy.** The efficacy tables estimate male against
   female and prior treatment against none, so the models apply
-  `e_sexm_haz * (1 - SEXF)` and `e_line_2l_haz * (1 - LINE_1L)`. The safety
-  tables estimate female against male (`e_sexf_haz * SEXF`).
+  `cov_sexm_haz * (1 - SEXF)` and `cov_line_2l_haz * (1 - LINE_1L)`. The safety
+  tables estimate female against male (`cov_sexf_haz * SEXF`).
 * **PD-L1.** In the efficacy models unknown PD-L1 is pooled with negative
   (Tables S2/S3 'Positive:Negative/Unknown'): set `PDL1_TUM_POS = 0` for
   missing results.

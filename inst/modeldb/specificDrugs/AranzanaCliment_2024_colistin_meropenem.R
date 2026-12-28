@@ -204,13 +204,13 @@ AranzanaCliment_2024_colistin_meropenem <- function() {
     # human_model_bian.cpp $PARAM). Typical values; the authors supplied each
     # patient's empirical Bayes estimates, whose variances are not reported.
     lcl_nonrenal <- fixed(log(5.49185)); label("CMS hydrolysis (nonrenal) clearance CLH, driving CMS1 -> CMS2 and CMS2 -> colistin (L/h)") # Data S1 human_model_bian.cpp: TVCLH = 5.49185
-    e_crcl_cl_renal <- fixed(0.338272); label("Renal CMS clearance per unit creatinine clearance, both in L/h (unitless)") # Data S1 human_model_bian.cpp: CRCLCL = 0.338272; CLR = CRCLCL * CLCR * 60/1000
+    cov_crcl_cl_renal <- fixed(0.338272); label("Renal CMS clearance per unit creatinine clearance, both in L/h (unitless)") # Data S1 human_model_bian.cpp: CRCLCL = 0.338272; CLR = CRCLCL * CLCR * 60/1000
     lvc <- fixed(log(1.52234)); label("CMS central volume V1, shared by CMS1 and CMS2 (L)") # Data S1 human_model_bian.cpp: TVV1 = 1.52234
     lvp <- fixed(log(12.9877)); label("CMS peripheral volume V2, shared by CMS1 and CMS2 (L)") # Data S1 human_model_bian.cpp: TVV2 = 12.9877
     lq <- fixed(log(603.98)); label("CMS1 inter-compartmental clearance Q (L/h)") # Data S1 human_model_bian.cpp: TVQ = 603.98
     lq_cms2 <- fixed(log(7.27948)); label("CMS2 inter-compartmental clearance Q2 (L/h)") # Data S1 human_model_bian.cpp: TVQ2 = 7.27948
     lcl_col <- fixed(log(3.03556)); label("Colistin apparent clearance CL/fm at a creatinine clearance of 80 mL/min (L/h)") # Data S1 human_model_bian.cpp: TVCLCO = 3.03556
-    e_crcl_cl_col <- fixed(0.181772); label("Fractional change in colistin CL/fm per L/h of creatinine clearance above 80 mL/min (1/(L/h))") # Data S1 human_model_bian.cpp: CRCLPOW = 0.181772; CLCO = TVCLCO * (1 + (CLCR - 80) * 60/1000 * CRCLPOW)
+    cov_crcl_cl_col <- fixed(0.181772); label("Fractional change in colistin CL/fm per L/h of creatinine clearance above 80 mL/min (1/(L/h))") # Data S1 human_model_bian.cpp: CRCLPOW = 0.181772; CLCO = TVCLCO * (1 + (CLCR - 80) * 60/1000 * CRCLPOW)
     lvc_col <- fixed(log(81.1823)); label("Colistin apparent volume V/fm (L)") # Data S1 human_model_bian.cpp: TVVCO = 81.1823
     crcl_slope_above130 <- fixed(0.542839); label("Slope applied to creatinine clearance above 130 mL/min in the CMS/colistin PK (unitless)") # Data S1 human_model_bian.cpp: CRCLLIN = 0.542839; if (CRCL > 130) CLCR = 130 + (CRCL - 130) * CRCLLIN
 
@@ -220,9 +220,9 @@ AranzanaCliment_2024_colistin_meropenem <- function() {
     lvc_mero <- fixed(log(10.8)); label("Meropenem central volume V1 at 70 kg (L)") # Data S1 human_model_bian.cpp: POP_V1 = 10.8
     lq_mero <- fixed(log(18.6)); label("Meropenem inter-compartmental clearance Q (L/h)") # Data S1 human_model_bian.cpp: POP_Q = 18.6
     lvp_mero <- fixed(log(12.6)); label("Meropenem peripheral volume V2 (L)") # Data S1 human_model_bian.cpp: POP_V2 = 12.6
-    e_age_cl_mero <- fixed(-0.34); label("Power exponent of age / 35 years on meropenem CL (unitless)") # Data S1 human_model_bian.cpp: COV_CL_AGE = -0.34
-    e_crcl_cl_mero <- fixed(0.62); label("Power exponent of creatinine clearance / 83 mL/min on meropenem CL (unitless)") # Data S1 human_model_bian.cpp: COV_CL_CLCR = 0.62
-    e_wt_vc_mero <- fixed(0.99); label("Power exponent of weight / 70 kg on meropenem V1 (unitless)") # Data S1 human_model_bian.cpp: COV_V1_WT = 0.99
+    cov_age_cl_mero <- fixed(-0.34); label("Power exponent of age / 35 years on meropenem CL (unitless)") # Data S1 human_model_bian.cpp: COV_CL_AGE = -0.34
+    cov_crcl_cl_mero <- fixed(0.62); label("Power exponent of creatinine clearance / 83 mL/min on meropenem CL (unitless)") # Data S1 human_model_bian.cpp: COV_CL_CLCR = 0.62
+    cov_wt_vc_mero <- fixed(0.99); label("Power exponent of weight / 70 kg on meropenem V1 (unitless)") # Data S1 human_model_bian.cpp: COV_V1_WT = 0.99
 
     # ---- Plasma protein binding (Methods, PD predictions)
     fu_col <- fixed(0.34); label("Unbound fraction of colistin in plasma (fraction)") # Methods, PD predictions: 0.34 (ref 17); Data S1 Ccol = (CST/VCO) * 1.163 * 0.34
@@ -269,16 +269,16 @@ AranzanaCliment_2024_colistin_meropenem <- function() {
 
     # ---- Day-14 clinical failure logistic regression (Table 2)
     logit_ref_clinfail <- -1.62; label("Logit of day-14 clinical failure at SOFA 0, Charlson index 0, age 0 and growth below 2 log10 (unitless)") # Table 2, clinical failure 'Baseline' = -1.62 (SE 0.834)
-    e_sofa_clinfail <- 0.212; label("Log-odds of clinical failure per SOFA point (unitless)") # Table 2, clinical failure 'SOFA score' = 0.212 (SE 0.0702); aOR 1.24
-    e_cci_clinfail <- 0.178; label("Log-odds of clinical failure per Charlson comorbidity index point (unitless)") # Table 2, clinical failure 'Charlson comorbidity index' = 0.178 (SE 0.0936); aOR 1.19
-    e_age_clinfail <- 0.0145; label("Log-odds of clinical failure per year of age (1/year)") # Table 2, clinical failure 'Age' = 0.0145 (SE 0.00971); aOR 1.01
-    e_growth2_clinfail <- 0.697; label("Log-odds of clinical failure when predicted growth at 24 h is at least 2 log10 CFU/mL (unitless)") # Table 2, clinical failure '>=2-log10 bacterial growth predicted 24 h after first CMS dose' = 0.697 (SE 0.423); aOR 2.01
+    cov_sofa_clinfail <- 0.212; label("Log-odds of clinical failure per SOFA point (unitless)") # Table 2, clinical failure 'SOFA score' = 0.212 (SE 0.0702); aOR 1.24
+    cov_cci_clinfail <- 0.178; label("Log-odds of clinical failure per Charlson comorbidity index point (unitless)") # Table 2, clinical failure 'Charlson comorbidity index' = 0.178 (SE 0.0936); aOR 1.19
+    cov_age_clinfail <- 0.0145; label("Log-odds of clinical failure per year of age (1/year)") # Table 2, clinical failure 'Age' = 0.0145 (SE 0.00971); aOR 1.01
+    cov_growth2_clinfail <- 0.697; label("Log-odds of clinical failure when predicted growth at 24 h is at least 2 log10 CFU/mL (unitless)") # Table 2, clinical failure '>=2-log10 bacterial growth predicted 24 h after first CMS dose' = 0.697 (SE 0.423); aOR 2.01
 
     # ---- Day-14 death logistic regression (Table 2)
     logit_ref_death <- -3.73; label("Logit of death by day 14 at SOFA 0, Charlson index 0 and age 0 (unitless)") # Table 2, death 'Baseline' = -3.73 (SE 0.845)
-    e_sofa_death <- 0.0964; label("Log-odds of death per SOFA point (unitless)") # Table 2, death 'SOFA score' = 0.0964 (SE 0.0527); aOR 1.10
-    e_cci_death <- 0.176; label("Log-odds of death per Charlson comorbidity index point (unitless)") # Table 2, death 'Charlson comorbidity index' = 0.176 (SE 0.0688); aOR 1.19
-    e_age_death <- 0.0302; label("Log-odds of death per year of age (1/year)") # Table 2, death 'Age' = 0.0302 (SE 0.0105); aOR 1.03
+    cov_sofa_death <- 0.0964; label("Log-odds of death per SOFA point (unitless)") # Table 2, death 'SOFA score' = 0.0964 (SE 0.0527); aOR 1.10
+    cov_cci_death <- 0.176; label("Log-odds of death per Charlson comorbidity index point (unitless)") # Table 2, death 'Charlson comorbidity index' = 0.176 (SE 0.0688); aOR 1.19
+    cov_age_death <- 0.0302; label("Log-odds of death per year of age (1/year)") # Table 2, death 'Age' = 0.0302 (SE 0.0105); aOR 1.03
   })
 
   model({
@@ -289,12 +289,12 @@ AranzanaCliment_2024_colistin_meropenem <- function() {
     crcl_lph <- crcl_col * 60 / 1000
 
     cl_nonrenal <- exp(lcl_nonrenal)
-    cl_renal_cms <- e_crcl_cl_renal * crcl_lph
+    cl_renal_cms <- cov_crcl_cl_renal * crcl_lph
     vc <- exp(lvc)
     vp <- exp(lvp)
     q1 <- exp(lq)
     q2 <- exp(lq_cms2)
-    cl_col <- exp(lcl_col) * (1 + (crcl_col - 80) * 60 / 1000 * e_crcl_cl_col)
+    cl_col <- exp(lcl_col) * (1 + (crcl_col - 80) * 60 / 1000 * cov_crcl_cl_col)
     vc_col <- exp(lvc_col)
 
     # Hydrolysis rate constant CLH/V1 applies to CMS1 -> CMS2 in central and
@@ -314,8 +314,8 @@ AranzanaCliment_2024_colistin_meropenem <- function() {
     d/dt(central_col) <- k_hyd * central_cms2 - k_col * central_col
 
     # ---- Meropenem PK
-    cl_mero <- exp(lcl_mero) * (AGE / 35)^e_age_cl_mero * (CRCL / 83)^e_crcl_cl_mero
-    vc_mero <- exp(lvc_mero) * (WT / 70)^e_wt_vc_mero
+    cl_mero <- exp(lcl_mero) * (AGE / 35)^cov_age_cl_mero * (CRCL / 83)^cov_crcl_cl_mero
+    vc_mero <- exp(lvc_mero) * (WT / 70)^cov_wt_vc_mero
     q_mero <- exp(lq_mero)
     vp_mero <- exp(lvp_mero)
 
@@ -376,9 +376,9 @@ AranzanaCliment_2024_colistin_meropenem <- function() {
     # the expression is evaluated at every time, so read it at t = 24.
     growth2 <- 0
     if (dlog_cfu >= 2) growth2 <- 1
-    logit_clinfail <- logit_ref_clinfail + e_sofa_clinfail * SOFA + e_cci_clinfail * SCORE_CCI + e_age_clinfail * AGE + e_growth2_clinfail * growth2
+    logit_clinfail <- logit_ref_clinfail + cov_sofa_clinfail * SOFA + cov_cci_clinfail * SCORE_CCI + cov_age_clinfail * AGE + cov_growth2_clinfail * growth2
     prob_clinical_success <- 1 - expit(logit_clinfail)
-    logit_death <- logit_ref_death + e_sofa_death * SOFA + e_cci_death * SCORE_CCI + e_age_death * AGE
+    logit_death <- logit_ref_death + cov_sofa_death * SOFA + cov_cci_death * SCORE_CCI + cov_age_death * AGE
     prob_death_d14 <- expit(logit_death)
   })
 }

@@ -80,7 +80,7 @@ str(ui$population)
 | `lalpha` | log(0.225) 1/day | Table 2, final model, Alpha = 0.225 |
 | `lbeta` | log(0.001) 1/day, fixed | Table 2 (Beta 0.001, no CV); Results text: beta fixed at 0.001 |
 | `lfb` | log(0.050) | Table 2, final model, FB = 0.050 |
-| `e_cd4cd8_tmax` | 0.092 | Table 2, 'Covariate effect on Tmax' |
+| `cov_cd4cd8_tmax` | 0.092 | Table 2, 'Covariate effect on Tmax' |
 | centring value 1.95 | median CD4+/CD8+ ratio | Table 1; Methods: continuous covariates centred at the median |
 | `etalcmax` | 1.152^2 = 1.327 | Table 2, omega Cmax = 1.152 (SD) |
 | `etaltmax` | 0.292^2 = 0.0853 | Table 2, omega Tmax = 0.292 (SD) |

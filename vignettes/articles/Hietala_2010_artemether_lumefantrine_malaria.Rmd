@@ -55,7 +55,7 @@ Per-parameter source locations are recorded inline in each `inst/modeldb/specifi
 |----------------------|-------|-----------------|
 | `lka <- fixed(log(1))` (ka, 1/h)                                | 1 (fixed) | Table 1 |
 | `lcl <- log(2.6)` (CL/F_ARM at OCC = 1, L/h/kg)                 | 2.6   | Table 1 (95% CI 1.5-2.6) |
-| `e_occ_cl <- 0.57` (fractional CL/F_ARM increase per OCC step)  | 0.57  | Table 1 (95% CI 0.39-0.75) |
+| `cov_occ_cl <- 0.57` (fractional CL/F_ARM increase per OCC step)  | 0.57  | Table 1 (95% CI 0.39-0.75) |
 | `lvc <- log(5.2)` (Vc/F_ARM, L/kg)                              | 5.2   | Table 1 (95% CI 3.5-7.1) |
 | `lq <- log(1.4)` (Q/F_ARM, L/h/kg)                              | 1.4   | Table 1 (95% CI 1.1-1.8) |
 | `lvp <- log(41.4)` (Vp/F_ARM, L/kg)                             | 41.4  | Table 1 (95% CI 29.0-58.1) |

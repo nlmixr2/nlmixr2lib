@@ -18,7 +18,7 @@ example_models:
 - OlssonGisleskog_2021_nicotine_gum.R
 - OlssonGisleskog_2021_nicotine_lozenge.R
 - Moreau_2024_nicotine_pbpk.R
-notes: 'Reference: enters as the ratio power term `(DOSE_NICOTINE_MG / 0.5)^e_dose_nicotine_mg_frel`.
+notes: 'Reference: enters as the ratio power term `(DOSE_NICOTINE_MG / 0.5)^cov_dose_nicotine_mg_frel`.
   The reference 0.5 mg is the nominal nicotine ISO yield of the Tobacco Heating System,
   the reference product. Auto-approved member of the `DOSE_<drug>_<units>` family.
   As with every member, the column **must not be named `DOSE`**: a covariate column

@@ -168,19 +168,19 @@ Zhao_2022_rivaroxaban <- function() {
     lvp <- fixed(log(50.9))
     label("Apparent peripheral volume Vp/F (L)") # Table 2 Vp/F = 50.9, FIX
 
-    e_dose_15mg_fdepot <- fixed(0.867)
+    cov_dose_15mg_fdepot <- fixed(0.867)
     label("Multiplier on relative bioavailability for a 15 mg dose vs 10 mg (fraction)") # Table 2 '15 mg specific factor of F1' = 0.867, FIX
-    e_dose_20mg_fdepot <- fixed(0.608)
+    cov_dose_20mg_fdepot <- fixed(0.608)
     label("Multiplier on relative bioavailability for a 20 mg dose vs 10 mg (fraction)") # Table 2 '20 mg specific factor of F1' = 0.608, FIX
-    e_fed_fdepot <- fixed(0.244)
+    cov_fed_fdepot <- fixed(0.244)
     label("Fractional increase in relative bioavailability when postprandial (fraction)") # Table 2 'Impact of postprandial status on F1' = 0.244, FIX; Results 3.2.1 'F1 ... of postprandial participants were 24.4% ... greater'
-    e_fed_d1 <- fixed(4.90)
+    cov_fed_d1 <- fixed(4.90)
     label("Multiplier on D1 when postprandial (unitless)") # Table 2 'Impact of postprandial status on D1' = 4.90, FIX; Results 3.2.1 '4.90-fold greater'
-    e_fed_ka <- fixed(0.830)
+    cov_fed_ka <- fixed(0.830)
     label("Multiplier on ka when postprandial (unitless)") # Table 2 'Impact of postprandial status on Ka' = 0.830, FIX; Results 3.2.1 '0.8294-fold'
-    e_crcl_cl <- 0.61003
+    cov_crcl_cl <- 0.61003
     label("Power exponent of (CRCL / 95) on CL/F (unitless)") # Supplementary Table S3 footnote a 'CL=exp(2.00409+ln(CRCL/95)*0.61003)'; Table 2 'Impact of CrCL on CL/F' = 1.84 (RSE 5.72%) = exp(0.61003)
-    e_bmi_vc <- fixed(1.364)
+    cov_bmi_vc <- fixed(1.364)
     label("Power exponent of (BMI / 22.85) on Vc/F (unitless)") # Supplementary Table S3 footnote b 'V=exp(2.392+ln(BMI/22.85)*1.364)'; Table 2 'Impact of BMI on Vc/F' = 1.36, FIX
 
     # ---- PT (s): PT = E0 + K1 * Cc^P1 (Supplementary Table S4 'Structural model')
@@ -190,9 +190,9 @@ Zhao_2022_rivaroxaban <- function() {
     label("PT power-law coefficient K1, multiplying Cc^P1; unit as printed in Table 2 (s/(ng/mL))") # Table 2 K1 = 0.00180, FIX
     lgamma_PT <- fixed(log(1.37))
     label("Shape factor P1, power on the concentration in the PT model (unitless)") # Table 2 P1 = 1.37, FIX
-    e_wt_rbase_PT <- fixed(-0.159)
+    cov_wt_rbase_PT <- fixed(-0.159)
     label("Power exponent of (WT / 62.8) on the PT baseline (unitless)") # Table 2 'Effect of bodyweight on E0' = -0.159, FIX
-    e_tchol_rbase_PT <- fixed(-0.0794)
+    cov_tchol_rbase_PT <- fixed(-0.0794)
     label("Power exponent of (TCHOL / 4.30) on the PT baseline (unitless)") # Table 2 'Effect of TCHO on E0' = -0.0794, FIX
 
     # ---- Anti-factor Xa activity (ng/mL, rivaroxaban-calibrated):
@@ -201,7 +201,7 @@ Zhao_2022_rivaroxaban <- function() {
     label("Anti-factor Xa power-law coefficient K2, fasted, multiplying Cc^P2 (not stated)") # Table 2 K2 = 0.513, FIX
     lgamma_antiFXa <- fixed(log(1.10))
     label("Shape factor P2, power on the concentration in the anti-factor Xa model (unitless)") # Table 2 P2 = 1.10, FIX
-    e_fed_slope_antiFXa <- fixed(0.116)
+    cov_fed_slope_antiFXa <- fixed(0.116)
     label("Fractional increase in K2 when postprandial (fraction)") # Table 2 'Effect of postprandial status on slope' = 0.116, FIX
 
     # ---- IIV. Table 2 reports IIV as %CV; converted with log(1 + CV^2) because
@@ -232,15 +232,15 @@ Zhao_2022_rivaroxaban <- function() {
     # Dose-level-specific relative bioavailability (Table 2): 1 at 10 mg, the
     # tabulated factors at 15 and 20 mg. Postprandial effects are multipliers
     # as the Results text states them (F1 +24.4%, D1 x4.90, ka x0.830).
-    f_dose <- 1 + (e_dose_15mg_fdepot - 1) * (DOSE == 15) +
-      (e_dose_20mg_fdepot - 1) * (DOSE == 20)
+    f_dose <- 1 + (cov_dose_15mg_fdepot - 1) * (DOSE == 15) +
+      (cov_dose_20mg_fdepot - 1) * (DOSE == 20)
 
-    ka <- exp(lka) * e_fed_ka^FED
-    d1 <- exp(ld1 + etald1) * e_fed_d1^FED
+    ka <- exp(lka) * cov_fed_ka^FED
+    d1 <- exp(ld1 + etald1) * cov_fed_d1^FED
     tlag <- exp(ltlag)
-    fdepot <- exp(lfdepot + etalfdepot) * f_dose * (1 + e_fed_fdepot * FED)
-    cl <- exp(lcl + etalcl) * (CRCL / 95)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (BMI / 22.85)^e_bmi_vc
+    fdepot <- exp(lfdepot + etalfdepot) * f_dose * (1 + cov_fed_fdepot * FED)
+    cl <- exp(lcl + etalcl) * (CRCL / 95)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (BMI / 22.85)^cov_bmi_vc
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)
 
@@ -266,13 +266,13 @@ Zhao_2022_rivaroxaban <- function() {
     # concentration slightly below zero.
     cpos <- max(Cc, 0)
     rbase_PT <- exp(lrbase_PT + etalrbase_PT) *
-      (WT / 62.8)^e_wt_rbase_PT * (TCHOL / 4.30)^e_tchol_rbase_PT
+      (WT / 62.8)^cov_wt_rbase_PT * (TCHOL / 4.30)^cov_tchol_rbase_PT
     slope_PT <- exp(lslope_PT + etalslope_PT)
     gamma_PT <- exp(lgamma_PT)
     PT <- rbase_PT + slope_PT * cpos^gamma_PT
 
     slope_antiFXa <- exp(lslope_antiFXa + etalslope_antiFXa) *
-      (1 + e_fed_slope_antiFXa * FED)
+      (1 + cov_fed_slope_antiFXa * FED)
     gamma_antiFXa <- exp(lgamma_antiFXa)
     antiFXa <- slope_antiFXa * cpos^gamma_antiFXa
 

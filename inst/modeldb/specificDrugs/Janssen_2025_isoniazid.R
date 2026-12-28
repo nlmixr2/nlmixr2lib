@@ -89,14 +89,14 @@ Janssen_2025_isoniazid <- function() {
     lfdepot <- fixed(log(1))
     label("Reference bioavailability F (unitless)") # Table 2, F = 1 (Fixed)
 
-    e_ffm_cl <- fixed(0.75)
+    cov_ffm_cl <- fixed(0.75)
     label("Allometric exponent of FFM on CL/F and Q/F (unitless)") # Table 2 footnote b, x = 0.75 for CL and Q
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Allometric exponent of FFM on V/F and Vp/F (unitless)") # Table 2 footnote b, x = 1 for V and Vp
 
-    e_susp_mtt <- -0.35
+    cov_susp_mtt <- -0.35
     label("Fractional change in MTT for suspended tablets (unitless)") # Table 2, Effect of suspension form on MTT = -35% (90% CI -40.3 to -29.3)
-    e_susp_iovmtt <- -0.629
+    cov_susp_iovmtt <- -0.629
     label("Fractional change in the IOV of MTT for suspended tablets (unitless)") # Table 2, Effect of suspension form on MTT variation = -62.9% (90% CI -70.8 to -54.5)
 
     # IIV and IOV variances from Table 2 %CV via omega^2 = log(1 + CV^2)
@@ -138,8 +138,8 @@ Janssen_2025_isoniazid <- function() {
     # Acetylator class selects the typical CL/F (ESM 3 $MIX, MIXNUM 1/2).
     lcl_i <- lcl_nonslow * (1 - NAT2_SLOW) + lcl_slow * NAT2_SLOW
 
-    fcl <- (FFM / 45)^e_ffm_cl
-    fv <- (FFM / 45)^e_ffm_vc
+    fcl <- (FFM / 45)^cov_ffm_cl
+    fv <- (FFM / 45)^cov_ffm_vc
     cl <- exp(lcl_i + etalcl) * fcl
     vc <- exp(lvc) * fv
     q <- exp(lq) * fcl
@@ -150,8 +150,8 @@ Janssen_2025_isoniazid <- function() {
 
     # ESM 3: MTT = TVMTT * (1 + THETA(10)) * EXP(IOV * (1 + THETA(11))) for a
     # suspension; the IOV deviation is scaled, not the variance.
-    mtt <- exp(lmtt + iov_mtt * (1 + e_susp_iovmtt * FORM_SUSPENSION)) *
-      (1 + e_susp_mtt * FORM_SUSPENSION)
+    mtt <- exp(lmtt + iov_mtt * (1 + cov_susp_iovmtt * FORM_SUSPENSION)) *
+      (1 + cov_susp_mtt * FORM_SUSPENSION)
 
     # ESM 3 uses the Savic analytical transit input with NN = 5 into a depot
     # absorbed at KA = KTR = (NN + 1) / MTT. The explicit chain below is the

@@ -47,9 +47,9 @@ Xu_2026_sarilumab_jia_acr50 <- function() {
     # ACR50 response = b0 + b1*ln(Ctrough) + b2*Weight. Covariates are uncentred; ln is the natural log.
     logit_ref <- 1.4833
     label("Logit of the JIA-ACR50 response probability at CTROUGH = 1 mg/L and zero covariates (unitless)") # Supplemental Table S7, JIA-ACR 50 'b0' = 1.4833 (95% CI -0.5267, 3.4934), P = 0.1481
-    e_ctrough_logit <- 0.6791
+    cov_ctrough_logit <- 0.6791
     label("Log-odds of JIA-ACR50 response per unit increase in ln(CTROUGH) (unitless)") # Supplemental Table S7, JIA-ACR 50 'b1: ln(exposure)' = 0.6791 (95% CI 0.1662, 1.1920), P = 0.0095
-    e_wt_logit <- -0.00894
+    cov_wt_logit <- -0.00894
     label("Log-odds of JIA-ACR50 response per kg of baseline body weight (1/kg)") # Supplemental Table S7, JIA-ACR 50 'b2: Weight' = -0.00894 (95% CI -0.06471, 0.04683), P = 0.7534
 
     # Bernoulli likelihood in the source; this placeholder residual only lets
@@ -59,8 +59,8 @@ Xu_2026_sarilumab_jia_acr50 <- function() {
   })
   model({
     logit_jia_acr50 <- logit_ref +
-      e_ctrough_logit * log(CTROUGH) +
-      e_wt_logit * WT
+      cov_ctrough_logit * log(CTROUGH) +
+      cov_wt_logit * WT
     prob_jia_acr50 <- expit(logit_jia_acr50)
     prob_jia_acr50 ~ add(addSd_prob_jia_acr50)
   })

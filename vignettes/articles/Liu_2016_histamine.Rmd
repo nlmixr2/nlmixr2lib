@@ -156,12 +156,12 @@ relative to the pooled Caucasian / multiracial reference).
 
 ```{r covariate-effects}
 age_grid <- c(7, 12.2, 18.9)
-tlag_age <- exp(th[["ltlag"]]) * (age_grid / 12.2)^th[["e_age_tlag"]]
+tlag_age <- exp(th[["ltlag"]]) * (age_grid / 12.2)^th[["cov_age_tlag"]]
 stopifnot(tlag_age[1] < tlag_age[2], tlag_age[2] < tlag_age[3]) # monotone in age
 
 ec50_ref <- exp(th[["lec50"]])
-ec50_black <- ec50_ref * (1 + th[["e_race_black_ec50"]])
-ec50_asian <- ec50_ref * (1 + th[["e_race_asian_ec50"]])
+ec50_black <- ec50_ref * (1 + th[["cov_race_black_ec50"]])
+ec50_asian <- ec50_ref * (1 + th[["cov_race_asian_ec50"]])
 stopifnot(ec50_ref < ec50_black, ec50_black < ec50_asian) # ref < Black < Asian
 
 data.frame(

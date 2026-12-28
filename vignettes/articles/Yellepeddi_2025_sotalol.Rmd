@@ -89,8 +89,8 @@ stream, whose records carry two significant figures).
 | `lq` (Q) | 71.3 L/h | T2 = T3 (S1 `71`) |
 | `lvp` (Vp) | 89.1 L | T2 = T3 (S1 `89`) |
 | `lfdepot` (Foral) | 1.6 | T2 and S1 `$THETA (0, 1.6) ; F1`; T3 and Discussion print 1.5 |
-| `e_crcl_cl` | 0.65 | S1 `$THETA (0, 0.65) ; CRCL on CL`; T2 and T3 print 0.7 |
-| `e_wt_vc` | 1.2 | S1 `$THETA (0, 1.2) ; WT on V` and T3; T2 prints 1.1 |
+| `cov_crcl_cl` | 0.65 | S1 `$THETA (0, 0.65) ; CRCL on CL`; T2 and T3 print 0.7 |
+| `cov_wt_vc` | 1.2 | S1 `$THETA (0, 1.2) ; WT on V` and T3; T2 prints 1.1 |
 | CL covariate form `CL * (CRCL/92.4)^theta` | n/a | T2 row label; S1 `CRCLCOV = (CRCL/92.4)**THETA(8)` |
 | Vc covariate form `Vc * (WT/104)^theta` | n/a | T2 row label; S1 `WTCOVVOL = (WTKG/104)**THETA(7)` |
 | `etalka` | 0.227155 | T2 `IIV - Ka (%) = 50.5`; `log(1 + 0.505^2)`; S1 `$OMEGA 0.23` |
@@ -98,9 +98,9 @@ stream, whose records carry two significant figures).
 | `etalvc` | 0.208120 | T2 `IIV - Vc (%) = 48.1`; `log(1 + 0.481^2)`; S1 `$OMEGA 0.21` |
 | `propSd` | 0.151987 | T2 `RUV (sigma^2) = 0.0231`; `sqrt(0.0231)`; S1 `$SIGMA 0.023`, `Y = F + F*EPS(1)` |
 | Concentration scaling to ng/mL | n/a | S1 `S2 = V2/1000` with doses in mg and volumes in L |
-| `e0_qtc` / `e_sotalol_qtc` | 440 ms / 0.015 ms per ng/mL | Results 3.3 (R^2 = 0.1, p = 0.0011) |
-| `e0_dqtc` / `e_sotalol_dqtc` | 11 ms / 0.019 ms per ng/mL | Results 3.3 (R^2 = 0.29, p = 1.1e-07) |
-| `e0_pctqtc` / `e_sotalol_pctqtc` | 1.7 % / 0.0045 % per ng/mL | Results 3.3 (R^2 = 0.27, p = 1.6e-08) |
+| `e0_qtc` / `cov_sotalol_qtc` | 440 ms / 0.015 ms per ng/mL | Results 3.3 (R^2 = 0.1, p = 0.0011) |
+| `e0_dqtc` / `cov_sotalol_dqtc` | 11 ms / 0.019 ms per ng/mL | Results 3.3 (R^2 = 0.29, p = 1.1e-07) |
+| `e0_pctqtc` / `cov_sotalol_pctqtc` | 1.7 % / 0.0045 % per ng/mL | Results 3.3 (R^2 = 0.27, p = 1.6e-08) |
 
 ## Establishing the IIV scale and the control-stream provenance
 
@@ -580,10 +580,10 @@ tie-breaking role of Datafile S1 rests on the `$OMEGA` / `$SIGMA` argument in th
 "Establishing the IIV scale" section above, which shows S1's records are the
 final estimates rounded to two significant figures rather than starting values.
 Users who prefer the Table 2 presentation can change `lfdepot` to `log(1.5)` and
-`e_wt_vc` to `1.1`; the effect on predicted exposure is a few percent.
+`cov_wt_vc` to `1.1`; the effect on predicted exposure is a few percent.
 
 **Higher-precision values taken from Datafile S1.** For the same reason,
-`lka = log(0.16)` and `e_crcl_cl = 0.65` are taken from the control stream.
+`lka = log(0.16)` and `cov_crcl_cl = 0.65` are taken from the control stream.
 Table 2 prints these as 0.2 and 0.7, which are the one-decimal renderings of the
 same numbers (Table 2's PK parameter column is uniformly one decimal place).
 

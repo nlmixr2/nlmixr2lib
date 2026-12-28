@@ -87,8 +87,8 @@ Periclou_2020_cariprazine_ymrs <- function() {
     emax <- 0.250; label("Maximum cariprazine effect as a fractional reduction from baseline (fraction)") # Table 2 'Emax' = 0.250
     lec50 <- log(62.4); label("Average total cariprazine concentration giving half of Emax (nM)") # Table 2 'EC50 (nM)' = 62.4
 
-    e_young_mania_rating_scale_bl_td <- 0.385; label("Additive change in the Weibull time denominator per YMRS point of baseline above 32 (day)") # Table 2 'AS: DisSev' = 0.385; Eq. 2.4
-    e_race_asian_td <- 2.36; label("Additive shift in the Weibull time denominator for Asian patients (day)") # Table 2 'AS: Asian' = 2.36; Eq. 2.4
+    cov_young_mania_rating_scale_bl_td <- 0.385; label("Additive change in the Weibull time denominator per YMRS point of baseline above 32 (day)") # Table 2 'AS: DisSev' = 0.385; Eq. 2.4
+    cov_race_asian_td <- 2.36; label("Additive shift in the Weibull time denominator for Asian patients (day)") # Table 2 'AS: Asian' = 2.36; Eq. 2.4
 
     # Between-subject variability. Structure of Supplementary Material S1
     # (control stream new-final-01): additive on BL, PLMAX and EMAX,
@@ -108,7 +108,7 @@ Periclou_2020_cariprazine_ymrs <- function() {
 
     bl <- rbase + etarbase
     pmax_i <- pmax + pla * etapmax
-    td <- (exp(ltd) + e_young_mania_rating_scale_bl_td * (YOUNG_MANIA_RATING_SCALE_BL - 32) + e_race_asian_td * RACE_ASIAN) *
+    td <- (exp(ltd) + cov_young_mania_rating_scale_bl_td * (YOUNG_MANIA_RATING_SCALE_BL - 32) + cov_race_asian_td * RACE_ASIAN) *
       exp(pla * etaltd)
     pow_placebo <- exp(lpow_placebo)
     emax_i <- emax + etaemax

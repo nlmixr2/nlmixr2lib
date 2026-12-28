@@ -56,7 +56,7 @@ He_2021_psoriasis_pasi90_mbma <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "TRIAL-ARM-LEVEL, not subject-level. Enters as the power ratio (WT/90)^e_wt_asym_pbo on the placebo asymptote A (He 2021 Equation 9 and Supplementary Table S2 row 'Body weight effect on A'). 90 kg is the 'average body weight' named in the Figure 4 caption and the value at which every Table 5 prediction is made ('assuming a typical body weight with 90 kg'). The dataset median is 89.6 kg (Table 1). The source set arms with unreported weight to the dataset median.",
+      notes = "TRIAL-ARM-LEVEL, not subject-level. Enters as the power ratio (WT/90)^cov_wt_asym_pbo on the placebo asymptote A (He 2021 Equation 9 and Supplementary Table S2 row 'Body weight effect on A'). 90 kg is the 'average body weight' named in the Figure 4 caption and the value at which every Table 5 prediction is made ('assuming a typical body weight with 90 kg'). The dataset median is 89.6 kg (Table 1). The source set arms with unreported weight to the dataset median.",
       source_name = "body weight (He 2021 Equation 9; Supplementary Table S2)"
     ),
     N_ARM = list(
@@ -245,7 +245,7 @@ He_2021_psoriasis_pasi90_mbma <- function() {
     # Supplementary Table S2, 'Rate of onset of placebo effect (kpbo)' = 0.259
     # (RSE 7.4%).
 
-    e_wt_asym_pbo <- -0.214
+    cov_wt_asym_pbo <- -0.214
     label("Power exponent on (WT/90) for the placebo asymptote A (unitless)")
     # Supplementary Table S2, 'Body weight effect on A' = -0.214 (RSE 33.6%).
 
@@ -394,7 +394,7 @@ He_2021_psoriasis_pasi90_mbma <- function() {
 
   model({
     # Equation 9: power model on the placebo asymptote, centred at 90 kg.
-    wtAsym <- (WT / 90)^e_wt_asym_pbo
+    wtAsym <- (WT / 90)^cov_wt_asym_pbo
 
     # Equation 4: placebo component; the between-study effect scales the
     # onset rate inside the exponent.

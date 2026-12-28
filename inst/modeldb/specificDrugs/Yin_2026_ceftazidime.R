@@ -185,8 +185,8 @@ Yin_2026_ceftazidime <- function() {
     # distribution (V) were scaled allometrically based on WT, with exponents
     # of 0.75 for CL and 1 for V". Neither exponent appears in Table 2, i.e.
     # neither carries an RSE or a bootstrap interval -- both were held fixed.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL (unitless)")  # Methods 'PopPK modeling', equation 1: (WT / 70 kg)^0.75
-    e_wt_vc <- fixed(1.00); label("Allometric exponent on V (unitless)")   # Methods 'PopPK modeling', equation 2: (WT / 70 kg)^1
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL (unitless)")  # Methods 'PopPK modeling', equation 1: (WT / 70 kg)^0.75
+    cov_wt_vc <- fixed(1.00); label("Allometric exponent on V (unitless)")   # Methods 'PopPK modeling', equation 2: (WT / 70 kg)^1
 
     # ===== Renal maturation on CL (fixed to Rhodin 2009 literature values) =
     # Yin 2026 equation 1 carries the Hill sigmoid
@@ -246,8 +246,8 @@ Yin_2026_ceftazidime <- function() {
     # Yin 2026 equation 1: CL  = TVCL * (WT / 70 kg)^0.75 * fmat * exp(etaCL)
     # Yin 2026 equation 2: V   = TVV  * (WT / 70 kg)^1            * exp(etaV)
     # PMA acts on CL only; V carries size scaling alone.
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * fmat
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * fmat
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
 
     # ----- 3. Micro-constants -------------------------------------------
     kel <- cl / vc

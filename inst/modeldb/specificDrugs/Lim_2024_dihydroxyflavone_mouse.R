@@ -116,7 +116,7 @@ Lim_2024_dihydroxyflavone_mouse <- function() {
     lvp <- log(5802)
     label("Peripheral volume of distribution V2 (mL/kg)") # Table 1 'V2 (mL/kg)' = 5,802 (RSE 34.5%)
 
-    e_hie_post_cl <- -0.236
+    cov_hie_post_cl <- -0.236
     label("Log-scale effect of HI injury on CL, theta2 (unitless)") # Table 1 'theta2' = -0.236 (RSE 18.8%); footnote b: HI CL = 270.1 * exp(-0.236) = 213.3
 
     # Brain PK (Table 1, 'Brain PK'; sequential fit driven by plasma C1)
@@ -146,7 +146,7 @@ Lim_2024_dihydroxyflavone_mouse <- function() {
 
   model({
     # Individual parameters (Section 2.4; Table 1 footnote b)
-    cl <- exp(lcl + e_hie_post_cl * HIE_POST + etalcl)
+    cl <- exp(lcl + cov_hie_post_cl * HIE_POST + etalcl)
     vc <- exp(lvc)
     q <- exp(lq)
     vp <- exp(lvp)

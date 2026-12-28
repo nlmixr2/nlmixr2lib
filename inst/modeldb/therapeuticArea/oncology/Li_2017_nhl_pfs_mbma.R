@@ -413,28 +413,28 @@ Li_2017_nhl_pfs_mbma <- function() {
     # and were removed in backward elimination.
     # ------------------------------------------------------------------
 
-    e_norituximab_llambda <- -1.13
+    cov_norituximab_llambda <- -1.13
     label("Effect on log-lambda of the cohort NOT receiving rituximab; log scale (unitless)") # Table S1 Final Model, row 'No rituximab on lambda' = -1.13 (RSE 9.4%, 95% CI -1.34, -0.92). Applies to (1 - CONMED_RITUX): exp(1.13) = 3.10-fold longer median PFS with rituximab, the 'Rituximab' point in Figure 3A.
 
-    e_chop_llambda <- 0.819
+    cov_chop_llambda <- 0.819
     label("Effect on log-lambda of a CHOP or CHOP-like regimen; log scale (unitless)") # Table S1 Final Model, row 'CHOP/CHOP-like on lambda' = 0.819 (RSE 26.7%, 95% CI 0.39, 1.25); exp(0.819) = 2.27-fold, the 'CHOP/CHOP-like' point in Figure 3A.
 
-    e_nonchemoother_llambda <- 0.813
+    cov_nonchemoother_llambda <- 0.813
     label("Effect on log-lambda of any other non-chemotherapy drug in the regimen; log scale (unitless)") # Table S1 Final Model, row 'Other drugs on lambda' = 0.813 (RSE 8%, 95% CI 0.69, 0.94); exp(0.813) = 2.25-fold, the 'Other drugs' point in Figure 3A.
 
-    e_bendamustine_llambda <- 1.39
+    cov_bendamustine_llambda <- 1.39
     label("Effect on log-lambda of bendamustine in the regimen; log scale (unitless)") # Table S1 Final Model, row 'Bendamustine on lambda' = 1.39 (RSE 15.7%, 95% CI 0.96, 1.82); exp(1.39) = 4.01-fold, the largest treatment effect and the 'Bendamustine' point in Figure 3A.
 
-    e_fl_llambda <- 0.46
+    cov_fl_llambda <- 0.46
     label("Effect on log-lambda per unit fraction of follicular-lymphoma patients in the cohort; log scale (unitless)") # Table S1 Final Model, row 'Follicular lymphoma on lambda' = 0.46 (RSE 25%, 95% CI 0.23, 0.68); exp(0.46) = 1.58, the 60% longer median PFS versus MCL quoted in the Abstract and plotted in Figure 3B.
 
-    e_dlbcl_llambda <- -1.41
+    cov_dlbcl_llambda <- -1.41
     label("Effect on log-lambda per unit fraction of DLBCL patients in the cohort; log scale (unitless)") # Table S1 Final Model, row 'DLBCL on lambda' = -1.41 (RSE 8.5%, 95% CI -1.64, -1.18); exp(-1.41) = 0.244, the '25% of MCL' median PFS quoted in the Abstract and plotted in Figure 3B.
 
-    e_othernhl_llambda <- -0.17
+    cov_othernhl_llambda <- -0.17
     label("Effect on log-lambda per unit fraction of other-NHL patients in the cohort; log scale (unitless)") # Table S1 Final Model, row 'Other lymphomas on lambda' = -0.17 (RSE 113%, 95% CI -0.54, 0.21 -- brackets zero); exp(-0.17) = 0.84, reported as 'similar to the MCL patient population' (Figure 3B).
 
-    e_experienced_llambda <- -1.85
+    cov_experienced_llambda <- -1.85
     label("Effect on log-lambda per unit fraction of treatment-experienced patients in the cohort; log scale (unitless)") # Table S1 Final Model, row '% experienced patients on lambda' = -1.85 (RSE 12.8%, 95% CI -2.32, -1.39). Applies to (100 - LINE_1L_PCT)/100; exp(-1.85) = 0.157, the 'All experienced patients' point in Figure 3C.
 
     # ==================================================================
@@ -529,14 +529,14 @@ Li_2017_nhl_pfs_mbma <- function() {
     fracExperienced <- (100 - LINE_1L_PCT) / 100
 
     covLambda <-
-      e_norituximab_llambda * noRituximab +
-      e_chop_llambda * CONMED_CHOP +
-      e_bendamustine_llambda * CONMED_BENDAMUSTINE +
-      e_nonchemoother_llambda * CONMED_NONCHEMO_OTHER +
-      e_fl_llambda * (TUMTP_FL_PCT / 100) +
-      e_dlbcl_llambda * (TUMTP_DLBCL_PCT / 100) +
-      e_othernhl_llambda * (TUMTP_OTHER_NHL_PCT / 100) +
-      e_experienced_llambda * fracExperienced
+      cov_norituximab_llambda * noRituximab +
+      cov_chop_llambda * CONMED_CHOP +
+      cov_bendamustine_llambda * CONMED_BENDAMUSTINE +
+      cov_nonchemoother_llambda * CONMED_NONCHEMO_OTHER +
+      cov_fl_llambda * (TUMTP_FL_PCT / 100) +
+      cov_dlbcl_llambda * (TUMTP_DLBCL_PCT / 100) +
+      cov_othernhl_llambda * (TUMTP_OTHER_NHL_PCT / 100) +
+      cov_experienced_llambda * fracExperienced
 
     lambda <- exp(llambda + covLambda + eta_study_llambda)
 

@@ -72,8 +72,8 @@ Jullien_2014_mefloquine <- function() {
     lq <- log(1.43); label("Apparent intercompartmental clearance Q/F (L/h)") # Table 2 final model Q/F = 1.43 L/h (SD 0.152)
     lvp <- log(344); label("Apparent peripheral volume Vp/F at the median body weight (L)") # Table 2 final model Vp/F = 344 L (SD 40.6)
 
-    e_wt_vc <- 0.87; label("Power exponent of body weight on Vc/F (unitless)") # Table 2 final model theta BW,Vc = 0.87 (SD 0.288)
-    e_wt_vp <- 2.41; label("Power exponent of body weight on Vp/F (unitless)") # Table 2 final model theta BW,Vp = 2.41 (SD 1.08)
+    cov_wt_vc <- 0.87; label("Power exponent of body weight on Vc/F (unitless)") # Table 2 final model theta BW,Vc = 0.87 (SD 0.288)
+    cov_wt_vp <- 2.41; label("Power exponent of body weight on Vp/F (unitless)") # Table 2 final model theta BW,Vp = 2.41 (SD 1.08)
 
     etalka ~ 0.562 # Table 2 final model omega2 ka = 0.562 (SD 0.232)
     etalcl ~ 0.0894 # Table 2 final model omega2 CL/F = 0.0894 (SD 0.0218)
@@ -88,9 +88,9 @@ Jullien_2014_mefloquine <- function() {
     # centred on the cohort median body weight of 53 kg.
     ka <- exp(lka + etalka)
     cl <- exp(lcl + etalcl)
-    vc <- exp(lvc + etalvc) * (WT / 53)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 53)^cov_wt_vc
     q <- exp(lq)
-    vp <- exp(lvp + etalvp) * (WT / 53)^e_wt_vp
+    vp <- exp(lvp + etalvp) * (WT / 53)^cov_wt_vp
 
     kel <- cl / vc
     k12 <- q / vc

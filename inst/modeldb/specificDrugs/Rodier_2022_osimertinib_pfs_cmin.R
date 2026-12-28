@@ -89,15 +89,15 @@ Rodier_2022_osimertinib_pfs_cmin <- function() {
     # log of the printed HR and carries its two-decimal rounding.
     #
     # NO BASELINE HAZARD IS ENCODED; see the description.
-    e_ctrough_haz <- log(2.60); label("Log hazard ratio for progression or death per natural-log unit of the mean steady-state osimertinib trough; HR 2.60 (unitless)") # Table 6, multivariate, risk of progression: 'Log Cmin,ss' HR 2.60 (1.08-6.24), p = 0.033; Results 3.5
-    e_smoke_ever_haz <- log(2.35); label("Log hazard ratio for progression or death in ex- or current smokers versus non-smokers; HR 2.35 (unitless)") # Table 6, multivariate, risk of progression: 'Smoking status (ex-smoker and current smoker vs. non-smoker)' HR 2.35 (1.13-4.88), p = 0.022; Results 3.5
+    cov_ctrough_haz <- log(2.60); label("Log hazard ratio for progression or death per natural-log unit of the mean steady-state osimertinib trough; HR 2.60 (unitless)") # Table 6, multivariate, risk of progression: 'Log Cmin,ss' HR 2.60 (1.08-6.24), p = 0.033; Results 3.5
+    cov_smoke_ever_haz <- log(2.35); label("Log hazard ratio for progression or death in ex- or current smokers versus non-smokers; HR 2.35 (unitless)") # Table 6, multivariate, risk of progression: 'Smoking status (ex-smoker and current smoker vs. non-smoker)' HR 2.35 (1.13-4.88), p = 0.022; Results 3.5
   })
 
   model({
     # Linear predictor against a non-smoking reference patient with a
     # trough of 200.5 ng/mL; h(t) = h0(t) * hr for an unspecified h0(t).
-    lhr <- e_ctrough_haz * log(CTROUGH / 200.5) +
-      e_smoke_ever_haz * (1 - SMOKE_NEVER)
+    lhr <- cov_ctrough_haz * log(CTROUGH / 200.5) +
+      cov_smoke_ever_haz * (1 - SMOKE_NEVER)
 
     hr <- exp(lhr)
   })

@@ -213,17 +213,17 @@ TerHeine_2018_everolimus <- function() {
     # exponents; canonical 0.75 on flows and 1.0 on volumes is the
     # convention used in the well-stirred liver / FFM scaling literature
     # the paper references).
-    e_ffm_flow <- fixed(0.75)
+    cov_ffm_flow <- fixed(0.75)
     label("Allometric exponent on Q, QH (unitless)")
-    e_ffm_volume <- fixed(1.0)
+    cov_ffm_volume <- fixed(1.0)
     label("Allometric exponent on VC, VP (unitless)")
 
     # Prednisolone covariate effect on CLint (Methods 'Covariate
     # analysis'; Table 2 Final 'Increase in CLint due high dose
     # prednisolone'). Applied multiplicatively as
-    # (1 + e_pred_dose_high_cl_int * pred_high) where pred_high = 1
+    # (1 + cov_pred_dose_high_cl_int * pred_high) where pred_high = 1
     # when PRED_DOSE >= 20 mg/day, else 0.
-    e_pred_dose_high_cl_int <- 0.31
+    cov_pred_dose_high_cl_int <- 0.31
     label("Fractional increase in CLint for PRED_DOSE >= 20 mg/day (unitless)")
     # Table 2 Final: +31% (95% CI 9.10 - 55.8)
 
@@ -268,11 +268,11 @@ TerHeine_2018_everolimus <- function() {
     pred_high <- (PRED_DOSE >= 20)
     mat <- exp(lmat + etalmat)
     cl_int <- exp(lcl_int + etalcl_int) *
-              (1 + e_pred_dose_high_cl_int * pred_high)
-    vc <- exp(lvc + etalvc) * (FFM / 57.2)^e_ffm_volume
-    vp <- exp(lvp) * (FFM / 57.2)^e_ffm_volume
-    q  <- exp(lq) * (FFM / 57.2)^e_ffm_flow
-    q_liver <- exp(lq_liver) * (FFM / 57.2)^e_ffm_flow
+              (1 + cov_pred_dose_high_cl_int * pred_high)
+    vc <- exp(lvc + etalvc) * (FFM / 57.2)^cov_ffm_volume
+    vp <- exp(lvp) * (FFM / 57.2)^cov_ffm_volume
+    q  <- exp(lq) * (FFM / 57.2)^cov_ffm_flow
+    q_liver <- exp(lq_liver) * (FFM / 57.2)^cov_ffm_flow
     fu <- exp(lfu)
 
     # Transit-compartment rate constant (Methods Equation 2). The

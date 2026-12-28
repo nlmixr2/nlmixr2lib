@@ -78,9 +78,9 @@ Gupta_1999_oxybutynin_drymouth_study1 <- function() {
     label("Increment from logit P(score <= 1) to logit P(score <= 2); mu21 (unitless)") # Table III 'mu21 (intercept, m = 2)' = 3.29 (SE 0.27); Appendix B model 15 mu2 = 3.3
     logitstep2 <- 2.16
     label("Increment from logit P(score <= 2) to logit P(score <= 3), XL and IR arms; mu32 (unitless)") # Table III 'mu32 (intercept, m = 3)' = 2.16 (SE 0.32), 'XL and IR'
-    e_placebo_logitstep2 <- 10.74
+    cov_placebo_logitstep2 <- 10.74
     label("Additive shift of the third threshold increment in the placebo arm; mu31 - mu32 (unitless)") # Table III 'mu31 (intercept, m = 3)' = 12.90 (SE 1.04), 'Placebo'; 12.90 - 2.16 = 10.74
-    e_dose_dry_mouth <- -0.30
+    cov_dose_dry_mouth <- -0.30
     label("Linear effect of the daily oxybutynin dose on the cumulative logits, XL and IR; nu1 (1/(mg/day))") # Table III 'nu1 (dose effect)' = -0.30 (SE 0.023), 'All'
 
     etalogite0 ~ 4.57 # Table III 'eta (intersubject variability)' = 4.57 (SE 1.06); Appendix B model 15 '4.57 (1.06)'
@@ -88,8 +88,8 @@ Gupta_1999_oxybutynin_drymouth_study1 <- function() {
 
   model({
     # Eq. 7-10 with fp dropped (kappa not significant, model 10 vs 11).
-    lp <- logite0 + e_dose_dry_mouth * DOSE + etalogite0
-    step2 <- logitstep2 + e_placebo_logitstep2 * PLACEBO
+    lp <- logite0 + cov_dose_dry_mouth * DOSE + etalogite0
+    step2 <- logitstep2 + cov_placebo_logitstep2 * PLACEBO
 
     pcum1 <- expit(lp)
     pcum2 <- expit(lp + logitstep1)

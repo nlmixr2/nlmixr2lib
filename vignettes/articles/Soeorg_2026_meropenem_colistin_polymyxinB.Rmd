@@ -75,8 +75,8 @@ method.
 | Logistic growth with killing | `d/dt(cfu) <- (kgrow * (1 - cfu / 10^bmax) - kkill) * cfu` | Eq 1 |
 | Initial count | `cfu(0) <- 10^INOC_LOG10CFU` | Eq 2 |
 | Two-state attenuation, on only while drug is present | `aron_*`, `aroff_*` | Eq 3-6 |
-| Meropenem Emax inoculum effect | `emax_mero * (INOC/6)^e_inoc_emax_mero` | Eq 7 |
-| Colistin/polymyxin B Emax at 8 log10 inoculum | `emax_col * e_inoc8_emax_col^I(INOC = 8)` | Eq 8 |
+| Meropenem Emax inoculum effect | `emax_mero * (INOC/6)^cov_inoc_emax_mero` | Eq 7 |
+| Colistin/polymyxin B Emax at 8 log10 inoculum | `emax_col * cov_inoc8_emax_col^I(INOC = 8)` | Eq 8 |
 | Meropenem kill | Emax x thetaBL x (1 + Int_Emax) x (1 - R_on) x C / (EC50 x MIC x (1 - Int_EC50) + C) | Eq 9 |
 | Colistin/polymyxin B kill | Emax x (1 - R_on) x C / (EC50 x MIC + C) | Eq 10 |
 | GPDI terms | Delta x C_COLPMB / (EC50_INTER x MIC_COLPMB + C_COLPMB) | Eq 11 |
@@ -86,13 +86,13 @@ method.
 | `etalog10_cfumax` | 0.11^2 | Table 1, Bmax IIV SD 0.11 |
 | `emax_mero` | 3.47 1/h | Table 1 EmaxMERO |
 | `kon_mero` | 0.033 1/h | Table 1 Katten,MERO |
-| `e_inoc_emax_mero` | -0.63 | Table 1 gammaMERO |
-| `e_carbapenemase_emax_mero` | 0.83 | Table 1 thetaBL |
+| `cov_inoc_emax_mero` | -0.63 | Table 1 gammaMERO |
+| `cov_carbapenemase_emax_mero` | 0.83 | Table 1 thetaBL |
 | `lec50_mero` | log(1), fixed | Table 1 EC50MERO "Fixed to MIC" |
 | `etalec50_mero` | 1.13^2 | Table 1, EC50MERO IIV SD 1.13 |
 | `emax_col` | 3.62 1/h | Table 1 EmaxCOLPMB |
 | `kon_col` | 0.075 1/h | Table 1 Katten,COLPMB |
-| `e_inoc8_emax_col` | 0.005 | Table 1 gammaCOLPMB |
+| `cov_inoc8_emax_col` | 0.005 | Table 1 gammaCOLPMB |
 | `lec50_col` | log(0.33) | Table 1 EC50COLPMB (x MIC; linear in the MIC, Table S2 model P6) |
 | `etalec50_col` | 1.35^2 | Table 1, EC50COLPMB IIV SD 1.35 |
 | `int_emax_col_mero` | 0.29 | Table 1 Delta_Emax |
@@ -111,12 +111,12 @@ paper <- tribble(
   "log10_cfumax",                  8.41,  th[["log10_cfumax"]],
   "emax_mero",                  3.47,  th[["emax_mero"]],
   "kon_mero",                   0.033, th[["kon_mero"]],
-  "e_inoc_emax_mero",          -0.63,  th[["e_inoc_emax_mero"]],
-  "e_carbapenemase_emax_mero",  0.83,  th[["e_carbapenemase_emax_mero"]],
+  "cov_inoc_emax_mero",          -0.63,  th[["cov_inoc_emax_mero"]],
+  "cov_carbapenemase_emax_mero",  0.83,  th[["cov_carbapenemase_emax_mero"]],
   "EC50_MERO (x MIC)",          1,     exp(th[["lec50_mero"]]),
   "emax_col",                   3.62,  th[["emax_col"]],
   "kon_col",                    0.075, th[["kon_col"]],
-  "e_inoc8_emax_col",           0.005, th[["e_inoc8_emax_col"]],
+  "cov_inoc8_emax_col",           0.005, th[["cov_inoc8_emax_col"]],
   "EC50_COLPMB (x MIC)",        0.33,  exp(th[["lec50_col"]]),
   "int_emax_col_mero",          0.29,  th[["int_emax_col_mero"]],
   "int_ec50_col_mero",          1,     th[["int_ec50_col_mero"]],

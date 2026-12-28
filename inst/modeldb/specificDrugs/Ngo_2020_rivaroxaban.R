@@ -73,10 +73,10 @@ Ngo_2020_rivaroxaban <- function() {
     # with FCLgroup = 0 / 2.11 / 10.3 and FD2group = 0 / 0.339 / 0.434 for
     # GR1 / GR2 / GR3.
     # ====================================================================
-    e_conmed_cbz_cl <- 2.11;         label("Fractional increase in CL/F with carbamazepine pretreatment (unitless)")            # Ngo 2020 Table 4 FCLCBZ = 2.11 (RSE 69.7 %)
-    e_conmed_pht_cl <- 10.3;         label("Fractional increase in CL/F with phenytoin pretreatment (unitless)")                # Ngo 2020 Table 4 FCLPHT = 10.30 (RSE 71.8 %)
-    e_conmed_cbz_d2 <- 0.339;        label("Fractional increase in the zero-order duration D2 with carbamazepine pretreatment (unitless)")  # Ngo 2020 Table 4 FD2CBZ = 0.339 (RSE 17.2 %)
-    e_conmed_pht_d2 <- fixed(0.434); label("Fractional increase in the zero-order duration D2 with phenytoin pretreatment (unitless)")     # Ngo 2020 Table 4 FD2PHT = 0.434 (FIXED)
+    cov_conmed_cbz_cl <- 2.11;         label("Fractional increase in CL/F with carbamazepine pretreatment (unitless)")            # Ngo 2020 Table 4 FCLCBZ = 2.11 (RSE 69.7 %)
+    cov_conmed_pht_cl <- 10.3;         label("Fractional increase in CL/F with phenytoin pretreatment (unitless)")                # Ngo 2020 Table 4 FCLPHT = 10.30 (RSE 71.8 %)
+    cov_conmed_cbz_d2 <- 0.339;        label("Fractional increase in the zero-order duration D2 with carbamazepine pretreatment (unitless)")  # Ngo 2020 Table 4 FD2CBZ = 0.339 (RSE 17.2 %)
+    cov_conmed_pht_d2 <- fixed(0.434); label("Fractional increase in the zero-order duration D2 with phenytoin pretreatment (unitless)")     # Ngo 2020 Table 4 FD2PHT = 0.434 (FIXED)
 
     # ====================================================================
     # Inter-individual variability -- Ngo 2020 Table 4 prints IIV as '%',
@@ -97,13 +97,13 @@ Ngo_2020_rivaroxaban <- function() {
     # inducer terms are fractional changes on the natural scale (Ngo 2020
     # Equations 2-4); CONMED_CBZ and CONMED_PHT are mutually exclusive.
     cl <- exp(lcl + etalcl) * WT *
-      (1 + e_conmed_cbz_cl * CONMED_CBZ + e_conmed_pht_cl * CONMED_PHT)
+      (1 + cov_conmed_cbz_cl * CONMED_CBZ + cov_conmed_pht_cl * CONMED_PHT)
     vc <- exp(lvc + etalvc) * WT
     q <- exp(lq) * WT
     vp <- exp(lvp) * WT
     ka <- exp(lka)
     d2 <- exp(ld2) *
-      (1 + e_conmed_cbz_d2 * CONMED_CBZ + e_conmed_pht_d2 * CONMED_PHT)
+      (1 + cov_conmed_cbz_d2 * CONMED_CBZ + cov_conmed_pht_d2 * CONMED_PHT)
     tlag <- exp(ltlag)
     fdepot <- exp(lfdepot)
 

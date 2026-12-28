@@ -115,11 +115,11 @@ Gotta_2014_imatinib <- function() {
     ld1 <- log(3.1); label("Zero-order absorption duration D1 (h)")  # Yang 2025 Table 1: D1 = 3.1
 
     # ----- Covariate effects on CL/F -----
-    e_sexf_cl <- -0.152; label("Fractional change in CL/F for female sex (unitless)")  # Yang 2025 Table 1: (1 + (-0.152 if Female))
+    cov_sexf_cl <- -0.152; label("Fractional change in CL/F for female sex (unitless)")  # Yang 2025 Table 1: (1 + (-0.152 if Female))
 
     # Hinged linear age effect: two slopes about a knot at 40 years.
-    e_age_lt40_cl <- 0.00475; label("Slope of (AGE - 40) on CL/F below age 40 (1/year)")  # Yang 2025 Table 1 footnote e: When Age < 40 the theta_Age = 0.00475
-    e_age_ge40_cl <- -0.00566; label("Slope of (AGE - 40) on CL/F at or above age 40 (1/year)")  # Yang 2025 Table 1 footnote e: else theta_Age = -0.00566 when Age > 40
+    cov_age_lt40_cl <- 0.00475; label("Slope of (AGE - 40) on CL/F below age 40 (1/year)")  # Yang 2025 Table 1 footnote e: When Age < 40 the theta_Age = 0.00475
+    cov_age_ge40_cl <- -0.00566; label("Slope of (AGE - 40) on CL/F at or above age 40 (1/year)")  # Yang 2025 Table 1 footnote e: else theta_Age = -0.00566 when Age > 40
 
     # ----- Inter-individual variability -----
     # Yang 2025 Table 1 reports 'CV%(CL): 37.6%', 'CV%(Vc): 50.4%' and,
@@ -156,11 +156,11 @@ Gotta_2014_imatinib <- function() {
     # complement selects the at-or-above-40 slope. The two branches agree
     # at exactly age 40 because the (AGE - 40) multiplier is zero there.
     age_lt40 <- (AGE < 40)
-    theta_age <- e_age_lt40_cl * age_lt40 + e_age_ge40_cl * (1 - age_lt40)
+    theta_age <- cov_age_lt40_cl * age_lt40 + cov_age_ge40_cl * (1 - age_lt40)
     age_factor <- 1 + (AGE - 40) * theta_age
 
     # Sex effect: SEXF = 1 for women reduces CL/F by 15.2%.
-    sex_factor <- 1 + e_sexf_cl * SEXF
+    sex_factor <- 1 + cov_sexf_cl * SEXF
 
     # ----- 2. Individual parameters -----
     cl <- exp(lcl + etalcl) * sex_factor * age_factor

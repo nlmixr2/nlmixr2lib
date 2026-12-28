@@ -86,7 +86,7 @@ collects them in one place for review.
 | Allometric exponents: 0.75 on CL, 1.0 on Vc (both species), FIXED | 0.75 / 1.0 | Results p.444 ("body weight was used as a fixed allometric function on all elimination clearance (power of 0.75) and apparent volume of distribution (power of 1) parameters") |
 | Reference body weight | 10.9 kg | Table 2 footnote a |
 | Reference hemoglobin | 7.1 g/dL | Table 2 footnote a |
-| `e_hgb_cl_dihydroart` -> -10.2% on DHA CL per g/dL increase in HGB | -0.102 | Table 2 ("Negative effect of hemoglobin on CL/F DHA (%) 10.2", %RSE 14.9); Results p.445 ("DHA clearance increased 10.2% per unit (g/dl) of decrease of hemoglobin") |
+| `cov_hgb_cl_dihydroart` -> -10.2% on DHA CL per g/dL increase in HGB | -0.102 | Table 2 ("Negative effect of hemoglobin on CL/F DHA (%) 10.2", %RSE 14.9); Results p.445 ("DHA clearance increased 10.2% per unit (g/dl) of decrease of hemoglobin") |
 | IIV `var(etalcl)` | 0.415 | Table 2 (eta CL/F ARS, %RSE 45.3) |
 | IIV `var(etalvc)` | 0.680 | Table 2 (eta V/F ARS, %RSE 54.6) |
 | Correlation `corr(etalcl, etalvc)` | 0.497 | Table 2 (eta CL/F ARS ~ eta V/F ARS, %RSE 52.3; footnote: "correlation of random effects on CL/F and V/F") |

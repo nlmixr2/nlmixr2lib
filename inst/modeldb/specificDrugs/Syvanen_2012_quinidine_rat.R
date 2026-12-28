@@ -182,17 +182,17 @@ Syvanen_2012_quinidine_rat <- function() {
     # (Table IV equations):
     #     theta_individual = theta_pop * theta_covar^COVARIATE * exp(eta)
     # In nlmixr2's additive log-scale form this becomes:
-    #     param = exp(l<param> + e_<cov>_<param> * COVARIATE)
-    # with e_<cov>_<param> = log(theta_covar). RSE quoted in the
+    #     param = exp(l<param> + cov_<cov>_<param> * COVARIATE)
+    # with cov_<cov>_<param> = log(theta_covar). RSE quoted in the
     # source-trace comments is the paper-reported relative SE of
-    # theta_covar (not of e_<cov>_<param>).
-    e_dis_postse_kainate_cl      <- log(0.537);  label("Effect of DIS_POSTSE_KAINATE on log-CL; kainate decreases CL 1.86-fold (unitless)")       # Table II: theta_kainate(CL)        = 0.537 (RSE 8.5%)
-    e_dis_postse_kainate_vp      <- log(0.678);  label("Effect of DIS_POSTSE_KAINATE on log-V2; kainate decreases V2 1.47-fold (unitless)")       # Table II: theta_kainate(V2)        = 0.678 (RSE 7.0%)
-    e_dis_postse_kainate_v_brain_ecf     <- log(0.592);  label("Effect of DIS_POSTSE_KAINATE on log-V_Br; kainate decreases V_Br 1.69-fold (unitless)")   # Table II: theta_kainate(V_Br)      = 0.592 (RSE 13%)
-    e_conmed_tariquidar_cl   <- log(0.835);  label("Effect of CONMED_TARIQUIDAR on log-CL; TQD decreases CL 1.20-fold (unitless)")        # Table II: theta_tariquidar(CL)      = 0.835 (RSE 6.8%)
-    e_conmed_tariquidar_cl_bbb_efflux <- log(0.366);  label("Effect of CONMED_TARIQUIDAR on log-Q_out; TQD decreases Q_out 2.73-fold (unitless)")  # Table II: theta_tariquidar(Q_out)   = 0.366 (RSE 14%)
-    e_conmed_tariquidar_qin  <- log(2.65);   label("Effect of CONMED_TARIQUIDAR on log-Q_in; TQD increases Q_in 2.65-fold (unitless)")    # Table II: theta_tariquidar(Q_in)    = 2.65  (RSE 17%)
-    e_conmed_tariquidar_f2   <- log(5.66);   label("Effect of CONMED_TARIQUIDAR on log-f2; TQD increases f2 5.66-fold (unitless)")        # Table II: theta_tariquidar(f2)      = 5.66  (RSE 33%)
+    # theta_covar (not of cov_<cov>_<param>).
+    cov_dis_postse_kainate_cl      <- log(0.537);  label("Effect of DIS_POSTSE_KAINATE on log-CL; kainate decreases CL 1.86-fold (unitless)")       # Table II: theta_kainate(CL)        = 0.537 (RSE 8.5%)
+    cov_dis_postse_kainate_vp      <- log(0.678);  label("Effect of DIS_POSTSE_KAINATE on log-V2; kainate decreases V2 1.47-fold (unitless)")       # Table II: theta_kainate(V2)        = 0.678 (RSE 7.0%)
+    cov_dis_postse_kainate_v_brain_ecf     <- log(0.592);  label("Effect of DIS_POSTSE_KAINATE on log-V_Br; kainate decreases V_Br 1.69-fold (unitless)")   # Table II: theta_kainate(V_Br)      = 0.592 (RSE 13%)
+    cov_conmed_tariquidar_cl   <- log(0.835);  label("Effect of CONMED_TARIQUIDAR on log-CL; TQD decreases CL 1.20-fold (unitless)")        # Table II: theta_tariquidar(CL)      = 0.835 (RSE 6.8%)
+    cov_conmed_tariquidar_cl_bbb_efflux <- log(0.366);  label("Effect of CONMED_TARIQUIDAR on log-Q_out; TQD decreases Q_out 2.73-fold (unitless)")  # Table II: theta_tariquidar(Q_out)   = 0.366 (RSE 14%)
+    cov_conmed_tariquidar_qin  <- log(2.65);   label("Effect of CONMED_TARIQUIDAR on log-Q_in; TQD increases Q_in 2.65-fold (unitless)")    # Table II: theta_tariquidar(Q_in)    = 2.65  (RSE 17%)
+    cov_conmed_tariquidar_f2   <- log(5.66);   label("Effect of CONMED_TARIQUIDAR on log-f2; TQD increases f2 5.66-fold (unitless)")        # Table II: theta_tariquidar(f2)      = 5.66  (RSE 33%)
 
     # --------------------------------------------------------------
     # Inter-animal variability. Syvanen 2012 Methods 'Data Analysis'
@@ -230,20 +230,20 @@ Syvanen_2012_quinidine_rat <- function() {
     # exponential transform expands the paper's multiplicative form
     # (Table IV equations) into the additive log-scale form used
     # by nlmixr2.
-    cl   <- exp(lcl   + e_dis_postse_kainate_cl      * DIS_POSTSE_KAINATE   + e_conmed_tariquidar_cl   * CONMED_TARIQUIDAR + etalcl)
+    cl   <- exp(lcl   + cov_dis_postse_kainate_cl      * DIS_POSTSE_KAINATE   + cov_conmed_tariquidar_cl   * CONMED_TARIQUIDAR + etalcl)
     vc   <- exp(lvc   + etalvc)
     q    <- exp(lq)
-    vp   <- exp(lvp   + e_dis_postse_kainate_vp      * DIS_POSTSE_KAINATE   + etalvp)
-    v_brain_ecf  <- exp(lv_brain_ecf  + e_dis_postse_kainate_v_brain_ecf     * DIS_POSTSE_KAINATE   + etalv_brain_ecf)
-    cl_bbb_efflux <- exp(lcl_bbb_efflux + e_conmed_tariquidar_cl_bbb_efflux * CONMED_TARIQUIDAR)
+    vp   <- exp(lvp   + cov_dis_postse_kainate_vp      * DIS_POSTSE_KAINATE   + etalvp)
+    v_brain_ecf  <- exp(lv_brain_ecf  + cov_dis_postse_kainate_v_brain_ecf     * DIS_POSTSE_KAINATE   + etalv_brain_ecf)
+    cl_bbb_efflux <- exp(lcl_bbb_efflux + cov_conmed_tariquidar_cl_bbb_efflux * CONMED_TARIQUIDAR)
     f1   <- exp(lf1)
     # Table IV: Q_in = f1 * THETA8 * THETA13^TARIQUIDAR * exp(eta5)
     # where THETA8 is the BASE Q_out value (10.8 mL/min, FIXED)
     # BEFORE its own tariquidar modification THETA9. The equivalent
     # additive log-scale construction passes the unmodified lqout
     # into qin and adds the qin-specific tariquidar effect.
-    qin  <- f1 * exp(lcl_bbb_efflux + e_conmed_tariquidar_qin * CONMED_TARIQUIDAR + etalqin)
-    f2   <- exp(lf2 + e_conmed_tariquidar_f2 * CONMED_TARIQUIDAR)
+    qin  <- f1 * exp(lcl_bbb_efflux + cov_conmed_tariquidar_qin * CONMED_TARIQUIDAR + etalqin)
+    f2   <- exp(lf2 + cov_conmed_tariquidar_f2 * CONMED_TARIQUIDAR)
 
     # --------------------------------------------------------------
     # Concentrations driving the ODE and observation equations.

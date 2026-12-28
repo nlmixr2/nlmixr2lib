@@ -58,9 +58,9 @@ collects them in one place for review.
 | `lktrans` (k_trans) | 14.4 1/h | Table 2 Final |
 | `lcl_m3g` (CL_M3G) | 7.32 L/h | Table 2 Final |
 | `lvc_m3g` (V_M3G) | 9.51 L | Table 2 Final |
-| `e_nasf_cl_m3g` (NASF on CL_M3G) | -0.628 | Table 2 Final |
-| `e_wt_cl_q` (WT allometric exponent for CL/Q) | 0.75 (FIXED) | Methods 'Covariate analysis', Eq. 1 |
-| `e_wt_vc_vp` (WT allometric exponent for V) | 1 (FIXED) | Methods 'Covariate analysis', Eq. 2 |
+| `cov_nasf_cl_m3g` (NASF on CL_M3G) | -0.628 | Table 2 Final |
+| `cov_wt_cl_q` (WT allometric exponent for CL/Q) | 0.75 (FIXED) | Methods 'Covariate analysis', Eq. 1 |
+| `cov_wt_vc_vp` (WT allometric exponent for V) | 1 (FIXED) | Methods 'Covariate analysis', Eq. 2 |
 | `etalcl_nonrenal` (IIV CL_M_NR) | 31.6% CV | Table 2 Final |
 | `etalvc` (IIV V_M) | 42.3% CV | Table 2 Final |
 | `etalcl_m3g`, `etalvc_m3g` (correlated IIV) | 34.5% CV / 56.6% CV, rho = 0.751 | Table 2 Final |

@@ -175,8 +175,8 @@ Suetsugu_2021_voriconazole <- function() {
 
     # Categorical covariate effects on Vmax, Eq. 3 form P = Ppop * theta^X
     # (Eq. 4: Vmax_i = 670 x 1.72^LMV x 1.30^mPSL).
-    e_conmed_letermovir_vmax <- 1.72; label("Multiplicative factor on Vmax with concomitant letermovir (unitless)") # Table 2: Effect of LMV on Vmax = 1.72 (RSE 2.3%)
-    e_conmed_methylprednisolone_vmax <- 1.30; label("Multiplicative factor on Vmax with concomitant methylprednisolone (unitless)") # Table 2: Effect of mPSL on Vmax = 1.30 (RSE 7.5%)
+    cov_conmed_letermovir_vmax <- 1.72; label("Multiplicative factor on Vmax with concomitant letermovir (unitless)") # Table 2: Effect of LMV on Vmax = 1.72 (RSE 2.3%)
+    cov_conmed_methylprednisolone_vmax <- 1.30; label("Multiplicative factor on Vmax with concomitant methylprednisolone (unitless)") # Table 2: Effect of mPSL on Vmax = 1.30 (RSE 7.5%)
 
     # IIV on Vmax, exponential model (Section 2.5). Table 2 reports 23.6 CV%;
     # omega^2 = log(1 + 0.236^2) = 0.05420.
@@ -189,8 +189,8 @@ Suetsugu_2021_voriconazole <- function() {
   model({
     # Eq. 4: Vmax_i = 670 x 1.72^LMV_i x 1.30^mPSL_i, with exponential IIV.
     vmax <- exp(lvmax + etalvmax) *
-      e_conmed_letermovir_vmax^CONMED_LETERMOVIR *
-      e_conmed_methylprednisolone_vmax^CONMED_METHYLPREDNISOLONE
+      cov_conmed_letermovir_vmax^CONMED_LETERMOVIR *
+      cov_conmed_methylprednisolone_vmax^CONMED_METHYLPREDNISOLONE
     km <- exp(lkm)
     fdepot <- exp(lfdepot)
 

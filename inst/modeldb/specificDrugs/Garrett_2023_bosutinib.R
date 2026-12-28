@@ -159,11 +159,11 @@ Garrett_2023_bosutinib <- function() {
 
     # Covariate effects (Wu 2026 Supp Table 2; reference values and the
     # printed percentage shifts in Garrett 2023 Results).
-    e_race_asian_cl <- -0.184; label("Fractional change in CL for Asian race (unitless)") # Wu 2026 Supp Table 2 'ASIA effect on CL' -0.184 (RSE 13.2%); Garrett 2023 Results -18.4% (95% CI 13.7%, 23.2%)
-    e_crcl_base_cl <- 0.198; label("Power exponent of baseline creatinine clearance on CL (unitless)") # Wu 2026 Supp Table 2 'BCCL effect on CL' 0.198 (RSE 16.2%)
-    e_age_vc <- 0.178; label("Power exponent of age on V2 (unitless)") # Wu 2026 Supp Table 2 'AGE effect on V2' 0.178 (RSE 30.3%)
-    e_wt_vc <- 0.499; label("Power exponent of baseline body weight on V2 (unitless)") # Wu 2026 Supp Table 2 'BWT effect on V2' 0.499 (RSE 16.0%)
-    e_race_asian_vc <- -0.202; label("Fractional change in V2 for Asian race (unitless)") # Wu 2026 Supp Table 2 'ASIA effect on V2' -0.202 (RSE 19.1%); Garrett 2023 Results -20.2% (95% CI 12.7%, 27.8%)
+    cov_race_asian_cl <- -0.184; label("Fractional change in CL for Asian race (unitless)") # Wu 2026 Supp Table 2 'ASIA effect on CL' -0.184 (RSE 13.2%); Garrett 2023 Results -18.4% (95% CI 13.7%, 23.2%)
+    cov_crcl_base_cl <- 0.198; label("Power exponent of baseline creatinine clearance on CL (unitless)") # Wu 2026 Supp Table 2 'BCCL effect on CL' 0.198 (RSE 16.2%)
+    cov_age_vc <- 0.178; label("Power exponent of age on V2 (unitless)") # Wu 2026 Supp Table 2 'AGE effect on V2' 0.178 (RSE 30.3%)
+    cov_wt_vc <- 0.499; label("Power exponent of baseline body weight on V2 (unitless)") # Wu 2026 Supp Table 2 'BWT effect on V2' 0.499 (RSE 16.0%)
+    cov_race_asian_vc <- -0.202; label("Fractional change in V2 for Asian race (unitless)") # Wu 2026 Supp Table 2 'ASIA effect on V2' -0.202 (RSE 19.1%); Garrett 2023 Results -20.2% (95% CI 12.7%, 27.8%)
 
     # Between-subject variability. IIV% is 100*sqrt(omega^2): the fixed Q
     # and V3 variances 0.4 (Wu 2026 control stream $OMEGA BLOCK(2) FIX) are
@@ -182,10 +182,10 @@ Garrett_2023_bosutinib <- function() {
   })
 
   model({
-    cl <- exp(lcl + etalcl) * (1 + e_race_asian_cl * RACE_ASIAN) *
-      (CRCL_BASE / 98.62)^e_crcl_base_cl
-    vc <- exp(lvc + etalvc) * (1 + e_race_asian_vc * RACE_ASIAN) *
-      (AGE / 51)^e_age_vc * (WT / 72.5)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (1 + cov_race_asian_cl * RACE_ASIAN) *
+      (CRCL_BASE / 98.62)^cov_crcl_base_cl
+    vc <- exp(lvc + etalvc) * (1 + cov_race_asian_vc * RACE_ASIAN) *
+      (AGE / 51)^cov_age_vc * (WT / 72.5)^cov_wt_vc
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)
     ka <- exp(lka + etalka)

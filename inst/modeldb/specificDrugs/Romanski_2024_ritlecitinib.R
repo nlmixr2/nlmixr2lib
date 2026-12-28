@@ -59,8 +59,8 @@ Romanski_2024_ritlecitinib <- function() {
     lvp <- log(31.38); label("Apparent peripheral volume V2/F (L)") # Table 1 'V2/F [L/70 kg]' = 31.38 (RSE 1.91%)
 
     # Body-weight power exponents, (WT/70)^beta (Romanski 2024 Equation 1)
-    e_wt_cl <- 1.21; label("Body-weight power exponent on CL/F (unitless)") # Table 1 'beta CL/F, weight' = 1.21 (RSE 18.8%)
-    e_wt_vc <- 0.73; label("Body-weight power exponent on V1/F (unitless)") # Table 1 'beta V1/F, weight' = 0.73 (RSE 28.2%)
+    cov_wt_cl <- 1.21; label("Body-weight power exponent on CL/F (unitless)") # Table 1 'beta CL/F, weight' = 1.21 (RSE 18.8%)
+    cov_wt_vc <- 0.73; label("Body-weight power exponent on V1/F (unitless)") # Table 1 'beta V1/F, weight' = 0.73 (RSE 28.2%)
 
     # IIV: log-normal; Table S3 prints the eta SDs on its diagonal and the
     # correlations off the diagonal. Variances = SD^2, covariances =
@@ -105,8 +105,8 @@ Romanski_2024_ritlecitinib <- function() {
     ka <- ka_tablet * (1 - FORM_CAPSULE) + ka_capsule * FORM_CAPSULE
 
     # Disposition with body weight centred at 70 kg (Equation 1)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     q <- exp(lq)
     vp <- exp(lvp + etalvp)
 

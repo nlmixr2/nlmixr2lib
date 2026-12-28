@@ -146,8 +146,8 @@ Per-parameter origin (also recorded as in-file comments next to each
 | `lka`                | log(1.15)  | `.mod` `$THETA(3)` / `.lst` FINAL `TH 3` = 1.15E+00; summary `ka = 1.15 (/h)` (RSE 3.91%). |
 | `lmtt`               | log(0.424) | `.mod` `$THETA(6)` / `.lst` FINAL `TH 6` = 4.24E-01; summary `MTT = 0.424 (h)` (RSE 3.82%). FDC reference. |
 | `lntr`                | log(7.13)  | `.mod` `$THETA(7)` / `.lst` FINAL `TH 7` = 7.13E+00; summary `n = 7.13` (RSE 8.42%). Continuous transit-chain length. |
-| `e_fdc0_mtt`         | 1.04       | `.mod` `$THETA(8)` / `.lst` FINAL `TH 8` = 1.04E+00; summary `SDC on MTT = 1.04` (RSE 8.78%). |
-| `e_fdc0_cl`          | 0.236      | `.mod` `$THETA(9)` / `.lst` FINAL `TH 9` = 2.36E-01; summary `SDC on CL = 0.236` (RSE 9.63%). |
+| `cov_fdc0_mtt`         | 1.04       | `.mod` `$THETA(8)` / `.lst` FINAL `TH 8` = 1.04E+00; summary `SDC on MTT = 1.04` (RSE 8.78%). |
+| `cov_fdc0_cl`          | 0.236      | `.mod` `$THETA(9)` / `.lst` FINAL `TH 9` = 2.36E-01; summary `SDC on CL = 0.236` (RSE 9.63%). |
 | `addSd`              | 0.0923     | `.mod` `$THETA(4)` / `.lst` FINAL `TH 4` = 9.23E-02. The `Output_real_*` summary's `Additive residual error 0.0508 (mg/L)` is treated as a transcription typo (see Errata). |
 | `propSd`             | 0.222      | `.mod` `$THETA(5)` / `.lst` FINAL `TH 5` = 2.22E-01; summary `Proportional residual error 0.222` (RSE 2.89%). |
 | `etalcl + etalvc`    | (0.279, 0.217, 0.188) | `.mod` `$OMEGA BLOCK(2)` on ETA(1)/ETA(2); `.lst` FINAL `OMEGA(1,1)`, `OMEGA(2,1)`, `OMEGA(2,2)`. |

@@ -142,11 +142,11 @@ Hodiamont_2021_vancomycin <- function() {
     # Allometric exponents are fixed theory-based values (Methods: 'PK
     # parameters were normalized by allometric scaling'; Table 2 footnotes
     # a-d print them without uncertainty).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on (WT/70) for CL (unitless)") # Table 2 footnote a: (TBW/70)^0.75
-    e_wt_q <- fixed(0.75); label("Allometric exponent on (WT/70) for Q (unitless)") # Table 2 footnote c: (TBW/70)^0.75
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent on (WT/70) for V1 and V2 (unitless)") # Table 2 footnotes b and d: (TBW/70), linear
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on (WT/70) for CL (unitless)") # Table 2 footnote a: (TBW/70)^0.75
+    cov_wt_q <- fixed(0.75); label("Allometric exponent on (WT/70) for Q (unitless)") # Table 2 footnote c: (TBW/70)^0.75
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent on (WT/70) for V1 and V2 (unitless)") # Table 2 footnotes b and d: (TBW/70), linear
 
-    e_crcl_cl <- 0.65; label("Power exponent on (CRCL/83) for CL (unitless)") # Table 2 'CRGT on CL' 0.65 (RSE 8%); footnote a (CRGT/83)^0.65
+    cov_crcl_cl <- 0.65; label("Power exponent on (CRCL/83) for CL (unitless)") # Table 2 'CRGT on CL' 0.65 (RSE 8%); footnote a (CRGT/83)^0.65
 
     # Between-subject variability. Table 2 footnote e: CV% = sqrt(exp(omega^2) - 1) x 100,
     # so omega^2 = log(1 + CV^2).
@@ -166,10 +166,10 @@ Hodiamont_2021_vancomycin <- function() {
   model({
     # Individual PK parameters (Table 2 footnotes a-d). The missing-CRCL
     # branch (factor 0.99 when CRGT was unavailable) is not encoded.
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (CRCL / 83)^e_crcl_cl
-    vc <- exp(lvc + etalvc + etaiov_lvc) * (WT / 70)^e_wt_vc_vp
-    q <- exp(lq) * (WT / 70)^e_wt_q
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (CRCL / 83)^cov_crcl_cl
+    vc <- exp(lvc + etalvc + etaiov_lvc) * (WT / 70)^cov_wt_vc_vp
+    q <- exp(lq) * (WT / 70)^cov_wt_q
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp
 
     kel <- cl / vc
     k12 <- q / vc

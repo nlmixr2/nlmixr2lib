@@ -63,7 +63,7 @@ Suri_2018_brentuximab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = 0,
-      notes = "Time-fixed. Categorical effect on ADC clearance only: cl_adc *= e_pcalcl_cl^TUMTP_PCALCL with e_pcalcl_cl = 0.728 (pcALCL patients have ~27% lower typical-value ADC CL than non-pcALCL patients). Reference category is 0 = non-pcALCL (the four other tumor types in the pooled cohort: Hodgkin lymphoma, systemic ALCL, mycosis fungoides, other CD30+ hematologic malignancies). 16 of 380 patients in the pooled cohort were pcALCL (4.2%).",
+      notes = "Time-fixed. Categorical effect on ADC clearance only: cl_adc *= cov_pcalcl_cl^TUMTP_PCALCL with cov_pcalcl_cl = 0.728 (pcALCL patients have ~27% lower typical-value ADC CL than non-pcALCL patients). Reference category is 0 = non-pcALCL (the four other tumor types in the pooled cohort: Hodgkin lymphoma, systemic ALCL, mycosis fungoides, other CD30+ hematologic malignancies). 16 of 380 patients in the pooled cohort were pcALCL (4.2%).",
       source_name = "PCALCL"
     ),
     ADA_POS = list(
@@ -71,7 +71,7 @@ Suri_2018_brentuximab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = 0,
-      notes = "Time-varying once positive (Suri 2018 Methods: 'patients were treated as being positive at all times following the first time when ADA positivity was detected'). Multiplicative additive effect on ADC clearance: cl_adc *= (1 + e_adapos_cl * ADA_POS) with e_adapos_cl = 0.125 (12.5% higher CL when positive in a newer study). Mutually exclusive with ADA_POSOLD and ADA_MISSING. Reference category 0 = ADA-negative or not in a newer-assay study. The newer assay (sensitivity 23.573 ng/mL, drug tolerance 25 ug/mL) was used in NCT01990534 and the ALCANZA phase III trial.",
+      notes = "Time-varying once positive (Suri 2018 Methods: 'patients were treated as being positive at all times following the first time when ADA positivity was detected'). Multiplicative additive effect on ADC clearance: cl_adc *= (1 + cov_adapos_cl * ADA_POS) with cov_adapos_cl = 0.125 (12.5% higher CL when positive in a newer study). Mutually exclusive with ADA_POSOLD and ADA_MISSING. Reference category 0 = ADA-negative or not in a newer-assay study. The newer assay (sensitivity 23.573 ng/mL, drug tolerance 25 ug/mL) was used in NCT01990534 and the ALCANZA phase III trial.",
       source_name = "ATAPOSNEW"
     ),
     ADA_POSOLD = list(
@@ -79,7 +79,7 @@ Suri_2018_brentuximab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = 0,
-      notes = "Time-varying once positive. Multiplicative additive effect on ADC clearance: cl_adc *= (1 + e_adaposold_cl * ADA_POSOLD) with e_adaposold_cl = 0.177 (17.7% higher CL when positive in an older study). Mutually exclusive with ADA_POS and ADA_MISSING. Reference category 0 = ADA-negative or not in an older-assay study. The older assay (sensitivity 4 ng/mL, drug tolerance 3,125 ng/mL) was used in NCT00430846, NCT00649584, NCT00848926, and NCT00866047. The 'older' vs 'newer' split is retained as a covariate because differing assay sensitivity / drug tolerance led to differing apparent ADA-on-CL effect sizes.",
+      notes = "Time-varying once positive. Multiplicative additive effect on ADC clearance: cl_adc *= (1 + cov_adaposold_cl * ADA_POSOLD) with cov_adaposold_cl = 0.177 (17.7% higher CL when positive in an older study). Mutually exclusive with ADA_POS and ADA_MISSING. Reference category 0 = ADA-negative or not in an older-assay study. The older assay (sensitivity 4 ng/mL, drug tolerance 3,125 ng/mL) was used in NCT00430846, NCT00649584, NCT00848926, and NCT00866047. The 'older' vs 'newer' split is retained as a covariate because differing assay sensitivity / drug tolerance led to differing apparent ADA-on-CL effect sizes.",
       source_name = "ATAPOSOLD"
     ),
     ADA_MISSING = list(
@@ -87,7 +87,7 @@ Suri_2018_brentuximab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = 0,
-      notes = "Time-fixed. Multiplicative additive effect on ADC clearance: cl_adc *= (1 + e_adam_cl * ADA_MISSING) with e_adam_cl = 0.192 (19.2% higher typical-value CL when ADA result is missing). Mutually exclusive with ADA_POS and ADA_POSOLD. Reference category 0 = ADA result reported (positive or negative). 205 of 380 patients in the pooled cohort had missing ADA values (Suri 2018 Table S2).",
+      notes = "Time-fixed. Multiplicative additive effect on ADC clearance: cl_adc *= (1 + cov_adam_cl * ADA_MISSING) with cov_adam_cl = 0.192 (19.2% higher typical-value CL when ADA result is missing). Mutually exclusive with ADA_POS and ADA_POSOLD. Reference category 0 = ADA result reported (positive or negative). 205 of 380 patients in the pooled cohort had missing ADA values (Suri 2018 Table S2).",
       source_name = "ATAMISSING"
     )
   )
@@ -125,13 +125,13 @@ Suri_2018_brentuximab <- function() {
     # ADC covariate effects (Suri 2018 supplement Table S1; reference values
     # from supplement 1 statement "continuous covariates were normalized for
     # the population mean," with the means taken from Suri 2018 Table 1).
-    e_bsa_vc       <- 1.27;   label("Power exponent of (BSA / 1.865) on ADC V1 (unitless)")              # Suri 2018 Table S1: 1.27 (4.9% RSE)
-    e_bsa_cl       <- 0.457;  label("Power exponent of (BSA / 1.865) on ADC CL (unitless)")              # Suri 2018 Table S1: 0.457 (16.8% RSE)
-    e_alb_cl       <- -0.496; label("Power exponent of (ALB / 36.81) on ADC CL (unitless)")              # Suri 2018 Table S1: -0.496 (3.6% RSE)
-    e_pcalcl_cl    <- 0.728;  label("Power-form multiplier of pcALCL on ADC CL, exponent TUMTP_PCALCL (unitless)") # Suri 2018 Table S1: 0.728 (8.9% RSE)
-    e_adapos_cl    <- 0.125;  label("Fractional effect of ADA-positive on ADC CL in the newer-assay study, applied as 1 + e_adapos_cl * ADA_POS (fraction)") # Suri 2018 Table S1: 0.125 (10.1% RSE)
-    e_adaposold_cl <- 0.177;  label("Fractional effect of ADA-positive on ADC CL in the older-assay study, applied as 1 + e_adaposold_cl * ADA_POSOLD (fraction)") # Suri 2018 Table S1: 0.177 (6.0% RSE)
-    e_adam_cl      <- 0.192;  label("Fractional effect of ADA-missing on ADC CL, applied as 1 + e_adam_cl * ADA_MISSING (fraction)") # Suri 2018 Table S1: 0.192 (9.4% RSE)
+    cov_bsa_vc       <- 1.27;   label("Power exponent of (BSA / 1.865) on ADC V1 (unitless)")              # Suri 2018 Table S1: 1.27 (4.9% RSE)
+    cov_bsa_cl       <- 0.457;  label("Power exponent of (BSA / 1.865) on ADC CL (unitless)")              # Suri 2018 Table S1: 0.457 (16.8% RSE)
+    cov_alb_cl       <- -0.496; label("Power exponent of (ALB / 36.81) on ADC CL (unitless)")              # Suri 2018 Table S1: -0.496 (3.6% RSE)
+    cov_pcalcl_cl    <- 0.728;  label("Power-form multiplier of pcALCL on ADC CL, exponent TUMTP_PCALCL (unitless)") # Suri 2018 Table S1: 0.728 (8.9% RSE)
+    cov_adapos_cl    <- 0.125;  label("Fractional effect of ADA-positive on ADC CL in the newer-assay study, applied as 1 + cov_adapos_cl * ADA_POS (fraction)") # Suri 2018 Table S1: 0.125 (10.1% RSE)
+    cov_adaposold_cl <- 0.177;  label("Fractional effect of ADA-positive on ADC CL in the older-assay study, applied as 1 + cov_adaposold_cl * ADA_POSOLD (fraction)") # Suri 2018 Table S1: 0.177 (6.0% RSE)
+    cov_adam_cl      <- 0.192;  label("Fractional effect of ADA-missing on ADC CL, applied as 1 + cov_adam_cl * ADA_MISSING (fraction)") # Suri 2018 Table S1: 0.192 (9.4% RSE)
 
     # MMAE structural parameters (Suri 2018 supplement Table S3; 2-compartment
     # linear with an upstream Target binding pool and Lag compartment fed by
@@ -147,11 +147,11 @@ Suri_2018_brentuximab <- function() {
     # as a literal constant in model() rather than an estimated parameter.
 
     # MMAE covariate effects (Suri 2018 supplement Table S3).
-    e_bsa_cl_mmae    <- 2.81;   label("Power exponent of (BSA / 1.865) on MMAE CL (unitless)")             # Suri 2018 Table S3: 2.81 (6.4% RSE)
-    e_bsa_vc_mmae    <- 0.89;   label("Power exponent of (BSA / 1.865) on MMAE VM (unitless)")             # Suri 2018 Table S3: 0.89 (9.5% RSE)
-    e_alb_cl_mmae    <- 0.982;  label("Power exponent of (ALB / 36.81) on MMAE CL (unitless)")             # Suri 2018 Table S3: 0.982 (3.2% RSE)
-    e_tbili_cl_mmae  <- -0.1;   label("Power exponent of (TBILI / 7.78) on MMAE CL (unitless)")            # Suri 2018 Table S3: -0.1 (7.5% RSE)
-    e_creat_cl_mmae  <- -0.143; label("Power exponent of (CREAT / 72.4) on MMAE CL (unitless)")            # Suri 2018 Table S3: -0.143 (10.2% RSE)
+    cov_bsa_cl_mmae    <- 2.81;   label("Power exponent of (BSA / 1.865) on MMAE CL (unitless)")             # Suri 2018 Table S3: 2.81 (6.4% RSE)
+    cov_bsa_vc_mmae    <- 0.89;   label("Power exponent of (BSA / 1.865) on MMAE VM (unitless)")             # Suri 2018 Table S3: 0.89 (9.5% RSE)
+    cov_alb_cl_mmae    <- 0.982;  label("Power exponent of (ALB / 36.81) on MMAE CL (unitless)")             # Suri 2018 Table S3: 0.982 (3.2% RSE)
+    cov_tbili_cl_mmae  <- -0.1;   label("Power exponent of (TBILI / 7.78) on MMAE CL (unitless)")            # Suri 2018 Table S3: -0.1 (7.5% RSE)
+    cov_creat_cl_mmae  <- -0.143; label("Power exponent of (CREAT / 72.4) on MMAE CL (unitless)")            # Suri 2018 Table S3: -0.143 (10.2% RSE)
 
     # IIV (log-normal). %CV from Suri 2018 Tables S1 and S3; converted via
     # omega^2 = log(CV^2 + 1). Only CL and V1 of each model carry IIV per
@@ -181,13 +181,13 @@ Suri_2018_brentuximab <- function() {
 
     # 2. Individual ADC parameters
     cl_adc <- exp(lcl + etalcl) *
-              nbsa^e_bsa_cl *
-              nalb^e_alb_cl *
-              e_pcalcl_cl^TUMTP_PCALCL *
-              (1 + e_adapos_cl    * ADA_POS) *
-              (1 + e_adaposold_cl * ADA_POSOLD) *
-              (1 + e_adam_cl      * ADA_MISSING)
-    v1_adc <- exp(lvc + etalvc) * nbsa^e_bsa_vc
+              nbsa^cov_bsa_cl *
+              nalb^cov_alb_cl *
+              cov_pcalcl_cl^TUMTP_PCALCL *
+              (1 + cov_adapos_cl    * ADA_POS) *
+              (1 + cov_adaposold_cl * ADA_POSOLD) *
+              (1 + cov_adam_cl      * ADA_MISSING)
+    v1_adc <- exp(lvc + etalvc) * nbsa^cov_bsa_vc
     q2_adc <- exp(lq)
     v2_adc <- exp(lvp)
     q3_adc <- exp(lq2)
@@ -195,11 +195,11 @@ Suri_2018_brentuximab <- function() {
 
     # 2b. Individual MMAE parameters
     cl_mmae <- exp(lcl_mmae + etalcl_mmae) *
-               nbsa^e_bsa_cl_mmae *
-               nalb^e_alb_cl_mmae *
-               ntbili^e_tbili_cl_mmae *
-               ncreat^e_creat_cl_mmae
-    vc_mmae <- exp(lvc_mmae + etalvc_mmae) * nbsa^e_bsa_vc_mmae
+               nbsa^cov_bsa_cl_mmae *
+               nalb^cov_alb_cl_mmae *
+               ntbili^cov_tbili_cl_mmae *
+               ncreat^cov_creat_cl_mmae
+    vc_mmae <- exp(lvc_mmae + etalvc_mmae) * nbsa^cov_bsa_vc_mmae
     qm      <- exp(lq_mmae)
     vp_mmae <- exp(lvp_mmae)
     kd      <- exp(lkd_mmae)

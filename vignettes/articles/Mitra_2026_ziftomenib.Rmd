@@ -88,12 +88,12 @@ table below collects them in one place for review.
 | `lvp` (parent Vp/F)          | 1106 (L)        | Table 1 Vp = 1106 L; Supp TH6 = 7.01 |
 | `ltlag` (parent lag)         | 0.325 (hr)      | Table 1 Lag = 0.325 h; Supp TH7 = 0.325 |
 | `logitfdepot` (parent F1)    | 0.129 fixed     | Table 1 F1 = 0.129 Fixed; Supp TH1 = -1.91 FIX (logit scale) |
-| `e_fed_logitfdepot`          | +3.21 logit shift (F1 x 6.09)         | Table 1 'Effect of FED on F1' = x6.09; Supp TH14 = 3.21 |
-| `e_conmed_ppi_logitfdepot`   | -0.520 logit shift (F1 x 0.627)       | Table 1 'Effect of PPI on F1' = x0.627; Supp TH15 = -0.520 |
-| `e_conmed_ppi_ka`            | -0.485 log shift (KA x 0.616)         | Table 1 'Effect of PPI on Ka' = x0.616; Supp TH13 = -0.485 |
-| `e_fed_ltlag`                | +0.322 log shift (lag x 1.38)         | Table 1 'Effect of FED on Lag' = x1.38; Supp TH16 = 0.322 |
-| `e_dis_healthy_cl`           | +0.950 log shift (CL x 2.59)          | Table 1 'Healthy volunteers on CL' = x2.59; Supp TH12 = 0.950 |
-| `e_conmed_cyp3a4_inh_strong_cl` | -0.778 log shift (CL x 0.459)      | Table 1 'Strong CYP3A4 inhibitors on CL' = x0.459; Supp TH11 = -0.778 |
+| `cov_fed_logitfdepot`          | +3.21 logit shift (F1 x 6.09)         | Table 1 'Effect of FED on F1' = x6.09; Supp TH14 = 3.21 |
+| `cov_conmed_ppi_logitfdepot`   | -0.520 logit shift (F1 x 0.627)       | Table 1 'Effect of PPI on F1' = x0.627; Supp TH15 = -0.520 |
+| `cov_conmed_ppi_ka`            | -0.485 log shift (KA x 0.616)         | Table 1 'Effect of PPI on Ka' = x0.616; Supp TH13 = -0.485 |
+| `cov_fed_ltlag`                | +0.322 log shift (lag x 1.38)         | Table 1 'Effect of FED on Lag' = x1.38; Supp TH16 = 0.322 |
+| `cov_dis_healthy_cl`           | +0.950 log shift (CL x 2.59)          | Table 1 'Healthy volunteers on CL' = x2.59; Supp TH12 = 0.950 |
+| `cov_conmed_cyp3a4_inh_strong_cl` | -0.778 log shift (CL x 0.459)      | Table 1 'Strong CYP3A4 inhibitors on CL' = x0.459; Supp TH11 = -0.778 |
 | IIV CL parent (Omega 4,4)    | 0.202 (47.3% CV) | Table 1 IIV(%) = 47.3%; Supp OMEGA(4,4) = 0.202 |
 | IIV Vc parent (Omega 3,3)    | 0.893 (120% CV)  | Table 1 IIV(%) = 120%; Supp OMEGA(3,3) = 0.893 |
 | `propSd` parent              | 0.437 (43.7% CV) | Table 1 Proportional residual = 43.7%; Supp TH8 = 0.437 |
@@ -107,11 +107,11 @@ table below collects them in one place for review.
 | `lvp_ko516`                  | 604 (L)         | Table 1 Vp of KO-516 = 604 L; Supp meta TH7 = 6.40 |
 | `logitfm` (FM)               | 0.535 fixed     | Table 1 FM = 0.535 Fixed; Supp meta TH9 = 0.14 FIX (logit scale) |
 | `fm_ko516_frac` (in `model()`) | 0.5 fixed inline | Table 1 FM of KO-516 = 0.5 Fixed; Supp meta TH10 = 0 FIX (logit scale) |
-| `e_dis_healthy_logitfm`      | -1.62 logit shift (FM x 0.348) | Table 1 'Healthy volunteers on FM' = x0.348; Supp meta TH17 = -1.62 |
-| `e_conmed_cyp3a4_inh_strong_cl_ko739` | -1.64 log shift (CL_KO-739 x 0.195) | Table 1 'Strong CYP3A4 inhibitors on CL of KO-739' = x0.195; Supp meta TH18 = -1.64 |
-| `e_conmed_cyp3a4_inh_strong_cl_ko516` | -0.802 log shift (CL_KO-516 x 0.449) | Table 1 'Strong CYP3A4 inhibitors on CL of KO-516' = x0.449; Supp meta TH19 = -0.802 |
-| `e_dis_healthy_vc_ko739`     | -1.62 log shift (Vc_KO-739 x 0.197)   | Table 1 'Healthy volunteers on Vc of KO-739' = x0.197; Supp meta TH21 = -1.62 |
-| `e_dis_healthy_vc_ko516`     | -1.87 log shift (Vc_KO-516 x 0.154)   | Table 1 'Healthy volunteers on Vc of KO-516' = x0.154; Supp meta TH22 = -1.87 |
+| `cov_dis_healthy_logitfm`      | -1.62 logit shift (FM x 0.348) | Table 1 'Healthy volunteers on FM' = x0.348; Supp meta TH17 = -1.62 |
+| `cov_conmed_cyp3a4_inh_strong_cl_ko739` | -1.64 log shift (CL_KO-739 x 0.195) | Table 1 'Strong CYP3A4 inhibitors on CL of KO-739' = x0.195; Supp meta TH18 = -1.64 |
+| `cov_conmed_cyp3a4_inh_strong_cl_ko516` | -0.802 log shift (CL_KO-516 x 0.449) | Table 1 'Strong CYP3A4 inhibitors on CL of KO-516' = x0.449; Supp meta TH19 = -0.802 |
+| `cov_dis_healthy_vc_ko739`     | -1.62 log shift (Vc_KO-739 x 0.197)   | Table 1 'Healthy volunteers on Vc of KO-739' = x0.197; Supp meta TH21 = -1.62 |
+| `cov_dis_healthy_vc_ko516`     | -1.87 log shift (Vc_KO-516 x 0.154)   | Table 1 'Healthy volunteers on Vc of KO-516' = x0.154; Supp meta TH22 = -1.87 |
 | IIV CL_KO-739 (Omega 4,4)    | 0.443 (74.7% CV) | Table 1 IIV(%) = 74.7%; Supp meta OMEGA(4,4) = 0.443 |
 | IIV Vc_KO-739 (Omega 2,2)    | 0.79 (110% CV)   | Table 1 IIV(%) = 110%; Supp meta OMEGA(2,2) = 0.79 |
 | IIV Q_KO-739 (Omega 1,1)     | 1.29 (162% CV)   | Table 1 IIV(%) = 162%; Supp meta OMEGA(1,1) = 1.29 |

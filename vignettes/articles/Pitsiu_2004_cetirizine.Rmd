@@ -61,9 +61,9 @@ str(readModelDb("Pitsiu_2004_cetirizine")()$population)
 |----------------------|-------|-----------------|
 | `lcl` (CL/F intercept, male) | `log(0.771)` L/h | Table 4, theta_CL,M |
 | `lcl_female` (CL/F intercept, female) | `log(0.592)` L/h | Table 4, theta_CL,F |
-| `e_age_cl` | 0.120 L/h/year | Table 4, theta_CL,AGE |
+| `cov_age_cl` | 0.120 L/h/year | Table 4, theta_CL,AGE |
 | `lvc` (V/F intercept) | `log(4.00)` L | Table 4, theta_V |
-| `e_age_vc` | 1.42 L/year | Table 4, theta_V,AGE |
+| `cov_age_vc` | 1.42 L/year | Table 4, theta_V,AGE |
 | `lka` (theta_ka) | `log(2.14)` 1/h | Table 4, theta_ka |
 | `etalcl` | 0.356^2 = 0.1267 | Table 4, IIV CL/F 35.6% CV (footnote: CV = sqrt(variance)) |
 | `etalvc` | 0.197^2 = 0.0388 | Table 4, IIV V/F 19.7% CV |
@@ -100,9 +100,9 @@ table5 <- tibble::tribble(
 
 typical <- table5 |>
   mutate(
-    cl_m = th[["e_age_cl"]] * AGE + exp(th[["lcl"]]),
-    cl_f = th[["e_age_cl"]] * AGE + exp(th[["lcl_female"]]),
-    v = exp(th[["lvc"]]) + th[["e_age_vc"]] * AGE,
+    cl_m = th[["cov_age_cl"]] * AGE + exp(th[["lcl"]]),
+    cl_f = th[["cov_age_cl"]] * AGE + exp(th[["lcl_female"]]),
+    v = exp(th[["lvc"]]) + th[["cov_age_vc"]] * AGE,
     thalf_m = log(2) * v / cl_m,
     thalf_f = log(2) * v / cl_f
   )
@@ -135,9 +135,9 @@ model reproduces:
 
 ```{r prose-checks}
 cl_at <- function(age, sexf) {
-  th[["e_age_cl"]] * age + exp(th[["lcl"]]) * (1 - sexf) + exp(th[["lcl_female"]]) * sexf
+  th[["cov_age_cl"]] * age + exp(th[["lcl"]]) * (1 - sexf) + exp(th[["lcl_female"]]) * sexf
 }
-v_at <- function(age) exp(th[["lvc"]]) + th[["e_age_vc"]] * age
+v_at <- function(age) exp(th[["lvc"]]) + th[["cov_age_vc"]] * age
 
 prose <- tibble::tribble(
   ~statement, ~published, ~model,

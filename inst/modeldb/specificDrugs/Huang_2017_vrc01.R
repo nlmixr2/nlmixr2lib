@@ -64,10 +64,10 @@ Huang_2017_vrc01 <- function() {
     #   power:       TV_theta = theta * (BW / 74.5)^beta
     # Final-model selections (Table 2 footnote 2): exponential on CL and Vc;
     # power on Q and Vp.
-    e_wt_cl <- 0.012; label("Body-weight log-linear effect on CL, exp(theta * (WT - 74.5)) (1/kg)")  # Huang 2017 Table 2
-    e_wt_vc <- 0.010; label("Body-weight log-linear effect on Vc, exp(theta * (WT - 74.5)) (1/kg)")  # Huang 2017 Table 2
-    e_wt_q  <- 0.69;  label("Body-weight effect on Q; power exponent (unitless)")  # Huang 2017 Table 2
-    e_wt_vp <- 0.82;  label("Body-weight effect on Vp; power exponent (unitless)")  # Huang 2017 Table 2
+    cov_wt_cl <- 0.012; label("Body-weight log-linear effect on CL, exp(theta * (WT - 74.5)) (1/kg)")  # Huang 2017 Table 2
+    cov_wt_vc <- 0.010; label("Body-weight log-linear effect on Vc, exp(theta * (WT - 74.5)) (1/kg)")  # Huang 2017 Table 2
+    cov_wt_q  <- 0.69;  label("Body-weight effect on Q; power exponent (unitless)")  # Huang 2017 Table 2
+    cov_wt_vp <- 0.82;  label("Body-weight effect on Vp; power exponent (unitless)")  # Huang 2017 Table 2
 
     # Inter-individual variability (omega^2 reported on the log-normal internal
     # scale; Huang 2017 reports CV% as sqrt(omega^2) * 100). CL, Q, and Vp form
@@ -87,10 +87,10 @@ Huang_2017_vrc01 <- function() {
   })
   model({
     # Body-weight effects (exponential on CL/Vc, power on Q/Vp).
-    wt_cl <- exp(e_wt_cl * (WT - 74.5))
-    wt_vc <- exp(e_wt_vc * (WT - 74.5))
-    wt_q  <- (WT / 74.5)^e_wt_q
-    wt_vp <- (WT / 74.5)^e_wt_vp
+    wt_cl <- exp(cov_wt_cl * (WT - 74.5))
+    wt_vc <- exp(cov_wt_vc * (WT - 74.5))
+    wt_q  <- (WT / 74.5)^cov_wt_q
+    wt_vp <- (WT / 74.5)^cov_wt_vp
 
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) * wt_cl

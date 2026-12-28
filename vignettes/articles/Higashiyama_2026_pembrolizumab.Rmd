@@ -64,10 +64,10 @@ collected here.
 | `Cl = tvCl * (Alb/median)^dCldAlb * (BSA/median)^dCldBSA * exp(etaCl)` | n/a | Methods, final-model equation |
 | `lcl` (tvCl) | log(0.111 L/day) | Supplementary Table 1: 111 mL/day |
 | `lvc` (tvV, fixed) | log(5.34 L) | Supplementary Table 1: 5340 mL; bootstrap 5340-5340, CV% NC |
-| `e_alb_cl` (dCldAlb) | -1.31 | Supplementary Table 1 |
-| `e_alb_vc` (dVdAlb) | -1.04 | Supplementary Table 1 |
-| `e_bsa_cl` (dCldBSA) | 1.88 | Supplementary Table 1 |
-| `e_bsa_vc` (dVdBSA) | 1.66 | Supplementary Table 1 |
+| `cov_alb_cl` (dCldAlb) | -1.31 | Supplementary Table 1 |
+| `cov_alb_vc` (dVdAlb) | -1.04 | Supplementary Table 1 |
+| `cov_bsa_cl` (dCldBSA) | 1.88 | Supplementary Table 1 |
+| `cov_bsa_vc` (dVdBSA) | 1.66 | Supplementary Table 1 |
 | Albumin centring | 37 g/L (3.7 g/dL) | Table 1 median, start of 200 mg Q3W |
 | BSA centring | 1.58 m^2 | Table 1 median, start of 200 mg Q3W |
 | `etalcl` | fixed(0) | Methods equation `exp(etaCl)`; variance not reported |

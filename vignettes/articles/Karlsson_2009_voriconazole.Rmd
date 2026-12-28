@@ -70,9 +70,9 @@ below collects them in one place.
 | `lvp` (Vp/kg, L/kg)          | log(2.17)           | Table 1 final-model row 'Vp' |
 | `lkm` (Km, ug/mL)            | log(3.03)           | Table 1 final-model row 'Km' (3030 ng/mL) |
 | `lfdepot` (F)                | log(0.446)          | Table 1 final-model row 'F' (44.6 percent) |
-| `e_cyp2c19_im_cl` (HEM)      | -0.355              | Table 1 final-model row 'Decrease in CL for HEMs/PMs' (35.5 percent) |
-| `e_cyp2c19_pm_cl` (PM)       | -0.355              | Same as HEM (pooled by author) |
-| `e_alt_cl` (log(ALT))        | -0.0931             | Table 1 final-model row 'Log(ALT) on CL' |
+| `cov_cyp2c19_im_cl` (HEM)      | -0.355              | Table 1 final-model row 'Decrease in CL for HEMs/PMs' (35.5 percent) |
+| `cov_cyp2c19_pm_cl` (PM)       | -0.355              | Same as HEM (pooled by author) |
+| `cov_alt_cl` (log(ALT))        | -0.0931             | Table 1 final-model row 'Log(ALT) on CL' |
 | ALT reference (IU/L)         | 26.5                | Table 2 footnote 'a' (page 941) |
 | `omega^2` CL (52.8 percent CV)        | 0.2459              | Table 1 'CV(CL) (intersubject)' |
 | `omega^2` Km (131 percent CV)         | 0.9992              | Table 1 'CV(Km)' |

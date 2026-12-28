@@ -373,15 +373,15 @@ numbers from the packaged coefficients.
 ```{r sensitivity}
 q <- list(
   cl = 0.235, vc = 3.11, qq = 0.534, vp = 2.46,
-  e_lbw_cl = 0.516, e_alb_cl = -1.06,
-  e_lbw_vc = 0.747, e_lbw_vp = 0.83
+  cov_lbw_cl = 0.516, cov_alb_cl = -1.06,
+  cov_lbw_vc = 0.747, cov_lbw_vp = 0.83
 )
 
 cl_typ <- function(LBW = 48, ALB = 3.9) {
-  q$cl * (LBW / 48)^q$e_lbw_cl * (ALB / 3.9)^q$e_alb_cl
+  q$cl * (LBW / 48)^q$cov_lbw_cl * (ALB / 3.9)^q$cov_alb_cl
 }
-vc_typ <- function(LBW = 48) q$vc * (LBW / 48)^q$e_lbw_vc
-vp_typ <- function(LBW = 48) q$vp * (LBW / 48)^q$e_lbw_vp
+vc_typ <- function(LBW = 48) q$vc * (LBW / 48)^q$cov_lbw_vc
+vp_typ <- function(LBW = 48) q$vp * (LBW / 48)^q$cov_lbw_vp
 
 sensitivity <- tibble::tribble(
   ~Scenario,                              ~`Simulated CL (L/day)`, ~`Paper target`,

@@ -207,19 +207,19 @@ Muensterman_2022_upadacitinib <- function() {
     #   MU_1 = THETA(1) + THETA(13)*LOG(CRCL/108.70) + THETA(15)*LOG(WTKG/74)
     #   MU_2 = THETA(2) + THETA(14)*LOG(WTKG/74)
     #   pref1 = 1; IF(RA.EQ.1) pref1 = THETA(12); CL = EXP(MU_1 + ETA)*pref1
-    e_crcl_cl <- 0.258
+    cov_crcl_cl <- 0.258
     label("Power exponent of creatinine clearance on CL/F (unitless)")
     # Table S3 'Covariate Exponent of Creatinine Clearance on CL/F' = 0.258 (95% CI 0.214-0.302).
 
-    e_wt_cl <- 0.123
+    cov_wt_cl <- 0.123
     label("Power exponent of body weight on CL/F (unitless)")
     # Table S3 'Covariate Exponent of Weight on CL/F' = 0.123 (95% CI 0.0569-0.189); Results: 'estimated to be 0.12'.
 
-    e_wt_vc <- 0.864
+    cov_wt_vc <- 0.864
     label("Power exponent of body weight on Vc/F (unitless)")
     # Table S3 'Covariate Exponent of Weight on Vc/F' = 0.864 (95% CI 0.744-0.984); Results: 'estimated to be ... 0.86'.
 
-    e_patient_cl <- log(0.756)
+    cov_patient_cl <- log(0.756)
     label("Log ratio of CL/F in patients relative to healthy volunteers (unitless)")
     # Table S3 'CL/F Ratio of diseased Patients Compared to Healthy Subjects' = 0.756 (95% CI 0.730-0.782); applied to (1 - DIS_HEALTHY).
 
@@ -281,11 +281,11 @@ Muensterman_2022_upadacitinib <- function() {
 
     cl <- exp(
       lcl + etalcl_eff +
-        e_crcl_cl * log(CRCL / ref_crcl) +
-        e_wt_cl * log(WT / ref_wt) +
-        e_patient_cl * (1 - DIS_HEALTHY)
+        cov_crcl_cl * log(CRCL / ref_crcl) +
+        cov_wt_cl * log(WT / ref_wt) +
+        cov_patient_cl * (1 - DIS_HEALTHY)
     )
-    vc <- exp(lvc + etalvc_eff + e_wt_vc * log(WT / ref_wt))
+    vc <- exp(lvc + etalvc_eff + cov_wt_vc * log(WT / ref_wt))
     q <- exp(lq)
     vp <- exp(lvp)
     d2 <- exp(ld2)

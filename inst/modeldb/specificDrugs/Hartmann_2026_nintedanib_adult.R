@@ -213,19 +213,19 @@ Hartmann_2026_nintedanib_adult <- function() {
     lfdepot <- fixed(log(1)); label("Typical relative bioavailability Frel (unitless)") # Data S2 $THETA 5 '1 FIX ; 5. F1'
 
     # ----- Allometric exponents (fixed) -----
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of WT/75 on CL/F (unitless)") # Table S4 'Bodyweight on CL/F' = 0.750, footnote a fixed; Data S2 $THETA 6 0.75 FIX
-    e_wt_vc <- fixed(1); label("Allometric exponent of WT/75 on V/F (unitless)") # Table S4 'Bodyweight on V/F' = 1.00, footnote a fixed; Data S2 $THETA 7 1 FIX
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of WT/75 on CL/F (unitless)") # Table S4 'Bodyweight on CL/F' = 0.750, footnote a fixed; Data S2 $THETA 6 0.75 FIX
+    cov_wt_vc <- fixed(1); label("Allometric exponent of WT/75 on V/F (unitless)") # Table S4 'Bodyweight on V/F' = 1.00, footnote a fixed; Data S2 $THETA 7 1 FIX
 
     # ----- Covariate effects on relative bioavailability (Table S4) -----
-    e_age_fdepot <- 0.0115; label("Exponential coefficient on (AGE - 65.39) for Frel (1/year)") # Table S4 'Age on relative bioavailability (Frel)' = 0.0115 (RSE 14.1%); Data S2 F1AGEYBL = EXP(THETA(8)*(AGEYBL - 65.39))
-    e_ldh_fdepot <- 0.00156; label("Exponential coefficient on (LDH - 206) for Frel (1/(U/L))") # Table S4 'LDH on Frel' = 0.00156 (RSE 18.3%); Data S2 F1LDHBL = EXP(THETA(11)*(LDHBL - 206))
-    e_other_fdepot <- 0.327; label("Fractional change in Frel for the non-White non-Korean ethnicity group (unitless)") # Table S4 'Other ethnicities on Frel' = 0.327 (RSE 13.6%); Data S2 F1RACEREG = (1 + THETA(9))
-    e_korean_fdepot <- -0.152; label("Fractional change in Frel for Korean ethnicity (unitless)") # Table S4 'Korean on Frel' = -0.152 (RSE 35.4%); Data S2 F1RACEREG = (1 + THETA(12))
-    e_sscild_fdepot <- -0.164; label("Fractional change in Frel for SSc-ILD (unitless)") # Table S4 'SSc-ILD on Frel' = -0.164 (RSE 24.1%); Data S2 F1DIAG6 = (1 + THETA(10))
+    cov_age_fdepot <- 0.0115; label("Exponential coefficient on (AGE - 65.39) for Frel (1/year)") # Table S4 'Age on relative bioavailability (Frel)' = 0.0115 (RSE 14.1%); Data S2 F1AGEYBL = EXP(THETA(8)*(AGEYBL - 65.39))
+    cov_ldh_fdepot <- 0.00156; label("Exponential coefficient on (LDH - 206) for Frel (1/(U/L))") # Table S4 'LDH on Frel' = 0.00156 (RSE 18.3%); Data S2 F1LDHBL = EXP(THETA(11)*(LDHBL - 206))
+    cov_other_fdepot <- 0.327; label("Fractional change in Frel for the non-White non-Korean ethnicity group (unitless)") # Table S4 'Other ethnicities on Frel' = 0.327 (RSE 13.6%); Data S2 F1RACEREG = (1 + THETA(9))
+    cov_korean_fdepot <- -0.152; label("Fractional change in Frel for Korean ethnicity (unitless)") # Table S4 'Korean on Frel' = -0.152 (RSE 35.4%); Data S2 F1RACEREG = (1 + THETA(12))
+    cov_sscild_fdepot <- -0.164; label("Fractional change in Frel for SSc-ILD (unitless)") # Table S4 'SSc-ILD on Frel' = -0.164 (RSE 24.1%); Data S2 F1DIAG6 = (1 + THETA(10))
 
     # ----- Study effects on apparent volume (Table S4) -----
-    e_study_inpulsis_vc <- 0.496; label("Fractional change in V/F for INPULSIS-1 and -2 versus TOMORROW (unitless)") # Table S4 'INPULSIS I and II on V/F' = 0.496 (RSE 19.8%); Data S2 VSTUDY = (1 + THETA(13))
-    e_study_senscis_inbuild_vc <- 0.801; label("Fractional change in V/F for SENSCIS and INBUILD versus TOMORROW (unitless)") # Table S4 'SENSCIS and INBUILD on V/F' = 0.801 (RSE 22.1%); Data S2 VSTUDY = (1 + THETA(14))
+    cov_study_inpulsis_vc <- 0.496; label("Fractional change in V/F for INPULSIS-1 and -2 versus TOMORROW (unitless)") # Table S4 'INPULSIS I and II on V/F' = 0.496 (RSE 19.8%); Data S2 VSTUDY = (1 + THETA(13))
+    cov_study_senscis_inbuild_vc <- 0.801; label("Fractional change in V/F for SENSCIS and INBUILD versus TOMORROW (unitless)") # Table S4 'SENSCIS and INBUILD on V/F' = 0.801 (RSE 22.1%); Data S2 VSTUDY = (1 + THETA(14))
 
     # ----- Inter-individual variability (Table S4; variance = value^2) -----
     etalvc ~ 0.083521 # Table S4 'IIV V/F' CV = 0.289 (RSE 10.3%, shrinkage 65.7%); 0.289^2
@@ -260,19 +260,19 @@ Hartmann_2026_nintedanib_adult <- function() {
       occ3 * etaiov_fdepot_3 + occ4 * etaiov_fdepot_4 + occ5 * etaiov_fdepot_5
 
     # Data S2: TVCL = THETA(1)*WTCL; TVV = THETA(2)*WTV*VSTUDY
-    v_study <- 1 + e_study_inpulsis_vc * STUDY_INPULSIS +
-      e_study_senscis_inbuild_vc * (STUDY_SENSCIS + STUDY_INBUILD)
-    cl <- exp(lcl) * (WT / ref_wt)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / ref_wt)^e_wt_vc * v_study
+    v_study <- 1 + cov_study_inpulsis_vc * STUDY_INPULSIS +
+      cov_study_senscis_inbuild_vc * (STUDY_SENSCIS + STUDY_INBUILD)
+    cl <- exp(lcl) * (WT / ref_wt)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / ref_wt)^cov_wt_vc * v_study
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag)
 
     # Data S2: F1COV = F1DIAG6*F1LDHBL*F1RACEREG*F1AGEYBL;
     # F1 = THETA(5)*F1COV*EXP(ETA(4))*EXP(IOVF)
-    f_race <- 1 + e_other_fdepot * race_other + e_korean_fdepot * RACE_KOREAN
-    f_sscild <- 1 + e_sscild_fdepot * DIS_SSC_ILD
-    f_ldh <- exp(e_ldh_fdepot * (LDH - ref_ldh))
-    f_age <- exp(e_age_fdepot * (AGE - ref_age))
+    f_race <- 1 + cov_other_fdepot * race_other + cov_korean_fdepot * RACE_KOREAN
+    f_sscild <- 1 + cov_sscild_fdepot * DIS_SSC_ILD
+    f_ldh <- exp(cov_ldh_fdepot * (LDH - ref_ldh))
+    f_age <- exp(cov_age_fdepot * (AGE - ref_age))
     fdepot <- exp(lfdepot + etalfdepot + iov_fdepot) * f_race * f_sscild * f_ldh * f_age
 
     d/dt(depot) <- -ka * depot

@@ -84,7 +84,7 @@ Upton_2025_cycloserine <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Exponential effect on clearance, exp(e_age_cl * (AGE - 37)),",
+        "Exponential effect on clearance, exp(cov_age_cl * (AGE - 37)),",
         "used by the authors as a proxy for age-related decline in renal",
         "function because serum creatinine was missing (Results and",
         "Discussion). The centring value 37 years is the control stream's",
@@ -207,11 +207,11 @@ Upton_2025_cycloserine <- function() {
     label("Oral bioavailability (fraction)")                                     # Table S3 F 1 Fixed; S1 $THETA 4 (1) FIX
 
     # --- Covariate effects.
-    e_age_cl <- -0.0145
+    cov_age_cl <- -0.0145
     label("Exponential effect of age on clearance (1/year)")                     # Table S3 'Effect of age on CL (exponent)' -0.0145 (-0.0231 to -0.00622); Results -0.0145 1/year
-    e_ffm_cl <- fixed(0.75)
+    cov_ffm_cl <- fixed(0.75)
     label("Allometric exponent of fat-free mass on clearance (unitless)")        # Supplement S2 'exponents ... fixed to 0.75 and 1'; S1 ALLMCL_FFM = (FFM/TVFFM)**0.75
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Allometric exponent of fat-free mass on central volume (unitless)")   # Supplement S2; S1 ALLMV_FFM = (FFM/TVFFM)
 
     # --- CSF effect-compartment parameters (second, CSF estimation step).
@@ -270,8 +270,8 @@ Upton_2025_cycloserine <- function() {
 
     # 2. Individual parameters. S1: TVCL = THETA(1)*ALLMCL_FFM*
     # EXP(THETA(9)*(AGE-37)), TVV = THETA(2)*ALLMV_FFM, TVFFM = 37.21.
-    cl <- exp(lcl + etalcl) * (FFM / 37.21)^e_ffm_cl * exp(e_age_cl * (AGE - 37))
-    vc <- exp(lvc) * (FFM / 37.21)^e_ffm_vc
+    cl <- exp(lcl + etalcl) * (FFM / 37.21)^cov_ffm_cl * exp(cov_age_cl * (AGE - 37))
+    vc <- exp(lvc) * (FFM / 37.21)^cov_ffm_vc
     ka <- exp(lka + iov_ka)
     mtt <- exp(lmtt + iov_mtt)
     ntr <- exp(lntr)

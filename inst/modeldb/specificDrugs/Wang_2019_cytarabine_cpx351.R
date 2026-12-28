@@ -284,14 +284,14 @@ Wang_2019_cytarabine_cpx351 <- function() {
     # a dash for RSE and CI. Results describe the base model as carrying 'an
     # allometric model of BSA on CL, Vc, peripheral clearance (Q), and
     # peripheral volume of distribution (Vp; estimated or fixed)'.
-    e_bsa_cl <- 1.01; label("Body surface area exponent on CL (unitless)") # Table S2 row 'BSA_CL' = 1.01 (SE 0.295, RSE 29.1%, 95% CI 0.434-1.59)
-    e_bsa_vc <- 1.22; label("Body surface area exponent on Vc (unitless)") # Table S2 row 'BSA_Vc' = 1.22 (SE 0.186, RSE 15.3%, 95% CI 0.850-1.58); Table 2 prints 1.21 for the same estimate
-    e_bsa_q <- fixed(1.00); label("Body surface area exponent on Q (unitless)") # Table S2 row 'BSA_Q' = 1.00, SE column reads 'fixed'
-    e_bsa_vp <- fixed(1.00); label("Body surface area exponent on Vp (unitless)") # Table S2 row 'BSA_Vp' = 1.00, SE column reads 'fixed'
+    cov_bsa_cl <- 1.01; label("Body surface area exponent on CL (unitless)") # Table S2 row 'BSA_CL' = 1.01 (SE 0.295, RSE 29.1%, 95% CI 0.434-1.59)
+    cov_bsa_vc <- 1.22; label("Body surface area exponent on Vc (unitless)") # Table S2 row 'BSA_Vc' = 1.22 (SE 0.186, RSE 15.3%, 95% CI 0.850-1.58); Table 2 prints 1.21 for the same estimate
+    cov_bsa_q <- fixed(1.00); label("Body surface area exponent on Q (unitless)") # Table S2 row 'BSA_Q' = 1.00, SE column reads 'fixed'
+    cov_bsa_vp <- fixed(1.00); label("Body surface area exponent on Vp (unitless)") # Table S2 row 'BSA_Vp' = 1.00, SE column reads 'fixed'
 
     # Total-bilirubin power effect on CL, referenced to 0.60 mg/dL. The only
     # covariate beyond BSA retained in the final cytarabine model.
-    e_tbili_cl <- 0.197; label("Total bilirubin exponent on CL (unitless)") # Table S2 row 'BILI_CL' = 0.197 (SE 0.0611, RSE 31.1%, 95% CI 0.0770-0.316); Table 2
+    cov_tbili_cl <- 0.197; label("Total bilirubin exponent on CL (unitless)") # Table S2 row 'BILI_CL' = 0.197 (SE 0.0611, RSE 31.1%, 95% CI 0.0770-0.316); Table 2
 
     # Between-subject variability. Table S2 reports these as omega^2 with the
     # matching %CV in parentheses, and its footnote states the conversion
@@ -331,10 +331,10 @@ Wang_2019_cytarabine_cpx351 <- function() {
     # Table 2, cytarabine column, written out term by term. CPX-351 is dosed
     # per m^2, and Results note the disposition parameters are 'mainly
     # dependent upon BSA and consistent with the current dosing paradigm'.
-    cl <- exp(lcl + etalcl) * (BSA / 1.95)^e_bsa_cl * (tbili_mgdL / 0.60)^e_tbili_cl
-    vc <- exp(lvc + etalvc) * (BSA / 1.95)^e_bsa_vc
-    q <- exp(lq) * (BSA / 1.95)^e_bsa_q
-    vp <- exp(lvp) * (BSA / 1.95)^e_bsa_vp
+    cl <- exp(lcl + etalcl) * (BSA / 1.95)^cov_bsa_cl * (tbili_mgdL / 0.60)^cov_tbili_cl
+    vc <- exp(lvc + etalvc) * (BSA / 1.95)^cov_bsa_vc
+    q <- exp(lq) * (BSA / 1.95)^cov_bsa_q
+    vp <- exp(lvp) * (BSA / 1.95)^cov_bsa_vp
 
     # Per-subject residual error magnitude: the log-scale residual SD is
     # expSd x exp(etaexpSd) (Table S2 equation column).

@@ -6,7 +6,7 @@ role: First-order P-glycoprotein (Pgp) mediated efflux rate constant (1 / time) 
   source estimates one value for the two, additive to the passive return legs `k_brain_central`
   / `k_spinal_cord_central`. The log-transformed `lk_cns_central_pgp` form is used
   in `ini`. Gated off by a knockout indicator (`* (1 - STRAIN_ABCB1A_KO)`) and shifted
-  by a Pgp-inhibitor covariate (`e_conmed_tariquidar_k_cns_central_pgp`).
+  by a Pgp-inhibitor covariate (`cov_conmed_tariquidar_k_cns_central_pgp`).
 source_aliases:
 - alias: kPgp
   note: '`kPgp` (wild type) and `kPgp,TRQ` (tariquidar-treated) -- Chiang 2024 Eqs.

@@ -189,14 +189,14 @@ Centanni_2024_vincristine_mipd <- function() {
   ini({
     # PK, Table 2 (allometric scaling to 70 kg, Table 2 footnote a)
     lcl <- log(42.3); label("Clearance at 70 kg, low-clearance mixture group (L/h)") # Results 'Pharmacokinetic Model': 42.3 L/h/70 kg for the 90% group
-    e_cyp3a5_expr_cl <- fixed(1.87); label("CL ratio of the high-clearance (CYP3A5 high-expresser) group (unitless)") # Methods 'Approximation of Non-estimated Factors': ratio fixed to 1.87 from reference 13; 42.3 x 1.87 = 79.1 L/h/70 kg as reported
+    cov_cyp3a5_expr_cl <- fixed(1.87); label("CL ratio of the high-clearance (CYP3A5 high-expresser) group (unitless)") # Methods 'Approximation of Non-estimated Factors': ratio fixed to 1.87 from reference 13; 42.3 x 1.87 = 79.1 L/h/70 kg as reported
     lvc <- log(23.3); label("Central volume at 70 kg (L)") # Table 2 Vc = 23.3 L (RSE 16%)
     lq <- log(114); label("Intercompartmental clearance at 70 kg (L/h)") # Table 2 Q = 114 L/h (RSE 14%)
     lvp <- log(576); label("Peripheral volume at 70 kg (L)") # Table 2 Vp = 576 L (RSE 20%)
     ltlag <- log(0.058); label("Lag time of an infusion, bag to bloodstream (h)") # Table 2 LAGT = 0.058 h (RSE 18%)
     tinf_mult <- 1.30; label("Multiplier on the documented infusion duration (unitless)") # Table 2 INFT = 1.30 (RSE 4%)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of weight on CL and Q (unitless)") # Methods 'Pharmacokinetic Model': exponent 0.75 for CL
-    e_wt_vc <- fixed(1); label("Allometric exponent of weight on Vc and Vp (unitless)") # Methods 'Pharmacokinetic Model': exponent 1 for distribution parameters
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of weight on CL and Q (unitless)") # Methods 'Pharmacokinetic Model': exponent 0.75 for CL
+    cov_wt_vc <- fixed(1); label("Allometric exponent of weight on Vc and Vp (unitless)") # Methods 'Pharmacokinetic Model': exponent 1 for distribution parameters
 
     # IIV and IOV on CL from the second-stage estimation (Eq. 1; Results
     # 'Pharmacokinetic Model'). CV% = sqrt(exp(omega^2) - 1) as in Table 2
@@ -239,10 +239,10 @@ Centanni_2024_vincristine_mipd <- function() {
 
     iov_cl <- (OCC == 1) * etalcl_oc1 + (OCC == 2) * etalcl_oc2 +
       (OCC == 3) * etalcl_oc3 + (OCC == 4) * etalcl_oc4 + (OCC == 5) * etalcl_oc5
-    cl <- exp(lcl + etalcl + iov_cl) * (WT / 70)^e_wt_cl * e_cyp3a5_expr_cl^CYP3A5_EXPR
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    q <- exp(lq) * (WT / 70)^e_wt_cl
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl + iov_cl) * (WT / 70)^cov_wt_cl * cov_cyp3a5_expr_cl^CYP3A5_EXPR
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    q <- exp(lq) * (WT / 70)^cov_wt_cl
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc
     tlag <- exp(ltlag + etaltlag)
 
     kel <- cl / vc

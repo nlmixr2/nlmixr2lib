@@ -161,7 +161,7 @@ Maggs_2026_rifampicin <- function() {
     fm_desacetylrif <- 0.019
     label("Fraction of the absorbed rifampicin dose converted to 25-desacetyl rifampicin pre-systemically, 1 - FP (fraction)") # Table 3 'FP' (fraction absorbed without first-pass metabolism) = 0.981 (RSE 2%); 1 - 0.981 = 0.019
 
-    e_conmed_fusidic_cl_desacetylrif <- -0.392
+    cov_conmed_fusidic_cl_desacetylrif <- -0.392
     label("Fractional change in 25-desacetyl rifampicin CLM/F with co-administered fusidic acid (fraction)") # Table 3 'Interaction (1 - INT) x CLM/FDesRiF in the presence of FA' = 0.392 (RSE 25%)
 
     # IIV, IOV and residual error are printed as 100% x sqrt(variance
@@ -196,7 +196,7 @@ Maggs_2026_rifampicin <- function() {
     vc <- exp(lvc) * (WT / 70)
     cl_desacetylrif <- exp(lcl_desacetylrif + etalcl_desacetylrif + iov_cl_desacetylrif) *
       (WT / 70)^0.75 *
-      (1 + e_conmed_fusidic_cl_desacetylrif * CONMED_FUSIDIC)
+      (1 + cov_conmed_fusidic_cl_desacetylrif * CONMED_FUSIDIC)
     vc_desacetylrif <- exp(lvc_desacetylrif) * (WT / 70)
 
     # All systemic rifampicin clearance forms 25-desacetyl rifampicin

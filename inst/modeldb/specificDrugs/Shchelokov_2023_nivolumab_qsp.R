@@ -90,8 +90,8 @@ Shchelokov_2023_nivolumab_qsp <- function() {
     lcl     <- fixed(log(0.0094)); label("Clearance CL (L/h)")                                        # Table 1: CL = 0.0094 L/h; = Bajaj 2017 Table 1 CL_REF = 9.4 mL/h
     lvp     <- fixed(log(2.78));   label("Peripheral volume of distribution Vp (L)")                  # Table 1: Vp = 2.78 L; = Bajaj 2017 Table 1 VP_REF = 2.78 L
     lq      <- fixed(log(0.0321)); label("Inter-compartmental clearance Q (L/h)")                     # Table 1: Q = 0.0321 L/h; = Bajaj 2017 Table 1 Q_REF = 32.1 mL/h
-    e_wt_vc <- fixed(0.597);       label("Power exponent of body weight on Vc (unitless)")            # Table 1: VcBW = 0.597; = Bajaj 2017 Table 1 VC_BW = 0.597
-    e_wt_cl <- fixed(0.566);       label("Power exponent of body weight on CL (unitless)")            # Table 1: CLBW = 0.566; = Bajaj 2017 Table 1 CL_BW = 0.566
+    cov_wt_vc <- fixed(0.597);       label("Power exponent of body weight on Vc (unitless)")            # Table 1: VcBW = 0.597; = Bajaj 2017 Table 1 VC_BW = 0.597
+    cov_wt_cl <- fixed(0.566);       label("Power exponent of body weight on CL (unitless)")            # Table 1: CLBW = 0.566; = Bajaj 2017 Table 1 CL_BW = 0.566
 
     # ---------------------------------------------------------------------
     # PD-1 receptor module (Shchelokov 2023 Table 1, rows under "PD-1
@@ -167,8 +167,8 @@ Shchelokov_2023_nivolumab_qsp <- function() {
 
     # -------------------------------------------------------------------
     # Individual parameters (Shchelokov 2023 Eq. 5).
-    vc <- exp(lvc + etalvc) * (WT / ref_wt)^e_wt_vc
-    cl <- exp(lcl + etalcl) * (WT / ref_wt)^e_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / ref_wt)^cov_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / ref_wt)^cov_wt_cl
     vp <- exp(lvp + etalvp)
     q  <- exp(lq)
 

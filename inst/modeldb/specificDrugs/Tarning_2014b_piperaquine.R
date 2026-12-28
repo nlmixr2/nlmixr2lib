@@ -182,8 +182,8 @@ Tarning_2014b_piperaquine <- function() {
     lfdepot <- fixed(log(1)); label("Relative oral bioavailability F (unitless)") # Table 2: F = 1 fixed
 
     # ---- Allometric scaling -----------------------------------------
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F, Q1/F and Q2/F (unitless)") # Supplementary Methods and control stream s03: exponent 0.75 on clearances, fixed
-    e_wt_vc <- fixed(1); label("Allometric exponent on Vc/F, Vp1/F and Vp2/F (unitless)") # Supplementary Methods and control stream s03: exponent 1.0 on volumes, fixed
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F, Q1/F and Q2/F (unitless)") # Supplementary Methods and control stream s03: exponent 0.75 on clearances, fixed
+    cov_wt_vc <- fixed(1); label("Allometric exponent on Vc/F, Vp1/F and Vp2/F (unitless)") # Supplementary Methods and control stream s03: exponent 1.0 on volumes, fixed
 
     # ---- Capillary / venous matrix ----------------------------------
     # Control stream s03: CPC = CPV * CV, i.e. capillary = venous x TF, the
@@ -240,12 +240,12 @@ Tarning_2014b_piperaquine <- function() {
   model({
     # ---- Individual parameters (control stream s03 $PK) -------------
     mtt <- exp(lmtt + etalmtt)
-    cl <- exp(lcl) * (WT / 50)^e_wt_cl
-    vc <- exp(lvc) * (WT / 50)^e_wt_vc
-    q <- exp(lq + etalq) * (WT / 50)^e_wt_cl
-    vp <- exp(lvp + etalvp) * (WT / 50)^e_wt_vc
-    q2 <- exp(lq2) * (WT / 50)^e_wt_cl
-    vp2 <- exp(lvp2 + etalvp2) * (WT / 50)^e_wt_vc
+    cl <- exp(lcl) * (WT / 50)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 50)^cov_wt_vc
+    q <- exp(lq + etalq) * (WT / 50)^cov_wt_cl
+    vp <- exp(lvp + etalvp) * (WT / 50)^cov_wt_vc
+    q2 <- exp(lq2) * (WT / 50)^cov_wt_cl
+    vp2 <- exp(lvp2 + etalvp2) * (WT / 50)^cov_wt_vc
 
     # Three transit compartments plus the dosing compartment give four
     # first-order transfers to the central compartment: KTR = 4 / MTT.

@@ -135,8 +135,8 @@ Pan_2019_rituximab <- function() {
     lemax <- log(35.1538); label("Maximal fractional increase in CD19+ loss rate EMAX (unitless)") # Supplement $THETA(4) = 35.1538; Table 2 Emax 35.2 (RSE 11.8%)
     led50 <- log(0.811751); label("Residual rituximab dose giving half-maximal effect ED50 (mg)") # Supplement $THETA(5) = 0.811751; Table 2 ED50 0.81 mg (RSE 190.3%)
 
-    e_conmed_cyclophosphamide_emax <- 0.381171; label("Fractional increase in EMAX with cyclophosphamide (unitless)") # Supplement $THETA(7) CCOV = 0.381171; Table 2 covCYC 0.38 (RSE 74.4%)
-    e_conmed_mtx_emax <- 0.657277; label("Fractional increase in EMAX with methotrexate (unitless)") # Supplement $THETA(8) CCOV1 = 0.657277; Table 2 covMTX 0.66 (RSE 37.4%)
+    cov_conmed_cyclophosphamide_emax <- 0.381171; label("Fractional increase in EMAX with cyclophosphamide (unitless)") # Supplement $THETA(7) CCOV = 0.381171; Table 2 covCYC 0.38 (RSE 74.4%)
+    cov_conmed_mtx_emax <- 0.657277; label("Fractional increase in EMAX with methotrexate (unitless)") # Supplement $THETA(8) CCOV1 = 0.657277; Table 2 covMTX 0.66 (RSE 37.4%)
 
     # Exponential IIV; supplement $OMEGA variances. Table 2 BSV% = 100*sqrt(omega).
     etalkel ~ 0.54598 # Supplement $OMEGA BSV_KE = 0.54598; Table 2 BSV 73.88%
@@ -155,8 +155,8 @@ Pan_2019_rituximab <- function() {
     rbase <- exp(lrbase + etalrbase)
     kout <- exp(lkout + etalkout)
     emax <- exp(lemax) *
-      (1 + e_conmed_cyclophosphamide_emax * CONMED_CYCLOPHOSPHAMIDE) *
-      (1 + e_conmed_mtx_emax * CONMED_MTX)
+      (1 + cov_conmed_cyclophosphamide_emax * CONMED_CYCLOPHOSPHAMIDE) *
+      (1 + cov_conmed_mtx_emax * CONMED_MTX)
     ed50 <- exp(led50)
     kin <- rbase * kout
 

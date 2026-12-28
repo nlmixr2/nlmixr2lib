@@ -68,11 +68,11 @@ carries its source as an in-file comment. The table below collects them.
 | Formation `fm * kel * central` | sulfolane formed from total CLBu | Figure 1 arrow 'CLBu x MF' and caption |
 | `lcl` (CLBu) | 16.3 L/h | Table 2 (RSE 3.6%); Section 3.3 |
 | `lvc` (VBu, 75 kg) | 61.5 L | Table 2 (RSE 2%) |
-| `e_wt_vc` | 0.854 | Table 2 'COV_V Bu _TBW'; equation (1) `VBu = VBu-typ * (TBW/75)^0.854` |
+| `cov_wt_vc` | 0.854 | Table 2 'COV_V Bu _TBW'; equation (1) `VBu = VBu-typ * (TBW/75)^0.854` |
 | `fm` (MF) | 0.0704 | Table 2 (RSE 28.6%) |
 | `lcl_sulfolane` (CLSu, non-carrier) | 1.61 L/h | Table 2 (RSE 37%) |
 | `lvc_sulfolane` (VSu) | 48.8 L | Table 2 (RSE 35.2%) |
-| `e_gsta1_cl_sulfolane` | 1.43 | Table 2 'COV_CL Su _GSTA1'; equation (2) `CLSu = CLSu-typ * e^1.43` for GSTA1 |
+| `cov_gsta1_cl_sulfolane` | 1.43 | Table 2 'COV_CL Su _GSTA1'; equation (2) `CLSu = CLSu-typ * e^1.43` for GSTA1 |
 | `etalcl` | 0.045188 | Table 2 'IIV CL Bu' 21.5% CV; `log(1 + CV^2)` per the Table 2 footnote |
 | `etalvc` | 0.009950 | Table 2 'IIV V Bu' 10% CV |
 | `etalcl_sulfolane` | 0.820830 | Table 2 'IIV CL Su' 112.8% CV |

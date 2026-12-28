@@ -4,7 +4,7 @@ role: R-desmethylcitalopram (R-DCT), the R-enantiomer of the primary N-demethyla
   metabolite of citalopram. Used for the compartment, parameter, observation and residual-SD
   names of joint enantiomer-resolved parent-plus-metabolite citalopram popPK models
   (`central_dcit_r_enant`, `lcl_dcit_r_enant`, `Cc_dcit_r_enant`, `propSd_dcit_r_enant`,
-  `e_wt_cl_dcit_r_enant`).
+  `cov_wt_cl_dcit_r_enant`).
 example_models: Akil_2016_citalopram.R
 notes: 'Registered as a **single composite token** (`dcit_r_enant`) rather than as
   a composable `dcit` plus the existing `r_enant`, because `checkModelConventions()`

@@ -61,7 +61,7 @@ Wattanakul_2026_paracetamol_fctb <- function() {
     label("Scale parameter lambda of the log-logistic hazard (1/h)") # Table S1 Fever clearance time B: lambda = 0.0776 (RSE 7.7%)
     lgamma <- log(2.37)
     label("Shape parameter gamma of the log-logistic hazard (unitless)") # Table S1 Fever clearance time B: gamma = 2.37 (RSE 3.9%)
-    e_auc_paracetamol_haz <- 0.00126
+    cov_auc_paracetamol_haz <- 0.00126
     label("Linear effect of paracetamol AUC0-72h on the hazard; fractional increase (1/(mg*h/L))") # Table S1 Fever clearance time B: theta_AUC72H = 0.126 per 100 mg*h/L (RSE 50.0%), divided by 100
     # No IIV ('$OMEGA 0 FIX ; IIV_BASELINE HAZARD') and no residual error:
     # the likelihood is carried by the survival / hazard density.
@@ -70,7 +70,7 @@ Wattanakul_2026_paracetamol_fctb <- function() {
   model({
     lambda <- exp(llambda)
     gamma <- exp(lgamma)
-    eff_auc <- 1 + e_auc_paracetamol_haz * AUC_PARACETAMOL
+    eff_auc <- 1 + cov_auc_paracetamol_haz * AUC_PARACETAMOL
 
     # Supplement S3 log-logistic hazard; the 1e-6 offset is the stream's
     # 'DEL = 1E-6', which keeps (lambda * t)^(gamma - 1) finite at t = 0.

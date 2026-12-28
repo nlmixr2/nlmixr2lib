@@ -205,20 +205,20 @@ Keij_2023_amoxicillin <- function() {
     # tested several ways and the 'fixed power (included in the final model)'
     # approach was retained. Table 2 prints both exponents inline in the
     # equations with no RSE and no bootstrap CI, confirming they were fixed.
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on clearance (unitless)")
     # Keij 2023 Table 2 equation: CL_A = TVCL * (BW/70)^0.75 * ...
 
-    e_wt_vc <- fixed(1.00)
+    cov_wt_vc <- fixed(1.00)
     label("Allometric exponent of body weight on central volume (unitless)")
     # Keij 2023 Table 2 equation: V_A = TVV1 * (BW/70)^1.00
 
     # --- Estimated maturation covariate effects on clearance ---
-    e_pna_cl <- 0.357
+    cov_pna_cl <- 0.357
     label("Postnatal-age power exponent on clearance; reference 6.8 days (unitless)")
     # Keij 2023 Table 2, 'theta_PNA': 0.357 (RSE 8%); bootstrap 0.359 (0.30-0.41)
 
-    e_ga_cl <- 2.37
+    cov_ga_cl <- 2.37
     label("Gestational-age power exponent on clearance; reference 35.8 weeks (unitless)")
     # Keij 2023 Table 2, 'theta_GA': 2.37 (RSE 6%); bootstrap 2.37 (2.13-2.61)
 
@@ -258,13 +258,13 @@ Keij_2023_amoxicillin <- function() {
     #    in MONTHS, so the reference is converted once here. The ratio is
     #    unit-invariant, so the exponent transfers unchanged.
     pna_ref_months <- 6.8 / 30.4375
-    f_pna <- (PNA / pna_ref_months)^e_pna_cl
-    f_ga <- (GA / 35.8)^e_ga_cl
+    f_pna <- (PNA / pna_ref_months)^cov_pna_cl
+    f_ga <- (GA / 35.8)^cov_ga_cl
 
     # 2. Individual parameters
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * f_pna * f_ga
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * f_pna * f_ga
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
 
     # 3. Micro-constants
     kel <- cl / vc

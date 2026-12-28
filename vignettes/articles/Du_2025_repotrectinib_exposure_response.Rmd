@@ -713,9 +713,9 @@ cov_contrast <- s11 |>
   ) |>
   pivot_longer(-c(month, regimen), names_to = "contrast", values_to = "table_s11") |>
   mutate(coefficient = case_when(
-    grepl("^ROS1", contrast) ~ theta(er$pfs_ros1, "e_prior_tki_haz"),
-    grepl("TKI pretreated vs naive", contrast) ~ theta(er$pfs_ntrk, "e_prior_tki_haz"),
-    TRUE ~ theta(er$pfs_ntrk, "e_tum_ntrk3_mut_haz")
+    grepl("^ROS1", contrast) ~ theta(er$pfs_ros1, "cov_prior_tki_haz"),
+    grepl("TKI pretreated vs naive", contrast) ~ theta(er$pfs_ntrk, "cov_prior_tki_haz"),
+    TRUE ~ theta(er$pfs_ntrk, "cov_tum_ntrk3_mut_haz")
   ))
 cov_contrast |>
   group_by(contrast) |>
@@ -753,8 +753,8 @@ ref_lcav <- sim_lcav |>
 pred <- sim_lcav |>
   left_join(ref_lcav, by = c("indication", "month")) |>
   mutate(
-    beta = ifelse(indication == "ros1", theta(er$pfs_ros1, "e_cav_haz"),
-                  theta(er$pfs_ntrk, "e_cav_haz")),
+    beta = ifelse(indication == "ros1", theta(er$pfs_ros1, "cov_cav_haz"),
+                  theta(er$pfs_ntrk, "cov_cav_haz")),
     predicted = beta * (med_lcav - ref),
     regimen = as.character(regimen)
   )

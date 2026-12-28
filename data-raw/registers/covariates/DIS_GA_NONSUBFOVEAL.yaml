@@ -22,7 +22,7 @@ notes: General scope -- foveal involvement is graded in every GA trial because i
   governs the visual-acuity consequences of atrophy. Registered in the *nonsubfoveal-is-1*
   direction to match the source-paper convention; document the inversion in `covariateData[[DIS_GA_NONSUBFOVEAL]]$notes`
   when a future paper reports the complementary column. The covariate-effect parameter
-  form is `e_nonsubfov_<param>`. Distinct from `DIS_GA_UNIFOCAL` (lesion multiplicity
+  form is `cov_nonsubfov_<param>`. Distinct from `DIS_GA_UNIFOCAL` (lesion multiplicity
   rather than lesion position).
 gloss: canonical for nonsubfoveal geographic atrophy lesion location indicator
 section: 'Ophthalmology: geographic atrophy lesion characteristics'

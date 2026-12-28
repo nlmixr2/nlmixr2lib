@@ -104,8 +104,8 @@ The same information is available programmatically via
 | `lcl` | log(3.44) L/h | Table 8, p. 23 |
 | `lvc` | log(255) L | Table 8, p. 23 |
 | `lka` | log(1.67) 1/h | Table 8, p. 23 |
-| `e_lbm_cl` | 0.75 (fixed) | p. 19 text under Eq. 5 |
-| `e_wt_vc` | 1 (fixed) | p. 19 text under Eq. 5 |
+| `cov_lbm_cl` | 0.75 (fixed) | p. 19 text under Eq. 5 |
+| `cov_wt_vc` | 1 (fixed) | p. 19 text under Eq. 5 |
 | `etalcl`, `etalvc`, `etalka` block | 0.208; 0.051, 0.199; -0.038, 0.315, 2.57 | Table 8 OMEGA (1,1), (2,1), (2,2), (3,1), (3,2), (3,3) |
 | `addSd` | sqrt(319) = 17.86 ng/mL | Table 8 SIGMA 1,1 (CV% column '17.8 (SD)') |
 | `propSd` | sqrt(0.0481) = 0.2193 | Table 8 SIGMA 2,2 (CV% column 21.9%) |

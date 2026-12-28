@@ -67,7 +67,7 @@ Ding_2024_ivermectin <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Allometric power scaling of CL/F and Q/F (exponent e_wt_cl) and of Vc/F and Vp/F (exponent e_wt_vc), centred on 70 kg (Supplementary Methods 'Ivermectin PK modeling').",
+      notes = "Allometric power scaling of CL/F and Q/F (exponent cov_wt_cl) and of Vc/F and Vp/F (exponent cov_wt_vc), centred on 70 kg (Supplementary Methods 'Ivermectin PK modeling').",
       source_name = "WT"
     ),
     AGE = list(
@@ -248,8 +248,8 @@ Ding_2024_ivermectin <- function() {
     lvp <- log(1140); label("Apparent peripheral volume Vp/F at 70 kg (L)") # Table S3 'Vp/F (L)' = 1,140
     lmtt <- log(2.87); label("Mean absorption transit time MTT (h)") # Table S3 'MTT (h)' = 2.87
     lfdepot <- fixed(log(1)); label("Relative oral bioavailability F (fraction)") # Table S3 'F (%)' = 100 Fix
-    e_wt_cl <- 0.947; label("Allometric exponent of body weight on CL/F and Q/F (unitless)") # Table S3 'Bodyweight on CL/F' = 0.947; NONMEM code applies WTCL to CL and Q
-    e_wt_vc <- 1.33; label("Allometric exponent of body weight on Vc/F and Vp/F (unitless)") # Table S3 'Bodyweight on Vc/F' = 1.33; NONMEM code applies WTV to V2 and V3
+    cov_wt_cl <- 0.947; label("Allometric exponent of body weight on CL/F and Q/F (unitless)") # Table S3 'Bodyweight on CL/F' = 0.947; NONMEM code applies WTCL to CL and Q
+    cov_wt_vc <- 1.33; label("Allometric exponent of body weight on Vc/F and Vp/F (unitless)") # Table S3 'Bodyweight on Vc/F' = 1.33; NONMEM code applies WTV to V2 and V3
 
     # Dengue viral kinetics (Table 1; NONMEM viral-kinetic code)
     lbeta <- log(10^-6.47); label("Infection rate constant beta (mL/copy/day)") # Table 1 'beta (mL/day/copy)' = 10^-6.47
@@ -260,11 +260,11 @@ Ding_2024_ivermectin <- function() {
     lktr_eclipse <- log(6.73); label("Transit rate constant from infected to virus-producing cells KTR (1/day)") # Table 1 'KTR (1/day)' = 6.73
     lt0 <- fixed(log(3.5e5)); label("Initial target-cell concentration T0 (cells/mL)") # Methods 'fixed at a value of 3.5 x 10^5 cells/mL'; NONMEM T0 = 3.5*(10**5) (Table 1 prints 3.5 x 10^6)
     lv0 <- fixed(log(1)); label("Initial viral load V0 (copies/mL)") # Table 1 'V0' = 1 (fixed); Methods '1 dengue RNA copy number/mL'
-    e_sero1_beta <- 0.152; label("Serotype 1 effect on the log10 exponent of beta (fraction)") # Table 1 'Serotype 1 on beta (%)' = 15.2
-    e_sero3_beta <- -0.128; label("Serotype 3 effect on the log10 exponent of beta (fraction)") # Table 1 'Serotype 3 on beta (%)' = -12.8
-    e_sero1_p <- 0.356; label("Serotype 1 effect on the log10 exponent of p (fraction)") # Table 1 'Serotype 1 on p (%)' = 35.6
-    e_sero3_p <- -0.290; label("Serotype 3 effect on the log10 exponent of p (fraction)") # Table 1 'Serotype 3 on p (%)' = -29.0
-    e_age_delta <- 0.0252; label("Fractional change in delta per year of age below 20 years (1/year)") # Table 1 'Age on delta (%)' = 2.5; NONMEM THETA(13) = 0.0252; Supplementary Results '2.52% increase ... per year'
+    cov_sero1_beta <- 0.152; label("Serotype 1 effect on the log10 exponent of beta (fraction)") # Table 1 'Serotype 1 on beta (%)' = 15.2
+    cov_sero3_beta <- -0.128; label("Serotype 3 effect on the log10 exponent of beta (fraction)") # Table 1 'Serotype 3 on beta (%)' = -12.8
+    cov_sero1_p <- 0.356; label("Serotype 1 effect on the log10 exponent of p (fraction)") # Table 1 'Serotype 1 on p (%)' = 35.6
+    cov_sero3_p <- -0.290; label("Serotype 3 effect on the log10 exponent of p (fraction)") # Table 1 'Serotype 3 on p (%)' = -29.0
+    cov_age_delta <- 0.0252; label("Fractional change in delta per year of age below 20 years (1/year)") # Table 1 'Age on delta (%)' = 2.5; NONMEM THETA(13) = 0.0252; Supplementary Results '2.52% increase ... per year'
 
     # Dengue-specific IgM and IgG sigmoidal Emax time courses (Supplementary Table S4)
     lemax_igm <- log(99.5); label("Maximum dengue-specific IgM level (unitless)") # Table S4 IgM 'Emax' = 99.5
@@ -280,9 +280,9 @@ Ding_2024_ivermectin <- function() {
     let50_ns1 <- log(8.3); label("Time to half-maximal NS1 secretion ET50,NS1 (day)") # Table 2 'ET50,NS1 (days)' = 8.3
     lgam_ns1 <- log(18.0); label("Shape factor of the NS1 secretion time course (unitless)") # Table 2 'gamma NS1' = 18.0
     lkbase_ns1 <- log(0.479); label("Baseline NS1 elimination rate constant kbase (1/day)") # Table 2 'k base' = 0.479
-    e_ns1igg_kb <- 0.112; label("Slope of NS1 elimination on time x (ln NS1-specific IgG - 4) (1/day^2)") # Table 2 'NS1-specific IgG on kB' = 0.112
-    e_primary_et50 <- 0.231; label("Primary-infection effect on ET50,NS1 (fraction)") # Table 2 'Primary infection on ET50,NS1 (%)' = 23.1
-    e_age_kbase <- -0.301; label("Fractional change in kbase per year of age below 20 years (1/year)") # Table 2 'Age on k base (%)' = -30.1
+    cov_ns1igg_kb <- 0.112; label("Slope of NS1 elimination on time x (ln NS1-specific IgG - 4) (1/day^2)") # Table 2 'NS1-specific IgG on kB' = 0.112
+    cov_primary_et50 <- 0.231; label("Primary-infection effect on ET50,NS1 (fraction)") # Table 2 'Primary infection on ET50,NS1 (%)' = 23.1
+    cov_age_kbase <- -0.301; label("Fractional change in kbase per year of age below 20 years (1/year)") # Table 2 'Age on k base (%)' = -30.1
     emax_ivm <- fixed(0.99); label("Maximum inhibition of NS1 secretion by ivermectin (fraction)") # Table 2 'Maximum effect of ivermectin on E max,NS1' = 0.99 (fixed)
     lec50_ivm <- log(67.5); label("Ivermectin concentration giving half-maximal NS1 inhibition EC50 (ng/mL)") # Table 2 'EC50 of ivermectin concentration (ng/mL)' = 67.5
 
@@ -313,10 +313,10 @@ Ding_2024_ivermectin <- function() {
 
   model({
     # Ivermectin PK; parameters are reported per hour and converted to per day
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * 24
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
-    q <- exp(lq + etalq) * (WT / 70)^e_wt_cl * 24
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * 24
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
+    q <- exp(lq + etalq) * (WT / 70)^cov_wt_cl * 24
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc
     mtt <- exp(lmtt + etalmtt) / 24
     # Dose compartment plus six transit compartments: ktr = (NN + 1) / MTT with NN = 6
     ktr <- 7 / mtt
@@ -340,9 +340,9 @@ Ding_2024_ivermectin <- function() {
 
     # Viral kinetics; serotype effects multiply the log10 exponent of beta and
     # p, as in the NONMEM code (TVBETA = THETA(1) * CSERO1; BETA = 10**TVBETA)
-    beta <- exp(lbeta * (1 + e_sero1_beta * DENV_SEROTYPE1 + e_sero3_beta * DENV_SEROTYPE3) + etalbeta)
-    p <- exp(lp * (1 + e_sero1_p * DENV_SEROTYPE1 + e_sero3_p * DENV_SEROTYPE3))
-    delta <- exp(ldelta + etaldelta) * (1 + e_age_delta * (min(AGE, 20) - 20))
+    beta <- exp(lbeta * (1 + cov_sero1_beta * DENV_SEROTYPE1 + cov_sero3_beta * DENV_SEROTYPE3) + etalbeta)
+    p <- exp(lp * (1 + cov_sero1_p * DENV_SEROTYPE1 + cov_sero3_p * DENV_SEROTYPE3))
+    delta <- exp(ldelta + etaldelta) * (1 + cov_age_delta * (min(AGE, 20) - 20))
     kel_virus <- exp(lkel_virus)
     kab <- exp(lkab)
     ktr_eclipse <- exp(lktr_eclipse)
@@ -352,12 +352,12 @@ Ding_2024_ivermectin <- function() {
     # NS1 kinetics
     ktr_ns1 <- exp(lktr_ns1 + etalktr_ns1)
     emax_ns1 <- exp(lemax_ns1)
-    et50_ns1 <- exp(let50_ns1 + etalet50_ns1) * (1 + e_primary_et50 * DENV_PRIMARY)
+    et50_ns1 <- exp(let50_ns1 + etalet50_ns1) * (1 + cov_primary_et50 * DENV_PRIMARY)
     gam_ns1 <- exp(lgam_ns1)
     kp_ns1 <- emax_ns1 * t^gam_ns1 / (t^gam_ns1 + et50_ns1^gam_ns1)
     # Elimination rises linearly with time once ln(NS1-specific IgG) exceeds 4
-    kb_ns1 <- (exp(lkbase_ns1) * (1 + e_age_kbase * (min(AGE, 20) - 20)) +
-      e_ns1igg_kb * t * max(log(ABNS1_IGG) - 4, 0)) * exp(etalkbase_ns1)
+    kb_ns1 <- (exp(lkbase_ns1) * (1 + cov_age_kbase * (min(AGE, 20) - 20)) +
+      cov_ns1igg_kb * t * max(log(ABNS1_IGG) - 4, 0)) * exp(etalkbase_ns1)
     ec50_ivm <- exp(lec50_ivm)
 
     d/dt(depot) <- -ktr * depot

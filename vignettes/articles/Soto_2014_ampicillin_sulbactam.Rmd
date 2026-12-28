@@ -74,8 +74,8 @@ collects them in one place for review. All values come from Soto 2014 Table 2,
 | `lvc_sbt` (sulbactam central volume V1) | `log(10.2)` L | Table 2 sulbactam row V1(2) = 10.2 (RSE 7.04%) |
 | `lq_sbt` (sulbactam intercompartmental clearance Q) | `log(4.58)` L/h | Table 2 sulbactam row Q(2) = 4.58 (RSE 28.2%) |
 | `lvp_sbt` (sulbactam peripheral volume V2 at WT = 51.2 kg) | `log(4.04)` L | Table 2 sulbactam row V2(2) = 4.04 (RSE 12.1%) |
-| `e_crcl_cl` (shared CLcr power exponent on CL for both drugs) | `0.701` | Table 2 theta CLcr on CL (RSE 7.65%); shared in combined final model |
-| `e_wt_vp` (WT linear allometric exponent on V2 for both drugs, FIXED) | `fixed(1.0)` | Table 2 theta BWT on V2 = 1.00 Fix; combined final model |
+| `cov_crcl_cl` (shared CLcr power exponent on CL for both drugs) | `0.701` | Table 2 theta CLcr on CL (RSE 7.65%); shared in combined final model |
+| `cov_wt_vp` (WT linear allometric exponent on V2 for both drugs, FIXED) | `fixed(1.0)` | Table 2 theta BWT on V2 = 1.00 Fix; combined final model |
 | `etalcl` + `etalcl_sbt` block (variances and rho = 0.858) | `c(0.148^2, 0.858 * 0.148 * 0.152, 0.152^2)` | Table 2 CV[eta_CL] 14.8% / 15.2%; rho = 0.858 (RSE 34.8%) |
 | `etalvp` (ampicillin V2 IIV) | `0.152^2` | Table 2 CV[eta_V2,i(1)] = 15.2% (RSE 36.2%); no cross-drug correlation |
 | `etalvp_sbt` (sulbactam V2 IIV) | `0.148^2` | Table 2 CV[eta_V2,i(2)] = 14.8% (RSE 28.3%); no cross-drug correlation |
@@ -428,7 +428,7 @@ source paper rather than tuned to match.
   Both drugs use the same fixed exponent.
 - **Single shared theta_CLcr.** Integrating the two drug-specific CLcr
   exponents into a single common parameter increased OFV by only 0.054
-  points; the final model uses one shared `e_crcl_cl = 0.701` applied to
+  points; the final model uses one shared `cov_crcl_cl = 0.701` applied to
   CL of both drugs.
 - **No V2 IIV correlation across drugs.** The cross-drug correlation of
   eta_V2 was not statistically significant (delta OFV = -0.673; Results,

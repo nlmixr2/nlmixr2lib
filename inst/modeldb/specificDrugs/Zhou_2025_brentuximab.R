@@ -136,13 +136,13 @@ Zhou_2025_brentuximab <- function() {
 
     # ADC covariate effects (Zhou 2025 Table S1; reference values from the
     # NONMEM control stream NBSA = BSA/1.8, NALB = ALB/40, NLDIAM = LDIAM/41).
-    e_bsa_cl    <- 1.38;   label("Power exponent of (BSA/1.8) on ADC CL (unitless)")               # Zhou 2025 Table S1: 1.38 (23.2% RSE)
-    e_alb_cl    <- -0.776; label("Power exponent of (ALB/40) on ADC CL (unitless)")                # Zhou 2025 Table S1: -0.776 (12.3% RSE)
-    e_tumsz_cl  <- 0.12;   label("Power exponent of (TUMSZ/41) on ADC CL (unitless)")              # Zhou 2025 Table S1: 0.12 (17.3% RSE)
-    e_nonhl_q2  <- 0.509;  label("Power-form multiplier of non-HL on ADC Q2, exponent 1 - TUMTP_HODGKIN_CLASSICAL (unitless)") # Zhou 2025 Table S1: 0.509 (32.2% RSE)
-    e_bsa_vp2   <- 1.96;   label("Power exponent of (BSA/1.8) on ADC V3 = vp2 (unitless)")         # Zhou 2025 Table S1: 1.96 (20.8% RSE)
-    e_ada_cl    <- 2.6;    label("Power-form multiplier of ADA positivity on ADC CL, cl times e_ada_cl^ADA_POS (unitless)") # Zhou 2025 Table S1: 2.6 (6.4% RSE)
-    e_avd_cl    <- 2.12;   label("Power-form multiplier of A+AVD coadministration on ADC CL, cl times e_avd_cl^CONMED_AVD (unitless)") # Zhou 2025 Table S1: 2.12 (18.7% RSE) — supplement table label of 'theta13' for this row is a typo (control stream confirms theta14)
+    cov_bsa_cl    <- 1.38;   label("Power exponent of (BSA/1.8) on ADC CL (unitless)")               # Zhou 2025 Table S1: 1.38 (23.2% RSE)
+    cov_alb_cl    <- -0.776; label("Power exponent of (ALB/40) on ADC CL (unitless)")                # Zhou 2025 Table S1: -0.776 (12.3% RSE)
+    cov_tumsz_cl  <- 0.12;   label("Power exponent of (TUMSZ/41) on ADC CL (unitless)")              # Zhou 2025 Table S1: 0.12 (17.3% RSE)
+    cov_nonhl_q2  <- 0.509;  label("Power-form multiplier of non-HL on ADC Q2, exponent 1 - TUMTP_HODGKIN_CLASSICAL (unitless)") # Zhou 2025 Table S1: 0.509 (32.2% RSE)
+    cov_bsa_vp2   <- 1.96;   label("Power exponent of (BSA/1.8) on ADC V3 = vp2 (unitless)")         # Zhou 2025 Table S1: 1.96 (20.8% RSE)
+    cov_ada_cl    <- 2.6;    label("Power-form multiplier of ADA positivity on ADC CL, cl times cov_ada_cl^ADA_POS (unitless)") # Zhou 2025 Table S1: 2.6 (6.4% RSE)
+    cov_avd_cl    <- 2.12;   label("Power-form multiplier of A+AVD coadministration on ADC CL, cl times cov_avd_cl^CONMED_AVD (unitless)") # Zhou 2025 Table S1: 2.12 (18.7% RSE) — supplement table label of 'theta13' for this row is a typo (control stream confirms theta14)
 
     # MMAE structural parameters (Zhou 2025 Table S2; 2-compartment linear with
     # an upstream Target binding pool and Lag compartment fed by ADC, ADVAN13
@@ -159,14 +159,14 @@ Zhou_2025_brentuximab <- function() {
 
     # MMAE covariate effects (Zhou 2025 Table S2; reference values from the
     # NONMEM control stream NCREAT = CREAT/45.689, NALB = ALB/40, NBSA = BSA/1.8).
-    e_creat_cl_mmae    <- -0.0952; label("Power exponent of (CREAT/45.689) on MMAE CL (unitless)")          # Zhou 2025 Table S2: -0.0952 (9.3% RSE)
-    e_alb_cl_mmae      <- -0.0805; label("Power exponent of (ALB/40) on MMAE CL (unitless)")                # Zhou 2025 Table S2: -0.0805 (27.5% RSE)
-    e_bsa_cl_mmae      <- 0.772;   label("Power exponent of (BSA/1.8) on MMAE CL (unitless)")               # Zhou 2025 Table S2: 0.772 (8.4% RSE)
-    e_ada_cl_mmae      <- 0.696;   label("Power-form multiplier of ADA positivity on MMAE CL, clm times e_ada_cl_mmae^ADA_POS (unitless)") # Zhou 2025 Table S2: 0.696 (5.3% RSE)
-    e_nonhl_vc_mmae    <- 0.296;   label("Power-form multiplier of non-HL on MMAE VM, exponent 1 - TUMTP_HODGKIN_CLASSICAL (unitless)") # Zhou 2025 Table S2: 0.296 (15.1% RSE)
-    e_bsa_vc_mmae      <- 0.546;   label("Power exponent of (BSA/1.8) on MMAE VM (unitless)")               # Zhou 2025 Table S2: 0.546 (9.7% RSE)
-    e_nonhl_alfm_mmae  <- 0.884;   label("Power-form multiplier of non-HL on ALFM, exponent 1 - TUMTP_HODGKIN_CLASSICAL (unitless)") # Zhou 2025 Table S2: 0.884 (17.7% RSE)
-    e_alb_kd_mmae      <- -4.11;   label("Power exponent of (ALB/40) on MMAE Kd (unitless)")                # Zhou 2025 Table S2: -4.11 (3.3% RSE)
+    cov_creat_cl_mmae    <- -0.0952; label("Power exponent of (CREAT/45.689) on MMAE CL (unitless)")          # Zhou 2025 Table S2: -0.0952 (9.3% RSE)
+    cov_alb_cl_mmae      <- -0.0805; label("Power exponent of (ALB/40) on MMAE CL (unitless)")                # Zhou 2025 Table S2: -0.0805 (27.5% RSE)
+    cov_bsa_cl_mmae      <- 0.772;   label("Power exponent of (BSA/1.8) on MMAE CL (unitless)")               # Zhou 2025 Table S2: 0.772 (8.4% RSE)
+    cov_ada_cl_mmae      <- 0.696;   label("Power-form multiplier of ADA positivity on MMAE CL, clm times cov_ada_cl_mmae^ADA_POS (unitless)") # Zhou 2025 Table S2: 0.696 (5.3% RSE)
+    cov_nonhl_vc_mmae    <- 0.296;   label("Power-form multiplier of non-HL on MMAE VM, exponent 1 - TUMTP_HODGKIN_CLASSICAL (unitless)") # Zhou 2025 Table S2: 0.296 (15.1% RSE)
+    cov_bsa_vc_mmae      <- 0.546;   label("Power exponent of (BSA/1.8) on MMAE VM (unitless)")               # Zhou 2025 Table S2: 0.546 (9.7% RSE)
+    cov_nonhl_alfm_mmae  <- 0.884;   label("Power-form multiplier of non-HL on ALFM, exponent 1 - TUMTP_HODGKIN_CLASSICAL (unitless)") # Zhou 2025 Table S2: 0.884 (17.7% RSE)
+    cov_alb_kd_mmae      <- -4.11;   label("Power exponent of (ALB/40) on MMAE Kd (unitless)")                # Zhou 2025 Table S2: -4.11 (3.3% RSE)
 
     # IIV (log-normal). %CV from Zhou 2025 Tables S1 and S2; converted via
     # omega^2 = log(CV^2 + 1). Off-diagonal correlations are not reported in
@@ -203,28 +203,28 @@ Zhou_2025_brentuximab <- function() {
 
     # 2. Individual ADC parameters
     cl_adc <- exp(lcl + etalcl) *
-              nbsa^e_bsa_cl *
-              nalb^e_alb_cl *
-              ntumsz^e_tumsz_cl *
-              e_ada_cl^ADA_POS *
-              e_avd_cl^CONMED_AVD
+              nbsa^cov_bsa_cl *
+              nalb^cov_alb_cl *
+              ntumsz^cov_tumsz_cl *
+              cov_ada_cl^ADA_POS *
+              cov_avd_cl^CONMED_AVD
     v1_adc <- exp(lvc)
-    q2_adc <- exp(lq + etalq) * e_nonhl_q2^nonhl
+    q2_adc <- exp(lq + etalq) * cov_nonhl_q2^nonhl
     v2_adc <- exp(lvp)
     q3_adc <- exp(lq2)
-    v3_adc <- exp(lvp2 + etalvp2) * nbsa^e_bsa_vp2
+    v3_adc <- exp(lvp2 + etalvp2) * nbsa^cov_bsa_vp2
 
     # 2b. Individual MMAE parameters
     cl_mmae <- exp(lcl_mmae + etalcl_mmae) *
-               ncreat^e_creat_cl_mmae *
-               nalb^e_alb_cl_mmae *
-               nbsa^e_bsa_cl_mmae *
-               e_ada_cl_mmae^ADA_POS
-    vc_mmae <- exp(lvc_mmae + etalvc_mmae) * e_nonhl_vc_mmae^nonhl * nbsa^e_bsa_vc_mmae
+               ncreat^cov_creat_cl_mmae *
+               nalb^cov_alb_cl_mmae *
+               nbsa^cov_bsa_cl_mmae *
+               cov_ada_cl_mmae^ADA_POS
+    vc_mmae <- exp(lvc_mmae + etalvc_mmae) * cov_nonhl_vc_mmae^nonhl * nbsa^cov_bsa_vc_mmae
     qm      <- exp(lq_mmae)
     vp_mmae <- exp(lvp_mmae)
-    kd      <- exp(lkd_mmae + etalkd_mmae) * nalb^e_alb_kd_mmae
-    alfm    <- exp(lalfm_mmae + etalalfm_mmae) * e_nonhl_alfm_mmae^nonhl
+    kd      <- exp(lkd_mmae + etalkd_mmae) * nalb^cov_alb_kd_mmae
+    alfm    <- exp(lalfm_mmae + etalalfm_mmae) * cov_nonhl_alfm_mmae^nonhl
     klag    <- exp(lklag_mmae)
 
     # 3. Micro-constants

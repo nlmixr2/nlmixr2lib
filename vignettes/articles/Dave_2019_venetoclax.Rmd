@@ -65,14 +65,14 @@ Every `ini()` value carries an in-file comment in
 | `lvp` (V3/F) | log(147) L | Table 2 'V3 (L)' |
 | `lka` (KA) | log(3.83) 1/day | Table 2 'KA (1/day)' |
 | `ltlag` (ALAG, fed only) | log(0.04) day | Table 2 'ALAG (day)'; PK code `IF(FOOD.GE.1) ALAG1 = THETA(8)` |
-| `e_conmed_rifampicin_cl` | 2.67 | Table 2 'Rifampin on CL'; PK code `CL = THETA(1)*THETA(15)` |
+| `cov_conmed_rifampicin_cl` | 2.67 | Table 2 'Rifampin on CL'; PK code `CL = THETA(1)*THETA(15)` |
 | `lfdepot` | fixed(log(1)) | Table 2 'Low fat on F1' = 1; PK code `TVF1=1`, `TVFA=1` |
-| `e_fasted_fdepot` | 0.29 | Table 2 'Fasting on F1' |
-| `e_modhighfat_fdepot` | 1.47 | Table 2 'Moderate/high-fat on F1' |
-| `e_conmed_azithromycin_fdepot` | 0.65 | Table 2 'Azithromycin on F1' |
-| `e_race_chinese_fdepot` | 1.53 | Table 2 'Chinese on F1' |
-| `e_conmed_rifampicin_fdepot` | 4.91 | Table 2 'Rifampin on F1' |
-| `e_dose_fdepot` | fixed(-0.178) | Table 2 'Dose nonlinearity on F1' (Fixed); PK code `(DOSE/400)**(THETA(14))` |
+| `cov_fasted_fdepot` | 0.29 | Table 2 'Fasting on F1' |
+| `cov_modhighfat_fdepot` | 1.47 | Table 2 'Moderate/high-fat on F1' |
+| `cov_conmed_azithromycin_fdepot` | 0.65 | Table 2 'Azithromycin on F1' |
+| `cov_race_chinese_fdepot` | 1.53 | Table 2 'Chinese on F1' |
+| `cov_conmed_rifampicin_fdepot` | 4.91 | Table 2 'Rifampin on F1' |
+| `cov_dose_fdepot` | fixed(-0.178) | Table 2 'Dose nonlinearity on F1' (Fixed); PK code `(DOSE/400)**(THETA(14))` |
 | `lthalf` | log(37.5) day | Table 2 't 1/2 (days)'; PD code `DELTA = LOG(2)/THETA(1)` |
 | `lktr` (kin = ktr) | log(0.1) 1/day | Table 2 'k in, proliferation (and transit maturation) rate'; PD code `KTR = KIN` |
 | `lgamma` | log(0.1) | Table 2 'Feedback exponent' |

@@ -79,7 +79,7 @@ below consolidates the full equation and parameter trace for both models.
 | First-order | `lka` (`tvka`) | `log(2.19)` (1/h) | Table 3, Final model (CV% 17.51) |
 | First-order | `lvc` (`tvV`) | `log(11054.90)` (mL) | Table 3, Final model (CV% 4.86) |
 | First-order | `lcl` (`tvCL`) | `log(230.00)` (mL/h) | Table 3, Final model (CV% 10.15) |
-| First-order | `e_dose_low_cl` (`dCLdose`) | `2.64` (unitless) | Table 3, Final model (CV% 26.76); Equation (5) |
+| First-order | `cov_dose_low_cl` (`dCLdose`) | `2.64` (unitless) | Table 3, Final model (CV% 26.76); Equation (5) |
 | First-order | `etalka` (IIV variance) | `2.8e-6` | Table 3, Final model |
 | First-order | `etalvc` (IIV variance) | `5.6e-6` | Table 3, Final model |
 | First-order | `etalcl` (IIV variance) | `0.11` | Table 3, Final model |
@@ -90,7 +90,7 @@ below consolidates the full equation and parameter trace for both models.
 | Michaelis-Menten | `lvc` (`tvV`) | `log(12325.70)` (mL) | Table 4, Final model (CV% 4.00) |
 | Michaelis-Menten | `lkm` (`tvKm`) | `log(0.27)` (ug/mL) | Table 4, Final model (CV% 45.39) |
 | Michaelis-Menten | `lvmax` (`tvVmax`) | `log(384.32)` (ug/h) | Table 4, Final model (CV% 16.36) |
-| Michaelis-Menten | `e_wt_vc` (`dVdweight`) | `1.25` (unitless) | Table 4, Final model (CV% 18.04); Equation (10) |
+| Michaelis-Menten | `cov_wt_vc` (`dVdweight`) | `1.25` (unitless) | Table 4, Final model (CV% 18.04); Equation (10) |
 | Michaelis-Menten | `etalka` (IIV variance) | `3.20e-5` | Table 4, Final model |
 | Michaelis-Menten | `etalvc` (IIV variance) | `0.0087` | Table 4, Final model |
 | Michaelis-Menten | `etalkm` (IIV variance) | `3.23e-5` | Table 4, Final model |
@@ -596,7 +596,7 @@ Key observations from the side-by-side NCA comparisons:
      alongside `tvVd` and could not yield the finite precision reported in
      Table 4 (`tvV = 12325.70 mL`, CV% 4.00; `dVdweight = 1.25`, CV% 18.04).
      The packaged Michaelis-Menten model uses the standard Phoenix NLME power
-     covariate form `vc <- exp(lvc + etalvc) * (WT / 4.69)^e_wt_vc`, centered on
+     covariate form `vc <- exp(lvc + etalvc) * (WT / 4.69)^cov_wt_vc`, centered on
      the cohort mean body weight of 4.69 kg (Methods, *Animals*).
   3. In Results (*Simulations and model validation*), the narrative text swaps
      the panel labels "Figure 3a" and "Figure 3b" relative to the actual Figure 3

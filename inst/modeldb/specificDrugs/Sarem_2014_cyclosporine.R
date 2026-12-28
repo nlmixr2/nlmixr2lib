@@ -81,16 +81,16 @@ Sarem_2014_cyclosporine <- function() {
     ltlag <- log(0.46); label("Absorption lag time before the dosage-form factor (h)") # Table 5 theta6 = 0.46
     lfdepot <- log(0.59); label("Oral bioavailability F (fraction)") # Table 5 theta7 = 0.59
 
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of weight on CL (unitless)") # Table 5 CL equation (WT/36.1)**0.75; Results 'powers of 3/4 and 1'
-    e_wt_vc <- fixed(1); label("Allometric exponent of weight on Vc (unitless)") # Table 5 Vc equation (WT/36.1)
-    e_age_cl <- -0.32; label("Power exponent of age on CL (unitless)") # Table 5 theta10 = -0.32
-    e_alp_cl <- 0.0017; label("Linear effect of alkaline phosphatase on CL (L/U)") # Table 5 theta11 = 0.0017
-    e_age_vc <- -0.39; label("Power exponent of age on Vc (unitless)") # Table 5 theta13 = -0.39
-    e_wt_q <- 0.023; label("Linear effect of weight on Q (1/kg)") # Table 5 theta12 = 0.023
-    e_pod_tlag <- 0.005; label("Exponential effect of time post transplantation on the lag time (1/week)") # Table 5 theta8 = 0.005
-    e_form_susp_tlag <- -0.39; label("Fractional change in lag time for the oral suspension (fraction)") # Table 5 theta9 = -0.39 for suspension
-    e_form_cap_tlag <- -0.022; label("Fractional change in lag time for the capsule (fraction)") # Table 5 theta9 = -0.022 for capsule
-    e_age_tlag <- -0.014; label("Linear effect of age on the lag time (1/year)") # Table 5 theta14 = -0.014
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of weight on CL (unitless)") # Table 5 CL equation (WT/36.1)**0.75; Results 'powers of 3/4 and 1'
+    cov_wt_vc <- fixed(1); label("Allometric exponent of weight on Vc (unitless)") # Table 5 Vc equation (WT/36.1)
+    cov_age_cl <- -0.32; label("Power exponent of age on CL (unitless)") # Table 5 theta10 = -0.32
+    cov_alp_cl <- 0.0017; label("Linear effect of alkaline phosphatase on CL (L/U)") # Table 5 theta11 = 0.0017
+    cov_age_vc <- -0.39; label("Power exponent of age on Vc (unitless)") # Table 5 theta13 = -0.39
+    cov_wt_q <- 0.023; label("Linear effect of weight on Q (1/kg)") # Table 5 theta12 = 0.023
+    cov_pod_tlag <- 0.005; label("Exponential effect of time post transplantation on the lag time (1/week)") # Table 5 theta8 = 0.005
+    cov_form_susp_tlag <- -0.39; label("Fractional change in lag time for the oral suspension (fraction)") # Table 5 theta9 = -0.39 for suspension
+    cov_form_cap_tlag <- -0.022; label("Fractional change in lag time for the capsule (fraction)") # Table 5 theta9 = -0.022 for capsule
+    cov_age_tlag <- -0.014; label("Linear effect of age on the lag time (1/year)") # Table 5 theta14 = -0.014
 
     # IIV: Table 5 'Inter-individual variability %' read as CV%, omega^2 = log(1 + CV^2).
     etalcl ~ log(1 + 0.17^2) # Table 5 CL IIV 17 %: log(1 + 0.17^2)
@@ -106,14 +106,14 @@ Sarem_2014_cyclosporine <- function() {
     # Time post transplantation in weeks (see covariateData$POD notes).
     tpt_wk <- POD / 7
 
-    cl <- exp(lcl + etalcl) * (WT / 36.1)^e_wt_cl * (AGE / 11.82)^e_age_cl * (1 + e_alp_cl * (ALP - 99))
-    vc <- exp(lvc + etalvc) * (WT / 36.1)^e_wt_vc * (AGE / 11.82)^e_age_vc
-    q <- exp(lq + etalq) * (1 + e_wt_q * (WT - 36.1))
+    cl <- exp(lcl + etalcl) * (WT / 36.1)^cov_wt_cl * (AGE / 11.82)^cov_age_cl * (1 + cov_alp_cl * (ALP - 99))
+    vc <- exp(lvc + etalvc) * (WT / 36.1)^cov_wt_vc * (AGE / 11.82)^cov_age_vc
+    q <- exp(lq + etalq) * (1 + cov_wt_q * (WT - 36.1))
     vp <- exp(lvp)
     ka <- exp(lka + etalka)
-    tlag <- exp(ltlag) * exp(e_pod_tlag * (tpt_wk - 3.71)) *
-      (1 + e_form_susp_tlag * FORM_CYCLOSPORINE_SUSP + e_form_cap_tlag * (1 - FORM_CYCLOSPORINE_SUSP)) *
-      (1 + e_age_tlag * (AGE - 11.82))
+    tlag <- exp(ltlag) * exp(cov_pod_tlag * (tpt_wk - 3.71)) *
+      (1 + cov_form_susp_tlag * FORM_CYCLOSPORINE_SUSP + cov_form_cap_tlag * (1 - FORM_CYCLOSPORINE_SUSP)) *
+      (1 + cov_age_tlag * (AGE - 11.82))
     fdepot <- exp(lfdepot + etalfdepot)
 
     kel <- cl / vc

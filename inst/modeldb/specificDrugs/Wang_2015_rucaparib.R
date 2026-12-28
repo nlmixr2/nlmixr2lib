@@ -83,7 +83,7 @@ Wang_2015_rucaparib <- function() {
 
     # Covariate effect -- power exponent on (BL_PARP_PBL / BLB_median) for Emin
     # (Wang 2015 equation 2: Emin = TV(Emin) * (BLB / BLB_median)^alpha)
-    e_bl_parp_pbl_emin <- 0.620; label("Power exponent on (BL_PARP_PBL / 90.8) ratio for Emin (unitless)") # Wang 2015 Table 2: alpha1 = 0.620 (RSE 14.2%)
+    cov_bl_parp_pbl_emin <- 0.620; label("Power exponent on (BL_PARP_PBL / 90.8) ratio for Emin (unitless)") # Wang 2015 Table 2: alpha1 = 0.620 (RSE 14.2%)
 
     # IIV -- Wang 2015 Table 1 reports CV% on the log-normal scale; omega^2 = log(1 + CV^2)
     # The paper text states "IIV on all PK parameters" but Table 1 reports IIV
@@ -143,7 +143,7 @@ Wang_2015_rucaparib <- function() {
     # cohort median BLB_median is not published; 90.8 pmol/10^6 PBL is used as a
     # defensible stand-in (TV(E0) from Wang 2015 Table 2); for typical-value
     # simulation set BL_PARP_PBL = 90.8 so emin = emin_tv.
-    emin <- emin_tv * (BL_PARP_PBL / 90.8)^e_bl_parp_pbl_emin
+    emin <- emin_tv * (BL_PARP_PBL / 90.8)^cov_bl_parp_pbl_emin
 
     # Direct-effect Emax inhibition (Wang 2015 equation 1)
     parpPbl <- e0 - (e0 - emin) * Cc / (ic50 + Cc)

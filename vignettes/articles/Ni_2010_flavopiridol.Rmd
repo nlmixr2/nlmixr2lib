@@ -65,10 +65,10 @@ covariate equations are the paper's Methods Eq. 1 (power model,
 | `lvc` (V1, rs11045819 C/C) | log(60.6) L | Table 7 (Table 8 theta2) |
 | `lq` (Q at 0.68 mg/dL bilirubin) | log(8.5) L/h | Table 7 (Table 8 theta3) |
 | `lvp` (V2, rs8187710 G/G) | log(181) L | Table 7 (Table 8 theta4) |
-| `e_tbili_q` | 0.939 | Table 7 'thetaBIL (on Q)'; Eq. 1 |
+| `cov_tbili_q` | 0.939 | Table 7 'thetaBIL (on Q)'; Eq. 1 |
 | Bilirubin reference 0.68 mg/dL | 0.68 | Table 1 median of the 35 patients |
-| `e_snp_slco1b1_rs11045819_vc` | 0.417 | Table 7; Eq. 2 |
-| `e_snp_abcc2_rs8187710_vp` | -0.68 | Table 7; Eq. 2 |
+| `cov_snp_slco1b1_rs11045819_vc` | 0.417 | Table 7; Eq. 2 |
+| `cov_snp_abcc2_rs8187710_vp` | -0.68 | Table 7; Eq. 2 |
 | `etalcl` | 0.178^2 | Table 7 BSV 17.8% (Table 8 OMEGA1 0.18) |
 | `etalq` | 0.574^2 | Table 7 BSV 57.4% (Table 8 OMEGA4 0.57) |
 | `etalvp` | 0.605^2 | Table 7 BSV 60.5% (Table 8 OMEGA5 0.6) |

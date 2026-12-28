@@ -152,15 +152,15 @@ Xu_2012_rivaroxaban <- function() {
     label("Relative bioavailability for a dose above 10 mg, vs the 2.5 mg reference (fraction)") # Table 2: F (dose > 10 mg rel 2.5 mg) 0.705 (%SE 11.2)
 
     # Covariate effects on CL/F (linear, centred at the Table 1 medians).
-    e_age_cl <- -0.0112
+    cov_age_cl <- -0.0112
     label("Fractional change in CL/F per year of age above 57 years (1/year)") # Table 2: Age on CL/F -0.0112 (%SE 8.82); footnote '-0.00112' is a dropped-digit typo
-    e_creat_cl <- -0.151
+    cov_creat_cl <- -0.151
     label("Fractional change in CL/F per mg/dL of serum creatinine above 0.95 mg/dL (dL/mg)") # Table 2: SCR on CL/F -0.151 (%SE 20.3)
 
     # Covariate effects on V/F (linear, centred at the Table 1 medians).
-    e_lbm_vc <- 0.00833
+    cov_lbm_vc <- 0.00833
     label("Fractional change in V/F per kg of lean body mass above 60.7 kg (1/kg)") # Table 2: LBM on V/F 0.00833 (%SE 13.1)
-    e_age_vc <- -0.00707
+    cov_age_vc <- -0.00707
     label("Fractional change in V/F per year of age above 57 years (1/year)") # Table 2: Age on V/F -0.00707 (%SE 16.3)
 
     # Interindividual variability. Xu 2012 reports IIV / IOV as %CV equal to the
@@ -186,9 +186,9 @@ Xu_2012_rivaroxaban <- function() {
     label("Linear slope of prothrombin time on rivaroxaban concentration (s/(ng/mL))") # Table 3: Slope 0.032 s/(ng/mL) (%SE 1.44)
     lpowdec <- log(0.0000593)
     label("Slope describing the decline of the concentration exponent in the PT model (1/(ng/mL))") # Table 3: Slope describing decline of exponent on Cp (n) 0.0000593 (ng/mL)^-1 (%SE 23.3)
-    e_crcl_rbase <- -0.030
+    cov_crcl_rbase <- -0.030
     label("Percent change in PT baseline per mL/min of creatinine clearance above 96.9 mL/min (%/(mL/min))") # Table 3: CRCL on baseline -0.030 %/(mL/min); divided by 100 in model()
-    e_crcl_powdec <- 2.33
+    cov_crcl_powdec <- 2.33
     label("Percent change in the PT declining-exponent slope per mL/min of creatinine clearance above 96.9 mL/min (%/(mL/min))") # Table 3: CRCL on decline of exponent 2.33 %/(mL/min); divided by 100 in model()
 
     # PT interindividual variability (%CV as sqrt of variance, as for the PK).
@@ -211,9 +211,9 @@ Xu_2012_rivaroxaban <- function() {
 
     ka <- exp(lka + etalka)
     cl <- exp(lcl + etalcl + iov_cl) *
-      (1 + e_age_cl * (AGE - 57) + e_creat_cl * (CREAT - 0.95))
+      (1 + cov_age_cl * (AGE - 57) + cov_creat_cl * (CREAT - 0.95))
     vc <- exp(lvc + etalvc) *
-      (1 + e_lbm_vc * (LBM - 60.7) + e_age_vc * (AGE - 57))
+      (1 + cov_lbm_vc * (LBM - 60.7) + cov_age_vc * (AGE - 57))
 
     kel <- cl / vc
 
@@ -232,9 +232,9 @@ Xu_2012_rivaroxaban <- function() {
     # Close-to-linear PK-PT model with a concentration-dependent declining
     # exponent (Table 3), driven by the error-free individual concentration.
     # Creatinine clearance shifts the baseline and the declining exponent.
-    rbase <- exp(lrbase + etalrbase) * (1 + e_crcl_rbase / 100 * (CRCL - 96.9))
+    rbase <- exp(lrbase + etalrbase) * (1 + cov_crcl_rbase / 100 * (CRCL - 96.9))
     slope <- exp(lslope)
-    powdec <- exp(lpowdec) * (1 + e_crcl_powdec / 100 * (CRCL - 96.9))
+    powdec <- exp(lpowdec) * (1 + cov_crcl_powdec / 100 * (CRCL - 96.9))
     ptExp <- (1 - powdec * Cc) * exp(etapow)
     PT <- rbase + slope * Cc^ptExp
 

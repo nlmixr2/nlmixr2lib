@@ -62,7 +62,7 @@ table collects them, together with the equations.
 | `lkplacebo` (kp) | log(0.047) 1/day | Table 2 |
 | `lphi` (phi) | log(31.25) | Table 2 |
 | `logite0_pasi0` (zeta1) | 2.228 | Table 2 |
-| `e_mu_pasi0` (zeta2) | 62.67 | Table 2 |
+| `cov_mu_pasi0` (zeta2) | 62.67 | Table 2 |
 | `etalogitrbase` | 1.655 | Table 2 'etaBSL omega2' |
 | Average concentration `CAV = Dose / (CL/F * tau)` | -- | Eq. 1 |
 | Transformed score `y = PASI / 72` | -- | Eq. 2 |
@@ -89,9 +89,9 @@ the shipped PK model.
 ```{r pk-inputs}
 pk <- rxode2::rxode2(readModelDb("Hughes_2022_brepocitinib"))
 cl_typ <- exp(pk$theta[["lcl"]])
-e_wt_cl <- pk$theta[["e_wt_cl"]]
+cov_wt_cl <- pk$theta[["cov_wt_cl"]]
 omega_cl <- pk$omega["etalcl", "etalcl"]
-c(cl_typ = cl_typ, e_wt_cl = e_wt_cl, omega_cl = omega_cl)
+c(cl_typ = cl_typ, cov_wt_cl = cov_wt_cl, omega_cl = omega_cl)
 
 # Dose in mg, CL/F in L/h, tau in h; x 1000 gives ng/mL (Eq. 1).
 cav_ngml <- function(dose_mg, cl_lh, tau_h) dose_mg * 1000 / (cl_lh * tau_h)
@@ -115,7 +115,7 @@ mod <- rxode2::rxode2(readModelDb("Tsamandouras_2024_brepocitinib"))
 cohort <- data.frame(id = seq_len(n_per_arm)) |>
   mutate(
     WT = pmin(pmax(exp(rnorm(n(), log(91.6), 0.22)), 45.1), 204.3),
-    cl = cl_typ * (WT / 70)^e_wt_cl * exp(rnorm(n(), 0, sqrt(omega_cl))),
+    cl = cl_typ * (WT / 70)^cov_wt_cl * exp(rnorm(n(), 0, sqrt(omega_cl))),
     etalogitrbase = rnorm(n(), 0, sqrt(mod$omega["etalogitrbase", "etalogitrbase"]))
   )
 summary(cohort$WT)

@@ -58,7 +58,7 @@ collects them.
 | TFV | `lvc` | log(252) L | Table 2, V2/F |
 | TFV | `lq` | log(295) L/h | Table 2, Q/F |
 | TFV | `lvp` | log(1120) L | Table 2, V3/F (unit printed as L/h) |
-| TFV | `e_tri1_cl`, `e_tri2_cl`, `e_tri3_cl` | 0.214, 0.339, 0.639 | Table 2 CL/F increments; Results 'TFV model' (1.214-, 1.339-, 1.639-fold) |
+| TFV | `cov_tri1_cl`, `cov_tri2_cl`, `cov_tri3_cl` | 0.214, 0.339, 0.639 | Table 2 CL/F increments; Results 'TFV model' (1.214-, 1.339-, 1.639-fold) |
 | TFV | `etalcl`, `etalvc`, `etalq`, `etalvp`, `etalka` | CV 35.9, 41.4, 67.6, 56.7, 56.4% | Table 2 BSV rows |
 | TFV | `propSd_Cc_study1` | 0.212 | Table 2, sigma1 (prop; Coleman study) |
 | TFV | `propSd_Cc_study2`, `addSd_Cc_study2` | 0.712, 0.109 ng/mL | Table 2, sigma2 (prop / add; Partners) |
@@ -67,7 +67,7 @@ collects them.
 | FTC | `lvc` | log(58.8) L | Table 3, V2/F |
 | FTC | `lq` | log(13.8) L/h | Table 3, Q/F |
 | FTC | `lvp` | log(190) L | Table 3, V3/F (unit printed as L/h) |
-| FTC | `e_preg_cl` | 0.631 | Table 3, CL/F increment during pregnancy |
+| FTC | `cov_preg_cl` | 0.631 | Table 3, CL/F increment during pregnancy |
 | FTC | `etalcl`, `etalq`, `etalvp`, `etalka` | CV 50.6, 62.5, 41.6, 20.5% | Table 3 BSV rows (no BSV on V2/F) |
 | FTC | `propSd_Cc_study1` | 0.293 | Table 3, sigma1 (prop; Coleman study) |
 | FTC | `propSd_Cc_study2`, `addSd_Cc_study2` | 0.854, 12.5 ng/mL | Table 3, sigma2 (prop / add; Partners) |

@@ -106,10 +106,10 @@ collects them in one place.
 | `lvc` (V1pop, L)                            | log(2.30)  | Chelle 2019 Table 2                     |
 | `lq`  (Qpop, L/h)                           | log(0.078) | Chelle 2019 Table 2                     |
 | `lvp` (V2pop, L)                            | log(0.449) | Chelle 2019 Table 2                     |
-| `e_ffm_cl` (power, FFM on CL)               |  0.701     | Chelle 2019 Table 2, "Covariate effects" |
-| `e_ffm_vc` (power, FFM on V1)               |  0.726     | Chelle 2019 Table 2                     |
-| `e_ffm_vp` (power, FFM on V2)               |  0.842     | Chelle 2019 Table 2                     |
-| `e_age_cl` (piecewise linear, AGE on CL)    | -0.302     | Chelle 2019 Table 2                     |
+| `cov_ffm_cl` (power, FFM on CL)               |  0.701     | Chelle 2019 Table 2, "Covariate effects" |
+| `cov_ffm_vc` (power, FFM on V1)               |  0.726     | Chelle 2019 Table 2                     |
+| `cov_ffm_vp` (power, FFM on V2)               |  0.842     | Chelle 2019 Table 2                     |
+| `cov_age_cl` (piecewise linear, AGE on CL)    | -0.302     | Chelle 2019 Table 2                     |
 | IIV block `etalcl + etalvc`                 | c(0.207936, 0.196980, 0.293764) | Chelle 2019 Table 2: SD(eta_CL) = 0.456, corr 0.797, SD(eta_V1) = 0.542 |
 | `propSd` (proportional, fraction)           |  0.205     | Chelle 2019 Table 2, "Residual variability" |
 | ODE structure (2-compartment)               | n/a        | Chelle 2019 Results -- "Development of the PopPK model"; Eq. 1 example |

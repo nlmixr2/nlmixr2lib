@@ -171,8 +171,8 @@ AbouAuda_2024_gentamicin <- function() {
     # which is what establishes the Vd exponent as exactly 1 rather than as
     # a dropped superscript. Same treatment as the structurally identical
     # Jung_2024_vancomycin.R.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on (WT/20) for CL (unitless)")  # Abou-Auda 2024 Results, final-model Cl equation: (weight/20)^0.75
-    e_wt_vc <- fixed(1);    label("Allometric exponent on (WT/20) for Vd (unitless)")  # Abou-Auda 2024 Results, final-model Vd equation: (weight/20), no superscript
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on (WT/20) for CL (unitless)")  # Abou-Auda 2024 Results, final-model Cl equation: (weight/20)^0.75
+    cov_wt_vc <- fixed(1);    label("Allometric exponent on (WT/20) for Vd (unitless)")  # Abou-Auda 2024 Results, final-model Vd equation: (weight/20), no superscript
 
     # Renal-function effect on clearance. Estimated (a three-decimal,
     # non-theoretical value), so it is NOT wrapped in fixed(), even though
@@ -181,7 +181,7 @@ AbouAuda_2024_gentamicin <- function() {
     # covariate coefficient and reference constant, so the absence of this
     # exponent from the table is a gap in the table rather than evidence
     # that the exponent was fixed.
-    e_crcl_cl <- 0.437; label("Power exponent on (CRCL/120) for CL (unitless)")  # Abou-Auda 2024 Results, final-model Cl equation: (CLcr/120)^0.437
+    cov_crcl_cl <- 0.437; label("Power exponent on (CRCL/120) for CL (unitless)")  # Abou-Auda 2024 Results, final-model Cl equation: (CLcr/120)^0.437
 
     # Between-subject variability. Table 3 footnote: "IIV is expressed as
     # the coefficient of variation". Monolix's log-normal random-effect
@@ -206,8 +206,8 @@ AbouAuda_2024_gentamicin <- function() {
     # Individual PK parameters, exactly as printed in Abou-Auda 2024 Results:
     #   Cl = 2.13 * (weight/20)^0.75 * (CLcr/120)^0.437
     #   Vd = 7.3  * (weight/20)
-    cl <- exp(lcl + etalcl) * (WT / 20)^e_wt_cl * (CRCL / 120)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (WT / 20)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 20)^cov_wt_cl * (CRCL / 120)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (WT / 20)^cov_wt_vc
 
     # Derived first-order elimination rate constant.
     kel <- cl / vc

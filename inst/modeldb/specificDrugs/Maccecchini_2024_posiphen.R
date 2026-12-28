@@ -64,13 +64,13 @@ Maccecchini_2024_posiphen <- function() {
     lvp <- log(401); label("Apparent peripheral volume V2/F (L)") # Figure S1a 'V2 (L)' = 401 (SE 5.7%)
     lfdepot <- fixed(log(1)); label("Relative bioavailability at the reference dose (fraction)") # relative F anchored at 1 at the reference dose (Figure 5c)
 
-    e_dose_ka <- 0.472; label("Power exponent of dose (mg/kg) on ka (unitless)") # Figure S1a 'Effect of Dose on Ka' = 0.472 (SE 29.7%)
-    e_dose_fdepot <- 0.312; label("Power exponent of dose (mg/kg) on relative bioavailability (unitless)") # Figure S1a 'Effect of Dose on Relative Bio' = 0.312 (SE 8.3%)
-    e_dose_km <- 0.0967; label("Power exponent of dose (mg/kg) on Km (unitless)") # Figure S1a 'Effect of Dose on Km' = 0.0967 (SE 55.5%)
-    e_sexf_ka <- 1.4; label("Multiplicative effect of female sex on ka (unitless)") # Figure S1a 'Effect of Female Sex on Ka' = 1.4 (SE 24%)
-    e_sexf_km <- 1.33; label("Multiplicative effect of female sex on Km (unitless)") # Figure S1a 'Effect of Female Sex on Km' = 1.33 (SE 7.4%)
-    e_bmi_vc <- -1.51; label("Power exponent of BMI on V1/F (unitless)") # Figure S1a 'Effect of BMI on V1' = -1.51 (SE 26.2%)
-    e_fasted_ka <- -0.675; label("Fractional change in ka for a fasted dose (unitless)") # Figure S1a 'FASTKA' = -0.675 (SE 12.8%)
+    cov_dose_ka <- 0.472; label("Power exponent of dose (mg/kg) on ka (unitless)") # Figure S1a 'Effect of Dose on Ka' = 0.472 (SE 29.7%)
+    cov_dose_fdepot <- 0.312; label("Power exponent of dose (mg/kg) on relative bioavailability (unitless)") # Figure S1a 'Effect of Dose on Relative Bio' = 0.312 (SE 8.3%)
+    cov_dose_km <- 0.0967; label("Power exponent of dose (mg/kg) on Km (unitless)") # Figure S1a 'Effect of Dose on Km' = 0.0967 (SE 55.5%)
+    cov_sexf_ka <- 1.4; label("Multiplicative effect of female sex on ka (unitless)") # Figure S1a 'Effect of Female Sex on Ka' = 1.4 (SE 24%)
+    cov_sexf_km <- 1.33; label("Multiplicative effect of female sex on Km (unitless)") # Figure S1a 'Effect of Female Sex on Km' = 1.33 (SE 7.4%)
+    cov_bmi_vc <- -1.51; label("Power exponent of BMI on V1/F (unitless)") # Figure S1a 'Effect of BMI on V1' = -1.51 (SE 26.2%)
+    cov_fasted_ka <- -0.675; label("Fractional change in ka for a fasted dose (unitless)") # Figure S1a 'FASTKA' = -0.675 (SE 12.8%)
 
     etalka ~ 1.340964 # Figure S1b 'BSVKA' ETASD 115.8% = sqrt(omega^2); omega^2 = 1.158^2
     etalkm ~ 0.066564 # Figure S1b 'BSVKM' ETASD 25.8%; omega^2 = 0.258^2
@@ -83,14 +83,14 @@ Maccecchini_2024_posiphen <- function() {
   model({
     dose_ref <- DOSE_POSIPHEN_MGKG / 0.54
 
-    ka <- exp(lka + etalka) * dose_ref^e_dose_ka * e_sexf_ka^SEXF * (1 + e_fasted_ka * (1 - FED))
+    ka <- exp(lka + etalka) * dose_ref^cov_dose_ka * cov_sexf_ka^SEXF * (1 + cov_fasted_ka * (1 - FED))
     tlag <- exp(ltlag)
     vmax <- exp(lvmax)
-    km <- exp(lkm + etalkm) * dose_ref^e_dose_km * e_sexf_km^SEXF
-    vc <- exp(lvc + etalvc) * (BMI / 25.7)^e_bmi_vc
+    km <- exp(lkm + etalkm) * dose_ref^cov_dose_km * cov_sexf_km^SEXF
+    vc <- exp(lvc + etalvc) * (BMI / 25.7)^cov_bmi_vc
     q <- exp(lq)
     vp <- exp(lvp + etalvp)
-    fdepot <- exp(lfdepot) * dose_ref^e_dose_fdepot
+    fdepot <- exp(lfdepot) * dose_ref^cov_dose_fdepot
 
     k12 <- q / vc
     k21 <- q / vp

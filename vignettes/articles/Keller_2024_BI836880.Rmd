@@ -67,9 +67,9 @@ Figure 1 caption). Free Ang-2 was quantifiable in only 25% of the 771 samples.
 | `lvc` | 3.48 L | Table S2 Vc |
 | `lq` | 0.0326 L/h | Table S2 Q |
 | `lvp` | 2.79 L | Table S2 Vp |
-| `e_wt_cl`, `e_wt_q` | 0.75 (fixed) | Table S2 'CL, Q weight' |
-| `e_wt_vc`, `e_wt_vp` | 1 (fixed) | Table S2 'Vc, VP weight' |
-| `e_alb_cl` | -0.744 | Table S2 CLHSA |
+| `cov_wt_cl`, `cov_wt_q` | 0.75 (fixed) | Table S2 'CL, Q weight' |
+| `cov_wt_vc`, `cov_wt_vp` | 1 (fixed) | Table S2 'Vc, VP weight' |
+| `cov_alb_cl` | -0.744 | Table S2 CLHSA |
 | `sd_ratio_q` | 0.973 | Table S2 'IIV Q scale' and footnote |
 | `sd_ratio_vp` | 1.30 | Table S2 'IIV Vp scale' and footnote |
 | `etalcl` | 23.1% CV | Table S2 omega CL |

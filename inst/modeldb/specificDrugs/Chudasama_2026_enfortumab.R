@@ -166,17 +166,17 @@ Chudasama_2026_enfortumab <- function() {
     lq2 <- fixed(log(0.0397)); label("ADC intercompartmental clearance to the second peripheral compartment Q3 (L/h)") # Zuo 2024 Table 1: Q3 = 0.0397 L/h (RSE 2.6%)
     lvp2 <- fixed(log(3.42)); label("ADC second peripheral volume V3 (L)") # Zuo 2024 Table 1: V3 = 3.42 L (RSE 2.9%)
 
-    e_wt_cl <- fixed(0.572); label("Power exponent of body weight on CLA, Q2 and Q3 (unitless)") # Zuo 2024 Table 1: Weight ~ CLA, Q2, Q3 = 0.572 (RSE 9.0%)
-    e_wt_vc <- fixed(0.607); label("Power exponent of body weight on V1, V2 and V3 (unitless)") # Zuo 2024 Table 1: Weight ~ V1, V2, V3 = 0.607 (RSE 8.0%)
-    e_age_cl <- fixed(-0.325); label("Power exponent of age on CLA (unitless)") # Zuo 2024 Table 1: Age ~ CLA = -0.325 (RSE 17%)
-    e_alb_cl <- fixed(-0.507); label("Power exponent of albumin on CLA (unitless)") # Zuo 2024 Table 1: Albumin ~ CLA = -0.507 (RSE 16%)
-    e_form_processa_cl <- fixed(-0.110); label("Proportional change in CLA for manufacturing process A (unitless)") # Zuo 2024 Table 1: Manufacturer process (A) ~ CLA = -0.110 (RSE 14%)
-    e_sexf_cl <- fixed(-0.138); label("Proportional change in CLA for female sex (unitless)") # Zuo 2024 Table 1: Sex (female) ~ CLA = -0.138 (RSE 14%)
-    e_tumsz_cl <- fixed(0.0555); label("Power exponent of baseline tumor SOD on CLA (unitless)") # Zuo 2024 Table 1: SOD ~ CLA = 0.0555 (RSE 22%)
-    e_hgb_vc <- fixed(-0.380); label("Power exponent of hemoglobin on V1 (unitless)") # Zuo 2024 Table 1: Hemoglobin ~ V1 = -0.380 (RSE 17%)
-    e_sexf_vc <- fixed(-0.148); label("Proportional change in V1 for female sex (unitless)") # Zuo 2024 Table 1: Sex (female) ~ V1 = -0.148 (RSE 14%)
-    e_assay_intertek_vp2 <- fixed(-0.355); label("Proportional change in V3 for the Intertek analytical laboratory (unitless)") # Zuo 2024 Table 1: Analytic laboratory (Intertek) ~ V3 = -0.355 (RSE 7.8%)
-    e_sexf_vp2 <- fixed(-0.139); label("Proportional change in V3 for female sex (unitless)") # Zuo 2024 Table 1: Sex (female) ~ V3 = -0.139 (RSE 28%)
+    cov_wt_cl <- fixed(0.572); label("Power exponent of body weight on CLA, Q2 and Q3 (unitless)") # Zuo 2024 Table 1: Weight ~ CLA, Q2, Q3 = 0.572 (RSE 9.0%)
+    cov_wt_vc <- fixed(0.607); label("Power exponent of body weight on V1, V2 and V3 (unitless)") # Zuo 2024 Table 1: Weight ~ V1, V2, V3 = 0.607 (RSE 8.0%)
+    cov_age_cl <- fixed(-0.325); label("Power exponent of age on CLA (unitless)") # Zuo 2024 Table 1: Age ~ CLA = -0.325 (RSE 17%)
+    cov_alb_cl <- fixed(-0.507); label("Power exponent of albumin on CLA (unitless)") # Zuo 2024 Table 1: Albumin ~ CLA = -0.507 (RSE 16%)
+    cov_form_processa_cl <- fixed(-0.110); label("Proportional change in CLA for manufacturing process A (unitless)") # Zuo 2024 Table 1: Manufacturer process (A) ~ CLA = -0.110 (RSE 14%)
+    cov_sexf_cl <- fixed(-0.138); label("Proportional change in CLA for female sex (unitless)") # Zuo 2024 Table 1: Sex (female) ~ CLA = -0.138 (RSE 14%)
+    cov_tumsz_cl <- fixed(0.0555); label("Power exponent of baseline tumor SOD on CLA (unitless)") # Zuo 2024 Table 1: SOD ~ CLA = 0.0555 (RSE 22%)
+    cov_hgb_vc <- fixed(-0.380); label("Power exponent of hemoglobin on V1 (unitless)") # Zuo 2024 Table 1: Hemoglobin ~ V1 = -0.380 (RSE 17%)
+    cov_sexf_vc <- fixed(-0.148); label("Proportional change in V1 for female sex (unitless)") # Zuo 2024 Table 1: Sex (female) ~ V1 = -0.148 (RSE 14%)
+    cov_assay_intertek_vp2 <- fixed(-0.355); label("Proportional change in V3 for the Intertek analytical laboratory (unitless)") # Zuo 2024 Table 1: Analytic laboratory (Intertek) ~ V3 = -0.355 (RSE 7.8%)
+    cov_sexf_vp2 <- fixed(-0.139); label("Proportional change in V3 for female sex (unitless)") # Zuo 2024 Table 1: Sex (female) ~ V3 = -0.139 (RSE 28%)
 
     # Zuo 2024 Table 1 reports IIV as CV%; omega^2 = log(1 + CV^2).
     etalcl ~ fixed(0.040383) # Zuo 2024 Table 1: omega CLA 20.3 %CV
@@ -193,10 +193,10 @@ Chudasama_2026_enfortumab <- function() {
     lic50 <- log(3.40); label("ADC concentration at half the maximum shrinkage rate IC50 (ug/mL)") # Chudasama 2026 Table S9 final model: IC50 = 3.40 ug/mL
     lkill_floor <- log(0.149); label("Residual shrinkage effect at infinite time, FLOOR, as a multiple of kkill (unitless)") # Chudasama 2026 Table S9 final model: FLOOR = 0.149
 
-    e_tumsz_p <- 0.664; label("Power exponent of baseline tumor SOD on KG (unitless)") # Chudasama 2026 Table S9 final model: Baseline tumor SOD on KG = 0.664
-    e_alb_p <- -0.593; label("Power exponent of baseline albumin on KG (unitless)") # Chudasama 2026 Table S9 final model: Baseline albumin on KG = -0.593
-    e_hgb_p <- -0.421; label("Power exponent of baseline hemoglobin on KG (unitless)") # Chudasama 2026 Table S9 final model: Baseline hemoglobin on KG = -0.421
-    e_line_4l_plus_p <- 0.354; label("Proportional change in KG for >= 3 prior lines of therapy (unitless)") # Chudasama 2026 Table S9 final model: Prior therapies (3+) on KG = 0.354
+    cov_tumsz_p <- 0.664; label("Power exponent of baseline tumor SOD on KG (unitless)") # Chudasama 2026 Table S9 final model: Baseline tumor SOD on KG = 0.664
+    cov_alb_p <- -0.593; label("Power exponent of baseline albumin on KG (unitless)") # Chudasama 2026 Table S9 final model: Baseline albumin on KG = -0.593
+    cov_hgb_p <- -0.421; label("Power exponent of baseline hemoglobin on KG (unitless)") # Chudasama 2026 Table S9 final model: Baseline hemoglobin on KG = -0.421
+    cov_line_4l_plus_p <- 0.354; label("Proportional change in KG for >= 3 prior lines of therapy (unitless)") # Chudasama 2026 Table S9 final model: Prior therapies (3+) on KG = 0.354
 
     # Table S9 lists the IIV as 'Var[...]', i.e. variances of exponential etas.
     etalp ~ 1.01 # Chudasama 2026 Table S9 final model: IIV on KG variance 1.01
@@ -210,18 +210,18 @@ Chudasama_2026_enfortumab <- function() {
     # covariate over its reference value, categorical covariates multiply by
     # (1 + theta * indicator). The factor 24 converts L/h to L/day.
     cl <- exp(lcl + etalcl) * 24 *
-      (WT / 75)^e_wt_cl * (AGE / 68)^e_age_cl * (ALB / 39)^e_alb_cl *
-      (TUMSZ / 65)^e_tumsz_cl *
-      (1 + e_form_processa_cl * FORM_ENFORTUMAB_PROCESSA) *
-      (1 + e_sexf_cl * SEXF)
-    vc <- exp(lvc + etalvc) * (WT / 75)^e_wt_vc * (HGB / 112)^e_hgb_vc *
-      (1 + e_sexf_vc * SEXF)
-    q <- exp(lq) * 24 * (WT / 75)^e_wt_cl
-    vp <- exp(lvp) * (WT / 75)^e_wt_vc
-    q2 <- exp(lq2) * 24 * (WT / 75)^e_wt_cl
-    vp2 <- exp(lvp2 + etalvp2) * (WT / 75)^e_wt_vc *
-      (1 + e_assay_intertek_vp2 * ASSAY_LAB_INTERTEK) *
-      (1 + e_sexf_vp2 * SEXF)
+      (WT / 75)^cov_wt_cl * (AGE / 68)^cov_age_cl * (ALB / 39)^cov_alb_cl *
+      (TUMSZ / 65)^cov_tumsz_cl *
+      (1 + cov_form_processa_cl * FORM_ENFORTUMAB_PROCESSA) *
+      (1 + cov_sexf_cl * SEXF)
+    vc <- exp(lvc + etalvc) * (WT / 75)^cov_wt_vc * (HGB / 112)^cov_hgb_vc *
+      (1 + cov_sexf_vc * SEXF)
+    q <- exp(lq) * 24 * (WT / 75)^cov_wt_cl
+    vp <- exp(lvp) * (WT / 75)^cov_wt_vc
+    q2 <- exp(lq2) * 24 * (WT / 75)^cov_wt_cl
+    vp2 <- exp(lvp2 + etalvp2) * (WT / 75)^cov_wt_vc *
+      (1 + cov_assay_intertek_vp2 * ASSAY_LAB_INTERTEK) *
+      (1 + cov_sexf_vp2 * SEXF)
 
     kel <- cl / vc
     k12 <- q / vc
@@ -232,8 +232,8 @@ Chudasama_2026_enfortumab <- function() {
     # TGI (Chudasama 2026 final model, Table S3 control stream and Table S4
     # mrgsolve code): KG carries the covariates, IC50 the IIV only.
     p <- exp(lp + etalp) *
-      (TUMSZ / 64.1)^e_tumsz_p * (ALB / 39)^e_alb_p * (HGB / 112)^e_hgb_p *
-      (1 + e_line_4l_plus_p * LINE_4L_PLUS)
+      (TUMSZ / 64.1)^cov_tumsz_p * (ALB / 39)^cov_alb_p * (HGB / 112)^cov_hgb_p *
+      (1 + cov_line_4l_plus_p * LINE_4L_PLUS)
     kkill <- exp(lkkill)
     res <- exp(lres)
     ic50 <- exp(lic50 + etalic50)

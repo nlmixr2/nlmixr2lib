@@ -68,9 +68,9 @@ collects them in one place for review.
 | `lka` (fixed) | `fixed(log(0.821))` (1/h) | Table 2 `Ka (1/h) = 0.821 (FIX)`; Results p. 70 citing Zhang et al. 2022 (ref. 23) |
 | `lcl` | `log(3.68)` (L/h) | Table 2 `CL/F (L/h) = 3.68 (7% RSE)`, bootstrap median 3.69 (95% CI 3.15-4.21) |
 | `lvc` | `log(42.9)` (L) | Table 2 `V/F (L) = 42.9 (5% RSE)`, bootstrap median 43.13 (95% CI 38.41-47.36) |
-| `e_crcl_cl` | `0.528` (unitless) | Table 2 `theta EGFR-CL = 0.528 (18% RSE)`, bootstrap median 0.537 (0.335-0.721) |
-| `e_tbili_cl` | `0.246` (unitless) | Table 2 `theta TBIL-CL = 0.246 (25% RSE)`, bootstrap median 0.244 (0.122-0.369); enters with minus sign on p. 70 |
-| `e_snp_abcb1_rs1045642_cl` | `0.257` (unitless) | Table 2 `theta rs42-CL = 0.257 (39% RSE)`, bootstrap median 0.26 (0.056-0.457); `rs42 = 1` for CT/TT |
+| `cov_crcl_cl` | `0.528` (unitless) | Table 2 `theta EGFR-CL = 0.528 (18% RSE)`, bootstrap median 0.537 (0.335-0.721) |
+| `cov_tbili_cl` | `0.246` (unitless) | Table 2 `theta TBIL-CL = 0.246 (25% RSE)`, bootstrap median 0.244 (0.122-0.369); enters with minus sign on p. 70 |
+| `cov_snp_abcb1_rs1045642_cl` | `0.257` (unitless) | Table 2 `theta rs42-CL = 0.257 (39% RSE)`, bootstrap median 0.26 (0.056-0.457); `rs42 = 1` for CT/TT |
 | Centering constants `73.275` mL/min and `13.63` umol/L | `73.275`, `13.63` | Results p. 70 final equation and prose ("median values of eGFR and TBIL calculated as 73.275 and 13.63") |
 | `etalcl` | `0.16` (OMEGA variance; 41.7% CV) | Table 2 `CL/F (L/h) = 0.16 (15% RSE) [10% shrinkage]`, bootstrap 0.157 (0.109-0.209); eta on V/F removed (63.8% shrinkage, p. 70) |
 | `propSd` | `sqrt(0.193)` = `0.4393` (fraction) | Table 2 `Sigma2 = 0.193 (9% RSE) [16% shrinkage]`, bootstrap 0.191 (0.160-0.227); label transposed with `Sigma1` (see Assumptions and deviations) |

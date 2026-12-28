@@ -96,12 +96,12 @@ naming its source. They are collected here for review.
 | `logitffo` (FR1) | 69.80% | Table 1 |
 | `lka1` | 0.22 1/h | Table 1 |
 | `lka2` | 16.7 1/h | Table 1 |
-| `e_wt_cl` | 0.75 FIX | Table 1 ("Exponent for WT on CL/F and Q/F") |
-| `e_wt_vc` | 1 FIX | Table 1 ("Exponent for WT on Vc/F and Vp/F") |
-| `e_crcl_cl` | 0.87 | Table 1 ("Exponent for eGFR on CL/F") |
-| `e_crcl_vc` | 0.19 | Table 1 ("Exponent for eGFR on Vc/F") |
-| `e_wt_ka` | 0.83 | Table 1 ("Exponent for WT on ka1 and ka2") |
-| `e_dis_ph1_ka1` | 1.54 | Table 1 ("Covariate effect of PH1 on ka1") |
+| `cov_wt_cl` | 0.75 FIX | Table 1 ("Exponent for WT on CL/F and Q/F") |
+| `cov_wt_vc` | 1 FIX | Table 1 ("Exponent for WT on Vc/F and Vp/F") |
+| `cov_crcl_cl` | 0.87 | Table 1 ("Exponent for eGFR on CL/F") |
+| `cov_crcl_vc` | 0.19 | Table 1 ("Exponent for eGFR on Vc/F") |
+| `cov_wt_ka` | 0.83 | Table 1 ("Exponent for WT on ka1 and ka2") |
+| `cov_dis_ph1_ka1` | 1.54 | Table 1 ("Covariate effect of PH1 on ka1") |
 | `lrbase` (baseline Uox) | 1420 umol/24 h | Table 2 |
 | `lkout` (Kout) | 0.338 1/week | Table 2 (converted to 1/h by /168) |
 | `logitimax` (Imax) | 64.5% | Table 2 |

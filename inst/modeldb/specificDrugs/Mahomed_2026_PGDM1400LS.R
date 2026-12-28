@@ -74,11 +74,11 @@ Mahomed_2026_PGDM1400LS <- function() {
     label("Peripheral volume Vp, triple combination (L)") # Supp Table 8A: Vp = 2.803 L (RSE 3.95%); Results text 2.80
 
     # Single (part A) versus co-administration (part B) effects, log scale.
-    e_single_cl <- -0.305
+    cov_single_cl <- -0.305
     label("Log-scale effect of single PGDM1400LS administration on CL (unitless)") # Supp Table 8A: beta_CLsingle = -0.305 (RSE 22.85%)
-    e_single_q <- -1.595
+    cov_single_q <- -1.595
     label("Log-scale effect of single PGDM1400LS administration on Q (unitless)") # Supp Table 8A: beta_Qsingle = -1.595 (RSE 34.32%)
-    e_single_vp <- -1.185
+    cov_single_vp <- -1.185
     label("Log-scale effect of single PGDM1400LS administration on Vp (unitless)") # Supp Table 8A: beta_Vpsingle = -1.185 (RSE 17.94%)
 
     # IIV: Supp Table 8A reports SDs (omega) and the CL-Vp correlation;
@@ -103,10 +103,10 @@ Mahomed_2026_PGDM1400LS <- function() {
     single <- 1 - CONMED_PGT121414LS_VRC07523LS
 
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl + e_single_cl * single)
+    cl <- exp(lcl + etalcl + cov_single_cl * single)
     vc <- exp(lvc + etalvc)
-    q <- exp(lq + e_single_q * single)
-    vp <- exp(lvp + etalvp + e_single_vp * single)
+    q <- exp(lq + cov_single_q * single)
+    vp <- exp(lvp + etalvp + cov_single_vp * single)
 
     kel <- cl / vc
     k12 <- q / vc

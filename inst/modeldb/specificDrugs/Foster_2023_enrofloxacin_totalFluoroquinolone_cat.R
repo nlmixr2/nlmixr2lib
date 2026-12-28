@@ -202,8 +202,8 @@ Foster_2023_enrofloxacin_totalFluoroquinolone_cat <- function() {
     # clearance); Table 1 rounds both to 1.6. The Table 1 CV% for the
     # clearance exponent (16.38) reproduces exactly as 0.27 / 1.63, which
     # confirms 1.63 rather than 1.6 is the underlying estimate.
-    e_wt_vc <- 1.63; label("Body-weight power exponent on V1 (unitless)")   # Abstract: "volume of distribution (effect 1.63, SE 0.19, P < .01)"; Table 1 dVd1weight = 1.6 (SE 0.2)
-    e_wt_cl <- 1.63; label("Body-weight power exponent on Cl1 (unitless)")  # Abstract: "clearance (effect 1.63, SE 0.27, P < .01)"; Table 1 dCl1weight = 1.6 (SE 0.3)
+    cov_wt_vc <- 1.63; label("Body-weight power exponent on V1 (unitless)")   # Abstract: "volume of distribution (effect 1.63, SE 0.19, P < .01)"; Table 1 dVd1weight = 1.6 (SE 0.2)
+    cov_wt_cl <- 1.63; label("Body-weight power exponent on Cl1 (unitless)")  # Abstract: "clearance (effect 1.63, SE 0.27, P < .01)"; Table 1 dCl1weight = 1.6 (SE 0.3)
 
     # =====================================================================
     # Between-subject variability
@@ -241,9 +241,9 @@ Foster_2023_enrofloxacin_totalFluoroquinolone_cat <- function() {
     # 1. Individual parameters. Body weight enters V1 and Cl1 as a power of
     #    the ratio to the 3.8 kg centring value (Results 3.2). V2 and Cl2
     #    carry no covariate.
-    vc <- exp(lvc + etalvc) * (WT / 3.8)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 3.8)^cov_wt_vc
     vp <- exp(lvp + etalvp)
-    cl <- exp(lcl + etalcl) * (WT / 3.8)^e_wt_cl
+    cl <- exp(lcl + etalcl) * (WT / 3.8)^cov_wt_cl
     q <- exp(lq + etalq)
 
     # 2. Micro-constants

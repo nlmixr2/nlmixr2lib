@@ -166,10 +166,10 @@ Schindler_2017_axitinib_biomarkers_sld <- function() {
     # model' and Supplementary Material 1 Equations S2-S4.
     # ------------------------------------------------------------------
     dropout_int <- -6.11; label("Intercept of the logistic per-day dropout model, theta0; logit scale (unitless)") # Table 3 'theta0' = -6.11 (RSE 7.4%)
-    e_pd_dropout <- 1.22; label("Effect of progressive disease (20% increase in SLD from nadir) on the logit of the per-day dropout probability (unitless)") # Table 3 'thetaPD' = 1.22 (RSE 22%)
-    e_sld_dropout <- 0.00282; label("Effect of SLD at the time of evaluation on the logit of the per-day dropout probability (1/mm)") # Table 3 'thetaSLD' = 0.00282 /mm (RSE 31%)
-    e_auc_dropout <- -0.00529; label("Effect of AUC_AXITINIB on the logit of the per-day dropout probability (L/(ug*h))") # Table 3 'thetaAUC' = -0.00529 L*h^-1*ug^-1 (RSE 18%)
-    e_time_dropout <- 0.00371; label("Effect of time since start of study on the logit of the per-day dropout probability (1/day)") # Table 3 'thetaTime' = 0.00371 /day (RSE 45%)
+    cov_pd_dropout <- 1.22; label("Effect of progressive disease (20% increase in SLD from nadir) on the logit of the per-day dropout probability (unitless)") # Table 3 'thetaPD' = 1.22 (RSE 22%)
+    cov_sld_dropout <- 0.00282; label("Effect of SLD at the time of evaluation on the logit of the per-day dropout probability (1/mm)") # Table 3 'thetaSLD' = 0.00282 /mm (RSE 31%)
+    cov_auc_dropout <- -0.00529; label("Effect of AUC_AXITINIB on the logit of the per-day dropout probability (L/(ug*h))") # Table 3 'thetaAUC' = -0.00529 L*h^-1*ug^-1 (RSE 18%)
+    cov_time_dropout <- 0.00371; label("Effect of time since start of study on the logit of the per-day dropout probability (1/day)") # Table 3 'thetaTime' = 0.00371 /day (RSE 45%)
   })
 
   model({
@@ -239,8 +239,8 @@ Schindler_2017_axitinib_biomarkers_sld <- function() {
     # Logistic dropout (Supplementary Material 1 Eqs. S2-S3): per-day dropout
     # probability mu. Over an interval of dT days, P = 1 - (1 - mu)^dT (Eq. S4).
     pd_flag <- (tumor_size >= 1.2 * tumor_nadir)
-    dropout_lp <- dropout_int + e_pd_dropout * pd_flag + e_sld_dropout * tumor_size +
-      e_time_dropout * t + e_auc_dropout * AUC_AXITINIB
+    dropout_lp <- dropout_int + cov_pd_dropout * pd_flag + cov_sld_dropout * tumor_size +
+      cov_time_dropout * t + cov_auc_dropout * AUC_AXITINIB
     p_dropout_day <- expit(dropout_lp)
 
     # Observations. Biomarkers were modelled as log(concentration) with a

@@ -76,14 +76,14 @@ The same information is available programmatically via
 | `phase24_dbp` | 5.28 h | Table 3, mean (SD 2.10) of per-study values |
 | `phase12_dbp` | 0.16 h | Table 3, mean (SD 2.10) of per-study values |
 | `le0_dbp` | log(70.4 mmHg) | Table 3, BPmean, healthy individuals |
-| `e_hypert_e0_dbp` | log(91.9 / 70.4) | Table 3, BPmean for hypertensive individuals (footnote b) |
+| `cov_hypert_e0_dbp` | log(91.9 / 70.4) | Table 3, BPmean for hypertensive individuals (footnote b) |
 | `lemax_hr` | log(39.71 bpm) | Table 3, HR Emax |
 | `lec50_hr` | log(0.05 umol/L) | Table 3, HR EC50 |
 | `lhill_hr` | log(1.40) | Table 3, HR Hill coefficient |
 | `amp_hr` | 0.063 (fixed) | Table 3, amp = 6.3 % (literature, ref. 29) |
 | `phase_hr` | 11.8 h | Table 3, mean (SD 5.13) of per-study values |
 | `le0_hr` | log(62.2 bpm) | Table 3, HRmean, healthy individuals |
-| `e_hypert_e0_hr` | log(66.4 / 62.2) | Table 3, HRmean for hypertensive individuals (footnote b) |
+| `cov_hypert_e0_hr` | log(66.4 / 62.2) | Table 3, HRmean for hypertensive individuals (footnote b) |
 | `addSd_dbp`, `addSd_hr` | 0 (fixed) | No residual-error model reported |
 | Per-study BPmean, HRmean and phases | Table S5 | Used below to replicate Figure 4 |
 | Felodipine molecular weight | 384.25 g/mol | Table 2 (converts ng/mL to umol/L) |

@@ -119,9 +119,9 @@ Li_2026_bedaquiline <- function() {
     lvp <- log(360); label("Apparent peripheral volume Vp/F (L)") # Table 2: Vp/F = 360.0 L (RSE 12.0%; bootstrap median 365.0, 95% CI 291.4-701.3); Results equation prints unit typo 'L/h'
 
     # Covariate effects (Results final model equations, Table 2, and Discussion)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Results equation: (WT / 54)^0.75; standard allometric exponent not estimated in Table 2
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vc/F (unitless)") # Results equation: (WT / 54)^1; Discussion: 'body weight also affected Vc/F (exponent fixed to 1)'
-    e_alb_cl <- 0.873; label("Power exponent of serum albumin on CL/F (unitless)") # Table 2: Alb on CL/F = 0.873 (RSE 20.0%; bootstrap median 0.999, 95% CI 0.06-2.59)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Results equation: (WT / 54)^0.75; standard allometric exponent not estimated in Table 2
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vc/F (unitless)") # Results equation: (WT / 54)^1; Discussion: 'body weight also affected Vc/F (exponent fixed to 1)'
+    cov_alb_cl <- 0.873; label("Power exponent of serum albumin on CL/F (unitless)") # Table 2: Alb on CL/F = 0.873 (RSE 20.0%; bootstrap median 0.999, 95% CI 0.06-2.59)
 
     # Inter-individual variability: omega^2 = log(CV^2 + 1) from Table 2 %CV
     etalcl ~ log(0.212^2 + 1) # Table 2: IIV CL/F = 21.2% CV (RSE 50.0%, shrinkage 78.0%; bootstrap median 23.4%, 95% CI 3.57-60.4%)
@@ -135,9 +135,9 @@ Li_2026_bedaquiline <- function() {
 
   model({
     # 1. Covariate scaling factors (referenced to Table 1 cohort medians: 54 kg, 40.5 g/L)
-    wt_cl <- (WT / 54)^e_wt_cl
-    wt_vc <- (WT / 54)^e_wt_vc
-    alb_cl <- (ALB / 40.5)^e_alb_cl
+    wt_cl <- (WT / 54)^cov_wt_cl
+    wt_vc <- (WT / 54)^cov_wt_vc
+    alb_cl <- (ALB / 40.5)^cov_alb_cl
 
     # 2. Individual PK parameters (Results final model equations)
     ka <- exp(lka)

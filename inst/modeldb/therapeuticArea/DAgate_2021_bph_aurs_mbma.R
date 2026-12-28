@@ -190,13 +190,13 @@ DAgate_2021_bph_aurs_mbma <- function() {
     # Covariate and treatment effects, entered as log hazard ratios. Table 3
     # prints the hazard ratios; Methods 2.3 Equation 2 defines HR = exp(beta)
     # per one-unit increase and Equation 3 h_j(t) = exp(alpha_j) * h0(t).
-    e_ipss_bl_haz <- log(1.04); label("Log hazard ratio per IPSS point above the median of 16 (unitless)") # Table 3: baseline IPSS HR 1.04 (RSE 19%, 95% CI 1.022-1.050)
-    e_psa_bl_haz <- log(1.08); label("Log hazard ratio per ng/mL of baseline PSA above the median of 3.4 ng/mL (unitless)") # Table 3: baseline PSA HR 1.08 (RSE 24%, 95% CI 1.041-1.120)
-    e_prostate_vol_bl_haz <- log(1.01); label("Log hazard ratio per mL of baseline prostate volume above the median of 48.5 mL (unitless)") # Table 3: baseline prostate volume HR 1.01 (RSE 14%, 95% CI 1.007-1.012)
-    e_qmax_bl_haz <- log(0.91); label("Log hazard ratio per mL/s of baseline maximum urinary flow above the median of 10.2 mL/s (unitless)") # Table 3: baseline maximum urinary flow HR 0.91 (RSE 14%, 95% CI 0.889-0.935)
-    e_trt_tamsulosin_haz <- fixed(log(1)); label("Log hazard ratio for tamsulosin monotherapy versus placebo (unitless)") # Table 3: tamsulosin HR 1 with no RSE or CI; Results 3.3: not significant, 'therefore fixed to 1'
-    e_trt_dutasteride_haz <- log(0.432); label("Log hazard ratio for dutasteride monotherapy versus placebo (unitless)") # Table 3: dutasteride HR 0.432 (RSE 7%, 95% CI 0.352-0.512)
-    e_trt_tamsulosin_dutasteride_haz <- log(0.336); label("Log hazard ratio for tamsulosin-dutasteride combination therapy versus placebo (unitless)") # Table 3: combination HR 0.336 (RSE 7%, 95% CI 0.249-0.423)
+    cov_ipss_bl_haz <- log(1.04); label("Log hazard ratio per IPSS point above the median of 16 (unitless)") # Table 3: baseline IPSS HR 1.04 (RSE 19%, 95% CI 1.022-1.050)
+    cov_psa_bl_haz <- log(1.08); label("Log hazard ratio per ng/mL of baseline PSA above the median of 3.4 ng/mL (unitless)") # Table 3: baseline PSA HR 1.08 (RSE 24%, 95% CI 1.041-1.120)
+    cov_prostate_vol_bl_haz <- log(1.01); label("Log hazard ratio per mL of baseline prostate volume above the median of 48.5 mL (unitless)") # Table 3: baseline prostate volume HR 1.01 (RSE 14%, 95% CI 1.007-1.012)
+    cov_qmax_bl_haz <- log(0.91); label("Log hazard ratio per mL/s of baseline maximum urinary flow above the median of 10.2 mL/s (unitless)") # Table 3: baseline maximum urinary flow HR 0.91 (RSE 14%, 95% CI 0.889-0.935)
+    cov_trt_tamsulosin_haz <- fixed(log(1)); label("Log hazard ratio for tamsulosin monotherapy versus placebo (unitless)") # Table 3: tamsulosin HR 1 with no RSE or CI; Results 3.3: not significant, 'therefore fixed to 1'
+    cov_trt_dutasteride_haz <- log(0.432); label("Log hazard ratio for dutasteride monotherapy versus placebo (unitless)") # Table 3: dutasteride HR 0.432 (RSE 7%, 95% CI 0.352-0.512)
+    cov_trt_tamsulosin_dutasteride_haz <- log(0.336); label("Log hazard ratio for tamsulosin-dutasteride combination therapy versus placebo (unitless)") # Table 3: combination HR 0.336 (RSE 7%, 95% CI 0.249-0.423)
 
     # No between-subject variability: Methods 2.3, 'no variance component
     # (interindividual, interoccasion or residual variability) is obtained
@@ -213,17 +213,17 @@ DAgate_2021_bph_aurs_mbma <- function() {
     # (Results 3.3: 'starting from the median value of the covariate factor
     # a difference of 1 unit in the covariate value will correspond to a
     # percentage increase or reduction in the baseline hazard').
-    lp_cov <- e_ipss_bl_haz * (IPSS_BL - 16) +
-      e_psa_bl_haz * (PSA_BL - 3.4) +
-      e_prostate_vol_bl_haz * (PROSTATE_VOL_BL - 48.5) +
-      e_qmax_bl_haz * (QMAX_BL - 10.2)
+    lp_cov <- cov_ipss_bl_haz * (IPSS_BL - 16) +
+      cov_psa_bl_haz * (PSA_BL - 3.4) +
+      cov_prostate_vol_bl_haz * (PROSTATE_VOL_BL - 48.5) +
+      cov_qmax_bl_haz * (QMAX_BL - 10.2)
 
     # Treatment enters proportionally on the baseline hazard (Equation 3).
     # The arm indicators are mutually exclusive; all zero = placebo (and
     # watchful waiting, which has no estimated effect).
-    lp_trt <- e_trt_tamsulosin_haz * TRT_TAMSULOSIN +
-      e_trt_dutasteride_haz * TRT_DUTASTERIDE +
-      e_trt_tamsulosin_dutasteride_haz * TRT_TAMSULOSIN_DUTASTERIDE
+    lp_trt <- cov_trt_tamsulosin_haz * TRT_TAMSULOSIN +
+      cov_trt_dutasteride_haz * TRT_DUTASTERIDE +
+      cov_trt_tamsulosin_dutasteride_haz * TRT_TAMSULOSIN_DUTASTERIDE
 
     # Exponential (time-constant) hazard, Methods 2.3 density lambda *
     # exp(-lambda * t), and the survival function S(t) = exp(-H(t)).

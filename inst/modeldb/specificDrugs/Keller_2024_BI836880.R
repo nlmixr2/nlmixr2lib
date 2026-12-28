@@ -104,11 +104,11 @@ Keller_2024_BI836880 <- function() {
     lvp <- log(2.79); label("Peripheral volume at 70 kg, Vp (L)") # Table S2 Vp 2.79 L (RSE 4.82%)
 
     # ---- PK covariate effects ----
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of WT/70 on CL (unitless)") # Table S2 'CL, Q weight' 0.750 Fixed
-    e_wt_q <- fixed(0.75); label("Allometric exponent of WT/70 on Q (unitless)") # Table S2 'CL, Q weight' 0.750 Fixed (one shared exponent)
-    e_wt_vc <- fixed(1); label("Allometric exponent of WT/70 on Vc (unitless)") # Table S2 'Vc, VP weight' 1.00 Fixed
-    e_wt_vp <- fixed(1); label("Allometric exponent of WT/70 on Vp (unitless)") # Table S2 'Vc, VP weight' 1.00 Fixed (one shared exponent)
-    e_alb_cl <- -0.744; label("Power exponent of ALB/40 on CL (unitless)") # Table S2 CLHSA -0.744 (RSE 16.9%)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of WT/70 on CL (unitless)") # Table S2 'CL, Q weight' 0.750 Fixed
+    cov_wt_q <- fixed(0.75); label("Allometric exponent of WT/70 on Q (unitless)") # Table S2 'CL, Q weight' 0.750 Fixed (one shared exponent)
+    cov_wt_vc <- fixed(1); label("Allometric exponent of WT/70 on Vc (unitless)") # Table S2 'Vc, VP weight' 1.00 Fixed
+    cov_wt_vp <- fixed(1); label("Allometric exponent of WT/70 on Vp (unitless)") # Table S2 'Vc, VP weight' 1.00 Fixed (one shared exponent)
+    cov_alb_cl <- -0.744; label("Power exponent of ALB/40 on CL (unitless)") # Table S2 CLHSA -0.744 (RSE 16.9%)
 
     # ---- Shared Vc/Vp/Q random effect (Table S2 footnote) ----
     # One eta is shared by Vc, Vp and Q; Vp and Q apply it scaled:
@@ -169,10 +169,10 @@ Keller_2024_BI836880 <- function() {
 
   model({
     # ---- Individual PK parameters (Table S2 footnote) ----
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (ALB / 40)^e_alb_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    q <- exp(lq + sd_ratio_q * etalvc) * (WT / 70)^e_wt_q
-    vp <- exp(lvp + sd_ratio_vp * etalvc) * (WT / 70)^e_wt_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (ALB / 40)^cov_alb_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    q <- exp(lq + sd_ratio_q * etalvc) * (WT / 70)^cov_wt_q
+    vp <- exp(lvp + sd_ratio_vp * etalvc) * (WT / 70)^cov_wt_vp
 
     kel <- cl / vc
     k12 <- q / vc

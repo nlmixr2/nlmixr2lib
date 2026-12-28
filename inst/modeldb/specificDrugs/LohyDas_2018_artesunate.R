@@ -148,9 +148,9 @@ LohyDas_2018_artesunate <- function() {
     # allometric exponents are conventional and treated here as fixed
     # structural choices following nlmixr2lib's encoding for the sibling
     # Birgersson_2019_artesunate and Hendriksen_2013_artesunate models.
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric WT exponent on clearance (ARS and DHA), unitless (unitless)")  # Lohy Das 2018 Methods p.4: allometric power 0.75 on clearance
-    e_wt_vc <- fixed(1.00)
+    cov_wt_vc <- fixed(1.00)
     label("Allometric WT exponent on central volume (ARS and DHA), unitless (unitless)")  # Lohy Das 2018 Methods p.4: allometric power 1 on volume
 
     # Inter-individual variability (log-normal). Lohy Das 2018 Table 2
@@ -187,10 +187,10 @@ LohyDas_2018_artesunate <- function() {
     # Individual PK parameters. Allometric body-weight scaling on CL with
     # exponent 0.75 and on V with exponent 1, both centered on the
     # cohort median WT = 50 kg (Lohy Das 2018 Methods p.4, Results p.5).
-    cl     <- exp(lcl     + etalcl)     * (WT / 50)^e_wt_cl
-    vc     <- exp(lvc     + etalvc)     * (WT / 50)^e_wt_vc
-    cl_dihydroart <- exp(lcl_dihydroart + etalcl_dihydroart) * (WT / 50)^e_wt_cl
-    vc_dihydroart <- exp(lvc_dihydroart + etalvc_dihydroart) * (WT / 50)^e_wt_vc
+    cl     <- exp(lcl     + etalcl)     * (WT / 50)^cov_wt_cl
+    vc     <- exp(lvc     + etalvc)     * (WT / 50)^cov_wt_vc
+    cl_dihydroart <- exp(lcl_dihydroart + etalcl_dihydroart) * (WT / 50)^cov_wt_cl
+    vc_dihydroart <- exp(lvc_dihydroart + etalvc_dihydroart) * (WT / 50)^cov_wt_vc
     mtt    <- exp(lmtt    + etalmtt)
 
     # Transit-absorption chain rate (Savic 2007 parameterisation, also

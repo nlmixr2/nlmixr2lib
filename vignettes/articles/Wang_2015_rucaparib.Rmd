@@ -71,7 +71,7 @@ collects them in one place for review.
 | `le0` (E0)            | 90.8 pmol/10^6 PBL | Wang 2015 Table 2 |
 | `lemin` (Emin TV)     | 8.24 pmol/10^6 PBL | Wang 2015 Table 2 |
 | `lic50` (IC50)        | 1.05 ng/mL  | Wang 2015 Table 2 |
-| `e_bl_parp_pbl_emin` (alpha) | 0.620     | Wang 2015 Table 2 |
+| `cov_bl_parp_pbl_emin` (alpha) | 0.620     | Wang 2015 Table 2 |
 | `etale0`              | log(1+1.16^2)  | Wang 2015 Table 2: IIV E0 = 116 %CV |
 | `etalemin`            | log(1+0.469^2) | Wang 2015 Table 2: IIV Emin = 46.9 %CV |
 | `etalic50`            | log(1+0.617^2) | Wang 2015 Table 2: IIV IC50 = 61.7 %CV |

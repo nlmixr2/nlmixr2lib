@@ -108,9 +108,9 @@ Li_2020_metformin <- function() {
     ltlag <- log(0.914)
     label("Absorption lag time (h)") # Li 2020 Table 4, tlag = 0.914 h (RSE 30.3%)
 
-    e_wt_cl <- 0.688
+    cov_wt_cl <- 0.688
     label("Power exponent of body weight on CL/F (unitless)") # Li 2020 Table 4, theta2 = 0.688 (RSE 24.6%)
-    e_crcl_cl <- 0.914
+    cov_crcl_cl <- 0.914
     label("Power exponent of CKD-EPI eGFR on CL/F (unitless)") # Li 2020 Table 4, theta3 = 0.914 (RSE 19.9%)
 
     # IIV on CL/F only (Results section 3.3). Table 4 prints 18.0% and the
@@ -126,7 +126,7 @@ Li_2020_metformin <- function() {
   })
   model({
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 75)^e_wt_cl * (CRCL / 102.5)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (WT / 75)^cov_wt_cl * (CRCL / 102.5)^cov_crcl_cl
     vc <- exp(lvc)
     tlag <- exp(ltlag)
 

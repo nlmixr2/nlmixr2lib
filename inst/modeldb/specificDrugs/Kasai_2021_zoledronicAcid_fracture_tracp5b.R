@@ -152,8 +152,8 @@ Kasai_2021_zoledronicAcid_fracture_tracp5b <- function() {
     # ---------------------------------------------------------------
     llam_haz <- -9.37; label("Log Weibull scale lambda at TRACP-5b = 400 mU/dL and no baseline vertebral fracture; log(day^-gamma) (not stated)") # Kasai 2021 Table 2: theta1 = -9.37 (CV 9.10%)
     lalfa_haz <- log(1.06); label("Weibull shape gamma (unitless)") # Kasai 2021 Table 2: gamma = 1.06 (CV 11.6%)
-    e_tracp5b_haz <- 0.781; label("Effect of log TRACP-5b (centred on log 400) on log lambda (unitless)") # Kasai 2021 Table 2: theta2 = 0.781 (CV 29.2%)
-    e_vertebral_fracture_count_bl_haz <- 0.351; label("Effect of each baseline vertebral fracture on log lambda, per fracture (unitless)") # Kasai 2021 Table 2: theta3 = 0.351 (CV 28.9%)
+    cov_tracp5b_haz <- 0.781; label("Effect of log TRACP-5b (centred on log 400) on log lambda (unitless)") # Kasai 2021 Table 2: theta2 = 0.781 (CV 29.2%)
+    cov_vertebral_fracture_count_bl_haz <- 0.351; label("Effect of each baseline vertebral fracture on log lambda, per fracture (unitless)") # Kasai 2021 Table 2: theta3 = 0.351 (CV 28.9%)
 
     # ---------------------------------------------------------------
     # TRACP-5b K-PD marker model (Kasai 2021 Table S1, 'Adapted from Table 2
@@ -166,14 +166,14 @@ Kasai_2021_zoledronicAcid_fracture_tracp5b <- function() {
     lslope_dp <- log(2.688e-4); label("Linear time effect Slope on observed TRACP-5b (1/day)") # Kasai 2021 Table S1: Slope = 2.688e-4 1/day
     emax_dp <- -8.266e-2; label("Relative maximal time effect Emax on observed TRACP-5b (unitless)") # Kasai 2021 Table S1: Emax = -8.266e-2
     lt50 <- log(1.166e2); label("Time to half of the maximal time effect T50 (day)") # Kasai 2021 Table S1: T50 = 1.166e2 day
-    e_tracp5b_bl_edk50 <- -1.534; label("Power exponent of TRACP5B_BL on EKD50 (unitless)") # Kasai 2021 Table S1: baseline effect on EKD50 = -1.534
-    e_tracp5b_bl_slope <- -1.350; label("Power exponent of TRACP5B_BL on Slope (unitless)") # Kasai 2021 Table S1: baseline effect on Slope = -1.350
-    e_tracp5b_bl_t50 <- -1.319; label("Power exponent of TRACP5B_BL on T50 (unitless)") # Kasai 2021 Table S1: baseline effect on T50 = -1.319
+    cov_tracp5b_bl_edk50 <- -1.534; label("Power exponent of TRACP5B_BL on EKD50 (unitless)") # Kasai 2021 Table S1: baseline effect on EKD50 = -1.534
+    cov_tracp5b_bl_slope <- -1.350; label("Power exponent of TRACP5B_BL on Slope (unitless)") # Kasai 2021 Table S1: baseline effect on Slope = -1.350
+    cov_tracp5b_bl_t50 <- -1.319; label("Power exponent of TRACP5B_BL on T50 (unitless)") # Kasai 2021 Table S1: baseline effect on T50 = -1.319
 
     # BMD effect-compartment model (Kasai 2021 Table S1)
     lke0 <- log(3.802e-3); label("BMD equilibrium rate constant Ke0 (1/day)") # Kasai 2021 Table S1: Ke0 = 3.802e-3 1/day
     scale_bmd <- -2.521e-4; label("Ratio of BMD change to TRACP-5b change, Scale ((g/cm^2)/(mU/dL))") # Kasai 2021 Table S1: Scale = -2.521e-4
-    e_tracp5b_bl_scale <- -1.112; label("Power exponent of TRACP5B_BL on Scale, zoledronic-acid arm only (unitless)") # Kasai 2021 Table S1: TRACP-5b baseline effect on Scale = -1.112; arm restriction from Mori 2018 via Mori_2018_zoledronicAcid
+    cov_tracp5b_bl_scale <- -1.112; label("Power exponent of TRACP5B_BL on Scale, zoledronic-acid arm only (unitless)") # Kasai 2021 Table S1: TRACP-5b baseline effect on Scale = -1.112; arm restriction from Mori 2018 via Mori_2018_zoledronicAcid
 
     # ---------------------------------------------------------------
     # Interindividual variances (Kasai 2021 Table S1 diagonal). Table S1
@@ -202,14 +202,14 @@ Kasai_2021_zoledronicAcid_fracture_tracp5b <- function() {
 
     kd <- exp(lkel)
     hill <- exp(lhill)
-    edk50 <- exp(ledk50 + etaledk50 + e_tracp5b_bl_edk50 * log_cov_ratio)
+    edk50 <- exp(ledk50 + etaledk50 + cov_tracp5b_bl_edk50 * log_cov_ratio)
     kout <- exp(lkout)
-    slope_dp <- exp(lslope_dp + etalslope_dp + e_tracp5b_bl_slope * log_cov_ratio)
+    slope_dp <- exp(lslope_dp + etalslope_dp + cov_tracp5b_bl_slope * log_cov_ratio)
     emax_dp_i <- emax_dp + etaemax_dp
-    t50 <- exp(lt50 + etalt50 + e_tracp5b_bl_t50 * log_cov_ratio)
+    t50 <- exp(lt50 + etalt50 + cov_tracp5b_bl_t50 * log_cov_ratio)
     ke0 <- exp(lke0 + etalke0)
     scale_bmd_i <- (scale_bmd + etascale_bmd) *
-      exp(ON_TREATMENT * e_tracp5b_bl_scale * log_cov_ratio)
+      exp(ON_TREATMENT * cov_tracp5b_bl_scale * log_cov_ratio)
 
     marker0 <- TRACP5B_BL
     kin <- marker0 * kout
@@ -236,8 +236,8 @@ Kasai_2021_zoledronicAcid_fracture_tracp5b <- function() {
     # (the drift-adjusted marker that Figure 2A compares with observations)
     # as a time-varying covariate.
     alfa_haz <- exp(lalfa_haz)
-    lam_haz <- exp(llam_haz + e_tracp5b_haz * (log(TRACP5b) - log(TRACP5B_REF)) +
-      e_vertebral_fracture_count_bl_haz * VERTEBRAL_FRACTURE_COUNT_BL)
+    lam_haz <- exp(llam_haz + cov_tracp5b_haz * (log(TRACP5b) - log(TRACP5B_REF)) +
+      cov_vertebral_fracture_count_bl_haz * VERTEBRAL_FRACTURE_COUNT_BL)
     hazard <- lam_haz * alfa_haz * t^(alfa_haz - 1)
     d/dt(cumhaz) <- hazard
     cumhaz(0) <- 0

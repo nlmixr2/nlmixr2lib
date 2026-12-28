@@ -70,8 +70,8 @@ str(mod_fn()$population, max.level = 1, give.attr = FALSE)
 | `lvc` (shared by R and S) | `log(12.9)` L/70 kg | Table 2 and its footnote, "Vc, Vp and Q were identical for R- and S-salbutamol" |
 | `lq` (shared) | `log(20.4)` L/h/70 kg | Table 2 |
 | `lvp` (shared) | `log(45.5)` L/70 kg | Table 2 |
-| `e_wt_cl` (CL and Q) | `fixed(0.75)` | Sections 2.3 and 3.2 |
-| `e_wt_vc_vp` (Vc and Vp) | `fixed(1)` | Sections 2.3 and 3.2 |
+| `cov_wt_cl` (CL and Q) | `fixed(0.75)` | Sections 2.3 and 3.2 |
+| `cov_wt_vc_vp` (Vc and Vp) | `fixed(1)` | Sections 2.3 and 3.2 |
 | `etalcl_r_enant` | 0.16246 = log(1 + 0.42^2) | Table 2, IPV 42 % |
 | `etalcl_s_enant` | 0.12831 = log(1 + 0.37^2) | Table 2, IPV 37 % |
 | `etalvc` (one eta for both enantiomers' Vc) | 2.1856 = log(1 + 2.81^2) | Table 2, IPV 281 % |
@@ -90,9 +90,9 @@ half-life from the central compartment.
 th <- mod$theta
 wt <- 15
 typ <- c(
-  cl_r = exp(th[["lcl_r_enant"]]) * (wt / 70)^th[["e_wt_cl"]],
-  cl_s = exp(th[["lcl_s_enant"]]) * (wt / 70)^th[["e_wt_cl"]],
-  vc = exp(th[["lvc"]]) * (wt / 70)^th[["e_wt_vc_vp"]]
+  cl_r = exp(th[["lcl_r_enant"]]) * (wt / 70)^th[["cov_wt_cl"]],
+  cl_s = exp(th[["lcl_s_enant"]]) * (wt / 70)^th[["cov_wt_cl"]],
+  vc = exp(th[["lvc"]]) * (wt / 70)^th[["cov_wt_vc_vp"]]
 )
 thalf_min <- 60 * log(2) * typ[["vc"]] / typ[c("cl_r", "cl_s")]
 chk_typ <- tibble::tibble(

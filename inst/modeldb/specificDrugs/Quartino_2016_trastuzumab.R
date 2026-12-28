@@ -72,10 +72,10 @@ Quartino_2016_trastuzumab <- function() {
     #   Vci = 2.91  * (WTi/68)^0.443
     #   Vpi = 3.06  * (WTi/68)^0.500
     # ). Reference WT = 68 kg, reference ALT = 19 IU/L.
-    e_wt_cl  <- 1.04;  label("Power exponent of WT on linear CL; reference 68 kg (unitless)")    # Quartino 2016 Table 1
-    e_wt_vc  <- 0.443; label("Power exponent of WT on Vc; reference 68 kg (unitless)")           # Quartino 2016 Table 1
-    e_wt_vp  <- 0.500; label("Power exponent of WT on Vp; reference 68 kg (unitless)")           # Quartino 2016 Table 1 ("Influence of body weight on Vp" 0.500, RSE 22.2%; bootstrap 0.481 [0.200, 0.735]). Estimated, not fixed -- the exact 0.500 is rounding, see issue #479.
-    e_alt_cl <- 0.144; label("Power exponent of ALT on linear CL; reference 19 IU/L (unitless)") # Quartino 2016 Table 1
+    cov_wt_cl  <- 1.04;  label("Power exponent of WT on linear CL; reference 68 kg (unitless)")    # Quartino 2016 Table 1
+    cov_wt_vc  <- 0.443; label("Power exponent of WT on Vc; reference 68 kg (unitless)")           # Quartino 2016 Table 1
+    cov_wt_vp  <- 0.500; label("Power exponent of WT on Vp; reference 68 kg (unitless)")           # Quartino 2016 Table 1 ("Influence of body weight on Vp" 0.500, RSE 22.2%; bootstrap 0.481 [0.200, 0.735]). Estimated, not fixed -- the exact 0.500 is rounding, see issue #479.
+    cov_alt_cl <- 0.144; label("Power exponent of ALT on linear CL; reference 19 IU/L (unitless)") # Quartino 2016 Table 1
 
     # Inter-individual variability. Quartino 2016 Table 1 reports omega as
     # %CV on log-normal parameters; convert via omega^2 = log(CV^2 + 1).
@@ -103,9 +103,9 @@ Quartino_2016_trastuzumab <- function() {
   model({
     # Per-subject covariate multipliers (Quartino 2016 in-text covariate
     # equations).
-    cl_cov <- (WT / 68)^e_wt_cl * (ALT / 19)^e_alt_cl
-    vc_cov <- (WT / 68)^e_wt_vc
-    vp_cov <- (WT / 68)^e_wt_vp
+    cl_cov <- (WT / 68)^cov_wt_cl * (ALT / 19)^cov_alt_cl
+    vc_cov <- (WT / 68)^cov_wt_vc
+    vp_cov <- (WT / 68)^cov_wt_vp
 
     # Individual parameters
     cl   <- exp(lcl + etalcl) * cl_cov

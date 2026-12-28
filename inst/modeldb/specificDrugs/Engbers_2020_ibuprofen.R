@@ -6,7 +6,7 @@ Engbers_2020_ibuprofen <- function() {
   dosing <- c("central_s_enant", "central_r_enant")
 
   # What each ODE state holds, in what amount units, in what biological matrix.
-  paper_specific_parameters <- c("e_small_for_gestational_age_cl_s_enant")
+  paper_specific_parameters <- c("cov_small_for_gestational_age_cl_s_enant")
 
   compartmentData <- list(
     central_s_enant = list(analyte = "S-ibuprofen", units = "mg", specimen = "plasma", verified = TRUE),
@@ -112,17 +112,17 @@ Engbers_2020_ibuprofen <- function() {
     # Typical values refer to an AGA neonate with PNA 6 days, GA 26 weeks, WT 860 g.
     lcl_s_enant <- log(0.00398); label("S-ibuprofen clearance, typical AGA neonate at PNA 6 d, GA 26 wk (L/h)") # Table 2 CLS,pop 3.98 mL/h (RSE 8%)
     lvc_s_enant <- log(0.231); label("S-ibuprofen volume of distribution at WT 860 g (L)") # Table 2 VS,pop 231 mL (RSE 5%)
-    e_pna_cl_s_enant <- 2.25; label("Power exponent of postnatal age (PNA/6 days) on S-ibuprofen clearance (unitless)") # Table 2 theta_PNA,S 2.25 (RSE 6%)
-    e_ga_cl_s_enant <- 5.81; label("Power exponent of gestational age (GA/26 weeks) on S-ibuprofen clearance (unitless)") # Table 2 theta_GA 5.81 (RSE 15%)
-    e_small_for_gestational_age_cl_s_enant <- 3.11; label("Multiplicative factor on S-ibuprofen clearance for small-for-gestational-age neonates (unitless)") # Table 2 theta_SGA 3.11 (RSE 34%)
+    cov_pna_cl_s_enant <- 2.25; label("Power exponent of postnatal age (PNA/6 days) on S-ibuprofen clearance (unitless)") # Table 2 theta_PNA,S 2.25 (RSE 6%)
+    cov_ga_cl_s_enant <- 5.81; label("Power exponent of gestational age (GA/26 weeks) on S-ibuprofen clearance (unitless)") # Table 2 theta_GA 5.81 (RSE 15%)
+    cov_small_for_gestational_age_cl_s_enant <- 3.11; label("Multiplicative factor on S-ibuprofen clearance for small-for-gestational-age neonates (unitless)") # Table 2 theta_SGA 3.11 (RSE 34%)
 
     # Shared body-weight exponent on both volumes. The Table 2 cell for the joint
     # model is empty; the Results text gives the joint estimate.
-    e_wt_vc <- 0.456; label("Power exponent of current weight (WT/860 g) shared by the S- and R-ibuprofen volumes (unitless)") # Results 'Population PK model of S- and R-ibuprofen': 1 exponent of 0.456 (RSE 36%)
+    cov_wt_vc <- 0.456; label("Power exponent of current weight (WT/860 g) shared by the S- and R-ibuprofen volumes (unitless)") # Results 'Population PK model of S- and R-ibuprofen': 1 exponent of 0.456 (RSE 36%)
 
     # R-ibuprofen (Engbers 2020 Table 2, 'R- and S-ibuprofen' column).
     lcl_r_enant <- log(0.189); label("R-ibuprofen clearance at PNA 6 d (L/h)") # Table 2 CLR,pop 189 mL/h (RSE 24%); the Abstract's 18 mL/h drops a digit
-    e_pna_cl_r_enant <- 0.0323; label("Linear slope of R-ibuprofen clearance on postnatal age in days (L/h/day)") # Table 2 theta_PNA,R 32.3 mL/h per day (RSE 48%)
+    cov_pna_cl_r_enant <- 0.0323; label("Linear slope of R-ibuprofen clearance on postnatal age in days (L/h/day)") # Table 2 theta_PNA,R 32.3 mL/h per day (RSE 48%)
     lvc_r_enant <- log(0.303); label("R-ibuprofen volume of distribution at WT 860 g (L)") # Table 2 VR,pop 303 mL (RSE 15%)
 
     # IIV on CLS and VS. Table 2 reports IIV as % (46.7 and 25.9), converted to
@@ -147,14 +147,14 @@ Engbers_2020_ibuprofen <- function() {
     wt_ratio <- WT / 0.86
 
     cl_s_enant <- exp(lcl_s_enant + etalcl_s_enant) *
-      (pna_days / 6)^e_pna_cl_s_enant *
-      (GA / 26)^e_ga_cl_s_enant *
-      e_small_for_gestational_age_cl_s_enant^SMALL_FOR_GESTATIONAL_AGE
-    vc_s_enant <- exp(lvc_s_enant + etalvc_s_enant) * wt_ratio^e_wt_vc
+      (pna_days / 6)^cov_pna_cl_s_enant *
+      (GA / 26)^cov_ga_cl_s_enant *
+      cov_small_for_gestational_age_cl_s_enant^SMALL_FOR_GESTATIONAL_AGE
+    vc_s_enant <- exp(lvc_s_enant + etalvc_s_enant) * wt_ratio^cov_wt_vc
 
     # Linear (additive) postnatal-age effect on R-ibuprofen clearance.
-    cl_r_enant <- exp(lcl_r_enant) + e_pna_cl_r_enant * (pna_days - 6)
-    vc_r_enant <- exp(lvc_r_enant) * wt_ratio^e_wt_vc
+    cl_r_enant <- exp(lcl_r_enant) + cov_pna_cl_r_enant * (pna_days - 6)
+    vc_r_enant <- exp(lvc_r_enant) * wt_ratio^cov_wt_vc
 
     kel_s_enant <- cl_s_enant / vc_s_enant
     kel_r_enant <- cl_r_enant / vc_r_enant

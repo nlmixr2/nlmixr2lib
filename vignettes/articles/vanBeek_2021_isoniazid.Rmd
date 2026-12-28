@@ -78,7 +78,7 @@ estimates.
 | VP (L) | `lvp` | 18.7 | Table 2; ESM 3 THETA(4) |
 | Q (L/h) | `lq` | 2.48 | Table 2; ESM 3 THETA(5) |
 | CLS, slow acetylators (L/h) | `lclint` | 4.31 | Table 2; ESM 3 THETA(9) |
-| CLF, fast acetylators (L/h) | `lclint + e_mix_fast_elim_clint` | 32.7 | Table 2; ESM 3 THETA(2) |
+| CLF, fast acetylators (L/h) | `lclint + cov_mix_fast_elim_clint` | 32.7 | Table 2; ESM 3 THETA(2) |
 | CLO, other pathways (L/h) | `lclint_other` | 12.1 | Table 2; ESM 3 THETA(10) |
 | Proportion fast acetylators | `MIX_FAST_ELIM` notes | 0.434 | Table 2; ESM 3 THETA(8) |
 | VH (L), fixed | `lv_liver` | 1 | Results; ESM 3 `VH = 1 * FV` |
@@ -86,7 +86,7 @@ estimates.
 | fu, fixed | `fu` | 0.9 | ESM 3 `FU = 0.9` |
 | VM (L) | `lvc_acinh` | 39.2 | Table 2; ESM 3 THETA(6) |
 | CLM (L/h) | `lcl_acinh` | 6.65 | Table 2; ESM 3 THETA(7) |
-| Allometric exponents on FFM, reference 45 kg | `e_ffm_cl`, `e_ffm_vc` | 0.75, 1 | Methods; ESM 3 `FCL = (FFM2/45)**0.75`, `FV = (FFM2/45)**1` |
+| Allometric exponents on FFM, reference 45 kg | `cov_ffm_cl`, `cov_ffm_vc` | 0.75, 1 | Methods; ESM 3 `FCL = (FFM2/45)**0.75`, `FV = (FFM2/45)**1` |
 | IIV V, KA, CLM, VM (variance) | `etalvc`, `etalka`, `etalcl_acinh`, `etalvc_acinh` | 0.0697, 0.692, 0.135, 0.0107 | Table 2 (26.4, 83.2, 36.7, 10.3 %CV); ESM 3 `$OMEGA` 1, 2, 4, 5 |
 | IIV CLF/CLS, CLO, covariance | `etalclint`, `etalclint_other` | 0.331, 0.144, 0.0312 | Table 2 (57.5, 37.9 %CV, r = 0.143); ESM 3 `$OMEGA BLOCK(2)` |
 | Proportional error INH, AcINH | `propSd`, `propSd_acinh` | sqrt(0.141), sqrt(0.0544) | Table 2 (37.5 %, 23.3 %); ESM 3 `$SIGMA BLOCK(2)` |
@@ -108,7 +108,7 @@ total intrinsic clearance.
 ```{r results-fractions}
 p <- mod_ui$theta
 clint_slow <- exp(p[["lclint"]])
-clint_fast <- exp(p[["lclint"]] + p[["e_mix_fast_elim_clint"]])
+clint_fast <- exp(p[["lclint"]] + p[["cov_mix_fast_elim_clint"]])
 clint_other <- exp(p[["lclint_other"]])
 
 fractions <- data.frame(

@@ -61,17 +61,17 @@ Potts_2009_dexmedetomidine <- function() {
     lvp <- log(69); label("Peripheral volume for a 70 kg adult (L)") # Table 2a 'V2std' = 69 l/70 kg (95% CI 57.5, 80.3)
 
     # Theory-based allometric exponents (Methods 'Covariate analysis').
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of WT on CL (unitless)") # Methods: PWR = 0.75 for clearance
-    e_wt_vc <- fixed(1); label("Allometric exponent of WT on V1 (unitless)") # Methods: PWR = 1 for distribution volumes
-    e_wt_q <- fixed(0.75); label("Allometric exponent of WT on Q (unitless)") # Methods: PWR = 0.75 for clearance
-    e_wt_vp <- fixed(1); label("Allometric exponent of WT on V2 (unitless)") # Methods: PWR = 1 for distribution volumes
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of WT on CL (unitless)") # Methods: PWR = 0.75 for clearance
+    cov_wt_vc <- fixed(1); label("Allometric exponent of WT on V1 (unitless)") # Methods: PWR = 1 for distribution volumes
+    cov_wt_q <- fixed(0.75); label("Allometric exponent of WT on Q (unitless)") # Methods: PWR = 0.75 for clearance
+    cov_wt_vp <- fixed(1); label("Allometric exponent of WT on V2 (unitless)") # Methods: PWR = 1 for distribution volumes
 
     # Hill postmenstrual-age maturation of CL (Table 2 footnote equation).
     ltmat50 <- log(44.5); label("Postmenstrual age at 50% CL maturation, TM50 (week)") # Table 2a 'TM50 (weeks)' = 44.5 (95% CI 36.8, 50.3)
     hill <- 2.56; label("Hill coefficient of the CL maturation function (unitless)") # Table 2a 'N' = 2.56 (95% CI 1.65, 3.78)
 
     # Clearance factor for postoperative cardiac children receiving infusion.
-    e_surg_card_continf_cl <- 0.73; label("Multiplicative factor on CL for postoperative cardiac-surgery children on continuous infusion (unitless)") # Table 2a 'Finf' = 0.73 (95% CI 0.60, 0.88)
+    cov_surg_card_continf_cl <- 0.73; label("Multiplicative factor on CL for postoperative cardiac-surgery children on continuous infusion (unitless)") # Table 2a 'Finf' = 0.73 (95% CI 0.60, 0.88)
 
     # IIV: Table 2a '%BSV' read as a log-normal CV, omega^2 = log(1 + CV^2).
     # Methods states the CL-V covariance was incorporated, but no covariance
@@ -87,17 +87,17 @@ Potts_2009_dexmedetomidine <- function() {
   })
   model({
     # Allometric size scaling to 70 kg.
-    fsize_cl <- (WT / 70)^e_wt_cl
-    fsize_vc <- (WT / 70)^e_wt_vc
-    fsize_q <- (WT / 70)^e_wt_q
-    fsize_vp <- (WT / 70)^e_wt_vp
+    fsize_cl <- (WT / 70)^cov_wt_cl
+    fsize_vc <- (WT / 70)^cov_wt_vc
+    fsize_q <- (WT / 70)^cov_wt_q
+    fsize_vp <- (WT / 70)^cov_wt_vp
 
     # Hill maturation of CL on postmenstrual age in weeks.
     tmat50 <- exp(ltmat50)
     fmat <- PAGE^hill / (PAGE^hill + tmat50^hill)
 
     # Finf applies only to postoperative cardiac children on infusion.
-    finf <- e_surg_card_continf_cl^SURG_CARD_CONTINF
+    finf <- cov_surg_card_continf_cl^SURG_CARD_CONTINF
 
     cl <- exp(lcl + etalcl) * fsize_cl * finf * fmat
     vc <- exp(lvc + etalvc) * fsize_vc

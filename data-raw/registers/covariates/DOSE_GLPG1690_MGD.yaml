@@ -13,7 +13,7 @@ source_aliases:
   from: bullet
 example_models: Taneja_2019_glpg1690.R
 notes: 'Reference: enters the linear dose-dependent clearance `cl <- exp(lcl + etalcl)
-  * (1 - e_dose_glpg1690_mgd_cl * DOSE_GLPG1690_MGD)` of `Taneja_2019_glpg1690.R`
+  * (1 - cov_dose_glpg1690_mgd_cl * DOSE_GLPG1690_MGD)` of `Taneja_2019_glpg1690.R`
   (Taneja 2019 Sect. 3.2 `CL_i(DOSE) = TVCL_i * (1 - CLSLP * DOSE)`, Table 3 slope
   0.000415 per mg). A value of 0 gives the dose-independent typical CL/F of 23.3 L/h.
   Follows the `DOSE_<DRUG>_<UNITS>` auto-approve family (siblings: [[DOSE_ELAGOLIX_MGD]],

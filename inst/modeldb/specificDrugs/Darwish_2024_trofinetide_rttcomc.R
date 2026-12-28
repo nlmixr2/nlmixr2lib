@@ -57,7 +57,7 @@ Darwish_2024_trofinetide_rttcomc <- function() {
     label("Increment from the logit of P(score <= 3) to the logit of P(score <= 4); LG4 (unitless)") # Table 2 RTT-COMC row 'LG4 Intercept for RTT-COMC score = 4 (logit)' = 2.72 (RSE 7.76%)
     logitstep4 <- 3.55
     label("Increment from the logit of P(score <= 4) to the logit of P(score <= 5); LG5 (unitless)") # Table 2 RTT-COMC row 'LG5 Intercept for RTT-COMC score = 5 (logit)' = 3.55 (RSE 9.51%)
-    e_cmax_rttcomc <- 0.00366
+    cov_cmax_rttcomc <- 0.00366
     label("Exponent of the drug term exp(theta * Cmax) on the cumulative logit; RATE (1/(ug/mL))") # Table 2 RTT-COMC row 'RATE Exponent for AVGCMAX' = 0.00366 (RSE 25.3%); equation 'f_drug = e^(0.00366 x Cmax)'
 
     # One additive eta on the logit shared by every threshold ('overall
@@ -67,7 +67,7 @@ Darwish_2024_trofinetide_rttcomc <- function() {
   model({
     # Drug term as printed: exp(0) = 1 at Cmax = 0, so placebo carries a
     # unit shift on every cumulative logit.
-    fdrug <- exp(e_cmax_rttcomc * CMAX)
+    fdrug <- exp(cov_cmax_rttcomc * CMAX)
     lp <- logite0 + fdrug + etalogite0
 
     pcum0 <- expit(lp)

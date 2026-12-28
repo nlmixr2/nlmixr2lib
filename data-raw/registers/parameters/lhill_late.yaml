@@ -21,8 +21,8 @@ example_models:
 - Ramesh_2025_adtkd_muc1_egfr.R
 notes: 'Follows the `lcl_late` convention: only the post-breakpoint arm carries the
   `_late` suffix and the pre-inflection coefficient keeps the bare `hill` / `lhill`,
-  so a covariate on the early arm takes the ordinary shape (`e_<cov>_hill`) and one
-  on the late arm `e_<cov>_hill_late`. Distinct from `hill_dr` / `hill_psa`, which
+  so a covariate on the early arm takes the ordinary shape (`cov_<cov>_hill`) and one
+  on the late arm `cov_<cov>_hill_late`. Distinct from `hill_dr` / `hill_psa`, which
   belong to two DIFFERENT sigmoids in one model; `hill_late` is the second half of
   the SAME sigmoid.'
 gloss: canonical post-inflection Hill coefficient of an asymmetric sigmoid

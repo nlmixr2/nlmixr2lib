@@ -93,7 +93,7 @@ vanderLaan_2023_levofloxacin <- function() {
       reference_category = "0 (100 mg dispersible tablet, F fixed to 1)",
       notes = paste(
         "Per-dose record. Bioavailability is multiplied by",
-        "(1 + e_form_levofloxacin_nondispersible_fdepot *",
+        "(1 + cov_form_levofloxacin_nondispersible_fdepot *",
         "FORM_LEVOFLOXACIN_NONDISPERSIBLE) with the Table 2 effect",
         "-21.5%. Both formulations (Macleods) were mixed in 2.5-5 mL of",
         "water and followed by the same volume of rinse; the",
@@ -177,15 +177,15 @@ vanderLaan_2023_levofloxacin <- function() {
     lfdepot <- fixed(log(1)); label("Bioavailability of the dispersible tablet (fraction)") # Table 2 'Bioavailability for dispersible tablet (%)' = 100, fixed (reference)
 
     # Allometric exponents (Methods; values from the parent Denti 2018 model)
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)") # Methods: allometric scaling on all clearances (Anderson and Holford)
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent on Vc and Vp (unitless)") # Methods: allometric scaling on all volumes (Anderson and Holford)
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)") # Methods: allometric scaling on all clearances (Anderson and Holford)
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent on Vc and Vp (unitless)") # Methods: allometric scaling on all volumes (Anderson and Holford)
 
     # Postmenstrual-age maturation of CL (Hill function)
     ltmat50 <- log(12.7); label("Postmenstrual age at 50% maturation of CL (month)") # Table 2 'Postmenstrual age at which 50% of maturation is reached' = 12.7 (11.2, 14.1)
     lhill_cl <- log(3.95); label("Hill coefficient of the CL maturation function (unitless)") # Table 2 'Shape factor of the curve' = 3.95 (2.74, 4.79)
 
     # Formulation effect on bioavailability
-    e_form_levofloxacin_nondispersible_fdepot <- -0.215; label("Fractional change in F for the crushed non-dispersible tablet (unitless)") # Table 2 'Effect of crushed non-dispersible tablet on bioavailability (%)' = -21.5 (-31.4 to -11.7)
+    cov_form_levofloxacin_nondispersible_fdepot <- -0.215; label("Fractional change in F for the crushed non-dispersible tablet (unitless)") # Table 2 'Effect of crushed non-dispersible tablet on bioavailability (%)' = -21.5 (-31.4 to -11.7)
 
     # Ratio of the occasion-1 (routine dose) to the study-occasion SD of the
     # bioavailability BOV; multiplies the eta, so the variance scales by 3.24^2.
@@ -232,14 +232,14 @@ vanderLaan_2023_levofloxacin <- function() {
     mat_cl <- pma^hill_cl / (pma^hill_cl + tm50_cl^hill_cl)
 
     # 3. Individual parameters, allometric reference 12.2 kg
-    cl <- exp(lcl + etalcl) * (WT / 12.2)^e_wt_cl_q * mat_cl
-    vc <- exp(lvc) * (WT / 12.2)^e_wt_vc_vp
-    q <- exp(lq) * (WT / 12.2)^e_wt_cl_q
-    vp <- exp(lvp) * (WT / 12.2)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 12.2)^cov_wt_cl_q * mat_cl
+    vc <- exp(lvc) * (WT / 12.2)^cov_wt_vc_vp
+    q <- exp(lq) * (WT / 12.2)^cov_wt_cl_q
+    vp <- exp(lvp) * (WT / 12.2)^cov_wt_vc_vp
     ka <- exp(lka + iov_ka)
     mtt <- exp(lmtt + iov_mtt)
     fbio <- exp(lfdepot + iov_fdepot) *
-      (1 + e_form_levofloxacin_nondispersible_fdepot * FORM_LEVOFLOXACIN_NONDISPERSIBLE)
+      (1 + cov_form_levofloxacin_nondispersible_fdepot * FORM_LEVOFLOXACIN_NONDISPERSIBLE)
 
     # N = 10 transit compartments, fixed (Table 2 'No. of transit compartments'
     # = 10, fixed); the chain below has exactly that many.

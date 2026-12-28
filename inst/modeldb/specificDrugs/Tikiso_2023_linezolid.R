@@ -168,7 +168,7 @@ Tikiso_2023_linezolid <- function() {
     lq <- log(9.58); label("Inter-compartmental clearance (L/h)") # Table 2 'Inter-compartmental clearance (L/h)' = 9.58
     lvp <- log(43.7); label("Peripheral volume of distribution (L)") # Table 2 'Peripheral volume of distribution (L)' = 43.7
 
-    e_dis_aclf_cl <- -0.787; label("Fractional change in body clearance with ACLF (unitless)") # Table 2 'Change in body clearance for patients with liver disease (%)' = -78.7
+    cov_dis_aclf_cl <- -0.787; label("Fractional change in body clearance with ACLF (unitless)") # Table 2 'Change in body clearance for patients with liver disease (%)' = -78.7
 
     # Red-cell to serum concentration ratio C_RBC/C_pre in the adjusted blood
     # flow (Tikiso 2023 equation 2). Not reported by Tikiso 2023; value from the
@@ -194,7 +194,7 @@ Tikiso_2023_linezolid <- function() {
   model({
     # Individual parameters (Table 2). ACLF enters body clearance as a
     # fractional change, CL = theta_CL * (1 + theta_ACLF * ACLF).
-    cl <- exp(lcl + etalcl + etaiov_lcl) * (1 + e_dis_aclf_cl * DIS_ACUTE_ON_CHRONIC_LIVER_FAILURE)
+    cl <- exp(lcl + etalcl + etaiov_lcl) * (1 + cov_dis_aclf_cl * DIS_ACUTE_ON_CHRONIC_LIVER_FAILURE)
     vc <- exp(lvc + etalvc + etaiov_lvc)
     vp <- exp(lvp + etalvp + etaiov_lvp)
     q <- exp(lq)

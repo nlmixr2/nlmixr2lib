@@ -65,9 +65,9 @@ consolidates them.
 | `lvc` (V1 at 70 kg)       | log(26.0 L)          | Danielak 2017 Table 2 (RSE 14.0 percent)                     |
 | `lq`  (Q)                 | log(2.25 L/h)        | Danielak 2017 Table 2 (RSE 22.2 percent; no WT covariate)    |
 | `lvp` (V2 at 70 kg)       | log(9.93 L)          | Danielak 2017 Table 2 (RSE 9.0 percent)                      |
-| `e_wt_cl`                 | fixed(0.75)          | Danielak 2017 Table 2 ("beta Cl, weight 0.75 (fixed)")       |
-| `e_wt_vc`                 | fixed(1.0)           | Danielak 2017 Table 2 ("beta V1, weight 1 (fixed)")          |
-| `e_wt_vp`                 | fixed(1.0)           | Danielak 2017 Table 2 ("beta V2, weight 1 (fixed)")          |
+| `cov_wt_cl`                 | fixed(0.75)          | Danielak 2017 Table 2 ("beta Cl, weight 0.75 (fixed)")       |
+| `cov_wt_vc`                 | fixed(1.0)           | Danielak 2017 Table 2 ("beta V1, weight 1 (fixed)")          |
+| `cov_wt_vp`                 | fixed(1.0)           | Danielak 2017 Table 2 ("beta V2, weight 1 (fixed)")          |
 | `var(etalcl)`             | 0.065025             | Danielak 2017 Table 2 (omega_Cl 25.5 percent -> 0.255^2)     |
 | `var(etalvc)`             | 0.264196             | Danielak 2017 Table 2 (omega_V1 51.4 percent -> 0.514^2)     |
 | `cov(etalcl, etalvc)`     | 0.093596             | Danielak 2017 Table 2 (rho_Cl-V1 0.714 -> rho * omega1 * omega2) |

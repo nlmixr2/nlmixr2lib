@@ -220,10 +220,10 @@ Chigutsa_2026_abemaciclib <- function() {
     lclint_form_m2 <- log(285); label("Unbound hepatic intrinsic clearance of abemaciclib forming M2, 70 kg (L/h)") # Chigutsa 2020 Table S2: THETA10 = 285
     lclint_form_m20 <- log(819); label("Unbound hepatic intrinsic clearance of abemaciclib forming M20, 70 kg (L/h)") # Chigutsa 2020 Table S2: THETA11 = 819
     boxcox_ld1 <- 0.292; label("Box-Cox shape of the zero-order-duration random effect (unitless)") # Chigutsa 2020 Table S2: THETA16 = 0.292
-    e_ae_diarrhea_fa <- -1.28; label("Additive effect of diarrhea on logit(Fa) (unitless)") # Chigutsa 2020 Table S2: THETA17 = -1.28
-    e_form_c2_tlag <- 0.822; label("Fractional increase in lag time for the C2 capsule (unitless)") # Chigutsa 2020 Table S2: THETA19 = 0.822
-    e_form_c3_tlag <- 1.06; label("Fractional increase in lag time for the C3 capsule (unitless)") # Chigutsa 2020 Table S2: THETA20 = 1.06
-    e_form_c3_tmax_abs <- -0.16; label("Fractional change in ka,max for the C3 capsule (unitless)") # Chigutsa 2020 Table S2: THETA21 = -0.16
+    cov_ae_diarrhea_fa <- -1.28; label("Additive effect of diarrhea on logit(Fa) (unitless)") # Chigutsa 2020 Table S2: THETA17 = -1.28
+    cov_form_c2_tlag <- 0.822; label("Fractional increase in lag time for the C2 capsule (unitless)") # Chigutsa 2020 Table S2: THETA19 = 0.822
+    cov_form_c3_tlag <- 1.06; label("Fractional increase in lag time for the C3 capsule (unitless)") # Chigutsa 2020 Table S2: THETA20 = 1.06
+    cov_form_c3_tmax_abs <- -0.16; label("Fractional change in ka,max for the C3 capsule (unitless)") # Chigutsa 2020 Table S2: THETA21 = -0.16
     fu <- fixed(0.027); label("Fraction unbound of abemaciclib in plasma (unitless)") # Chigutsa 2020 control stream: FU = 0.027 (measured, ADME study)
     bpr <- fixed(0.84); label("Blood-to-plasma concentration ratio of abemaciclib (unitless)") # Chigutsa 2020 / 2026 control streams: EH uses FU/0.84
 
@@ -272,12 +272,12 @@ Chigutsa_2026_abemaciclib <- function() {
     # ---- PFS hazard layer: Chigutsa 2026 Table 2 ----
     lhaz_base_measurable <- log(0.0157); label("Baseline PFS hazard, measurable disease (1/week)") # Table 2: 0.0157
     lhaz_base_nonmeasurable <- log(0.0103); label("Baseline PFS hazard, non-measurable disease (1/week)") # Table 2: 0.0103
-    e_cfb_haz <- 0.0156; label("Coefficient of change-from-baseline tumor size on the log hazard (1/mm)") # Table 2: 0.0156
-    e_mix_high_ts_hazard_cfb <- 13.6; label("Fractional increase in the tumor-size coefficient in the mixture subpopulation (unitless)") # Table 2: 13.6
+    cov_cfb_haz <- 0.0156; label("Coefficient of change-from-baseline tumor size on the log hazard (1/mm)") # Table 2: 0.0156
+    cov_mix_high_ts_hazard_cfb <- 13.6; label("Fractional increase in the tumor-size coefficient in the mixture subpopulation (unitless)") # Table 2: 13.6
     slope_haz <- 1.42; label("Coefficient of the non-tumor-size drug effect on the log hazard (L/umol)") # Table 2: 1.42
     lthalf_haz <- log(12.2); label("Half-life of the waning drug effect on the hazard, measurable disease (week)") # Table 2: 12.2 weeks
-    e_lmet_haz <- 1.23; label("Fractional increase in baseline hazard with hepatic metastases (unitless)") # Table 2: 1.23
-    e_ecog_ge1_haz <- 0.479; label("Fractional increase in baseline hazard for ECOG 1 (unitless)") # Table 2: 0.479
+    cov_lmet_haz <- 1.23; label("Fractional increase in baseline hazard with hepatic metastases (unitless)") # Table 2: 1.23
+    cov_ecog_ge1_haz <- 0.479; label("Fractional increase in baseline hazard for ECOG 1 (unitless)") # Table 2: 0.479
   })
 
   model({
@@ -294,9 +294,9 @@ Chigutsa_2026_abemaciclib <- function() {
     qh <- 1.35 * 60 * hweek * (WT / 70)^0.75
 
     # ---- PK individual parameters ----
-    fa <- expit(logitfa + etalogitfa + e_ae_diarrhea_fa * AE_DIARRHEA)
+    fa <- expit(logitfa + etalogitfa + cov_ae_diarrhea_fa * AE_DIARRHEA)
     fdepot <- expit(logitfdepot + etalogitfdepot)
-    tmax_abs <- exp(ltmax_abs + etaltmax_abs) * (1 + e_form_c3_tmax_abs * FORM_ABEMACICLIB_C3) * hweek
+    tmax_abs <- exp(ltmax_abs + etaltmax_abs) * (1 + cov_form_c3_tmax_abs * FORM_ABEMACICLIB_C3) * hweek
     kt_abs <- exp(lkt_abs + etalkt_abs)
     mtt <- exp(lmtt + etalmtt) / hweek
     ktr_abs <- (4 + 1) / mtt
@@ -305,8 +305,8 @@ Chigutsa_2026_abemaciclib <- function() {
     q <- exp(lq + etalq) * (WT / 70)^0.75 * hweek
     bc_d1 <- (exp(etald1)^boxcox_ld1 - 1) / boxcox_ld1
     d1 <- exp(ld1 + bc_d1) / hweek
-    tlag <- exp(ltlag + etaltlag) * (1 + e_form_c2_tlag * FORM_ABEMACICLIB_C2) *
-      (1 + e_form_c3_tlag * FORM_ABEMACICLIB_C3) / hweek
+    tlag <- exp(ltlag + etaltlag) * (1 + cov_form_c2_tlag * FORM_ABEMACICLIB_C2) *
+      (1 + cov_form_c3_tlag * FORM_ABEMACICLIB_C3) / hweek
     kgutex_m2 <- exp(lkgutex_m2 + etalkgutex_m2)
     kgutex_m20 <- exp(lkgutex_m20 + etalkgutex_m20)
     kgutex <- (kgutex_m2 + kgutex_m20) * hweek
@@ -369,8 +369,8 @@ Chigutsa_2026_abemaciclib <- function() {
     # ---- PFS hazard layer ----
     measurable <- 1 - RECIST_NONMEASURABLE
     hbase <- (exp(lhaz_base_measurable) * measurable + exp(lhaz_base_nonmeasurable) * RECIST_NONMEASURABLE) *
-      (1 + e_lmet_haz * LMET) * (1 + e_ecog_ge1_haz * ECOG_GE1)
-    thaz <- e_cfb_haz * (1 + e_mix_high_ts_hazard_cfb * MIX_HIGH_TS_HAZARD) * measurable
+      (1 + cov_lmet_haz * LMET) * (1 + cov_ecog_ge1_haz * ECOG_GE1)
+    thaz <- cov_cfb_haz * (1 + cov_mix_high_ts_hazard_cfb * MIX_HIGH_TS_HAZARD) * measurable
     cfb <- (tumor_size - rbase) * measurable
     kdecay_haz <- log(2) / exp(lthalf_haz) * measurable
     hazard <- hbase * exp(thaz * cfb - slope_haz * cmolar * exp(-kdecay_haz * t))

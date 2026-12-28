@@ -244,11 +244,11 @@ Ding_2026_amodiaquine <- function() {
     # Ding 2026 Table 3: F = 1 Fix
 
     # ---- Allometric exponents ----------------------------------------
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric WT exponent on all apparent clearance parameters; CL/F and Q/F of both analytes (unitless)")
     # Ding 2026 Methods, 'Covariates model': clearance exponent fixed 0.75
 
-    e_wt_vc <- fixed(1.00)
+    cov_wt_vc <- fixed(1.00)
     label("Allometric WT exponent on all apparent volume parameters; Vc/F and Vp/F of both analytes (unitless)")
     # Ding 2026 Methods, 'Covariates model': volume exponent fixed 1.0
 
@@ -364,17 +364,17 @@ Ding_2026_amodiaquine <- function() {
     # Individual PK parameters. Allometric weight scaling on all apparent
     # clearances (exponent 0.75) and apparent volumes (exponent 1) centred
     # on the 45 kg reference of the Table 3 footnote.
-    cl <- exp(lcl + etalcl) * (WT / 45)^e_wt_cl
-    vc <- exp(lvc)          * (WT / 45)^e_wt_vc
-    q  <- exp(lq)           * (WT / 45)^e_wt_cl
-    vp <- exp(lvp)          * (WT / 45)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 45)^cov_wt_cl
+    vc <- exp(lvc)          * (WT / 45)^cov_wt_vc
+    q  <- exp(lq)           * (WT / 45)^cov_wt_cl
+    vp <- exp(lvp)          * (WT / 45)^cov_wt_vc
 
-    cl_deaq  <- exp(lcl_deaq + etalcl_deaq) * (WT / 45)^e_wt_cl
-    vc_deaq  <- exp(lvc_deaq + etalvc_deaq) * (WT / 45)^e_wt_vc
-    q_deaq   <- exp(lq_deaq)                * (WT / 45)^e_wt_cl
-    vp_deaq  <- exp(lvp_deaq)               * (WT / 45)^e_wt_vc
-    q2_deaq  <- exp(lq2_deaq)               * (WT / 45)^e_wt_cl
-    vp2_deaq <- exp(lvp2_deaq)              * (WT / 45)^e_wt_vc
+    cl_deaq  <- exp(lcl_deaq + etalcl_deaq) * (WT / 45)^cov_wt_cl
+    vc_deaq  <- exp(lvc_deaq + etalvc_deaq) * (WT / 45)^cov_wt_vc
+    q_deaq   <- exp(lq_deaq)                * (WT / 45)^cov_wt_cl
+    vp_deaq  <- exp(lvp_deaq)               * (WT / 45)^cov_wt_vc
+    q2_deaq  <- exp(lq2_deaq)               * (WT / 45)^cov_wt_cl
+    vp2_deaq <- exp(lvp2_deaq)              * (WT / 45)^cov_wt_vc
 
     # Micro-rate constants (1/h).
     kel <- cl / vc

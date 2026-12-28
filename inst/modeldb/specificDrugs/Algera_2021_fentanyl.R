@@ -65,9 +65,9 @@ Algera_2021_fentanyl <- function() {
         "Table 2: C50 = 0.42 ng/mL in opioid-naive individuals (reference)",
         "and 1.82 ng/mL in chronic opioid users, a 4.3-fold lower",
         "sensitivity. Encoded as a multiplicative covariate on C50:",
-        "ec50 = exp(lec50 + e_opioid_ec50 * OPIOID_PATIENT_TYPE) so that",
+        "ec50 = exp(lec50 + cov_opioid_ec50 * OPIOID_PATIENT_TYPE) so that",
         "OPIOID_PATIENT_TYPE = 1 reproduces 1.82 ng/mL exactly",
-        "(e_opioid_ec50 = log(1.82/0.42)). The same interindividual",
+        "(cov_opioid_ec50 = log(1.82/0.42)). The same interindividual",
         "variability (omega^2 = 0.620) applies to both groups."
       ),
       source_name = "opioid-naive vs chronic opioid user"
@@ -142,9 +142,9 @@ Algera_2021_fentanyl <- function() {
     label("Inter-compartmental clearance Q3 at 70 kg (L/min)") # Table 2: Q3 = 2.29 L/min
 
     # Fixed allometric exponents (Methods, Population PK analysis)
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Body-weight allometric exponent on CL, Q2, Q3 (unitless)") # Methods: CL = CL_TV * (WT/70)^0.75
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Body-weight allometric exponent on V1, V2, V3 (unitless)") # Methods: V = V_TV * (WT/70)
 
     # --- Pharmacodynamics (Table 2, PK/PD block) ---
@@ -154,7 +154,7 @@ Algera_2021_fentanyl <- function() {
     label("Baseline isohypercapnic minute ventilation VB (L/min)") # Table 2: VB = 22.9 L/min
     lec50 <- log(0.42)
     label("Effect-site fentanyl concentration causing 50% ventilatory depression C50 in opioid-naive subjects (ng/mL)") # Table 2: C50 (opioid-naive) = 0.42 ng/mL
-    e_opioid_ec50 <- 1.4663
+    cov_opioid_ec50 <- 1.4663
     label("Log fold-change in C50 for chronic opioid users vs opioid-naive (unitless)") # Table 2: C50 ratio 1.82/0.42; log(1.82/0.42) = 1.4663
     limax <- fixed(log(1))
     label("Maximal ventilatory inhibition Imax; source symbol alpha; receptor reserve, may exceed 1 in individuals (unitless)") # Table 2: alpha = 1 (FIX)
@@ -223,19 +223,19 @@ Algera_2021_fentanyl <- function() {
     iov_q2 <- oc1 * etaiov_q2_1 + oc2 * etaiov_q2_2
 
     # Individual structural PK parameters
-    cl <- exp(lcl + etalcl + iov_cl) * wt_ratio^e_wt_cl
-    vc <- exp(lvc + etalvc + iov_vc) * wt_ratio^e_wt_vc
-    vp <- exp(lvp + etalvp) * wt_ratio^e_wt_vc
-    vp2 <- exp(lvp2 + etalvp2) * wt_ratio^e_wt_vc
-    q <- exp(lq + etalq + iov_q) * wt_ratio^e_wt_cl
-    q2 <- exp(lq2 + etalq2 + iov_q2) * wt_ratio^e_wt_cl
+    cl <- exp(lcl + etalcl + iov_cl) * wt_ratio^cov_wt_cl
+    vc <- exp(lvc + etalvc + iov_vc) * wt_ratio^cov_wt_vc
+    vp <- exp(lvp + etalvp) * wt_ratio^cov_wt_vc
+    vp2 <- exp(lvp2 + etalvp2) * wt_ratio^cov_wt_vc
+    q <- exp(lq + etalq + iov_q) * wt_ratio^cov_wt_cl
+    q2 <- exp(lq2 + etalq2 + iov_q2) * wt_ratio^cov_wt_cl
     ke0 <- exp(lke0 + etalke0)
 
     # Individual PD parameters. C50 is shifted by opioid-tolerance status;
     # Imax (source alpha) is fixed-typical 1 with correlated IIV so that
     # individual Imax > 1 can drive ventilation to zero (apnea).
     e0 <- exp(le0 + etale0)
-    ec50 <- exp(lec50 + etalec50 + e_opioid_ec50 * OPIOID_PATIENT_TYPE)
+    ec50 <- exp(lec50 + etalec50 + cov_opioid_ec50 * OPIOID_PATIENT_TYPE)
     imax <- exp(limax + etalimax)
 
     # Three-compartment IV disposition (amounts in mg)

@@ -17,7 +17,7 @@ source_aliases:
 example_models:
 - Darwish_2025a_trofinetide.R
 - Darwish_2025b_trofinetide.R
-notes: Member of the `DIS_<CONDITION>` family; covariate-effect parameter form `e_tbi_<param>`.
+notes: Member of the `DIS_<CONDITION>` family; covariate-effect parameter form `cov_tbi_<param>`.
   **Name-collision warning:** `DIS_BURN_RECENT` documents a source alias also spelled
   `TBI` (used in `Han_2013_fluconazole.R`), where the author's column name abbreviates
   a recoded *burn-injury* recency flag rather than traumatic brain injury. The two

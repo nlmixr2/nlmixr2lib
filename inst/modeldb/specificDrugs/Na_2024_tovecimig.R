@@ -55,7 +55,7 @@ Na_2024_tovecimig <- function() {
     lkm   <- fixed(log(4.15));   label("Michaelis-Menten constant Km (mg/L)")                            # Na 2024 Table 2, fixed at the value estimated in exploration model 4 (Table S1); printed unit 'ug/L' is a mislabel - see vignette Errata
 
     # Covariate effect - power exponent of body weight on the central volume.
-    e_wt_vc <- 0.598;            label("Power exponent of WT/70 on central volume V1 (unitless)")        # Na 2024 Table 2 (theta_weight,V1; RSE 32%) and Table 2 footnote b
+    cov_wt_vc <- 0.598;            label("Power exponent of WT/70 on central volume V1 (unitless)")        # Na 2024 Table 2 (theta_weight,V1; RSE 32%) and Table 2 footnote b
 
     # Inter-individual variability. Na 2024 Table 2 reports IIV as %CV for a log-normal
     # (exponential) random-effect model, so omega^2 = log(CV^2 + 1).
@@ -72,7 +72,7 @@ Na_2024_tovecimig <- function() {
     # Individual PK parameters. Body weight enters as a power term on V1 only,
     # centered on 70 kg (Na 2024 Table 2 footnote b).
     cl   <- exp(lcl + etalcl)
-    vc   <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    vc   <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     q    <- exp(lq)
     vp   <- exp(lvp + etalvp)
     vmax <- exp(lvmax)

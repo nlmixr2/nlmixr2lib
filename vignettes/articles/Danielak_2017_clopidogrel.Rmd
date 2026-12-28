@@ -77,7 +77,7 @@ below collects them in one place for review.
 | `lvc_h4` = log(V_h4/F)                     | log(4.89 L)     | Table 2 final-model row `V3/F [L]` |
 | `lcl_h4` = log(CL_h4/F)                    | log(252 L/h)    | Table 2 final-model row `Q2/F [L/h]` (source label `Q2/F` is functionally the H4 apparent clearance per the AUC_H4 = F*D*FM/CL_H4 relationship in Methods page 1626) |
 | `lfdepot` = log(F)                         | log(1) FIXED    | Methods page 1626: "The relative bioavailability (F) of clopidogrel ... was assumed a typical value of unity." |
-| `e_cyp2c19_s2_fm`                          | -0.45           | Table 2 final-model row `Effect of CYP2C19*2 on FM (COV)`; covariate model FM = TVFM * (1 + CYP2C19*COV) per Table 2 footnote b |
+| `cov_cyp2c19_s2_fm`                          | -0.45           | Table 2 final-model row `Effect of CYP2C19*2 on FM (COV)`; covariate model FM = TVFM * (1 + CYP2C19*COV) per Table 2 footnote b |
 | `etalka` IIV (variance, log scale)         | 0.0620          | Table 2 final-model row `IIV for k12` = 25.3% CV; omega^2 = log(1 + 0.253^2) per Table 2 footnote a |
 | `etalvc` IIV (variance, log scale)         | 0.3407          | Table 2 final-model row `IIV for V2/F` = 63.7% CV; omega^2 = log(1 + 0.637^2) |
 | `cov(etalka, etalvc)`                      | -0.087          | Table 2 final-model row `Covariance between k12 and V2/F` = -0.087 (OMEGA matrix off-diagonal in the raw NONMEM scale) |

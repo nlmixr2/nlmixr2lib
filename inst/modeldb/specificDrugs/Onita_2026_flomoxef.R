@@ -123,7 +123,7 @@ Onita_2026_flomoxef <- function() {
     label("Intercompartmental clearance (L/h)") # Table 2: Q (L/h) = thetaQ 9.68 (RSE 13.1%), 95% CI 7.49-12.29
     lvp <- log(8.88)
     label("Peripheral volume of distribution (L)") # Table 2: Vperipheral (L) = thetaVperipheral 8.88 (RSE 15.1%), 95% CI 5.76-10.98
-    e_crcl_cl <- 0.474
+    cov_crcl_cl <- 0.474
     label("Power exponent on (CRCL/36.9) for clearance (unitless)") # Table 2: theta CLcr on CL 0.474 (RSE 35.4%), 95% CI 0.0329-0.696
 
     # Interindividual variability (Table 2, 'exponential error model'). The
@@ -152,7 +152,7 @@ Onita_2026_flomoxef <- function() {
     # Individual parameters (Table 2 parameter equations, theta_i =
     # theta x exp(eta_i), Methods 2.2). The covariate model is the Methods
     # 2.2 power form CL_i = CL x (x_i / median(x))^theta_x with median 36.9.
-    cl <- exp(lcl + etalcl) * (CRCL / 36.9)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 36.9)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)

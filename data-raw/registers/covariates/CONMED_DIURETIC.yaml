@@ -18,7 +18,7 @@ description: 1 = subject is coadministered a diuretic during the study window (o
   per-drug pattern (`CONMED_SPIRON`, `CONMED_FUROSEMIDE`,...).
 reference_category: 0 (no concomitant diuretic of the paper-specific class set). Effect
   is typically encoded multiplicatively as `Theta^CONMED_DIURETIC` (Kleiber 2017 Eq
-  6 / Wright 2016 power form) or as a linear deviation `1 + e_conmed_diuretic_<param>
+  6 / Wright 2016 power form) or as a linear deviation `1 + cov_conmed_diuretic_<param>
   * CONMED_DIURETIC` (Stocker 2012 form).
 source_aliases:
 - alias: DIURETIC

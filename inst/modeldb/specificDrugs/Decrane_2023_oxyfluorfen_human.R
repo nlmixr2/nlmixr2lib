@@ -170,7 +170,7 @@ Decrane_2023_oxyfluorfen_human <- function() {
     lka                <- fixed(log(0.00375)) ; label("Log first-order oral absorption rate constant from gut lumen (1/h)")  # Table 4, Ka human = 0.00375 (footnote 6: assumed like the rat value)
     frac               <- fixed(0.08)      ; label("Fraction of oxyfluorfen unbound in blood (unitless)")      # Table 4, frac (footnote 2: GastroPlus 9.8)
     gfr                <- fixed(107)       ; label("Glomerular filtration rate; as printed; see Errata (L/h)")   # Table 4, GFR human (footnote 4: Delanaye et al. 2012)
-    e_wt_cl            <- fixed(0.75)      ; label("Allometric exponent on cardiac output (unitless)")          # Table 2, Cardiac Output units L/hr/kg^.75
+    cov_wt_cl            <- fixed(0.75)      ; label("Allometric exponent on cardiac output (unitless)")          # Table 2, Cardiac Output units L/hr/kg^.75
 
     # =====================================================================
     # Empirical in-vitro NIS-inhibition function -- paper p. 5:
@@ -247,7 +247,7 @@ Decrane_2023_oxyfluorfen_human <- function() {
 
     qc_age_term        <- qc_age_slope * log10(AGE)
     qc_per_kg          <- qc_age_term + qc_intercept
-    qc                 <- qc_per_kg * WT^e_wt_cl
+    qc                 <- qc_per_kg * WT^cov_wt_cl
 
     q_thyroid          <- fq_thyroid          * qc
     q_fat              <- fq_fat              * qc

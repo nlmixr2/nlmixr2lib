@@ -192,13 +192,13 @@ Chen_2024_olanzapine <- function() {
     # Allometric exponents. Methods, Formula (3): "CL/F was 0.75 and V/F was 1
     # [Anderson and Holford, 2008]". Asserted, not estimated -- neither appears
     # in Table 3.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F for WT/70, from Anderson & Holford 2008 (unitless)") # Methods Formula 3 and Results Formula 6 exponent 0.75
-    e_wt_vc <- fixed(1); label("Allometric exponent on V/F for WT/70, from Anderson & Holford 2008 (unitless)") # Methods Formula 3 and Results Formula 7 exponent 1
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F for WT/70, from Anderson & Holford 2008 (unitless)") # Methods Formula 3 and Results Formula 6 exponent 0.75
+    cov_wt_vc <- fixed(1); label("Allometric exponent on V/F for WT/70, from Anderson & Holford 2008 (unitless)") # Methods Formula 3 and Results Formula 7 exponent 1
 
     # Concomitant-quetiapine effect on CL/F, in the linear-shift form of Methods
     # Formula (5). Results Formula (6) prints (1 - 0.848 * QUE); Section 3.3 gives
     # the same result as a clearance ratio of 0.152:1 with vs without quetiapine.
-    e_que_cl <- -0.848; label("Proportional change in CL/F with concomitant quetiapine (fraction)") # Table 3: theta_QUE = -0.848 (RSE 4%; bootstrap median -0.836 [-0.896, -0.262])
+    cov_que_cl <- -0.848; label("Proportional change in CL/F with concomitant quetiapine (fraction)") # Table 3: theta_QUE = -0.848 (RSE 4%; bootstrap median -0.836 [-0.896, -0.262])
 
     # Between-subject variability. Methods Formula (1) is Q_i = TV(Q) * exp(eta_i)
     # (log-normal). Table 3 prints omega_CL/F = 18.4%, i.e. an SD of 0.184 on the
@@ -220,8 +220,8 @@ Chen_2024_olanzapine <- function() {
     #      CL/F = 18.5 * (weight/70)^0.75 * (1 - 0.848 * QUE)
     #      V/F  = 106  * (weight/70)
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (1 + e_que_cl * CONMED_QUETIAPINE)
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (1 + cov_que_cl * CONMED_QUETIAPINE)
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
 
     # 2. Micro-constants
     kel <- cl / vc

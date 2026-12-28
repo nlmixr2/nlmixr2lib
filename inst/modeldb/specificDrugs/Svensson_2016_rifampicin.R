@@ -91,8 +91,8 @@ Svensson_2016_rifampicin <- function() {
     lec50   <- fixed(log(0.0705))        ; label("Rifampicin plasma concentration producing half Emax (mg/L)")                            # Svensson 2016 Table 2 EC50 = 0.0705 mg/L; carried from Smythe 2012 Table 3
     lkenz   <- fixed(log(0.00369 * 24))  ; label("Rate constant for first-order degradation of the enzyme pool (1/day)")                  # Svensson 2016 Table 2 kENZ = 0.00369/h * 24 = 0.0886/day; carried from Smythe 2012 Table 3
     lfdepot <- fixed(log(1))             ; label("Oral bioavailability; 1 because CL and V are reported apparent F-relative (fraction)")   # Svensson 2016 Table 2 F = 1.00 FIX
-    e_fat_cl <- fixed(0.311)             ; label("Ffat on CL/F: fractional contribution of fat mass to NFM in the CL allometric scaling (fraction)") # Svensson 2016 Table 2 (Ffat)CL/F = 0.311 FIX; carried from Smythe 2012 Table 3 model 3
-    e_fat_vc <- fixed(0.188)             ; label("Ffat on V/F:  fractional contribution of fat mass to NFM in the V  allometric scaling (fraction)") # Svensson 2016 Table 2 (Ffat)V/F  = 0.188 FIX; carried from Smythe 2012 Table 3 model 3
+    cov_fat_cl <- fixed(0.311)             ; label("Ffat on CL/F: fractional contribution of fat mass to NFM in the CL allometric scaling (fraction)") # Svensson 2016 Table 2 (Ffat)CL/F = 0.311 FIX; carried from Smythe 2012 Table 3 model 3
+    cov_fat_vc <- fixed(0.188)             ; label("Ffat on V/F:  fractional contribution of fat mass to NFM in the V  allometric scaling (fraction)") # Svensson 2016 Table 2 (Ffat)V/F  = 0.188 FIX; carried from Smythe 2012 Table 3 model 3
 
     # =========================================================================
     # MTP disease model (Clewe 2016 / Svensson 2016 Table 2 'Multistate
@@ -150,8 +150,8 @@ Svensson_2016_rifampicin <- function() {
     #        model 3). NFM contains an estimated fractional contribution of
     #        fat mass (Ffat) on each disposition parameter, then the standard
     #        allometric exponents 0.75 on clearance and 1.0 on volume.
-    nfm_cl <- FFM + e_fat_cl * (WT - FFM)
-    nfm_vc <- FFM + e_fat_vc * (WT - FFM)
+    nfm_cl <- FFM + cov_fat_cl * (WT - FFM)
+    nfm_vc <- FFM + cov_fat_vc * (WT - FFM)
 
     # --- 2. Individual PK parameters (no IIV; PK fixed in the
     #        population-PK-parameter approach). cl_base is the preinduced

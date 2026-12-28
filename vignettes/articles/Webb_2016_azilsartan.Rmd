@@ -76,10 +76,10 @@ Every `ini()` value carries an in-file comment pointing to its source.
 | `lvp` (V3/F, L) | log(15.5) FIXED | Table S4 |
 | `lka` (ka, tablet, 1/h) | log(1.0) | Table S4 |
 | `ltlag` (ALAG1, h) | log(0.2) FIXED | Table S4 |
-| `e_wt_cl` | 0.75 FIXED | Methods, Model-based PK simulation |
-| `e_wt_vc` | 1 FIXED | Methods, Model-based PK simulation |
-| `e_form_granule_ka` | 4.9 | Table S4, Formulation on KA |
-| `e_form_granule_fdepot` | 1.2 FIXED | Table S4, Formulation on F; Methods |
+| `cov_wt_cl` | 0.75 FIXED | Methods, Model-based PK simulation |
+| `cov_wt_vc` | 1 FIXED | Methods, Model-based PK simulation |
+| `cov_form_granule_ka` | 4.9 | Table S4, Formulation on KA |
+| `cov_form_granule_fdepot` | 1.2 FIXED | Table S4, Formulation on F; Methods |
 | `etalcl` (variance) | 0.116 | Results, Modeling and simulation; Table S4 (34.1 %CV) |
 | `etalka` (variance) | 0.490 | Results, Modeling and simulation; Table S4 (70.0 %CV) |
 | `propSd` | sqrt(0.04) = 0.2 | Table S4, Residual Error |

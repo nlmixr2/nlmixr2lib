@@ -21,7 +21,7 @@ source_aliases:
   from: bullet
 example_models: Tran_2026_cis43ls.R
 notes: 'Reference: in its founding use it enters log CL linearly as the ratio to a
-  weighted-mean centring value, `exp(e_igg1_cl * IMMUNOGLOBULIN_G1 * 100 / 1166.3314)`
+  weighted-mean centring value, `exp(cov_igg1_cl * IMMUNOGLOBULIN_G1 * 100 / 1166.3314)`
   (Tran 2026). Distinct from `IGG` (total serum IgG, all four subclasses): the two
   are measured by different assays and Tran 2026 screened both, retaining only IgG1,
   so do not supply a total-IgG value to this column. The name is spelled out rather

@@ -78,9 +78,9 @@ article, so every value below was read from the rendered Table 5 image
 | `lka` | `log(0.2)`, fixed | Table 5, row "k_a (/h) - fixed" = 0.2; Results *DHA Pharmacokinetics* "appearance rate was fixed at 0.2/h" |
 | `ltlag` | `log(0.14)`, fixed | Table 5, row "Lag time (h) - fixed" = 0.14; Results *DHA Pharmacokinetics* "lag time at 0.14 h" |
 | `lcl` | `log(2.03)` | Table 5, row "CL/F (l/kg/h) for a: Female" = 2.03 |
-| `e_male_cl` | `1.14` | Table 5, row "Increase in CL/F (l/kg/h) for a male" = 1.14 (SE 0.40); Abstract 95% CI 0.36 to 1.92 |
+| `cov_male_cl` | `1.14` | Table 5, row "Increase in CL/F (l/kg/h) for a male" = 1.14 (SE 0.40); Abstract 95% CI 0.36 to 1.92 |
 | `lvc` | `log(0.57)` | Table 5, row "Intercept" = 0.57 (SE 1.68) |
-| `e_wt_vc` | `5.77` | Table 5, row "Increase in V/F per unit (l/70 kg)" = 5.77 (SE 0.55) |
+| `cov_wt_vc` | `5.77` | Table 5, row "Increase in V/F per unit (l/70 kg)" = 5.77 (SE 0.55) |
 | `etalcl` | `0.62^2` | Table 5, row "Inter-individual variability for CL/F" = 62 %CV; Methods: %CV "approximated by the square root of the variance estimate" |
 | `etalvc` | `0.75^2` | Table 5, row "Inter-individual variability for V/F" = 75 %CV, same %CV definition |
 | `expSd` | `0.93` | Table 5, row "Intra-individual variability" = 93 %CV; Results: "a lognormal residual error model for all the data" |
@@ -198,9 +198,9 @@ reproducing it is a direct check on the structural equations.
 mod_base <- ui |>
   rxode2::ini(
     lcl = log(2.64),      # Abstract / Results: base-model CL/F = 2.64 L/kg/h
-    e_male_cl = 0,        # base model has no sex effect
+    cov_male_cl = 0,        # base model has no sex effect
     lvc = log(2.75),      # Abstract / Results: base-model V/F = 2.75 L/kg
-    e_wt_vc = 0           # base model has no weight effect
+    cov_wt_vc = 0           # base model has no weight effect
   ) |>
   rxode2::zeroRe()
 

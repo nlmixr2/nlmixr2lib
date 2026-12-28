@@ -82,8 +82,8 @@ information (`readModelDb("Theodore_2026_10E8iMab_plwoh")()$population`).
 | `lvmax_exp_kdes` (vk) | 11.49 /day | -- | Table 3 |
 | `lvmax_exp_inf` (Vm,inf) | 19.95 ug/mL/day | -- | Table 3 |
 | `lkm` (Km, fixed at LLoQ) | 0.2 ug/mL | 0.2 ug/mL | Table 3 and footnote; Methods |
-| `e_wt_vc` (power, ref 70 kg) | -- | 0.97 | Table 3; footnote; Supplementary Table 4 |
-| `e_cd4_pct_cl` (power, ref 38.5%) | -- | -0.59 | Table 3; footnote; Supplementary Fig. 5 |
+| `cov_wt_vc` (power, ref 70 kg) | -- | 0.97 | Table 3; footnote; Supplementary Table 4 |
+| `cov_cd4_pct_cl` (power, ref 38.5%) | -- | -0.59 | Table 3; footnote; Supplementary Fig. 5 |
 | `lec50` (EC50) | 0.39 ug/mL | 0.38 ug/mL | Table 3 |
 | `lhill` (h) | 0.79 | 1.90 | Table 3 |
 | `etalvc` (omega SD) | 0.23 | -- | Table 3 |

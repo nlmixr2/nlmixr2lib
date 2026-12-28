@@ -163,14 +163,14 @@ Karlsson_2009_voriconazole <- function() {
     # 3 PMs in the dataset and merged them with the 21 HEMs into a single
     # 'HEM/PM' group; the model file reproduces the pooling by setting the
     # IM and PM coefficients equal.
-    e_cyp2c19_im_cl <- fixed(-0.355); label("CL fractional change for CYP2C19 IM, pooled with PM by Karlsson (unitless)")   # Karlsson 2009 Table 1 final-model: Decrease in CL for HEMs/PMs = 35.5%
-    e_cyp2c19_pm_cl <- fixed(-0.355); label("CL fractional change for CYP2C19 PM, pooled with IM by Karlsson (unitless)")   # Karlsson 2009 Table 1 final-model: same coefficient as HEM (pooled)
+    cov_cyp2c19_im_cl <- fixed(-0.355); label("CL fractional change for CYP2C19 IM, pooled with PM by Karlsson (unitless)")   # Karlsson 2009 Table 1 final-model: Decrease in CL for HEMs/PMs = 35.5%
+    cov_cyp2c19_pm_cl <- fixed(-0.355); label("CL fractional change for CYP2C19 PM, pooled with IM by Karlsson (unitless)")   # Karlsson 2009 Table 1 final-model: same coefficient as HEM (pooled)
     # ALT power effect: CL = TVCL * (ALT / 26.5)^(-0.0931). Reference 26.5
     # IU/L is the population median from Table 2 footnote 'a': "Typical
     # subject characteristics were as follows: EM, 26.5 IU/liter ALT, not
     # taking CYP2C9 inhibitors." Coefficient is reported in Table 1 as
     # 'fractional change per unit change of log(ALT)'.
-    e_alt_cl <- fixed(-0.0931); label("Power exponent of (ALT / 26.5) on CL (unitless)")               # Karlsson 2009 Table 1 final-model: Log(ALT) on CL = -0.0931
+    cov_alt_cl <- fixed(-0.0931); label("Power exponent of (ALT / 26.5) on CL (unitless)")               # Karlsson 2009 Table 1 final-model: Log(ALT) on CL = -0.0931
 
     # IIV. Karlsson 2009 reports correlated IIV on CL, Km, and F (Table 1
     # final-model column 'CV(...)' and 'cor(...)' rows). CVs are converted
@@ -213,9 +213,9 @@ Karlsson_2009_voriconazole <- function() {
     # disposition parameters scale linearly with body weight (no reference
     # weight normalization, no allometric exponent).
     ka  <- exp(lka)
-    cl_em_per_kg <- exp(lcl + etalcl) * (ALT / 26.5)^e_alt_cl
+    cl_em_per_kg <- exp(lcl + etalcl) * (ALT / 26.5)^cov_alt_cl
     cl_per_kg    <- cl_em_per_kg *
-      (1 + e_cyp2c19_im_cl * CYP2C19_IM + e_cyp2c19_pm_cl * CYP2C19_PM)
+      (1 + cov_cyp2c19_im_cl * CYP2C19_IM + cov_cyp2c19_pm_cl * CYP2C19_PM)
     cl  <- cl_per_kg * WT
     vc  <- exp(lvc) * WT
     q   <- exp(lq)  * WT

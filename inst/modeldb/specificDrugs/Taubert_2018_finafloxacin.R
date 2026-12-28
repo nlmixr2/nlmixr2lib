@@ -77,7 +77,7 @@ Taubert_2018_finafloxacin <- function() {
         "additive arms lcl_renal + lcl_nonren and re-anchors the typical",
         "to DIS_HEALTHY = 0 (patient reference) per the covariate-columns.md",
         "DIS_HEALTHY convention. The healthy multiplier on CL_renal is",
-        "exp(e_dis_healthy_cl_renal) = 8.36 / 3.12 = 2.679 and on CL_nonren",
+        "exp(cov_dis_healthy_cl_renal) = 8.36 / 3.12 = 2.679 and on CL_nonren",
         "is 12.54 / 11.72 = 1.070; paper-reported typical clearances are",
         "reproduced exactly at both DIS_HEALTHY levels.",
         "Source column in the paper: PATIENT (1 = patient); DIS_HEALTHY = 1 - PATIENT."
@@ -164,12 +164,12 @@ Taubert_2018_finafloxacin <- function() {
     # Paper Table 3: Vp = 43.1 L (IIV 67%, IOV 22%)
 
     # Covariate effects
-    e_bsa_vc                <- 1.50 ;          label("Power exponent of (BSA / 1.829) on Vc (unitless)")
+    cov_bsa_vc                <- 1.50 ;          label("Power exponent of (BSA / 1.829) on Vc (unitless)")
     # Paper Table 3: BSA exponent on Vc = 1.50 (referenced to BSA at 70 kg / 172 cm = 1.829 m^2)
-    e_dis_healthy_cl_renal  <- 0.985 ;         label("Log-scale effect of healthy status on CL_renal (unitless)")
+    cov_dis_healthy_cl_renal  <- 0.985 ;         label("Log-scale effect of healthy status on CL_renal (unitless)")
     # = log(8.36 / 3.12) = log(2.679) = 0.985; re-derived from paper Table 3
     # CL_total_healthy (20.9) x FER1 (0.40) / (CL_total_patient (14.84) x FER2 (0.21))
-    e_dis_healthy_cl_nonrenal <- 0.068 ;         label("Log-scale effect of healthy status on CL_nonren (unitless)")
+    cov_dis_healthy_cl_nonrenal <- 0.068 ;         label("Log-scale effect of healthy status on CL_nonren (unitless)")
     # = log(12.54 / 11.72) = log(1.070) = 0.068; re-derived from paper Table 3
     # CL_total_healthy (20.9) x (1 - FER1) (0.60) / (CL_total_patient (14.84) x (1 - FER2) (0.79))
 
@@ -265,10 +265,10 @@ Taubert_2018_finafloxacin <- function() {
     # ---------------------------------------------------------------------
     # Individual PK parameters with covariate effects.
     # ---------------------------------------------------------------------
-    cl_renal  <- exp(lcl_renal  + etalcl_renal  + e_dis_healthy_cl_renal  * DIS_HEALTHY)
-    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal + e_dis_healthy_cl_nonrenal * DIS_HEALTHY)
+    cl_renal  <- exp(lcl_renal  + etalcl_renal  + cov_dis_healthy_cl_renal  * DIS_HEALTHY)
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal + cov_dis_healthy_cl_nonrenal * DIS_HEALTHY)
     cl        <- cl_renal + cl_nonrenal
-    vc        <- exp(lvc + etalvc) * (BSA / bsa_ref) ^ e_bsa_vc
+    vc        <- exp(lvc + etalvc) * (BSA / bsa_ref) ^ cov_bsa_vc
     q         <- exp(lq  + etalq)
     vp        <- exp(lvp + etalvp)
 

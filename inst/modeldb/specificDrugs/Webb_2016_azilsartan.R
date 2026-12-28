@@ -82,12 +82,12 @@ Webb_2016_azilsartan <- function() {
     ltlag <- fixed(log(0.2)); label("Absorption lag time ALAG1 (h)") # Webb 2016 Table S4: ALAG1 = 0.2 h FIXED
 
     # Allometric weight exponents, fixed (reference 70 kg)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Webb 2016 Methods 'Model-based PK simulation': b = 0.75 for systemic clearance
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on V2/F (unitless)") # Webb 2016 Methods 'Model-based PK simulation': b = 1.0 for volume of distribution
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Webb 2016 Methods 'Model-based PK simulation': b = 0.75 for systemic clearance
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on V2/F (unitless)") # Webb 2016 Methods 'Model-based PK simulation': b = 1.0 for volume of distribution
 
     # Granule formulation effects relative to the tablet
-    e_form_granule_ka <- 4.9; label("Ratio of ka for the granule suspension vs the tablet (unitless)") # Webb 2016 Table S4: Formulation on KA = 4.9 (%SEM 66.0)
-    e_form_granule_fdepot <- fixed(1.2); label("Relative bioavailability F1 of the granule suspension vs the tablet (unitless)") # Webb 2016 Table S4: Formulation on Relative Bioavailability [F] = 1.2 FIXED; Methods: from an adult granule-vs-tablet bioequivalence study (AUC ratio 118%)
+    cov_form_granule_ka <- 4.9; label("Ratio of ka for the granule suspension vs the tablet (unitless)") # Webb 2016 Table S4: Formulation on KA = 4.9 (%SEM 66.0)
+    cov_form_granule_fdepot <- fixed(1.2); label("Relative bioavailability F1 of the granule suspension vs the tablet (unitless)") # Webb 2016 Table S4: Formulation on Relative Bioavailability [F] = 1.2 FIXED; Methods: from an adult granule-vs-tablet bioequivalence study (AUC ratio 118%)
 
     # IIV (log-normal variances)
     etalcl ~ 0.116 # Webb 2016 Results 'Modeling and simulation': CL/F IIV 0.116 (34 %CV); Table S4: 34.1 %CV (%SEM 42.0)
@@ -102,12 +102,12 @@ Webb_2016_azilsartan <- function() {
   })
   model({
     # Individual parameters; CL/F and V2/F scale allometrically with weight
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
     q <- exp(lq)
     vp <- exp(lvp)
-    # Granules multiply the tablet ka by e_form_granule_ka
-    ka <- exp(lka + etalka) * (1 + (e_form_granule_ka - 1) * FORM_GRANULE)
+    # Granules multiply the tablet ka by cov_form_granule_ka
+    ka <- exp(lka + etalka) * (1 + (cov_form_granule_ka - 1) * FORM_GRANULE)
 
     kel <- cl / vc
     k12 <- q / vc
@@ -119,7 +119,7 @@ Webb_2016_azilsartan <- function() {
 
     alag(depot) <- exp(ltlag)
     # F1 = 1 for the tablet; the granule suspension carries the fixed ratio
-    f(depot) <- 1 + (e_form_granule_fdepot - 1) * FORM_GRANULE
+    f(depot) <- 1 + (cov_form_granule_fdepot - 1) * FORM_GRANULE
 
     # mg / L = ug/mL; x 1000 for ng/mL
     Cc <- 1000 * central / vc

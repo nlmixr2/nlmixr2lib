@@ -241,9 +241,9 @@ Rietveld_2024_irinotecan <- function() {
     # Covariate effects. Rietveld 2024 Equations 2 and 3, both
     # median-normalized power functions on the SN-38 parameters.
     # ================================================================
-    e_wt_vc_sn38 <- 5.31
+    cov_wt_vc_sn38 <- 5.31
     label("Exponent of (WT / 83.4 kg) on SN-38 plasma volume of distribution (unitless)")                       # Table 2 Covariates row WT = 5.31, RSE 30%, bootstrap 95% CI 1.63-11.31; Equation 2; dOFV -15
-    e_ggt_cl_sn38 <- -0.26
+    cov_ggt_cl_sn38 <- -0.26
     label("Exponent of (GGT / 32 U/L) on SN-38 plasma clearance (unitless)")                                    # Table 2 Covariates row GGT = -0.26, RSE 35%, bootstrap 95% CI -0.37 to -0.026; Equation 3; dOFV -20
 
     # ================================================================
@@ -283,9 +283,9 @@ Rietveld_2024_irinotecan <- function() {
     q_ip_sn38 <- exp(lq_ip_sn38)
 
     # Rietveld 2024 Equation 2: weight on the SN-38 central volume.
-    vc_sn38 <- exp(lvc_sn38 + etalvc_sn38) * (WT / 83.4)^e_wt_vc_sn38
+    vc_sn38 <- exp(lvc_sn38 + etalvc_sn38) * (WT / 83.4)^cov_wt_vc_sn38
     # Rietveld 2024 Equation 3: GGT on SN-38 plasma clearance.
-    cl_sn38 <- exp(lcl_sn38 + etalcl_sn38) * (GGT / 32)^e_ggt_cl_sn38
+    cl_sn38 <- exp(lcl_sn38 + etalcl_sn38) * (GGT / 32)^cov_ggt_cl_sn38
 
     # ---- ODEs, Rietveld 2024 Figure 1 -------------------------------
     # Irinotecan leaves the peritoneal cavity by absorption into plasma

@@ -72,7 +72,7 @@ Thibault_2020_phenobarbital <- function() {
         "(32.4%) received ECMO support during PK sampling (8 sampled only on",
         "ECMO [33 samples], 4 sampled both on ECMO [13 samples] and post-ECMO",
         "[13 samples]; Table 2). Time-varying within subject when a patient",
-        "transitions on or off ECMO. Multiplies V by e_ecmo_status_vc = 1.21",
+        "transitions on or off ECMO. Multiplies V by cov_ecmo_status_vc = 1.21",
         "(Table 3 point estimate and V equation; 3050 * 1.21 / 3.2 = 1153",
         "mL/kg in Discussion). Results prose quotes '22%', matching the",
         "bootstrap median of 1.22."
@@ -87,7 +87,7 @@ Thibault_2020_phenobarbital <- function() {
       notes = paste(
         "Canonical ALB is supplied in SI units (g/L) and converted inline to",
         "US-convention g/dL via alb_gdL <- ALB * 0.1 before forming the power",
-        "ratio (alb_gdL / 2.5)^e_alb_vc. Thibault 2020 prints 'mg/dL' for",
+        "ratio (alb_gdL / 2.5)^cov_alb_vc. Thibault 2020 prints 'mg/dL' for",
         "albumin throughout (Table 1 median 2.5, range 1.6-3.7; simulations",
         "at 2.5, 3.0, and 3.5), which is a publication unit typo for g/dL",
         "(25 g/L median, range 16-37 g/L in SI units). Normalising albumin",
@@ -181,20 +181,20 @@ Thibault_2020_phenobarbital <- function() {
     label("Volume of distribution at WT 3.2 kg, without ECMO, ALB 2.5 g/dL (mL)") # Table 3: V = 3050 mL/3.2kg (RSE 4.10%, 95% CI 2810-3300)
 
     # Allometric weight exponents -- fixed a priori (Methods, 'PK Analysis')
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL (unitless)") # Methods: 'fixed at 0.75 for clearances'; Table 3 CL equation
 
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on V (unitless)") # Methods: 'and 1 for volumes'; Table 3 row 'V (mL/3.2kg)'
 
     # Estimated covariate effects -- Table 3 ('Final Model' column)
-    e_pna_cl <- 0.25
+    cov_pna_cl <- 0.25
     label("Power exponent of (PNA_days + 1) / 6 on CL (unitless)") # Table 3: 'PNA on CL' = 0.25 (RSE 19.2%, 95% CI 0.15-0.34)
 
-    e_ecmo_status_vc <- 1.21
+    cov_ecmo_status_vc <- 1.21
     label("Multiplicative factor on V for ECMO_STATUS = 1 vs 0 (unitless)") # Table 3: 'ECMO on V' = 1.21 (RSE 8.15%, 95% CI 1.02-1.40)
 
-    e_alb_vc <- -0.43
+    cov_alb_vc <- -0.43
     label("Power exponent of (ALB_gdL / 2.5) on V (unitless)") # Table 3: 'Albumin on V' = -0.43 (RSE 48.2%, 95% CI -0.84 to -0.02)
 
     # Inter-individual variability -- exponential model (Methods, 'PK Analysis').
@@ -221,8 +221,8 @@ Thibault_2020_phenobarbital <- function() {
     # Individual PK parameters (mL/h and mL).
     # PNA uses (pna_days + 1) / 6 so PNA = 5 days gives ratio 1 (CL = 14.4 mL/h)
     # and PNA = 0 days gives 9.2 mL/h, matching Results prose and Table 3.
-    cl <- exp(lcl + etalcl) * (WT / 3.2)^e_wt_cl * ((pna_days + 1) / 6)^e_pna_cl
-    vc <- exp(lvc + etalvc) * (WT / 3.2)^e_wt_vc * (e_ecmo_status_vc^ECMO_STATUS) * (alb_gdL / 2.5)^e_alb_vc
+    cl <- exp(lcl + etalcl) * (WT / 3.2)^cov_wt_cl * ((pna_days + 1) / 6)^cov_pna_cl
+    vc <- exp(lvc + etalvc) * (WT / 3.2)^cov_wt_vc * (cov_ecmo_status_vc^ECMO_STATUS) * (alb_gdL / 2.5)^cov_alb_vc
 
     # Micro-constant (mL/h / mL = 1/h)
     kel <- cl / vc

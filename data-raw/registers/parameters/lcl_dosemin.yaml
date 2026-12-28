@@ -28,7 +28,7 @@ notes: Ratified 2026-09-21 (PMC5613202). This is a nonlinearity on the DOSE axis
   `led50` for the half-effect dose was declined because every prior use of `ed50`
   is a PD or bioavailability one and the axis-agnostic wording of that entry would
   have let a PK disposition parameter and a PD potency parameter share a name. Expressing
-  the dose dependence through the `e_<cov>_<param>` covariate-effect grammar was also
+  the dose dependence through the `cov_<cov>_<param>` covariate-effect grammar was also
   declined because `cl_dosespan` carries clearance units rather than being a dimensionless
   coefficient, which is not what that grammar means. The truncation dose (1 mg in
   the founding model, the lowest dose studied) belongs in `model()` as the rectifier

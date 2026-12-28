@@ -87,15 +87,15 @@ Mould_2026_infliximab_crpnorm <- function() {
     # Mould 2026 Supplementary Table 2, 'CRPFL2 logistic regression
     # parameters'. No omega or sigma is estimated.
     logit_ref <- 1.73; label("Logit of CRP normalisation at zero clearance, zero disease duration and zero age (unitless)") # Supplementary Table 2 '(Intercept)' 1.73 (SE 0.648)
-    e_cl_indiv_logit <- -4.37; label("Log-odds of CRP normalisation per L/day of individual initial infliximab clearance (day/L)") # Supplementary Table 2 'CL' -4.37 (SE 1.46), P = 0.00276
-    e_t_diag_cd_logit <- 0.0510; label("Log-odds of CRP normalisation per year of Crohn's disease duration (1/year)") # Supplementary Table 2 'CDDUR' 0.0510 (SE 0.0299), P = 0.0878
-    e_age_logit <- -0.0201; label("Log-odds of CRP normalisation per year of age (1/year)") # Supplementary Table 2 'AGE' -0.0201 (SE 0.0132), P = 0.129
+    cov_cl_indiv_logit <- -4.37; label("Log-odds of CRP normalisation per L/day of individual initial infliximab clearance (day/L)") # Supplementary Table 2 'CL' -4.37 (SE 1.46), P = 0.00276
+    cov_t_diag_cd_logit <- 0.0510; label("Log-odds of CRP normalisation per year of Crohn's disease duration (1/year)") # Supplementary Table 2 'CDDUR' 0.0510 (SE 0.0299), P = 0.0878
+    cov_age_logit <- -0.0201; label("Log-odds of CRP normalisation per year of age (1/year)") # Supplementary Table 2 'AGE' -0.0201 (SE 0.0132), P = 0.129
 
     addSd_prob_crpnorm <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
   model({
-    logit_crpnorm <- logit_ref + e_cl_indiv_logit * CL_INDIV +
-      e_t_diag_cd_logit * T_DIAG_CD + e_age_logit * AGE
+    logit_crpnorm <- logit_ref + cov_cl_indiv_logit * CL_INDIV +
+      cov_t_diag_cd_logit * T_DIAG_CD + cov_age_logit * AGE
     prob_crpnorm <- expit(logit_crpnorm)
     prob_crpnorm ~ add(addSd_prob_crpnorm)
   })

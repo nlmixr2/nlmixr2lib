@@ -78,7 +78,7 @@ Ho_2025_betalactam_pbp78_CRAB <- function() {
       reference_category = 0,
       notes = paste(
         "0 = HUMC1 wild type (MIC meropenem 32 mg/L, MIC polymyxin B 2 mg/L); 1 = HUMC1 delta-PBP7/8, the isogenic low-molecular-weight PBP7/8 (pbpG) knockout.",
-        "The knockout enters each drug's effective KC50 multiplicatively as kc50_eff = kc50 * exp(e_bact_kc50_<drug> * BACT), so BACT must be coded 0/1 with 0 as the wild-type reference; the beta is negative for every drug, i.e. knockout lowers the KC50 (greater potency).",
+        "The knockout enters each drug's effective KC50 multiplicatively as kc50_eff = kc50 * exp(cov_bact_kc50_<drug> * BACT), so BACT must be coded 0/1 with 0 as the wild-type reference; the beta is negative for every drug, i.e. knockout lowers the KC50 (greater potency).",
         "The paper modelled both isolates simultaneously and tested the PBP7/8 knockout as a covariate effect on KC50 (Methods, 'Mechanism-Based Mathematical Model'; Results, 'Mechanism-Based Model of PBP7/8 Effects').",
         "The off-target effects of the knockout were excluded with the complemented derivative HUMC1 delta-pbpG/pNLAC1[pbpG] (reference 16 of the source paper, Russo 2023, doi:10.1128/aac.01033-22)."
       )
@@ -157,11 +157,11 @@ Ho_2025_betalactam_pbp78_CRAB <- function() {
 
     # ---- Effect of PBP7/8 knockout (BACT) on each drug KC50 (Table 1) -------
     # kc50_eff = kc50 * exp(beta * BACT); all beta negative (knockout lowers KC50).
-    e_bact_kc50_mer <- -0.80; label("Log fractional change in meropenem KC50 from PBP7/8 knockout (unitless)")           # Table 1: betaKC50,MER = -0.80 (13.0%); calc. KO KC50 = 21.4
-    e_bact_kc50_imi <- -1.10; label("Log fractional change in imipenem KC50 from PBP7/8 knockout (unitless)")            # Table 1: betaKC50,IMI = -1.10 (10.4%); calc. KO KC50 listed as 6.6 (see vignette errata)
-    e_bact_kc50_atm <- -1.02; label("Log fractional change in aztreonam KC50 from PBP7/8 knockout (unitless)")           # Table 1: betaKC50,ATM = -1.02 (19.1%); calc. KO KC50 = 28.3
-    e_bact_kc50_cef <- -0.89; label("Log fractional change in ceftazidime/avibactam KC50 from PBP7/8 knockout (unitless)") # Table 1: betaKC50,CEF = -0.89 (17.2%); calc. KO KC50 = 31.2
-    e_bact_kc50_pmb <- -0.50; label("Log fractional change in polymyxin B KC50 from PBP7/8 knockout (unitless)")         # Table 1: betaKC50,PMB = -0.50 (5.25%); calc. KO KC50 = 0.61
+    cov_bact_kc50_mer <- -0.80; label("Log fractional change in meropenem KC50 from PBP7/8 knockout (unitless)")           # Table 1: betaKC50,MER = -0.80 (13.0%); calc. KO KC50 = 21.4
+    cov_bact_kc50_imi <- -1.10; label("Log fractional change in imipenem KC50 from PBP7/8 knockout (unitless)")            # Table 1: betaKC50,IMI = -1.10 (10.4%); calc. KO KC50 listed as 6.6 (see vignette errata)
+    cov_bact_kc50_atm <- -1.02; label("Log fractional change in aztreonam KC50 from PBP7/8 knockout (unitless)")           # Table 1: betaKC50,ATM = -1.02 (19.1%); calc. KO KC50 = 28.3
+    cov_bact_kc50_cef <- -0.89; label("Log fractional change in ceftazidime/avibactam KC50 from PBP7/8 knockout (unitless)") # Table 1: betaKC50,CEF = -0.89 (17.2%); calc. KO KC50 = 31.2
+    cov_bact_kc50_pmb <- -0.50; label("Log fractional change in polymyxin B KC50 from PBP7/8 knockout (unitless)")         # Table 1: betaKC50,PMB = -0.50 (5.25%); calc. KO KC50 = 0.61
 
     # ---- Hill shape coefficients (Table 1) ---------------------------------
     hill_mer <- 0.91; label("Hill coefficient of meropenem killing (unitless)")                           # Table 1: HillMER = 0.91 (1.46%)
@@ -190,11 +190,11 @@ Ho_2025_betalactam_pbp78_CRAB <- function() {
     ic_s <- inoc - ic_r
 
     # ---- 3. Effective KC50 under PBP7/8 knockout (covariate on KC50) --------
-    kc50_mer_eff <- kc50_mer * exp(e_bact_kc50_mer * BACT)
-    kc50_imi_eff <- kc50_imi * exp(e_bact_kc50_imi * BACT)
-    kc50_atm_eff <- kc50_atm * exp(e_bact_kc50_atm * BACT)
-    kc50_cef_eff <- kc50_cef * exp(e_bact_kc50_cef * BACT)
-    kc50_pmb_eff <- kc50_pmb * exp(e_bact_kc50_pmb * BACT)
+    kc50_mer_eff <- kc50_mer * exp(cov_bact_kc50_mer * BACT)
+    kc50_imi_eff <- kc50_imi * exp(cov_bact_kc50_imi * BACT)
+    kc50_atm_eff <- kc50_atm * exp(cov_bact_kc50_atm * BACT)
+    kc50_cef_eff <- kc50_cef * exp(cov_bact_kc50_cef * BACT)
+    kc50_pmb_eff <- kc50_pmb * exp(cov_bact_kc50_pmb * BACT)
 
     # ---- 4. Per-drug Hill killing of each subpopulation (equations S5-10,11) ----
     kill_s <- kkill_mer_s * cmem^hill_mer / (kc50_mer_eff^hill_mer + cmem^hill_mer) +

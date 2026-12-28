@@ -79,8 +79,8 @@ The same metadata is available programmatically via
 | `lkout` (kout, 1/day)             | log(0.401)    | Panoilia 2015 Table 3, row kout                          |
 | `lbm0` (BM0, nM)                  | log(0.0053)   | Panoilia 2015 Table 3, row BM0 (= 212 ng/L per Results)  |
 | `lkss` (Kss, nM)                  | log(267)      | Panoilia 2015 Table 3, row Kss                           |
-| `e_wt_cl_q` (allometric exponent) | 0.75 (fixed)  | Panoilia 2015 Methods Eq 3 ("0.75 for clearance ... fixed") |
-| `e_wt_vc_vp` (allometric exponent)| 1   (fixed)   | Panoilia 2015 Methods Eq 3 ("1 for volume parameters ... fixed") |
+| `cov_wt_cl_q` (allometric exponent) | 0.75 (fixed)  | Panoilia 2015 Methods Eq 3 ("0.75 for clearance ... fixed") |
+| `cov_wt_vc_vp` (allometric exponent)| 1   (fixed)   | Panoilia 2015 Methods Eq 3 ("1 for volume parameters ... fixed") |
 | `etalcl` variance (CV 20%)        | 0.03922       | Panoilia 2015 Table 3, IIV CL CV%                        |
 | `etalvc` variance (CV 22%)        | 0.04727       | Panoilia 2015 Table 3, IIV V1 CV%                        |
 | `etalbm0` variance (CV 24%)       | 0.05600       | Panoilia 2015 Table 3, IIV BM0 CV%                       |

@@ -32,7 +32,7 @@ Petermann_2026_rifampicin <- function() {
       type = "binary",
       reference_category = "0 (HIGHRIF1 study, Cape Town, South Africa)",
       notes = paste(
-        "Subject-level, time-fixed. Multiplies Vmax by exp(e_kidh_vmax)",
+        "Subject-level, time-fixed. Multiplies Vmax by exp(cov_kidh_vmax)",
         "(Table 2 footnote: Vm-KIDH = Vm-HR1 * exp(beta Vm-KIDH) = 381 mg/h) and",
         "selects the per-study proportional residual error (Results, Population",
         "Pharmacokinetic Model: 'Distinct proportional residual error models",
@@ -118,7 +118,7 @@ Petermann_2026_rifampicin <- function() {
     lkm <- log(29.0); label("Concentration at half-maximal elimination rate Km (mg/L)") # Table 2 'Km [mg/L]' = 29.0 (RSE 4%)
     cl_time_max <- 1.3; label("Maximal fractional increase in elimination from autoinduction Emax (unitless)") # Table 2 'Emax' = 1.3 (RSE 6%)
     lcl_t50 <- log(165); label("Time since first dose at half-maximal autoinduction t50 (h)") # Table 2 't50 [h]' = 165 (RSE 21%)
-    e_kidh_vmax <- 0.65; label("Effect of the KIDH study on log Vmax (unitless)") # Table 2 'beta Vm-KIDH' = 0.65 (RSE 8%); Vm-KIDH = 199 * exp(0.65) = 381 mg/h per the table footnote
+    cov_kidh_vmax <- 0.65; label("Effect of the KIDH study on log Vmax (unitless)") # Table 2 'beta Vm-KIDH' = 0.65 (RSE 8%); Vm-KIDH = 199 * exp(0.65) = 381 mg/h per the table footnote
 
     # IIV: Monolix log-normal; Table 2 reports CV% = sqrt(exp(omega^2) - 1),
     # so omega^2 = log(CV^2 + 1).
@@ -147,7 +147,7 @@ Petermann_2026_rifampicin <- function() {
     tlag <- exp(ltlag + etaltlag + iov_tlag)
     ka <- exp(lka + etalka)
     vc <- exp(lvc + etalvc)
-    vmax <- exp(lvmax + e_kidh_vmax * STUDY_KIDH + etalvmax)
+    vmax <- exp(lvmax + cov_kidh_vmax * STUDY_KIDH + etalvmax)
     km <- exp(lkm + etalkm)
     cl_time_max_i <- cl_time_max * exp(etacl_time_max)
     cl_t50 <- exp(lcl_t50 + etalcl_t50)

@@ -104,12 +104,12 @@ Kalaria_2020_topiramate_bdf <- function() {
     # Dropout (trial) model, Kalaria 2020 Eq. 4, estimated with the
     # disease-drug model (Table 1).
     lhaz_base <- log(0.044); label("Baseline dropout hazard lambda0 (1/week)") # Table 1 BDF 'lambda0 (week-1)' 0.044 (0.03-0.06)
-    e_wtpctchg_haz <- 0.17; label("Log-hazard coefficient beta1 per percent change from baseline in body weight (1/%)") # Table 1 BDF 'beta1' 0.17 (0.06-0.34)
+    cov_wtpctchg_haz <- 0.17; label("Log-hazard coefficient beta1 per percent change from baseline in body weight (1/%)") # Table 1 BDF 'beta1' 0.17 (0.06-0.34)
 
     # Weight submodel, Kalaria 2020 Eq. 5 and Supplementary Table S3.
     lrbase_weight <- log(119); label("Baseline body weight WTBSL (kg)") # Table S3 'WT BSL (kg)' 119 (114-125)
     slope_weight <- 0.0401; label("Weight-loss slope on placebo; positive = loss (kg/week)") # Table S3 'Slope Placebo' 0.0401 (-0.12-0.19)
-    e_on_treatment_slope_weight <- 7.99; label("Treatment coefficient beta on the weight-loss slope, slope * (1 + beta) on topiramate (unitless)") # Table S3 'Treatment Coefficient (beta)' 7.99 (0.78-19.12)
+    cov_on_treatment_slope_weight <- 7.99; label("Treatment coefficient beta on the weight-loss slope, slope * (1 + beta) on topiramate (unitless)") # Table S3 'Treatment Coefficient (beta)' 7.99 (0.78-19.12)
 
     # IIV. CV% entries of log-normal parameters converted with
     # omega^2 = log(CV^2 + 1); Pmax has a normal (additive) random effect
@@ -140,13 +140,13 @@ Kalaria_2020_topiramate_bdf <- function() {
     # Weight submodel (Eq. 5). The normal random effect acts on the total
     # slope, after the treatment multiplier.
     rbase_weight <- exp(lrbase_weight + etalrbase_weight)
-    slope_i <- slope_weight * (1 + e_on_treatment_slope_weight * ON_TREATMENT) + etaslope_weight
+    slope_i <- slope_weight * (1 + cov_on_treatment_slope_weight * ON_TREATMENT) + etaslope_weight
     weight <- rbase_weight - slope_i * time
 
     # Exponential dropout hazard driven by the percent change from baseline
     # in (predicted) body weight (Eq. 4).
     wtpctchg <- 100 * (weight - rbase_weight) / rbase_weight
-    hazard <- exp(lhaz_base + e_wtpctchg_haz * wtpctchg)
+    hazard <- exp(lhaz_base + cov_wtpctchg_haz * wtpctchg)
     d/dt(cumhaz) <- hazard
     cumhaz(0) <- 0
     sur <- exp(-cumhaz)

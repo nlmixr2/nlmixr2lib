@@ -12,7 +12,7 @@ reference_category: 0 (VWF:Ab or VWF:GPIbM).
 example_models: Bukkems_2021_vwfFviii_humateP.R
 notes: Specific scope because the contrast is a VWF-domain bioanalytical one. The
   pairing in the founding model only switches the residual error; a model that also
-  estimates a systematic bias between the assay classes applies it as an `e_assay_vwf_ristocetin_cofactor_<param>`
+  estimates a systematic bias between the assay classes applies it as a `cov_assay_vwf_ristocetin_cofactor_<param>`
   effect. Distinct from `ASSAY_OSA`, which is the one-stage vs chromogenic contrast
   for factor VIII activity. The matching stratum levels are `rco` and `gpib` (parameter-names.md,
   assay stratum levels).

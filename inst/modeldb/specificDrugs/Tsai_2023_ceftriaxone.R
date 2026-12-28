@@ -104,7 +104,7 @@ Tsai_2023_ceftriaxone <- function() {
     # Bilirubin effect on the interdialytic clearance arm. The exponent is
     # hard-coded in the Table S2 model file rather than reported as an
     # estimated THETA in Table 2, so it is encoded as fixed().
-    e_tbili_cl <- fixed(0.5)
+    cov_tbili_cl <- fixed(0.5)
     label("Inverse-power exponent of total bilirubin on interdialytic CL (unitless)")
     # Tsai 2023 Table S2 secondary variables: CL=CL_nHD*(14.1/Bili)**0.5;
     # same form printed in Results ('When dialysis is off'). Equivalent to
@@ -178,7 +178,7 @@ Tsai_2023_ceftriaxone <- function() {
     tbili_ref <- 14.1
 
     # Individual parameters.
-    cl              <- exp(lcl + etalcl) * (tbili_ref / TBILI)^e_tbili_cl
+    cl              <- exp(lcl + etalcl) * (tbili_ref / TBILI)^cov_tbili_cl
     cl_hemodialysis <- exp(lcl_hemodialysis + etalcl_hemodialysis)
     vc              <- exp(lvc + etalvc)
     k1              <- exp(lk1 + etalk1)

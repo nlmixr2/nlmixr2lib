@@ -74,7 +74,7 @@ Xie_2025_aztreonam_avibactam <- function() {
         "and avibactam CL, Vc, Vp, and Q using allometric scaling with fixed",
         "exponents of 0.75 on CL and Q, and 1 on Vc and Vp.' The exponents",
         "are therefore shared by the two drugs and by the two members of each",
-        "pair, which is why a single e_wt_cl_q and a single e_wt_vc_vp enter",
+        "pair, which is why a single cov_wt_cl_q and a single cov_wt_vc_vp enter",
         "the whole model. Reference weight 70 kg is stated in the same",
         "sentence. Pooled cohort medians 74 kg (aztreonam data set, range",
         "33-130; Table S1) and 70 kg (avibactam data set, range 28-190;",
@@ -228,7 +228,7 @@ Xie_2025_aztreonam_avibactam <- function() {
         "ABSOLUTE clearance that REPLACES the whole reference-plus-nCrCL",
         "construction for avibactam, not a multiplier on it - hence it is",
         "carried as its own lcl_dial_avi ini() parameter rather than as an",
-        "e_* covariate effect. AVIBACTAM ONLY.",
+        "cov_* covariate effect. AVIBACTAM ONLY.",
         "Subject-level (time-fixed) rather than per-session: neither Xie 2025",
         "nor Das 2024 resolves clearance during versus between dialysis",
         "sessions, so RRT_HEMODIAL_STATUS (the subject-level canonical) is",
@@ -486,15 +486,15 @@ Xie_2025_aztreonam_avibactam <- function() {
     # Table S3: CL_AVI_DIAL (theta12) = 17.9 L/h (RSE 11.2%). An ABSOLUTE
     # clearance that replaces the reference-plus-nCrCL construction for
     # dialysis patients, not a multiplier - hence an lcl_* parameter rather
-    # than an e_* covariate effect. See covariateData$RRT_HEMODIAL_STATUS.
+    # than an cov_* covariate effect. See covariateData$RRT_HEMODIAL_STATUS.
 
     # =====================================================================
     # Body-weight allometry (Xie 2025 Results). The exponents are FIXED and
     # SHARED across the two drugs and across each pair of parameters, so one
     # exponent serves CL and Q and one serves Vc and Vp, for both analytes.
     # =====================================================================
-    e_wt_cl_q   <- fixed(0.75); label("Body-weight allometric exponent on CL and Q of both drugs, WT/70 (unitless)") # Results: 'allometric scaling with fixed exponents of 0.75 on CL and Q'
-    e_wt_vc_vp  <- fixed(1);    label("Body-weight allometric exponent on Vc and Vp of both drugs, WT/70 (unitless)") # Results: '... and 1 on Vc and Vp'
+    cov_wt_cl_q   <- fixed(0.75); label("Body-weight allometric exponent on CL and Q of both drugs, WT/70 (unitless)") # Results: 'allometric scaling with fixed exponents of 0.75 on CL and Q'
+    cov_wt_vc_vp  <- fixed(1);    label("Body-weight allometric exponent on Vc and Vp of both drugs, WT/70 (unitless)") # Results: '... and 1 on Vc and Vp'
 
     # =====================================================================
     # Renal-function effects on clearance. Hinged at nCrCL = 80
@@ -504,12 +504,12 @@ Xie_2025_aztreonam_avibactam <- function() {
     # Functional forms from Das 2024 supplementary Table 5; values from
     # Xie 2025 Table S3.
     # =====================================================================
-    e_crcl_cl_lt80     <- 0.502;   label("Aztreonam nCrCL power exponent on CL for nCrCL < 80 mL/min/1.73 m^2 (unitless)")        # Table S3: nCrCL on CL_ATM (theta9) = 0.502 (RSE 7.11%)
-    e_crcl_cl_ge80     <- 0.00383; label("Aztreonam nCrCL linear slope on CL for nCrCL >= 80 (1/(mL/min/1.73 m^2))")              # Table S3: Slope nCrCL on CL_ATM (theta15) = 0.00383 (RSE 14.6%)
-    e_crcl_cl_lt80_avi <- 1.06;    label("Avibactam nCrCL power exponent on CL for nCrCL < 80 mL/min/1.73 m^2 (unitless)")        # Table S3: nCrCL on CL_AVI (theta10) = 1.06 (RSE 4.61%)
-    e_crcl_cl_ge80_avi <- 0.00313; label("Avibactam nCrCL linear slope on CL for nCrCL >= 80 (1/(mL/min/1.73 m^2))")              # Table S3: Slope nCrCL on CL_AVI (theta16) = 0.00313 (RSE 10.0%)
+    cov_crcl_cl_lt80     <- 0.502;   label("Aztreonam nCrCL power exponent on CL for nCrCL < 80 mL/min/1.73 m^2 (unitless)")        # Table S3: nCrCL on CL_ATM (theta9) = 0.502 (RSE 7.11%)
+    cov_crcl_cl_ge80     <- 0.00383; label("Aztreonam nCrCL linear slope on CL for nCrCL >= 80 (1/(mL/min/1.73 m^2))")              # Table S3: Slope nCrCL on CL_ATM (theta15) = 0.00383 (RSE 14.6%)
+    cov_crcl_cl_lt80_avi <- 1.06;    label("Avibactam nCrCL power exponent on CL for nCrCL < 80 mL/min/1.73 m^2 (unitless)")        # Table S3: nCrCL on CL_AVI (theta10) = 1.06 (RSE 4.61%)
+    cov_crcl_cl_ge80_avi <- 0.00313; label("Avibactam nCrCL linear slope on CL for nCrCL >= 80 (1/(mL/min/1.73 m^2))")              # Table S3: Slope nCrCL on CL_AVI (theta16) = 0.00313 (RSE 10.0%)
 
-    e_renalimp_esrd_cl_avi <- -0.923; label("Proportional shift in avibactam CL for end-stage renal disease (fraction)")
+    cov_renalimp_esrd_cl_avi <- -0.923; label("Proportional shift in avibactam CL for end-stage renal disease (fraction)")
     # Table S3: ESRD on CL_AVI (theta11) = -0.923 (RSE 1.95%), i.e. 7.7% of
     # reference CL. REPLACES the nCrCL arms rather than multiplying them -
     # see covariateData$RENALIMP_ESRD for the Das 2024 'and not ESRD'
@@ -520,21 +520,21 @@ Xie_2025_aztreonam_avibactam <- function() {
     # form parameter * (1 + theta), per Das 2024 supplementary Table 5
     # ('Population effect on Vc (cUTI), Vc*(1 + theta11)').
     # =====================================================================
-    e_ciai_cl     <- 0.279; label("Proportional shift in aztreonam CL for cIAI (fraction)")                     # Table S3: cIAI on CL_ATM (theta31) = 0.279 (RSE 12.4%)
-    e_ciai_cl_avi <- 0.115; label("Proportional shift in avibactam CL for cIAI (fraction)")                     # Table S3: cIAI on CL_AVI (theta27) = 0.115 (RSE 17.7%)
-    e_cuti_cl_avi <- 0.222; label("Proportional shift in avibactam CL for cUTI (fraction)")                     # Table S3: cUTI on CL_AVI (theta26) = 0.222 (RSE 14.7%)
+    cov_ciai_cl     <- 0.279; label("Proportional shift in aztreonam CL for cIAI (fraction)")                     # Table S3: cIAI on CL_ATM (theta31) = 0.279 (RSE 12.4%)
+    cov_ciai_cl_avi <- 0.115; label("Proportional shift in avibactam CL for cIAI (fraction)")                     # Table S3: cIAI on CL_AVI (theta27) = 0.115 (RSE 17.7%)
+    cov_cuti_cl_avi <- 0.222; label("Proportional shift in avibactam CL for cUTI (fraction)")                     # Table S3: cUTI on CL_AVI (theta26) = 0.222 (RSE 14.7%)
 
-    e_ciai_habp_vabp_vc <- 0.931; label("Proportional shift in the central volume of BOTH drugs for cIAI, HAP or VAP (fraction)")
+    cov_ciai_habp_vabp_vc <- 0.931; label("Proportional shift in the central volume of BOTH drugs for cIAI, HAP or VAP (fraction)")
     # Table S3: cIAI/NP on Vc (theta25) = 0.931 (RSE 6.37%). Results: 'same
     # cIAI and NP (HAP/VAP) effect on aztreonam and avibactam Vc' - a single
     # estimated coefficient shared by three infection types and two drugs.
 
-    e_cuti_vc_avi          <- 1.5;    label("Proportional shift in avibactam Vc for cUTI (fraction)")            # Table S3: cUTI on Vc_AVI (theta24) = 1.5 (RSE 8.58%)
-    e_race_chinese_vc_avi  <- -0.145; label("Proportional shift in avibactam Vc for Chinese race (fraction)")    # Table S3: China on Vc_AVI (theta29) = -0.145 (RSE 15.0%)
-    e_apache_ii_sev_cl_avi <- -0.118; label("Proportional shift in avibactam CL for the elevated-APACHE-II stratum (fraction)") # Table S3: APACHE II score on CL_AVI (theta30) = -0.118 (RSE 12.3%)
+    cov_cuti_vc_avi          <- 1.5;    label("Proportional shift in avibactam Vc for cUTI (fraction)")            # Table S3: cUTI on Vc_AVI (theta24) = 1.5 (RSE 8.58%)
+    cov_race_chinese_vc_avi  <- -0.145; label("Proportional shift in avibactam Vc for Chinese race (fraction)")    # Table S3: China on Vc_AVI (theta29) = -0.145 (RSE 15.0%)
+    cov_apache_ii_sev_cl_avi <- -0.118; label("Proportional shift in avibactam CL for the elevated-APACHE-II stratum (fraction)") # Table S3: APACHE II score on CL_AVI (theta30) = -0.118 (RSE 12.3%)
 
-    e_ciai_ph2_cl_avi <- 0.89; label("Proportional shift in avibactam CL for the Phase 2 cIAI study cohort (fraction)") # Table S3: Study2002 on CL_AVI (theta13) = 0.89 (RSE 16.7%)
-    e_ciai_ph2_vc_avi <- 1.64; label("Proportional shift in avibactam Vc for the Phase 2 cIAI study cohort (fraction)") # Table S3: Study2002 on Vc_AVI (theta14) = 1.64 (RSE 22.5%)
+    cov_ciai_ph2_cl_avi <- 0.89; label("Proportional shift in avibactam CL for the Phase 2 cIAI study cohort (fraction)") # Table S3: Study2002 on CL_AVI (theta13) = 0.89 (RSE 16.7%)
+    cov_ciai_ph2_vc_avi <- 1.64; label("Proportional shift in avibactam Vc for the Phase 2 cIAI study cohort (fraction)") # Table S3: Study2002 on Vc_AVI (theta14) = 1.64 (RSE 22.5%)
 
     # =====================================================================
     # Inter-individual variability (Xie 2025 Table S3, final-model column).
@@ -609,11 +609,11 @@ Xie_2025_aztreonam_avibactam <- function() {
     # indicator arithmetic rather than a branch so both arms stay finite
     # for every positive nCrCL.
     # ------------------------------------------------------------------
-    renal_cl <- (CRCL / 80)^e_crcl_cl_lt80 * (CRCL < 80) +
-                (1 + e_crcl_cl_ge80 * (CRCL - 80)) * (CRCL >= 80)
+    renal_cl <- (CRCL / 80)^cov_crcl_cl_lt80 * (CRCL < 80) +
+                (1 + cov_crcl_cl_ge80 * (CRCL - 80)) * (CRCL >= 80)
 
-    renal_cl_avi <- (CRCL / 80)^e_crcl_cl_lt80_avi * (CRCL < 80) +
-                    (1 + e_crcl_cl_ge80_avi * (CRCL - 80)) * (CRCL >= 80)
+    renal_cl_avi <- (CRCL / 80)^cov_crcl_cl_lt80_avi * (CRCL < 80) +
+                    (1 + cov_crcl_cl_ge80_avi * (CRCL - 80)) * (CRCL >= 80)
 
     # Avibactam renal handling has three mutually exclusive regimes. A
     # dialysis patient takes the separate absolute clearance; an ESRD
@@ -621,7 +621,7 @@ Xie_2025_aztreonam_avibactam <- function() {
     # else takes the hinged nCrCL relationship above.
     cl_avi_renalarm <-
       exp(lcl_avi) * renal_cl_avi * (1 - RENALIMP_ESRD) * (1 - RRT_HEMODIAL_STATUS) +
-      exp(lcl_avi) * (1 + e_renalimp_esrd_cl_avi) * RENALIMP_ESRD * (1 - RRT_HEMODIAL_STATUS) +
+      exp(lcl_avi) * (1 + cov_renalimp_esrd_cl_avi) * RENALIMP_ESRD * (1 - RRT_HEMODIAL_STATUS) +
       exp(lcl_dial_avi) * RRT_HEMODIAL_STATUS
 
     # ------------------------------------------------------------------
@@ -631,39 +631,39 @@ Xie_2025_aztreonam_avibactam <- function() {
     #    subject. Non-exclusive covariates (race, study cohort, APACHE II
     #    stratum) get their own multiplicative brackets.
     # ------------------------------------------------------------------
-    infect_vc <- 1 + e_ciai_habp_vabp_vc * (DIS_CIAI + DIS_HABP + DIS_VABP)
+    infect_vc <- 1 + cov_ciai_habp_vabp_vc * (DIS_CIAI + DIS_HABP + DIS_VABP)
 
     # ------------------------------------------------------------------
     # 3. Aztreonam individual PK parameters.
     # ------------------------------------------------------------------
     cl <- exp(lcl + etalcl) * renal_cl *
-      (WT / 70)^e_wt_cl_q *
-      (1 + e_ciai_cl * DIS_CIAI)
+      (WT / 70)^cov_wt_cl_q *
+      (1 + cov_ciai_cl * DIS_CIAI)
 
     vc <- exp(lvc + etalvc) *
-      (WT / 70)^e_wt_vc_vp *
+      (WT / 70)^cov_wt_vc_vp *
       infect_vc
 
-    q  <- exp(lq) * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc_vp
+    q  <- exp(lq) * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc_vp
 
     # ------------------------------------------------------------------
     # 4. Avibactam individual PK parameters.
     # ------------------------------------------------------------------
     cl_avi <- cl_avi_renalarm * exp(etalcl_avi) *
-      (WT / 70)^e_wt_cl_q *
-      (1 + e_ciai_cl_avi * DIS_CIAI + e_cuti_cl_avi * DIS_CUTI) *
-      (1 + e_apache_ii_sev_cl_avi * APACHE_II_SEV) *
-      (1 + e_ciai_ph2_cl_avi * STUDY_CIAI_PH2)
+      (WT / 70)^cov_wt_cl_q *
+      (1 + cov_ciai_cl_avi * DIS_CIAI + cov_cuti_cl_avi * DIS_CUTI) *
+      (1 + cov_apache_ii_sev_cl_avi * APACHE_II_SEV) *
+      (1 + cov_ciai_ph2_cl_avi * STUDY_CIAI_PH2)
 
     vc_avi <- exp(lvc_avi + etalvc_avi) *
-      (WT / 70)^e_wt_vc_vp *
-      (infect_vc + e_cuti_vc_avi * DIS_CUTI) *
-      (1 + e_race_chinese_vc_avi * RACE_CHINESE) *
-      (1 + e_ciai_ph2_vc_avi * STUDY_CIAI_PH2)
+      (WT / 70)^cov_wt_vc_vp *
+      (infect_vc + cov_cuti_vc_avi * DIS_CUTI) *
+      (1 + cov_race_chinese_vc_avi * RACE_CHINESE) *
+      (1 + cov_ciai_ph2_vc_avi * STUDY_CIAI_PH2)
 
-    q_avi  <- exp(lq_avi  + etalq_avi)  * (WT / 70)^e_wt_cl_q
-    vp_avi <- exp(lvp_avi + etalvp_avi) * (WT / 70)^e_wt_vc_vp
+    q_avi  <- exp(lq_avi  + etalq_avi)  * (WT / 70)^cov_wt_cl_q
+    vp_avi <- exp(lvp_avi + etalvp_avi) * (WT / 70)^cov_wt_vc_vp
 
     # ------------------------------------------------------------------
     # 5. Micro-constants.

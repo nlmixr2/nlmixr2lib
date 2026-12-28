@@ -83,16 +83,16 @@ log-scale values are `log()` of the printed numbers.
 | `lntr` (NTR) | log(14.9) | Table I, theta7 |
 | `lmtt` (MTT) | log(0.849 h) | Table I, theta8 |
 | `lfdepot` | log(1), fixed | Model S1 `TVF1 = 1` |
-| `e_fed_mtt` | log(1.43) | Table I, theta11 |
-| `e_conmed_ppi_mtt` | log(0.835) | Table I, theta12 |
-| `e_ppi_fed_mtt` | log(2.26) | Table I, theta13 |
-| `e_conmed_ppi_f` | log(0.657) | Table I, theta14 |
-| `e_ppi_fed_f` | log(0.693) | Table I, theta15 |
-| `e_fed_ntr` | log(0.864) | Table I, theta16 |
-| `e_tablet_ntr` | log(0.049) | Table I, theta17 |
-| `e_conmed_ppi_cl` | log(0.663) | Table I, theta20 |
-| `e_age_cl` | -0.161 | Table I, theta22 (untransformed, RSE 41.4%) |
-| `e_healthy_cl` | log(1.52) | Table I, theta23 |
+| `cov_fed_mtt` | log(1.43) | Table I, theta11 |
+| `cov_conmed_ppi_mtt` | log(0.835) | Table I, theta12 |
+| `cov_ppi_fed_mtt` | log(2.26) | Table I, theta13 |
+| `cov_conmed_ppi_f` | log(0.657) | Table I, theta14 |
+| `cov_ppi_fed_f` | log(0.693) | Table I, theta15 |
+| `cov_fed_ntr` | log(0.864) | Table I, theta16 |
+| `cov_tablet_ntr` | log(0.049) | Table I, theta17 |
+| `cov_conmed_ppi_cl` | log(0.663) | Table I, theta20 |
+| `cov_age_cl` | -0.161 | Table I, theta22 (untransformed, RSE 41.4%) |
+| `cov_healthy_cl` | log(1.52) | Table I, theta23 |
 | `etalcl`, `etalvc`, `etalmtt`, `etalfdepot` | 0.0732, 0.100, 0.0861, 0.131 | Table I, omega1.1, 2.2, 8.8, 9.9 |
 | `etaiov_f_1` ... `etaiov_f_5` | 0.299 | Table I, omega10.1 (`$OMEGA BLOCK(1) SAME` for occasions 2-5) |
 | `propSd` (patients) | 0.390 | Table I, theta21 |
@@ -108,15 +108,15 @@ log-scale values are `log()` of the printed numbers.
 | Parameter | Value | Source |
 |---|---|---|
 | `logit_bl_acr20` / `_acr50` / `_acr70` | -4.62 / -6.47 / -8.3 | Table S4, theta1-3 |
-| `e_pdv_acr` (Markov) | 0.934 | Table S4, theta4 |
+| `cov_pdv_acr` (Markov) | 0.934 | Table S4, theta4 |
 | `emax_pbo_acr` | 3.41 | Table S4, theta7 |
 | `lt50_pbo_acr20` | log(21.5 d) | Table S4, theta8 (`EXP(TVLET50)` in Model S2) |
 | `lt50_pbo_acr5070` | log(32.8 d) | Table S4, theta11 |
 | `lhill_pbo_acr` | log(2.52) | Table S4, theta12 (`HILL = EXP(THETA(12))`) |
 | `emax_acr` | 1.39 | Table S4, theta9 (Eastern Europe) |
 | `lec50_acr` | log(2650 h*ng/mL) | Table S4, theta10 |
-| `e_region_usa_emax_acr` | 2.13 | Table S4, theta13 (`REGCOV`) |
-| `e_region_latam_emax_acr` | 2.06 | Table S4, theta14 |
+| `cov_region_usa_emax_acr` | 2.13 | Table S4, theta13 (`REGCOV`) |
+| `cov_region_latam_emax_acr` | 2.06 | Table S4, theta14 |
 | `etalogit_bl_acr` | 4.85 | Table S4, omega16.1 |
 | Logit | `base_k + Emax_pbo*t^h/(t^h + T50_k^h) + Emax*REGCOV*AUC/(AUC + EC50) + theta4*PDV + eta` | Model S2 `LOGIT` |
 

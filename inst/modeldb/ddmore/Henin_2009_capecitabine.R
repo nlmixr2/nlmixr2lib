@@ -98,7 +98,7 @@ Henin_2009_capecitabine <- function() {
     lb21   <- log(0.330)  ; label("Log of cumulative-logit increment B21 between grade <= 0 and grade <= 1, previous grade 2; log scale (unitless)")  # Output_real_HFSmodel.lst FINAL THETA TH 9 (B21)
 
     # Covariate effect: baseline Cockcroft-Gault CrCl on the cumulative-logit intercept (additive)
-    e_crcl_b <- 0.00650   ; label("Additive effect of (CRCL - 75.5) on cumulative-logit intercept (1/(mL/min))")           # Output_real_HFSmodel.lst FINAL THETA TH 12 (TCLCR)
+    cov_crcl_b <- 0.00650   ; label("Additive effect of (CRCL - 75.5) on cumulative-logit intercept (1/(mL/min))")           # Output_real_HFSmodel.lst FINAL THETA TH 12 (TCLCR)
 
     # Block IIV (NONMEM $OMEGA BLOCK(2) FIXED): etalk on K, etab00 shared additive shift on the cumulative-logit
     # intercept (added to b00, b10, b20 alike). The "etab00" name is associated with b00 to satisfy the eta+typical
@@ -132,7 +132,7 @@ Henin_2009_capecitabine <- function() {
     eff_s2 <- emax2 * effrate / (effrate + ed50)
 
     # 5. Random + covariate intercept shift, added to all three state-conditional log-odds.
-    iiv <- etab00 + e_crcl_b * (CRCL - 75.5)
+    iiv <- etab00 + cov_crcl_b * (CRCL - 75.5)
 
     # 6. Cumulative log-odds A0 (P(grade <= 0)) and A1 (P(grade <= 1)) per Markov state.
     a0_s0 <- b00 - eff_s0 + iiv

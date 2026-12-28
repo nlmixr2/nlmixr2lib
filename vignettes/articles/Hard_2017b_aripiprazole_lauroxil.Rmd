@@ -115,10 +115,10 @@ Supplemental Table 2.
 | `lvp_dhari` (VPM/F/fm) | 351 L | ST2 row `VPM/F/fm (L)` |
 | `lc0` (ARI(0)) | 0.915 ng/mL | ST2 row `ARI(0) (ng/mL)` |
 | `lc0_dhari` (DHA(0)) | 0.188 ng/mL | ST2 row `DHA(0) (ng/mL)` |
-| `e_wt_vc`, 70 kg centring | 1, fixed | ST2 row `WT on VC/F` and footnote; supplement "VC/F = 268 * (WT/70)^1.0" |
-| `e_cyp2d6_pm_cl` | 0.767 | ST2 row `CL/F PMs` |
-| `e_form_f1_fdepot_im` | 1.57 | ST2 row `FIM FORM1` |
-| `e_form_f1_tlag` | 0.247 | ST2 row `ALAG FORM 1` |
+| `cov_wt_vc`, 70 kg centring | 1, fixed | ST2 row `WT on VC/F` and footnote; supplement "VC/F = 268 * (WT/70)^1.0" |
+| `cov_cyp2d6_pm_cl` | 0.767 | ST2 row `CL/F PMs` |
+| `cov_form_f1_fdepot_im` | 1.57 | ST2 row `FIM FORM1` |
+| `cov_form_f1_tlag` | 0.247 | ST2 row `ALAG FORM 1` |
 | IIV variances (14 etas) | see model file | ST2 "Inter-individual variability" Value column |
 | Correlations CL/F-CLM/F/fm 0.892, CLM/F/fm-VCM/F/fm 0.806, ARI(0)-DHA(0) 0.784 | | Supplement, "Final Model" |
 | Correlation CL/F-VCM/F/fm | 0.70 | Not reported; see *Assumptions and deviations* |
@@ -266,8 +266,8 @@ checks <- tibble::tibble(
   Simulated = c(tmax_obs / 24,
                 auc_with("CYP2D6_PM", 1) / auc_ref,
                 auc_with("FORM_ARIPIPRAZOLELAUROXIL_F1", 1) / auc_ref),
-  Expected = c((tlag_typ + d1_typ) / 24, 1 / th[["e_cyp2d6_pm_cl"]],
-               th[["e_form_f1_fdepot_im"]])
+  Expected = c((tlag_typ + d1_typ) / 24, 1 / th[["cov_cyp2d6_pm_cl"]],
+               th[["cov_form_f1_fdepot_im"]])
 )
 knitr::kable(checks, digits = 4)
 stopifnot(
@@ -639,7 +639,7 @@ claims <- tibble::tibble(
     sprintf("%.1f days", d1_typ / 24),
     sprintf("%.1f days", (tlag_typ + d1_typ) / 24),
     sprintf("%.1f%%", 100 * fim),
-    sprintf("%.1f%%", 100 * (1 - th[["e_cyp2d6_pm_cl"]])),
+    sprintf("%.1f%%", 100 * (1 - th[["cov_cyp2d6_pm_cl"]])),
     paste(sprintf("%.0f", exp(th[["lvc"]]) * c(43, 81.7, 144) / 70), collapse = ", ")
   ),
   Pass = c(
@@ -647,7 +647,7 @@ claims <- tibble::tibble(
     abs(d1_typ / 24 - 36) < 0.5,
     abs((tlag_typ + d1_typ) / 24 - 41) < 0.5,
     abs(100 * fim - 58) < 0.5,
-    abs(100 * (1 - th[["e_cyp2d6_pm_cl"]]) - 23) < 0.5,
+    abs(100 * (1 - th[["cov_cyp2d6_pm_cl"]]) - 23) < 0.5,
     all(abs(exp(th[["lvc"]]) * c(43, 81.7, 144) / 70 - c(165, 313, 551)) < 1)
   )
 )

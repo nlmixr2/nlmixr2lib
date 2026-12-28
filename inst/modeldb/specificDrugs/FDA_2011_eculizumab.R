@@ -133,8 +133,8 @@ FDA_2011_eculizumab <- function() {
     lvc <- log(6.14);   label("Typical central volume of distribution for a 70 kg patient (L)") # FDA Review Table 6 p. 15; Sponsor Table 7 p. 27; Appendix 2 Table 4 p. 9 (Vc = 6.14 L)
 
     # Allometric baseline body-weight exponents (estimated; reference weight 70 kg)
-    e_wt_cl <- 0.669; label("Allometric baseline body-weight exponent on CL (unitless)") # FDA Review Table 6 p. 15; Sponsor Table 7 p. 27; Appendix 2 Table 4 p. 9
-    e_wt_vc <- 0.722; label("Allometric baseline body-weight exponent on Vc (unitless)") # FDA Review Table 6 p. 15; Sponsor Table 7 p. 27; Appendix 2 Table 4 p. 9
+    cov_wt_cl <- 0.669; label("Allometric baseline body-weight exponent on CL (unitless)") # FDA Review Table 6 p. 15; Sponsor Table 7 p. 27; Appendix 2 Table 4 p. 9
+    cov_wt_vc <- 0.722; label("Allometric baseline body-weight exponent on Vc (unitless)") # FDA Review Table 6 p. 15; Sponsor Table 7 p. 27; Appendix 2 Table 4 p. 9
 
     # Therapeutic plasma exchange total clearance (replaces intrinsic CL while PE is active)
     lcl_plasma_exchange <- log(3.66); label("Total clearance during therapeutic plasma exchange (L/h)") # FDA Review Table 6 footnote d p. 15; Sponsor Table 7 footnote d p. 27; Appendix 2 Table 4 footnote d p. 9
@@ -153,9 +153,9 @@ FDA_2011_eculizumab <- function() {
     cl_plasma_exchange <- exp(lcl_plasma_exchange)
 
     # 2. Individual PK parameters (gated total clearance assigned directly to `cl`)
-    cl <- (1 - APHERESIS_PLASMA_ACTIVE) * exp(lcl + etalcl) * (WT / 70)^e_wt_cl +
+    cl <- (1 - APHERESIS_PLASMA_ACTIVE) * exp(lcl + etalcl) * (WT / 70)^cov_wt_cl +
       APHERESIS_PLASMA_ACTIVE * cl_plasma_exchange
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
 
     # 3. Micro-constant
     kel <- cl / vc

@@ -56,8 +56,8 @@ Holladay_2023_acetaminophen <- function() {
     lq <- log(45.4); label("Intercompartmental clearance Q2 for a 70 kg individual (L/h)") # Table 2 Q2 = 45.4 L/h/70 kg
     lvp <- log(32.1); label("Peripheral volume V2 for a 70 kg individual (L)") # Table 2 V2 = 32.1 L/70 kg
 
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)") # Methods Eq. 1, exponent fixed at 3/4 for clearances; Appendix S1 FSZ_CL
-    e_wt_vc <- fixed(1); label("Allometric exponent on V1 and V2 (unitless)") # Methods Eq. 1, exponent fixed at 1 for volumes; Appendix S1 FSZ_V
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)") # Methods Eq. 1, exponent fixed at 3/4 for clearances; Appendix S1 FSZ_CL
+    cov_wt_vc <- fixed(1); label("Allometric exponent on V1 and V2 (unitless)") # Methods Eq. 1, exponent fixed at 1 for volumes; Appendix S1 FSZ_V
 
     # IIV: Methods state CV% = sqrt(omega^2), so omega^2 = (PPV%/100)^2.
     # Table 2 reports no covariances (diagonal; see vignette).
@@ -73,8 +73,8 @@ Holladay_2023_acetaminophen <- function() {
 
   model({
     # Appendix S1 $PK: FSZ_CL = (WTKG/70)^(3/4), FSZ_V = WTKG/70
-    fsz_cl <- (WT / 70)^e_wt_cl
-    fsz_v <- (WT / 70)^e_wt_vc
+    fsz_cl <- (WT / 70)^cov_wt_cl
+    fsz_v <- (WT / 70)^cov_wt_vc
 
     cl <- exp(lcl + etalcl) * fsz_cl
     vc <- exp(lvc + etalvc) * fsz_v

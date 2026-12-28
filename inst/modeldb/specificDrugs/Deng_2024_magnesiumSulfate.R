@@ -17,7 +17,7 @@ Deng_2024_magnesiumSulfate <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power effect on CL, encoded here as (CRCL/175)^e_crcl_cl with exponent +0.39 from Deng 2024 Table 2 (dCLdCCR). IMPORTANT: the reference value 175 is NOT the constant printed in the paper's own equation. Deng 2024 prints 'CL(L/h) = 2.98 x (CCR/51)^0.39 x (BMI/51)^-0.54 x (1 - 0.16 x furosemide) x exp(etaCL)' -- normalising BOTH covariates by 51, which is the number of subjects (n = 51), not a covariate reference value for either. 175 mL/min is the study's own median CCR, stated verbatim in the Monte Carlo simulation section ('when CCR and BMI are taken at the median (CCR:175 ml/min, BMI:29 kg/m2)'). See the vignette's Assumptions and deviations section for the full argument.",
+      notes = "Power effect on CL, encoded here as (CRCL/175)^cov_crcl_cl with exponent +0.39 from Deng 2024 Table 2 (dCLdCCR). IMPORTANT: the reference value 175 is NOT the constant printed in the paper's own equation. Deng 2024 prints 'CL(L/h) = 2.98 x (CCR/51)^0.39 x (BMI/51)^-0.54 x (1 - 0.16 x furosemide) x exp(etaCL)' -- normalising BOTH covariates by 51, which is the number of subjects (n = 51), not a covariate reference value for either. 175 mL/min is the study's own median CCR, stated verbatim in the Monte Carlo simulation section ('when CCR and BMI are taken at the median (CCR:175 ml/min, BMI:29 kg/m2)'). See the vignette's Assumptions and deviations section for the full argument.",
       source_name = "CCR"
     ),
     BMI = list(
@@ -25,7 +25,7 @@ Deng_2024_magnesiumSulfate <- function() {
       units = "kg/m^2",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power effect on CL, encoded here as (BMI/29)^e_bmi_cl with exponent -0.54 from Deng 2024 Table 2 (dCLdBMI). The reference value 29 kg/m^2 is the study median stated in the Monte Carlo simulation section; Deng 2024 Table 1 gives the median as 29.13 (IQR 27.16-33.30), a 0.4% difference that changes the covariate multiplier by 0.24%. As with CRCL, this replaces the '51' printed in the paper's equation. The negative exponent means higher BMI lowers magnesium clearance; the paper flags this as opposite in direction to body-weight effects in other magnesium popPK models and attributes it to preeclampsia-associated water retention.",
+      notes = "Power effect on CL, encoded here as (BMI/29)^cov_bmi_cl with exponent -0.54 from Deng 2024 Table 2 (dCLdBMI). The reference value 29 kg/m^2 is the study median stated in the Monte Carlo simulation section; Deng 2024 Table 1 gives the median as 29.13 (IQR 27.16-33.30), a 0.4% difference that changes the covariate multiplier by 0.24%. As with CRCL, this replaces the '51' printed in the paper's equation. The negative exponent means higher BMI lowers magnesium clearance; the paper flags this as opposite in direction to body-weight effects in other magnesium popPK models and attributes it to preeclampsia-associated water retention.",
       source_name = "BMI"
     ),
     CONMED_FUROSEMIDE = list(
@@ -33,7 +33,7 @@ Deng_2024_magnesiumSulfate <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no concomitant furosemide)",
-      notes = "16 of 51 women (31.37%) received furosemide (Deng 2024 Table 1). Enters BOTH clearance and volume as a fractional-change term: cl is multiplied by (1 + e_conmed_furosemide_cl * CONMED_FUROSEMIDE) = 0.84 and vc by (1 + e_conmed_furosemide_vc * CONMED_FUROSEMIDE) = 0.75 when furosemide is present, per Deng 2024 Table 2 (dCLdfurosemide = -0.16, dVdfurosemide = -0.25) and the printed final-model equations. Both effects RAISE serum magnesium, which the paper attributes to furosemide being prescribed for the volume overload and renal impairment of progressing preeclampsia rather than to a direct drug interaction; the paper describes this as the first report of a furosemide effect on magnesium popPK. Because the indicator is a marker of disease progression as much as of coadministration, do not transport it to a population in which furosemide is used for another reason.",
+      notes = "16 of 51 women (31.37%) received furosemide (Deng 2024 Table 1). Enters BOTH clearance and volume as a fractional-change term: cl is multiplied by (1 + cov_conmed_furosemide_cl * CONMED_FUROSEMIDE) = 0.84 and vc by (1 + cov_conmed_furosemide_vc * CONMED_FUROSEMIDE) = 0.75 when furosemide is present, per Deng 2024 Table 2 (dCLdfurosemide = -0.16, dVdfurosemide = -0.25) and the printed final-model equations. Both effects RAISE serum magnesium, which the paper attributes to furosemide being prescribed for the volume overload and renal impairment of progressing preeclampsia rather than to a direct drug interaction; the paper describes this as the first report of a furosemide effect on magnesium popPK. Because the indicator is a marker of disease progression as much as of coadministration, do not transport it to a population in which furosemide is used for another reason.",
       source_name = "furosemide"
     )
   )
@@ -100,10 +100,10 @@ Deng_2024_magnesiumSulfate <- function() {
     # literal /51 reading the same ratio drifts monotonically from 0.61 to
     # 0.40 (CV 15%), so the shape is wrong. Fig. 4's amplitude is NOT
     # reproducible under either reading; see the vignette Errata.
-    e_crcl_cl              <-  0.39; label("Power exponent of (CRCL/175) on CL (unitless)")                       # Deng 2024 Table 2 dCLdCCR, 95% CI 0.31-0.46
-    e_bmi_cl               <- -0.54; label("Power exponent of (BMI/29) on CL (unitless)")                         # Deng 2024 Table 2 dCLdBMI, 95% CI (-0.70)-(-0.38)
-    e_conmed_furosemide_cl <- -0.16; label("Fractional change in CL with concomitant furosemide (unitless)")      # Deng 2024 Table 2 dCLdfurosemide, 95% CI (-0.22)-(-0.096)
-    e_conmed_furosemide_vc <- -0.25; label("Fractional change in V with concomitant furosemide (unitless)")       # Deng 2024 Table 2 dVdfurosemide, 95% CI (-0.34)-(-0.16)
+    cov_crcl_cl              <-  0.39; label("Power exponent of (CRCL/175) on CL (unitless)")                       # Deng 2024 Table 2 dCLdCCR, 95% CI 0.31-0.46
+    cov_bmi_cl               <- -0.54; label("Power exponent of (BMI/29) on CL (unitless)")                         # Deng 2024 Table 2 dCLdBMI, 95% CI (-0.70)-(-0.38)
+    cov_conmed_furosemide_cl <- -0.16; label("Fractional change in CL with concomitant furosemide (unitless)")      # Deng 2024 Table 2 dCLdfurosemide, 95% CI (-0.22)-(-0.096)
+    cov_conmed_furosemide_vc <- -0.25; label("Fractional change in V with concomitant furosemide (unitless)")       # Deng 2024 Table 2 dVdfurosemide, 95% CI (-0.34)-(-0.16)
 
     # Inter-individual variability from Deng 2024 Table 2. The table labels
     # these rows "omega^2 V" and "omega^2 CL", i.e. VARIANCES on the
@@ -130,11 +130,11 @@ Deng_2024_magnesiumSulfate <- function() {
     #          * (1 - 0.16 * furosemide) * exp(etaCL)
     #   V_i  = 25.07 * (1 - 0.25 * furosemide) * exp(etaV)
     cl <- exp(lcl + etalcl) *
-      (CRCL / 175)^e_crcl_cl *
-      (BMI / 29)^e_bmi_cl *
-      (1 + e_conmed_furosemide_cl * CONMED_FUROSEMIDE)
+      (CRCL / 175)^cov_crcl_cl *
+      (BMI / 29)^cov_bmi_cl *
+      (1 + cov_conmed_furosemide_cl * CONMED_FUROSEMIDE)
     vc <- exp(lvc + etalvc) *
-      (1 + e_conmed_furosemide_vc * CONMED_FUROSEMIDE)
+      (1 + cov_conmed_furosemide_vc * CONMED_FUROSEMIDE)
 
     kel <- cl / vc
 

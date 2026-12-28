@@ -86,23 +86,23 @@ The geometric-mean AUC on atrasentan was 41.4 ng*h/mL (2.5th-97.5th percentile
 | Kidney: `lgamma` | log(2.14) | Table 2 'Shape parameter' |
 | Kidney: `imax` | 1 (fixed) | Control stream `THETA(10)` '1.0 FIX ;10. Emax' |
 | Kidney: `lauc50` | log(128.49) ng*h/mL | Table 2 AUC50 |
-| Kidney: `e_uacr_haz` | 1.14 | Table 2 'log UACR'; control stream `LOG(URUACRBC)*THETA(3)` |
-| Kidney: `e_alb_haz` | -2.40 | Table 2; control stream `(ALBBL2/40)*THETA(4)` |
-| Kidney: `e_age_haz` | -2.35 | Table 2; control stream `(AGE/65)*THETA(5)` |
-| Kidney: `e_crcl_haz` | -2.28 | Table 2; control stream `(EGFRBL2/40)*THETA(6)` |
-| Kidney: `e_race_white_haz` | -0.75 | Table 2 'Whites'; control stream `RACE.EQ.1` |
-| Kidney: `e_race_asian_haz` | -0.40 | Table 2 'Asians'; control stream `RACE.EQ.2` |
-| Kidney: `e_uacr_red_gamma` | 0.48 | Table 2 'UACR reduction %' on shape; control stream `ALPHA = THETA(2)*EXP((URUACPRC/100)*THETA(7))` |
+| Kidney: `cov_uacr_haz` | 1.14 | Table 2 'log UACR'; control stream `LOG(URUACRBC)*THETA(3)` |
+| Kidney: `cov_alb_haz` | -2.40 | Table 2; control stream `(ALBBL2/40)*THETA(4)` |
+| Kidney: `cov_age_haz` | -2.35 | Table 2; control stream `(AGE/65)*THETA(5)` |
+| Kidney: `cov_crcl_haz` | -2.28 | Table 2; control stream `(EGFRBL2/40)*THETA(6)` |
+| Kidney: `cov_race_white_haz` | -0.75 | Table 2 'Whites'; control stream `RACE.EQ.1` |
+| Kidney: `cov_race_asian_haz` | -0.40 | Table 2 'Asians'; control stream `RACE.EQ.2` |
+| Kidney: `cov_uacr_red_gamma` | 0.48 | Table 2 'UACR reduction %' on shape; control stream `ALPHA = THETA(2)*EXP((URUACPRC/100)*THETA(7))` |
 | Kidney: hazard equation | log-logistic | Control stream `$DES` `VAL1/(1+VAL2)` |
 | HF/edema: `sdlogt` | 1.89 | Table 2 'Baseline hazard'; control stream `BASE = THETA(1)` (SD of log time) |
 | HF/edema: `lt_median` | log(3880) day | Table 2 'Shape parameter' 3.88; control stream `ALPHA = THETA(2)*1000*(1 - DRUG)` |
 | HF/edema: `lauc50` | log(174.00) ng*h/mL | Table 2 AUC50 |
-| HF/edema: `e_b_type_natriuretic_peptide_haz` | 0.10 | Table 2 'BNP'; control stream `(BBNP/51)*THETA(3)` |
-| HF/edema: `e_crcl_haz` | -0.44 | Table 2; control stream `(EGFRBL2/40)*THETA(4)` |
-| HF/edema: `e_race_asian_haz` | -0.54 | Table 2; control stream `RACE.EQ.2` |
-| HF/edema: `e_race_hispanic_haz` | -0.39 | Table 2; control stream `ETHNIC.EQ.1` |
-| HF/edema: `e_t_diag_diab_haz` | 0.17 | Table 2; control stream `(DIAB/15)*THETA(8)` |
-| HF/edema: `e_conmed_diuretic_haz` | -1.03 | Table 2 'Diuretic comedication'; control stream `DIUR*THETA(9)`, with `DIUR` read as 1 - `CONMED_DIURETIC` (Figure 2) |
+| HF/edema: `cov_b_type_natriuretic_peptide_haz` | 0.10 | Table 2 'BNP'; control stream `(BBNP/51)*THETA(3)` |
+| HF/edema: `cov_crcl_haz` | -0.44 | Table 2; control stream `(EGFRBL2/40)*THETA(4)` |
+| HF/edema: `cov_race_asian_haz` | -0.54 | Table 2; control stream `RACE.EQ.2` |
+| HF/edema: `cov_race_hispanic_haz` | -0.39 | Table 2; control stream `ETHNIC.EQ.1` |
+| HF/edema: `cov_t_diag_diab_haz` | 0.17 | Table 2; control stream `(DIAB/15)*THETA(8)` |
+| HF/edema: `cov_conmed_diuretic_haz` | -1.03 | Table 2 'Diuretic comedication'; control stream `DIUR*THETA(9)`, with `DIUR` read as 1 - `CONMED_DIURETIC` (Figure 2) |
 | HF/edema: hazard equation | log-normal | Control stream `$DES` `PDF/(1 - PHI(NUM/BASE))` |
 | Time unit | day | Control stream `TRANSLATE(TIME/24)`; Figure 2 axis |
 

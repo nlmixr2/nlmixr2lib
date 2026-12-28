@@ -74,8 +74,8 @@ Zhang_2022_ormutivimab <- function() {
     #   ET50(rHRIG) = 10.5 - 3.8  = 6.7  day
     # which yield a higher and faster vaccine-induced antibody peak in the
     # Ormutivimab + vaccine arms (Zhang 2022 Discussion).
-    e_drug_ormu_emax <-  0.143; label("Additive Ormutivimab-vs-HRIG shift in typical emax (IU/mL)")  # Zhang 2022 Table 3: theta1 0.143 (RSE 40.1%); Eq. 11
-    e_drug_ormu_ET50 <- -3.8;   label("Additive Ormutivimab-vs-HRIG shift in typical ET50 (day)")    # Zhang 2022 Table 3: theta2 -3.8 (RSE 19.1%); Eq. 11
+    cov_drug_ormu_emax <-  0.143; label("Additive Ormutivimab-vs-HRIG shift in typical emax (IU/mL)")  # Zhang 2022 Table 3: theta1 0.143 (RSE 40.1%); Eq. 11
+    cov_drug_ormu_ET50 <- -3.8;   label("Additive Ormutivimab-vs-HRIG shift in typical ET50 (day)")    # Zhang 2022 Table 3: theta2 -3.8 (RSE 19.1%); Eq. 11
 
     # Hill / sigmoidicity exponent of the time-dependent emax model. The
     # paper does not separately partition hill by drug type, so this is a
@@ -113,8 +113,8 @@ Zhang_2022_ormutivimab <- function() {
     # Drug-product typical-value shifts (Zhang 2022 Eq. 11). Applied on the
     # linear scale before IIV is multiplied in (paper Eq. 1: P_i = P_TV
     # * exp(eta_i)).
-    emax_tv <- exp(lemax) + e_drug_ormu_emax * DRUG_ORMU
-    ET50_tv <- exp(let50) + e_drug_ormu_ET50 * DRUG_ORMU
+    emax_tv <- exp(lemax) + cov_drug_ormu_emax * DRUG_ORMU
+    ET50_tv <- exp(let50) + cov_drug_ormu_ET50 * DRUG_ORMU
 
     # Individual parameters - log-normal IIV on emax and hill; ET50 and e0
     # carry only the typical value (no eta in final model per Table 3).

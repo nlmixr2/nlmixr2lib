@@ -15,10 +15,10 @@ Chen_2021_lorlatinib <- function() {
     "abstract, Table 4). CLI and CLMX share a fixed allometric",
     "exponent 0.75 on body weight (reference 70 kg) and both are",
     "modulated by a shared multiplicative covariate block:",
-    "1 + e_alb_cl * (ALB - 40 g/L) with e_alb_cl = 0.00670 per g/L,",
-    "1 + e_dose_lor_cl * (DOSE_LOR_MGD - 100 mg/day) with",
-    "e_dose_lor_cl = 0.00100 per mg/day, and a power effect",
-    "(CRCL / 100)^e_crcl_cl with e_crcl_cl = 0.235. V2 = 121 L carries",
+    "1 + cov_alb_cl * (ALB - 40 g/L) with cov_alb_cl = 0.00670 per g/L,",
+    "1 + cov_dose_lor_cl * (DOSE_LOR_MGD - 100 mg/day) with",
+    "cov_dose_lor_cl = 0.00100 per mg/day, and a power effect",
+    "(CRCL / 100)^cov_crcl_cl with cov_crcl_cl = 0.235. V2 = 121 L carries",
     "a fixed allometric exponent 1.0 on body weight; V3 = 155 L and",
     "Q = 22.0 L/h have no allometric scaling. ka is modulated by",
     "proton-pump inhibitor co-administration: ka x (1 - 0.675 * CONMED_PPI),",
@@ -79,8 +79,8 @@ Chen_2021_lorlatinib <- function() {
       notes = paste(
         "Time-fixed at baseline in Chen 2021. Retained as a significant",
         "covariate on CL in the final model. Enters as a linear centered",
-        "multiplier on both CLI and CLMX: 1 + e_alb_cl * (ALB - 40 g/L)",
-        "with e_alb_cl = 0.00670 per g/L (= 0.0670 per g/dL scaled to",
+        "multiplier on both CLI and CLMX: 1 + cov_alb_cl * (ALB - 40 g/L)",
+        "with cov_alb_cl = 0.00670 per g/L (= 0.0670 per g/dL scaled to",
         "canonical SI units by a factor of 10; Chen 2021 Table 4",
         "theta_BALB_on_CL = 0.067 per g/dL centered at BALB = 4 g/dL).",
         "Cohort mean 3.92 g/dL (39.2 g/L) with SD 0.58 g/dL. Chen 2021",
@@ -104,8 +104,8 @@ Chen_2021_lorlatinib <- function() {
         "-> DOSE_LOR_MGD = 100); for b.i.d. regimens equals the sum",
         "across the day (75 mg b.i.d. -> DOSE_LOR_MGD = 150). Retained",
         "as a significant covariate on CL in the final model: enters as",
-        "a linear centered multiplier 1 + e_dose_lor_cl * (DOSE_LOR_MGD",
-        "- 100) shared between CLI and CLMX with e_dose_lor_cl =",
+        "a linear centered multiplier 1 + cov_dose_lor_cl * (DOSE_LOR_MGD",
+        "- 100) shared between CLI and CLMX with cov_dose_lor_cl =",
         "0.00100 per mg/day (Chen 2021 Table 4 theta_TDOSE_on_CL =",
         "0.001). Captures the paper's dose-nonlinearity finding that",
         "10 mg q.d. gives 12.4% lower CL and 200 mg q.d. gives 13.8%",
@@ -128,8 +128,8 @@ Chen_2021_lorlatinib <- function() {
         "confounding of the a priori (BWT/70)^0.75 allometric CL scaling",
         "(Chen 2021 Methods 'Derivation of standardized creatinine",
         "clearance'; the source paper cites Rhodin et al. 2009). Enters",
-        "as a power effect (CRCL / 100)^e_crcl_cl shared between CLI",
-        "and CLMX with e_crcl_cl = 0.235 (Chen 2021 Table 4",
+        "as a power effect (CRCL / 100)^cov_crcl_cl shared between CLI",
+        "and CLMX with cov_crcl_cl = 0.235 (Chen 2021 Table 4",
         "theta_WNCL_on_CL). Cohort mean 98.31 mL/min (SD 32.13) across",
         "the analysis dataset (Chen 2021 Table 3). For downstream users:",
         "in the reference 70-kg adult with BSA ~1.73 m^2, weight-",
@@ -152,7 +152,7 @@ Chen_2021_lorlatinib <- function() {
         "on ka in the final model; PPI use had no significant effect on",
         "F or on downstream systemic exposure (AUCinf unchanged per the",
         "Chen 2021 Discussion). Enters as a linear multiplier on ka:",
-        "ka * (1 + e_ppi_ka * CONMED_PPI) with e_ppi_ka = -0.675",
+        "ka * (1 + cov_ppi_ka * CONMED_PPI) with cov_ppi_ka = -0.675",
         "(Chen 2021 Table 4 theta_PPI_on_ka), i.e. a 67.5% ka reduction",
         "with PPI co-administration. Cohort prevalence 5% (23 of 425",
         "subjects; Chen 2021 Table 3 'No PPI use = 402 / 95%')."
@@ -342,8 +342,8 @@ Chen_2021_lorlatinib <- function() {
     # (no THETA slot). Wrapped in fixed() per fixed-parameter
     # conventions (parameter-names.md 'Fixed parameters').
     # ---------------------------------------------------------------------
-    e_wt_cl <- fixed(0.75) ; label("Body-weight allometric exponent on CL (unitless)")                                                        # Chen 2021 NONMEM ListS1: TVCLI = THETA(1)*(BWT/70)**0.75; TVCLMX = THETA(9)*(BWT/70)**0.75
-    e_wt_vc <- fixed(1.0)  ; label("Body-weight allometric exponent on V2 (unitless)")                                                        # Chen 2021 NONMEM ListS1: TVV2 = THETA(2)*(BWT/70)
+    cov_wt_cl <- fixed(0.75) ; label("Body-weight allometric exponent on CL (unitless)")                                                        # Chen 2021 NONMEM ListS1: TVCLI = THETA(1)*(BWT/70)**0.75; TVCLMX = THETA(9)*(BWT/70)**0.75
+    cov_wt_vc <- fixed(1.0)  ; label("Body-weight allometric exponent on V2 (unitless)")                                                        # Chen 2021 NONMEM ListS1: TVV2 = THETA(2)*(BWT/70)
 
     # ---------------------------------------------------------------------
     # Covariate effects on CL (linear centered ALB and DOSE_LOR_MGD; power
@@ -355,16 +355,16 @@ Chen_2021_lorlatinib <- function() {
     # ALB centering value is expressed in g/L (canonical SI) so the
     # paper's 0.067 per g/dL becomes 0.00670 per g/L (divide by 10).
     # ---------------------------------------------------------------------
-    e_alb_cl      <- 0.00670 ; label("Linear effect of baseline serum albumin on CL; centered at 40 g/L (1/(g/L))")                                  # Chen 2021 Table 4 theta_BALB_on_CL = 0.067 per g/dL centered at BALB = 4 g/dL; converted to per g/L
-    e_dose_lor_cl <- 0.00100 ; label("Linear effect of total daily lorlatinib dose on CL; centered at 100 mg/day (1/(mg/day))")                       # Chen 2021 Table 4 theta_TDOSE_on_CL = 0.001 per mg/day centered at 100 mg/day
-    e_crcl_cl     <- 0.235   ; label("Power effect of weight-normalized creatinine clearance on CL; reference 100 mL/min (unitless)")                # Chen 2021 Table 4 theta_WNCL_on_CL = 0.235 (bootstrap 95% CI 0.146, 0.324)
+    cov_alb_cl      <- 0.00670 ; label("Linear effect of baseline serum albumin on CL; centered at 40 g/L (1/(g/L))")                                  # Chen 2021 Table 4 theta_BALB_on_CL = 0.067 per g/dL centered at BALB = 4 g/dL; converted to per g/L
+    cov_dose_lor_cl <- 0.00100 ; label("Linear effect of total daily lorlatinib dose on CL; centered at 100 mg/day (1/(mg/day))")                       # Chen 2021 Table 4 theta_TDOSE_on_CL = 0.001 per mg/day centered at 100 mg/day
+    cov_crcl_cl     <- 0.235   ; label("Power effect of weight-normalized creatinine clearance on CL; reference 100 mL/min (unitless)")                # Chen 2021 Table 4 theta_WNCL_on_CL = 0.235 (bootstrap 95% CI 0.146, 0.324)
 
     # ---------------------------------------------------------------------
     # Covariate effect on ka (linear indicator on PPI co-administration).
     # Chen 2021 NONMEM ListS1: KAPPI = 1 if PPI = 0; KAPPI = 1 + THETA(15)
     # if PPI = 1. THETA(15) = -0.675 -> ka x 0.325 with PPI co-medication.
     # ---------------------------------------------------------------------
-    e_ppi_ka <- -0.675 ; label("Linear effect of proton-pump inhibitor use on ka; unitless indicator (unitless)")                                              # Chen 2021 Table 4 theta_PPI_on_ka = -0.675 (bootstrap 95% CI -0.851, -0.499)
+    cov_ppi_ka <- -0.675 ; label("Linear effect of proton-pump inhibitor use on ka; unitless indicator (unitless)")                                              # Chen 2021 Table 4 theta_PPI_on_ka = -0.675 (bootstrap 95% CI -0.851, -0.499)
 
     # ---------------------------------------------------------------------
     # Inter-individual variability (Chen 2021 Table 4 IIV block, on the
@@ -409,13 +409,13 @@ Chen_2021_lorlatinib <- function() {
     #    per Chen 2021 NONMEM ListS1 lines 43, 53, 63-68. CL is not
     #    modified by PPI (that effect is on ka only, per Table 4).
     # -------------------------------------------------------------------
-    cl_balb   <- 1 + e_alb_cl      * (ALB          - 40)
-    cl_tdose  <- 1 + e_dose_lor_cl * (DOSE_LOR_MGD - 100)
-    cl_wncl   <- (CRCL / 100) ^ e_crcl_cl
+    cl_balb   <- 1 + cov_alb_cl      * (ALB          - 40)
+    cl_tdose  <- 1 + cov_dose_lor_cl * (DOSE_LOR_MGD - 100)
+    cl_wncl   <- (CRCL / 100) ^ cov_crcl_cl
     cl_cov    <- cl_balb * cl_tdose * cl_wncl
 
-    cli  <- exp(lcl    + etalcl) * (WT / 70) ^ e_wt_cl * cl_cov
-    cl_exp_inf <- exp(lcl_exp_inf + etalcl) * (WT / 70) ^ e_wt_cl * cl_cov
+    cli  <- exp(lcl    + etalcl) * (WT / 70) ^ cov_wt_cl * cl_cov
+    cl_exp_inf <- exp(lcl_exp_inf + etalcl) * (WT / 70) ^ cov_wt_cl * cl_cov
 
     # 2. Time-varying total CL via the paper's auto-induction model
     #    CL(t) = CLI + (CLMX - CLI) * (1 - exp(-cl_exp_kdes * t))
@@ -436,7 +436,7 @@ Chen_2021_lorlatinib <- function() {
 
     # 3. Central and peripheral distribution (V2, V3, Q). V2 has fixed
     #    allometric exponent 1.0 on BWT; V3 and Q are constant.
-    vc <- exp(lvc + etalvc) * (WT / 70) ^ e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 70) ^ cov_wt_vc
     vp <- exp(lvp + etalvp)
     q  <- exp(lq)
 
@@ -444,7 +444,7 @@ Chen_2021_lorlatinib <- function() {
     #    reduction with PPI co-administration). D1 sets the zero-order
     #    input duration; F1 = 0.759 is the oral bioavailability anchor
     #    from the IV vs oral crossover study B7461007.
-    ka <- exp(lka + etalka) * (1 + e_ppi_ka * CONMED_PPI)
+    ka <- exp(lka + etalka) * (1 + cov_ppi_ka * CONMED_PPI)
     d1 <- exp(ld1)
     fdepot <- exp(lfdepot + etalfdepot)
 

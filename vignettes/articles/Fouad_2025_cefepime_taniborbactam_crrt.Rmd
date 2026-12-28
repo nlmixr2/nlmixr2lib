@@ -75,15 +75,15 @@ supplemental methods.
 |-----------|----------|---------------|-----------------|
 | `lcl` (non-CRRT CL at reference CLcr, L/h) | 4.75 | 4.81 | Supplement CL equations |
 | `CRCL` reference (mL/min) | 77 | 82 | Supplement CL equations |
-| `e_crcl_cl` (exponent on CLcr/reference) | 0.696 | 0.733 | Supplement CL equations |
-| `e_esrd_cl` (ESRD shift on CL) | -0.613 | -0.689 | Supplement CL equations, `(1-0.613)^ESRD`, `(1-0.689)^ESRD` |
-| `e_cuti_cl` (cUTI/AP shift on CL) | 0.281 | -- | Supplement cefepime CL equation, `(1+0.281)^cUTI/AP` |
+| `cov_crcl_cl` (exponent on CLcr/reference) | 0.696 | 0.733 | Supplement CL equations |
+| `cov_esrd_cl` (ESRD shift on CL) | -0.613 | -0.689 | Supplement CL equations, `(1-0.613)^ESRD`, `(1-0.689)^ESRD` |
+| `cov_cuti_cl` (cUTI/AP shift on CL) | 0.281 | -- | Supplement cefepime CL equation, `(1+0.281)^cUTI/AP` |
 | `lvc` (Vc, L) | 8.49 | 12.2 | Supplement parameter lists |
 | `lq` (Q, L/h) | 5.94 | 3.49 | Supplement parameter lists |
 | `lvp` (Vp, L) | 6.26 | 6.2 | Supplement parameter lists |
 | `lcl_nonrenal` (non-renal CL, L/h) | 0.87 | 0.77 | Supplement, 'non-renal clearance (CL_NR) ... were 0.87 and 0.77 L/h' |
 | `lcl_crrt` (CL~TM~ intercept, L/h) | 0.41 | 0.38 | Results, 'Impact of CRRT variables on CLTM' |
-| `e_effl_cl_crrt` (CL~TM~ slope, L/h per L/h) | 0.86 | 0.79 | Results, 'Impact of CRRT variables on CLTM'; Table 2 |
+| `cov_effl_cl_crrt` (CL~TM~ slope, L/h per L/h) | 0.86 | 0.79 | Results, 'Impact of CRRT variables on CLTM'; Table 2 |
 | `etalvc` (variance) | 0.254 (CV 53.8%) | -- | Supplement, 'CVs of 53.8% for Vc' |
 | `etalvp` (variance) | 0.00391 (CV 6.26%) | 0.0862 (CV 30%) | Supplement, '6.26% for Vp'; 'variability around Vp for taniborbactam ... 30%' |
 | `etalq` (variance) | 0.0862 (CV 30%) | 0.0862 (CV 30%) | Supplement, '30% was assumed for Q for both drugs' |

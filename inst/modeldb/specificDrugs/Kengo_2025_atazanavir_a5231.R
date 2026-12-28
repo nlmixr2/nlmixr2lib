@@ -266,19 +266,19 @@ Kengo_2025_atazanavir_a5231 <- function() {
     # --- Covariate effects. Only the ritonavir-absence clearance factor and
     # the rifampicin bioavailability effect were estimated on A5231; the
     # rifampicin effect on ka was carried over fixed.
-    e_rtv_cl <- 2.13
+    cov_rtv_cl <- 2.13
     label("Fold-change in CL in the ABSENCE of ritonavir, i.e. at CONMED_RTV = 0 (unitless)")            # Table S3 fold-change in CL due to absence of ritonavir 2.13 (1.88-2.34); Results 3.6 'a twofold increase in atazanavir clearance compared to the DERIVE study'
-    e_rif_fdepot <- -0.553
+    cov_rif_fdepot <- -0.553
     label("Change in bioavailability on rifampicin (fraction)")                                       # Table S3 change in F with rifampicin -55.3% (-64.0 to -46.2); Results 3.6 'a significant 55% (64-46) reduction in atazanavir bioavailability'
-    e_rif_ka <- fixed(-0.708)
+    cov_rif_ka <- fixed(-0.708)
     label("Change in ka on rifampicin (fraction)")                                                    # Table S3 change in ka with rifampicin '-70.8 (fixed)'
-    e_selfadmin_iov <- 1.7
+    cov_selfadmin_iov <- 1.7
     label("Multiplier on the between-occasion etas of ka, MTT and F for a self-administered dose (unitless)")  # Table S3 scaling factor on BOV for unobserved dose 1.7 (1.10-2.81)
 
     # --- Allometric exponents, fixed by the authors rather than estimated.
-    e_ffm_cl <- fixed(0.75)
+    cov_ffm_cl <- fixed(0.75)
     label("Allometric exponent of fat-free mass on CL and Q (unitless)")                              # Kengo 2025 Methods 2.3 allometric scaling; control stream ALLMCL_FFM = (FFM/42)**0.75
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Allometric exponent of fat-free mass on Vc and Vp (unitless)")                             # Kengo 2025 Methods 2.3 allometric scaling; control stream ALLMV_FFM = (FFM/42)
 
     # --- Random effects. Kengo 2025 Table S3 footnote c defines the tabulated
@@ -344,22 +344,22 @@ Kengo_2025_atazanavir_a5231 <- function() {
 
     # Doses that were not directly observed inflate the between-occasion etas
     # of all three absorption parameters.
-    iov_scale <- 1 + (e_selfadmin_iov - 1) * SELFADMIN
+    iov_scale <- 1 + (cov_selfadmin_iov - 1) * SELFADMIN
 
     # 2. Covariate factors. The clearance factor is active when ritonavir is
     # ABSENT, which is the case for every A5231 participant; rifampicin acts
     # on bioavailability and on the absorption rate constant only.
-    cl_rtv <- 1 + (e_rtv_cl - 1) * (1 - CONMED_RTV)
-    fdepot_rif <- 1 + e_rif_fdepot * CONMED_RIF
-    ka_rif <- 1 + e_rif_ka * CONMED_RIF
+    cl_rtv <- 1 + (cov_rtv_cl - 1) * (1 - CONMED_RTV)
+    fdepot_rif <- 1 + cov_rif_fdepot * CONMED_RIF
+    ka_rif <- 1 + cov_rif_ka * CONMED_RIF
 
     # 3. Individual parameters. Clearance and both volumes are allometrically
     # scaled on fat-free mass against the 42 kg reference; ka, MTT and NN are
     # not size-scaled.
-    cl <- exp(lcl + etalcl) * (FFM / 42)^e_ffm_cl * cl_rtv
-    vc <- exp(lvc) * (FFM / 42)^e_ffm_vc
-    q <- exp(lq) * (FFM / 42)^e_ffm_cl
-    vp <- exp(lvp) * (FFM / 42)^e_ffm_vc
+    cl <- exp(lcl + etalcl) * (FFM / 42)^cov_ffm_cl * cl_rtv
+    vc <- exp(lvc) * (FFM / 42)^cov_ffm_vc
+    q <- exp(lq) * (FFM / 42)^cov_ffm_cl
+    vp <- exp(lvp) * (FFM / 42)^cov_ffm_vc
     ka <- exp(lka + iov_ka * iov_scale) * ka_rif
     mtt <- exp(lmtt + iov_mtt * iov_scale)
     ntr <- exp(lntr)

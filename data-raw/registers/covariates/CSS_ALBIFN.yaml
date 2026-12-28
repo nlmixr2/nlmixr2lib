@@ -20,7 +20,7 @@ example_models:
 - Riggs_2012_albinterferon_svr_gt23.R
 - Riggs_2012_albinterferon.R
 notes: 'Reference: enters an exposure-response model as a centred linear term on the
-  logit scale, `e_css_albifn_logitsvr * (CSS_ALBIFN - 75)`. Reference value observed:
+  logit scale, `cov_css_albifn_logitsvr * (CSS_ALBIFN - 75)`. Reference value observed:
   75 ng/mL (Riggs 2012, the hypothetical reference individual of Table II footnote
   a). Riggs 2012 also computed a first-dose Cmax per patient but deliberately EXCLUDED
   it from the SVR exposure-response, because albinterferon is an indirect antiviral

@@ -56,14 +56,14 @@ The same information is available programmatically via
 | `lvc` (V1 at 80 kg) | log(3.56 L) | Table S4, Central Volume |
 | `lq` (Q) | log(0.55 L/day) | Table S4, Intercompartmental clearance |
 | `lvp` (V2) | log(2.80 L) | Table S4, Peripheral Volume |
-| `e_wt_cl` | 0.566 (fixed) | Control stream `$THETA` 5, `.566 FIX ; WT on CL` |
-| `e_wt_vc` | 0.597 (fixed) | Control stream `$THETA` 6, `.597 FIX ; WT on V1` |
+| `cov_wt_cl` | 0.566 (fixed) | Control stream `$THETA` 5, `.566 FIX ; WT on CL` |
+| `cov_wt_vc` | 0.597 (fixed) | Control stream `$THETA` 6, `.597 FIX ; WT on V1` |
 | `etalcl` | 0.109392 (34% CV) | Table S4, Clearance %CV 34 |
 | `etalvc` | 0.524077 (83% CV) | Table S4, Central Volume %CV 83 |
 | `etalq` | 0.504465 (81% CV) | Table S4, Intercompartmental clearance %CV 81 |
 | `propSd` | 0 (fixed) | Control stream `$ERROR` `Y = IPRED*(1+EPS(1))`; final `$SIGMA` not reported |
-| `CL = exp(lcl + etalcl) * (WT/80)^e_wt_cl` | n/a | Control stream `$PK`, `MU_1` / `CL` |
-| `V1 = exp(lvc + etalvc) * (WT/80)^e_wt_vc` | n/a | Control stream `$PK`, `MU_2` / `V1` |
+| `CL = exp(lcl + etalcl) * (WT/80)^cov_wt_cl` | n/a | Control stream `$PK`, `MU_1` / `CL` |
+| `V1 = exp(lvc + etalvc) * (WT/80)^cov_wt_vc` | n/a | Control stream `$PK`, `MU_2` / `V1` |
 | `d/dt(central)`, `d/dt(peripheral1)` | n/a | Control stream `$DES`, `DADT(1)`, `DADT(2)` |
 | `d/dt(auc_central) <- Cc` | n/a | Control stream `$DES` `DADT(3) = A(1)/V1`, `$ERROR` `AUC = A(3)` |
 | `Cc = central / vc` | n/a | Control stream `$ERROR`, `CC = A(1)/V1` |

@@ -5,7 +5,7 @@ role: R-143047, the terminal inactive N-acetylated metabolite of the CS-917 (man
   slowly and exhibits a long half-life, which is why it is the only cascade member
   whose apparent central volume (338 L) exceeds its apparent clearance by more than
   an order of magnitude. Drives `central_r143047`, the `lcl_r143047` / `lvc_r143047`
-  parameters, the `e_<cov>_<param>_r143047` covariate effects, and the `propSd_r143047`
+  parameters, the `cov_<cov>_<param>_r143047` covariate effects, and the `propSd_r143047`
   / `addSd_r143047` residuals.
 source_aliases:
 - alias: R143047

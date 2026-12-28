@@ -98,11 +98,11 @@ source location. The table below collects them for review.
 | `lka` | 0.30 1/h (fixed) | Table S4, "0.30(fixed)" |
 | `lcl` | 12.35 L/h | Table S4, CL/F |
 | `lvc` | 656.80 L | Table S4, Vd/F |
-| `e_tbili_cl` | -0.19 | Table S4, TBIL |
-| `e_vori_cl` | -0.64 | Table S4, Voriconazole |
-| `e_cyp3a5_het_cl` | 0.77 | Table S4, rs776746-TC |
-| `e_cyp3a5_hom_cl` | 1.18 | Table S4, rs776746-TT |
-| `e_il10_het_cl` | -0.35 | Table S4, rs1800896-TC |
+| `cov_tbili_cl` | -0.19 | Table S4, TBIL |
+| `cov_vori_cl` | -0.64 | Table S4, Voriconazole |
+| `cov_cyp3a5_het_cl` | 0.77 | Table S4, rs776746-TC |
+| `cov_cyp3a5_hom_cl` | 1.18 | Table S4, rs776746-TT |
+| `cov_il10_het_cl` | -0.35 | Table S4, rs1800896-TC |
 | `etalcl` / `etalvc` | 0.14 / 0.70 | Table S4, omega^2 CL/F and Vd/F |
 | `propSd` | 0.0148 | Table S4, Proportional (%) 1.48 |
 | IIV form `Pi = Pt * exp(eta)` | n/a | Supplement Eq S1 |

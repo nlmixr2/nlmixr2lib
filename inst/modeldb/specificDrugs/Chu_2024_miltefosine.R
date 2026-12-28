@@ -185,7 +185,7 @@ Chu_2024_miltefosine <- function() {
     # Note: Table 5 prints ka units as 'L/day', a typo for 1/day (Results p. e1379 states 5.43 day^-1 and 0.99 day^-1).
     lka <- log(5.43)
     label("First-order oral absorption rate constant ka in PKDL (1/day)") # Table 5 'Absorption rate in PKDL (ka PKDL)': 5.43 1/day (95% CI 4.54-6.26)
-    e_dis_visceral_leishmaniasis_ka <- log(0.99 / 5.43)
+    cov_dis_visceral_leishmaniasis_ka <- log(0.99 / 5.43)
     label("Log ratio of absorption rate constant ka in VL relative to PKDL (unitless)") # Table 5 'Absorption rate in VL (ka VL)': 0.99 1/day (95% CI 0.84-1.17) vs PKDL 5.43 1/day
     lcl <- log(1.53)
     label("Apparent clearance CL/F at FFM = 25 kg (L/day)") # Table 5 'Clearance (CL/F)': 1.53 L/day (95% CI 1.4-1.66), ref FFM 25 kg (footnote a)
@@ -201,15 +201,15 @@ Chu_2024_miltefosine <- function() {
     label("Reference relative oral bioavailability F after week 1 (fraction)") # Table 5 'F after a week of treatment': 100% (fixed)
     lfred_mult <- log(1 - 0.69)
     label("Log relative bioavailability multiplier during week 1 in VL (unitless)") # Table 5 'Relative decrease in F during the first week of treatment (COVF,W1), VL patients': 69% (95% CI 62-76) -> multiplier 1 - 0.69 = 0.31; PKDL fixed at 0%
-    e_conmed_amphotericinb_fdepot <- -0.086
+    cov_conmed_amphotericinb_fdepot <- -0.086
     label("Fractional change in week-1 relative bioavailability with LAmB coadministration (fraction)") # Table 5 'Coadministration of LAmB (COVF,LAmB)': 8.6% decrease (95% CI 2-15) -> (1 - 0.086) in week 1 per Supplement S4 Eq. 3
-    e_dose_mf_cum_mgkg_fdepot <- -0.13
+    cov_dose_mf_cum_mgkg_fdepot <- -0.13
     label("Power exponent of cumulative miltefosine dose on relative bioavailability (unitless)") # Table 5 'Exponent of power relationship between cumulative MF dose and F (COVF,CD)': -0.13 (95% CI -0.16 to -0.11); Supplement S4 Eq. 4
 
     # Allometric exponents on fat-free mass (Table 5 footnote a; Supplement S2)
-    e_ffm_cl <- fixed(0.75)
+    cov_ffm_cl <- fixed(0.75)
     label("Allometric fat-free mass exponent on CL/F (unitless)") # Table 5 footnote a: power exponent 0.75 for clearance, ref FFM 25 kg
-    e_ffm_vc_vp <- fixed(1)
+    cov_ffm_vc_vp <- fixed(1)
     label("Allometric fat-free mass exponent shared by V2/F and V3/F (unitless)") # Table 5 footnote a: power exponent 1 for volume of distribution, ref FFM 25 kg
 
     # Inter-individual variability (Table 5; exponential variance model: omega^2 = log(1 + CV^2))
@@ -226,20 +226,20 @@ Chu_2024_miltefosine <- function() {
 
   model({
     # 1. Individual PK parameters (allometric scaling on FFM, ref 25 kg; Q/F unscaled)
-    ka <- exp(lka + e_dis_visceral_leishmaniasis_ka * DIS_VISCERAL_LEISHMANIASIS)
-    cl <- exp(lcl + etalcl) * (FFM / 25)^e_ffm_cl
+    ka <- exp(lka + cov_dis_visceral_leishmaniasis_ka * DIS_VISCERAL_LEISHMANIASIS)
+    cl <- exp(lcl + etalcl) * (FFM / 25)^cov_ffm_cl
     # Table 5 footnote b: V2/F shares etalcl with 0.45 variance scaling (13.3% CV vs printed 13% CV)
-    vc <- exp(lvc + sqrt(0.45) * etalcl) * (FFM / 25)^e_ffm_vc_vp
+    vc <- exp(lvc + sqrt(0.45) * etalcl) * (FFM / 25)^cov_ffm_vc_vp
     q <- exp(lq)
-    vp <- exp(lvp) * (FFM / 25)^e_ffm_vc_vp
+    vp <- exp(lvp) * (FFM / 25)^cov_ffm_vc_vp
 
     # 2. Relative oral bioavailability modifiers -- Supplement S4 Eqs. 3-4
     # On a 0-based time axis (Day 1 starts at t = 0), treatment days 1-7 correspond to t < 7
     week1 <- (t < 7)
     vl_w1 <- week1 * DIS_VISCERAL_LEISHMANIASIS
     covf_w1 <- exp(lfred_mult + etalfred_mult) * vl_w1 + 1 * (1 - vl_w1)
-    covf_lamb <- (1 + e_conmed_amphotericinb_fdepot * CONMED_AMPHOTERICINB) * week1 + 1 * (1 - week1)
-    covf_cd <- ifelse(DOSE_MF_CUM_MGKG > 0, DOSE_MF_CUM_MGKG^e_dose_mf_cum_mgkg_fdepot, 1)
+    covf_lamb <- (1 + cov_conmed_amphotericinb_fdepot * CONMED_AMPHOTERICINB) * week1 + 1 * (1 - week1)
+    covf_cd <- ifelse(DOSE_MF_CUM_MGKG > 0, DOSE_MF_CUM_MGKG^cov_dose_mf_cum_mgkg_fdepot, 1)
 
     # 3. Micro-constants and 2-compartment oral ODE system
     kel <- cl / vc

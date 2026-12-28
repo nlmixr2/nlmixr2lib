@@ -127,16 +127,16 @@ Ngwalero_2021_bedaquiline <- function() {
     lvc_m2 <- log(2203.71); label("Apparent M2 volume VM2/(F*fm) (L)") # Svensson 2016 .mod THETA(18)
     lfdepot <- fixed(log(1)); label("Relative bioavailability (fraction)") # apparent parameters; F carries IIV and BOV only
 
-    e_wt_cl <- 0.180912; label("Allometric weight exponent on CL, Q1, Q2 and CLM2 (unitless)") # Svensson 2016 .mod THETA(19)
-    e_wt_vc <- fixed(1); label("Allometric weight exponent on V, VP1, VP2 and VM2 (unitless)") # Svensson 2016 .mod THETA(20) FIX
-    e_alb_vc <- fixed(1); label("Unbound-fraction (inverse albumin) power on the observation volumes (unitless)") # Svensson 2016 .mod THETA(21) FIX
-    e_alb_cl <- 1.64021; label("Albumin power on CL and inverse power on the fraction metabolised (unitless)") # Svensson 2016 .mod THETA(22)
-    e_race_black_cl <- 0.838743; label("Fractional change in CL and CLM2 for Black race (fraction)") # Svensson 2016 .mod THETA(23)
-    e_age_cl <- 0.00880756; label("Linear age effect on CL and CLM2 per year below 32 years (1/year)") # Svensson 2016 .mod THETA(24)
+    cov_wt_cl <- 0.180912; label("Allometric weight exponent on CL, Q1, Q2 and CLM2 (unitless)") # Svensson 2016 .mod THETA(19)
+    cov_wt_vc <- fixed(1); label("Allometric weight exponent on V, VP1, VP2 and VM2 (unitless)") # Svensson 2016 .mod THETA(20) FIX
+    cov_alb_vc <- fixed(1); label("Unbound-fraction (inverse albumin) power on the observation volumes (unitless)") # Svensson 2016 .mod THETA(21) FIX
+    cov_alb_cl <- 1.64021; label("Albumin power on CL and inverse power on the fraction metabolised (unitless)") # Svensson 2016 .mod THETA(22)
+    cov_race_black_cl <- 0.838743; label("Fractional change in CL and CLM2 for Black race (fraction)") # Svensson 2016 .mod THETA(23)
+    cov_age_cl <- 0.00880756; label("Linear age effect on CL and CLM2 per year below 32 years (1/year)") # Svensson 2016 .mod THETA(24)
 
     # Lopinavir/ritonavir: CL to 25% and CLM2 to 59% of original values.
-    e_lopinavir_cl <- fixed(-0.75); label("Fractional change in bedaquiline CL with lopinavir/ritonavir (fraction)") # Brill 2017 abstract, CL 'to 25%'; fixed per Ngwalero 2021 Methods
-    e_lopinavir_cl_m2 <- fixed(-0.41); label("Fractional change in M2 clearance with lopinavir/ritonavir (fraction)") # Brill 2017 abstract, M2 clearance 'to 59%'; fixed per Ngwalero 2021 Methods
+    cov_lopinavir_cl <- fixed(-0.75); label("Fractional change in bedaquiline CL with lopinavir/ritonavir (fraction)") # Brill 2017 abstract, CL 'to 25%'; fixed per Ngwalero 2021 Methods
+    cov_lopinavir_cl_m2 <- fixed(-0.41); label("Fractional change in M2 clearance with lopinavir/ritonavir (fraction)") # Brill 2017 abstract, M2 clearance 'to 59%'; fixed per Ngwalero 2021 Methods
 
     etalcl + etalcl_m2 ~ c(0.152776, 0.13486, 0.212124) # Svensson 2016 .mod OMEGA BLOCK(2) 'BSV CL', 'BSV CLM2'
     etalvc ~ 0.171909 # Svensson 2016 .mod OMEGA 'BSV V'
@@ -157,7 +157,7 @@ Ngwalero_2021_bedaquiline <- function() {
     lkp_pbmc_m2 <- log(22.2); label("Maximum intracellular-plasma accumulation ratio of M2, month 2 onward (unitless)") # Table 3 = 22.2 (15.6-32.3)
     f_kp_pbmc_t0 <- 0.123; label("Accumulation ratio at the start of treatment as a fraction of the maximum (fraction)") # Table 3 'Factor of maximum ... at start of treatment' = 0.123 (0.003-0.439)
     t_kp_pbmc_max <- fixed(1500); label("Time on treatment at which the accumulation ratio reaches its maximum (h)") # Results, 'about 2 months of treatment (1,500 h)'; supplement $DES T2 capped at 1500
-    e_hiv_pos_kp_pbmc <- -0.54; label("Fractional change in the accumulation ratios for HIV-positive patients (fraction)") # Table 3 'HIV effect' = 0.46 = 1 + theta; Abstract 'decreased by 54%'
+    cov_hiv_pos_kp_pbmc <- -0.54; label("Fractional change in the accumulation ratios for HIV-positive patients (fraction)") # Table 3 'HIV effect' = 0.46 = 1 + theta; Abstract 'decreased by 54%'
 
     etalkp_pbmc ~ 0.2328 # Table 3 'IIV of the accumulation ratio' 51.2% CV, log(1 + 0.512^2); shared by bedaquiline and M2
 
@@ -168,15 +168,15 @@ Ngwalero_2021_bedaquiline <- function() {
   model({
     # Covariate terms (Svensson 2016 .mod $PK / $DES / $ERROR)
     alb_rel <- ALB / 40.4068 # albumin relative to the typical steady state, 4.04068 g/dL = 40.4068 g/L
-    blackcl <- 1 + e_race_black_cl * RACE_BLACK
-    agecl <- 1 + e_age_cl * (32 - AGE)
-    allcl <- (WT / 70)^e_wt_cl
-    allv <- (WT / 70)^e_wt_vc
-    albcl <- alb_rel^e_alb_cl
-    albfm <- alb_rel^(-e_alb_cl)
-    fu_alb <- (1 / alb_rel)^e_alb_vc
-    lpvcl <- 1 + e_lopinavir_cl * CONMED_LOPINAVIR
-    lpvcl_m2 <- 1 + e_lopinavir_cl_m2 * CONMED_LOPINAVIR
+    blackcl <- 1 + cov_race_black_cl * RACE_BLACK
+    agecl <- 1 + cov_age_cl * (32 - AGE)
+    allcl <- (WT / 70)^cov_wt_cl
+    allv <- (WT / 70)^cov_wt_vc
+    albcl <- alb_rel^cov_alb_cl
+    albfm <- alb_rel^(-cov_alb_cl)
+    fu_alb <- (1 / alb_rel)^cov_alb_vc
+    lpvcl <- 1 + cov_lopinavir_cl * CONMED_LOPINAVIR
+    lpvcl_m2 <- 1 + cov_lopinavir_cl_m2 * CONMED_LOPINAVIR
 
     # Between-occasion variability (Svensson 2016: OCC == 2 uses the second eta)
     oc2 <- (OCC == 2)
@@ -200,7 +200,7 @@ Ngwalero_2021_bedaquiline <- function() {
     vc_m2 <- exp(lvc_m2 + etalvc_m2) / albfm * allv
 
     # Intracellular layer (Ngwalero 2021 Methods equation and supplement code)
-    hivacr <- 1 + e_hiv_pos_kp_pbmc * HIV_POS
+    hivacr <- 1 + cov_hiv_pos_kp_pbmc * HIV_POS
     kp_pbmc <- exp(lkp_pbmc + etalkp_pbmc) * hivacr
     kp_pbmc_m2 <- exp(lkp_pbmc_m2 + etalkp_pbmc) * hivacr
     ttrt <- t

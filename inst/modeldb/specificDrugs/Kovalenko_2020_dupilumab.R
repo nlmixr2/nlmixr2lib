@@ -73,7 +73,7 @@ Kovalenko_2020_dupilumab <- function() {
     lvmax <- log(1.07); label("Maximum target-mediated rate of elimination Vmax (mg/L/day)")
     km <- fixed(0.01); label("Michaelis-Menten constant (mg/L)")
     lfdepot <- log(0.643); label("Bioavailability (fraction)")
-    e_wt_vc <- 0.711; label("Exponent of weight on central volume (unitless)")
+    cov_wt_vc <- 0.711; label("Exponent of weight on central volume (unitless)")
 
     # Kovalenko 2020 explicitly defines omega as the SD (standard deviation) of
     # between-subject variability ("omega (omega, standard deviation [SD] of
@@ -97,7 +97,7 @@ Kovalenko_2020_dupilumab <- function() {
     # Analysis of Dupilumab, a Fully Human Monoclonal Antibody Against
     # IL-4Ralpha, in Atopic Dermatitis Patients and Normal Volunteers. CPT
     # Pharmacometrics Syst Pharmacol. 2016;5(11):617-624. doi:10.1002/psp4.12136
-    vc <- exp(lvc + etalvc)*(WT/75)^e_wt_vc
+    vc <- exp(lvc + etalvc)*(WT/75)^cov_wt_vc
     kel <- exp(lkel + etalkel)
     k12 <- exp(lk12)
     ka <- exp(lka + etalka)

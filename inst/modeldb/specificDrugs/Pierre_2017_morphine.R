@@ -142,11 +142,11 @@ Pierre_2017_morphine <- function() {
     # 0.75 (CL/Q) and 1 (V) values per Methods 'Covariate analysis',
     # Eqs. 1-2. Applied to all morphine and M3G CL/Q and V parameters.
     # ============================================================
-    e_wt_cl_q  <- fixed(0.75)
+    cov_wt_cl_q  <- fixed(0.75)
     label("Allometric exponent on all CL/Q parameters (unitless)")
     # Paper Methods 'Covariate analysis': power exponent 0.75 fixed for
     # all CL and Q parameters (CL_M_NR, CL_M_R, Q_P1, Q_P2, CL_M3G).
-    e_wt_vc_vp <- fixed(1)
+    cov_wt_vc_vp <- fixed(1)
     label("Allometric exponent on all V parameters (unitless)")
     # Paper Methods 'Covariate analysis': power exponent 1 fixed for all
     # V parameters (V_M, V_P1, V_P2, V_M3G).
@@ -204,10 +204,10 @@ Pierre_2017_morphine <- function() {
 
     # ============================================================
     # NASF covariate effect on M3G clearance -- paper Eq. 5.
-    # For NASF >= 4: CL_M3G_i = CL_M3G_pop * (1 + e_nasf_cl_m3g * ln(NASF / 4))
+    # For NASF >= 4: CL_M3G_i = CL_M3G_pop * (1 + cov_nasf_cl_m3g * ln(NASF / 4))
     # For NASF <  4: CL_M3G_i = CL_M3G_pop (no covariate contribution).
     # ============================================================
-    e_nasf_cl_m3g <- -0.628
+    cov_nasf_cl_m3g <- -0.628
     label("NASF linear effect on log(NASF/4) for CL_M3G (unitless)")
     # Table 2: NASF on CL_M3G = -0.628 (RSE 26%); applied for NASF >= 4
     # per Eq. 5. Inverse association: higher NASF reduces CL_M3G.
@@ -268,8 +268,8 @@ Pierre_2017_morphine <- function() {
     # Allometric scaling factors -- applied multiplicatively to all
     # CL/Q and V parameters per paper Methods Eqs. 1-2.
     # ------------------------------------------------------------
-    allo_cl_factor <- (WT / wt_ref)^e_wt_cl_q
-    allo_v_factor  <- (WT / wt_ref)^e_wt_vc_vp
+    allo_cl_factor <- (WT / wt_ref)^cov_wt_cl_q
+    allo_v_factor  <- (WT / wt_ref)^cov_wt_vc_vp
 
     # ------------------------------------------------------------
     # NASF effect on M3G clearance. Eq. 5 defines a linear effect on
@@ -283,7 +283,7 @@ Pierre_2017_morphine <- function() {
     # behavior explicit.
     # ------------------------------------------------------------
     nasf_safe   <- ifelse(NASF >= nasf_ref, NASF, nasf_ref)
-    nasf_factor <- 1 + e_nasf_cl_m3g * log(nasf_safe / nasf_ref) *
+    nasf_factor <- 1 + cov_nasf_cl_m3g * log(nasf_safe / nasf_ref) *
                        (NASF >= nasf_ref)
 
     # ------------------------------------------------------------

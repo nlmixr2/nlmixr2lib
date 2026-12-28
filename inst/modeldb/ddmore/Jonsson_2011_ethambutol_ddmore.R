@@ -41,7 +41,7 @@ Jonsson_2011_ethambutol_ddmore <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (HIV-negative)",
-      notes = "12% HIV-positive in the Jonsson 2011 cohort per the RDF abstract. Multiplicative shift on bioavailability `f(transit1) <- 1 + e_hiv_pos_f * HIV_POS`; the source THETA(9) = -0.155 corresponds to a 15.5% reduction in ethambutol bioavailability for HIV-positive subjects.",
+      notes = "12% HIV-positive in the Jonsson 2011 cohort per the RDF abstract. Multiplicative shift on bioavailability `f(transit1) <- 1 + cov_hiv_pos_f * HIV_POS`; the source THETA(9) = -0.155 corresponds to a 15.5% reduction in ethambutol bioavailability for HIV-positive subjects.",
       source_name = "HIV"
     ),
     OCC = list(
@@ -79,8 +79,8 @@ Jonsson_2011_ethambutol_ddmore <- function() {
     lq     <- log(34.3)  ; label("Apparent inter-compartmental clearance Q/F at WT = 50 kg (L/h)") # THETA(7) FINAL = 3.43E+01
     lmtt   <- log(0.789) ; label("Mean transit time through the absorption transit compartment, MTT (h)") # THETA(8) FINAL = 7.89E-01
 
-    # HIV covariate effect on bioavailability. f(transit1) = 1 + e_hiv_pos_f * HIV_POS.
-    e_hiv_pos_f <- -0.154 ; label("HIV-positive multiplicative effect on bioavailability (unitless)") # THETA(9) FINAL = -1.54E-01
+    # HIV covariate effect on bioavailability. f(transit1) = 1 + cov_hiv_pos_f * HIV_POS.
+    cov_hiv_pos_f <- -0.154 ; label("HIV-positive multiplicative effect on bioavailability (unitless)") # THETA(9) FINAL = -1.54E-01
 
     # Inter-individual variability (IIV). NONMEM `$OMEGA` diagonals (with V2, V3, Q
     # all `0 FIX` in the .mod, so no IIV is estimated on those parameters).
@@ -143,7 +143,7 @@ Jonsson_2011_ethambutol_ddmore <- function() {
     # Bioavailability on the dosing (transit1) compartment. The .mod sets
     # F1 = 1 * FCOV with FCOV = 1 + THETA(9) on HIV-positive subjects (THETA(9) = -0.154
     # -> 15.4% lower bioavailability on HIV-positive); HIV-negative reference keeps F1 = 1.
-    f(transit1) <- 1 + e_hiv_pos_f * HIV_POS
+    f(transit1) <- 1 + cov_hiv_pos_f * HIV_POS
 
     # Concentration in plasma. Dose units mg, Vc units L -> Cc units mg/L (= ug/mL).
     Cc <- central / vc

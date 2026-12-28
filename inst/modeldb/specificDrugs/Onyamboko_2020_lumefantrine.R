@@ -139,9 +139,9 @@ Onyamboko_2020_lumefantrine <- function() {
 
     # Supplement PK methods: body weight 'as an allometric function to all
     # clearance (power of 0.75) and volume (power of 1) parameters'.
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric WT exponent on all clearances (unitless)") # supplement PK methods: power of 0.75 on clearances
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric WT exponent on all volumes (unitless)") # supplement PK methods: power of 1 on volumes
 
     # BSV in Table 7 is reported as CV% = 100 * sqrt(exp(omega^2) - 1)
@@ -175,8 +175,8 @@ Onyamboko_2020_lumefantrine <- function() {
     mw_desbutlum <- 472.83
 
     # Allometric weight factors, reference 57 kg.
-    wt_cl <- (WT / 57)^e_wt_cl
-    wt_v <- (WT / 57)^e_wt_vc
+    wt_cl <- (WT / 57)^cov_wt_cl
+    wt_v <- (WT / 57)^cov_wt_vc
 
     cl <- exp(lcl) * wt_cl
     vc <- exp(lvc + etalvc) * wt_v

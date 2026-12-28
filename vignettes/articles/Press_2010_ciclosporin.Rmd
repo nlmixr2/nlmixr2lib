@@ -71,8 +71,8 @@ collects them in one place for review.
 | `lfdepot` (F, FIXED) | log(0.5) -> 0.5 | Methods 'Structural model': "fixed at 50%, as previously described" |
 | `allo_cl` (WT exponent on CL, FIXED) | 0.75 | Results: "typically with a value of 0.75 for clearance" |
 | `allo_vc` (WT exponent on Vc, FIXED) | 1.0 | Results: "and 1 for volume of distribution" |
-| `e_pred_dose_high_ka` (ka effect when PRED_DOSE >= 20 mg/day) | -0.55 | Table 4 footnote b; delta-OFV = +233 on deletion |
-| `e_pred_dose_high_f`  (F effect when PRED_DOSE >= 20 mg/day)  | -0.22 | Table 4 footnote b; delta-OFV = +51 on deletion |
+| `cov_pred_dose_high_ka` (ka effect when PRED_DOSE >= 20 mg/day) | -0.55 | Table 4 footnote b; delta-OFV = +233 on deletion |
+| `cov_pred_dose_high_f`  (F effect when PRED_DOSE >= 20 mg/day)  | -0.22 | Table 4 footnote b; delta-OFV = +51 on deletion |
 | `etalka` IIV variance | 0.09 (CV 30%) | Table 4 'IIV absorption rate' |
 | `etalcl` IIV variance | 0.03 (CV 17%) | Table 4 'IIV clearance' |
 | `etalvc` IIV variance | 0.12 (CV 35%) | Table 4 'IIV central volume of distribution' |

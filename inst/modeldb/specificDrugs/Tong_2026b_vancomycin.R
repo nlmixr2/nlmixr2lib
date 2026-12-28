@@ -116,10 +116,10 @@ Tong_2026b_vancomycin <- function() {
     lvp <- log(46.306); label("Peripheral volume of distribution at FFM 70 kg (L)") # Table 2 'V2' 46.306 L; supplement $THETA(4) 46.306
 
     # Covariate effects
-    e_ffm_cl <- fixed(0.75); label("Allometric exponent of FFM on CL and Q (unitless)") # Results: standard 0.75 kept for CL and Q; supplement code '(FFM/70) ** 0.75'
-    e_ffm_vc <- fixed(0.6); label("Allometric exponent of FFM on V1 and V2 (unitless)") # Results: 'resulted in a value of 0.6'; supplement code '(FFM/70) ** 0.6' (hardcoded, no THETA)
-    e_crcl_cl <- 0.841; label("Power exponent of CKD-EPI eGFR on body clearance (unitless)") # Table 2 'CKDEPICL' 0.841; supplement $THETA(5) 0.841
-    e_age_cl <- -0.4; label("Power exponent of age on body clearance (unitless)") # Table 2 'AGECL' -0.4; supplement $THETA(8) -0.4
+    cov_ffm_cl <- fixed(0.75); label("Allometric exponent of FFM on CL and Q (unitless)") # Results: standard 0.75 kept for CL and Q; supplement code '(FFM/70) ** 0.75'
+    cov_ffm_vc <- fixed(0.6); label("Allometric exponent of FFM on V1 and V2 (unitless)") # Results: 'resulted in a value of 0.6'; supplement code '(FFM/70) ** 0.6' (hardcoded, no THETA)
+    cov_crcl_cl <- 0.841; label("Power exponent of CKD-EPI eGFR on body clearance (unitless)") # Table 2 'CKDEPICL' 0.841; supplement $THETA(5) 0.841
+    cov_age_cl <- -0.4; label("Power exponent of age on body clearance (unitless)") # Table 2 'AGECL' -0.4; supplement $THETA(8) -0.4
 
     # IIV (variances from the supplement $OMEGA; Table 2 prints their square roots)
     etalcl + etalvc + etalcl_hemodialysis ~ c(
@@ -132,17 +132,17 @@ Tong_2026b_vancomycin <- function() {
     # Residual error (SDs from the supplement $SIGMA variances)
     propSd <- 0.10536; label("Proportional residual SD, patients off CRRT (fraction)") # sqrt(supplement $SIGMA 0.0111 PROP); Table 2 'PROP' 0.138 = sqrt(0.0111*1.702), see vignette
     addSd <- 1.6248; label("Additive residual SD, patients off CRRT (mg/L)") # sqrt(supplement $SIGMA 2.64 ADD); Table 2 'ADD' 2.119 = sqrt(2.64*1.702), see vignette
-    e_rrt_crrt_active_sd <- 0.702; label("Fractional increase in both residual SDs while on CRRT (unitless)") # Table 2 'ERRFAC' 0.702; supplement $THETA(7) 0.702
+    cov_rrt_crrt_active_sd <- 0.702; label("Fractional increase in both residual SDs while on CRRT (unitless)") # Table 2 'ERRFAC' 0.702; supplement $THETA(7) 0.702
   })
   model({
     # Body (renal) clearance plus the additive CRRT arm, assigned to cl in a
     # single statement (supplement $PK: CL = TVCL_base + TVCL_HD).
     cl_hemodialysis <- exp(lcl_hemodialysis + etalcl_hemodialysis)
-    cl <- exp(lcl + etalcl) * (FFM / 70)^e_ffm_cl * (CRCL / 100)^e_crcl_cl * (AGE / 55)^e_age_cl +
+    cl <- exp(lcl + etalcl) * (FFM / 70)^cov_ffm_cl * (CRCL / 100)^cov_crcl_cl * (AGE / 55)^cov_age_cl +
       RRT_CRRT_ACTIVE * cl_hemodialysis
-    vc <- exp(lvc + etalvc) * (FFM / 70)^e_ffm_vc
-    q <- exp(lq) * (FFM / 70)^e_ffm_cl
-    vp <- exp(lvp + etalvp) * (FFM / 70)^e_ffm_vc
+    vc <- exp(lvc + etalvc) * (FFM / 70)^cov_ffm_vc
+    q <- exp(lq) * (FFM / 70)^cov_ffm_cl
+    vp <- exp(lvp + etalvp) * (FFM / 70)^cov_ffm_vc
 
     kel <- cl / vc
     k12 <- q / vc
@@ -155,7 +155,7 @@ Tong_2026b_vancomycin <- function() {
 
     # Supplement $ERROR: ERRFAC = 1 + THETA(7)*CRRT;
     # Y = CONC*(1 + ERRFAC*EPS(1)) + ERRFAC*EPS(2)
-    errfac <- 1 + e_rrt_crrt_active_sd * RRT_CRRT_ACTIVE
+    errfac <- 1 + cov_rrt_crrt_active_sd * RRT_CRRT_ACTIVE
     propSd_eff <- propSd * errfac
     addSd_eff <- addSd * errfac
     Cc ~ add(addSd_eff) + prop(propSd_eff)

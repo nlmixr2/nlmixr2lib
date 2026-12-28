@@ -74,17 +74,17 @@ values.
 | `lcl` | `log(2.55)` | Table 2, row 'Apparent clearance, CL/F (L/h)' = 2.55 (5.9% RSE); S1 Code `$THETA` 1 |
 | `lvc` | `log(69.9)` | Table 2, row 'Apparent volume of distribution, V/F (L)' = 69.9 (2.8% RSE); S1 Code `$THETA` 2 |
 | `lfdepot` | `fixed(log(1))` | Table 2, row 'Relative oral bioavailability, F' = '1 fixed'; S1 Code `$THETA` 4 `(1) FIX` |
-| `e_wt_cl` | `fixed(0.75)` | Methods, '(iii) Covariate model'; S1 Code `$PK` `((WT/70)**0.75)` |
-| `e_wt_vc` | `fixed(1)` | Methods, '(iii) Covariate model'; S1 Code `$PK` `((WT/70)**1.00)` |
-| `e_dose_fdepot` | `-0.123` | Table 2, row 'theta Dose_F' = -0.123 (13.5% RSE); S1 Code `$THETA` 5 |
-| `e_dose_cl` | `-0.150` | Table 2, row 'theta Dose_CL' = -0.150 (12.8% RSE); S1 Code `$THETA` 6 |
+| `cov_wt_cl` | `fixed(0.75)` | Methods, '(iii) Covariate model'; S1 Code `$PK` `((WT/70)**0.75)` |
+| `cov_wt_vc` | `fixed(1)` | Methods, '(iii) Covariate model'; S1 Code `$PK` `((WT/70)**1.00)` |
+| `cov_dose_fdepot` | `-0.123` | Table 2, row 'theta Dose_F' = -0.123 (13.5% RSE); S1 Code `$THETA` 5 |
+| `cov_dose_cl` | `-0.150` | Table 2, row 'theta Dose_CL' = -0.150 (12.8% RSE); S1 Code `$THETA` 6 |
 | `etalcl` | `0.0905` | S1 Code `$OMEGA` 1; Table 2 reports the same as 30.8% CV (12.8% RSE) |
 | `etalka` | `0.274` | S1 Code `$OMEGA` 3; Table 2 reports the same as 56.1% CV (10.9% RSE) |
 | `etalfdepot` | `0.0284` | S1 Code `$OMEGA` 4; Table 2 reports the same as 17.0% CV (13.6% RSE) |
 | *(no `etalvc`)* | omitted | S1 Code `$OMEGA` 2 is `0 FIX`; Results: IIV on V/F 'was estimated to be close to zero and was therefore fixed to zero' |
 | `expSd` | `0.19` | Table 2, row 'Variance of residual error, sigma' = 0.0361 (13.4% RSE); S1 Code `$SIGMA`. `sqrt(0.0361) = 0.19` |
-| Dose effect on F: `F_i = F * exp(e_dose_fdepot * (Dose_i - 1.7))` | n/a | Table 2 footnote c; Results, 'Exponential functions centered on the median dose (Dose_median = 1.7 mg/kg)'; S1 Code `$PK` `COV` |
-| Dose effect on CL: `CL_i/F_i = CL/F * exp(e_dose_cl * (Dose_i - 1.7))` | n/a | Table 2 footnote c; S1 Code `$PK` `COV2` |
+| Dose effect on F: `F_i = F * exp(cov_dose_fdepot * (Dose_i - 1.7))` | n/a | Table 2 footnote c; Results, 'Exponential functions centered on the median dose (Dose_median = 1.7 mg/kg)'; S1 Code `$PK` `COV` |
+| Dose effect on CL: `CL_i/F_i = CL/F * exp(cov_dose_cl * (Dose_i - 1.7))` | n/a | Table 2 footnote c; S1 Code `$PK` `COV2` |
 | ODE structure (depot -> central, first-order in and out) | n/a | Results, 'best described by a one-compartment disposition model with first-order absorption'; S1 Code `$SUBROUTINE ADVAN5 TRANS1`, `$MODEL` COMP=(1)/COMP=(2), `K12 = KA`, `K20 = CL/V2` |
 | `Cc <- central / vc` | n/a | S1 Code `$ERROR`, `CP = A(2)/S2` with `S2 = V2` |
 | `Cc ~ lnorm(expSd)` | n/a | Methods '(ii)', 'additive error on log-transformed concentrations, equivalent to an exponential error on the arithmetic scale'; S1 Code `$ERROR`, `IPRED = LOG(CP)`, `Y = IPRED + EPS(1)` |

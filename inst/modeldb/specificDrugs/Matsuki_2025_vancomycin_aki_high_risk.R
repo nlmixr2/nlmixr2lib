@@ -100,7 +100,7 @@ Matsuki_2025_vancomycin_aki_high_risk <- function() {
     # [0.0035, 0.0045]. The printed value is kept; the vignette shows both.
     # ==================================================================
     logit_ref <- -3.248; label("Logit of the nephrotoxicity probability at zero vancomycin AUCss, high-risk group (unitless)") # Matsuki 2025 Results: High-risk intercept -3.248 (SE 1.028)
-    e_auc_logit <- 0.004; label("Log-odds of nephrotoxicity per mg*h/L of steady-state vancomycin AUC, high-risk group (unitless)") # Matsuki 2025 Results: High-risk partial regression coefficient 0.004 (SE 0.002); Table 5 implies about 0.00412 unrounded
+    cov_auc_logit <- 0.004; label("Log-odds of nephrotoxicity per mg*h/L of steady-state vancomycin AUC, high-risk group (unitless)") # Matsuki 2025 Results: High-risk partial regression coefficient 0.004 (SE 0.002); Table 5 implies about 0.00412 unrounded
 
     # No between-subject variability and no residual error: the source is a
     # logistic regression with a Bernoulli likelihood. The fixed additive
@@ -110,7 +110,7 @@ Matsuki_2025_vancomycin_aki_high_risk <- function() {
   })
 
   model({
-    logit_aki <- logit_ref + e_auc_logit * AUC_VANCOMYCIN_SS
+    logit_aki <- logit_ref + cov_auc_logit * AUC_VANCOMYCIN_SS
 
     prob_aki <- expit(logit_aki)
 

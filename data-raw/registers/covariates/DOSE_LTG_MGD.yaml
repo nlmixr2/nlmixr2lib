@@ -18,8 +18,8 @@ example_models:
 - Majid_2016_lamotrigine.R
 - Karanam_2025_lamotrigine.R
 notes: 'Reference: enters as an exponential-linear term on apparent clearance, `cl
-  = CL/F * exp(e_dose_ltg_cl * DOSE_LTG_MGD)`, applied untransformed rather than centred.
-  Effect coefficient observed: `e_dose_ltg_cl` = 0.0056 per mg/day in `Damnjanovic_2023_lamotrigine.R`,
+  = CL/F * exp(cov_dose_ltg_cl * DOSE_LTG_MGD)`, applied untransformed rather than centred.
+  Effect coefficient observed: `cov_dose_ltg_cl` = 0.0056 per mg/day in `Damnjanovic_2023_lamotrigine.R`,
   i.e. a 0.56% rise in CL/F per mg/day. Must be non-negative; a value of 0 makes the
   term unity. Named-drug member of the auto-approved `DOSE_<DRUG>_<UNITS>` family
   (siblings: [[DOSE_VPA_MGD]] for valproate, [[DOSE_TPM_MGD]] for topiramate, [[DOSE_VGB_MGD]]

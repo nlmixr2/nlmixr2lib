@@ -93,9 +93,9 @@ Cui_2024_envafolimab <- function() {
     cl_t50 <- 34.0 * 24; label("Time for the change in CL/F to reach half of Emax, T50 (h)") # Table 1: T50 = 34.0 day (RSE 36.5%)
 
     # Covariate effects on CL/F (Eqs. 5-7)
-    e_crcl_cl <- 0.475; label("Power exponent of CRCL/95.14 on CL/F (unitless)") # Table 1: CL-CRCL = 0.475 (RSE 19.3%)
-    e_region_usa_cl <- 0.891; label("Multiplier on CL/F for US vs Chinese patients (unitless)") # Table 1: CL-AMERICAN = 0.891 (RSE 6.5%)
-    e_region_japan_cl <- 0.740; label("Multiplier on CL/F for Japanese vs Chinese patients (unitless)") # Table 1: CL-JAPANESE = 0.740 (RSE 8.0%)
+    cov_crcl_cl <- 0.475; label("Power exponent of CRCL/95.14 on CL/F (unitless)") # Table 1: CL-CRCL = 0.475 (RSE 19.3%)
+    cov_region_usa_cl <- 0.891; label("Multiplier on CL/F for US vs Chinese patients (unitless)") # Table 1: CL-AMERICAN = 0.891 (RSE 6.5%)
+    cov_region_japan_cl <- 0.740; label("Multiplier on CL/F for Japanese vs Chinese patients (unitless)") # Table 1: CL-JAPANESE = 0.740 (RSE 8.0%)
 
     # Inter-individual variability (exponential, Eq. 3). Table 1 prints IIV as
     # percent; the paper does not state its CV formula, so the exact log-normal
@@ -111,8 +111,8 @@ Cui_2024_envafolimab <- function() {
   })
   model({
     # Covariate terms on CL/F (Eqs. 5-7); China is the reference country
-    crcl_cl <- (CRCL / 95.14)^e_crcl_cl
-    region_cl <- e_region_usa_cl^REGION_USA * e_region_japan_cl^REGION_JAPAN
+    crcl_cl <- (CRCL / 95.14)^cov_crcl_cl
+    region_cl <- cov_region_usa_cl^REGION_USA * cov_region_japan_cl^REGION_JAPAN
 
     # Emax function of time since the first dose (Eq. 2)
     time_cl <- exp(cl_time_max * t / (cl_t50 + t))

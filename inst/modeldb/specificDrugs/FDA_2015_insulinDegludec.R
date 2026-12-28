@@ -60,7 +60,7 @@ FDA_2015_insulinDegludec <- function() {
       type = "binary",
       reference_category = "0 (White when RACE_OTHER is also 0)",
       notes = paste(
-        "Exponential effect exp(e_race_asian_cl * RACE_ASIAN) on CL/F",
+        "Exponential effect exp(cov_race_asian_cl * RACE_ASIAN) on CL/F",
         "(exp(0.424) = 1.53, 53% higher CL/F than White; Section 2.3.1 p. 9).",
         "All 22 Asian Non-Indian subjects were enrolled in Japan in Trial 3561",
         "(Table 4 p. 17). Paired with RACE_OTHER so both = 0 selects White."
@@ -73,7 +73,7 @@ FDA_2015_insulinDegludec <- function() {
       type = "binary",
       reference_category = "0 (White when RACE_ASIAN is also 0)",
       notes = paste(
-        "Exponential effect exp(e_race_other_cl * RACE_OTHER) on CL/F. Pools",
+        "Exponential effect exp(cov_race_other_cl * RACE_OTHER) on CL/F. Pools",
         "Black or African American (N = 5), Native Hawaiian or other Pacific",
         "Islander (N = 1), Other (N = 10), and Missing (N = 2) per Appendix 4.1",
         "p. 15 and Table 4 p. 17. Paired with RACE_ASIAN so both = 0 selects White."
@@ -145,12 +145,12 @@ FDA_2015_insulinDegludec <- function() {
     lvc <- log(10.6); label("Apparent volume of distribution for a 75 kg subject (L)") # Table 5 (p. 19): V/F = 10.6 L (13.4% RSE, 95% CI [7.79; 13.4])
 
     # Allometric body-weight exponents (Table 5, p. 19)
-    e_wt_cl <- 0.982; label("Allometric exponent of body weight on apparent clearance (unitless)") # Table 5 (p. 19): theta_wt,CL = 0.982 (7.38% RSE, 95% CI [0.840; 1.12])
-    e_wt_vc <- 1.13; label("Allometric exponent of body weight on apparent volume (unitless)") # Table 5 (p. 19): theta_wt,V = 1.13 (19.3% RSE, 95% CI [0.705; 1.56])
+    cov_wt_cl <- 0.982; label("Allometric exponent of body weight on apparent clearance (unitless)") # Table 5 (p. 19): theta_wt,CL = 0.982 (7.38% RSE, 95% CI [0.840; 1.12])
+    cov_wt_vc <- 1.13; label("Allometric exponent of body weight on apparent volume (unitless)") # Table 5 (p. 19): theta_wt,V = 1.13 (19.3% RSE, 95% CI [0.705; 1.56])
 
     # Exponential race effects on CL/F relative to White (Table 5, p. 19; Section 2.3.1 p. 9)
-    e_race_asian_cl <- 0.424; label("Exponential race coefficient for Asian Non-Indian on apparent clearance (unitless)") # Table 5 (p. 19): theta_Asian Non-Indian = 0.424 (18.5% RSE, 95% CI [0.270; 0.578])
-    e_race_other_cl <- -0.133; label("Exponential race coefficient for Other race on apparent clearance (unitless)") # Table 5 (p. 19): theta_Other = -0.133 (153% RSE, 95% CI [-0.532; 0.266])
+    cov_race_asian_cl <- 0.424; label("Exponential race coefficient for Asian Non-Indian on apparent clearance (unitless)") # Table 5 (p. 19): theta_Asian Non-Indian = 0.424 (18.5% RSE, 95% CI [0.270; 0.578])
+    cov_race_other_cl <- -0.133; label("Exponential race coefficient for Other race on apparent clearance (unitless)") # Table 5 (p. 19): theta_Other = -0.133 (153% RSE, 95% CI [-0.532; 0.266])
 
     # Inter-individual variability: omega^2 = log(CV^2 + 1) (Table 5, p. 19)
     etalcl ~ 0.23444 # Table 5 (p. 19): IIV - CL/F = 51.4% CV (2.45% shrinkage); log(0.514^2 + 1) = 0.23444
@@ -163,13 +163,13 @@ FDA_2015_insulinDegludec <- function() {
 
   model({
     # 1. Derived covariate terms (reference: 75 kg White subject)
-    race_cl <- exp(e_race_asian_cl * RACE_ASIAN + e_race_other_cl * RACE_OTHER)
+    race_cl <- exp(cov_race_asian_cl * RACE_ASIAN + cov_race_other_cl * RACE_OTHER)
 
     # 2. Individual PK parameters
     ka <- exp(lka)
     ktr <- exp(lktr)
-    cl <- exp(lcl + etalcl) * (WT / 75)^e_wt_cl * race_cl
-    vc <- exp(lvc + etalvc) * (WT / 75)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 75)^cov_wt_cl * race_cl
+    vc <- exp(lvc + etalvc) * (WT / 75)^cov_wt_vc
 
     # 3. Micro-constant
     kel <- cl / vc

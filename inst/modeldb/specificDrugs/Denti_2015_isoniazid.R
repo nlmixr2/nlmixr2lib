@@ -172,9 +172,9 @@ Denti_2015_isoniazid <- function() {
     # Allometric exponents: Methods cite Anderson and Holford for the
     # allometric scaling of all clearances and volumes; no exponent is
     # reported as estimated, so the theoretical values are fixed.
-    e_ffm_cl <- fixed(0.75)
+    cov_ffm_cl <- fixed(0.75)
     label("Allometric exponent of fat-free mass on CL and Q (unitless)") # Methods 'Allometric scaling ... as advocated by Anderson and Holford'
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Allometric exponent of fat-free mass on Vc and Vp (unitless)") # Methods 'Allometric scaling ... as advocated by Anderson and Holford'
 
     # Table 3 reports 'approximate %CV' of log-normal etas; following this
@@ -198,10 +198,10 @@ Denti_2015_isoniazid <- function() {
     iov_fdepot <- oc1 * etaiov_fdepot_1 + oc2 * etaiov_fdepot_2
 
     lcl_typ <- NAT2_SLOW * lcl_slow + (1 - NAT2_SLOW) * lcl_nonslow
-    cl <- exp(lcl_typ + etalcl) * (FFM / 43)^e_ffm_cl
-    vc <- exp(lvc) * (FFM / 43)^e_ffm_vc
-    q <- exp(lq) * (FFM / 43)^e_ffm_cl
-    vp <- exp(lvp) * (FFM / 43)^e_ffm_vc
+    cl <- exp(lcl_typ + etalcl) * (FFM / 43)^cov_ffm_cl
+    vc <- exp(lvc) * (FFM / 43)^cov_ffm_vc
+    q <- exp(lq) * (FFM / 43)^cov_ffm_cl
+    vp <- exp(lvp) * (FFM / 43)^cov_ffm_vc
     mtt <- exp(lmtt + iov_mtt)
     ntr <- exp(lntr)
     fdepot <- exp(lfdepot + iov_fdepot)

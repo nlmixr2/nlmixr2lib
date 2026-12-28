@@ -203,9 +203,9 @@ Flint_2021_doxapram <- function() {
     label("Oral (gastroenteral) bioavailability F1 (fraction)")       # Flint 2021 Table 2: F1 = 0.735 (SIR RSE 10%) [0.616-0.900]
     lcl <- log(0.645)
     label("Doxapram clearance through routes other than keto-doxapram formation at PNA 29 d, GA 25.6 wk (L/h)") # Flint 2021 Table 2: CL DOXAPRAM OTHER ROUTES,p = 0.645 L/h (9%) [0.544-0.767]
-    e_pna_cl <- 0.634
+    cov_pna_cl <- 0.634
     label("Power exponent of PNA/29 d on doxapram other-route clearance (unitless)") # Flint 2021 Table 2: theta PNA = 0.634 (20%) [0.394-0.881]
-    e_ga_cl <- 5.92
+    cov_ga_cl <- 5.92
     label("Power exponent of GA/25.6 wk on doxapram other-route clearance (unitless)") # Flint 2021 Table 2: theta GA = 5.92 (23%) [3.38-8.78]
     lvc <- log(1.54)
     label("Doxapram central volume V2 (L)")                             # Flint 2021 Table 2: V2 CENTRAL DOXAPRAM = 1.54 L (26%) [1.02-2.60]
@@ -219,9 +219,9 @@ Flint_2021_doxapram <- function() {
     # ================================================================
     lcl_form_ketodoxapram <- log(0.115)
     label("Keto-doxapram formation clearance from doxapram at PNA 29 d, GA 25.6 wk (L/h)") # Flint 2021 Table 2: CL FORMATION KETO-DOXAPRAM,p = 0.115 L/h (12%) [0.090-0.147]
-    e_pna_cl_form_ketodoxapram <- 0.377
+    cov_pna_cl_form_ketodoxapram <- 0.377
     label("Power exponent of PNA/29 d on keto-doxapram formation clearance (unitless)") # Flint 2021 Table 2: theta PNA = 0.377 (16%) [0.263-0.501]
-    e_ga_cl_form_ketodoxapram <- 1.96
+    cov_ga_cl_form_ketodoxapram <- 1.96
     label("Power exponent of GA/25.6 wk on keto-doxapram formation clearance (unitless)") # Flint 2021 Table 2: theta GA = 1.96 (41%) [0.41-3.51]
     lcl_ketodoxapram <- log(0.256)
     label("Keto-doxapram elimination clearance (L/h)")                  # Flint 2021 Table 2: CL elimination KETO-DOXAPRAM = 0.256 L/h (12%) [0.202-0.323]
@@ -276,9 +276,9 @@ Flint_2021_doxapram <- function() {
 
     ka <- exp(lka)
     fdepot <- exp(lfdepot)
-    cl <- exp(lcl + etalcl + etaiov_lcl) * (pna_days / 29)^e_pna_cl * (GA / 25.6)^e_ga_cl
+    cl <- exp(lcl + etalcl + etaiov_lcl) * (pna_days / 29)^cov_pna_cl * (GA / 25.6)^cov_ga_cl
     cl_form_ketodoxapram <- exp(lcl_form_ketodoxapram + etalcl_form_ketodoxapram) *
-      (pna_days / 29)^e_pna_cl_form_ketodoxapram * (GA / 25.6)^e_ga_cl_form_ketodoxapram
+      (pna_days / 29)^cov_pna_cl_form_ketodoxapram * (GA / 25.6)^cov_ga_cl_form_ketodoxapram
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
     vp <- exp(lvp)

@@ -57,7 +57,7 @@ each `ini()` entry of
 | `lvc`                | log(4.94)  | Zhao 2012 Table 3 (V1/F = 4.94 L) |
 | `lvp`                | log(8.12)  | Zhao 2012 Table 3 (V2/F = 8.12 L) |
 | `lq`                 | log(1.25)  | Zhao 2012 Table 3 (Q/F = 1.25 L/h) |
-| `e_wt_cl`            | 1.14       | Zhao 2012 Table 3 (theta_5 = 1.14; estimated PWR exponent on WT for CL/F) |
+| `cov_wt_cl`            | 1.14       | Zhao 2012 Table 3 (theta_5 = 1.14; estimated PWR exponent on WT for CL/F) |
 | Reference WT (12 kg) | n/a        | Zhao 2012 Results (cohort median used as the WT reference for the power model) |
 | `etalcl`             | 0.03884    | Zhao 2012 Table 3 (IIV CL/F = 19.9% CV; omega^2 = log(1 + 0.199^2)) |
 | `etalvp`             | 0.14980    | Zhao 2012 Table 3 (IIV V2/F = 40.2% CV; omega^2 = log(1 + 0.402^2)) |

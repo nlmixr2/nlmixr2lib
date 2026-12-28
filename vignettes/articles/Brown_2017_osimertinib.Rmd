@@ -71,16 +71,16 @@ collects the same provenance for review.
 | `lvc` (osimertinib) | log(986 L) | Brown 2017 Table 2 |
 | `lcl_az5104` | log(31.5 L/h) | Brown 2017 Table 2 |
 | `lvc_az5104` | log(207 L) | Brown 2017 Table 2 |
-| `e_wt_cl` (power on parent CL/F) | 0.56 | Brown 2017 Table 2 |
-| `e_wt_vc` (power on parent V/F) | 0.65 | Brown 2017 Table 2 |
-| `e_alb_vc` (power on parent V/F) | 1.33 | Brown 2017 Table 2 |
-| `e_wt_cl_az5104` (power on metab CL/F) | 0.99 | Brown 2017 Table 2 |
-| `e_healthy_cl` (HV vs NSCLC on parent CL/F) | 0.44 | Brown 2017 Table 2 |
-| `e_healthy_cl_az5104` (HV vs NSCLC on metab CL/F) | 1.25 | Brown 2017 Table 2 |
-| `e_race_chinese_cl_az5104` | 0.17 | Brown 2017 Table 2 |
-| `e_race_japanese_cl_az5104` | 0.20 | Brown 2017 Table 2 |
-| `e_race_asian_oth_cl_az5104` | 0.21 | Brown 2017 Table 2 |
-| `e_race_other_cl_az5104` | 0.10 | Brown 2017 Table 2 |
+| `cov_wt_cl` (power on parent CL/F) | 0.56 | Brown 2017 Table 2 |
+| `cov_wt_vc` (power on parent V/F) | 0.65 | Brown 2017 Table 2 |
+| `cov_alb_vc` (power on parent V/F) | 1.33 | Brown 2017 Table 2 |
+| `cov_wt_cl_az5104` (power on metab CL/F) | 0.99 | Brown 2017 Table 2 |
+| `cov_healthy_cl` (HV vs NSCLC on parent CL/F) | 0.44 | Brown 2017 Table 2 |
+| `cov_healthy_cl_az5104` (HV vs NSCLC on metab CL/F) | 1.25 | Brown 2017 Table 2 |
+| `cov_race_chinese_cl_az5104` | 0.17 | Brown 2017 Table 2 |
+| `cov_race_japanese_cl_az5104` | 0.20 | Brown 2017 Table 2 |
+| `cov_race_asian_oth_cl_az5104` | 0.21 | Brown 2017 Table 2 |
+| `cov_race_other_cl_az5104` | 0.10 | Brown 2017 Table 2 |
 | IIV omega for parent CL/F | 0.46 (variance 0.2116) | Brown 2017 Table 2 |
 | IIV omega for parent V/F | 0.52 (variance 0.2704) | Brown 2017 Table 2 |
 | IIV omega for ka | 0.89 (variance 0.7921) | Brown 2017 Table 2 |

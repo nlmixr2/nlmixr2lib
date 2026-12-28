@@ -137,8 +137,8 @@ Arrieta_2021_isavuconazole <- function() {
     # Allometric exponents. Arrieta 2021 Methods writes
     # P_pediatric = P_adults * (WT/70)^x without printing x; Table S2 lists no
     # exponent among the estimates, so the conventional fixed values are used.
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent of (WT/70) on CL, Q3 and Q4 (unitless)") # Methods 'Population PK model' allometric equation; value not printed, conventional 0.75 assumed
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent of (WT/70) on V2, V3 and V4 (unitless)") # Methods 'Population PK model' allometric equation; value not printed, conventional 1 assumed
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent of (WT/70) on CL, Q3 and Q4 (unitless)") # Methods 'Population PK model' allometric equation; value not printed, conventional 0.75 assumed
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent of (WT/70) on V2, V3 and V4 (unitless)") # Methods 'Population PK model' allometric equation; value not printed, conventional 1 assumed
 
     # Inter-individual variability. Table S2 'Variability (%)' reports each
     # IIV as a CV%. Its SE column is on the variance scale and matches
@@ -160,8 +160,8 @@ Arrieta_2021_isavuconazole <- function() {
 
   model({
     # Allometric size scaling, reference 70 kg (Methods, allometric equation).
-    wt_cl_q <- (WT / 70)^e_wt_cl_q
-    wt_vc_vp <- (WT / 70)^e_wt_vc_vp
+    wt_cl_q <- (WT / 70)^cov_wt_cl_q
+    wt_vc_vp <- (WT / 70)^cov_wt_vc_vp
 
     cl <- exp(lcl + etalcl) * wt_cl_q
     vc <- exp(lvc) * wt_vc_vp

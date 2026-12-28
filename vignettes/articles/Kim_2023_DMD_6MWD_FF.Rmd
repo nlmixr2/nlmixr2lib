@@ -133,15 +133,15 @@ typ_vl <- rxode2::rxSolve(rxode2::zeroRe(mod_vl), ev_vl) |> as.data.frame()
 
 p <- mod_vl$theta
 s0w <- exp(p[["le0_walk_dist"]]) *
-  (0.12 / 0.17)^p[["e_ff_vl_bl_old_e0_walk_dist"]] *
-  (330 / 367)^p[["e_walk_dist_bl_old_e0_walk_dist"]]
+  (0.12 / 0.17)^p[["cov_ff_vl_bl_old_e0_walk_dist"]] *
+  (330 / 367)^p[["cov_walk_dist_bl_old_e0_walk_dist"]]
 t50w <- exp(p[["lt50max_walk_dist"]]) *
-  exp(p[["e_conmed_steroid_t50max_walk_dist"]]) *
-  (0.12 / 0.17)^p[["e_ff_vl_bl_old_t50max_walk_dist"]]
+  exp(p[["cov_conmed_steroid_t50max_walk_dist"]]) *
+  (0.12 / 0.17)^p[["cov_ff_vl_bl_old_t50max_walk_dist"]]
 gw <- exp(p[["lhill_walk_dist"]]) *
-  (0.12 / 0.17)^p[["e_ff_vl_bl_old_hill_walk_dist"]]
+  (0.12 / 0.17)^p[["cov_ff_vl_bl_old_hill_walk_dist"]]
 t50f <- exp(p[["lt50max_ff_vl"]]) *
-  (0.12 / 0.17)^p[["e_ff_vl_bl_old_t50max_ff_vl"]]
+  (0.12 / 0.17)^p[["cov_ff_vl_bl_old_t50max_ff_vl"]]
 gf <- exp(p[["lhill_ff_vl"]])
 walk_cf <- s0w * (1 - ages^gw / (t50w^gw + ages^gw))
 ff_cf <- exp(p[["le0_ff_vl"]]) +
@@ -172,7 +172,7 @@ typ_sol_young <- suppressWarnings(
 p_sol <- mod_sol$theta
 emax_cf <- 2 * plogis(
   p_sol[["logitemax_ff_sol"]] +
-    p_sol[["e_walk_dist_bl_young_emax_ff_sol"]] * log(c(150, 300, 363, 500) / 363)
+    p_sol[["cov_walk_dist_bl_young_emax_ff_sol"]] * log(c(150, 300, 363, 500) / 363)
 )
 stopifnot(
   all(emax_cf > 0 & emax_cf < 2),
@@ -192,9 +192,9 @@ steroid <- data.frame(
   model = c("6MWD + FFVL", "6MWD + FFSOL", "6MWD + FFSOL"),
   parameter = c("DPT50, 6MWD", "DPT50, 6MWD", "DPT50, FFSOL"),
   delay_factor = c(
-    exp(mod_vl$theta[["e_conmed_steroid_t50max_walk_dist"]]),
-    exp(mod_sol$theta[["e_conmed_steroid_t50max_walk_dist"]]),
-    exp(mod_sol$theta[["e_conmed_steroid_t50max_ff_sol"]])
+    exp(mod_vl$theta[["cov_conmed_steroid_t50max_walk_dist"]]),
+    exp(mod_sol$theta[["cov_conmed_steroid_t50max_walk_dist"]]),
+    exp(mod_sol$theta[["cov_conmed_steroid_t50max_ff_sol"]])
   )
 )
 stopifnot(all(steroid$delay_factor > 1.05 & steroid$delay_factor < 1.2))

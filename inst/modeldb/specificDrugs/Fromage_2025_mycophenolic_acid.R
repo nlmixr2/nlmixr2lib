@@ -197,7 +197,7 @@ Fromage_2025_mycophenolic_acid <- function() {
   #   so mtti = ai/bi is exactly the paper's mean absorption time MATi.
   #   Because ai carries no IIV, the paper's IIV on log(bi) transfers to
   #   log(mtti) with a sign flip and an unchanged variance, and likewise for
-  #   the indication effect on log(b2) (see the e_* parameters below).
+  #   the indication effect on log(b2) (see the cov_* parameters below).
   #
   # * FAIV -> vc. FAIV is reported in mg/L, i.e. normalised to a 100 mg dose,
   #   and the paper prints V/F = 100/FAIV, so the amplitude FAIV*D of the
@@ -248,8 +248,8 @@ Fromage_2025_mycophenolic_acid <- function() {
     # Indication effect on the second gamma component. Fromage 2025 estimates
     # these on log(b2); because mtt2 = a2/b2 with a2 covariate-free, the
     # effect on log(mtt2) is the NEGATIVE of the reported value.
-    e_tx_heart_lung_hct_mtt2 <- -0.59; label("Cardiac / pulmonary / haematopoietic-cell transplant effect on log(MAT2) (unitless)")  # Fromage 2025 Table 2: beta_b2_cardiac,pulmonary,bone marrow = +0.59 (RSE 47.1%) on log(b2); sign inverts on log(MAT2). Recovers b2 = 95.69*exp(0.59) = 172.62 1/h and MAT2 = 2.29 h (Discussion)
-    e_dis_autoimmune_mtt2 <- 0.17; label("Autoimmune-disease effect on log(MAT2) (unitless)")                                        # Fromage 2025 Table 2: beta_b2_autoimmune = -0.17 (RSE 188%) on log(b2); sign inverts on log(MAT2). Recovers b2 = 95.69*exp(-0.17) = 80.73 1/h and MAT2 = 4.90 h (Discussion)
+    cov_tx_heart_lung_hct_mtt2 <- -0.59; label("Cardiac / pulmonary / haematopoietic-cell transplant effect on log(MAT2) (unitless)")  # Fromage 2025 Table 2: beta_b2_cardiac,pulmonary,bone marrow = +0.59 (RSE 47.1%) on log(b2); sign inverts on log(MAT2). Recovers b2 = 95.69*exp(0.59) = 172.62 1/h and MAT2 = 2.29 h (Discussion)
+    cov_dis_autoimmune_mtt2 <- 0.17; label("Autoimmune-disease effect on log(MAT2) (unitless)")                                        # Fromage 2025 Table 2: beta_b2_autoimmune = -0.17 (RSE 188%) on log(b2); sign inverts on log(MAT2). Recovers b2 = 95.69*exp(-0.17) = 80.73 1/h and MAT2 = 4.90 h (Discussion)
 
     # Inter-individual variability. Fromage 2025 Table 2 reports IIV as
     # STANDARD DEVIATIONS of the exponential (log-scale) random effects
@@ -284,8 +284,8 @@ Fromage_2025_mycophenolic_acid <- function() {
     txgrp2 <- 1 - (1 - TX_HEART) * (1 - TX_LUNG) * (1 - TX_HCT)
 
     mtt2 <- exp(lmtt2 +
-                  e_tx_heart_lung_hct_mtt2 * txgrp2 +
-                  e_dis_autoimmune_mtt2 * DIS_AUTOIMMUNE +
+                  cov_tx_heart_lung_hct_mtt2 * txgrp2 +
+                  cov_dis_autoimmune_mtt2 * DIS_AUTOIMMUNE +
                   etalmtt2)
 
     # Gamma shape / rate parameters of the two absorption components

@@ -84,12 +84,12 @@ Nanga_2019_tacrolimus_metaanalysis <- function() {
     ltlag <- fixed(log(0.32)) ; label("Absorption lag time ALAG1 (h)")                                                  # Nanga 2019 Table 3 final ALAG1 = 0.32 h (fixed per Results section text, p.2815)
 
     # Allometric exponents per Nanga 2019 Eq. (3): P_i = TVp * (WT_i / WT_med)^theta_WT.
-    e_wt_cl <- 0.61  ; label("Allometric exponent of (WT / 50 kg) on CL/F (unitless)")            # Nanga 2019 Table 3 WT_CL = 0.61
-    e_wt_vc_vp <- 0.53  ; label("Shared allometric exponent of (WT / 50 kg) on V2/F and V3/F (unitless)")  # Nanga 2019 Table 3 WT_V  = 0.53 (single shared exponent applied to both volumes)
+    cov_wt_cl <- 0.61  ; label("Allometric exponent of (WT / 50 kg) on CL/F (unitless)")            # Nanga 2019 Table 3 WT_CL = 0.61
+    cov_wt_vc_vp <- 0.53  ; label("Shared allometric exponent of (WT / 50 kg) on V2/F and V3/F (unitless)")  # Nanga 2019 Table 3 WT_V  = 0.53 (single shared exponent applied to both volumes)
 
     # Categorical covariate effects per Nanga 2019 Eq. (4): P_i = TVp * theta^COV.
-    e_tx_liver_cl  <- 0.38   ; label("Hepatic-transplant multiplicative factor on CL/F; theta_HEPA_CL (unitless)")     # Nanga 2019 Table 3 Hepatic_trans_CL = 0.38 (printed as 0.39 in the explicit CL equation on p.2815; the Table 3 value is authoritative)
-    e_form_syrup_f <- 0.53   ; label("Relative bioavailability of oral syrup vs. capsule; theta_F_syrup (unitless)") # Nanga 2019 Table 3 Bioavailability for syrup formulation = 0.53
+    cov_tx_liver_cl  <- 0.38   ; label("Hepatic-transplant multiplicative factor on CL/F; theta_HEPA_CL (unitless)")     # Nanga 2019 Table 3 Hepatic_trans_CL = 0.38 (printed as 0.39 in the explicit CL equation on p.2815; the Table 3 value is authoritative)
+    cov_form_syrup_f <- 0.53   ; label("Relative bioavailability of oral syrup vs. capsule; theta_F_syrup (unitless)") # Nanga 2019 Table 3 Bioavailability for syrup formulation = 0.53
 
     # Sigmoidal post-transplant-day recovery on CL/F (Nanga 2019 explicit CL
     # equation, p.2815): time_factor_CL = 1 + POD^sigm / (POD^sigm + t50^sigm).
@@ -122,11 +122,11 @@ Nanga_2019_tacrolimus_metaanalysis <- function() {
     # Individual PK parameters at reference WT = 50 kg, TX_LIVER = 0,
     # FORM_SYRUP = 0. Categorical theta^COV per Eq. (4): liver -> 0.38, non-liver -> 1.
     cl <- exp(lcl + etalcl) *
-          (WT / 50) ^ e_wt_cl *
-          e_tx_liver_cl ^ TX_LIVER *
+          (WT / 50) ^ cov_wt_cl *
+          cov_tx_liver_cl ^ TX_LIVER *
           time_factor_cl
-    vc <- exp(lvc + etalvc) * (WT / 50) ^ e_wt_vc_vp
-    vp <- exp(lvp)          * (WT / 50) ^ e_wt_vc_vp
+    vc <- exp(lvc + etalvc) * (WT / 50) ^ cov_wt_vc_vp
+    vp <- exp(lvp)          * (WT / 50) ^ cov_wt_vc_vp
     q  <- exp(lq)
     ka <- exp(lka)
     tlag <- exp(ltlag)
@@ -143,7 +143,7 @@ Nanga_2019_tacrolimus_metaanalysis <- function() {
     d/dt(central)     <-  ka * depot - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <-  k12 * central - k21 * peripheral1
 
-    f(depot)    <- e_form_syrup_f ^ FORM_SYRUP
+    f(depot)    <- cov_form_syrup_f ^ FORM_SYRUP
     alag(depot) <- tlag
 
     # Tacrolimus whole-blood concentrations in ng/mL. Convert internal mg / L

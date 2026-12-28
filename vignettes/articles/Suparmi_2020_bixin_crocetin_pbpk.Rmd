@@ -46,7 +46,7 @@ Per-parameter origins are recorded inline in `inst/modeldb/specificDrugs/Suparmi
 |---|---|---|---|
 | `WT` (`BW`) | 70 kg (ref) | 70 kg (ref) | Table S1; SI3 `BW = 70 {Kg}` (Brown et al. 1997) |
 | `qcc` | 15 L/h/kg^0.74 | 15 L/h/kg^0.74 | Table S1 `QC = 15`; SI3 `QC = 15*BW^0.74` |
-| `e_wt_qc` | 0.74 | 0.74 | Table S1 `L/h/kg0.74`; SI3 `BW^0.74` |
+| `cov_wt_qc` | 0.74 | 0.74 | Table S1 `L/h/kg0.74`; SI3 `BW^0.74` |
 | `fv_fat` (`VFc`) | 0.214 | 0.214 | Table S1 `21.4%`; SI3 `VFc = 0.214` |
 | `fv_liver` (`VLc`) | 0.026 | 0.026 | Table S1 `2.6%`; SI3 `VLc = 0.026` |
 | `fv_blood` (`VBc`) | 0.079 | 0.079 | Table S1 `7.9%`; SI3 `VBc = 0.079` |

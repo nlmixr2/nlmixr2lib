@@ -76,11 +76,11 @@ samples were analysed, 83 of them during tuberculosis treatment, drawn a median
 | Structure: 1 compartment, first-order absorption and elimination | `d/dt(depot)`, `d/dt(central)` | Methods, NONMEM paragraph |
 | `lka` (absorption half-life 1 h, fixed) | `log(log(2) / 1)` | Methods: 'the absorption half-life was fixed to 1 h' |
 | `lvc` (V/F, fixed) | `log(267)` L/70 kg | Methods: 'V/F was fixed at 267 L/70 kg, as derived from Csajka et al.' |
-| `e_wt_cl`, `e_wt_vc` (fixed) | 0.75, 1 | Methods: 'CL/F = CL/FPOP x (weight/70)^0.75, V/F = V/FPOP x (weight/70)' |
+| `cov_wt_cl`, `cov_wt_vc` (fixed) | 0.75, 1 | Methods: 'CL/F = CL/FPOP x (weight/70)^0.75, V/F = V/FPOP x (weight/70)' |
 | `lcl` (CL/F, fast metabolizer, off TB treatment) | `log(12.9)` L/h/70 kg | Table 3 bootstrap average; Abstract; Results |
-| `e_mix_slow_elim_efv_cl` | 0.364 | Table 3 'Ratio of CL/F in slow metabolizers to CL/F in fast metabolizers', bootstrap |
+| `cov_mix_slow_elim_efv_cl` | 0.364 | Table 3 'Ratio of CL/F in slow metabolizers to CL/F in fast metabolizers', bootstrap |
 | Slow-metabolizer fraction (simulation only) | 0.236 | Table 3 'Fraction with slow clearance of EFV', bootstrap; Abstract |
-| `e_conmed_rif_cl` | 0.705 | Table 3 'Ratio of CL/F when taking TB treatment to CL/F without TB treatment' |
+| `cov_conmed_rif_cl` | 0.705 | Table 3 'Ratio of CL/F when taking TB treatment to CL/F without TB treatment' |
 | `etalcl` | 0.197^2 = 0.0388 | Table 3 'Between-subject variability (CL/F)', bootstrap 0.197 |
 | `etaiov_fdepot_1` ... `_6` | 0.435^2 = 0.189 | Table 3 'Between-occasion variability in F', bootstrap 0.435; occasions defined in Methods |
 | `propSd` | 0.119 | Table 3 'Proportional residual error', bootstrap |

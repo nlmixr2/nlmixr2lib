@@ -268,8 +268,8 @@ Niu_2017_veliparib <- function() {
 
     # -- Covariate effects. Both are median-centred power terms of the general
     #    form of Niu 2017 Eq. 3, theta_i = theta_TV * (cov_i/cov_med)^theta_cov.
-    e_lbm_vc        <- 1.21  ; label("Power exponent on (LBM/48) for veliparib Vc/F (unitless)")         # Niu 2017 Table 2 'LBM effect on Vc/F, power_LBM = 1.21' (%RSE 20.8; bootstrap median 1.21, 95%CI 0.72-1.56); Eq. 7
-    e_crcl_cl_renal <- 0.903 ; label("Power exponent on (CRCL/95) for veliparib CLR/F (unitless)")       # Niu 2017 Table 2 'CLCR effect on CLrenal/F, power_CLcr = 0.903' (%RSE 20.1; bootstrap median 0.901, 95%CI 0.525-1.33); Eq. 5
+    cov_lbm_vc        <- 1.21  ; label("Power exponent on (LBM/48) for veliparib Vc/F (unitless)")         # Niu 2017 Table 2 'LBM effect on Vc/F, power_LBM = 1.21' (%RSE 20.8; bootstrap median 1.21, 95%CI 0.72-1.56); Eq. 7
+    cov_crcl_cl_renal <- 0.903 ; label("Power exponent on (CRCL/95) for veliparib CLR/F (unitless)")       # Niu 2017 Table 2 'CLCR effect on CLrenal/F, power_CLcr = 0.903' (%RSE 20.1; bootstrap median 0.901, 95%CI 0.525-1.33); Eq. 5
 
     # ---------------------------------------------------------------------
     # Inter-individual variability. Niu 2017 Results: "Between-subject
@@ -358,7 +358,7 @@ Niu_2017_veliparib <- function() {
 
     # 2. Veliparib disposition.
     #    Eq. 7: Typical Vc/F = Vc/F * (LBM/48)^power_LBM, LBM in kg.
-    vc <- exp(lvc + etalvc) * (LBM / 48)^e_lbm_vc
+    vc <- exp(lvc + etalvc) * (LBM / 48)^cov_lbm_vc
     vp <- exp(lvp + etalvp)
     q  <- exp(lq)  # no IIV; eta on Q removed in Supplemental Table S1 run 112
 
@@ -371,7 +371,7 @@ Niu_2017_veliparib <- function() {
     #    which is what Table 2's distinct "omega CLR/F" and "omega CLNR/F"
     #    rows report.
     frenal    <- 1 - fm
-    cl_renal  <- exp(lcl + etalcl_renal)  * frenal * (CRCL / 95)^e_crcl_cl_renal
+    cl_renal  <- exp(lcl + etalcl_renal)  * frenal * (CRCL / 95)^cov_crcl_cl_renal
     cl_nonrenal <- exp(lcl + etalcl_nonrenal) * fm
 
     # 4. M8 disposition.

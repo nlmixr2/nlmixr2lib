@@ -596,8 +596,8 @@ Miyazawa_2024_ugt1a1Mrna_rat_qsp <- function() {
     #    (Methods 'Body weight scaling', Tables S1-S4, DataSheet2.xlsx).
     # ========================================================================
     bw_ref <- fixed(280) ; label("Reference rat body weight for physiological scaling (g)")      # Methods p. 4 and DataSheet2.xlsx Rule R47 (Shah and Betts 2012)
-    e_wt_vol <- fixed(1) ; label("Body-weight scaling exponent for organ volumes (unitless)")    # Methods p. 4, V_new = V * (BW / 280)
-    e_wt_flow <- fixed(0.75) ; label("Body-weight scaling exponent for plasma and lymph flows (unitless)") # Methods p. 4, Q_new = Q * (BW / 280)^0.75
+    cov_wt_vol <- fixed(1) ; label("Body-weight scaling exponent for organ volumes (unitless)")    # Methods p. 4, V_new = V * (BW / 280)
+    cov_wt_flow <- fixed(0.75) ; label("Body-weight scaling exponent for plasma and lymph flows (unitless)") # Methods p. 4, Q_new = Q * (BW / 280)^0.75
     liver_mass_ref <- fixed(15.7) ; label("Reference 280 g rat liver mass for liver mRNA readout (g)") # DataSheet2.xlsx Rule R29 (15.7 * BW / 280)
 
     # Reference compartment volumes (L) at 280 g rat (DataSheet2.xlsx Parameters R52-R70)
@@ -639,8 +639,8 @@ Miyazawa_2024_ugt1a1Mrna_rat_qsp <- function() {
     #    Rules R47-R75). WT is supplied in kg and converted to grams.
     # ========================================================================
     sf <- (WT * 1000) / bw_ref
-    sf_vol <- sf^e_wt_vol
-    sf_flow <- sf^e_wt_flow
+    sf_vol <- sf^cov_wt_vol
+    sf_flow <- sf^cov_wt_flow
 
     v_venous <- v_venous_ref * sf_vol
     v_venous_mac <- v_venous_mac_ref * sf_vol

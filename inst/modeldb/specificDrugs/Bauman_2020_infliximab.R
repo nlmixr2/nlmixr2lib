@@ -74,19 +74,19 @@ Bauman_2020_infliximab <- function() {
     # Estimate (RSE%)'). Reference subject: 65 kg, albumin 3.5 g/dL, ESR 9 mm/h,
     # ATI < 22 ng/mL (level 0).
     lcl <- log(0.0122); label("Clearance for the reference subject (L/h)")                                               # Supplementary Table 1 'CL (L/h/65kg)' 0.0122 (RSE 3.4%); Results 'mean IFX clearance estimate (0.0122 L/h/65 kg)'
-    e_wt_cl <- 0.698; label("Power exponent of body weight on CL (unitless)")                                            # Supplementary Table 1 'WT for CL' 0.698 (RSE 8.5%)
-    e_alb_cl <- -1.1; label("Power exponent of serum albumin on CL (unitless)")                                         # Supplementary Table 1 'ALB for CL' -1.1 (RSE 10.9%)
-    e_erythrocyte_sedimentation_rate_cl <- 0.109; label("Power exponent of erythrocyte sedimentation rate on CL (unitless)") # Supplementary Table 1 'ESR for CL' 0.109 (RSE 28.6%)
-    e_conc_ada_cl <- 1.18; label("Multiplicative factor on CL per ordinal antibody-to-infliximab level (unitless)")     # Supplementary Table 1 'ATI for CL' 1.18 (RSE 2%); main-text equation 1.18^(ATI level)
+    cov_wt_cl <- 0.698; label("Power exponent of body weight on CL (unitless)")                                            # Supplementary Table 1 'WT for CL' 0.698 (RSE 8.5%)
+    cov_alb_cl <- -1.1; label("Power exponent of serum albumin on CL (unitless)")                                         # Supplementary Table 1 'ALB for CL' -1.1 (RSE 10.9%)
+    cov_erythrocyte_sedimentation_rate_cl <- 0.109; label("Power exponent of erythrocyte sedimentation rate on CL (unitless)") # Supplementary Table 1 'ESR for CL' 0.109 (RSE 28.6%)
+    cov_conc_ada_cl <- 1.18; label("Multiplicative factor on CL per ordinal antibody-to-infliximab level (unitless)")     # Supplementary Table 1 'ATI for CL' 1.18 (RSE 2%); main-text equation 1.18^(ATI level)
 
     # Volumes and intercompartmental clearance fixed at the Fasanmade 2011
     # paediatric (REACH) values (Methods, 'Model Development').
     lvc <- fixed(log(3.52)); label("Central volume of distribution for a 65 kg subject (L)")                              # Supplementary Table 1 'Vc (L/65kg)' 3.52 FIXED; Methods 'V1 of 3.52 L/65 kg'
     lvp <- fixed(log(1.9)); label("Peripheral volume of distribution for a 65 kg subject (L)")                            # Supplementary Table 1 'Vp (L/65kg)' 1.9 FIXED; Methods 'V2 of 1.9 L/65 kg'
     lq <- fixed(log(0.0095)); label("Intercompartmental clearance for a 65 kg subject (L/h)")                            # Supplementary Table 1 'Q (L/h/65kg)' 0.0095 FIXED; Methods 'Q of 0.0095 L/h/65 kg'
-    e_wt_vc <- fixed(0.829); label("Power exponent of body weight on Vc (unitless)")                                    # Supplementary Table 1 'WT for Vc' 0.829 FIXED
-    e_wt_vp <- fixed(0.586); label("Power exponent of body weight on Vp (unitless)")                                    # Supplementary Table 1 'WT for Vp' 0.586 FIXED
-    e_wt_q <- fixed(1); label("Power exponent of body weight on Q (unitless)")                                          # Supplementary Table 1 'WT for Q' 1 FIXED
+    cov_wt_vc <- fixed(0.829); label("Power exponent of body weight on Vc (unitless)")                                    # Supplementary Table 1 'WT for Vc' 0.829 FIXED
+    cov_wt_vp <- fixed(0.586); label("Power exponent of body weight on Vp (unitless)")                                    # Supplementary Table 1 'WT for Vp' 0.586 FIXED
+    cov_wt_q <- fixed(1); label("Power exponent of body weight on Q (unitless)")                                          # Supplementary Table 1 'WT for Q' 1 FIXED
 
     # Inter-individual variability on CL only. The table reports omega as %CV
     # = 100 * sqrt(omega^2), so omega^2 = 0.186^2.
@@ -115,13 +115,13 @@ Bauman_2020_infliximab <- function() {
 
     # Individual parameters (main-text CL equation; Supplementary Table 1).
     cl <- exp(lcl + etalcl) *
-      (WT / 65)^e_wt_cl *
-      (alb_gdl / 3.5)^e_alb_cl *
-      (ERYTHROCYTE_SEDIMENTATION_RATE / 9)^e_erythrocyte_sedimentation_rate_cl *
-      e_conc_ada_cl^ati_level
-    vc <- exp(lvc) * (WT / 65)^e_wt_vc
-    vp <- exp(lvp) * (WT / 65)^e_wt_vp
-    q <- exp(lq) * (WT / 65)^e_wt_q
+      (WT / 65)^cov_wt_cl *
+      (alb_gdl / 3.5)^cov_alb_cl *
+      (ERYTHROCYTE_SEDIMENTATION_RATE / 9)^cov_erythrocyte_sedimentation_rate_cl *
+      cov_conc_ada_cl^ati_level
+    vc <- exp(lvc) * (WT / 65)^cov_wt_vc
+    vp <- exp(lvp) * (WT / 65)^cov_wt_vp
+    q <- exp(lq) * (WT / 65)^cov_wt_q
 
     kel <- cl / vc
     k12 <- q / vc

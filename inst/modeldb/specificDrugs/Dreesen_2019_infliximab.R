@@ -89,21 +89,21 @@ Dreesen_2019_infliximab <- function() {
     # CRP 6.1 mg/L, FFM 52 kg, no corticosteroids, no pancolitis.
     lkel <- log(0.0543)
     label("Elimination rate constant for baseline Mayo endoscopic subscore 2 (1/day)") # Table 2 'Mayo endoscopic subscore 2' = 0.0543 /d; control stream THETA(2)
-    e_mayo1_kel <- log(0.0521 / 0.0543)
+    cov_mayo1_kel <- log(0.0521 / 0.0543)
     label("Log fold change in the elimination rate constant for baseline MES 1 vs MES 2 (unitless)") # Table 2 'Mayo endoscopic subscore 1' = 0.0521 /d; control stream THETA(3)
-    e_mayo3_kel <- log(0.0667 / 0.0543)
+    cov_mayo3_kel <- log(0.0667 / 0.0543)
     label("Log fold change in the elimination rate constant for baseline MES 3 vs MES 2 (unitless)") # Table 2 'Mayo endoscopic subscore 3' = 0.0667 /d; control stream THETA(1)
-    e_crp_kel <- 0.0859
+    cov_crp_kel <- 0.0859
     label("Power exponent of CRP / 6.1 mg/L on the elimination rate constant (unitless)") # Table 2 'Effect of C-reactive protein' = 0.0859; control stream THETA(6)
-    e_alb_kel <- -0.808
+    cov_alb_kel <- -0.808
     label("Power exponent of albumin / 42 g/L on the elimination rate constant (unitless)") # Table 2 'Effect of albumin' = -0.808; control stream THETA(5)
     lvc <- log(6.34)
     label("Volume of distribution for the reference patient (L)") # Table 2 'Volume of distribution (L)' final = 6.34; control stream THETA(8)
-    e_ffm_vc <- 0.544
+    cov_ffm_vc <- 0.544
     label("Power exponent of FFM / 52 kg on the volume of distribution (unitless)") # Table 2 'Effect of fat-free mass' = 0.544; control stream THETA(9)
-    e_conmed_steroid_vc <- 1.33
+    cov_conmed_steroid_vc <- 1.33
     label("Fold change in the volume of distribution with concomitant corticosteroids (unitless)") # Table 2 'Effect of corticosteroids' = 1.33; control stream THETA(7)
-    e_disext_ep_vc <- 1.23
+    cov_disext_ep_vc <- 1.23
     label("Fold change in the volume of distribution with pancolitis (unitless)") # Table 2 'Effect of pancolitis' = 1.23; control stream THETA(10)
 
     # Interindividual variances (exponential; Section 3.2.1: covariance not estimated)
@@ -155,12 +155,12 @@ Dreesen_2019_infliximab <- function() {
     iov_kel <- oc1 * etaiov_lkel_1 + oc2 * etaiov_lkel_2 + oc3 * etaiov_lkel_3 + oc4 * etaiov_lkel_4
 
     # Equation 11: elimination rate constant
-    kel <- exp(lkel + e_mayo1_kel * mes1 + e_mayo3_kel * mes3 + etalkel + iov_kel) *
-      (ALB / 42)^e_alb_kel * (CRP / 6.1)^e_crp_kel
+    kel <- exp(lkel + cov_mayo1_kel * mes1 + cov_mayo3_kel * mes3 + etalkel + iov_kel) *
+      (ALB / 42)^cov_alb_kel * (CRP / 6.1)^cov_crp_kel
 
     # Equation 12: volume of distribution
-    vc <- exp(lvc + etalvc) * e_conmed_steroid_vc^CONMED_STEROID * (FFM / 52)^e_ffm_vc *
-      e_disext_ep_vc^DISEXT_EP
+    vc <- exp(lvc + etalvc) * cov_conmed_steroid_vc^CONMED_STEROID * (FFM / 52)^cov_ffm_vc *
+      cov_disext_ep_vc^DISEXT_EP
     cl <- kel * vc
 
     d/dt(central) <- -kel * central

@@ -71,11 +71,11 @@ Gupta_2012_trastuzumabEmtansine <- function() {
     lq  <- log(0.78); label("Intercompartmental clearance (L/day)")                            # Gupta 2012 Table III: Q = 0.78 L/d (13.5% CV RSE; 95% CI 0.58-0.98)
 
     # Covariate-effect power exponents (Gupta 2012 Table III, p. 696; equations, p. 697)
-    e_wt_cl      <-  0.44; label("Power exponent of body weight on CL (unitless)")             # Gupta 2012 Table III: Influence of weight on CL = 0.44 (14.6% CV RSE)
-    e_alb_cl     <- -0.46; label("Power exponent of serum albumin on CL (unitless)")           # Gupta 2012 Table III: Influence of albumin on CL = -0.46 (23.3% CV RSE)
-    e_tum_sld_cl <-  0.06; label("Power exponent of baseline tumor burden SLD on CL (unitless)") # Gupta 2012 Table III: Influence of tumor burden on CL = 0.06 (26.5% CV RSE)
-    e_ast_cl     <-  0.10; label("Power exponent of AST on CL (unitless)")                     # Gupta 2012 Table III: Influence of AST on CL = 0.10 (26.7% CV RSE)
-    e_wt_vc      <-  0.54; label("Power exponent of body weight on Vc (unitless)")             # Gupta 2012 Table III: Influence of body weight on Vc = 0.54 (7.6% CV RSE)
+    cov_wt_cl      <-  0.44; label("Power exponent of body weight on CL (unitless)")             # Gupta 2012 Table III: Influence of weight on CL = 0.44 (14.6% CV RSE)
+    cov_alb_cl     <- -0.46; label("Power exponent of serum albumin on CL (unitless)")           # Gupta 2012 Table III: Influence of albumin on CL = -0.46 (23.3% CV RSE)
+    cov_tum_sld_cl <-  0.06; label("Power exponent of baseline tumor burden SLD on CL (unitless)") # Gupta 2012 Table III: Influence of tumor burden on CL = 0.06 (26.5% CV RSE)
+    cov_ast_cl     <-  0.10; label("Power exponent of AST on CL (unitless)")                     # Gupta 2012 Table III: Influence of AST on CL = 0.10 (26.7% CV RSE)
+    cov_wt_vc      <-  0.54; label("Power exponent of body weight on Vc (unitless)")             # Gupta 2012 Table III: Influence of body weight on Vc = 0.54 (7.6% CV RSE)
 
     # Interindividual variability on log-normal scale: omega^2 = log(CV^2 + 1).
     # Note: Methods (p. 695) and Results (p. 696) state that a nondiagonal
@@ -98,11 +98,11 @@ Gupta_2012_trastuzumabEmtansine <- function() {
     # (Gupta 2012 Methods p. 695 and Results p. 697).
     # Reference subject: WT = 70 kg, ALB = 40 g/L, TUM_SLD = 80 mm (8 cm), AST = 31 U/L.
     cl <- exp(lcl + etalcl) *
-      (WT / 70)^e_wt_cl *
-      (ALB / 40)^e_alb_cl *
-      (TUM_SLD / 80)^e_tum_sld_cl *
-      (AST / 31)^e_ast_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+      (WT / 70)^cov_wt_cl *
+      (ALB / 40)^cov_alb_cl *
+      (TUM_SLD / 80)^cov_tum_sld_cl *
+      (AST / 31)^cov_ast_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     vp <- exp(lvp + etalvp)
     q  <- exp(lq)
 

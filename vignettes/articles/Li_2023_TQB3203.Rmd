@@ -75,12 +75,12 @@ in-file comment naming its origin. Collected here for review:
 | `lcl` (CL) | 3.97 L/h | Table 4; Eq. 10; Abstract; Discussion |
 | `lq` (CL2) | 1.95 L/h | Table 4 |
 | `lq2` (CL3) | 10.58 L/h | Table 4 |
-| `e_bmi_cl` | 0.78 | Table 4 "BMI on CL"; exponent in Eq. 10; Results 3.3 |
-| `e_dbil_cl` | -0.24 | Table 4 "DBIL on CL"; exponent in Eq. 10; Results 3.3 |
-| `e_dbil_q` | -1.77 | Table 4 "DBIL on CL2" |
-| `e_lbm_q` | -2.55 | Table 4 "LBW on CL2" |
-| `e_lbm_vc` | 1.18 | Table 4 "LBW on V1"; exponent in Eq. 9; Results 3.3 |
-| `e_lbm_vp` | -1.41 | Table 4 "LBW on V2" |
+| `cov_bmi_cl` | 0.78 | Table 4 "BMI on CL"; exponent in Eq. 10; Results 3.3 |
+| `cov_dbil_cl` | -0.24 | Table 4 "DBIL on CL"; exponent in Eq. 10; Results 3.3 |
+| `cov_dbil_q` | -1.77 | Table 4 "DBIL on CL2" |
+| `cov_lbm_q` | -2.55 | Table 4 "LBW on CL2" |
+| `cov_lbm_vc` | 1.18 | Table 4 "LBW on V1"; exponent in Eq. 9; Results 3.3 |
+| `cov_lbm_vp` | -1.41 | Table 4 "LBW on V2" |
 | Covariate functional form `(Cov/Cov_median)^theta` | n/a | Eq. 7 |
 | BMI median 23.44 kg/m^2 | normalizing constant | Results 3.3; Table 1 |
 | DBIL median 2.82 umol/L | normalizing constant | Results 3.3; Table 1 |

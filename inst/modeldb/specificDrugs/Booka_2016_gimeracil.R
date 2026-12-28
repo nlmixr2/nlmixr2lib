@@ -63,7 +63,7 @@ Booka_2016_gimeracil <- function() {
     # Table 2 multiplies it by BSA to give CL/F in L/h.
     lka <- log(1.04); label("First-order absorption rate constant Ka (1/h)") # Table 2 / Table S1: Ka 1.04 1/h (SE 0.252)
     lcl_nonrenal <- log(3.77); label("CLcr-independent (intercept) arm of CL/F per m^2 BSA (L/h/m^2)") # Table S1: THETA(1) 3.77 (SE 1.65); Table 2 intercept 3.77
-    e_crcl_cl_renal <- 0.403; label("Slope of CL/F per m^2 BSA on Cockcroft-Gault CLcr (L/h/m^2/(mL/min))") # Table S1: THETA(2) 0.403 (SE 0.0873); Table 2 slope 0.403
+    cov_crcl_cl_renal <- 0.403; label("Slope of CL/F per m^2 BSA on Cockcroft-Gault CLcr (L/h/m^2/(mL/min))") # Table S1: THETA(2) 0.403 (SE 0.0873); Table 2 slope 0.403
     lvc <- log(200); label("Apparent volume of distribution V/F per m^2 BSA (L/m^2)") # Table 2 / Table S1: V/F 200 x BSA L (SE 29.7)
 
     # Inter-individual variability -- Supplementary Table S1 omega^2 values
@@ -79,7 +79,7 @@ Booka_2016_gimeracil <- function() {
   model({
     # 1. Individual parameters (apparent, per mg of tegafur dosed)
     ka <- exp(lka + etalka)
-    cl <- (exp(lcl_nonrenal) + e_crcl_cl_renal * CRCL) * BSA * exp(etalcl)
+    cl <- (exp(lcl_nonrenal) + cov_crcl_cl_renal * CRCL) * BSA * exp(etalcl)
     vc <- exp(lvc + etalvc) * BSA
 
     # 2. Micro-constant

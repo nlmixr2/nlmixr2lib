@@ -47,8 +47,8 @@ Frymoyer_2013_gentamicin <- function() {
       reference_category = NULL,
       notes = paste(
         "Time-fixed per subject (a single SCr value drawn on PNA day 1).",
-        "Enters CL as a power effect (CREAT/1 mg/dL)^e_creat_cl with",
-        "e_creat_cl = -0.566, as printed in the Table 2 footnote equation",
+        "Enters CL as a power effect (CREAT/1 mg/dL)^cov_creat_cl with",
+        "cov_creat_cl = -0.566, as printed in the Table 2 footnote equation",
         "CL (L/h) = 0.111 x (Birthweight/3.3 kg)^0.75 x (1/Cr, mg/dl)^0.566",
         "and reprinted in Frymoyer 2013 J Perinatol Methods. The reference",
         "is therefore 1 mg/dL, not the cohort median 0.9 mg/dL (Table 1 IQR",
@@ -179,15 +179,15 @@ Frymoyer_2013_gentamicin <- function() {
     # volume of distribution was implemented using an allometric model with
     # the exponent defining the relationship fixed to 0.75 and 1,
     # respectively.' Reported without uncertainty (canonical fixed exponents).
-    e_wt_birth_cl <- fixed(0.75); label("Allometric birth-weight exponent on CL (unitless)") # Frymoyer 2013 Methods: BW exponent on CL fixed at 0.75
-    e_wt_birth_vc <- fixed(1.0);  label("Allometric birth-weight exponent on Vc (unitless)")  # Frymoyer 2013 Methods: BW exponent on V fixed at 1
+    cov_wt_birth_cl <- fixed(0.75); label("Allometric birth-weight exponent on CL (unitless)") # Frymoyer 2013 Methods: BW exponent on CL fixed at 0.75
+    cov_wt_birth_vc <- fixed(1.0);  label("Allometric birth-weight exponent on Vc (unitless)")  # Frymoyer 2013 Methods: BW exponent on V fixed at 1
 
     # Power effect of serum creatinine (PNA day 1) on CL. The Table 2
     # footnote prints the term as (1/Cr)^0.566, i.e. (CREAT/1)^-0.566,
     # so higher SCr lowers CL; the Results narrative agrees ('a typical
     # neonate with SCr 1.4 mg/dL had a clearance 27% lower than a neonate
     # with SCr 0.8 mg/dL': (1.4/0.8)^(-0.566) = 0.729).
-    e_creat_cl <- -0.566; label("Power exponent of (CREAT/1 mg/dL) on CL (unitless)")    # Frymoyer 2013 Table 2 final-model 'Exponent accounting for SCr effect on CL' = 0.566 (RSE 21.9%); sign from the footnote term (1/Cr)^0.566
+    cov_creat_cl <- -0.566; label("Power exponent of (CREAT/1 mg/dL) on CL (unitless)")    # Frymoyer 2013 Table 2 final-model 'Exponent accounting for SCr effect on CL' = 0.566 (RSE 21.9%); sign from the footnote term (1/Cr)^0.566
 
     # Inter-individual variability (Frymoyer 2013 Table 2 final-model
     # 'Inter-individual variability of CL, %CV' = 16.1%). Reported as
@@ -209,11 +209,11 @@ Frymoyer_2013_gentamicin <- function() {
     # ----- Derived covariate terms -----
     # References from the Table 2 footnote equation: BW 3.3 kg, SCr
     # 1 mg/dL (the SCr term is printed as (1/Cr)^0.566).
-    f_creat_cl <- (CREAT / 1) ^ e_creat_cl
+    f_creat_cl <- (CREAT / 1) ^ cov_creat_cl
 
     # ----- Individual PK parameters -----
-    cl <- exp(lcl + etalcl) * (WT_BIRTH / 3.3) ^ e_wt_birth_cl * f_creat_cl
-    vc <- exp(lvc)          * (WT_BIRTH / 3.3) ^ e_wt_birth_vc
+    cl <- exp(lcl + etalcl) * (WT_BIRTH / 3.3) ^ cov_wt_birth_cl * f_creat_cl
+    vc <- exp(lvc)          * (WT_BIRTH / 3.3) ^ cov_wt_birth_vc
 
     kel <- cl / vc
 

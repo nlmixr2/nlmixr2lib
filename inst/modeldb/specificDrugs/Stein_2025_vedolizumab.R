@@ -140,19 +140,19 @@ Stein_2025_vedolizumab <- function() {
     lkm   <- log(1.107); label("Michaelis-Menten half-saturation concentration (ug/mL)")        # Table S3: KM = 1.107 mg/L = 1.107 ug/mL (SE 119.6% CV)
 
     # Estimated covariate effects -- Stein 2025 Supplemental Table 3 and Methods equation
-    e_wt_cl        <-  0.374; label("Power exponent of body weight on CL; reference 70 kg (unitless)")    # Table S3: Effect of weight on Clearance = 0.374 (SE 7.9% CV)
-    e_alb_cl       <- -1.18;  label("Power exponent of serum albumin on CL; reference 4 g/dL (unitless)") # Table S3: Effect of Albumin on Clearance = -1.18 (SE 2.3% CV)
-    e_prior_bio_cl <-  0.165; label("Fractional change in CL with prior biologic exposure (unitless)")    # Table S3: Effect of Prior Biologics on Clearance = 0.165 (SE 46.2% CV)
-    e_wt_vc        <-  0.464; label("Power exponent of body weight on Vc; reference 70 kg (unitless)")    # Table S3: Effect of weight on Vc = 0.464 (SE 4.7% CV)
+    cov_wt_cl        <-  0.374; label("Power exponent of body weight on CL; reference 70 kg (unitless)")    # Table S3: Effect of weight on Clearance = 0.374 (SE 7.9% CV)
+    cov_alb_cl       <- -1.18;  label("Power exponent of serum albumin on CL; reference 4 g/dL (unitless)") # Table S3: Effect of Albumin on Clearance = -1.18 (SE 2.3% CV)
+    cov_prior_bio_cl <-  0.165; label("Fractional change in CL with prior biologic exposure (unitless)")    # Table S3: Effect of Prior Biologics on Clearance = 0.165 (SE 46.2% CV)
+    cov_wt_vc        <-  0.464; label("Power exponent of body weight on Vc; reference 70 kg (unitless)")    # Table S3: Effect of weight on Vc = 0.464 (SE 4.7% CV)
 
     # Allometric exponents on Vp, Q, and Vmax -- omitted from Table S3 but explicitly
     # reported as active in Results ('weight was found to impact clearance, central and
     # peripheral volumes of distribution, intercompartmental clearance and Vmax'; Vp
     # 0.41-3.84 L across 12.1-112 kg) and inherited from the Rosario 2015 Bayesian prior
     # (Rosario_2015_vedolizumab Table S4: 1 on Vp, 0.75 on Q, 0.75 on Vmax).
-    e_wt_vp   <- fixed(1);    label("Allometric exponent of weight on Vp, taken from Rosario 2015 prior (unitless)")   # Results text (Vp 0.41-3.84 L across 12.1-112 kg) and Rosario 2015 Table S4
-    e_wt_q    <- fixed(0.75); label("Allometric exponent of weight on Q, taken from Rosario 2015 prior (unitless)")    # Results text and Rosario 2015 Table S4
-    e_wt_vmax <- fixed(0.75); label("Allometric exponent of weight on Vmax, taken from Rosario 2015 prior (unitless)") # Results text and Rosario 2015 Table S4
+    cov_wt_vp   <- fixed(1);    label("Allometric exponent of weight on Vp, taken from Rosario 2015 prior (unitless)")   # Results text (Vp 0.41-3.84 L across 12.1-112 kg) and Rosario 2015 Table S4
+    cov_wt_q    <- fixed(0.75); label("Allometric exponent of weight on Q, taken from Rosario 2015 prior (unitless)")    # Results text and Rosario 2015 Table S4
+    cov_wt_vmax <- fixed(0.75); label("Allometric exponent of weight on Vmax, taken from Rosario 2015 prior (unitless)") # Results text and Rosario 2015 Table S4
 
     # Inter-individual variability -- Stein 2025 Supplemental Table 3
     # Translated from reported %CV via omega^2 = log(CV^2 + 1) and
@@ -189,13 +189,13 @@ Stein_2025_vedolizumab <- function() {
 
     # 2. Individual PK parameters
     cl <- exp(lcl + etalcl) *
-      (WT / 70)^e_wt_cl *
-      (alb_gdL / 4)^e_alb_cl *
-      (1 + e_prior_bio_cl * PRIOR_BIO)
-    vc   <- exp(lvc   + etalvc)   * (WT / 70)^e_wt_vc
-    vp   <- exp(lvp   + etalvp)   * (WT / 70)^e_wt_vp
-    q    <- exp(lq    + etalq)    * (WT / 70)^e_wt_q
-    vmax <- exp(lvmax + etalvmax) * (WT / 70)^e_wt_vmax
+      (WT / 70)^cov_wt_cl *
+      (alb_gdL / 4)^cov_alb_cl *
+      (1 + cov_prior_bio_cl * PRIOR_BIO)
+    vc   <- exp(lvc   + etalvc)   * (WT / 70)^cov_wt_vc
+    vp   <- exp(lvp   + etalvp)   * (WT / 70)^cov_wt_vp
+    q    <- exp(lq    + etalq)    * (WT / 70)^cov_wt_q
+    vmax <- exp(lvmax + etalvmax) * (WT / 70)^cov_wt_vmax
     km   <- exp(lkm   + etalkm)
 
     # 3. Micro-constants

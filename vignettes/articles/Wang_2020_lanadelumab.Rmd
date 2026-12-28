@@ -84,13 +84,13 @@ collected here.
 | PK `lka` | log(0.0179 1/h) | Table S11 'Ka (1/h)' |
 | PK `lcl` | log(0.0249 L/h) | Table S11 'CL/F (L/h)'; main text 0.0249 L/h |
 | PK `lvc` | log(12.8 L) | Table S11 'V/F (L)' |
-| PK `e_wt_cl` | 0.891 | Table S11 'CL/F x Weight (WT/70)' |
-| PK `e_wt_vc` | 0.717 | Table S11 'V/F x Weight (WT/70)' |
-| PK `e_dis_healthy_cl` | 0.870 | Table S11 'x If Healthy Subjects' |
+| PK `cov_wt_cl` | 0.891 | Table S11 'CL/F x Weight (WT/70)' |
+| PK `cov_wt_vc` | 0.717 | Table S11 'V/F x Weight (WT/70)' |
+| PK `cov_dis_healthy_cl` | 0.870 | Table S11 'x If Healthy Subjects' |
 | PK `etalka`, `etalcl`, `etalvc` | 0.08399, 0.09575, 0.08399 | Table S11 'IIV(%)' 29.6, 31.7, 29.6 as log(1 + CV^2) |
 | PK `addSd`, `propSd` | 0.106 ug/mL, 0.1501 | Table S11 residual error |
 | PD `lkin` | log(11.8 %/h) | Table S17 'Kin' |
-| PD `e_dis_healthy_kin` | 0.209 | Table S17 'If Healthy' |
+| PD `cov_dis_healthy_kin` | 0.209 | Table S17 'If Healthy' |
 | PD `lkout` | log(0.367 1/h) | Table S17 'Kout' |
 | PD `limax` | log(0.537) | Table S17 'Imax (%)' 53.7 |
 | PD `lic50` | log(5.71 ug/mL) | Table S17 'IC50' |
@@ -99,7 +99,7 @@ collected here.
 | PD `propSd_chmwk` | 0.449 | Table S17 'Proportional Error (%)' |
 | PK/PD equations | one compartment, first-order absorption; `d/dt(chmwk) = Kin (1 - Imax C^g/(IC50^g + C^g)) - Kout chmwk` | Main text Results; Table S17 |
 | Rate `lbase` | log(2.01) | Table S18 'Intercept' |
-| Rate `e_haerate_bl_base` | 0.697 | Table S18 'Effect HAE Frequency at Baseline on Intercept' |
+| Rate `cov_haerate_bl_base` | 0.697 | Table S18 'Effect HAE Frequency at Baseline on Intercept' |
 | Rate `slope_pbo` | -0.0824 1/month | Table S18 'Placebo Effect' |
 | Rate `emax` | -3.74 | Table S18 'Emax' |
 | Rate `lec50` | log(4.03 ug/mL) | Table S18 'EC50' |

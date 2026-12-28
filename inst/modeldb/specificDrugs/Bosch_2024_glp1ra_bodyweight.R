@@ -229,13 +229,13 @@ Bosch_2024_glp1ra_bodyweight <- function() {
     label("Log of liraglutide clearance at reference covariates; reference 90 kg male (L/day)")                 # supplement S10 (CLlira = 1.11 * 24 = 26.64 L/d at WT = 90 kg, male)
     lvclira_ref <- fixed(log(0.16))
     label("Log of liraglutide central volume of distribution at reference covariates; reference 90 kg male (L)") # supplement S10 (VClira = 0.16 L at WT = 90 kg, male)
-    e_wt_cl_lira   <- fixed(0.703)
+    cov_wt_cl_lira   <- fixed(0.703)
     label("Allometric exponent on WT for liraglutide CL (unitless)")                                          # supplement S10 ((BW0 / 90)^0.703)
-    e_wt_vc_lira   <- fixed(1.24)
+    cov_wt_vc_lira   <- fixed(1.24)
     label("Allometric exponent on WT for liraglutide Vc (unitless)")                                          # supplement S10 ((BW0 / 90)^1.24)
-    e_male_cl_lira <- fixed(log(1.32))
+    cov_male_cl_lira <- fixed(log(1.32))
     label("Log multiplier on liraglutide CL for males; applied as multiplier 1.32 if SEXF = 0 (unitless)")    # supplement S10 (1.32^MALE)
-    e_male_vc_lira <- fixed(log(1.4))
+    cov_male_vc_lira <- fixed(log(1.4))
     label("Log multiplier on liraglutide Vc for males; applied as multiplier 1.4 if SEXF = 0 (unitless)")     # supplement S10 (1.4^MALE)
 
     # ===== Semaglutide PK (Bosch 2024 supplement S10; values from Carlsson Petri et al. 2018) =====
@@ -245,7 +245,7 @@ Bosch_2024_glp1ra_bodyweight <- function() {
     label("Log of semaglutide central volume of distribution at reference covariates; not WT-scaled in supplement (L)") # supplement S10 (VCsema = 12.2 L)
     lclsema_ref <- fixed(log(0.0478 * 24))
     label("Log of semaglutide clearance at reference covariates; reference 85 kg (L/day)")                       # supplement S10 (CLsema = 0.0478 * 24 = 1.1472 L/d at WT = 85 kg)
-    e_wt_cl_sema <- fixed(0.774)
+    cov_wt_cl_sema <- fixed(0.774)
     label("Allometric exponent on WT for semaglutide CL (unitless)")                                          # supplement S10 ((BW0 / 85)^0.774)
 
     # ===== Residual error =====
@@ -272,14 +272,14 @@ Bosch_2024_glp1ra_bodyweight <- function() {
     # Liraglutide: MALE = 1 - SEXF; supplement multiplier 1.32^MALE on CL, 1.4^MALE on Vc.
     male_indicator <- 1 - SEXF
     kalira <- exp(lkalira)
-    cl_lira <- exp(lcl_lira_ref + e_wt_cl_lira * log(WT / 90) + e_male_cl_lira * male_indicator)
-    vc_lira <- exp(lvclira_ref + e_wt_vc_lira * log(WT / 90) + e_male_vc_lira * male_indicator)
+    cl_lira <- exp(lcl_lira_ref + cov_wt_cl_lira * log(WT / 90) + cov_male_cl_lira * male_indicator)
+    vc_lira <- exp(lvclira_ref + cov_wt_vc_lira * log(WT / 90) + cov_male_vc_lira * male_indicator)
     kel_lira <- cl_lira / vc_lira
 
     # Semaglutide: WT scaling on CL only (Vc not scaled per supplement).
     kasema <- exp(lkasema)
     vcsema <- exp(lvcsema_ref)
-    clsema <- exp(lclsema_ref + e_wt_cl_sema * log(WT / 85))
+    clsema <- exp(lclsema_ref + cov_wt_cl_sema * log(WT / 85))
     kelsema <- clsema / vcsema
 
     # ===== Initial-condition derivations (Bosch 2024 supplement S10) =====

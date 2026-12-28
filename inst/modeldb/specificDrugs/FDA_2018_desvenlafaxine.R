@@ -109,9 +109,9 @@ FDA_2018_desvenlafaxine <- function() {
     ltlag <- log(0.276); label("Lag time of the first-order absorption (h)") # Table 2: theta6 LAG = 0.276 h (SE 5.6%)
 
     # Covariate effects -- Table 2 (p. 20)
-    e_wt_cl_vc <- 0.599; label("Power exponent of WT/70 on CL/F and V/F (unitless)") # Table 2: theta8 'Weight on CL/F, V/F' = 0.599 (SE 11.2%)
-    e_age_vc <- 0.804; label("Power exponent of AGE/12 on V/F (unitless)") # Table 2: theta14 'Age on V/F' = 0.804 (SE 27.5%)
-    e_ae_emesis_ffo <- 1.32; label("Multiplicative factor on F1 with emesis (unitless)") # Table 2: theta26 'Emesis on F1' = 1.32 (SE 6.0%)
+    cov_wt_cl_vc <- 0.599; label("Power exponent of WT/70 on CL/F and V/F (unitless)") # Table 2: theta8 'Weight on CL/F, V/F' = 0.599 (SE 11.2%)
+    cov_age_vc <- 0.804; label("Power exponent of AGE/12 on V/F (unitless)") # Table 2: theta14 'Age on V/F' = 0.804 (SE 27.5%)
+    cov_ae_emesis_ffo <- 1.32; label("Multiplicative factor on F1 with emesis (unitless)") # Table 2: theta26 'Emesis on F1' = 1.32 (SE 6.0%)
 
     # IIV -- Table 2 reports IIV as 100*sqrt(omega^2) (70.7% = sqrt(0.50); 10% = sqrt(0.01)),
     # so omega^2 = (CV)^2. Table 2 prints IIV F1, D2 and Lag as fractions (1.79, 0.1, 0.1)
@@ -129,15 +129,15 @@ FDA_2018_desvenlafaxine <- function() {
 
   model({
     # Individual parameters; reference weight 70 kg and age 12 years (Figures 5-7)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_vc
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_cl_vc * (AGE / 12)^e_age_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_vc
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_cl_vc * (AGE / 12)^cov_age_vc
     ka <- exp(lka + etalka)
     d2 <- exp(ld2 + etald2)
     tlag <- exp(ltlag + etaltlag)
 
     # First-order fraction F1 on the logit scale, scaled by the emesis factor and capped at 1
     logitffo_ind <- logitffo + etalogitffo
-    ffo <- min(1, expit(logitffo_ind) * e_ae_emesis_ffo^AE_EMESIS)
+    ffo <- min(1, expit(logitffo_ind) * cov_ae_emesis_ffo^AE_EMESIS)
 
     kel <- cl / vc
 

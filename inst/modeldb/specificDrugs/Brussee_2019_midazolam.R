@@ -111,10 +111,10 @@ Brussee_2019_midazolam <- function() {
     lq <- log(121.8); label("Apparent intercompartmental clearance at 30.2 kg (L/h)") # Table II: (Q/F)_30.2kg = 121.8 L/h (RSE 21%)
 
     # Body-weight power exponents (Table II)
-    e_wt_cl <- 0.874; label("Body weight power exponent on CL/F (unitless)")         # Table II: k1 = 0.874 (RSE 13%); Eq. 5 CYP3A scaling exponent
-    e_wt_vc <- 1.88; label("Body weight power exponent on Vc/F (unitless)")          # Table II: k2 = 1.88 (RSE 17%)
-    e_wt_vp <- 0.91; label("Body weight power exponent on Vp/F (unitless)")          # Table II: k3 = 0.91 (RSE 23%)
-    e_wt_q <- fixed(0.75); label("Body weight power exponent on Q/F (unitless)")     # Table II: k4 = 0.75 fix
+    cov_wt_cl <- 0.874; label("Body weight power exponent on CL/F (unitless)")         # Table II: k1 = 0.874 (RSE 13%); Eq. 5 CYP3A scaling exponent
+    cov_wt_vc <- 1.88; label("Body weight power exponent on Vc/F (unitless)")          # Table II: k2 = 1.88 (RSE 17%)
+    cov_wt_vp <- 0.91; label("Body weight power exponent on Vp/F (unitless)")          # Table II: k3 = 0.91 (RSE 23%)
+    cov_wt_q <- fixed(0.75); label("Body weight power exponent on Q/F (unitless)")     # Table II: k4 = 0.75 fix
 
     # Interindividual variability (Table II, reported as variance omega^2)
     etalcl ~ 0.158  # Table II: 'omega^2 CL/F' = 0.158 (RSE 41%)
@@ -130,10 +130,10 @@ Brussee_2019_midazolam <- function() {
 
     # Individual PK parameters (Eq. 1, Eq. 3, Table II)
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / wt_ref)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / wt_ref)^e_wt_vc
-    vp <- exp(lvp) * (WT / wt_ref)^e_wt_vp
-    q <- exp(lq) * (WT / wt_ref)^e_wt_q
+    cl <- exp(lcl + etalcl) * (WT / wt_ref)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / wt_ref)^cov_wt_vc
+    vp <- exp(lvp) * (WT / wt_ref)^cov_wt_vp
+    q <- exp(lq) * (WT / wt_ref)^cov_wt_q
 
     # Micro-constants
     kel <- cl / vc

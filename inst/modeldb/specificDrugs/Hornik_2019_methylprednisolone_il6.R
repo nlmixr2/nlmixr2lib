@@ -131,9 +131,9 @@ Hornik_2019_methylprednisolone_il6 <- function() {
     lvp <- log(16.81); label("Peripheral volume of distribution for a 3.2 kg neonate (L)") # Table 2 'Vp/F (L, 3.2 kg)' = 16.81
     lka <- log(0.41); label("Formation rate constant of methylprednisolone from the sodium succinate prodrug, Kf (1/h)") # Table 2 'Kf (1/hour)' = 0.41
 
-    e_wt_cl_q <- 1.24; label("Power exponent of (WT / 3.2 kg) on CL and Q (unitless)") # Table 2 'WT exponent on CL and Q' = 1.24
-    e_wt_vc_vp <- fixed(1); label("Power exponent of (WT / 3.2 kg) on Vc and Vp (unitless)") # Methods; Data S3 LSV = (WTKG/3.2)**1, not estimated
-    e_t_cpb_cl <- -0.47; label("Power exponent of (T_CPB / 156.5 min) on post-CPB CL (unitless)") # Table 2 'CPB time on CL' = -0.47
+    cov_wt_cl_q <- 1.24; label("Power exponent of (WT / 3.2 kg) on CL and Q (unitless)") # Table 2 'WT exponent on CL and Q' = 1.24
+    cov_wt_vc_vp <- fixed(1); label("Power exponent of (WT / 3.2 kg) on Vc and Vp (unitless)") # Methods; Data S3 LSV = (WTKG/3.2)**1, not estimated
+    cov_t_cpb_cl <- -0.47; label("Power exponent of (T_CPB / 156.5 min) on post-CPB CL (unitless)") # Table 2 'CPB time on CL' = -0.47
 
     # IIV reported as %CV (Table 2); omega^2 = log(1 + CV^2). No IIV on Vp or
     # Kf (Data S3 V3 = TVV3, KA = THETA(5)).
@@ -152,7 +152,7 @@ Hornik_2019_methylprednisolone_il6 <- function() {
     lcpbe <- log(48.6); label("Fold increase in IL-6 production during CPB for RACHS-1 below 4, CPBE (unitless)") # Table 3 'CPBE' = 48.6
     pct_cpb_noint <- 21.4; label("Percentage of the CPB effect on IL-6 production that does not interact with methylprednisolone, PER (%)") # Table 3 'Percent of CPB effect not interacting with MP' = 21.4
     lthalf_cpb <- log(9.08); label("Half-life of the post-CPB withdrawal of the CPB effect on IL-6 production, CPBH (h)") # Table 3 'CPB effect half-life, hour' = 9.08
-    e_rachs1_cpbe <- 2.59; label("Multiplicative factor on CPBE for RACHS-1 of 4 or higher (unitless)") # Table 3 'RACHS-1 >= 4 on CPBE' = 2.59; Results CPBE = 48.6 x 2.59^(RACHS-1 >= 4)
+    cov_rachs1_cpbe <- 2.59; label("Multiplicative factor on CPBE for RACHS-1 of 4 or higher (unitless)") # Table 3 'RACHS-1 >= 4 on CPBE' = 2.59; Results CPBE = 48.6 x 2.59^(RACHS-1 >= 4)
 
     # IIV reported as %CV (Table 3); omega^2 = log(1 + CV^2). Data S2 carries
     # ETA(3) on BASE and ETA(6) on CPBEFFECT; the other PD etas are held at 0.
@@ -163,12 +163,12 @@ Hornik_2019_methylprednisolone_il6 <- function() {
   })
   model({
     # --- PK (Data S3 $PK; Table 2 footnote) ---------------------------------
-    allom_clq <- (WT / 3.2)^e_wt_cl_q
-    allom_v <- (WT / 3.2)^e_wt_vc_vp
+    allom_clq <- (WT / 3.2)^cov_wt_cl_q
+    allom_v <- (WT / 3.2)^cov_wt_vc_vp
 
     # CL = (3.88 x (1 - POSTCPB) + 3.88 x POSTCPB x (CPBtime/156.5)^-0.47) x (WT/3.2)^1.24
     cl <- exp(lcl + etalcl) *
-      ((1 - CPB_POST) + CPB_POST * (T_CPB / 156.5)^e_t_cpb_cl) *
+      ((1 - CPB_POST) + CPB_POST * (T_CPB / 156.5)^cov_t_cpb_cl) *
       allom_clq
     vc <- exp(lvc + etalvc) * allom_v
     q <- exp(lq + etalq) * allom_clq
@@ -210,7 +210,7 @@ Hornik_2019_methylprednisolone_il6 <- function() {
     if (RACHS1 >= 4) {
       rachs1_high <- 1
     }
-    cpbe <- exp(lcpbe + etalcpbe) * e_rachs1_cpbe^rachs1_high
+    cpbe <- exp(lcpbe + etalcpbe) * cov_rachs1_cpbe^rachs1_high
     cpbfx <- cpbe * cpbv # Eq. 6 CPBFX
 
     # --- IL-6 indirect response (Eqs. 3-5; Data S2 $DES) ---------------------

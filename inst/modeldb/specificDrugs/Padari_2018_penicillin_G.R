@@ -63,8 +63,8 @@ Padari_2018_penicillin_G <- function() {
     # Allometric exponents (fixed at the canonical Germovsek 2017 /
     # Anderson-Holford small-molecule renally-eliminated-drug pattern;
     # Padari 2018 Materials and Methods 'PK analyses').
-    e_wt_cl_q  <- fixed(0.75); label("Shared allometric exponent on CL and Q (unitless)")          # Padari 2018 Methods (Germovsek 2017 recommendation)
-    e_wt_vc_vp <- fixed(1.00); label("Shared allometric exponent on Vc and Vp (unitless)")         # Padari 2018 Methods (Germovsek 2017 recommendation)
+    cov_wt_cl_q  <- fixed(0.75); label("Shared allometric exponent on CL and Q (unitless)")          # Padari 2018 Methods (Germovsek 2017 recommendation)
+    cov_wt_vc_vp <- fixed(1.00); label("Shared allometric exponent on Vc and Vp (unitless)")         # Padari 2018 Methods (Germovsek 2017 recommendation)
 
     # Rhodin renal-maturation Hill function. Padari 2018 cites reference
     # 48 (Rhodin et al. 2009 Pediatr Nephrol 24:67-76) for the sigmoid
@@ -102,10 +102,10 @@ Padari_2018_penicillin_G <- function() {
 
     # Individual PK parameters with allometric size scaling (reference
     # 70 kg) and the PMA-driven renal-maturation factor on CL.
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q  * fmat
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    q  <- exp(lq)           * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q  * fmat
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    q  <- exp(lq)           * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp
 
     # Micro-constants for the two-compartment ODE system.
     kel <- cl / vc

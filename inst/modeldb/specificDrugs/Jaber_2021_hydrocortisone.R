@@ -84,13 +84,13 @@ Jaber_2021_hydrocortisone <- function() {
     lktr <- log(8.2); label("Transit rate constant, Erlang shape (1/h)") # Table 1 'KTR' Erlang = 8.2
     lktr_splitpeak <- log(5.2); label("Transit rate constant, split-peak shape (1/h)") # Table 1 'KTR' Split-Peak = 5.2
     logitffo <- log((1 - 0.78) / 0.78); label("Logit of the first-order fraction of a split-peak dose (unitless)") # Table 1 'Fraction (%)' Split-Peak = 78 is the share routed through the transit chain (control stream 'F1 = FR', Figure 2C 'Dose x F'); first-order share = 1 - 0.78
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of weight on CL (unitless)") # control stream '.75*LOG(WT/70)'
-    e_wt_vc <- fixed(1); label("Allometric exponent of weight on V (unitless)") # control stream '+ LOG(WT/70)'
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of weight on CL (unitless)") # control stream '.75*LOG(WT/70)'
+    cov_wt_vc <- fixed(1); label("Allometric exponent of weight on V (unitless)") # control stream '+ LOG(WT/70)'
 
     # ---- Endogenous cortisol (supplementary control stream $THETA; final status not confirmed by the paper) ----
     lkin <- log(3.26); label("Scale of endogenous cortisol production, simple-virilizing CAH, at 70 kg (unitless)") # control stream $THETA 9 'CORT SV' = 3.26
     lkin_salt_wasting <- log(1.15); label("Scale of endogenous cortisol production, salt-wasting CAH, at 70 kg (unitless)") # control stream $THETA 8 'CORT SW' = 1.15
-    e_wt_kin <- fixed(0.75); label("Allometric exponent of weight on the endogenous production scale (unitless)") # control stream 'TVCORT = ... + 0.75*LOG(WT/70)'
+    cov_wt_kin <- fixed(0.75); label("Allometric exponent of weight on the endogenous production scale (unitless)") # control stream 'TVCORT = ... + 0.75*LOG(WT/70)'
     lic50 <- log(1.55); label("Exogenous cortisol concentration giving half-maximal suppression of endogenous production (ug/dL)") # control stream $THETA 10 'IC50' = 1.55
     hill <- fixed(3); label("Hill coefficient of the suppression (unitless)") # control stream 'GAM = 3'
 
@@ -120,15 +120,15 @@ Jaber_2021_hydrocortisone <- function() {
 
   model({
     # Exogenous PK
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     ka <- exp(lka * (1 - ABS_SPLITPEAK) + lka_splitpeak * ABS_SPLITPEAK + etalka)
     ktr <- exp(lktr * (1 - ABS_SPLITPEAK) + lktr_splitpeak * ABS_SPLITPEAK + etalktr)
     ffo <- expit(logitffo + etalogitffo)
     kel <- cl / vc
 
     # Endogenous cortisol production scale and suppression
-    kin <- exp(lkin * (1 - DIS_CAH_SALT_WASTING) + lkin_salt_wasting * DIS_CAH_SALT_WASTING + etalkin) * (WT / 70)^e_wt_kin
+    kin <- exp(lkin * (1 - DIS_CAH_SALT_WASTING) + lkin_salt_wasting * DIS_CAH_SALT_WASTING + etalkin) * (WT / 70)^cov_wt_kin
     ic50 <- exp(lic50 + etalic50)
     kout <- exp(lkout)
 

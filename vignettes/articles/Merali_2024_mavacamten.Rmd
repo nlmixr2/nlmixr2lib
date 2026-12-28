@@ -59,24 +59,24 @@ The same information is available programmatically via
 | `VLVOTg = VLVOTg0 * PBO(t) * exp(-kMAVA * Cavg168)` | -- | Results, first equation |
 | `PBO(t) = PBOMAX + (1 - PBOMAX) * exp(-kPBO * t)` | -- | Results, second equation |
 | `lrbase` (log VLVOTg0, ref.) | 4.22 | Table 2, 'Log(VLVOTg0.REF), log(mm Hg)' |
-| `e_lvot_gradient_valsalva_bl_rbase` | 0.521 | Table 2, 'Log(VLVOTg0) ~ log(VLVOTg0/69)' |
-| `e_ntprobnp_rbase` | 0.108 | Table 2, 'Log(VLVOTg0) ~ log(NT-proBNP/736)' |
+| `cov_lvot_gradient_valsalva_bl_rbase` | 0.521 | Table 2, 'Log(VLVOTg0) ~ log(VLVOTg0/69)' |
+| `cov_ntprobnp_rbase` | 0.108 | Table 2, 'Log(VLVOTg0) ~ log(NT-proBNP/736)' |
 | `lslope` (log kMAVA, ref.) | -5.66 | Table 2, 'Log(kMAVA.REF), log(1/(ng/mL))' |
-| `e_lvot_gradient_valsalva_bl_slope` | 0.438 | Table 2, 'Log(kMAVA) ~ log(VLVOTg0/69)' |
+| `cov_lvot_gradient_valsalva_bl_slope` | 0.438 | Table 2, 'Log(kMAVA) ~ log(VLVOTg0/69)' |
 | `lkplacebo` | log(0.0373 /week) | Table 2, 'kPBO, 1/wk' |
 | `pbomax` | 0.8767 (fixed) | Table 2, 'VLVOTgPBOMAX', and footnote |
 | `etalrbase`, `etalslope` | 24.5%, 43.3% CV; r = 0.010 | Table 2, IIV rows |
 | `expSd_lvot_gradient_valsalva` | 0.468 | Table 2, 'Residual SD (exponential error)' |
 | `LVEF = LVEF0 * (1 - kMAVA * Cavg168^qq)` | -- | Results, third equation |
 | `lrbase` (LVEF0, ref.) | log(74.0) | Table 2, 'LVEF0.REF, %' |
-| `e_lvef_bl_rbase` | 33.6 / 100 | Table 2, 'LVEF0 ~ log(LVEF0/74), %' |
-| `e_dis_hcm_nonobstructive_rbase` | -3.24 / 100 | Table 2, 'LVEF0 ~ nonobstructive HCM, %' |
-| `e_sexf_rbase` | 1.40 / 100 | Table 2, 'LVEF0 ~ female, %' |
+| `cov_lvef_bl_rbase` | 33.6 / 100 | Table 2, 'LVEF0 ~ log(LVEF0/74), %' |
+| `cov_dis_hcm_nonobstructive_rbase` | -3.24 / 100 | Table 2, 'LVEF0 ~ nonobstructive HCM, %' |
+| `cov_sexf_rbase` | 1.40 / 100 | Table 2, 'LVEF0 ~ female, %' |
 | `lslope` (log kMAVA, ref.) | -12.8 | Table 2, 'Log(kMAVA.REF), 1/(ng/mL)' |
-| `e_study_explorerhcm_slope` | 4.29 | Table 2, 'Log(kMAVA.REF) ~ all studies except EXPLORER-HCM' |
-| `e_lvef_bl_slope` | 1.73 | Table 2, 'Log(kMAVA.REF) ~ log(LVEF0/74)' |
+| `cov_study_explorerhcm_slope` | 4.29 | Table 2, 'Log(kMAVA.REF) ~ all studies except EXPLORER-HCM' |
+| `cov_lvef_bl_slope` | 1.73 | Table 2, 'Log(kMAVA.REF) ~ log(LVEF0/74)' |
 | `pow` (qq, ref.) | 1.69 | Table 2, 'qqREF' |
-| `e_study_explorerhcm_pow` | -0.64 | Table 2, 'qqREF ~ all studies except EXPLORER-HCM' |
+| `cov_study_explorerhcm_pow` | -0.64 | Table 2, 'qqREF ~ all studies except EXPLORER-HCM' |
 | `etalrbase`, `etalslope` | SD 2.38 / 100; 61.6% CV; r = -0.062 | Table 2, IIV rows |
 | `expSd_lvef` | 4.80 / 100 | Table 2, 'Residual SD' |
 | Reference patient | VLVOTg 69 mmHg, NT-proBNP 736 ng/L; male EXPLORER-HCM patient with obstructive HCM, LVEF 74% | Table 2 footnote |
@@ -191,15 +191,15 @@ th_v <- rxode2::rxode(mod_vlvotg)$theta
 th_l <- rxode2::rxode(mod_lvef)$theta
 cov_tab <- tibble::tribble(
   ~Parameter, ~Contrast, ~Ratio,
-  "VLVOTg0", "baseline VLVOTg 40 vs 69 mmHg", (40 / 69)^th_v[["e_lvot_gradient_valsalva_bl_rbase"]],
-  "VLVOTg0", "baseline VLVOTg 120 vs 69 mmHg", (120 / 69)^th_v[["e_lvot_gradient_valsalva_bl_rbase"]],
-  "VLVOTg0", "NT-proBNP 3000 vs 736 ng/L", (3 / 0.736)^th_v[["e_ntprobnp_rbase"]],
-  "kMAVA (VLVOTg)", "baseline VLVOTg 120 vs 69 mmHg", (120 / 69)^th_v[["e_lvot_gradient_valsalva_bl_slope"]],
-  "LVEF0", "baseline LVEF 60 vs 74%", (60 / 74)^th_l[["e_lvef_bl_rbase"]],
-  "LVEF0", "nonobstructive vs obstructive HCM", exp(th_l[["e_dis_hcm_nonobstructive_rbase"]]),
-  "LVEF0", "female vs male", exp(th_l[["e_sexf_rbase"]]),
-  "kMAVA (LVEF)", "baseline LVEF 60 vs 74%", (60 / 74)^th_l[["e_lvef_bl_slope"]],
-  "kMAVA (LVEF)", "other studies vs EXPLORER-HCM", exp(th_l[["e_study_explorerhcm_slope"]])
+  "VLVOTg0", "baseline VLVOTg 40 vs 69 mmHg", (40 / 69)^th_v[["cov_lvot_gradient_valsalva_bl_rbase"]],
+  "VLVOTg0", "baseline VLVOTg 120 vs 69 mmHg", (120 / 69)^th_v[["cov_lvot_gradient_valsalva_bl_rbase"]],
+  "VLVOTg0", "NT-proBNP 3000 vs 736 ng/L", (3 / 0.736)^th_v[["cov_ntprobnp_rbase"]],
+  "kMAVA (VLVOTg)", "baseline VLVOTg 120 vs 69 mmHg", (120 / 69)^th_v[["cov_lvot_gradient_valsalva_bl_slope"]],
+  "LVEF0", "baseline LVEF 60 vs 74%", (60 / 74)^th_l[["cov_lvef_bl_rbase"]],
+  "LVEF0", "nonobstructive vs obstructive HCM", exp(th_l[["cov_dis_hcm_nonobstructive_rbase"]]),
+  "LVEF0", "female vs male", exp(th_l[["cov_sexf_rbase"]]),
+  "kMAVA (LVEF)", "baseline LVEF 60 vs 74%", (60 / 74)^th_l[["cov_lvef_bl_slope"]],
+  "kMAVA (LVEF)", "other studies vs EXPLORER-HCM", exp(th_l[["cov_study_explorerhcm_slope"]])
 )
 cov_tab |>
   mutate(Ratio = signif(Ratio, 3)) |>

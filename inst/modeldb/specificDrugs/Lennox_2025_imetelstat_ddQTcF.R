@@ -44,7 +44,7 @@ Lennox_2025_imetelstat_ddQTcF <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Drives DeltaDeltaQTcF = e_on_treatment_e0 * ON_TREATMENT + slope *",
+        "Drives DeltaDeltaQTcF = cov_on_treatment_e0 * ON_TREATMENT + slope *",
         "CP_IMETELSTAT_UGML. Lennox 2025 regressed on the imetelstat plasma",
         "concentration measured by a validated hybridization-ELISA (LLOQ",
         "0.490 ug/mL) at the ECG time points, set to 0 for placebo",
@@ -125,7 +125,7 @@ Lennox_2025_imetelstat_ddQTcF <- function() {
     # (90% CI, -0.346 to 9.364; p = 0.1260)'; Figure 4 caption:
     # 'DeltaDeltaQTcF (ms) = 4.51 (ms) -0.024 (ms per ug/mL) x imetelstat
     # plasma concentration (ug/mL)'.
-    e_on_treatment_e0 <- 4.51
+    cov_on_treatment_e0 <- 4.51
     label("Treatment-specific intercept on DeltaDeltaQTcF (ms)")
 
     # Lennox 2025 Results: 'estimated population slope of the
@@ -149,7 +149,7 @@ Lennox_2025_imetelstat_ddQTcF <- function() {
     # slope * C + theta_bl * (QTcF_bl - mean) + time_k + eta. The
     # time-matched active-minus-placebo difference at the population-mean
     # baseline leaves theta_trt * TRT + slope * C (placebo C = 0).
-    QTcF <- e_on_treatment_e0 * ON_TREATMENT + slope * CP_IMETELSTAT_UGML
+    QTcF <- cov_on_treatment_e0 * ON_TREATMENT + slope * CP_IMETELSTAT_UGML
     QTcF ~ add(addSd)
   })
 }

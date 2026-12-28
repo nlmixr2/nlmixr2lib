@@ -82,8 +82,8 @@ Jansen_2023_itraconazole <- function() {
     # Allometric exponents, fixed a priori (Methods, Population
     # pharmacokinetic analysis) and applied in $PK as (WT/70)**0.75 and
     # (WT/70)**1.
-    e_wt_cl <- fixed(0.75);  label("Allometric exponent on clearances (unitless)")                               # Methods: "allometrically scaled to a total body weight of 70 kg with a fixed exponent of 3/4 for (intercompartmental) clearance"
-    e_wt_vc <- fixed(1.0);   label("Allometric exponent on volumes (unitless)")                                  # Methods: "and 1 for volumes of distribution"
+    cov_wt_cl <- fixed(0.75);  label("Allometric exponent on clearances (unitless)")                               # Methods: "allometrically scaled to a total body weight of 70 kg with a fixed exponent of 3/4 for (intercompartmental) clearance"
+    cov_wt_vc <- fixed(1.0);   label("Allometric exponent on volumes (unitless)")                                  # Methods: "and 1 for volumes of distribution"
 
     # IIV. Table 2 reports %CV back-transformed from the log-normal variance
     # via sqrt(exp(omega^2) - 1); the variances themselves are printed in the
@@ -115,14 +115,14 @@ Jansen_2023_itraconazole <- function() {
     ref_wt <- 70
 
     # Individual parameters - dissolved itraconazole ($PK CLP, VP1, QP, VP2).
-    cl <- exp(lcl + etalcl) * (WT / ref_wt)^e_wt_cl
-    vc <- exp(lvc)          * (WT / ref_wt)^e_wt_vc
-    q  <- exp(lq)           * (WT / ref_wt)^e_wt_cl
-    vp <- exp(lvp)          * (WT / ref_wt)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / ref_wt)^cov_wt_cl
+    vc <- exp(lvc)          * (WT / ref_wt)^cov_wt_vc
+    q  <- exp(lq)           * (WT / ref_wt)^cov_wt_cl
+    vp <- exp(lvp)          * (WT / ref_wt)^cov_wt_vc
 
     # Individual parameters - hydroxy-itraconazole ($PK CLM, VM).
-    cl_ohi <- exp(lcl_ohi + etalcl_ohi) * (WT / ref_wt)^e_wt_cl
-    vc_ohi <- exp(lvc_ohi)              * (WT / ref_wt)^e_wt_vc
+    cl_ohi <- exp(lcl_ohi + etalcl_ohi) * (WT / ref_wt)^cov_wt_cl
+    vc_ohi <- exp(lvc_ohi)              * (WT / ref_wt)^cov_wt_vc
 
     # The nanocrystal-bound volume is set equal to the itraconazole central
     # volume ($PK VN = THETA(2)*((WT/70)**1)*EXP(ETA(2))); the paper states

@@ -116,9 +116,9 @@ FDA_2006_modafinil <- function() {
     label("Absorption lag time (h)") # FDA review p. 9 table 'Lag Time (hr)' = 0.401 (SEM 9.3%)
 
     # Body-weight covariate effects
-    e_wt_cl <- 0.349
+    cov_wt_cl <- 0.349
     label("Exponent of body weight on CL/F, reference 40 kg (unitless)") # FDA review p. 9 table 'Exponent of weight on CL/F' = 0.349 (SEM 30.7%)
-    e_wt_vc <- 0.492
+    cov_wt_vc <- 0.492
     label("Additive slope of body weight on Vc/F, reference 40 kg (L/kg)") # FDA review p. 9 table 'Slope of weight on V/F (L/kg)' = 0.492 (SEM 20.3%)
 
     # Interindividual variability (log-normal; omega^2 = log(1 + CV^2))
@@ -135,8 +135,8 @@ FDA_2006_modafinil <- function() {
     # Individual parameters: weight on CL/F is a power model, weight on Vc/F is
     # an additive linear slope, both referenced to 40 kg (see covariateData).
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 40)^e_wt_cl
-    vc <- (exp(lvc) + e_wt_vc * (WT - 40)) * exp(etalvc)
+    cl <- exp(lcl + etalcl) * (WT / 40)^cov_wt_cl
+    vc <- (exp(lvc) + cov_wt_vc * (WT - 40)) * exp(etalvc)
     q <- exp(lq)
     vp <- exp(lvp)
 

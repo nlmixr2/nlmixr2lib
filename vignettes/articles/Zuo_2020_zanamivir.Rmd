@@ -54,12 +54,12 @@ Every `ini()` value carries an in-file source comment in
 | `lq` (70 kg) | log(4.82 L/h) | Table 2, final model |
 | `lvp` (V2, 70 kg) | log(6.52 L) | Table 2, final model |
 | `lcrcl_hinge` | log(97.0 mL/min) | Table 2, 'CL ~ CrCL (inflection point)' |
-| `e_crcl_cl` | 0.00929 min/mL | Table 2, 'CL ~ CrCL (slope)' (final model; prose quotes the full-model 0.00923) |
-| `e_flu_cl` | 0.756 | Table 2, 'CL ~ FLU' |
-| `e_flu_etalcl` | 3.10 | Table 2, 'IIV (CL) ~ FLU' |
-| `e_wt_vc_vp` | 0.711 | Table 2, 'V1/V2 ~ WT' |
-| `e_wt_q` | 0.658 | Table 2, 'Q ~ WT' |
-| `e_study_nai114346_vc_vp` | 0.729 | Table 2, 'V1/V2 ~ Study (NAI114346)' |
+| `cov_crcl_cl` | 0.00929 min/mL | Table 2, 'CL ~ CrCL (slope)' (final model; prose quotes the full-model 0.00923) |
+| `cov_flu_cl` | 0.756 | Table 2, 'CL ~ FLU' |
+| `cov_flu_etalcl` | 3.10 | Table 2, 'IIV (CL) ~ FLU' |
+| `cov_wt_vc_vp` | 0.711 | Table 2, 'V1/V2 ~ WT' |
+| `cov_wt_q` | 0.658 | Table 2, 'Q ~ WT' |
+| `cov_study_nai114346_vc_vp` | 0.729 | Table 2, 'V1/V2 ~ Study (NAI114346)' |
 | `etalcl` | 0.034372 = log(1 + 0.187^2) | Table 2, IIV CL 18.7 CV% |
 | `etalvc` | 0.114313 = log(1 + 0.348^2) | Table 2, IIV V1 34.8 CV% |
 | `propSd` | 0.262 | Table 2, proportional error 26.2 CV% |
@@ -76,7 +76,7 @@ ini_df <- rxode2::rxode(mod)$iniDf
 th <- setNames(ini_df$est, ini_df$name)
 
 cl_healthy <- exp(th[["lcl"]])
-cl_patient <- cl_healthy * th[["e_flu_cl"]]
+cl_patient <- cl_healthy * th[["cov_flu_cl"]]
 vss_70 <- exp(th[["lvc"]]) + exp(th[["lvp"]])
 
 typical <- tibble::tribble(
@@ -107,9 +107,9 @@ with, `CL = 300 / AUC`.
 
 ```{r crcl-equation}
 f_printed <- function(crcl) {
-  1 + th[["e_crcl_cl"]] * (pmin(crcl, exp(th[["lcrcl_hinge"]])) - exp(th[["lcrcl_hinge"]]))
+  1 + th[["cov_crcl_cl"]] * (pmin(crcl, exp(th[["lcrcl_hinge"]])) - exp(th[["lcrcl_hinge"]]))
 }
-f_prose <- function(crcl) pmin(crcl * th[["e_crcl_cl"]], 1)
+f_prose <- function(crcl) pmin(crcl * th[["cov_crcl_cl"]], 1)
 
 s6 <- tibble::tribble(
   ~renal, ~crcl_mid, ~auc_s6,
@@ -149,8 +149,8 @@ geometric CV of 64%:
 
 ```{r iiv-scale}
 omega2_cl <- th[["etalcl"]]
-cv_sd_scaled <- sqrt(exp(omega2_cl * th[["e_flu_etalcl"]]^2) - 1)
-cv_var_scaled <- sqrt(exp(omega2_cl * th[["e_flu_etalcl"]]) - 1)
+cv_sd_scaled <- sqrt(exp(omega2_cl * th[["cov_flu_etalcl"]]^2) - 1)
+cv_var_scaled <- sqrt(exp(omega2_cl * th[["cov_flu_etalcl"]]) - 1)
 knitr::kable(
   tibble::tibble(
     reading = c("eta multiplied by 3.10 (used)", "variance multiplied by 3.10"),
@@ -171,9 +171,9 @@ scaling the variance gives 33%. The model uses the former.
 ```{r half-life}
 thalf <- function(crcl, wt = 70) {
   cl <- cl_patient * f_printed(crcl)
-  vc <- exp(th[["lvc"]]) * (wt / 70)^th[["e_wt_vc_vp"]]
-  vp <- exp(th[["lvp"]]) * (wt / 70)^th[["e_wt_vc_vp"]]
-  q <- exp(th[["lq"]]) * (wt / 70)^th[["e_wt_q"]]
+  vc <- exp(th[["lvc"]]) * (wt / 70)^th[["cov_wt_vc_vp"]]
+  vp <- exp(th[["lvp"]]) * (wt / 70)^th[["cov_wt_vc_vp"]]
+  q <- exp(th[["lq"]]) * (wt / 70)^th[["cov_wt_q"]]
   k10 <- cl / vc
   k12 <- q / vc
   k21 <- q / vp

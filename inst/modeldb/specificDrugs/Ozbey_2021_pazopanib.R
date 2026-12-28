@@ -138,7 +138,7 @@ Ozbey_2021_pazopanib <- function() {
     # Table 1 row 'Cl/F (L h-1)' 0.458 (RSE 9.73%); Results text 'Cl/F = 0.458 L h-1'.
 
     # Covariate effect: power model on V/F (Methods Equation 4).
-    e_ast_vc <- -0.838; label("Power exponent on (AST / 36.5 U/L) for V/F (unitless)")
+    cov_ast_vc <- -0.838; label("Power exponent on (AST / 36.5 U/L) for V/F (unitless)")
     # Table 1 'Covariate (RSE%)' column 'ASAT: -0.838 (29)'; Methods text 'beta V/F = -0.838 (29%)'.
 
     # Inter-individual variability. The Table 1 footnote says IIV is
@@ -199,7 +199,7 @@ Ozbey_2021_pazopanib <- function() {
 
     # Individual parameters (Methods Equations 1, 2 and 4).
     ka <- exp(lka + etalka)
-    vc <- exp(lvc + etalvc + iov_vc) * (AST / 36.5)^e_ast_vc
+    vc <- exp(lvc + etalvc + iov_vc) * (AST / 36.5)^cov_ast_vc
     cl <- exp(lcl + etalcl + iov_cl)
 
     kel <- cl / vc

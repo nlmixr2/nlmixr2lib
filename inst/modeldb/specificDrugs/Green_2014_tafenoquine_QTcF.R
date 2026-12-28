@@ -101,9 +101,9 @@ Green_2014_tafenoquine_QTcF <- function() {
     # the reference cell is male, non-black ('Baseline male white+').
     rbase <- 399
     label("Baseline QTcF in male non-black subjects (ms)") # Table 3 'Baseline male white+' = 399 ms (RSE 0.3%)
-    e_sexf_rbase <- 11
+    cov_sexf_rbase <- 11
     label("Additive female shift on baseline QTcF (ms)") # Table 3 'Baseline female white+' 410 - 'Baseline male white+' 399 = +11 ms
-    e_race_black_rbase <- -8
+    cov_race_black_rbase <- -8
     label("Additive black-race shift on baseline QTcF (ms)") # Table 3 'Baseline male black race' 391 - 'Baseline male white+' 399 = -8 ms
 
     # Circadian placebo term: two additive cosine cycles (truncated Fourier
@@ -143,7 +143,7 @@ Green_2014_tafenoquine_QTcF <- function() {
 
   model({
     # Baseline with deterministic additive sex and race shifts and additive IIV.
-    rbase_i <- rbase + e_sexf_rbase * SEXF + e_race_black_rbase * RACE_BLACK +
+    rbase_i <- rbase + cov_sexf_rbase * SEXF + cov_race_black_rbase * RACE_BLACK +
       etarbase
 
     # Circadian placebo: an 8-hour plus a 24-hour cosine. Acrophases are

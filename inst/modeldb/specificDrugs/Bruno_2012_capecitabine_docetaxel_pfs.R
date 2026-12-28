@@ -110,16 +110,16 @@ Bruno_2012_capecitabine_docetaxel_pfs <- function() {
     lt_median <- 1.38
     label("Intercept beta_0: log median PFS at the reference covariate values (month)")  # Bruno 2012 Table 2: beta_0 = 1.38 (RSE 7%, 95% CI 1.20 to 1.56, P < 0.001)
 
-    e_tumsld_tmed <- -0.00165
+    cov_tumsld_tmed <- -0.00165
     label("Effect of baseline tumor size on log median PFS (1/mm)")                         # Bruno 2012 Table 2: beta_1 = -0.00165 (RSE 26%, 95% CI -0.00248 to -0.00082, P < 0.001, delta-2LL +14.89)
 
-    e_rcfb6sld_tmed <- -1.18
+    cov_rcfb6sld_tmed <- -1.18
     label("Effect of the week-6 relative change from baseline in tumor size on log median PFS; per unit fraction (unitless)") # Bruno 2012 Table 2: beta_2 = -1.18 (RSE 11%, 95% CI -1.43 to -0.92, P < 0.001, delta-2LL +77.66)
 
-    e_whops_tmed <- -0.195
+    cov_whops_tmed <- -0.195
     label("Effect of ECOG performance status on log median PFS; per unit score (unitless)")             # Bruno 2012 Table 2: beta_3 = -0.195 (RSE 29%, P < 0.001, delta-2LL +11.61). The printed 95% CI "(-0.306; 0.083)" does not bracket the estimate; the RSE implies (-0.306; -0.084), i.e. the upper limit lost its minus sign in typesetting. See the vignette Errata.
 
-    e_studyno16853_tmed <- 0.216
+    cov_studyno16853_tmed <- 0.216
     label("Effect of the 1/2-coded study indicator on log median PFS (unitless)")                        # Bruno 2012 Table 2: beta_4 = 0.216 (RSE 26%, 95% CI 0.107 to 0.325, P < 0.001, delta-2LL +15.09); footnote c: the estimate corresponds to study SO14999 and for study NO16853 is 0.216 x 2 = 0.432
 
     sd_log_time <- 0.799
@@ -137,10 +137,10 @@ Bruno_2012_capecitabine_docetaxel_pfs <- function() {
     # 2012 Results (reference patient: baseline tumor size 75 mm, ECOG 0, study
     # NO16853).
     mu_logt <- lt_median +
-      e_tumsld_tmed * TUM_SLD +
-      e_rcfb6sld_tmed * RCFB6_SLD +
-      e_whops_tmed * WHO_PS +
-      e_studyno16853_tmed * (1 + STUDY_NO16853)
+      cov_tumsld_tmed * TUM_SLD +
+      cov_rcfb6sld_tmed * RCFB6_SLD +
+      cov_whops_tmed * WHO_PS +
+      cov_studyno16853_tmed * (1 + STUDY_NO16853)
 
     # Median PFS time, months.
     tmed <- exp(mu_logt)

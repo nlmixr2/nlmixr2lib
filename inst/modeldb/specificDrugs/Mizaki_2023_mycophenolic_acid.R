@@ -195,8 +195,8 @@ Mizaki_2023_mycophenolic_acid <- function() {
     lmtt <- log(0.45); label("Mean transit time of the absorption chain MTT (h)") # Table 2 'MTT (h)' 0.45
     ntr <- fixed(6); label("Number of transit compartments (count)") # Discussion 'fixed 6 transit compartments'; Results 'The model with 6 compartments'; Fig. 3 caption ktr = (n + 1) / MTT
 
-    e_crcl_cl <- 0.78; label("Power exponent of CLcr / 6.2 L/h on CL/F (unitless)") # Table 2 'Effect CLcr on CL' 0.78; power form from Additional file 2
-    e_alb_cl <- -0.88; label("Power exponent of albumin / 3.6 g/dL on CL/F (unitless)") # Table 2 'Effect Alb on CL' -0.88; power form from Additional file 2
+    cov_crcl_cl <- 0.78; label("Power exponent of CLcr / 6.2 L/h on CL/F (unitless)") # Table 2 'Effect CLcr on CL' 0.78; power form from Additional file 2
+    cov_alb_cl <- -0.88; label("Power exponent of albumin / 3.6 g/dL on CL/F (unitless)") # Table 2 'Effect Alb on CL' -0.88; power form from Additional file 2
 
     # IIV: Table 2 reports CV% of exponential random effects;
     # omega^2 = log(1 + CV^2). No covariances are reported.
@@ -216,7 +216,7 @@ Mizaki_2023_mycophenolic_acid <- function() {
     ka <- exp(lka)
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp)
-    cl <- exp(lcl + etalcl) * (crcl_lh / 6.2)^e_crcl_cl * (alb_gdl / 3.6)^e_alb_cl
+    cl <- exp(lcl + etalcl) * (crcl_lh / 6.2)^cov_crcl_cl * (alb_gdl / 3.6)^cov_alb_cl
     q <- exp(lq)
     mtt <- exp(lmtt + etalmtt)
 

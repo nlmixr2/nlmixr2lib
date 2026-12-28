@@ -102,11 +102,11 @@ Eissing_2024_finerenone <- function() {
     # (supplement $THETA TH6 = 1 FIX); encoded as vp <- vc inline.
 
     # Covariate effects (power-form exponents)
-    e_crcl_cl <-  0.124;   label("Power exponent of eGFR-EPI on CL/F and inverse on F1 (unitless)")  # supplement $THETA TH10
-    e_alp_cl  <- -0.0954;  label("Power exponent of alkaline phosphatase on CL/F only (unitless)")    # supplement $THETA TH11
-    e_bsa_cl  <-  0.492;   label("Power exponent of BSA on CL/F and inverse on F1 (unitless)")        # supplement $THETA TH12
-    e_tpro_cl <- -0.246;   label("Power exponent of total serum protein on CL/F and inverse on F1 (unitless)")  # supplement $THETA TH13
-    e_wt_vc   <-  0.642;   label("Power exponent of body weight on Vc/F (unitless)")                  # supplement $THETA TH9
+    cov_crcl_cl <-  0.124;   label("Power exponent of eGFR-EPI on CL/F and inverse on F1 (unitless)")  # supplement $THETA TH10
+    cov_alp_cl  <- -0.0954;  label("Power exponent of alkaline phosphatase on CL/F only (unitless)")    # supplement $THETA TH11
+    cov_bsa_cl  <-  0.492;   label("Power exponent of BSA on CL/F and inverse on F1 (unitless)")        # supplement $THETA TH12
+    cov_tpro_cl <- -0.246;   label("Power exponent of total serum protein on CL/F and inverse on F1 (unitless)")  # supplement $THETA TH13
+    cov_wt_vc   <-  0.642;   label("Power exponent of body weight on Vc/F (unitless)")                  # supplement $THETA TH9
 
     # IIV: 2x2 omega block on lcl and lvc (variance on log scale).
     #   var(etalcl) = 0.0985 ; var(etalvc) = 0.0925 ; cov = 0.0330
@@ -135,15 +135,15 @@ Eissing_2024_finerenone <- function() {
     # Covariate factor shared between CL/F and the inverse F1 correction
     # (eGFR, BSA, TPRO): in the NONMEM supplement these enter CL/F as
     # CV2 * CV4 * CV5 and F1 as 1 / (CV2 * CV4 * CV5).
-    covfac_cl_f <- (CRCL     / ref_crcl)^e_crcl_cl *
-                   (BSA      / ref_bsa )^e_bsa_cl  *
-                   (tpro_gdL / ref_tpro)^e_tpro_cl
+    covfac_cl_f <- (CRCL     / ref_crcl)^cov_crcl_cl *
+                   (BSA      / ref_bsa )^cov_bsa_cl  *
+                   (tpro_gdL / ref_tpro)^cov_tpro_cl
 
     # Covariate factor that enters CL/F only (ALP); supplement CV3.
-    covfac_cl_only <- (ALP / ref_alp)^e_alp_cl
+    covfac_cl_only <- (ALP / ref_alp)^cov_alp_cl
 
     cl <- exp(lcl + etalcl) * covfac_cl_f * covfac_cl_only
-    vc <- exp(lvc + etalvc) * (WT / ref_wt)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / ref_wt)^cov_wt_vc
     vp <- vc                   # supplement: V3 = THETA(6) * V2 with THETA(6) = 1 FIX
     q  <- exp(lq)
     ka <- exp(lka)

@@ -52,7 +52,7 @@ Bertin_2026_levosimendan <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Enters the model ONLY through the binary childhood indicator that the control stream derives from it: 'IF(AGE.LE.1) Q1=1' / 'IF(AGE.GT.1) Q1=0', i.e. age 1 year or younger marks the neonate/infant group whose OR-1896 formation rate constant carries the e_child_kmet_or1896 effect. The main paper describes this covariate only as 'childhood' or 'neonates/infants vs adults' and never states the cut-off; the 1-year threshold is recoverable solely from the control stream. Age is otherwise not a covariate in the final model -- a linear age effect on V2 and on ktransit was significant in the univariate screen (ESM Supplementary 2, Step 1) but was not retained. The study's own groups are consistent with the cut-off: adults were 18-75 years and the neonates/infants 13-164 days (Table 1). Source column AGE."
+      notes = "Enters the model ONLY through the binary childhood indicator that the control stream derives from it: 'IF(AGE.LE.1) Q1=1' / 'IF(AGE.GT.1) Q1=0', i.e. age 1 year or younger marks the neonate/infant group whose OR-1896 formation rate constant carries the cov_child_kmet_or1896 effect. The main paper describes this covariate only as 'childhood' or 'neonates/infants vs adults' and never states the cut-off; the 1-year threshold is recoverable solely from the control stream. Age is otherwise not a covariate in the final model -- a linear age effect on V2 and on ktransit was significant in the univariate screen (ESM Supplementary 2, Step 1) but was not retained. The study's own groups are consistent with the cut-off: adults were 18-75 years and the neonates/infants 13-164 days (Table 1). Source column AGE."
     )
   )
 
@@ -200,10 +200,10 @@ Bertin_2026_levosimendan <- function() {
     # on WT/70; the childhood term is the categorical form
     # Param * (1 + COV * theta) given in Sect. 2.3.1.
     # ------------------------------------------------------------------
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on levosimendan clearance (unitless)")                # $THETA 2 '0.75 FIX ; WT on CL'; Table 2 'theta BW 0.75 FIX'. Sect. 3.2: fixed at the allometric-theory value because the estimate's CI contained it
-    e_wt_vc <- 0.574;       label("Exponent of body weight on the levosimendan central volume (unitless)")                  # $THETA 4 '0.574 ; WT on V1'; Table 2 'theta BW 0.57 (32%)'
-    e_wt_kel_or1855 <- -0.611; label("Exponent of body weight on the OR-1855 elimination rate constant (unitless)")         # $THETA 13 '-0.611 ; WT on K40'; Table 2 'theta BW - 0.61 (22%)'
-    e_child_kmet_or1896 <- -0.732; label("Fractional change in the OR-1855 to OR-1896 acetylation rate constant for patients aged 1 year or younger (unitless)")  # $THETA 12 '-0.732 ; K45 children'; Table 2 'theta neonates/infants - 0.73 (30%)'
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on levosimendan clearance (unitless)")                # $THETA 2 '0.75 FIX ; WT on CL'; Table 2 'theta BW 0.75 FIX'. Sect. 3.2: fixed at the allometric-theory value because the estimate's CI contained it
+    cov_wt_vc <- 0.574;       label("Exponent of body weight on the levosimendan central volume (unitless)")                  # $THETA 4 '0.574 ; WT on V1'; Table 2 'theta BW 0.57 (32%)'
+    cov_wt_kel_or1855 <- -0.611; label("Exponent of body weight on the OR-1855 elimination rate constant (unitless)")         # $THETA 13 '-0.611 ; WT on K40'; Table 2 'theta BW - 0.61 (22%)'
+    cov_child_kmet_or1896 <- -0.732; label("Fractional change in the OR-1855 to OR-1896 acetylation rate constant for patients aged 1 year or younger (unitless)")  # $THETA 12 '-0.732 ; K45 children'; Table 2 'theta neonates/infants - 0.73 (30%)'
 
     # ------------------------------------------------------------------
     # Between-subject variability. The $OMEGA block holds VARIANCES
@@ -259,14 +259,14 @@ Bertin_2026_levosimendan <- function() {
     # ---- 2. Individual parameters -------------------------------------
     # $PK: TVCL = THETA(1)*RWT**THETA(2), CL = TVCL*EXP(ETA(1)), with
     # RWT = WT/70. Sect. 3.2 equations CLi, V1i, keM1i, kM2i.
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     q  <- exp(lq)                                   # ETA(3) on Q is '0 FIX'
     vp <- exp(lvp + etalvp)
     ktr <- exp(lktr + etalktr)
 
-    kel_or1855  <- exp(lkel_or1855) * (WT / 70)^e_wt_kel_or1855        # ETA(6) on K40 is '0 FIX'
-    kmet_or1896 <- exp(lkmet_or1896 + etalkmet_or1896) * (1 + child * e_child_kmet_or1896)
+    kel_or1855  <- exp(lkel_or1855) * (WT / 70)^cov_wt_kel_or1855        # ETA(6) on K40 is '0 FIX'
+    kmet_or1896 <- exp(lkmet_or1896 + etalkmet_or1896) * (1 + child * cov_child_kmet_or1896)
     kel_or1896  <- exp(lkel_or1896)                                    # ETA(8) on K50 is '0 FIX'
     kicv_or1855 <- exp(lkicv_or1855)                                   # ETA(9) on K54 is '0 FIX'
 

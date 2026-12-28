@@ -67,14 +67,14 @@ equations and parameter estimates in one place.
 | `V = theta1 * (BSA / 1.73)^theta5` | structure | Table 2 footnote a (p. 610) |
 | `CL = theta2 * (BSA/1.73)^theta6 * (1 - exp((-0.693/theta7)*AGE)) * (AST/40)^theta8 * (1 - DAYF)` | structure | Table 2 footnote b (p. 610) |
 | `lvc` (`theta1`, typical V at BSA 1.73 m^2) | 43.8 L (RSE 3.5%) | Table 2 (p. 610); bootstrap 43.7 (40.8-47.3) |
-| `e_bsa_vc` (`theta5`, BSA exponent for V) | 1.26 (RSE 3.4%) | Table 2 (p. 610); bootstrap 1.26 (1.18-1.35) |
+| `cov_bsa_vc` (`theta5`, BSA exponent for V) | 1.26 (RSE 3.4%) | Table 2 (p. 610); bootstrap 1.26 (1.18-1.35) |
 | `lcl` (`theta2`, typical CL at BSA 1.73 m^2) | 10.7 L/h (RSE 3.8%) | Table 2 (p. 610); bootstrap 10.6 (9.8-11.6) |
-| `e_bsa_cl` (`theta6`, BSA exponent for CL) | 1.07 (RSE 5.2%) | Table 2 (p. 610); bootstrap 1.06 (0.94-1.17) |
+| `cov_bsa_cl` (`theta6`, BSA exponent for CL) | 1.07 (RSE 5.2%) | Table 2 (p. 610); bootstrap 1.06 (0.94-1.17) |
 | `thalf_age_cl` (`theta7`, age reaching 50% of adult CL) | 0.326 year (RSE 27.5%) | Table 2 (p. 610); bootstrap 0.332 (0.048-0.568) |
-| `e_ast_cl` (`theta8`, AST exponent for CL) | -0.035 (RSE 38.8%) | Table 2 (p. 610); bootstrap -0.036 (-0.062 to -0.007); Section 3.2 (97.1% at AST 93 vs 40 U/L) |
-| `e_occ2_cl` (`theta9`, CL reduction on day 2) | 0.055 (RSE 25.5%) | Table 2 (p. 610); Section 3.2 (-5.5% on day 2) |
-| `e_occ3_cl` (`theta10`, CL reduction on day 3) | 0.131 (RSE 9.8%) | Table 2 (p. 610); Section 3.2 (-13.1% on day 3) |
-| `e_occ4_cl` (`theta11`, CL reduction on day 4) | 0.081 (RSE 18.2%) | Table 2 (p. 610); Section 3.2 (-8.1% on day 4) |
+| `cov_ast_cl` (`theta8`, AST exponent for CL) | -0.035 (RSE 38.8%) | Table 2 (p. 610); bootstrap -0.036 (-0.062 to -0.007); Section 3.2 (97.1% at AST 93 vs 40 U/L) |
+| `cov_occ2_cl` (`theta9`, CL reduction on day 2) | 0.055 (RSE 25.5%) | Table 2 (p. 610); Section 3.2 (-5.5% on day 2) |
+| `cov_occ3_cl` (`theta10`, CL reduction on day 3) | 0.131 (RSE 9.8%) | Table 2 (p. 610); Section 3.2 (-13.1% on day 3) |
+| `cov_occ4_cl` (`theta11`, CL reduction on day 4) | 0.081 (RSE 18.2%) | Table 2 (p. 610); Section 3.2 (-8.1% on day 4) |
 | `etalvc` (IIV for V) | 22.6% CV -> `log(1 + 0.226^2) = 0.0498` (RSE 6.9%) | Table 2 (p. 610) |
 | `etalcl` (IIV for CL) | 24.0% CV -> `log(1 + 0.240^2) = 0.0560` (RSE 6.7%) | Table 2 (p. 610) |
 | `etalcl`-`etalvc` covariance | 0.0405 (RSE 15.8%; r = 0.767) | Table 2 'Correlation between IIV on CL and V' (p. 610) and Section 3.2 'covariance term' (p. 609) |

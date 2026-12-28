@@ -86,21 +86,21 @@ Srivastava_2021_cefazolin <- function() {
     # Age-group typical values as log ratios to the under-3 group. Table 1
     # leaves the 3-5-year input medians blank; the numerators are the
     # 'Observed in 10,000 subject simulations' medians.
-    e_age_3to5y_cl <- log(0.23 / 0.25)
+    cov_age_3to5y_cl <- log(0.23 / 0.25)
     label("Log ratio of 3-5-year to under-3-year clearance per kg (unitless)") # Table 1, >3-5 years, CL observed median 0.23 (input blank) / 0.25
-    e_age_3to5y_q <- log(0.81 / 0.87)
+    cov_age_3to5y_q <- log(0.81 / 0.87)
     label("Log ratio of 3-5-year to under-3-year intercompartmental clearance per kg (unitless)") # Table 1, >3-5 years, Q observed median 0.81 (input blank) / 0.87
-    e_age_3to5y_vc <- log(0.29 / 0.31)
+    cov_age_3to5y_vc <- log(0.29 / 0.31)
     label("Log ratio of 3-5-year to under-3-year central volume per kg (unitless)") # Table 1, >3-5 years, Vc observed median 0.29 (input blank) / 0.31
-    e_age_3to5y_vp <- log(0.35 / 0.38)
+    cov_age_3to5y_vp <- log(0.35 / 0.38)
     label("Log ratio of 3-5-year to under-3-year peripheral volume per kg (unitless)") # Table 1, >3-5 years, Vp observed median 0.35 (input blank) / 0.38
-    e_age_12to15y_cl <- log(0.14 / 0.25)
+    cov_age_12to15y_cl <- log(0.14 / 0.25)
     label("Log ratio of teenage to under-3-year clearance per kg (unitless)") # Table 1, teenagers, CL input median 0.14 / 0.25
-    e_age_12to15y_q <- log(0.47 / 0.87)
+    cov_age_12to15y_q <- log(0.47 / 0.87)
     label("Log ratio of teenage to under-3-year intercompartmental clearance per kg (unitless)") # Table 1, teenagers, Q input median 0.47 / 0.87
-    e_age_12to15y_vc <- log(0.17 / 0.31)
+    cov_age_12to15y_vc <- log(0.17 / 0.31)
     label("Log ratio of teenage to under-3-year central volume per kg (unitless)") # Table 1, teenagers, Vc observed median 0.17 (input blank) / 0.31
-    e_age_12to15y_vp <- log(0.21 / 0.38)
+    cov_age_12to15y_vp <- log(0.21 / 0.38)
     label("Log ratio of teenage to under-3-year peripheral volume per kg (unitless)") # Table 1, teenagers, Vp observed median 0.21 (input blank) / 0.38
 
     # Between-subject variability: Table 1 input %CV read as the CV of a
@@ -127,10 +127,10 @@ Srivastava_2021_cefazolin <- function() {
     in_group <- (AGE < 3) + is_3to5y + is_12to15y
     age_ok <- in_group / in_group
 
-    cl <- exp(lcl + e_age_3to5y_cl * is_3to5y + e_age_12to15y_cl * is_12to15y + etalcl) * WT * age_ok
-    q <- exp(lq + e_age_3to5y_q * is_3to5y + e_age_12to15y_q * is_12to15y + etalq) * WT * age_ok
-    vc <- exp(lvc + e_age_3to5y_vc * is_3to5y + e_age_12to15y_vc * is_12to15y + etalvc) * WT * age_ok
-    vp <- exp(lvp + e_age_3to5y_vp * is_3to5y + e_age_12to15y_vp * is_12to15y + etalvp) * WT * age_ok
+    cl <- exp(lcl + cov_age_3to5y_cl * is_3to5y + cov_age_12to15y_cl * is_12to15y + etalcl) * WT * age_ok
+    q <- exp(lq + cov_age_3to5y_q * is_3to5y + cov_age_12to15y_q * is_12to15y + etalq) * WT * age_ok
+    vc <- exp(lvc + cov_age_3to5y_vc * is_3to5y + cov_age_12to15y_vc * is_12to15y + etalvc) * WT * age_ok
+    vp <- exp(lvp + cov_age_3to5y_vp * is_3to5y + cov_age_12to15y_vp * is_12to15y + etalvp) * WT * age_ok
 
     kel <- cl / vc
     k12 <- q / vc

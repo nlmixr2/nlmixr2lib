@@ -78,10 +78,10 @@ and none was retained; only the residual SD differs between the studies.
 | Model structure | linear mixed-effects equation; slope random effect dropped | Methods, "Concentration-QTc Methodology"; Results |
 | `e0` (intercept) | -2.14 ms | Table 2 |
 | `slope` | 0.00214 ms/(ng/mL) | Table 2 |
-| `e_qtc_bl_e0` (baseline effect) | -0.140 ms/ms | Table 2 |
+| `cov_qtc_bl_e0` (baseline effect) | -0.140 ms/ms | Table 2 |
 | `etae0` (intercept IIV) | SD 7.76 ms (variance 60.2176) | Table 2 |
 | `addSd` (study 20120106) | 10.7 ms | Table 2 |
-| `e_study_20120234_addSd` | 1.54 | Table 2; Results ("54% higher") |
+| `cov_study_20120234_addSd` | 1.54 | Table 2; Results ("54% higher") |
 | Baseline centering | 413.2 ms (derived) | Results; Assumptions |
 | Validation targets | DeltaQTcF and 90% CI at 1951 and 3108 ng/mL; 10 and 20 ms thresholds at 4298 and 7821 ng/mL | Results, "Concentration-QTc Predictions"; Figure 4 |
 
@@ -116,7 +116,7 @@ solve_typ <- function(model, ev) {
 # Structural checks
 
 At the cohort-mean baseline the typical prediction must equal `e0 + slope * C`
-for any concentration, must move by `e_qtc_bl_e0` per ms of baseline
+for any concentration, must move by `cov_qtc_bl_e0` per ms of baseline
 deviation, and must not depend on the study indicator (which acts on the
 residual SD only). These are identities of the encoding and are asserted at
 machine precision.

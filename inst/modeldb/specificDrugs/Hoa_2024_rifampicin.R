@@ -129,8 +129,8 @@ Hoa_2024_rifampicin <- function() {
 
     # Allometric exponents appear as fixed numbers inside the Table 3 equations
     # (no theta, no RSE), so they are encoded as fixed.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Table 3 '(WT/60)^0.75'
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vd/F (unitless)") # Table 3 '(WT/60)^1'
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Table 3 '(WT/60)^0.75'
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vd/F (unitless)") # Table 3 '(WT/60)^1'
 
     # Fractional increase in CL/F for wild-type (TT) patients:
     # Table 3 'CL/F, wild-type group (L/h) = theta1 * (1 + theta2)' prints
@@ -138,7 +138,7 @@ Hoa_2024_rifampicin <- function() {
     # unrounded effect, 'CL/F was 16.6% higher in the wild-type group', and the
     # Results give the two typical values 7.05 and 6.05 L/h (7.05 / 6.05 =
     # 1.165). 0.166 is used so the model reproduces all three statements.
-    e_slco1b1_wt_cl <- 0.166; label("Fractional increase in CL/F for SLCO1B1 rs4149056 wild-type (TT) patients (unitless)") # Abstract/Discussion '16.6% higher'; Table 3 theta2 = 0.17 (rounded)
+    cov_slco1b1_wt_cl <- 0.166; label("Fractional increase in CL/F for SLCO1B1 rs4149056 wild-type (TT) patients (unitless)") # Abstract/Discussion '16.6% higher'; Table 3 theta2 = 0.17 (rounded)
 
     # Interindividual variability, reported in Table 3 as '% CV' with
     # exponential (log-normal) random effects (Supplementary S.1). The paper
@@ -164,8 +164,8 @@ Hoa_2024_rifampicin <- function() {
     #   CL/F = 6.05 * (WT/60)^0.75 * (1 + 0.166 * TT)
     #   Vd/F = 36.5 * (WT/60)^1
     #   ka   = 1.52
-    cl <- exp(lcl + etalcl) * (WT / 60)^e_wt_cl * (1 + e_slco1b1_wt_cl * slco1b1Wildtype)
-    vc <- exp(lvc + etalvc) * (WT / 60)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 60)^cov_wt_cl * (1 + cov_slco1b1_wt_cl * slco1b1Wildtype)
+    vc <- exp(lvc + etalvc) * (WT / 60)^cov_wt_vc
     ka <- exp(lka + etalka)
 
     kel <- cl / vc

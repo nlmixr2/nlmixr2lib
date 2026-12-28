@@ -124,21 +124,21 @@ Cerou_2026_tusamitamab_poppk <- function() {
     lq <- log(0.696); label("Intercompartmental clearance (L/day)") # Cerou 2026 Table S2: Q = 0.696 L/d (RSE 4%)
     lvp <- log(2.36); label("Peripheral volume at reference covariates (L)") # Cerou 2026 Table S2: Vp = 2.36 L (RSE 6%)
 
-    e_alb_cl <- -0.817; label("Power exponent of albumin on CL (unitless)") # Cerou 2026 Table S2: +betaALB = -0.817 (RSE 13%)
-    e_alpr_cl <- 0.159; label("Power exponent of normalized alkaline phosphatase on CL (unitless)") # Cerou 2026 Table S2: +betaALKPN = 0.159 (RSE 15%)
-    e_bsa_cl <- 1.18; label("Power exponent of body surface area on CL (unitless)") # Cerou 2026 Table S2: +betaBSA = 1.18 (RSE 10%)
-    e_ldhr_cl <- 0.0777; label("Power exponent of normalized LDH on CL (unitless)") # Cerou 2026 Table S2: +betaLDHN = 0.0777 (RSE 32%)
-    e_cea_cl <- 0.238; label("Log-scale CL change per unit log10 of circulating CEA in pg/mL (unitless)") # Cerou 2026 Table S2: +betaLOGSHED = 0.238 (RSE 26%)
-    e_tum_sld_cl <- 0.105; label("Power exponent of baseline sum of target-lesion diameters on CL (unitless)") # Cerou 2026 Table S2: +betaTMBD = 0.105 (RSE 19%)
-    e_form_p1f1_cl <- 0.212; label("Log-scale CL shift for the Phase I drug product P1F1 vs P2F2 (unitless)") # Cerou 2026 Table S2: +betaDRUG_PRODUCT (ref = P2F2) = 0.212 (RSE 13%)
+    cov_alb_cl <- -0.817; label("Power exponent of albumin on CL (unitless)") # Cerou 2026 Table S2: +betaALB = -0.817 (RSE 13%)
+    cov_alpr_cl <- 0.159; label("Power exponent of normalized alkaline phosphatase on CL (unitless)") # Cerou 2026 Table S2: +betaALKPN = 0.159 (RSE 15%)
+    cov_bsa_cl <- 1.18; label("Power exponent of body surface area on CL (unitless)") # Cerou 2026 Table S2: +betaBSA = 1.18 (RSE 10%)
+    cov_ldhr_cl <- 0.0777; label("Power exponent of normalized LDH on CL (unitless)") # Cerou 2026 Table S2: +betaLDHN = 0.0777 (RSE 32%)
+    cov_cea_cl <- 0.238; label("Log-scale CL change per unit log10 of circulating CEA in pg/mL (unitless)") # Cerou 2026 Table S2: +betaLOGSHED = 0.238 (RSE 26%)
+    cov_tum_sld_cl <- 0.105; label("Power exponent of baseline sum of target-lesion diameters on CL (unitless)") # Cerou 2026 Table S2: +betaTMBD = 0.105 (RSE 19%)
+    cov_form_p1f1_cl <- 0.212; label("Log-scale CL shift for the Phase I drug product P1F1 vs P2F2 (unitless)") # Cerou 2026 Table S2: +betaDRUG_PRODUCT (ref = P2F2) = 0.212 (RSE 13%)
 
-    e_bsa_vc <- 0.887; label("Power exponent of body surface area on Vc (unitless)") # Cerou 2026 Table S2: +betaBSA = 0.887 (RSE 12%)
-    e_form_p1f1_vc <- 0.191; label("Log-scale Vc shift for the Phase I drug product P1F1 vs P2F2 (unitless)") # Cerou 2026 Table S2: +betaDRUG_PRODUCT (ref = P2F2) = 0.191 (RSE 12%)
-    e_sexf_vc <- -0.0876; label("Log-scale Vc shift for female vs male (unitless)") # Cerou 2026 Table S2: +betaSEX (ref = Male) = -0.0876 (RSE 29%)
+    cov_bsa_vc <- 0.887; label("Power exponent of body surface area on Vc (unitless)") # Cerou 2026 Table S2: +betaBSA = 0.887 (RSE 12%)
+    cov_form_p1f1_vc <- 0.191; label("Log-scale Vc shift for the Phase I drug product P1F1 vs P2F2 (unitless)") # Cerou 2026 Table S2: +betaDRUG_PRODUCT (ref = P2F2) = 0.191 (RSE 12%)
+    cov_sexf_vc <- -0.0876; label("Log-scale Vc shift for female vs male (unitless)") # Cerou 2026 Table S2: +betaSEX (ref = Male) = -0.0876 (RSE 29%)
 
-    e_bsa_vp <- 1.36; label("Power exponent of body surface area on Vp (unitless)") # Cerou 2026 Table S2: +betaBSA = 1.36 (RSE 26%)
-    e_tum_sld_vp <- 0.261; label("Power exponent of baseline sum of target-lesion diameters on Vp (unitless)") # Cerou 2026 Table S2: +betaTMBD = 0.261 (RSE 25%)
-    e_tumtp_nsclc_nsq_ceacam5_moderate_vp <- -0.433; label("Log-scale Vp shift for moderate vs high CEACAM5 non-squamous NSCLC (unitless)") # Cerou 2026 Table S2: +betaTUMOR_TYPE (ref = NSQ-NSCLC-high) = -0.433 (RSE 19%)
+    cov_bsa_vp <- 1.36; label("Power exponent of body surface area on Vp (unitless)") # Cerou 2026 Table S2: +betaBSA = 1.36 (RSE 26%)
+    cov_tum_sld_vp <- 0.261; label("Power exponent of baseline sum of target-lesion diameters on Vp (unitless)") # Cerou 2026 Table S2: +betaTMBD = 0.261 (RSE 25%)
+    cov_tumtp_nsclc_nsq_ceacam5_moderate_vp <- -0.433; label("Log-scale Vp shift for moderate vs high CEACAM5 non-squamous NSCLC (unitless)") # Cerou 2026 Table S2: +betaTUMOR_TYPE (ref = NSQ-NSCLC-high) = -0.433 (RSE 19%)
 
     # IIV reported as CV%; omega^2 = log(1 + CV^2). Corr_CL_Vc = 0.510, so
     # cov = 0.510 * sqrt(0.072391 * 0.045600) = 0.029302.
@@ -159,22 +159,22 @@ Cerou_2026_tusamitamab_poppk <- function() {
     logshed <- log10(CARCINOEMBRYONIC_ANTIGEN * 1000) # Table S2 LOGSHED = log10(CEA in pg/mL); supplied in ng/mL
 
     cl <- exp(lcl + etalcl +
-      e_alb_cl * log(ALB / 40) +
-      e_alpr_cl * log(ALPR / 0.863) +
-      e_bsa_cl * log(BSA / 1.784) +
-      e_ldhr_cl * log(LDHR / 1.11) +
-      e_cea_cl * (logshed - 4.752) +
-      e_tum_sld_cl * log(TUM_SLD / 84) +
-      e_form_p1f1_cl * FORM_TUSAMITAMAB_P1F1)
+      cov_alb_cl * log(ALB / 40) +
+      cov_alpr_cl * log(ALPR / 0.863) +
+      cov_bsa_cl * log(BSA / 1.784) +
+      cov_ldhr_cl * log(LDHR / 1.11) +
+      cov_cea_cl * (logshed - 4.752) +
+      cov_tum_sld_cl * log(TUM_SLD / 84) +
+      cov_form_p1f1_cl * FORM_TUSAMITAMAB_P1F1)
     vc <- exp(lvc + etalvc +
-      e_bsa_vc * log(BSA / 1.784) +
-      e_form_p1f1_vc * FORM_TUSAMITAMAB_P1F1 +
-      e_sexf_vc * SEXF)
+      cov_bsa_vc * log(BSA / 1.784) +
+      cov_form_p1f1_vc * FORM_TUSAMITAMAB_P1F1 +
+      cov_sexf_vc * SEXF)
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp +
-      e_bsa_vp * log(BSA / 1.784) +
-      e_tum_sld_vp * log(TUM_SLD / 84) +
-      e_tumtp_nsclc_nsq_ceacam5_moderate_vp * TUMTP_NSCLC_NSQ_CEACAM5_MODERATE)
+      cov_bsa_vp * log(BSA / 1.784) +
+      cov_tum_sld_vp * log(TUM_SLD / 84) +
+      cov_tumtp_nsclc_nsq_ceacam5_moderate_vp * TUMTP_NSCLC_NSQ_CEACAM5_MODERATE)
 
     kel <- cl / vc
     k12 <- q / vc

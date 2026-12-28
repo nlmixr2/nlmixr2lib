@@ -82,7 +82,7 @@ error.
 | `lk12` (Kcp) | 0.46 /h (SD 0.74, CV 159%) | 2.96 /h (SD 8.69, CV 293%) | Table 2, "Kcp (h-1)" row |
 | `lk21` (Kpc) | 0.39 /h (SD 0.37, CV 94%) | 26.5 /h (SD 8.4, CV 32%) | Table 2, "Kpc (h-1)" row |
 | derived CL for the study population | 7.2 L/h (SD 3.2, CV 45%) | 25.4 L/h (SD 9.4, CV 37%) | Table 2, "CL (liters/h)" row, footnote "Value calculated for the study population" |
-| `e_wt_vc` | `fixed(1)` | `fixed(0.75)` | Results: "V 1 = V * WT/80" and "V 1 = V * [WT/80] 0.75" |
+| `cov_wt_vc` | `fixed(1)` | `fixed(0.75)` | Results: "V 1 = V * WT/80" and "V 1 = V * [WT/80] 0.75" |
 | CL covariate equation | `cl_nonrenal + cl_renal * CRCL/100` | same form | Results: "CL = intercept + slope * CL CRurinary" (the /100 is derived; see below) |
 | `d/dt(central)`, `d/dt(peripheral1)` | two-compartment, linear | same | Methods, "Population PK modeling": one- and two-compartment base models with first-order elimination; Results select two compartments (LLR 723 vs 795) |
 | `propSd`, `addSd` | `fixed(0)` | `fixed(0)` | NOT REPORTED -- see Errata |

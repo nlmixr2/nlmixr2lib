@@ -43,7 +43,7 @@ Vongjarudech_2025_bedaquiline_QTcF <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = 0,
-      notes = "Time-varying. Adds e_conmed_clofazimine_rbase ms to the QTc baseline while clofazimine is coadministered (Vongjarudech 2025 Equation 4; Supplement S1 'CLOFA'). 24 of 429 subjects (C209) used clofazimine at some point.",
+      notes = "Time-varying. Adds cov_conmed_clofazimine_rbase ms to the QTc baseline while clofazimine is coadministered (Vongjarudech 2025 Equation 4; Supplement S1 'CLOFA'). 24 of 429 subjects (C209) used clofazimine at some point.",
       source_name = "CLOFA"
     ),
     CONMED_MOXIFLOXACIN = list(
@@ -51,7 +51,7 @@ Vongjarudech_2025_bedaquiline_QTcF <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = 0,
-      notes = "Time-varying. Adds e_conmed_moxifloxacin_rbase ms to the QTc baseline while moxifloxacin is coadministered (Vongjarudech 2025 Equation 4; Supplement S1 'MOXI'). 9 of 429 subjects used moxifloxacin at some point.",
+      notes = "Time-varying. Adds cov_conmed_moxifloxacin_rbase ms to the QTc baseline while moxifloxacin is coadministered (Vongjarudech 2025 Equation 4; Supplement S1 'MOXI'). 9 of 429 subjects used moxifloxacin at some point.",
       source_name = "MOXI"
     ),
     CALCIUM = list(
@@ -59,7 +59,7 @@ Vongjarudech_2025_bedaquiline_QTcF <- function() {
       units = "mmol/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed baseline value. Enters the QTc baseline linearly as e_calcium_rbase * (CALCIUM - 2.440), centred at the 2.440 mmol/L modelling-dataset median (Vongjarudech 2025 Equation 4; Supplement S1 'CACOR2 - 2.440', with a missing value imputed to 2.440). Table 1 reports the overall median as 2.48 mmol/L and labels the units 'IU/L', which is a misprint for mmol/L.",
+      notes = "Time-fixed baseline value. Enters the QTc baseline linearly as cov_calcium_rbase * (CALCIUM - 2.440), centred at the 2.440 mmol/L modelling-dataset median (Vongjarudech 2025 Equation 4; Supplement S1 'CACOR2 - 2.440', with a missing value imputed to 2.440). Table 1 reports the overall median as 2.48 mmol/L and labels the units 'IU/L', which is a misprint for mmol/L.",
       source_name = "CACOR"
     ),
     POT = list(
@@ -67,7 +67,7 @@ Vongjarudech_2025_bedaquiline_QTcF <- function() {
       units = "mmol/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed baseline value. Enters the QTc baseline linearly as e_pot_rbase * (POT - 4.200), centred at the 4.200 mmol/L modelling-dataset median (Vongjarudech 2025 Equation 4; Supplement S1 'K2 - 4.200', with a missing value imputed to 4.200). Table 1 reports the overall median as 4.3 mmol/L.",
+      notes = "Time-fixed baseline value. Enters the QTc baseline linearly as cov_pot_rbase * (POT - 4.200), centred at the 4.200 mmol/L modelling-dataset median (Vongjarudech 2025 Equation 4; Supplement S1 'K2 - 4.200', with a missing value imputed to 4.200). Table 1 reports the overall median as 4.3 mmol/L.",
       source_name = "K"
     ),
     SEXF = list(
@@ -75,7 +75,7 @@ Vongjarudech_2025_bedaquiline_QTcF <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = 0,
-      notes = "Male is the reference. Vongjarudech 2025 Supplement S1 codes SEX 0 = male, 1 = female, which is SEXF directly. Adds e_sexf_rbase ms to the QTc baseline for women (Equation 4).",
+      notes = "Male is the reference. Vongjarudech 2025 Supplement S1 codes SEX 0 = male, 1 = female, which is SEXF directly. Adds cov_sexf_rbase ms to the QTc baseline for women (Equation 4).",
       source_name = "SEX"
     ),
     RACE_BLACK = list(
@@ -83,7 +83,7 @@ Vongjarudech_2025_bedaquiline_QTcF <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = 0,
-      notes = "Non-Black is the reference. Adds e_race_black_rbase ms to the QTc baseline for Black subjects (Vongjarudech 2025 Equation 4). Supplement S1 derives it as 'IF(RACE.EQ.2) BLACK=1'; supply the canonical 0/1-coded RACE_BLACK column directly. 153 of 429 subjects are Black.",
+      notes = "Non-Black is the reference. Adds cov_race_black_rbase ms to the QTc baseline for Black subjects (Vongjarudech 2025 Equation 4). Supplement S1 derives it as 'IF(RACE.EQ.2) BLACK=1'; supply the canonical 0/1-coded RACE_BLACK column directly. 153 of 429 subjects are Black.",
       source_name = "RACE"
     ),
     AGE = list(
@@ -91,7 +91,7 @@ Vongjarudech_2025_bedaquiline_QTcF <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed. Enters the QTc baseline linearly as e_age_rbase * (AGE - 33), centred at the 33-year median (Vongjarudech 2025 Equation 4; Supplement S1 'AGE2 - 33', with a missing value imputed to 33).",
+      notes = "Time-fixed. Enters the QTc baseline linearly as cov_age_rbase * (AGE - 33), centred at the 33-year median (Vongjarudech 2025 Equation 4; Supplement S1 'AGE2 - 33', with a missing value imputed to 33).",
       source_name = "AGE"
     )
   )
@@ -149,19 +149,19 @@ Vongjarudech_2025_bedaquiline_QTcF <- function() {
     label("Acrophase of the 12 h circadian harmonic of QTcF (h)") # Table 2 'phi 12' QTcF with-shift = 4.49 (RSE 23.2%); Supplement S1 THETA(9) 'PEAK12'
 
     # Additive covariate effects on the QTc baseline (Equation 4).
-    e_conmed_clofazimine_rbase <- 10.8
+    cov_conmed_clofazimine_rbase <- 10.8
     label("Additive effect of concomitant clofazimine on the QTcF baseline (ms)") # Table 2 'Clofazimine comedication use' QTcF with-shift = 10.8 (RSE 17.1%); Supplement S1 THETA(10)
-    e_conmed_moxifloxacin_rbase <- 3.06
+    cov_conmed_moxifloxacin_rbase <- 3.06
     label("Additive effect of concomitant moxifloxacin on the QTcF baseline (ms)") # Table 2 'Moxifloxacin comedication use' QTcF with-shift = 3.06 (RSE 79.4%); Supplement S1 THETA(11)
-    e_calcium_rbase <- -9.37
+    cov_calcium_rbase <- -9.37
     label("Additive effect of baseline serum calcium on the QTcF baseline, per mmol/L from 2.440 (ms/(mmol/L))") # Table 2 'Serum calcium' QTcF with-shift = -9.37 (RSE 25.9%); Supplement S1 THETA(12) 'CALCIUM'
-    e_pot_rbase <- -1.27
+    cov_pot_rbase <- -1.27
     label("Additive effect of baseline serum potassium on the QTcF baseline, per mmol/L from 4.200 (ms/(mmol/L))") # Table 2 'Serum potassium' QTcF with-shift = -1.27 (RSE 37.6%); Supplement S1 THETA(13) 'POTASSIUM'
-    e_sexf_rbase <- 6.81
+    cov_sexf_rbase <- 6.81
     label("Additive effect of female sex on the QTcF baseline (ms)") # Table 2 'Sex (female vs. male)' QTcF with-shift = 6.81 (RSE 22.6%); Supplement S1 THETA(14) 'SEX'
-    e_race_black_rbase <- -7.25
+    cov_race_black_rbase <- -7.25
     label("Additive effect of Black race on the QTcF baseline (ms)") # Table 2 'Race (black vs. non-black)' QTcF with-shift = -7.25 (RSE 21.1%); Supplement S1 THETA(15) 'BLACK'
-    e_age_rbase <- 0.335
+    cov_age_rbase <- 0.335
     label("Additive effect of age on the QTcF baseline, per year from 33 (ms/year)") # Table 2 'Age' QTcF with-shift = 0.335 (RSE 18.6%); Supplement S1 THETA(18) 'AGE'
 
     # Box-Cox shape parameters of the two residual-error interindividual
@@ -192,13 +192,13 @@ Vongjarudech_2025_bedaquiline_QTcF <- function() {
 
     # Baseline: TVBASEL = THETA(1) + covariate effects, then * exp(ETA(1)).
     tvbasel <- exp(lrbase) +
-      e_conmed_clofazimine_rbase * CONMED_CLOFAZIMINE +
-      e_conmed_moxifloxacin_rbase * CONMED_MOXIFLOXACIN +
-      e_calcium_rbase * (CALCIUM - calcium_ref) +
-      e_pot_rbase * (POT - pot_ref) +
-      e_sexf_rbase * SEXF +
-      e_race_black_rbase * RACE_BLACK +
-      e_age_rbase * (AGE - age_ref)
+      cov_conmed_clofazimine_rbase * CONMED_CLOFAZIMINE +
+      cov_conmed_moxifloxacin_rbase * CONMED_MOXIFLOXACIN +
+      cov_calcium_rbase * (CALCIUM - calcium_ref) +
+      cov_pot_rbase * (POT - pot_ref) +
+      cov_sexf_rbase * SEXF +
+      cov_race_black_rbase * RACE_BLACK +
+      cov_age_rbase * (AGE - age_ref)
     basel <- tvbasel * exp(etalrbase)
 
     # Emax M2 effect (Equation 3). CP_BEDAQUILINE_M2_NGML = 0 for placebo.

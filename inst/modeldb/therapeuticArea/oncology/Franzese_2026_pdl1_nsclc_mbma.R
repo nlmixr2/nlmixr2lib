@@ -262,14 +262,14 @@ Franzese_2026_pdl1_nsclc_mbma <- function() {
 
     # -------- ORR covariate effects, Franzese 2026 Table 1 / Table S4 --------
     # Paper encodes -0.697 * (1 if >=2L, 0 if 1L); canonical LINE_1L flips sign of reference:
-    # equivalent code below uses +e_line_1l_orr * LINE_1L so LINE_1L = 1 (first-line arm)
+    # equivalent code below uses +cov_line_1l_orr * LINE_1L so LINE_1L = 1 (first-line arm)
     # yields +0.697 relative to the paper's >=2L reference.
-    e_line_1l_orr        <- fixed( 0.697)  ; label("ORR: LINE_1L effect; paper reference >=2L; sign flipped for canonical LINE_1L (unitless)")           # Table 1 ORR row: -0.697 * (1 if >=2L)
-    e_pdl1_orr_pd1_quad  <- fixed( 1.736)  ; label("ORR: quadratic coefficient of (PDL1_TUM/100)^2 on PD-1 monotherapy arms (unitless)")       # Table 1 ORR row 'Average PD-L1 expression effect for PD-1 inhibitor' quadratic term
-    e_pdl1_orr_pd1_lin   <- fixed( 0.274)  ; label("ORR: linear coefficient of (PDL1_TUM/100) on PD-1 monotherapy arms (unitless)")            # Table 1 ORR row 'Average PD-L1 expression effect for PD-1 inhibitor' linear term
-    e_pdl1_orr_pdl1      <- fixed( 1.642)  ; label("ORR: linear coefficient of (PDL1_TUM/100) on PD-L1 monotherapy arms (unitless)")           # Table 1 ORR row 'Average PD-L1 expression effect for PD-L1 inhibitor'
-    e_pdl1_orr_combo     <- fixed( 1.074)  ; label("ORR: linear coefficient of (PDL1_TUM/100) on any PD-(L)1 combination arms (unitless)")     # Table 1 ORR row 'Average PD-L1 expression effect for PD-(L)1 combination'
-    e_squam_orr          <- fixed( 0.282)  ; label("ORR: linear coefficient of (TUMTP_SQUAM_PCT/100) on chemotherapy arms (unitless)")         # Table 1 ORR row '% Squamous histology'
+    cov_line_1l_orr        <- fixed( 0.697)  ; label("ORR: LINE_1L effect; paper reference >=2L; sign flipped for canonical LINE_1L (unitless)")           # Table 1 ORR row: -0.697 * (1 if >=2L)
+    cov_pdl1_orr_pd1_quad  <- fixed( 1.736)  ; label("ORR: quadratic coefficient of (PDL1_TUM/100)^2 on PD-1 monotherapy arms (unitless)")       # Table 1 ORR row 'Average PD-L1 expression effect for PD-1 inhibitor' quadratic term
+    cov_pdl1_orr_pd1_lin   <- fixed( 0.274)  ; label("ORR: linear coefficient of (PDL1_TUM/100) on PD-1 monotherapy arms (unitless)")            # Table 1 ORR row 'Average PD-L1 expression effect for PD-1 inhibitor' linear term
+    cov_pdl1_orr_pdl1      <- fixed( 1.642)  ; label("ORR: linear coefficient of (PDL1_TUM/100) on PD-L1 monotherapy arms (unitless)")           # Table 1 ORR row 'Average PD-L1 expression effect for PD-L1 inhibitor'
+    cov_pdl1_orr_combo     <- fixed( 1.074)  ; label("ORR: linear coefficient of (PDL1_TUM/100) on any PD-(L)1 combination arms (unitless)")     # Table 1 ORR row 'Average PD-L1 expression effect for PD-(L)1 combination'
+    cov_squam_orr          <- fixed( 0.282)  ; label("ORR: linear coefficient of (TUMTP_SQUAM_PCT/100) on chemotherapy arms (unitless)")         # Table 1 ORR row '% Squamous histology'
 
     # -------- ORR study-strata random effect (Franzese 2026 Table 1) --------
     # eta_i ~ N(0, 0.346^2) => variance = 0.119716.
@@ -286,14 +286,14 @@ Franzese_2026_pdl1_nsclc_mbma <- function() {
     # ==========================================================================
 
     # -------- OS treatment-type effects on ORR slope (Franzese 2026 Table 1, Table 2) --------
-    e_orr_os_mono       <- fixed(-1.649)  ; label("OS: ORR-slope for PD-(L)1 monotherapy; Table 1, Table 2 (unitless)")                          # Table 1 OS: '(eta_ORR - 1.649) * (%ORR/100) * (1 if PD-(L)1 monotherapy)'
-    e_orr_os_chemo      <- fixed(-1.353)  ; label("OS: ORR-slope for PD-(L)1 + chemotherapy; Table 1, Table 2 (unitless)")                       # Table 1 OS: '(eta_ORR - 1.353) * (%ORR/100) * (1 if PD-(L)1 plus chemotherapy)'
-    e_orr_os_other      <- fixed(-1.507)  ; label("OS: ORR-slope for PD-(L)1 + 'other' therapy; Table 1, Table 2 (unitless)")                    # Table 1 OS: '(eta_ORR - 1.507) * (%ORR/100) * (1 if PD-(L)1 plus other therapy)'
-    e_orr_os_chemoonly  <- fixed(-1.651)  ; label("OS: ORR-slope for chemotherapy-only arms; Table 1, Table 2 (unitless)")                       # Table 1 OS: '(eta_ORR - 1.651) * (%ORR/100) * (1 if chemotherapy)'
-    e_orr_os_othertreat <- fixed(-1.285)  ; label("OS: ORR-slope for 'other' therapy arms; Table 1, Table 2 (unitless)")                         # Table 1 OS: '(eta_ORR - 1.285) * (%ORR/100) * (1 if other therapy)'
-    e_squam_os          <- fixed( 0.213)  ; label("OS: linear coefficient of (TUMTP_SQUAM_PCT/100) on chemotherapy arms; Table 2 (unitless)")    # Table 2 OS: 'Shift in hazard for %squamous histology on chemotherapy in intercept'
-    e_ecog_os           <- fixed(-0.400)  ; label("OS: linear coefficient of (PS_ECOG_0_PCT/100) on non-chemotherapy arms; Table 2 (unitless)")  # Table 2 OS: 'Shift in hazard for %ECOG PS score=0 on non-chemotherapy related in intercept'
-    e_asian_os          <- fixed(-0.595)  ; label("OS: additive shift to the ORR-slope for the (RACE_ASIAN_PCT/100) interaction; Table 2 (unitless)")  # Table 2 OS: '%Asian race in ORR slope' (interaction: (eta_ORR - 0.595) * (%ORR/100) * (%Asian/100))
+    cov_orr_os_mono       <- fixed(-1.649)  ; label("OS: ORR-slope for PD-(L)1 monotherapy; Table 1, Table 2 (unitless)")                          # Table 1 OS: '(eta_ORR - 1.649) * (%ORR/100) * (1 if PD-(L)1 monotherapy)'
+    cov_orr_os_chemo      <- fixed(-1.353)  ; label("OS: ORR-slope for PD-(L)1 + chemotherapy; Table 1, Table 2 (unitless)")                       # Table 1 OS: '(eta_ORR - 1.353) * (%ORR/100) * (1 if PD-(L)1 plus chemotherapy)'
+    cov_orr_os_other      <- fixed(-1.507)  ; label("OS: ORR-slope for PD-(L)1 + 'other' therapy; Table 1, Table 2 (unitless)")                    # Table 1 OS: '(eta_ORR - 1.507) * (%ORR/100) * (1 if PD-(L)1 plus other therapy)'
+    cov_orr_os_chemoonly  <- fixed(-1.651)  ; label("OS: ORR-slope for chemotherapy-only arms; Table 1, Table 2 (unitless)")                       # Table 1 OS: '(eta_ORR - 1.651) * (%ORR/100) * (1 if chemotherapy)'
+    cov_orr_os_othertreat <- fixed(-1.285)  ; label("OS: ORR-slope for 'other' therapy arms; Table 1, Table 2 (unitless)")                         # Table 1 OS: '(eta_ORR - 1.285) * (%ORR/100) * (1 if other therapy)'
+    cov_squam_os          <- fixed( 0.213)  ; label("OS: linear coefficient of (TUMTP_SQUAM_PCT/100) on chemotherapy arms; Table 2 (unitless)")    # Table 2 OS: 'Shift in hazard for %squamous histology on chemotherapy in intercept'
+    cov_ecog_os           <- fixed(-0.400)  ; label("OS: linear coefficient of (PS_ECOG_0_PCT/100) on non-chemotherapy arms; Table 2 (unitless)")  # Table 2 OS: 'Shift in hazard for %ECOG PS score=0 on non-chemotherapy related in intercept'
+    cov_asian_os          <- fixed(-0.595)  ; label("OS: additive shift to the ORR-slope for the (RACE_ASIAN_PCT/100) interaction; Table 2 (unitless)")  # Table 2 OS: '%Asian race in ORR slope' (interaction: (eta_ORR - 0.595) * (%ORR/100) * (%Asian/100))
 
     # -------- OS study-strata random effects (Franzese 2026 Table 1) --------
     # (eta_int_os, eta_orr_os) ~ N(0, diag(0.011^2, 0.673^2)) -- diagonal (no correlation).
@@ -377,14 +377,14 @@ Franzese_2026_pdl1_nsclc_mbma <- function() {
     # ==========================================================================
 
     # -------- PFS fixed effects (Franzese 2026 Table 1 and Table 2) --------
-    e_pdl1mono_pfs      <- fixed( 0.410) ; label("PFS: PD-(L)1 monotherapy hazard-intercept shift; Table 1, Table 2 (unitless)")                 # Table 1 PFS: '0.410 * (1 if PD-(L)1 monotherapy)'; Table 2 'Shift in hazard for PD-(L)1 monotherapy in intercept'
-    e_orr_pfs_mono      <- fixed(-2.234) ; label("PFS: ORR-slope for PD-(L)1 monotherapy; Table 1, Table 2 (unitless)")                          # Table 1 PFS: '(eta_ORR - 2.234) * (%ORR/100) * (1 if PD-(L)1 monotherapy)'
-    e_orr_pfs_chemo     <- fixed(-1.278) ; label("PFS: ORR-slope for PD-(L)1 + chemotherapy; Table 1, Table 2 (unitless)")                       # Table 1 PFS: '(eta_ORR - 1.278) * (%ORR/100) * (1 if PD-(L)1 plus chemotherapy)'
-    e_orr_pfs_other     <- fixed(-1.192) ; label("PFS: ORR-slope for PD-(L)1 + 'other' therapy; Table 1, Table 2 (unitless)")                    # Table 1 PFS: '(eta_ORR - 1.192) * (%ORR/100) * (1 if PD-(L)1 plus other therapy)'
-    e_orr_pfs_chemoonly <- fixed(-2.217) ; label("PFS: ORR-slope for chemotherapy-only arms; Table 1, Table 2 (unitless)")                       # Table 1 PFS: '(eta_ORR - 2.217) * (%ORR/100) * (1 if chemotherapy)'
-    e_orr_pfs_othertreat<- fixed(-1.872) ; label("PFS: ORR-slope for 'other' therapy arms; Table 1 (unitless)")                                  # Table 1 PFS: '(eta_ORR - 1.872) * (%ORR/100) * (1 if other therapy)'
-    e_squam_pfs         <- fixed( 0.186) ; label("PFS: linear coefficient of (TUMTP_SQUAM_PCT/100) on chemotherapy arms; Table 2 (unitless)")    # Table 2 PFS: 'Shift in hazard for %squamous histology on chemotherapy in intercept'
-    e_ecog_pfs          <- fixed(-0.293) ; label("PFS: linear coefficient of (PS_ECOG_0_PCT/100) globally; Table 2 (unitless)")                  # Table 2 PFS: 'Shift in hazard for %ECOG PS score=0 in intercept'
+    cov_pdl1mono_pfs      <- fixed( 0.410) ; label("PFS: PD-(L)1 monotherapy hazard-intercept shift; Table 1, Table 2 (unitless)")                 # Table 1 PFS: '0.410 * (1 if PD-(L)1 monotherapy)'; Table 2 'Shift in hazard for PD-(L)1 monotherapy in intercept'
+    cov_orr_pfs_mono      <- fixed(-2.234) ; label("PFS: ORR-slope for PD-(L)1 monotherapy; Table 1, Table 2 (unitless)")                          # Table 1 PFS: '(eta_ORR - 2.234) * (%ORR/100) * (1 if PD-(L)1 monotherapy)'
+    cov_orr_pfs_chemo     <- fixed(-1.278) ; label("PFS: ORR-slope for PD-(L)1 + chemotherapy; Table 1, Table 2 (unitless)")                       # Table 1 PFS: '(eta_ORR - 1.278) * (%ORR/100) * (1 if PD-(L)1 plus chemotherapy)'
+    cov_orr_pfs_other     <- fixed(-1.192) ; label("PFS: ORR-slope for PD-(L)1 + 'other' therapy; Table 1, Table 2 (unitless)")                    # Table 1 PFS: '(eta_ORR - 1.192) * (%ORR/100) * (1 if PD-(L)1 plus other therapy)'
+    cov_orr_pfs_chemoonly <- fixed(-2.217) ; label("PFS: ORR-slope for chemotherapy-only arms; Table 1, Table 2 (unitless)")                       # Table 1 PFS: '(eta_ORR - 2.217) * (%ORR/100) * (1 if chemotherapy)'
+    cov_orr_pfs_othertreat<- fixed(-1.872) ; label("PFS: ORR-slope for 'other' therapy arms; Table 1 (unitless)")                                  # Table 1 PFS: '(eta_ORR - 1.872) * (%ORR/100) * (1 if other therapy)'
+    cov_squam_pfs         <- fixed( 0.186) ; label("PFS: linear coefficient of (TUMTP_SQUAM_PCT/100) on chemotherapy arms; Table 2 (unitless)")    # Table 2 PFS: 'Shift in hazard for %squamous histology on chemotherapy in intercept'
+    cov_ecog_pfs          <- fixed(-0.293) ; label("PFS: linear coefficient of (PS_ECOG_0_PCT/100) globally; Table 2 (unitless)")                  # Table 2 PFS: 'Shift in hazard for %ECOG PS score=0 in intercept'
 
     # -------- PFS study-strata random effects (Franzese 2026 Table 1) --------
     # (eta_int_pfs, eta_orr_pfs) ~ N(0, [[0.199^2, r*0.199*0.251], [., 0.251^2]]) with r = -0.642.
@@ -534,15 +534,15 @@ Franzese_2026_pdl1_nsclc_mbma <- function() {
       (TRT == 45) * int_bevacizumab   + (TRT == 46) * int_tremelimumab
 
     # Franzese 2026 Table 1 ORR row: full logit(ORR) equation with study-strata eta.
-    # Note: paper's line-of-therapy encoding is -0.697 * (1 if >=2L), inverted to +e_line_1l_orr * LINE_1L
+    # Note: paper's line-of-therapy encoding is -0.697 * (1 if >=2L), inverted to +cov_line_1l_orr * LINE_1L
     # using the canonical LINE_1L (1 = first-line arm) so the same effect direction is preserved.
     pdl1_frac <- PDL1_TUM / 100
     logit_orr <- intercept_treatment +
-                 e_line_1l_orr * LINE_1L +
-                 (e_pdl1_orr_pd1_quad * pdl1_frac + e_pdl1_orr_pd1_lin) * pdl1_frac * is_pd1_mono +
-                 e_pdl1_orr_pdl1  * pdl1_frac * is_pdl1_mono +
-                 e_pdl1_orr_combo * pdl1_frac * is_pdl1_combo +
-                 e_squam_orr * (TUMTP_SQUAM_PCT / 100) * is_chemo_only +
+                 cov_line_1l_orr * LINE_1L +
+                 (cov_pdl1_orr_pd1_quad * pdl1_frac + cov_pdl1_orr_pd1_lin) * pdl1_frac * is_pd1_mono +
+                 cov_pdl1_orr_pdl1  * pdl1_frac * is_pdl1_mono +
+                 cov_pdl1_orr_combo * pdl1_frac * is_pdl1_combo +
+                 cov_squam_orr * (TUMTP_SQUAM_PCT / 100) * is_chemo_only +
                  eta_study_orr
 
     # Predicted per-arm ORR (proportion) via inverse logit.
@@ -552,14 +552,14 @@ Franzese_2026_pdl1_nsclc_mbma <- function() {
     # Per Table 1 OS row: eta_orr_os enters INSIDE each of the four PD-(L)1 or chemotherapy
     # ORR-slope terms and inside the Asian interaction; the 'other therapy' slope has NO
     # eta_orr_os per Table 1. eta_int_os enters as a strata-level hazard-intercept shift.
-    log_hr_os <- (eta_study_os_orr + e_orr_os_mono)       * orr_pred * is_pdl1_mono_cat +
-                 (eta_study_os_orr + e_orr_os_chemo)      * orr_pred * is_pdl1_chemo_cat +
-                 (eta_study_os_orr + e_orr_os_other)      * orr_pred * is_pdl1_other_cat +
-                 (eta_study_os_orr + e_orr_os_chemoonly)  * orr_pred * is_chemo_cat +
-                 (                    e_orr_os_othertreat) * orr_pred * is_other_cat +
-                 e_squam_os * (TUMTP_SQUAM_PCT / 100) * is_chemo_cat +
-                 e_ecog_os  * (PS_ECOG_0_PCT / 100)   * is_nonchemo +
-                 (eta_study_os_orr + e_asian_os) * orr_pred * (RACE_ASIAN_PCT / 100) +
+    log_hr_os <- (eta_study_os_orr + cov_orr_os_mono)       * orr_pred * is_pdl1_mono_cat +
+                 (eta_study_os_orr + cov_orr_os_chemo)      * orr_pred * is_pdl1_chemo_cat +
+                 (eta_study_os_orr + cov_orr_os_other)      * orr_pred * is_pdl1_other_cat +
+                 (eta_study_os_orr + cov_orr_os_chemoonly)  * orr_pred * is_chemo_cat +
+                 (                    cov_orr_os_othertreat) * orr_pred * is_other_cat +
+                 cov_squam_os * (TUMTP_SQUAM_PCT / 100) * is_chemo_cat +
+                 cov_ecog_os  * (PS_ECOG_0_PCT / 100)   * is_nonchemo +
+                 (eta_study_os_orr + cov_asian_os) * orr_pred * (RACE_ASIAN_PCT / 100) +
                  eta_study_os_int
 
     # ============ PFS MODEL log(HR) (excluding time-dependent chemotherapy shift) ============
@@ -567,14 +567,14 @@ Franzese_2026_pdl1_nsclc_mbma <- function() {
     # ORR-slope terms (eta_orr_pfs enters inside the PD-(L)1 and chemotherapy slopes; the 'other'
     # slope has no eta_orr_pfs). eta_int_pfs enters as a strata-level hazard-intercept shift.
     # The chemotherapy time-dependent shift phi_k is added month-by-month via the lookup below.
-    log_hr_pfs_static <- e_pdl1mono_pfs * is_pdl1_mono_cat +
-                         (eta_study_pfs_orr + e_orr_pfs_mono)       * orr_pred * is_pdl1_mono_cat +
-                         (eta_study_pfs_orr + e_orr_pfs_chemo)      * orr_pred * is_pdl1_chemo_cat +
-                         (eta_study_pfs_orr + e_orr_pfs_other)      * orr_pred * is_pdl1_other_cat +
-                         (eta_study_pfs_orr + e_orr_pfs_chemoonly)  * orr_pred * is_chemo_cat +
-                         (                    e_orr_pfs_othertreat) * orr_pred * is_other_cat +
-                         e_squam_pfs * (TUMTP_SQUAM_PCT / 100) * is_chemo_cat +
-                         e_ecog_pfs  * (PS_ECOG_0_PCT / 100) +
+    log_hr_pfs_static <- cov_pdl1mono_pfs * is_pdl1_mono_cat +
+                         (eta_study_pfs_orr + cov_orr_pfs_mono)       * orr_pred * is_pdl1_mono_cat +
+                         (eta_study_pfs_orr + cov_orr_pfs_chemo)      * orr_pred * is_pdl1_chemo_cat +
+                         (eta_study_pfs_orr + cov_orr_pfs_other)      * orr_pred * is_pdl1_other_cat +
+                         (eta_study_pfs_orr + cov_orr_pfs_chemoonly)  * orr_pred * is_chemo_cat +
+                         (                    cov_orr_pfs_othertreat) * orr_pred * is_other_cat +
+                         cov_squam_pfs * (TUMTP_SQUAM_PCT / 100) * is_chemo_cat +
+                         cov_ecog_pfs  * (PS_ECOG_0_PCT / 100) +
                          eta_study_pfs_int
 
     # ============ Monthly baseline hazard lookup (piecewise-constant on t in months) ============

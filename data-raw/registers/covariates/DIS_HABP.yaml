@@ -24,8 +24,8 @@ notes: 'Plain `DIS_<disease>` cohort indicator in the same shape as `DIS_HEALTHY
   `DIS_INFECT_CSSSI_SEV` Notes was considered and not chosen, because `DIS_INFECT_CSSSI_SEV`
   is a severity-WITHIN-cohort indicator while these are type-of-infection COHORT indicators
   (maintainers'' decision recorded with the Cammarata 2024 extraction, 2026-07-27).
-  Covariate-effect naming drops the `DIS_` prefix: `e_habp_<param>`, or `e_habp_vabp_<param>`
-  / `e_ciai_habp_vabp_<param>` when a model shares one coefficient across several
+  Covariate-effect naming drops the `DIS_` prefix: `cov_habp_<param>`, or `cov_habp_vabp_<param>`
+  / `cov_ciai_habp_vabp_<param>` when a model shares one coefficient across several
   infection types.'
 gloss: canonical for hospital-acquired bacterial pneumonia infection-type indicator
 section: Disease state (cross-population indicators)

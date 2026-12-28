@@ -39,7 +39,7 @@ Jonsson_2011_ethambutol <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (HIV-negative)",
-      notes = "13% HIV-positive in the Jonsson 2011 combined cohort (24 of 189 patients per Table 1). Multiplicative shift on bioavailability `f(transit1) <- 1 + e_hiv_pos_f * HIV_POS`; the Table 2 estimate of -0.154 corresponds to a 15.4% reduction in ethambutol bioavailability for HIV-positive subjects (Table 2 footnote a: 'Typical value of F = 1 - 0.154 x HIV, with HIV being 0 and 1 for negative and positive, respectively').",
+      notes = "13% HIV-positive in the Jonsson 2011 combined cohort (24 of 189 patients per Table 1). Multiplicative shift on bioavailability `f(transit1) <- 1 + cov_hiv_pos_f * HIV_POS`; the Table 2 estimate of -0.154 corresponds to a 15.4% reduction in ethambutol bioavailability for HIV-positive subjects (Table 2 footnote a: 'Typical value of F = 1 - 0.154 x HIV, with HIV being 0 and 1 for negative and positive, respectively').",
       source_name = "HIV"
     ),
     OCC = list(
@@ -89,12 +89,12 @@ Jonsson_2011_ethambutol <- function() {
     # clearance and volume terms with powers of 3/4 and 1, respectively (3, 34, 35).'
     # Discussion 'The effect of body size was modeled by means of allometrically scaled
     # body weight on clearance and volume terms.'
-    e_wt_cl_q  <- fixed(0.75) ; label("Allometric exponent on CL/F and Q/F with body weight (unitless)")  # Methods 'Pharmacokinetic analysis' paragraph 'with powers of 3/4 and 1, respectively'
-    e_wt_vc_vp <- fixed(1.0)  ; label("Allometric exponent on V1/F and V2/F with body weight (unitless)") # Methods 'Pharmacokinetic analysis' paragraph 'with powers of 3/4 and 1, respectively'
+    cov_wt_cl_q  <- fixed(0.75) ; label("Allometric exponent on CL/F and Q/F with body weight (unitless)")  # Methods 'Pharmacokinetic analysis' paragraph 'with powers of 3/4 and 1, respectively'
+    cov_wt_vc_vp <- fixed(1.0)  ; label("Allometric exponent on V1/F and V2/F with body weight (unitless)") # Methods 'Pharmacokinetic analysis' paragraph 'with powers of 3/4 and 1, respectively'
 
     # HIV covariate effect on bioavailability. Multiplicative fractional change:
-    # F = 1 + e_hiv_pos_f * HIV_POS (HIV_POS = 1 gives 15.4% lower bioavailability).
-    e_hiv_pos_f <- -0.154 ; label("HIV-positive multiplicative effect on bioavailability (unitless)") # Table 2 row 'Effect of presence of HIV on F (fractional change)' NONMEM Estimate = -0.154 (% RSE 40); Table 2 footnote a explicit closed form
+    # F = 1 + cov_hiv_pos_f * HIV_POS (HIV_POS = 1 gives 15.4% lower bioavailability).
+    cov_hiv_pos_f <- -0.154 ; label("HIV-positive multiplicative effect on bioavailability (unitless)") # Table 2 row 'Effect of presence of HIV on F (fractional change)' NONMEM Estimate = -0.154 (% RSE 40); Table 2 footnote a explicit closed form
 
     # Inter-individual variability (IIV). The paper reports IIV as % CV (Table 2
     # rows 'IIV on ka', 'IIV on MTT', 'IIV on CL/F'). The NONMEM internal variance
@@ -152,11 +152,11 @@ Jonsson_2011_ethambutol <- function() {
     # Individual PK parameters with allometric scaling on a 50 kg reference weight
     # (theory-based fixed exponents 0.75 on CL/F and Q/F, 1.0 on V1/F and V2/F per
     # Table 2 footnote a's closed-form covariate equations).
-    cl  <- exp(lcl  + etalcl  + iov_cl) * (WT / 50)^e_wt_cl_q
-    vc  <- exp(lvc)                     * (WT / 50)^e_wt_vc_vp
+    cl  <- exp(lcl  + etalcl  + iov_cl) * (WT / 50)^cov_wt_cl_q
+    vc  <- exp(lvc)                     * (WT / 50)^cov_wt_vc_vp
     ka  <- exp(lka  + etalka)
-    vp  <- exp(lvp)                     * (WT / 50)^e_wt_vc_vp
-    q   <- exp(lq)                      * (WT / 50)^e_wt_cl_q
+    vp  <- exp(lvp)                     * (WT / 50)^cov_wt_vc_vp
+    q   <- exp(lq)                      * (WT / 50)^cov_wt_cl_q
     mtt <- exp(lmtt + etalmtt)
     ktr <- 1 / mtt
 
@@ -174,7 +174,7 @@ Jonsson_2011_ethambutol <- function() {
     # Bioavailability applied to the dosing compartment (transit1). The paper's
     # Table 2 footnote a closed form: F = 1 - 0.154 * HIV_POS; HIV-negative
     # reference keeps F = 1, HIV-positive reduces F by 15.4%.
-    f(transit1) <- 1 + e_hiv_pos_f * HIV_POS
+    f(transit1) <- 1 + cov_hiv_pos_f * HIV_POS
 
     # Concentration in plasma. Dose units mg, Vc units L -> Cc units mg/L (= ug/mL).
     Cc <- central / vc

@@ -91,10 +91,10 @@ baseline SLD 56 mm (range 10-221), ECOG 0/1 in 108/75 patients. Docetaxel
 | `lk23` | 0.0372 /week | Table 3 |
 | `lk34_secondline`, `lk34_nosecondline` | 0.171 /week; 0.001 /week fixed | Table 3 rows 'lambda45_POP1' (transition column 'Progression -> Second line') and 'lambda45_POP2' |
 | `lk35` (= lambda45) | 0.050 /week at `T_PROGRESSION = 0` | Table 3; Results (`lambda45 = lambda35`); TTP centring adjudicated below |
-| `p_mix_second_line`, `e_age_mix_second_line` | 0.445; -0.0512 per year on `AGE - 54` | Table 3; Supplementary S3 `$MIX` |
-| `e_rcfb_sld_k12` | -6.42 on `RCFB_SLD + 0.142` | Table 3; Equation 8; centring back-solved below |
-| `e_sld_relative_change_previous_k23` | 1.36, uncentred | Table 3; Supplementary S3 `K23` |
-| `e_ttp_k35` | -0.0477 per week, uncentred | Table 3; adjudicated below |
+| `p_mix_second_line`, `cov_age_mix_second_line` | 0.445; -0.0512 per year on `AGE - 54` | Table 3; Supplementary S3 `$MIX` |
+| `cov_rcfb_sld_k12` | -6.42 on `RCFB_SLD + 0.142` | Table 3; Equation 8; centring back-solved below |
+| `cov_sld_relative_change_previous_k23` | 1.36, uncentred | Table 3; Supplementary S3 `K23` |
+| `cov_ttp_k35` | -0.0477 per week, uncentred | Table 3; adjudicated below |
 | Gompertz-Makeham constants | alpha 1.65e-4, beta 0.117, c 0.0007, gamma 0.097 (per year) | Supplementary S3 `$PK`; Results |
 | No background death before week 9 | `k15 = k25 = 0` for `t <= 9` | Supplementary S3 `$DES` |
 
@@ -111,10 +111,10 @@ hr <- data.frame(
     "T_PROGRESSION, +1 week", "AGE, 1 year younger (odds of class 1)"
   ),
   model = c(
-    exp(th[["e_rcfb_sld_k12"]] * -0.1),
-    exp(th[["e_sld_relative_change_previous_k23"]] * 0.1),
-    exp(th[["e_ttp_k35"]] * 1),
-    exp(th[["e_age_mix_second_line"]] * -1)
+    exp(th[["cov_rcfb_sld_k12"]] * -0.1),
+    exp(th[["cov_sld_relative_change_previous_k23"]] * 0.1),
+    exp(th[["cov_ttp_k35"]] * 1),
+    exp(th[["cov_age_mix_second_line"]] * -1)
   ),
   table3 = c(1.90, 1.14, 0.95, 1.05)
 )
@@ -329,7 +329,7 @@ one unknown:
 ```{r rcfb-backsolve}
 H12 <- (exp(th[["lscale12"]]) * 9)^exp(th[["lshape12"]])
 H13 <- (exp(th[["lscale13"]]) * 9)^exp(th[["lshape13"]])
-c_hat <- log((-log(fig2$stable[1]) - H13) / H12) / -th[["e_rcfb_sld_k12"]]
+c_hat <- log((-log(fig2$stable[1]) - H13) / H12) / -th[["cov_rcfb_sld_k12"]]
 c_hat
 s9 <- st_ship |> filter(time == 9) |> summarise(stable = mean(prob_stable_disease))
 s9_unc <- solve_states(shift_rcfb = -0.142) |> filter(time == 9) |>

@@ -97,15 +97,15 @@ Siebinga 2024.
 | Central -> remaining tissue | `lkin_other` | 0.275 1/h | Table 2, k15 |
 | Remaining tissue -> central | `lkout_other` | 0.0247 1/h | Table 2, k51 |
 | Salivary-gland Bmax | `lbmax` | 134 MBq | Table 2 |
-| Tumor volume on tumor uptake | `e_tum_vol_kin_tumor` | 1.08 | Table 2, footnote a (Eq. 5) |
-| Tumor volume on salivary uptake | `e_tum_vol_kin_salivary_gland` | 0.0910 | Table 2, footnote a (Eq. 5) |
-| Cycle-2 uptake fraction | `e_cycle2_kin_tumor` | 0.731 | Table 2, footnote b (Eq. 8) |
-| Cycle-3 uptake fraction | `e_cycle3_kin_tumor` | 0.498 | Table 2, footnote b (Eq. 8) |
-| Cycle-4-7 uptake fraction | `e_cycle47_kin_tumor` | 0.436 | Table 2, footnote b (Eq. 8) |
-| Allometric exponent, volume | `e_wt_vc` | 1 (fixed) | Methods, "Pharmacokinetic model development" |
-| Allometric exponent, rates | `e_wt_k` | -0.25 (fixed) | Methods, as above |
+| Tumor volume on tumor uptake | `cov_tum_vol_kin_tumor` | 1.08 | Table 2, footnote a (Eq. 5) |
+| Tumor volume on salivary uptake | `cov_tum_vol_kin_salivary_gland` | 0.0910 | Table 2, footnote a (Eq. 5) |
+| Cycle-2 uptake fraction | `cov_cycle2_kin_tumor` | 0.731 | Table 2, footnote b (Eq. 8) |
+| Cycle-3 uptake fraction | `cov_cycle3_kin_tumor` | 0.498 | Table 2, footnote b (Eq. 8) |
+| Cycle-4-7 uptake fraction | `cov_cycle47_kin_tumor` | 0.436 | Table 2, footnote b (Eq. 8) |
+| Allometric exponent, volume | `cov_wt_vc` | 1 (fixed) | Methods, "Pharmacokinetic model development" |
+| Allometric exponent, rates | `cov_wt_k` | -0.25 (fixed) | Methods, as above |
 | Baseline PSA (fixed) | `rbase` | 140 ug/L | Table 3, footnote a |
-| Tumor volume on baseline PSA | `e_tum_vol_rbase` | 57.5 ug/L | Table 3, footnote b (Eq. 6) |
+| Tumor volume on baseline PSA | `cov_tum_vol_rbase` | 57.5 ug/L | Table 3, footnote b (Eq. 6) |
 | PSA growth rate | `lkgrow` | 0.000408 1/h | Table 3, kG |
 | Direct drug effect | `lkd_direct` | 0.00335 L/day/GBq | Table 3, kD,direct (see Errata) |
 | Effect-compartment rate | `lke0` | 0.00128 1/h | Table 3, ke0 |

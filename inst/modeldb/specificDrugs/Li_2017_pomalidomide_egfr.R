@@ -66,7 +66,7 @@ Li_2017_pomalidomide_egfr <- function() {
     # clearance (5.13 L/h)'.
     # ------------------------------------------------------------------
     lcl_nonrenal <- log(3.96); label("Non-renal apparent clearance, the intercept of the CL/F vs eGFR relationship (L/h)") # Table 5 eGFR column: Intercept = 3.96 L/h (90% bootstrap CI 2.577-5.086)
-    e_crcl_cl_renal <- 0.0483; label("Slope of the renal clearance arm with respect to eGFR (L/h/(mL/min/1.73 m^2))") # Table 5 eGFR column: Slope = 0.0483 (90% bootstrap CI 0.001-0.115)
+    cov_crcl_cl_renal <- 0.0483; label("Slope of the renal clearance arm with respect to eGFR (L/h/(mL/min/1.73 m^2))") # Table 5 eGFR column: Slope = 0.0483 (90% bootstrap CI 0.001-0.115)
     lcrcl_hinge <- log(26.0); label("Breakpoint above which the CL/F vs eGFR relationship is flat (mL/min/1.73 m^2)") # Table 5 eGFR column: eGFR0 = 26.0 mL/min/1.73 m^2 (90% bootstrap CI 25.01-30.899)
 
     # ------------------------------------------------------------------
@@ -80,7 +80,7 @@ Li_2017_pomalidomide_egfr <- function() {
     etalka ~ 0.99 # Table 5 eGFR column: omega^2 (Ka) = 0.99 (90% bootstrap CI 0.64-1.46)
     etalvc ~ 0.0278 # Table 5 eGFR column: omega^2 (V/F) = 0.0278 (90% bootstrap CI 0-0.082)
     etalcl_nonrenal ~ 0.147 # Table 5 eGFR column: omega^2 (intercept) = 0.147 (90% bootstrap CI 0.062-0.297)
-    etae_crcl_cl_renal ~ 0.516 # Table 5 eGFR column: omega^2 (slope) = 0.516 (90% bootstrap CI 0-3.837, very imprecise)
+    etacov_crcl_cl_renal ~ 0.516 # Table 5 eGFR column: omega^2 (slope) = 0.516 (90% bootstrap CI 0-3.837, very imprecise)
 
     # ------------------------------------------------------------------
     # Residual error. Li 2017 Equation 2: ln(C_obs) = ln(C_pred) + eps,
@@ -102,7 +102,7 @@ Li_2017_pomalidomide_egfr <- function() {
     #    the two arms meeting continuously at CRCL = crcl_hinge.
     cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal)
     crcl_hinge <- exp(lcrcl_hinge)
-    cl_renal <- e_crcl_cl_renal * exp(etae_crcl_cl_renal) * min(CRCL, crcl_hinge)
+    cl_renal <- cov_crcl_cl_renal * exp(etacov_crcl_cl_renal) * min(CRCL, crcl_hinge)
     cl <- cl_nonrenal + cl_renal
 
     # 3. Micro-constants.

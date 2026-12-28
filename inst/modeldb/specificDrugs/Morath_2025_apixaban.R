@@ -247,19 +247,19 @@ Morath_2025_apixaban <- function() {
 
     # Power exponent on (CRCL / 100) for CL/F. Retained after backward
     # elimination (dOFV -6.758, P = 0.0093).
-    e_crcl_cl <- 0.279; label("Power exponent on (CRCL / 100) for CL/F (unitless)")  # Morath 2025 Table 2: COV-CL-CrCL = 0.279 (95% CI 0.073-0.506)
+    cov_crcl_cl <- 0.279; label("Power exponent on (CRCL / 100) for CL/F (unitless)")  # Morath 2025 Table 2: COV-CL-CrCL = 0.279 (95% CI 0.073-0.506)
 
     # Multiplicative factor on CL/F during concomitant amiodarone therapy.
     # Retained after backward elimination (dOFV -14.327, P = 0.00015).
     # Encoded as the LOG of the published multiplicative factor 0.679 so that
-    # model() can apply it as exp(e_amio_cl * CONMED_AMIO): the exponent
+    # model() can apply it as exp(cov_amio_cl * CONMED_AMIO): the exponent
     # collapses to 0 (factor 1) without amiodarone and to log(0.679) (factor
     # 0.679) with amiodarone. Log encoding also keeps the parameter
     # unconstrained if the model is re-fitted, and matches the sibling
     # apixaban model Ueshima_2018_apixaban.R. The reduction is about 32%,
     # which the Discussion rounds to 'reduced apixaban CL/F by approximately
     # 30%'.
-    e_amio_cl <- log(0.679); label("Log of the multiplicative factor on CL/F for concomitant amiodarone (unitless)")  # Morath 2025 Table 2: COV-CL/F-amiodarone = 0.679 (95% CI 0.556-0.820)
+    cov_amio_cl <- log(0.679); label("Log of the multiplicative factor on CL/F for concomitant amiodarone (unitless)")  # Morath 2025 Table 2: COV-CL/F-amiodarone = 0.679 (95% CI 0.556-0.820)
 
     # Interindividual variability - Morath 2025 Table 2. IIV was supported on
     # CL/F only, not on Vd/F or ka (Results 3.1), and interoccasion
@@ -283,7 +283,7 @@ Morath_2025_apixaban <- function() {
     # The published equation is 'Individual CL/F = 3.05 x (CrCL/100)^0.279 x
     # 0.679 (for amiodarone comedication)' (Morath 2025 Discussion), with
     # log-normal IIV applied multiplicatively via exp(etalcl).
-    cl <- exp(lcl + etalcl) * (CRCL / 100)^e_crcl_cl * exp(e_amio_cl * CONMED_AMIO)
+    cl <- exp(lcl + etalcl) * (CRCL / 100)^cov_crcl_cl * exp(cov_amio_cl * CONMED_AMIO)
 
     # No IIV and no covariates on Vd/F or ka (Morath 2025 Results 3.1).
     vc <- exp(lvc)

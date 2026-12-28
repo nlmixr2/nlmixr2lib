@@ -81,11 +81,11 @@ collects them.
 | PPK | `lvc` (Vc/F at 82 kg) | log(115) L | Table 4 |
 | PPK | `lka` (Ka) | log(1.83) 1/h | Table 4 |
 | PPK | `ltlag` (lag time) | log(0.290) h | Table 4 |
-| PPK | `e_dis_psoriasis_cl` | 0.834 | Table 4, footnote a |
-| PPK | `e_sexm_cl` (male) | 1.25 | Table 4, footnote b |
-| PPK | `e_race_japanese_cl` | 1.17 | Table 4, footnote c |
-| PPK | `e_age_cl` on (AGE/45) | -0.148 | Table 4, footnote d |
-| PPK | `e_wt_vc` on (WT/82) | 0.591 | Table 4, footnote e |
+| PPK | `cov_dis_psoriasis_cl` | 0.834 | Table 4, footnote a |
+| PPK | `cov_sexm_cl` (male) | 1.25 | Table 4, footnote b |
+| PPK | `cov_race_japanese_cl` | 1.17 | Table 4, footnote c |
+| PPK | `cov_age_cl` on (AGE/45) | -0.148 | Table 4, footnote d |
+| PPK | `cov_wt_vc` on (WT/82) | 0.591 | Table 4, footnote e |
 | PPK | `etalcl`, `etalvc`, `etalka` | 38.0%, 27.1%, 83.4% CV | Table 4 (converted with log(1 + CV^2)) |
 | PPK | `propSd`, `addSd` | 0.365, 0.658 ng/mL | Table 4 'Error model' |
 | PPK | One compartment, first-order absorption with lag | n/a | Results 3.2; Appendix S2-S3 |
@@ -95,7 +95,7 @@ collects them.
 | PASI-50 | `emax`, `lauc50` | 2.91, `log(1656)` `ng*h/mL` | Table S2 |
 | sPGA | `bsl_pbo`, `asym_pbo`, `lkplacebo` | -8.81, 5.87, log(0.579) 1/week | Table S2 |
 | sPGA | `emax`, `lauc50` | 4.58, `log(1110)` `ng*h/mL` | Table S2 |
-| sPGA | `e_race_japanese_bsl_pbo`, `_asym_pbo`, `_emax` | 0.682, 0.716, 0.661 | Table S2 'If Japanese' rows |
+| sPGA | `cov_race_japanese_bsl_pbo`, `_asym_pbo`, `_emax` | 0.682, 0.716, 0.661 | Table S2 'If Japanese' rows |
 | sPGA | `lkdrug` (drug-effect onset) | log(0.0540) 1/week | Not printed; back-solved from Table S1 and Results 3.3 (see below) |
 | E-R | logit = intercept + placebo x (1 - exp(-K t)) + Emax x AUC / (E50 + AUC) | n/a | Appendix S5; Table S2 definitions |
 
@@ -111,13 +111,13 @@ rounding of the printed percentages.
 th <- uis[["Okubo_2021_apremilast"]]$theta
 claims <- tibble::tribble(
   ~claim, ~model, ~paper,
-  "Vc/F at 45.5 kg vs 82 kg", (45.5 / 82)^th[["e_wt_vc"]], 1 - 0.29,
-  "Vc/F at 102 kg vs 82 kg", (102 / 82)^th[["e_wt_vc"]], 1 + 0.14,
-  "CL/F at 19 y vs 45 y", (19 / 45)^th[["e_age_cl"]], 1 + 0.14,
-  "CL/F at 80 y vs 45 y", (80 / 45)^th[["e_age_cl"]], 1 - 0.08,
-  "CL/F psoriasis vs healthy", th[["e_dis_psoriasis_cl"]], 1 - 0.17,
-  "CL/F male vs female", th[["e_sexm_cl"]], 1.25,
-  "CL/F Japanese vs non-Japanese", th[["e_race_japanese_cl"]], 1.17
+  "Vc/F at 45.5 kg vs 82 kg", (45.5 / 82)^th[["cov_wt_vc"]], 1 - 0.29,
+  "Vc/F at 102 kg vs 82 kg", (102 / 82)^th[["cov_wt_vc"]], 1 + 0.14,
+  "CL/F at 19 y vs 45 y", (19 / 45)^th[["cov_age_cl"]], 1 + 0.14,
+  "CL/F at 80 y vs 45 y", (80 / 45)^th[["cov_age_cl"]], 1 - 0.08,
+  "CL/F psoriasis vs healthy", th[["cov_dis_psoriasis_cl"]], 1 - 0.17,
+  "CL/F male vs female", th[["cov_sexm_cl"]], 1.25,
+  "CL/F Japanese vs non-Japanese", th[["cov_race_japanese_cl"]], 1.17
 )
 knitr::kable(claims, digits = 3, caption = "Covariate ratios: model vs Okubo 2021 Results 3.2.")
 # The printed percentages are rounded to whole percent.
@@ -429,10 +429,10 @@ th_s <- rxode2::rxode(er_models$spga)$theta
 frac <- printed |>
   filter(endpoint == "spga", AUC_APREMILAST > 0) |>
   mutate(
-    bsl = th_s[["bsl_pbo"]] * th_s[["e_race_japanese_bsl_pbo"]]^RACE_JAPANESE,
-    pbo = th_s[["asym_pbo"]] * th_s[["e_race_japanese_asym_pbo"]]^RACE_JAPANESE *
+    bsl = th_s[["bsl_pbo"]] * th_s[["cov_race_japanese_bsl_pbo"]]^RACE_JAPANESE,
+    pbo = th_s[["asym_pbo"]] * th_s[["cov_race_japanese_asym_pbo"]]^RACE_JAPANESE *
       (1 - exp(-exp(th_s[["lkplacebo"]]) * 16)),
-    drug_full = th_s[["emax"]] * th_s[["e_race_japanese_emax"]]^RACE_JAPANESE *
+    drug_full = th_s[["emax"]] * th_s[["cov_race_japanese_emax"]]^RACE_JAPANESE *
       AUC_APREMILAST / (exp(th_s[["lauc50"]]) + AUC_APREMILAST),
     fraction = (logit(paper_pct / 100) - bsl - pbo) / drug_full
   ) |>
@@ -591,7 +591,7 @@ arm_pred |>
   and only the psoriasis effect was retained; `DIS_PSORIASIS = 0` therefore
   covers both healthy and 'other' subjects.
 - **Sex coding.** The paper codes male = 1 and prints a 1.25-fold CL/F for
-  males. It is encoded on the canonical `SEXF` as `e_sexm_cl^(1 - SEXF)`, so
+  males. It is encoded on the canonical `SEXF` as `cov_sexm_cl^(1 - SEXF)`, so
   the 9.25 L/h typical value is the female value, as in the paper.
 - **Subject count.** Results 3.2 gives 517 subjects; the Table 4 caption
   prints n = 533. The population metadata uses 517, which is also the sum of

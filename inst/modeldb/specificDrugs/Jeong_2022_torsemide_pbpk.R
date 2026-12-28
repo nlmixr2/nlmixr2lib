@@ -260,23 +260,23 @@ Jeong_2022_torsemide_pbpk <- function() {
     # ----------------------------------------------------------------
     # Hepatic Michaelis-Menten metabolism -- Table S2 base values (human
     # liver microsomes) and Table 1 CYP2C9-phenotype values, the latter as
-    # log shifts so that exp(lvmax + e_cyp2c9em_lvmax) = 2.216 exactly.
+    # log shifts so that exp(lvmax + cov_cyp2c9em_lvmax) = 2.216 exactly.
     # ----------------------------------------------------------------
     lvmax <- fixed(log(1.11))
     label("Log maximum hepatic metabolic rate Vmax (ug/mL/h)") # Table S2 'Vmax' = 1.11 ug/mL/h (Literature)
     lkm <- fixed(log(3.90))
     label("Log Michaelis-Menten constant Km (ug/mL)") # Table S2 'Km' = 3.90 ug/mL (Literature)
-    e_cyp2c9em_lvmax <- log(2.216 / 1.11)
+    cov_cyp2c9em_lvmax <- log(2.216 / 1.11)
     label("CYP2C9 EM log shift on Vmax (unitless)") # Table 1 'Vmax,EM' = 2.216 ug/mL/h (Estimated) vs Table S2 1.11
-    e_cyp2c9em_lkm <- log(1.951 / 3.90)
+    cov_cyp2c9em_lkm <- log(1.951 / 3.90)
     label("CYP2C9 EM log shift on Km (unitless)") # Table 1 'Km,EM' = 1.951 ug/mL (Estimated) vs Table S2 3.90
-    e_cyp2c9im_lvmax <- log(0.886 / 1.11)
+    cov_cyp2c9im_lvmax <- log(0.886 / 1.11)
     label("CYP2C9 IM log shift on Vmax (unitless)") # Table 1 'Vmax,IM' = 0.886 ug/mL/h (Estimated) vs Table S2 1.11
-    e_cyp2c9im_lkm <- log(5.073 / 3.90)
+    cov_cyp2c9im_lkm <- log(5.073 / 3.90)
     label("CYP2C9 IM log shift on Km (unitless)") # Table 1 'Km,IM' = 5.073 ug/mL (Estimated) vs Table S2 3.90
-    e_cyp2c9pm_lvmax <- log(0.222 / 1.11)
+    cov_cyp2c9pm_lvmax <- log(0.222 / 1.11)
     label("CYP2C9 PM log shift on Vmax (unitless)") # Table 1 'Vmax,PM' = 0.222 ug/mL/h (Estimated) vs Table S2 1.11
-    e_cyp2c9pm_lkm <- log(8.242 / 3.90)
+    cov_cyp2c9pm_lkm <- log(8.242 / 3.90)
     label("CYP2C9 PM log shift on Km (unitless)") # Table 1 'Km,PM' = 8.242 ug/mL (Estimated) vs Table S2 3.90
 
     # ----------------------------------------------------------------
@@ -304,21 +304,21 @@ Jeong_2022_torsemide_pbpk <- function() {
     label("Log urinary torsemide excretion rate at half Emax EC50, healthy (ug/h)") # Table 5 Healthy 'EC50' = 345.5 ug/h
     hill <- 2.13
     label("Sigmoid slope (-P), healthy (unitless)") # Table 5 Healthy 'P' = -2.13
-    e_hepimp_le0 <- log(4.33 / 4.39)
+    cov_hepimp_le0 <- log(4.33 / 4.39)
     label("Cirrhosis log shift on E0 (unitless)") # Table 5 Cirrhosis 'E0' = 4.33 mEq/h
-    e_hepimp_lemax <- log(65.24 / 105.1)
+    cov_hepimp_lemax <- log(65.24 / 105.1)
     label("Cirrhosis log shift on Emax (unitless)") # Table 5 Cirrhosis 'Emax' = 65.24 mEq/h
-    e_hepimp_lec50 <- log(388.8 / 345.5)
+    cov_hepimp_lec50 <- log(388.8 / 345.5)
     label("Cirrhosis log shift on EC50 (unitless)") # Table 5 Cirrhosis 'EC50' = 388.8 ug/h
-    e_hepimp_hill <- 2.82 - 2.13
+    cov_hepimp_hill <- 2.82 - 2.13
     label("Cirrhosis additive shift on the sigmoid slope (unitless)") # Table 5 Cirrhosis 'P' = -2.82
-    e_chf_le0 <- log(3.25 / 4.39)
+    cov_chf_le0 <- log(3.25 / 4.39)
     label("CHF log shift on E0 (unitless)") # Table 5 CHF 'E0' = 3.25 mEq/h
-    e_chf_lemax <- log(83.45 / 105.1)
+    cov_chf_lemax <- log(83.45 / 105.1)
     label("CHF log shift on Emax (unitless)") # Table 5 CHF 'Emax' = 83.45 mEq/h
-    e_chf_lec50 <- log(3985 / 345.5)
+    cov_chf_lec50 <- log(3985 / 345.5)
     label("CHF log shift on EC50 (unitless)") # Table 5 CHF 'EC50' = 3985 ug/h
-    e_chf_hill <- 1.16 - 2.13
+    cov_chf_hill <- 1.16 - 2.13
     label("CHF additive shift on the sigmoid slope (unitless)") # Table 5 CHF 'P' = -1.16
 
     # ----------------------------------------------------------------
@@ -412,9 +412,9 @@ Jeong_2022_torsemide_pbpk <- function() {
     # cirrhosis scales Vmax by the CYP2C9 abundance ratio (Section 2.6.2),
     # CKD and CHF by the liver intrinsic-clearance fraction (Sections
     # 2.6.3 and 2.6.4).
-    vmax <- exp(lvmax + e_cyp2c9em_lvmax * CYP2C9_EM + e_cyp2c9im_lvmax * CYP2C9_IM + e_cyp2c9pm_lvmax * CYP2C9_PM) *
+    vmax <- exp(lvmax + cov_cyp2c9em_lvmax * CYP2C9_EM + cov_cyp2c9im_lvmax * CYP2C9_IM + cov_cyp2c9pm_lvmax * CYP2C9_PM) *
       (cyp2c9_abund / 73) * f_clint_ckd * f_clint_chf
-    km <- exp(lkm + e_cyp2c9em_lkm * CYP2C9_EM + e_cyp2c9im_lkm * CYP2C9_IM + e_cyp2c9pm_lkm * CYP2C9_PM)
+    km <- exp(lkm + cov_cyp2c9em_lkm * CYP2C9_EM + cov_cyp2c9im_lkm * CYP2C9_IM + cov_cyp2c9pm_lkm * CYP2C9_PM)
 
     ka <- exp(lka)
     # Urinary excretion scaled by the CKD renal-elimination fraction.
@@ -462,10 +462,10 @@ Jeong_2022_torsemide_pbpk <- function() {
     # and S12 require E = E0 + Emax / (1 + (x/EC50)^P), which for P < 0 is
     # the sigmoid E0 + Emax * x^hill / (EC50^hill + x^hill), hill = -P.
     # ---------------------------------------------------------------
-    e0 <- exp(le0 + e_hepimp_le0 * hep_any + e_chf_le0 * chf_any)
-    emax <- exp(lemax + e_hepimp_lemax * hep_any + e_chf_lemax * chf_any)
-    ec50 <- exp(lec50 + e_hepimp_lec50 * hep_any + e_chf_lec50 * chf_any)
-    hill_pd <- hill + e_hepimp_hill * hep_any + e_chf_hill * chf_any
+    e0 <- exp(le0 + cov_hepimp_le0 * hep_any + cov_chf_le0 * chf_any)
+    emax <- exp(lemax + cov_hepimp_lemax * hep_any + cov_chf_lemax * chf_any)
+    ec50 <- exp(lec50 + cov_hepimp_lec50 * hep_any + cov_chf_lec50 * chf_any)
+    hill_pd <- hill + cov_hepimp_hill * hep_any + cov_chf_hill * chf_any
     urine_excr_rate <- kurine * c_kidney * vki * 1000
     # max(urine_excr_rate, 0): past washout, integration noise can take urine_excr_rate slightly
     # negative, where the non-integer power is NaN.

@@ -96,7 +96,7 @@ Quintairos_2021_kidneyTransplantRejection <- function() {
     # The stream $THETA records (-7, 4) are initial estimates only.
     logit_ref <- -5.89
     label("Logit of the probability of acute rejection before the next visit at zero urinary miR155-5p expression (unitless)") # Table 5, 'beta0' -5.89 (RSE 15%); bootstrap mean -5.94
-    e_mir155_urine_logit <- 3.51
+    cov_mir155_urine_logit <- 3.51
     label("Change in the logit of acute rejection per unit of urinary miR155-5p relative expression; per 2^-dCq unit (unitless)") # Table 5, 'beta1' 3.51 (RSE 24%); bootstrap mean 3.45
 
     # No residual error in the source (Bernoulli likelihood). This placeholder
@@ -107,7 +107,7 @@ Quintairos_2021_kidneyTransplantRejection <- function() {
 
   model({
     # Quintairos 2021 Table 5: LOGIT(Pi) = beta0 + beta1 * miR155-5p
-    logit_acute_rejection <- logit_ref + e_mir155_urine_logit * MIR155_URINE
+    logit_acute_rejection <- logit_ref + cov_mir155_urine_logit * MIR155_URINE
     prob_acute_rejection <- expit(logit_acute_rejection)
 
     prob_acute_rejection ~ add(addSd_prob_acute_rejection)

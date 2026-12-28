@@ -115,8 +115,8 @@ Randell_2024_metronidazole <- function() {
     # Body-weight exponents. The exponent on CL is the fixed linear relationship
     # carried over from the PTN_METRO base structural model (CLi = CL * WT^1);
     # the exponent on V was estimated during the optimization.
-    e_wt_cl <- fixed(1);  label("Exponent of body weight on CL; linear (unitless)")  # Randell 2024 Methods 'Optimization': CLi = CL * WT^1 (fixed exponent) and Table 1 structural model 'CL = theta_CL * WT'
-    e_wt_vc <- 0.763;     label("Exponent of body weight on V (unitless)")                 # Randell 2024 Table 1: theta_WT-V = 0.763 (RSE 8%; bootstrap 0.645-0.876)
+    cov_wt_cl <- fixed(1);  label("Exponent of body weight on CL; linear (unitless)")  # Randell 2024 Methods 'Optimization': CLi = CL * WT^1 (fixed exponent) and Table 1 structural model 'CL = theta_CL * WT'
+    cov_wt_vc <- 0.763;     label("Exponent of body weight on V (unitless)")                 # Randell 2024 Table 1: theta_WT-V = 0.763 (RSE 8%; bootstrap 0.645-0.876)
 
     # Sigmoidal Emax (Hill) maturation of CL on postmenstrual age, in weeks.
     tmat50_cl <- 25.6; label("Postmenstrual age at 50% of mature CL (week)")           # Randell 2024 Table 1: TM50 = 25.6 weeks (RSE 2%; bootstrap 24.4-26.5)
@@ -139,8 +139,8 @@ Randell_2024_metronidazole <- function() {
     fmat_cl <- pma_wk^hill_cl / (tmat50_cl^hill_cl + pma_wk^hill_cl)
 
     # Individual PK parameters.
-    cl <- exp(lcl + etalcl) * WT^e_wt_cl * fmat_cl
-    vc <- exp(lvc + etalvc) * WT^e_wt_vc
+    cl <- exp(lcl + etalcl) * WT^cov_wt_cl * fmat_cl
+    vc <- exp(lvc + etalvc) * WT^cov_wt_vc
 
     kel <- cl / vc
 

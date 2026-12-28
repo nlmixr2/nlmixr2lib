@@ -82,8 +82,8 @@ Barnett_2018_coproporphyrin_I <- function() {
     # Binary RIF-coadministration covariate effect on Vcpi: the paper
     # reports Vcpi reducing from 6.59 L (baseline) to 3.4 L during the
     # rifampicin phase, which encodes as the multiplicative factor
-    # (1 + e_rif_vc * CONMED_RIF) on Vcpi with e_rif_vc = (3.4 / 6.59) - 1.
-    e_rif_vc <- -0.4841;   label("Multiplicative reduction in Vcpi during the rifampicin phase (unitless)")  # Table 1, CPI row 'V CPI (L) (RIF)' = 3.4 (SE 13%); derived as 3.4/6.59 - 1 = -0.4841.
+    # (1 + cov_rif_vc * CONMED_RIF) on Vcpi with cov_rif_vc = (3.4 / 6.59) - 1.
+    cov_rif_vc <- -0.4841;   label("Multiplicative reduction in Vcpi during the rifampicin phase (unitless)")  # Table 1, CPI row 'V CPI (L) (RIF)' = 3.4 (SE 13%); derived as 3.4/6.59 - 1 = -0.4841.
 
     # IIV -- log-normal variances computed from Table 1 IIV CV% column
     # via the standard omega^2 = log(1 + CV^2) conversion.
@@ -127,7 +127,7 @@ Barnett_2018_coproporphyrin_I <- function() {
     ksyn <- exp(lksyn + etalksyn + iov_ksyn)
     cl_b <- exp(lclb  + etalclb  + iov_clb)
     cl_r <- exp(lcl_renal  + etalcl_renal)
-    vc   <- exp(lvc   + etalvc) * (1 + e_rif_vc * CONMED_RIF)
+    vc   <- exp(lvc   + etalvc) * (1 + cov_rif_vc * CONMED_RIF)
     ki   <- exp(lki   + etalki)
 
     # Rifampicin competitive inhibition of biliary CPI clearance

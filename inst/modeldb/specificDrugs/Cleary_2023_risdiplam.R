@@ -89,8 +89,8 @@ Cleary_2023_risdiplam <- function() {
     # Allometric exponents -- Cleary 2023 Table 2, Covariate effects. Both were
     # ESTIMATED (not fixed to the theory-based 0.75 / 1.0), so they are not
     # wrapped in fixed(). Reference weight 33 kg (Table 2 footnote).
-    e_wt_cl_q  <- 0.276; label("Allometric exponent on CL/F and Q/F (unitless)")      # Table 2: "Effect of WT on CL/F and Q/F" = 0.276 (RSE 11.8%, bootstrap 95% CI 0.167-0.341)
-    e_wt_vc_vp <- 0.860; label("Allometric exponent on Vc/F and Vp/F (unitless)")     # Table 2: "Effect of WT on Vc/F and Vp/F" = 0.860 (RSE 3.34%, bootstrap 95% CI 0.792-0.915)
+    cov_wt_cl_q  <- 0.276; label("Allometric exponent on CL/F and Q/F (unitless)")      # Table 2: "Effect of WT on CL/F and Q/F" = 0.276 (RSE 11.8%, bootstrap 95% CI 0.167-0.341)
+    cov_wt_vc_vp <- 0.860; label("Allometric exponent on Vc/F and Vp/F (unitless)")     # Table 2: "Effect of WT on Vc/F and Vp/F" = 0.860 (RSE 3.34%, bootstrap 95% CI 0.792-0.915)
 
     # Maturation half-ages for the saturable Age/(Age + Age50) functions
     # (Table 2 footnote). Applied to CL/F and to Vc/F only -- Q/F and Vp/F
@@ -104,7 +104,7 @@ Cleary_2023_risdiplam <- function() {
     # sourced one (ratified by the maintainers). See
     # covariateData$DIS_HEALTHY$notes and the vignette's Assumptions and
     # deviations section for the full derivation and rejected alternatives.
-    e_dis_healthy_cl <- 0.524; label("Fractional increase in CL/F for healthy adults (unitless)") # Table 2: "Healthy subjects on CL/F" = 0.524 (RSE 13.1%, bootstrap 95% CI 0.392-0.751)
+    cov_dis_healthy_cl <- 0.524; label("Fractional increase in CL/F for healthy adults (unitless)") # Table 2: "Healthy subjects on CL/F" = 0.524 (RSE 13.1%, bootstrap 95% CI 0.392-0.751)
 
     # IIV -- Cleary 2023 Table 2, Random effects. The paper reports variances
     # with the corresponding CV% in parentheses, and CV% = sqrt(variance)
@@ -134,14 +134,14 @@ Cleary_2023_risdiplam <- function() {
     # Both maturation functions are bare Emax forms that asymptote to 1 with no
     # adult normalisation, so the Table 2 typical values are the fully mature
     # (adult) values.
-    allo_cl_q     <- (WT / 33)^e_wt_cl_q
-    allo_vc_vp    <- (WT / 33)^e_wt_vc_vp
+    allo_cl_q     <- (WT / 33)^cov_wt_cl_q
+    allo_vc_vp    <- (WT / 33)^cov_wt_vc_vp
     maturation_cl <- AGE / (AGE + age50_cl)
     maturation_vc <- AGE / (AGE + age50_vc)
 
     # Healthy-adult clearance factor. INFERRED functional form -- see ini()
     # comment and covariateData$DIS_HEALTHY$notes.
-    healthy_cl <- 1 + e_dis_healthy_cl * DIS_HEALTHY
+    healthy_cl <- 1 + cov_dis_healthy_cl * DIS_HEALTHY
 
     # 2. Individual parameters
     ktr <- exp(lktr + etalktr)

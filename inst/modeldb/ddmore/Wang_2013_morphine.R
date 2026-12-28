@@ -110,7 +110,7 @@ Wang_2013_morphine <- function() {
     # The .mod sets F1 = 0.88 if POP == 3. Encoded multiplicatively as an adult-stratum
     # ratio applied to subjects with CHILD = 0 AND ADOLESCENT = 0, paralleling the
     # CarlssonPetri_2021_liraglutide age-stratum-ratio encoding.
-    e_age_adult_f <- 0.88; label("Adult-stratum (POP = 3, oral-route arm) F1 ratio applied as e_age_adult_f^(1 - CHILD - ADOLESCENT) (unitless)") # .mod $PK: IF (POP.EQ.3) F1 = 0.88
+    cov_age_adult_f <- 0.88; label("Adult-stratum (POP = 3, oral-route arm) F1 ratio applied as cov_age_adult_f^(1 - CHILD - ADOLESCENT) (unitless)") # .mod $PK: IF (POP.EQ.3) F1 = 0.88
 
     # ----- Inter-individual variability -----
     # Final OMEGA estimates from the .lst; the .mod has $OMEGA 0 FIX on Q and V2,
@@ -152,8 +152,8 @@ Wang_2013_morphine <- function() {
     d/dt(peripheral1) <-  k12 * central - k21 * peripheral1
 
     # 5. Bioavailability: F1 = 1 for paediatric strata (CHILD = 1 or ADOLESCENT = 1);
-    #    F1 = e_age_adult_f for adults (CHILD = 0 AND ADOLESCENT = 0).
-    f(central) <- e_age_adult_f ^ (1 - CHILD - ADOLESCENT)
+    #    F1 = cov_age_adult_f for adults (CHILD = 0 AND ADOLESCENT = 0).
+    f(central) <- cov_age_adult_f ^ (1 - CHILD - ADOLESCENT)
 
     # 6. Observation and residual error model (proportional in linear space; see ini() comment).
     Cc <- central / vc

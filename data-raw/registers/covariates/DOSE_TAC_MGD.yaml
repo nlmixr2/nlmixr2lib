@@ -41,12 +41,12 @@ example_models:
 - Komenkul_2026_tacrolimus.R
 - Sanghavi_2017_tacrolimus.R
 - Cai_2020_tacrolimus.R
-notes: 'Reference: enters as an UNCENTERED exponential effect `exp(e_dose_tac_cl *
+notes: 'Reference: enters as an UNCENTERED exponential effect `exp(cov_dose_tac_cl *
   DOSE_TAC_MGD)` on apparent oral clearance, with no normalising reference dose. Effect
-  coefficient observed: `e_dose_tac_cl = 0.148` per mg/day in `Wang_2019a_tacrolimus.R`
+  coefficient observed: `cov_dose_tac_cl = 0.148` per mg/day in `Wang_2019a_tacrolimus.R`
   (Wang 2019 Table IV `theta TAMT`), i.e. +16.0% CL/F per additional mg/day; across
   the observed 1.0-4.0 mg/day span that is a 1.6-fold range in CL/F. Also used as
-  a median-normalised power `(DOSE_TAC_MGD / 5)^e_dose_tac_cl` with `e_dose_tac_cl
+  a median-normalised power `(DOSE_TAC_MGD / 5)^cov_dose_tac_cl` with `cov_dose_tac_cl
   = 0.351` in `Chen_2021b_tacrolimus.R` (Chen 2021 Table 2 `DOSE`; reference 5 mg/day
   = pooled cohort median). Follows the `DOSE_<DRUG>_<UNITS>` auto-approve family (siblings:
   [[DOSE_LOR_MGD]] for lorlatinib, [[DOSE_TPM_MGD]] for topiramate, [[DOSE_EMPA_MGD]]

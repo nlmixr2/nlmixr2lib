@@ -45,7 +45,7 @@ Courlet_2021_rosuvastatin_boostedpi <- function() {
     lvp <- log(1680); label("Apparent peripheral volume Vp/F (L)") # ESM 5, 'Vp (L)' = 1680 (RSE 28%)
     lq <- log(67); label("Apparent inter-compartmental clearance Q/F (L/h)") # ESM 5, 'Q (L.h-1)' = 67 (RSE 18%)
 
-    e_conmed_boosted_protease_inhibitor_vc <- -0.65; label("Fractional change in Vc/F with a boosted protease inhibitor (unitless)") # ESM 5, 'boosted PIs' = -0.65 (RSE 22%)
+    cov_conmed_boosted_protease_inhibitor_vc <- -0.65; label("Fractional change in Vc/F with a boosted protease inhibitor (unitless)") # ESM 5, 'boosted PIs' = -0.65 (RSE 22%)
 
     # Between-subject variability, CV% converted with omega^2 = log(1 + CV^2)
     etalcl ~ 0.231191 # ESM 5, 'omega Cl (CV%)' = 51
@@ -60,7 +60,7 @@ Courlet_2021_rosuvastatin_boostedpi <- function() {
     cl <- exp(lcl + etalcl)
     # ESM 5 footnote: Vc = 275 x (1 - 0.65 x boosted PIs)
     vc <- exp(lvc + etalvc) *
-      (1 + e_conmed_boosted_protease_inhibitor_vc * CONMED_BOOSTED_PROTEASE_INHIBITOR)
+      (1 + cov_conmed_boosted_protease_inhibitor_vc * CONMED_BOOSTED_PROTEASE_INHIBITOR)
     vp <- exp(lvp)
     q <- exp(lq)
 

@@ -3,8 +3,8 @@ Puszkiel_2021_tamoxifen <- function() {
   reference <- "Puszkiel A, Arellano C, Vachoux C, Evrard A, Le Morvan V, Boyer JC, Robert J, Delmas C, Dalenc F, Debled M, Venat-Bouvet L, Jacot W, Dohollou N, Bernard-Marty C, Laharie-Mineur H, Filleron T, Roche H, Chatelut E, Thomas F, White-Koning M. Model-Based Quantification of Impact of Genetic Polymorphisms and Co-Medications on Pharmacokinetics of Tamoxifen and Six Metabolites in Breast Cancer. Clin Pharmacol Ther. 2021;109(5):1244-1255. doi:10.1002/cpt.2077"
   vignette <- "Puszkiel_2021_tamoxifen"
   paper_specific_parameters <- c(
-    "e_conmed_cyp2d6_inh_potent_kmet_ndmtam_endox",
-    "e_conmed_cyp2d6_inh_weakmod_kmet_ndmtam_endox"
+    "cov_conmed_cyp2d6_inh_potent_kmet_ndmtam_endox",
+    "cov_conmed_cyp2d6_inh_weakmod_kmet_ndmtam_endox"
   )
   units <- list(time = "h", dosing = "mg", concentration = "nmol/L")
 
@@ -134,21 +134,21 @@ Puszkiel_2021_tamoxifen <- function() {
 
     # Tamoxifen -> N-desmethyltamoxifen (CYP3A4/5)
     lkmet_ndmtam <- log(5.20e-3); label("TAM -> NDT conversion rate constant k_TAM/NDT (1/h)") # Table 2: k_TAM/NDT = 5.20 x 10-3 h-1 (RSE 5.2%)
-    e_snp_cyp3a4_rs35599367_kmet_ndmtam <- 0.773; label("Multiplier on k_TAM/NDT in CYP3A4*22 carriers (unitless)") # Table 2: effect of CYP3A4*22 genotype = 0.773 (RSE 6.2%)
-    e_age_kmet_ndmtam <- -0.298; label("Power exponent of AGE/48 on k_TAM/NDT (unitless)") # Table 2: effect of age = -0.298 (RSE 20.2%)
+    cov_snp_cyp3a4_rs35599367_kmet_ndmtam <- 0.773; label("Multiplier on k_TAM/NDT in CYP3A4*22 carriers (unitless)") # Table 2: effect of CYP3A4*22 genotype = 0.773 (RSE 6.2%)
+    cov_age_kmet_ndmtam <- -0.298; label("Power exponent of AGE/48 on k_TAM/NDT (unitless)") # Table 2: effect of age = -0.298 (RSE 20.2%)
 
     # Tamoxifen -> 4-hydroxytamoxifen (CYP2D6, CYP2C19)
     lkmet_ohtam <- log(3.72e-5); label("TAM -> 4-OHTAM conversion rate constant k_TAM/4-OHTAM (1/h)") # Table 2: k_TAM/4-OHTAM = 3.72 x 10-5 h-1 (RSE 27.2%)
-    e_cyp2d6_pm_im_kmet_ohtam <- 0.768; label("Multiplier on k_TAM/4-OHTAM in CYP2D6 IM or PM patients (unitless)") # Table 2: effect of CYP2D6 IM or PM phenotype = 0.768 (RSE 4.4%)
-    e_cyp2d6_missing_kmet_ohtam <- 1.25; label("Multiplier on k_TAM/4-OHTAM when CYP2D6 phenotype is missing (unitless)") # Table 2: effect of CYP2D6 missing phenotype = 1.25 (RSE 6.8%)
-    e_cyp2c19_s2_kmet_ohtam <- 0.866; label("Multiplier on k_TAM/4-OHTAM in CYP2C19*2 carriers (unitless)") # Table 2: effect of CYP2C19*2 genotype = 0.866 (RSE 4.1%)
-    e_age_kmet_ohtam <- -0.547; label("Power exponent of AGE/48 on k_TAM/4-OHTAM (unitless)") # Table 2: effect of age = -0.547 (RSE 21.0%)
+    cov_cyp2d6_pm_im_kmet_ohtam <- 0.768; label("Multiplier on k_TAM/4-OHTAM in CYP2D6 IM or PM patients (unitless)") # Table 2: effect of CYP2D6 IM or PM phenotype = 0.768 (RSE 4.4%)
+    cov_cyp2d6_missing_kmet_ohtam <- 1.25; label("Multiplier on k_TAM/4-OHTAM when CYP2D6 phenotype is missing (unitless)") # Table 2: effect of CYP2D6 missing phenotype = 1.25 (RSE 6.8%)
+    cov_cyp2c19_s2_kmet_ohtam <- 0.866; label("Multiplier on k_TAM/4-OHTAM in CYP2C19*2 carriers (unitless)") # Table 2: effect of CYP2C19*2 genotype = 0.866 (RSE 4.1%)
+    cov_age_kmet_ohtam <- -0.547; label("Power exponent of AGE/48 on k_TAM/4-OHTAM (unitless)") # Table 2: effect of age = -0.547 (RSE 21.0%)
 
     # Tamoxifen -> 4'-hydroxytamoxifen and tamoxifen N-oxide
     lkmet_ohtamp <- log(6.16e-8); label("TAM -> 4'-OHTAM conversion rate constant k_TAM/4'-OHTAM (1/h)") # Table 2: k_TAM/4'-OHTAM = 6.16 x 10-8 h-1 (RSE 1.6%)
     lkmet_noxtam <- log(2.48e-7); label("TAM -> NOX-TAM conversion rate constant k_TAM/NOX-TAM (1/h)") # Table 2: k_TAM/NOX-TAM = 2.48 x 10-7 h-1 (RSE 2.3%)
-    e_cyp2b6_star6_hom_kmet_noxtam <- 0.766; label("Multiplier on k_TAM/NOX-TAM in CYP2B6*6/*6 patients (unitless)") # Table 2: effect of CYP2B6*6/*6 genotype = 0.766 (RSE 7.2%)
-    e_age_kmet_noxtam <- -0.296; label("Power exponent of AGE/48 on k_TAM/NOX-TAM (unitless)") # Table 2: effect of age = -0.296 (RSE 35.1%)
+    cov_cyp2b6_star6_hom_kmet_noxtam <- 0.766; label("Multiplier on k_TAM/NOX-TAM in CYP2B6*6/*6 patients (unitless)") # Table 2: effect of CYP2B6*6/*6 genotype = 0.766 (RSE 7.2%)
+    cov_age_kmet_noxtam <- -0.296; label("Power exponent of AGE/48 on k_TAM/NOX-TAM (unitless)") # Table 2: effect of age = -0.296 (RSE 35.1%)
 
     # N-desmethyltamoxifen -> endoxifen (CYP2D6), one typical value per CYP2D6 phenotype
     lkmet_ndmtam_endox_um <- log(6.87e-4); label("NDT -> ENDO conversion rate constant k_NDT/ENDO in CYP2D6 UM (1/h)") # Table 2: k_NDT/ENDO CYP2D6 UM = 6.87 x 10-4 h-1 (RSE 11.6%)
@@ -156,9 +156,9 @@ Puszkiel_2021_tamoxifen <- function() {
     lkmet_ndmtam_endox_im <- log(2.86e-4); label("NDT -> ENDO conversion rate constant k_NDT/ENDO in CYP2D6 IM (1/h)") # Table 2: k_NDT/ENDO CYP2D6 IM = 2.86 x 10-4 h-1 (RSE 9.2%)
     lkmet_ndmtam_endox_pm <- log(0.88e-4); label("NDT -> ENDO conversion rate constant k_NDT/ENDO in CYP2D6 PM (1/h)") # Table 2: k_NDT/ENDO CYP2D6 PM = 0.88 x 10-4 h-1 (RSE 14.3%)
     lkmet_ndmtam_endox_missing <- log(6.04e-4); label("NDT -> ENDO conversion rate constant k_NDT/ENDO with missing CYP2D6 phenotype (1/h)") # Table 2: missing CYP2D6 phenotype = 6.04 x 10-4 h-1 (RSE 12.2%)
-    e_conmed_cyp2d6_inh_weakmod_kmet_ndmtam_endox <- 0.680; label("Multiplier on k_NDT/ENDO with a weak/moderate CYP2D6 inhibitor in NM and UM patients (unitless)") # Table 2: effect of weak/moderate CYP2D6 inhibitor in NM and UM patients = 0.680 (RSE 6.9%)
-    e_conmed_cyp2d6_inh_potent_kmet_ndmtam_endox <- 0.434; label("Multiplier on k_NDT/ENDO with a potent CYP2D6 inhibitor in NM and UM patients (unitless)") # Table 2: effect of potent CYP2D6 inhibitor in NM and UM patients = 0.434 (RSE 6.3%)
-    e_age_kmet_ndmtam_endox <- -0.480; label("Power exponent of AGE/48 on k_NDT/ENDO (unitless)") # Table 2: effect of age = -0.480 (RSE 22.3%)
+    cov_conmed_cyp2d6_inh_weakmod_kmet_ndmtam_endox <- 0.680; label("Multiplier on k_NDT/ENDO with a weak/moderate CYP2D6 inhibitor in NM and UM patients (unitless)") # Table 2: effect of weak/moderate CYP2D6 inhibitor in NM and UM patients = 0.680 (RSE 6.9%)
+    cov_conmed_cyp2d6_inh_potent_kmet_ndmtam_endox <- 0.434; label("Multiplier on k_NDT/ENDO with a potent CYP2D6 inhibitor in NM and UM patients (unitless)") # Table 2: effect of potent CYP2D6 inhibitor in NM and UM patients = 0.434 (RSE 6.3%)
+    cov_age_kmet_ndmtam_endox <- -0.480; label("Power exponent of AGE/48 on k_NDT/ENDO (unitless)") # Table 2: effect of age = -0.480 (RSE 22.3%)
 
     # Remaining conversions
     lkmet_ndmtam_zendox <- log(4.08e-7); label("NDT -> Z'-ENDO conversion rate constant k_NDT/Z'-ENDO (1/h)") # Table 2: k_NDT/Z'-ENDO = 4.08 x 10-7 h-1 (RSE 1.0%)
@@ -166,8 +166,8 @@ Puszkiel_2021_tamoxifen <- function() {
 
     # Elimination rate constants
     lkel_ndmtam <- log(2.46e-3); label("NDT elimination rate constant k_e,NDT (1/h)") # Table 2: k_e,NDT = 2.46 x 10-3 h-1 (RSE 7.4%)
-    e_snp_cyp3a4_rs35599367_kel_ndmtam <- 0.812; label("Multiplier on k_e,NDT in CYP3A4*22 carriers (unitless)") # Table 2: effect of CYP3A4*22 genotype = 0.812 (RSE 8.7%)
-    e_wt_kel_ndmtam <- 0.245; label("Power exponent of WT/64 on k_e,NDT (unitless)") # Table 2: effect of body weight = 0.245 (RSE 21.4%)
+    cov_snp_cyp3a4_rs35599367_kel_ndmtam <- 0.812; label("Multiplier on k_e,NDT in CYP3A4*22 carriers (unitless)") # Table 2: effect of CYP3A4*22 genotype = 0.812 (RSE 8.7%)
+    cov_wt_kel_ndmtam <- 0.245; label("Power exponent of WT/64 on k_e,NDT (unitless)") # Table 2: effect of body weight = 0.245 (RSE 21.4%)
     lkel_endox <- log(7.93e-3); label("ENDO elimination rate constant k_e,ENDO (1/h)") # Table 2: k_e,ENDO = 7.93 x 10-3 h-1 (RSE 8.4%)
     lkel_ohtamp <- fixed(log(2.01e-6)); label("4'-OHTAM elimination rate constant k_e,4'-OHTAM (1/h)") # Table 2: k_e,4'-OHTAM = 2.01 x 10-6 h-1 fixed (intermediate model)
     lkel_noxtam <- fixed(log(1.77e-6)); label("NOX-TAM elimination rate constant k_e,NOX-TAM (1/h)") # Table 2: k_e,NOX-TAM = 1.77 x 10-6 h-1 fixed (intermediate model)
@@ -205,31 +205,31 @@ Puszkiel_2021_tamoxifen <- function() {
     ka <- exp(lka)
     vc <- exp(lvc)
     kmet_ndmtam <- exp(lkmet_ndmtam + etalkmet_ndmtam) *
-      e_snp_cyp3a4_rs35599367_kmet_ndmtam^SNP_CYP3A4_RS35599367 *
-      (AGE / 48)^e_age_kmet_ndmtam
+      cov_snp_cyp3a4_rs35599367_kmet_ndmtam^SNP_CYP3A4_RS35599367 *
+      (AGE / 48)^cov_age_kmet_ndmtam
     kmet_ohtam <- exp(lkmet_ohtam + etalkmet_ohtam) *
-      e_cyp2d6_pm_im_kmet_ohtam^(CYP2D6_PM + CYP2D6_IM) *
-      e_cyp2d6_missing_kmet_ohtam^CYP2D6_MISSING *
-      e_cyp2c19_s2_kmet_ohtam^CYP2C19_S2_CARRIER *
-      (AGE / 48)^e_age_kmet_ohtam
+      cov_cyp2d6_pm_im_kmet_ohtam^(CYP2D6_PM + CYP2D6_IM) *
+      cov_cyp2d6_missing_kmet_ohtam^CYP2D6_MISSING *
+      cov_cyp2c19_s2_kmet_ohtam^CYP2C19_S2_CARRIER *
+      (AGE / 48)^cov_age_kmet_ohtam
     kmet_ohtamp <- exp(lkmet_ohtamp + etalkmet_ohtamp)
     kmet_noxtam <- exp(lkmet_noxtam + etalkmet_noxtam) *
-      e_cyp2b6_star6_hom_kmet_noxtam^CYP2B6_STAR6_HOM *
-      (AGE / 48)^e_age_kmet_noxtam
+      cov_cyp2b6_star6_hom_kmet_noxtam^CYP2B6_STAR6_HOM *
+      (AGE / 48)^cov_age_kmet_noxtam
     lkmet_ndmtam_endox_typ <- lkmet_ndmtam_endox_um * CYP2D6_UM +
       lkmet_ndmtam_endox_nm * cyp2d6_nm +
       lkmet_ndmtam_endox_im * CYP2D6_IM +
       lkmet_ndmtam_endox_pm * CYP2D6_PM +
       lkmet_ndmtam_endox_missing * CYP2D6_MISSING
     kmet_ndmtam_endox <- exp(lkmet_ndmtam_endox_typ + etalkmet_ndmtam_endox) *
-      e_conmed_cyp2d6_inh_weakmod_kmet_ndmtam_endox^(CONMED_CYP2D6_INH_WEAKMOD * inh_gate) *
-      e_conmed_cyp2d6_inh_potent_kmet_ndmtam_endox^(CONMED_CYP2D6_INH_POTENT * inh_gate) *
-      (AGE / 48)^e_age_kmet_ndmtam_endox
+      cov_conmed_cyp2d6_inh_weakmod_kmet_ndmtam_endox^(CONMED_CYP2D6_INH_WEAKMOD * inh_gate) *
+      cov_conmed_cyp2d6_inh_potent_kmet_ndmtam_endox^(CONMED_CYP2D6_INH_POTENT * inh_gate) *
+      (AGE / 48)^cov_age_kmet_ndmtam_endox
     kmet_ndmtam_zendox <- exp(lkmet_ndmtam_zendox)
     kmet_ohtam_endox <- exp(lkmet_ohtam_endox)
     kel_ndmtam <- exp(lkel_ndmtam + etalkel_ndmtam) *
-      e_snp_cyp3a4_rs35599367_kel_ndmtam^SNP_CYP3A4_RS35599367 *
-      (WT / 64)^e_wt_kel_ndmtam
+      cov_snp_cyp3a4_rs35599367_kel_ndmtam^SNP_CYP3A4_RS35599367 *
+      (WT / 64)^cov_wt_kel_ndmtam
     kel_endox <- exp(lkel_endox)
     kel_ohtamp <- exp(lkel_ohtamp)
     kel_noxtam <- exp(lkel_noxtam)

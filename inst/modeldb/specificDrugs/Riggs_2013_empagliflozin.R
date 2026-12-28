@@ -252,10 +252,10 @@ Riggs_2013_empagliflozin <- function() {
     # ---- power parameter, which was assigned a value of 0.75 for physiologic ----
     # ---- processes, such as clearances, and a value of 1 for anatomical volumes", ----
     # ---- and Table 2 marks each of these four rows FIXED. ----
-    e_wt_cl <- fixed(0.75); label("Power exponent of (WT/70) on CL/F (unitless)")  # Table 2 theta_20 = 0.75 FIXED
-    e_wt_vc <- fixed(1);    label("Power exponent of (WT/70) on V2/F (unitless)")  # Table 2 theta_21 = 1 FIXED
-    e_wt_q  <- fixed(0.75); label("Power exponent of (WT/70) on Q/F (unitless)")   # Table 2 theta_22 = 0.75 FIXED
-    e_wt_vp <- fixed(1);    label("Power exponent of (WT/70) on V3/F (unitless)")  # Table 2 theta_23 = 1 FIXED
+    cov_wt_cl <- fixed(0.75); label("Power exponent of (WT/70) on CL/F (unitless)")  # Table 2 theta_20 = 0.75 FIXED
+    cov_wt_vc <- fixed(1);    label("Power exponent of (WT/70) on V2/F (unitless)")  # Table 2 theta_21 = 1 FIXED
+    cov_wt_q  <- fixed(0.75); label("Power exponent of (WT/70) on Q/F (unitless)")   # Table 2 theta_22 = 0.75 FIXED
+    cov_wt_vp <- fixed(1);    label("Power exponent of (WT/70) on V3/F (unitless)")  # Table 2 theta_23 = 1 FIXED
 
     # ---- Continuous (power-form) covariate effects on CL/F (Riggs 2013 Table 2) ----
     # NOTE ON SIGNS: this journal's PDF renders the minus sign as a C0 control byte
@@ -265,9 +265,9 @@ Riggs_2013_empagliflozin <- function() {
     # in Figure 3 -- e.g. a 30-year-old has HIGHER CL/F than the 50-year reference
     # (Figure 3A "AGE = 30 Yr" density sits right of the null), which is only
     # possible if theta_7 is negative.
-    e_age_cl   <- -0.192; label("Power exponent of (AGE/50) on CL/F (unitless)")            # Table 2 theta_7 = -0.192 (95% CI -0.338, -0.0313)
-    e_tpro_cl  <- -0.345; label("Power exponent of (TPRO/68 g/L) on CL/F (unitless)")       # Table 2 theta_12 = -0.345 (95% CI -0.490, -0.190)
-    e_creat_cl <-  0.249; label("Power exponent of the INVERTED ratio (0.8 mg/dL / CREAT) on CL/F (unitless)")  # Table 2 theta_13 = 0.249 (95% CI 0.168, 0.334)
+    cov_age_cl   <- -0.192; label("Power exponent of (AGE/50) on CL/F (unitless)")            # Table 2 theta_7 = -0.192 (95% CI -0.338, -0.0313)
+    cov_tpro_cl  <- -0.345; label("Power exponent of (TPRO/68 g/L) on CL/F (unitless)")       # Table 2 theta_12 = -0.345 (95% CI -0.490, -0.190)
+    cov_creat_cl <-  0.249; label("Power exponent of the INVERTED ratio (0.8 mg/dL / CREAT) on CL/F (unitless)")  # Table 2 theta_13 = 0.249 (95% CI 0.168, 0.334)
 
     # ---- Categorical (multiplicative) covariate effects on CL/F (Table 2) ----
     cl_smoke_former  <- 0.991; label("Multiplicative effect of former (ex-) smoker on CL/F; ref = never smoker (unitless)")  # Table 2 theta_8 (SMK1) = 0.991 (95% CI 0.953, 1.04)
@@ -277,14 +277,14 @@ Riggs_2013_empagliflozin <- function() {
     cl_female        <- 0.988; label("Multiplicative effect of female sex on CL/F; ref = male (unitless)")                   # Table 2 theta_24 = 0.988 (95% CI 0.942, 1.04)
 
     # ---- Covariate effects on V2/F (Table 2) ----
-    e_age_vc  <-  0.0807; label("Power exponent of (AGE/50) on V2/F (unitless)")       # Table 2 theta_14 = 0.0807 (95% CI -0.0985, 0.256)
-    e_tpro_vc <- -0.0331; label("Power exponent of (TPRO/68 g/L) on V2/F (unitless)")  # Table 2 theta_16 = -0.0331 (95% CI -0.292, 0.234)
+    cov_age_vc  <-  0.0807; label("Power exponent of (AGE/50) on V2/F (unitless)")       # Table 2 theta_14 = 0.0807 (95% CI -0.0985, 0.256)
+    cov_tpro_vc <- -0.0331; label("Power exponent of (TPRO/68 g/L) on V2/F (unitless)")  # Table 2 theta_16 = -0.0331 (95% CI -0.292, 0.234)
     vc_asian  <-  1.20;   label("Multiplicative effect of Asian race on V2/F; ref = non-Asian (unitless)")  # Table 2 theta_15 = 1.20 (95% CI 0.925, 1.58)
     vc_female <-  0.948;  label("Multiplicative effect of female sex on V2/F; ref = male (unitless)")       # Table 2 theta_25 = 0.948 (95% CI 0.901, 0.996)
 
     # ---- Covariate effects on V3/F (Table 2) ----
-    e_age_vp  <-  0.246; label("Power exponent of (AGE/50) on V3/F (unitless)")       # Table 2 theta_17 = 0.246 (95% CI -0.0146, 0.528)
-    e_tpro_vp <- -0.336; label("Power exponent of (TPRO/68 g/L) on V3/F (unitless)")  # Table 2 theta_19 = -0.336 (95% CI -0.678, -0.0217)
+    cov_age_vp  <-  0.246; label("Power exponent of (AGE/50) on V3/F (unitless)")       # Table 2 theta_17 = 0.246 (95% CI -0.0146, 0.528)
+    cov_tpro_vp <- -0.336; label("Power exponent of (TPRO/68 g/L) on V3/F (unitless)")  # Table 2 theta_19 = -0.336 (95% CI -0.678, -0.0217)
     vp_asian  <-  1.15;  label("Multiplicative effect of Asian race on V3/F; ref = non-Asian (unitless)")  # Table 2 theta_18 = 1.15 (95% CI 1.06, 1.28)
     vp_female <-  1.02;  label("Multiplicative effect of female sex on V3/F; ref = male (unitless)")       # Table 2 theta_26 = 1.02 (95% CI 0.916, 1.12)
 
@@ -361,10 +361,10 @@ Riggs_2013_empagliflozin <- function() {
     # an imposed allometric weight term, times a normalised power term per continuous
     # covariate, times a multiplicative factor raised to each 0/1 categorical dummy.
     cl <- exp(lcl + etalcl) *
-          (WT / ref_wt)^e_wt_cl *
-          (AGE / ref_age)^e_age_cl *
-          (TPRO / ref_tpro_gL)^e_tpro_cl *
-          (ref_creat / CREAT)^e_creat_cl *
+          (WT / ref_wt)^cov_wt_cl *
+          (AGE / ref_age)^cov_age_cl *
+          (TPRO / ref_tpro_gL)^cov_tpro_cl *
+          (ref_creat / CREAT)^cov_creat_cl *
           cl_smoke_former^smokeFormer *
           cl_smoke_current^SMOKE_CURRENT *
           cl_alcohol^ALCOHOL_USE *
@@ -372,20 +372,20 @@ Riggs_2013_empagliflozin <- function() {
           cl_female^SEXF
 
     vc <- exp(lvc) *
-          (WT / ref_wt)^e_wt_vc *
-          (AGE / ref_age)^e_age_vc *
-          (TPRO / ref_tpro_gL)^e_tpro_vc *
+          (WT / ref_wt)^cov_wt_vc *
+          (AGE / ref_age)^cov_age_vc *
+          (TPRO / ref_tpro_gL)^cov_tpro_vc *
           vc_asian^RACE_ASIAN *
           vc_female^SEXF
 
     vp <- exp(lvp + etalvp) *
-          (WT / ref_wt)^e_wt_vp *
-          (AGE / ref_age)^e_age_vp *
-          (TPRO / ref_tpro_gL)^e_tpro_vp *
+          (WT / ref_wt)^cov_wt_vp *
+          (AGE / ref_age)^cov_age_vp *
+          (TPRO / ref_tpro_gL)^cov_tpro_vp *
           vp_asian^RACE_ASIAN *
           vp_female^SEXF
 
-    q  <- exp(lq) * (WT / ref_wt)^e_wt_q
+    q  <- exp(lq) * (WT / ref_wt)^cov_wt_q
 
     ka <- exp(lka + etalka) * ka_asian^RACE_ASIAN
 

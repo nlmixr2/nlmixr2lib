@@ -170,10 +170,10 @@ Gong_2011_warfarin_s <- function() {
     #   sqrt(CL) = 3.105 - 0.812*CYP2C9*3 - 0.278*eGFRcat - 0.357*female - 0.274*CYP2C9*2
     #   CL = sqrt(CL)^2    (L/day)
     cl_sqrt_int       <- fixed(3.105)  ; label("Intercept of the square-root-scale CL(S) regression on the L/day scale, reference male / *1/*1 / eGFR>=90 (unitless)")  # Gong 2011 Table 1 intercept (95% CI 2.966, 3.248)
-    e_cyp2c9s3_clsqrt <- fixed(-0.812) ; label("Effect of each CYP2C9*3 allele on square-root-scale CL(S) (unitless)")                 # Gong 2011 Table 1 (95% CI -1.093, -0.510)
-    e_crcl_clsqrt     <- fixed(-0.278) ; label("Effect of each CKD eGFR category step on square-root-scale CL(S) (unitless)")          # Gong 2011 Table 1 (95% CI -0.417, -0.145)
-    e_sexf_clsqrt     <- fixed(-0.357) ; label("Effect of female sex on square-root-scale CL(S) (unitless)")                           # Gong 2011 Table 1 (95% CI -0.511, -0.186)
-    e_cyp2c9s2_clsqrt <- fixed(-0.274) ; label("Effect of each CYP2C9*2 allele on square-root-scale CL(S) (unitless)")                 # Gong 2011 Table 1 (95% CI -0.427, -0.113)
+    cov_cyp2c9s3_clsqrt <- fixed(-0.812) ; label("Effect of each CYP2C9*3 allele on square-root-scale CL(S) (unitless)")                 # Gong 2011 Table 1 (95% CI -1.093, -0.510)
+    cov_crcl_clsqrt     <- fixed(-0.278) ; label("Effect of each CKD eGFR category step on square-root-scale CL(S) (unitless)")          # Gong 2011 Table 1 (95% CI -0.417, -0.145)
+    cov_sexf_clsqrt     <- fixed(-0.357) ; label("Effect of female sex on square-root-scale CL(S) (unitless)")                           # Gong 2011 Table 1 (95% CI -0.511, -0.186)
+    cov_cyp2c9s2_clsqrt <- fixed(-0.274) ; label("Effect of each CYP2C9*2 allele on square-root-scale CL(S) (unitless)")                 # Gong 2011 Table 1 (95% CI -0.427, -0.113)
 
     # =====================================================================
     # PD: indirect-response INR model (Gong 2011 Eq 1):
@@ -190,11 +190,11 @@ Gong_2011_warfarin_s <- function() {
     #                - 0.072*CYP4F2*3 + 0.002*weight
     #   Imax = sqrt(Imax)^2    (unitless inhibitory factor; can exceed 1)
     imax_sqrt_int      <- fixed(1.383)  ; label("Intercept of the square-root-scale Imax regression (unitless)")          # Gong 2011 Table 2 intercept (95% CI 1.156, 1.570)
-    e_vkorc1a_imaxsqrt <- fixed(0.211)  ; label("Effect of each VKORC1 -1639A allele on square-root-scale Imax (unitless)")  # Gong 2011 Table 2 (95% CI 0.148, 0.267)
-    e_disvte_imaxsqrt  <- fixed(-0.281) ; label("Effect of VTE-treatment indication on square-root-scale Imax (unitless)")   # Gong 2011 Table 2 (95% CI -0.380, -0.190)
-    e_pivka_imaxsqrt   <- fixed(0.017)  ; label("Effect of baseline PIVKA-II per ng/mL on square-root-scale Imax (unitless)")  # Gong 2011 Table 2 (95% CI 0.005, 0.033)
-    e_cyp4f2_imaxsqrt  <- fixed(-0.072) ; label("Effect of each CYP4F2*3 allele on square-root-scale Imax (unitless)")       # Gong 2011 Table 2 (95% CI -0.133, -0.009)
-    e_wt_imaxsqrt      <- fixed(0.002)  ; label("Effect of body weight per kg on square-root-scale Imax (unitless)")         # Gong 2011 Table 2 (95% CI 0.000, 0.004)
+    cov_vkorc1a_imaxsqrt <- fixed(0.211)  ; label("Effect of each VKORC1 -1639A allele on square-root-scale Imax (unitless)")  # Gong 2011 Table 2 (95% CI 0.148, 0.267)
+    cov_disvte_imaxsqrt  <- fixed(-0.281) ; label("Effect of VTE-treatment indication on square-root-scale Imax (unitless)")   # Gong 2011 Table 2 (95% CI -0.380, -0.190)
+    cov_pivka_imaxsqrt   <- fixed(0.017)  ; label("Effect of baseline PIVKA-II per ng/mL on square-root-scale Imax (unitless)")  # Gong 2011 Table 2 (95% CI 0.005, 0.033)
+    cov_cyp4f2_imaxsqrt  <- fixed(-0.072) ; label("Effect of each CYP4F2*3 allele on square-root-scale Imax (unitless)")       # Gong 2011 Table 2 (95% CI -0.133, -0.009)
+    cov_wt_imaxsqrt      <- fixed(0.002)  ; label("Effect of body weight per kg on square-root-scale Imax (unitless)")         # Gong 2011 Table 2 (95% CI 0.000, 0.004)
 
     # =====================================================================
     # Residual error. Gong 2011 fitted individual parameters by two-stage
@@ -227,19 +227,19 @@ Gong_2011_warfarin_s <- function() {
     # negative prediction (only an extreme multi-variant / severe-CKD /
     # female combination) would mis-sign CL, outside the fitted domain.
     clSqrt <- cl_sqrt_int +
-      e_cyp2c9s3_clsqrt * CYP2C9_S3_COUNT +
-      e_crcl_clsqrt * egfrCat +
-      e_sexf_clsqrt * SEXF +
-      e_cyp2c9s2_clsqrt * CYP2C9_S2_COUNT
+      cov_cyp2c9s3_clsqrt * CYP2C9_S3_COUNT +
+      cov_crcl_clsqrt * egfrCat +
+      cov_sexf_clsqrt * SEXF +
+      cov_cyp2c9s2_clsqrt * CYP2C9_S2_COUNT
     cl <- clSqrt^2
 
     # Imax from the square-root-scale regression (Gong 2011 Table 2).
     imaxSqrt <- imax_sqrt_int +
-      e_vkorc1a_imaxsqrt * vkorc1aCount +
-      e_disvte_imaxsqrt * DIS_VTE +
-      e_pivka_imaxsqrt * PIVKA2_BASE +
-      e_cyp4f2_imaxsqrt * SNP_CYP4F2_RS2108622_T_COUNT +
-      e_wt_imaxsqrt * WT
+      cov_vkorc1a_imaxsqrt * vkorc1aCount +
+      cov_disvte_imaxsqrt * DIS_VTE +
+      cov_pivka_imaxsqrt * PIVKA2_BASE +
+      cov_cyp4f2_imaxsqrt * SNP_CYP4F2_RS2108622_T_COUNT +
+      cov_wt_imaxsqrt * WT
     imax <- imaxSqrt^2
 
     kin  <- exp(lkin)

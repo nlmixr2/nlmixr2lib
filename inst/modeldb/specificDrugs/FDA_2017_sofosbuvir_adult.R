@@ -41,10 +41,10 @@ FDA_2017_sofosbuvir_adult <- function() {
       notes = paste(
         "Raw creatinine clearance in mL/min, NOT BSA-normalized; neither",
         "review names the estimating equation. Reference 106 mL/min (2014",
-        "review Table 2). Enters CL/F as exp(e_crcl_cl * log10(CRCL / 106)),",
+        "review Table 2). Enters CL/F as exp(cov_crcl_cl * log10(CRCL / 106)),",
         "the form that reproduces the 2014 Table 2 5th/95th-percentile CL/F",
         "values (67.5 mL/min -> 292.1 L/h; 175 mL/min -> 319.8 L/h) with",
-        "e_crcl_cl = 0.22. Adult 5th-95th percentile range 67.5-175 mL/min."
+        "cov_crcl_cl = 0.22. Adult 5th-95th percentile range 67.5-175 mL/min."
       ),
       source_name = "CLCR"
     ),
@@ -53,7 +53,7 @@ FDA_2017_sofosbuvir_adult <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (HCV-infected patient)",
-      notes = "CL/F multiplied by e_dis_healthy_cl in healthy subjects (2014 Table 2 'Healthy volunteer' CL/F 336.5 vs 304.9 L/h).",
+      notes = "CL/F multiplied by cov_dis_healthy_cl in healthy subjects (2014 Table 2 'Healthy volunteer' CL/F 336.5 vs 304.9 L/h).",
       source_name = "HCV infection status"
     ),
     FED = list(
@@ -61,7 +61,7 @@ FDA_2017_sofosbuvir_adult <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (fasted)",
-      notes = "Ka = ka_fasted * exp(e_fed_ka * FED) (2017 Table 1 'Influence of Food on Ka' = -0.81; 2014 Table 2 Ka fed 1.55 vs fasted 3.49 1/h).",
+      notes = "Ka = ka_fasted * exp(cov_fed_ka * FED) (2017 Table 1 'Influence of Food on Ka' = -0.81; 2014 Table 2 Ka fed 1.55 vs fasted 3.49 1/h).",
       source_name = "Food"
     )
   )
@@ -94,9 +94,9 @@ FDA_2017_sofosbuvir_adult <- function() {
     lka <- log(3.49); label("Absorption rate constant Ka, fasted (1/h)") # 2017 Table 1 exp(theta3) adult = 3.49 1/hr; 2014 Table 2 fasted = 3.49
     ltlag <- log(0.188); label("Absorption lag time (h)") # 2014 Table 2 typical lag time = 0.188 hr; 2017 Table 1 adult = 0.19
 
-    e_crcl_cl <- 0.22; label("Coefficient of log10(CRCL/106) in the exponent of CL/F (unitless)") # 2017 Table 1 'Influence of creatinine clearance on CL/F' adult = 0.22
-    e_dis_healthy_cl <- 1.1036; label("CL/F multiplier for healthy subjects vs HCV-infected (unitless)") # 2014 Table 2 healthy volunteer CL/F 336.5 / typical 304.9 = 1.1036 (+10.4%)
-    e_fed_ka <- -0.81; label("Exponential effect of fed state on Ka (unitless)") # 2017 Table 1 'Influence of Food on Ka' adult = -0.81
+    cov_crcl_cl <- 0.22; label("Coefficient of log10(CRCL/106) in the exponent of CL/F (unitless)") # 2017 Table 1 'Influence of creatinine clearance on CL/F' adult = 0.22
+    cov_dis_healthy_cl <- 1.1036; label("CL/F multiplier for healthy subjects vs HCV-infected (unitless)") # 2014 Table 2 healthy volunteer CL/F 336.5 / typical 304.9 = 1.1036 (+10.4%)
+    cov_fed_ka <- -0.81; label("Exponential effect of fed state on Ka (unitless)") # 2017 Table 1 'Influence of Food on Ka' adult = -0.81
 
     # IIV: %CV printed; omega^2 = (CV/100)^2. The CL-V covariance of the adult
     # model is not printed in either review, so the etas are independent.
@@ -108,9 +108,9 @@ FDA_2017_sofosbuvir_adult <- function() {
   })
 
   model({
-    cl <- exp(lcl + etalcl) * exp(e_crcl_cl * log10(CRCL / 106)) * e_dis_healthy_cl^DIS_HEALTHY
+    cl <- exp(lcl + etalcl) * exp(cov_crcl_cl * log10(CRCL / 106)) * cov_dis_healthy_cl^DIS_HEALTHY
     vc <- exp(lvc + etalvc)
-    ka <- exp(lka + etalka) * exp(e_fed_ka * FED)
+    ka <- exp(lka + etalka) * exp(cov_fed_ka * FED)
     tlag <- exp(ltlag)
     kel <- cl / vc
 

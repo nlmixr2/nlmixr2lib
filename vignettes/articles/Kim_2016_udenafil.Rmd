@@ -81,7 +81,7 @@ Kim 2016 Table 2 "Estimate" column.
 | `lq_da8164` (Qm/(F*fm))         | log(11.4)  -> 11.4 L/h             | Table 2, RSE 25.4% |
 | `lvc` (Vp/F, shared)            | log(44.1)  -> 44.1 L               | Table 2, RSE 29.0% |
 | `lvp` (Vp2/F, shared)           | log(588)   -> 588 L                | Table 2, RSE 7.21% |
-| `e_inr_base_cl_form` (theta10)     | -1.65                              | Table 2 + prose: "decrease in CLpm/F with increase in PT"; bootstrap -1.66 (-3.43, -0.729) |
+| `cov_inr_base_cl_form` (theta10)     | -1.65                              | Table 2 + prose: "decrease in CLpm/F with increase in PT"; bootstrap -1.66 (-3.43, -0.729) |
 | `etalcl_form` variance             | log(1 + 0.351^2) = 0.11618         | Table 2: omega CLpm/F 35.1% CV |
 | `etalcl_da8164` variance        | log(1 + 0.544^2) = 0.25923         | Table 2: omega CLm/(F*fm) 54.4% CV |
 | `etalka` variance               | log(1 + 0.641^2) = 0.34421         | Table 2: omega ka 64.1% CV |

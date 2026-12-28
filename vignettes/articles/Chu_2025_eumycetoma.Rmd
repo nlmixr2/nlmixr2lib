@@ -67,7 +67,7 @@ footnote `CV% = sqrt(exp(omega^2) - 1)`.
 | ravuconazole | `lkm` | fixed(log(4)) mg/L | Table 2; Results (sensitivity analysis 2.5-6 mg/L) |
 | ravuconazole | `lvc`, `lq`, `lvp` | log(20.8) L, log(9.03) L/h, log(262) L (70 kg) | Table 2 |
 | ravuconazole | `lfdepot` | fixed(log(1)) | Methods (F assumed 1) |
-| ravuconazole | `e_trtph_loading_fdepot` | 1.63 | Table 2, footnote c (loading doses days 1-3) |
+| ravuconazole | `cov_trtph_loading_fdepot` | 1.63 | Table 2, footnote c (loading doses days 1-3) |
 | ravuconazole | `etalvc`, `etalkm` | log(1 + 1.90^2), log(1 + 0.36^2) | Table 2 (190%, 36%) |
 | ravuconazole | `etaiov_lfdepot` | log(1 + 0.116^2), per occasion | Table 2 (11.6%); Methods (occasion = sampling day) |
 | ravuconazole | `propSd` | 0.417 | Table 2 |
@@ -78,7 +78,7 @@ footnote `CV% = sqrt(exp(omega^2) - 1)`.
 | itraconazole | `etalcl`, `etalvc`, `etalcl_ohi` | log(1 + 0.139^2), log(1 + 1.22^2), log(1 + 0.191^2) | Table 2 |
 | itraconazole | `etaiov_lfdepot` | log(1 + 0.342^2), per occasion | Table 2 (34.2%) |
 | itraconazole | `propSd`, `propSd_ohi` | 0.216, 0.138 | Table 2 |
-| both | `e_wt_cl`, `e_wt_vc` | fixed(0.75), fixed(1); 70 kg | Methods; Table 2 footnote b |
+| both | `cov_wt_cl`, `cov_wt_vc` | fixed(0.75), fixed(1); 70 kg | Methods; Table 2 footnote b |
 | ravuconazole | `d/dt(central)` MM term `vmax * Cc / (km + Cc)` | n/a | Figure 2A, Results (see Assumptions) |
 | itraconazole | `autoi = imax * (Cc + Cc_ohi) / (ic50 + Cc + Cc_ohi)` on CLp | n/a | Figure 2B, Results |
 | itraconazole | `d/dt(central_ohi) <- kel * central - kel_ohi * central_ohi` (Fm = 1) | n/a | Figure 2B, Methods |

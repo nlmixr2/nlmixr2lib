@@ -153,9 +153,9 @@ FDA_2007_oxaliplatin <- function() {
     # ------------------------------------------------------------------
     # Covariate effect parameters -- ClinPharm Review Table 7 (page 18)
     # ------------------------------------------------------------------
-    e_wt_cl   <- 0.435; label("Power exponent of (WT / 27.1) on weight-scaled clearance arm (unitless)") # Table 7 p.18: THETA(7) = 0.435 (SE 54%)
-    e_crcl_cl <- 0.873; label("Additive GFR clearance component per (GFR / 92.3 mL/min) (L/h)")          # Table 7 p.18: THETA(8) = 0.873 L/h (SE 31%)
-    e_wt_vp2  <- 45.6;  label("Additive body-weight slope on V3 per (WT / 27.1 kg) (L)")                 # Table 7 p.18: THETA(9) = 45.6 L (SE 26%)
+    cov_wt_cl   <- 0.435; label("Power exponent of (WT / 27.1) on weight-scaled clearance arm (unitless)") # Table 7 p.18: THETA(7) = 0.435 (SE 54%)
+    cov_crcl_cl <- 0.873; label("Additive GFR clearance component per (GFR / 92.3 mL/min) (L/h)")          # Table 7 p.18: THETA(8) = 0.873 L/h (SE 31%)
+    cov_wt_vp2  <- 45.6;  label("Additive body-weight slope on V3 per (WT / 27.1 kg) (L)")                 # Table 7 p.18: THETA(9) = 45.6 L (SE 26%)
 
     # ------------------------------------------------------------------
     # Inter-individual variability -- ClinPharm Review Table 7 (page 18)
@@ -176,12 +176,12 @@ FDA_2007_oxaliplatin <- function() {
 
   model({
     # 1. Individual PK parameters (Table 7, page 18; exponential IIV on CL, V2, V3)
-    cl  <- (exp(lcl) * (WT / 27.1)^e_wt_cl + e_crcl_cl * (CRCL / 92.3)) * exp(etalcl)
+    cl  <- (exp(lcl) * (WT / 27.1)^cov_wt_cl + cov_crcl_cl * (CRCL / 92.3)) * exp(etalcl)
     vc  <- exp(lvc)
     q   <- exp(lq)
     vp  <- exp(lvp + etalvp)
     q2  <- exp(lq2)
-    vp2 <- (exp(lvp2) + e_wt_vp2 * (WT / 27.1)) * exp(etalvp2)
+    vp2 <- (exp(lvp2) + cov_wt_vp2 * (WT / 27.1)) * exp(etalvp2)
 
     # 2. Micro-constants (3-compartment mammillary system)
     kel <- cl / vc

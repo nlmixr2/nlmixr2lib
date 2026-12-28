@@ -94,9 +94,9 @@ footnote; the paper reports no supplementary parameter table.
 |----------------------|-------|-----------------|
 | `lka` (Ka) | 3.16 1/h (CV 5.27%) | Table 3, `Ka = theta1` |
 | `lvc` (Vd/F at age 30) | 119 L (CV 1.86%) | Table 3, `theta2` |
-| `e_age_vc` | -0.49 (CV 6.53%) | Table 3, `theta4` |
+| `cov_age_vc` | -0.49 (CV 6.53%) | Table 3, `theta4` |
 | `lcl` (CL/F at age 30) | 0.47 L/h/kg (CV 1.92%) | Table 3, `theta3` |
-| `e_age_cl` | -0.53 (CV 4.30%) | Table 3, `theta5` |
+| `cov_age_cl` | -0.53 (CV 4.30%) | Table 3, `theta5` |
 | `propSd` | 0.0620 (6.20%, CV 10.8%) | Table 3, `sigma (%)`; Eq 2 |
 | `lke0` (Keo) | 3.42 1/h (CV 12.6%) | Table 3, `Keo` |
 | `slope_sedation` | 12.1 mm per ng/mL (CV 1.05%) | Table 3 footnote, "Sedation = 12.1 x concentration" |

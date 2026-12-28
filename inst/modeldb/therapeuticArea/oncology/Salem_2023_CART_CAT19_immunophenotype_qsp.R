@@ -260,11 +260,11 @@ Salem_2023_CART_CAT19_immunophenotype_qsp <- function() {
     label("First-order TCM-to-TEM differentiation rate constant, Rm2 (1/day)") # Table 2 step 3: Rm2 = 0.4 (17.3% RSE)
     lrm3 <- log(0.29)
     label("First-order TEM-to-TEFF differentiation rate constant, Rm3 (1/day)") # Table 2 step 3: Rm3 = 0.29 (19% RSE)
-    e_polyclonality_high_rm1 <- 0.08
+    cov_polyclonality_high_rm1 <- 0.08
     label("Multiplicative effect of high product polyclonality on Rm1 (unitless)") # Table 2 step 3: beta_polyclonality1 = 0.08 (10% RSE); Discussion: Rm1 reduced ~92%
-    e_polyclonality_high_rm2 <- 0.21
+    cov_polyclonality_high_rm2 <- 0.21
     label("Multiplicative effect of high product polyclonality on Rm2 (unitless)") # Table 2 step 3: beta_polyclonality2 = 0.21 (14.5% RSE); Discussion: Rm2 reduced ~79%
-    e_polyclonality_high_rm3 <- 0.19
+    cov_polyclonality_high_rm3 <- 0.19
     label("Multiplicative effect of high product polyclonality on Rm3 (unitless)") # Table 2 step 3: beta_polyclonality3 = 0.19 (13.7% RSE); Discussion: Rm3 reduced ~81%
 
     # ---- Fixed (Table 2, step 3) ----
@@ -328,9 +328,9 @@ Salem_2023_CART_CAT19_immunophenotype_qsp <- function() {
     # ---- Individual parameters ----
     kexp_max_cd8 <- exp(lkexp_max_cd8 + etalkexp_max_cd8)
     kexp_max_cd4 <- kexp_max_cd8 / kexp_ratio_cd8_cd4
-    rm1 <- exp(lrm1 + etalrm1) * e_polyclonality_high_rm1^POLYCLONALITY_HIGH
-    rm2 <- exp(lrm2 + etalrm2) * e_polyclonality_high_rm2^POLYCLONALITY_HIGH
-    rm3 <- exp(lrm3 + etalrm3) * e_polyclonality_high_rm3^POLYCLONALITY_HIGH
+    rm1 <- exp(lrm1 + etalrm1) * cov_polyclonality_high_rm1^POLYCLONALITY_HIGH
+    rm2 <- exp(lrm2 + etalrm2) * cov_polyclonality_high_rm2^POLYCLONALITY_HIGH
+    rm3 <- exp(lrm3 + etalrm3) * cov_polyclonality_high_rm3^POLYCLONALITY_HIGH
     kel_m <- exp(lkel_m + etalkel_m)
     k12 <- exp(lk12 + etalk12)
     k21 <- exp(lk21 + etalk21)

@@ -237,14 +237,14 @@ Mulford_2026_vonoprazan <- function() {
     # Covariate effects. The two power exponents are applied as
     # (covariate/centre)^exponent; the three percent-change effects are applied
     # as (1 + effect * indicator) with the effect stored as a fraction.
-    e_dose_fdepot <- 0.290;  label("Power exponent on DOSE_VONOPRAZAN_MG/20 for relative bioavailability (unitless)") # Table 1 Children, Frel dose-effect, RSE 4.8
-    e_sexf_fdepot <- 0.351;  label("Fractional change in relative bioavailability for females (unitless)")            # Table 1 Children, Frel female-effect 35.1, RSE 10.8
-    e_sexf_ka     <- -0.490; label("Fractional change in absorption rate constant for females (unitless)")            # Table 1 Children, ka female-effect -49.0, RSE 12.9
-    e_age_ka      <- -0.693; label("Power exponent on AGE/28 for the absorption rate constant (unitless)")            # Table 1 Children, ka age-effect, RSE 10.6
-    e_day2_ka     <- -0.208; label("Fractional change in absorption rate constant on study day 2 and later (unitless)") # Table 1 Children, ka Day >1-effect -20.8, RSE 9.9
-    e_day2_cl     <- -0.115; label("Fractional change in elimination clearance on study day 2 and later (unitless)")    # Table 1 Children, CL Day >1-effect -11.5, RSE 3.5
-    e_wt_vc       <- 0.668;  label("Power exponent on WT/70 for the central volume of distribution (unitless)")       # Table 1 Children, Vc weight-effect, RSE 6.6
-    e_day2_vc     <- -0.116; label("Fractional change in central volume on study day 2 and later (unitless)")         # Table 1 Children, Vc Day >1-effect -11.6, RSE 11.4
+    cov_dose_fdepot <- 0.290;  label("Power exponent on DOSE_VONOPRAZAN_MG/20 for relative bioavailability (unitless)") # Table 1 Children, Frel dose-effect, RSE 4.8
+    cov_sexf_fdepot <- 0.351;  label("Fractional change in relative bioavailability for females (unitless)")            # Table 1 Children, Frel female-effect 35.1, RSE 10.8
+    cov_sexf_ka     <- -0.490; label("Fractional change in absorption rate constant for females (unitless)")            # Table 1 Children, ka female-effect -49.0, RSE 12.9
+    cov_age_ka      <- -0.693; label("Power exponent on AGE/28 for the absorption rate constant (unitless)")            # Table 1 Children, ka age-effect, RSE 10.6
+    cov_day2_ka     <- -0.208; label("Fractional change in absorption rate constant on study day 2 and later (unitless)") # Table 1 Children, ka Day >1-effect -20.8, RSE 9.9
+    cov_day2_cl     <- -0.115; label("Fractional change in elimination clearance on study day 2 and later (unitless)")    # Table 1 Children, CL Day >1-effect -11.5, RSE 3.5
+    cov_wt_vc       <- 0.668;  label("Power exponent on WT/70 for the central volume of distribution (unitless)")       # Table 1 Children, Vc weight-effect, RSE 6.6
+    cov_day2_vc     <- -0.116; label("Fractional change in central volume on study day 2 and later (unitless)")         # Table 1 Children, Vc Day >1-effect -11.6, RSE 11.4
 
     # Between-subject variability. Table 1 footnote a gives the BSV rows as
     # standard deviations and correlations 'as reported by NONMEM'; footnote b
@@ -277,18 +277,18 @@ Mulford_2026_vonoprazan <- function() {
     #    weight (Methods 2.2.2, confirmed by the control stream) and 28 years
     #    for age (control stream line TVKA = TVKA * (AGE/28)**THETA(14); the
     #    Methods text's '18 years' is contradicted by the deposited code).
-    dose_fdepot <- (DOSE_VONOPRAZAN_MG / 20)^e_dose_fdepot
-    age_ka      <- (AGE / 28)^e_age_ka
-    wt_vc       <- (WT / 70)^e_wt_vc
+    dose_fdepot <- (DOSE_VONOPRAZAN_MG / 20)^cov_dose_fdepot
+    age_ka      <- (AGE / 28)^cov_age_ka
+    wt_vc       <- (WT / 70)^cov_wt_vc
 
     # 2. Individual parameters. Relative bioavailability, distribution
     #    clearance and peripheral volume carry no between-subject variability
     #    (their $OMEGA diagonals are 0 FIX in the control stream).
-    frel <- exp(lfdepot) * dose_fdepot * (1 + e_sexf_fdepot * SEXF)
+    frel <- exp(lfdepot) * dose_fdepot * (1 + cov_sexf_fdepot * SEXF)
     mtt  <- exp(lmtt + etalmtt)
-    ka   <- exp(lka + etalka) * (1 + e_sexf_ka * SEXF) * age_ka * (1 + e_day2_ka * DAY2)
-    cl   <- exp(lcl + etalcl) * (1 + e_day2_cl * DAY2)
-    vc   <- exp(lvc + etalvc) * wt_vc * (1 + e_day2_vc * DAY2)
+    ka   <- exp(lka + etalka) * (1 + cov_sexf_ka * SEXF) * age_ka * (1 + cov_day2_ka * DAY2)
+    cl   <- exp(lcl + etalcl) * (1 + cov_day2_cl * DAY2)
+    vc   <- exp(lvc + etalvc) * wt_vc * (1 + cov_day2_vc * DAY2)
     q    <- exp(lq)
     vp   <- exp(lvp)
 

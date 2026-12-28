@@ -167,11 +167,11 @@ Reif_2013_drospirenone <- function() {
 
     # Occasion effect on CL/F - Appendix 2 footnote:
     # CL = TVCL_week3 * (1 + TVCL_visit5*OCA) * EXP(ETA(1)) * CO2
-    e_occ2_cl <- -0.0655
+    cov_occ2_cl <- -0.0655
     label("Fractional change in CL/F at Week 27 relative to Week 3 (unitless)")  # Appendix 2: Diff_CL_week27/F = -6.55 % difference vs Week 3 (RSE 13.0%); 3.52 -> 3.29 L/h
 
     # Covariate effect on CL/F - Appendix 2 footnote: CO2 = (1 + CL_BW*(BW-62))
-    e_wt_cl <- 0.00672
+    cov_wt_cl <- 0.00672
     label("Fractional change in CL/F per kg of body weight away from 62 kg (1/kg)")  # Appendix 2: CL_BW = 0.672 %/kg (RSE 14.5%)
 
     # IIV on CL/F and F, correlated. Appendix 2 reports 55.4 CV% on CL/F,
@@ -210,8 +210,8 @@ Reif_2013_drospirenone <- function() {
 
     # 2. Individual parameters, exactly as printed in the Appendix 2 footnote.
     cl <- exp(lcl + etalcl) *
-      (1 + e_occ2_cl * oc2) *
-      (1 + e_wt_cl * (WT - 62))
+      (1 + cov_occ2_cl * oc2) *
+      (1 + cov_wt_cl * (WT - 62))
     vc <- exp(lvc)
     vp <- exp(lvp)
     q <- exp(lq)

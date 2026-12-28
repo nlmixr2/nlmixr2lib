@@ -76,11 +76,11 @@ Mirochnick_2001_dapsone <- function() {
     label("First-order absorption rate constant (1/h)") # Table III theta3 = 2.66 /h (%SEM 20.2)
 
     # Covariate effects on CL/F, Table III (printed as % increase; entered as fractions).
-    e_conmed_rifabutin_cl <- 0.496
+    cov_conmed_rifabutin_cl <- 0.496
     label("Fractional increase in CL/F with concomitant rifabutin (unitless)") # Table III theta4 = 49.6% (%SEM 83.3)
-    e_race_black_cl <- 0.386
+    cov_race_black_cl <- 0.386
     label("Fractional increase in CL/F in Black children (unitless)") # Table III theta5 = 38.6% (%SEM 65.3)
-    e_age_lt2_cl <- 0.380
+    cov_age_lt2_cl <- 0.380
     label("Fractional increase in CL/F in children younger than 2 years (unitless)") # Table III theta6 = 38.0% (%SEM 48.2)
 
     # IIV: 'constant coefficient of variation' model (Results); Table III %CV
@@ -99,9 +99,9 @@ Mirochnick_2001_dapsone <- function() {
     # Covariate multipliers on CL/F; the paper prints each theta as an
     # 'increase in CL/F' but not the combining equation (see vignette).
     age_lt2 <- (AGE < 2)
-    cov_cl <- (1 + e_conmed_rifabutin_cl * CONMED_RIFABUTIN) *
-      (1 + e_race_black_cl * RACE_BLACK) *
-      (1 + e_age_lt2_cl * age_lt2)
+    cov_cl <- (1 + cov_conmed_rifabutin_cl * CONMED_RIFABUTIN) *
+      (1 + cov_race_black_cl * RACE_BLACK) *
+      (1 + cov_age_lt2_cl * age_lt2)
 
     cl <- exp(lcl + etalcl) * WT * cov_cl
     vc <- exp(lvc + etalvc) * WT

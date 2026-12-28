@@ -213,9 +213,9 @@ Chen_2025_vancomycin <- function() {
     # Covariate effects. All three are estimated (Table S1 reports an RSE and
     # a bootstrap confidence interval for each), so none is wrapped in
     # fixed().
-    e_crcl_cl <- 0.997;  label("Power exponent on (CRCL/93 mL/min) for CL (unitless)")            # Chen 2025 Table S1 "CLCR on CL" = 0.997 (RSE 2%); bootstrap median 0.99, 95% CI 0.94-1.04, bias -0.6%
-    e_cci_cl  <- -0.151; label("Exponential coefficient on (SCORE_CCI/5.62) for CL (unitless)")   # Chen 2025 Table S1 "Charlson on CL" = -0.151 (RSE 17%); bootstrap median -0.15, 95% CI -0.21 to -0.09, bias -0.2%
-    e_wt_vc   <- 0.205;  label("Power exponent on (WT/84 kg) for V (unitless)")                   # Chen 2025 equation 16; Table S1 row (mislabelled "WT on CL") = 0.205 (RSE 23%); bootstrap median 0.20, 95% CI 0.11-0.30, bias -0.1%
+    cov_crcl_cl <- 0.997;  label("Power exponent on (CRCL/93 mL/min) for CL (unitless)")            # Chen 2025 Table S1 "CLCR on CL" = 0.997 (RSE 2%); bootstrap median 0.99, 95% CI 0.94-1.04, bias -0.6%
+    cov_cci_cl  <- -0.151; label("Exponential coefficient on (SCORE_CCI/5.62) for CL (unitless)")   # Chen 2025 Table S1 "Charlson on CL" = -0.151 (RSE 17%); bootstrap median -0.15, 95% CI -0.21 to -0.09, bias -0.2%
+    cov_wt_vc   <- 0.205;  label("Power exponent on (WT/84 kg) for V (unitless)")                   # Chen 2025 equation 16; Table S1 row (mislabelled "WT on CL") = 0.205 (RSE 23%); bootstrap median 0.20, 95% CI 0.11-0.30, bias -0.1%
 
     # Between-subject variability. Chen 2025 equation 1 declares an
     # exponential IIV model with variance omega^2, and equations 15-16 carry
@@ -247,8 +247,8 @@ Chen_2025_vancomycin <- function() {
     # The CCI term is an uncentred ratio inside the exponential, exactly as
     # the published equation prints it (verified against the publisher's
     # typeset equation image spectrum.00499-25.m015.jpg).
-    cl <- exp(lcl + etalcl) * (CRCL / 93)^e_crcl_cl * exp(e_cci_cl * (SCORE_CCI / 5.62))
-    vc <- exp(lvc + etalvc) * (WT / 84)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (CRCL / 93)^cov_crcl_cl * exp(cov_cci_cl * (SCORE_CCI / 5.62))
+    vc <- exp(lvc + etalvc) * (WT / 84)^cov_wt_vc
 
     kel <- cl / vc
 

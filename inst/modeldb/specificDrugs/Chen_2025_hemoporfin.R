@@ -153,11 +153,11 @@ Chen_2025_hemoporfin <- function() {
     # This is the "empirical allometry" arm of the Figure S1 screen: theta1
     # was estimated rather than fixed at the theory-based 0.75, and only
     # theta2 was held at its theoretical value.
-    e_ffm_cl <- 0.474        ; label("Allometric exponent on fat-free mass shared by CL, Q2 and Q3 (unitless)")  # Table 2, theta1 = 0.474 (RSE 16.3%; bootstrap median 0.460, 90% CI 0.367 to 0.609). Discussion: the CI upper bound 0.609 excludes the theory-based 0.75.
-    e_ffm_vc <- fixed(1)     ; label("Allometric exponent on fat-free mass shared by V1, V2 and V3 (unitless)")  # Table 2, theta2 = 1 FIX (control stream Data S2 $THETA "(0, 1) FIX ;AS V"). Held at the theoretical value for a volume.
+    cov_ffm_cl <- 0.474        ; label("Allometric exponent on fat-free mass shared by CL, Q2 and Q3 (unitless)")  # Table 2, theta1 = 0.474 (RSE 16.3%; bootstrap median 0.460, 90% CI 0.367 to 0.609). Discussion: the CI upper bound 0.609 excludes the theory-based 0.75.
+    cov_ffm_vc <- fixed(1)     ; label("Allometric exponent on fat-free mass shared by V1, V2 and V3 (unitless)")  # Table 2, theta2 = 1 FIX (control stream Data S2 $THETA "(0, 1) FIX ;AS V"). Held at the theoretical value for a volume.
 
     # ----- Study effect on bioavailability (Chen 2025 Equation 2) -----
-    e_study_f <- -0.175      ; label("Fractional change in bioavailability for the pediatric trial relative to the adult trial (unitless)")  # Table 2, theta_study = -0.175 (RSE 33.1%; bootstrap median -0.174, 90% CI -0.265 to -0.0738). Results 3.3: adding it improved fit by dOFV = -5.210 on 1 df, p < 0.05.
+    cov_study_f <- -0.175      ; label("Fractional change in bioavailability for the pediatric trial relative to the adult trial (unitless)")  # Table 2, theta_study = -0.175 (RSE 33.1%; bootstrap median -0.174, 90% CI -0.265 to -0.0738). Results 3.3: adding it improved fit by dOFV = -5.210 on 1 df, p < 0.05.
 
     # ----- Between-subject variability -----
     # IIV is exponential (Methods 2.7). Table 2 reports it as CV%, converted
@@ -183,12 +183,12 @@ Chen_2025_hemoporfin <- function() {
     # ----- Individual disposition parameters (Equation 1) -----
     # Control stream Data S2: CL = THETA(1)*EXP(ETA(1))*((FFM/46.1)**THETA(7))
     # with the same THETA(7) on Q2 and Q3, and THETA(8) on V1, V2 and V3.
-    cl  <- exp(lcl  + etalcl) * (FFM / 46.1)^e_ffm_cl
-    q   <- exp(lq   + etalq)  * (FFM / 46.1)^e_ffm_cl
-    q2  <- exp(lq2)           * (FFM / 46.1)^e_ffm_cl
-    vc  <- exp(lvc  + etalvc) * (FFM / 46.1)^e_ffm_vc
-    vp  <- exp(lvp)           * (FFM / 46.1)^e_ffm_vc
-    vp2 <- exp(lvp2)          * (FFM / 46.1)^e_ffm_vc
+    cl  <- exp(lcl  + etalcl) * (FFM / 46.1)^cov_ffm_cl
+    q   <- exp(lq   + etalq)  * (FFM / 46.1)^cov_ffm_cl
+    q2  <- exp(lq2)           * (FFM / 46.1)^cov_ffm_cl
+    vc  <- exp(lvc  + etalvc) * (FFM / 46.1)^cov_ffm_vc
+    vp  <- exp(lvp)           * (FFM / 46.1)^cov_ffm_vc
+    vp2 <- exp(lvp2)          * (FFM / 46.1)^cov_ffm_vc
 
     # ----- Micro-constants (control stream K, K12, K21, K13, K31) -----
     kel <- cl / vc
@@ -209,7 +209,7 @@ Chen_2025_hemoporfin <- function() {
     # ----- Study effect on bioavailability (Equation 2) -----
     # Control stream: F1 = 1 + STUDY*THETA(11), STUDY = 1 for the pediatric
     # trial and 0 for the adult trial.
-    f(central) <- 1 + e_study_f * STUDY_PEDIATRIC
+    f(central) <- 1 + cov_study_f * STUDY_PEDIATRIC
 
     # ----- Observation and residual error -----
     # Control stream S1 = V1/1000 scales the mg amount in a volume in L to

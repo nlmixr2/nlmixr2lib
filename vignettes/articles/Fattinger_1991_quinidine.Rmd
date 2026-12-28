@@ -55,9 +55,9 @@ below collects them in one place for review.
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `e_crcl_cl_renal` (log proportionality on CRCL) | log(0.0566) | Fattinger 1991 Table 1: `CL_renal` = 0.0566 L/h per mL/min |
+| `cov_crcl_cl_renal` (log proportionality on CRCL) | log(0.0566) | Fattinger 1991 Table 1: `CL_renal` = 0.0566 L/h per mL/min |
 | `lcl_nonrenal` (non-renal CL, no severe HF/LF) | log(12.6) | Fattinger 1991 Table 1: `CL_nonrenal` (no severe HF/LF) = 12.6 L/h |
-| `e_dis_hf_or_lf_sev_cl_nonren` (severe HF/LF multiplicative shift) | log(6.8 / 12.6) | Fattinger 1991 Table 1: `CL_nonrenal` (severe HF/LF) = 6.8 L/h (50% reduction relative to non-severe) |
+| `cov_dis_hf_or_lf_sev_cl_nonren` (severe HF/LF multiplicative shift) | log(6.8 / 12.6) | Fattinger 1991 Table 1: `CL_nonrenal` (severe HF/LF) = 6.8 L/h (50% reduction relative to non-severe) |
 | `lvc` (apparent V1) | log(161 L) | Fattinger 1991 Table 1: `V1` = 161 L |
 | `lq` (Q, inter-compartmental CL) | log(12.6 L/h) | Fattinger 1991 Table 1: `Q` = 12.6 L/h (footnote e identifies Q as inter-compartmental clearance) |
 | `lvp` (apparent V2) | log(66.7 L) | Fattinger 1991 Table 1: `V2` = 66.7 L |

@@ -82,7 +82,7 @@ SemereGebreyesus_2024_rifabutin <- function() {
         "NOTE: the paper reports the coefficient but NOT the functional form",
         "of the below-threshold effect; the compounding (power) form encoded",
         "here is an extraction-side reading -- see the model-file comment on",
-        "e_waz_fdepot and the vignette 'Assumptions and deviations' section.",
+        "cov_waz_fdepot and the vignette 'Assumptions and deviations' section.",
         "Units: z-score; standard-deviation units."
       ),
       source_name = "ZWFA"
@@ -262,23 +262,23 @@ SemereGebreyesus_2024_rifabutin <- function() {
     # covariates. The +158 percent bioavailability effect reproduces the
     # paper's own wording exactly: 1 + 1.58 = 2.58-fold.
     # =========================================================================
-    e_conmed_lpv_fdepot <- 1.58
+    cov_conmed_lpv_fdepot <- 1.58
     label("Fractional change in rifabutin bioavailability on LPV/r co-treatment; +158 percent = 2.58-fold (unitless)")
     # Table 2 'LPV/r effect on bioavailability (%)' = +158 (+105 to +239);
     # Results 'Covariate model' states the 2.58-fold (1.93-3.46) increase.
 
-    e_conmed_lpv_cl <- fixed(-1)
+    cov_conmed_lpv_cl <- fixed(-1)
     label("Fractional change in the inhibitable CYP3A4 rifabutin clearance on LPV/r co-treatment; 100 percent = pathway fully inhibited (unitless)")
     # Table 2 'LPV/r effect on rifabutin clearance (inhibitable CYP3A4
     # pathway) (%)' = -100 fixed. Results 'Structural model' describes this
     # arm as "considered as fully inhibited by LPV/r".
 
-    e_conmed_lpv_cl_desacetylrbn <- -0.766
+    cov_conmed_lpv_cl_desacetylrbn <- -0.766
     label("Fractional change in des-rifabutin clearance on LPV/r co-treatment; 76.6 percent (unitless)")
     # Table 2 'LPV/r effect on des-rifabutin clearance (%)' = -76.6
     # (-79.8 to -73.1); Results 'Covariate model' quotes -76.6 (74.4-78.3).
 
-    e_waz_fdepot <- -0.26
+    cov_waz_fdepot <- -0.26
     label("Fractional change in rifabutin bioavailability per weight-for-age z-score unit below -3; 26.0 percent per unit (unitless)")
     # Table 2 'ZWFA effect (each point below -3) on bioavailability (%)' =
     # -26.0 (-34.1 to -18.1), footnote d "ZWFA effect on bioavailability per
@@ -289,12 +289,12 @@ SemereGebreyesus_2024_rifabutin <- function() {
     # coefficient and the -3 breakpoint but never prints the equation, and the
     # supplement (initialization text + Figures S1-S9) does not contain it
     # either. Encoded here as the COMPOUNDING (power) form
-    #   fdepot *= (1 + e_waz_fdepot)^max(0, -3 - WAZ)
+    #   fdepot *= (1 + cov_waz_fdepot)^max(0, -3 - WAZ)
     # i.e. 0.74 per z-score unit below -3, because (a) that is what "a
     # decrease of 26.0% in bioavailability for each unit decrease in ZWFA"
     # says when read literally, and (b) it keeps bioavailability strictly
     # positive, whereas the linear alternative
-    #   fdepot *= (1 + e_waz_fdepot * max(0, -3 - WAZ))
+    #   fdepot *= (1 + cov_waz_fdepot * max(0, -3 - WAZ))
     # crosses zero at WAZ = -6.85 and goes negative below it -- reachable in
     # a severely malnourished African paediatric population and in the
     # paper's own 22,500-child simulation. The two forms agree at the
@@ -302,7 +302,7 @@ SemereGebreyesus_2024_rifabutin <- function() {
     # they give 0.516 (power) versus 0.441 (linear), a 17 percent relative
     # difference. See the vignette 'Assumptions and deviations' section.
 
-    e_age_le3_ka <- -0.723
+    cov_age_le3_ka <- -0.723
     label("Fractional change in rifabutin absorption rate constant for children aged 3 years or younger; 72.3 percent (unitless)")
     # Table 2 'Age effect (<=3 years old) on Ka (%)' = -72.3 (-83.3 to -57.1);
     # Results 'Covariate model' quotes a 72.3 percent (48.5-85.7) slower rate
@@ -408,21 +408,21 @@ SemereGebreyesus_2024_rifabutin <- function() {
     # Lopinavir/ritonavir co-treatment multipliers. CONMED_LPV is time-varying
     # in the source design (the two younger cohorts crossed over from TB-only
     # treatment to LPV/r co-treatment mid-study).
-    lpv_fdepot_factor          <- 1 + e_conmed_lpv_fdepot * CONMED_LPV
-    lpv_cl_factor              <- 1 + e_conmed_lpv_cl * CONMED_LPV
-    lpv_cl_desacetylrbn_factor <- 1 + e_conmed_lpv_cl_desacetylrbn * CONMED_LPV
+    lpv_fdepot_factor          <- 1 + cov_conmed_lpv_fdepot * CONMED_LPV
+    lpv_cl_factor              <- 1 + cov_conmed_lpv_cl * CONMED_LPV
+    lpv_cl_desacetylrbn_factor <- 1 + cov_conmed_lpv_cl_desacetylrbn * CONMED_LPV
 
     # Weight-for-age z-score effect on bioavailability. Active only below the
     # WHO severe-underweight cut-off of -3; `waz_below3` is the number of
     # z-score units below the breakpoint and is 0 at or above it, so children
     # with WAZ >= -3 get a factor of exactly 1.
     waz_below3    <- max(0, -3 - WAZ)
-    waz_fdepot_factor <- (1 + e_waz_fdepot)^waz_below3
+    waz_fdepot_factor <- (1 + cov_waz_fdepot)^waz_below3
 
     # Age dichotomized at the paper's 3-year cut-off for the absorption-rate
     # effect.
     age_le3      <- (AGE <= 3)
-    age_ka_factor <- 1 + e_age_le3_ka * age_le3
+    age_ka_factor <- 1 + cov_age_le3_ka * age_le3
 
     # Occasion indicators multiplexing the between-occasion-variability etas
     # on the three absorption parameters. Pass OCC = 1 for single-occasion

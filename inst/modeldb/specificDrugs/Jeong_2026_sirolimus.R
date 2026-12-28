@@ -102,15 +102,15 @@ Jeong_2026_sirolimus <- function() {
     # Allometric exponents (theory-based, not estimated): main-text final-model
     # equation and Figure S1 -- (Weight/70)^0.75 on CL and Q, (Weight/70)^1 on
     # Vc and Vp.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of WT on CL/F and Q/F (unitless)") # Results equation: (Weight/70)^0.75 on CL and Q
-    e_wt_vc <- fixed(1); label("Allometric exponent of WT on Vc/F and Vp/F (unitless)") # Results equation and Figure S1: (Weight/70) on Vc and Vp
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of WT on CL/F and Q/F (unitless)") # Results equation: (Weight/70)^0.75 on CL and Q
+    cov_wt_vc <- fixed(1); label("Allometric exponent of WT on Vc/F and Vp/F (unitless)") # Results equation and Figure S1: (Weight/70) on Vc and Vp
 
     # Sigmoid postmenstrual-age maturation of CL (fixed to literature values).
     ltmat50 <- fixed(log(62.9)); label("Postmenstrual age at 50% CL maturation, TM50 (week)") # Table 2 TM50 = 62.9 weeks, fixed
     lhill_cl <- fixed(log(2.94)); label("Hill coefficient of the CL maturation function (unitless)") # Table 2 Hill = 2.94, fixed
 
     # Linear haemoglobin effect on CL: CL * (1 - 0.155 * (Hgb - 12.6)).
-    e_hgb_cl <- -0.155; label("Fractional change in CL/F per g/dL of haemoglobin above 12.6 g/dL (1/(g/dL))") # Table 2 COVHGB = -0.155 (RSE 28.1%); Results equation
+    cov_hgb_cl <- -0.155; label("Fractional change in CL/F per g/dL of haemoglobin above 12.6 g/dL (1/(g/dL))") # Table 2 COVHGB = -0.155 (RSE 28.1%); Results equation
 
     # Between-subject variability: Table 2 OMEGA rows, read as NONMEM
     # variances (exponential IIV, Results equation e^eta).
@@ -135,10 +135,10 @@ Jeong_2026_sirolimus <- function() {
     mf <- PAGE^hill_cl / (tm50_cl^hill_cl + PAGE^hill_cl)
 
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * mf * (1 + e_hgb_cl * (HGB - ref_hgb))
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc
-    q <- exp(lq) * (WT / 70)^e_wt_cl
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * mf * (1 + cov_hgb_cl * (HGB - ref_hgb))
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc
+    q <- exp(lq) * (WT / 70)^cov_wt_cl
 
     kel <- cl / vc
     k12 <- q / vc

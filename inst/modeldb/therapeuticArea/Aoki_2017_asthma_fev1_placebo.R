@@ -25,7 +25,7 @@ Aoki_2017_asthma_fev1_placebo <- function() {
       units = "% predicted",
       type = "continuous",
       reference_category = NULL,
-      notes = "Linear-deviation effect on baseline FEV1, (1 + e_fev1_pctpred_rbase * (FEV1_PCTPRED - 62.5)) (Aoki 2017 placebo-model equation; Table 1 theta3). Aoki 2017 defines the covariate as 'the percentage of FEV1 at visit 2 compared to the predicted normal' and centres it on the analysis-population mean, which is not printed in the paper or in the trial report (Bateman 2018). The reference of 62.5 % is the midpoint of the trial's 40-85 % predicted-normal inclusion range (Bateman 2018 Methods), a maintainer choice. The reference equation for predicted normal is not stated. Time-fixed.",
+      notes = "Linear-deviation effect on baseline FEV1, (1 + cov_fev1_pctpred_rbase * (FEV1_PCTPRED - 62.5)) (Aoki 2017 placebo-model equation; Table 1 theta3). Aoki 2017 defines the covariate as 'the percentage of FEV1 at visit 2 compared to the predicted normal' and centres it on the analysis-population mean, which is not printed in the paper or in the trial report (Bateman 2018). The reference of 62.5 % is the midpoint of the trial's 40-85 % predicted-normal inclusion range (Bateman 2018 Methods), a maintainer choice. The reference equation for predicted normal is not stated. Time-fixed.",
       source_name = "FEV1% of normal"
     ),
     AGE = list(
@@ -33,7 +33,7 @@ Aoki_2017_asthma_fev1_placebo <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Linear-deviation effect on baseline FEV1, (1 + e_age_rbase * (AGE - 45)) (Aoki 2017 placebo-model equation; Table 1 theta4). Aoki 2017 centres age on the analysis-population mean, which is not printed; 45 years rounds the 45.4-year mean of the placebo and AZD1981 10 mg arms of the same trial (Bateman 2018 Table 1: 44.5 and 46.3 years), a maintainer choice. Time-fixed.",
+      notes = "Linear-deviation effect on baseline FEV1, (1 + cov_age_rbase * (AGE - 45)) (Aoki 2017 placebo-model equation; Table 1 theta4). Aoki 2017 centres age on the analysis-population mean, which is not printed; 45 years rounds the 45.4-year mean of the placebo and AZD1981 10 mg arms of the same trial (Bateman 2018 Table 1: 44.5 and 46.3 years), a maintainer choice. Time-fixed.",
       source_name = "Age"
     ),
     SEXF = list(
@@ -41,7 +41,7 @@ Aoki_2017_asthma_fev1_placebo <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male)",
-      notes = "Multiplicative factor on baseline FEV1: 1 for males and theta5 = 0.719 for females (Aoki 2017 placebo-model equation; Table 1 theta5), encoded as (1 - SEXF) + e_sexf_rbase * SEXF. The paper's indicator already has male as the reference, so no value inversion is needed.",
+      notes = "Multiplicative factor on baseline FEV1: 1 for males and theta5 = 0.719 for females (Aoki 2017 placebo-model equation; Table 1 theta5), encoded as (1 - SEXF) + cov_sexf_rbase * SEXF. The paper's indicator already has male as the reference, so no value inversion is needed.",
       source_name = "Sex (Male / Female)"
     )
   )
@@ -69,11 +69,11 @@ Aoki_2017_asthma_fev1_placebo <- function() {
     pmax <- 0.169
     label("Typical placebo effect on FEV1 at every post-baseline visit (L)") # Table 1 theta1 'Placebo effect' 0.169 L (RSE 11.9%)
 
-    e_fev1_pctpred_rbase <- 0.0129
+    cov_fev1_pctpred_rbase <- 0.0129
     label("Linear effect of baseline FEV1 percent predicted on baseline FEV1; per percentage point (1/%)") # Table 1 theta3 'Covariate effect of FEV1% of normal' 0.0129 (RSE 3.87%); printed unit 'L-1'
-    e_age_rbase <- -0.0105
+    cov_age_rbase <- -0.0105
     label("Linear effect of age on baseline FEV1 (1/year)") # Table 1 theta4 'Covariate effect of age' -0.0105 year-1 (RSE 5.01%)
-    e_sexf_rbase <- 0.719
+    cov_sexf_rbase <- 0.719
     label("Multiplicative factor on baseline FEV1 for female patients (unitless)") # Table 1 theta5 'Covariate effect of sex' 0.719 (RSE 1.43%)
 
     etapmax ~ 0.091809 # Table 1 omega1 'SD of IIV of the placebo effect' 0.303 L (RSE 8.88%); additive eta, variance 0.303^2
@@ -92,9 +92,9 @@ Aoki_2017_asthma_fev1_placebo <- function() {
     # The population means are not printed; 62.5 % and 45 years are the
     # maintainers' reference values (see covariateData notes).
     rbase <- exp(lrbase + etalrbase) *
-      (1 + e_fev1_pctpred_rbase * (FEV1_PCTPRED - 62.5)) *
-      (1 + e_age_rbase * (AGE - 45)) *
-      ((1 - SEXF) + e_sexf_rbase * SEXF)
+      (1 + cov_fev1_pctpred_rbase * (FEV1_PCTPRED - 62.5)) *
+      (1 + cov_age_rbase * (AGE - 45)) *
+      ((1 - SEXF) + cov_sexf_rbase * SEXF)
 
     # Placebo effect: a step in visit, 0 at visits 1-2 (screening and
     # baseline) and theta1 + eta1 at visits 3-7. Time is weeks since the

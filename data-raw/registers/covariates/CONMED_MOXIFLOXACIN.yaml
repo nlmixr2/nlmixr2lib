@@ -23,7 +23,7 @@ notes: Well-formed member of the auto-approved `CONMED_<INN>` family. Full INN s
   given as fixed combinations (PaMZ, BPaMZ) and the individual partner contributions
   are not separately identifiable; encode the interaction as the literal product of
   indicators the source's control stream forms, and name the coefficient with every
-  participating drug token (`e_moxifloxacin_pyrazinamide_cl`). Distinct from a fluoroquinolone-*class*
+  participating drug token (`cov_moxifloxacin_pyrazinamide_cl`). Distinct from a fluoroquinolone-*class*
   indicator, which is not registered.
 gloss: canonical for concomitant moxifloxacin coadministration indicator
 section: Concomitant / prior medication

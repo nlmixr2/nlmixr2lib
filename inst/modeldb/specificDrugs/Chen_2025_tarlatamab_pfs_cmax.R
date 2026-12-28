@@ -85,14 +85,14 @@ Chen_2025_tarlatamab_pfs_cmax <- function() {
     # coefficient is log(0.928) = -0.07472. NO BASELINE HAZARD IS ENCODED:
     # a Cox regression leaves h0(t) unspecified, so it is a quantity the
     # fit never produced rather than an unreported parameter.
-    e_cmax_haz <- log(0.928); label("Log hazard ratio for progression or death per natural-log unit of Cmax, first cycle (unitless)") # Supplemental Table 3 PFS 'HR' 0.928, SE 0.0285, 95% CI [0.874, 0.985]
+    cov_cmax_haz <- log(0.928); label("Log hazard ratio for progression or death per natural-log unit of Cmax, first cycle (unitless)") # Supplemental Table 3 PFS 'HR' 0.928, SE 0.0285, 95% CI [0.874, 0.985]
   })
 
   model({
     # Relative hazard against a patient with CMAX = 1 ng/mL. Only
     # ratios of hr between two exposures are meaningful; the subject
     # hazard is h0(t) * hr for any baseline h0(t) the user supplies.
-    lhr <- e_cmax_haz * log(CMAX)
+    lhr <- cov_cmax_haz * log(CMAX)
     hr <- exp(lhr)
   })
 }

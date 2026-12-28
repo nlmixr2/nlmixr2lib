@@ -37,7 +37,7 @@ Diep_2022_eplontersen <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (abdomen)",
-      notes = "Per-dose-record covariate. Diep 2022 estimated separate typical first-order absorption rate constants for arm (ka_arm = 0.217 1/h) and abdomen (ka_ab = 0.282 1/h) with a single shared eta on log(ka). The model encodes the abdomen value as the typical-value reference (consistent with abdomen being the universal SC reference site across the popPK literature) and an additive log-shift covariate effect e_injsite_arm_ka = log(ka_arm / ka_ab) on the typical log(ka) when INJSITE_ARM = 1. In multi-dose simulations a subject can switch sites between doses, so this is per-administration rather than per-subject.",
+      notes = "Per-dose-record covariate. Diep 2022 estimated separate typical first-order absorption rate constants for arm (ka_arm = 0.217 1/h) and abdomen (ka_ab = 0.282 1/h) with a single shared eta on log(ka). The model encodes the abdomen value as the typical-value reference (consistent with abdomen being the universal SC reference site across the popPK literature) and an additive log-shift covariate effect cov_injsite_arm_ka = log(ka_arm / ka_ab) on the typical log(ka) when INJSITE_ARM = 1. In multi-dose simulations a subject can switch sites between doses, so this is per-administration rather than per-subject.",
       source_name = "Injection site (paper narrative; arm vs abdomen subgroup labels driving ka_arm vs ka_ab)"
     )
   )
@@ -65,21 +65,21 @@ Diep_2022_eplontersen <- function() {
     # ---- Structural PK parameters (Diep 2022 Table 2 final-model column) ----
     # Reference subject: median total body weight 72.1 kg, median lean body mass
     # 51.6 kg, abdomen SC injection (INJSITE_ARM = 0). lka is the typical
-    # log(ka) for abdomen; e_injsite_arm_ka is an additive log-shift covariate
+    # log(ka) for abdomen; cov_injsite_arm_ka is an additive log-shift covariate
     # effect that recovers the arm typical value (ka_arm = 0.217 1/h) when
     # INJSITE_ARM = 1.
     lka              <- log(0.282); label("First-order SC absorption rate constant for abdomen injection; INJSITE_ARM = 0 reference (1/h)") # Diep 2022 Table 2 final-model ka_ab = 0.282 1/h
-    e_injsite_arm_ka <- log(0.217 / 0.282); label("Additive log-shift covariate effect of INJSITE_ARM on lka; log(ka_arm / ka_ab) (unitless)") # Diep 2022 Table 2 final-model: ka_arm / ka_ab = 0.217 / 0.282
+    cov_injsite_arm_ka <- log(0.217 / 0.282); label("Additive log-shift covariate effect of INJSITE_ARM on lka; log(ka_arm / ka_ab) (unitless)") # Diep 2022 Table 2 final-model: ka_arm / ka_ab = 0.217 / 0.282
     lcl              <- log(24.1);  label("Linear plasma clearance at reference LBM (L/h)")                          # Diep 2022 Table 2 final-model CL = 24.1 L/h
     lvc              <- log(50.4);  label("Central volume of distribution at reference WT (L)")                      # Diep 2022 Table 2 final-model Vc = 50.4 L
     lq               <- log(3.64);  label("Intercompartmental clearance at reference WT (L/h)")                       # Diep 2022 Table 2 final-model Q = 3.64 L/h
     lvp              <- log(2790);  label("Peripheral volume of distribution at reference WT (L)")                   # Diep 2022 Table 2 final-model Vp = 2790 L
 
     # ---- Covariate effects on PK (Diep 2022 Eqs 1-4) ----
-    e_lbm_cl <- 1.42; label("Power exponent of LBM on CL (unitless)") # Diep 2022 Eq 1: CL = tvCL * (LBM / 51.6)^1.42
-    e_wt_vc  <- 1.89; label("Power exponent of WT on Vc (unitless)")  # Diep 2022 Eq 2: Vc = tvVc * (BW / 72.1)^1.89
-    e_wt_q   <- 2.53; label("Power exponent of WT on Q (unitless)")   # Diep 2022 Eq 3: Q  = tvQ  * (BW / 72.1)^2.53
-    e_wt_vp  <- 2.73; label("Power exponent of WT on Vp (unitless)")  # Diep 2022 Eq 4: Vp = tvVp * (BW / 72.1)^2.73
+    cov_lbm_cl <- 1.42; label("Power exponent of LBM on CL (unitless)") # Diep 2022 Eq 1: CL = tvCL * (LBM / 51.6)^1.42
+    cov_wt_vc  <- 1.89; label("Power exponent of WT on Vc (unitless)")  # Diep 2022 Eq 2: Vc = tvVc * (BW / 72.1)^1.89
+    cov_wt_q   <- 2.53; label("Power exponent of WT on Q (unitless)")   # Diep 2022 Eq 3: Q  = tvQ  * (BW / 72.1)^2.53
+    cov_wt_vp  <- 2.73; label("Power exponent of WT on Vp (unitless)")  # Diep 2022 Eq 4: Vp = tvVp * (BW / 72.1)^2.73
 
     # ---- Structural PD parameters (Diep 2022 Table 3 final-model column) ----
     # Indirect-response model with inhibition of TTR production:
@@ -123,15 +123,15 @@ Diep_2022_eplontersen <- function() {
   model({
     # ---- 1. Individual PK parameters ----
     # Typical lka switches between abdomen (INJSITE_ARM = 0; lka) and arm
-    # (INJSITE_ARM = 1; lka + e_injsite_arm_ka) by an additive log shift; the
+    # (INJSITE_ARM = 1; lka + cov_injsite_arm_ka) by an additive log shift; the
     # same etalka applies to both sites so a subject's relative ka deviation
     # is preserved across switches in injection site.
-    ka <- exp(lka + e_injsite_arm_ka * INJSITE_ARM + etalka)
+    ka <- exp(lka + cov_injsite_arm_ka * INJSITE_ARM + etalka)
 
-    cl <- exp(lcl + etalcl) * (LBM / 51.6)^e_lbm_cl
-    vc <- exp(lvc + etalvc) * (WT  / 72.1)^e_wt_vc
-    q  <- exp(lq  + etalq ) * (WT  / 72.1)^e_wt_q
-    vp <- exp(lvp + etalvp) * (WT  / 72.1)^e_wt_vp
+    cl <- exp(lcl + etalcl) * (LBM / 51.6)^cov_lbm_cl
+    vc <- exp(lvc + etalvc) * (WT  / 72.1)^cov_wt_vc
+    q  <- exp(lq  + etalq ) * (WT  / 72.1)^cov_wt_q
+    vp <- exp(lvp + etalvp) * (WT  / 72.1)^cov_wt_vp
 
     kel <- cl / vc
     k12 <- q  / vc

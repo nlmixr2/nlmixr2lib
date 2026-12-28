@@ -221,7 +221,7 @@ Tamura_2023_remdesivir <- function() {
     # elimination, so no covariate acts on Vm/Fm or on any remdesivir
     # parameter.
 
-    e_crcl_cl_gs441524 <- 0.745
+    cov_crcl_cl_gs441524 <- 0.745
     label("Power exponent for eGFR on GS-441524 apparent clearance (unitless)")  # Tamura 2023 Table 2 "CLm/Fm on eGFR" = 0.745 (RSE 32.9%; bootstrap median 0.820, 2.5th-97.5th 0.317-1.29); same exponent in the Abstract and the Results equation
 
     # ------------------------------------------------------------------
@@ -273,7 +273,7 @@ Tamura_2023_remdesivir <- function() {
     vc        <- exp(lvc)
 
     cl_gs441524 <- exp(lcl_gs441524 + etalcl_gs441524) *
-      (CRCL / 68)^e_crcl_cl_gs441524
+      (CRCL / 68)^cov_crcl_cl_gs441524
     vc_gs441524 <- exp(lvc_gs441524 + etalvc_gs441524)
 
     # ------------------------------------------------------------------

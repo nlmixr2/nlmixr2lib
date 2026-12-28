@@ -115,17 +115,17 @@ Gupta_2016_lenvatinib <- function() {
     lfcap      <- log(0.896);  label("Relative bioavailability of capsule vs tablet (unitless)")                                                                             # Gupta 2016 Table 2: F1 = 0.896
 
     # Allometric exponents held fixed at the paper's reported integer / canonical values.
-    e_wt_cl    <- fixed(0.75); label("Allometric exponent on CL/F and Q/F (unitless)")                                                                                       # Gupta 2016 Table 2: WGT/75 raised to 0.75 in CL/F and Q1/F, Q2/F covariate equations
-    e_wt_vc_vp     <- fixed(1.0);  label("Allometric exponent on V1/F, V2/F, V3/F (unitless)")                                                                                   # Gupta 2016 Table 2: WGT/75 raised to 1 (linear) in V1/F, V2/F, V3/F covariate equations
+    cov_wt_cl    <- fixed(0.75); label("Allometric exponent on CL/F and Q/F (unitless)")                                                                                       # Gupta 2016 Table 2: WGT/75 raised to 0.75 in CL/F and Q1/F, Q2/F covariate equations
+    cov_wt_vc_vp     <- fixed(1.0);  label("Allometric exponent on V1/F, V2/F, V3/F (unitless)")                                                                                   # Gupta 2016 Table 2: WGT/75 raised to 1 (linear) in V1/F, V2/F, V3/F covariate equations
 
     # Covariate effects on CL/F expressed on the log scale: source THETAs
-    # are entered as exp(e_<cov>_cl * <cov>) so that the linear-space
+    # are entered as exp(cov_<cov>_cl * <cov>) so that the linear-space
     # multiplier reproduces the source-paper power form theta^cov.
-    e_cyp3a4_ind_cl <- log(1.30);  label("Log-effect of CYP3A4 inducer on CL/F (unitless)")  # Gupta 2016 Table 2: theta_INDU = 1.30 (+30 percent on CL/F)
-    e_cyp3a4_inh_cl <- log(0.922); label("Log-effect of CYP3A4 inhibitor on CL/F (unitless)")  # Gupta 2016 Table 2: theta_INHIB = 0.922 (-7.8 percent on CL/F)
-    e_alb_cl        <- log(0.837); label("Log-effect of low albumin (< 30 g/L) on CL/F (unitless)")  # Gupta 2016 Table 2: theta_ALB = 0.837 (-16.3 percent on CL/F)
-    e_alp_cl        <- log(0.883); label("Log-effect of high alkaline phosphatase (> ULN) on CL/F (unitless)")  # Gupta 2016 Table 2: theta_ALP = 0.883 (-11.7 percent on CL/F)
-    e_dis_healthy_cl <- log(1.15); label("Log-effect of healthy-subject cohort on CL/F (unitless)")  # Gupta 2016 Table 2: theta_TM = 1.15 (+15 percent on CL/F)
+    cov_cyp3a4_ind_cl <- log(1.30);  label("Log-effect of CYP3A4 inducer on CL/F (unitless)")  # Gupta 2016 Table 2: theta_INDU = 1.30 (+30 percent on CL/F)
+    cov_cyp3a4_inh_cl <- log(0.922); label("Log-effect of CYP3A4 inhibitor on CL/F (unitless)")  # Gupta 2016 Table 2: theta_INHIB = 0.922 (-7.8 percent on CL/F)
+    cov_alb_cl        <- log(0.837); label("Log-effect of low albumin (< 30 g/L) on CL/F (unitless)")  # Gupta 2016 Table 2: theta_ALB = 0.837 (-16.3 percent on CL/F)
+    cov_alp_cl        <- log(0.883); label("Log-effect of high alkaline phosphatase (> ULN) on CL/F (unitless)")  # Gupta 2016 Table 2: theta_ALP = 0.883 (-11.7 percent on CL/F)
+    cov_dis_healthy_cl <- log(1.15); label("Log-effect of healthy-subject cohort on CL/F (unitless)")  # Gupta 2016 Table 2: theta_TM = 1.15 (+15 percent on CL/F)
 
     # IIV - reported as percent CV in Gupta 2016 Table 2 (footnote a:
     # %CV ~ sqrt(variance) * 100). Variances stored here use the
@@ -166,19 +166,19 @@ Gupta_2016_lenvatinib <- function() {
     d1 <- exp(ld1 + etald1)
 
     cl <- exp(lcl + etalcl) *
-          (WT / ref_wt)^e_wt_cl *
-          exp(e_cyp3a4_ind_cl  * CONMED_CYP3A4_IND) *
-          exp(e_cyp3a4_inh_cl  * CONMED_CYP3A4_INH) *
-          exp(e_alb_cl         * alb_low) *
-          exp(e_alp_cl         * alp_high) *
-          exp(e_dis_healthy_cl * DIS_HEALTHY)
+          (WT / ref_wt)^cov_wt_cl *
+          exp(cov_cyp3a4_ind_cl  * CONMED_CYP3A4_IND) *
+          exp(cov_cyp3a4_inh_cl  * CONMED_CYP3A4_INH) *
+          exp(cov_alb_cl         * alb_low) *
+          exp(cov_alp_cl         * alp_high) *
+          exp(cov_dis_healthy_cl * DIS_HEALTHY)
 
-    vc  <- exp(lvc  + etalvc)  * (WT / ref_wt)^e_wt_vc_vp
-    vp  <- exp(lvp  + etalvp)  * (WT / ref_wt)^e_wt_vc_vp
-    vp2 <- exp(lvp2 + etalvp2) * (WT / ref_wt)^e_wt_vc_vp
+    vc  <- exp(lvc  + etalvc)  * (WT / ref_wt)^cov_wt_vc_vp
+    vp  <- exp(lvp  + etalvp)  * (WT / ref_wt)^cov_wt_vc_vp
+    vp2 <- exp(lvp2 + etalvp2) * (WT / ref_wt)^cov_wt_vc_vp
 
-    q   <- exp(lq)  * (WT / ref_wt)^e_wt_cl
-    q2  <- exp(lq2) * (WT / ref_wt)^e_wt_cl
+    q   <- exp(lq)  * (WT / ref_wt)^cov_wt_cl
+    q2  <- exp(lq2) * (WT / ref_wt)^cov_wt_cl
 
     # Formulation-effect bioavailability: 1 for the tablet reference arm,
     # 0.896 * exp(eta) for the capsule arm. The 30.2 percent CV IIV on F1

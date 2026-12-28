@@ -88,8 +88,8 @@ Lin_2020_glasdegib_healthy <- function() {
 
     # Exponents and reference weight not reported for this model; assumed
     # equal to the patient model (Results 'Base Model').
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent of body weight on CL/F and Q/F (unitless)") # assumed; Table 3 footnote b 'allometric body weight scaling'
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent of body weight on Vc/F and Vp/F (unitless)") # assumed; Table 3 footnote b 'allometric body weight scaling'
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent of body weight on CL/F and Q/F (unitless)") # assumed; Table 3 footnote b 'allometric body weight scaling'
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent of body weight on Vc/F and Vp/F (unitless)") # assumed; Table 3 footnote b 'allometric body weight scaling'
 
     # IIV: CV% converted with omega^2 = log(1 + CV^2).
     etalcl ~ 0.0376965 # Table 3 HV IIV 'CL/F' = 19.6% (5.8%)
@@ -101,10 +101,10 @@ Lin_2020_glasdegib_healthy <- function() {
     propSd <- 0.586; label("Proportional residual error (fraction)") # Table 3 HV 'Residual error, proportional error' = 58.6%; footnote b 'proportional error model of all subjects'
   })
   model({
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp
-    q <- exp(lq + etalq) * (WT / 70)^e_wt_cl_q
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp
+    q <- exp(lq + etalq) * (WT / 70)^cov_wt_cl_q
     ka <- exp(lka + etalka)
 
     kel <- cl / vc

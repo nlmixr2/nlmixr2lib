@@ -67,9 +67,9 @@ with PMA in days, SCr in umol/L and WT in kg.
 | `lvp` (TVVp) | log(0.285 L) | Table 3 |
 | `ltmat50` (theta PMA,CL,Mat50) | log(197 days) | Table 3 |
 | `lhill` (theta PMA,CL,Hill) | log(7.02) | Table 3; footnote b (estimated on the log scale) |
-| `e_creat_cl` (theta SCr,CL) | 0.541 | Table 3 |
-| `e_wt_cl`, `e_wt_q` | 0.75 fixed | Table 3 |
-| `e_wt_vc`, `e_wt_vp` | 1 fixed | Table 3 |
+| `cov_creat_cl` (theta SCr,CL) | 0.541 | Table 3 |
+| `cov_wt_cl`, `cov_wt_q` | 0.75 fixed | Table 3 |
+| `cov_wt_vc`, `cov_wt_vp` | 1 fixed | Table 3 |
 | `etalcl` | log(1 + 0.123^2) = 0.01502 | Table 3 CVCL 12.3%; footnote n |
 | `etaiov_lcl` (per treatment episode, `| OCC`) | log(1 + 0.133^2) = 0.01753 | Table 3 CVCL,BOV 13.3%; footnote n; Methods |
 | `propSd` | 0.168 | Table 3 sigma prop 16.8% |

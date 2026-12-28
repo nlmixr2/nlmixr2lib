@@ -93,10 +93,10 @@ Nassar_2023_paclitaxel_os <- function() {
   ini({
     llam_haz <- log(1.6e-5); label("Weibull hazard scale lambda (1/h)") # Table 4: lambda = 1.6e-5 1/h (RSE 25.7%)
     lalfa_haz <- log(1.68); label("Weibull hazard shape alpha (unitless)") # Table 4: alpha = 1.68 (RSE 5.30%)
-    e_crpday42_haz <- 0.781; label("Power exponent of CRP at day 42 on the hazard (unitless)") # Table 4: CRPcycle3 = 0.781 (RSE 12.8%), power
-    e_crpchange_haz <- -0.392; label("Power exponent of the CRP change from day 21 to day 42 on the hazard (unitless)") # Table 4: CRPcycle3-2 = -0.392 (RSE 24.9%), power
-    e_tumsz_haz <- 0.491; label("Power exponent of baseline tumor size (cm) on the hazard (unitless)") # Table 4: Baseline tumor size = 0.491 (RSE 33.2%), power
-    e_lmet_haz <- 1.02; label("Fractional change in the hazard with liver lesions (unitless)") # Table 4: Liver lesions = 1.02 (RSE 36.3%), fractional change
+    cov_crpday42_haz <- 0.781; label("Power exponent of CRP at day 42 on the hazard (unitless)") # Table 4: CRPcycle3 = 0.781 (RSE 12.8%), power
+    cov_crpchange_haz <- -0.392; label("Power exponent of the CRP change from day 21 to day 42 on the hazard (unitless)") # Table 4: CRPcycle3-2 = -0.392 (RSE 24.9%), power
+    cov_tumsz_haz <- 0.491; label("Power exponent of baseline tumor size (cm) on the hazard (unitless)") # Table 4: Baseline tumor size = 0.491 (RSE 33.2%), power
+    cov_lmet_haz <- 1.02; label("Fractional change in the hazard with liver lesions (unitless)") # Table 4: Liver lesions = 1.02 (RSE 36.3%), fractional change
   })
 
   model({
@@ -107,10 +107,10 @@ Nassar_2023_paclitaxel_os <- function() {
     tland <- 1008
 
     # Equation 4 covariate multiplier; tumor size enters in cm.
-    haz_mult <- CRP_DAY42^e_crpday42_haz *
-      abs(CRP_CHANGE_DAY21_DAY42)^e_crpchange_haz *
-      (TUMSZ / 10)^e_tumsz_haz *
-      (1 + e_lmet_haz * LMET)
+    haz_mult <- CRP_DAY42^cov_crpday42_haz *
+      abs(CRP_CHANGE_DAY21_DAY42)^cov_crpchange_haz *
+      (TUMSZ / 10)^cov_tumsz_haz *
+      (1 + cov_lmet_haz * LMET)
 
     # Equation 3 Weibull hazard; the cumulative hazard is integrated from the
     # landmark, giving survival conditional on being alive at day 42.

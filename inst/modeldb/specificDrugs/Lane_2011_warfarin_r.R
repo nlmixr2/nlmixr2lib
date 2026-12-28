@@ -140,18 +140,18 @@ Lane_2011_warfarin_r <- function() {
     lka <- fixed(log(1.66)); label("Absorption rate constant Ka (1/h)")                                    # Lane 2011 Table 3 (fixed; sensitivity tested across 1-5 1/h; Methods 'Base models', value from prior literature ref [23])
 
     # ---- Covariate effects on CL ----
-    e_wt_cl  <- 0.650    ; label("Power exponent of body weight on CL; reference 70 kg (unitless)")                 # Lane 2011 Table 3 (estimated, SE 0.132, 95% CI 0.391-0.909)
-    e_age_cl <- -0.00657 ; label("Fractional linear effect of age on CL; reference 69.8 y (1/year)")    # Lane 2011 Table 3 (estimated, SE 0.00223, 95% CI -0.0109 to -0.00220)
+    cov_wt_cl  <- 0.650    ; label("Power exponent of body weight on CL; reference 70 kg (unitless)")                 # Lane 2011 Table 3 (estimated, SE 0.132, 95% CI 0.391-0.909)
+    cov_age_cl <- -0.00657 ; label("Fractional linear effect of age on CL; reference 69.8 y (1/year)")    # Lane 2011 Table 3 (estimated, SE 0.00223, 95% CI -0.0109 to -0.00220)
 
     # CYP2C19 rs3814637 categorical CL multipliers (wild-homozygote reference carries no parameter; multiplier = 1)
-    e_cyp2c19_het_cl     <- 0.761 ; label("CL multiplier for CYP2C19 rs3814637 heterozygote vs wild-hom reference (unitless)")        # Lane 2011 Table 3 (estimated, SE 0.0576, 95% CI 0.648-0.874)
-    e_cyp2c19_varhom_cl  <- 0.494 ; label("CL multiplier for CYP2C19 rs3814637 variant homozygote vs wild-hom reference (unitless)")  # Lane 2011 Table 3 (estimated, SE 0.191, 95% CI 0.120-0.868)
-    e_cyp2c19_missing_cl <- 0.804 ; label("CL multiplier for missing CYP2C19 rs3814637 genotype vs wild-hom reference (unitless)")    # Lane 2011 Table 3 (estimated, SE 0.0523, 95% CI 0.701-0.907)
+    cov_cyp2c19_het_cl     <- 0.761 ; label("CL multiplier for CYP2C19 rs3814637 heterozygote vs wild-hom reference (unitless)")        # Lane 2011 Table 3 (estimated, SE 0.0576, 95% CI 0.648-0.874)
+    cov_cyp2c19_varhom_cl  <- 0.494 ; label("CL multiplier for CYP2C19 rs3814637 variant homozygote vs wild-hom reference (unitless)")  # Lane 2011 Table 3 (estimated, SE 0.191, 95% CI 0.120-0.868)
+    cov_cyp2c19_missing_cl <- 0.804 ; label("CL multiplier for missing CYP2C19 rs3814637 genotype vs wild-hom reference (unitless)")    # Lane 2011 Table 3 (estimated, SE 0.0523, 95% CI 0.701-0.907)
 
     # CYP3A4 rs2242480 categorical CL multipliers (wild-homozygote reference carries no parameter; multiplier = 1)
-    e_cyp3a4_het_cl      <- 1.32  ; label("CL multiplier for CYP3A4 rs2242480 heterozygote vs wild-hom reference (unitless)")          # Lane 2011 Table 3 (estimated, SE 0.0978, 95% CI 1.13-1.51)
-    e_cyp3a4_varhom_cl   <- 1.06  ; label("CL multiplier for CYP3A4 rs2242480 variant homozygote vs wild-hom reference (unitless)")    # Lane 2011 Table 3 (estimated, SE 0.172, 95% CI 0.723-1.40)
-    e_cyp3a4_missing_cl  <- 0.937 ; label("CL multiplier for missing CYP3A4 rs2242480 genotype vs wild-hom reference (unitless)")      # Lane 2011 Table 3 (estimated, SE 0.0845, 95% CI 0.771-1.10)
+    cov_cyp3a4_het_cl      <- 1.32  ; label("CL multiplier for CYP3A4 rs2242480 heterozygote vs wild-hom reference (unitless)")          # Lane 2011 Table 3 (estimated, SE 0.0978, 95% CI 1.13-1.51)
+    cov_cyp3a4_varhom_cl   <- 1.06  ; label("CL multiplier for CYP3A4 rs2242480 variant homozygote vs wild-hom reference (unitless)")    # Lane 2011 Table 3 (estimated, SE 0.172, 95% CI 0.723-1.40)
+    cov_cyp3a4_missing_cl  <- 0.937 ; label("CL multiplier for missing CYP3A4 rs2242480 genotype vs wild-hom reference (unitless)")      # Lane 2011 Table 3 (estimated, SE 0.0845, 95% CI 0.771-1.10)
 
     # ============================================================
     # IIV: block correlation between random effects on log(CL) and log(V)
@@ -189,9 +189,9 @@ Lane_2011_warfarin_r <- function() {
     is_cyp2c19_missing <- SNP_CYP2C19_RS3814637_MISSING
 
     cyp2c19_mult <- is_cyp2c19_wild +
-                    e_cyp2c19_het_cl     * is_cyp2c19_het +
-                    e_cyp2c19_varhom_cl  * is_cyp2c19_varhom +
-                    e_cyp2c19_missing_cl * is_cyp2c19_missing
+                    cov_cyp2c19_het_cl     * is_cyp2c19_het +
+                    cov_cyp2c19_varhom_cl  * is_cyp2c19_varhom +
+                    cov_cyp2c19_missing_cl * is_cyp2c19_missing
 
     # ---- CYP3A4 rs2242480 indicators ----
     not_missing_3a4 <- 1 - SNP_CYP3A4_RS2242480_MISSING
@@ -201,13 +201,13 @@ Lane_2011_warfarin_r <- function() {
     is_cyp3a4_missing <- SNP_CYP3A4_RS2242480_MISSING
 
     cyp3a4_mult <- is_cyp3a4_wild +
-                   e_cyp3a4_het_cl     * is_cyp3a4_het +
-                   e_cyp3a4_varhom_cl  * is_cyp3a4_varhom +
-                   e_cyp3a4_missing_cl * is_cyp3a4_missing
+                   cov_cyp3a4_het_cl     * is_cyp3a4_het +
+                   cov_cyp3a4_varhom_cl  * is_cyp3a4_varhom +
+                   cov_cyp3a4_missing_cl * is_cyp3a4_missing
 
     # ---- Individual structural parameters ----
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl *
-          (1 + e_age_cl * (AGE - 69.8)) *
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl *
+          (1 + cov_age_cl * (AGE - 69.8)) *
           cyp2c19_mult * cyp3a4_mult
     vc <- exp(lvc + etalvc)
     ka <- exp(lka)

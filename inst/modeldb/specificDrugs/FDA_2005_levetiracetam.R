@@ -130,12 +130,12 @@ FDA_2005_levetiracetam <- function() {
     lcl <- log(2.17); label("Apparent clearance CL/F at 30 kg, 500 mg, CLCR 100 mL/min, no inducer (L/h)") # Table 7:6 theta_CL = 2.17 [2.09-2.25]
     lvc <- log(21.5); label("Apparent volume V/F at 30 kg (L)") # Table 7:6 theta_V = 21.5 [20.1-22.9]; the text equation on PDF p. 63 misprints it as 2.15
 
-    e_age_ka <- 0.270; label("Power exponent of age on KA (unitless)") # Table 7:6 theta_KA,AGE = 0.270 [0.0583-0.482]
-    e_wt_cl <- 0.640; label("Power exponent of body weight on CL/F (unitless)") # Table 7:6 theta_CL,BW = 0.640 [0.542-0.738]
-    e_eiaed_cl <- 1.22; label("Multiplicative factor on CL/F with a concomitant enzyme-inducing AED (unitless)") # Table 7:6 theta_CL,AEDC = 1.22 [1.16-1.28]
-    e_dose_cl <- 0.0443; label("Power exponent of dose per administration on CL/F (unitless)") # Table 7:6 theta_CL,DOSE = 0.0443 [0.0112-0.0774]
-    e_crcl_cl <- 0.111; label("Power exponent of creatinine clearance on CL/F (unitless)") # Table 7:6 theta_CL,CLCR = 0.111 [0.0236-0.198]
-    e_wt_vc <- 0.901; label("Power exponent of body weight on V/F (unitless)") # Table 7:6 theta_V,BW = 0.901 [0.774-1.03]
+    cov_age_ka <- 0.270; label("Power exponent of age on KA (unitless)") # Table 7:6 theta_KA,AGE = 0.270 [0.0583-0.482]
+    cov_wt_cl <- 0.640; label("Power exponent of body weight on CL/F (unitless)") # Table 7:6 theta_CL,BW = 0.640 [0.542-0.738]
+    cov_eiaed_cl <- 1.22; label("Multiplicative factor on CL/F with a concomitant enzyme-inducing AED (unitless)") # Table 7:6 theta_CL,AEDC = 1.22 [1.16-1.28]
+    cov_dose_cl <- 0.0443; label("Power exponent of dose per administration on CL/F (unitless)") # Table 7:6 theta_CL,DOSE = 0.0443 [0.0112-0.0774]
+    cov_crcl_cl <- 0.111; label("Power exponent of creatinine clearance on CL/F (unitless)") # Table 7:6 theta_CL,CLCR = 0.111 [0.0236-0.198]
+    cov_wt_vc <- 0.901; label("Power exponent of body weight on V/F (unitless)") # Table 7:6 theta_V,BW = 0.901 [0.774-1.03]
 
     # IIV and IOV: Table 7:6 footnote (b), %CV = sqrt(variance) x 100, so variance = (CV/100)^2
     etalka ~ 1.0 # Table 7:6 IIV in KA 100% -> 1.00^2
@@ -148,10 +148,10 @@ FDA_2005_levetiracetam <- function() {
   })
 
   model({
-    ka <- exp(lka + etalka + etaiov_lka) * (AGE / 10)^e_age_ka
-    cl <- exp(lcl + etalcl) * (WT / 30)^e_wt_cl * e_eiaed_cl^CONMED_EIAED *
-      (DOSE_LEV_MG / 500)^e_dose_cl * (CRCL / 100)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (WT / 30)^e_wt_vc
+    ka <- exp(lka + etalka + etaiov_lka) * (AGE / 10)^cov_age_ka
+    cl <- exp(lcl + etalcl) * (WT / 30)^cov_wt_cl * cov_eiaed_cl^CONMED_EIAED *
+      (DOSE_LEV_MG / 500)^cov_dose_cl * (CRCL / 100)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (WT / 30)^cov_wt_vc
 
     kel <- cl / vc
 

@@ -78,10 +78,10 @@ Material.
 |----------------------|-------|-----------------|
 | `lcl` (CL at 70 kg) | 3.59 L/h | Table 2, "Final model" column (11% RSE; bootstrap 2.80-4.74). `$THETA` 1 in Supplementary Fig. 3 |
 | `lvc` (Vc at 70 kg) | 142 L | Table 2, "Final model" column (6% RSE; bootstrap 120-158). `$THETA` 2 in Supplementary Fig. 3 |
-| `e_wt_cl` | 0.75 (fixed) | Sect. 2.4.1 "fixed exponents (0.75 for CL and 1 for Vd)"; hardcoded in `TVCL=THETA(1)*(WGHT/70)**0.75` |
-| `e_wt_vc` | 1 (fixed) | Sect. 2.4.1; hardcoded in `V=THETA(2)*(WGHT/70)` |
-| `e_creat_cl` | -0.919 | Table 2 "Creatinine effect on CL" (21% RSE; bootstrap -1.192 to -0.242). `$THETA` 3 |
-| `e_crp_cl` | -0.883 | Table 2 "C-reactive protein effect on CL", footnote "*If CRP>70 mg/L" (14% RSE; bootstrap -1.25 to -0.613). `$THETA` 4 |
+| `cov_wt_cl` | 0.75 (fixed) | Sect. 2.4.1 "fixed exponents (0.75 for CL and 1 for Vd)"; hardcoded in `TVCL=THETA(1)*(WGHT/70)**0.75` |
+| `cov_wt_vc` | 1 (fixed) | Sect. 2.4.1; hardcoded in `V=THETA(2)*(WGHT/70)` |
+| `cov_creat_cl` | -0.919 | Table 2 "Creatinine effect on CL" (21% RSE; bootstrap -1.192 to -0.242). `$THETA` 3 |
+| `cov_crp_cl` | -0.883 | Table 2 "C-reactive protein effect on CL", footnote "*If CRP>70 mg/L" (14% RSE; bootstrap -1.25 to -0.613). `$THETA` 4 |
 | `etalcl` (IIV on CL) | 0.121 (var) | `$OMEGA` in Supplementary Fig. 3; Table 2 reports sqrt(0.121) = 34.8% (24% RSE, 23% shrinkage) |
 | `addSd` | 7.22 mg/L | Table 2 "Additional (mg/L)" (10% RSE, 6% shrinkage; bootstrap 5.72-8.54). `$THETA` 5 |
 | Creatinine normalisation | 36 umol/L | Printed CL equation in Sect. 3.3; `COV=(CREAT/36)**THETA(3)` |
@@ -349,18 +349,18 @@ Table 4 of the source tabulates the recommended maintenance-infusion dose as a
 percentage of the original dose for CRP values above 70 mg/L. Because the
 maintenance dose required to hold a given steady-state concentration is
 proportional to clearance, that percentage is exactly the CRP clearance
-multiplier `(CRP/70)^e_crp_cl`. Reproducing the table therefore checks the
-packaged `e_crp_cl` value directly against a published number, with no
+multiplier `(CRP/70)^cov_crp_cl`. Reproducing the table therefore checks the
+packaged `cov_crp_cl` value directly against a published number, with no
 simulation in between.
 
 ```{r table-4}
-e_crp_cl <- rxode2::rxode(readModelDb("Ketharanathan_2023_pentobarbital"))$theta[["e_crp_cl"]]
+cov_crp_cl <- rxode2::rxode(readModelDb("Ketharanathan_2023_pentobarbital"))$theta[["cov_crp_cl"]]
 
 tibble(
   crp       = c(100, 200, 300, 400),
   published = c(73, 40, 28, 21)
 ) |>
-  mutate(model = round(100 * (crp / 70)^e_crp_cl)) |>
+  mutate(model = round(100 * (crp / 70)^cov_crp_cl)) |>
   rename(
     "C-reactive protein (mg/L)"        = crp,
     "Published dose adjustment (%)"    = published,
@@ -566,9 +566,9 @@ figure -- no row exceeds the 20% tolerance. These arms carry the 34.8% IIV on
 clearance, so each simulated entry is the median over
 `r n_per_arm` subjects rather than a typical-value plateau; the corresponding
 typical-value steady states are
-`r sprintf("%.1f", 3.5 * 6 / (exp(theta_all[["lcl"]]) * (6 / 70)^0.75 * (26 / 36)^theta_all[["e_creat_cl"]]))`
+`r sprintf("%.1f", 3.5 * 6 / (exp(theta_all[["lcl"]]) * (6 / 70)^0.75 * (26 / 36)^theta_all[["cov_creat_cl"]]))`
 and
-`r sprintf("%.1f", 2 * 40 / (exp(theta_all[["lcl"]]) * (40 / 70)^0.75 * (26 / 36)^theta_all[["e_creat_cl"]]))`
+`r sprintf("%.1f", 2 * 40 / (exp(theta_all[["lcl"]]) * (40 / 70)^0.75 * (26 / 36)^theta_all[["cov_creat_cl"]]))`
 mg/L, which bracket the published 27 and 25 mg/L more tightly still.
 
 The two dashed half-life rows have no published counterpart to compare against,

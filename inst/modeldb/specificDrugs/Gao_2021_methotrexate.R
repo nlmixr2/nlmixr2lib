@@ -237,11 +237,11 @@ Gao_2021_methotrexate <- function() {
     # implemented as a FIXED allometric function on all clearance and volume of
     # distribution parameters using exponent of 0.75 and 1.0, respectively.'
     # Fixed, not estimated -- Table 2 gives them no row, no RSE and no CI.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on all clearances (unitless)")  # Gao 2021 Table 2 footnote
-    e_wt_vc <- fixed(1);    label("Allometric exponent of body weight on all volumes (unitless)")     # Gao 2021 Table 2 footnote
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on all clearances (unitless)")  # Gao 2021 Table 2 footnote
+    cov_wt_vc <- fixed(1);    label("Allometric exponent of body weight on all volumes (unitless)")     # Gao 2021 Table 2 footnote
 
     # Serum creatinine on clearance, linear.
-    e_creat_cl <- -0.0097; label("Linear coefficient of serum creatinine on CL (1/(umol/L))")  # Gao 2021 Table 2 'SCr on CL (%) -0.97' (RSE 4.7; SIR median -0.96, 95% CI -0.91 to -1.00); Abstract '0.97% decrease in clearance per 1 umol/L'
+    cov_creat_cl <- -0.0097; label("Linear coefficient of serum creatinine on CL (1/(umol/L))")  # Gao 2021 Table 2 'SCr on CL (%) -0.97' (RSE 4.7; SIR median -0.96, 95% CI -0.91 to -1.00); Abstract '0.97% decrease in clearance per 1 umol/L'
 
     # Between-subject variability, exponential (Gao 2021 Eq. 1:
     # theta_i = theta . exp(eta_i,theta)). Gao's Table 2 reports a 'CV for IIV'
@@ -285,12 +285,12 @@ Gao_2021_methotrexate <- function() {
     # Individual PK parameters. Every clearance carries the 0.75 exponent and
     # every volume the 1.0 exponent on (WT/19); CL additionally carries the
     # linear serum-creatinine term.
-    cl  <- exp(lcl + etalcl) * (WT / 19)^e_wt_cl * (1 + e_creat_cl * (CREAT - 26))
-    vc  <- exp(lvc)          * (WT / 19)^e_wt_vc
-    q   <- exp(lq  + etalq)  * (WT / 19)^e_wt_cl
-    vp  <- exp(lvp)          * (WT / 19)^e_wt_vc
-    q2  <- exp(lq2)          * (WT / 19)^e_wt_cl
-    vp2 <- exp(lvp2)         * (WT / 19)^e_wt_vc
+    cl  <- exp(lcl + etalcl) * (WT / 19)^cov_wt_cl * (1 + cov_creat_cl * (CREAT - 26))
+    vc  <- exp(lvc)          * (WT / 19)^cov_wt_vc
+    q   <- exp(lq  + etalq)  * (WT / 19)^cov_wt_cl
+    vp  <- exp(lvp)          * (WT / 19)^cov_wt_vc
+    q2  <- exp(lq2)          * (WT / 19)^cov_wt_cl
+    vp2 <- exp(lvp2)         * (WT / 19)^cov_wt_vc
 
     kel <- cl / vc
     k12 <- q  / vc

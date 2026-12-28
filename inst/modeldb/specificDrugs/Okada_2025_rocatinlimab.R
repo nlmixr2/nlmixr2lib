@@ -35,7 +35,7 @@ Okada_2025_rocatinlimab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (non-psoriasis: atopic dermatitis, ulcerative colitis, or healthy volunteer)",
-      notes = "Multiplicative shift on linear CL: CL is multiplied by (1 + e_psoriasis_cl) = (1 - 0.372) for psoriasis patients. Source column DIS in the NONMEM control stream encodes 0=healthy, 1=psoriasis, 2=UC, 3=AD; ingestion sets DIS_PSORIASIS = as.integer(DIS == 1).",
+      notes = "Multiplicative shift on linear CL: CL is multiplied by (1 + cov_psoriasis_cl) = (1 - 0.372) for psoriasis patients. Source column DIS in the NONMEM control stream encodes 0=healthy, 1=psoriasis, 2=UC, 3=AD; ingestion sets DIS_PSORIASIS = as.integer(DIS == 1).",
       source_name = "DIS == 1"
     ),
     DIS_HEALTHY = list(
@@ -43,7 +43,7 @@ Okada_2025_rocatinlimab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (any patient: AD, UC, or psoriasis)",
-      notes = "Multiplicative shift on Vmax: Vmax is multiplied by (1 + e_healthy_vmax) = (1 - 0.532) for healthy volunteers. Source column DIS in the NONMEM control stream uses DIS=0 for healthy; ingestion sets DIS_HEALTHY = as.integer(DIS == 0).",
+      notes = "Multiplicative shift on Vmax: Vmax is multiplied by (1 + cov_healthy_vmax) = (1 - 0.532) for healthy volunteers. Source column DIS in the NONMEM control stream uses DIS=0 for healthy; ingestion sets DIS_HEALTHY = as.integer(DIS == 0).",
       source_name = "DIS == 0"
     )
   )
@@ -82,12 +82,12 @@ Okada_2025_rocatinlimab <- function() {
     lfdepot <- log(0.855);   label("Subcutaneous bioavailability (fraction)")
 
     # Power exponents and disease shifts (Table S3)
-    e_wt_cl        <-  0.923; label("Body-weight power exponent on CL; reference 70 kg (unitless)")
-    e_wt_vc        <-  0.828; label("Body-weight power exponent on V1; reference 70 kg (unitless)")
-    e_wt_vmax      <-  0.494; label("Body-weight power exponent on Vmax; reference 70 kg (unitless)")
-    e_alb_cl       <- -1.30;  label("Serum-albumin power exponent on CL; reference 44 g/L (unitless)")
-    e_psoriasis_cl <- -0.372; label("Multiplicative shift on CL for psoriasis vs non-psoriasis (fraction)")
-    e_healthy_vmax      <- -0.532; label("Multiplicative shift on Vmax for healthy volunteers vs patients (fraction)")
+    cov_wt_cl        <-  0.923; label("Body-weight power exponent on CL; reference 70 kg (unitless)")
+    cov_wt_vc        <-  0.828; label("Body-weight power exponent on V1; reference 70 kg (unitless)")
+    cov_wt_vmax      <-  0.494; label("Body-weight power exponent on Vmax; reference 70 kg (unitless)")
+    cov_alb_cl       <- -1.30;  label("Serum-albumin power exponent on CL; reference 44 g/L (unitless)")
+    cov_psoriasis_cl <- -0.372; label("Multiplicative shift on CL for psoriasis vs non-psoriasis (fraction)")
+    cov_healthy_vmax      <- -0.532; label("Multiplicative shift on Vmax for healthy volunteers vs patients (fraction)")
 
     # Inter-individual variability (BSV); omega^2 = log(CV^2 + 1)
     etalcl   ~ 0.04600  # 21.7% CV (Table S3)
@@ -106,9 +106,9 @@ Okada_2025_rocatinlimab <- function() {
 
   model({
     # Covariate effects (Table S3 footnote, supplement section 2.2)
-    cl_cov   <- (WT / 70)^e_wt_cl * (ALB / 44)^e_alb_cl * (1 + e_psoriasis_cl * DIS_PSORIASIS)
-    v1_cov   <- (WT / 70)^e_wt_vc
-    vmax_cov <- (WT / 70)^e_wt_vmax * (1 + e_healthy_vmax * DIS_HEALTHY)
+    cl_cov   <- (WT / 70)^cov_wt_cl * (ALB / 44)^cov_alb_cl * (1 + cov_psoriasis_cl * DIS_PSORIASIS)
+    v1_cov   <- (WT / 70)^cov_wt_vc
+    vmax_cov <- (WT / 70)^cov_wt_vmax * (1 + cov_healthy_vmax * DIS_HEALTHY)
 
     # Individual parameters
     cl   <- exp(lcl + etalcl)     * cl_cov

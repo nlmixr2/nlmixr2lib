@@ -18,7 +18,7 @@ Georges_2009_ceftazidime <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source column MDRD (Modification of Diet in Renal Disease formula). Georges 2009 Methods, Patients section states '... the modification of the diet in renal disease (MDRD) (20, 21) were also calculated.' Population mean MDRD = 121 +/- 55 mL/min (Table 1, total n=72; range across the simulation scenario in Fig. 3 is 30-180 mL/min). The paper does not BSA-normalize MDRD when entering the model and the structural equation 'TVCL = theta1 + theta2 x MDRD, with MDRD in ml/min' treats it as raw mL/min. Stored under the canonical CRCL column per inst/references/covariate-columns.md (CRCL accepts raw mL/min when the source paper does not apply BSA normalization, with the per-model description recording the assay form). The effect on CL is additive linear (TVCL = exp(lcl) + e_crcl_cl * CRCL), no centering or divisive normalization.",
+      notes = "Source column MDRD (Modification of Diet in Renal Disease formula). Georges 2009 Methods, Patients section states '... the modification of the diet in renal disease (MDRD) (20, 21) were also calculated.' Population mean MDRD = 121 +/- 55 mL/min (Table 1, total n=72; range across the simulation scenario in Fig. 3 is 30-180 mL/min). The paper does not BSA-normalize MDRD when entering the model and the structural equation 'TVCL = theta1 + theta2 x MDRD, with MDRD in ml/min' treats it as raw mL/min. Stored under the canonical CRCL column per inst/references/covariate-columns.md (CRCL accepts raw mL/min when the source paper does not apply BSA normalization, with the per-model description recording the assay form). The effect on CL is additive linear (TVCL = exp(lcl) + cov_crcl_cl * CRCL), no centering or divisive normalization.",
       source_name = "MDRD"
     ),
     MECH_VENT = list(
@@ -77,7 +77,7 @@ Georges_2009_ceftazidime <- function() {
 
     # CL intercept (theta1). Additive linear CL covariate model: the
     # exponentiated lcl is the CL component independent of renal function,
-    # and e_crcl_cl is the slope per mL/min of MDRD. Pattern follows the
+    # and cov_crcl_cl is the slope per mL/min of MDRD. Pattern follows the
     # Delattre 2010 amikacin model file in the same registry.
     lcl <- log(2.24);  label("CL intercept theta1 (L/h)")                                  # Georges 2009 Table 2 Final model theta1 = 2.24 L/h
 
@@ -92,10 +92,10 @@ Georges_2009_ceftazidime <- function() {
     lq  <- log(15.20); label("Intercompartmental clearance Q (L/h)")                       # Georges 2009 Table 2 Final model theta5 = 15.20 L/h
 
     # Covariate effects (Georges 2009 Table 2 Final model column).
-    e_crcl_cl              <- 0.024;             label("Slope of additive linear MDRD effect on CL (L/h/(mL/min))")  # Georges 2009 Table 2 Final model theta2 = 0.024
-    e_mech_vent_vc         <- log(9.02 / 18.90); label("Log effect of MECH_VENT = 1 on V1; = log(theta4 / theta3) (unitless)")   # Georges 2009 Table 2 Final model: theta4 = 9.02 L vs theta3 = 18.90 L
-    e_icu_adm_polytrauma_vp <- log(57.10 / 13.60); label("Log effect of ICU_ADM_POLYTRAUMA = 1 on V2; = log(theta6 / theta8) (unitless)") # Georges 2009 Table 2 Final model: theta6 = 57.10 L vs theta8 = 13.60 L
-    e_icu_adm_postsurg_vp   <- log(25.70 / 13.60); label("Log effect of ICU_ADM_POSTSURG = 1 on V2; = log(theta7 / theta8) (unitless)")   # Georges 2009 Table 2 Final model: theta7 = 25.70 L vs theta8 = 13.60 L
+    cov_crcl_cl              <- 0.024;             label("Slope of additive linear MDRD effect on CL (L/h/(mL/min))")  # Georges 2009 Table 2 Final model theta2 = 0.024
+    cov_mech_vent_vc         <- log(9.02 / 18.90); label("Log effect of MECH_VENT = 1 on V1; = log(theta4 / theta3) (unitless)")   # Georges 2009 Table 2 Final model: theta4 = 9.02 L vs theta3 = 18.90 L
+    cov_icu_adm_polytrauma_vp <- log(57.10 / 13.60); label("Log effect of ICU_ADM_POLYTRAUMA = 1 on V2; = log(theta6 / theta8) (unitless)") # Georges 2009 Table 2 Final model: theta6 = 57.10 L vs theta8 = 13.60 L
+    cov_icu_adm_postsurg_vp   <- log(25.70 / 13.60); label("Log effect of ICU_ADM_POSTSURG = 1 on V2; = log(theta7 / theta8) (unitless)")   # Georges 2009 Table 2 Final model: theta7 = 25.70 L vs theta8 = 13.60 L
 
     # Inter-individual variability (Georges 2009 Table 2 Final model
     # omegas). Values are reported as exponential-IIV variances on the
@@ -127,10 +127,10 @@ Georges_2009_ceftazidime <- function() {
     # exactly, and the positive log-shifts recover the larger thetas for
     # ventilated patients (theta4 on V1) and polytrauma / postsurgical
     # patients (theta6 / theta7 on V2).
-    cl <- (exp(lcl) + e_crcl_cl * CRCL) * exp(etalcl)
-    vc <- exp(lvc + e_mech_vent_vc * MECH_VENT + etalvc)
-    vp <- exp(lvp + e_icu_adm_polytrauma_vp * ICU_ADM_POLYTRAUMA +
-                    e_icu_adm_postsurg_vp   * ICU_ADM_POSTSURG +
+    cl <- (exp(lcl) + cov_crcl_cl * CRCL) * exp(etalcl)
+    vc <- exp(lvc + cov_mech_vent_vc * MECH_VENT + etalvc)
+    vp <- exp(lvp + cov_icu_adm_polytrauma_vp * ICU_ADM_POLYTRAUMA +
+                    cov_icu_adm_postsurg_vp   * ICU_ADM_POSTSURG +
                     etalvp)
     q  <- exp(lq  + etalq)
 

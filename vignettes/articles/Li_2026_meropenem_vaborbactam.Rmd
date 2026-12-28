@@ -81,8 +81,8 @@ table below collects them.
 | `lvc` (L) | log(7.60) | log(10.3) | Tables 5 and 6, 'V C' |
 | `lq` (L/h) | log(6.60) | log(1.64) | Tables 5 and 6, 'Q' |
 | `lvp` (L) | log(4.77) | log(2.53) | Tables 5 and 6, 'V P' |
-| `e_wt_vp` | 1.07 | -- | Table 5, 'Effect of body weight on V P' |
-| `e_wt_vc` | -- | 1.51 | Table 6, 'Effect of body weight on V C' |
+| `cov_wt_vp` | 1.07 | -- | Table 5, 'Effect of body weight on V P' |
+| `cov_wt_vc` | -- | 1.51 | Table 6, 'Effect of body weight on V C' |
 | `etalcl` (omega^2) | 0.0065718 (8.12 %CV) | 0.013138 (11.5 %CV) | Tables 5 and 6, 'Interindividual variation of CL' |
 | `etalvp` (omega^2) | 0.0055794 (7.48 %CV) | -- | Table 5, 'Interindividual variation of V P' |
 | `etalvc` (omega^2) | -- | 0.0058657 (7.67 %CV) | Table 6, 'Interindividual variation of V C' |

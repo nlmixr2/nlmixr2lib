@@ -175,19 +175,19 @@ Bhatnagar_2024_upadacitinib <- function() {
     #   MU_1 = THETA(1) + THETA(13)*LOG(CRCL/108.70) + THETA(15)*LOG(WTKG/74)
     #   MU_2 = THETA(2) + THETA(14)*LOG(WTKG/74)
     #   CL   = EXP(MU_1 + ETA(1)) * THETA(12)^(patient)
-    e_crcl_cl <- fixed(0.256)
+    cov_crcl_cl <- fixed(0.256)
     label("Power exponent: creatinine clearance on CL/F (unitless)")
     # Table S3 "Covariate Exponent of Creatinine Clearance on CL/F 0.256 (FIX)"; control-stream THETA(13) = 2.56E-01.
 
-    e_wt_cl <- fixed(0.132)
+    cov_wt_cl <- fixed(0.132)
     label("Power exponent: body weight on CL/F (unitless)")
     # Table S3 "Covariate Exponent of Weight on CL/F 0.132 (FIX)"; control-stream THETA(15) = 1.32E-01.
 
-    e_wt_vc <- fixed(0.804)
+    cov_wt_vc <- fixed(0.804)
     label("Power exponent: body weight on Vc/F (unitless)")
     # Table S3 "Covariate Exponent of Weight on Vc/F 0.804 (FIX)"; control-stream THETA(14) = 8.04E-01.
 
-    e_patient_cl <- fixed(log(0.754))
+    cov_patient_cl <- fixed(log(0.754))
     label("Log ratio of CL/F in patients relative to healthy volunteers (unitless)")
     # Table S3 "CL/F Ratio of Diseased Patients Compared to Healthy Patients 0.754 (FIX)"; control-stream THETA(12) = 7.54E-01 applied as pref1. Bhatnagar 2024 Results: "The clearance of upadacitinib was estimated to be ~25% lower in patients compared to healthy volunteers."
 
@@ -246,10 +246,10 @@ Bhatnagar_2024_upadacitinib <- function() {
     f_zero_order <- expit(logitf_zero_order) * FORM_UPA_ER
 
     cl <- exp(lcl + etalcl +
-                e_crcl_cl * log(CRCL / ref_crcl) +
-                e_wt_cl * log(WT / ref_wt) +
-                e_patient_cl * (1 - DIS_HEALTHY))
-    vc <- exp(lvc + etalvc + e_wt_vc * log(WT / ref_wt))
+                cov_crcl_cl * log(CRCL / ref_crcl) +
+                cov_wt_cl * log(WT / ref_wt) +
+                cov_patient_cl * (1 - DIS_HEALTHY))
+    vc <- exp(lvc + etalvc + cov_wt_vc * log(WT / ref_wt))
     vp <- exp(lvp)
     q  <- exp(lq)
     d2 <- exp(ld2)

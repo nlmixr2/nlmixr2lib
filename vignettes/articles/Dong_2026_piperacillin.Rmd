@@ -80,9 +80,9 @@ thing that settles the scale of the inter-individual variability column.
 |----------------------|-------|-----------------|
 | `lcl` (CL) | 6.48 L/h | Table 3, "CL (L/h)"; leading coefficient of the p. 6 CL equation |
 | `lvc` (V) | 19 L | Table 3, "V (L)"; leading coefficient of the p. 6 V equation |
-| `e_crcl_cl` | 0.615 | Table 3, "eGFR on CL"; exponent in the p. 6 CL equation |
-| `e_wt_cl` | 1.13 | Table 3, "Total body weight on CL"; exponent in the p. 6 CL equation |
-| `e_alb_vc` | 1.21 | Table 3, "Albumin on V"; exponent in the p. 6 V equation |
+| `cov_crcl_cl` | 0.615 | Table 3, "eGFR on CL"; exponent in the p. 6 CL equation |
+| `cov_wt_cl` | 1.13 | Table 3, "Total body weight on CL"; exponent in the p. 6 CL equation |
+| `cov_alb_vc` | 1.21 | Table 3, "Albumin on V"; exponent in the p. 6 V equation |
 | eGFR centring constant | 46.56 mL/min/1.73 m^2 | p. 6 CL equation denominator; equals the Table 1 median for "2012 CKD-EPI CYS-C" |
 | Weight centring constant | 70 kg | p. 6 CL equation denominator; equals the Table 1 median total body weight |
 | Albumin centring constant | 34.8 g/L | p. 6 V equation denominator; equals the Table 1 median albumin |

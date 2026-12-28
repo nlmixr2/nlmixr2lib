@@ -108,10 +108,10 @@ Toutain_2025_doxycycline_pig <- function() {
     # parameter = theta_pop * (BW / 50)^theta_BW, applied to the per-kg values
     # above. Only Cl, Cl2, Cl3 and V3 carried a significant BW effect
     # (Toutain 2025 Results 3.2); Vc and V2 did not.
-    e_wt_cl  <- fixed(0.299259388973256);  label("Power exponent on (WT/50) for per-kg plasma clearance (unitless)")            # Toutain 2025 Table 4 Cov BWCl (0.299) / Appendix S3 dClearancedBW(freeze)
-    e_wt_q   <- fixed(-0.224035667026942); label("Power exponent on (WT/50) for per-kg distributional clearance Cl2 (unitless)") # Toutain 2025 Table 4 Cov BWCl2 (-0.224) / Appendix S3 dCld2dBW(freeze)
-    e_wt_q2  <- fixed(-0.544270965800396); label("Power exponent on (WT/50) for per-kg distributional clearance Cl3 (unitless)") # Toutain 2025 Table 4 Cov BWCl3 (-0.544) / Appendix S3 dCld3dBW(freeze)
-    e_wt_vp2 <- fixed(0.375752281395802);  label("Power exponent on (WT/50) for per-kg deep peripheral volume V3 (unitless)")    # Toutain 2025 Table 4 CovBWV3 (0.376) / Appendix S3 dV3BW(freeze)
+    cov_wt_cl  <- fixed(0.299259388973256);  label("Power exponent on (WT/50) for per-kg plasma clearance (unitless)")            # Toutain 2025 Table 4 Cov BWCl (0.299) / Appendix S3 dClearancedBW(freeze)
+    cov_wt_q   <- fixed(-0.224035667026942); label("Power exponent on (WT/50) for per-kg distributional clearance Cl2 (unitless)") # Toutain 2025 Table 4 Cov BWCl2 (-0.224) / Appendix S3 dCld2dBW(freeze)
+    cov_wt_q2  <- fixed(-0.544270965800396); label("Power exponent on (WT/50) for per-kg distributional clearance Cl3 (unitless)") # Toutain 2025 Table 4 Cov BWCl3 (-0.544) / Appendix S3 dCld3dBW(freeze)
+    cov_wt_vp2 <- fixed(0.375752281395802);  label("Power exponent on (WT/50) for per-kg deep peripheral volume V3 (unitless)")    # Toutain 2025 Table 4 CovBWV3 (0.376) / Appendix S3 dV3BW(freeze)
 
     # ---- Oral absorption, one stratum per administration modality ---------
     # Toutain 2025 Table 6 and Appendix S3 blocks B-E. Every stratum carries
@@ -197,10 +197,10 @@ Toutain_2025_doxycycline_pig <- function() {
     sWater     <- sOral * (1 - FORM_DOX_FEED) * (1 - ROUTE_NGT)
 
     # Body-weight power model on the per-kg parameters (Equation 1).
-    cl  <- exp(lcl  + etalcl)  * (WT / 50)^e_wt_cl
-    q   <- exp(lq   + etalq)   * (WT / 50)^e_wt_q
-    q2  <- exp(lq2  + etalq2)  * (WT / 50)^e_wt_q2
-    vp2 <- exp(lvp2 + etalvp2) * (WT / 50)^e_wt_vp2
+    cl  <- exp(lcl  + etalcl)  * (WT / 50)^cov_wt_cl
+    q   <- exp(lq   + etalq)   * (WT / 50)^cov_wt_q
+    q2  <- exp(lq2  + etalq2)  * (WT / 50)^cov_wt_q2
+    vp2 <- exp(lvp2 + etalvp2) * (WT / 50)^cov_wt_vp2
     vc  <- exp(lvc  + etalvc)
     vp  <- exp(lvp  + etalvp)
 

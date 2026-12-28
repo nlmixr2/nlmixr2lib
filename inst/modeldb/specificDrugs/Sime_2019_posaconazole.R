@@ -83,7 +83,7 @@ Sime_2019_posaconazole <- function() {
         "Sets the maximum albumin binding capacity in Sime 2019 Eq. 3,",
         "Bmax = Alb * N * (Mposa / MAlb) * 1000, with N fixed to 1 and the factor 1000",
         "converting g/L to mg/L. Albumin therefore enters as a binding-capacity driver, NOT",
-        "as a covariate effect with a reference value and an e_<cov>_<param> coefficient --",
+        "as a covariate effect with a reference value and an cov_<cov>_<param> coefficient --",
         "the same kind of use the register records for AAG in Said 2025 imatinib.",
         "Cohort median 20 g/L (IQR 18-24), Sime 2019 Table 1; that median reproduces the",
         "paper's reported mean unbound fraction of 0.65 percent to three significant figures.",

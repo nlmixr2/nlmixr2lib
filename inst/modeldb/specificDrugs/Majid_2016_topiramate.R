@@ -36,7 +36,7 @@ Majid_2016_topiramate <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Majid 2016 Table S9 'Effect of weight' 0.878, entered as e_wt_cl * (WT / 70) inside the relative bracket (uncentred), the form Table 2 fixes for the clobazam and valproic-acid weight terms of the same analysis. Reference weight not printed; 70 kg used.",
+      notes = "Majid 2016 Table S9 'Effect of weight' 0.878, entered as cov_wt_cl * (WT / 70) inside the relative bracket (uncentred), the form Table 2 fixes for the clobazam and valproic-acid weight terms of the same analysis. Reference weight not printed; 70 kg used.",
       source_name = "weight"
     ),
     CONMED_PHT = list(
@@ -92,9 +92,9 @@ Majid_2016_topiramate <- function() {
   ini({
     # Majid 2016 Supplemental Table S9 (topiramate base/final model).
     lcl <- log(0.953); label("Basal topiramate CL/F (L/h)") # Table S9 'Topiramate basal clearance (L/h)' 0.953
-    e_wt_cl <- 0.878; label("Additive relative change in CL/F per unit WT/70 (unitless)") # Table S9 'Effect of weight' 0.878
-    e_conmed_pht_cl <- 0.714; label("Additive relative change in CL/F with concomitant phenytoin (unitless)") # Table S9 'Phenytoin effect' 0.714
-    e_conmed_zns_cl <- 1.12; label("Additive relative change in CL/F with concomitant zonisamide (unitless)") # Table S9 'Zonisamide effect' 1.12
+    cov_wt_cl <- 0.878; label("Additive relative change in CL/F per unit WT/70 (unitless)") # Table S9 'Effect of weight' 0.878
+    cov_conmed_pht_cl <- 0.714; label("Additive relative change in CL/F with concomitant phenytoin (unitless)") # Table S9 'Phenytoin effect' 0.714
+    cov_conmed_zns_cl <- 1.12; label("Additive relative change in CL/F with concomitant zonisamide (unitless)") # Table S9 'Zonisamide effect' 1.12
 
     etalcl ~ 0.212 # Table S9 'IIV' 0.212 (46.0 %CV)
     etaiov_cl_1 ~ 0.0292 # Table S9 'IOV' 0.0292 (17.1 %CV)
@@ -115,8 +115,8 @@ Majid_2016_topiramate <- function() {
     iov_cl <- oc1 * etaiov_cl_1 + oc2 * etaiov_cl_2 + oc3 * etaiov_cl_3 +
       oc4 * etaiov_cl_4 + oc5 * etaiov_cl_5
 
-    tvcl <- exp(lcl) * (1 + e_wt_cl * (WT / 70) +
-      e_conmed_pht_cl * CONMED_PHT + e_conmed_zns_cl * CONMED_ZNS)
+    tvcl <- exp(lcl) * (1 + cov_wt_cl * (WT / 70) +
+      cov_conmed_pht_cl * CONMED_PHT + cov_conmed_zns_cl * CONMED_ZNS)
     cl <- tvcl * exp(etalcl + iov_cl)
 
     # Css = R0 / CL; mg/L = ug/mL.

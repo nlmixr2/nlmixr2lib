@@ -109,7 +109,7 @@ Chen_2015_zincNitrate_mouse_pbpk <- function() {
     # written here as mL/h so that dividing an amount in ug by a volume in mL
     # gives ug/mL, the unit of Table 1.
     qcc     <- fixed(9025)   ; label("Cardiac output constant QC (mL/h/kg^0.75)")   # Table 2, QC = 9.025 L/h = 9025 mL/h
-    e_wt_qco <- fixed(0.75)  ; label("Allometric exponent on cardiac output (unitless)")  # Equation 1, BW^0.75
+    cov_wt_qco <- fixed(0.75)  ; label("Allometric exponent on cardiac output (unitless)")  # Equation 1, BW^0.75
 
     # Organ volumes as a fraction of body weight (Table 2). Tissue density is
     # taken as 1 g/mL, so a fraction of BW in kg times 1000 gives mL.
@@ -192,7 +192,7 @@ Chen_2015_zincNitrate_mouse_pbpk <- function() {
     # 1. Physiology -- Chen 2015 Equation 1 and Table 2
     # ================================================================
     # Volumes in mL (density 1 g/mL), flows in mL/h.
-    q_co <- qcc * WT^e_wt_qco
+    q_co <- qcc * WT^cov_wt_qco
 
     v_blood  <- 1000 * fvol_blood  * WT
     v_lung   <- 1000 * fvol_lung   * WT

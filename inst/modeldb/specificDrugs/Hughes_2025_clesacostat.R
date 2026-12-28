@@ -185,19 +185,19 @@ Hughes_2025_clesacostat <- function() {
     lfdepot <- fixed(log(1)); label("Relative bioavailability of the reference condition (unitless)") # Code S2 POPF1 = 1*FOODFREL*DOSEFREL; structural anchor, no THETA
 
     # Allometric exponents, fixed (Table S4 'Fixed'; Code S2 '0.75 FIX', '1.00 FIX')
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of WT/70 on CL/F and Q/F (unitless)") # Code S2 THETA(10) TVALLMCL = 0.75 FIX
-    e_wt_vc <- fixed(1.00); label("Allometric exponent of WT/70 on Vc/F and Vp/F (unitless)") # Code S2 THETA(11) TVALLMVD = 1.00 FIX
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of WT/70 on CL/F and Q/F (unitless)") # Code S2 THETA(10) TVALLMCL = 0.75 FIX
+    cov_wt_vc <- fixed(1.00); label("Allometric exponent of WT/70 on Vc/F and Vp/F (unitless)") # Code S2 THETA(11) TVALLMVD = 1.00 FIX
 
     # Covariate effects (Code S2: categorical effects enter as 1 + theta)
-    e_conmed_ervogastat_cl <- 0.273884; label("Concomitant ervogastat fractional change in CL/F (fraction)") # Code S2 THETA(12) TVDGATCL = 0.273884; Table S4 = 0.274
-    e_fasted_ka <- 0.775485; label("Fasting / fructose administration fractional change in ka (fraction)") # Code S2 THETA(13) TVFOOD04KA = 0.775485; Table S4 = 0.775
-    e_fasted_fdepot <- -0.0931887; label("Fasting / fructose administration fractional change in Frel (fraction)") # Code S2 THETA(14) TVFOOD04FREL = -0.0931887; Table S4 = -0.0932
-    e_nafld_cl <- -0.293157; label("NAFLD or presumed NASH fractional change in CL/F (fraction)") # Code S2 THETA(15) TVPTST45CL = -0.293157; Table S4 = -0.293
-    e_dose100_fdepot <- 0.110944; label("Fractional change in Frel at clesacostat doses >= 100 mg (fraction)") # Code S2 THETA(16) TVDOSE100FREL = 0.110944; Table S4 = 0.111
-    e_dose200_fdepot <- 0.252650; label("Fractional change in Frel at clesacostat doses >= 200 mg (fraction)") # Code S2 THETA(17) TVDOSE200FREL = 0.252650; Table S4 = 0.253
-    e_dose240_fdepot <- 0.288417; label("Fractional change in Frel at clesacostat doses >= 240 mg (fraction)") # Code S2 THETA(18) TVDOSE240FREL = 0.288417; Table S4 = 0.288
-    e_tabletb_ka <- 1.09646; label("Tablet formulation B fractional change in ka (fraction)") # Code S2 THETA(19) TVFORMKA = 1.09646; Table S4 = 1.10
-    e_slco1b1_cl <- -0.0999308; label("SLCO1B1 intermediate / poor activity fractional change in CL/F (fraction)") # Code S2 THETA(20) TVSLCO1B1CL = -0.0999308; Table S4 = -0.0999
+    cov_conmed_ervogastat_cl <- 0.273884; label("Concomitant ervogastat fractional change in CL/F (fraction)") # Code S2 THETA(12) TVDGATCL = 0.273884; Table S4 = 0.274
+    cov_fasted_ka <- 0.775485; label("Fasting / fructose administration fractional change in ka (fraction)") # Code S2 THETA(13) TVFOOD04KA = 0.775485; Table S4 = 0.775
+    cov_fasted_fdepot <- -0.0931887; label("Fasting / fructose administration fractional change in Frel (fraction)") # Code S2 THETA(14) TVFOOD04FREL = -0.0931887; Table S4 = -0.0932
+    cov_nafld_cl <- -0.293157; label("NAFLD or presumed NASH fractional change in CL/F (fraction)") # Code S2 THETA(15) TVPTST45CL = -0.293157; Table S4 = -0.293
+    cov_dose100_fdepot <- 0.110944; label("Fractional change in Frel at clesacostat doses >= 100 mg (fraction)") # Code S2 THETA(16) TVDOSE100FREL = 0.110944; Table S4 = 0.111
+    cov_dose200_fdepot <- 0.252650; label("Fractional change in Frel at clesacostat doses >= 200 mg (fraction)") # Code S2 THETA(17) TVDOSE200FREL = 0.252650; Table S4 = 0.253
+    cov_dose240_fdepot <- 0.288417; label("Fractional change in Frel at clesacostat doses >= 240 mg (fraction)") # Code S2 THETA(18) TVDOSE240FREL = 0.288417; Table S4 = 0.288
+    cov_tabletb_ka <- 1.09646; label("Tablet formulation B fractional change in ka (fraction)") # Code S2 THETA(19) TVFORMKA = 1.09646; Table S4 = 1.10
+    cov_slco1b1_cl <- -0.0999308; label("SLCO1B1 intermediate / poor activity fractional change in CL/F (fraction)") # Code S2 THETA(20) TVSLCO1B1CL = -0.0999308; Table S4 = -0.0999
 
     # IIV (Code S2 $OMEGA variance; Table S4 prints omega as SD 0.269)
     etalcl ~ 0.0737692 # Code S2 $OMEGA PPVCL = 0.0737692; Table S4 omega CL/F 0.269
@@ -212,8 +212,8 @@ Hughes_2025_clesacostat <- function() {
 
   model({
     # Allometric scaling referenced to 70 kg (Code S2 ALLMCL / ALLMVD)
-    allomCl <- (WT / 70)^e_wt_cl
-    allomV <- (WT / 70)^e_wt_vc
+    allomCl <- (WT / 70)^cov_wt_cl
+    allomV <- (WT / 70)^cov_wt_vc
 
     # Fasting or fructose administration (Code S2 FOOD = 0 or 4)
     fasted <- 1 - FED
@@ -221,16 +221,16 @@ Hughes_2025_clesacostat <- function() {
     # Stepwise dose effect on Frel; each threshold overwrites the previous
     # one (Code S2 DOSEFREL)
     dose_frel <- 1
-    if (DOSE_CLESACOSTAT_MG >= 100) dose_frel <- 1 + e_dose100_fdepot
-    if (DOSE_CLESACOSTAT_MG >= 200) dose_frel <- 1 + e_dose200_fdepot
-    if (DOSE_CLESACOSTAT_MG >= 240) dose_frel <- 1 + e_dose240_fdepot
+    if (DOSE_CLESACOSTAT_MG >= 100) dose_frel <- 1 + cov_dose100_fdepot
+    if (DOSE_CLESACOSTAT_MG >= 200) dose_frel <- 1 + cov_dose200_fdepot
+    if (DOSE_CLESACOSTAT_MG >= 240) dose_frel <- 1 + cov_dose240_fdepot
 
-    fdepot <- exp(lfdepot) * (1 + e_fasted_fdepot * fasted) * dose_frel
-    ka <- exp(lka) * (1 + e_fasted_ka * fasted) * (1 + e_tabletb_ka * FORM_CLESACOSTAT_TABLETB)
+    fdepot <- exp(lfdepot) * (1 + cov_fasted_fdepot * fasted) * dose_frel
+    ka <- exp(lka) * (1 + cov_fasted_ka * fasted) * (1 + cov_tabletb_ka * FORM_CLESACOSTAT_TABLETB)
     cl <- exp(lcl + etalcl) * allomCl *
-      (1 + e_conmed_ervogastat_cl * CONMED_ERVOGASTAT) *
-      (1 + e_nafld_cl * DIS_NAFLD) *
-      (1 + e_slco1b1_cl * SLCO1B1_PM_IM)
+      (1 + cov_conmed_ervogastat_cl * CONMED_ERVOGASTAT) *
+      (1 + cov_nafld_cl * DIS_NAFLD) *
+      (1 + cov_slco1b1_cl * SLCO1B1_PM_IM)
     vc <- exp(lvc) * allomV
     q <- exp(lq) * allomCl
     vp <- exp(lvp) * allomV

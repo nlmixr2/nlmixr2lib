@@ -90,8 +90,8 @@ Garrett_2023_bosutinib_vomiting <- function() {
     vomiting_cut1 <- -3.8; label("Cutpoint of logit P(grade <= 0) (unitless)") # Table S6 vomiting 'Intercept: Grade 0 to 1' -3.8 (printed CI -5.1, 2.4)
     vomiting_cut2 <- 0.7; label("Cutpoint of logit P(grade <= 1) (unitless)") # Table S6 vomiting 'Intercept: Grade 1 to 2' 0.7 (-0.003, 1.5)
     vomiting_cut3 <- 2.7; label("Cutpoint of logit P(grade <= 2) (unitless)") # Table S6 vomiting 'Intercept: Grade 2 to 3' 2.7 (1.8, 3.7)
-    e_cav_vomiting <- 0.009; label("Log-odds of a higher vomiting grade per ng/mL of Cavg (mL/ng)") # Table S6 vomiting 'Cavg, ng/mL' 0.009 (0.002, 0.02)
-    e_tfirstdose_vomiting <- -8.6; label("Log-odds of a higher vomiting grade per year of time to event (1/year)") # Table S6 vomiting 'Time to event' -8.6 (printed CI -10.1, 7.1)
+    cov_cav_vomiting <- 0.009; label("Log-odds of a higher vomiting grade per ng/mL of Cavg (mL/ng)") # Table S6 vomiting 'Cavg, ng/mL' 0.009 (0.002, 0.02)
+    cov_tfirstdose_vomiting <- -8.6; label("Log-odds of a higher vomiting grade per year of time to event (1/year)") # Table S6 vomiting 'Time to event' -8.6 (printed CI -10.1, 7.1)
 
     # Placeholder residuals, not from the source: the likelihood is ordinal.
     addSd_prob_vomiting <- fixed(0.001); label("Placeholder additive residual SD on prob_vomiting; the source likelihood is ordered categorical (fraction)") # not from source; see the vignette Assumptions and deviations
@@ -101,7 +101,7 @@ Garrett_2023_bosutinib_vomiting <- function() {
 
   model({
     tte <- T_FIRSTDOSE / 24 / 366
-    eta_vomiting <- e_cav_vomiting * CAV + e_tfirstdose_vomiting * tte
+    eta_vomiting <- cov_cav_vomiting * CAV + cov_tfirstdose_vomiting * tte
 
     prob_vomiting <- expit(eta_vomiting - vomiting_cut1)
     prob_vomiting_grade2 <- expit(eta_vomiting - vomiting_cut2)

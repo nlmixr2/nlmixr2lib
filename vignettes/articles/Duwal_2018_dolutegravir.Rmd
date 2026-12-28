@@ -87,7 +87,7 @@ collects all model equations and parameters in one place.
 | `lvc` (Vc/Fbio) | `log(17.7)` L | Table 2, row `Vc/Fbio` |
 | `lq` (Q/Fbio) | `log(0.0082)` L/h | Table 2, row `Q/Fbio` |
 | `lvp` (Vp/Fbio) | `log(0.73)` L | Table 2, row `Vp/Fbio` |
-| `e_wt_cl_q`, `e_wt_vc_vp` | `fixed(0.75)`, `fixed(1)` | Results, "Pharmacokinetics of oral dolutegravir" (allometric scaling centred on 70 kg; standard exponents assumed) |
+| `cov_wt_cl_q`, `cov_wt_vc_vp` | `fixed(0.75)`, `fixed(1)` | Results, "Pharmacokinetics of oral dolutegravir" (allometric scaling centred on 70 kg; standard exponents assumed) |
 | `etalcl + etalvc` | `c(0.028161, 0.012688, 0.026541)` | Table 2 (`CL/Fbio` CV 16.9%, `Vc/Fbio` CV 16.4%, covariance 11.3% via `log(1 + CV^2)`) |
 | `propSd`, `addSd` | `0.213`, `0.0019` mg/L | Table 2 legend (healthy volunteers; RSE 37.2%, 40.9%), Eq. (10) |
 | Direct effect `eta_d` | Eq. (9) | Methods, "Viral dynamics" |

@@ -67,8 +67,8 @@ The same information is available programmatically via
 | `lec50_aflibercept` | log(1.12 nM) | Table 1 `Af_EC50` |
 | `lec50_abicipar` | log(0.0308 nM) | Table 1 `Ab_EC50` |
 | `lec50_brolucizumab` | log(0.0026 nM) | Table 1 `Br_EC50` |
-| `e_score_bcva_thalf_kout` | 2.57 | Table 1 `Base_HL_kout` |
-| `e_score_bcva_emaxss` | 2.00 | Table 1 `Base_Emax` |
+| `cov_score_bcva_thalf_kout` | 2.57 | Table 1 `Base_HL_kout` |
+| `cov_score_bcva_emaxss` | 2.00 | Table 1 `Base_Emax` |
 | `eta_arm_thalf_kout` | 0.99^2 | Table 1 between-arm variability `HL_kout` 99% |
 | `eta_arm_emaxss` | 0.0935^2 | Table 1 between-arm variability `Emax` 9.35% |
 | `eta_arm_demax0` | 1.18^2 | Table 1 between-arm variability `Delta Emax` 118% |

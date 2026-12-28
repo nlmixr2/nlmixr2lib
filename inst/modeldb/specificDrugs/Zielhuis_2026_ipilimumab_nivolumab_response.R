@@ -62,7 +62,7 @@ Zielhuis_2026_ipilimumab_nivolumab_response <- function() {
 
   ini({
     logite0 <- -2.84; label("Log-odds of pathological response at a combined variable of zero (unitless)") # Table 3: intercept B0 -2.84 (RSE 37.6%)
-    e_combvar_pathologic_response <- 1.44; label("Change in log-odds of pathological response per unit of the combined variable (unitless)") # Table 3: slope B1 1.44 (RSE 37.7%)
+    cov_combvar_pathologic_response <- 1.44; label("Change in log-odds of pathological response per unit of the combined variable (unitless)") # Table 3: slope B1 1.44 (RSE 37.7%)
 
     addSd_prob_pathologic_response <- fixed(0.001); label("Placeholder additive residual SD on the response probability; the source likelihood is Bernoulli (fraction)") # not from source; see vignette Assumptions and deviations
   })
@@ -74,7 +74,7 @@ Zielhuis_2026_ipilimumab_nivolumab_response <- function() {
     # (nivolumab CL0).
     combvar <- AUC_IPILIMUMAB_PREOPERATIVE / 33500 + 0.0140 / CLI
     # Equations 2 and 3.
-    prob_pathologic_response <- expit(logite0 + e_combvar_pathologic_response * combvar)
+    prob_pathologic_response <- expit(logite0 + cov_combvar_pathologic_response * combvar)
     prob_pathologic_response ~ add(addSd_prob_pathologic_response)
   })
 }

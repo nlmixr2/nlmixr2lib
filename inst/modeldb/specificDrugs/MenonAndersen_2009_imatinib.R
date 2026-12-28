@@ -126,8 +126,8 @@ MenonAndersen_2009_imatinib <- function() {
     # Yang 2025 Table 1 prints 0.75 on every clearance and an implicit
     # exponent of 1 on every volume, with no uncertainty. Two parameters
     # are enough because the same pair is reused for both analytes.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of (WT / 70) on every clearance (unitless)")  # Yang 2025 Table 1: (TBW/70)^0.75 on CL/F, CLm/fm and Qm/fm
-    e_wt_vc <- fixed(1); label("Allometric exponent of (WT / 70) on every volume (unitless)")  # Yang 2025 Table 1: (TBW/70) on Vc/F, V1m/fm and V2m/fm
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of (WT / 70) on every clearance (unitless)")  # Yang 2025 Table 1: (TBW/70)^0.75 on CL/F, CLm/fm and Qm/fm
+    cov_wt_vc <- fixed(1); label("Allometric exponent of (WT / 70) on every volume (unitless)")  # Yang 2025 Table 1: (TBW/70) on Vc/F, V1m/fm and V2m/fm
 
     # ----- Inter-individual variability -----
     # Yang 2025 Table 1 reports, for this row, 'Imatinib: CV%(CL): 31.5%,
@@ -156,8 +156,8 @@ MenonAndersen_2009_imatinib <- function() {
 
   model({
     # ----- 1. Allometric factors -----
-    wt_cl <- (WT / 70)^e_wt_cl
-    wt_vc <- (WT / 70)^e_wt_vc
+    wt_cl <- (WT / 70)^cov_wt_cl
+    wt_vc <- (WT / 70)^cov_wt_vc
 
     # ----- 2. Individual parameters -----
     cl <- exp(lcl + etalcl) * wt_cl

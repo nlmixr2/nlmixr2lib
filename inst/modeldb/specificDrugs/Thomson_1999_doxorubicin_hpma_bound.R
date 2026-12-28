@@ -81,7 +81,7 @@ Thomson_1999_doxorubicin_hpma_bound <- function() {
     lvp <- log(7.94); label("Peripheral volume V2 (L)") # Table 1 'Model including dose': V2 = 7.94 L (RSE 9.0%)
     lq <- log(0.685); label("Intercompartmental clearance Q (L/h)") # Table 1 'Model including dose': Q = 0.685 L/h (RSE 11%)
 
-    e_dose_vc <- 0.000737; label("Fractional change in V1 per mg of dose about 345 mg (1/mg)") # Table 1 'Influence of weight or dose on V1' = 0.000737 (RSE 27%); centring 345 mg from Results text
+    cov_dose_vc <- 0.000737; label("Fractional change in V1 per mg of dose about 345 mg (1/mg)") # Table 1 'Influence of weight or dose on V1' = 0.000737 (RSE 27%); centring 345 mg from Results text
 
     # IIV is exponential (P_i = P_pop * exp(eta_i)); Table 1 prints it as CV%.
     # Converted as omega^2 = CV^2, the convention this author group printed
@@ -103,7 +103,7 @@ Thomson_1999_doxorubicin_hpma_bound <- function() {
 
   model({
     cl <- exp(lcl + etalcl)
-    vc <- exp(lvc + etalvc) * (1 + e_dose_vc * (DOSE - 345))
+    vc <- exp(lvc + etalvc) * (1 + cov_dose_vc * (DOSE - 345))
     vp <- exp(lvp + etalvp)
     q <- exp(lq + etalq)
 

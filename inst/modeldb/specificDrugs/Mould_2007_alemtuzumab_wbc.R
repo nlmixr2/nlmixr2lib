@@ -47,10 +47,10 @@ Mould_2007_alemtuzumab_wbc <- function() {
     lq    <- log(1.05); label("Intercompartmental clearance Q (L/h)")                 # Mould 2007 Table 2 (Q = 1.05)
     lvp   <- log(41.5); label("Peripheral volume of distribution V2 (L)")             # Mould 2007 Table 2 (V2 = 41.5)
 
-    # Covariate effect: Vmax = TVVmax * (WBC / 10)^e_wbc_vmax (power form).
+    # Covariate effect: Vmax = TVVmax * (WBC / 10)^cov_wbc_vmax (power form).
     # In this coupled model WBC is the simulated PD state (not a data column),
     # so the same coefficient and reference value (10 x 10^9/L) are reused.
-    e_wbc_vmax <- 0.194; label("Power exponent for WBC on Vmax (unitless)")           # Mould 2007 Table 2 (WBC_factor = 0.194)
+    cov_wbc_vmax <- 0.194; label("Power exponent for WBC on Vmax (unitless)")           # Mould 2007 Table 2 (WBC_factor = 0.194)
 
     # IIV on PK parameters (Mould 2007 Table 2). Paper reports ISV as %CV;
     # omega^2 = log(CV^2 + 1) for the log-normal random effects.
@@ -101,7 +101,7 @@ Mould_2007_alemtuzumab_wbc <- function() {
     # Vmax depends on the simulated WBC state (not a data covariate). Paper
     # reports Vmax in ug/h and Km in ug/L; convert to mg/h and mg/L so that
     # mg-denominated dosing yields concentrations in mg/L (= ug/mL).
-    vmax <- exp(lvmax + etalvmax) * (WBC / 10)^e_wbc_vmax / 1000
+    vmax <- exp(lvmax + etalvmax) * (WBC / 10)^cov_wbc_vmax / 1000
     km   <- exp(lkm   + etalkm)   / 1000
     vc   <- exp(lvc   + etalvc)
     vp   <- exp(lvp   + etalvp)

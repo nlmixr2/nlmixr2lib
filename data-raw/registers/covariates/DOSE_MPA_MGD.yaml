@@ -19,7 +19,7 @@ example_models:
 - Tsyplakova_2025_mycophenolateSodium.R
 - Tsyplakova_2025_mycophenolateMofetil.R
 notes: 'Reference: enters as a power term on apparent clearance normalised to a cohort-mean
-  daily dose, `cl = CL/F * (DOSE_MPA_MGD / 1500)^e_dose_mpa_mgd_cl`. Must be strictly
+  daily dose, `cl = CL/F * (DOSE_MPA_MGD / 1500)^cov_dose_mpa_mgd_cl`. Must be strictly
   positive. A `DOSE_<DRUG>_MGD` sibling of `DOSE_VPA_MGD`, registered rather than
   reusing that entry per its own instruction. The effect direction is POSITIVE (higher
   daily dose associates with higher apparent clearance), which in a stable, therapeutically-monitored

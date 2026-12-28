@@ -72,7 +72,7 @@ collects every parameter and structural equation in one place for review.
 | `fm` (MTX fraction metabolized to 7-OHMTX, `Fm`) | 0.1 (fixed) | Methods (Base Structural Model); Results (PopPK Modeling); Figure 1 |
 | `lvc_7ohmtx` (7-OHMTX central volume, `tvVc7-OHMTX`) | 173.4 L (RSE 21.2%) | Table 2, final model column |
 | `lcl_7ohmtx` (7-OHMTX clearance, `tvCL7-OHMTX`) | 10.6 L/h (RSE 12.6%) | Table 2, final model column |
-| `e_ast_vp` (AST power exponent on `VpMTX`, `theta_AST`) | -0.4 (RSE -47.5%) | Table 2, final model column; Results VpMTX equation |
+| `cov_ast_vp` (AST power exponent on `VpMTX`, `theta_AST`) | -0.4 (RSE -47.5%) | Table 2, final model column; Results VpMTX equation |
 | `etalvc` (IIV on `VcMTX`) | 1.5438 (191.9% CV, RSE 106.6%) | Table 2, final model (`log(1.919^2 + 1)`) |
 | `etalvp` (IIV on `VpMTX`) | 0.01701 (13.1% CV, RSE 81.2%) | Table 2, final model (`log(0.131^2 + 1)`) |
 | `etalcl` (IIV on `CLMTX`) | 0.04437 (21.3% CV, RSE 27.2%) | Table 2, final model (`log(0.213^2 + 1)`) |
@@ -80,7 +80,7 @@ collects every parameter and structural equation in one place for review.
 | `etalcl_7ohmtx` (IIV on `CL7-OHMTX`) | 0.07969 (28.8% CV, RSE 19.5%) | Table 2, final model (`log(0.288^2 + 1)`) |
 | `propSd` (MTX proportional residual error, `sigma MTX`) | 0.27 (RSE 10.8%) | Table 2, final model; Equation 3 |
 | `propSd_7ohmtx` (7-OHMTX proportional residual error, `sigma 7-OHMTX`) | 0.25 (RSE 17.1%) | Table 2, final model; Equation 3 |
-| `vp <- exp(lvp + etalvp) * (AST / 27)^e_ast_vp` | n/a | Equation 1, Equation 5, and Results VpMTX equation |
+| `vp <- exp(lvp + etalvp) * (AST / 27)^cov_ast_vp` | n/a | Equation 1, Equation 5, and Results VpMTX equation |
 | `d/dt(central)`, `d/dt(peripheral1)`, `d/dt(central_7ohmtx)` | n/a | Figure 1 three-compartment chain schematic |
 | `Cc <- central / vc`, `Cc_7ohmtx <- central_7ohmtx / vc_7ohmtx` | n/a | Methods (umol dosing and umol/L concentrations; Equation 7) |
 

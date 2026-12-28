@@ -82,8 +82,8 @@ table below collects the trail in one place.
 | `lvc_su12662` -> Vc SU12662 (apparent) | 635 L | Table 2 (RSE 13.1%) |
 | `lq_su12662` -> Qi SU12662 (apparent) | 20.1 L/h | Table 2 (RSE 32.6%) |
 | `lvp_su12662` -> Vp SU12662 (apparent) | 388 L | Table 2 (RSE 14.9%) |
-| `e_wt_cl` (allometric CL / Qh / Qi exponent, fixed) | 0.75 | Methods Eq 3 |
-| `e_wt_vc` (allometric Vc / Vp exponent, fixed) | 1.0 | Methods Eq 4 |
+| `cov_wt_cl` (allometric CL / Qh / Qi exponent, fixed) | 0.75 | Methods Eq 3 |
+| `cov_wt_vc` (allometric Vc / Vp exponent, fixed) | 1.0 | Methods Eq 4 |
 | IIV variances (`omega^2 = log(CV^2 + 1)`) for Vc_sun / Vc_SU / CL_SU / CL_sun | 32.4 / 57.9 / 42.1 / 33.9 % CV | Table 2 |
 | Off-diagonals (correlations 0.48 / 0.45 / 0.53; others 0) | block | Table 2 (current-model "Correlations" rows) |
 | `propSd` sunitinib (sqrt of sigma^2 = 0.06, Study 1) | 0.2449 | Table 2 (Study 1) |

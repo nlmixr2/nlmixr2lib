@@ -72,7 +72,7 @@ The same information is available programmatically via
 | `etalvp` | 0.0162 | Table S2, V2 eta |
 | `etaiov_cl_1`, `etaiov_cl_2` | 0.00253 | Table S2 footnote, inter-occasion variance for CL |
 | `propSd` | sqrt(0.0175) = 0.1323 | Table S2, residual variability |
-| `e_crcl_cl` (renal variant only) | 0.00514, fixed | Results equation `CL = 0.011 + 0.00514(CLCR - 91.2)/60`, citing Dvorchik 2004 |
+| `cov_crcl_cl` (renal variant only) | 0.00514, fixed | Results equation `CL = 0.011 + 0.00514(CLCR - 91.2)/60`, citing Dvorchik 2004 |
 
 # Typical-value Cmax predicted by the authors
 

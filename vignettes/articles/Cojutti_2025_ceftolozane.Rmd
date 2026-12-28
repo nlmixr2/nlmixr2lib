@@ -60,7 +60,7 @@ The same information is available programmatically via
 |----------------------|-------|-----------------|
 | `lvc` (V1) | 32.1 L, fixed | Table 2 (RSE '-'); Methods "fixed ... namely 32.1 L"; Supplement Figure S6 |
 | `lcl` (CLTOL at CRCL = 60 mL/min) | 3.08 L/h | Table 2 (RSE 7.2%) |
-| `e_crcl_cl` (eGFR exponent) | 0.71 | Table 2 beta_CLTOL (RSE 13.9%) |
+| `cov_crcl_cl` (eGFR exponent) | 0.71 | Table 2 beta_CLTOL (RSE 13.9%) |
 | Reference eGFR 60 mL/min | 60 | Supplement Table S3 footnote a; see the next section |
 | `etalcl` variance | `log(1 + 0.6265^2)` = 0.331 (omega 0.58, CV 62.65%) | Table 2 |
 | `etalvc` variance | `log(1 + 0.4392^2)` = 0.176 (omega 0.42, CV 43.92%), fixed | Table 2 (no RSE); Supplement Table S1 (no SE) |

@@ -106,8 +106,8 @@ Cuffari_2016_mesalamine <- function() {
 
     # Allometric exponents (Table S2: every clearance ~WT 0.75 FIX, both
     # volumes ~WT 1 FIX)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on every apparent clearance (unitless)") # Table S2: CLR/F, CLM/F, CLRM/F, CLNRM/F ~WT = 0.75 FIX
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on both apparent central volumes (unitless)") # Table S2: Vc/F, VcM/F ~WT = 1 FIX
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on every apparent clearance (unitless)") # Table S2: CLR/F, CLM/F, CLRM/F, CLNRM/F ~WT = 0.75 FIX
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on both apparent central volumes (unitless)") # Table S2: Vc/F, VcM/F ~WT = 1 FIX
 
     # Inter-individual variability: Table S2 omega^2 column (the CV% column is
     # sqrt(omega^2) x 100 for every row).
@@ -141,12 +141,12 @@ Cuffari_2016_mesalamine <- function() {
     frel <- expit(logitfrel_ind)
 
     # ---- Disposition (allometric, 70 kg reference) -----------------
-    cl_renal <- exp(lcl_renal + etalcl_renal) * (WT / 70)^e_wt_cl
-    cl_met <- exp(lcl_met + etalcl_met) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    cl_renal_ac5asa <- exp(lcl_renal_ac5asa + etalcl_renal_ac5asa) * (WT / 70)^e_wt_cl
-    cl_nonrenal_ac5asa <- exp(lcl_nonrenal_ac5asa + etalcl_nonrenal_ac5asa) * (WT / 70)^e_wt_cl
-    vc_ac5asa <- exp(lvc_ac5asa + etalvc_ac5asa) * (WT / 70)^e_wt_vc
+    cl_renal <- exp(lcl_renal + etalcl_renal) * (WT / 70)^cov_wt_cl
+    cl_met <- exp(lcl_met + etalcl_met) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    cl_renal_ac5asa <- exp(lcl_renal_ac5asa + etalcl_renal_ac5asa) * (WT / 70)^cov_wt_cl
+    cl_nonrenal_ac5asa <- exp(lcl_nonrenal_ac5asa + etalcl_nonrenal_ac5asa) * (WT / 70)^cov_wt_cl
+    vc_ac5asa <- exp(lvc_ac5asa + etalvc_ac5asa) * (WT / 70)^cov_wt_vc
 
     # Ac-5-ASA states are carried in mg of Ac-5-ASA. Each mg of 5-ASA
     # acetylated forms 195.15 / 153.14 mg of Ac-5-ASA (molecular weights from

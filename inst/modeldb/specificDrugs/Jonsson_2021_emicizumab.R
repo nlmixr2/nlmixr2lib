@@ -109,17 +109,17 @@ Jonsson_2021_emicizumab <- function() {
     lka <- fixed(log(0.536)); label("First-order SC absorption rate constant ka (1/day)") # Retout 2020 Table 4: KA = 0.536 1/day
     lcl <- fixed(log(0.272)); label("Apparent clearance CL/F (L/day)") # Retout 2020 Table 4: CL/F = 0.272 L/day
     lvc <- fixed(log(10.4)); label("Apparent volume of distribution V/F (L)") # Retout 2020 Table 4: V/F = 10.4 L
-    e_wt_cl <- fixed(0.911); label("Power exponent of (WT/70) on CL/F (unitless)") # Retout 2020 Table 4: Effect of BW on CL/F = 0.911
-    e_alb_cl <- fixed(0.0157); label("Fractional decrease in CL/F per g/L of albumin above 45 g/L (1/(g/L))") # Retout 2020 Table 4: Effect of ALB on CL/F = 1.57e-2; sign from Retout 2020 Section 3.1 '(1 - 0.0157 x (ALB - 45))'
-    e_wt_vc <- fixed(1.00); label("Power exponent of (WT/70) on V/F (unitless)") # Retout 2020 Table 4: Effect of BW on V/F = 1.00
-    e_race_black_vc <- fixed(-0.215); label("Fractional change in V/F for Black race (unitless)") # Retout 2020 Table 4: Effect of Black on V/F = -0.215
-    e_age_fdepot <- fixed(0.00651); label("Fractional decrease in bioavailability F per year of age above 30 years (1/year)") # Retout 2020 Table 4: Effect of AGE>30 years on F = 6.51e-3; sign from Retout 2020 Section 3.1 'F = 1 - 0.00651 x (AGE - 30)'
+    cov_wt_cl <- fixed(0.911); label("Power exponent of (WT/70) on CL/F (unitless)") # Retout 2020 Table 4: Effect of BW on CL/F = 0.911
+    cov_alb_cl <- fixed(0.0157); label("Fractional decrease in CL/F per g/L of albumin above 45 g/L (1/(g/L))") # Retout 2020 Table 4: Effect of ALB on CL/F = 1.57e-2; sign from Retout 2020 Section 3.1 '(1 - 0.0157 x (ALB - 45))'
+    cov_wt_vc <- fixed(1.00); label("Power exponent of (WT/70) on V/F (unitless)") # Retout 2020 Table 4: Effect of BW on V/F = 1.00
+    cov_race_black_vc <- fixed(-0.215); label("Fractional change in V/F for Black race (unitless)") # Retout 2020 Table 4: Effect of Black on V/F = -0.215
+    cov_age_fdepot <- fixed(0.00651); label("Fractional decrease in bioavailability F per year of age above 30 years (1/year)") # Retout 2020 Table 4: Effect of AGE>30 years on F = 6.51e-3; sign from Retout 2020 Section 3.1 'F = 1 - 0.00651 x (AGE - 30)'
 
     # ---- Exposure-response model (Jonsson 2021 Table 2) ----
     lrbase <- log(0.0238); label("Baseline expected daily bleed count lambda0 without emicizumab or FVIII prophylaxis (events/day)") # Jonsson 2021 Table 2: lambda0 = 0.0238 event/day (95% CI 0.0206-0.0270)
     lic50 <- log(3.58); label("Emicizumab concentration reducing the daily bleed rate by half, IC50 (ug/mL)") # Jonsson 2021 Table 2: IC50 = 3.58 ug/mL (95% CI 3.03-4.14)
     imax <- fixed(1); label("Maximum fractional inhibition of the daily bleed rate, Imax (unitless)") # Jonsson 2021 Results 3.3: 'Imax relationship ... with Imax fixed to 1'
-    e_conmed_fviii_rbase <- 0.811; label("Effect of ongoing FVIII prophylaxis, added to the emicizumab effect term in the inhibition of the daily bleed rate (unitless)") # Jonsson 2021 Table 2: theta_PLX = 0.811 (95% CI 0.757-0.865)
+    cov_conmed_fviii_rbase <- 0.811; label("Effect of ongoing FVIII prophylaxis, added to the emicizumab effect term in the inhibition of the daily bleed rate (unitless)") # Jonsson 2021 Table 2: theta_PLX = 0.811 (95% CI 0.757-0.865)
     dispersion_gp <- 0.0244; label("Dispersion factor delta of the generalized Poisson distribution (unitless)") # Jonsson 2021 Table 2: delta = 0.0244 (95% CI 0.0164-0.0324)
 
     # ---- Upstream PK between-person variability (Retout 2020 Table 4), fixed ----
@@ -144,9 +144,9 @@ Jonsson_2021_emicizumab <- function() {
   model({
     # ---- Upstream PK (Retout 2020 Section 3.1 equations) ----
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (1 - e_alb_cl * (ALB - 45))
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc * (1 + e_race_black_vc * RACE_BLACK)
-    fdepot <- 1 - e_age_fdepot * (AGE > 30) * (AGE - 30)
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (1 - cov_alb_cl * (ALB - 45))
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc * (1 + cov_race_black_vc * RACE_BLACK)
+    fdepot <- 1 - cov_age_fdepot * (AGE > 30) * (AGE - 30)
     kel <- cl / vc
 
     d / dt(depot) <- -ka * depot
@@ -165,7 +165,7 @@ Jonsson_2021_emicizumab <- function() {
     # PLX * theta): theta_PLX = 0.811 gives 1 - 1 / 1.811 = 44.8% reduction,
     # the '44.7% reduction in bleeding hazard' of Results 3.3.
     eff_emi <- Cc / ic50
-    inh_term <- eff_emi + CONMED_FVIII * e_conmed_fviii_rbase
+    inh_term <- eff_emi + CONMED_FVIII * cov_conmed_fviii_rbase
     lambda <- rbase * (1 - imax * inh_term / (1 + inh_term))
 
     # Mean and variance of the generalized Poisson count (Consul form of

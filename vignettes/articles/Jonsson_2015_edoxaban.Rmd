@@ -113,8 +113,8 @@ review. All values are from **Table 1, "Estimate (%RSE)" column** unless noted.
 | `lcl_m4` (CLM4, apparent) | 113 L/h | Table 1, "Apparent clearance M4 (CLM4), L/h" |
 | `lvc_m4` (VM4, apparent) | 78.1 L | Table 1, "Apparent volume of distribution M4 (VM4), L" |
 | `lcl_renal` (CLR at CLcr = 100) | 0.109 x 100 = 10.9 L/h | Table 1, "CLcr on CL (slopeCLcr)" = 0.109 L/h per mL/min; footnote d |
-| `e_wt_cl_q` (fixed) | 0.75 | Results, "exponents fixed to 1 and 3/4 for volume and clearance terms" |
-| `e_wt_vc_vp` (fixed) | 1 | Results, same sentence |
+| `cov_wt_cl_q` (fixed) | 0.75 | Results, "exponents fixed to 1 and 3/4 for volume and clearance terms" |
+| `cov_wt_vc_vp` (fixed) | 1 | Results, same sentence |
 | `etalcl_nonrenal` | 0.177^2 | Table 1, "CLNR, %CV" = 17.7 |
 | `etalcl_renal` | 0.271^2 | Table 1, "Renal clearance (CLR), %CV" = 27.1 |
 | `etalvc` | 0.165^2 | Table 1, "Vc, %CV" = 16.5 |

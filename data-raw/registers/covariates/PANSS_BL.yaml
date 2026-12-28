@@ -17,7 +17,7 @@ source_aliases:
 example_models:
 - Lindauer_2025_risperidone_panss.R
 - Periclou_2020_cariprazine_panss.R
-notes: 'Reference: enters as a centred linear term `1 + e_panss_bl_<param> * (PANSS_BL
+notes: 'Reference: enters as a centred linear term `1 + cov_panss_bl_<param> * (PANSS_BL
   - <ref>)`. Reference value observed: 95 points (Lindauer 2025 PRISMA-3 cohort median).
   Member of the `_BL` per-subject-baseline instrument-readout family (`IPSS_BL`, `DSST_BL`,
   `QTC_BL`, `CRT_BL`): an observed pre-treatment readout of the same instrument the

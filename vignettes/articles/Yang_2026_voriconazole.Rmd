@@ -72,12 +72,12 @@ NONMEM control stream printed in Supplemental File 2.
 | `lfdepot` | log(0.84), fixed | Table 2 'F-FIX'; `$THETA (0.84 FIX)` |
 | `lcl` | log(3.33) L/h | Table 2 final model CL |
 | `lvc` | log(92) L | Table 2 final model V |
-| `e_age_cl` | -0.54, on AGE/70 | Table 2 'AGE on CL'; `$PK` COV1 = (AGE/70)**THETA(7) |
-| `e_wt_cl` | 0.92, on WT/55 | Table 2 'Weight on CL'; `$PK` COV2 = (WT/55)**THETA(8) |
-| `e_crp_cl` | -0.04, on CRP/40 | Table 2 'CRP on CL'; `$PK` COV4 = (CRP/40)**THETA(9) |
-| `e_alb_cl` | 0.99, on ALB/30 | Table 2 'ALB on CL'; `$PK` COV7 = (ALB/30)**THETA(10) |
-| `e_tbili_cl` | -0.21, on TBILI/6.5 | Table 2 'Total bilirubin on CL'; `$PK` COV9 = (TOTBLI/6.5)**THETA(11) |
-| `e_creat_cl` | -0.23, on CREAT/68 | Table 2 'Creatinine on CL'; `$PK` COV11 = (CREATININE/68)**THETA(12) |
+| `cov_age_cl` | -0.54, on AGE/70 | Table 2 'AGE on CL'; `$PK` COV1 = (AGE/70)**THETA(7) |
+| `cov_wt_cl` | 0.92, on WT/55 | Table 2 'Weight on CL'; `$PK` COV2 = (WT/55)**THETA(8) |
+| `cov_crp_cl` | -0.04, on CRP/40 | Table 2 'CRP on CL'; `$PK` COV4 = (CRP/40)**THETA(9) |
+| `cov_alb_cl` | 0.99, on ALB/30 | Table 2 'ALB on CL'; `$PK` COV7 = (ALB/30)**THETA(10) |
+| `cov_tbili_cl` | -0.21, on TBILI/6.5 | Table 2 'Total bilirubin on CL'; `$PK` COV9 = (TOTBLI/6.5)**THETA(11) |
+| `cov_creat_cl` | -0.23, on CREAT/68 | Table 2 'Creatinine on CL'; `$PK` COV11 = (CREATININE/68)**THETA(12) |
 | `etalcl` | 0.106276 (= 0.326^2) | Table 2 'IIV-CL (%)' = 32.6; scale checked below against Supplementary Table S5 |
 | `propSd` | 0.34 | Table 2 'Proportional error' |
 | `addSd` | 0.34 mg/L | Table 2 'Additive error' |

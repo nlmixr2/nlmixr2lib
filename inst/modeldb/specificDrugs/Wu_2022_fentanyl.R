@@ -212,16 +212,16 @@ Wu_2022_fentanyl <- function() {
     # (7.01/1.01)^0.505 = 2.66, (14.01/1.01)^0.505 = 3.77,
     # (21.01/1.01)^0.505 = 4.63 for PNA 7, 14 and 21 vs 1 day), and the ESM
     # $THETA initial for BW on CL is also 1.47. See the vignette.
-    e_wt_birth_cl <- 1.47
+    cov_wt_birth_cl <- 1.47
     label("Power exponent of birth weight (WT_BIRTH / 1.055 kg) on clearance (unitless)") # Table 2 'theta BW' = 1.47 (6%)
-    e_pna_cl <- 0.505
+    cov_pna_cl <- 0.505
     label("Power exponent of (postnatal age in days + 0.01) on clearance (unitless)") # Table 2 'theta PNA' = 0.505 (10%)
 
     # Bodyweight-dependent exponent on V1 (Eq. 3, Table 2):
     #   V1 = TVV1 * (CW/1165)^BDE,  BDE = L1 * (CW/1165)^M
     # At the reference weight BDE = L1, so L1 is the weight exponent on V1 at
     # 1.165 kg and M governs how that exponent changes with weight.
-    e_wt_vc <- 1.56
+    cov_wt_vc <- 1.56
     label("BDE intercept L1: exponent of (WT / 1.165 kg) on V1 at the reference weight (unitless)") # Table 2 'L1' = 1.56 (10%)
     bde_m_vc <- -0.417
     label("BDE slope M: power of (WT / 1.165 kg) on the V1 weight exponent (unitless)") # Table 2 'M' = -0.417 (32%)
@@ -254,10 +254,10 @@ Wu_2022_fentanyl <- function() {
     pna_days <- PNA * 30.4375
 
     # Eq. 2 / Table 2: CL = TVCL * (BW/1055)^thetaBW * (PNA+0.01)^thetaPNA
-    cl <- exp(lcl + etalcl) * (WT_BIRTH / 1.055)^e_wt_birth_cl * (pna_days + 0.01)^e_pna_cl
+    cl <- exp(lcl + etalcl) * (WT_BIRTH / 1.055)^cov_wt_birth_cl * (pna_days + 0.01)^cov_pna_cl
 
     # Eq. 3 / Table 2: V1 = TVV1 * (CW/1165)^BDE, BDE = L1 * (CW/1165)^M
-    bde_vc <- e_wt_vc * (WT / 1.165)^bde_m_vc
+    bde_vc <- cov_wt_vc * (WT / 1.165)^bde_m_vc
     vc <- exp(lvc + etalvc) * (WT / 1.165)^bde_vc
 
     q <- exp(lq)

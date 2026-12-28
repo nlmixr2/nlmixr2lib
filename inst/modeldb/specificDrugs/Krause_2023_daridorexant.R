@@ -282,29 +282,29 @@ Krause_2023_daridorexant <- function() {
 
     # --- Bioavailability and absorption ---------------------------------------
     lfdepot <- fixed(log(0.41)); label("Relative bioavailability F at the 50 mg reference dose (fraction)") # Table 2 'F' = 0.41 (no RSE in final column)
-    e_dose_fdepot <- fixed(-0.47); label("Power exponent of dose on F, referenced to 50 mg (unitless)") # Table 2 'Dose' = -0.47 (no RSE in final column)
+    cov_dose_fdepot <- fixed(-0.47); label("Power exponent of dose on F, referenced to 50 mg (unitless)") # Table 2 'Dose' = -0.47 (no RSE in final column)
     ltlag <- fixed(log(0.41)); label("Absorption lag time, light meal / uncontrolled (h)") # Table 2 't lag (h)' = 0.41 (no RSE in final column)
-    e_fasted_tlag <- fixed(-0.51); label("Fasted effect on log tlag (unitless)") # Table 2 'Food: fasted on t lag' = -0.51
-    e_fed_highfat_tlag <- fixed(0.62); label("High-fat, high-calorie meal effect on log tlag (unitless)") # Table 2 'Food: fed on t lag' = 0.62
+    cov_fasted_tlag <- fixed(-0.51); label("Fasted effect on log tlag (unitless)") # Table 2 'Food: fasted on t lag' = -0.51
+    cov_fed_highfat_tlag <- fixed(0.62); label("High-fat, high-calorie meal effect on log tlag (unitless)") # Table 2 'Food: fed on t lag' = 0.62
     lka <- fixed(log(1.05)); label("Absorption rate constant ka, light meal / uncontrolled, bedtime (1/h)") # Table 2 'k a (1/h)' = 1.05 (no RSE in final column)
-    e_fasted_ka <- fixed(0.09); label("Fasted effect on log ka (unitless)") # Table 2 'Food: fasted on k a' = 0.09
-    e_fed_highfat_ka <- fixed(-1.19); label("High-fat, high-calorie meal effect on log ka (unitless)") # Table 2 'Food: fed on k a' = -1.19
-    e_morning_ka <- fixed(1.05); label("Morning administration effect on log ka (unitless)") # Table 2 'Morning administration on k a' = 1.05
+    cov_fasted_ka <- fixed(0.09); label("Fasted effect on log ka (unitless)") # Table 2 'Food: fasted on k a' = 0.09
+    cov_fed_highfat_ka <- fixed(-1.19); label("High-fat, high-calorie meal effect on log ka (unitless)") # Table 2 'Food: fed on k a' = -1.19
+    cov_morning_ka <- fixed(1.05); label("Morning administration effect on log ka (unitless)") # Table 2 'Morning administration on k a' = 1.05
 
     # --- Distribution -----------------------------------------------------------
     lvc <- fixed(log(14.6)); label("Central volume Vc (L)") # Table 2 'V c (L)' = 14.60 (no RSE in final column)
-    e_ffm_vc <- 0.49; label("Power exponent of lean body weight on Vc, referenced to 55 kg (unitless)") # Table 2 'Lean body weight on V c' = 0.49 (RSE 13.86%)
+    cov_ffm_vc <- 0.49; label("Power exponent of lean body weight on Vc, referenced to 55 kg (unitless)") # Table 2 'Lean body weight on V c' = 0.49 (RSE 13.86%)
     lvp <- fixed(log(13.7)); label("Peripheral volume Vp (L)") # Table 2 'V p (L)' = 13.70 (no RSE in final column)
-    e_fm_vp <- 0.47; label("Power exponent of fat mass on Vp, referenced to 20 kg (unitless)") # Table 2 'Fat mass on V p' = 0.47 (RSE 13.83%)
+    cov_fm_vp <- 0.47; label("Power exponent of fat mass on Vp, referenced to 20 kg (unitless)") # Table 2 'Fat mass on V p' = 0.47 (RSE 13.83%)
     lq <- fixed(log(3.58)); label("Intercompartmental clearance Q (L/h)") # Table 2 'Q(L/h)' = 3.58 (no RSE in final column)
-    e_fm_q <- 1.47; label("Power exponent of fat mass on Q, referenced to 20 kg (unitless)") # Table 2 'Fat mass on Q' = 1.47 (RSE 6.48%)
+    cov_fm_q <- 1.47; label("Power exponent of fat mass on Q, referenced to 20 kg (unitless)") # Table 2 'Fat mass on Q' = 1.47 (RSE 6.48%)
 
     # --- Michaelis-Menten elimination ----------------------------------------
     lvmax <- fixed(log(6.94)); label("Maximum elimination rate Vm (mg/h)") # Table 2 'V m (mg/h)' = 6.94 (no RSE in final column)
     lkm <- fixed(log(2.36)); label("Michaelis-Menten constant Km (ug/mL)") # Table 2 'K m (ug/ml)' = 2.36 (no RSE in final column)
-    e_age_km <- 0.30; label("Power exponent of age on Km, referenced to 30 years (unitless)") # Table 2 'Age on K m' = 0.30 (RSE 6.87%)
-    e_alp_km <- 0.34; label("Power exponent of ALP on Km, referenced to 60 U/L (unitless)") # Table 2 'ALP on K m' = 0.34 (RSE 10.54%)
-    e_ffm_km <- -0.20; label("Power exponent of lean body weight on Km, referenced to 55 kg (unitless)") # Table 2 'Lean body weight on K m' = -0.20 (RSE 25.95%)
+    cov_age_km <- 0.30; label("Power exponent of age on Km, referenced to 30 years (unitless)") # Table 2 'Age on K m' = 0.30 (RSE 6.87%)
+    cov_alp_km <- 0.34; label("Power exponent of ALP on Km, referenced to 60 U/L (unitless)") # Table 2 'ALP on K m' = 0.34 (RSE 10.54%)
+    cov_ffm_km <- -0.20; label("Power exponent of lean body weight on Km, referenced to 55 kg (unitless)") # Table 2 'Lean body weight on K m' = -0.20 (RSE 25.95%)
 
     # --- Inter-individual variability -------------------------------------------
     # Table 2 reports Monolix omegas as SD(.) of the log-normal random effect, so
@@ -355,14 +355,14 @@ Krause_2023_daridorexant <- function() {
     fasted <- 1 - FED
     morning <- 1 - DOSETIME_EVENING
 
-    fdepot <- exp(lfdepot + etalfdepot + iov_fdepot) * (DOSE / 50)^e_dose_fdepot
-    tlag <- exp(ltlag + etaltlag + iov_tlag + e_fasted_tlag * fasted + e_fed_highfat_tlag * FED_HIGHFAT)
-    ka <- exp(lka + etalka + iov_ka + e_fasted_ka * fasted + e_fed_highfat_ka * FED_HIGHFAT + e_morning_ka * morning)
-    vc <- exp(lvc + etalvc) * (FFM / 55)^e_ffm_vc
-    vp <- exp(lvp + etalvp) * (FM / 20)^e_fm_vp
-    q <- exp(lq + etalq) * (FM / 20)^e_fm_q
+    fdepot <- exp(lfdepot + etalfdepot + iov_fdepot) * (DOSE / 50)^cov_dose_fdepot
+    tlag <- exp(ltlag + etaltlag + iov_tlag + cov_fasted_tlag * fasted + cov_fed_highfat_tlag * FED_HIGHFAT)
+    ka <- exp(lka + etalka + iov_ka + cov_fasted_ka * fasted + cov_fed_highfat_ka * FED_HIGHFAT + cov_morning_ka * morning)
+    vc <- exp(lvc + etalvc) * (FFM / 55)^cov_ffm_vc
+    vp <- exp(lvp + etalvp) * (FM / 20)^cov_fm_vp
+    q <- exp(lq + etalq) * (FM / 20)^cov_fm_q
     vmax <- exp(lvmax + etalvmax)
-    km <- exp(lkm + etalkm) * (AGE / 30)^e_age_km * (ALP / 60)^e_alp_km * (FFM / 55)^e_ffm_km
+    km <- exp(lkm + etalkm) * (AGE / 30)^cov_age_km * (ALP / 60)^cov_alp_km * (FFM / 55)^cov_ffm_km
 
     # 3. ODE system --------------------------------------------------------------
     # Michaelis-Menten elimination on the central concentration in mg/L (= ug/mL,

@@ -64,7 +64,7 @@ Onyamboko_2020_artemether <- function() {
       reference_category = NULL,
       notes = paste(
         "Linear effect on artemether relative bioavailability,",
-        "F = 1 + e_ega_fdepot * EGA with e_ega_fdepot = -0.012 per week",
+        "F = 1 + cov_ega_fdepot * EGA with cov_ega_fdepot = -0.012 per week",
         "(Results: 'a 1.2% decrease in the relative bioavailability for each",
         "additional week in estimated gestational age ... a maximum difference",
         "of 48% between nonpregnant and pregnant women (i.e., by week 40)').",
@@ -145,12 +145,12 @@ Onyamboko_2020_artemether <- function() {
     # prints 'EGA on F (%)' = -0.175 (RSE 9.07%), which reproduces neither the
     # stated per-week effect nor the 48% at week 40 under any reading; the
     # text value is used (see the vignette).
-    e_ega_fdepot <- -0.012
+    cov_ega_fdepot <- -0.012
     label("Linear EGA effect on artemether relative bioavailability (1/week)") # Results, artemether paragraph: '1.2% decrease ... for each additional week in estimated gestational age'
 
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric WT exponent on all clearances (unitless)") # supplement PK methods: power of 0.75 on clearances
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric WT exponent on all volumes (unitless)") # supplement PK methods: power of 1 on volumes
 
     # Table 9 footnote: CV% = 100 * sqrt(exp(omega^2) - 1), so
@@ -228,8 +228,8 @@ Onyamboko_2020_artemether <- function() {
       oc9 * etaiov_mtt_9 + oc10 * etaiov_mtt_10
 
     # Allometric weight factors, reference 57 kg.
-    wt_cl <- (WT / 57)^e_wt_cl
-    wt_v <- (WT / 57)^e_wt_vc
+    wt_cl <- (WT / 57)^cov_wt_cl
+    wt_v <- (WT / 57)^cov_wt_vc
 
     cl <- exp(lcl + etalcl) * wt_cl
     vc <- exp(lvc + etalvc) * wt_v
@@ -258,7 +258,7 @@ Onyamboko_2020_artemether <- function() {
       kel_dihydroart * central_dihydroart
 
     # Linear gestational-age effect on the typical relative bioavailability.
-    fdepot_ega <- 1 + e_ega_fdepot * EGA
+    fdepot_ega <- 1 + cov_ega_fdepot * EGA
     f(depot) <- exp(lfdepot + iov_fdepot) * fdepot_ega
 
     # mg / L * 1000 = ng/mL

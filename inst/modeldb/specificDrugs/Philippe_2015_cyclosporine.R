@@ -80,10 +80,10 @@ Philippe_2015_cyclosporine <- function() {
     # 0.75; V1 and V2 share exponent 1. Recorded as four parameters
     # (one per canonical disposition parameter) so the lint accepts each
     # covariate-effect name.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on (WT/34) for Cl (unitless)")          # Methods Eq. 4: exponent fixed to 0.75 for clearance parameters
-    e_wt_q  <- fixed(0.75); label("Allometric exponent on (WT/34) for Q (unitless)")           # Methods Eq. 4: exponent fixed to 0.75 for clearance parameters (same value as e_wt_cl)
-    e_wt_vc <- fixed(1);    label("Allometric exponent on (WT/34) for V1 (Vc) (unitless)")     # Methods Eq. 4: exponent fixed to 1 for volume parameters
-    e_wt_vp <- fixed(1);    label("Allometric exponent on (WT/34) for V2 (Vp) (unitless)")     # Methods Eq. 4: exponent fixed to 1 for volume parameters (same value as e_wt_vc)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on (WT/34) for Cl (unitless)")          # Methods Eq. 4: exponent fixed to 0.75 for clearance parameters
+    cov_wt_q  <- fixed(0.75); label("Allometric exponent on (WT/34) for Q (unitless)")           # Methods Eq. 4: exponent fixed to 0.75 for clearance parameters (same value as cov_wt_cl)
+    cov_wt_vc <- fixed(1);    label("Allometric exponent on (WT/34) for V1 (Vc) (unitless)")     # Methods Eq. 4: exponent fixed to 1 for volume parameters
+    cov_wt_vp <- fixed(1);    label("Allometric exponent on (WT/34) for V2 (Vp) (unitless)")     # Methods Eq. 4: exponent fixed to 1 for volume parameters (same value as cov_wt_vc)
 
     # Inter-individual variability (Monolix exponential model, Eq. 1).
     # The reported IIV% CV is converted to log-normal variance via
@@ -114,10 +114,10 @@ Philippe_2015_cyclosporine <- function() {
   model({
     # Individual PK parameters (allometric scaling per Methods Eq. 4 with
     # fixed exponents 0.75 / 1 as recorded in ini()).
-    cl <- exp(lcl + etalcl) * (WT / 34)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 34)^e_wt_vc
-    q  <- exp(lq  + etalq)  * (WT / 34)^e_wt_q
-    vp <- exp(lvp + etalvp) * (WT / 34)^e_wt_vp
+    cl <- exp(lcl + etalcl) * (WT / 34)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 34)^cov_wt_vc
+    q  <- exp(lq  + etalq)  * (WT / 34)^cov_wt_q
+    vp <- exp(lvp + etalvp) * (WT / 34)^cov_wt_vp
     ka         <- exp(lka)
     tlag_depot <- exp(ltlag)
     fdepot     <- exp(lfdepot)

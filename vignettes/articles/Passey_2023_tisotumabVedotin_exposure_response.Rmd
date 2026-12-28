@@ -185,7 +185,7 @@ uis <- lapply(setNames(catalogue$model, catalogue$model),
               function(m) rxode2::rxode2(readModelDb(m)))
 get_theta <- function(ui) {
   th <- ui$theta
-  slope <- th[grep("^e_.*_logit$", names(th))]
+  slope <- th[grep("^cov_.*_logit$", names(th))]
   c(intercept = unname(th[["logit_ref"]]), slope = unname(slope))
 }
 theta <- t(vapply(uis, get_theta, numeric(2)))
@@ -464,7 +464,7 @@ tibble::tribble(
 first_line <- vapply(uis, function(ui) gsub("\\s+", " ", deparse1(ui$lstExpr[[1]])), "")
 expected <- paste0(sub("^prob_", "logit_", vapply(uis, function(ui) ui$predDf$var, "")),
                    " <- logit_ref + ",
-                   vapply(uis, function(ui) grep("^e_.*_logit$", names(ui$theta), value = TRUE), ""),
+                   vapply(uis, function(ui) grep("^cov_.*_logit$", names(ui$theta), value = TRUE), ""),
                    " * ", catalogue$covariate)
 stopifnot(identical(unname(first_line), unname(expected)))
 prob_of <- function(model, x) {

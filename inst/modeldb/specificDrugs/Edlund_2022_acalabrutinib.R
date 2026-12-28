@@ -205,10 +205,10 @@ Edlund_2022_acalabrutinib <- function() {
     # Supplement Discussion (healthy CL/F 196 L/h = 134 x 1.467; healthy Vp/F
     # 49 L = 110 x 0.444) and from the reported exposure changes (ECOG >= 2
     # +21% AUC = 1 / 0.829; PPI -36% AUC = 0.642).
-    e_dis_healthy_cl <- 0.467; label("Relative change in CL/F for healthy subjects (fraction)") # Table 1 'Healthy subject - CL/F' = 0.467 (RSE 19.3%)
-    e_dis_healthy_vp <- -0.556; label("Relative change in Vp/F for healthy subjects (fraction)") # Table 1 'Healthy subject - Vp/F' = -0.556 (RSE 5.59%)
-    e_ecog_ge2_cl <- -0.171; label("Relative change in CL/F for ECOG performance status of 2 or more (fraction)") # Table 1 'ECOG 2 - CL/F' = -0.171 (RSE 36.2%)
-    e_conmed_ppi_fdepot <- -0.358; label("Relative change in F1 with concomitant proton-pump inhibitor (fraction)") # Table 1 'PPI - F1' = -0.358 (RSE 7.01%)
+    cov_dis_healthy_cl <- 0.467; label("Relative change in CL/F for healthy subjects (fraction)") # Table 1 'Healthy subject - CL/F' = 0.467 (RSE 19.3%)
+    cov_dis_healthy_vp <- -0.556; label("Relative change in Vp/F for healthy subjects (fraction)") # Table 1 'Healthy subject - Vp/F' = -0.556 (RSE 5.59%)
+    cov_ecog_ge2_cl <- -0.171; label("Relative change in CL/F for ECOG performance status of 2 or more (fraction)") # Table 1 'ECOG 2 - CL/F' = -0.171 (RSE 36.2%)
+    cov_conmed_ppi_fdepot <- -0.358; label("Relative change in F1 with concomitant proton-pump inhibitor (fraction)") # Table 1 'PPI - F1' = -0.358 (RSE 7.01%)
 
     # Between-subject variability. Table 1 prints CV%; converted to the
     # log-normal variance omega^2 = log(1 + CV^2).
@@ -259,14 +259,14 @@ Edlund_2022_acalabrutinib <- function() {
     iov_fdepot <- oc1 * etaiov_fdepot_1 + oc2 * etaiov_fdepot_2 + oc3 * etaiov_fdepot_3 + oc4 * etaiov_fdepot_4
 
     # Individual parameters (categorical covariates per Supplement Eq. 2).
-    cl <- exp(lcl + etalcl) * (1 + e_dis_healthy_cl)^DIS_HEALTHY * (1 + e_ecog_ge2_cl)^ECOG_GE2
+    cl <- exp(lcl + etalcl) * (1 + cov_dis_healthy_cl)^DIS_HEALTHY * (1 + cov_ecog_ge2_cl)^ECOG_GE2
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
-    vp <- exp(lvp + etalvp) * (1 + e_dis_healthy_vp)^DIS_HEALTHY
+    vp <- exp(lvp + etalvp) * (1 + cov_dis_healthy_vp)^DIS_HEALTHY
     ka <- exp(lka)
     mtt <- exp(lmtt + iov_mtt)
     ktr <- (ntr + 1) / mtt
-    fdepot <- exp(lfdepot + iov_fdepot) * (1 + e_conmed_ppi_fdepot)^CONMED_PPI
+    fdepot <- exp(lfdepot + iov_fdepot) * (1 + cov_conmed_ppi_fdepot)^CONMED_PPI
 
     cl_acp <- exp(lcl_acp + etalcl_acp)
     vc_acp <- exp(lvc_acp + etalvc_acp)

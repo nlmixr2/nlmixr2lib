@@ -44,7 +44,7 @@ Passey_2023_tisotumabVedotin_sae_mmae_auc <- function() {
 
   ini({
     logit_ref <- -0.845; label("Logit of the probability of any SAE at AUC_TISOTUMAB_MMAE = 0 ng*day/mL (unitless)") # digitised from Figure S1Ga (fitted curve, slope fixed at the printed value; not printed)
-    e_auc_tisotumab_mmae_logit <- 0.011; label("Log-odds of any SAE per ng*day/mL increase in Cycle-1 MMAE AUC (1/(ng*day/mL))") # Passey 2023 Table 1, 'any SAE' base model: coefficient 0.011 (SE 0.004, p = 0.002); full covariate model 0.010 (SE 0.004, p = 0.025) not packaged
+    cov_auc_tisotumab_mmae_logit <- 0.011; label("Log-odds of any SAE per ng*day/mL increase in Cycle-1 MMAE AUC (1/(ng*day/mL))") # Passey 2023 Table 1, 'any SAE' base model: coefficient 0.011 (SE 0.004, p = 0.002); full covariate model 0.010 (SE 0.004, p = 0.025) not packaged
 
     # The source is a Bernoulli-likelihood logistic regression with no
     # random effect and no residual error; the placeholder below exists only
@@ -55,7 +55,7 @@ Passey_2023_tisotumabVedotin_sae_mmae_auc <- function() {
   model({
     # Linear predictor, linear and uncentred in the exposure metric
     # (Passey 2023 supplementary code: glm(y ~ x, family = binomial)).
-    logit_sae <- logit_ref + e_auc_tisotumab_mmae_logit * AUC_TISOTUMAB_MMAE
+    logit_sae <- logit_ref + cov_auc_tisotumab_mmae_logit * AUC_TISOTUMAB_MMAE
     prob_sae <- expit(logit_sae)
     prob_sae ~ add(addSd_prob_sae)
   })

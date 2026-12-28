@@ -179,9 +179,9 @@ Couffignal_2014_imipenem <- function() {
     # exponent on the (COV_i / COV_median) ratio. All three coefficients
     # are estimated by the SAEM algorithm and retained after backward
     # likelihood-ratio selection at p < 0.05 (paper Table 2 final model).
-    e_crcl_cl <- 0.2;  label("Power exponent on (CRCL/86.4) for CL (unitless)")  # Couffignal 2014 Table 2 final model: beta_CrCL4h = 0.2 (RSE 19%; p = 6.4e-5; bootstrap median 0.25, 95% CI 0.1-0.4)
-    e_wt_vc   <- 1.3;  label("Power exponent on (WT/77) for V1 (unitless)")  # Couffignal 2014 Table 2 final model: beta_Weight = 1.3 (RSE 17%; p = 1.3e-4; bootstrap median 1.2, 95% CI 0.6-2.2)
-    e_alb_vc  <- -1.1; label("Power exponent on (ALB/18) for V1 (unitless)")  # Couffignal 2014 Table 2 final model: beta_Serum_albumin = -1.1 (RSE 18%; p = 1.8e-4; bootstrap median -1.0, 95% CI -1.8 to -0.5)
+    cov_crcl_cl <- 0.2;  label("Power exponent on (CRCL/86.4) for CL (unitless)")  # Couffignal 2014 Table 2 final model: beta_CrCL4h = 0.2 (RSE 19%; p = 6.4e-5; bootstrap median 0.25, 95% CI 0.1-0.4)
+    cov_wt_vc   <- 1.3;  label("Power exponent on (WT/77) for V1 (unitless)")  # Couffignal 2014 Table 2 final model: beta_Weight = 1.3 (RSE 17%; p = 1.3e-4; bootstrap median 1.2, 95% CI 0.6-2.2)
+    cov_alb_vc  <- -1.1; label("Power exponent on (ALB/18) for V1 (unitless)")  # Couffignal 2014 Table 2 final model: beta_Serum_albumin = -1.1 (RSE 18%; p = 1.8e-4; bootstrap median -1.0, 95% CI -1.8 to -0.5)
 
     # ===== Inter-individual variability (Couffignal 2014 Table 2 final model) =====
     # Monolix 4.1.2 exponential random-effects parameterisation: for
@@ -214,8 +214,8 @@ Couffignal_2014_imipenem <- function() {
     # Table 2): "CL = 13.2 * (CrCL/86.4)^0.2 and V1 = 20.4 * (Weight/77)^1.3
     # * (Albumin/18)^(-1.1)". Q and V2 have no covariate effects and no
     # IIV.
-    cl <- exp(lcl + etalcl) * (CRCL / 86.4)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (WT / 77)^e_wt_vc * (ALB / 18)^e_alb_vc
+    cl <- exp(lcl + etalcl) * (CRCL / 86.4)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (WT / 77)^cov_wt_vc * (ALB / 18)^cov_alb_vc
     q  <- exp(lq)
     vp <- exp(lvp)
 

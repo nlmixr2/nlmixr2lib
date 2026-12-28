@@ -49,10 +49,10 @@ Per-parameter origins are recorded as in-file comments next to each `ini()` entr
 | `lq` = log(0.304) (L/h, 85 kg) | 0.304 | Table 4, row "Intercompartmental clearance (Q)" |
 | `lvp` = log(4.10) (L, 85 kg) | 4.10 | Table 4, row "Peripheral volume (Vp)" |
 | `lfdepot` = log(0.847) (abdomen, 1.34 mg/mL) | 0.847 | Table 4, row "Absolute bioavailability (F)" |
-| `e_wt_cl_q` (BW exponent on CL and Q) | 1.01 | Table 4, row "Body weight effect on CL and Q" |
-| `e_wt_vc_vp` (BW exponent on Vc and Vp) | 0.923 | Table 4, row "Body weight effect on Vc and Vp" |
-| `e_diab_cl` (T2D multiplier on CL) | 1.12 | Table 4, row "T2D effect on CL" |
-| `e_diab_ka` (T2D multiplier on ka) | 0.544 | Table 4, row "T2D effect on ka" |
+| `cov_wt_cl_q` (BW exponent on CL and Q) | 1.01 | Table 4, row "Body weight effect on CL and Q" |
+| `cov_wt_vc_vp` (BW exponent on Vc and Vp) | 0.923 | Table 4, row "Body weight effect on Vc and Vp" |
+| `cov_diab_cl` (T2D multiplier on CL) | 1.12 | Table 4, row "T2D effect on CL" |
+| `cov_diab_ka` (T2D multiplier on ka) | 0.544 | Table 4, row "T2D effect on ka" |
 | IIV CL = 15.2% CV -> omega^2 = log(1 + 0.152^2) = 0.022841 | 0.022841 | Table 4, IIV (% CV) column for CL |
 | IIV Vc = 15.4% CV -> omega^2 = log(1 + 0.154^2) = 0.023439 | 0.023439 | Table 4, IIV (% CV) column for Vc |
 | Cov(eta_CL, eta_Vc) | 0.0172 | Table 4 footnote ("A covariance of 0.0172 was found between CL and Vc") |
@@ -63,12 +63,12 @@ Covariate-effect parameterization (Methods page 653, equations on page 653-654):
 
 | Effect | Functional form | Implementation in `model()` |
 |--------|-----------------|-----------------------------|
-| Body weight on CL | (WT/85)^1.01 | `(WT / 85)^e_wt_cl_q` |
-| Body weight on Q | (WT/85)^1.01 (shared exponent) | `(WT / 85)^e_wt_cl_q` |
-| Body weight on Vc | (WT/85)^0.923 | `(WT / 85)^e_wt_vc_vp` |
-| Body weight on Vp | (WT/85)^0.923 (shared exponent) | `(WT / 85)^e_wt_vc_vp` |
-| T2D on CL | 1.12^DIS_DIAB | `e_diab_cl^DIS_DIAB` |
-| T2D on ka | 0.544^DIS_DIAB | `e_diab_ka^DIS_DIAB` |
+| Body weight on CL | (WT/85)^1.01 | `(WT / 85)^cov_wt_cl_q` |
+| Body weight on Q | (WT/85)^1.01 (shared exponent) | `(WT / 85)^cov_wt_cl_q` |
+| Body weight on Vc | (WT/85)^0.923 | `(WT / 85)^cov_wt_vc_vp` |
+| Body weight on Vp | (WT/85)^0.923 (shared exponent) | `(WT / 85)^cov_wt_vc_vp` |
+| T2D on CL | 1.12^DIS_DIAB | `cov_diab_cl^DIS_DIAB` |
+| T2D on ka | 0.544^DIS_DIAB | `cov_diab_ka^DIS_DIAB` |
 | eta_CL shared between CL and Q | log-normal | `cl <- exp(lcl + etalcl) * ...; q <- exp(lq + etalcl) * ...` |
 | eta_V shared between Vc and Vp | log-normal | `vc <- exp(lvc + etalvc) * ...; vp <- exp(lvp + etalvc) * ...` |
 

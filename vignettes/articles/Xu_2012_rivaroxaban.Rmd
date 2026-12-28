@@ -434,7 +434,7 @@ deterministic AUC0-tau = Dose/CL gate above pins the structural PK exactly.
   maintainers flagged Table 3's row placement for an author query (error tier).
 * **New canonical parameter `powdec`.** `lpowdec` / `powdec` (reciprocal
   concentration, the slope of a concentration-dependent declining exponent) was
-  registered with this extraction; its covariate effect `e_crcl_powdec` carries
+  registered with this extraction; its covariate effect `cov_crcl_powdec` carries
   the `+2.33 %/(mL/min)` Table 3 term.
 * **Creatinine clearance centring.** The PT covariate effects are centred at
   96.9 mL/min (the Table 1 median creatinine clearance; Table 6 rounds the ACS

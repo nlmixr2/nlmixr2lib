@@ -188,7 +188,7 @@ Kim_2024_meropenem <- function() {
     # in the Discussion reproduce exactly:
     #   CREAT = 0.6 -> 12.4 * (0.6/0.86)^-0.392 = 14.28 L/h  (paper: 14.3)
     #   CREAT = 1.0 -> 12.4 * (1.0/0.86)^-0.392 = 11.69 L/h  (paper: 11.7)
-    e_creat_cl <- -0.392; label("Power exponent of serum creatinine on CL (unitless)")           # Table 2 theta2 = -0.392 (RSE 19.2%; bootstrap -0.378, 95% CI -0.579 to -0.115)
+    cov_creat_cl <- -0.392; label("Power exponent of serum creatinine on CL (unitless)")           # Table 2 theta2 = -0.392 (RSE 19.2%; bootstrap -0.378, 95% CI -0.579 to -0.115)
 
     # ---- Plasma protein binding ----
     # Kim 2024 Methods 4.5 "Dosage Simulation": "The fraction of unbound
@@ -223,7 +223,7 @@ Kim_2024_meropenem <- function() {
     #    random effect is the CL eta scaled by scale_etalvc (perfect
     #    correlation, matching the paper's shared-eta coding); Q and Vp
     #    carry their own etas whose variances were fixed.
-    cl <- exp(lcl + etalcl) * (CREAT / 0.86)^e_creat_cl
+    cl <- exp(lcl + etalcl) * (CREAT / 0.86)^cov_creat_cl
     vc <- exp(lvc + scale_etalvc * etalcl)
     q  <- exp(lq  + etalq)
     vp <- exp(lvp + etalvp)

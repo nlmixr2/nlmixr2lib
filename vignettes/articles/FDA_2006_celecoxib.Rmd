@@ -85,15 +85,15 @@ page numbers are given in parentheses.
 | `lcl` (CL/F) | PDF p. 56 (85), Final Model | 35.2 L/h |
 | `lvc` (V/F) | PDF p. 56 (85), Final Model | 406 L |
 | `lka` (Ka) | PDF p. 56 (85), Final Model | 0.778 1/h |
-| `e_wt_cl` | PDF p. 56 (85), CL/F Weight | 0.265 |
-| `e_wt_vc` | PDF p. 56 (85), V/F Weight | 0.499 |
-| `e_male_cl` | PDF p. 56 (85), CL/F Gender | 0.206 |
+| `cov_wt_cl` | PDF p. 56 (85), CL/F Weight | 0.265 |
+| `cov_wt_vc` | PDF p. 56 (85), V/F Weight | 0.499 |
+| `cov_male_cl` | PDF p. 56 (85), CL/F Gender | 0.206 |
 | `etalcl`, `etalvc` variances | PDF p. 56 (85), IIV table, Final Model | 0.211, 0.297 |
 | eta correlation (CL/F, V/F) | PDF p. 56 (85) | 0.89 (covariance 0.2228) |
 | `propSd_Cc_ped` / `propSd_Cc_adult` | PDF p. 56 (85), Residual Variability (%CV) | 49.5% / 37.8% |
 | Logistic link and exponential time model with linear drug term | PDF p. 52 (81) | -- |
-| Model 7 `logite0`, `logite_inf`, `lkpbo`, `e_auc_logit`, `etalogit` | PDF p. 59 (88), Model 7 | -3.17, 1.3, 0.253, 0.253, 3.14 |
-| Model 8 `logite0`, `logite_inf`, `lkpbo`, `e_dose_logit`, `etalogit` | PDF p. 59 (88), Model 8 | -3.08, 1.39, 0.253, 0.006, 3.09 |
+| Model 7 `logite0`, `logite_inf`, `lkpbo`, `cov_auc_logit`, `etalogit` | PDF p. 59 (88), Model 7 | -3.17, 1.3, 0.253, 0.253, 3.14 |
+| Model 8 `logite0`, `logite_inf`, `lkpbo`, `cov_dose_logit`, `etalogit` | PDF p. 59 (88), Model 8 | -3.08, 1.39, 0.253, 0.006, 3.09 |
 | Units of theta4: per ug*h/mL typical AUC(0-12); per mg dose | PDF p. 59 (88), footnote a | -- |
 | Predicted percent responders at AUC 2000/4000 and dose 100/200 mg | PDF p. 63 (92) | see below |
 
@@ -113,8 +113,8 @@ exactly (the ratio does not depend on sex):
 
 ```{r wt-check}
 cl_typ <- function(wt, sexf = 1) {
-  exp(ini_pk[["lcl"]]) * (wt / 41)^ini_pk[["e_wt_cl"]] *
-    (1 + ini_pk[["e_male_cl"]] * (1 - sexf))
+  exp(ini_pk[["lcl"]]) * (wt / 41)^ini_pk[["cov_wt_cl"]] *
+    (1 + ini_pk[["cov_male_cl"]] * (1 - sexf))
 }
 wt_tab <- tibble(
   `Weight (kg)` = c(10, 30, 70),
@@ -448,7 +448,7 @@ stopifnot(
   (1 + theta8 * Sex)` with theta8 = 0.206 but does not say which sex is coded
   1. The maintainers took Sex = 1 as male (male CL/F 20.6% higher; the printed
   35.2 L/h is the female value), implemented with the canonical `SEXF` as
-  `(1 + e_male_cl * (1 - SEXF))`. Two statements in the review support this:
+  `(1 + cov_male_cl * (1 - SEXF))`. Two statements in the review support this:
   the reviewer simulated a **female** to set the upper (safety) exposure
   boundary for the capsule bridging (PDF pp. 22 and 67), which is the
   conservative choice only if females have the lower clearance; and the mean
@@ -476,7 +476,7 @@ stopifnot(
   drug) is `logite0`; the asymptote theta2 is `logite_inf`; the time-effect
   rate theta3 is `lkpbo` (log scale, as in other placebo-onset logistic models
   of the library, although this trial had no placebo arm); the drug slopes are
-  `e_auc_logit` and `e_dose_logit`; the subject random effect added to the
+  `cov_auc_logit` and `cov_dose_logit`; the subject random effect added to the
   whole logit is `etalogit`.
 * **Capsule bridging parameter sets not packaged.** The review's Table 15
   (PDF p. 67) lists the historical adult capsule parameters (Parameter Set 1:

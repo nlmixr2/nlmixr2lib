@@ -56,15 +56,15 @@ The same information is available programmatically, e.g.
 | Model | Equation / parameter | Value | Source location |
 |-------|----------------------|-------|-----------------|
 | all | Structure | 1-cmt lag (RIF); 2-cmt transit (INH); 1-cmt transit (PZA) | Results, paragraph after Fig. 1 |
-| all | `e_ffm_cl`, `e_ffm_vc` | 0.75, 1 (fixed) | Methods: allometric scaling 'as suggested by Anderson and Holford' |
+| all | `cov_ffm_cl`, `cov_ffm_vc` | 0.75, 1 (fixed) | Methods: allometric scaling 'as suggested by Anderson and Holford' |
 | all | FFM reference | 45 kg | Tables 2-4 footnotes (cohort median FFM) |
 | all | `lfdepot` | log(1) (fixed) | Tables 2-4 'Bioavailability (F) 1 (fixed)' |
 | all | IOV occasions | predose sample and observed dose | Methods, Pharmacokinetics |
 | RIF | `ltlag` | log(0.691) h | Table 2 |
 | RIF | `lka` | log(1.21) 1/h | Table 2 |
 | RIF | `lcl` | log(25.1) L/h | Table 2, HIV-1-uninfected |
-| RIF | `e_hiv_pos_cl` | 19.9 / 25.1 - 1 = -0.207 | Table 2, HIV-1-infected not on LPV/r |
-| RIF | `e_lopinavir_cl` | 10.8 / 19.9 - 1 = -0.457 | Table 2, HIV-1-infected on LPV/r |
+| RIF | `cov_hiv_pos_cl` | 19.9 / 25.1 - 1 = -0.207 | Table 2, HIV-1-infected not on LPV/r |
+| RIF | `cov_lopinavir_cl` | 10.8 / 19.9 - 1 = -0.457 | Table 2, HIV-1-infected on LPV/r |
 | RIF | `lvc` | log(56.4) L | Table 2 |
 | RIF | `etalcl` | 0.343^2 | Table 2 IIV CL/F 34.3% |
 | RIF | `etaiov_fdepot_*`, `etaiov_tlag_*`, `etaiov_ka_*` | 0.291^2, 0.762^2, 0.632^2 | Table 2 IOV 29.1%, 76.2%, 63.2% |
@@ -72,7 +72,7 @@ The same information is available programmatically, e.g.
 | INH | `lmtt`, `lntr` | log(0.32) h, log(2.04) | Table 3 |
 | INH | `lka` | log(1.20) 1/h | Table 3 |
 | INH | `lcl` | log(26.0) L/h | Table 3, HIV-1-uninfected |
-| INH | `e_hiv_pos_cl` | 20.02 / 26.0 - 1 = -0.23 | Table 3, HIV-1-infected |
+| INH | `cov_hiv_pos_cl` | 20.02 / 26.0 - 1 = -0.23 | Table 3, HIV-1-infected |
 | INH | `lvc`, `lq`, `lvp` | log(31.9) L, log(12.6) L/h, log(21.4) L | Table 3 |
 | INH | `etalcl` | 0.548^2 | Table 3 IIV CL/F 54.8% |
 | INH | `etaiov_fdepot_*`, `etaiov_mtt_*`, `etaiov_ka_*` | 0.323^2, 0.927^2, 0.177^2 | Table 3 IOV 32.3%, 92.7%, 17.7% |

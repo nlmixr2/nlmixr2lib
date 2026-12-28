@@ -10,7 +10,7 @@ description: Individual steady-state area under the serum concentration-time cur
 example_models: Tanigawara_2013_sitafloxacin_eradication_faucmic.R
 notes: 'Reference: the consuming model multiplies it by the fixed unbound fraction
   0.388 and divides by the per-strain `MIC` column, then enters the ratio per 10 units
-  into the logit (`logit_ref + e_faucmic_eradication * fu * AUC_SITAFLOXACIN / MIC
+  into the logit (`logit_ref + cov_faucmic_eradication * fu * AUC_SITAFLOXACIN / MIC
   / 10`). Founding-paper means 9.38 mg*h/L at 50 mg and 17.16 mg*h/L at 100 mg twice
   daily (Results). Specific scope; sitafloxacin-specific, spelled out as a member
   of the `AUC_<DRUG>` family (`AUC_GARENOXACIN`, `AUC_NEMONOXACIN`). The absolute-AUC

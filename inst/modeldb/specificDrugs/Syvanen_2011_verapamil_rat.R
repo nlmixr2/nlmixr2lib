@@ -224,15 +224,15 @@ Syvanen_2011_verapamil_rat <- function() {
     # addition / backward deletion identified these as the retained
     # significant covariates).
     # ------------------------------------------------------------------
-    e_conmed_tariquidar_vp   <- log(1.20)
+    cov_conmed_tariquidar_vp   <- log(1.20)
     label("Log fractional change in Vp1 with tariquidar; paper theta = 1.20, ratio form (unitless)")  # Syvanen 2011 Table 3: tariquidar covariate on Vp1 = 1.20 (SE 0.119)
-    e_conmed_tariquidar_v_brain_1 <- log(2.41)
+    cov_conmed_tariquidar_v_brain_1 <- log(2.41)
     label("Log fractional change in Vbr1 with tariquidar; paper theta = 2.41, ratio form (unitless)") # Syvanen 2011 Table 3: tariquidar covariate on Vbr1 = 2.41 (SE 0.505)
-    e_conmed_tariquidar_cl_bbb_influx  <- log(12.0)
+    cov_conmed_tariquidar_cl_bbb_influx  <- log(12.0)
     label("Log fractional change in Qin with tariquidar; paper theta = 12.0, ratio form (unitless)")  # Syvanen 2011 Table 3: tariquidar covariate on Qin = 12.0 (SE 0.554)
-    e_dis_postse_kainate_v_brain_1 <- log(1.32)
+    cov_dis_postse_kainate_v_brain_1 <- log(1.32)
     label("Log fractional change in Vbr1 with kainate post-SE state; paper theta = 1.32, ratio form (unitless)") # Syvanen 2011 Table 3: kainate covariate on Vbr1 = 1.32 (SE 0.416)
-    e_wt_cl <- 1.98
+    cov_wt_cl <- 1.98
     label("Allometric body-weight exponent on plasma CL; paper Equation 4 (unitless)")       # Syvanen 2011 Table 3: weight covariate on CL = 1.98 (SE 0.362), reference weight 0.3084 kg
 
     # ------------------------------------------------------------------
@@ -281,20 +281,20 @@ Syvanen_2011_verapamil_rat <- function() {
     # Derived individual parameters. The categorical covariate effects
     # use the paper's theta^COVARIATE multiplicative form (Equation 5),
     # which on the log scale is log(theta) * COVARIATE -- equivalent to
-    # the Xie 2000 e_<cov>_<param> exponential-effect idiom. The weight
-    # covariate uses (WT / 0.3084)^e_wt_cl directly per Equation 4.
+    # the Xie 2000 cov_<cov>_<param> exponential-effect idiom. The weight
+    # covariate uses (WT / 0.3084)^cov_wt_cl directly per Equation 4.
     # ------------------------------------------------------------------
     vc  <- exp(lvc  + etalvc)
-    vp  <- exp(lvp  + e_conmed_tariquidar_vp * CONMED_TARIQUIDAR)
+    vp  <- exp(lvp  + cov_conmed_tariquidar_vp * CONMED_TARIQUIDAR)
     vp2 <- exp(lvp2 + etalvp2)
-    cl  <- exp(lcl  + etalcl) * (WT / 0.3084)^e_wt_cl
+    cl  <- exp(lcl  + etalcl) * (WT / 0.3084)^cov_wt_cl
     q   <- exp(lq   + etalq)
     q2  <- exp(lq2  + etalq)  # shared eta with q (Q1 and Q2 share IIV per Table 3)
 
-    v_brain_1 <- exp(lv_brain_1 + e_conmed_tariquidar_v_brain_1 * CONMED_TARIQUIDAR +
-                e_dis_postse_kainate_v_brain_1 * DIS_POSTSE_KAINATE + etalvbr)
+    v_brain_1 <- exp(lv_brain_1 + cov_conmed_tariquidar_v_brain_1 * CONMED_TARIQUIDAR +
+                cov_dis_postse_kainate_v_brain_1 * DIS_POSTSE_KAINATE + etalvbr)
     v_brain_2 <- exp(lv_brain_2 + etalvbr)  # shared eta with vbr1 (Vbr1 and Vbr2 share IIV per Table 3)
-    cl_bbb_influx  <- exp(lcl_bbb_influx  + e_conmed_tariquidar_cl_bbb_influx * CONMED_TARIQUIDAR)
+    cl_bbb_influx  <- exp(lcl_bbb_influx  + cov_conmed_tariquidar_cl_bbb_influx * CONMED_TARIQUIDAR)
     cl_bbb_efflux <- exp(lcl_bbb_efflux)
     q_brain  <- exp(lq_brain)
 

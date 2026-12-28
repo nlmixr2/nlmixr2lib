@@ -65,12 +65,12 @@ collects them in one place.
 | `lvmax` (Vmax) | 0.843 mg/h | Supplemental Table 5 (RSE 9.8%) |
 | `lkdes` (KDES) | 0.0003 1/h | Supplemental Table 5 (RSE 17.3%) |
 | `lkm` (KM) | 0.305 ug/mL | Supplemental Table 5 (RSE 13.2%) |
-| `e_wt_cl` | 0.934 | Supplemental Table 5, WT on CL |
-| `e_alb_cl` | -0.421 | Supplemental Table 5, ALB on CL |
-| `e_form_phase3_cl` | -0.0505 | Supplemental Table 5, FORM on CL |
-| `e_igg_cl` | 0.489 | Supplemental Table 5, TPMM on CL |
-| `e_wt_vc` | 0.525 | Supplemental Table 5, WT on V1 |
-| `e_sexf_vc` | -0.146 | Supplemental Table 5, Sex on V1 |
+| `cov_wt_cl` | 0.934 | Supplemental Table 5, WT on CL |
+| `cov_alb_cl` | -0.421 | Supplemental Table 5, ALB on CL |
+| `cov_form_phase3_cl` | -0.0505 | Supplemental Table 5, FORM on CL |
+| `cov_igg_cl` | 0.489 | Supplemental Table 5, TPMM on CL |
+| `cov_wt_vc` | 0.525 | Supplemental Table 5, WT on V1 |
+| `cov_sexf_vc` | -0.146 | Supplemental Table 5, Sex on V1 |
 | `etalcl` | 34.5% CV | Supplemental Table 5, IIV CL |
 | `etalvc` | 34.6% CV | Supplemental Table 5, IIV V1 |
 | `etalvmax` | 78.6% CV | Supplemental Table 5, IIV Vmax |

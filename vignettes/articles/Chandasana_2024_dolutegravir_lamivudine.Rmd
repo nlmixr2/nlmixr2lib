@@ -85,10 +85,10 @@ Per-parameter origin (also recorded as in-file comments next to each
 | `lka`                   | `log(2.15)`     | Chandasana 2024 Table 2: Ka = 2.15 1/h (95% CI 1.72-2.59) |
 | `lcl`                   | `log(0.858)`    | Chandasana 2024 Table 2: CL/F = 0.858 L/h (95% CI 0.826-0.890) |
 | `lvc`                   | `log(16.7)`     | Chandasana 2024 Table 2: V/F = 16.7 L (95% CI 15.8-17.6) |
-| `e_wt_cl`               | 0.427           | Chandasana 2024 Table 2 footnote: CL/F ~ WT power exponent (95% CI 0.293-0.562) |
-| `e_wt_vc`               | 0.917           | Chandasana 2024 Table 2 footnote: V/F ~ WT power exponent (95% CI 0.711-1.12) |
-| `e_tbili_cl`            | -0.153          | Chandasana 2024 Table 2 footnote: CL/F ~ BILI power exponent (95% CI -0.223 to -0.0827) |
-| `e_race_hispanic_cl`    | `log(0.844)`    | Chandasana 2024 Table 2 footnote: CL/F ~ ETHN multiplicative theta = 0.844 (95% CI 0.777-0.911) |
+| `cov_wt_cl`               | 0.427           | Chandasana 2024 Table 2 footnote: CL/F ~ WT power exponent (95% CI 0.293-0.562) |
+| `cov_wt_vc`               | 0.917           | Chandasana 2024 Table 2 footnote: V/F ~ WT power exponent (95% CI 0.711-1.12) |
+| `cov_tbili_cl`            | -0.153          | Chandasana 2024 Table 2 footnote: CL/F ~ BILI power exponent (95% CI -0.223 to -0.0827) |
+| `cov_race_hispanic_cl`    | `log(0.844)`    | Chandasana 2024 Table 2 footnote: CL/F ~ ETHN multiplicative theta = 0.844 (95% CI 0.777-0.911) |
 | `etalcl`                | 0.0682          | Chandasana 2024 Table 2: omega^2 CL/F = 0.0682 (26.6% CV) |
 | `etapropSd`             | 0.0567          | Chandasana 2024 Table 2: omega^2 on proportional RUV = 0.0567 (24.2% CV); NONMEM structure Y = IPRED * (1 + theta_prop * exp(eta4) * eps1) |
 | `propSd`                | `sqrt(0.341)`   | Chandasana 2024 Table 2: sigma^2 prop = 0.341 |
@@ -104,10 +104,10 @@ Per-parameter origin (also recorded as in-file comments next to each
 | `lcl`                       | `log(19.6)`     | Chandasana 2024 Table 2: CL/F = 19.6 L/h (95% CI 18.8-20.5) |
 | `lvc`                       | `log(105)`      | Chandasana 2024 Table 2: V2/F = V3/F = 105 L (95% CI 96.9-113) |
 | `lq`                        | `log(2.97)`     | Chandasana 2024 Table 2: Q/F = 2.97 L/h (95% CI 2.59-3.34) |
-| `e_wt_cl_q`                 | `fixed(0.75)`   | Chandasana 2024 Results / Table 2 footnote (fixed allometric exponent shared across CL/F and Q/F) |
-| `e_wt_vc`                   | `fixed(1.0)`    | Chandasana 2024 Results / Table 2 footnote (fixed allometric exponent on V2/F, with V3/F = V2/F) |
-| `e_crcl_cl`                 | 0.533           | Chandasana 2024 Table 2 footnote: CL/F ~ eGFR power exponent (95% CI 0.336-0.731) |
-| `e_race_black_cl`           | `log(0.789)`    | Chandasana 2024 Table 2 footnote: CL/F ~ RACE multiplicative theta = 0.789 (95% CI 0.691-0.887) |
+| `cov_wt_cl_q`                 | `fixed(0.75)`   | Chandasana 2024 Results / Table 2 footnote (fixed allometric exponent shared across CL/F and Q/F) |
+| `cov_wt_vc`                   | `fixed(1.0)`    | Chandasana 2024 Results / Table 2 footnote (fixed allometric exponent on V2/F, with V3/F = V2/F) |
+| `cov_crcl_cl`                 | 0.533           | Chandasana 2024 Table 2 footnote: CL/F ~ eGFR power exponent (95% CI 0.336-0.731) |
+| `cov_race_black_cl`           | `log(0.789)`    | Chandasana 2024 Table 2 footnote: CL/F ~ RACE multiplicative theta = 0.789 (95% CI 0.691-0.887) |
 | `etalcl + etalvc ~ block`   | c(0.0883, -0.0531, 0.158) | Chandasana 2024 Table 2: omega^2 CL/F, BSC(CL/F, V2/F), omega^2 V2/F |
 | `etapropSd`                 | 0.247           | Chandasana 2024 Table 2: omega^2 on proportional RUV = 0.247 (52.9% CV); NONMEM structure Y = IPRED * (1 + theta_prop * exp(eta5) * eps1) |
 | `propSd`                    | `sqrt(0.359)`   | Chandasana 2024 Table 2: sigma^2 prop = 0.359 |

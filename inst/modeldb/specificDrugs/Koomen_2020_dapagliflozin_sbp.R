@@ -43,7 +43,7 @@ Koomen_2020_dapagliflozin_sbp <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power effect (AGE / 65)^e_age_rbase on the baseline.",
+      notes = "Power effect (AGE / 65)^cov_age_rbase on the baseline.",
       source_name = "AGE"
     ),
     WT = list(
@@ -51,7 +51,7 @@ Koomen_2020_dapagliflozin_sbp <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power effect (WT / 70)^e_wt_rbase on the baseline.",
+      notes = "Power effect (WT / 70)^cov_wt_rbase on the baseline.",
       source_name = "BW"
     )
   )
@@ -75,8 +75,8 @@ Koomen_2020_dapagliflozin_sbp <- function() {
   ini({
     lrbase <- log(128.5); label("Baseline systolic blood pressure at age 65 years and 70 kg (mmHg)") # Supplemental Table 4 theta1 'Baseline' = 128.5 (RSE 0.2%)
     slope_drug <- 4.4; label("Fall in systolic blood pressure per unit of log(AUC_DAPA/1000 + 1) (mmHg)") # Supplemental Table 4 theta2 'Drug effect' = 4.4 (RSE 10.8%)
-    e_age_rbase <- 0.181; label("Power exponent of AGE/65 on the baseline (unitless)") # Supplemental Table 4 theta3 'Covariate age' = 0.181 (RSE 3.2%)
-    e_wt_rbase <- 0.121; label("Power exponent of WT/70 on the baseline (unitless)") # Supplemental Table 4 theta4 'Covariate bodyweight' = 0.121 (RSE 4.6%)
+    cov_age_rbase <- 0.181; label("Power exponent of AGE/65 on the baseline (unitless)") # Supplemental Table 4 theta3 'Covariate age' = 0.181 (RSE 3.2%)
+    cov_wt_rbase <- 0.121; label("Power exponent of WT/70 on the baseline (unitless)") # Supplemental Table 4 theta4 'Covariate bodyweight' = 0.121 (RSE 4.6%)
 
     etalrbase ~ 0.00798 # Supplemental Table 4 Omega(1,1) 'Baseline' = 0.00798 (CV 9.0%), exponential
 
@@ -86,7 +86,7 @@ Koomen_2020_dapagliflozin_sbp <- function() {
   model({
     auc <- AUC_DAPA / 1000
 
-    baseline <- exp(lrbase + etalrbase) * (AGE / 65)^e_age_rbase * (WT / 70)^e_wt_rbase
+    baseline <- exp(lrbase + etalrbase) * (AGE / 65)^cov_age_rbase * (WT / 70)^cov_wt_rbase
 
     drug <- 0
     if (auc > 0) {

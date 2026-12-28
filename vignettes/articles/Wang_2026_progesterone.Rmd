@@ -60,10 +60,10 @@ The same information is available programmatically via
 | `lvp` | log(676) L | Table 2, V2/F |
 | `ltlag` | log(0.139) h | Table 2, Tlag |
 | `lfdepot` | fixed log(1) | Table 2, Frel = 1 (fixed) |
-| `e_form_progesterone_gensci070_fdepot` | -0.0461 | Table 2, Form x Frel; Online Resource 1 Eq. 3 |
-| `e_wt_vp` | 1.36 | Table 2, Weight x V2 |
-| `e_wt_q` | 2.45 | Table 2, Weight x CL2 |
-| `e_ht_cl` | 2.26 | Table 2, Height x CL |
+| `cov_form_progesterone_gensci070_fdepot` | -0.0461 | Table 2, Form x Frel; Online Resource 1 Eq. 3 |
+| `cov_wt_vp` | 1.36 | Table 2, Weight x V2 |
+| `cov_wt_q` | 2.45 | Table 2, Weight x CL2 |
+| `cov_ht_cl` | 2.26 | Table 2, Height x CL |
 | `etalka` | 0.231 | Table 2, omega2 Ka |
 | `etalcl` | 0.0131 | Table 2, omega2 CL |
 | `etalq` | 0.253 | Table 2, omega2 CL2 |

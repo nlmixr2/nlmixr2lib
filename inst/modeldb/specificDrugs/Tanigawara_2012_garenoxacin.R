@@ -107,10 +107,10 @@ Tanigawara_2012_garenoxacin <- function() {
     lcl <- log(64.3); label("Apparent clearance CL/F at CLCR 85 mL/min and WT 55 kg (mL/min)") # Table 4 final model: theta1 = 64.3 +/- 1.25 mL/min
     lvc <- log(53.9); label("Apparent volume V/F for a 55 kg woman (L)") # Table 4 final model: theta4 = 53.9 +/- 1.89 L
 
-    e_crcl_cl <- 0.213; label("Additive change in CL/F per mL/min of (CRCL - 85) (mL/min/(mL/min))") # Table 4 final model: theta2 = 0.213 +/- 0.0309
-    e_wt_cl <- 0.276; label("Additive change in CL/F per kg of (WT - 55) (mL/min/kg)") # Table 4 final model: theta3 = 0.276 +/- 0.113
-    e_wt_vc <- 0.739; label("Power exponent of (WT / 55) on V/F (unitless)") # Table 4 final model: theta5 = 0.739 +/- 0.104
-    e_sex_vc <- 6.98; label("Additive V/F shift for men, applied as (1 - SEXF) (L)") # Table 4 final model: theta6 = 6.98 +/- 1.88 L, GEN = 1 male
+    cov_crcl_cl <- 0.213; label("Additive change in CL/F per mL/min of (CRCL - 85) (mL/min/(mL/min))") # Table 4 final model: theta2 = 0.213 +/- 0.0309
+    cov_wt_cl <- 0.276; label("Additive change in CL/F per kg of (WT - 55) (mL/min/kg)") # Table 4 final model: theta3 = 0.276 +/- 0.113
+    cov_wt_vc <- 0.739; label("Power exponent of (WT / 55) on V/F (unitless)") # Table 4 final model: theta5 = 0.739 +/- 0.104
+    cov_sex_vc <- 6.98; label("Additive V/F shift for men, applied as (1 - SEXF) (L)") # Table 4 final model: theta6 = 6.98 +/- 1.88 L, GEN = 1 male
 
     # Table 4 final model omega^2 on the log scale (P_j = P x exp(eta_j), Eq. 2):
     # CL/F 0.0403 (CV 20.1%), V/F 0.0249 (CV 15.8%), covariance 0.0292
@@ -125,10 +125,10 @@ Tanigawara_2012_garenoxacin <- function() {
   model({
     # Linear-additive CL/F (mL/min) with exponential IIV on the
     # covariate-adjusted typical value; x 60 / 1000 converts mL/min to L/h.
-    cl <- (exp(lcl) + e_crcl_cl * (CRCL - 85) + e_wt_cl * (WT - 55)) *
+    cl <- (exp(lcl) + cov_crcl_cl * (CRCL - 85) + cov_wt_cl * (WT - 55)) *
       exp(etalcl) * 60 / 1000
     # Power-in-weight V/F plus the additive male shift (GEN = 1 - SEXF).
-    vc <- (exp(lvc) * (WT / 55)^e_wt_vc + e_sex_vc * (1 - SEXF)) * exp(etalvc)
+    vc <- (exp(lvc) * (WT / 55)^cov_wt_vc + cov_sex_vc * (1 - SEXF)) * exp(etalvc)
     ka <- exp(lka + etalka)
 
     kel <- cl / vc

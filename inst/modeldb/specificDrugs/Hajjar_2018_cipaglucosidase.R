@@ -63,7 +63,7 @@ Hajjar_2018_cipaglucosidase <- function() {
         "Per-dose-record indicator. 1 = the ATB200 dose was administered",
         "with 130 mg AT2221 co-dosing on that occasion. Enters the",
         "ATB200 linear-CL equation as a categorical multiplier:",
-        "CL = CL_ref * e_dose130mg_cl ^ DOSE_130MG (Hajjar 2018",
+        "CL = CL_ref * cov_dose130mg_cl ^ DOSE_130MG (Hajjar 2018",
         "Methods 'Modeling' bullet 'Fractional changes in CL were modeled",
         "as CL * Eff, where Eff is the fractional change in CL due to",
         "AT2221 dosing' and Table 2 'Fractional change in ATB200 CL for",
@@ -83,7 +83,7 @@ Hajjar_2018_cipaglucosidase <- function() {
         "Per-dose-record indicator. 1 = the ATB200 dose was administered",
         "with 260 mg AT2221 co-dosing on that occasion. Enters the",
         "ATB200 linear-CL equation as a categorical multiplier:",
-        "CL = CL_ref * e_dose260mg_cl ^ DOSE_260MG (Hajjar 2018",
+        "CL = CL_ref * cov_dose260mg_cl ^ DOSE_260MG (Hajjar 2018",
         "Methods 'Modeling' and Table 2 'Fractional change in ATB200 CL",
         "for 260 mg AT2221 = 0.595'). Member of the canonical",
         "DOSE_<N>MG family. Mutually exclusive with DOSE_130MG."
@@ -194,8 +194,8 @@ Hajjar_2018_cipaglucosidase <- function() {
     # Eff'). Stored on the natural (multiplicative) scale -- a value < 1
     # represents reduced CL with chaperone co-dosing.
     # =========================================================================
-    e_dose130mg_cl <- 0.738; label("Fractional change in ATB200 linear CL with 130 mg AT2221 co-dosing (unitless)")  # Hajjar 2018 Table 2: 0.738 (RSE 2.80%)
-    e_dose260mg_cl <- 0.595; label("Fractional change in ATB200 linear CL with 260 mg AT2221 co-dosing (unitless)")  # Hajjar 2018 Table 2: 0.595 (RSE 4.94%)
+    cov_dose130mg_cl <- 0.738; label("Fractional change in ATB200 linear CL with 130 mg AT2221 co-dosing (unitless)")  # Hajjar 2018 Table 2: 0.738 (RSE 2.80%)
+    cov_dose260mg_cl <- 0.595; label("Fractional change in ATB200 linear CL with 260 mg AT2221 co-dosing (unitless)")  # Hajjar 2018 Table 2: 0.595 (RSE 4.94%)
 
     # =========================================================================
     # Allometric exponents (Hajjar 2018 Methods 'Clearance and volume
@@ -204,8 +204,8 @@ Hajjar_2018_cipaglucosidase <- function() {
     # respectively'). Applied to ALL clearances (CL, Q, Vmax-mass-flow)
     # and ALL volumes (Vc, Vp) via the canonical Anderson-Holford scaling.
     # =========================================================================
-    e_wt_cl <- fixed(0.75);  label("Allometric exponent on clearances; theoretical 0.75 (unitless)")     # Hajjar 2018 Methods 'Modeling' bullet: exponents fixed to 0.75 and 1
-    e_wt_vc_vp  <- fixed(1.00);  label("Allometric exponent on volumes; theoretical 1.00 (unitless)")        # Hajjar 2018 Methods 'Modeling' bullet: exponents fixed to 0.75 and 1
+    cov_wt_cl <- fixed(0.75);  label("Allometric exponent on clearances; theoretical 0.75 (unitless)")     # Hajjar 2018 Methods 'Modeling' bullet: exponents fixed to 0.75 and 1
+    cov_wt_vc_vp  <- fixed(1.00);  label("Allometric exponent on volumes; theoretical 1.00 (unitless)")        # Hajjar 2018 Methods 'Modeling' bullet: exponents fixed to 0.75 and 1
 
     # =========================================================================
     # Between-subject variability (Hajjar 2018 Table 2 'BSV' column reported
@@ -238,20 +238,20 @@ Hajjar_2018_cipaglucosidase <- function() {
     # multiplier. The two AT2221 dose effects are applied as ratio^indicator
     # (the no-AT2221 reference state has both indicators = 0 so neither
     # multiplier contributes).
-    cl <- exp(lcl + etalcl) * (WT / ref_wt) ^ e_wt_cl *
-          e_dose130mg_cl ^ DOSE_130MG * e_dose260mg_cl ^ DOSE_260MG
+    cl <- exp(lcl + etalcl) * (WT / ref_wt) ^ cov_wt_cl *
+          cov_dose130mg_cl ^ DOSE_130MG * cov_dose260mg_cl ^ DOSE_260MG
 
     # Central volume: log-normal eta + allometric WT^1.
-    vc <- exp(lvc + etalvc) * (WT / ref_wt) ^ e_wt_vc_vp
+    vc <- exp(lvc + etalvc) * (WT / ref_wt) ^ cov_wt_vc_vp
 
     # Inter-compartmental clearance and peripheral volume: allometric only
     # (no BSV reported by paper).
-    q  <- exp(lq) * (WT / ref_wt) ^ e_wt_cl
-    vp <- exp(lvp) * (WT / ref_wt) ^ e_wt_vc_vp
+    q  <- exp(lq) * (WT / ref_wt) ^ cov_wt_cl
+    vp <- exp(lvp) * (WT / ref_wt) ^ cov_wt_vc_vp
 
     # MM Vmax allometrically scales as a clearance (mass/time, same exponent
     # as CL). Km is a concentration and does not scale with body weight.
-    vmax <- exp(lvmax) * (WT / ref_wt) ^ e_wt_cl
+    vmax <- exp(lvmax) * (WT / ref_wt) ^ cov_wt_cl
     km   <- exp(lkm)
 
     # ---- ODE system ------------------------------------------------------

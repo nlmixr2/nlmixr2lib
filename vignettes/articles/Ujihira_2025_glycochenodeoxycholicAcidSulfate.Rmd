@@ -113,7 +113,7 @@ source.
 | `lvc_prob` = log(17) L | 17 (RSE 10%) | Table 2, PROB `V PROB` |
 | `lcl_prob` = log(0.95) L/h | 0.95 (RSE 7%) | Table 2, PROB `CL PROB` |
 | `lkiu_oat3` = log(2.7) umol/L | 2.7 (RSE 12%) | Table 2, PROB `K i,unbound,OAT3` |
-| `e_prob_clh` = -0.4118 | `X` = 1.7 (RSE 5%), encoded as 1/X - 1 | Table 2, PROB `X`; Eq. 2 |
+| `cov_prob_clh` = -0.4118 | `X` = 1.7 (RSE 5%), encoded as 1/X - 1 | Table 2, PROB `X`; Eq. 2 |
 | `etalksyn` = 0.3163 | IIV 61% (RSE 15%), log(1 + 0.61^2) | Table 2, GCDCA-S IIV |
 | `etalcl_renal` = 0.0560 | IIV 24% (RSE 25%) | Table 2, GCDCA-S IIV |
 | `etaltlag_rif` = 0.1919 | IIV 46% (RSE 32%) | Table 2, RIF IIV |
@@ -145,7 +145,7 @@ doses must be supplied in `umol` rather than `mg`.
 | `(cl_nonren_eff + cl_renal_eff) * Cc` | L/h * umol/L = umol/h | balances `d/dt(central)` |
 | `d/dt(urine) = cl_renal_eff * Cc` | umol/h | matches the paper's `A_GCDCA-S` (umol) |
 | `cu_rif / kiu_oatp1b3` | uM / uM = unitless | inhibition term is dimensionless |
-| `e_prob_clh` | unitless | multiplicative factor on `cl_nonrenal` |
+| `cov_prob_clh` | unitless | multiplicative factor on `cl_nonrenal` |
 | `central_rif / vc_rif` | umol / L = uM | matches `Cu,RIF` scale after `fu_rif` |
 
 The paper writes Eq. 1 in terms of concentration with the whole bracket divided

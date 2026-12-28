@@ -82,9 +82,9 @@ FDA_2022_dupilumab <- function() {
     lfdepot <- fixed(log(0.628)); label("Subcutaneous bioavailability F1, from prior 20-study global model (fraction)")  # Table 45, row 'F1' = 0.628 FIX
 
     # Body-weight covariate effects (power model centered at 76 kg) - Table 45
-    e_wt_vc   <- 0.73; label("Power exponent of WT/76 on central volume Vc (unitless)")                        # Table 45, row 'WT on Vc (ref: 76 kg)' = 0.73 (0.70, 0.76)
-    e_wt_vmax <- 0.32; label("Power exponent of WT/76 on Vmax (unitless)")                                     # Table 45, row 'WT on VMAX (ref: 76 kg)' = 0.32 (0.25, 0.40)
-    e_wt_kel  <- 0.14; label("Power exponent of WT/76 on linear elimination rate Kel (unitless)")              # Table 45, row 'WT on KEL (ref: 76 kg)' = 0.14 (0.08, 0.20)
+    cov_wt_vc   <- 0.73; label("Power exponent of WT/76 on central volume Vc (unitless)")                        # Table 45, row 'WT on Vc (ref: 76 kg)' = 0.73 (0.70, 0.76)
+    cov_wt_vmax <- 0.32; label("Power exponent of WT/76 on Vmax (unitless)")                                     # Table 45, row 'WT on VMAX (ref: 76 kg)' = 0.32 (0.25, 0.40)
+    cov_wt_kel  <- 0.14; label("Power exponent of WT/76 on linear elimination rate Kel (unitless)")              # Table 45, row 'WT on KEL (ref: 76 kg)' = 0.14 (0.08, 0.20)
 
     # Inter-individual variability - Table 45 reports IIV as CV% [Shrinkage%].
     # Converted to log-normal variance via omega^2 = log(CV^2 + 1).
@@ -102,11 +102,11 @@ FDA_2022_dupilumab <- function() {
 
   model({
     # Individual PK parameters (reference body weight = 76 kg)
-    kel    <- exp(lkel + etalkel) * (WT / 76)^e_wt_kel
-    vc     <- exp(lvc + etalvc) * (WT / 76)^e_wt_vc
+    kel    <- exp(lkel + etalkel) * (WT / 76)^cov_wt_kel
+    vc     <- exp(lvc + etalvc) * (WT / 76)^cov_wt_vc
     k12    <- exp(lk12)
     k21    <- exp(lk21)
-    vmax   <- exp(lvmax + etalvmax) * (WT / 76)^e_wt_vmax
+    vmax   <- exp(lvmax + etalvmax) * (WT / 76)^cov_wt_vmax
     km     <- exp(lkm)
     ka     <- exp(lka + etalka)
     fdepot <- exp(lfdepot)

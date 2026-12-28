@@ -64,9 +64,9 @@ Rekic_2011_atazanavir <- function() {
     # values per Rekic 2011 Methods Eq. 1 ('The scaling factor was a
     # priori set to 0.75 for clearance (CL/F) and to 1 for volume of
     # distribution (V/F)').
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent on CL/F; a priori (unitless)")  # Rekic 2011 Methods 'Pharmacokinetic and Pharmacodynamic Model Building': "scaling factor was a priori set to 0.75 for clearance (CL/F)"
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent on V/F; a priori (unitless)")   # Rekic 2011 Methods 'Pharmacokinetic and Pharmacodynamic Model Building': "and to 1 for volume of distribution (V/F)"
 
     # IIV on the PK parameters. Rekic 2011 Table I reports between-subject
@@ -139,8 +139,8 @@ Rekic_2011_atazanavir <- function() {
     # canonical exponents per Rekic 2011 Methods Eq. 1) ---------------
     tlag <- exp(ltlag)
     ka   <- exp(lka)
-    vc   <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    cl   <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
+    vc   <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    cl   <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
     kel  <- cl / vc
 
     # ----- Individual PD parameters --------------------------------

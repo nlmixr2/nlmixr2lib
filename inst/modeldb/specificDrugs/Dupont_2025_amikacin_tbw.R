@@ -72,11 +72,11 @@ Dupont_2025_amikacin_tbw <- function() {
     lvp <- log(22.98)
     label("Peripheral volume (L)") # Dupont 2025 Supplemental Table 3: V2_pop = 22.98 (RSE 25.03%)
 
-    e_rrt_crrt_active_cl_dialysis <- -0.89
+    cov_rrt_crrt_active_cl_dialysis <- -0.89
     label("Log-scale effect of continuous RRT modality on dialytic clearance (unitless)") # Dupont 2025 Supplemental Table 3: 'beta_Cld_Continous RRT modality=Yes' = -0.89 (RSE 36.83%); Results equation 1
-    e_dis_chronic_kidney_disease_cl_dialysis <- -0.68
+    cov_dis_chronic_kidney_disease_cl_dialysis <- -0.68
     label("Log-scale effect of CKD history on dialytic clearance (unitless)") # Dupont 2025 Supplemental Table 3: 'beta_Cld_CKD=Yes' = -0.68 (RSE 40.46%); Results equation 1
-    e_wt_vc <- 0.71
+    cov_wt_vc <- 0.71
     label("Power exponent of TBW/84.97 on central volume (unitless)") # Dupont 2025 Supplemental Table 3: beta_V1_logtweight = 0.71 (RSE 32.2%); Results equation 2
 
     # Monolix omega is the SD of the log-normal random effect; variance = omega^2.
@@ -97,14 +97,14 @@ Dupont_2025_amikacin_tbw <- function() {
     # log(Cld) = log(Cld_pop) + beta_CKD * [CKD] + beta_cont * [continuous] + eta_Cld.
     # Typical values: 1.68 L/h intermittent / no CKD, 0.85 intermittent / CKD,
     # 0.69 continuous / no CKD and 0.35 continuous / CKD (Results text).
-    cl_dialysis <- exp(lcl_dialysis + e_rrt_crrt_active_cl_dialysis * RRT_CRRT_ACTIVE +
-      e_dis_chronic_kidney_disease_cl_dialysis * DIS_CHRONIC_KIDNEY_DISEASE + etalcl_dialysis)
+    cl_dialysis <- exp(lcl_dialysis + cov_rrt_crrt_active_cl_dialysis * RRT_CRRT_ACTIVE +
+      cov_dis_chronic_kidney_disease_cl_dialysis * DIS_CHRONIC_KIDNEY_DISEASE + etalcl_dialysis)
     # 'if/else' total clearance (Methods): residual clearance, plus the
     # dialytic clearance only while a session is running. The gated total is
     # written into cl itself (see RRT_HEMODIAL_ACTIVE in covariate-columns.md).
     cl <- exp(lcl + etalcl) + (RRT_HEMODIAL_ACTIVE + RRT_CRRT_ACTIVE) * cl_dialysis
     # Results equation 2: log(V1) = log(V1_pop) + 0.71 * log(TBW / 84.97) + eta_V1.
-    vc <- exp(lvc + e_wt_vc * log(WT / 84.97) + etalvc)
+    vc <- exp(lvc + cov_wt_vc * log(WT / 84.97) + etalvc)
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)
 

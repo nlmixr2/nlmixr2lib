@@ -117,7 +117,7 @@ tibble::tribble(
   "Landmark, Hill", "nt intercept and IL-17 offset (log scale, per footnote a)", "Supplementary Table 2, nt block",
   "Landmark, ED50", "14 log-scale rows including alefacept IV and brodalumab Q4W offsets", "Supplementary Table 2, ed block",
   "Landmark, endpoint scaling", "em50, em90, em100", "Supplementary Table 2, scaling block",
-  "Longitudinal, PASI90 scaling", "i_pbo_pasi90, e_drug_pasi90 (imported, hence fixed())", "Supplementary Table 2, via Methods 'External validation'",
+  "Longitudinal, PASI90 scaling", "i_pbo_pasi90, cov_drug_pasi90 (imported, hence fixed())", "Supplementary Table 2, via Methods 'External validation'",
   "Landmark, trial intercept", "e0_trial -- NOT PRINTED; back-solved from Table 2 below", "derived (see 'Recovering the two unprinted values')",
   "Landmark, briakinumab ED50", "led50_briakinumab -- NOT PRINTED; back-solved from Table 2 below", "derived (see 'Recovering the two unprinted values')"
 ) |>

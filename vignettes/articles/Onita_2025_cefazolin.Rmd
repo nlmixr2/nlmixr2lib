@@ -63,9 +63,9 @@ is available programmatically via
 |----------------------|-------|-----------------|
 | `d/dt(central)`, `d/dt(peripheral1)` | two-compartment, IV infusion into central | Methods 4.1 display equations; Figure 4 |
 | `d/dt(csf) <- q_csf * central / vc - q_csf * csf / v_csf / kp_csf` | n/a | Methods 4.1 third display equation |
-| `cl = exp(lcl + etalcl) * (CRCL / 80)^e_crcl_cl` | n/a | Table 2 row 'CL(L/h) = thetaCL x (CLcr/80)^thetaCLcr on CL' |
+| `cl = exp(lcl + etalcl) * (CRCL / 80)^cov_crcl_cl` | n/a | Table 2 row 'CL(L/h) = thetaCL x (CLcr/80)^thetaCLcr on CL' |
 | `lcl` | log(2.86) L/h, held constant | Table 2, thetaCL |
-| `e_crcl_cl` | 0.79, held constant | Table 2, theta CLcr on CL |
+| `cov_crcl_cl` | 0.79, held constant | Table 2, theta CLcr on CL |
 | `lvc` | log(5.2) L, held constant | Table 2, thetaVc |
 | `lq` | log(10.9) L/h, held constant | Table 2, thetaQ |
 | `lvp` | log(4.56) L, held constant | Table 2, thetaVp |

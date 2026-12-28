@@ -87,7 +87,7 @@ alongside the rounded values in Table 1, both are listed below.
 | `lfm` (typical Fm) | `fixed(log(1))` | Supplementary NONMEM `$THETA(3) = 1 FIX`; Table 1 |
 | `lcl_desacetylrif` (CLm/(F*Fm) at 55.7 kg) | `log(368.409)` L/h | Supplementary NONMEM `$THETA(4) = 368.409` (Table 1: 368 L/h, RSE 9.8%) |
 | `lvc_desacetylrif` (Vm/(F*Fm) at 55.7 kg) | `log(226.079)` L | Supplementary NONMEM `$THETA(6) = 226.079` (Table 1: 226 L, RSE 15.2%) |
-| `e_wt_cl`, `e_wt_vc` (reference 55.7 kg) | `fixed(0.75)`, `fixed(1)` | Methods 2.2; Table 1; Supplementary NONMEM `$PK` |
+| `cov_wt_cl`, `cov_wt_vc` (reference 55.7 kg) | `fixed(0.75)`, `fixed(1)` | Methods 2.2; Table 1; Supplementary NONMEM `$PK` |
 | `etalcl + etalfm` (`$OMEGA BLOCK(2)`) | `0.0701452`, `-0.0707649`, `0.139866` | Supplementary NONMEM `$OMEGA BLOCK(2)` (Table 1: 26.9% CV, 38.8% CV, correlation 71.5% without minus sign) |
 | `etalmtt` | `0.248705` (53.2% CV) | Supplementary NONMEM `$OMEGA(3)`; Table 1 (RSE 7.8%) |
 | `etalfdepot` | `0.199309` (46.9% CV) | Supplementary NONMEM `$OMEGA(4)`; Table 1 (RSE 10.7%) |

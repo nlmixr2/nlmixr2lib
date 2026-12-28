@@ -266,10 +266,10 @@ Cai_2025_diamorphine <- function() {
     # because a single exponent is applied across every clearance-type and
     # every volume-type parameter in the model.
     # ----------------------------------------------------------------
-    e_wt_cl_q <- fixed(0.75)
+    cov_wt_cl_q <- fixed(0.75)
     label("Allometric exponent on morphine clearance (unitless)")  # Supplementary Material S2 Eq. 1
 
-    e_wt_vc_vp <- fixed(1)
+    cov_wt_vc_vp <- fixed(1)
     label("Allometric exponent on the diamorphine and morphine volumes (unitless)")  # Supplementary Material S2 Eq. 3
 
     # ----------------------------------------------------------------
@@ -280,7 +280,7 @@ Cai_2025_diamorphine <- function() {
     ltmat50 <- fixed(log(58.1))
     label("Postmenstrual age at which morphine clearance reaches 50% of the mature value, literature value (week)")  # Supplementary Material S2 Eq. 5: TM50 = 58.1
 
-    e_age_cl_hill <- fixed(3.58)
+    cov_age_cl_hill <- fixed(3.58)
     label("Hill coefficient of the morphine clearance maturation function, literature value (unitless)")  # Supplementary Material S2 Eq. 5: Hill_CL = 3.58
 
     # ----------------------------------------------------------------
@@ -322,8 +322,8 @@ Cai_2025_diamorphine <- function() {
     # ----------------------------------------------------------------
     wt_ref <- 70  # allometric reference weight (kg), Supplementary Material S2 Eqs. 1-3
 
-    allom_cl <- (WT / wt_ref)^e_wt_cl_q   # Eq. 1
-    allom_v  <- (WT / wt_ref)^e_wt_vc_vp  # Eq. 3
+    allom_cl <- (WT / wt_ref)^cov_wt_cl_q   # Eq. 1
+    allom_v  <- (WT / wt_ref)^cov_wt_vc_vp  # Eq. 3
 
     # Eq. 2 gives the first-order rate-constant exponent as -0.25. Under
     # theory-based allometry that is exactly the clearance exponent minus the
@@ -331,7 +331,7 @@ Cai_2025_diamorphine <- function() {
     # volume: 0.75 - 1 = -0.25. It is derived from the two fixed exponents
     # rather than declared a third time, which keeps the three scalings
     # mutually consistent.
-    allo_k <- (WT / wt_ref)^(e_wt_cl_q - e_wt_vc_vp)
+    allo_k <- (WT / wt_ref)^(cov_wt_cl_q - cov_wt_vc_vp)
 
     # Postmenstrual age in weeks from postnatal age in years, Eq. 4, and the
     # sigmoid maturation multiplier on morphine clearance, Eq. 5. Eq. 5 is
@@ -340,7 +340,7 @@ Cai_2025_diamorphine <- function() {
     # form is used here. In an adult the multiplier is numerically 1.
     pma           <- 40 + AGE * 52
     tm50_cl       <- exp(ltmat50)
-    maturation_cl <- 1 / (1 + (tm50_cl / pma)^e_age_cl_hill)
+    maturation_cl <- 1 / (1 + (tm50_cl / pma)^cov_age_cl_hill)
 
     # ----------------------------------------------------------------
     # 2. Individual parameters. Every parameter carries BSV (Table 2) and

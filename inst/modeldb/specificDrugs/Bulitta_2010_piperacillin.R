@@ -73,8 +73,8 @@ Bulitta_2010_piperacillin <- function() {
     # Allometric exponents are reported as fixed structural assumptions
     # (Table 3 footnotes * and +). Exponent 0.75 on clearance terms and on
     # V_max; exponent 1.0 on volumes.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent applied to all clearance-like terms (CL_NR, CL_R, V_max, CL_ic_shallow, CL_ic_deep) (unitless)")  # Table 3 footnote *
-    e_wt_vc <- fixed(1.0);  label("Allometric exponent applied to all volume terms (V_1, V_2, V_3) (unitless)")                                          # Table 3 footnote +
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent applied to all clearance-like terms (CL_NR, CL_R, V_max, CL_ic_shallow, CL_ic_deep) (unitless)")  # Table 3 footnote *
+    cov_wt_vc <- fixed(1.0);  label("Allometric exponent applied to all volume terms (V_1, V_2, V_3) (unitless)")                                          # Table 3 footnote +
 
     # Inter-individual variability (Table 3, NONMEM column). The paper
     # reports PPV (= BSV + BOV) as a single apparent CV% for each of four
@@ -117,15 +117,15 @@ Bulitta_2010_piperacillin <- function() {
     # applied to all three volumes per the V_ss IIV structure in the same
     # column. Allometric scaling is fixed at 0.75 on clearance terms and
     # V_max and at 1.0 on volumes (Table 3 footnotes * and +).
-    cl_nonrenal <- exp(lcl_nonrenal + etalcl_renal_nonren) * (WT / 70)^e_wt_cl
-    cl_renal  <- exp(lcl_renal  + etalcl_renal_nonren) * (WT / 70)^e_wt_cl
-    vmax      <- exp(lvmax      + etalvmax)            * (WT / 70)^e_wt_cl
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_renal_nonren) * (WT / 70)^cov_wt_cl
+    cl_renal  <- exp(lcl_renal  + etalcl_renal_nonren) * (WT / 70)^cov_wt_cl
+    vmax      <- exp(lvmax      + etalvmax)            * (WT / 70)^cov_wt_cl
     km        <- exp(lkm        + etalkm)
-    vc        <- exp(lvc        + etalvc_vp_vp2)       * (WT / 70)^e_wt_vc
-    vp        <- exp(lvp        + etalvc_vp_vp2)       * (WT / 70)^e_wt_vc
-    vp2       <- exp(lvp2       + etalvc_vp_vp2)       * (WT / 70)^e_wt_vc
-    q         <- exp(lq)                                * (WT / 70)^e_wt_cl
-    q2        <- exp(lq2)                               * (WT / 70)^e_wt_cl
+    vc        <- exp(lvc        + etalvc_vp_vp2)       * (WT / 70)^cov_wt_vc
+    vp        <- exp(lvp        + etalvc_vp_vp2)       * (WT / 70)^cov_wt_vc
+    vp2       <- exp(lvp2       + etalvc_vp_vp2)       * (WT / 70)^cov_wt_vc
+    q         <- exp(lq)                                * (WT / 70)^cov_wt_cl
+    q2        <- exp(lq2)                               * (WT / 70)^cov_wt_cl
 
     # Inter-compartmental rate constants
     k12 <- q  / vc

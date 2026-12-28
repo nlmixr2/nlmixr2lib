@@ -98,14 +98,14 @@ Deferm_2021_mannitol <- function() {
     lcl <- log(0.441); label("Clearance at birth weight 3.4 kg and full maturation, not cooled (L/h)") # Table 3 final model: CL = 0.441 L/h (10% RSE)
     lvc <- log(1.400); label("Volume of distribution at birth weight 3.4 kg (L)") # Table 3 final model: V = 1.400 L (13% RSE)
 
-    e_wt_birth_cl <- fixed(0.75); label("Allometric exponent of birth weight on CL (unitless)") # Table 3: Birthweight on CL = 0.75 Fixed
-    e_wt_birth_vc <- fixed(1); label("Allometric exponent of birth weight on V (unitless)") # Table 3: Birthweight on V = 1 Fixed
+    cov_wt_birth_cl <- fixed(0.75); label("Allometric exponent of birth weight on CL (unitless)") # Table 3: Birthweight on CL = 0.75 Fixed
+    cov_wt_birth_vc <- fixed(1); label("Allometric exponent of birth weight on V (unitless)") # Table 3: Birthweight on V = 1 Fixed
 
     # GFR maturation by gestational age (Equation 3), fixed to Rhodin 2009.
     tmat50 <- fixed(47.7); label("Gestational age at 50 percent GFR maturation (week)") # Table 3: TM50 = 47.7 weeks Fixed (footnote c, Rhodin 2009)
     hill_mat <- fixed(3.4); label("Hill coefficient of GFR maturation (unitless)") # Table 3: Hill coefficient = 3.40 Fixed (footnote c, Rhodin 2009)
 
-    e_therapeutic_hypothermia_cl <- 0.399; label("Multiplicative CL factor in neonates treated with therapeutic hypothermia (unitless)") # Table 3: theta TH = 0.399 (39% RSE)
+    cov_therapeutic_hypothermia_cl <- 0.399; label("Multiplicative CL factor in neonates treated with therapeutic hypothermia (unitless)") # Table 3: theta TH = 0.399 (39% RSE)
 
     # IIV reported as CV%; omega^2 = log(1 + CV^2). Base-model 176% maps to
     # the 1.41 the Results quote, and the final 137% to the 1.06 implied by the
@@ -125,10 +125,10 @@ Deferm_2021_mannitol <- function() {
 
     # Table 3 footnote a: CL = PopCL x (BW/3.4)^0.75 x maturation x theta_TH,
     # with theta_TH applied only to cooled neonates (Equation 1).
-    cl <- exp(lcl + etalcl) * (WT_BIRTH / 3.4)^e_wt_birth_cl * fmat *
-      e_therapeutic_hypothermia_cl^THERAPEUTIC_HYPOTHERMIA
+    cl <- exp(lcl + etalcl) * (WT_BIRTH / 3.4)^cov_wt_birth_cl * fmat *
+      cov_therapeutic_hypothermia_cl^THERAPEUTIC_HYPOTHERMIA
     # Table 3 footnote b: V = PopV x (BW/3.4)^1.
-    vc <- exp(lvc + etalvc) * (WT_BIRTH / 3.4)^e_wt_birth_vc
+    vc <- exp(lvc + etalvc) * (WT_BIRTH / 3.4)^cov_wt_birth_vc
 
     kel <- cl / vc
     d/dt(central) <- -kel * central

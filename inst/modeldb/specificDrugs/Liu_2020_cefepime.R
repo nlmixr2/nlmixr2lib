@@ -92,12 +92,12 @@ Liu_2020_cefepime <- function() {
     # shrinkage 8.8%. ESM: 'KPC is the rate constant from peripheral to
     # central compartment'.
 
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Exponent of (WT / 70) on central volume (unitless)")
     # ESM equation 3, Vc = V0 * (weight/70); Table 1 final row 'V0 *
     # (WT/70)'. A structural constant of the model, not estimated.
 
-    e_wt_kel <- fixed(-0.25)
+    cov_wt_kel <- fixed(-0.25)
     label("Allometric exponent of (WT / 70) on the elimination rate constant (unitless)")
     # ESM equation 4, Ke = (KeIntcpt + (CrCL/120) * Ke0) * (weight/70)^-0.25;
     # Methods, 'Pharmacokinetic Models': 'an allometric scaler was applied
@@ -145,14 +145,14 @@ Liu_2020_cefepime <- function() {
     wt_ref <- 70 # kg
     crcl_ref <- 120 # mL/min, raw Cockcroft-Gault
 
-    vc <- exp(lvc + etalvc) * (WT / wt_ref)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / wt_ref)^cov_wt_vc
     kel_nonrenal <- exp(lkel_nonrenal + etalkel_nonrenal)
     kel_renal <- exp(lkel_renal + etalkel_renal)
     k12 <- exp(lk12 + etalk12)
     k21 <- exp(lk21 + etalk21)
 
     # ESM equation 4: Ke = (KeIntcpt + (CrCL/120) * Ke0) * (weight/70)^-0.25
-    kel <- (kel_nonrenal + kel_renal * CRCL / crcl_ref) * (WT / wt_ref)^e_wt_kel
+    kel <- (kel_nonrenal + kel_renal * CRCL / crcl_ref) * (WT / wt_ref)^cov_wt_kel
 
     # ESM equations 1-2.
     d/dt(central) <- -(kel + k12) * central + k21 * peripheral1

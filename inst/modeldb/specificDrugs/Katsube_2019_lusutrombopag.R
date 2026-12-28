@@ -207,19 +207,19 @@ Katsube_2019_lusutrombopag <- function() {
     lfdepot_mix30 <- fixed(log(0.813)); label("Relative bioavailability F1, 3.0 mg as 4 x 0.25 mg + 1 x 2 mg tablets fed (unitless)") # Table 2 '3.0 mg (4 x 0.25 mg tablets and 1 x 2 mg tablet) in the fed state' 0.813 (fixed)
 
     # ---- PK covariate effects (Table 2 and its footnote equations) ----
-    e_wt_cl <- fixed(0.75); label("Power exponent of (WT/64.0) on CL/F (unitless)") # Table 2 'CL/F Effect of WT' 0.750 (fixed)
-    e_wt_vc <- fixed(1); label("Power exponent of (WT/64.0) on V2/F (unitless)") # Table 2 'V2/F Effect of WT' 1.00 (fixed)
-    e_wt_vp <- fixed(1); label("Power exponent of (WT/64.0) on V3/F (unitless)") # Table 2 'V3/F Effect of WT' 1.00 (fixed)
-    e_sexf_cl <- log(0.874); label("Log multiplicative effect of female sex on CL/F (unitless)") # Table 2 'CL/F Effect of sex' 0.874 (RSE 3.5%)
-    e_race_japanese_cl <- log(0.868); label("Log multiplicative effect of Japanese ethnicity on CL/F (unitless)") # Table 2 'CL/F Effect of ethnicity' 0.868 (RSE 4.1%)
-    e_cld_cl <- log(0.870); label("Log multiplicative effect of CLD-patient population on CL/F (unitless)") # Table 2 'CL/F Effect of subject population' 0.870 (RSE 4.9%)
-    e_cld_vc <- log(1.46); label("Log multiplicative effect of CLD-patient population on V2/F (unitless)") # Table 2 'V2/F Effect of subject population' 1.46 (RSE 7.1%)
+    cov_wt_cl <- fixed(0.75); label("Power exponent of (WT/64.0) on CL/F (unitless)") # Table 2 'CL/F Effect of WT' 0.750 (fixed)
+    cov_wt_vc <- fixed(1); label("Power exponent of (WT/64.0) on V2/F (unitless)") # Table 2 'V2/F Effect of WT' 1.00 (fixed)
+    cov_wt_vp <- fixed(1); label("Power exponent of (WT/64.0) on V3/F (unitless)") # Table 2 'V3/F Effect of WT' 1.00 (fixed)
+    cov_sexf_cl <- log(0.874); label("Log multiplicative effect of female sex on CL/F (unitless)") # Table 2 'CL/F Effect of sex' 0.874 (RSE 3.5%)
+    cov_race_japanese_cl <- log(0.868); label("Log multiplicative effect of Japanese ethnicity on CL/F (unitless)") # Table 2 'CL/F Effect of ethnicity' 0.868 (RSE 4.1%)
+    cov_cld_cl <- log(0.870); label("Log multiplicative effect of CLD-patient population on CL/F (unitless)") # Table 2 'CL/F Effect of subject population' 0.870 (RSE 4.9%)
+    cov_cld_vc <- log(1.46); label("Log multiplicative effect of CLD-patient population on V2/F (unitless)") # Table 2 'V2/F Effect of subject population' 1.46 (RSE 7.1%)
 
     # ---- PD structural parameters (Table 2, 'PD parameters') ----
     lktr <- log(0.0320); label("Platelet-precursor maturation (transit) rate constant KM (1/h)") # Table 2 'KM' 0.0320 /h (RSE 5.3%)
     lkout <- log(0.00863); label("Platelet elimination rate constant KL (1/h)") # Table 2 'KL' 0.00863 /h (RSE 10.2%)
     lslope <- log(9.08); label("Linear drug-effect slope SLOP on plasma lusutrombopag (mL/ug)") # Table 2 'Typical SLOP' 9.08 mL/ug (RSE 4.8%)
-    e_cps_ge9_slope <- log(1.69); label("Log multiplicative effect of Child-Pugh score >= 9 on SLOP (unitless)") # Table 2 'Effect of CPS >= 9' 1.69 (RSE 12.7%)
+    cov_cps_ge9_slope <- log(1.69); label("Log multiplicative effect of Child-Pugh score >= 9 on SLOP (unitless)") # Table 2 'Effect of CPS >= 9' 1.69 (RSE 12.7%)
     lrbase <- log(3.92); label("Baseline platelet count PLT0 (10^4/uL)") # Table 2 'PLT0' 3.92 x 10^4/uL (RSE 1.6%)
 
     # ---- Interindividual variability (Table 2, variances) ----
@@ -252,10 +252,10 @@ Katsube_2019_lusutrombopag <- function() {
       FORM_LUSUTROMBOPAG_MIX30
 
     # ---- Individual PK parameters (Table 2 footnote equations) ----
-    cl <- exp(lcl + etalcl + e_sexf_cl * SEXF + e_race_japanese_cl * RACE_JAPANESE + e_cld_cl * cld) *
-      (WT / 64.0)^e_wt_cl
-    vc <- exp(lvc + etalvc + e_cld_vc * cld) * (WT / 64.0)^e_wt_vc
-    vp <- exp(lvp) * (WT / 64.0)^e_wt_vp
+    cl <- exp(lcl + etalcl + cov_sexf_cl * SEXF + cov_race_japanese_cl * RACE_JAPANESE + cov_cld_cl * cld) *
+      (WT / 64.0)^cov_wt_cl
+    vc <- exp(lvc + etalvc + cov_cld_vc * cld) * (WT / 64.0)^cov_wt_vc
+    vp <- exp(lvp) * (WT / 64.0)^cov_wt_vp
     q <- exp(lq)
     vp2 <- exp(lvp2)
     q2 <- exp(lq2)
@@ -275,7 +275,7 @@ Katsube_2019_lusutrombopag <- function() {
     # ---- Individual PD parameters ----
     ktr <- exp(lktr + etalktr)
     kout <- exp(lkout + etalkout)
-    slope <- exp(lslope + etalslope + e_cps_ge9_slope * cps_ge9)
+    slope <- exp(lslope + etalslope + cov_cps_ge9_slope * cps_ge9)
     rbase <- exp(lrbase + etalrbase)
     # Steady-state production rate KPR = PLT0 x KL (Methods).
     kin <- rbase * kout

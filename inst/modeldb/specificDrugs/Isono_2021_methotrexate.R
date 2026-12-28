@@ -159,8 +159,8 @@ Isono_2021_methotrexate <- function() {
 
     # Covariate exponents on CL (Table 3; final-model equation
     # 'CL = 4.90 (Ccr/94.5)^0.456 (UV/HV)^0.458').
-    e_crcl_cl <- 0.456; label("Power exponent of creatinine clearance on CL (unitless)") # Table 3 theta5 'Ccr on CL' = 0.456 (95% CI 0.22-0.69)
-    e_urine_hydration_ratio_cl <- 0.458; label("Power exponent of the urine/hydration volume ratio on CL (unitless)") # Table 3 theta6 'UV/HV on CL' = 0.458 (95% CI 0.39-0.53)
+    cov_crcl_cl <- 0.456; label("Power exponent of creatinine clearance on CL (unitless)") # Table 3 theta5 'Ccr on CL' = 0.456 (95% CI 0.22-0.69)
+    cov_urine_hydration_ratio_cl <- 0.458; label("Power exponent of the urine/hydration volume ratio on CL (unitless)") # Table 3 theta6 'UV/HV on CL' = 0.458 (95% CI 0.39-0.53)
 
     # Between-subject variability, exponential. Table 3 reports IIV as CV%
     # (CL 23.5%, V2 16.1%), converted with omega^2 = log(1 + CV^2). Results:
@@ -181,7 +181,7 @@ Isono_2021_methotrexate <- function() {
     # Individual PK parameters (final-model equation, Results). Both
     # covariates may change between records (serum creatinine and daily urine
     # volume were re-measured during each course).
-    cl <- exp(lcl + etalcl) * (CRCL / 94.5)^e_crcl_cl * URINE_HYDRATION_RATIO^e_urine_hydration_ratio_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 94.5)^cov_crcl_cl * URINE_HYDRATION_RATIO^cov_urine_hydration_ratio_cl
     vc <- exp(lvc)
     vp <- exp(lvp + etalvp)
     q <- exp(lq)

@@ -26,7 +26,7 @@ Hao_2018_tacrolimus <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (CYP3A5 *3/*3 nonexpresser)",
-      notes = "Time-fixed germline genotype derived from rs776746 (CYP3A5 A6986G); the *1 (A) allele encodes functional CYP3A5 protein, the *3 (G) allele creates a cryptic splice site and yields nonfunctional protein. In the Hao 2018 cohort (n = 28) the genotype distribution was *3/*3 = 21 (75%), *1/*3 = 6 (21.4%), *1/*1 = 1 (3.6%); CYP3A5_EXPR = 1 for the 7 *1 carriers, 0 for the 21 nonexpressers. Multiplicative effect on CL/F as `e_cyp3a5_expr_cl ^ CYP3A5_EXPR` with `e_cyp3a5_expr_cl = 1.60` (60% higher CL/F in expressers). Hao 2018 Table 2 final model equation: F_CYP3A5 = theta_3 = 1.60 if *1/*1 or *1/*3; F_CYP3A5 = 1 if *3/*3.",
+      notes = "Time-fixed germline genotype derived from rs776746 (CYP3A5 A6986G); the *1 (A) allele encodes functional CYP3A5 protein, the *3 (G) allele creates a cryptic splice site and yields nonfunctional protein. In the Hao 2018 cohort (n = 28) the genotype distribution was *3/*3 = 21 (75%), *1/*3 = 6 (21.4%), *1/*1 = 1 (3.6%); CYP3A5_EXPR = 1 for the 7 *1 carriers, 0 for the 21 nonexpressers. Multiplicative effect on CL/F as `cov_cyp3a5_expr_cl ^ CYP3A5_EXPR` with `cov_cyp3a5_expr_cl = 1.60` (60% higher CL/F in expressers). Hao 2018 Table 2 final model equation: F_CYP3A5 = theta_3 = 1.60 if *1/*1 or *1/*3; F_CYP3A5 = 1 if *3/*3.",
       source_name = "FLAG1"
     )
   )
@@ -68,14 +68,14 @@ Hao_2018_tacrolimus <- function() {
     # "The allometric size approach was used by implementing the body weight
     # into the basic model (the allometric coefficients fixed at 0.75 for CL
     # and 1 for V)." Theory-based and held fixed during estimation.
-    e_wt_cl <- fixed(0.75) ; label("Allometric exponent of (WT/70) on CL/F; theory value (unitless)")   # Hao 2018 Methods 'Covariate analysis'
-    e_wt_vc <- fixed(1)    ; label("Allometric exponent of (WT/70) on V/F; theory value (unitless)")    # Hao 2018 Methods 'Covariate analysis'
+    cov_wt_cl <- fixed(0.75) ; label("Allometric exponent of (WT/70) on CL/F; theory value (unitless)")   # Hao 2018 Methods 'Covariate analysis'
+    cov_wt_vc <- fixed(1)    ; label("Allometric exponent of (WT/70) on V/F; theory value (unitless)")    # Hao 2018 Methods 'Covariate analysis'
 
     # Covariate effect on CL/F -- Hao 2018 Table 2 final model equation:
     #   CL/F = theta_2 * (WT/70)^0.75 * F_CYP3A5
     # with F_CYP3A5 = theta_3 = 1.60 if *1/*1 or *1/*3; F_CYP3A5 = 1 if *3/*3.
-    # Equivalent encoding: F_CYP3A5 = e_cyp3a5_expr_cl ^ CYP3A5_EXPR.
-    e_cyp3a5_expr_cl <- 1.60 ; label("CYP3A5*1-carrier multiplicative factor on CL/F (expressers have 60% higher CL/F) (unitless)")  # Hao 2018 Table 2 theta_3 = 1.60 (SE 23.8%)
+    # Equivalent encoding: F_CYP3A5 = cov_cyp3a5_expr_cl ^ CYP3A5_EXPR.
+    cov_cyp3a5_expr_cl <- 1.60 ; label("CYP3A5*1-carrier multiplicative factor on CL/F (expressers have 60% higher CL/F) (unitless)")  # Hao 2018 Table 2 theta_3 = 1.60 (SE 23.8%)
 
     # Diagonal inter-individual variability on ka, V/F, CL/F. Hao 2018 Table 2
     # reports IIV as %CV from an exponential (log-normal) model. Variances on
@@ -103,12 +103,12 @@ Hao_2018_tacrolimus <- function() {
     wt70 <- WT / 70
 
     # CYP3A5 multiplier on CL/F: 1.60 if CYP3A5_EXPR = 1 (carrier); 1.0 if 0.
-    f_cyp3a5 <- e_cyp3a5_expr_cl ^ CYP3A5_EXPR
+    f_cyp3a5 <- cov_cyp3a5_expr_cl ^ CYP3A5_EXPR
 
     # Individual PK parameters with Hao 2018 covariate equations.
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * wt70 ^ e_wt_cl * f_cyp3a5
-    vc <- exp(lvc + etalvc) * wt70 ^ e_wt_vc
+    cl <- exp(lcl + etalcl) * wt70 ^ cov_wt_cl * f_cyp3a5
+    vc <- exp(lvc + etalvc) * wt70 ^ cov_wt_vc
 
     # One-compartment oral disposition with first-order absorption and
     # first-order elimination. Dose lands in `depot`; bioavailability is

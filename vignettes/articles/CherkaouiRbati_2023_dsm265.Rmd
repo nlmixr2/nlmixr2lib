@@ -65,7 +65,7 @@ files (supplement, Step 1-5 projects). The table below collects the key origins.
 | `ld1` (Tk,0)         | 2.85 h | Table 2 |
 | `ltlag` (Tlag,1)     | 0.147 h | Table 2 |
 | `lfrel` (F)          | 1 (fixed) | Table 2 |
-| `e_dose_frel`        | -0.102 | Table 2 (beta_F,Dose; transform log(dose/400)) |
+| `cov_dose_frel`        | -0.102 | Table 2 (beta_F,Dose; transform log(dose/400)) |
 | `lkgrow_liver` (GR_L) | 0.0716 1/h (fixed) | Table 3 |
 | `lkgrow_blood` (GR_B) | 0.0624 1/h (fixed) | Table 3 / Table S2 |
 | `lemax_liver`/`lemax_blood` (Emax) | 0.205 1/h (fixed) | Table 3 / Table S1 |

@@ -99,8 +99,8 @@ vandenBerg_2025_genericMab_allometricClVc_mbma <- function() {
     lq  <- fixed(log(0.54)); label("Intercompartmental clearance Q (L/day)")           # van den Berg 2025 Suppl. Figure S7 caption "Q = 0.54 L/d"; not weight-scaled in combination I
 
     # ----- Body-weight allometric exponents, combination I -----
-    e_wt_cl <- fixed(0.69); label("Allometric exponent of body weight on CL (unitless)")  # van den Berg 2025 Suppl. Figure S7 caption: "The median coefficients for both combinations were; I) CL_WT = 0.69, Vc_WT = 0.67"
-    e_wt_vc <- fixed(0.67); label("Allometric exponent of body weight on Vc (unitless)")  # van den Berg 2025 Suppl. Figure S7 caption, combination I
+    cov_wt_cl <- fixed(0.69); label("Allometric exponent of body weight on CL (unitless)")  # van den Berg 2025 Suppl. Figure S7 caption: "The median coefficients for both combinations were; I) CL_WT = 0.69, Vc_WT = 0.67"
+    cov_wt_vc <- fixed(0.67); label("Allometric exponent of body weight on Vc (unitless)")  # van den Berg 2025 Suppl. Figure S7 caption, combination I
 
     # =====================================================================
     # No inter-individual variability and no residual variability: the
@@ -116,8 +116,8 @@ vandenBerg_2025_genericMab_allometricClVc_mbma <- function() {
   model({
     # Allometric scaling on CL and Vc only, normalised to 70 kg
     # (Suppl. Figure S7 caption: P_40kg = P_ref * (WT/70)^P_WT).
-    cl <- exp(lcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
     vp <- exp(lvp)
     q  <- exp(lq)
 

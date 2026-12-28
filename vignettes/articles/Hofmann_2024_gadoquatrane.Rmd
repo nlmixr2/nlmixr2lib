@@ -79,13 +79,13 @@ collects them.
 | `lvp` (V2) | log(7.50 L) | Table S5-1 |
 | `lq2` (Q3) | log(0.0474 L/h) | Table S5-1 |
 | `lvp2` (V3) | log(1.31 L) | Table S5-1 |
-| `e_wt_cl_q`, `e_wt_vc_vp` | 0.75, 1 (fixed) | Results, Population Pharmacokinetic Evaluation |
+| `cov_wt_cl_q`, `cov_wt_vc_vp` | 0.75, 1 (fixed) | Results, Population Pharmacokinetic Evaluation |
 | reference weight | 69 kg | Table S5-1 footnote |
-| `e_crcl_cl` | 0.00471 per mL/min/1.73 m^2 | Table S5-1 'eGFR on CL 0.471 %' |
+| `cov_crcl_cl` | 0.00471 per mL/min/1.73 m^2 | Table S5-1 'eGFR on CL 0.471 %' |
 | reference eGFR | 110 mL/min/1.73 m^2 | Table S5-1 'eGFR on CL' description |
 | `etalcl`, `etalvc`, `etalvp` | 0.0131, 0.0317, 0.0110 | Table S5-1 omega^2 column |
 | `propSd` | sqrt(0.0330) = 0.1817 | Table S5-1 'prop_1 (sigma2)' |
-| `cl <- ... * (1 + e_crcl_cl * (CRCL - 110))` | linear | Table S5-1 'percent change in CL per one eGFR unit from the median' |
+| `cl <- ... * (1 + cov_crcl_cl * (CRCL - 110))` | linear | Table S5-1 'percent change in CL per one eGFR unit from the median' |
 | 3-compartment linear ODE | n/a | Results; Supplement Chapter 5 |
 | `e0` (QTcF model) | -0.25 ms | Figure 4 typical line at 0 umol/L (digitised) |
 | `slope` (QTcF model) | 0.00134 ms per umol Gd/L | Figure 4 typical line (digitised) |

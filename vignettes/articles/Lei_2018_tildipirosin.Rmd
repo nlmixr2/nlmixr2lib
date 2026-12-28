@@ -30,7 +30,7 @@ the intramuscular dose was then used *ex vivo* as the growth medium for
 was related to the PK/PD index AUC24h/MIC with an **inhibitory sigmoid Emax
 model**. The packaged model is that PK/PD-integration fit:
 
-$$E = e_0 - (e_0 - e_{max}) \frac{C^N}{C^N + EC_{50}^N}, \qquad C = \frac{AUC_{24h}}{MIC}$$
+$$E = e_0 - (e_0 - cov_{max}) \frac{C^N}{C^N + EC_{50}^N}, \qquad C = \frac{AUC_{24h}}{MIC}$$
 
 where `E` is the signed change in log10 CFU/mL over 24 h, `e0` is that change
 in drug-free serum (net growth) and `emax` the change at saturating exposure

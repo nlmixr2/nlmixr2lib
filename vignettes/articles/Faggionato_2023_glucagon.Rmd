@@ -67,8 +67,8 @@ str(readModelDb("Faggionato_2023_glucagon")()$population, give.attr = FALSE)
 | `lq` (BCL) | log(0.42 L/min) | Table III |
 | `lvp` | log(5.51 L) | Table III |
 | `ltlag` (t0) | log(10.55 min) | Table III |
-| `e_bsa_cl_q` | 0.75 (fixed) | Eq. (9)-(10) |
-| `e_wt_vc`, `e_bsa_vp` | 1 (fixed) | Eq. (8), (10) |
+| `cov_bsa_cl_q` | 0.75 (fixed) | Eq. (9)-(10) |
+| `cov_wt_vc`, `cov_bsa_vp` | 1 (fixed) | Eq. (8), (10) |
 | `etalcl`, `etalvc` | 0.19^2, 0.38^2, cov 0.75 x 0.19 x 0.38 | Table III, Eq. (11) |
 | `etalq` | 0.49^2 | Table III |
 | `etalvp` | 2.46^2 | Table III |

@@ -120,25 +120,25 @@ Leisegang_2024_satralizumab <- function() {
 
     # Initial distribution (Table 2; File S1 THETA(3), THETA(9))
     logitp_init_adaneg <- logit(0.652); label("Logit probability of starting in the transient ADA-negative state at BMI 24.22 kg/m^2 (unitless)") # Table 2 'Probability of starting in transient ADA negative' = 65.2% (RSE 9.9%)
-    e_bmi_logitp_init_adaneg <- 0.119; label("Linear BMI effect on logit(p_init_adaneg) (m^2/kg)") # Table 2 'Linear effect of BMI on probability of starting in transient ADA negative' = 0.119 (RSE 40%)
+    cov_bmi_logitp_init_adaneg <- 0.119; label("Linear BMI effect on logit(p_init_adaneg) (m^2/kg)") # Table 2 'Linear effect of BMI on probability of starting in transient ADA negative' = 0.119 (RSE 40%)
 
     # From transient ADA negative (Table 2; File S1 THETA(4), THETA(6), THETA(10), THETA(11))
     logitp_neg_pos <- logit(0.216); label("Logit probability of switching from transient ADA negative to transient ADA positive at time 0 (unitless)") # Table 2 'Probability of switching from transient ADA negative to transient ADA positive at time = 0' = 21.6% (RSE 30%)
     lthalf_neg_pos <- log(270); label("Log half-life of the linear-in-time decline of logit(p_neg_pos) at BMI 24.22 kg/m^2 and EXPO 1.42 mg*day/mL (day)") # Table 2 'Half-life of probability of switching from transient ADA negative to transient ADA positive' = 270 days (RSE 20%)
-    e_bmi_thalf_neg_pos <- 0.127; label("Exponential BMI effect on thalf_neg_pos (m^2/kg)") # Table 2 'Power coefficient of BMI effect on half-life ...' = 0.127 (RSE 30%); exponential per File S1 G12HLBMI
-    e_cav_thalf_neg_pos <- -1.08; label("Exponential exposure effect on thalf_neg_pos, per mg*day/mL of 28-day AUC (mL/(mg*day))") # Table 2 'Power coefficient of satralizumab exposure effect on half-life ...' = -1.08 (RSE 27%); exponential per File S1 G12HLEXPO
+    cov_bmi_thalf_neg_pos <- 0.127; label("Exponential BMI effect on thalf_neg_pos (m^2/kg)") # Table 2 'Power coefficient of BMI effect on half-life ...' = 0.127 (RSE 30%); exponential per File S1 G12HLBMI
+    cov_cav_thalf_neg_pos <- -1.08; label("Exponential exposure effect on thalf_neg_pos, per mg*day/mL of 28-day AUC (mL/(mg*day))") # Table 2 'Power coefficient of satralizumab exposure effect on half-life ...' = -1.08 (RSE 27%); exponential per File S1 G12HLEXPO
 
     # From transient ADA positive (Table 2; File S1 THETA(5), THETA(8), THETA(13))
     logitp_pos_neg <- logit(0.155); label("Logit probability of switching from transient ADA positive to transient ADA negative at BMI 24.22 kg/m^2 and lam_adapos 2.97 (unitless)") # Table 2 'Probability of switching from transient ADA positive to transient ADA negative' = 15.5% (RSE 31%)
-    e_lam_adapos_logitp_pos_neg <- -0.466; label("Linear effect of the individual titer rate (lam_adapos - 2.97) on logit(p_pos_neg) (unitless)") # Table 2 'Linear effect of ADA titer on probability of switching from transient ADA positive to transient ADA negative' = -0.466 (RSE 17%)
-    e_bmi_logitp_pos_neg <- -0.0457; label("Linear BMI effect on logit(p_pos_neg) (m^2/kg)") # Table 2 'Linear effect of BMI on probability of switching from transient ADA positive to transient ADA negative' = -0.0457 (RSE 43%)
+    cov_lam_adapos_logitp_pos_neg <- -0.466; label("Linear effect of the individual titer rate (lam_adapos - 2.97) on logit(p_pos_neg) (unitless)") # Table 2 'Linear effect of ADA titer on probability of switching from transient ADA positive to transient ADA negative' = -0.466 (RSE 17%)
+    cov_bmi_logitp_pos_neg <- -0.0457; label("Linear BMI effect on logit(p_pos_neg) (m^2/kg)") # Table 2 'Linear effect of BMI on probability of switching from transient ADA positive to transient ADA negative' = -0.0457 (RSE 43%)
 
     # Exposure effect on the ADA-positive titer rate (File S1 THETA(12) LAM2EXPO;
     # omitted from Table 2). Back-solved by the maintainers from Figure 2
     # bottom-right (p_pos_neg = 19.2%, 15.2%, 9.1% at CAV 30, 50, 80 ug/mL)
     # with the other Table 2 estimates; File S1's $THETA block prints 0.453
     # from a different run. Author query pending for the final estimate.
-    e_cav_lam_adapos <- fixed(0.42); label("Exponential exposure effect on lam_adapos, per mg*day/mL of 28-day AUC (mL/(mg*day))") # back-solved from Figure 2 bottom-right; not printed in Table 2
+    cov_cav_lam_adapos <- fixed(0.42); label("Exponential exposure effect on lam_adapos, per mg*day/mL of 28-day AUC (mL/(mg*day))") # back-solved from Figure 2 bottom-right; not printed in Table 2
 
     # IIV (Table 2: 2.97 (0.81), RSE of the variance 10%; File S1 ETA(2) on LAM2)
     etallam_adapos ~ 0.81 # Table 2 between-subject variability of the transient ADA-positive titer rate = 0.81
@@ -150,21 +150,21 @@ Leisegang_2024_satralizumab <- function() {
 
     # Emission rates (File S1 LAM1, LAM2; LAM2EXPO = exp(THETA(12) * (EXPO - 1.42)))
     lam_adaneg <- exp(llam_adaneg)
-    lam_adapos <- exp(llam_adapos + e_cav_lam_adapos * (expo - 1.42) + etallam_adapos)
+    lam_adapos <- exp(llam_adapos + cov_cav_lam_adapos * (expo - 1.42) + etallam_adapos)
 
     # Initial distribution (File S1 DELTA1 with DELTA1BMI)
-    p_init_adaneg <- expit(logitp_init_adaneg + e_bmi_logitp_init_adaneg * (BMI - 24.22))
+    p_init_adaneg <- expit(logitp_init_adaneg + cov_bmi_logitp_init_adaneg * (BMI - 24.22))
 
     # Transient ADA negative -> positive: logit falls by log(2) / thalf per day
     # (File S1 G12 = TVG12 - log(2) / G12HL * TIME; G12HL with exponential
     # BMI and EXPO effects)
-    thalf_neg_pos <- exp(lthalf_neg_pos + e_bmi_thalf_neg_pos * (BMI - 24.22) + e_cav_thalf_neg_pos * (expo - 1.42))
+    thalf_neg_pos <- exp(lthalf_neg_pos + cov_bmi_thalf_neg_pos * (BMI - 24.22) + cov_cav_thalf_neg_pos * (expo - 1.42))
     p_neg_pos_raw <- expit(logitp_neg_pos - log(2) / thalf_neg_pos * time)
 
     # Transient ADA positive -> negative: constant in time, BMI effect and
     # feedback of the individual titer rate (File S1 G21 = TVG21 +
     # THETA(8) * (LAM2 - THETA(2)))
-    p_pos_neg_raw <- expit(logitp_pos_neg + e_bmi_logitp_pos_neg * (BMI - 24.22) + e_lam_adapos_logitp_pos_neg * (lam_adapos - 2.97))
+    p_pos_neg_raw <- expit(logitp_pos_neg + cov_bmi_logitp_pos_neg * (BMI - 24.22) + cov_lam_adapos_logitp_pos_neg * (lam_adapos - 2.97))
 
     # Auto-correlation between serial observations (Table 2 half-life; the
     # multiplier on GAMMA(1,2) and GAMMA(2,1) for TIME > 0 in File S1)

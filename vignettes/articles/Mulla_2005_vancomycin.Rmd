@@ -44,10 +44,10 @@ The per-parameter origin is recorded as an in-file comment next to each `ini()` 
 |----------------------|-------|-----------------|
 | `lcl` | `log(4.3)` L*umol/L/h/kg (SE 0.24) | Mulla 2005 Table 3 (p. 271): `CL = 4.3 / Cr` if Age > 1000 days |
 | `lcl_pna0` | `log(2.4)` L*umol/L/h/kg (SE 0.18) | Mulla 2005 Table 3 (p. 271): `CL = [2.4 + 0.0018 * Age (days)] / Cr` if Age < 1000 days |
-| `e_age_cl` | `0.0018` L*umol/L/h/kg/day | Mulla 2005 Table 3 (p. 271) and Table 2 footnote b (p. 269) |
+| `cov_age_cl` | `0.0018` L*umol/L/h/kg/day | Mulla 2005 Table 3 (p. 271) and Table 2 footnote b (p. 269) |
 | `lq` | `log(0.09)` L/h/kg (SE 0.023) | Mulla 2005 Table 3 (p. 271): `Q = 0.09 L/kg/h` |
 | `lvc` | `log(0.45)` L/kg (SE 0.038) | Mulla 2005 Table 3 (p. 271): `V1 = 0.45 L/kg` if Age < 4000 days |
-| `e_age_vc` | `0.37 - 0.45 = -0.08` L/kg (SE on V1 > 4000 d: 0.042) | Mulla 2005 Table 2 `(V1 - theta5) * Weight` (p. 269) and Table 3 `V1 = 0.37 L/kg` if Age > 4000 days (p. 271) |
+| `cov_age_vc` | `0.37 - 0.45 = -0.08` L/kg (SE on V1 > 4000 d: 0.042) | Mulla 2005 Table 2 `(V1 - theta5) * Weight` (p. 269) and Table 3 `V1 = 0.37 L/kg` if Age > 4000 days (p. 271) |
 | `lvp` | `log(0.25)` L/kg (SE 0.037) | Mulla 2005 Table 3 (p. 271): `VT = 0.25 L/kg` |
 | `etalcl` | `log(1 + 0.25^2)` = `0.0606` (25% CV) | Mulla 2005 Table 3 (p. 271): Population variability CL = 25% CV; diagonal covariance (Methods, p. 266) |
 | `etalvc` | `log(1 + 0.25^2)` = `0.0606` (25% CV) | Mulla 2005 Table 3 (p. 271): Population variability V1 = 25% CV |
@@ -580,7 +580,7 @@ The starred (>20%) differences in the PKNCA `t1/2` table above reflect a structu
 
 # Assumptions and deviations
 
-- **Table 3 vs. prose value for `V1` (`Age > 4000 days`):** Table 3 (p. 271, final parameter estimates with standard errors) reports `V1 = 0.37 L/kg` (SE `0.042`) for `Age > 4000 days`, and Table 4 reports a mean adult Bayesian posterior `V1` of `0.37 (0.08) L/kg`, whereas the Abstract (p. 265) and Discussion (p. 274) prose state `0.36 L/kg`. Following the final parameter table (Table 3), the packaged model uses `0.37 L/kg` (encoded as `e_age_vc = 0.37 - 0.45 = -0.08 L/kg` to match Table 2's `(V1 - theta5) * Weight` shift). The 0.01 L/kg difference shifts steady-state peak concentrations in adults by approximately 1%.
+- **Table 3 vs. prose value for `V1` (`Age > 4000 days`):** Table 3 (p. 271, final parameter estimates with standard errors) reports `V1 = 0.37 L/kg` (SE `0.042`) for `Age > 4000 days`, and Table 4 reports a mean adult Bayesian posterior `V1` of `0.37 (0.08) L/kg`, whereas the Abstract (p. 265) and Discussion (p. 274) prose state `0.36 L/kg`. Following the final parameter table (Table 3), the packaged model uses `0.37 L/kg` (encoded as `cov_age_vc = 0.37 - 0.45 = -0.08 L/kg` to match Table 2's `(V1 - theta5) * Weight` shift). The 0.01 L/kg difference shifts steady-state peak concentrations in adults by approximately 1%.
 - **Piecewise clearance boundary at 1000 days:** Table 3 specifies `CL = [2.4 + 0.0018 * Age (days)] / Cr` for `Age < 1000 days` (which approaches `4.2 / Cr` at 1000 days) and `4.3 / Cr` for `Age > 1000 days`, leaving a small 0.1-unit (2.3%) step attributable to rounding of the published coefficients. The model implements Table 3 verbatim with `age_days < 1000` vs. `age_days >= 1000` (and `age_days < 4000` vs. `age_days >= 4000` for `V1`).
 - **Age unit conversion:** Canonical `AGE` is supplied in years and converted inside `model()` using `age_days <- AGE * 365.25`. Table 5 uses 365 days for 1 year; the 0.07% difference changes 1-year clearance by less than 0.02%.
 - **IIV variance conversion:** Table 3 reports interindividual variability as percent coefficients of variation (`25%`, `25%`, `91%`, `48%`) under a log-normal distribution (Methods, p. 266); these are converted to log-scale variances via `omega^2 = log(1 + CV^2)`.

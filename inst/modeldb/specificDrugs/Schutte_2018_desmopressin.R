@@ -64,9 +64,9 @@ Schutte_2018_desmopressin <- function() {
     # Covariate effects on baseline FVIII, V1 and CL (Schutte 2018 Eqs. 1-3 with
     # FVIIIRECENT available; the missing-FVIIIRECENT branch is documented in the
     # validation vignette and not encoded here).
-    e_fviiirecent_base <-  0.74; label("Power exponent of FVIIIRECENT on baseline FVIII (unitless)")   # Schutte 2018 Table 2: FVIII recent on baseline = 0.74, RSE 18%
-    e_fviiirecent_vc   <- -0.61; label("Power exponent of FVIIIRECENT on V1 (unitless)")               # Schutte 2018 Table 2: FVIII recent on V1      = -0.61, RSE 16%
-    e_fviiirecent_cl   <- -0.73; label("Power exponent of FVIIIRECENT on CL (unitless)")               # Schutte 2018 Table 2: FVIII recent on CL      = -0.73, RSE 10%
+    cov_fviiirecent_base <-  0.74; label("Power exponent of FVIIIRECENT on baseline FVIII (unitless)")   # Schutte 2018 Table 2: FVIII recent on baseline = 0.74, RSE 18%
+    cov_fviiirecent_vc   <- -0.61; label("Power exponent of FVIIIRECENT on V1 (unitless)")               # Schutte 2018 Table 2: FVIII recent on V1      = -0.61, RSE 16%
+    cov_fviiirecent_cl   <- -0.73; label("Power exponent of FVIIIRECENT on CL (unitless)")               # Schutte 2018 Table 2: FVIII recent on CL      = -0.73, RSE 10%
 
     # Inter-individual variability. Schutte 2018 Table 2 final-model column reports
     # IIV as CV% (37% baseline FVIII, 43% V1, 50% CL) with a negative correlation
@@ -91,9 +91,9 @@ Schutte_2018_desmopressin <- function() {
   model({
     # Individual PK parameters with the FVIIIRECENT power-scaling covariate
     # (Schutte 2018 Eqs. 1-3, FVIIIRECENT-available branch).
-    rbase_fviii <- exp(lrbase_fviii + etalrbase_fviii) * (FVIIIRECENT / 0.15)^e_fviiirecent_base
-    vc         <- exp(lvc         + etalvc)         * (FVIIIRECENT / 0.15)^e_fviiirecent_vc
-    cl         <- exp(lcl         + etalcl)         * (FVIIIRECENT / 0.15)^e_fviiirecent_cl
+    rbase_fviii <- exp(lrbase_fviii + etalrbase_fviii) * (FVIIIRECENT / 0.15)^cov_fviiirecent_base
+    vc         <- exp(lvc         + etalvc)         * (FVIIIRECENT / 0.15)^cov_fviiirecent_vc
+    cl         <- exp(lcl         + etalcl)         * (FVIIIRECENT / 0.15)^cov_fviiirecent_cl
     ka         <- exp(lka)
     vp         <- exp(lvp)
     q          <- exp(lq)

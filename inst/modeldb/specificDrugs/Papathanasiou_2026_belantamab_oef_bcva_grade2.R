@@ -7,7 +7,7 @@ Papathanasiou_2026_belantamab_oef_bcva_grade2 <- function() {
     "fitted to the pooled belantamab mafodotin + bortezomib +",
     "dexamethasone (BVd) arms of DREAMM-6 Arm B and DREAMM-7 (n = 349)",
     "(Papathanasiou 2026). logit(prob_oef_bcva_grade2) = logite0 +",
-    "e_cav_logit * CAV. Supplementary Table 7 prints only the odds",
+    "cov_cav_logit * CAV. Supplementary Table 7 prints only the odds",
     "ratio for this endpoint ( 2.49 per 2 ug/mL of Cavg); the slope is",
     "log(OR)/2. The intercept is NOT printed: it was back-solved from",
     "the logistic score equation (the mean fitted probability of a",
@@ -76,7 +76,7 @@ Papathanasiou_2026_belantamab_oef_bcva_grade2 <- function() {
     # Supplementary Methods (2 ug/mL for Cavg, 3 g/L IgG, 25 x 10^9/L
     # platelets, 0.22 ng/mL cys-mcMMAF Cmax; 1 otherwise).
     logite0 <- -2.2135; label("Logit of the probability with every covariate at zero (unitless)") # back-solved: the logistic score equation (mean fitted probability = observed incidence, 277/349 = 79.4% in Supplementary Table 6) over the Figure 1 Cavg reconstruction; not printed
-    e_cav_logit <- log(2.49) / 2; label("Log-odds change per unit of Cycle 1 belantamab mafodotin Cavg (1/(ug/mL))") # Supplementary Table 7 'Probability of grade >=2 BCVA event (KVA scale)' Cavg OR 2.49 (1.85, 3.44) per 2 ug/mL
+    cov_cav_logit <- log(2.49) / 2; label("Log-odds change per unit of Cycle 1 belantamab mafodotin Cavg (1/(ug/mL))") # Supplementary Table 7 'Probability of grade >=2 BCVA event (KVA scale)' Cavg OR 2.49 (1.85, 3.44) per 2 ug/mL
 
     # The source likelihood is Bernoulli with no residual error; this
     # placeholder only lets the nlmixr2 observation machinery accept the
@@ -85,7 +85,7 @@ Papathanasiou_2026_belantamab_oef_bcva_grade2 <- function() {
   })
   model({
     logit_p <- logite0 +
-      e_cav_logit * CAV
+      cov_cav_logit * CAV
     prob_oef_bcva_grade2 <- expit(logit_p)
     prob_oef_bcva_grade2 ~ add(addSd_prob_oef_bcva_grade2)
   })

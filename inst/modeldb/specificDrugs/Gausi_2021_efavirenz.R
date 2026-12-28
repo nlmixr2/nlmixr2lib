@@ -237,20 +237,20 @@ Gausi_2021_efavirenz <- function() {
     fu <- fixed(0.005)
     label("Unbound fraction of efavirenz in plasma (fraction)")                               # Table 3 'fu, %' 0.5 Fixed; Methods 'fixed to 0.5%'
 
-    e_preg_clint <- 0.159
+    cov_preg_clint <- 0.159
     label("Fractional increase in intrinsic clearance during pregnancy (fraction)")           # Table 3 'Pregnancy effect on CL, %' +15.9 (9.75 to 21.9)
-    e_conmed_isoniazid_clint <- -0.0687
+    cov_conmed_isoniazid_clint <- -0.0687
     label("Fractional change in intrinsic clearance with isoniazid, CYP2B6 normal metabolizers (fraction)")           # Table 3 'INH effect on CL/F ... in CYP2B6 fast metabolizers, %' -6.87 (-12.1 to -1.13)
-    e_conmed_isoniazid_clint_impm <- -0.134
+    cov_conmed_isoniazid_clint_impm <- -0.134
     label("Fractional change in intrinsic clearance with isoniazid, CYP2B6 intermediate and slow metabolizers (fraction)") # Table 3 'INH effect on CL/F ... in CYP2B6 intermediate and slow metabolizers, %' -13.4 (-17.3 to -9.06)
 
     # Allometric exponents: the paper states allometric scaling on all
     # clearance and volume parameters (Methods, ref 27) without printing
     # the exponents; 0.75 and 1 are the theory-based values the same group
     # fixes.
-    e_ffm_cl <- fixed(0.75)
+    cov_ffm_cl <- fixed(0.75)
     label("Allometric exponent of fat-free mass on clearances and hepatic flow (unitless)")   # Methods 'Allometric scaling was applied on all clearance and volume of distribution parameters'
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on volumes (unitless)")                         # Methods 'Allometric scaling was applied on all clearance and volume of distribution parameters'
 
     # Table 3 footnote b: 'approximate percentage CV' of a log-normal
@@ -279,13 +279,13 @@ Gausi_2021_efavirenz <- function() {
     # independent of pregnancy (Results). Both effects act on CLint, so each
     # moves the oral clearance CL/F = fu * CLint by exactly its printed
     # percentage.
-    e_inh <- cyp2b6_nm * e_conmed_isoniazid_clint + (CYP2B6_IM + CYP2B6_PM) * e_conmed_isoniazid_clint_impm
-    clint <- exp(lclint_typ + etalclint) * (FFM / 39)^e_ffm_cl *
-      (1 + e_preg_clint * PREG) * (1 + e_inh * CONMED_ISONIAZID)
-    vc <- exp(lvc) * (WT / 67)^e_wt_vc
-    vp <- exp(lvp) * (WT / 67)^e_wt_vc
-    q <- exp(lq) * (FFM / 39)^e_ffm_cl
-    q_liver <- exp(lq_liver) * (FFM / 39)^e_ffm_cl
+    e_inh <- cyp2b6_nm * cov_conmed_isoniazid_clint + (CYP2B6_IM + CYP2B6_PM) * cov_conmed_isoniazid_clint_impm
+    clint <- exp(lclint_typ + etalclint) * (FFM / 39)^cov_ffm_cl *
+      (1 + cov_preg_clint * PREG) * (1 + e_inh * CONMED_ISONIAZID)
+    vc <- exp(lvc) * (WT / 67)^cov_wt_vc
+    vp <- exp(lvp) * (WT / 67)^cov_wt_vc
+    q <- exp(lq) * (FFM / 39)^cov_ffm_cl
+    q_liver <- exp(lq_liver) * (FFM / 39)^cov_ffm_cl
     ka <- exp(lka + etaiov_lka)
     mtt <- exp(lmtt + etaiov_lmtt)
     ntr <- exp(lntr)

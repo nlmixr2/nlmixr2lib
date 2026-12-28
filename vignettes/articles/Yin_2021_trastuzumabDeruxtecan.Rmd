@@ -114,14 +114,14 @@ table below collects them in one place for review.
 | `lvc` (V1_intact, L)               | log(2.77)  | Yin 2021 Table 1, V1_intact = 2.77 L                  |
 | `lq`  (Q_intact, L/day)            | log(0.199) | Yin 2021 Table 1, Q_intact = 0.199 L/day              |
 | `lvp` (V2_intact, L)               | log(5.16)  | Yin 2021 Table 1, V2_intact = 5.16 L                  |
-| `e_wt_cl`     (power, WT on CL)    | 0.370      | Yin 2021 Table 1, Body weight on CL_intact            |
-| `e_alb_cl`    (power, ALB on CL)   | -0.533     | Yin 2021 Table 1, Albumin on CL_intact                |
-| `e_tumsz_cl`  (power, TUMSZ on CL) | 0.0710     | Yin 2021 Table 1, Tumor size on CL_intact             |
-| `e_japan_cl`  (frac., REGION_JAPAN) | -0.0970    | Yin 2021 Table 1, Country (Japan) on CL_intact        |
-| `e_male_cl`   (frac., (1 - SEXF))  | 0.174      | Yin 2021 Table 1, Sex (male) on CL_intact             |
-| `e_wt_vc`     (power, WT on Vc)    | 0.489      | Yin 2021 Table 1, Body weight on V1_intact            |
-| `e_male_vc`   (frac., (1 - SEXF))  | 0.197      | Yin 2021 Table 1, Sex (male) on V1_intact             |
-| `e_japan_vp`  (frac., REGION_JAPAN) | -0.262     | Yin 2021 Table 1, Country (Japan) on V2_intact        |
+| `cov_wt_cl`     (power, WT on CL)    | 0.370      | Yin 2021 Table 1, Body weight on CL_intact            |
+| `cov_alb_cl`    (power, ALB on CL)   | -0.533     | Yin 2021 Table 1, Albumin on CL_intact                |
+| `cov_tumsz_cl`  (power, TUMSZ on CL) | 0.0710     | Yin 2021 Table 1, Tumor size on CL_intact             |
+| `cov_japan_cl`  (frac., REGION_JAPAN) | -0.0970    | Yin 2021 Table 1, Country (Japan) on CL_intact        |
+| `cov_male_cl`   (frac., (1 - SEXF))  | 0.174      | Yin 2021 Table 1, Sex (male) on CL_intact             |
+| `cov_wt_vc`     (power, WT on Vc)    | 0.489      | Yin 2021 Table 1, Body weight on V1_intact            |
+| `cov_male_vc`   (frac., (1 - SEXF))  | 0.197      | Yin 2021 Table 1, Sex (male) on V1_intact             |
+| `cov_japan_vp`  (frac., REGION_JAPAN) | -0.262     | Yin 2021 Table 1, Country (Japan) on V2_intact        |
 | IIV block `etalcl + etalvc`        | c(0.0630, 0.0210, 0.0250) | Yin 2021 Table 1, Var(CL), Cov(CL,V1), Var(V1) |
 | `etalq`                            | 0.0900     | Yin 2021 Table 1, Var(Q_intact) = 0.0900              |
 | `etalvp`                           | 0.430      | Yin 2021 Table 1, Var(V2_intact) = 0.430              |

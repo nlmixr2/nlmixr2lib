@@ -67,8 +67,8 @@ Liu_2019_morphine <- function() {
     lq2 <- fixed(log(19.5)); label("Central-deep peripheral intercompartmental clearance for a 70 kg adult, Qcd,std (L/h)") # Table 2 'Qcd,std' = 19.5 L/hour (fixed); PML tvCl3 freeze 19.5
 
     # Allometric exponents (fixed; Methods 'Original DTO model', Supplementary Eq. 7-12).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of WT on CL, Qcp and Qcd (unitless)") # Supplementary Eq. 7, 9, 10 exponent 0.75; PML '(WT/70)**0.75'
-    e_wt_vc <- fixed(1); label("Allometric exponent of WT on Vc, Vp and Vd (unitless)") # Supplementary Eq. 8, 11, 12 exponent 1; PML '(WT/70)'
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of WT on CL, Qcp and Qcd (unitless)") # Supplementary Eq. 7, 9, 10 exponent 0.75; PML '(WT/70)**0.75'
+    cov_wt_vc <- fixed(1); label("Allometric exponent of WT on Vc, Vp and Vd (unitless)") # Supplementary Eq. 8, 11, 12 exponent 1; PML '(WT/70)'
 
     # Sigmoid postmenstrual-age maturation of CL (fixed; Supplementary Eq. 7).
     tmat50 <- fixed(58.3); label("Postmenstrual age at 50% CL maturation, CLmat50 (week)") # Table 2 'CLmat50' = 58.3 week (fixed); PML CLmat50 freeze 58.3
@@ -101,8 +101,8 @@ Liu_2019_morphine <- function() {
     pna_d <- PNA * 30.4375
 
     # Size and maturation (Supplementary Eq. 7-12).
-    fsize_cl <- (WT / 70)^e_wt_cl
-    fsize_vc <- (WT / 70)^e_wt_vc
+    fsize_cl <- (WT / 70)^cov_wt_cl
+    fsize_vc <- (WT / 70)^cov_wt_vc
     fmat_cl <- PAGE^hill_mat / (PAGE^hill_mat + tmat50^hill_mat)
     vc_pna_kdes <- exp(lvc_pna_kdes)
     fage_vc <- 1 + vc_pna_famp * exp(-vc_pna_kdes * pna_d)

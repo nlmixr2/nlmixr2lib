@@ -171,11 +171,11 @@ Esmaeili_2024_nirmatrelvir_covid19_platcov <- function() {
     logitt_detection <- log(2.13 / (20 - 2.13))
     label("Delay from infection to detection, NBA reference tzero, logit of tzero on (0, 20) days (unitless)") # Table S5 't0' = 2.13, 'logit[0,20]'
 
-    e_unvacc_tau <- -0.057
+    cov_unvacc_tau <- -0.057
     label("Unvaccinated / first-dose / no-record shift in log tau, log scale (unitless)") # Table S5 'Deviation from tau for unvaccinated/no record' = -0.057
-    e_platcov_tau <- -0.831
+    cov_platcov_tau <- -0.831
     label("PLATCOV shift in log tau, log scale (unitless)") # Table S5 row 'Deviation from tau' = -0.831 (printed 'for NBA Omicron Individuals'; see vignette)
-    e_platcov_t_detection <- 1.05
+    cov_platcov_t_detection <- 1.05
     label("PLATCOV shift in logit tzero, logit scale (unitless)") # Table S5 row 'Deviation from t0' = 1.05 (printed 'for NBA'; see vignette)
 
     lv0 <- fixed(log(97))
@@ -233,8 +233,8 @@ Esmaeili_2024_nirmatrelvir_covid19_platcov <- function() {
     phi <- exp(lphi + etalphi)
     delta <- exp(ldelta + etaldelta)
     m_adapt <- exp(lm_adapt + etalm_adapt)
-    tau_adapt <- exp(ltau_adapt + e_platcov_tau * STUDY_PLATCOV + e_unvacc_tau * (1 - SARS_VACCINE_GE2DOSES) + etaltau_adapt)
-    logittzero_i <- logitt_detection + e_platcov_t_detection * STUDY_PLATCOV + etalogitt_detection
+    tau_adapt <- exp(ltau_adapt + cov_platcov_tau * STUDY_PLATCOV + cov_unvacc_tau * (1 - SARS_VACCINE_GE2DOSES) + etaltau_adapt)
+    logittzero_i <- logitt_detection + cov_platcov_t_detection * STUDY_PLATCOV + etalogitt_detection
     t_detection <- 20 / (1 + exp(-logittzero_i))
     kel_virus <- exp(lkel_virus)
     ktr_eclipse <- exp(lktr_eclipse)

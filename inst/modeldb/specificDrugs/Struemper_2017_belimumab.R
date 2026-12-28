@@ -86,15 +86,15 @@ Struemper_2017_belimumab <- function() {
     # Effect column in Table 3 lists each as 9 (BWT/67)^e with no estimate ("-"), i.e. fixed.
     # The Vp exponent (0.8) is printed in the Table 3 row header "V_p [mL] 0.8";
     # see vignette Assumptions and deviations for the typesetting note.
-    e_wt_cl  <- fixed(0.75);   label("Allometric exponent of BWT on CL (unitless)")                               # Table 3 fixed
-    e_wt_vc  <- fixed(1.00);   label("Allometric exponent of BWT on Vc (unitless)")                               # Table 3 fixed; text Section 3.1.2
-    e_wt_q   <- fixed(0.75);   label("Allometric exponent of BWT on Q (unitless)")                                # Table 3 fixed
-    e_wt_vp  <- fixed(0.8);    label("Allometric exponent of BWT on Vp (unitless)")                               # Table 3 row header "V_p [mL] 0.8" (fixed)
+    cov_wt_cl  <- fixed(0.75);   label("Allometric exponent of BWT on CL (unitless)")                               # Table 3 fixed
+    cov_wt_vc  <- fixed(1.00);   label("Allometric exponent of BWT on Vc (unitless)")                               # Table 3 fixed; text Section 3.1.2
+    cov_wt_q   <- fixed(0.75);   label("Allometric exponent of BWT on Q (unitless)")                                # Table 3 fixed
+    cov_wt_vp  <- fixed(0.8);    label("Allometric exponent of BWT on Vp (unitless)")                               # Table 3 row header "V_p [mL] 0.8" (fixed)
 
     # Estimated covariate effects on CL and Vc (Struemper 2017 Table 3)
-    e_alb_cl <- -0.736;  label("Power exponent of baseline albumin on CL; reference 41 g/L (unitless)")                     # Table 3 BALB effect on CL
-    e_igg_cl <-  0.347;  label("Power exponent of baseline IgG on CL; reference 13.7 g/L (unitless)")                       # Table 3 BIGG effect on CL
-    e_bmi_vc <- -0.610;  label("Power exponent of baseline BMI on Vc, reference 24.7 kg/m^2 (unitless)")                    # Table 3 BBMI effect on Vc
+    cov_alb_cl <- -0.736;  label("Power exponent of baseline albumin on CL; reference 41 g/L (unitless)")                     # Table 3 BALB effect on CL
+    cov_igg_cl <-  0.347;  label("Power exponent of baseline IgG on CL; reference 13.7 g/L (unitless)")                       # Table 3 BIGG effect on CL
+    cov_bmi_vc <- -0.610;  label("Power exponent of baseline BMI on Vc, reference 24.7 kg/m^2 (unitless)")                    # Table 3 BBMI effect on Vc
 
     # Inter-individual variability (Struemper 2017 Table 3)
     # OMEGA(1,1) on CL, OMEGA(2,2) on V1 (Vc), OMEGA(2,1) = covariance(CL,V1); no Ka / F / ALAG IIV reported.
@@ -113,10 +113,10 @@ Struemper_2017_belimumab <- function() {
   model({
     # Individual PK parameters with allometric BWT scaling and estimated covariate effects
     ka   <- exp(lka)
-    cl   <- exp(lcl + etalcl) * (WT / 67)^e_wt_cl * (ALB / 41)^e_alb_cl * (IGG / 13.7)^e_igg_cl
-    vc   <- exp(lvc + etalvc) * (WT / 67)^e_wt_vc * (BMI / 24.7)^e_bmi_vc
-    q    <- exp(lq  + etalq)  * (WT / 67)^e_wt_q
-    vp   <- exp(lvp + etalvp) * (WT / 67)^e_wt_vp
+    cl   <- exp(lcl + etalcl) * (WT / 67)^cov_wt_cl * (ALB / 41)^cov_alb_cl * (IGG / 13.7)^cov_igg_cl
+    vc   <- exp(lvc + etalvc) * (WT / 67)^cov_wt_vc * (BMI / 24.7)^cov_bmi_vc
+    q    <- exp(lq  + etalq)  * (WT / 67)^cov_wt_q
+    vp   <- exp(lvp + etalvp) * (WT / 67)^cov_wt_vp
     fsc  <- exp(lfdepot)
     alag <- exp(ltlag)
 

@@ -74,7 +74,7 @@ as supplement S1 and are used for the virtual cohort below.
 | `LBM = 50.0 + 0.9 * (HT - 152)` (men), `45.5 + 0.9 * (HT - 152)` (women) | -- | Methods, text below Eq 3 |
 | `ffat_v` | 0.4 (fixed) | Methods, text below Eq 3 |
 | `lcl_nonrenal` (CLm) | 0.473 L/h | Table 2 |
-| `e_crcl_cl_renal` (fr) | 0.100 (fixed) | Table 2 |
+| `cov_crcl_cl_renal` (fr) | 0.100 (fixed) | Table 2 |
 | `lvc` (V1) | 0.278 L/kg LBMc | Table 2 |
 | `lq` (CL12) | 9.96 L/h (fixed) | Table 2 |
 | `lvp` (V2) | 0.686 L/kg LBMc | Table 2 |

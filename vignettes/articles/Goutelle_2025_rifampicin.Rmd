@@ -78,11 +78,11 @@ below collects every parameter and structural equation in one place.
 | `lcl_t50` (`DAY50`) | `log(1.64 * 24)` (1.64 days = 39.36 h, RSE 7.4%) | Table 2; ESM Figure S2 |
 | `cl_time_max` (`MAX_RIF`) | `1.60` (RSE 5.1%) | Table 2; ESM Figure S2 |
 | `cl_time_max_desacetylrif` (`MAX_25-dRIF`) | `2.11` (RSE 13.5%) | Table 2; ESM Figure S2 |
-| `e_ibw_vc` (`beta_V_IBW`) | `0.90` (RSE 37.7%) | Table 2 and footnote c |
-| `e_tbili_cl` (`beta_CLRIF_BILI`) | `-0.29` (RSE 22.1%) | Table 2 and footnote c |
-| `e_ibw_cl` (`beta_CLRIF_IBW`) | `1.33` (RSE 27.4%) | Table 2 and footnote c |
-| `e_tbili_cl_desacetylrif` (`beta_CL25-dRIF_BILI`) | `-0.80` (RSE 14.4%) | Table 2 and footnote c |
-| `e_ibw_cl_desacetylrif` (`beta_CL25-dRIF_IBW`) | `2.00` (RSE 24.9%) | Table 2 and footnote c (power-law form; see Assumptions) |
+| `cov_ibw_vc` (`beta_V_IBW`) | `0.90` (RSE 37.7%) | Table 2 and footnote c |
+| `cov_tbili_cl` (`beta_CLRIF_BILI`) | `-0.29` (RSE 22.1%) | Table 2 and footnote c |
+| `cov_ibw_cl` (`beta_CLRIF_IBW`) | `1.33` (RSE 27.4%) | Table 2 and footnote c |
+| `cov_tbili_cl_desacetylrif` (`beta_CL25-dRIF_BILI`) | `-0.80` (RSE 14.4%) | Table 2 and footnote c |
+| `cov_ibw_cl_desacetylrif` (`beta_CL25-dRIF_IBW`) | `2.00` (RSE 24.9%) | Table 2 and footnote c (power-law form; see Assumptions) |
 | `etalvc` (`omega_V`) | `0.013366` (omega = 0.12, CV 11.6%, RSE 34.9%) | Table 2 and footnote a |
 | `etalcl` (`omega_CLRIF`) | `0.041166` (omega = 0.20, CV 20.5%, RSE 23.1%) | Table 2 and footnote a |
 | `etalcl_desacetylrif` (`omega_CL25-dRIF`) | `0.079153` (omega = 0.28, CV 28.7%, RSE 27.8%) | Table 2 and footnote a |

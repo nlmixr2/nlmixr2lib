@@ -71,7 +71,7 @@ Karaiskos_2015_colistin <- function() {
     # with lcl_nonren in model() (paper reports identical 16% IIV / 40% IOV on
     # both CL_NR and Sl_CRCL, consistent with a single shared eta on a common
     # CMS-clearance scale factor).
-    e_crcl_cl_renal <- 0.541;   label("CMS renal CL slope on CrCL; unitless (L/h/(L/h))") # Karaiskos 2015 Table 2: Sl_CRCL = 0.541 (16% RSE); note Table 2 footnote also reports 0.510 when CrCL is not capped at 150 mL/min
+    cov_crcl_cl_renal <- 0.541;   label("CMS renal CL slope on CrCL; unitless (L/h/(L/h))") # Karaiskos 2015 Table 2: Sl_CRCL = 0.541 (16% RSE); note Table 2 footnote also reports 0.510 when CrCL is not capped at 150 mL/min
 
     lvc        <- log(1.42);    label("CMS central volume of distribution Vc; shared by CMS1 and CMS2 (L)") # Karaiskos 2015 Table 2: V1 = 1.42 L (13% RSE)
     lvp        <- log(12.5);    label("CMS peripheral volume of distribution Vp; shared by CMS1 and CMS2 (L)") # Karaiskos 2015 Table 2: V2 = 12.5 L (10% RSE)
@@ -88,7 +88,7 @@ Karaiskos_2015_colistin <- function() {
     # Inter-individual variability. The source paper applies a SHARED eta to
     # both CL_NR,CMS and Sl_CRCL (Table 2 reports identical 16% IIV / 40% IOV
     # for both parameters, with matching RSE), so model() applies etalcl_nonren
-    # to both lcl_nonren AND e_crcl_cl_renal. The colistin clearance IIV in the
+    # to both lcl_nonren AND cov_crcl_cl_renal. The colistin clearance IIV in the
     # source is constructed as 4.52 * eta_CMS (perfect correlation), and the
     # 71% CV reported in the table is derived as 4.52 * 16% via the
     # scaling-factor footnote b. This extraction simplifies that to an
@@ -123,7 +123,7 @@ Karaiskos_2015_colistin <- function() {
     # carry the same 16% IIV (and 40% IOV in the source; IOV is omitted in
     # this extraction).
     cl_nonrenal     <- exp(lcl_nonrenal + etalcl_nonrenal)
-    sl_crcl_i     <- e_crcl_cl_renal * exp(etalcl_nonrenal)
+    sl_crcl_i     <- cov_crcl_cl_renal * exp(etalcl_nonrenal)
     cl_renal_cms  <- sl_crcl_i * crcl_lph
     vc            <- exp(lvc)
     vp            <- exp(lvp)

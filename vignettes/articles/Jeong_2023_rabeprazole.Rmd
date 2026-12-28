@@ -76,8 +76,8 @@ naming its source. They are collected here for review.
 | `lcl` | 25.65 L/h | Table 5, tvCLc/F (SE 1.36, CV 5.30%; bootstrap 25.46 [23.26-28.03]) |
 | `lvp` | 11.46 L | Table 5, tvVp/F (SE 1.20, CV 10.49%; bootstrap 11.30 [9.43-13.94]) |
 | `lq` | 5.45 L/h | Table 5, tvCLp/F (SE 0.68, CV 12.54%; bootstrap 5.38 [4.02-6.88]) |
-| `e_sexf_tlag`, applied as `Tlag = tvTlag * (1 + 0.73 * SEXF)` | 0.73 | Table 5, dTlagdGender (SE 0.25, CV 34.57%; bootstrap 0.67 [0.32-1.24]); functional form from Supplementary Information S7 |
-| `e_bsa_ka3`, applied as `Ka3 = tvKa3 * (BSA / 1.75)^(-1.11)` | -1.11 | Table 5, dKa3dBSA (SE 0.48, CV 43.24%; bootstrap -0.95 [-1.89 to -0.01]); functional form from Supplementary Information S7; median BSA 1.75 m^2 from Table S1 |
+| `cov_sexf_tlag`, applied as `Tlag = tvTlag * (1 + 0.73 * SEXF)` | 0.73 | Table 5, dTlagdGender (SE 0.25, CV 34.57%; bootstrap 0.67 [0.32-1.24]); functional form from Supplementary Information S7 |
+| `cov_bsa_ka3`, applied as `Ka3 = tvKa3 * (BSA / 1.75)^(-1.11)` | -1.11 | Table 5, dKa3dBSA (SE 0.48, CV 43.24%; bootstrap -0.95 [-1.89 to -0.01]); functional form from Supplementary Information S7; median BSA 1.75 m^2 from Table S1 |
 | `etalvc` | 2.04 | Table 5, omega^2 Vc/F (SE 0.61; bootstrap 1.55 [0.35-2.75]) |
 | `etalcl` | 0.14 | Table 5, omega^2 CLc/F (SE 0.04; bootstrap 0.14 [0.07-0.20]) |
 | `etalka1` | fixed(0) | Table 5, omega^2 Ka1 reported as 0.00 (bootstrap 0.00 [0.00-0.00]); retained per Table 3 model 02-03-02-05 |

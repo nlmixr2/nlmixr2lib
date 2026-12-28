@@ -79,12 +79,12 @@ knitr::kable(pop, caption = "Baseline mean (SD) by trial. Weight, age and LDH ar
 | PK structure: 1-cmt, lag, first-order absorption | Data S1 Results; Data S2 `ADVAN2 TRANS2`, `ALAG1` | as coded |
 | `lcl`, `lvc`, `lka`, `ltlag` | Table S4 | 909 L/h, 1.10E+04 L, 2.85 /h, 0.675 h |
 | `lfdepot` | Data S2 `$THETA 1 FIX ; 5. F1` | 1 (fixed) |
-| `e_wt_cl`, `e_wt_vc` (75 kg reference) | Table S4 footnote a; Data S2 `WTCL`, `WTV` | 0.75, 1 (fixed) |
-| `e_age_fdepot` (centre 65.39 y) | Table S4; Data S2 `F1AGEYBL` | 0.0115 |
-| `e_ldh_fdepot` (centre 206 U/L) | Table S4; Data S2 `F1LDHBL` | 0.00156 |
-| `e_other_fdepot`, `e_korean_fdepot` | Table S4 (footnote b); Data S2 `F1RACEREG` | 0.327, -0.152 |
-| `e_sscild_fdepot` | Table S4; Data S2 `F1DIAG6` | -0.164 |
-| `e_study_inpulsis_vc`, `e_study_senscis_inbuild_vc` | Table S4; Data S2 `VSTUDY` | 0.496, 0.801 |
+| `cov_wt_cl`, `cov_wt_vc` (75 kg reference) | Table S4 footnote a; Data S2 `WTCL`, `WTV` | 0.75, 1 (fixed) |
+| `cov_age_fdepot` (centre 65.39 y) | Table S4; Data S2 `F1AGEYBL` | 0.0115 |
+| `cov_ldh_fdepot` (centre 206 U/L) | Table S4; Data S2 `F1LDHBL` | 0.00156 |
+| `cov_other_fdepot`, `cov_korean_fdepot` | Table S4 (footnote b); Data S2 `F1RACEREG` | 0.327, -0.152 |
+| `cov_sscild_fdepot` | Table S4; Data S2 `F1DIAG6` | -0.164 |
+| `cov_study_inpulsis_vc`, `cov_study_senscis_inbuild_vc` | Table S4; Data S2 `VSTUDY` | 0.496, 0.801 |
 | IIV V/F, ka, Frel; IOV Frel (5 occasions) | Table S4; Data S2 `$OMEGA` | SD 0.289, 1.25, 0.413, 0.307 |
 | RUV (log scale) | Table S4; Data S2 `$ERROR` | SD 0.445 |
 | 1853 nmol per mg | Data S2 PK-metric block | literal |
@@ -586,8 +586,8 @@ ggplot(traj, aes(week, cfb, colour = arm)) +
   control stream.
 * **Age effects within SENSCIS.** The absolute and percent-predicted models
   estimate a separate age coefficient and centre (55.3 versus 67.3 years) for
-  SENSCIS; this is encoded as `e_age_rbase` (non-SENSCIS) and
-  `e_age_study_senscis_rbase` (SENSCIS).
+  SENSCIS; this is encoded as `cov_age_rbase` (non-SENSCIS) and
+  `cov_age_study_senscis_rbase` (SENSCIS).
 * **Zero-variance terms dropped.** The control streams carry `$OMEGA 0 FIX` on
   CL/F and on Emax and EC50; these are omitted.
 * **Occasions.** The paper does not define a PK occasion; five occasions

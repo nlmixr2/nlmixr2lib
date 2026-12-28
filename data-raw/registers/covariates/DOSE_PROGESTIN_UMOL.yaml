@@ -12,8 +12,8 @@ description: 'Daily dose of the progestin component of a combined oral contracep
 example_models: Chen_2024_combinedOralContraceptives_btb_mbma.R
 notes: 'Reference: enters as a power effect on a structural parameter, normalized
   to a reference molar dose. Reference values observed: 0.48 umol in `Chen_2024_combinedOralContraceptives_btb_mbma.R`
-  (Chen 2024 Eq. 5, `alpha_i = theta_alpha,pop * (DOSE_PROGESTIN_UMOL / 0.48)^e_dose_progestin_umol_alpha`,
-  with `e_dose_progestin_umol_alpha = 0.576`); 0.48 umol is exactly the levonorgestrel
+  (Chen 2024 Eq. 5, `alpha_i = theta_alpha,pop * (DOSE_PROGESTIN_UMOL / 0.48)^cov_dose_progestin_umol_alpha`,
+  with `cov_dose_progestin_umol_alpha = 0.576`); 0.48 umol is exactly the levonorgestrel
   150 ug daily dose. Follows the `DOSE_<DRUG>_<UNITS>` auto-approve family. The "drug"
   token is the CLASS (`PROGESTIN`) rather than a single INN, which is the point of
   the canonical: the column is only well defined because the molar conversion puts

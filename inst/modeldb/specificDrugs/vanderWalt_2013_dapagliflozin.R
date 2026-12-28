@@ -88,7 +88,7 @@ vanderWalt_2013_dapagliflozin <- function() {
         "53.5 years (van der Walt 2013 Table 2 reference value;",
         "paper text 'CLP_other decreased by 2% for every year of",
         "increasing age above 54 years'). The covariate effect is",
-        "applied as (1 + e_age_cl_nonren * (AGE - 53.5))."
+        "applied as (1 + cov_age_cl_nonren * (AGE - 53.5))."
       ),
       source_name = "AGE"
     ),
@@ -103,8 +103,8 @@ vanderWalt_2013_dapagliflozin <- function() {
         "component CLP_renal / CLP_M15 / CLP_other so that the sum",
         "shifts by the paper-reported factor) and on D3OG renal",
         "clearance CLM. In females (SEXF = 1) CLP is 16.7% lower",
-        "(e_female_cl = -0.167) and CLM is 19.6% lower",
-        "(e_female_cl_d3og = -0.196); van der Walt 2013 Final model",
+        "(cov_female_cl = -0.167) and CLM is 19.6% lower",
+        "(cov_female_cl_d3og = -0.196); van der Walt 2013 Final model",
         "(Table 1) and Results 'In females, CLP and CLM were 16.7 and",
         "19.6% lower, respectively'. Reference is male (SEXF = 0)."
       ),
@@ -146,8 +146,8 @@ vanderWalt_2013_dapagliflozin <- function() {
         "column (see inst/references/covariate-columns.md HEPIMP_SEV",
         "entry, source aliases). Multiplicative fractional effects:",
         "CLP_M15 decreased by 42.2% in HEPIMP_SEV = 1 cohort",
-        "(e_hepsev_cl_form_d3og = -0.422) and V2M increased by 134%",
-        "(e_hepsev_vc_d3og = +1.33); van der Walt 2013 Final model",
+        "(cov_hepsev_cl_form_d3og = -0.422) and V2M increased by 134%",
+        "(cov_hepsev_vc_d3og = +1.33); van der Walt 2013 Final model",
         "(Table 1, Covariate fixed effects) and Results 'With severe",
         "HI (Child-Pugh Class C), CLP_M15 decreased by 41% and V2M",
         "increased by 134%'. Note the per-model semantics: HEPIMP_SEV",
@@ -172,8 +172,8 @@ vanderWalt_2013_dapagliflozin <- function() {
         "inst/references/covariate-columns.md HEPIMP_MODSEV entry,",
         "source aliases). Multiplicative fractional effects: V3P",
         "decreased by 60.0% in HEPIMP_MODSEV = 1 cohort",
-        "(e_hepmodsev_vp = -0.600) and CLM decreased by 29.3%",
-        "(e_hepmodsev_cl_d3og = -0.293); van der Walt 2013 Final model",
+        "(cov_hepmodsev_vp = -0.600) and CLM decreased by 29.3%",
+        "(cov_hepmodsev_cl_d3og = -0.293); van der Walt 2013 Final model",
         "(Table 1, Covariate fixed effects) and Results 'Moderate or",
         "severe HI (Child-Pugh Class B or C) decreased CLM and the",
         "peripheral volume of distribution of dapagliflozin (V3P) by",
@@ -304,36 +304,36 @@ vanderWalt_2013_dapagliflozin <- function() {
     # covariate effects are proportional-change-from-reference
     # (footnote f).
     # ============================================================
-    e_crcl_cl_form_d3og <- 0.00502
+    cov_crcl_cl_form_d3og <- 0.00502
     label("Proportional-change coefficient: CRCL on CLP_M15, centered at 80.14 mL/min (1/(mL/min))")  # Table 1 Final model: CLP_M15-Baseline CL_cr_IBW = 0.00502 RSE 42.6%
-    e_hepsev_cl_form_d3og <- -0.422
+    cov_hepsev_cl_form_d3og <- -0.422
     label("Multiplicative fractional shift on CLP_M15 for HEPIMP_SEV = 1 (unitless)")  # Table 1 Final model: CLP_M15-Child-Pugh Class C = -0.422 RSE 38.6%
-    e_age_cl_nonrenal <- -0.0204
+    cov_age_cl_nonrenal <- -0.0204
     label("Linear-additive coefficient: AGE on CLP_other, centered at 53.5 years (1/year)")  # Table 1 Final model: CLP_other-age = -0.0204 RSE 22.1%
-    e_hepsev_vc_d3og <- 1.33
+    cov_hepsev_vc_d3og <- 1.33
     label("Multiplicative fractional shift on V2M for HEPIMP_SEV = 1 (unitless)")  # Table 1 Final model: V2M-Child-Pugh Class C = 1.33 RSE 17.3%
-    e_hepmodsev_vp <- -0.600
+    cov_hepmodsev_vp <- -0.600
     label("Multiplicative fractional shift on V3P for HEPIMP_MODSEV = 1 (unitless)")  # Table 1 Final model: V3P-Child-Pugh Class B,C = -0.600 RSE 12.6%
-    e_hepmodsev_cl_d3og <- -0.293
+    cov_hepmodsev_cl_d3og <- -0.293
     label("Multiplicative fractional shift on CLM for HEPIMP_MODSEV = 1 (unitless)")  # Table 1 Final model: CLM-Child-Pugh Class B,C = -0.293 RSE 23.3%
-    e_female_cl <- -0.167
+    cov_female_cl <- -0.167
     label("Multiplicative fractional shift on total parent clearance CLP for SEXF = 1 (unitless)")  # Table 1 Final model: CLP-gender = -0.167 RSE 64.1%
-    e_female_cl_d3og <- -0.196
+    cov_female_cl_d3og <- -0.196
     label("Multiplicative fractional shift on D3OG renal clearance CLM for SEXF = 1 (unitless)")  # Table 1 Final model: CLM-gender = -0.196 RSE 38.9%
 
     # Allometric exponents on parent metabolic clearances and on all
     # three volumes. Table 2 footnote a fixes the values per
     # convention: 0.75 on CL-like, 1.0 on V-like. The paper does not
     # report uncertainty on either exponent (a priori scaling).
-    e_wt_cl_form_d3og <- fixed(0.75)
+    cov_wt_cl_form_d3og <- fixed(0.75)
     label("Allometric exponent on CLP_M15; per Table 2 footnote a (unitless)")  # Table 2 footnote a: a priori (BBWT/70)^(3/4)
-    e_wt_cl_nonrenal <- fixed(0.75)
+    cov_wt_cl_nonrenal <- fixed(0.75)
     label("Allometric exponent on CLP_other; per Table 2 footnote a (unitless)")  # Table 2 footnote a: a priori (BBWT/70)^(3/4)
-    e_wt_vc <- fixed(1.0)
+    cov_wt_vc <- fixed(1.0)
     label("Allometric exponent on V2P; per Table 2 a priori scaling (unitless)")  # Table 2: a priori (BBWT/70)^1 on V2P
-    e_wt_vp <- fixed(1.0)
+    cov_wt_vp <- fixed(1.0)
     label("Allometric exponent on V3P; per Table 2 a priori scaling (unitless)")  # Table 2: a priori (BBWT/70)^1 on V3P
-    e_wt_vc_d3og <- fixed(1.0)
+    cov_wt_vc_d3og <- fixed(1.0)
     label("Allometric exponent on V2M; per Table 2 a priori scaling (unitless)")  # Table 2: a priori (BBWT/70)^1 on V2M
 
     # ============================================================
@@ -400,14 +400,14 @@ vanderWalt_2013_dapagliflozin <- function() {
     # Categorical-covariate effects are proportional-change-from-
     # reference (Table 2 footnote f).
     # ------------------------------------------------------------
-    crcl_eff_cl_form_d3og <- 1 + e_crcl_cl_form_d3og * (CRCL - 80.14)
-    hepsev_eff_cl_form_d3og <- 1 + e_hepsev_cl_form_d3og * HEPIMP_SEV
-    age_eff_cl_nonren <- 1 + e_age_cl_nonrenal * (AGE - 53.5)
-    hepsev_eff_vc_d3og <- 1 + e_hepsev_vc_d3og * HEPIMP_SEV
-    hepmodsev_eff_vp <- 1 + e_hepmodsev_vp * HEPIMP_MODSEV
-    hepmodsev_eff_cl_d3og <- 1 + e_hepmodsev_cl_d3og * HEPIMP_MODSEV
-    female_eff_cl <- 1 + e_female_cl * SEXF
-    female_eff_cl_d3og <- 1 + e_female_cl_d3og * SEXF
+    crcl_eff_cl_form_d3og <- 1 + cov_crcl_cl_form_d3og * (CRCL - 80.14)
+    hepsev_eff_cl_form_d3og <- 1 + cov_hepsev_cl_form_d3og * HEPIMP_SEV
+    age_eff_cl_nonren <- 1 + cov_age_cl_nonrenal * (AGE - 53.5)
+    hepsev_eff_vc_d3og <- 1 + cov_hepsev_vc_d3og * HEPIMP_SEV
+    hepmodsev_eff_vp <- 1 + cov_hepmodsev_vp * HEPIMP_MODSEV
+    hepmodsev_eff_cl_d3og <- 1 + cov_hepmodsev_cl_d3og * HEPIMP_MODSEV
+    female_eff_cl <- 1 + cov_female_cl * SEXF
+    female_eff_cl_d3og <- 1 + cov_female_cl_d3og * SEXF
 
     # ------------------------------------------------------------
     # Individual structural parameters. Each parent-clearance
@@ -416,24 +416,24 @@ vanderWalt_2013_dapagliflozin <- function() {
     # ------------------------------------------------------------
     cl_renal <- exp(lth_cl_renal + etalth_cl_renal) * CRCL * female_eff_cl
     cl_form_d3og <- exp(lcl_form_d3og + etalcl_form_d3og) *
-      wt_ratio^e_wt_cl_form_d3og *
+      wt_ratio^cov_wt_cl_form_d3og *
       crcl_eff_cl_form_d3og *
       hepsev_eff_cl_form_d3og *
       female_eff_cl
     cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal) *
-      wt_ratio^e_wt_cl_nonrenal *
+      wt_ratio^cov_wt_cl_nonrenal *
       age_eff_cl_nonren *
       female_eff_cl
 
-    vc <- exp(lvc + etalvc) * wt_ratio^e_wt_vc
-    vp <- exp(lvp + etalvp) * wt_ratio^e_wt_vp * hepmodsev_eff_vp
+    vc <- exp(lvc + etalvc) * wt_ratio^cov_wt_vc
+    vp <- exp(lvp + etalvp) * wt_ratio^cov_wt_vp * hepmodsev_eff_vp
     q <- exp(lq + etalq)
 
     cl_d3og <- exp(lth_cl_d3og + etalth_cl_d3og) * CRCL *
       hepmodsev_eff_cl_d3og *
       female_eff_cl_d3og
     vc_d3og <- exp(lvc_d3og + etalvc_d3og) *
-      wt_ratio^e_wt_vc_d3og *
+      wt_ratio^cov_wt_vc_d3og *
       hepsev_eff_vc_d3og
 
     mtt <- exp(lmtt + etalmtt)

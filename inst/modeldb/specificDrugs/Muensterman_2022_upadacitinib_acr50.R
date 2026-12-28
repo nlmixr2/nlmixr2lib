@@ -122,19 +122,19 @@ Muensterman_2022_upadacitinib_acr50 <- function() {
     label("Average concentration giving half the maximum logit effect (ng/mL)")
     # Table S4 ACR50 'EC50' = 6.79 (95% CI 2.95; 15.7)
 
-    e_crp_emax <- 0.15
+    cov_crp_emax <- 0.15
     label("Power exponent of baseline hsCRP on Emax (unitless)")
     # Table S4 ACR50 'hsCRP on Emax' = 0.15 (95% CI 0.10; 0.21)
 
-    e_bmi_logit <- -0.04
+    cov_bmi_logit <- -0.04
     label("Logit shift per kg/m^2 of baseline BMI above the centring value (unitless)")
     # Table S4 ACR50 'BMI on Intercept' = -0.04 (95% CI -0.06; -0.02)
 
-    e_age_logit <- -0.02
+    cov_age_logit <- -0.02
     label("Logit shift per year of age above the centring value (unitless)")
     # Table S4 ACR50 'Age on Intercept' = -0.02 (95% CI -0.02; -0.01)
 
-    e_biologic_ir_logit <- 0.38
+    cov_biologic_ir_logit <- 0.38
     label("Logit shift for the DMARD-IR versus the bDMARD-IR population (unitless)")
     # Table S4 ACR50 'Relative additive effect of Population on Intercept' = 0.38 (95% CI 0.15; 0.61); applied to (1 - BIOLOGIC_IR)
 
@@ -152,12 +152,12 @@ Muensterman_2022_upadacitinib_acr50 <- function() {
     ref_age <- 52 # years
     ref_bmi <- 29.60 # kg/m^2
 
-    emax <- exp(lemax) * (CRP / ref_crp)^e_crp_emax
+    emax <- exp(lemax) * (CRP / ref_crp)^cov_crp_emax
     ec50 <- exp(lec50)
     logit_acr50 <- logit_ref +
-      e_bmi_logit * (BMI - ref_bmi) +
-      e_age_logit * (AGE - ref_age) +
-      e_biologic_ir_logit * (1 - BIOLOGIC_IR) +
+      cov_bmi_logit * (BMI - ref_bmi) +
+      cov_age_logit * (AGE - ref_age) +
+      cov_biologic_ir_logit * (1 - BIOLOGIC_IR) +
       emax * CAV / (ec50 + CAV)
     prob_acr50 <- expit(logit_acr50)
     prob_acr50 ~ add(addSd_prob_acr50)

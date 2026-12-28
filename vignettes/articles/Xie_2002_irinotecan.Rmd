@@ -76,9 +76,9 @@ readModelDb("Xie_2002_irinotecan")()$population$disease_state
 | `addSd_sn38g` | 34.5 ng/mL (no proportional term) | Table III |
 | logit P(Y >= m) = Int + Slop * AUC(0-60), Int = sum of mu_L | n/a | Methods, Pharmacokinetic-pharmacodynamic analysis |
 | Irinotecan diarrhea `logite0`, `logitstep1..3` | 0.55, 1.23, 1.69, 1.16 (printed -0.55, -1.23, -1.69, -1.16) | Table V, irinotecan column |
-| Irinotecan diarrhea `e_auc_logit` | 4.26e-5 mL/(ng*h) | Table V |
+| Irinotecan diarrhea `cov_auc_logit` | 4.26e-5 mL/(ng*h) | Table V |
 | SN-38G diarrhea `logite0`, `logitstep1..3` | 0.62, 1.10, 1.58, 0.90 (printed -0.62, -1.10, -1.58, -0.90) | Table V, SN-38G column |
-| SN-38G diarrhea `e_auc_logit` | 1.87e-4 mL/(ng*h) | Table V |
+| SN-38G diarrhea `cov_auc_logit` | 1.87e-4 mL/(ng*h) | Table V |
 
 # Virtual cohort
 

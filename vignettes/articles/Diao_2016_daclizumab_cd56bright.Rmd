@@ -63,7 +63,7 @@ fitting the model to data can override `cd56baseline` in `ini()`.
 
 | Equation / parameter | Value | Source |
 |----------------------|-------|--------|
-| PK backbone (`lka`, `lcl`, `lvc`, `lvp`, `lq`, `lfdepot`, `lalag`, `e_wt_cl_q`, `e_wt_vc_vp`, `e_dose_50mg_f`, PK IIV, `propSd`, `addSd`) | Othman 2014 Table 2 values | inherited from `Othman_2014_daclizumab.R` |
+| PK backbone (`lka`, `lcl`, `lvc`, `lvp`, `lq`, `lfdepot`, `lalag`, `cov_wt_cl_q`, `cov_wt_vc_vp`, `cov_dose_50mg_f`, PK IIV, `propSd`, `addSd`) | Othman 2014 Table 2 values | inherited from `Othman_2014_daclizumab.R` |
 | `lcd56_kin` (Kin)               | 4.12e-04 %/h (= 0.009888 %/day) | Diao 2016 Table 4 |
 | `etalcd56_kin` (Kin IIV)        | omega^2 0.66315 (CV 97%)        | Diao 2016 Table 4 |
 | `lcd56_smax` (Smax)             | 7.89 (unitless)                 | Diao 2016 Table 4 |

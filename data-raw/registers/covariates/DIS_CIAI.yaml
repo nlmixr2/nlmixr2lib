@@ -34,7 +34,7 @@ notes: 'Plain `DIS_<disease>` cohort indicator, sibling to `DIS_HABP`, `DIS_VABP
   infection-TYPE class of which peritonitis is one presentation; a paper that enrols
   a cIAI cohort and separately flags which of those subjects had peritonitis would
   legitimately carry both columns. Covariate-effect naming drops the `DIS_` prefix
-  per the family convention: `e_ciai_<param>`, or `e_ciai_habp_vabp_<param>` when
+  per the family convention: `cov_ciai_<param>`, or `cov_ciai_habp_vabp_<param>` when
   a model shares one coefficient across cIAI and the two pneumonia types. **The indicator
   can gate another covariate rather than only shifting a parameter**: in `Chandorkar_2015_ceftolozane.R`
   the body-weight exponent on Vc is multiplied by `(1 - DIS_CIAI)`, because Chandorkar

@@ -116,9 +116,9 @@ Reeves_2023_vrc01 <- function() {
     lvc <- log(3.532); label("Volume of the central compartment (L)") # Suppl. Table 4: Vc = 3.532 L (RSE 4.46%)
     lq <- log(0.676); label("Inter-compartmental distribution clearance (L/day)") # Suppl. Table 4: Q = 0.676 L/day (RSE 1.93%)
     lvp <- log(4.749); label("Volume of the peripheral compartment (L)") # Suppl. Table 4: Vp = 4.749 L (RSE 2.12%)
-    e_wt_cl <- 0.331; label("Power exponent of body weight on CL (unitless)") # Suppl. Table 4: 'Body weight influence on CL' = 0.331 (RSE 21.39%)
-    e_study_hvtn704_cl <- 0.111; label("Log-scale effect of HVTN 704/HPTN 085 vs HVTN 703/HPTN 081 on CL (unitless)") # Suppl. Table 4: 'Study influence on CL' = 0.111 (RSE 24.99%)
-    e_study_hvtn704_vp <- 0.165; label("Log-scale effect of HVTN 704/HPTN 085 vs HVTN 703/HPTN 081 on Vp (unitless)") # Suppl. Table 4: 'Study influence on Vp' = 0.165 (RSE 16.41%)
+    cov_wt_cl <- 0.331; label("Power exponent of body weight on CL (unitless)") # Suppl. Table 4: 'Body weight influence on CL' = 0.331 (RSE 21.39%)
+    cov_study_hvtn704_cl <- 0.111; label("Log-scale effect of HVTN 704/HPTN 085 vs HVTN 703/HPTN 081 on CL (unitless)") # Suppl. Table 4: 'Study influence on CL' = 0.111 (RSE 24.99%)
+    cov_study_hvtn704_vp <- 0.165; label("Log-scale effect of HVTN 704/HPTN 085 vs HVTN 703/HPTN 081 on Vp (unitless)") # Suppl. Table 4: 'Study influence on Vp' = 0.165 (RSE 16.41%)
 
     # ---- Viral dynamics, Methods Eq. 5 with the authors' Monolix model
     # PKPD_Holte.txt. Values carried from the authors' RV217 model ('Previous
@@ -167,10 +167,10 @@ Reeves_2023_vrc01 <- function() {
   })
   model({
     # VRC01 PK (dose in mg, volumes in L, so Cc is mg/L = ug/mL)
-    cl <- exp(lcl + etalcl + e_study_hvtn704_cl * STUDY_HVTN704) * (WT / 70)^e_wt_cl
+    cl <- exp(lcl + etalcl + cov_study_hvtn704_cl * STUDY_HVTN704) * (WT / 70)^cov_wt_cl
     vc <- exp(lvc + etalvc)
     q <- exp(lq + etalq)
-    vp <- exp(lvp + etalvp + e_study_hvtn704_vp * STUDY_HVTN704)
+    vp <- exp(lvp + etalvp + cov_study_hvtn704_vp * STUDY_HVTN704)
 
     kel <- cl / vc
     k12 <- q / vc

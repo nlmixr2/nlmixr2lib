@@ -71,8 +71,8 @@ The table below collects them in one place for review.
 | `lvp` (V2/F)                | log(470)      | Table 3 theta_3 (4.7*10^2 L, RSE 8%).                                                                                  |
 | `lq` (CLD2/F)               | log(98)       | Table 3 theta_4 (98 L/h, RSE 13%).                                                                                     |
 | `ltlag` (t_lag)             | log(0.93)     | Table 3 theta_6 (0.93 h, RSE 1%).                                                                                      |
-| `e_wt_vc` (WT on V/F)       | 12 L/kg       | Table 3 theta_7 (12 L/kg, RSE 26%); covariate Equation 1.                                                              |
-| `e_cyp2c19_cl` (S/R on CL/F)| -17 L/h       | Table 3 theta_8 (magnitude 17 L/h, RSE 23%); covariate Equation 2; sign biologically inferred (see Assumptions).       |
+| `cov_wt_vc` (WT on V/F)       | 12 L/kg       | Table 3 theta_7 (12 L/kg, RSE 26%); covariate Equation 1.                                                              |
+| `cov_cyp2c19_cl` (S/R on CL/F)| -17 L/h       | Table 3 theta_8 (magnitude 17 L/h, RSE 23%); covariate Equation 2; sign biologically inferred (see Assumptions).       |
 | Centering WT_ref            | 79 kg         | Pooled cohort mean from Table 1 (76.3, 83.9, 78.0 kg averaged across n = 8 per group ~= 79.4 kg).                       |
 | Centering CYP2C19_ref       | 0.769         | Pooled cohort mean S/R-mephenytoin ratio (Areberg 2006 Figure 3 underlying data; not tabulated in the article text).   |
 | IIV V/F (CV 17%)            | 0.02849       | Table 3 V/F IIV column 17% (final model); Results 'For the final model, the variabilities were 17%, 34%, and 148%'.    |
@@ -307,7 +307,7 @@ ranges rather than from the unreported per-subject covariate sheet.
   selectively metabolizes S-mephenytoin and lowers the residual S
   enantiomer in urine), so a positive deviation in the CYP2C19 column
   lowers the apparent escitalopram clearance. The encoded sign
-  (`e_cyp2c19_cl = -17`) reproduces the paper's reported per-group
+  (`cov_cyp2c19_cl = -17`) reproduces the paper's reported per-group
   CL/F ordering (healthy 25.2 > mild 20.3 > moderate 16.2 L/h) and the
   S/R ratio ordering (lower in healthy, higher in moderate hepatic
   impairment). See covariate-columns.md CYP2C19 entry Notes for the

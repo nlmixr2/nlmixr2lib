@@ -49,13 +49,13 @@ Zuo_2024_enfortumab_trae_grade3_mmae <- function() {
     # the value below. A free two-parameter fit to the same digitised
     # curve returns an odds ratio of 1.316.
     trae_grade3_intercept <- -0.843; label("Logit of the probability of Drug-related grade >= 3 TEAE at Cavg = 0 (unitless)") # digitised from Figure S3A with the slope fixed; no printed value
-    e_cav_trae_grade3 <- log(1.32); label("Log-odds of Drug-related grade >= 3 TEAE per 1 ng/mL increase in free MMAE Cavg (1/(ng/mL))") # Table 3: Drug-related grade >= 3 TEAE, free MMAE Cavg, OR 1.32 (95% CI 1.20-1.46), P < 0.0001
+    cov_cav_trae_grade3 <- log(1.32); label("Log-odds of Drug-related grade >= 3 TEAE per 1 ng/mL increase in free MMAE Cavg (1/(ng/mL))") # Table 3: Drug-related grade >= 3 TEAE, free MMAE Cavg, OR 1.32 (95% CI 1.20-1.46), P < 0.0001
 
     addSd_prob_trae_grade3 <- fixed(0.001); label("Placeholder additive residual SD on prob_trae_grade3; the source likelihood is binomial (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({
-    logit_trae_grade3 <- trae_grade3_intercept + e_cav_trae_grade3 * CAV
+    logit_trae_grade3 <- trae_grade3_intercept + cov_cav_trae_grade3 * CAV
     prob_trae_grade3 <- expit(logit_trae_grade3)
 
     prob_trae_grade3 ~ add(addSd_prob_trae_grade3)

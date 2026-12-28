@@ -168,11 +168,11 @@ Huang_2022_tacrolimus <- function() {
     lcl <- log(10.54); label("Apparent oral clearance CL/F at 5.3 years, CTLA4 GG, CYP3A5 expresser, no Wuzhi capsule (L/h)") # Table 3 tvCL = 10.54 L/h; Eq. 2
     lvc <- log(192.03); label("Apparent volume of distribution V/F (L)") # Table 3 tvV = 192.03 L; Eq. 1
 
-    e_age_cl <- 0.31; label("Power exponent of age on CL/F, reference 5.3 years (unitless)") # Table 3 dCLdAGE = 0.31; Eq. 2
-    e_ctla4_ga_cl <- -0.34; label("Exponential effect of CTLA4 rs4553808 GA (vs GG) on CL/F (unitless)") # Table 3 dCLdCTLA4 GA = -0.34; Eq. 2
-    e_ctla4_aa_cl <- -0.15; label("Exponential effect of CTLA4 rs4553808 AA (vs GG) on CL/F (unitless)") # Table 3 dCldCTLA4 AA = -0.15; Eq. 2
-    e_cyp3a5_expr_cl <- -0.25; label("Exponential effect of CYP3A5*3/*3 non-expresser status on CL/F, applied to (1 - CYP3A5_EXPR) (unitless)") # Table 3 dCLdCYP3A5 *3/*3 = -0.25; Eq. 2
-    e_conmed_wuzhi_cl <- -0.34; label("Exponential effect of concomitant Wuzhi capsule on CL/F (unitless)") # Table 3 dCLdCombWZ = -0.34; Eq. 2
+    cov_age_cl <- 0.31; label("Power exponent of age on CL/F, reference 5.3 years (unitless)") # Table 3 dCLdAGE = 0.31; Eq. 2
+    cov_ctla4_ga_cl <- -0.34; label("Exponential effect of CTLA4 rs4553808 GA (vs GG) on CL/F (unitless)") # Table 3 dCLdCTLA4 GA = -0.34; Eq. 2
+    cov_ctla4_aa_cl <- -0.15; label("Exponential effect of CTLA4 rs4553808 AA (vs GG) on CL/F (unitless)") # Table 3 dCldCTLA4 AA = -0.15; Eq. 2
+    cov_cyp3a5_expr_cl <- -0.25; label("Exponential effect of CYP3A5*3/*3 non-expresser status on CL/F, applied to (1 - CYP3A5_EXPR) (unitless)") # Table 3 dCLdCYP3A5 *3/*3 = -0.25; Eq. 2
+    cov_conmed_wuzhi_cl <- -0.34; label("Exponential effect of concomitant Wuzhi capsule on CL/F (unitless)") # Table 3 dCLdCombWZ = -0.34; Eq. 2
 
     # Table 3 rows 'omega2 V' = 1.13 (shrinkage 38.09%) and 'omega2 CL' = 0.13
     # (shrinkage 30.02%), labelled in the footnote as variances of the
@@ -189,11 +189,11 @@ Huang_2022_tacrolimus <- function() {
     ka <- exp(lka)
     # Eq. 2. The CYP3A5 coefficient multiplies the source *3/*3 indicator,
     # which is 1 - CYP3A5_EXPR.
-    cl <- exp(lcl + etalcl) * (AGE / 5.3)^e_age_cl *
-      exp(e_ctla4_ga_cl * SNP_CTLA4_RS4553808_GA) *
-      exp(e_ctla4_aa_cl * SNP_CTLA4_RS4553808_AA) *
-      exp(e_cyp3a5_expr_cl * (1 - CYP3A5_EXPR)) *
-      exp(e_conmed_wuzhi_cl * CONMED_WUZHI)
+    cl <- exp(lcl + etalcl) * (AGE / 5.3)^cov_age_cl *
+      exp(cov_ctla4_ga_cl * SNP_CTLA4_RS4553808_GA) *
+      exp(cov_ctla4_aa_cl * SNP_CTLA4_RS4553808_AA) *
+      exp(cov_cyp3a5_expr_cl * (1 - CYP3A5_EXPR)) *
+      exp(cov_conmed_wuzhi_cl * CONMED_WUZHI)
     # Eq. 1
     vc <- exp(lvc + etalvc)
     kel <- cl / vc

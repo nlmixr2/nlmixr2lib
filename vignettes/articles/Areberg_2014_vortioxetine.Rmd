@@ -59,12 +59,12 @@ str(readModelDb("Areberg_2014_vortioxetine")()$population)
 | Structure: 2-compartment, first-order absorption, lag time, linear elimination | n/a | Methods 'Population pharmacokinetic analysis'; Figure 1 |
 | `lka` | log(0.142) 1/h | Table 4, ka estimate |
 | `lcl` (EM) | log(34.1) L/h | Table 4, CL/F estimate (EM) |
-| `e_cyp2d6_um_cl` | log(52.9/34.1) | Table 4, CL/F estimate (UM) = 52.9 L/h |
-| `e_cyp2d6_im_cl` | log(26.6/34.1) | Table 4, CL/F estimate (IM) = 26.6 L/h |
-| `e_cyp2d6_pm_cl` | log(18.1/34.1) | Table 4, CL/F estimate (PM) = 18.1 L/h |
-| `e_age_cl` | 0.277 L/h/year | Table 4, 'Age on CL/F'; Results 'CL/F decreased with age by 0.28 L/hr for every year' |
+| `cov_cyp2d6_um_cl` | log(52.9/34.1) | Table 4, CL/F estimate (UM) = 52.9 L/h |
+| `cov_cyp2d6_im_cl` | log(26.6/34.1) | Table 4, CL/F estimate (IM) = 26.6 L/h |
+| `cov_cyp2d6_pm_cl` | log(18.1/34.1) | Table 4, CL/F estimate (PM) = 18.1 L/h |
+| `cov_age_cl` | 0.277 L/h/year | Table 4, 'Age on CL/F'; Results 'CL/F decreased with age by 0.28 L/hr for every year' |
 | `lvc` | log(1970) L | Table 4, V2/F estimate 1.97 x 10^3 L |
-| `e_ht_vc` | 17.4 L/cm | Table 4, 'Height on V2/F' |
+| `cov_ht_vc` | 17.4 L/cm | Table 4, 'Height on V2/F' |
 | `lvp` | log(661) L | Table 4, V3/F estimate 6.61 x 10^2 L |
 | `lq` | log(22.5) L/h | Table 4, Q/F estimate |
 | `ltlag` | log(0.781) h | Table 4, ALAG estimate |
@@ -428,7 +428,7 @@ The simulated individual half-lives reproduce the published mean and median
   which height acts only on V2/F; see the typical-subject section.
 * **CYP2D6 parameterisation.** The paper estimated four typical CL/F values.
   They are encoded as the EM value plus log-ratio effects for UM, IM and PM, so
-  `exp(lcl + e_cyp2d6_<status>_cl)` equals each published value exactly.
+  `exp(lcl + cov_cyp2d6_<status>_cl)` equals each published value exactly.
   Subjects with missing genotype were imputed as EM in the analysis.
 * **Residual error.** The paper's 'proportional' error was fitted on
   ln-transformed concentrations, i.e. additive on the log scale; it is encoded

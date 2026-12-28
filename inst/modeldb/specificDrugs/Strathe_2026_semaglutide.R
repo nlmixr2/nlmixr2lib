@@ -73,11 +73,11 @@ Strathe_2026_semaglutide <- function() {
     lcl <- log(0.0415); label("Apparent clearance CL/F for a 100 kg female, non-Hispanic, normoglycaemic subject (L/h)") # Supplement Table S3, CL/F = 0.0415 L/h (RSE 0.87%)
     lvc <- log(11.3); label("Apparent volume of distribution V/F at 100 kg (L)") # Supplement Table S3, V/F = 11.3 L (RSE 1.86%)
 
-    e_wt_cl <- 0.885; label("Power exponent of baseline body weight on CL/F (unitless)") # Supplement Table S3, CL.BW = 0.885 (RSE 3.33%)
-    e_wt_vc <- 0.806; label("Power exponent of baseline body weight on V/F (unitless)") # Supplement Table S3, V.BW = 0.806 (RSE 10.3%)
-    e_sex_cl <- 1.08; label("Male-to-female CL/F ratio, applied as ratio^(1 - SEXF) (unitless)") # Supplement Table S3, CL.sex = 1.08 (RSE 1.31%)
-    e_hisp_cl <- 1.05; label("Hispanic-to-non-Hispanic CL/F ratio (unitless)") # Supplement Table S3, CL.hisp = 1.05 (RSE 2.15%)
-    e_prediab_cl <- 1.03; label("Prediabetes-to-normoglycaemia CL/F ratio (unitless)") # Supplement Table S3, CL.predia = 1.03 (RSE 1.1%)
+    cov_wt_cl <- 0.885; label("Power exponent of baseline body weight on CL/F (unitless)") # Supplement Table S3, CL.BW = 0.885 (RSE 3.33%)
+    cov_wt_vc <- 0.806; label("Power exponent of baseline body weight on V/F (unitless)") # Supplement Table S3, V.BW = 0.806 (RSE 10.3%)
+    cov_sex_cl <- 1.08; label("Male-to-female CL/F ratio, applied as ratio^(1 - SEXF) (unitless)") # Supplement Table S3, CL.sex = 1.08 (RSE 1.31%)
+    cov_hisp_cl <- 1.05; label("Hispanic-to-non-Hispanic CL/F ratio (unitless)") # Supplement Table S3, CL.hisp = 1.05 (RSE 2.15%)
+    cov_prediab_cl <- 1.03; label("Prediabetes-to-normoglycaemia CL/F ratio (unitless)") # Supplement Table S3, CL.predia = 1.03 (RSE 1.1%)
 
     # Table S3 note: %CV = 100 * sqrt(exp(omega^2) - 1), so omega^2 = log(1 + CV^2).
     etalcl ~ log(1 + 0.179^2) # Supplement Table S3, IIV CL/F 17.9% CV
@@ -90,14 +90,14 @@ Strathe_2026_semaglutide <- function() {
   model({
     # Covariate model on CL/F (Supplement Table S3); reference subject: 100 kg,
     # female, not Hispanic or Latino, normoglycaemic.
-    cl_cov <- (WT / 100)^e_wt_cl *
-      e_sex_cl^(1 - SEXF) *
-      e_hisp_cl^RACE_HISPANIC *
-      e_prediab_cl^DIS_PREDIAB
+    cl_cov <- (WT / 100)^cov_wt_cl *
+      cov_sex_cl^(1 - SEXF) *
+      cov_hisp_cl^RACE_HISPANIC *
+      cov_prediab_cl^DIS_PREDIAB
 
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) * cl_cov
-    vc <- exp(lvc + etalvc) * (WT / 100)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 100)^cov_wt_vc
 
     kel <- cl / vc
 

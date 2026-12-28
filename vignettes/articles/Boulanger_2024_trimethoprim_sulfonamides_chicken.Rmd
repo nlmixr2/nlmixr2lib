@@ -96,8 +96,8 @@ carries an in-file comment naming its origin. Collected here:
 | `lfdepot` / `lfdepot_sdz` / `lfdepot_smx` | 0.99 / 0.99 / 0.99 | Table 1, `F_TMP` / `F_SDZ` / `F_SMX` = 99% |
 | `lcl` / `lcl_sdz` / `lcl_smx` | 1.53 / 0.15 / 0.15 L/h/kg | Table 1, `CL_TMP` / `CL_SDZ` / `CL_SMX` |
 | `lvc` / `lvc_sdz` / `lvc_smx` | 3.14 / 0.51 / 0.62 L/kg | Table 1, `Vd_TMP` / `Vd_SDZ` / `Vd_SMX` |
-| `e_wt_cl` / `e_wt_cl_sdz` | 0.42 / 0.42 | Table 1, `beta_CL_TMP_BW` / `beta_CL_SDZ_BW` |
-| `e_wt_vc_sdz` / `e_wt_vc_smx` | 0.65 / 0.36 | Table 1, `beta_Vd_SDZ_BW` / `beta_Vd_SMX_BW` |
+| `cov_wt_cl` / `cov_wt_cl_sdz` | 0.42 / 0.42 | Table 1, `beta_CL_TMP_BW` / `beta_CL_SDZ_BW` |
+| `cov_wt_vc_sdz` / `cov_wt_vc_smx` | 0.65 / 0.36 | Table 1, `beta_Vd_SDZ_BW` / `beta_Vd_SMX_BW` |
 | IIV SDs on ka, Vd, CL | 0.23-0.93 (SD) | Table 1, `omega_*`, squared to variance |
 | IIV correlations (9x9 block) | 36 pairwise values | Supplementary Table 1 |
 | `propSd` / `propSd_sdz` / `propSd_smx` | 0.37 / 0.33 / 0.36 | Table 1, `b_TMP` / `b_SDZ` / `b_SMX` |

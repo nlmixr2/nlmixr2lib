@@ -260,8 +260,8 @@ Nava_2018_busulfan <- function() {
     # Discussion -- but keeps the same theory-based exponents.) Neither
     # exponent is given an RSE in Table 2 (they do not appear there at all),
     # which is the paper's way of saying they were not estimated.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)")  # Nava 2018 p. 1497 clearance equation; Supplemental Table S2 eq. C row label ("0.75 for CL")
-    e_wt_vc <- fixed(1);    label("Allometric exponent of body weight on V (unitless)")   # Nava 2018 Supplemental Table S2 eq. C row label ("pwr = 1 for V"); Results 'Base model' ("theoretical allometric scaling")
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)")  # Nava 2018 p. 1497 clearance equation; Supplemental Table S2 eq. C row label ("0.75 for CL")
+    cov_wt_vc <- fixed(1);    label("Allometric exponent of body weight on V (unitless)")   # Nava 2018 Supplemental Table S2 eq. C row label ("pwr = 1 for V"); Results 'Base model' ("theoretical allometric scaling")
 
     # ---- Maturation of busulfan metabolism on postmenstrual age -----------
     # Supplemental Material Table S2 ("Equations used in McCune's models"),
@@ -288,7 +288,7 @@ Nava_2018_busulfan <- function() {
     # subject's PMA), whereas a dimensionless power exponent of -0.06 gives a
     # 13% higher V per kg in a neonate than at the cohort's central PMA, which
     # is the expected direction and magnitude for total body water.
-    e_page_vc <- -0.06; label("Power exponent of postmenstrual age on V (unitless)")  # Nava 2018 Table 2 final model 'PMA on V' (RSE 23.40%)
+    cov_page_vc <- -0.06; label("Power exponent of postmenstrual age on V (unitless)")  # Nava 2018 Table 2 final model 'PMA on V' (RSE 23.40%)
 
     # Reference (centring) postmenstrual age for the power effect above. NOT
     # PRINTED IN THE PAPER; derived here from the paper's own numbers. Table 1
@@ -308,8 +308,8 @@ Nava_2018_busulfan <- function() {
     # and 0.88 for G3 patients". These are the multiplicative factors
     # themselves, not log- or fractional-shift coefficients. G2 (normal
     # metabolizers) is the reference and carries a factor of exactly 1.
-    e_gsta1_rm_cl <- 1.07; label("Multiplicative CL factor for GSTA1 rapid metabolizers (group G1) vs normal; G2 (unitless)")  # Nava 2018 Table 2 final model G1 (RSE 4.40%; bootstrap median 1.07, 95% CI 1.05-1.21) and p. 1497
-    e_gsta1_pm_cl <- 0.88; label("Multiplicative CL factor for GSTA1 poor metabolizers (group G3) vs normal; G2 (unitless)")   # Nava 2018 Table 2 final model G3 (RSE 0.40%; bootstrap median 0.89, 95% CI 0.82-0.96) and p. 1497
+    cov_gsta1_rm_cl <- 1.07; label("Multiplicative CL factor for GSTA1 rapid metabolizers (group G1) vs normal; G2 (unitless)")  # Nava 2018 Table 2 final model G1 (RSE 4.40%; bootstrap median 1.07, 95% CI 1.05-1.21) and p. 1497
+    cov_gsta1_pm_cl <- 0.88; label("Multiplicative CL factor for GSTA1 poor metabolizers (group G3) vs normal; G2 (unitless)")   # Nava 2018 Table 2 final model G3 (RSE 0.40%; bootstrap median 0.89, 95% CI 0.82-0.96) and p. 1497
 
     # ---- Between-subject variability --------------------------------------
     # Table 2 reports BSV as percentages under an exponential random-effect
@@ -372,14 +372,14 @@ Nava_2018_busulfan <- function() {
     # 1.07 for G1, 1 for G2 and 0.88 for G3, so the reference G2 group (both
     # indicators zero) contributes exactly 1.
     fgsta1 <- 1 +
-      (e_gsta1_rm_cl - 1) * GSTA1_RM +
-      (e_gsta1_pm_cl - 1) * GSTA1_PM
+      (cov_gsta1_rm_cl - 1) * GSTA1_RM +
+      (cov_gsta1_pm_cl - 1) * GSTA1_PM
 
     # Power effect of postmenstrual age on volume of distribution, centred at
     # the cohort's median PMA. See the ini() comment on pma_ref for why the
     # power form and this centring are the only reading consistent with the
     # paper's own numbers.
-    fpage_vc <- (PAGE / pma_ref)^e_page_vc
+    fpage_vc <- (PAGE / pma_ref)^cov_page_vc
 
     # Between-occasion variability across the four busulfan dosing days.
     oc1 <- (OCC == 1)
@@ -391,8 +391,8 @@ Nava_2018_busulfan <- function() {
 
     # ---- 2. Individual parameters -----------------------------------------
     # Nava 2018 p. 1497: CL = 13.7 * (ABW/70)^0.75 * Fmat * F_GSTA1.
-    cl <- exp(lcl + etalcl + iov_cl) * (WT / 70)^e_wt_cl * fmat * fgsta1
-    vc <- exp(lvc + etalvc + iov_vc) * (WT / 70)^e_wt_vc * fpage_vc
+    cl <- exp(lcl + etalcl + iov_cl) * (WT / 70)^cov_wt_cl * fmat * fgsta1
+    vc <- exp(lvc + etalvc + iov_vc) * (WT / 70)^cov_wt_vc * fpage_vc
 
     # ---- 3. Micro-constants -----------------------------------------------
     kel <- cl / vc

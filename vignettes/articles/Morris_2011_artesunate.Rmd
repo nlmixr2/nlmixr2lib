@@ -95,7 +95,7 @@ collects them in one place for review.
 | `lvc` -> V2/F (AS) = 195 L | 195 | Table 2 (%RSE 16.4) |
 | `lcl_dihydroart` -> CLM/F (DHA, non-pregnant reference) = 64.0 L/h | 64.0 | Table 2 (%RSE 6.53) |
 | `lvc_dihydroart` -> V3/F (DHA) = 91.4 L | 91.4 | Table 2 (%RSE 6.15) |
-| `e_preg_cl_dihydroart` -> proportional pregnancy effect on DHA CL/F = +42.3% | +0.423 | Table 2 (%RSE 30.3) |
+| `cov_preg_cl_dihydroart` -> proportional pregnancy effect on DHA CL/F = +42.3% | +0.423 | Table 2 (%RSE 30.3) |
 | IIV `var(etalka)` | 1.84 | Table 2 (%RSE 25.3; reported as 136 %CV = 100 * sqrt(1.84)) |
 | IIV `var(etaldur)` | 1.33 | Table 2 (%RSE 22.9; 115 %CV) |
 | IIV `var(etallagt)` | 0.573 | Table 2 (%RSE 20.8; 75.7 %CV) |

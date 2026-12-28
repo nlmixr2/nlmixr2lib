@@ -256,10 +256,10 @@ Vaddady_2024_quizartinib <- function() {
     # of distribution (V) parameters". Body weight is a mechanistic
     # covariate included in the base model without statistical testing.
 
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent on (WT/75) for all clearances of both moieties (unitless)")  # Eq 6, fixed per allometric theory (refs 21, 22)
 
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent on (WT/75) for all volumes of both moieties (unitless)")    # Eq 6, fixed per allometric theory (refs 21, 22)
 
     # ------------------------------------------------------------------
@@ -269,37 +269,37 @@ Vaddady_2024_quizartinib <- function() {
     # is 1 at the reference category and (1 + theta) otherwise. The
     # continuous AGE effect follows Equation 4: exp(theta * (Cov - Covref)).
 
-    e_cyp3a4_inh_strong_cl <- -0.301
+    cov_cyp3a4_inh_strong_cl <- -0.301
     label("Fractional change in quizartinib CL with strong CYP3A inhibitors (unitless)")  # Table 3, RSE 7.38%; Eq 8
 
-    e_race_black_cl <- -0.261
+    cov_race_black_cl <- -0.261
     label("Fractional change in quizartinib CL for Black or African American race (unitless)")  # Table 3, RSE 38.0%; Eq 8
 
-    e_sexf_vc <- -0.169
+    cov_sexf_vc <- -0.169
     label("Fractional change in quizartinib Vc for females vs the male reference (unitless)")  # Table 3, RSE 16.0%; Eq 11
 
-    e_age_vp <- 0.0152
+    cov_age_vp <- 0.0152
     label("Exponential coefficient for AGE centred at 47 years on quizartinib Vp1 (1/year)")  # Table 3, RSE 5.97%; Eq 13
 
-    e_nonaml_ka <- -0.188
+    cov_nonaml_ka <- -0.188
     label("Fractional change in quizartinib ka for non-AML subjects vs the AML reference (unitless)")  # Table 3, RSE 28.9%; Eq 10
 
-    e_cyp3a4_inh_strong_fdepot <- 0.273
+    cov_cyp3a4_inh_strong_fdepot <- 0.273
     label("Fractional change in quizartinib Frel with strong CYP3A inhibitors (unitless)")  # Table 3, RSE 10.7%; Eq 9
 
-    e_cyp3a4_inh_mod_fdepot <- 0.116
+    cov_cyp3a4_inh_mod_fdepot <- 0.116
     label("Fractional change in quizartinib Frel with moderate CYP3A inhibitors (unitless)")  # Table 3, RSE 13.8%; Eq 9
 
-    e_nonaml_fdepot <- 1.73
-    label("Quizartinib Frel multiplier for non-AML subjects vs the AML reference; a direct multiplier and not a fractional change (unitless)")  # Table 3 row "F rel for non-AML subjects" = 1.73, RSE 2.96%; Eq 9. Unlike the other categorical rows, Table 3 reports this as a LEVEL (1.73), not as a "fractional change"; the NONMEM stream confirms this (F1AML2 = THETA(12) directly, not 1 + THETA(12)), so model() applies it as (1 + (e_nonaml_fdepot - 1) * (1 - DIS_AML))
+    cov_nonaml_fdepot <- 1.73
+    label("Quizartinib Frel multiplier for non-AML subjects vs the AML reference; a direct multiplier and not a fractional change (unitless)")  # Table 3 row "F rel for non-AML subjects" = 1.73, RSE 2.96%; Eq 9. Unlike the other categorical rows, Table 3 reports this as a LEVEL (1.73), not as a "fractional change"; the NONMEM stream confirms this (F1AML2 = THETA(12) directly, not 1 + THETA(12)), so model() applies it as (1 + (cov_nonaml_fdepot - 1) * (1 - DIS_AML))
 
-    e_trtph_induction_fdepot <- -0.419
+    cov_trtph_induction_fdepot <- -0.419
     label("Fractional change in quizartinib Frel during QuANTUM-First induction (unitless)")  # Table 3, RSE 4.92%; Eq 9
 
-    e_trtph_consolidation_fdepot <- -0.192
+    cov_trtph_consolidation_fdepot <- -0.192
     label("Fractional change in quizartinib Frel during QuANTUM-First consolidation (unitless)")  # Table 3, RSE 15.6%; Eq 9
 
-    e_trtph_continuation_fdepot <- 0.418
+    cov_trtph_continuation_fdepot <- 0.418
     label("Fractional change in quizartinib Frel during QuANTUM-First continuation (unitless)")  # Table 3, RSE 12.5%; Eq 9
 
     boxcox_fdepot <- -1.28
@@ -335,25 +335,25 @@ Vaddady_2024_quizartinib <- function() {
     # AC886 COVARIATE EFFECTS
     # ------------------------------------------------------------------
 
-    e_nonaml_cl_ac886 <- 0.843
+    cov_nonaml_cl_ac886 <- 0.843
     label("Fractional change in AC886 CL for non-AML subjects vs the AML reference (unitless)")  # Table 3, RSE 11.0%; Eq 17
 
-    e_race_black_cl_ac886 <- 0.488
+    cov_race_black_cl_ac886 <- 0.488
     label("Fractional change in AC886 CL for Black or African American race (unitless)")  # Table 3, RSE 20.9%; Eq 17
 
-    e_cyp3a4_inh_strong_cl_ac886 <- 0.298
+    cov_cyp3a4_inh_strong_cl_ac886 <- 0.298
     label("Fractional change in AC886 CL with strong CYP3A inhibitors (unitless)")  # Table 3, RSE 8.01%; Eq 17
 
-    e_cyp3a4_inh_strong_vc_ac886 <- 2.79
+    cov_cyp3a4_inh_strong_vc_ac886 <- 2.79
     label("Fractional change in AC886 Vc with strong CYP3A inhibitors (unitless)")  # Table 3, RSE 7.34%; Eq 18
 
-    e_trtph_induction_fmet <- 0.715
+    cov_trtph_induction_fmet <- 0.715
     label("Fractional change in fMET during QuANTUM-First induction (unitless)")   # Table 3, RSE 6.38%; Eq 16
 
-    e_trtph_consolidation_fmet <- 0.272
+    cov_trtph_consolidation_fmet <- 0.272
     label("Fractional change in fMET during QuANTUM-First consolidation (unitless)")  # Table 3, RSE 13.3%; Eq 16
 
-    e_trtph_continuation_fmet <- -0.249
+    cov_trtph_continuation_fmet <- -0.249
     label("Fractional change in fMET during QuANTUM-First continuation (unitless)")  # Table 3, RSE 8.47%; Eq 16
 
     # ------------------------------------------------------------------
@@ -440,23 +440,23 @@ Vaddady_2024_quizartinib <- function() {
     # 1 + theta otherwise). The source column AML3 is the NON-AML flag, so
     # the canonical DIS_AML column enters as (1 - DIS_AML).
 
-    cl <- exp(lcl + etalcl) * (WT / ref_wt)^e_wt_cl *
-      (1 + e_cyp3a4_inh_strong_cl * CONMED_CYP3A4_INH_STRONG) *
-      (1 + e_race_black_cl * RACE_BLACK)
+    cl <- exp(lcl + etalcl) * (WT / ref_wt)^cov_wt_cl *
+      (1 + cov_cyp3a4_inh_strong_cl * CONMED_CYP3A4_INH_STRONG) *
+      (1 + cov_race_black_cl * RACE_BLACK)
 
-    vc <- exp(lvc + etalvc) * (WT / ref_wt)^e_wt_vc *
-      (1 + e_sexf_vc * SEXF)
+    vc <- exp(lvc + etalvc) * (WT / ref_wt)^cov_wt_vc *
+      (1 + cov_sexf_vc * SEXF)
 
-    q <- exp(lq + etalq) * (WT / ref_wt)^e_wt_cl
+    q <- exp(lq + etalq) * (WT / ref_wt)^cov_wt_cl
 
-    vp <- exp(lvp) * (WT / ref_wt)^e_wt_vc *
-      exp(e_age_vp * (AGE - ref_age))
+    vp <- exp(lvp) * (WT / ref_wt)^cov_wt_vc *
+      exp(cov_age_vp * (AGE - ref_age))
 
-    q2 <- exp(lq2) * (WT / ref_wt)^e_wt_cl
+    q2 <- exp(lq2) * (WT / ref_wt)^cov_wt_cl
 
-    vp2 <- exp(lvp2) * (WT / ref_wt)^e_wt_vc
+    vp2 <- exp(lvp2) * (WT / ref_wt)^cov_wt_vc
 
-    ka <- exp(lka + etalka) * (1 + e_nonaml_ka * (1 - DIS_AML))
+    ka <- exp(lka + etalka) * (1 + cov_nonaml_ka * (1 - DIS_AML))
 
     tlag <- exp(ltlag + etaltlag)
 
@@ -468,12 +468,12 @@ Vaddady_2024_quizartinib <- function() {
     # indicators are mutually exclusive and are 0 for every non-newly-
     # diagnosed subject, so their product reduces to the single active
     # phase factor, matching the source stream's F1PHASE switch.
-    frel_cov <- (1 + e_cyp3a4_inh_strong_fdepot * CONMED_CYP3A4_INH_STRONG) *
-      (1 + e_cyp3a4_inh_mod_fdepot * CONMED_CYP3A4_INH_MOD) *
-      (1 + (e_nonaml_fdepot - 1) * (1 - DIS_AML)) *
-      (1 + e_trtph_induction_fdepot * TRTPH_INDUCTION) *
-      (1 + e_trtph_consolidation_fdepot * TRTPH_CONSOLIDATION) *
-      (1 + e_trtph_continuation_fdepot * TRTPH_CONTINUATION)
+    frel_cov <- (1 + cov_cyp3a4_inh_strong_fdepot * CONMED_CYP3A4_INH_STRONG) *
+      (1 + cov_cyp3a4_inh_mod_fdepot * CONMED_CYP3A4_INH_MOD) *
+      (1 + (cov_nonaml_fdepot - 1) * (1 - DIS_AML)) *
+      (1 + cov_trtph_induction_fdepot * TRTPH_INDUCTION) *
+      (1 + cov_trtph_consolidation_fdepot * TRTPH_CONSOLIDATION) *
+      (1 + cov_trtph_continuation_fdepot * TRTPH_CONTINUATION)
 
     # Frel interindividual variability. AML patients carry a Box-Cox
     # transformed eta (Vaddady 2024 Equation 2, Petersson 2009 form);
@@ -495,9 +495,9 @@ Vaddady_2024_quizartinib <- function() {
     # R/R AML patients AND non-AML subjects (no non-AML effect on fMET was
     # demonstrated), which the all-zero indicator state already gives.
     fmet <- fmet_base *
-      (1 + e_trtph_induction_fmet * TRTPH_INDUCTION) *
-      (1 + e_trtph_consolidation_fmet * TRTPH_CONSOLIDATION) *
-      (1 + e_trtph_continuation_fmet * TRTPH_CONTINUATION)
+      (1 + cov_trtph_induction_fmet * TRTPH_INDUCTION) *
+      (1 + cov_trtph_consolidation_fmet * TRTPH_CONSOLIDATION) *
+      (1 + cov_trtph_continuation_fmet * TRTPH_CONTINUATION)
 
     # AC886 CL carries one of two stratum-specific etas, selected by DIS_AML.
     iiv_cl_ac886 <- DIS_AML * etalcl_ac886_aml +
@@ -512,19 +512,19 @@ Vaddady_2024_quizartinib <- function() {
     # transferring only the fMET fraction with un-inflated parameters: the
     # fMET factors cancel in every rate constant, so fMET acts purely as a
     # multiplicative scale on the predicted AC886 concentration.
-    cl_ac886 <- exp(lcl_ac886 + iiv_cl_ac886) * (WT / ref_wt)^e_wt_cl *
-      (1 + e_nonaml_cl_ac886 * (1 - DIS_AML)) *
-      (1 + e_race_black_cl_ac886 * RACE_BLACK) *
-      (1 + e_cyp3a4_inh_strong_cl_ac886 * CONMED_CYP3A4_INH_STRONG) /
+    cl_ac886 <- exp(lcl_ac886 + iiv_cl_ac886) * (WT / ref_wt)^cov_wt_cl *
+      (1 + cov_nonaml_cl_ac886 * (1 - DIS_AML)) *
+      (1 + cov_race_black_cl_ac886 * RACE_BLACK) *
+      (1 + cov_cyp3a4_inh_strong_cl_ac886 * CONMED_CYP3A4_INH_STRONG) /
       fmet
 
-    vc_ac886 <- exp(lvc_ac886 + etalvc_ac886) * (WT / ref_wt)^e_wt_vc *
-      (1 + e_cyp3a4_inh_strong_vc_ac886 * CONMED_CYP3A4_INH_STRONG) /
+    vc_ac886 <- exp(lvc_ac886 + etalvc_ac886) * (WT / ref_wt)^cov_wt_vc *
+      (1 + cov_cyp3a4_inh_strong_vc_ac886 * CONMED_CYP3A4_INH_STRONG) /
       fmet
 
-    vp_ac886 <- exp(lvp_ac886) * (WT / ref_wt)^e_wt_vc / fmet
+    vp_ac886 <- exp(lvp_ac886) * (WT / ref_wt)^cov_wt_vc / fmet
 
-    q_ac886 <- exp(lq_ac886) * (WT / ref_wt)^e_wt_cl / fmet
+    q_ac886 <- exp(lq_ac886) * (WT / ref_wt)^cov_wt_cl / fmet
 
     # ------------------------------------------------------------------
     # Micro-constants

@@ -92,7 +92,7 @@ The net growth rate `alpha` is available as an intermediate in the solve output.
 | Equation 2, sigmoid Emax `alpha(c)` | -- | Equation 2 |
 | `lkgrowth` (alphamax) | log(1.85) | Figure 3b (digitised); no S/R difference (P = 0.97) |
 | `lec50` (EC50 at MIC = 1 ug/mL) | log(0.493) | Figure 3d (digitised); log-log intercept |
-| `e_mic_ec50` (log-log slope) | 1.001 | Figure 3d (digitised); R^2 = 0.99 |
+| `cov_mic_ec50` (log-log slope) | 1.001 | Figure 3d (digitised); R^2 = 0.99 |
 | `lhill` susceptible / resistant | log(2.3) / log(7.9) | Figure 3c (digitised); P < 0.00001 |
 | `cfu0` | fixed(5e4) | Methods (Growth curves): inoculum ~5 x 10^4 CFU/mL |
 | `addSd_log_cfu` | fixed(0) | not reported (per-strain nls fits, figure-only means) |
@@ -157,7 +157,7 @@ solve_pd <- function(mod, mic, conc, t = 1) {
 ## Gate 1: the Emax definition (tight)
 
 By construction `alpha(0) = alphamax` and `alpha(EC50) = alphamax / 2`. The
-EC50 at a given MIC is `exp(lec50) * MIC^e_mic_ec50`; solving the model at that
+EC50 at a given MIC is `exp(lec50) * MIC^cov_mic_ec50`; solving the model at that
 concentration must return exactly half the drug-free rate.
 
 ```{r gate-1}
@@ -183,7 +183,7 @@ scatter, and a log-log regression of the digitised points recovers the paper's
 reported slope (~1) and R^2 (~0.99).
 
 ```{r gate-2}
-# The file encodes EC50 = exp(lec50) * MIC^e_mic_ec50 = 0.493 * MIC^1.001.
+# The file encodes EC50 = exp(lec50) * MIC^cov_mic_ec50 = 0.493 * MIC^1.001.
 model_ec50 <- ec50_at(fig3$mic)
 
 # Independent confirmation that the file's half-max really sits at model_ec50:

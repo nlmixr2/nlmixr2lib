@@ -138,16 +138,16 @@ Yoshida_2021_ipatasertib <- function() {
     # PARENT (ipatasertib) COVARIATE EFFECTS
     # ------------------------------------------------------------------
 
-    e_md_fdepot <- 0.201
+    cov_md_fdepot <- 0.201
     label("Linear coefficient for multiple-dose state on ipatasertib F (unitless)")  # run230.lst FINAL PARAMETER ESTIMATE TH10 = 2.01E-01; Table 3 theta_FI,MD
 
-    e_age_cl <- -0.382
+    cov_age_cl <- -0.382
     label("Power exponent of (AGE/64) on ipatasertib CL (unitless)")   # run230.lst FINAL PARAMETER ESTIMATE TH13 = -3.82E-01; Table 3 theta_CLI,Age
 
-    e_abi_cl <- -0.185
+    cov_abi_cl <- -0.185
     label("Linear coefficient for CONMED_ABI on ipatasertib CL (unitless)")  # run230.lst FINAL PARAMETER ESTIMATE TH20 = -1.85E-01; Table 3 theta_CLI,Abi
 
-    e_wt_fdepot <- -0.617
+    cov_wt_fdepot <- -0.617
     label("Power exponent of (WT/75) on ipatasertib F (unitless)")     # run230.lst FINAL PARAMETER ESTIMATE TH34 = -6.17E-01; Table 3 theta_FI,Weight
 
     # ------------------------------------------------------------------
@@ -215,16 +215,16 @@ Yoshida_2021_ipatasertib <- function() {
     # METABOLITE (M1) COVARIATE EFFECTS
     # ------------------------------------------------------------------
 
-    e_md_fdepot_m1 <- 0.331
+    cov_md_fdepot_m1 <- 0.331
     label("Linear coefficient for multiple-dose state on M1 F (unitless)")   # Yoshida 2021 Table 4 theta_FM1,MD
 
-    e_abi_md_fdepot_m1 <- 0.615
+    cov_abi_md_fdepot_m1 <- 0.615
     label("Additional linear coefficient for CONMED_ABI x multiple-dose on M1 F; active only when MULTI_DOSE = 1 (unitless)")  # Yoshida 2021 Table 4 theta_FM1,Abi
 
-    e_wt_vp_m1 <- 0.870
+    cov_wt_vp_m1 <- 0.870
     label("Power exponent of (WT/75) on M1 V3 (unitless)")             # Yoshida 2021 Table 4 theta_V3M1,Weight
 
-    e_wt_q_m1 <- 0.958
+    cov_wt_q_m1 <- 0.958
     label("Power exponent of (WT/75) on M1 Q3 (unitless)")             # Yoshida 2021 Table 4 theta_Q3M1,Weight
 
     # ------------------------------------------------------------------
@@ -261,8 +261,8 @@ Yoshida_2021_ipatasertib <- function() {
     # PARENT (ipatasertib) individual parameters
     # ------------------------------------------------------------------
     cl       <- exp(lcl + etalcl) *
-                (AGE / ref_age)^e_age_cl *
-                (1 + e_abi_cl * CONMED_ABI)
+                (AGE / ref_age)^cov_age_cl *
+                (1 + cov_abi_cl * CONMED_ABI)
     vc       <- exp(lvc)
     vp       <- exp(lvp)
     vp2      <- exp(lvp2)
@@ -271,23 +271,23 @@ Yoshida_2021_ipatasertib <- function() {
     ka       <- exp(lka + etalka)
     durdepot <- exp(ldurdepot + etaldurdepot)
     fdepot   <- exp(lfdepot + etalfdepot) *
-                (WT / ref_wt)^e_wt_fdepot *
-                (1 + e_md_fdepot * mdflag)
+                (WT / ref_wt)^cov_wt_fdepot *
+                (1 + cov_md_fdepot * mdflag)
 
     # ------------------------------------------------------------------
     # METABOLITE (M1) individual parameters
     # ------------------------------------------------------------------
     cl_m1       <- exp(lcl_m1 + etalcl_m1)
     vc_m1       <- exp(lvc_m1 + etalvc_m1)
-    vp_m1       <- exp(lvp_m1)  * (WT / ref_wt)^e_wt_vp_m1
+    vp_m1       <- exp(lvp_m1)  * (WT / ref_wt)^cov_wt_vp_m1
     vp2_m1      <- exp(lvp2_m1)
-    q_m1        <- exp(lq_m1)   * (WT / ref_wt)^e_wt_q_m1
+    q_m1        <- exp(lq_m1)   * (WT / ref_wt)^cov_wt_q_m1
     q2_m1       <- exp(lq2_m1)
     ka_m1       <- exp(lka_m1)
     durdepot_m1 <- exp(ldurdepot_m1 + etaldurdepot_m1)
     fdepot_m1   <- exp(lfdepot_m1 + etalfdepot_m1) *
-                   (1 + e_md_fdepot_m1     * mdflag) *
-                   (1 + e_abi_md_fdepot_m1 * mdflag * CONMED_ABI)
+                   (1 + cov_md_fdepot_m1     * mdflag) *
+                   (1 + cov_abi_md_fdepot_m1 * mdflag * CONMED_ABI)
 
     # Micro-constants
     kel  <- cl  / vc

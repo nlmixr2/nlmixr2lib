@@ -163,13 +163,13 @@ Johnson_2025_osimertinib <- function() {
     # equation 2.1: P_i = TP * (Cov_i / Ref)^beta * exp(eta_i), where Ref
     # is the median of the covariate in the analysis dataset. All
     # estimated (each has a nonzero RSE in Table 2).
-    e_wt_cl          <- 0.421;  label("Power exponent for body weight on CLparent/F (unitless)")                                # Johnson 2025 Table 2: effect of baseline body weight on CLparent/F = 0.421 (RSE 13.9%)
-    e_alb_cl         <- 0.825;  label("Power exponent for baseline albumin on CLparent/F (unitless)")                           # Johnson 2025 Table 2: effect of baseline albumin on CLparent/F = 0.825 (RSE 11.7%)
-    e_wt_vc          <- 0.814;  label("Power exponent for body weight on Vparent/F (unitless)")                                 # Johnson 2025 Table 2: effect of baseline body weight on Vparent/F = 0.814 (RSE 16.9%)
-    e_alb_vc         <- 2.27;   label("Power exponent for baseline albumin on Vparent/F (unitless)")                            # Johnson 2025 Table 2: effect of baseline albumin on Vparent/F = 2.27 (RSE 9.82%)
-    e_wt_cl_az5104   <- 0.822;  label("Power exponent for body weight on CLmetabolite/F (unitless)")                            # Johnson 2025 Table 2: effect of baseline body weight on CLmetabolite/F = 0.822 (RSE 8.01%)
-    e_alb_cl_az5104  <- 0.928;  label("Power exponent for baseline albumin on CLmetabolite/F (unitless)")                       # Johnson 2025 Table 2: effect of baseline albumin on CLmetabolite/F = 0.928 (RSE 11.4%)
-    e_alb_vc_az5104  <- -0.831; label("Power exponent for baseline albumin on Vmetabolite/F (unitless)")                        # Johnson 2025 Table 2: effect of baseline albumin on Vmetabolite/F = -0.831 (RSE 28.6%)
+    cov_wt_cl          <- 0.421;  label("Power exponent for body weight on CLparent/F (unitless)")                                # Johnson 2025 Table 2: effect of baseline body weight on CLparent/F = 0.421 (RSE 13.9%)
+    cov_alb_cl         <- 0.825;  label("Power exponent for baseline albumin on CLparent/F (unitless)")                           # Johnson 2025 Table 2: effect of baseline albumin on CLparent/F = 0.825 (RSE 11.7%)
+    cov_wt_vc          <- 0.814;  label("Power exponent for body weight on Vparent/F (unitless)")                                 # Johnson 2025 Table 2: effect of baseline body weight on Vparent/F = 0.814 (RSE 16.9%)
+    cov_alb_vc         <- 2.27;   label("Power exponent for baseline albumin on Vparent/F (unitless)")                            # Johnson 2025 Table 2: effect of baseline albumin on Vparent/F = 2.27 (RSE 9.82%)
+    cov_wt_cl_az5104   <- 0.822;  label("Power exponent for body weight on CLmetabolite/F (unitless)")                            # Johnson 2025 Table 2: effect of baseline body weight on CLmetabolite/F = 0.822 (RSE 8.01%)
+    cov_alb_cl_az5104  <- 0.928;  label("Power exponent for baseline albumin on CLmetabolite/F (unitless)")                       # Johnson 2025 Table 2: effect of baseline albumin on CLmetabolite/F = 0.928 (RSE 11.4%)
+    cov_alb_vc_az5104  <- -0.831; label("Power exponent for baseline albumin on Vmetabolite/F (unitless)")                        # Johnson 2025 Table 2: effect of baseline albumin on Vmetabolite/F = -0.831 (RSE 28.6%)
 
     # Categorical-covariate exponential coefficients. Supplementary
     # Appendix equation 2.2: P_i = TP * exp(beta * 1[CAT_i = x]) *
@@ -177,10 +177,10 @@ Johnson_2025_osimertinib <- function() {
     # four indicators are 0 for a White patient. Race enters CLmetabolite/F
     # only; Johnson 2025 Results section 3.3 states "There was no effect of
     # race on the apparent clearance of osimertinib."
-    e_race_asian_oth_cl_az5104 <- 0.182; label("Exponential coefficient for Asian-other vs White on CLmetabolite/F (unitless)")     # Johnson 2025 Table 2: Asian (non-Chinese, non-Japanese) population effect on CLmetabolite/F = 0.182 (RSE 11.2%)
-    e_race_chinese_cl_az5104   <- 0.076; label("Exponential coefficient for Chinese vs White on CLmetabolite/F (unitless)")         # Johnson 2025 Table 2: Chinese population effect on CLmetabolite/F = 0.076 (RSE 27.2%)
-    e_race_japanese_cl_az5104  <- 0.184; label("Exponential coefficient for Japanese vs White on CLmetabolite/F (unitless)")        # Johnson 2025 Table 2: Japanese population effect on CLmetabolite/F = 0.184 (RSE 13.1%)
-    e_race_other_cl_az5104     <- 0.090; label("Exponential coefficient for non-Asian non-White vs White on CLmetabolite/F (unitless)")  # Johnson 2025 Table 2: Non-Asian, non-White population effect on CLmetabolite/F = 0.090 (RSE 26.4%)
+    cov_race_asian_oth_cl_az5104 <- 0.182; label("Exponential coefficient for Asian-other vs White on CLmetabolite/F (unitless)")     # Johnson 2025 Table 2: Asian (non-Chinese, non-Japanese) population effect on CLmetabolite/F = 0.182 (RSE 11.2%)
+    cov_race_chinese_cl_az5104   <- 0.076; label("Exponential coefficient for Chinese vs White on CLmetabolite/F (unitless)")         # Johnson 2025 Table 2: Chinese population effect on CLmetabolite/F = 0.076 (RSE 27.2%)
+    cov_race_japanese_cl_az5104  <- 0.184; label("Exponential coefficient for Japanese vs White on CLmetabolite/F (unitless)")        # Johnson 2025 Table 2: Japanese population effect on CLmetabolite/F = 0.184 (RSE 13.1%)
+    cov_race_other_cl_az5104     <- 0.090; label("Exponential coefficient for non-Asian non-White vs White on CLmetabolite/F (unitless)")  # Johnson 2025 Table 2: Non-Asian, non-White population effect on CLmetabolite/F = 0.090 (RSE 26.4%)
 
     # Between-patient variability. Johnson 2025 Table 2 reports these under
     # the heading "Between-patient variability (% coefficient of
@@ -247,23 +247,23 @@ Johnson_2025_osimertinib <- function() {
     ka <- exp(lka + etalka)
 
     cl <- exp(lcl + etalcl) *
-          (WT / ref_wt)^e_wt_cl *
-          (ALB / ref_alb)^e_alb_cl
+          (WT / ref_wt)^cov_wt_cl *
+          (ALB / ref_alb)^cov_alb_cl
 
     vc <- exp(lvc + etalvc) *
-          (WT / ref_wt)^e_wt_vc *
-          (ALB / ref_alb)^e_alb_vc
+          (WT / ref_wt)^cov_wt_vc *
+          (ALB / ref_alb)^cov_alb_vc
 
     cl_az5104 <- exp(lcl_az5104 + etalcl_az5104) *
-                 (WT / ref_wt)^e_wt_cl_az5104 *
-                 (ALB / ref_alb)^e_alb_cl_az5104 *
-                 exp(e_race_asian_oth_cl_az5104 * RACE_ASIAN_OTH +
-                     e_race_chinese_cl_az5104   * RACE_CHINESE +
-                     e_race_japanese_cl_az5104  * RACE_JAPANESE +
-                     e_race_other_cl_az5104     * RACE_OTHER)
+                 (WT / ref_wt)^cov_wt_cl_az5104 *
+                 (ALB / ref_alb)^cov_alb_cl_az5104 *
+                 exp(cov_race_asian_oth_cl_az5104 * RACE_ASIAN_OTH +
+                     cov_race_chinese_cl_az5104   * RACE_CHINESE +
+                     cov_race_japanese_cl_az5104  * RACE_JAPANESE +
+                     cov_race_other_cl_az5104     * RACE_OTHER)
 
     vc_az5104 <- exp(lvc_az5104 + etalvc_az5104) *
-                 (ALB / ref_alb)^e_alb_vc_az5104
+                 (ALB / ref_alb)^cov_alb_vc_az5104
 
     kel        <- cl / vc
     kel_az5104 <- cl_az5104 / vc_az5104

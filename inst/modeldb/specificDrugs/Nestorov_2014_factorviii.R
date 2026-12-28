@@ -65,9 +65,9 @@ Nestorov_2014_factorviii <- function() {
     lvp <- log(6.92);   label("Peripheral volume V2 (dL)")                                                   # Nestorov 2014 Table 1: V2 = 6.92 dL
 
     # Covariate effects (power form; Nestorov 2014 Eq. 2)
-    e_vwf_cl <- -0.343; label("Power exponent of VWF on CL (unitless)")  # Nestorov 2014 Table 1: Exponent on VWF = -0.343
-    e_wt_vc  <-  0.382; label("Allometric exponent of WT on V1 (unitless)")  # Nestorov 2014 Table 1: Allometric exponent on V1 = 0.382
-    e_hct_vc <- -0.419; label("Power exponent of HCT on V1 (unitless)")  # Nestorov 2014 Table 1: Exponent on HCT = -0.419
+    cov_vwf_cl <- -0.343; label("Power exponent of VWF on CL (unitless)")  # Nestorov 2014 Table 1: Exponent on VWF = -0.343
+    cov_wt_vc  <-  0.382; label("Allometric exponent of WT on V1 (unitless)")  # Nestorov 2014 Table 1: Allometric exponent on V1 = 0.382
+    cov_hct_vc <- -0.419; label("Power exponent of HCT on V1 (unitless)")  # Nestorov 2014 Table 1: Exponent on HCT = -0.419
 
     # Inter-individual variability: BLOCK(2) on CL and V1 (Nestorov 2014 Table 1).
     # Variances: omega^2 = (CV%/100)^2 reproduces the paper's reported NONMEM
@@ -89,8 +89,8 @@ Nestorov_2014_factorviii <- function() {
   })
   model({
     # Individual PK parameters with covariate effects (Nestorov 2014 Eq. 2).
-    cl <- exp(lcl + etalcl) * (VWF / 118)^e_vwf_cl
-    vc <- exp(lvc + etalvc) * (WT  /  73)^e_wt_vc * (HCT / 45)^e_hct_vc
+    cl <- exp(lcl + etalcl) * (VWF / 118)^cov_vwf_cl
+    vc <- exp(lvc + etalvc) * (WT  /  73)^cov_wt_vc * (HCT / 45)^cov_hct_vc
     q  <- exp(lq)
     vp <- exp(lvp)
 

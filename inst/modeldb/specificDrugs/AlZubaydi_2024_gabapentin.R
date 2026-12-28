@@ -294,7 +294,7 @@ AlZubaydi_2024_gabapentin <- function() {
     # -----------------------------------------------------------------------
     # Covariate effect
     # -----------------------------------------------------------------------
-    e_creat_cl <- -0.89; label("Exponent for serum creatinine on Cl, centered at 1.3 mg/dL (unitless)")         # Table 2: beta Cl_SCR = -0.89 (RSE 16.94%); bootstrap median -1.12, 95% CI -1.66 to -0.58
+    cov_creat_cl <- -0.89; label("Exponent for serum creatinine on Cl, centered at 1.3 mg/dL (unitless)")         # Table 2: beta Cl_SCR = -0.89 (RSE 16.94%); bootstrap median -1.12, 95% CI -1.66 to -0.58
 
     # -----------------------------------------------------------------------
     # Between-subject variability. MONOLIX reports lognormal random effects as
@@ -328,8 +328,8 @@ AlZubaydi_2024_gabapentin <- function() {
     # ---- 2. Individual parameters ----
     ka <- exp(lka)
     # Log-transformed, mean-centered serum creatinine on Cl is the power form
-    # (CREAT / 1.3)^e_creat_cl; 1.3 mg/dL is the cohort mean (Table 1).
-    cl <- exp(lcl + etalcl) * (CREAT / 1.3)^e_creat_cl
+    # (CREAT / 1.3)^cov_creat_cl; 1.3 mg/dL is the cohort mean (Table 1).
+    cl <- exp(lcl + etalcl) * (CREAT / 1.3)^cov_creat_cl
     vc <- exp(lvc + etalvc)
 
     # ---- 3. Micro-constants ----

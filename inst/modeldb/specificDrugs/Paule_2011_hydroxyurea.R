@@ -70,8 +70,8 @@ Paule_2011_hydroxyurea <- function() {
 
     # Allometric exponents (Paule 2011 Methods; held fixed at the canonical
     # values reported in the paper)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)")  # Paule 2011 Methods (allometric scaling exponent 0.75 on CL)
-    e_wt_vc <- fixed(1.00); label("Allometric exponent of body weight on Vc (unitless)")  # Paule 2011 Methods (weight-proportional Vc)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)")  # Paule 2011 Methods (allometric scaling exponent 0.75 on CL)
+    cov_wt_vc <- fixed(1.00); label("Allometric exponent of body weight on Vc (unitless)")  # Paule 2011 Methods (weight-proportional Vc)
 
     # ---------------------------------------------------------------------
     # HbF percentage PD parameters (Paule 2011 Table 4)
@@ -153,8 +153,8 @@ Paule_2011_hydroxyurea <- function() {
     # follows the paper's standard log-normal IIV: ka_i = theta_ka * exp(eta_ka).
     # -------------------------------------------------------------------
     ka  <- exp(lka  + etalka)
-    cl  <- exp(lcl  + etalcl)  * (WT / 70)^e_wt_cl
-    vc  <- exp(lvc  + etalvc)  * (WT / 70)^e_wt_vc
+    cl  <- exp(lcl  + etalcl)  * (WT / 70)^cov_wt_cl
+    vc  <- exp(lvc  + etalvc)  * (WT / 70)^cov_wt_vc
     k12 <- exp(lk12 + etalk12)
     k21 <- exp(lk21)
     kel <- cl / vc

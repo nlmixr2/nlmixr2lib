@@ -61,12 +61,12 @@ str(readModelDb("Kenmotsu_2017_docetaxel")()$population)
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | Two-compartment model, ADVAN3 TRANS3 (CL, Vc, Q, Vss); `vp = vss - vc` | n/a | Methods, Population pharmacokinetic analysis |
-| `cl = exp(lcl) * BSA * (AAG / 1.21)^e_aag_cl` | n/a | Table 2, `CL = theta1*BSA*(AAG/121)^theta2` (AAG in mg/dL; 1.21 g/L is the same reference) |
-| `vc = exp(lvc) * (ALB / 37)^e_alb_vc` | n/a | Table 2, `Vc = theta3*(ALB/3.7)^theta4` (ALB in g/dL; 37 g/L is the same reference) |
+| `cl = exp(lcl) * BSA * (AAG / 1.21)^cov_aag_cl` | n/a | Table 2, `CL = theta1*BSA*(AAG/121)^theta2` (AAG in mg/dL; 1.21 g/L is the same reference) |
+| `vc = exp(lvc) * (ALB / 37)^cov_alb_vc` | n/a | Table 2, `Vc = theta3*(ALB/3.7)^theta4` (ALB in g/dL; 37 g/L is the same reference) |
 | `lcl` | log(14.5) L/h/m^2 | Table 2, theta1 |
-| `e_aag_cl` | -0.495 | Table 2, theta2 |
+| `cov_aag_cl` | -0.495 | Table 2, theta2 |
 | `lvc` | log(8.89) L | Table 2, theta3 |
-| `e_alb_vc` | -0.550 | Table 2, theta4 |
+| `cov_alb_vc` | -0.550 | Table 2, theta4 |
 | `lvss` | log(129) L | Table 2, Vss |
 | `lq` | log(11.0) L/h | Table 2, Q |
 | `etalcl`, `etalvc`, `etalvss` | 0.0426, 0.00885, 0.0176 | Table 2, omega2 CL / Vc / Vss; log-normal (Equation 1) |

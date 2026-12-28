@@ -172,8 +172,8 @@ Roberts_2025_piperacillin <- function() {
 
     # Covariate effects -- Supplement 1 p. 8:
     #   CLRRT = 1.8 * (intensity/2.4)^0.56;  CLbody = 0.98 * exp(0.80 * urine_output)
-    e_rrt_crrt_effluent_flow_cl_crrt <- 0.56; label("Power exponent of RRT intensity/2.4 L/h on CLRRT (unitless)") # Table E: theta_INTENSITY 0.56 (RSE 4.5%)
-    e_urine_vol_24h_cl <- 0.80; label("Exponential effect of urine output >= 100 mL/24h on CLbody (unitless)") # Table E: theta_URINE_OUTPUT 0.80 (RSE 22.7%)
+    cov_rrt_crrt_effluent_flow_cl_crrt <- 0.56; label("Power exponent of RRT intensity/2.4 L/h on CLRRT (unitless)") # Table E: theta_INTENSITY 0.56 (RSE 4.5%)
+    cov_urine_vol_24h_cl <- 0.80; label("Exponential effect of urine output >= 100 mL/24h on CLbody (unitless)") # Table E: theta_URINE_OUTPUT 0.80 (RSE 22.7%)
 
     # Inter-individual variability -- Table E, SD (Monolix omega); variance =
     # SD^2. Table E reports a single 'IIV + IOV' term of SD 0.15 for CLRRT; it
@@ -205,9 +205,9 @@ Roberts_2025_piperacillin <- function() {
     # RRT clearance, gated off between SLED sessions. Intensity in L/h.
     intensity <- RRT_CRRT_EFFLUENT_FLOW / 1000
     cl_crrt <- RRT_CRRT_ACTIVE * exp(lcl_crrt + etalcl_crrt) *
-      (intensity / 2.4)^e_rrt_crrt_effluent_flow_cl_crrt
+      (intensity / 2.4)^cov_rrt_crrt_effluent_flow_cl_crrt
 
-    cl <- exp(lcl + etalcl + etaiov_lcl + e_urine_vol_24h_cl * urine_ge100) + cl_crrt
+    cl <- exp(lcl + etalcl + etaiov_lcl + cov_urine_vol_24h_cl * urine_ge100) + cl_crrt
     vc <- exp(lvc + etalvc + etaiov_lvc)
     vp <- exp(lvp + etalvp)
     q <- exp(lq + etalq)

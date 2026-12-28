@@ -54,8 +54,8 @@ Chan_2021_pregabalin <- function() {
         "defines its own local SEXF with the OPPOSITE coding (SEXF = 1 for",
         "males, SEX == 2 -> 0 for females) and applies THETA(13) / THETA(7)",
         "when that local SEXF is 0; the canonical SEXF here is 1 for",
-        "females, so the multipliers enter as e_sexf_cl^SEXF and",
-        "e_sexf_vc^SEXF."
+        "females, so the multipliers enter as cov_sexf_cl^SEXF and",
+        "cov_sexf_vc^SEXF."
       ),
       source_name = "SEX"
     ),
@@ -253,24 +253,24 @@ Chan_2021_pregabalin <- function() {
     ltlag <- log(0.32)
     label("Absorption lag time, fasted or unknown food status (h)") # Table 2 'Tlag' 0.32 [1.52] hr (95% CI 0.31-0.32)
 
-    e_wt_cl <- 0.52
+    cov_wt_cl <- 0.52
     label("Allometric exponent of body weight on CL/F (unitless)") # Table 2 'Body weight on CL/F' 0.52 [4.72] (95% CI 0.48-0.57)
-    e_wt_vc <- 0.70
+    cov_wt_vc <- 0.70
     label("Allometric exponent of body weight on V/F (unitless)") # Table 2 'Body weight on V/F' 0.70 [4.59] (95% CI 0.64-0.76)
-    e_sexf_cl <- 0.92
+    cov_sexf_cl <- 0.92
     label("CL/F multiplier for females vs males (unitless)") # Table 2 'Sex on CL/F' 0.92 [2.00] (95% CI 0.88-0.95); Results '8% lower CL/F in female patients'
-    e_sexf_vc <- 0.83
+    cov_sexf_vc <- 0.83
     label("V/F multiplier for females vs males (unitless)") # Table 2 'Sex on V/F' 0.83 [2.48] (95% CI 0.79-0.87)
     # Table 2 prints the fed and unknown-food ka VALUES (0.71 and 1.22 per
     # hour for the reference subject, the same units as the fasted 10.0
     # row); the control stream estimates them as fractional changes on the
     # fasted ka, FKA*(1 + THETA(6)) and FKA*(1 + THETA(9)). The fractional
     # changes are therefore the printed ratios minus one.
-    e_fed_ka <- 0.71 / 10.0 - 1
+    cov_fed_ka <- 0.71 / 10.0 - 1
     label("Fractional change in ka when fed (unitless)") # Table 2 'Food: fed' (ka) 0.71 [2.39] (95% CI 0.33-5.14), as ka_fed / ka_fasted - 1 = -0.929
-    e_fed_missing_ka <- 1.22 / 10.0 - 1
+    cov_fed_missing_ka <- 1.22 / 10.0 - 1
     label("Fractional change in ka when food status is unknown (unitless)") # Table 2 'Food: unknown' 1.22 [3.26] (95% CI 0.49-3.57), as ka_unknown / ka_fasted - 1 = -0.878
-    e_fed_tlag <- 0.43
+    cov_fed_tlag <- 0.43
     label("Fractional change in Tlag when fed, phase I studies (unitless)") # Table 2 'Food: fed' (Tlag) 0.43 [10.5] (95% CI 0.34-0.83); footnote h
 
     # IIV: Table 2 percentages are sqrt(omega^2) x 100 (the same convention
@@ -313,8 +313,8 @@ Chan_2021_pregabalin <- function() {
     fed_ph1 <- FED * (1 - STUDY_PHASE3)
 
     # ----- Individual parameters -----
-    cl <- exp(lcl + etalcl) * renal_cl * (WT / 70)^e_wt_cl * e_sexf_cl^SEXF
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc * e_sexf_vc^SEXF
+    cl <- exp(lcl + etalcl) * renal_cl * (WT / 70)^cov_wt_cl * cov_sexf_cl^SEXF
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc * cov_sexf_vc^SEXF
     kel <- cl / vc
 
     # ka is a multiple of the INDIVIDUAL elimination rate constant
@@ -322,10 +322,10 @@ Chan_2021_pregabalin <- function() {
     # for the reference subject, so the multiple is exp(lka) / kel_ref.
     kel_ref <- exp(lcl) / exp(lvc)
     ka <- exp(lka + etalka * (1 - fed_ph1) + etalka_fed * fed_ph1) *
-      (1 + e_fed_ka * FED) *
-      (1 + e_fed_missing_ka * FED_MISSING) *
+      (1 + cov_fed_ka * FED) *
+      (1 + cov_fed_missing_ka * FED_MISSING) *
       kel / kel_ref
-    tlag <- exp(ltlag) * (1 + e_fed_tlag * fed_ph1)
+    tlag <- exp(ltlag) * (1 + cov_fed_tlag * fed_ph1)
 
     # ----- ODEs -----
     d/dt(depot) <- -ka * depot

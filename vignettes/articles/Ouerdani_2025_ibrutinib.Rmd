@@ -70,11 +70,11 @@ Marostica 2015 was developed in patients with B-cell malignancies.
 | `lka` | 0.463 1/h | Table 1 |
 | `ltlag` | 0.283 h | Table 1 |
 | `ld1` (D, fed) | 3.29 h | Table 1 and footnote |
-| `e_fasted_d1` | 1.10 / 3.29 | Methods: "increased ... D from 1.10 to 3.29 h" |
+| `cov_fasted_d1` | 1.10 / 3.29 | Methods: "increased ... D from 1.10 to 3.29 h" |
 | `lfdepot` (F1, moderate fast or fed) | 1 FIX | Table 1 and footnote |
-| `e_fasted_strict_fdepot` | 0.67 | Methods: "approximately 67% ... after an overnight fast" |
-| `e_conmed_antacid_d1` | 1.61 | Table 1 'Antiacids on D' |
-| `e_wt_vc` (on V2/F and V3/F), reference 80.4 kg | 0.641 | Table 1 'WT_V' and footnote; Methods |
+| `cov_fasted_strict_fdepot` | 0.67 | Methods: "approximately 67% ... after an overnight fast" |
+| `cov_conmed_antacid_d1` | 1.61 | Table 1 'Antiacids on D' |
+| `cov_wt_vc` (on V2/F and V3/F), reference 80.4 kg | 0.641 | Table 1 'WT_V' and footnote; Methods |
 | BSV CL/F, V2/F, Q/F, V3/F, Tlag, D, F1 | 21.9, 153, 60.7, 47.3, 27.8, 20.9, 62.8 %CV | Table 1 |
 | `fu` | 0.03 | Table 1; Methods |
 | Molecular weight in the unbound-nM conversion | 440.5 g/mol | Equation following Eq. 8 |
@@ -522,8 +522,8 @@ stopifnot(all(abs(nca_tab$auc_pct) < 1))
 * **Prandial covariates.** Table 1 gives only the fed values (`D = 3.29 h`,
   `F1 = 1`). The not-fed duration (1.10 h) and the overnight-fast relative
   bioavailability ("approximately 67%") come from the Methods prose and are
-  encoded as `e_fasted_d1 = 1.10 / 3.29` (applied when `FED = 0`) and
-  `e_fasted_strict_fdepot = 0.67` (applied when `FASTED_STRICT = 1`). Ouerdani
+  encoded as `cov_fasted_d1 = 1.10 / 3.29` (applied when `FED = 0`) and
+  `cov_fasted_strict_fdepot = 0.67` (applied when `FASTED_STRICT = 1`). Ouerdani
   2025 does not say whether the moderate-fast state uses the fed or the
   not-fed duration; the model applies 1.10 h whenever `FED = 0`. How the
   antacid factor combines with the prandial state is not stated; it is

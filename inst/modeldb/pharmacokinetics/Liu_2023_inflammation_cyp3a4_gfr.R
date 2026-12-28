@@ -100,7 +100,7 @@ Liu_2023_inflammation_cyp3a4_gfr <- function() {
     imax <- 0.7326; label("Maximal fractional inhibition of CYP3A4 activity by IL-6 (fraction)") # Table 2: Imax 73.26 (SE 0.30) percent; supplementary R code Imax <- 73.26 used as Imax/100
     ic50 <- 43.65; label("IL-6 concentration giving half-maximal CYP3A4 inhibition (pg/mL)") # Table 2: IC50 43.65 (SE 1.11) pg/mL
     hill <- 0.59; label("Hill coefficient of the IL-6 effect on CYP3A4 activity (unitless)") # Table 2: gamma 0.59 (SE 0.01)
-    e_il6_gfr <- 0.01556; label("Increase in BSA-normalised GFR per unit IL-6 ((mL/min/1.73 m^2)/(pg/mL))") # supplementary R code slope_dGFR <- 0.01556; Table 2 prints alpha 0.016 (SE 0.001) to 2 significant figures
+    cov_il6_gfr <- 0.01556; label("Increase in BSA-normalised GFR per unit IL-6 ((mL/min/1.73 m^2)/(pg/mL))") # supplementary R code slope_dGFR <- 0.01556; Table 2 prints alpha 0.016 (SE 0.001) to 2 significant figures
 
     # ------------------------------------------------------------------
     # System-specific physiology (Table 1), all literature values.
@@ -158,7 +158,7 @@ Liu_2023_inflammation_cyp3a4_gfr <- function() {
 
     # Renal plasma clearance of unbound drug by glomerular filtration
     # (Eqs. 2 and 8), GFR de-normalised from 1.73 m^2 to the actual BSA.
-    gfr_il6 <- (gfr + e_il6_gfr * IL6) * BSA / 1.73
+    gfr_il6 <- (gfr + cov_il6_gfr * IL6) * BSA / 1.73
     cl_renal <- fu * gfr_il6
     cl_renal0 <- fu * gfr * BSA / 1.73
 

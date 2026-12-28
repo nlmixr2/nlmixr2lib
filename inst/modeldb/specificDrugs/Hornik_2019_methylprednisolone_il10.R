@@ -126,9 +126,9 @@ Hornik_2019_methylprednisolone_il10 <- function() {
     lvp <- log(16.81); label("Peripheral volume of distribution for a 3.2 kg neonate (L)") # Table 2 'Vp/F (L, 3.2 kg)' = 16.81
     lka <- log(0.41); label("Formation rate constant of methylprednisolone from the sodium succinate prodrug, Kf (1/h)") # Table 2 'Kf (1/hour)' = 0.41
 
-    e_wt_cl_q <- 1.24; label("Power exponent of (WT / 3.2 kg) on CL and Q (unitless)") # Table 2 'WT exponent on CL and Q' = 1.24
-    e_wt_vc_vp <- fixed(1); label("Power exponent of (WT / 3.2 kg) on Vc and Vp (unitless)") # Methods; Data S3 LSV = (WTKG/3.2)**1, not estimated
-    e_t_cpb_cl <- -0.47; label("Power exponent of (T_CPB / 156.5 min) on post-CPB CL (unitless)") # Table 2 'CPB time on CL' = -0.47
+    cov_wt_cl_q <- 1.24; label("Power exponent of (WT / 3.2 kg) on CL and Q (unitless)") # Table 2 'WT exponent on CL and Q' = 1.24
+    cov_wt_vc_vp <- fixed(1); label("Power exponent of (WT / 3.2 kg) on Vc and Vp (unitless)") # Methods; Data S3 LSV = (WTKG/3.2)**1, not estimated
+    cov_t_cpb_cl <- -0.47; label("Power exponent of (T_CPB / 156.5 min) on post-CPB CL (unitless)") # Table 2 'CPB time on CL' = -0.47
 
     # IIV reported as %CV (Table 2); omega^2 = log(1 + CV^2). No IIV on Vp or
     # Kf (Data S3 V3 = TVV3, KA = THETA(5)).
@@ -145,7 +145,7 @@ Hornik_2019_methylprednisolone_il10 <- function() {
     lkout <- log(0.542); label("First-order IL-10 elimination rate constant, Rout (1/h)") # Table 4 'R out, 1/hour' = 0.542
     lhill <- log(3.58); label("Hill coefficient of the methylprednisolone stimulation (unitless)") # Table 4 'HILL' = 3.58
     lcpbe <- log(45.7); label("Fold increase in IL-10 production during CPB at a postmenstrual age of 40 weeks, CPBE (unitless)") # Table 4 'CPBE' = 45.7
-    e_page_cpbe <- 14.8; label("Power exponent of (PMA / 40 weeks) on CPBE (unitless)") # Table 4 'PMA on CPBE' = 14.8; Results CPBE = 45.7 x (PMA/40)^14.8
+    cov_page_cpbe <- 14.8; label("Power exponent of (PMA / 40 weeks) on CPBE (unitless)") # Table 4 'PMA on CPBE' = 14.8; Results CPBE = 45.7 x (PMA/40)^14.8
 
     # IIV reported as %CV (Table 4); omega^2 = log(1 + CV^2). Data S1 carries
     # ETA(1) on EMAX (Smax), ETA(3) on BASE and ETA(6) on CPBEFFECT; the other
@@ -158,12 +158,12 @@ Hornik_2019_methylprednisolone_il10 <- function() {
   })
   model({
     # --- PK (Data S3 $PK; Table 2 footnote) ---------------------------------
-    allom_clq <- (WT / 3.2)^e_wt_cl_q
-    allom_v <- (WT / 3.2)^e_wt_vc_vp
+    allom_clq <- (WT / 3.2)^cov_wt_cl_q
+    allom_v <- (WT / 3.2)^cov_wt_vc_vp
 
     # CL = (3.88 x (1 - POSTCPB) + 3.88 x POSTCPB x (CPBtime/156.5)^-0.47) x (WT/3.2)^1.24
     cl <- exp(lcl + etalcl) *
-      ((1 - CPB_POST) + CPB_POST * (T_CPB / 156.5)^e_t_cpb_cl) *
+      ((1 - CPB_POST) + CPB_POST * (T_CPB / 156.5)^cov_t_cpb_cl) *
       allom_clq
     vc <- exp(lvc + etalvc) * allom_v
     q <- exp(lq + etalq) * allom_clq
@@ -193,7 +193,7 @@ Hornik_2019_methylprednisolone_il10 <- function() {
     }
     cpbv <- CPB_ON * cpbes
 
-    cpbe <- exp(lcpbe + etalcpbe) * (PAGE / 40)^e_page_cpbe
+    cpbe <- exp(lcpbe + etalcpbe) * (PAGE / 40)^cov_page_cpbe
     cpbfx <- cpbe * cpbv
 
     # --- IL-10 indirect response (Eq. 2 analogue; Data S1 $DES) -------------

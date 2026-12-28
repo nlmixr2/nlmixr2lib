@@ -78,13 +78,13 @@ and `CONMED_IMMUNOMOD`) were not retained in the final model and are recorded in
 | `lq` (Q, 70 kg) | `log(0.120)` (0.120 L/day; SE 0.2% CV) | Supplemental Table 3 |
 | `lvmax` (Vmax, 70 kg) | `log(0.273)` (0.273 mg/day; SE 2.4% CV) | Supplemental Table 3 |
 | `lkm` (KM) | `log(1.107)` (1.107 mg/L = 1.107 ug/mL; SE 119.6% CV) | Supplemental Table 3 |
-| `e_wt_cl` (WT exponent on CL) | `0.374` (SE 7.9% CV) | Supplemental Table 3; Methods displayed equation `(WT/70)^0.374`; Figure 1B |
-| `e_alb_cl` (ALB exponent on CL) | `-1.18` (SE 2.3% CV) | Supplemental Table 3; Methods displayed equation `(ALB/4)^(-1.18)`; Figure 1A |
-| `e_prior_bio_cl` (Prior biologic effect on CL) | `0.165` (SE 46.2% CV) | Supplemental Table 3 (`Effect of Prior Biologics on Clearance`); Methods eq `(1 + ADAP * 0.165)` |
-| `e_wt_vc` (WT exponent on Vc) | `0.464` (SE 4.7% CV) | Supplemental Table 3; Results (`Vc` 0.91-2.55 L across 12.1-112 kg) |
-| `e_wt_vp` (WT exponent on Vp) | `fixed(1)` | Results text (`weight was found to impact ... peripheral volumes`, `Vp` 0.41-3.84 L across 12.1-112 kg) and Rosario 2015 prior (`Rosario_2015_vedolizumab` Table S4) |
-| `e_wt_q` (WT exponent on Q) | `fixed(0.75)` | Results text (`intercompartmental clearance`) and Rosario 2015 prior (`Rosario_2015_vedolizumab` Table S4) |
-| `e_wt_vmax` (WT exponent on Vmax) | `fixed(0.75)` | Results text (`Vmax`) and Rosario 2015 prior (`Rosario_2015_vedolizumab` Table S4) |
+| `cov_wt_cl` (WT exponent on CL) | `0.374` (SE 7.9% CV) | Supplemental Table 3; Methods displayed equation `(WT/70)^0.374`; Figure 1B |
+| `cov_alb_cl` (ALB exponent on CL) | `-1.18` (SE 2.3% CV) | Supplemental Table 3; Methods displayed equation `(ALB/4)^(-1.18)`; Figure 1A |
+| `cov_prior_bio_cl` (Prior biologic effect on CL) | `0.165` (SE 46.2% CV) | Supplemental Table 3 (`Effect of Prior Biologics on Clearance`); Methods eq `(1 + ADAP * 0.165)` |
+| `cov_wt_vc` (WT exponent on Vc) | `0.464` (SE 4.7% CV) | Supplemental Table 3; Results (`Vc` 0.91-2.55 L across 12.1-112 kg) |
+| `cov_wt_vp` (WT exponent on Vp) | `fixed(1)` | Results text (`weight was found to impact ... peripheral volumes`, `Vp` 0.41-3.84 L across 12.1-112 kg) and Rosario 2015 prior (`Rosario_2015_vedolizumab` Table S4) |
+| `cov_wt_q` (WT exponent on Q) | `fixed(0.75)` | Results text (`intercompartmental clearance`) and Rosario 2015 prior (`Rosario_2015_vedolizumab` Table S4) |
+| `cov_wt_vmax` (WT exponent on Vmax) | `fixed(0.75)` | Results text (`Vmax`) and Rosario 2015 prior (`Rosario_2015_vedolizumab` Table S4) |
 | `etalcl` (IIV on CL) | `0.104563` (`log(0.332^2 + 1)`) | Supplemental Table 3: `IIVCL = 33.2% CV` (SE 4.8%) |
 | `etalvc` (IIV on Vc) | `0.035464` (`log(0.19^2 + 1)`) | Supplemental Table 3: `IIVV1 = 19% CV` (SE 5.2%) |
 | `etalvmax` (IIV on Vmax) | `0.779047` (`log(1.086^2 + 1)`) | Supplemental Table 3: `IIVVmax = 108.6% CV` (SE 5.4%) |
@@ -414,7 +414,7 @@ interval (initial post-infusion peak ~146 ug/mL, Week 2 trough ~30 ug/mL,
 Week 6 trough ~23 ug/mL, Week 14 trough ~11 ug/mL, and Day 154 trough ~8 ug/mL
 with 2.5th percentile just above the 1 ug/mL dashed reference line). For the
 lower-weight paediatric arms (10-30 kg), however, the published Table S3
-exponents (`e_wt_cl = 0.374`, `e_wt_vc = 0.464`) produce noticeably lower
+exponents (`cov_wt_cl = 0.374`, `cov_wt_vc = 0.464`) produce noticeably lower
 initial peaks (e.g., ~120 ug/mL for 10 kg at 100 mg vs. ~330 ug/mL in published
 Figure 3A) and lower maintenance troughs than published Figure 3A-E. Diagnostic
 comparison indicates that the paediatric curves in published Figure 3A-E align
@@ -685,7 +685,7 @@ shortening was permitted per clinician discretion).
    Because Stein 2025 adopted the Rosario 2015 adult vedolizumab structural
    model (`Rosario_2015_vedolizumab`) as its Bayesian prior, the three fixed
    allometric exponents (`1` on `Vp`, `0.75` on `Q`, `0.75` on `Vmax`) are
-   inherited from Rosario 2015 Table S4 and marked `fixed()`. Using `e_wt_vp = 1`
+   inherited from Rosario 2015 Table S4 and marked `fixed()`. Using `cov_wt_vp = 1`
    reproduces `Vp(12.1 kg) = 0.404 L` (paper: `0.41 L`).
 2. **Methods clearance equation wording:** The Methods displayed equation prints
    `CL = exp(-1.83 + eta1) * (WT/70)^0.374 * (ALB/4)^(-1.18) * (1 + ADAP * 0.165)`

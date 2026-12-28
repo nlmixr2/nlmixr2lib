@@ -2,7 +2,7 @@ names:
 - adadt
 role: adADT (acetylated dADT), the N-acetylation product of dADT and a metabolite
   with marginal or no anthelminthic activity of its own. Drives `central_adadt`, the
-  `lcl_adadt` / `lvc_adadt` parameters, the `e_<cov>_<param>_adadt` covariate effects,
+  `lcl_adadt` / `lvc_adadt` parameters, the `cov_<cov>_<param>_adadt` covariate effects,
   the `Cc_adadt` observation and the `expSd_adadt` residual SD.
 source_aliases:
 - alias: adADT

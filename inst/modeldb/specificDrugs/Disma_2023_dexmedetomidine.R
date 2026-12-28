@@ -63,8 +63,8 @@ Disma_2023_dexmedetomidine <- function() {
     lvp2 <- log(50); label("Deep peripheral volume V3 for a 70 kg individual (L)") # Table 1 'V3 (L/70 kg)' = 50 (95% CI 42.8-66.8)
 
     # Theory-based allometric exponents (Eq. 1; Table 1 note).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of total body weight on CL, Q2 and Q3 (unitless)") # Eq. 1 / Table 1 note: exponent 3/4 for clearances; Appendix S1 FSZCL = (NFMCL/70)**(3/4)
-    e_wt_vc <- fixed(1); label("Allometric exponent of total body weight on V1, V2 and V3 (unitless)") # Eq. 1 / Table 1 note: exponent 1 for volumes; Appendix S1 FSZV = NFMV/70
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of total body weight on CL, Q2 and Q3 (unitless)") # Eq. 1 / Table 1 note: exponent 3/4 for clearances; Appendix S1 FSZCL = (NFMCL/70)**(3/4)
+    cov_wt_vc <- fixed(1); label("Allometric exponent of total body weight on V1, V2 and V3 (unitless)") # Eq. 1 / Table 1 note: exponent 1 for volumes; Appendix S1 FSZV = NFMV/70
 
     # Sigmoid postmenstrual-age maturation of CL (Eq. 2-3).
     ltmat50 <- log(48.9); label("Postmenstrual age at 50% CL maturation, TM50 (week)") # Table 1 'TM50' = 48.9 (95% CI 40.3-66.8)
@@ -90,8 +90,8 @@ Disma_2023_dexmedetomidine <- function() {
 
   model({
     # Allometric size (Eq. 1). Appendix S1 NFM with Ffat = 1 FIX equals WT.
-    fsize_cl <- (WT / 70)^e_wt_cl
-    fsize_v <- (WT / 70)^e_wt_vc
+    fsize_cl <- (WT / 70)^cov_wt_cl
+    fsize_v <- (WT / 70)^cov_wt_vc
 
     # Sigmoid PMA maturation of CL (Eq. 2); PAGE in weeks.
     tmat50 <- exp(ltmat50)

@@ -158,8 +158,8 @@ Seay_1994_vancomycin_1cmt <- function() {
     # Vd (L)   = 0.496 * WT
     # where z1 = CONMED_DOPAMINE and z2 = (GA <= 32).
     lcl <- log(0.0626); label("Clearance per kg in neonates with GA > 32 weeks and no dopamine (L/h/kg)") # Abstract p. 169 and Results p. 171: CL (L/hr) = 0.0626 * WT * 0.455^z1 * 0.656^z2
-    e_conmed_dopamine_cl <- 0.455; label("Multiplicative factor on CL for concurrent dopamine exposure (unitless)") # Abstract p. 169 and Results p. 171: z1 = 1 if exposed to dopamine, factor 0.455
-    e_ga_cl <- 0.656; label("Multiplicative factor on CL for gestational age <= 32 weeks (unitless)") # Abstract p. 169 and Results p. 171: z2 = 1 if GA <= 32 weeks, factor 0.656
+    cov_conmed_dopamine_cl <- 0.455; label("Multiplicative factor on CL for concurrent dopamine exposure (unitless)") # Abstract p. 169 and Results p. 171: z1 = 1 if exposed to dopamine, factor 0.455
+    cov_ga_cl <- 0.656; label("Multiplicative factor on CL for gestational age <= 32 weeks (unitless)") # Abstract p. 169 and Results p. 171: z2 = 1 if GA <= 32 weeks, factor 0.656
     lvc <- log(0.496); label("Central volume of distribution per kg (L/kg)") # Abstract p. 169 and Results p. 171: Vd (L) = 0.496 * WT
 
     # Inter-individual variability (Seay 1994 Results p. 171).
@@ -177,7 +177,7 @@ Seay_1994_vancomycin_1cmt <- function() {
     ga_le32 <- ifelse(GA <= 32, 1, 0)
 
     # 2. Individual PK parameters
-    cl <- exp(lcl + etalcl) * WT * (e_conmed_dopamine_cl^CONMED_DOPAMINE) * (e_ga_cl^ga_le32)
+    cl <- exp(lcl + etalcl) * WT * (cov_conmed_dopamine_cl^CONMED_DOPAMINE) * (cov_ga_cl^ga_le32)
     vc <- exp(lvc + etalvc) * WT
 
     # 3. Micro-constant

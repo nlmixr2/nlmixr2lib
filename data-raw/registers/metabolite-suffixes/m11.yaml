@@ -3,7 +3,7 @@ names:
 role: 'A source paper''s "M11" metabolite, whatever chemical entity that designation
   names in the paper at hand, following the same generic convention as `m1`, `m2`,
   `m3`, `m4`, `m5` and `m8`. Used as the metabolite suffix on the `central_m11` compartment,
-  the `lcl_m11` / `lvc_m11` parameters, the covariate effects `e_wt_cl_m11` / `e_wt_vc_m11`,
+  the `lcl_m11` / `lvc_m11` parameters, the covariate effects `cov_wt_cl_m11` / `cov_wt_vc_m11`,
   the `Cc_m11` observation and the `propSd_m11` / `addSd_m11` residuals. Drug contexts
   registered so far: in `Zhou_2025_fruquintinib_poppk.R`, M11 is the major circulating
   metabolite of the VEGFR-1/-2/-3 inhibitor fruquintinib, accounting for approximately

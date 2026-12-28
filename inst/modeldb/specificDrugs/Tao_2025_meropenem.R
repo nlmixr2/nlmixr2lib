@@ -91,7 +91,7 @@ Tao_2025_meropenem <- function() {
     lvc <- log(4.47); label("Central volume at AGE = 63.5 years (L)")  # Tao 2025 Table 2: Vd = 4.47 L (RSE 13.23%; bootstrap median 4.55, 95% CI 3.89-5.64)
 
     # Covariate effect: power model of age on central volume,
-    #   vc = exp(lvc) * (AGE / 63.5)^e_age_vc
+    #   vc = exp(lvc) * (AGE / 63.5)^cov_age_vc
     #
     # VALUE CONFLICT IN THE SOURCE (resolved in favour of Table 2; see the
     # vignette Errata for the full falsification). Tao 2025 reports this
@@ -158,7 +158,7 @@ Tao_2025_meropenem <- function() {
     # implied by omega^2_Vd = 0.016 (asserted in the vignette). Under 0.29 the
     # two interval endpoints would instead correspond to ages 51.7 and 71.2 y,
     # which match no quantity reported anywhere in the paper.
-    e_age_vc <- 0.19; label("Power exponent on (AGE / 63.5) for central volume (unitless)")  # Tao 2025 Table 2: theta Age,V = 0.19 (RSE 35.62%)
+    cov_age_vc <- 0.19; label("Power exponent on (AGE / 63.5) for central volume (unitless)")  # Tao 2025 Table 2: theta Age,V = 0.19 (RSE 35.62%)
 
     # Inter-individual variability (Tao 2025 Table 2, "Between-subject
     # variation" block, reported directly as VARIANCES omega^2 on the
@@ -186,7 +186,7 @@ Tao_2025_meropenem <- function() {
     # scales with age by a power function centred at the population-median
     # 63.5 years (Tao 2025 Results section 3.3 display equation).
     cl <- exp(lcl + etalcl)
-    vc <- exp(lvc + etalvc) * (AGE / 63.5)^e_age_vc
+    vc <- exp(lvc + etalvc) * (AGE / 63.5)^cov_age_vc
 
     kel <- cl / vc
 

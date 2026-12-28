@@ -56,7 +56,7 @@ is available programmatically via
 | `lkin` (RateInPCT) | 0.00466 ug/h | Table 2, Scenario 3 |
 | `lcl` (CLPCT) | 0.493 L/h/70 kg | Table 2, Scenario 3 |
 | `lvc` (VPCT) | 15 L/70 kg, fixed | Table 2; Methods (reference 17) |
-| `e_wt_cl`, `e_wt_vc` | 0.75, 1, fixed | Methods 'Modelling methods'; `$PK` `PWRCL`, `VC` |
+| `cov_wt_cl`, `cov_wt_vc` | 0.75, 1, fixed | Methods 'Modelling methods'; `$PK` `PWRCL`, `VC` |
 | `ltmat50` (TM50PCT) | 24.7 weeks | Table 2, Scenario 3 |
 | `lhill_cl` (HillPCT) | 7.82 | Table 2, Scenario 3 |
 | `lthalf_birth` (TelB) | 5.67 h | Table 2, Scenario 3 |

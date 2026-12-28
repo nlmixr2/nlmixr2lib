@@ -122,8 +122,8 @@ Sun_2025_teicoplanin <- function() {
     #   V(L) = 108.69 * EXP(-0.71 * (if with CRRT)) * EXP(-1.07 * (if is Female)).
     # Both coefficients are therefore log-scale multipliers, NOT fractional
     # changes, and both are negative (each covariate reduces V).
-    e_crrt_vc <- -0.71;        label("Log-scale CRRT effect on V (unitless)")   # Sun 2025 Table 2: theta_CRRT,V = -0.71 (RSE 22.55%; bootstrap median -0.70, 95% CI -1.15 to -0.19). exp(-0.71) = 0.492, a 50.8% reduction. Cross-check: the Results state V was "102.48% lower" with CRRT, and exp(+0.7055) - 1 = 102.48%, reproducing the printed ratio from the unrounded coefficient
-    e_sexf_vc <- -1.07;        label("Log-scale female-sex effect on V (unitless)") # Sun 2025 Table 2: theta_Sex,V = -1.07 (RSE 28.53%; bootstrap median -1.07, 95% CI -1.61 to -0.25). exp(-1.07) = 0.343, a 65.7% reduction. Cross-check: the Results state males had "1.90-fold higher" V, and exp(1.07) - 1 = 1.92, i.e. a 1.9-fold increment over the female value
+    cov_crrt_vc <- -0.71;        label("Log-scale CRRT effect on V (unitless)")   # Sun 2025 Table 2: theta_CRRT,V = -0.71 (RSE 22.55%; bootstrap median -0.70, 95% CI -1.15 to -0.19). exp(-0.71) = 0.492, a 50.8% reduction. Cross-check: the Results state V was "102.48% lower" with CRRT, and exp(+0.7055) - 1 = 102.48%, reproducing the printed ratio from the unrounded coefficient
+    cov_sexf_vc <- -1.07;        label("Log-scale female-sex effect on V (unitless)") # Sun 2025 Table 2: theta_Sex,V = -1.07 (RSE 28.53%; bootstrap median -1.07, 95% CI -1.61 to -0.25). exp(-1.07) = 0.343, a 65.7% reduction. Cross-check: the Results state males had "1.90-fold higher" V, and exp(1.07) - 1 = 1.92, i.e. a 1.9-fold increment over the female value
 
     # Between-subject variability. Sun 2025 Table 2 reports these under the
     # heading "Between-subject variation" as omega^2 CL and omega^2 V, and
@@ -161,7 +161,7 @@ Sun_2025_teicoplanin <- function() {
     # scale, which is algebraically identical to the product of exponentials
     # printed in Equation 5.
     cl <- exp(lcl + etalcl)
-    vc <- exp(lvc + e_crrt_vc * RRT_CRRT_STATUS + e_sexf_vc * SEXF + etalvc)
+    vc <- exp(lvc + cov_crrt_vc * RRT_CRRT_STATUS + cov_sexf_vc * SEXF + etalvc)
 
     kel <- cl / vc
 

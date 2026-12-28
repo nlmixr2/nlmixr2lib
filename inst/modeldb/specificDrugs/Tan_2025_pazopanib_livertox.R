@@ -117,7 +117,7 @@ Tan_2025_pazopanib_livertox <- function() {
   ini({
     lhaz_base <- log(0.0021); label("Gompertz baseline hazard at treatment start, lambda (1/day)") # Table 3 row 'Lamda (1/day)' 0.0021 (RSE 33%); control stream THETA(1)
     shape_haz <- -0.012; label("Gompertz shape, the exponential time trend of the hazard (1/day)") # Table 3 row 'SHAPE (1/day)' -0.012 (RSE 28%); control stream THETA(2)
-    e_ctrough_haz <- 1.21; label("Log hazard ratio while CTROUGH is above the 34 mg/L cutoff (unitless)") # Table 3 row 'Cmin,ss coefficient (coef)' 1.21 (RSE 32%); exp(1.21) = 3.35; control stream THETA(3)
+    cov_ctrough_haz <- 1.21; label("Log hazard ratio while CTROUGH is above the 34 mg/L cutoff (unitless)") # Table 3 row 'Cmin,ss coefficient (coef)' 1.21 (RSE 32%); exp(1.21) = 3.35; control stream THETA(3)
     ctrough_cut <- fixed(34); label("Trough cutoff above which the hazard is raised (mg/L)") # Table 3 footnote and supplement control stream 'IF(trough.GT.34)'; chosen by a grid over 20.5-43 mg/L (Supplementary Table S1)
 
     # The likelihood is the survival / event density ($ESTIMATION LIKE), with
@@ -128,7 +128,7 @@ Tan_2025_pazopanib_livertox <- function() {
     haz_base <- exp(lhaz_base)
 
     # Supplement control stream: RF = EXP(THETA(3)) if trough > 34, else 1.
-    rf_ctrough <- exp(e_ctrough_haz * (CTROUGH > ctrough_cut))
+    rf_ctrough <- exp(cov_ctrough_haz * (CTROUGH > ctrough_cut))
 
     # Gompertz hazard, DADT(1) = LAM * RF * EXP(SHP * T).
     hazard <- haz_base * rf_ctrough * exp(shape_haz * t)

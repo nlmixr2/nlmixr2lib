@@ -155,9 +155,9 @@ Colin_2019_vancomycin <- function() {
 
     # Compartmental allometry: the exponents are written as constants in the
     # control stream and in Eqs. 6 and 9.
-    e_wt_cl <- fixed(0.75); label("Exponent on the individual V1/thetaV1 ratio for CL (unitless)")
+    cov_wt_cl <- fixed(0.75); label("Exponent on the individual V1/thetaV1 ratio for CL (unitless)")
     # Eq. 6 '(V1/thetaV1)^0.75'; ESM 2 TVCL '(V1/RV1)**0.75'
-    e_wt_q <- fixed(0.75); label("Exponent on the individual V2/thetaV2 ratio for Q (unitless)")
+    cov_wt_q <- fixed(0.75); label("Exponent on the individual V2/thetaV2 ratio for Q (unitless)")
     # Eq. 9 '(V2/thetaV2)^0.75'; ESM 2 TVQ '(V2/RV2)**0.75'
 
     # Maturation, decline and creatinine shape (log scale as in the stream).
@@ -169,15 +169,15 @@ Colin_2019_vancomycin <- function() {
     # ESM 2 final THETA(7) GAM 1.06 (exp = 2.89); Table 3 gamma1 2.89 (RSE 7.6%)
     lhill_dec <- 0.807; label("Hill coefficient of clearance decline (unitless)")
     # ESM 2 final THETA(8) 0.807, used as GAM2 = -EXP(THETA(8)) (exp = 2.24); Table 3 gamma2 2.24 (RSE 6.5%)
-    le_creat_cl <- -0.433; label("Exponential serum-creatinine coefficient on CL (dL/mg)")
+    lcov_creat_cl <- -0.433; label("Exponential serum-creatinine coefficient on CL (dL/mg)")
     # ESM 2 final THETA(9) EXPO2 -0.433 (exp = 0.649); Table 3 thetaSCR 0.649 (RSE 2.3%)
 
     # Study-specific effects.
-    e_heme_malig_cl <- 0.294; label("Fractional increase in CL with haematological malignancy (fraction)")
+    cov_heme_malig_cl <- 0.294; label("Fractional increase in CL with haematological malignancy (fraction)")
     # ESM 2 final THETA(12) 0.294; Table 3 thetaSTDY10 0.294 (RSE 9.2%)
-    e_capillary_vc <- 0.312; label("Fractional decrease in V1 with heel-prick sampling (fraction)")
+    cov_capillary_vc <- 0.312; label("Fractional decrease in V1 with heel-prick sampling (fraction)")
     # ESM 2 final THETA(10) 0.312; Table 3 thetaSTDY13_V1 0.312 (RSE 11%)
-    e_capillary_q <- 0.597; label("Fractional decrease in Q with heel-prick sampling (fraction)")
+    cov_capillary_q <- 0.597; label("Fractional decrease in Q with heel-prick sampling (fraction)")
     # ESM 2 final THETA(11) 0.597; Table 3 thetaSTDY13_Q2 0.597 (RSE 10%)
 
     # IIV: ESM 2 final $OMEGA variances (diagonal; the eta on Q is 0 FIX and
@@ -205,7 +205,7 @@ Colin_2019_vancomycin <- function() {
     tmat50 <- exp(ltmat50)
     hill_mat <- exp(lhill_mat)
     hill_dec <- exp(lhill_dec)
-    e_creat_cl <- exp(le_creat_cl)
+    cov_creat_cl <- exp(lcov_creat_cl)
 
     # Standardised serum creatinine (Eq. 5; control stream LnSCRstd, which
     # uses LOG10 of PMA in years). 0.83 mg/dL at the reference age.
@@ -219,15 +219,15 @@ Colin_2019_vancomycin <- function() {
     fmat_ref <- pma_ref^hill_mat / (pma_ref^hill_mat + tmat50^hill_mat)
     fdec <- pma_yrs^(-hill_dec) / (pma_yrs^(-hill_dec) + tdec50^(-hill_dec))
     fdec_ref <- pma_ref^(-hill_dec) / (pma_ref^(-hill_dec) + tdec50^(-hill_dec))
-    fscr <- exp(-e_creat_cl * (CREAT - creat_std))
+    fscr <- exp(-cov_creat_cl * (CREAT - creat_std))
 
-    vc <- exp(lvc + etalvc) * fsize * (1 - SAMPLE_CAPILLARY * e_capillary_vc)
+    vc <- exp(lvc + etalvc) * fsize * (1 - SAMPLE_CAPILLARY * cov_capillary_vc)
     vp <- exp(lvp + etalvp) * fsize
     # CL and Q scale with the INDIVIDUAL volumes (V1 and V2 include their etas
     # and, for V1, the heel-prick effect), as in the control stream.
-    cl <- exp(lcl + etalcl) * (vc / exp(lvc))^e_wt_cl * (fmat / fmat_ref) * (fdec / fdec_ref) *
-      fscr * (1 + DIS_HEME_MALIG * e_heme_malig_cl)
-    q <- exp(lq) * (vp / exp(lvp))^e_wt_q * (1 - SAMPLE_CAPILLARY * e_capillary_q)
+    cl <- exp(lcl + etalcl) * (vc / exp(lvc))^cov_wt_cl * (fmat / fmat_ref) * (fdec / fdec_ref) *
+      fscr * (1 + DIS_HEME_MALIG * cov_heme_malig_cl)
+    q <- exp(lq) * (vp / exp(lvp))^cov_wt_q * (1 - SAMPLE_CAPILLARY * cov_capillary_q)
 
     kel <- cl / vc
     k12 <- q / vc

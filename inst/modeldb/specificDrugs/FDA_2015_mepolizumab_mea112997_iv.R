@@ -81,8 +81,8 @@ FDA_2015_mepolizumab_mea112997_iv <- function() {
     lvp <- log(2.21);  label("Peripheral volume of distribution V2 (L)")                # Table 4.17 'V2 (L)' 2.21 (95% CI 2.05-2.37)
 
     # Estimated body-weight power exponents on CL and V1 (Table 4.17)
-    e_wt_cl <- 0.685; label("Power exponent of body weight on CL (unitless)") # Table 4.17 'CL ~ WT exponent' 0.685 (95% CI 0.572-0.798)
-    e_wt_vc <- 0.626; label("Power exponent of body weight on V1 (unitless)") # Table 4.17 'V1 ~ WT exponent' 0.626 (95% CI 0.493-0.759)
+    cov_wt_cl <- 0.685; label("Power exponent of body weight on CL (unitless)") # Table 4.17 'CL ~ WT exponent' 0.685 (95% CI 0.572-0.798)
+    cov_wt_vc <- 0.626; label("Power exponent of body weight on V1 (unitless)") # Table 4.17 'V1 ~ WT exponent' 0.626 (95% CI 0.493-0.759)
 
     # Inter-individual variability variances (Table 4.17; prose p. 70 notes 26% CV on CL)
     etalcl ~ 0.0671 # Table 4.17 'IIV (CL)' 0.0671 (95% CI 0.0450-0.0892; sqrt(0.0671) = 25.9%)
@@ -92,8 +92,8 @@ FDA_2015_mepolizumab_mea112997_iv <- function() {
   })
 
   model({
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     q  <- exp(lq)
     vp <- exp(lvp + etalvp)
 

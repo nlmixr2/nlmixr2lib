@@ -54,10 +54,10 @@ Park_2026_DMD_STS_FFSOL <- function() {
   )
 
   paper_specific_parameters <- c(
-    "e_ff_sol_bl_old_emax_ff_sol",
-    "e_supine_stand_vel_bl_old_t50max_supine_stand_vel",
-    "e_supine_stand_vel_bl_young_rmax_supine_stand_vel",
-    "e_supine_stand_vel_bl_young_t50max_supine_stand_vel"
+    "cov_ff_sol_bl_old_emax_ff_sol",
+    "cov_supine_stand_vel_bl_old_t50max_supine_stand_vel",
+    "cov_supine_stand_vel_bl_young_rmax_supine_stand_vel",
+    "cov_supine_stand_vel_bl_young_t50max_supine_stand_vel"
   )
 
   population <- list(
@@ -93,14 +93,14 @@ Park_2026_DMD_STS_FFSOL <- function() {
 
     # Covariate effects (Supplement S1 Equation S1.4): power terms of the
     # baseline scores centred on the age-group medians, exp(beta) for steroid use.
-    e_conmed_steroid_t50max_supine_stand_vel <- 0.22; label("Steroid use effect on DPT50,TFT, exp(beta) (unitless)") # Table 2 'STS-SOL' column, row 'beta_DPT50,TFT_STERUSE_1' = 0.22 (RSE 23.1%)
-    e_supine_stand_vel_bl_old_t50max_supine_stand_vel <- 0.17; label("Power exponent of baseline STS velocity (old group) on DPT50,TFT (unitless)") # Table 2 'STS-SOL' column, row 'beta_DPT50,TFT_logtBSTFTOLD' = 0.17 (RSE 15.1%)
-    e_supine_stand_vel_bl_young_t50max_supine_stand_vel <- 0.12; label("Power exponent of baseline STS velocity (young group) on DPT50,TFT (unitless)") # Table 2 'STS-SOL' column, row 'beta_DPT50,TFT_logtBSTFTYOUNG' = 0.12 (RSE 40.8%)
-    e_supine_stand_vel_bl_young_rmax_supine_stand_vel <- 0.77; label("Power exponent of baseline STS velocity (young group) on Gmax,TFT (unitless)") # Table 2 'STS-SOL' column, row 'beta_Gmax,TFT_logtBSTFTYOUNG' = 0.77 (RSE 12.9%)
-    e_ff_sol_bl_old_emax_ff_sol <- 0.39; label("Power exponent of baseline FF-SOL (old group) on DPmax,FF (unitless)") # Table 2 'STS-SOL' column, row 'beta_DPmax,FF_logtBSFFOLD' = 0.39 (RSE 29.8%)
-    e_conmed_steroid_t50max_ff_sol <- 0.19; label("Steroid use effect on DPT50,FF, exp(beta) (unitless)") # Table 2 'STS-SOL' column, row 'beta_DPT50,FF_STERUSE_1' = 0.19 (RSE 29.1%)
-    e_ff_sol_bl_old_e0_ff_sol <- 0.88; label("Power exponent of baseline FF-SOL (old group) on S0FF (unitless)") # Table 2 'STS-SOL' column, row 'beta_S0FF_logtBSFFOLD' = 0.88 (RSE 5.51%)
-    e_ff_sol_bl_young_e0_ff_sol <- 0.89; label("Power exponent of baseline FF-SOL (young group) on S0FF (unitless)") # Table 2 'STS-SOL' column, row 'beta_S0FF_logtBSFFYOUNG' = 0.89 (RSE 7.89%)
+    cov_conmed_steroid_t50max_supine_stand_vel <- 0.22; label("Steroid use effect on DPT50,TFT, exp(beta) (unitless)") # Table 2 'STS-SOL' column, row 'beta_DPT50,TFT_STERUSE_1' = 0.22 (RSE 23.1%)
+    cov_supine_stand_vel_bl_old_t50max_supine_stand_vel <- 0.17; label("Power exponent of baseline STS velocity (old group) on DPT50,TFT (unitless)") # Table 2 'STS-SOL' column, row 'beta_DPT50,TFT_logtBSTFTOLD' = 0.17 (RSE 15.1%)
+    cov_supine_stand_vel_bl_young_t50max_supine_stand_vel <- 0.12; label("Power exponent of baseline STS velocity (young group) on DPT50,TFT (unitless)") # Table 2 'STS-SOL' column, row 'beta_DPT50,TFT_logtBSTFTYOUNG' = 0.12 (RSE 40.8%)
+    cov_supine_stand_vel_bl_young_rmax_supine_stand_vel <- 0.77; label("Power exponent of baseline STS velocity (young group) on Gmax,TFT (unitless)") # Table 2 'STS-SOL' column, row 'beta_Gmax,TFT_logtBSTFTYOUNG' = 0.77 (RSE 12.9%)
+    cov_ff_sol_bl_old_emax_ff_sol <- 0.39; label("Power exponent of baseline FF-SOL (old group) on DPmax,FF (unitless)") # Table 2 'STS-SOL' column, row 'beta_DPmax,FF_logtBSFFOLD' = 0.39 (RSE 29.8%)
+    cov_conmed_steroid_t50max_ff_sol <- 0.19; label("Steroid use effect on DPT50,FF, exp(beta) (unitless)") # Table 2 'STS-SOL' column, row 'beta_DPT50,FF_STERUSE_1' = 0.19 (RSE 29.1%)
+    cov_ff_sol_bl_old_e0_ff_sol <- 0.88; label("Power exponent of baseline FF-SOL (old group) on S0FF (unitless)") # Table 2 'STS-SOL' column, row 'beta_S0FF_logtBSFFOLD' = 0.88 (RSE 5.51%)
+    cov_ff_sol_bl_young_e0_ff_sol <- 0.89; label("Power exponent of baseline FF-SOL (young group) on S0FF (unitless)") # Table 2 'STS-SOL' column, row 'beta_S0FF_logtBSFFYOUNG' = 0.89 (RSE 7.89%)
 
     # Between-subject variability: Table 2 prints omega as the SD of the
     # log-normal random effect; variances are omega^2. Correlated etas are one block.
@@ -137,21 +137,21 @@ Park_2026_DMD_STS_FFSOL <- function() {
     old <- 1 - young
 
     rmax_supine_stand_vel <- exp(lrmax_supine_stand_vel + etalrmax_supine_stand_vel) *
-      (SUPINE_STAND_VEL_BL / 0.22)^(e_supine_stand_vel_bl_young_rmax_supine_stand_vel * young)
+      (SUPINE_STAND_VEL_BL / 0.22)^(cov_supine_stand_vel_bl_young_rmax_supine_stand_vel * young)
     k_growth_supine_stand_vel <- exp(lk_growth_supine_stand_vel)
     imax_supine_stand_vel <- exp(limax_supine_stand_vel)
     t50max_supine_stand_vel <- exp(lt50max_supine_stand_vel + etalt50max_supine_stand_vel) *
-      exp(e_conmed_steroid_t50max_supine_stand_vel * CONMED_STEROID) *
-      (SUPINE_STAND_VEL_BL / 0.17)^(e_supine_stand_vel_bl_old_t50max_supine_stand_vel * old) *
-      (SUPINE_STAND_VEL_BL / 0.22)^(e_supine_stand_vel_bl_young_t50max_supine_stand_vel * young)
+      exp(cov_conmed_steroid_t50max_supine_stand_vel * CONMED_STEROID) *
+      (SUPINE_STAND_VEL_BL / 0.17)^(cov_supine_stand_vel_bl_old_t50max_supine_stand_vel * old) *
+      (SUPINE_STAND_VEL_BL / 0.22)^(cov_supine_stand_vel_bl_young_t50max_supine_stand_vel * young)
     hill_supine_stand_vel <- exp(lhill_supine_stand_vel + etalhill_supine_stand_vel)
     e0_ff_sol <- exp(le0_ff_sol + etale0_ff_sol) *
-      (FF_SOL_BL / 0.09)^(e_ff_sol_bl_old_e0_ff_sol * old) *
-      (FF_SOL_BL / 0.06)^(e_ff_sol_bl_young_e0_ff_sol * young)
+      (FF_SOL_BL / 0.09)^(cov_ff_sol_bl_old_e0_ff_sol * old) *
+      (FF_SOL_BL / 0.06)^(cov_ff_sol_bl_young_e0_ff_sol * young)
     emax_ff_sol <- exp(lemax_ff_sol + etalemax_ff_sol) *
-      (FF_SOL_BL / 0.09)^(e_ff_sol_bl_old_emax_ff_sol * old)
+      (FF_SOL_BL / 0.09)^(cov_ff_sol_bl_old_emax_ff_sol * old)
     t50max_ff_sol <- exp(lt50max_ff_sol + etalt50max_ff_sol) *
-      exp(e_conmed_steroid_t50max_ff_sol * CONMED_STEROID)
+      exp(cov_conmed_steroid_t50max_ff_sol * CONMED_STEROID)
     hill_ff_sol <- exp(lhill_ff_sol + etalhill_ff_sol)
 
     # Park 2026 Equation 1: Gmax * (1 - exp(-g * Age)) * (1 - DPmax * Age^gamma /

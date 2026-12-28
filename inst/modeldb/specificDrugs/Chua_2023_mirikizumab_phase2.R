@@ -59,8 +59,8 @@ Chua_2023_mirikizumab_phase2 <- function() {
     lq <- log(0.00756 * 24); label("Intercompartmental clearance (L/day)") # Table 2 AMAC: Q 0.00756 L/h
     lfdepot <- log(0.422); label("SC bioavailability (fraction)") # Table 2 AMAC: F1 42.2%
 
-    e_wt_vc <- 0.247; label("Power exponent of baseline weight on Vc (unitless)") # Table 2 AMAC and footnote d
-    e_alb_cl <- -0.951; label("Power exponent of albumin on CL (unitless)") # Table 2 AMAC and footnote c
+    cov_wt_vc <- 0.247; label("Power exponent of baseline weight on Vc (unitless)") # Table 2 AMAC and footnote d
+    cov_alb_cl <- -0.951; label("Power exponent of albumin on CL (unitless)") # Table 2 AMAC and footnote c
 
     # IIV: Table 2 footnote b, CV% = 100 * sqrt(exp(OMEGA) - 1), so
     # OMEGA = log(1 + CV^2). Covariance CL-V1 printed directly as 0.0426.
@@ -77,8 +77,8 @@ Chua_2023_mirikizumab_phase2 <- function() {
     addSd <- 0.0987; label("Additive residual error (ug/mL)") # Table 2 AMAC: 98.7 ng/mL
   })
   model({
-    wt_vc <- (WT / 75.4)^e_wt_vc
-    alb_cl <- (ALB / 43.2)^e_alb_cl
+    wt_vc <- (WT / 75.4)^cov_wt_vc
+    alb_cl <- (ALB / 43.2)^cov_alb_cl
 
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) * alb_cl

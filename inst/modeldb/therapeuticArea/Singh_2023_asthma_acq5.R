@@ -156,14 +156,14 @@ Singh_2023_asthma_acq5 <- function() {
     lkin <- log(6.26); label("ACQ-5 zero-order input rate for the reference patient on FP/SAL, in ACQ-5 points per year (1/year)") # Table S3: ACQ-5 kin 6.26 (RSE 5.2%); THETA(1)
     lkout <- log(12.4); label("ACQ-5 first-order removal rate for the reference patient on FP/SAL (1/year)") # Table S3: ACQ-5 kout 12.4 (RSE 3.7%); THETA(2)
 
-    e_age_kin <- 0.00759; label("Fractional increase in kin per year of age above 41 (1/year)") # Table S3: Age effect 0.00759 (RSE 23.0%); THETA(4)
-    e_bmi_kin <- 0.0121; label("Fractional increase in kin per kg/m^2 of BMI above 26.26 (m^2/kg)") # Table S3: BMI effect 0.0121 (RSE 59.2%); THETA(5)
-    e_smoke_former_kin <- 0.271; label("Fractional increase in kin for former relative to never smokers (unitless)") # Table S3: former smoker 0.271 (RSE 21.6%); THETA(6), SMOKN = 3
-    e_smoke_current_kin <- 0.791; label("Fractional increase in kin for current relative to never smokers (unitless)") # Table S3: current smoker 0.791 (RSE 16.3%); THETA(7), SMOKN = 2
-    e_trt_fluticasone_kin <- -0.2; label("Fractional change in kin on FP relative to FP/SAL (unitless)") # Table S3 row 1 of Treatment (labelled 'FP/SAL effect relative to FP', kin) -0.2 (RSE 29.7%); THETA(8), TRTNUM = 19
-    e_trt_budesonide_formoterol_kin <- 0.777; label("Fractional change in kin on BUD/FOR relative to FP/SAL (unitless)") # Table S3: BUD/FOR effect (kin) 0.777 (RSE 31.2%); THETA(9), TRTNUM = 5
-    e_trt_fluticasone_kout <- -0.355; label("Fractional change in kout on FP relative to FP/SAL (unitless)") # Table S3 row 3 of Treatment (labelled 'FP/SAL effect relative to FP', kout) -0.355 (RSE 13.2%); THETA(10), TRTNUM = 19
-    e_trt_budesonide_formoterol_kout <- 0.433; label("Fractional change in kout on BUD/FOR relative to FP/SAL (unitless)") # Table S3: BUD/FOR effect (kout) 0.433 (RSE 37.9%); THETA(11), TRTNUM = 5
+    cov_age_kin <- 0.00759; label("Fractional increase in kin per year of age above 41 (1/year)") # Table S3: Age effect 0.00759 (RSE 23.0%); THETA(4)
+    cov_bmi_kin <- 0.0121; label("Fractional increase in kin per kg/m^2 of BMI above 26.26 (m^2/kg)") # Table S3: BMI effect 0.0121 (RSE 59.2%); THETA(5)
+    cov_smoke_former_kin <- 0.271; label("Fractional increase in kin for former relative to never smokers (unitless)") # Table S3: former smoker 0.271 (RSE 21.6%); THETA(6), SMOKN = 3
+    cov_smoke_current_kin <- 0.791; label("Fractional increase in kin for current relative to never smokers (unitless)") # Table S3: current smoker 0.791 (RSE 16.3%); THETA(7), SMOKN = 2
+    cov_trt_fluticasone_kin <- -0.2; label("Fractional change in kin on FP relative to FP/SAL (unitless)") # Table S3 row 1 of Treatment (labelled 'FP/SAL effect relative to FP', kin) -0.2 (RSE 29.7%); THETA(8), TRTNUM = 19
+    cov_trt_budesonide_formoterol_kin <- 0.777; label("Fractional change in kin on BUD/FOR relative to FP/SAL (unitless)") # Table S3: BUD/FOR effect (kin) 0.777 (RSE 31.2%); THETA(9), TRTNUM = 5
+    cov_trt_fluticasone_kout <- -0.355; label("Fractional change in kout on FP relative to FP/SAL (unitless)") # Table S3 row 3 of Treatment (labelled 'FP/SAL effect relative to FP', kout) -0.355 (RSE 13.2%); THETA(10), TRTNUM = 19
+    cov_trt_budesonide_formoterol_kout <- 0.433; label("Fractional change in kout on BUD/FOR relative to FP/SAL (unitless)") # Table S3: BUD/FOR effect (kout) 0.433 (RSE 37.9%); THETA(11), TRTNUM = 5
 
     # $OMEGA BLOCK(2): variances 2.45 and 1.68, covariance 1.76 (NONMEM
     # output OMEGA - COV MATRIX; the CORR matrix gives 0.868). Table S3 / S14
@@ -178,15 +178,15 @@ Singh_2023_asthma_acq5 <- function() {
     # Control stream KIN-RELATION / KOUT-RELATION: multiplicative
     # fractional-change factors; FP/SAL and never smoked are the references.
     kin <- exp(lkin + etalkin) *
-      (1 + e_age_kin * (AGE - 41)) *
-      (1 + e_bmi_kin * (BMI - 26.26)) *
-      (1 + e_smoke_former_kin * SMOKE_FORMER) *
-      (1 + e_smoke_current_kin * SMOKE_CURRENT) *
-      (1 + e_trt_fluticasone_kin * TRT_FLUTICASONE) *
-      (1 + e_trt_budesonide_formoterol_kin * TRT_BUDESONIDE_FORMOTEROL)
+      (1 + cov_age_kin * (AGE - 41)) *
+      (1 + cov_bmi_kin * (BMI - 26.26)) *
+      (1 + cov_smoke_former_kin * SMOKE_FORMER) *
+      (1 + cov_smoke_current_kin * SMOKE_CURRENT) *
+      (1 + cov_trt_fluticasone_kin * TRT_FLUTICASONE) *
+      (1 + cov_trt_budesonide_formoterol_kin * TRT_BUDESONIDE_FORMOTEROL)
     kout <- exp(lkout + etalkout) *
-      (1 + e_trt_fluticasone_kout * TRT_FLUTICASONE) *
-      (1 + e_trt_budesonide_formoterol_kout * TRT_BUDESONIDE_FORMOTEROL)
+      (1 + cov_trt_fluticasone_kout * TRT_FLUTICASONE) *
+      (1 + cov_trt_budesonide_formoterol_kout * TRT_BUDESONIDE_FORMOTEROL)
 
     # Table S3 Eq. 1-2. The control stream fits the closed-form solution
     # BASE * exp(-kout * t) + kin / kout * (1 - exp(-kout * t)); the ODE is

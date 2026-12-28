@@ -95,9 +95,9 @@ str(rxode2::rxode(readModelDb("FDA_2003_fentanyl"))$population)
 | Item | Value | Source |
 |---|---|---|
 | `lcl` (intercept of CL/F) | log(10.8) L/h | FDA Clin Pharm review p. 11 (PDF p. 147), `CL/f = 10.8 + 13.5*BSA` |
-| `e_bsa_cl` (BSA slope of CL/F) | 13.5 L/h/m^2 | same equation |
+| `cov_bsa_cl` (BSA slope of CL/F) | 13.5 L/h/m^2 | same equation |
 | `lvc` (intercept of V/F) | log(36.2) L | FDA Clin Pharm review p. 11 (PDF p. 147), `Vd/f = 36.2 + 10.4*wt` |
-| `e_wt_vc` (WT slope of V/F) | 10.4 L/kg | same equation |
+| `cov_wt_vc` (WT slope of V/F) | 10.4 L/kg | same equation |
 | `propSd` | fixed(0) | not reported |
 | IIV | none | not reported |
 | One-compartment elimination, zero-order patch input at nominal rate | -- | Css = (dosing rate) / (CL/f), review p. 12 (PDF p. 148), footnote 2; see Assumptions |
@@ -130,8 +130,8 @@ grp <- data.frame(
 )
 grp <- grp |>
   mutate(
-    cl_model = exp(ini_vals[["lcl"]]) + ini_vals[["e_bsa_cl"]] * BSA,
-    vc_model = exp(ini_vals[["lvc"]]) + ini_vals[["e_wt_vc"]] * WT,
+    cl_model = exp(ini_vals[["lcl"]]) + ini_vals[["cov_bsa_cl"]] * BSA,
+    vc_model = exp(ini_vals[["lvc"]]) + ini_vals[["cov_wt_vc"]] * WT,
     cl_pct = 100 * (cl_model - cl_posthoc) / cl_posthoc,
     vc_pct = 100 * (vc_model - vc_posthoc) / vc_posthoc,
     thalf_model = log(2) * vc_model / cl_model
@@ -190,7 +190,7 @@ css_tbl <- sim_css |>
   filter(time == 360) |>
   mutate(
     age_group = grp$age_group[id],
-    css_closed = 12.5 / (exp(ini_vals[["lcl"]]) + ini_vals[["e_bsa_cl"]] * BSA),
+    css_closed = 12.5 / (exp(ini_vals[["lcl"]]) + ini_vals[["cov_bsa_cl"]] * BSA),
     css_review = c(0.64, 0.53, 0.42)[id],
     css_obs = c("0.51 +/- 0.66", "0.40 +/- 0.50", "0.27 +/- 0.40")[id]
   )
@@ -280,7 +280,7 @@ are much more variable.
 
 ```{r cohort-css, fig.cap = "Predicted steady-state serum fentanyl at 12.5 ug/h (12.5 / CL/F) across the virtual cohort, by age band."}
 cohort <- cohort |>
-  mutate(css = 12.5 / (exp(ini_vals[["lcl"]]) + ini_vals[["e_bsa_cl"]] * BSA))
+  mutate(css = 12.5 / (exp(ini_vals[["lcl"]]) + ini_vals[["cov_bsa_cl"]] * BSA))
 
 ggplot(cohort, aes(AGE, css)) +
   geom_point(alpha = 0.5) +

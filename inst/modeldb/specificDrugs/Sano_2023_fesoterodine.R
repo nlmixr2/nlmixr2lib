@@ -103,11 +103,11 @@ Sano_2023_fesoterodine <- function() {
     # exponential; the linear-scale factor from Table 2 is given in each
     # trailing comment.
     # ------------------------------------------------------------------
-    e_wt_cl        <- fixed(0.75);        label("Allometric exponent of body weight on CL/F; referenced to 35 kg (unitless)") # Sano 2023 Table 2 ("0.75, Fixed" -- fixed a priori, not estimated; $THETA(4) 0.75 FIX in Online Resource 4)
-    e_wt_vc        <- fixed(1);           label("Allometric exponent of body weight on Vd/F; referenced to 35 kg (unitless)") # Sano 2023 Table 2 ("1, Fixed" -- fixed a priori, not estimated; $THETA(5) 1 FIX in Online Resource 4)
-    e_cyp2d6_pm_cl <- log(0.546);         label("Log multiplicative effect of CYP2D6 poor metabolizer on CL/F (unitless)")     # Sano 2023 Table 2: 0.546 (RSE 12.5%; bootstrap median 0.534, 95% CI 0.343-0.721)
-    e_sexf_cl      <- log(0.862);         label("Log multiplicative effect of female sex on CL/F (unitless)")                  # Sano 2023 Table 2: 0.862 (RSE 8.52%; bootstrap median 0.862, 95% CI 0.716-1.02)
-    e_sexf_vc      <- log(0.634);         label("Log multiplicative effect of female sex on Vd/F (unitless)")                  # Sano 2023 Table 2: 0.634 (RSE 30.6%; bootstrap median 0.635, 95% CI 0.161-1.26)
+    cov_wt_cl        <- fixed(0.75);        label("Allometric exponent of body weight on CL/F; referenced to 35 kg (unitless)") # Sano 2023 Table 2 ("0.75, Fixed" -- fixed a priori, not estimated; $THETA(4) 0.75 FIX in Online Resource 4)
+    cov_wt_vc        <- fixed(1);           label("Allometric exponent of body weight on Vd/F; referenced to 35 kg (unitless)") # Sano 2023 Table 2 ("1, Fixed" -- fixed a priori, not estimated; $THETA(5) 1 FIX in Online Resource 4)
+    cov_cyp2d6_pm_cl <- log(0.546);         label("Log multiplicative effect of CYP2D6 poor metabolizer on CL/F (unitless)")     # Sano 2023 Table 2: 0.546 (RSE 12.5%; bootstrap median 0.534, 95% CI 0.343-0.721)
+    cov_sexf_cl      <- log(0.862);         label("Log multiplicative effect of female sex on CL/F (unitless)")                  # Sano 2023 Table 2: 0.862 (RSE 8.52%; bootstrap median 0.862, 95% CI 0.716-1.02)
+    cov_sexf_vc      <- log(0.634);         label("Log multiplicative effect of female sex on Vd/F (unitless)")                  # Sano 2023 Table 2: 0.634 (RSE 30.6%; bootstrap median 0.635, 95% CI 0.161-1.26)
     lfdepot        <- log(0.648);         label("Log relative bioavailability of the BIC formulation vs the tablet reference (unitless)") # Sano 2023 Table 2 "Effect of fesoterodine formulations on F": 0.648 (RSE 9.38%; bootstrap median 0.65, 95% CI 0.546-0.787)
 
     # ------------------------------------------------------------------
@@ -171,8 +171,8 @@ Sano_2023_fesoterodine <- function() {
     # Individual parameters, assembled per Online Resource 8a. The
     # multiplicative covariate factors of the paper become additive terms
     # on the log scale: theta_TV * theta_cov^I  ==  exp(l_theta + e_cov*I).
-    cl <- exp(lcl + e_wt_cl * log(WT / wtRef) + e_cyp2d6_pm_cl * CYP2D6_PM + e_sexf_cl * SEXF + etalcl)
-    vc <- exp(lvc + e_wt_vc * log(WT / wtRef) + e_sexf_vc * SEXF + etalvc)
+    cl <- exp(lcl + cov_wt_cl * log(WT / wtRef) + cov_cyp2d6_pm_cl * CYP2D6_PM + cov_sexf_cl * SEXF + etalcl)
+    vc <- exp(lvc + cov_wt_vc * log(WT / wtRef) + cov_sexf_vc * SEXF + etalvc)
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag)
 

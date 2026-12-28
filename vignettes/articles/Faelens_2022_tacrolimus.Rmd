@@ -262,7 +262,7 @@ data.frame(
 stopifnot(
   abs((33.5 / 70)^0.348 - 0.77) < 0.005,
   abs((125 / 70)^0.348 - 1.22) < 0.005,
-  identical(ui_full$theta[["e_wt_cl"]], 0.571)
+  identical(ui_full$theta[["cov_wt_cl"]], 0.571)
 )
 ```
 

@@ -95,7 +95,7 @@ authors.
 | `lvp2` (VP2) | 3.3 L/kg^0.75 | Table 2 row VP2 (RSE 4.5%) |
 | `lq2` (Q2) | 0.21 L/min/kg^0.75 | Table 2 row Q2 (RSE 18%) |
 | `fm` (fMET, i.v.) | 0.24 | Table 2 row fMET (RSE 24%) |
-| `e_neb_fm` (fAPP) | -0.48 | Table 2 row fAPP (RSE 22%) |
+| `cov_neb_fm` (fAPP) | -0.48 | Table 2 row fAPP (RSE 22%) |
 | `lktr` (ktr) | 0.15 1/min | Table 2 row ktr (RSE 20%) |
 | `lcl_npa` (CLM) | 0.18 L/min/kg^0.75 | Table 2 row CLM (RSE 19%) |
 | `lvp_npa` (VPM) | 8.2 L/kg^0.75 | Table 2 row VPM (RSE 27%) |
@@ -561,7 +561,7 @@ Figure 4.
   revealed 24 vs. 12%" i.v. vs. inhalation) and (c) the Table 1 NCA, where the
   metabolite-to-parent exposure ratio is higher after i.v. dosing. The model
   therefore applies the fractional change to the pulmonary route,
-  `fmet <- fm * (1 + e_neb_fm * (1 - ROUTE_IV))`, giving 24% i.v. and 12%
+  `fmet <- fm * (1 + cov_neb_fm * (1 - ROUTE_IV))`, giving 24% i.v. and 12%
   pulmonary. The typical-value Figure 2 replication confirms this reading (the
   i.v. NPA peak is an order of magnitude above the pulmonary one, as observed).
 - **Lung absorption typo.** The SI's `DADT(2)` prints the absorption term as

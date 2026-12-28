@@ -20,7 +20,7 @@ source_aliases:
   from: bullet
 - alias: Itraconazole
   note: '`Itraconazole` -- used in `Zhou_2025_tacrolimus.R` (Zhou 2025 Table 1 counts
-    38 of 988 trough records on itraconazole; exponential coefficient `e_itra_cl =
+    38 of 988 trough records on itraconazole; exponential coefficient `cov_itra_cl =
     -0.87` on tacrolimus CL/F, a 57.98% reduction -- the largest of the three azoles
     in that cohort, consistent with itraconazole being the most lipophilic mould-active
     azole and the most potent CYP3A4 inhibitor after ketoconazole).'

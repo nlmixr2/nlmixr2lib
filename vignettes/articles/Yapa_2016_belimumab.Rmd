@@ -67,10 +67,10 @@ are divided by 1000 in the model file.
 | `lka` (ka) | log(0.31 1/day) | 0.312 1/day | Supp. Table 1S THETA(5); Table 2 |
 | `lfdepot` (F1) | log(0.764) | 0.761 | Supp. Table 1S THETA(6); Table 2 |
 | `ltlag` (LAG) | log(0.177 day) | 0.177 day | Supp. Table 1S THETA(7); Table 2 |
-| `e_wt_cl`, `e_wt_q` | fixed(0.75) | 0.75 FIX | Supp. Table 1S; Supplementary Methods |
-| `e_wt_vc`, `e_wt_vp` | fixed(1.00) | 1.00 FIX | Supp. Table 1S THETA(9); Supplementary Methods |
-| `e_alb_cl` | -1.09 | -1.14 | Supp. Table 1S THETA(12), (BALB/42) |
-| `e_bmi_vc` (Vc and Vp) | -0.447 | -0.437 | Supp. Table 1S THETA(16), (BBMI/25.6) |
+| `cov_wt_cl`, `cov_wt_q` | fixed(0.75) | 0.75 FIX | Supp. Table 1S; Supplementary Methods |
+| `cov_wt_vc`, `cov_wt_vp` | fixed(1.00) | 1.00 FIX | Supp. Table 1S THETA(9); Supplementary Methods |
+| `cov_alb_cl` | -1.09 | -1.14 | Supp. Table 1S THETA(12), (BALB/42) |
+| `cov_bmi_vc` (Vc and Vp) | -0.447 | -0.437 | Supp. Table 1S THETA(16), (BBMI/25.6) |
 | CRCL on CL | not retained | -0.0444, (BCRC/91.7) | Supp. Table 1S THETA(11) |
 | IgG on CL | not retained | 0.178, (BIGG/11.4) | Supp. Table 1S THETA(13) |
 | Sex on Vc and Vp | not retained | 1 + 0.0483 x SEX | Supp. Table 1S THETA(10) |
@@ -431,7 +431,7 @@ model is the typical-value replication of Table 3 above.
   clearances scale with weight to the 0.75 power; the row label is a
   typesetting slip and the model uses `(WT/70)^0.75` on Q.
 * **BMI on both volumes.** Supplementary Table 1S lists the same THETA(16)
-  BMI exponent on Vc and Vp, so one parameter (`e_bmi_vc`) is applied to both.
+  BMI exponent on Vc and Vp, so one parameter (`cov_bmi_vc`) is applied to both.
 * **Residual and IIV variances.** Supplementary Table 1S reports omega and
   sigma as variances (omega^2, sigma^2). The residual SDs are their square
   roots. The additive residual error is taken to be in ug/mL, the unit of the

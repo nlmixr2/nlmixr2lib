@@ -125,7 +125,7 @@ is run in code below and covers all 19 estimated parameters.
 | `lkout_SV` | kout_SV | 0.126 1/h | | 30.7 | 0.0501 - 0.202 | Table 5 |
 | `lkout_TPR` | kout_TPR | 3.58 1/h | | 29.1 | 1.54 - 5.62 | Table 5 |
 | `lfb0` | FB0 | 0.00290 1/mmHg | | 5.93 | 0.00256 - 0.00324 | Table 5 |
-| `e_bslmap_fb` | FB0_MAP | -1.98 | | 10.6 | -2.39 - -1.57 | Table 5; Equation 9 |
+| `cov_bslmap_fb` | FB0_MAP | -1.98 | | 10.6 | -2.39 - -1.57 | Table 5; Equation 9 |
 | `lhrsv` | HR_SV | 0.312 | | 15.6 | 0.216 - 0.408 | Table 5 |
 | `lkhd` | kHD | 4.70 1/h | | 8.19 | 3.95 - 5.45 | Table 5 |
 | `lphd_hr` | P_HR | 0.632 | | 9.67 | 0.512 - 0.752 | Table 5 |
@@ -205,7 +205,7 @@ code below.
 | `kin_HR`, `kin_SV`, `kin_TPR` | Equation 5 |
 | `eff_HR`, `eff_SV`, `eff_TPR` | Equations 6 and 7 |
 | `d/dt(effect)` | Equation 8 |
-| `fb <- exp(lfb0) * (bsl_MAP / 155)^e_bslmap_fb` | Equation 9 |
+| `fb <- exp(lfb0) * (bsl_MAP / 155)^cov_bslmap_fb` | Equation 9 |
 | `bsl_SV`, `bsl_TPR` | Data analysis narrative |
 
 Note the asymmetry in Equation 6, which is the paper's own: the circadian rhythm
@@ -232,7 +232,7 @@ The practical consequence for a user is that handling events are supplied as
 | `kin_HR = kout_HR * bsl_HR / fb_bsl` | (1/h) * (beats/min) / 1 | (beats/min)/h |
 | `d/dt(hr) = kin_HR * (1 + cr_HR) * (1 - fb * map) * (1 + eff_HR + hd_HR) - kout_HR * hr` | (beats/min)/h * 1 * 1 * 1 - (1/h)*(beats/min) | (beats/min)/h |
 | `fb * map` | (1/mmHg) * mmHg | unitless |
-| `fb = exp(lfb0) * (bsl_MAP / 155)^e_bslmap_fb` | (1/mmHg) * (mmHg/mmHg)^unitless | 1/mmHg |
+| `fb = exp(lfb0) * (bsl_MAP / 155)^cov_bslmap_fb` | (1/mmHg) * (mmHg/mmHg)^unitless | 1/mmHg |
 | `cr_HR = amp_HR * cos(2 * pi * (t + hor_HR) / 24)` | 1 * cos(h/h) | unitless |
 | `hd_HR = phd_HR * handling` | 1 * 1 | unitless |
 | `sv = svt * (1 - hrsv * log(hr / bsl_HR))` | (mL/beat) * (1 - 1 * log(1)) | mL/beat |

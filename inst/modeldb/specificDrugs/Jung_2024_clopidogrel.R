@@ -60,7 +60,7 @@ Jung_2024_clopidogrel <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 together with CYP2C19_PM = 0, i.e. the extensive-metabolizer (EM) pool.",
-      notes = "Time-fixed germline-genotype-derived phenotype determined from a blood sample taken on the day of admission (Jung 2024 Methods 'Plasma assay for PK, PD, and CYP phenotyping'). Jung 2024 Results 'Subjects and data' gives the genotype-to-phenotype map explicitly: *1/*1 and *1/*17 = EM; *1/*2, *1/*3, *2/*17 and *3/*17 = IM; *2/*2, *2/*3 and *3/*3 = PM. Cohort counts EM 17 / IM 15 / PM 4. Enters as an ADDITIVE shift on the logit scale of both nested metabolized fractions: logit(fm1) = logit(0.125) + e_cyp2c19_im_logitfm1 * CYP2C19_IM + e_cyp2c19_pm_logitfm1 * CYP2C19_PM, and likewise for fm2. The paper does not distinguish CYP2C19 ultrarapid metabolizers (UM) from EM -- Jung 2024 Discussion limitation 1 states *1/*17 subjects were pooled into EM -- so the reference category is an EM/UM pool exactly as in the register entry.",
+      notes = "Time-fixed germline-genotype-derived phenotype determined from a blood sample taken on the day of admission (Jung 2024 Methods 'Plasma assay for PK, PD, and CYP phenotyping'). Jung 2024 Results 'Subjects and data' gives the genotype-to-phenotype map explicitly: *1/*1 and *1/*17 = EM; *1/*2, *1/*3, *2/*17 and *3/*17 = IM; *2/*2, *2/*3 and *3/*3 = PM. Cohort counts EM 17 / IM 15 / PM 4. Enters as an ADDITIVE shift on the logit scale of both nested metabolized fractions: logit(fm1) = logit(0.125) + cov_cyp2c19_im_logitfm1 * CYP2C19_IM + cov_cyp2c19_pm_logitfm1 * CYP2C19_PM, and likewise for fm2. The paper does not distinguish CYP2C19 ultrarapid metabolizers (UM) from EM -- Jung 2024 Discussion limitation 1 states *1/*17 subjects were pooled into EM -- so the reference category is an EM/UM pool exactly as in the register entry.",
       source_name = "CYP2C19 phenotype (IM)"
     ),
     CYP2C19_PM = list(
@@ -68,7 +68,7 @@ Jung_2024_clopidogrel <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 together with CYP2C19_IM = 0, i.e. the extensive-metabolizer (EM) pool.",
-      notes = "Time-fixed germline-genotype-derived phenotype; see the CYP2C19_IM entry for the genotype-to-phenotype map and the logit-additive covariate form. n = 4 PM subjects (*2/*2, *2/*3, *3/*3) out of 36. The PM shift is applied to both fm1 (e_cyp2c19_pm_logitfm1 = -0.996) and fm2 (e_cyp2c19_pm_logitfm2 = -2.432), reproducing Jung 2024 Table 3 exactly: fm1 = 0.050, fm2 = 0.678, fmH4 = 0.034, fmcarbo = 0.644, fmothers = 0.322.",
+      notes = "Time-fixed germline-genotype-derived phenotype; see the CYP2C19_IM entry for the genotype-to-phenotype map and the logit-additive covariate form. n = 4 PM subjects (*2/*2, *2/*3, *3/*3) out of 36. The PM shift is applied to both fm1 (cov_cyp2c19_pm_logitfm1 = -0.996) and fm2 (cov_cyp2c19_pm_logitfm2 = -2.432), reproducing Jung 2024 Table 3 exactly: fm1 = 0.050, fm2 = 0.678, fmH4 = 0.034, fmcarbo = 0.644, fmothers = 0.322.",
       source_name = "CYP2C19 phenotype (PM)"
     )
   )
@@ -246,16 +246,16 @@ Jung_2024_clopidogrel <- function() {
     #   IM fmH4 0.071 / fmcarbo 0.781 / fmothers 0.148
     #   PM fmH4 0.034 / fmcarbo 0.644 / fmothers 0.322
 
-    e_cyp2c19_im_logitfm1 <- -0.450
+    cov_cyp2c19_im_logitfm1 <- -0.450
     label("Additive logit-scale shift of fm1 for CYP2C19 intermediate metabolizers (unitless)")  # Jung 2024 Table 2: fm1 ~ IM = -0.450 (%RSE 29.8)
 
-    e_cyp2c19_pm_logitfm1 <- -0.996
+    cov_cyp2c19_pm_logitfm1 <- -0.996
     label("Additive logit-scale shift of fm1 for CYP2C19 poor metabolizers (unitless)")          # Jung 2024 Table 2: fm1 ~ PM = -0.996 (%RSE 17.6)
 
-    e_cyp2c19_im_logitfm2 <- -1.428
+    cov_cyp2c19_im_logitfm2 <- -1.428
     label("Additive logit-scale shift of fm2 for CYP2C19 intermediate metabolizers (unitless)")  # Jung 2024 Table 2: fm2 ~ IM = -1.428 (%RSE 29.8)
 
-    e_cyp2c19_pm_logitfm2 <- -2.432
+    cov_cyp2c19_pm_logitfm2 <- -2.432
     label("Additive logit-scale shift of fm2 for CYP2C19 poor metabolizers (unitless)")          # Jung 2024 Table 2: fm2 ~ PM = -2.432 (%RSE 24.2)
 
     # ==================================================================
@@ -403,10 +403,10 @@ Jung_2024_clopidogrel <- function() {
     # Linear predictor first, inverse logit second, following the
     # `logitfm_ind` / `fm` form of the founding logitfm model
     # (Mitra_2026_ziftomenib.R).
-    logitfm1_ind <- logitfm1 + e_cyp2c19_im_logitfm1 * CYP2C19_IM +
-                    e_cyp2c19_pm_logitfm1 * CYP2C19_PM + etalogitfm1
-    logitfm2_ind <- logitfm2 + e_cyp2c19_im_logitfm2 * CYP2C19_IM +
-                    e_cyp2c19_pm_logitfm2 * CYP2C19_PM + etalogitfm2
+    logitfm1_ind <- logitfm1 + cov_cyp2c19_im_logitfm1 * CYP2C19_IM +
+                    cov_cyp2c19_pm_logitfm1 * CYP2C19_PM + etalogitfm1
+    logitfm2_ind <- logitfm2 + cov_cyp2c19_im_logitfm2 * CYP2C19_IM +
+                    cov_cyp2c19_pm_logitfm2 * CYP2C19_PM + etalogitfm2
     fm1 <- expit(logitfm1_ind)
     fm2 <- expit(logitfm2_ind)
 

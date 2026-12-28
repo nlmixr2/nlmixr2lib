@@ -128,9 +128,9 @@ for review.
 | `lka` (ka)                   | log(0.191)  | Willmann 2021 Table S2 |
 | `ld1` (D2)                   | log(4.88)   | Willmann 2021 Table S2 |
 | `logitfdepot` (Logit F1)     | qlogis(0.688) = 0.790 | Willmann 2021 Table S2 |
-| `e_esrd_cl` (ESRD on CL)     | 0.530 fixed | Willmann 2021 Table S2 |
-| `e_esrd_vp` (ESRD on V3)     | 0.379 fixed | Willmann 2021 Table S2 |
-| `e_wt_vc`   (BWT on V2)      | 0.967 fixed | Willmann 2021 Table S2 |
+| `cov_esrd_cl` (ESRD on CL)     | 0.530 fixed | Willmann 2021 Table S2 |
+| `cov_esrd_vp` (ESRD on V3)     | 0.379 fixed | Willmann 2021 Table S2 |
+| `cov_wt_vc`   (BWT on V2)      | 0.967 fixed | Willmann 2021 Table S2 |
 | **FXI-LICA PK (Table S3)** | | |
 | `lcl` (CL)                   | log(12.8)   | Willmann 2021 Table S3 |
 | `lvc` (V2)                   | log(48.9)   | Willmann 2021 Table S3 |
@@ -148,7 +148,7 @@ for review.
 | `lkout` (kout)               | log(0.00435)| Willmann 2021 Table S4 |
 | `lhill` (gamma)              | log(1.50)   | Willmann 2021 Table S4 |
 | `lke0`  (keo)                | log(0.00115)| Willmann 2021 Table S4 |
-| `le_esrd_effect` (log keoPAT)| log(0.329) fixed | Willmann 2021 Table S4 |
+| `lcov_esrd_effect` (log keoPAT)| log(0.329) fixed | Willmann 2021 Table S4 |
 | Residual PK (Cc) ASO-CS1     | 0.229 prop  | Willmann 2021 Table S2 |
 | Residual PK (Cc) ASO-CS4     | 0.290 prop  | Willmann 2021 Table S2 |
 | Residual PK (Cc) LICA-CS1    | 0.259 prop  | Willmann 2021 Table S3 |

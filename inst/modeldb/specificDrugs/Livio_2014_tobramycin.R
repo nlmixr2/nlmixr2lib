@@ -26,7 +26,7 @@ Livio_2014_tobramycin <- function() {
       units = "mg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Used as a binary indicator for the 20 g cast cohort: f(depot) <- exp(lfdepot + etalfdepot) * (1 + e_dose_524mg_fdepot * (DOSE == 524)) reproduces Livio 2014 Table 1's distinct bioavailability estimates of 0.63 (10 g cast, reference) and 0.32 (20 g cast). Each subject received a single Osteoset T implantation at time 0 so DOSE is constant per subject. The 4 % w/w tobramycin sulfate loading of Osteoset T combined with the tobramycin/tobramycin-sulfate salt factor of 0.655 (Methods) gives 262 mg tobramycin for a 10 g cast and 524 mg for a 20 g cast. Use case (a) of the canonical DOSE register (per-subject assigned dose level used as a stratified covariate); precedent: Castro-Surez 2020 nimotuzumab uses (DOSE == 50) on V1.",
+      notes = "Used as a binary indicator for the 20 g cast cohort: f(depot) <- exp(lfdepot + etalfdepot) * (1 + cov_dose_524mg_fdepot * (DOSE == 524)) reproduces Livio 2014 Table 1's distinct bioavailability estimates of 0.63 (10 g cast, reference) and 0.32 (20 g cast). Each subject received a single Osteoset T implantation at time 0 so DOSE is constant per subject. The 4 % w/w tobramycin sulfate loading of Osteoset T combined with the tobramycin/tobramycin-sulfate salt factor of 0.655 (Methods) gives 262 mg tobramycin for a 10 g cast and 524 mg for a 20 g cast. Use case (a) of the canonical DOSE register (per-subject assigned dose level used as a stratified covariate); precedent: Castro-Surez 2020 nimotuzumab uses (DOSE == 50) on V1.",
       source_name = "(derived from AMT; 262 mg = 10 g cast, 524 mg = 20 g cast)"
     )
   )
@@ -67,7 +67,7 @@ Livio_2014_tobramycin <- function() {
     # 60 / 1000. Both anchors are wrapped in fixed() because the paper did
     # not estimate either parameter independently of the covariate.
     lcl       <- fixed(log(7.14)); label("Typical CL at the population-mean CrCL of 119 mL/min (L/h)")  # Livio 2014 Table 1: CL = 7.14 L/h (equated to CLcr)
-    e_crcl_cl <- fixed(1.0);       label("Power exponent on (CRCL/119) for CL; (CL equated to CrCL) (unitless)") # Livio 2014 Methods: CL equated to CLcr
+    cov_crcl_cl <- fixed(1.0);       label("Power exponent on (CRCL/119) for CL; (CL equated to CrCL) (unitless)") # Livio 2014 Methods: CL equated to CLcr
 
     # Bioavailability change for the 20 g cast cohort vs the 10 g reference.
     # Encoded as a multiplicative fractional change on F via the canonical
@@ -76,7 +76,7 @@ Livio_2014_tobramycin <- function() {
     # -0.4921 (the s.e. 19 % in Table 1 is for F_20g itself, not for the
     # relative change; the underlying NONMEM parameterization is not made
     # explicit in the publication).
-    e_dose_524mg_fdepot <- -0.49206; label("Relative change in bioavailability for the 524 mg / 20 g cast cohort vs the 262 mg / 10 g reference (fraction)") # Livio 2014 Table 1: F (20 g) = 0.32 (0.32/0.63 - 1 = -0.49206)
+    cov_dose_524mg_fdepot <- -0.49206; label("Relative change in bioavailability for the 524 mg / 20 g cast cohort vs the 262 mg / 10 g reference (fraction)") # Livio 2014 Table 1: F (20 g) = 0.32 (0.32/0.63 - 1 = -0.49206)
 
     # Inter-individual variability (Livio 2014 Table 1, expressed as CV%).
     # omega^2 = log(CV^2 + 1) for log-normal etas.
@@ -97,7 +97,7 @@ Livio_2014_tobramycin <- function() {
     # 1. Individual PK parameters
     ka <- exp(lka)                                                          # ka has no IIV (Table 1)
     vc <- exp(lvc + etalvc)
-    cl <- exp(lcl) * (CRCL / 119)^e_crcl_cl                                 # CL equated to CrCL per Methods (no estimated IIV)
+    cl <- exp(lcl) * (CRCL / 119)^cov_crcl_cl                                 # CL equated to CrCL per Methods (no estimated IIV)
 
     # 2. Micro-constant
     kel <- cl / vc
@@ -113,10 +113,10 @@ Livio_2014_tobramycin <- function() {
 
     # 4. Bioavailability for the depot. 10 g cast (DOSE == 262) is the
     #    reference (F = 0.63); the 20 g cast cohort (DOSE == 524) shifts F
-    #    multiplicatively via e_dose_524mg_fdepot. Per-subject IIV
+    #    multiplicatively via cov_dose_524mg_fdepot. Per-subject IIV
     #    etalfdepot is shared across both cohorts (Table 1 reports a single
     #    F CV 74 %).
-    f(depot) <- exp(lfdepot + etalfdepot) * (1 + e_dose_524mg_fdepot * (DOSE == 524))
+    f(depot) <- exp(lfdepot + etalfdepot) * (1 + cov_dose_524mg_fdepot * (DOSE == 524))
 
     # 5. Observation and error. Dose in mg, V in L -> mg/L.
     Cc <- central / vc

@@ -73,8 +73,8 @@ collects them in one place for review.
 | `lvc` | `log(2649 / 1000)` L | Supplement Table S2, Volume central = 2649 mL (70 kg adult) |
 | `lq` | `log(17.8 / 1000)` L/h | Supplement Table S2, Intercompartmental-clearance = 17.8 mL/h (70 kg adult) |
 | `lvp` | `log(1612 / 1000)` L | Supplement Table S2, Volume peripheral = 1612 mL (70 kg adult) |
-| `e_wt_cl_q` | `0.75` (fixed) | Supplement Section 6.1: exponent 0.75 on CL and Q |
-| `e_wt_vc_vp` | `1` (fixed) | Supplement Section 6.1: exponent 1 on Vc and Vp |
+| `cov_wt_cl_q` | `0.75` (fixed) | Supplement Section 6.1: exponent 0.75 on CL and Q |
+| `cov_wt_vc_vp` | `1` (fixed) | Supplement Section 6.1: exponent 1 on Vc and Vp |
 | Reference body weight | `70` kg | Supplement Table S2 caption ('adults (body weight 70 kg)') |
 | `d/dt(central)`, `d/dt(peripheral1)` | Two-compartment linear IV model | Supplement Section 6.1 ('2-compartment model') |
 
@@ -254,10 +254,10 @@ age_grid <- growth_ref |>
   pivot_longer(c(wt_male, wt_female), names_to = "sex", values_to = "WT") |>
   mutate(
     sex = ifelse(sex == "wt_male", "Male", "Female"),
-    `CL (mL/h)` = 1000 * exp(p$lcl) * (WT / 70)^p$e_wt_cl_q,
-    `Vc (mL)` = 1000 * exp(p$lvc) * (WT / 70)^p$e_wt_vc_vp,
-    `Q (mL/h)` = 1000 * exp(p$lq) * (WT / 70)^p$e_wt_cl_q,
-    `Vp (mL)` = 1000 * exp(p$lvp) * (WT / 70)^p$e_wt_vc_vp
+    `CL (mL/h)` = 1000 * exp(p$lcl) * (WT / 70)^p$cov_wt_cl_q,
+    `Vc (mL)` = 1000 * exp(p$lvc) * (WT / 70)^p$cov_wt_vc_vp,
+    `Q (mL/h)` = 1000 * exp(p$lq) * (WT / 70)^p$cov_wt_cl_q,
+    `Vp (mL)` = 1000 * exp(p$lvp) * (WT / 70)^p$cov_wt_vc_vp
   ) |>
   pivot_longer(c(`CL (mL/h)`, `Vc (mL)`, `Q (mL/h)`, `Vp (mL)`),
                names_to = "parameter", values_to = "value") |>

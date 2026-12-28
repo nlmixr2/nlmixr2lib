@@ -65,7 +65,7 @@ Eechoute_2012_imatinib <- function() {
         "convert on ingestion and rescale the per-model reference so the ",
         "covariate term stays numerically invariant), and 1 cm^3 = 1000 ",
         "mm^3. The model therefore writes the term as ",
-        "(1 - e_tumvol_cl * TUM_VOL / 1000) so that the PUBLISHED ",
+        "(1 - cov_tumvol_cl * TUM_VOL / 1000) so that the PUBLISHED ",
         "coefficient 0.000381 remains visible verbatim in ini() and the ",
         "conversion is explicit rather than folded into a rescaled ",
         "constant. A data assembler holding cm^3 must multiply by 1000 ",
@@ -149,7 +149,7 @@ Eechoute_2012_imatinib <- function() {
     # ----- Liver-metastasis effect on clearance (LINEAR, not power) -----
     # Coefficient is per cm^3 as published; the model divides the canonical
     # mm^3 column by 1000 at the call site.
-    e_tumvol_cl <- 0.000381; label("Linear coefficient of liver-metastasis volume on CL, per cm^3 (1/cm^3)")  # Yang 2025 Table 1: (1 - 0.000381 x LIVM)
+    cov_tumvol_cl <- 0.000381; label("Linear coefficient of liver-metastasis volume on CL, per cm^3 (1/cm^3)")  # Yang 2025 Table 1: (1 - 0.000381 x LIVM)
 
     # ----- Absorption -----
     # Five-compartment transit chain plus a first-order step into the
@@ -163,8 +163,8 @@ Eechoute_2012_imatinib <- function() {
     # ----- Time-since-first-dose decay on ka and on bioavailability -----
     # Both terms share the SAME rate constant (0.0256 per day) but have
     # different amplitudes, so they are carried as three parameters.
-    e_tfirstdose_ka <- 1.18; label("Amplitude of the time-since-first-dose decay on ka (unitless)")  # Yang 2025 Table 1: (1 + 1.18 x e^(...))
-    e_tfirstdose_fdepot <- 0.482; label("Amplitude of the time-since-first-dose decay on relative bioavailability (unitless)")  # Yang 2025 Table 1: F = 1 + 0.482 x e^(...)
+    cov_tfirstdose_ka <- 1.18; label("Amplitude of the time-since-first-dose decay on ka (unitless)")  # Yang 2025 Table 1: (1 + 1.18 x e^(...))
+    cov_tfirstdose_fdepot <- 0.482; label("Amplitude of the time-since-first-dose decay on relative bioavailability (unitless)")  # Yang 2025 Table 1: F = 1 + 0.482 x e^(...)
     k_tfirstdose <- 0.0256; label("Rate constant of the time-since-first-dose decay, shared by ka and F (1/day)")  # Yang 2025 Table 1: e^(-0.0256 x TAF/24), shared by the Ka and F terms
 
     # ----- Inter-individual variability -----
@@ -205,11 +205,11 @@ Eechoute_2012_imatinib <- function() {
     # The liver-metastasis term is linear and the canonical TUM_VOL column
     # is mm^3, so it is divided by 1000 to reach the cm^3 in which the
     # published coefficient is expressed.
-    cl <- exp(lcl + etalcl) * (1 - e_tumvol_cl * TUM_VOL / 1000)
+    cl <- exp(lcl + etalcl) * (1 - cov_tumvol_cl * TUM_VOL / 1000)
 
     # etalvc is SHARED between vc and ka (see the ini() comment).
     vc <- exp(lvc + etalvc)
-    ka <- exp(lka + etalvc) * (1 + e_tfirstdose_ka * tfd_decay)
+    ka <- exp(lka + etalvc) * (1 + cov_tfirstdose_ka * tfd_decay)
 
     q <- exp(lq)
     vp <- exp(lvp + etalvp)
@@ -217,7 +217,7 @@ Eechoute_2012_imatinib <- function() {
 
     # Relative bioavailability decays from 1.482 at the first dose towards
     # 1 at long treatment duration.
-    fdepot <- 1 + e_tfirstdose_fdepot * tfd_decay
+    fdepot <- 1 + cov_tfirstdose_fdepot * tfd_decay
 
     # ----- 3. ODE system -----
     # Absorption: the dose enters `depot` and passes through five transit

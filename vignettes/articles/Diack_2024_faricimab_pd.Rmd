@@ -81,7 +81,7 @@ The same metadata are stored on `ui_vegfa$population` and `ui_ang2$population`.
 | VEGF-A `hill_phase2` / `hill_phase3` | 1.11 / 0.655 | Table 1 theta20 / theta21 |
 | VEGF-A `limax` | log(0.987) | Table 1 theta22 |
 | VEGF-A `propSd_vegf` | 0.401 | Table 1 theta23 (sigma VEGF-A = omega BASE,observed) |
-| VEGF-A `e_rbase_hill` | 0.235 | Table 1 theta24 (HillBASE); equation and centre not printed (see Assumptions) |
+| VEGF-A `cov_rbase_hill` | 0.235 | Table 1 theta24 (HillBASE); equation and centre not printed (see Assumptions) |
 | VEGF-A `etalrbase_vegf_missing` | 0.411 | Table 1 Omega(6,6) |
 | VEGF-A `etarbase_vegf_obs` | 1, fixed | Table 1 Omega(7,7), printed without an estimate; scaled by theta23 |
 | VEGF-A `etalec50` | 1.1 | Table 1 Omega(8,8) |

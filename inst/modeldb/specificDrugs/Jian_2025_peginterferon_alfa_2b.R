@@ -29,7 +29,7 @@ Jian_2025_peginterferon_alfa_2b <- function() {
         "reference category and reports the effect on the CHB arm. Jian 2025 Table 2 prints the row label",
         "'theta CHB on ka [(1 + theta) x ka for CHB patients]' with theta = -0.405, and Figure 4 confirms",
         "'Ratios were normalized by the typical values with health status of healthy'. The model therefore",
-        "evaluates the CHB indicator as (1 - DIS_HEALTHY), so ka = ka_TV * (1 + e_chb_ka * (1 - DIS_HEALTHY))",
+        "evaluates the CHB indicator as (1 - DIS_HEALTHY), so ka = ka_TV * (1 + cov_chb_ka * (1 - DIS_HEALTHY))",
         "with ka_TV = 0.0101 /h being the HEALTHY typical value and CHB patients getting",
         "0.0101 * (1 - 0.405) = 0.00601 /h, i.e. the 40.5% lower ka reported in Section 3.4.",
         "This was the only covariate effect judged clinically relevant (Section 3.5)."
@@ -152,8 +152,8 @@ Jian_2025_peginterferon_alfa_2b <- function() {
     lkdes  <- log(0.0068);         label("Exponential decay rate of IFN-receptor synthesis kR (1/day)")                        # Jian 2025 Table 2 final model: kR = 0.0068 /day (RSE 19.9%; bootstrap median 0.0066, 95% CI 0.0054-0.0095). NOTE the published units are 1/DAY while the model time unit is hours; the /24 conversion is applied in model().
 
     # ---- Covariate effects (Jian 2025 Table 2, final model) -----------------
-    e_crcl_cl <-  0.00504;  label("Linear coefficient of CrCL on CL/F; centered at 110.38 mL/min (1/(mL/min))")       # Jian 2025 Table 2 = 0.00504 (RSE 34.0%; bootstrap median 0.00490, 95% CI 0.00228-0.00794); THETA(11) of the Data S2 control stream, applied there as the LINEAR relation CLB_CLCR=(1+THETA(11)*(B_CLCR-110.38)). The Table 2 row LABEL prints the exponential form instead; the executed control stream governs. See the vignette Errata.
-    e_chb_ka  <- -0.405;    label("Linear fractional effect of CHB disease status on ka (unitless)")                  # Jian 2025 Table 2 row "theta CHB on ka [(1 + theta) x ka for CHB patients]" = -0.405 (RSE 20.9%; bootstrap median -0.389, 95% CI -0.506 to -0.236); Section 3.4: "CHB patients had a 40.5% lower ka compared to healthy subjects"
+    cov_crcl_cl <-  0.00504;  label("Linear coefficient of CrCL on CL/F; centered at 110.38 mL/min (1/(mL/min))")       # Jian 2025 Table 2 = 0.00504 (RSE 34.0%; bootstrap median 0.00490, 95% CI 0.00228-0.00794); THETA(11) of the Data S2 control stream, applied there as the LINEAR relation CLB_CLCR=(1+THETA(11)*(B_CLCR-110.38)). The Table 2 row LABEL prints the exponential form instead; the executed control stream governs. See the vignette Errata.
+    cov_chb_ka  <- -0.405;    label("Linear fractional effect of CHB disease status on ka (unitless)")                  # Jian 2025 Table 2 row "theta CHB on ka [(1 + theta) x ka for CHB patients]" = -0.405 (RSE 20.9%; bootstrap median -0.389, 95% CI -0.506 to -0.236); Section 3.4: "CHB patients had a 40.5% lower ka compared to healthy subjects"
 
     # ---- Inter-individual variability ---------------------------------------
     # SCALE OF THE REPORTED PERCENTAGES, settled by the Data S2 control stream.
@@ -194,15 +194,15 @@ Jian_2025_peginterferon_alfa_2b <- function() {
     # stream: CLB_CLCR=(1+THETA(11)*(B_CLCR-110.38)); CLCOV=CLB_CLCR;
     # TVCL = CLCOV*TVCL. Figure 4 names 110.38 mL/min as the reference. The
     # Jian 2025 Table 2 row LABEL prints an exp() form instead -- see the
-    # e_crcl_cl source-trace comment and the vignette Errata.
-    cl   <- exp(lcl + etalcl) * (1 + e_crcl_cl * (CRCL - 110.38))
+    # cov_crcl_cl source-trace comment and the vignette Errata.
+    cl   <- exp(lcl + etalcl) * (1 + cov_crcl_cl * (CRCL - 110.38))
     vc   <- exp(lvc + etalvc)
 
     # Health status on ka. The canonical register column is DIS_HEALTHY
     # (1 = healthy), while Jian 2025 parameterises the effect on the CHB arm
     # with healthy as the reference; chb is therefore the complement.
     chb  <- 1 - DIS_HEALTHY
-    ka   <- exp(lka + etalka) * (1 + e_chb_ka * chb)
+    ka   <- exp(lka + etalka) * (1 + cov_chb_ka * chb)
 
     rbase_target <- exp(lrbase_target)
     kint  <- exp(lkint + etalkint)

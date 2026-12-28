@@ -61,14 +61,14 @@ The table below collects the entries in one place.
 | `lvc` (V1/F at 70 kg) | 12 L | Table 2, Estimated typical value, V1/F row |
 | `lq` (Q/F at 70 kg) | 68 L/h | Table 2, Estimated typical value, Q/F row |
 | `lvp` (V2/F at 70 kg; fixed) | 1090 L | Table 2, Estimated typical value, V2/F row (FIX) |
-| `e_cyp3a5_expr_cl` (CYP3A5*1 carrier shift) | 0.45 | Table 2, h(CYP3A5 *1/*1, *1/*3) row |
-| `e_ggt_cl` (gGT power exponent) | -0.21 | Table 2, h(gGT) row |
-| `e_hct_cl` (HCT power exponent) | -0.59 | Table 2, h(Ht) row |
-| `e_wt_cl` (allometric WT on CL/F; fixed) | 0.75 | Section 3.2.1, allometric scaling paragraph |
-| `e_wt_q` (allometric WT on Q/F; fixed) | 0.75 | Section 3.2.1, allometric scaling paragraph |
-| `e_wt_vc` (allometric WT on V1/F; fixed) | 1 | Section 3.2.1, allometric scaling paragraph |
-| `e_wt_vp` (allometric WT on V2/F; fixed) | 1 | Section 3.2.1, allometric scaling paragraph |
-| `e_wt_ka` (allometric WT on ka; fixed) | -0.25 | Section 3.2.1, allometric scaling paragraph |
+| `cov_cyp3a5_expr_cl` (CYP3A5*1 carrier shift) | 0.45 | Table 2, h(CYP3A5 *1/*1, *1/*3) row |
+| `cov_ggt_cl` (gGT power exponent) | -0.21 | Table 2, h(gGT) row |
+| `cov_hct_cl` (HCT power exponent) | -0.59 | Table 2, h(Ht) row |
+| `cov_wt_cl` (allometric WT on CL/F; fixed) | 0.75 | Section 3.2.1, allometric scaling paragraph |
+| `cov_wt_q` (allometric WT on Q/F; fixed) | 0.75 | Section 3.2.1, allometric scaling paragraph |
+| `cov_wt_vc` (allometric WT on V1/F; fixed) | 1 | Section 3.2.1, allometric scaling paragraph |
+| `cov_wt_vp` (allometric WT on V2/F; fixed) | 1 | Section 3.2.1, allometric scaling paragraph |
+| `cov_wt_ka` (allometric WT on ka; fixed) | -0.25 | Section 3.2.1, allometric scaling paragraph |
 | `q_eta_scale` (IIV-CL-Q scaling) | 2.0 | Table 2, IIV-CL-Q row |
 | IIV ka (omega^2 = log(1 + 0.58^2)) | 58% CV | Table 2, Inter-individual variability ka row |
 | IIV CL/F (omega^2 = log(1 + 0.45^2)) | 45% CV | Table 2, Inter-individual variability CL/F row |

@@ -120,9 +120,9 @@ Pai_2023_tobramycin <- function() {
     # (no race factor, no BSA indexation). Figure 1 labels this column the
     # final model.
     lvc <- log(33.95); label("Volume of distribution at 80 kg (L)") # Table 4, 2021 CKD-EPI (ml/min): V_pop = 33.95 L (RSE 1.03%)
-    e_wt_vc <- 0.63; label("Power exponent of total body weight (reference 80 kg) on V (unitless)") # Table 4, 2021 CKD-EPI (ml/min): Theta1 - V = 0.63 (RSE 5.27%)
+    cov_wt_vc <- 0.63; label("Power exponent of total body weight (reference 80 kg) on V (unitless)") # Table 4, 2021 CKD-EPI (ml/min): Theta1 - V = 0.63 (RSE 5.27%)
     lcl <- log(4.07); label("Clearance at eGFR 90 mL/min (L/h)") # Table 4, 2021 CKD-EPI (ml/min): CL_pop = 4.07 L/h (RSE 1.05%)
-    e_crcl_cl <- 0.70; label("Power exponent of absolute 2021 CKD-EPI eGFR (reference 90 mL/min) on CL (unitless)") # Table 4, 2021 CKD-EPI (ml/min): Theta2 - CL = 0.70 (RSE 2.69%)
+    cov_crcl_cl <- 0.70; label("Power exponent of absolute 2021 CKD-EPI eGFR (reference 90 mL/min) on CL (unitless)") # Table 4, 2021 CKD-EPI (ml/min): Theta2 - CL = 0.70 (RSE 2.69%)
 
     # Table 4 reports the 'Standard deviation of the random effects' (Monolix
     # omega on the log scale); squared here to the variance nlmixr2 uses.
@@ -137,8 +137,8 @@ Pai_2023_tobramycin <- function() {
 
   model({
     # Table 4 footnote covariate equations
-    vc <- exp(lvc + etalvc) * (WT / 80)^e_wt_vc
-    cl <- exp(lcl + etalcl) * (CRCL / 90)^e_crcl_cl
+    vc <- exp(lvc + etalvc) * (WT / 80)^cov_wt_vc
+    cl <- exp(lcl + etalcl) * (CRCL / 90)^cov_crcl_cl
 
     kel <- cl / vc
     d/dt(central) <- -kel * central

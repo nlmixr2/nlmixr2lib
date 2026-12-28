@@ -140,7 +140,7 @@ vanBeek_2021_isoniazid <- function() {
     # them 'intrinsic NAT2 clearance'. The slow class is the reference
     # (MIX_FAST_ELIM = 0); the fast class is reached through the log ratio.
     lclint <- log(4.31); label("NAT2 acetylation intrinsic clearance, slow acetylators, at 45 kg FFM (L/h)") # Table 2 'Slow acetylators, CLS' = 4.31; ESM 3 THETA(9)
-    e_mix_fast_elim_clint <- log(32.7 / 4.31); label("Log ratio of fast- to slow-acetylator NAT2 intrinsic clearance (unitless)") # Table 2 'Fast acetylators, CLF' = 32.7 and 'Slow acetylators, CLS' = 4.31; ESM 3 THETA(2), THETA(9)
+    cov_mix_fast_elim_clint <- log(32.7 / 4.31); label("Log ratio of fast- to slow-acetylator NAT2 intrinsic clearance (unitless)") # Table 2 'Fast acetylators, CLF' = 32.7 and 'Slow acetylators, CLS' = 4.31; ESM 3 THETA(2), THETA(9)
     lclint_other <- log(12.1); label("Non-NAT2 intrinsic clearance CLO at 45 kg FFM (L/h)") # Table 2 'Other clearance pathways, CLO' = 12.1; ESM 3 THETA(10)
 
     # Well-stirred liver, all fixed (Results: 'The volume of the liver
@@ -154,8 +154,8 @@ vanBeek_2021_isoniazid <- function() {
     lcl_acinh <- log(6.65); label("AcINH clearance CLM at 45 kg FFM (L/h)") # Table 2 'Clearance, CLM (L/h)' = 6.65; ESM 3 THETA(7)
 
     # Allometric scaling on fat-free mass, reference 45 kg (ESM 3 $PK).
-    e_ffm_cl <- fixed(0.75); label("Allometric exponent of fat-free mass on clearances and flows (unitless)") # Methods 'exponent of ... 0.75'; ESM 3 FCL = (FFM2/45)**0.75
-    e_ffm_vc <- fixed(1); label("Allometric exponent of fat-free mass on volumes (unitless)") # Methods 'exponent of 1'; ESM 3 FV = (FFM2/45)**1
+    cov_ffm_cl <- fixed(0.75); label("Allometric exponent of fat-free mass on clearances and flows (unitless)") # Methods 'exponent of ... 0.75'; ESM 3 FCL = (FFM2/45)**0.75
+    cov_ffm_vc <- fixed(1); label("Allometric exponent of fat-free mass on volumes (unitless)") # Methods 'exponent of 1'; ESM 3 FV = (FFM2/45)**1
 
     # IIV. Table 2 %CV = 100 * sqrt(omega^2) (sqrt(0.0697) = 0.264), so the
     # $OMEGA variances are used directly. ESM 3 $OMEGA order is V, KA,
@@ -186,14 +186,14 @@ vanBeek_2021_isoniazid <- function() {
     mw_inh <- 137.14
     mw_acinh <- 179.18
 
-    fcl <- (FFM / 45)^e_ffm_cl
-    fv <- (FFM / 45)^e_ffm_vc
+    fcl <- (FFM / 45)^cov_ffm_cl
+    fv <- (FFM / 45)^cov_ffm_vc
 
     ka <- exp(lka + etalka)
     vc <- exp(lvc + etalvc) * fv
     vp <- exp(lvp) * fv
     q <- exp(lq) * fcl
-    clint <- exp(lclint + e_mix_fast_elim_clint * MIX_FAST_ELIM + etalclint) * fcl
+    clint <- exp(lclint + cov_mix_fast_elim_clint * MIX_FAST_ELIM + etalclint) * fcl
     clint_other <- exp(lclint_other + etalclint_other) * fcl
     v_liver <- exp(lv_liver) * fv
     q_liver <- exp(lq_liver) * fcl

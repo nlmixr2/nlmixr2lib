@@ -132,15 +132,15 @@ Wallenburg_2021_flucloxacillin <- function() {
     # of 0.75 and 1, respectively').
     # ------------------------------------------------------------------
     lcl_nonrenal <- log(16.7); label("Non-renal unbound clearance at CRCL = 0 (L/h)") # Table 2 final model 'theta CLnon-renal' = 16.7 L/h (11.7-23.5); Equation 4
-    e_crcl_cl <- 0.32; label("Linear slope of unbound CL on 24-h urine CRCL (L/h/(mL/min))") # Table 2 final model 'theta CLrenal' = 0.32 L/h/mL/min (0.20-0.46); Equation 4
+    cov_crcl_cl <- 0.32; label("Linear slope of unbound CL on 24-h urine CRCL (L/h/(mL/min))") # Table 2 final model 'theta CLrenal' = 0.32 L/h/mL/min (0.20-0.46); Equation 4
     lvc <- log(64.3); label("Unbound central volume of distribution V1 (L)") # Table 2 final model V1 = 64.3 L (47.8-92.9)
     lq <- log(29.7); label("Unbound intercompartmental clearance Q (L/h)") # Table 2 final model Q = 29.7 L/h (21.2-40.2)
     lvp <- log(33.2); label("Unbound peripheral volume of distribution V2 (L)") # Table 2 final model V2 = 33.2 L (25.1-44.7)
 
     # Allometric exponents, imposed a priori (Methods 'Pharmacokinetic
     # analysis'): 0.75 for clearances (CL, Q), 1 for volumes (V1, V2).
-    e_ffm_cl_q <- fixed(0.75); label("Allometric exponent of (FFM / 58.2) on CL and Q (unitless)") # Methods: exponent 0.75 for clearance parameters, a priori
-    e_ffm_vc_vp <- fixed(1); label("Allometric exponent of (FFM / 58.2) on V1 and V2 (unitless)") # Methods: exponent 1 for volume parameters, a priori
+    cov_ffm_cl_q <- fixed(0.75); label("Allometric exponent of (FFM / 58.2) on CL and Q (unitless)") # Methods: exponent 0.75 for clearance parameters, a priori
+    cov_ffm_vc_vp <- fixed(1); label("Allometric exponent of (FFM / 58.2) on V1 and V2 (unitless)") # Methods: exponent 1 for volume parameters, a priori
 
     # ------------------------------------------------------------------
     # Saturable binding (Methods Equations 1-2; Results Equation 3).
@@ -148,7 +148,7 @@ Wallenburg_2021_flucloxacillin <- function() {
     # ------------------------------------------------------------------
     lkd_pb <- log(20.3); label("Equilibrium dissociation constant Kd (mg/L)") # Table 2 final model Kd = 20.3 mg/L (15.1-28.3)
     lbmax_pb <- log(72.8); label("Intercept of the maximum binding capacity Bmax at ALB = 0 (mg/L)") # Table 2 final model 'theta Bmax' = 72.8 mg/L (38.1-114); Equation 3
-    e_alb_bmax_pb <- 3.47; label("Linear slope of Bmax on serum albumin (mg/L/(g/L))") # Table 2 final model 'theta albumin' = 3.47 (1.30-5.83); Equation 3
+    cov_alb_bmax_pb <- 3.47; label("Linear slope of Bmax on serum albumin (mg/L/(g/L))") # Table 2 final model 'theta albumin' = 3.47 (1.30-5.83); Equation 3
 
     # ------------------------------------------------------------------
     # Inter-individual and inter-occasion variability (Table 2 final
@@ -187,8 +187,8 @@ Wallenburg_2021_flucloxacillin <- function() {
     ffm_male <- 9270 * WT / (6680 + 216 * bmi_i)
     ffm_fem <- 9270 * WT / (8780 + 244 * bmi_i)
     ffm_i <- ffm_male + SEXF * (ffm_fem - ffm_male)
-    allom_cl <- (ffm_i / 58.2)^e_ffm_cl_q
-    allom_v <- (ffm_i / 58.2)^e_ffm_vc_vp
+    allom_cl <- (ffm_i / 58.2)^cov_ffm_cl_q
+    allom_v <- (ffm_i / 58.2)^cov_ffm_vc_vp
 
     # 2. Inter-occasion term on CL.
     occ1 <- (OCC == 1)
@@ -198,14 +198,14 @@ Wallenburg_2021_flucloxacillin <- function() {
     # 3. Individual unbound disposition parameters. Equation 4,
     #    CL = theta_CLnon-renal + CLCR * theta_CLrenal, scaled as a whole by
     #    the allometric clearance factor, with log-normal IIV and IOV.
-    cl <- (exp(lcl_nonrenal) + e_crcl_cl * CRCL) * allom_cl * exp(etalcl + iov_cl)
+    cl <- (exp(lcl_nonrenal) + cov_crcl_cl * CRCL) * allom_cl * exp(etalcl + iov_cl)
     vc <- exp(lvc + etalvc) * allom_v
     vp <- exp(lvp) * allom_v
     q <- exp(lq) * allom_cl
 
     # 4. Binding capacity linear in serum albumin (Equation 3) with
     #    log-normal IIV on the whole Bmax, and the dissociation constant.
-    bmax_pb <- (exp(lbmax_pb) + e_alb_bmax_pb * ALB) * exp(etalbmax_pb)
+    bmax_pb <- (exp(lbmax_pb) + cov_alb_bmax_pb * ALB) * exp(etalbmax_pb)
     kd_pb <- exp(lkd_pb)
 
     # 5. Micro-constants

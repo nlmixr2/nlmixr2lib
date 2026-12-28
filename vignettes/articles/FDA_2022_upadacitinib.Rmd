@@ -264,8 +264,8 @@ reference.
 typ <- rxode2::zeroRe(pk_mod)
 pk_theta <- pk_mod$theta
 cl_of <- function(SEXF, DIS_ATOPIC_DERMATITIS, CRCL, p = pk_theta) {
-  exp(p[["lcl"]] + p[["e_crcl_cl"]] * log(CRCL / 114.77) + p[["e_sexf_cl"]] * SEXF +
-    p[["e_dis_atopic_dermatitis_cl"]] * DIS_ATOPIC_DERMATITIS)
+  exp(p[["lcl"]] + p[["cov_crcl_cl"]] * log(CRCL / 114.77) + p[["cov_sexf_cl"]] * SEXF +
+    p[["cov_dis_atopic_dermatitis_cl"]] * DIS_ATOPIC_DERMATITIS)
 }
 ratios <- data.frame(
   Comparison = c(

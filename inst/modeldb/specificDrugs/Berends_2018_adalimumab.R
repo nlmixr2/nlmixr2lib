@@ -124,8 +124,8 @@ Berends_2018_adalimumab <- function() {
     lcl <- log(0.324); label("Apparent clearance CL/F for an AAA-negative patient on every-other-week dosing (L/day)") # Results CL/F equation '0.324 * (1 + 3.14*AAA) * (1 + 0.40*DOSING)'; Table 5 row 'CL/F (L/d)' = 0.32 (8%)
     lvc <- log(4.07); label("Apparent volume of distribution V/F (L)") # Table 5 row 'V/F (L)' = 4.07 (27%)
 
-    e_ada_cl <- 3.14; label("Proportional AAA effect on CL/F, applied as (1 + e_ada_cl * ADA_POS) (fraction)") # Table 5 row 'AAA-CL/F' = 3.14 (24%); Results CL/F equation
-    e_regi_qw_cl <- 0.40; label("Proportional weekly-dosing effect on CL/F, applied as (1 + e_regi_qw_cl * REGI_QW) (fraction)") # Table 5 row 'Dosing-CL/F' = 0.40 (23%); Results CL/F equation
+    cov_ada_cl <- 3.14; label("Proportional AAA effect on CL/F, applied as (1 + cov_ada_cl * ADA_POS) (fraction)") # Table 5 row 'AAA-CL/F' = 3.14 (24%); Results CL/F equation
+    cov_regi_qw_cl <- 0.40; label("Proportional weekly-dosing effect on CL/F, applied as (1 + cov_regi_qw_cl * REGI_QW) (fraction)") # Table 5 row 'Dosing-CL/F' = 0.40 (23%); Results CL/F equation
 
     # IIV on CL/F only (could not be estimated on V/F, Results). Reported as a
     # percentage without a stated definition; read as a log-normal CV.
@@ -139,8 +139,8 @@ Berends_2018_adalimumab <- function() {
     # Results: CL/F = 0.324 * (1 + 3.14 * AAA) * (1 + 0.40 * DOSING)
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) *
-      (1 + e_ada_cl * ADA_POS) *
-      (1 + e_regi_qw_cl * REGI_QW)
+      (1 + cov_ada_cl * ADA_POS) *
+      (1 + cov_regi_qw_cl * REGI_QW)
     vc <- exp(lvc)
 
     kel <- cl / vc

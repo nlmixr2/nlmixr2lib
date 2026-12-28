@@ -118,16 +118,16 @@ Tanaka_2026_vancomycin <- function() {
     lvp <- fixed(log(37.8)); label("Peripheral volume for a 70 kg subject (L)") # Table III Vp = 37.8 L/70 kg, no RSE; control stream TVV2 = 37.8*(BBWT/70)
 
     # Allometric exponents fixed by theory (Methods equations for CL, Q and V).
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent on (WT/70) for CL and Q (unitless)") # Methods: CL, Q = theta * (BW/70)^0.75
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent on (WT/70) for Vc and Vp (unitless)") # Methods: V = theta * (BW/70)
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent on (WT/70) for CL and Q (unitless)") # Methods: CL, Q = theta * (BW/70)^0.75
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent on (WT/70) for Vc and Vp (unitless)") # Methods: V = theta * (BW/70)
 
     # Sigmoid postmenstrual-age maturation of CL (estimated).
     ltmat50 <- log(49.1); label("Postmenstrual age at 50% CL maturation, TM50 (week)") # Table III theta_TM50 = 49.1 weeks (RSE 8.5%); control stream THETA(2)
     hill_mat <- 2.17; label("Hill coefficient of the CL maturation function (unitless)") # Table III theta_Hill = 2.17 (RSE 14.7%); control stream THETA(1)
 
     # Renal-function and fever effects on CL.
-    e_crcl_cl <- 0.423; label("Power exponent on maturation-adjusted eGFR ratio for CL (unitless)") # Table III theta_eGFR = 0.423 (RSE 27.7%); control stream THETA(4)
-    e_bodytemp_febrile_cl <- 1.27; label("Multiplicative factor on CL when daily maximum body temperature >= 38 degC (unitless)") # Table III theta_BT38 = 1.27 (RSE 3.8%); control stream THETA(5)
+    cov_crcl_cl <- 0.423; label("Power exponent on maturation-adjusted eGFR ratio for CL (unitless)") # Table III theta_eGFR = 0.423 (RSE 27.7%); control stream THETA(4)
+    cov_bodytemp_febrile_cl <- 1.27; label("Multiplicative factor on CL when daily maximum body temperature >= 38 degC (unitless)") # Table III theta_BT38 = 1.27 (RSE 3.8%); control stream THETA(5)
 
     # IIV on CL: Table III 31.0% = sqrt(omega^2); supplement Table S3 omega^2.
     etalcl ~ 0.0963 # Table S3 'IIV CL' = 0.0963; Table III 31.0% (RSE 19.5%)
@@ -146,12 +146,12 @@ Tanaka_2026_vancomycin <- function() {
 
     # Table III: CL = theta_CL * (BW/70)^0.75 * Fmat *
     #   [eGFR / (Fmat_eGFR * 114.1)]^theta_eGFR * theta_BT38^flag
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q * fmat *
-      (CRCL / (fmat_egfr * 114.1))^e_crcl_cl *
-      e_bodytemp_febrile_cl^BODYTEMP_FEBRILE
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc_vp
-    q <- exp(lq) * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q * fmat *
+      (CRCL / (fmat_egfr * 114.1))^cov_crcl_cl *
+      cov_bodytemp_febrile_cl^BODYTEMP_FEBRILE
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc_vp
+    q <- exp(lq) * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc_vp
 
     kel <- cl / vc
     k12 <- q / vc

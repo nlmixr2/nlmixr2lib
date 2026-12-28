@@ -175,9 +175,9 @@ Wang_2022_ustekinumab <- function() {
     lcl <- log(0.235); label("Clearance at 65.27 kg and 42.65 g/L serum albumin (L/day)")  # Table 2 'Clearance (L/day)' = 0.235 (RSE 5.4%)
 
     # ---- PopPK covariate effects (Equation 1, p. 326; Table 2, p. 329) ----
-    e_wt_cl_q <- fixed(0.75); label("Allometric bodyweight exponent on CL and Q (unitless)")  # Table 2 'Bodyweight on clearance' = 0.75 FIX; 'Bodyweight on inter-compartmental clearance' = 0.75 FIX
-    e_wt_vc_vp <- fixed(1); label("Allometric bodyweight exponent on Vc and Vp (unitless)")  # Table 2 'Bodyweight on V central' = 1 FIX; 'Bodyweight on V peripheral' = 1 FIX
-    e_alb_cl <- -1.21; label("Power exponent of serum albumin on CL (unitless)")  # Table 2 'Albumin on clearance' = -1.21 (RSE 17.4%); Equation 1 (albumin/42.65)^(-1.21)
+    cov_wt_cl_q <- fixed(0.75); label("Allometric bodyweight exponent on CL and Q (unitless)")  # Table 2 'Bodyweight on clearance' = 0.75 FIX; 'Bodyweight on inter-compartmental clearance' = 0.75 FIX
+    cov_wt_vc_vp <- fixed(1); label("Allometric bodyweight exponent on Vc and Vp (unitless)")  # Table 2 'Bodyweight on V central' = 1 FIX; 'Bodyweight on V peripheral' = 1 FIX
+    cov_alb_cl <- -1.21; label("Power exponent of serum albumin on CL (unitless)")  # Table 2 'Albumin on clearance' = -1.21 (RSE 17.4%); Equation 1 (albumin/42.65)^(-1.21)
 
     # ---- PopPK-PD (fecal calprotectin indirect response) parameters (Table 2, p. 329; Equations 2-4) ----
     lrbase <- log(1550); label("Typical baseline fecal calprotectin concentration (ug/g)")  # Table 2 'BASE (ug/g)' = 1550 (RSE 15.9%)
@@ -201,9 +201,9 @@ Wang_2022_ustekinumab <- function() {
 
   model({
     # 1. Covariate terms (Equation 1, p. 326; Table 2, p. 329)
-    wt_cl_q <- (WT / 65.27)^e_wt_cl_q
-    wt_vc_vp <- (WT / 65.27)^e_wt_vc_vp
-    alb_cl <- (ALB / 42.65)^e_alb_cl
+    wt_cl_q <- (WT / 65.27)^cov_wt_cl_q
+    wt_vc_vp <- (WT / 65.27)^cov_wt_vc_vp
+    alb_cl <- (ALB / 42.65)^cov_alb_cl
 
     # 2. Individual PK parameters
     ka <- exp(lka)

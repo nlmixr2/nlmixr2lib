@@ -73,11 +73,11 @@ str(rxode2::rxode(readModelDb("FernandezTeruel_2022_lurbinectedin"))$population)
 | `lvp` (V2, shallow) | 37.5 L | Table S2 |
 | `lq2` (Q3, deep) | 16.0 L/h | Table S2 |
 | `lvp2` (V3, deep) | 454 L | Table S2 |
-| `e_aag_cl`, `e_alb_cl`, `e_conmed_cyp3a4_inh_cl` | -0.627, 0.746, -0.408 | Table S2; Eq. 3 |
-| `e_aag_vc`, `e_bsa_vc` | -0.992, 0.748 | Table S2; Eq. 2 |
-| `e_aag_vp`, `e_bsa_vp` | -0.653, 0.423 | Table S2; Eq. 6 |
-| `e_aag_vp2`, `e_bsa_vp2`, `e_sexf_vp2` | -0.517, 1.915, -0.244 | Table S2; Eq. 4 |
-| `e_aag_q2`, `e_bsa_q2`, `e_sexf_q2` | -0.578, 0.990, -0.195 | Table S2; Eq. 5 |
+| `cov_aag_cl`, `cov_alb_cl`, `cov_conmed_cyp3a4_inh_cl` | -0.627, 0.746, -0.408 | Table S2; Eq. 3 |
+| `cov_aag_vc`, `cov_bsa_vc` | -0.992, 0.748 | Table S2; Eq. 2 |
+| `cov_aag_vp`, `cov_bsa_vp` | -0.653, 0.423 | Table S2; Eq. 6 |
+| `cov_aag_vp2`, `cov_bsa_vp2`, `cov_sexf_vp2` | -0.517, 1.915, -0.244 | Table S2; Eq. 4 |
+| `cov_aag_q2`, `cov_bsa_q2`, `cov_sexf_q2` | -0.578, 0.990, -0.195 | Table S2; Eq. 5 |
 | IIV CL, V1, V2, V3, Q3 | 49.9, 34.6, 33.4, 39.1, 27.2 %CV | Table S2 |
 | Correlation eta V3 - eta Q3 | 0.770 | Table S2 |
 | `propSd`, `etapropSd` | 31.7 %CV, 59.2 %CV | Table S2 'RV', 'eta RV' |

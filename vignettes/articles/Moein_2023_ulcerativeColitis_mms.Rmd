@@ -127,7 +127,7 @@ Moein 2023 Table 2 and Corrigendum Data S2 (`10.1111/cts.13814`).
 | `lthalf_pbo_irt`, `lthalf_pbo_pga` | `log(2.67)`, `log(1.85)` week | Table 2 (`T50PL,IRT`, `T50PL,PGA`); Data S2 `THETA(11, 12)` |
 | `actmax_irt`, `actmax_pga` | `-0.125`, `-0.157` | Table 2 (`R MaxACT,IRT`, `R MaxACT,PGA`); Data S2 `THETA(15, 16)` |
 | `lthalf_act_irt`, `lthalf_act_pga` | `log(4.57)`, `log(4.88)` week | Table 2 (`T50ACT,IRT`, `T50ACT,PGA`); Data S2 `THETA(17, 18)` |
-| `e_alb_probitbase_sf`, `e_alb_probitbase_endo` | `-0.038`, `-0.047` L/g | Table 2 (`COVBASE SF:Albumin`, `COVBASE ENDO:Albumin`); Data S2 `THETA(13, 14)` |
+| `cov_alb_probitbase_sf`, `cov_alb_probitbase_endo` | `-0.038`, `-0.047` L/g | Table 2 (`COVBASE SF:Albumin`, `COVBASE ENDO:Albumin`); Data S2 `THETA(13, 14)` |
 | Albumin centring and functional form | `TVBASE * (1 + slope * (ALB - 41))` | Corrigendum Data S2 `BASE2ALBUMBL`, `BASE4ALBUMBL` |
 | `etaprobitbase_rb`, `_sf`, `_pga`, `_endo` | `0.141061`, `0.303783`, `0.0363496`, `0.0823934` | Data S2 `$OMEGA(1..4)` (variances); Table 2 prints SD `0.376`, `0.551`, `0.191`, `0.287` |
 | `etalsd` | `0.141515` (RB, SF, ENDO only; 0 for PGA) | Data S2 `$OMEGA(5)` and `TYPE.EQ.3` block; Table 2 `IIVSD,IRT` SD `0.376` |

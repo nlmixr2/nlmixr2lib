@@ -84,8 +84,8 @@ Xu_2013_ranibizumab <- function() {
     # narrative). Table 3 stores theta6 = 0.353 as a positive number with
     # the header "Covariate multiplier for Ka"; the subtractive formulation
     # in model() preserves that stored value.
-    e_crcl_cl                <- 0.303 ; label("Power exponent for CRCL on CL/F (unitless)")             # Table 3, theta5 = 0.303 (RSE 32.0%)
-    e_conmed_verteporfin_ka  <- 0.353 ; label("Fractional reduction in Ka on CONMED_VERTEPORFIN (unitless)")  # Table 3, theta6 = 0.353 (RSE 20.7%)
+    cov_crcl_cl                <- 0.303 ; label("Power exponent for CRCL on CL/F (unitless)")             # Table 3, theta5 = 0.303 (RSE 32.0%)
+    cov_conmed_verteporfin_ka  <- 0.353 ; label("Fractional reduction in Ka on CONMED_VERTEPORFIN (unitless)")  # Table 3, theta6 = 0.353 (RSE 20.7%)
 
     # Inter-individual variability -- Xu 2013 reports omega values as
     # inter-individual CV%. Convert to log-normal variance via
@@ -112,9 +112,9 @@ Xu_2013_ranibizumab <- function() {
     # P(frac > 1) = 6.5e-7, about 1 in 1.5 million subjects; f(vitreous) =
     # 1 - frac stays positive at any practical cohort size and frac is not
     # capped.
-    cl   <- exp(lcl  + etalcl)  * (CRCL / 65.22) ^ e_crcl_cl
+    cl   <- exp(lcl  + etalcl)  * (CRCL / 65.22) ^ cov_crcl_cl
     vc   <- exp(lvc  + etalvc)
-    ka   <- exp(lka  + etalka)  * (1 - e_conmed_verteporfin_ka * CONMED_VERTEPORFIN)
+    ka   <- exp(lka  + etalka)  * (1 - cov_conmed_verteporfin_ka * CONMED_VERTEPORFIN)
     frac <- exp(lfrac + etalfrac)
 
     # 2. Micro-constants

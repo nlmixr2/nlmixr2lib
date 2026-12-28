@@ -70,12 +70,12 @@ Gupta_2017b_ixazomib_nausea_grade2 <- function() {
   )
 
   ini({
-    # Gupta 2017 Figure 4f: logit(p) = logit_ref + e_auc_logit * AUC_IXAZ_EVT.
+    # Gupta 2017 Figure 4f: logit(p) = logit_ref + cov_auc_logit * AUC_IXAZ_EVT.
     # The intercept is read off the fitted (black) curve of the panel with
     # the slope held at the value below; the vignette checks it against
     # the observed event total and the per-quartile counts.
     logit_ref <- -4.422; label("Logit of the probability of grade >= 2 nausea at zero ixazomib exposure (unitless)") # figure-derived: Figure 4f fitted curve with the slope fixed; observed 21/347; quartiles 2/87, 4/87, 5/87, 10/86
-    e_auc_logit <- log(1.522) / 35; label("Log-odds of grade >= 2 nausea per 1 ng*h/mL/day increase in AUC_IXAZ_EVT (unitless)") # Gupta 2017 Results, Exposure-Safety Analysis: OR 1.012 (95 percent CI 1.004-1.019) per 1 ng*h/mL/day (p = 0.0019); slope = log(1.522) / 35 from the printed OR 1.522 per 35 ng*h/mL/day increase, the more precise of the two
+    cov_auc_logit <- log(1.522) / 35; label("Log-odds of grade >= 2 nausea per 1 ng*h/mL/day increase in AUC_IXAZ_EVT (unitless)") # Gupta 2017 Results, Exposure-Safety Analysis: OR 1.012 (95 percent CI 1.004-1.019) per 1 ng*h/mL/day (p = 0.0019); slope = log(1.522) / 35 from the printed OR 1.522 per 35 ng*h/mL/day increase, the more precise of the two
 
     # The source is a binomial logistic regression (Bernoulli likelihood, no
     # random effects). This residual exists only so rxode2 has an error
@@ -86,7 +86,7 @@ Gupta_2017b_ixazomib_nausea_grade2 <- function() {
   model({
     # Exposure enters linearly and uncentred, so logit_ref is the logit at
     # zero exposure, an extrapolation below the observed range.
-    logit_nausea_grade2 <- logit_ref + e_auc_logit * AUC_IXAZ_EVT
+    logit_nausea_grade2 <- logit_ref + cov_auc_logit * AUC_IXAZ_EVT
 
     prob_nausea_grade2 <- expit(logit_nausea_grade2)
 

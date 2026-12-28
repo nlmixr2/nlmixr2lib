@@ -77,7 +77,7 @@ Chang_2021_natalizumab_relapse <- function() {
     # expit(-2.18 - 0.02 * x) (0.096 and 0.015).
     logit_relapse_ro0 <- -2.18
     label("Logit of the probability of a relapse within a 4-week period at zero alpha-4 integrin saturation (unitless)")
-    e_ro_relapse <- -0.02
+    cov_ro_relapse <- -0.02
     label("Change in the 4-week relapse logit per percentage point of trough alpha-4 integrin saturation (1/%)")
 
     # Bernoulli likelihood, no random effect or residual error in the
@@ -87,7 +87,7 @@ Chang_2021_natalizumab_relapse <- function() {
   })
 
   model({
-    logit_relapse <- logit_relapse_ro0 + e_ro_relapse * ROTROUGH
+    logit_relapse <- logit_relapse_ro0 + cov_ro_relapse * ROTROUGH
     prob_relapse <- expit(logit_relapse)
 
     # Marginal probability of at least one relapse within the 4-week

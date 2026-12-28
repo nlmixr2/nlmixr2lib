@@ -90,8 +90,8 @@ HillMcManus_2021_febuxostat_allopurinol <- function() {
     lvc_febx <- log(322); label("Febuxostat apparent central volume Vc/F (dL)") # Supplement Table 3: VC_F 322 dL
     lvp_febx <- log(222); label("Febuxostat apparent peripheral volume Vp/F (dL)") # Supplement Table 3: VP_F 222 dL
     lq_febx <- log(55.7); label("Febuxostat apparent intercompartmental clearance Q/F (dL/h)") # Supplement Table 3: Q_F 55.7 dL/h
-    e_crcl_cl_febx <- 0.142; label("Additive CrCl effect on febuxostat CL/F ((dL/h)/(mL/min))") # Supplement Table 3: theta_CRCL 0.142
-    e_wt_cl_febx <- 0.155; label("Additive body-weight effect on febuxostat CL/F ((dL/h)/kg)") # Supplement Table 3: theta_WT 0.155
+    cov_crcl_cl_febx <- 0.142; label("Additive CrCl effect on febuxostat CL/F ((dL/h)/(mL/min))") # Supplement Table 3: theta_CRCL 0.142
+    cov_wt_cl_febx <- 0.155; label("Additive body-weight effect on febuxostat CL/F ((dL/h)/kg)") # Supplement Table 3: theta_WT 0.155
 
     # ============================================================
     # Apparent oxypurinol 1-compartment PK after oral allopurinol
@@ -108,9 +108,9 @@ HillMcManus_2021_febuxostat_allopurinol <- function() {
     lcl_oxy <- log(13.2); label("Apparent oxypurinol clearance CL/F at CrCl 100 mL/min and 70 kg (dL/h)") # Supplement Table 2: CL_A 13.2 dL/h
     lvc_oxy <- log(416); label("Apparent oxypurinol volume V/F at 70 kg (dL)") # Supplement Table 2: VC_A 416 dL
     lka_oxy <- log(1.09); label("Absorption rate constant for the allopurinol dose (1/h)") # Supplement Table 2: KA_A 1.09 h^-1
-    e_crcl_cl_oxy <- 0.587; label("Power exponent of CrCl / 100 on apparent oxypurinol CL/F (unitless)") # Supplement Table 2: tau_CRCL 0.587 (CRCL_ref 100)
-    e_wt_cl_oxy <- 0.74; label("Power exponent of WT / 70 on apparent oxypurinol CL/F (unitless)") # Supplement Table 2: tau_WT 0.74 (WT_ref 70 kg)
-    e_wt_vc_oxy <- fixed(1); label("Power exponent of WT / 70 on apparent oxypurinol V/F (unitless)") # Supplement equation VCA_i = VCA * (WT_i / WT_ref): linear, no exponent printed
+    cov_crcl_cl_oxy <- 0.587; label("Power exponent of CrCl / 100 on apparent oxypurinol CL/F (unitless)") # Supplement Table 2: tau_CRCL 0.587 (CRCL_ref 100)
+    cov_wt_cl_oxy <- 0.74; label("Power exponent of WT / 70 on apparent oxypurinol CL/F (unitless)") # Supplement Table 2: tau_WT 0.74 (WT_ref 70 kg)
+    cov_wt_vc_oxy <- fixed(1); label("Power exponent of WT / 70 on apparent oxypurinol V/F (unitless)") # Supplement equation VCA_i = VCA * (WT_i / WT_ref): linear, no exponent printed
 
     # ============================================================
     # Xanthine / uric-acid system (not reprinted in the 2021 supplement;
@@ -179,7 +179,7 @@ HillMcManus_2021_febuxostat_allopurinol <- function() {
     ref_wt <- 70
 
     # --- Febuxostat PK ---
-    cl_febx <- (exp(lcl_febx) + e_crcl_cl_febx * CRCL + e_wt_cl_febx * WT) * exp(etalcl_febx)
+    cl_febx <- (exp(lcl_febx) + cov_crcl_cl_febx * CRCL + cov_wt_cl_febx * WT) * exp(etalcl_febx)
     ka_febx <- exp(lka_febx + etalka_febx)
     vc_febx <- exp(lvc_febx)
     vp_febx <- exp(lvp_febx)
@@ -189,8 +189,8 @@ HillMcManus_2021_febuxostat_allopurinol <- function() {
     k21_febx <- q_febx / vp_febx
 
     # --- Apparent oxypurinol PK after allopurinol ---
-    cl_oxy <- exp(lcl_oxy + etalcl_oxy) * (CRCL / ref_crcl)^e_crcl_cl_oxy * (WT / ref_wt)^e_wt_cl_oxy
-    vc_oxy <- exp(lvc_oxy) * (WT / ref_wt)^e_wt_vc_oxy
+    cl_oxy <- exp(lcl_oxy + etalcl_oxy) * (CRCL / ref_crcl)^cov_crcl_cl_oxy * (WT / ref_wt)^cov_wt_cl_oxy
+    vc_oxy <- exp(lvc_oxy) * (WT / ref_wt)^cov_wt_vc_oxy
     ka_oxy <- exp(lka_oxy + etalka_oxy)
     kel_oxy <- cl_oxy / vc_oxy
 

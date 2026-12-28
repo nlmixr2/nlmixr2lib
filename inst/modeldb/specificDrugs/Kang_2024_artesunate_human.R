@@ -76,15 +76,15 @@ Kang_2024_artesunate_human <- function() {
     lcl_dihydroart <- fixed(log(108.50))
     label("Predicted apparent dihydroartemisinin clearance CLm/(F*Fm) for a 70 kg human (L/h)") # Kang 2024 Results 2.3: predicted CLm/(F*Fm) = 108.50 L/h (= 1.55 L/h/kg; Figure 4e: log Y = 0.2509 log W + 1.5725)
 
-    e_wt_ka <- fixed(-0.25)
+    cov_wt_ka <- fixed(-0.25)
     label("Interspecies allometric exponent on artesunate ka (unitless)") # Kang 2024 Results 2.3 and Figure 4a: exponent fixed to -0.25 (ka not estimable in dogs)
-    e_wt_vc <- fixed(-1.4725)
+    cov_wt_vc <- fixed(-1.4725)
     label("Interspecies allometric exponent on artesunate Vss/F (unitless)") # Kang 2024 Figure 4b legend and Discussion: b = -1.4725 (r2 = 0.9931)
-    e_wt_cl <- fixed(-0.1547)
+    cov_wt_cl <- fixed(-0.1547)
     label("Interspecies allometric exponent on artesunate CL/F (unitless)") # Kang 2024 Figure 4c legend and Discussion: b = -0.1547 (r2 = 0.0254)
-    e_wt_vc_dihydroart <- fixed(1.2933)
+    cov_wt_vc_dihydroart <- fixed(1.2933)
     label("Interspecies allometric exponent on dihydroartemisinin Vm/(F*Fm) (unitless)") # Kang 2024 Figure 4d legend and Discussion: b = 1.2933 (r2 = 0.9352)
-    e_wt_cl_dihydroart <- fixed(0.2509)
+    cov_wt_cl_dihydroart <- fixed(0.2509)
     label("Interspecies allometric exponent on dihydroartemisinin CLm/(F*Fm) (unitless)") # Kang 2024 Figure 4e legend and Discussion: b = 0.2509 (r2 = 0.5105)
 
     # No human data were fitted, so there is no residual error.
@@ -95,11 +95,11 @@ Kang_2024_artesunate_human <- function() {
   })
 
   model({
-    ka <- exp(lka) * (WT / 70)^e_wt_ka
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
-    cl <- exp(lcl) * (WT / 70)^e_wt_cl
-    vc_dihydroart <- exp(lvc_dihydroart) * (WT / 70)^e_wt_vc_dihydroart
-    cl_dihydroart <- exp(lcl_dihydroart) * (WT / 70)^e_wt_cl_dihydroart
+    ka <- exp(lka) * (WT / 70)^cov_wt_ka
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
+    cl <- exp(lcl) * (WT / 70)^cov_wt_cl
+    vc_dihydroart <- exp(lvc_dihydroart) * (WT / 70)^cov_wt_vc_dihydroart
+    cl_dihydroart <- exp(lcl_dihydroart) * (WT / 70)^cov_wt_cl_dihydroart
 
     kel <- cl / vc
     kel_dihydroart <- cl_dihydroart / vc_dihydroart

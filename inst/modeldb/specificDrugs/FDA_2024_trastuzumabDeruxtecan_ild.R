@@ -99,12 +99,12 @@ FDA_2024_trastuzumabDeruxtecan_ild <- function() {
 
   ini({
     logit_int <- -1.3; label("Logit of any-grade ILD at zero age and exposure, Asia outside Japan (unitless)") # review p. 217 'logit(Prob any Grade ILD) = -1.3 ...'
-    e_age_logit <- -1.7; label("Change in the ILD logit per unit of age / 62 years (unitless)") # review p. 217 '-1.7*AGE/62'
-    e_europe_logit <- -0.2; label("Shift in the ILD logit for Europe vs Asia outside Japan (unitless)") # review p. 217 '+- 0.2 REGIONEUROPE'
-    e_japan_logit <- 0.2; label("Shift in the ILD logit for Japan vs Asia outside Japan (unitless)") # review p. 217 '+ 0.2 REGIONJAPAN'
-    e_usa_logit <- 0.1; label("Shift in the ILD logit for USA vs Asia outside Japan (unitless)") # review p. 217 '+0.1 REGIONUSA'
-    e_row_logit <- -1.5; label("Shift in the ILD logit for other regions vs Asia outside Japan (unitless)") # review p. 217 '- 1.5 REGIONOTHER'
-    e_auc_logit <- 1.3; label("Change in the ILD logit per unit of AUCss / median AUCss (unitless)") # review p. 217 '+ 1.3 x AUCSS_TOTAL /16798965 (ng/mL)'
+    cov_age_logit <- -1.7; label("Change in the ILD logit per unit of age / 62 years (unitless)") # review p. 217 '-1.7*AGE/62'
+    cov_europe_logit <- -0.2; label("Shift in the ILD logit for Europe vs Asia outside Japan (unitless)") # review p. 217 '+- 0.2 REGIONEUROPE'
+    cov_japan_logit <- 0.2; label("Shift in the ILD logit for Japan vs Asia outside Japan (unitless)") # review p. 217 '+ 0.2 REGIONJAPAN'
+    cov_usa_logit <- 0.1; label("Shift in the ILD logit for USA vs Asia outside Japan (unitless)") # review p. 217 '+0.1 REGIONUSA'
+    cov_row_logit <- -1.5; label("Shift in the ILD logit for other regions vs Asia outside Japan (unitless)") # review p. 217 '- 1.5 REGIONOTHER'
+    cov_auc_logit <- 1.3; label("Change in the ILD logit per unit of AUCss / median AUCss (unitless)") # review p. 217 '+ 1.3 x AUCSS_TOTAL /16798965 (ng/mL)'
 
     # Bernoulli likelihood in the source; placeholder residual only so the
     # nlmixr2 observation machinery accepts the model.
@@ -114,12 +114,12 @@ FDA_2024_trastuzumabDeruxtecan_ild <- function() {
   model({
     # 16798965 ng*h/mL / 1000 / 24 = 699.957 ug*day/mL
     logit_ild <- logit_int +
-      e_age_logit * AGE / 62 +
-      e_europe_logit * REGION_EUROPE +
-      e_japan_logit * REGION_JAPAN +
-      e_usa_logit * REGION_USA +
-      e_row_logit * REGION_ROW +
-      e_auc_logit * AUC_TRASTUZUMAB_DERUXTECAN_SS / 699.957
+      cov_age_logit * AGE / 62 +
+      cov_europe_logit * REGION_EUROPE +
+      cov_japan_logit * REGION_JAPAN +
+      cov_usa_logit * REGION_USA +
+      cov_row_logit * REGION_ROW +
+      cov_auc_logit * AUC_TRASTUZUMAB_DERUXTECAN_SS / 699.957
     prob_ild <- expit(logit_ild)
     prob_ild ~ add(addSd_prob_ild)
   })

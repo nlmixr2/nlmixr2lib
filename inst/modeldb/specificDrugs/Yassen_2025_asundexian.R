@@ -91,16 +91,16 @@ Yassen_2025_asundexian <- function() {
     lq  <- log(27.4);  label("Apparent inter-compartmental clearance (L/h)")                  # Table 4
 
     # Covariate effects on CL/F
-    e_age_cl        <- -0.426;   label("Power exponent of age on CL/F (unitless)")                 # Table 4
-    e_wt_cl         <-  0.396;   label("Power exponent of body weight on CL/F (unitless)")         # Table 4
-    e_sexf_cl       <- -0.121;   label("Proportional shift in CL/F for females (unitless)")        # Table 4
-    e_crcl_cl       <-  0.184;   label("Power exponent of eGFR (CKD-EPI) on CL/F (unitless)")      # Table 4
-    e_cyp3a4_inh_cl <- -0.0531;  label("Proportional shift in CL/F with CYP3A4 inhibitor coadministration (unitless)")  # Table 4
+    cov_age_cl        <- -0.426;   label("Power exponent of age on CL/F (unitless)")                 # Table 4
+    cov_wt_cl         <-  0.396;   label("Power exponent of body weight on CL/F (unitless)")         # Table 4
+    cov_sexf_cl       <- -0.121;   label("Proportional shift in CL/F for females (unitless)")        # Table 4
+    cov_crcl_cl       <-  0.184;   label("Power exponent of eGFR (CKD-EPI) on CL/F (unitless)")      # Table 4
+    cov_cyp3a4_inh_cl <- -0.0531;  label("Proportional shift in CL/F with CYP3A4 inhibitor coadministration (unitless)")  # Table 4
 
     # Covariate effects on Vc/F
-    e_age_vc  <- -0.176;  label("Power exponent of age on Vc/F (unitless)")               # Table 4
-    e_wt_vc   <-  0.754;  label("Power exponent of body weight on Vc/F (unitless)")       # Table 4
-    e_sexf_vc <- -0.14;   label("Proportional shift in Vc/F for females (unitless)")      # Table 4
+    cov_age_vc  <- -0.176;  label("Power exponent of age on Vc/F (unitless)")               # Table 4
+    cov_wt_vc   <-  0.754;  label("Power exponent of body weight on Vc/F (unitless)")       # Table 4
+    cov_sexf_vc <- -0.14;   label("Proportional shift in Vc/F for females (unitless)")      # Table 4
 
     # IIV: 3x3 omega block (lower triangle order = var(CL), cov(CL,Vc),
     # var(Vc), cov(CL,Ka), cov(Vc,Ka), var(Ka)).
@@ -125,15 +125,15 @@ Yassen_2025_asundexian <- function() {
 
     # Individual parameters
     cl <- exp(lcl + etalcl) *
-          (AGE  / ref_age )^e_age_cl  *
-          (WT   / ref_wt  )^e_wt_cl   *
-          (1 + e_sexf_cl       * SEXF) *
-          (CRCL / ref_crcl)^e_crcl_cl *
-          (1 + e_cyp3a4_inh_cl * CONMED_CYP3A4_INH)
+          (AGE  / ref_age )^cov_age_cl  *
+          (WT   / ref_wt  )^cov_wt_cl   *
+          (1 + cov_sexf_cl       * SEXF) *
+          (CRCL / ref_crcl)^cov_crcl_cl *
+          (1 + cov_cyp3a4_inh_cl * CONMED_CYP3A4_INH)
     vc <- exp(lvc + etalvc) *
-          (AGE / ref_age)^e_age_vc *
-          (WT  / ref_wt )^e_wt_vc  *
-          (1 + e_sexf_vc * SEXF)
+          (AGE / ref_age)^cov_age_vc *
+          (WT  / ref_wt )^cov_wt_vc  *
+          (1 + cov_sexf_vc * SEXF)
     ka <- exp(lka + etalka)
     q  <- exp(lq)
     vp <- vc  # paper constrains Vp/F = Vc/F to address model instability from imbalanced sampling

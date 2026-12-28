@@ -99,15 +99,15 @@ Kunarajah_2017_doxorubicin <- function() {
     lvc_doxol <- log(508)   ; label("Doxorubicinol central volume V4 at BSA = 1.8 m^2 (L)")                     # Table 2 (estimated; THETA(12))
 
     # Covariate effect coefficients. Both FIXED in this analysis.
-    e_age_cl    <- fixed(0.736)   ; label("Age-on-CL exponent in `1 + (AGE/8.4)^e_age_cl` (unitless)")          # Table 2 FIX (THETA(9))
-    e_bsa_clvc  <- fixed(0.465)   ; label("BSA-on-all-CL/V linear coefficient in `1 + (BSA - 1.8) * e_bsa_clvc`; shared identically across CL, V1, Q2, V2, Q3, V3, CLm, V4, Qm (1/m^2)") # Table 2 FIX (THETA(10))
+    cov_age_cl    <- fixed(0.736)   ; label("Age-on-CL exponent in `1 + (AGE/8.4)^cov_age_cl` (unitless)")          # Table 2 FIX (THETA(9))
+    cov_bsa_clvc  <- fixed(0.465)   ; label("BSA-on-all-CL/V linear coefficient in `1 + (BSA - 1.8) * cov_bsa_clvc`; shared identically across CL, V1, Q2, V2, Q3, V3, CLm, V4, Qm (1/m^2)") # Table 2 FIX (THETA(10))
 
     # Cardiac troponin I (cTnI) turnover sub-model.
     lkdeg       <- log(0.6)   ; label("cTnI first-order degradation rate constant kdeg (1/h)")                 # Table 2 (estimated; THETA(16))
     lemax       <- log(0.15)  ; label("Maximum drug-driven fractional increase in cTnI synthesis rate (unitless)") # Table 2 (estimated; THETA(19))
     lec50       <- log(11.8)  ; label("Combined doxorubicin + doxorubicinol plasma concentration giving half-maximal cTnI synthesis stimulation (ug/L)") # Table 2 (estimated; THETA(20))
     lrbase_ctni    <- log(0.021) ; label("Baseline cTnI for a patient with PRIOR_ANTHRACYCLINE_DOSE = 90 mg/m^2 (ug/L)") # Table 2 (estimated; THETA(17) reported as 20.5 pg/mL = 0.021 ug/L)
-    e_pcamt_bl_ctni <- fixed(0.00308) ; label("Linear coefficient on prior cumulative anthracycline dose in `1 + e_pcamt_bl_ctni * (PRIOR_ANTHRACYCLINE_DOSE - 90)` shift on baseline cTnI (1/(mg/m^2))") # Table 2 (estimated; THETA(21)). Paper text: 0.31% baseline shift per 1 mg/m^2 prior dose.
+    cov_pcamt_bl_ctni <- fixed(0.00308) ; label("Linear coefficient on prior cumulative anthracycline dose in `1 + cov_pcamt_bl_ctni * (PRIOR_ANTHRACYCLINE_DOSE - 90)` shift on baseline cTnI (1/(mg/m^2))") # Table 2 (estimated; THETA(21)). Paper text: 0.31% baseline shift per 1 mg/m^2 prior dose.
 
     # IIV. Doxorubicin CL and doxorubicinol CL share a 2x2 NONMEM
     # $OMEGA BLOCK; QM, Q3 (q2 here), V3 (vp2 here), and the cTnI
@@ -136,9 +136,9 @@ Kunarajah_2017_doxorubicin <- function() {
     # volume parameter (Table 2 footnote: "Same parameterisation for
     # all other clearance and distribution parameters in the model").
     # The age factor applies only to total doxorubicin CL.
-    fbsacl <- 1 + (BSA - 1.8) * e_bsa_clvc
-    fage   <- 1 + (AGE / 8.4)^e_age_cl
-    fpcamt <- 1 + e_pcamt_bl_ctni * (PRIOR_ANTHRACYCLINE_DOSE - 90)
+    fbsacl <- 1 + (BSA - 1.8) * cov_bsa_clvc
+    fage   <- 1 + (AGE / 8.4)^cov_age_cl
+    fpcamt <- 1 + cov_pcamt_bl_ctni * (PRIOR_ANTHRACYCLINE_DOSE - 90)
 
     # Doxorubicin individual parameters.
     cl  <- exp(lcl  + etalcl)  * fbsacl * fage

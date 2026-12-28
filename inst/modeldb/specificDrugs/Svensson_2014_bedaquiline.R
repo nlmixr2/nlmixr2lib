@@ -114,8 +114,8 @@ Svensson_2014_bedaquiline <- function() {
     # clearances and 1 on apparent volumes around 70 kg (Svensson 2014 Methods
     # 'Model development': 'Allometric scaling was applied to CL and V using
     # body weight and fixed coefficients of 0.75 and 1, respectively.').
-    e_wt_cl_q  <- fixed(0.75) ; label("Allometric exponent on CL/F, Q1/F, Q2/F, CL_M2 and Q_M2 (unitless)")  # Svensson 2014 Methods Model development (fixed)
-    e_wt_vc_vp <- fixed(1)    ; label("Allometric exponent on V/F, VP1/F, VP2/F, V_M2 and VP_M2 (unitless)") # Svensson 2014 Methods Model development (fixed)
+    cov_wt_cl_q  <- fixed(0.75) ; label("Allometric exponent on CL/F, Q1/F, Q2/F, CL_M2 and Q_M2 (unitless)")  # Svensson 2014 Methods Model development (fixed)
+    cov_wt_vc_vp <- fixed(1)    ; label("Allometric exponent on V/F, VP1/F, VP2/F, V_M2 and VP_M2 (unitless)") # Svensson 2014 Methods Model development (fixed)
 
     # Drug-drug-interaction multiplicative factors on the bedaquiline and M2
     # apparent clearances when on rifampicin (Factor RIF) or rifapentine
@@ -124,8 +124,8 @@ Svensson_2014_bedaquiline <- function() {
     # ('a separate fixed effect parameter for the change in M2 CL did not
     # improve the fit of the model significantly'), so a single factor per
     # rifamycin drives both apparent clearances.
-    e_rif_cl <- 4.78  ; label("Multiplicative factor on bedaquiline and M2 apparent CL during rifampicin co-administration at full induction (unitless)")  # Svensson 2014 Table 2 'Factor change BDQ/M2 CL with RIF = 4.78' (RSE 9.1%)
-    e_rpt_cl <- 3.96  ; label("Multiplicative factor on bedaquiline and M2 apparent CL during rifapentine co-administration at full induction (unitless)") # Svensson 2014 Table 2 'Factor change BDQ/M2 CL with RPT = 3.96' (RSE 5.0%)
+    cov_rif_cl <- 4.78  ; label("Multiplicative factor on bedaquiline and M2 apparent CL during rifampicin co-administration at full induction (unitless)")  # Svensson 2014 Table 2 'Factor change BDQ/M2 CL with RIF = 4.78' (RSE 9.1%)
+    cov_rpt_cl <- 3.96  ; label("Multiplicative factor on bedaquiline and M2 apparent CL during rifapentine co-administration at full induction (unitless)") # Svensson 2014 Table 2 'Factor change BDQ/M2 CL with RPT = 3.96' (RSE 5.0%)
 
     # Inter-individual variability. Final estimates converted from the paper's
     # %CV notation via omega^2 = log(1 + CV^2) for log-normal IIV. Svensson
@@ -167,15 +167,15 @@ Svensson_2014_bedaquiline <- function() {
     # 1. Individual PK parameters with allometric scaling on apparent
     #    clearances (CL/F, Q1/F, Q2/F, CL_M2, Q_M2) and apparent volumes
     #    (V/F, VP1/F, VP2/F, V_M2, VP_M2) around a 70 kg reference adult.
-    allcl <- (WT / 70)^e_wt_cl_q
-    allv  <- (WT / 70)^e_wt_vc_vp
+    allcl <- (WT / 70)^cov_wt_cl_q
+    allv  <- (WT / 70)^cov_wt_vc_vp
 
     # 2. Drug-drug-interaction multiplicative factor on bedaquiline and M2
     #    apparent CL. CONMED_RIF / CONMED_RPT are time- and subject-varying
     #    binary indicators that the subject has reached full rifamycin
     #    induction (from day 3 of co-administration onward). When neither
     #    indicator is on, the factor is 1.
-    ddi <- e_rif_cl^CONMED_RIF * e_rpt_cl^CONMED_RPT
+    ddi <- cov_rif_cl^CONMED_RIF * cov_rpt_cl^CONMED_RPT
 
     # 3. Individual PK parameters with IIV (etas applied multiplicatively
     #    on the log-scale around the typical-value log-transformed structural

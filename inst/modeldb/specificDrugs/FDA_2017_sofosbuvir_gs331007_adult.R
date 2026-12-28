@@ -47,8 +47,8 @@ FDA_2017_sofosbuvir_gs331007_adult <- function() {
       notes = paste(
         "Raw creatinine clearance in mL/min, NOT BSA-normalized; neither",
         "review names the estimating equation. Reference 106 mL/min (2014",
-        "review Table 3). Enters CL/F as exp(e_crcl_cl * log10(CRCL / 106))",
-        "and Vc/F as exp(e_crcl_vc * log10(CRCL / 106)), the form that",
+        "review Table 3). Enters CL/F as exp(cov_crcl_cl * log10(CRCL / 106))",
+        "and Vc/F as exp(cov_crcl_vc * log10(CRCL / 106)), the form that",
         "reproduces the 2014 Table 3 5th/95th-percentile values (67 and 171",
         "mL/min) with the 2017 adult coefficients."
       ),
@@ -59,7 +59,7 @@ FDA_2017_sofosbuvir_gs331007_adult <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male)",
-      notes = "CL/F * exp(e_sexf_cl * SEXF) (2017 Table 2 'Influence of gender on CL/F'; 2014 Table 3 female CL/F 26.8 vs 31.8 L/h).",
+      notes = "CL/F * exp(cov_sexf_cl * SEXF) (2017 Table 2 'Influence of gender on CL/F'; 2014 Table 3 female CL/F 26.8 vs 31.8 L/h).",
       source_name = "gender"
     ),
     CONMED_RIBAVIRIN = list(
@@ -67,7 +67,7 @@ FDA_2017_sofosbuvir_gs331007_adult <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no ribavirin)",
-      notes = "CL/F * exp(e_conmed_ribavirin_cl * CONMED_RIBAVIRIN) and Vc/F * exp(e_conmed_ribavirin_vc * CONMED_RIBAVIRIN) (2017 Table 2; 2014 Table 3 'With RBV').",
+      notes = "CL/F * exp(cov_conmed_ribavirin_cl * CONMED_RIBAVIRIN) and Vc/F * exp(cov_conmed_ribavirin_vc * CONMED_RIBAVIRIN) (2017 Table 2; 2014 Table 3 'With RBV').",
       source_name = "RBV"
     ),
     RACE_WHITE = list(
@@ -75,7 +75,7 @@ FDA_2017_sofosbuvir_gs331007_adult <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (white); the effect applies to non-white subjects",
-      notes = "CL/F * exp(e_race_nonwhite_cl * (1 - RACE_WHITE)) (2017 Table 2 'Influence of RACE (white vs. non-white) on CL/F' = 0.12; 2014 Table 3 non-white CL/F 35.9 vs 31.8 L/h).",
+      notes = "CL/F * exp(cov_race_nonwhite_cl * (1 - RACE_WHITE)) (2017 Table 2 'Influence of RACE (white vs. non-white) on CL/F' = 0.12; 2014 Table 3 non-white CL/F 35.9 vs 31.8 L/h).",
       source_name = "RACE"
     ),
     DIS_HEALTHY = list(
@@ -84,8 +84,8 @@ FDA_2017_sofosbuvir_gs331007_adult <- function() {
       type = "binary",
       reference_category = "1 (healthy subject) for Vc/F and Ka, whose printed typical values are healthy-subject values",
       notes = paste(
-        "HCV-infected patients (DIS_HEALTHY = 0) take Vc/F * e_patient_vc and",
-        "Ka * e_patient_ka (2014 Table 3: 'HCV-Infected subject' Vc/F 534 vs",
+        "HCV-infected patients (DIS_HEALTHY = 0) take Vc/F * cov_patient_vc and",
+        "Ka * cov_patient_ka (2014 Table 3: 'HCV-Infected subject' Vc/F 534 vs",
         "192 L; 'Patient' Ka 0.608 vs 0.320 1/h) and the patient residual",
         "error; healthy subjects take the healthy-volunteer residual error."
       ),
@@ -96,7 +96,7 @@ FDA_2017_sofosbuvir_gs331007_adult <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (fasted)",
-      notes = "Ka * exp(e_fed_ka * FED) and F = e_fed_fdepot^FED (2017 Table 2; 2014 Table 3 'Fed' Ka 0.225 1/h and 'Relative Bioavailability, Fed (Fasted = 1)' 0.956).",
+      notes = "Ka * exp(cov_fed_ka * FED) and F = cov_fed_fdepot^FED (2017 Table 2; 2014 Table 3 'Fed' Ka 0.225 1/h and 'Relative Bioavailability, Fed (Fasted = 1)' 0.956).",
       source_name = "Food"
     )
   )
@@ -138,16 +138,16 @@ FDA_2017_sofosbuvir_gs331007_adult <- function() {
     ltlag <- log(0.273); label("Absorption lag time (h)") # 2014 Table 3 typical lag time = 0.273 hr; 2017 Table 2 adult = 0.27
     lfdepot <- fixed(log(1)); label("Relative bioavailability, fasted (reference) (fraction)") # 2014 Table 3 'Relative Bioavailability, Fed (Fasted = 1)'
 
-    e_crcl_cl <- 0.47; label("Coefficient of log10(CRCL/106) in the exponent of CL/F (unitless)") # 2017 Table 2 'Influence of creatinine clearance on CL/F' adult = 0.47
-    e_sexf_cl <- -0.17; label("Exponential effect of female sex on CL/F (unitless)") # 2017 Table 2 'Influence of gender on CL/F' adult = -0.17
-    e_conmed_ribavirin_cl <- 0.19; label("Exponential effect of ribavirin co-administration on CL/F (unitless)") # 2017 Table 2 'Influence of RBV on CL/F' adult = 0.19
-    e_race_nonwhite_cl <- 0.12; label("Exponential effect of non-white race on CL/F (unitless)") # 2017 Table 2 'Influence of RACE (white vs. non-white) on CL/F' adult = 0.12
-    e_conmed_ribavirin_vc <- 0.34; label("Exponential effect of ribavirin co-administration on Vc/F (unitless)") # 2017 Table 2 'Influence of RBV on Vc/F' adult = 0.34
-    e_crcl_vc <- 0.43; label("Coefficient of log10(CRCL/106) in the exponent of Vc/F (unitless)") # 2017 Table 2 'Influence of CLCR on Vc/F' adult = 0.43
-    e_patient_vc <- 2.78125; label("Vc/F multiplier for HCV-infected patients vs healthy subjects (unitless)") # 2014 Table 3 'HCV-Infected subject' Vc/F 534 / healthy 192 = 2.78125
-    e_patient_ka <- 1.9; label("Ka multiplier for HCV-infected patients vs healthy subjects (unitless)") # 2014 Table 3 'Patient' Ka 0.608 / 0.320 = 1.9
-    e_fed_ka <- -0.35; label("Exponential effect of fed state on Ka (unitless)") # 2017 Table 2 'Influence of Food on Ka' adult = -0.35
-    e_fed_fdepot <- 0.956; label("Relative bioavailability fed vs fasted (fraction)") # 2014 Table 3 'Relative Bioavailability, Fed (Fasted = 1)' = 0.956; 2017 Table 2 'Influence of food on F' adult = 0.96
+    cov_crcl_cl <- 0.47; label("Coefficient of log10(CRCL/106) in the exponent of CL/F (unitless)") # 2017 Table 2 'Influence of creatinine clearance on CL/F' adult = 0.47
+    cov_sexf_cl <- -0.17; label("Exponential effect of female sex on CL/F (unitless)") # 2017 Table 2 'Influence of gender on CL/F' adult = -0.17
+    cov_conmed_ribavirin_cl <- 0.19; label("Exponential effect of ribavirin co-administration on CL/F (unitless)") # 2017 Table 2 'Influence of RBV on CL/F' adult = 0.19
+    cov_race_nonwhite_cl <- 0.12; label("Exponential effect of non-white race on CL/F (unitless)") # 2017 Table 2 'Influence of RACE (white vs. non-white) on CL/F' adult = 0.12
+    cov_conmed_ribavirin_vc <- 0.34; label("Exponential effect of ribavirin co-administration on Vc/F (unitless)") # 2017 Table 2 'Influence of RBV on Vc/F' adult = 0.34
+    cov_crcl_vc <- 0.43; label("Coefficient of log10(CRCL/106) in the exponent of Vc/F (unitless)") # 2017 Table 2 'Influence of CLCR on Vc/F' adult = 0.43
+    cov_patient_vc <- 2.78125; label("Vc/F multiplier for HCV-infected patients vs healthy subjects (unitless)") # 2014 Table 3 'HCV-Infected subject' Vc/F 534 / healthy 192 = 2.78125
+    cov_patient_ka <- 1.9; label("Ka multiplier for HCV-infected patients vs healthy subjects (unitless)") # 2014 Table 3 'Patient' Ka 0.608 / 0.320 = 1.9
+    cov_fed_ka <- -0.35; label("Exponential effect of fed state on Ka (unitless)") # 2017 Table 2 'Influence of Food on Ka' adult = -0.35
+    cov_fed_fdepot <- 0.956; label("Relative bioavailability fed vs fasted (fraction)") # 2014 Table 3 'Relative Bioavailability, Fed (Fasted = 1)' = 0.956; 2017 Table 2 'Influence of food on F' adult = 0.96
 
     # IIV: %CV printed with covariances on the variance scale;
     # omega^2 = (CV/100)^2 (see vignette).
@@ -161,15 +161,15 @@ FDA_2017_sofosbuvir_gs331007_adult <- function() {
 
   model({
     lcrcl <- log10(CRCL / 106)
-    cl <- exp(lcl + etalcl) * exp(e_crcl_cl * lcrcl + e_sexf_cl * SEXF +
-      e_conmed_ribavirin_cl * CONMED_RIBAVIRIN + e_race_nonwhite_cl * (1 - RACE_WHITE))
-    vc <- exp(lvc + etalvc) * exp(e_crcl_vc * lcrcl + e_conmed_ribavirin_vc * CONMED_RIBAVIRIN) *
-      e_patient_vc^(1 - DIS_HEALTHY)
+    cl <- exp(lcl + etalcl) * exp(cov_crcl_cl * lcrcl + cov_sexf_cl * SEXF +
+      cov_conmed_ribavirin_cl * CONMED_RIBAVIRIN + cov_race_nonwhite_cl * (1 - RACE_WHITE))
+    vc <- exp(lvc + etalvc) * exp(cov_crcl_vc * lcrcl + cov_conmed_ribavirin_vc * CONMED_RIBAVIRIN) *
+      cov_patient_vc^(1 - DIS_HEALTHY)
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)
-    ka <- exp(lka + etalka) * e_patient_ka^(1 - DIS_HEALTHY) * exp(e_fed_ka * FED)
+    ka <- exp(lka + etalka) * cov_patient_ka^(1 - DIS_HEALTHY) * exp(cov_fed_ka * FED)
     tlag <- exp(ltlag)
-    fdepot <- exp(lfdepot) * e_fed_fdepot^FED
+    fdepot <- exp(lfdepot) * cov_fed_fdepot^FED
 
     kel <- cl / vc
     k12 <- q / vc

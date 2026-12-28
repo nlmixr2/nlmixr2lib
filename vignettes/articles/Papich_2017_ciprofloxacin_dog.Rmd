@@ -69,7 +69,7 @@ its location in Papich (2017).
 | `lka` (`theta Ka`) | `log(0.39)` (`0.39 1/h`; SE 0.08, RSE 20.28%) | Table 2, row `theta Ka`, p. 1510 |
 | `lvc` (`theta V/F`) | `log(10.70)` (`10.70 L/kg`; SE 1.26, RSE 11.72%) | Table 2, row `theta V/F`, p. 1510 |
 | `lkel` (`theta Ke`) | `log(0.16)` (`0.16 1/h`; SE 0.01, RSE 7.62%) | Table 2, row `theta Ke`, p. 1510 |
-| `e_wt_vc` (`dVdWeight`) | `0.55` (SE 0.13, RSE 23.08%) | Table 2, row `dVdWeight`, p. 1510; Results text, p. 1510 |
+| `cov_wt_vc` (`dVdWeight`) | `0.55` (SE 0.13, RSE 23.08%) | Table 2, row `dVdWeight`, p. 1510; Results text, p. 1510 |
 | `ref_wt` (mean weight) | `22.95 kg` | Abstract, p. 1508; Table 1, p. 1510; Results, Equation (4) |
 | `etalka`, `etalkel`, `etalvc` | `fixed(0)` (variances not reported) | Equation (2) and Figure 1 show random effects, but Table 2 prints fixed-effect RSE% only; omega^2 values are not published |
 | `propSd` | `fixed(0)` (magnitude not reported) | Equation (3) specifies multiplicative error, but sigma is not published in Table 2 or the text |

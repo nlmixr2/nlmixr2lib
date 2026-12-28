@@ -48,7 +48,7 @@ Almquist_2026_anifrolumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (IFNGS-high)",
-      notes = "1 = IFNGS-high at baseline (reference; factor on CL = 1); 0 = IFNGS-low (CL multiplied by e_ifngslow_cl = 0.781). Data S1 $PK 'CLIFNFACTOR = THETA(10)**(1-IFNHIGH) ; IFNHIGH is 1 for \"high\" and 0 for \"low\"'. Only 5 TULIP-LN patients were IFNGS-low (Results, PK results).",
+      notes = "1 = IFNGS-high at baseline (reference; factor on CL = 1); 0 = IFNGS-low (CL multiplied by cov_ifngslow_cl = 0.781). Data S1 $PK 'CLIFNFACTOR = THETA(10)**(1-IFNHIGH) ; IFNHIGH is 1 for \"high\" and 0 for \"low\"'. Only 5 TULIP-LN patients were IFNGS-low (Results, PK results).",
       source_name = "IFNHIGH"
     )
   )
@@ -92,10 +92,10 @@ Almquist_2026_anifrolumab <- function() {
     kint <- fixed(77.4); label("Internalisation rate constant of the drug-receptor complex, also the receptor turnover rate (1/day)") # Table 1 KINT = 77.4 (fixed); Data S1 THETA(7) = 77.4 FIX, 'KINT = KR'
 
     # Covariate effects
-    e_ifngslow_cl <- 0.781244; label("Multiplicative factor on CL for IFNGS-low patients (unitless)") # Table 1 CLIFNLOW = 0.781; Data S1 THETA(10) = 0.781244
-    e_wt_cl <- 0.408395; label("Power exponent of (WT/63.1) on CL (unitless)") # Table 1 CLWT = 0.408; Data S1 THETA(11) = 0.408395
-    e_wt_vc <- 0.584791; label("Power exponent of (WT/63.1) on Vc (unitless)") # Table 1 VWT = 0.585; Data S1 THETA(13) = 0.584791
-    e_upcr_cl <- 0.209832; label("Relative change in linear CL per mg/mg of modelled UPCR24 above 2.528505 mg/mg (1/(mg/mg))") # Table 1 CLUPCR = 0.210; Data S1 THETA(12) = 0.209832
+    cov_ifngslow_cl <- 0.781244; label("Multiplicative factor on CL for IFNGS-low patients (unitless)") # Table 1 CLIFNLOW = 0.781; Data S1 THETA(10) = 0.781244
+    cov_wt_cl <- 0.408395; label("Power exponent of (WT/63.1) on CL (unitless)") # Table 1 CLWT = 0.408; Data S1 THETA(11) = 0.408395
+    cov_wt_vc <- 0.584791; label("Power exponent of (WT/63.1) on Vc (unitless)") # Table 1 VWT = 0.585; Data S1 THETA(13) = 0.584791
+    cov_upcr_cl <- 0.209832; label("Relative change in linear CL per mg/mg of modelled UPCR24 above 2.528505 mg/mg (1/(mg/mg))") # Table 1 CLUPCR = 0.210; Data S1 THETA(12) = 0.209832
 
     # UPCR24 sub-model (Equations 4-5)
     lrbase_upcr <- log(2.38133); label("Baseline UPCR24, Ub (mg/mg)") # Table 1 Ub = 2.38 mg/mg; Data S1 THETA(14) = 2.38133
@@ -108,8 +108,8 @@ Almquist_2026_anifrolumab <- function() {
     # Estimated after the PK-UPCR fit; Data S1 lists only initial values for
     # THETA(20-22), so the final estimates come from Table 1.
     lhaz_base <- log(0.253); label("Constant base hazard of dropout, beta0 (1/year)") # Table 1 beta0 = 0.253 1/year
-    e_cc_haz <- -4.94; label("Log-hazard coefficient per uM of anifrolumab serum concentration, betaPK (1/uM)") # Table 1 betaPK = -4.94 1/uM
-    e_upcr_haz <- 0.304; label("Log-hazard coefficient per mg/mg of modelled UPCR24, betaUPCR (1/(mg/mg))") # Table 1 betaUPCR = 0.304
+    cov_cc_haz <- -4.94; label("Log-hazard coefficient per uM of anifrolumab serum concentration, betaPK (1/uM)") # Table 1 betaPK = -4.94 1/uM
+    cov_upcr_haz <- 0.304; label("Log-hazard coefficient per mg/mg of modelled UPCR24, betaUPCR (1/(mg/mg))") # Table 1 betaUPCR = 0.304
 
     # IIV. Table 1 reports CV% = 100*sqrt(omega^2) for every row.
     etalcl ~ 0.0548076 # Table 1 IIV CL 23.4% CV; Data S1 $OMEGA 1 = 0.0548076
@@ -131,8 +131,8 @@ Almquist_2026_anifrolumab <- function() {
     mwdrug <- 0.148
 
     # Linear CL without the UPCR24 term (Equation 1; Data S1 CLCONST)
-    cl_const <- exp(lcl + etalcl) * e_ifngslow_cl^(1 - BGENE21_HIGH) * (WT / 63.1)^e_wt_cl
-    vc <- exp(lvc) * (WT / 63.1)^e_wt_vc
+    cl_const <- exp(lcl + etalcl) * cov_ifngslow_cl^(1 - BGENE21_HIGH) * (WT / 63.1)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 63.1)^cov_wt_vc
     q <- exp(lq)
     vp <- exp(lvp)
     kss <- exp(lkss)
@@ -155,7 +155,7 @@ Almquist_2026_anifrolumab <- function() {
     upcr_pos <- max(upcr, 0)
 
     # Equation 3 / Data S1: CL changes with the modelled UPCR24
-    cl <- cl_const * (1 + (upcr_pos - 2.528505) * e_upcr_cl)
+    cl <- cl_const * (1 + (upcr_pos - 2.528505) * cov_upcr_cl)
 
     # QSS-TMDD (Data S1 $DES DADT(2)-DADT(4)), written in mass for the drug
     qss_denom <- 1 + rtot_nM * kss / (kss + cfree_nM)^2
@@ -172,7 +172,7 @@ Almquist_2026_anifrolumab <- function() {
 
     # Equation 6: dropout hazard (1/day); survival = probability of not having
     # discontinued the investigational product.
-    hazard <- haz_base * exp(e_upcr_haz * upcr_pos + e_cc_haz * cfree_nM / 1000)
+    hazard <- haz_base * exp(cov_upcr_haz * upcr_pos + cov_cc_haz * cfree_nM / 1000)
     d/dt(cumhaz) <- hazard
     cumhaz(0) <- 0
     surv <- exp(-cumhaz)

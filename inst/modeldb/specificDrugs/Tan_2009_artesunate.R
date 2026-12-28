@@ -45,8 +45,8 @@ Tan_2009_artesunate <- function() {
       notes = paste(
         "Linear-deviation effect on DHA apparent clearance, centred on the",
         "reference weight 61.5 kg (the combined-cohort median; Tan 2009",
-        "Results p.7 / Table 1): cl_dihydroart_typ = exp(lcl_dihydroart) + e_wt_cl_dihydroart *",
-        "(WT - 61.5), with e_wt_cl_dihydroart = 1.9 L/h per kg (Table 2).",
+        "Results p.7 / Table 1): cl_dihydroart_typ = exp(lcl_dihydroart) + cov_wt_cl_dihydroart *",
+        "(WT - 61.5), with cov_wt_cl_dihydroart = 1.9 L/h per kg (Table 2).",
         "Time-fixed at baseline in the source analysis."
       ),
       source_name = "WT"
@@ -61,8 +61,8 @@ Tan_2009_artesunate <- function() {
         "high-caloric test meal (food-effect study fed arm), 0 = fasted",
         "at dosing (the reference, used in the single-dose, drug-interaction,",
         "multiple-dose, and food-effect fasted arms). Multiplicative effect",
-        "on the AS absorption rate Ka: ka_typ = exp(lka) * (1 + e_fed_ka *",
-        "FED), with e_fed_ka = -0.84 (Tan 2009 Table 2; the high-fat meal",
+        "on the AS absorption rate Ka: ka_typ = exp(lka) * (1 + cov_fed_ka *",
+        "FED), with cov_fed_ka = -0.84 (Tan 2009 Table 2; the high-fat meal",
         "reduces Ka by 84%, lengthening the absorption half-life from",
         "10.8 min to 67.5 min, per Discussion p.10). Per-record dose-state",
         "indicator: a multi-period subject can carry FED = 0 in one period",
@@ -129,10 +129,10 @@ Tan_2009_artesunate <- function() {
     #   FOOD = 0 for fasted. The high-fat / high-caloric meal reduces Ka
     #   by 84% (Discussion p.10).
     # Encoded as a multiplicative deviation centred on FED = 0:
-    #   ka_typ = exp(lka) * (1 + e_fed_ka * FED)
+    #   ka_typ = exp(lka) * (1 + cov_fed_ka * FED)
     # At FED = 1, multiplier = 1 - 0.84 = 0.16 (a 6.25-fold longer
     # absorption half-life, 10.8 min -> 67.5 min).
-    e_fed_ka <- -0.84
+    cov_fed_ka <- -0.84
     label("Effect of fed state on AS Ka; 0.84 = 84% reduction (unitless)")  # Tan 2009 Table 2: theta_FOOD-Ka = -0.84 (%RSE 2.32); Results p.7
     #
     # Body weight effect on DHA apparent clearance. Paper text:
@@ -140,10 +140,10 @@ Tan_2009_artesunate <- function() {
     # i.e. an absolute (linear) shift in L/h per kg of body weight
     # deviation from the 61.5 kg reference, not a power or multiplicative
     # effect. Encoded as:
-    #   cl_dihydroart_typ = exp(lcl_dihydroart) + e_wt_cl_dihydroart * (WT - 61.5)
-    # so e_wt_cl_dihydroart carries units of L/h per kg (= 1.9). For a 70 kg
+    #   cl_dihydroart_typ = exp(lcl_dihydroart) + cov_wt_cl_dihydroart * (WT - 61.5)
+    # so cov_wt_cl_dihydroart carries units of L/h per kg (= 1.9). For a 70 kg
     # subject, cl_dihydroart_typ = 93.7 + 1.9 * 8.5 = 109.9 L/h.
-    e_wt_cl_dihydroart <- 1.9
+    cov_wt_cl_dihydroart <- 1.9
     label("Linear effect of WT on DHA CL/F; L/h per kg above 61.5 kg reference (L/h/kg)")  # Tan 2009 Table 2: theta_WT-CLM/F = 1.90 (%RSE 16.3); Results p.7
 
     # Inter-individual variability (Tan 2009 Table 2 "Estimate" column).
@@ -197,10 +197,10 @@ Tan_2009_artesunate <- function() {
     # AS Ka is multiplicatively reduced by 84% under a high-fat meal;
     # DHA CL/F is additively shifted by 1.9 L/h per kg of WT deviation
     # from the 61.5 kg reference.
-    ka     <- exp(lka + etalka) * (1 + e_fed_ka * FED)
+    ka     <- exp(lka + etalka) * (1 + cov_fed_ka * FED)
     cl     <- exp(lcl     + etalcl)
     vc     <- exp(lvc     + etalvc)
-    cl_dihydroart <- (exp(lcl_dihydroart) + e_wt_cl_dihydroart * (WT - 61.5)) * exp(etalcl_dihydroart)
+    cl_dihydroart <- (exp(lcl_dihydroart) + cov_wt_cl_dihydroart * (WT - 61.5)) * exp(etalcl_dihydroart)
     vc_dihydroart <- exp(lvc_dihydroart + etalvc_dihydroart)
     q_dihydroart  <- exp(lq_dihydroart)
     vp_dihydroart <- exp(lvp_dihydroart)

@@ -42,17 +42,17 @@ Every structural parameter, variance component, and ODE is traced to Table 2 (Fi
 |---|---|---|
 | `lka` | `log(24)` (1/h) | Table 2 Step 3 (`Ka = 24.0`); `FinalModel.mod` `THETA(25) = 24` |
 | `lmtt` | `log(0.868)` (h, at 5 mg) | Table 2 Step 3 (`MTT = 0.868`); `FinalModel.mod` `THETA(26) = 0.868` |
-| `e_dose_mtt` | `0.179` (unitless) | Table 2 Step 3 (`Power Dose-MTT = 0.179`); `FinalModel.mod` `THETA(36)` |
+| `cov_dose_mtt` | `0.179` (unitless) | Table 2 Step 3 (`Power Dose-MTT = 0.179`); `FinalModel.mod` `THETA(36)` |
 | `lntr` | `log(2.12)` (unitless) | Table 2 Step 3 (`Ntr = 2.12`); `FinalModel.mod` `THETA(34) = 2.12` |
 | `logitfdepot` | `qlogis(0.344)` (`F = 0.344`) | Table 2 Step 3 (`F = 0.344`); `FinalModel.mod` `THETA(27)`, logit-normal IIV |
 | `lcl` | `log(106)` (L/h at 70 kg) | Table 2 Step 3 (`CL = 106`); `FinalModel.mod` `THETA(28) = 106` |
 | `lvc` | `log(2.15)` (L at 70 kg) | Table 2 Step 3 (`VC = 2.15`); `FinalModel.mod` `THETA(29) = 2.15` |
 | `lq` | `log(89.9)` (L/h at 70 kg) | Table 2 Step 3 (`Q = 89.9`); `FinalModel.mod` `THETA(30) = 89.9` |
 | `lvp` | `log(61.7)` (L at 70 kg) | Table 2 Step 3 (`Vp = 61.7`); `FinalModel.mod` `THETA(31) = 61.7` |
-| `e_wt_cl_q`, `e_wt_vc_vp` | `fixed(0.75)`, `fixed(1)` | Table 2 footnote; `FinalModel.mod` `$PK` |
+| `cov_wt_cl_q`, `cov_wt_vc_vp` | `fixed(0.75)`, `fixed(1)` | Table 2 footnote; `FinalModel.mod` `$PK` |
 | `lkcbg`, `nsalb`, `lbs_cbg` | `fixed(log(9.71))`, `fixed(4.15)`, `fixed(log(1))` | Table 2 Step 3 (`Kd = 9.71*`, `NS = 4.15*`); `FinalModel.mod` `THETA(32, 33, 13)` |
 | `lrbase_cortisol` | `fixed(log(15.7))` (nmol) | `FinalModel.mod` `THETA(35) = 15.7 FIX` (`A_0(3) = IBASE`) |
-| `lsa1`, `e_wt_sa1` | `log(1300)` (pmol/(L*h)), `6.53` | Table 2 Step 3 (`SA1 = 1300`, `Power BW-SA1 = 6.53`); `FinalModel.mod` `THETA(1, 37)` |
+| `lsa1`, `cov_wt_sa1` | `log(1300)` (pmol/(L*h)), `6.53` | Table 2 Step 3 (`SA1 = 1300`, `Power BW-SA1 = 6.53`); `FinalModel.mod` `THETA(1, 37)` |
 | `lsw1`, `pt1` | `log(0.606)` (h), `6.3` (06:18) | Table 2 Step 3 (`SW1 = 0.606`, `Pt1 = 06:18`); `FinalModel.mod` `THETA(2, 3)` |
 | `lsa2`, `lsw2`, `pt2` | `log(50)`, `log(2.33)` (h), `11.8` (11:48) | Table 2 Step 3 (`SA2 = 50.0`, `SW2 = 2.33`, `Pt2 = 11:48`); `FinalModel.mod` `THETA(4, 20, 5)` |
 | `n_surge` | `fixed(4)` (unitless) | Eq. 1 and Table 2 Step 3 (`n = 4*`); `FinalModel.mod` `$DES` |

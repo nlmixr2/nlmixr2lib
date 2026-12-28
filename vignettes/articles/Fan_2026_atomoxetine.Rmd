@@ -82,10 +82,10 @@ str(uis$I$population)
 | `lka` | `fixed(log(1))` | same | same | same | Section 2.5; Table 2 'Ka 1 (FIX)' |
 | `lcl` (L/h) | `log(14.1)` | `log(17.1)` | `log(15.6)` | `log(17.1)` | Table 2 TVCL; Equations 1, 3, 5, 7 |
 | `lvc` (L) | `log(69.4)` | `log(67.6)` | `log(67.8)` | `log(67.6)` | Table 2 TVV; Equations 2, 4, 6, 8 |
-| `e_wt_cl`, `e_wt_vc` | `fixed(0.75)`, `fixed(1)` | same | same | same | Equations 1-8; Section 2.6 'Model B'; Supplementary Equations S9-S10 |
-| `e_cyp2d6_star10_hom_cl` | - | -0.645 | - | - | Table 2 theta rs1065852 TT; Equation 3 footnote; Table S2 |
-| `e_cyp2d6_cl` | - | - | 0.584 | - | Table 2 theta AS; Equation 5 `(AS/1.25)^0.584` |
-| `e_cyp2d6_im_cl` | - | - | - | -0.645 | Equation 7 footnote (theta CYP2D6 = -0.645 for IM); Table 2 Model II/IV |
+| `cov_wt_cl`, `cov_wt_vc` | `fixed(0.75)`, `fixed(1)` | same | same | same | Equations 1-8; Section 2.6 'Model B'; Supplementary Equations S9-S10 |
+| `cov_cyp2d6_star10_hom_cl` | - | -0.645 | - | - | Table 2 theta rs1065852 TT; Equation 3 footnote; Table S2 |
+| `cov_cyp2d6_cl` | - | - | 0.584 | - | Table 2 theta AS; Equation 5 `(AS/1.25)^0.584` |
+| `cov_cyp2d6_im_cl` | - | - | - | -0.645 | Equation 7 footnote (theta CYP2D6 = -0.645 for IM); Table 2 Model II/IV |
 | `etalcl` (omega^2) | 0.436^2 | 0.156 | 0.410^2 | 0.156 | Table 2 IIV CL %CV; Table S2 omega^2 |
 | `etalvc` (omega^2) | 0.599^2 | 0.329 | 0.557^2 | 0.329 | Table 2 IIV V %CV; Table S2 omega^2 |
 | `propSd` | 0.268 | 0.267 | 0.267 | 0.267 | Table 2 proportional RV %CV; Table S2 sigma^2 0.0712 |
@@ -303,9 +303,9 @@ draw_pta <- function(ui, cl_mult, wt_lo, wt_hi, n = 20000, resid = TRUE) {
   om <- ui$omega
   wt <- stats::runif(n, wt_lo, wt_hi)
   cl <- exp(th[["lcl"]] + stats::rnorm(n, 0, sqrt(om["etalcl", "etalcl"]))) *
-    (wt / 30.7)^th[["e_wt_cl"]] * cl_mult
+    (wt / 30.7)^th[["cov_wt_cl"]] * cl_mult
   v <- exp(th[["lvc"]] + stats::rnorm(n, 0, sqrt(om["etalvc", "etalvc"]))) *
-    (wt / 30.7)^th[["e_wt_vc"]]
+    (wt / 30.7)^th[["cov_wt_vc"]]
   eps <- stats::rnorm(n, 0, th[["propSd"]]) * resid
   base <- css_oral(wt, cl, v, exp(th[["lka"]]), 2, tau) * (1 + eps)
   vapply(doses, function(d) 100 * mean(base * d >= 268), numeric(1))
@@ -315,8 +315,8 @@ cl_mult <- function(m, subgroup) {
   switch(subgroup,
     "Weight-based" = 1,
     "CC+CT" = 1,
-    "TT" = exp(th[["e_cyp2d6_star10_hom_cl"]]),
-    (as.numeric(sub("AS = ", "", subgroup)) / 1.25)^th[["e_cyp2d6_cl"]]
+    "TT" = exp(th[["cov_cyp2d6_star10_hom_cl"]]),
+    (as.numeric(sub("AS = ", "", subgroup)) / 1.25)^th[["cov_cyp2d6_cl"]]
   )
 }
 set.seed(268)

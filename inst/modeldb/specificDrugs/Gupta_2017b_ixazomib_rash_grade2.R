@@ -70,12 +70,12 @@ Gupta_2017b_ixazomib_rash_grade2 <- function() {
   )
 
   ini({
-    # Gupta 2017 Figure 4h: logit(p) = logit_ref + e_auc_logit * AUC_IXAZ_EVT.
+    # Gupta 2017 Figure 4h: logit(p) = logit_ref + cov_auc_logit * AUC_IXAZ_EVT.
     # The intercept is read off the fitted (black) curve of the panel with
     # the slope held at the value below; the vignette checks it against
     # the observed event total and the per-quartile counts.
     logit_ref <- -4.965; label("Logit of the probability of grade >= 2 rash at zero ixazomib exposure (unitless)") # figure-derived: Figure 4h fitted curve with the slope fixed; observed 49/347; quartiles 2/87, 9/87, 5/87, 33/86
-    e_auc_logit <- log(2.014) / 35; label("Log-odds of grade >= 2 rash per 1 ng*h/mL/day increase in AUC_IXAZ_EVT (unitless)") # Gupta 2017 Results, Exposure-Safety Analysis: OR 1.020 (95 percent CI 1.014-1.026) per 1 ng*h/mL/day (p = < 0.0001); slope = log(2.014) / 35 from the printed OR 2.014 per 35 ng*h/mL/day increase, the more precise of the two
+    cov_auc_logit <- log(2.014) / 35; label("Log-odds of grade >= 2 rash per 1 ng*h/mL/day increase in AUC_IXAZ_EVT (unitless)") # Gupta 2017 Results, Exposure-Safety Analysis: OR 1.020 (95 percent CI 1.014-1.026) per 1 ng*h/mL/day (p = < 0.0001); slope = log(2.014) / 35 from the printed OR 2.014 per 35 ng*h/mL/day increase, the more precise of the two
 
     # The source is a binomial logistic regression (Bernoulli likelihood, no
     # random effects). This residual exists only so rxode2 has an error
@@ -86,7 +86,7 @@ Gupta_2017b_ixazomib_rash_grade2 <- function() {
   model({
     # Exposure enters linearly and uncentred, so logit_ref is the logit at
     # zero exposure, an extrapolation below the observed range.
-    logit_rash_grade2 <- logit_ref + e_auc_logit * AUC_IXAZ_EVT
+    logit_rash_grade2 <- logit_ref + cov_auc_logit * AUC_IXAZ_EVT
 
     prob_rash_grade2 <- expit(logit_rash_grade2)
 

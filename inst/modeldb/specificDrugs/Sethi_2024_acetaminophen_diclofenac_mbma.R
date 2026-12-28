@@ -23,7 +23,7 @@ Sethi_2024_acetaminophen_diclofenac_mbma <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (arm did not receive acetaminophen)",
-      notes = "MBMA study-arm-level treatment indicator, a family-conforming member of the bare-INN MBMA arm-indicator family established by NAPROXEN (Boucher_2018_naproxen_mbma) and TRAMADOL / TAPENTADOL (Mercier_2014_tramadol_tapentadol_mbma). Enters the drug-effect term as e_acetaminophen_e0 * ACETAMINOPHEN. NOT dose-dependent: Sethi 2024 could not identify an acetaminophen dose-response from five trials, so arms at 1000, 1200, 1500, 2000 and 2400 mg all receive the identical effect. Note in particular that Beck 2000 contributed both a 1200 mg and a 2400 mg acetaminophen arm and the model predicts the same opioid PCA use for both. Set to 1 on the combination arms as well as the acetaminophen-monotherapy arms.",
+      notes = "MBMA study-arm-level treatment indicator, a family-conforming member of the bare-INN MBMA arm-indicator family established by NAPROXEN (Boucher_2018_naproxen_mbma) and TRAMADOL / TAPENTADOL (Mercier_2014_tramadol_tapentadol_mbma). Enters the drug-effect term as cov_acetaminophen_e0 * ACETAMINOPHEN. NOT dose-dependent: Sethi 2024 could not identify an acetaminophen dose-response from five trials, so arms at 1000, 1200, 1500, 2000 and 2400 mg all receive the identical effect. Note in particular that Beck 2000 contributed both a 1200 mg and a 2400 mg acetaminophen arm and the model predicts the same opioid PCA use for both. Set to 1 on the combination arms as well as the acetaminophen-monotherapy arms.",
       source_name = "ace (Sethi 2024 Table 1 Treatments column; e.ace in Table 3)"
     ),
     DICLOFENAC = list(
@@ -31,7 +31,7 @@ Sethi_2024_acetaminophen_diclofenac_mbma <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (arm did not receive diclofenac)",
-      notes = "MBMA study-arm-level treatment indicator; sibling of ACETAMINOPHEN and a family-conforming member of the bare-INN MBMA arm-indicator family (NAPROXEN / TRAMADOL / TAPENTADOL). Enters the drug-effect term as e_diclofenac_e0 * DICLOFENAC. SYSTEMIC route only: every diclofenac arm in the five fitted trials used oral, rectal or intravenous diclofenac at 75-100 mg (Sethi 2024 Table 1 ROA column), and Supplementary Table S5 labels the rows 'Systemic diclofenac'. The paper's title refers to TOPICAL diclofenac because the Discussion extrapolates the systemic-diclofenac result to a topical osteoarthritis setting on mechanistic grounds; that extrapolation is not part of the fitted model. NOT dose-dependent (75 mg and 100 mg arms receive the identical effect). Set to 1 on the combination arms as well as the diclofenac-monotherapy arms.",
+      notes = "MBMA study-arm-level treatment indicator; sibling of ACETAMINOPHEN and a family-conforming member of the bare-INN MBMA arm-indicator family (NAPROXEN / TRAMADOL / TAPENTADOL). Enters the drug-effect term as cov_diclofenac_e0 * DICLOFENAC. SYSTEMIC route only: every diclofenac arm in the five fitted trials used oral, rectal or intravenous diclofenac at 75-100 mg (Sethi 2024 Table 1 ROA column), and Supplementary Table S5 labels the rows 'Systemic diclofenac'. The paper's title refers to TOPICAL diclofenac because the Discussion extrapolates the systemic-diclofenac result to a topical osteoarthritis setting on mechanistic grounds; that extrapolation is not part of the fitted model. NOT dose-dependent (75 mg and 100 mg arms receive the identical effect). Set to 1 on the combination arms as well as the diclofenac-monotherapy arms.",
       source_name = "dic (Sethi 2024 Table 1 Treatments column; e.dic in Table 3)"
     )
   )
@@ -64,11 +64,11 @@ Sethi_2024_acetaminophen_diclofenac_mbma <- function() {
     e0 <- fixed(64.7)
     label("Typical placebo response: arm-mean cumulative opioid PCA consumption in the absence of acetaminophen or diclofenac. Not estimated -- the paper modelled the trial-specific placebo response eo_i,ose with an unstructured (non-parametric) per-trial model and does not report the individual per-trial estimates. 64.7 mg is the single typical placebo response the paper itself assumed for the Fig 2 / Table S5 simulations, and it reproduces the Table S5 percent-difference column to two decimal places (see the vignette source-trace table) (mg)")  # Sethi 2024 Fig 2 caption: "assuming a typical placebo response (64.7 mg)"
 
-    e_acetaminophen_e0 <- -18.93
-    label("Additive acetaminophen effect on arm-mean opioid PCA consumption; Negative = opioid sparing. Applied as e_acetaminophen_e0 * ACETAMINOPHEN; dose-independent (see covariateData). Estimated, RSE 29 percent; Table 3 asymptotic 95 percent CI -31.4 to -6.43 mg, Table S5 resampling 95 percent CI -29.47 to -8.33 mg (mg)")  # Sethi 2024 Table 3 e.ace = -18.9; Supplementary Table S5 prints the same quantity to one more significant figure as -18.93 and that higher-precision value is used here
+    cov_acetaminophen_e0 <- -18.93
+    label("Additive acetaminophen effect on arm-mean opioid PCA consumption; Negative = opioid sparing. Applied as cov_acetaminophen_e0 * ACETAMINOPHEN; dose-independent (see covariateData). Estimated, RSE 29 percent; Table 3 asymptotic 95 percent CI -31.4 to -6.43 mg, Table S5 resampling 95 percent CI -29.47 to -8.33 mg (mg)")  # Sethi 2024 Table 3 e.ace = -18.9; Supplementary Table S5 prints the same quantity to one more significant figure as -18.93 and that higher-precision value is used here
 
-    e_diclofenac_e0 <- -28.41
-    label("Additive systemic-diclofenac effect on arm-mean opioid PCA consumption; Negative = opioid sparing. Applied as e_diclofenac_e0 * DICLOFENAC; dose-independent (see covariateData). Estimated, RSE 19 percent; Table 3 asymptotic 95 percent CI -40.7 to -16.2 mg, Table S5 resampling 95 percent CI -39.15 to -17.68 mg (mg)")  # Sethi 2024 Table 3 e.dic = -28.4; Supplementary Table S5 prints the same quantity to one more significant figure as -28.41 and that higher-precision value is used here
+    cov_diclofenac_e0 <- -28.41
+    label("Additive systemic-diclofenac effect on arm-mean opioid PCA consumption; Negative = opioid sparing. Applied as cov_diclofenac_e0 * DICLOFENAC; dose-independent (see covariateData). Estimated, RSE 19 percent; Table 3 asymptotic 95 percent CI -40.7 to -16.2 mg, Table S5 resampling 95 percent CI -39.15 to -17.68 mg (mg)")  # Sethi 2024 Table 3 e.dic = -28.4; Supplementary Table S5 prints the same quantity to one more significant figure as -28.41 and that higher-precision value is used here
 
     gamma_ad <- 0.025
     label("Acetaminophen x diclofenac interaction coefficient in Eq 2. POSITIVE means the combination is sub-additive: the combined effect is smaller in magnitude than the sum of the two monotherapy effects. A value of 0 would mean exact additivity and a negative value a synergistic (more-than-additive) combination. Estimated, RSE 18 percent, 95 percent CI 0.0148 to 0.0353 /mg; adding this term to the additive model improved the fit with p = 0.028 (Supplementary Table S4: AIC 115 -> 113) (1/mg)")  # Sethi 2024 Table 3 c = 0.025 [0.0148 to 0.0353]
@@ -98,8 +98,8 @@ Sethi_2024_acetaminophen_diclofenac_mbma <- function() {
 
     # 1. Monotherapy drug effects, gated by the arm indicators (Eq 2
     #    f(acet) and f(diclof)). Each is dose-independent.
-    f_acetaminophen <- e_acetaminophen_e0 * ACETAMINOPHEN
-    f_diclofenac    <- e_diclofenac_e0 * DICLOFENAC
+    f_acetaminophen <- cov_acetaminophen_e0 * ACETAMINOPHEN
+    f_diclofenac    <- cov_diclofenac_e0 * DICLOFENAC
 
     # 2. Combination drug effect (Eq 2). The interaction product is
     #    non-zero only when BOTH indicators are 1, so this single

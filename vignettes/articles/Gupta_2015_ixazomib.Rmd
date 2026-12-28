@@ -101,7 +101,7 @@ column of Gupta 2015 Table 3.
 | `lq2`     (log Q4)           | log(22.3)  | Gupta 2015 Table 3: Q4 = 22.3 L/h (RSE 5.7%)                            |
 | `lvp2`    (log V4 periph2)   | log(83.4)  | Gupta 2015 Table 3: V4 = 83.4 L (RSE 17.7%); reference at BSA = 1.90 m^2 |
 | `lfdepot` (log F)            | log(0.6)   | Gupta 2015 Table 3: F = 0.6 (RSE 6.0%)                                  |
-| `e_bsa_vp2` (BSA-on-V4 exp.) | 2.3        | Gupta 2015 Table 3 BSA-on-V4 row: 2.3 (RSE 18.9%); Appendix 1 THETA(9)  |
+| `cov_bsa_vp2` (BSA-on-V4 exp.) | 2.3        | Gupta 2015 Table 3 BSA-on-V4 row: 2.3 (RSE 18.9%); Appendix 1 THETA(9)  |
 | `etalcl`  (IIV log CL)       | 0.1646     | Table 3 %BSV CL 42.3% -> omega^2 = log(1 + 0.423^2) = 0.1646            |
 | `etalvc`  (IIV log V2)       | 0.6981     | Table 3 %BSV V2 100.5% -> omega^2 = log(1 + 1.005^2) = 0.6981           |
 | `etalvp2` (IIV log V4)       | 0.1859     | Table 3 %BSV V4 45.2% -> omega^2 = log(1 + 0.452^2) = 0.1859            |
@@ -110,7 +110,7 @@ column of Gupta 2015 Table 3.
 | `propSd` (residual SD)       | sqrt(0.3)  | Table 3 Additive variance = 0.3 (RSE 6.1%) -> SD = sqrt(0.3) ~ 0.5477   |
 | `d/dt(depot, central, peripheral1, peripheral2)` | n/a | Gupta 2015 Appendix 1 NONMEM ADVAN12;TRANS4 (3-compartment + first-order absorption) |
 | `f(depot) <- fdepot`         | n/a        | Gupta 2015 Appendix 1: F1 = THETA(8) * EXP(ETA(8)) bioavailability on the depot |
-| `vp2 <- exp(lvp2 + etalvp2) * (BSA / 1.90)^e_bsa_vp2` | n/a | Gupta 2015 Appendix 1: V0 = (BSAC/1.90)**THETA(9); V4 = (THETA(6)*V0)*EXP(ETA(6)) |
+| `vp2 <- exp(lvp2 + etalvp2) * (BSA / 1.90)^cov_bsa_vp2` | n/a | Gupta 2015 Appendix 1: V0 = (BSAC/1.90)**THETA(9); V4 = (THETA(6)*V0)*EXP(ETA(6)) |
 | `Cc = (central / vc) * 1000` | n/a        | Dose units mg, V in L gives mg/L; multiply by 1000 to express in ng/mL matching the LC-MS/MS assay output (Gupta 2015 Methods; LLOQ 0.5 ng/mL) |
 | `Cc ~ prop(propSd)`          | n/a        | Gupta 2015 Methods + Appendix 1: $ERROR Y = LOG(F) + ERR(1) (additive on log scale) -> nlmixr2 proportional in linear space |
 

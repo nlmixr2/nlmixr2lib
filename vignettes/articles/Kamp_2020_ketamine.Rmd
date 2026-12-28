@@ -93,13 +93,13 @@ Table 1 unless stated otherwise.
 | `lmtt_sdhnk` (DHNK MTT) | 36.9 min | Table 1 |
 | `lcl_shnk`, `lq_shnk`, `lvp_shnk` (HNK CL, Q, V2) | 76.2, 218.4 L/h, 216 L | Table 1 |
 | `fm_dhnk`, `fm_hnk` | 0.30, 0.70 (fixed) | Results p. 753 (30%:70% DHNK:HNK) |
-| `e_r_cl` (ketamine CL, R) | -11.5% | Table 1 |
-| `e_r_cl_snk`, `e_r_q_snk` (NK CL, Q, R) | -26.9%, -22.1% | Table 1 |
-| `e_r_cl_sdhnk`, `e_r_mtt_sdhnk` (DHNK CL, MTT, R) | -49.3%, -16.1% | Table 1 |
-| `e_snp_cl`, `e_snp_q` (ketamine CL, Q, SNP) | +9.2%, +21.6% | Table 1 |
-| `e_racemic_mtt_sdhnk` (DHNK MTT, racemic) | +20% | Table 1 |
-| `e_racemic_q_hnk` (HNK Q, racemic) | +114% | Table 1 |
-| `e_wt_cl_q`, `e_wt_vc_vp` | 0.75, 1 (fixed) | Methods "Model development" |
+| `cov_r_cl` (ketamine CL, R) | -11.5% | Table 1 |
+| `cov_r_cl_snk`, `cov_r_q_snk` (NK CL, Q, R) | -26.9%, -22.1% | Table 1 |
+| `cov_r_cl_sdhnk`, `cov_r_mtt_sdhnk` (DHNK CL, MTT, R) | -49.3%, -16.1% | Table 1 |
+| `cov_snp_cl`, `cov_snp_q` (ketamine CL, Q, SNP) | +9.2%, +21.6% | Table 1 |
+| `cov_racemic_mtt_sdhnk` (DHNK MTT, racemic) | +20% | Table 1 |
+| `cov_racemic_q_hnk` (HNK Q, racemic) | +114% | Table 1 |
+| `cov_wt_cl_q`, `cov_wt_vc_vp` | 0.75, 1 (fixed) | Methods "Model development" |
 | IIV (CV%) ketamine V1/V2/CL/Q | 20.2/17.6/10.7/20.5% | Table 1 |
 | IIV (CV%) NK V2/Q, DHNK CL/MTT, HNK CL/Q | 25.2/19.7, 44.1/36.9, 86/64.4% | Table 1 |
 | IOV (CV%) ketamine V1/CL, NK V2/Q, DHNK CL, HNK CL/Q | 20/10.3, 36/24.2, 21.2, 62.4/34.6% | Table 1 |

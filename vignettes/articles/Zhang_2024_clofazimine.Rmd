@@ -70,8 +70,8 @@ collects them.
 | `lvc` (V/F) | log(473 L) | Table 3, final model |
 | `lq` (Q/F) | log(18.2 L/h) | Table 3, final model |
 | `lvp` (V2/F) | log(3434 L) | Table 3, final model |
-| `e_diarrhea_max_grade_1_fdepot` | -1.80 | Table 3 'Overall max diarrhea grade = 1'; Results (Frel 0.165) |
-| `e_diarrhea_max_grade_2_fdepot` | -3.08 | Table 3 'Overall max diarrhea grade = 2'; Results (Frel 0.0460) |
+| `cov_diarrhea_max_grade_1_fdepot` | -1.80 | Table 3 'Overall max diarrhea grade = 1'; Results (Frel 0.165) |
+| `cov_diarrhea_max_grade_2_fdepot` | -3.08 | Table 3 'Overall max diarrhea grade = 2'; Results (Frel 0.0460) |
 | `etalka` | 149% CV -> 1.169 | Table 3 'IIV on ka' |
 | `etalvc` | 3.46% CV -> 0.00120 | Table 3 'IIV on V/F' |
 | `etalq` | 45.0% CV -> 0.184 | Table 3 'IIV on Q/F' |

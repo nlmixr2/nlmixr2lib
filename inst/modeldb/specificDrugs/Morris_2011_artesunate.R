@@ -44,7 +44,7 @@ Morris_2011_artesunate <- function() {
         "1 = pregnant (second trimester 22-26 weeks gestation or third trimester",
         "32-36 weeks); 0 = non-pregnant control. Time-fixed per subject. Acts as",
         "a proportional effect on DHA apparent clearance via cl_dihydroart = cl_dihydroart_typ",
-        "* (1 + e_preg_cl_dihydroart * PREG); the structural CLM/F = 64.0 L/h is the",
+        "* (1 + cov_preg_cl_dihydroart * PREG); the structural CLM/F = 64.0 L/h is the",
         "non-pregnant reference and pregnant women have approximately 42.3%",
         "higher CLM (Morris 2011 Table 2). Postpartum data could not be",
         "characterised by any tested structural model (Results, p.123 of the",
@@ -107,7 +107,7 @@ Morris_2011_artesunate <- function() {
     label("Apparent AS central volume of distribution V2/F (L)")  # Morris 2011 Table 2: V2/F = 195 L (%RSE 16.4)
 
     lcl_dihydroart <- log(64.0)
-    label("Apparent DHA elimination clearance CLM/F in non-pregnant women; pregnant women have CLM scaled by (1 + e_preg_cl_dihydroart) (L/h)")  # Morris 2011 Table 2: CLM/F = 64.0 L/h (%RSE 6.53), non-pregnant reference
+    label("Apparent DHA elimination clearance CLM/F in non-pregnant women; pregnant women have CLM scaled by (1 + cov_preg_cl_dihydroart) (L/h)")  # Morris 2011 Table 2: CLM/F = 64.0 L/h (%RSE 6.53), non-pregnant reference
 
     lvc_dihydroart <- log(91.4)
     label("Apparent DHA central volume of distribution V3/F (L)")  # Morris 2011 Table 2: V3/F = 91.4 L (%RSE 6.15)
@@ -115,8 +115,8 @@ Morris_2011_artesunate <- function() {
     # Covariate effect: pregnancy on DHA apparent clearance. Encoded as a
     # proportional effect so the structural CLM/F at the reference category
     # PREG = 0 (non-pregnant) is preserved verbatim from Table 2.
-    e_preg_cl_dihydroart <- 0.423
-    label("Proportional effect of pregnancy on DHA apparent clearance; cl_dihydroart = cl_dihydroart_typ * (1 + e_preg_cl_dihydroart * PREG), so pregnant women have approximately 42.3% higher DHA CL/F than non-pregnant controls (unitless)")  # Morris 2011 Table 2: PREG on CLM/F = 0.423 (%RSE 30.3)
+    cov_preg_cl_dihydroart <- 0.423
+    label("Proportional effect of pregnancy on DHA apparent clearance; cl_dihydroart = cl_dihydroart_typ * (1 + cov_preg_cl_dihydroart * PREG), so pregnant women have approximately 42.3% higher DHA CL/F than non-pregnant controls (unitless)")  # Morris 2011 Table 2: PREG on CLM/F = 0.423 (%RSE 30.3)
 
     # Inter-individual variability (log-normal). Morris 2011 Table 2 reports
     # variances on the log scale; the listed "%CV" is sqrt(variance) * 100,
@@ -162,7 +162,7 @@ Morris_2011_artesunate <- function() {
     fr_fo  <- exp(lfdepot)
     cl     <- exp(lcl)
     vc     <- exp(lvc     + etalvc)
-    cl_dihydroart <- exp(lcl_dihydroart + etalcl_dihydroart) * (1 + e_preg_cl_dihydroart * PREG)
+    cl_dihydroart <- exp(lcl_dihydroart + etalcl_dihydroart) * (1 + cov_preg_cl_dihydroart * PREG)
     vc_dihydroart <- exp(lvc_dihydroart + etalvc_dihydroart)
 
     # Micro-constants. Under the source paper's assumption of complete,

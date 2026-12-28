@@ -224,16 +224,16 @@ Yagishita_2024_atezolizumab_os <- function() {
     # There is no IIV and no residual error, and no observation endpoint
     # is declared.
     # ==================================================================
-    e_sexf_haz <- log(1.39); label("Log hazard ratio for death, female versus male (unitless)")  # Table 3 multivariate, Sex female HR 1.39 (0.68-2.83)
-    e_age_ge75_haz <- log(1.19); label("Log hazard ratio for death, age >= 75 versus < 75 years (unitless)")  # Table 3 multivariate, Age >= 75 y HR 1.19 (0.66-2.14)
-    e_ecog_ge2_haz <- log(4.15); label("Log hazard ratio for death, ECOG PS >= 2 versus 0-1 (unitless)")  # Table 3 multivariate, ECOG PS >= 2 HR 4.15 (1.52-11.35)
-    e_nonsquam_haz <- log(0.79); label("Log hazard ratio for death, non-squamous or other histology versus squamous (unitless)")  # Table 3 multivariate, Nonsquamous/other HR 0.79 (0.42-1.49)
-    e_pdl1_1to49_haz <- log(1.00); label("Log hazard ratio for death, PD-L1 TPS 1-49 percent versus >= 50 percent (unitless)")  # Table 3 multivariate, PD-L1 TPS 1%-49% HR 1.00 (0.48-2.10)
-    e_pdl1_lt1_haz <- log(0.84); label("Log hazard ratio for death, PD-L1 TPS < 1 percent versus >= 50 percent (unitless)")  # Table 3 multivariate, PD-L1 TPS <1% HR 0.84 (0.41-1.72)
-    e_line_ge3_haz <- log(1.17); label("Log hazard ratio for death, third-line or later versus second-line atezolizumab (unitless)")  # Table 3 multivariate, Third-line or later HR 1.17 (0.67-2.05)
-    e_ctrough_q2to4_haz <- log(0.37); label("Log hazard ratio for death, pre-cycle-3 trough in quartiles 2-4 (>= 95.90 ug/mL) versus quartile 1 (unitless)")  # Table 3 multivariate, Atezolizumab concentration Q2-Q4 HR 0.37 (0.19-0.71)
-    e_smoke_haz <- log(0.59); label("Log hazard ratio for death, smoking history versus never smoked (unitless)")  # Table 3 multivariate, Smoking history yes HR 0.59 (0.28-1.25)
-    e_alb_ge39_haz <- log(0.86); label("Log hazard ratio for death, albumin >= 39 g/L (3.9 g/dL, cohort median) versus below (unitless)")  # Table 3 multivariate, Alb >= Median (3.9 g/dL) HR 0.86 (0.49-1.51)
+    cov_sexf_haz <- log(1.39); label("Log hazard ratio for death, female versus male (unitless)")  # Table 3 multivariate, Sex female HR 1.39 (0.68-2.83)
+    cov_age_ge75_haz <- log(1.19); label("Log hazard ratio for death, age >= 75 versus < 75 years (unitless)")  # Table 3 multivariate, Age >= 75 y HR 1.19 (0.66-2.14)
+    cov_ecog_ge2_haz <- log(4.15); label("Log hazard ratio for death, ECOG PS >= 2 versus 0-1 (unitless)")  # Table 3 multivariate, ECOG PS >= 2 HR 4.15 (1.52-11.35)
+    cov_nonsquam_haz <- log(0.79); label("Log hazard ratio for death, non-squamous or other histology versus squamous (unitless)")  # Table 3 multivariate, Nonsquamous/other HR 0.79 (0.42-1.49)
+    cov_pdl1_1to49_haz <- log(1.00); label("Log hazard ratio for death, PD-L1 TPS 1-49 percent versus >= 50 percent (unitless)")  # Table 3 multivariate, PD-L1 TPS 1%-49% HR 1.00 (0.48-2.10)
+    cov_pdl1_lt1_haz <- log(0.84); label("Log hazard ratio for death, PD-L1 TPS < 1 percent versus >= 50 percent (unitless)")  # Table 3 multivariate, PD-L1 TPS <1% HR 0.84 (0.41-1.72)
+    cov_line_ge3_haz <- log(1.17); label("Log hazard ratio for death, third-line or later versus second-line atezolizumab (unitless)")  # Table 3 multivariate, Third-line or later HR 1.17 (0.67-2.05)
+    cov_ctrough_q2to4_haz <- log(0.37); label("Log hazard ratio for death, pre-cycle-3 trough in quartiles 2-4 (>= 95.90 ug/mL) versus quartile 1 (unitless)")  # Table 3 multivariate, Atezolizumab concentration Q2-Q4 HR 0.37 (0.19-0.71)
+    cov_smoke_haz <- log(0.59); label("Log hazard ratio for death, smoking history versus never smoked (unitless)")  # Table 3 multivariate, Smoking history yes HR 0.59 (0.28-1.25)
+    cov_alb_ge39_haz <- log(0.86); label("Log hazard ratio for death, albumin >= 39 g/L (3.9 g/dL, cohort median) versus below (unitless)")  # Table 3 multivariate, Alb >= Median (3.9 g/dL) HR 0.86 (0.49-1.51)
 
     ctrough_q1_upper <- fixed(95.90); label("First-quartile cut point of the observed pre-cycle-3 trough concentration (ug/mL)")  # Supplementary Figure 2, 'Q1, Q3 95.90, 206.20'
   })
@@ -253,16 +253,16 @@ Yagishita_2024_atezolizumab_os <- function() {
     pdl1_lt1 <- PDL1_TUM < 1
     ctrough_q2to4 <- CTROUGH >= ctrough_q1_upper
 
-    lhr <- e_sexf_haz * SEXF +
-      e_age_ge75_haz * age_ge75 +
-      e_ecog_ge2_haz * ECOG_GE2 +
-      e_nonsquam_haz * (1 - TUMTP_NSCLC_SQUAM) +
-      e_pdl1_1to49_haz * pdl1_1to49 +
-      e_pdl1_lt1_haz * pdl1_lt1 +
-      e_line_ge3_haz * (LINE_3L + LINE_4L_PLUS) +
-      e_ctrough_q2to4_haz * ctrough_q2to4 +
-      e_smoke_haz * (1 - SMOKE_NEVER) +
-      e_alb_ge39_haz * alb_ge39
+    lhr <- cov_sexf_haz * SEXF +
+      cov_age_ge75_haz * age_ge75 +
+      cov_ecog_ge2_haz * ECOG_GE2 +
+      cov_nonsquam_haz * (1 - TUMTP_NSCLC_SQUAM) +
+      cov_pdl1_1to49_haz * pdl1_1to49 +
+      cov_pdl1_lt1_haz * pdl1_lt1 +
+      cov_line_ge3_haz * (LINE_3L + LINE_4L_PLUS) +
+      cov_ctrough_q2to4_haz * ctrough_q2to4 +
+      cov_smoke_haz * (1 - SMOKE_NEVER) +
+      cov_alb_ge39_haz * alb_ge39
 
     # Relative hazard against a male patient < 75 years with ECOG PS 0-1,
     # squamous histology, PD-L1 TPS >= 50 percent, second-line therapy,

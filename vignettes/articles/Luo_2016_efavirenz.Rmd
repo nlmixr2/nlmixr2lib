@@ -64,9 +64,9 @@ collects them in one place for review.
 | `lvp = log(287)` | 287 L | Luo 2016 Table 3 final 'V_P ref' (shared between cohorts) |
 | `lq = log(6.01)` | 6.01 L/h | Luo 2016 Table 3 final 'Q_ref' (shared between cohorts) |
 | `lka = log(0.414)` | 0.414 1/h | Luo 2016 Table 3 final 'K_a ref' |
-| `e_wt_cl = 0.57` | unitless | Luo 2016 Table 3 final 'CL_ped,WT' |
-| `e_wt_vc = 1.35` | unitless | Luo 2016 Table 3 final 'V_C ped,WT' |
-| `e_wt_ka = 0.768` | unitless | Luo 2016 Table 3 final 'K_a ped,WT' |
+| `cov_wt_cl = 0.57` | unitless | Luo 2016 Table 3 final 'CL_ped,WT' |
+| `cov_wt_vc = 1.35` | unitless | Luo 2016 Table 3 final 'V_C ped,WT' |
+| `cov_wt_ka = 0.768` | unitless | Luo 2016 Table 3 final 'K_a ped,WT' |
 | Covariate functional form `P_TV = P1 * (R / R_ref)^P2` | n/a | Luo 2016 Methods 'Development of the full model' |
 | IIV `etalcl ~ 0.602` | log-scale variance | Luo 2016 Table 3 final 'IIV_CL ped' |
 | IIV `etalvc ~ 0.234` | log-scale variance | Luo 2016 Table 3 final 'IIV_V_C, ped' |

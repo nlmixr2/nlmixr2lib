@@ -71,7 +71,7 @@ collects them in one place.
 | RRT clearance `lcl_hemodialysis` | 1.65 L/h | Table 2 |
 | Inter-compartmental clearance `lq` | 9.58 L/h | Table 2 |
 | Peripheral volume `lvp` | 43.7 L | Table 2 |
-| ACLF effect on body clearance `e_dis_aclf_cl` | -78.7% | Table 2; Results text "1.32 L/h ... 79% reduction" |
+| ACLF effect on body clearance `cov_dis_aclf_cl` | -78.7% | Table 2; Results text "1.32 L/h ... 79% reduction" |
 | BSV CL / Vc / CL_RRT / Vp | 11.6 / 43.0 / 33.8 / 104.9 %CV | Table 2, `omega^2 = log(1 + CV^2)` |
 | BOV CL / Vc / Vp | 60.3 / 6.60 / 112.7 %CV | Table 2, `omega^2 = log(1 + CV^2)` |
 | Proportional error pre-filter / post-filter / effluent | 12.0 / 14.9 / 22.9 % | Table 2 |
@@ -103,7 +103,7 @@ Results, and the effluent and post-filter observables reproduce equations 1 to 5
 exactly on an arbitrary set of circuit flows.
 
 ```{r closed-form}
-cl_aclf <- exp(ui$theta[["lcl"]]) * (1 + ui$theta[["e_dis_aclf_cl"]])
+cl_aclf <- exp(ui$theta[["lcl"]]) * (1 + ui$theta[["cov_dis_aclf_cl"]])
 cl_aclf
 stopifnot(abs(cl_aclf - 1.32) < 0.02)
 

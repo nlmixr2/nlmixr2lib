@@ -17,7 +17,7 @@ example_models:
 - Matsuki_2025_vancomycin_aki_low_risk.R
 - Matsuki_2025_vancomycin_aki_all.R
 - Matsuki_2025_vancomycin.R
-notes: 'Reference: enters the logit linearly and uncentred (`logit_ref + e_auc_logit
+notes: 'Reference: enters the logit linearly and uncentred (`logit_ref + cov_auc_logit
   * AUC_VANCOMYCIN_SS`). Calibration: median 572-573 mg*h/L (range 230-1984) in 212
   Japanese adult inpatients dosed by therapeutic drug monitoring to 400-600 mg*h/L
   (Matsuki 2025 Table 4). Specific scope; spelled with the full INN and the `_SS`

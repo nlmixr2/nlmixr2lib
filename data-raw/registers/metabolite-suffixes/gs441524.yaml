@@ -7,7 +7,7 @@ role: GS-441524, the circulating nucleoside metabolite of remdesivir and the spe
   GS-441524 is the metabolite actually quantified in plasma, clears roughly 7-fold
   more slowly than the parent, and is renally eliminated, so it dominates systemic
   exposure. Drives `central_gs441524`, the `lcl_gs441524` / `lvc_gs441524` parameters,
-  the `e_<cov>_<param>_gs441524` covariate effects, and the `propSd_gs441524` residual;
+  the `cov_<cov>_<param>_gs441524` covariate effects, and the `propSd_gs441524` residual;
   parent-side parameters keep the canonical unsuffixed names.
 source_aliases:
 - alias: GS441524

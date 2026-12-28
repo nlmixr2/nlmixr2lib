@@ -108,7 +108,7 @@ RoubaudBaudron_2025_ceftriaxone <- function() {
     lvp <- log(8.29); label("Peripheral volume of distribution (L)") # Table 2 Vp 8.29 L (RSE 0.51%)
     lq <- log(9.14); label("Intercompartmental clearance (L/h)") # Table 2 Q 9.14 L/h (RSE 0.29%)
     lcl_int <- log(0.35); label("Intercept of the additive-linear CL equation: CL at CRCL = 0 (L/h)") # Table 2 CL 0.35 L/h (RSE 15.2%); footnote c equation
-    e_crcl_cl <- 0.3; label("Additive CL change per unit of CRCL / 59.66 (L/h)") # Table 2 'beta Cockcroft' 0.3 (RSE 16.8%); footnote c equation
+    cov_crcl_cl <- 0.3; label("Additive CL change per unit of CRCL / 59.66 (L/h)") # Table 2 'beta Cockcroft' 0.3 (RSE 16.8%); footnote c equation
     lfdepot <- log(0.99); label("Subcutaneous bioavailability (fraction)") # Results 'Ceftriaxone Concentrations': 'bioavailability of subcutaneous ceftriaxone was estimated at 99% by population modeling' (not tabulated in Table 2)
 
     # Table 2 'Random effects, SD of CV, %' prints 'SD-CV%' pairs. Ka and Vc
@@ -130,7 +130,7 @@ RoubaudBaudron_2025_ceftriaxone <- function() {
     vp <- exp(lvp)
     q <- exp(lq)
     # Table 2 footnote c: CLi = 0.35 + 0.3 x (CLcri / 59.66) + etaiCL (L/h)
-    cl <- exp(lcl_int) + e_crcl_cl * (CRCL / crcl_ref) + etacl
+    cl <- exp(lcl_int) + cov_crcl_cl * (CRCL / crcl_ref) + etacl
 
     kel <- cl / vc
     k12 <- q / vc

@@ -73,9 +73,9 @@ final NONMEM control stream printed in Supplementary Material 9.
 | `lvp` | log(44.5 L) | Table 2, `Vp/F (L)` |
 | `lmat` | log(1.01 h) | Table 2, `MAT (h)` |
 | `lfdepot` | fixed(log(1)) | Table 2, `F` = 1 (fixed); footnote a |
-| `e_wt_cl` | fixed(0.75) | Table 2 footnote a (exponent for CL and Q) |
-| `e_wt_vc` | fixed(1.0) | Table 2 footnote a (exponent for Vc and Vp) |
-| `e_selfadmin_iovscale` | 1.70 | Table 2, `Fold change of unobserved dosing event on IOV of F and MAT` |
+| `cov_wt_cl` | fixed(0.75) | Table 2 footnote a (exponent for CL and Q) |
+| `cov_wt_vc` | fixed(1.0) | Table 2 footnote a (exponent for Vc and Vp) |
+| `cov_selfadmin_iovscale` | 1.70 | Table 2, `Fold change of unobserved dosing event on IOV of F and MAT` |
 | `etalcl` | 0.136^2 = 0.018496 | Table 2, `IIV on CL (%CV)` = 13.6; footnote c defines %CV as `sqrt(variance) * 100%` |
 | `etaiov_fdepot_1..4` | 0.308^2 = 0.094864 | Table 2, `IOV on F (%CV)` = 30.8; footnote c |
 | `etaiov_mat_1..4` | 0.422^2 = 0.178084 | Table 2, `IOV on MAT (%CV)` = 42.2; footnote c |
@@ -191,7 +191,7 @@ sim_cf <- rxode2::rxSolve(mod_typical, typical_events(wt_check, dose_check),
   dplyr::filter(time >= t_end - tau)
 
 auc_solved <- trapz(sim_cf$time, sim_cf$Cc)
-cl_check <- exp(th[["lcl"]]) * (wt_check / 16)^th[["e_wt_cl"]]
+cl_check <- exp(th[["lcl"]]) * (wt_check / 16)^th[["cov_wt_cl"]]
 auc_closed <- dose_check * exp(th[["lfdepot"]]) / cl_check
 
 cat(sprintf("solved AUC(0-24,ss) = %.4f mg*h/L; Dose/CL = %.4f mg*h/L; ratio = %.5f\n",
@@ -446,7 +446,7 @@ drawn cohort.
 band_typical <- table4 |>
   dplyr::mutate(
     wt_mid = (wt_lo + wt_hi) / 2,
-    cl = exp(th[["lcl"]]) * (wt_mid / 16)^th[["e_wt_cl"]],
+    cl = exp(th[["lcl"]]) * (wt_mid / 16)^th[["cov_wt_cl"]],
     auc_who = who / cl,
     auc_proposed = proposed / cl,
     pct_who = 100 * (auc_who / ref$auc[["md"]] - 1),
@@ -622,7 +622,7 @@ iov_auc <- iov_sim |>
 
 omega_cl <- 0.136          # Table 2, IIV on CL = 13.6 %CV; footnote c
 omega_f  <- 0.308          # Table 2, IOV on F  = 30.8 %CV; footnote c
-scale_unobs <- th[["e_selfadmin_iovscale"]]
+scale_unobs <- th[["cov_selfadmin_iovscale"]]
 
 expected <- tibble::tibble(
   arm = c("Observed dosing occasion", "Unobserved dosing occasion"),

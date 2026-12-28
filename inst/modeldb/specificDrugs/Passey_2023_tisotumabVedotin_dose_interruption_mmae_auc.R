@@ -44,7 +44,7 @@ Passey_2023_tisotumabVedotin_dose_interruption_mmae_auc <- function() {
 
   ini({
     logit_ref <- -1.368; label("Logit of the probability of dose interruption at AUC_TISOTUMAB_MMAE = 0 ng*day/mL (unitless)") # back-solved by the maintainers (not a printed value): mean fitted probability = 38/272 over the Figure S1 exposure quantiles
-    e_auc_tisotumab_mmae_logit <- -0.009; label("Log-odds of dose interruption per ng*day/mL increase in Cycle-1 MMAE AUC (1/(ng*day/mL))") # Passey 2023 Table 1, 'dose interruption' base model: coefficient -0.009 (SE 0.006, p = 0.164); full covariate model -0.006 (SE 0.008, p = 0.445) not packaged
+    cov_auc_tisotumab_mmae_logit <- -0.009; label("Log-odds of dose interruption per ng*day/mL increase in Cycle-1 MMAE AUC (1/(ng*day/mL))") # Passey 2023 Table 1, 'dose interruption' base model: coefficient -0.009 (SE 0.006, p = 0.164); full covariate model -0.006 (SE 0.008, p = 0.445) not packaged
 
     # The source is a Bernoulli-likelihood logistic regression with no
     # random effect and no residual error; the placeholder below exists only
@@ -55,7 +55,7 @@ Passey_2023_tisotumabVedotin_dose_interruption_mmae_auc <- function() {
   model({
     # Linear predictor, linear and uncentred in the exposure metric
     # (Passey 2023 supplementary code: glm(y ~ x, family = binomial)).
-    logit_dose_interruption <- logit_ref + e_auc_tisotumab_mmae_logit * AUC_TISOTUMAB_MMAE
+    logit_dose_interruption <- logit_ref + cov_auc_tisotumab_mmae_logit * AUC_TISOTUMAB_MMAE
     prob_dose_interruption <- expit(logit_dose_interruption)
     prob_dose_interruption ~ add(addSd_prob_dose_interruption)
   })
