@@ -1,0 +1,373 @@
+---
+title: "Vancomycin (Parra Gonzalez 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vancomycin (Parra Gonzalez 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("ParraGonzalez_2022_vancomycin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("ParraGonzalez_2022_vancomycin"))$description`
+* Article: <https://doi.org/10.3390/antibiotics11111523> (PMC9686913)
+
+Parra Gonzalez 2022 fit a two-compartment population PK model (Monolix
+2019R2, SAEM) to rich vancomycin serum concentrations from adults with
+post-chemotherapy febrile neutropenia, then used the model to simulate the
+probability of target attainment (PTA) for three steady-state PK/PD indices:
+AUC24/MIC >= 400, AUC24 between 400 and 600 mg*h/L, and Cmin,ss between 15
+and 20 mg/L. The paper then trained artificial neural networks on those
+simulations to draw the response surfaces of Figure 4; the networks are a
+surrogate of the PK model, not a separate model, so this vignette reproduces
+the PTA claims directly from the packaged PK model.
+
+# Population
+
+Fourteen adults (8 male, 6 female; mean age 44 years, 95% CI 33.6-54.4) with
+haematologic malignancy (myeloid leukaemia 6, lymphoid leukaemia 5,
+non-Hodgkin lymphoma 3) and chemotherapy-induced febrile neutropenia at the
+Instituto Nacional de Cancerologia, Bogota, Colombia (Table 1). Median weight
+was 60.0 kg (IQR 55.0-67.0); mean CKD-EPI eGFR 120.3 mL/min/1.73 m^2 (95% CI
+109.9-130.7); mean serum creatinine 0.582 mg/dL; mean serum albumin
+3.12 g/dL. Patients with acute kidney failure or eGFR < 60 mL/min/1.73 m^2
+were excluded. Vancomycin was given as 1 g every 12 h by 2-4 h infusion, and
+96 concentrations were taken 48 h after therapy start at 1, 2, 4, 6, 8 and
+10 h after the start of an infusion and 30 min before the next dose (Methods
+2.2). The same information is available as
+`readModelDb("ParraGonzalez_2022_vancomycin")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL at eGFR 144) | 5.2 L/h (RSE 5.94%) | Table 2, 'CL: theta0' |
+| `e_crcl_cl` | 0.62 (RSE 35.3%) | Table 2, 'Cl: theta1' |
+| `lvc` (V1) | 21.22 L (RSE 7.28%) | Table 2, 'V1' |
+| `lq` (Q) | 4.99 L/h (RSE 21.6%) | Table 2, 'Q' |
+| `lvp` (V2) | 28.28 L (RSE 13.5%) | Table 2, 'V2' |
+| `etalcl`, `etalvc` block | SD 0.223 each, correlation 0.62 | Table 2, omega CL 22.3, omega V1 22.3, rho V1-Cl 0.62 |
+| `etalq` | SD 0.767 | Table 2, omega Q 76.7 |
+| `propSd` | 0.025 | Table 2, 'b' (RSE 9.5%) |
+| CL = theta0 * (eGFR/144)^theta1 | n/a | Results, Equation (2) and the sentence after it |
+| ln(y) = ln(f) * (1 + b * eps) | n/a | Methods 2.3, Equation (1) |
+| Two compartments, linear elimination, IV infusion | n/a | Abstract; Methods 2.3; Table 2 |
+| eGFR by CKD-EPI | n/a | Methods 2.1 |
+
+# Virtual cohort and simulation of the study design
+
+The cohort mirrors the study: eGFR drawn from a normal distribution with the
+Table 1 mean (120.3) and a standard deviation back-calculated from its 95%
+CI (half-width 10.4 with n = 14 gives SD about 18), restricted to the
+inclusion floor of 60 and a ceiling of 160 mL/min/1.73 m^2 by rejection.
+Two arms bracket the 2-4 h infusion range of the study.
+
+```{r cohort}
+set.seed(9686913)
+n_arm <- 150
+draw_egfr <- function(n) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- rnorm(n, 120.3, 18)
+    out <- c(out, x[x >= 60 & x <= 160])
+  }
+  out[seq_len(n)]
+}
+arms <- data.frame(treatment = c("1 g q12h, 2-h infusion", "1 g q12h, 4-h infusion"),
+                   dur = c(2, 4))
+cohort <- data.frame(
+  id = seq_len(2 * n_arm),
+  treatment = rep(arms$treatment, each = n_arm),
+  dur = rep(arms$dur, each = n_arm),
+  CRCL = draw_egfr(2 * n_arm)
+)
+
+dose_times <- seq(0, 84, by = 12)
+obs_times <- sort(unique(c(seq(0, 96, by = 0.25), 48 + c(1, 2, 4, 6, 8, 10, 11.5))))
+doses <- merge(cohort, data.frame(time = dose_times)) |>
+  mutate(evid = 1L, amt = 1000, rate = amt / dur, cmt = "central")
+obs <- merge(cohort, data.frame(time = obs_times)) |>
+  mutate(evid = 0L, amt = 0, rate = 0, cmt = "central")
+events <- bind_rows(doses, obs) |>
+  arrange(id, time, desc(evid)) |>
+  select(id, time, evid, amt, rate, cmt, CRCL, treatment)
+```
+
+```{r simulate}
+mod <- readModelDb("ParraGonzalez_2022_vancomycin")
+rxode2::rxSetSeed(9686913)
+sim <- rxode2::rxSolve(mod, events = events, keep = "treatment",
+                       returnType = "data.frame")
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+```
+
+## Concentration-time profile after 48 h (Figure 2)
+
+Figure 2 shows observed concentrations of 4.18-58.90 mg/L over the dosing
+interval sampled 48 h after therapy start. The simulated 5th-95th percentile
+band with residual error (`sim`) at the study's sampling times is shown below.
+
+```{r vpc}
+vpc <- sim |>
+  filter(time > 48, time <= 60) |>
+  mutate(tad = time - 48) |>
+  group_by(treatment, tad) |>
+  summarise(p05 = quantile(sim, 0.05), p50 = quantile(sim, 0.5),
+            p95 = quantile(sim, 0.95), .groups = "drop")
+ggplot(vpc, aes(tad, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line() +
+  geom_hline(yintercept = c(4.18, 58.90), linetype = "dashed") +
+  facet_wrap(~treatment) +
+  labs(x = "Time after dose (h)", y = "Vancomycin (mg/L)",
+       caption = "Median and 90% interval of simulated observations; dashed lines are the observed range (Results 3.2). Compare with Figure 2.")
+```
+
+## Steady-state exposure by NCA
+
+Results 3.2 reports, for the 14 study subjects, a median AUC0-12h of 182.06
+mg*h/L (IQR 158.82-202.09), Cmin,ss 7.24 mg/L (4.99-9.38) and Cmax,ss 32.84
+mg/L (31.21-35.42). These are summaries of the individual (empirical Bayes)
+profiles of 14 subjects on mixed 2-4 h infusions, so they are a loose check
+on the simulated cohort, not a typical-value target.
+
+```{r nca}
+conc <- sim |>
+  filter(time >= 48, time <= 96) |>
+  select(id, time, Cc, treatment)
+dose_df <- events |>
+  filter(evid == 1L, time >= 48) |>
+  select(id, time, amt, treatment)
+o_conc <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id)
+o_dose <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, route = "intravascular")
+intervals <- data.frame(
+  start = c(48, 72),
+  end = c(60, 96),
+  cmax = c(TRUE, FALSE),
+  cmin = c(TRUE, FALSE),
+  auclast = TRUE
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = intervals))
+nca_df <- as.data.frame(nca)
+
+nca_48 <- nca_df |> filter(start == 48)
+reference <- data.frame(
+  treatment = arms$treatment,
+  cmax = 32.84, cmin = 7.24, auclast = 182.06
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_48,
+  reference = reference,
+  by = "treatment",
+  params = c("cmax", "cmin", "auclast"),
+  units = c(cmax = "mg/L", cmin = "mg/L", auclast = "mg*h/L")
+)
+knitr::kable(cmp, caption = "Median NCA over the 48-60 h dosing interval: simulated cohort against the study-sample medians of Results 3.2.")
+```
+
+```{r nca-gate}
+med_sim <- nca_48 |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(med = median(PPORRES), .groups = "drop")
+auc_med <- med_sim$med[med_sim$PPTESTCD == "auclast"]
+stopifnot(length(auc_med) == 2L)
+# Realised +20% / +25% (the model's typical CL at eGFR 120 is below the
+# sample's; see deviations), and the cohort median moves by a few percent
+# between rxode2 builds. A dose-unit or volume-unit slip moves the AUC by
+# a factor of 10 or more, and a CL transcription error by far more than 40%.
+stopifnot(all(abs(auc_med / 182.06 - 1) < 0.40))
+```
+
+The simulated median AUC0-12 is 20-25% above the sample median, and the
+starred Cmin and Cmax rows reflect the same lower clearance plus the infusion
+length (the sample mixed 2- and 4-h infusions, which brackets its Cmax of
+32.8 mg/L between the two arms). See Assumptions and deviations: the typical clearance at the Table 1 mean eGFR of 120.3 is
+`r signif(5.2 * (120.3 / 144)^0.62, 3)` L/h, giving 1000 / CL =
+`r signif(1000 / (5.2 * (120.3 / 144)^0.62), 4)` mg*h/L, whereas the sample
+median of 182 mg*h/L corresponds to a clearance of 5.49 L/h.
+
+For a linear model at steady state, the AUC over 24 h equals the daily dose
+divided by each subject's clearance. The 72-96 h interval of the PTA
+simulations (Methods 2.4) is close enough to steady state that PKNCA on that
+interval reproduces this identity:
+
+```{r ss-identity}
+cl_i <- sim |> distinct(id, cl)
+auc_72 <- nca_df |>
+  filter(start == 72, PPTESTCD == "auclast") |>
+  left_join(cl_i, by = "id") |>
+  mutate(pct = 100 * (PPORRES / (2000 / cl) - 1))
+stopifnot(nrow(auc_72) == 2 * n_arm)
+summary(auc_72$pct)
+# Remaining gap is approach to steady state plus trapezoid error at a
+# 0.25 h grid; a wrong CL or eGFR term moves it by tens of percent.
+stopifnot(abs(median(auc_72$pct)) < 1, quantile(abs(auc_72$pct), 0.9) < 2.5)
+```
+
+# Probability of target attainment (Figure 4 and Results 3.3)
+
+Because AUC24 at steady state is DD / CL and CL is log-normal with SD 0.223
+around `5.2 * (eGFR/144)^0.62`, the PTA for the two AUC-based indices has a
+closed form:
+
+* AUC24/MIC >= 400: PTA = Phi((ln(DD / (400 MIC)) - ln CL_typ) / 0.223).
+* 400 <= AUC24 <= 600: PTA = Phi((ln(DD/400) - ln CL_typ) / 0.223) -
+  Phi((ln(DD/600) - ln CL_typ) / 0.223).
+
+```{r pta-closed}
+omega_cl <- 0.223
+cl_typ <- function(egfr) 5.2 * (egfr / 144)^0.62
+pta_auc_mic <- function(dd, egfr, mic = 1) {
+  pnorm((log(dd / (400 * mic)) - log(cl_typ(egfr))) / omega_cl)
+}
+pta_band <- function(dd, egfr) {
+  pnorm((log(dd / 400) - log(cl_typ(egfr))) / omega_cl) -
+    pnorm((log(dd / 600) - log(cl_typ(egfr))) / omega_cl)
+}
+# eGFR at which PTA(AUC24/MIC >= 400, MIC 1) falls to 0.90 for a daily dose
+egfr_at_90 <- function(dd) {
+  144 * (dd / 400 / exp(qnorm(0.90) * omega_cl) / 5.2)^(1 / 0.62)
+}
+
+grid <- expand.grid(DD = seq(1500, 3000, by = 50), eGFR = seq(90, 150, by = 1))
+claims <- data.frame(
+  claim = c(
+    "2 g/day reaches PTA >= 0.90 (MIC 1) up to eGFR (mL/min/1.73 m^2)",
+    "2.5 g/day reaches PTA >= 0.90 (MIC 1) up to eGFR (mL/min/1.73 m^2)",
+    "MIC 0.5: PTA close to 1 over the Figure 4 grid (minimum PTA)",
+    "MIC 2: target not reached in almost all patients (maximum PTA)",
+    "AUC 400-600: PTA never above 0.68 (maximum PTA)"
+  ),
+  paper = c(80.4, 122.4, NA, NA, 0.68),
+  model = c(
+    egfr_at_90(2000),
+    egfr_at_90(2500),
+    min(pta_auc_mic(grid$DD, grid$eGFR, mic = 0.5)),
+    max(pta_auc_mic(grid$DD, grid$eGFR, mic = 2)),
+    max(pta_band(grid$DD, grid$eGFR))
+  )
+)
+knitr::kable(claims, digits = 3, caption = "Closed-form PTA from the packaged model against Results 3.3 and Figure 4 (Figure 4 grid: 1.5-3 g/day q12h, eGFR 90-150).")
+
+stopifnot(
+  # Interior point of the network's training range: reproduced to 0.2%.
+  abs(claims$model[2] / 122.4 - 1) < 0.02,
+  # Edge of the training range (eGFR ~ U(80, 150)); see deviations.
+  abs(claims$model[1] / 80.4 - 1) < 0.10,
+  claims$model[3] > 0.90,
+  claims$model[4] < 0.50,
+  claims$model[5] <= 0.68, claims$model[5] > 0.55
+)
+```
+
+```{r pta-surface, fig.height = 4}
+grid$`AUC24/MIC >= 400 (MIC 1)` <- pta_auc_mic(grid$DD, grid$eGFR)
+grid$`AUC24 400-600 mg*h/L` <- pta_band(grid$DD, grid$eGFR)
+grid |>
+  pivot_longer(c(`AUC24/MIC >= 400 (MIC 1)`, `AUC24 400-600 mg*h/L`),
+               names_to = "index", values_to = "PTA") |>
+  ggplot(aes(DD, eGFR, z = PTA)) +
+  geom_contour_filled(breaks = c(0, 0.2, 0.4, 0.6, 0.8, 0.9, 1)) +
+  facet_wrap(~index) +
+  labs(x = "Daily dose (mg, q12h)", y = "eGFR (mL/min/1.73 m^2)", fill = "PTA",
+       caption = "Replicates Figure 4 panels A and B (2-h infusion; AUC indices do not depend on infusion time).")
+```
+
+## Cmin-based index (Figure 4 panels C, F, I)
+
+The Cmin,ss 15-20 mg/L index depends on V1, Q and V2 as well as CL, so it is
+simulated (200 subjects per regimen, steady-state dosing, trough at 96 h).
+The paper reports a maximum PTA of up to 0.35 for 2- and 4-h infusions and
+up to 0.5 when the infusion is extended (Panel I, 12-h infusion).
+
+```{r cmin-pta}
+n_reg <- 200
+regs <- expand.grid(DD = c(1500, 2000, 2500, 3000), CRCL = c(90, 120, 150),
+                    tinf = c(2, 4, 12))
+regs$reg <- seq_len(nrow(regs))
+subj <- regs[rep(regs$reg, each = n_reg), ]
+subj$id <- seq_len(nrow(subj))
+ev_cmin <- bind_rows(
+  subj |> mutate(time = 0, evid = 1L, amt = DD / 2, rate = (DD / 2) / tinf,
+                 ii = 12, addl = 8, cmt = "central"),
+  subj |> mutate(time = 96, evid = 0L, amt = 0, rate = 0, ii = 0, addl = 0,
+                 cmt = "central")
+) |>
+  arrange(id, time) |>
+  select(id, time, evid, amt, rate, ii, addl, cmt, CRCL, reg)
+rxode2::rxSetSeed(1523)
+sim_cmin <- rxode2::rxSolve(mod, events = ev_cmin, keep = "reg",
+                            returnType = "data.frame")
+stopifnot(!anyNA(sim_cmin$Cc), nrow(sim_cmin) == nrow(subj))
+pta_cmin <- sim_cmin |>
+  group_by(reg) |>
+  summarise(PTA = mean(Cc >= 15 & Cc <= 20), .groups = "drop") |>
+  left_join(regs, by = "reg")
+ggplot(pta_cmin, aes(DD, PTA, colour = factor(CRCL))) +
+  geom_line() +
+  facet_wrap(~ paste0(tinf, "-h infusion")) +
+  labs(x = "Daily dose (mg, q12h)", colour = "eGFR",
+       caption = "Replicates Figure 4 panels C, F and I (simulated, 200 subjects per regimen).")
+
+max_short <- max(pta_cmin$PTA[pta_cmin$tinf < 12])
+max_long <- max(pta_cmin$PTA[pta_cmin$tinf == 12])
+c(max_2_4h = max_short, max_12h = max_long)
+# Monte Carlo SE of one PTA with 200 subjects is ~0.035; the maximum over
+# 24 regimens is biased up by about one SE. Bounds leave room for that.
+stopifnot(max_short > 0.2, max_short < 0.5, max_long > 0.35, max_long < 0.65)
+```
+
+# Assumptions and deviations
+
+* **Between-subject variability scale.** Table 2 heads the rows
+  "omega^2 (%)", but Monolix reports omega as the standard deviation of the
+  log-normal random effect, and the Discussion compares 22.3% with CV%
+  values from other models. The values are encoded as SDs (variance
+  0.223^2 = 0.0497 for CL and V1; 0.767^2 = 0.588 for Q). Reading them as
+  variances would make the CL SD 0.472, and the eGFR at which 2.5 g/day
+  reaches PTA 0.90 would fall from 122 to about 73 mL/min/1.73 m^2 instead of
+  the 122.4 the paper reports, so the SD reading is the one consistent with
+  the paper's own simulations.
+* **Residual error.** Equation (1) prints ln(y) = ln(f) * (1 + b eps), the
+  Monolix lognormal observation with a "proportional" error model, whose
+  log-scale SD is b * ln(f). It is encoded as `lnorm(NA) + propT(propSd)`,
+  which applies exactly that SD. With b = 0.025 the log-scale SD is about
+  0.04-0.10 over the observed 4-59 mg/L.
+* **eGFR reference.** Equation (2) and the text give 144 mL/min/1.73 m^2 as
+  the centring value and describe it as the sample median, while Table 1
+  reports a mean of 120.3 (95% CI 109.9-130.7). The printed value is used;
+  the Figure 4 threshold at 2.5 g/day (122.4 mL/min/1.73 m^2) is reproduced
+  to 0.2% with it.
+* **Study-sample exposure.** The typical-value AUC0-12 at the Table 1 mean
+  eGFR is about 18% above the 14-subject sample median (182 mg*h/L), and the
+  simulated cohort median 20-25% above it;
+  equivalently the typical CL at eGFR 120 (4.66 L/h) is below the clearance
+  implied by the sample (5.49 L/h). The packaged typical value at eGFR 144
+  gives Cmin,ss 7.2 mg/L and AUC0-12 192 mg*h/L, close to the sample medians,
+  which suggests the sample's renal function was nearer the equation's 144
+  than Table 1's 120. The paper's numbers are not altered.
+* **2 g/day threshold.** The closed form puts the eGFR at which 2 g/day
+  reaches PTA 0.90 at about 85 mL/min/1.73 m^2 against the paper's 80.4. The
+  paper's value comes from a neural network trained on eGFR ~ U(80, 150), so
+  80.4 sits at the edge of the training range, where the surrogate is least
+  accurate; the interior 2.5 g/day threshold matches.
+* **Virtual cohort.** eGFR is drawn as normal (mean 120.3, SD 18) truncated to
+  60-160; the paper does not report the distribution. Covariates screened
+  but not retained (sex, weight, age, height, serum creatinine, serum
+  protein) are listed in `covariatesDataExcluded`.
+* **Infusion.** Doses carry an explicit infusion rate; the model has no
+  modelled duration.
