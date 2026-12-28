@@ -1,0 +1,453 @@
+---
+title: "Dapagliflozin in type 1 diabetes (Melin 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dapagliflozin in type 1 diabetes (Melin 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Melin_2022_dapagliflozin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Melin_2022_dapagliflozin"))$description`
+* Article: <https://doi.org/10.1002/jcph.2062> (open access; PMC9545191)
+* Supplement: the Supplemental Information holds the baseline demographics
+  (Table S1) and every parameter estimate of the final model (Table S2).
+
+Dapagliflozin is an oral sodium-glucose cotransporter 2 (SGLT2) inhibitor.
+Melin 2022 characterised its pharmacokinetics in adults with type 1
+diabetes mellitus (T1DM) on background insulin, using one phase 2a study
+and the two phase 3 DEPICT studies, and compared the model-predicted
+exposure with that in type 2 diabetes. The structural model was carried
+over from an earlier (unpublished) model in patients with type 2 diabetes
+and healthy subjects; the absorption rate constant was fixed to that
+model's estimate and its lag time was dropped.
+
+# Population
+
+The analysis used 5793 plasma concentrations from 1150 adults with T1DM
+(Table 1): 54 patients from the phase 2a study NCT01498185 (1, 2.5, 5 or
+10 mg once daily for 2 weeks, rich sampling on day 7), 566 from DEPICT-1
+(NCT02268214) and 530 from DEPICT-2 (NCT02460978) (5 or 10 mg once daily for
+24 weeks, sparse sampling on day 1 and at weeks 12, 18 and 24). Median age
+was 43 years (18-75), median body weight 78.6 kg (45.9-185), median MDRD
+eGFR 88.5 mL/min/1.73 m^2 (33.1-179); 53.7% were female, 87.7% White,
+8.96% Asian, 2.26% Black and 1.13% of other race (Table S1).
+
+# Source trace
+
+| Model element | Value | Source |
+|---|---|---|
+| Structure: 2-compartment, first-order absorption and elimination, no lag | -- | Results, Population Pharmacokinetic Model |
+| `lka` (fixed) | 2.97 1/h | Table S2, Final popPK Model (text rounds to 3.0/h) |
+| `lcl` | 20.5 L/h | Table S2 (abstract and Discussion: 20.5 L/h) |
+| `lvc` | 87 L | Table S2 |
+| `lvp` | 141 L | Table S2 |
+| `lq` | 12.3 L/h | Table S2 |
+| `e_wt_cl` (power) | 0.41 | Table S2 footnote d; Equation 2 |
+| `e_crcl_cl` (power) | 0.33 | Table S2 footnote d; Equation 2 |
+| `e_sexf_cl` (linear) | -0.14 | Table S2 footnote e; Equation 2 |
+| `e_wt_vc` (linear) | 0.00811 1/kg | Table S2 footnote e; Equation 3 |
+| `e_age_vc` (linear) | -0.00338 1/year | Table S2 footnote e; Equation 3 |
+| `e_sexf_vc` (linear) | -0.175 | Table S2 footnote e; Equation 3 |
+| Reference WT, eGFR | 78.7 kg, 88.6 mL/min/1.73 m^2 | Figure 2 caption (reference individual) |
+| Reference age | 43 years | Table S1 median (not printed as a reference) |
+| `etalcl`, `etalvc`, `etalq` | 34.1, 16.6, 35.4 %CV | Table S2 |
+| `propSd_Cc_phase2` | 32.3% | Table S2; Results |
+| `propSd_Cc_phase3` | 37.3% | Table S2; Results |
+
+# Virtual cohort
+
+The cohort mirrors Table S1. Body weight and eGFR are log-normal around the
+reference values, with spreads chosen so that their 5th and 95th
+percentiles match the low and high values the authors used in the Figure 2
+forest plot (56.5 and 112 kg; 63.2 and 125 mL/min/1.73 m^2). Each is
+truncated to the observed range. Age is normal around the median of 43
+years, truncated to 18-75 years. 53.7% of subjects are female. Covariates
+are drawn independently; in the source population age and eGFR were
+correlated (Methods), which this cohort does not reproduce.
+
+Each arm takes 5 or 10 mg once daily for 7 days, with rich sampling on day 1
+and day 7 (as in the phase 2a study) and a 72-hour washout after the last
+dose.
+
+```{r cohort}
+rxode2::rxSetSeed(2022)
+n_per_arm <- 200
+arms <- c("5 mg QD" = 5, "10 mg QD" = 10)
+
+rtrunc_lnorm <- function(n, median, sdlog, lo, hi) {
+  x <- rlnorm(n, log(median), sdlog)
+  while (any(out <- x < lo | x > hi)) {
+    x[out] <- rlnorm(sum(out), log(median), sdlog)
+  }
+  x
+}
+rtrunc_norm <- function(n, mean, sd, lo, hi) {
+  x <- rnorm(n, mean, sd)
+  while (any(out <- x < lo | x > hi)) {
+    x[out] <- rnorm(sum(out), mean, sd)
+  }
+  x
+}
+
+n_total <- n_per_arm * length(arms)
+cohort <- data.frame(
+  id = seq_len(n_total),
+  treatment = rep(names(arms), each = n_per_arm),
+  dose = rep(unname(arms), each = n_per_arm),
+  WT = rtrunc_lnorm(n_total, 78.7, 0.21, 45.9, 185),
+  CRCL = rtrunc_lnorm(n_total, 88.6, 0.207, 33.1, 179),
+  AGE = rtrunc_norm(n_total, 43, 13, 18, 75),
+  SEXF = rbinom(n_total, 1, 0.537),
+  STUDY_PHASE2 = 1
+)
+
+dose_times <- seq(0, 144, by = 24)
+obs_times <- sort(unique(c(
+  seq(0, 24, by = 0.25), seq(144, 168, by = 0.25), seq(168, 216, by = 2)
+)))
+
+doses <- cohort |>
+  tidyr::crossing(time = dose_times) |>
+  mutate(amt = dose, evid = 1L, cmt = "depot")
+obs <- cohort |>
+  tidyr::crossing(time = obs_times) |>
+  mutate(amt = 0, evid = 0L, cmt = "central")
+events <- bind_rows(doses, obs) |>
+  arrange(id, time, desc(evid)) |>
+  select(id, time, amt, evid, cmt, treatment, WT, CRCL, AGE, SEXF, STUDY_PHASE2)
+
+cohort |>
+  group_by(treatment) |>
+  summarise(
+    n = n(),
+    `WT median (kg)` = median(WT),
+    `eGFR median` = median(CRCL),
+    `Age median (y)` = median(AGE),
+    `Female (%)` = 100 * mean(SEXF),
+    .groups = "drop"
+  ) |>
+  knitr::kable(digits = 1, caption = "Virtual cohort summary.")
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Melin_2022_dapagliflozin")
+sim <- rxode2::rxSolve(
+  mod, events = events, keep = c("treatment", "SEXF", "WT", "CRCL", "AGE")
+) |>
+  as.data.frame()
+stopifnot(!anyNA(sim$Cc), all(sim$Cc >= -1e-6 * max(sim$Cc)))
+
+# Individual apparent clearance, for the exposure comparisons below
+ind_cl <- sim |>
+  group_by(id) |>
+  summarise(cl = first(cl), treatment = first(treatment), SEXF = first(SEXF),
+            WT = first(WT), CRCL = first(CRCL), AGE = first(AGE), .groups = "drop")
+```
+
+## Steady-state profile
+
+Figure 1 of Melin 2022 is a prediction-corrected VPC across all doses, so
+it cannot be overlaid directly. The plot below shows the day-7 profile of
+the 10 mg arm, which has the same shape: a peak at about 1 hour followed by
+a biphasic decline to a trough of a few ng/mL at 24 hours.
+
+```{r figure-1}
+sim |>
+  filter(treatment == "10 mg QD", time >= 144, time <= 168) |>
+  mutate(tad = time - 144) |>
+  group_by(tad) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = median(Cc),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tad, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Time after last dose (h)",
+    y = "Dapagliflozin (ng/mL)",
+    title = "Day-7 profile, 10 mg once daily, virtual T1DM cohort",
+    caption = "Median and 90% prediction interval. Analogous to Figure 1 of Melin 2022."
+  )
+```
+
+# Covariate effects on exposure (Figure 2)
+
+The forest plot in Figure 2 shows the median AUC ratio relative to a White
+male of 78.7 kg and eGFR 88.6 mL/min/1.73 m^2. Because AUC = Dose / (CL/F)
+(Equation 1), each ratio follows in closed form from the CL/F equation.
+The figure was drawn with the full covariate model, whose CL/F estimates
+equal those of the final model to the second significant figure (Table
+S2), so the final model must reproduce it. The published ratios below were
+read from Figure 2 by the maintainers.
+
+```{r figure-2}
+p <- rxode2::rxode(mod)$theta
+auc_ratio <- function(WT = 78.7, CRCL = 88.6, SEXF = 0) {
+  1 / ((WT / 78.7)^p[["e_wt_cl"]] * (CRCL / 88.6)^p[["e_crcl_cl"]] *
+    (1 + p[["e_sexf_cl"]] * SEXF))
+}
+forest <- data.frame(
+  Covariate = c(
+    "Low body weight (56.5 kg)", "High body weight (112 kg)",
+    "Low eGFR (63.2 mL/min/1.73 m^2)", "High eGFR (125 mL/min/1.73 m^2)",
+    "Female"
+  ),
+  Published = c(1.15, 0.87, 1.11, 0.89, 1.17),
+  Model = c(
+    auc_ratio(WT = 56.5), auc_ratio(WT = 112),
+    auc_ratio(CRCL = 63.2), auc_ratio(CRCL = 125),
+    auc_ratio(SEXF = 1)
+  )
+)
+knitr::kable(forest, digits = 3, caption = "Median AUC ratio vs the reference individual (Figure 2).")
+
+# The ratios are deterministic functions of the estimates; the tolerance
+# covers reading the diamonds off the figure (about 0.01 per gridline tick).
+stopifnot(all(abs(forest$Model - forest$Published) < 0.02))
+```
+
+```{r figure-2-plot}
+forest |>
+  mutate(Covariate = factor(Covariate, levels = rev(Covariate))) |>
+  ggplot(aes(y = Covariate)) +
+  geom_vline(xintercept = 1) +
+  geom_point(aes(x = Published, shape = "Published (Figure 2)"), size = 3) +
+  geom_point(aes(x = Model, shape = "Model"), size = 2, colour = "steelblue") +
+  scale_x_continuous(limits = c(0.5, 1.5)) +
+  labs(x = "AUC ratio", y = NULL, shape = NULL,
+       caption = "Replicates Figure 2 of Melin 2022 (final-model point estimates).")
+```
+
+# PKNCA validation
+
+AUC over the day-7 dosing interval equals Dose / (CL/F) at steady state.
+The day-1 interval gives the accumulation ratio, and the washout after the
+last dose gives the terminal half-life.
+
+```{r pknca}
+conc <- sim |>
+  select(id, time, Cc, treatment) |>
+  group_by(id) |>
+  filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  ungroup()
+dose_df <- events |>
+  filter(evid == 1) |>
+  select(id, time, amt, treatment)
+
+intervals <- data.frame(
+  start = c(0, 144, 144),
+  end = c(24, 168, 216),
+  cmax = c(FALSE, TRUE, FALSE),
+  tmax = c(FALSE, TRUE, FALSE),
+  auclast = c(TRUE, TRUE, FALSE),
+  half.life = c(FALSE, FALSE, TRUE)
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id),
+  intervals = intervals
+))
+nca_ind <- as.data.frame(nca$result) |>
+  filter(
+    (start == 0 & end == 24 & PPTESTCD == "auclast") |
+      (start == 144 & end == 168 & PPTESTCD %in% c("cmax", "tmax", "auclast")) |
+      (end == 216 & PPTESTCD == "half.life")
+  ) |>
+  mutate(PPTESTCD = ifelse(start == 0, "auc_day1", PPTESTCD))
+stopifnot(
+  !anyDuplicated(nca_ind[, c("id", "PPTESTCD")]),
+  nrow(nca_ind) == 5 * n_total
+)
+
+nca_wide <- nca_ind |>
+  select(id, treatment, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  mutate(rac = auclast / auc_day1)
+
+nca_wide |>
+  group_by(treatment) |>
+  summarise(
+    across(c(cmax, tmax, auclast, half.life, rac), median),
+    .groups = "drop"
+  ) |>
+  rename(
+    "Regimen" = treatment,
+    "Cmax,ss (ng/mL)" = cmax,
+    "Tmax,ss (h)" = tmax,
+    "AUCtau,ss (ng*h/mL)" = auclast,
+    "t1/2 (h)" = half.life,
+    "Accumulation ratio" = rac
+  ) |>
+  knitr::kable(digits = 2, caption = "Median steady-state NCA of the virtual T1DM cohort.")
+```
+
+The steady-state AUC over one dosing interval must equal each subject's
+Dose / (CL/F), the definition of AUC the authors used (Equation 1). This
+compares one solve with its own parameters, so the difference is only
+numerical: the log-down trapezoids on the 15-minute grid (about -0.5%) and,
+for the slowest-clearing subjects, the small amount by which day 7 still
+falls short of steady state. Both stay well under 2%.
+
+```{r pknca-auc-identity}
+auc_check <- nca_wide |>
+  left_join(ind_cl |> select(id, cl), by = "id") |>
+  mutate(
+    dose = arms[treatment],
+    pct_diff = 100 * (auclast / (1000 * dose / cl) - 1)
+  )
+stopifnot(all(abs(auc_check$pct_diff) < 2))
+```
+
+## Comparison with the published exposure
+
+Melin 2022 reports a median model-predicted AUC, normalised to 10 mg, of
+526 ng*h/mL in adults with T1DM (Results, Comparison of Systemic Exposure
+Between Patients With T1DM and T2DM; Figure 4). The background literature
+cited in the Introduction gives a terminal half-life of about 12.5 hours
+and an accumulation ratio of at most 1.13 after multiple dosing; those
+values come from earlier studies, mostly in healthy subjects, and are shown
+for orientation.
+
+```{r nca-comparison}
+sim_nca <- nca_wide |>
+  mutate(auclast = auclast * 10 / arms[treatment]) |>
+  select(treatment, auclast, half.life) |>
+  pivot_longer(-treatment, names_to = "PPTESTCD", values_to = "PPORRES")
+ref_nca <- data.frame(
+  treatment = names(arms),
+  auclast = 526,
+  half.life = 12.5
+)
+tbl <- ncaComparisonTable(
+  sim_nca, ref_nca,
+  by = "treatment",
+  units = c(auclast = "ng*h/mL, per 10 mg", half.life = "h")
+)
+knitr::kable(tbl, caption = "Dose-normalised steady-state AUC and half-life: virtual cohort vs published.")
+if (!is.null(attr(tbl, "footnote"))) cat(attr(tbl, "footnote"))
+```
+
+```{r nca-gate}
+auc10 <- median(sim_nca$PPORRES[sim_nca$PPTESTCD == "auclast"])
+# The centre of the 400-subject distribution moves by a few percent between
+# cohorts at 34% CV on CL/F; a transcription error in CL/F or a covariate
+# reference moves it by much more.
+stopifnot(abs(auc10 / 526 - 1) < 0.1)
+```
+
+The dose-normalised AUC reproduces the published median. The terminal
+half-life of the model (about 14 hours for the reference individual) is
+somewhat longer than the 12.5 hours quoted from earlier studies; the
+earlier value came from a different population and sampling design, and
+the model's terminal phase is set by Q/F and Vp/F, whose estimates were
+informed mainly by the 24-hour profiles of the phase 2a study. The longer
+terminal phase also gives a median accumulation ratio a little above the
+1.13 quoted from those studies.
+
+## Exposure by subgroup (Figure 3)
+
+Figure 3 compares the model-predicted dose-normalised AUC between
+subgroups. The paper reports these median ratios: female vs male 1.2;
+eGFR < 60 vs > 90 mL/min/1.73 m^2 1.4; body weight < 70 vs 70-100 kg 1.2;
+age > 60 vs 40-60 years 1.2.
+
+```{r figure-3}
+sub <- ind_cl |>
+  mutate(auc10 = 10000 / cl)
+ratio <- function(a, b) median(sub$auc10[a]) / median(sub$auc10[b])
+fig3 <- data.frame(
+  Comparison = c(
+    "Female vs male",
+    "eGFR < 60 vs > 90",
+    "WT < 70 vs 70-100 kg",
+    "Age > 60 vs 40-60 years"
+  ),
+  Published = c(1.2, 1.4, 1.2, 1.2),
+  Simulated = c(
+    ratio(sub$SEXF == 1, sub$SEXF == 0),
+    ratio(sub$CRCL < 60, sub$CRCL > 90),
+    ratio(sub$WT < 70, sub$WT >= 70 & sub$WT <= 100),
+    ratio(sub$AGE > 60, sub$AGE >= 40 & sub$AGE <= 60)
+  )
+)
+knitr::kable(fig3, digits = 2, caption = "Median dose-normalised AUC ratios by subgroup (Figure 3).")
+```
+
+The female-vs-male ratio of the typical subject is 1 / (1 - 0.14) = 1.16,
+and the weight and eGFR ratios follow from the power terms on CL/F; the
+simulated subgroup medians scatter around these because of the 34% IIV on
+CL/F, and the eGFR < 60 group holds only a few percent of the virtual
+cohort, so its ratio is noisy. Age does not act on CL/F in the model, so the
+simulated age contrast is close to 1. In the source population older
+patients had lower eGFR (Methods), so the published age and eGFR contrasts
+mix several covariates; the virtual cohort draws covariates independently
+and is not expected to reproduce them.
+
+```{r figure-3-plot}
+sub |>
+  mutate(Sex = ifelse(SEXF == 1, "Female", "Male")) |>
+  ggplot(aes(Sex, auc10)) +
+  geom_boxplot() +
+  labs(
+    x = NULL, y = "AUC normalised to 10 mg (ng*h/mL)",
+    caption = "Analogous to the sex panel of Figure 3 of Melin 2022."
+  )
+```
+
+# Assumptions and deviations
+
+* **Form of the age and weight effects on Vc/F.** Equation 3 as printed is
+  garbled: it places `(BWT - BWT_REF)` outside the `(1 + theta)` bracket
+  and shows age as a power term. Table S2 footnote e labels both the
+  weight and the age effect on Vc/F as linear, and with a power form the
+  estimated age exponent (-0.00338) would change Vc/F by under 0.3% across
+  the whole age range, which could not have been detected. The model uses
+  the linear forms `1 + theta * (BWT - 78.7)` and `1 + theta * (AGE - 43)`.
+* **Reference covariates.** Body weight and eGFR are centred on 78.7 kg and
+  88.6 mL/min/1.73 m^2, the reference individual in the Figure 2 caption
+  (Table S1 prints the medians as 78.6 kg and 88.5). The Figure 2 ratios,
+  reproduced above to within 0.02, confirm these values and the power form
+  on CL/F. The reference age for Vc/F is not printed; the cohort median of
+  43 years (Table S1) is used, following the Methods' "reference patient
+  (White man with median covariates)".
+* **Sex coding.** The source `SEX` covariate is coded 1 = female: the Results
+  state that CL/F and Vc/F are higher in males and both coefficients are
+  negative, and the Figure 2 female ratio is above 1.
+* **Variability.** IIV is reported as %CV and converted with
+  `omega^2 = log(CV^2 + 1)`. Proportional residual errors are taken as
+  SDs of 0.323 (phase 2a) and 0.373 (phase 3).
+* **Clearance value.** The Results text gives CL/F = 20.9 L/h; Table S2, the
+  abstract and the Discussion give 20.5 L/h, which is used.
+* **Full covariate model.** The full covariate model of Table S2 (race
+  effects added on CL/F, used for Figure 2) is not packaged; its race
+  coefficients are documented in the model's excluded-covariate metadata.
+  Table S2 labels one of its residual errors "NCT01498185 and NCT02460978";
+  by its value (37.3%) it is the phase 3 error.
+* **Earlier T2DM model.** Table S2 also lists the earlier, unpublished model
+  in patients with type 2 diabetes and healthy subjects. It is not
+  packaged: its covariate reference values and the meaning of its
+  variability entries are not given in this paper.
+* **Virtual cohort.** Covariates are drawn independently; the source
+  population had correlated age and eGFR. All subjects use the phase 2a
+  residual error (`STUDY_PHASE2 = 1`), which affects only simulated
+  observations with residual error, not the typical or individual
+  predictions used here.

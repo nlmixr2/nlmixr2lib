@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Sitaruno 2022 vancomycin ([doi:10.1002/jcph.2070](https://doi.org/10.1002/jcph.2070)) -- critically ill Thai adults.
+- Add Melin 2022 dapagliflozin ([doi:10.1002/jcph.2062](https://doi.org/10.1002/jcph.2062)) -- adults with type 1 diabetes mellitus on background insulin.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
