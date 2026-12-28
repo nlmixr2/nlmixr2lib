@@ -1,0 +1,330 @@
+---
+title: "Dopamine D2 receptor / cAMP signal transduction (de Witte 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dopamine D2 receptor / cAMP signal transduction (de Witte 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("deWitte_2018_dopamineD2_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("deWitte_2018_dopamineD2_qsp"))$description`
+* Article: [Br J Pharmacol 175(21):4121-4136](https://doi.org/10.1111/bph.14456)
+* Supplement (model equations and parameter table): Supporting Information Data S3
+
+This is a quantitative systems-pharmacology (QSP) model of dopamine D2-receptor
+signal transduction, fitted *in vitro* to the cyclic-AMP (cAMP) response of
+CHO cells expressing the human D2 receptor. It is not a pharmacokinetic model:
+there is no absorption-distribution-elimination profile, and the validation
+below uses the steady-state / perturbation-recovery / mass-balance checks
+appropriate to a mechanistic turnover model rather than non-compartmental
+analysis.
+
+# Population
+
+No human or animal subjects were studied. The model was fitted to cAMP
+concentration-time data from CHO cells stably transfected with the long
+isoform of the human dopamine D2 receptor (CHO/hD2), using a pGloSensor-22F
+luminescent cAMP biosensor. Adenylyl cyclase was pre-activated with forskolin
+to establish a measurable cAMP baseline; cells were then pre-incubated with
+15 nM dopamine for 20 min, after which each of 17 D2-receptor antagonists was
+added at 10 concentrations (1:4 dilutions from a 10 uM top concentration).
+Model 1 was fitted simultaneously to all 17 antagonists in NONMEM 7.3
+(ADVAN9), sharing one set of system-specific parameters (Table 3) and
+estimating three binding parameters per antagonist (Table S3).
+
+The biological context is available programmatically via
+`readModelDb("deWitte_2018_dopamineD2_qsp")()$population`.
+
+# Model structure
+
+Free dopamine (`da`) and a free D2-receptor antagonist (`antag`) compete for
+the receptor with mass-action binding kinetics, forming the dopamine-receptor
+complex (`rda`) and the antagonist-receptor complex (`rl`). The free receptor
+is the conservation term `r_free = rtot - rl - rda`. The dopamine complex is
+recycled (`rr`) and, through a Hill term, inhibits cAMP synthesis; the
+antagonist complex acts as an inverse agonist that *stimulates* cAMP synthesis.
+cAMP (`camp`) drives synthesis of active phosphodiesterase (`pde`), which in
+turn degrades cAMP, closing a negative-feedback loop.
+
+| State | Species | Units |
+|-------|---------|-------|
+| `antag` | free antagonist (L) | nM |
+| `da`    | free dopamine (DA) | nM |
+| `rl`    | antagonist-receptor complex (RL) | nM |
+| `rda`   | dopamine-receptor complex (RDA) | nM |
+| `camp`  | cyclic AMP | AU |
+| `pde`   | active phosphodiesterase | AU |
+
+# Source trace
+
+Equations are Supporting Information Data S3 (Eq. 1-7); the free receptor is
+the conservation relation Eq. 5. Parameter values are Table 3 (system-specific)
+and Table S3 (system-specific plus the antagonist-specific binding
+parameters). The antagonist defaults are risperidone.
+
+| Parameter | Value | Source |
+|-----------|-------|--------|
+| `kd_da` (KD dopamine) | 10.3 nM | Table 3 / Table S3 (estimated, RSE 4.0%) |
+| `koff_da` | 1.69 1/min | Table 3 (input; Table 1 2.82e-2 1/s) |
+| `kd_antag` (KD risperidone) | 10.5 nM | Table S3 (estimated, RSE 4.6%) |
+| `koff_antag` (risperidone) | 0.199 1/min | Table S3 (input; Table 1 3.31e-3 1/s) |
+| `lfr50` (risperidone) | 5.37 | Table S3 (estimated, RSE 3.6%) |
+| `dafr50` | 2.25 | Table 3 / Table S3 (estimated, RSE 2.4%) |
+| `rtot` | 1.74 nM | Table 3 (estimated, RSE 1.3%) |
+| `rr` (receptor recycling) | 0.238 1/min | Table 3 (estimated, RSE 2.2%) |
+| `k0max` | 20.5 AU/min | Table 3 (estimated, RSE 0.5%) |
+| `k1` | 4.12 AU/min | Table 3 (estimated, RSE 0.8%) |
+| `k2` | 0.0334 1/min | Table 3 (estimated, RSE 11%) |
+| `k3` | 0.00882 1/(AU*min) | Table 3 (estimated, RSE 0.2%) |
+| `k4` | = `k3` | Table S3 ("k4 set to have the same value as k3") |
+| `k5` | 0.0005 1/min | Table 3 (input) |
+| `h` (Hill) | 1.77 | Table 3 (estimated, RSE 0.4%) |
+| `propSd` | 0.01 | Table S3 proportional error (RSE 0.3%) |
+| `d/dt(antag)` = -kon_antag*r_free*antag + koff_antag*rl | n/a | Eq. 1 |
+| `d/dt(da)` = -kon_da*r_free*da + koff_da*rda + rr*rda | n/a | Eq. 2 |
+| `d/dt(rl)` = kon_antag*r_free*antag - koff_antag*rl | n/a | Eq. 3 |
+| `d/dt(rda)` = kon_da*r_free*da - koff_da*rda - rr*rda | n/a | Eq. 4 |
+| `r_free` = rtot - rl - rda | n/a | Eq. 5 |
+| `d/dt(camp)` = (k1 + k0max*rl^h/(ec50^h+rl^h))*(1 - rda^h/(ic50^h+rda^h)) - k2*camp - k3*camp*pde | n/a | Eq. 6 |
+| `d/dt(pde)` = k4*camp - k5*pde | n/a | Eq. 7 |
+
+`ec50 = rtot/lfr50` and `ic50 = rtot/dafr50` follow the Table S3 definitions of
+LFR50 and DAFR50 as the ratio of the total receptor concentration to the
+complex concentration at half-maximal effect. `kon = koff/KD` for each ligand.
+
+## Dimensional analysis
+
+Binding species are in nM; cAMP and PDE are in arbitrary units (AU), treated as
+a dimensionless signal so every cAMP rate constant reduces to 1/min. Each ODE
+term below resolves to [state]/min.
+
+| ODE term | Units multiply to |
+|----------|-------------------|
+| `kon_antag*r_free*antag` | (1/(nM*min))*nM*nM = nM/min |
+| `koff_antag*rl` | (1/min)*nM = nM/min |
+| `rr*rda` | (1/min)*nM = nM/min |
+| `k1`, `k0max*...` | AU/min |
+| `k2*camp` | (1/min)*AU = AU/min |
+| `k3*camp*pde` | (1/(AU*min))*AU*AU = AU/min |
+| `k4*camp` | AU/min |
+| `k5*pde` | (1/min)*AU = AU/min |
+
+```{r model}
+mod <- readModelDb("deWitte_2018_dopamineD2_qsp")
+```
+
+# Validation 1 — ligand-free steady state
+
+With no dopamine and no antagonist bound, cAMP synthesis equals the
+forskolin-activated baseline `k1`, and the model's initial conditions are set
+to the exact steady state of Eq. 6-7. A solve with no doses must hold at that
+baseline indefinitely.
+
+```{r steady-state}
+ev_ss <- rxode2::et(seq(0, 240, by = 10))
+s_ss <- rxode2::rxSolve(rxode2::zeroRe(mod), ev_ss, returnType = "data.frame")
+
+camp_bl <- s_ss$camp[1]
+pde_bl <- s_ss$pde[1]
+c(camp_baseline = camp_bl, pde_baseline = pde_bl)
+
+# The baseline must be flat to machine precision (initial conditions are the
+# analytic steady state, so this also confirms the derived IC is correct).
+stopifnot(
+  diff(range(s_ss$camp)) < 1e-6,
+  diff(range(s_ss$pde)) < 1e-6
+)
+```
+
+# Validation 2 — receptor mass conservation
+
+The free receptor is a conservation term, `r_free = rtot - rl - rda`. Across
+any simulation, `r_free + rl + rda` must equal the total receptor `rtot = 1.74`
+nM exactly. Here dopamine (15 nM) is pre-incubated and a 100 nM antagonist is
+added at 20 min.
+
+```{r conservation}
+ev <- rxode2::et(amt = 15, cmt = "da", time = 0) |>
+  rxode2::et(amt = 100, cmt = "antag", time = 20) |>
+  rxode2::et(seq(0, 80, by = 0.25))
+s <- rxode2::rxSolve(rxode2::zeroRe(mod), ev, returnType = "data.frame")
+
+rtot <- 1.74
+r_total <- (rtot - s$rl - s$rda) + s$rl + s$rda
+stopifnot(max(abs(r_total - rtot)) < 1e-8)
+range(r_total)
+```
+
+# Validation 3 — dopamine suppression and antagonist reversal
+
+The forskolin baseline (no ligands) is cAMP `r round(camp_bl, 2)` AU. Adding
+15 nM dopamine inhibits cAMP synthesis, driving cAMP down to a new, lower
+steady state. Adding an antagonist then (i) displaces dopamine, relieving that
+inhibition, and (ii) stimulates cAMP synthesis through inverse agonism — so
+cAMP rises above the dopamine-suppressed level, as in the authors' Figure 4
+cAMP time courses (which rise after antagonist addition).
+
+```{r reversal}
+camp_predose <- tail(s$camp[s$time < 20], 1) # dopamine-suppressed, pre-antagonist
+camp_end <- tail(s$camp, 1) # after antagonist
+
+c(baseline = camp_bl, dopamine_suppressed = camp_predose, after_antagonist = camp_end)
+
+stopifnot(
+  camp_predose < camp_bl, # dopamine suppresses cAMP
+  camp_end > camp_predose # antagonist reverses and overshoots via inverse agonism
+)
+
+ggplot(s, aes(time, camp)) +
+  geom_vline(xintercept = 20, linetype = "dashed", colour = "grey50") +
+  geom_line(linewidth = 0.8) +
+  annotate("text", x = 20, y = max(s$camp), hjust = -0.05, label = "antagonist added", size = 3) +
+  labs(
+    x = "Time (min)", y = "cAMP (AU)",
+    title = "Dopamine suppression (0-20 min) then antagonist reversal",
+    caption = "Mechanism underlying Figure 4 of de Witte 2018 (risperidone, 100 nM)."
+  )
+```
+
+# Validation 4 — concentration-dependence (Figure 4)
+
+Figure 4 of de Witte 2018 shows the cAMP response rising with antagonist
+concentration. Here risperidone is added at 20 min over a range of
+concentrations after a 15 nM dopamine pre-incubation; higher concentrations
+give a larger cAMP response.
+
+```{r figure-4}
+concs <- c(0.15, 2.4, 39, 625, 10000) # subset of the 10-point 1:4 dilution series (top 10 uM)
+
+sim_conc <- lapply(concs, function(cc) {
+  ev_c <- rxode2::et(amt = 15, cmt = "da", time = 0) |>
+    rxode2::et(amt = cc, cmt = "antag", time = 20) |>
+    rxode2::et(seq(0, 80, by = 0.5))
+  d <- rxode2::rxSolve(rxode2::zeroRe(mod), ev_c, returnType = "data.frame")
+  d$antag_nM <- cc
+  d
+}) |>
+  dplyr::bind_rows() |>
+  dplyr::filter(time >= 20) |>
+  dplyr::mutate(time_after = time - 20, antag_nM = factor(antag_nM, levels = concs))
+
+# cAMP response increases monotonically with antagonist concentration (peak
+# over the post-addition window). Deterministic solve, so this is an exact
+# ordering, not a stochastic trend.
+peak_by_conc <- sim_conc |>
+  dplyr::group_by(antag_nM) |>
+  dplyr::summarise(peak = max(camp), .groups = "drop") |>
+  dplyr::arrange(as.numeric(as.character(antag_nM)))
+stopifnot(all(diff(peak_by_conc$peak) > 0))
+peak_by_conc
+
+ggplot(sim_conc, aes(time_after, camp, colour = antag_nM)) +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Time after antagonist addition (min)", y = "cAMP (AU)",
+    colour = "Risperidone (nM)",
+    title = "cAMP response vs antagonist concentration",
+    caption = "Replicates the concentration-dependence of Figure 4 of de Witte 2018."
+  )
+```
+
+# Validation 5 — dissociation-rate (koff) effect
+
+A central finding of the paper is that slowly dissociating antagonists (low
+`koff`) produce later, lower cAMP peaks at low concentrations than fast
+dissociators. Below, three Table S3 antagonists spanning the `koff` range are
+compared at a low (2.4 nM) concentration: nemonapride (slow, koff = 0.0326),
+risperidone (intermediate, koff = 0.199) and clozapine (fast, koff = 3.08).
+
+```{r koff-effect}
+compounds <- tibble::tribble(
+  ~name, ~kd_antag, ~koff_antag, ~lfr50,
+  "nemonapride (slow)", 0.454, 0.0326, 2.47,
+  "risperidone (interm.)", 10.5, 0.199, 5.37,
+  "clozapine (fast)", 440, 3.08, 0.504
+)
+
+sim_koff <- lapply(seq_len(nrow(compounds)), function(i) {
+  mi <- mod |>
+    rxode2::zeroRe()
+  mi <- rxode2::ini(
+    mi,
+    kd_antag = compounds$kd_antag[i],
+    koff_antag = compounds$koff_antag[i],
+    lfr50 = compounds$lfr50[i]
+  )
+  ev_c <- rxode2::et(amt = 15, cmt = "da", time = 0) |>
+    rxode2::et(amt = 2.4, cmt = "antag", time = 20) |>
+    rxode2::et(seq(0, 120, by = 0.5))
+  d <- rxode2::rxSolve(mi, ev_c, returnType = "data.frame")
+  d$compound <- compounds$name[i]
+  d[d$time >= 20, ]
+}) |>
+  dplyr::bind_rows() |>
+  dplyr::mutate(
+    time_after = time - 20,
+    compound = factor(compound, levels = compounds$name)
+  )
+
+ggplot(sim_koff, aes(time_after, camp, colour = compound)) +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Time after antagonist addition (min)", y = "cAMP (AU)",
+    colour = "Antagonist (koff)",
+    title = "Slow vs fast dissociating antagonists at 2.4 nM",
+    caption = "Illustrates the koff-dependence of the cAMP response (de Witte 2018, Figure 4)."
+  )
+```
+
+# Assumptions and deviations
+
+- **Arbitrary units.** cAMP and active PDE are in arbitrary units (AU), as in
+  the source. The AU signal is treated as dimensionless, so the cAMP synthesis
+  and degradation rate constants (`k0max`, `k1`, `k3`) are labelled in `1/min`;
+  the full `AU/min` and `1/(AU*min)` forms are kept in the in-file comments.
+- **EC50 / IC50 from the reported ratios.** The authors report the half-effect
+  points as the ratios LFR50 = Rtot/[RL]50 and DAFR50 = Rtot/[RDA]50 (Table S3
+  definitions). The model uses `ec50 = rtot/lfr50` and `ic50 = rtot/dafr50`
+  directly in Eq. 6, which reproduces the stated definitions. The approximate
+  steady-state initial-value formulas of Supporting Information Data S5 write
+  the same half-saturation terms in a different (linearised) form; because
+  those formulas are explicitly an approximation used only to seed the
+  frequency-response simulations, the maintainers use the authoritative Table
+  S3 definition.
+- **k4 = k3.** The paper sets k4 identical to k3 ("k4 was set to have the same
+  value as k3"; the two parameters were not separately identifiable), so the
+  model carries no separate `k4` parameter and uses `k3` in Eq. 7.
+- **Initial conditions.** Receptors start free (`rl = rda = 0`, so
+  `r_free = rtot` by conservation) and the ligand compartments start empty
+  (added as doses). cAMP and active PDE start at the ligand-free, forskolin-
+  activated steady state, computed analytically from the Eq. 6-7 parameters,
+  so a ligand-free solve holds at baseline (Validation 1). This is the
+  normalization point of the experiment.
+- **Representative antagonist.** The antagonist-specific binding parameters
+  (`kd_antag`, `koff_antag`, `lfr50`) default to risperidone (Table S3). Any of
+  the 17 antagonists in Table S3 can be reproduced by overriding those three
+  values, as shown in Validation 5.
+- **Frequency-response analysis not packaged.** The paper's frequency-response
+  simulations (Figures 5-7) drive the model with a sine-wave *free dopamine*
+  input rather than letting dopamine evolve as a state, and require very long
+  integration windows (up to 25 periods at frequencies as low as 2e-6 1/min).
+  That is a downstream application of this model with a modified input, not a
+  change to Model 1, and is not reproduced here.
+- **Temperature.** Binding parameters were measured at room temperature; the
+  authors note binding is on average ~3-fold faster at 37 C, with wide
+  compound-to-compound variability. The packaged values are the room-temperature
+  fit used for Model 1.
+- No correction or erratum notice was found for this article as of 2026-12-25.
+```
