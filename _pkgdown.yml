@@ -15284,6 +15284,8 @@ navbar:
         href: articles/Xie_2019_thymol_mouse_pk.html
       - text: "Tiamulin chicken (Xiao 2016)"
         href: articles/Xiao_2016_tiamulin_chicken.html
+      - text: "Tiamulin duck (Elazab 2020)"
+        href: articles/Elazab_2020_tiamulin_duck.html
       - text: "Tiapride (Huang 2026)"
         href: articles/Huang_2026_tiapride.html
       - text: "Ticagrelor (Almquist 2016)"
@@ -18449,6 +18451,7 @@ articles:
   - articles/ElMessaoudi_2024_bulevirtide
   - articles/ElTahtawy_2008_ivermectin
   - articles/ElassaissSchaap_2017_pembrolizumab
+  - articles/Elazab_2020_tiamulin_duck
   - articles/Elbadawy_2015_diclofenac_sulfamonomethoxine_goat
   - articles/Elbadawy_2016_sulfonamides_goat
   - articles/Elbadawy_2019_tylvalosin_turkey

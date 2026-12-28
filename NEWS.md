@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Schirm 2020 pneumococcal lung infection immune-response QSP model ([doi:10.1371/journal.pone.0243147](https://doi.org/10.1371/journal.pone.0243147)) -- mice with *Streptococcus pneumoniae* lung infection, with ampicillin and NOX-D19 therapy.
+- Add Elazab 2020 tiamulin ([doi:10.3389/fvets.2020.603950](https://doi.org/10.3389/fvets.2020.603950)) -- ex vivo kill of *Mycoplasma anatis* in plasma from healthy Muscovy ducks.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
