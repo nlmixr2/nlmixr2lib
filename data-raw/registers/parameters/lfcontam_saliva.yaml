@@ -1,0 +1,18 @@
+names:
+- lfcontam_saliva
+- fcontam_saliva
+type: log-transformed-pk
+role: 'Fraction of an oral dose that remains in the mouth as residue and contaminates
+  the saliva samples, applied as a bioavailability on a duplicate dose record into
+  the canonical `saliva` compartment: `f(saliva) <- fcontam_saliva`, with the same
+  amount also dosed to `depot`. The residue then empties first-order through `kel_saliva`.
+  `lfcontam_saliva` is the log-transformed `ini()` primary; IIV is `etalfcontam_saliva`.'
+example_models: Kruizinga_2022_clonazepam.R
+notes: 'Deliberately NOT `fsaliva`: in this register `fsaliva` is the saliva:plasma
+  concentration ratio of the `f<matrix>` family, and the founding paper''s own symbol
+  `F saliva` would collide with it. The residue does not pass through `central` and
+  does not reduce the systemic dose, so the depot dose record keeps its full amount
+  (`f(depot)` is unaffected). Applies to any oral liquid, buccal or sublingual formulation
+  whose residue is measured in saliva early after the dose.'
+gloss: canonical fraction of an oral dose left as residue in the saliva compartment
+section: Paper-named mechanistic parameters

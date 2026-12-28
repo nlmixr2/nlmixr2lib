@@ -1,0 +1,31 @@
+names:
+- SARS_IGG_TITER_BL
+type: continuous
+scope: specific
+units: (reciprocal dilution)
+description: Anti-SARS-CoV-2 spike binding IgG titer at the model's time zero (the
+  day of the second vaccine dose)
+source_aliases:
+- alias: initial
+  note: '`initial` -- source spelling in `Stoddard_2023_mrna1273_igg.R`; no value
+    transformation.'
+  from: bullet
+- alias: initial
+  note: '`initial` -- Stoddard 2023 Supplementary Table S1 rows ''beta kel, initial''
+    and ''beta Tin, initial''.'
+  from: bullet
+example_models: Stoddard_2023_mrna1273_igg.R
+notes: 'Reference: continuous; the reference is read from the model equations Initial
+  condition of the antibody state and an uncentred linear covariate on the log-scale
+  elimination rate and production duration (Monolix default form, log(p) = log(p_pop)
+  + beta * initial + eta). Stoddard 2023 does not state the IgG assay or its units,
+  and the supplementary IgG VPC (Figure S6) reproduces the nAb VPC of Figure 1, so
+  the scale cannot be read from the paper. The coefficients (about -3e-6 per unit)
+  are only meaningful on a scale of order 1e5 at the second dose, which is the ELISA
+  end-point titer scale reported for the same participants (Jackson 2020; Anderson
+  2020). The covariate effects scale with the units, so supply the titer on that scale.
+  Member of the `<ANALYTE>_BL` anchor-value family with the `SARS_` prefix. Distinct
+  from `SARS_NEUTRALIZING_TITER_BL` (functional neutralization) and from `SARS_SEROPOS`
+  (binary serostatus).'
+gloss: canonical for anti-SARS-CoV-2 spike binding IgG titer at the model's time zero
+section: Infectious disease

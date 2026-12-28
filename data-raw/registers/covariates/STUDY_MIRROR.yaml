@@ -1,0 +1,14 @@
+names:
+- STUDY_MIRROR
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in the MIRROR dose-finding study (NCT01457924; phase
+  2; SC ofatumumab dose-ranging in RRMS), 0 = other study in the Yu 2022 pooled analysis.
+reference_category: '0 (non-MIRROR studies: OMS115102, APLIOS, ASCLEPIOS I, ASCLEPIOS
+  II).'
+example_models: Yu_2022_ofatumumab.R
+notes: Captures a between-study shift in the B cell elimination rate not explained
+  by the other covariates in the final model.
+gloss: canonical for MIRROR dose-finding study indicator
+section: Formulation / assay / study

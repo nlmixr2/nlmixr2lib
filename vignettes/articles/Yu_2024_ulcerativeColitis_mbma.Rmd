@@ -1,0 +1,677 @@
+---
+title: "Biologics and small targeted molecules for ulcerative colitis: clinical remission, clinical response and endoscopic improvement MBMA (Yu 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Biologics and small targeted molecules for ulcerative colitis: clinical remission, clinical response and endoscopic improvement MBMA (Yu 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Yu B, Jin S, Han J, Xu J, Zhang S, Li Y, Ma X, Wang X, Zhao L. Quantitative
+evaluation of the time-course and efficacy of targeted agents for ulcerative
+colitis. *Front Pharmacol.* 2024;15:1399963.
+[doi:10.3389/fphar.2024.1399963](https://doi.org/10.3389/fphar.2024.1399963).
+
+Yu 2024 is a longitudinal model-based meta-analysis (MBMA) of 12 biologics and
+small targeted molecules in moderate-to-severe ulcerative colitis, built from
+35 randomised controlled trials (95 arms, 15,585 patients). It fits **three
+independent models**, one per end point, each a logistic regression of the
+study-arm proportion of responders on time, drug and dose, and this package
+ships each as its own model file:
+
+| Model file | End point | Output | Trials |
+|---|---|---|---|
+| `Yu_2024_ulcerativeColitis_clinrem_mbma` | clinical remission (full or partial Mayo score) | `prob_clinrem` | 30 |
+| `Yu_2024_ulcerativeColitis_clinresp_mbma` | clinical response | `prob_clinresp` | 34 |
+| `Yu_2024_ulcerativeColitis_endoimp_mbma` | endoscopic improvement | `prob_endoimp` | 34 |
+
+The authors published the R code of the three final models
+(Supplementary Material, `nlme::gnls()`), and the encoding follows that code
+wherever it is more specific than the printed equations.
+
+Simulation scope is the **study arm**: the output is the expected proportion
+of an arm's patients meeting the end point, the covariates are arm means or
+arm percentages, and a dose enters as a per-drug covariate column
+(`CONMED_<drug>_DOSE`, 0 = not received), not as an rxode2 dose event.
+
+```{r models}
+modNames <- c(
+  clinrem = "Yu_2024_ulcerativeColitis_clinrem_mbma",
+  clinresp = "Yu_2024_ulcerativeColitis_clinresp_mbma",
+  endoimp = "Yu_2024_ulcerativeColitis_endoimp_mbma"
+)
+outNames <- c(clinrem = "prob_clinrem", clinresp = "prob_clinresp", endoimp = "prob_endoimp")
+uis <- lapply(modNames, function(nm) rxode2::rxode2(readModelDb(nm)))
+```
+
+# Population
+
+All three models share one systematic review (Results 'Database overview',
+Table 1): 35 trials in adults with moderate-to-severe ulcerative colitis
+(search to 9 April 2023), 95 arms, 15,585 patients, mean age 41.2 years, 59.3%
+men, 7.1 years since diagnosis. Per-drug arm medians: age 39.8-42.6 years,
+weight 70.0-81.8 kg, disease duration 5.9-8.9 years, prior anti-TNF 0-77.2%,
+concomitant corticosteroids 30.1-55.8%. Clinical remission is reported by 30
+trials, clinical response and endoscopic improvement by 34. Missing arm
+covariates were imputed with the mean of the available arms.
+
+```{r population}
+popTab <- tibble::tribble(
+  ~Characteristic, ~Value,
+  "Trials / arms / patients", "35 / 95 / 15,585",
+  "Mean age (years)", "41.2",
+  "Men (%)", "59.3",
+  "Disease duration (years)", "7.1",
+  "Prior anti-TNF (%, median of arms)", "22.4",
+  "Concomitant corticosteroid (%, median of arms)", "46.0"
+)
+knitr::kable(popTab, caption = "Analysis population (Results 'Database overview' and Table 1 'Total').")
+```
+
+# Source trace
+
+```{r source-trace-equations}
+traceEq <- tibble::tribble(
+  ~Element, ~Source,
+  "Binomial arm proportion, logit link, P = expit(E0 + Edrug)", "Equations 1-3; supplement code `yp = 1/(1+exp(-emax))`",
+  "Remission placebo E0 = B + A (1 - exp(-kpbo t))", "Equation 4; Results 'Clinical remission model'; code `ba + A*(1-exp(-exp(kp)*week))`",
+  "Response / endoscopic placebo", "Restricted cubic splines (Results), a pre-computed `pla` data column in the code; digitised here from Figure 4B and 4C",
+  "Drug onset 1 - exp(-k t)", "Equation 6; code `emtime`; Table 2 'Time-course model'",
+  "Dose-independent Emax (ED50 fixed to 0) or linear slope * dose", "Equations 6-7; Table 2 footnotes b and c",
+  "Power covariate (COV / mean)^theta", "Equation 11; Table 2 footnote d",
+  "Additive covariate (COV - mean) * theta, repeated in every drug term of the code", "Equation 10; Table 2 footnote e; supplement code",
+  "Residual SD = sigma * sqrt(P (1 - P) / N)", "Equation 9; code `varPower(fixed = 0.5)`",
+  "Drug terms gated off at week 0", "Code `(week != 0)`"
+)
+knitr::kable(traceEq, caption = "Equations and their source locations.")
+
+traceIni <- bind_rows(lapply(names(uis), function(m) {
+  ini <- uis[[m]]$iniDf
+  ini <- ini[!is.na(ini$ntheta), ]
+  tibble(Model = m, Parameter = ini$name, Value = signif(ini$est, 4), Fixed = ini$fix)
+}))
+knitr::kable(traceIni, caption = "Every ini() value of the three models; the in-file comment beside each states its Table 2 or Results source. Rate constants are stored as log values of the printed (back-transformed) Table 2 rates.")
+```
+
+# Simulation population and helpers
+
+Figure 4 and the Results 'Model simulation' values are for a hypothetical
+population with disease duration 7 years, age 40 years, 50% with prior anti-TNF
+treatment and 50% on concomitant corticosteroids. The same population is used
+here. `N_ARM` only scales the residual and does not change a typical-value
+prediction.
+
+```{r helpers}
+simPop <- list(T_DIAG_UC = 7, AGE = 40, PRIOR_TNF_PCT = 50, CONMED_STEROID_PCT = 50)
+
+#' Build an rxode2 input frame with one id per row of `arms` (columns lab, col,
+#' dose), observed at `times`, for the model `ui`. Every covariate column the
+#' model declares is created; the drug columns are 0 except the arm's own.
+makeArmData <- function(ui, arms, times, cov = simPop, nArm = 100) {
+  cd <- names(ui$meta$covariateData)
+  do.call(rbind, lapply(seq_len(nrow(arms)), function(i) {
+    d <- data.frame(id = i, time = times, N_ARM = nArm)
+    for (cc in cd[cd != "N_ARM"]) d[[cc]] <- if (cc %in% names(cov)) cov[[cc]] else 0
+    if (!is.na(arms$col[i])) d[[arms$col[i]]] <- arms$dose[i]
+    d
+  }))
+}
+
+#' Typical-value (no residual) solve of `ui` for `arms`; returns one row per
+#' arm and time with the arm label attached.
+solveArms <- function(ui, arms, times, ...) {
+  sol <- rxode2::rxSolve(rxode2::zeroRe(ui, "sigma"), makeArmData(ui, arms, times, ...),
+                         returnType = "data.frame")
+  # rxode2 drops the id column when only one id is solved.
+  if (is.null(sol$id)) sol$id <- 1L
+  mutate(sol, lab = arms$lab[as.integer(id)])
+}
+
+# Figure 4 legend label -> covariate column and once-daily / per-administration
+# dose. Doses only matter where the model is graded.
+regimen <- tibble::tribble(
+  ~lab,                  ~col,                         ~dose,
+  "placebo",             NA_character_,                 0,
+  "infliximab",          "CONMED_INFLIXIMAB_DOSE",      5,
+  "adalimumab",          "CONMED_ADALIMUMAB_DOSE",     40,
+  "golimumab",           "CONMED_GOLIMUMAB_DOSE",     100,
+  "vedolizumab",         "CONMED_VEDOLIZUMAB_DOSE",   300,
+  "etrolizumab",         "CONMED_ETROLIZUMAB_DOSE",   105,
+  "ustekinumab",         "CONMED_USTEKINUMAB_DOSE",   130,
+  "mirikizumab",         "CONMED_MIRIKIZUMAB_DOSE",   300,
+  "tofacitinib",         "CONMED_TOFACITINIB_DOSE",    10,
+  "filgotinib",          "CONMED_FILGOTINIB_DOSE",    200,
+  "filgotinib 100 mg",   "CONMED_FILGOTINIB_DOSE",    100,
+  "upadacitinib",        "CONMED_UPADACITINIB_DOSE",   45,
+  "upadacitinib 7.5 mg", "CONMED_UPADACITINIB_DOSE",  7.5,
+  "upadacitinib 15 mg",  "CONMED_UPADACITINIB_DOSE",   15,
+  "upadacitinib 30 mg",  "CONMED_UPADACITINIB_DOSE",   30,
+  "upadacitinib 45 mg",  "CONMED_UPADACITINIB_DOSE",   45,
+  "ozanimod",            "CONMED_OZANIMOD_DOSE",        1,
+  "etrasimod 1 mg",      "CONMED_ETRASIMOD_DOSE",       1,
+  "etrasimod 2 mg",      "CONMED_ETRASIMOD_DOSE",       2
+)
+```
+
+# Reproducing Figure 4 (time course over 60 weeks)
+
+Figure 4A-C plots the simulated typical time course of every regimen over 60
+weeks, with placebo dashed. These are **predictions**, so matching them checks
+the whole encoding. The maintainers digitised the curves that can be followed
+by colour from the 300 dpi figure of the article PDF at weeks 8, 12, 24 and 50
+(values in percent; `NA` where the curve is hidden by another).
+
+Two of the models need the figure for more than a check. The clinical response
+and endoscopic improvement placebo terms are restricted cubic splines that the
+paper does not publish, so the dashed placebo curves of Figure 4B and 4C are
+built into those two model files (see 'Assumptions and deviations'). For them,
+the drug curves are the independent check: each drug's distance from placebo on
+the logit scale is set by Table 2 alone.
+
+```{r fig4-data}
+# Digitised from Figure 4A-C at weeks 8, 12, 24, 50 (percent).
+digWeeks <- c(8, 12, 24, 50)
+digA <- list(
+  placebo = c(8.7, 10.3, 10.4, 10.4), infliximab = c(28.6, 32.6, 32.9, 32.9),
+  filgotinib = c(NA, 18.1, 24.4, 31.2), upadacitinib = c(26.0, 29.8, 30.1, 30.1),
+  vedolizumab = c(24.1, 27.7, 28.0, 28.0), tofacitinib = c(22.5, 26.0, 26.2, 26.2),
+  mirikizumab = c(21.1, 24.4, 24.6, 24.6), ozanimod = c(13.5, 17.7, 20.9, 22.3),
+  etrolizumab = c(18.0, 20.9, NA, 21.2)
+)
+digB <- list(
+  placebo = c(32.9, 32.5, 29.8, 24.9), infliximab = c(58.0, 57.5, 54.4, 48.2),
+  adalimumab = c(50.1, 49.5, 46.3, 40.3), golimumab = c(47.6, 46.9, 43.7, 37.9),
+  vedolizumab = c(60.9, 60.0, 57.0, 51.1), etrolizumab = c(48.7, 48.0, 44.9, 39.0),
+  mirikizumab = c(63.2, 62.6, 59.7, 53.7), ozanimod = c(42.6, 42.0, 39.0, 33.3),
+  "etrasimod 1 mg" = c(45.8, 45.1, 42.0, 36.3), tofacitinib = c(58.0, 64.1, 69.7, 67.5),
+  "upadacitinib 45 mg" = c(70.6, 78.2, 85.0, 84.8),
+  "upadacitinib 15 mg" = c(35.4, 35.6, 34.0, 29.1)
+)
+digC <- list(
+  placebo = c(18.2, 20.1, 21.9, 15.8), infliximab = c(43.0, 46.1, NA, 38.8),
+  adalimumab = c(28.6, 31.2, 33.5, 25.2), golimumab = c(40.7, 43.7, 46.4, 36.6),
+  etrolizumab = c(31.2, 34.0, 36.5, 27.7), ozanimod = c(23.9, 26.3, 28.5, 21.0),
+  "etrasimod 1 mg" = c(25.7, 28.2, 30.4, 22.6),
+  "upadacitinib 7.5 mg" = c(21.9, 24.2, 26.2, 19.1),
+  "upadacitinib 30 mg" = c(36.2, 39.2, 41.8, 32.4),
+  "upadacitinib 45 mg" = c(47.6, 50.8, 53.5, 43.4)
+)
+digToDf <- function(dig, model) {
+  bind_rows(lapply(names(dig), function(nm) tibble(model = model, lab = nm, time = digWeeks, figure = dig[[nm]])))
+}
+digAll <- bind_rows(digToDf(digA, "clinrem"), digToDf(digB, "clinresp"), digToDf(digC, "endoimp")) |>
+  filter(!is.na(figure))
+```
+
+Figure 4B labels the three lower upadacitinib doses as one curve
+("upadacitinib 7.5/15/30 mg"): the clinical response model gives them one
+shared effect, so any of the three doses reproduces it (15 mg is used).
+
+```{r fig4-solve, message = FALSE, warning = FALSE}
+# Deterministic typical-value solves: rxode2 warns that there is no omega and,
+# after zeroRe(), no sigma, which is expected here.
+timesFine <- sort(unique(c(seq(0, 60, by = 0.5), digWeeks)))
+labsFor <- list(
+  clinrem = c("placebo", "infliximab", "adalimumab", "golimumab", "vedolizumab",
+              "etrolizumab", "ustekinumab", "mirikizumab", "tofacitinib",
+              "filgotinib", "upadacitinib", "ozanimod"),
+  clinresp = c("placebo", "infliximab", "adalimumab", "golimumab", "vedolizumab",
+               "etrolizumab", "ustekinumab", "mirikizumab", "tofacitinib",
+               "filgotinib", "filgotinib 100 mg", "upadacitinib 15 mg",
+               "upadacitinib 45 mg", "ozanimod", "etrasimod 1 mg", "etrasimod 2 mg"),
+  endoimp = c("placebo", "infliximab", "adalimumab", "golimumab", "vedolizumab",
+              "etrolizumab", "ustekinumab", "mirikizumab", "tofacitinib",
+              "filgotinib", "upadacitinib 7.5 mg", "upadacitinib 15 mg",
+              "upadacitinib 30 mg", "upadacitinib 45 mg", "ozanimod",
+              "etrasimod 1 mg", "etrasimod 2 mg")
+)
+simFig4 <- bind_rows(lapply(names(uis), function(m) {
+  arms <- regimen |> filter(lab %in% labsFor[[m]])
+  solveArms(uis[[m]], arms, timesFine) |>
+    transmute(model = m, lab, time, pct = 100 * .data[[outNames[[m]]]])
+}))
+```
+
+```{r fig4-plot, fig.height = 10, fig.cap = "Replicates Figure 4A-C of Yu 2024: typical time course at the simulation population (lines); digitised published values (points)."}
+ggplot(simFig4, aes(time, pct, colour = lab)) +
+  geom_line(aes(linetype = lab == "placebo")) +
+  geom_point(data = digAll, aes(time, figure), shape = 1, size = 2) +
+  facet_wrap(~model, ncol = 1, scales = "free_y") +
+  scale_linetype_manual(values = c(`FALSE` = "solid", `TRUE` = "dashed"), guide = "none") +
+  labs(x = "Week", y = "Percent of arm meeting the end point", colour = NULL) +
+  theme_bw()
+```
+
+```{r fig4-table}
+cmpFig4 <- digAll |>
+  inner_join(simFig4, by = c("model", "lab", "time")) |>
+  mutate(diff = pct - figure)
+cmpFig4 |>
+  mutate(pct = round(pct, 1), diff = round(diff, 2)) |>
+  dplyr::rename(Model = model, Regimen = lab, Week = time, "Figure 4 (%)" = figure,
+                "Model (%)" = pct, "Model - figure (pp)" = diff) |>
+  knitr::kable(caption = "Model against digitised Figure 4 values.")
+```
+
+The clinical response and endoscopic improvement drug curves match the figure
+within 0.6 percentage points. The clinical remission curves run about 0.5
+percentage points above the figure, uniformly across placebo and drugs (see
+'Clinical remission: Figure 4A and the duration reference' below).
+
+```{r fig4-gate}
+gate4 <- cmpFig4 |> group_by(model) |>
+  summarise(maxAbs = max(abs(diff)), medianDiff = median(diff), .groups = "drop")
+knitr::kable(gate4, digits = 2, caption = "Largest and median model - figure difference (percentage points).")
+# Deterministic comparison: typical-value solves at the published parameters
+# against fixed digitised values, so tight bounds are appropriate.
+stopifnot(
+  gate4$maxAbs[gate4$model == "clinresp"] < 0.8,
+  gate4$maxAbs[gate4$model == "endoimp"] < 0.5,
+  gate4$maxAbs[gate4$model == "clinrem"] < 1.0,
+  abs(gate4$medianDiff[gate4$model == "clinrem"] - 0.45) < 0.15
+)
+```
+
+## Week-12 values quoted in the Results
+
+Results 'Model simulation' quotes the Week-12 values of the leading regimens.
+They come from a 10,000-replicate Monte Carlo simulation and are the medians
+of that simulation.
+
+```{r week12}
+quoted <- tibble::tribble(
+  ~model,     ~lab,                 ~paper,
+  "clinrem",  "infliximab",          33.1,
+  "clinrem",  "golimumab",           31.7,
+  "clinrem",  "upadacitinib",        30.1,
+  "clinresp", "upadacitinib 45 mg",  78.2,
+  "clinresp", "tofacitinib",         63.8,
+  "clinresp", "ustekinumab",         63.6,
+  "endoimp",  "upadacitinib 45 mg",  50.8,
+  "endoimp",  "infliximab",          46.1
+)
+cmp12 <- quoted |>
+  inner_join(simFig4 |> filter(time == 12), by = c("model", "lab")) |>
+  mutate(diff = pct - paper)
+cmp12 |>
+  select(-time) |>
+  mutate(pct = round(pct, 2), diff = round(diff, 2)) |>
+  dplyr::rename(Model = model, Regimen = lab, "Paper (%)" = paper,
+                "Model (%)" = pct, "Model - paper (pp)" = diff) |>
+  knitr::kable(caption = "Week-12 values quoted in Results 'Model simulation'.")
+stopifnot(
+  all(abs(cmp12$diff[cmp12$lab != "golimumab"]) < 0.6),
+  # Golimumab and upadacitinib share the remission Emax 1.35 in Table 2, so
+  # the model predicts them equal; the paper quotes 31.7 and 30.1.
+  abs(cmp12$pct[cmp12$lab == "golimumab"] - cmp12$pct[cmp12$model == "clinrem" & cmp12$lab == "upadacitinib"]) < 1e-6
+)
+```
+
+Every quoted value is reproduced within 0.6 percentage points except
+golimumab in clinical remission (31.7%). Golimumab and upadacitinib carry the
+same remission effect in Table 2 (1.35), so the model predicts the same value
+for both. The paper quotes 30.1% for upadacitinib, and Figure 4A draws both
+curves at about 30.1%, so the 31.7% golimumab value reflects the Monte Carlo
+summary rather than the fitted model.
+
+## Onset times
+
+Results quotes ET90 values, the time to 90% of the maximum effect: placebo 8.9
+weeks (remission), adalimumab 12.1, filgotinib 47.1 and ozanimod 23.1 weeks
+(remission), and the JAK inhibitors 22.4 weeks (response). The paper does not
+say on which scale these are computed. For the JAK class, log(10)/k gives
+22.4 weeks from the printed k = 0.103. For placebo, 90% of the plateau on the
+probability scale gives about 8.7 weeks. For the three remission drugs,
+log(10)/k gives 11.6, 48.4 and 23.5 weeks, within 5% of the quoted values,
+which suggests they were computed from unrounded rate constants.
+
+```{r et90}
+et90Tab <- tibble(
+  quantity = c("JAK inhibitors (response)", "adalimumab (remission)",
+               "filgotinib (remission)", "ozanimod (remission)"),
+  paper = c(22.4, 12.1, 47.1, 23.1),
+  log10OverK = log(10) / exp(c(
+    uis$clinresp$iniDf$est[uis$clinresp$iniDf$name == "lkdrug_jak"],
+    uis$clinrem$iniDf$est[uis$clinrem$iniDf$name == "lkdrug_adalimumab"],
+    uis$clinrem$iniDf$est[uis$clinrem$iniDf$name == "lkdrug_filgotinib"],
+    uis$clinrem$iniDf$est[uis$clinrem$iniDf$name == "lkdrug_ozanimod"]
+  ))
+)
+pboRem <- simFig4 |> filter(model == "clinrem", lab == "placebo")
+pboEt90 <- approx(pboRem$pct, pboRem$time, xout = 0.9 * max(pboRem$pct), ties = "ordered")$y
+et90Tab <- bind_rows(tibble(quantity = "placebo (remission, probability scale)", paper = 8.9, log10OverK = pboEt90), et90Tab)
+et90Tab |>
+  dplyr::rename(Quantity = quantity, "Paper (weeks)" = paper, "Model (weeks)" = log10OverK) |>
+  knitr::kable(digits = 1, caption = "ET90: quoted in the Results and computed from the model (log(10)/k; placebo on the probability scale).")
+stopifnot(all(abs(et90Tab$log10OverK / et90Tab$paper - 1) < 0.05))
+```
+
+# Table 2 internal consistency
+
+`gnls()` reports Wald intervals, symmetric about the estimate, and Table 2
+prints the rate constants back-transformed from the log scale, whose intervals
+are then symmetric on the log scale. Every Table 2 estimate can therefore be
+checked against the midpoint of its own interval. The check allows for the
+rounding of three printed significant figures in the estimate and both bounds,
+and flags a row more than twice that tolerance away (the placebo rate constant,
+printed to two figures, sits at 1.3 times it).
+
+```{r table2-check}
+tab2 <- tibble::tribble(
+  ~model, ~row, ~est, ~lo, ~hi, ~logScale,
+  "clinrem", "Placebo intercept B", -39.26, -142.73, 64.22, FALSE,
+  "clinrem", "Placebo asymptote A", 37.04, -66.38, 140.45, FALSE,
+  "clinrem", "Placebo k", 0.66, 0.34, 1.27, TRUE,
+  "clinrem", "Infliximab", 1.48, 1.28, 1.67, FALSE,
+  "clinrem", "Adalimumab", 0.864, 0.609, 1.12, FALSE,
+  "clinrem", "Golimumab", 1.35, 0.930, 1.78, FALSE,
+  "clinrem", "Vedolizumab", 1.24, 1.01, 1.47, FALSE,
+  "clinrem", "Etrolizumab", 0.859, 0.629, 1.09, FALSE,
+  "clinrem", "Ustekinumab", 0.864, 0.564, 1.16, FALSE,
+  "clinrem", "Mirikizumab", 1.06, 0.832, 1.29, FALSE,
+  "clinrem", "Tofacitinib", 1.15, 0.911, 1.39, FALSE,
+  "clinrem", "Filgotinib", 1.54, 1.20, 1.88, FALSE,
+  "clinrem", "Upadacitinib", 1.35, 1.10, 1.60, FALSE,
+  "clinrem", "Ozanimod", 0.934, 0.153, 1.71, FALSE,
+  "clinrem", "k adalimumab", 0.198, 0.0766, 0.511, TRUE,
+  "clinrem", "k filgotinib", 0.0476, 0.0242, 0.0936, TRUE,
+  "clinrem", "k ozanimod", 0.0978, 0.00699, 1.37, TRUE,
+  "clinrem", "COV duration (E drug)", 0.589, -0.0455, 1.22, FALSE,
+  "clinrem", "COV duration (E0)", 0.695, 0.385, 1.01, FALSE,
+  "clinresp", "Infliximab", 1.03, 0.852, 1.22, FALSE,
+  "clinresp", "Adalimumab", 0.704, 0.618, 0.790, FALSE,
+  "clinresp", "Golimumab", 0.616, 0.425, 0.807, FALSE,
+  "clinresp", "Vedolizumab", 1.15, 1.01, 1.29, FALSE,
+  "clinresp", "Etrolizumab", 0.661, 0.477, 0.845, FALSE,
+  "clinresp", "Ustekinumab", 1.30, 1.01, 1.59, FALSE,
+  "clinresp", "Mirikizumab", 1.27, 1.07, 1.46, FALSE,
+  "clinresp", "Tofacitinib", 1.88, 1.28, 2.47, FALSE,
+  "clinresp", "Filgotinib (slope)", 6.87e-3, 5.09e-3, 8.66e-3, FALSE,
+  "clinresp", "Upadacitinib 7.5/15/30 mg", 0.234, -0.762, 1.23, FALSE,
+  "clinresp", "Upadacitinib 45 mg", 2.90, 2.004, 3.79, FALSE,
+  "clinresp", "Ozanimod", 0.428, 0.263, 0.594, FALSE,
+  "clinresp", "Etrasimod (slope)", 0.544, 0.442, 0.646, FALSE,
+  "clinresp", "k JAK inhibitor", 0.103, 0.0679, 0.157, TRUE,
+  "clinresp", "COV duration (E drug)", -0.829, -1.26, -0.395, FALSE,
+  "clinresp", "COV TNF (E0)", -2.90e-3, -4.65e-3, -1.16e-3, FALSE,
+  "clinresp", "COV age (E drug)", -2.31e-3, -5.17e-3, 5.53e-4, FALSE,
+  "clinresp", "COV corticosteroid (E drug)", -0.759, -1.07, -0.444, FALSE,
+  "endoimp", "Infliximab", 1.22, 1.07, 1.37, FALSE,
+  "endoimp", "Adalimumab", 0.586, 0.453, 0.718, FALSE,
+  "endoimp", "Golimumab", 1.12, 0.880, 1.37, FALSE,
+  "endoimp", "Vedolizumab", 1.18, 0.947, 1.40, FALSE,
+  "endoimp", "Etrolizumab", 0.715, 0.529, 0.900, FALSE,
+  "endoimp", "Ustekinumab", 0.751, 0.463, 1.04, FALSE,
+  "endoimp", "Mirikizumab", 0.763, 0.559, 0.967, FALSE,
+  "endoimp", "Tofacitinib", 0.732, 0.508, 0.957, FALSE,
+  "endoimp", "Filgotinib", 0.721, 0.551, 0.892, FALSE,
+  "endoimp", "Upadacitinib (slope)", 3.18e-2, 2.52e-2, 3.74e-2, FALSE,
+  "endoimp", "Ozanimod", 0.348, 0.0946, 0.601, FALSE,
+  "endoimp", "Etrasimod (slope)", 0.442, 0.333, 0.552, FALSE,
+  "endoimp", "COV duration (E drug)", -5.38e-4, -7.20e-4, -3.55e-4, FALSE,
+  "endoimp", "COV duration (E0)", -1.24, -1.60, -0.873, FALSE,
+  "endoimp", "COV TNF (E drug)", -2.85e-2, -3.82e-2, -1.88e-2, FALSE
+)
+# Unit of the third significant figure of a printed value.
+sigUnit <- function(x) 10^(floor(log10(abs(x))) - 2)
+tab2 <- tab2 |>
+  mutate(
+    mid = ifelse(logScale, sqrt(abs(lo * hi)), (lo + hi) / 2),
+    # Table 2 prints three significant figures. The largest |estimate -
+    # midpoint| that rounding alone can produce is half a unit of the
+    # estimate's last digit plus half the midpoint's share of the bounds'.
+    tol = sigUnit(est) / 2 + ifelse(
+      logScale,
+      mid * (sigUnit(lo) / lo + sigUnit(hi) / hi) / 4,
+      (sigUnit(lo) + sigUnit(hi)) / 4
+    ),
+    offset = (est - mid) / tol
+  )
+tab2 |>
+  filter(abs(offset) > 2) |>
+  dplyr::rename(Model = model, "Table 2 row" = row, Estimate = est, "CI midpoint" = mid,
+                "(estimate - midpoint) / rounding tolerance" = offset) |>
+  select(-lo, -hi, -logScale, -tol) |>
+  knitr::kable(digits = 4, caption = "Table 2 rows whose estimate is not at the midpoint of its interval.")
+stopifnot(
+  sum(abs(tab2$offset) > 2) == 1,
+  tab2$row[abs(tab2$offset) > 2] == "Upadacitinib (slope)"
+)
+```
+
+Of the 52 rows, one estimate is off its interval midpoint: the endoscopic
+improvement slope of upadacitinib, printed 3.18e-2 against a midpoint of
+3.13e-2. Three other numbers in the paper point to 3.13e-2: the bootstrap
+median of the same row (3.14e-2), the quoted Week-12 value for upadacitinib
+45 mg (50.8%, which 3.18e-2 would put at 51.3%), and all four upadacitinib
+curves of Figure 4C, which match 3.13e-2. The endoscopic improvement model
+uses 3.13e-2.
+
+```{r upa-check}
+upaArms <- regimen |> filter(lab %in% c("placebo", "infliximab", "upadacitinib 45 mg"))
+uiPrinted <- rxode2::ini(uis$endoimp, slope_upadacitinib = 3.18e-2)
+upaCmp <- bind_rows(
+  solveArms(uis$endoimp, upaArms, 12) |> mutate(slope = "3.13e-2 (model)"),
+  solveArms(uiPrinted, upaArms, 12) |> mutate(slope = "3.18e-2 (printed)")
+) |>
+  transmute(slope, lab, pct = 100 * prob_endoimp)
+knitr::kable(upaCmp, digits = 2, caption = "Endoscopic improvement at Week 12 (%): the Results quote 46.1 for infliximab and 50.8 for upadacitinib 45 mg.")
+stopifnot(
+  abs(upaCmp$pct[upaCmp$slope == "3.13e-2 (model)" & upaCmp$lab == "upadacitinib 45 mg"] - 50.8) < 0.1,
+  abs(upaCmp$pct[upaCmp$slope == "3.18e-2 (printed)" & upaCmp$lab == "upadacitinib 45 mg"] - 50.8) > 0.4
+)
+```
+
+# Covariate effects
+
+The arm covariates move each end point as the paper describes: younger arms
+with shorter disease duration, less prior anti-TNF exposure and fewer patients
+on corticosteroids respond better. The plot varies one covariate at a time
+around the simulation population for an infliximab arm at Week 12.
+
+```{r covariates, message = FALSE, warning = FALSE, fig.cap = "Week-12 infliximab arm proportion against one arm covariate at a time (others at the simulation population)."}
+covGrid <- list(
+  T_DIAG_UC = seq(4, 11, by = 0.5),
+  AGE = seq(34, 47, by = 1),
+  PRIOR_TNF_PCT = seq(0, 100, by = 10),
+  CONMED_STEROID_PCT = seq(10, 80, by = 10)
+)
+inflix <- regimen |> filter(lab == "infliximab")
+covSweep <- bind_rows(lapply(names(uis), function(m) {
+  cd <- names(uis[[m]]$meta$covariateData)
+  bind_rows(lapply(intersect(names(covGrid), cd), function(cv) {
+    bind_rows(lapply(covGrid[[cv]], function(v) {
+      cov <- simPop
+      cov[[cv]] <- v
+      solveArms(uis[[m]], inflix, 12, cov = cov) |>
+        transmute(model = m, covariate = cv, value = v, pct = 100 * .data[[outNames[[m]]]])
+    }))
+  }))
+}))
+ggplot(covSweep, aes(value, pct, colour = model)) +
+  geom_line() +
+  facet_wrap(~covariate, scales = "free_x") +
+  labs(x = "Arm covariate value", y = "Week-12 infliximab arm (%)", colour = NULL) +
+  theme_bw()
+```
+
+# Residual error at the arm level
+
+The residual SD of an arm's proportion is the binomial standard error
+`sqrt(P (1 - P) / N_ARM)` times a multiplier. The paper does not report the
+multiplier (the `gnls()` residual standard error), and the models hold it at 1,
+pure binomial sampling. A stochastic solve of 200 replicate infliximab arms of
+100 patients at Week 12 shows the spread one arm-level observation carries.
+
+```{r residual-sim, message = FALSE, warning = FALSE}
+rxode2::rxSetSeed(20240620)
+dRes <- makeArmData(uis$clinrem, inflix[rep(1, 200), ], times = 12)
+simRes <- rxode2::rxSolve(uis$clinrem, dRes, returnType = "data.frame")
+resSummary <- tibble(
+  typical = 100 * simRes$prob_clinrem[1],
+  medianSim = 100 * median(simRes$sim),
+  sdSim = 100 * sd(simRes$sim),
+  expectedSd = 100 * sqrt(simRes$prob_clinrem[1] * (1 - simRes$prob_clinrem[1]) / 100)
+)
+knitr::kable(resSummary, digits = 2, caption = "Simulated infliximab clinical-remission arm proportion (%), 200 arms of 100 patients.")
+# Centre and spread of 200 draws: robust bounds, not extremes.
+stopifnot(
+  abs(resSummary$medianSim - resSummary$typical) < 2,
+  abs(resSummary$sdSim / resSummary$expectedSd - 1) < 0.25
+)
+```
+
+# NCA
+
+These models have no pharmacokinetic layer: dose enters as a covariate, there
+are no dose events and no concentrations, so a non-compartmental analysis does
+not apply. The validation above compares the models against the paper's
+published simulated time courses and quoted Week-12 values instead.
+
+# Assumptions and deviations
+
+## Placebo time course of clinical response and endoscopic improvement
+
+For clinical response and endoscopic improvement, the authors modelled placebo
+with restricted cubic splines. In the published code the spline is a
+pre-computed column of the analysis dataset (`pla`), and its knots and
+coefficients are reported nowhere. The two model files therefore use the
+dashed placebo curves of Figure 4B and 4C, digitised by the maintainers from
+the 300 dpi figure of the article PDF at 26 time points between 0.5 and 60
+weeks and interpolated linearly. The curve is held at its 0.5-week value
+before that time and at its 60-week value after it.
+
+The digitised curve is the whole placebo-arm prediction at the simulation
+population, so each model is written relative to that population (disease
+duration 7 years, age 40 years, 50% prior anti-TNF, 50% corticosteroids):
+every covariate term is re-centred there, which is exact for the additive and
+power terms of the code. The placebo curves are pinned by the paper's own
+numbers. The endoscopic improvement placebo at Week 12 (20.15%) agrees with
+the value implied by the quoted infliximab result (46.1% with an effect of
+1.22, 20.16%). The Figure 4B and 4C drug curves sit at their Table 2 distances
+from it (see 'Reproducing Figure 4').
+
+## Covariate references that the paper does not publish
+
+The code divides or subtracts each covariate by its mean over the endpoint's
+analysis dataset (for example `mean(CLRES$corticoid)`). Only one of those means
+is printed (7.53 years of disease duration for clinical remission). The
+re-centred models need three quantities that are not published:
+
+- **Clinical response, drug covariates.** At the simulation population the
+  power terms contribute a single factor, (50 / mean corticoid %)^-0.759 times
+  (7 / mean duration)^-0.829. The model carries it as the constant 0.986,
+  back-solved from ten digitised Figure 4B drug curves (one estimate per curve
+  and week, from the logit distance to placebo divided by the Table 2 effect;
+  per-curve medians 0.96 to 1.01). With it, the quoted Week-12 values for
+  upadacitinib 45 mg, tofacitinib and ustekinumab are reproduced within 0.25
+  percentage points.
+- **Clinical response, age on JAK-inhibitor arms.** On a JAK-inhibitor arm the
+  age term is multiplied by the onset factor, which needs the dataset mean age.
+  The overall mean age of Results 'Database overview', 41.2 years, is used. The
+  term is about 0.04 on the logit at the simulation population.
+- **Endoscopic improvement, disease duration away from 7 years.** The duration
+  power multiplies the dataset placebo spline, and the additive TNF and
+  duration terms sit outside it. Re-centring then leaves a small cross-term
+  that needs the dataset means. The Table 1 'Total' medians are used (22.4%
+  prior anti-TNF, 7.1 years). The cross-term is zero at 7 years and at most
+  0.11 on the logit over the 3.7-10.9-year range of Table 1.
+
+## Covariate terms repeated in every drug term
+
+In the published code the additive covariate terms of the clinical response
+model (age) and of the endoscopic improvement model (prior anti-TNF and disease
+duration) are added inside each of the code's 13 and 12 drug terms. The drug
+indicator gates only the drug effect, so the covariate term enters 13 (or 12)
+times on every arm, placebo included. Table 2 reports the per-term coefficient.
+The model files follow the code: the age coefficient is multiplied by 13, and
+the TNF and duration coefficients by 12.
+
+## Units of prior anti-TNF exposure
+
+Table 1 reports prior anti-TNF exposure as a percentage. In the clinical
+response model (one copy of the term, on placebo) the coefficient -2.90e-3 is
+only estimable on the percent scale: on a fraction scale it would move the
+logit by 0.003 across the whole range. In the endoscopic improvement model the
+term enters 12 times, and on the percent scale the coefficient -2.85e-2 would
+move the logit by about 34 units between 0% and 100% arms. That model
+therefore reads the column as a fraction (`PRIOR_TNF_PCT / 100`). The
+disease-duration term of the endoscopic model is read in years, as printed. Its
+net effect is small (-0.0065 on the logit per year), and the placebo power term
+carries most of the duration effect.
+
+## Clinical remission: Figure 4A and the duration reference
+
+The remission model is fully specified by the paper and uses the printed
+duration reference of 7.53 years. With it, the quoted Week-12 infliximab value
+(33.1%) is reproduced exactly. Figure 4A, however, sits about 0.5 percentage
+points lower for every curve, placebo included. A single duration ratio of
+0.957 instead of 7 / 7.53 = 0.930 reproduces every Figure 4A curve within 0.5
+percentage points, as if the figure had been drawn at about 7.2 years. The
+model keeps the printed 7.53; the difference is shown below.
+
+```{r rem-ratio}
+remRatio <- function(t, em, k, r) {
+  on <- if (is.na(k)) 1 else 1 - exp(-k * t)
+  100 * plogis((-39.26 + 37.04 * (1 - exp(-0.66 * t))) * r^0.695 + em * on * r^0.589)
+}
+remEm <- c(placebo = 0, infliximab = 1.48, filgotinib = 1.54, upadacitinib = 1.35,
+           vedolizumab = 1.24, tofacitinib = 1.15, mirikizumab = 1.06,
+           ozanimod = 0.934, etrolizumab = 0.859)
+remK <- c(filgotinib = 0.0476, ozanimod = 0.0978)
+remCmp <- digAll |>
+  filter(model == "clinrem") |>
+  mutate(
+    em = remEm[lab],
+    k = ifelse(lab %in% names(remK), remK[lab], NA_real_),
+    printed = mapply(remRatio, time, em, k, MoreArgs = list(r = 7 / 7.53)),
+    ratio0957 = mapply(remRatio, time, em, k, MoreArgs = list(r = 0.957))
+  )
+remGate <- remCmp |>
+  summarise(maxPrinted = max(abs(printed - figure)), maxRatio = max(abs(ratio0957 - figure)))
+knitr::kable(remGate, digits = 2, caption = "Largest |model - Figure 4A| (percentage points) at the printed 7.53-year reference and at a duration ratio of 0.957.")
+stopifnot(remGate$maxRatio < 0.5, remGate$maxPrinted > remGate$maxRatio)
+```
+
+## Residual error and between-study variability
+
+Methods Equation 8 describes between-arm random effects, but the published
+final models are `gnls()` fits, which have none. There is therefore no
+between-study variability to encode. The residual standard error (the SD of
+epsilon in Equation 9) is not reported; each model holds the multiplier of the
+binomial standard error at 1. The within-arm compound-symmetry correlation of
+the fits (`corCompSymm`) cannot be carried by a per-record rxode2 residual and
+is omitted.
+
+## Dose columns
+
+Only three dose-response relationships read the dose magnitude: filgotinib and
+etrasimod in clinical response (linear, mg once daily), and upadacitinib and
+etrasimod in endoscopic improvement (linear, mg once daily). In clinical
+response, upadacitinib has one effect at exactly 45 mg once daily and another
+at any other dose, as in the code (`dose == 45`). Every other drug column is a
+step: any positive value gives the drug's effect. Infliximab is carried in
+mg/kg. At most one drug column should be positive per arm; setting two adds
+their effects, which the models were not fitted to do.
+
+## Other source notes
+
+- The paper labels the placebo parameters of Equation 4 B (intercept) and A
+  (asymptote). In the model files they are `a_pbo` (intercept) and `b_pbo`
+  (asymptote), following the naming of the other longitudinal MBMAs in the
+  package.
+- Ustekinumab doses were normalised to a 70 kg patient (Results); the column is
+  a step in every model, so the dose metric does not affect predictions.
+- No erratum or correction for this article was found (Europe PMC and Crossref,
+  checked 2026-12-09).

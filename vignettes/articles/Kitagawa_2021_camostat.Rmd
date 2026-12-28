@@ -1,0 +1,527 @@
+---
+title: "Camostat mesylate (Kitagawa 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Camostat mesylate (Kitagawa 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Kitagawa_2021_camostat"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Kitagawa_2021_camostat"))$description`
+* Article: <https://doi.org/10.1111/cts.13052> (open access, PMC8239543)
+
+Camostat mesylate is an oral serine-protease inhibitor that, with its active
+metabolite GBPA (4-(4-guanidinobenzoyloxy)phenylacetic acid), inhibits the
+TMPRSS2 protease that SARS-CoV-2 uses for cell entry. Camostat itself is
+hydrolysed within about a minute in plasma, so Kitagawa et al. measured only
+GBPA and fitted a population PK model in which the camostat dose, converted to
+its GBPA base equivalent, is absorbed directly as GBPA. The model was then
+used to predict the daily time that steady-state GBPA concentrations stay above
+the in-vitro EC50 (178 nM) for a range of doses, dosing frequencies and
+food conditions, which set the 600 mg four-times-daily fasted (or 1 h before a
+meal) regimen of the Japanese phase III COVID-19 study.
+
+# Population
+
+The model pools two phase I studies in healthy Japanese men
+(Kitagawa 2021 Methods, "Modeling and simulation"):
+
+* **Multiple-dose study (this paper), 14 subjects, 372 GBPA concentrations.**
+  Camostat mesylate 600 mg (six 100 mg tablets) at 09:00, 13:00, 17:00 and
+  21:00 on day 1 and on days 3 to 9 (no dosing on day 2; Figure 1). The night
+  dose was always taken fasted. Cohort 1 (n = 7): day-1 morning dose fasted,
+  all other daytime doses after a meal. Cohort 2 (n = 7): day-1 daytime doses
+  30 min before a meal, day 3 to 9 daytime doses 1 h before a meal. Age 18-45
+  years (mean 27.2, SD 5.3), weight mean 63.6 kg (SD 6.2), BMI 18-25 kg/m^2.
+* **Earlier single-dose study (reference 14 of the paper), 10 subjects, 47
+  concentrations.** Camostat mesylate 200 mg or 600 mg (5 per dose), fasted.
+
+The same information is available programmatically:
+
+```{r population}
+str(rxode2::rxode(readModelDb("Kitagawa_2021_camostat"))$population)
+```
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Structure | two-compartment, first-order absorption with lag, linear elimination | Results, "Modeling and simulation"; Data S2 `ADVAN4 TRANS4` |
+| Dose | camostat dose converted to GBPA base equivalent by molecular-weight ratio | Methods, "Modeling and simulation" |
+| `lka` | log(5.91) /h | Table 2 |
+| `lcl` | log(680) L/h | Table 2 |
+| `lvc` | log(904) L | Table 2 |
+| `lq` | log(25.6) L/h | Table 2 |
+| `lvp` | log(151) L | Table 2 |
+| `ltlag` | log(0.319) h | Table 2 |
+| `e_fed_ka` | 0.0807 (fed); 1 FIXED (30 min and 1 h before a meal) | Table 2; Data S2 `COVKA` |
+| `e_fed_fdepot` | 0.527 (fed and 30 min before a meal, one estimate); 1 FIXED (1 h before a meal) | Table 2; Data S2 `COVFA` |
+| `etaiov_ka_1..3` | omega^2 = 1.10 (Table 2: 105 "%CV" = sqrt(1.10)) | Table 2; Data S2 `$OMEGA` |
+| `etaiov_fdepot_1..3` | omega^2 = 0.128 (Table 2: 35.8 "%CV" = sqrt(0.128)) | Table 2; Data S2 `$OMEGA` |
+| `propSd` | 0.39 | Table 2; Data S2 `THETA(1)` |
+| `ka` | `exp(lka + iov_ka) * e_fed_ka^FED` | Data S2 `$PK` |
+| `fdepot` | `exp(iov_fdepot) * e_fed_fdepot^(FED + MEAL_DELAY_30MIN)` | Data S2 `$PK` |
+| Residual error | proportional only (`W = SQRT(CVPRED**2*IPRED**2 + SDPRED**2)`, SDPRED = 0) | Data S2 `$ERROR` |
+
+# Dose conversion and event tables
+
+The model is dosed in mg of GBPA base equivalent. The paper states that doses
+were converted "by molecular weight ratio (GBPA/camostat mesylate)" but does
+not print the weights; they are computed here from the molecular formulas
+(camostat mesylate C20H22N4O5 . CH4O3S, 494.52 g/mol; GBPA C16H15N3O4,
+313.31 g/mol, consistent with the m/z 314 [M+H]+ transition of the assay).
+The EC50 of 178 nM is 55.8 ng/mL, the dashed line of Figures 2 and 3.
+
+```{r constants}
+mw_camostat_mesylate <- 494.52
+mw_gbpa <- 313.31
+gbpa_per_camostat <- mw_gbpa / mw_camostat_mesylate
+ec50_ngml <- 178e-3 * mw_gbpa
+c(gbpa_per_camostat = gbpa_per_camostat, ec50_ngml = ec50_ngml)
+
+mod <- rxode2::rxode(readModelDb("Kitagawa_2021_camostat"))
+```
+
+The food-condition covariates are per dose. Each record carries the values of
+the dose that opened its interval (doses sorted first at a shared time, then
+filled down), and `rxSolve()` is called with `addlKeepsCov = FALSE` and
+`covsInterpolation = "locf"`, so the lagged depot dose reads its own food
+condition. Occasions are the three intensive sampling days: `OCC = 1` for
+days 1-2, `OCC = 2` for days 3-8 and `OCC = 3` for day 9.
+
+```{r event-builders}
+# Nominal sampling times after the morning dose (Methods, "PK assessment")
+nominal_tad <- c(0, 0.33, 0.67, 1, 1.5, 2, 3, 4)
+
+multiple_dose_events <- function(cohort, ids) {
+  days <- c(1, 3:9)
+  dose <- expand.grid(k = 1:4, day = days) |>
+    mutate(
+      time = 24 * (day - 1) + 4 * (k - 1),
+      evid = 1L,
+      amt = 600 * gbpa_per_camostat,
+      cmt = "depot",
+      # Cohort 1: day-1 morning dose fasted, other daytime doses after a meal
+      FED = as.integer(cohort == 1 & k < 4 & !(day == 1 & k == 1)),
+      # Cohort 2: day-1 daytime doses 30 min before a meal; days 3-9 daytime
+      # doses 1 h before a meal, which the model treats as fasted
+      MEAL_DELAY_30MIN = as.integer(cohort == 2 & day == 1 & k < 4)
+    )
+  tad <- sort(unique(round(c(nominal_tad, seq(0, 4, by = 0.1), seq(4, 24, by = 0.25)), 3)))
+  obs <- expand.grid(tad = tad, day = c(1, 3, 9)) |>
+    mutate(time = 24 * (day - 1) + tad, evid = 0L, amt = 0, cmt = "central")
+  one <- bind_rows(dose, obs) |>
+    arrange(time, desc(evid)) |>
+    tidyr::fill(FED, MEAL_DELAY_30MIN) |>
+    mutate(
+      OCC = ifelse(time < 48, 1L, ifelse(time < 192, 2L, 3L)),
+      cohort = cohort
+    ) |>
+    select(time, evid, amt, cmt, FED, MEAL_DELAY_30MIN, OCC, cohort)
+  bind_rows(lapply(ids, function(i) mutate(one, id = i)))
+}
+
+single_dose_events <- function(dose_mg, ids) {
+  tad <- sort(unique(round(c(0.33, 0.67, 1.33, 2, 3, 5, 7, seq(0, 8, by = 0.1)), 3)))
+  one <- bind_rows(
+    data.frame(time = 0, evid = 1L, amt = dose_mg * gbpa_per_camostat, cmt = "depot"),
+    data.frame(time = tad, evid = 0L, amt = 0, cmt = "central")
+  ) |>
+    mutate(FED = 0L, MEAL_DELAY_30MIN = 0L, OCC = 1L, dose_mg = dose_mg)
+  bind_rows(lapply(ids, function(i) mutate(one, id = i)))
+}
+```
+
+# Stochastic simulation
+
+200 virtual subjects per arm: the two multiple-dose cohorts and the 200 mg and
+600 mg single-dose arms. The model has no between-subject variability, so all
+spread comes from the inter-occasion variability on ka and bioavailability and
+from the proportional residual error.
+
+```{r simulate}
+n_arm <- 200
+ev_md <- bind_rows(
+  multiple_dose_events(1, seq_len(n_arm)),
+  multiple_dose_events(2, n_arm + seq_len(n_arm))
+)
+ev_sd <- bind_rows(
+  single_dose_events(200, seq_len(n_arm)),
+  single_dose_events(600, n_arm + seq_len(n_arm))
+)
+
+rxode2::rxSetSeed(20210512)
+sim_md <- rxode2::rxSolve(
+  mod, ev_md,
+  addlKeepsCov = FALSE, covsInterpolation = "locf",
+  keep = "cohort", returnType = "data.frame"
+) |>
+  mutate(
+    day = floor(time / 24) + 1,
+    tad = round(time - 24 * (day - 1), 3),
+    panel = paste0("Cohort ", cohort, ", Day ", day)
+  )
+sim_sd <- rxode2::rxSolve(
+  mod, ev_sd,
+  addlKeepsCov = FALSE, covsInterpolation = "locf",
+  keep = "dose_mg", returnType = "data.frame"
+)
+stopifnot(!anyNA(sim_md$Cc), !anyNA(sim_sd$Cc))
+```
+
+## Figure 2: mean concentrations after the morning dose
+
+```{r figure-2, fig.width = 7, fig.height = 6}
+fig2 <- sim_md |>
+  filter(tad <= 4) |>
+  group_by(cohort, day, tad) |>
+  summarise(mean = mean(sim), sd = sd(sim), .groups = "drop")
+
+ggplot(fig2, aes(tad, mean, colour = factor(day), fill = factor(day))) +
+  geom_ribbon(aes(ymin = pmax(mean - sd, 0), ymax = mean + sd), alpha = 0.15, colour = NA) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = ec50_ngml, linetype = "dashed", colour = "red") +
+  facet_wrap(~ paste("Cohort", cohort), ncol = 1) +
+  labs(
+    x = "Time after the morning dose (h)", y = "GBPA (ng/mL)",
+    colour = "Day", fill = "Day",
+    caption = "Replicates Figure 2 of Kitagawa 2021 (simulated mean +/- SD)."
+  ) +
+  theme_bw()
+```
+
+## Figure 3: visual predictive check
+
+```{r figure-3a, fig.width = 7, fig.height = 3}
+vpc_sd <- sim_sd |>
+  group_by(dose_mg, time) |>
+  summarise(
+    p05 = quantile(sim, 0.05), p50 = median(sim), p95 = quantile(sim, 0.95),
+    .groups = "drop"
+  )
+ggplot(vpc_sd, aes(time, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "lightblue", alpha = 0.6) +
+  geom_line(colour = "red", linetype = "dashed", linewidth = 0.9) +
+  geom_hline(yintercept = ec50_ngml, linetype = "dotdash") +
+  facet_wrap(~ paste(dose_mg, "mg"), scales = "free_y") +
+  labs(
+    x = "Time (h)", y = "GBPA (ng/mL)",
+    caption = "Replicates Figure 3a of Kitagawa 2021 (single-dose study; median and 5th-95th percentiles)."
+  ) +
+  theme_bw()
+```
+
+```{r figure-3b, fig.width = 7, fig.height = 8}
+vpc_md <- sim_md |>
+  group_by(cohort, day, panel, tad) |>
+  summarise(
+    p05 = quantile(sim, 0.05), p50 = median(sim), p95 = quantile(sim, 0.95),
+    .groups = "drop"
+  )
+ggplot(vpc_md, aes(tad, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "lightblue", alpha = 0.6) +
+  geom_line(colour = "red", linetype = "dashed", linewidth = 0.9) +
+  geom_hline(yintercept = ec50_ngml, linetype = "dotdash") +
+  facet_wrap(~panel, ncol = 2, dir = "v") +
+  labs(
+    x = "Time after the morning dose (h)", y = "GBPA (ng/mL)",
+    caption = "Replicates Figure 3b of Kitagawa 2021 (multiple-dose study; median and 5th-95th percentiles)."
+  ) +
+  theme_bw()
+```
+
+# NCA with PKNCA
+
+NCA of the 0-4 h interval after the morning dose on days 1, 3 and 9, on the
+paper's nominal sampling times, with the linear-up / log-down trapezoidal rule
+the authors used in Phoenix WinNonlin. The simulated observations include the
+proportional residual error, as the observed data of Table 1 do.
+
+```{r pknca}
+lloq_ngml <- 1.00e-3 * mw_gbpa
+treatment_levels <- c(
+  "Cohort 1, Day 1 (fasted)", "Cohort 1, Day 3 (fed)", "Cohort 1, Day 9 (fed)",
+  "Cohort 2, Day 1 (30 min before a meal)", "Cohort 2, Day 3 (1 h before a meal)",
+  "Cohort 2, Day 9 (1 h before a meal)"
+)
+nca_conc <- sim_md |>
+  filter(day %in% c(1, 3, 9), tad %in% nominal_tad, !is.na(Cc)) |>
+  mutate(treatment = factor(
+    paste0(panel, " (", case_when(
+      cohort == 1 & day == 1 ~ "fasted",
+      cohort == 1 ~ "fed",
+      day == 1 ~ "30 min before a meal",
+      TRUE ~ "1 h before a meal"
+    ), ")"),
+    levels = treatment_levels
+  )) |>
+  # Simulated observations (with residual error) below the assay LLOQ of
+  # 1.00 nmol/L are set to zero, as BLQ samples
+  mutate(conc = ifelse(sim < lloq_ngml, 0, sim)) |>
+  select(id, treatment, tad, conc)
+stopifnot(all(nca_conc$conc >= 0))
+nca_dose <- nca_conc |>
+  distinct(id, treatment) |>
+  mutate(tad = 0, dose = 600)
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, conc ~ tad | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(nca_dose, dose ~ tad | treatment + id)
+intervals <- data.frame(start = 0, end = 4, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  conc_obj, dose_obj,
+  intervals = intervals,
+  options = list(auc.method = "lin up/log down")
+))
+nca_long <- as.data.frame(nca_res$result)
+```
+
+Table 1 reports arithmetic means for Cmax and AUC4h and the median for Tmax,
+so the simulated per-subject results are summarised the same way before the
+comparison.
+
+```{r nca-compare}
+sim_summary <- nca_long |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "auclast")) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(
+    value = if (first(PPTESTCD) == "tmax") median(PPORRES) else mean(PPORRES),
+    .groups = "drop"
+  ) |>
+  pivot_wider(names_from = PPTESTCD, values_from = value)
+
+table1 <- data.frame(
+  treatment = factor(treatment_levels, levels = treatment_levels),
+  cmax = c(371, 95.8, 93.5, 177, 218, 367),
+  tmax = c(1.00, 2.00, 2.00, 1.00, 1.00, 1.00),
+  auclast = c(683, 206, 194, 227, 366, 556)
+)
+
+cmp <- ncaComparisonTable(
+  simulated = sim_summary,
+  reference = table1,
+  by = "treatment",
+  units = c(cmax = "ng/mL", tmax = "h", auclast = "ng*h/mL")
+)
+knitr::kable(cmp, caption = "Simulated vs Kitagawa 2021 Table 1 (0-4 h after the morning dose).")
+```
+
+The model reproduces the strong food effect of dosing after a meal (cohort 1,
+days 3 and 9) and the intermediate effect of dosing 30 min before a meal
+(cohort 2, day 1). The fasted day-1 AUC4h of cohort 1 is about 20% below the
+observed mean of 7 subjects (SD 241 ng*h/mL), and the simulated median Tmax
+for dosing 1 h before a meal falls on the 0.67-h sample rather than the 1-h
+sample, because the model treats that condition as fasted (fasted median Tmax
+lies between the two samples). The largest difference is cohort 2, day 3 (first day of
+dosing 1 h before a meal): the observed mean exposure was about half that
+under fasting, but the authors' model, fitted to all days, found no effect of
+dosing 1 h before a meal, so the simulation sits at the fasted level. The
+paper's Discussion notes that this day-3 result is unexplained and that the day-9
+exposure under the same condition matched fasting.
+
+The geometric mean ratios against fasting (Table 1, lower block) are a
+check on the food-effect estimates that does not depend on the 7-subject
+means. The fed and 30-min-before-a-meal ratios of the simulation fall inside
+the paper's 95% confidence intervals:
+
+```{r gmr}
+gm <- function(x) exp(mean(log(x)))
+per_subject <- nca_long |>
+  filter(PPTESTCD %in% c("cmax", "auclast")) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(gm = gm(PPORRES), .groups = "drop")
+fasted <- per_subject |>
+  filter(treatment == treatment_levels[1]) |>
+  select(PPTESTCD, gm_fasted = gm)
+gmr <- per_subject |>
+  filter(treatment != treatment_levels[1]) |>
+  left_join(fasted, by = "PPTESTCD") |>
+  mutate(gmr_sim = gm / gm_fasted) |>
+  select(treatment, PPTESTCD, gmr_sim) |>
+  pivot_wider(names_from = PPTESTCD, values_from = gmr_sim) |>
+  arrange(treatment)
+gmr_paper <- data.frame(
+  treatment = treatment_levels[-1],
+  cmax_paper = c("0.28 (0.18, 0.42)", "0.27 (0.17, 0.42)", "0.50 (0.31, 0.86)", "0.57 (0.30, 1.08)", "0.95 (0.51, 1.75)"),
+  auc_paper = c("0.31 (0.23, 0.43)", "0.30 (0.21, 0.43)", "0.43 (0.29, 0.64)", "0.53 (0.31, 0.91)", "0.79 (0.46, 1.37)")
+)
+gmr |>
+  mutate(treatment = as.character(treatment)) |>
+  left_join(gmr_paper, by = "treatment") |>
+  mutate(across(c(cmax, auclast), \(x) signif(x, 2))) |>
+  dplyr::rename(
+    "Condition" = treatment,
+    "Cmax GMR, simulated" = cmax,
+    "AUC4h GMR, simulated" = auclast,
+    "Cmax GMR (95% CI), Table 1" = cmax_paper,
+    "AUC4h GMR (95% CI), Table 1" = auc_paper
+  ) |>
+  knitr::kable(caption = "Geometric mean ratio against fasted (cohort 1, day 1).")
+
+gmr_value <- function(trt, param) gmr[[param]][gmr$treatment == trt]
+stopifnot(
+  # Fed: Table 1 CIs 0.18-0.42 (Cmax), 0.23-0.43 (AUC), days 3 and 9
+  gmr_value(treatment_levels[2], "cmax") > 0.17, gmr_value(treatment_levels[2], "cmax") < 0.42,
+  gmr_value(treatment_levels[2], "auclast") > 0.21, gmr_value(treatment_levels[2], "auclast") < 0.43,
+  gmr_value(treatment_levels[3], "auclast") > 0.21, gmr_value(treatment_levels[3], "auclast") < 0.43,
+  # 30 min before a meal: Table 1 CIs 0.31-0.86 (Cmax), 0.29-0.64 (AUC)
+  gmr_value(treatment_levels[4], "cmax") > 0.31, gmr_value(treatment_levels[4], "cmax") < 0.86,
+  gmr_value(treatment_levels[4], "auclast") > 0.29, gmr_value(treatment_levels[4], "auclast") < 0.64
+)
+```
+
+# Table 3: time above EC50 at steady state
+
+The paper's dose-selection metric is the time per day that the steady-state
+GBPA concentration exceeds the EC50. It is reproduced here with typical values
+(no inter-occasion or residual variability). In the four-times-daily regimens
+the night dose is taken fasted, as in the study; the three daytime doses carry
+the food condition of the column. This choice reproduces the paper's fed and
+30-min columns, whereas making all four doses fed does not (for example,
+200 mg q.i.d. fed would never reach the EC50).
+
+```{r table-3}
+time_above_ec50 <- function(dose_mg, times, food, n_days = 7, step = 0.005) {
+  daytime <- seq_along(times) <= 3
+  per_day <- data.frame(
+    t = times,
+    FED = as.integer(food == "fed" & daytime),
+    MEAL_DELAY_30MIN = as.integer(food == "30 min before a meal" & daytime)
+  )
+  dose <- bind_rows(lapply(0:(n_days - 1), function(k) mutate(per_day, time = t + 24 * k))) |>
+    mutate(evid = 1L, amt = dose_mg * gbpa_per_camostat, cmt = "depot") |>
+    select(-t)
+  obs <- data.frame(time = seq(24 * (n_days - 1), 24 * n_days, by = step), evid = 0L, amt = 0, cmt = "central")
+  ev <- bind_rows(dose, obs) |>
+    arrange(time, desc(evid)) |>
+    tidyr::fill(FED, MEAL_DELAY_30MIN) |>
+    mutate(id = 1L, OCC = 1L)
+  s <- rxode2::rxSolve(
+    mod, ev,
+    omega = NA, sigma = NA,
+    addlKeepsCov = FALSE, covsInterpolation = "locf",
+    returnType = "data.frame"
+  )
+  s <- s[s$time >= 24 * (n_days - 1), ]
+  sum(s$Cc[-1] > ec50_ngml) * step
+}
+
+regimens <- data.frame(
+  regimen = c(rep("t.i.d.", 5), rep("q.i.d.", 7)),
+  interval = c(rep(4, 10), 5, 6),
+  dose = c(200, 300, 400, 600, 800, 200, 300, 400, 600, 800, 600, 600),
+  fasted_paper = c(4.0, 5.8, 6.8, 8.6, 9.8, 5.4, 7.8, 9.3, 11.5, 13.1, 11.5, 11.2),
+  pre30_paper = c(0.5, 2.9, 4.3, 5.9, 7.1, 2.0, 4.8, 6.6, 8.8, 10.3, 8.8, 8.8),
+  fed_paper = c(0.0, 0.0, 1.6, 8.1, 11.4, 1.5, 2.1, 4.3, 11.5, 14.6, 10.2, 9.8)
+)
+regimens$times <- lapply(seq_len(nrow(regimens)), function(i) {
+  n <- if (regimens$regimen[i] == "t.i.d.") 3 else 4
+  9 + regimens$interval[i] * (seq_len(n) - 1)
+})
+regimens <- regimens |>
+  rowwise() |>
+  mutate(
+    fasted_sim = time_above_ec50(dose, times, "fasted"),
+    pre30_sim = time_above_ec50(dose, times, "30 min before a meal"),
+    fed_sim = time_above_ec50(dose, times, "fed")
+  ) |>
+  ungroup()
+
+regimens |>
+  transmute(
+    regimen, interval, dose, dose_day = dose * lengths(times),
+    fasted = sprintf("%.1f / %.1f", fasted_paper, fasted_sim),
+    pre30 = sprintf("%.1f / %.1f", pre30_paper, pre30_sim),
+    fed = sprintf("%.1f / %.1f", fed_paper, fed_sim)
+  ) |>
+  dplyr::rename(
+    "Regimen" = regimen, "Interval (h)" = interval, "Dose (mg)" = dose,
+    "Dose/day (mg)" = dose_day,
+    "Fasted or 1 h before a meal (paper / sim, h)" = fasted,
+    "30 min before a meal (paper / sim, h)" = pre30,
+    "Fed (paper / sim, h)" = fed
+  ) |>
+  knitr::kable(caption = "Replicates Table 3 of Kitagawa 2021: time above EC50 (h) at steady state.")
+
+max_abs_diff <- max(abs(c(
+  regimens$fasted_sim - regimens$fasted_paper,
+  regimens$pre30_sim - regimens$pre30_paper,
+  regimens$fed_sim - regimens$fed_paper
+)))
+max_abs_diff
+# Typical-value solve with no random draws: the only differences are the
+# paper's one-decimal rounding, its unreported time grid and its unreported
+# clock times for the 5- and 6-h intervals.
+stopifnot(max_abs_diff < 0.35)
+```
+
+## Figure 4: power model of time above EC50 vs daily dose
+
+```{r figure-4, fig.width = 5, fig.height = 4}
+qid4 <- regimens |>
+  filter(regimen == "q.i.d.", interval == 4) |>
+  mutate(dose_day = 4 * dose)
+fit <- lm(log(fasted_sim) ~ log(dose_day), data = qid4)
+power_coef <- c(a = unname(exp(coef(fit)[1])), b = unname(coef(fit)[2]))
+power_coef
+# Paper: Y = 0.0873 X^0.626
+stopifnot(abs(power_coef[["b"]] - 0.626) < 0.03)
+
+ggplot(qid4, aes(dose_day, fasted_sim)) +
+  geom_point(size = 2) +
+  stat_function(fun = function(x) 0.0873 * x^0.626, linetype = "dashed") +
+  labs(
+    x = "Dose/day (mg/day)", y = "Time above EC50 (h)",
+    caption = "Replicates Figure 4 of Kitagawa 2021. Points: simulated; dashed: the paper's power model Y = 0.0873 X^0.626."
+  ) +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+* **Food-effect parameters follow Table 2 and the published control stream,
+  not the Results prose.** The Results text says the fed condition acts on
+  bioavailability and that fed and 30-min-before-a-meal dosing share one effect
+  on ka. Table 2 and the NONMEM code in Data S2 say the reverse: the fed
+  condition alone lowers ka (0.0807), and fed and 30-min-before-a-meal dosing
+  share one bioavailability factor (0.527). The model follows the table and the
+  code; the observed Tmax (1 h for 30 min before a meal vs 2 h fed, Table 1)
+  and the reproduction of Table 3 support that reading.
+* **Food-condition covariates.** The paper's four-level `FOOD` column
+  (0 fasted, 1 fed, 2 30 min before a meal, 3 1 h before a meal; Data S2) is
+  carried as two indicators: `FED` (after a meal) and `MEAL_DELAY_30MIN`
+  (meal started about 30 min after the dose). Dosing 1 h before a meal had both
+  effects fixed to 1, so those records carry 0 for both, like fasted doses.
+  Meal composition and the meal-to-dose interval of the fed condition are not
+  reported.
+* **Occasions.** The paper does not define an occasion. Data S2 has three
+  inter-occasion eta slots per parameter, which match the three intensive PK
+  sampling days; days 1-2, 3-8 and 9 are taken as occasions 1, 2 and 3 here.
+  The inter-occasion variances are entered as the Data S2 `$OMEGA` values;
+  Table 2 labels their square roots as %CV.
+* **No between-subject variability.** The authors found none significant; the
+  Data S2 between-subject omegas and the lag-time inter-occasion omegas are all
+  0 FIXED, so the model carries only inter-occasion variability.
+* **Molecular weights** for the dose conversion and for the EC50 in ng/mL are
+  computed from the molecular formulas (see "Dose conversion"); the paper does
+  not print them. Because the model is linear, the choice of mass or molar
+  dose units does not change concentrations in ng/mL.
+* **Sampling times for NCA.** All three days use 0, 0.33, 0.67, 1, 1.5, 2, 3
+  and 4 h. The Methods list no 2-h sample on day 1, but Figure 2 and the
+  day-1 Tmax range of Table 1 (up to 2.00 h) show one. Table 1 half-lives
+  (computed over 0-24 h with later doses in the profile) are not compared.
+* **Table 3 clock times** for the 5- and 6-h q.i.d. intervals are not reported;
+  doses at 09:00 plus multiples of the interval are used. Time above EC50 is
+  counted on day 7 at a 0.005-h resolution.

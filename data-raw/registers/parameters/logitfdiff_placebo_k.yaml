@@ -1,0 +1,29 @@
+kind: pattern
+pattern:
+- logitfdiff_placebo<k>
+- logitfdiff_drug<k>
+type: paper-named-param
+role: 'In a differential-odds extension of a proportional-odds model, the placebo
+  (vehicle) and drug effects are not applied with the same weight at every threshold:
+  the effect at threshold `k` is multiplied by `fdiff_<arm><k> = prod_{m <= k} expit(logitfdiff_<arm><m>)`,
+  so a large positive value (e.g. a fixed `10`) leaves the effect unchanged at that
+  threshold and a large negative value (`-10`) switches it off at that and every higher
+  threshold. The index `k` matches `logitstep<k>` (the threshold between grade `k
+  - 1` and grade `k`); the lowest threshold carries no factor. Kept on the logit scale
+  in both `ini()` and `model()`; the factors themselves are computed in `model()`.'
+source_aliases:
+- alias: v_s
+  note: '`v_s` (''vehicle differential log-odds'') and `delta_s` (''drug differential
+    log-odds'') -- Fidler 2018 Table 5, score `s = 1..4` by 0.5, mapped to `k = 2
+    s - 1`.'
+  from: bullet
+example_models: Fidler_2018_olopatadine.R
+notes: The `_placebo` / `_drug` stratum suffix matches `slope_placebo` / `slope_drug`
+  and `logit_placebo`. The source describes the parameters as 'logit-transformed differential
+  odds adjustment parameters' whose value of 10 'implied no additional change to the
+  odds' and -10 'implied the odds for this and larger scores approach zero'; that
+  is what the inverse-logit cumulative product encodes, and a literal product of the
+  printed values would not. A model with a single effect and no arm split uses `logitfdiff<k>`.
+gloss: canonical logit-transformed differential-odds factors of a cumulative-logit
+  model
+section: Paper-named mechanistic parameters

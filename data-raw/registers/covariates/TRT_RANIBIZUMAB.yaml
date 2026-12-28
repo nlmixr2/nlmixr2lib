@@ -1,0 +1,34 @@
+names:
+- TRT_RANIBIZUMAB
+- TRT_AFLIBERCEPT
+- TRT_BROLUCIZUMAB
+- TRT_ABICIPAR
+type: binary
+scope: general
+units: (binary)
+description: 'Binary treatment indicators: 1 = the named intravitreal anti-VEGF drug
+  was given, 0 = a different drug, sham or no treatment. Used both for a published
+  trial arm in a model-based meta-analysis (MBMA) and for an individual treated eye
+  (or patient) in an individual-level model. Ranibizumab is a humanised anti-VEGF-A
+  Fab fragment, aflibercept a VEGF-receptor-Fc fusion protein, brolucizumab a single-chain
+  Fv anti-VEGF-A fragment, and abicipar pegol a pegylated designed ankyrin repeat
+  protein (DARPin) that binds VEGF-A.'
+reference_category: 0. All four 0 = sham arm (MBMA) or untreated eye (individual-level
+  model).
+example_models:
+- Luu_2022_antiVegf_mbma.R
+- Mulyukov_2026_brolucizumab.R
+- Hermes_2025_aflibercept_ranibizumab.R
+notes: 'General scope since `Mulyukov_2026_brolucizumab.R`, the first patient-level
+  model to adopt them, and the second model (`Hermes_2025_aflibercept_ranibizumab.R`,
+  eye level) ratified the names. Members of the `TRT_<INN>` MBMA arm-indicator family
+  (maintainers'' ruling of 2026-09-12; see `TRT_BENRALIZUMAB`). The indicators are
+  mutually exclusive: at most one is 1 per arm or eye, because Luu 2022 analysed monotherapy
+  arms only and Hermes 2025 eyes received one drug each. They are needed although
+  the drug effect is concentration-driven, because the drug-specific PK and potency
+  parameters must be selected per arm and the sham arms carry their own residual SD.
+  Bevacizumab arms were in the Luu 2022 data set but have no published half-life or
+  EC50, so no `TRT_BEVACIZUMAB` is registered.'
+gloss: canonical for per-drug MBMA treatment-arm indicators of intravitreal anti-VEGF
+  agents
+section: Formulation / assay / study

@@ -124,15 +124,15 @@ Guo_2016_taurocholate_schh <- function() {
     # preparations fitted separately, in the presence of 4 percent BSA. The
     # accompanying SD (used for the Monte Carlo in the vignette) is recorded in
     # the trailing comment; the paper reports no hierarchical random effects.
-    lcluptake <- log(0.63);  label("Total uptake clearance of taurocholate; per g liver (mL/min/g)")                       # Table 2: CLUptake 0.63, SD 0.12, CV 20%
+    lcl_uptake <- log(0.63);  label("Total uptake clearance of taurocholate; per g liver (mL/min/g)")                       # Table 2: CLUptake 0.63, SD 0.12, CV 20%
     lclbl <- log(0.034);     label("Total basolateral efflux clearance of taurocholate; per g liver (mL/min/g)")           # Table 2: CLBL 0.034, SD 0.011, CV 32%
-    lclbile <- log(0.074);   label("Total biliary clearance of taurocholate; per g liver (mL/min/g)")                      # Table 2: CLBile 0.074, SD 0.030, CV 36%
+    lcl_bile <- log(0.074);   label("Total biliary clearance of taurocholate; per g liver (mL/min/g)")                      # Table 2: CLBile 0.074, SD 0.030, CV 36%
     lkflux <- log(0.018);    label("First-order rate constant of flux from the bile networks into the medium (1/min)")  # Table 2: KFlux 0.018, SD 0.0015, CV 8%
 
     # ---- Fixed system constants ------------------------------------------
-    vcellsPerProtein <- fixed(7.4);  label("Cellular volume per unit cellular protein; per mg protein (uL/mg)")             # Methods: VCells calculated from protein content and 7.4 uL/mg protein
+    vcells_per_protein <- fixed(7.4);  label("Cellular volume per unit cellular protein; per mg protein (uL/mg)")             # Methods: VCells calculated from protein content and 7.4 uL/mg protein
     vbuffer <- fixed(300);           label("Incubation buffer volume per well (uL)")                                # Methods: VBuffer set as a constant, 0.3 mL
-    proteinPerLiver <- fixed(90);    label("Liver cellular protein content used for the CL unit conversion; mg protein/g liver (mg/g)")  # Methods: 90 mg protein/g liver, Sohlenius-Sternbeck 2006
+    protein_per_liver <- fixed(90);    label("Liver cellular protein content used for the CL unit conversion; mg protein/g liver (mg/g)")  # Methods: 90 mg protein/g liver, Sohlenius-Sternbeck 2006
     kwash <- fixed(10000);           label("First-order rate constant of the buffer wash step (1/min)")             # Methods: KWash fixed at 1e4 /min
     f_ntcp <- fixed(0.7);            label("Fraction of uptake clearance mediated by NTCP (unitless)")              # Methods: NTCP contributes 70% and OATPs 30% to CLUptake
 
@@ -140,16 +140,16 @@ Guo_2016_taurocholate_schh <- function() {
     # Methods state that the mean IC50 values for each transporter in Table 1
     # were used, so a row reporting a range is entered as the mean of its
     # endpoints.
-    ic50NtcpTel <- fixed(60);      label("Telmisartan inhibitory potency against NTCP (umol/L)")                    # Table 1: 60 (Ki), Dong 2014
-    ic50Oatp1b1Tel <- fixed(0.44); label("Telmisartan inhibitory potency against OATP1B1 (umol/L)")                 # Table 1: 0.44 (Ki), Hirano 2006
-    ic50BsepTel <- fixed(16.1);    label("Telmisartan inhibitory potency against BSEP (umol/L)")                    # Table 1: 16-16.2 (IC50), mean of the range
-    ic50Mrp3Tel <- fixed(60);      label("Telmisartan inhibitory potency against MRP3 (umol/L)")                    # Table 1: 60 (IC50), Morgan 2013
+    ic50_ntcp_tel <- fixed(60);      label("Telmisartan inhibitory potency against NTCP (umol/L)")                    # Table 1: 60 (Ki), Dong 2014
+    ic50_oatp1b1_tel <- fixed(0.44); label("Telmisartan inhibitory potency against OATP1B1 (umol/L)")                 # Table 1: 0.44 (Ki), Hirano 2006
+    ic50_bsep_tel <- fixed(16.1);    label("Telmisartan inhibitory potency against BSEP (umol/L)")                    # Table 1: 16-16.2 (IC50), mean of the range
+    ic50_mrp3_tel <- fixed(60);      label("Telmisartan inhibitory potency against MRP3 (umol/L)")                    # Table 1: 60 (IC50), Morgan 2013
 
     # ---- Inhibitory potencies, bosentan (Table 1) -------------------------
-    ic50NtcpBos <- fixed(27);      label("Bosentan inhibitory potency against NTCP (umol/L)")                       # Table 1: 18 (Ki) and 36 (IC50), mean of the two reported values
-    ic50Oatp1b1Bos <- fixed(18);   label("Bosentan inhibitory potency against OATP1B1 (umol/L)")                    # Table 1: 18, footnote a - not available, assumed the same as NTCP
-    ic50BsepBos <- fixed(32.5);    label("Bosentan inhibitory potency against BSEP (umol/L)")                       # Table 1: 23-42 (IC50), mean of the range
-    ic50Mrp3Bos <- fixed(42);      label("Bosentan inhibitory potency against MRP3 (umol/L)")                       # Table 1: 42 (IC50), Morgan 2013
+    ic50_ntcp_bos <- fixed(27);      label("Bosentan inhibitory potency against NTCP (umol/L)")                       # Table 1: 18 (Ki) and 36 (IC50), mean of the two reported values
+    ic50_oatp1b1_bos <- fixed(18);   label("Bosentan inhibitory potency against OATP1B1 (umol/L)")                    # Table 1: 18, footnote a - not available, assumed the same as NTCP
+    ic50_bsep_bos <- fixed(32.5);    label("Bosentan inhibitory potency against BSEP (umol/L)")                       # Table 1: 23-42 (IC50), mean of the range
+    ic50_mrp3_bos <- fixed(42);      label("Bosentan inhibitory potency against MRP3 (umol/L)")                       # Table 1: 42 (IC50), Morgan 2013
 
     # ---- Residual error ---------------------------------------------------
     propSd <- fixed(0); label("Proportional residual SD on the cellular total concentration; magnitude not reported (fraction)")  # Methods: a power residual-error model was used in Phoenix WinNonlin, but neither its coefficient nor its exponent is reported
@@ -161,33 +161,33 @@ Guo_2016_taurocholate_schh <- function() {
     # the other way: uL/min/mg protein * (90 mg protein/g liver) / 1000 =
     # mL/min/g liver. Inverting it and multiplying by the protein content of
     # the well gives the per-well clearances the ODE states need, in uL/min.
-    cluptake <- exp(lcluptake) * 1000 / proteinPerLiver * PROTEIN_MG
-    clbl <- exp(lclbl) * 1000 / proteinPerLiver * PROTEIN_MG
-    clbile <- exp(lclbile) * 1000 / proteinPerLiver * PROTEIN_MG
+    cl_uptake <- exp(lcl_uptake) * 1000 / protein_per_liver * PROTEIN_MG
+    clbl <- exp(lclbl) * 1000 / protein_per_liver * PROTEIN_MG
+    cl_bile <- exp(lcl_bile) * 1000 / protein_per_liver * PROTEIN_MG
     kflux <- exp(lkflux)
-    vcells <- vcellsPerProtein * PROTEIN_MG
+    vcells <- vcells_per_protein * PROTEIN_MG
 
     # ---- 2. Inhibitor selection -------------------------------------------
     # Mutually exclusive selection of the Table 1 potency column. With neither
     # inhibitor present the placeholder potency of 1 is harmless because both
     # inhibitor concentrations are then 0, so every inhibition ratio is 0.
     noInhibitor <- (1 - CONMED_TELMISARTAN) * (1 - CONMED_BOSENTAN)
-    ic50Ntcp <- CONMED_TELMISARTAN * ic50NtcpTel + CONMED_BOSENTAN * ic50NtcpBos + noInhibitor
-    ic50Oatp1b1 <- CONMED_TELMISARTAN * ic50Oatp1b1Tel + CONMED_BOSENTAN * ic50Oatp1b1Bos + noInhibitor
-    ic50Bsep <- CONMED_TELMISARTAN * ic50BsepTel + CONMED_BOSENTAN * ic50BsepBos + noInhibitor
-    ic50Mrp3 <- CONMED_TELMISARTAN * ic50Mrp3Tel + CONMED_BOSENTAN * ic50Mrp3Bos + noInhibitor
+    ic50Ntcp <- CONMED_TELMISARTAN * ic50_ntcp_tel + CONMED_BOSENTAN * ic50_ntcp_bos + noInhibitor
+    ic50Oatp1b1 <- CONMED_TELMISARTAN * ic50_oatp1b1_tel + CONMED_BOSENTAN * ic50_oatp1b1_bos + noInhibitor
+    ic50Bsep <- CONMED_TELMISARTAN * ic50_bsep_tel + CONMED_BOSENTAN * ic50_bsep_bos + noInhibitor
+    ic50Mrp3 <- CONMED_TELMISARTAN * ic50_mrp3_tel + CONMED_BOSENTAN * ic50_mrp3_bos + noInhibitor
 
     # ---- 3. Competitive inhibition of each transport pathway --------------
     # eq. 7: uptake is split 70% NTCP / 30% OATP and is driven by the medium
     # unbound inhibitor concentration.
     cluptakeInhib <-
-      cluptake * f_ntcp / (1 + CONC_INHIBITOR_MEDIUM_UNBOUND_UM / ic50Ntcp) +
-      cluptake * (1 - f_ntcp) / (1 + CONC_INHIBITOR_MEDIUM_UNBOUND_UM / ic50Oatp1b1)
+      cl_uptake * f_ntcp / (1 + CONC_INHIBITOR_MEDIUM_UNBOUND_UM / ic50Ntcp) +
+      cl_uptake * (1 - f_ntcp) / (1 + CONC_INHIBITOR_MEDIUM_UNBOUND_UM / ic50Oatp1b1)
     # eq. 8: basolateral efflux is attributed entirely to MRP3, driven by the
     # intracellular inhibitor concentration.
     clblInhib <- clbl / (1 + CONC_INHIBITOR_CELL_UM / ic50Mrp3)
     # eq. 10: biliary efflux is attributed entirely to BSEP.
-    clbileInhib <- clbile / (1 + CONC_INHIBITOR_CELL_UM / ic50Bsep)
+    clbileInhib <- cl_bile / (1 + CONC_INHIBITOR_CELL_UM / ic50Bsep)
 
     # ---- 4. Concentrations ------------------------------------------------
     ctBuffer <- buffer / vbuffer

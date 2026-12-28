@@ -1,0 +1,18 @@
+names:
+- kreab_renal
+type: paper-named-param
+role: First-order rate constant (1 / time) returning filtered solute from the kidney
+  tubular lumen to plasma, the linear counterpart of the saturable `vmax_reab` / `km_reab`
+  pair. The reabsorption flux is `kreab_renal * kidney_lumen`.
+example_models:
+- Demin_2014_canagliflozin.R
+- Demin_2014_dapagliflozin.R
+- Demin_2014_empagliflozin.R
+- Demin_2014_ipragliflozin.R
+- Demin_2014_tofogliflozin.R
+notes: Registered 2026-12-26 with the renal qualifier spelled out, because `lkreab`
+  had already taken the unqualified spelling for intestinal reabsorption. Distinct
+  from `freab`, the fraction of filtered drug reabsorbed, which is the same process
+  expressed without a time scale.
+gloss: canonical first-order renal tubular reabsorption rate constant
+section: Paper-named mechanistic parameters

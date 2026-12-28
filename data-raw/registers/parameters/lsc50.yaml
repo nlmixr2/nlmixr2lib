@@ -1,0 +1,10 @@
+names:
+- lsc50
+type: paper-named-param
+role: Log-transformed concentration producing half-maximal stimulation.
+example_models:
+- Bulitta_2009_ceftazidime.R
+- Garonzik_2016_daptomycin.R
+- Hao_2013_azithromycin_mouse.R
+gloss: canonical log-transformed concentration producing half-maximal stimulation
+section: Paper-named mechanistic parameters

@@ -1,0 +1,24 @@
+names:
+- CONMED_BOSENTAN
+type: binary
+scope: general
+units: (binary)
+description: 1 = bosentan (a dual endothelin-receptor antagonist and an inhibitor
+  of NTCP, BSEP, MRP3 and MRP4) is co-administered or co-incubated, 0 = it is not.
+  Bosentan is a standard probe perpetrator in bile-acid and hepatic-transporter interaction
+  work because its BSEP inhibition is the mechanism proposed for its clinical hepatotoxicity.
+reference_category: '0 = bosentan absent. Carries no magnitude information: where
+  the model needs the perpetrator exposure, that enters through a concentration column
+  (`CONC_INHIBITOR_MEDIUM_UNBOUND_UM` / `CONC_INHIBITOR_CELL_UM` in vitro, or a `CP_<drug>_<units>`
+  column in vivo) and this indicator selects the matching potency parameters.'
+example_models:
+- Guo_2016_taurocholate_schh.R
+- FergusonSells_2022_tadalafil.R
+- Miura_2026_sildenafil.R
+notes: General scope; a well-formed member of the `CONMED_<INN>` family using the
+  full INN rather than an abbreviation, per the register's anti-abbreviation principle.
+  Mutually exclusive with the other inhibitor indicator in any model that selects
+  a single perpetrator's potency set; setting all such indicators to 0 must give the
+  uninhibited condition.
+gloss: canonical for concomitant bosentan coadministration indicator
+section: Concomitant / prior medication
