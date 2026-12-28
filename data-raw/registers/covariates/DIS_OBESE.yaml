@@ -1,0 +1,52 @@
+names:
+- DIS_OBESE
+type: binary
+scope: general
+units: (binary)
+description: '1 = subject belongs to the source analysis''s obese stratum, 0 = otherwise.
+  The **unqualified** obesity indicator: use it when a paper classifies subjects as
+  obese without stating a threshold, or states an ordinary-obesity threshold (BMI
+  >= 30 kg/m^2), as opposed to the morbid-obesity threshold that [[DIS_OBESE_MORBID]]
+  carries. Time-fixed per subject. Frequently appears as one non-reference level of
+  a multi-level health-status field alongside [[DIS_DIAB]], in which case the reference
+  level is the "normal / healthy" stratum, recovered inside `model()` as `1 - DIS_OBESE
+  - DIS_DIAB`.'
+reference_category: 0 (non-obese). When the column is one level of a multi-level health-status
+  field, 0 means "not in the obese stratum" and the reference stratum is defined jointly
+  with the other level indicators (e.g. normal = `DIS_OBESE == 0 & DIS_DIAB == 0`).
+source_aliases:
+- alias: BMI
+  note: '`BMI` (dichotomised, 1 = BMI >= 28 kg/m^2) -- used in `Yan_2026_mirtazapine.R`.'
+  from: bullet
+- alias: HSTATUS
+  note: '`HSTATUS` (level "obese") -- used in `Larizza_2018_cpeptideKinetics_M0.R`
+    and `Larizza_2018_cpeptideKinetics_M4.R`, where the source `HSTATUS` column carries
+    three mutually exclusive levels (normal / obese / diabetic) and the model estimates
+    a separate typical short half-life and amplitude fraction in each.'
+  from: bullet
+example_models:
+- Larizza_2018_cpeptideKinetics_M0.R
+- Larizza_2018_cpeptideKinetics_M4.R
+- Bindellini_2025_cefazolin.R
+- Yu_2024_cotadutide.R
+- Tapani_2014_nicotinicAcid_rat.R
+- Yan_2026_mirtazapine.R
+- Sun_2005_efalizumab.R
+- Busse_2022_meropenem.R
+- Busse_2021_piperacillin.R
+notes: 'Registered as the unqualified sibling of [[DIS_OBESE_MORBID]], following the
+  severity-suffix pattern the register already applies to `DIS_CHF_NYHA2` / `_NYHA3`
+  / `_NYHA4`, `DIS_INTELLDIS_MODSEV` and `DIS_TB_XDR_STRICT`, and following the explicit
+  instruction in the `DIS_INTELLDIS_MODSEV` Notes to register a sibling rather than
+  widen an existing severity-qualified entry. The two are **not** interchangeable:
+  a morbidly obese cohort (BMI > 40, typically bariatric-surgery patients) has a materially
+  different prevalence and effect size from an ordinary obese stratum, which is exactly
+  why the qualifier is in the name. Do not substitute `BMI` (the continuous body-mass-index
+  covariate used for parameter scaling) -- `DIS_OBESE` is a cohort-membership flag
+  and does not encode a threshold for general use; record the paper''s own definition,
+  or its absence, in the per-model `covariateData[[DIS_OBESE]]$notes`. General scope
+  because the "obese vs not obese" contrast is a population descriptor that recurs
+  across therapeutic areas, unlike the pooled-cohort-specific complement `DIS_OBESE_MORBID`
+  carries.'
+gloss: canonical for obese cohort / health-status stratum indicator
+section: Disease state (cross-population indicators)

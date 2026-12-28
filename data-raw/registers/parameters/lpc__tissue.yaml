@@ -1,0 +1,27 @@
+kind: pattern
+pattern:
+- lpc_<tissue>
+type: log-transformed-pk
+role: 'Log of the tissue-to-blood partition coefficient for one named anatomical tissue:
+  the equilibrium ratio of tissue concentration to whole-blood concentration. Unitless.
+  `<tissue>` is spelled out in full and matches the model''s own compartment name
+  (`lpc_liver`, `lpc_rapidly_perfused`, `lpc_fat_<metab>`). A coefficient whose reference
+  phase is neither blood nor plasma names it after the tissue: `pc_blood_air` for
+  blood:air.'
+source_aliases:
+- alias: P
+  note: '`P` / `PC` / `R` -- blood-based partition notation of the perfusion-limited
+    toxicology PBPK models, subscripted by tissue (`PL`, `PF`, `PR`, `PS`).'
+  from: bullet
+- alias: Kp
+  note: '`Kp` -- used by some papers for a tissue:blood ratio.'
+  from: bullet
+example_models:
+- Pan_2019_fentanyl_pbpk.R
+- Bois_1996_benzene.R
+- Amice_2021_nicotine_pbpk.R
+notes: 'Differs from `lkp_<tissue>` by the blood:plasma ratio: `pc_<tissue> = kp_<tissue>
+  / bpr`. The two stems keep that factor visible in the name, because applying a blood-based
+  coefficient to a plasma concentration is silently wrong by `bpr`.'
+gloss: canonical log-transformed tissue-to-blood partition coefficients
+section: Log-transformed structural PK parameters

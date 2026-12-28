@@ -1,0 +1,13 @@
+names:
+- tceff_ref
+type: paper-named-param
+role: Fixed time per day (h/day) that the reference regimen keeps the drug concentration
+  at or above an effective concentration, used to normalise a per-regimen covariate
+  of the same quantity in a proportionality rule. The reference regimen is the one
+  the PD parameters were fitted to, so setting the covariate equal to `tceff_ref`
+  returns the fitted parameters unchanged.
+example_models: Gomeni_2020_indomethacin_recovery.R
+notes: A fixed reference value, not an estimate; always wrap it in `fixed()`. Expressed
+  in h/day to match the covariate. Not a percent-of-interval quantity like `FTMIC_<DRUG>`.
+gloss: canonical fixed reference time above the effective concentration
+section: Paper-named mechanistic parameters

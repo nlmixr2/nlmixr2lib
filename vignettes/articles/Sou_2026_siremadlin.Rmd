@@ -69,7 +69,7 @@ S1 and the PK structure from the Results ("Model Selection").
 | `lmtt_plt` / `lmtt_plt_heme` | 844 / 142 h | Table 1 'MMTP_SOL' / 'MMTP_HEM' |
 | `lgamma` | 0.113 | Table 1 'gam' |
 | `lslope` | 0.00184 mL/ng | Table 1 'SLP' |
-| `lksr` | 1.31e-5 1/h | Table 1 'kSR' |
+| `lk_sensitive_nonresponsive` | 1.31e-5 1/h | Table 1 'kSR' |
 | IIV (all etas) | SD column squared | Table 1 'IIV (in SD scale)' |
 | `etalcl + etalvc` covariance | 0.631 x 0.558 x 0.315 | Table 1 'corr_V_Cl' |
 | `addSd`, `propSd` | 0.559 ng/mL, 0.337 | Table 1 'a1', 'b1' |

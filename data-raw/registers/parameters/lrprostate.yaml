@@ -1,0 +1,23 @@
+names:
+- lrprostate
+- rprostate
+type: paper-named-param
+role: Ratio of the prostate-tissue concentration to the TOTAL plasma concentration
+  in a *direct-response* (instantaneous-equilibrium) plasma-to-prostate link, `Cprostate
+  <- rprostate * Cc` for the proportional form, or `Cprostate <- rprostate * Cc^pow_prostate`
+  when paired with `pow_prostate`. In the power form `rprostate` is the penetration
+  ratio *at a plasma concentration of 1 unit* and carries the units `(tissue concentration)
+  / (plasma concentration)^pow_prostate`. Inside `model()` the bare name is `rprostate`;
+  the log-transformed `lrprostate` form is used in `ini()` since the ratio is strictly
+  positive. The prostate-tissue destination-token sibling of `relf`, spelled the same
+  way (`r` + destination, with no underscore, leaving `_` free for a drug suffix such
+  as `lrprostate_<drug>`).
+example_models: Cojutti_2026_fosfomycin.R
+notes: Use only when the prostate limb is algebraic. A prostate compartment with its
+  own volume and inter-compartmental clearance needs a partition coefficient of the
+  `pc<matrix>` shape instead, and a Sheiner-style delayed effect compartment uses
+  `ppc`. Distinct from the physiologic `kp_<tissue>` family, which are predicted or
+  literature-fixed partition constants of a whole-body PBPK model rather than an estimated
+  link parameter.
+gloss: canonical prostate-tissue:total-plasma concentration ratio
+section: Paper-named mechanistic parameters

@@ -1,0 +1,20 @@
+names:
+- prob_adr
+role: Probability (0..1) that a subject experiences at least one adverse drug reaction
+  of any grade, pooled across all reported preferred terms, in a static logistic exposure-safety
+  model.
+example_models:
+- Han_2024_ainuovirine_adr_ctrough.R
+- Han_2024_ainuovirine_adr_auctau.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. **Distinct
+  from `prob_teae_grade3`**, which is likewise a composite across preferred terms
+  but is thresholded at CTCAE grade 3: `prob_adr` carries NO severity threshold and
+  so sits at a much higher event rate for the same drug. It is also distinct from
+  the single-preferred-term members of the family (`prob_nausea`, `prob_dizziness`,
+  `prob_dyskinesia`, `prob_anemia`, ...), which score one named reaction. Use `prob_adr`
+  only where the source really does pool every reaction with no grading; the founding
+  paper reports neither a preferred-term breakdown nor a severity grading for its
+  endpoint, which is why nothing narrower fits. A paper that grades its composite
+  should prefer `prob_teae_grade3` or register a graded sibling.'
+gloss: canonical composite adverse-drug-reaction probability output
+section: Paper-specific PD-endpoint output states
