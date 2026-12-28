@@ -1,0 +1,67 @@
+names:
+- prob_rcmoaa_deep
+- prob_rcmoaa_moderate
+- prob_rcmoaa_light
+- prob_rcmoaa_awake
+- prob_rcmoaa_rescue
+role: 'Probabilities (0..1) of each recoded MOAA/S state at the current scoring given
+  the previous state `PDV`: deep (RCMOAA 1), moderate (2), light (3), not sedated
+  (`awake`, 4) and rescue (6). They are the `PDV` row of a discrete-time Markov transition
+  matrix and sum to 1, and are the probabilities the ordinal observation `rcmoaa`
+  is fitted through.'
+source_aliases:
+- alias: P41
+  note: '`P41` ... `P44`, `P46`, `P31` ... `P36`, `P21` ... `P26`, `P11` ... `P16`
+    -- Zhou 2021 (Clin Transl Sci 14:1554) Figure S1, two digits for previous and
+    current state.'
+  from: header
+- alias: P44
+  note: '`P41` ... `P44`, `P46`, `P31` ... `P36`, `P21` ... `P26`, `P11` ... `P16`
+    -- Zhou 2021 (Clin Transl Sci 14:1554) Figure S1, two digits for previous and
+    current state.'
+  from: header
+- alias: P46
+  note: '`P41` ... `P44`, `P46`, `P31` ... `P36`, `P21` ... `P26`, `P11` ... `P16`
+    -- Zhou 2021 (Clin Transl Sci 14:1554) Figure S1, two digits for previous and
+    current state.'
+  from: header
+- alias: P31
+  note: '`P41` ... `P44`, `P46`, `P31` ... `P36`, `P21` ... `P26`, `P11` ... `P16`
+    -- Zhou 2021 (Clin Transl Sci 14:1554) Figure S1, two digits for previous and
+    current state.'
+  from: header
+- alias: P36
+  note: '`P41` ... `P44`, `P46`, `P31` ... `P36`, `P21` ... `P26`, `P11` ... `P16`
+    -- Zhou 2021 (Clin Transl Sci 14:1554) Figure S1, two digits for previous and
+    current state.'
+  from: header
+- alias: P21
+  note: '`P41` ... `P44`, `P46`, `P31` ... `P36`, `P21` ... `P26`, `P11` ... `P16`
+    -- Zhou 2021 (Clin Transl Sci 14:1554) Figure S1, two digits for previous and
+    current state.'
+  from: header
+- alias: P26
+  note: '`P41` ... `P44`, `P46`, `P31` ... `P36`, `P21` ... `P26`, `P11` ... `P16`
+    -- Zhou 2021 (Clin Transl Sci 14:1554) Figure S1, two digits for previous and
+    current state.'
+  from: header
+- alias: P11
+  note: '`P41` ... `P44`, `P46`, `P31` ... `P36`, `P21` ... `P26`, `P11` ... `P16`
+    -- Zhou 2021 (Clin Transl Sci 14:1554) Figure S1, two digits for previous and
+    current state.'
+  from: header
+- alias: P16
+  note: '`P41` ... `P44`, `P46`, `P31` ... `P36`, `P21` ... `P26`, `P11` ... `P16`
+    -- Zhou 2021 (Clin Transl Sci 14:1554) Figure S1, two digits for previous and
+    current state.'
+  from: header
+example_models: Zhou_2021_remimazolam_moaas.R
+notes: 'Members of the `prob_<endpoint>` family, documented here because they are
+  **conditional** on the previous state and are not state occupancies: the proportion
+  of a population in each state at a time is obtained by propagating the chain from
+  a baseline state, not by reading these outputs. The individual transition probabilities
+  of every row are output alongside as `p_tr_<from>_<to>` so that a chain can be propagated
+  without `PDV`. Time-varying (effect-site driven). Distinct from `prob_moaas<k>`
+  (marginal probabilities of the six-level unrecoded score).'
+gloss: canonical recoded MOAA/S next-state probability outputs
+section: Survival / dropout cumulative-hazard compartments

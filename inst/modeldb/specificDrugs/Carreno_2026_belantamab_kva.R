@@ -30,6 +30,11 @@ Carreno_2026_belantamab_kva <- function() {
   # Markov state-occupancy probabilities of the four KVA grade states; the
   # KVA scale is specific to belantamab mafodotin ocular findings.
   paper_specific_compartments <- c("s_kva0", "s_kva1", "s_kva2", "s_kva34")
+  paper_specific_parameters <- c(
+    "llambda10",
+    "llambda21",
+    "llambda32"
+  )
 
   compartmentData <- list(
     central = list(analyte = "belantamab mafodotin", units = "mg", specimen = "plasma", verified = TRUE),

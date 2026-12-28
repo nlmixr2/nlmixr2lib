@@ -1,0 +1,17 @@
+names:
+- REGION_SUDAN
+type: binary
+scope: specific
+units: (binary)
+description: 1 = study site in Sudan, 0 = otherwise. Country-level study-site indicator
+  used in multi-country sub-Saharan African trials.
+reference_category: 0 (non-Sudan sites; specific reference set varies per model --
+  in de Kock 2017 the reference is Mali).
+example_models:
+- deKock_2017_sulfadoxinePyrimethamine.R
+- Verrest_2021_paromomycin.R
+notes: Specific scope; pairs with `REGION_MOZAMBIQUE` and `REGION_ZAMBIA` in de Kock
+  2017, and with `REGION_KENYA` and `REGION_ETHIOPIA` (India as reference) in Verrest
+  2021.
+gloss: canonical for Sudan study-site / enrollment-country indicator
+section: Geographic / enrollment-country indicators

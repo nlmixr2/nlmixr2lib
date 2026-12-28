@@ -23,6 +23,10 @@ library(ggplot2)
 * Description: `r rxode2::rxode(readModelDb("Hwang_2023_carvedilol"))$description`
 * Article: <https://doi.org/10.3346/jkms.2023.38.e173>
 * Free full text (PubMed Central): <https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10244018/>
+* Conference abstract: Hwang S, Lee S, Yoon J, Chung JY. Effect of CYP2D6
+  genotype on pharmacokinetics and pharmacodynamics of carvedilol for the heart
+  rate reduction in healthy subjects. PAGE 29 (2021) Abstr 9718.
+  <https://www.page-meeting.org/?abstract=9718>
 
 No supplementary material, erratum, or corrigendum accompanies this article; the
 model equations and all parameter estimates are in the main text (equations 1-7,

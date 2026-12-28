@@ -1,0 +1,20 @@
+names:
+- dox
+role: Doxorubicin drug-name suffix for combination-therapy compartments, parameters
+  and residual SDs (`central_dox`, `peripheral1_dox`, `peripheral2_dox`, `transit1_dox`,
+  `conc_dox`, `lkmax_dox`, `lkc50_dox`, `lktr_dox`, `lkdeg_dox`, `addSd_Cc_dox`).
+source_aliases:
+- alias: DOX
+  note: '`DOX` -- Mody 2023 notation.'
+  from: bullet
+example_models:
+- Mody_2023_doxorubicin_dexrazoxane_jimt1.R
+- Mody_2023_doxorubicin_dexrazoxane_mdamb468.R
+- Mody_2023_doxorubicin_dexrazoxane_clinical_jimt1.R
+- Mody_2023_doxorubicin_dexrazoxane_clinical_mdamb468.R
+- Choi_2021_doxorubicin_sorafenib_mouse.R
+- Choi_2021_doxorubicin_sorafenib_c1_mouse.R
+- Choi_2021_doxorubicin_sorafenib_c2_mouse.R
+notes: The source paper's own abbreviation and unambiguous across the registry.
+gloss: canonical doxorubicin drug-name suffix
+section: K-PD virtual drug compartments

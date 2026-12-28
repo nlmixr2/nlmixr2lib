@@ -1,0 +1,32 @@
+names:
+- INTRAOP
+type: binary
+scope: general
+units: (binary)
+description: 1 = the observation time falls within the intra-operative period (active
+  surgery, between the start of the surgical procedure and skin closure / end of surgery);
+  0 = pre- or post-operative. Time-varying within subject. The exact boundaries of
+  the intra-operative window are paper-specific (e.g., "from end of induction to skin
+  closure", "from the post-loading-dose PK sample to end of surgery", "from incision
+  to last suture") -- document the per-model boundaries in `covariateData[[INTRAOP]]$notes`.
+  Used as a categorical covariate to capture composite physiological changes during
+  active surgery (hemodynamic effects of general anaesthesia, blood loss, fluid resuscitation,
+  surgical stress, temperature management) that are jointly unidentifiable individually
+  in typical perioperative PK datasets.
+reference_category: 0 (pre- or post-operative; i.e., not during active surgery).
+example_models: Stricker_2013_aminocaproicAcid.R
+notes: 'Distinct from `POD` (post-operative day -- continuous days since surgery,
+  rising monotonically from 0) and `POSTTX_DAY1` (binary first-24-hours-post-transplant
+  indicator). INTRAOP captures the active-surgery window itself, whereas POD and POSTTX_DAY1
+  capture the post-surgical recovery time course. The three canonicals can coexist
+  in a single dataset that pools perioperative and post-discharge PK samples. The
+  intra-operative effect is typically interpreted as a composite of multiple confounded
+  physiological perturbations and is not directly attributable to any single mechanism
+  (e.g., Stricker 2013 Discussion: "the model results may be simply reflecting the
+  net effect of a possible increased CL due to blood loss and decreased CL due to
+  other confounding intra-operative factors"). Pairs with a future `INTRAOP_BL` (per-subject
+  calculated intra-operative blood loss) canonical when a source paper reports a continuous
+  blood-loss column alongside or instead of the binary indicator -- that is a separate
+  canonical to be proposed when needed.'
+gloss: canonical for intra-operative period indicator (active surgery)
+section: Surgical history / disease state

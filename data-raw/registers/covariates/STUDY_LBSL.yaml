@@ -1,0 +1,22 @@
+names:
+- STUDY_LBSL
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in study LBSL01 (NCT00657007) or LBSL02 (NCT00071487)
+  -- the two early-phase belimumab studies that used a different ELISA-based bioanalytical
+  assay; 0 = any other belimumab study in the Zhou 2021 pooled analysis. Used to switch
+  CL and V1 magnitudes per study group (effectively an assay / early-development PK
+  adjustment).
+reference_category: 0 (later-phase studies using the electrochemiluminescence assay).
+source_aliases:
+- alias: INDR
+  note: '`INDR` -- used in `Zhou_2021_belimumab.R` (Zhou 2021 Table 2 footnote: study
+    indicator).'
+  from: bullet
+example_models: Zhou_2021_belimumab.R
+notes: Conceptually similar to `STUDY1` / `STUDY_FARLETUZUMAB_PHASE2` / `ELISA` /
+  `STUDY_NIPOCALIMAB_PHASE1` (per-study switches) but specific to the belimumab program.
+  Subject-level (time-fixed); set from the trial identifier on each subject record.
+gloss: canonical for early-phase belimumab LBSL01 / LBSL02 study indicator
+section: Formulation / assay / study
