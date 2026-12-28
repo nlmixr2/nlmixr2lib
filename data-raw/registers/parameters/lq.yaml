@@ -1,0 +1,13 @@
+names:
+- lq
+type: log-transformed-pk
+role: Inter-compartmental clearance between central and first peripheral compartment
+  (volume / time).
+source_aliases:
+- alias: PSD
+  note: '`PSD` -- Chakraborty 2012 Table IV, a permeability-surface-area product entering
+    as the flow `(peripheral1 / vp - central / vc) * q`; `Chakraborty_2012_canakinumab.R`,
+    renamed from `lpsd` 2026-12-01.'
+  from: bullet
+gloss: canonical log-transformed first inter-compartmental clearance
+section: Log-transformed structural PK parameters

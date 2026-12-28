@@ -1,0 +1,24 @@
+names:
+- CONMED_OXALIPLATIN
+type: binary
+scope: general
+units: (binary)
+description: 1 = patient receives oxaliplatin alongside the modelled drug; 0 = no
+  oxaliplatin. Oxaliplatin is a third-generation platinum cytotoxic that forms DNA
+  adducts and is cleared largely by non-enzymatic biotransformation and renal excretion
+  of platinum species. It is the third component of the FOLFIRINOX / NALIRIFOX regimens,
+  so it recurs as a partner drug in irinotecan-class popPK analyses.
+reference_category: 0 (modelled drug given without oxaliplatin).
+source_aliases:
+- alias: TRTOXA
+  note: '`TRTOXA` -- Brendel 2021 final NONMEM control stream (Supplementary Material);
+    `TRTOXA = 1` is the effect category. Same orientation as the canonical.'
+  from: bullet
+example_models: Brendel_2021_irinotecan_liposomal.R
+notes: 'A regimen-partner indicator, not an oxaliplatin exposure: models that need
+  the oxaliplatin concentration as a PD driver use `CP_OXA_MGL` or `CONC_OXA_UM` instead.
+  When the source''s only oxaliplatin arm also received 5-FU/LV, the two are not separately
+  identifiable from other arms that received 5-FU/LV alone; record that in the per-model
+  `covariateData[[CONMED_OXALIPLATIN]]$notes` rather than adding an interaction column.'
+gloss: canonical for concomitant oxaliplatin coadministration indicator
+section: Concomitant / prior medication

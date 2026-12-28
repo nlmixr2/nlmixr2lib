@@ -1,0 +1,15 @@
+names:
+- TRT_CANAGLIFLOZIN
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary randomised-arm indicator: 1 = the subject was randomised to canagliflozin,
+  0 = the subject was randomised to placebo. A static patient-level property of the
+  randomisation, unchanged by later dose uptitration.'
+reference_category: 0 (randomised to placebo).
+example_models: Goeyvaerts_2026_canagliflozin.R
+notes: Specific scope. Follows the `TRT_<INN>` convention (see `TRT_BENRALIZUMAB`).
+  Here the indicator is needed even though the drug effect is an exposure-response
+  function, because the source estimated a separate baseline per randomised arm.
+gloss: canonical for canagliflozin randomised-arm indicator
+section: Formulation / assay / study

@@ -1,0 +1,17 @@
+names:
+- DOSE_ERVOGASTAT_MGD
+type: continuous
+scope: specific
+units: mg/day
+description: Total daily ervogastat dose, in mg/day (twice the per-administration
+  dose for twice-daily dosing). Per-dose-record covariate.
+source_aliases:
+- alias: DOST1
+  note: '`DOST1` -- Hughes 2025 Supplement Code S1 `$INPUT` (''actual total-daily
+    ervogastat dose'').'
+  from: bullet
+example_models: Hughes_2025_ervogastat.R
+notes: 'Reference: enters a power function of the bioavailability-adjusted daily dose
+  referenced to 300 mg/day. Member of the auto-approved `DOSE_<drug>_<units>` family.'
+gloss: canonical for the total daily ervogastat dose
+section: Drug exposure metrics
