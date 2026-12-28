@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Zufferey 2021 enoxaparin ([doi:10.1016/j.thromres.2021.07.010](https://doi.org/10.1016/j.thromres.2021.07.010)) -- critically ill adult ICU patients with COVID-19.
+- Add Chen 2021 whole-body circulatory neutrophil QSP model ([doi:10.1002/psp4.12620](https://doi.org/10.1002/psp4.12620)) -- healthy adult volunteers (111In-labeled neutrophil tracer kinetics, pegfilgrastim and filgrastim PK/PD) and adults with advanced solid malignancies on paclitaxel plus carboplatin.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
