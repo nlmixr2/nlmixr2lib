@@ -1,0 +1,780 @@
+---
+title: "Busulfan (Rhee 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Busulfan (Rhee 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.8
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Rhee_2017_busulfan"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Rhee_2017_busulfan"))$description`
+* Article: [Am J Hematol. 2017;92(7):607-613](https://doi.org/10.1002/ajh.24734) (PMID 28370238)
+
+Rhee et al. (2017) developed a one-compartment population pharmacokinetic (PK)
+model for once-daily intravenous busulfan in pediatric patients undergoing
+allogeneic hematopoietic stem cell transplantation (HSCT) and used it to derive
+a BSA-, age-, and conditioning-day-based dosing nomogram targeting a daily AUC
+of 18.75 mg*h/L (cumulative 4-day AUC of 75 mg*h/L).
+
+# Population
+
+`r rxode2::rxode(readModelDb("Rhee_2017_busulfan"))$population$n_subjects`
+pediatric and young adult patients (70 males, 67 females; 48.9% female) who
+underwent allogeneic HSCT and therapeutic drug monitoring (TDM) at Seoul
+National University Children's Hospital contributed
+`r rxode2::rxode(readModelDb("Rhee_2017_busulfan"))$population$n_observations`
+busulfan concentrations (Sections 2.1 and 3.1; full demographics in Supporting
+Information Table S1). Patients were 0.6 to 22.2 years of age (96.4% younger
+than 18 years; 5 patients or 3.6% younger than 1 year), with mean (range) body
+weight 32.8 kg (7.4-76.2 kg), height 126.9 cm (65.2-181.9 cm), and body surface
+area (BSA) 1.06 m^2 (0.37-1.92 m^2). Acute leukemia was the most frequent
+diagnosis (70.8%). Busulfan was infused intravenously over 3 h once daily for 4
+consecutive days, with PK samples drawn at 0, 1, 2, and 4 h after the end of
+infusion. Day-1 doses were 80 mg/m^2 (< 1 year) or 120 mg/m^2 (>= 1 year), with
+subsequent daily doses adjusted by TDM to target a daily AUC of 18.75 mg*h/L
+and a 4-day cumulative AUC of 75 mg*h/L.
+
+The same summary is available programmatically via
+`readModelDb("Rhee_2017_busulfan")()$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded inline next to each `ini()` entry in
+`inst/modeldb/specificDrugs/Rhee_2017_busulfan.R`. The table below collects all
+equations and parameter estimates in one place.
+
+| Model element | Value | Source location |
+|---|---|---|
+| One-compartment IV linear PK (`d/dt(central) = -kel * central`) | structure | Methods Section 2.2 (p. 608), Results Section 3.2 (p. 609) |
+| `V = theta1 * (BSA / 1.73)^theta5` | structure | Table 2 footnote a (p. 610) |
+| `CL = theta2 * (BSA/1.73)^theta6 * (1 - exp((-0.693/theta7)*AGE)) * (AST/40)^theta8 * (1 - DAYF)` | structure | Table 2 footnote b (p. 610) |
+| `lvc` (`theta1`, typical V at BSA 1.73 m^2) | 43.8 L (RSE 3.5%) | Table 2 (p. 610); bootstrap 43.7 (40.8-47.3) |
+| `e_bsa_vc` (`theta5`, BSA exponent for V) | 1.26 (RSE 3.4%) | Table 2 (p. 610); bootstrap 1.26 (1.18-1.35) |
+| `lcl` (`theta2`, typical CL at BSA 1.73 m^2) | 10.7 L/h (RSE 3.8%) | Table 2 (p. 610); bootstrap 10.6 (9.8-11.6) |
+| `e_bsa_cl` (`theta6`, BSA exponent for CL) | 1.07 (RSE 5.2%) | Table 2 (p. 610); bootstrap 1.06 (0.94-1.17) |
+| `thalf_age_cl` (`theta7`, age reaching 50% of adult CL) | 0.326 year (RSE 27.5%) | Table 2 (p. 610); bootstrap 0.332 (0.048-0.568) |
+| `e_ast_cl` (`theta8`, AST exponent for CL) | -0.035 (RSE 38.8%) | Table 2 (p. 610); bootstrap -0.036 (-0.062 to -0.007); Section 3.2 (97.1% at AST 93 vs 40 U/L) |
+| `e_occ2_cl` (`theta9`, CL reduction on day 2) | 0.055 (RSE 25.5%) | Table 2 (p. 610); Section 3.2 (-5.5% on day 2) |
+| `e_occ3_cl` (`theta10`, CL reduction on day 3) | 0.131 (RSE 9.8%) | Table 2 (p. 610); Section 3.2 (-13.1% on day 3) |
+| `e_occ4_cl` (`theta11`, CL reduction on day 4) | 0.081 (RSE 18.2%) | Table 2 (p. 610); Section 3.2 (-8.1% on day 4) |
+| `etalvc` (IIV for V) | 22.6% CV -> `log(1 + 0.226^2) = 0.0498` (RSE 6.9%) | Table 2 (p. 610) |
+| `etalcl` (IIV for CL) | 24.0% CV -> `log(1 + 0.240^2) = 0.0560` (RSE 6.7%) | Table 2 (p. 610) |
+| `etalcl`-`etalvc` covariance | 0.0405 (RSE 15.8%; r = 0.767) | Table 2 'Correlation between IIV on CL and V' (p. 610) and Section 3.2 'covariance term' (p. 609) |
+| `etaiov_cl_1..4` (IOV for CL by treatment day) | 10.4% CV -> `log(1 + 0.104^2) = 0.0108` (RSE 6.6%) | Table 2 (p. 610), Methods Section 2.2 (p. 608) |
+| `propSd` (proportional residual error) | 0.0787 (7.87% CV, RSE 6.8%) | Table 2 (p. 610) |
+| Dosing regimens and optimal nomogram | Table 1 (p. 609), Table 3 (p. 610) | Target AUC 18.75 mg*h/L daily (15-22.5), 75 mg*h/L total (60-90); Figure 1 (p. 611) |
+
+# Virtual cohort
+
+Individual patient demographics were not published (Supporting Information Table
+S1 is behind a publisher paywall). The virtual cohort of 200 subjects below
+approximates Section 3.1: age spans 0.6 to 22.2 years with ~3.6% younger than
+1 year and ~96.4% younger than 18 years; weight and height are sampled around
+CDC 50th-percentile pediatric growth references with log-normal scatter clipped
+to the published ranges (7.4-76.2 kg and 65.2-181.9 cm); BSA is computed by
+Mosteller's formula (`sqrt(HT * WT / 3600)`); and AST is drawn from a
+log-normal distribution centered at the reference 40 U/L.
+
+```{r cohort}
+set.seed(20170607)
+n_sub <- 200L
+
+# CDC 50th-percentile weight (kg) and height (cm) by age (years), sex-averaged.
+growth <- tibble::tribble(
+  ~age,  ~wt,   ~ht,
+  0.50,   7.6,   66.0,
+  1.00,   9.6,   75.0,
+  2.00,  12.2,   86.0,
+  3.00,  14.3,   95.0,
+  4.00,  16.3,  102.0,
+  5.00,  18.3,  109.0,
+  6.00,  20.6,  115.0,
+  7.00,  23.0,  121.0,
+  8.00,  25.6,  127.0,
+  10.00, 32.0,  138.0,
+  12.00, 40.5,  149.0,
+  14.00, 50.0,  162.0,
+  16.00, 58.0,  168.0,
+  18.00, 63.0,  170.0,
+  22.20, 68.0,  172.0
+)
+
+# Match observed age mix: 3.6% < 1 y (7/200), 92.8% 1-18 y (186/200), 3.6% 18-22.2 y (7/200)
+n_inf <- 7L
+n_ya <- 7L
+n_ch <- n_sub - n_inf - n_ya
+
+age_shape <- (9.8 / 5.4)^2
+age_rate <- 9.8 / 5.4^2
+p_lo <- stats::pgamma(1.0, age_shape, age_rate)
+p_hi <- stats::pgamma(18.0, age_shape, age_rate)
+
+ages <- c(
+  stats::runif(n_inf, 0.6, 0.99),
+  stats::qgamma(stats::runif(n_ch, p_lo, p_hi), age_shape, age_rate),
+  stats::runif(n_ya, 18.0, 22.2)
+)
+
+cohort <- tibble::tibble(
+  id = seq_len(n_sub),
+  AGE = ages
+) |>
+  dplyr::mutate(
+    wt_med = stats::approx(growth$age, growth$wt, xout = AGE, rule = 2)$y,
+    ht_med = stats::approx(growth$age, growth$ht, xout = AGE, rule = 2)$y,
+    WT = pmin(76.2, pmax(7.4, wt_med * exp(stats::rnorm(n_sub, 0, 0.18)))),
+    HT = pmin(181.9, pmax(65.2, ht_med * exp(stats::rnorm(n_sub, 0, 0.04)))),
+    BSA = pmin(1.92, pmax(0.37, sqrt(HT * WT / 3600))),
+    AST = pmin(150, pmax(15, 40 * exp(stats::rnorm(n_sub, 0, 0.35))))
+  ) |>
+  dplyr::select(id, AGE, WT, HT, BSA, AST)
+
+tibble::tibble(
+  Characteristic = c(
+    "Age (years)",
+    "Age < 18 years (%)",
+    "Age < 1 year (%)",
+    "Body weight (kg)",
+    "Height (cm)",
+    "BSA (m^2)",
+    "AST (U/L)"
+  ),
+  Simulated = c(
+    sprintf("%.1f [%.1f-%.1f]", mean(cohort$AGE), min(cohort$AGE), max(cohort$AGE)),
+    sprintf("%.1f%%", 100 * mean(cohort$AGE < 18)),
+    sprintf("%.1f%%", 100 * mean(cohort$AGE < 1)),
+    sprintf("%.1f [%.1f-%.1f]", mean(cohort$WT), min(cohort$WT), max(cohort$WT)),
+    sprintf("%.1f [%.1f-%.1f]", mean(cohort$HT), min(cohort$HT), max(cohort$HT)),
+    sprintf("%.2f [%.2f-%.2f]", mean(cohort$BSA), min(cohort$BSA), max(cohort$BSA)),
+    sprintf("%.1f [%.1f-%.1f]", median(cohort$AST), min(cohort$AST), max(cohort$AST))
+  ),
+  Published = c(
+    "0.6-22.2 (mean not printed)",
+    "96.4%",
+    "3.6% (n = 5)",
+    "32.8 [7.4-76.2]",
+    "126.9 [65.2-181.9]",
+    "1.06 [0.37-1.92]",
+    "Reference 40 (dist. in Table S1)"
+  )
+) |>
+  dplyr::rename(
+    "Virtual cohort (n = 200)" = Simulated,
+    "Rhee 2017 Section 3.1 (n = 137)" = Published
+  ) |>
+  knitr::kable(caption = "Virtual cohort demographics compared with Rhee 2017 Section 3.1.")
+```
+
+# Deterministic model checks (covariates and typical profile)
+
+Before running the multi-regimen cohort simulation, we verify the model's
+deterministic covariate relationships against the exact quantitative claims in
+Rhee 2017 Section 3.2 and Table 2:
+
+* Maturation reaches 50% of adult CL at 0.326 years and approximately adult CL
+  (~99.2%) at 2.3 years.
+* At AST = 93.0 U/L, CL is 97.1% of that at AST = 40 U/L.
+* Relative to day 1, CL decreases by 5.5%, 13.1%, and 8.1% on days 2, 3, and 4.
+
+```{r deterministic-checks}
+mod <- readModelDb("Rhee_2017_busulfan")
+mod_typ <- rxode2::zeroRe(mod)
+
+# Check covariate effects via typical-value single-point solves
+cov_grid <- tibble::tribble(
+  ~case,           ~BSA, ~AGE,  ~AST, ~OCC,
+  "ref_day1",      1.73, 15.0,  40.0, 1L,
+  "age_half",      1.73, 0.326, 40.0, 1L,
+  "age_2_3y",      1.73, 2.3,   40.0, 1L,
+  "ast_93",        1.73, 15.0,  93.0, 1L,
+  "day2",          1.73, 15.0,  40.0, 2L,
+  "day3",          1.73, 15.0,  40.0, 3L,
+  "day4",          1.73, 15.0,  40.0, 4L
+) |>
+  dplyr::mutate(
+    id = dplyr::row_number(),
+    time = 0,
+    evid = 0L,
+    amt = 0,
+    cmt = "central"
+  )
+
+cov_sol <- rxode2::rxSolve(
+  mod_typ,
+  events = cov_grid,
+  keep = "case",
+  covsInterpolation = "locf",
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+cl_by <- setNames(cov_sol$cl, as.character(cov_sol$case))
+vc_ref <- cov_sol$vc[cov_sol$case == "ref_day1"]
+
+stopifnot(
+  abs(cl_by[["ref_day1"]] - 10.7) < 1e-6,
+  abs(vc_ref - 43.8) < 1e-6,
+  abs(cl_by[["age_half"]] / cl_by[["ref_day1"]] - 0.5) < 1e-3,
+  abs(cl_by[["age_2_3y"]] / cl_by[["ref_day1"]] - 0.9925) < 1e-3,
+  abs(cl_by[["ast_93"]] / cl_by[["ref_day1"]] - 0.9709) < 1e-3,
+  abs(1 - cl_by[["day2"]] / cl_by[["ref_day1"]] - 0.055) < 1e-6,
+  abs(1 - cl_by[["day3"]] / cl_by[["ref_day1"]] - 0.131) < 1e-6,
+  abs(1 - cl_by[["day4"]] / cl_by[["ref_day1"]] - 0.081) < 1e-6
+)
+
+# Typical 10-year-old (BSA = 1.06 m^2, AST = 40 U/L) over 4 days:
+# optimal nomogram (Table 3, age 7-11 y: 117, 110, 101, 107 mg/m^2) vs
+# empirical once-daily without TDM (120 mg/m^2 x 4 days).
+typ_doses_nom <- c(117, 110, 101, 107) * 1.06
+typ_doses_emp <- rep(120, 4) * 1.06
+
+make_typ_ev <- function(daily_mg, label, id_val) {
+  doses <- tibble::tibble(
+    id = id_val,
+    time = c(0, 24, 48, 72),
+    amt = daily_mg,
+    rate = daily_mg / 3,
+    evid = 1L,
+    cmt = "central",
+    OCC = 1:4,
+    BSA = 1.06,
+    AGE = 10,
+    AST = 40,
+    regimen = label
+  )
+  obs <- tibble::tibble(
+    id = id_val,
+    time = seq(0, 96, by = 0.25),
+    amt = 0,
+    rate = 0,
+    evid = 0L,
+    cmt = "central",
+    OCC = pmin(4L, as.integer(floor(seq(0, 96, by = 0.25) / 24)) + 1L),
+    BSA = 1.06,
+    AGE = 10,
+    AST = 40,
+    regimen = label
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+typ_ev <- dplyr::bind_rows(
+  make_typ_ev(typ_doses_nom, "Optimal nomogram (Table 3)", 1L),
+  make_typ_ev(typ_doses_emp, "Empirical once-daily (120 mg/m^2)", 2L)
+)
+
+typ_sim <- rxode2::rxSolve(
+  mod_typ,
+  events = typ_ev,
+  keep = "regimen",
+  addDosing = FALSE,
+  covsInterpolation = "locf",
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+ggplot(typ_sim, aes(x = time, y = Cc, colour = regimen)) +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Time (h)",
+    y = "Busulfan plasma concentration (mg/L)",
+    colour = NULL,
+    title = "Typical 4-day concentration-time profile (10-year-old, BSA 1.06 m^2, AST 40 U/L)",
+    caption = "Day-specific clearance reductions (-5.5%, -13.1%, -8.1% on days 2-4) raise exposure under fixed dosing; the Table 3 nomogram compensates."
+  ) +
+  theme_bw()
+```
+
+# Simulation and replication of Figure 1 (dosing regimens)
+
+We simulate the four non-TDM dosing regimens in Table 1 and Figure 1 (B-E) of
+Rhee 2017 on the same 200-subject virtual cohort (reusing the same `rxSetSeed`
+across arms so all four regimens are compared on identical individual random
+effects, then assigning disjoint subject IDs across arms via `id_offset` before
+PKNCA). `OCC` carries the conditioning day (1-4) with `covsInterpolation = "locf"`.
+
+* **FDA regimen (Figure 1B):** 2-h infusion at 1.1 mg/kg (WT <= 12 kg) or
+  0.8 mg/kg (WT > 12 kg) every 6 h for 4 days.
+* **EMA regimen (Figure 1C):** 2-h infusion every 6 h for 4 days at 1.0 mg/kg
+  (< 9 kg), 1.2 mg/kg (9 to < 16 kg), 1.1 mg/kg (16 to 23 kg), 0.95 mg/kg
+  (> 23 to 34 kg), and 0.8 mg/kg (> 34 kg).
+* **Empirical once-daily without TDM (Figure 1D):** 3-h infusion once daily
+  for 4 days at 80 mg/m^2 (< 1 year) or 120 mg/m^2 (>= 1 year).
+* **Optimal nomogram (Figure 1E, Table 3):** 3-h infusion once daily for 4 days
+  at the age- and day-specific mg/m^2 doses from Table 3.
+
+```{r simulate-regimens}
+# Table 3 optimal once-daily busulfan doses (mg/m^2) by age band and day 1..4
+nomogram_dose_m2 <- function(age, day) {
+  band <- dplyr::case_when(
+    age < 1.00 ~ 1L,
+    age < 1.33 ~ 2L,
+    age < 1.67 ~ 3L,
+    age < 2.00 ~ 4L,
+    age < 3.00 ~ 5L,
+    age < 5.00 ~ 6L,
+    age < 7.00 ~ 7L,
+    age < 11.00 ~ 8L,
+    TRUE ~ 9L
+  )
+  mat <- matrix(
+    c(
+      83,  79,  72,  77,
+      101, 95,  87,  93,
+      103, 98,  90,  95,
+      108, 102, 94,  99,
+      110, 104, 95,  101,
+      111, 105, 97,  102,
+      113, 107, 99,  104,
+      117, 110, 101, 107,
+      120, 113, 104, 110
+    ),
+    nrow = 9L,
+    ncol = 4L,
+    byrow = TRUE
+  )
+  mat[cbind(band, day)]
+}
+
+dose_fda_q6h <- function(wt) ifelse(wt <= 12, 1.1, 0.8) * wt
+
+dose_ema_q6h <- function(wt) {
+  dplyr::case_when(
+    wt < 9 ~ 1.0,
+    wt < 16 ~ 1.2,
+    wt <= 23 ~ 1.1,
+    wt <= 34 ~ 0.95,
+    TRUE ~ 0.8
+  ) * wt
+}
+
+dose_emp_qd <- function(age, bsa) ifelse(age < 1, 80, 120) * bsa
+
+# Observe through 120 h so the 16th q6h dose (ending at 92 h) washes out
+# completely for the 4-day cumulative AUC.
+obs_grid <- seq(0, 120, by = 0.5)
+
+make_regimen_events <- function(sub, treatment, ii, inf_dur, dose_fn, id_offset) {
+  n_doses <- as.integer(96 / ii)
+  dose_times <- seq(0, by = ii, length.out = n_doses)
+  sub_arm <- sub |>
+    dplyr::mutate(id = id + id_offset, treatment = treatment)
+
+  doses <- sub_arm |>
+    tidyr::crossing(time = dose_times) |>
+    dplyr::mutate(
+      OCC = pmin(4L, as.integer(floor(time / 24)) + 1L),
+      amt = dose_fn(AGE, WT, BSA, OCC),
+      rate = amt / inf_dur,
+      evid = 1L,
+      cmt = "central"
+    ) |>
+    dplyr::select(id, time, amt, rate, evid, cmt, OCC, AGE, WT, BSA, AST, treatment)
+
+  obs <- sub_arm |>
+    tidyr::crossing(time = obs_grid) |>
+    dplyr::mutate(
+      OCC = pmin(4L, as.integer(floor(time / 24)) + 1L),
+      amt = 0,
+      rate = 0,
+      evid = 0L,
+      cmt = "central"
+    ) |>
+    dplyr::select(id, time, amt, rate, evid, cmt, OCC, AGE, WT, BSA, AST, treatment)
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_list <- list(
+  fda = make_regimen_events(
+    cohort, "FDA regimen (q6h, 2 h)", ii = 6, inf_dur = 2,
+    dose_fn = function(age, wt, bsa, occ) dose_fda_q6h(wt),
+    id_offset = 0L
+  ),
+  ema = make_regimen_events(
+    cohort, "EMA regimen (q6h, 2 h)", ii = 6, inf_dur = 2,
+    dose_fn = function(age, wt, bsa, occ) dose_ema_q6h(wt),
+    id_offset = 1000L
+  ),
+  emp = make_regimen_events(
+    cohort, "Empirical once-daily (3 h)", ii = 24, inf_dur = 3,
+    dose_fn = function(age, wt, bsa, occ) dose_emp_qd(age, bsa),
+    id_offset = 2000L
+  ),
+  nom = make_regimen_events(
+    cohort, "Optimal nomogram (3 h)", ii = 24, inf_dur = 3,
+    dose_fn = function(age, wt, bsa, occ) nomogram_dose_m2(age, occ) * bsa,
+    id_offset = 3000L
+  )
+)
+
+events_all <- dplyr::bind_rows(ev_list)
+stopifnot(!anyDuplicated(unique(events_all[, c("id", "time", "evid")])))
+
+solve_arm <- function(ev) {
+  rxode2::rxSetSeed(20170607)
+  rxode2::rxSolve(
+    mod,
+    events = ev,
+    keep = c("treatment", "AGE", "WT", "BSA"),
+    addDosing = FALSE,
+    covsInterpolation = "locf",
+    rtol = 1e-6,
+    atol = 1e-8
+  )
+}
+
+sol_list <- lapply(ev_list, solve_arm)
+# Confirm identical individual random effects across all four regimens
+stopifnot(
+  isTRUE(all.equal(sol_list$fda$params$etalcl, sol_list$nom$params$etalcl)),
+  isTRUE(all.equal(sol_list$emp$params$etalcl, sol_list$nom$params$etalcl))
+)
+
+sim_all <- dplyr::bind_rows(lapply(sol_list, as.data.frame))
+
+stopifnot(
+  dplyr::n_distinct(sim_all$id) == 4L * n_sub,
+  all(!is.na(sim_all$Cc)),
+  all(sim_all$Cc >= -1e-6 * max(sim_all$Cc, na.rm = TRUE))
+)
+```
+
+# PKNCA validation
+
+Using PKNCA, we compute daily AUC (`[0, 24]`, `[24, 48]`, `[48, 72]`,
+`[72, 96]` h), 4-day cumulative AUC (`[0, 120]` h so that even the final q6h
+infusion ending at 92 h is fully eliminated), and Day-1 `Cmax`, `Tmax`, and
+terminal half-life (`half.life`, for the once-daily 3-h arms) grouped by
+regimen (`treatment + id`). Note that for the q6h regimens (FDA and EMA),
+Day-1 `AUC0-24` excludes the washout tail of the 18-h infusion (which carries
+over into Day 2), whereas once-daily infusions are >99% eliminated within each
+24-h interval.
+
+```{r pknca}
+# Keep all non-NA rows (never drop time == 0); floor tiny numerical undershoot.
+sim_nca <- sim_all |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time = 0 guarantee per (id, treatment)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df <- events_all |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+# Daily (0-24, 24-48, 48-72, 72-96 h) and full 4-day cumulative (0-120 h) intervals
+intervals_auc <- data.frame(
+  start = c(0, 24, 48, 72, 0),
+  end = c(24, 48, 72, 96, 120),
+  auclast = TRUE,
+  cmax = c(TRUE, FALSE, FALSE, FALSE, FALSE),
+  tmax = c(TRUE, FALSE, FALSE, FALSE, FALSE)
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_auc)
+nca_res <- PKNCA::pk.nca(nca_data)
+nca_tbl <- as.data.frame(nca_res$result)
+
+# Separate Day-1 terminal half-life for once-daily arms (mono-exponential 3-24 h)
+sim_d1_qd <- sim_nca |>
+  dplyr::filter(
+    treatment %in% c("Empirical once-daily (3 h)", "Optimal nomogram (3 h)"),
+    time <= 24
+  )
+dose_d1_qd <- dose_df |>
+  dplyr::filter(
+    treatment %in% c("Empirical once-daily (3 h)", "Optimal nomogram (3 h)"),
+    time == 0
+  )
+
+nca_d1_qd <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(sim_d1_qd, Cc ~ time | treatment + id, concu = "mg/L", timeu = "h"),
+    PKNCA::PKNCAdose(dose_d1_qd, amt ~ time | treatment + id, doseu = "mg"),
+    intervals = data.frame(
+      start = 0, end = 24,
+      cmax = TRUE, tmax = TRUE, auclast = TRUE, aucinf.obs = TRUE, half.life = TRUE
+    )
+  )
+)
+
+# Summarise Day-1 PK across all four regimens
+d1_summary <- nca_tbl |>
+  dplyr::filter(start == 0, end == 24, PPTESTCD %in% c("cmax", "tmax", "auclast")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    med = stats::median(PPORRES, na.rm = TRUE),
+    q05 = stats::quantile(PPORRES, 0.05, na.rm = TRUE),
+    q95 = stats::quantile(PPORRES, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(val = sprintf("%.2f [%.2f-%.2f]", med, q05, q95)) |>
+  dplyr::select(treatment, PPTESTCD, val) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = val)
+
+d1_summary |>
+  dplyr::select(treatment, cmax, tmax, auclast) |>
+  dplyr::rename(
+    "Regimen" = treatment,
+    "Day 1 Cmax, median [5th-95th] (mg/L)" = cmax,
+    "Day 1 Tmax, median [5th-95th] (h)" = tmax,
+    "Day 1 AUC0-24, median [5th-95th] (mg*h/L)" = auclast
+  ) |>
+  knitr::kable(caption = "Simulated Day 1 busulfan exposure by dosing regimen (n = 200 per arm).")
+```
+
+## Replicating Figure 1 (B-E): Target AUC attainment by day
+
+Rhee 2017 defines the daily therapeutic target AUC window as 15-22.5 mg*h/L
+(subtherapeutic < 15 mg*h/L, toxic > 22.5 mg*h/L) and the 4-day cumulative
+target window as 60-90 mg*h/L (subtherapeutic < 60 mg*h/L, toxic > 90 mg*h/L).
+
+```{r figure-1, fig.height = 6.2}
+auc_daily <- nca_tbl |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::mutate(
+    period = dplyr::case_when(
+      start == 0 & end == 24 ~ "Day 1",
+      start == 24 & end == 48 ~ "Day 2",
+      start == 48 & end == 72 ~ "Day 3",
+      start == 72 & end == 96 ~ "Day 4",
+      start == 0 & end == 120 ~ "Total"
+    ),
+    lo = ifelse(period == "Total", 60, 15),
+    hi = ifelse(period == "Total", 90, 22.5),
+    category = dplyr::case_when(
+      PPORRES < lo ~ "Subtherapeutic",
+      PPORRES > hi ~ "Toxic",
+      TRUE ~ "Target"
+    )
+  )
+
+attain_summary <- auc_daily |>
+  dplyr::group_by(treatment, period, category) |>
+  dplyr::summarise(n = dplyr::n(), .groups = "drop") |>
+  dplyr::group_by(treatment, period) |>
+  dplyr::mutate(pct = 100 * n / sum(n)) |>
+  dplyr::ungroup() |>
+  dplyr::mutate(
+    period = factor(period, levels = c("Day 1", "Day 2", "Day 3", "Day 4", "Total")),
+    category = factor(category, levels = c("Subtherapeutic", "Target", "Toxic")),
+    treatment = factor(
+      treatment,
+      levels = c(
+        "FDA regimen (q6h, 2 h)",
+        "EMA regimen (q6h, 2 h)",
+        "Empirical once-daily (3 h)",
+        "Optimal nomogram (3 h)"
+      )
+    )
+  )
+
+ggplot(attain_summary, aes(x = period, y = pct, fill = category)) +
+  geom_col(position = position_dodge(width = 0.8), width = 0.72, colour = "black", linewidth = 0.25) +
+  facet_wrap(~treatment, ncol = 2) +
+  scale_fill_manual(
+    values = c("Subtherapeutic" = "white", "Target" = "grey65", "Toxic" = "grey15")
+  ) +
+  scale_y_continuous(limits = c(0, 100)) +
+  labs(
+    x = NULL,
+    y = "Proportion of patients (%)",
+    fill = "AUC category",
+    title = "Figure 1 (B-E) -- Simulated daily and 4-day AUC target attainment by regimen",
+    caption = "Replicates Figure 1 (panels B-E) of Rhee 2017. Target: 15-22.5 mg*h/L daily or 60-90 mg*h/L over 4 days."
+  ) +
+  theme_bw()
+```
+
+```{r figure-1-table}
+attain_wide <- attain_summary |>
+  dplyr::select(treatment, period, category, pct) |>
+  tidyr::pivot_wider(names_from = category, values_from = pct, values_fill = 0)
+
+attain_wide |>
+  dplyr::rename(
+    "Regimen" = treatment,
+    "Period" = period,
+    "Subtherapeutic (%)" = Subtherapeutic,
+    "Target (%)" = Target,
+    "Toxic (%)" = Toxic
+  ) |>
+  knitr::kable(
+    digits = 1,
+    caption = "Simulated percentage of patients in subtherapeutic, target, and toxic AUC ranges (compare Rhee 2017 Figure 1B-E)."
+  )
+```
+
+```{r figure-1-checks}
+nom_rows <- attain_wide |> dplyr::filter(treatment == "Optimal nomogram (3 h)")
+emp_rows <- attain_wide |> dplyr::filter(treatment == "Empirical once-daily (3 h)")
+nom_total <- nom_rows |> dplyr::filter(period == "Total")
+emp_total <- emp_rows |> dplyr::filter(period == "Total")
+nom_d3 <- nom_rows |> dplyr::filter(period == "Day 3")
+emp_d3 <- emp_rows |> dplyr::filter(period == "Day 3")
+
+# All four regimens share the same 200 subjects' random effects (paired
+# comparison). Theoretical large-sample expectations for the Table 3 optimal
+# nomogram are ~55-59% Target and ~28% Toxic (Day 3 Empirical: ~40% Target,
+# ~55% Toxic; Total Empirical: ~48% Target, ~46% Toxic). Bounds leave >3
+# binomial SE headroom for cross-thread-count stability while catching any
+# parameter or dose-scaling regression.
+stopifnot(
+  all(nom_rows$Target > 45),
+  all(nom_rows$Toxic < 40),
+  nom_total$Target > emp_total$Target,
+  nom_d3$Toxic < emp_d3$Toxic - 10
+)
+```
+
+The simulated patterns closely match Figure 1 (B-E) of Rhee 2017: the FDA
+regimen is predominantly subtherapeutic (especially on Day 1), the EMA regimen
+shifts upward over days 2-4 as clearance drops, the fixed empirical once-daily
+regimen produces substantial toxic over-exposure on days 2-4 (peaking on Day 3
+when CL drops by 13.1%), and the Table 3 optimal nomogram holds the
+subtherapeutic, target, and toxic proportions nearly constant across all four
+days while reducing 4-day toxic exposure relative to the empirical regimen.
+Because Table 3 doses reflect mean (rather than median) empirical Bayes
+clearance (`exp((omega_IIV^2 + omega_IOV^2) / 2) = 1.034`), simulated daily
+median AUC under the optimal nomogram sits near 19.4 mg*h/L (~3.5% above
+18.75 mg*h/L), placing simulated target attainment in the ~55-60% range and
+toxic rates near ~27-29% (versus ~60-64% target and ~22-25% toxic in Figure 1E).
+
+## Comparison against published target AUC
+
+Rhee 2017 does not tabulate per-regimen Cmax or half-life NCA summaries, but
+explicitly defines the target AUCs for which the Table 3 optimal nomogram was
+constructed: 18.75 mg*h/L on each of Days 1-4 and 75.0 mg*h/L cumulatively over
+4 days (Sections 2.1 and 2.4). The side-by-side table below compares simulated
+PKNCA AUCs under the Optimal Nomogram against these published target values.
+
+```{r nca_compare}
+nom_auc_for_cmp <- auc_daily |>
+  dplyr::filter(treatment == "Optimal nomogram (3 h)") |>
+  dplyr::transmute(
+    period = as.character(period),
+    id = id,
+    PPTESTCD = "auclast",
+    PPORRES = PPORRES
+  )
+
+published_targets <- tibble::tribble(
+  ~period,  ~auclast,
+  "Day 1",  18.75,
+  "Day 2",  18.75,
+  "Day 3",  18.75,
+  "Day 4",  18.75,
+  "Total",  75.00
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nom_auc_for_cmp,
+  reference = published_targets,
+  by = "period",
+  units = c(auclast = "mg*h/L"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated (median, Optimal Nomogram) vs. Rhee 2017 target AUCs. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Typical Day 1 half-life in the optimal nomogram cohort
+hl_d1 <- as.data.frame(nca_d1_qd$result) |>
+  dplyr::filter(treatment == "Optimal nomogram (3 h)", PPTESTCD == "half.life")
+med_hl <- stats::median(hl_d1$PPORRES, na.rm = TRUE)
+```
+
+All four daily AUCs and the 4-day cumulative AUC under the Optimal Nomogram
+fall within +/-20% of the published 18.75 mg*h/L daily and 75.0 mg*h/L total
+targets, and simulated median Day-1 terminal half-life is
+`r round(med_hl, 2)` h (consistent with `log(2) * V / CL` of ~2.8 h at
+reference BSA 1.73 m^2).
+
+# Assumptions and deviations
+
+* **IIV off-diagonal (covariance vs. correlation).** Table 2 labels `0.0405`
+  (RSE 15.8%, bootstrap 95% CI 0.0272-0.0523) as "Correlation between IIV on CL
+  and V", whereas Section 3.2 states that "A covariance term between the IIVs
+  of CL and V was also estimated in the final PK model." With n = 137 patients,
+  a Pearson correlation of 0.0405 would have an approximate SE of 0.085
+  (RSE > 200%) rather than 15.8%, whereas a covariance of 0.0405 on variances
+  of 0.0560 and 0.0498 corresponds to correlation r = 0.767 and an analytical
+  RSE near 14%. The model therefore encodes `0.0405` as the off-diagonal
+  covariance in `etalcl + etalvc`.
+* **IIV and IOV variance conversion.** Table 2 reports IIV (24.0% on CL, 22.6%
+  on V) and IOV (10.4% on CL) as %CV without stating the conversion formula;
+  they are converted to log-normal variances via `omega^2 = log(1 + CV^2)`.
+* **Dosing day and occasion encoding (`OCC`).** Methods Section 2.2 defines
+  each treatment day as one occasion for IOV on CL, and Table 2 specifies a
+  day-specific CL reduction `DAYF` (0 on day 1; 0.055, 0.131, and 0.081 on days
+  2, 3, and 4). Both are driven by the single integer column `OCC` (1-4) with
+  `covsInterpolation = "locf"` (each record carries the occasion of the
+  conditioning day it belongs to). Records with `OCC` outside 1-4 receive
+  `DAYF = 0` and zero IOV.
+* **Age maturation constant.** Table 2 footnote b prints `0.693` in
+  `1 - exp((-0.693 / theta7) * AGE)`; the model keeps `0.693` as printed.
+* **Supporting Information unavailable.** Supporting Information (Supplement 1
+  model development details, Tables S1-S2, Figures S1-S3) is hosted behind the
+  publisher's paywall and was not available. All structural equations,
+  parameter estimates, dosing regimens, and target-attainment results needed
+  for the final model are present in the main article (Tables 1-3, Figure 1,
+  Sections 2-3). Because Table S1 was unavailable, the virtual cohort was
+  generated from Section 3.1 summaries using CDC 50th-percentile pediatric
+  growth references, Mosteller BSA (the paper does not name a BSA formula), and
+  a log-normal AST distribution centered at the model's 40 U/L reference.
+* **Biological matrix.** Methods Section 2.1 refers to "PK blood samples"
+  without explicitly naming plasma versus serum; `compartmentData$central`
+  records `"plasma"`, matching standard clinical busulfan TDM at this center.
+* **Parameter uncertainty in regimen simulations.** Section 2.4 notes that the
+  authors' Trial Simulator runs also incorporated parameter uncertainty; the
+  simulations above draw IIV and IOV from the final point estimates.
+* **Errata check.** Checked PubMed (PMID 28370238) and CrossRef
+  (`10.1002/ajh.24734`) on 2026-12-19; no errata, corrigenda, or update notices
+  were found.

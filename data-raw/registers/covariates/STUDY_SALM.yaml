@@ -1,0 +1,30 @@
+names:
+- STUDY_SALM
+type: categorical
+scope: specific
+units: (categorical)
+description: 'Source-study identifier in the six-study pooled inhaled-salmeterol doping-control
+  analysis of Thoueille 2026. Values in the final model: 1 = Jacobson & Hostrup 2022,
+  2 = Jessen 2021, 4 = Jacobson 2017 (enantioselective), 5 = Hostrup 2012, 6 = Deventer
+  2011, 7 = Petrou et al. (unpublished). Value 3 (Bozzolino 2019) was excluded from
+  the analysis for unreliable dose and collection timing.'
+reference_category: n/a -- the indicator selects a residual-error magnitude tier only;
+  it does not shift any structural parameter.
+source_aliases:
+- alias: SID
+  note: '`SID` -- Thoueille 2026 Data S1 `$INPUT` column, branched throughout `$ERROR`.'
+  from: bullet
+example_models: Thoueille_2026_salmeterol.R
+notes: 'Well-formed member of the auto-approved `STUDY_<id>` covariate family, so
+  no separate naming ruling was required; registered here for the same reason as its
+  siblings `STUDY_VORI`, `STUDY_TACRO_FRANCKE` and `STUDY_SALEM` -- the semantics
+  are tied to one paper''s pooled-study set, hence scope `specific`. Note that the
+  numbering is the source dataset''s own `SID` coding and is **not** contiguous: 3
+  is absent from the final model because that study was excluded. Set `STUDY_SALM`
+  to any of 1 / 5 / 6 to simulate with the lowest reported urine residual magnitudes,
+  or to 2 / 7 for the mid tier. As with `STUDY_VORI`, the indicator is consumed only
+  inside the residual-error expression, so it must still be supplied to `rxSolve`
+  even for a typical-value simulation.'
+gloss: canonical for source-study identifier in the Thoueille 2026 pooled salmeterol
+  analysis
+section: Formulation / assay / study

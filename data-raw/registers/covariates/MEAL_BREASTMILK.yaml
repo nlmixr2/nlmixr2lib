@@ -1,0 +1,13 @@
+names:
+- MEAL_BREASTMILK
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator for breast-milk test meal. 1 = breast milk; 0 = otherwise.
+  Multiplicative scaling factor on the fast-phase Weibull scale gamma1.
+reference_category: 0 (not breast milk)
+example_models: Bonner_2015_gastric_emptying.R
+notes: Bonner 2015 Table 3 theta_Breast_milk = 0.959. Mutually exclusive with the
+  other MEAL_* indicators.
+gloss: canonical for binary indicator for breast-milk test meal
+section: Formulation / assay / study

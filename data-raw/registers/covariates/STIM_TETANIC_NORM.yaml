@@ -1,0 +1,30 @@
+names:
+- STIM_TETANIC_NORM
+type: continuous
+scope: specific
+units: (unitless)
+description: Time-varying normalized intensity of a standardized electrical tetanic
+  noxious stimulus applied during general anesthesia to elicit pupillary reflex dilation
+  (PRD) and reflex movement. Zero when no stimulus is applied, 1 during the standard
+  60 mA, 5 s forearm tetanic stimulus used for model estimation, and scaled proportionally
+  (e.g., 0.8 for surgical wound closure, 1.2 for laryngoscopy and intubation) in clinical-applicability
+  simulations.
+source_aliases:
+- alias: ES
+  note: '`ES` -- Marco-Arino 2022 Equations 2 and 9 and Figure 2.'
+  from: bullet
+- alias: STIM
+  note: '`STIM` -- Marco-Arino 2022 Supplementary materials 2, 3, and 4 (NONMEM control
+    streams and example dataset).'
+  from: bullet
+example_models:
+- MarcoArino_2022_remifentanil_pupil.R
+- MarcoArino_2022_remifentanil_movement.R
+notes: 'Reference: 0 (no noxious stimulation); 1 = standard 60 mA, 5 s tetanic electrical
+  stimulus. Ratified 2026-12-07. Member of the `STIM_<agent>_<units>` applied-stimulus
+  family; carries `_NORM` because the model consumes a unitless normalized stimulus
+  intensity (0 = off, 1 = standard 60 mA 5 s tetanus, scaled to 0.8 or 1.2 in simulations)
+  rather than an explicit current in mA.'
+gloss: canonical for normalized intensity of an applied electrical tetanic noxious
+  stimulus
+section: In-vitro signaling-network perturbation inputs

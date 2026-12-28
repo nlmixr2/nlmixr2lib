@@ -186,9 +186,9 @@ Granda_2024_oseltamivircarboxylate_pbpk <- function() {
     label("Unbound intrinsic secretory clearance, total over the 3 proximal-tubule subsegments (L/h)")  # Granda 2024 Table 3, median of the 27 optimized values
 
     ## ---- Drug-specific in vitro inputs (Granda 2024 Table 2) ----------
-    fup  <- fixed(0.97)
+    fu  <- fixed(0.97)
     label("Unbound fraction in plasma (fraction)")  # Granda 2024 Table 2 (footnote c) and Methods ("set as ... 97% for all subjects based on literature")
-    bp   <- fixed(0.67)
+    bpr   <- fixed(0.67)
     label("Blood-to-plasma concentration ratio (unitless)")  # Granda 2024 Table 2 (footnote f)
     papp <- fixed(1.49)
     label("Apparent passive permeability (10^-6 cm/s)")  # Granda 2024 Table 2 (footnote g)
@@ -219,7 +219,7 @@ Granda_2024_oseltamivircarboxylate_pbpk <- function() {
     label("Central (venous blood) volume of distribution (L)")  # Huang & Isoherranen 2020 MATLAB V_ven0 = 42 L
     fu_invitro <- fixed(1)
     label("Un-ionized fraction in the transwell donor chamber (unitless)")  # Huang & Isoherranen 2020 MATLAB In_vitro_unionization = 1 (framework default; not reported by Granda 2024, and provably immaterial here because the passive terms vanish)
-    clh <- fixed(0)
+    cl_hepatic <- fixed(0)
     label("Hepatic (non-renal) blood clearance (L/h)")  # Huang & Isoherranen 2020 MATLAB CLh = 0; Granda 2024 simulates renal clearance only
     clreabs_api <- fixed(0)
     label("Active apical reabsorption clearance (L/h)")  # Huang & Isoherranen 2020 MATLAB CL_api_reabs = 0; no active reabsorption reported for this compound
@@ -330,8 +330,8 @@ Granda_2024_oseltamivircarboxylate_pbpk <- function() {
     ##    applied to basolateral uptake and to apical efflux.
     ## =====================================================================
     vc     <- exp(lvc)
-    fupbp  <- fup / bp
-    fucell <- fup
+    fupbp  <- fu / bpr
+    fucell <- fu
     clsec  <- exp(lclintsec) * secscalar / 3
 
     cb      <- central / vc                      # blood concentration (mg/L)
@@ -484,7 +484,7 @@ Granda_2024_oseltamivircarboxylate_pbpk <- function() {
     ## =====================================================================
     ## 8. Systemic compartment and bladder.
     ## =====================================================================
-    d/dt(central) <- qk * (c_cd5_blood - cb) - clh * cb / bp
+    d/dt(central) <- qk * (c_cd5_blood - cb) - cl_hepatic * cb / bpr
     d/dt(urine)   <- q_urine * c_cd5_lumen
 
     ## =====================================================================
@@ -493,7 +493,7 @@ Granda_2024_oseltamivircarboxylate_pbpk <- function() {
     ##    times 1000/60 to convert L/h to mL/min), which is the quantity the
     ##    paper tabulates in Tables 3 and 4.
     ## =====================================================================
-    Cc  <- cb / bp
+    Cc  <- cb / bpr
     CLr <- 1000 / 60 * q_urine * c_cd5_lumen / Cc
     Cc ~ prop(propSd)
   })

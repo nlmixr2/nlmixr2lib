@@ -21,6 +21,8 @@ Apgar_2018_ALXN1540_human_qsp <- function() {
     "dgt",
     "bil_surge"
   )
+  paper_specific_parameters <- c("lkl")
+
   units <- list(time = "h", dosing = "mg/kg", concentration = "nM")
   dosing <- "lnp_central"
 
