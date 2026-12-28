@@ -1,0 +1,575 @@
+---
+title: "Dabrafenib, dab-SiR, and encorafenib tumor penetration (Ng 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dabrafenib, dab-SiR, and encorafenib tumor penetration (Ng 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+ui_dab <- rxode2::rxode(readModelDb("Ng_2022_dabrafenib_mouse_qsp"))
+ui_sir <- rxode2::rxode(readModelDb("Ng_2022_dabSiR_mouse_qsp"))
+ui_enc <- rxode2::rxode(readModelDb("Ng_2022_encorafenib_mouse_qsp"))
+```
+
+* Citation: `r ui_dab$reference`
+* Article: [Science Advances 2022;8(17):eabl6339](https://doi.org/10.1126/sciadv.abl6339)
+* Open-access archive: [PMC9054019](https://pmc.ncbi.nlm.nih.gov/articles/PMC9054019/)
+* Packaged models (three independent intravenous Krogh-cylinder QSP parameterizations from Supplementary Tables S2-S4):
+  * `Ng_2022_dabrafenib_mouse_qsp`: `r ui_dab$description`
+  * `Ng_2022_dabSiR_mouse_qsp`: `r ui_sir$description`
+  * `Ng_2022_encorafenib_mouse_qsp`: `r ui_enc$description`
+
+Each model encodes the cylindrical Krogh-cylinder reaction-diffusion PDE system from Ng et al. (2022) Figure 4A and Supplementary Table S2 using `rxode2` native method-of-lines PDE syntax (`grid()`, `d2u()`, `du()`, `flux()`, `integrate()`, and boundary point lookups `[u = 0]` / `[u = 1]`) on the normalized radial coordinate $u = (r - r_{cap}) / (r_{krogh} - r_{cap}) \in [0, 1]$.
+
+# Population
+
+The mechanistic models represent BRAF V600E-mutant solid tumors in mouse xenograft and allograft models imaged and profiled in Ng et al. (2022): female and male mice aged 4-10 weeks (`nu/nu`, `C57Bl/6`, and `B6129SF1/J`) bearing subcutaneous or visceral metastatic tumors (melanoma A375, A375R, SK-MEL-28, YUMM1.7, YUMMER1.7, PDX M12; ovarian ES2 and PtD; colorectal HT29; anaplastic thyroid TBP-3743). Systemic and tissue transport parameters were calibrated from intravital microscopy (dorsal window chambers, capillary radius $R_{cap} = 15\text{ um}$, poorly vascularized Krogh radius $R_{krogh} = 300\text{ um}$), in vitro BRAF V600E binding and octanol-water partitioning measurements, and published mouse pharmacokinetics (30 mg/kg IV bolus for dabrafenib and dab-SiR modeled as $y_1(0) = 70\text{ uM}$; 10 mg/kg IV bolus for encorafenib modeled as $y_1(0) = 160\text{ uM}$). All three models are deterministic typical-value QSP parameterizations with no inter-individual variability and no residual error (`propSd = fixed(0)`).
+
+The same metadata is available programmatically from each model object (`rxode2::rxode(readModelDb("Ng_2022_dabrafenib_mouse_qsp"))$population`).
+
+# Source trace
+
+## Parameters (Supplementary Tables S3 and S4)
+
+Every parameter in `ini()` is fixed (`fixed()`) to its published value in Supplementary Tables S3 and S4 (with in-file source-trace comments next to each entry).
+
+```{r source-trace-params, echo = FALSE}
+param_trace <- tibble::tribble(
+  ~parameter, ~dabrafenib, ~dab_sir, ~encorafenib, ~units, ~source,
+  "nr", "20", "20", "20", "unitless", "Method-of-lines shell count (not printed in Ng 2022; default 20 verified converged vs 40)",
+  "r_cap", "15", "15", "15", "um", "Table S3, row R_cap",
+  "r_krogh", "300", "300", "300", "um", "Table S3, row R_krogh (poorly vascularized tumor)",
+  "lkel (kel)", "log(0.03)", "log(0.004)", "log(0.012)", "1/min", "Table S3 (dab-SiR) and Table S4, row k_el,1",
+  "fu", "0.004", "0.004", "0.014", "fraction", "Table S3 (f_u,dab) and Table S4, row f_u",
+  "alb_conc", "500", "500", "500", "uM", "Table S3, row k_on,ALB note [ALB] = 500 uM",
+  "kon_albumin", "1e6", "1e6", "1e6", "1/(M*s)", "Table S3, row k_on,ALB = 10^6 M^-1 s^-1 * [ALB]",
+  "d_unbound", "64e-7", "64e-7", "64e-7", "cm^2/s", "Table S3, row D_eff,ub",
+  "d_albumin", "1e-7", "1e-7", "1e-7", "cm^2/s", "Table S3, row D_eff,ALB",
+  "p_unbound", "3e-4", "3e-4", "3e-4", "cm/s", "Table S3, row P_ub",
+  "p_albumin", "2e-7", "2e-7", "2e-7", "cm/s", "Table S3, row P_ALB",
+  "eps_unbound", "0.4", "0.4", "0.4", "fraction", "Table S3, row eps_unbound",
+  "eps_albumin", "0.2", "0.2", "0.2", "fraction", "Table S3, row eps_bound",
+  "k_lipid_uptake", "10", "10", "10", "1/min", "Table S3, row k_lu",
+  "log_dow", "3.65", "4.65", "2.6", "unitless", "Table S3 (dab-SiR) and Table S4, row log D_o:w",
+  "f_neutral_lipid", "0.073", "0.073", "0.073", "fraction", "Table S3, row F_nl",
+  "k_macropinocytosis", "0.001", "0.001", "0.001", "1/min", "Table S3, row k_mac",
+  "k_catabolism", "0.004", "0.004", "0.004", "1/min", "Table S3, row k_catab",
+  "k_bind_target", "1.1e7", "1.1e7", "9.6e5", "1/(M*min)", "Table S3 (dab-SiR) and Table S4, row k_bind",
+  "k_off_target", "0.006", "0.3", "0.0004", "1/min", "Table S3 (dab-SiR) and Table S4, row k_off",
+  "lrbase_target (rbase_target)", "log(1)", "log(1)", "log(1)", "uM", "Table S3, row [target] = 1 uM",
+  "IV bolus y1(0)", "70", "70", "160", "uM", "Table S2 (bolus IC) and Table S4, row y1(t=0)",
+  "propSd", "0", "0", "0", "fraction", "Deterministic QSP; no residual error reported"
+)
+
+param_trace |>
+  dplyr::rename(
+    "Parameter" = parameter,
+    "Dabrafenib (i.v.)" = dabrafenib,
+    "Dab-SiR (i.v.)" = dab_sir,
+    "Encorafenib (i.v.)" = encorafenib,
+    "Units" = units,
+    "Source location" = source
+  ) |>
+  knitr::kable(caption = "Parameter source trace across the three IV-bolus Krogh-cylinder models (Ng 2022, Tables S3-S4).")
+```
+
+## Equations and dimensional analysis (Supplementary Table S2 and Fig. 4A)
+
+All ODEs and PDEs are integrated in concentration units of `uM`, radial length units of `um`, and time units of `min`. Unit conversions from Table S3 are explicit inside `model()`:
+
+* $D_{ub} = D_{\text{unbound}} \times 60\text{ s/min} \times 10^8\text{ um}^2/\text{cm}^2 = 38{,}400\text{ um}^2/\text{min}$, $D_{alb} = 600\text{ um}^2/\text{min}$.
+* $P_{ub} = P_{\text{unbound}} \times 60\text{ s/min} \times 10^4\text{ um/cm} = 180\text{ um/min}$, $P_{alb} = 0.12\text{ um/min}$.
+* $k_{on,ALB} = 10^6\text{ M}^{-1}\text{ s}^{-1} \times (500 \times 10^{-6}\text{ M}) \times 60\text{ s/min} = 30{,}000\text{ min}^{-1}$.
+* $K_{D,ALB} = [\text{ALB}] f_u / (1 - f_u)$ (`2.008 uM` for $f_u = 0.004$; `7.099 uM` for $f_u = 0.014$); $k_{off,ALB} = k_{on,ALB} K_{D,ALB} / [\text{ALB}]$.
+* $k_{on} = k_{\text{bind}} \times 10^{-6}\text{ M/uM}$ (`11 uM^-1 min^-1` for dabrafenib and dab-SiR; `0.96 uM^-1 min^-1` for encorafenib).
+* On the normalized coordinate $u = (r - r_{cap}) / L$ with $L = r_{krogh} - r_{cap}$, the radial Laplacian is $D (\partial_{uu} C / L^2 + \frac{1}{(r_{cap} + L u) L} \partial_u C)$, with units $(\text{um}^2/\text{min}) \times (\text{uM}/\text{um}^2) = \text{uM/min}$.
+* At $u = 0$ ($r = r_{cap}$), the inward capillary-wall Robin flux into shell 1 (thickness $\Delta r = L / n_r$, center $r_1 = r_{cap} + \Delta r / 2$, area-to-volume ratio $2\pi r_{cap} / (2\pi r_1 \Delta r) = (r_{cap} / r_1) / \Delta r$) enters `rxode2::flux()` as $(r_{cap}/r_1)(P_i/L)(C_{pl,i} - C_i/\varepsilon_i)$, which `rxode2` divides by $\Delta u = 1/n_r = \Delta r / L$ to contribute $(r_{cap}/r_1)(P_i/\Delta r)(C_{pl,i} - C_i/\varepsilon_i)$ with units $(\text{um/min}/\text{um}) \times \text{uM} = \text{uM/min}$.
+
+```{r dim-table, echo = FALSE}
+dim_trace <- tibble::tribble(
+  ~state, ~paper_var, ~rhs_summary, ~units_check, ~source,
+  "central", "y1 (ub blood)", "-kel*y1 - k_on_alb*y1 + k_off_alb*y3", "(1/min)*uM = uM/min", "Table S2, row y1",
+  "plasma_bound", "y3 (bound blood)", "k_on_alb*y1 - k_off_alb*y3 - kel*y3", "(1/min)*uM = uM/min", "Table S2, row y3",
+  "tumor_unbound[u]", "y5 (tumor int., ub)", "transport(D_ub) - F_nl*(k_lu*y5 - k_lr*y6) - k_on_alb*y5 + k_off_alb*(y7 + y8) + k_catab*y8 - k_on*y5*y9 + k_off*y10", "uM/min (all 9 terms)", "Table S2, rows y5; Fig. 4A",
+  "tumor_lipid[u]", "y6 (tumor lipid)", "k_lu*y5 - k_lr*y6", "(1/min)*uM = uM/min", "Table S2, row y6",
+  "tumor_albumin[u]", "y7 (tumor alb-bound)", "transport(D_alb) + k_on_alb*y5 - k_off_alb*y7 - k_mac*y7", "uM/min (all 4 terms)", "Table S2, rows y7; Fig. 4A",
+  "tumor_cellular_albumin[u]", "y8 (cellular alb-bound)", "k_mac*y7 - k_catab*y8 - k_off_alb*y8", "(1/min)*uM = uM/min", "Table S2, row y8",
+  "tumor_target[u]", "y9 (free BRAF)", "-k_on*y5*y9 + k_off*y10; IC = rbase_target", "(1/(uM*min))*uM^2 = uM/min", "Table S2, row y9",
+  "tumor_complex[u]", "y10 (bound BRAF)", "k_on*y5*y9 - k_off*y10", "(1/(uM*min))*uM^2 = uM/min", "Table S2, row y10"
+)
+
+dim_trace |>
+  dplyr::rename(
+    "State" = state,
+    "Table S2 symbol" = paper_var,
+    "RHS structure" = rhs_summary,
+    "Dimensional check" = units_check,
+    "Source" = source
+  ) |>
+  knitr::kable(caption = "ODE/PDE structure and dimensional verification (all state derivatives in uM/min).")
+```
+
+# Mechanistic verification
+
+Before replicating the published figures, we verify four deterministic properties on the packaged models: (1) drug-free steady-state hold and local BRAF target conservation across all 20 radial shells, (2) exact agreement between simulated plasma profiles and the closed-form mono-exponential solution, (3) exact capillary mass-balance bound, and (4) radial grid convergence across `nr = 10`, `20`, and `40`.
+
+```{r mech-checks}
+solve_krogh <- function(ui, cmax_uM, times = seq(0, 1440, by = 5)) {
+  ev <- rxode2::et(amt = cmax_uM, cmt = "central") |>
+    rxode2::et(times)
+  out <- rxode2::rxSolve(ui, ev, maxsteps = 50000, rtol = 1e-6, atol = 1e-8) |>
+    as.data.frame()
+  if (is.null(out$id)) out$id <- 1L
+  stopifnot(
+    !anyNA(out$Cc),
+    !anyNA(out$Ctumor_prox),
+    !anyNA(out$Ctumor_dist),
+    !anyNA(out$Ctumor_mean),
+    !anyNA(out$occ_prox),
+    !anyNA(out$occ_dist)
+  )
+  out
+}
+
+# 1. Drug-free steady-state hold (amt = 0)
+ev_zero <- rxode2::et(amt = 0, cmt = "central") |> rxode2::et(seq(0, 1440, by = 60))
+sim_zero <- rxode2::rxSolve(ui_dab, ev_zero, maxsteps = 50000, rtol = 1e-8, atol = 1e-10) |>
+  as.data.frame()
+stopifnot(
+  !anyNA(sim_zero$Cc),
+  max(abs(sim_zero$Cc)) < 1e-12,
+  max(abs(sim_zero$Ctumor_mean)) < 1e-12,
+  max(abs(sim_zero$tumor_target_1 - 1)) < 1e-10,
+  max(abs(sim_zero$tumor_target_20 - 1)) < 1e-10
+)
+
+# Solve the three baseline IV-bolus models over 0-24 h (0-1440 min)
+sim_dab <- solve_krogh(ui_dab, cmax_uM = 70)
+sim_sir <- solve_krogh(ui_sir, cmax_uM = 70)
+sim_enc <- solve_krogh(ui_enc, cmax_uM = 160)
+
+# 2. Local target conservation: tumor_target_i + tumor_complex_i == 1 uM across all 20 shells
+check_target_cons <- function(df) {
+  errs <- vapply(seq_len(20L), function(i) {
+    max(abs(df[[paste0("tumor_target_", i)]] + df[[paste0("tumor_complex_", i)]] - 1))
+  }, numeric(1))
+  max(errs)
+}
+max_targ_err <- max(
+  check_target_cons(sim_dab),
+  check_target_cons(sim_sir),
+  check_target_cons(sim_enc)
+)
+stopifnot(max_targ_err < 1e-5)
+
+# 3. Analytic plasma PK identity and unbound fraction equilibrium
+check_plasma_analytic <- function(df, cmax, kel, fu) {
+  pred <- cmax * exp(-kel * df$time)
+  rel_cc <- max(abs(df$Cc - pred) / cmax)
+  # Evaluate unbound fraction for t > 0 (after sub-millisecond albumin equilibration)
+  pos <- df$time > 0 & df$Cc > 1e-4 * cmax
+  rel_fu <- max(abs(df$Cc_unbound[pos] / df$Cc[pos] - fu) / fu)
+  c(rel_cc = rel_cc, rel_fu = rel_fu)
+}
+chk_dab <- check_plasma_analytic(sim_dab, 70, 0.03, 0.004)
+chk_sir <- check_plasma_analytic(sim_sir, 70, 0.004, 0.004)
+chk_enc <- check_plasma_analytic(sim_enc, 160, 0.012, 0.014)
+stopifnot(
+  chk_dab["rel_cc"] < 1e-4, chk_dab["rel_fu"] < 1e-4,
+  chk_sir["rel_cc"] < 1e-4, chk_sir["rel_fu"] < 1e-4,
+  chk_enc["rel_cc"] < 1e-4, chk_enc["rel_fu"] < 1e-4
+)
+
+# 4. Exact capillary mass-conservation upper bound for IV dabrafenib:
+# Max possible total influx over t in [0, Inf) = (P_ub*fu + P_alb*(1-fu))*Cmax/kel
+# Divided by Krogh volume/surface ratio (R_krogh^2 - R_cap^2) / (2 * R_cap)
+p_ub_um <- 3e-4 * 60 * 1e4
+p_alb_um <- 2e-7 * 60 * 1e4
+max_flux_dab <- (p_ub_um * 0.004 + p_alb_um * 0.996) * 70 / 0.03
+c_mean_bound_dab <- max_flux_dab * (2 * 15) / (300^2 - 15^2)
+stopifnot(max(sim_dab$Ctumor_mean) < c_mean_bound_dab)
+
+# 5. Radial grid convergence on dabrafenib IV (nr = 10, 20, 40)
+conv_rows <- lapply(c(10L, 20L, 40L), function(n_val) {
+  ui_n <- ui_dab |> rxode2::ini(nr = n_val)
+  s_n <- solve_krogh(ui_n, cmax_uM = 70)
+  tibble::tibble(
+    nr = n_val,
+    dr_um = (300 - 15) / n_val,
+    ctumor_mean_max = max(s_n$Ctumor_mean),
+    occ_prox_max = max(s_n$occ_prox),
+    occ_dist_max = max(s_n$occ_dist),
+    occ_prox_mean = mean(s_n$occ_prox),
+    occ_dist_mean = mean(s_n$occ_dist)
+  )
+}) |> dplyr::bind_rows()
+
+# Default nr = 20 agrees with nr = 40 within 2% on volume-averaged Cmax and mean occupancy
+stopifnot(
+  abs(conv_rows$ctumor_mean_max[conv_rows$nr == 20] / conv_rows$ctumor_mean_max[conv_rows$nr == 40] - 1) < 0.02,
+  abs(conv_rows$occ_prox_mean[conv_rows$nr == 20] / conv_rows$occ_prox_mean[conv_rows$nr == 40] - 1) < 0.02
+)
+
+conv_rows |>
+  dplyr::rename(
+    "Shells (nr)" = nr,
+    "Shell width (um)" = dr_um,
+    "Peak mean tumor C (uM)" = ctumor_mean_max,
+    "Max prox occ" = occ_prox_max,
+    "Max dist occ" = occ_dist_max,
+    "24-h mean prox occ" = occ_prox_mean,
+    "24-h mean dist occ" = occ_dist_mean
+  ) |>
+  knitr::kable(digits = 3, caption = "Radial grid-convergence check for intravenous dabrafenib (Ng_2022_dabrafenib_mouse_qsp).")
+```
+
+All mechanistic checks pass: target mass is conserved to `r formatC(max_targ_err, format = "e", digits = 1)` uM across all shells, plasma profiles match $C_{max} e^{-k_{el} t}$ and equilibrium $f_u$ to within $10^{-4}$, and peak volume-averaged dabrafenib (`r round(max(sim_dab$Ctumor_mean), 3)` uM) satisfies the exact capillary mass-conservation bound (`r round(c_mean_bound_dab, 3)` uM).
+
+# Replicate published figures
+
+## Radial concentration profiles and spatiotemporal target occupancy (Figures 4B and 4C)
+
+We extract the 20 radial shell profiles of total tumor drug concentration ($y_5 + F_{nl} y_6 + y_7 + y_8 + y_{10}$) and BRAF target occupancy ($y_{10} / [\text{target}]_0$) for dab-SiR (replicates Figure 4B of Ng 2022), unlabeled parent dabrafenib (replicates Figure 4C of Ng 2022), and intravenous encorafenib (Table S4 `enc (i.v.)`).
+
+```{r figure-4b-4c, fig.width = 7.5, fig.height = 6.5}
+extract_radial <- function(df, drug_label, f_nl = 0.073) {
+  n_shells <- 20L
+  r_centers <- 15 + (seq_len(n_shells) - 0.5) * (300 - 15) / n_shells
+  rows <- lapply(seq_len(n_shells), function(i) {
+    c_tot <- df[[paste0("tumor_unbound_", i)]] +
+      f_nl * df[[paste0("tumor_lipid_", i)]] +
+      df[[paste0("tumor_albumin_", i)]] +
+      df[[paste0("tumor_cellular_albumin_", i)]] +
+      df[[paste0("tumor_complex_", i)]]
+    tibble::tibble(
+      drug = drug_label,
+      time_min = df$time,
+      time_h = df$time / 60,
+      dist_um = r_centers[i] - 15,
+      c_total = c_tot,
+      occupancy = df[[paste0("tumor_complex_", i)]]
+    )
+  })
+  dplyr::bind_rows(rows)
+}
+
+rad_all <- dplyr::bind_rows(
+  extract_radial(sim_sir, "Dab-SiR (30 mg/kg IV, Fig. 4B)"),
+  extract_radial(sim_dab, "Dabrafenib (30 mg/kg IV, Fig. 4C)"),
+  extract_radial(sim_enc, "Encorafenib (10 mg/kg IV, Table S4)")
+)
+
+# Radial concentration slices matching the time points in Figs. 4B-C
+slice_times <- c(5, 60, 120, 240, 1380)
+slice_labels <- c("5 min", "1 hour", "2 hours", "4 hours", "23 hours")
+rad_slices <- rad_all |>
+  dplyr::filter(time_min %in% slice_times) |>
+  dplyr::mutate(
+    time_label = factor(time_min, levels = slice_times, labels = slice_labels)
+  )
+
+ggplot(rad_slices, aes(x = dist_um, y = c_total, color = time_label)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~drug, scales = "free_y", ncol = 1) +
+  labs(
+    x = "Distance from capillary wall (um)",
+    y = "Total tumor drug concentration (uM)",
+    color = "Time post-bolus",
+    title = "Figures 4B-C -- Simulated radial tumor concentration profiles",
+    caption = "Replicates the radial profile panels of Figures 4B (dab-SiR) and 4C (dabrafenib) of Ng 2022, plus IV encorafenib from Table S4."
+  ) +
+  theme_bw()
+```
+
+```{r figure-4b-4c-heatmap, fig.width = 7.5, fig.height = 4.2}
+# 2D spatiotemporal heatmaps of BRAF target occupancy over 0-24 h
+rad_hm <- rad_all |>
+  dplyr::filter(time_min %% 20 == 0)
+
+ggplot(rad_hm, aes(x = dist_um, y = time_h, fill = occupancy)) +
+  geom_raster(interpolate = TRUE) +
+  facet_wrap(~drug, nrow = 1) +
+  scale_fill_viridis_c(limits = c(0, 1), option = "turbo") +
+  labs(
+    x = "Distance from capillary wall (um)",
+    y = "Time post-bolus (h)",
+    fill = "BRAF\noccupancy",
+    title = "Figures 4B-C -- Spatiotemporal BRAF target occupancy",
+    caption = "Replicates the occupancy heatmaps of Figures 4B-C of Ng 2022 alongside IV encorafenib."
+  ) +
+  theme_bw()
+```
+
+Consistent with the qualitative conclusions of Ng et al. (2022), dab-SiR shows low, transient target occupancy (peak `r round(max(sim_sir$occ_prox), 2)` proximal, `r round(max(sim_sir$occ_dist), 2)` distal) despite higher lipophilic accumulation, dabrafenib exhibits a pronounced radial gradient in peak occupancy (`r round(max(sim_dab$occ_prox), 2)` proximal vs `r round(max(sim_dab$occ_dist), 2)` distal), and encorafenib achieves high, spatially uniform, sustained target engagement (`r round(mean(sim_enc$occ_prox), 2)` mean proximal, `r round(mean(sim_enc$occ_dist), 2)` mean distal over 24 h) due to its 3.5-fold higher unbound fraction in mice, slower plasma clearance, and 15-fold slower BRAF dissociation rate. See Assumptions and deviations below for the quantitative magnitude gap between the printed Robin boundary condition and Figure 4B-C.
+
+## Parameter sensitivity analysis (Figures 4F-H and Supplementary Table S5)
+
+We run the 12 single-parameter perturbations from Figure 4F-H and Supplementary Table S5 on `Ng_2022_dabrafenib_mouse_qsp` and compare the simulated proximal and distal target occupancy metrics side by side with the published Table S5 values.
+
+```{r figure-4f-4h-table-s5, fig.width = 7.5, fig.height = 4.2}
+sens_specs <- list(
+  list(label = "Parent dabrafenib", mods = list()),
+  list(label = "r_krogh = 100 um", mods = list(r_krogh = 100)),
+  list(label = "No lipid partitioning", mods = list(k_lipid_uptake = 0)),
+  list(label = "log D_o:w = 4.8", mods = list(log_dow = 4.8)),
+  list(label = "D_eff = 2e-8 cm^2/s", mods = list(d_unbound = 2e-8)),
+  list(label = "No albumin binding", mods = list(kon_albumin = 0)),
+  list(label = "10x fu", mods = list(fu = 0.04)),
+  list(label = "k_mac = 0", mods = list(k_macropinocytosis = 0)),
+  list(label = "1/15th k_off & k_on", mods = list(k_bind_target = 1.1e7 / 15, k_off_target = 0.006 / 15)),
+  list(label = "15x k_off & k_on", mods = list(k_bind_target = 1.1e7 * 15, k_off_target = 0.006 * 15)),
+  list(label = "1/15th k_off", mods = list(k_off_target = 0.006 / 15)),
+  list(label = "15x k_on", mods = list(k_bind_target = 1.1e7 * 15)),
+  list(label = "4x slower t1/2", mods = list(lkel = log(0.03 / 4)))
+)
+
+run_sens_one <- function(spec) {
+  ui_s <- ui_dab
+  if (length(spec$mods) > 0L) {
+    ui_s <- do.call(rxode2::ini, c(list(ui_s), spec$mods))
+  }
+  df <- solve_krogh(ui_s, cmax_uM = 70, times = seq(0, 1440, by = 10))
+  tibble::tibble(
+    perturbation = spec$label,
+    max_prox = max(df$occ_prox),
+    max_dist = max(df$occ_dist),
+    mean_prox = mean(df$occ_prox),
+    mean_dist = mean(df$occ_dist),
+    mean_tot = mean(df$Ctumor_mean),
+    dp_ratio = max(df$Ctumor_dist) / max(df$Ctumor_prox)
+  )
+}
+
+sens_sim <- lapply(sens_specs, run_sens_one) |> dplyr::bind_rows()
+parent_mean_tot <- sens_sim$mean_tot[sens_sim$perturbation == "Parent dabrafenib"]
+sens_sim <- sens_sim |>
+  dplyr::mutate(tot_frac_parent = mean_tot / parent_mean_tot)
+
+# Verify key qualitative mechanistic rankings reported in Ng 2022 Results
+stopifnot(
+  sens_sim$mean_dist[sens_sim$perturbation == "No albumin binding"] >
+    sens_sim$mean_dist[sens_sim$perturbation == "10x fu"],
+  sens_sim$mean_dist[sens_sim$perturbation == "10x fu"] >
+    sens_sim$mean_dist[sens_sim$perturbation == "Parent dabrafenib"],
+  sens_sim$mean_prox[sens_sim$perturbation == "1/15th k_off"] >
+    sens_sim$mean_prox[sens_sim$perturbation == "15x k_on"],
+  abs(sens_sim$max_prox[sens_sim$perturbation == "k_mac = 0"] -
+    sens_sim$max_prox[sens_sim$perturbation == "Parent dabrafenib"]) < 0.01
+)
+
+# Published Table S5 values for transparent side-by-side comparison
+pub_s5 <- tibble::tribble(
+  ~perturbation, ~pub_max_prox, ~pub_max_dist, ~pub_mean_prox, ~pub_mean_dist, ~pub_tot_frac,
+  "Parent dabrafenib", 0.57, 0.17, 0.16, 0.13, 1.0,
+  "r_krogh = 100 um", 0.57, 0.37, 0.16, 0.13, 1.0,
+  "No lipid partitioning", 0.57, 0.18, 0.16, 0.14, 0.9,
+  "log D_o:w = 4.8", 0.57, 0.15, 0.16, 0.11, 2.6,
+  "D_eff = 2e-8 cm^2/s", 0.61, 0.15, 0.17, 0.12, 0.9,
+  "No albumin binding", 0.99, 0.99, 0.92, 0.98, 73.0,
+  "10x fu", 0.96, 0.74, 0.45, 0.64, 5.5,
+  "k_mac = 0", 0.57, 0.17, 0.16, 0.13, 1.0,
+  "1/15th k_off & k_on", 0.23, 0.15, 0.18, 0.12, 0.9,
+  "15x k_off & k_on", 0.61, 0.15, 0.17, 0.11, 0.9,
+  "1/15th k_off", 0.89, 0.73, 0.75, 0.54, 3.3,
+  "15x k_on", 0.97, 0.75, 0.52, 0.56, 3.4,
+  "4x slower t1/2", 0.80, 0.47, 0.40, 0.38, 3.1
+)
+
+sens_cmp <- dplyr::left_join(sens_sim, pub_s5, by = "perturbation")
+
+sens_plot_df <- dplyr::bind_rows(
+  sens_sim |> dplyr::transmute(perturbation, metric = "Max target occupancy (Fig. 4G)", prox = max_prox, dist = max_dist),
+  sens_sim |> dplyr::transmute(perturbation, metric = "Mean target occupancy (Fig. 4H)", prox = mean_prox, dist = mean_dist)
+)
+
+ggplot(sens_plot_df, aes(x = prox, y = dist, label = perturbation)) +
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed", color = "grey50") +
+  geom_point(size = 2.6, color = "#1f78b4") +
+  geom_text(size = 2.6, hjust = -0.08, vjust = 0.3, check_overlap = TRUE) +
+  facet_wrap(~metric) +
+  coord_cartesian(xlim = c(0, 1.25), ylim = c(0, 1.05)) +
+  labs(
+    x = "Vessel-proximal target occupancy",
+    y = "Vessel-distal target occupancy",
+    title = "Figures 4G-H -- Parameter sensitivity of dabrafenib BRAF occupancy",
+    caption = "Replicates the sensitivity analysis structure of Figures 4G-H of Ng 2022 using the printed IV Krogh PDE."
+  ) +
+  theme_bw()
+```
+
+```{r table-s5-compare, echo = FALSE}
+sens_cmp |>
+  dplyr::select(
+    perturbation, max_prox, pub_max_prox, max_dist, pub_max_dist,
+    mean_prox, pub_mean_prox, mean_dist, pub_mean_dist, tot_frac_parent, pub_tot_frac
+  ) |>
+  dplyr::rename(
+    "Perturbation" = perturbation,
+    "Sim max prox" = max_prox,
+    "Pub max prox" = pub_max_prox,
+    "Sim max dist" = max_dist,
+    "Pub max dist" = pub_max_dist,
+    "Sim mean prox" = mean_prox,
+    "Pub mean prox" = pub_mean_prox,
+    "Sim mean dist" = mean_dist,
+    "Pub mean dist" = pub_mean_dist,
+    "Sim tot/parent" = tot_frac_parent,
+    "Pub tot/parent" = pub_tot_frac
+  ) |>
+  knitr::kable(digits = 2, caption = "Simulated IV Krogh sensitivity vs. published Table S5 (Ng 2022). Qualitative rankings agree; absolute differences reflect the known discrepancy documented in Assumptions and deviations.")
+```
+
+The qualitative sensitivity hierarchy matches Ng et al. (2022): reducing albumin binding (`10x fu` and `No albumin binding`) produces the largest gain in distal occupancy and total drug accumulation, slowing `k_off` outperforms increasing `k_on` for sustained mean proximal occupancy, eliminating macropinocytosis (`k_mac = 0`) has negligible effect, and shortening `r_krogh` to `100 um` homogenizes proximal and distal target engagement.
+
+# PKNCA validation
+
+We perform noncompartmental analysis with `PKNCA` on total plasma concentration (`Cc`) and volume-averaged tumor concentration (`Ctumor_mean`) across all three IV-bolus regimens, and verify plasma NCA parameters against the exact analytical values implied by Table S4 ($C_{\max} = y_1(0)$, $t_{1/2} = \ln(2)/k_{el}$, $\text{AUC}_{0-\infty} = y_1(0)/k_{el}$).
+
+```{r pknca}
+# Use a fine grid near t = 0 through 48 h (2880 min) so slow-clearing dab-SiR
+# (t1/2 = 173 min) and encorafenib (t1/2 = 58 min) resolve terminal half-life cleanly
+nca_times <- sort(unique(c(
+  seq(0, 30, by = 1),
+  seq(35, 240, by = 5),
+  seq(255, 1440, by = 15),
+  seq(1500, 2880, by = 60)
+)))
+
+nca_dab <- solve_krogh(ui_dab, cmax_uM = 70, times = nca_times) |>
+  dplyr::mutate(id = 1L, treatment = "Dabrafenib 30 mg/kg IV (70 uM)")
+nca_sir <- solve_krogh(ui_sir, cmax_uM = 70, times = nca_times) |>
+  dplyr::mutate(id = 2L, treatment = "Dab-SiR 30 mg/kg IV (70 uM)")
+nca_enc <- solve_krogh(ui_enc, cmax_uM = 160, times = nca_times) |>
+  dplyr::mutate(id = 3L, treatment = "Encorafenib 10 mg/kg IV (160 uM)")
+
+sim_nca_all <- dplyr::bind_rows(nca_dab, nca_sir, nca_enc)
+
+stopifnot(
+  !anyNA(sim_nca_all$Cc),
+  all(sim_nca_all$Cc >= -1e-6 * max(sim_nca_all$Cc)),
+  !anyNA(sim_nca_all$Ctumor_mean),
+  all(sim_nca_all$Ctumor_mean >= -1e-6 * max(sim_nca_all$Ctumor_mean))
+)
+
+# Plasma PKNCA (trim far numerical tail below 1e-6 * Cmax after peak)
+plasma_conc_df <- sim_nca_all |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+dose_df <- tibble::tibble(
+  id = c(1L, 2L, 3L),
+  time = c(0, 0, 0),
+  amt = c(70, 70, 160),
+  treatment = c(
+    "Dabrafenib 30 mg/kg IV (70 uM)",
+    "Dab-SiR 30 mg/kg IV (70 uM)",
+    "Encorafenib 10 mg/kg IV (160 uM)"
+  )
+)
+
+conc_plasma <- PKNCA::PKNCAconc(plasma_conc_df, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, route = "intravascular")
+intervals_plasma <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+nca_plasma <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_plasma, dose_obj, intervals = intervals_plasma))
+
+# Tumor volume-averaged PKNCA over 0-24 h (0-1440 min)
+tumor_conc_df <- sim_nca_all |>
+  dplyr::filter(time <= 1440) |>
+  dplyr::select(id, time, Cc = Ctumor_mean, treatment) |>
+  dplyr::mutate(Cc = pmax(Cc, 0))
+
+conc_tumor <- PKNCA::PKNCAconc(tumor_conc_df, Cc ~ time | treatment + id)
+intervals_tumor <- data.frame(
+  start = 0,
+  end = 1440,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE
+)
+nca_tumor <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_tumor, dose_obj, intervals = intervals_tumor))
+```
+
+## Comparison against analytical plasma PK parameters from Table S4
+
+```{r nca-compare}
+# Exact analytical plasma PK implied by Table S4 (Cmax = y1(0), t1/2 = ln(2)/kel, AUCinf = y1(0)/kel)
+ref_plasma <- tibble::tribble(
+  ~treatment, ~cmax, ~aucinf.obs, ~half.life,
+  "Dabrafenib 30 mg/kg IV (70 uM)", 70.0, 70.0 / 0.03, log(2) / 0.03,
+  "Dab-SiR 30 mg/kg IV (70 uM)", 70.0, 70.0 / 0.004, log(2) / 0.004,
+  "Encorafenib 10 mg/kg IV (160 uM)", 160.0, 160.0 / 0.012, log(2) / 0.012
+)
+
+cmp_plasma <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_plasma,
+  reference = ref_plasma,
+  by = "treatment",
+  units = c(cmax = "uM", aucinf.obs = "uM*min", half.life = "min"),
+  tolerance_pct = 5
+)
+
+knitr::kable(
+  cmp_plasma,
+  caption = "Simulated plasma PKNCA vs. exact analytical values from Table S4 (Ng 2022). * indicates >5% difference.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r tumor-nca-table, echo = FALSE}
+tumor_tbl <- as.data.frame(nca_tumor) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::select(treatment, cmax, tmax, auclast)
+
+# Encorafenib has higher tumor AUC0-24h than dabrafenib despite 3x lower mg/kg dose
+stopifnot(
+  tumor_tbl$auclast[grepl("Encorafenib", tumor_tbl$treatment)] >
+    tumor_tbl$auclast[grepl("Dabrafenib", tumor_tbl$treatment)]
+)
+
+tumor_tbl |>
+  dplyr::rename(
+    "Regimen" = treatment,
+    "Tumor Cmax (uM)" = cmax,
+    "Tumor Tmax (min)" = tmax,
+    "Tumor AUC0-24h (uM*min)" = auclast
+  ) |>
+  knitr::kable(digits = 1, caption = "Simulated volume-averaged tumor PKNCA summary over 0-24 h across the three IV Krogh-cylinder models.")
+```
+
+# Assumptions and deviations
+
+1. **Known quantitative discrepancy between the printed IV Krogh equations and Figures 4B-C / Table S5 (no parameter tuning):**
+   * By exact conservation of mass across the capillary wall ($R_{cap} = 15\text{ um}$, $R_{krogh} = 300\text{ um}$, $P_{ub} = 3 \times 10^{-4}\text{ cm/s}$, $P_{ALB} = 2 \times 10^{-7}\text{ cm/s}$, $f_u = 0.004$, $k_{el} = 0.03\text{ min}^{-1}$, $y_1(0) = 70\text{ uM}$), the maximum cumulative flux entering the Krogh cylinder over $t \in [0, \infty)$ is $0.196\text{ uM}\cdot\text{cm}$, which strictly bounds the spatially averaged tumor concentration of IV dabrafenib to $\le 0.655\text{ uM}$ (the numerical solution yields peak proximal total drug $\approx 1.6\text{ uM}$ at 5 min and spatially averaged concentration $\approx 0.5\text{-}0.6\text{ uM}$ at 1-4 h). By contrast, Figure 4C of Ng et al. (2022) plots proximal total dabrafenib $\approx 27\text{ uM}$ at 5 min and $\approx 3.5\text{-}5\text{ uM}$ across the cylinder at 1-4 h (6-15-fold higher than permitted by the printed Robin boundary condition and parameters). Similarly, Figure 4B shows proximal dab-SiR declining ~8-fold over 4 h despite plasma concentration ($k_{el} = 0.004\text{ min}^{-1}$) declining only 2.5-fold.
+   * Table S5 and Figure 4F-H state in their captions that they compare against IV dabrafenib (Figure 4C), whereas Table S5's published baseline values (max proximal occupancy 0.57, max distal 0.17, distal/proximal peak ratio 0.22) correspond to the oral dabrafenib profile in Figure 4D rather than the IV profile in Figure 4C (whose heatmap reaches ~0.9-1.0 proximal occupancy).
+   * Because the authors' MATLAB scripts were not published, the packaged models implement the printed equations and parameter values of Tables S2-S4 verbatim without tuning.
+2. **Capillary-wall Robin boundary-condition sign and cylindrical inner-face area factor:** Figure 4A prints $\partial C_i/\partial r|_{r_{cap}} = P_i (C_{pl,i} - \varepsilon_i^{-1} C_i) / D_i$ without the leading minus sign required by Fick's law for inward diffusive flux ($J_{in} = -D_i \partial C_i/\partial r|_{r_{cap}} = P_i(C_{pl,i} - \varepsilon_i^{-1} C_i)$). The packaged models apply the physically inward flux via `rxode2::flux()` scaled by the exact cylindrical inner-face area ratio $r_{cap} / (r_{cap} + \Delta r / 2)$ so mass balance is independent of mesh resolution.
+3. **Method-of-lines spatial grid (`nr = 20`):** Ng et al. (2022) solved the radial PDE by the method of lines in MATLAB R2017a without reporting the node count $N$, spacing, or boundary stencil. The packaged models discretize the normalized radial coordinate $u = (r - r_{cap}) / (r_{krogh} - r_{cap}) \in [0, 1]$ into `nr = fixed(20)` uniform shells ($\Delta r = 14.25\text{ um}$ at $R_{krogh} = 300\text{ um}$), verified above to agree within 2% of `nr = 40`. Users can change `nr`, `r_cap`, or `r_krogh` via `rxode2::ini()`.
+4. **Albumin dissociation equilibrium and total-drug observable:** Table S3 reports $K_{D,ALB} = 2\text{ uM}$ ("from $f_u$ and $[\text{ALB}]$") for $f_u = 0.004$ and $[\text{ALB}] = 500\text{ uM}$. The models compute $K_{D,ALB} = [\text{ALB}] f_u / (1 - f_u)$ (`2.008 uM` for dabrafenib/dab-SiR; `7.099 uM` for encorafenib) so that equilibrium plasma unbound fraction matches Table S4's $f_u$ exactly. Total tumor drug concentration is computed as $y_5 + F_{nl} y_6 + y_7 + y_8 + y_{10}$ (weighting lipid-phase concentration $y_6$ by the neutral-lipid volume fraction $F_{nl} = 0.073$, matching the $-F_{nl}(k_{lu} y_5 - k_{lr} y_6)$ term in $dy_5/dt$). Interstitial albumin binding uses Table S2's printed $k_{on,ALB}$ in both blood and tissue.
+5. **Omitted oral, spherical-tumor, and in vitro cell-culture sub-models:** Four additional columns in Table S4 (mouse and human oral dabrafenib and encorafenib, used in Figures 4D-E, 8A-B, and S10C-D) could not be packaged because Table S2's oral absorption parameters (`k_abs1`, `k_abs2`, `T_max`, Gaussian dosing pulse mean $\mu$, `D_1`, and the units of `V_p`) are omitted from Tables S3-S4 (which instead list `k_el,1` and `k_el,2` without a mapping to Table S2). Likewise, the spherical avascular outer-boundary scaling (Figures 5A and 8A) and homogeneous cell-culture ODEs (Figure 6E) are not printed. Only the three completely parameterized IV-bolus Krogh-cylinder models are included.
+6. **Deterministic model and `rxode2` PDE requirement:** No inter-individual variability or residual error was estimated (`propSd = fixed(0)`). Native `grid()` PDE syntax requires `rxode2` PDE support (`>= 5.1.8.9000`).
+7. **Literature errata check:** Checked the *Science Advances* publication record and EuropePMC metadata as of 2026-12-28; no erratum or corrigendum has been published.

@@ -2442,6 +2442,8 @@ navbar:
         href: articles/Goulooze_2020_DRL17822.html
       - text: "DZIF10c (Kurup 2024)"
         href: articles/Kurup_2024_DZIF10c.html
+      - text: "DabSiR mouse qsp (Ng 2022)"
+        href: articles/Ng_2022_braf_inhibitor_tumor_penetration.html
       - text: "Dabigatran (Fuhr 2020)"
         href: articles/Fuhr_2020_dabigatran.html
       - text: "Dabigatran (Kong 2025)"
@@ -2464,6 +2466,8 @@ navbar:
         href: articles/Eaton_2025_dabigatran_sheep.html
       - text: "Dabrafenib (Balakirouchenane 2020)"
         href: articles/Balakirouchenane_2020_dabrafenib_trametinib.html
+      - text: "Dabrafenib mouse qsp (Ng 2022)"
+        href: articles/Ng_2022_braf_inhibitor_tumor_penetration.html
       - text: "Dabrafenib qsp (Wan 2025)"
         href: articles/Wan_2025_tki_cardiotoxicity.html
       - text: "Dabrafenib tumor (Mistry 2018)"
@@ -3458,6 +3462,8 @@ navbar:
         href: articles/Petermann_2026_encorafenib_binimetinib.html
       - text: "Encorafenib (Yang 2026)"
         href: articles/Yang_2026_encorafenib.html
+      - text: "Encorafenib mouse qsp (Ng 2022)"
+        href: articles/Ng_2022_braf_inhibitor_tumor_penetration.html
       - text: "Enflicoxib (Cendros 2025)"
         href: articles/Cendros_2025_enflicoxib.html
       - text: "Enfortumab (Choules 2024)"
@@ -13741,6 +13747,7 @@ articles:
   - articles/Netterberg_2018_breast_cancer_FN
   - articles/Netterberg_2019_atezolizumab
   - articles/Ng_2018_exendin939
+  - articles/Ng_2022_braf_inhibitor_tumor_penetration
   - articles/Ngamprasertwong_2016_propofol_sheep
   - articles/Ngara_2020_atazanavir_ritonavir_hair
   - articles/Ngo_2020_HL2351
