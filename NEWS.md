@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Jacobsson 2022 lefamulin ([doi:10.3389/fphar.2022.1035841](https://doi.org/10.3389/fphar.2022.1035841)) -- in vitro hollow fiber infection model of *Neisseria gonorrhoeae* (strains WHO F and WHO X).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

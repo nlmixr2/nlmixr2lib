@@ -8252,6 +8252,10 @@ navbar:
         href: articles/vanOs_2024_ceftaroline_lefamulin.html
       - text: "Lefamulin pkpd (vanOs 2024)"
         href: articles/vanOs_2024_ceftaroline_lefamulin.html
+      - text: "Lefamulin whoF qsp (Jacobsson 2022)"
+        href: articles/Jacobsson_2022_lefamulin_gonorrhea.html
+      - text: "Lefamulin whoX qsp (Jacobsson 2022)"
+        href: articles/Jacobsson_2022_lefamulin_gonorrhea.html
       - text: "Leflunomide (Hopkins 2015)"
         href: articles/Hopkins_2015_leflunomide.html
       - text: "Leflunomide jra (FDA 2004)"
@@ -18838,6 +18842,7 @@ articles:
   - articles/Jacobs_2016_colistin
   - articles/Jacobs_2019_capecitabine
   - articles/Jacobs_2026_metformin_horse
+  - articles/Jacobsson_2022_lefamulin_gonorrhea
   - articles/Jadhav_2023_bempedoicAcid
   - articles/Jager_2011_gemtuzumab
   - articles/Jager_2020_flucloxacillin
