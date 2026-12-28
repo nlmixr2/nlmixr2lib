@@ -1,0 +1,509 @@
+---
+title: "Sulfathiazole with and without sucrose monolaurin tenside in rats (Vitkova 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Sulfathiazole with and without sucrose monolaurin tenside in rats (Vitkova 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(knitr)
+library(tibble)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+ui_ctrl <- rxode2::rxode(readModelDb("Vitkova_2021_sulfathiazole_rat"))
+ui_mls  <- rxode2::rxode(readModelDb("Vitkova_2021_sulfathiazole_mls_rat"))
+```
+
+* Citation: `r ui_ctrl$reference`
+* Control model (`Vitkova_2021_sulfathiazole_rat`): `r ui_ctrl$description`
+* Tenside model (`Vitkova_2021_sulfathiazole_mls_rat`): `r ui_mls$description`
+* Article: [Molecules 26(18):5602 (2021)](https://doi.org/10.3390/molecules26185602) ([PMC8470045](https://pmc.ncbi.nlm.nih.gov/articles/PMC8470045/))
+
+Vitkova et al. (2021) evaluated how the non-ionic surfactant (tenside) monolaurin of sucrose (MLS; C24H44O12, MW 524.6 g/mol) modifies the oral absorption of sulfathiazole in rats. Two independent two-compartment linear state-space models (Equation 6, Figure 5) were identified from group-mean whole-blood profiles after a single 50 mg oral dose of 5% aqueous sulfathiazole suspension: one without tenside (`Vitkova_2021_sulfathiazole_rat`, Equation 13) and one with 0.001% MLS (`Vitkova_2021_sulfathiazole_mls_rat`, Equation 15).
+
+# Population
+
+In-vivo experiments (Section 2 and Table 1 of Vitkova 2021) were conducted in healthy Wistar rats with an average body weight of 200 g at the Faculty of Pharmacy in Bratislava, Slovakia. For each formulation arm (sulfathiazole suspension without MLS vs. with 0.001% MLS), 36 rats were divided into 6 groups of 6 animals. Each rat received a single per-oral dose of 0.5 mL per 100 g body weight of a 5% aqueous sulfathiazole suspension (50 mg sulfathiazole for a 200 g rat). One group of 6 rats was sampled per hourly time point (1, 2, 3, 4, 5, and 6 h post-dose) under anaesthesia via heparinized syringe with cannula, and free-amino-group (non-acetylated) sulfathiazole blood concentrations were assayed spectrophotometrically by the Bratton-Marshall method at 545 nm.
+
+Blood concentrations (`c`, mg/mL) were converted to whole-blood drug amounts (`m` without tenside, `M` with tenside; mg) using the Lee and Blaufox (1985) total blood volume formula `TBV [mL] = 0.06 * BW [g] + 0.77 = 12.77 mL` for a 200 g rat (Section 2). Age, sex, and individual animal weights were not reported. In a separate concentration screen (Figure 2), 0.001% MLS (~1.91e-3 mol/L, near the approximate critical micellar concentration at 38 C) produced the largest increase in 2 h blood sulfathiazole amount (from 1.10 to 1.40 mg, +27.2%), and approximately 8% of the dose was acetylated.
+
+The same metadata are available programmatically via `readModelDb("Vitkova_2021_sulfathiazole_rat")()$population` and `readModelDb("Vitkova_2021_sulfathiazole_mls_rat")()$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded in trailing comments inside `ini()` in `inst/modeldb/specificDrugs/Vitkova_2021_sulfathiazole_rat.R` and `inst/modeldb/specificDrugs/Vitkova_2021_sulfathiazole_mls_rat.R`. The table below collects every model equation and parameter across both files.
+
+| Model / element | Parameter or equation | Value | Source location |
+|---|---|---|---|
+| Shared ODE (GIT depot `x1`) | `d/dt(depot) = -(ka + kfec) * depot` | n/a | Vitkova 2021, Section 3.3, Eq. (6) and Figure 5 |
+| Shared ODE (blood central `x2`) | `d/dt(central) = ka * depot - kel * central` | n/a | Vitkova 2021, Section 3.3, Eq. (6) and Figure 5 |
+| Shared observation | `Cc = central / vc` | n/a | Vitkova 2021, Section 2 (`TBV` conversion) and Table 1 |
+| Shared fixed blood volume | `lvc = fixed(log(12.77))` | `12.77 mL` | Vitkova 2021, Section 2: `TBV = 0.06 * 200 + 0.77 = 12.77 mL` |
+| Shared residual error | `addSd = fixed(0)` | `0 mg/mL` | Not reported (deterministic transfer-function fit to group means) |
+| Control (`Vitkova_2021_sulfathiazole_rat`) | `lka` (`ka`, paper `b0`) | `0.030272 1/h` | Vitkova 2021, Section 3.3, Eq. (13) (unique across both triplets) |
+| Control (`Vitkova_2021_sulfathiazole_rat`) | `lkfec` (`ke1`, Triplet 2) | `0.308204 1/h` | Vitkova 2021, Section 3.3, Eq. (13), Triplet 2 |
+| Control (`Vitkova_2021_sulfathiazole_rat`) | `lkel` (`ke2`, Triplet 2) | `0.679928 1/h` | Vitkova 2021, Section 3.3, Eq. (13), Triplet 2 |
+| 0.001% MLS (`Vitkova_2021_sulfathiazole_mls_rat`) | `lka` (`ka`, paper `b0`) | `0.045815 1/h` | Vitkova 2021, Section 3.4, Eq. (14)-(15) (+51.34% vs. control) |
+| 0.001% MLS (`Vitkova_2021_sulfathiazole_mls_rat`) | `lkfec` (`ke1`, Triplet 2) | `0.197097 1/h` | Vitkova 2021, Section 3.4, Eq. (15), Triplet 2 |
+| 0.001% MLS (`Vitkova_2021_sulfathiazole_mls_rat`) | `lkel` (`ke2`, Triplet 2) | `1.004856 1/h` | Vitkova 2021, Section 3.4, Eq. (15), Triplet 2 |
+
+Because the transfer function `G(s) = ka / ((s + ka + ke1)(s + ke2))` (Equation 9) is symmetric in `(ka + ke1)` and `ke2`, each identified denominator yields two parameter triplets that generate **identical** whole-blood profiles `x2(t)` and `Cc(t)`:
+
+* Control Triplet 1 (Eq. 13): `ka = 0.030272 1/h`, `ke1 = 0.649656 1/h`, `ke2 = 0.338477 1/h`.
+* MLS Triplet 1 (Eq. 15): `ka = 0.045815 1/h`, `ke1 = 0.959041 1/h`, `ke2 = 0.242913 1/h`.
+
+As verified quantitatively below, **Triplet 2** is encoded in both packaged files because it is the unique solution that reproduces the paper's headline absorbed amounts and two-fold increase in absolute bioavailability in Section 3.4.2 (`4.384808 mg` / `8.76964%` without MLS to `8.919179 mg` / `17.83835%` with MLS). Users who wish to inspect the alternative GIT state trajectory from Triplet 1 can override `lkfec` and `lkel` via `rxode2::ini()`.
+
+# Simulation
+
+Because both models were identified deterministically from pooled mean blood amounts without inter-individual variability or residual error, the validation simulates a typical 200 g Wistar rat for each formulation arm after a single 50 mg oral dose into `depot` over 0 to 24 h (with the paper's 0 to 12 h plotting window as a subset). Both instantaneous oral bolus dosing (`amt = 50`) and the authors' 5-minute (`dur = 0.083333 h`, rate `600 mg/h`) rectangular Dirac-delta approximation from Section 3.3 Remark 2 are simulated and compared.
+
+```{r simulate}
+mod_ctrl <- readModelDb("Vitkova_2021_sulfathiazole_rat")
+mod_mls  <- readModelDb("Vitkova_2021_sulfathiazole_mls_rat")
+
+obs_times <- sort(unique(c(
+  seq(0, 12, by = 0.05),
+  seq(12, 24, by = 0.25),
+  0.083333
+)))
+
+make_arm_events <- function(id, treatment, dur = NA_real_) {
+  dose_row <- tibble(
+    id = id,
+    time = 0,
+    amt = 50,
+    evid = 1L,
+    cmt = "depot",
+    dur = dur,
+    treatment = treatment
+  )
+  obs_rows <- tibble(
+    id = id,
+    time = obs_times,
+    amt = NA_real_,
+    evid = 0L,
+    cmt = "central",
+    dur = NA_real_,
+    treatment = treatment
+  )
+  dplyr::bind_rows(dose_row, obs_rows)
+}
+
+ev_ctrl_bolus <- make_arm_events(1L, "Without tenside (control)")
+ev_mls_bolus  <- make_arm_events(2L, "With 0.001% MLS tenside")
+
+ev_ctrl_pulse <- make_arm_events(1L, "Without tenside (control)", dur = 0.083333)
+ev_mls_pulse  <- make_arm_events(2L, "With 0.001% MLS tenside",   dur = 0.083333)
+
+solve_arm <- function(mod, ev, id_val, trt_label) {
+  out <- rxode2::rxSolve(
+    mod,
+    events = ev,
+    keep = "treatment",
+    rtol = 1e-10,
+    atol = 1e-12
+  ) |>
+    as.data.frame()
+  if (is.null(out$id)) out$id <- id_val
+  if (is.null(out$treatment)) out$treatment <- trt_label
+  out
+}
+
+sim_bolus <- dplyr::bind_rows(
+  solve_arm(mod_ctrl, ev_ctrl_bolus, 1L, "Without tenside (control)"),
+  solve_arm(mod_mls,  ev_mls_bolus,  2L, "With 0.001% MLS tenside")
+)
+
+sim_pulse <- dplyr::bind_rows(
+  solve_arm(mod_ctrl, ev_ctrl_pulse, 1L, "Without tenside (control)"),
+  solve_arm(mod_mls,  ev_mls_pulse,  2L, "With 0.001% MLS tenside")
+)
+
+# Confirm non-negativity across all simulated profiles (pattern 13 relative floor)
+stopifnot(all(sim_bolus$Cc >= -1e-6 * max(sim_bolus$Cc)))
+stopifnot(all(sim_pulse$Cc >= -1e-6 * max(sim_pulse$Cc)))
+
+# Verify structural non-identifiability: Triplet 1 reproduces identical blood x2(t) and Cc(t)
+mod_ctrl_t1 <- mod_ctrl |> rxode2::ini(lkfec = log(0.649656), lkel = log(0.338477))
+mod_mls_t1  <- mod_mls  |> rxode2::ini(lkfec = log(0.959041), lkel = log(0.242913))
+
+sim_t1 <- dplyr::bind_rows(
+  solve_arm(mod_ctrl_t1, ev_ctrl_bolus, 1L, "Without tenside (control)"),
+  solve_arm(mod_mls_t1,  ev_mls_bolus,  2L, "With 0.001% MLS tenside")
+)
+
+max_t1_t2_diff <- max(abs(sim_t1$central - sim_bolus$central))
+stopifnot(max_t1_t2_diff < 1e-4)
+
+# Compare bolus vs. 5-min rectangular pulse approximation on peak blood amount
+cmax_bolus <- sim_bolus |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(peak_bolus = max(central), .groups = "drop")
+cmax_pulse <- sim_pulse |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(peak_pulse = max(central), .groups = "drop")
+pulse_cmp <- dplyr::inner_join(cmax_bolus, cmax_pulse, by = "treatment") |>
+  dplyr::mutate(pct_diff = 100 * (peak_pulse - peak_bolus) / peak_bolus)
+stopifnot(all(abs(pulse_cmp$pct_diff) < 1.0))
+```
+
+Across the full 0-24 h grid, Triplet 1 and Triplet 2 agree on blood sulfathiazole amount `central` to within `r signif(max_t1_t2_diff, 3)` mg (confirming exact input-output equivalence), and the 5-minute rectangular impulse approximation shifts peak blood amount by less than `r sprintf("%.2f%%", max(abs(pulse_cmp$pct_diff)))` relative to an instantaneous bolus.
+
+# Replicate published figures
+
+## Figure 1 and Figure 7: In-vivo and predicted blood drug amounts
+
+Table 1 of Vitkova (2021) reports the observed group-mean blood concentrations `c` (mg/mL) and blood amounts without (`m`, mg) and with (`M`, mg) 0.001% MLS at 0 through 6 h.
+
+```{r figure-1-7, fig.width = 7, fig.height = 4.2}
+obs_tbl1 <- tibble::tribble(
+  ~time, ~c_ctrl_mg_mL, ~m_ctrl_mg, ~M_mls_mg,
+  0,     0.0000,        0.000,      0.000,
+  1,     0.0715,        0.914,      1.262,
+  2,     0.0855,        1.093,      1.403,
+  3,     0.0780,        0.997,      1.280,
+  4,     0.0735,        0.952,      1.222,
+  5,     0.0490,        0.626,      0.803,
+  6,     0.0535,        0.684,      0.878
+)
+
+obs_long <- obs_tbl1 |>
+  dplyr::select(time, `Without tenside (control)` = m_ctrl_mg,
+                `With 0.001% MLS tenside` = M_mls_mg) |>
+  tidyr::pivot_longer(cols = -time, names_to = "treatment", values_to = "obs_mg")
+
+sim_12h <- sim_pulse |>
+  dplyr::filter(time <= 12)
+
+ggplot(sim_12h, aes(x = time, y = central, linetype = treatment, color = treatment)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(data = obs_long, aes(x = time, y = obs_mg, shape = treatment),
+             size = 2.6, stroke = 0.9, fill = "white") +
+  scale_linetype_manual(values = c("Without tenside (control)" = "solid",
+                                   "With 0.001% MLS tenside"   = "dashed")) +
+  scale_shape_manual(values = c("Without tenside (control)" = 21,
+                                "With 0.001% MLS tenside"   = 22)) +
+  labs(
+    x = "Time (h)",
+    y = "Sulfathiazole amount in blood, x2(t) (mg)",
+    color = NULL,
+    linetype = NULL,
+    shape = NULL,
+    title = "Figures 1 and 7: In-vivo blood amounts and Model (6) predictions",
+    caption = "Replicates Figures 1 and 7 of Vitkova (2021). Points: Table 1 group means (n = 6 rats/time point); curves: Model (6) with 5-min impulse input."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r table1-compare}
+pred_at_obs <- sim_pulse |>
+  dplyr::filter(time %in% 0:6) |>
+  dplyr::select(time, treatment, pred_mg = central)
+
+tbl1_cmp <- obs_long |>
+  dplyr::inner_join(pred_at_obs, by = c("time", "treatment")) |>
+  dplyr::mutate(
+    diff_mg = pred_mg - obs_mg,
+    pct_diff = dplyr::if_else(obs_mg > 0, 100 * diff_mg / obs_mg, NA_real_)
+  )
+
+tbl1_cmp |>
+  dplyr::filter(time >= 1) |>
+  dplyr::mutate(
+    obs_mg = round(obs_mg, 3),
+    pred_mg = round(pred_mg, 3),
+    pct_diff = round(pct_diff, 1)
+  ) |>
+  dplyr::rename(
+    "Time (h)" = time,
+    "Treatment" = treatment,
+    "Observed (mg)" = obs_mg,
+    "Predicted (mg)" = pred_mg,
+    "Difference (mg)" = diff_mg,
+    "% diff" = pct_diff
+  ) |>
+  dplyr::select("Treatment", "Time (h)", "Observed (mg)", "Predicted (mg)", "% diff") |>
+  knitr::kable(caption = "Table 1 observed blood sulfathiazole amounts vs. Model (6) predictions (5-min impulse input).")
+```
+
+At `t = 2 h`, the observed mean blood amount rises from 1.093 to 1.403 mg (+28.4%), and Model (6) predicts a peak rise from `r sprintf("%.3f", pred_at_obs$pred_mg[pred_at_obs$time == 2 & pred_at_obs$treatment == "Without tenside (control)"])` to `r sprintf("%.3f", pred_at_obs$pred_mg[pred_at_obs$time == 2 & pred_at_obs$treatment == "With 0.001% MLS tenside"])` mg (+`r sprintf("%.1f%%", 100 * (pred_at_obs$pred_mg[pred_at_obs$time == 2 & pred_at_obs$treatment == "With 0.001% MLS tenside"] / pred_at_obs$pred_mg[pred_at_obs$time == 2 & pred_at_obs$treatment == "Without tenside (control)"] - 1))`).
+
+## Figure 8 and Figure 9: Predicted GIT amount and absorption rate
+
+In Model (6) with Triplet 2, `depot = x1(t)` represents the sulfathiazole amount remaining in the GIT (mg) and `ka * x1(t)` (Equation 16) is the instantaneous absorption rate into blood (mg/h).
+
+```{r figure-8-9, fig.width = 7, fig.height = 4.2}
+rate_df <- sim_pulse |>
+  dplyr::filter(time <= 12) |>
+  dplyr::mutate(
+    ka_val = dplyr::if_else(treatment == "Without tenside (control)", 0.030272, 0.045815),
+    abs_rate_mg_h = ka_val * depot
+  )
+
+ggplot(rate_df, aes(x = time, y = depot, linetype = treatment, color = treatment)) +
+  geom_line(linewidth = 0.9) +
+  scale_linetype_manual(values = c("Without tenside (control)" = "dashed",
+                                   "With 0.001% MLS tenside"   = "solid")) +
+  labs(
+    x = "Time (h)",
+    y = "Sulfathiazole amount in GIT, x1(t) (mg)",
+    color = NULL,
+    linetype = NULL,
+    title = "Figure 8 (Model 6, Triplet 2): Predicted GIT drug amount x1(t)",
+    caption = "Model (6) Triplet 2 GIT trajectories over 0-12 h (5-min impulse input). See Assumptions and deviations regarding Figure 8 in Vitkova (2021)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+ggplot(rate_df, aes(x = time, y = abs_rate_mg_h, linetype = treatment, color = treatment)) +
+  geom_line(linewidth = 0.9) +
+  scale_linetype_manual(values = c("Without tenside (control)" = "solid",
+                                   "With 0.001% MLS tenside"   = "dashed")) +
+  labs(
+    x = "Time (h)",
+    y = "Predicted absorption rate, ka * x1(t) (mg/h)",
+    color = NULL,
+    linetype = NULL,
+    title = "Figure 9 (Model 6, Triplet 2): Predicted rate of absorption",
+    caption = "Replicates the Model (6) absorption-rate concept of Figure 9 of Vitkova (2021) for both arms (ka increases by 51.34% with 0.001% MLS)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Section 3.4.2 and Figure 10: Cumulative absorbed amount and absolute bioavailability
+
+For Model (6) after an instantaneous bolus of `M0 = 50 mg`, the cumulative drug absorbed from the GIT into blood over `[0, T]` is analytically `M0 * (ka / (ka + ke1)) * (1 - exp(-(ka + ke1) * T))`, approaching `M0 * ka / (ka + ke1)` as `T -> Inf` (Equations 17-18). The table below compares Triplet 2 and Triplet 1 against the exact values printed in Section 3.4.2 of Vitkova (2021).
+
+```{r bioavailability-check}
+bio_check <- tibble::tribble(
+  ~arm,                        ~triplet,    ~ka,      ~ke1,     ~ke2,     ~paper_abs_mg, ~paper_F_pct,
+  "Without tenside (control)", "Triplet 2", 0.030272, 0.308204, 0.679928, 4.384808,      8.76964,
+  "With 0.001% MLS tenside",   "Triplet 2", 0.045815, 0.197097, 1.004856, 8.919179,      17.83835,
+  "Without tenside (control)", "Triplet 1", 0.030272, 0.649656, 0.338477, 4.384808,      8.76964,
+  "With 0.001% MLS tenside",   "Triplet 1", 0.045815, 0.959041, 0.242913, 8.919179,      17.83835
+) |>
+  dplyr::mutate(
+    lam = ka + ke1,
+    abs_0_12_mg = 50 * (ka / lam) * (1 - exp(-lam * 12)),
+    F_0_12_pct  = 100 * abs_0_12_mg / 50,
+    F_inf_pct   = 100 * ka / lam,
+    pct_diff_F  = 100 * (F_0_12_pct - paper_F_pct) / paper_F_pct
+  )
+
+# Verify Triplet 2 reproduces the paper's Section 3.4.2 bioavailability results within 0.3%
+t2_rows <- dplyr::filter(bio_check, triplet == "Triplet 2")
+stopifnot(all(abs(t2_rows$pct_diff_F) < 0.3))
+# Verify 0.001% MLS increases ka by 51.34% (Section 3.4)
+ka_inc_pct <- 100 * (0.045815 - 0.030272) / 0.030272
+stopifnot(abs(ka_inc_pct - 51.34447) < 0.001)
+
+bio_check |>
+  dplyr::mutate(
+    abs_0_12_mg = round(abs_0_12_mg, 4),
+    F_0_12_pct = round(F_0_12_pct, 3),
+    F_inf_pct = round(F_inf_pct, 3),
+    paper_abs_mg = round(paper_abs_mg, 4),
+    paper_F_pct = round(paper_F_pct, 3),
+    pct_diff_F = round(pct_diff_F, 2)
+  ) |>
+  dplyr::rename(
+    "Treatment" = arm,
+    "Parameter set" = triplet,
+    "Absorbed 0-12 h (mg)" = abs_0_12_mg,
+    "F 0-12 h (%)" = F_0_12_pct,
+    "F 0-inf (%)" = F_inf_pct,
+    "Paper absorbed (mg)" = paper_abs_mg,
+    "Paper F (%)" = paper_F_pct,
+    "% diff vs. paper F" = pct_diff_F
+  ) |>
+  dplyr::select("Treatment", "Parameter set", "Absorbed 0-12 h (mg)", "F 0-12 h (%)",
+                "F 0-inf (%)", "Paper absorbed (mg)", "Paper F (%)", "% diff vs. paper F") |>
+  knitr::kable(caption = "Verification of Section 3.4.2 absorbed amount and absolute bioavailability: Triplet 2 vs. Triplet 1.")
+```
+
+Triplet 2 reproduces the printed MLS absorbed amount (`8.919177 mg` vs. `8.919179 mg`; `17.83835%` vs. `17.83835%`) to seven significant digits and matches the control arm to within 0.23% (`4.3948 mg` vs. `4.3848 mg`). By contrast, Triplet 1 predicts `F = 4.45%` without MLS and `4.56%` with MLS (virtually no change), confirming that Triplet 2 is the parameter set behind the paper's conclusions.
+
+# PKNCA validation
+
+PKNCA is run on simulated whole-blood concentrations `Cc` (`mg/mL`, after a 50 mg oral bolus) over both the 0-6 h observed experimental window (for direct comparison against PKNCA of the Table 1 observed mean profiles) and the full 0-24 h window (for `AUC0-inf` and terminal `t1/2` checks against closed-form identities).
+
+```{r pknca}
+sim_nca <- sim_bolus |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time-zero guarantee (extravascular pre-dose Cc = 0)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df <- dplyr::bind_rows(ev_ctrl_bolus, ev_mls_bolus) |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/mL",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+# 0-6 h window sampled at the exact Table 1 hourly times for apples-to-apples comparison
+sim_nca_6h <- sim_nca |>
+  dplyr::filter(time %in% 0:6)
+
+conc_obj_6h <- PKNCA::PKNCAconc(
+  sim_nca_6h,
+  Cc ~ time | treatment + id,
+  concu = "mg/mL",
+  timeu = "h"
+)
+
+intervals_6h <- data.frame(
+  start   = 0,
+  end     = 6,
+  cmax    = TRUE,
+  tmax    = TRUE,
+  auclast = TRUE
+)
+
+nca_sim_6h <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj_6h, dose_obj, intervals = intervals_6h))
+
+# Full 0-24 h dense-grid NCA for AUC0-inf and terminal half-life
+intervals_24h <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  auclast    = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+nca_sim_24h <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_24h))
+
+# Check closed-form AUC0-inf and terminal half-life identities on the 0-24 h NCA
+# Analytical AUC0-inf = Dose * ka / ((ka + ke1) * ke2 * vc)
+# Analytical terminal half-life = ln(2) / min(ka + ke1, ke2)
+nca_24_wide <- as.data.frame(nca_sim_24h$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "aucinf.obs", "half.life")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+analytic_24 <- tibble::tribble(
+  ~treatment,                  ~ka,      ~ke1,     ~ke2,
+  "Without tenside (control)", 0.030272, 0.308204, 0.679928,
+  "With 0.001% MLS tenside",   0.045815, 0.197097, 1.004856
+) |>
+  dplyr::mutate(
+    aucinf_exact = 50 * ka / ((ka + ke1) * ke2 * 12.77),
+    thalf_exact  = log(2) / pmin(ka + ke1, ke2)
+  )
+
+id_check <- dplyr::inner_join(nca_24_wide, analytic_24, by = "treatment")
+stopifnot(all(abs(id_check$aucinf.obs / id_check$aucinf_exact - 1) < 0.01))
+stopifnot(all(abs(id_check$half.life  / id_check$thalf_exact  - 1) < 0.02))
+
+nca_24_wide |>
+  dplyr::mutate(
+    cmax       = round(cmax, 4),
+    tmax       = round(tmax, 2),
+    auclast    = round(auclast, 4),
+    aucinf.obs = round(aucinf.obs, 4),
+    half.life  = round(half.life, 2)
+  ) |>
+  dplyr::select(treatment, cmax, tmax, auclast, aucinf.obs, half.life) |>
+  dplyr::rename(
+    "Treatment"            = treatment,
+    "Cmax (mg/mL)"         = cmax,
+    "Tmax (h)"             = tmax,
+    "AUClast 0-24h (h*mg/mL)" = auclast,
+    "AUC0-inf (h*mg/mL)"   = aucinf.obs,
+    "Terminal t1/2 (h)"    = half.life
+  ) |>
+  knitr::kable(caption = "Full 0-24 h PKNCA summary of Model (6) simulated whole-blood sulfathiazole concentrations (50 mg oral bolus).")
+```
+
+## Comparison against published Table 1 profiles
+
+Vitkova (2021) did not print an NCA summary table, but Table 1 provides the complete hourly observed mean profiles (`0` to `6 h`) for both arms (`c` in `mg/mL` for control, and `M / 12.77` in `mg/mL` for 0.001% MLS). Computing PKNCA on the Table 1 observations over 0-6 h allows a direct side-by-side NCA comparison against the simulated profiles at the identical sampling times.
+
+```{r nca-compare}
+obs_nca_df <- obs_tbl1 |>
+  dplyr::transmute(
+    time = time,
+    `Without tenside (control)` = c_ctrl_mg_mL,
+    `With 0.001% MLS tenside`   = M_mls_mg / 12.77
+  ) |>
+  tidyr::pivot_longer(cols = -time, names_to = "treatment", values_to = "Cc") |>
+  dplyr::mutate(id = dplyr::if_else(treatment == "Without tenside (control)", 1L, 2L))
+
+obs_conc_obj <- PKNCA::PKNCAconc(
+  obs_nca_df,
+  Cc ~ time | treatment + id,
+  concu = "mg/mL",
+  timeu = "h"
+)
+
+nca_obs_6h <- PKNCA::pk.nca(PKNCA::PKNCAdata(obs_conc_obj, dose_obj, intervals = intervals_6h))
+
+published_6h <- as.data.frame(nca_obs_6h$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_sim_6h,
+  reference     = published_6h,
+  by            = "treatment",
+  units         = c(cmax = "mg/mL", tmax = "h", auclast = "h*mg/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. Table 1 observed 0-6 h PKNCA metrics (50 mg oral dose, hourly sampling). * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+All 0-6 h simulated NCA metrics (`Cmax`, `Tmax`, and `AUClast`) agree with the published Table 1 observed profiles within 5% across both treatment arms, with no flagged (`*`) discrepancies.
+
+# Assumptions and deviations
+
+* **Structural non-identifiability and selection of Triplet 2:** As Vitkova (2021) notes in Sections 3.3 and 4, the transfer function `G(s) = ka / ((s + ka + ke1)(s + ke2))` does not distinguish `(ka + ke1)` from `ke2` using blood data alone, giving two triplets per arm that yield identical whole-blood profiles `x2(t)` and `Cc(t)`. Both packaged models encode **Triplet 2** (`ke1 = 0.308204, ke2 = 0.679928 1/h` without MLS; `ke1 = 0.197097, ke2 = 1.004856 1/h` with MLS) because it is the unique triplet that reproduces the paper's headline Section 3.4.2 absorbed amounts (`4.39 mg` / `8.79%` vs. printed `4.384808 mg` / `8.76964%`, and `8.919177 mg` / `17.83835%` vs. printed `8.919179 mg` / `17.83835%`). Triplet 1 predicts no bioavailability doubling (`4.45%` vs. `4.56%`).
+* **Paper errata identified during verification:**
+  1. Section 3.4 prose attributes Figure 8 (`x1(t)`) to Triplet 1 of Equations (13) and (15), even though Triplet 1 predicts `x1(2 h) = 13.2 mg` (control) and `7.0 mg` (MLS) rather than the ~28 and ~25 mg stated in the following sentence and shown in Figure 8. Direct numerical simulation shows that Figures 8, 9, and 10 in Vitkova (2021) were plotted from Appendix A's reversible model (Equation A1), with the dashed/solid legend reversed in Figure 8.
+  2. Equations (17)-(18) write the absorbed-amount integral over `[0, Inf]`, whereas the printed numbers in Section 3.4.2 (`4.384808 mg` / `8.76964%` and `8.919179 mg` / `17.83835%`) correspond to integration over the 0-12 h simulation horizon (with a 0.01 mg / 0.23% discrepancy in the control arm: `4.394807` vs. `4.384808 mg`). Over `[0, Inf]`, absolute bioavailability `ka / (ka + ke1)` is `8.94%` without MLS and `18.86%` with MLS.
+  3. Sections 3.3 and 4 write `ke1 = 0.693 / t1/2` when discussing renal excretion half-life, although `ke2` (not `ke1`) is the systemic blood elimination rate constant in Equation (6) and Figure 5.
+  4. Section 2 mentions `0.025%` MLS as optimal for preventing in-vitro suspension sedimentation and once writes `0.010%` in prose, whereas Figure 2, Section 3.4, and Section 4 consistently confirm that `0.001%` MLS was used for the comparative in-vivo curves (`M` in Table 1).
+* **Exclusion of Appendix A Model (A1):** Appendix A examines a reversible two-compartment realization (`k12`, `k21`, `ke`) with drug returning from blood into the GIT. The authors explicitly describe blood-to-GIT reflux as physiologically implausible in healthy rats (Section 3.3) and include Equation (A1) solely as a robustness check to verify that `k12 = ka` is invariant to the realization. It is therefore not packaged as a separate model file.
+* **Blood volume and units:** The paper identified Equation (6) in blood amounts (`mg`) after converting measured blood concentrations (`mg/mL`) using the fixed total blood volume `TBV = 12.77 mL` for an average 200 g Wistar rat. The packaged models preserve both quantities: `central` is whole-blood drug amount (`mg`, directly comparable to Table 1 rows `m` and `M`) and `Cc = central / vc` is whole-blood concentration (`mg/mL`, directly comparable to Table 1 row `c`).
+* **Input representation:** Section 3.3 Remark 2 approximated the Dirac impulse `50 * delta(t)` in Simulink as a 5-minute (`0.083333 h`) rectangular pulse of `600 mg/h`. The packaged ODE accepts standard instantaneous oral bolus dosing (`amt = 50, cmt = "depot"`) as well as `dur = 0.083333`; peak blood amount differs by less than 0.8% between the two.
+* **Deterministic mean-profile fit:** No between-animal variability or residual error was estimated in Vitkova (2021). Both models omit IIV etas and fix `addSd = 0` for typical-value simulation.
+* **Erratum check:** No published correction or erratum notice was present in the PMC XML record for `PMC8470045` as of 2026-12-26.

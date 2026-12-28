@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Huang 2021 tylosin lung-tissue PK and ex vivo Mycoplasma gallisepticum PD ([doi:10.3389/fmicb.2021.712473](https://doi.org/10.3389/fmicb.2021.712473)) -- healthy and infected white-feather broiler chickens.
+- Add Vitkova 2021 sulfathiazole without and with 0.001% sucrose monolaurin tenside ([doi:10.3390/molecules26185602](https://doi.org/10.3390/molecules26185602)) -- healthy Wistar rats.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
