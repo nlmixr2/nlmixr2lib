@@ -349,5 +349,10 @@ pkgdown::build_site_github_pages(
 nlmixr2lib:::.writeModelSearchIndex(pkg$dst_path, ".", url = pkg$meta$url)
 site_mb <- nlmixr2lib:::.assertSiteFileSizes(pkg$dst_path)
 log_line("Site size: ", round(site_mb), " MB")
+# The pages a reader waits longest for. An article far above the rest is
+# usually one chunk printing a warning per simulated subject.
+pages <- nlmixr2lib:::.siteFileSizes(pkg$dst_path)
+pages <- utils::head(pages[grepl("[.]html$", pages$file), ], 20L)
+log_line("Largest pages:\n", paste0(sprintf("  %6.2f MB  %s", pages$mb, pages$file), collapse = "\n"))
 log_line("Wrap-up build finished in ", format(Sys.time() - t1))
 log_line("Total pkgdown build time: ", format(Sys.time() - t0))

@@ -512,6 +512,25 @@ test_that(".assertSiteFileSizes() names a file over its limit", {
   )
   expect_error(nlmixr2lib:::.assertSiteFileSizes(withr::local_tempdir()), "no files found in the built site")
   expect_error(nlmixr2lib:::.assertSiteFileSizes(file.path(dir, "absent")), "exist")
+  # The list of models has a ceiling of its own by default.
+  expect_identical(
+    formals(nlmixr2lib:::.assertSiteFileSizes)$limits,
+    quote(c(search.json = 20, `articles/list-of-models.html` = 8))
+  )
+})
+
+test_that(".siteFileSizes() lists every file, largest first", {
+  dir <- withr::local_tempdir()
+  dir.create(file.path(dir, "articles"))
+  writeBin(raw(1000), file.path(dir, "index.html"))
+  writeBin(raw(5000), file.path(dir, "articles", "big.html"))
+  writeBin(raw(1000), file.path(dir, "a.json"))
+  expect_identical(
+    nlmixr2lib:::.siteFileSizes(dir),
+    data.frame(file = c("articles/big.html", "a.json", "index.html"), mb = c(0.005, 0.001, 0.001))
+  )
+  expect_error(nlmixr2lib:::.siteFileSizes(withr::local_tempdir()), "no files found in the built site")
+  expect_error(nlmixr2lib:::.siteFileSizes(file.path(dir, "absent")), "exist")
 })
 
 # The browser script, run under node against the fixture index: each query has

@@ -657,30 +657,45 @@
   invisible(list(files = files, index = index, unread = built$unread, pkgdownRecords = added))
 }
 
-# Stop when a file of the built site is too large to publish. GitHub refuses a
-# push holding a file over 100 MB, and it does so after the site has been built
-# and committed, so the deploy step is the first to notice; this names the file
-# before that. `limits` maps a path relative to `siteDir` to its own ceiling in
-# megabytes, for a file a browser downloads whole (search.json).
-.assertSiteFileSizes <- function(siteDir, maxMb = 95, limits = c("search.json" = 20)) {
+# Every file of a built site with its size in megabytes, largest first.
+.siteFileSizes <- function(siteDir) {
   checkmate::assertDirectoryExists(siteDir)
-  checkmate::assertNumber(maxMb, lower = 0)
-  checkmate::assertNumeric(limits, lower = 0, names = "unique", any.missing = FALSE)
   files <- .collateListFiles(siteDir, recursive = TRUE)
   if (length(files) == 0L) {
     stop("no files found in the built site at ", siteDir, call. = FALSE)
   }
   mb <- file.size(file.path(siteDir, files)) / 1e6
-  ceiling <- rep(maxMb, length(files))
-  own <- match(files, names(limits))
+  ord <- .collateOrder(-mb, files)
+  data.frame(file = files[ord], mb = mb[ord], stringsAsFactors = FALSE)
+}
+
+# Stop when a file of the built site is too large to publish. GitHub refuses a
+# push holding a file over 100 MB, and it does so after the site has been built
+# and committed, so the deploy step is the first to notice; this names the file
+# before that. `limits` maps a path relative to `siteDir` to its own ceiling in
+# megabytes, for a file a browser downloads whole: search.json, and the list of
+# models, whose one row per model grows with the library.
+.assertSiteFileSizes <- function(
+  siteDir,
+  maxMb = 95,
+  limits = c("search.json" = 20, "articles/list-of-models.html" = 8)
+) {
+  checkmate::assertNumber(maxMb, lower = 0)
+  checkmate::assertNumeric(limits, lower = 0, names = "unique", any.missing = FALSE)
+  sizes <- .siteFileSizes(siteDir)
+  ceiling <- rep(maxMb, nrow(sizes))
+  own <- match(sizes$file, names(limits))
   ceiling[!is.na(own)] <- limits[own[!is.na(own)]]
-  over <- mb > ceiling
+  over <- sizes$mb > ceiling
   if (any(over)) {
     stop(
       "file(s) of the built site are over their size limit:\n",
-      paste0(sprintf("  %s: %.1f MB (limit %g MB)", files[over], mb[over], ceiling[over]), collapse = "\n"),
+      paste0(
+        sprintf("  %s: %.1f MB (limit %g MB)", sizes$file[over], sizes$mb[over], ceiling[over]),
+        collapse = "\n"
+      ),
       call. = FALSE
     )
   }
-  invisible(sum(mb))
+  invisible(sum(sizes$mb))
 }

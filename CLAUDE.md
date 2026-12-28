@@ -49,6 +49,7 @@ For full details see `vignettes/create-model-library.Rmd` and `.claude/skills/ex
 
 - pkgdown copies the navbar into every page, and the site has over 6,000 pages. Never generate a navbar menu with an entry per model or per article; link the search page. `.writePkgdownNavbar()` and its tests in `test-collate.R` hold this.
 - A browser downloads `search.json` whole, and GitHub rejects any file over 100 MB. The model articles are left out of pkgdown's own index (`.modelSearchExcludedPaths()`); `.assertSiteFileSizes()` fails the build, naming the file, before the deploy step would.
+- An article page far larger than the rest is almost always one chunk printing a warning per simulated subject (a covariate that is `NA` for an id, negative concentrations reaching PKNCA). Fix the cause in the article; the assemble job logs the 20 largest pages.
 
 ## Testing
 
