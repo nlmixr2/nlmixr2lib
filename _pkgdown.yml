@@ -12454,6 +12454,8 @@ navbar:
         href: articles/Rolsma_2025_betalactams_cysticfibrosis.html
       - text: "Piperacillin (Sanches 2022)"
         href: articles/Sanches_2022_piperacillin.html
+      - text: "Piperacillin (Selig 2022)"
+        href: articles/Selig_2022_piperacillin_tazobactam_trauma_burn.html
       - text: "Piperacillin (Thorsted 2019)"
         href: articles/Thorsted_2019_piperacillin.html
       - text: "Piperacillin (Tseng 2026)"
@@ -15340,6 +15342,8 @@ navbar:
         href: articles/Roberts_2025_meropenem_piperacillin_tazobactam.html
       - text: "Tazobactam (Rolsma 2025)"
         href: articles/Rolsma_2025_betalactams_cysticfibrosis.html
+      - text: "Tazobactam (Selig 2022)"
+        href: articles/Selig_2022_piperacillin_tazobactam_trauma_burn.html
       - text: "Tazobactam (Sime 2019)"
         href: articles/Sime_2019_ceftolozane_tazobactam.html
       - text: "Tazobactam (Sime 2019b)"
@@ -21782,6 +21786,7 @@ articles:
   - articles/Seeger_2021_levofloxacin_ecoli
   - articles/Segal_2025_diazepam
   - articles/Selig_2022_piperacillin_tazobactam
+  - articles/Selig_2022_piperacillin_tazobactam_trauma_burn
   - articles/Selvaggio_2021_mRNA_vaccine_QSP
   - articles/SemereGebreyesus_2024_rifabutin
   - articles/Senek_2018_levodopa_carbidopa

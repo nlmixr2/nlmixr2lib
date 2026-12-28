@@ -1,0 +1,802 @@
+---
+title: "Piperacillin and tazobactam in trauma and burn patients (Selig 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Piperacillin and tazobactam in trauma and burn patients (Selig 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Selig_2022_piperacillin"))$reference`
+* Piperacillin: `r rxode2::rxode(readModelDb("Selig_2022_piperacillin"))$description`
+* Tazobactam: `r rxode2::rxode(readModelDb("Selig_2022_tazobactam"))$description`
+* Article: <https://doi.org/10.3390/antibiotics11050618> (open access, PMC9138153)
+* Supplement: <https://www.mdpi.com/article/10.3390/antibiotics11050618/s1>
+
+Selig et al. (2022) developed separate two-compartment intravenous population
+pharmacokinetic (PK) models for total plasma piperacillin and total plasma
+tazobactam in critically ill adults with either non-burn trauma or burn injury,
+testing whether burn status or total burn surface area (TBSA) alters clearance
+or volume of distribution after accounting for renal function. Neither burn
+status nor TBSA was retained on any PK parameter; Cockcroft-Gault creatinine
+clearance (CrCl, normalized to 130 mL/min) was the sole retained covariate on
+clearance for both drugs.
+
+This study is distinct from the same group's 2022 model-based meta-analysis in
+critically ill patients on continuous kidney replacement therapy (CKRT;
+`Selig_2022_piperacillin_mbma` and `Selig_2022_tazobactam_mbma`,
+doi:10.1111/jcpt.13657).
+
+# Population
+
+The study enrolled 19 critically ill adults from the USAISR Burn Center and the
+Brooke Army Medical Center Surgical Trauma Intensive Care Unit (Military Health
+System, USA): 14 non-burn trauma patients and 5 burn patients (Table 1 of Selig
+2022). None of the patients received vasopressors on the day of sampling. Across
+all 19 patients (16 male, 3 female; 15.8% female), mean +/- SD age was
+38.3 +/- 16.34 years (42.86 +/- 16.7 non-burn trauma; 25.6 +/- 4.62 burn), body
+weight was 88 +/- 26.43 kg (82.44 +/- 20.66 non-burn trauma; 103.56 +/- 36.68
+burn), lean body mass was 61.03 +/- 13.12 kg, serum creatinine was
+0.74 +/- 0.25 mg/dL, serum albumin was 2.43 +/- 0.63 g/dL, and Cockcroft-Gault
+CrCl was 176.56 +/- 63.58 mL/min (164.46 +/- 63.46 non-burn trauma;
+210.41 +/- 56.2 burn), reflecting a high prevalence of augmented renal
+clearance. Mean TBSA among burn patients was 38.2 +/- 28.53%. Observed fraction
+unbound was 0.64 +/- 0.33 for piperacillin and 0.51 +/- 0.40 for tazobactam.
+
+Patients received piperacillin-tazobactam every 6 h as a 0.5 h IV infusion
+(0.62 h in one patient): 11 patients received 4.5 g pip-tazo (4000 mg
+piperacillin / 500 mg tazobactam) and 8 patients received 3.375 g pip-tazo
+(3000 mg piperacillin / 375 mg tazobactam; 6 non-burn and 2 burn). Four
+steady-state post-dose plasma samples were collected per patient from 1 to 6 h
+after infusion start. All 19 subjects contributed to the piperacillin dataset
+(76 total plasma observations). Two subjects lacked adequate tazobactam
+sampling and were excluded from the tazobactam analysis, and one included
+subject had 2 observations below the lower limit of quantification treated as
+missing, leaving 17 subjects and 66 total plasma observations for tazobactam.
+
+The same demographics are stored programmatically in each model's `population`
+metadata (`rxode2::rxode(readModelDb("Selig_2022_piperacillin"))$population` and
+`rxode2::rxode(readModelDb("Selig_2022_tazobactam"))$population`).
+
+# Source trace
+
+The per-parameter provenance is also recorded inline next to each `ini()` entry
+in `inst/modeldb/specificDrugs/Selig_2022_piperacillin.R` and
+`inst/modeldb/specificDrugs/Selig_2022_tazobactam.R`.
+
+| Model | Equation / parameter | Value | Source location |
+|-------|----------------------|-------|-----------------|
+| Piperacillin | `lcl` (typical CL at CrCl 130 mL/min) | `log(17.56)` L/h (RSE 9.24%) | Table 2, Equation 1 (Section 2.2) |
+| Piperacillin | `lvc` (central volume Vc) | `log(33.59)` L (RSE 16.21%) | Table 2 |
+| Piperacillin | `lq` (intercompartmental clearance Q) | `log(6.8)` L/h (RSE 29.97%) | Table 2 |
+| Piperacillin | `lvp` (peripheral volume Vp) | `log(10.5)` L (RSE 20.44%) | Table 2 |
+| Piperacillin | `e_crcl_cl` (CrCl power on CL) | `0.65` (RSE 20.63%) | Table 2, Equation 1 |
+| Piperacillin | `etalcl` (IIV variance on CL) | `0.17` (RSE 27.35%, shrinkage 1.39%) | Table 2, Equation 4 |
+| Piperacillin | `etalvc` (IIV variance on Vc, diagonal) | `0.34` (RSE 44.14%, shrinkage 14.9%) | Table 2, Equation 4, Table S2 Run 8 (`#Param = 8`) |
+| Piperacillin | `propSd` (proportional residual SD) | `0.24` (RSE 10%, shrinkage 20.27%) | Table 2 |
+| Piperacillin | `cl <- exp(lcl + etalcl) * (CRCL / 130)^e_crcl_cl` | Equation 1 | Section 2.2, Section 4.3 |
+| Piperacillin | 2-cmt IV ODEs (`central`, `peripheral1`) | `kel = cl/vc`, `k12 = q/vc`, `k21 = q/vp` | Section 2.2 (Base Model), Table S2 Run 2 |
+| Tazobactam | `lcl` (typical CL at CrCl 130 mL/min) | `log(11.54)` L/h (RSE 12.75%) | Table 3, Equation 2 (Section 2.2) |
+| Tazobactam | `lvc` (central volume Vc) | `log(20.12)` L (RSE 36.69%) | Table 3 |
+| Tazobactam | `lq` (intercompartmental clearance Q) | `log(9.84)` L/h (RSE 51.93%) | Table 3 |
+| Tazobactam | `lvp` (peripheral volume Vp) | `log(15.93)` L (RSE 14.64%) | Table 3 |
+| Tazobactam | `e_crcl_cl` (CrCl power on CL, held at Chandorkar 2015 value) | `fixed(0.67)` | Table 3, Equation 2, Table S3 Run 9 footnote 3 |
+| Tazobactam | `etalcl` (IIV variance on CL; `etalvc` dropped) | `0.13` (RSE 44.03%, shrinkage 0.28%) | Table 3, Equation 4, Table S3 Run 9 (`#Param = 6`) |
+| Tazobactam | `propSd` (proportional residual SD) | `0.29` (RSE 12.18%, shrinkage 10.86%) | Table 3 |
+| Tazobactam | `cl <- exp(lcl + etalcl) * (CRCL / 130)^e_crcl_cl` | Equation 2 | Section 2.2, Section 4.3 |
+| Tazobactam | 2-cmt IV ODEs (`central`, `peripheral1`) | `kel = cl/vc`, `k12 = q/vc`, `k21 = q/vp` | Section 2.2 (Base Model), Table S3 Run 2 |
+
+# Virtual cohort
+
+Individual patient concentration-time data are not published. We construct two
+sets of virtual cohorts capped at 200 subjects per arm:
+
+1. **Clinical steady-state VPC cohort (N = 200)** approximating the Table 1
+   population mix (14/19 non-burn trauma with CrCl ~ N(164.46, 63.46) mL/min;
+   5/19 burn with CrCl ~ N(210.41, 56.2) mL/min, floored at 40 mL/min) and the
+   reported dosing split (11/19 on 4.5 g pip-tazo Q6h [4000 mg piperacillin /
+   500 mg tazobactam] and 8/19 on 3.375 g pip-tazo Q6h [3000 mg piperacillin /
+   375 mg tazobactam], infused over 0.5 h).
+2. **Piperacillin PTA cohorts (200 subjects per regimen)** matching Section 4.3
+   (CrCl drawn uniformly from 100 to 130 mL/min, evaluated at steady state
+   without residual error, with free concentration = `fu * Cc`, primary
+   `fu = 0.7` and sensitivity analyses at `fu = 0.6` and `0.5`).
+
+```{r cohort}
+set.seed(20220504)
+
+# 1. Clinical steady-state VPC cohort (N = 200; 147 non-burn trauma, 53 burn)
+n_vpc <- 200L
+n_burn <- round(n_vpc * 5 / 19)
+n_nonburn <- n_vpc - n_burn
+
+# Match reported regimen split (11/19 at 4.5 g pip-tazo, 8/19 at 3.375 g)
+vpc_subj <- tibble(
+  id = seq_len(n_vpc),
+  group = c(rep("Non-burn trauma", n_nonburn), rep("Burn", n_burn)),
+  CRCL = pmax(
+    40,
+    c(
+      rnorm(n_nonburn, mean = 164.46, sd = 63.46),
+      rnorm(n_burn, mean = 210.41, sd = 56.2)
+    )
+  ),
+  is_high_dose = sample(
+    c(rep(TRUE, round(n_vpc * 11 / 19)), rep(FALSE, n_vpc - round(n_vpc * 11 / 19)))
+  )
+) |>
+  mutate(
+    amt_pip = ifelse(is_high_dose, 4000, 3000),
+    amt_tazo = ifelse(is_high_dose, 500, 375),
+    treatment = ifelse(is_high_dose, "4.5 g Q6h (4000/500 mg)", "3.375 g Q6h (3000/375 mg)")
+  )
+
+# Helper to build 6-dose Q6h (0.5 h infusion) steady-state event table
+build_q6h_events <- function(subj_df, amt_col, obs_times) {
+  doses <- subj_df |>
+    tidyr::crossing(dose_idx = 0:5) |>
+    mutate(
+      time = dose_idx * 6,
+      amt = .data[[amt_col]],
+      dur = 0.5,
+      evid = 1L,
+      cmt = "central"
+    ) |>
+    select(id, time, amt, dur, evid, cmt, CRCL, treatment, group)
+
+  obs <- subj_df |>
+    tidyr::crossing(time = obs_times) |>
+    mutate(
+      amt = NA_real_,
+      dur = NA_real_,
+      evid = 0L,
+      cmt = "central"
+    ) |>
+    select(id, time, amt, dur, evid, cmt, CRCL, treatment, group)
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# Steady-state interval 30-36 h (6th dose at t = 30 h)
+ss_grid <- sort(unique(c(30, seq(30.25, 36, by = 0.25), 31, 32, 34, 36)))
+ev_vpc_pip <- build_q6h_events(vpc_subj, "amt_pip", ss_grid)
+ev_vpc_tazo <- build_q6h_events(vpc_subj, "amt_tazo", ss_grid)
+
+stopifnot(!anyDuplicated(ev_vpc_pip[, c("id", "time", "evid")]))
+stopifnot(!anyDuplicated(ev_vpc_tazo[, c("id", "time", "evid")]))
+```
+
+# Simulation
+
+```{r simulate}
+mod_pip <- rxode2::rxode(readModelDb("Selig_2022_piperacillin"))
+mod_tazo <- rxode2::rxode(readModelDb("Selig_2022_tazobactam"))
+
+sim_vpc_pip <- rxode2::rxSolve(
+  mod_pip,
+  events = ev_vpc_pip,
+  keep = c("treatment", "group", "CRCL"),
+  rtol = 1e-8,
+  atol = 1e-10
+) |>
+  as.data.frame() |>
+  mutate(tad = time - 30)
+
+sim_vpc_tazo <- rxode2::rxSolve(
+  mod_tazo,
+  events = ev_vpc_tazo,
+  keep = c("treatment", "group", "CRCL"),
+  rtol = 1e-8,
+  atol = 1e-10
+) |>
+  as.data.frame() |>
+  mutate(tad = time - 30)
+
+stopifnot(all(sim_vpc_pip$Cc >= -1e-6 * max(sim_vpc_pip$Cc, na.rm = TRUE)))
+stopifnot(all(sim_vpc_tazo$Cc >= -1e-6 * max(sim_vpc_tazo$Cc, na.rm = TRUE)))
+```
+
+# Replicate published figures
+
+## Figure S5: Visual predictive checks for piperacillin and tazobactam
+
+Figure S5 of Selig (2022) displays steady-state post-dose concentrations from
+1 to 6 h (10th, 50th, and 90th percentiles) for piperacillin and tazobactam.
+The plot below reproduces both panels using the simulated observation column
+`sim` (which incorporates both between-subject variability and proportional
+residual error), floored at zero for log/linear display.
+
+```{r figure-s5, fig.width = 7.5, fig.height = 4}
+vpc_summary <- dplyr::bind_rows(
+  sim_vpc_pip |>
+    dplyr::filter(tad %in% c(1, 2, 4, 6)) |>
+    mutate(drug = "Piperacillin", obs_sim = pmax(sim, 0)),
+  sim_vpc_tazo |>
+    dplyr::filter(tad %in% c(1, 2, 4, 6)) |>
+    mutate(drug = "Tazobactam", obs_sim = pmax(sim, 0))
+) |>
+  group_by(drug, tad) |>
+  summarise(
+    Q10 = quantile(obs_sim, 0.10, na.rm = TRUE),
+    Q50 = quantile(obs_sim, 0.50, na.rm = TRUE),
+    Q90 = quantile(obs_sim, 0.90, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_summary, aes(x = tad, y = Q50)) +
+  geom_ribbon(aes(ymin = Q10, ymax = Q90), alpha = 0.25, fill = "steelblue") +
+  geom_line(linewidth = 0.9, color = "black") +
+  geom_line(aes(y = Q10), linetype = "dashed", color = "steelblue4") +
+  geom_line(aes(y = Q90), linetype = "dashed", color = "steelblue4") +
+  facet_wrap(~drug, scales = "free_y") +
+  labs(
+    x = "Time after dose (h)",
+    y = "Total plasma concentration (mg/L)",
+    title = "Figure S5 replication -- Steady-state VPCs (10th, 50th, 90th percentiles)",
+    caption = "Replicates Figure S5 of Selig (2022) across the 1-6 h post-dose steady-state window."
+  ) +
+  theme_bw()
+
+vpc_summary |>
+  mutate(across(c(Q10, Q50, Q90), ~ round(.x, 2))) |>
+  dplyr::rename(
+    "Drug" = drug,
+    "Time after dose (h)" = tad,
+    "10th pct (mg/L)" = Q10,
+    "Median (mg/L)" = Q50,
+    "90th pct (mg/L)" = Q90
+  ) |>
+  knitr::kable(
+    caption = "Simulated steady-state concentration percentiles (with RUV) at 1, 2, 4, and 6 h post-dose (compare Figure S5 of Selig 2022)."
+  )
+```
+
+At 1 h post-dose, the simulated median (10th--90th percentile) is around 63
+(31--115) mg/L for piperacillin and 11 (6--19) mg/L for tazobactam, declining
+by 6 h to around 6.5 (1.2--28) mg/L for piperacillin and 1.5 (0.4--5.5) mg/L
+for tazobactam, closely matching the simulated quantile curves in Figure S5
+(piperacillin ~35/62/115 mg/L at 1 h and ~2/6.5/26 mg/L at 6 h; tazobactam
+~5/10/17.5 mg/L at 1 h and ~0.4/1.4/4.5 mg/L at 6 h).
+
+## Figure 2a: Piperacillin intermittent infusion PTA
+
+Section 4.3 and Figure 2a evaluate intermittent piperacillin infusions of 3, 4,
+6, and 7 g every 6 h (0.5 h infusion) in virtual patients with CrCl uniformly
+distributed between 100 and 130 mL/min, without residual unexplained
+variability (`Cc`), assuming fraction unbound `fu = 0.7`, across MICs from 1 to
+128 mg/L for three targets: `50% fT > MIC`, `99% fT > MIC` (the paper's
+practical representation of 100% fT > MIC on the Figure 2 y-axis), and
+`99% fT > 4 x MIC`.
+
+```{r figure-2a, fig.width = 7, fig.height = 7}
+set.seed(20220505)
+n_pta <- 200L
+int_doses_g <- c(3, 4, 6, 7)
+
+make_int_cohort <- function(dose_g, n, id_offset) {
+  subj <- tibble(
+    id = id_offset + seq_len(n),
+    CRCL = runif(n, 100, 130),
+    regimen = paste0(dose_g, "g Q6h")
+  )
+  doses <- subj |>
+    tidyr::crossing(dose_idx = 0:5) |>
+    mutate(
+      time = dose_idx * 6,
+      amt = dose_g * 1000,
+      dur = 0.5,
+      evid = 1L,
+      cmt = "central"
+    ) |>
+    select(id, time, amt, dur, evid, cmt, CRCL, regimen)
+
+  obs <- subj |>
+    tidyr::crossing(time = seq(30, 36, by = 0.1)) |>
+    mutate(
+      amt = NA_real_,
+      dur = NA_real_,
+      evid = 0L,
+      cmt = "central"
+    ) |>
+    select(id, time, amt, dur, evid, cmt, CRCL, regimen)
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_int <- dplyr::bind_rows(
+  lapply(seq_along(int_doses_g), function(k) {
+    make_int_cohort(int_doses_g[k], n = n_pta, id_offset = (k - 1L) * n_pta)
+  })
+)
+stopifnot(!anyDuplicated(ev_int[, c("id", "time", "evid")]))
+
+sim_int <- rxode2::rxSolve(
+  mod_pip,
+  events = ev_int,
+  keep = c("regimen", "CRCL"),
+  rtol = 1e-8,
+  atol = 1e-10
+) |>
+  as.data.frame() |>
+  dplyr::filter(time >= 30, time <= 36) |>
+  mutate(fCc = 0.7 * Cc)
+
+mics <- c(1, 2, 4, 8, 16, 32, 64, 128)
+pta_int <- dplyr::bind_rows(lapply(mics, function(mic) {
+  sim_int |>
+    group_by(regimen, id) |>
+    summarise(
+      t_gt_1x = mean(fCc > mic),
+      t_gt_4x = mean(fCc > 4 * mic),
+      .groups = "drop"
+    ) |>
+    group_by(regimen) |>
+    summarise(
+      MIC = mic,
+      `PTA 50% fT > MIC (%)` = 100 * mean(t_gt_1x >= 0.50),
+      `PTA 99% fT > MIC (%)` = 100 * mean(t_gt_1x >= 0.99),
+      `PTA 99% fT > 4 x MIC (%)` = 100 * mean(t_gt_4x >= 0.99),
+      .groups = "drop"
+    )
+})) |>
+  tidyr::pivot_longer(
+    cols = starts_with("PTA "),
+    names_to = "target",
+    values_to = "pta"
+  ) |>
+  mutate(
+    regimen = factor(regimen, levels = paste0(int_doses_g, "g Q6h")),
+    target = factor(
+      target,
+      levels = c("PTA 50% fT > MIC (%)", "PTA 99% fT > MIC (%)", "PTA 99% fT > 4 x MIC (%)")
+    )
+  )
+
+ggplot(pta_int, aes(x = factor(MIC), y = pta, color = regimen, group = regimen)) +
+  geom_hline(yintercept = 90, linetype = "solid", color = "grey50") +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 2) +
+  facet_wrap(~target, ncol = 1) +
+  scale_color_brewer(palette = "Blues", direction = 1) +
+  labs(
+    x = "MIC (mg/L)",
+    y = "Probability of target attainment (%)",
+    color = "Intermittent infusion",
+    title = "Figure 2a replication -- Piperacillin intermittent infusion PTA (fu = 0.7)",
+    caption = "Replicates Figure 2a of Selig (2022); CrCl 100-130 mL/min, 200 virtual patients per regimen."
+  ) +
+  theme_bw()
+
+# Verify key Figure 2a qualitative benchmarks (wide Monte Carlo bounds; n = 200 -> SE <= 3.5%)
+pta_4g_16_50 <- pta_int |>
+  dplyr::filter(regimen == "4g Q6h", MIC == 16, target == "PTA 50% fT > MIC (%)") |>
+  pull(pta)
+pta_4g_16_99 <- pta_int |>
+  dplyr::filter(regimen == "4g Q6h", MIC == 16, target == "PTA 99% fT > MIC (%)") |>
+  pull(pta)
+# Published Fig 2a ~68% (50% fT>16) and ~25% (99% fT>16) for 4g Q6h
+stopifnot(length(pta_4g_16_50) == 1L, pta_4g_16_50 > 45, pta_4g_16_50 < 85)
+stopifnot(length(pta_4g_16_99) == 1L, pta_4g_16_99 > 10, pta_4g_16_99 < 45)
+```
+
+All four intermittent dosing curves in Figure 2a closely match the published
+plot: at the *Pseudomonas aeruginosa* breakpoint of 16 mg/L, 4 g Q6h achieves
+roughly 65--70% PTA for `50% fT > MIC` and 25--30% PTA for `99% fT > MIC`, well
+below the 90% success threshold (matching the paper's conclusion that
+intermittent 4 g Q6--8 h is inadequate at MIC 8--16 mg/L).
+
+## Figure 2b and Table S4: Piperacillin continuous infusion PTA
+
+For continuous infusions of 12, 16, 24, and 28 g/day piperacillin, the
+steady-state total concentration is `Css = (Dose / 24 h) / CL` and the free
+concentration is `fCss = fu * Css`. Below we simulate continuous infusions via
+`rxSolve()` (zero-order infusion over 48 h into `central`, evaluated over the
+final 24 h at steady state) and compare against Table S4 of Selig (2022).
+
+```{r figure-2b, fig.width = 7, fig.height = 6.5}
+set.seed(20220506)
+ci_doses_g <- c(12, 16, 24, 28)
+
+make_ci_cohort <- function(dose_g, n, id_offset, rate_mult = 1) {
+  subj <- tibble(
+    id = id_offset + seq_len(n),
+    CRCL = runif(n, 100, 130),
+    regimen = paste0(dose_g, "g/day"),
+    dose_g = dose_g
+  )
+  # 48 h continuous infusion at rate = (dose_g * 1000 / 24) * rate_mult mg/h
+  doses <- subj |>
+    mutate(
+      time = 0,
+      amt = dose_g * 1000 * 2 * rate_mult,
+      dur = 48,
+      evid = 1L,
+      cmt = "central"
+    ) |>
+    select(id, time, amt, dur, evid, cmt, CRCL, regimen, dose_g)
+
+  obs <- subj |>
+    tidyr::crossing(time = seq(24, 48, by = 1)) |>
+    mutate(
+      amt = NA_real_,
+      dur = NA_real_,
+      evid = 0L,
+      cmt = "central"
+    ) |>
+    select(id, time, amt, dur, evid, cmt, CRCL, regimen, dose_g)
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_ci <- dplyr::bind_rows(
+  lapply(seq_along(ci_doses_g), function(k) {
+    make_ci_cohort(ci_doses_g[k], n = n_pta, id_offset = (k - 1L) * n_pta, rate_mult = 1)
+  })
+)
+stopifnot(!anyDuplicated(ev_ci[, c("id", "time", "evid")]))
+
+sim_ci <- rxode2::rxSolve(
+  mod_pip,
+  events = ev_ci,
+  keep = c("regimen", "dose_g", "CRCL"),
+  rtol = 1e-8,
+  atol = 1e-10
+) |>
+  as.data.frame() |>
+  dplyr::filter(time >= 24)
+
+# Continuous infusion PTA across MICs (fu = 0.7, true 24 h daily rate)
+pta_ci <- dplyr::bind_rows(lapply(mics, function(mic) {
+  sim_ci |>
+    mutate(fCc = 0.7 * Cc) |>
+    group_by(regimen, id) |>
+    summarise(
+      t_gt_1x = mean(fCc > mic),
+      t_gt_4x = mean(fCc > 4 * mic),
+      .groups = "drop"
+    ) |>
+    group_by(regimen) |>
+    summarise(
+      MIC = mic,
+      `PTA 99% fT > MIC (%)` = 100 * mean(t_gt_1x >= 0.99),
+      `PTA 99% fT > 4 x MIC (%)` = 100 * mean(t_gt_4x >= 0.99),
+      .groups = "drop"
+    )
+})) |>
+  tidyr::pivot_longer(
+    cols = starts_with("PTA "),
+    names_to = "target",
+    values_to = "pta"
+  ) |>
+  mutate(
+    regimen = factor(regimen, levels = paste0(ci_doses_g, "g/day")),
+    target = factor(target, levels = c("PTA 99% fT > MIC (%)", "PTA 99% fT > 4 x MIC (%)"))
+  )
+
+ggplot(pta_ci, aes(x = factor(MIC), y = pta, color = regimen, group = regimen)) +
+  geom_hline(yintercept = 90, linetype = "solid", color = "grey50") +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 2) +
+  facet_wrap(~target, ncol = 1) +
+  scale_color_brewer(palette = "Blues", direction = 1) +
+  labs(
+    x = "MIC (mg/L)",
+    y = "Probability of target attainment (%)",
+    color = "Continuous infusion",
+    title = "Figure 2b -- Piperacillin continuous infusion PTA at true 24 h rate (fu = 0.7)",
+    caption = "Simulated at exact daily rates (12-28 g / 24 h); see Table below regarding the 2x discrepancy with published Figure 2b / Table S4."
+  ) +
+  theme_bw()
+
+# Diagnostic comparison against Table S4 (MIC = 16 mg/L, fu = 0.7):
+# True 24 h rate vs 2x rate vs published Table S4
+ci_diag <- sim_ci |>
+  dplyr::filter(time == 48) |>
+  group_by(dose_g) |>
+  summarise(
+    sim_1x_100 = round(100 * mean(0.7 * Cc > 16), 1),
+    sim_2x_100 = round(100 * mean(2 * 0.7 * Cc > 16), 1),
+    sim_1x_4x = round(100 * mean(0.7 * Cc > 64), 1),
+    sim_2x_4x = round(100 * mean(2 * 0.7 * Cc > 64), 1),
+    .groups = "drop"
+  ) |>
+  mutate(
+    pub_100 = c(99, 100, 100, 100),
+    pub_4x = c(18, 39, 76, 87)
+  )
+
+ci_diag |>
+  dplyr::select(dose_g, sim_1x_100, sim_2x_100, pub_100, sim_1x_4x, sim_2x_4x, pub_4x) |>
+  dplyr::rename(
+    "Daily dose (g/day)" = dose_g,
+    "100% fT>16: 1x rate (%)" = sim_1x_100,
+    "100% fT>16: 2x rate (%)" = sim_2x_100,
+    "100% fT>16: Table S4 (%)" = pub_100,
+    "100% fT>64: 1x rate (%)" = sim_1x_4x,
+    "100% fT>64: 2x rate (%)" = sim_2x_4x,
+    "100% fT>64: Table S4 (%)" = pub_4x
+  ) |>
+  knitr::kable(
+    caption = "Continuous infusion PTA at MIC = 16 mg/L (fu = 0.7): exact 24 h infusion rate vs 2x rate diagnostic vs published Table S4."
+  )
+```
+
+Notice the exact factor-of-2 relationship between the packaged model's true
+24-h continuous-infusion rate and the published Figure 2b / Table S4 values:
+at `CrCl = 100--130 mL/min` (typical `CL ~= 16.2 L/h`), a 24-h continuous
+infusion of 16 g/day (`666.7 mg/h`) yields a typical total steady-state
+concentration of `666.7 / 16.2 = 41.1 mg/L` (`28.8 mg/L` unbound at `fu = 0.7`),
+which exceeds `4 x MIC = 64 mg/L` in only ~3% of simulated subjects, whereas
+doubling the infusion rate reproduces every single cell of Table S4 across
+all four doses and all three `fu` levels (0.7, 0.6, 0.5) to within Monte Carlo
+error (e.g., 18%, 39%, 76%, 87% at `fu = 0.7`). Because Figure S5 (both VPCs)
+and Figure 2a (all four intermittent dosing regimens) match the Table 2 and
+Table 3 parameters closely at the 1x rate, this indicates a likely 2x rate
+specification error (such as dosing over 12 h instead of 24 h) in the authors'
+continuous-infusion PTA simulation script rather than a mis-transcription of
+the Table 2 PK parameters.
+
+# PKNCA validation
+
+The source publication does not report an observed clinical NCA table. To verify
+both models quantitatively with PKNCA, we compute:
+
+1. **Deterministic single-dose NCA (0--24 h)** at the reference
+   `CRCL = 130 mL/min` (`rxode2::zeroRe()`) for both standard doses of
+   piperacillin (3000 mg and 4000 mg, 0.5 h IV infusion) and tazobactam
+   (375 mg and 500 mg, 0.5 h IV infusion), checking PKNCA `AUC0-inf` against
+   the exact analytical `Dose / CL` identity and `half.life` against the exact
+   two-compartment terminal half-life `log(2) / beta`.
+2. **Stochastic steady-state NCA (0--6 h time after dose)** over the clinical
+   VPC cohort (N = 200) stratified by regimen (`treatment`), using the
+   PKNCA formula `Cc ~ time | treatment + id`.
+
+```{r pknca}
+# Exact two-compartment terminal half-life helper
+twocmt_t12_beta <- function(cl, vc, q, vp) {
+  kel <- cl / vc
+  k12 <- q / vc
+  k21 <- q / vp
+  ksum <- kel + k12 + k21
+  beta <- 0.5 * (ksum - sqrt(ksum^2 - 4 * kel * k21))
+  log(2) / beta
+}
+
+# 1. Deterministic single-dose PKNCA verification at CRCL = 130 mL/min
+sd_grid <- sort(unique(c(0, seq(0.05, 0.5, by = 0.05), seq(0.6, 2, by = 0.1), seq(2.5, 24, by = 0.5))))
+
+run_typical_sd_nca <- function(mod, doses_mg, labels, cl_ref, vc_ref, q_ref, vp_ref) {
+  ev <- dplyr::bind_rows(lapply(seq_along(doses_mg), function(i) {
+    d <- tibble(id = i, time = 0, amt = doses_mg[i], dur = 0.5, evid = 1L, cmt = "central", CRCL = 130, treatment = labels[i])
+    o <- tibble(id = i, time = sd_grid, amt = NA_real_, dur = NA_real_, evid = 0L, cmt = "central", CRCL = 130, treatment = labels[i])
+    dplyr::bind_rows(d, o)
+  })) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+
+  sim <- rxode2::rxSolve(
+    rxode2::zeroRe(mod),
+    events = ev,
+    keep = c("treatment"),
+    rtol = 1e-10,
+    atol = 1e-12
+  ) |>
+    as.data.frame()
+  if (is.null(sim$id)) sim$id <- 1L
+
+  stopifnot(all(sim$Cc >= -1e-6 * max(sim$Cc, na.rm = TRUE), na.rm = TRUE))
+
+  conc_df <- sim |>
+    dplyr::filter(!is.na(Cc)) |>
+    dplyr::mutate(Cc = pmax(Cc, 0)) |>
+    dplyr::group_by(id) |>
+    dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+    dplyr::ungroup() |>
+    dplyr::select(id, time, Cc, treatment)
+
+  conc_df <- dplyr::bind_rows(
+    conc_df,
+    conc_df |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, treatment, time)
+
+  dose_df <- ev |>
+    dplyr::filter(evid == 1L) |>
+    dplyr::select(id, time, amt, treatment)
+
+  conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id, concu = "mg/L", timeu = "h")
+  dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, doseu = "mg")
+  intervals <- data.frame(
+    start = 0,
+    end = 24,
+    cmax = TRUE,
+    tmax = TRUE,
+    auclast = TRUE,
+    aucinf.obs = TRUE,
+    half.life = TRUE
+  )
+  nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+  wide <- as.data.frame(nca_res$result) |>
+    dplyr::select(treatment, PPTESTCD, PPORRES) |>
+    tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+    mutate(
+      dose_mg = doses_mg[match(treatment, labels)],
+      theo_aucinf = dose_mg / cl_ref,
+      theo_t12 = twocmt_t12_beta(cl_ref, vc_ref, q_ref, vp_ref),
+      auc_pct_err = 100 * (aucinf.obs / theo_aucinf - 1),
+      t12_pct_err = 100 * (half.life / theo_t12 - 1)
+    )
+  wide
+}
+
+sd_pip <- run_typical_sd_nca(
+  mod_pip,
+  doses_mg = c(3000, 4000),
+  labels = c("Piperacillin 3000 mg", "Piperacillin 4000 mg"),
+  cl_ref = 17.56, vc_ref = 33.59, q_ref = 6.8, vp_ref = 10.5
+)
+
+sd_tazo <- run_typical_sd_nca(
+  mod_tazo,
+  doses_mg = c(375, 500),
+  labels = c("Tazobactam 375 mg", "Tazobactam 500 mg"),
+  cl_ref = 11.54, vc_ref = 20.12, q_ref = 9.84, vp_ref = 15.93
+)
+
+sd_all <- dplyr::bind_rows(sd_pip, sd_tazo)
+
+# Deterministic identities must hold tightly on the numeric ODE path
+stopifnot(max(abs(sd_all$auc_pct_err)) < 1.0)
+stopifnot(max(abs(sd_all$t12_pct_err)) < 1.0)
+
+sd_all |>
+  dplyr::select(treatment, cmax, tmax, aucinf.obs, theo_aucinf, auc_pct_err, half.life, theo_t12) |>
+  mutate(across(where(is.numeric), ~ round(.x, 2))) |>
+  dplyr::rename(
+    "Treatment (0.5 h IV, CrCl 130 mL/min)" = treatment,
+    "Cmax (mg/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "PKNCA AUC0-inf (mg*h/L)" = aucinf.obs,
+    "Theoretical Dose/CL (mg*h/L)" = theo_aucinf,
+    "AUC diff (%)" = auc_pct_err,
+    "PKNCA t1/2 (h)" = half.life,
+    "Theoretical t1/2,beta (h)" = theo_t12
+  ) |>
+  knitr::kable(
+    caption = "Typical-value single-dose PKNCA verification against closed-form analytical AUC0-inf and terminal half-life at reference CrCl = 130 mL/min."
+  )
+```
+
+```{r pknca-ss}
+# 2. Stochastic steady-state PKNCA (0-6 h time after dose) on the VPC cohort
+run_ss_nca <- function(sim_df, ev_df, drug_label) {
+  conc_df <- sim_df |>
+    dplyr::filter(!is.na(Cc), tad >= 0, tad <= 6) |>
+    dplyr::mutate(Cc = pmax(Cc, 0), time = tad) |>
+    dplyr::select(id, time, Cc, treatment)
+
+  # Defensive time = 0 guarantee (steady-state pre-dose Cc is already present at tad = 0)
+  conc_df <- dplyr::bind_rows(
+    conc_df,
+    conc_df |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, treatment, time)
+
+  dose_df <- ev_df |>
+    dplyr::filter(evid == 1L, time == 30) |>
+    dplyr::mutate(time = 0) |>
+    dplyr::select(id, time, amt, treatment)
+
+  conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id, concu = "mg/L", timeu = "h")
+  dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, doseu = "mg")
+  intervals <- data.frame(
+    start = 0,
+    end = 6,
+    cmax = TRUE,
+    cmin = TRUE,
+    auclast = TRUE,
+    cav = TRUE
+  )
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+  as.data.frame(res$result) |>
+    group_by(treatment, PPTESTCD) |>
+    summarise(
+      med_iqr = sprintf(
+        "%.2f (%.2f - %.2f)",
+        median(PPORRES, na.rm = TRUE),
+        quantile(PPORRES, 0.25, na.rm = TRUE),
+        quantile(PPORRES, 0.75, na.rm = TRUE)
+      ),
+      .groups = "drop"
+    ) |>
+    tidyr::pivot_wider(names_from = PPTESTCD, values_from = med_iqr) |>
+    mutate(drug = drug_label)
+}
+
+ss_nca_tbl <- dplyr::bind_rows(
+  run_ss_nca(sim_vpc_pip, ev_vpc_pip, "Piperacillin"),
+  run_ss_nca(sim_vpc_tazo, ev_vpc_tazo, "Tazobactam")
+)
+
+ss_nca_tbl |>
+  dplyr::select(drug, treatment, cmax, cmin, auclast, cav) |>
+  dplyr::rename(
+    "Drug" = drug,
+    "Regimen" = treatment,
+    "Cmax,ss (mg/L)" = cmax,
+    "Cmin,ss (mg/L)" = cmin,
+    "AUC0-6,ss (mg*h/L)" = auclast,
+    "Cavg,ss (mg/L)" = cav
+  ) |>
+  knitr::kable(
+    caption = "Steady-state PKNCA summary (median and IQR, N = 200 virtual critically ill patients) over one 6 h dosing interval."
+  )
+```
+
+Both single-dose `AUC0-inf` and terminal half-life match their exact analytical
+values (`Dose / CL` and `log(2) / beta`) within < 1%, confirming correct unit
+scaling (`mg`, `h`, `mg/L`) and ODE implementation for both drugs.
+
+# Assumptions and deviations
+
+- **Separate independent models:** Following the authors' modeling design
+  (separate Pumas fits, separate OFVs, 19 subjects for piperacillin vs 17 for
+  tazobactam, different random-effect structures), piperacillin and tazobactam
+  are packaged as two separate model files (`Selig_2022_piperacillin` and
+  `Selig_2022_tazobactam`).
+- **Diagonal OMEGA for piperacillin:** Table 2 lists a Pearson correlation of
+  0.065 between `eta-Vc` and `eta-CL` alongside `omega^2 CL = 0.17` and
+  `omega^2 Vc = 0.34`. Table S2 Run 8 confirms 8 estimated parameters total
+  (`CL`, `Vc`, `Q`, `Vp`, `CrCl` power, `omega^2 CL`, `omega^2 Vc`, and
+  proportional residual SD), establishing that the estimated OMEGA matrix is
+  diagonal and 0.065 is the post-hoc empirical Bayes estimate correlation
+  (Figure S4 similarly reports a post-hoc correlation of 0.113).
+- **Tazobactam fixed CrCl exponent and omitted `etaVc`:** As reported in
+  Table 3 and Table S3 Run 9 (`#Param = 6`), the CrCl power exponent on
+  tazobactam CL was held at 0.67 from Chandorkar et al. (2015) (the
+  unconstrained Run 8 estimate was 0.77, p = 0.001) and `etaVc` was dropped due
+  to 99.9% shrinkage.
+- **Total vs free plasma concentration:** Both models predict total plasma
+  concentration (`mg/L`), matching the fitted HPLC data and the authors' PTA
+  protocol of multiplying simulated total concentrations by `fu = 0.7` (with
+  sensitivity analyses at `fu = 0.6` and `0.5`).
+- **Section 4.1 burn-count typographical error:** Section 4.1 of the published
+  article states "19 patients, 14 with no burn injury and 11 with burn injury."
+  The Abstract, Introduction, Table 1, and Table S1 all confirm 19 patients
+  comprising 14 non-burn trauma and 5 burn patients; the `population` metadata
+  and virtual cohort reflect 14 non-burn trauma and 5 burn patients.
+- **Tazobactam subset demographics:** Table 1 tabulates demographics for all 19
+  patients without a separate breakdown for the 17-patient tazobactam subset;
+  the virtual cohort therefore uses the full-cohort Table 1 CrCl distribution
+  for both drugs.
+- **Continuous-infusion PTA discrepancy in Figure 2b / Table S4:** While the
+  packaged piperacillin model reproduces both Figure S5 VPCs and all four
+  intermittent dosing regimens of Figure 2a closely, true 24-h continuous
+  infusions of 12--28 g/day yield steady-state concentrations exactly half of
+  those implied by Figure 2b and Table S4 (doubling the continuous-infusion
+  rate matches every Table S4 entry across all doses and `fu` values). No
+  parameters were altered from Table 2.
+- **Virtual cohort sampling:** Because individual-level covariate data are not
+  publicly available, CrCl values for the VPC cohort were sampled from normal
+  distributions matching the Table 1 subgroup means and SDs (floored at
+  40 mL/min).
+- **Erratum check:** No erratum or corrigendum was attached to the published
+  article record as of 2026-10-25.

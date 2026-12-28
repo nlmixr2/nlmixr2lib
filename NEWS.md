@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Zhou 2022 cefoperazone and sulbactam ([doi:10.3390/antibiotics11050703](https://doi.org/10.3390/antibiotics11050703)) -- adults with hospital-acquired or ventilator-associated pneumonia (registers the covariates `CONMED_BACLOFEN` and `STUDY_YONGHE`).
+- Add Selig 2022 piperacillin and tazobactam ([doi:10.3390/antibiotics11050618](https://doi.org/10.3390/antibiotics11050618)) -- critically ill adults with non-burn trauma or burn injury.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
