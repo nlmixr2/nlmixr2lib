@@ -914,6 +914,8 @@ navbar:
         href: articles/Rohatagi_2008_apricoxib.html
       - text: "Aprocitentan pd (Jia 2026)"
         href: articles/Jia_2026_aprocitentan.html
+      - text: "Apx2039 rabbit (Giamberardino 2022)"
+        href: articles/Giamberardino_2022_apx2039_rabbit.html
       - text: "Apx3330 (Silva 2024)"
         href: articles/Silva_2024_apx3330.html
       - text: "Argatroban (Cox 2004)"
@@ -18361,6 +18363,7 @@ articles:
   - articles/Ghosh_2025_astaxanthin_mouse
   - articles/Ghosh_2026_acetaminophen_hepatotoxicity_qsp
   - articles/Giacometti_2025_dalbavancin
+  - articles/Giamberardino_2022_apx2039_rabbit
   - articles/Gibbs_2011_amg221
   - articles/Gibbs_2017_evolocumab
   - articles/Gibiansky_2005_fospropofol

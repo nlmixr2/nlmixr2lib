@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Giamberardino 2022 APX2039 ([doi:10.1128/mbio.02347-22](https://doi.org/10.1128/mbio.02347-22)) -- immunosuppressed male New Zealand White rabbits with experimental cryptococcal meningitis.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
