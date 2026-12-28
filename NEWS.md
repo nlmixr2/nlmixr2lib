@@ -20,6 +20,7 @@
 - Add Derbalah 2022 enoxaparin ([doi:10.1111/bcp.15459](https://doi.org/10.1111/bcp.15459)) -- normal-weight and overweight/obese children aged 0-18 years.
 
 - Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
+- Add Chhetri 2022 within-host COVID-19 viral-dynamics QSP model for umifenovir (Arbidol), remdesivir, interferon beta-1a, and lopinavir/ritonavir comparative effectiveness ([doi:10.1007/s10441-022-09440-8](https://doi.org/10.1007/s10441-022-09440-8)) -- 3-state alveolar type II pneumocyte and SARS-CoV-2 viral load ODE model reproducing all 16 Table 9 combinations (registers the covariates `TRT_UMIFENOVIR` and `TRT_LOPINAVIR_RITONAVIR`).
 
 - Add Weiss 2022 talinolol ([doi:10.1007/s11095-022-03397-6](https://doi.org/10.1007/s11095-022-03397-6)) -- healthy adults, three-compartment PK with a sum-of-two-inverse-Gaussian double-peak absorption, in control (`Weiss_2022_talinolol`) and rifampicin-coadministration (`Weiss_2022_talinolol_rifampicin`) arms.
 
