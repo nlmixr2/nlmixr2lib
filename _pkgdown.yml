@@ -6524,6 +6524,10 @@ navbar:
         href: articles/FDA_2009_gadobenate.html
       - text: "Gadobenate sponsor (FDA 2009)"
         href: articles/FDA_2009_gadobenate.html
+      - text: "Gadobutrol reviewer (FDA 2014)"
+        href: articles/FDA_2014_gadobutrol.html
+      - text: "Gadobutrol sponsor (FDA 2014)"
+        href: articles/FDA_2014_gadobutrol.html
       - text: "Gadoquatrane (Hofmann 2024)"
         href: articles/Hofmann_2024_gadoquatrane.html
       - text: "Gadoquatrane QTcF (Hofmann 2024)"
@@ -18167,7 +18171,7 @@ articles:
   - articles/FDA_2013_rabeprazole
   - articles/FDA_2013_ustekinumab
   - articles/FDA_2013_vigabatrin
-  - articles/FDA_2014_esomeprazole
+  - articles/FDA_2014_gadobutrol
   - articles/FDA_2014_palonosetron
   - articles/FDA_2015_degludec
   - articles/FDA_2015_eltrombopag

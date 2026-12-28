@@ -2,7 +2,7 @@
 
 # development version
 
-- Add FDA 2017 eslicarbazepine adult monotherapy population PK model (NDA 022416 SUPPL-9, [Pediatric Clinical Pharmacology Review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/200_22416S009%20eslicarbazepine%20clinpharm%20prea.pdf)) -- healthy adult volunteers and adults with partial-onset seizures receiving eslicarbazepine acetate monotherapy (sponsor model fitted by Sunovion Pharmaceuticals Inc., n = 876).
+- Add FDA 2014 gadobutrol (Gadavist, NDA 201277 Supplement 8) pediatric population PK models (`FDA_2014_gadobutrol_sponsor` for ages 0 to <2 years from Study 91741 and `FDA_2014_gadobutrol_reviewer` Run84 for ages 0 to 17 years from pooled Studies 91741 and 310788).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
