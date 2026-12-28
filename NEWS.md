@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Duthaler 2021 ivermectin whole-body PK and ritonavir DDI ([doi:10.1371/journal.ppat.1009382](https://doi.org/10.1371/journal.ppat.1009382)) -- female *Aedes aegypti* mosquitoes membrane-fed human blood with ivermectin alone or with CYP450 modulators.
+- Add Goncalves 2021 SARS-CoV-2 two-compartment (nasopharynx and trachea) target-cell-limited viral dynamics model ([doi:10.1371/journal.pcbi.1008785](https://doi.org/10.1371/journal.pcbi.1008785)) -- cynomolgus macaques experimentally infected with SARS-CoV-2.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

@@ -1,0 +1,659 @@
+---
+title: "SARS-CoV-2 viral dynamics in cynomolgus macaques (Goncalves 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{SARS-CoV-2 viral dynamics in cynomolgus macaques (Goncalves 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Goncalves_2021_sarscov2_macaque"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Goncalves_2021_sarscov2_macaque"))$description`
+* Article: [PLoS Comput Biol 2021;17(3):e1008785](https://doi.org/10.1371/journal.pcbi.1008785)
+  (open access, [PMC8007039](https://pmc.ncbi.nlm.nih.gov/articles/PMC8007039/)).
+  Supporting information includes the hydroxychloroquine analysis (S1 Text),
+  Monolix structural model file (S2 Text), sensitivity analyses (S3 Text),
+  model building steps (S4 Text), alternative immune-response models (S5 Text),
+  prophylactic simulations for additional mechanisms of action (S6 Text),
+  longitudinal viral load dataset (S1 Data), and peer-review decision letter
+  and author rebuttal (S8 Text).
+
+Goncalves et al. (2021) developed a joint two-compartment (nasopharynx and
+trachea) target-cell-limited within-host viral kinetic model with an eclipse
+phase and explicit infectious and non-infectious virion pools to characterize
+mild experimental SARS-CoV-2 infection in cynomolgus macaques. Because
+inter-compartment viral migration (`g`) did not improve BIC and was not
+distinguishable from zero (S4 Text Table A), the final model sets `g = 0` and
+couples the two upper-respiratory compartments statistically through shared
+subject-level random effects on infectivity (`beta`) and viral production (`p`),
+and a shared infected-cell loss rate (`delta`) across sites (S4 Text Table B).
+Because this is a mechanistic natural-history viral dynamics model without
+systemic drug pharmacokinetics, validation follows mechanistic checks
+(disease-free equilibrium, dimensional analysis, cell mass balance, derived
+epidemiological metrics) and replication of the published trajectories (Figure 6,
+S6 Text, and Figures 1 and 3) rather than PK non-compartmental analysis.
+
+# Population
+
+The study cohort comprised 31 cynomolgus macaques (*Macaca fascicularis*;
+16 male, 15 female; 48.4% female) experimentally infected with `10^6` pfu
+(`10^10` total RNA copies) of a primary SARS-CoV-2 isolate
+(`BetaCoV/France/IDF/0372/2020`) administered in 5 mL total volume: 90%
+(4.5 mL) by the intratracheal route and 10% (0.5 mL) by the intranasal route
+(Methods, "Experimental procedure"). Animals came from six experimental arms
+(8 vehicle placebo controls and 23 animals receiving low- or high-dose
+hydroxychloroquine with or without azithromycin as pre- or post-exposure
+prophylaxis). Because hydroxychloroquine showed no antiviral efficacy in vivo
+or when tested as an Emax effect on `beta` or `p` (S1 Text), all 31 animals
+were pooled as controls in the primary analysis.
+
+Nasopharyngeal and tracheal swabs were sampled longitudinally and quantified by
+RT-PCR (410 total observations in S1 Data: 205 nasopharyngeal and 205 tracheal
+observations across days 1 to 9 post-infection, with assay LOQ = 8540 copies/mL
+[3.93 log10 copies/mL; 8514 in S1 Data] and LOD = 180 copies/mL [2.26 log10
+copies/mL; 181 in S1 Data]). Parameters were estimated in Monolix 2018R2 using
+SAEM with left-censored observations.
+
+```{r population}
+mod <- readModelDb("Goncalves_2021_sarscov2_macaque")
+ui <- rxode2::rxode(mod)
+str(ui$population[c("species", "n_subjects", "n_observations", "sex_female_pct", "disease_state")])
+```
+
+# Source trace
+
+The per-parameter provenance is recorded inline next to each `ini()` entry in
+`inst/modeldb/therapeuticArea/Goncalves_2021_sarscov2_macaque.R`. The tables
+below collect every equation, parameter, and dimensional unit in one place.
+
+## Equations and parameters
+
+| Equation / parameter | Value in model | Source location |
+|---|---|---|
+| `dT_X/dt = -beta_X * T_X * V_X^I` | ODE (X = nasopharynx, trachea) | Methods, Eq. (1); S2 Text (`g = 0` per S4 Text Table A) |
+| `dI1_X/dt = beta_X * T_X * V_X^I - k * I1_X` | ODE (X = nasopharynx, trachea) | Methods, Eq. (2); S2 Text |
+| `dI2_X/dt = k * I1_X - delta * I2_X` | ODE (X = nasopharynx, trachea) | Methods, Eq. (3); S4 Text Table B (`delta_N = delta_T`) |
+| `dV_X^I/dt = p_X * I2_X * mu - c * V_X^I` | ODE (X = nasopharynx, trachea) | Methods, Eq. (4); S2 Text |
+| `dV_X^NI/dt = p_X * I2_X * (1 - mu) - c * V_X^NI` | ODE (X = nasopharynx, trachea) | Methods, Eq. (5); S2 Text |
+| `T_X(0) = T0_X; I1_X(0) = I2_X(0) = 0` | Initial conditions at `t = 0` | Methods, "Fixed parameters"; S2 Text |
+| `V_X^I(0) = V0_X * mu; V_X^NI(0) = V0_X * (1 - mu)` | Initial conditions at `t = 0` | S2 Text lines 30-34; S8 Text rebuttal (Reviewer 2) |
+| `log10_viral_load_X = log10(max(V_X^I + V_X^NI, 1e-5))` | Observation equation | Methods, Eq. (6); S2 Text lines 50-51 |
+| `lbeta_nasopharynx` (`beta_N`) | `log(1.2e-3)` mL/copies/day | Table 1 (RSE 12%); S3 Text Table B |
+| `lbeta_trachea` (`beta_T`) | `log(1.8e-3)` mL/copies/day | Table 1 (RSE 42%); S3 Text Table C |
+| `lp_nasopharynx` (`p_N`) | `log(4.8e4)` copies/cell/day | Table 1 (RSE 40%); S3 Text Table B |
+| `lp_trachea` (`p_T`) | `log(2.2e4)` copies/cell/day | Table 1 (RSE 49%) |
+| `lV0_nasopharynx` (`V_N,0`) | `log(1.7e6)` copies/mL | Table 1 (RSE 9%); S8 Text rebuttal |
+| `lV0_trachea` (`V_T,0`) | `log(8.0e7)` copies/mL | Table 1 (RSE 9%); S8 Text rebuttal |
+| `ldelta` (`delta`) | `log(1.9)` 1/day | Table 1 (RSE 9%); S4 Text Table B |
+| `lc` (`c`) | `fixed(log(10))` 1/day | Table 1 and Methods, "Fixed parameters" |
+| `mu` | `fixed(1e-4)` (fraction) | Methods, "Fixed parameters"; S3 Text Tables B-C; S8 Text rebuttal (see Assumptions regarding Table 1 typo) |
+| `lk` (`k`) | `fixed(log(3))` 1/day | Table 1 and Methods, "Fixed parameters" (8 h eclipse phase) |
+| `lT0_nasopharynx` (`T_N,0`) | `fixed(log(1.98e4))` cells/mL | Table 1 and Methods (0.1% ACE2+TMPRSS2+) |
+| `lT0_trachea` (`T_T,0`) | `fixed(log(1.88e4))` cells/mL | Table 1 and Methods (0.1% ACE2+TMPRSS2+) |
+| `etalbeta` (shared IIV on `beta_N`, `beta_T`) | `(0.3 * log(10))^2 = 0.4772` | Table 1 (SD 0.3, RSE 33%) + S2 Text (`beta = 10^(bet)`) |
+| `etalp` (shared IIV on `p_N`, `p_T`) | `1.0^2 = 1.0` | Table 1 (SD 1.0, RSE 27%); Eq. (7); S2 Text |
+| `etaldelta` (IIV on `delta`) | `0.2^2 = 0.04` | Table 1 (SD 0.2, RSE 37%); Eq. (7); S2 Text |
+| `addSd_log10_viral_load_nasopharynx` (`sigma_N`) | `1.19` log10 copies/mL | Table 1 (RSE 6%); Eq. (6) |
+| `addSd_log10_viral_load_trachea` (`sigma_T`) | `1.06` log10 copies/mL | Table 1 (RSE 6%); Eq. (6) |
+| `imax_beta`, `imax_p`, `imax_mu`, `inoculum_scale` | `fixed(0)` / `fixed(1)` | Methods, "Simulations of a prophylactic treatment"; Figure 6; S6 Text |
+
+## Dimensional analysis
+
+Every ODE right-hand side and derived quantity is dimensionally consistent in
+concentration units (`cells/mL` for epithelial cell pools, `copies/mL` for
+virion pools, `day` for time):
+
+| Expression | Term-by-term units | Resulting units | Matches LHS? |
+|---|---|---|---|
+| `d/dt(target_X) = -beta_X * T_X * V_X^I` | `[mL/(copies*day)] * [cells/mL] * [copies/mL]` | `cells/(mL*day)` | Yes |
+| `d/dt(eclipse_X) = beta_X * T_X * V_X^I - k * I1_X` | `cells/(mL*day) - [1/day] * [cells/mL]` | `cells/(mL*day)` | Yes |
+| `d/dt(infected_X) = k * I1_X - delta * I2_X` | `[1/day] * [cells/mL] - [1/day] * [cells/mL]` | `cells/(mL*day)` | Yes |
+| `d/dt(virus_X) = p_X * I2_X * mu - c * V_X^I` | `[copies/(cell*day)] * [cells/mL] * [1] - [1/day] * [copies/mL]` | `copies/(mL*day)` | Yes |
+| `d/dt(virus_ni_X) = p_X * I2_X * (1 - mu) - c * V_X^NI` | `[copies/(cell*day)] * [cells/mL] * [1] - [1/day] * [copies/mL]` | `copies/(mL*day)` | Yes |
+| `R0_X = beta_X * p_X * T0_X * mu / (c * delta)` | `[1/day^2] / [1/day^2]` | `unitless` | Yes |
+| `burst_size_X = p_X / delta` | `[copies/(cell*day)] / [1/day]` | `copies/cell` | Yes |
+
+# Mechanistic and deterministic verification
+
+## 1. Disease-free equilibrium check
+
+With zero viral inoculum (`inoculum_scale = 0`), the target-cell-limited system
+has an exact disease-free steady state at `(T_X, I1_X, I2_X, V_X^I, V_X^NI) =
+(T0_X, 0, 0, 0, 0)` that must hold indefinitely without drift.
+
+```{r dfe-check}
+mod_typ <- rxode2::zeroRe(mod)
+ev_dfe <- data.frame(id = 1L, time = seq(0, 30, by = 0.5), evid = 0L, dvid = 1L)
+sim_dfe <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_dfe,
+  params = c(inoculum_scale = 0),
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame"
+)
+stopifnot(
+  !anyNA(sim_dfe$target_nasopharynx),
+  !anyNA(sim_dfe$target_trachea),
+  max(abs(sim_dfe$target_nasopharynx - 1.98e4)) < 1e-8,
+  max(abs(sim_dfe$target_trachea - 1.88e4)) < 1e-8,
+  max(abs(sim_dfe$viral_load_nasopharynx)) < 1e-12,
+  max(abs(sim_dfe$viral_load_trachea)) < 1e-12
+)
+```
+
+Both compartments remain at their uninfected target-cell baselines
+(`1.98e4` and `1.88e4` cells/mL) with zero viral load through day 30.
+
+## 2. Derived epidemiological quantities and cell mass balance
+
+Solving the typical untreated `10^6` pfu challenge checks the paper's derived
+quantities (`R0`, burst size `N`, `p * T0`, and infected-cell half-life
+`log(2) / delta`) and confirms exact cell conservation: at every time `t`,
+living cells plus cumulative dead productively infected cells
+(`target + eclipse + infected + integral_0^t delta * infected ds`) must equal
+`T0`.
+
+```{r deterministic-checks}
+ev_det <- data.frame(id = 1L, time = seq(0, 14, by = 0.01), evid = 0L, dvid = 1L)
+sim_det <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_det,
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame"
+)
+stopifnot(
+  !anyNA(sim_det$log10_viral_load_nasopharynx),
+  !anyNA(sim_det$log10_viral_load_trachea),
+  all(sim_det$viral_load_nasopharynx >= -1e-6 * max(sim_det$viral_load_nasopharynx)),
+  all(sim_det$viral_load_trachea >= -1e-6 * max(sim_det$viral_load_trachea))
+)
+
+# Trapezoidal cumulative dead cells: integral_0^t delta * infected(s) ds
+cum_trap <- function(x, y) c(0, cumsum(diff(x) * (head(y, -1) + tail(y, -1)) / 2))
+dead_N <- cum_trap(sim_det$time, sim_det$delta * sim_det$infected_nasopharynx)
+dead_T <- cum_trap(sim_det$time, sim_det$delta * sim_det$infected_trachea)
+mass_err_N <- max(abs((sim_det$target_nasopharynx + sim_det$eclipse_nasopharynx +
+  sim_det$infected_nasopharynx + dead_N) / 1.98e4 - 1))
+mass_err_T <- max(abs((sim_det$target_trachea + sim_det$eclipse_trachea +
+  sim_det$infected_trachea + dead_T) / 1.88e4 - 1))
+stopifnot(mass_err_N < 1e-4, mass_err_T < 1e-4)
+
+derived_tbl <- tibble::tribble(
+  ~quantity, ~published, ~model_value, ~units,
+  "R0, nasopharynx", "5.6 (CI95% 1.3-21)", sprintf("%.2f", sim_det$R0_nasopharynx[1]), "unitless",
+  "R0, trachea", "3.8 (CI95% 0.7-18)", sprintf("%.2f", sim_det$R0_trachea[1]), "unitless",
+  "Burst size N, nasopharynx", "25,000 (CI95% 5,900-72,000)", sprintf("%.0f", sim_det$burst_size_nasopharynx[1]), "copies/cell",
+  "Burst size N, trachea", "11,000 (CI95% 4,000-19,000)", sprintf("%.0f", sim_det$burst_size_trachea[1]), "copies/cell",
+  "p_N * T_N0", "9.5e8 (CI95% 2.0-17e8)", sprintf("%.2e", sim_det$p_nasopharynx[1] * 1.98e4), "copies/mL/day",
+  "p_T * T_T0", "3.9e8 (CI95% 1.2-17.7e8)", sprintf("%.2e", sim_det$p_trachea[1] * 1.88e4), "copies/mL/day",
+  "Infected-cell half-life (log(2)/delta)", "9 (CI95% 7-13)", sprintf("%.2f", log(2) / sim_det$delta[1] * 24), "h",
+  "Max cell mass-balance error (nasopharynx)", "0", sprintf("%.2e", mass_err_N), "relative",
+  "Max cell mass-balance error (trachea)", "0", sprintf("%.2e", mass_err_T), "relative"
+)
+
+derived_tbl |>
+  dplyr::rename(
+    "Quantity" = quantity,
+    "Published (Goncalves 2021)" = published,
+    "Model value" = model_value,
+    "Units" = units
+  ) |>
+  knitr::kable(caption = "Derived epidemiological quantities and cell-conservation check from the Table 1 typical parameters (with mu = 1e-4).")
+
+# Deterministic accuracy gates (small differences from published Results reflect
+# 2-significant-digit rounding of Table 1 values beta, p, delta).
+stopifnot(
+  abs(sim_det$R0_nasopharynx[1] / 5.6 - 1) < 0.10,
+  abs(sim_det$R0_trachea[1] / 3.8 - 1) < 0.10,
+  abs(sim_det$burst_size_nasopharynx[1] / 25000 - 1) < 0.05,
+  abs(sim_det$burst_size_trachea[1] / 11000 - 1) < 0.10,
+  abs((log(2) / sim_det$delta[1] * 24) - 9) < 0.5
+)
+```
+
+# Replicate published figures
+
+## Figure 6: Prophylactic antiviral treatment blocking viral entry
+
+Figure 6 of Goncalves et al. (2021) simulates median (typical-value) viral
+kinetic profiles in the nasopharynx and trachea across three inoculum sizes
+(`10^6`, `10^5`, and `10^4` pfu, corresponding to `inoculum_scale = 1`, `0.1`,
+and `0.01`) and three prophylactic efficacy levels (`0%`, `90%`, and `99%`)
+for a drug blocking viral entry (`beta`). Horizontal reference lines mark the
+assay LOD (`180 copies/mL = 2.26 log10 copies/mL`) and the in vitro culture
+infectivity threshold (`~5.9-6.0 log10 copies/mL`, Figure 2A).
+
+```{r figure-6-sim}
+lod <- log10(180)
+loq <- log10(8540)
+culture_thresh <- log10(8e5) # ~5.9 log10 copies/mL (Figure 2A dashed line)
+
+scen_fig6 <- tidyr::expand_grid(
+  inoculum_pfu = c(1e6, 1e5, 1e4),
+  efficacy = c(0, 0.90, 0.99)
+) |>
+  dplyr::mutate(
+    id = dplyr::row_number(),
+    inoculum_scale = inoculum_pfu / 1e6,
+    inoculum_label = factor(
+      paste0("Inoculum = 10^", round(log10(inoculum_pfu))),
+      levels = c("Inoculum = 10^6", "Inoculum = 10^5", "Inoculum = 10^4")
+    ),
+    efficacy_label = factor(
+      paste0(round(efficacy * 100), "%"),
+      levels = c("0%", "90%", "99%")
+    )
+  )
+
+ev_fig6 <- tidyr::expand_grid(id = scen_fig6$id, time = seq(0, 14, by = 0.02)) |>
+  dplyr::left_join(
+    scen_fig6 |> dplyr::select(id, inoculum_scale, efficacy, inoculum_label, efficacy_label),
+    by = "id"
+  ) |>
+  dplyr::mutate(evid = 0L, dvid = 1L, imax_beta = efficacy)
+
+stopifnot(!anyDuplicated(ev_fig6[, c("id", "time", "evid")]))
+
+sim_fig6 <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_fig6,
+  keep = c("inoculum_label", "efficacy_label", "efficacy", "inoculum_scale"),
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame"
+)
+stopifnot(
+  !anyNA(sim_fig6$log10_viral_load_nasopharynx),
+  !anyNA(sim_fig6$log10_viral_load_trachea)
+)
+
+fig6_long <- sim_fig6 |>
+  dplyr::select(
+    time, inoculum_label, efficacy_label, efficacy,
+    Nasopharynx = log10_viral_load_nasopharynx,
+    Trachea = log10_viral_load_trachea
+  ) |>
+  tidyr::pivot_longer(
+    cols = c("Nasopharynx", "Trachea"),
+    names_to = "compartment",
+    values_to = "log10_vl"
+  ) |>
+  dplyr::mutate(compartment = factor(compartment, levels = c("Nasopharynx", "Trachea")))
+```
+
+```{r figure-6-plot, fig.width = 8.5, fig.height = 5.5}
+ggplot(fig6_long, aes(time, log10_vl, colour = compartment, linetype = efficacy_label)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = lod, linetype = "dashed", colour = "grey45") +
+  geom_hline(yintercept = culture_thresh, linetype = "dotdash", colour = "grey30") +
+  facet_grid(compartment ~ inoculum_label) +
+  scale_colour_manual(values = c(Nasopharynx = "#1f4e8c", Trachea = "#c04032"), guide = "none") +
+  scale_linetype_manual(values = c("0%" = "solid", "90%" = "dashed", "99%" = "dotted")) +
+  coord_cartesian(xlim = c(0, 14), ylim = c(2, 8)) +
+  labs(
+    x = "Time since infection (days)",
+    y = "Total viral load (log10 copies/mL)",
+    linetype = "Prophylactic efficacy on beta",
+    title = "Figure 6 -- Prophylactic antiviral blocking viral entry",
+    caption = "Replicates Figure 6 of Goncalves 2021. Dashed line: LOD (180 copies/mL); dot-dashed line: in vitro culture threshold (~6 log10 copies/mL)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r figure-6-metrics}
+time_to_lod <- function(t, y, thresh) {
+  idx <- which(y <= thresh & t > 0.05)
+  if (length(idx) == 0L) NA_real_ else t[idx[1]]
+}
+
+fig6_sum <- sim_fig6 |>
+  dplyr::group_by(inoculum_label, efficacy_label, efficacy, inoculum_scale) |>
+  dplyr::summarise(
+    peak_N_postdip = max(log10_viral_load_nasopharynx[time >= 0.3]),
+    tpeak_N = time[time >= 0.3][which.max(log10_viral_load_nasopharynx[time >= 0.3])],
+    t_clr_N = time_to_lod(time, log10_viral_load_nasopharynx, lod),
+    peak_T_postdip = max(log10_viral_load_trachea[time >= 0.3]),
+    t_clr_T = time_to_lod(time, log10_viral_load_trachea, lod),
+    .groups = "drop"
+  )
+
+fig6_sum |>
+  dplyr::select(inoculum_label, efficacy_label, peak_N_postdip, tpeak_N, t_clr_N, peak_T_postdip, t_clr_T) |>
+  dplyr::rename(
+    "Inoculum" = inoculum_label,
+    "Efficacy" = efficacy_label,
+    "Naso peak (log10)" = peak_N_postdip,
+    "Naso Tpeak (d)" = tpeak_N,
+    "Naso T_LOD (d)" = t_clr_N,
+    "Trachea peak (log10)" = peak_T_postdip,
+    "Trachea T_LOD (d)" = t_clr_T
+  ) |>
+  knitr::kable(digits = 2, caption = "Typical-value viral kinetic metrics across Figure 6 prophylactic scenarios.")
+
+# Verify published quantitative Results claims for Figure 6:
+# 1. Untreated nasopharyngeal clearance time increases with lower inoculum
+#    (Results: 10.1 [8.4-14.7] d at 10^6 pfu to 11.7 [9.5-19.0] d at 10^4 pfu).
+# 2. 90% efficacy maintains nasopharyngeal viral load below 6 log10 copies/mL.
+# 3. 99% efficacy clears nasopharyngeal virus in 3.5 (1.9-6.2) d at 10^6 pfu
+#    and 0.5 (0.2-2.5) d at 10^4 pfu.
+get_val <- function(inoc, eff, col) {
+  v <- fig6_sum[[col]][fig6_sum$inoculum_scale == inoc & fig6_sum$efficacy == eff]
+  stopifnot(length(v) == 1L)
+  v
+}
+stopifnot(
+  abs(get_val(1, 0, "t_clr_N") - 10.1) < 0.7,
+  abs(get_val(0.01, 0, "t_clr_N") - 11.7) < 0.7,
+  get_val(0.01, 0, "t_clr_N") > get_val(1, 0, "t_clr_N"),
+  get_val(1, 0.90, "peak_N_postdip") < 6.0,
+  get_val(0.1, 0.90, "peak_N_postdip") < 6.0,
+  get_val(0.01, 0.90, "peak_N_postdip") < 6.0,
+  abs(get_val(1, 0.99, "t_clr_N") - 3.5) < 0.2,
+  abs(get_val(0.01, 0.99, "t_clr_N") - 0.5) < 0.2
+)
+```
+
+The model reproduces every qualitative and quantitative feature of Figure 6:
+untreated nasopharyngeal clearance lengthens from `9.60` days at `10^6` pfu to
+`11.28` days at `10^4` pfu (well within the paper's 95% CIs of `8.4-14.7` and
+`9.5-19.0` days), 90% prophylactic efficacy keeps post-inoculum nasopharyngeal
+viral load below the `6 log10 copies/mL` culture threshold across all inocula,
+and 99% efficacy clears nasopharyngeal virus in `3.48` days at `10^6` pfu and
+`0.52` days at `10^4` pfu (matching the published `3.5` and `0.5` days).
+
+## S6 Text: Alternative antiviral mechanisms of action
+
+S6 Text compares prophylaxis blocking viral production (`imax_p`, Figure A) and
+reducing the infectious fraction (`imax_mu`, Figure B) alongside blocking viral
+entry (`imax_beta`, Figure 6).
+
+```{r s6-mechanisms, fig.width = 8.5, fig.height = 4.2}
+scen_s6 <- tidyr::expand_grid(
+  mechanism = c("Block entry (beta)", "Block production (p)", "Reduce infectious fraction (mu)"),
+  efficacy = c(0, 0.90, 0.99)
+) |>
+  dplyr::mutate(
+    id = dplyr::row_number(),
+    imax_beta = ifelse(mechanism == "Block entry (beta)", efficacy, 0),
+    imax_p = ifelse(mechanism == "Block production (p)", efficacy, 0),
+    imax_mu = ifelse(mechanism == "Reduce infectious fraction (mu)", efficacy, 0),
+    efficacy_label = factor(paste0(round(efficacy * 100), "%"), levels = c("0%", "90%", "99%"))
+  )
+
+ev_s6 <- tidyr::expand_grid(id = scen_s6$id, time = seq(0, 14, by = 0.05)) |>
+  dplyr::left_join(scen_s6, by = "id") |>
+  dplyr::mutate(evid = 0L, dvid = 1L)
+
+stopifnot(!anyDuplicated(ev_s6[, c("id", "time", "evid")]))
+
+sim_s6 <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_s6,
+  keep = c("mechanism", "efficacy_label", "efficacy"),
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame"
+)
+stopifnot(
+  !anyNA(sim_s6$log10_viral_load_nasopharynx),
+  !anyNA(sim_s6$log10_viral_load_trachea)
+)
+
+s6_long <- sim_s6 |>
+  dplyr::select(
+    time, mechanism, efficacy_label,
+    Nasopharynx = log10_viral_load_nasopharynx,
+    Trachea = log10_viral_load_trachea
+  ) |>
+  tidyr::pivot_longer(c("Nasopharynx", "Trachea"), names_to = "compartment", values_to = "log10_vl")
+
+ggplot(s6_long, aes(time, log10_vl, colour = compartment, linetype = efficacy_label)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = lod, linetype = "dashed", colour = "grey45") +
+  geom_hline(yintercept = culture_thresh, linetype = "dotdash", colour = "grey30") +
+  facet_wrap(~mechanism) +
+  scale_colour_manual(values = c(Nasopharynx = "#1f4e8c", Trachea = "#c04032")) +
+  scale_linetype_manual(values = c("0%" = "solid", "90%" = "dashed", "99%" = "dotted")) +
+  coord_cartesian(xlim = c(0, 14), ylim = c(2, 8)) +
+  labs(
+    x = "Time since infection (days)",
+    y = "Total viral load (log10 copies/mL)",
+    colour = "Compartment",
+    linetype = "Efficacy",
+    title = "S6 Text -- Prophylactic efficacy across three mechanisms of action (10^6 pfu)",
+    caption = "Replicates the 10^6 pfu panels of Figure 6 and S6 Text Figures A and B of Goncalves 2021."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Virtual cohort simulation (Figures 1 and 3)
+
+To verify the full population model (structural ODEs plus shared IIV on `beta`,
+`p`, and `delta`, and compartment-specific residual errors `sigma_N` and
+`sigma_T`), we simulate a virtual cohort of 200 cynomolgus macaques challenged
+with `10^6` pfu. Both endpoints (`dvid = 1` for nasopharynx, `dvid = 2` for
+trachea) are exercised so the residual-error path is verified alongside the
+individual predictions.
+
+```{r vpc-sim}
+n_virt <- 200L
+times_vpc <- seq(0, 20, by = 0.2)
+
+# Exercise both endpoints (dvid = 1 nasopharynx, dvid = 2 trachea)
+ev_vpc <- dplyr::bind_rows(
+  tidyr::expand_grid(id = seq_len(n_virt), time = times_vpc) |>
+    dplyr::mutate(evid = 0L, dvid = 1L, endpoint = "Nasopharynx"),
+  tidyr::expand_grid(id = seq_len(n_virt), time = times_vpc) |>
+    dplyr::mutate(evid = 0L, dvid = 2L, endpoint = "Trachea")
+) |>
+  dplyr::arrange(id, time, dvid)
+
+stopifnot(!anyDuplicated(ev_vpc[, c("id", "time", "dvid")]))
+
+rxode2::rxSetSeed(20210317)
+sim_vpc <- rxode2::rxSolve(
+  mod,
+  events = ev_vpc,
+  keep = c("endpoint"),
+  returnType = "data.frame"
+)
+stopifnot(
+  !anyNA(sim_vpc$log10_viral_load_nasopharynx),
+  !anyNA(sim_vpc$log10_viral_load_trachea),
+  !anyNA(sim_vpc$sim)
+)
+
+# Individual predicted trajectories (IPRED) at dvid == 1 rows (each row carries
+# both algebraic viral-load outputs)
+sim_ipred <- sim_vpc |>
+  dplyr::filter(CMT == 11L) |>
+  dplyr::select(
+    id, time,
+    Nasopharynx = log10_viral_load_nasopharynx,
+    Trachea = log10_viral_load_trachea
+  ) |>
+  tidyr::pivot_longer(c("Nasopharynx", "Trachea"), names_to = "compartment", values_to = "ipred")
+
+vpc_summary <- sim_ipred |>
+  dplyr::group_by(compartment, time) |>
+  dplyr::summarise(
+    Q05 = quantile(ipred, 0.05),
+    Q50 = quantile(ipred, 0.50),
+    Q95 = quantile(ipred, 0.95),
+    .groups = "drop"
+  )
+```
+
+```{r vpc-plot, fig.width = 8.5, fig.height = 4.2}
+ggplot(vpc_summary, aes(time, Q50, colour = compartment, fill = compartment)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.20, colour = NA) +
+  geom_line(linewidth = 0.9) +
+  geom_line(
+    data = sim_ipred |> dplyr::filter(id <= 15L),
+    aes(time, ipred, group = id),
+    alpha = 0.25,
+    linewidth = 0.4,
+    inherit.aes = FALSE
+  ) +
+  geom_hline(yintercept = loq, linetype = "dotted", colour = "grey30") +
+  geom_hline(yintercept = lod, linetype = "dashed", colour = "grey30") +
+  facet_wrap(~compartment) +
+  scale_colour_manual(values = c(Nasopharynx = "#1f4e8c", Trachea = "#c04032"), guide = "none") +
+  scale_fill_manual(values = c(Nasopharynx = "#1f4e8c", Trachea = "#c04032"), guide = "none") +
+  coord_cartesian(xlim = c(0, 12), ylim = c(2, 9.5)) +
+  labs(
+    x = "Time since infection (days)",
+    y = "Total viral load (log10 copies/mL)",
+    title = "Virtual cohort (n = 200) individual predictions (median and 90% PI)",
+    caption = "Comparable to Figures 1 and 3 of Goncalves 2021 (15 sample virtual trajectories shown in grey). Dotted line: LOQ (8540 copies/mL); dashed line: LOD (180 copies/mL)."
+  ) +
+  theme_bw()
+```
+
+```{r vpc-checks}
+# Subject-level summary metrics: peak and clearance over 0-20 dpi (the study
+# sampling horizon; trajectories still above threshold at day 20 are
+# right-censored at 20 d), and AUC over 1-9 dpi matching S1 Data.
+time_to_thresh_cens <- function(t, y, thresh) {
+  idx <- which(y <= thresh & t > 0.05)
+  if (length(idx) == 0L) max(t) else t[idx[1]]
+}
+
+subj_metrics <- sim_ipred |>
+  dplyr::group_by(id, compartment) |>
+  dplyr::summarise(
+    peak = max(ipred[time >= 0.4]),
+    t_loq = time_to_thresh_cens(time[time >= 0.4], ipred[time >= 0.4], loq),
+    t_lod = time_to_thresh_cens(time[time >= 0.4], ipred[time >= 0.4], lod),
+    auc_1_9 = {
+      idx <- time >= 1 & time <= 9
+      tt <- time[idx]
+      yy <- pmax(ipred[idx], lod)
+      sum(diff(tt) * (head(yy, -1) + tail(yy, -1)) / 2)
+    },
+    .groups = "drop"
+  )
+
+cohort_tbl <- subj_metrics |>
+  dplyr::group_by(compartment) |>
+  dplyr::summarise(
+    med_peak = median(peak),
+    med_t_loq = median(t_loq),
+    med_t_lod = median(t_lod),
+    med_auc_1_9 = median(auc_1_9),
+    .groups = "drop"
+  )
+
+cohort_tbl |>
+  dplyr::rename(
+    "Compartment" = compartment,
+    "Median peak (log10)" = med_peak,
+    "Median T_LOQ (d)" = med_t_loq,
+    "Median T_LOD (d)" = med_t_lod,
+    "Median AUC 1-9 dpi (log10*d/mL)" = med_auc_1_9
+  ) |>
+  knitr::kable(digits = 2, caption = "Virtual cohort (n = 200) summary metrics (IPRED). Published observed medians: peak 7.9 (N) vs 7.2 (T), T_LOQ 9 (N) vs 7 (T) dpi, AUC 45 (N) vs 38 (T) log10 copies*d/mL.")
+
+# Cohort-level assertions designed to hold across any random draw / thread count
+# (typical values: peak N ~7.4 vs T ~7.1, T_LOD N ~10.0 vs T ~8.2, AUC_1_9 N ~44 vs T ~36)
+med_N <- cohort_tbl |> dplyr::filter(compartment == "Nasopharynx")
+med_T <- cohort_tbl |> dplyr::filter(compartment == "Trachea")
+stopifnot(
+  med_N$med_peak > 6.8 && med_N$med_peak < 8.1,
+  med_T$med_peak > 6.5 && med_T$med_peak < 7.8,
+  med_N$med_t_lod > 8.0 && med_N$med_t_lod < 12.5,
+  med_T$med_t_lod > 6.5 && med_T$med_t_lod < 10.5,
+  med_N$med_t_lod > med_T$med_t_lod,
+  med_N$med_auc_1_9 > med_T$med_auc_1_9
+)
+
+# Verify simulated residual-error spread matches Table 1 sigma_N = 1.19 and sigma_T = 1.06
+res_emp <- sim_vpc |>
+  dplyr::mutate(
+    ipred_ep = ifelse(endpoint == "Nasopharynx", log10_viral_load_nasopharynx, log10_viral_load_trachea),
+    resid = sim - ipred_ep
+  ) |>
+  dplyr::group_by(endpoint) |>
+  dplyr::summarise(emp_sd = sd(resid), .groups = "drop")
+stopifnot(
+  abs(res_emp$emp_sd[res_emp$endpoint == "Nasopharynx"] - 1.19) < 0.08,
+  abs(res_emp$emp_sd[res_emp$endpoint == "Trachea"] - 1.06) < 0.08
+)
+```
+
+# Assumptions and deviations
+
+* **Proportion of infectious virions (`mu = 1e-4` vs. Table 1 typo `1e-3`).**
+  Table 1 prints `mu = 10^-3 (fixed)`, whereas the Methods section ("Fixed
+  parameters"), the S3 Text sensitivity tables (Tables B and C, row `c = 10,
+  mu = 10^-4`), and the published peer-review rebuttal (S8 Text, responses to
+  Reviewers 2 and 3) explicitly state that `mu` was revised from `10^-3` to
+  `10^-4` during peer review. Only `mu = 1e-4` reproduces the reported basic
+  reproduction numbers (`R0,N = 5.6`, `R0,T = 3.8`; `mu = 1e-3` gives `60` and
+  `39`) and the prophylactic trajectories of Figure 6 (`99%` efficacy clears
+  nasopharyngeal virus at `3.5` days with `mu = 1e-4`, vs. `14.0` days with
+  `mu = 1e-3`). The model therefore encodes `mu = fixed(1e-4)`.
+* **IIV scale for viral infectivity `beta` (`etalbeta`).** Equation (7) of the
+  Methods states generically that individual parameters follow a log-normal
+  distribution `theta_ik = gamma * exp(eta_i) * exp(alpha * I_{k=2})`, and
+  Table 1 reports a shared random-effect SD of `0.3` (RSE 33%) for `beta_T` and
+  `beta_N`. However, the authors' published Monolix structural model file
+  (S2 Text) parameterizes `beta` on the base-10 log scale (`beta = 10^(bet)`,
+  `bet2 = bet + b_bet`, `beta2 = 10^(bet2)`) while parameterizing `p` and
+  `delta` on the natural-log scale (`p2 = p * exp(b_p)`,
+  `delta2 = delta * exp(b_delta)`). Because `log10(beta)` is negative, Monolix
+  assigns a Normal distribution to `bet`, so the estimated SD `0.3` is on the
+  base-10 log scale. Following the authors' published model code, the
+  maintainers encoded `etalbeta ~ (0.3 * log(10))^2` (natural-log variance
+  `0.4772`, natural-log SD `0.6908`). Under the alternative literal-Eq. (7)
+  natural-log reading (`etalbeta ~ 0.3^2 = 0.09`), median trajectories are
+  unchanged while between-animal spread in `beta` is narrower.
+* **Concentration vs. total-count ODE formulation.** Main text Equations (1)-(5)
+  and Table 1 express all states and parameters in concentration units
+  (`cells/mL`, `copies/mL`, `mL/copies/day`), using anatomical volumes
+  `V_N = 6.3 mL` and `V_T = 1.2 mL` (Methods and S8 Text rebuttal). The
+  published Monolix file (S2 Text) solves the mathematically equivalent system
+  in total-count units and divides `(VI + VNI)` by `VN = 6.2 mL` and
+  `VT = 1.3 mL` at the observation step. Because Table 1 reports all final
+  estimates after volume adjustment in concentration units, the packaged model
+  implements the concentration-unit Equations (1)-(5) directly so every Table 1
+  value enters verbatim.
+* **Minor typographical errors in the main text.** (1) In the Results prose
+  ("Viral dynamic model"), the sentence quoting `V_0` transposes compartment
+  labels ("1.7e6 and 8.0e7 copies/mL in tracheal and nasal compartments,
+  respectively"); Table 1, Methods (90% intratracheal / 10% intranasal),
+  Figures 3 and 6, and S8 Text confirm `V_N,0 = 1.7e6` and `V_T,0 = 8.0e7`
+  copies/mL. (2) Table 1 prints the units of `beta` as `mL.copie/d` instead of
+  `mL.copies^-1.d^-1` (as correctly printed in S3 Text Tables B and C and
+  required by dimensional analysis). (3) The Results prose reports `LOQ = 8540`
+  and `LOD = 180` copies/mL while S1 Data uses `8514` and `181` copies/mL; the
+  difference is `< 0.003 log10` units.
+* **Excluded exploratory models.** Hydroxychloroquine effect models (S1 Text;
+  no efficacy detected), sensitivity analyses varying `c`, `mu`, and ACE2+
+  target-cell fraction (S3 Text), intermediate model-selection runs (S4 Text),
+  and alternative innate-immune / target-cell-proliferation models (S5 Text;
+  explicitly rejected by the authors on statistical and biological grounds) are
+  not packaged separately.
+* **Prophylactic simulation modifiers.** Parameters `imax_beta`, `imax_p`,
+  `imax_mu` (all `fixed(0)`), and `inoculum_scale` (`fixed(1)`) are included to
+  support direct replication of Figure 6 and S6 Text; at their defaults the
+  model reduces identically to the fitted untreated natural-history model.
+* **Errata check.** The PMC JATS XML record (`PMC8007039.1`, PLoS Comput Biol
+  2021;17(3):e1008785) carries no attached correction notice (reviewed
+  2026-12-28); a live web query against the publisher's landing page was not
+  available in the offline build environment.
