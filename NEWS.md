@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Haraya 2021 generic monoclonal antibody linear IV PK ([doi:10.1007/s40262-021-01023-z](https://doi.org/10.1007/s40262-021-01023-z)) -- meta-analysis of 147 human therapeutic IgG1/IgG2/IgG4 mAbs.
+- Add Ghosh 2021 SARS-CoV-2 within-host viral dynamics and immune response QSP models ([doi:10.1007/s42979-021-00919-8](https://doi.org/10.1007/s42979-021-00919-8)) -- hospitalized adults with COVID-19 (Patient A and Patient B).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
