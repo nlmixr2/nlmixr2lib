@@ -1,0 +1,421 @@
+---
+title: "Omeprazole (FDA 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Omeprazole (FDA 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("FDA_2016_omeprazole"))$reference`
+* Description: `r rxode2::rxode(readModelDb("FDA_2016_omeprazole"))$description`
+* Review: <https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/22056%20omeprazole%20clinpharm%20prea.pdf>
+
+**Who fitted the model.** The population PK model was developed and fitted
+in NONMEM by the sponsor, AstraZeneca, and submitted in its "Response to PMR"
+document. The FDA pharmacometrics reviewer (Justin Earp) re-ran the sponsor's
+NONMEM models and simulations but states that "no original modeling was
+performed by the FDA" (review section 4.3.3). Every estimate here is the
+sponsor's final estimate as reprinted in the review's Table 2 (column
+"Model 3").
+
+The review supported an exposure-matching extension of Prilosec (omeprazole
+delayed-release oral suspension) to infants aged 1 to 11 months with erosive
+esophagitis, at 2.5, 5 and 10 mg once daily for 3-5, 5-10 and 10-20 kg.
+
+# Population
+
+The model was fitted to steady-state (repeated once-daily dose) plasma
+concentrations from 64 children in three AstraZeneca studies (review Table 1,
+p. 17):
+
+* Study 245: 36 healthy children aged 2-16 years, 10 mg (< 20 kg) or 20 mg
+  (> 20 kg), 225 concentrations.
+* Study 250: 4 infants aged 0.5-4.2 months with repeated-dose data, 0.5, 1.0
+  or 1.5 mg/kg (2.4-10.5 mg), 23 concentrations.
+* Study I-678: 24 children aged 1.6-12.8 years with reflux esophagitis,
+  titrated from 0.7 mg/kg (7.5-80 mg), 139 concentrations.
+
+All studies sampled at 0, 0.5, 1, 1.5, 2, 3, 4 and 6 h after dosing (387
+concentrations in total; LOQ 5 ng/mL, 8.6 ng/mL in I-678). The capsule contents
+were suspended in 8.4% sodium bicarbonate. Only four subjects were younger
+than 1 year, so the age effect on clearance could not be estimated from these
+data. The sponsor estimated it separately from intravenous data in 30 children
+aged 8 days to 27 months (21 from Ostra Hospital, Goteborg, and 9 published by
+Faure 2001) and fixed it in the oral model. The estimation dataset's
+body-weight range is not printed.
+
+The same information is available programmatically via
+`readModelDb("FDA_2016_omeprazole")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` | log(2.43) 1/h | Table 2 (p. 18), 'Ka (h-1)' |
+| `lcl` | log(37.1) L/h | Table 2, 'CL/F (L/hr)' |
+| `lvc` | log(64.4) L | Table 2, 'V/F (L)' |
+| `lmtt` | log(0.782) h | Table 2, 'MTT (hr)' |
+| `lntr` | log(6), fixed | Table 2, 'N' = 6* |
+| `lfdepot` | log(1), fixed | Table 2, 'Frel' = 1* |
+| `e_wt_cl` | 0.75, fixed | Table 2, 'Weight CL/F (TV*(WT/70)^theta)' |
+| `e_wt_vc` | 1, fixed | Table 2, 'Weight V/F (TV*(WT/70)^theta)' |
+| `e_age_cl` | 0.683, fixed | Table 2, 'AGE CL/F' first value (CLAGE) |
+| `thalf_age_cl` | log(2)/4.95 year, fixed | Table 2, 'AGE CL/F' second value (KCLAGE = 4.95 1/year); text p. 18 |
+| `etalcl` | 0.9409 | Table 2, 'IIV (%) CL/F' = 97.0 |
+| `etalvc` | 0.600625 | Table 2, 'IIV (%) V/F' = 77.5 |
+| `etalka` | 3.7636 | Table 2, 'IIV (%) ka' = 194 |
+| `propSd` | 0.716 | Table 2, 'Residual error pro' |
+| `addSd` | 3.87 ng/mL | Table 2, 'Residual error add' |
+| CL maturation `1 - CLAGE * exp(-KCLAGE * AGE)` | n/a | Table 2 footnote b (p. 18) |
+| Allometry `TV * (WT/70)^theta` | n/a | Table 2 row labels (p. 18) |
+| One compartment, first-order absorption after a transit chain | n/a | Section 3.2 summary paragraph (p. 17) |
+| Combined additive + proportional residual error on log-transformed data | n/a | Section 3.2 (p. 17); Figure 3 caption (p. 19) |
+
+# Age maturation of clearance
+
+The review's own Figure 5 (p. 25) plots the age factor on clearance from the
+sponsor's model. The points below were digitised from that figure and are
+compared with the packaged maturation function.
+
+```{r age-factor}
+mod <- readModelDb("FDA_2016_omeprazole")
+mi <- rxode2::rxode(mod)
+ini_df <- mi$iniDf
+e_age_cl <- ini_df$est[ini_df$name == "e_age_cl"]
+thalf_age_cl <- ini_df$est[ini_df$name == "thalf_age_cl"]
+fage <- function(age) 1 - e_age_cl * exp(-log(2) / thalf_age_cl * age)
+
+# Digitised from FDA review Figure 5 (p. 25), 'Modeled effect of age on clearance'.
+fig5 <- tibble::tribble(
+  ~age,  ~factor,
+  0.015, 0.382,
+  0.100, 0.575,
+  0.200, 0.738,
+  0.300, 0.839,
+  0.500, 0.938
+)
+fig5$model <- fage(fig5$age)
+knitr::kable(fig5, digits = 3, caption = "Age factor on CL/F: digitised review Figure 5 vs. packaged model.")
+# Deterministic: same function, only digitisation error remains.
+stopifnot(max(abs(fig5$model - fig5$factor)) < 0.03)
+
+curve_df <- tibble(age = seq(0.01, 2, by = 0.01), factor = fage(age))
+ggplot(curve_df, aes(age, factor)) +
+  geom_line(linewidth = 1, colour = "navy") +
+  geom_point(data = fig5, colour = "red") +
+  coord_cartesian(ylim = c(0, 1.2)) +
+  labs(x = "Age (years)", y = "Age factor on clearance",
+       caption = "Replicates Figure 5 of the FDA review (red: digitised points).")
+```
+
+# Virtual cohort
+
+The sponsor and the reviewer both simulated exposure in a pooled pediatric
+demographic dataset of 253 children (review Table 3, p. 20). The individual
+records are not public, so each dose group below draws body weight and age
+log-normally around the Table 3 group median, truncated to the group's
+published range. Group sizes are twice the reviewer's per-group counts
+(Figure 1, p. 4), so no arm exceeds 200 subjects. The reviewer's 1.5 mg/kg
+arm reuses the infants of the three under-1-year groups.
+
+```{r cohort}
+set.seed(2016)
+groups <- tibble::tribble(
+  ~group,       ~dose_mg, ~n,  ~wt_med, ~wt_lo, ~wt_hi, ~age_med, ~age_lo, ~age_hi,
+  "2.5 mg <1y",  2.5,      30,  3.9,     3.0,    4.9,    0.19,     0.1,     0.4,
+  "5 mg <1y",    5,        198, 6.6,     5.0,    9.7,    0.39,     0.1,     0.8,
+  "10 mg <1y",   10,       4,   10,      10,     10,     0.68,     0.6,     0.7,
+  "5 mg >1y",    5,        12,  7.9,     6.8,    9.5,    1.2,      1.1,     1.3,
+  "10 mg >1y",   10,       72,  14,      10,     20,     2.0,      1.0,     7.0,
+  "20 mg >1y",   20,       190, 48,      20,     99,     12,       4.0,     17
+)
+draw_trunc <- function(n, med, lo, hi, sdlog = 0.35) {
+  if (lo == hi) return(rep(med, n))
+  x <- numeric(0)
+  while (length(x) < n) {
+    y <- exp(rnorm(1000, log(med), sdlog))
+    x <- c(x, y[y >= lo & y <= hi])
+  }
+  x[seq_len(n)]
+}
+subjects <- groups |>
+  rowwise() |>
+  reframe(
+    group = group, dose_mg = dose_mg,
+    WT = draw_trunc(n, wt_med, wt_lo, wt_hi),
+    AGE = draw_trunc(n, age_med, age_lo, age_hi)
+  )
+infants_mgkg <- subjects |>
+  filter(grepl("<1y", group)) |>
+  mutate(group = "1.5 mg/kg <1y", dose_mg = 1.5 * WT)
+subjects <- bind_rows(subjects, infants_mgkg) |>
+  mutate(id = seq_len(n()))
+stopifnot(max(table(subjects$group)) <= 232) # 1.5 mg/kg arm = 30 + 198 + 4 infants
+subjects |>
+  group_by(group) |>
+  summarise(n = n(), WT_median = median(WT), AGE_median = median(AGE), .groups = "drop") |>
+  knitr::kable(digits = 2, caption = "Virtual cohort by dose group.")
+```
+
+The 1.5 mg/kg arm reuses the 232 virtual infants of the three under-1-year
+groups rather than drawing new subjects. It is the reviewer's arm, not a new
+cohort.
+
+```{r events}
+dose_times <- c(0, 24, 48)
+obs_times <- 48 + c(0, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 20, 24)
+events <- bind_rows(
+  tidyr::crossing(subjects, time = dose_times) |>
+    mutate(evid = 1L, amt = dose_mg, cmt = "transit1"),
+  tidyr::crossing(subjects, time = obs_times) |>
+    mutate(evid = 0L, amt = 0, cmt = "central")
+) |>
+  arrange(id, time, desc(evid)) |>
+  select(id, time, evid, amt, cmt, WT, AGE, group, dose_mg)
+```
+
+# Simulation
+
+Doses are given once daily for three days. Day 3 (48-72 h) is at steady
+state, since even the slowest typical infant clearance gives a half-life of
+only a few hours.
+
+```{r simulate}
+rxode2::rxSetSeed(2016)
+sim <- rxode2::rxSolve(mod, events = events, keep = c("group", "dose_mg", "WT", "AGE"),
+                       returnType = "data.frame")
+sim_typ <- rxode2::rxSolve(rxode2::zeroRe(mod), events = events,
+                           keep = c("group", "dose_mg", "WT", "AGE"),
+                           returnType = "data.frame")
+```
+
+```{r ss-profile}
+sim |>
+  mutate(tad = time - 48) |>
+  group_by(group, tad) |>
+  summarise(Q05 = quantile(Cc, 0.05), Q50 = median(Cc), Q95 = quantile(Cc, 0.95),
+            .groups = "drop") |>
+  ggplot(aes(tad, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~group) +
+  scale_y_log10() +
+  labs(x = "Time after dose on day 3 (h)", y = "Omeprazole Cc (ng/mL)",
+       caption = "Simulated steady-state profiles (median and 90% interval).")
+```
+
+# PKNCA validation
+
+AUC over the steady-state dosing interval (48-72 h) and Cmax are computed with
+PKNCA. Concentrations are converted from ng/mL to umol/L (molecular weight
+345.42 g/mol) so they can be compared directly with the review's figures, which
+report AUC in umol*h/L.
+
+```{r pknca}
+mw <- 345.42
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  # The ODE solver leaves values of order -1e-15 once the dose has cleared;
+  # PKNCA returns NaN for AUC over negative concentrations, so floor at zero.
+  dplyr::mutate(Cc_umol = pmax(Cc, 0) / mw) |>
+  dplyr::select(id, time, Cc_umol, group)
+dose_df <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, group)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc_umol ~ time | group + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | group + id)
+intervals <- data.frame(start = 48, end = 72, auclast = TRUE, cmax = TRUE, tmax = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_df <- as.data.frame(nca_res)
+```
+
+## Comparison against published simulated exposure
+
+The review prints no NCA table. Its exposure evidence is two box plots of
+simulated steady-state AUC by dose group: the sponsor's (Figure 5, p. 22;
+1012 simulated subjects) and the reviewer's repeat with the 253-subject
+dataset (Figure 1, p. 4). The medians below were digitised from those figures.
+The sponsor did not plot a 1.5 mg/kg arm, and the reviewer's 10 mg (< 1 year)
+box holds only two subjects and is omitted.
+
+```{r nca-compare}
+sponsor_fig5 <- tibble::tribble(
+  ~group,          ~auclast,
+  "2.5 mg <1y",    3.31,
+  "5 mg <1y",      2.80,
+  "10 mg <1y",     3.52,
+  "5 mg >1y",      1.93,
+  "10 mg >1y",     2.13,
+  "20 mg >1y",     2.12
+)
+reviewer_fig1 <- tibble::tribble(
+  ~group,          ~auclast,
+  "2.5 mg <1y",    2.06,
+  "5 mg <1y",      2.83,
+  "5 mg >1y",      2.11,
+  "10 mg >1y",     1.83,
+  "20 mg >1y",     1.83,
+  "1.5 mg/kg <1y", 5.61
+)
+cmp_sponsor <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res, reference = sponsor_fig5, by = "group",
+  params = "auclast", units = c(auclast = "umol*h/L"), tolerance_pct = 30
+)
+knitr::kable(cmp_sponsor, caption = paste(
+  "Median simulated AUC0-24,ss vs. the sponsor's simulated medians (review Figure 5).",
+  "* differs by >30%."))
+cmp_reviewer <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res, reference = reviewer_fig1, by = "group",
+  params = "auclast", units = c(auclast = "umol*h/L"), tolerance_pct = 30
+)
+knitr::kable(cmp_reviewer, caption = paste(
+  "Median simulated AUC0-24,ss vs. the reviewer's simulated medians (review Figure 1).",
+  "* differs by >30%."))
+```
+
+Both published simulations are themselves random draws, and their small
+groups (15 subjects at 2.5 mg, 6 at 5 mg over 1 year) carry a sampling error
+of roughly +/-35% on the median, given the 97% IIV on CL/F. The sponsor's and
+the reviewer's medians for the same group differ by up to 60% (2.5 mg: 3.31
+vs 2.06). The 10 mg (1-16 years) group sits above both published medians
+(2.1 and 1.8). Its typical-value AUC at the Table 3 median covariates (14 kg,
+2 years) is 2.6 umol*h/L. The difference is therefore one of demographics or
+sampling, not of the model: the published group's covariate distribution
+within the 10-20 kg band is not printed. The structural check uses the two
+large groups, where both published medians are stable.
+
+```{r nca-assert}
+auc_med <- nca_df |>
+  filter(PPTESTCD == "auclast") |>
+  group_by(group) |>
+  summarise(sim = median(PPORRES), .groups = "drop")
+big <- auc_med |>
+  inner_join(sponsor_fig5, by = "group") |>
+  filter(group %in% c("5 mg <1y", "20 mg >1y")) |>
+  mutate(pct = 100 * (sim - auclast) / auclast)
+knitr::kable(big, digits = 2)
+# A mis-transcribed CL, allometric reference or MW moves these by far more
+# than 30%; the per-group sampling error at n ~ 200 is about 10%.
+stopifnot(all(abs(big$pct) < 30))
+```
+
+## Typical-value closed form
+
+At steady state, AUC over one dosing interval is F * Dose / CL. The typical-value
+solve must reproduce it exactly, which checks the allometric and maturation
+code against the review's equations.
+
+```{r closed-form}
+typ_auc <- sim_typ |>
+  filter(!is.na(Cc)) |>
+  group_by(id, group, dose_mg, WT, AGE) |>
+  summarise(auc_sim = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2) / 1000,
+            .groups = "drop") |>
+  mutate(cl = 37.1 * (WT / 70)^0.75 * fage(AGE),
+         auc_cf = dose_mg / cl,
+         pct = 100 * (auc_sim - auc_cf) / auc_cf)
+summary(typ_auc$pct)
+# Same parameters on both sides; the remaining difference is trapezoidal
+# error on the sampling grid (a few percent at most for the fast infants).
+stopifnot(abs(median(typ_auc$pct)) < 3)
+```
+
+## Reading of the IIV percentages
+
+Table 2 prints IIV as a percentage "estimated on a variance scale" without
+saying whether it is the exact log-normal CV, sqrt(exp(omega^2) - 1), or
+sqrt(omega^2). The two readings give omega^2(CL/F) = 0.941 or 0.663. Two
+printed numbers decide it, and both favour sqrt(omega^2):
+
+* The sponsor reports that 4 of 1012 (0.4%) simulated AUCs exceeded
+  38.97 umol*h/L (review p. 21). With the virtual cohort's covariates and no
+  other randomness, the expected fraction is computed below for both readings.
+* The interquartile ratio Q3/Q1 of simulated AUC in the large groups is
+  about 3.5-3.8 in both published box plots (sponsor 20 mg: 3.69/1.06;
+  reviewer 1.5 mg/kg: 11.2/3.06). Log-normal IIV alone gives
+  exp(1.349 * omega), which is 3.70 for omega = 0.970 and 3.00 for omega = 0.814,
+  before any covariate spread.
+
+```{r iiv-reading}
+cov_auc <- subjects |>
+  filter(group != "1.5 mg/kg <1y") |>
+  mutate(cl = 37.1 * (WT / 70)^0.75 * fage(AGE),
+         auc_typ = dose_mg / cl / mw * 1000)
+p_exceed <- function(omega) mean(1 - pnorm((log(38.97) - log(cov_auc$auc_typ)) / omega))
+iiv_tab <- tibble(
+  reading = c("sqrt(omega^2) = 0.970 (packaged)", "exact CV: omega = 0.814"),
+  omega = c(0.970, sqrt(log(1 + 0.970^2))),
+  pct_above_38.97 = 100 * c(p_exceed(0.970), p_exceed(sqrt(log(1 + 0.970^2)))),
+  Q3_over_Q1 = exp(2 * qnorm(0.75) * omega)
+)
+knitr::kable(iiv_tab, digits = 3, caption = "Sponsor's simulation: 0.4% above 38.97 umol*h/L; published Q3/Q1 about 3.5-3.8.")
+
+sim_iqr <- nca_df |>
+  filter(PPTESTCD == "auclast", group %in% c("5 mg <1y", "20 mg >1y", "1.5 mg/kg <1y")) |>
+  group_by(group) |>
+  summarise(Q1 = quantile(PPORRES, 0.25), median = median(PPORRES),
+            Q3 = quantile(PPORRES, 0.75), Q3_over_Q1 = Q3 / Q1, .groups = "drop")
+knitr::kable(sim_iqr, digits = 2, caption = "Simulated AUC0-24,ss quartiles (umol*h/L) in the large groups.")
+```
+
+# Assumptions and deviations
+
+* **CLAGE: 0.683 (Table 2), not 0.649 (text).** The text on p. 18 says CLAGE
+  was estimated at 0.649 from the intravenous data, but Table 2 lists the
+  value fixed in the final oral model as 0.683. The reviewer's Figure 5,
+  drawn from the sponsor's model, is fitted best by an amplitude of about 0.70
+  when KCLAGE is held at 4.95 1/year, with half the residual error of 0.649.
+  The packaged model uses the Table 2 value.
+* **Maturation equation.** Table 2 footnote b is a low-resolution embedded
+  image. It reads as CL = (1 - CLAGE x e^(-KCLAGE x AGE)) applied
+  multiplicatively to CL/F, with AGE in years. That reading reproduces the
+  reviewer's Figure 5 and the review's statement that the factor is about 1.0
+  from 1 year. The printed rate KCLAGE = 4.95 1/year is carried as the
+  registered half-life `thalf_age_cl = log(2)/4.95` = 0.140 year.
+* **Transit chain.** The review gives N = 6 and MTT = 0.782 h without an
+  equation. The packaged model uses the Savic (2007) parameterisation that
+  these two parameters name: the dose enters `transit1` and passes through six
+  transit compartments (`transit2`..`transit7`) into the absorption `depot`,
+  every transfer at ktr = (N + 1)/MTT, and `depot` empties into `central` at ka.
+  The chain is written out for N = 6, so changing `lntr` alone changes ktr but
+  not the number of states.
+* **IIV.** The percentages are read as 100 * sqrt(omega^2) (section above).
+  No IIV covariances are printed, so the omega matrix is diagonal.
+* **Residual error.** The sponsor fitted log-transformed concentrations with
+  combined additive and proportional error. Both values are printed as
+  parameter estimates (standard deviations; footnote d). The packaged model
+  uses the equivalent linear-scale combined error. The concentration unit of
+  the additive term is not printed. It is read as ng/mL, the unit of the
+  review's limits of quantitation. If the sponsor fitted nmol/L, the additive
+  SD would be 1.34 ng/mL instead.
+* **Bootstrap column.** Table 2 also prints bootstrap estimates, which are
+  close to the final estimates. The packaged model uses the "Model 3" final
+  estimates.
+* **Virtual cohort.** Individual demographics are not public. Weight and age
+  are drawn around the Table 3 medians and truncated to its ranges, so the
+  simulated group medians reproduce the published distributions only roughly.
+* **Exposure-response.** The review's Figure 2 compares the mean percentage
+  of time with intragastric pH above 4 across AUC quartiles graphically. No
+  exposure-response model or coefficients are printed, so none is packaged.
+
+# Related library models
+
+The other omeprazole models in the library cover different populations and
+structures: `Zhao_2018_omeprazole` (neonates and young infants, parent and two
+metabolites with CYP2C19 genotype), `Solana_2014_omeprazole` (intravenous,
+critically ill children) and `Soliman_2025_omeprazole` (a semi-mechanistic
+intragastric-pH model in adults and children).
