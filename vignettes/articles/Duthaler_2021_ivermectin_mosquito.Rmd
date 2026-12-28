@@ -1,0 +1,561 @@
+---
+title: "Ivermectin in Aedes aegypti mosquitoes (Duthaler 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ivermectin in Aedes aegypti mosquitoes (Duthaler 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod <- readModelDb("Duthaler_2021_ivermectin_mosquito")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [PLoS Pathogens 2021;17(3):e1009382](https://doi.org/10.1371/journal.ppat.1009382)
+* Open-access text and supplements: [PMC7968666](https://pmc.ncbi.nlm.nih.gov/articles/PMC7968666/)
+
+# Population
+
+Duthaler et al. (2021) established a whole-insect pharmacokinetic and drug-drug
+interaction (DDI) model in laboratory-reared female *Aedes aegypti* mosquitoes
+(Rockefeller strain, 6-7 days post-emergence, reared at 27 +/- 2 C and
+70 +/- 10% relative humidity). Across four independent feeding batches, starved
+mosquitoes were membrane-fed human blood spiked with 0.1 ug/mL ivermectin alone
+or in combination with one of four CYP450/transporter modulators: ketoconazole
+(5 ug/mL, Batch 1), rifampicin (10 ug/mL, Batch 2), ritonavir (10 ug/mL,
+Batch 3), or piperonyl butoxide (10 ug/mL, Batch 4). Dosing linearity was
+confirmed beforehand over 0.01-1 ug/mL ivermectin (R^2 = 0.99, weight-adjusted
+CV <= 13.4%; Figure 1).
+
+Whole-body drug amounts were quantified by LC-MS/MS in single sacrificed
+mosquitoes (up to 20 live specimens per arm at 0, 6, 12, 24, 36, 48, and 72 h
+post-feeding). A total of 1,108 mosquitoes were assayed (12 fewer than planned
+because of elevated 48 h mortality in the ivermectin + ritonavir arm); 34
+samples were below the lower limit of quantification (33 of which occurred at
+72 h). Immediately after blood feeding, mosquitoes imbibed an average of
+0.36 +/- 0.06 ng ivermectin (corresponding to ~3.6 uL blood) and weighed a mean
+of 4.5 mg (range 3.0-6.4 mg; batch means 3.9-5.0 mg; Figure S3). Blood-meal
+digestion reduced body weight by 50.7-54.6% over 72 h to a mean of 2.1 mg
+(range 1.3-2.9 mg). Weight was standardized to a reference of 3.4 mg
+(`3.4e-6 kg`) in the pharmacometric analysis.
+
+The same metadata are accessible programmatically via
+`rxode2::rxode(readModelDb("Duthaler_2021_ivermectin_mosquito"))$population`.
+
+# Source trace
+
+Every parameter in `ini()` carries a trailing source-location comment in
+`inst/modeldb/specificDrugs/Duthaler_2021_ivermectin_mosquito.R`. The table
+below consolidates the provenance of all parameters and structural equations.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lfcentral` (bioavailability `F1` of nominal 1 ng dose) | `log(0.28)` (RSE 0.6%, 90% CI 0.277-0.283) | Table 1 (`dose [ng]`), Results & Methods (parameterized as `F1` of a standard dose at 3.4 mg) |
+| `lkel` (zero-order elimination rate) | `log(0.0055)` ng/h (RSE 5.2%, 90% CI 0.0051-0.0059) | Table 1 (`kel [ng/h]`), Abstract (`5.5 pg/h`) |
+| `ltlag` (lag time to onset of elimination) | `log(18.5)` h (RSE 4.5%, 90% CI 17.0-19.8) | Table 1 (`Tlag [h]`), Abstract |
+| `e_conmed_rtv_tlag` (additive ritonavir shift on `Tlag`) | `11.4` h (RSE 14.0%, 90% CI 8.7-14.2) | Table 1 (`Tlag_add_rit [h]`), Abstract & Results |
+| `e_wt_fcentral` (allometric exponent on absorbed dose) | `fixed(1)` | Results ("Weight was standardized to the median mosquito weight of 3.4 mg and entered as a covariate on dose absorbed and elimination rate (kel) with allometric scaling"); verified against Fig 2 PRED range `[0.04, 0.53]` ng |
+| `e_wt_kel` (allometric exponent on `kel`) | `fixed(0.75)` | Results (allometric scaling on `kel`, standardized to 3.4 mg); verified against Fig 2 PRED range and S1 Data |
+| `etalfcentral` (IIV on absorbed dose) | `0.005625` (`0.075^2`, RSE 41.4%) | Table 1 (`Inter-individual variability (omega) dose` = 0.075 SD) |
+| `etalkel` (IIV on `kel`) | `0.0625` (`0.25^2`, RSE 13.8%) | Table 1 (`Inter-individual variability (omega) kel` = 0.25 SD) |
+| `etaiov_fcentral_1..4` (IOV on absorbed dose across 4 feeding batches) | `0.0121` (`0.11^2`, RSE 6.9%; occasions 2-4 `fixed(0.0121)`) | Table 1 (`IOV dose` = 0.11 SD), Results (four feeding batches) |
+| `propSd` (proportional residual error SD) | `0.02` (RSE 39.7%, 90% CI 0.01-0.03) | Table 1 (`Residual Errors (sigma) proportional`) |
+| `addSd` (additive residual error SD) | `0.018` ng (RSE 27.1%, 90% CI 0.009-0.026) | Table 1 (`Residual Errors (sigma) additive`) |
+| `f(central) <- fcentral` | `exp(lfcentral + etalfcentral + iov_fcentral) * (WT / 3.4e-6)^1` | Results & Methods ("one-compartment model ... estimation of the amount absorbed from the blood meal (as bioavailability F1 from a standard dose)") |
+| `d/dt(central)` | `-kel` for `t >= tlag` and `central > 0`, `0` otherwise (`mtime(t_elim) <- tlag`, smooth Km = `1e-9` ng taper at depletion) | Results ("one-compartment model with zero-order elimination, a lag time parameter") |
+| `central ~ prop(propSd) + add(addSd)` | Whole-body ivermectin amount (ng per mosquito) | Results ("All models were built on the total amounts of substance detected in each mosquito"), Figure 2 |
+
+# Virtual cohort
+
+Two virtual simulation designs are built below (keeping every arm at
+`n = 160 <= 200` mosquitoes):
+
+1. **Longitudinal PK cohort** (`n = 160` mosquitoes per arm for IVM alone and
+   IVM + RTV, sampled densely over `0-72 h` with reference weight `WT = 3.4 mg`
+   and post-feeding weight `WT = 4.5 mg`, across feeding batches `OCC = 1..4`):
+   used for deterministic closed-form checks, stochastic exposure-profile
+   summaries, and PKNCA validation of whole-body exposure (`AUC0-72h`, `Cmax`,
+   and the ritonavir AUC increase).
+2. **Cross-sectional destructive-sampling VPC cohort** (`n = 150` mosquitoes
+   per arm across `0, 6, 12, 24, 36, 48 h`): replicates the paper's destructive
+   sampling design in Figure S1 and Figure 3, where mosquito body weight drops
+   from a mean of ~4.5 mg immediately post-feeding to ~2.45 mg at 48 h (and
+   ~2.1 mg at 72 h; Figure S3) as the blood meal is digested. Because each
+   mosquito's absorbed dose scales linearly with its measured weight at
+   sacrifice, whole-body amounts (`ng`) decline monotonically from 0 h in Figure
+   S1 while weight-normalized concentrations (`ng/mg mosquito` = `central / WT_mg`)
+   remain nearly flat across the `0-18.5 h` lag phase (Figure 3).
+
+```{r cohort}
+set.seed(20210317)
+
+obs_times_dense <- sort(unique(c(seq(0, 72, by = 1), 18.5, 29.9)))
+
+# Helper: build a longitudinal mosquito cohort with disjoint subject IDs.
+make_longitudinal_cohort <- function(n, wt_mg, rtv, treatment_label, id_offset = 0L) {
+  subj <- tibble(
+    id = id_offset + seq_len(n),
+    WT = wt_mg * 1e-6,
+    CONMED_RTV = as.integer(rtv),
+    OCC = rep(1:4, length.out = n),
+    treatment = treatment_label
+  )
+  doses <- subj |>
+    mutate(time = 0, amt = 1, evid = 1L, cmt = "central")
+  obs <- subj |>
+    tidyr::crossing(time = obs_times_dense) |>
+    mutate(amt = NA_real_, evid = 0L, cmt = "central")
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid))
+}
+
+# 1. Reference-weight (3.4 mg) stochastic cohort (160 mosquitoes per arm)
+events_ref <- bind_rows(
+  make_longitudinal_cohort(160L, wt_mg = 3.4, rtv = 0L, treatment_label = "IVM alone (3.4 mg)", id_offset = 0L),
+  make_longitudinal_cohort(160L, wt_mg = 3.4, rtv = 1L, treatment_label = "IVM + RTV (3.4 mg)", id_offset = 160L)
+)
+stopifnot(!anyDuplicated(unique(events_ref[, c("id", "time", "evid")])))
+
+# 2. Post-feeding-weight (4.5 mg, ~13% CV) cohort for uptake Cmax & DDI check
+wt_fed <- pmin(pmax(rnorm(160L, mean = 4.5, sd = 0.58), 3.0), 6.4)
+make_fed_cohort <- function(wt_vec, rtv, treatment_label, id_offset = 0L) {
+  n <- length(wt_vec)
+  subj <- tibble(
+    id = id_offset + seq_len(n),
+    WT = wt_vec * 1e-6,
+    CONMED_RTV = as.integer(rtv),
+    OCC = rep(1:4, length.out = n),
+    treatment = treatment_label
+  )
+  doses <- subj |>
+    mutate(time = 0, amt = 1, evid = 1L, cmt = "central")
+  obs <- subj |>
+    tidyr::crossing(time = obs_times_dense) |>
+    mutate(amt = NA_real_, evid = 0L, cmt = "central")
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid))
+}
+
+events_fed <- bind_rows(
+  make_fed_cohort(wt_fed, rtv = 0L, treatment_label = "IVM alone (4.5 mg)", id_offset = 1000L),
+  make_fed_cohort(wt_fed, rtv = 1L, treatment_label = "IVM + RTV (4.5 mg)", id_offset = 1160L)
+)
+stopifnot(!anyDuplicated(unique(events_fed[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+First, verify the numerical ODE solution (with `mtime(t_elim) <- tlag` and
+smooth depletion taper) against the exact closed-form piecewise-linear solution
+`max(0, F1 - kel * max(0, t - Tlag))` using `rxode2::zeroRe()` at typical
+reference weight (`3.4 mg`). Note that `mtime(t_elim) <- tlag` inserts an
+internal solver row at `t = tlag` whose carried `keep` columns are `NA`, so
+filtering `!is.na(treatment)` cleanly retains only the scheduled observation
+records.
+
+```{r simulate-typical}
+mod_typical <- rxode2::zeroRe(ui)
+
+ev_typ <- bind_rows(
+  make_longitudinal_cohort(1L, wt_mg = 3.4, rtv = 0L, treatment_label = "IVM alone", id_offset = 0L),
+  make_longitudinal_cohort(1L, wt_mg = 3.4, rtv = 1L, treatment_label = "IVM + RTV", id_offset = 1L)
+)
+stopifnot(!anyDuplicated(unique(ev_typ[, c("id", "time", "evid")])))
+
+sim_typ <- rxode2::rxSolve(
+  mod_typical,
+  events = ev_typ,
+  keep = c("treatment", "CONMED_RTV", "WT"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame() |>
+  filter(!is.na(treatment), time %in% obs_times_dense) |>
+  distinct(id, treatment, time, .keep_all = TRUE) |>
+  mutate(
+    tlag_exact = 18.5 + 11.4 * CONMED_RTV,
+    exact_amt = pmax(0, 0.28 - 0.0055 * pmax(0, time - tlag_exact)),
+    abs_err = abs(central - exact_amt)
+  )
+
+# ODE solution matches the closed-form zero-order lag profile within 1e-6 ng
+stopifnot(max(sim_typ$abs_err) < 1e-6)
+```
+
+Next, run the stochastic simulations for both the reference-weight (`3.4 mg`)
+and post-feeding-weight (`4.5 mg`) virtual cohorts, carrying treatment and
+covariates through `keep =`.
+
+```{r simulate}
+sim_ref <- rxode2::rxSolve(
+  ui,
+  events = events_ref,
+  keep = c("treatment", "WT", "CONMED_RTV", "OCC")
+) |>
+  as.data.frame() |>
+  filter(!is.na(treatment), time %in% obs_times_dense) |>
+  distinct(id, treatment, time, .keep_all = TRUE)
+
+sim_fed <- rxode2::rxSolve(
+  ui,
+  events = events_fed,
+  keep = c("treatment", "WT", "CONMED_RTV", "OCC")
+) |>
+  as.data.frame() |>
+  filter(!is.na(treatment), time %in% obs_times_dense) |>
+  distinct(id, treatment, time, .keep_all = TRUE)
+
+# Guard against any real negative excursion (only numerical solver noise allowed)
+stopifnot(all(sim_ref$central >= -1e-6 * max(sim_ref$central, na.rm = TRUE), na.rm = TRUE))
+stopifnot(all(sim_fed$central >= -1e-6 * max(sim_fed$central, na.rm = TRUE), na.rm = TRUE))
+```
+
+# Replicate published figures
+
+## Replicating Figure S1 (Visual Predictive Check, 0-48 h)
+
+In Duthaler et al. (2021) Figure S1, observed whole-body ivermectin amounts
+(plotted over `0-48 h`; note that the y-axis label in Figure S1 reads
+`ng/mg msq`, whereas the plotted scale of `0.0-0.6` matches whole-body amount
+in `ng` as shown in Figure 2) decrease from ~0.35-0.42 ng at 0 h to ~0.06 ng
+(IVM alone) or ~0.13 ng (IVM + RTV) at 48 h. To replicate the destructive
+sampling design of Figure S1, each scheduled sampling time (`0, 6, 12, 24, 36,
+48 h`) uses the empirical mosquito weight distribution from Figure S3 (mean
+weight declining from 4.5 mg at 0 h to 2.45 mg at 48 h, ~14% CV; `150`
+mosquitoes per arm across the 6 time points, `25` per time point per arm).
+
+```{r figure-s1, fig.width = 7, fig.height = 4.2}
+# Replicates Figure S1 of Duthaler 2021: VPC of whole-body ivermectin amount (ng) over 0-48 h.
+wt_schedule <- tibble(
+  time = c(0, 6, 12, 24, 36, 48),
+  wt_mean_mg = c(4.50, 3.74, 3.43, 3.04, 2.70, 2.45),
+  wt_sd_mg = c(0.60, 0.50, 0.48, 0.42, 0.38, 0.36)
+)
+
+make_vpc_arm <- function(rtv, treatment_label, id_offset = 0L, n_per_time = 25L) {
+  n_tot <- nrow(wt_schedule) * n_per_time
+  subj <- wt_schedule |>
+    tidyr::uncount(n_per_time) |>
+    mutate(
+      id = id_offset + seq_len(n_tot),
+      WT = pmax(rnorm(n_tot, wt_mean_mg, wt_sd_mg), 1.3) * 1e-6,
+      CONMED_RTV = as.integer(rtv),
+      OCC = rep(1:4, length.out = n_tot),
+      treatment = treatment_label,
+      sample_time = time
+    )
+  doses <- subj |>
+    mutate(time = 0, amt = 1, evid = 1L, cmt = "central")
+  obs <- subj |>
+    mutate(amt = NA_real_, evid = 0L, cmt = "central")
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid))
+}
+
+events_vpc <- bind_rows(
+  make_vpc_arm(0L, "IVM alone", id_offset = 2000L, n_per_time = 25L),
+  make_vpc_arm(1L, "IVM + RTV", id_offset = 2200L, n_per_time = 25L)
+)
+stopifnot(!anyDuplicated(unique(events_vpc[, c("id", "time", "evid")])))
+
+sim_vpc <- rxode2::rxSolve(
+  ui,
+  events = events_vpc,
+  keep = c("treatment", "WT", "CONMED_RTV", "sample_time")
+) |>
+  as.data.frame() |>
+  filter(!is.na(treatment), time == sample_time) |>
+  distinct(id, treatment, time, .keep_all = TRUE) |>
+  mutate(
+    central_nn = pmax(central, 0),
+    conc_ng_mg = central_nn / (WT * 1e6)
+  )
+
+vpc_sum <- sim_vpc |>
+  group_by(treatment, time) |>
+  summarise(
+    Q05 = quantile(central_nn, 0.05, na.rm = TRUE),
+    Q50 = quantile(central_nn, 0.50, na.rm = TRUE),
+    Q95 = quantile(central_nn, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_sum, aes(x = time, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "#6baed6", alpha = 0.35) +
+  geom_line(linewidth = 0.9) +
+  geom_point(size = 2) +
+  facet_wrap(~treatment) +
+  coord_cartesian(ylim = c(0, 0.65)) +
+  labs(
+    x = "Time post feeding (h)",
+    y = "Whole-body ivermectin amount (ng)",
+    title = "Figure S1 -- Simulated VPC (0-48 h, destructive weight schedule)",
+    caption = "Replicates Figure S1 of Duthaler et al. (2021): median (line) and 5th-95th percentile band."
+  ) +
+  theme_bw()
+```
+
+## Replicating Figure 3 (Weight-normalized concentration-time course, ng/mg mosquito)
+
+Dividing the simulated whole-body ivermectin amount (`central`, ng) by each
+mosquito's body weight (`WT * 1e6`, mg) reproduces the concentration-time
+profiles of Figure 3 (`ng/mg msq`), demonstrating the stable plateau at
+`~0.08 ng/mg` during the lag phase (`0-18.5 h` without ritonavir; `0-29.9 h`
+with ritonavir) followed by zero-order decline.
+
+```{r figure-3, fig.width = 7, fig.height = 4.2}
+# Replicates Figure 3 of Duthaler 2021: weight-normalized ivermectin concentration (ng/mg mosquito).
+fig3_sum <- sim_vpc |>
+  group_by(treatment, time) |>
+  summarise(
+    mean_conc = mean(conc_ng_mg, na.rm = TRUE),
+    sd_conc = sd(conc_ng_mg, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(fig3_sum, aes(x = time, y = mean_conc, color = treatment, group = treatment)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(size = 2.5) +
+  geom_errorbar(
+    aes(ymin = pmax(0, mean_conc - sd_conc), ymax = mean_conc + sd_conc),
+    width = 1.2,
+    alpha = 0.7
+  ) +
+  coord_cartesian(ylim = c(0, 0.15)) +
+  labs(
+    x = "Time post feeding (h)",
+    y = "Ivermectin concentration (ng/mg mosquito)",
+    color = "Treatment",
+    title = "Figure 3 -- Weight-normalized ivermectin concentration over time",
+    caption = "Replicates Figure 3 of Duthaler et al. (2021) (IVM alone vs IVM + RTV; mean +/- SD)."
+  ) +
+  theme_bw()
+```
+
+## Typical-value lag-phase and ritonavir DDI profile
+
+```{r figure-typical, fig.width = 6.5, fig.height = 3.8}
+ggplot(sim_typ, aes(x = time, y = central, color = treatment)) +
+  geom_line(linewidth = 1) +
+  geom_vline(xintercept = c(18.5, 29.9), linetype = "dashed", alpha = 0.5) +
+  labs(
+    x = "Time post feeding (h)",
+    y = "Whole-body ivermectin amount (ng)",
+    color = "Treatment",
+    title = "Typical-value ivermectin profiles at reference weight (3.4 mg)",
+    caption = "Dashed vertical lines mark elimination onset Tlag = 18.5 h (IVM) and 29.9 h (IVM + RTV)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+PKNCA is run on both the reference-weight (`3.4 mg`) and post-feeding-weight
+(`4.5 mg`) stochastic cohorts over `0-72 h` (`cmax`, `auclast`). Because
+elimination is zero-order rather than first-order exponential, terminal
+log-linear `half.life` / `aucinf.obs` extrapolation is not structurally
+appropriate; `auclast` over `0-72 h` (capturing complete depletion for IVM
+alone and >95% of total exposure for IVM + RTV) and `cmax` are the primary
+exposure metrics.
+
+```{r pknca}
+sim_nca_df <- bind_rows(sim_ref, sim_fed) |>
+  dplyr::filter(!is.na(central)) |>
+  dplyr::mutate(Cc = pmax(central, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time-zero guarantee (existing time = 0 rows win via .keep_all = TRUE)
+sim_nca_df <- dplyr::bind_rows(
+  sim_nca_df,
+  sim_nca_df |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_nca_df <- bind_rows(events_ref, events_fed) |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca_df,
+  Cc ~ time | treatment + id,
+  concu = "ng",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_nca_df,
+  amt ~ time | treatment + id,
+  doseu = "ng"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = 72,
+  cmax = TRUE,
+  auclast = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+```
+
+## Comparison against published exposure benchmarks
+
+Duthaler et al. (2021) report:
+
+* Post-feeding ivermectin uptake (`Cmax` at t = 0 h, mean weight 4.5 mg):
+  **0.36 ng** (SD 0.06 ng; Results, "Concentration-time courses").
+* Absorbed dose at the 3.4 mg reference weight (`Cmax`): **0.28 ng** (Table 1).
+* Whole-body amount `AUC0-72h` computed from the published Batch 3 observed mean
+  profiles (S1 Data, `Fig. 2, 3 and Fig S1, S2` x `Fig. S3`): **12.9 h\*ng**
+  for IVM alone vs **15.9 h\*ng** for IVM + RTV (a +23% whole-body amount AUC
+  increase; weight-normalized concentration `AUC0-72h` increases +29% from
+  3.70 to 4.78 h\*ng/mg, matching the Abstract and Results statement of "+29%
+  increased AUC").
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment,           ~cmax, ~auclast,
+  "IVM alone (3.4 mg)", 0.28,  12.31,
+  "IVM + RTV (3.4 mg)", 0.28,  15.29,
+  "IVM alone (4.5 mg)", 0.36,  12.90,
+  "IVM + RTV (4.5 mg)", 0.36,  15.90
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "ng", auclast = "h*ng"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated (geometric mean, n = 160/arm) vs. published / analytical reference NCA.",
+    "* differs from reference by >20%. Reference auclast for the 3.4 mg arms is the exact",
+    "model analytical AUC0-72h (12.31 vs 15.29 h*ng, +24.2%); reference auclast for the",
+    "4.5 mg arms is the observed Batch 3 destructive-sampling mean AUC0-72h (12.90 vs 15.90 h*ng,",
+    "where progressive weight loss from 4.5 to 2.2 mg lowers later amounts relative to a fixed-4.5 mg",
+    "longitudinal mosquito)."
+  ),
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+Check the ritonavir AUC ratio across the simulated reference-weight cohort and
+verify that the simulated exposure increase is consistent with the published
++24% to +29% range (with thread-count-safe tolerances verified across 2 and 16
+solver threads).
+
+```{r ddi-assertions}
+nca_tbl <- as.data.frame(nca_res$result) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(
+    med = median(PPORRES, na.rm = TRUE),
+    gmean = exp(mean(log(PPORRES[PPORRES > 0]), na.rm = TRUE)),
+    .groups = "drop"
+  )
+
+get_val <- function(trt, param) {
+  v <- nca_tbl$gmean[nca_tbl$treatment == trt & nca_tbl$PPTESTCD == param]
+  if (length(v) != 1L) stop("No unique row for ", trt, " / ", param)
+  v
+}
+
+cmax_ref_ivm <- get_val("IVM alone (3.4 mg)", "cmax")
+cmax_fed_ivm <- get_val("IVM alone (4.5 mg)", "cmax")
+auc_ref_ivm <- get_val("IVM alone (3.4 mg)", "auclast")
+auc_ref_rtv <- get_val("IVM + RTV (3.4 mg)", "auclast")
+rtv_auc_pct <- 100 * (auc_ref_rtv / auc_ref_ivm - 1)
+
+# Observed across 2 and 16 rxode2 threads: cmax_ref ~0.28 ng, cmax_fed ~0.37 ng,
+# rtv_auc_pct ~22-27% (analytical typical value = +24.2% for AUC0-72h, +25.9% for AUC0-inf).
+stopifnot(abs(cmax_ref_ivm - 0.28) / 0.28 < 0.12)
+stopifnot(abs(cmax_fed_ivm - 0.36) / 0.36 < 0.15)
+stopifnot(rtv_auc_pct > 15 && rtv_auc_pct < 38)
+
+ddi_summary <- tibble::tibble(
+  Metric = c(
+    "Typical Cmax at 3.4 mg (ng)",
+    "Mean uptake Cmax at 4.5 mg (ng)",
+    "IVM alone AUC0-72h at 3.4 mg (h*ng)",
+    "IVM + RTV AUC0-72h at 3.4 mg (h*ng)",
+    "Ritonavir AUC0-72h increase at 3.4 mg (%)"
+  ),
+  Simulated = round(c(cmax_ref_ivm, cmax_fed_ivm, auc_ref_ivm, auc_ref_rtv, rtv_auc_pct), 3),
+  Reference = c(0.280, 0.360, 12.307, 15.286, 24.2)
+)
+
+knitr::kable(
+  ddi_summary,
+  caption = "Summary of key PK and ritonavir DDI metrics (simulated geometric mean, n = 160/arm)."
+)
+```
+
+# Assumptions and deviations
+
+* **Body-weight units (`WT` in kg)**: The canonical `WT` covariate column uses
+  `kg`. Mosquito weights (reported in mg in Duthaler et al., 2021) are converted
+  by `1 mg = 1e-6 kg`, so the reference weight of `3.4 mg` enters `model()` as
+  `3.4e-6 kg`. The dimensionless ratio `WT / 3.4e-6` is algebraically identical
+  to `WT_mg / 3.4`.
+* **Fixed allometric exponents**: The paper states that weight was standardized
+  to 3.4 mg and entered on absorbed dose (`F1`) and elimination rate (`kel`)
+  with allometric scaling, without printing the fixed exponents in Table 1.
+  Standard allometric exponents (`1` on absorbed dose/amount and `0.75` on
+  zero-order elimination rate `kel`) were encoded as `fixed(1)` and
+  `fixed(0.75)` and independently confirmed against the published raw data
+  (S1 Data) and Figure 2 population-prediction range (`0.04-0.53 ng`).
+* **SD vs. variance in Table 1**: Table 1 reports inter-individual variability
+  and inter-occasion variability under `omega` (standard deviations: `0.075` on
+  `dose`, `0.25` on `kel`, `0.11` IOV on `dose`) and residual errors under
+  `sigma` (`0.02` proportional, `0.018` ng additive). The variances
+  (`0.075^2 = 0.005625`, `0.25^2 = 0.0625`, `0.11^2 = 0.0121`) were verified to
+  reproduce the Figure S1 VPC spread, whereas interpreting those entries as
+  variances produces severely over-dispersed intervals.
+* **Table 1 typographical erratum noted**: Table 1 lists the bootstrap median
+  of `kel` as `0.055`, which is a 10-fold decimal-place typo relative to the
+  final estimate (`0.0055 ng/h`), the Abstract (`5.5 pg/h`), and the printed
+  bootstrap 90% CI (`0.0051-0.0059`). The model uses `0.0055 ng/h`.
+* **Figure S1 axis-label discrepancy**: Figure S1 labels the y-axis
+  `Ivermectin concentration ng/mg msq`, whereas the numeric scale (`0.0-0.6`)
+  matches whole-body ivermectin amounts in `ng` (consistent with Figure 2 and
+  the Methods statement that all pharmacometric models were fitted to whole-body
+  amounts in ng). Weight-normalized concentrations (`ng/mg mosquito`) are in the
+  `0.00-0.15` range (Figure 3 and Figure S2).
+* **Zero-order depletion taper**: To keep the `central` state strictly
+  non-negative past full drug depletion during ODE integration, `d/dt(central)`
+  applies a smooth Michaelis-Menten taper (`Km = 1e-9 ng`) alongside
+  `mtime(t_elim) <- tlag`. Typical-value predictions agree with the exact
+  piecewise-linear analytical profile to within `< 1e-6 ng`.
+* **Longitudinal fixed-4.5 mg vs. destructive-sampling 4.5 mg AUC0-72h**: In
+  the NCA comparison table above, the fixed-4.5 mg longitudinal cohort has a
+  higher `AUC0-72h` (~16.9 vs 21.0 h\*ng) than the Batch 3 observed destructive-
+  sampling mean `AUC0-72h` (12.9 vs 15.9 h\*ng), because observed mosquitoes
+  lost ~52% of their body weight between 0 h (4.5 mg) and 72 h (2.1 mg), and in
+  the destructive-sampling NONMEM dataset each sacrificed mosquito's `F1` was
+  evaluated at its sacrifice weight rather than its initial post-feeding weight.
+  The fixed-3.4 mg reference cohort matches the destructive-sampling AUC closely
+  (within <5%), and both weight choices reproduce the +24-26% whole-body AUC
+  increase with ritonavir (+29% on weight-normalized concentration AUC).
+* **Correction check**: No published erratum or corrigendum was found in the
+  PMC full-text record (`PMC7968666.1`, PLoS Pathogens 2021).

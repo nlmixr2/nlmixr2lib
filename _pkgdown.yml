@@ -8276,6 +8276,8 @@ navbar:
         href: articles/Gwee_2020_ivermectin.html
       - text: "Ivermectin mixture (ElTahtawy 2008)"
         href: articles/ElTahtawy_2008_ivermectin.html
+      - text: "Ivermectin mosquito (Duthaler 2021)"
+        href: articles/Duthaler_2021_ivermectin_mosquito.html
       - text: "Ivermectin pbpk (Jermain 2020)"
         href: articles/Jermain_2020_ivermectin_pbpk.html
       - text: "Ivosidenib (Jiang 2021)"
@@ -18522,6 +18524,7 @@ articles:
   - articles/Duong_2026_cobimetinib
   - articles/Dupont_2025_amikacin
   - articles/Durairaj_2018_palbociclib_QTc
+  - articles/Duthaler_2021_ivermectin_mosquito
   - articles/Duwal_2018_dolutegravir
   - articles/Duwal_2019_efavirenz
   - articles/Dvorackova_2023_posaconazole

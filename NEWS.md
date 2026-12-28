@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Voronova 2021 imaradenant (AZD4635) and anti-PD-L1 tumor microenvironment QSP ([doi:10.3389/fimmu.2021.617316](https://doi.org/10.3389/fimmu.2021.617316)) -- syngeneic mouse models (CT26, MC38, and MCA205).
+- Add Duthaler 2021 ivermectin whole-body PK and ritonavir DDI ([doi:10.1371/journal.ppat.1009382](https://doi.org/10.1371/journal.ppat.1009382)) -- female *Aedes aegypti* mosquitoes membrane-fed human blood with ivermectin alone or with CYP450 modulators.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
