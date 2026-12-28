@@ -10616,10 +10616,12 @@ navbar:
         href: articles/Chen_2020_mycophenolic_acid.html
       - text: "Mycophenolic acid sledai ctrough (Chen 2020)"
         href: articles/Chen_2020_mycophenolic_acid.html
-      - text: "MycophenolicAcid mmf (Klotsman 2020)"
-        href: articles/Klotsman_2020_mycophenolicAcid.html
-      - text: "MycophenolicAcid okv1001b270 (Klotsman 2020)"
-        href: articles/Klotsman_2020_mycophenolicAcid.html
+      - text: "N803 nhp escape qsp (Cody 2021)"
+        href: articles/Cody_2021_n803_nhp_qsp.html
+      - text: "N803 nhp qsp (Cody 2021)"
+        href: articles/Cody_2021_n803_nhp_qsp.html
+      - text: "N803 nhp tolerance qsp (Cody 2021)"
+        href: articles/Cody_2021_n803_nhp_qsp.html
       - text: "NAcetylglutamine rat (Chen 2024)"
         href: articles/Chen_2024_guhongInjection.html
       - text: "NCE05 human (Dubois 2016)"
@@ -18394,6 +18396,7 @@ articles:
   - articles/Cloesmeijer_2020_clonidine
   - articles/Cloesmeijer_2026_desmopressin
   - articles/Codaccioni_2024_cyp3a4_hepatic_ontogeny
+  - articles/Cody_2021_n803_nhp_qsp
   - articles/Cody_2023_nogapendekinAlfaInbakicept_monkey
   - articles/Coetzee_2012_meloxicam_calf
   - articles/CohenWolkowiez_2012_metronidazole

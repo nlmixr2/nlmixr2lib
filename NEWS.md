@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Zheng 2021 midazolam ([doi:10.2147/JIR.S321492](https://doi.org/10.2147/JIR.S321492)) -- juvenile and adult Swiss mice with LPS-induced systemic inflammation.
+- Add Cody 2021 N-803 (IL-15 superagonist) SIV viral-dynamics and cytotoxic-lymphocyte QSP models -- Full, Model #1 (immune regulation + viral escape), and Model #3 (immune regulation + drug tolerance) ([doi:10.1371/journal.pcbi.1009204](https://doi.org/10.1371/journal.pcbi.1009204)) -- chronically SIVmac239-infected rhesus macaques.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
