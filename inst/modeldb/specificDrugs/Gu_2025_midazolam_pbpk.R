@@ -174,9 +174,9 @@ Gu_2025_midazolam_pbpk <- function() {
     lpeff      <- fixed(log(0.04));  label("Effective permeability coefficient Peff,A-B (cm/min)")  # Table S2 Peff,A-B 0.04 cm/min [20] Yang 2020
 
     # ---- Intestinal-wall intrinsic clearance (Supplementary Table S2) ----
-    lclg_duodenum <- fixed(log(0.0268));  label("Duodenal wall intrinsic clearance CLGW1,int (L/min)")  # Table S2 CLGW1,int 26.8 mL/min; footnote d (scaled from hepatic metabolic parameters by intestinal:hepatic CYP3A content)
-    lclg_jejunum  <- fixed(log(0.1063));  label("Jejunal wall intrinsic clearance CLGW2,int (L/min)")  # Table S2 CLGW2,int 106.3 mL/min; footnote d (scaled from hepatic metabolic parameters by intestinal:hepatic CYP3A content)
-    lclg_ileum    <- fixed(log(0.062));  label("Ileal wall intrinsic clearance CLGW3,int (L/min)")  # Table S2 CLGW3,int 62 mL/min; footnote d (scaled from hepatic metabolic parameters by intestinal:hepatic CYP3A content)
+    lclint_duodenum_wall <- fixed(log(0.0268));  label("Duodenal wall intrinsic clearance CLGW1,int (L/min)")  # Table S2 CLGW1,int 26.8 mL/min; footnote d (scaled from hepatic metabolic parameters by intestinal:hepatic CYP3A content)
+    lclint_jejunum_wall  <- fixed(log(0.1063));  label("Jejunal wall intrinsic clearance CLGW2,int (L/min)")  # Table S2 CLGW2,int 106.3 mL/min; footnote d (scaled from hepatic metabolic parameters by intestinal:hepatic CYP3A content)
+    lclint_ileum_wall    <- fixed(log(0.062));  label("Ileal wall intrinsic clearance CLGW3,int (L/min)")  # Table S2 CLGW3,int 62 mL/min; footnote d (scaled from hepatic metabolic parameters by intestinal:hepatic CYP3A content)
 
     # ---- Tissue:plasma partition coefficients (Supplementary Table S2) ----
     # footnote f (method of [38])
@@ -368,11 +368,11 @@ Gu_2025_midazolam_pbpk <- function() {
     # =========================================================
     d/dt(wall_stomach) <- q_stomach * c_arterial - q_stomach * eff_wall_stomach
     d/dt(wall_duodenum) <- q_duodenum * c_arterial + ka_duodenum * duodenum - q_duodenum * eff_wall_duodenum -
-      fu_g * exp(lclg_duodenum) * eff_wall_duodenum
+      fu_g * exp(lclint_duodenum_wall) * eff_wall_duodenum
     d/dt(wall_jejunum) <- q_jejunum * c_arterial + ka_jejunum * jejunum - q_jejunum * eff_wall_jejunum -
-      fu_g * exp(lclg_jejunum) * eff_wall_jejunum
+      fu_g * exp(lclint_jejunum_wall) * eff_wall_jejunum
     d/dt(wall_ileum) <- q_ileum * c_arterial + ka_ileum * ileum - q_ileum * eff_wall_ileum -
-      fu_g * exp(lclg_ileum) * eff_wall_ileum
+      fu_g * exp(lclint_ileum_wall) * eff_wall_ileum
     d/dt(wall_cecum) <- q_cecum * c_arterial - q_cecum * eff_wall_cecum
     d/dt(wall_colon) <- q_colon * c_arterial - q_colon * eff_wall_colon
 

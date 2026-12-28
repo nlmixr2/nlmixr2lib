@@ -1,0 +1,24 @@
+names:
+- FORM_DOX_FEED
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the oral doxycycline dose was administered mixed into medicated feed
+  (meal or pelleted ration); 0 = the oral dose was administered as an aqueous solution,
+  either taken spontaneously in drinking water or delivered by gastric tube. Per-dose-record
+  indicator used in veterinary oral-doxycycline population analyses that pool in-feed
+  and in-water medication, which differ substantially in both absorption rate and
+  absolute bioavailability.
+reference_category: 0 (doxycycline given as an aqueous solution; in Toutain 2025 this
+  reference splits further into drinking water vs stomach tube via `ROUTE_NGT`).
+example_models: Toutain_2025_doxycycline_pig.R
+notes: 'Well-formed member of the auto-approved `FORM_<drug>_<formulation>` family,
+  using the same `DOX` drug token as the existing `FORM_DOX_DORYX_MPC` entry. Distinct
+  from a food-effect covariate: this is not "drug taken with a meal" but "drug incorporated
+  into the ration", which in production animals also changes the *dosing process*
+  (group access to a medicated meal, competition between animals) and is the reason
+  Toutain 2025 reports a between-subject variability on bioavailability of 84.8% in
+  feed versus 34.3% in drinking water. Ignored when `ROUTE_IV = 1`.'
+gloss: canonical for doxycycline-in-medicated-feed vs doxycycline-in-aqueous-solution
+  indicator
+section: Formulation / assay / study

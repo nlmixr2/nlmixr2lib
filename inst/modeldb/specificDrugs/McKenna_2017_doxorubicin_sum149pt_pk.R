@@ -15,6 +15,13 @@ McKenna_2017_doxorubicin_sum149pt_pk <- function() {
   # Mody_2023_doxorubicin_dexrazoxane_mdamb468.R; none of the three is a
   # registered canonical compartment.
   paper_specific_compartments <- c("conc_dox", "intracellular_free", "intracellular_bound")
+  paper_specific_parameters <- c(
+    "lkef",
+    "lkfe",
+    "lvext",
+    "lvint"
+  )
+
   dosing <- c("conc_dox")
 
   compartmentData <- list(

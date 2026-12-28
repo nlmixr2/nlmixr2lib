@@ -1,0 +1,34 @@
+names:
+- ALB_BASE
+type: continuous
+scope: specific
+units: g/L
+description: 'Per-subject baseline serum albumin, time-fixed. Used when a source paper
+  enters the subject''s baseline albumin as a constant column alongside the time-varying
+  `ALB` column under Wahlby 2004''s extended covariate-model decomposition (Br J Clin
+  Pharmacol 2004;58(4):367-377). The within-subject delta is computed in `model` as
+  `(ALB - ALB_BASE)`. Units: (SI), matching the paired `ALB` column. US-convention
+  papers report in g/dL; convert on ingestion via `ALB_BASE_gL = ALB_BASE_gdL * 10`
+  and apply the inline `alb_base_gdL <- ALB_BASE * 0.1` conversion in `model()` when
+  the published coefficients were calibrated in g/dL. Document per-model via `covariateData[[ALB_BASE]]$units`.'
+source_aliases:
+- alias: ALBUMIN
+  note: '`ALBUMIN` (baseline albumin, paired with a separate `CALBUMIN` change-from-baseline
+    column) -- Bi 2018 `$INPUT` convention; used in `Bi_2018_testosteroneCypionate.R`.'
+  from: bullet
+example_models:
+- Bi_2018_testosteroneCypionate.R
+- Jiang_2021_ivosidenib.R
+- Nguyen_2022_cemiplimab.R
+- BravoPadros_2026_odronextamab.R
+notes: 'Reference: used either as the ratio `(ALB_BASE / ref)` in a power effect or
+  as `(ALB_BASE - ref)` in a linear or linear-exp effect. Reference value observed:
+  4.60 g/dL = 46.0 g/L (Bi 2018 control-stream constant). Specific scope because the
+  BCOV/DCOV decomposition is a paper-defined modelling choice. Promote to `general`
+  if a second paper ratifies the column with consistent semantics. Distinct from time-fixed
+  adult-cohort `ALB` (where the per-subject albumin is constant merely by data design);
+  use `ALB_BASE` only when the source paper deliberately separates the baseline snapshot
+  from a time-varying albumin column. Also distinct from `ALB_LT35`, which is a dichotomised
+  prognostic indicator rather than a methodologic baseline-snapshot column.'
+gloss: canonical for per-subject baseline serum albumin (time-fixed)
+section: Renal-replacement-therapy (RRT) family -- section-header policy

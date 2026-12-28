@@ -1,0 +1,31 @@
+names:
+- STUDY_SPR994_104
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in study SPR994-104 (NCT04238195), the phase 1 randomized,
+  double-blind, placebo- and active-controlled four-way crossover thorough-QT study
+  in which 24 healthy adults received single oral doses of 600 mg and 1200 mg tebipenem
+  pivoxil hydrobromide (TBP-PI-HBr) in crossover fashion; 0 = subject enrolled in
+  any other study of the Ganesan 2023 pooled analysis (SPR994-101, SPR994-102, or
+  the phase 3 SPR994-301 / ADAPT-PO trial). Subject-level (time-fixed).
+reference_category: 0 (studies SPR994-101, SPR994-102, and SPR994-301 / ADAPT-PO).
+source_aliases:
+- alias: S104
+  note: '`S104` -- the flag variable named in Ganesan 2023 Eq. 6 ("where S104 is a
+    flag variable to indicate if subject was enrolled in study 104").'
+  from: bullet
+example_models: Ganesan_2023_tebipenem.R
+notes: 'Conceptually the same per-study switch family as `STUDY1` / `STUDY5` / `STUDY_LBSL`
+  / `STUDY_FARLETUZUMAB_PHASE2`, but the switch here gates a *covariate effect* (dose
+  on Ka) rather than a residual-error magnitude or a structural scale factor. Ganesan
+  2023 restricts the dose effect to this study because it was the only crossover design
+  in the pooled analysis: the same 24 subjects received both dose levels, which limits
+  the between-subject variability that otherwise masks the modest dose-on-absorption-rate
+  signal (the effect was not detectable across the 100-900 mg single doses of study
+  SPR994-101). Must be paired with a `DOSE` column carrying the administered milligram
+  amount; the product `(DOSE / 1200) * STUDY_SPR994_104` is zero for every subject
+  outside study 104.'
+gloss: canonical for tebipenem pivoxil hydrobromide study SPR994-104 (thorough-QT
+  crossover) cohort indicator
+section: Formulation / assay / study

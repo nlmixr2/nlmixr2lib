@@ -1,0 +1,9 @@
+names:
+- xanthine
+role: Serum or plasma xanthine in xanthine-oxidase / uric-acid turnover models (amount
+  in mg, or concentration in mg/L when the source writes its turnover ODEs in concentration).
+example_models:
+- HillMcManus_2017_febuxostat_lesinurad.R
+- Chu_2022_allopurinol.R
+gloss: canonical serum xanthine
+section: Purine metabolism (Hill-McManus 2017)

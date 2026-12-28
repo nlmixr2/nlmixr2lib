@@ -1,0 +1,28 @@
+names:
+- cytokine_bonemarrow
+- cytokine_transit1
+- cytokine_transit2
+- cytokine_transit3
+- cytokine_transit4
+- cytokine_transit5
+- cytokine_central
+role: A generic pro-inflammatory cytokine (pg/mL) released at the site of action in
+  response to T-cell activation, delayed through five transit compartments, and appearing
+  in circulation. `cytokine_bonemarrow` is the release compartment, `cytokine_transit1`..
+  `cytokine_transit5` the delay chain, `cytokine_central` the circulating pool that
+  clinical cytokine measurements are compared against.
+source_aliases:
+- alias: C_BM
+  note: '`C_BM`, `C1`-`C5`, `C_c` -- Poels 2025 paper notation.'
+  from: bullet
+example_models: Poels_2025_elranatamab_qsp.R
+notes: Founding example Poels 2025 (Supplementary Eqs 7, 30-35), adapting Chen et
+  al. (2019) Clin Transl Sci 12:600-608. **Deliberately generic rather than `il6_*`.**
+  Poels 2025 models "a pro-inflammatory cytokine (e.g., IL-6)" and calibrates it against
+  observed IL-6; naming the states `il6_*` would overclaim, because IL-6 is the calibration
+  data rather than the modelled species, and it would leave the registered `il6` canonical
+  -- which means actual IL-6 -- competing for the name. Record the IL-6 calibration
+  provenance in the model's source-trace comments. Naming ruling by the maintainers
+  (PMC12402305).
+gloss: canonical pro-inflammatory cytokine release chain
+section: CD3 bispecific / trispecific binding states (tumor microenvironment)

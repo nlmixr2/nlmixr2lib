@@ -1,0 +1,18 @@
+names:
+- ifdepot50
+type: bare-pk
+role: Bare counterpart of `logitifdepot50`; the fractional reduction in relative depot
+  bioavailability at the anchor dose on the linear scale (unitless, in (0, 1)), for
+  use inside `model` after the inverse-logit back-transform.
+source_aliases:
+- alias: I50
+  note: '`I50` -- Cirincione 2018 notation.'
+  from: bullet
+example_models:
+- Cirincione_2018_apixaban.R
+- Cirincione_2018_apixaban_asian_subgroups.R
+notes: See the `logitifdepot50` entry for the naming ruling and for why this is not
+  a member of the `ec50` / `ed50` / `ki50` half-maximal family.
+gloss: canonical bare fractional depot-bioavailability reduction at a 50-unit anchor
+  dose
+section: Paper-named mechanistic parameters

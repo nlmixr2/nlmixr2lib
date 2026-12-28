@@ -1,0 +1,11 @@
+names:
+- pma_hill
+type: paper-named-param
+role: Hill coefficient of the sigmoid that relates clearance or filtration to postmenstrual
+  age. Pairs with the postmenstrual age at half maturation.
+example_models:
+- Alsultan_2023_vancomycin.R
+- Chen_2023_vancomycin.R
+- Chen_2026_vancomycin.R
+gloss: canonical Hill coefficient of a maturation function
+section: Paper-named mechanistic parameters

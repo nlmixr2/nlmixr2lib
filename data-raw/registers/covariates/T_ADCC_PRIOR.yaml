@@ -1,0 +1,15 @@
+names:
+- T_ADCC_PRIOR
+type: continuous
+scope: specific
+units: day
+description: Total time a culture has spent under ADCC challenge before the current
+  challenge started, counted toward resistance evolution. The resistance clock of
+  an in-vitro ADCC model is `T_ADCC_PRIOR + (t - T_ADCC_START)`. Constant within a
+  challenge.
+example_models: Zhou_2024_cetuximab_invitro.R
+notes: Member of the `T_<event>` family; see `T_ADCC_START` for the units. Set it
+  to 0 on every challenge to restart the resistance clock each time, or to the summed
+  duration of earlier challenges to accumulate it.
+gloss: canonical for accumulated ADCC exposure time before the current challenge
+section: Occasion / period (IOV)

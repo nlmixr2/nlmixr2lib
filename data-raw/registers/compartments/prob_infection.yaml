@@ -1,0 +1,21 @@
+names:
+- prob_infection
+role: Probability (0..1) that a patient reports an invasive fungal or bacterial infection
+  as a treatment-emergent adverse event, in a static landmark exposure-safety logistic
+  model.
+example_models: Sun_2025_maribavir_infection.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Registered
+  on first sighting as a well-formed member of the explicitly extensible adverse-event-term
+  family, not as a new modelling concept. The endpoint is an INVESTIGATOR-REPORTED
+  adverse-event term with no severity threshold, so it sits at a higher event rate
+  than a laboratory-defined or CTCAE-graded endpoint for the same toxicity and is
+  subsumed by (not a competing risk against) a composite such as `prob_teae_grade3`
+  or `prob_sae`. The name is deliberately broad because the founding source pools
+  fungal and bacterial invasive infection into one endpoint. A paper separating them,
+  or covering viral infection, should register narrower siblings (`prob_infection_fungal`,
+  `prob_infection_bacterial`) rather than overloading this canonical. In immunosuppressed
+  transplant cohorts an exposure-infection association is heavily confounded by the
+  degree of immunosuppression, which is itself a determinant of antiviral exposure
+  duration.
+gloss: canonical invasive-fungal-or-bacterial-infection probability output
+section: Paper-specific PD-endpoint output states

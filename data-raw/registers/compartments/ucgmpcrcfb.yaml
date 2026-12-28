@@ -1,0 +1,21 @@
+names:
+- ucgmpcrcfb
+role: 'Increase in urine cyclic guanosine monophosphate (cGMP) normalised to urine
+  creatinine over the same visit''s pre-dose value, in pmol cGMP per mg creatinine,
+  a biomarker of the pharmacological activity of natriuretic-peptide-receptor agonists
+  (cGMP is the second messenger of NPR-A and NPR-B). **Sign convention: POSITIVE for
+  drug effect.** Algebraic output in the founding models (no ODE state). Where the
+  source takes the MAXIMUM over several post-dose samples, as in the founding models,
+  a visit whose pre-dose value was the highest gives a negative value.'
+example_models:
+- Chan_2022_vosoritide_cgmp_cmax_phase2.R
+- Chan_2022_vosoritide_cgmp_auclast_phase2.R
+- Chan_2022_vosoritide_cgmp_cmax_phase3.R
+- Chan_2022_vosoritide_cgmp_auc60_phase3.R
+notes: Named under the `<state>cfb` change-from-baseline convention, with the `u`
+  prefix of `ugecfb` marking urine and `cr` the creatinine normalisation. Distinct
+  from a plasma cGMP concentration and from an un-normalised urine cGMP amount; a
+  model of either should register a sibling rather than overload this name. The reference
+  point is the pre-dose sample of the SAME visit, not a pre-treatment baseline.
+gloss: canonical post-dose increase in creatinine-normalised urine cGMP output
+section: Depression-severity clinical scores

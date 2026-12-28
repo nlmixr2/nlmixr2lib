@@ -1,0 +1,18 @@
+names:
+- INHIBINB_BASE
+type: continuous
+scope: specific
+units: pg/mL
+description: 'Subject-specific observed pre-dose serum inhibin B concentration, time-fixed;
+  the baseline half of the time-varying `INHIBINB` column. Units: match the units
+  of the paired `INHIBINB` column.'
+example_models: Rose_2016b_follitropin_delta.R
+notes: 'Reference: not a scaling covariate. In Rose 2016b it enters the per-subject
+  back-calculation of the endogenous FSH production rate from the pre-dose steady
+  state, `kin = kel * FSHbl * V * (INHIBINB_BASE + ec50_inhibinb) / ec50_inhibinb`.
+  Cohort mean 22.0 pg/mL, range 4.0-89.0 pg/mL (Rose 2016b Table 1). Follows the `<X>_BASE`
+  paired-with-time-varying pattern of `CRCL_BASE`, as chosen by the maintainers. A
+  separate column is required because rxode2 cannot reference a time-varying covariate''s
+  t = 0 value from inside `model()`; set it to the subject''s first `INHIBINB` value.'
+gloss: canonical for observed baseline serum inhibin B (time-fixed)
+section: Pregnancy / hormonal status

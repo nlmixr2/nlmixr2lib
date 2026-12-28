@@ -1,0 +1,10 @@
+names:
+- hypoxanthine
+role: Plasma or serum hypoxanthine, the upstream purine substrate of the first xanthine-oxidase-catalysed
+  oxidation step (`hypoxanthine -> xanthine -> urate`) in purine-turnover PK/PD models.
+example_models: Chu_2022_allopurinol.R
+notes: Upstream sibling of `xanthine` and `urate` in the xanthine-oxidase cascade.
+  Record the state units (`mg/L` when written in concentration, or `mg` if written
+  as an amount with a volume) in `compartmentData`.
+gloss: canonical plasma/serum hypoxanthine
+section: Purine metabolism (Hill-McManus 2017)

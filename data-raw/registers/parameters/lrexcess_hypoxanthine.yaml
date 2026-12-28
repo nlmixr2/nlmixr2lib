@@ -1,0 +1,28 @@
+names:
+- lrexcess_hypoxanthine
+- lrexcess_xanthine
+- lrexcess_urate
+type: paper-named-param
+role: 'Log-transformed initial excess of a PD / turnover state added on top of its
+  steady-state turnover baseline at time zero, in the state''s own units: `<cmt>(0)
+  <- rbase_<cmt> + rexcess_<cmt>`. Inside `model()` the bare form is `rexcess_<cmt>`.
+  The family shape is `lrexcess_<cmt>`, where `<cmt>` is the registered compartment
+  name; pairs with `lrbase_<cmt>` (the steady-state baseline `kin / kout`) and `lrmax_<output>`
+  (the plateau level under maximal drug effect). Used when an acute insult (e.g.,
+  perinatal hypoxia-ischaemia) leaves the state elevated above its steady-state baseline
+  at t = 0 so the excess decays toward `rbase_<cmt>` over time independently of steady-state
+  turnover.'
+source_aliases:
+- alias: Init3D
+  note: '`Init3D`, `Init4D`, `Init5D` -- Chu 2022 Eq. 11 (`A0(n) = EBASEn + Initn`),
+    Fig. 3 and Table 3B ("disease-related initial value" for hypoxanthine, xanthine
+    and uric acid).'
+  from: bullet
+example_models: Chu_2022_allopurinol.R
+notes: 'Distinct from `lrbase_<cmt>`, which sets the steady-state balance `kin / kout`:
+  adding `rexcess_<cmt>` raises only the initial condition `A0` without altering `kin`,
+  so the system relaxes from `rbase + rexcess` back toward `rbase` even in the absence
+  of drug. Register additional `lrexcess_<cmt>` members as new turnover states require
+  an initial-excess term.'
+gloss: canonical log-transformed initial excess of a turnover state over its baseline
+section: Paper-named mechanistic parameters

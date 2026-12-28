@@ -1,0 +1,37 @@
+names:
+- AUC_BRIG_SCAN
+type: continuous
+scope: specific
+units: ug*h/mL/day
+description: Per-subject brigatinib daily AUC averaged over a disease-assessment (CT
+  / MRI) scan interval, used as the exposure driver of exposure-efficacy models. Gupta
+  2022 (Methods S1) defines the daily AUC on day i as the increment of the cumulative
+  AUC, `AUCD(i) = CAUC(i + 1) - CAUC(i)` with `CAUC(i)` = cumulative dose to day i
+  divided by the individual Bayesian CL/F of the Gupta 2021 population PK model, over
+  the **actually administered** doses; this column is the mean of `AUCD` over one
+  scan interval. In the STATIC models it is the interval between the last two scans
+  preceding the event (progression), the best confirmed response, or censoring --
+  one value per subject. In the time-varying Cox model `Gupta_2022_brigatinib_pfs_scan_tv.R`
+  it is supplied as a piecewise-constant column holding each successive interval's
+  mean.
+example_models:
+- Gupta_2022_brigatinib_orr.R
+- Gupta_2022_brigatinib_iorr.R
+- Gupta_2022_brigatinib_pfs.R
+- Gupta_2022_brigatinib_pfs_scan_tv.R
+notes: 'Reference: enters LINEARLY and uncentred (`logit_ref + slope * AUC_BRIG_SCAN`
+  for the logistic models; `log(HR) * AUC_BRIG_SCAN` for the Cox relative hazards).
+  Calibration: Gupta 2022 Figure 2a gives the PFS analysis-set median (range) as 15.2
+  (0, 77.0) `ug*h/mL/day` and the quartile medians as 9.7, 13.0, 17.1 and 28.3. For
+  an uninterrupted 180 mg once-daily course the value equals 180 mg / CL/F, whose
+  ALTA-1L geometric mean (5th, 95th percentile) is 21.3 (10.1, 44.6) (Gupta 2022 Results).
+  Member of the `AUC_<DRUG>` exposure-metric family with a metric qualifier, following
+  `AUC_MBV_SS` / `AUC_MBV_DAY`: Gupta 2022 uses four brigatinib exposure definitions
+  in one paper (`AUC_BRIG_SCAN`, `AUC_BRIG_EVT`, `AUC_BRIG_D8_14`, `AUC_BRIG_DAY`)
+  and they are not interchangeable. A scan-interval mean absorbs dose reductions and
+  interruptions within that interval, which is why the static PFS model shows a counter-intuitive
+  positive hazard ratio (patients with long PFS accumulate dose reductions and so
+  carry a lower last-interval exposure).'
+gloss: canonical for brigatinib daily AUC averaged over a disease-assessment scan
+  interval
+section: Drug exposure metrics

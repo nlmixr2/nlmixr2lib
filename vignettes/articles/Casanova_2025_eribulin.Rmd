@@ -1,0 +1,695 @@
+---
+title: "Eribulin (Casanova 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Eribulin (Casanova 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+```{r load-model, include = FALSE}
+mod <- readModelDb("Casanova_2025_eribulin")
+ui <- rxode2::rxode(mod)
+```
+
+# Model and source
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [ESMO Open 2025;10(2):104129](https://doi.org/10.1016/j.esmoop.2024.104129)
+* Open-access archive: [PMC11847257](https://pmc.ncbi.nlm.nih.gov/articles/PMC11847257/)
+
+# Population
+
+Casanova et al. (2025) report clinical efficacy, safety, and pooled population
+pharmacokinetics of eribulin mesylate as monotherapy (Study 223, NCT03441360)
+and in combination with irinotecan (Study 213, NCT03245450) in children and
+adolescents with relapsed or refractory rhabdomyosarcoma (RMS),
+non-rhabdomyosarcoma soft tissue sarcoma (NRSTS), or Ewing sarcoma (EWS).
+The post hoc population PK model (NONMEM 7.4.3) pooled 561 patients across
+12 clinical studies:
+
+* **Pediatric cancer patients (`n = 83`, Supplementary Table 4):** Study 113
+  (`n = 22`, Phase I solid tumors, 1.1, 1.4, or 1.8 mg/m^2 eribulin mesylate
+  IV on Days 1 and 8 of 21-day cycles), Study 223 (`n = 21`, Phase II sarcoma
+  monotherapy, 1.4 mg/m^2 Days 1 and 8), and Study 213 Phases 1 and 2
+  (`n = 40`, eribulin 1.4 mg/m^2 Days 1 and 8 plus irinotecan). Baseline
+  characteristics for the 83 pediatric PK patients (Supplementary Table 4):
+  age median 13 years (mean 11.4, SD 4.3, range 2-17), 36 female (43.4%) and
+  47 male (56.6%), body weight median 42 kg (mean 42.9, SD 20.8, range
+  9.3-92.9), serum albumin median 42 g/L (mean 40.9, SD 5.30, range 21-54),
+  total bilirubin median 0.351 mg/dL (mean 0.432, SD 0.309, range
+  0.100-2.300), and creatinine clearance median 57.3 mL/min (range 38.5-382).
+  Histology comprised 59 soft tissue sarcomas and 24 other solid tumors.
+  In Study 223 and Study 213 Phase II (Table 1), median BSA was 1.4 m^2
+  (range 0.5-2.0) and 1.3 m^2 (range 0.6-2.1), respectively.
+* **Adult soft tissue sarcoma patients (`n = 378`):** Study 207 (`n = 125`),
+  Study 217 (`n = 42`), and Phase III Study 309 (`n = 211`).
+* **Adult Phase I advanced solid tumor patients (`n = 100`):** Studies 101
+  (`n = 26`), 102 (`n = 17`), 105 (`n = 12`), 108 (`n = 14`), 109 (`n = 10`),
+  and 110 (`n = 21`) from the earlier adult popPK model of Majid et al. (2014).
+
+The clinical regimen of 1.4 mg/m^2 eribulin mesylate corresponds to
+1.24 mg/m^2 of eribulin free base (Casanova 2025 Pharmacokinetics section and
+Supplementary Table 6 footnote b). All doses supplied to this model must be
+in milligrams of eribulin free base.
+
+The same population metadata are available programmatically via
+`rxode2::rxode(readModelDb("Casanova_2025_eribulin"))$population`.
+
+# Source trace
+
+Every `ini()` entry in `inst/modeldb/specificDrugs/Casanova_2025_eribulin.R`
+carries an inline provenance comment. The table below collects the complete
+source trace for all parameters and equations.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (`Theta_CL`) | `log(2.89)` (2.89 L/h, RSE 2.47%, 95% CI 2.75-3.03) | Supplementary Table 5; main text Pharmacokinetics |
+| `lvc` (`Theta_V1`) | `log(4.08)` (4.08 L, RSE 2.60%, 95% CI 3.87-4.29) | Supplementary Table 5; main text Pharmacokinetics |
+| `lq` (`Theta_Q2`) | `log(2.08)` (2.08 L/h, RSE 8.89%, 95% CI 1.72-2.44) | Supplementary Table 5 |
+| `lvp` (`Theta_V2`) | `log(2.03)` (2.03 L, RSE 6.11%, 95% CI 1.79-2.27) | Supplementary Table 5; main text Pharmacokinetics |
+| `lq2` (`Theta_Q3`) | `log(5.31)` (5.31 L/h, RSE 2.82%, 95% CI 5.02-5.60) | Supplementary Table 5 |
+| `lvp2` (`Theta_V3`) | `log(106)` (106 L, RSE 2.60%, 95% CI 101-111) | Supplementary Table 5; main text Pharmacokinetics |
+| `e_wt_cl`, `e_wt_q`, `e_wt_q2` | `fixed(0.75)` (reference WT 67 kg) | Supplementary Table 5 (`(WGT/67)^0.75`) |
+| `e_wt_vc`, `e_wt_vp`, `e_wt_vp2` | `fixed(1)` (reference WT 67 kg) | Supplementary Table 5 (`(WGT/67)`) |
+| `e_alb_cl` (`Theta_ALB`) | `0.734` (RSE 16.1%, 95% CI 0.503-0.965; ref 4.1 g/dL) | Supplementary Table 5 (`(ALB/4.1)^Theta_ALB`) |
+| `e_tbili_cl` (`Theta_BILI`) | `-0.143` (RSE 33.7%, 95% CI -0.237 to -0.0485; ref 0.43 mg/dL) | Supplementary Table 5 (`(BILI/0.43)^Theta_BILI`) |
+| `etalcl` (`omega^2 CL`) | `0.225` (RSE 8.84%, 47.4% CV) | Supplementary Table 5 |
+| `etalvc` (`omega^2 V1`) | `0.0580` (RSE 25.3%, 24.1% CV) | Supplementary Table 5 |
+| `etalq2` (`omega^2 Q3`) | `0.233` (RSE 13.9%, 48.3% CV) | Supplementary Table 5 |
+| `etalvp2` (`omega^2 V3`) | `0.143` (RSE 23.4%, 37.8% CV) | Supplementary Table 5 |
+| `propSd_Cc_phase1` | `sqrt(0.0347)` = 0.1863 (`sigma^2 = 0.0347`, RSE 13.5%, 18.6% CV) | Supplementary Table 5, Phase 1 studies (TAD > 1.5 h) |
+| `propSd_Cc_phase23` | `sqrt(0.207)` = 0.4550 (`sigma^2 = 0.207`, RSE 7.92%, 45.5% CV) | Supplementary Table 5, Phase 2/3 studies / TAD <= 1.5 h |
+| 3-compartment linear IV ODEs | Mammillary `central <-> peripheral1`, `central <-> peripheral2`, linear elimination from `central` | Main text Pharmacokinetics; extends Majid 2014 (`ADVAN11 TRANS4`) |
+| Published pediatric CL & dose-normalized AUC | Median CL 2.11 L/h (mean 2.43, CV 56.1%); dose-normalized AUC 698 ng*h/mL (mean 791, CV 48.9%) | Supplementary Table 6 (`N = 83`) |
+| Published adult CL & dose-normalized AUC | Median CL 2.93 L/h; dose-normalized AUC 763 ng*h/mL | Main text Pharmacokinetics |
+
+# Virtual cohort
+
+Original individual-level observations are not publicly available. Below we
+construct two virtual cohorts of 200 subjects each (disjoint subject IDs):
+
+1. **Pediatric (1.24 mg/m^2 free base):** Ages 2-17 years sampled from the
+   Table 1 stratum balance (42% aged 2 to <12 years, 58% aged 12-17 years),
+   matching Supplementary Table 4 (median age 13 years, range 2-17), with
+   WHO/CDC sex-averaged weight-for-age and height-for-age reference curves
+   so body weight matches Supplementary Table 4 (median ~42 kg, range
+   9.3-92.9 kg) and BSA matches Table 1 (median ~1.3 m^2, range 0.5-2.1 m^2).
+   Serum albumin (`ALB`, g/L) and total bilirubin (`TBILI`, umol/L) match
+   Supplementary Table 4.
+2. **Adult (1.24 mg/m^2 free base):** Body weight centered at the 67 kg
+   reference with typical adult BSA (~1.78 m^2), serum albumin centered at
+   41 g/L (4.1 g/dL), and total bilirubin centered at 7.353 umol/L
+   (0.43 mg/dL).
+
+Each subject receives a single dose of 1.24 mg/m^2 eribulin free base
+(equivalent to 1.4 mg/m^2 eribulin mesylate) infused IV over 5 minutes
+(`dur = 5/60` h) for single-dose PKNCA validation over 0-720 h, plus a
+two-dose Cycle 1 (Days 1 and 8) simulation over 0-504 h to illustrate the
+clinical dosing schedule.
+
+```{r cohort}
+# set.seed() fixes the covariate draw in R; rxode2 uses its own per-thread RNG
+# stream for IIV, so downstream cohort gates account for Monte Carlo spread.
+set.seed(20250204)
+
+# WHO/CDC median weight-for-age (kg) and height-for-age (cm) anchors for
+# ages 2 to 17 years (sex-averaged reference curves).
+ped_ref_age <- c(2, 4, 6, 8, 10, 12, 14, 16, 17)
+ped_ref_wt  <- c(12.2, 16.3, 20.6, 25.6, 32.0, 40.5, 50.8, 58.0, 61.0)
+ped_ref_ht  <- c(86.8, 102.5, 115.5, 127.8, 138.4, 150.0, 162.0, 168.5, 170.5)
+
+make_pediatric_subjects <- function(n, id_offset = 0L) {
+  # Match Table 1 age strata (~42% aged 2 to <12 y, ~58% aged 12-17 y)
+  # and Supplementary Table 4 (median age 13 y, median WT 42 kg, range 9.3-92.9 kg).
+  n_young <- round(0.42 * n)
+  n_adol <- n - n_young
+  age <- sample(c(
+    runif(n_young, min = 2, max = 12),
+    runif(n_adol, min = 12, max = 17)
+  ))
+  wt_med <- approx(ped_ref_age, ped_ref_wt, xout = age, rule = 2)$y
+  ht_med <- approx(ped_ref_age, ped_ref_ht, xout = age, rule = 2)$y
+  z_size <- rnorm(n, mean = 0, sd = 1)
+  wt <- pmin(pmax(wt_med * exp(0.20 * z_size), 9.3), 92.9)
+  ht <- pmin(pmax(ht_med * exp(0.04 * z_size + 0.03 * rnorm(n)), 80), 190)
+  bsa <- sqrt(wt * ht / 3600) # Mosteller BSA (m^2)
+  alb <- pmin(pmax(rnorm(n, mean = 40.9, sd = 5.30), 21), 54)
+  tbili_mgdl <- pmin(pmax(rlnorm(n, meanlog = log(0.351), sdlog = 0.55), 0.100), 2.300)
+
+  tibble::tibble(
+    id = id_offset + seq_len(n),
+    treatment = "Pediatric (1.24 mg/m^2)",
+    WT = wt,
+    ALB = alb,
+    TBILI = tbili_mgdl * 17.1,
+    BSA = bsa,
+    dose_mg = 1.24 * bsa,
+    STUDY_PHASE2 = 1L,
+    STUDY_PHASE3 = 0L
+  )
+}
+
+make_adult_subjects <- function(n, id_offset = 0L) {
+  wt <- pmin(pmax(rlnorm(n, meanlog = log(67), sdlog = 0.18), 42), 115)
+  ht <- pmin(pmax(rnorm(n, mean = 169, sd = 9), 148), 195)
+  bsa <- sqrt(wt * ht / 3600)
+  alb <- pmin(pmax(rnorm(n, mean = 41.0, sd = 4.0), 25), 52)
+  tbili_mgdl <- pmin(pmax(rlnorm(n, meanlog = log(0.43), sdlog = 0.45), 0.10), 2.0)
+
+  tibble::tibble(
+    id = id_offset + seq_len(n),
+    treatment = "Adult (1.24 mg/m^2)",
+    WT = wt,
+    ALB = alb,
+    TBILI = tbili_mgdl * 17.1,
+    BSA = bsa,
+    dose_mg = 1.24 * bsa,
+    STUDY_PHASE2 = 0L,
+    STUDY_PHASE3 = 1L
+  )
+}
+
+build_events <- function(subj, dose_times, obs_times) {
+  doses <- subj |>
+    tidyr::crossing(time = dose_times) |>
+    dplyr::mutate(
+      evid = 1L,
+      cmt = "central",
+      amt = dose_mg,
+      dur = 5 / 60
+    )
+
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      evid = 0L,
+      cmt = "central",
+      amt = 0,
+      dur = 0
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ped_subj <- make_pediatric_subjects(200L, id_offset = 0L)
+adult_subj <- make_adult_subjects(200L, id_offset = 200L)
+all_subj <- dplyr::bind_rows(ped_subj, adult_subj)
+
+# Dense single-dose grid (0-720 h) for PKNCA AUC0-inf and terminal half-life
+obs_sd <- sort(unique(c(
+  0, 5 / 60, 0.15, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 12,
+  18, 24, 36, 48, 72, 96, 120, 144, 168, 216, 264, 336, 432, 528, 624, 720
+)))
+
+events_sd <- build_events(all_subj, dose_times = 0, obs_times = obs_sd)
+stopifnot(!anyDuplicated(unique(events_sd[, c("id", "time", "evid")])))
+
+# Cycle-1 clinical schedule: Days 1 (0 h) and 8 (168 h) over 21 days (504 h)
+obs_c1 <- sort(unique(c(
+  0, 5 / 60, 0.25, 0.5, 1, 2, 4, 8, 12, 24, 48, 72, 96, 120, 144, 167.9,
+  168, 168 + 5 / 60, 168.25, 168.5, 169, 170, 172, 176, 180, 192,
+  216, 240, 264, 288, 336, 384, 432, 480, 504
+)))
+
+events_c1 <- build_events(all_subj, dose_times = c(0, 168), obs_times = obs_c1)
+stopifnot(!anyDuplicated(unique(events_c1[, c("id", "time", "evid")])))
+```
+
+```{r cohort-summary}
+all_subj |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    N = dplyr::n(),
+    wt_med = round(median(WT), 1),
+    wt_range = sprintf("%.1f-%.1f", min(WT), max(WT)),
+    bsa_med = round(median(BSA), 2),
+    alb_med = round(median(ALB), 1),
+    tbili_med_mgdl = round(median(TBILI / 17.1), 3),
+    dose_med = round(median(dose_mg), 2),
+    .groups = "drop"
+  ) |>
+  dplyr::rename(
+    "Cohort" = treatment,
+    "Median WT (kg)" = wt_med,
+    "WT range (kg)" = wt_range,
+    "Median BSA (m^2)" = bsa_med,
+    "Median ALB (g/L)" = alb_med,
+    "Median TBILI (mg/dL)" = tbili_med_mgdl,
+    "Median dose (mg free base)" = dose_med
+  ) |>
+  knitr::kable(caption = "Virtual cohort covariate summaries (200 subjects per cohort).")
+```
+
+# Simulation
+
+```{r simulate}
+sim_sd <- rxode2::rxSolve(
+  ui,
+  events = events_sd,
+  keep = c("treatment", "WT", "ALB", "TBILI", "BSA", "dose_mg")
+) |>
+  as.data.frame()
+
+sim_c1 <- rxode2::rxSolve(
+  ui,
+  events = events_c1,
+  keep = c("treatment", "WT", "ALB", "TBILI", "BSA", "dose_mg")
+) |>
+  as.data.frame()
+
+# Guard against solver undershoot before plotting or NCA
+stopifnot(all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc, na.rm = TRUE), na.rm = TRUE))
+stopifnot(all(sim_c1$Cc >= -1e-6 * max(sim_c1$Cc, na.rm = TRUE), na.rm = TRUE))
+```
+
+# Plasma concentration-time profiles and exposure distributions
+
+Casanova et al. (2025) do not publish a concentration-time profile or visual
+predictive check figure (Supplementary Figures 1-5 depict study design,
+progression-free survival, target-lesion waterfall plots, and AUC-quartile
+boxplots). The plots below verify the simulated tri-exponential disposition
+over Cycle 1 (Days 1 and 8) and compare individual predicted clearance and
+dose-normalized AUC against the published pediatric (Supplementary Table 6)
+and adult (Pharmacokinetics text) summaries.
+
+```{r figure-cycle1-profiles}
+# Simulated median and 5th-95th percentile plasma eribulin profiles over Cycle 1
+# (1.4 mg/m^2 eribulin mesylate = 1.24 mg/m^2 free base on Days 1 and 8).
+sim_c1 |>
+  dplyr::filter(!is.na(Cc), Cc > 1e-3) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  ggplot2::ggplot(ggplot2::aes(x = time / 24, y = Q50, color = treatment, fill = treatment)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = Q05, ymax = Q95), alpha = 0.2, color = NA) +
+  ggplot2::geom_line(linewidth = 0.9) +
+  ggplot2::scale_y_log10() +
+  ggplot2::labs(
+    x = "Time (days)",
+    y = "Plasma eribulin concentration (ng/mL)",
+    color = "Cohort",
+    fill = "Cohort",
+    title = "Simulated Cycle 1 eribulin profiles (Days 1 and 8, 1.24 mg/m^2 free base)",
+    caption = "Solid lines: simulated median (n = 200 per cohort); shaded bands: 5th-95th percentiles."
+  ) +
+  ggplot2::theme_bw() +
+  ggplot2::theme(legend.position = "bottom")
+```
+
+```{r figure-cl-auc-distributions}
+# Compare simulated individual CL and dose-normalized AUC (Dose / CL * 1000)
+# against Casanova 2025 Supplementary Table 6 (pediatric) and main text (adult).
+ind_pk <- sim_sd |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::summarise(
+    cl = dplyr::first(cl),
+    dose_mg = dplyr::first(dose_mg),
+    auc_exact = 1000 * dose_mg / cl,
+    .groups = "drop"
+  )
+
+ref_lines <- tibble::tribble(
+  ~metric, ~treatment, ~ref_val,
+  "Clearance CL (L/h)", "Pediatric (1.24 mg/m^2)", 2.11,
+  "Clearance CL (L/h)", "Adult (1.24 mg/m^2)", 2.93,
+  "Dose-normalized AUC (ng*h/mL)", "Pediatric (1.24 mg/m^2)", 698,
+  "Dose-normalized AUC (ng*h/mL)", "Adult (1.24 mg/m^2)", 763
+)
+
+ind_pk |>
+  dplyr::select(id, treatment, cl, auc_exact) |>
+  tidyr::pivot_longer(
+    cols = c(cl, auc_exact),
+    names_to = "metric",
+    values_to = "value"
+  ) |>
+  dplyr::mutate(
+    metric = dplyr::recode(
+      metric,
+      cl = "Clearance CL (L/h)",
+      auc_exact = "Dose-normalized AUC (ng*h/mL)"
+    )
+  ) |>
+  ggplot2::ggplot(ggplot2::aes(x = treatment, y = value, fill = treatment)) +
+  ggplot2::geom_boxplot(alpha = 0.5, outlier.alpha = 0.35) +
+  ggplot2::geom_point(
+    data = ref_lines,
+    ggplot2::aes(x = treatment, y = ref_val),
+    inherit.aes = FALSE,
+    shape = 18,
+    size = 4,
+    color = "firebrick"
+  ) +
+  ggplot2::facet_wrap(~metric, scales = "free_y") +
+  ggplot2::labs(
+    x = NULL,
+    y = "Value",
+    title = "Simulated individual CL and dose-normalized AUC vs. published medians",
+    caption = "Red diamonds mark published medians (pediatric: Supplementary Table 6; adult: main text)."
+  ) +
+  ggplot2::theme_bw() +
+  ggplot2::theme(legend.position = "none")
+```
+
+# Deterministic covariate sensitivity and residual-error switch
+
+To verify the covariate equations in Supplementary Table 5 and the Phase 1 vs.
+Phase 2/3 + `TAD <= 1.5 h` proportional residual-error switch independently of
+Monte Carlo sampling, we simulate typical-value profiles (`rxode2::zeroRe()`)
+across body weights (15, 42, and 67 kg), albumin levels (25, 41, and 54 g/L),
+and bilirubin levels (0.2, 0.43, and 2.0 mg/dL), and verify exact closed-form
+CL, dose-normalized `AUC0-inf`, and terminal half-life.
+
+```{r typical-checks}
+mod_typ <- rxode2::zeroRe(ui)
+
+typ_grid <- tibble::tribble(
+  ~scenario, ~WT, ~ALB, ~TBILI, ~BSA, ~STUDY_PHASE2, ~STUDY_PHASE3,
+  "Reference adult (67 kg, Phase 1)", 67, 41, 0.43 * 17.1, 1.78, 0L, 0L,
+  "Reference adult (67 kg, Phase 3)", 67, 41, 0.43 * 17.1, 1.78, 0L, 1L,
+  "Median pediatric (42 kg, Phase 2)", 42, 42, 0.351 * 17.1, 1.30, 1L, 0L,
+  "Young child (15 kg, Phase 2)", 15, 42, 0.351 * 17.1, 0.65, 1L, 0L,
+  "Low albumin (67 kg, ALB 25 g/L)", 67, 25, 0.43 * 17.1, 1.78, 0L, 1L,
+  "Elevated bilirubin (67 kg, BILI 2 mg/dL)", 67, 41, 2.0 * 17.1, 1.78, 0L, 1L
+) |>
+  dplyr::mutate(
+    id = seq_len(dplyr::n()),
+    dose_mg = 1.24 * BSA
+  )
+
+ev_typ <- build_events(typ_grid, dose_times = 0, obs_times = obs_sd)
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_typ,
+  rtol = 1e-10,
+  atol = 1e-12,
+  keep = c("scenario", "WT", "ALB", "TBILI", "dose_mg", "STUDY_PHASE2", "STUDY_PHASE3")
+) |>
+  as.data.frame()
+
+# Verify exact structural CL formula against Supplementary Table 5
+cl_check <- sim_typ |>
+  dplyr::group_by(id, scenario, WT, ALB, TBILI, dose_mg) |>
+  dplyr::summarise(cl_sim = dplyr::first(cl), .groups = "drop") |>
+  dplyr::mutate(
+    cl_formula = 2.89 * (WT / 67)^0.75 * ((ALB * 0.1) / 4.1)^0.734 *
+      ((TBILI / 17.1) / 0.43)^(-0.143),
+    auc_formula = 1000 * dose_mg / cl_formula,
+    rel_err = abs(cl_sim / cl_formula - 1)
+  )
+stopifnot(max(cl_check$rel_err) < 1e-10)
+
+# Deterministic agreement with published pediatric and adult medians:
+# median pediatric (42 kg, ALB 42 g/L, BILI 0.351 mg/dL): CL 2.133 vs 2.11 (+1.1%),
+#   AUC at BSA 1.30 m^2 = 755.6 vs 698 (+8.3%).
+# reference adult (67 kg, ALB 41 g/L, BILI 0.43 mg/dL): CL 2.890 vs 2.93 (-1.4%),
+#   AUC at BSA 1.78 m^2 = 763.7 vs 763 (+0.1%).
+ped_typ <- cl_check |> dplyr::filter(scenario == "Median pediatric (42 kg, Phase 2)")
+adult_typ <- cl_check |> dplyr::filter(scenario == "Reference adult (67 kg, Phase 3)")
+stopifnot(abs(ped_typ$cl_sim / 2.11 - 1) < 0.05)
+stopifnot(abs(ped_typ$auc_formula / 698 - 1) < 0.12)
+stopifnot(abs(adult_typ$cl_sim / 2.93 - 1) < 0.05)
+stopifnot(abs(adult_typ$auc_formula / 763 - 1) < 0.05)
+
+# Verify stratified proportional residual error switch
+ruv_ph1_early <- sim_typ |>
+  dplyr::filter(scenario == "Reference adult (67 kg, Phase 1)", time == 1.5) |>
+  dplyr::pull(propSd)
+ruv_ph1_late <- sim_typ |>
+  dplyr::filter(scenario == "Reference adult (67 kg, Phase 1)", time == 2.0) |>
+  dplyr::pull(propSd)
+ruv_ph3_late <- sim_typ |>
+  dplyr::filter(scenario == "Reference adult (67 kg, Phase 3)", time == 2.0) |>
+  dplyr::pull(propSd)
+
+stopifnot(abs(ruv_ph1_early - sqrt(0.207)) < 1e-10)
+stopifnot(abs(ruv_ph1_late - sqrt(0.0347)) < 1e-10)
+stopifnot(abs(ruv_ph3_late - sqrt(0.207)) < 1e-10)
+
+cl_check |>
+  dplyr::mutate(
+    TBILI_mgdl = round(TBILI / 17.1, 3),
+    cl_sim = round(cl_sim, 3),
+    auc_formula = round(auc_formula, 1)
+  ) |>
+  dplyr::select(scenario, WT, ALB, TBILI_mgdl, cl_sim, auc_formula) |>
+  dplyr::rename(
+    "Scenario" = scenario,
+    "WT (kg)" = WT,
+    "ALB (g/L)" = ALB,
+    "TBILI (mg/dL)" = TBILI_mgdl,
+    "Typical CL (L/h)" = cl_sim,
+    "Typical AUC0-inf (ng*h/mL)" = auc_formula
+  ) |>
+  knitr::kable(caption = "Deterministic covariate verification against Supplementary Table 5.")
+```
+
+# PKNCA validation
+
+Non-compartmental analysis is computed with `PKNCA` on the dense single-dose
+simulation (0-720 h) for both virtual cohorts, using `Cc ~ time | treatment + id`
+and `amt ~ time | treatment + id`.
+
+```{r pknca}
+sim_nca <- sim_sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee a time = 0 row per (id, treatment); pre-infusion Cc = 0
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+
+dose_df <- events_sd |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE,
+  cl.obs = TRUE
+)
+
+pknca_units <- PKNCA::pknca_units_table(
+  concu = "ng/mL",
+  doseu = "mg",
+  timeu = "h",
+  conversions = data.frame(
+    PPORRESU = "mg/(h*ng/mL)",
+    PPSTRESU = "L/h"
+  )
+)
+
+nca_data <- PKNCA::PKNCAdata(
+  conc_obj,
+  dose_obj,
+  intervals = intervals,
+  units = pknca_units
+)
+nca_res <- PKNCA::pk.nca(nca_data)
+
+nca_res_std <- as.data.frame(nca_res$result) |>
+  dplyr::mutate(PPORRES = dplyr::if_else(!is.na(PPSTRES), PPSTRES, PPORRES))
+
+# Verify PKNCA AUC0-inf reproduces exact 1000 * Dose / CL across every subject
+# (measured max relative difference ~0.005 on the dense 0-720 h grid).
+auc_identity <- nca_res_std |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::select(id, treatment, auc_nca = PPORRES) |>
+  dplyr::inner_join(ind_pk, by = c("id", "treatment")) |>
+  dplyr::mutate(rel_err = abs(auc_nca / auc_exact - 1))
+stopifnot(nrow(auc_identity) == nrow(all_subj))
+stopifnot(max(auc_identity$rel_err) < 0.02)
+
+nca_summary <- nca_res_std |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life", "cl.obs")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    med = median(PPORRES, na.rm = TRUE),
+    p05 = quantile(PPORRES, 0.05, na.rm = TRUE),
+    p95 = quantile(PPORRES, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    summary = sprintf("%.2f (%.2f-%.2f)", med, p05, p95)
+  ) |>
+  dplyr::select(treatment, PPTESTCD, summary) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = summary) |>
+  dplyr::select(treatment, cmax, tmax, aucinf.obs, half.life, cl.obs)
+
+nca_summary |>
+  dplyr::rename(
+    "Cohort" = treatment,
+    "Cmax (ng/mL)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-inf (ng*h/mL)" = aucinf.obs,
+    "t1/2 (h)" = half.life,
+    "CL (L/h)" = cl.obs
+  ) |>
+  knitr::kable(
+    caption = "Simulated single-dose PKNCA summary: median (5th-95th percentile)."
+  )
+```
+
+## Comparison against published NCA and PK summaries
+
+Casanova et al. (2025) report individual post hoc predicted medians for
+clearance and dose-normalized AUC (normalized to 1.24 mg/m^2 eribulin free
+base) for the pooled pediatric PK cohort (`N = 83`, Supplementary Table 6:
+CL 2.11 L/h, dose-normalized AUC 698 ng*h/mL) and adult patients (main text
+Pharmacokinetics section: CL 2.93 L/h, dose-normalized AUC 763 ng*h/mL).
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~treatment, ~aucinf.obs, ~cl.obs,
+  "Pediatric (1.24 mg/m^2)", 698, 2.11,
+  "Adult (1.24 mg/m^2)", 763, 2.93
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res_std,
+  reference = published,
+  by = "treatment",
+  params = c("aucinf.obs", "cl.obs"),
+  units = c(aucinf.obs = "ng*h/mL", cl.obs = "L/h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published median dose-normalized AUC0-inf and CL. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# With 47.4% CL IIV (omega^2 = 0.225) on n = 200 subjects, the Monte Carlo SE
+# of the sample median is ~4.2% (4 SE ~= 17%) on top of the ~8-11% structural
+# difference between the virtual pediatric BSA/WT mix and the real 83-patient
+# empirical Bayes estimates. Across 10 independent draws, realized pct_diff
+# spanned 0-23% (CL) and 0-33% (AUC). A 40% Monte Carlo gate guards against
+# unit or parameter transcription errors while remaining thread-count-safe;
+# the deterministic typical-value gate in `typical-checks` enforces <5-12%.
+sim_medians <- nca_res_std |>
+  dplyr::filter(PPTESTCD %in% c("aucinf.obs", "cl.obs")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(sim_med = median(PPORRES, na.rm = TRUE), .groups = "drop")
+
+ref_long <- published |>
+  tidyr::pivot_longer(cols = c(aucinf.obs, cl.obs), names_to = "PPTESTCD", values_to = "ref_med")
+
+check_cmp <- dplyr::inner_join(sim_medians, ref_long, by = c("treatment", "PPTESTCD")) |>
+  dplyr::mutate(pct_diff = abs(sim_med - ref_med) / ref_med * 100)
+
+stopifnot(nrow(check_cmp) == 4L)
+stopifnot(all(check_cmp$pct_diff < 40))
+```
+
+Deterministic typical-value predictions match Casanova et al. (2025) closely
+(pediatric CL 2.13 vs. 2.11 L/h, +1.1%; pediatric dose-normalized AUC at
+BSA 1.30 m^2 756 vs. 698 ng*h/mL, +8.3%; adult CL 2.89 vs. 2.93 L/h, -1.4%;
+adult dose-normalized AUC 764 vs. 763 ng*h/mL, +0.1%), with an adult terminal
+half-life of ~40 h. Any starred (`*`, >20% difference) pediatric row in the
+stochastic comparison table above reflects 200-subject Monte Carlo sampling
+variability from the large CL IIV (`omega^2 = 0.225`, 47.4% CV) combined with
+approximating the 83-patient pediatric BSA/weight distribution from summary
+statistics rather than a structural discrepancy.
+
+# Assumptions and deviations
+
+* **Three-compartment topology (Supplementary Table 5 footnote typo):**
+  The footnote of Supplementary Table 5 prints "Q3, inter-compartment clearance
+  from V2 to V3", which would specify a catenary (`V1 <-> V2 <-> V3`) chain
+  giving an unphysiological terminal half-life of ~75.9 h at 67 kg. The main
+  text specifies a three-compartment model with linear elimination from the
+  central compartment extending the adult Eisai model of Majid et al. (2014)
+  (NONMEM `ADVAN11 TRANS4` mammillary topology, `V1 <-> V2` via `Q2` and
+  `V1 <-> V3` via `Q3`), which yields a terminal half-life of 40.2 h at 67 kg
+  (matching eribulin's published ~40 h terminal half-life). The mammillary
+  structure is implemented.
+* **Eribulin free base vs. mesylate dosing:** Clinical trials administer
+  1.4 mg/m^2 eribulin mesylate, which equals 1.24 mg/m^2 eribulin free base
+  (Casanova 2025 Pharmacokinetics section; Supplementary Table 6 footnote b).
+  Doses must be supplied to this model in mg of eribulin free base; using
+  unconverted mesylate amounts would overestimate plasma concentrations and
+  AUC by ~13%.
+* **Covariate unit conversions and Supplementary Table 4 bilirubin unit typo:**
+  Canonical `ALB` (g/L) and `TBILI` (umol/L) are converted inline to g/dL
+  (`ALB * 0.1`) and mg/dL (`TBILI / 17.1`) to match the Supplementary Table 5
+  equations `(ALB/4.1)^0.734` and `(BILI/0.43)^(-0.143)`. Supplementary Table 4
+  prints the pediatric bilirubin header unit as "IU/L" (median 0.351, range
+  0.100-2.300), which is a typographical error for mg/dL.
+* **Stratified proportional residual error:** Supplementary Table 5 reports two
+  proportional error variances: `sigma^2 = 0.0347` (18.6% CV) for "Phase 1
+  studies" and `sigma^2 = 0.207` (45.5% CV) for "Phase 2/3 studies/TAD <= 1.5 h".
+  This is implemented as the union: `propSd_Cc_phase1 = sqrt(0.0347)` applies
+  when `STUDY_PHASE2 == 0` and `STUDY_PHASE3 == 0` and `tad() > 1.5 h`, while
+  `propSd_Cc_phase23 = sqrt(0.207)` applies to Phase 2/3 studies or any
+  observation with `tad() <= 1.5 h`.
+* **Infusion duration and virtual cohort demographics:** Casanova et al. (2025)
+  do not specify the exact IV infusion duration; simulations use a 5-minute
+  (`5/60` h) IV infusion consistent with approved eribulin mesylate
+  administration (2-5 minutes), which does not affect `AUC0-inf` or `CL`.
+  Baseline demographics for the 478 pooled adults are not tabulated in the
+  article, so the virtual adult cohort is centered on the Supplementary Table 5
+  reference covariates (67 kg, 41 g/L albumin, 0.43 mg/dL bilirubin) with
+  typical adult BSA (~1.78 m^2). Because the pediatric virtual cohort
+  approximates the 83-patient body-size and BSA distribution from summary
+  statistics alone and CL carries 47.4% IIV, individual stochastic draws of
+  the pediatric median AUC can differ modestly from the published empirical
+  Bayes median (698 ng*h/mL), whereas deterministic typical-value CL (2.13 vs.
+  2.11 L/h) and mean exposure agree closely.
+* **No published concentration-time VPC:** Neither the main article nor the
+  supplementary appendix contains a plasma concentration-time profile or VPC
+  figure; validation relies on PKNCA reproduction of the published pediatric
+  and adult clearance and dose-normalized AUC medians alongside deterministic
+  covariate and half-life verification.
+* **Errata check:** No correction or erratum notice is present in the PMC JATS
+  XML release metadata (last updated 2025-02-24); publisher online errata feeds
+  could not be queried in an offline build environment.

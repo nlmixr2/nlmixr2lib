@@ -1,0 +1,32 @@
+names:
+- ldh
+role: Serum lactate dehydrogenase (LDH, U/L) biomarker PD output. LDH is the standard
+  clinical marker of intravascular hemolysis and, more generally, of cell turnover
+  / tissue damage; complement-inhibitor and hemolytic-disease PK/PD models take it
+  as a direct or indirect response endpoint.
+source_aliases:
+- alias: LDH
+  note: '`LDH`, `BASELDH`, `TVBLDH` -- Crass 2024 ESM Table 1 LDH control stream (`COMP
+    = (LDH)`, `EFF = BASELDH*(1-EDRUG)`).'
+  from: header
+- alias: BASELDH
+  note: '`LDH`, `BASELDH`, `TVBLDH` -- Crass 2024 ESM Table 1 LDH control stream (`COMP
+    = (LDH)`, `EFF = BASELDH*(1-EDRUG)`).'
+  from: header
+- alias: TVBLDH
+  note: '`LDH`, `BASELDH`, `TVBLDH` -- Crass 2024 ESM Table 1 LDH control stream (`COMP
+    = (LDH)`, `EFF = BASELDH*(1-EDRUG)`).'
+  from: header
+example_models:
+- Crass_2024_pegcetacoplan_ldh.R
+- IrurzunArana_2020_interferon_alfa_2b_ldh_os.R
+notes: 'Counterpart to the existing `LDH` covariate canonical in `inst/references/covariate-columns.md`,
+  following the same covariate-versus-output-state pairing convention already documented
+  for `Hba1c` / `HBA1C`: the covariate entry represents the baseline or observed clinical
+  measurement used as a predictor, and `ldh` is the modelled dynamic output state.
+  Distinct from the `lactate` canonical, which is the plasma L-lactate *metabolite*
+  concentration (mmol/L) in turnover models -- LDH is an enzyme activity (U/L) and
+  a different quantity, the same distinction the covariate register draws between
+  `LDH` and `LACT`.'
+gloss: canonical serum lactate dehydrogenase PD output
+section: Standard clinical PD-output biomarkers

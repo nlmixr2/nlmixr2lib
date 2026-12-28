@@ -31,6 +31,8 @@ Karakitsios_2024_moxifloxacin_human_fromRabbit_pbpk <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
   dosing <- c("depot", "central")
 
+  paper_specific_parameters <- c("ph_ew")
+
   compartmentData <- list(
     depot = list(analyte = "moxifloxacin", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "moxifloxacin", units = "mg", specimen = "plasma", verified = TRUE),
@@ -82,7 +84,7 @@ Karakitsios_2024_moxifloxacin_human_fromRabbit_pbpk <- function() {
     # =====================================================================
     # 3. Species-related lung physiology for humans (Table S4).
     # =====================================================================
-    qlung     <- fixed(356 * 1000) ; label("Lung blood flow rate Qlung (mL/h)")             # Table S4 human blood flow rate = 356 L/hr
+    q_lung     <- fixed(356 * 1000) ; label("Lung blood flow rate Qlung (mL/h)")             # Table S4 human blood flow rate = 356 L/hr
     v_pb      <- fixed(101.195)    ; label("Volume of pulmonary blood VPB (mL)")            # Table S4 human volume of pulmonary blood = 101.195 mL
     v_ew      <- fixed(89.161)     ; label("Volume of lung extracellular water VEW (mL)")   # Table S4 human extracellular volume of lung tissue = 89.161 mL
     v_iw      <- fixed(356.644)    ; label("Volume of lung intracellular water VIW (mL)")   # Table S4 human intracellular volume of lung tissue = 356.644 mL
@@ -96,7 +98,7 @@ Karakitsios_2024_moxifloxacin_human_fromRabbit_pbpk <- function() {
     # =====================================================================
     # 4. Drug- and species-related parameters (Tables S8 and S12).
     # =====================================================================
-    bp        <- fixed(1.045)  ; label("Blood-to-plasma concentration ratio B/P (unitless)")  # Table S8 MXF blood to plasma ratio = 1.045
+    bpr        <- fixed(1.045)  ; label("Blood-to-plasma concentration ratio B/P (unitless)")  # Table S8 MXF blood to plasma ratio = 1.045
     fu_plasma <- fixed(0.7168) ; label("Fraction unbound in plasma fupls (unitless)")         # Table S8 MXF fu plasma = 0.7168
     fu_ew     <- fixed(1)      ; label("Fraction unbound in lung extracellular water fuEW (fraction)")   # Table S8 / Table S12 MXF fu EW = 1 (assumed)
     fu_iw     <- fixed(0.191)  ; label("Fraction unbound in lung intracellular water fuIW (fraction)")   # Table S8 / Table S12 MXF fu IW = 0.191 (equations 5-6)
@@ -146,18 +148,18 @@ Karakitsios_2024_moxifloxacin_human_fromRabbit_pbpk <- function() {
     ps_cells       <- perm_cells * sa_cells * 1e4
     ps_capillaries <- perm_capillaries * sa_capillaries * 1e4
 
-    cblood <- central / vc * bp
+    cblood <- central / vc * bpr
 
     # Capillary flux PB -> EW of unbound non-ionised drug: PB blood
     # concentration divided by B/P gives the PB plasma concentration.
     jcap   <- ps_capillaries *
-      (fu_plasma * fni_plasma * vp_lung / bp - lung_ew * fni_ew)
+      (fu_plasma * fni_plasma * vp_lung / bpr - lung_ew * fni_ew)
     jcells <- ps_cells * (lung_ew * fni_ew - fu_iw * lung_iw * fni_iw)
 
     # 4. Lung, equations (3), (4) and (2), in mass-conserving form (see
     #    vignette). lung_ew holds the UNBOUND EW concentration; vp_lung and
     #    lung_iw hold TOTAL concentrations.
-    d/dt(vp_lung) <- (qlung * (cblood - vp_lung) - jcap) / v_pb
+    d/dt(vp_lung) <- (q_lung * (cblood - vp_lung) - jcap) / v_pb
     d/dt(lung_ew) <- fu_ew / v_ew * (jcap - jcells)
     d/dt(lung_iw) <- jcells / v_iw
 

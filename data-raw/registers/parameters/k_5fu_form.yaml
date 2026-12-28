@@ -1,0 +1,79 @@
+names:
+- k_5fu_form
+- k_bupg_form
+- k_dfcr_form
+- k_dfur_form
+- k_dol_form
+- k_fbal_form
+- k_gx_form
+- k_megx_form
+- k_norbup_form
+- k_norbupg_form
+- k_oatv_form
+- k_peripheral1_dol_form
+- k_precursor_5fu_form
+- k_xyl_form
+- k_endox_form
+- k_ndmtam_form
+- k_ohtam_form
+- k_urate_form
+- k_xanthine_form
+type: paper-named-param
+role: First-order rate constant for formation of a downstream species, named for what
+  it FORMS rather than for the pool it drains. The family shape is `k_<destination>_form`,
+  where `<destination>` is the registered metabolite suffix (or metabolite-suffixed
+  compartment stem) of the species on the receiving side of the flux; the log-transformed
+  primary form is `lk_<destination>_form`. Reached for when a source parameterises
+  a metabolic step as a rate constant on an AMOUNT rather than as a clearance -- typically
+  because the donating pool has no identifiable volume -- and when a cascade carries
+  two or more sequential or parallel formation steps that can only be told apart by
+  their products. Stratum suffixes attach after the family shape (`lk_precursor_5fu_form_ctl`
+  / `lk_precursor_5fu_form_sdt`).
+source_aliases:
+- alias: K23
+  note: '`K23`, `K34` -- Urien 2005 micro-constant notation for the capecitabine cascade
+    steps (`lk_dfur_form`, `lk_5fu_form`).'
+  from: bullet
+- alias: K12
+  note: '`K12`, `K14`, `K23` -- the lidocaine DDMoRe control stream''s transfer notation
+    (`k_megx_form`, `k_xyl_form`, `k_gx_form`).'
+  from: bullet
+- alias: KConv
+  note: '`KConv` -- Kim 2017 Table 2 and equation 5, the conversion rate constant
+    of the 5-FU precursor to 5-FU (`lk_5fu_form`, the same quantity Urien 2005 calls
+    `K34`).'
+  from: bullet
+- alias: K34
+  note: '`K34`, `K45` -- Chu 2022 Eqs. 1-3 and Table 3B, first-order xanthine-oxidase
+    conversion rate constants for `hypoxanthine -> xanthine` (`lk_xanthine_form`)
+    and `xanthine -> urate` (`k_urate_form`).'
+  from: bullet
+example_models:
+- Urien_2005_capecitabine.R
+- NA_NA_lidocaine.R
+- Kim_2017_tegafur_rat.R
+- Santiago_2020_buprenorphine.R
+- Courlet_2020_atorvastatin.R
+- Dahmane_2013_tamoxifen.R
+- Drevin_2022_daunorubicin.R
+- Jacobs_2019_capecitabine.R
+- Chu_2022_allopurinol.R
+notes: The pattern predates this register (in use since the Urien 2005 and DDMoRe
+  lidocaine extractions); formalised on 2026-09-23 alongside the Kim 2017 tegafur
+  extraction, under the maintainers' ruling of 2026-09-21 (PMC6151713). A new member
+  may be added to the heading without a fresh naming ruling so long as `<destination>`
+  is the registered metabolite suffix or compartment stem of the species formed. Distinct
+  from `lcl_form_<metab>`, which is the same concept expressed as a CLEARANCE and
+  is the preferred spelling whenever the donating compartment has a volume, so the
+  flux can be written `cl_form_<metab> * central / vc`. Distinct from `kmet`, which
+  names the rate constant for the pool it drains out of (`central`) and so cannot
+  separate two parallel formation routes. Distinct from `k_presystemic_central_<metab>`,
+  whose source is the `presystemic` compartment holding already-absorbed drug and
+  whose destination is a metabolite `central_<metab>`; `k_precursor_5fu_form` instead
+  drains the dosing `depot` itself as one branch of a competing-route absorption step
+  and lands in an amount-only `precursor_<metab>` pool. Naming the constant for its
+  destination -- rather than by the source paper's `K12` / `K23` digits -- is what
+  keeps the name stable when a state is inserted into the cascade, the same reasoning
+  recorded under `k_presystemic_central`.
+gloss: canonical formation rate constant, named for its destination
+section: Paper-named mechanistic parameters
