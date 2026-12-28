@@ -1,0 +1,38 @@
+names:
+- probite0_ipssqol
+- probitstep1_ipssqol
+- probitstep2_ipssqol
+- probitstep3_ipssqol
+- probitstep4_ipssqol
+- probitstep5_ipssqol
+- probite0_bii
+- probitstep1_bii
+- probitstep2_bii
+- probitstep3_bii
+- probitstep4_bii
+- probitstep5_bii
+- probitstep6_bii
+- probitstep7_bii
+- probitstep8_bii
+- probitstep9_bii
+- probitstep10_bii
+- probitstep11_bii
+- probitstep12_bii
+type: paper-named-param
+role: The ordered-probit counterpart of `logite0` / `logitstep<m>`, suffixed by the
+  score whose cut-offs they are. In a joint bounded-integer (BI) model several scales
+  share one latent value `f` on a reference scale's probit scale, and a secondary
+  score with grades `0..K` has `P(Y <= m) = pnorm((cut_(m+1) - f) / g)`, where `cut_1
+  = probite0_<score>` and `cut_(m+1) = cut_m + probitstep<m>_<score>`. A score with
+  `K + 1` grades needs `probite0_<score>` plus `probitstep1_<score>..probitstep<K-1>_<score>`.
+  Kept on the latent (z-score) scale the source estimates them on; the per-grade probabilities
+  feed the unnamed rxode2 ordinal endpoint `<score> ~ c(p0, p1, ..., p<K-1>)`.
+example_models: Lyauk_2021_degarelix_joint_bi.R
+notes: The suffix names the score, so one model can carry the cut-offs of several
+  scales. Extend the family with `probite0_<score>` / `probitstep<m>_<score>` for
+  further scales. The scale g of the BI probabilities is a separate parameter (`addSd_<score>probit`
+  when it is also the residual SD of a latent observation, `gsd_<score>` when it is
+  not).
+gloss: canonical ordered-probit cut-offs of a score placed on another score's latent
+  scale
+section: Paper-named mechanistic parameters

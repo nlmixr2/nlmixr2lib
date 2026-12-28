@@ -1,0 +1,35 @@
+names:
+- miltefosine
+role: Miltefosine drug-name suffix for drug-specific parameters in multi-drug PD models
+  (`lslope_miltefosine`, `slope_miltefosine`), and for K-PD compartments and rate
+  constants (`depot_kpd_miltefosine`, `lkel_miltefosine`) should a future model need
+  them.
+source_aliases:
+- alias: MF
+  note: '`MF` (Verrest 2024 Table 2 `lambda_MF`), `MIL`, `HePC` (hexadecylphosphocholine),
+    `Impavido`.'
+  from: header
+- alias: lambda_MF
+  note: '`MF` (Verrest 2024 Table 2 `lambda_MF`), `MIL`, `HePC` (hexadecylphosphocholine),
+    `Impavido`.'
+  from: header
+- alias: MIL
+  note: '`MF` (Verrest 2024 Table 2 `lambda_MF`), `MIL`, `HePC` (hexadecylphosphocholine),
+    `Impavido`.'
+  from: header
+- alias: HePC
+  note: '`MF` (Verrest 2024 Table 2 `lambda_MF`), `MIL`, `HePC` (hexadecylphosphocholine),
+    `Impavido`.'
+  from: header
+- alias: Impavido
+  note: '`MF` (Verrest 2024 Table 2 `lambda_MF`), `MIL`, `HePC` (hexadecylphosphocholine),
+    `Impavido`.'
+  from: header
+example_models: Verrest_2024_leishmania.R
+notes: Full INN name (lowercase) per the `sunitinib` / `irinotecan` precedent. In
+  `Verrest_2024_leishmania.R` the miltefosine concentration itself is not an ODE state
+  -- it arrives as the `CP_MILTEFOSINE_UGML` covariate -- so only the kill-slope parameter
+  carries the suffix. The registry's standalone miltefosine popPK model is `Dorlo_2017_miltefosine.R`,
+  which needs no suffix because miltefosine is its sole analyte.
+gloss: canonical miltefosine drug-name suffix
+section: K-PD virtual drug compartments

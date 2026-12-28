@@ -1,0 +1,48 @@
+names:
+- IC50_NEURAMINIDASE
+type: continuous
+scope: general
+units: nM
+description: 'Half-maximal inhibitory concentration of a neuraminidase-inhibitor antiviral
+  against the neuraminidase (NA) enzyme of the influenza virus a subject is infected
+  with, measured in vitro by fluorometric NA-inhibition assay. Supplied as a per-subject
+  (time-fixed) data column so that one exposure-response model can span several infecting
+  strains: unlike `IC50_SERT`, where the target is fixed and the potency varies across
+  drugs, here the drug is fixed and the potency varies across viruses. A property
+  of the virus, not of the patient. Units: document per model via `covariateData[[IC50_NEURAMINIDASE]]$units`;
+  uM is also used in the source literature and must be converted.'
+source_aliases:
+- alias: IC50
+  note: '`IC50` -- the printed variable name in Rayner 2013 Tables 2, 5 and 6 (written
+    `IC50 (nM)` as a table row label); same orientation, no value transformation.'
+  from: bullet
+example_models:
+- Rayner_2013_oseltamivir_symptomscore.R
+- Rayner_2013_oseltamivir_symptomalleviation.R
+- Rayner_2013_oseltamivir_shedding.R
+notes: 'Reference: paper-specific; `covariateReferences()` reads it from the equation,
+  and `covariateData[[IC50_NEURAMINIDASE]]$notes` states it with its source. In the
+  founding models the reference is 0.18 nM (influenza A/Texas/36/91 (H1N1)) and the
+  single comparison level is 16.76 nM (influenza B/Yamagata/16/88). Member of the
+  `IC50_<TARGET>` family founded by `IC50_SERT`, whose Notes declare the family extensible
+  without a fresh naming decision, with `<TARGET>` the upper-case common abbreviation
+  of the molecular target. The literal abbreviation for influenza neuraminidase is
+  `NA`, which would give `IC50_NA` -- rejected because a data column of that name
+  reads as "IC50 not available" to any R user, so the target is spelled out here.
+  Follow that precedent for any future target whose abbreviation collides with an
+  R reserved word or missing-value literal. **A model with only two observed IC50
+  levels has fitted a two-level categorical contrast, not a slope**: a consuming model
+  must recover the indicator from the printed reference value (`highIc50 <- (IC50_NEURAMINIDASE
+  > ic50_ref)`) rather than interpolating, and must say in `covariateData[[...]]$notes`
+  that intermediate values are unsupported. When the IC50 column is perfectly collinear
+  with study identity -- which happens whenever each study inoculated one strain --
+  record that in the notes; Rayner 2013 describes its own IC50 covariate as "a surrogate
+  for study name or virus type", and the whole point of retaining it is to show that
+  strain identity does not drive the exposure-response relationship. Do not use this
+  column for an antiviral whose target is not neuraminidase (register the appropriate
+  `IC50_<TARGET>` sibling), and do not overload it with an EC50 from a plaque-reduction
+  or hollow-fibre infection model, which measures inhibition of viral replication
+  rather than of the enzyme and takes systematically different values.'
+gloss: canonical for the neuraminidase-inhibition IC50 of an infecting influenza virus
+  supplied as a data column
+section: Receptor-binding ligand selection and pharmacological-chain inputs

@@ -1,0 +1,33 @@
+names:
+- ACMPAG_CC
+type: continuous
+scope: specific
+units: mg/L
+description: 'Plasma concentration of acyl mycophenolic acid glucuronide (AcMPAG),
+  the acyl-linked glucuronide conjugate of mycophenolic acid (MPA) formed by UGT2B7.
+  Distinct from MPAG, the inactive 7-O-phenolic glucuronide formed by UGT1A9: AcMPAG
+  is pharmacologically active (it inhibits inosine monophosphate dehydrogenase and
+  has been implicated in the gastrointestinal toxicity of mycophenolate mofetil).
+  Used as a metabolite-exposure covariate on the apparent clearance of the parent
+  MPA. Units: Document per-model via `covariateData[[ACMPAG_CC]]$units`.'
+source_aliases:
+- alias: AcMPAG
+  note: '`AcMPAG` -- Maizaud 2025 S1 File mrgsolve `[PARAM] @annotated @covariates`
+    column name for the Rong 2019 model. The S1 annotation text for that column reads
+    "Mycophenolic acid glucuronide C0" (i.e. MPAG) while both the parameter name and
+    Maizaud 2025 Table 1 identify the **acyl** glucuronide; the parameter name and
+    Table 1 are authoritative.'
+  from: bullet
+example_models: Rong_2019_mycophenolic_acid.R
+notes: 'Reference: enters as an **uncentered** power term `ACMPAG_CC^exponent` on
+  CL/F. Reference value observed: 0.54 mg/L (Rong 2019 as transcribed in the Maizaud
+  2025 S1 File mrgsolve `@covariates` defaults). The `_CC` suffix follows the concentration-column
+  convention already used by `CONMED_SILDENAFIL_NMETAB_CC`. Unlike that canonical,
+  which carries the metabolite of a **co-medication**, `ACMPAG_CC` carries the study
+  drug''s **own** metabolite acting on the parent''s clearance, so it is not a member
+  of the `CONMED_*` family. Consuming models must state whether the value is a trough
+  (C0) or a time-averaged concentration; Rong 2019 as transcribed does not disambiguate,
+  and the S1 annotation''s "C0" wording is the only hint. Companion canonicals `AUC_MPAG`
+  and `AUC_MPA` registered in the same pass.'
+gloss: canonical for acyl mycophenolic acid glucuronide (AcMPAG) plasma concentration
+section: Drug exposure metrics

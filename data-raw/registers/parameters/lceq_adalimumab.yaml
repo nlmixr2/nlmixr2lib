@@ -1,0 +1,21 @@
+names:
+- lceq_adalimumab
+type: log-transformed-pk
+role: Log of a constant, in units of the modelled drug's concentration, that REPLACES
+  the drug-concentration driver of an Imax / Emax function in an arm treated with
+  adalimumab whose PK is not modelled, `inh = imax * ceq_adalimumab / (ic50 + ceq_adalimumab)`.
+  Bare form `ceq_adalimumab`.
+source_aliases:
+- alias: PADLM
+  note: '`PADLM` -- Kosinsky 2026 Equation (2) and Table 3 (''Parameter of the ADLM
+    with concomitant MTX treatment effect'', ug/mL).'
+  from: bullet
+example_models:
+- Kosinsky_2026_olokizumab_das28crp.R
+- Kosinsky_2026_olokizumab_cdai.R
+notes: Member of the `ceq_<drug>` family (see [[lceq_mtx]]). In the founding paper
+  the term already includes the concomitant methotrexate, so the adalimumab arm's
+  driver carries no separate `ceq_mtx`.
+gloss: canonical log-transformed concentration-equivalent of an adalimumab treatment
+  effect
+section: Paper-named mechanistic parameters

@@ -1,0 +1,24 @@
+names:
+- ph_csf
+- ph_ecf
+- ph_icf
+- pkb
+- sa_bcsfb
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  ph_csf: cerebrospinal fluid pH.
+  ph_ecf: brain extracellular fluid pH.
+  ph_icf: brain intracellular fluid pH.
+  pkb: basic ionization constant.
+  sa_bcsfb: blood-CSF barrier surface area.
+example_models:
+- Gulave_2025_morphine_pbpk.R
+- Hirasawa_2022_acetaminophen_microdialysis_rat_pbpk.R
+- Saleh_2021_acetaminophen_human_pbpk.R
+- Saleh_2023_cefadroxil_mouse_pbpk.R
+- Sun_2025_acyclovir_pbpk.R
+- vanValkengoed_2025_morphine_rat_pbpk.R
+gloss: canonical parameters shared by the Gulave 2025, Hirasawa 2022, Saleh 2021,
+  Saleh 2023, Sun 2025, vanValkengoed 2025 models
+section: Parameters shared within one model lineage

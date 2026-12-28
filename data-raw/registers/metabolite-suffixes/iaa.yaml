@@ -1,0 +1,14 @@
+names:
+- iaa
+role: Indole-3-acetic acid (IAA), the major MAO-A-formed metabolite of N,N-dimethyltryptamine
+  (DMT). IAA is also present endogenously at high levels, so it is typically assayed
+  and modelled as the increment over baseline.
+source_aliases:
+- alias: IAA
+  note: '`IAA`, `CL(m)`, `V(m)` -- Eckernas 2022 paper notation.'
+  from: header
+example_models: Eckernas_2022_dimethyltryptamine.R
+notes: Token is the paper's own abbreviation, following the `sn38` / `m6g` precedent
+  of abbreviated metabolite suffixes.
+gloss: canonical indole-3-acetic acid suffix
+section: Metabolite / sibling-drug / payload suffixes

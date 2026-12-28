@@ -1,0 +1,15 @@
+names:
+- depot_brain
+role: Intranasal direct-to-brain depot.
+source_aliases:
+- alias: Abs
+  note: '`Abs` -- Kaikousidis 2023 Figure 4, the absorption compartment at the end
+    of the delayed nose-to-brain transit chain, drained into `brain` at `ka_brain`.'
+  from: bullet
+example_models:
+- Stevens_2012_remoxipride.R
+- Kaikousidis_2023_donepezil_intranasal_meandata_mouse.R
+- Kaikousidis_2023_donepezil_intranasal_rawdata_mouse.R
+- Kaikousidis_2023_donepezil_combined_mouse.R
+gloss: canonical intranasal direct-to-brain depot
+section: Depot dosing-route compartments

@@ -1,0 +1,23 @@
+names:
+- AE_EMESIS
+type: binary
+scope: general
+units: (binary)
+description: 1 = participant has emesis (vomiting) associated with the dose record;
+  0 = no emesis. Vomiting can expel part of an oral dose or change how the remainder
+  of a modified-release tablet is released, so it enters oral popPK models as an effect
+  on bioavailability or on the split between absorption pathways.
+reference_category: 0 (no emesis).
+source_aliases:
+- alias: Emesis
+  note: '`Emesis` -- the FDA NDA 021992 SUPPL-42 Pharmacometrics Review Table 2 row
+    name (`Emesis on F1`, theta26) for the sponsor''s desvenlafaxine pediatric popPK
+    model.'
+  from: bullet
+example_models: FDA_2018_desvenlafaxine.R
+notes: Member of the `AE_<EVENT>` family founded by `AE_DIARRHEA`; the same per-dose-record
+  versus per-subject guidance applies, and a model should say in its `notes` which
+  one the source used (the FDA 2018 desvenlafaxine review does not say). Distinct
+  from a `CONMED_<INN>` antiemetic indicator.
+gloss: canonical for treatment-emergent emesis indicator
+section: Treatment-emergent adverse-event indicators
