@@ -1,0 +1,28 @@
+names:
+- ASSAY_LOQ5
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the sample was quantified after the assay's lower limit of quantification
+  was raised to 5 mg/L (in the founding model, vancomycin samples measured by enzyme-linked
+  immunosorbent assay after the 2005 change); 0 = quantified before the change, when
+  the same assay's LOQ was 0.5 mg/L. Used to select an era-specific residual-error
+  model when one residual error cannot describe data quantified under both limits.
+  Per sample (the era is set by when the sample was assayed).
+reference_category: 0 (the earlier era, LOQ 0.5 mg/L).
+example_models: Mehrotra_2012_vancomycin.R
+notes: 'Ratified by the maintainers 2026-12-23 as a member of the `ASSAY_<method>`
+  family, modelled on `ASSAY_BATCH2`: the method is the same in both eras and only
+  its quantification limit changed, so the indicator carries measurement precision,
+  never a concentration-scale bias. The bare number in the name is the LOQ in mg/L
+  of the era coded 1; a model whose assay changed between other limits states them
+  in its own `covariateData` notes. Distinct from `LLOQ`, which is a continuous per-observation
+  limit that MULTIPLIES an additive residual SD (`addSd * LLOQ`) rather than selecting
+  between separately estimated error models. Distinct from `ELISA` and the other method
+  indicators, which contrast two different analytical methods. Enters the residual-error
+  model only; a simulation of a new population sets it to 0. Selects the residual-error
+  stratum levels `loq05` / `loq5` (see `inst/references/parameter-names.md`, Stratum-suffixed
+  parameters).'
+gloss: canonical for the post-change limit-of-quantification era indicator within
+  one assay
+section: Formulation / assay / study

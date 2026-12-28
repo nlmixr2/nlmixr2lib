@@ -102,10 +102,10 @@ and compartments), "S2" the S2 File (Fitting results and simulations).
 | `rdens_tumorrest` | 266 nmol/L | S1 Table A |
 | `rdens_prostate` = `rdens_tumorrest` x 0.1 | 26.6 nmol/L | S1 Table A |
 | `rdens_liver` / `rdens_spleen` / `rdens_gi` = `rdens_prostate` x 0.05 / 0.02 / 0.06 | 1.33 / 0.532 / 1.596 nmol/L | S1 Table A |
-| `fperf_tumor` | 0.5 mL/min/g | Methods; S1 Table A |
-| `fperf_prostate` | 0.18 mL/min/g (times 1 - H) | S1 Table A |
+| `q_tumor_density` | 0.5 mL/min/g | Methods; S1 Table A |
+| `q_prostate_density` | 0.18 mL/min/g (times 1 - H) | S1 Table A |
 | `fperf_salgland` | 0.16 mL/min/g | Table 2, Median row |
-| `kps_tumor`, `kps_prostate`, `kps_muscle`, `kps_liver` | 0.6, 0.1, 0.02, 2 mL/min/g | S1 Table A |
+| `ps_tumor_density`, `ps_prostate_density`, `ps_muscle_density`, `ps_liver_density` | 0.6, 0.1, 0.02, 2 mL/min/g | S1 Table A |
 | `phi_gfr`, `f_ex` | 0.66, 0.96 | S1 Table A |
 | `bgcorr_tumor1`, `bgcorr_tumor2` | 0 | Typical patient; per-patient fits in S2 (see Assumptions) |
 | `V_P = 2.8 (1 - H) BSA`, `F = 1.23 V_P` per min | n/a | S1 Table A and footnote b |

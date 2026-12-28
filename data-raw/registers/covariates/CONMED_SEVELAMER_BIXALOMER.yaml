@@ -1,0 +1,38 @@
+names:
+- CONMED_SEVELAMER_BIXALOMER
+- CONMED_CALCIUM_CARBONATE
+- CONMED_LANTHANUM_CARBONATE
+- CONMED_FERRIC_CITRATE
+- CONMED_SUCROFERRIC_OXYHYDROXIDE
+type: binary
+scope: general
+units: (binary)
+description: '1 = the named phosphate binder was coadministered at this record; 0
+  = not. Five members of the `CONMED_<INN>` family sharing one register entry because
+  they share one role: each is an oral phosphate binder that can chelate a coadministered
+  drug in the gut lumen, and the source estimates a separate effect per agent. `CONMED_SEVELAMER_BIXALOMER`
+  pools the two synthetic polymer binders (sevelamer hydrochloride and bixalomer);
+  the other four name one metal-based binder each (calcium carbonate, lanthanum carbonate,
+  ferric citrate hydrate, sucroferric oxyhydroxide). Time-varying when built from
+  daily administration records.'
+reference_category: 0 (no concomitant exposure to the named agent).
+source_aliases:
+- alias: SBUSE
+  note: '`SBUSE`, `CUSE`, `LUSE`, `FUSE`, `SCUSE` -- used in `Takada_2022_roxadustat.R`
+    (Takada 2022 Table 4 rows ''SBUSE on F1'', ''CUSE on F1'', ''LUSE on F1'', ''FUSE
+    on F1'', ''SCUSE on F1'', in that order).'
+  from: bullet
+example_models: Takada_2022_roxadustat.R
+notes: Use these when a source resolves the phosphate-binder effect by agent; use
+  the class-level `CONMED_PHOSBINDER` when the source pools all binders into one indicator.
+  A model that needs "any binder" from the agent indicators derives it inside `model()`
+  (e.g. `1 - prod(1 - indicator)`) rather than requiring a redundant `CONMED_PHOSBINDER`
+  column, so the two cannot disagree. `CONMED_CALCIUM_CARBONATE` encodes calcium carbonate
+  taken as a phosphate binder (luminal chelation); calcium carbonate taken as an antacid
+  belongs under `CONMED_ANTACID` (see that entry). `CONMED_FERRIC_CITRATE` is ferric
+  citrate taken as a phosphate binder, distinct from oral iron supplementation. The
+  pooled `CONMED_SEVELAMER_BIXALOMER` name follows the source's grouping 'due to the
+  same mechanism of action and similar effects on bioavailability'; register `CONMED_SEVELAMER`
+  or `CONMED_BIXALOMER` separately if a later source separates them.
+gloss: canonical for agent-specific concomitant phosphate-binder indicators
+section: Concomitant / prior medication

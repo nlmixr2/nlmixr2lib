@@ -1,0 +1,19 @@
+names:
+- STUDY_GOSH
+type: binary
+scope: specific
+units: (binary)
+description: 1 = FVIII sample from the Great Ormond Street Hospital (GOSH), London,
+  retrospective pediatric perioperative cohort (87 children with severe hemophilia
+  A undergoing central-venous-access-device surgery; centre 6 in Preijers 2021); 0
+  = otherwise. Time-fixed per subject.
+reference_category: 0 (Netherlands centres 1, 2, 3 when `STUDY_OPTICLOT_CTR45` is
+  also 0).
+example_models: Preijers_2021_factor_viii.R
+notes: Member of the auto-approved `STUDY_<id>` family, marking a recruiting site
+  that is also a separate data source (the external-validation cohort that Preijers
+  2021 pooled with the Hazendonk 2016 data). Acts on residual error only. Mutually
+  exclusive with `STUDY_OPTICLOT_CTR45`.
+gloss: canonical for Great Ormond Street Hospital (London) pediatric hemophilia cohort
+  indicator
+section: Formulation / assay / study

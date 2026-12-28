@@ -1,0 +1,23 @@
+names:
+- TBILIR
+type: continuous
+scope: general
+units: (ratio)
+description: Baseline total serum bilirubin divided by the reporting laboratory's
+  upper limit of normal (`TBILI_observed / ULN_TBILI`). Dimensionless. Used when a
+  multi-site analysis pools laboratories with different reference ranges.
+source_aliases:
+- alias: BILN
+  note: '`BILN` -- Cerou 2026 Table 3 and Data S4 (''normalized bilirubin''; `logtBILN
+    = log(BILN/0.296)`).'
+  from: bullet
+example_models: Cerou_2026_tusamitamab_tgi_pfs.R
+notes: 'Reference: enters as `log(TBILIR / <median>)` (power form). Reference values
+  observed: 0.296 (Cerou 2026 joint tumour-size / PFS model, nsq NSCLC Phase I median).
+  Member of the `<analyte>R` ULN-ratio family with `ALBR`, `ALPR`, `LDHR` and `ASTR`;
+  named for the registered absolute-bilirubin stem `TBILI` (umol/L) plus the family''s
+  `R` suffix. Never substitute `TBILI` for `TBILIR`: a model calibrated on a ratio
+  near 0.3 is badly wrong if fed a value in umol/L.'
+gloss: canonical for total bilirubin normalized to the laboratory's upper limit of
+  normal
+section: Laboratory / disease-activity

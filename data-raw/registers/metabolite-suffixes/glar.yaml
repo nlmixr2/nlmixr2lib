@@ -1,0 +1,11 @@
+names:
+- glar
+role: Insulin glargine (long-acting basal insulin analogue). Drives `depot_glar` /
+  `central_glar`, `lka_glar` / `lcl_glar` / `lvc_glar`, `Cc_glar` and `propSd_glar`.
+source_aliases:
+- alias: Glar
+  note: '`Glar` -- Tham 2017 Supplement Methods.'
+  from: header
+example_models: Tham_2017_insulin.R
+gloss: canonical insulin glargine sibling-drug suffix
+section: Subcutaneous insulin product suffixes

@@ -1,0 +1,633 @@
+---
+title: "Midazolam and triazoles CYP3A4/CYP3A5 inhibition in vitro (Yamazaki 2010)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Midazolam and triazoles CYP3A4/CYP3A5 inhibition in vitro (Yamazaki 2010)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Yamazaki and colleagues examined how polymorphic hepatic cytochrome P450 3A5
+(*CYP3A5*) expression alters the metabolic clearance of midazolam and the
+inhibitory potency of three triazole antifungal drugs (itraconazole,
+fluconazole, and voriconazole). Alongside a review of prior *in vitro*
+inhibition constants (Tables 1 and 2) and molecular docking poses (Figure 1),
+the authors reported original nonlinear-regression Michaelis-Menten and
+competitive inhibition parameters ($V_{\max}$, $K_m$, and $K_i$) for midazolam
+1'-hydroxylation across four distinct enzyme preparations (Table 3):
+
+1. Recombinant human CYP3A4 expressed in *Escherichia coli* membranes;
+2. Recombinant human CYP3A5 expressed in *Escherichia coli* membranes;
+3. Human liver microsomes (HLM) genotyped as *CYP3A5\*3/\*3* (poor P450 3A5
+   expressers); and
+4. Human liver microsomes genotyped as *CYP3A5\*1/\*3* (P450 3A5 expressers).
+
+Because each of the four systems was fitted independently -- and because the
+recombinant systems express $V_{\max}$ per nmol P450 3A whereas the HLM systems
+express $V_{\max}$ per mg microsomal protein -- they are packaged as four
+independent model files linked to this shared article.
+
+```{r models}
+mod_3a4 <- rxode2::rxode(readModelDb("Yamazaki_2010_midazolam_rcyp3a4"))
+mod_3a5 <- rxode2::rxode(readModelDb("Yamazaki_2010_midazolam_rcyp3a5"))
+mod_hlm33 <- rxode2::rxode(readModelDb("Yamazaki_2010_midazolam_hlm_cyp3a5_33"))
+mod_hlm13 <- rxode2::rxode(readModelDb("Yamazaki_2010_midazolam_hlm_cyp3a5_13"))
+```
+
+* Citation: `r mod_3a4$reference`
+* Article: [Br J Clin Pharmacol 2010;69(6):593-597](https://doi.org/10.1111/j.1365-2125.2010.03656.x)
+
+```{r model-overview}
+overview <- tibble::tribble(
+  ~model_name, ~enzyme_system, ~vmax_units, ~source_row,
+  "Yamazaki_2010_midazolam_rcyp3a4", "Recombinant human CYP3A4 (E. coli membranes)", "nmol/min/nmol P450 3A", "Table 3, Recombinant P450 3A4",
+  "Yamazaki_2010_midazolam_rcyp3a5", "Recombinant human CYP3A5 (E. coli membranes)", "nmol/min/nmol P450 3A", "Table 3, Recombinant P450 3A5",
+  "Yamazaki_2010_midazolam_hlm_cyp3a5_33", "Genotyped HLM, CYP3A5*3/*3 (poor expressers)", "nmol/min/mg protein", "Table 3, Liver microsomes 3A5*3/*3",
+  "Yamazaki_2010_midazolam_hlm_cyp3a5_13", "Genotyped HLM, CYP3A5*1/*3 (expressers)", "nmol/min/mg protein", "Table 3, Liver microsomes 3A5*1/*3"
+)
+
+overview |>
+  dplyr::rename(
+    "Model name" = model_name,
+    "Enzyme preparation" = enzyme_system,
+    "Vmax units" = vmax_units,
+    "Source location" = source_row
+  ) |>
+  knitr::kable(caption = "Four independent in vitro enzyme-kinetic models extracted from Table 3 of Yamazaki 2010.")
+```
+
+# Experimental system and population metadata
+
+The human liver microsomal preparations genotyped for *CYP3A5\*3/\*3* and
+*CYP3A5\*1/\*3* contained 18 pmol P450 3A4 and 6.1 pmol P450 3A5 per mg protein
+(*CYP3A5\*3/\*3*) and 17 pmol P450 3A4 and 24 pmol P450 3A5 per mg protein
+(*CYP3A5\*1/\*3*), respectively (Table 3 footnote, citing Yamaori *et al.* 2004,
+2005). Assay procedures follow Okada *et al.* (2009, Ref. 14). The same
+metadata are attached programmatically to each model's `$population` slot.
+
+```{r population}
+pop_list <- list(
+  rCYP3A4 = mod_3a4$population,
+  rCYP3A5 = mod_3a5$population,
+  `HLM CYP3A5*3/*3` = mod_hlm33$population,
+  `HLM CYP3A5*1/*3` = mod_hlm13$population
+)
+
+pop_tab <- dplyr::bind_rows(lapply(names(pop_list), function(nm) {
+  p <- pop_list[[nm]]
+  stopifnot("species" %in% names(p), "probe_reaction" %in% names(p))
+  tibble::tibble(
+    system = nm,
+    species = p$species,
+    probe = p$probe_reaction,
+    cyp_content = if (!is.null(p$cyp3a_content)) p$cyp3a_content else "Recombinant isoform (per nmol P450 3A)"
+  )
+}))
+
+pop_tab |>
+  dplyr::rename(
+    "System" = system,
+    "Species / preparation" = species,
+    "Probe reaction" = probe,
+    "CYP3A composition" = cyp_content
+  ) |>
+  knitr::kable(caption = "Programmatic population metadata from the four packaged Yamazaki 2010 models.")
+```
+
+Each model represents a static initial-rate *in vitro* incubation:
+
+* `midazolam` -- static substrate concentration placed in the incubation
+  (`umol/L`, `d/dt(midazolam) = 0`).
+* `itraconazole`, `fluconazole`, `voriconazole` -- static triazole inhibitor
+  concentrations placed in the incubation (`umol/L`, zero rate of change; zero
+  when omitted from the event table).
+* `oh_midazolam` -- accumulated 1'-hydroxymidazolam formed per unit enzyme
+  (`nmol/nmol` P450 3A for recombinant models; `nmol/mg` protein for HLM
+  models).
+* `Cc` -- the canonical single-output observation carrying the instantaneous
+  midazolam 1'-hydroxylation rate `v` (`nmol/min/nmol` or `nmol/min/mg`).
+
+# Source trace and dimensional analysis
+
+Every `ini()` parameter and structural equation in all four files is traced
+below to its exact location in Yamazaki *et al.* (2010). Note that the PDF
+prints micromolar units (`uM`) in Tables 1-5; all concentration constants are
+entered in `umol/L` (`1 uM = 1 umol/L = 1 nmol/mL`).
+
+```{r source-trace}
+trace_tab <- tibble::tribble(
+  ~parameter, ~rcyp3a4, ~rcyp3a5, ~hlm33, ~hlm13, ~source_loc,
+  "lvmax (Vmax)", "log(8) [8 +/- 1 nmol/min/nmol]", "log(15) [15 +/- 1 nmol/min/nmol]", "log(2.0) [2.0 +/- 0.1 nmol/min/mg]", "log(1.5) [1.5 +/- 0.1 nmol/min/mg]", "Table 3 (p. 595)",
+  "lkm (Km)", "log(2) [2 +/- 1 umol/L]", "log(3) [3 +/- 1 umol/L]", "log(5) [5 +/- 2 umol/L]", "log(2) [2 +/- 1 umol/L]", "Table 3 (p. 595)",
+  "lki_itraconazole", "log(0.03) [0.03 +/- 0.01 umol/L]", "log(0.94) [0.94 +/- 0.16 umol/L]", "log(0.13) [0.13 +/- 0.030 umol/L]", "log(0.26) [0.26 +/- 0.032 umol/L]", "Table 3 (p. 595)",
+  "lki_fluconazole", "log(1.9) [1.9 +/- 0.3 umol/L]", "log(21) [21 +/- 10 umol/L]", "log(5.1) [5.1 +/- 1.1 umol/L]", "log(7.4) [7.4 +/- 4.2 umol/L]", "Table 3 (p. 595)",
+  "lki_voriconazole", "log(0.15) [0.15 +/- 0.02 umol/L]", "log(0.20) [0.20 +/- 0.09 umol/L]", "log(0.20) [0.20 +/- 0.12 umol/L]", "log(0.45) [0.45 +/- 0.12 umol/L]", "Table 3 (p. 595)",
+  "addSd", "fixed(0)", "fixed(0)", "fixed(0)", "fixed(0)", "Not reported (Table 3 prints SE only)",
+  "Competitive rate law v", "vmax * S / (km * inh_factor + S)", "vmax * S / (km * inh_factor + S)", "vmax * S / (km * inh_factor + S)", "vmax * S / (km * inh_factor + S)", "Table 3 footnote (competitive Ki by nonlinear regression)",
+  "Static DDI factor inh_factor", "1 + [I]/Ki", "1 + [I]/Ki", "1 + [I]/Ki", "1 + [I]/Ki", "Methods (p. 594) and Table 5 (p. 596)"
+)
+
+trace_tab |>
+  dplyr::rename(
+    "Parameter / equation" = parameter,
+    "rCYP3A4" = rcyp3a4,
+    "rCYP3A5" = rcyp3a5,
+    "HLM CYP3A5*3/*3" = hlm33,
+    "HLM CYP3A5*1/*3" = hlm13,
+    "Source" = source_loc
+  ) |>
+  knitr::kable(caption = "Source trace for all parameters and equations across the four Yamazaki 2010 model files.")
+```
+
+## Dimensional analysis
+
+Every term in the competitive Michaelis-Menten rate law and the product
+accumulation ODE is dimensionally consistent without hidden conversion factors:
+
+```{r dimensional-analysis}
+units_tab <- tibble::tribble(
+  ~symbol, ~recombinant_units, ~hlm_units, ~role,
+  "midazolam, itraconazole, fluconazole, voriconazole", "umol/L (= nmol/mL)", "umol/L (= nmol/mL)", "Static substrate and inhibitor concentrations",
+  "km, ki_itraconazole, ki_fluconazole, ki_voriconazole", "umol/L", "umol/L", "Michaelis and competitive inhibition constants",
+  "inh_factor = 1 + sum([I]/Ki)", "unitless", "unitless", "Apparent Km multiplier; equals static AUCR at low [S]",
+  "vmax", "nmol/min/nmol P450 3A", "nmol/min/mg protein", "Maximum catalytic velocity",
+  "v = Cc = vmax * S / (km * inh_factor + S)", "nmol/min/nmol P450 3A", "nmol/min/mg protein", "Instantaneous 1'-hydroxymidazolam formation rate",
+  "oh_midazolam", "nmol/nmol P450 3A", "nmol/mg protein", "Accumulated 1'-hydroxymidazolam",
+  "d/dt(oh_midazolam) = v", "(nmol/nmol)/min", "(nmol/mg)/min", "Matches state units divided by time (min)",
+  "clint0 = vmax / km, clint_inh = clint0 / inh_factor", "mL/min/nmol P450 3A", "mL/min/mg protein", "Low-substrate intrinsic clearance (since 1 umol/L = 1 nmol/mL)"
+)
+
+units_tab |>
+  dplyr::rename(
+    "Symbol / expression" = symbol,
+    "Recombinant CYP3A4 / CYP3A5" = recombinant_units,
+    "HLM CYP3A5*3/*3 / *1/*3" = hlm_units,
+    "Mechanistic role" = role
+  ) |>
+  knitr::kable(caption = "Dimensional analysis of states, parameters, and derived rates.")
+```
+
+# Simulation and replication of Table 5
+
+To evaluate competitive inhibition directly through `rxode2::rxSolve()`, we
+define a deterministic solver helper that places midazolam and (optionally) one
+triazole inhibitor into their static incubation compartments at `t = 0` and
+samples the incubation at `t = 10 min` (`cmt = "midazolam"` on observation
+rows so every algebraic observable -- `Cc`, `inh_factor`, `clint0`,
+`clint_inh` -- and the accumulated state `oh_midazolam` are returned).
+
+```{r solve-helper}
+solve_incubation <- function(mod, S_vec, inhibitor = "none", I_vec = 0, minutes = 10) {
+  stopifnot(length(S_vec) == length(I_vec) || length(I_vec) == 1L)
+  if (length(I_vec) == 1L) I_vec <- rep(I_vec, length(S_vec))
+
+  rows <- lapply(seq_along(S_vec), function(i) {
+    d_sub <- data.frame(
+      id = i,
+      time = 0,
+      amt = S_vec[i],
+      evid = 1L,
+      cmt = "midazolam",
+      stringsAsFactors = FALSE
+    )
+    d_inh <- if (inhibitor != "none" && I_vec[i] > 0) {
+      data.frame(
+        id = i,
+        time = 0,
+        amt = I_vec[i],
+        evid = 1L,
+        cmt = inhibitor,
+        stringsAsFactors = FALSE
+      )
+    } else {
+      NULL
+    }
+    obs <- data.frame(
+      id = i,
+      time = minutes,
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "midazolam",
+      stringsAsFactors = FALSE
+    )
+    dplyr::bind_rows(d_sub, d_inh, obs)
+  })
+
+  ev <- dplyr::bind_rows(rows)
+  out <- rxode2::rxSolve(
+    mod,
+    events = ev,
+    useLinCmt = FALSE,
+    rtol = 1e-10,
+    atol = 1e-12,
+    returnType = "data.frame"
+  )
+  if (is.null(out$id)) out$id <- 1L
+  out <- out[out$time == minutes, , drop = FALSE]
+  idx <- match(seq_along(S_vec), out$id)
+  stopifnot(!anyNA(idx))
+  out <- out[idx, , drop = FALSE]
+  out$S <- S_vec
+  out$I <- I_vec
+  out$inhibitor <- inhibitor
+  out
+}
+```
+
+## Exact reproduction of Table 5 (*in vivo* AUC fold-increase predictions)
+
+Yamazaki *et al.* Table 5 predicts *in vivo* fold increases in victim-drug AUC
+caused by single oral doses of itraconazole (200 mg), fluconazole (400 mg), and
+voriconazole (400 mg) using the HLM *CYP3A5\*3/\*3* and *CYP3A5\*1/\*3* $K_i$
+values from Table 3 together with package-insert maximal plasma concentrations
+($[I]$) and plasma unbound fractions ($f_u$). Under competitive inhibition at
+low substrate concentration ($[S] \ll K_m$), the ratio of uninhibited to
+inhibited intrinsic clearance equals `inh_factor = 1 + [I]/Ki` (US FDA guidance)
+when dosed with total $[I]$ and `1 + fu * [I] / Ki` (Japanese MHLW Notice) when
+dosed with unbound $[I]_{\text{unbound}} = f_u \cdot [I]$.
+
+```{r table5-validation}
+t5_pub <- tibble::tribble(
+  ~drug_label, ~inhibitor, ~cmax_uM, ~fu_pct, ~pub_33_tot, ~pub_33_unb, ~pub_13_tot, ~pub_13_unb,
+  "Itraconazole 200 mg", "itraconazole", 0.31, 0.2, 3.4, 1.0, 2.2, 1.0,
+  "Fluconazole 400 mg", "fluconazole", 26.0, 88.0, 6.1, 5.5, 4.5, 4.1,
+  "Voriconazole 400 mg", "voriconazole", 8.3, 42.0, 43.0, 18.0, 19.0, 8.7
+)
+
+# Evaluate both HLM models at a trace substrate concentration (0.001 uM << Km)
+# so we simultaneously confirm inh_factor == clint0 / clint_inh ~= v0 / v_inh.
+S_trace <- 0.001
+v0_33 <- solve_incubation(mod_hlm33, S_trace)$Cc
+v0_13 <- solve_incubation(mod_hlm13, S_trace)$Cc
+
+eval_row <- function(mod, v0, inh, conc, genotype_label, basis_label, drug_label, pub_val) {
+  res <- solve_incubation(mod, S_trace, inhibitor = inh, I_vec = conc)
+  tibble::tibble(
+    drug = drug_label,
+    genotype = genotype_label,
+    basis = basis_label,
+    conc_uM = conc,
+    aucr_model = res$inh_factor,
+    clint_ratio = res$clint0 / res$clint_inh,
+    vel_ratio_low_S = v0 / res$Cc,
+    aucr_published = pub_val
+  )
+}
+
+t5_rows <- list()
+for (k in seq_len(nrow(t5_pub))) {
+  r <- t5_pub[k, ]
+  cu <- r$cmax_uM * (r$fu_pct / 100)
+  t5_rows[[length(t5_rows) + 1L]] <- eval_row(mod_hlm33, v0_33, r$inhibitor, r$cmax_uM, "CYP3A5*3/*3", "FDA total (1 + [I]/Ki)", r$drug_label, r$pub_33_tot)
+  t5_rows[[length(t5_rows) + 1L]] <- eval_row(mod_hlm33, v0_33, r$inhibitor, cu, "CYP3A5*3/*3", "MHLW unbound (1 + [I]u/Ki)", r$drug_label, r$pub_33_unb)
+  t5_rows[[length(t5_rows) + 1L]] <- eval_row(mod_hlm13, v0_13, r$inhibitor, r$cmax_uM, "CYP3A5*1/*3", "FDA total (1 + [I]/Ki)", r$drug_label, r$pub_13_tot)
+  t5_rows[[length(t5_rows) + 1L]] <- eval_row(mod_hlm13, v0_13, r$inhibitor, cu, "CYP3A5*1/*3", "MHLW unbound (1 + [I]u/Ki)", r$drug_label, r$pub_13_unb)
+}
+# Standard half-up rounding to two significant figures (matching Table 5, where
+# 1 + 8.3 / 0.20 = 42.5 rounds half-up to 43 rather than banker's-rounding to 42).
+round_half_up <- function(x, digits = 0) {
+  floor(x * 10^digits + 0.5 + 1e-12) / 10^digits
+}
+
+t5_cmp <- dplyr::bind_rows(t5_rows) |>
+  dplyr::mutate(
+    aucr_rounded = ifelse(aucr_published >= 10,
+                          round_half_up(aucr_model, 0),
+                          round_half_up(aucr_model, 1)),
+    pct_diff = 100 * (aucr_model / aucr_published - 1)
+  )
+
+t5_cmp |>
+  dplyr::select(drug, genotype, basis, conc_uM, aucr_model, aucr_rounded, aucr_published, vel_ratio_low_S) |>
+  dplyr::rename(
+    "Azole regimen" = drug,
+    "Genotype" = genotype,
+    "DDI basis" = basis,
+    "[I] input (umol/L)" = conc_uM,
+    "Model AUCR" = aucr_model,
+    "Model (Table 5 precision)" = aucr_rounded,
+    "Published Table 5" = aucr_published,
+    "Low-[S] v0/v_inh" = vel_ratio_low_S
+  ) |>
+  knitr::kable(digits = c(0, 0, 0, 4, 2, 1, 1, 2),
+               caption = "Exact comparison of simulated competitive inhibition factors against all 12 AUC fold-increase values in Table 5 of Yamazaki 2010.")
+
+# Deterministic render-time gates (all 12 Table 5 values):
+stopifnot(
+  nrow(t5_cmp) == 12L,
+  # 1. inh_factor equals clint0 / clint_inh to numeric tolerance
+  max(abs(t5_cmp$aucr_model / t5_cmp$clint_ratio - 1)) < 1e-10,
+  # 2. Low-substrate velocity ratio v0/v_inh matches inh_factor within 0.1%
+  max(abs(t5_cmp$vel_ratio_low_S / t5_cmp$aucr_model - 1)) < 1e-3,
+  # 3. Every single rounded model value matches the printed Table 5 entry exactly
+  all(abs(t5_cmp$aucr_rounded - t5_cmp$aucr_published) < 1e-9)
+)
+```
+
+Every one of the 12 published Table 5 AUC fold-increase predictions reproduces
+to the exact printed rounding precision.
+
+```{r fig-table5, fig.height = 4.5}
+t5_plot <- t5_cmp |>
+  dplyr::mutate(
+    drug = factor(drug, levels = c("Itraconazole 200 mg", "Fluconazole 400 mg", "Voriconazole 400 mg")),
+    genotype = factor(genotype, levels = c("CYP3A5*3/*3", "CYP3A5*1/*3"))
+  )
+
+ggplot(t5_plot, aes(x = drug, y = aucr_model, fill = genotype)) +
+  geom_col(position = position_dodge(width = 0.7), width = 0.6) +
+  geom_point(
+    aes(y = aucr_published),
+    position = position_dodge(width = 0.7),
+    shape = 21, size = 2.6, fill = "white", colour = "black"
+  ) +
+  facet_wrap(~basis) +
+  scale_y_log10() +
+  labs(
+    x = NULL,
+    y = "Predicted fold increase in AUC (log scale)",
+    fill = "HLM genotype",
+    title = "Predicted in vivo AUC fold increases across CYP3A5 genotypes",
+    subtitle = "Bars: packaged HLM models (inh_factor); open circles: published Table 5 values of Yamazaki 2010."
+  ) +
+  theme_bw() +
+  theme(
+    legend.position = "bottom",
+    axis.text.x = element_text(angle = 15, hjust = 1)
+  )
+```
+
+## Competitive Michaelis-Menten velocity curves across all four enzyme systems
+
+Below we simulate midazolam 1'-hydroxylation velocity over `0.1-50 umol/L`
+midazolam without inhibitor and in the presence of each triazole at its Table 5
+unbound plasma $C_{\max}$ (`0.00062 umol/L` itraconazole, `22.88 umol/L`
+fluconazole, and `3.486 umol/L` voriconazole). Because itraconazole's plasma
+$f_u$ is only 0.2%, its unbound $C_{\max}$ produces minimal shift (`AUCR ~= 1.0`),
+whereas unbound fluconazole and voriconazole substantially shift apparent $K_m$
+to the right, with markedly weaker inhibition in recombinant CYP3A5 and
+*CYP3A5\*1/\*3* HLM than in recombinant CYP3A4 and *CYP3A5\*3/\*3* HLM.
+
+```{r fig-mm-curves, fig.height = 5.5}
+S_grid <- c(seq(0.1, 10, by = 0.2), seq(11, 50, by = 1))
+mods <- list(
+  "Recombinant CYP3A4 (nmol/min/nmol)" = mod_3a4,
+  "Recombinant CYP3A5 (nmol/min/nmol)" = mod_3a5,
+  "HLM CYP3A5*3/*3 (nmol/min/mg)" = mod_hlm33,
+  "HLM CYP3A5*1/*3 (nmol/min/mg)" = mod_hlm13
+)
+
+conds <- tibble::tribble(
+  ~label, ~inhibitor, ~conc_uM,
+  "Control (no inhibitor)", "none", 0,
+  "Itraconazole (unbound Cmax = 0.00062 uM)", "itraconazole", 0.31 * 0.002,
+  "Fluconazole (unbound Cmax = 22.88 uM)", "fluconazole", 26.0 * 0.88,
+  "Voriconazole (unbound Cmax = 3.49 uM)", "voriconazole", 8.3 * 0.42
+)
+
+sim_curves <- dplyr::bind_rows(lapply(names(mods), function(sys_nm) {
+  m <- mods[[sys_nm]]
+  dplyr::bind_rows(lapply(seq_len(nrow(conds)), function(j) {
+    c_row <- conds[j, ]
+    res <- solve_incubation(m, S_grid, inhibitor = c_row$inhibitor, I_vec = c_row$conc_uM)
+    tibble::tibble(
+      system = sys_nm,
+      condition = c_row$label,
+      S = res$S,
+      v = res$Cc
+    )
+  }))
+}))
+
+sim_curves$condition <- factor(sim_curves$condition, levels = conds$label)
+
+ggplot(sim_curves, aes(x = S, y = v, colour = condition)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~system, scales = "free_y") +
+  labs(
+    x = "Midazolam concentration (umol/L)",
+    y = "1'-Hydroxymidazolam formation rate v",
+    colour = NULL,
+    title = "Simulated Michaelis-Menten curves under triazole competitive inhibition",
+    subtitle = "Evaluated across all four Table 3 enzyme systems at Table 5 unbound triazole Cmax."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom") +
+  guides(colour = guide_legend(nrow = 2))
+```
+
+# Mechanistic and structural verification checks
+
+Because this is an *in vitro* enzyme-kinetic model without clinical
+concentration-time profiles, non-compartmental analysis (`PKNCA`) is not
+applicable. Instead, we assert the mechanistic invariants and qualitative
+relationships reported in Yamazaki *et al.* (2010).
+
+## Limiting behaviour, saturation, and product accumulation
+
+For every model we check:
+
+1. **Zero-substrate baseline**: `[midazolam] = 0` gives `v = 0` and
+   `oh_midazolam = 0`.
+2. **Half-maximal velocity at apparent $K_m$**: uninhibited `[midazolam] = Km`
+   gives `v = Vmax / 2`, and inhibited `[midazolam] = Km * (1 + [I]/Ki)` also
+   gives `v = Vmax / 2`.
+3. **Competitive surmountability at saturating substrate**: at
+   `[midazolam] = 1e5 umol/L` with `[voriconazole] = 10 * Ki`, velocity still
+   approaches `Vmax` (within 1%).
+4. **Product accumulation identity**: over a 10-minute initial-rate incubation,
+   accumulated `oh_midazolam` equals `v * 10`.
+
+```{r mechanistic-checks}
+specs <- tibble::tribble(
+  ~name, ~vmax, ~km, ~ki_itz, ~ki_flz, ~ki_vrz,
+  "rCYP3A4", 8.0, 2.0, 0.03, 1.9, 0.15,
+  "rCYP3A5", 15.0, 3.0, 0.94, 21.0, 0.20,
+  "HLM CYP3A5*3/*3", 2.0, 5.0, 0.13, 5.1, 0.20,
+  "HLM CYP3A5*1/*3", 1.5, 2.0, 0.26, 7.4, 0.45
+)
+
+mod_map <- list(
+  "rCYP3A4" = mod_3a4,
+  "rCYP3A5" = mod_3a5,
+  "HLM CYP3A5*3/*3" = mod_hlm33,
+  "HLM CYP3A5*1/*3" = mod_hlm13
+)
+
+check_rows <- lapply(seq_len(nrow(specs)), function(i) {
+  sp <- specs[i, ]
+  m <- mod_map[[sp$name]]
+
+  r_zero <- solve_incubation(m, 0)
+  r_km <- solve_incubation(m, sp$km)
+  # At [I] = 3 * Ki_voriconazole, apparent Km is 4 * Km, so v(4 * Km) == Vmax / 2
+  r_km_inh <- solve_incubation(m, 4 * sp$km, inhibitor = "voriconazole", I_vec = 3 * sp$ki_vrz)
+  r_sat <- solve_incubation(m, 1e5, inhibitor = "voriconazole", I_vec = 10 * sp$ki_vrz)
+
+  stopifnot(
+    abs(r_zero$Cc) < 1e-12,
+    abs(r_zero$oh_midazolam) < 1e-12,
+    abs(r_km$Cc / (sp$vmax / 2) - 1) < 1e-10,
+    abs(r_km_inh$Cc / (sp$vmax / 2) - 1) < 1e-10,
+    abs(r_km_inh$inh_factor - 4) < 1e-10,
+    abs(r_sat$Cc / sp$vmax - 1) < 0.01,
+    abs(r_km$oh_midazolam - r_km$Cc * 10) < 1e-8,
+    abs(r_km_inh$oh_midazolam - r_km_inh$Cc * 10) < 1e-8
+  )
+
+  tibble::tibble(
+    system = sp$name,
+    clint0 = r_km$clint0,
+    v_at_km = r_km$Cc,
+    v_at_4km_inh = r_km_inh$Cc,
+    v_sat_pct_vmax = 100 * r_sat$Cc / sp$vmax,
+    prod_10min = r_km$oh_midazolam
+  )
+})
+
+mech_tab <- dplyr::bind_rows(check_rows)
+mech_tab |>
+  dplyr::rename(
+    "System" = system,
+    "Uninhibited CLint (mL/min/unit)" = clint0,
+    "v at S = Km" = v_at_km,
+    "v at S = 4*Km, I = 3*Ki_vrz" = v_at_4km_inh,
+    "v at S = 1e5 uM (% Vmax)" = v_sat_pct_vmax,
+    "oh_midazolam at 10 min (at Km)" = prod_10min
+  ) |>
+  knitr::kable(digits = c(0, 2, 3, 3, 2, 2),
+               caption = "Mechanistic invariant checks across all four models (all assertions passed).")
+```
+
+## Verification of paper-level kinetic comparisons
+
+We also verify the quantitative cross-system relationships highlighted in the
+Results and Abstract of Yamazaki *et al.* (2010):
+
+```{r paper-claims}
+c_3a4 <- mech_tab$clint0[mech_tab$system == "rCYP3A4"]
+c_3a5 <- mech_tab$clint0[mech_tab$system == "rCYP3A5"]
+
+ki_ratios <- tibble::tribble(
+  ~comparison, ~itraconazole, ~fluconazole, ~voriconazole,
+  "rCYP3A5 / rCYP3A4 Ki ratio", 0.94 / 0.03, 21 / 1.9, 0.20 / 0.15,
+  "HLM CYP3A5*3/*3 / *1/*3 Ki ratio", 0.13 / 0.26, 5.1 / 7.4, 0.20 / 0.45
+)
+
+ki_ratios |>
+  dplyr::rename(
+    "Cross-system Ki comparison" = comparison,
+    "Itraconazole" = itraconazole,
+    "Fluconazole" = fluconazole,
+    "Voriconazole" = voriconazole
+  ) |>
+  knitr::kable(digits = 2,
+               caption = "Cross-system Ki ratios confirming weaker triazole inhibition of CYP3A5 and CYP3A5*1/*3 HLM.")
+
+vrz_tot_ratio <- t5_cmp$aucr_model[t5_cmp$drug == "Voriconazole 400 mg" & t5_cmp$genotype == "CYP3A5*3/*3" & grepl("FDA", t5_cmp$basis)] /
+  t5_cmp$aucr_model[t5_cmp$drug == "Voriconazole 400 mg" & t5_cmp$genotype == "CYP3A5*1/*3" & grepl("FDA", t5_cmp$basis)]
+vrz_unb_ratio <- t5_cmp$aucr_model[t5_cmp$drug == "Voriconazole 400 mg" & t5_cmp$genotype == "CYP3A5*3/*3" & grepl("MHLW", t5_cmp$basis)] /
+  t5_cmp$aucr_model[t5_cmp$drug == "Voriconazole 400 mg" & t5_cmp$genotype == "CYP3A5*1/*3" & grepl("MHLW", t5_cmp$basis)]
+
+cat(sprintf("rCYP3A5 vs rCYP3A4 midazolam CLint: %.2f vs %.2f mL/min/nmol\n", c_3a5, c_3a4))
+cat(sprintf("Voriconazole AUCR ratio (CYP3A5*3/*3 vs *1/*3): %.2f (FDA total), %.2f (MHLW unbound)\n",
+            vrz_tot_ratio, vrz_unb_ratio))
+
+stopifnot(
+  # Results p. 594: recombinant P450 3A5 catalyzed midazolam 1'-hydroxylation more efficiently than P450 3A4
+  c_3a5 > c_3a4,
+  # Results p. 594: Ki values for recombinant P450 3A4 were lower than for P450 3A5 for all three triazoles
+  all(unlist(ki_ratios[1, 2:4]) > 1),
+  # Results p. 594: HLM CYP3A5*3/*3 Ki values were approximately half those of CYP3A5*1/*3
+  all(unlist(ki_ratios[2, 2:4]) < 0.75),
+  # Table 5: voriconazole AUCR is >2-fold larger in CYP3A5*3/*3 than in CYP3A5*1/*3 under both guidances
+  vrz_tot_ratio > 2.0,
+  vrz_unb_ratio > 2.0
+)
+```
+
+# Additional data in Yamazaki 2010 not encoded as models
+
+For completeness, Table 4 of Yamazaki *et al.* (2010) reports a single-point
+inhibition assay of cyclosporin A (`10 umol/L`) oxidation with or without
+voriconazole (`0.20 umol/L`, duplicate determinations). Because only one
+substrate concentration and one inhibitor concentration were measured, no
+kinetic model ($V_{\max}$, $K_m$, or $K_i$) was fitted to cyclosporin A.
+
+```{r table4-summary}
+t4 <- tibble::tribble(
+  ~system, ~units, ~control_rate, ~plus_voriconazole, ~pct_control,
+  "Recombinant P450 3A4", "nmol/min/nmol P450", 0.47, 0.18, 38,
+  "Recombinant P450 3A5", "nmol/min/nmol P450", 0.40, 0.27, 68,
+  "HLM CYP3A5*3/*3", "nmol/min/mg protein", 0.31, 0.17, 55,
+  "HLM CYP3A5*1/*3", "nmol/min/mg protein", 0.25, 0.22, 88
+)
+
+t4 |>
+  dplyr::rename(
+    "Enzyme preparation" = system,
+    "Units" = units,
+    "Control" = control_rate,
+    "Plus voriconazole (0.20 uM)" = plus_voriconazole,
+    "% of control" = pct_control
+  ) |>
+  knitr::kable(caption = "Table 4 of Yamazaki 2010 (cyclosporin A 10 uM +/- voriconazole 0.20 uM; descriptive single-point assay, not modelled).")
+```
+
+# Assumptions and deviations
+
+* **Competitive Michaelis-Menten form.** Table 3 reports $V_{\max}$, $K_m$, and
+  $K_i$ with the footnote *"Kinetic parameters are mean and SE by nonlinear
+  regression analysis. Ki values were determined in a competitive manner."* The
+  standard competitive inhibition rate law
+  $v = V_{\max}[S] / (K_m (1 + \sum [I]/K_i) + [S])$ is implemented directly.
+  In the source experiments each triazole was assayed individually; when only
+  one inhibitor state is dosed at a nonzero concentration, the sum reduces
+  identically to $1 + [I]/K_i$. If multiple inhibitors are dosed simultaneously,
+  the additive denominator assumes mutually exclusive competitive binding at the
+  same active site.
+* **Static initial-rate incubation.** Yamazaki *et al.* (2010) cite Okada *et
+  al.* (2009, Ref. 14) for assay procedures and do not reprint the incubation
+  time, microsomal protein concentration (`mg/mL`), or recombinant enzyme
+  concentration (`pmol/mL`). Substrate and inhibitor concentrations are
+  therefore held constant (`d/dt = 0`, standard initial-rate assumption) and
+  product accumulates per unit enzyme (`nmol/nmol` or `nmol/mg`), which requires
+  no external scaling constants.
+* **No inter-individual variability and no residual error.** Table 3 reports
+  nonlinear-regression standard errors rather than between-subject variability
+  or residual error SDs. Accordingly, no `eta` terms are included and `addSd` is
+  set to `fixed(0)` so each model evaluates deterministically.
+* **Abstract wording versus Table 5 exact voriconazole ratio.** The Abstract
+  states that *"Voriconazole would be expected to cause approximately a
+  three-fold higher increase in AUC in subjects with CYP3A5\*3/\*3 than in those
+  with CYP3A5\*1/\*3, especially when estimated using the FDA guidance."* Using
+  the printed Table 3 $K_i$ values (`0.20` vs `0.45 umol/L`) and Table 5
+  voriconazole inputs (`8.3 umol/L`, $f_u = 42\%$), the exact ratio is `42.5 /
+  19.44 = 2.19` (`43 / 19 = 2.26` from the rounded Table 5 entries; `2.33` for
+  the excess increase `[I]/Ki` alone) under FDA total $C_{\max}$ and `18.43 /
+  8.75 = 2.11` under MHLW unbound $C_{\max}$. The models reproduce all 12
+  printed Table 5 values exactly; no parameter was adjusted toward the
+  Abstract's rough "approximately three-fold" prose.
+* **Non-modelled material.** Tables 1 and 2 compile previously published $K_i$
+  and $\text{IC}_{50}$ values from Refs. 17-24; Table 4 is a single-point
+  cyclosporin A inhibition check; Figure 1 shows MOE molecular docking poses;
+  and prose quotes tacrolimus $V_{\max}/K_m$ from Ref. 25. None of those
+  constitutes an original multi-concentration kinetic fit in Yamazaki 2010 and
+  none is encoded.
+* **PKNCA not used.** This paper characterizes *in vitro* enzyme kinetics and
+  static $1 + [I]/K_i$ DDI ratios rather than longitudinal concentration-time PK
+  profiles, so validation uses limiting-behavior, mass-balance, dimensional, and
+  exact Table 5 checks instead of `PKNCA`.
+* **Correction notices.** No erratum or corrigendum was identified in the
+  published article record.

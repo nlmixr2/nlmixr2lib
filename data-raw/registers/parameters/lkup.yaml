@@ -1,0 +1,17 @@
+names:
+- lkup
+type: log-transformed-pk
+role: First-order rate constant (1 / time) at which an exhaled-breath concentration
+  approaches its exposure-driven equilibrium during a continuous dermal exposure,
+  i.e. the reciprocal of the uptake-phase residence time `kup = 1/tau_uptake`. The
+  bare counterpart inside `model` is `kup`.
+example_models: Gordon_1998_chloroform_1cmt.R
+notes: 'Distinct from `lka`: `lka` is absorption of an administered dose from a `depot`;
+  `lkup` is the approach-to-asymptote rate of a breath concentration under a maintained
+  external exposure, paired with an equilibrium target `Css = fwb * WATER_CHLOROFORM`
+  rather than with a dosed compartment. A paper fitting the uptake and decay phases
+  with separate effective residence times (Gordon 1998: tau_uptake 8.2 min vs tau_decay
+  7.7 min) uses `lkup` for the uptake phase and the canonical `lkel` for the decay
+  phase. Operator-ratified 2026-12-24 (PMC1532999).'
+gloss: canonical log-transformed dermal-uptake rate constant
+section: Log-transformed structural PK parameters

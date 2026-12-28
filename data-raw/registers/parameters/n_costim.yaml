@@ -1,0 +1,61 @@
+names:
+- n_costim
+- n_il2
+- n_il2_cd4
+- n_il2_cd8
+- n_m1p0_tcr
+- n_m1p1_tcr
+- n_pd1
+- n_sirpa
+- n_sites_apc
+- n_t0_clones
+- n_t1_clones
+- no_50_teff
+- p0_50
+- p0_c1
+- p0_c2
+- p1_50
+- p1_c1
+- p1_c2
+- pd1_50
+- phi_m1p0_tcr
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  n_costim: number of activated T-cell generations from co-stimulatory signalling
+    alone.
+  n_il2: maximum number of IL-2-driven activated T-cell generations in a tumour-immunity
+    model.
+  n_il2_cd4: maximum activated CD4 T cell generations driven by IL-2.
+  n_il2_cd8: maximum activated CD8 T cell generations driven by IL-2.
+  n_m1p0_tcr: number of modification steps for MHC-peptide-TCR complex.
+  n_m1p1_tcr: number of modification steps for MHC-peptide-TCR complex.
+  n_pd1: Hill coefficient for PD-1-mediated T cell inactivation.
+  n_sirpa: Hill coefficient for CD47-SIRPa inhibition of macrophage phagocytosis.
+  n_sites_apc: maximum number of T cells interacting with one APC.
+  n_t0_clones: number of T0 cell clones.
+  n_t1_clones: number of T1 cell clones.
+  no_50_teff: rate of nitric-oxide-induced effector T-cell death.
+  p0_50: MHC-epitope-TCR surface density for half-maximal T-cell activation.
+  p0_c1: concentration of P0 antigen in C1 cancer cells.
+  p0_c2: concentration of P0 antigen in C2 cancer cells.
+  p1_50: MHC-epitope-TCR surface density for half-maximal T-cell activation.
+  p1_c1: concentration of P1 antigen in C1 cancer cells.
+  p1_c2: concentration of P1 antigen in C2 cancer cells.
+  pd1_50: PD-1/PD-L1 density for half-maximal T cell inactivation.
+  phi_m1p0_tcr: conversion rate of maximally modified MHC-peptide-TCR complex to non-signalling.
+example_models:
+- Arulraj_2023_pembrolizumab_qsp.R
+- Ippolito_2024_pacmilimab_qsp.R
+- Ippolito_2024b_pacmilimab_qsp.R
+- RuizMartinez_2022_nivolumab_qsp.R
+- Wang_2020_entinostat_nivolumab_ipilimumab_qsp.R
+- Wang_2021_atezolizumab_nabpaclitaxel_qsp.R
+- Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp.R
+- Yamada_2025_oncolyticVirus_human_qsp.R
+- Ma_2020_atezolizumab_cibisatamab_qsp.R
+- Anbari_2023_atezolizumab_cibisatamab_qsp.R
+- Anbari_2024_tebentafusp_qsp.R
+gloss: canonical parameters shared by the tumour-immunity quantitative systems pharmacology
+  models, part 11 of 13
+section: Parameters shared within one model lineage

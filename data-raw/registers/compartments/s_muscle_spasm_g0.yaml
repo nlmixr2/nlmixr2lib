@@ -1,0 +1,13 @@
+names:
+- s_muscle_spasm_g0
+role: Probability of muscle-spasm grade 0 (no muscle spasm) in a three-state continuous-time
+  Markov model of the muscle-spasm grade; dimensionless, `s_muscle_spasm_g0 + s_muscle_spasm_g1
+  + s_muscle_spasm_g23 = 1`.
+source_aliases:
+- alias: PR0
+  note: '`PR0` / `A(5)` -- Lu 2020 Model S1; `P(AE=0)` in Eq. 8.'
+  from: header
+example_models: Lu_2020_vismodegib_spasm_ctmm.R
+notes: Initialised to 1 (no muscle spasm before treatment).
+gloss: 'canonical CTMM state: probability of no muscle spasm'
+section: Markov state-occupancy probabilities (`s_<state>` namespace)

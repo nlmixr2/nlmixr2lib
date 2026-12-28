@@ -1,0 +1,30 @@
+names:
+- clearance_capacity
+role: Dimensionless turnover state, held at 1 in the absence of drug, whose amount
+  multiplies apparent clearance so that clearance varies with time and with drug concentration.
+  Production is a zero-order rate `kcl` and drug-free loss is the first-order rate
+  constant `kcl`, so the two cancel at baseline; drug enters by scaling the loss constant
+  (`kcl * (1 + slp * Cc)` for suppression) or the production term (for induction).
+  A falling state amount means falling clearance, hence greater-than-dose-proportional
+  exposure.
+source_aliases:
+- alias: A4
+  note: '`A4` / "clearance compartment" -- used in `Mukker_2026_tuvusertib.R` (Figure
+    2a schematic, which prints the rate laws verbatim: `KEL = (CL/VC)*A4`, production
+    into `A4` `= KCL`, loss constant of `A4` `= KCL*(1 + SLP*CP)`).'
+  from: bullet
+example_models:
+- Mukker_2026_tuvusertib.R
+- Mukker_2026_tuvusertib_hematology.R
+notes: 'Those name a specific biological mechanism -- an enzyme pool being induced
+  or suppressed -- and were founded on rifampicin autoinduction. `clearance_capacity`
+  names only the *functional* role, for the recurring case where a source fits a relative
+  capacity state that scales clearance but makes no mechanistic claim about what it
+  represents; Mukker 2026 calls it only a "clearance compartment". Use `enzyme` /
+  `enz_pool` when the source attributes the state to an enzyme, and `clearance_capacity`
+  when it does not. Initial condition is `clearance_capacity(0) <- 1` (relative to
+  the drug-free baseline), the same convention the enzyme pools use. Deliberately
+  not numbered: no source to date resolves more than one such state, so it is registered
+  as a bare name rather than added to `compartmentRegex`.'
+gloss: canonical clearance-modulating capacity state
+section: Mechanism-agnostic clearance-modulating capacity states

@@ -1,0 +1,26 @@
+names:
+- PNPLA3_CG
+type: binary
+scope: general
+units: (binary)
+description: Indicator for the PNPLA3 rs738409 c.444C>G (I148M) C/G heterozygote genotype;
+  1 = subject carries the C/G genotype, 0 = subject does not carry the C/G genotype.
+  Paired with `PNPLA3_GG` to encode the three-level rs738409 genotype with two binary
+  indicators (C/C is the reference when both are 0). Time-fixed per subject (germline
+  genotype).
+reference_category: 0 (C/C wild-type, when `PNPLA3_GG` is also 0).
+source_aliases:
+- alias: PNPLA3
+  note: '`PNPLA3` (three-level column 0 = C/C, 1 = C/G, 2 = G/G) -- used in `Oniki_2018_nafld_risk.R`;
+    derive `PNPLA3_CG = as.integer(PNPLA3 == 1)`.'
+  from: bullet
+example_models:
+- Oniki_2018_nafld_risk.R
+- Hughes_2025_ervogastat_clesacostat_liverfat.R
+notes: General scope because the genotype is a stable germline marker; PNPLA3 rs738409
+  (I148M) is the best-established common genetic risk variant for non-alcoholic fatty
+  liver disease (NAFLD). Paired with `PNPLA3_GG` (homozygote) following the `SLCO1B1_HAP15_HET`
+  / `SLCO1B1_HAP15_HOM` paired-binary precedent for a three-level genotype where each
+  stratum carries a distinct typical-value effect.
+gloss: canonical for PNPLA3 rs738409 C/G heterozygote indicator
+section: Concomitant / prior medication

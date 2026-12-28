@@ -1,0 +1,24 @@
+names:
+- cl_plasma_exchange
+type: bare-pk
+role: Bare counterpart of `lcl_plasma_exchange`. Extracorporeal clearance arm active
+  when the time-varying `APHERESIS_PLASMA_ACTIVE` covariate is 1 (replaces or adds
+  to intrinsic body `cl` per the source's rule, assigned directly to `cl`).
+source_aliases:
+- alias: CL_PE
+  note: '`CL_PE`, `CL_PLEX`, `CL_TPE`, `CL_PPH`.'
+  from: header
+- alias: CL_PLEX
+  note: '`CL_PE`, `CL_PLEX`, `CL_TPE`, `CL_PPH`.'
+  from: header
+- alias: CL_TPE
+  note: '`CL_PE`, `CL_PLEX`, `CL_TPE`, `CL_PPH`.'
+  from: header
+- alias: CL_PPH
+  note: '`CL_PE`, `CL_PLEX`, `CL_TPE`, `CL_PPH`.'
+  from: header
+example_models:
+- FDA_2011_eculizumab.R
+- FDA_2011_eculizumab_prospective.R
+gloss: canonical bare therapeutic-plasma-exchange clearance arm
+section: Bare structural PK parameters

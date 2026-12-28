@@ -1,0 +1,9 @@
+names:
+- prob_jiaacr50
+role: Cumulative probability (0..1) that a pediatric patient with pJIA meets the ACR
+  Pediatric 50% improvement criteria (JIAACR50) at a landmark assessment in a static
+  exposure-response proportional-odds model.
+example_models: FDA_2017_abatacept_jiaacr.R
+notes: See `prob_jiaacr30`.
+gloss: canonical landmark JIAACR50 responder probability output
+section: Paper-specific PD-endpoint output states
