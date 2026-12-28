@@ -1,0 +1,283 @@
+---
+title: "Alpha-1 antitrypsin (Schouten 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Alpha-1 antitrypsin (Schouten 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Schouten_2021_a1pi"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Schouten_2021_a1pi"))$description`
+* Article: <https://doi.org/10.3390/ijms22158031>
+* Supplement: <https://www.mdpi.com/article/10.3390/ijms22158031/s1>
+
+Schouten et al. measured plasma alpha-1 antitrypsin (AAT, also called
+alpha-1 proteinase inhibitor) and the proteinase 3 footprint AaVal541 over
+the month after one monthly 240 mg/kg intravenous AAT augmentation dose in
+ten patients with severe AAT deficiency. AAT pharmacokinetics were described
+with a two-compartment population model fitted in NONMEM (Section 2.5,
+Table 2). AaVal541 was reported descriptively; the authors state that a
+pharmacodynamic model of AaVal541 could not be estimated reliably in ten
+patients (Discussion), so only the PK model is packaged.
+
+# Population
+
+Ten adults with severe AAT deficiency (Z/Rare or Rare/Rare SERPINA1
+genotypes) were studied at Leiden University Medical Center (Table 1):
+median age 57.5 years (IQR 52.5-63.3), 70% female, six ex-smokers and no
+current smokers, median post-bronchodilator FEV1 54.5 %predicted. Body
+weights in Table 3 range from 52.1 to 92.0 kg. Five patients received their
+first-ever AAT infusion during the sampled month and five had received 1-4
+earlier monthly infusions. The same information is in
+`readModelDb("Schouten_2021_a1pi")` under `population`.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Structure | 2-compartment, linear elimination, IV dose into central | Section 2.5; Discussion; Figure S7 |
+| `lcl` | log(0.605 L/day) | Table 2 CL |
+| `lvc` | log(3.14 L) | Table 2 Vcentral |
+| `lq` | log(2.11 L/day) | Table 2 Q |
+| `lvp` | log(3.09 L) | Table 2 Vperipheral |
+| `etalcl` | log(1 + 0.234^2) | Table 2 IIV CL 23.4% |
+| `etalvc` | log(1 + 0.424^2) | Table 2 IIV Vcentral 42.4% |
+| `etalq` | log(1 + 1.184^2) | Table 2 IIV Q 118.4% |
+| `propSd` | fixed(0) | Section 2.5 names a proportional error; magnitude not reported |
+| Concentration units | g/L | Section 4.4 (AAT in g/L); Table 3; Figure 5 |
+| Dose | 240 mg/kg single IV infusion | Abstract; Section 4.1 |
+
+# Typical-value checks against the paper
+
+The paper reports per-patient model-based AUC0-inf and Cmax in Table 3. For
+a linear model AUC0-inf = dose / CL, so each row of Table 3 implies an
+individual clearance `0.240 g/kg * WT / AUC0-inf`. Their geometric mean
+should sit close to the typical clearance of Table 2, which checks the
+dose and unit reading (g, g/L, L/day) independently of any simulation.
+
+```{r table3}
+table3 <- data.frame(
+  patient = 1:10,
+  aucinf = c(38.0, 28.0, 20.5, 27.8, 18.3, 29.3, 26.9, 42.1, 29.6, 23.6),
+  cmax = c(5.0, 5.2, 6.4, 5.3, 4.4, 6.8, 5.0, 9.2, 6.1, 5.0),
+  infusion = c("1st", "1st", "1st", "5th", "1st", "1st", "4th", "2nd", "4th", "4th"),
+  WT = c(72.9, 52.1, 81.9, 75.6, 65.5, 79.8, 58.0, 92.0, 69.2, 59.0)
+)
+table3$dose_g <- 0.240 * table3$WT
+table3$cl_implied <- table3$dose_g / table3$aucinf
+
+gm_cl <- exp(mean(log(table3$cl_implied)))
+gm_cl
+
+# Terminal half-life of the typical patient from the micro-constants.
+k10 <- 0.605 / 3.14
+k12 <- 2.11 / 3.14
+k21 <- 2.11 / 3.09
+beta <- ((k10 + k12 + k21) - sqrt((k10 + k12 + k21)^2 - 4 * k10 * k21)) / 2
+thalf_typ <- log(2) / beta
+thalf_typ
+
+stopifnot(
+  # Table 3 AUCs imply the Table 2 clearance (dose in g, AUC in g*day/L).
+  abs(gm_cl / 0.605 - 1) < 0.03,
+  # Section 2.5 reports an average terminal half-life of 7.3 days
+  # (Discussion: 7.2 days); individual half-lives ranged 5.0-10.4 days.
+  abs(thalf_typ / 7.3 - 1) < 0.10
+)
+```
+
+The Table 3 AUCs imply a geometric-mean clearance of
+`r signif(gm_cl, 3)` L/day against 0.605 L/day in Table 2, and the typical
+terminal half-life is `r signif(thalf_typ, 3)` days against the reported
+average of 7.3 days (an average of individual half-lives, which need not
+equal the half-life of the typical patient).
+
+# Individual typical-value profiles (Figure 5 and Figure S5)
+
+Figure 5 and Figure S5 show the model-predicted AAT profile of each patient
+over the month after the dose. Without the individual random effects, the
+typical-value profile for each patient's weight is shown below; the spread
+reflects body weight (through the mg/kg dose) only.
+
+```{r fig5}
+mod <- readModelDb("Schouten_2021_a1pi")
+mod_typ <- rxode2::zeroRe(mod)
+
+obs_times <- sort(unique(c(
+  0, 1 / 24, 0.1, 0.25, 0.5, seq(1, 7, by = 1), seq(10, 56, by = 2)
+)))
+
+make_events <- function(ids, wt, tinf = 1 / 24) {
+  dose <- data.frame(
+    id = ids, time = 0, amt = 0.240 * wt, rate = 0.240 * wt / tinf,
+    evid = 1, cmt = "central"
+  )
+  obs <- expand.grid(id = ids, time = obs_times)
+  obs$amt <- 0
+  obs$rate <- 0
+  obs$evid <- 0
+  obs$cmt <- "central"
+  out <- rbind(dose, obs[, names(dose)])
+  out[order(out$id, out$time, -out$evid), ]
+}
+
+ev_typ <- make_events(table3$patient, table3$WT)
+sim_typ <- rxode2::rxSolve(mod_typ, ev_typ, returnType = "data.frame")
+sim_typ <- dplyr::left_join(sim_typ, table3[, c("patient", "WT")], by = c("id" = "patient"))
+
+ggplot(sim_typ, aes(time, Cc, group = id, colour = WT)) +
+  geom_line() +
+  geom_hline(yintercept = 1.25, linetype = "dashed") +
+  coord_cartesian(xlim = c(0, 50)) +
+  labs(
+    x = "Time after dose (day)", y = "Plasma AAT (g/L)", colour = "Weight (kg)",
+    caption = paste(
+      "Replicates the model-predicted lines of Figure 5 / Figure S5 of Schouten 2021",
+      "(typical values; dashed line = 1.25 g/L, below which AaVal541 rose again)."
+    )
+  ) +
+  theme_bw()
+```
+
+# Virtual cohort and stochastic simulation
+
+A virtual cohort of 200 patients was drawn by resampling the ten Table 3
+body weights. Each received a single 240 mg/kg infusion over 1 hour.
+
+```{r vpc}
+rxode2::rxSetSeed(20210730)
+n_sub <- 200
+cohort <- data.frame(
+  id = seq_len(n_sub),
+  WT = sample(table3$WT, n_sub, replace = TRUE)
+)
+ev_vpc <- make_events(cohort$id, cohort$WT)
+sim <- rxode2::rxSolve(mod, ev_vpc, returnType = "data.frame")
+sim$treatment <- "240 mg/kg"
+
+vpc <- sim |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc, aes(time, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line() +
+  coord_cartesian(xlim = c(0, 35)) +
+  labs(
+    x = "Time after dose (day)", y = "Plasma AAT (g/L)",
+    caption = "Median and 90% prediction interval, 200 virtual patients; compare with Figure 5 of Schouten 2021."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+```{r pknca}
+conc <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+dose_df <- ev_vpc |>
+  dplyr::filter(evid == 1) |>
+  dplyr::mutate(treatment = "240 mg/kg") |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_tbl <- as.data.frame(nca$result)
+sim_med <- nca_tbl |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "aucinf.obs", "half.life")) |>
+  dplyr::group_by(PPTESTCD) |>
+  dplyr::summarise(median = median(PPORRES, na.rm = TRUE), .groups = "drop")
+sim_med
+```
+
+Table 3 gives per-patient model-based AUC0-inf and Cmax (medians
+`r median(table3$aucinf)` g*day/L and `r median(table3$cmax)` g/L); Section
+2.5 gives the average terminal half-life (7.3 days).
+
+```{r nca-compare}
+published <- data.frame(
+  treatment = "240 mg/kg",
+  cmax = median(table3$cmax),
+  aucinf.obs = median(table3$aucinf),
+  half.life = 7.3
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca,
+  reference = published,
+  by = "treatment",
+  params = c("cmax", "aucinf.obs", "half.life"),
+  units = c(cmax = "g/L", aucinf.obs = "g*day/L", half.life = "day")
+)
+knitr::kable(
+  cmp,
+  caption = "Simulated (median of 200 virtual patients) vs. published (Table 3 median; Section 2.5 mean half-life). * differs by >20%."
+)
+
+auc_ratio <- sim_med$median[sim_med$PPTESTCD == "aucinf.obs"] / median(table3$aucinf)
+cmax_ratio <- sim_med$median[sim_med$PPTESTCD == "cmax"] / median(table3$cmax)
+stopifnot(
+  # Centre of the simulated distribution; a mis-read dose, unit or
+  # clearance would shift these by tens of percent.
+  abs(auc_ratio - 1) < 0.15,
+  abs(cmax_ratio - 1) < 0.20
+)
+```
+
+The simulated medians agree with the Table 3 medians. Cmax in Table 3 also
+includes AAT remaining from earlier monthly infusions in the five previously
+treated patients, which the single-dose simulation does not.
+
+# Assumptions and deviations
+
+* **Infusion duration.** The paper does not report it. A 1-hour infusion is
+  assumed. With a half-life of about a week the choice barely affects Cmax
+  and does not affect AUC0-inf.
+* **IIV scale.** Table 2 reports IIV as CV% without stating the formula. The
+  log-normal conversion omega^2 = log(1 + CV^2) is used. If the authors
+  reported 100 * sqrt(omega^2) instead, the variances would be 0.0548 (CL),
+  0.180 (V1) and 1.40 (Q) rather than 0.0533, 0.165 and 0.876; only the Q
+  variance differs materially. No IIV was reported on V2.
+* **Residual error.** Section 2.5 states a proportional error model but no
+  value is reported in the article or supplement, so `propSd` is fixed to 0.
+  Simulations therefore show the population spread without measurement
+  error.
+* **No endogenous AAT.** The patients carry null or near-null alleles, and
+  the model predictions in Figure S5 start from zero, so no endogenous
+  baseline is included. For patients with measurable endogenous AAT, a
+  baseline would have to be added by the user.
+* **Earlier infusions.** Five patients had received earlier monthly doses.
+  The authors' dataset time is "time after first dose" (Figure S5), so prior
+  infusions were presumably entered as dose records; the simulations here
+  give a single dose to an AAT-free patient.
+* **Dose amount.** The dose is taken as exactly 240 mg/kg of actual body
+  weight; vial rounding is not reported.
+* **Cav in Table 3.** The ratio AUC0-inf / Cav in Table 3 is about 23 days
+  for every patient, but the averaging interval is not stated, so Cav is not
+  reproduced.
+* **AaVal541.** The paper reports the AaVal541 time course (Figures 4, 5 and
+  S4) but fits no model to it; it is not part of this model.
+* **Errata.** No erratum or correction was found on Europe PMC
+  (checked 2026-12-26).

@@ -62,6 +62,8 @@ navbar:
         href: articles/Liu_2024_spatholobiCaulis.html
       - text: "8mbap rat pbpk (Wang 2025)"
         href: articles/Wang_2025_8mbap_rat_pbpk.html
+      - text: "A1pi (Schouten 2021)"
+        href: articles/Schouten_2021_a1pi.html
       - text: "A201Fcneurotensin (Yogi 2026)"
         href: articles/Yogi_2026_neurotensin_fusion_nhp.html
       - text: "ABT 102 (Othman 2013)"
@@ -21425,6 +21427,7 @@ articles:
   - articles/Scholl_2018_green_tea_catechins
   - articles/Scholze_2020_linuron_pbpk
   - articles/Schoning_2026_oral1cmt_wgan
+  - articles/Schouten_2021_a1pi
   - articles/Schouwenburg_2025_clavulanicAcid
   - articles/Schouwenburg_2026_cefuroxime
   - articles/Schreib_2024_busulfan
