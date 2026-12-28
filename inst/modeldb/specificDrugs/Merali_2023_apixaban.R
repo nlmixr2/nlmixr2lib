@@ -39,6 +39,11 @@ Merali_2023_apixaban <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "cyp3a4_hill",
+    "cyp3a4_t50"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "apixaban", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "apixaban", units = "mg", specimen = "plasma", verified = TRUE),

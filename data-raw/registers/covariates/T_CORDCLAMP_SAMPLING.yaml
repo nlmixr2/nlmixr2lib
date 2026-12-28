@@ -1,0 +1,19 @@
+names:
+- T_CORDCLAMP_SAMPLING
+type: continuous
+scope: specific
+units: min
+description: 'Delay between clamping the umbilical cord and drawing the umbilical-arterial
+  blood-gas sample. A pre-analytical covariate rather than a physiological one: continued
+  anaerobic metabolism in the sampled blood raises measured lactate with elapsed time,
+  so this delay must be adjusted for when comparing neonatal acid-base results. Member
+  of the auto-approved `T_<event>` family.'
+example_models: Dings_2026_neonatal_acidosis.R
+notes: 'Reference: linear regression term. Reference values observed: cohort means
+  7.81 min (cafedrine/theodrenaline) and 4.65 min (ephedrine) in Dings 2026 Table
+  2; the between-arm difference is significant (p < 0.001). Specific scope -- an obstetric
+  / neonatal blood-gas pre-analytical covariate. Worth carrying even when not significant,
+  because it is a measurement artefact that can otherwise be mistaken for a treatment
+  effect.'
+gloss: canonical for time from umbilical-cord clamping to blood sampling
+section: Surgical history / disease state

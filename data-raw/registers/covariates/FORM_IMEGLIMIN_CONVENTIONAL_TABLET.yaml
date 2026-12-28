@@ -1,0 +1,14 @@
+names:
+- FORM_IMEGLIMIN_CONVENTIONAL_TABLET
+type: binary
+scope: specific
+units: (binary)
+description: 1 = imeglimin conventional tablet; 0 = capsule or optimised tablet. Used
+  with `FORM_CAPSULE`; the reference formulation (both indicators 0) is the optimised
+  tablet of the Japanese phase IIb / III studies.
+reference_category: 0 (capsule or optimised tablet).
+example_models: Tomita_2022_imeglimin.R
+notes: Member of the `FORM_<drug>_<formulation>` family. Mutually exclusive with `FORM_CAPSULE`
+  in the Tomita 2022 dataset.
+gloss: canonical for imeglimin conventional (non-optimised) tablet formulation indicator
+section: Formulation / assay / study

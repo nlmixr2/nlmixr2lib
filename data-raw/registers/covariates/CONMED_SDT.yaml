@@ -1,0 +1,43 @@
+names:
+- CONMED_SDT
+type: binary
+scope: general
+units: (binary)
+description: '1 = subject received Sipjeondaebo-tang (SDT) over the pretreatment window
+  preceding the observation; 0 = vehicle control. SDT -- Shi-Quan-Da-Bu-Tang in Chinese,
+  Juzen-taiho-to in Japanese -- is a ten-herb decoction (Ginseng Radix Alba, Atractylodis
+  Rhizoma Alba, Poria Sclerotium, Glycyrrhizae Radix, Angelicae Gigantis Radix, Cnidii
+  Rhizoma, Rehmanniae Radix Preparata, Paeoniae Radix, Astragali Radix, Cinnamomi
+  Cortex) prescribed in Korean, Chinese and Japanese traditional medicine for post-illness
+  debility and widely co-administered with cytotoxic chemotherapy as an antiemetic
+  and anti-anorexic adjuvant. It is a perpetrator of herb-drug interactions on the
+  absorption axis rather than the clearance axis: repeated dosing slowed oral absorption
+  of tegafur and, more consequentially, cut absorption of the co-formulated dihydropyrimidine-dehydrogenase
+  inhibitor gimeracil, so that 5-FU was degraded faster. **Duration is load-bearing**
+  -- a single SDT dose produced no significant change, while seven daily doses did,
+  so the indicator should record the repeated-dose regimen a paper actually studied
+  rather than any SDT exposure.'
+reference_category: 0 (vehicle control; 1% sodium carboxymethylcellulose in the founding
+  model).
+source_aliases:
+- alias: Con
+  note: '`Con` / `Pretre` -- Kim 2017 Table 2 parameter subscripts distinguishing
+    the control and SDT-pretreated estimates (`Ka,Con` vs `Ka,Pretre`), which is how
+    that paper encodes the arm rather than as a named data column.'
+  from: bullet
+- alias: SDT
+  note: '`SDT` -- Kim 2017 figure legends and Results prose.'
+  from: bullet
+example_models: Kim_2017_tegafur_rat.R
+notes: 'Member of the `CONMED_<agent>` family; like [[CONMED_WUZHI]] the token is
+  the preparation name rather than an INN, because a multi-constituent herbal decoction
+  has no single INN. Distinct from [[CONMED_WUZHI]] in mechanism as well as composition:
+  Wuzhi capsule is a deliberate CYP3A/P-gp-inhibiting exposure booster, whereas SDT''s
+  demonstrated effect is reduced absorption of a co-administered agent. Where a model
+  carries the vehicle itself as a covariate, note that the founding paper found the
+  control vehicle (carboxymethylcellulose) was not inert for gimeracil across single-
+  versus multiple-dose control groups, so an SDT indicator does not absorb vehicle
+  effects.'
+gloss: canonical for concomitant Sipjeondaebo-tang (Shi-Quan-Da-Bu-Tang) polyherbal
+  decoction indicator
+section: Concomitant / prior medication

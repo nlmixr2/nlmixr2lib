@@ -1,0 +1,27 @@
+names:
+- HEPIMP_SEV
+type: binary
+scope: general
+units: (binary)
+description: '1 = severe hepatic impairment, 0 = normal hepatic function or less-than-severe
+  category. The classification scheme that defines "severe" is paper-specific and
+  must be documented in per-model `covariateData[[HEPIMP_SEV]]$notes`. Two schemes
+  are commonly encountered:'
+reference_category: '0 (any non-severe category: normal, mild, or moderate; the model
+  typically uses HEPIMP_SEV alongside other severity-specific indicators that partition
+  the non-severe pool further).'
+example_models:
+- vanderWalt_2013_dapagliflozin.R
+- Comisar_2025_rimegepant.R
+- Yun_2025_voriconazole.R
+- FDA_2014_esomeprazole_oral.R
+- FDA_2014_esomeprazole_iv_hepatic.R
+notes: Use this column when a model dichotomizes severe hepatic impairment as a separate
+  indicator from milder categories. The classification scheme (NCI ODWG vs Child-Pugh
+  vs other) is paper-specific and must be documented per-model. For composite "moderate-or-severe"
+  pooled indicators, use the parallel `HEPIMP_MODSEV` canonical rather than overloading
+  this entry. Companion to `HEPIMP_MILD` (mild only) and `HEPIMP_MODSEV` (moderate
+  + severe pooled); the register anticipates each severity level as its own canonical
+  when the source paper tests them as separate covariates.
+gloss: canonical for severe hepatic impairment indicator
+section: Renal-replacement-therapy (RRT) family -- section-header policy

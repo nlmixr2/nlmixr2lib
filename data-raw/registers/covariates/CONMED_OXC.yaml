@@ -1,0 +1,34 @@
+names:
+- CONMED_OXC
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is taking oxcarbazepine (OXC) as a concomitant antiepileptic
+  drug at the PK observation, 0 = no concomitant oxcarbazepine. Oxcarbazepine is the
+  10-keto analogue of carbamazepine and, via its active monohydroxy metabolite, is
+  a weaker and more selective inducer than carbamazepine itself (principally CYP3A4
+  / UGT, without the potent autoinduction and broad CYP induction of CBZ), so it typically
+  carries a smaller induction coefficient than [[CONMED_CBZ]] when a paper decomposes
+  the enzyme-inducing class into individual drugs. Time-varying when oxcarbazepine
+  starts / stops within the observation window; time-fixed when the source paper analyses
+  chronic-maintenance cohorts whose antiseizure therapy is stable across the analysis
+  window.
+reference_category: 0 (no concomitant oxcarbazepine).
+source_aliases:
+- alias: OXC
+  note: '`OXC` -- used in `Lee_2024_topiramate.R` (Lee 2024 Table S1 theta5, additive
+    enzyme-induction term on topiramate CL/F).'
+  from: bullet
+example_models: Lee_2024_topiramate.R
+notes: 'Drug-specific CONMED_* indicator anticipated in the [[CONMED_AED]] notes;
+  used when a paper estimates a separate oxcarbazepine-induction effect distinct from
+  the pooled EIAED / AED class effect. Must **not** be collapsed into [[CONMED_CBZ]]
+  despite the close structural relationship between the two drugs: oxcarbazepine is
+  a materially weaker inducer, and Lee 2024 estimates the two coefficients separately
+  (OXC 0.419 L/h vs CBZ 0.703 L/h, a 1.7-fold difference), so overloading the carbamazepine
+  column would misattribute the induction magnitude. Distinct from the broader [[CONMED_EIAED]]
+  (any enzyme-inducing AED) and [[CONMED_AED]] (any concomitant AED). When a paper
+  distinguishes individual AEDs separately, use the drug-specific canonicals [[CONMED_CBZ]],
+  [[CONMED_PB]], `CONMED_OXC`, [[CONMED_PHT]] and [[CONMED_VPA]].'
+gloss: canonical for concomitant oxcarbazepine coadministration indicator
+section: Concomitant / prior medication

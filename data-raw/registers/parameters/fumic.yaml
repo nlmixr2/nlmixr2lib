@@ -1,0 +1,10 @@
+names:
+- fumic
+type: paper-named-param
+role: Fraction unbound in liver microsomes.
+example_models:
+- AbdullahKoolmees_2024_voriconazole_pbpk.R
+- Freriksen_2020_dolutegravir_pregnancy_pbpk.R
+- Hyland_2008_maraviroc_hlm.R
+gloss: canonical fraction unbound in liver microsomes
+section: Paper-named mechanistic parameters

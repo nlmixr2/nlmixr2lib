@@ -1,0 +1,21 @@
+names:
+- CMIN_AMIKACIN
+type: continuous
+scope: specific
+units: mg/L
+description: 'Amikacin trough concentration (Cmin) at the end of a dosing interval,
+  supplied as a static exposure column to an exposure-response model that has no PK
+  ODE of its own. In the founding model it is the trough of the hollow-fiber central
+  compartment; the model divides it by its own `mic` parameter to form the Cmin/MIC
+  index. Units: Document per-model via `covariateData[[CMIN_AMIKACIN]]$units`.'
+example_models: Srivastava_2016_amikacin_hfs_cminmic.R
+notes: 'Reference: set to 0 for non-treated control records. Founding-model exposures:
+  Cmin/MIC 0 to about 8 against an MIC of 0.5 mg/L. Member of the `CMIN_<DRUG>` family
+  (`CMIN_ARI`); INN spelled out. Absolute form plus a model `mic` parameter because
+  the source reports the challenge-strain MIC (0.5 mg/L). The founding fit is the
+  weakest of its paper''s four PK/PD indices (r^2 = 0.53) and has EC50 = 0.002, so
+  almost any non-zero trough predicts near-maximal kill; it is packaged for completeness,
+  not as a dosing target.'
+gloss: canonical for amikacin trough concentration, as the numerator of the Cmin/MIC
+  index
+section: Drug exposure metrics

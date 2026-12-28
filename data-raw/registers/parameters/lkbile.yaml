@@ -1,0 +1,36 @@
+names:
+- lkbile
+type: log-transformed-pk
+role: First-order rate constant for **parent drug** leaving the `liver` compartment
+  by biliary excretion, either into `gut_lumen` (enterohepatic recirculation) or into
+  a terminal faecal / bile sink (1 / time). The bare counterpart inside `model` is
+  `kbile`.
+source_aliases:
+- alias: KbileC
+  note: '`KbileC` -- used in `Zhang_2024_f53b_mouse_pbpk.R`.'
+  from: bullet
+- alias: kbi
+  note: '`kbi` -- used in `Yang_2025_matrine_pig_pbpk.R`.'
+  from: bullet
+- alias: Kbile
+  note: '`Kbile`, `k_bi` -- generic spellings.'
+  from: bullet
+example_models:
+- Zhang_2024_f53b_mouse_pbpk.R
+- Yang_2025_matrine_pig_pbpk.R
+- OrtizZacarias_2018_fosfomycin_oral.R
+notes: 'Deliberately **not** `kbm`, and `kbm` must not be widened to cover this case:
+  `kbm` is registered as the biliary-*metabolite* excretion rate constant, moving
+  a **metabolite** out of a **plasma / central** compartment, whereas `lkbile` moves
+  **parent drug** out of **`liver`**. Broadening `kbm` would silently change the meaning
+  of an existing entry that `Hamren_2008_tesaglitazar.R` depends on. The two can coexist
+  in one model: a parent drug excreted in bile via `lkbile` and its glucuronide returned
+  via `kbm` / `kicv`. The **`liver` source compartment is a property of the PBPK founding
+  examples, not a constraint on the canonical**: a classical compartmental model that
+  carries no explicit hepatic state drains parent drug to bile straight out of `central`,
+  and that is still `lkbile`. `OrtizZacarias_2018_fosfomycin_oral.R` is the founding
+  example of that case; the parent-versus-metabolite boundary against `kbm` is unaffected,
+  because the analyte there is still parent drug. When the model has no `liver` state,
+  say so in the parameter''s `label()` so a reader is not left looking for one.'
+gloss: canonical log-transformed biliary excretion rate constant
+section: Log-transformed structural PK parameters

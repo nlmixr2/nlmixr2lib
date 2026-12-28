@@ -1,0 +1,17 @@
+names:
+- mgrts
+role: 'Relative total score of the Chinese quantitative MG scoring system, `100 *
+  (TS0 - TS) / TS0`, the percentage improvement of `mgts` from its pre-treatment baseline.
+  **Sign convention: POSITIVE for clinical improvement.** Patients with a relative
+  score above 25% are classed as responders. Derived algebraic output in the founding
+  model, not an observed endpoint.'
+source_aliases:
+- alias: RTS
+  note: '`RTS` -- Chen 2023 Eq. 6.'
+  from: header
+example_models: Chen_2023_tacrolimus.R
+notes: Same orientation as `madrsenh` (percentage reduction of a severity score).
+  Because the founding model's drug effect is a fraction of baseline, `mgrts` there
+  equals `100 * emax * cAUC / (auc50 + cAUC)` and does not depend on the baseline.
+gloss: canonical relative quantitative myasthenia-gravis total score output
+section: Myasthenia-gravis quantitative score

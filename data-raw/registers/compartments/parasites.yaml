@@ -1,0 +1,53 @@
+names:
+- parasites
+role: Generic protozoan-parasite burden pool and its paired PD output, the parasite
+  counterpart of `bacteria` / `cfu` and `virus` / `viral_load`. Holds a parasite count
+  or density -- parasites/mL of whole blood in visceral-leishmaniasis qPCR models,
+  parasites/uL in malaria parasitaemia models, or a normalised surviving-viability
+  fraction in in-vitro kill assays. Document the actual unit per-model via `compartmentData$parasites$units`.
+source_aliases:
+- alias: parasitaemia
+  note: '`parasitaemia`, `parasitemia`, `blood parasite load`, `parasite load`, `P`,
+    `N`.'
+  from: header
+- alias: parasitemia
+  note: '`parasitaemia`, `parasitemia`, `blood parasite load`, `parasite load`, `P`,
+    `N`.'
+  from: header
+- alias: P
+  note: '`parasitaemia`, `parasitemia`, `blood parasite load`, `parasite load`, `P`,
+    `N`.'
+  from: header
+- alias: 'N'
+  note: '`parasitaemia`, `parasitemia`, `blood parasite load`, `parasite load`, `P`,
+    `N`.'
+  from: header
+example_models:
+- Verrest_2024_leishmania.R
+- Cao_2017_dha_ring_early.R
+- Cao_2017_dha_ring_mid.R
+- Cao_2017_dha_troph_early.R
+- Cao_2017_dha_troph_late.R
+- Maciel_2024_quinine_mouse.R
+- Mim_2026_mefloquine_artesunate_mouse.R
+- McCarthy_2016_artefenomel.R
+- AbdRahman_2024_artefenomel_piperaquine.R
+- Lakshminarayana_2015_cipargamin_cmaxtre.R
+- Lakshminarayana_2015_cipargamin_auctre.R
+- Lakshminarayana_2015_cipargamin_ttre.R
+- Lakshminarayana_2015_cipargamin_doseresponse.R
+- Lakshminarayana_2015_spiroindolone1_doseresponse.R
+- Lakshminarayana_2015_spiroindolone2_doseresponse.R
+- Lakshminarayana_2015_spiroindolone3_doseresponse.R
+- Lakshminarayana_2015_spiroindolone4_doseresponse.R
+- Lakshminarayana_2015_spiroindolone5_doseresponse.R
+- Lakshminarayana_2015_spiroindolone6_doseresponse.R
+notes: Use the plural bare form `parasites` for a single undifferentiated pool. Models
+  that resolve the parasite population into life-cycle stages or drug-response subpopulations
+  keep the `parasite_<subpopulation>` prefixed form (`parasite_sensitive` / `parasite_refractory`
+  in `Hien_2017_cipargamin.R`; `parasite_tinyrings` / `parasite_smallrings` / `parasite_largerings`
+  / `parasite_matureschizonts` / `parasite_spleen` in `Hietala_2010_artemether_parasitemia.R`),
+  which remain paper-specific because the stage vocabulary does not generalise across
+  parasite species.
+gloss: canonical generic parasite burden pool
+section: PD output and regulatory states

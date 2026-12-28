@@ -1,0 +1,21 @@
+names:
+- drug_pcad_tumor
+role: Drug bound to the tumor-associated antigen (P-cadherin, HER2, CEA, etc.) receptor
+  in the tumor extracellular space (nM). Formed by mass-action binding of free drug
+  to antigen receptors on tumor cells; can bind additional free CD3 (or other CD3
+  arm) to yield the productive `trimer` complex, or dissociate back to free drug and
+  antigen. Includes an internalization loss term (`kint`) representing receptor-mediated
+  endocytosis of the drug-antigen complex.
+source_aliases:
+- alias: DPcadt
+  note: '`DPcadt` -- Betts 2019 paper notation for the drug-P-cadherin dimer in tumor.'
+  from: bullet
+example_models: Betts_2019_pf_06671008_qsp.R
+notes: Founding example Betts 2019 (Eq 15 dDPcadt/dt). Canonical name is `drug_pcad_tumor`
+  for the founding P-cadherin example; per-antigen suffixed forms (`drug_her2_tumor`,
+  `drug_cea_tumor`, etc.) can be registered as new canonicals when future CD3 bispecifics
+  targeting other antigens are extracted. The internalization rate `kint` distinguishes
+  this compartment from `drug_cd3_tumor`, which is not internalized in the current
+  model class.
+gloss: canonical drug-target-antigen dimer in tumor
+section: CD3 bispecific / trispecific binding states (tumor microenvironment)

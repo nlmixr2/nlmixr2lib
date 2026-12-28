@@ -1,0 +1,23 @@
+names:
+- kse
+type: paper-named-param
+role: 'First-order decay-rate constant of the treatment-sensitive fraction in the
+  Stein (2011) bi-exponential tumor-dynamics model (1 / time). Drives the `shrink`
+  sub-state: `d/dt(shrink) = -kse * shrink` with `shrink(0) = y0`. Paired with `kge`.
+  Inside `model` the bare name is `kse`; the log-transformed `lkse` form is used in
+  `ini`. Arm- and endpoint-suffixed variants follow the same pattern as `kge`.'
+source_aliases:
+- alias: KS
+  note: '`KS`, `TVKS`, `ks`, `k_s`, `ksT` -- Stein-family paper notation for the shrinkage
+    / decay rate.'
+  from: bullet
+example_models:
+- Struemper_2025_tumorsize_OS_nsclc.R
+- Ribba_2022_sld.R
+notes: Register entry backfilled 2026-07-28 together with `kge`. **Name-collision
+  warning:** the bare symbol `ks` used by much of the Stein literature is already
+  taken in this register by a different canonical -- `ks` is the drug-mediated effect-compartment
+  elimination rate of Kleijn 2011, with units 1 / (concentration * time). Always map
+  a Stein-model paper's `ks` to `kse`, never to `ks`.
+gloss: canonical Stein bi-exponential shrinkage-rate constant
+section: Paper-named mechanistic parameters

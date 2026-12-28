@@ -1,0 +1,30 @@
+names:
+- HEPIMP_MILD
+type: binary
+scope: general
+units: (binary)
+description: 1 = mild hepatic impairment per the National Cancer Institute Organ Dysfunction
+  Working Group (NCI ODWG) criteria, 0 = normal hepatic function or non-mild category.
+  NCI ODWG mild = total bilirubin <= ULN with AST > ULN, OR total bilirubin > 1.0xULN
+  to <= 1.5xULN with any AST.
+reference_category: 0 (normal hepatic function; the moderate / severe categories are
+  typically pooled into the reference for population PK analyses where mild impairment
+  is the only category with non-trivial sample size).
+source_aliases:
+- alias: HEPIMP
+  note: '`HEPIMP` (with values `1 = mild / 0 = others`) -- used in `Lin_2024_casirivimab.R`.'
+  from: bullet
+example_models:
+- Lin_2024_casirivimab.R
+- Lu_2022_patritumab.R
+- Desai_2016_isavuconazole.R
+- Nguyen_2019_cabozantinib_liver_dysfunction.R
+- Nguyen_2019_cabozantinib.R
+- FDA_2014_esomeprazole_oral.R
+- FDA_2014_esomeprazole_iv_hepatic.R
+notes: Use this column when a model dichotomizes hepatic-impairment status as "mild
+  vs. others" (i.e., normal + the rare moderate/severe cases pooled into the reference).
+  For models that test moderate or severe as separate categories, register additional
+  canonicals `HEPIMP_MOD` / `HEPIMP_SEV` rather than overloading this entry.
+gloss: canonical for mild hepatic impairment indicator
+section: Renal-replacement-therapy (RRT) family -- section-header policy

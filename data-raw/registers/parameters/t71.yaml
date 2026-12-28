@@ -1,0 +1,24 @@
+names:
+- t71
+- t77
+- t80
+- t81
+- t87
+- t9
+- tgfbscale
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  t71: scale factor inside tanh of parathyroid pool feedback.
+  t77: maximal fraction of an oral calcium dose absorbed.
+  t80: Hill exponent of gut calcium-absorption capacity on absorbed fraction.
+  t81: half-saturation gut calcium amount for calcitriol-dependent absorption.
+  t87: first-order passive gut-to-plasma calcium transfer rate constant.
+  t9: calcitriol concentration at half-maximal effect on renal calcium excretion.
+  tgfbscale: ratio of baseline latent to active TGF-beta.
+example_models:
+- Riggs_2012_ckd_mbd_qsp.R
+- Stodtmann_2021_elagolix.R
+gloss: canonical parameters shared by the Riggs 2012 and Stodtmann 2021 models, part
+  6 of 6
+section: Parameters shared within one model lineage

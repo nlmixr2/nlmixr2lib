@@ -1,0 +1,16 @@
+names:
+- nn_b1_rc_1
+- nn_b1_rc_2
+- nn_b1_rc_3
+- nn_b1_rc_4
+- nn_b1_rc_5
+type: paper-named-param
+role: Hidden-layer biases of the same five-neuron network. Unitless.
+source_aliases:
+- alias: brc_11
+  note: '`brc_11` .. `brc_15` -- pmxNODE / Monolix names in the Braem 2026 Data S2
+    deposit.'
+  from: bullet
+example_models: Bram_2026_warfarin_node.R
+gloss: canonical NODE hidden-layer biases, response-compartment production network
+section: Neural-ODE (NODE) network parameters

@@ -1,0 +1,27 @@
+names:
+- SCORE_FAQ
+type: continuous
+scope: general
+units: (score)
+description: 'Functional Assessment Questionnaire (Pfeffer SCORE_FAQ) total score:
+  sum of ten functional-activities items (each scored 0 = normal to 3 = dependent),
+  total 0-30; higher values = greater functional impairment. Used as a functional-status
+  covariate alongside cognitive scores in AD and MCI populations. Units: SCORE_FAQ
+  units, 0-30 score.'
+source_aliases:
+- alias: FAQ
+  note: '`FAQ` -- prior canonical name (pre-2026-06-19 standardization audit).'
+  from: bullet
+- alias: FAQ_bsl
+  note: '`FAQ_bsl` -- used in `Delor_2013_alzheimer.R` (baseline SCORE_FAQ at study
+    entry).'
+  from: bullet
+example_models: Delor_2013_alzheimer.R
+notes: 'Reference: covariate effects typically centred on a dataset median (e.g.,
+  Delor 2013 centres on SCORE_FAQ = 1). Canonical name is `SCORE_FAQ` (no `_BL` suffix;
+  baseline-vs-time-varying recorded in notes). Distinct from the cognitive scores
+  (SCORE_CDR_SOB / SCORE_ADAS_COG / SCORE_MMSE): SCORE_FAQ measures instrumental activities
+  of daily living rather than cognitive performance, and adds incremental information
+  about disease-stage severity in MCI cohorts.'
+gloss: canonical for Functional Assessment Questionnaire score
+section: Disease severity scores

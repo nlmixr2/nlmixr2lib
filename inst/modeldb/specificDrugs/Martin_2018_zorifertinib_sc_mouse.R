@@ -64,7 +64,7 @@ Martin_2018_zorifertinib_sc_mouse <- function() {
   )
 
   ini({
-    lkg <- log(0.0855)
+    lkgrow <- log(0.0855)
     label("Exponential tumour proliferation rate constant lambda (1/day)") # Table 1: lambda = 0.0855 1/day (RSE 10.8%)
     lemax <- log(0.519)
     label("Maximum drug-induced cell-kill rate constant Emax (1/day)") # Table 1: Emax = 0.519 (RSE 27.8%); printed unit mm3/day is inconsistent with Eq 1, Fig 5 confirms 1/day
@@ -76,7 +76,7 @@ Martin_2018_zorifertinib_sc_mouse <- function() {
     label("Tumour volume at the start of dosing (mm^3)") # Table 1: Baseline = 175 mm3 (RSE 5.5%)
 
     # IIV: Methods define CV% as the square root of the variance, so omega^2 = (CV/100)^2
-    etalkg ~ 0.121801 # Table 1: lambda IIV CV 34.9% -> 0.349^2
+    etalkgrow ~ 0.121801 # Table 1: lambda IIV CV 34.9% -> 0.349^2
     etalrbase ~ 0.093025 # Table 1: Baseline IIV CV 30.5% -> 0.305^2
 
     # Residual error: log-normal (Methods), 12.7% read as the log-scale SD
@@ -84,7 +84,7 @@ Martin_2018_zorifertinib_sc_mouse <- function() {
     label("Log-scale residual SD of tumour volume (unitless)") # Table 1: Residual error = 12.7%
   })
   model({
-    kg <- exp(lkg + etalkg)
+    kgrow <- exp(lkgrow + etalkgrow)
     emax <- exp(lemax)
     ed50 <- exp(led50)
     hill <- exp(lhill)
@@ -95,7 +95,7 @@ Martin_2018_zorifertinib_sc_mouse <- function() {
     kill <- emax * dose_d^hill / (ed50^hill + dose_d^hill)
 
     tumor_size(0) <- rbase
-    d/dt(tumor_size) <- kg * tumor_size - kill * tumor_size
+    d/dt(tumor_size) <- kgrow * tumor_size - kill * tumor_size
 
     tumor_size ~ lnorm(expSd)
   })
