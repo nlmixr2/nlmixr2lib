@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Koch 2021 levothyroxine (LT4) and endogenous thyroxine (T4) model predicting normalized free thyroxine (FT4) ([doi:10.1007/s10928-021-09765-w](https://doi.org/10.1007/s10928-021-09765-w)) -- newborns and infants with primary congenital hypothyroidism.
+- Add Bauer 2021 CGM097 PK, thrombocytopenia and GDF-15 ([doi:10.1038/s41416-021-01444-4](https://doi.org/10.1038/s41416-021-01444-4)) -- adults with advanced TP53 wild-type solid tumours.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

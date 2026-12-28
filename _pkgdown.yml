@@ -3334,6 +3334,12 @@ navbar:
         href: articles/Sadeghipour_2020_fluorescence_guided_surgery.html
       - text: "Cetuximab tvarcl (Grisic 2020)"
         href: articles/Grisic_2020_cetuximab.html
+      - text: "Cgm097 (Bauer 2021)"
+        href: articles/Bauer_2021_cgm097.html
+      - text: "Cgm097 gdf15 (Bauer 2021)"
+        href: articles/Bauer_2021_cgm097.html
+      - text: "Cgm097 platelet (Bauer 2021)"
+        href: articles/Bauer_2021_cgm097.html
       - text: "Chemotherapy gcsf anc (Hughes 2023)"
         href: articles/Hughes_2023_chemotherapy_gcsf_anc.html
       - text: "Chikungunya HFF1 (Franco 2021)"
@@ -17849,6 +17855,7 @@ articles:
   - articles/Bastida_2018_tocilizumab
   - articles/Baston_2016_levodopa
   - articles/Basu_2020_bevacizumab
+  - articles/Bauer_2021_cgm097
   - articles/Bauer_2023_vonWillebrandFactor
   - articles/Bauman_2020_infliximab
   - articles/Bausch_2024_cefazolin
