@@ -6406,6 +6406,8 @@ navbar:
         href: articles/NaBangchang_2007_fosmidomycin_clindamycin.html
       - text: "Fosmidomycin monotherapy (NaBangchang 2007)"
         href: articles/NaBangchang_2007_fosmidomycin_clindamycin.html
+      - text: "Fosphenytoin (FDA 2017)"
+        href: articles/FDA_2017_fosphenytoin.html
       - text: "Fospropofol (Gibiansky 2005)"
         href: articles/Gibiansky_2005_fospropofol.html
       - text: "Fospropofol beagle 15mgkg (Li 2025)"
@@ -18117,6 +18119,7 @@ articles:
   - articles/FDA_2017_amphetamine
   - articles/FDA_2017_buprenorphine
   - articles/FDA_2017_daptomycin
+  - articles/FDA_2017_fosphenytoin
   - articles/FDA_2017_ledipasvir_sofosbuvir
   - articles/FDA_2017_nivolumab
   - articles/FDA_2017_nivolumab_mcrc

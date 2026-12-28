@@ -1,0 +1,504 @@
+---
+title: "Fosphenytoin and unbound phenytoin in children and adults (FDA 2017 pediatric review)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Fosphenytoin and unbound phenytoin in children and adults (FDA 2017 pediatric review)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("FDA_2017_fosphenytoin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("FDA_2017_fosphenytoin"))$description`
+* Review: [FDA Pediatric Clinical Pharmacology Review, NDA 020450 S-003 (Cerebyx)](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/020450s003%20fosphenytoin%20clinpharm%20bpca.pdf)
+
+**Who fitted the model.** The model ("Model 700") was developed and fitted by
+the sponsor (Parke-Davis, a division of Pfizer) and is reported in the
+sponsor's pediatric analysis report (summary-ped-analysis-25jun2013.pdf, page
+42). The FDA Office of Clinical Pharmacology reviewed it, agreed with an
+earlier pharmacometrics assessment that it "adequately describes the unbound
+phenytoin concentration data and the total fosphenytoin concentration data"
+(review section 4.3, reviewer comment), and used it to judge the sponsor's
+pediatric loading-dose simulations. The FDA reviewers did not refit it. All
+values are those printed in review Table 5 (p. 28).
+
+**Related library models.** `Tanaka_2012_phenytoin` (Japanese healthy
+volunteers and patients given IV fosphenytoin) and `Hennig_2015_phenytoin`
+(critically ill children given phenytoin) are other phenytoin models. They
+come from different data, model total rather than unbound phenytoin with other
+structures, and share no parameter value with this one.
+
+**Outputs.** `Cc` is the total fosphenytoin concentration and `Cc_phenytoin`
+is the **unbound** phenytoin concentration. The sponsor fitted unbound
+phenytoin, so the phenytoin volumes V3 and V4 are referenced to the unbound
+concentration (hence their size, 197 L and 293 L at 70 kg) and
+`central_phenytoin / vc_phenytoin` is unbound phenytoin; the model has no total
+phenytoin output. Doses and concentrations are in phenytoin equivalents (mg
+PE, ug PE/mL): fosphenytoin and phenytoin are converted one mole to one mole.
+
+# Population
+
+The model was fitted to pooled data from three studies (review section 4.3,
+pp. 25-27):
+
+* **Study 982-028** (phase 3, open label): IV or IM fosphenytoin loading and
+  maintenance doses in 115 pediatric patients from birth to 16.7 years: 21
+  neonates (< 29 days), 33 infants (29 days to < 2 years), 45 children (2 to <
+  12 years) and 14 adolescents (12 to 16 years). Mean weight 17.2 kg (range
+  0.7 to 71 kg). Mean IV loading doses were 18.1, 17.9, 16.9 and 15.4 mg PE/kg
+  in the four age groups, infused at a mean 2.18 mg PE/kg/min. Unbound
+  phenytoin was measured during the loading phase.
+* **Ogutu et al. (2003)**: IV phenytoin 18 mg/kg over 20 minutes then 2.5 mg/kg
+  every 12 hours in Kenyan children with severe malaria and status epilepticus;
+  the author shared data from 10 of the 11 children of the IV phenytoin arm
+  (median age 29 months, range 13 to 156 months).
+* **Study 982-024**: three-way crossover in 12 healthy adult men, 1200 mg PE IV
+  fosphenytoin at 100 mg PE/min, 1200 mg PE at 150 mg PE/min, and 1200 mg IV
+  phenytoin at 50 mg/min.
+
+The data held 591 measurable (225 BLQ) total fosphenytoin and 772 measurable
+(109 BLQ) unbound phenytoin concentrations. The review does not print the
+number of subjects in the analysis set, the adult body weights, or the sex
+split of the pooled data.
+
+# Source trace
+
+| Model element | Value | Source |
+|---|---|---|
+| Structure: 2-compartment fosphenytoin, linear CLf converting to phenytoin; 2-compartment unbound phenytoin with Michaelis-Menten elimination | -- | Review section 4.3, p. 27 |
+| `lcl` (CLf) | 33.1 L/h | Table 5, p. 28 |
+| `lvc` (V1f) | 6.5 L | Table 5 |
+| `lq` (Qf) | 3.8 L/h | Table 5 |
+| `lvp` (V2f) | 1.69 L | Table 5 |
+| `lka` (K51, IM absorption) | 1.52 1/h, fixed | Table 5 |
+| `lvmax_phenytoin` (VM) | 483 mg/day | Table 5 |
+| `lkm_phenytoin` (Km) | 0.729 ug/mL, fixed | Table 5; fixed to stabilise the model (p. 28 text) |
+| `lvc_phenytoin` (V3, adult) | 197 L | Table 5 |
+| `e_child_vc_phenytoin` | 0.486 | Table 5 `exp(theta10)^pediatric` |
+| `lq_phenytoin` (Q) | 474 L/h | Table 5 |
+| `lvp_phenytoin` (V4) | 293 L | Table 5 |
+| `vmax_eta_scale` | 0.231 | Table 5 `SharedETAscale(theta12)` and footnote |
+| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | Table 5 parameter formulas, reference 70 kg |
+| `etalcl`, `etalvc`, covariance | 0.26, 0.374, 0.143 | Table 5 Omega1.1, Omega2.2, Omega2.1 |
+| `etalvc_phenytoin` | 0.75 | Table 5 Omega3.3 |
+| `propSd_Cc_study24`, `addSd_Cc_study24` | sqrt(0.0688); sqrt(0.123) umol/L | Table 5 sigma2.2, sigma4.4 |
+| `propSd_Cc_study28`, `addSd_Cc_study28` | sqrt(0.0959); sqrt(0.586) umol/L | Table 5 sigma6.6, sigma8.8 |
+| `propSd_phenytoin_study24`, `addSd_phenytoin_study24` | sqrt(0.0306); sqrt(0.335) umol/L | Table 5 sigma1.1, sigma3.3 |
+| `propSd_phenytoin_study28` | sqrt(0.151) | Table 5 sigma5.5 |
+| `addSd_phenytoin_study28` | 0, fixed | not printed (Table 5 has no sigma7.7) |
+| umol/L to ug/mL | x 0.25226 | phenytoin MW 252.26 g/mol, review section 3.2, p. 13 |
+
+# Virtual cohorts and simulation
+
+```{r model}
+mod <- readModelDb("FDA_2017_fosphenytoin")
+rxode2::rxSetSeed(20170301)
+```
+
+Two helpers build event tables with dose rows and observation rows. The
+observation rows sit on the `central_phenytoin` state with `dvid = 2` (the
+unbound phenytoin endpoint), and `rxSolve()` returns both outputs, `Cc` and
+`Cc_phenytoin`, as columns at every observation time.
+
+```{r helpers}
+make_events <- function(subjects, obs_times) {
+  dose <- subjects |>
+    mutate(time = 0, evid = 1L, dvid = NA_integer_)
+  obs <- subjects |>
+    select(-amt, -rate, -cmt) |>
+    tidyr::crossing(time = obs_times) |>
+    mutate(
+      amt = NA_real_, rate = NA_real_, evid = 0L,
+      cmt = "central_phenytoin", dvid = 2L
+    )
+  bind_rows(dose, obs) |>
+    arrange(id, time, desc(evid)) |>
+    as.data.frame()
+}
+```
+
+## Adults, Study 982-024
+
+Each arm has 100 virtual 70 kg adults (`CHILD = 0`); the review does not print
+the weights of the 12 men. Doses follow the crossover: fosphenytoin 1200 mg PE
+into `central` at 100 or 150 mg PE/min, and phenytoin 1200 mg into
+`central_phenytoin` at 50 mg/min. Observation times are the study's sampling
+times (0 to 96 hours).
+
+```{r adult-sim}
+n_adult <- 100
+arms <- tibble::tribble(
+  ~arm,                       ~cmt,                ~rate_per_min,
+  "Fosphenytoin 100 mg PE/min", "central",           100,
+  "Fosphenytoin 150 mg PE/min", "central",           150,
+  "Phenytoin 50 mg/min",        "central_phenytoin", 50
+)
+adults <- arms |>
+  mutate(arm_id = row_number()) |>
+  tidyr::crossing(k = seq_len(n_adult)) |>
+  mutate(
+    id = (arm_id - 1L) * n_adult + k,
+    WT = 70, CHILD = 0,
+    amt = 1200, rate = rate_per_min * 60
+  ) |>
+  select(id, arm, WT, CHILD, amt, rate, cmt)
+
+study_times <- c(
+  0, c(2, 4, 8, 12, 18, 24, 30, 35, 40) / 60,
+  1, 1.5, 2, 4, 6, 8, 12, 24, 36, 48, 60, 72, 96
+)
+ev_adult <- make_events(adults, study_times)
+
+# Study 982-024 was a crossover, so the same 100 virtual subjects take all
+# three treatments: each arm is solved from the same seed with the same subject
+# order, which gives every subject the same random effects in every arm.
+sim_adult <- ev_adult |>
+  group_by(arm) |>
+  group_split() |>
+  lapply(function(ev_arm) {
+    rxode2::rxSetSeed(982024)
+    ev_arm <- as.data.frame(ev_arm)
+    ev_arm$id <- ev_arm$id - min(ev_arm$id) + 1L
+    rxSolve(mod, ev_arm, keep = c("arm"), returnType = "data.frame")
+  }) |>
+  bind_rows() |>
+  mutate(id = paste(arm, id))
+ev_adult <- ev_adult |>
+  group_by(arm) |>
+  mutate(id = paste(arm, id - min(id) + 1L)) |>
+  ungroup() |>
+  as.data.frame()
+```
+
+Fosphenytoin conversion is fast: the typical CLf / V1f gives a conversion
+half-life of about `r signif(log(2) * 6.5 / 33.1 * 60, 2)` minutes, so total
+fosphenytoin is nearly gone within an hour of the end of the infusion.
+
+```{r fos-closed-form}
+# Typical-value check against a closed form: fosphenytoin elimination is
+# linear, so AUC(0-inf) of total fosphenytoin is dose / CLf exactly. Both sides
+# use the same parameters, so the difference is pure numerical error.
+ev_tv <- make_events(
+  data.frame(id = 1L, WT = 70, CHILD = 0, amt = 1200, rate = 6000, cmt = "central"),
+  c(seq(0, 2, by = 0.005), seq(2.1, 12, by = 0.1))
+)
+sim_tv <- rxSolve(rxode2::zeroRe(mod), ev_tv, returnType = "data.frame")
+auc_fos <- sum(diff(sim_tv$time) * (head(sim_tv$Cc, -1) + tail(sim_tv$Cc, -1)) / 2)
+c(simulated = auc_fos, closed_form = 1200 / 33.1)
+stopifnot(abs(auc_fos / (1200 / 33.1) - 1) < 0.01)
+```
+
+```{r adult-vpc, fig.width = 7, fig.height = 4.5, fig.cap = "Unbound phenytoin after 1200 mg PE IV fosphenytoin (both infusion rates pooled) in 200 virtual 70 kg adults: simulated median (line) and 5th-95th percentiles (band). Points are the median line of review Figure 21 (sponsor's visual predictive check for Study 982-024), read off the figure by the maintainers to about 0.05 ug/mL. Replicates Figure 21 of the review."}
+fig21_median <- tibble::tribble(
+  ~time, ~median,
+  6,     1.9,
+  12,    1.65,
+  24,    1.35,
+  36,    1.05,
+  48,    0.8,
+  60,    0.6,
+  72,    0.42,
+  96,    0.25
+)
+vpc_adult <- sim_adult |>
+  filter(grepl("Fosphenytoin", arm)) |>
+  group_by(time) |>
+  summarise(
+    p05 = quantile(Cc_phenytoin, 0.05),
+    p50 = median(Cc_phenytoin),
+    p95 = quantile(Cc_phenytoin, 0.95),
+    .groups = "drop"
+  )
+ggplot(vpc_adult, aes(time)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "steelblue", alpha = 0.25) +
+  geom_line(aes(y = p50), colour = "steelblue4") +
+  geom_point(data = fig21_median, aes(y = median), shape = 1, size = 2) +
+  labs(x = "Time after start of infusion (h)", y = "Unbound phenytoin (ug/mL)") +
+  theme_bw()
+```
+
+## PKNCA, adults
+
+```{r adult-nca}
+nca_conc <- sim_adult |>
+  filter(!is.na(Cc_phenytoin)) |>
+  select(id, time, Cc_phenytoin, arm)
+nca_dose <- ev_adult |>
+  filter(evid == 1) |>
+  select(id, time, amt, arm)
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc_phenytoin ~ time | arm + id)
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | arm + id)
+intervals <- data.frame(start = 0, end = 96, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+nca_adult <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+The review prints the unbound phenytoin NCA of Study 982-024 as arithmetic
+means in Table 3 (p. 10); AUC is AUC(0-last) with sampling to 96 hours.
+
+```{r adult-compare}
+published_t3 <- tibble::tribble(
+  ~arm,                         ~cmax, ~tmax, ~auclast,
+  "Fosphenytoin 100 mg PE/min", 2.78,  0.524, 79.5,
+  "Fosphenytoin 150 mg PE/min", 3.18,  0.576, 85.5,
+  "Phenytoin 50 mg/min",        3.30,  0.526, 87.1
+)
+cmp_t3 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_adult,
+  reference = published_t3,
+  by = "arm",
+  units = c(cmax = "ug/mL", tmax = "h", auclast = "ug*h/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp_t3,
+  caption = "Simulated unbound phenytoin NCA (median of 100 virtual adults per arm) vs. review Table 3 (observed means, 12 healthy men). * differs by >20%."
+)
+```
+
+```{r adult-check}
+med_adult <- as.data.frame(nca_adult) |>
+  filter(PPTESTCD %in% c("cmax", "auclast")) |>
+  group_by(arm, PPTESTCD) |>
+  summarise(med = median(PPORRES), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = med) |>
+  mutate(arm = as.character(arm)) |>
+  left_join(published_t3, by = "arm", suffix = c("_sim", "_obs"))
+fos_arms <- grepl("Fosphenytoin", med_adult$arm)
+# Unbound Cmax after fosphenytoin, the quantity the sponsor's dose selection
+# turned on, reproduces within 20%. IV phenytoin Cmax and AUC in every arm run
+# about 30-40% above the observed means (see the discussion below); the looser
+# bounds still catch a mis-transcribed VM, Km or V3, each of which moves these
+# by a factor of two or more.
+stopifnot(
+  all(abs(med_adult$cmax_sim[fos_arms] / med_adult$cmax_obs[fos_arms] - 1) < 0.2),
+  all(med_adult$cmax_sim / med_adult$cmax_obs < 1.5),
+  all(med_adult$auclast_sim / med_adult$auclast_obs < 1.6),
+  all(med_adult$auclast_sim / med_adult$auclast_obs > 0.8)
+)
+```
+
+## Pediatric loading doses (review Table 8)
+
+The sponsor simulated IV fosphenytoin loading doses of 10, 15 and 20 mg PE/kg
+infused at 2 mg PE/kg/min (at most 150 mg PE/min) in neonates, infants,
+children and adolescents, took unbound phenytoin every minute from the start of
+the infusion to 15 minutes after its end, and reported the 5th, 50th and 95th
+percentiles of the maximum (review p. 43 and Table 8, p. 45). The review does
+not describe the sponsor's virtual weights. Here each age group has 100
+subjects per dose with weights drawn uniformly over a typical range for the
+group (neonates 2.5-4.5 kg, infants 4-12 kg, children 12-40 kg, adolescents
+40-70 kg); because the dose is per kg and V1f, V3 and V4 scale with weight,
+the unbound Cmax depends little on the weight chosen.
+
+```{r ped-sim}
+n_ped <- 100
+age_groups <- tibble::tribble(
+  ~group,        ~wt_lo, ~wt_hi,
+  "Neonates",    2.5,    4.5,
+  "Infants",     4,      12,
+  "Children",    12,     40,
+  "Adolescents", 40,     70
+)
+peds <- age_groups |>
+  tidyr::crossing(dose_mgkg = c(10, 15, 20), k = seq_len(n_ped)) |>
+  mutate(
+    id = row_number(),
+    WT = runif(n(), wt_lo, wt_hi),
+    CHILD = 1,
+    amt = dose_mgkg * WT,
+    rate = pmin(2 * WT, 150) * 60,
+    cmt = "central"
+  ) |>
+  select(id, group, dose_mgkg, WT, CHILD, amt, rate, cmt)
+
+# Longest infusion is 10 min (20 mg PE/kg at 2 mg PE/kg/min); observe every
+# minute to 25 min and keep each subject's window up to end of infusion + 15 min
+ev_ped <- make_events(peds, seq(0, 25, by = 1) / 60)
+sim_ped <- rxSolve(mod, ev_ped, returnType = "data.frame")
+cmax_ped <- sim_ped |>
+  mutate(id = as.integer(as.character(id))) |>
+  left_join(peds |> select(id, group, dose_mgkg, amt, rate), by = "id") |>
+  mutate(t_end = amt / rate) |>
+  filter(time <= t_end + 15 / 60 + 1e-8) |>
+  group_by(id, group, dose_mgkg) |>
+  summarise(cmax = max(Cc_phenytoin), .groups = "drop")
+```
+
+```{r ped-compare}
+published_t8 <- tibble::tribble(
+  ~group,        ~dose_mgkg, ~p05,  ~p50, ~p95,
+  "Neonates",    10,         0.970, 2.42, 4.88,
+  "Neonates",    15,         1.47,  3.60, 6.58,
+  "Neonates",    20,         1.99,  4.71, 8.11,
+  "Infants",     10,         0.910, 2.45, 5.14,
+  "Infants",     15,         1.40,  3.68, 7.16,
+  "Infants",     20,         1.91,  4.85, 8.80,
+  "Children",    10,         0.840, 2.42, 5.23,
+  "Children",    15,         1.29,  3.64, 7.53,
+  "Children",    20,         1.76,  4.86, 9.44,
+  "Adolescents", 10,         0.800, 2.45, 5.20,
+  "Adolescents", 15,         1.24,  3.68, 7.56,
+  "Adolescents", 20,         1.70,  4.92, 9.65
+)
+ped_summary <- cmax_ped |>
+  group_by(group, dose_mgkg) |>
+  summarise(
+    sim_p05 = quantile(cmax, 0.05),
+    sim_p50 = median(cmax),
+    sim_p95 = quantile(cmax, 0.95),
+    .groups = "drop"
+  ) |>
+  left_join(published_t8, by = c("group", "dose_mgkg")) |>
+  mutate(group = factor(group, levels = age_groups$group)) |>
+  arrange(group, dose_mgkg)
+
+ped_summary |>
+  mutate(across(c(sim_p05, sim_p50, sim_p95), \(x) signif(x, 3))) |>
+  select(group, dose_mgkg, sim_p05, p05, sim_p50, p50, sim_p95, p95) |>
+  dplyr::rename(
+    "Age group" = group,
+    "Dose (mg PE/kg)" = dose_mgkg,
+    "5th pct, simulated" = sim_p05,
+    "5th pct, Table 8" = p05,
+    "Median, simulated" = sim_p50,
+    "Median, Table 8" = p50,
+    "95th pct, simulated" = sim_p95,
+    "95th pct, Table 8" = p95
+  ) |>
+  knitr::kable(caption = "Unbound phenytoin Cmax (ug/mL) after IV fosphenytoin loading doses, simulated vs. the sponsor's simulation in review Table 8. Replicates Table 8 of the review.")
+```
+
+```{r ped-check}
+# The pediatric V3 multiplier (0.486) sets the pediatric Cmax; reading Table 5
+# as exp(0.486) = 1.63 instead halves every median (about 2 ug/mL at
+# 15 mg PE/kg). Medians over 100 subjects per cell, compared on the centre.
+stopifnot(
+  abs(median(ped_summary$sim_p50 / ped_summary$p50) - 1) < 0.2,
+  all(abs(ped_summary$sim_p50 / ped_summary$p50 - 1) < 0.35)
+)
+```
+
+```{r ped-plot, fig.width = 7, fig.height = 4.5, fig.cap = "Unbound phenytoin Cmax by age group and loading dose: simulated median and 5th-95th percentiles (bars) with the sponsor's Table 8 values (open circles). The dashed lines are the FDA reviewer's revised adult reference range, 1.04 to 8.51 ug/mL (review p. 14)."}
+ggplot(ped_summary, aes(factor(dose_mgkg), colour = group)) +
+  geom_hline(yintercept = c(1.04, 8.51), linetype = "dashed", colour = "grey50") +
+  geom_pointrange(
+    aes(y = sim_p50, ymin = sim_p05, ymax = sim_p95),
+    position = position_dodge(width = 0.6)
+  ) +
+  geom_point(aes(y = p50), shape = 1, size = 3, position = position_dodge(width = 0.6)) +
+  geom_errorbar(
+    aes(ymin = p05, ymax = p95),
+    width = 0.15, linetype = "dotted", position = position_dodge(width = 0.6)
+  ) +
+  labs(x = "Fosphenytoin loading dose (mg PE/kg)", y = "Unbound phenytoin Cmax (ug/mL)", colour = NULL) +
+  theme_bw()
+```
+
+## Intramuscular dosing
+
+IM doses go into `depot` and are absorbed with the fixed K51 of 1.52 1/h. The
+figure shows the typical total fosphenytoin and unbound phenytoin profiles in a
+20 kg child after 15 mg PE/kg given IV (2 mg PE/kg/min) or IM.
+
+```{r im-plot, fig.width = 7, fig.height = 4, fig.cap = "Typical-value total fosphenytoin (Cc) and unbound phenytoin (Cc_phenytoin) in a 20 kg child after 300 mg PE IV or IM."}
+routes <- data.frame(
+  id = 1:2, route = c("IV", "IM"), WT = 20, CHILD = 1, amt = 300,
+  rate = c(40 * 60, 0), cmt = c("central", "depot")
+)
+ev_route <- make_events(routes, c(seq(0, 2, by = 1 / 60), seq(2.25, 24, by = 0.25)))
+sim_route <- rxSolve(rxode2::zeroRe(mod), ev_route, keep = "route", returnType = "data.frame")
+sim_route |>
+  select(time, route, Cc, Cc_phenytoin) |>
+  tidyr::pivot_longer(c(Cc, Cc_phenytoin), names_to = "output") |>
+  mutate(output = recode(output, Cc = "Total fosphenytoin (ug PE/mL)", Cc_phenytoin = "Unbound phenytoin (ug/mL)")) |>
+  ggplot(aes(time, value, colour = route)) +
+  geom_line() +
+  facet_wrap(~output, scales = "free_y") +
+  labs(x = "Time (h)", y = NULL, colour = NULL) +
+  theme_bw()
+```
+
+# Discussion of the comparisons
+
+* **Pediatric loading doses.** The simulated unbound Cmax percentiles follow the
+  sponsor's Table 8 in every age group and dose, which is the comparison that
+  pins the pediatric V3 multiplier and the shared V3-VM random effect.
+* **Adult Cmax.** The simulated median unbound Cmax in 70 kg adults is within
+  10% of the observed means of Study 982-024 for both fosphenytoin infusion
+  rates. After IV phenytoin it is about 30% above the observed mean.
+* **Adult AUC.** The simulated AUC(0-96 h) and the mid-profile median (6 to 72
+  hours) run about 30-40% and 20-30% above the observed means and the median
+  line of the sponsor's VPC (Figure 21), while the 5th and 95th percentiles and
+  the 96-hour median agree closely. The parameters were not adjusted. Two
+  unprinted inputs plausibly account for part of the gap: the men's body
+  weights (a heavier cohort has a larger V3 and VM and lower concentrations;
+  70 kg is assumed here), and the dose mass convention (see Assumptions), which
+  matters most for the phenytoin arm because Dilantin is dosed as phenytoin
+  sodium. The review's own VPC was drawn with the observed weights.
+* **Adult Tmax.** The simulated median Tmax falls on the 24-minute sample in
+  every arm, against observed means of 0.52 to 0.58 h with 17-59% CV; Tmax is
+  read off the sampling grid, and a median of a grid value is coarser than a
+  mean of 12.
+* `ncaComparisonTable()` summarises the simulated values by their median,
+  while Table 3 reports arithmetic means of 12 subjects.
+
+# Assumptions and deviations
+
+* **Pediatric V3 multiplier.** Table 5 prints `exp(theta10)^pediatric` with
+  estimate 0.486. Every other structural row of the table reports the
+  back-transformed value `exp(theta)`, so 0.486 is read as the multiplier
+  itself: pediatric V3 = 0.486 x adult V3 at the same weight. Reading it as
+  theta10 (multiplier 1.63) halves the pediatric Cmax and contradicts the
+  sponsor's pediatric simulations in Table 8; the multiplier reading
+  reproduces them.
+* **Correlations in Table 5.** The two printed correlations (r = 0.0485 for
+  CLf-V1f, r = 0.365 for the unbound-phenytoin / fosphenytoin proportional
+  residuals of Study 982-028) do not follow from the printed variances and
+  covariances (0.143 / sqrt(0.26 x 0.374) = 0.459; -0.0261 / sqrt(0.151 x
+  0.0959) = -0.217), whereas every printed %CV and SD follows from its
+  variance. The covariance values are used.
+* **Residual covariance between analytes.** The sponsor estimated a
+  within-sample covariance (-0.0261) between the unbound-phenytoin and
+  fosphenytoin proportional errors of Study 982-028. nlmixr2 residual errors
+  are independent between endpoints, so this term is not carried; it affects
+  only joint simulation of both observations.
+* **Missing residual term.** Table 5 numbers the residual variances 1.1 to 8.8
+  but prints no sigma7.7; by the pattern of the other terms this is the
+  additive unbound-phenytoin error of Study 982-028. It is fixed to 0 here, so
+  pediatric unbound phenytoin has a proportional error only.
+* **Residual-error units.** The Table 5 footnote gives the additive SDs in
+  umol/L. They are converted to ug/mL with the phenytoin molecular weight
+  252.26 g/mol (review p. 13), giving fosphenytoin concentrations in ug
+  phenytoin equivalents per mL.
+* **Residual-error sets.** The residual variances were estimated separately for
+  Study 982-024 (adults) and Study 982-028 (pediatric). The model selects them
+  with `CHILD`; the Ogutu (2003) children, for whom the table prints no
+  separate terms, are given the pediatric set.
+* **Dose mass convention.** Doses are taken as mg of phenytoin, one mg PE to
+  one mg phenytoin. The review defines PE only as the one-to-one molar
+  conversion and does not say whether the sponsor converted doses expressed as
+  phenytoin sodium (MW 274.25) to phenytoin (MW 252.26); if it did, doses here
+  would be about 8% too high. The IV phenytoin (Dilantin) doses of Study
+  982-024 and Ogutu (2003) are amounts of phenytoin sodium, and are likewise
+  simulated unconverted.
+* **IM bioavailability.** Table 5 has no bioavailability parameter, so IM
+  fosphenytoin is assumed completely absorbed (F = 1).
+* **Adult weight.** The weights of the 12 healthy men of Study 982-024 are not
+  printed; 70 kg (the allometric reference) is assumed.
+* **Virtual pediatric weights.** The sponsor's virtual weights are not printed;
+  uniform ranges by age group are used, which matter little because doses are
+  per kg.
+* **Figure 21 medians** were read off the review figure by eye (about 0.05
+  ug/mL resolution) and are shown only for orientation.
