@@ -1,0 +1,24 @@
+names:
+- LINE_2L_PCT
+type: continuous
+scope: specific
+units: '%'
+description: Study-arm-level percentage (0-100) of the enrolled cohort receiving the
+  trial regimen as SECOND-LINE therapy, i.e. with exactly one prior line of therapy.
+  Continuous covariate scaled in percent (not fraction). The second-line sibling of
+  `LINE_1L_PCT`.
+example_models:
+- Shah_2026_rrmm_orr_mbma.R
+- Shah_2026_rrmm_neutropenia_mbma.R
+notes: 'Reference: paper-specific; `covariateReferences()` reads it from the equation,
+  and `covariateData[[LINE_2L_PCT]]$notes` states it with its source. In `Shah_2026_rrmm_orr_mbma.R`
+  the reference is 0% (every patient had two or more prior lines), where the Emax
+  term vanishes. MBMA study-arm-level covariate; the parallel `_PCT` member that the
+  `LINE_1L_PCT` entry asks to be registered when a source resolves prior-therapy count
+  at the arm level, and the aggregate counterpart of the per-subject `LINE_<n>L` family
+  (`LINE_1L`, `LINE_3L`, `LINE_4L_PLUS`). In an all-relapsed population (no treatment-naive
+  patients) the remaining percentage is the share with two or more prior lines; do
+  not register a reverse-coded companion. Supply percent, not fraction: an EC50 on
+  the 0-100 scale silently becomes 100-fold too potent if fed a fraction.'
+gloss: canonical for second-line (exactly one prior line) cohort prevalence percentage
+section: Formulation / assay / study

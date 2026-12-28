@@ -1,0 +1,40 @@
+names:
+- lcl_form
+type: log-transformed-pk
+role: 'Formation (parent-to-metabolite) clearance parameter for parent + metabolite
+  popPK models in which each metabolite''s formation flux is estimated as a distinct
+  clearance rather than as a fraction of the parent''s total CL. Applied with a metabolite
+  suffix as `lcl_form_<metab>` (e.g., `lcl_form_m3g`, `lcl_form_m6g`, `lcl_form_dnef`).
+  The apparent-clearance form absorbs the fraction metabolised and the metabolite
+  bioavailability into a single positive coefficient, so the metabolite ODE is simply
+  `d/dt(central_<metab>) <- cl_form_<metab> * central / vc - cl_<metab> * central_<metab>
+  / vc_<metab>`. Distinct from `lcl_met`: `lcl_met` presupposes a `CL_parent_total
+  = CL_met + CL_nonmet` decomposition of the parent''s total elimination (single-metabolite
+  systems), whereas `lcl_form_<metab>` is used when the parent''s total CL (`lcl`)
+  is estimated as a separate parameter or when multiple parallel formation clearances
+  co-exist (multi-metabolite systems).'
+source_aliases:
+- alias: Qm
+  note: '`Qm` -- paper-named formation-rate symbol (Kunarajah 2017 doxorubicin), when
+    the source parameterises the metabolite input as a Q-analogue in mass / volume
+    units.'
+  from: bullet
+- alias: K13
+  note: '`K13` -- paper-named apparent clearance of metabolisation (Djerada 2014 nefopam
+    Figure 1B; nefopam -> desmethyl-nefopam).'
+  from: bullet
+example_models:
+- Knibbe_2009_morphine.R
+- Franken_2015_morphine.R
+- deHoogd_2017_morphine.R
+- Hennig_2015_rifabutin.R
+- Djerada_2014_nefopam.R
+notes: The `lcl_form_<metab>` pattern predates the parameter-names.md register (in
+  use since at least Knibbe 2009); formalised on 2026-06-21 alongside the Djerada
+  2014 nefopam extraction so the convention is discoverable to future extractions.
+  The `lcl_form_<metab>` form does not require a companion `lcl_nonform_<metab>` parameter
+  (mass balance is enforced only when the parent's total CL is independently estimated);
+  use `lcl_met` / `lcl_nonmet` in place of `lcl_form` when the source paper explicitly
+  decomposes total parent CL into formation + non-formation arms with mass balance.
+gloss: canonical log-transformed metabolite formation clearance
+section: Log-transformed structural PK parameters

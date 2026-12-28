@@ -1,0 +1,20 @@
+names:
+- aprepitant
+role: Aprepitant (weak-to-moderate CYP3A4 inhibitor) perpetrator drug suffix, used
+  when a model carries aprepitant's own PK as coupled ODE states so that its central
+  concentration can drive a CYP3A4 enzyme-inactivation term on a co-modelled victim
+  drug. Covers `depot_aprepitant`, the three-stage transit-absorption chain `transit1_aprepitant`
+  / `transit2_aprepitant` / `transit3_aprepitant`, `central_aprepitant`, the PK parameters
+  `lcl_aprepitant` / `lvc_aprepitant` / `lmat_aprepitant` / `lfdepot_aprepitant`,
+  and the output `Cc_aprepitant`. Listed with the transporter perpetrators because
+  the coupling pattern is the same; spelled out per the new-canonical policy and the
+  `ketoconazole` precedent.
+example_models: Nijstad_2022_dexamethasone_aprepitant.R
+notes: Use the suffix only when aprepitant is the second, perpetrator drug carried
+  as ODE states. Intravenous fosaprepitant is assumed to convert rapidly and completely
+  to aprepitant, so an iv dose enters `central_aprepitant` directly. Distinct from
+  the covariate canonicals `FORM_APREPITANT_SUSPENSION` / `FORM_FOSAPREPITANT_REDUCED_EDTA`
+  (formulation indicators). A standalone aprepitant PK model keeps the bare canonical
+  names.
+gloss: canonical aprepitant perpetrator drug suffix
+section: Transporter-DDI perpetrator drug suffixes

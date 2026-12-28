@@ -1,0 +1,33 @@
+names:
+- OUTPATIENT
+type: binary
+scope: specific
+units: (binary)
+description: '1 = the dose was taken while the subject was treated as an outpatient;
+  0 = the subject was hospitalized (inpatient) at the time of the dose. Time-varying
+  at the dose record: in long-treatment trials a subject can move from inpatient to
+  outpatient care.'
+reference_category: 0 (inpatient / hospitalized).
+source_aliases:
+- alias: OUT
+  note: '`OUT` -- Wang 2020 Figure 1B label `OUT dose on F1` and Table 4 row `F1,out`.'
+  from: bullet
+- alias: HOSPITALIZED
+  note: '`HOSPITALIZED` / `PATIENT` -- Abdelgawad 2022 control-stream columns (`HOSPITALIZED`
+    1 = hospitalized; `PATIENT` 0 = outpatient, 1 = hospitalized survivor, 2 = hospitalized
+    death): `OUTPATIENT = 1 - HOSPITALIZED = as.integer(PATIENT == 0)`.'
+  from: bullet
+example_models:
+- Wang_2020_delamanid.R
+- Abdelgawad_2022_rifampicin.R
+- Abdelgawad_2022_pyrazinamide.R
+notes: 'A treatment-setting property, not a disease-severity marker: distinct from
+  `DIS_CRITILL` (ICU / critical illness) and from `HOSPRA` (hospitalization for a
+  pulmonary exacerbation at a spirometry visit). The founding paper attributes the
+  effect to differences in administration conditions (food intake around dosing) rather
+  than to illness severity. In Abdelgawad 2022 the two settings also differ in severity
+  (patients were hospitalized because they were too ill to start treatment as outpatients,
+  but not ill enough for intensive care), and each model records outpatients as its
+  own reference level.'
+gloss: canonical for outpatient (vs inpatient) treatment-setting indicator
+section: Occasion / period (IOV)

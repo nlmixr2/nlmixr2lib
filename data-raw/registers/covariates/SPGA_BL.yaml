@@ -1,0 +1,23 @@
+names:
+- SPGA_BL
+type: count
+scope: general
+units: (score)
+description: Static Physician's Global Assessment (sPGA) of plaque psoriasis at baseline,
+  the integer 0-4 (clear, almost clear, mild, moderate, severe) or 0-5 scale grading
+  induration, erythema and scaling. Time-fixed per subject.
+source_aliases:
+- alias: BSPGA
+  note: '`BSPGA` -- Ooi 2023 Appendix S1 NONMEM `$INPUT` column (''sPGA at baseline'').'
+  from: bullet
+example_models: Ooi_2023_bevurogant_pasi.R
+notes: 'Reference: paper-specific; record it per model (3, moderate, in the founding
+  model). Carries the raw score, in the style of `WHO_PS`, so that a model contrasting
+  one category against another applies the contrast as an indicator inside `model()`
+  (`SPGA_BL >= 4`). State in the model''s `covariateData` which sPGA scale (5-point
+  or 6-point) the source uses and which values occur in its data. A baseline PASI
+  covariate is a separate concept (`PASI_BL`). Not a member of the `SCORE_*` family,
+  which holds outcome-scale scores used as model inputs over time; this is a baseline-only
+  severity grade.'
+gloss: canonical for baseline static Physician's Global Assessment score in psoriasis
+section: Disease severity scores

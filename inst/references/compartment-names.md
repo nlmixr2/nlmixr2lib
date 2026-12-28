@@ -11603,13 +11603,6 @@ concentration output, and the `propSd_<drug>` / `addSd_<drug>` residuals.
 - **Example models:** `Alhadab_2020_venetoclax_digoxin.R` (founding example; the gut-lumen concentration `depot_venetoclax / 0.25 L` increases the digoxin absorption rate constant through an Imax term for 13 h after each venetoclax dose, while `central_venetoclax` / `peripheral1_venetoclax` carry venetoclax's own two-compartment disposition).
 - **Notes:** Use only when venetoclax is the second, perpetrator drug. A model in which venetoclax is the victim or the only drug keeps the bare names, as `Alhadab_2020_venetoclax_ritonavir.R` does with ritonavir suffixed `rtv`.
 
-### aprepitant (**canonical aprepitant perpetrator drug suffix**)
-- **Type:** metabolite-suffix
-- **Role:** Aprepitant (weak-to-moderate CYP3A4 inhibitor) perpetrator drug suffix, used when a model carries aprepitant's own PK as coupled ODE states so that its central concentration can drive a CYP3A4 enzyme-inactivation term on a co-modelled victim drug. Covers `depot_aprepitant`, the three-stage transit-absorption chain `transit1_aprepitant` / `transit2_aprepitant` / `transit3_aprepitant`, `central_aprepitant`, the PK parameters `lcl_aprepitant` / `lvc_aprepitant` / `lmat_aprepitant` / `lfdepot_aprepitant`, and the output `Cc_aprepitant`. Listed with the transporter perpetrators because the coupling pattern is the same; spelled out per the new-canonical policy and the `ketoconazole` precedent.
-- **Source aliases:** none.
-- **Example models:** `Nijstad_2022_dexamethasone_aprepitant.R` (founding example; doi:10.1007/s00520-022-07423-6; a one-compartment three-transit model fixed from the companion aprepitant model, whose central concentration drives the reversible inactivation of the `enzyme_3a4` active fraction that scales dexamethasone clearance).
-- **Notes:** Use the suffix only when aprepitant is the second, perpetrator drug carried as ODE states. Intravenous fosaprepitant is assumed to convert rapidly and completely to aprepitant, so an iv dose enters `central_aprepitant` directly. Distinct from the covariate canonicals `FORM_APREPITANT_SUSPENSION` / `FORM_FOSAPREPITANT_REDUCED_EDTA` (formulation indicators). A standalone aprepitant PK model keeps the bare canonical names.
-
 ## TB-treatment drug suffixes (combination antibiotic)
 
 TB-treatment drug suffixes used in combination-antibiotic `central_<drug>` / `depot_<drug>` / `peripheral1_<drug>` PK subsystems. Each suffix is the canonical drug INN lowercase abbreviation.

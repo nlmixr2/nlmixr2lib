@@ -1,0 +1,35 @@
+names:
+- PRIOR_SYSTEMIC
+type: binary
+scope: specific
+units: (binary)
+description: 1 = prior systemic anticancer therapy (cytotoxic chemotherapy, targeted
+  therapy, immunotherapy or hormonal therapy) was received before the start of the
+  analyzed treatment; 0 = systemically treatment-naive. Locoregional procedures, radiotherapy
+  and surgery do NOT set this flag. Narrower than `PRIOR_ANTICANCER`, which counts
+  any anticancer modality.
+reference_category: 0 (no prior systemic anticancer therapy). At the study-arm level
+  the reference pools first-line arms with arms of mixed treatment-line composition
+  -- see Notes.
+source_aliases:
+- alias: PTx
+  note: '`PTx` -- Zierhut 2016 Results "Final model" equation and Table 3.'
+  from: bullet
+example_models: Zierhut_2016_hcc_antiangiogenic_os_mbma.R
+notes: 'Registered because "prior *systemic* therapy" is the clinically load-bearing
+  contrast in tumour types where locoregional and surgical pretreatment are near-universal
+  -- in advanced hepatocellular carcinoma almost every patient has had transarterial
+  chemoembolization, so `PRIOR_ANTICANCER` (any modality, explicitly including radiotherapy
+  and debulking surgery) would be close to constant and would not carry the intended
+  meaning. Member of the `PRIOR_<class>` family (`PRIOR_ANTICANCER`, `PRIOR_RADIATION`,
+  `PRIOR_PLATIN`, `PRIOR_TAXANE`, `PRIOR_VINCA`, `PRIOR_ALKI`, `PRIOR_IPI`, `PRIOR_TNF`,
+  `PRIOR_BIO`, `PRIOR_STATIN`, `PRIOR_EZE`, `PRIOR_OCTREOTIDE`), sitting between the
+  any-modality `PRIOR_ANTICANCER` and the agent-specific members. **At the study-arm
+  level in an MBMA the flag is all-or-nothing**: 1 means the ENTIRE arm was pretreated,
+  so arms of mixed treatment-line composition take 0 and the column is therefore NOT
+  `1 - LINE_1L` (which would also capture the mixed arms). Read alongside `LINE_1L`
+  / `LINE_3L` / `LINE_4L_PLUS`, which resolve the treatment line as an ordinal rather
+  than collapsing it to pretreated-vs-naive; use those when a source estimates per-line
+  effects. Scope: specific until a second source adopts the systemic-only restriction.'
+gloss: canonical for prior systemic anticancer therapy indicator
+section: Concomitant / prior medication

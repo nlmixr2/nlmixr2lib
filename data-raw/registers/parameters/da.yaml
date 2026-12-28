@@ -1,0 +1,50 @@
+names:
+- da
+- e0meff
+- e0rankl
+- ecc_phos_init
+- emaxl
+- frackb
+- gam_ob
+- gam_ocls
+- gut_ca_abs_init
+- gutcainit
+- hapinit
+- hapmrt
+- intra_po_init
+- j14ocgam
+- j14ocmax
+- k14a
+- koutl
+- lsurv_ocgam
+- moc_ratio_gam
+- mult_pic_ob_kb
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  da: osteoclast and precursor differentiation rate constant.
+  e0meff: RANK-RANKL-complex effect on osteoclast formation at zero complex.
+  e0rankl: osteoclast survival factor at zero RANK-ligand occupancy.
+  ecc_phos_init: baseline extracellular phosphate amount.
+  emaxl: osteoclast survival factor at maximal RANK-ligand occupancy.
+  frackb: fraction of osteoblast apoptosis rate in slow-turnover pool.
+  gam_ob: exponent of relative osteoblasts or BSAP on BMD formation.
+  gam_ocls: exponent of relative osteoclasts or CTx on BMD elimination.
+  gut_ca_abs_init: baseline calcitriol-dependent gut calcium absorption capacity.
+  gutcainit: baseline gut calcium amount.
+  hapinit: baseline hydroxyapatite deposition capacity.
+  hapmrt: mean residence time of hydroxyapatite deposition-capacity signal.
+  intra_po_init: baseline intracellular phosphate amount.
+  j14ocgam: Hill exponent of osteoclast effect on bone-to-plasma calcium flux.
+  j14ocmax: maximal osteoclast-driven bone-to-plasma calcium flux term.
+  k14a: rate constant for calcium transfer from non-exchangeable to exchangeable bone.
+  koutl: first-order elimination rate constant of free RANK ligand.
+  lsurv_ocgam: Hill exponent of RANK-ligand occupancy on osteoclast survival.
+  moc_ratio_gam: Hill exponent of RANK-RANKL-to-osteoclast ratio on bone calcium release.
+  mult_pic_ob_kb: osteoblast-apoptosis TGF-beta effect at zero active TGF-beta.
+example_models:
+- Riggs_2012_ckd_mbd_qsp.R
+- Stodtmann_2021_elagolix.R
+gloss: canonical parameters shared by the Riggs 2012 and Stodtmann 2021 models, part
+  2 of 6
+section: Parameters shared within one model lineage

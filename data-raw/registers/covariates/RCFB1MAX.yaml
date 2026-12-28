@@ -1,0 +1,37 @@
+names:
+- RCFB1MAX
+type: continuous
+scope: specific
+units: (unitless)
+description: 'Per-subject scalar predictor entering the overall-survival hazard in
+  the Schindler 2016 sunitinib joint SUVmax / SLD / OS-TTE / dropout model. Defined
+  as the maximum (across the up-to-five tracked target lesions) of `(SUVmax(t = 168
+  h) - SUVmax(0)) / SUVmax(0)`, i.e., the most negative (largest reduction) relative
+  change in `[18F]FDG-PET` standardized uptake value at one week of sunitinib therapy.
+  The OS Weibull hazard is `lambh * alphh * t^(alphh - 1) * exp(theta_pred * RCFB1MAX)`
+  with `alphh = 1` (degenerates to constant baseline hazard). Units: relative change;
+  typically negative for responders.'
+source_aliases:
+- alias: RCFB1MAX
+  note: '`RCFB1MAX` (Schindler 2016 NONMEM `$ERROR` block intermediate; "max relative
+    change in SUVmax from baseline at week 1 across lesions"). Computed inline in
+    the source `.mod` from the on-the-fly SUVmax states at TIME = 168 h and reused
+    in subsequent records.'
+  from: bullet
+example_models: Schindler_2016_sunitinib.R
+notes: 'Reference: entered directly into the OS hazard exponent. Sign convention:
+  more negative `RCFB1MAX` (greater week-1 SUVmax suppression) reduces the OS hazard
+  (Schindler 2016 reports a positive theta_pred = 5.36, so `exp(5.36 * RCFB1MAX)`
+  is < 1 for negative RCFB1MAX). Specific scope because the metric is tied to the
+  Schindler 2016 GIST-on-sunitinib joint biomarker / OS analysis. In the source NONMEM
+  `.mod` `RCFB1MAX` is a record-loop state, not a true subject-level covariate --
+  it is captured at FLAG = 1 / TIME = 168 h from the running SUVmax compartment values
+  and reused on every subsequent record. nlmixr2 / rxode2 do not have an idiomatic
+  equivalent of NONMEM''s record-loop persistent state, so the model file consumes
+  `RCFB1MAX` as a per-subject input covariate; reproducing the source''s behavior
+  requires a two-stage simulation (run the SUVmax + SLD ODEs first, compute `RCFB1MAX`
+  per subject from the t = 168 h SUVmax values, then run the OS / dropout TTE arms
+  with `RCFB1MAX` bound). The vignette virtual cohort follows this pattern.'
+gloss: canonical for week-1 maximum across-lesion relative change from baseline in
+  SUVmax
+section: Oncology

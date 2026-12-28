@@ -1,0 +1,31 @@
+names:
+- CONMED_CDDP
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject is receiving Compound Danshen dripping pill (CDDP) concurrently
+  with the modeled drug; 0 = no concomitant CDDP. CDDP (a standardised Chinese patent
+  medicine containing *Radix salvia miltiorrhizae*, *Radix notoginseng*, and *Borneolum*,
+  dosed as 10 dripping pills orally three times daily in the founding clinical study)
+  is co-prescribed with warfarin in patients with coronary heart disease and atrial
+  fibrillation. Time-varying when the study spans sequential periods off and on CDDP;
+  time-fixed in parallel-group designs.
+reference_category: 0 (no concomitant CDDP; warfarin alone in period 1 of the founding
+  self-controlled study).
+source_aliases:
+- alias: CDDP
+  note: '`CDDP` -- used in `Lv_2017_warfarin_s.R` (Lv 2017 Tables 4 and 5 footnote:
+    "When CDDP was 0 represented the first period that patients was not administrated
+    CDDP, and CDDP was 1 represented the second period that patients was administrated
+    CDDP").'
+  from: bullet
+example_models: Lv_2017_warfarin_s.R
+notes: Member of the auto-approved `CONMED_<agent>` family; like [[CONMED_WUZHI]],
+  [[CONMED_SDT]], and [[CONMED_HADB1]], the token names the standardised multi-herb
+  product because it has no single INN. In Lv 2017, CDDP showed no clinically significant
+  effect on steady-state warfarin dose, concentrations, or INR, and the absorption
+  effect on S-warfarin Ka carried large uncertainty (Ka RSE 44.2%, bootstrap 95% CI
+  for the CDDP effect -0.866 to 0.095).
+gloss: canonical for concomitant Compound Danshen dripping pill (CDDP) coadministration
+  indicator
+section: Concomitant / prior medication

@@ -1,0 +1,22 @@
+names:
+- STUDY_TLS
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from the TLS trial, the 215-pig on-farm field trial of doxycycline
+  administered in medicated feed (del Castillo 2006); 0 = record from one of the laboratory-condition
+  in-feed trials pooled into the same analysis (AFSSA, BIOEQ, PARADOX, Company 9203,
+  Company 9204). Per-dose-record (trial-fixed) binary indicator separating field-condition
+  from laboratory-condition in-feed medication.
+reference_category: 0 (the laboratory-condition in-feed trials).
+example_models: Toutain_2025_doxycycline_pig.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` canonical family; the
+  mechanistic reading is field vs laboratory husbandry, but the paper's own sub-model
+  boundary is exactly the TLS trial, so the trial identifier is the honest column.
+  Only meaningful when `FORM_DOX_FEED = 1`; set to 0 for every non-feed record. Sibling
+  of `STUDY_ODYSSEY` (which likewise carries a purely between-study contrast) except
+  that here the contrast spans absorption rate and bioavailability as well as residual
+  error, because the field trial's group-fed dosing process introduces competition
+  between animals for access to the medicated meal.
+gloss: canonical for the TLS on-farm field trial cohort indicator
+section: Formulation / assay / study
