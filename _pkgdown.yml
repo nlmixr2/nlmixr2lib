@@ -16734,6 +16734,8 @@ navbar:
         href: articles/Schulz_2022_voriconazole_invitro.html
       - text: "VoriconazoleNoxide cypinhibition (Schulz 2022)"
         href: articles/Schulz_2022_voriconazole_invitro.html
+      - text: "Vorinostat invitro (Nanavati 2017)"
+        href: articles/Nanavati_2017_vorinostat.html
       - text: "Vornorexant (Kamigaso 2026)"
         href: articles/Kamigaso_2026_vornorexant.html
       - text: "Vortioxetine (Areberg 2014)"
@@ -20243,6 +20245,7 @@ articles:
   - articles/Nakayama_2006_teicoplanin
   - articles/Namakshenas_2026_doxorubicin
   - articles/Namour_2015_filgotinib
+  - articles/Nanavati_2017_vorinostat
   - articles/Nanga_2019_tacrolimus_metaanalysis
   - articles/Nardotto_2024_rifampicin
   - articles/Narwal_2013_sifalimumab
