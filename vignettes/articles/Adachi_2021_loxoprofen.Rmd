@@ -1,0 +1,275 @@
+---
+title: "Loxoprofen (Adachi 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Loxoprofen (Adachi 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Adachi_2021_loxoprofen_pbpk"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Adachi_2021_loxoprofen_pbpk"))$description`
+* Article: <https://doi.org/10.1186/s40780-021-00216-9>
+
+Adachi and colleagues built a simplified physiologically based pharmacokinetic
+(PBPK) model for loxoprofen, a propionic-acid NSAID prodrug, and its reduced
+*trans*-alcohol active metabolite. The structural parameters were fitted to
+published mean plasma profiles after a 60 mg therapeutic oral dose, then used to
+describe one self-administered 6000 mg oral overdose. The model reproduces the
+absorption phase at the 100-fold overdose but, being linear, cannot reproduce the
+prolonged terminal elimination seen in the overdose, which is the paper's central
+observation of dose non-linearity.
+
+# Model structure
+
+Each compound is described by a lumped systemic (central) compartment holding a
+*blood* concentration, plus perfusion-rate-limited liver and kidney tissue
+compartments. Loxoprofen is additionally absorbed first-order from a gut
+compartment into the liver (first pass). The hepatic intrinsic clearance acting
+on the unbound, plasma-referenced liver concentration both eliminates loxoprofen
+and forms the *trans*-alcohol metabolite 1:1; the metabolite has its own liver,
+kidney and systemic submodel. Elimination for each compound is hepatic plus a
+small renal clearance. The seven ordinary differential equations are Eqs 1-7 of
+the paper (the equations are provided only as images in the full text and were
+transcribed by the maintainers).
+
+The plasma concentration observed for each compound is the systemic *blood*
+concentration (state amount / systemic volume) divided by the blood-to-plasma
+ratio `Rb`; the inter-organ fluxes carry `Rb` to convert the plasma-referenced
+tissue concentrations `C/Kp` back to blood (Eqs 2-7).
+
+```{r structure}
+mod <- readModelDb("Adachi_2021_loxoprofen_pbpk")
+mod
+```
+
+# Population
+
+The structural model was fitted to the reported mean plasma concentration-time
+profiles of loxoprofen and its *trans*-alcohol metabolite in 24 healthy
+volunteers given a single 60 mg oral dose (the paper's Fig. 1A, from literature
+references 4 and 14). The in silico-derived inputs (blood-to-plasma ratio,
+tissue-to-plasma ratio, unbound fraction) were held fixed; `ka`, the systemic
+volume `V1` and the hepatic intrinsic clearance `CLh,int` were estimated by
+nonlinear regression. The application case was a 33-year-old man (body weight
+55 kg) who took a single 6000 mg oral overdose.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Adachi_2021_loxoprofen_pbpk")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Adachi_2021_loxoprofen_pbpk.R`. The table
+below collects the key provenance in one place. All structural and input
+parameters are from Table 2; organ volumes and blood flows are from the Methods
+paragraph following the equations.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` (ka)           | 6.17 1/h | Table 2, 'Absorption rate constant' (fitted) |
+| `lvc` (V1)           | 4.67 L | Table 2, 'Volume of systemic circulation' (fitted) |
+| `lclhint` (CLh,int)  | 76.3 L/h | Table 2, 'Hepatic intrinsic clearance' (fitted) |
+| `lvc_m1` (V1,m)      | 11.4 L | Table 2 metabolite column, 'Volume of systemic circulation' (fitted) |
+| `lclhint_m1` (CLh,int,m) | 215 L/h | Table 2 metabolite column, 'Hepatic intrinsic clearance' (fitted) |
+| `fafg` (Fa*Fg)       | 1 | Table 2, 'Fraction absorbed x intestinal availability' |
+| `fup` / `fup_m1`     | 0.0681 / 0.0559 | Table 2, 'Plasma unbound fraction' |
+| `rb` / `rb_m1`       | 0.799 / 0.782 | Table 2, 'Blood-plasma concentration ratio' |
+| `kph` / `kph_m1`     | 1.15 / 1.49 | Table 2, 'Liver-plasma concentration ratio' |
+| `kpr` / `kpr_m1`     | 1.15 / 1.49 | not tabulated; set equal to `kph` (single in silico Kp, see Errata) |
+| `clr` / `clr_m1`     | 0.10 / 1.1 L/h | Table 2, 'Renal clearance' |
+| `vh` / `vr`          | 1.5 / 0.28 L | Methods: 'liver (1.5 L) and kidney (0.28 L) volumes' |
+| `qh` / `qr`          | 96.6 / 96.6 L/h | Methods: 'blood flow rates ... (96.6 L/h)' |
+| Eqs 1-7 (gut/liver/central/kidney, parent + metabolite) | n/a | Methods equation images 1-7 |
+
+# Typical-value simulation
+
+The model carries no between-subject variability and no residual-error model
+(the fit is deterministic), so validation is a typical-value replication. The
+helper below doses loxoprofen into the `gut` compartment and returns both
+analytes' plasma concentrations (`Cc` = loxoprofen, `Cc_m1` = *trans*-alcohol
+metabolite, both in ug/mL). Observing on the `central` state returns both
+algebraic plasma observables as columns at every time.
+
+```{r solve-helper}
+solve_dose <- function(model, dose_mg, times) {
+  dose <- data.frame(id = 1L, time = 0, amt = dose_mg, cmt = "gut", evid = 1L, dvid = 0L)
+  obs <- data.frame(id = 1L, time = times, amt = 0, cmt = "central", evid = 0L, dvid = 1L)
+  s <- rxode2::rxSolve(rxode2::zeroRe(model), rbind(dose, obs), returnType = "data.frame")
+  s[order(s$time), ]
+}
+```
+
+## Therapeutic 60 mg dose (reproduces Fig. 1A)
+
+```{r fig1a, fig.cap = "Replicates Figure 1A of Adachi 2021: typical-value plasma profiles after a 60 mg therapeutic oral dose."}
+t60 <- sort(unique(c(seq(0, 24, 0.02))))
+s60 <- solve_dose(mod, 60, t60)
+
+s60_long <- s60 |>
+  dplyr::transmute(
+    time,
+    Loxoprofen = Cc * 1000,
+    `trans-Alcohol metabolite` = Cc_m1 * 1000
+  ) |>
+  tidyr::pivot_longer(-time, names_to = "Analyte", values_to = "ng_mL")
+
+ggplot(s60_long, aes(time, ng_mL, colour = Analyte)) +
+  geom_line(linewidth = 0.8) +
+  labs(x = "Time (h)", y = "Plasma concentration (ng/mL)", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+## Overdose 6000 mg dose (reproduces Fig. 1B)
+
+The measured patient plasma concentrations after the 6000 mg overdose were
+52 and 24, 3.7 and 2.3, 0.81 and 0.54, and 0.015 and 0.011 ug/mL (loxoprofen and
+metabolite) at 4, 26, 50 and 121 h. The linear model matches the 4 h
+absorption-phase order of magnitude but, as the authors report, predicts a much
+faster terminal decline than observed.
+
+```{r fig1b, fig.cap = "Replicates Figure 1B of Adachi 2021: 6000 mg overdose. Lines are the simulated linear-PBPK profiles; points are the measured patient concentrations. The model cannot reproduce the prolonged terminal half-life (the paper's dose-non-linearity finding)."}
+obs_pts <- tibble::tibble(
+  time = rep(c(4, 26, 50, 121), 2),
+  Analyte = rep(c("Loxoprofen", "trans-Alcohol metabolite"), each = 4),
+  ng_mL = c(52, 3.7, 0.81, 0.015, 24, 2.3, 0.54, 0.011) * 1000
+)
+
+t6000 <- sort(unique(c(seq(0, 121, 0.1), 4, 26, 50, 121)))
+s6000 <- solve_dose(mod, 6000, t6000)
+s6000_long <- s6000 |>
+  dplyr::transmute(
+    time,
+    Loxoprofen = Cc * 1000,
+    `trans-Alcohol metabolite` = Cc_m1 * 1000
+  ) |>
+  tidyr::pivot_longer(-time, names_to = "Analyte", values_to = "ng_mL")
+
+ggplot(s6000_long, aes(time, ng_mL, colour = Analyte)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(data = obs_pts, aes(time, ng_mL, colour = Analyte), size = 2) +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Plasma concentration (ng/mL, log scale)", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+# NCA validation (PKNCA)
+
+The paper's Table 2 reports both the PBPK-modeled ("estimated") and the
+literature ("reported") Cmax and AUC for the 60 mg dose. The non-compartmental
+analysis below is run on the simulated 60 mg typical-value profiles and compared
+against the literature **reported** values, the independent validation target.
+
+```{r pknca}
+nca_conc <- s60 |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::transmute(id = 1L, time, Loxoprofen = Cc, Metabolite = Cc_m1) |>
+  tidyr::pivot_longer(c(Loxoprofen, Metabolite), names_to = "analyte", values_to = "conc") |>
+  dplyr::filter(!is.na(conc))
+
+dose_df <- data.frame(id = 1L, time = 0, amt = 60) |>
+  tidyr::crossing(analyte = c("Loxoprofen", "Metabolite"))
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, conc ~ time | analyte + id,
+  concu = "ug/mL", timeu = "h")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | analyte + id, doseu = "mg")
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj,
+  intervals = data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+    auclast = TRUE, aucinf.obs = TRUE, half.life = TRUE)))
+
+nca_tab <- as.data.frame(nca_res$result)
+# convert concentration-based results from ug/mL to ng/mL for comparison
+sim_nca <- nca_tab |>
+  dplyr::transmute(
+    analyte = .data[["analyte"]],
+    PPTESTCD = PPTESTCD,
+    PPORRES = dplyr::case_when(
+      PPTESTCD == "cmax" ~ PPORRES * 1000,
+      PPTESTCD %in% c("auclast", "aucinf.obs") ~ PPORRES * 1000,
+      TRUE ~ PPORRES
+    )
+  )
+knitr::kable(sim_nca, digits = 2, caption = "Simulated NCA (Cmax and AUC in ng/mL and ng*h/mL; tmax in h; half.life in h).")
+```
+
+The literature **reported** Cmax / AUC (Table 2) are 7160 ng/mL and
+10,700 ng*h/mL for loxoprofen and 896 ng/mL and 2650 ng*h/mL for the metabolite.
+
+```{r nca-compare}
+reference <- data.frame(
+  analyte = c("Loxoprofen", "Metabolite"),
+  cmax = c(7160, 896),
+  aucinf.obs = c(10700, 2650)
+)
+simulated <- sim_nca |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "aucinf.obs")) |>
+  dplyr::transmute(analyte, PPTESTCD, PPORRES)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated, reference,
+  by = "analyte",
+  units = c(cmax = "ng/mL", aucinf.obs = "ng*h/mL")
+)
+knitr::kable(cmp, caption = "Simulated vs. literature-reported NCA (Adachi 2021 Table 2).")
+```
+
+Loxoprofen Cmax and AUC reproduce the reported values closely. The metabolite
+exposures are flagged because the simulated values run roughly twice the reported
+values; this is a documented inconsistency in the source (see Errata).
+
+# Assumptions and deviations
+
+* **Kidney-to-plasma ratio (`kpr`, `kpr_m1`).** Table 2 tabulates a single
+  tissue-to-plasma ratio per compound (labelled "liver-plasma"). The simplified
+  PBPK framework estimates one in silico tissue-to-plasma partition per compound,
+  so the kidney compartment reuses the reported liver value
+  (`kpr = kph = 1.15`; `kpr_m1 = kph_m1 = 1.49`). The renal clearance is a small
+  fraction of total clearance (about 2 % for loxoprofen, 9 % for the
+  metabolite), so this choice has little effect on the simulated profiles.
+
+* **Metabolite liver and kidney volumes.** Eqs 5-7 use `Vh,m` and `Vr,m` for the
+  metabolite's liver and kidney volumes; these are the same organ volumes as the
+  parent (1.5 L and 0.28 L) and are reused as such.
+
+* **Metabolite exposure runs about 2x the authors' tabulated estimate.** Eq 5
+  forms the *trans*-alcohol metabolite from the entire loxoprofen
+  hepatic-metabolism flux (`+CLh,int * (Ch/Kp,h) * fu,p`, with no
+  fraction-metabolized term; confirmed against the equation image). With the
+  Table 2 parameters this packaged model reproduces the authors' own derived
+  hepatic clearances (loxoprofen 4.9 L/h, metabolite 10.7 L/h) and the
+  loxoprofen Cmax/AUC, but it predicts metabolite Cmax and AUC roughly twice the
+  "estimated" values in Table 2 (which imply only about half the parent flux is
+  converted). The model is shipped faithful to the published equations; the
+  metabolite values were not tuned to the table. Treat the metabolite submodel
+  as the authors' published structure, not as a validated metabolite-exposure
+  predictor.
+
+* **Linear model, non-linear overdose.** The model is linear in dose. The
+  authors report that the 6000 mg overdose showed a terminal half-life of
+  6-12 h, several-fold longer than the normal 1-2 h, indicating dose
+  non-linearity in elimination that this linear model does not capture. The
+  overdose figure above shows the model matching the 4 h absorption-phase
+  concentration but under-predicting the measured terminal concentrations.
+
+* **No variability.** The model has no between-subject variability and no
+  residual-error model; `propSd` and `propSd_m1` are fixed at zero. Downstream
+  users who wish to fit must supply their own error model.
+
+* **Equations transcribed from images.** The seven model equations appear only
+  as images in the open-access full text; they were transcribed by the
+  maintainers and checked against the equation images.

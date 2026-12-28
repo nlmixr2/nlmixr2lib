@@ -2,7 +2,7 @@
 
 # development version
 
-- Add te Brake 2021 rifampicin dose- and exposure-tolerability ordered-categorical models ([doi:10.1183/13993003.00955-2020](https://doi.org/10.1183/13993003.00955-2020)) -- adults with drug-susceptible pulmonary tuberculosis on 10-50 mg/kg rifampicin monotherapy (registers the covariate `DOSE_RIFAMPICIN_MGKG` and the outputs `tolae` / `prob_tolae*`).
+- Add Adachi 2021 loxoprofen simplified PBPK ([doi:10.1186/s40780-021-00216-9](https://doi.org/10.1186/s40780-021-00216-9)) -- healthy adults (60 mg therapeutic dose) with a single-patient overdose application.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
