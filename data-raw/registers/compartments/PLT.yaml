@@ -1,5 +1,7 @@
 names:
 - PLT
 role: Platelet count PD output.
+example_models:
+- Keutzer_2023_linezolid_platelets.R
 gloss: canonical platelet count
 section: Standard clinical PD-output biomarkers

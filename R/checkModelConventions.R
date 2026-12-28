@@ -2,12 +2,12 @@
 #'
 #' Parses a model and reports deviations from the nlmixr2lib conventions
 #' documented in `vignettes/create-model-library.Rmd` and the
-#' `inst/references/*.md` registers (especially
-#' `inst/references/covariate-columns.md`). The checker inspects:
+#' `data-raw/registers/` registers (especially
+#' `data-raw/registers/covariates/`). The checker inspects:
 #' file-level metadata (description, reference, units, covariateData);
 #' parameter names (log-prefix PK params, `eta`-prefix IIV, `propSd`/`addSd`
 #' residual error); that every `ini()` fixed effect is registered in
-#' `inst/references/parameter-names.md`, by name or by a registered stem
+#' `data-raw/registers/parameters/`, by name or by a registered stem
 #' (`lkkill_docetaxel` is a member of `lkkill`); names that predate this rule
 #' are listed in `inst/references/unregistered-parameter-names.txt` and are
 #' reported at severity `"info"`, any other unregistered name is an error
@@ -16,7 +16,7 @@
 #' (`lka_depot2`, not `lka2`) (category `abbreviated_parameter`); parameter
 #' labels, each of which must end in a readable
 #' unit in parentheses (`"Clearance (L/h)"`; grammar in the "Parameter label
-#' units" section of `inst/references/parameter-names.md`); covariates
+#' units" section of `data-raw/registers/parameters/_preamble.md`); covariates
 #' (canonical register, units,
 #' declared aliases); in a template, any symbol read but never defined;
 #' compartment names; the observation variable (`Cc`); a syntactic
@@ -750,7 +750,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
         ),
         paste(
           "Name it <err>_<output>_<level> (e.g. propSd_Cc_iv), with the level",
-          "registered under 'Stratum-suffixed parameters' in parameter-names.md."
+          "registered under 'Stratum-suffixed parameters' in data-raw/registers/parameters/_preamble.md."
         )
       )
     )
@@ -891,7 +891,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
 # Every labelled fixed effect and residual-error parameter ends its label in a
 # unit slot that R/labelUnits.R can read: `label("Clearance (L/h)")`. The
 # grammar and vocabulary are in the "Parameter label units" section of
-# inst/references/parameter-names.md. A missing label is reported by
+# data-raw/registers/parameters/_preamble.md. A missing label is reported by
 # .checkParameterLabels(), so unlabelled parameters are skipped here.
 .checkParameterUnits <- function(ui, conv) {
   issues <- .emptyIssues()
@@ -1079,7 +1079,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
             sprintf(
               paste0(
                 "Rename to a different canonical name, promote '%s' to ",
-                "`Scope: general` in inst/references/covariate-columns.md, ",
+                "`scope: general` in data-raw/registers/covariates/, ",
                 "or add '%s' to that entry's Example models list."
               ),
               canon_name,
@@ -1356,7 +1356,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
               "'prob_<endpoint>' (lowercase, e.g. prob_orr_central) for a ",
               "landmark exposure-response event probability in [0, 1]; or ",
               "register the PD output name as a canonical compartment in ",
-              "inst/references/compartment-names.md if it is a recurring ",
+              "data-raw/registers/compartments/ if it is a recurring ",
               "paper-mechanistic endpoint."
             ),
             conv$observationVar
@@ -2326,7 +2326,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
 # suffixes were not, so nothing consumed the fact that two models had spelled
 # the same pathway differently. `fm_other` and `fm_others` both shipped, as did
 # `fm_h4` and `fm_H4`; the drift was found by hand in 2026-08, not by the
-# build. Registering the family in parameter-names.md is what makes this check
+# build. Registering the family in data-raw/registers/parameters/ is what makes this check
 # enumerating: a pathway is legal because it appears in that heading, so a new
 # spelling fails here until someone adds it deliberately.
 #
@@ -2402,7 +2402,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
 
 # `Cc` is the central drug concentration -- both directions.
 #
-# compartment-names.md states the convention in the `central` entry: "the
+# data-raw/registers/compartments/ states the convention in the `central` entry: "the
 # conventional output state for plasma concentration `Cc = central / vc`". It
 # drifted in both directions before anything read it. A 2026-09-10 audit of all
 # 2769 models found 130 central concentrations under another name and, worse,
@@ -2609,7 +2609,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
       if (is.na(near)) {
         paste(
           "If this is a genuinely new elimination pathway, add it to the",
-          "`### fm_...` family heading in inst/references/parameter-names.md;",
+          "`fm_...` family entry in data-raw/registers/parameters/;",
           "`<pathway>` must be lowercase and must match the enzyme or the",
           "canonical metabolite suffix it names. If the parameter is not a",
           "fraction metabolised, rename it so it does not claim the `fm_`",
@@ -2620,8 +2620,8 @@ checkModelConventions <- function(model, verbose = TRUE) {
           paste(
             "Rename to '%s', the registered spelling. If this is",
             "instead a distinct pathway that merely looks similar,",
-            "add it to the `### fm_...` family heading in",
-            "inst/references/parameter-names.md."
+            "add it to the `fm_...` family entry in",
+            "data-raw/registers/parameters/."
           ),
           near
         )
@@ -2667,7 +2667,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
 
 # Parameter registration -------------------------------------------------------
 #
-# Every fixed effect in ini() must be covered by parameter-names.md (see
+# Every fixed effect in ini() must be covered by data-raw/registers/parameters/ (see
 # .isRegisteredParameterName() for what "covered" means). Nothing else checks
 # this: .checkParameterNames() classifies a name by its shape (log prefix, eta
 # pairing, residual grammar), so any `l<anything>` passed. Names that shipped
@@ -2765,14 +2765,14 @@ checkModelConventions <- function(model, verbose = TRUE) {
           nm,
           sprintf(
             paste(
-              "Parameter '%s' has no entry in parameter-names.md; the model declares it",
+              "Parameter '%s' has no entry in data-raw/registers/parameters/; the model declares it",
               "in `paper_specific_parameters` as specific to its own mechanism."
             ),
             nm
           ),
           paste(
             "Nothing to do unless the concept recurs in another paper, in which case",
-            "register the stem in inst/references/parameter-names.md and drop it from",
+            "register the stem in data-raw/registers/parameters/ and drop it from",
             "the model's `paper_specific_parameters`."
           )
         )
@@ -2787,12 +2787,12 @@ checkModelConventions <- function(model, verbose = TRUE) {
           "info",
           nm,
           sprintf(
-            "Parameter '%s' has no entry in parameter-names.md; it predates the registration rule.%s",
+            "Parameter '%s' has no entry in data-raw/registers/parameters/; it predates the registration rule.%s",
             nm,
             hint
           ),
           paste(
-            "Register its stem in inst/references/parameter-names.md, or rename it to a",
+            "Register its stem in data-raw/registers/parameters/, or rename it to a",
             "registered name, and delete it from inst/references/unregistered-parameter-names.txt."
           )
         )
@@ -2808,14 +2808,14 @@ checkModelConventions <- function(model, verbose = TRUE) {
         sprintf(
           paste0(
             "Parameter '%s' is not registered: neither it nor any leading run of its ",
-            "`_`-separated tokens is a name in parameter-names.md.%s"
+            "`_`-separated tokens is a name in data-raw/registers/parameters/.%s"
           ),
           nm,
           hint
         ),
         paste(
           "Use a registered name, or add an entry for the new stem to",
-          "inst/references/parameter-names.md (canonical name, Type, Role, source",
+          "data-raw/registers/parameters/ (canonical name, Type, Role, source",
           "aliases, example models)."
         )
       )
@@ -2935,93 +2935,6 @@ checkModelConventions <- function(model, verbose = TRUE) {
     if (is.call(e[[i]])) acc <- .iniBlockAssignedNames(e[[i]], acc)
   }
   acc
-}
-
-# Reference-register duplicate detection ------------------------------------
-#
-# A canonical name may legitimately appear twice in a register when the two
-# entries carry DIFFERENT `- **Type:**` values. `col`, `complex`, `dap`,
-# `lzd`, `mer`, `mero`, `plasma` and `van` are each registered both as a bare
-# compartment and as a metabolite-suffix, and several say so in their Notes.
-#
-# Two entries sharing a name AND a Type are a different matter. The registers
-# are resolved in document order, last one wins, so the earlier block -- and
-# any source alias, example model or caveat recorded only there -- is silently
-# discarded. That is not hypothetical: `col` (twice as metabolite-suffix) and
-# `mic` (twice as paper-named-param) were each written by two extractions that
-# did not know the other existed, and `cloca` was duplicated again by a
-# later merge. In every case text was being dropped and nobody noticed,
-# because nothing consumed the fact.
-.referenceHeaderPattern <- "^### ([^ (]+)\\s*(\\(\\*\\*.*\\*\\*\\))?\\s*$"
-.referenceTypePattern <- "^-\\s+\\*\\*Type:\\*\\*\\s*(.+?)\\s*$"
-
-.referenceRegisterBlocks <- function(path) {
-  empty <- data.frame(name = character(), type = character(), line = integer(), stringsAsFactors = FALSE)
-  lines <- readLines(path, warn = FALSE)
-  isHeader <- grepl(.referenceHeaderPattern, lines)
-  if (!any(isHeader)) {
-    return(empty)
-  }
-  # A block ends at the next register header, the next `## ` section, or a
-  # horizontal rule -- whichever comes first.
-  isBreak <- isHeader | grepl("^## ", lines) | grepl("^---\\s*$", lines)
-  hdr <- which(isHeader)
-  rows <- lapply(hdr, function(i) {
-    nm <- sub(.referenceHeaderPattern, "\\1", lines[[i]])
-    nxt <- which(isBreak & seq_along(lines) > i)
-    end <- if (length(nxt)) nxt[[1]] - 1L else length(lines)
-    body <- if (end >= i + 1L) lines[(i + 1L):end] else character()
-    tl <- grep(.referenceTypePattern, body, value = TRUE)
-    ty <- if (length(tl)) sub(.referenceTypePattern, "\\1", tl[[1]]) else NA_character_
-    # The duplicate key below is `name \r type`, so a qualifier left on the
-    # tag would let a qualified entry and a bare one share a name and a
-    # routing tag and still slip past this check -- the exact silent clobber
-    # this function exists to catch. Split it the one shared way; see
-    # conventions.R::.splitRegisterType().
-    ty <- .splitRegisterType(ty)$type
-    data.frame(name = nm, type = ty, line = i, stringsAsFactors = FALSE)
-  })
-  do.call(rbind, rows)
-}
-
-.referenceDuplicateIssues <- function(paths) {
-  issues <- .emptyIssues()
-  for (p in paths) {
-    if (!file.exists(p)) {
-      next
-    }
-    blocks <- .referenceRegisterBlocks(p)
-    if (!nrow(blocks)) {
-      next
-    }
-    key <- paste(blocks$name, blocks$type, sep = "\r")
-    for (k in unique(key[duplicated(key)])) {
-      rows <- blocks[key == k, , drop = FALSE]
-      issues <- rbind(
-        issues,
-        .issue(
-          "reference_duplicate",
-          "error",
-          rows$name[[1]],
-          sprintf(
-            "%s has %d `### %s` entries sharing `- **Type:** %s` (lines %s).",
-            basename(p),
-            nrow(rows),
-            rows$name[[1]],
-            rows$type[[1]],
-            paste(rows$line, collapse = ", ")
-          ),
-          paste(
-            "Merge them into a single block, keeping every source alias and",
-            "example model from both. The register resolves in document",
-            "order, last one wins, so each earlier block is silently",
-            "discarded. Repeating a name is only safe when the Types differ."
-          )
-        )
-      )
-    }
-  }
-  issues
 }
 
 # Logit-scale back-transform agreement ---------------------------------------
@@ -4393,7 +4306,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
           .covIssue(
             nm,
             sprintf("covariateData[['%s']] has `negative_value` but '%s' is not a titre covariate.", nm, nm),
-            "`negative_value` belongs only to covariates marked `Titre: yes` in inst/references/covariate-columns.md."
+            "`negative_value` belongs only to covariates marked `titre: yes` in data-raw/registers/covariates/."
           )
         )
       }

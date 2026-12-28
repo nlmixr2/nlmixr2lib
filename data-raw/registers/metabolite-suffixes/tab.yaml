@@ -2,5 +2,9 @@ names:
 - tab
 role: Total-antibody species suffix in ADC popPK (TAb = drug-loaded + unconjugated
   antibody).
+example_models:
+- Lu_2016_pinatuzumab_polatuzumab.R
+- Sathe_2024_sacituzumab.R
+- Sathe_2025_sacituzumab.R
 gloss: canonical total-antibody (TAb) suffix
 section: Metabolite / sibling-drug / payload suffixes

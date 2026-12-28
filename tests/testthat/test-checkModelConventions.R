@@ -595,7 +595,7 @@ test_that("iterating with no argument returns stacked data.frame with model colu
   )
 })
 
-test_that("canonical covariates are parsed from inst/references/covariate-columns.md", {
+test_that("the canonical covariates carry the ratified names and source aliases", {
   canon <- nlmixr2lib:::.loadCanonicalCovariates()
   expect_true(length(canon) > 30)
   expect_true(all(
@@ -851,7 +851,7 @@ test_that("numbered precursor/lat chains are accepted", {
 
 test_that("every blessed chain prefix accepts numbered members and the register documents the same regex", {
   # `compartmentRegex` is the ONLY thing that clears the "Compartment 'x1' is
-  # not a canonical name" warning for a numbered chain -- a compartment-names.md
+  # not a canonical name" warning for a numbered chain -- a data-raw/registers/compartments/
   # entry alone does nothing. Ratifying a chain canonical is therefore two edits
   # (the regex in R, the documentation in the register) and they silently drift.
   # This test enumerates the prefixes out of the regex itself, so a newly
@@ -890,7 +890,7 @@ test_that("every blessed chain prefix accepts numbered members and the register 
   expect_false(nlmixr2lib:::.matchesCompartment("effect_slow", conv))
 
   # The register's documented regex must be byte-identical to the R constant.
-  md <- readLines(nlmixr2lib:::.compartmentNamesPath(), warn = FALSE)
+  md <- nlmixr2lib:::.registerData("compartmentRegister")$preamble
   bullet <- grep("^- `compartmentRegex = ", md, value = TRUE)
   expect_length(bullet, 1L)
   documented <- sub("^- `compartmentRegex = \"(.*?)\"`.*$", "\\1", bullet, perl = TRUE)
@@ -918,7 +918,7 @@ test_that("vessel-branching generation pools are accepted and bounded", {
   # The single-pool `ec` suffix composes with a bare organ like `vas` does.
   expect_true(nlmixr2lib:::.matchesCompartment("lung_ec", conv))
 
-  md <- readLines(nlmixr2lib:::.compartmentNamesPath(), warn = FALSE)
+  md <- nlmixr2lib:::.registerData("compartmentRegister")$preamble
   bullet <- grep("^- `vascularGenerationRegex = ", md, value = TRUE)
   expect_length(bullet, 1L)
   documented <- sub(
@@ -2438,90 +2438,6 @@ test_that("an eta_arm_ eta whose parameter has no fixed effect is still flagged"
 })
 
 
-# Reference-register duplicates. The registers resolve in document order,
-# last one wins, so two blocks sharing a name AND a Type silently discard the
-# earlier one. `col`, `mic` and `cloca` each hit this. A name repeated under
-# DIFFERENT Types is deliberate and must not be flagged.
-
-test_that("no register entry is duplicated at the same Type", {
-  # Enumerating: a merge that leaves two same-Type blocks fails here.
-  root <- system.file("references", package = "nlmixr2lib")
-  skip_if(!nzchar(root) || !dir.exists(root), "references not installed")
-  issues <- nlmixr2lib:::.referenceDuplicateIssues(
-    Sys.glob(file.path(root, "*.md"))
-  )
-  expect_equal(nrow(issues), 0L)
-})
-
-test_that("two blocks sharing a name and a Type are an error", {
-  tmp <- tempfile(fileext = ".md")
-  on.exit(unlink(tmp), add = TRUE)
-  writeLines(
-    c(
-      "### foo (**canonical foo**)",
-      "- **Type:** compartment",
-      "- **Role:** first.",
-      "",
-      "### foo (**canonical foo again**)",
-      "- **Type:** compartment",
-      "- **Role:** second, silently discarded."
-    ),
-    tmp
-  )
-  issues <- nlmixr2lib:::.referenceDuplicateIssues(tmp)
-  expect_equal(nrow(issues), 1L)
-  expect_equal(issues$severity, "error")
-  expect_equal(issues$category, "reference_duplicate")
-  expect_equal(issues$name, "foo")
-  expect_true(grepl("compartment", issues$message, fixed = TRUE))
-})
-
-test_that("the same name under two different Types is NOT flagged", {
-  # col / complex / dap / lzd / mer / mero / plasma / van are each both a bare
-  # compartment and a metabolite-suffix, on purpose.
-  tmp <- tempfile(fileext = ".md")
-  on.exit(unlink(tmp), add = TRUE)
-  writeLines(
-    c(
-      "### col (**canonical colistin bare drug-state compartment**)",
-      "- **Type:** compartment",
-      "- **Role:** bare state.",
-      "",
-      "### col (**canonical colistin metabolite suffix**)",
-      "- **Type:** metabolite-suffix",
-      "- **Role:** suffix."
-    ),
-    tmp
-  )
-  expect_equal(nrow(nlmixr2lib:::.referenceDuplicateIssues(tmp)), 0L)
-})
-
-test_that("register blocks are parsed with and without the bold parenthetical", {
-  tmp <- tempfile(fileext = ".md")
-  on.exit(unlink(tmp), add = TRUE)
-  writeLines(
-    c(
-      "## A section heading is not an entry",
-      "### bare",
-      "- **Type:** paper-named-param",
-      "",
-      "### withParen (**canonical thing**)",
-      "- **Type:** compartment",
-      "",
-      "### Files using ALB",
-      "(prose heading, no Type line)"
-    ),
-    tmp
-  )
-  b <- nlmixr2lib:::.referenceRegisterBlocks(tmp)
-  expect_true(all(c("bare", "withParen") %in% b$name))
-  expect_equal(b$type[b$name == "bare"], "paper-named-param")
-  expect_equal(b$type[b$name == "withParen"], "compartment")
-  # A prose heading has no Type; it must not collide with other prose headings
-  # on the first word alone.
-  expect_false("Files" %in% b$name)
-})
-
 # nolint end
 
 # Fraction-metabolised pathway family (`fm_<pathway>`). `fm` was registered
@@ -2591,7 +2507,7 @@ test_that("an unregistered pathway is an error pointing at the register", {
   expect_equal(nrow(issues), 1L)
   expect_equal(issues$severity, "error")
   expect_equal(issues$name, "fm_notapathway")
-  expect_true(grepl("parameter-names.md", issues$suggestion, fixed = TRUE))
+  expect_true(grepl("data-raw/registers/parameters/", issues$suggestion, fixed = TRUE))
   # No near-miss exists, so it must not invent one.
   expect_false(grepl("Rename to", issues$suggestion, fixed = TRUE))
 })
@@ -3201,7 +3117,7 @@ test_that(".checkCentralConcentrationName fires in BOTH directions", {
 #
 # Operator ruling 2026-09-11: the `prob_<endpoint>` SHAPE is canonical, so a
 # landmark ER model with no ODE state and no concentration output no longer
-# needs its endpoint hand-added to inst/references/compartment-names.md.
+# needs its endpoint hand-added to data-raw/registers/compartments/.
 # These tests pin the shape, and -- just as importantly -- pin that the check
 # was NOT blanket-weakened for outputs that are genuinely non-canonical.
 # ---------------------------------------------------------------------------
@@ -4057,7 +3973,7 @@ test_that("a residual error with an unregistered level is reported", {
 
 # ---- Parameter registration ---------------------------------------------------
 
-# Every ini() fixed effect must be registered in parameter-names.md, by name or
+# Every ini() fixed effect must be registered in data-raw/registers/parameters/, by name or
 # by a registered stem. Names that shipped before the rule are listed in
 # unregistered-parameter-names.txt and reported at info severity; anything else
 # is an error, so a new stem cannot reach the library unregistered.
@@ -4125,7 +4041,7 @@ test_that("an unregistered name that is not grandfathered is an error", {
   hit <- .registrationIssues("lzqx_rate")
   expect_equal(hit$name, "lzqx_rate")
   expect_equal(hit$severity, "error")
-  expect_match(hit$suggestion, "parameter-names.md", fixed = TRUE)
+  expect_match(hit$suggestion, "data-raw/registers/parameters/", fixed = TRUE)
 })
 
 test_that("a deprecated legacy stem is an error once no model uses it", {

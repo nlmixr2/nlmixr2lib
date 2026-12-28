@@ -62,7 +62,6 @@ jobs:
       - name: Test acquire-paper.R
         run: Rscript .claude/skills/extract-literature-model/scripts/test-acquire-paper.R
 
-      # Resolves names against data-raw/registers/; goes red if it is pointed
-      # back at the frozen inst/references/ snapshot.
+      # Resolves names against data-raw/registers/.
       - name: Test lookup-canonical.R
         run: Rscript .claude/skills/extract-literature-model/scripts/test-lookup-canonical.R

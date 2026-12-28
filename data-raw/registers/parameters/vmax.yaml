@@ -2,6 +2,9 @@ names:
 - vmax
 type: bare-pk
 role: Maximum metabolic rate for saturable elimination (amount / time).
+example_models:
+- Jiang_2016_clopidogrel.R
+- Parsley_2019_voriconazole_penguin_mm.R
 notes: Replaces the deprecated `vm` name.
 gloss: canonical bare Michaelis-Menten Vmax
 section: Bare structural PK parameters

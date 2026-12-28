@@ -18,6 +18,10 @@ source_aliases:
     in percent, B50 printed in log10 CFU; the Hill term acts on the linear count,
     so `lkgrow_bacteria50 = log(10^B50)`).'
   from: bullet
+example_models:
+- Ernest_2023_bedaquiline_mouse.R
+- Ernest_2023_isoniazid_mouse.R
+- Ernest_2023_pretomanid_mouse.R
 notes: Ratified by the maintainers 2026-12-10. The driver token is the registered
   state name `bacteria`, so the trio reads as the bacterial-number counterpart of
   [[kgrow_time_max]]; `bact` was declined as an abbreviation of a registered name.

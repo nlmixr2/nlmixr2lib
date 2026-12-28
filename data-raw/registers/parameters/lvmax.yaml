@@ -3,6 +3,9 @@ names:
 type: log-transformed-pk
 role: Log-scale maximum metabolic rate for saturable (Michaelis-Menten) elimination
   (amount / time).
+example_models:
+- Abdallah_2017_tocilizumab.R
+- Jun_2020_phenytoin_multipleSite.R
 notes: Replaces the deprecated `vm` / `lvm` names (see `deprecatedVmaxNames`).
 gloss: canonical log-transformed Michaelis-Menten Vmax
 section: Log-transformed structural PK parameters

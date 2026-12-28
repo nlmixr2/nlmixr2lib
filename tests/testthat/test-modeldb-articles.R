@@ -243,8 +243,7 @@ test_that("the article checks detect each defect class they claim to", {
 # the single-citation models, which are nearly all of them, so this checks only
 # the models that hold more than one.
 .modelsCitingSeveralSources <- function(root) {
-  files <- list.files(file.path(root, "inst", "modeldb"), pattern = "\\.R$",
-                      recursive = TRUE, full.names = TRUE)
+  files <- list.files(file.path(root, "inst", "modeldb"), pattern = "\\.R$", recursive = TRUE, full.names = TRUE)
   out <- data.frame(model = character(), article = character(), stringsAsFactors = FALSE)
   for (f in files) {
     txt <- paste(readLines(f, warn = FALSE), collapse = "\n")
@@ -268,8 +267,10 @@ test_that("the article checks detect each defect class they claim to", {
   vign <- file.path(root, "vignettes")
   bad <- character()
   for (i in seq_len(nrow(models))) {
-    rmd <- c(file.path(vign, "articles", paste0(models$article[i], ".Rmd")),
-             file.path(vign, paste0(models$article[i], ".Rmd")))
+    rmd <- c(
+      file.path(vign, "articles", paste0(models$article[i], ".Rmd")),
+      file.path(vign, paste0(models$article[i], ".Rmd"))
+    )
     rmd <- rmd[file.exists(rmd)]
     if (!length(rmd)) {
       next
@@ -289,10 +290,12 @@ test_that("an article whose model cites several sources renders them as a list",
 
   bad <- .articlesRunningCitationsTogether(root)
   expect_equal(
-    bad, character(),
+    bad,
+    character(),
     info = paste0(
       "These articles render a multi-citation `reference` with inline code, which puts every ",
-      "citation on one line: ", paste(bad, collapse = ", "),
+      "citation on one line: ",
+      paste(bad, collapse = ", "),
       ". Replace the inline Citation line with the `results = \"asis\"` chunk in ",
       ".claude/skills/extract-literature-model/references/vignette-template.md."
     )
@@ -303,23 +306,40 @@ test_that("the citation check finds an inline article and passes a list one", {
   tmp <- withr::local_tempdir()
   dir.create(file.path(tmp, "inst", "modeldb"), recursive = TRUE)
   dir.create(file.path(tmp, "vignettes", "articles"), recursive = TRUE)
-  writeLines(c('Two_2020_drug <- function() {', '  reference <- c("Paper.", "FDA review.")',
-               '  vignette <- "Two_2020_drug"', '}'),
-             file.path(tmp, "inst", "modeldb", "Two_2020_drug.R"))
-  writeLines(c('One_2019_drug <- function() {', '  reference <- "Paper."',
-               '  vignette <- "One_2019_drug"', '}'),
-             file.path(tmp, "inst", "modeldb", "One_2019_drug.R"))
+  writeLines(
+    c(
+      'Two_2020_drug <- function() {',
+      '  reference <- c("Paper.", "FDA review.")',
+      '  vignette <- "Two_2020_drug"',
+      '}'
+    ),
+    file.path(tmp, "inst", "modeldb", "Two_2020_drug.R")
+  )
+  writeLines(
+    c('One_2019_drug <- function() {', '  reference <- "Paper."', '  vignette <- "One_2019_drug"', '}'),
+    file.path(tmp, "inst", "modeldb", "One_2019_drug.R")
+  )
   # The single-citation model keeps the inline form, so it must not be reported.
-  writeLines("* Citation: `r rxode2::rxode(readModelDb(\"One_2019_drug\"))$reference`",
-             file.path(tmp, "vignettes", "articles", "One_2019_drug.Rmd"))
-  writeLines("* Citation: `r rxode2::rxode(readModelDb(\"Two_2020_drug\"))$reference`",
-             file.path(tmp, "vignettes", "articles", "Two_2020_drug.Rmd"))
+  writeLines(
+    "* Citation: `r rxode2::rxode(readModelDb(\"One_2019_drug\"))$reference`",
+    file.path(tmp, "vignettes", "articles", "One_2019_drug.Rmd")
+  )
+  writeLines(
+    "* Citation: `r rxode2::rxode(readModelDb(\"Two_2020_drug\"))$reference`",
+    file.path(tmp, "vignettes", "articles", "Two_2020_drug.Rmd")
+  )
   expect_equal(.modelsCitingSeveralSources(tmp)$model, "Two_2020_drug")
   expect_equal(.articlesRunningCitationsTogether(tmp), "Two_2020_drug")
 
-  writeLines(c("* Citation:", "", "```{r citation, echo = FALSE, results = \"asis\"}",
-               "cat(paste0(\"    * \", rxode2::rxode(readModelDb(\"Two_2020_drug\"))$reference, collapse = \"\\n\"))",
-               "```"),
-             file.path(tmp, "vignettes", "articles", "Two_2020_drug.Rmd"))
+  writeLines(
+    c(
+      "* Citation:",
+      "",
+      "```{r citation, echo = FALSE, results = \"asis\"}",
+      "cat(paste0(\"    * \", rxode2::rxode(readModelDb(\"Two_2020_drug\"))$reference, collapse = \"\\n\"))",
+      "```"
+    ),
+    file.path(tmp, "vignettes", "articles", "Two_2020_drug.Rmd")
+  )
   expect_equal(.articlesRunningCitationsTogether(tmp), character())
 })

@@ -7,9 +7,6 @@
 #
 # The registers are per-entry YAML under data-raw/registers/<register>/. One
 # entry is one small file, so a match returns that file and nothing else.
-# `inst/references/*.md` is a frozen snapshot of the registers as they stood at
-# the migration: nothing reads it and it does not carry anything added since,
-# so this script must never read it.
 #
 # Run from the repo root (the agent's worktree CWD). Exit 0 = match(es) printed;
 # exit 0 with a "no match" note = likely a NEW canonical (follow the

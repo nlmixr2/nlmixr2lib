@@ -62,9 +62,9 @@ test_that(".modeldbCacheWrite leaves only the cache behind, whether or not it su
   writeLines("fake", file.path(pkgDir, "R/modeldb.R"))
   writeLines("checker", file.path(pkgDir, "R/checkModelConventions.R"))
   writeLines("conventions", file.path(pkgDir, "R/conventions.R"))
-  dir.create(file.path(pkgDir, "inst/references"), recursive = TRUE)
-  writeLines("b", file.path(pkgDir, "inst/references/b-register.md"))
-  writeLines("a", file.path(pkgDir, "inst/references/a-register.md"))
+  dir.create(file.path(pkgDir, "data"), recursive = TRUE)
+  writeLines("b", file.path(pkgDir, "data/bRegister.rda"))
+  writeLines("a", file.path(pkgDir, "data/aRegister.rda"))
   pkgDir
 }
 
@@ -98,7 +98,7 @@ test_that(".modeldbGlobalSig has expected structure and reacts to build edits", 
   # they change a verdict, not a row, so a register edit must not throw away
   # every cached row. They live in the per-entry convention signature instead.
   expect_false(any(c("checkerHash", "registerHash") %in% names(sig)))
-  for (f in c("R/checkModelConventions.R", "R/conventions.R", "inst/references/b-register.md")) {
+  for (f in c("R/checkModelConventions.R", "R/conventions.R", "data/bRegister.rda")) {
     before <- nlmixr2lib:::.modeldbGlobalSig(pkgDir)
     cat("edit\n", file = file.path(pkgDir, f), append = TRUE)
     expect_identical(nlmixr2lib:::.modeldbGlobalSig(pkgDir), before, info = f)
@@ -116,29 +116,29 @@ test_that(".modeldbConventionSig covers every checker file and register", {
   # Registers in C-collation order, whatever order they were written in.
   expect_named(
     sig$registerHash,
-    c("a-register.md", "b-register.md", "unregistered-parameter-names.txt")
+    c("aRegister.rda", "bRegister.rda", "unregistered-parameter-names.txt")
   )
   expect_identical(nchar(unname(sig$registerHash)), c(32L, 32L, NA_integer_))
 
   # Each checker file and each register is part of it.
-  for (f in c("R/checkModelConventions.R", "R/conventions.R", "inst/references/b-register.md")) {
+  for (f in c("R/checkModelConventions.R", "R/conventions.R", "data/bRegister.rda")) {
     before <- nlmixr2lib:::.modeldbConventionSig(pkgDir)
     cat("edit\n", file = file.path(pkgDir, f), append = TRUE)
     expect_false(identical(nlmixr2lib:::.modeldbConventionSig(pkgDir), before), label = f)
   }
   # A register added or removed changes it too.
   before <- nlmixr2lib:::.modeldbConventionSig(pkgDir)
-  writeLines("c", file.path(pkgDir, "inst/references/c-register.md"))
+  writeLines("c", file.path(pkgDir, "data/cRegister.rda"))
   expect_named(
     nlmixr2lib:::.modeldbConventionSig(pkgDir)$registerHash,
     c(
-      "a-register.md",
-      "b-register.md",
-      "c-register.md",
+      "aRegister.rda",
+      "bRegister.rda",
+      "cRegister.rda",
       "unregistered-parameter-names.txt"
     )
   )
-  unlink(file.path(pkgDir, "inst/references/c-register.md"))
+  unlink(file.path(pkgDir, "data/cRegister.rda"))
   expect_identical(nlmixr2lib:::.modeldbConventionSig(pkgDir), before)
 })
 

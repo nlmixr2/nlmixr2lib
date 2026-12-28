@@ -3,5 +3,8 @@ names:
 type: bare-pk
 role: Bare counterpart of `lcl_ss`. Steady-state component of a time-varying clearance
   decomposition.
+example_models:
+- Hussein_1997_lamotrigine.R
+- Lee_2023_patritumab.R
 gloss: canonical bare steady-state clearance arm
 section: Bare structural PK parameters

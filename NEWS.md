@@ -45,11 +45,15 @@
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
-  each entry compiled from one YAML file under `data-raw/registers/`. The
-  markdown files are still shipped and still readable, but they are now
-  generated from the YAML rather than being its source, so a register entry is
-  added or changed in one small file instead of in a document that every branch
-  edits at once.
+  each entry compiled from one YAML file under `data-raw/registers/`. A
+  register entry is therefore added or changed in one small file instead of in
+  a document that every branch edits at once.
+
+- `checkNamingRegisters()` reads the YAML registers (or, without `root`, the
+  compiled ones of the installed package) and returns `file`, the entry file,
+  instead of `line`. The markdown registers `covariate-columns.md`,
+  `parameter-names.md` and `compartment-names.md` are gone from
+  `inst/references/`; the entries they held are in `data-raw/registers/`.
 
 - `checkModelConventions()` called with no argument no longer errors in an
   installed copy of the package. It read the model registry from the namespace,

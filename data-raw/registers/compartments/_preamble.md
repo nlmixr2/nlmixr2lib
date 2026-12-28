@@ -4,34 +4,31 @@ This file is the authoritative register of compartment / state names and metabol
 
 ## How to use this register
 
-1. **Before adding a compartment / state to a new model**, search this file (by canonical name and by source alias) for the concept you need.
+1. **Before adding a compartment / state to a new model**, search this register (by canonical name and by source alias) for the concept you need.
 2. **If the canonical name exists**, use it exactly. Document the source-paper rename in a code comment if the paper used a different name.
 3. **If the source paper uses an alias listed under an existing canonical name**, prefer the canonical name. Aliases are documented for cross-reference, not as a free pass to introduce the deprecated form in new models.
 4. **If the state is not in this register at all**, propose a new entry with a canonical name, type, role, source aliases, and example models. Verify with the maintainers before committing. The addition is part of the model's PR.
 5. **Do not modify existing model files when you discover a missing entry**; simply register the canonical here. Retrofitting existing models is a separate effort.
-6. **Never add a second entry for a name that already has one at the same `Type`.** Extend the existing block instead -- add your source alias and example model to it. A name may appear twice only when the two entries carry *different* `Type` values (`col`, `complex`, `dap`, `lzd`, `mer`, `mero`, `plasma` and `van` are each both a bare `compartment` and a `metabolite-suffix`). This register is resolved in document order, last one wins, so a same-`Type` repeat silently discards the earlier block along with any alias or example recorded only there. `buildModelDb` fails the build on one.
+6. **Never add a second entry for a name the register already has.** Extend the existing file instead: add your source alias and example model to it. The build fails when two files of one register declare the same name. A token may be both a bare compartment and a metabolite suffix (`col`, `complex`, `plasma`), which is one entry in each of the two registers.
 
 ## Entry schema
 
-Each canonical entry is an H3 heading whose first whitespace-separated token (before the parenthetical) is the canonical name. Required fields:
+Each entry is one YAML file, validated against the `_schema.yaml` of its directory:
 
 ```yaml
-- name: <CANONICAL_NAME>
-  type: compartment | metabolite-suffix
-  role: <one-sentence description of mechanistic role>
-  source_aliases:
-    - <ALIAS_NAME> -- used in <model.R>
+names: [<CANONICAL_NAME>]
+role: <one-sentence description of mechanistic role>
+source_aliases:
+- alias: <ALIAS_NAME>
+  note: <which model used it>
 example_models:
-    - <model.R>
+- <model.R>
 notes: <free text>
+gloss: <short label>
+section: <section heading>
 ```
 
-The `Type:` field is the routing tag the runtime parser uses to assign the entry to the appropriate static vector:
-
-- `compartment` → `compartments` (used by `.matchesCompartment()` and the compartment-name validator)
-- `metabolite-suffix` → `registeredMetabolites` (used by `.endsWithMetabolite()` and the `<canonical>_<suffix>` compartment / parameter / residual-SD checks)
-
-A single token can appear under both Types (e.g., `lzd` is both a bare drug-state PK compartment and a metabolite suffix for linezolid). In that case the file carries two H3 entries with the same canonical name but distinct `Type:` fields; the runtime parser routes each entry to its respective list.
+The directory routes an entry: `compartments/` feeds `compartments` (used by `.matchesCompartment()` and the compartment-name validator) and `metabolite-suffixes/` feeds `registeredMetabolites` (used by `.endsWithMetabolite()` and the `<canonical>_<suffix>` compartment / parameter / residual-SD checks). A token that is both, such as `lzd`, has one file in each.
 
 ## Regex constants (kept in R, not migrated)
 

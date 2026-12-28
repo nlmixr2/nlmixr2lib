@@ -1,5 +1,7 @@
 names:
 - dar6
 role: DAR-6 ADC isoform species suffix.
+example_models:
+- Bender_2014_trastuzumabEmtansine_mechanistic.R
 gloss: canonical DAR-6 ADC isoform suffix
 section: Metabolite / sibling-drug / payload suffixes

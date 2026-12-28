@@ -273,7 +273,7 @@ Files in a model library should have the following characteristics:
   does not give is written `not stated`, and a log-transformed parameter takes
   the unit of the back-transformed quantity (`lcl` is labelled `(L/h)`).
   `checkModelConventions()` reports an error for a label whose unit cannot be
-  read; the grammar is in `inst/references/parameter-names.md`, section
+  read; the grammar is in `data-raw/registers/parameters/_preamble.md`, section
   "Parameter label units".
 * The name of the file should match the name of the model within the file.
 

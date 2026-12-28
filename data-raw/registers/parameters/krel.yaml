@@ -3,5 +3,8 @@ names:
 type: paper-named-param
 role: Release / liberation rate constant (e.g., drug release from a complex or depot
   reservoir).
+example_models:
+- Amrite_2008_celecoxib_rat.R
+- Ibarra_2021_enterogastric_drugA.R
 gloss: canonical release rate
 section: Paper-named mechanistic parameters

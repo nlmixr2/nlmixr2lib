@@ -5,7 +5,7 @@ Copy this skeleton into `inst/modeldb/<category>/<FirstAuthor>_<Year>_<drug>.R` 
 Related references:
 - `compartment-names.md`, `parameter-names.md` — naming rules.
 - `nonmem-translation.md` — load only when the source is a NONMEM control stream.
-- `covariate-columns.md` (in `inst/references/`) — required register of covariate column names.
+- `data-raw/registers/covariates/` — required register of covariate column names.
 - `verification-checklist.md` — run through after first pass.
 
 ```r

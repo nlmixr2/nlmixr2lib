@@ -20,6 +20,22 @@ source_aliases:
   note: '`INTACT` -- used in the Lopez-Arguello 2023 S-ADAPT-TRAN estimation code
     (Fig. S8 line 66, `IF (INTACT.EQ.1) THEN`).'
   from: bullet
+example_models:
+- LopezArguello_2023_avibactam_qsp.R
+- LopezArguello_2023_aztreonam_qsp.R
+- LopezArguello_2023_carbenicillin_qsp.R
+- LopezArguello_2023_cefepime_qsp.R
+- LopezArguello_2023_cefoxitin_qsp.R
+- LopezArguello_2023_ceftazidime_qsp.R
+- LopezArguello_2023_doripenem_qsp.R
+- LopezArguello_2023_ertapenem_qsp.R
+- LopezArguello_2023_imipenem_qsp.R
+- LopezArguello_2023_meropenem_qsp.R
+- LopezArguello_2023_piperacillin_qsp.R
+- LopezArguello_2023_relebactam_qsp.R
+- LopezArguello_2023_sulbactam_qsp.R
+- LopezArguello_2023_tazobactam_qsp.R
+- LopezArguello_2023_ticarcillin_qsp.R
 notes: General scope because the intact-versus-lysed contrast is a standard design
   in Gram-negative target-site-penetration work and is not specific to beta-lactams
   or to PBPs; a new model using the same design should reuse this name rather than

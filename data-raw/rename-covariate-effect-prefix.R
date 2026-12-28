@@ -160,18 +160,14 @@ renameFile <- function(file, effects, prefixes, clashes, write) {
 namesRetiredPrefix <- c(
   "data-raw/rename-covariate-effect-prefix.R",
   "R/checkModelConventions.R",
-  "R/checkNamingRegisters.R",
-  "tests/testthat/test-checkModelConventions.R",
-  "tests/testthat/test-registers-frozen.R"
+  "tests/testthat/test-checkModelConventions.R"
 )
 
 trackedFiles <- function() {
   files <- system2("git", c("ls-files", "-co", "--exclude-standard"), stdout = TRUE)
   keep <- grepl("[.](R|Rmd|md|yaml|yml)$", files) &
     grepl("^(R|tests|vignettes|inst|data-raw|[.]claude/skills)/", files) &
-    !(files %in% namesRetiredPrefix) &
-    # Generated from data-raw/registers.
-    !startsWith(files, "inst/references/")
+    !(files %in% namesRetiredPrefix)
   files[keep & file.exists(files)]
 }
 

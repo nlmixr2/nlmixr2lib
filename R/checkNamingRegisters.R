@@ -10,11 +10,7 @@
 # Ported from a standalone audit script so the invariants run in package CI
 # instead of by hand.
 
-.registerFiles <- function() {
-  c("covariate-columns.md", "parameter-names.md", "compartment-names.md")
-}
-
-# Canonicals that legitimately carry no `Example models:` line. The structural
+# Canonicals that legitimately carry no `example_models`. The structural
 # PK parameters are universal: every model uses them, so listing examples would
 # be noise rather than provenance. Kept as an explicit list (maintainer ruling
 # 2026-09-01) so that a NEW example-less entry still fails the check.
@@ -45,83 +41,12 @@
   "addSd",
   "lnSd",
   "logitSd",
-  "probitSd"
+  "probitSd",
+  # Registered ahead of use: the un-anchored sibling of two columns models read,
+  # and the suffix paired with a bare compartment one model has.
+  "MEAN_ARTERIAL_PRESSURE",
+  "dap"
 )
-
-# Covariate canonicals are ALL CAPS. The exemption list is NOT kept here: it
-# lives in the `## Case convention` section of covariate-columns.md, so the
-# register documents its own exceptions and this check enforces exactly what a
-# reader is told. Keeping it in code instead would have reproduced the very
-# drift that prompted the check -- the prose claimed two non-all-caps
-# canonicals when the file held ten. Nested (indented) bullets carry the
-# names; parent bullets carry the prose, which is why only indented lines are
-# read.
-.caseExemptions <- function(path) {
-  lines <- readLines(path, warn = FALSE)
-  start <- grep("^## Case convention[[:space:]]*$", lines)
-  if (!length(start)) {
-    return(character())
-  }
-  rest <- lines[seq(start[[1]] + 1L, length(lines))]
-  nextSection <- grep("^## ", rest)
-  if (length(nextSection)) {
-    rest <- rest[seq_len(nextSection[[1]] - 1L)]
-  }
-  nested <- rest[grepl("^[[:space:]]+- ", rest)]
-  unique(unlist(lapply(nested, .allMatches, pat = "`([^`]+)`")))
-}
-
-# The `- **Type:**` vocabulary. An entry whose Type is absent drops silently out
-# of the canonical name list that checkModelConventions() builds from these
-# files, so the model-facing check stops recognising it -- that is how `depot`
-# and `central` were briefly lost during a merge, with every other register
-# check still green. Kept as a closed set so a typo is caught rather than
-# silently minting a new type; a genuinely new type is one edit here.
-.knownTypes <- c(
-  "compartment",
-  "continuous",
-  "binary",
-  "categorical",
-  "count",
-  "metabolite-suffix",
-  "paper-named-param",
-  "model-family-param",
-  "log-transformed-pk",
-  "bare-pk",
-  "stratum-level"
-)
-
-# The other side of `.knownTypes`. That vector is the UNION over all three
-# registers, so it can only say a bad type is not one of nine spanning files
-# it does not belong to; each register additionally documents its OWN, much
-# narrower vocabulary in the `type:` line of its `## Entry schema` block.
-# Until it was machine-read that line was prose, and prose drifts: `ordinal`
-# shipped on two covariate entries even though `continuous | binary |
-# categorical | count` names no such type. Read here so the documented list is
-# checked against the entries in both directions -- exactly why the
-# `## Case convention` exemptions were moved out of prose and into
-# `.caseExemptions()`.
-.schemaTypes <- function(path) {
-  lines <- readLines(path, warn = FALSE)
-  start <- grep("^## Entry schema[[:space:]]*$", lines)
-  if (!length(start)) {
-    return(character())
-  }
-  rest <- lines[seq(start[[1]] + 1L, length(lines))]
-  nextSection <- grep("^## ", rest)
-  if (length(nextSection)) {
-    rest <- rest[seq_len(nextSection[[1]] - 1L)]
-  }
-  # Only the schema block's own `type:` field; the prose below it discusses
-  # `Type:` in backticked capitalised form and must not be read as a list.
-  decl <- grep("^[[:space:]]*type:[[:space:]]*[^[:space:]]", rest, value = TRUE)
-  if (!length(decl)) {
-    return(character())
-  }
-  spec <- sub("^[[:space:]]*type:[[:space:]]*", "", decl[[1]])
-  vals <- trimws(strsplit(spec, "|", fixed = TRUE)[[1]])
-  unique(vals[nzchar(vals)])
-}
 
 .allMatches <- function(x, pat) {
   m <- gregexpr(pat, x, perl = TRUE)
@@ -138,324 +63,292 @@
 # (`R/conventions.R`), which the backtick-anchored token cannot match.
 .modelCitationPattern <- "`([A-Za-z0-9][A-Za-z0-9_.-]*[.]R)`"
 
-.parseRegister <- function(path) {
-  lines <- readLines(path, warn = FALSE)
-  out <- list()
-  sec <- NA_character_
-  cur <- NULL
-  for (i in seq_along(lines)) {
-    ln <- lines[[i]]
-    if (grepl("^## [^#]", ln)) {
-      if (!is.null(cur)) {
-        out <- c(out, list(cur))
-      }
-      cur <- NULL
-      sec <- trimws(sub("^## ", "", ln))
-    } else if (startsWith(ln, "### ")) {
-      if (!is.null(cur)) {
-        out <- c(out, list(cur))
-      }
-      head <- trimws(sub(" \\(.*$", "", sub("^### ", "", ln)))
-      nms <- trimws(strsplit(head, ",")[[1]])
-      nms <- nms[nzchar(nms)]
-      if (!length(nms)) {
-        nms <- ""
-      }
-      # `###` is also used for policy notes and for PATTERNS such as
-      # `<tissue>_slab<n>`. Those are not canonicals: they have no example
-      # models and no source token, so they would fake up two issue classes.
-      pseudo <- grepl("[*<`]", head) || grepl(" -- ", head) || grepl("[[:space:]]", nms[[1]])
-      # A DEPRECATED entry is a tombstone pointing at the canonical that
-      # replaced it. It has no example models and no current use BY DESIGN,
-      # so it is exempt from those two checks but still has to parse and
-      # still has to resolve its cross-references.
-      deprecated <- grepl("DEPRECATED", ln, fixed = TRUE)
-      cur <- list(
-        name = nms[[1]],
-        names = nms,
-        section = sec,
-        line = i,
-        pseudo = pseudo,
-        deprecated = deprecated,
-        examples = character(),
-        xrefs = character(),
-        hasExampleField = FALSE,
-        inEx = FALSE,
-        hasTypeField = FALSE,
-        shortNameKept = FALSE,
-        type = NA_character_,
-        exLines = integer()
-      )
-    } else if (!is.null(cur)) {
-      st <- trimws(ln)
-      if (startsWith(st, "- **Type:**")) {
-        cur$hasTypeField <- TRUE
-        # Trailing parentheticals qualify the type; the leading token is the
-        # type itself. Shared with the three other readers of this field --
-        # see conventions.R::.splitRegisterType().
-        cur$type <-
-          .splitRegisterType(sub("^- \\*\\*Type:\\*\\*\\s*", "", st))$type
-      }
-      if (startsWith(st, "- **Short name kept:**")) {
-        cur$shortNameKept <- TRUE
-      }
-      if (grepl("Example models", st)) {
-        cur$hasExampleField <- TRUE
-        cur$inEx <- TRUE
-      } else if (startsWith(st, "- **")) {
-        cur$inEx <- FALSE
-      }
-      if (isTRUE(cur$inEx)) {
-        # The list often continues onto following lines; reading only the header
-        # line reports a populated entry as example-less.
-        cur$examples <- c(cur$examples, .allMatches(ln, "`([A-Za-z0-9_.-]+[.]R)`"))
-        cur$exLines <- c(cur$exLines, i)
-      }
-      cur$xrefs <- c(cur$xrefs, .allMatches(ln, "\\[\\[([^]]+)\\]\\]"))
-    }
-  }
-  if (!is.null(cur)) {
-    out <- c(out, list(cur))
-  }
-  out
+# Every string of an entry or a policy file, however deeply nested.
+.registerText <- function(x) {
+  out <- unlist(x, use.names = FALSE)
+  as.character(out[!is.na(out)])
 }
 
-# nolint start: cyclocomp_linter. Long-standing complexity; refactor separately.
+# The registers of a source tree, read from their YAML so that an entry the
+# build refuses (an unknown type, a name two files register) is reported here
+# beside every other defect rather than stopping at the first.
+.registersFromSource <- function(root) {
+  .yamlDbRequireYaml()
+  dirs <- list.dirs(file.path(root, "data-raw", "registers"), recursive = FALSE)
+  out <- lapply(dirs, function(d) {
+    files <- .yamlDbEntryFiles(d)
+    preamble <- file.path(d, "_preamble.md")
+    policies <- file.path(d, "_policies.yaml")
+    list(
+      entries = stats::setNames(lapply(files, yaml::read_yaml), basename(files)),
+      schema = .yamlDbSchema(d),
+      prose = c(
+        if (file.exists(preamble)) readLines(preamble, warn = FALSE),
+        if (file.exists(policies)) .registerText(yaml::read_yaml(policies))
+      )
+    )
+  })
+  stats::setNames(out, basename(dirs))
+}
+
+# The registers of the installed package. The YAML does not ship, so these are
+# the compiled objects, which hold each entry once per name it registers and of
+# a pattern entry only its shape.
+.registersFromPackage <- function() {
+  objects <- c(
+    "covariateRegister",
+    "parameterRegister",
+    "stratumLevelRegister",
+    "compartmentRegister",
+    "metaboliteSuffixRegister"
+  )
+  out <- lapply(objects, function(nm) {
+    reg <- .registerData(nm)
+    first <- vapply(reg$entries, function(e) as.character(e[["names"]])[[1L]], character(1))
+    stems <- unique(unname(first))
+    list(
+      entries = stats::setNames(reg$entries[stems], paste0(stems, ".yaml")),
+      schema = reg$schema,
+      prose = reg$preamble
+    )
+  })
+  stats::setNames(out, vapply(out, function(r) r$schema$register, character(1)))
+}
+
+.registerIssue <- function(check, name, detail) {
+  data.frame(check = check, name = name, detail = detail, stringsAsFactors = FALSE)
+}
+
+.absentFiles <- function(files) {
+  paste("cites absent file(s):", paste(unique(files), collapse = ", "))
+}
+
+# The names model source uses, as every run of `_`-separated parts of its
+# tokens. A suffix register holds the SUFFIX (`dox`), which appears in source
+# only inside a compound token (`auc_dox`): at its end, its start or its
+# middle, where a metabolite suffix naming a conversion rate constant lands by
+# construction (`gs443902` appears only as `lkmet_gs443902_peripheral1`).
+.usedNames <- function(srcTokens) {
+  used <- character()
+  tails <- unique(srcTokens)
+  while (length(tails)) {
+    runs <- tails
+    while (length(runs)) {
+      used <- unique(c(used, runs))
+      runs <- unique(sub("_[^_]*$", "", grep("_", runs, fixed = TRUE, value = TRUE)))
+    }
+    tails <- unique(sub("^[^_]*_", "", grep("_", tails, fixed = TRUE, value = TRUE)))
+  }
+  used
+}
+
+# Covariate canonicals are ALL CAPS unless the entry says its case is
+# load-bearing (`case_exempt`). Checked in both directions, so an exemption
+# that no longer exempts anything is reported too.
+.registerCaseIssues <- function(entry, nms) {
+  mixed <- nms[nms != toupper(nms)]
+  if (isTRUE(entry[["case_exempt"]])) {
+    if (!length(mixed)) {
+      return(list(.registerIssue("stale-case-exemption", nms[[1L]], "`case_exempt` is set but every name is ALL CAPS")))
+    }
+    return(list())
+  }
+  lapply(mixed, function(nm) {
+    .registerIssue("case-convention", nm, "not ALL CAPS and the entry does not set `case_exempt`")
+  })
+}
+
+# A parameter canonical that abbreviates a body place or numbers a depot.
+.registerAbbreviationIssues <- function(entry, nms) {
+  if (!is.null(entry[["short_name_kept"]])) {
+    return(list())
+  }
+  spelled <- vapply(nms, .spelledOutParameterName, character(1), registered = TRUE)
+  lapply(which(!is.na(spelled)), function(i) {
+    .registerIssue(
+      "abbreviated-name",
+      nms[[i]],
+      paste0("spell it out (", spelled[[i]], "), or say why not in `short_name_kept`")
+    )
+  })
+}
+
+.registerTypeIssues <- function(entry, name, choices) {
+  type <- entry[["type"]]
+  if (is.null(choices)) {
+    return(list())
+  }
+  if (is.null(type)) {
+    return(list(.registerIssue("no-type", name, "no `type`")))
+  }
+  if (!all(type %in% choices)) {
+    return(list(.registerIssue(
+      "unknown-type",
+      name,
+      paste0("type `", paste(type, collapse = ", "), "` is not one of: ", paste(choices, collapse = ", "))
+    )))
+  }
+  list()
+}
+
+# `[[name]]` links that no register resolves. Prose placeholders such as
+# [[<name>]] or [[...]] are not links.
+.registerXrefIssues <- function(text, name, canon) {
+  links <- .allMatches(text, "\\[\\[([^]]+)\\]\\]")
+  links <- gsub("^[\"']+|[\"']+$", "", trimws(unique(links)))
+  links <- links[nzchar(links) & !grepl("[<.]", links)]
+  lapply(setdiff(links, canon), function(x) {
+    .registerIssue("broken-xref", name, paste0("[[", x, "]] has no entry"))
+  })
+}
+
+# Defects of one entry. A deprecated entry is a pointer to the canonical that
+# replaced it: it has no example, no use and no type by design, and its case is
+# history rather than a choice.
+.registerEntryIssues <- function(entry, register, choices, canon, onDisk, used) {
+  nms <- as.character(entry[["names"]])
+  name <- if (length(nms)) nms[[1L]] else as.character(entry[["pattern"]])[[1L]]
+  examples <- as.character(entry[["example_models"]])
+  missing <- setdiff(examples, onDisk)
+  text <- paste(.registerText(entry[setdiff(names(entry), "example_models")]), collapse = "\n")
+  cited <- setdiff(.allMatches(text, .modelCitationPattern), onDisk)
+  out <- c(
+    if (length(missing)) list(.registerIssue("orphan-example-model", name, .absentFiles(missing))),
+    if (length(cited)) list(.registerIssue("orphan-model-citation", name, .absentFiles(cited))),
+    .registerXrefIssues(text, name, canon)
+  )
+  if (!length(nms) || isTRUE(entry[["deprecated"]])) {
+    return(out)
+  }
+  c(
+    out,
+    .registerTypeIssues(entry, name, choices),
+    if (identical(register, "covariates")) .registerCaseIssues(entry, nms),
+    if (identical(register, "parameters")) .registerAbbreviationIssues(entry, nms),
+    if (nchar(name) >= 3L && !(name %in% used)) {
+      list(.registerIssue("registered-but-unused", name, "no model on disk uses it"))
+    },
+    if (!length(examples) && !(name %in% .exampleExempt)) {
+      list(.registerIssue("no-example-model", name, "no `example_models`"))
+    }
+  )
+}
+
+.registerIssueRows <- function(issues, register, file) {
+  if (!length(issues)) {
+    return(NULL)
+  }
+  data.frame(register = register, file = file, do.call(rbind, issues), stringsAsFactors = FALSE)
+}
+
+# A name registered by more than one file of a register.
+.registerDuplicateRows <- function(entries, register) {
+  nms <- lapply(entries, function(e) as.character(e[["names"]]))
+  long <- data.frame(file = rep(names(nms), lengths(nms)), name = as.character(unlist(nms)), stringsAsFactors = FALSE)
+  do.call(
+    rbind,
+    lapply(unique(long$name[duplicated(long$name)]), function(nm) {
+      files <- long$file[long$name == nm]
+      .registerIssueRows(
+        list(.registerIssue("duplicate-canonical", nm, paste("also in", paste(files[-1L], collapse = ", ")))),
+        register,
+        files[[1L]]
+      )
+    })
+  )
+}
+
 #' Check the naming registers for structural defects
 #'
-#' Validates `inst/references/*.md`, the registers that define canonical
-#' covariate, parameter and compartment names, rather than the models that use
-#' them. Complements [checkModelConventions()], which checks the reverse
-#' direction.
+#' Validates the registers that define canonical covariate, parameter,
+#' stratum-level, compartment and metabolite-suffix names, rather than the
+#' models that use them. Complements [checkModelConventions()], which checks
+#' the reverse direction.
 #'
 #' Checks performed:
 #' \itemize{
-#'   \item duplicate canonical entries (globally for covariates; per section
-#'     for compartments, where a token may legitimately be both a bare
-#'     compartment and a suffix);
+#'   \item a name registered by two files of one register. A token may be both
+#'     a bare compartment and a metabolite suffix, which are two registers;
 #'   \item citations of model files that do not exist on disk, both in
-#'     `Example models:` lines and anywhere else in a register (a `Notes:` or
-#'     `Source aliases:` line, a policy note). A citation is a backticked bare
-#'     file name such as `Zhou_2010_digoxin.R`; a suffix fragment such as
-#'     `_cm.R` is not one;
+#'     `example_models` and anywhere else (`notes`, `source_aliases`, a policy
+#'     note, the register's preamble). A citation is a backticked bare file
+#'     name such as `Zhou_2010_digoxin.R`; a suffix fragment such as `_cm.R`
+#'     is not one;
 #'   \item canonicals that no model uses;
-#'   \item `[[cross-references]]` with no matching entry;
-#'   \item entries with no `Example models:` line, outside an explicit
-#'     exemption list of universal parameters;
-#'   \item entries with no `Type:` line, or whose `Type:` is outside the
-#'     known vocabulary. A missing `Type:` is the quietest defect of the set:
-#'     the entry drops out of the canonical name list
-#'     [checkModelConventions()] builds, so the model-facing check stops
-#'     recognising the name while every other register check stays green.
+#'   \item `[[cross-references]]` that no register has an entry for;
+#'   \item entries with no `example_models`, outside an explicit exemption
+#'     list of universal PK parameters;
+#'   \item covariate and parameter entries with no `type`, or whose `type` is
+#'     outside the choices in the register's `_schema.yaml`. An entry without
+#'     one drops out of the canonical name list [checkModelConventions()]
+#'     builds;
 #'   \item parameter canonicals that abbreviate a body place or number a depot
-#'     (`v_bm`, `vbc`, `ka2`), unless the entry has a `Short name kept:` line
-#'     that says why;
-#'   \item covariate canonicals that are not ALL CAPS and are not listed under
-#'     `## Case convention` in `covariate-columns.md`, and names listed there
-#'     that no longer have an entry. Checked for that register only:
-#'     parameter canonicals are deliberately lower case (`lka`, `lcl`).
+#'     (`v_bm`, `vbc`, `ka2`), unless the entry says why in `short_name_kept`;
+#'   \item covariate canonicals that are not ALL CAPS and whose entry does not
+#'     set `case_exempt`, and exemptions that no longer exempt anything.
 #' }
 #'
-#' @param root Package root to check. `NULL` (default) uses the installed
-#'   package.
+#' @param root Package root to check, whose registers are read from
+#'   `data-raw/registers/` (which needs the `yaml` package). `NULL` (default)
+#'   checks the registers of the installed package.
 #' @return A data.frame with one row per issue and columns `register`,
-#'   `check`, `name`, `line`, `detail`. Zero rows means clean.
+#'   `file` (the entry file), `check`, `name` and `detail`. Zero rows means
+#'   clean.
 #' @export
 checkNamingRegisters <- function(root = NULL) {
-  if (is.null(root)) {
-    modeldbDir <- system.file("modeldb", package = "nlmixr2lib")
-    refDir <- system.file("references", package = "nlmixr2lib")
+  modeldbDir <- if (is.null(root)) {
+    system.file("modeldb", package = "nlmixr2lib")
   } else {
-    modeldbDir <- file.path(root, "inst", "modeldb")
-    refDir <- file.path(root, "inst", "references")
+    file.path(root, "inst", "modeldb")
   }
-  empty <- data.frame(
-    register = character(),
-    check = character(),
-    name = character(),
-    line = integer(),
-    detail = character(),
-    stringsAsFactors = FALSE
-  )
-  if (!dir.exists(modeldbDir) || !dir.exists(refDir)) {
-    return(empty)
+  if (!dir.exists(modeldbDir)) {
+    stop("No model library at '", modeldbDir, "'.", call. = FALSE)
+  }
+  registers <- if (is.null(root)) .registersFromPackage() else .registersFromSource(root)
+  if (!length(registers)) {
+    stop("No registers under '", file.path(root, "data-raw", "registers"), "'.", call. = FALSE)
   }
   modelFiles <- list.files(modeldbDir, pattern = "[.]R$", recursive = TRUE)
   onDisk <- basename(modelFiles)
   srcTokens <- unique(unlist(lapply(file.path(modeldbDir, modelFiles), function(f) {
     .allMatches(paste(readLines(f, warn = FALSE), collapse = "\n"), "([A-Za-z_][A-Za-z0-9_.]*)")
   })))
+  canon <- unique(unlist(lapply(registers, function(reg) {
+    lapply(reg$entries, function(e) as.character(e[["names"]]))
+  })))
+  used <- intersect(canon, .usedNames(srcTokens))
 
-  # Accumulate into an explicit environment rather than using `<<-` from the
-  # inner add() closure: environments have reference semantics, so a plain
-  # `<-` into `acc` mutates the shared accumulator, and the assignment target
-  # is named at the assignment site. Matches `.parseCovariateColumns()`;
-  # lintr's assignment_linter rejects `<<-`.
-  acc <- new.env(parent = emptyenv())
-  acc$iss <- list()
-  add <- function(register, check, name, line, detail) {
-    acc$iss[[length(acc$iss) + 1L]] <- data.frame(
-      register = register,
-      check = check,
-      name = name,
-      line = line,
-      detail = detail,
-      stringsAsFactors = FALSE
+  rows <- lapply(names(registers), function(register) {
+    reg <- registers[[register]]
+    choices <- reg$schema$fields$type$choices
+    prose <- setdiff(unlist(lapply(reg$prose, .allMatches, pat = .modelCitationPattern)), onDisk)
+    c(
+      list(.registerDuplicateRows(reg$entries, register)),
+      lapply(names(reg$entries), function(f) {
+        .registerIssueRows(
+          .registerEntryIssues(reg$entries[[f]], register, choices, canon, onDisk, used),
+          register,
+          f
+        )
+      }),
+      list(.registerIssueRows(
+        if (length(prose)) list(.registerIssue("orphan-model-citation", NA_character_, .absentFiles(prose))),
+        register,
+        "_preamble.md"
+      ))
     )
+  })
+  res <- do.call(rbind, unlist(rows, recursive = FALSE))
+  if (is.null(res)) {
+    return(data.frame(
+      register = character(),
+      file = character(),
+      check = character(),
+      name = character(),
+      detail = character(),
+      stringsAsFactors = FALSE
+    ))
   }
-
-  for (f in .registerFiles()) {
-    path <- file.path(refDir, f)
-    if (!file.exists(path)) {
-      next
-    }
-    ents <- .parseRegister(path)
-    real <- Filter(function(e) !isTRUE(e$pseudo), ents)
-    if (!length(real)) {
-      next
-    }
-    canon <- unique(unlist(lapply(ents, `[[`, "names")))
-
-    # Covariate canonicals are globally unique. A COMPARTMENT token may
-    # legitimately be both a bare compartment and a suffix (`igg`, `plasma`,
-    # `anc`), so those are checked for uniqueness per `##` section only; a
-    # global check reports 10 false positives on compartment-names.md.
-    glob <- identical(f, "covariate-columns.md")
-    keys <- unlist(lapply(real, function(e) {
-      if (glob) e$names else paste0(e$section, "\r", e$names)
-    }))
-    lns <- unlist(lapply(real, function(e) rep(e$line, length(e$names))))
-    nms <- unlist(lapply(real, `[[`, "names"))
-    for (k in unique(keys[duplicated(keys)])) {
-      sel <- which(keys == k)
-      add(
-        f,
-        "duplicate-canonical",
-        nms[sel][[1]],
-        lns[sel][[1]],
-        paste("also at line", paste(lns[sel][-1], collapse = ", "))
-      )
-    }
-
-    # Case convention, covariate register only: parameter canonicals are
-    # deliberately lower case (`lka`, `lcl`) and compartment canonicals mixed.
-    # Checked in BOTH directions -- an undocumented non-all-caps canonical, and
-    # a documented exemption whose entry is gone -- because the failure that
-    # prompted this was the second kind quietly turning the first kind's
-    # documentation into a lie.
-    if (glob) {
-      exempt <- .caseExemptions(path)
-      for (e in real) {
-        # A DEPRECATED tombstone records a name that WAS used, so its case is
-        # history rather than a choice; flagging it would push authors to
-        # delete deprecation records to get the check green.
-        if (isTRUE(e$deprecated)) {
-          next
-        }
-        for (nm in e$names) {
-          if (nzchar(nm) && nm != toupper(nm) && !(nm %in% exempt)) {
-            add(f, "case-convention", nm, e$line, "not ALL CAPS and not listed under `## Case convention`")
-          }
-        }
-      }
-      for (nm in setdiff(exempt, nms)) {
-        add(f, "stale-case-exemption", nm, NA_integer_, "listed under `## Case convention` but has no `###` entry")
-      }
-    }
-
-    for (e in real) {
-      miss <- setdiff(e$examples, onDisk)
-      if (length(miss)) {
-        add(f, "orphan-example-model", e$name, e$line, paste("cites absent file(s):", paste(miss, collapse = ", ")))
-      }
-      tok <- e$name
-      # Suffix sections register the SUFFIX (`dox`), which appears in model
-      # source only inside a compound token (`auc_dox`), so match that too --
-      # at the end, the start, or the MIDDLE. The middle case is not exotic: a
-      # metabolite suffix naming a conversion rate constant lands there by
-      # construction, e.g. `gs443902` appears only as
-      # `lkmet_gs443902_peripheral1`, and matching just the ends reported it
-      # as registered-but-unused while two models were using it.
-      used <- tok %in%
-        srcTokens ||
-        # The markdown registers are frozen with covariate effects spelled
-        # `e_<cov>_<param>`; the models spell them `cov_<cov>_<param>`.
-        sub("^((eta)?l?)e_", "\\1cov_", tok) %in% srcTokens ||
-        any(endsWith(srcTokens, paste0("_", tok))) ||
-        any(startsWith(srcTokens, paste0(tok, "_"))) ||
-        any(grepl(paste0("_", tok, "_"), srcTokens, fixed = TRUE))
-      if (identical(f, "parameter-names.md") && !isTRUE(e$shortNameKept) && !isTRUE(e$deprecated)) {
-        for (nm in e$names) {
-          spelled <- .spelledOutParameterName(nm, registered = TRUE)
-          if (!is.na(spelled)) {
-            add(
-              f,
-              "abbreviated-name",
-              nm,
-              e$line,
-              paste0("spell it out (", spelled, "), or say why not in a `Short name kept:` line")
-            )
-          }
-        }
-      }
-      if (nchar(tok) >= 3L && !used && !isTRUE(e$deprecated)) {
-        add(f, "registered-but-unused", tok, e$line, "no model on disk uses it")
-      }
-      if (!isTRUE(e$hasExampleField) && !(tok %in% .exampleExempt) && !isTRUE(e$deprecated)) {
-        add(f, "no-example-model", tok, e$line, "no `Example models:` line")
-      }
-      # A DEPRECATED tombstone is exempt: it is a pointer to the replacement
-      # canonical, not a declaration of a name that is still in use.
-      if (!isTRUE(e$hasTypeField) && !isTRUE(e$deprecated)) {
-        add(f, "no-type", tok, e$line, "no `Type:` line")
-      } else if (!is.na(e$type) && nzchar(e$type) && !(e$type %in% .knownTypes)) {
-        add(
-          f,
-          "unknown-type",
-          tok,
-          e$line,
-          paste0("Type `", e$type, "` is not one of: ", paste(.knownTypes, collapse = ", "))
-        )
-      }
-      for (x in unique(e$xrefs)) {
-        t <- gsub('^["\']+|["\']+$', "", trimws(x))
-        # Prose placeholders such as [[<name>]] or [[...]] are not links.
-        if (!nzchar(t) || grepl("[<.]", t)) {
-          next
-        }
-        if (!(t %in% canon)) {
-          add(f, "broken-xref", e$name, e$line, paste0("[[", t, "]] has no entry"))
-        }
-      }
-    }
-
-    # A model file cited anywhere else -- a `Notes:` or `Source aliases:`
-    # line, a policy note, the preamble -- has to exist too. `Example models:`
-    # lines of real entries are skipped because orphan-example-model above
-    # already reports them, so a dangling example is reported once.
-    exLines <- unlist(lapply(real, `[[`, "exLines"))
-    entryLines <- vapply(ents, `[[`, integer(1), "line")
-    entryNames <- vapply(ents, `[[`, character(1), "name")
-    lines <- readLines(path, warn = FALSE)
-    for (i in setdiff(seq_along(lines), exLines)) {
-      miss <- setdiff(.allMatches(lines[[i]], .modelCitationPattern), onDisk)
-      if (length(miss)) {
-        owner <- entryNames[entryLines <= i]
-        add(
-          f,
-          "orphan-model-citation",
-          if (length(owner)) owner[[length(owner)]] else NA_character_,
-          i,
-          paste("cites absent file(s):", paste(unique(miss), collapse = ", "))
-        )
-      }
-    }
-  }
-  if (!length(acc$iss)) {
-    return(empty)
-  }
-  res <- do.call(rbind, acc$iss)
   rownames(res) <- NULL
   res
 }
-# nolint end

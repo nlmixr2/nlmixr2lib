@@ -2,5 +2,9 @@ names:
 - carrying_capacity
 role: Gompertz / generalised-logistic ceiling `K` used alongside `tumor_size` in saturable-growth
   TGI variants.
+example_models:
+- Hutchinson_2016_bevacizumab_vanucizumab_mouse.R
+- Ouerdani_2015_pazopanib_mouse.R
+- Sturrock_2018_bevacizumab_folfox_ts2.R
 gloss: canonical TGI saturable growth ceiling
 section: Tumor growth inhibition (TGI) states

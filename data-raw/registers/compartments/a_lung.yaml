@@ -8,6 +8,9 @@ source_aliases:
 - alias: ALNG
   note: '`ALNG` / `CLNG` -- Salehi 2025 and Rostami 2022 nicotine PBPK MCSim listings.'
   from: bullet
+example_models:
+- Amice_2021_nicotine_pbpk.R
+- Shi_2020_methadone_pbpk.R
 notes: '`Salehi_2025_nicotine_pbpk.R` omits the parallel lung tissue because its blood
   flow `QLNGC` is absent from Rostami 2022 Table 1 and is `0` in the published code,
   leaving the compartment inert. The bare `lung` form is also canonical for the Zhang

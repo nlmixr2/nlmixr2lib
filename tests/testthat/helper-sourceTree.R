@@ -1,6 +1,6 @@
 # Some tests read the package SOURCE tree: files that R CMD build leaves out
 # (_pkgdown.yml, vignettes/articles/ and .claude/ are in .Rbuildignore) or that
-# a test can only reach through the checkout (R/, inst/references/). Under
+# a test can only reach through the checkout (R/, data-raw/registers/). Under
 # R CMD check and covr the tests run against an installed copy, where
 # test_path("..", "..") is not the source tree, so these tests skip there.
 # (Installed paths such as system.file("modeldb") are not source-tree reads:

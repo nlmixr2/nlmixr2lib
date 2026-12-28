@@ -3,14 +3,14 @@
 #' Internal register of canonical parameter, compartment, covariate, and
 #' residual-error names used by [checkModelConventions()]. The canonical
 #' covariate, parameter, and compartment / metabolite-suffix lists are parsed
-#' at runtime from `inst/references/covariate-columns.md`,
-#' `inst/references/parameter-names.md`, and
-#' `inst/references/compartment-names.md`
+#' at runtime from `data-raw/registers/covariates/`,
+#' `data-raw/registers/parameters/`, and
+#' `data-raw/registers/compartments/`
 #' (installed as `system.file("references", "<file>.md", package = "nlmixr2lib")`),
 #' so the markdown registers remain the single authoritative sources.
 #' The static list below retains only structural regex constants and the
 #' deprecation lists. Remaining fields mirror
-#' `vignettes/create-model-library.Rmd` and the `inst/references/*.md` registers.
+#' `vignettes/create-model-library.Rmd` and the `data-raw/registers/` registers.
 #'
 #' @keywords internal
 #' @noRd
@@ -258,7 +258,7 @@
   # bact_intermediate_resistant1/2), and
   # Mahadevan_2026_polymyxinB_meropenem_fosfomycin_* (three-drug, e.g.
   # bact_intermediate_resistant_resistant1/2). The scheme is documented in
-  # inst/references/compartment-names.md.
+  # data-raw/registers/compartments/.
   bacterialSubpopRegex = "^bact_(susceptible|intermediate|resistant)(_(susceptible|intermediate|resistant))*[0-9]*$",
   # Intracellular drug / active-metabolite pools inside red blood cells,
   # carried as ODE states in concentration units (e.g. umol/L). Named
@@ -272,7 +272,7 @@
   # COUNT pool (cells/L), not an intracellular drug concentration.
   # Founding examples: Gebhard_2023_methotrexate,
   # Gebhard_2023_mercaptopurine, Gebhard_2023_mercaptopurine_anc.
-  # Documented in inst/references/compartment-names.md.
+  # Documented in data-raw/registers/compartments/_preamble.md.
   rbcCompartmentRegex = "^rbc_[a-z0-9]+$",
   # Method-of-lines spatial discretisation slabs of a single tissue.
   # rxode2 solves ODEs only, so a paper that writes transport through a
@@ -287,7 +287,7 @@
   # the slab count is a per-model numerical choice. Founding example:
   # Salehi_2025_nicotine_pbpk (buccal_slab1..buccal_slab20 across a
   # 1.75 mm effective buccal epithelium). Documented in
-  # inst/references/compartment-names.md.
+  # data-raw/registers/compartments/_preamble.md.
   slabCompartmentRegex = "^[a-z][a-z_]*_slab[0-9]+$",
   # Vessel-branching generations of an organ's vasculature. A PBPK model
   # that resolves each organ's vascular tree into the N generations of a
@@ -299,7 +299,7 @@
   # by regex because the generation count is a per-model choice of tree
   # depth. Founding example: Glass_2022_icam1Nanoparticle_branched_mouse
   # (32 generations x 7 organs). Documented in
-  # inst/references/compartment-names.md.
+  # data-raw/registers/compartments/_preamble.md.
   vascularGenerationRegex = "^[a-z][a-z_]*_(vas|ec)_gen[0-9]+$",
   observationVar = "Cc",
   # Canonical PD-output form for a landmark exposure-response model whose
@@ -314,10 +314,10 @@
   # slabCompartmentRegex precedent above, because the endpoint token is a
   # per-paper clinical definition rather than a member of a closed set.
   # Enumerating it drifted in practice: 31 names had been registered
-  # one-per-paper in compartment-names.md while 9 more were in use
+  # one-per-paper in data-raw/registers/compartments/ while 9 more were in use
   # unregistered, so every new landmark-ER extraction carried a spurious
   # "not canonical" warning until someone hand-added its endpoint.
-  # Per-endpoint H3 entries in inst/references/compartment-names.md remain
+  # Per-endpoint H3 entries in data-raw/registers/compartments/ remain
   # the place to document what an endpoint MEANS (and how it differs from
   # a same-named concentration state); the checker simply no longer gates
   # on that documentation existing.
@@ -327,7 +327,7 @@
   # not one -- renaming would also break the units$concentration metadata
   # these models rely on. Maintainer ruling 2026-09-11.
   # Founding example: Shin_2014_sevoflurane (prob_roc, the entry that
-  # founded the shape). Documented in inst/references/compartment-names.md.
+  # founded the shape). Documented in data-raw/registers/compartments/_preamble.md.
   # Each underscore must separate non-empty lowercase tokens, so a trailing
   # underscore or a doubled `__` is rejected rather than quietly canonical.
   probOutputRegex = "^prob_[a-z](_?[a-z0-9]+)*$",
@@ -751,7 +751,7 @@
   bdeShapeTokens = c("bdecoef", "bdeexp"),
   # Stratum levels of a subgroup-stratified typical value (`lcl_female`,
   # `lvc_iv`, `lcl_hcc`) or residual error (`propSd_Cc_iv`); see the
-  # "Stratum-suffixed parameters" section of parameter-names.md. Besides the
+  # "Stratum-suffixed parameters" section of data-raw/registers/parameters/_preamble.md. Besides the
   # `stratum-level` entries of that register, a level is the lower-cased
   # remainder of a registered indicator covariate in one of these families
   # (TUMTP_HCC -> `hcc`, ROUTE_IV -> `iv`, STUDY_MICP220 -> `micp220`,
@@ -951,7 +951,7 @@
   # A covariateData `units` value is a unit alone, or one of these tokens
   # for a dimensionless quantity. Ranges, scale definitions, coding
   # conventions and provenance belong in `notes`. The set is documented in
-  # the "Units" section of inst/references/covariate-columns.md, and a test
+  # the "Units" section of data-raw/registers/covariates/_preamble.md, and a test
   # holds the two lists equal.
   covariateUnitTokens = c(
     "(binary)",
@@ -1040,7 +1040,7 @@
 
   # Vocabulary of the unit slot that ends every ini() label (R/labelUnits.R).
   # The grammar and the reasons behind each list are in the "Parameter label
-  # units" section of inst/references/parameter-names.md.
+  # units" section of data-raw/registers/parameters/_preamble.md.
   #
   # The written value when the source does not give a unit.
   labelUnitNotStated = "not stated",
@@ -1150,231 +1150,11 @@
 # .nlmixr2libConventionsStatic above; they are parsed at runtime from
 # the markdown registers in inst/references and merged into the
 # returned object by .nlmixr2libConventions(): pkParams, pkBareParams,
-# and paperNamedParams come from parameter-names.md; compartments and
-# registeredMetabolites come from compartment-names.md; and
-# canonicalCovariates comes from covariate-columns.md.
-
-# The `- **Type:**` field of every inst/references/*.md register is a bare
-# routing token optionally followed by a parenthetical that QUALIFIES it:
-# `continuous (semantically ordinal but treated as continuous in the covariate
-# model)` is a `continuous` covariate. The token is what the canonical lists
-# are keyed on and it is matched with identical() everywhere it is consumed --
-# .namesByType(), and the `name \r type` duplicate key in
-# checkModelConventions.R -- so a qualifier left attached does not merely look
-# untidy, it drops the entry out of the canonical list with no warning
-# anywhere.
-#
-# Four functions read this field: .parseCovariateColumns() and
-# .parseTypedNamesMd() below, checkNamingRegisters.R::.parseRegister(), and
-# checkModelConventions.R::.referenceRegisterBlocks(). They are kept honest by
-# all calling this one splitter rather than by four copies of the same regex
-# agreeing -- three of them had already drifted apart once.
-.splitRegisterType <- function(x) {
-  if (length(x) != 1L || is.na(x)) {
-    return(list(type = NA_character_, qualifier = ""))
-  }
-  raw <- trimws(x)
-  m <- regmatches(raw, regexec("\\((.*)\\)\\s*$", raw))[[1]]
-  list(
-    type = trimws(sub("\\s*\\(.*$", "", raw)),
-    qualifier = if (length(m) == 2) trimws(m[[2]]) else ""
-  )
-}
+# and paperNamedParams come from data-raw/registers/parameters/; compartments and
+# registeredMetabolites come from data-raw/registers/compartments/; and
+# canonicalCovariates comes from data-raw/registers/covariates/.
 
 .covariateRegisterCache <- new.env(parent = emptyenv())
-
-.covariateColumnsPath <- function() {
-  p <- system.file("references", "covariate-columns.md", package = "nlmixr2lib")
-  if (nzchar(p)) {
-    return(p)
-  }
-  stop(
-    "Could not locate inst/references/covariate-columns.md in the ",
-    "nlmixr2lib package. Check the installation.",
-    call. = FALSE
-  )
-}
-
-#' Parse the canonical covariate register from covariate-columns.md.
-#'
-#' Walks the Markdown register and extracts one entry per H3 heading
-#' (`### NAME (**...**)`). For each entry, captures the `Units`, `Type`,
-#' `Scope`, `Source aliases`, and `Example models` fields. Aliases whose
-#' backticked content is not a bare R identifier (e.g. `DVID = "study1"`)
-#' are skipped. Example-model tokens are accepted as backticked file names
-#' ending in `.R`; the `.R` suffix is stripped so the value matches the
-#' bare model function name used throughout the rest of the package.
-#'
-#' A `Type` written with a trailing parenthetical is split: the leading token
-#' becomes `type` and the parenthetical text becomes `typeQualifier`. All four
-#' readers of that field split it the same way -- this function,
-#' `.parseTypedNamesMd()`, `checkNamingRegisters.R::.parseRegister()` and
-#' `checkModelConventions.R::.referenceRegisterBlocks()` -- so they cannot
-#' drift apart on it.
-#'
-#' @param path Path to the markdown file.
-#' @return A named list keyed by canonical name. Each entry is a list with
-#'   `units`, `type` (a bare routing token such as `"continuous"`),
-#'   `typeQualifier` (the trailing parenthetical of the `Type` field, or `""`
-#'   when there is none), `scope` (one of `"general"` / `"specific"` / `NA`),
-#'   `aliases` (character vector of alias names), and `example_models`
-#'   (character vector of model function names).
-#' @keywords internal
-#' @noRd
-.parseCovariateColumns <- function(path) {
-  lines <- readLines(path, warn = FALSE)
-  # Accumulate into an explicit environment rather than using `<<-` from the
-  # inner flush() closure: environments have reference semantics, so a plain
-  # `<-` into `acc` mutates the shared accumulator. `<<-` walks the lexical
-  # scope chain at run time, which is hard to review and easy to break by
-  # moving code between scopes (lintr assignment_linter flags it).
-  acc <- new.env(parent = emptyenv())
-  acc$entries <- list()
-  current <- NULL
-  state <- "idle"
-
-  flush <- function() {
-    if (is.null(current)) {
-      return(invisible())
-    }
-    for (nm in current$names) {
-      acc$entries[[nm]] <- list(
-        units = current$units %||% "",
-        type = current$type %||% "",
-        typeQualifier = current$typeQualifier %||% "",
-        scope = current$scope %||% NA_character_,
-        aliases = current$aliases %||% character(),
-        example_models = current$example_models %||% character(),
-        titre = isTRUE(current$titre)
-      )
-    }
-  }
-
-  aliasRegex <- "^\\s*-\\s*`([^`]+)`"
-  identRegex <- "^[A-Za-z_][A-Za-z0-9_]*$"
-  modelFileRegex <- "^[A-Za-z_][A-Za-z0-9_-]*\\.R$"
-
-  extractBacktickedModels <- function(text) {
-    toks <- regmatches(text, gregexpr("`([^`]+)`", text))[[1]]
-    models <- character()
-    for (tok in toks) {
-      inner <- gsub("`", "", tok)
-      if (grepl(modelFileRegex, inner)) {
-        models <- c(models, sub("\\.R$", "", inner))
-      }
-    }
-    models
-  }
-
-  for (line in lines) {
-    if (startsWith(line, "## ") && !startsWith(line, "### ")) {
-      flush()
-      current <- NULL
-      state <- "idle"
-      next
-    }
-    if (startsWith(line, "### ")) {
-      flush()
-      heading <- sub("^###\\s+", "", line)
-      heading <- sub("\\s*\\(\\*\\*.*\\*\\*\\)\\s*$", "", heading)
-      nms <- trimws(strsplit(heading, ",")[[1]])
-      nms <- nms[grepl(identRegex, nms)]
-      current <- list(names = nms, aliases = character(), example_models = character())
-      state <- "header"
-      next
-    }
-    if (is.null(current)) {
-      next
-    }
-
-    m <- regmatches(line, regexec("^- \\*\\*Units:\\*\\*\\s*(.*)$", line))[[1]]
-    if (length(m) == 2) {
-      current$units <- trimws(m[[2]])
-      state <- "header"
-      next
-    }
-    m <- regmatches(line, regexec("^- \\*\\*Type:\\*\\*\\s*(.*)$", line))[[1]]
-    if (length(m) == 2) {
-      # `WHO_PS` is written `continuous (semantically ordinal but treated as
-      # continuous in the covariate model)` and is a `continuous` covariate;
-      # see .splitRegisterType() for why the token has to stand alone.
-      sp <- .splitRegisterType(m[[2]])
-      current$type <- sp$type
-      current$typeQualifier <- sp$qualifier
-      state <- "header"
-      next
-    }
-    m <- regmatches(line, regexec("^- \\*\\*Scope:\\*\\*\\s*(.*)$", line))[[1]]
-    if (length(m) == 2) {
-      scope_raw <- tolower(trimws(sub("\\.$", "", m[[2]])))
-      if (scope_raw %in% c("general", "specific")) {
-        current$scope <- scope_raw
-      }
-      state <- "header"
-      next
-    }
-    # `Titre: yes` marks a dilution-titre covariate; each model using it must
-    # state the value an antibody-negative record carries
-    # (`covariateData[[...]]$negative_value`).
-    m <- regmatches(line, regexec("^- \\*\\*Titre:\\*\\*\\s*(.*)$", line))[[1]]
-    if (length(m) == 2) {
-      current$titre <- grepl("^yes\\b", tolower(trimws(m[[2]])))
-      state <- "header"
-      next
-    }
-    if (grepl("^- \\*\\*Source aliases:\\*\\*", line)) {
-      state <- "aliases"
-      after <- sub("^- \\*\\*Source aliases:\\*\\*\\s*", "", line)
-      # "none", "none known", "none;"-style declarations have no aliases.
-      if (grepl("^none\\b", after, ignore.case = TRUE)) {
-        next
-      }
-      # Capture inline aliases up to the first em-dash prose separator.
-      after <- strsplit(after, "\\s+\u2014\\s+", perl = TRUE)[[1]][1]
-      inline <- regmatches(after, gregexpr("`([^`]+)`", after))[[1]]
-      for (tok in inline) {
-        inner <- gsub("`", "", tok)
-        if (grepl(identRegex, inner)) {
-          current$aliases <- c(current$aliases, inner)
-        }
-      }
-      next
-    }
-    if (grepl("^- \\*\\*Example models:\\*\\*", line)) {
-      state <- "example_models"
-      after <- sub("^- \\*\\*Example models:\\*\\*\\s*", "", line)
-      current$example_models <- c(current$example_models, extractBacktickedModels(after))
-      next
-    }
-
-    if (state == "aliases") {
-      m <- regmatches(line, regexec(aliasRegex, line))[[1]]
-      if (length(m) == 2) {
-        inner <- m[[2]]
-        if (grepl(identRegex, inner)) {
-          current$aliases <- c(current$aliases, inner)
-        }
-        next
-      }
-      if (grepl("^- \\*\\*", line)) {
-        state <- "header"
-      }
-    }
-
-    if (state == "example_models") {
-      # Continuation bullet lines in a multi-line Example-models list.
-      if (grepl("^\\s+-\\s", line)) {
-        current$example_models <- c(current$example_models, extractBacktickedModels(line))
-        next
-      }
-      if (grepl("^- \\*\\*", line)) {
-        state <- "header"
-      }
-    }
-  }
-  flush()
-  acc$entries
-}
 
 .loadCanonicalCovariates <- function(force = FALSE) {
   if (!force && !is.null(.covariateRegisterCache$canonical)) {
@@ -1385,166 +1165,6 @@
   # The alias map is derived from these entries, so it goes stale with them.
   .covariateRegisterCache$aliasMap <- NULL
   entries
-}
-
-.parameterNamesPath <- function() {
-  p <- system.file("references", "parameter-names.md", package = "nlmixr2lib")
-  if (nzchar(p)) {
-    return(p)
-  }
-  stop(
-    "Could not locate inst/references/parameter-names.md in the ",
-    "nlmixr2lib package. Check the installation.",
-    call. = FALSE
-  )
-}
-
-.compartmentNamesPath <- function() {
-  p <- system.file("references", "compartment-names.md", package = "nlmixr2lib")
-  if (nzchar(p)) {
-    return(p)
-  }
-  stop(
-    "Could not locate inst/references/compartment-names.md in the ",
-    "nlmixr2lib package. Check the installation.",
-    call. = FALSE
-  )
-}
-
-#' Parse a canonical-name markdown register from inst/references/.
-#'
-#' Walks the markdown file and extracts one entry per H3 heading
-#' (`### NAME (**...**)`). For each entry, captures `Type`, `Source aliases`,
-#' and `Example models`. A single canonical name may appear under more than
-#' one H3 entry (with distinct Type values); each appearance is returned as
-#' a separate list element so the caller can route by Type without losing
-#' duplicates.
-#'
-#' @param path Path to the markdown file.
-#' @return A list of entries; each entry is a list with `name`, `type`,
-#'   `aliases` (character vector), and `example_models` (character vector).
-#' @keywords internal
-#' @noRd
-.parseTypedNamesMd <- function(path) {
-  lines <- readLines(path, warn = FALSE)
-  # Explicit environment accumulator; see .parseCovariateColumns for why this
-  # avoids a superassign from the inner flush() closure.
-  acc <- new.env(parent = emptyenv())
-  acc$entries <- list()
-  current <- NULL
-  state <- "idle"
-
-  identRegex <- "^[A-Za-z_0-9][A-Za-z0-9_]*$"
-  modelFileRegex <- "^[A-Za-z_][A-Za-z0-9_-]*\\.R$"
-
-  extractBacktickedModels <- function(text) {
-    toks <- regmatches(text, gregexpr("`([^`]+)`", text))[[1]]
-    models <- character()
-    for (tok in toks) {
-      inner <- gsub("`", "", tok)
-      if (grepl(modelFileRegex, inner)) {
-        models <- c(models, sub("\\.R$", "", inner))
-      }
-    }
-    models
-  }
-
-  flush <- function() {
-    if (is.null(current)) {
-      return(invisible())
-    }
-    if (is.null(current$type) || !nzchar(current$type)) {
-      return(invisible())
-    }
-    for (nm in current$names) {
-      acc$entries[[length(acc$entries) + 1]] <- list(
-        name = nm,
-        type = current$type,
-        typeQualifier = current$typeQualifier %||% "",
-        aliases = current$aliases %||% character(),
-        example_models = current$example_models %||% character()
-      )
-    }
-  }
-
-  for (line in lines) {
-    if (startsWith(line, "## ") && !startsWith(line, "### ")) {
-      flush()
-      current <- NULL
-      state <- "idle"
-      next
-    }
-    if (startsWith(line, "### ")) {
-      flush()
-      heading <- sub("^###\\s+", "", line)
-      heading <- sub("\\s*\\(\\*\\*.*\\*\\*\\)\\s*$", "", heading)
-      nms <- trimws(strsplit(heading, ",")[[1]])
-      nms <- nms[grepl(identRegex, nms)]
-      current <- list(names = nms, aliases = character(), example_models = character())
-      state <- "header"
-      next
-    }
-    if (is.null(current)) {
-      next
-    }
-
-    m <- regmatches(line, regexec("^- \\*\\*Type:\\*\\*\\s*(.*)$", line))[[1]]
-    if (length(m) == 2) {
-      sp <- .splitRegisterType(m[[2]])
-      current$type <- sp$type
-      current$typeQualifier <- sp$qualifier
-      state <- "header"
-      next
-    }
-    if (grepl("^- \\*\\*Source aliases:\\*\\*", line)) {
-      state <- "aliases"
-      after <- sub("^- \\*\\*Source aliases:\\*\\*\\s*", "", line)
-      if (grepl("^none\\b", after, ignore.case = TRUE)) {
-        next
-      }
-      after <- strsplit(after, "\\s+\u2014\\s+", perl = TRUE)[[1]][1]
-      inline <- regmatches(after, gregexpr("`([^`]+)`", after))[[1]]
-      for (tok in inline) {
-        inner <- gsub("`", "", tok)
-        if (grepl(identRegex, inner)) {
-          current$aliases <- c(current$aliases, inner)
-        }
-      }
-      next
-    }
-    if (grepl("^- \\*\\*Example models:\\*\\*", line)) {
-      state <- "example_models"
-      after <- sub("^- \\*\\*Example models:\\*\\*\\s*", "", line)
-      current$example_models <- c(current$example_models, extractBacktickedModels(after))
-      next
-    }
-
-    if (state == "aliases") {
-      m <- regmatches(line, regexec("^\\s*-\\s*`([^`]+)`", line))[[1]]
-      if (length(m) == 2) {
-        inner <- m[[2]]
-        if (grepl(identRegex, inner)) {
-          current$aliases <- c(current$aliases, inner)
-        }
-        next
-      }
-      if (grepl("^- \\*\\*", line)) {
-        state <- "header"
-      }
-    }
-
-    if (state == "example_models") {
-      if (grepl("^\\s+-\\s", line)) {
-        current$example_models <- c(current$example_models, extractBacktickedModels(line))
-        next
-      }
-      if (grepl("^- \\*\\*", line)) {
-        state <- "header"
-      }
-    }
-  }
-  flush()
-  acc$entries
 }
 
 .namesByType <- function(entries, type) {
@@ -1726,7 +1346,7 @@
 # Registered parameter stems --------------------------------------------------
 #
 # A fixed-effect name is registered when it, or a leading run of its
-# `_`-separated tokens (its stem), is a canonical name in parameter-names.md.
+# `_`-separated tokens (its stem), is a canonical name in data-raw/registers/parameters/.
 # The stem rule is what lets a family entry cover its members: `lkkill`
 # registers `lkkill_docetaxel`, `lrbase` registers `lrbase_vegf`. A heading
 # written with a placeholder (`rpg0_<sub>`, `lcl_<tissue>_influx`, `kpu<n>`)
@@ -2034,7 +1654,7 @@
 #
 # This recognises spellings, not meanings: "or" in the answer means that the
 # label decides. With `registered = FALSE` a name that is itself a heading in
-# parameter-names.md is a ruling and is not reported, which is what keeps
+# data-raw/registers/parameters/ is a ruling and is not reported, which is what keeps
 # `lvp2` and `ld1` valid; the check of the register's own headings passes TRUE.
 .spelledOutParameterName <- function(name, stems = .registeredParameterStems(), registered = FALSE) {
   parts <- regmatches(tolower(name), regexec("^(logit|probit|l)?(.+)$", tolower(name)))[[1]]
@@ -2155,7 +1775,7 @@
   FALSE
 }
 
-# TRUE when a fixed-effect name is covered by parameter-names.md: a registered
+# TRUE when a fixed-effect name is covered by data-raw/registers/parameters/: a registered
 # name, a member of a registered family (its stem is registered), a name of a
 # model lineage, or a covariate effect `cov_<cov>_<param>`.
 .isRegisteredParameterName <- function(name, conv, stems = .registeredParameterStems()) {

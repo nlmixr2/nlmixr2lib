@@ -4,36 +4,38 @@ This file is the authoritative register of structural and paper-mechanistic para
 
 ## How to use this register
 
-1. **Before adding a parameter to a new model**, search this file (by canonical name and by source alias) for the concept you need.
+1. **Before adding a parameter to a new model**, search this register (by canonical name and by source alias) for the concept you need.
 2. **If the canonical name exists**, use it exactly. Document any source-paper rename in a code comment or in the model's `description` block.
 3. **If the source paper uses an alias listed under an existing canonical name**, prefer the canonical name. Aliases are documented for cross-reference, not as a free pass to introduce the deprecated form in new models.
-4. **If the parameter is not in this register at all**, propose a new entry with a canonical name, type, role, source aliases, and example models. Verify with the maintainers before committing. The addition is part of the model's PR.
 4. **If the parameter is not in this register at all**, decide first whether it belongs here. A concept another paper would also need is registered: propose a new entry with a canonical name, type, role, source aliases, and example models, verify with the maintainers before committing, and carry the addition in the model's PR. A constant that belongs to one paper's own mechanism and that no other model will reuse is **not** registered -- it is declared in that model's `paper_specific_parameters` (or `paper_specific_parameter_pattern`) metadata field, which `checkModelConventions()` accepts at `info` severity. Registering a name only one paper can ever match fills the register with entries nobody searches; leaving it undeclared is an `unregistered_parameter` error. A mechanistic QSP, PBPK or action-potential model routinely declares tens to hundreds of names, and that is the expected shape. An abbreviated place name or a numbered depot takes neither route: rename it, since a declaration does not lift an `abbreviated_parameter` error.
 5. **Do not modify existing model files when you discover a missing entry**; simply register the canonical here. Retrofitting existing models is a separate effort.
-6. **Never add a second entry for a name that already has one at the same `Type`.** Extend the existing block instead -- add your source alias and example model to it. A name may appear twice only when the two entries carry *different* `Type` values. This register is resolved in document order, last one wins, so a same-`Type` repeat silently discards the earlier block along with any alias or example recorded only there. `buildModelDb` fails the build on one.
+6. **Never add a second entry for a name the register already has.** Extend the existing file instead: add your source alias and example model to it. The build fails when two files of one register declare the same name.
 
 ## Entry schema
 
-Each canonical entry is an H3 heading whose first whitespace-separated token (before the parenthetical) is the canonical name. Required fields:
+Each entry is one YAML file, validated against the `_schema.yaml` of its directory:
 
 ```yaml
-- name: <CANONICAL_NAME>
-  type: log-transformed-pk | bare-pk | paper-named-param | model-family-param | stratum-level
-  role: <one-sentence description of mechanistic role>
-  source_aliases:
-    - <ALIAS_NAME> -- used in <model.R>
+names: [<CANONICAL_NAME>]
+type: log-transformed-pk | bare-pk | paper-named-param | model-family-param
+role: <one-sentence description of mechanistic role>
+source_aliases:
+- alias: <ALIAS_NAME>
+  note: <which model used it>
 example_models:
-    - <model.R>
+- <model.R>
 notes: <free text>
+gloss: <short label>
+section: <section heading>
 ```
 
-The `Type:` field is the routing tag the runtime parser uses to assign the entry to the appropriate static vector:
+The `type` field is the routing tag used to assign the entry to the appropriate static vector:
 
 - `log-transformed-pk` -> `pkParams` (used by `.isPkParam` and the `l<base>` convention check)
 - `bare-pk` -> `pkBareParams` (used by `.isPkBareParam`, the bare-counterpart check, and covariate-effect shared-exponent detection)
 - `paper-named-param` -> `paperNamedParams` (paper-mechanistic parameters that fall outside the standard `ka`/`cl`/`vc` shape but recur across published models)
 - `model-family-param` -> matched exactly (mechanism constants that the papers of one model lineage share, such as `k_t1_act` of the tumour-immunity models; the entry covers the names it lists and never `<name>_<suffix>`)
-- `stratum-level (<stratifier>)` -> `stratumLevels` (a subgroup token appended to a registered name; see [Stratum-suffixed parameters](#stratum-suffixed-parameters))
+- `stratum-levels/` is a register of its own, whose `type_qualifier` names the stratifier -> `stratumLevels` (a subgroup token appended to a registered name; see [Stratum-suffixed parameters](#stratum-suffixed-parameters))
 
 ## Regex constants (kept in R, not migrated)
 

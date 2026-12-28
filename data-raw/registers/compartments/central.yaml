@@ -2,6 +2,9 @@ names:
 - central
 role: Central compartment holding the drug pool in plasma / systemic circulation;
   the conventional output state for plasma concentration `Cc = central / vc`.
+example_models:
+- Huang_2022_tacrolimus.R
+- Rathi_2021_belantamab.R
 notes: '**Naming rule (`Cc`):** `Cc` names the CENTRAL DRUG CONCENTRATION, whether
   or not it is the observed output. It is not a general-purpose name for "the model''s
   primary observation" -- a model whose only DV is a fungal burden, a bacterial count

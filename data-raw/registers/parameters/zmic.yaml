@@ -14,6 +14,10 @@ source_aliases:
 - alias: zMIC
   note: '`zMIC` -- Regoes 2004 and Yu 2016 notation ("the estimated MIC").'
   from: bullet
+example_models:
+- Lee_2023_amikacin.R
+- Yu_2016_apidaecin_melittin.R
+- Yu_2016_cecropinA_pexiganan_apidaecin.R
 notes: Ratified by the maintainers 2026-12-24 with the Yu 2016 extraction. **Distinct
   from `mic`**, which is a *measured*, *fixed* broth-microdilution (CLSI / EUCAST)
   susceptibility value held `fixed()` and used only to form a PK/PD index; `zmic`

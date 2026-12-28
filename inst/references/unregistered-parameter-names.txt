@@ -1,8 +1,8 @@
 # Fixed-effect names that shipped in inst/modeldb before checkModelConventions()
-# required every ini() parameter to be registered in parameter-names.md.
+# required every ini() parameter to be registered in data-raw/registers/parameters/.
 # checkModelConventions() reports these at severity "info"; any other
 # unregistered name is an error. Do not add names here: register the stem in
-# parameter-names.md or use a registered name. Delete a line when its name is
+# data-raw/registers/parameters/ or use a registered name. Delete a line when its name is
 # registered or no model uses it any more (test-checkModelConventions.R fails
 # until you do). One name per line, sorted in the C locale.
 DOSE

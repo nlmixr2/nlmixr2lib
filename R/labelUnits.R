@@ -5,7 +5,7 @@
 # final balanced parenthesised group of the label. The grammar it must follow
 # is small enough to read without the `units` package and is written so that
 # what it accepts is also what udunits-2 parses (see the "Parameter label
-# units" section of inst/references/parameter-names.md):
+# units" section of data-raw/registers/parameters/_preamble.md):
 #
 #   slot     := "not stated" | logunit | expr
 #   logunit  := ("log10" | "ln") " " expr

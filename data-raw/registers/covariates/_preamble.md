@@ -4,7 +4,7 @@ This file is the authoritative register of covariate column names used in nlmixr
 
 ## How to use this register
 
-1. **Before adding a covariate to a new model**, search this file (by canonical name and by source alias) for the concept you need.
+1. **Before adding a covariate to a new model**, search this register (by canonical name and by source alias) for the concept you need.
 2. **If the canonical name exists**, use it exactly. Document any source-paper rename in the model's `covariateData[[name]]$source_name` field.
 3. **If the source paper uses an alias listed under an existing canonical name**, use the canonical name and note in `covariateData[[name]]$notes` whether the values must be transformed (e.g., `SEXM -> SEXF` inverts values; the effect coefficient sign / reference category must be inverted as well).
 4. **If the covariate is not in this register at all**, propose a new entry with a canonical name, description, units, type, scope, and source aliases. Verify with the maintainers before committing. The addition is part of the model's PR.
@@ -21,40 +21,37 @@ When adding or updating an entry, choose the most conservative scope: if in doub
 
 ## Case convention
 
-Covariate column names are **ALL CAPS** by default. `checkNamingRegisters()` enforces this mechanically: any `###` canonical in this file that is not all caps and is not listed below is reported as a `case-convention` issue, and any name listed below that no longer has an entry is reported as `stale-case-exemption`. The list is therefore the complete and current set of exceptions -- it cannot drift out of date the way the hand-maintained sentence it replaced did (that sentence named two exceptions when there were ten).
+Covariate column names are **ALL CAPS**. `checkNamingRegisters()` reports a name that is not as a `case-convention` issue unless its entry sets `case_exempt: yes`, and an entry that sets it without needing it as `stale-case-exemption`.
 
-An exception is only for a name whose case is **load-bearing**: upper-casing it would change or destroy the meaning. "The source paper spelled it that way" is not a reason -- source spellings belong in `Source aliases:` and in the model's `source_name` field, not in the canonical. The six legacy lower-case canonicals that were carried for that reason (`dilution`, `nonECZTRA`, `ooc1`-`ooc4`) were renamed on 2026-09-09, along with `CONMED_RTV_AUC_12h`, whose `h` was an ordinary unit initialism rather than a case-significant one.
-
-To add an exception, add the name as a nested bullet here **and** say why in the entry's own `Notes:` field.
-
-- **Case-significant unit suffix** -- the trailing unit is only unambiguous in mixed case (picomolar `pM` is not `PM`, which is a different quantity):
-  - `L_ANTAGONIST_pM`
-  - `L_OPIOID_pM`
-- **Case-significant proper noun** -- a construct, reagent, or gene-product name whose published spelling carries the meaning:
-  - `STUDY_d2eGFP`
+An exception is only for a name whose case is **load-bearing**: upper-casing it would change or destroy the meaning, as for a case-significant unit suffix (`L_OPIOID_pM`: picomolar `pM` is not `PM`) or a proper noun whose published spelling carries the meaning (`STUDY_d2eGFP`). "The source paper spelled it that way" is not a reason: source spellings belong in the entry's `source_aliases` and in the model's `source_name` field. Say why in the entry's `notes`.
 
 ## Entry schema
 
+Each entry is one YAML file, validated against the `_schema.yaml` of its directory:
+
 ```yaml
-- name: <CANONICAL_NAME>
-  description: <one-sentence definition>
-  units: <the unit alone, or one of the dimensionless tokens below>
-  type: continuous | binary | categorical | count
-  scope: general | specific
-  reference_category: <the 0 group for binary/categorical, or NULL>
-  titre: yes            # only for dilution-titre columns; see below
-  source_aliases:
-    - <ALIAS_NAME> (<transformation if any>) -- used in <model.R>
+names: [<CANONICAL_NAME>]
+type: continuous | binary | categorical | count
+scope: general | specific
+units: <the unit alone, or one of the dimensionless tokens below>
+description: <one-sentence definition>
+reference_category: <the 0 group; binary and categorical only>
+titre: yes            # only for dilution-titre columns; see below
+source_aliases:
+- alias: <ALIAS_NAME>
+  note: <transformation if any; which model used it>
 example_models:
-    - <model.R>
+- <model.R>
 notes: <free text>
+gloss: <short label>
+section: <section heading>
 ```
 
 **Continuous references are read from the equations, not stored.** The reference of a continuous covariate (the 70 in `(WT / 70)^cov_wt_cl`) is returned by `covariateReferences(<model>)` in the covariate's input units, one row per effect; do not copy it into `covariateData` (`reference_category` stays `NULL` on a continuous or count entry). A model's `notes` may still state the reference with its source ("Reference 70 kg, Table 2 footnote") -- it must agree with the equation.
 
 `checkModelConventions()` reports an error for an effect whose form it cannot read, unless the entry says why the covariate has no reference: `no_reference = "<why>"` (a physiological input to PBPK organ volumes, an input to an in-model fat-free mass or creatinine clearance, a clock time for a circadian rhythm). A `no_reference` on an entry whose effects are all readable is also an error. A value to use when simulating without the covariate (a PBPK species body weight, an individual lag of 0) goes in `default_value`, a number in the entry's `units`. A `covariateData` entry may carry only `description`, `units`, `type`, `source_name`, `source_alias`, `notes`, `reference_category`, `negative_value`, `no_reference` and `default_value`.
 
-**Titre columns** (`Titre: yes`) carry one extra field in each model's `covariateData` entry: `negative_value`, the number an antibody-negative record carries in that model's units. The encodings differ between papers (0, 0.5, 1, a reference titre), and `checkModelConventions()` reports an error when a titre effect is not neutral at the declared value.
+**Titre columns** (`titre: yes`) carry one extra field in each model's `covariateData` entry: `negative_value`, the number an antibody-negative record carries in that model's units. The encodings differ between papers (0, 0.5, 1, a reference titre), and `checkModelConventions()` reports an error when a titre effect is not neutral at the declared value.
 
 ## Units
 

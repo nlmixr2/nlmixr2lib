@@ -56,4 +56,3 @@ figure/
 
 /.quarto/
 **/*.quarto_ipynb
-data-raw/convert-registers/*.rds

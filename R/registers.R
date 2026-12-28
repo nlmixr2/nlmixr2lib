@@ -109,9 +109,8 @@ utils::globalVariables(c(
   sub("\\.R$", "", as.character(e[["example_models"]] %||% character()))
 }
 
-# One element per NAME, in register order: the shape .parseTypedNamesMd()
-# returned, so every caller that routes by `type` is unchanged. `type` is
-# supplied by the caller for a register whose directory implies it.
+# One element per NAME, in register order: the shape every
+# caller that routes by `type` reads. `type` is supplied by the caller for a register whose directory implies it.
 .typedRegisterEntries <- function(reg, type = NULL) {
   lapply(reg$order, function(nm) {
     e <- reg$entries[[nm]]
@@ -190,7 +189,7 @@ utils::globalVariables(c(
 }
 
 # A register rendered as markdown, for the listing vignette. Reading the
-# compiled object rather than `cat`-ing inst/references/covariate-columns.md
+# compiled object rather than `cat`-ing data-raw/registers/covariates/
 # is what lets the markdown stop shipping: the page no longer depends on an
 # 7.66 MB file being installed beside the package.
 #

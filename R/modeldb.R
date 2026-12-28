@@ -198,14 +198,6 @@ buildModelDb <- function(workers = getOption("nlmixr2lib.buildModelDb.workers", 
     conventionSig = .modeldbConventionSig(packageDirectory)
   )
   modeldb <- result$modeldb
-  # The canonical-name registers are checked against the tree being built, not
-  # the installed copy, so a duplicate cannot ride in on a stale install.
-  refIssues <- .referenceDuplicateIssues(
-    .collateGlob(file.path(packageDirectory, "inst/references/*.md"))
-  )
-  if (nrow(refIssues)) {
-    .conventionErrorsAdd("inst/references", refIssues)
-  }
   # Abort before writing artifacts: a database with convention errors in it
   # must never be saved. The cache written on exit holds only the models that
   # loaded without error, so the next build re-checks the ones that did not.
@@ -991,13 +983,10 @@ addFileToModelDb <- function(dir, file, modeldb) {
     checkerHash = .modeldbFileHashes(
       file.path(packageDirectory, c("R/checkModelConventions.R", "R/conventions.R"))
     ),
-    # The COMPILED registers, because those are what the checker reads. The
-    # markdown is frozen and no longer tracks the registers, so hashing it
-    # would leave a cached model un-rechecked after a register change. They
+    # The COMPILED registers, because those are what the checker reads. They
     # rebuild byte-identically from identical YAML, so this does not churn.
     registerHash = .modeldbFileHashes(c(
       .collateGlob(file.path(packageDirectory, "data/*Register.rda")),
-      .collateGlob(file.path(packageDirectory, "inst/references/*.md")),
       file.path(packageDirectory, "inst/references/unregistered-parameter-names.txt")
     ))
   )
