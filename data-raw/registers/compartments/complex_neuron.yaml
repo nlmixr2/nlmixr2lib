@@ -1,0 +1,10 @@
+names:
+- complex_neuron
+role: Drug bound to neuronal TfR (total `tfrtotn`) in the brain ISF; formed by `kon_t`
+  binding of `brain_isf` drug to unbound neuronal TfR, dissociating at `koff_t`, internalized
+  at `kint`. Represents the target-mediated neuronal sink.
+example_models:
+- Muliaditan_2025_mab_mpbpk_human.R
+- Muliaditan_2025_mab_mpbpk_nhp.R
+gloss: canonical mPBPK drug-TfR complex, neuronal
+section: Muliaditan 2025 TfR-mediated brain mPBPK states

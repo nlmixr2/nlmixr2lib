@@ -1,0 +1,15 @@
+names:
+- logitffo
+type: paper-named-param
+role: Logit of the fraction of a dose that enters by the first-order route when the
+  rest enters by zero order.
+source_aliases:
+- alias: F1
+  note: '`F1`; `1 - Fr`.'
+  from: header
+example_models:
+- Aoyama_2017_meloxicam.R
+- Bartels_2021_indacaterol.R
+- Baverel_2015_tralokinumab.R
+gloss: canonical logit of the dose fraction absorbed by first order
+section: Paper-named mechanistic parameters

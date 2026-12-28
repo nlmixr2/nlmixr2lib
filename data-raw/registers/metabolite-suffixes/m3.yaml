@@ -1,0 +1,31 @@
+names:
+- m3
+role: 'Generic M3 metabolite suffix used by parent + metabolite popPK extractions
+  in which the source paper names the metabolite simply "M3". Each model file''s `description`
+  / `reference` text identifies the specific compound; the `m3` suffix is the shared
+  notational token, disambiguated by drug context in the same way as `m1` and `m2`.
+  Drug contexts registered so far: in `Svensson_2013_bedaquiline.R`, M3 is N,N-bis-desmethyl-bedaquiline,
+  the downstream demethylation product of M2 (responsible enzyme(s) not identified
+  in vitro but suspected CYP3A4-mediated demethylation by analogy with the BDQ ->
+  M2 step); in `Kong_2025_sudapyridine.R`, M3 is WX-081-M3, the major CYP3A4-formed
+  metabolite of the bedaquiline analogue sudapyridine (WX-081), which carries the
+  compound''s QT-prolongation liability (hERG IC50 1.89 uM) and has weaker in vitro
+  anti-tuberculosis activity than the parent. In `Leven_2020_roscovitine.R`, M3 is
+  the carboxylic-acid metabolite of roscovitine (seliciclib), formed both pre-systemically
+  (a saturable first-pass effect) and systemically from the parent. In `Hoglund_2026_ivermectin.R`,
+  M3 is 4-hydroxyl ivermectin, one of the three main ivermectin metabolites, carried
+  as a molar amount in a two-compartment disposition fed by half of the non-direct
+  ivermectin metabolic flux and fully converted onward to M6.'
+example_models:
+- Svensson_2013_bedaquiline.R
+- Kong_2025_sudapyridine.R
+- Leven_2020_roscovitine.R
+- Owen_2010_bendamustine_m3.R
+- Cho_2026_alverine_mouse.R
+- Hoglund_2026_ivermectin.R
+notes: Distinct from `m3g` (morphine-3-glucuronide) -- the suffix matcher uses `endsWith(name,
+  "_m3")` vs `endsWith(name, "_m3g")` and these do not collide. Note that a bedaquiline
+  `m3` and a sudapyridine `m3` never co-occur in one model file, so the shared token
+  carries no ambiguity within a model.
+gloss: canonical paper-named M3 metabolite suffix
+section: Metabolite / sibling-drug / payload suffixes

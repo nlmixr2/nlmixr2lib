@@ -1,0 +1,25 @@
+names:
+- FORM_MTX_NANOEMULSION
+type: binary
+scope: specific
+units: (binary)
+description: 1 = methotrexate (MTX) was administered in a nanoemulsion (a soft-type,
+  lipid-based nanoformulation); 0 = administered in polymeric (PLGA) nanoparticles
+  (a hard-type nanoformulation). Per-dose-record indicator, defined only within nanoformulated
+  doses; free methotrexate solution is outside its scope.
+reference_category: 0 (methotrexate-loaded PLGA nanoparticles).
+source_aliases:
+- alias: dPdFormulation
+  note: '`formulation type` (Nanoparticles = 0; Nanoemulsions = 1) -- Jeong 2021 Equations
+    (6)-(10); `dPdFormulation` -- the coefficient names in Jeong 2021 Table 9.'
+  from: header
+example_models: Jeong_2021_methotrexate_nanoemulsion_rat.R
+notes: 'Auto-approved member of the `FORM_<drug>_<formulation>` canonical family,
+  a sibling of `FORM_MTX_NANO` (which contrasts any nanoformulation against the free
+  solution). Name the specific nanoemulsion and nanoparticle compositions in the per-model
+  notes; the founding model uses olive-oil/Labrasol nanoemulsions (173.77 nm) and
+  PLGA nanoparticles (163.7 nm). The same dose confounding as `FORM_MTX_NANO` applies:
+  0.06 / 0.024 mg/kg nanoemulsion versus 5 mg/kg nanoparticle doses, with no dose
+  effect fitted.'
+gloss: canonical for the methotrexate nanoemulsion versus polymeric-nanoparticle indicator
+section: Formulation / assay / study

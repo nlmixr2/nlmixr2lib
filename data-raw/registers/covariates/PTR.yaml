@@ -1,0 +1,34 @@
+names:
+- PTR
+type: continuous
+scope: specific
+units: (ratio)
+description: Prothrombin time ratio -- the ratio of measured prothrombin time to the
+  pre-treatment baseline prothrombin time of the same subject (or trial-arm population
+  mean). Unitless. Used as a time-varying input biomarker that drives downstream pharmacodynamic
+  / event-rate models for direct oral factor-Xa inhibitors and related anticoagulant
+  pharmacology.
+source_aliases:
+- alias: PTR
+  note: '`PTR`, `PT_RATIO`, `x` -- in Yoshioka 2018 Eq. 1 / Eq. 2 the symbol `x` is
+    used for the PT ratio; document the source-column name per-model in `covariateData[[PTR]]$source_name`.'
+  from: bullet
+example_models: Yoshioka_2018_FXa_inhibitors_mbma.R
+notes: 'Reference: continuous. PTR = 1 corresponds to no FXa-inhibitor effect (placebo
+  / pre-dose baseline) and reproduces the placebo log-odds in `Yoshioka_2018_FXa_inhibitors_mbma`.
+  Must be > 0 because downstream PD equations evaluate `log(PTR)`. Distinct from `INR_BASE`
+  (a time-fixed baseline INR scalar used as an additive constant in warfarin K-PD
+  models) and from `PT_SEC` (the RAW prothrombin time in seconds). The `PTR` / `PT_SEC`
+  distinction is not cosmetic: `PTR`''s denominator is the subject''s OWN baseline,
+  so it is unitless and centred at 1 by construction, whereas a paper that divides
+  every subject''s raw PT by one shared cohort constant is using `PT_SEC` with a centring
+  constant and must not be encoded here. PTR is time-varying and must be supplied
+  externally (typically computed from an upstream popPK -> PT-ratio model for the
+  FXa inhibitor of interest, e.g., Girgis 2014 rivaroxaban, Leil 2014 / Chang 2016
+  apixaban, Krekels 2016 / Koretsune 2015 edoxaban). Yoshioka 2018 corrects all PT
+  measurements to RecombiplasTin reagent equivalence per Gosselin 2016 before computing
+  the ratio; downstream models that consume PTR should document the reagent-correction
+  convention they assume. Scope: specific until a second model ratifies the canonical
+  name.'
+gloss: canonical for prothrombin time ratio (PT relative to baseline)
+section: Coagulation / hemostasis biomarkers

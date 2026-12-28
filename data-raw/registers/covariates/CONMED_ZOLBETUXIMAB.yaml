@@ -1,0 +1,32 @@
+names:
+- CONMED_ZOLBETUXIMAB
+type: binary
+scope: general
+units: (binary)
+description: '1 = the index chemotherapy dose was administered in the presence of
+  zolbetuximab (a recombinant chimeric IgG1 monoclonal antibody targeting claudin
+  18.2, CLDN18.2), 0 = the same chemotherapy administered alone. Time-varying by design
+  in the studies that use it: the ILUSTRO Cohort 2 schedule deliberately delayed the
+  Cycle 1 zolbetuximab infusion to Day 3 so that Cycle 1 chemotherapy PK could be
+  sampled without zolbetuximab, with Cycle 2 chemotherapy then given in its presence.
+  The column therefore belongs on the dosing / observation records rather than being
+  a subject-level baseline characteristic.'
+reference_category: 0 (chemotherapy alone, without zolbetuximab).
+source_aliases:
+- alias: X_zolbetuximab
+  note: '`X_zolbetuximab` -- the symbol used in the Yamada 2025 covariate equation
+    `P = theta_p * (1 + theta_zolbetuximab * X_zolbetuximab)` (Methods, "Evaluation
+    of zolbetuximab effect as a covariate").'
+  from: bullet
+example_models:
+- Yamada_2025_oxaliplatin.R
+- Yamada_2025_fluorouracil.R
+notes: 'Named-drug member of the `CONMED_<INN>` family, used as the perpetrator indicator
+  in monoclonal-antibody / cytotoxic-chemotherapy drug-drug-interaction popPK analyses.
+  Note the direction of the interaction question: the covariate flags the presence
+  of the mAb on the PK parameters of the small-molecule victim drug (5-FU, oxaliplatin),
+  not the reverse. When a source reports the effect on the mAb itself, the appropriate
+  covariate is a chemotherapy-backbone indicator (e.g. `CONMED_CHEMO`) on the mAb
+  model instead.'
+gloss: canonical for concomitant zolbetuximab coadministration indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs
