@@ -1,0 +1,28 @@
+names:
+- lcl_last
+type: log-transformed-pk
+role: 'Extra first-order clearance (volume / time) that acts only on the LAST compartment
+  of a serial transit chain whose compartments share one volume and each lose the
+  base clearance [[lcl]]: the last compartment is eliminated at `(cl + cl_last) /
+  vc`. In de-PEGylation models of PEGylated proteins the chain stands for stepwise
+  loss of PEG, and `cl_last` is the faster clearance of the fully de-PEGylated enzyme.
+  Bare name inside `model()`: `cl_last`; covariate effects follow it (`e_<cov>_cl_last`).'
+source_aliases:
+- alias: CLlast
+  note: '`CLlast` -- Dam 2024 Supplementary 2, Table S1 and Figure S1.'
+  from: bullet
+- alias: CLinduced
+  note: '`CLinduced` -- Dam 2024 main-text Results; Wurthwein 2017 (Eur J Drug Metab
+    Pharmacokinet 42:955), the structure Dam 2024 extends.'
+  from: bullet
+example_models: Dam_2024_pegasparaginase.R
+notes: Named by POSITION rather than mechanism because the paper uses both 'last'
+  and 'induced' for it and 'induced' collides with enzyme-induction clearance (`Wang_2014_vatalanib.R`
+  CL_induced; `LohyDas_2018_artemether.R` computes `cl_induced <- cl * enzyme`). Ratified
+  by the maintainers 2026-12-10 (sidecar oasweep_PMC10997509 q1, option A) over `lcl_induced`.
+  Models in which the terminal-compartment loss equals the transit clearance itself
+  (`Wurthwein_2021_pegasparaginase.R`, `Siebel_2022_pegasparaginase.R`, where the
+  source set CLinduced = Qtr) need no `lcl_last`.
+gloss: canonical log-transformed additional clearance out of the last compartment
+  of a transit chain
+section: Log-transformed structural PK parameters

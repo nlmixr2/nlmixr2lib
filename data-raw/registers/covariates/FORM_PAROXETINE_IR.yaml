@@ -1,0 +1,30 @@
+names:
+- FORM_PAROXETINE_IR
+type: binary
+scope: specific
+units: (binary)
+description: '1 = the paroxetine dose was given as an immediate-release tablet; 0
+  = the dose was given as a sustained-release (enteric-coated controlled-release,
+  25 mg) tablet. Per-record indicator: in TDM cohorts the formulation is recorded
+  per concentration and can change within a patient.'
+reference_category: 0 (sustained-release tablet; the typical-value reference for V/F
+  in Li 2022).
+source_aliases:
+- alias: formulation
+  note: '`formulation` -- used in `Li_2022_paroxetine.R` (Li 2022 Methods 2.3.2: "COV
+    = 1 for immediate-release tablet; COV = 0 for sustained release tablet"). The
+    canonical keeps the source orientation.'
+  from: bullet
+example_models: Li_2022_paroxetine.R
+notes: Specific scope because the column is tied to the two marketed oral paroxetine
+  tablet products. Li 2022's Discussion describes the effect with the opposite orientation
+  ("Compared with the IR-T, the SR-T resulted in a decrease in V/F of about 66.6%"),
+  but the Methods coding is the one the model's own typical-value simulations (Figure
+  3A, Figure 5) reproduce, so the Methods orientation is the authoritative one. Kim
+  2015 (`Kim_2015_paroxetine.R`) pooled immediate- and controlled-release paroxetine
+  without a formulation covariate. A future paroxetine model that adds a third product
+  (e.g., an oral suspension) should register a sibling indicator rather than overload
+  this one.
+gloss: canonical for paroxetine immediate-release tablet vs sustained-release tablet
+  indicator
+section: Envenomation / venom source

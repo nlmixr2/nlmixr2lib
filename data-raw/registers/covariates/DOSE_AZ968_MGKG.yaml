@@ -1,0 +1,22 @@
+names:
+- DOSE_AZ968_MGKG
+type: continuous
+scope: specific
+units: mg/kg
+description: The dose per administration of the casein kinase 2 inhibitor AZ968 in
+  the animal's treatment group, normalised to body weight and expressed in mg/kg.
+  Per-subject (per-group) covariate.
+example_models:
+- Mo_2014_az968_mouse.R
+- Mo_2014_az968_simeoni_mouse.R
+notes: 'Reference: 10 mg/kg -- selects dose-specific PK parameters fitted to single
+  10, 20 and 30 mg/kg intraperitoneal doses (Mo 2014 Table 3: kel = 33.9 / 26.0 /
+  24.7 1/day and V = 2.70 / 2.07 / 1.97 L/kg). 20 and 30 mg/kg take their own values;
+  any other value, including untreated controls, takes the 10 mg/kg values. Well-formed
+  member of the auto-approved `DOSE_<DRUG>_<UNITS>` family (cf. `DOSE_DYP688_MGKG`).
+  Needed because the per-dose-level PK is a categorical fit (the authors'' handling
+  of non-linear PK), not a function of the event-table amount, and must not be interpolated
+  to other doses.'
+gloss: canonical for the AZ968 dose per administration of the treatment group, in
+  mg/kg
+section: Inflammation markers

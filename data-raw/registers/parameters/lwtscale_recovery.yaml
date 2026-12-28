@@ -1,0 +1,22 @@
+names:
+- lwtscale_recovery
+- lwtscale_viral_load
+type: paper-named-param
+role: 'Log-transformed time scale `wtscale` of a Weibull time course `exp(-(t / wtscale)^wgamma)`:
+  the time at which the response has reached 63.2% (1 - 1/e) of its full change, in
+  the model''s time units. Inside `model()` the bare names are `wtscale_<output>`.
+  The output suffix names the endpoint, as for `lwamp_<output>`.'
+source_aliases:
+- alias: td
+  note: '`td` -- Gomeni 2020 Equations 1-2 and Table 1 ("time required to achieve
+    63% of the response").'
+  from: bullet
+example_models: Gomeni_2020_indomethacin_recovery.R
+notes: 'The time-scale sibling of the rate coefficient `lwlambda_<stratum>` in the
+  Weibull time-course family: `wlambda = wtscale^-wgamma`. Use `lwtscale_` when the
+  source estimates the time scale, because its units are plain time and a covariate
+  or translational rule that scales time (Gomeni 2020 divides `td` by a ratio of times
+  above the effective concentration) acts on it directly. Distinct from the Weibull-ABSORPTION
+  stem `lra` (= 1 / time scale), which is reserved for input functions.'
+gloss: canonical log-transformed Weibull time scale of a PD time course
+section: Paper-named mechanistic parameters

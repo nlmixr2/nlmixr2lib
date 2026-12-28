@@ -76,7 +76,7 @@ Mechanistic features worth noting:
   spleen partition coefficients driven by the released-API *blood*
   concentration, and is cleared from the **liver** only.
 * The spleen drains into the liver (portal), so hepatic arterial inflow is
-  `qbl_i = qbl_o - qbs`.
+  `qbl_i = q_liver_blood - q_blood_spleen`.
 
 All parameters are `fixed()`: the mouse set was fitted in the authors' earlier
 publication and re-used unchanged, and the rat, dog and human sets are

@@ -1,0 +1,22 @@
+names:
+- CEN
+type: binary
+scope: specific
+units: (binary)
+description: Binary study-centre indicator carried over from the Karlsson MO, Sheiner
+  LB 1993 (J Pharmacokin Biopharm 21(6):735-750) pefloxacin analysis that Wahlby 2004
+  re-fit. The source paper does not specify which of the two recruiting centres corresponds
+  to CEN = 1 vs CEN = 0; the indicator captures an unexplained between-centre shift
+  in clearance.
+reference_category: 0 (one of the two recruiting centres; the source paper does not
+  state which).
+source_aliases:
+- alias: CEN
+  note: '`CEN` -- Wahlby 2004 source-column convention; used in `Wahlby_2004_pefloxacin.R`.'
+  from: bullet
+example_models: Wahlby_2004_pefloxacin.R
+notes: Specific scope; the underlying centre identity is paper-defined and not generalisable.
+  Users assembling a virtual cohort should treat CEN as a sensitivity covariate or
+  fix it at 0 (the reference centre) when between-centre exploration is not relevant.
+gloss: canonical for Wahlby 2004 pefloxacin study-centre indicator
+section: Formulation / assay / study

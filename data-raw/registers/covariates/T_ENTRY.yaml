@@ -1,0 +1,30 @@
+names:
+- T_ENTRY
+type: continuous
+scope: specific
+units: year
+description: 'Per-subject study-entry time, expressed on the same integration-time
+  axis the model is solved on (years for AD disease-progression models). The dataset''s
+  `TIME` column carries the integration-time variable (with `TIME = 0` the integration
+  origin, typically well before any subject''s disease onset); `T_ENTRY` records,
+  per subject, the integration-time value at which the subject''s first observation
+  falls. Used in models whose pre-study and post-study time semantics differ -- e.g.,
+  a disease-progression activation function defined on global disease time plus a
+  placebo-effect term defined on time-since-study-entry need access to both reference
+  clocks within the same `model` block. Units: or whatever time unit the model''s
+  `units$time` field declares.'
+example_models:
+- Delor_2013_alzheimer.R
+- Berkhout_2015_osteoporosis_placebo_qsp.R
+- Wang_2018_alzheimer_progression.R
+notes: 'Reference: `T_ENTRY` is a per-subject time-offset covariate that anchors the
+  time-since-study-entry clock used by post-entry-only model terms (placebo / learning
+  effects, study-design transient drops). Scope: specific because the variable is
+  paper-domain-bound -- it only makes sense for models that operate on a global disease-time
+  axis distinct from per-subject study-entry timing. For a typical-value reproduction
+  the user supplies `T_ENTRY` per subject in the simulation event table; a reasonable
+  construction is `T_ENTRY = DOT_individual + a few years of established disease`
+  so the patient is observed during disease progression (see the Delor 2013 vignette
+  for the construction used to reproduce Figures 2-4).'
+gloss: canonical for per-subject study-entry time on the model integration axis
+section: Occasion / period (IOV)

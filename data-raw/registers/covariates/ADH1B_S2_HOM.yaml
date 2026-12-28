@@ -1,0 +1,32 @@
+names:
+- ADH1B_S2_HOM
+type: binary
+scope: specific
+units: (binary)
+description: Binary genotype indicator for the *ADH1B* `*2` (high-activity) variant
+  allele (rs1229984 G>A; Arg47His, alcohol dehydrogenase 1B class I beta-subunit).
+  1 = subject is homozygous *2/*2; 0 = otherwise (the default reference covers ADH1B*2/*1
+  heterozygotes; ADH1B*1/*1 wild-type subjects fall outside the published parameterization
+  of Nemoto 2017 and are conventionally assigned the same reference value as heterozygotes).
+  Time-fixed per subject (germline genotype).
+reference_category: 0 (ADH1B*2/*1 heterozygous; ADH1B*1/*1 wild-type by extension
+  when the model is applied beyond the published parameter range).
+source_aliases:
+- alias: ADH1B
+  note: '`ADH1B` (the source NONMEM indicator used in `Nemoto_2017_ethanol.R`; 1 for
+    *2/*2 homozygotes, 0 for *2/*1 heterozygotes; Nemoto 2017 Table II structural
+    model encodes the Vmax conditional via two separate THETAs).'
+  from: bullet
+example_models: Nemoto_2017_ethanol.R
+notes: ADH1B*2 is the East-Asian high-activity alcohol-dehydrogenase variant (rs1229984
+  Arg47His); the *2 allele encodes a ~40x faster ethanol oxidation rate than the *1
+  wild-type. Allele frequency in Japanese populations is ~70%, so most subjects are
+  *2/*2 or *1/*2 with a small *1/*1 minority (~9% expected). Nemoto 2017 inherits
+  the two-Vmax parameterization from Seng et al. 2014 (which estimated Vmax separately
+  for *2/*1 and *2/*2 in a Chinese + Indian cohort) and does not report an ADH1B genotype
+  distribution for its 34-subject Japanese cohort; the structural model is silent
+  on ADH1B*1/*1 subjects. Future ADH1B-aware ethanol-PK extractions that explicitly
+  model all three genotypes should register `ADH1B_S2_HET` as a companion indicator
+  following the `SLCO1B1_HAP15_HET` / `SLCO1B1_HAP15_HOM` precedent.
+gloss: canonical for ADH1B*2 homozygote indicator
+section: Pharmacogenomic SNPs

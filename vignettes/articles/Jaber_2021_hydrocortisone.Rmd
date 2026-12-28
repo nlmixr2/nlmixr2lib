@@ -1,0 +1,422 @@
+---
+title: "Hydrocortisone (Jaber 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Hydrocortisone (Jaber 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Jaber_2021_hydrocortisone"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Jaber_2021_hydrocortisone"))$description`
+* Article: <https://doi.org/10.3390/pharmaceutics13060797> (open access)
+* Supplement (NONMEM control stream and R code): <https://www.mdpi.com/article/10.3390/pharmaceutics13060797/s1>
+
+The paper's subject is a deep neural network (DNN) that classifies each
+subject's concentration-time profile as first-order, Erlang or split-peak
+absorption. To train it, the authors re-estimated a population PK model of
+oral hydrocortisone in which every subject carries the absorption shape that
+was assigned to their profile by eye (Section 2.2, Table 1), and simulated
+10,000 profiles per shape from it (Section 2.3). That population model is the
+one packaged here.
+
+Table 1 reports the exogenous PK. The authors' NONMEM control stream (the
+supplement) shows that the fitted model also contains an endogenous cortisol
+pool, because the assay cannot tell administered hydrocortisone from the
+patient's own cortisol: residual adrenal production follows a circadian
+Fourier rhythm, is scaled by the CAH subtype and body weight, and is
+suppressed by exogenous cortisol through a Hill function. The observation is
+total cortisol, `Cc = exogenous + endogenous` (ug/dL).
+
+# Population
+
+53 patients with congenital adrenal hyperplasia (CAH) from the University of
+Minnesota "Outcomes in Congenital Adrenal Hyperplasia" study (Section 2.1),
+who took their usual morning oral hydrocortisone dose at 08:00 and had 12
+cortisol samples at 0 (predose), 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4
+and 6 h after it (682 observations). The profiles were assigned by eye to
+first-order (n = 20), Erlang (n = 21) or split-peak (n = 12) absorption.
+The paper does not tabulate age, weight, sex, dose or the CAH-subtype split;
+the cohort is described in the earlier analysis it re-uses (Al-Kofahi 2021,
+doi:10.1111/bcp.14470). For its DNN training simulations the paper used a
+standard 20-kg subject given 10 mg, and the same scenario is used below.
+
+The same information is available programmatically via
+`readModelDb("Jaber_2021_hydrocortisone")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` | log(22.6) L/h at 70 kg | Table 1 'CL (L/h/70 kg)' |
+| `lvc` | log(38.9) L at 70 kg | Table 1 'V (L/70 kg)' (control stream initial 38.8) |
+| `lka` | log(3.3) 1/h | Table 1 'KA', First-Order column |
+| `lka_splitpeak` | log(7.6) 1/h | Table 1 'KA', Split-Peak column |
+| `lktr` | log(8.2) 1/h | Table 1 'KTR', Erlang column |
+| `lktr_splitpeak` | log(5.2) 1/h | Table 1 'KTR', Split-Peak column |
+| `logitffo` | logit(1 - 0.78) | Table 1 'Fraction (%)' = 78, the share through the transit chain (control stream `F1 = FR`; Figure 2C 'Dose x F') |
+| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | control stream `TVCL`, `TVV` |
+| `lkin`, `lkin_salt_wasting` | log(3.26), log(1.15) | control stream `$THETA` 9 'CORT SV', 8 'CORT SW' |
+| `e_wt_kin` | 0.75 (fixed) | control stream `TVCORT` |
+| `lic50` | log(1.55) ug/dL | control stream `$THETA` 10 'IC50' |
+| `hill` | 3 (fixed) | control stream `GAM = 3` |
+| `e0_cortisol`, `e0_cortisol_fourier_*` | 1.311; 0.35, 0.2445, 0.004036, -0.04736; period 24 h (all fixed) | control stream Fourier block `A0`, `A1`, `B1`, `A2`, `B2`; `COS(2*PI*T/24)` |
+| `lkout` | log(0.2467) 1/h (fixed) | control stream `KELA` |
+| `etalcl`, `etalvc`, `etalka`, `etalktr`, `etalogitffo` | 0.0841, 0.0441, 0.2304, 0.0529, 0.64 | Table 1 BSV 29%, 21%, 48%, 23%, 80% as `(CV/100)^2` |
+| `etalkin`, `etalic50` | 0.98, 0.1 | control stream `$OMEGA` 6, 5 |
+| `propSd` | 0.165 | Table 1 'RUVprop' 16.5% |
+| `addSd` | sqrt(0.015) ug/dL | control stream `$SIGMA` 2 |
+| `d/dt(transit1..4)`, `d/dt(depot)`, `d/dt(central)` | n/a | control stream `$DES` `DADT(1)`, `DADT(3)`, `DADT(4)`, `DADT(6)`, `DADT(5)`, `DADT(2)` |
+| `d/dt(cortisol_endogenous)` | n/a | control stream `DADT(7) = CORT_IN*INH - KEL*A(7)` |
+| `f(depot)`, `f(transit1)` | n/a | control stream `F1`, `F5` by `FLAG`; Figure 2 |
+| `Cc`, residual error | n/a | control stream `S2 = V/100`, `IPRE = A(2)/S2 + A(7)`, `Y = IPRE*(1+EPS(1)) + EPS(2)` |
+
+# Dosing convention and virtual subjects
+
+Every dose is entered twice with the full amount, once into `depot` and once
+into `transit1`; `f()` sends all of it to `depot` for the first-order shape,
+all of it to `transit1` for the Erlang shape, and splits it for the
+split-peak shape. Time is clock time in hours after midnight, and the
+morning dose is given at 08:00 (`time = 8`). Simulations start at midnight
+so the endogenous pool settles on its circadian course before the dose.
+
+```{r helpers}
+mod <- rxode2::rxode2(readModelDb("Jaber_2021_hydrocortisone"))
+
+shape_covs <- tibble::tribble(
+  ~shape,        ~ABS_ERLANG, ~ABS_SPLITPEAK,
+  "First-order",  0,           0,
+  "Erlang",       1,           0,
+  "Split-peak",   0,           1
+)
+
+dose_time <- 8
+paper_tad <- c(0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4, 6)
+
+# One subject block per row of `subjects` (id, shape, WT, DIS_CAH_SALT_WASTING).
+# Doses go into depot and transit1 at 08:00; observations are on `central`.
+make_events <- function(subjects, obs_times, dose_mg = 10) {
+  subjects <- dplyr::left_join(subjects, shape_covs, by = "shape")
+  doses <- tidyr::crossing(subjects, cmt = c("depot", "transit1")) |>
+    dplyr::mutate(time = dose_time, amt = dose_mg, evid = 1L)
+  obs <- tidyr::crossing(subjects, time = obs_times) |>
+    dplyr::mutate(cmt = "central", amt = 0, evid = 0L)
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+```
+
+# Typical profiles of the three absorption shapes
+
+```{r typical}
+typ_subjects <- tibble::tibble(
+  id = 1:3, shape = shape_covs$shape, WT = 20, DIS_CAH_SALT_WASTING = 1
+)
+grid <- sort(unique(c(seq(0, 32, by = 0.05), dose_time + paper_tad)))
+ev_typ <- make_events(typ_subjects, grid)
+sim_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod), events = ev_typ, keep = "shape",
+  returnType = "data.frame"
+)
+sim_typ$tad <- sim_typ$time - dose_time
+
+sim_typ |>
+  dplyr::filter(tad >= 0, tad <= 6) |>
+  ggplot(aes(tad, Cc, colour = shape)) +
+  geom_line(linewidth = 1) +
+  labs(
+    x = "Time after the 08:00 dose (h)", y = "Total cortisol (ug/dL)",
+    colour = "Shape",
+    title = "Typical total cortisol, 10 mg in a 20-kg salt-wasting patient",
+    caption = "Compare with the representative observed profiles of Figure 1 of Jaber 2021."
+  )
+```
+
+First-order absorption rises at once and peaks first (about 0.55 h); the
+Erlang shape starts slowly, with almost nothing absorbed in the first
+15 minutes, and peaks at about 0.8 h; the split-peak shape combines an early
+first-order component (22% of the dose, `ka` 7.6 1/h) with a slower transit
+chain (78%, `ktr` 5.2 1/h), so it rises earlier than the Erlang shape but
+peaks last (about 1.1 h), as in the broad, double-humped split-peak profile
+of Figure 1. Figure 1 shows single observed patients with unreported doses,
+so only the shapes are compared, not the levels.
+
+# PKNCA check of the exogenous component
+
+All three shapes deliver the whole dose, so the exogenous AUC is
+`100 * dose / CL` (ug*h/dL; mg/L times 100 is ug/dL) and the terminal
+half-life is `log(2) * V / CL` regardless of shape. The NCA uses the
+exogenous concentration `cexo` (the model's `100 * central / vc`), since the
+endogenous pool has no dose.
+
+```{r pknca}
+cl20 <- 22.6 * (20 / 70)^0.75
+v20 <- 38.9 * (20 / 70)
+auc_closed <- 100 * 10 / cl20
+thalf_closed <- log(2) * v20 / cl20
+
+nca_in <- sim_typ |>
+  dplyr::filter(tad >= 0) |>
+  dplyr::transmute(id, shape, time = tad, Cc = cexo) |>
+  dplyr::filter(!is.na(Cc))
+dose_in <- typ_subjects |> dplyr::transmute(id, shape, time = 0, amt = 10)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(nca_in, Cc ~ time | shape + id),
+  PKNCA::PKNCAdose(dose_in, amt ~ time | shape + id),
+  intervals = data.frame(
+    start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+    aucinf.obs = TRUE, half.life = TRUE
+  )
+))
+nca_tab <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  dplyr::select(shape, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+reference <- tibble::tibble(
+  shape = shape_covs$shape, aucinf.obs = auc_closed, half.life = thalf_closed
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = reference,
+  by = "shape",
+  units = c(aucinf.obs = "ug*h/dL", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "Exogenous cortisol, simulated (PKNCA) vs closed form (100 x dose / CL; log(2) x V / CL). * differs by >20%."
+)
+
+nca_tab |>
+  dplyr::rename(
+    "Shape" = shape, "Cmax (ug/dL)" = cmax, "Tmax (h)" = tmax,
+    "AUC0-inf (ug*h/dL)" = aucinf.obs, "t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(digits = 2, caption = "Typical exogenous NCA by absorption shape (10 mg, 20 kg).")
+
+# Same drawn parameters on both sides, so the difference is numerical only.
+stopifnot(
+  all(abs(nca_tab$aucinf.obs / auc_closed - 1) < 0.01),
+  all(abs(nca_tab$half.life / thalf_closed - 1) < 0.01)
+)
+```
+
+# Endogenous cortisol
+
+Without a dose, the endogenous pool settles on a periodic course whose
+24-hour mean is exactly `kin * mean(r) / kel`, where `mean(r)` is the
+constant term `e0_cortisol * kout` of the production rate. The check below
+runs four drug-free days and compares the day-4 mean with that value for
+both CAH subtypes.
+
+```{r endogenous}
+endo_subjects <- tibble::tibble(
+  id = 1:2, shape = "First-order", WT = 20, DIS_CAH_SALT_WASTING = c(1, 0)
+)
+ev_endo <- make_events(endo_subjects, seq(0, 96, by = 0.05), dose_mg = 0) |>
+  dplyr::filter(evid == 0L)
+sim_endo <- rxode2::rxSolve(
+  rxode2::zeroRe(mod), events = ev_endo, returnType = "data.frame"
+)
+sim_endo$DIS_CAH_SALT_WASTING <- endo_subjects$DIS_CAH_SALT_WASTING[match(sim_endo$id, endo_subjects$id)]
+
+kel20 <- cl20 / v20
+day4 <- sim_endo |> dplyr::filter(time >= 72, time <= 96)
+endo_chk <- day4 |>
+  dplyr::group_by(DIS_CAH_SALT_WASTING) |>
+  dplyr::summarise(
+    sim_mean = sum(diff(time) * (head(cortisol_endogenous, -1) + tail(cortisol_endogenous, -1)) / 2) / 24,
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    kin = ifelse(DIS_CAH_SALT_WASTING == 1, 1.15, 3.26) * (20 / 70)^0.75,
+    closed_mean = kin * 1.311 * 0.2467 / kel20,
+    rel_diff = sim_mean / closed_mean - 1
+  )
+endo_chk |>
+  dplyr::mutate(Subtype = ifelse(DIS_CAH_SALT_WASTING == 1, "Salt-wasting", "Simple-virilizing")) |>
+  dplyr::select(Subtype, sim_mean, closed_mean, rel_diff) |>
+  dplyr::rename(
+    "Simulated day-4 mean (ug/dL)" = sim_mean,
+    "Closed form (ug/dL)" = closed_mean,
+    "Relative difference" = rel_diff
+  ) |>
+  knitr::kable(digits = 4, caption = "Drug-free endogenous cortisol, 20 kg.")
+stopifnot(all(abs(endo_chk$rel_diff) < 1e-3))
+
+day4 |>
+  dplyr::mutate(
+    clock = time - 72,
+    Subtype = ifelse(DIS_CAH_SALT_WASTING == 1, "Salt-wasting", "Simple-virilizing")
+  ) |>
+  ggplot(aes(clock, cortisol_endogenous, colour = Subtype)) +
+  geom_line(linewidth = 1) +
+  scale_x_continuous(breaks = seq(0, 24, by = 4)) +
+  labs(
+    x = "Clock time (h after midnight)", y = "Endogenous cortisol (ug/dL)",
+    title = "Drug-free circadian endogenous cortisol (typical, 20 kg)"
+  )
+```
+
+During the dose the exogenous concentration far exceeds `ic50` (1.55 ug/dL),
+so residual production is almost fully suppressed and the endogenous pool
+decays at the cortisol elimination rate:
+
+```{r suppression}
+sim_typ |>
+  dplyr::filter(tad >= -2, tad <= 12) |>
+  dplyr::select(tad, shape, cexo, cortisol_endogenous) |>
+  tidyr::pivot_longer(c(cexo, cortisol_endogenous)) |>
+  dplyr::mutate(name = dplyr::recode(name, cexo = "Exogenous", cortisol_endogenous = "Endogenous")) |>
+  ggplot(aes(tad, value, colour = shape)) +
+  geom_line() +
+  facet_wrap(~name, scales = "free_y") +
+  labs(x = "Time after the 08:00 dose (h)", y = "Cortisol (ug/dL)", colour = "Shape")
+```
+
+# Stochastic profiles at the study sampling times
+
+200 virtual 20-kg patients per absorption shape (the paper's DNN training
+scenario), with between-subject and residual variability. The CAH subtype is
+drawn with a 3:1 salt-wasting to simple-virilizing ratio.
+
+```{r vpc}
+rxode2::rxSetSeed(2021)
+set.seed(2021)
+n_per <- 200
+vpc_subjects <- tibble::tibble(
+  id = seq_len(3 * n_per),
+  shape = rep(shape_covs$shape, each = n_per),
+  WT = 20,
+  DIS_CAH_SALT_WASTING = rbinom(3 * n_per, 1, 0.75)
+)
+ev_vpc <- make_events(vpc_subjects, c(0, dose_time + paper_tad))
+stopifnot(!anyDuplicated(ev_vpc[, c("id", "time", "evid", "cmt")]))
+sim_vpc <- rxode2::rxSolve(mod, events = ev_vpc, keep = "shape", returnType = "data.frame")
+sim_vpc$tad <- sim_vpc$time - dose_time
+
+vpc_obs <- sim_vpc |> dplyr::filter(tad >= 0)
+vpc_obs |>
+  dplyr::group_by(shape, tad) |>
+  dplyr::summarise(
+    q05 = quantile(sim, 0.05), q50 = median(sim), q95 = quantile(sim, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tad, q50)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~shape) +
+  labs(
+    x = "Time after the 08:00 dose (h)", y = "Total cortisol (ug/dL)",
+    title = "Simulated total cortisol: median and 90% interval",
+    caption = "10 mg in 20-kg patients at the 12 study sampling times (Jaber 2021 Section 2.1)."
+  )
+```
+
+The DNN was trained on the feature-scaled profiles of Equation (1),
+`CS = (C - Cmin) / (Cmax - Cmin)` per subject, which keep each profile's
+shape and discard its level:
+
+```{r feature-scaling}
+scaled <- vpc_obs |>
+  dplyr::group_by(id, shape) |>
+  dplyr::mutate(CS = (sim - min(sim)) / (max(sim) - min(sim))) |>
+  dplyr::ungroup()
+scaled |>
+  dplyr::group_by(shape, tad) |>
+  dplyr::summarise(q25 = quantile(CS, 0.25), q50 = median(CS), q75 = quantile(CS, 0.75), .groups = "drop") |>
+  ggplot(aes(tad, q50, colour = shape, fill = shape)) +
+  geom_ribbon(aes(ymin = q25, ymax = q75), alpha = 0.15, colour = NA) +
+  geom_line(linewidth = 1) +
+  labs(
+    x = "Time after dose (h)", y = "Feature-scaled concentration",
+    colour = "Shape", fill = "Shape",
+    title = "Feature-scaled simulated profiles (Equation 1): median and interquartile range"
+  )
+
+# The shapes must separate early, which is what the DNN learns from: at
+# 0.25 h first-order absorption has delivered most of the dose and the
+# four-stage Erlang chain little (typical values 0.79 and 0.22).
+early <- scaled |>
+  dplyr::filter(tad == 0.25) |>
+  dplyr::group_by(shape) |>
+  dplyr::summarise(m = median(CS), .groups = "drop")
+stopifnot(
+  early$m[early$shape == "First-order"] > 0.5,
+  early$m[early$shape == "Erlang"] < 0.4
+)
+early |>
+  dplyr::rename("Shape" = shape, "Median CS at 0.25 h" = m) |>
+  knitr::kable(digits = 2, caption = "Median feature-scaled concentration 0.25 h after the dose.")
+```
+
+# Assumptions and deviations
+
+- **Values from the control stream.** Table 1 reports only the exogenous PK.
+  The endogenous production scales (`lkin`, `lkin_salt_wasting`), `lic50`,
+  their between-subject variances and the additive residual variance come
+  from the supplementary control stream, which also holds initial rather
+  than final values for some parameters (F 0.7 vs the reported 78%; V 38.8
+  vs 38.9). Whether the endogenous values are final is not confirmed by the
+  paper. The maintainers used them, each annotated in the model file, and
+  used Table 1 wherever it reports a value.
+- **Between-subject variances.** Table 1 gives %CV. The control stream's
+  `$OMEGA` matches Table 1 as `omega^2 = (CV/100)^2` for KA (0.237 vs 48%)
+  and KTR (0.05 vs 23%), and `$SIGMA` 0.027 matches the 16.5% proportional
+  error the same way, so that convention is used for every Table 1 entry.
+  The control stream's CL (0.184) and V (0.441) variances do not match Table
+  1 (29%, 21%) and are not used.
+- **Four transit stages, not three.** Figure 2 draws the Erlang chain as
+  `DEPOT -> T1 -> T2 -> CENT`; the control stream, with which the estimates
+  were made, has four stages each at `KTR` (`A(1) -> A(3) -> A(4) -> A(6) ->
+  A(2)`). The code's form is used.
+- **Dose routing.** The control stream sets `F1` and `F5` only for the
+  compartments each shape uses, which implies the dataset dosed one or both
+  compartments per subject. The packaged model makes the routing explicit
+  through `f()` so that the same two dose records work for every subject.
+- **Second-harmonic production term.** The Krzyzanski construction
+  `r(t) = kout * f(t) + df/dt` calls for `B2*KELA - A2*2*pi/12` in the
+  second-harmonic sine coefficient; the control stream has
+  `B2*KELA - B2*2*pi/12`. The code's form, with which the model was fitted,
+  is used. The two forms differ in the drug-free endogenous course by at
+  most about 7% of its daily mean.
+- **Exogenous cortisol drives suppression.** `EFF` uses `A(2)/S2`, the
+  exogenous concentration only, and the endogenous pool is eliminated at the
+  exogenous `KEL = CL/V`, not at `KELA`; both follow the code.
+  The code's floors on the production rate and on the concentration in the
+  Hill term never bind for these coefficients; the production floor is kept.
+- **Clock time.** The control stream evaluates the rhythm at the NONMEM time
+  `T`; the dataset has both `TIME` and a separate time-after-dose column, so
+  `TIME` is taken to be clock time and the model's `t` is hours after
+  midnight. If the authors' `TIME` started at the dose instead, the phase of
+  the endogenous rhythm would shift by 8 h. The typical drug-free endogenous
+  daily mean in a 20-kg patient is about 0.18 ug/dL (salt-wasting) or
+  0.52 ug/dL (simple-virilizing), against post-dose peaks of tens of ug/dL.
+- **Initial endogenous cortisol.** NONMEM starts `A(7)` at zero at a
+  subject's first record, and the control stream sets no initial condition.
+  The simulations here start at midnight, 8 h before the dose, so the pool
+  is close to its circadian course at the predose sample.
+- **Specimen.** The paper says only "cortisol concentrations"; serum is
+  assumed and recorded as unverified.
+- **Virtual cohort.** All virtual patients weigh 20 kg and receive 10 mg,
+  the paper's DNN training scenario. The paper does not report the CAH
+  subtype split; a 3:1 salt-wasting to simple-virilizing ratio, typical of
+  classic CAH, is assumed for the stochastic simulation.
+- **No published PK summary to compare.** The paper reports no NCA or
+  typical-value profiles; the checks above are closed-form identities and
+  the qualitative absorption shapes of Figure 1. No erratum was found on the
+  journal page or PubMed (checked 2026-12-08).

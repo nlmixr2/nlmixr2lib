@@ -1,0 +1,25 @@
+names:
+- f_para_bbb
+- f_para_bcsfb
+- f_trans
+- w_bbb
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  f_para_bbb: blood-brain barrier paracellular effective surface-area fraction of
+    a CNS PBPK model.
+  f_para_bcsfb: blood-CSF barrier paracellular effective surface-area fraction of
+    a CNS PBPK model.
+  f_trans: transcellular effective surface-area fraction of blood-brain and blood-CSF
+    barriers.
+  w_bbb: blood-brain barrier width of a CNS PBPK model.
+example_models:
+- Gulave_2025_morphine_pbpk.R
+- Hirasawa_2022_acetaminophen_microdialysis_rat_pbpk.R
+- Saleh_2021_acetaminophen_human_pbpk.R
+- Saleh_2023_cefadroxil_mouse_pbpk.R
+- Sun_2025_acyclovir_pbpk.R
+- Yamamoto_2017_acetaminophen_rat_pbpk.R
+gloss: canonical parameters shared by the Gulave 2025, Hirasawa 2022, Saleh 2021,
+  Saleh 2023, Sun 2025, Yamamoto 2017 models
+section: Parameters shared within one model lineage

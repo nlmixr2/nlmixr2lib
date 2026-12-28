@@ -1,0 +1,11 @@
+names:
+- lcl_nonmet
+type: log-transformed-pk
+role: Non-formation (renal / non-metabolite-forming hepatic / other) component of
+  an additive metabolic + non-metabolic clearance decomposition (paired with `lcl_met`).
+  Used in the parent's `d/dt(central)` total-loss term `-(cl_met + cl_nonmet)/vc *
+  central` to account for parent elimination not captured by the metabolite-formation
+  flux.
+example_models: Lehr_2010_tesofensine.R
+gloss: canonical log-transformed non-metabolic-formation clearance arm
+section: Log-transformed structural PK parameters

@@ -1,0 +1,10 @@
+names:
+- knet
+type: paper-named-param
+role: Net growth rate constant.
+example_models:
+- Deroche_2023_ceftolozanetazobactam_AmpC.R
+- Lacroix_2025_polymyxinB_AB121D0.R
+- Raaijmakers_2025_mavium_extracellular.R
+gloss: canonical net growth rate constant
+section: Paper-named mechanistic parameters

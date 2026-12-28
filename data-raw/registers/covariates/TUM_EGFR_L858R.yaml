@@ -1,0 +1,14 @@
+names:
+- TUM_EGFR_L858R
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator, 1 = tumour carries the EGFR exon 21 L858R point mutation
+  (a sensitising kinase-domain mutation); 0 = not L858R. Time-fixed per subject. Member
+  of the mutually exclusive `TUM_EGFR_<SUBTYPE>` one-hot set (all four 0 = EGFR wild
+  type).
+reference_category: all four `TUM_EGFR_*` = 0 (EGFR wild type).
+example_models: LHostis_2023_gefitinib_qsp.R
+notes: See `TUM_EGFR_DEL19` for the one-hot sub-family conventions.
+gloss: canonical for tumour EGFR exon 21 L858R point-mutation indicator
+section: Oncology

@@ -1,0 +1,47 @@
+names:
+- TCLOCK
+type: continuous
+scope: general
+units: hour
+description: 'Wall-clock time of day at each observation, expressed on a 0-24 hour
+  scale. Distinct from the integration-time axis `time` (which carries time after
+  first dose or another simulation-anchored reference) -- `TCLOCK` records the local
+  hour of day at which a sample was drawn / an observation was recorded so a 24-hour
+  periodic function of the form `cos(2*pi * (TCLOCK + 24 - Tmax) / 24)` can be evaluated
+  at each record. Time-varying per record if samples are drawn at multiple times of
+  day within a subject; per-subject time-fixed for study designs whose samples are
+  always drawn at a consistent local time (e.g., morning pre-dose). Units: hour of
+  day (0-24).'
+source_aliases:
+- alias: tclock
+  note: '`tclock` / `clocktime` -- Hoefman 2021 (`Hoefman_2021_asp8232.R`) equation
+    3 notation for the wall-clock time argument of the eGFR CysC circadian amplitude
+    term.'
+  from: bullet
+example_models:
+- Hoefman_2021_asp8232.R
+- Bienert_2010_heartRate.R
+- Bienert_2010_bodyTemperature.R
+- Jia_2026_aprocitentan_pd.R
+- Vongjarudech_2025_bedaquiline_hr.R
+- Turk_2023_metformin.R
+- vanRongen_2015_midazolam_circadian.R
+- Guan_2020_oxitriptan.R
+notes: 'Reference: enters as an argument to a periodic function whose period is 24
+  hours. The natural per-model reference is the time-of-maximum parameter `Tmax` in
+  that periodic function; setting `TCLOCK = Tmax` collapses the circadian factor to
+  its peak, and `TCLOCK = Tmax + 12` (mod 24) collapses it to its trough. General
+  scope because any circadian / diurnal PD model whose within-day rhythm is parameterised
+  by a periodic function of the observation''s clock time will need this canonical
+  -- the concept generalises across drugs, biomarkers, and disease areas. Distinct
+  from `time` (the integration-time axis of the model, on which ODE progression is
+  solved) and from `T_ENTRY` (per-subject study-entry offset used to align a per-subject
+  placebo clock to a global disease-time clock). Data-assembly helper: if the source
+  dataset carries a time-of-day column encoded as HH:MM:SS or minutes-since-midnight,
+  convert to decimal hours before populating `TCLOCK`. If a subject''s records are
+  drawn at a consistent time of day and `TCLOCK` is unknown per record, a sensible
+  default is `TCLOCK = Tmax` (peak of the circadian wave) or the paper''s stated typical
+  sampling time.'
+gloss: canonical for wall-clock time-of-day covariate feeding a 24-hour periodic (circadian)
+  function
+section: Occasion / period (IOV)

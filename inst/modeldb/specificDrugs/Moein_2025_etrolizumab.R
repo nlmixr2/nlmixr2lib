@@ -47,6 +47,7 @@ Moein_2025_etrolizumab <- function() {
   # compartment role. See the model() block for why an ODE state is the
   # right vehicle.
   paper_specific_compartments <- c("tssd")
+  paper_specific_parameters <- c("logitmaxred")
 
   compartmentData <- list(
     depot = list(analyte = "etrolizumab", units = "mg", specimen = "administration site", verified = TRUE),
@@ -147,6 +148,7 @@ Moein_2025_etrolizumab <- function() {
       description = "Time-varying antidrug antibody titer, cumulative maximum carried forward",
       units = "(reciprocal dilution)",
       type = "continuous",
+      negative_value = 0,
       reference_category = NULL,
       notes = paste0(
         "Exponential effect on CL: exp(theta * ADA_TITER), i.e. centered ",
@@ -344,7 +346,7 @@ Moein_2025_etrolizumab <- function() {
     # reported on the logit scale) attach directly.
     # ------------------------------------------------------------------
     logitmaxred <- logit(0.220); label("Maximum fractional reduction of CL over time; logit scale (unitless)")          # Table 1: Maxred = 0.220 (RSE 3.52%); Results 95% CI 0.205-0.235
-    lonset      <- log(3.45);    label("Half-life of the time-dependent CL change (week)")                    # Table 1: Onset = 3.45 weeks (RSE 9.03%); Results 95% CI 2.84-4.04 weeks
+    lcl_exp_thalf      <- log(3.45);    label("Half-life of the time-dependent CL change (week)")                    # Table 1: Onset = 3.45 weeks (RSE 9.03%); Results 95% CI 2.84-4.04 weeks
 
     # ------------------------------------------------------------------
     # Allometric exponents on body weight, reference 70 kg
@@ -464,8 +466,8 @@ Moein_2025_etrolizumab <- function() {
     # depot / central / peripheral1 compartment ordering.
     # ==================================================================
     maxred       <- expit(logitmaxred + etalogitmaxred)
-    onset        <- exp(lonset)
-    td_cl_factor <- 1 - maxred * (1 - exp(-log(2) / (onset * 7) * tssd))
+    cl_exp_thalf        <- exp(lcl_exp_thalf)
+    td_cl_factor <- 1 - maxred * (1 - exp(-log(2) / (cl_exp_thalf * 7) * tssd))
 
     # Covariate effects on CL: exponential for the continuous set
     # (Table 1 footnote d), fractional for the categorical one

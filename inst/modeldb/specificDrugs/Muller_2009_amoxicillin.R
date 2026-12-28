@@ -28,6 +28,10 @@ Muller_2009_amoxicillin <- function() {
   # after the ADVAN5 slot indices, following the precedent set by
   # Fauchet_2015_lopinavir_placental.R ("fetal", "amniotic").
   paper_specific_compartments <- c("cord_venous", "neonate")
+  paper_specific_parameters <- c(
+    "lk41",
+    "lk50"
+  )
 
   compartmentData <- list(
     central = list(
