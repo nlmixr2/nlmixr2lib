@@ -1,0 +1,58 @@
+names:
+- FED_HIGHFAT
+type: binary
+scope: general
+units: (binary)
+description: 1 = oral dose administered after a high-fat meal, 0 = oral dose administered
+  under any other meal condition (typically fasted or light meal). Refines the more
+  general `FED` indicator for studies that specifically test the high-fat-meal food
+  effect on bioavailability or absorption rate (a common solubility-limited absorption
+  phenotype).
+reference_category: 0 (non-high-fat meal condition; most often "fasted" or "2 h post
+  light meal" as defined per study protocol). Document the operational reference per
+  model.
+source_aliases:
+- alias: Fatmeal
+  note: '`Fatmeal` -- used in `Goel_2016_Sonidegib.R` (covariate on F).'
+  from: bullet
+- alias: FATM
+  note: '`FATM` -- used in `Goel_2016_Sonidegib.R` (covariate on Ka; same indicator
+    as `Fatmeal` in that paper).'
+  from: bullet
+- alias: YS
+  note: '`YS` -- used in `Yang_2024_dabigatran.R` (Yang 2024 Supplementary Material
+    `$INPUT` column list and the `KAYS` / `CLYS` / `ALAG1YS` covariate blocks; 1 =
+    dosed within 30 min after a standard high-fat meal, 0 = fasted, so the same orientation
+    as the canonical).'
+  from: bullet
+- alias: FOOD
+  note: '`FOOD` -- used in `Wu_2023_mezigdomide.R` (Wu 2023 Methods; 1 = FDA-standard
+    high-fat, high-calorie meal, 0 = fasted. Text S2 codes the raw column as fasting
+    = 1 / fed = 2).'
+  from: bullet
+example_models:
+- Wu_2023_mezigdomide.R
+- Goel_2016_Sonidegib.R
+- Yang_2024_dabigatran.R
+- Hu_2026_utreloxastat.R
+- Gosselin_2015_motesanib.R
+- Bihorel_2023_molnupiravir.R
+- Kuchimanchi_2022_diroximelFumarate.R
+- Lalovic_2020_lemborexant.R
+- Krause_2023_daridorexant.R
+- Xu_2020_jnj54175446.R
+- Guiastrennec_2018_bile_acids.R
+- Sahasrabudhe_2026_ceftibuten_avibactam.R
+- Sahasrabudhe_2026_ceftibuten_avibactam_crcl.R
+- Yang_2026_linezolid.R
+notes: 'Distinct from `FED` (binary fed-vs-fasted): `FED_HIGHFAT` carries the specific
+  "high-fat meal" semantic (typically >= 800 kcal, >= 50% calories from fat per FDA
+  guidance). Document the per-protocol meal definition in `covariateData[[FED_HIGHFAT]]$notes`.
+  When a paper reports a high-fat-meal arm and a separate fasted-healthy arm (e.g.,
+  Goel 2016), use `FED_HIGHFAT` for the high-fat semantic and the existing `FED` +
+  `DIS_HEALTHY` indicators for the composite healthy-fasted effect (Goel 2016 applies
+  the e_healthy_fast_f effect via `(DIS_HEALTHY * (1 - FED))`); the retired `HV_FAST`
+  composite indicator was deleted on 2026-05-11. Sibling of `FED_LOWFAT` for the low-fat-meal
+  end of the meal-type spectrum.'
+gloss: canonical for high-fat-meal-at-dosing indicator
+section: Formulation / assay / study

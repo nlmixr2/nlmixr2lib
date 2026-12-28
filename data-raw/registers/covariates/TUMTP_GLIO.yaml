@@ -1,0 +1,32 @@
+names:
+- TUMTP_GLIO
+type: binary
+scope: specific
+units: (binary)
+description: 1 = glioma (any grade / histology -- e.g., glioblastoma, anaplastic astrocytoma,
+  oligodendroglioma pooled), 0 = other tumor types.
+reference_category: 0 = all other tumor types (per source paper; in Akbar 2025 the
+  implicit reference is leukemia when paired with the other Akbar `TUMTP_*` indicators
+  all = 0; in Lacy 2018 the reference is healthy volunteer when paired with the other
+  `TUMTP_*` indicators = 0).
+source_aliases:
+- alias: POP
+  note: '`POP` (Lacy 2018 NONMEM categorical population indicator) -- decompose into
+    `TUMTP_GLIO = as.integer(POP == "GB")` (Lacy 2018 enrolled glioblastoma multiforme
+    patients in Study XL184-201 dosed at 140 mg/day cabozantinib capsule).'
+  from: bullet
+example_models:
+- Akbar_2025_voriconazole.R
+- Lacy_2018_cabozantinib.R
+- Gastonguay_2005_efaproxiral.R
+- Nguyen_2019_cabozantinib.R
+- Nguyen_2019_cabozantinib_liver_dysfunction.R
+- Cheng_2021_avadomide.R
+- FDA_2017_nivolumab_mcrc.R
+notes: 'Follows the `TUMTP_HODGKIN_CLASSICAL` / `TUMTP_GASTRIC` / `TUMTP_SCLC` decomposition
+  pattern. Akbar 2025 reports a single "glioma" category without further subdivision
+  by histology or grade. Scope: specific because the reference category (leukemia
+  in Akbar 2025; healthy volunteer in Lacy 2018; lung cancer in Gastonguay 2005) is
+  paper-defined.'
+gloss: canonical for glioma tumor-type indicator
+section: Oncology

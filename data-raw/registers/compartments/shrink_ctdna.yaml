@@ -1,0 +1,14 @@
+names:
+- shrink_ctdna
+role: 'Circulating-tumor-DNA counterpart of the `shrink` Stein sub-state: `d/dt(shrink_ctdna)
+  = -kse_ctdna * shrink_ctdna` with `shrink_ctdna(0) = rbase_ctdna`, so `shrink_ctdna(t)
+  = rbase_ctdna * exp(-kse_ctdna * t)`. Paired with `growth_ctdna`.'
+example_models:
+- Ribba_2022_ctdna.R
+- Ribba_2022_ctdna_sld_joint.R
+notes: In a joint ctDNA / tumor-size model the ctDNA decay rate may be tied to the
+  tumor-size decay rate rather than estimated freely -- Ribba 2022 sets `kse_ctdna
+  = zeta * kse` (see `zeta` in `parameter-names.md`). See `growth_ctdna` for the paired
+  state.
+gloss: canonical Stein-model ctDNA-decay sub-state
+section: Tumor growth inhibition (TGI) states

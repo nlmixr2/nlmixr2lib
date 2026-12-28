@@ -1,0 +1,726 @@
+---
+title: "Adalimumab (Ding 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Adalimumab (Ding 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod_fn <- readModelDb("Ding_2024_adalimumab")
+ui <- rxode2::rxode(mod_fn)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [Front Immunol 2024;15:1429544](https://doi.org/10.3389/fimmu.2024.1429544)
+* Supplement: [Frontiers in Immunology Supplementary Material](https://www.frontiersin.org/articles/10.3389/fimmu.2024.1429544/full#supplementary-material)
+* Structural reference for fixed `ka`: [Zeng et al., Adv Clin Exp Med 2022;31(5):499-509](https://doi.org/10.17219/acem/145947)
+
+# Population
+
+The population pharmacokinetic model was developed from a single-center prospective
+observational longitudinal cohort of **49 Chinese adults with ankylosing spondylitis**
+initiating or continuing subcutaneous adalimumab therapy at the First Affiliated
+Hospital of Soochow University (Suzhou, China) between September 2021 and May 2023
+(Ding et al. 2024, Materials and Methods and Supplementary Table S2). Patients were
+biologically naive or had prior biologic exposure at least 6 months before enrollment,
+and none received concomitant immunomodulatory drugs. Baseline demographics
+(Supplementary Table S2) were: 37 males (75.5%) and 12 females (24.5%), median age
+37 years (IQR 30-44), median height 170 cm (IQR 165-172), and median body weight
+70 kg (IQR 60-75).
+
+A total of 201 longitudinal plasma samples were collected at baseline and prior to
+subsequent adalimumab injections in a real-life clinical setting. Plasma adalimumab
+was assayed by sandwich ELISA (LLOQ 62.5 ng/mL = 0.0625 mg/L; Supplementary Table S3),
+and anti-drug antibodies (ADA) were quantified as an uncalibrated signal-to-negative-control
+ratio (`ADA-S/N`) using an ultra-sensitive (0.4 ng/mL), highly drug-tolerant
+(100 ug/mL) immunomagnetic-separation electrochemiluminescence immunoassay
+(screening cut point factor S/N = 1.05; Supplementary Table S1). Within 24 weeks,
+44 of 49 patients (90%) developed persistent ADA. A separate retrospective
+cross-sectional therapeutic drug monitoring (TDM) cohort of 12 patients
+(8 with Crohn's disease and 4 with ankylosing spondylitis; Supplementary Table S5)
+was analyzed for disease relapse versus ADA-S/N and was not part of the popPK fit.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Ding_2024_adalimumab")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Ding_2024_adalimumab.R`. The table below
+collects every parameter and structural equation in one place for review.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` (`ka`, fixed) | `log(0.0298 * 24)` (`0.7152 1/day`) | Ding 2024 Methods fixes `KA` based on ref 14 without printing its value; Zeng et al. 2022 Table 3 `theta_KApop = 0.0298 1/h` and Eq. 7 (`TYPE = 1` for AS patients), converted to `1/day` |
+| `lcl` (`CL/F`) | `log(0.862)` (`0.862 L/day`, RSE 10%) | Ding 2024 Supplementary Table S4 (bootstrap median 0.874, 95% CI 0.703-1.04) |
+| `lvc` (`V/F`) | `log(14.5)` (`14.5 L`, RSE 6.8%) | Ding 2024 Supplementary Table S4 (bootstrap median 14.4, 95% CI 12.5-16.4) |
+| `e_ffm_cl` (fixed) | `0.75` (unitless) | Ding 2024 Supplementary Table S4 equation `(FFM / 56.1)^0.75` |
+| `e_ffm_vc` (fixed) | `1` (unitless) | Ding 2024 Supplementary Table S4 equation `FFM / 56.1` |
+| `e_ada_signal_to_noise_cl` | `0.292` (unitless, RSE 16.4%) | Ding 2024 Supplementary Table S4 (`ADA for CL/F`; bootstrap median 0.296, 95% CI 0.187-0.376) and equation `(ADA / 30)^0.292` |
+| `etalcl` (variance) | `0.118064` (`log(0.354^2 + 1)`) | Ding 2024 Supplementary Table S4 `IIV_CL/F = 0.354` (RSE 13.6%; bootstrap median 0.346, 95% CI 0.235-0.442); Results text `35.4%` |
+| `addSd` | `0.410 mg/L` (RSE 21%) | Ding 2024 Supplementary Table S4 `Additive error (mg/L)` (bootstrap median 0.392, 95% CI 0.140-0.548) |
+| `cl` equation | `exp(lcl + etalcl) * (FFM / 56.1)^e_ffm_cl * (ADA_SIGNAL_TO_NOISE / 30)^e_ada_signal_to_noise_cl` | Ding 2024 Supplementary Table S4 final model equation |
+| `vc` equation | `exp(lvc) * (FFM / 56.1)^e_ffm_vc` | Ding 2024 Supplementary Table S4 final model equation |
+| `d/dt(depot)`, `d/dt(central)` | 1-compartment SC first-order absorption & elimination | Ding 2024 Methods (`NONMEM 7.5.0`, `ADVAN2 TRANS2`, `FOCE-I`) |
+| `Cc ~ add(addSd)` | Additive residual error on plasma concentration (`mg/L`) | Ding 2024 Supplementary Table S4 & Supplementary Figure S7B |
+
+# Virtual cohort
+
+Original individual patient data are not publicly available. Below we generate
+virtual cohorts whose sex, height, weight, and Janmahasatian fat-free mass (`FFM`)
+distributions approximate Supplementary Table S2 (75.5% male, weight median 70 kg
+[IQR 60-75], height median 170 cm [IQR 165-172]).
+
+```{r cohort}
+set.seed(20240822)
+
+# Janmahasatian et al. (2005) fat-free mass (kg) from weight (kg), height (cm), sex
+calc_ffm <- function(wt, ht, sexf) {
+  bmi <- wt / (ht / 100)^2
+  ifelse(
+    sexf == 1L,
+    (9270 * wt) / (8780 + 244 * bmi),
+    (9270 * wt) / (6680 + 216 * bmi)
+  )
+}
+
+sample_demographics <- function(n, id_offset = 0L) {
+  sexf <- rbinom(n, size = 1L, prob = 12 / 49)
+  # Approximate median 70 (IQR 60-75) kg and median 170 (IQR 165-172) cm
+  ht <- ifelse(
+    sexf == 1L,
+    pmin(pmax(rnorm(n, mean = 162, sd = 5.0), 150), 178),
+    pmin(pmax(rnorm(n, mean = 171, sd = 5.0), 158), 188)
+  )
+  wt <- ifelse(
+    sexf == 1L,
+    pmin(pmax(rnorm(n, mean = 59, sd = 7.5), 44), 85),
+    pmin(pmax(rnorm(n, mean = 72, sd = 9.0), 50), 100)
+  )
+  tibble(
+    id   = id_offset + seq_len(n),
+    SEXF = sexf,
+    WT   = wt,
+    HT   = ht,
+    FFM  = calc_ffm(wt, ht, sexf)
+  )
+}
+
+# Build a multi-dose (40 mg SC Q14D for 12 doses = 168 days) cohort for a fixed
+# ADA-S/N stratum, with dense sampling over the final steady-state dosing interval
+# (days 154-168) plus pre-dose troughs every 14 days.
+make_md_cohort <- function(n, ada_sn, treatment_label, id_offset = 0L) {
+  subj <- sample_demographics(n, id_offset = id_offset) |>
+    mutate(ADA_SIGNAL_TO_NOISE = ada_sn, treatment = treatment_label)
+
+  dose_times <- seq(0, 154, by = 14)
+  doses <- subj |>
+    tidyr::crossing(time = dose_times) |>
+    mutate(amt = 40, evid = 1L, cmt = "depot")
+
+  obs_times <- sort(unique(c(
+    seq(0, 154, by = 14),
+    seq(154, 168, by = 0.5)
+  )))
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    mutate(amt = NA_real_, evid = 0L, cmt = "central")
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# Build a single-dose (40 mg SC) cohort for single-dose NCA across ADA-S/N strata
+make_sd_cohort <- function(n, ada_sn, treatment_label, id_offset = 0L) {
+  subj <- sample_demographics(n, id_offset = id_offset) |>
+    mutate(ADA_SIGNAL_TO_NOISE = ada_sn, treatment = treatment_label)
+
+  doses <- subj |>
+    mutate(time = 0, amt = 40, evid = 1L, cmt = "depot")
+
+  obs_times <- sort(unique(c(
+    0, 0.25, 0.5, 1, 2, 3, 4, 5, 6, 7, 10, 14,
+    seq(21, 140, by = 7)
+  )))
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    mutate(amt = NA_real_, evid = 0L, cmt = "central")
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ada_strata <- tibble::tribble(
+  ~ada_sn, ~label,
+  1,       "ADA-S/N = 1 (negative)",
+  10,      "ADA-S/N = 10 (threshold)",
+  30,      "ADA-S/N = 30 (reference)",
+  100,     "ADA-S/N = 100 (high)"
+)
+
+n_per_arm <- 100L
+
+events_md <- dplyr::bind_rows(lapply(seq_len(nrow(ada_strata)), function(k) {
+  make_md_cohort(
+    n = n_per_arm,
+    ada_sn = ada_strata$ada_sn[k],
+    treatment_label = ada_strata$label[k],
+    id_offset = (k - 1L) * n_per_arm
+  )
+}))
+stopifnot(!anyDuplicated(unique(events_md[, c("id", "time", "evid")])))
+
+events_sd <- dplyr::bind_rows(lapply(seq_len(nrow(ada_strata)), function(k) {
+  make_sd_cohort(
+    n = n_per_arm,
+    ada_sn = ada_strata$ada_sn[k],
+    treatment_label = ada_strata$label[k],
+    id_offset = (k - 1L) * n_per_arm
+  )
+}))
+stopifnot(!anyDuplicated(unique(events_sd[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Ding_2024_adalimumab")
+
+sim_md <- rxode2::rxSolve(
+  mod,
+  events = events_md,
+  keep = c("treatment", "FFM", "ADA_SIGNAL_TO_NOISE"),
+  covsInterpolation = "locf",
+  maxsteps = 1e5
+) |>
+  as.data.frame()
+
+sim_sd <- rxode2::rxSolve(
+  mod,
+  events = events_sd,
+  keep = c("treatment", "FFM", "ADA_SIGNAL_TO_NOISE"),
+  covsInterpolation = "locf",
+  maxsteps = 1e5
+) |>
+  as.data.frame()
+
+# Verify no solver failures and non-negative concentrations within numeric tolerance
+stopifnot(
+  !anyNA(sim_md$Cc),
+  !anyNA(sim_sd$Cc),
+  all(sim_md$Cc >= -1e-6 * max(sim_md$Cc)),
+  all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc))
+)
+```
+
+We also simulate a longitudinal cohort of 150 virtual ankylosing spondylitis
+patients with time-varying ADA-S/N trajectories approximating the kinetics in
+Ding 2024 Figure 3A-B (90% seroconversion by week 24; S/N starting at 1 and rising
+to heterogeneous late-phase plateaus spanning ~2 to ~500) to replicate Figure 5A
+and Supplementary Figure S8.
+
+```{r simulate-longitudinal}
+set.seed(20240823)
+n_vpc <- 150L
+vpc_subj <- sample_demographics(n_vpc, id_offset = 0L) |>
+  mutate(
+    # ~90% develop ADA; log10 plateau spans 0.3 to 2.7 (S/N ~ 2 to 500)
+    ada_pos_flag = rbinom(n_vpc, 1L, 0.90),
+    t50_ada      = runif(n_vpc, min = 20, max = 75),
+    hill_ada     = runif(n_vpc, min = 2.0, max = 4.0),
+    sn_max       = ifelse(
+      ada_pos_flag == 1L,
+      10^pmin(pmax(rnorm(n_vpc, mean = 1.25, sd = 0.65), 0.15), 2.8),
+      1.0
+    )
+  )
+
+# Daily grid ensures LOCF and NOCB agree closely for time-varying ADA-S/N
+grid_days <- seq(0, 168, by = 1)
+vpc_grid <- vpc_subj |>
+  tidyr::crossing(time = grid_days) |>
+  mutate(
+    ADA_SIGNAL_TO_NOISE = 1 + (sn_max - 1) * (time^hill_ada) / (t50_ada^hill_ada + time^hill_ada)
+  )
+
+vpc_doses <- vpc_grid |>
+  dplyr::filter(time %in% seq(0, 154, by = 14)) |>
+  mutate(amt = 40, evid = 1L, cmt = "depot")
+
+vpc_obs <- vpc_grid |>
+  mutate(amt = NA_real_, evid = 0L, cmt = "central")
+
+events_vpc <- dplyr::bind_rows(vpc_doses, vpc_obs) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+stopifnot(!anyDuplicated(unique(events_vpc[, c("id", "time", "evid")])))
+
+sim_vpc <- rxode2::rxSolve(
+  mod,
+  events = events_vpc,
+  keep = c("FFM", "ADA_SIGNAL_TO_NOISE"),
+  covsInterpolation = "locf",
+  maxsteps = 1e5
+) |>
+  as.data.frame()
+
+# Verify LOCF vs NOCB sensitivity on the 1-day grid (median cumulative exposure
+# agrees within 1% across the 168-day horizon)
+sim_vpc_nocb <- rxode2::rxSolve(
+  mod |> rxode2::zeroRe(),
+  events = events_vpc |> dplyr::filter(id <= 10L),
+  keep = c("ADA_SIGNAL_TO_NOISE"),
+  covsInterpolation = "nocb",
+  maxsteps = 1e5
+) |>
+  as.data.frame()
+sim_vpc_locf_tv <- rxode2::rxSolve(
+  mod |> rxode2::zeroRe(),
+  events = events_vpc |> dplyr::filter(id <= 10L),
+  keep = c("ADA_SIGNAL_TO_NOISE"),
+  covsInterpolation = "locf",
+  maxsteps = 1e5
+) |>
+  as.data.frame()
+auc_locf <- sim_vpc_locf_tv |>
+  group_by(id) |>
+  summarise(auc = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2), .groups = "drop")
+auc_nocb <- sim_vpc_nocb |>
+  group_by(id) |>
+  summarise(auc = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2), .groups = "drop")
+rel_interp_diff <- abs(median(auc_locf$auc) - median(auc_nocb$auc)) / median(auc_locf$auc)
+stopifnot(rel_interp_diff < 0.015)
+```
+
+# Replicate published figures
+
+```{r figure-5a, fig.width = 6.5, fig.height = 4.2}
+# Replicates Figure 5A of Ding et al. (2024): CL/F versus ADA-S/N
+fig5a_pts <- sim_vpc |>
+  dplyr::filter(time %in% c(14, 42, 84, 126, 168))
+
+ada_curve <- tibble(
+  ADA_SIGNAL_TO_NOISE = 10^seq(0, 3, length.out = 200),
+  cl_typical = 0.862 * (ADA_SIGNAL_TO_NOISE / 30)^0.292
+)
+
+ggplot(fig5a_pts, aes(x = ADA_SIGNAL_TO_NOISE, y = cl)) +
+  geom_point(alpha = 0.25, size = 1.2) +
+  geom_line(data = ada_curve, aes(y = cl_typical), colour = "firebrick", linewidth = 1) +
+  geom_vline(xintercept = 10, linetype = "dashed", colour = "grey40") +
+  scale_x_log10(breaks = c(1, 10, 100, 1000)) +
+  coord_cartesian(ylim = c(0, 3)) +
+  labs(
+    x = "ADA-S/N (ratio)",
+    y = "Apparent clearance CL/F (L/day)",
+    title = "Figure 5A -- Individual CL/F vs ADA-S/N",
+    caption = paste(
+      "Replicates Figure 5A of Ding et al. (2024). Red curve: typical CL/F at FFM = 56.1 kg;",
+      "dashed line: provisional clinical threshold ADA-S/N = 10."
+    )
+  ) +
+  theme_bw()
+```
+
+```{r figure-5bc, fig.width = 7.2, fig.height = 4.0}
+# Replicates Figures 5B and 5C of Ding et al. (2024): representative low-ADA vs
+# high-ADA patient trough concentration and ADA-S/N trajectories on 40 mg SC Q14D.
+mod_tv <- mod |> rxode2::zeroRe()
+
+# Interpolate stylized ADA-S/N profiles matching Figure 5B (low ADA) and 5C (high ADA)
+days_rep <- seq(0, 168, by = 1)
+ada_low <- approx(
+  x = c(0, 14, 42, 84, 168),
+  y = c(1.0, 1.1, 1.4, 3.2, 8.5),
+  xout = days_rep
+)$y
+ada_high <- approx(
+  x = c(0, 14, 42, 98, 156, 168),
+  y = c(1.0, 1.05, 110, 310, 260, 260),
+  xout = days_rep
+)$y
+
+make_rep_events <- function(id_val, ada_vec, profile_label) {
+  doses <- tibble(
+    id = id_val,
+    time = seq(0, 154, by = 14),
+    amt = 40,
+    evid = 1L,
+    cmt = "depot",
+    FFM = 56.1,
+    ADA_SIGNAL_TO_NOISE = ada_vec[seq(0, 154, by = 14) + 1L],
+    profile = profile_label
+  )
+  obs <- tibble(
+    id = id_val,
+    time = days_rep,
+    amt = NA_real_,
+    evid = 0L,
+    cmt = "central",
+    FFM = 56.1,
+    ADA_SIGNAL_TO_NOISE = ada_vec,
+    profile = profile_label
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_rep <- dplyr::bind_rows(
+  make_rep_events(1L, ada_low,  "Figure 5B: Low ADA trajectory"),
+  make_rep_events(2L, ada_high, "Figure 5C: High ADA trajectory")
+)
+stopifnot(!anyDuplicated(unique(ev_rep[, c("id", "time", "evid")])))
+
+sim_rep <- rxode2::rxSolve(
+  mod_tv,
+  events = ev_rep,
+  keep = c("profile", "ADA_SIGNAL_TO_NOISE"),
+  covsInterpolation = "locf",
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+trough_rep <- sim_rep |>
+  dplyr::filter(time %in% seq(0, 168, by = 14))
+
+# Confirm directional contrast between low-ADA and high-ADA troughs at day 154
+c_low_154  <- trough_rep$Cc[trough_rep$id == 1L & trough_rep$time == 154]
+c_high_154 <- trough_rep$Cc[trough_rep$id == 2L & trough_rep$time == 154]
+stopifnot(length(c_low_154) == 1L, length(c_high_154) == 1L, c_low_154 > 3 * c_high_154)
+
+ggplot(sim_rep, aes(x = time, y = Cc)) +
+  geom_line(colour = "darkorange", linewidth = 0.7, alpha = 0.5) +
+  geom_point(data = trough_rep, colour = "darkorange3", size = 2.0) +
+  geom_line(data = trough_rep, colour = "darkorange3", linewidth = 0.9) +
+  geom_hline(yintercept = 0.0625, linetype = "dotted", colour = "darkorange3") +
+  facet_wrap(~profile, scales = "free_y") +
+  labs(
+    x = "Days since first dose",
+    y = "Adalimumab plasma concentration (mg/L = ug/mL)",
+    title = "Figures 5B & 5C -- Representative low-ADA vs high-ADA trajectories",
+    caption = paste(
+      "Replicates Figures 5B and 5C of Ding et al. (2024) for 40 mg SC Q14D (FFM = 56.1 kg).",
+      "Points show pre-dose troughs; dotted line marks ELISA LLOQ (0.0625 mg/L)."
+    )
+  ) +
+  theme_bw()
+```
+
+```{r supp-figure-s8, fig.width = 6.5, fig.height = 4.2}
+# Replicates Supplementary Figure S8 of Ding et al. (2024): trough VPC over 24 weeks
+vpc_troughs <- sim_vpc |>
+  dplyr::filter(time %in% seq(14, 168, by = 14)) |>
+  mutate(
+    week = time / 7,
+    Cc_obs = pmax(Cc + rnorm(dplyr::n(), mean = 0, sd = 0.410), 0)
+  ) |>
+  group_by(week) |>
+  summarise(
+    Q05 = quantile(Cc_obs, 0.05),
+    Q50 = quantile(Cc_obs, 0.50),
+    Q95 = quantile(Cc_obs, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc_troughs, aes(x = week, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "steelblue", alpha = 0.22) +
+  geom_line(colour = "steelblue4", linewidth = 1) +
+  geom_line(aes(y = Q05), linetype = "dashed", colour = "steelblue4") +
+  geom_line(aes(y = Q95), linetype = "dashed", colour = "steelblue4") +
+  coord_cartesian(xlim = c(0, 24), ylim = c(0, 15)) +
+  labs(
+    x = "Time (weeks)",
+    y = "Adalimumab trough concentration (mg/L)",
+    title = "Supplementary Figure S8 -- Simulated trough VPC (40 mg SC Q14D)",
+    caption = paste(
+      "Replicates Supplementary Figure S8 of Ding et al. (2024).",
+      "Solid line: median; dashed lines and shaded band: 90% prediction interval (N = 150)."
+    )
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+Ding et al. (2024) do not publish an NCA summary table. We evaluate non-compartmental
+exposure metrics with `PKNCA` for both (1) **steady-state 40 mg SC Q14D** (final
+dosing interval, days 154-168) and (2) **single-dose 40 mg SC** across the four
+`ADA-S/N` strata (`1`, `10`, `30`, `100`), and verify the simulated metrics against
+closed-form analytical expectations (`Dose / (CL/F)` and `log(2) * (V/F) / (CL/F)`)
+for the reference subject (`FFM = 56.1 kg`).
+
+```{r pknca}
+# 1. Steady-state multiple-dose NCA (days 154-168, tau = 14 days)
+sim_md_nca <- sim_md |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Ensure a time=0 row per (id, treatment) for PKNCA
+sim_md_nca <- dplyr::bind_rows(
+  sim_md_nca,
+  sim_md_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_md <- events_md |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_md_obj <- PKNCA::PKNCAconc(
+  sim_md_nca, Cc ~ time | treatment + id,
+  concu = "mg/L", timeu = "day"
+)
+dose_md_obj <- PKNCA::PKNCAdose(
+  dose_md, amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_ss <- data.frame(
+  start   = 154,
+  end     = 168,
+  cmax    = TRUE,
+  tmax    = TRUE,
+  cmin    = TRUE,
+  auclast = TRUE,
+  cav     = TRUE,
+  clast.obs = TRUE
+)
+
+nca_md_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_md_obj, dose_md_obj, intervals = intervals_ss)
+)
+
+# 2. Single-dose NCA (40 mg SC, days 0-140)
+sim_sd_nca <- sim_sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+
+sim_sd_nca <- dplyr::bind_rows(
+  sim_sd_nca,
+  sim_sd_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_sd <- events_sd |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_sd_obj <- PKNCA::PKNCAconc(
+  sim_sd_nca, Cc ~ time | treatment + id,
+  concu = "mg/L", timeu = "day"
+)
+dose_sd_obj <- PKNCA::PKNCAdose(
+  dose_sd, amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_sd <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+nca_sd_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_sd_obj, dose_sd_obj, intervals = intervals_sd)
+)
+```
+
+```{r pknca-summary-tables}
+ss_tbl <- as.data.frame(nca_md_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "cmin", "clast.obs", "cav", "auclast")) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(med = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = med) |>
+  dplyr::mutate(treatment = factor(treatment, levels = ada_strata$label)) |>
+  dplyr::arrange(treatment) |>
+  dplyr::select(treatment, cmax, cmin, clast.obs, cav, auclast) |>
+  dplyr::rename(
+    "ADA stratum"         = treatment,
+    "Cmax,ss (mg/L)"      = cmax,
+    "Cmin,ss (mg/L)"      = cmin,
+    "Ctrough,ss (mg/L)"   = clast.obs,
+    "Cav,ss (mg/L)"       = cav,
+    "AUC0-14d (mg*day/L)" = auclast
+  )
+
+knitr::kable(
+  ss_tbl,
+  digits = 2,
+  caption = "Simulated steady-state NCA medians (N = 100/arm, 40 mg SC Q14D, days 154-168)."
+)
+```
+
+## Comparison against analytical identities and published context
+
+Because Ding et al. (2024) report no NCA table, we compare the `PKNCA` single-dose
+results (deterministic typical subject, `FFM = 56.1 kg`) against the exact
+one-compartment analytical identities (`AUC0-inf = Dose / (CL/F)`,
+`t1/2 = log(2) * (V/F) / (CL/F)`, `Tmax = log(ka / kel) / (ka - kel)`) using
+`nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca-compare}
+# Deterministic typical subject (FFM = 56.1 kg) single-dose 40 mg SC across ADA strata
+ev_sd_tv <- dplyr::bind_rows(lapply(seq_len(nrow(ada_strata)), function(k) {
+  doses <- tibble(
+    id = k, time = 0, amt = 40, evid = 1L, cmt = "depot",
+    FFM = 56.1, ADA_SIGNAL_TO_NOISE = ada_strata$ada_sn[k],
+    treatment = ada_strata$label[k]
+  )
+  obs <- tibble(
+    id = k,
+    time = sort(unique(c(seq(0, 14, by = 0.25), seq(15, 180, by = 1)))),
+    amt = NA_real_, evid = 0L, cmt = "central",
+    FFM = 56.1, ADA_SIGNAL_TO_NOISE = ada_strata$ada_sn[k],
+    treatment = ada_strata$label[k]
+  )
+  dplyr::bind_rows(doses, obs) |> dplyr::arrange(id, time, dplyr::desc(evid))
+}))
+
+sim_sd_tv <- rxode2::rxSolve(
+  mod_tv,
+  events = ev_sd_tv,
+  keep = c("treatment", "ADA_SIGNAL_TO_NOISE"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+sim_sd_tv_nca <- sim_sd_tv |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+
+conc_tv_obj <- PKNCA::PKNCAconc(
+  sim_sd_tv_nca, Cc ~ time | treatment + id,
+  concu = "mg/L", timeu = "day"
+)
+dose_tv_obj <- PKNCA::PKNCAdose(
+  ev_sd_tv |> dplyr::filter(evid == 1L) |> dplyr::select(id, time, amt, treatment),
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+nca_tv_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_tv_obj, dose_tv_obj, intervals = intervals_sd)
+)
+
+ka_val <- 0.0298 * 24
+vc_val <- 14.5
+analytical_ref <- ada_strata |>
+  mutate(
+    cl_val     = 0.862 * (ada_sn / 30)^0.292,
+    kel_val    = cl_val / vc_val,
+    tmax       = log(ka_val / kel_val) / (ka_val - kel_val),
+    cmax       = (40 / vc_val) * (ka_val / (ka_val - kel_val)) *
+                 (exp(-kel_val * tmax) - exp(-ka_val * tmax)),
+    aucinf.obs = 40 / cl_val,
+    half.life  = log(2) / kel_val
+  ) |>
+  dplyr::select(treatment = label, cmax, tmax, aucinf.obs, half.life)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_tv_res,
+  reference     = analytical_ref,
+  by            = "treatment",
+  units         = c(
+    cmax       = "mg/L",
+    tmax       = "day",
+    aucinf.obs = "mg*day/L",
+    half.life  = "day"
+  ),
+  tolerance_pct = 5
+)
+
+# Deterministic PKNCA vs exact closed form should agree within 5% on all metrics
+pct_vals <- suppressWarnings(as.numeric(gsub("[* %+]", "", cmp$`% diff`)))
+stopifnot(length(pct_vals) == nrow(cmp), all(!is.na(pct_vals)), max(abs(pct_vals)) < 5)
+
+knitr::kable(
+  cmp,
+  caption = "Typical-value simulated PKNCA vs exact analytical one-compartment reference (40 mg SC single dose, FFM = 56.1 kg). * differs by >5%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+For clinical context, the simulated steady-state troughs on 40 mg SC Q14D
+(`~7.7 mg/L` at `ADA-S/N = 1`, `~3.5 mg/L` at `ADA-S/N = 10`, `~1.4 mg/L` at
+`ADA-S/N = 100`, dropping below `0.5 mg/L` at `ADA-S/N > 300`) align closely with
+both Ding 2024 Figure 5B-C and the cross-sectional TDM cohort in Supplementary
+Table S5 (median `9.8 ug/mL` in remission at median `ADA-S/N = 2.49` vs median
+`0.19 ug/mL` at disease relapse at median `ADA-S/N = 68.25`), as well as with the
+ankylosing spondylitis steady-state exposure reported in Zeng et al. (2022) Table 5
+(`Cmax,ss ~ 8.6-9.1 ug/mL`, `AUC0-tau ~ 2475-2567 ug*h/mL = 103-107 mg*day/L`,
+comparable to the `ADA-S/N = 1` stratum's `125 mg*day/L`).
+
+# Assumptions and deviations
+
+- **Fixed absorption rate constant (`ka`) not printed in Ding 2024:** Ding 2024
+  Methods states that `KA` was fixed due to sparse pre-dose sampling and cites
+  Zeng et al. (2022) (ref 14) for the one-compartment structural model, but never
+  prints the numeric value of `KA`. The packaged model sets
+  `lka <- fixed(log(0.0298 * 24))` (`0.7152 1/day`), which is the typical `KA`
+  for ankylosing spondylitis patients in Zeng et al. (2022) Table 3 and Equation 7
+  (`TYPE = 1`, where `theta_TYPE,KA = -0.474` affects only healthy volunteers).
+  Because `ka` (`0.7152 1/day`, absorption half-life ~1 day) is much faster than
+  elimination (`kel ~ 0.022-0.085 1/day`), pre-dose trough concentrations at 14-day
+  intervals are insensitive to modest changes in `ka`. An open author query
+  (`kind: omission`) has been recorded to confirm the exact fixed value used in
+  Ding 2024.
+- **Fat-free mass (`FFM`) versus normal fat mass (`NFM`):** Ding 2024 Methods
+  describes introducing normal fat mass (`NFM`) based on Xue et al. (2017) (ref 15;
+  Holford NFM framework using Janmahasatian 2005 `FFM`), whereas the final model
+  equations in Supplementary Table S4 print `FFM / 56.1` (`Ffat = 0`, where
+  `56.1 kg` is standard adult male FFM). The model follows the printed
+  Supplementary Table S4 equations directly.
+- **Additive-only residual error in the final model:** Ding 2024 Methods states
+  that a combined (proportional + additive) residual error model was evaluated,
+  whereas Supplementary Table S4 reports only `Additive error (mg/L) = 0.410`
+  (RSE 21%), matching the homoscedastic scatter in Supplementary Figure S7B. The
+  model uses additive-only residual error (`Cc ~ add(addSd)`).
+- **IIV scale conversion:** Ding 2024 Results prose reports `35.4%` for `IIV_CL/F`
+  and Supplementary Table S4 prints `0.354 (RSE 13.6%)`. Using the standard
+  log-normal CV-to-variance conversion gives `etalcl ~ log(0.354^2 + 1) = 0.118064`
+  (SD `0.3436`). If Table S4's `0.354` was printed directly by Wings for NONMEM as
+  the log-scale SD (`omega`), the variance would be `0.354^2 = 0.125316` (~3%
+  difference in SD, with negligible effect on simulated percentile bands).
+- **Dosing regimen and virtual ADA trajectories:** Ding 2024 collected real-life
+  clinical trough samples without publishing individual dosing records or the
+  longitudinal ADA dataset. Simulations use the standard ankylosing spondylitis
+  regimen (40 mg SC every 14 days, consistent with Supplementary Table S5 and
+  Zeng 2022) and synthetic ADA-S/N trajectories matching Figures 3A-B and 5B-C,
+  with `covsInterpolation = "locf"` on a 1-day grid (verified against `"nocb"` to
+  agree within <2%).
+- **Covariate register addition:** The new canonical covariate
+  `ADA_SIGNAL_TO_NOISE` (with effect `e_ada_signal_to_noise_cl`) was ratified by
+  the maintainers on 2026-12-19 to represent uncalibrated assay signal-to-negative-control
+  ratios without conflating them with reciprocal dilution titers (`ADA_TITER`) or
+  calibrated concentrations (`CONC_ADA_NGML` / `CONC_ADA_AUML`).
+- **Errata check:** No erratum, corrigendum, or correction notice was present in
+  the PMC JATS XML record for PMC11374634 (verified 2026-12-20).

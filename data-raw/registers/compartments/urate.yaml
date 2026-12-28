@@ -1,0 +1,8 @@
+names:
+- urate
+role: Serum urate amount (mg).
+example_models:
+- HillMcManus_2017_febuxostat_lesinurad.R
+- Koomen_2020_dapagliflozin_uricacid.R
+gloss: canonical serum urate
+section: Purine metabolism (Hill-McManus 2017)

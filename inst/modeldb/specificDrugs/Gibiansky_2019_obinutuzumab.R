@@ -177,8 +177,8 @@ Gibiansky_2019_obinutuzumab <- function() {
     # Residual error (Table S5). Log-scale ('exponential') residual SD
     # W = sdL - (sdL - sdH) * C / (sd50 + C), equal to (sdL + sdH)/2 at
     # C = sd50 (Table S5 footnote), times exp(etaRUV); sigma^2 fixed to 1.
-    sdL <- 1.77; label("Log-scale residual SD at low concentrations (unitless)") # Table S5 sigma_L = 1.77
-    sdH <- 0.111; label("Log-scale residual SD at high concentrations (unitless)") # Table S5 sigma_H = 0.111
+    sdl <- 1.77; label("Log-scale residual SD at low concentrations (unitless)") # Table S5 sigma_L = 1.77
+    sdh <- 0.111; label("Log-scale residual SD at high concentrations (unitless)") # Table S5 sigma_H = 0.111
     sd50 <- 8.26; label("Concentration at which the residual SD is (sdL + sdH)/2 (ug/mL)") # Table S5 sigma_50 = 8.26 ug/mL
 
     # Inter-individual variability (Table S5; omega^2, log scale; the
@@ -238,7 +238,7 @@ Gibiansky_2019_obinutuzumab <- function() {
     Cc <- central / vc
 
     # Log-scale residual error: Y = log(IPRED) + W * EPS with EPS ~ N(0, 1).
-    w <- (sdL - (sdL - sdH) * Cc / (sd50 + Cc)) * exp(etaRUV)
+    w <- (sdl - (sdl - sdh) * Cc / (sd50 + Cc)) * exp(etaRUV)
     Cc ~ lnorm(w)
   })
 }

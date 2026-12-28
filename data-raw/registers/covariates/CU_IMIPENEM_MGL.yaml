@@ -1,0 +1,23 @@
+names:
+- CU_IMIPENEM_MGL
+type: continuous
+scope: specific
+units: mg/L
+description: Unbound imipenem plasma concentration
+source_aliases:
+- alias: Cipm
+  note: '`Cipm` -- spelling in `Yadav_2017_imipenem_tobramycin.R`.'
+  from: bullet
+example_models: Yadav_2017_imipenem_tobramycin.R
+notes: 'Reference: continuous; the reference is read from the model equations Time-varying
+  covariate supplied externally; the murine experiment delivered humanized exposure
+  via imipenem 60 or 77 mg/kg s.c. every 2 h (total daily doses 720 or 924 mg/kg),
+  targeting the plasma unbound concentration profiles of 4 or 5 g/day continuous infusion
+  (with a 1 g loading dose) in critically ill patients. The driver PK is the one-compartment
+  s.c. model of equations 1-3 with ka, ke, V/F and fu from the murine imipenem PK
+  reference (Katsube 2008) -- numerical PK parameter values not reported in the present
+  paper. Preclinical experimental input -- not in inst/references/covariate-columns.md
+  (the canonical register is for human pop-PK covariates and does not apply to this
+  in-vivo murine PD model).'
+gloss: canonical for time-varying unbound imipenem plasma concentration as a PD driver
+section: Drug exposure metrics

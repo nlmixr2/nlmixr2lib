@@ -1,0 +1,26 @@
+names:
+- READ_SITE
+type: binary
+scope: general
+units: (binary)
+description: 1 = the measurement was read (interpreted) at the clinical site by the
+  local investigator or site staff; 0 = the same kind of measurement read by a central,
+  independent reader (core laboratory or blinded central review). Per-observation
+  (per-row) indicator for endpoints whose raw acquisition (an echocardiogram, a scan,
+  an image) is read twice, once locally and once centrally, so the two reads of one
+  acquisition share the subject's random effects but differ systematically.
+reference_category: 0 (central core-laboratory / independent central read -- the standardized
+  read that trials usually take as the primary endpoint).
+example_models:
+- Lutz_2026_aficamten_lvot_gradient_valsalva.R
+- Lutz_2026_aficamten_lvef.R
+notes: General scope so that any locally-vs-centrally read endpoint can reuse it (investigator-assessed
+  vs blinded-independent-central-review tumour response, site vs central ECG or imaging
+  reads). Distinct from `ASSAY_OSA_LOCAL`, which contrasts the LABORATORY that ran
+  a bioanalytical assay on a sample, not who interpreted an image, and from `OBSTYPE`,
+  which is a two-level observer code tied to one VAS dataset. In Lutz 2026 dose titration
+  was guided by site reads while core-laboratory reads were the trial endpoints, so
+  a simulation of titration rules uses `READ_SITE = 1` for the decisions and `READ_SITE
+  = 0` for the reported endpoints.
+gloss: canonical for the clinical-site-read vs central-read measurement-reading indicator
+section: Formulation / assay / study

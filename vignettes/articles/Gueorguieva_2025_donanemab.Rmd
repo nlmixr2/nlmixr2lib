@@ -1,0 +1,634 @@
+---
+title: "Donanemab (Gueorguieva 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Donanemab (Gueorguieva 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+options(cli.progress_show_after = Inf)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Gueorguieva 2025 reports three layers of donanemab modelling in early
+symptomatic Alzheimer's disease: a population PK model, an exposure-amyloid
+plaque indirect-response model driven by the individual PK, and iADRS /
+CDR-SB disease-progression models. The first two are packaged here as two
+model files; the disease-progression models are not, because the paper does
+not report their parameter estimates (see *Assumptions and deviations*).
+
+* Citation: `r rxode2::rxode(readModelDb("Gueorguieva_2025_donanemab"))$reference`
+* PK model: `r rxode2::rxode(readModelDb("Gueorguieva_2025_donanemab"))$description`
+* Amyloid model: `r rxode2::rxode(readModelDb("Gueorguieva_2025_donanemab_amyloid"))$description`
+* Article: <https://doi.org/10.1002/alz.70491> (open access; PMC12265020)
+
+# Population
+
+The PK model was fitted to serum donanemab concentrations from 2131 treated
+participants in four studies: the phase 1b study (n = 46), TRAILBLAZER-ALZ
+(n = 131), TRAILBLAZER-EXT Part B (n = 54) and TRAILBLAZER-ALZ 2 including its
+safety addendum (n = 1900). Mean age was 74.0 years (54-88), mean weight
+73.8 kg (31.8-157), 55.0% were female, 89.9% White, 6.3% Asian and 2.9% Black,
+and 66.4% carried APOE e4 (Gueorguieva 2025 Table 1, PK analysis column).
+
+The amyloid model used 2023 participants (1022 donanemab, 1001 placebo; mean
+age 73.2 years, mean weight 71.9 kg, 56.5% female), including 271 participants
+with off-treatment plaque data after amyloid clearance (Table 1, Amyloid PET
+column; Results).
+
+Donanemab was given by IV infusion every 4 weeks; the phase 2 and 3 studies
+used 700 mg for three doses and 1400 mg thereafter, with a blinded switch to
+placebo once plaque fell below 11 Centiloids (CL) on one scan, or below 25 CL
+on two consecutive scans, at weeks 24 and 52.
+
+The same information is available programmatically via the `population`
+element of each model, e.g.
+`readModelDb("Gueorguieva_2025_donanemab")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its source. They are
+collected here.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` | log(0.0255) L/h | Supplementary Table 1, final model CL |
+| `lvc` | log(3.36) L | Supplementary Table 1, V1 |
+| `lvp` | log(4.83) L | Supplementary Table 1, V2 |
+| `lq` | log(0.0200) L/h | Supplementary Table 1, Q |
+| `e_wt_cl_q` | 0.8 (fixed) | Methods 'Population PK model'; Supplementary Table 1 footnotes a, d |
+| `e_wt_vc_vp` | 1 (fixed) | Methods; Supplementary Table 1 footnotes b, c |
+| `e_ada_titer_cl` | 0.0487 | Supplementary Table 1, 'Effect of titer'; footnote e |
+| `etalcl`, `etalvc`, `etalvp` | 0.060155, 0.034371, 0.632187 | Supplementary Table 1 BPV 24.9%, 18.7%, 93.9%; footnote g (omega^2 = log(1 + CV^2)) |
+| `propSd`, `addSd` | 0.444, 0.0915 ug/mL | Supplementary Table 1, residual 44.4% and 91.5 ng/mL |
+| `lrbase` | log(101) CL | Supplementary Table 2, baseline amyloid plaque |
+| `boxcox_lrbase` | -0.576 | Supplementary Table 2, Box-Cox shape of the baseline |
+| `lkout` | log(ln(2) / 151,000 h) | Supplementary Table 2, plaque removal half-life 151,000 h (17.2 years, Results) |
+| `lemax` | log(90.3) | Supplementary Table 2, treatment effect |
+| `lcthres` | log(15.2) ug/mL | Supplementary Table 2, threshold concentration |
+| `rmin_plaque` | 0 (fixed) | Methods: scaler 'centered around 0 Centiloid' |
+| `etalrbase`, `etalkout` | 0.099238, 0.44245 | Supplementary Table 2 BPV 32.3%, 74.6% (log-normal conversion) |
+| `etarmin_plaque` | 529 | Supplementary Table 2, plaque scaler SD 23.0 CL |
+| `addSd`, `propSd` (amyloid) | 2.82 CL, 0.138 | Supplementary Table 2, residual |
+| CL, V1, V2, Q equations | n/a | Supplementary Table 1 footnotes a-e |
+| `d/dt(plaque)` | n/a | Methods 'Exposure-response (amyloid plaque) model'; Shcherbinin 2022 eMethods (kin = baseline x kout, stimulation of kout) |
+| Threshold switch | n/a | Methods (threshold model); Supplementary Table 2 |
+
+# Exact checks against printed values
+
+These checks evaluate the packaged parameters in closed form, so the
+tolerances only absorb the paper's rounding.
+
+```{r exact-checks}
+est_pk <- with(rxode2::rxode(readModelDb("Gueorguieva_2025_donanemab"))$iniDf,
+               setNames(est, name))
+est_am <- with(rxode2::rxode(readModelDb("Gueorguieva_2025_donanemab_amyloid"))$iniDf,
+               setNames(est, name))
+
+# Terminal (beta-phase) half-life of the typical participant, in days
+terminal_half_life_days <- function(wt, titer) {
+  cl <- exp(est_pk[["lcl"]]) * (wt / 72)^est_pk[["e_wt_cl_q"]] *
+    (1 + est_pk[["e_ada_titer_cl"]] * log(max(titer, 1)))
+  vc <- exp(est_pk[["lvc"]]) * (wt / 72)^est_pk[["e_wt_vc_vp"]]
+  vp <- exp(est_pk[["lvp"]]) * (wt / 72)^est_pk[["e_wt_vc_vp"]]
+  q <- exp(est_pk[["lq"]]) * (wt / 72)^est_pk[["e_wt_cl_q"]]
+  k10 <- cl / vc
+  k12 <- q / vc
+  k21 <- q / vp
+  s <- k10 + k12 + k21
+  beta <- (s - sqrt(s^2 - 4 * k10 * k21)) / 2
+  log(2) / beta / 24
+}
+
+# Figure 1A: steady-state AUC relative to the 72-kg reference is
+# (WT/72)^-0.8, because AUCss = dose / CL.
+auc_ratio <- function(wt) (wt / 72)^-est_pk[["e_wt_cl_q"]]
+
+# Figure 5 legend: baseline-plaque quartile limits 80.9 / 101 / 123 CL,
+# from the Box-Cox transformed baseline.
+z <- qnorm(c(0.25, 0.5, 0.75)) * sqrt(0.099238)
+lam <- est_am[["boxcox_lrbase"]]
+rbase_quartiles <- exp(est_am[["lrbase"]] + (exp(z)^lam - 1) / lam)
+
+exact <- tibble::tibble(
+  Check = c(
+    "Terminal half-life, 72 kg, titer 1:2560 (days)",
+    "Terminal half-life, 72 kg, no ADA (days)",
+    "AUCss ratio, 48 kg vs 72 kg",
+    "AUCss ratio, 104 kg vs 72 kg",
+    "Plaque removal half-life (years)",
+    "Baseline plaque, 25th percentile (CL)",
+    "Baseline plaque, median (CL)",
+    "Baseline plaque, 75th percentile (CL)"
+  ),
+  Published = c(12.1, NA, 1.39, 0.745, 17.2, 80.9, 101, 123),
+  Packaged = c(
+    terminal_half_life_days(72, 2560),
+    terminal_half_life_days(72, 1),
+    auc_ratio(48),
+    auc_ratio(104),
+    log(2) / exp(est_am[["lkout"]]) / (24 * 365.25),
+    rbase_quartiles
+  )
+)
+knitr::kable(exact, digits = 3)
+
+stopifnot(
+  abs(terminal_half_life_days(72, 2560) - 12.1) < 0.06,
+  abs(auc_ratio(48) / 1.39 - 1) < 0.015,
+  abs(auc_ratio(104) / 0.745 - 1) < 0.005,
+  abs(log(2) / exp(est_am[["lkout"]]) / (24 * 365.25) - 17.2) < 0.05,
+  all(abs(rbase_quartiles / c(80.9, 101, 123) - 1) < 0.01)
+)
+```
+
+The 12.1-day half-life is reproduced only with the titer term at a 1:2560
+titer, as the paper states; without antidrug antibodies the packaged typical
+half-life is about 14.4 days. The match also confirms that the titer enters
+through its natural logarithm. The Box-Cox baseline quartiles fall within 0.4%
+of the Figure 5 limits, which confirms both the Petersson Box-Cox form and the
+log-normal conversion of the 32.3% CV.
+
+# Population PK simulation
+
+## Virtual cohort
+
+The PK cohort draws baseline weight from a normal distribution with mean
+73.8 kg and SD 15 kg, truncated to the observed 31.8-157 kg range. The
+observed titer time courses behind Figures 1B and 2 are not published, so the
+simulations use two titer scenarios: ADA-negative (`ADA_TITER = 1`, no effect
+on CL) and a constant 1:2560 titer, the paper's own reference for the
+typical half-life. The paper's sampled-titer results should fall between
+them.
+
+```{r pk-cohort}
+rxode2::rxSetSeed(2025)
+set.seed(2025)
+
+wk <- 168 # hours per week
+dose_weeks <- seq(0, 72, by = 4)
+rel_grid <- c(0, 0.5, 1, 2, 4, 8, 24, 48, 96, 168, 336, 504, 671.5)
+obs_times <- sort(unique(c(
+  seq(0, 76, by = 1) * wk,
+  12 * wk + rel_grid,
+  68 * wk + rel_grid
+)))
+
+make_pk_cohort <- function(n, regimen, titer, id_offset) {
+  wt <- pmin(pmax(rnorm(n, 73.8, 15), 31.8), 157)
+  ids <- id_offset + seq_len(n)
+  first3 <- seq_along(dose_weeks) <= 3
+  doses <- tidyr::expand_grid(id = ids, k = seq_along(dose_weeks)) |>
+    mutate(
+      WT = wt[id - id_offset],
+      time = dose_weeks[k] * wk,
+      amt = if (regimen == "700/1400 mg Q4W") {
+        ifelse(first3[k], 700, 1400)
+      } else {
+        ifelse(first3[k], 10, 20) * WT
+      },
+      evid = 1L,
+      dur = 0.5
+    ) |>
+    select(-k)
+  obs <- tidyr::expand_grid(id = ids, time = obs_times) |>
+    mutate(WT = wt[id - id_offset], amt = 0, evid = 0L, dur = 0)
+  bind_rows(doses, obs) |>
+    mutate(
+      cmt = "central",
+      ADA_TITER = titer,
+      regimen = regimen,
+      scenario = ifelse(titer == 1, "ADA-negative", "titer 1:2560")
+    ) |>
+    arrange(id, time, desc(evid))
+}
+
+n_arm <- 200
+pk_events <- bind_rows(
+  make_pk_cohort(n_arm, "700/1400 mg Q4W", 1, 0L),
+  make_pk_cohort(n_arm, "10/20 mg/kg Q4W", 1, 200L),
+  make_pk_cohort(n_arm, "700/1400 mg Q4W", 2560, 400L),
+  make_pk_cohort(n_arm, "10/20 mg/kg Q4W", 2560, 600L)
+)
+stopifnot(!anyDuplicated(pk_events[pk_events$evid == 1, c("id", "time")]))
+```
+
+## Simulation
+
+```{r pk-simulate}
+mod_pk <- readModelDb("Gueorguieva_2025_donanemab")
+sim_pk <- rxode2::rxSolve(
+  mod_pk,
+  events = pk_events,
+  keep = c("regimen", "scenario"),
+  returnType = "data.frame"
+)
+```
+
+## Serum concentration time course
+
+```{r pk-vpc, fig.width = 7, fig.height = 4}
+sim_pk |>
+  filter(time %in% (seq(1, 76, by = 1) * wk), regimen == "700/1400 mg Q4W") |>
+  group_by(scenario, week = time / wk) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = median(Cc),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(week, Q50, colour = scenario, fill = scenario)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.2, colour = NA) +
+  geom_line() +
+  geom_hline(yintercept = 15.2, linetype = "dashed") +
+  scale_y_log10() +
+  labs(
+    x = "Time (weeks)", y = "Serum donanemab (ug/mL)",
+    colour = NULL, fill = NULL,
+    title = "Weekly samples, 700 mg x3 then 1400 mg Q4W",
+    caption = paste(
+      "Median and 90% interval of 200 virtual participants per scenario.",
+      "Dashed line: the 15.2 ug/mL threshold of the amyloid model."
+    )
+  ) +
+  theme_bw()
+```
+
+## PKNCA: steady state and accumulation
+
+```{r pknca}
+nca_conc <- sim_pk |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, regimen, scenario)
+nca_dose <- pk_events |>
+  filter(evid == 1) |>
+  select(id, time, amt, regimen, scenario)
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ time | scenario + regimen + id)
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | scenario + regimen + id)
+intervals <- data.frame(
+  start = c(12 * wk, 68 * wk),
+  end = c(16 * wk, 72 * wk),
+  cmax = c(FALSE, TRUE),
+  cmin = c(FALSE, TRUE),
+  cav = c(FALSE, TRUE),
+  auclast = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_df <- as.data.frame(nca_res)
+```
+
+Figure 2 of the paper shows the steady-state distributions for flat
+(700/1400 mg) and weight-based (10/20 mg/kg) dosing as box plots. The medians
+below were read from those panels by the maintainers. The paper's
+simulation sampled observed titer time courses, so its medians are expected to
+lie between the two packaged scenarios.
+
+```{r nca-compare}
+fig2 <- data.frame(
+  regimen = c("700/1400 mg Q4W", "10/20 mg/kg Q4W"),
+  cmax = c(430, 440),
+  cmin = c(13, 13),
+  cav = c(64, 65),
+  auclast = c(43000, 43500)
+)
+reference <- bind_rows(
+  mutate(fig2, scenario = "ADA-negative"),
+  mutate(fig2, scenario = "titer 1:2560")
+)
+ss <- nca_df |>
+  filter(start == 68 * wk, PPTESTCD %in% c("cmax", "cmin", "cav", "auclast"))
+
+tbl <- nlmixr2lib::ncaComparisonTable(
+  ss, reference,
+  by = c("scenario", "regimen"),
+  units = c(cmax = "ug/mL", cmin = "ug/mL", cav = "ug/mL", auclast = "h*ug/mL")
+)
+knitr::kable(tbl, caption = "Steady state (weeks 68-72) vs Figure 2 medians")
+attr(tbl, "footnote")
+
+med_ss <- ss |>
+  group_by(scenario, regimen, PPTESTCD) |>
+  summarise(med = median(PPORRES), .groups = "drop")
+auc_med <- function(sc, rg) {
+  med_ss$med[med_ss$scenario == sc & med_ss$regimen == rg & med_ss$PPTESTCD == "auclast"]
+}
+
+accum <- nca_df |>
+  filter(PPTESTCD == "auclast") |>
+  select(id, scenario, regimen, start, PPORRES) |>
+  pivot_wider(names_from = start, values_from = PPORRES) |>
+  mutate(ratio = .data[[as.character(68 * wk)]] / .data[[as.character(12 * wk)]])
+accum_med <- accum |>
+  group_by(scenario, regimen) |>
+  summarise(`Median AUC accumulation (wk 68-72 / wk 12-16)` = median(ratio), .groups = "drop")
+knitr::kable(accum_med, digits = 3)
+
+stopifnot(
+  # The sampled-titer AUC of Figure 2 lies between the two titer scenarios.
+  auc_med("titer 1:2560", "700/1400 mg Q4W") < 43000,
+  auc_med("ADA-negative", "700/1400 mg Q4W") > 43000,
+  # Flat and weight-based dosing give similar exposure (Figure 2; Results).
+  abs(auc_med("ADA-negative", "10/20 mg/kg Q4W") /
+    auc_med("ADA-negative", "700/1400 mg Q4W") - 1) < 0.1,
+  # Discussion: accumulation < 1.3-fold with every-4-week dosing.
+  all(accum_med[[3]] < 1.3)
+)
+```
+
+Peak concentrations agree with Figure 2 under either titer scenario, because
+Cmax depends on the volumes rather than on clearance. AUC, average and trough
+concentrations from the paper's sampled titers fall between the ADA-negative
+and 1:2560 scenarios, as expected, since antidrug antibodies developed in most
+treated participants. Flat and weight-based dosing give similar exposure,
+which is the paper's basis for adopting flat dosing.
+
+# Amyloid plaque simulation
+
+## Virtual cohort and dose-stopping rule
+
+The amyloid simulation reproduces the paper's design (Methods): donanemab
+700 mg for three doses, then 1400 mg every 4 weeks to week 72, with the dose
+switched to placebo when the individual predicted plaque at week 24 is below
+11 CL, or at week 52 when it is below 11 CL or when both the week-24 and
+week-52 values are below 25 CL. A placebo arm of the same size is added.
+Participant random effects are drawn once and reused in both simulation stages,
+so a participant's plaque decides their own dosing. The cohort is
+ADA-negative, the paper's reference participant for Figure 1. A titer of
+1:2560 is run as a sensitivity scenario.
+
+```{r amyloid-cohort}
+mod_am <- readModelDb("Gueorguieva_2025_donanemab_amyloid")
+ui_am <- rxode2::rxode(mod_am)
+om <- ui_am$omega
+stopifnot(all(om[upper.tri(om)] == 0))
+
+n_am <- 200
+draw_etas <- function(n, id_offset) {
+  e <- as.data.frame(lapply(diag(om), function(v) rnorm(n, 0, sqrt(v))))
+  e$id <- id_offset + seq_len(n)
+  e$WT <- pmin(pmax(rnorm(n, 71.9, 14), 36), 126.8)
+  e
+}
+etas_don <- draw_etas(n_am, 0L)
+etas_pbo <- draw_etas(n_am, 1000L)
+
+# Typical-value solves with the drawn etas supplied as parameters; the
+# residual error is not added because dosing decisions used the predicted
+# plaque (Methods).
+mod_am_ipred <- rxode2::zeroRe(ui_am)
+solve_ipred <- function(events, params) {
+  withCallingHandlers(
+    rxode2::rxSolve(mod_am_ipred, events, params = params, returnType = "data.frame"),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w))) invokeRestart("muffleWarning")
+    }
+  )
+}
+
+make_am_events <- function(p, stop_week, end_week, titer, step_week = 2) {
+  obs <- sort(unique(c(seq(0, end_week, by = step_week), 24, 52, 76))) * wk
+  bind_rows(lapply(seq_len(nrow(p)), function(i) {
+    dw <- dose_weeks[dose_weeks < stop_week[i]]
+    bind_rows(
+      data.frame(
+        id = rep(p$id[i], length(dw)), time = dw * wk, evid = rep(1L, length(dw)),
+        amt = ifelse(seq_along(dw) <= 3, 700, 1400), dur = rep(0.5, length(dw))
+      ),
+      data.frame(id = p$id[i], time = obs, evid = 0L, amt = 0, dur = 0)
+    )
+  })) |>
+    mutate(
+      cmt = ifelse(evid == 1L, "central", "plaque"),
+      WT = p$WT[match(id, p$id)],
+      ADA_TITER = titer
+    ) |>
+    arrange(id, time, desc(evid))
+}
+
+simulate_trial <- function(p, titer) {
+  stage1 <- solve_ipred(make_am_events(p, rep(Inf, nrow(p)), 76, titer), p)
+  at_week <- function(w) {
+    stage1 |>
+      filter(time == w * wk) |>
+      distinct(id, .keep_all = TRUE) |>
+      arrange(match(id, p$id)) |>
+      pull(plaque)
+  }
+  p24 <- at_week(24)
+  p52 <- at_week(52)
+  stop_week <- ifelse(p24 < 11, 24, ifelse(p52 < 11 | (p24 < 25 & p52 < 25), 52, Inf))
+  stage2 <- solve_ipred(make_am_events(p, stop_week, 76, titer), p)
+  stage2$stop_week <- stop_week[match(stage2$id, p$id)]
+  stage2
+}
+```
+
+```{r amyloid-simulate}
+sim_don <- simulate_trial(etas_don, titer = 1) |> mutate(scenario = "ADA-negative")
+sim_don_ada <- simulate_trial(etas_don, titer = 2560) |> mutate(scenario = "titer 1:2560")
+sim_pbo <- solve_ipred(
+  make_am_events(etas_pbo, rep(-Inf, n_am), 76, 1),
+  etas_pbo
+)
+
+# Placebo plaque stays exactly at the individual baseline: the two sides use
+# the same drawn parameters, so the only difference is solver error.
+stopifnot(max(abs(sim_pbo$plaque - sim_pbo$rbase)) < 1e-6)
+
+sim_don |>
+  distinct(id, stop_week) |>
+  count(`Week dosing stopped` = ifelse(is.finite(stop_week), stop_week, "never")) |>
+  knitr::kable()
+```
+
+## Figure 5: time to amyloid clearance by baseline quartile
+
+```{r figure-5, fig.width = 7, fig.height = 4}
+cuts <- c(-Inf, 80.9, 101, 123, Inf)
+fig5 <- bind_rows(sim_don, sim_don_ada) |>
+  mutate(quartile = cut(rbase, cuts, labels = c("Q1", "Q2", "Q3", "Q4"))) |>
+  group_by(scenario, quartile, week = time / wk) |>
+  summarise(pct = 100 * mean(plaque < 24.1), .groups = "drop")
+
+ggplot(fig5, aes(week, pct, colour = quartile)) +
+  geom_line() +
+  facet_wrap(~scenario) +
+  labs(
+    x = "Time (weeks)", y = "Participants < 24.1 CL (%)", colour = "Baseline",
+    title = "Percentage with amyloid clearance by baseline quartile",
+    caption = paste(
+      "Replicates Figure 5 of Gueorguieva 2025 (quartile limits 80.9, 101,",
+      "123 CL). 200 virtual participants per scenario."
+    )
+  ) +
+  theme_bw()
+
+overall <- bind_rows(sim_don, sim_don_ada) |>
+  filter(time %in% (c(24, 52, 76) * wk)) |>
+  group_by(scenario, week = time / wk) |>
+  summarise(`Simulated (%)` = 100 * mean(plaque < 24.1), .groups = "drop") |>
+  left_join(
+    # Mean of the four quartile curves of Figure 5, read by the maintainers.
+    data.frame(week = c(24, 52, 76), `Figure 5 (%)` = c(37, 62, 74.5), check.names = FALSE),
+    by = "week"
+  )
+knitr::kable(overall, digits = 1)
+
+pct_at <- function(sc, w) overall$`Simulated (%)`[overall$scenario == sc & overall$week == w]
+stopifnot(
+  pct_at("ADA-negative", 24) > 20, pct_at("ADA-negative", 24) < 60,
+  pct_at("ADA-negative", 76) > 60, pct_at("ADA-negative", 76) < 92
+)
+```
+
+The published curves (Q1 about 50%, 70% and 79% at weeks 24, 52 and 76; Q4
+about 27%, 55% and 70%) lie between, or close to, the ADA-negative and 1:2560
+scenarios, and the ordering by baseline quartile is reproduced. With 200
+virtual participants per scenario, each quartile curve rests on about 50
+participants, so the curves above are noisier than the published ones.
+
+## Figure 4: plaque after completing treatment at week 24
+
+Figure 4 follows participants who reached < 11 CL at week 24 and stopped
+active treatment. Panel A covers 1.5 years and panel C extrapolates to
+15 years.
+
+```{r figure-4, fig.width = 7, fig.height = 4}
+cleared <- etas_don[etas_don$id %in% sim_don$id[sim_don$stop_week == 24], ]
+sim_long <- solve_ipred(
+  make_am_events(cleared, rep(24, nrow(cleared)), 15 * 52, 1, step_week = 4),
+  cleared
+)
+
+sim_long |>
+  group_by(year = time / wk / 52) |>
+  summarise(
+    Q05 = quantile(plaque, 0.05),
+    Q50 = median(plaque),
+    Q95 = quantile(plaque, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(year, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  geom_hline(yintercept = 24.1, linetype = "dashed") +
+  labs(
+    x = "Time (years)", y = "Amyloid plaque (CL)",
+    title = "Cleared at week 24, then off treatment",
+    caption = paste0(
+      "Replicates Figure 4A/C of Gueorguieva 2025. Median and 90% interval of the ",
+      nrow(cleared), " virtual participants who stopped at week 24."
+    )
+  ) +
+  theme_bw()
+
+fig4 <- sim_long |>
+  filter(time %in% (c(0, 24, 76, 5 * 52, 10 * 52, 15 * 52) * wk)) |>
+  group_by(week = time / wk) |>
+  summarise(`Simulated median (CL)` = median(plaque), .groups = "drop") |>
+  mutate(
+    Timepoint = c("Baseline", "Week 24", "Week 76", "Year 5", "Year 10", "Year 15"),
+    # Read from Figure 4A and 4C by the maintainers.
+    `Figure 4 median (CL)` = c(93, -2, 4, 23, 42, 55)
+  ) |>
+  select(Timepoint, `Figure 4 median (CL)`, `Simulated median (CL)`)
+knitr::kable(fig4, digits = 1)
+
+med_at <- function(w) median(sim_long$plaque[sim_long$time == w * wk])
+stopifnot(
+  med_at(24) > -12, med_at(24) < 8,
+  med_at(15 * 52) > 25, med_at(15 * 52) < 80
+)
+
+rate <- sim_long |>
+  filter(time %in% (c(24, 76) * wk)) |>
+  group_by(id) |>
+  summarise(rate = diff(plaque) / (52 / 52.1775), .groups = "drop")
+```
+
+The virtual participants who cleared by week 24 start close to Figure 4A's
+median baseline, fall to around 0 CL at week 24 and then reaccumulate slowly
+towards their own baseline, at the 17.2-year plaque half-life. Over weeks
+24-76 the individual reaccumulation rates have a median of
+`r round(median(rate$rate), 1)` CL/year (interquartile range
+`r round(quantile(rate$rate, 0.25), 1)` to `r round(quantile(rate$rate, 0.75), 1)`).
+The paper reports 2.8 CL/year (95% CI 2.16, 3.11) without saying how the rate
+was computed. The individual rates are strongly skewed, because the degradation
+rate constant has 74.6% IIV and the participants who clear fastest are those
+with the largest rate constants, so a median over a few dozen virtual
+participants moves by a CL/year or more between cohorts. Read from the
+figure, the paper's own Figure 4 medians rise by about 6 CL over the first
+off-treatment year and by about 4 CL/year on average over 15 years.
+
+# Assumptions and deviations
+
+* **Disease-progression models are not packaged.** The paper refits the iADRS
+  and CDR-SB Richards-logistic / beta-regression models, which follow its
+  references 8 and 13, to TRAILBLAZER-ALZ and TRAILBLAZER-ALZ 2. It reports
+  only the slowing of progression (29.3% iADRS, 31.7% CDR-SB overall; 33.2%
+  and 36.3% in the low-medium tau group) and Figure 6, with no parameter
+  table in the article or the supplement. Fitting the curves of Figure 6 would
+  make it the maintainers' model, so these sub-models are left out until
+  the estimates are available.
+* **Amyloid model structure.** The paper describes the model in prose, as
+  in Shcherbinin 2022 (eMethods): an indirect response with kin = baseline x
+  kout, so that placebo plaque stays stable, plaque(0) = baseline, and drug
+  stimulation of kout. The packaged equations make three choices the text
+  implies without printing the equations:
+  1. The stimulation is `kout * (1 + emax)` while serum donanemab is at or
+     above the threshold and `kout` below it. Table 2 gives the treatment
+     effect without units, which fits a dimensionless multiplier.
+  2. The 'scaler' (normally distributed, centred on 0 CL, SD 23.0 CL) is an
+     individual floor `rmin`. Degradation acts on the plaque above it and
+     production is `kout * (baseline - rmin)`, so baseline and placebo levels
+     stay at the individual baseline while each treated trajectory can fall to
+     its own minimum, including below 0 CL. This is algebraically the same as
+     scaling a standard indirect-response trajectory towards the floor in
+     proportion to the fraction of plaque removed. Adding the scaler to the
+     observation instead would contradict 'baseline amyloid plaque level as
+     an initial condition'.
+  3. The baseline IIV uses the Petersson (2009) Box-Cox form, with omega^2 =
+     log(1 + CV^2) for the reported 32.3% CV. The Figure 5 quartile limits
+     confirm both (see *Exact checks*).
+
+  The reproduction of Figures 4 and 5 above supports these choices.
+* **Half-life parameterisation.** The paper estimates the plaque removal
+  half-life with log-normal IIV. The model uses the equivalent rate constant
+  `kout = ln(2) / half-life` with the same variance: the sign of eta reverses,
+  which leaves the distribution unchanged.
+* **ADA titer encoding.** The paper does not say how ADA-negative records were
+  coded in `ln(titer(t))`. The model treats any titer below 1 as 1, so
+  ADA-negative records give no effect whether they are coded 0 or 1. The
+  observed titer time courses behind Figures 1B and 2 are not published, so
+  the simulations bracket them with ADA-negative and 1:2560 scenarios.
+* **Infusion duration.** The paper does not state it; the simulations use
+  30 minutes. This affects only the minutes around each peak.
+* **Virtual cohorts.** Weights are normal draws matched to the Table 1 means
+  and ranges, with an assumed SD (15 kg for the PK cohort, 14 kg for the
+  amyloid cohort). Cohorts are capped at 200 per arm, against 1500 to 10,000
+  in the paper, so the percentiles of the figures above carry Monte-Carlo
+  noise of a few percentage points.
+* **Dose-stopping rule.** The week-24 or week-52 dose is the first one
+  replaced by placebo once the stopping criterion is met, and decisions use
+  the individual predicted plaque, as the Methods describe.
+* **Values read from figures.** The Figure 2 medians, the Figure 5 quartile
+  curves and the Figure 4 medians were read from the published images by
+  the maintainers and are approximate.
+* **Not reproduced.** Figure 1B needs the unpublished titer time courses.
+  Figure 7 needs the baseline-plaque distribution of the TRAILBLAZER-ALZ 2
+  safety addendum, of which only the mean (82.5 CL) is given. The
+  disease-progression Figure 6 is not reproduced because those models are
+  not packaged.
+* **Literature check.** No erratum or correction was found for this article
+  as of 2026-12-22.

@@ -1,0 +1,10 @@
+names:
+- cumhaz_drop
+role: Dropout cumulative-hazard state.
+source_aliases:
+- alias: cumHaz_drop
+  note: '`cumHaz_drop` -- prior canonical name (pre-2026-06-19 lowercase standardization).'
+  from: bullet
+example_models: Schindler_2016_sunitinib.R
+gloss: canonical dropout cumulative-hazard
+section: Survival / dropout cumulative-hazard compartments

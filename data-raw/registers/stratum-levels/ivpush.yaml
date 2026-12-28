@@ -1,0 +1,21 @@
+names:
+- ivpush
+- ivinf
+type_qualifier: IV administration mode
+role: Subgroup of a parameter estimated separately for a short intravenous injection
+  (push, `ivpush`, `REGIMEN_IVPUSH` = 1) and for an intravenous infusion (`ivinf`,
+  `REGIMEN_IVPUSH` = 0) of the same drug.
+source_aliases:
+- alias: injection
+  note: '`injection` / `infusion`; `D1 (injection)` / `D1 (infusion)`.'
+  from: header
+- alias: infusion
+  note: '`injection` / `infusion`; `D1 (injection)` / `D1 (infusion)`.'
+  from: header
+example_models:
+- Chakraborty_2009_daptomycin.R
+- Chakraborty_2009_daptomycin_renal.R
+notes: Both modes are intravenous, so these are not route levels (`iv`); `ivinf` is
+  not the continuous infusion of `REGIMEN_CONTINF`.
+gloss: intravenous administration-mode stratum levels
+section: Stratum-suffixed parameters
