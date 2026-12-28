@@ -9128,6 +9128,10 @@ navbar:
         href: articles/Cheng_2019_lobaplatin.html
       - text: "Lonafarnib (Canini 2017)"
         href: articles/Canini_2017_lonafarnib.html
+      - text: "Lonapegsomatropin igf1 conc (Lin 2022)"
+        href: articles/Lin_2022_lonapegsomatropin.html
+      - text: "Lonapegsomatropin igf1 sds (Lin 2022)"
+        href: articles/Lin_2022_lonapegsomatropin.html
       - text: "LoncastuximabTesirine tg32mouse adc (Nakagawa 2026)"
         href: articles/Nakagawa_2026_adc_fcrn_mouse.html
       - text: "LoncastuximabTesirine tg32mouse tab (Nakagawa 2026)"
@@ -20425,6 +20429,7 @@ articles:
   - articles/Lin_2021_vancomycin
   - articles/Lin_2022_PF05251749
   - articles/Lin_2022_aducanumab_qsp
+  - articles/Lin_2022_lonapegsomatropin
   - articles/Lin_2023_asparaginaseErwiniaRecombinant
   - articles/Lin_2024_TB_multistate
   - articles/Lin_2024_adverseEvent_markov

@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Walker 2022 nitazoxanide / tizoxanide ([doi:10.1002/cpt.2463](https://doi.org/10.1002/cpt.2463)) -- healthy adults in a phase I SARS-CoV-2 repurposing trial.
+- Add Lin 2022 lonapegsomatropin steady-state weekly average IGF-1 prediction models ([doi:10.1210/jendso/bvab168](https://doi.org/10.1210/jendso/bvab168)) -- children with growth hormone deficiency.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
