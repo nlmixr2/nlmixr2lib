@@ -14718,6 +14718,8 @@ navbar:
         href: articles/Ji_2025_TDI01.html
       - text: "TF 505 (Matsumoto 2005)"
         href: articles/Matsumoto_2005_TF_505.html
+      - text: "THY1773 (Inatani 2021)"
+        href: articles/Inatani_2021_THY1773.html
       - text: "TQB3203 (Li 2023)"
         href: articles/Li_2023_TQB3203.html
       - text: "Tacrine (Holford 1992)"
@@ -19484,6 +19486,7 @@ articles:
   - articles/Igler_2021_antimicrobial_resistance_qsp
   - articles/Iida_2008_nicorandil
   - articles/Iihara_2026_nk1_receptor_occupancy
+  - articles/Inatani_2021_THY1773
   - articles/Inauen_2025_livestock_growth
   - articles/Inauen_2026_pfos_livestock
   - articles/Innes_2018_stavudine

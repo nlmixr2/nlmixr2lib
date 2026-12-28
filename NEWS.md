@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Reeves 2021 HIV-1 primary infection viral dynamics ([doi:10.1098/rsif.2021.0314](https://doi.org/10.1098/rsif.2021.0314)) -- untreated adults with acute HIV-1 infection from the RV217 cohort.
+- Add Inatani 2021 THY1773 ([doi:10.1002/bdd.2273](https://doi.org/10.1002/bdd.2273)) -- healthy adult volunteers; oral PK plus V1B receptor-occupancy Emax model.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

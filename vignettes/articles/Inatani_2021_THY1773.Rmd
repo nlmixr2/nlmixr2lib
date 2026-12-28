@@ -1,0 +1,295 @@
+---
+title: "THY1773 (Inatani 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{THY1773 (Inatani 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Inatani_2021_THY1773"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Inatani_2021_THY1773"))$description`
+* Article: <https://doi.org/10.1002/bdd.2273>
+
+THY1773 (clinical capsule TS-121) is a selective arginine-vasopressin V1B
+receptor antagonist developed for major depressive disorder. Inatani et al.
+built a Simcyp full-PBPK/receptor-occupancy (PBPK/RO) model from preclinical
+data to predict a clinically effective human dose, and later confirmed it in a
+phase-1 single-ascending-dose study.
+
+The Simcyp full-PBPK disposition model is a platform model that cannot be
+reproduced in rxode2 (its tissue volumes, flows and partition coefficients are
+software-database outputs rather than published parameters). This article
+packages the two pieces of the paper that *are* fully specified and were
+validated against observed clinical data:
+
+1. a **reduced oral one-compartment PK** parameterised from the observed
+   phase-1 non-compartmental PK (Inatani 2021 Table 7), and
+2. the paper's **Emax V1B receptor-occupancy** model
+   (Eq. 8; Table 2), `RO = Emax * Cpu / (EC50 + Cpu)`, driven by the free
+   plasma concentration `Cpu`.
+
+Together they reproduce the paper's effective-dose criterion: a 10 mg oral
+dose maintains predicted V1B receptor occupancy above 50% across the 24 h
+dosing interval.
+
+# Population
+
+The clinical PK characterised here is from a first-in-human, randomized,
+double-blind, placebo-controlled single-ascending-dose study conducted in the
+United States: 68 healthy adult volunteers received single oral doses of
+TS-121 capsules (0.5, 2.5, 4, 8, 15, 30 or 50 mg as THY1773) or placebo in a
+3:1 ratio under fasted conditions (Inatani 2021, Phase 1 clinical study).
+THY1773 exposure increased nearly dose-proportionally and apparent oral
+clearance / apparent volume were stable over the 0.5-50 mg range. Observed PK
+at 30 mg (Table 7) was AUC0-inf 21340 h*ng/mL, Cmax 949 ng/mL, median
+tmax 1.27 h, terminal half-life 20.5 h, CL/F 1.52 L/h and Vz/F 43.6 L.
+
+The PBPK/RO simulations that selected the dose used the Simcyp built-in
+Sim-Healthy Volunteers population (ages 20-50 years, 50/50 male/female).
+
+The same information is available programmatically via the model's
+`population` metadata (`readModelDb("Inatani_2021_THY1773")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Inatani_2021_THY1773.R`. The table below
+collects them in one place for review.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` (ka) | 3.10 /h | Table 2 (Simcyp-predicted absorption rate constant) |
+| `lcl` (CL/F) | 1.52 L/h | Table 7 (observed CLpo at 30 mg) |
+| `lvc` (Vz/F) | 43.6 L | Table 7 (observed Vdz/F at 30 mg) |
+| `emax` | 100% | Table 2 / Eq. 8 (assumption) |
+| `lec50` (EC50) | 3.51 nmol/L | Table 2 / Eq. 8 (assumed equal to in vitro Ki) |
+| `fu` | 0.017 | Table 2 (experimental fraction unbound) |
+| molecular weight | 483.99 g/mol | Table 2 (ng/mL to nmol/L conversion) |
+| `etalcl` | log(1 + 0.37^2) | Table 7 (CL/F observed %CV 37) |
+| `etalvc` | log(1 + 0.273^2) | Table 7 (Vz/F observed %CV 27.3) |
+| `propSd` | 0.1 | assumed (no mixed-effects fit reported) |
+| `d/dt(depot)`, `d/dt(central)` | n/a | oral one-compartment disposition |
+| `RO = Emax*Cpu/(EC50+Cpu)` | n/a | Eq. 8 |
+
+# Typical-value profiles and figure replication
+
+Figure 2 of Inatani 2021 (Model 1) shows predicted single-dose plasma
+concentration and V1B receptor-occupancy time courses for 10, 15, 30 and
+50 mg. We reproduce them with the typical-value model (`zeroRe()`), which is
+deterministic.
+
+```{r typical-profiles}
+mod <- readModelDb("Inatani_2021_THY1773")
+mod_typ <- rxode2::zeroRe(mod)
+
+doses <- c(10, 15, 30, 50)
+sim_typ <- lapply(doses, function(d) {
+  ev <- rxode2::et(amt = d, cmt = "depot") |>
+    rxode2::et(seq(0, 24, by = 0.1))
+  s <- rxode2::rxSolve(mod_typ, ev, returnType = "data.frame")
+  s$dose <- factor(paste0(d, " mg"), levels = paste0(doses, " mg"))
+  s
+})
+sim_typ <- dplyr::bind_rows(sim_typ)
+```
+
+```{r figure-2a}
+# Replicates Figure 2a of Inatani 2021: single-dose plasma concentration.
+ggplot(sim_typ, aes(time, Cc, linetype = dose)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "Plasma THY1773 (ng/mL)",
+    linetype = "Dose",
+    title = "Figure 2a - predicted single-dose plasma concentration",
+    caption = "Replicates Figure 2a (Model 1) of Inatani 2021."
+  )
+```
+
+```{r figure-2b}
+# Replicates Figure 2b of Inatani 2021: V1B receptor occupancy over time, with
+# the 50% target line. The effective-dose criterion is RO >= 50% for the full
+# 24 h interval.
+ggplot(sim_typ, aes(time, RO, linetype = dose)) +
+  geom_line() +
+  geom_hline(yintercept = 50, linewidth = 0.3) +
+  coord_cartesian(ylim = c(0, 100)) +
+  labs(
+    x = "Time (h)", y = "V1B receptor occupancy (%)",
+    linetype = "Dose",
+    title = "Figure 2b - predicted single-dose V1B receptor occupancy",
+    caption = "Replicates Figure 2b (Model 1) of Inatani 2021; line at 50% RO."
+  )
+```
+
+```{r effective-dose-check}
+# The paper's key result: 10 mg is the predicted effective dose because RO is
+# maintained above 50% for the 24 h interval, with RO at 24 h close to the 50%
+# threshold. Peak RO at 10 and 50 mg should match the paper's stated
+# 68.2% and 90.3%. These are deterministic typical-value quantities.
+ro_summary <- sim_typ |>
+  group_by(dose) |>
+  summarise(
+    RO_peak = max(RO),
+    RO_24h  = RO[which.min(abs(time - 24))],
+    .groups = "drop"
+  )
+knitr::kable(
+  ro_summary |>
+    dplyr::rename(
+      "Dose" = dose,
+      "Peak RO (%)" = RO_peak,
+      "RO at 24 h (%)" = RO_24h
+    ),
+  digits = 1,
+  caption = "Predicted peak and 24 h V1B receptor occupancy (typical value)."
+)
+
+# Structural gates (deterministic; no cohort draw involved):
+#   paper Fig 2b / Discussion: 10 mg RO at 24 h ~ 50%; 10 mg peak RO ~ 68.2%;
+#   50 mg peak RO ~ 90.3%. Bounds are generous around these stated values.
+ro10 <- ro_summary[ro_summary$dose == "10 mg", ]
+ro50 <- ro_summary[ro_summary$dose == "50 mg", ]
+stopifnot(
+  abs(ro10$RO_24h - 50) < 3,     # paper: 10 mg maintains RO ~50% at 24 h
+  abs(ro10$RO_peak - 68.2) < 5,  # paper Discussion: 68.2% at 10 mg
+  abs(ro50$RO_peak - 90.3) < 5   # paper Discussion: 90.3% at 50 mg
+)
+```
+
+# PKNCA validation against the observed 30 mg PK
+
+We simulate a virtual cohort at 30 mg (with between-subject variability) over
+48 h and compare the non-compartmental summary against the observed phase-1
+values at 30 mg (Inatani 2021 Table 7).
+
+```{r cohort}
+set.seed(2021)
+n_sub <- 100L  # <= 200 per arm
+ev30 <- rxode2::et(amt = 30, cmt = "depot") |>
+  rxode2::et(seq(0, 48, by = 0.25)) |>
+  rxode2::et(id = seq_len(n_sub))
+
+sim30 <- rxode2::rxSolve(mod, ev30, returnType = "data.frame")
+sim30$treatment <- "30 mg"
+```
+
+```{r pknca}
+# Only `!is.na(Cc)`; do not drop the time-zero row.
+sim_nca <- sim30 |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee a time=0, Cc=0 row per subject (extravascular pre-dose).
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+
+dose_df <- data.frame(id = seq_len(n_sub), time = 0, amt = 30, treatment = "30 mg")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res  <- suppressWarnings(PKNCA::pk.nca(nca_data))
+```
+
+## Comparison against published NCA
+
+```{r nca_compare}
+# Observed phase-1 NCA at 30 mg (Inatani 2021 Table 7).
+published <- tibble::tribble(
+  ~treatment, ~cmax, ~tmax, ~aucinf.obs, ~half.life,
+  "30 mg",    949,   1.27,  21340,       20.5
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by        = "treatment",
+  units     = c(cmax = "ng/mL", aucinf.obs = "ng*h/mL",
+                tmax = "h", half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published NCA at 30 mg. * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+AUC0-inf, half-life and tmax reproduce the observed 30 mg values closely. Cmax
+is under-predicted (around 650 vs 949 ng/mL): the reduced model uses the
+observed *terminal* apparent volume Vz/F (43.6 L) as its single central
+volume, which the terminal half-life (20.5 h) pins. The true early distribution
+volume is smaller, so the real peak is higher than a one-compartment reduction
+constrained by the terminal phase can produce. Because AUC, CL/F and the
+terminal slope match, the receptor-occupancy trough that governs the paper's
+dose-selection criterion is reproduced accurately; the slightly conservative
+peak concentration makes peak occupancy marginally lower than the Simcyp
+prediction, which does not change the effective-dose conclusion.
+
+# Assumptions and deviations
+
+- **Disposition is a reduction of the observed clinical NCA, not the Simcyp
+  PBPK model.** The maintainers packaged an oral one-compartment model whose
+  CL/F (1.52 L/h) and Vz/F (43.6 L) are the observed phase-1 non-compartmental
+  estimates at 30 mg (Table 7); the Simcyp full-PBPK disposition model is a
+  platform model whose tissue volumes, flows and partition coefficients are
+  not published and is not reproduced.
+- **Absorption rate constant.** `ka = 3.10 /h` is the Simcyp-predicted value
+  (Table 2), not an estimate from the clinical NCA. It gives a predicted
+  tmax (~1.5 h) consistent with the observed median tmax of 1.27 h.
+- **Cmax is under-predicted** by the one-compartment reduction (see the PKNCA
+  section). AUC0-inf, CL/F, terminal half-life and the occupancy trough are
+  reproduced.
+- **Dose-averaged PK.** The paper also reports dose-averaged CL/F (1.32 L/h)
+  and Vz/F (40.6 L) over 0.5-50 mg. The maintainers used the 30 mg Table 7
+  values because they carry the observed %CV used for between-subject
+  variability; using the dose-averaged values shifts exposure by under 15%.
+- **Between-subject variability** is derived from the observed between-subject
+  %CV of the 30 mg NCA (CL/F 37%, Vz/F 27.3%; Table 7) as
+  `var = log(1 + CV^2)`. No mixed-effects model was fitted in the source
+  paper, so these observed coefficients of variation conflate true
+  between-subject variability with residual and NCA noise; the simulated VPC
+  spread is therefore approximate. The two reported %CV are not fully internally
+  consistent (the AUC %CV of 24.2% in Table 7 is below the CL/F %CV of 37%,
+  reflecting small-sample NCA noise).
+- **Residual error** (`propSd = 0.1`) is an assumed placeholder; the paper
+  reports no fitted residual-error model.
+- **Receptor-occupancy layer.** `Emax = 100%` and `EC50 = 3.51 nmol/L` were
+  held constant (assumptions in Table 2); `EC50` was assumed equal to the in
+  vitro Ki for human V1B receptor binding inhibition. Free plasma concentration
+  is `Cpu = fu * Cc`, converted from ng/mL to nmol/L with the molecular weight
+  483.99 g/mol; the pituitary gland lies outside the blood-brain barrier, so
+  the paper assumed the free concentration around the V1B receptor equals the
+  free plasma concentration.
+- **Preclinical and prediction content not packaged.** The rat and dog
+  non-compartmental PK (Table 4), the allometric / IVIVE human-CL and Vdss
+  prediction methods (Tables 5-6), and the Model 2 "with empirical scaling
+  factor" worst-case PBPK scenario are supporting analyses for the preclinical
+  dose prediction, not fitted models, and are not packaged here.
+- No correction notice for this article was found as of 2026-12-26.
