@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Galley 2022 melatonin ([doi:10.1111/jpi.12830](https://doi.org/10.1111/jpi.12830)) -- semiphysiological saturable first-pass hepatic-extraction model in patients with sepsis (oral liquid) and healthy volunteers (oral capsules).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

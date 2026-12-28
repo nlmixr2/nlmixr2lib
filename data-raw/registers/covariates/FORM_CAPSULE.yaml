@@ -28,6 +28,7 @@ source_aliases:
     model files before the `FORM_*` rename.'
   from: bullet
 example_models:
+- Galley_2022_melatonin.R
 - Hennig_2006_itraconazole.R
 - Hennig_2007_itraconazole.R
 - Gupta_2016_lenvatinib.R

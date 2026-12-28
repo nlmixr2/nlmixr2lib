@@ -1,0 +1,309 @@
+---
+title: "Melatonin (Galley 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Melatonin (Galley 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Galley_2022_melatonin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Galley_2022_melatonin"))$description`
+* Article: <https://doi.org/10.1111/jpi.12830>
+
+The DAMSEL2 study characterised the pharmacokinetics of oral melatonin in
+critically ill patients with sepsis. The authors pooled the new sepsis data
+(oral liquid, 20 and 50 mg) with their earlier healthy-volunteer data (DAMSEL1,
+oral gelatine capsules up to 100 mg) and fitted a **semiphysiological model with
+saturable first-pass hepatic extraction**, following the well-stirred first-pass
+structure of Gordi 2005. The central pharmacological finding is that melatonin
+disposition is markedly nonlinear: the hepatic extraction ratio rises with liver
+melatonin concentration, so a faster-absorbed liquid formulation and a higher
+dose both let proportionally more melatonin escape first-pass metabolism, giving
+disproportionately high serum concentrations.
+
+# Population
+
+DAMSEL2 enrolled 10 adults (9 male, 1 female) with sepsis due to
+community-acquired pneumonia admitted to intensive care or a high-dependency
+unit; five received a single 50 mg and five a single 20 mg oral liquid melatonin
+dose. Patients with hepatic dysfunction, immunosuppression or recent high-dose
+steroids were excluded. These data were pooled with the all-male DAMSEL1
+healthy-volunteer cohort dosed with oral gelatine capsules. Serum melatonin and
+6-hydroxymelatonin sulphate (6-OHMS) were sampled pre-dose and at 10, 30 min, 1,
+2, 6, 12 and 24 h. Baseline clinical and biochemical characteristics of the
+sepsis patients are in Table 2 of Galley 2022.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Galley_2022_melatonin")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Galley_2022_melatonin.R`. The structural
+equations are from Supporting Information Table 2 (Eqs 1-6) and the parameter
+values from Table 4. The table below collects them for review.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` (solution ka) | 0.11 /min | Table 4, ka Solution = theta3 |
+| `e_form_capsule_ka` | log(0.28/0.11) | Table 4, ka Capsule = theta4 = 0.28 /min |
+| `lclint` (healthy CLint0) | 11 L/min | Table 4, CLint healthy = theta5 |
+| `e_dis_sepsis_clint` | log(0.30) | Table 4, CLint sepsis = theta5*theta6, theta6 = 0.30 |
+| `lkm` (Km) | 1.3 mg/L (= ug/mL) | Table 4, Km |
+| `lvc` (Vp) | 42 L | Table 4, Vp |
+| `ltlag` (capsule lag) | 8.8 min | Table 4, Lag-time Capsules = theta2 |
+| `lfdepot` (solution Frel) | 1 (fixed) | Table 4, Frel Solution = 100% |
+| `e_form_capsule_fdepot` | log(0.19) | Table 4, Frel Capsules = theta1*100%, theta1 = 0.19 |
+| `fu` | 0.23 (fixed) | Supporting Information, assumption 4 |
+| `v_liver` (Vl) | 1 L (fixed) | Supporting Information, assumption 2 |
+| QH (hepatic plasma flow) | 0.63 L/h/kg * WT | Supporting Information, assumption 2 |
+| `etalka` | omega^2 = 1.69 | Table 4, BSV ka CV 130% |
+| `etalclint` | omega^2 = 0.5184 | Table 4, BSV CLint CV 72% |
+| `etaltlag` | omega^2 = 0.007569 | Table 4, BSV Lag-time CV 8.7% |
+| `etalfdepot` | omega^2 = 0.4624 | Table 4, BSV Frel CV 68% |
+| `expSd` | 0.35 | Table 4, additive error melatonin (log scale) |
+| `d/dt(depot)`, `d/dt(liver)`, `d/dt(central)` | n/a | Supporting Information Eqs 4-6 |
+| CLint saturation, EH, FH | n/a | Supporting Information Eqs 1-3 |
+
+# Virtual cohort
+
+Original observed data are not publicly available. The figures below use virtual
+populations whose dose, formulation and disease covariates match the published
+study arms. Body weight is held at a representative 70 kg (the pooled analysis
+did not report a weight distribution and weight enters only through the hepatic
+plasma flow). We simulate the two DAMSEL2 sepsis-liquid arms (20, 50 mg) and two
+DAMSEL1 healthy-capsule arms (50, 100 mg).
+
+```{r cohort}
+set.seed(2022)
+
+make_cohort <- function(n, dose, form_capsule, dis_sepsis, label, id_offset = 0L) {
+  obs_times <- c(0, 10, 30, 60, 120, 360, 720, 1440) # minutes, per study sampling
+  grid_times <- sort(unique(c(obs_times, seq(0, 1440, by = 15))))
+  doses <- tibble::tibble(
+    id = id_offset + seq_len(n), time = 0, evid = 1L, amt = dose, cmt = "depot"
+  )
+  obs <- tidyr::expand_grid(
+    id = id_offset + seq_len(n), time = grid_times
+  ) |>
+    dplyr::mutate(evid = 0L, amt = 0, cmt = "depot")
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::mutate(
+      WT = 70, FORM_CAPSULE = form_capsule, DIS_SEPSIS = dis_sepsis, treatment = label
+    ) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+n_arm <- 150L
+events <- dplyr::bind_rows(
+  make_cohort(n_arm, 20, 0L, 1L, "Sepsis liquid 20 mg", id_offset = 0L),
+  make_cohort(n_arm, 50, 0L, 1L, "Sepsis liquid 50 mg", id_offset = 1000L),
+  make_cohort(n_arm, 50, 1L, 0L, "Healthy capsule 50 mg", id_offset = 2000L),
+  make_cohort(n_arm, 100, 1L, 0L, "Healthy capsule 100 mg", id_offset = 3000L)
+)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Galley_2022_melatonin")
+rxode2::rxSetSeed(2022)
+sim <- rxode2::rxSolve(mod, events = events, keep = c("treatment"), addlKeepsCov = FALSE)
+# A subject rxode2 could not solve returns NA in every row with only a warning;
+# fail here rather than let a later na.rm hide it.
+stopifnot(!anyNA(sim$Cc))
+```
+
+# Replicate published figures
+
+## Melatonin serum concentration (Figures 3 and 5)
+
+Figures 3 and 5 of Galley 2022 show serum melatonin concentrations over 24 h,
+with healthy volunteers (capsules, top row) and sepsis patients (liquid, bottom
+row) across dose arms. The VPC below reproduces the time course and the strongly
+dose-disproportionate peaks: the sepsis-liquid arms reach far higher
+concentrations than the healthy-capsule arms, and the 50 mg sepsis median is
+several-fold the 20 mg median.
+
+```{r figure-5}
+vpc <- sim |>
+  dplyr::filter(time > 0) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc, aes(time / 60, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line(colour = "red") +
+  facet_wrap(~treatment) +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "Serum melatonin (ng/mL)",
+    title = "Melatonin VPC by study arm",
+    caption = "Replicates Figures 3 and 5 of Galley 2022 (melatonin, median and 5-95% band)."
+  )
+```
+
+## Hepatic extraction ratio (Figure 6)
+
+Figure 6 shows the estimated hepatic extraction ratio over time: high and stable
+(~0.7-0.8) in the healthy-volunteer capsule arms, and markedly lower
+(~0.4-0.6, dipping near the absorption peak) in the sepsis-liquid arms, because
+the lower sepsis intrinsic clearance and the saturation of first-pass metabolism
+let more melatonin through.
+
+```{r figure-6}
+eh_df <- sim |>
+  dplyr::filter(time > 0) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(EH = median(eh), .groups = "drop")
+
+ggplot(eh_df, aes(time / 60, EH, colour = treatment)) +
+  geom_line() +
+  ylim(0, 1) +
+  labs(
+    x = "Time (h)", y = "Hepatic extraction ratio",
+    title = "Median hepatic extraction ratio over time",
+    caption = "Replicates Figure 6 of Galley 2022."
+  )
+```
+
+# PKNCA validation
+
+We compute NCA metrics for each arm and compare the sepsis-liquid arms against
+the published Table 3 values (Cmax and Tmax; the paper reports no AUC). The
+model's elimination is nonlinear, so NCA half-life is not a meaningful
+comparator and is not reported.
+
+```{r pknca}
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+
+sim_nca <- sim |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+# Guarantee a time=0 row per subject (pre-dose Cc = 0 for extravascular dosing).
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, auclast = TRUE
+)
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- suppressWarnings(PKNCA::pk.nca(nca_data))
+```
+
+## Comparison against published NCA
+
+PKNCA reports Tmax in the concentration time unit (minutes here); the published
+Table 3 Tmax medians (30 min for both sepsis arms) are converted to minutes for
+the comparison.
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment, ~cmax, ~tmax,
+  "Sepsis liquid 20 mg", 240, 30,
+  "Sepsis liquid 50 mg", 1465, 30
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "ng/mL", tmax = "min"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published NCA (Table 3 of Galley 2022). * differs by >20%.",
+  align = c("l", "l", "r", "r")
+)
+```
+
+The 20 mg sepsis Cmax and both Tmax values match the published medians closely.
+The 50 mg sepsis Cmax is under-predicted by the population median: the observed
+median (1465 ng/mL) exceeds the dose-divided-by-Vp ceiling (50 mg / 42 L =
+1190 ng/mL), so no population-typical profile with these parameters can reach it,
+and the model (like the authors' own Figure 5 prediction) brackets the lower
+observations while falling below the highest individual peaks in a cohort of only
+five markedly variable patients. The values are **not** tuned to close this gap.
+
+# Assumptions and deviations
+
+- **Only the melatonin plasma output is packaged.** The paper's full model also
+  has a 6-hydroxymelatonin sulphate (6-OHMS) metabolite compartment and a urine
+  6-OHMS compartment (Supporting Information Eqs 7-8). Reproducing them requires
+  a metabolite distribution volume `Vm` (the `Vm * dC6OHMS/dt` term of Eq 7),
+  which Galley 2022 reports nowhere in the text, Table 4 or the Supporting
+  Information. Rather than invent or fit `Vm`, the maintainers package only the
+  fully specified melatonin plasma sub-model and have logged an author query for
+  `Vm`. The 6-OHMS baseline parameter (`theta7` = 44 pg/mL) and the fraction
+  metabolised (`fm` = 0.7225, from the Supporting Information assumptions) are
+  therefore not used here.
+- **Supporting Information Eq 7 appears to omit a liver-concentration term.** As
+  printed, `Vm * dC6OHMS/dt = QH * EH * fm - CLm * C6OHMS` is dimensionally
+  inconsistent (the formation term carries no amount); by mass balance the
+  hepatic metabolism flux is `QH * EH * Lmel`, so the formation term should read
+  `QH * EH * fm * Lmel`. This does not affect the packaged melatonin model and
+  is noted as an author query.
+- **Absorption rate constant assignment follows Table 4.** Table 4 assigns the
+  slower rate (theta3 = 0.11/min) to the oral solution and the faster rate
+  (theta4 = 0.28/min) to capsules, whereas the Results text states the reverse
+  ("ka for capsules were lower compared to the liquid ... ka = 0.11 vs.
+  0.28/min"). The maintainers followed the parameter table, which is also
+  consistent with the observed sepsis-liquid Tmax of 30 min (Table 3). The
+  discrepancy between Table 4 and the Results sentence is logged as an author
+  query.
+- **Hepatic plasma flow** is set to `QH = 0.63 L/h/kg * WT` (Supporting
+  Information assumption 2) and converted to L/min inside the model to match the
+  per-minute rate constants. Liver volume `Vl` is fixed at 1 L and the plasma
+  unbound fraction `fu` at 0.23, both per the Supporting Information.
+- **Formulation and disease are modelled as independent covariates** even though
+  they were confounded in the data (all sepsis patients received the liquid; all
+  healthy volunteers received capsules). This matches the paper's parameterisation
+  (separate formulation and group effects) and lets users simulate any
+  combination.
+- **Between-subject variability on the capsule lag time and relative
+  bioavailability** applies only to the capsule formulation (`FORM_CAPSULE = 1`);
+  for the oral solution the lag is 0 and the relative bioavailability is fixed at
+  100% with no variability, as in the fitted model.
+- **Body weight** is held at 70 kg for the virtual cohorts; the pooled analysis
+  did not report a weight distribution, and weight enters the model only through
+  the hepatic plasma flow.
+- No correction or erratum to Galley 2022 was found as of 2026-12-28.
