@@ -1,0 +1,19 @@
+names:
+- CONC_CEFAZOLIN_MGL
+type: continuous
+scope: specific
+units: mg/L
+description: Static (time-invariant) cefazolin concentration in the growth medium
+  of an in-vitro concentration-effect experiment, supplied as an exogenous covariate.
+  Applied experimental concentration in the in-vitro matrix; distinct from `Cc` and
+  from the hollow-fiber exposure index `FTMIC_CEFAZOLIN`.
+example_models:
+- Srivastava_2021_cefazolin_static.R
+- Srivastava_2021_cefazolin_avibactam_static.R
+notes: 'Reference: set to 0 for drug-free controls. Member of the in-vitro applied-drug-concentration
+  `CONC_<DRUG>_MGL` family; INN spelled out, as in `CONC_MEROPENEM_MGL` and `CONC_COLISTIN_MGL`.
+  The founding models fit against the absolute concentration (EC50 in mg/L), so no
+  `mic` division is applied.'
+gloss: canonical for static in-vitro cefazolin concentration driving an antibacterial
+  PD model
+section: Drug exposure metrics

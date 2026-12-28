@@ -1,0 +1,531 @@
+---
+title: "Pegylated liposomal doxorubicin tumour growth in TNBC mice (Gombos 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Pegylated liposomal doxorubicin tumour growth in TNBC mice (Gombos 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Gombos_2026_doxorubicin_liposomal_mouse"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Gombos_2026_doxorubicin_liposomal_mouse"))$description`
+* Article: <https://doi.org/10.1038/s41698-025-01245-5> (open access, PMC12948990)
+
+Gombos et al. personalise pegylated liposomal doxorubicin (PLD) dosing in
+mice carrying orthotopic Brca1-/-;p53-/- triple-negative mammary tumours.
+Both of their dosing algorithms (a two-stage "PDPK" schedule and a model
+predictive controller, "MPC") rest on one ordinary-differential-equation
+model of tumour dynamics, drug effect and pharmacokinetics, which is the
+model packaged here. The dosing algorithms themselves are optimisers that
+sit on top of the model and are not part of it.
+
+# Population
+
+Female wild-type FVB/N mice received orthotopic transplants of
+Brca1-/-;p53-/- mammary tumour pieces: 46 mice in a pilot study and 49 in
+the main study (7 tumour-triggered controls at 6 mg/kg, 20 mice with a
+6 mg/kg and 22 with a 4 mg/kg standard dose before individualised therapy;
+Figure 3b). PLD (Caelyx) was injected into the tail vein. Tumour volume was
+measured with calipers three times a week. The pharmacokinetic parameters
+were first identified in healthy FVB/N mice given 0.6 or 6 mg/kg (three
+mice per dose, serum doxorubicin by LC-MS/MS at 5, 30, 60, 1440 and
+7200 min; Figure 3c). The tumour and drug parameters were then identified
+per mouse by mixed-effect modelling from the measurements collected up to
+the start of individualised therapy.
+
+The paper prints no population (typical) values or between-animal
+variances. It prints three individual parameter sets (Supplementary
+Table II: mice G1-6, G2-22 and G3-5). The packaged model carries mouse
+G2-22, a tumour-triggered control. It is the only mouse whose whole
+treatment course the paper simulates with fixed parameters (Figure 3d),
+so its parameters can be checked directly against a published model
+prediction.
+
+```{r population}
+str(rxode2::rxode(readModelDb("Gombos_2026_doxorubicin_liposomal_mouse"))$population)
+```
+
+# Model equations
+
+With living tumour volume `x1` (`tumor`), dead tumour volume `x2`
+(`damaged_cells1`), and drug in the central and peripheral compartments
+`x3` (`central`) and `x4` (`peripheral1`), all as amounts per body weight
+(mg/kg), Supplementary Material 1 Eqs. 1-4 read
+
+```
+dx1/dt = (a - n) x1 - b x1 x3 / (ED50 + x3)
+dx2/dt = n x1 + b x1 x3 / (ED50 + x3) - w x2
+dx3/dt = -(c + k1) x3 + k2 x4            [ - bk x1 x3 / (ED50 + x3), bk = 0 ]
+dx4/dt = k1 x3 - k2 x4
+y      = x1 + x2
+```
+
+with `x1(0)` estimated and `x2(0) = x3(0) = x4(0) = 0`. Each injection is
+an instantaneous addition to `x3`.
+
+# Source trace
+
+| Equation / parameter | Value (G2-22) | Source location |
+|---|---|---|
+| `lp` (a, tumour growth rate) | 0.2687 1/day | Suppl. Table II |
+| `lemax` (b, maximal killing rate) | 2.7602 1/day | Suppl. Table II; units Suppl. Table I |
+| `lkdeath` (n, necrotic rate) | 0.0001 1/day | Suppl. Table II |
+| `lkout_damaged_cells1` (w, dead-cell washout) | 0.0559 1/day | Suppl. Table II |
+| `led50` (ED50) | 0.6405 mg/kg | Suppl. Table II |
+| `lkel` (c, drug elimination) | 0.6818 1/day | Suppl. Table II |
+| `lk12` (k1) | 44.3349 1/day | Suppl. Table II |
+| `lk21` (k2) | 44.3659 1/day | Suppl. Table II |
+| `lrbase` (x1(0)) | 67.3450 mm^3 | Suppl. Table II |
+| bk (drug consumption) | 0, term omitted | Suppl. Material 1 text; Suppl. Table II |
+| `d/dt(tumor)`, `d/dt(damaged_cells1)` | n/a | Suppl. Material 1, Eqs. 1-2 |
+| `d/dt(central)`, `d/dt(peripheral1)` | n/a | Suppl. Material 1, Eqs. 3-4 |
+| `tumor_vol = tumor + damaged_cells1` | n/a | Suppl. Material 1, "y = x1 + x2" |
+| Initial conditions | n/a | Suppl. Material 1, paragraph after Suppl. Table I reference |
+
+The other two parameter sets in Supplementary Table II are used below to
+show how much the individual mice differ.
+
+```{r params}
+mod <- readModelDb("Gombos_2026_doxorubicin_liposomal_mouse")
+ui <- rxode2::rxode(mod)
+
+# Structural guard: the explicit ODEs must be integrated as written, not
+# replaced by an automatic linear-compartment solution.
+stopifnot(is.null(ui$linCmt))
+
+# Supplementary Table II, one row per mouse, on the model's ini() scale.
+table2 <- data.frame(
+  mouse = c("G1-6", "G2-22", "G3-5"),
+  a = c(0.3494, 0.2687, 0.3065),
+  b = c(0.9562, 2.7602, 0.4212),
+  n = c(0.1023, 0.0001, 0.0031),
+  w = c(0.0895, 0.0559, 0.1884),
+  ED50 = c(0.3211, 0.6405, 0.0113),
+  c = c(0.6831, 0.6818, 0.1447),
+  k1 = c(28.755, 44.3349, 26.9802),
+  k2 = c(182.909, 44.3659, 11.6601),
+  x1_0 = c(44.4682, 67.3450, 25.6555)
+)
+knitr::kable(table2, caption = "Supplementary Table II of Gombos 2026.")
+
+mouse_params <- table2 |>
+  dplyr::transmute(
+    mouse,
+    lp = log(a), lemax = log(b), lkdeath = log(n),
+    lkout_damaged_cells1 = log(w), led50 = log(ED50), lkel = log(c),
+    lk12 = log(k1), lk21 = log(k2), lrbase = log(x1_0)
+  )
+
+# The packaged ini() must be the G2-22 row exactly.
+ini_vals <- setNames(ui$iniDf$est, ui$iniDf$name)
+g2_22 <- unlist(mouse_params[mouse_params$mouse == "G2-22", -1])
+stopifnot(
+  setequal(names(ini_vals), names(g2_22)),
+  max(abs(ini_vals[names(g2_22)] - g2_22)) < 1e-12
+)
+```
+
+# Replication of Figure 3d (mouse G2-22)
+
+Figure 3d shows mouse G2/22 in the tumour-triggered control group. It
+received 6 mg/kg PLD at every relapse, 30 mg/kg in total. The green
+dashed curve is the model simulated over the whole course with the fixed
+identified parameters. The maintainers read the dose times off the dose
+panel of Figure 3d and of the matching Supplementary Figure 4a panel:
+days 7, 62, 72, 84 and 152. The five 6 mg/kg doses add up to the 30 mg/kg
+in the panel title. Day 0 is the first tumour measurement, where the
+simulated curve starts at about `x1(0)`. The maintainers also digitised
+the green simulation curve from the upper panel of Figure 3d, calibrating
+the axes on that panel's own tick marks. Points between days 106 and 136
+are left out because the legend covers the curve there.
+
+```{r fig3d-data}
+fig3d_digitised <- data.frame(
+  day = c(
+    1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 16, 17, 19, 20, 21, 22,
+    23, 24, 26, 27, 28, 29, 31, 33, 34, 35, 36, 38, 39, 40, 41, 42, 43, 45, 46,
+    48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66,
+    67, 68, 69, 70, 72, 73, 74, 75, 76, 77, 78, 79, 80, 82, 83, 84, 85, 87, 88,
+    89, 90, 91, 92, 94, 95, 97, 98, 99, 100, 101, 102, 104, 105, 137, 138, 140,
+    141, 142, 143, 144, 145, 147, 148, 149, 150, 152, 153
+  ),
+  vol = c(
+    79, 106, 149, 212, 245, 348, 397, 459, 438, 402, 386, 367, 345, 310,
+    291, 255, 242, 228, 220, 201, 190, 171, 160, 149, 144, 128, 111, 106, 101,
+    92, 82, 82, 73, 71, 71, 65, 60, 60, 65, 65, 73, 79, 92, 109, 133, 163, 198,
+    269, 315, 421, 568, 723, 875, 981, 951, 891, 853, 810, 769, 712, 679, 609,
+    571, 549, 514, 484, 454, 435, 405, 383, 340, 323, 307, 288, 258, 247, 226,
+    217, 207, 193, 171, 163, 141, 133, 125, 122, 114, 106, 92, 87, 16, 16, 11,
+    11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11
+  )
+)
+dose_days_g2_22 <- c(7, 62, 72, 84, 152)
+stopifnot(length(dose_days_g2_22) * 6 == 30)
+```
+
+```{r fig3d-sim}
+obs_grid <- sort(unique(c(seq(0, 160, by = 0.25), fig3d_digitised$day)))
+
+events_one <- function(dose_days, amt = 6) {
+  dplyr::bind_rows(
+    data.frame(time = dose_days, amt = amt, evid = 1L, cmt = "central"),
+    data.frame(time = obs_grid, amt = 0, evid = 0L, cmt = "tumor")
+  ) |>
+    dplyr::arrange(time, dplyr::desc(evid))
+}
+
+# One subject per Table II mouse, all on the G2-22 dosing history.
+ev_all <- dplyr::bind_rows(lapply(seq_len(nrow(mouse_params)), function(i) {
+  events_one(dose_days_g2_22) |> dplyr::mutate(id = i)
+}))
+par_all <- mouse_params |>
+  dplyr::mutate(id = dplyr::row_number()) |>
+  dplyr::select(-mouse)
+
+sim_all <- rxode2::rxSolve(
+  mod,
+  params = par_all, events = ev_all,
+  rtol = 1e-10, atol = 1e-10, returnType = "data.frame"
+) |>
+  dplyr::mutate(mouse = mouse_params$mouse[id])
+
+sim_g2_22 <- dplyr::filter(sim_all, mouse == "G2-22")
+```
+
+```{r fig3d-plot, fig.width = 7, fig.height = 4}
+ggplot() +
+  geom_line(
+    data = sim_g2_22, aes(time, tumor_vol, colour = "Packaged model (G2-22)")
+  ) +
+  geom_point(
+    data = fig3d_digitised, aes(day, vol, colour = "Figure 3d simulation (digitised)"),
+    size = 1.2
+  ) +
+  geom_vline(xintercept = dose_days_g2_22, linetype = "dotted", colour = "grey50") +
+  scale_colour_manual(values = c("black", "red")) +
+  labs(
+    x = "Time (day)", y = "Total tumour volume (mm^3)", colour = NULL,
+    caption = "Replicates the simulation curve of Figure 3d of Gombos 2026. Dotted lines: 6 mg/kg PLD doses."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+The comparison below is between two deterministic curves, so the
+remaining difference is digitisation error. One pixel on the published
+panel is about 11 mm^3. The largest differences fall at the sharp peaks
+on the dose days, where the dashed line turns and is hardest to read.
+The same metric is computed for the other two Table II mice on the same
+dosing history. Those parameter sets miss the published curve by a wide
+margin, so the gate can tell a correct transcription from a wrong one.
+
+```{r fig3d-check}
+fit_metric <- function(m) {
+  s <- sim_all |>
+    dplyr::filter(mouse == m) |>
+    dplyr::distinct(time, .keep_all = TRUE)
+  d <- fig3d_digitised |>
+    dplyr::mutate(sim = s$tumor_vol[match(day, s$time)])
+  stopifnot(!anyNA(d$sim))
+  big <- d$vol >= 50
+  data.frame(
+    mouse = m,
+    n_points = nrow(d),
+    median_abs_pct = median(abs(100 * (d$sim[big] - d$vol[big]) / d$vol[big])),
+    q90_abs_pct = unname(quantile(abs(100 * (d$sim[big] - d$vol[big]) / d$vol[big]), 0.9)),
+    max_abs_mm3 = max(abs(d$sim - d$vol))
+  )
+}
+fig3d_fit <- dplyr::bind_rows(lapply(mouse_params$mouse, fit_metric))
+fig3d_fit |>
+  dplyr::mutate(dplyr::across(where(is.numeric) & !n_points, \(x) signif(x, 3))) |>
+  dplyr::rename(
+    "Parameter set" = mouse,
+    "Digitised points" = n_points,
+    "Median |% diff| (vol >= 50)" = median_abs_pct,
+    "90th pct |% diff|" = q90_abs_pct,
+    "Max |diff| (mm^3)" = max_abs_mm3
+  ) |>
+  knitr::kable(caption = "Packaged model against the digitised Figure 3d simulation (G2-22 dosing).")
+
+g2 <- fig3d_fit[fig3d_fit$mouse == "G2-22", ]
+others <- fig3d_fit[fig3d_fit$mouse != "G2-22", ]
+stopifnot(
+  # Measured 4.2 / 12.5 % and 45 mm^3 (about 4 px, at the day-7 peak).
+  g2$median_abs_pct < 8,
+  g2$q90_abs_pct < 20,
+  g2$max_abs_mm3 < 80,
+  # The other mice's parameters must not pass the same gate.
+  all(others$median_abs_pct > 30)
+)
+```
+
+Mice G1-6 and G3-5 got different (PDPK) schedules in the experiment. They
+are put on the G2-22 dosing history here only to show that the gate tells
+parameter sets apart. With G1-6's lower maximal killing rate, the sparse
+6 mg/kg schedule never brings the tumour under control and it grows without
+bound. With G3-5's slow drug elimination, the same schedule suppresses the
+tumour far more than it did in G2-22.
+
+```{r three-mice-plot, fig.width = 7, fig.height = 4}
+ggplot(sim_all, aes(time, tumor_vol, colour = mouse)) +
+  geom_line() +
+  geom_vline(xintercept = dose_days_g2_22, linetype = "dotted", colour = "grey50") +
+  scale_y_log10() +
+  labs(
+    x = "Time (day)", y = "Total tumour volume (mm^3, log scale)", colour = "Table II mouse",
+    caption = "All three Supplementary Table II parameter sets on the G2-22 dosing history (illustrative)."
+  ) +
+  theme_bw()
+```
+
+# Mechanistic checks
+
+## Untreated growth
+
+Without drug, living volume grows at the net rate `a - n`. The dead
+volume fills at rate `n` and washes out at rate `w`. Both have closed
+forms:
+
+`x1(t) = x1(0) exp((a - n) t)`,
+`x2(t) = n x1(0) (exp((a - n) t) - exp(-w t)) / (a - n + w)`.
+
+```{r untreated}
+ev_untreated <- data.frame(time = seq(0, 20, by = 0.5), amt = 0, evid = 0L, cmt = "tumor", id = 1L)
+untreated <- rxode2::rxSolve(
+  mod,
+  params = par_all[par_all$id == 1L, ], events = ev_untreated,
+  rtol = 1e-12, atol = 1e-12, returnType = "data.frame"
+)
+p1 <- table2[table2$mouse == "G1-6", ] # G1-6 has the largest necrotic rate
+g <- p1$a - p1$n
+x1_cf <- p1$x1_0 * exp(g * untreated$time)
+x2_cf <- p1$n * p1$x1_0 * (exp(g * untreated$time) - exp(-p1$w * untreated$time)) / (g + p1$w)
+rel_err <- max(
+  abs(untreated$tumor / x1_cf - 1),
+  abs(untreated$damaged_cells1[-1] / x2_cf[-1] - 1)
+)
+rel_err
+stopifnot(rel_err < 1e-6)
+```
+
+## Pharmacokinetic sub-model and PKNCA
+
+The drug sub-model is a linear two-compartment system in amounts per body
+weight with first-order elimination `c` from the central compartment. The
+area under the central-level curve after a bolus `D` is therefore exactly
+`D / c`. The paper reports no NCA, so PKNCA is checked against that
+identity, after a single 6 mg/kg dose in each of the three Table II mice
+(the treatment group here is the mouse).
+
+```{r pk-sim}
+pk_grid <- sort(unique(c(seq(0, 0.2, by = 0.002), seq(0.2, 60, by = 0.05))))
+ev_pk <- dplyr::bind_rows(lapply(seq_len(nrow(mouse_params)), function(i) {
+  dplyr::bind_rows(
+    data.frame(id = i, time = 0, amt = 6, evid = 1L, cmt = "central"),
+    data.frame(id = i, time = pk_grid, amt = 0, evid = 0L, cmt = "central")
+  )
+}))
+pk_sim <- rxode2::rxSolve(
+  mod,
+  params = par_all, events = ev_pk,
+  rtol = 1e-10, atol = 1e-12, returnType = "data.frame"
+) |>
+  dplyr::mutate(treatment = mouse_params$mouse[id], conc = central)
+
+# Closed-form central level for a bolus D (hybrid rate constants alpha, beta).
+closed_central <- function(t, D, c, k1, k2) {
+  s <- c + k1 + k2
+  alpha <- (s + sqrt(s^2 - 4 * c * k2)) / 2
+  beta <- (s - sqrt(s^2 - 4 * c * k2)) / 2
+  D * ((alpha - k2) * exp(-alpha * t) + (k2 - beta) * exp(-beta * t)) / (alpha - beta)
+}
+pk_cf <- pk_sim |>
+  dplyr::left_join(table2, by = c("treatment" = "mouse")) |>
+  dplyr::mutate(cf = closed_central(time, 6, c, k1, k2))
+pk_rel <- with(pk_cf[pk_cf$cf > 1e-6 * 6, ], max(abs(conc / cf - 1)))
+pk_rel
+stopifnot(pk_rel < 1e-6)
+```
+
+```{r pk-plot, fig.width = 7, fig.height = 4}
+ggplot(pk_sim, aes(time, conc, colour = treatment)) +
+  geom_line() +
+  scale_y_log10() +
+  coord_cartesian(xlim = c(0, 20), ylim = c(1e-3, 6)) +
+  labs(
+    x = "Time (day)", y = "Central drug level (mg/kg, log scale)", colour = "Table II mouse",
+    caption = "Single 6 mg/kg IV PLD dose, each Supplementary Table II mouse."
+  ) +
+  theme_bw()
+```
+
+```{r pknca}
+# Trim the numerically-zero tail so the terminal fit does not follow
+# integrator noise; keep everything up to the peak.
+stopifnot(all(pk_sim$conc >= -1e-6 * max(pk_sim$conc), na.rm = TRUE))
+conc_df <- pk_sim |>
+  dplyr::filter(!is.na(conc)) |>
+  dplyr::mutate(conc = pmax(conc, 0)) |>
+  dplyr::group_by(id) |>
+  dplyr::filter(time <= time[which.max(conc)] | conc >= 1e-6 * max(conc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, conc, treatment)
+dose_df <- ev_pk |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::mutate(treatment = mouse_params$mouse[id]) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, conc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_tab <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "aucinf.obs", "half.life")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(table2[, c("mouse", "c", "k1", "k2")], by = c("treatment" = "mouse")) |>
+  dplyr::mutate(
+    auc_expected = 6 / c,
+    beta = ((c + k1 + k2) - sqrt((c + k1 + k2)^2 - 4 * c * k2)) / 2,
+    thalf_expected = log(2) / beta,
+    auc_pct_diff = 100 * (aucinf.obs - auc_expected) / auc_expected,
+    thalf_pct_diff = 100 * (half.life - thalf_expected) / thalf_expected
+  )
+nca_tab |>
+  dplyr::transmute(
+    treatment, cmax = signif(cmax, 4),
+    aucinf.obs = signif(aucinf.obs, 4), auc_expected = signif(auc_expected, 4),
+    auc_pct_diff = signif(auc_pct_diff, 3),
+    half.life = signif(half.life, 4), thalf_expected = signif(thalf_expected, 4)
+  ) |>
+  dplyr::rename(
+    "Mouse" = treatment,
+    "Cmax (mg/kg)" = cmax,
+    "AUC0-inf PKNCA (mg/kg*day)" = aucinf.obs,
+    "AUC0-inf = D/c (mg/kg*day)" = auc_expected,
+    "AUC % diff" = auc_pct_diff,
+    "Terminal t1/2 PKNCA (day)" = half.life,
+    "Terminal t1/2 = ln2/beta (day)" = thalf_expected
+  ) |>
+  knitr::kable(caption = "PKNCA on the central drug level after a single 6 mg/kg dose.")
+stopifnot(
+  nrow(nca_tab) == 3L,
+  max(abs(nca_tab$auc_pct_diff)) < 1,
+  max(abs(nca_tab$thalf_pct_diff)) < 2
+)
+```
+
+## Tumour stasis level (Supplementary Material 1, Eq. 9)
+
+Setting `dx1/dt = 0` in Eq. 1 gives the constant central drug level that
+holds the living tumour volume steady:
+`x3* = kappa ED50`, with `kappa = (a - n) / (b - a + n)`. This is the
+second-stage "MIC" of the PDPK algorithm. A constant-rate infusion of
+`c x3*` (mg/kg/day) brings the central level to `x3*`. The living tumour
+should then stop changing once the drug reaches steady state (checked between days 400 and 500 of the infusion, long after the slowest mouse, G3-5, with a terminal rate of about 0.044 1/day, has equilibrated).
+
+```{r stasis}
+stasis <- table2 |>
+  dplyr::mutate(kappa = (a - n) / (b - a + n), x3_star = kappa * ED50, rate = c * x3_star)
+knitr::kable(
+  stasis |>
+    dplyr::transmute(mouse, kappa = signif(kappa, 4), x3_star = signif(x3_star, 4), rate = signif(rate, 4)) |>
+    dplyr::rename(
+      "Mouse" = mouse, "kappa (Eq. 9)" = kappa,
+      "Stasis level x3* (mg/kg)" = x3_star, "Infusion rate c*x3* (mg/kg/day)" = rate
+    ),
+  caption = "Eq. 9 stasis levels for the three Table II mice."
+)
+
+ev_stasis <- dplyr::bind_rows(lapply(seq_len(nrow(stasis)), function(i) {
+  dplyr::bind_rows(
+    data.frame(id = i, time = 0, amt = stasis$rate[i] * 1000, rate = stasis$rate[i], evid = 1L, cmt = "central"),
+    data.frame(id = i, time = c(400, 500), amt = 0, rate = 0, evid = 0L, cmt = "tumor")
+  )
+}))
+sim_stasis <- rxode2::rxSolve(
+  mod,
+  params = par_all, events = ev_stasis,
+  rtol = 1e-10, atol = 1e-12, returnType = "data.frame"
+)
+growth_ratio <- sim_stasis |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(
+    central_rel = max(abs(central / stasis$x3_star[id[1]] - 1)),
+    ratio = tumor[time == 500] / tumor[time == 400]
+  )
+growth_ratio
+stopifnot(
+  nrow(growth_ratio) == 3L,
+  max(growth_ratio$central_rel) < 1e-4,
+  max(abs(growth_ratio$ratio - 1)) < 1e-4
+)
+```
+
+The paper's first-stage rule, `MIC = kappa ED50` with `kappa = 100`,
+corresponds to a drug effect of `x3 / (ED50 + x3) = 100 / 101`, the
+"99% effect" quoted in Supplementary Material 1.
+
+```{r first-stage}
+stopifnot(abs(100 / 101 - 0.99) < 0.001)
+```
+
+# Assumptions and deviations
+
+* **Individual, not population, parameters.** The paper identified every
+  mouse by mixed-effect modelling but prints neither typical values nor
+  between-animal variances, only the three individual parameter sets of
+  Supplementary Table II. The packaged model carries mouse G2-22, chosen
+  because Figure 3d simulates its whole course with fixed parameters, which
+  gives a published prediction to check against. It has no random effects.
+  The other two parameter sets are listed in this article and can be passed
+  to `rxSolve()` through `params`, as above.
+* **No residual-error model.** The paper reports none, and the model is
+  provided for simulation only.
+* **Drug-consumption term omitted.** Eq. 3 contains `-bk x1 x3 / (ED50 + x3)`.
+  The paper fixes `bk = 0` for every mouse, citing earlier work that found
+  the effect negligible, so the term is left out of the packaged model.
+* **Units of `b`.** Supplementary Table I gives `b` in 1/day. The
+  Supplementary Material 1 text gives kg/(mg*day). Because
+  `x3 / (ED50 + x3)` is dimensionless, only 1/day is consistent with Eq. 1,
+  and the table's unit is used.
+* **Drug levels are amounts per body weight.** `x3` and `x4` are in mg/kg,
+  so a dose in mg/kg is added straight to `central`. The model contains no
+  volume of distribution, so it does not predict the serum doxorubicin
+  concentrations (ng/mL) of Figure 3c. The paper does not say how those
+  measurements were scaled to mg/kg during identification.
+* **Impulse response in Supplementary Material 1 (Eqs. 5-6).** As printed,
+  Eq. 5 uses `exp(-lambda t)` with the `lambda` of Eq. 6 (the negative
+  eigenvalues of the PK sub-system), and the square in Eq. 6 is not
+  rendered. Read literally, this would make the impulse response grow with
+  time. The standard bi-exponential closed form (positive hybrid rate
+  constants) is used in the PK check above, and it matches the ODE solution.
+* **Dose times and the comparison curve for Figure 3d were digitised** by
+  the maintainers. The dose times come from the dose panels of Figure 3d
+  and Supplementary Figure 4a, and they sum to the 30 mg/kg stated in the
+  panel title. The simulation curve was read from the upper panel of
+  Figure 3d. Its x-axis scale differs from that of the dose panel beneath
+  it, and each was calibrated on its own tick marks.
+* **Drug resistance is not modelled.** As the paper states, the model has
+  no resistance mechanism, so it cannot reproduce the late relapse of
+  G2-22 near day 150. The survival analysis (Figure 4, Cox hazard ratios)
+  is a statistical comparison of dosing strategies, not part of the model.
+* **Dosing algorithms are not packaged.** The PDPK schedule (Eqs. 5-9) and
+  the MPC optimiser (Eqs. 10-14) choose doses using the model. They are
+  control algorithms, not model components. The Eq. 9 stasis level is
+  verified above.

@@ -1,0 +1,12 @@
+names:
+- ebdm
+role: (S,S)-1,2-epoxybutane-3,4-diol-4-methanesulfonate (EBDM), the active monoepoxide
+  formed non-enzymatically (pH- and temperature-dependent) from treosulfan; it converts
+  further to the diepoxide (S,S)-1,2:3,4-diepoxybutane (DEB).
+source_aliases:
+- alias: EBDM
+  note: '`EBDM`.'
+  from: header
+example_models: Danielak_2020_treosulfan_rat.R
+gloss: canonical treosulfan monoepoxide suffix
+section: Per-paper additions (2026-05-28 naming audit)

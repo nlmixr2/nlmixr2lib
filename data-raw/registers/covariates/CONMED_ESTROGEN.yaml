@@ -1,0 +1,20 @@
+names:
+- CONMED_ESTROGEN
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator of concomitant estrogen-containing hormonal medication
+  use for any indication (combined oral contraceptives or non-contraceptive estrogen-containing
+  regimens such as in vitro fertilization, history of miscarriage, or preterm-labor
+  protocols); `1` = taking an estrogen-containing hormonal medication, `0` = progestin-only
+  hormonal medication or no hormonal medication. Time-varying across study occasions.
+reference_category: 0 (progestin-only hormonal medication or no hormonal medication).
+example_models: Karanam_2025_lamotrigine.R
+notes: Cross-reference `CONMED_BIRTHCONTROL`. Distinct from `CONMED_BIRTHCONTROL`,
+  which pools combined estrogen-progestin and progestin-only oral contraceptives into
+  `1`, and broader than a contraceptive-only indicator (`CONMED_BIRTHCONTROL_COMBINED`)
+  because Karanam 2025 explicitly counts non-contraceptive estrogen-containing hormonal
+  therapy administered during pregnancy alongside combined oral contraceptives (Results,
+  Patient demographics and treatment).
+gloss: canonical for estrogen-containing hormonal medication use indicator
+section: Pregnancy / hormonal status

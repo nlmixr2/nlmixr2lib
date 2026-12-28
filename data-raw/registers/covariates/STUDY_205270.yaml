@@ -1,0 +1,16 @@
+names:
+- STUDY_205270
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject from GSK study 205270 (daprodustat vs placebo, once daily,
+  ESA non-users not on dialysis, 28 weeks); 0 = any other study in the pooled analysis.
+  Subject-level (time-fixed).
+reference_category: 0 (any other pooled study; study 200807 is the residual-error
+  reference).
+example_models: Mahar_2025_daprodustat.R
+notes: 'Well-formed member of the auto-approved `STUDY_<id>` family. Siblings from
+  the same pooled analysis: `STUDY_204837`, `STUDY_201410`, `STUDY_200808`; study
+  200807 is the reference and has no indicator.'
+gloss: canonical for the daprodustat phase III study 205270 indicator
+section: Formulation / assay / study

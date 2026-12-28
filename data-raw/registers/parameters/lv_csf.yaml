@@ -1,0 +1,29 @@
+names:
+- lv_csf
+- v_csf
+type: log-transformed-pk
+role: Apparent volume of the canonical `csf` compartment, used to convert the CSF
+  drug amount to the CSF concentration `Ccsf <- csf / v_csf` (volume). Applies to
+  plasma-plus-CSF popPK models in which `csf` is a lumbar-puncture-sampled distribution
+  compartment. When the source paper writes the volume as `V/F` or `Vcns/F` the value
+  is apparent and also absorbs bioavailability; say so in the `label` and the source-trace
+  comment.
+source_aliases:
+- alias: V_CSF
+  note: '`V_CSF` -- Luu 2017 Table 2.'
+  from: bullet
+- alias: Vcns
+  note: '`Vcns`, `Vcns/F` -- Stott 2023 Table 1, where the paper names the compartment
+    "CNS" but samples it by lumbar puncture and reports the observation as a CSF concentration.'
+  from: bullet
+example_models:
+- Luu_2017_nusinersen.R
+- Stott_2023_flucytosine.R
+- Chiang_2024_ondansetron_male_rat.R
+- Chiang_2024_ondansetron_female_rat.R
+notes: 'Member of the `lv<compartment>` family that names a volume after the canonical
+  compartment it scales, alongside `lvelf`. Distinct from `lvc`: `lv_csf` never scales
+  a plasma concentration. Pairs with `k_central_csf` / `k_csf_central` when the CSF
+  leg is parameterised by rate constants rather than by an inter-compartmental clearance.'
+gloss: canonical CSF / CNS compartment volume
+section: Log-transformed structural PK parameters

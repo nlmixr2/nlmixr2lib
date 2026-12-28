@@ -11,7 +11,13 @@ Thoueille_2023_tenofovir_full <- function() {
     "Cohort Study. Population pharmacokinetic modelling to characterize the",
     "effect of chronic kidney disease on tenofovir exposure after tenofovir",
     "alafenamide administration. J Antimicrob Chemother. 2023;78:1433-1443.",
-    "doi:10.1093/jac/dkad103"
+    "doi:10.1093/jac/dkad103.",
+    "Also presented as Thoueille P, Alves Saldanha S, Desfontaine V, Kusejko",
+    "K, Courlet P, Andre P, Cavassini M, Decosterd LA, Buclin T, Guidi M, and",
+    "the Swiss HIV Cohort Study. Population pharmacokinetic modelling to",
+    "characterize the effect of chronic kidney disease on tenofovir exposure",
+    "after tenofovir alafenamide administration. PAGE 30 (2022) Abstr 10111",
+    "[www.page-meeting.org/?abstract=10111]."
   )
   vignette <- "Thoueille_2023_tenofovir_ckd"
   # Doses were converted to nmol of tenofovir alafenamide and concentrations to

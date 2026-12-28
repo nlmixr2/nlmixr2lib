@@ -1,0 +1,12 @@
+names:
+- vp_small_intestine
+role: Vascular concentration in the small intestine.
+source_aliases:
+- alias: vp_si
+  note: '`vp_si` -- deprecated.'
+  from: bullet
+example_models:
+- Parhiz_2024_mRNALNP.R
+- Shah_2012_mAb_PBPK.R
+gloss: canonical PBPK small-intestine vascular concentration
+section: PBPK vascular-concentration compartments (vp_<organ> namespace)

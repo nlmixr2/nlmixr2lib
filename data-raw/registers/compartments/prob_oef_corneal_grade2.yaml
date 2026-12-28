@@ -1,0 +1,12 @@
+names:
+- prob_oef_corneal_grade2
+role: Probability (0..1) that a patient has a corneal examination finding of grade
+  >= 2 on the KVA scale (the corneal component of the KVA grade alone), in a static
+  landmark exposure-safety logistic model.
+example_models: Papathanasiou_2026_belantamab_oef_corneal_grade2.R
+notes: A probability output in `[0, 1]`; regex-validated (`prob_<endpoint>`), so this
+  entry is documentation rather than a gate. A component of `prob_oef_grade2`. Distinct
+  from `prob_corneal_epitheliopathy_grade2`, a CTCAE-graded adverse event rather than
+  a protocol examination grade.
+gloss: canonical grade >= 2 corneal-exam-finding (KVA scale) probability output
+section: Paper-specific PD-endpoint output states

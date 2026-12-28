@@ -1,0 +1,24 @@
+names:
+- T_CORTICOSTEROID
+type: continuous
+scope: specific
+units: day
+description: 'Per-subject time from the modelled treatment (time zero; in the founding
+  model the CAR T-cell infusion) to the FIRST administration of a systemic corticosteroid
+  (any agent, e.g. dexamethasone or methylprednisolone), supplied as data. Used to
+  switch on a corticosteroid effect inside `model()` as `t >= T_CORTICOSTEROID`. Units:
+  model time units; document the source scale in `covariateData[[T_CORTICOSTEROID]]$notes`.'
+source_aliases:
+- alias: Tster
+  note: '`Tster` (with the indicator `ster`) -- Mu 2022 NONMEM `$INPUT` and Eq. 3;
+    `T2` in the Mu 2022 Results text.'
+  from: bullet
+example_models: Mu_2022_equecabtageneAutoleucel_comedication.R
+notes: 'Reference: enters as a switch time. A subject who never received a corticosteroid
+  takes a value beyond the time window over which the effect acts. Member of the auto-approved
+  `T_<event>` family; a STATIC per-subject event time. The event-time counterpart
+  of the time-varying `CONMED_STEROID` indicator: a model can use either, never both
+  on the same parameter. Agent-agnostic like `CONMED_STEROID`; dose and agent go in
+  the per-model notes. Sibling of `T_TOCILIZUMAB`.'
+gloss: canonical for per-subject time of the first systemic corticosteroid administration
+section: Oncology

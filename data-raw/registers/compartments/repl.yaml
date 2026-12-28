@@ -1,0 +1,6 @@
+names:
+- repl
+role: Replicating bacterial state in combination-PD models.
+example_models: Wicha_2017_linezolid_meropenem_vancomycin.R
+gloss: canonical replicating-bacteria state
+section: Bare drug-effect mechanistic states

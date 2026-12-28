@@ -1,0 +1,27 @@
+names:
+- SARS_VACCINE_GE2DOSES
+type: binary
+scope: specific
+units: (binary)
+description: 1 = at least two recorded SARS-CoV-2 vaccine doses before the infection
+  (a completed primary series or a booster), 0 = unvaccinated, a single recorded dose,
+  or no vaccination record. Time-fixed per infection (status at infection).
+reference_category: 0 (unvaccinated, one dose, or no record).
+source_aliases:
+- alias: cat_VaccStatus
+  note: '`cat_VaccStatus` (group `G_Boosted_Five dose_Fourth dose_Second dose` vs
+    `G_First dose_No record_Unvaccinated`) -- Esmaeili 2024 joint PLATCOV + NBA Omicron
+    fit (Supplementary Table S5), whose estimated shift sits on the unvaccinated side,
+    so the model applies it to `1 - SARS_VACCINE_GE2DOSES`.'
+  from: bullet
+example_models:
+- Owens_2024_covid19_treiv.R
+- Esmaeili_2024_nirmatrelvir_covid19.R
+- Esmaeili_2024_nirmatrelvir_covid19_platcov.R
+notes: The founding paper's text describes the grouping as unvaccinated or no record
+  versus at least one dose, but its deposited Monolix output places single-dose infections
+  (5 of 1,510) in the reference group; the canonical follows the as-run grouping.
+  Distinct from [[SARS_SEROPOS]] (serostatus from an antibody assay or prior infection)
+  and from `TRT_TOZINAMERAN` (the vaccine product given in a vaccine trial).
+gloss: canonical for at-least-two-dose SARS-CoV-2 vaccination indicator
+section: Infectious disease

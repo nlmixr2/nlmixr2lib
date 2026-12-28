@@ -1,0 +1,20 @@
+names:
+- prob_cr_investigator
+role: Probability (0..1) that a patient achieves a complete response as assessed by
+  the study investigator, in a static landmark exposure-response logistic model. The
+  investigator-assessed counterpart of `prob_cr_central`, and the complete-response
+  counterpart of `prob_orr_investigator`.
+example_models:
+- Li_2025_mosunetuzumab_cr.R
+- Li_2025_mosunetuzumab_cr_cov.R
+- Masters_2026_sasanlimab_cr.R
+- Lon_2025_elranatamab_crr.R
+- Lon_2025_elranatamab_crr_event.R
+notes: 'A probability output in `[0, 1]`; regex-validated, so this entry is documentation
+  rather than a gate. Nested within `prob_orr_investigator` (every complete responder
+  is an objective responder); fitted as separate models, so the pair is not constrained
+  to stay ordered at every exposure. Not interchangeable with `prob_cr_central`: Li
+  2025 used investigator assessment because it covered more dose groups, while noting
+  high concordance with the independent review facility.'
+gloss: canonical investigator-assessed complete-response probability output
+section: MBMA placebo / drug arm output compartments

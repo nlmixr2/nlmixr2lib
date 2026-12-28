@@ -160,7 +160,7 @@ Ibrahim_2026_paclitaxel_rodent <- function() {
     lclout_drg <- log(0.57698); label("Efflux clearance across the blood-DRG barrier, CLout,BDB (uL/h)") # Table III CLout,BDB = 0.577 uL/h; $THETA(9) = 0.57698
     lbmax_drg <- log(0.286703); label("Initial tubulin binding capacity in DRG cells, Bmax,DRG,initial (mg/L)") # Table III Bmax,DRG,initial = 0.287; $THETA(10) = 0.286703
     lkd <- log(0.352706); label("Paclitaxel-tubulin dissociation constant in DRG and nerve cells, Kd (ug/L)") # Table III Kd_DRG = Kd_PN = 0.353 ug/L; $THETA(11) = 0.352706
-    lbmax_max <- log(14.9417); label("Maximum relative increase in DRG and brain Bmax, MAX (unitless)") # Table III MAX_DRG = MAX_BRN = 14.9; $THETA(20) = 14.9417
+    lemax_bmax <- log(14.9417); label("Maximum relative increase in DRG and brain Bmax, MAX (unitless)") # Table III MAX_DRG = MAX_BRN = 14.9; $THETA(20) = 14.9417
     lauc50 <- log(97.9133); label("Cumulative plasma AUC at half-maximal Bmax increase, AUC50 (mg*h/L)") # Table III AUC50,DRG = AUC50,BRN = 97.9; $THETA(22) = 97.9133
     lhill <- log(2.75525); label("Hill coefficient of the Bmax increase in DRG and brain, h (unitless)") # Table III h_DRG = h_BRN = 2.76; $THETA(21) = 2.75525
     wt_drg <- fixed(40); label("DRG weight at 0.300 kg body weight, WT_DRG (mg)") # Table III WT_DRG = 40 mg FIX
@@ -180,19 +180,19 @@ Ibrahim_2026_paclitaxel_rodent <- function() {
     # ---- Brain ----
     kpuu_brain <- fixed(0.032); label("Unbound brain-to-plasma partition coefficient, Kp,uu,BRN (unitless)") # Table III Kp,uu,BRN = 0.032 FIX
     kpuucell_brain <- fixed(11.2); label("Unbound ICF-to-ECF concentration ratio in brain, Kp,uu,cell,BRN (unitless)") # Table III Kp,uu,cell,BRN = 11.2 FIX
-    lclout_brain <- log(23.6918); label("Efflux clearance across the blood-brain barrier, CLout,BBB (uL/h)") # Table III CLout,BBB = 23.7 uL/h; $THETA(16) = 23.6918
+    lcl_bbb_efflux <- log(23.6918); label("Efflux clearance across the blood-brain barrier, CLout,BBB (uL/h)") # Table III CLout,BBB = 23.7 uL/h; $THETA(16) = 23.6918
     lq_brain <- log(6.46732); label("Intercompartmental clearance between brain ECF compartments, Qend,BRN (uL/h)") # Table III Qend,BRN = 6.47 uL/h; $THETA(17) = 6.46732
     lvp_brain <- log(3.22582); label("Volume of the second brain compartment, Vend,BRN (mL)") # Table III Vend,BRN = 3.23 mL; $THETA(18) = 3.22582
     lbmax_brain <- log(0.025915); label("Initial tubulin binding capacity in brain cells, Bmax,BRN,initial (mg/L)") # Table III Bmax,BRN,initial = 0.0259; $THETA(19) = 0.025915
     kd_brain <- fixed(4.208248); label("Paclitaxel-tubulin dissociation constant in brain cells, Kd_BRN (ug/L)") # Table III Kd_BRN = 4.208 ug/L FIX (Kuh 2000); Supplement 1 KD_BRN = 0.004208248 mg/L
     wt_brain_rat <- fixed(1.8); label("Rat brain weight at 0.300 kg body weight, WT_BRN (g)") # Table III WT_BRN = 1.8 g (rat) FIX
     wt_brain_mouse <- fixed(0.4); label("Mouse brain weight, WT_BRN (g)") # Table III WT_BRN = 0.4 g (mice) FIX
-    fecf_brain <- fixed(0.2); label("Extracellular fluid volume of brain, V_ECF,BRN; per g tissue (mL/g)") # Table III V_ECF,BRN = 0.2 FIX
-    ficf_brain <- fixed(0.8); label("Intracellular fluid volume of brain, V_ICF,BRN; per g tissue (mL/g)") # Table III V_ICF,BRN = 0.8 FIX
+    few_brain <- fixed(0.2); label("Extracellular fluid volume of brain, V_ECF,BRN; per g tissue (mL/g)") # Table III V_ECF,BRN = 0.2 FIX
+    fiw_brain <- fixed(0.8); label("Intracellular fluid volume of brain, V_ICF,BRN; per g tissue (mL/g)") # Table III V_ICF,BRN = 0.8 FIX
 
     # ---- NfL kinetics (rat) ----
-    lbl_nfl_serum <- log(17.6446); label("Baseline serum NfL concentration, NfL_baseline,serum (pg/mL)") # Table IV NfL_baseline,serum = 17.64; $THETA(27) = 17.6446
-    lbl_nfl_csf <- log(222.501); label("Baseline CSF NfL concentration, NfL_baseline,csf (pg/mL)") # Table IV NfL_baseline,csf = 222.5; $THETA(28) = 222.501
+    lrbase_nfl_serum <- log(17.6446); label("Baseline serum NfL concentration, NfL_baseline,serum (pg/mL)") # Table IV NfL_baseline,serum = 17.64; $THETA(27) = 17.6446
+    lrbase_nfl_csf <- log(222.501); label("Baseline CSF NfL concentration, NfL_baseline,csf (pg/mL)") # Table IV NfL_baseline,csf = 222.5; $THETA(28) = 222.501
     bl_nfl_brain <- fixed(0.43e6); label("Baseline brain NfL concentration, NfL_baseline,brain (pg/mL)") # Table IV NfL_baseline,brain = 0.43 x 10^6 FIX
     bl_nfl_pns <- fixed(538.74e6); label("Baseline DRG plus nerve NfL concentration, NfL_baseline,PN (pg/mL)") # Table IV NfL_baseline,PN = 538.74 x 10^6 FIX
     lslp_nfl <- log(0.029005); label("Slope of NfL leakage per amount of tubulin-bound paclitaxel, slp (10^9 pg/(h*mg))") # Table IV slp_NfL,brain,PTX = 0.029 x 10^9; $THETA(32) = 0.029005; same slope for brain and DRG + nerve (Table IV footnote)
@@ -237,16 +237,16 @@ Ibrahim_2026_paclitaxel_rodent <- function() {
     vicf_drg <- ficf_drg * wtl_drg
     vecf_pn <- fecf_pn * wtl_pn
     vicf_pn <- ficf_pn * wtl_pn
-    vecf_brain <- fecf_brain * wtl_brain
-    vicf_brain <- ficf_brain * wtl_brain
+    vecf_brain <- few_brain * wtl_brain
+    vicf_brain <- fiw_brain * wtl_brain
 
     # Blood-tissue barrier clearances (uL/h -> L/h); CLin = Kp,uu x CLout
     clout_drg <- exp(lclout_drg) / 1e6 * wt_rat^0.75
     clout_pn <- exp(lclout_pn) / 1e6 * wt_rat^0.75
-    clout_brain <- exp(lclout_brain) / 1e6 * wt_rat^0.75
+    cl_bbb_efflux <- exp(lcl_bbb_efflux) / 1e6 * wt_rat^0.75
     clin_drg <- kpuu_drg * clout_drg
     clin_pn <- kpuu_pn * clout_pn
-    clin_brain <- kpuu_brain * clout_brain
+    clin_brain <- kpuu_brain * cl_bbb_efflux
     q_brain <- exp(lq_brain) / 1e6 * wt_rat^0.75
     vp_brain <- exp(lvp_brain) / 1e3 * wt_rat
 
@@ -255,13 +255,13 @@ Ibrahim_2026_paclitaxel_rodent <- function() {
     bmax_drg <- exp(lbmax_drg)
     bmax_pn <- exp(lbmax_pn)
     bmax_brain <- exp(lbmax_brain)
-    bmax_max <- exp(lbmax_max)
+    emax_bmax <- exp(lemax_bmax)
     auc50 <- exp(lauc50)
     hill <- exp(lhill)
 
     # ---- NfL baseline steady state (Eqs. 13-14, written in amounts) ----
-    bl_nfl_serum <- exp(lbl_nfl_serum)
-    bl_nfl_csf <- exp(lbl_nfl_csf)
+    bl_nfl_serum <- exp(lrbase_nfl_serum)
+    bl_nfl_csf <- exp(lrbase_nfl_csf)
     amt_bl_serum <- bl_nfl_serum * v_serum # pg
     amt_bl_csf <- bl_nfl_csf * v_csf # pg
     amt_bl_brain <- bl_nfl_brain * wtl_brain * 1e3 # pg
@@ -292,7 +292,7 @@ Ibrahim_2026_paclitaxel_rodent <- function() {
 
     d/dt(ecf_drg) <- clin_drg / vc * a_avail - clout_drg / vecf_drg * ecf_drg
     d/dt(ecf_pn) <- clin_pn / vc * a_avail - clout_pn / vecf_pn * ecf_pn
-    d/dt(brain_ecf) <- clin_brain / vc * a_avail - clout_brain / vecf_brain * brain_ecf - q_brain / vecf_brain * brain_ecf + q_brain / vp_brain * brain_ecf2
+    d/dt(brain_ecf) <- clin_brain / vc * a_avail - cl_bbb_efflux / vecf_brain * brain_ecf - q_brain / vecf_brain * brain_ecf + q_brain / vp_brain * brain_ecf2
     d/dt(brain_ecf2) <- q_brain / vecf_brain * brain_ecf - q_brain / vp_brain * brain_ecf2
 
     # ---- Intracellular paclitaxel and tubulin binding (Eqs. 2-3, 7-8) ----
@@ -300,8 +300,8 @@ Ibrahim_2026_paclitaxel_rodent <- function() {
     cu_icf_drg <- ecf_drg / vecf_drg * kpuucell_drg
     cu_icf_pn <- ecf_pn / vecf_pn * kpuucell_pn
     cu_icf_brain <- brain_ecf / vecf_brain * kpuucell_brain
-    bmax_drg_t <- bmax_drg * (1 + bmax_max * auc_cum^hill / (auc50^hill + auc_cum^hill))
-    bmax_brain_t <- bmax_brain * (1 + bmax_max * auc_cum^hill / (auc50^hill + auc_cum^hill))
+    bmax_drg_t <- bmax_drg * (1 + emax_bmax * auc_cum^hill / (auc50^hill + auc_cum^hill))
+    bmax_brain_t <- bmax_brain * (1 + emax_bmax * auc_cum^hill / (auc50^hill + auc_cum^hill))
     bmax_pn_t <- bmax_pn * exp(slp_bmax_pn * auc_cum)
     cb_icf_drg <- bmax_drg_t * cu_icf_drg / (kd + cu_icf_drg)
     cb_icf_pn <- bmax_pn_t * cu_icf_pn / (kd + cu_icf_pn)
