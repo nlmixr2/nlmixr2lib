@@ -11024,6 +11024,8 @@ navbar:
         href: articles/Gupta_1999_oxybutynin.html
       - text: "Oxycodone (Agema 2021)"
         href: articles/Agema_2021_oxycodone.html
+      - text: "Oxycodone (FDA 2015)"
+        href: articles/FDA_2015_oxycodone.html
       - text: "Oxycodone (Franke 2015)"
         href: articles/Franke_2015_oxycodone_acetaminophen.html
       - text: "Oxycodone (Jansen 2026)"
@@ -18167,7 +18169,7 @@ articles:
   - articles/FDA_2015_eltrombopag
   - articles/FDA_2015_insulinDegludec
   - articles/FDA_2015_mepolizumab
-  - articles/FDA_2016_omeprazole
+  - articles/FDA_2015_oxycodone
   - articles/FDA_2016_paricalcitol
   - articles/FDA_2016_secukinumab
   - articles/FDA_2017_abatacept

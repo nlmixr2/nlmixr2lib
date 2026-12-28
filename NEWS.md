@@ -42,6 +42,8 @@
 
 - Add FDA 2018 (NDA 022187 S-024) etravirine pediatric population PK model fitted by the Applicant ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/299_22187S24-etravirine-clinpharm-bpca.pdf)) -- HIV-1 infected, treatment-experienced children and adolescents aged 1.6-18 years.
 
+- Add FDA 2015 oxycodone (OxyContin pediatric supplement NDA 022272 S-027 Clinical Pharmacology review, [FDA](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/22272%20%20oxycodone%20clinpharm%20bpca.pdf)) -- pediatric patients from birth to 16 years and adults; IR liquid, IR solid, original and reformulated OxyContin.
+
 - Add FDA 2018 sargramostim population PK models (`FDA_2018_sargramostim_final` and `FDA_2018_sargramostim_revised`, [BLA 103362/S-5240 review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2018/103362Orig1s5240.pdf)) -- healthy adults (Studies 15367 and 309404; Study 309404 alone) supporting H-ARS adult and pediatric dose selection.
 
 - Add FDA 2017 peginterferon alfa-2a (PEGASYS, BLA 103964/S-5270) sponsor and FDA reviewer population PK models (`FDA_2017_peginterferonAlfa2a_sponsor` and `FDA_2017_peginterferonAlfa2a_reviewer`) -- pooled adult chronic hepatitis B/C (including renal impairment) and pediatric chronic hepatitis B patients aged 3 to <18 years.
