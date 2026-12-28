@@ -15182,6 +15182,8 @@ navbar:
         href: articles/Vong_2021_tofacitinib.html
       - text: "Tofacitinib (Xie 2019)"
         href: articles/Xie_2019_tofacitinib.html
+      - text: "Tofacitinib (vanderTogt 2022)"
+        href: articles/vanderTogt_2022_tofacitinib.html
       - text: "Tofacitinib acr (Menon 2025)"
         href: articles/Menon_2025_tofacitinib.html
       - text: "Tofacitinib acr20 (Suzuki 2020)"
@@ -22118,6 +22120,7 @@ articles:
   - articles/vanderLaan_2023_levofloxacin
   - articles/vanderMeijden_2023_polymyxinB
   - articles/vanderStoep_2019_treosulfan
+  - articles/vanderTogt_2022_tofacitinib
   - articles/vanderVeer_2024_gentamicin
   - articles/vanderVeer_2025_amikacin
   - articles/vanderWalt_2013_dapagliflozin

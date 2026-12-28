@@ -2,6 +2,8 @@
 
 # development version
 
+- Add van der Togt 2022 (`vanderTogt_2022_tofacitinib`, PRACTICAL study) one-compartment population PK model for oral tofacitinib with zero-order absorption and cobicistat 150 mg once-daily pharmacokinetic boosting in adults with rheumatoid arthritis or psoriatic arthritis.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
