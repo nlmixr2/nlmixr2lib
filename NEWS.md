@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Lessard 2022 KG207-H ([doi:10.1007/s11095-022-03285-z](https://doi.org/10.1007/s11095-022-03285-z)) -- preclinical serum PK in wild-type rats and aged beagle dogs.
+- Add Wallenburg 2022 piperacillin + tazobactam in plasma and urine ([doi:10.1007/s40262-022-01113-6](https://doi.org/10.1007/s40262-022-01113-6)) -- critically ill adults in the intensive care unit.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

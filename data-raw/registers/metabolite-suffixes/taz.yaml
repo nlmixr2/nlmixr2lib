@@ -19,6 +19,7 @@ source_aliases:
 example_models:
 - Kong_2025_piperacillin_tazobactam.R
 - Sulaiman_2026_piperacillin_tazobactam.R
+- Wallenburg_2022_piperacillin_tazobactam.R
 notes: '`Kong_2025_piperacillin_tazobactam.R` had been using this suffix since its
   own extraction without a register entry, so registering it also clears that model''s
   pre-existing `central_taz` / `peripheral1_taz` / `propSd_taz` / `addSd_taz` convention

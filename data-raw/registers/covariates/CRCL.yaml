@@ -627,12 +627,13 @@ source_aliases:
     of the paper''s S-1 dosage formula, dose = target AUC x (21.9 + 0.375 x CLcr)
     x BSA.'
   from: bullet
-- alias: CLCRCG
-  note: '`CLCRCG` (raw Cockcroft-Gault creatinine clearance, mL/min, NOT BSA-normalized)
-    -- Weinelt 2021 reduced re-estimation of the Ehmann 2019 ICU meropenem model with
-    CLCRCG as its only covariate; used in `Weinelt_2021_meropenem.R` as a linear effect
-    on CL centred at 80.8 mL/min up to an estimated hinge `crcl_hinge` of 154 mL/min
-    (Supplement S1 Figure S2, Table S1).'
+- alias: CREATCL
+  note: '`CREATCL` (measured 24-h urine creatinine clearance) -- raw mL/min, NOT BSA-normalized.
+    Used in `Wallenburg_2022_piperacillin_tazobactam.R` (critically ill adults; cohort
+    median 116 mL/min, range 15-377) as the through-origin linear renal arm `e_crcl_cl_renal
+    * CRCL` of both piperacillin (0.0613 L/h per mL/min) and tazobactam (0.0674 L/h
+    per mL/min), with no allometric term; selected over MDRD and three CKD-EPI eGFR
+    equations as giving the largest OFV drop.'
   from: bullet
 example_models:
 - Cirincione_2017_exenatide.R

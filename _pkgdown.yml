@@ -12542,6 +12542,8 @@ navbar:
         href: articles/Kong_2025b_piperacillin_tazobactam.html
       - text: "Piperacillin tazobactam (Sulaiman 2026)"
         href: articles/Sulaiman_2026_piperacillin_tazobactam.html
+      - text: "Piperacillin tazobactam (Wallenburg 2022)"
+        href: articles/Wallenburg_2022_piperacillin_tazobactam.html
       - text: "Piperacillin tazobactam (Wenker 2024)"
         href: articles/Wenker_2024_piperacillin_tazobactam.html
       - text: "Piperacillin total (Tan 2025)"
@@ -22579,6 +22581,7 @@ articles:
   - articles/Walker_2023_efzofitimod
   - articles/Walle_2025_cumyl5FP7AICA
   - articles/Wallenburg_2021_flucloxacillin
+  - articles/Wallenburg_2022_piperacillin_tazobactam
   - articles/Wallender_2021_piperaquine
   - articles/Walsh_2024_buprenorphine_opioidBlockade
   - articles/Walters_2021_frunevetmab_cat
