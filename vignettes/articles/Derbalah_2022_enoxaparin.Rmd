@@ -1,0 +1,465 @@
+---
+title: "Enoxaparin in overweight and obese children (Derbalah 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Enoxaparin in overweight and obese children (Derbalah 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, echo = FALSE}
+.mod_meta <- rxode2::rxode(readModelDb("Derbalah_2022_enoxaparin"))
+```
+
+* Citation: `r .mod_meta$meta$reference`
+* Description: `r .mod_meta$meta$description`
+* Article: <https://doi.org/10.1111/bcp.15459> (open access, PMC9795990)
+
+Derbalah et al. fitted a population PK model to anti-Xa activity measured in
+children treated with subcutaneous enoxaparin at the Primary Children's
+Hospital, Salt Lake City, and used it to compare the standard
+total-body-weight dose (1 mg/kg every 12 h) with a fat-free-mass (FFM) based
+regimen with a loading dose. The authors published the NONMEM control stream
+(Supplement 2) and the R simulation script (Supplement 3); both were used to
+build and check the packaged model.
+
+# Population
+
+The analysis data set held 552 anti-Xa samples from 196 treatment encounters
+in 160 children (Derbalah 2022, Methods "Data" and Table 1):
+
+| Characteristic | Median or n | Range or % |
+|---|---|---|
+| Sex (male/female) | 92/68 | 57.5/42.5 |
+| Weight (kg) | 19.2 | 1.51-151 |
+| Age (years) | 5.85 | 0.0004-18 |
+| Observations per encounter | 3 | 1-13 |
+| BMI (kg/m^2) | 16.58 | 8.44-52.35 |
+| Overweight/obese | 34 | 21.3% |
+
+Overweight and obese were defined as BMI above the 85th and 95th CDC
+percentile for age and sex. Patients received a median 1.16 mg/kg (IQR
+0.93-1.39) twice daily. Anti-Xa activity was measured with a chromogenic
+one-stage assay (LLOQ 0.1 IU/mL). The same information is stored in the model
+metadata:
+
+```{r population}
+str(.mod_meta$meta$population)
+```
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Structure: one compartment, first-order absorption, linear elimination | ADVAN2 TRANS2 | Results "Population pharmacokinetic model"; Supplement 2 `$SUBROUTINES` |
+| `lcl` | log(4.09), dL/h at 20 kg FFM | Table 2 thetaCL; Supplement 3 `theta[1]` |
+| `lvc` | log(34.3), dL at 20 kg FFM | Table 2 thetaV; Supplement 3 `theta[2]` |
+| `lka` | log(0.659) fixed, 1/h | Table 2 thetaka "FIX"; Supplement 2 `$THETA(3)` |
+| `e_ffm_cl` | 0.712 | Table 2 allometric exponent thetaCL,FFM |
+| `vc_eta_scale` | 1.44 | Supplement 3 `theta[5]`; Supplement 2 `V = TVV*EXP(ETA(1)*THETA(5))` |
+| `etalcl` | variance 0.0513 (CV 22.9%) | Supplement 3 omega; Table 2 omegaCL |
+| `etalka` | variance 0.292 (CV 58.2%) | Supplement 3 omega; Table 2 omegaka |
+| `propSd` | 0.0469 | Table 2 sigmaprop 4.69% |
+| `addSd` | 0.0059 IU/mL | Table 2 sigmaadd |
+| CL = thetaCL (FFM/20)^0.712 exp(eta1) | | Supplement 2 `$PK`; Results; Abstract |
+| V = thetaV (FFM/20) exp(1.44 eta1) | | Supplement 2 `$PK`; Table 2 Corr(CL,V) = 100% |
+| Residual error Y = IPRED (1 + eps1) + eps2 | | Supplement 2 `$ERROR` |
+| FFM (Al-Sallami paediatric equations) | | Equations 1-2 |
+
+Two checks on the random-effect transcription: the variances in Supplement 3
+give exactly the exact log-normal CVs that Table 2 prints, and the volume's CV
+follows from the shared random effect scaled by 1.44.
+
+```{r cv-check}
+ini_df <- .mod_meta$iniDf
+om <- setNames(ini_df$est[!is.na(ini_df$neta1)], ini_df$name[!is.na(ini_df$neta1)])
+th <- setNames(ini_df$est, ini_df$name)
+cv <- c(
+  CL = sqrt(exp(om[["etalcl"]]) - 1),
+  V = sqrt(exp(om[["etalcl"]] * th[["vc_eta_scale"]]^2) - 1),
+  ka = sqrt(exp(om[["etalka"]]) - 1)
+) * 100
+round(cv, 1)
+# Table 2: 22.9, 33.4 and 58.2%. The volume CV differs by 0.1 because the
+# scaling factor 1.44 is printed to three significant figures.
+stopifnot(abs(cv - c(22.9, 33.4, 58.2)) < 0.15)
+```
+
+# Fat-free mass
+
+The model reads FFM as a covariate, as the NONMEM code does. The paper
+computes it from weight (kg), BMI (kg/m^2), postnatal age (years) and sex with
+its Equations 1-2 (Al-Sallami et al.):
+
+```{r ffm-fun}
+ffm_derbalah <- function(WT, BMI, AGE, female) {
+  male_ffm <- (0.88 + (1 - 0.88) / (1 + (AGE / 13.4)^-12.7)) *
+    9270 * WT / (6680 + 216 * BMI)
+  female_ffm <- (1.11 + (1 - 1.11) / (1 + (AGE / 7.1)^-1.1)) *
+    9270 * WT / (8780 + 244 * BMI)
+  ifelse(female == 1, female_ffm, male_ffm)
+}
+```
+
+# Virtual cohort
+
+The paper sampled 10,000 children from NHANES III and classified those aged
+3 years or older as normal weight or overweight/obese from the CDC BMI-for-age
+percentiles (Supplement 3). Neither data set is shipped here, so the cohort
+below is built from approximate CDC 2000 median stature-for-age and
+BMI-for-age values (whole years, transcribed by the maintainers and used only
+to build the cohort). Each arm holds 200 children aged 3-18 years, half girls:
+
+* normal weight: BMI scattered around the age median (log-scale SD 0.06);
+* overweight/obese: BMI 1.2-1.6 times the age median, which spans the
+  85th-95th percentile and above.
+
+```{r cohort}
+rxode2::rxSetSeed(20221228)
+set.seed(20221228)
+
+age_grid <- 3:18
+ht_boys <- c(95.3, 102.5, 109.2, 115.5, 121.9, 128.0, 133.3, 138.4,
+             143.5, 149.1, 156.2, 163.8, 170.1, 173.4, 175.2, 176.1)
+ht_girls <- c(94.1, 101.6, 108.4, 115.1, 121.1, 127.0, 132.6, 138.4,
+              144.8, 151.5, 157.1, 160.4, 161.8, 162.5, 163.0, 163.3)
+bmi_median <- c(16.0, 15.6, 15.4, 15.4, 15.5, 15.8, 16.2, 16.6,
+                17.2, 17.8, 18.4, 19.1, 19.8, 20.5, 21.1, 21.7)
+
+n_arm <- 200
+make_arm <- function(size_cat, id_offset) {
+  age <- runif(n_arm, 3, 18)
+  female <- rep(0:1, length.out = n_arm)
+  ht50 <- ifelse(female == 1,
+                 approx(age_grid, ht_girls, age)$y,
+                 approx(age_grid, ht_boys, age)$y)
+  ht <- ht50 * exp(rnorm(n_arm, 0, 0.04))
+  bmi50 <- approx(age_grid, bmi_median, age)$y
+  bmi <- if (size_cat == "Normal weight") {
+    bmi50 * exp(rnorm(n_arm, 0, 0.06))
+  } else {
+    bmi50 * runif(n_arm, 1.2, 1.6)
+  }
+  wt <- bmi * (ht / 100)^2
+  data.frame(
+    id = id_offset + seq_len(n_arm),
+    size_cat = size_cat,
+    AGE = age, SEXF = female, HT = ht, BMI = bmi, WT = wt,
+    FFM = ffm_derbalah(wt, bmi, age, female)
+  )
+}
+cohort <- dplyr::bind_rows(
+  make_arm("Normal weight", 0L),
+  make_arm("Overweight/obese", n_arm)
+)
+stopifnot(all(cohort$FFM > 0), all(cohort$FFM < cohort$WT))
+
+cohort |>
+  dplyr::group_by(size_cat) |>
+  dplyr::summarise(
+    n = dplyr::n(),
+    `Median age (y)` = median(AGE),
+    `Median WT (kg)` = median(WT),
+    `Median BMI` = median(BMI),
+    `Median FFM (kg)` = median(FFM),
+    `Median FFM/WT` = median(FFM / WT)
+  ) |>
+  dplyr::rename(`Size category` = size_cat) |>
+  knitr::kable(digits = 2, caption = "Virtual cohort.")
+```
+
+# Simulation of the two regimens
+
+Supplement 3 simulates three doses 12 h apart and follows each child for 36 h,
+without residual error. The standard of care (SoC) is 1 mg/kg total body
+weight for every dose; the FFM regimen is a 1.8 mg/kg FFM loading dose
+followed by 1.2 mg/kg FFM. Each virtual child receives both regimens (as two
+subject records).
+
+```{r simulate}
+mod <- rxode2::rxode(readModelDb("Derbalah_2022_enoxaparin"))
+regimens <- list(
+  SoC = list(load = 1, maint = 1, by = "WT"),
+  FFM = list(load = 1.8, maint = 1.2, by = "FFM")
+)
+obs_times <- seq(0, 36, by = 0.25)
+
+make_events <- function(reg_name, id_offset) {
+  reg <- regimens[[reg_name]]
+  base <- cohort |> dplyr::mutate(id = id + id_offset, regimen = reg_name)
+  size <- base[[reg$by]]
+  doses <- dplyr::bind_rows(lapply(seq_len(3), function(k) {
+    base |> dplyr::mutate(
+      time = (k - 1) * 12,
+      amt = size * if (k == 1) reg$load else reg$maint,
+      evid = 1L, cmt = "depot"
+    )
+  }))
+  obs <- base[rep(seq_len(nrow(base)), each = length(obs_times)), ] |>
+    dplyr::mutate(time = rep(obs_times, nrow(base)), amt = 0, evid = 0L,
+                  cmt = "central")
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+events <- dplyr::bind_rows(make_events("SoC", 0L), make_events("FFM", 1000L))
+
+sim <- rxode2::rxSolve(mod, events = events, keep = c("regimen", "size_cat")) |>
+  as.data.frame()
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc)),
+  dplyr::n_distinct(sim$id) == 4 * n_arm
+)
+```
+
+## Concentration-time profiles (Figures 6 and 7)
+
+```{r fig6-7, fig.width = 7.5, fig.height = 6}
+bands <- sim |>
+  dplyr::group_by(regimen, size_cat, time) |>
+  dplyr::summarise(
+    q10 = quantile(Cc, 0.10), q90 = quantile(Cc, 0.90),
+    q20 = quantile(Cc, 0.20), q80 = quantile(Cc, 0.80),
+    q30 = quantile(Cc, 0.30), q70 = quantile(Cc, 0.70),
+    q40 = quantile(Cc, 0.40), q60 = quantile(Cc, 0.60),
+    med = median(Cc), .groups = "drop"
+  ) |>
+  dplyr::mutate(regimen = factor(regimen, c("SoC", "FFM"),
+    c("SoC: 1 mg/kg WT q12h (Figure 6)",
+      "FFM: 1.8 then 1.2 mg/kg FFM q12h (Figure 7)")))
+
+ggplot(bands, aes(time)) +
+  geom_ribbon(aes(ymin = q10, ymax = q90), fill = "#619CFF", alpha = 0.2) +
+  geom_ribbon(aes(ymin = q20, ymax = q80), fill = "#619CFF", alpha = 0.2) +
+  geom_ribbon(aes(ymin = q30, ymax = q70), fill = "#619CFF", alpha = 0.2) +
+  geom_ribbon(aes(ymin = q40, ymax = q60), fill = "#619CFF", alpha = 0.2) +
+  geom_line(aes(y = med)) +
+  geom_hline(yintercept = c(0.5, 1), linetype = "dashed", colour = "red") +
+  facet_grid(regimen ~ size_cat) +
+  labs(x = "Time (h)", y = "Anti-Xa activity (IU/mL)") +
+  theme_bw()
+```
+
+Replicates Figures 6 and 7 of Derbalah 2022: median and 80/60/40/20%
+prediction intervals.
+
+## Target attainment (Table 3 and Figure 8)
+
+Supplement 3 takes the peak anti-Xa activity of the first dosing interval
+(0-12 h) as the "first dose" value and the peak after 12 h (doses 2 and 3) as
+the "steady state" value, and counts a child as on target when that peak lies
+in 0.5-1 IU/mL. The same definitions are used here.
+
+```{r pta}
+peaks <- sim |>
+  dplyr::group_by(id, regimen, size_cat) |>
+  dplyr::summarise(
+    `First dose` = max(Cc[time < 12]),
+    `Steady state` = max(Cc[time > 12]),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_longer(c(`First dose`, `Steady state`),
+                      names_to = "occasion", values_to = "peak")
+
+pta <- peaks |>
+  dplyr::group_by(regimen, size_cat, occasion) |>
+  dplyr::summarise(
+    on_target = 100 * mean(peak >= 0.5 & peak <= 1),
+    above = 100 * mean(peak > 1),
+    .groups = "drop"
+  )
+
+published <- tibble::tribble(
+  ~regimen, ~size_cat, ~occasion, ~paper,
+  "FFM", "Normal weight", "First dose", 71.5,
+  "SoC", "Normal weight", "First dose", 43.4,
+  "FFM", "Normal weight", "Steady state", 77.5,
+  "SoC", "Normal weight", "Steady state", 75.5,
+  "FFM", "Overweight/obese", "First dose", 72.5,
+  "SoC", "Overweight/obese", "First dose", 55.7,
+  "FFM", "Overweight/obese", "Steady state", 76.7,
+  "SoC", "Overweight/obese", "Steady state", 65.2
+)
+
+pta |>
+  dplyr::left_join(published, by = c("regimen", "size_cat", "occasion")) |>
+  dplyr::arrange(size_cat, occasion, regimen) |>
+  dplyr::rename(
+    Regimen = regimen, `Size category` = size_cat, Occasion = occasion,
+    `Simulated on target (%)` = on_target,
+    `Simulated above 1 IU/mL (%)` = above,
+    `Derbalah 2022 Table 3 (%)` = paper
+  ) |>
+  knitr::kable(digits = 1, caption = "Target attainment, simulated versus Table 3.")
+```
+
+```{r fig8, fig.width = 7.5, fig.height = 4.5}
+ggplot(peaks, aes(occasion, peak, fill = regimen)) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_hline(yintercept = c(0.5, 1), linetype = "dashed", colour = "red") +
+  facet_wrap(~size_cat) +
+  coord_cartesian(ylim = c(0.1, 1.6)) +
+  labs(x = NULL, y = "Peak anti-Xa activity (IU/mL)", fill = "Dosing") +
+  theme_bw()
+```
+
+Replicates Figure 8 of Derbalah 2022.
+
+The virtual cohort is not the paper's NHANES sample, so the eight attainment
+rates are compared on their centre and spread rather than digit for digit.
+Each cell holds 200 children, a binomial standard error of about 3.3 points,
+and the cohort construction adds its own offset: the overweight/obese arm
+here reaches a higher first-dose attainment under SoC than the paper's (its
+FFM/WT ratio depends on the assumed BMI spread), which narrows the FFM-vs-SoC
+gain in that arm. The assertions pin the overall agreement with Table 3 and
+the paper's two robust conclusions:
+
+```{r pta-check}
+cmp <- pta |>
+  dplyr::left_join(published, by = c("regimen", "size_cat", "occasion"))
+get_pta <- function(r, s, o, col = "on_target") {
+  pta[[col]][pta$regimen == r & pta$size_cat == s & pta$occasion == o]
+}
+pta_ok <- c(
+  # Centre: a mis-transcribed CL, V or exponent moves every cell by tens of
+  # points.
+  median_abs_diff = median(abs(cmp$on_target - cmp$paper)) < 6,
+  # Envelope: no cell further than ~4 binomial SEs plus the cohort offset.
+  max_abs_diff = max(abs(cmp$on_target - cmp$paper)) < 15,
+  # The FFM loading dose lifts first-dose attainment in normal-weight
+  # children (Table 3: 71.5 vs 43.4%).
+  ffm_beats_soc_first_normal =
+    get_pta("FFM", "Normal weight", "First dose") -
+      get_pta("SoC", "Normal weight", "First dose") > 10,
+  # Under SoC, more overweight/obese children are supratherapeutic after
+  # repeated dosing (Results: 29.5% vs 9%).
+  soc_supra_obese_gt_normal =
+    get_pta("SoC", "Overweight/obese", "Steady state", "above") >
+      get_pta("SoC", "Normal weight", "Steady state", "above")
+)
+pta_ok
+stopifnot(all(pta_ok))
+```
+
+# Non-compartmental analysis
+
+The paper reports no NCA. PKNCA is run on the first dosing interval of the
+simulated cohort, and on a dense single-dose typical-value profile for a
+child with 20 kg FFM, whose half-life must equal log(2) * V / CL =
+log(2) * 34.3 / 4.09 h.
+
+```{r nca-cohort, message = FALSE}
+first_iv <- sim |>
+  dplyr::filter(time <= 12) |>
+  dplyr::mutate(treatment = paste(regimen, size_cat, sep = " / ")) |>
+  dplyr::select(id, time, Cc, treatment)
+stopifnot(!anyNA(first_iv$Cc), all(first_iv$Cc >= -1e-6 * max(first_iv$Cc)))
+dose_first <- events |>
+  dplyr::filter(evid == 1, time == 0) |>
+  dplyr::mutate(treatment = paste(regimen, size_cat, sep = " / ")) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(first_iv, Cc ~ time | treatment + id,
+                             concu = "IU/mL", timeu = "h")
+dose_obj <- PKNCA::PKNCAdose(dose_first, amt ~ time | treatment + id,
+                             doseu = "mg")
+intervals <- data.frame(start = 0, end = 12, cmax = TRUE, tmax = TRUE,
+                        auclast = TRUE)
+nca_cohort <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj,
+                                             intervals = intervals))
+knitr::kable(summary(nca_cohort),
+             caption = "First-dose NCA (0-12 h) by regimen and size category.")
+```
+
+```{r nca-typical}
+typ_ev <- data.frame(
+  id = 1L, FFM = 20,
+  time = c(0, seq(0, 96, by = 0.25)),
+  amt = c(24, rep(0, length(seq(0, 96, by = 0.25)))),
+  evid = c(1L, rep(0L, length(seq(0, 96, by = 0.25)))),
+  cmt = c("depot", rep("central", length(seq(0, 96, by = 0.25))))
+)
+typ <- rxode2::rxSolve(rxode2::zeroRe(mod), events = typ_ev) |>
+  as.data.frame() |>
+  # A single-subject solve returns no id column.
+  dplyr::mutate(id = 1L, treatment = "Typical 20 kg FFM, 24 mg")
+stopifnot(!anyNA(typ$Cc), all(typ$Cc >= -1e-6 * max(typ$Cc)))
+typ_nca <- typ |>
+  dplyr::group_by(id) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+conc_typ <- PKNCA::PKNCAconc(typ_nca, Cc ~ time | treatment + id,
+                             concu = "IU/mL", timeu = "h")
+dose_typ <- PKNCA::PKNCAdose(
+  data.frame(id = 1L, time = 0, amt = 24, treatment = "Typical 20 kg FFM, 24 mg"),
+  amt ~ time | treatment + id, doseu = "mg"
+)
+res_typ <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  conc_typ, dose_typ,
+  intervals = data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+                         aucinf.obs = TRUE, half.life = TRUE)
+))
+typ_res <- as.data.frame(res_typ$result)
+knitr::kable(typ_res[, c("PPTESTCD", "PPORRES")], digits = 3,
+             caption = "Typical-value single-dose NCA.")
+
+hl <- typ_res$PPORRES[typ_res$PPTESTCD == "half.life"]
+auc <- typ_res$PPORRES[typ_res$PPTESTCD == "aucinf.obs"]
+c(half_life = hl, expected = log(2) * 34.3 / 4.09,
+  aucinf = auc, expected_auc = 24 / 4.09)
+stopifnot(
+  abs(hl / (log(2) * 34.3 / 4.09) - 1) < 0.01,
+  abs(auc / (24 / 4.09) - 1) < 0.01
+)
+```
+
+The typical child with 20 kg FFM has a half-life of about 5.8 h, and the
+AUC equals dose / CL (mg / (dL/h) gives h x mg/dL, which is h x IU/mL).
+
+# Assumptions and deviations
+
+* **Units of CL and V.** Table 2 prints CL in "mL/h/20 kg FFM" and V in
+  "mL/20 kg FFM", but the dose is in mg, anti-Xa activity is in IU/mL, and
+  Supplement 3 computes concentration as amount / V. The printed values are
+  therefore in units of 100 mL (dL): mg/dL equals IU/mL at enoxaparin's 100
+  anti-Xa IU per mg. The packaged model keeps the printed numbers, labels
+  them dL/h and dL, takes doses in mg and returns `Cc` in IU/mL. In
+  litres, CL is 0.409 L/h and V 3.43 L at 20 kg FFM.
+* **Eta scaling factor.** Table 2 reports the CL-V correlation as 100% but not
+  the scaling factor; the value 1.44 comes from the authors' simulation code
+  (Supplement 3). Supplement 2 shows the initial estimate (1) only.
+* **Omega variances** come from Supplement 3, which carries the final values
+  that reproduce the CVs printed in Table 2.
+* **Residual error.** Table 2's sigma values are read as standard deviations
+  (4.69% proportional, 0.0059 IU/mL additive) because the additive value
+  carries concentration units. The NONMEM code adds the two variances
+  (`Y = IPRED + IPRED*EPS(1) + EPS(2)`), which is nlmixr2's default combined
+  error.
+* **FFM.** The model reads FFM as a data column, as the NONMEM code does.
+  The paper applies its Equations 1-2 across 0-18 years and states no
+  total-body-weight fallback for young children; the cohort here starts at
+  3 years, as the paper's size classification does.
+* **Virtual cohort.** The paper sampled NHANES III; the cohort here uses
+  approximate CDC 2000 median height and BMI for age and a constructed
+  overweight/obese arm, so attainment rates differ from Table 3 in the
+  digits. The comparison asserts the paper's qualitative conclusions.
+* **Steady state.** As in Supplement 3, "steady state" is the peak after the
+  second and third doses (12-36 h), not a true steady state.
+* **Infants younger than 2 months** were dosed at 1.5 mg/kg in the clinical
+  data; they are outside the simulated cohort, as in the paper's size
+  comparison.
+* No erratum or correction was found for this article (Europe PMC, checked
+  2026-12-28).
