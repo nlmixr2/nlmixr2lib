@@ -1,0 +1,870 @@
+---
+title: "Meropenem (Selig 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Meropenem (Selig 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Selig_2022_meropenem"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Selig_2022_meropenem"))$description`
+* Article: <https://doi.org/10.1111/bcp.15138> (open access, PMC9299819)
+
+Selig et al. fitted a two-compartment population PK model simultaneously
+to steady-state pre-filter plasma meropenem concentrations from 23
+critically ill adults with or without burn injury, treated with or
+without continuous veno-venous haemofiltration (CVVH). Because CVVH
+filters serum creatinine and burn ICU prescribing practices initiate
+CVVH earlier in patients with more preserved native renal function than
+in surgical trauma ICU patients, body clearance is structured in two
+branches: off CVVH (`RRT_CRRT_STATUS = 0`), clearance scales as a power
+of Cockcroft-Gault creatinine clearance (`CRCL`, reference 125 mL/min);
+on CVVH (`RRT_CRRT_STATUS = 1`), inherent body clearance carries a
+burn-stratified categorical shift (-16% with burn, -58% without burn)
+with fixed 0.75 allometric scaling on lean body mass (`LBM`, reference
+61.7 kg), and the individually measured haemofilter clearance (`QEFF`,
+computed as `Qf * Sc * CF`) is added outside the random effect. Central
+volume scales linearly with `LBM`, and peripheral volume increases
+linearly with total burn surface area (`BSA_AFFECTED_PCT`, %).
+
+# Population
+
+Twenty-three critically ill adult patients (16 male, 7 female; 30.4%
+female) were enrolled from the US Army Institute of Surgical Research
+(USAISR) Burn Center (n = 11: 5 without CVVH, 6 with CVVH) and the
+Brooke Army Medical Center (BAMC) Surgical Trauma ICU (n = 12: 8 without
+CVVH, 4 with CVVH) (Selig 2022 Methods and Table 1). Mean (SD) age
+ranged from 39.75 (17.72) years (no burn, no CVVH) to 57.2 (23.02) years
+(burn, no CVVH). Overall median sampling-day total body weight was 84.5
+kg (range 59.2-173.8 kg), and overall median Janmahasatian lean body
+mass was 61.7 kg (range 33.54-70.62 kg). Mean (SD) total burn surface
+area was 0% in non-burn patients, 29.1 (21.93)% in burn patients without
+CVVH, and 36.54 (27.08)% in burn patients on CVVH. Mean (SD) measured
+haemofilter clearance `CL_CVVH` was 2.39 (0.49) L/h in non-burn CVVH
+patients and 1.97 (0.33) L/h in burn CVVH patients. Steady-state IV
+doses (infused over 30 min to 1 h) were predominantly 1000 mg every 8 h
+(n = 13), with 2000 mg every 8 h (n = 3), 1000 mg every 12 h (n = 3),
+and 500 mg every 12 h (n = 1); 95 pre-filter post-dose plasma
+concentrations (range 3-5 per patient, 0.5-12 h post-dose) were assayed
+by HPLC-UV and modelled in Pumas 1.05 using FOCEI.
+
+```{r population}
+str(rxode2::rxode(readModelDb("Selig_2022_meropenem"))$population)
+```
+
+# Source trace
+
+The per-parameter provenance is recorded inline next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Selig_2022_meropenem.R` and
+collected below.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (typical body CL, no CVVH, CRCL = 125 mL/min) | 15.3 L/h (RSE 18.3%) | Table 2; Equation 10 |
+| `lvc` (typical Vc at LBM = 61.7 kg) | 33.21 L (RSE 16.07%) | Table 2; Equation 13 |
+| `lq` (intercompartmental clearance Q) | 14.1 L/h (RSE 38.12%) | Table 2; Results (Base model) |
+| `lvp` (typical Vp at 0% TBSA) | 13.45 L (RSE 32.74%) | Table 2; Equation 14 |
+| `e_lbm_cl` (LBM/61.7 exponent on CL, CVVH branch) | 0.75 (fixed) | Table 2; Table S1 runs 8, 11; Equations 11-12 |
+| `e_crcl_cl` (CRCL/125 exponent on CL, no-CVVH branch) | 0.74 (RSE 20.49%) | Table 2; Equation 10 |
+| `e_cvvh_burn_cl` (fractional CL shift, burn + CVVH) | -0.16 (RSE 150%) | Table 2; Equation 5; 15.3 * 0.84 = 12.85 in Equation 11 |
+| `e_cvvh_noburn_cl` (fractional CL shift, no burn + CVVH) | -0.58 (RSE 16.74%) | Table 2; Equation 6; 15.3 * 0.42 = 6.43 in Equation 12 |
+| `e_lbm_vc` (LBM/61.7 exponent on Vc) | 1 (fixed) | Table 2; Table S1 runs 16, 20, 22; Equation 13 |
+| `e_bsa_affected_pct_vp` (linear TBSA slope on Vp) | 0.71 L/% (RSE 69.52%) | Table 2; Equation 14 |
+| `etalcl` (IIV variance on CL) | 0.31 (RSE 29.51%) | Table 2 (`omega2 CL`), Equation 4 |
+| `etalvc` (IIV variance on Vc) | 0.35 (RSE 34.31%) | Table 2 (`omega2 Vc`), Equation 4 |
+| `etalvp` (IIV variance on Vp) | 0.61 (RSE 46.94%) | Table 2 (`omega2 VP`), Equation 4 |
+| `propSd` (proportional residual SD) | 0.22 (RSE 18.25%) | Table 2 (`Proportional error`) |
+| `addSd` (additive residual SD) | 0.0056 mg/L (RSE 40.65%) | Table 2 (`Additive error (mg/L)`) |
+| Haemofilter clearance `QEFF` (`CL_CVVH = Qf * Sc * CF`) | per patient (L/h) | Equations 1-3, 5-6, 11-12; Table 1 |
+| Reference values: LBM = 61.7 kg, CrCl = 125 mL/min | cohort median / nominal | Results (Patient demographics); Methods; Equations 10-13 |
+| Two-compartment IV ODEs, combined error, diagonal OMEGA | 13 estimated parameters | Results (Base model); Table S1 run 22 |
+
+# Deterministic checks against Table 3
+
+Table 3 of Selig 2022 compares the final model's predicted mean PK
+parameters (`Vc`, `Vp`, inherent `CL` excluding CRRT clearance) across
+three external literature subpopulations. The chunk below evaluates the
+zero-random-effect model at the exact Table 3 conditions plus the Table 1
+mean burn-CVVH patient (Equation 11). Note that Table 3 prints `Vc =
+31.27 L` in both the Burn (no CRRT) and Critically ill (no CRRT) rows,
+whereas Equation 13 evaluated at `LBW = 56.90 kg` gives `33.21 * 56.90 /
+61.7 = 30.63 L`; the printed `31.27 L` in row 2 appears to be a
+transcription duplicate of row 1.
+
+```{r table3}
+mod <- rxode2::rxode(readModelDb("Selig_2022_meropenem"))
+m0 <- rxode2::zeroRe(mod)
+
+tab3 <- tibble::tribble(
+  ~Population, ~LBM, ~CRCL, ~TBSA, ~CRRT, ~Vc_pub, ~Vp_pub, ~CL_pub,
+  "Burn (no CRRT)", 58.11, 136.17, 41.43, 0L, 31.27, 42.56, 16.31,
+  "Critically ill (no CRRT)", 56.90, 75.90, 0, 0L, 31.27, 13.45, 10.58,
+  "Critically ill (CRRT)", 58.22, 43.85, 0, 1L, 31.34, 13.45, 6.15,
+  "Burn (CRRT, Table 1 mean; Eq. 11 check)", 66.35, 179.32, 36.54, 1L, NA_real_, NA_real_, NA_real_
+)
+
+eval_typical <- function(lbm, crcl, tbsa, crrt) {
+  ev <- data.frame(
+    id = 1L, time = c(0, 1), evid = c(1L, 0L), amt = c(1000, 0),
+    rate = c(1000, 0), cmt = "central",
+    LBM = lbm, CRCL = crcl, BSA_AFFECTED_PCT = tbsa,
+    RRT_CRRT_STATUS = crrt, QEFF = 0
+  )
+  s <- rxode2::rxSolve(m0, ev, returnType = "data.frame", rtol = 1e-10, atol = 1e-12)
+  s[1, c("vc", "vp", "cl", "q")]
+}
+
+tab3_sim <- dplyr::bind_rows(lapply(seq_len(nrow(tab3)), function(i) {
+  eval_typical(tab3$LBM[i], tab3$CRCL[i], tab3$TBSA[i], tab3$CRRT[i])
+}))
+
+tab3_cmp <- dplyr::bind_cols(tab3, tab3_sim)
+
+tab3_cmp |>
+  dplyr::mutate(dplyr::across(c(vc, vp, cl), \(x) round(x, 2))) |>
+  dplyr::select(
+    Population,
+    "Vc sim (L)" = vc, "Vc Table 3 (L)" = Vc_pub,
+    "Vp sim (L)" = vp, "Vp Table 3 (L)" = Vp_pub,
+    "CL sim (L/h)" = cl, "CL Table 3 (L/h)" = CL_pub
+  ) |>
+  knitr::kable(caption = "Replicates Table 3 of Selig 2022 (inherent body CL excluding CRRT).")
+
+# Deterministic gates against Table 3 (excluding the duplicated Vc in row 2).
+# Small <1% differences on Burn Vp (42.87 vs 42.56 L) reflect rounding of the
+# printed 0.71 L/% slope in Table 2.
+row_burn <- tab3_cmp[tab3_cmp$Population == "Burn (no CRRT)", ]
+row_ci <- tab3_cmp[tab3_cmp$Population == "Critically ill (no CRRT)", ]
+row_crrt <- tab3_cmp[tab3_cmp$Population == "Critically ill (CRRT)", ]
+row_b_crrt <- tab3_cmp[tab3_cmp$Population == "Burn (CRRT, Table 1 mean; Eq. 11 check)", ]
+
+stopifnot(
+  nrow(row_burn) == 1L, nrow(row_ci) == 1L, nrow(row_crrt) == 1L, nrow(row_b_crrt) == 1L,
+  abs(row_burn$vc / row_burn$Vc_pub - 1) < 0.005,
+  abs(row_burn$vp / row_burn$Vp_pub - 1) < 0.01,
+  abs(row_burn$cl / row_burn$CL_pub - 1) < 0.005,
+  abs(row_ci$vp / row_ci$Vp_pub - 1) < 0.005,
+  abs(row_ci$cl / row_ci$CL_pub - 1) < 0.005,
+  abs(row_crrt$vc / row_crrt$Vc_pub - 1) < 0.005,
+  abs(row_crrt$vp / row_crrt$Vp_pub - 1) < 0.005,
+  abs(row_crrt$cl / row_crrt$CL_pub - 1) < 0.005,
+  # Equation 11 check: 15.3 * (1 - 0.16) * (66.35 / 61.7)^0.75 = 13.57 L/h
+  abs(row_b_crrt$cl - 15.3 * 0.84 * (66.35 / 61.7)^0.75) < 1e-6
+)
+```
+
+# Replicate Figure 2: typical steady-state and loading-dose profiles
+
+Figure 2 of Selig 2022 simulates a typical patient (`LBM = 56 kg`,
+`CRCL = 125 mL/min`, `TBSA = 0%`, not on CVVH) receiving:
+
+* **Panel A**: 1000 mg every 8 h at steady state infused over 1 h, 3 h,
+  or continuously (125 mg/h).
+* **Panel B**: continuous infusion of 1500 mg every 12 h (125 mg/h)
+  starting from zero versus a 1000 mg loading dose over 30 min followed
+  by the same continuous infusion starting 1 h after the loading dose
+  begins.
+
+```{r figure-2, fig.width = 9, fig.height = 4}
+# Panel A: steady state over one 8-h dosing interval
+tgrid_2a <- seq(0, 8, by = 0.05)
+reg_2a <- tibble::tribble(
+  ~regimen, ~dur, ~id,
+  "1 hour infusion", 1, 1L,
+  "3 hour infusion", 3, 2L,
+  "Continuous infusion", 8, 3L
+)
+
+ev_2a <- dplyr::bind_rows(lapply(seq_len(nrow(reg_2a)), function(i) {
+  r <- reg_2a[i, ]
+  d_row <- data.frame(
+    id = r$id, regimen = r$regimen, time = 0, evid = 1L,
+    amt = 1000, rate = 1000 / r$dur, ii = 8, ss = 1L, cmt = "central"
+  )
+  o_row <- data.frame(
+    id = r$id, regimen = r$regimen, time = tgrid_2a, evid = 0L,
+    amt = 0, rate = 0, ii = 0, ss = 0L, cmt = "central"
+  )
+  dplyr::bind_rows(d_row, o_row)
+})) |>
+  dplyr::mutate(
+    LBM = 56, CRCL = 125, BSA_AFFECTED_PCT = 0, RRT_CRRT_STATUS = 0, QEFF = 0
+  ) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+s2a <- rxode2::rxSolve(
+  m0, ev_2a, returnType = "data.frame", keep = "regimen",
+  rtol = 1e-10, atol = 1e-12, ssRtol = 1e-10, ssAtol = 1e-12, maxsteps = 1e6
+)
+
+# Panel B: time to reach steady state (0-16 h)
+tgrid_2b <- seq(0, 16, by = 0.05)
+ev_2b_ci <- dplyr::bind_rows(
+  data.frame(id = 1L, regimen = "Continuous Infusion", time = 0, evid = 1L,
+             amt = 2000, rate = 125, cmt = "central"),
+  data.frame(id = 1L, regimen = "Continuous Infusion", time = tgrid_2b, evid = 0L,
+             amt = 0, rate = 0, cmt = "central")
+)
+ev_2b_ld <- dplyr::bind_rows(
+  data.frame(id = 2L, regimen = "Loading Dose + Continuous Infusion",
+             time = c(0, 1), evid = c(1L, 1L),
+             amt = c(1000, 1875), rate = c(2000, 125), cmt = "central"),
+  data.frame(id = 2L, regimen = "Loading Dose + Continuous Infusion",
+             time = tgrid_2b, evid = 0L, amt = 0, rate = 0, cmt = "central")
+)
+ev_2b <- dplyr::bind_rows(ev_2b_ci, ev_2b_ld) |>
+  dplyr::mutate(
+    LBM = 56, CRCL = 125, BSA_AFFECTED_PCT = 0, RRT_CRRT_STATUS = 0, QEFF = 0
+  ) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+s2b <- rxode2::rxSolve(
+  m0, ev_2b, returnType = "data.frame", keep = "regimen",
+  rtol = 1e-10, atol = 1e-12, maxsteps = 1e6
+)
+
+# Deterministic checks on Figure 2 curves
+css_exact <- 125 / 15.3 # 8.1699 mg/L
+s2a_sum <- s2a |>
+  dplyr::group_by(regimen) |>
+  dplyr::summarise(
+    Cmax = max(Cc),
+    Tmax = time[which.max(Cc)],
+    Cmin = min(Cc),
+    .groups = "drop"
+  )
+
+s2a_sum |>
+  dplyr::rename(
+    Regimen = regimen,
+    "Cmax (mg/L)" = Cmax,
+    "Tmax (h)" = Tmax,
+    "Cmin (mg/L)" = Cmin
+  ) |>
+  knitr::kable(digits = 2, caption = "Typical steady-state metrics for Figure 2A (LBM = 56 kg, CrCl = 125 mL/min).")
+
+ci_vals <- s2a$Cc[s2a$regimen == "Continuous infusion"]
+ld_peak <- max(s2b$Cc[s2b$regimen == "Loading Dose + Continuous Infusion"])
+ld_t16 <- s2b$Cc[s2b$regimen == "Loading Dose + Continuous Infusion" & abs(s2b$time - 16) < 1e-8]
+ci_t16 <- s2b$Cc[s2b$regimen == "Continuous Infusion" & abs(s2b$time - 16) < 1e-8]
+
+stopifnot(
+  max(abs(ci_vals / css_exact - 1)) < 1e-6,
+  abs(s2a_sum$Cmax[s2a_sum$regimen == "1 hour infusion"] - 23.89) < 0.1,
+  abs(s2a_sum$Cmax[s2a_sum$regimen == "3 hour infusion"] - 15.43) < 0.1,
+  abs(ld_peak - 26.73) < 0.1,
+  abs(ld_t16 - css_exact) < 0.1,
+  abs(ci_t16 - css_exact) < 0.1
+)
+
+p2a <- ggplot(s2a, aes(time, Cc, colour = regimen)) +
+  geom_line(linewidth = 0.9) +
+  scale_colour_manual(values = c(
+    "1 hour infusion" = "#2b6cb0",
+    "3 hour infusion" = "#7f8c8d",
+    "Continuous infusion" = "#1a202c"
+  )) +
+  labs(
+    x = "Time at Steady State (h)", y = "Meropenem (mg/L)", colour = NULL,
+    title = "(A) Steady-state 1000 mg q8h"
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+
+p2b <- ggplot(s2b, aes(time, Cc, colour = regimen)) +
+  geom_line(linewidth = 0.9) +
+  scale_colour_manual(values = c(
+    "Continuous Infusion" = "#1a202c",
+    "Loading Dose + Continuous Infusion" = "#2f855a"
+  )) +
+  labs(
+    x = "Time to Reach Steady State (h)", y = "Meropenem (mg/L)", colour = NULL,
+    title = "(B) Time to steady state (1500 mg q12h CI)"
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+
+print(p2a)
+print(p2b)
+```
+
+Both panels replicate Figure 2 of Selig 2022 closely: at steady state
+(Panel A), the 1-h infusion peaks at 23.89 mg/L (trough 1.86 mg/L), the
+3-h infusion peaks at 15.43 mg/L (trough 2.62 mg/L), and continuous
+infusion holds `Css = 8.17 mg/L`. In Panel B, the 1000 mg 30-min loading
+dose peaks at 26.73 mg/L at 0.5 h and transitions smoothly into the
+8.17 mg/L steady-state plateau, whereas continuous infusion alone takes
+several hours to approach steady state.
+
+# Virtual cohort and simulation (Figures 3 and 4)
+
+Original patient data are not publicly available. Following Selig 2022
+Methods (Monte Carlo simulations) and Figures 3 and 4, virtual cohorts
+are generated with fixed `LBM = 56 kg` (corresponding to 70 kg with 20%
+body fat), normal renal function (`NRF`: `CRCL` uniform on 100-130
+mL/min) or augmented renal clearance (`ARC`: `CRCL` uniform on 150-250
+mL/min), and 150 virtual patients per arm (the paper simulated 1000 per
+arm). Each scenario is simulated at steady state for three dosing
+regimens totalling 3000 mg/day: 1000 mg q8h infused over 1 h, 1000 mg
+q8h infused over 3 h, and continuous infusion of 1500 mg q12h (125 mg/h,
+equivalent to 1000 mg infused over 8 h q8h at steady state).
+
+To exercise the packaged model's full `omega` block (`etalcl ~ 0.31`,
+`etalvc ~ 0.35`, `etalvp ~ 0.61`), simulations call `rxode2::rxSolve()`
+directly on `mod` and evaluate probability of target attainment (PTA) on
+individual predicted plasma concentrations `Cc` without residual error
+(meropenem protein binding is <2%, so total and free concentrations are
+treated as equal per the source paper).
+
+```{r cohort-helpers}
+n_arm <- 150L
+mics <- c(0.5, 1, 2, 4, 8, 16)
+tgrid_ss <- seq(0, 8, by = 0.1)
+
+make_ss_cohort <- function(n, arm, regimen, dur, crcl_rng, tbsa_rng, qeff, id_offset) {
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    arm = arm,
+    regimen = regimen,
+    LBM = 56,
+    CRCL = stats::runif(n, crcl_rng[1], crcl_rng[2]),
+    BSA_AFFECTED_PCT = stats::runif(n, tbsa_rng[1], tbsa_rng[2]),
+    RRT_CRRT_STATUS = 0,
+    QEFF = qeff
+  )
+  doses <- subj |>
+    dplyr::mutate(
+      time = 0, evid = 1L, amt = 1000, rate = 1000 / dur,
+      ii = 8, ss = 1L, cmt = "central"
+    )
+  obs <- tidyr::crossing(subj, time = tgrid_ss) |>
+    dplyr::mutate(
+      evid = 0L, amt = 0, rate = 0, ii = 0, ss = 0L, cmt = "central"
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+compute_pta <- function(sim_df, mics) {
+  per_id <- sim_df |>
+    dplyr::filter(time < 8) |>
+    dplyr::group_by(regimen, arm, id)
+  dplyr::bind_rows(lapply(mics, function(m) {
+    per_id |>
+      dplyr::summarise(ft = mean(Cc > m), .groups = "drop") |>
+      dplyr::group_by(regimen, arm) |>
+      dplyr::summarise(
+        PTA40 = 100 * mean(ft >= 0.40),
+        PTA99 = 100 * mean(ft >= 0.99),
+        .groups = "drop"
+      ) |>
+      dplyr::mutate(MIC = m)
+  }))
+}
+```
+
+## Replicate Figure 3: effect of renal function and TBSA on PTA
+
+```{r figure-3, fig.width = 9, fig.height = 6}
+set.seed(20220501)
+
+fig3_specs <- tidyr::crossing(
+  tibble::tribble(
+    ~regimen, ~dur,
+    "1 Hour Infusion", 1,
+    "3 Hour Infusion", 3,
+    "Continuous Infusion", 8
+  ),
+  tibble::tribble(
+    ~arm, ~crcl_lo, ~crcl_hi, ~tbsa_lo, ~tbsa_hi,
+    "NRF & No Burn", 100, 130, 0, 0,
+    "NRF & TBSA 25-50%", 100, 130, 25, 50,
+    "NRF & TBSA 75-100%", 100, 130, 75, 100,
+    "ARC & No Burn", 150, 250, 0, 0,
+    "ARC & TBSA 25-50%", 150, 250, 25, 50,
+    "ARC & TBSA 75-100%", 150, 250, 75, 100
+  )
+)
+
+events_fig3 <- dplyr::bind_rows(lapply(seq_len(nrow(fig3_specs)), function(i) {
+  sp <- fig3_specs[i, ]
+  make_ss_cohort(
+    n = n_arm, arm = sp$arm, regimen = sp$regimen, dur = sp$dur,
+    crcl_rng = c(sp$crcl_lo, sp$crcl_hi),
+    tbsa_rng = c(sp$tbsa_lo, sp$tbsa_hi),
+    qeff = 0, id_offset = (i - 1L) * n_arm
+  )
+}))
+stopifnot(!anyDuplicated(unique(events_fig3[, c("id", "time", "evid")])))
+
+sim_fig3 <- rxode2::rxSolve(
+  mod, events = events_fig3, returnType = "data.frame",
+  keep = c("regimen", "arm"),
+  ssRtol = 1e-8, ssAtol = 1e-10, maxsteps = 1e6
+)
+stopifnot(
+  !anyNA(sim_fig3$Cc),
+  all(sim_fig3$Cc >= -1e-6 * max(sim_fig3$Cc))
+)
+
+pta_fig3 <- compute_pta(sim_fig3, mics) |>
+  dplyr::mutate(
+    regimen = factor(regimen, levels = c("1 Hour Infusion", "3 Hour Infusion", "Continuous Infusion")),
+    arm = factor(arm, levels = c(
+      "NRF & No Burn", "NRF & TBSA 25-50%", "NRF & TBSA 75-100%",
+      "ARC & No Burn", "ARC & TBSA 25-50%", "ARC & TBSA 75-100%"
+    ))
+  )
+
+pta_fig3 |>
+  dplyr::filter(MIC %in% c(1, 2, 4, 8)) |>
+  dplyr::select(regimen, arm, MIC, PTA40) |>
+  tidyr::pivot_wider(names_from = MIC, values_from = PTA40, names_prefix = "MIC ") |>
+  dplyr::rename(Regimen = regimen, Group = arm) |>
+  knitr::kable(
+    digits = 1,
+    caption = "Simulated PTA (%) for fT > MIC40% by regimen, renal function and TBSA (compare Figure 3 top row of Selig 2022)."
+  )
+
+pta_fig3_long <- pta_fig3 |>
+  tidyr::pivot_longer(c(PTA40, PTA99), names_to = "target", values_to = "PTA") |>
+  dplyr::mutate(
+    target = factor(
+      target,
+      levels = c("PTA40", "PTA99"),
+      labels = c("PTA fT > MIC40% (%)", "PTA fT > MIC99% (%)")
+    ),
+    renal = ifelse(grepl("^NRF", arm), "NRF", "ARC")
+  )
+
+ggplot(pta_fig3_long, aes(MIC, PTA, colour = arm, linetype = renal)) +
+  geom_hline(yintercept = 90, colour = "grey50", linewidth = 0.4) +
+  geom_line(linewidth = 0.7) +
+  geom_point(size = 1.6) +
+  facet_grid(target ~ regimen) +
+  scale_x_log10(breaks = mics) +
+  scale_linetype_manual(values = c(NRF = "solid", ARC = "dashed"), guide = "none") +
+  labs(
+    x = "MIC (mg/L)", y = "PTA (%)", colour = NULL,
+    caption = "Replicates Figure 3 of Selig 2022 (1000 mg q8h over 1 h, 3 h, or 1500 mg q12h CI; IPRED Cc)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r figure-3-gates}
+# Assertions grounded in Selig 2022 Results (Simulations and PTA) and Figure 3.
+# Pooled across the 3 TBSA arms (n = 450 per renal stratum; binomial SE <= 2.4%)
+# so every bound sits >4 SEs away from the model-true value across thread counts.
+p3 <- function(reg, grp, mic, col = "PTA40") {
+  v <- pta_fig3[[col]][pta_fig3$regimen == reg & pta_fig3$arm == grp & pta_fig3$MIC == mic]
+  if (length(v) != 1L) stop("no unique PTA row for ", reg, " / ", grp, " / MIC ", mic)
+  v
+}
+nrf_arms <- c("NRF & No Burn", "NRF & TBSA 25-50%", "NRF & TBSA 75-100%")
+arc_arms <- c("ARC & No Burn", "ARC & TBSA 25-50%", "ARC & TBSA 75-100%")
+
+# Larger TBSA expands Vp and raises steady-state trough concentrations for 1-h q8h dosing.
+trough_1h <- sim_fig3 |>
+  dplyr::filter(regimen == "1 Hour Infusion", abs(time - 8) < 1e-8) |>
+  dplyr::group_by(arm) |>
+  dplyr::summarise(med_cmin = stats::median(Cc), .groups = "drop")
+cmin_arm <- function(a) {
+  v <- trough_1h$med_cmin[trough_1h$arm == a]
+  if (length(v) != 1L) stop("no unique trough row for ", a)
+  v
+}
+
+stopifnot(
+  # Paper Results: 1000 mg q8h (1 h or 3 h) achieves fT > MIC40% PTA > 90% at MIC 2 mg/L
+  # in NRF regardless of TBSA (pooled true ~93-98%).
+  mean(vapply(nrf_arms, p3, numeric(1), reg = "1 Hour Infusion", mic = 2)) > 85,
+  mean(vapply(nrf_arms, p3, numeric(1), reg = "3 Hour Infusion", mic = 2)) > 90,
+  # Continuous infusion 3000 mg/day achieves fT > MIC40% PTA ~90% at MIC 4 mg/L in NRF.
+  mean(vapply(nrf_arms, p3, numeric(1), reg = "Continuous Infusion", mic = 4)) > 82,
+  # ARC markedly reduces PTA at MIC 4 mg/L relative to NRF (pooled diff ~23%).
+  mean(vapply(arc_arms, p3, numeric(1), reg = "1 Hour Infusion", mic = 4)) <
+    mean(vapply(nrf_arms, p3, numeric(1), reg = "1 Hour Infusion", mic = 4)) - 12,
+  # Larger TBSA (75-100% vs 0%) raises median steady-state trough in both NRF and ARC.
+  cmin_arm("NRF & TBSA 75-100%") > cmin_arm("NRF & No Burn"),
+  cmin_arm("ARC & TBSA 75-100%") > cmin_arm("ARC & No Burn")
+)
+```
+
+Note that for continuous infusion at steady state, noise-free individual
+predictions (`Cc`) are constant across the dosing interval, so `fT >
+MIC40%` and `fT > MIC99%` coincide; the lower `fT > MIC99%` curve in the
+bottom-right panel of published Figure 3 (roughly 91% at MIC 2 mg/L and
+56% at MIC 4 mg/L for NRF) reflects evaluating `fT > MIC99%` on
+simulated observations carrying proportional residual error (`propSd =
+0.22`), as noted in Assumptions and deviations.
+
+## Replicate Figure 4: effect of renal function and CVVH intensity on PTA
+
+Figure 4 of Selig 2022 explores CVVH added to patients with preserved
+native renal function (`NRF` or `ARC`), using CVVH clearances of 0, 3,
+and 5 L/h (corresponding to 0, 42.9, and 71.4 mL/kg/h in a 70 kg
+patient). Because the CVVH branch (`RRT_CRRT_STATUS = 1`) carries no
+`CRCL` term, this scenario uses `RRT_CRRT_STATUS = 0` with `QEFF = 0`,
+`3`, or `5` L/h added to body clearance per Equation 5 (matching the
+analogous Figure 5 of `Por_2021_imipenem`).
+
+```{r figure-4, fig.width = 9, fig.height = 6}
+set.seed(20220502)
+
+fig4_specs <- tidyr::crossing(
+  tibble::tribble(
+    ~regimen, ~dur,
+    "1 Hour Infusion", 1,
+    "3 Hour Infusion", 3,
+    "Continuous Infusion", 8
+  ),
+  tibble::tribble(
+    ~arm, ~crcl_lo, ~crcl_hi, ~qeff,
+    "NRF & No CVVH", 100, 130, 0,
+    "NRF & CLcvvh = 3 L/h", 100, 130, 3,
+    "NRF & CLcvvh = 5 L/h", 100, 130, 5,
+    "ARC & No CVVH", 150, 250, 0,
+    "ARC & CLcvvh = 3 L/h", 150, 250, 3,
+    "ARC & CLcvvh = 5 L/h", 150, 250, 5
+  )
+)
+
+events_fig4 <- dplyr::bind_rows(lapply(seq_len(nrow(fig4_specs)), function(i) {
+  sp <- fig4_specs[i, ]
+  make_ss_cohort(
+    n = n_arm, arm = sp$arm, regimen = sp$regimen, dur = sp$dur,
+    crcl_rng = c(sp$crcl_lo, sp$crcl_hi),
+    tbsa_rng = c(0, 0),
+    qeff = sp$qeff, id_offset = 10000L + (i - 1L) * n_arm
+  )
+}))
+stopifnot(!anyDuplicated(unique(events_fig4[, c("id", "time", "evid")])))
+
+sim_fig4 <- rxode2::rxSolve(
+  mod, events = events_fig4, returnType = "data.frame",
+  keep = c("regimen", "arm"),
+  ssRtol = 1e-8, ssAtol = 1e-10, maxsteps = 1e6
+)
+stopifnot(
+  !anyNA(sim_fig4$Cc),
+  all(sim_fig4$Cc >= -1e-6 * max(sim_fig4$Cc))
+)
+
+pta_fig4 <- compute_pta(sim_fig4, mics) |>
+  dplyr::mutate(
+    regimen = factor(regimen, levels = c("1 Hour Infusion", "3 Hour Infusion", "Continuous Infusion")),
+    arm = factor(arm, levels = c(
+      "NRF & No CVVH", "NRF & CLcvvh = 3 L/h", "NRF & CLcvvh = 5 L/h",
+      "ARC & No CVVH", "ARC & CLcvvh = 3 L/h", "ARC & CLcvvh = 5 L/h"
+    ))
+  )
+
+pta_fig4 |>
+  dplyr::filter(MIC %in% c(1, 2, 4, 8)) |>
+  dplyr::select(regimen, arm, MIC, PTA40) |>
+  tidyr::pivot_wider(names_from = MIC, values_from = PTA40, names_prefix = "MIC ") |>
+  dplyr::rename(Regimen = regimen, Group = arm) |>
+  knitr::kable(
+    digits = 1,
+    caption = "Simulated PTA (%) for fT > MIC40% by regimen, renal function and CVVH clearance (compare Figure 4 top row of Selig 2022)."
+  )
+
+pta_fig4_long <- pta_fig4 |>
+  tidyr::pivot_longer(c(PTA40, PTA99), names_to = "target", values_to = "PTA") |>
+  dplyr::mutate(
+    target = factor(
+      target,
+      levels = c("PTA40", "PTA99"),
+      labels = c("PTA fT > MIC40% (%)", "PTA fT > MIC99% (%)")
+    ),
+    renal = ifelse(grepl("^NRF", arm), "NRF", "ARC")
+  )
+
+ggplot(pta_fig4_long, aes(MIC, PTA, colour = arm, linetype = renal)) +
+  geom_hline(yintercept = 90, colour = "grey50", linewidth = 0.4) +
+  geom_line(linewidth = 0.7) +
+  geom_point(size = 1.6) +
+  facet_grid(target ~ regimen) +
+  scale_x_log10(breaks = mics) +
+  scale_linetype_manual(values = c(NRF = "solid", ARC = "dashed"), guide = "none") +
+  labs(
+    x = "MIC (mg/L)", y = "PTA (%)", colour = NULL,
+    caption = "Replicates Figure 4 of Selig 2022 (1000 mg q8h over 1 h, 3 h, or 1500 mg q12h CI; IPRED Cc)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r figure-4-gates}
+# Pooled across the 3 regimens (n = 450 per CVVH level) so every difference sits
+# >4 binomial SEs above the threshold across solver thread counts.
+p4 <- function(reg, grp, mic, col = "PTA40") {
+  v <- pta_fig4[[col]][pta_fig4$regimen == reg & pta_fig4$arm == grp & pta_fig4$MIC == mic]
+  if (length(v) != 1L) stop("no unique PTA row for ", reg, " / ", grp, " / MIC ", mic)
+  v
+}
+regs_all <- c("1 Hour Infusion", "3 Hour Infusion", "Continuous Infusion")
+nrf_cvvh_arms <- c("NRF & No CVVH", "NRF & CLcvvh = 3 L/h", "NRF & CLcvvh = 5 L/h")
+
+stopifnot(
+  # Adding 5 L/h CVVH clearance markedly reduces PTA at MIC 8 mg/L in NRF (pooled diff ~28%)
+  # and at MIC 4 mg/L in ARC (pooled diff ~18%) across regimens.
+  mean(vapply(regs_all, p4, numeric(1), grp = "NRF & CLcvvh = 5 L/h", mic = 8)) <
+    mean(vapply(regs_all, p4, numeric(1), grp = "NRF & No CVVH", mic = 8)) - 15,
+  mean(vapply(regs_all, p4, numeric(1), grp = "ARC & CLcvvh = 5 L/h", mic = 4)) <
+    mean(vapply(regs_all, p4, numeric(1), grp = "ARC & No CVVH", mic = 4)) - 8,
+  # Continuous infusion in NRF at MIC 8 mg/L: CLcvvh = 5 L/h lowers PTA by ~33 points.
+  p4("Continuous Infusion", "NRF & CLcvvh = 5 L/h", 8) <
+    p4("Continuous Infusion", "NRF & No CVVH", 8) - 10,
+  # 3-h infusion attains MIC 2 mg/L (fT > MIC40%) in NRF across all CVVH levels (true ~98%).
+  mean(vapply(nrf_cvvh_arms, p4, numeric(1), reg = "3 Hour Infusion", mic = 2)) > 90
+)
+```
+
+# PKNCA validation
+
+Selig 2022 does not report a summary NCA table (only model parameters in
+Tables 2-3 and PTA curves in Figures 3-4). Two PKNCA validations are
+therefore performed:
+
+1. **Steady-state mass balance (1000 mg q8h, 1-h infusion across Figure
+   4 arms)**: confirms the exact steady-state identity `AUCtau = Dose /
+   CL` subject by subject across `QEFF = 0, 3, 5 L/h`, verifying that
+   haemofilter clearance enters total elimination accurately.
+2. **Single-dose NCA across the four Table 1 clinical subpopulations**
+   (1000 mg 1-h infusion): summarizes `Cmax`, `Tmax`, `AUC0-inf`, and
+   terminal half-life `t1/2` across non-burn/burn and no-CVVH/CVVH
+   patients, exercising both branches of `RRT_CRRT_STATUS` and both
+   levels of `is_burn` (`BSA_AFFECTED_PCT > 0`).
+
+```{r pknca-ss}
+conc_ss <- sim_fig4 |>
+  dplyr::filter(regimen == "1 Hour Infusion", !is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(arm, id, time, Cc, cl)
+
+# Defensive time-zero guarantee (existing time = 0 rows win via .keep_all = TRUE)
+conc_ss <- dplyr::bind_rows(
+  conc_ss,
+  conc_ss |> dplyr::distinct(arm, id, cl) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(arm, id, time, .keep_all = TRUE) |>
+  dplyr::arrange(arm, id, time)
+
+dose_ss <- conc_ss |>
+  dplyr::distinct(arm, id) |>
+  dplyr::mutate(time = 0, amt = 1000)
+
+conc_obj_ss <- PKNCA::PKNCAconc(
+  conc_ss, Cc ~ time | arm + id,
+  concu = "mg/L", timeu = "h"
+)
+dose_obj_ss <- PKNCA::PKNCAdose(
+  dose_ss, amt ~ time | arm + id,
+  doseu = "mg"
+)
+intervals_ss <- data.frame(
+  start = 0, end = 8,
+  cmax = TRUE, cmin = TRUE, tmax = TRUE, auclast = TRUE, cav = TRUE
+)
+nca_ss <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj_ss, dose_obj_ss, intervals = intervals_ss))
+nca_ss_df <- as.data.frame(nca_ss)
+
+nca_ss_df |>
+  dplyr::group_by(arm, PPTESTCD) |>
+  dplyr::summarise(median = stats::median(PPORRES), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median) |>
+  dplyr::select(arm, cmax, cmin, tmax, auclast, cav) |>
+  dplyr::rename(
+    Group = arm,
+    "Cmax (mg/L)" = cmax,
+    "Cmin (mg/L)" = cmin,
+    "Tmax (h)" = tmax,
+    "AUC0-8 (mg*h/L)" = auclast,
+    "Cavg (mg/L)" = cav
+  ) |>
+  knitr::kable(digits = 2, caption = "Median steady-state NCA (PKNCA), 1000 mg q8h as 1-h infusion.")
+
+# Subject-by-subject steady-state identity: AUCtau * CL / Dose == 1
+auc_ss_chk <- nca_ss_df |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::inner_join(dplyr::distinct(conc_ss, arm, id, cl), by = c("arm", "id")) |>
+  dplyr::mutate(rel_err = PPORRES * cl / 1000 - 1)
+
+stopifnot(
+  nrow(auc_ss_chk) == 6L * n_arm,
+  max(abs(auc_ss_chk$rel_err)) < 0.01
+)
+```
+
+```{r pknca-sd}
+# Single-dose NCA across the four Table 1 subpopulations (typical covariates)
+subpop_specs <- tibble::tribble(
+  ~treatment, ~LBM, ~CRCL, ~TBSA, ~CRRT, ~QEFF,
+  "No burn, no CVVH", 54.90, 125.00, 0, 0, 0,
+  "No burn, CVVH", 64.28, 105.69, 0, 1, 2.39,
+  "Burn, no CVVH", 50.15, 116.84, 29.10, 0, 0,
+  "Burn, CVVH", 66.35, 179.32, 36.54, 1, 1.97
+)
+
+tgrid_sd <- c(seq(0, 2, by = 0.05), seq(2.25, 12, by = 0.25), seq(13, 24, by = 1))
+n_sd <- 50L
+set.seed(20220503)
+
+ev_sd <- dplyr::bind_rows(lapply(seq_len(nrow(subpop_specs)), function(i) {
+  sp <- subpop_specs[i, ]
+  subj <- tibble::tibble(
+    id = 50000L + (i - 1L) * n_sd + seq_len(n_sd),
+    treatment = sp$treatment,
+    LBM = sp$LBM,
+    CRCL = sp$CRCL,
+    BSA_AFFECTED_PCT = sp$TBSA,
+    RRT_CRRT_STATUS = sp$CRRT,
+    QEFF = sp$QEFF
+  )
+  d_rows <- dplyr::mutate(subj, time = 0, evid = 1L, amt = 1000, rate = 1000, cmt = "central")
+  o_rows <- tidyr::crossing(subj, time = tgrid_sd) |>
+    dplyr::mutate(evid = 0L, amt = 0, rate = 0, cmt = "central")
+  dplyr::bind_rows(d_rows, o_rows)
+})) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+stopifnot(!anyDuplicated(unique(ev_sd[, c("id", "time", "evid")])))
+
+sim_sd <- rxode2::rxSolve(
+  mod, events = ev_sd, returnType = "data.frame",
+  keep = "treatment", rtol = 1e-8, atol = 1e-10, maxsteps = 1e6
+)
+stopifnot(
+  !anyNA(sim_sd$Cc),
+  all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc))
+)
+
+conc_sd <- sim_sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(treatment, id, time, Cc, cl)
+
+# Guarantee time = 0 row for PKNCA
+conc_sd <- dplyr::bind_rows(
+  conc_sd,
+  conc_sd |> dplyr::distinct(treatment, id, cl) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(treatment, id, time, .keep_all = TRUE) |>
+  dplyr::arrange(treatment, id, time)
+
+dose_sd <- conc_sd |>
+  dplyr::distinct(treatment, id) |>
+  dplyr::mutate(time = 0, amt = 1000)
+
+conc_obj_sd <- PKNCA::PKNCAconc(
+  conc_sd, Cc ~ time | treatment + id,
+  concu = "mg/L", timeu = "h"
+)
+dose_obj_sd <- PKNCA::PKNCAdose(
+  dose_sd, amt ~ time | treatment + id,
+  doseu = "mg"
+)
+intervals_sd <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_sd <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj_sd, dose_obj_sd, intervals = intervals_sd))
+nca_sd_df <- as.data.frame(nca_sd)
+
+nca_sd_df |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(median = stats::median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median) |>
+  dplyr::select(treatment, cmax, tmax, aucinf.obs, half.life) |>
+  dplyr::rename(
+    Subpopulation = treatment,
+    "Cmax (mg/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-inf (mg*h/L)" = aucinf.obs,
+    "t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Median single-dose NCA (PKNCA) after 1000 mg meropenem 1-h IV infusion across the four Table 1 clinical subpopulations."
+  )
+
+# Verify AUC0-inf reflects the lower total clearance in non-burn CVVH vs burn CVVH
+med_auc_sd <- nca_sd_df |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(med = stats::median(PPORRES, na.rm = TRUE), .groups = "drop")
+auc_nb_cvvh <- med_auc_sd$med[med_auc_sd$treatment == "No burn, CVVH"]
+auc_b_cvvh <- med_auc_sd$med[med_auc_sd$treatment == "Burn, CVVH"]
+stopifnot(
+  length(auc_nb_cvvh) == 1L, length(auc_b_cvvh) == 1L,
+  # Non-burn CVVH typical total CL ~ 8.8 L/h vs burn CVVH ~ 15.5 L/h -> AUC ratio ~ 1.76
+  auc_nb_cvvh > 1.3 * auc_b_cvvh
+)
+```
+
+# Assumptions and deviations
+
+* **Burn subgroup indicator derived from TBSA.** Equations 5-6 and Table
+  2 separate CVVH patients into burn (`-0.16`) and non-burn (`-0.58`)
+  subgroups. In the packaged model, burn status is derived inside
+  `model()` as `is_burn <- (BSA_AFFECTED_PCT > 0)`, which matches Table
+  1 (every non-burn surgical trauma ICU patient had `TBSA = 0%` and
+  every burn ICU patient had `TBSA > 0%`) while preventing contradictory
+  inputs between a separate binary indicator and `BSA_AFFECTED_PCT`.
+* **Lean body mass in Table 2.** Table 2 labels the two fixed power
+  covariates on `CL` (`0.75`) and `Vc` (`1`) as `Weight (power)`,
+  whereas the Results prose, Table S1 (runs 8, 11, 16, 20, 22), and
+  Equations 11-13 all specify lean body mass (`LBM`, reference 61.7 kg).
+  The packaged model follows Equations 11-13 and uses `LBM`.
+* **Creatinine clearance reference units.** Methods prose writes the
+  reference CrCl as `125 mg/dL`, an evident unit typo; Table 1,
+  Equation 10, Table 3, and Figure 2 confirm units of `mL/min`.
+* **Table 3 row 2 `Vc`.** Table 3 prints `Vc = 31.27 L` for Critically
+  ill (no CRRT) at `LBW = 56.90 kg`, matching the Burn (no CRRT) row at
+  `LBW = 58.11 kg` (`33.21 * 58.11 / 61.7 = 31.28 L`). Evaluating
+  Equation 13 at `LBW = 56.90 kg` yields `30.63 L`.
+* **Haemofilter clearance `QEFF` is ungated.** `QEFF` is each patient's
+  measured `Qf * Sc * CF` (L/h) added outside the random effect; set it
+  to `0` for patients not on CVVH. Leaving `QEFF` ungated by
+  `RRT_CRRT_STATUS` matches Equations 5-6 and allows reproducing
+  Figures 4 and S6 (adding `QEFF = 3` or `5 L/h` to the `CRCL`-driven
+  NRF/ARC clearance branch).
+* **`CRCL` placeholder on the CVVH branch.** On `RRT_CRRT_STATUS = 1`,
+  `CRCL` is multiplied by `(1 - RRT_CRRT_STATUS) = 0`, so it has no
+  numerical effect, but a finite positive value must still be supplied
+  in event tables so `NA` does not propagate.
+* **Residual error scale.** Table 2 prints the proportional error as
+  `0.22` and the additive error as `0.0056 mg/L` without explicitly
+  stating SD versus variance. Both are encoded as standard deviations
+  (`propSd = 0.22`, `addSd = 0.0056`), consistent with the `mg/L` unit
+  of the additive term and Pumas's combined-normal parameterization.
+* **PTA evaluation on noise-free `Cc` versus simulated observations.**
+  Figures 3 and 4 here compute PTA on individual predicted
+  concentrations (`Cc`, no residual error). Consequently, for a flat
+  steady-state continuous infusion, `fT > MIC40%` and `fT > MIC99%` are
+  identical on `Cc`. In published Figure 3 (bottom-right panel), the
+  continuous-infusion `fT > MIC99%` curve drops roughly one MIC dilution
+  below `fT > MIC40%` (e.g., ~91% at MIC 2 mg/L and ~56% at MIC 4 mg/L
+  in NRF), which matches evaluating `fT > MIC99%` on simulated
+  observations carrying `propSd = 0.22` across discrete time points.
+* **Simulated cohort size.** 150 virtual patients per arm are simulated
+  for Figures 3-4 instead of 1000 in the paper.
+* **Literature check.** No erratum or correction notice is recorded in
+  the PMC XML record for `PMC9299819` as of 2026-12-27.

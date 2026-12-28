@@ -9972,6 +9972,8 @@ navbar:
         href: articles/RomanoAguilar_2022_meropenem.html
       - text: "Meropenem (Saporta 2026)"
         href: articles/Saporta_2026_meropenem.html
+      - text: "Meropenem (Selig 2022)"
+        href: articles/Selig_2022_meropenem.html
       - text: "Meropenem (Shekar 2014)"
         href: articles/Shekar_2014_meropenem.html
       - text: "Meropenem (Shrivastava 2025)"
@@ -21902,6 +21904,7 @@ articles:
   - articles/Sedaghat_2011_antiretroviral_viralcycle
   - articles/Seeger_2021_levofloxacin_ecoli
   - articles/Segal_2025_diazepam
+  - articles/Selig_2022_meropenem
   - articles/Selig_2022_piperacillin_tazobactam
   - articles/Selig_2022_piperacillin_tazobactam_trauma_burn
   - articles/Selvaggio_2021_mRNA_vaccine_QSP

@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Meng 2022 tirabrutinib ([doi:10.1002/cpt.2439](https://doi.org/10.1002/cpt.2439)) -- healthy adults and adults with rheumatoid arthritis.
+- Add Selig 2022 meropenem ([doi:10.1111/bcp.15138](https://doi.org/10.1111/bcp.15138)) -- critically ill adults with or without burn injury treated with or without continuous veno-venous haemofiltration (CVVH).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
