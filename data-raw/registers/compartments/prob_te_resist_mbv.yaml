@@ -1,0 +1,20 @@
+names:
+- prob_te_resist_mbv
+role: Probability (0..1) that a transplant recipient treated with maribavir develops
+  a cytomegalovirus mutation conferring resistance to maribavir, detected at any time
+  during treatment or follow-up, in a static landmark logistic model on steady-state
+  maribavir exposure and baseline risk factors.
+example_models: Song_2024_maribavir_te_resistance.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. The
+  endpoint is the outcome that the covariate columns `TE_RESIST_MBV` (any time) and
+  `TE_RESIST_MBV_ONTX` (during treatment) record as observed 0/1 data for use as predictors
+  in the efficacy models; this output is the MODELLED probability of the any-time
+  event (60 of 231 in SOLSTICE), and must not be fed back as a covariate. The exposure
+  slope is POSITIVE -- higher trough concentration, higher resistance probability
+  -- which is the opposite of the usual antiviral expectation and is the source paper's
+  stated reason that a dose above 400 mg twice daily would not reduce resistance.
+  Named for the drug because resistance is drug-specific; a ganciclovir or letermovir
+  counterpart would be `prob_te_resist_gcv` / `prob_te_resist_lmv`.
+gloss: canonical probability of developing a treatment-emergent maribavir-resistant
+  CMV mutation
+section: Paper-specific PD-endpoint output states

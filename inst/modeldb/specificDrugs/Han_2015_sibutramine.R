@@ -98,7 +98,7 @@ Han_2015_sibutramine <- function() {
     # estimate is negative (Table 2 BEX = -4.74).
     lmw     <- log(89.1)         ; label("Typical baseline body weight in males (kg)")  # Han 2015 Table 2: MW = 89.1 kg (Baseline body weight; BASE = MW - SEX * FWC)
     lfwc    <- log(11.4)         ; label("Female weight correction subtracted from MW for females (kg)")  # Han 2015 Table 2: FWC = 11.4 kg
-    lk_out  <- log(0.00947)      ; label("Body-weight loss rate constant (1/day)")  # Han 2015 Table 2: k_out = 0.00947 day^-1 (asymptotic-weight-loss half-life = ln(2)/k_out = 73.2 days; Discussion)
+    lkout  <- log(0.00947)      ; label("Body-weight loss rate constant (1/day)")  # Han 2015 Table 2: k_out = 0.00947 day^-1 (asymptotic-weight-loss half-life = ln(2)/k_out = 73.2 days; Discussion)
     p_fem   <- 0.0327            ; label("Placebo-effect coefficient in females at reference BMI 30.1; fraction of k_in inhibited (fraction)")  # Han 2015 Table 2: P_fem = 0.0327
     bex     <- -4.74             ; label("Exponent of mean-normalised baseline BMI on placebo effect (unitless)")  # Han 2015 Table 2: BEX = -4.74; negative exponent gives larger placebo effect at lower BMI (Discussion)
     lemax   <- log(0.0735)       ; label("Maximal drug inhibition of weight gain (fraction)")  # Han 2015 Table 2: E_max = 0.0735 (paper Discussion: 'Empirical maximal efficacy was 7.35%')
@@ -184,8 +184,8 @@ Han_2015_sibutramine <- function() {
     mw    <- exp(lmw + etalmw)
     fwc   <- exp(lfwc)
     base  <- mw - SEXF * fwc
-    k_out <- exp(lk_out)
-    k_in  <- k_out * base
+    kout <- exp(lkout)
+    k_in  <- kout * base
 
     # Placebo. Han 2015 Results: 'placebo effect was acknowledged only in
     # female subjects'; SEXF gates the term to zero in males. The additive
@@ -204,7 +204,7 @@ Han_2015_sibutramine <- function() {
     # with k_in = k_out * BASE so that dBW/dt = 0 at baseline (BW = BASE) in
     # the absence of drug and placebo. The asymptotic-weight-loss half-life
     # is ln(2) / k_out ~ 73.2 days (Discussion).
-    d/dt(bw) <- k_in * (1 - e_drug - p_max) - k_out * bw
+    d/dt(bw) <- k_in * (1 - e_drug - p_max) - kout * bw
     bw(0)    <- base
 
     BW <- bw

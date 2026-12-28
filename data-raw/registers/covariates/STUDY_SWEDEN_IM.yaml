@@ -1,0 +1,22 @@
+names:
+- STUDY_SWEDEN_IM
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from one of the 8 Swedish horses in the 2x2 crossover of intramuscular
+  procaine benzylpenicillin against intramuscular sodium benzylpenicillin (Olsen 2013
+  dataset), with no intravenous dose; 0 = any other cohort pooled in the same meta-analysis.
+  Subject-level (time-fixed).
+reference_category: 0 (the other cohorts; in the founding model the French cohort,
+  `Nationcode = 0`).
+source_aliases:
+- alias: Nationcode
+  note: '`Nationcode` (''source of dataset'', level 11) -- Lallemand 2023 Supplementary
+    Data 2 Phoenix model; `STUDY_SWEDEN_IM = as.integer(Nationcode == 11)`.'
+  from: bullet
+example_models: Lallemand_2023_benzylpenicillin_horse.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family. See `STUDY_SWEDEN_IV`
+  for why the Swedish IV and IM cohorts are separate levels. Mutually exclusive with
+  the other four Lallemand 2023 `STUDY_*` indicators.
+gloss: canonical for the Swedish intramuscular benzylpenicillin horse cohort indicator
+section: Formulation / assay / study

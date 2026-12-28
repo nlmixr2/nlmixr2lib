@@ -1,0 +1,14 @@
+names:
+- qpc
+type: bare-pk
+role: One-way back-redistribution clearance from the terminal peripheral compartment
+  of a series ("concatenated") peripheral chain into `central` (volume / time).
+source_aliases:
+- alias: Qpc
+  note: '`Qpc` -- used in `Tuffal_2023_avalglucosidase_alfa.R`.'
+  from: header
+example_models: Tuffal_2023_avalglucosidase_alfa.R
+notes: Bare counterpart of `lqpc`; see that entry for the full role, the unidirectionality
+  requirement, and the distinctions from `q`, `q2`, `q3`, and `qp`.
+gloss: canonical bare back-redistribution clearance
+section: Bare structural PK parameters

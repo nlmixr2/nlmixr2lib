@@ -62,7 +62,7 @@ and the Results text to the printed digits.
 
 | Element | Value | Source |
 |---|---|---|
-| `lcl_nonren` | CLNR 0.664 L/h (70 kg) | `$THETA(1)`; Table S1 0.66 [0.24-1.13] |
+| `lcl_nonrenal` | CLNR 0.664 L/h (70 kg) | `$THETA(1)`; Table S1 0.66 [0.24-1.13] |
 | `lcl_renal` | CLR 3.42 L/h at 75 mL/min | `$THETA(2)`; Table S1 3.42 [2.80-3.99] |
 | `lvc` | V1 6.7 L | `$THETA(3)`; Table S1 6.70 |
 | `lq` | Q 6.56 L/h | `$THETA(4)`; Table S1 6.56 (labelled mL/min, see Assumptions) |

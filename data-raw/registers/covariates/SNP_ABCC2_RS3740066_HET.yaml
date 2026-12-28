@@ -1,0 +1,27 @@
+names:
+- SNP_ABCC2_RS3740066_HET
+type: binary
+scope: general
+units: (binary)
+description: Binary genotype indicator for the *ABCC2* (MRP2 canalicular and apical
+  efflux transporter) c.3972C>T synonymous polymorphism (rs3740066, I1324I, exon 28).
+  1 = subject carries exactly one variant allele (C/T); 0 = otherwise (the paired
+  `SNP_ABCC2_RS3740066_HOM` flags the T/T stratum). Time-fixed per subject (germline
+  genotype).
+reference_category: 0 (C/C wild-type homozygote, when paired with `SNP_ABCC2_RS3740066_HOM`
+  = 0).
+source_aliases:
+- alias: MRP37T
+  note: '`MRP37T` (Scholl 2018 NONMEM column, T-allele count C/C = 0, C/T = 1, T/T
+    = 2; derive HET = (MRP37T == 1), HOM = (MRP37T == 2)) -- S6 File EGC stream; Table
+    3 row `MRP2_rs3740066`.'
+  from: bullet
+example_models: Scholl_2018_egc.R
+notes: 'Paired with `SNP_ABCC2_RS3740066_HOM`. Silent coding variant, often in linkage
+  disequilibrium with the c.-24C>T promoter variant (`SNP_ABCC2_RS717620_*`) on the
+  ABCC2 haplotype; the founding model carries both as separate covariates. Genotype
+  frequencies in the founding cohort (84 Western European healthy volunteers): C/C
+  40, C/T 32, T/T 12 (Scholl 2018 Table 4). The founding effect was retained at the
+  relaxed p <= 0.025 exploratory threshold.'
+gloss: canonical for ABCC2 c.3972C>T heterozygote indicator
+section: Pharmacogenomic SNPs

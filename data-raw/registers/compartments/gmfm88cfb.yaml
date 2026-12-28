@@ -1,0 +1,14 @@
+names:
+- gmfm88cfb
+role: Change from baseline in the Gross Motor Function Measure-88 total percent score
+  (percentage points on the 0-100 scale), the observation of a model that fits the
+  change score directly. Higher = improvement.
+source_aliases:
+- alias: dGMFM
+  note: '`dGMFM` -- Rachedi 2025 equation notation.'
+  from: header
+example_models: Rachedi_2025_avalglucosidaseAlfa_gmfm88.R
+notes: '`cfb` suffix as in `das28cfb`. The baseline score itself is the covariate
+  `SCORE_GMFM88`; a model of the absolute score should register a companion `gmfm88`.'
+gloss: canonical GMFM-88 total percent score change-from-baseline output
+section: Pompe-disease motor-function scores

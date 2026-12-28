@@ -82,7 +82,7 @@ Wright_2013_allopurinol <- function() {
     #     decomposition and the diuretic fractional-effect multiplier are
     #     encoded on linear scale to preserve the additive form of the CL
     #     equation; log-normal IIV is applied multiplicatively to the total.
-    cl_oxy_nonren <- 0.178; label("Oxypurinol non-renal clearance CL_oxy,nonren at FFM = 70 kg (L/h)")                                   # Wright 2013 page 6 equation, "0.178"
+    cl_oxy_nonrenal <- 0.178; label("Oxypurinol non-renal clearance CL_oxy,nonren at FFM = 70 kg (L/h)")                                   # Wright 2013 page 6 equation, "0.178"
     cl_oxy_renref <- 0.777; label("Oxypurinol renal clearance CL_oxy,renal at FFM = 70 kg and CLcr = 6 L/h reference (L/h)")             # Wright 2013 page 6 equation, "0.777"
     lv_oxy        <- log(41.4); label("Oxypurinol central volume V_oxy at FFM = 70 kg (L)")                                              # Wright 2013 Table 2, V_oxy = 41.4 (final)
 
@@ -149,7 +149,7 @@ Wright_2013_allopurinol <- function() {
     # is allometrically scaled by (FFM / 70)^0.75 (Wright 2013 page 6 final
     # equation). Log-normal BSV is applied multiplicatively to the total.
     cl_oxy_renal <- cl_oxy_renref * (CRCL / 6) * (e_conmed_diuretic_cl_oxy_renal^CONMED_DIURETIC)
-    cl_oxy_typ   <- (cl_oxy_nonren + cl_oxy_renal) * (FFM / 70)^e_ffm_cl
+    cl_oxy_typ   <- (cl_oxy_nonrenal + cl_oxy_renal) * (FFM / 70)^e_ffm_cl
     cl_oxy       <- cl_oxy_typ * exp(etacl_oxy)
     v_oxy        <- exp(lv_oxy + etalv_oxy) * (FFM / 70)^e_ffm_vc
 

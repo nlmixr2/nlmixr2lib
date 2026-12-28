@@ -1,0 +1,10 @@
+names:
+- visf
+type: paper-named-param
+role: Total tissue interstitial fluid volume.
+example_models:
+- Hosseini_2024_flt3lfc_cyno.R
+- Pawaskar_2022_garadacimab_mpbpk_cyno.R
+- Yuan_2019_concizumab.R
+gloss: canonical total tissue interstitial fluid volume
+section: Paper-named mechanistic parameters
