@@ -1598,6 +1598,8 @@ navbar:
         href: articles/Schmidt_2020_camptothecin.html
       - text: "Canagliflozin (Goeyvaerts 2026)"
         href: articles/Goeyvaerts_2026_canagliflozin.html
+      - text: "Canagliflozin mbma (Wang 2022)"
+        href: articles/Wang_2022_sglt2_inhibitors_weight.html
       - text: "Canagliflozin mbma (Yao 2023)"
         href: articles/Yao_2023_sglt2_inhibitors.html
       - text: "Canakinumab (AitOudhia 2012)"
@@ -3422,6 +3424,8 @@ navbar:
         href: articles/Johnston_2021_empagliflozin.html
       - text: "Empagliflozin hba1c (Rascher 2025)"
         href: articles/Rascher_2025_empagliflozin.html
+      - text: "Empagliflozin mbma (Wang 2022)"
+        href: articles/Wang_2022_sglt2_inhibitors_weight.html
       - text: "Empagliflozin mbma (Yao 2023)"
         href: articles/Yao_2023_sglt2_inhibitors.html
       - text: "Empagliflozin popPK (Johnston 2021)"
@@ -3686,6 +3690,8 @@ navbar:
         href: articles/Fediuk_2021b_ertugliflozin_ethnicity.html
       - text: "Ertugliflozin esea (Fediuk 2021b)"
         href: articles/Fediuk_2021b_ertugliflozin_ethnicity.html
+      - text: "Ertugliflozin mbma (Wang 2022)"
+        href: articles/Wang_2022_sglt2_inhibitors_weight.html
       - text: "Ervogastat (Hughes 2025)"
         href: articles/Hughes_2025_ervogastat_clesacostat.html
       - text: "Ervogastat clesacostat liverfat (Hughes 2025)"
@@ -5170,6 +5176,8 @@ navbar:
         href: articles/Sanghavi_2020_ipilimumab.html
       - text: "Ipragliflozin (Saito 2019)"
         href: articles/Saito_2019_ipragliflozin.html
+      - text: "Ipragliflozin mbma (Wang 2022)"
+        href: articles/Wang_2022_sglt2_inhibitors_weight.html
       - text: "Ipragliflozin uge (Saito 2019)"
         href: articles/Saito_2019_ipragliflozin.html
       - text: "Iptacopan healthy (BurmeisterGetz 2025)"
@@ -5940,6 +5948,8 @@ navbar:
         href: articles/Gaohua_2015_lung_pbpk.html
       - text: "Lurasidone (Yang 2026)"
         href: articles/Yang_2026_lurasidone.html
+      - text: "Luseogliflozin mbma (Wang 2022)"
+        href: articles/Wang_2022_sglt2_inhibitors_weight.html
       - text: "Luspatercept (Chen 2020)"
         href: articles/Chen_2020_luspatercept.html
       - text: "Luspatercept (Chen 2021)"
@@ -10366,6 +10376,8 @@ navbar:
         href: articles/Menon_2025_tofacitinib.html
       - text: "Tofacitinib hb decrease (Menon 2025)"
         href: articles/Menon_2025_tofacitinib.html
+      - text: "Tofogliflozin mbma (Wang 2022)"
+        href: articles/Wang_2022_sglt2_inhibitors_weight.html
       - text: "Tolcapone fluctuators (Jorga 2000)"
         href: articles/Jorga_2000_tolcapone.html
       - text: "Tolcapone nonfluctuators (Jorga 2000)"
@@ -14758,6 +14770,7 @@ articles:
   - articles/Wang_2022_latamoxef
   - articles/Wang_2022_mycophenolic_acid
   - articles/Wang_2022_ornithinePhenylacetate
+  - articles/Wang_2022_sglt2_inhibitors_weight
   - articles/Wang_2022_venlafaxine
   - articles/Wang_2022b_mycophenolic_acid
   - articles/Wang_2023_dorzagliatin
