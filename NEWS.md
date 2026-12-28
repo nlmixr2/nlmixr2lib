@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Inatani 2021 THY1773 ([doi:10.1002/bdd.2273](https://doi.org/10.1002/bdd.2273)) -- healthy adult volunteers; oral PK plus V1B receptor-occupancy Emax model.
+- Add Buszko 2021 ticagrelor and active metabolite AR-C124910XX (placebo and concomitant IV morphine arms) ([doi:10.3389/fphys.2021.663170](https://doi.org/10.3389/fphys.2021.663170)) -- healthy adults.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
