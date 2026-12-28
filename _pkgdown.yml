@@ -4402,6 +4402,8 @@ navbar:
         href: articles/Song_2024_dexamethasone_lung_maturation.html
       - text: "Dexketoprofen pbpk (Zhang 2022)"
         href: articles/Zhang_2022_dexketoprofen_pbpk.html
+      - text: "Dexmedetomidine (Ashraf 2020)"
+        href: articles/Ashraf_2020_dexmedetomidine.html
       - text: "Dexmedetomidine (Disma 2023)"
         href: articles/Disma_2023_dexmedetomidine.html
       - text: "Dexmedetomidine (Greenberg 2017)"
@@ -17485,6 +17487,7 @@ articles:
   - articles/Asberg_2013_tacrolimus
   - articles/Asberg_2020_iohexol
   - articles/Ashraf_2018_s_ketamine_ticlopidine
+  - articles/Ashraf_2020_dexmedetomidine
   - articles/Ashraf_2024_codeine
   - articles/Asiimwe_2024_desipramine
   - articles/Asiimwe_2025_trastuzumab_ADCs_mbma

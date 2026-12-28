@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Visintin 2025 tenuazonic acid human toxicokinetics ([doi:10.1038/s41370-025-00746-6](https://doi.org/10.1038/s41370-025-00746-6)) -- healthy adults given a single oral bolus of the mycotoxin at the external TTC.
+- Add Ashraf 2020 dexmedetomidine IV/SC PK and haemodynamics ([doi:10.1007/s40262-020-00900-3](https://doi.org/10.1007/s40262-020-00900-3)) -- healthy men after a single 1 ug/kg intravenous or subcutaneous infusion.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
