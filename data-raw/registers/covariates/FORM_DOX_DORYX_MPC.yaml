@@ -1,0 +1,41 @@
+names:
+- FORM_DOX_DORYX_MPC
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject received the Doryx MPC delayed-release tablet (Mayne Pharma
+  International; modified-acid-resistance delayed-release formulation, 120 mg doxycycline
+  hyclate per tablet, formulation code MP336); 0 = subject received any other Doryx
+  doxycycline product (the Doryx delayed-release tablet reference at 75 / 100 / 150
+  / 200 mg, or the conventional-release Doryx capsule at 100 mg, flagged separately
+  by `FORM_CAPSULE`). Per-subject (regimen-fixed) categorical indicator used in popPK
+  analyses that pool the three Doryx formulations and test formulation as a covariate
+  on relative bioavailability, absorption lag, and the transit absorption rate's food
+  effect.
+reference_category: 0 (Doryx delayed-release tablet; the typical-value reference for
+  relative bioavailability F = 1 and the typical-value reference for the food effect
+  on KTR in Hopkins 2017 Table 3).
+source_aliases:
+- alias: FORM_DORYX_MPC
+  note: '`FORM_DORYX_MPC` -- prior canonical name (pre-2026-06-19 standardization
+    audit).'
+  from: bullet
+- alias: FMPC
+  note: '`FMPC` -- used in `Hopkins_2017_doxycycline.R` (Hopkins 2017 Methods ''Base
+    model'' paragraph: "Structural covariates... a formulation effect (for Doryx MPC,
+    FMPC; for Doryx capsule, FCAP) on relative bioavailability (RELF)").'
+  from: bullet
+example_models: Hopkins_2017_doxycycline.R
+notes: Specific scope because the Doryx MPC vs Doryx tablet vs Doryx capsule contrast
+  is tied to the doxycycline drug-product-version comparison in Hopkins 2017 (Mayne
+  Pharma International's modified-acid-resistance MP336 formulation vs the marketed
+  Doryx delayed-release tablet vs the conventional-release Doryx capsule). Paired
+  with `FORM_CAPSULE` (the Doryx capsule indicator) so that both indicators = 0 selects
+  the Doryx-tablet reference; the two indicators are mutually exclusive at any given
+  dose record. Mirrors the existing `FORM_SAR_DP2` (sarilumab), `FORM_ISA_P2F2` (isatuximab),
+  `FORM_LINAG_TAB1` (linagliptin), `FORM_VISMO_PHASEI` (vismodegib), `FORM_TAC_IR`
+  (tacrolimus IR vs PR), and `FORM_THEO_APNECUT` (theophylline) entries under the
+  `FORM_*` family of drug-product-version indicators. Set to 0 for routine Doryx-tablet
+  simulation, 1 for Doryx MPC simulation.
+gloss: canonical for Doryx MPC delayed-release tablet doxycycline formulation indicator
+section: Formulation / assay / study

@@ -54,6 +54,8 @@ Kosinsky_2022_camostat_invitro <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lki")
+
   compartmentData <- list(
     target = list(
       analyte = "TMPRSS2 (active recombinant serine protease)",

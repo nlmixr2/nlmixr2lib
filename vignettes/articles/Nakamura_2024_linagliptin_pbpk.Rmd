@@ -133,7 +133,7 @@ solve_arm <- function(dose, route) {
     rxode2::et(amt = nmolf * dose, cmt = "Aduodenum_lumen")
   }
   ev <- as.data.frame(rxode2::et(ev, tgrid))
-  ev$GIMI <- as.integer(ev$time < mrt_colon[[as.character(dose)]])
+  ev$GI_MOTILITY_INHIBITION <- as.integer(ev$time < mrt_colon[[as.character(dose)]])
   s <- rxode2::rxSolve(hmod, ev, returnType = "data.frame", atol = 1e-9, rtol = 1e-7)
   s$dose_mg <- dose
   s$route <- route
@@ -248,11 +248,11 @@ c(fold_simulated = unname(round(fold_sim, 2)), fold_TableS6 = unname(round(fold_
 In Dpp-4-deficient rats the drug has no high-affinity binding sites, so plasma
 declines faster and the DPP-4-mediated prolongation of exposure disappears. The
 deficient animal is simulated by driving the total DPP-4 amount to zero
-(`lADPP4` on the log scale).
+(`ladpp4` on the log scale).
 
 ```{r rat-sim}
 BW <- 0.25 # kg, body weight of the rat
-rmod_def <- rmod |> rxode2::ini(lADPP4 = log(1e-9))
+rmod_def <- rmod |> rxode2::ini(ladpp4 = log(1e-9))
 
 rgrid <- sort(unique(c(seq(0, 8, by = 0.1), seq(8, 72, by = 0.5))))
 solve_rat <- function(model, dose_mgkg, strain) {
@@ -318,18 +318,17 @@ round(data.frame(dose_mgkg = c(1, 10), wt_24h = wt24, def_24h = def24), 3)
   residual-error model. Each `propSd` is a `fixed(0.1)` placeholder so the model
   object carries a residual slot, and the models are used as typical-value
   predictors.
-* **`GIMI` is a paper-specific covariate, not a canonical register name.** The
+* **`GI_MOTILITY_INHIBITION` is supplied per record.** The
   gastrointestinal-motility-inhibition indicator (1 while a dose is within its
   colon mean-residence-time window, scaling the intestinal transit rate
-  constants by `rAlpha`) is a time-varying structural switch the authors encode
-  per record; it is not in `inst/references/covariate-columns.md` and
-  `checkModelConventions()` flags it as non-canonical. Set `GIMI = 1` for
+  constants by `rAlpha`; `GIMI` in the authors' code) is a time-varying structural
+  switch. Set `GI_MOTILITY_INHIBITION = 1` for
   records with `time < MRTcolon` (2.00, 5.23, 10.6 and 18.4 h for 1, 2.5, 5 and
-  10 mg) and `GIMI = 0` otherwise. The authors' event table keys this window on
+  10 mg) and `GI_MOTILITY_INHIBITION = 0` otherwise. The authors' event table keys this window on
   the dose level only, so it applies to the intravenous 2.5-10 mg arms as well
   as the oral arms; the 0.5 mg arm has no window. The window is defined only for
   these four single doses, so a simulation of another dose or of repeated dosing
-  has to choose its own `GIMI` pattern.
+  has to choose its own `GI_MOTILITY_INHIBITION` pattern.
 * **Doses are supplied in nmol.** Linagliptin MW is 472.54 g/mol; the deposited
   code converts mg to nmol with 2116.22 nmol/mg, which this vignette reuses.
 * **The rat autoradiography tissue-distribution analysis is not shipped as a

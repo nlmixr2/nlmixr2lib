@@ -1,0 +1,10 @@
+names:
+- koff_cd3
+type: paper-named-param
+role: Drug-CD3 dissociation rate constant.
+example_models:
+- Abrams_2022_sar442257_qsp.R
+- Betts_2019_pf_06671008_qsp.R
+- ChandralayamAyyappaMenon_2026_isb2001_qsp.R
+gloss: canonical drug-CD3 dissociation rate constant
+section: Paper-named mechanistic parameters

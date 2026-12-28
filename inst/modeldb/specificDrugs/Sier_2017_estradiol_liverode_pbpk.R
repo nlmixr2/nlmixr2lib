@@ -72,7 +72,8 @@ Sier_2017_estradiol_liverode_pbpk <- function() {
         "The source equations take height in metres; model() converts",
         "ht_m = HT / 100. Deposited reference 1.63 m (163 cm)."
       ),
-      source_name = "Height (m)"
+      source_name = "Height (m)",
+      no_reference = "Physiological input to the model's organ-volume, blood-flow and body-composition equations; it has no reference value."
     ),
     AGE = list(
       description = "Age",

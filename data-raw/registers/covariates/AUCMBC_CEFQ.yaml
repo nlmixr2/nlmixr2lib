@@ -1,0 +1,26 @@
+names:
+- AUCMBC_CEFQ
+type: continuous
+scope: specific
+units: h
+description: 'Cefquinome PK/PD index formed as an area under the concentration-time
+  curve divided by the MINIMUM BACTERICIDAL CONCENTRATION (MBC) of the challenge isolate,
+  supplied to an antibacterial sigmoid Emax PK/PD-index model as an ALREADY-FORMED
+  RATIO. The MBC-denominator counterpart of `AUCMIC_CEFQ`; see the `AUCMIC_TYLO` entry
+  for the family''s ratio-versus-split rule, and `AUC_CEFQ` for the absolute-exposure
+  form that a model divides by its own `mic` parameter. Units: equivalently `h*ug/mL`
+  divided by `ug/mL`. Document per-model via `covariateData[[AUCMBC_CEFQ]]$units`
+  and `$notes` the AUC window; the founding example uses a 72 h cumulative AUC.'
+example_models: Li_2025_cefquinome_aucmbc.R
+notes: 'Reference: set to 0 for drug-free records so the sigmoid term vanishes and
+  the predicted effect reduces to the zero-index value `e0`. Specific scope -- cefquinome-specific,
+  and in the founding example tied to a 72 h cumulative-AUC convention. Carried as
+  a ratio rather than as an absolute AUC plus a model `mbc` parameter because Li 2025
+  never tabulates the raw AUC0-72h -- only the ratio appears (Figure 6B) -- and the
+  paper computed it from measured concentration curves that a mono-exponential reconstruction
+  from the fitted half-life does not reproduce (see `FTMBC_CEFQ` Notes), so an absolute
+  AUC column could not be sourced from the paper. Distinct from `AUCMIC_CEFQ` (MIC
+  denominator; the S0 MBC is 8 x its MIC, so the two indices differ eightfold for
+  the same exposure).'
+gloss: canonical for the cefquinome AUC/MBC PK/PD index, carried as a ratio
+section: Drug exposure metrics

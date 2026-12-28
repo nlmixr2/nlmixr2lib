@@ -1,0 +1,15 @@
+names:
+- safilter
+type: paper-named-param
+role: Semipermeable membrane surface area of a hemofilter, dialyser or oxygenator.
+  Enters the diffusive membrane transfer term `dfilter * safilter / thfilter`.
+source_aliases:
+- alias: SA
+  note: '`SA`, `Membrane Surface Area`'
+  from: header
+example_models: McKnite_2026_midazolam_crrt.R
+notes: Printed in m2 by device product guides; carry it in whatever length unit makes
+  `dfilter * safilter / thfilter` come out in the model's flow units, and record the
+  conversion in the parameter comment.
+gloss: canonical hemofilter membrane surface area
+section: Extracorporeal circuit parameters (CRRT / ECMO / apheresis)
