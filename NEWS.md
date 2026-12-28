@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Deshpande 2024 benzylpenicillin per-day bacterial-burden exposure-response models (`Deshpande_2024_benzylpenicillin_hfs_tmic_day2`, `_day7`, `_day14`, `_day21`, [doi:10.5588/ijtldopen.24.0238](https://doi.org/10.5588/ijtldopen.24.0238)) -- Mycobacterium avium complex in the intracellular hollow fiber system model (in vitro).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
