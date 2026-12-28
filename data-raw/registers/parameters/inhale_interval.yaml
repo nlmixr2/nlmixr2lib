@@ -1,0 +1,10 @@
+names:
+- inhale_interval
+type: paper-named-param
+role: Period between repeated inhalation exposure windows.
+example_models:
+- Boone_2025_vinylchloride_pbpk.R
+- Dobrev_2002_tce_perc_mc_pbpk.R
+- Hsieh_2025_pyrethroids_pbpk.R
+gloss: canonical period between repeated inhalation exposure windows
+section: Paper-named mechanistic parameters

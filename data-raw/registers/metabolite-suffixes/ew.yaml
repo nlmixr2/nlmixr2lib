@@ -1,0 +1,15 @@
+names:
+- ew
+role: Extracellular water of the named tissue, as implemented in the Simcyp Simulator
+  tissue-composition scheme. Sits between the residual plasma and the intracellular
+  water; the cell membrane separating it from `<organ>_iw` is where active uptake
+  and efflux transporters act. Distinct from `is_<organ>` (interstitial space) in
+  `pbpkSubCompartmentRegex`, which is an antibody-distribution concept paired with
+  endosomal FcRn recycling rather than a small-molecule tissue-composition water space.
+source_aliases:
+- alias: EW
+  note: '`EW`.'
+  from: header
+example_models: Gaohua_2023_permeabilityLimited_pbpk.R
+gloss: canonical extracellular-water subcompartment suffix
+section: PBPK permeability-limited tissue subcompartment suffixes (Gaohua 2023)

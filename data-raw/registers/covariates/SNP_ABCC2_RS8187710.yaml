@@ -1,0 +1,25 @@
+names:
+- SNP_ABCC2_RS8187710
+type: binary
+scope: general
+units: (binary)
+description: Binary genotype indicator for the *ABCC2* (MRP2 efflux transporter) rs8187710
+  polymorphism (c.4544G>A, C1515Y). 1 = the subject carries at least one variant allele
+  (heterozygous or homozygous mutant, a dominant inheritance model); 0 = wild-type.
+  Time-fixed per subject (germline genotype).
+reference_category: 0 (wild-type).
+source_aliases:
+- alias: ABCC2
+  note: '`ABCC2` / `ABCC2 (rs8187710)` -- Campagne 2024 (Results; Table 2 row ''ABCC2
+    (rs8187710) variant''; dominant model per the Table 2 footnote). Supplementary
+    Table S1 reports 101 WT / 15 HE / 1 HOM of 117 genotyped patients.'
+  from: bullet
+example_models:
+- Campagne_2024_methotrexate_genotype.R
+- Ni_2010_flavopiridol.R
+notes: Member of the `SNP_<GENE>_RS<rsid>` family. Dominant-model carrier indicator.
+  Distinct from the `SNP_ABCC2_RS717620_HET` / `_HOM` pair (the c.-24C>T promoter
+  locus), which encode a different ABCC2 SNP by zygosity rather than as a single dominant-model
+  carrier flag.
+gloss: canonical for ABCC2 rs8187710 (C1515Y) variant-carrier indicator
+section: Pharmacogenomic SNPs

@@ -1,0 +1,33 @@
+names:
+- DOSE_TICLOPIDINE_MG
+type: continuous
+scope: specific
+units: mg
+description: 'Amount of ticlopidine, in mg, currently being administered, carried
+  on every record of a ticlopidine dosing period and **0 outside it** (placebo phase,
+  and the washout that follows the last ticlopidine dose). TIME-VARYING by construction:
+  the fall to 0 at the end of dosing is load-bearing.'
+source_aliases:
+- alias: AMT
+  note: '`AMT` -- the reserved NONMEM data item, read directly inside the `$DES` block
+    of the Ashraf 2018 deposited control stream (Supplementary Information S3): `TCE
+    = TFUB*(A(9)+((F7*TKA*AMT)/QH))`.'
+  from: bullet
+example_models: Ashraf_2018_s_ketamine_ticlopidine.R
+notes: 'Reference: the column enters an additive mechanistic term, not a centred covariate
+  effect. In `Ashraf_2018_s_ketamine_ticlopidine.R` it supplies the Fahmi 2008 gut-input
+  contribution to the portal-vein inhibitor concentration that drives mechanism-based
+  CYP2B6 inactivation: `ipv = fu_b,TIC * (A_portal / V_portal + ka_TIC * DOSE_TICLOPIDINE_MG
+  / QH)`. Ashraf 2018 Study III dosed 250 mg twice daily for 6 days. Follows the `DOSE_<DRUG>_<UNITS>`
+  auto-approve family (siblings: `DOSE_VONOPRAZAN_MG`, `DOSE_ANV_MG`, `DOSE_CIPARGAMIN_MG`,
+  `DOSE_TBPPI_MG`). Required as an explicit column because rxode2 model code cannot
+  read the `amt` of a dose record, and because the quantity wanted is the *ticlopidine*
+  dose specifically -- in a joint victim-plus-perpetrator model the most recent dose
+  record is frequently the victim''s, so neither `podo()` nor NONMEM''s bare `AMT`
+  is unambiguous. `podo()` is additionally wrong here because it retains the last
+  dose amount indefinitely, which would hold CYP2B6 permanently inactivated instead
+  of letting activity recover over the 4-5 days the source reports (Ashraf 2018 Figure
+  3b). Distinct from `CONMED_TICLOPIDINE`, which marks the study phase and stays 1
+  through washout.'
+gloss: canonical for the ticlopidine dose currently being administered
+section: Drug exposure metrics

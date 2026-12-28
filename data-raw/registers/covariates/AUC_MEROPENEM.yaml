@@ -1,0 +1,34 @@
+names:
+- AUC_MEROPENEM
+type: continuous
+scope: specific
+units: mg*h/L
+description: 'Free (unbound) meropenem area under the concentration-time curve from
+  0 to 24 h (fAUC24), supplied as a static exposure covariate to an antibacterial
+  PK/PD-index model that divides it by `MIC` inside `model()` to form the fAUC24/MIC
+  index. Member of the `AUC_<DRUG>` family with the full generic INN `MEROPENEM` (matching
+  `CONC_MEROPENEM_MGL` and `MIC_MEROPENEM`). In Huang 2024, concentrations were measured
+  in protein-free broth in an in vitro dynamic infection model simulating human free
+  plasma PK, and fAUC24 was computed non-compartmentally in Phoenix WinNonlin. Units:
+  mg*h/L (equivalently h*ug/mL). Document per-model via `covariateData[[AUC_MEROPENEM]]$units`
+  if a different exposure unit or matrix is used.'
+source_aliases:
+- alias: fAUC24
+  note: '`fAUC24` / `fAUC` (numerator of `fAUC/MIC`) -- Huang 2024 Methods (''PK and
+    PK/PD analyses''), Table 3 and Figure 5A x-axis (meropenem daily doses 3 g and
+    6 g q8h/q12h/q24h by 2-h infusion correspond to fAUC24 about 162 and 324 mg*h/L,
+    reproducing Figure 5A x-coordinates up to ~5400 when divided by the Table 2 MICs
+    of 0.06-1 mg/L).'
+  from: bullet
+example_models: Huang_2024_pralurbactam_meropenem_aucmic.R
+notes: 'Reference: set to 0 for drug-free growth controls so the sigmoid term vanishes
+  and the predicted 24 h change in log10 CFU/mL reduces to `e0`. Specific scope --
+  meropenem-specific and tied to the 0-24 h window. Split (absolute exposure `AUC_MEROPENEM`
+  divided by bare `MIC` inside `model()`) rather than an already-formed `AUCMIC_MEROPENEM`
+  ratio, following the `AUCMIC_TYLO` split rule and `AUCMIC_TILM` reconstruction test:
+  Huang 2024 Table 2 reports every isolate''s meropenem MIC in the presence of fixed
+  4 mg/L FL058 (0.06, 0.25, 0.5, 1 mg/L), and dividing the simulated daily meropenem
+  fAUC24 by those MICs reproduces every x-coordinate cluster in Figure 5A.'
+gloss: canonical for 0-24 h free meropenem AUC as the numerator of a fAUC/MIC PK/PD
+  index
+section: Drug exposure metrics

@@ -4,6 +4,13 @@ Kwak_2025_mg1113_rabbit <- function() {
   vignette <- "Kwak_2025_mg1113"
 
   paper_specific_compartments <- c("stfpi", "mtfpi", "astfpi", "amtfpi")
+  paper_specific_parameters <- c(
+    "kdegm",
+    "kdegs",
+    "kloss",
+    "mtfpi_b",
+    "stfpi_b"
+  )
 
   units <- list(time = "day", dosing = "nmol", concentration = "nM")
   dosing <- c("depot", "central")

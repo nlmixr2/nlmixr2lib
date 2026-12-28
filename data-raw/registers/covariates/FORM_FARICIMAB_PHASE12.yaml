@@ -1,0 +1,21 @@
+names:
+- FORM_FARICIMAB_PHASE12
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator for the faricimab Phase 1-2 clinical formulation versus
+  the Phase 3 / commercial formulation (1 = Phase 1-2 formulation, 0 = Phase 3 / commercial
+  formulation reference). Per-subject / study-fixed indicator.
+reference_category: 0 (Phase 3 / commercial formulation).
+source_aliases:
+- alias: formulation1
+  note: '`formulation1` -- Diack 2024 Table 3 (`CLformulation1` = 0.816).'
+  from: bullet
+example_models: Diack_2024_faricimab.R
+notes: Specific scope because the Phase 1-2 versus Phase 3 formulation contrast is
+  specific to faricimab clinical development (sibling to `FORM_PEX_PHASE1`, `FORM_ABA_PHASE2`,
+  and `FORM_LEB_CHO_PHASE2`). Kept separate from `STUDY_PHASE2` / `STUDY_PHASE3`,
+  which govern residual-error stratification in Diack 2024. Set `FORM_FARICIMAB_PHASE12
+  = 0` to simulate the commercial Phase 3 formulation.
+gloss: canonical for the faricimab Phase 1-2 clinical formulation indicator
+section: Formulation / assay / study

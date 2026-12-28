@@ -305,7 +305,7 @@ knitr::kable(tbl, caption = "Venisse 2008 Table 2 typical values vs. packaged-fi
 - **Eta on Emax in caspofungin only**. The paper's joint fit gave
   `eta(Nmax) = 225% CV` (shared between drugs) and `eta(Emax) = 65% CV`
   (caspofungin-specific). The fluconazole file therefore carries only
-  `etalnmax`; the caspofungin file carries `etalnmax` + `etalemax`. No
+  `etalpopmax`; the caspofungin file carries `etalpopmax` + `etalemax`. No
   IIV was estimated on Imax, IC50, EC50, Kg, or Kd, so none is added
   here.
 - **Initial inoculum 5e3 CFU/mL at t = 0**. The paper's experimental

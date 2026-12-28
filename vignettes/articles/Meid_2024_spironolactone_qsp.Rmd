@@ -668,7 +668,7 @@ that behaviour exactly. To apply it, add `f(depot) <- 0.91097` to `model()`.
 
 **Symbol renaming.** The source's `F`, `R` and `T` (Faraday-type constant, gas
 constant, absolute temperature) collide with R and rxode2 reserved names and are
-renamed `faraday`, `rgas` and `tkelvin`. State and parameter names are
+renamed `faraday`, `gas_constant` and `tkelvin`. State and parameter names are
 lower-cased transcriptions of the source names; the mapping is listed as a
 comment at the top of the model file. `CL_canrenone` and `Q_canrenone` carry the
 library's mandatory `l`-prefixed log transform (`lcl_canrenone`, `lq_canrenone`)

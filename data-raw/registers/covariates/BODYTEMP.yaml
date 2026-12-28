@@ -1,0 +1,44 @@
+names:
+- BODYTEMP
+type: continuous
+scope: general
+units: degC
+description: Subject body temperature (typically axillary or oral) at the relevant
+  clinical observation. Captured at study admission in acute-infection PK studies
+  (fever as a marker of acute illness severity); may be time-varying when serial temperature
+  measurements are recorded across visits. Document baseline-vs-time-varying status
+  in `covariateData[[BODYTEMP]]$notes` per model.
+source_aliases:
+- alias: TEMP
+  note: '`TEMP` -- common short form in malaria / infectious-disease NONMEM control
+    streams; used in `Kloprogge_2013_lumefantrine.R` and `Kloprogge_2014_quinine.R`
+    (same orientation as the canonical, no value transformation).'
+  from: bullet
+- alias: Temp
+  note: '`Temp` -- rearing-water temperature in `Yang_2020_enrofloxacin_rainbowTrout_pbpk.R`
+    (acslXtreme code `constant Temp`). For a poikilothermic animal the body temperature
+    is the ambient water temperature, so the water-temperature column is carried as
+    `BODYTEMP` with no value transformation.'
+  from: bullet
+example_models:
+- Kloprogge_2013_lumefantrine.R
+- Kloprogge_2014_quinine.R
+- Hahn_2019_sufentanil.R
+- Yang_2020_enrofloxacin_rainbowTrout_pbpk.R
+- Zaloumis_2014_artesunate_period1.R
+notes: 'Reference: used with linear-deviation forms `(1 + e * (BODYTEMP - ref))` or
+  exponential forms `exp(e * (BODYTEMP - ref))`. Reference values observed: 36.9 degC
+  (Kloprogge 2013 lumefantrine; pooled-cohort median in Ugandan pregnant + non-pregnant
+  women with uncomplicated P. falciparum malaria), 37.2 degC (Kloprogge 2014 quinine;
+  pregnant Ugandan women with uncomplicated P. falciparum malaria, cohort median at
+  admission). General scope because body temperature is a universally applicable vital
+  sign; the Kloprogge 2013 reference value 36.9 degC is cohort-specific (Ugandan malaria
+  cohort median) and future models should document their own reference in `covariateData[[BODYTEMP]]$notes`.
+  Units are degrees Celsius; convert from Fahrenheit (degF) at data-assembly time,
+  not inside `model()`. Distinct from `BODYTEMP_FEBRILE` (below), the binary fever
+  indicator for papers that dichotomise temperature at a threshold. For fish and other
+  poikilotherms, whose body temperature equals the water (or ambient) temperature,
+  record that temperature as `BODYTEMP`; the physiological role is the same (temperature-dependent
+  blood flow and enzyme activity), only the measurement differs.'
+gloss: canonical for body temperature
+section: Vital signs

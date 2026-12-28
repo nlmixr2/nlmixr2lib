@@ -1,0 +1,534 @@
+---
+title: "Bedaquiline (Li 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Bedaquiline (Li 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r metadata, include = FALSE}
+mod_fn <- readModelDb("Li_2026_bedaquiline")
+mod_ui <- rxode2::rxode(mod_fn)
+```
+
+* Citation: `r mod_ui$reference`
+* Description: `r mod_ui$description`
+* Article: [Drug Des Devel Ther 2026;20:633681](https://doi.org/10.2147/DDDT.S633681) ([PMC13863258](https://pmc.ncbi.nlm.nih.gov/articles/PMC13863258/))
+
+# Population
+
+The model was developed from a retrospective single-center therapeutic drug monitoring (TDM) cohort of 111 Chinese adults (aged >= 18 years) with confirmed pulmonary multidrug-resistant tuberculosis treated at Zhejiang Hospital of Integrated Traditional Chinese and Western Medicine (Hangzhou, China) between January 2020 and December 2025 (Table 1 of Li et al. 2026). Patients contributed 241 sparse plasma bedaquiline concentrations (median 2 samples per patient, range 1-11; 86 samples during the 2-week loading phase and 155 samples during the 22-week maintenance phase) assayed by LC-MS/MS (LLOQ 1.0 mg/L, linear range 1.0-40.0 mg/L; observations below the LLOQ were imputed at LLOQ/2 via the M5 method).
+
+Baseline demographics (Table 1): median age 37 years (IQR 29-58), 63.1% male (36.9% female), median body weight 54 kg (IQR 48-60, full cohort range 30-92.5 kg reported in Methods), median BMI 19.5 kg/m^2 (IQR 17.6-21.3), and median serum albumin 40.5 g/L (IQR 35.8-43.7). Missing baseline weights (n = 8) and albumin values (n = 6) were imputed to the cohort medians. Disease subtypes were MDR-TB (60.4%), pre-XDR-TB (36.9%), and XDR-TB (2.7%), with diabetes (18.9%) and hypertension (10.8%) as recorded comorbidities. All patients received standard oral bedaquiline dosing: 400 mg once daily (QD) for 2 weeks (loading phase) followed by 200 mg three times weekly (TIW) for 22 weeks (maintenance phase). Patients with baseline QTcF > 450 ms, severe hepatic impairment (ALT > 3x ULN), severe renal impairment (CrCL < 30 mL/min), or pregnancy/lactation were excluded. Concomitant QTc-prolonging drugs included clofazimine (82.0%), levofloxacin (35.1%), and moxifloxacin (15.3%).
+
+The same summary is available programmatically via `rxode2::rxode(readModelDb("Li_2026_bedaquiline"))$population` (or `readModelDb("Li_2026_bedaquiline")()$population` when `rxode2` is attached).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()` entry in `inst/modeldb/specificDrugs/Li_2026_bedaquiline.R`. The table below collects every parameter and structural equation in one place for review.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lka` (`Ka`) | `log(0.207)` (0.207 1/h, RSE 19.0%) | Table 2 and Results final model equations |
+| `lcl` (`CL/F`) | `log(1.07)` (1.07 L/h at WT 54 kg, ALB 40.5 g/L; RSE 23.0%) | Table 2 and Results final model equations |
+| `lvc` (`Vc/F`) | `log(23.7)` (23.7 L at WT 54 kg; RSE 28.0%) | Table 2 and Results final model equations |
+| `lq` (`Q/F`) | `log(21.6)` (21.6 L/h, RSE 14.0%) | Table 2 and Results final model equations |
+| `lvp` (`Vp/F`) | `log(360)` (360.0 L, RSE 12.0%) | Table 2 (unit `L`; Results equation prints unit typo `L/h`) |
+| `e_wt_cl` | `fixed(0.75)` | Results equation `(WT / 54)^0.75`; standard allometric exponent not estimated in Table 2 |
+| `e_wt_vc` | `fixed(1)` | Results equation `(WT / 54)`; Discussion ("exponent fixed to 1") |
+| `e_alb_cl` | `0.873` (RSE 20.0%) | Table 2 (`Alb on CL/F`) and Results equation `(ALB / 40.5)^0.873` |
+| `etalcl` | `log(0.212^2 + 1)` = `0.0440` (21.2% CV, RSE 50.0%, shrinkage 78.0%) | Table 2, IIV `CL/F` |
+| `etalvc` | `fixed(0)` | Results equation prints `exp(eta_Vc)`, but Table 2 omits `Vc/F` from the IIV block; fixed to 0 |
+| `etalq` | `log(0.691^2 + 1)` = `0.3903` (69.1% CV, RSE 23.0%, shrinkage 40.0%) | Table 2, IIV `Q/F` |
+| `etalvp` | `log(0.455^2 + 1)` = `0.1882` (45.5% CV, RSE 21.0%, shrinkage 35.0%) | Table 2, IIV `Vp/F` |
+| `propSd` | `0.0913` (9.13% CV, RSE 16.0%, shrinkage 17.0%) | Table 2, Residual unexplained variability |
+| `CL/F`, `Vc/F`, `Q/F`, `Vp/F` equations | Two-compartment oral PK with first-order absorption | Materials and Methods (PPK Modeling) and Results final model equations |
+| `d/dt(depot)`, `d/dt(central)`, `d/dt(peripheral1)` | Linear 2-compartment ODE system | Standard mass-balance ODEs for 2-compartment first-order oral absorption |
+
+# Virtual cohort and simulation
+
+Original patient-level TDM data are not publicly available. Below we build three simulation event tables using the standard 24-week bedaquiline regimen (400 mg oral QD on days 0-13, followed by 200 mg oral TIW on Monday/Wednesday/Friday -- hours 0, 48, and 96 of each 168-hour week -- starting on day 14):
+
+1. **Table 3 deterministic scenarios**: the three representative patients evaluated by Li et al. (2026) Table 3 -- Typical (54 kg, 40.5 g/L), Low weight + Low albumin (40 kg, 25 g/L), and High weight + High albumin (90 kg, 50 g/L) -- simulated without random effects (`rxode2::zeroRe()`) through day 175 (end of the 168-h steady-state evaluation week, days 168-175).
+2. **Figure 4 weight-and-albumin sweep**: 50 virtual patients per stratum across body weights 30-90 kg (10 kg steps) at normal albumin (40.5 g/L) and hypoalbuminemia (25 g/L), computing each subject's average steady-state trough concentration (`Cmin,ss`) across weeks 20-24.
+3. **Stochastic cohort for PKNCA and VPC**: 100 virtual patients per Table 3 scenario (for PKNCA validation) and a 100-patient virtual Chinese MDR-TB cohort matching Table 1 weight and albumin distributions (to visualize loading- vs. maintenance-phase concentration-time profiles).
+
+```{r helpers}
+set.seed(20261225)
+
+# Standard BDQ dosing times (h):
+# Loading: 400 mg QD on days 0..13 (14 doses: 0, 24, ..., 312 h)
+# Maintenance: 200 mg TIW (Mon/Wed/Fri = +0, +48, +96 h per week) from day 14 through week 25
+build_bdq_doses <- function(n_maint_weeks = 23L) {
+  load_t <- seq(0, 13 * 24, by = 24)
+  maint_t <- unlist(lapply(seq_len(n_maint_weeks) - 1L, function(w) {
+    14 * 24 + w * 168 + c(0, 48, 96)
+  }))
+  tibble::tibble(
+    time = c(load_t, maint_t),
+    amt  = c(rep(400, length(load_t)), rep(200, length(maint_t))),
+    evid = 1L,
+    cmt  = "depot"
+  )
+}
+
+make_bdq_events <- function(subj_df, obs_times, n_maint_weeks = 23L) {
+  doses_one <- build_bdq_doses(n_maint_weeks = n_maint_weeks)
+  obs_one <- tibble::tibble(
+    time = sort(unique(obs_times)),
+    amt  = 0,
+    evid = 0L,
+    cmt  = "central"
+  )
+  template <- dplyr::bind_rows(doses_one, obs_one) |>
+    dplyr::arrange(time, dplyr::desc(evid))
+
+  subj_df |>
+    tidyr::crossing(template) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    as.data.frame()
+}
+```
+
+## Deterministic replication of Table 3
+
+Table 3 of Li et al. (2026) defines three exposure metrics:
+
+* `C2W`: concentration 5 hours after the morning dose on day 14 (the 14th loading dose at `t = 312 h`, sampled at `t = 317 h`).
+* `Cmin,ss`: mean of all pre-dose trough concentrations during weeks 20-24 (15 pre-dose time points spanning days 133-168).
+* `AUC0-24,ss`: steady-state daily average AUC obtained by integrating the concentration-time profile over days 168-175 (`4032-4200 h`, `AUC0-168,ss`) and dividing by 7.
+
+```{r table3-sim}
+mod_typical <- mod_fn |> rxode2::zeroRe()
+
+t3_scenarios <- tibble::tibble(
+  id        = 1:3,
+  treatment = c(
+    "Typical (54 kg, 40.5 g/L)",
+    "Low WT + Low ALB (40 kg, 25 g/L)",
+    "High WT + High ALB (90 kg, 50 g/L)"
+  ),
+  WT  = c(54, 40, 90),
+  ALB = c(40.5, 25, 50)
+)
+
+doses_ref <- build_bdq_doses(n_maint_weeks = 23L)
+maint_t <- doses_ref$time[doses_ref$amt == 200]
+trough_w20_24 <- maint_t[maint_t >= 19 * 168 & maint_t < 24 * 168] - 1e-4
+
+# Dense grid over the day 168-175 week (4032-4200 h) plus time 0, C2W, and troughs
+obs_t3 <- sort(unique(c(
+  0,
+  seq(312, 336, by = 1),
+  trough_w20_24,
+  seq(168 * 24, 175 * 24, by = 1)
+)))
+
+ev_t3 <- make_bdq_events(t3_scenarios, obs_times = obs_t3, n_maint_weeks = 23L)
+stopifnot(!anyDuplicated(unique(ev_t3[, c("id", "time", "evid")])))
+
+sim_t3 <- rxode2::rxSolve(
+  mod_typical,
+  events = ev_t3,
+  keep = c("treatment", "WT", "ALB"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(all(sim_t3$Cc >= -1e-6 * max(sim_t3$Cc, na.rm = TRUE), na.rm = TRUE))
+
+# Compute C2W and Cmin,ss directly from the deterministic simulation;
+# compute AUC0-168,ss over days 168-175 via PKNCA and divide by 7 for AUC0-24,ss.
+sim_t3_nca_in <- sim_t3 |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE)
+
+dose_t3_df <- ev_t3 |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_t3 <- PKNCA::PKNCAconc(
+  sim_t3_nca_in,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_t3 <- PKNCA::PKNCAdose(
+  dose_t3_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+intervals_t3 <- data.frame(
+  start   = 168 * 24,
+  end     = 175 * 24,
+  auclast = TRUE,
+  cmax    = TRUE,
+  cmin    = TRUE,
+  cav     = TRUE
+)
+nca_t3 <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_t3, dose_t3, intervals = intervals_t3))
+
+auc_t3 <- as.data.frame(nca_t3$result) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::transmute(treatment, auc0_24_sim = PPORRES / 7)
+
+c2w_cmin_t3 <- sim_t3 |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    c2w_sim = Cc[which.min(abs(time - (13 * 24 + 5)))],
+    cmin_sim = mean(vapply(
+      trough_w20_24,
+      function(tt) Cc[which.min(abs(time - tt))],
+      numeric(1)
+    )),
+    .groups = "drop"
+  )
+
+t3_published <- tibble::tribble(
+  ~treatment,                           ~c2w_pub, ~cmin_pub, ~auc0_24_pub,
+  "Typical (54 kg, 40.5 g/L)",          10.21,    3.01,      80.1,
+  "Low WT + Low ALB (40 kg, 25 g/L)",   12.47,    6.06,      153.5,
+  "High WT + High ALB (90 kg, 50 g/L)",  7.77,    1.60,      45.4
+)
+
+t3_check <- t3_published |>
+  dplyr::left_join(c2w_cmin_t3, by = "treatment") |>
+  dplyr::left_join(auc_t3, by = "treatment") |>
+  dplyr::mutate(
+    c2w_pct  = (c2w_sim - c2w_pub) / c2w_pub * 100,
+    cmin_pct = (cmin_sim - cmin_pub) / cmin_pub * 100,
+    auc_pct  = (auc0_24_sim - auc0_24_pub) / auc0_24_pub * 100
+  )
+
+# Deterministic verification: all 9 Table 3 metrics reproduce within 2%
+# (measured max absolute discrepancy < 0.7%).
+stopifnot(
+  max(abs(t3_check$c2w_pct))  < 2,
+  max(abs(t3_check$cmin_pct)) < 2,
+  max(abs(t3_check$auc_pct))  < 2
+)
+
+t3_check |>
+  dplyr::transmute(
+    Scenario = treatment,
+    `C2W pub (mg/L)` = sprintf("%.2f", c2w_pub),
+    `C2W sim (mg/L)` = sprintf("%.2f (%+.1f%%)", c2w_sim, c2w_pct),
+    `Cmin,ss pub (mg/L)` = sprintf("%.2f", cmin_pub),
+    `Cmin,ss sim (mg/L)` = sprintf("%.2f (%+.1f%%)", cmin_sim, cmin_pct),
+    `AUC0-24,ss pub (mg*h/L)` = sprintf("%.1f", auc0_24_pub),
+    `AUC0-24,ss sim (mg*h/L)` = sprintf("%.1f (%+.1f%%)", auc0_24_sim, auc_pct)
+  ) |>
+  knitr::kable(
+    caption = "Deterministic replication of Table 3 (Li et al. 2026) under standard oral bedaquiline dosing (400 mg QD x 2 wk -> 200 mg TIW x 22 wk)."
+  )
+```
+
+All nine Table 3 exposure metrics (`C2W`, `Cmin,ss`, and `AUC0-24,ss` across all three weight/albumin scenarios) match the published values within 0.7%, confirming the structural parameters, covariate reference values (54 kg and 40.5 g/L), allometric exponents, and dosing-unit scaling.
+
+# Replicate published figures
+
+## Figure 4: Steady-state trough concentration vs. body weight and albumin
+
+```{r figure-4}
+# Replicates Figure 4 of Li et al. (2026): simulated Cmin,ss across body weights
+# 30-90 kg at ALB = 25 g/L (hypoalbuminemia) and ALB = 40.5 g/L (normal median),
+# showing median and 90% prediction interval vs. the 0.6 mg/L efficacy threshold.
+n_per_stratum <- 50L
+fig4_grid <- tidyr::crossing(
+  WT  = seq(30, 90, by = 10),
+  ALB = c(25, 40.5)
+) |>
+  dplyr::mutate(
+    alb_label = ifelse(
+      ALB == 25,
+      "Low albumin (25 g/L)",
+      "Normal albumin (40.5 g/L)"
+    )
+  )
+
+fig4_subj <- fig4_grid |>
+  tidyr::crossing(rep_idx = seq_len(n_per_stratum)) |>
+  dplyr::mutate(id = dplyr::row_number()) |>
+  dplyr::select(id, WT, ALB, alb_label)
+
+ev_fig4 <- make_bdq_events(
+  fig4_subj,
+  obs_times = c(0, trough_w20_24),
+  n_maint_weeks = 22L
+)
+stopifnot(!anyDuplicated(unique(ev_fig4[, c("id", "time", "evid")])))
+
+sim_fig4 <- rxode2::rxSolve(
+  mod_fn,
+  events = ev_fig4,
+  keep = c("WT", "ALB", "alb_label")
+) |>
+  as.data.frame()
+
+fig4_summary <- sim_fig4 |>
+  dplyr::filter(time >= 19 * 168) |>
+  dplyr::group_by(id, WT, ALB, alb_label) |>
+  dplyr::summarise(cmin_ss = mean(Cc, na.rm = TRUE), .groups = "drop") |>
+  dplyr::group_by(WT, ALB, alb_label) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(cmin_ss, 0.05, na.rm = TRUE),
+    Q50 = stats::quantile(cmin_ss, 0.50, na.rm = TRUE),
+    Q95 = stats::quantile(cmin_ss, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+# Monotonic decrease with weight and elevation at lower albumin; all medians > 0.6 mg/L
+stopifnot(
+  all(fig4_summary$Q50 > 0.6),
+  fig4_summary$Q50[fig4_summary$WT == 90 & fig4_summary$ALB == 40.5] <
+    fig4_summary$Q50[fig4_summary$WT == 30 & fig4_summary$ALB == 40.5],
+  fig4_summary$Q50[fig4_summary$WT == 50 & fig4_summary$ALB == 25] >
+    fig4_summary$Q50[fig4_summary$WT == 50 & fig4_summary$ALB == 40.5]
+)
+
+ggplot(fig4_summary, aes(x = WT, y = Q50, color = alb_label, fill = alb_label)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.2, color = NA) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 2) +
+  geom_hline(yintercept = 0.6, linetype = "dashed", color = "grey30") +
+  annotate(
+    "text",
+    x = 88,
+    y = 0.85,
+    label = "Target threshold (0.6 mg/L)",
+    hjust = 1,
+    size = 3.2,
+    color = "grey25"
+  ) +
+  labs(
+    x = "Body weight (kg)",
+    y = "Simulated Cmin,ss (mg/L)",
+    color = "Serum albumin",
+    fill = "Serum albumin",
+    title = "Figure 4 -- Steady-state trough bedaquiline by weight and albumin",
+    caption = "Replicates Figure 4 of Li et al. (2026). Lines: median; bands: 90% prediction interval (n = 50/stratum)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+## Figure 1 and Figure 3: Loading- and maintenance-phase concentration-time VPC
+
+To illustrate the time-after-last-dose behavior shown in Figures 1 and 3 of Li et al. (2026), we simulate 100 virtual Chinese MDR-TB patients with baseline `WT` and `ALB` drawn from truncated normal distributions matching the Table 1 medians and IQRs (`WT`: median 54 kg, IQR 48-60, bounded to 30-92.5 kg; `ALB`: median 40.5 g/L, IQR 35.8-43.7, bounded to 22-55 g/L).
+
+```{r figure-1-3-vpc}
+n_vpc <- 100L
+# IQR / 1.349 approximates SD for symmetric distributions
+wt_sim <- pmin(pmax(stats::rnorm(n_vpc, mean = 54, sd = (60 - 48) / 1.349), 30), 92.5)
+alb_sim <- pmin(pmax(stats::rnorm(n_vpc, mean = 40.5, sd = (43.7 - 35.8) / 1.349), 22), 55)
+
+vpc_subj <- tibble::tibble(
+  id  = seq_len(n_vpc),
+  WT  = wt_sim,
+  ALB = alb_sim
+)
+
+# Sample day 14 loading interval (312-336 h, TAD 0-24 h) and week 24 Friday
+# maintenance interval (3960-4032 h, TAD 0-72 h).
+t_load_start <- 13 * 24
+t_maint_start <- 14 * 24 + 21 * 168 + 96
+tad_load <- c(0, 0.5, 1, 2, 3, 4, 5, 6, 8, 12, 16, 24)
+tad_maint <- c(0, 0.5, 1, 2, 3, 4, 5, 6, 8, 12, 24, 36, 48, 60, 72)
+
+obs_vpc <- sort(unique(c(0, t_load_start + tad_load, t_maint_start + tad_maint)))
+ev_vpc <- make_bdq_events(vpc_subj, obs_times = obs_vpc, n_maint_weeks = 22L)
+stopifnot(!anyDuplicated(unique(ev_vpc[, c("id", "time", "evid")])))
+
+sim_vpc <- rxode2::rxSolve(mod_fn, events = ev_vpc) |>
+  as.data.frame()
+
+vpc_plot_df <- dplyr::bind_rows(
+  sim_vpc |>
+    dplyr::filter(time >= t_load_start, time <= t_load_start + 24) |>
+    dplyr::mutate(
+      phase = "Loading phase (Day 14, 400 mg QD)",
+      tad   = time - t_load_start
+    ),
+  sim_vpc |>
+    dplyr::filter(time >= t_maint_start, time <= t_maint_start + 72) |>
+    dplyr::mutate(
+      phase = "Maintenance phase (Week 24, 200 mg TIW)",
+      tad   = time - t_maint_start
+    )
+) |>
+  dplyr::group_by(phase, tad) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = stats::quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = stats::quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_plot_df, aes(x = tad, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25, fill = "steelblue") +
+  geom_line(color = "steelblue4", linewidth = 1) +
+  facet_wrap(~phase, scales = "free_x") +
+  labs(
+    x = "Time after last dose (h)",
+    y = "Plasma bedaquiline concentration (mg/L)",
+    title = "Figures 1 & 3 -- Simulated bedaquiline concentration-time VPC",
+    caption = "Illustrates loading (400 mg QD) and maintenance (200 mg TIW) profiles vs. time after last dose (n = 100 virtual patients; median and 90% PI)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+We run a stochastic cohort (`n = 100` virtual patients per Table 3 scenario, with disjoint subject IDs) through the full model including IIV (`etalcl`, `etalq`, `etalvp`), and compute steady-state weekly NCA metrics over the last week of treatment (days 168-175, i.e., `4032-4200 h`) with `PKNCA`. Over this 168-hour steady-state week, `AUClast` equals `AUC0-168,ss` (`7 * AUC0-24,ss`), `Cavg` equals `AUC0-24,ss / 24`, and `Cmin` is the steady-state trough concentration.
+
+```{r pknca}
+n_nca <- 100L
+
+nca_subj <- dplyr::bind_rows(
+  tibble::tibble(
+    id = seq_len(n_nca),
+    treatment = "Typical (54 kg, 40.5 g/L)",
+    WT = 54,
+    ALB = 40.5
+  ),
+  tibble::tibble(
+    id = n_nca + seq_len(n_nca),
+    treatment = "Low WT + Low ALB (40 kg, 25 g/L)",
+    WT = 40,
+    ALB = 25
+  ),
+  tibble::tibble(
+    id = 2L * n_nca + seq_len(n_nca),
+    treatment = "High WT + High ALB (90 kg, 50 g/L)",
+    WT = 90,
+    ALB = 50
+  )
+)
+
+# Observation grid spanning time = 0 (mandatory anchor) plus the week 25
+# steady-state interval (days 168-175 = 4032-4200 h) at 2-h resolution.
+obs_nca <- sort(unique(c(0, seq(168 * 24, 175 * 24, by = 2))))
+ev_nca <- make_bdq_events(nca_subj, obs_times = obs_nca, n_maint_weeks = 23L)
+stopifnot(!anyDuplicated(unique(ev_nca[, c("id", "time", "evid")])))
+
+sim_nca_raw <- rxode2::rxSolve(
+  mod_fn,
+  events = ev_nca,
+  keep = c("treatment", "WT", "ALB")
+) |>
+  as.data.frame()
+
+stopifnot(all(sim_nca_raw$Cc >= -1e-6 * max(sim_nca_raw$Cc, na.rm = TRUE), na.rm = TRUE))
+
+# Filter only !is.na(Cc) and guarantee a time = 0 row per (id, treatment).
+sim_nca <- sim_nca_raw |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+
+dose_df <- ev_nca |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_ss <- data.frame(
+  start   = 168 * 24,
+  end     = 175 * 24,
+  cmax    = TRUE,
+  cmin    = TRUE,
+  auclast = TRUE,
+  cav     = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_ss)
+nca_res  <- PKNCA::pk.nca(nca_data)
+```
+
+## Comparison against published NCA
+
+Table 3 of Li et al. (2026) reports `Cmin,ss` and `AUC0-24,ss` (defined as `AUC0-168,ss / 7` over days 168-175), from which the exact 168-hour steady-state weekly `AUClast` (`7 * AUC0-24,ss`) and average concentration `Cavg` (`AUC0-24,ss / 24`) follow directly. We compare the stochastic cohort medians from PKNCA against these Table 3 references using `nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca-compare}
+published_nca <- tibble::tribble(
+  ~treatment,                           ~cmin, ~auclast,   ~cav,
+  "Typical (54 kg, 40.5 g/L)",          3.01,  80.1 * 7,   80.1 / 24,
+  "Low WT + Low ALB (40 kg, 25 g/L)",   6.06,  153.5 * 7,  153.5 / 24,
+  "High WT + High ALB (90 kg, 50 g/L)", 1.60,  45.4 * 7,   45.4 / 24
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_nca,
+  by = "treatment",
+  units = c(cmin = "mg/L", auclast = "mg*h/L", cav = "mg/L"),
+  tolerance_pct = 20
+)
+
+# Thread-count-safe Monte Carlo gate: with n = 100/arm and 21.2% CV on CL/F,
+# median SE is ~2.7%; allow 15% tolerance so any real unit/parameter regression
+# fails while different solver thread counts pass reliably.
+pct_vals <- as.numeric(gsub("[%+*]", "", cmp$`% diff`))
+stopifnot(all(!is.na(pct_vals)), max(abs(pct_vals)) < 15)
+
+knitr::kable(
+  cmp,
+  caption = "Stochastic PKNCA medians (n = 100/scenario, days 168-175) vs. published Table 3 references (Li et al. 2026). AUClast is the 168-h weekly AUC (7 x AUC0-24,ss) and Cavg is AUC0-24,ss / 24. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+All simulated steady-state metrics (`Cmin`, weekly `AUClast`, and `Cavg`) agree closely with the Table 3 reference values across all three weight/albumin scenarios, with no row flagged outside the 20% tolerance.
+
+# Assumptions and deviations
+
+* **Unreported IIV on `Vc/F` (`etalvc ~ fixed(0)`)**: The displayed final model equations in Results write `Vc/F (L) = 23.7 * (WT / 54) * exp(eta_Vc)`, whereas Table 2 reports IIV estimates only for `CL/F` (21.2% CV), `Q/F` (69.1% CV), and `Vp/F` (45.5% CV), omitting `Vc/F` completely. Rather than inventing an unreported variance, the maintainers encoded `etalvc ~ fixed(0)` so the structure stays visible while contributing zero variance in simulation.
+* **Unit typo in displayed equation for `Vp/F`**: The displayed equation in Results prints `Vp (L/h) = 360 * exp(eta_Vp)`, whereas Table 2 lists `Vp/F (L) = 360.0` (consistent with volume units and required for the Table 3 reproduction). Encoded in `L`.
+* **Graphical-abstract alt-text typo on albumin centering**: The XML alt-text of the graphical abstract reads `(ALB over 54)`, whereas the Results equation prints `(ALB / 40.5)^0.873`, matching the Table 1 cohort median (40.5 g/L) and reproducing all nine Table 3 exposure entries to within 0.7%. Centered at `40.5 g/L`.
+* **Fixed allometric exponents**: Table 2 does not estimate weight exponents; the Results equations print `(WT / 54)^0.75` on `CL/F` and `(WT / 54)` on `Vc/F`, and the Discussion explicitly notes that the weight exponent on `Vc/F` was fixed to 1. Both `e_wt_cl = fixed(0.75)` and `e_wt_vc = fixed(1)` are wrapped in `fixed()`.
+* **Prose summary of Figure 4 vs. Table 3**: The Results text summarizes Figure 4 at normal albumin (`40.5 g/L`) as predicting `Cmin,ss = 4.0 mg/L` at 30 kg and `1.3 mg/L` at 90 kg, whereas direct simulation of the published final equations reproduces all nine Table 3 values to `< 0.7%` (including `Cmin,ss = 1.60 mg/L` at 90 kg and higher albumin `50 g/L`) and gives `Cmin,ss = 4.85 mg/L` at 30 kg and `1.97 mg/L` at 90 kg for `ALB = 40.5 g/L`. Because lowering albumin from 50 to 40.5 g/L decreases `CL/F` by `(40.5 / 50)^0.873 = 0.832` and must raise `Cmin,ss` above 1.60 mg/L, the prose figure-summary values (`4.0` and `1.3 mg/L`) are internally inconsistent with Table 3; the final equations were kept verbatim without tuning.
+* **TIW dosing days**: The paper specifies 200 mg TIW during weeks 3-24 without naming weekdays. A Monday/Wednesday/Friday schedule (hours 0, 48, and 96 of each 168-hour week) reproduces Table 3 `Cmin,ss` and `AUC0-24,ss` to within 0.7%.
+* **Supplementary tables not required for PK**: The article links to a supplementary file containing Table S1 (regimen-stratified delta-QTcF mean +/- SD) and Table S2 (multivariable Cox regression for QTc prolongation). Neither contains population PK parameters, equations, or model code; the QTc analyses in the paper were non-mechanistic (Kruskal-Wallis, Kaplan-Meier, and Cox regression) rather than a PK/PD model.
+* **Time-invariant baseline covariates in virtual cohorts**: As noted in the Discussion, sparse longitudinal measurements precluded time-varying weight and albumin modeling; virtual cohorts hold baseline `WT` and `ALB` constant over the 24-week course and draw values from truncated normal approximations to the Table 1 medians and IQRs.
+* **Errata check**: The article was published online 2026-12-08 (PMC record last updated 2026-12-14); no correction or erratum notice was present in the PMC record as of 2026-12-25.

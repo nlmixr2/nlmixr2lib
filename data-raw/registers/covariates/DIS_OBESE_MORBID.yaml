@@ -1,0 +1,24 @@
+names:
+- DIS_OBESE_MORBID
+type: binary
+scope: specific
+units: (binary)
+description: 1 = morbidly obese patient (BMI > 40 kg/m^2 in the canonical definition;
+  typical pooled-analysis enrollment criterion is bariatric-surgery patients), 0 =
+  non-obese subject (typically healthy volunteer pooled in the source analysis). Time-fixed
+  per subject.
+reference_category: 0 (non-obese subject; the complement group is paper-defined --
+  for de Hoogd 2017 the reference is the pooled healthy-volunteer cohort from Sarton
+  2000 and Romberg 2004).
+example_models:
+- deHoogd_2017_morphine.R
+- Smit_2020_vancomycin.R
+notes: 'Used when a population PK or PK/PD model pools morbidly obese patients with
+  a non-obese reference population (typically healthy volunteers) and the cohort indicator
+  selects per-cohort parameter values (residual error magnitudes, study-specific bioavailability,
+  or similar). Distinct from `BMI` (which is the continuous body-mass-index covariate
+  used for parameter scaling) -- `DIS_OBESE_MORBID` is the binary cohort-membership
+  flag and does not encode a specific BMI threshold for general use; the threshold
+  is paper-defined. Scope: specific because the complement reference category is paper-defined.'
+gloss: canonical for morbidly obese cohort indicator
+section: Disease state (cross-population indicators)

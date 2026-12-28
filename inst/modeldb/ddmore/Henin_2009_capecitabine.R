@@ -26,6 +26,14 @@ Henin_2009_capecitabine <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
+  paper_specific_parameters <- c(
+    "b00",
+    "b10",
+    "b20",
+    "lemax1",
+    "lemax2"
+  )
+
   compartmentData <- list(
     central = list(analyte = "capecitabine", units = "mg", specimen = "plasma", verified = FALSE)
   )

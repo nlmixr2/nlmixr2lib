@@ -72,7 +72,7 @@ Keutzer_2020_rifampicin <- function() {
     label("Absorption rate constant ka (1/h)") # Table 4 ka 2.4 1/h; S1 THETA(4) 2.4
     lmtt <- log(0.812)
     label("Mean transit time of the absorption chain MTT (h)") # Table 4 MTT 0.81 h; S1 THETA(8) 0.812
-    lnn <- log(7.568)
+    lntr <- log(7.568)
     label("Number of transit compartments NN (unitless)") # Table 4 NN 7.6; S1 THETA(9) 7.568
     emax <- 1.219
     label("Maximal increase in enzyme production rate Emax (unitless)") # Table 4 Emax 1.2; S1 THETA(5) 1.219
@@ -80,9 +80,9 @@ Keutzer_2020_rifampicin <- function() {
     label("Rifampicin concentration at half-maximal induction EC50 (mg/L)") # Table 4 EC50 0.053 mg/L; S1 THETA(6) 0.05256
     kenz <- 0.005328
     label("First-order enzyme formation and degradation rate constant kENZ (1/h)") # Table 4 kENZ 0.0053 1/h; S1 THETA(7) 0.005328
-    femax <- 0.401
+    fdepot_dosemax <- 0.401
     label("Maximal increase in bioavailability above 450 mg Fmax (fraction)") # Table 4 Fmax 0.40; S1 THETA(10) 0.401
-    fed50 <- 17.35
+    fdepot_dose50 <- 17.35
     label("Dose above 450 mg giving half of Fmax ED50 (mg)") # Table 4 ED50 17.4 mg; S1 THETA(11) 17.35
 
     # IIV: Table 4 lists IIV as % (SD of eta x 100), the same convention as its
@@ -93,7 +93,7 @@ Keutzer_2020_rifampicin <- function() {
     etalkm + etalvmax ~ c(0.64996, 0.26529, 0.30515) # Table 4 IIV km 80.6%, IIV Vmax 55.2%, correlation Vmax-km 59.6% (S1 0.8062 / 0.5957 / 0.5524)
     etalvc ~ 0.0074218 # Table 4 IIV V 8.6% (S1 0.08615)
     etalmtt ~ 0.34516 # Table 4 IIV MTT 58.8% (S1 0.5875)
-    etalnn ~ 0.81866 # Table 4 IIV NN 90.5% (S1 0.9048)
+    etalntr ~ 0.81866 # Table 4 IIV NN 90.5% (S1 0.9048)
     etalka ~ 0.082254 # Table 4 IIV ka 28.7% (S1 0.2868)
 
     # Residual error: additive on log-transformed concentrations, SD 0.569
@@ -110,19 +110,19 @@ Keutzer_2020_rifampicin <- function() {
     vc <- exp(lvc + etalvc) * (FFM / 70)
     ka <- exp(lka + etalka)
     mtt <- exp(lmtt + etalmtt)
-    nn <- exp(lnn + etalnn)
+    ntr <- exp(lntr + etalntr)
 
     # Dose-dependent bioavailability (Eq. 3, S1 TVBIO); excess dose clamped
     # at zero below the 450 mg reference.
     dose_xs <- max(DOSE - 450, 0)
-    bio <- 1 * (1 + femax * dose_xs / (fed50 + dose_xs))
+    bio <- 1 * (1 + fdepot_dosemax * dose_xs / (fdepot_dose50 + dose_xs))
 
     Cc <- central / vc
     eff <- emax * Cc / (ec50 + Cc)
 
     # Erlang transit input (S1 $DES DADT(1)); the NONMEM code sets F1 = 0 so
     # the dose enters the depot only through the transit function.
-    d / dt(depot) <- transit(nn, mtt, bio) - ka * depot
+    d / dt(depot) <- transit(ntr, mtt, bio) - ka * depot
     d / dt(central) <- ka * depot - vmax / (km + Cc) / vc * central * enzyme
     d / dt(enzyme) <- kenz * (1 + eff) - kenz * enzyme
 
