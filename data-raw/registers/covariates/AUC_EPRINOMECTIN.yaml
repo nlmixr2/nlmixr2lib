@@ -1,0 +1,30 @@
+names:
+- AUC_EPRINOMECTIN
+type: continuous
+scope: specific
+units: day*ng/mL
+description: Individual eprinomectin plasma area under the concentration-time curve
+  from time 0 to the last quantifiable sample (AUClast) after a single topical (pour-on)
+  dose, read non-compartmentally, used as the exposure that drives a sigmoid Emax
+  exposure-response model of anthelmintic efficacy. Gao 2022 sampled plasma up to
+  day 12 (lactating female goats) or day 14 (male castrated goats) after a 1 mg/kg
+  pour-on dose, so the AUClast window is 0-12 or 0-14 days; the efficacy model consumes
+  the value directly as a covariate rather than integrating a PK ODE.
+source_aliases:
+- alias: AUClast
+  note: '`AUClast` -- printed name in Gao 2022 Table 1, Table 2 and Figure 2, in day*ng/mL.'
+  from: bullet
+example_models:
+- Gao_2022_eprinomectin_auclast_pooled.R
+- Gao_2022_eprinomectin_auclast_lactating.R
+notes: 'Reference: enters via a sigmoid Emax term with no baseline, so `AUC_EPRINOMECTIN
+  = 0` (an untreated animal) predicts 0% efficacy. Reference values observed (Gao
+  2022 Table 1, 1 mg/kg pour-on): mean (SD) 23.8 (9.73) day*ng/mL in lactating female
+  goats (n = 10), 30.2 (9.26) day*ng/mL in male castrated goats (n = 24). Specific
+  scope -- eprinomectin-specific, and an AUC to the last sample of a single-dose profile
+  rather than a dosing-interval or steady-state AUC. Member of the `AUC_<DRUG>` family
+  and the AUC twin of `CMAX_EPRINOMECTIN`. Supply it in day*ng/mL; an AUC in h*ng/mL
+  must be divided by 24.'
+gloss: canonical for individual eprinomectin plasma AUClast after a single pour-on
+  dose
+section: Drug exposure metrics
