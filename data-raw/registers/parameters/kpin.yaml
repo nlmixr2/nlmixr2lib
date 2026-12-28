@@ -1,0 +1,9 @@
+names:
+- kpin
+type: paper-named-param
+role: Production rate of a precursor pool in `indirect_prec_*` template family.
+example_models:
+- AlfoseaCuadrado_2024_reserpine_rat.R
+- indirect_prec_1cpt_inhi_r0.R
+gloss: canonical precursor-pool production rate
+section: Paper-named mechanistic parameters

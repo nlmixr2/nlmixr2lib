@@ -1,0 +1,8 @@
+names:
+- retina
+role: Bare retina compartment used in ocular PBPK extractions.
+example_models:
+- Amrite_2008_celecoxib_rat.R
+- Mattioli_2025_rhngf_fulleye.R
+gloss: canonical bare retina compartment
+section: Paper-specific PD-endpoint output states

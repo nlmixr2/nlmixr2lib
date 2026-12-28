@@ -46,7 +46,7 @@ the start of the infusion, giving 256 concentrations.
 | `lcl` | ClCRRT = 15.1 L/h | Table 2 |
 | `lq` | Q = 21.1 L/h | Table 2 |
 | `lvp` | V2 = 33.7 L | Table 2 |
-| `e_alb_vc` | -2.87 (power on ALB / 24.6) | Table 2; Results equation `V1,i = 27.9 (ALB_i/24.6)^-2.87 exp(eta)` |
+| `cov_alb_vc` | -2.87 (power on ALB / 24.6) | Table 2; Results equation `V1,i = 27.9 (ALB_i/24.6)^-2.87 exp(eta)` |
 | `etalvc` | 53.1 %CV -> omega^2 = log(0.531^2 + 1) = 0.248 | Table 2 and footnote |
 | `etalcl` | 43.7 %CV -> 0.175 | Table 2 and footnote |
 | `etalvp` | 85.6 %CV -> 0.550 | Table 2 and footnote |

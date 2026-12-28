@@ -192,7 +192,7 @@ Li_2024_norvancomycin <- function() {
     # back-solving was needed.
     #
     # The age term is a POWER of the centered ratio; the creatinine term is an
-    # EXPONENTIAL of the centered DIFFERENCE, so e_creat_cl is a slope in
+    # EXPONENTIAL of the centered DIFFERENCE, so cov_creat_cl is a slope in
     # 1/(umol/L) and NOT a power exponent (contrast Blackman_2026_methotrexate,
     # where the identically-named parameter is an exponent). See
     # covariateData$CREAT for why feeding this model a mg/dL creatinine column
@@ -204,8 +204,8 @@ Li_2024_norvancomycin <- function() {
     # are taken as authoritative and -0.426 is used; the difference moves typical
     # CL by under 0.03% anywhere in the observed 27-80 y range, so nothing
     # downstream depends on the choice.
-    e_age_cl   <- -0.426;   label("Power exponent on (AGE / 57.5 y) for CL (unitless)")                                # Li 2024 Table 2, Age effect on CL = -0.426 (RSE 39.9%; bootstrap median -0.426, 95% CI -0.765 to -0.003)
-    e_creat_cl <- -0.00886; label("Exponential slope on (CREAT - 59 umol/L) for CL (1/(umol/L))")                      # Li 2024 Table 2, Scr effect on CL = -0.00886 (RSE 22.2%; bootstrap median -0.00901, 95% CI -0.016 to -0.004)
+    cov_age_cl   <- -0.426;   label("Power exponent on (AGE / 57.5 y) for CL (unitless)")                                # Li 2024 Table 2, Age effect on CL = -0.426 (RSE 39.9%; bootstrap median -0.426, 95% CI -0.765 to -0.003)
+    cov_creat_cl <- -0.00886; label("Exponential slope on (CREAT - 59 umol/L) for CL (1/(umol/L))")                      # Li 2024 Table 2, Scr effect on CL = -0.00886 (RSE 22.2%; bootstrap median -0.00901, 95% CI -0.016 to -0.004)
 
     # Interindividual variability. The Table 2 abbreviation footnote states
     # "IIV, interindividual variability (variance value)", so the tabulated
@@ -246,7 +246,7 @@ Li_2024_norvancomycin <- function() {
     # the observed 800 mg q12h regimen gives 1600 / 3.15 = 507.9 mg.h/L against
     # the reported cohort mean AUCss,24h of 505.63 mg.h/L (Results, "Dosing
     # Optimization"). The vignette runs this as a quantitative gate.
-    cl <- exp(lcl + etalcl) * (AGE / 57.5)^e_age_cl * exp(e_creat_cl * (CREAT - 59))
+    cl <- exp(lcl + etalcl) * (AGE / 57.5)^cov_age_cl * exp(cov_creat_cl * (CREAT - 59))
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp + etalvp)
     q  <- exp(lq  + etalq)

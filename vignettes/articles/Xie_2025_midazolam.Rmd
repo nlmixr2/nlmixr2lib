@@ -101,9 +101,9 @@ pointing at its origin. They are collected here for review.
 | `lvc_1ohm` (apparent V 1-OH-MDZ) | 86.20 L | Table 2, Final Model, "V 1-OH-MDZ" (RSE 35%) |
 | `fm_1ohm` (F_MET, molar) | 0.6, fixed | Table 2 ("F MET", RSE reported as "/"); Methods "Structural Model" ("fixed at 0.6 based on prior literature", ref 23 = Seng et al) |
 | Molecular weights 325.77 / 341.77 g/mol | n/a | Methods "Structural Model" |
-| `e_ast_cl` (AST on CL MDZ) | -0.397 | Table 2, Final Model, "ASTon CL MDZ" (RSE 47%) |
-| `e_nr1i2_hom_cl` (rs2461817 on CL MDZ) | -0.405 | Table 2, Final Model, "rs2461817 on CL MDZ" (RSE 29%) |
-| `e_wt_cl_1ohm` (BW on CL 1-OH-MDZ) | 1.58 | Table 2, Final Model, "BWon CL 1-OH-MDZ" (RSE 30%) |
+| `cov_ast_cl` (AST on CL MDZ) | -0.397 | Table 2, Final Model, "ASTon CL MDZ" (RSE 47%) |
+| `cov_nr1i2_hom_cl` (rs2461817 on CL MDZ) | -0.405 | Table 2, Final Model, "rs2461817 on CL MDZ" (RSE 29%) |
+| `cov_wt_cl_1ohm` (BW on CL 1-OH-MDZ) | 1.58 | Table 2, Final Model, "BWon CL 1-OH-MDZ" (RSE 30%) |
 | AST covariate form and reference (37 IU/L) | power | **Not printed by the paper** - back-solved from Results "Simulations" (see below); reference is the Table 1 AST median |
 | BW covariate form and reference (62 kg) | power | **Not printed by the paper** - back-solved from Results "Simulations"; reference is the Table 1 weight median |
 | rs2461817 covariate form | fractional `(1 + theta * GENE)` | **Not printed by the paper** - back-solved from Results "Simulations"; the exponential alternative is excluded numerically |

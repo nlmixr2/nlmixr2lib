@@ -76,7 +76,7 @@ Table 1; the Base Model column (no weight covariate) is not extracted.
 |----------------------|-------|-----------------|
 | `lka` (KA) | 9.79 1/h | Table 1, final model, "KA (h-1)" (65.18% RSE) |
 | `lvc` (Vc/F at 73 kg) | 385.71 L | Table 1, final model, "Vc/F (L)" (14.84% RSE) |
-| `e_wt_vc` (weight on Vc) | -2.16 L/kg | Table 1, final model, "cov WT (kg) on Vc" (34.52% RSE); bootstrap median -1.78, 95% CI -3.37 to -0.16 |
+| `cov_wt_vc` (weight on Vc) | -2.16 L/kg | Table 1, final model, "cov WT (kg) on Vc" (34.52% RSE); bootstrap median -1.78, 95% CI -3.37 to -0.16 |
 | `lk12` (K23) | 0.631 1/h | Table 1, final model, "K23 (h-1)" (24.7% RSE) |
 | `lk21` (K32) | 0.396 1/h | Table 1, final model, "K32 (h-1)" (23.24% RSE) |
 | `lkel` (K20) | 0.13 1/h | Table 1, final model, "K20 (h-1)" (17.81% RSE) |
@@ -161,7 +161,7 @@ t_half_dp <- log(2) / kel_dp
 
 # 3. Vc/F at the extremes of the observed weight range (43-145 kg,
 #    Supplementary Table S1) under the published linear equation.
-vc_at <- function(wt) vc + th[["e_wt_vc"]] * (73 - wt)
+vc_at <- function(wt) vc + th[["cov_wt_vc"]] * (73 - wt)
 
 identities <- tibble::tibble(
   Quantity = c(

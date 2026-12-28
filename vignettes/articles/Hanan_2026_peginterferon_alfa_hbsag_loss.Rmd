@@ -149,9 +149,9 @@ Table 2, "Estimate (logit)" column.
 |---|---|---|---|
 | `logitp_mono` | -2.37 | -2.08 | Table 2, "Drug effect (Peg-IFNa)" |
 | `logitp_comb` | -2.02 | -1.81 | Table 2, "Drug effect (Peg-IFNa +NA)" |
-| `e_t_pegifn_logitp` | 0.0133 | 0.0303 | Table 2, "Peg-IFNa treatment duration (per week, ref.=48 weeks)" |
-| `e_hbsag_bl_log10_logitp` | -1.57 | -1.58 | Table 2, "Baseline HBsAg (per log10 IU/mL, ref.=3)" |
-| `e_hbeag_pos_logitp` | 0.863 | not retained | Table 2, "HBeAg status (ref = negative)" |
+| `cov_t_pegifn_logitp` | 0.0133 | 0.0303 | Table 2, "Peg-IFNa treatment duration (per week, ref.=48 weeks)" |
+| `cov_hbsag_bl_log10_logitp` | -1.57 | -1.58 | Table 2, "Baseline HBsAg (per log10 IU/mL, ref.=3)" |
+| `cov_hbeag_pos_logitp` | 0.863 | not retained | Table 2, "HBeAg status (ref = negative)" |
 | `eta_study` (variance) | 0.484 | 0.572 | Table 2, "Between-trial variance" |
 | `addSd` | `fixed(0.001)` | `fixed(0.001)` | not a paper parameter; see Section 2.3.1 note above |
 | logit-linear structure | n/a | n/a | Section 2.3.1 / 2.3.2 / 2.3.3 |
@@ -565,7 +565,7 @@ logit <- function(p) log(p / (1 - p))
 backsolve_bl <- function(rate_pct, conmed_nuc) {
   intercept <- if (conmed_nuc == 1) getpar(ui_24wk, "logitp_comb") else getpar(ui_24wk, "logitp_mono")
   # duration is 48 weeks throughout Table 3, so the duration term is zero
-  3 + (logit(rate_pct / 100) - intercept) / getpar(ui_24wk, "e_hbsag_bl_log10_logitp")
+  3 + (logit(rate_pct / 100) - intercept) / getpar(ui_24wk, "cov_hbsag_bl_log10_logitp")
 }
 
 check6 <- check4 |>

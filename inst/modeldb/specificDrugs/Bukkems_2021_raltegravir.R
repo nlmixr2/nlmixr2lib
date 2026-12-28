@@ -64,7 +64,7 @@ Bukkems_2021_raltegravir <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (non-pregnant)",
-      notes = "Time-fixed per subject. Applied as a linear additive effect on typical bioavailability F: F *= (1 + e_preg_fdepot * PREG) with e_preg_fdepot = -0.487 (Bukkems 2021 Table 2 'Factor change in F pregnancy'). Pregnant subjects (all in the third trimester at the intensive PK sampling, gestational age ~33 weeks) are 22 women from the PANNA study using the 400 mg BID regimen; the paper's sensitivity analysis (Supporting Information S2) showed near-identical primary-endpoint conclusions whether the pregnancy effect was placed on F (dOFV -17.82) or on CL (dOFV -12.62), and the F parameterisation was retained because it was the more significant of the two.",
+      notes = "Time-fixed per subject. Applied as a linear additive effect on typical bioavailability F: F *= (1 + cov_preg_fdepot * PREG) with cov_preg_fdepot = -0.487 (Bukkems 2021 Table 2 'Factor change in F pregnancy'). Pregnant subjects (all in the third trimester at the intensive PK sampling, gestational age ~33 weeks) are 22 women from the PANNA study using the 400 mg BID regimen; the paper's sensitivity analysis (Supporting Information S2) showed near-identical primary-endpoint conclusions whether the pregnancy effect was placed on F (dOFV -17.82) or on CL (dOFV -12.62), and the F parameterisation was retained because it was the more significant of the two.",
       source_name = "PREG"
     ),
     CONMED_ATAZANAVIR = list(
@@ -72,7 +72,7 @@ Bukkems_2021_raltegravir <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no concomitant atazanavir)",
-      notes = "Time-fixed per subject within the analysis window. Applied as a linear additive effect on apparent clearance: CL *= (1 + e_atazanavir_cl * CONMED_ATAZANAVIR) with e_atazanavir_cl = -0.17 (Bukkems 2021 Table 2 'Factor change in CL with atazanavir'). Atazanavir-associated raltegravir CL is 17% lower than non-atazanavir reference, consistent with atazanavir-mediated UGT1A1 inhibition of raltegravir glucuronidation. In the pooled dataset the covariate primarily flags the 18 HIV-infected non-pregnant adults on a 400 mg BID atazanavir-based regimen who are otherwise indistinguishable from the healthy 400 mg BID reference cohort.",
+      notes = "Time-fixed per subject within the analysis window. Applied as a linear additive effect on apparent clearance: CL *= (1 + cov_atazanavir_cl * CONMED_ATAZANAVIR) with cov_atazanavir_cl = -0.17 (Bukkems 2021 Table 2 'Factor change in CL with atazanavir'). Atazanavir-associated raltegravir CL is 17% lower than non-atazanavir reference, consistent with atazanavir-mediated UGT1A1 inhibition of raltegravir glucuronidation. In the pooled dataset the covariate primarily flags the 18 HIV-infected non-pregnant adults on a 400 mg BID atazanavir-based regimen who are otherwise indistinguishable from the healthy 400 mg BID reference cohort.",
       source_name = "ATV"
     ),
     CONMED_EFV = list(
@@ -80,7 +80,7 @@ Bukkems_2021_raltegravir <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no concomitant efavirenz)",
-      notes = "Time-fixed per subject within the analysis window. Applied as a linear additive effect on typical bioavailability F: F *= (1 + e_efv_fdepot * CONMED_EFV) with e_efv_fdepot = -0.167 (Bukkems 2021 Table 2 'Factor change in F efavirenz co-administration'). Efavirenz-associated raltegravir F is 17% lower than the no-efavirenz reference, consistent with efavirenz-mediated UGT1A1 induction (opposite direction from the atazanavir CL effect). The efavirenz-cohort raltegravir samples come from the 1200 mg QD sub-study reported as Bukkems 2021 reference 20.",
+      notes = "Time-fixed per subject within the analysis window. Applied as a linear additive effect on typical bioavailability F: F *= (1 + cov_efv_fdepot * CONMED_EFV) with cov_efv_fdepot = -0.167 (Bukkems 2021 Table 2 'Factor change in F efavirenz co-administration'). Efavirenz-associated raltegravir F is 17% lower than the no-efavirenz reference, consistent with efavirenz-mediated UGT1A1 induction (opposite direction from the atazanavir CL effect). The efavirenz-cohort raltegravir samples come from the 1200 mg QD sub-study reported as Bukkems 2021 reference 20.",
       source_name = "EFV"
     ),
     FORM_RAL_600 = list(
@@ -88,7 +88,7 @@ Bukkems_2021_raltegravir <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (400 mg film-coated tablet, Isentress)",
-      notes = "Per-dose-record indicator. Applied as TWO effects: (1) linear additive on typical bioavailability F: F *= (1 + e_ral_600_fdepot * FORM_RAL_600) with e_ral_600_fdepot = 0.209 (Bukkems 2021 Table 2 'Factor change in F 600 mg formulation'); (2) multiplicative on the inter-occasion variability magnitude on F, which reduces the IOV F standard deviation by 72% for 600 mg records vs 400 mg records (this file omits IOV per convention). The 600 mg tablet is the polymer-based reformulation that disintegrates and dissolves faster than the original 400 mg tablet at physiological gastric pH; the two-tablet 1200 mg QD regimen using the 600 mg tablet is marketed as Isentress HD.",
+      notes = "Per-dose-record indicator. Applied as TWO effects: (1) linear additive on typical bioavailability F: F *= (1 + cov_ral_600_fdepot * FORM_RAL_600) with cov_ral_600_fdepot = 0.209 (Bukkems 2021 Table 2 'Factor change in F 600 mg formulation'); (2) multiplicative on the inter-occasion variability magnitude on F, which reduces the IOV F standard deviation by 72% for 600 mg records vs 400 mg records (this file omits IOV per convention). The 600 mg tablet is the polymer-based reformulation that disintegrates and dissolves faster than the original 400 mg tablet at physiological gastric pH; the two-tablet 1200 mg QD regimen using the 600 mg tablet is marketed as Isentress HD.",
       source_name = "NEW"
     ),
     FED = list(
@@ -96,7 +96,7 @@ Bukkems_2021_raltegravir <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (fasted)",
-      notes = "Per-dose-record indicator, irrespective of meal type (low-fat, moderate-fat, high-fat all coded as FED = 1). Applied as a linear additive effect on the mean transit time MAT: MAT *= (1 + e_fed_mat * FED) with e_fed_mat = 1.6 (Bukkems 2021 Table 2 'Factor change in MAT fed'); MAT approximately triples with any food (0.336 h fasted -> 0.874 h fed), delaying absorption. The paper found the moderate-fat-meal effect could not be tested independently (individual meal-type data unavailable) and assumed the same MAT delay for any-food conditions based on prior raltegravir food-effect data.",
+      notes = "Per-dose-record indicator, irrespective of meal type (low-fat, moderate-fat, high-fat all coded as FED = 1). Applied as a linear additive effect on the mean transit time MAT: MAT *= (1 + cov_fed_mat * FED) with cov_fed_mat = 1.6 (Bukkems 2021 Table 2 'Factor change in MAT fed'); MAT approximately triples with any food (0.336 h fasted -> 0.874 h fed), delaying absorption. The paper found the moderate-fat-meal effect could not be tested independently (individual meal-type data unavailable) and assumed the same MAT delay for any-food conditions based on prior raltegravir food-effect data.",
       source_name = "FED"
     ),
     FED_LOWFAT = list(
@@ -104,7 +104,7 @@ Bukkems_2021_raltegravir <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (fasted, moderate-fat, or high-fat meal)",
-      notes = "Per-dose-record indicator specific to the low-fat meal condition. Applied as a linear additive effect on typical bioavailability F: F *= (1 + e_lowfat_fdepot * FED_LOWFAT) with e_lowfat_fdepot = -0.459 (Bukkems 2021 Table 2 'Factor change in F low-fat meal'); low-fat-meal raltegravir F is 46% lower than the fasted / moderate-fat reference. The low-fat definition (389 kcal, 6.9% fat) is inherited from Rizk et al. 2012 (Bukkems 2021 reference 8) which studied the low-fat food effect for both the 400 mg and 600 mg raltegravir tablets under identical protocols; the paper assumes the same low-fat food effect applies to both formulations.",
+      notes = "Per-dose-record indicator specific to the low-fat meal condition. Applied as a linear additive effect on typical bioavailability F: F *= (1 + cov_lowfat_fdepot * FED_LOWFAT) with cov_lowfat_fdepot = -0.459 (Bukkems 2021 Table 2 'Factor change in F low-fat meal'); low-fat-meal raltegravir F is 46% lower than the fasted / moderate-fat reference. The low-fat definition (389 kcal, 6.9% fat) is inherited from Rizk et al. 2012 (Bukkems 2021 reference 8) which studied the low-fat food effect for both the 400 mg and 600 mg raltegravir tablets under identical protocols; the paper assumes the same low-fat food effect applies to both formulations.",
       source_name = "LOWFAT"
     )
   )
@@ -171,19 +171,19 @@ Bukkems_2021_raltegravir <- function() {
     lfdepot <- fixed(log(1)); label("Typical bioavailability F at reference covariates (unitless)")     # Table 2: F = 1 FIXED (no IV data; absolute F not identifiable)
 
     # ---- Allometric exponents (Bukkems 2021 Methods 'Development population pharmacokinetic model' paragraph 4, fixed) ----
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)")                              # Methods p4: fixed allometric exponent 0.75 for flow parameters
-    e_wt_vc <- fixed(1.0);  label("Allometric exponent on Vc and Vp (unitless)")                             # Methods p4: fixed allometric exponent 1 for volume parameters
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)")                              # Methods p4: fixed allometric exponent 0.75 for flow parameters
+    cov_wt_vc <- fixed(1.0);  label("Allometric exponent on Vc and Vp (unitless)")                             # Methods p4: fixed allometric exponent 1 for volume parameters
 
     # ---- Covariate effects on structural parameters (Bukkems 2021 Table 2 covariate rows) ----
     # All applied via the linear additive form: parameter *= (1 + coefficient * indicator).
     # Table 2 footnote (a) makes the parameterisation explicit for each of the six retained
     # covariate-parameter relationships.
-    e_fed_mat            <-  1.6;    label("Factor change in MAT with any food; +160% with FED = 1 (fraction)")                                 # Table 2: Factor change in MAT fed = 1.6 (RSE 19%)
-    e_atazanavir_cl      <- -0.17;   label("Factor change in CL with concomitant atazanavir; 17% with CONMED_ATAZANAVIR = 1 (fraction)")       # Table 2: Factor change in CL with atazanavir = -0.17 (RSE 25%)
-    e_ral_600_fdepot     <-  0.209;  label("Factor change in F for the 600 mg tablet; +21% with FORM_RAL_600 = 1 (fraction)")                   # Table 2: Factor change in F 600 mg formulation = 0.209 (RSE 26%)
-    e_lowfat_fdepot      <- -0.459;  label("Factor change in F for a low-fat meal; 46% with FED_LOWFAT = 1 (fraction)")                        # Table 2: Factor change in F low-fat meal = -0.459 (RSE 9%)
-    e_preg_fdepot        <- -0.487;  label("Factor change in F for pregnancy; 49% with PREG = 1 (fraction)")                                   # Table 2: Factor change in F pregnancy = -0.487 (RSE 14%)
-    e_efv_fdepot         <- -0.167;  label("Factor change in F with concomitant efavirenz; 17% with CONMED_EFV = 1 (fraction)")                # Table 2: Factor change in F efavirenz co-administration = -0.167 (RSE 37%)
+    cov_fed_mat            <-  1.6;    label("Factor change in MAT with any food; +160% with FED = 1 (fraction)")                                 # Table 2: Factor change in MAT fed = 1.6 (RSE 19%)
+    cov_atazanavir_cl      <- -0.17;   label("Factor change in CL with concomitant atazanavir; 17% with CONMED_ATAZANAVIR = 1 (fraction)")       # Table 2: Factor change in CL with atazanavir = -0.17 (RSE 25%)
+    cov_ral_600_fdepot     <-  0.209;  label("Factor change in F for the 600 mg tablet; +21% with FORM_RAL_600 = 1 (fraction)")                   # Table 2: Factor change in F 600 mg formulation = 0.209 (RSE 26%)
+    cov_lowfat_fdepot      <- -0.459;  label("Factor change in F for a low-fat meal; 46% with FED_LOWFAT = 1 (fraction)")                        # Table 2: Factor change in F low-fat meal = -0.459 (RSE 9%)
+    cov_preg_fdepot        <- -0.487;  label("Factor change in F for pregnancy; 49% with PREG = 1 (fraction)")                                   # Table 2: Factor change in F pregnancy = -0.487 (RSE 14%)
+    cov_efv_fdepot         <- -0.167;  label("Factor change in F with concomitant efavirenz; 17% with CONMED_EFV = 1 (fraction)")                # Table 2: Factor change in F efavirenz co-administration = -0.167 (RSE 37%)
 
     # ---- Inter-individual variability (Bukkems 2021 Table 2 IIV block) ----
     # Table 2 reports IIV as %CV with the log-normal-variance-to-%CV transform
@@ -221,12 +221,12 @@ Bukkems_2021_raltegravir <- function() {
     # ---- Derived multiplicative covariate factors ----
     # Each evaluates to 1 at the reference covariate values (all indicators at 0),
     # preserving the paper's structural typical values in Table 2.
-    mat_fed_factor  <- 1 + e_fed_mat            * FED
-    cl_atv_factor   <- 1 + e_atazanavir_cl      * CONMED_ATAZANAVIR
-    f_form_factor   <- 1 + e_ral_600_fdepot     * FORM_RAL_600
-    f_lowfat_factor <- 1 + e_lowfat_fdepot      * FED_LOWFAT
-    f_preg_factor   <- 1 + e_preg_fdepot        * PREG
-    f_efv_factor    <- 1 + e_efv_fdepot         * CONMED_EFV
+    mat_fed_factor  <- 1 + cov_fed_mat            * FED
+    cl_atv_factor   <- 1 + cov_atazanavir_cl      * CONMED_ATAZANAVIR
+    f_form_factor   <- 1 + cov_ral_600_fdepot     * FORM_RAL_600
+    f_lowfat_factor <- 1 + cov_lowfat_fdepot      * FED_LOWFAT
+    f_preg_factor   <- 1 + cov_preg_fdepot        * PREG
+    f_efv_factor    <- 1 + cov_efv_fdepot         * CONMED_EFV
 
     # ---- Individual PK parameters with allometric weight scaling on 70 kg ----
     # Vc, Vp scale allometrically with exponent 1 on (WT / 70); CL, Q scale with
@@ -237,10 +237,10 @@ Bukkems_2021_raltegravir <- function() {
     # only through the F multiplier below.
     ka  <- exp(lka)
     mat <- exp(lmat) * mat_fed_factor
-    vc  <- exp(lvc  + etalvc) * (WT / 70)^e_wt_vc
-    cl  <- exp(lcl  + etalcl) * (WT / 70)^e_wt_cl * cl_atv_factor
-    q   <- exp(lq   + etalq)  * (WT / 70)^e_wt_cl
-    vp  <- exp(lvp  + etalvp) * (WT / 70)^e_wt_vc
+    vc  <- exp(lvc  + etalvc) * (WT / 70)^cov_wt_vc
+    cl  <- exp(lcl  + etalcl) * (WT / 70)^cov_wt_cl * cl_atv_factor
+    q   <- exp(lq   + etalq)  * (WT / 70)^cov_wt_cl
+    vp  <- exp(lvp  + etalvp) * (WT / 70)^cov_wt_vc
 
     # Transit-chain rate constant. NONMEM code $PK: KTR = 3 / AMRT, where AMRT is the
     # paper's MAT parameter. Three sequential compartments (depot, transit1, transit2)

@@ -82,8 +82,8 @@ Plan_2012_bmd_fracture <- function() {
         "Centred form per the source paper. The reference (centring) ",
         "value is not reported in the poster; the typical NHANES ",
         "postmenopausal-women cohort BMI is approximately 28-30 kg/m^2. ",
-        "Per-parameter coefficient magnitudes (e_bmi_b, e_bmi_s_tr, ",
-        "e_bmi_s_po, e_bmi_s_fi) are not reported in the source PAGE ",
+        "Per-parameter coefficient magnitudes (cov_bmi_b, cov_bmi_s_tr, ",
+        "cov_bmi_s_po, cov_bmi_s_fi) are not reported in the source PAGE ",
         "2012 poster and would need to be obtained from the authors' ",
         "underlying WinBUGS run for forward simulation."
       ),

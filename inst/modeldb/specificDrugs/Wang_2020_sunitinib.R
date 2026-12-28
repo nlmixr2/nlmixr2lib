@@ -88,8 +88,8 @@ Wang_2020_sunitinib <- function() {
     lq <- log(0.28); label("Apparent intercompartmental clearance Q/F (L/h)") # Table 3 sunitinib 'Q/F' = 0.28 (RSE 177%)
 
     # Covariate effects
-    e_bsa_cl <- 0.557; label("Linear slope of BSA on CL/F, per m^2 about 1.47 m^2 (unitless)") # Results text CL/F = 24.1 * [1 + 0.557 * (BSA - 1.47)]; Table 3 'BSA on CL/F' = 0.56 (RSE 19.9%)
-    e_bsa_vc <- 1.47; label("Power exponent of BSA/1.47 on Vc/F (unitless)") # Results text Vc/F = 1070 * (BSA/1.47)^1.47; Table 3 'BSA on Vc/F' = 1.47 (RSE 19.6%)
+    cov_bsa_cl <- 0.557; label("Linear slope of BSA on CL/F, per m^2 about 1.47 m^2 (unitless)") # Results text CL/F = 24.1 * [1 + 0.557 * (BSA - 1.47)]; Table 3 'BSA on CL/F' = 0.56 (RSE 19.9%)
+    cov_bsa_vc <- 1.47; label("Power exponent of BSA/1.47 on Vc/F (unitless)") # Results text Vc/F = 1070 * (BSA/1.47)^1.47; Table 3 'BSA on Vc/F' = 1.47 (RSE 19.6%)
 
     # IIV: Table 3 reports omega as CV%; omega^2 = log(1 + CV^2)
     etalcl ~ 0.1106 # Table 3 sunitinib 'omega (CL/F)' = 34.2%
@@ -104,8 +104,8 @@ Wang_2020_sunitinib <- function() {
     # Individual PK parameters with BSA covariate effects
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag)
-    cl <- exp(lcl + etalcl) * (1 + e_bsa_cl * (BSA - 1.47))
-    vc <- exp(lvc + etalvc) * (BSA / 1.47)^e_bsa_vc
+    cl <- exp(lcl + etalcl) * (1 + cov_bsa_cl * (BSA - 1.47))
+    vc <- exp(lvc + etalvc) * (BSA / 1.47)^cov_bsa_vc
     vp <- exp(lvp)
     q <- exp(lq)
 

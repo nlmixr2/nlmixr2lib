@@ -57,9 +57,9 @@ The same information is available programmatically via
 |----------------------|-------|-----------------|
 | `lcl` (CL/F at 600 mg, no IMV, BSA 1.72 m^2) | log(5.11) L/h | Table 4; Supplementary Data S2 `THETA(1)` |
 | `lvc` (V/F) | log(41.6) L | Table 4 (unit column misprinted "L/h"); S2 `THETA(2)` |
-| `e_dose_cl` | -0.61 | Table 4 'Dose on CL/F'; S2 `(600000/LAST)**THETA(3)`, `THETA(3)` = 0.61 |
-| `e_mech_vent_cl` | 1.71 | Table 4 'IMV on CL/F'; S2 `THETA(4)**TUBE` |
-| `e_bsa_cl` | 2.22 | Table 4 'BSA on CL/F'; S2 `(BSA/1.72)**THETA(5)` |
+| `cov_dose_cl` | -0.61 | Table 4 'Dose on CL/F'; S2 `(600000/LAST)**THETA(3)`, `THETA(3)` = 0.61 |
+| `cov_mech_vent_cl` | 1.71 | Table 4 'IMV on CL/F'; S2 `THETA(4)**TUBE` |
+| `cov_bsa_cl` | 2.22 | Table 4 'BSA on CL/F'; S2 `(BSA/1.72)**THETA(5)` |
 | `etalcl` | 0.355 | Table 4 omega^2 CL/F; S2 `$OMEGA`, `CL = TVCL*EXP(ETA(1))` |
 | `propSd` | sqrt(0.749) = 0.865 | Table 4 sigma^2 proportional; S2 `Y = F*(1+EPS(1)) + EPS(2)` |
 | `addSd` | sqrt(764) ng/mL = 0.0276 ug/mL | Table 4 sigma^2 additive; S2 `$SIGMA` |

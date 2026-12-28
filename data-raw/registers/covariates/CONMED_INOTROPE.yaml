@@ -1,0 +1,40 @@
+names:
+- CONMED_INOTROPE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject is receiving at least one inotropic / vasoactive agent (dopamine,
+  dobutamine, epinephrine, norepinephrine, milrinone, vasopressin, or equivalent)
+  at the time of the observation; 0 = not on any such agent. Time-varying in principle;
+  typically captured per-occasion for popPK observations in critical-care / neonatal-ICU
+  studies. Used as a hemodynamic / renal-perfusion surrogate when the pharmacology
+  mechanism is reduced GFR due to hemodynamic instability rather than a direct CYP
+  / transporter DDI.
+reference_category: '0 (not on any inotrope). Effect form in Zhao 2014 is a direct
+  multiplicative selection on CL: `F_inotrope = theta8 = 0.708` when `CONMED_INOTROPE
+  == 1` and 1 otherwise; encoded in nlmixr2 as `f_inotrope <- cov_inotrope_cl ^ CONMED_INOTROPE`
+  with `cov_inotrope_cl = 0.708`.'
+source_aliases:
+- alias: VASO
+  note: '`VASO` / `Vasopressors` -- used in `Romano_2023_nadroparin.R` (control-stream
+    column and Table 2 exponent); pools norepinephrine, epinephrine and the inodilator
+    enoximone; same orientation as the canonical.'
+  from: bullet
+example_models:
+- Zhao_2014_ciprofloxacin.R
+- Trang_2019_plazomicin.R
+- Romano_2023_nadroparin.R
+notes: Specific scope pending corroboration by a second model that ratifies the same
+  semantics. The per-paper drug list pooled into the indicator should be documented
+  in `covariateData[[CONMED_INOTROPE]]$notes` for each model (Zhao 2014 does not enumerate
+  the exact agents; the cohort is critical-care neonates so the practical mix is dominated
+  by dopamine / dobutamine / epinephrine / norepinephrine / milrinone). Distinct from
+  extracorporeal-support modalities (`ECMO_PUMP_SPEED`, etc.) -- inotropes are a pharmacological
+  intervention rather than a mechanical-support modality. Distinct from heart rate
+  (`HR`) -- inotropes may cause both reduced GFR and altered HR but the indicator
+  captures the therapy itself rather than its hemodynamic consequence. If a future
+  paper retains a finer-grained taxonomy (epinephrine-only vs dopamine-only vs vasopressor-only),
+  register `CONMED_EPI` / `CONMED_DOBU` / `CONMED_VASOPRESS` as siblings rather than
+  overload `CONMED_INOTROPE` with conflicting semantics.
+gloss: canonical for concomitant inotrope / vasoactive coadministration indicator
+section: Concomitant / prior medication

@@ -135,20 +135,20 @@ Papathanasiou_2025_belantamab <- function() {
     # weight exponents (theta_V_WTBL on volumes, theta_CL_WTBL on
     # clearances) are each shared between two structural parameters as
     # written in the source paper.
-    e_wt_vc_vp    <-  0.929;  label("Shared power exponent of WT on Vc and Vp; theta_V_WTBL (unitless)")             # Papathanasiou 2025 Table 2: theta_V_WTBL
-    e_wt_cl_q     <-  0.542;  label("Shared power exponent of WT on CL and Q; theta_CL_WTBL (unitless)")             # Papathanasiou 2025 Table 2: theta_CL_WTBL
-    e_alb_cl      <- -0.698;  label("Power exponent of ALB on CL (unitless)")                                         # Papathanasiou 2025 Table 2: theta_CL_ALBBL
-    e_alb_vc      <- -0.302;  label("Power exponent of ALB on Vc (unitless)")                                         # Papathanasiou 2025 Table 2: theta_ADC_Vc_ALBBL
-    e_alb_vp      <-  0.567;  label("Power exponent of ALB on Vp (unitless)")                                         # Papathanasiou 2025 Table 2: theta_ADC_Vp_ALBBL
-    e_sbcma_cl    <-  0.113;  label("Power exponent of SBCMA on CL (unitless)")                                       # Papathanasiou 2025 Table 2: theta_CL_SBCMABL
-    e_sbcma_vc    <-  0.0401; label("Power exponent of SBCMA on Vc (unitless)")                                       # Papathanasiou 2025 Table 2: theta_ADC_Vc_SBCMABL
-    e_igg_cl      <-  0.170;  label("Power exponent of IGG on CL (unitless)")                                         # Papathanasiou 2025 Table 2: theta_CL_IGGBL
-    e_bmi_vc      <- -0.459;  label("Power exponent of BMI on Vc (unitless)")                                         # Papathanasiou 2025 Table 2: theta_ADC_Vc_IBMIBL
-    e_race_asian_cl <- 0.913; label("Multiplicative factor of RACE_ASIAN on CL (unitless)")                           # Papathanasiou 2025 Table 2: theta_CL_RACEA
-    e_race_black_cl <- 0.861; label("Multiplicative factor of RACE_BLACK on CL (unitless)")                           # Papathanasiou 2025 Table 2: theta_CL_RACEB
-    e_combo_imax  <-  1.44;   label("Multiplicative factor of COMBO_BELAMAF on Imax (unitless)")                      # Papathanasiou 2025 Table 2: theta_IMAX_COMBO
-    e_igg_imax    <-  0.192;  label("Power exponent of IGG on Imax (unitless)")                                       # Papathanasiou 2025 Table 2: theta_IMAX_IGGBL
-    e_sbcma_imax  <-  0.160;  label("Power exponent of SBCMA on Imax (unitless)")                                     # Papathanasiou 2025 Table 2: theta_IMAX_SBCMABL
+    cov_wt_vc_vp    <-  0.929;  label("Shared power exponent of WT on Vc and Vp; theta_V_WTBL (unitless)")             # Papathanasiou 2025 Table 2: theta_V_WTBL
+    cov_wt_cl_q     <-  0.542;  label("Shared power exponent of WT on CL and Q; theta_CL_WTBL (unitless)")             # Papathanasiou 2025 Table 2: theta_CL_WTBL
+    cov_alb_cl      <- -0.698;  label("Power exponent of ALB on CL (unitless)")                                         # Papathanasiou 2025 Table 2: theta_CL_ALBBL
+    cov_alb_vc      <- -0.302;  label("Power exponent of ALB on Vc (unitless)")                                         # Papathanasiou 2025 Table 2: theta_ADC_Vc_ALBBL
+    cov_alb_vp      <-  0.567;  label("Power exponent of ALB on Vp (unitless)")                                         # Papathanasiou 2025 Table 2: theta_ADC_Vp_ALBBL
+    cov_sbcma_cl    <-  0.113;  label("Power exponent of SBCMA on CL (unitless)")                                       # Papathanasiou 2025 Table 2: theta_CL_SBCMABL
+    cov_sbcma_vc    <-  0.0401; label("Power exponent of SBCMA on Vc (unitless)")                                       # Papathanasiou 2025 Table 2: theta_ADC_Vc_SBCMABL
+    cov_igg_cl      <-  0.170;  label("Power exponent of IGG on CL (unitless)")                                         # Papathanasiou 2025 Table 2: theta_CL_IGGBL
+    cov_bmi_vc      <- -0.459;  label("Power exponent of BMI on Vc (unitless)")                                         # Papathanasiou 2025 Table 2: theta_ADC_Vc_IBMIBL
+    cov_race_asian_cl <- 0.913; label("Multiplicative factor of RACE_ASIAN on CL (unitless)")                           # Papathanasiou 2025 Table 2: theta_CL_RACEA
+    cov_race_black_cl <- 0.861; label("Multiplicative factor of RACE_BLACK on CL (unitless)")                           # Papathanasiou 2025 Table 2: theta_CL_RACEB
+    cov_combo_imax  <-  1.44;   label("Multiplicative factor of COMBO_BELAMAF on Imax (unitless)")                      # Papathanasiou 2025 Table 2: theta_IMAX_COMBO
+    cov_igg_imax    <-  0.192;  label("Power exponent of IGG on Imax (unitless)")                                       # Papathanasiou 2025 Table 2: theta_IMAX_IGGBL
+    cov_sbcma_imax  <-  0.160;  label("Power exponent of SBCMA on Imax (unitless)")                                     # Papathanasiou 2025 Table 2: theta_IMAX_SBCMABL
 
     # Inter-individual variability (Papathanasiou 2025 Table 2). All etas
     # are log-normal (omega^2 = log(CV^2 + 1)) except etacl_time_max, which is
@@ -164,22 +164,21 @@ Papathanasiou_2025_belantamab <- function() {
     etalcl_t50 ~ 0.39236                                    # Papathanasiou 2025 Table 2: TI50 CV 69.3%
 
     # Residual error (Papathanasiou 2025 Table 2): "Y = ln(IPRED) + eps"
-    # with Var(eps) = 0.0633 (log(ng/mL))^2. Additive on the natural-log
-    # scale is equivalent to proportional in linear space for small
-    # errors, with proportional SD = sqrt(0.0633) ~ 0.2516.
-    propSd <- 0.2516; label("Proportional residual error SD; equivalent to additive-on-log-scale SD (fraction)")    # Papathanasiou 2025 Table 2: sqrt(0.0633) = 0.2516
+    # (lognormal residual). The log-scale variance is 0.0633, so
+    # SD = sqrt(0.0633) ~ 0.2516.
+    expSd <- 0.2516; label("Residual SD on the log scale (unitless)")    # Papathanasiou 2025 Table 2: sqrt(0.0633) = 0.2516
   })
 
   model({
     # 1. Individual Imax (additive eta on the linear scale; covariate
     # multipliers per Papathanasiou 2025 Table 2 Imax equation). The
-    # COMBO factor is applied as e_combo_imax^COMBO_BELAMAF so that
+    # COMBO factor is applied as cov_combo_imax^COMBO_BELAMAF so that
     # COMBO_BELAMAF = 0 yields factor 1 and COMBO_BELAMAF = 1 yields
     # factor 1.44.
     cl_time_max <- imax *
-      e_combo_imax^COMBO_BELAMAF *
-      (IGG   / 15)^e_igg_imax *
-      (SBCMA / 50)^e_sbcma_imax
+      cov_combo_imax^COMBO_BELAMAF *
+      (IGG   / 15)^cov_igg_imax *
+      (SBCMA / 50)^cov_sbcma_imax
     cl_time_max_i <- cl_time_max + etacl_time_max
 
     # 2. Individual TI50 (log-normal eta). The published Table 2
@@ -195,12 +194,12 @@ Papathanasiou_2025_belantamab <- function() {
     # multiplier^indicator so that subjects with RACE_ASIAN = 0 and
     # RACE_BLACK = 0 contribute factor 1.
     cl_base <- exp(lcl + etalcl) *
-      (WT    / 75)^e_wt_cl_q *
-      (ALB   / 40)^e_alb_cl *
-      (SBCMA / 50)^e_sbcma_cl *
-      (IGG   / 15)^e_igg_cl *
-      e_race_asian_cl^RACE_ASIAN *
-      e_race_black_cl^RACE_BLACK
+      (WT    / 75)^cov_wt_cl_q *
+      (ALB   / 40)^cov_alb_cl *
+      (SBCMA / 50)^cov_sbcma_cl *
+      (IGG   / 15)^cov_igg_cl *
+      cov_race_asian_cl^RACE_ASIAN *
+      cov_race_black_cl^RACE_BLACK
 
     # 4. Sigmoidal time-varying CL multiplier (Papathanasiou 2025 Table 2).
     # rxode2's t variable is time since simulation start; with the first
@@ -210,17 +209,17 @@ Papathanasiou_2025_belantamab <- function() {
     # 5. Other individual structural parameters (Papathanasiou 2025
     # Table 2 Vc, Vp, Q equations).
     vc <- exp(lvc + etalvc) *
-      (WT    / 75)^e_wt_vc_vp *
-      (ALB   / 40)^e_alb_vc *
-      (BMI   / 27)^e_bmi_vc *
-      (SBCMA / 50)^e_sbcma_vc
+      (WT    / 75)^cov_wt_vc_vp *
+      (ALB   / 40)^cov_alb_vc *
+      (BMI   / 27)^cov_bmi_vc *
+      (SBCMA / 50)^cov_sbcma_vc
 
     vp <- exp(lvp + etalvp) *
-      (WT  / 75)^e_wt_vc_vp *
-      (ALB / 40)^e_alb_vp
+      (WT  / 75)^cov_wt_vc_vp *
+      (ALB / 40)^cov_alb_vp
 
     q  <- exp(lq + etalq) *
-      (WT / 75)^e_wt_cl_q
+      (WT / 75)^cov_wt_cl_q
 
     kel <- cl / vc
     k12 <- q  / vc
@@ -234,6 +233,6 @@ Papathanasiou_2025_belantamab <- function() {
 
     Cc <- central / vc
 
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

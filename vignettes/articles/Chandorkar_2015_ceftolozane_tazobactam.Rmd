@@ -90,12 +90,12 @@ entry in `inst/modeldb/specificDrugs/Chandorkar_2015_ceftolozane.R` and
 | ceftolozane | `lvc` | 11.4 L | Table 3A, Vc, No infection (RSE 2.70%) |
 | ceftolozane | `lq` | 1.19 L/h | Table 3A, CL2 (RSE 2.24%) |
 | ceftolozane | `lvp` | 2.88 L, **fixed** | Table 3A, Vp, printed as "2.88 (fixed)" |
-| ceftolozane | `e_crcl_cl` | 0.715 | Table 3A, `(CrCL/109)^0.715` (RSE 6.14%); Figure 1A |
-| ceftolozane | `e_wt_vc` | 1, **fixed** | Table 3A, `*(weight/74)` with no exponent; Results, "changed proportionally (linearly) with body weight" |
-| ceftolozane | `e_cuti_cl` | log(1.21) | Table 3A, CL With cUTI (RSE 24.6%); Figure 1A bar |
-| ceftolozane | `e_ciai_cl` | log(1.22) | Table 3A, CL With cIAI (RSE 22.5%); Figure 1A bar |
-| ceftolozane | `e_cuti_vc` | log(1.21) | Table 3A, Vc With cUTI (RSE 30.1%) |
-| ceftolozane | `e_ciai_vc` | log(1.59) | Table 3A, Vc With cIAI (RSE 12.3%) |
+| ceftolozane | `cov_crcl_cl` | 0.715 | Table 3A, `(CrCL/109)^0.715` (RSE 6.14%); Figure 1A |
+| ceftolozane | `cov_wt_vc` | 1, **fixed** | Table 3A, `*(weight/74)` with no exponent; Results, "changed proportionally (linearly) with body weight" |
+| ceftolozane | `cov_cuti_cl` | log(1.21) | Table 3A, CL With cUTI (RSE 24.6%); Figure 1A bar |
+| ceftolozane | `cov_ciai_cl` | log(1.22) | Table 3A, CL With cIAI (RSE 22.5%); Figure 1A bar |
+| ceftolozane | `cov_cuti_vc` | log(1.21) | Table 3A, Vc With cUTI (RSE 30.1%) |
+| ceftolozane | `cov_ciai_vc` | log(1.59) | Table 3A, Vc With cIAI (RSE 12.3%) |
 | ceftolozane | `etalcl` | 33.0% CV | Table 3A, BSV (RSE 3.94%, shrinkage 3.5%) |
 | ceftolozane | `etalvc` | 39.8% CV | Table 3A, BSV (RSE 4.50%, shrinkage 8.3%) |
 | ceftolozane | `propSd` / `addSd` | 0.168 / 0.0524 ug/mL | Table 3A, Proportional / Additional error |
@@ -103,8 +103,8 @@ entry in `inst/modeldb/specificDrugs/Chandorkar_2015_ceftolozane.R` and
 | tazobactam | `lvc` | 14.2 L | Table 3B, Vc No infection (RSE 4.45%) |
 | tazobactam | `lq` | 3.13 L/h | Table 3B, CL2 (RSE 4.59%) |
 | tazobactam | `lvp` | 4.29 L | Table 3B, Vp (RSE 2.61%) -- estimated, unlike ceftolozane's |
-| tazobactam | `e_crcl_cl` | 0.67 | Table 3B, `(CrCL/115)^0.67` (RSE 11.1%); Figure 1B |
-| tazobactam | `e_ciai_vc` | log(1.47) | Table 3B, Vc With cIAI (RSE 21.9%) |
+| tazobactam | `cov_crcl_cl` | 0.67 | Table 3B, `(CrCL/115)^0.67` (RSE 11.1%); Figure 1B |
+| tazobactam | `cov_ciai_vc` | log(1.47) | Table 3B, Vc With cIAI (RSE 21.9%) |
 | tazobactam | `etalcl` | 50.2% CV | Table 3B, BSV (RSE 4.98%, shrinkage 4.68%) |
 | tazobactam | `etalvc` | 52.5% CV | Table 3B, BSV (RSE 6.14%, shrinkage 11.5%) |
 | tazobactam | `propSd` | 0.260 | Table 3B, Proportional error (RSE 1.64%) |

@@ -92,9 +92,9 @@ Majid_2016_clonazepam <- function() {
     # including the impossible CI 3.041-6.479 around 2.53; only the estimate
     # column is used. See the vignette Errata.
     lcl <- log(2.53); label("Basal clonazepam CL/F (L/h)") # Table S3 'Clonazepam basal clearance (L/h)' 2.53
-    e_conmed_pht_cl <- 1.89; label("Additive relative change in CL/F with concomitant phenytoin (unitless)") # Table S3 'Effect of phenytoin' 1.89
-    e_conmed_vpa_cl <- 0.785; label("Additive relative change in CL/F with concomitant valproic acid (unitless)") # Table S3 'Effect of valproic acid' 0.785
-    e_conmed_clb_cl <- 1.01; label("Additive relative change in CL/F with concomitant clobazam (unitless)") # Table S3 'Effect of clobazam' 1.01
+    cov_conmed_pht_cl <- 1.89; label("Additive relative change in CL/F with concomitant phenytoin (unitless)") # Table S3 'Effect of phenytoin' 1.89
+    cov_conmed_vpa_cl <- 0.785; label("Additive relative change in CL/F with concomitant valproic acid (unitless)") # Table S3 'Effect of valproic acid' 0.785
+    cov_conmed_clb_cl <- 1.01; label("Additive relative change in CL/F with concomitant clobazam (unitless)") # Table S3 'Effect of clobazam' 1.01
 
     etalcl ~ 0.388 # Table S3 'IIV' 0.388 (62.3 %CV; the printed 70.5 is copied from Table S2)
     etaiov_cl_1 ~ 0.0513 # Table S3 'IOV' 0.0513 (22.6 %CV; the printed 16.1 is copied from Table S2)
@@ -115,8 +115,8 @@ Majid_2016_clonazepam <- function() {
     iov_cl <- oc1 * etaiov_cl_1 + oc2 * etaiov_cl_2 + oc3 * etaiov_cl_3 +
       oc4 * etaiov_cl_4 + oc5 * etaiov_cl_5
 
-    tvcl <- exp(lcl) * (1 + e_conmed_pht_cl * CONMED_PHT +
-      e_conmed_vpa_cl * CONMED_VPA + e_conmed_clb_cl * CONMED_CLB)
+    tvcl <- exp(lcl) * (1 + cov_conmed_pht_cl * CONMED_PHT +
+      cov_conmed_vpa_cl * CONMED_VPA + cov_conmed_clb_cl * CONMED_CLB)
     cl <- tvcl * exp(etalcl + iov_cl)
 
     # Css = R0 / CL in mg/L, x 1000 for ng/mL.

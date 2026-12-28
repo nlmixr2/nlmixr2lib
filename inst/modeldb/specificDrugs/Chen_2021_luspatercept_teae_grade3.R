@@ -3,7 +3,7 @@ Chen_2021_luspatercept_teae_grade3 <- function() {
     "Landmark binomial logistic-regression exposure-SAFETY model relating the steady-state luspatercept AUC of the starting dose ",
     "to the probability of any treatment-emergent adverse event (TEAE) of grade 3 or higher during the first 2 treatment cycles in adults with beta-thalassemia ",
     "(Chen 2021, Figure 4A; n = 285 luspatercept-treated patients of the population PK analysis). ",
-    "prob = expit(logit_ref + e_auc_logit * AUCss). Neither coefficient is printed: both are digitized from the fitted line in ",
+    "prob = expit(logit_ref + cov_auc_logit * AUCss). Neither coefficient is printed: both are digitized from the fitted line in ",
     "Figure 4A, which is drawn as a vector path in the PDF. The paper describes the relationship as flat. There is no PK layer ",
     "and no ODE: exposure is supplied as the AUC_LUSP data column (starting dose / individual CL/F from Chen_2021_luspatercept). ",
     "No random effects and no residual error are estimated (Bernoulli likelihood). One of four exposure-response models in the ",
@@ -51,7 +51,7 @@ Chen_2021_luspatercept_teae_grade3 <- function() {
   ini({
     # Chen 2021 Figure 4A: univariate logistic regression
     #
-    #   logit(p) = logit_ref + e_auc_logit * AUCss
+    #   logit(p) = logit_ref + cov_auc_logit * AUCss
     #
     # Neither coefficient is printed (no odds ratio in the panel, text or
     # supplement). Both are recovered from the fitted line, which is a
@@ -60,7 +60,7 @@ Chen_2021_luspatercept_teae_grade3 <- function() {
     # logistic through those two points has the coefficients below. See the
     # vignette source trace.
     logit_ref <- -2.360; label("Logit of the probability of a grade >= 3 TEAE in cycles 1-2 extrapolated to zero luspatercept exposure (unitless)")  # digitized from Figure 4A fitted line (not printed); see vignette
-    e_auc_logit <- -0.0001916; label("Log-odds of a grade >= 3 TEAE in cycles 1-2 per 1 ug*day/mL of luspatercept AUCss (unitless)")  # digitized from Figure 4A fitted line (not printed); see vignette
+    cov_auc_logit <- -0.0001916; label("Log-odds of a grade >= 3 TEAE in cycles 1-2 per 1 ug*day/mL of luspatercept AUCss (unitless)")  # digitized from Figure 4A fitted line (not printed); see vignette
 
     # No between-subject variability and no residual error in the source
     # (Bernoulli likelihood). The tiny fixed additive residual exists only so
@@ -69,7 +69,7 @@ Chen_2021_luspatercept_teae_grade3 <- function() {
   })
 
   model({
-    logit_teae_grade3 <- logit_ref + e_auc_logit * AUC_LUSP
+    logit_teae_grade3 <- logit_ref + cov_auc_logit * AUC_LUSP
     prob_teae_grade3 <- expit(logit_teae_grade3)
     prob_teae_grade3 ~ add(addSd_prob_teae_grade3)
   })

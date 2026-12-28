@@ -228,22 +228,22 @@ Samineni_2022_venetoclax <- function() {
     lfdepot <- fixed(log(1)); label("Relative bioavailability F1 of the reference condition (unitless)") # low-fat meal, 400 mg: reference level, no Table 2 row
 
     # Covariate effects on CL/F (multiplicative factors)
-    e_conmed_cyp3a4_inh_strong_cl <- fixed(0.18); label("Multiplicative factor on CL/F with a strong CYP3A inhibitor (unitless)") # Table 2 'CL/F, strong CYP3A inhibitor' = 0.18
-    e_conmed_cyp3a4_inh_mod_cl <- fixed(0.84); label("Multiplicative factor on CL/F with a moderate CYP3A inhibitor (unitless)") # Table 2 'CL/F, moderate CYP3A inhibitor' = 0.84
-    e_conmed_oatp1b_inh_cl <- fixed(0.85); label("Multiplicative factor on CL/F with an OATP1B3 inhibitor (unitless)") # Table 2 'CL/F,OATP1B3 inhibitor' = 0.85
-    e_study_cavalli_cl <- 1.63; label("Multiplicative CAVALLI (GO27878) study effect on CL/F (unitless)") # Table 2 'CL/F, GO27878' = 1.63; Results 95% CI 1.49-1.76
+    cov_conmed_cyp3a4_inh_strong_cl <- fixed(0.18); label("Multiplicative factor on CL/F with a strong CYP3A inhibitor (unitless)") # Table 2 'CL/F, strong CYP3A inhibitor' = 0.18
+    cov_conmed_cyp3a4_inh_mod_cl <- fixed(0.84); label("Multiplicative factor on CL/F with a moderate CYP3A inhibitor (unitless)") # Table 2 'CL/F, moderate CYP3A inhibitor' = 0.84
+    cov_conmed_oatp1b_inh_cl <- fixed(0.85); label("Multiplicative factor on CL/F with an OATP1B3 inhibitor (unitless)") # Table 2 'CL/F,OATP1B3 inhibitor' = 0.85
+    cov_study_cavalli_cl <- 1.63; label("Multiplicative CAVALLI (GO27878) study effect on CL/F (unitless)") # Table 2 'CL/F, GO27878' = 1.63; Results 95% CI 1.49-1.76
 
     # Covariate effects on V2/F (multiplicative factors)
-    e_dis_patient_vc <- fixed(1.71); label("Multiplicative factor on V2/F for CLL/SLL/NHL patients vs healthy volunteers (unitless)") # Table 2 'V2/F, CLL/SLL/NHL' = 1.71
-    e_sexf_vc <- fixed(0.68); label("Multiplicative factor on V2/F for women (unitless)") # Table 2 'V2/F,SEX=female' = 0.68
-    e_study_cavalli_vc <- 2.33; label("Multiplicative CAVALLI (GO27878) study effect on V2/F (unitless)") # Table 2 'V2/F,GO27878' = 2.33; Results 95% CI 2.17-2.54
+    cov_dis_patient_vc <- fixed(1.71); label("Multiplicative factor on V2/F for CLL/SLL/NHL patients vs healthy volunteers (unitless)") # Table 2 'V2/F, CLL/SLL/NHL' = 1.71
+    cov_sexf_vc <- fixed(0.68); label("Multiplicative factor on V2/F for women (unitless)") # Table 2 'V2/F,SEX=female' = 0.68
+    cov_study_cavalli_vc <- 2.33; label("Multiplicative CAVALLI (GO27878) study effect on V2/F (unitless)") # Table 2 'V2/F,GO27878' = 2.33; Results 95% CI 2.17-2.54
 
     # Food and dose effects on F1 (reference: low-fat meal, 400 mg)
-    e_fasted_fdepot <- fixed(0.34); label("Multiplicative factor on F1 when fasting vs a low-fat meal (unitless)") # Table 2 'F1,FOOD=fasting' = 0.34
-    e_medfat_fdepot <- fixed(1.31); label("Multiplicative factor on F1 with a moderate-fat meal vs a low-fat meal (unitless)") # Table 2 'F1,FOOD=moderate fat' = 1.31
-    e_highfat_fdepot <- fixed(1.43); label("Multiplicative factor on F1 with a high-fat meal vs a low-fat meal (unitless)") # Table 2 'F1,FOOD=high fat' = 1.43
-    e_fed_fdepot <- fixed(1.23); label("Multiplicative factor on F1 when fed with the meal type unrecorded vs a low-fat meal (unitless)") # Table 2 'F1,FOOD=fed' = 1.23
-    e_dose_fdepot <- fixed(-0.18); label("Power exponent of (DOSE / 400 mg) on F1 (unitless)") # Table 2 'F1,DOSE nonlinearity (400 mg as reference)' = -0.18
+    cov_fasted_fdepot <- fixed(0.34); label("Multiplicative factor on F1 when fasting vs a low-fat meal (unitless)") # Table 2 'F1,FOOD=fasting' = 0.34
+    cov_medfat_fdepot <- fixed(1.31); label("Multiplicative factor on F1 with a moderate-fat meal vs a low-fat meal (unitless)") # Table 2 'F1,FOOD=moderate fat' = 1.31
+    cov_highfat_fdepot <- fixed(1.43); label("Multiplicative factor on F1 with a high-fat meal vs a low-fat meal (unitless)") # Table 2 'F1,FOOD=high fat' = 1.43
+    cov_fed_fdepot <- fixed(1.23); label("Multiplicative factor on F1 when fed with the meal type unrecorded vs a low-fat meal (unitless)") # Table 2 'F1,FOOD=fed' = 1.23
+    cov_dose_fdepot <- fixed(-0.18); label("Power exponent of (DOSE / 400 mg) on F1 (unitless)") # Table 2 'F1,DOSE nonlinearity (400 mg as reference)' = -0.18
 
     # Inter-individual variances (log-normal); no covariances are reported
     etalcl ~ fixed(0.15) # Table 2 'omega2 CL/F' = 0.15 (CV = 39.1%, shrinkage 19.0%)
@@ -257,24 +257,24 @@ Samineni_2022_venetoclax <- function() {
 
   model({
     cl <- exp(lcl + etalcl) *
-      e_conmed_cyp3a4_inh_strong_cl^CONMED_CYP3A4_INH_STRONG *
-      e_conmed_cyp3a4_inh_mod_cl^CONMED_CYP3A4_INH_MOD *
-      e_conmed_oatp1b_inh_cl^CONMED_OATP1B_INH *
-      e_study_cavalli_cl^STUDY_CAVALLI
+      cov_conmed_cyp3a4_inh_strong_cl^CONMED_CYP3A4_INH_STRONG *
+      cov_conmed_cyp3a4_inh_mod_cl^CONMED_CYP3A4_INH_MOD *
+      cov_conmed_oatp1b_inh_cl^CONMED_OATP1B_INH *
+      cov_study_cavalli_cl^STUDY_CAVALLI
     vc <- exp(lvc + etalvc) *
-      e_dis_patient_vc^(1 - DIS_HEALTHY) *
-      e_sexf_vc^SEXF *
-      e_study_cavalli_vc^STUDY_CAVALLI
+      cov_dis_patient_vc^(1 - DIS_HEALTHY) *
+      cov_sexf_vc^SEXF *
+      cov_study_cavalli_vc^STUDY_CAVALLI
     q <- exp(lq)
     vp <- exp(lvp)
     ka <- exp(lka)
 
     # Food factor on F1: fasting 0.34; low fat 1 (reference); moderate fat
     # 1.31; high fat 1.43; fed with no meal subtype recorded 1.23.
-    f_meal <- FED_LOWFAT + FED_MEDFAT * e_medfat_fdepot + FED_HIGHFAT * e_highfat_fdepot +
-      (1 - FED_LOWFAT - FED_MEDFAT - FED_HIGHFAT) * e_fed_fdepot
-    f_food <- (1 - FED) * e_fasted_fdepot + FED * f_meal
-    fdepot <- exp(lfdepot + etalfdepot) * f_food * (DOSE / 400)^e_dose_fdepot
+    f_meal <- FED_LOWFAT + FED_MEDFAT * cov_medfat_fdepot + FED_HIGHFAT * cov_highfat_fdepot +
+      (1 - FED_LOWFAT - FED_MEDFAT - FED_HIGHFAT) * cov_fed_fdepot
+    f_food <- (1 - FED) * cov_fasted_fdepot + FED * f_meal
+    fdepot <- exp(lfdepot + etalfdepot) * f_food * (DOSE / 400)^cov_dose_fdepot
 
     kel <- cl / vc
     k12 <- q / vc

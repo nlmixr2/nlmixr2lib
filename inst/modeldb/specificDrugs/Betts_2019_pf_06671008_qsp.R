@@ -17,6 +17,8 @@ Betts_2019_pf_06671008_qsp <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("lkg0")
+
   compartmentData <- list(
     central = list(analyte = "PF-06671008", units = NA_character_, specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "PF-06671008", units = NA_character_, specimen = "plasma", verified = FALSE),
@@ -95,7 +97,7 @@ Betts_2019_pf_06671008_qsp <- function() {
     p_perm     <- fixed(334);    label("Drug permeability into tumor (um/day)")                              # Table II p6
     d_diff     <- fixed(0.022);  label("Drug diffusivity into tumor (cm^2/day)")                             # Table II p6
     void_frac  <- fixed(0.24);   label("Tumor void fraction for drug (unitless)")                            # Table II p6
-    r_cap      <- fixed(8);      label("Capillary radius (um)")                                              # Table II p6
+    r_capillary      <- fixed(8);      label("Capillary radius (um)")                                              # Table II p6
     r_krogh    <- fixed(75);     label("Krogh cylinder radius; average distance between 2 capillaries (um)") # Table II p6
 
     # Receptor densities and internalization (Betts 2019 Table II p6; source refs 17,18 CD3; 15 mPcad)
@@ -115,18 +117,18 @@ Betts_2019_pf_06671008_qsp <- function() {
 
     # Tumor growth (HCT-116 T-cell engrafted; Betts 2019 Table II p6 col a)
     lkg0        <- log(0.30);        label("Exponential tumor growth rate kg0 (1/day)")                       # Table II p6 col a: kg0 = 0.30 (fixed from unperturbed fit)
-    lkg         <- log(105);         label("Linear tumor growth rate kg (mm^3/day)")                          # Table II p6 col a: kg = 105 (4% CV)
+    lkgrow         <- log(105);         label("Linear tumor growth rate kg (mm^3/day)")                          # Table II p6 col a: kg = 105 (4% CV)
     lmmax       <- fixed(log(3800)); label("Maximum tumor volume Mmax (mm^3)")                                # Table II p6 col a: Mmax = 3.8e3 (fixed from unperturbed fit)
     psi_switch  <- fixed(20);        label("Switch exponent between exponential and linear tumor growth (unitless)")     # Table II p6: psi = 20 (fixed based on Simeoni ref 22)
 
     # Tumor kill (HCT-116 T-cell engrafted; Betts 2019 Table II p7 col a)
-    lkmax  <- log(2.71);           label("Maximum tumor kill rate kmax (1/day)")                              # Table II p7 col a: kmax = 2.71 (14% CV)
+    lkkill  <- log(2.71);           label("Maximum tumor kill rate kmax (1/day)")                              # Table II p7 col a: kmax = 2.71 (14% CV)
     lkc50  <- log(2.0e-4);         label("Trimer concentration at half-maximum kill rate kc50 (nM)")          # Table II p7 col a: kC50 = 2.0e-4 (15% CV)
     ltau   <- log(2.25);           label("Transduction time between tumor compartments tau (day)")            # Table II p7 col a: tau = 2.25 (3% CV)
 
     # IIV - HCT-116 T-cell engrafted (Betts 2019 Table II p7 col a)
     etalkg0 ~ 0.12   # Omega kg0 = 0.12 (25% CV)                                                              # Table II p7 col a
-    etalkg  ~ 0.16   # Omega kg  = 0.16 (28% CV)                                                              # Table II p7 col a
+    etalkgrow  ~ 0.16   # Omega kg  = 0.16 (28% CV)                                                              # Table II p7 col a
 
     # Residual error - mouse serum PK (Betts 2019 Table II p6). Tumor-volume
     # residuals from Table II p7 col a (a = 60 mm^3, b = 0.01) are documented
@@ -155,9 +157,9 @@ Betts_2019_pf_06671008_qsp <- function() {
     # Individual PD parameters
     # ============================================================
     kg0_i  <- exp(lkg0 + etalkg0)                    # 1/day
-    kg_i   <- exp(lkg  + etalkg)                     # mm^3/day
+    kg_i   <- exp(lkgrow  + etalkgrow)                     # mm^3/day
     mmax   <- exp(lmmax)                             # mm^3
-    kmax_i <- exp(lkmax)                             # 1/day
+    kmax_i <- exp(lkkill)                             # 1/day
     kc50_i <- exp(lkc50)                             # nM
     tau_i  <- exp(ltau)                              # day
 
@@ -176,7 +178,7 @@ Betts_2019_pf_06671008_qsp <- function() {
     # (6 D / Rtumor^2)        units: cm^2/day / cm^2   = 1/day
     # Multiplied by (C1 - C3/eps) [nM] -> nM/day. C3 == state 'tumor'.
     # ============================================================
-    perm_term <- 2.0 * p_perm * r_cap / (r_krogh * r_krogh)              # 1/day
+    perm_term <- 2.0 * p_perm * r_capillary / (r_krogh * r_krogh)              # 1/day
     diff_term <- 6.0 * d_diff / (r_tumor_cm * r_tumor_cm)                # 1/day
     kdisp     <- perm_term + diff_term                                   # 1/day
     tumor_disposition <- kdisp * (central - tumor / void_frac)           # nM/day

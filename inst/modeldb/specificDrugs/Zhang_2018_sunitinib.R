@@ -203,24 +203,24 @@ Zhang_2018_sunitinib <- function() {
     # Covariate effects on Clm/F only. Zhang 2018 Results: 'No covariates
     # (BW, age, sex and SNPs) had a relationship with Vd/F and CL/F
     # parameters', so the parent disposition carries no covariates.
-    e_wt_cl_su12662 <- 0.538
+    cov_wt_cl_su12662 <- 0.538
     label("Power of body weight / 68.3 kg on SU12662 apparent clearance (unitless)") # Table 6 dClmdBW = 0.538 (RSE 63.7%; bootstrap 95% CI 0.00691-1.41); reference weight 68.3 kg from Methods equation 4
 
     # ABCB1 rs2032582 genotype effects, entered as the source's linear
     # proportional form (1 - d * indicator) with AT (Z3 = 0) as reference.
-    e_snp_abcb1_rs2032582_tg_cl_su12662 <- 0.314
+    cov_snp_abcb1_rs2032582_tg_cl_su12662 <- 0.314
     label("Proportional reduction in SU12662 apparent clearance for the ABCB1 rs2032582 TG genotype (fraction)") # Table 6 dClmdZ31 = 0.314 (RSE 60.5%); final equation term (1 - 0.314 * (Z3 = 1))
 
-    e_snp_abcb1_rs2032582_gg_cl_su12662 <- 0.269
+    cov_snp_abcb1_rs2032582_gg_cl_su12662 <- 0.269
     label("Proportional reduction in SU12662 apparent clearance for the ABCB1 rs2032582 GG genotype (fraction)") # Table 6 dClmdZ32 = 0.269 (RSE 68.4%); final equation term (1 - 0.269 * (Z3 = 2))
 
-    e_snp_abcb1_rs2032582_tt_cl_su12662 <- 0.308
+    cov_snp_abcb1_rs2032582_tt_cl_su12662 <- 0.308
     label("Proportional reduction in SU12662 apparent clearance for the ABCB1 rs2032582 TT genotype (fraction)") # Table 6 dClmdZ33 = 0.308 (RSE 62.1%); final equation term (1 - 0.308 * (Z3 = 3))
 
-    e_snp_abcb1_rs2032582_ag_cl_su12662 <- 0.0368
+    cov_snp_abcb1_rs2032582_ag_cl_su12662 <- 0.0368
     label("Proportional reduction in SU12662 apparent clearance for the ABCB1 rs2032582 AG genotype (fraction)") # Table 6 dClmdZ34 = 0.0368 (RSE 19.8%); final equation term (1 - 0.0368 * (Z3 = 4))
 
-    e_snp_abcb1_rs2032582_gt_cl_su12662 <- 0.0456
+    cov_snp_abcb1_rs2032582_gt_cl_su12662 <- 0.0456
     label("Proportional reduction in SU12662 apparent clearance for the ABCB1 rs2032582 GT genotype (fraction)") # Table 6 dClmdZ35 = 0.0456 (RSE 7.58%); final equation term (1 - 0.0456 * (Z3 = 5))
 
     # Inter-individual variability. Zhang 2018 Table 6 reports an eta
@@ -272,12 +272,12 @@ Zhang_2018_sunitinib <- function() {
     #    for the AT reference genotype (Z3 = 0).
     vc_su12662 <- exp(lvc_su12662 + etalvc_su12662)
     cl_su12662 <- exp(lcl_su12662 + etalcl_su12662) *
-      (WT / 68.3)^e_wt_cl_su12662 *
-      (1 - e_snp_abcb1_rs2032582_tg_cl_su12662 * SNP_ABCB1_RS2032582_TG) *
-      (1 - e_snp_abcb1_rs2032582_gg_cl_su12662 * SNP_ABCB1_RS2032582_GG) *
-      (1 - e_snp_abcb1_rs2032582_tt_cl_su12662 * SNP_ABCB1_RS2032582_TT) *
-      (1 - e_snp_abcb1_rs2032582_ag_cl_su12662 * SNP_ABCB1_RS2032582_AG) *
-      (1 - e_snp_abcb1_rs2032582_gt_cl_su12662 * SNP_ABCB1_RS2032582_GT)
+      (WT / 68.3)^cov_wt_cl_su12662 *
+      (1 - cov_snp_abcb1_rs2032582_tg_cl_su12662 * SNP_ABCB1_RS2032582_TG) *
+      (1 - cov_snp_abcb1_rs2032582_gg_cl_su12662 * SNP_ABCB1_RS2032582_GG) *
+      (1 - cov_snp_abcb1_rs2032582_tt_cl_su12662 * SNP_ABCB1_RS2032582_TT) *
+      (1 - cov_snp_abcb1_rs2032582_ag_cl_su12662 * SNP_ABCB1_RS2032582_AG) *
+      (1 - cov_snp_abcb1_rs2032582_gt_cl_su12662 * SNP_ABCB1_RS2032582_GT)
 
     # 3. Micro-constants.
     kel <- cl / vc

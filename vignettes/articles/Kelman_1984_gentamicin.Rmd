@@ -66,10 +66,10 @@ Model 1 was identified as best in all three cohorts. The package extracts Model 
 
 | Equation / parameter | Glasgow I (Table 2) | Manchester I (Table 3) | Manchester II (Table 4) |
 |---|---|---|---|
-| `e_wt_cl` -- theta1, L/h per kg | 0.057 | 0.089 | 0.19 |
-| `e_pna_cl` / `e_age_cl` -- theta2 | 0.00074 L/h/day (= 0.02252 L/h/month PNA) | 0.0013 L/h/day (= 0.03957 L/h/month PNA) | -0.13 L/h/year AGE |
-| `e_creat_cl` -- theta3, L/h per umol/L | -0.00019 | -0.001 | -0.009 |
-| `e_wt_vc` -- theta4, L per kg | 0.46 | 0.41 | 0.28 |
+| `cov_wt_cl` -- theta1, L/h per kg | 0.057 | 0.089 | 0.19 |
+| `cov_pna_cl` / `cov_age_cl` -- theta2 | 0.00074 L/h/day (= 0.02252 L/h/month PNA) | 0.0013 L/h/day (= 0.03957 L/h/month PNA) | -0.13 L/h/year AGE |
+| `cov_creat_cl` -- theta3, L/h per umol/L | -0.00019 | -0.001 | -0.009 |
+| `cov_wt_vc` -- theta4, L per kg | 0.46 | 0.41 | 0.28 |
 | VAR(eta1) | 2.5e-5 | 2.4e-5 | 5.5e-3 |
 | VAR(eta2) | 6.6e-7 (per day^2) | 6.0e-6 (per day^2) | indeterminate |
 | VAR(eta3) | 1.1e-8 | indeterminate | 3.5e-5 |
@@ -309,7 +309,7 @@ The Glasgow I row should produce a median Cmax close to the 4.6-5.5 mg/L range o
 
 # Assumptions and deviations
 
-- **Linear-additive covariate effects encoded with the canonical `e_<cov>_<param>` prefix.** Kelman 1984 Equations 4-5 give CL and V as LINEAR functions of the covariates (CL = theta1*WT + theta2*AGE + theta3*CREAT; V = theta4*WT), not the multiplicative power-law form for which nlmixr2lib's `e_<cov>_<param>` parameter names were primarily designed. The model files encode the slopes under those names but the `model()` block applies them additively. This is documented inline in each `ini()` block and via the `description` strings.
+- **Linear-additive covariate effects encoded with the canonical `cov_<cov>_<param>` prefix.** Kelman 1984 Equations 4-5 give CL and V as LINEAR functions of the covariates (CL = theta1*WT + theta2*AGE + theta3*CREAT; V = theta4*WT), not the multiplicative power-law form for which nlmixr2lib's `cov_<cov>_<param>` parameter names were primarily designed. The model files encode the slopes under those names but the `model()` block applies them additively. This is documented inline in each `ini()` block and via the `description` strings.
 
 - **Log-normal IIV approximating per-slope additive variances.** Paper Equation 6 places eta additively on each slope coefficient (`theta_i,r = theta_i + eta_i,r`), producing a heteroscedastic IIV whose absolute magnitude scales with covariate values. The packaged models collapse this to a homoscedastic log-normal IIV on the derived CL and V, with omega^2 chosen so that the implied CV at the cohort's typical covariate values matches the variance arithmetic of the paper's per-slope etas. The derivations are recorded as comments next to `etalcl` and `etalvc` in each model file. The cohort-specific values are:
     - Glasgow I:    `etalcl ~ 0.0468`, `etalvc ~ 0.01` (VAR(theta4) indeterminate in the paper; placeholder used)
@@ -319,7 +319,7 @@ The Glasgow I row should produce a median Cmax close to the 4.6-5.5 mg/L range o
 
 - **Age units shift across cohorts.** The paper's theta2 coefficient is implicitly in L/h per day-of-age in Glasgow I and Manchester I (where the cohorts are < 6 months old) and in L/h per year-of-age in Manchester II (where the cohort spans 6 months to 15 years). This change is not stated explicitly in the paper but is the only interpretation consistent with the order-of-magnitude differences between the three theta2 values (0.00074, 0.0013, -0.13). The Glasgow I and Manchester I model files use the canonical `PNA` (postnatal age in months) covariate and convert the slope to L/h per month-of-PNA; the Manchester II file uses the canonical `AGE` (age in years) covariate.
 
-- **Reduced models 2-5 not extracted.** The paper compares Models 1-5 in each cohort and concludes Model 1 is best by NONMEM OBJ in all three. The reduced Models 2-5 are sensitivity-analysis variants and are not packaged. The paper also notes (page 688) that the simpler Model 4 was "as efficient as" Model 1 in the Glasgow I cohort when combined with one Bayesian feedback concentration and was the basis for the clinical Figure 3 nomogram; Model 4 is recoverable from the packaged Model 1 by setting `e_pna_cl` and `e_creat_cl` to 0 in a downstream simulation.
+- **Reduced models 2-5 not extracted.** The paper compares Models 1-5 in each cohort and concludes Model 1 is best by NONMEM OBJ in all three. The reduced Models 2-5 are sensitivity-analysis variants and are not packaged. The paper also notes (page 688) that the simpler Model 4 was "as efficient as" Model 1 in the Glasgow I cohort when combined with one Bayesian feedback concentration and was the basis for the clinical Figure 3 nomogram; Model 4 is recoverable from the packaged Model 1 by setting `cov_pna_cl` and `cov_creat_cl` to 0 in a downstream simulation.
 
 - **Held-out Glasgow II validation cohort not encoded.** Paper Figures 1-2 and Table 5 report prediction errors for the four Models against an independent Glasgow II dataset (n=26, 50 datapoints). The held-out cohort is not encoded as a separate model file; reproducing those prediction errors would require the original individual-subject data (not publicly available).
 

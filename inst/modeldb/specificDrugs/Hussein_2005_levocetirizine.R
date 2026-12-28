@@ -49,14 +49,14 @@ Hussein_2005_levocetirizine <- function() {
     #   CL/F (L/h) = q_CL + q_CL,WT * WT  (intercept 0.244 + slope 0.0442 / kg)
     #   V/F  (L)   = q_V,WT * WT          (no intercept; slope 0.639 / kg)
     # CL/F is therefore a linear-additive form with the intercept exp(lcl)
-    # at WT = 0 and the per-kg slope e_wt_cl; V/F is a multiplicative form
+    # at WT = 0 and the per-kg slope cov_wt_cl; V/F is a multiplicative form
     # where exp(lvc) is V/F per kg of body weight and the per-subject volume
     # is exp(lvc) * WT.
     lcl <- log(0.244); label("Intercept of CL/F at WT = 0 (L/h)")            # Hussein 2005 Table 3 final-model q_CL
     lvc <- log(0.639); label("V/F per kg of body weight; theta_V/F per WT (L/kg)")     # Hussein 2005 Table 3 final-model q_V (no intercept)
 
     # Per-kg slope for the linear CL/F covariate effect (units: L/h/kg).
-    e_wt_cl <- 0.0442; label("Slope of CL/F on body weight (L/h/kg)")     # Hussein 2005 Table 3 final-model q_CL,WT
+    cov_wt_cl <- 0.0442; label("Slope of CL/F on body weight (L/h/kg)")     # Hussein 2005 Table 3 final-model q_CL,WT
 
     # ka was modelled as ka = theta_ka + CL/V to guard against flip-flop;
     # theta_ka is the additive offset reported in Table 3 with %CV(IIV) =
@@ -88,8 +88,8 @@ Hussein_2005_levocetirizine <- function() {
     # at simulation time in model() by comparing the predicted Cc against
     # the threshold; the per-bin parameters are declared via
     # paper_specific_residual_sds at the top of the function body.
-    addSdLow  <- 53.5; label("Additive residual SD when predicted Cc <= 400 ng/mL (ng/mL)")  # Hussein 2005 Table 3 final-model additive RUV (Cc <= 400)
-    addSdHigh <- 316;  label("Additive residual SD when predicted Cc > 400 ng/mL (ng/mL)")   # Hussein 2005 Table 3 final-model additive RUV (Cc > 400)
+    addSd_low  <- 53.5; label("Additive residual SD when predicted Cc <= 400 ng/mL (ng/mL)")  # Hussein 2005 Table 3 final-model additive RUV (Cc <= 400)
+    addSd_high <- 316;  label("Additive residual SD when predicted Cc > 400 ng/mL (ng/mL)")   # Hussein 2005 Table 3 final-model additive RUV (Cc > 400)
   })
 
   model({
@@ -98,7 +98,7 @@ Hussein_2005_levocetirizine <- function() {
     # an intercept (the per-kg slope is exp(lvc)). IIV is applied
     # multiplicatively on each per-subject parameter following the paper's
     # exponential error model.
-    cl <- (exp(lcl) + e_wt_cl * WT) * exp(etalcl)
+    cl <- (exp(lcl) + cov_wt_cl * WT) * exp(etalcl)
     vc <- exp(lvc + etalvc) * WT
 
     # ka = theta_ka + CL/V (Hussein 2005 Table 3 footnote a); theta_ka
@@ -128,7 +128,7 @@ Hussein_2005_levocetirizine <- function() {
     # arithmetic switch is equivalent to ifelse(Cc <= 400, addSdLow,
     # addSdHigh) but stays inside the rxode2 expression grammar.
     low_bin <- (Cc <= 400)
-    addSd   <- addSdLow * low_bin + addSdHigh * (1 - low_bin)
+    addSd   <- addSd_low * low_bin + addSd_high * (1 - low_bin)
     Cc ~ add(addSd)
   })
 }

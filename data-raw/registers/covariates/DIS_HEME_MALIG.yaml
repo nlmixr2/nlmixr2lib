@@ -1,0 +1,28 @@
+names:
+- DIS_HEME_MALIG
+type: binary
+scope: general
+units: (binary)
+description: 1 = patient has a hematologic malignancy (leukemia, lymphoma, myeloma
+  or similar) as a recorded comorbidity; 0 = otherwise. Subject-level, time-fixed.
+  Used where a non-oncology popPK analysis (typically ICU anti-infectives) carries
+  hematologic malignancy as a comorbidity category.
+reference_category: 0 (no hematologic malignancy; paper-defined, and may include solid-tumour
+  malignancy).
+source_aliases:
+- alias: SOL
+  note: '`SOL` -- the solid-tumour indicator of the Sou 2026 Monolix code, the complement
+    of this column (`DIS_HEME_MALIG = 1 - SOL`); the paper''s figures label the same
+    split `HEM`.'
+  from: bullet
+example_models:
+- WerumeusBuning_2021_ceftazidime.R
+- Sou_2026_siremadlin.R
+- Colin_2019_vancomycin.R
+notes: Member of the `DIS_<CONDITION>` family; covariate-effect parameter form `cov_heme_malig_<param>`.
+  This is the whole-class comorbidity flag. Distinct from the per-disease indicators
+  used in pooled hematologic-oncology analyses (`DIS_AML`, `DIS_MM`, `DIS_OTHER_HEME`
+  and siblings), where every subject has a hematologic malignancy and the indicators
+  contrast one disease against another, and from `DIS_CANCER` (advanced solid tumours).
+gloss: canonical for hematologic malignancy comorbidity indicator
+section: Disease state (cross-population indicators)

@@ -130,7 +130,7 @@ Suyagh_2011_metronidazole <- function() {
     # an estimated one. Encoded as fixed() here; should the full text become
     # available and show the exponent was actually estimated, drop the
     # fixed() wrapper and supply the point estimate.
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent on CL; the canonical 3/4-power value (unitless)")
     # Suyagh 2011 abstract: (WT / 1.00)^0.75.
 
@@ -138,7 +138,7 @@ Suyagh_2011_metronidazole <- function() {
     # "significant covariate" on CL with the linear-deviation form
     # (1 + 0.107 * (PMA - 30)). Significance testing implies the slope was
     # estimated (not fixed).
-    e_pma_cl <- 0.107
+    cov_pma_cl <- 0.107
     label("PMA maturation slope on CL; per week PMA, centred at 30 weeks (1/week)")
     # Suyagh 2011 abstract: (1 + 0.107 * (PMA - 30)).
 
@@ -171,7 +171,7 @@ Suyagh_2011_metronidazole <- function() {
 
     # Individual PK parameters with the allometric and PMA-maturation effects
     # on CL, and the linear-weight scaling on V.
-    cl <- exp(lcl + etalcl) * (WT / 1.0)^e_wt_cl * (1 + e_pma_cl * (pma_weeks - 30))
+    cl <- exp(lcl + etalcl) * (WT / 1.0)^cov_wt_cl * (1 + cov_pma_cl * (pma_weeks - 30))
     vc <- exp(lvc + etalvc) * WT
 
     kel <- cl / vc

@@ -81,20 +81,20 @@ for review:
 | `lvp` (V5/F, theta11) | 27.70 L | Table 1, enflicoxib, `V5/F = theta11*(WGT/9.9)^1.0` |
 | `lq` (CL5/F, theta10) | 12.1 L/h | Table 1, enflicoxib, `CL5/F = theta10*(WGT/9.9)^0.75` |
 | `lcl_met` (CL2/F, theta6) | 0.520 L/h | Table 1, enflicoxib Elimination; footnote (dagger) "apparent clearance of irreversible biotransformation to pyrazol metabolite" |
-| `lcl_nonmet` (CL1/F, theta5) | 0.193 L/h | Table 1, enflicoxib Elimination; footnote (dagger) "apparent clearance to other elimination pathways" |
+| `lcl_other` (CL1/F, theta5) | 0.193 L/h | Table 1, enflicoxib Elimination; footnote (dagger) "apparent clearance to other elimination pathways" |
 | `lvc_pyrazol` (VM/F, theta4) | 6.59 L | Table 1, pyrazol metabolite, `VM/F = theta4*(WGT/9.9)^1.0` -- the *same* theta4 as the parent V/F |
 | `lvp_pyrazol` (VMP/F, theta9) | 29.3 L | Table 1, pyrazol metabolite, `VMP/F = theta9*(WGT/9.9)^1.0` |
 | `lvp2_pyrazol` (VM2/F, theta13) | 13.4 L | Table 1, pyrazol metabolite, `VM2/F = theta13*(WGT/9.9)^1.0` |
 | `lq_pyrazol` (CLMP/F, theta8) | 13.2 L/h | Table 1, pyrazol metabolite, `CLMP/F = theta8*(WGT/9.9)^0.75` |
 | `lq2_pyrazol` (CLM2/F, theta12) | 0.131 L/h | Table 1, pyrazol metabolite, `CLM2/F = theta12*(WGT/9.9)^0.75` |
 | `lcl_pyrazol` (CLM/F, theta7) | 0.111 L/h | Table 1, pyrazol metabolite Elimination |
-| `e_wt_cl` | 0.75 FIX | Table 1 (every clearance row `(WGT/9.9)^0.75`); Discussion confirms fixed a priori |
-| `e_wt_vc` | 1.0 FIX | Table 1 (every volume row `(WGT/9.9)^1.0`); Discussion confirms fixed a priori |
+| `cov_wt_cl` | 0.75 FIX | Table 1 (every clearance row `(WGT/9.9)^0.75`); Discussion confirms fixed a priori |
+| `cov_wt_vc` | 1.0 FIX | Table 1 (every volume row `(WGT/9.9)^1.0`); Discussion confirms fixed a priori |
 | Allometric equation | `P_POP = theta1*(WGT/median(WGT))^theta2` | Methods, "Established pop PK model in healthy Beagle dogs" |
 | IIV form | `P_i = P_POP*exp(eta_i)`, magnitude as %CV | Methods, same section |
 | `etalfdepot` / `etaltlag` / `etalka` / `etalvc` / `etalcl_met` / `etalcl_pyrazol` | 39 / 68 / 101 / 94 / 49 / 31 %CV | Table 1 "IIV" columns |
 | Residual error form | `ln(C_ij) = ln(C_pred,ij) + eps_ij` | Methods, same section |
-| `propSd` / `propSd_pyrazol` | 34% / 20% | Table 1 "Residual variability" rows |
+| `expSd` / `expSd_pyrazol` | 34% / 20% | Table 1 "Residual variability" rows |
 | Parent structure (2-cmt, 1st-order absorption + lag) | n/a | Methods, "Established pop PK model in healthy Beagle dogs" |
 | Metabolite structure (3-cmt, 1st-order elimination) | n/a | Methods, same section |
 
@@ -132,12 +132,12 @@ regression" below.)
 ```{r halflife-eigen}
 wt_ref <- 9.9
 p <- list(
-  vc  = 6.59, vp = 27.70, q = 12.1, cl_met = 0.520, cl_nonmet = 0.193,
+  vc  = 6.59, vp = 27.70, q = 12.1, cl_met = 0.520, cl_other = 0.193,
   vcm = 6.59, vpm = 29.3, vp2m = 13.4, qm = 13.2, q2m = 0.131, clm = 0.111
 )
 
 # Parent: 2-compartment disposition (absorption does not enter the terminal slope)
-k10 <- (p$cl_met + p$cl_nonmet) / p$vc
+k10 <- (p$cl_met + p$cl_other) / p$vc
 k12 <- p$q / p$vc
 k21 <- p$q / p$vp
 A_parent <- matrix(c(-(k10 + k12), k21,
@@ -526,14 +526,14 @@ simultaneously -- if any one of them is wrong, it fails.
 wt   <- 27
 allo <- (wt / wt_ref)^0.75
 
-cl_parent_tot <- (p$cl_met + p$cl_nonmet) * allo    # L/h
+cl_parent_tot <- (p$cl_met + p$cl_other) * allo    # L/h
 cl_met_ind    <- p$cl_met * allo                    # L/h, formation arm
 cl_met_elim   <- p$clm * allo                       # L/h, metabolite elimination
 dose_mg       <- dose_maint * wt
 
 # AUC in ng*h/mL: (mg / (L/h)) = mg*h/L = ug*h/mL, x 1000 -> ng*h/mL
 auc_parent_cf <- dose_mg / cl_parent_tot * 1000
-fm            <- p$cl_met / (p$cl_met + p$cl_nonmet)
+fm            <- p$cl_met / (p$cl_met + p$cl_other)
 auc_met_cf    <- (fm * dose_mg) / cl_met_elim * 1000
 
 auc_nca <- function(res) {
@@ -753,12 +753,11 @@ prediction to better than one part in a thousand.
   mean of 491.7, and the Results and Discussion text both give the value as
   491.7 / 492 ng/mL. The vignette uses 491.7.
 
-- **Residual error encoded as proportional.** The paper's residual model is
-  additive on the natural-log scale (`ln C = ln C_pred + eps`), which is
-  proportional error on the linear scale in nlmixr2, and its magnitude is
-  reported as a %CV. The %CV is carried directly as `propSd`; for these
-  magnitudes the exact log-scale SD differs by under 3%
-  (`sqrt(log(1 + 0.34^2)) = 0.331` vs 0.34).
+- **Residual error encoded as lognormal.** The paper's residual model is
+  additive on the natural-log scale (`ln C = ln C_pred + eps`), and its
+  magnitude is reported as a %CV. The %CV is carried directly as `expSd`; for
+  these magnitudes the log-scale SD from `sqrt(log(1 + CV^2))` differs by
+  under 3% (`sqrt(log(1 + 0.34^2)) = 0.331` vs 0.34).
 
 - **Omega matrix assumed diagonal.** Table 1 reports a single %CV per parameter
   and no correlations or covariances between random effects, so no off-diagonal

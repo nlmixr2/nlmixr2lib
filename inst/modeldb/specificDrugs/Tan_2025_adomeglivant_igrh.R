@@ -34,6 +34,7 @@ Tan_2025_adomeglivant_igrh <- function() {
     sprintf("hba_n%02d", 1:12),
     sprintf("hba_g%02d", 1:12)
   )
+  paper_specific_parameters <- c("llsp")
 
   rbcNon <- list(analyte = "non-glycated hemoglobin", units = "g/L", specimen = "blood cell", verified = TRUE)
   rbcGly <- list(analyte = "glycated hemoglobin (HbA1c)", units = "g/L", specimen = "blood cell", verified = TRUE)
@@ -87,8 +88,8 @@ Tan_2025_adomeglivant_igrh <- function() {
     lka <- log(0.385); label("First-order absorption rate constant KA (1/h)") # Table S2 KA = 0.385
     lcl <- log(0.283); label("Apparent clearance CL/F at 70 kg (L/h)") # Table S2 CL/F = 0.283
     lvc <- log(24.3); label("Apparent volume V/F at 70 kg (L)") # Table S2 V/F = 24.3
-    e_wt_cl <- 0.0116; label("Exponential body-weight coefficient on CL/F, exp(e * (WT - 70)) (1/kg)") # Table S2 footnote c = 0.0116
-    e_wt_vc <- 0.956; label("Power exponent of (WT/70) on V/F (unitless)") # Table S2 footnote d = 0.956
+    cov_wt_cl <- 0.0116; label("Exponential body-weight coefficient on CL/F, exp(e * (WT - 70)) (1/kg)") # Table S2 footnote c = 0.0116
+    cov_wt_vc <- 0.956; label("Power exponent of (WT/70) on V/F (unitless)") # Table S2 footnote d = 0.956
 
     # ---- Average glucose turnover (Table S6) ----
     lrbase_glucose <- log(10.1); label("Baseline average glucose AG0 (mmol/L)") # Table S6 AG0 = 10.1
@@ -100,7 +101,7 @@ Tan_2025_adomeglivant_igrh <- function() {
     # ---- Red blood cell / HbA1c model (Table S6) ----
     lkin_hb <- fixed(log(1.2)); label("Zero-order release constant of RBC hemoglobin KINHB (g/L/day)") # Table S6 KINHB = 1.2 Fixed (footnote c: sensitivity analysis)
     lkg <- log(6.76e-6); label("Glycosylation rate constant KGL (1/day/(mg/dL))") # Table S6 KGL = 6.76 x 10^-6
-    lls <- fixed(log(120)); label("Red blood cell lifespan LS at the reference average glucose 149 mg/dL (day)") # Table S6 LS = 120 Fixed (footnote d: physiological value)
+    lmtt_rbc <- fixed(log(120)); label("Red blood cell lifespan LS at the reference average glucose 149 mg/dL (day)") # Table S6 LS = 120 Fixed (footnote d: physiological value)
     llsp <- log(7.12); label("Red blood cell precursor lifespan LSP (day)") # Table S6 LSP = 7.12
     # Table S6 reports GAMMA = 0.427 as the exponent of (reference AG / AG);
     # it is carried here as the equivalent exponent of (AG / reference AG).
@@ -129,8 +130,8 @@ Tan_2025_adomeglivant_igrh <- function() {
   model({
     # ---- PK ----
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * exp(e_wt_cl * (WT - 70))
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * exp(cov_wt_cl * (WT - 70))
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     kel <- cl / vc
 
     d/dt(depot) <- -ka * depot
@@ -158,17 +159,17 @@ Tan_2025_adomeglivant_igrh <- function() {
     nc <- 12
     kin_hb <- exp(lkin_hb) / 24
     kg <- exp(lkg)
-    ls <- exp(lls)
+    mtt_rbc <- exp(lmtt_rbc)
     lsp <- exp(llsp + etallsp)
 
     cag <- glucose * mmoll_to_mgdl
-    kls <- nc / (ls * (cag / ag_ref)^gamma_ls * 24)
+    kls <- nc / (mtt_rbc * (cag / ag_ref)^gamma_ls * 24)
     glyc <- kg * cag / 24
     prec <- exp(-kg * cag * lsp)
 
     # Steady state at the baseline average glucose.
     cag0 <- rbase_glucose * mmoll_to_mgdl
-    kls0 <- nc / (ls * (cag0 / ag_ref)^gamma_ls * 24)
+    kls0 <- nc / (mtt_rbc * (cag0 / ag_ref)^gamma_ls * 24)
     glyc0 <- kg * cag0 / 24
     prec0 <- exp(-kg * cag0 * lsp)
     rho0 <- kls0 / (kls0 + glyc0)

@@ -156,9 +156,9 @@ correspond to 0.159, -0.129 and -0.272.
 ```{r pk_layer_check}
 pk <- rxode2::rxode(readModelDb("Chan_2025_atezolizumab"))$theta
 shemeshPrinted <- c(
-  lcl = log(0.200), e_alb_cl = -1.12, e_wt_cl = 0.808, e_tumsz_cl = 0.125,
-  e_ada_cl = 1.159 - 1, lvc = log(3.28), e_wt_vc = 0.559, e_alb_vc = -0.350,
-  e_sexf_vc = 0.871 - 1, lvp = log(3.63), e_sexf_vp = 0.728 - 1
+  lcl = log(0.200), cov_alb_cl = -1.12, cov_wt_cl = 0.808, cov_tumsz_cl = 0.125,
+  cov_ada_cl = 1.159 - 1, lvc = log(3.28), cov_wt_vc = 0.559, cov_alb_vc = -0.350,
+  cov_sexf_vc = 0.871 - 1, lvp = log(3.63), cov_sexf_vp = 0.728 - 1
 )
 # Same parameter set, so the agreement is exact to the printed digits.
 stopifnot(isTRUE(all.equal(unname(pk[names(shemeshPrinted)]), unname(shemeshPrinted), tolerance = 1e-12)))

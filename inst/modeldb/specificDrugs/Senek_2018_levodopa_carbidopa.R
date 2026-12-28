@@ -62,6 +62,11 @@ Senek_2018_levodopa_carbidopa <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lmtt1",
+    "lmtt2"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "levodopa", units = "mg", specimen = "administration site", verified = TRUE),
     transit_fast1 = list(analyte = "levodopa", units = "mg", specimen = "administration site", verified = TRUE),
@@ -192,11 +197,11 @@ Senek_2018_levodopa_carbidopa <- function() {
     lc0 <- log(0.120); label("Levodopa pre-dose concentration in patients (ug/mL)") # Table 2 'Pre-dose concentration (ug/mL)' levodopa 0.120; Results 'estimated to 0.12'
 
     # Levodopa covariate effects
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on levodopa CL/F and Q/F (unitless)") # Methods 'Covariate model': exponent held at 0.75 for CL/F and Q/F
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on levodopa VC/F and VP/F (unitless)") # Methods 'Covariate model': exponent held at 1 for VC/F and VP/F
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on levodopa CL/F and Q/F (unitless)") # Methods 'Covariate model': exponent held at 0.75 for CL/F and Q/F
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on levodopa VC/F and VP/F (unitless)") # Methods 'Covariate model': exponent held at 1 for VC/F and VP/F
     led50 <- log(86.7); label("Total carbidopa dose that halves levodopa CL/F, INTER (mg)") # Table 2 'INTERCL/F-CDAMT (mg)' 86.7; Results 'estimated to 86.7 mg'
-    e_dis_pd_hy_cl <- fixed(-0.0616); label("Fractional change in levodopa CL/F per Hoehn and Yahr stage from 1.53 (unitless)") # Table 2 'CL/F-HY' levodopa '-0.0616 FIX' (AALASSO coefficient)
-    e_age_fdepot <- fixed(0.00172); label("Fractional change in levodopa Frel per year of age from 48.7 years (1/year)") # Table 2 'FREL-AGE' levodopa '0.00172 FIX' (AALASSO coefficient)
+    cov_dis_pd_hy_cl <- fixed(-0.0616); label("Fractional change in levodopa CL/F per Hoehn and Yahr stage from 1.53 (unitless)") # Table 2 'CL/F-HY' levodopa '-0.0616 FIX' (AALASSO coefficient)
+    cov_age_fdepot <- fixed(0.00172); label("Fractional change in levodopa Frel per year of age from 48.7 years (1/year)") # Table 2 'FREL-AGE' levodopa '0.00172 FIX' (AALASSO coefficient)
 
     # Carbidopa disposition (Table 2, 'Carbidopa' column)
     lcl_carbidopa <- log(1.05); label("Carbidopa CL/F at 70 kg, age 48.7 years and Hoehn and Yahr 1.53 (L/min)") # Table 2 'CL/F (L/min)*(WT/70)^0.75' carbidopa 1.05
@@ -210,11 +215,11 @@ Senek_2018_levodopa_carbidopa <- function() {
     lc0_carbidopa <- log(0.0256); label("Carbidopa pre-dose concentration in patients (ug/mL)") # Table 2 'Pre-dose concentration (ug/mL)' carbidopa 0.0256
 
     # Carbidopa covariate effects
-    e_wt_cl_carbidopa <- fixed(0.75); label("Allometric exponent of body weight on carbidopa CL/F (unitless)") # Methods 'Covariate model': exponent held at 0.75 for CL/F
-    e_wt_vc_carbidopa <- fixed(1); label("Allometric exponent of body weight on carbidopa VC/F (unitless)") # Methods 'Covariate model': exponent held at 1 for VC/F
-    e_age_cl_carbidopa <- fixed(-0.0119); label("Fractional change in carbidopa CL/F per year of age from 48.7 years (1/year)") # Table 2 'CL/F-AGE' carbidopa '-0.0119 FIX' (AALASSO coefficient)
-    e_dis_pd_hy_cl_carbidopa <- fixed(0.0141); label("Fractional change in carbidopa CL/F per Hoehn and Yahr stage from 1.53 (unitless)") # Table 2 'CL/F-HY' carbidopa '0.0141 FIX' (AALASSO coefficient)
-    e_sexf_mtt2_carbidopa <- fixed(0.178); label("Fractional change in carbidopa MTT2 for female sex, centred at 0.389 (unitless)") # Table 2 'MTT2-SEX' carbidopa '0.178 FIX' (AALASSO coefficient)
+    cov_wt_cl_carbidopa <- fixed(0.75); label("Allometric exponent of body weight on carbidopa CL/F (unitless)") # Methods 'Covariate model': exponent held at 0.75 for CL/F
+    cov_wt_vc_carbidopa <- fixed(1); label("Allometric exponent of body weight on carbidopa VC/F (unitless)") # Methods 'Covariate model': exponent held at 1 for VC/F
+    cov_age_cl_carbidopa <- fixed(-0.0119); label("Fractional change in carbidopa CL/F per year of age from 48.7 years (1/year)") # Table 2 'CL/F-AGE' carbidopa '-0.0119 FIX' (AALASSO coefficient)
+    cov_dis_pd_hy_cl_carbidopa <- fixed(0.0141); label("Fractional change in carbidopa CL/F per Hoehn and Yahr stage from 1.53 (unitless)") # Table 2 'CL/F-HY' carbidopa '0.0141 FIX' (AALASSO coefficient)
+    cov_sexf_mtt2_carbidopa <- fixed(0.178); label("Fractional change in carbidopa MTT2 for female sex, centred at 0.389 (unitless)") # Table 2 'MTT2-SEX' carbidopa '0.178 FIX' (AALASSO coefficient)
 
     # IIV. Table 2 prints IIV as CV% = 100 * sqrt(omega^2): the footnote states the RSEs are
     # on the SD scale (PsN sumo convention), and the unfixed-coefficient column prints the
@@ -254,27 +259,27 @@ Senek_2018_levodopa_carbidopa <- function() {
     # CL = TVCL / (1 + CDAMT / INTER) (Methods, third display equation), written here
     # with INTER as the half-maximal dose ed50.
     ed50 <- exp(led50)
-    cl <- exp(lcl + etalcl) * wtn^e_wt_cl *
-      (1 + e_dis_pd_hy_cl * (DIS_PD_HY - 1.53)) *
+    cl <- exp(lcl + etalcl) * wtn^cov_wt_cl *
+      (1 + cov_dis_pd_hy_cl * (DIS_PD_HY - 1.53)) *
       ed50 / (ed50 + DOSE_CARBIDOPA_MG)
-    vc <- exp(lvc + etalvc) * wtn^e_wt_vc
-    q <- exp(lq) * wtn^e_wt_cl
-    vp <- exp(lvp) * wtn^e_wt_vc
+    vc <- exp(lvc + etalvc) * wtn^cov_wt_vc
+    q <- exp(lq) * wtn^cov_wt_cl
+    vp <- exp(lvp) * wtn^cov_wt_vc
     mtt1 <- exp(lmtt1 + etalmtt1)
     mtt2 <- exp(lmtt2 + etalmtt2)
     logitffo_ind <- logitffo + etalogitffo
     ffo <- expit(logitffo_ind)
-    fdepot <- exp(lfdepot + etalfdepot) * (1 + e_age_fdepot * (AGE - 48.7))
+    fdepot <- exp(lfdepot + etalfdepot) * (1 + cov_age_fdepot * (AGE - 48.7))
     c0 <- exp(lc0 + etalc0)
 
     # Carbidopa individual parameters
-    cl_carbidopa <- exp(lcl_carbidopa + etalcl_carbidopa) * wtn^e_wt_cl_carbidopa *
-      (1 + e_age_cl_carbidopa * (AGE - 48.7)) *
-      (1 + e_dis_pd_hy_cl_carbidopa * (DIS_PD_HY - 1.53))
-    vc_carbidopa <- exp(lvc_carbidopa) * wtn^e_wt_vc_carbidopa
+    cl_carbidopa <- exp(lcl_carbidopa + etalcl_carbidopa) * wtn^cov_wt_cl_carbidopa *
+      (1 + cov_age_cl_carbidopa * (AGE - 48.7)) *
+      (1 + cov_dis_pd_hy_cl_carbidopa * (DIS_PD_HY - 1.53))
+    vc_carbidopa <- exp(lvc_carbidopa) * wtn^cov_wt_vc_carbidopa
     mtt1_carbidopa <- exp(lmtt1_carbidopa + etalmtt1_carbidopa)
     mtt2_carbidopa <- exp(lmtt2_carbidopa + etalmtt2_carbidopa) *
-      (1 + e_sexf_mtt2_carbidopa * (SEXF - 0.389))
+      (1 + cov_sexf_mtt2_carbidopa * (SEXF - 0.389))
     logitffo_carbidopa_ind <- logitffo_carbidopa + etalogitffo_carbidopa
     ffo_carbidopa <- expit(logitffo_carbidopa_ind)
     fdepot_carbidopa <- exp(lfdepot_carbidopa + etalfdepot_carbidopa)

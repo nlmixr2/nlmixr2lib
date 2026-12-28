@@ -270,8 +270,8 @@ Parasrampuria_2025_temsavir_hivrna_day8 <- function() {
     # Results 3.2.1 identify these as covariates "of Emax"; in the
     # printed equation both multiply the whole Emax term, which is the
     # same thing.
-    e_hiv_vload_emax <- 0.150 ; label("Power exponent on (baseline plasma HIV-1 RNA / 44940 c/mL) scaling the Emax term (unitless)")  # Parasrampuria 2025 Table 3, "Effect of Baseline Plasma HIV-1 RNA" = 0.150 (RSE 29.6%), bootstrap 95% CI 0.113-0.197
-    e_cd4_abs_emax   <- 0.481 ; label("Multiplicative effect on the Emax term for a baseline CD4+ count below 20 cells/mm3 (unitless)")  # Parasrampuria 2025 Table 3, "Effect of Baseline CD4 +" = 0.481 (RSE 19.9%), bootstrap 95% CI 0.293-0.673; applied as theta2^BSL
+    cov_hiv_vload_emax <- 0.150 ; label("Power exponent on (baseline plasma HIV-1 RNA / 44940 c/mL) scaling the Emax term (unitless)")  # Parasrampuria 2025 Table 3, "Effect of Baseline Plasma HIV-1 RNA" = 0.150 (RSE 29.6%), bootstrap 95% CI 0.113-0.197
+    cov_cd4_abs_emax   <- 0.481 ; label("Multiplicative effect on the Emax term for a baseline CD4+ count below 20 cells/mm3 (unitless)")  # Parasrampuria 2025 Table 3, "Effect of Baseline CD4 +" = 0.481 (RSE 19.9%), bootstrap 95% CI 0.293-0.673; applied as theta2^BSL
 
     # ----- Residual error -----
     # Additive on the response scale (log10 c/mL), per the Table 3 Note
@@ -291,11 +291,11 @@ Parasrampuria_2025_temsavir_hivrna_day8 <- function() {
 
     # Baseline-viral-load scaling, normalised to the cohort median in
     # the printed equation.
-    hivRnaEff <- (HIV_VLOAD / 44940)^e_hiv_vload_emax
+    hivRnaEff <- (HIV_VLOAD / 44940)^cov_hiv_vload_emax
 
     # Table 3 Note, verbatim. Negative values are declines.
     d_viral_load <- e0 -
-      emax * CTROUGH / (ec50 + CTROUGH) * hivRnaEff * e_cd4_abs_emax^bslCd4Low
+      emax * CTROUGH / (ec50 + CTROUGH) * hivRnaEff * cov_cd4_abs_emax^bslCd4Low
 
     d_viral_load ~ add(addSd_d_viral_load)
   })

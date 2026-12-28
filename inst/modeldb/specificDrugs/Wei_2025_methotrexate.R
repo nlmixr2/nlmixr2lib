@@ -17,7 +17,7 @@ Wei_2025_methotrexate <- function() {
       units = "mL/min/1.73 m^2",
       type = "continuous",
       reference_category = NULL,
-      notes = "Computed by the 2021 race-free CKD-EPI creatinine equation (Methods 'Study design', Equation 3, citing Inker 2021), NOT by Cockcroft-Gault -- the paper computes Cockcroft-Gault CLcr as well (Equation 2) but reports that 'eGFR emerged as a superior predictor of drug clearance than CLcr and Scr' (Discussion) and retains only eGFR. Normalized to 101.8 mL/min/1.73 m^2 in Equations 12 and 14, which matches the Table 3 cohort median of 101.8 exactly. Cohort range 5.4-162.9 mL/min/1.73 m^2 (Table 3). Time-varying: hepatic and renal function were 'routinely evaluated prior to MTX administration and monitored daily for at least three consecutive days thereafter', with the nearest value within 1-3 days substituted when a given day was missing and the record dropped when nothing fell inside a 7-day window (Methods 'Study design'). Enters clearance only, as a power term with the estimated exponent `e_crcl_cl` = 0.67. The temporal distribution of eGFR is plotted in Supplementary Appendix SA3.",
+      notes = "Computed by the 2021 race-free CKD-EPI creatinine equation (Methods 'Study design', Equation 3, citing Inker 2021), NOT by Cockcroft-Gault -- the paper computes Cockcroft-Gault CLcr as well (Equation 2) but reports that 'eGFR emerged as a superior predictor of drug clearance than CLcr and Scr' (Discussion) and retains only eGFR. Normalized to 101.8 mL/min/1.73 m^2 in Equations 12 and 14, which matches the Table 3 cohort median of 101.8 exactly. Cohort range 5.4-162.9 mL/min/1.73 m^2 (Table 3). Time-varying: hepatic and renal function were 'routinely evaluated prior to MTX administration and monitored daily for at least three consecutive days thereafter', with the nearest value within 1-3 days substituted when a given day was missing and the record dropped when nothing fell inside a 7-day window (Methods 'Study design'). Enters clearance only, as a power term with the estimated exponent `cov_crcl_cl` = 0.67. The temporal distribution of eGFR is plotted in Supplementary Appendix SA3.",
       source_name = "eGFR"
     ),
     BUN = list(
@@ -25,7 +25,7 @@ Wei_2025_methotrexate <- function() {
       units = "mmol/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "SI units (mmol/L), NOT mg/dL -- Table 3 reports a median of 4.6 with range 0.5-19, which is the mmol/L scale (the mg/dL equivalent would be about 12.9). Normalized to 4.6 mmol/L in Equations 12 and 14, matching the Table 3 median exactly. Time-varying on the same daily-monitoring schedule as eGFR. Enters clearance only, as a power term with the estimated exponent `e_bun_cl` = -0.08, so a higher urea burden lowers methotrexate clearance (Discussion: 'higher BUN are significantly linked to decreased MTX clearance'). The paper argues this is an independent renal marker rather than collinearity with eGFR, reporting a between-covariate R^2 of only 0.22 and noting that BUN does not enter the 2021 CKD-EPI equation it used.",
+      notes = "SI units (mmol/L), NOT mg/dL -- Table 3 reports a median of 4.6 with range 0.5-19, which is the mmol/L scale (the mg/dL equivalent would be about 12.9). Normalized to 4.6 mmol/L in Equations 12 and 14, matching the Table 3 median exactly. Time-varying on the same daily-monitoring schedule as eGFR. Enters clearance only, as a power term with the estimated exponent `cov_bun_cl` = -0.08, so a higher urea burden lowers methotrexate clearance (Discussion: 'higher BUN are significantly linked to decreased MTX clearance'). The paper argues this is an independent renal marker rather than collinearity with eGFR, reporting a between-covariate R^2 of only 0.22 and noting that BUN does not enter the 2021 CKD-EPI equation it used.",
       source_name = "BUN"
     ),
     ALT = list(
@@ -33,7 +33,7 @@ Wei_2025_methotrexate <- function() {
       units = "U/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Normalized to 25 U/L in Equations 12 and 14, matching the Table 3 cohort median of 25 exactly. Cohort range 2.2-1141.7 U/L (Table 3). Time-varying on the same daily-monitoring schedule as eGFR. Enters clearance only, as a power term with the estimated exponent `e_alt_cl` = +0.03. The sign is POSITIVE, i.e. liver injury RAISES methotrexate clearance in this cohort; the authors flag this as counterintuitive and offer a release-from-damaged-hepatocytes mechanism while conceding 'the exact mechanisms remain uncertain' (Discussion). The same Discussion paragraph supplies a check on this term: it states clearance rises 'approximately 5%-9%' at 5 to 20 times the upper limit of normal, and (5)^0.03 = 1.050 with (20)^0.03 = 1.094 reproduce those two figures when the multiplier of the upper limit of normal is applied to the 25 U/L centering value itself.",
+      notes = "Normalized to 25 U/L in Equations 12 and 14, matching the Table 3 cohort median of 25 exactly. Cohort range 2.2-1141.7 U/L (Table 3). Time-varying on the same daily-monitoring schedule as eGFR. Enters clearance only, as a power term with the estimated exponent `cov_alt_cl` = +0.03. The sign is POSITIVE, i.e. liver injury RAISES methotrexate clearance in this cohort; the authors flag this as counterintuitive and offer a release-from-damaged-hepatocytes mechanism while conceding 'the exact mechanisms remain uncertain' (Discussion). The same Discussion paragraph supplies a check on this term: it states clearance rises 'approximately 5%-9%' at 5 to 20 times the upper limit of normal, and (5)^0.03 = 1.050 with (20)^0.03 = 1.094 reproduce those two figures when the multiplier of the upper limit of normal is applied to the 25 U/L centering value itself.",
       source_name = "ALT"
     ),
     TPRO = list(
@@ -41,7 +41,7 @@ Wei_2025_methotrexate <- function() {
       units = "g/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Enters the inter-compartmental clearance Q1 only (never clearance), as a power term with the estimated exponent `e_tpro_q` = -1.68 in this nongene model. NOTE a paper-internal mismatch, transcribed as printed: Equations 13 and 15 and the Abstract all normalize to 58 g/L, but the Table 3 cohort median is 61.8 g/L, and Methods 'Covariate model' states that 'all continuous covariates were standardized to their median values'. The printed equation constant 58 is used here, following the register's standing rule that the printed equation rather than the demographics table is the authority for a centering value; at the exponent -1.68 the difference moves Q1 by about 11%. Cohort range 27.4-95.7 g/L (Table 3). Time-varying on the same daily-monitoring schedule as eGFR. Methotrexate is about 50% protein bound, and the authors read the negative exponent as more bound (hence less transportable) drug at higher total protein (Discussion).",
+      notes = "Enters the inter-compartmental clearance Q1 only (never clearance), as a power term with the estimated exponent `cov_tpro_q` = -1.68 in this nongene model. NOTE a paper-internal mismatch, transcribed as printed: Equations 13 and 15 and the Abstract all normalize to 58 g/L, but the Table 3 cohort median is 61.8 g/L, and Methods 'Covariate model' states that 'all continuous covariates were standardized to their median values'. The printed equation constant 58 is used here, following the register's standing rule that the printed equation rather than the demographics table is the authority for a centering value; at the exponent -1.68 the difference moves Q1 by about 11%. Cohort range 27.4-95.7 g/L (Table 3). Time-varying on the same daily-monitoring schedule as eGFR. Methotrexate is about 50% protein bound, and the authors read the negative exponent as more bound (hence less transportable) drug at higher total protein (Discussion).",
       source_name = "TP"
     )
   )
@@ -93,10 +93,10 @@ Wei_2025_methotrexate <- function() {
     # Every centering constant equals the Table 3 cohort median EXCEPT the
     # 58 g/L for total protein, whose median is tabulated as 61.8; see the
     # `TPRO` covariateData note and the vignette Errata.
-    e_crcl_cl <-  0.67 ; label("Power exponent on (CRCL / 101.8 mL/min/1.73 m^2) for CL (unitless)")              # Table 5 nongene theta_eGFR = 0.67 (%RSE 2.10) [0.65, 0.70]
-    e_bun_cl  <- -0.08 ; label("Power exponent on (BUN / 4.6 mmol/L) for CL (unitless)")                          # Table 5 nongene theta_BUN = -0.08 (%RSE 10.23) [-0.09, -0.06]
-    e_alt_cl  <-  0.03 ; label("Power exponent on (ALT / 25 U/L) for CL (unitless)")                              # Table 5 nongene theta_ALT = 0.03 (%RSE 14.47) [0.02, 0.03]
-    e_tpro_q  <- -1.68 ; label("Power exponent on (TPRO / 58 g/L) for Q1 (unitless)")                             # Table 5 nongene theta_TP = -1.68 (%RSE 8.3) [-1.96, -1.41]
+    cov_crcl_cl <-  0.67 ; label("Power exponent on (CRCL / 101.8 mL/min/1.73 m^2) for CL (unitless)")              # Table 5 nongene theta_eGFR = 0.67 (%RSE 2.10) [0.65, 0.70]
+    cov_bun_cl  <- -0.08 ; label("Power exponent on (BUN / 4.6 mmol/L) for CL (unitless)")                          # Table 5 nongene theta_BUN = -0.08 (%RSE 10.23) [-0.09, -0.06]
+    cov_alt_cl  <-  0.03 ; label("Power exponent on (ALT / 25 U/L) for CL (unitless)")                              # Table 5 nongene theta_ALT = 0.03 (%RSE 14.47) [0.02, 0.03]
+    cov_tpro_q  <- -1.68 ; label("Power exponent on (TPRO / 58 g/L) for Q1 (unitless)")                             # Table 5 nongene theta_TP = -1.68 (%RSE 8.3) [-1.96, -1.41]
 
     # Inter-individual variability. Equation 10 is the exponential model
     # theta_i = theta_TV * exp(eta) with eta ~ N(0, omega^2) (Methods 'Base
@@ -135,10 +135,10 @@ Wei_2025_methotrexate <- function() {
     #    clearance carries the total-protein term of Equation 13. Reference
     #    covariates: eGFR 101.8 mL/min/1.73 m^2, BUN 4.6 mmol/L, ALT 25 U/L,
     #    TP 58 g/L.
-    cl  <- exp(lcl + etalcl) * (CRCL / 101.8)^e_crcl_cl *
-      (BUN / 4.6)^e_bun_cl * (ALT / 25)^e_alt_cl
+    cl  <- exp(lcl + etalcl) * (CRCL / 101.8)^cov_crcl_cl *
+      (BUN / 4.6)^cov_bun_cl * (ALT / 25)^cov_alt_cl
     vc  <- exp(lvc + etalvc)
-    q   <- exp(lq + etalq) * (TPRO / 58)^e_tpro_q
+    q   <- exp(lq + etalq) * (TPRO / 58)^cov_tpro_q
     vp  <- exp(lvp + etalvp)
     q2  <- exp(lq2)
     vp2 <- exp(lvp2 + etalvp2)

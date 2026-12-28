@@ -87,11 +87,11 @@ Every value is from Table 3 of Agbo 2021 unless noted. Methods Eq. 2 defines
 | `lvc_sulf` (V3/F) | log(1.42 L) | Table 3 'V3/F' |
 | `lkel_sulf` (k30) | log(1.28 1/h) | Table 3 'k30' |
 | `lka_sulf` (k53) | log(0.205 1/h) | Table 3 'ka for apomorphine sulfate absorption from the gastrointestinal tract' |
-| `e_dose_fdepot` | -0.206 (reference 20 mg) | Table 3; reference in Results 'Final model' |
-| `e_slct_ka` | -0.194 (reference 2 min) | Table 3; reference in Results 'Final model' |
-| `e_wt_vc` | 1.53 (reference 69.3 kg) | Table 3; reference in Results 'Final model' |
-| `e_study_cth103_vc` | -0.555, form `1 + theta * X` | Table 3; Methods Eq. 5; Results 'proportional shift' |
-| `e_sexf_vc_sulf` | -0.310, form `1 + theta * X` | Table 3; Methods Eq. 5; Results 'proportional shift' |
+| `cov_dose_fdepot` | -0.206 (reference 20 mg) | Table 3; reference in Results 'Final model' |
+| `cov_slct_ka` | -0.194 (reference 2 min) | Table 3; reference in Results 'Final model' |
+| `cov_wt_vc` | 1.53 (reference 69.3 kg) | Table 3; reference in Results 'Final model' |
+| `cov_study_cth103_vc` | -0.555, form `1 + theta * X` | Table 3; Methods Eq. 5; Results 'proportional shift' |
+| `cov_sexf_vc_sulf` | -0.310, form `1 + theta * X` | Table 3; Methods Eq. 5; Results 'proportional shift' |
 | `etalcl` (paper: IIV on k23) | 0.359^2 | Table 3 IIV 'k23' 35.9 %CV |
 | `etalvc` | 0.417^2 | Table 3 IIV 'V2/F' 41.7 %CV |
 | `etalvc_sulf` | 0.403^2 | Table 3 IIV 'V3/F' 40.3 %CV |

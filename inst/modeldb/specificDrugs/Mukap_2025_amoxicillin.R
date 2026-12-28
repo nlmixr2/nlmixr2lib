@@ -176,16 +176,16 @@ Mukap_2025_amoxicillin <- function() {
     # Table 2 row 'Ratio in plasma to in DBS' 0.783 (RSE 7%)
 
     # Allometric exponents, fixed (Supplement section 2).
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL and Q (unitless)")
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on Vc and Vp (unitless)")
 
     # Covariate effects on CL (Table 2).
-    e_page_cl <- 0.0816
+    cov_page_cl <- 0.0816
     label("Exponential maturation coefficient of CL per week of PMA (1/week)")
     # Table 2 row 'theta exp, PMA' 0.0816 (RSE 17%)
-    e_pna_cl <- 0.57
+    cov_pna_cl <- 0.57
     label("Fractional increase in CL for postnatal age above 2 days (unitless)")
     # Table 2 row 'theta Dichotomous, PNA' 0.57 (RSE 27.7%)
 
@@ -297,17 +297,17 @@ Mukap_2025_amoxicillin <- function() {
       oc19 * etaiov_vc_19 + oc20 * etaiov_vc_20 + oc21 * etaiov_vc_21
 
     # Table 2: FMAT = exp(theta_exp,PMA * (PMA - 39)), PMA in weeks.
-    fmat <- exp(e_page_cl * (PAGE - 39))
+    fmat <- exp(cov_page_cl * (PAGE - 39))
     # Table 2: CLCOV = 1 for PNA <= 2 days, 1 + theta for PNA > 2 days.
     # PNA is in months; 2 days = 2 / 30.4375 months.
-    clcov <- 1 + e_pna_cl * (PNA > 2 / 30.4375)
+    clcov <- 1 + cov_pna_cl * (PNA > 2 / 30.4375)
 
     # Table 2: CL = theta1 * FMAT * CLCOV per 2.8 kg, allometric exponents
     # fixed at 0.75 (CL, Q) and 1 (Vc, Vp).
-    cl <- exp(lcl + etalcl + iov_cl) * (WT / 2.8)^e_wt_cl * fmat * clcov
-    vc <- exp(lvc + etalvc + iov_vc) * (WT / 2.8)^e_wt_vc
-    q <- exp(lq) * (WT / 2.8)^e_wt_cl
-    vp <- exp(lvp) * (WT / 2.8)^e_wt_vc
+    cl <- exp(lcl + etalcl + iov_cl) * (WT / 2.8)^cov_wt_cl * fmat * clcov
+    vc <- exp(lvc + etalvc + iov_vc) * (WT / 2.8)^cov_wt_vc
+    q <- exp(lq) * (WT / 2.8)^cov_wt_cl
+    vp <- exp(lvp) * (WT / 2.8)^cov_wt_vc
     ratio_plasma_central <- exp(lratio_plasma_central + etalratio_plasma_central)
 
     kel <- cl / vc

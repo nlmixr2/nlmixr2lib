@@ -59,14 +59,14 @@ Schutte_2018_desmopressin <- function() {
     lvc         <- log(1.7)    ; label("Apparent central volume V1/F at FVIIIRECENT = 0.15 IU/mL (L)")                # Schutte 2018 Table 2 final-model column: V1 = 1.7 L, RSE 6.9%
     lq          <- log(0.11)   ; label("Apparent intercompartmental clearance Q/F (L/h)")                             # Schutte 2018 Table 2 final-model column: Q = 0.11 L/h, RSE 48%
     lvp         <- log(0.24)   ; label("Apparent peripheral volume V2/F (L)")                                         # Schutte 2018 Table 2 final-model column: V2 = 0.24 L, RSE 36%
-    lbase_fviii <- log(0.15)   ; label("Typical baseline FVIII:C activity at FVIIIRECENT = 0.15 IU/mL (IU/mL)")       # Schutte 2018 Table 2 final-model column: Baseline FVIII = 0.15 IU/mL, RSE 4.6%
+    lrbase_fviii <- log(0.15)   ; label("Typical baseline FVIII:C activity at FVIIIRECENT = 0.15 IU/mL (IU/mL)")       # Schutte 2018 Table 2 final-model column: Baseline FVIII = 0.15 IU/mL, RSE 4.6%
 
     # Covariate effects on baseline FVIII, V1 and CL (Schutte 2018 Eqs. 1-3 with
     # FVIIIRECENT available; the missing-FVIIIRECENT branch is documented in the
     # validation vignette and not encoded here).
-    e_fviiirecent_base <-  0.74; label("Power exponent of FVIIIRECENT on baseline FVIII (unitless)")   # Schutte 2018 Table 2: FVIII recent on baseline = 0.74, RSE 18%
-    e_fviiirecent_vc   <- -0.61; label("Power exponent of FVIIIRECENT on V1 (unitless)")               # Schutte 2018 Table 2: FVIII recent on V1      = -0.61, RSE 16%
-    e_fviiirecent_cl   <- -0.73; label("Power exponent of FVIIIRECENT on CL (unitless)")               # Schutte 2018 Table 2: FVIII recent on CL      = -0.73, RSE 10%
+    cov_fviiirecent_base <-  0.74; label("Power exponent of FVIIIRECENT on baseline FVIII (unitless)")   # Schutte 2018 Table 2: FVIII recent on baseline = 0.74, RSE 18%
+    cov_fviiirecent_vc   <- -0.61; label("Power exponent of FVIIIRECENT on V1 (unitless)")               # Schutte 2018 Table 2: FVIII recent on V1      = -0.61, RSE 16%
+    cov_fviiirecent_cl   <- -0.73; label("Power exponent of FVIIIRECENT on CL (unitless)")               # Schutte 2018 Table 2: FVIII recent on CL      = -0.73, RSE 10%
 
     # Inter-individual variability. Schutte 2018 Table 2 final-model column reports
     # IIV as CV% (37% baseline FVIII, 43% V1, 50% CL) with a negative correlation
@@ -79,7 +79,7 @@ Schutte_2018_desmopressin <- function() {
     # IOV (intraindividual variability) of 38% on baseline FVIII and 38% on V1
     # (also reported in Table 2, final-model column) is NOT implemented; see vignette
     # deviations.
-    etalbase_fviii + etalvc ~ c(log(1 + 0.37^2),
+    etalrbase_fviii + etalvc ~ c(log(1 + 0.37^2),
                                 -0.87 * sqrt(log(1 + 0.37^2) * log(1 + 0.43^2)), log(1 + 0.43^2))   # Schutte 2018 Table 2: IIV baseline 37% CV, IIV V1 43% CV, correlation -0.87
     etalcl                  ~ 0.223144                 # Schutte 2018 Table 2: IIV CL 50% CV
 
@@ -91,9 +91,9 @@ Schutte_2018_desmopressin <- function() {
   model({
     # Individual PK parameters with the FVIIIRECENT power-scaling covariate
     # (Schutte 2018 Eqs. 1-3, FVIIIRECENT-available branch).
-    base_fviii <- exp(lbase_fviii + etalbase_fviii) * (FVIIIRECENT / 0.15)^e_fviiirecent_base
-    vc         <- exp(lvc         + etalvc)         * (FVIIIRECENT / 0.15)^e_fviiirecent_vc
-    cl         <- exp(lcl         + etalcl)         * (FVIIIRECENT / 0.15)^e_fviiirecent_cl
+    rbase_fviii <- exp(lrbase_fviii + etalrbase_fviii) * (FVIIIRECENT / 0.15)^cov_fviiirecent_base
+    vc         <- exp(lvc         + etalvc)         * (FVIIIRECENT / 0.15)^cov_fviiirecent_vc
+    cl         <- exp(lcl         + etalcl)         * (FVIIIRECENT / 0.15)^cov_fviiirecent_cl
     ka         <- exp(lka)
     vp         <- exp(lvp)
     q          <- exp(lq)
@@ -114,7 +114,7 @@ Schutte_2018_desmopressin <- function() {
     # Observation: total FVIII:C activity = baseline + DDAVP-triggered increase.
     # The dose is a unit perturbation, so central / vc carries the IU/mL scale
     # implied by the source's parameterisation (apparent V1/F in L).
-    Cc <- base_fviii + central / vc
+    Cc <- rbase_fviii + central / vc
     Cc ~ add(addSd) + prop(propSd)
   })
 }

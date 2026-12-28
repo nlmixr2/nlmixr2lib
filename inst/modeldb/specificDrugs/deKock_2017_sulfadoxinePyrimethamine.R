@@ -253,12 +253,12 @@ deKock_2017_sulfadoxinePyrimethamine <- function() {
 
     # ============================================================
     # Sulfadoxine postpartum-recovery sigmoid on CL
-    # CL_sulfa(TPP) = exp(lcl) * (1 + e_tpp_cl * sigmoid(TPP))
+    # CL_sulfa(TPP) = exp(lcl) * (1 + cov_tpp_cl * sigmoid(TPP))
     # where sigmoid(t) = t^gamma / (t^gamma + t50^gamma).
     # At TPP = 0 (pregnancy) the sigmoid is 0; far postpartum the
     # sigmoid approaches 1 and CL is reduced by 75.7%.
     # ============================================================
-    e_tpp_cl  <- -0.757
+    cov_tpp_cl  <- -0.757
     label("Sulfadoxine asymptotic postpartum fractional change in CL (unitless)") # Table 2 sulfa: Change in CL when non-pregnant = -75.7%
     t50_tpp   <- 6.35
     label("Sulfadoxine postpartum recovery T50 (week)")                          # Table 2 sulfa: T50 = 6.35 weeks
@@ -267,15 +267,15 @@ deKock_2017_sulfadoxinePyrimethamine <- function() {
 
     # ============================================================
     # Pyrimethamine pregnancy step effect on CL
-    # CL_pyra = exp(lcl_pyra) * (1 + e_preg_cl_pyra * (1 - PREG))
+    # CL_pyra = exp(lcl_pyra) * (1 + cov_preg_cl_pyra * (1 - PREG))
     # so pregnancy (PREG = 1) reproduces the structural CL and
     # postpartum (PREG = 0) raises CL by 21.2%.
     # ============================================================
-    e_preg_cl_pyra <- 0.212
+    cov_preg_cl_pyra <- 0.212
     label("Pyrimethamine postpartum fractional change in CL applied via (1 - PREG) (unitless)") # Table 2 pyra: Change in CL when non-pregnant = +21.2%
 
     # Pyrimethamine Mozambique site effect on CL.
-    e_region_mozambique_cl_pyra <- -0.202
+    cov_region_mozambique_cl_pyra <- -0.202
     label("Pyrimethamine multiplicative CL effect for Mozambique site (unitless)")   # Table 2 pyra: Difference in clearance in Mozambique = -20.2%
 
     # ============================================================
@@ -284,18 +284,18 @@ deKock_2017_sulfadoxinePyrimethamine <- function() {
     # observations)"). Mali is the implicit reference (all three
     # indicators = 0).
     # ============================================================
-    e_region_mozambique_cc <- 0.212
+    cov_region_mozambique_cc <- 0.212
     label("Sulfadoxine observation-scaling effect, Mozambique (fraction)")     # Table 2 sulfa: site effect on observations, Mozambique = +21.2%
-    e_region_sudan_cc      <- 0.155
+    cov_region_sudan_cc      <- 0.155
     label("Sulfadoxine observation-scaling effect, Sudan (fraction)")          # Table 2 sulfa: site effect on observations, Sudan = +15.5%
-    e_region_zambia_cc     <- -0.248
+    cov_region_zambia_cc     <- -0.248
     label("Sulfadoxine observation-scaling effect, Zambia (fraction)")         # Table 2 sulfa: site effect on observations, Zambia = -24.8%
 
-    e_region_mozambique_cc_pyra <- 0.576
+    cov_region_mozambique_cc_pyra <- 0.576
     label("Pyrimethamine observation-scaling effect, Mozambique (fraction)")   # Table 2 pyra: site effect on observations, Mozambique = +57.6%
-    e_region_sudan_cc_pyra      <- 0.332
+    cov_region_sudan_cc_pyra      <- 0.332
     label("Pyrimethamine observation-scaling effect, Sudan (fraction)")        # Table 2 pyra: site effect on observations, Sudan = +33.2%
-    e_region_zambia_cc_pyra     <- -0.054
+    cov_region_zambia_cc_pyra     <- -0.054
     label("Pyrimethamine observation-scaling effect, Zambia (fraction)")       # Table 2 pyra: site effect on observations, Zambia = -5.40%
 
     # ============================================================
@@ -358,7 +358,7 @@ deKock_2017_sulfadoxinePyrimethamine <- function() {
     # Sulfadoxine individual PK parameters.
     # ------------------------------------------------------------
     cl <- exp(lcl + etalcl) * wt_ratio^0.75 *
-          (1 + e_tpp_cl * sigmoid_tpp)
+          (1 + cov_tpp_cl * sigmoid_tpp)
     vc <- exp(lvc)                  * wt_ratio
     q  <- exp(lq)                   * wt_ratio^0.75
     vp <- exp(lvp)                  * wt_ratio
@@ -368,8 +368,8 @@ deKock_2017_sulfadoxinePyrimethamine <- function() {
     # Pyrimethamine individual PK parameters.
     # ------------------------------------------------------------
     cl_pyra  <- exp(lcl_pyra + etalcl_pyra) * wt_ratio^0.75 *
-                (1 + e_preg_cl_pyra * (1 - PREG)) *
-                (1 + e_region_mozambique_cl_pyra * REGION_MOZAMBIQUE)
+                (1 + cov_preg_cl_pyra * (1 - PREG)) *
+                (1 + cov_region_mozambique_cl_pyra * REGION_MOZAMBIQUE)
     vc_pyra  <- exp(lvc_pyra)               * wt_ratio
     q_pyra   <- exp(lq_pyra)                * wt_ratio^0.75
     vp_pyra  <- exp(lvp_pyra)               * wt_ratio
@@ -423,13 +423,13 @@ deKock_2017_sulfadoxinePyrimethamine <- function() {
     wb_factor_pyra <- HCT * hrbcpl_pyra + (1 - HCT)
 
     site_factor <- 1 +
-      e_region_mozambique_cc * REGION_MOZAMBIQUE +
-      e_region_sudan_cc      * REGION_SUDAN +
-      e_region_zambia_cc     * REGION_ZAMBIA
+      cov_region_mozambique_cc * REGION_MOZAMBIQUE +
+      cov_region_sudan_cc      * REGION_SUDAN +
+      cov_region_zambia_cc     * REGION_ZAMBIA
     site_factor_pyra <- 1 +
-      e_region_mozambique_cc_pyra * REGION_MOZAMBIQUE +
-      e_region_sudan_cc_pyra      * REGION_SUDAN +
-      e_region_zambia_cc_pyra     * REGION_ZAMBIA
+      cov_region_mozambique_cc_pyra * REGION_MOZAMBIQUE +
+      cov_region_sudan_cc_pyra      * REGION_SUDAN +
+      cov_region_zambia_cc_pyra     * REGION_ZAMBIA
 
     # Sulfadoxine whole-blood concentration in mg/L (equivalently
     # ug/mL); pyrimethamine whole-blood concentration in ng/mL via

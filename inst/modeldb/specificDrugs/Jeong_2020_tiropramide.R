@@ -73,8 +73,8 @@ Jeong_2020_tiropramide <- function() {
     lcl <- log(466.711101); label("Apparent clearance CL/F at total protein 7.6 g/dL (L/h)") # Table 6 final model: tvCL/F = 466,711.101 mL/h
     ltlag <- log(0.196); label("Absorption lag time on the dosing depot (h)") # Table 6 final model: tvTlag = 0.196 h
 
-    e_tpro_cl <- -0.804; label("Linear slope of total protein (g/dL, centred at 7.6) on CL/F (1/(g/dL))") # Table 6 final model: dCl/FdTotalproteins = -0.804; Equation 1
-    e_tpro_vc <- -1.049; label("Linear slope of total protein (g/dL, centred at 7.6) on V/F (1/(g/dL))") # Table 6 final model: dV/FdTotalproteins = -1.049; Equation 1
+    cov_tpro_cl <- -0.804; label("Linear slope of total protein (g/dL, centred at 7.6) on CL/F (1/(g/dL))") # Table 6 final model: dCl/FdTotalproteins = -0.804; Equation 1
+    cov_tpro_vc <- -1.049; label("Linear slope of total protein (g/dL, centred at 7.6) on V/F (1/(g/dL))") # Table 6 final model: dV/FdTotalproteins = -1.049; Equation 1
 
     etalktr ~ 0.557 # Table 6 final model: omega2 Ka1 = 0.557
     etalka ~ 0.556 # Table 6 final model: omega2 Ka2 = 0.556
@@ -92,8 +92,8 @@ Jeong_2020_tiropramide <- function() {
 
     ktr <- exp(lktr + etalktr)
     ka <- exp(lka + etalka)
-    vc <- exp(lvc + etalvc) * (1 + (tpro_gdL - 7.6) * e_tpro_vc)
-    cl <- exp(lcl + etalcl) * (1 + (tpro_gdL - 7.6) * e_tpro_cl)
+    vc <- exp(lvc + etalvc) * (1 + (tpro_gdL - 7.6) * cov_tpro_vc)
+    cl <- exp(lcl + etalcl) * (1 + (tpro_gdL - 7.6) * cov_tpro_cl)
     tlag <- exp(ltlag + etaltlag)
 
     kel <- cl / vc

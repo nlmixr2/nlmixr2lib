@@ -66,12 +66,12 @@ str(rxode2::rxode(readModelDb("Jeong_2026_sirolimus"))$population)
 | `lvc` | 102 L/70 kg | Table 2, Vc/F |
 | `lvp` | 725 L/70 kg | Table 2, Vp/F |
 | `lq` | 24.7 L/h/70 kg | Table 2, Q/F |
-| `e_wt_cl` (CL and Q) | 0.75, fixed | Results final-model equation; Figure S1 |
-| `e_wt_vc` (Vc and Vp) | 1, fixed | Results final-model equation (Vc); Figure S1 (Vc and Vp) |
-| `ltm50_cl` | 62.9 weeks, fixed | Table 2, TM50 |
+| `cov_wt_cl` (CL and Q) | 0.75, fixed | Results final-model equation; Figure S1 |
+| `cov_wt_vc` (Vc and Vp) | 1, fixed | Results final-model equation (Vc); Figure S1 (Vc and Vp) |
+| `ltmat50` | 62.9 weeks, fixed | Table 2, TM50 |
 | `lhill_cl` | 2.94, fixed | Table 2, Hill |
 | Maturation `MF = PMA^Hill / (TM50^Hill + PMA^Hill)` | -- | Results final-model equation |
-| `e_hgb_cl`, CL x (1 + e_hgb_cl x (HGB - 12.6)) | -0.155 per g/dL | Table 2, COVHGB; Results equation (centre 12.6) |
+| `cov_hgb_cl`, CL x (1 + cov_hgb_cl x (HGB - 12.6)) | -0.155 per g/dL | Table 2, COVHGB; Results equation (centre 12.6) |
 | `etalcl` | 0.124 (variance) | Table 2, IIV_CL/F |
 | `etalvc` | 1.9 (variance) | Table 2, IIV_Vc/F; Figure S1 (eta1 on Vc) |
 | `expSd` | sqrt(0.13) = 0.361 | Table 2, RV (proportional) = 0.13 on log-transformed data |

@@ -85,19 +85,19 @@ below collects them in one place.
 | `lkdes` (Kdes)       | 0.00439 1/day | Supplement Table S3 |
 | `lka`  (ka)          | 0.312 1/day | Supplement Table S3 |
 | `lfdepot` (F3)       | 0.855 (logit-transformed in NONMEM) | Supplement Table S3 |
-| `e_wt_cl`            | 0.923  | Supplement Table S3, footnote |
-| `e_wt_vc`            | 0.828  | Supplement Table S3, footnote |
-| `e_wt_vmax`          | 0.494  | Supplement Table S3, footnote |
-| `e_alb_cl`           | -1.30  | Supplement Table S3, footnote (reference 44 g/L) |
-| `e_psoriasis_cl`     | -0.372 | Supplement Table S3, footnote |
-| `e_healthy_vmax`          | -0.532 | Supplement Table S3, footnote |
+| `cov_wt_cl`            | 0.923  | Supplement Table S3, footnote |
+| `cov_wt_vc`            | 0.828  | Supplement Table S3, footnote |
+| `cov_wt_vmax`          | 0.494  | Supplement Table S3, footnote |
+| `cov_alb_cl`           | -1.30  | Supplement Table S3, footnote (reference 44 g/L) |
+| `cov_psoriasis_cl`     | -0.372 | Supplement Table S3, footnote |
+| `cov_healthy_vmax`          | -0.532 | Supplement Table S3, footnote |
 | BSV CL (21.7% CV)    | omega² = 0.04600 | Supplement Table S3 |
 | BSV V1 (17.3% CV)    | omega² = 0.02949 | Supplement Table S3 |
 | BSV V2 (29.0% CV)    | omega² = 0.08075 | Supplement Table S3 |
 | BSV Vmax (80.7% CV)  | omega² = 0.50151 | Supplement Table S3 |
 | BSV Kdes (37.8% CV)  | omega² = 0.13356 | Supplement Table S3 |
 | BSV ka (42.1% CV)    | omega² = 0.16319 | Supplement Table S3 |
-| `propSd` (16.4% CV)  | 0.164 | Supplement Table S3 (ADD ERR2, patients) |
+| `expSd` (16.4% CV)  | 0.164 | Supplement Table S3 (ADD ERR2, patients) |
 | Two-compartment ODEs | n/a | Supplement §1.3 and S2 NONMEM control stream |
 | TDVM = Vmax · exp(-Kdes·t) | n/a | Supplement Equation 1 |
 | Logit-transformed F3 | n/a | Supplement Equations 2-5 |
@@ -414,7 +414,7 @@ ggplot(typ_check, aes(x = time_d, y = nl_pct)) +
   ADD ERR2 = 16.4% CV for patients. The packaged model uses the patient
   value (ADD ERR2 = 0.164) since the target indication is moderate-to-
   severe atopic dermatitis. Users simulating the healthy-volunteer
-  cohort can replace `propSd` with 0.093 manually.
+  cohort can replace `expSd` with 0.093 manually.
 * Disease-state covariate decomposition: the source NONMEM `DIS` column
   is a 4-level categorical (0 = healthy, 1 = psoriasis, 2 = UC,
   3 = AD). Only two effects survived backward elimination (psoriasis

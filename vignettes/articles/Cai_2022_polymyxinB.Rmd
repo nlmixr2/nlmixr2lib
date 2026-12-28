@@ -58,7 +58,7 @@ The same information is available programmatically via the model's
 | Proportional residual error, `Y = F + F x EPS(1)` | Eq. 3 | Methods 2.4.1; Results 3.3 'Proportional error model was selected' |
 | `lcl` = log(1.72) | CL 1.72 L/h | Table 3, row 'theta CL' (RSE 8%; bootstrap median 1.72, 95% CI 1.44-1.99); Eq. 5 |
 | `lvc` = log(14.4) | V 14.4 L | Table 3, row 'theta V' (RSE 11%; bootstrap median 14.3, 95% CI 11.4-17.4); Eq. 6 |
-| `e_crcl_cl` = 0.681 | CrCL exponent on CL | Table 3, row 'CrCL on CL (theta 1)' (RSE 20%; bootstrap 95% CI 0.360-1.002); Eq. 5 |
+| `cov_crcl_cl` = 0.681 | CrCL exponent on CL | Table 3, row 'CrCL on CL (theta 1)' (RSE 20%; bootstrap 95% CI 0.360-1.002); Eq. 5 |
 | CrCL normalising constant 78.49 mL/min | -- | Eq. 5; Results 3.3 '78.49 is the median value of CrCL for the included patients' |
 | CrCL estimating equation | Cockcroft-Gault | Table 4 footnote |
 | `etalcl` variance | 0.326^2 = 0.1063 | Table 3, row 'omega CL [%]' = 32.6 (footnote: 'square root of between-subject variability') |

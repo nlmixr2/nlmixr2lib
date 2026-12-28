@@ -82,9 +82,9 @@ are collected here for review.
 | `lka` (ka)           | 0.18 /h      | 0.23 /h   | Table 2 / Table 3 `kapop`; Eq. 6 / Eq. 9 |
 | `lvc` (V/F)          | 192.42 L     | 196.43 L  | Table 2 / Table 3 `Vpop`; Eq. 7 / Eq. 10 |
 | `lcl` (CL/F)         | 9.3 L/h      | 9.3 L/h   | Table 2 / Table 3 `Clpop`; Eq. 8 / Eq. 11 |
-| `e_pod_cl`           | 0.16         | 0.33      | Table 2 / Table 3 `beta(PTP)`; Eq. 8 / Eq. 11 |
+| `cov_pod_cl`           | 0.16         | 0.33      | Table 2 / Table 3 `beta(PTP)`; Eq. 8 / Eq. 11 |
 | post-transplant reference | 67 months | 21 months | Eq. 8 / Eq. 11 denominator (`Cmean` of Eq. 1) |
-| `e_dose_mpa_mgd_cl`  | 0.77         | 1.27      | Table 2 / Table 3 `beta(TDD)`; Eq. 8 / Eq. 11 |
+| `cov_dose_mpa_mgd_cl`  | 0.77         | 1.27      | Table 2 / Table 3 `beta(TDD)`; Eq. 8 / Eq. 11 |
 | total-daily-dose reference | 1500 mg/day | 1500 mg/day | Eq. 8 / Eq. 11 denominator |
 | `etalka`             | SD 0.36      | SD 0.27   | Table 2 / Table 3 `omega(ka)` |
 | `etalvc`             | SD 0.52      | SD 0.09   | Table 2 / Table 3 `omega(V)` |

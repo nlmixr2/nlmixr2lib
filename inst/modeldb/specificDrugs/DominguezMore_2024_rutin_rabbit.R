@@ -111,9 +111,9 @@ DominguezMore_2024_rutin_rabbit <- function() {
     # Monolix's default logit-normal support, which V in L/kg satisfies),
     # while beta_k and beta_k12 are additive on the log scale.
     # ----------------------------------------------------------------------
-    e_form_rutin_extract_vc  <-  0.678 ; label("Extract-matrix shift on logit(V) (unitless)")         # Table 3: beta_V = 0.678 (RSE 9.6%)
-    e_form_rutin_extract_kel <-  0.625 ; label("Extract-matrix shift on log(k) (unitless)")             # Table 3: beta_k = 0.625 (RSE 19.7%)
-    e_form_rutin_extract_k12 <- -0.634 ; label("Extract-matrix shift on log(k12) (unitless)")           # Table 3: beta_k12 = -0.634 (RSE 43.6%)
+    cov_form_rutin_extract_vc  <-  0.678 ; label("Extract-matrix shift on logit(V) (unitless)")         # Table 3: beta_V = 0.678 (RSE 9.6%)
+    cov_form_rutin_extract_kel <-  0.625 ; label("Extract-matrix shift on log(k) (unitless)")             # Table 3: beta_k = 0.625 (RSE 19.7%)
+    cov_form_rutin_extract_k12 <- -0.634 ; label("Extract-matrix shift on log(k12) (unitless)")           # Table 3: beta_k12 = -0.634 (RSE 43.6%)
 
     # ----------------------------------------------------------------------
     # Inter-individual variability. Table 3's sub-heading is "Standard
@@ -144,11 +144,11 @@ DominguezMore_2024_rutin_rabbit <- function() {
     # ----------------------------------------------------------------------
     vcpop   <- exp(lvc)
     logitvc <- log(vcpop / (1 - vcpop)) +
-      e_form_rutin_extract_vc * FORM_RUTIN_EXTRACT
+      cov_form_rutin_extract_vc * FORM_RUTIN_EXTRACT
     vc <- expit(logitvc)
 
-    kel <- exp(lkel + e_form_rutin_extract_kel * FORM_RUTIN_EXTRACT + etalkel)
-    k12 <- exp(lk12 + e_form_rutin_extract_k12 * FORM_RUTIN_EXTRACT + etalk12)
+    kel <- exp(lkel + cov_form_rutin_extract_kel * FORM_RUTIN_EXTRACT + etalkel)
+    k12 <- exp(lk12 + cov_form_rutin_extract_k12 * FORM_RUTIN_EXTRACT + etalk12)
     k21 <- exp(lk21 + etalk21)
 
     # ----------------------------------------------------------------------

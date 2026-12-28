@@ -58,7 +58,6 @@ Rayner_2013_oseltamivir_shedding <- function() {
       ),
       units = "ng*h/mL",
       type = "continuous",
-      reference_category = "0 ng*h/mL (placebo)",
       notes = paste(
         "Rayner 2013 Methods, 'Determination of plasma drug exposures': individual",
         "post hoc PK parameter estimates from the companion Kamal 2013 population PK",
@@ -75,7 +74,8 @@ Rayner_2013_oseltamivir_shedding <- function() {
         "the two symptom endpoints, which is the paper's headline finding of a common",
         "roughly 14,000 ng*h/mL threshold. For orientation, the average AUC0-24 at",
         "the approved 75 mg BID regimen is about 6,000 ng*h/mL (Discussion).",
-        "Generate this column with modellib('Kamal_2013_oseltamivir')."
+        "Generate this column with modellib('Kamal_2013_oseltamivir').",
+        "Reference: 0 ng*h/mL (placebo)."
       ),
       source_name = "AUC0-24"
     ),
@@ -87,7 +87,6 @@ Rayner_2013_oseltamivir_shedding <- function() {
       ),
       units = "nM",
       type = "continuous",
-      reference_category = "0.18 nM (influenza A/Texas/36/91 (H1N1), study 1 / PV15616)",
       notes = paste(
         "Takes exactly two values in this dataset: 0.18 +/- 0.11 nM for influenza",
         "A/Texas/36/91 (H1N1) inoculated in study 1, and 16.76 +/- 4.10 nM for",
@@ -104,7 +103,8 @@ Rayner_2013_oseltamivir_shedding <- function() {
         "largest of the three endpoints' IC50 effects, and the univariable",
         "relationship for this endpoint was nominally significant (P = 0.026,",
         "Table 2), so the multivariable analysis is what establishes that strain",
-        "identity does not drive the exposure-response relationship."
+        "identity does not drive the exposure-response relationship.",
+        "Reference: 0.18 nM (influenza A/Texas/36/91 (H1N1), study 1 / PV15616)."
       ),
       source_name = "IC50"
     )
@@ -160,9 +160,9 @@ Rayner_2013_oseltamivir_shedding <- function() {
     # variable:
     #
     #   h(t) = h0(t) * exp(
-    #       e_auc_oselcarb_mid_haz  * I(auc_cut1 < AUC <= auc_cut2)
-    #     + e_auc_oselcarb_high_haz * I(AUC > auc_cut2)
-    #     + e_ic50_neuraminidase_haz * I(IC50 > ic50_ref) )
+    #       cov_auc_oselcarb_mid_haz  * I(auc_cut1 < AUC <= auc_cut2)
+    #     + cov_auc_oselcarb_high_haz * I(AUC > auc_cut2)
+    #     + cov_ic50_neuraminidase_haz * I(IC50 > ic50_ref) )
     #
     # The coefficients below are the natural logs of the printed hazard
     # ratios, which is the scale the Cox model estimates on.
@@ -205,13 +205,13 @@ Rayner_2013_oseltamivir_shedding <- function() {
     # duration. The high-vs-middle hazard ratio implied by these two
     # estimates is 2.42 / 1.72 = 1.407, matching the 1.40 printed for
     # that pairwise comparison in the same table.
-    e_auc_oselcarb_mid_haz  <- log(1.72); label("Log hazard ratio for cessation of viral shedding, drug-treated OC AUC0-24 group vs placebo; log scale; HR 1.72 (unitless)")  # Rayner 2013 Table 6: HR 1.72 (95% CI 0.98, 3.03), P = 0.059
-    e_auc_oselcarb_high_haz <- log(2.42); label("Log hazard ratio for cessation of viral shedding, high OC AUC0-24 group vs placebo; log scale; HR 2.42 (unitless)")           # Rayner 2013 Table 6: HR 2.42 (95% CI 1.20, 4.84), P = 0.013
+    cov_auc_oselcarb_mid_haz  <- log(1.72); label("Log hazard ratio for cessation of viral shedding, drug-treated OC AUC0-24 group vs placebo; log scale; HR 1.72 (unitless)")  # Rayner 2013 Table 6: HR 1.72 (95% CI 0.98, 3.03), P = 0.059
+    cov_auc_oselcarb_high_haz <- log(2.42); label("Log hazard ratio for cessation of viral shedding, high OC AUC0-24 group vs placebo; log scale; HR 2.42 (unitless)")           # Rayner 2013 Table 6: HR 2.42 (95% CI 1.20, 4.84), P = 0.013
 
     # Negative: subjects inoculated with influenza B/Yamagata cleared
     # virus later, but the effect is not significant (P = 0.136) and its
     # CI spans 1.
-    e_ic50_neuraminidase_haz <- log(0.66); label("Log hazard ratio for cessation of viral shedding, influenza B/Yamagata (IC50 16.76 nM) vs influenza A/Texas (IC50 0.18 nM); log scale; HR 0.66 (unitless)")  # Rayner 2013 Table 6: HR 0.66 (95% CI 0.38, 1.14), P = 0.136
+    cov_ic50_neuraminidase_haz <- log(0.66); label("Log hazard ratio for cessation of viral shedding, influenza B/Yamagata (IC50 16.76 nM) vs influenza A/Texas (IC50 0.18 nM); log scale; HR 0.66 (unitless)")  # Rayner 2013 Table 6: HR 0.66 (95% CI 0.38, 1.14), P = 0.136
 
     # No IIV: a Cox regression on one event time per subject has no
     # subject-level random effect.
@@ -244,9 +244,9 @@ Rayner_2013_oseltamivir_shedding <- function() {
     #    hazard is h(t) = h0(t) * hr for any baseline h0(t) the user
     #    supplies. hr is the quantity to gate against Table 6.
     # ------------------------------------------------------------------
-    lhr <- e_auc_oselcarb_mid_haz * aucMid +
-      e_auc_oselcarb_high_haz * aucHigh +
-      e_ic50_neuraminidase_haz * highIc50
+    lhr <- cov_auc_oselcarb_mid_haz * aucMid +
+      cov_auc_oselcarb_high_haz * aucHigh +
+      cov_ic50_neuraminidase_haz * highIc50
 
     hr <- exp(lhr)
   })

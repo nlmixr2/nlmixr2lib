@@ -72,11 +72,11 @@ collects them in one place for review.
 | `lka` (Ka, fixed) | 0.08 1/h | Abstract; final-model equation box after Table 2 ("Ka = 0.08"). Fixed, not estimated -- Results / Modeling: "the data from the absorption phase were not available; thus, Ka was fixed according to the initiate information [10]". |
 | `lcl` (CL/F) | 56.7 L/h | Table 2, "Typical values / CL/F, L/h" (RSE 33%; bootstrap median 55.64, 95% CI 48.62-59.32) |
 | `lvc` (V/F) | 674 L | Table 2, "Typical values / V/F, L" (RSE 34%; bootstrap median 660.02, 95% CI 600.86-691.07) |
-| `e_ast_cl` | -0.298 | Final-model equation box printed after Table 2: `CL/F = 56.7 * (AST/26.6)^-0.298 * theta`. Table 2 prints the same estimate rounded to -0.30 (RSE 17%, bootstrap 95% CI -0.38 to -0.21). |
+| `cov_ast_cl` | -0.298 | Final-model equation box printed after Table 2: `CL/F = 56.7 * (AST/26.6)^-0.298 * theta`. Table 2 prints the same estimate rounded to -0.30 (RSE 17%, bootstrap 95% CI -0.38 to -0.21). |
 | AST reference value | 26.6 U/L | Table 1, study-population median AST (range 10.5-187) |
-| `e_conmed_paclitaxel_cl` | 0.58 | Table 2, "The effect of co-administration on CL/F / Combined with paclitaxel" (RSE 9%; bootstrap 0.60, 95% CI 0.52-0.67) |
-| `e_conmed_antineo_other_cl` | 1.60 | Table 2, "Combined with other drugs" (RSE 27%; bootstrap 1.60, 95% CI 1.35-1.90) |
-| `e_conmed_antineo_none_cl` | 1.38 | Table 2, "Monotherapy" (RSE 38%; bootstrap 1.39) |
+| `cov_conmed_paclitaxel_cl` | 0.58 | Table 2, "The effect of co-administration on CL/F / Combined with paclitaxel" (RSE 9%; bootstrap 0.60, 95% CI 0.52-0.67) |
+| `cov_conmed_antineo_other_cl` | 1.60 | Table 2, "Combined with other drugs" (RSE 27%; bootstrap 1.60, 95% CI 1.35-1.90) |
+| `cov_conmed_antineo_none_cl` | 1.38 | Table 2, "Monotherapy" (RSE 38%; bootstrap 1.39) |
 | Reference category (theta = 1) | 1 | Table 2, "Combined with monoclonal antibodies" is printed as 1 with no RSE |
 | `etalcl` | omega^2 = 0.037583 | Table 2, "Interindividual variation, % / CL/F" = 19.57% (RSE 47%). Exponential IIV model (Eq. 1); omega^2 = log(0.1957^2 + 1). |
 | `propSd` | 0.3067 | Table 2, "Residual / Proportional, %" = 30.67% (RSE 33%) |

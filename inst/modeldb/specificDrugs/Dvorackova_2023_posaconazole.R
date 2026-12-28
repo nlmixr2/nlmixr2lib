@@ -22,7 +22,7 @@ Dvorackova_2023_posaconazole <- function() {
         "Time-fixed per subject (recorded at the beginning of therapy; Dvorackova 2023 Table 1).",
         "The only covariate retained in the final model (Dvorackova 2023 Table 3: p = 0.012 for age on CL/F;",
         "all other tested covariates had p > 0.05). Enters log-linearly and UNCENTERED on apparent clearance:",
-        "CL/F = CL/F_pop * exp(e_age_cl * AGE), per the printed model equation",
+        "CL/F = CL/F_pop * exp(cov_age_cl * AGE), per the printed model equation",
         "log(CL/F) = log(CL/F_pop) + beta_CL/F_age * age + eta_CL/F (Dvorackova 2023 Section 2.2).",
         "Because age is uncentered, the typical value lcl = log(8.8) is the mathematical intercept at AGE = 0,",
         "not a value attained by any study subject; at the cohort median age of 56 years the typical CL/F is",
@@ -121,7 +121,7 @@ Dvorackova_2023_posaconazole <- function() {
     # far too small to motivate the paper's 200/300/400 mg age-banded
     # dosing proposal. See the vignette for this check in full.
     # ====================================================================
-    e_age_cl <- -0.009; label("Log-linear effect of age on apparent clearance; CL/F ~ exp(e_age_cl * AGE) (1/year)")  # Dvorackova 2023 Table 2: beta_CL/F_age = -0.009, R.S.E. 63.0 percent
+    cov_age_cl <- -0.009; label("Log-linear effect of age on apparent clearance; CL/F ~ exp(cov_age_cl * AGE) (1/year)")  # Dvorackova 2023 Table 2: beta_CL/F_age = -0.009, R.S.E. 63.0 percent
 
     # ====================================================================
     # Inter-individual variability (Dvorackova 2023 Table 2, 'Standard
@@ -170,7 +170,7 @@ Dvorackova_2023_posaconazole <- function() {
     # ====================================================================
     ka <- exp(lka + etalka)
     vc <- exp(lvc + etalvc)
-    cl <- exp(lcl + e_age_cl * AGE + etalcl)
+    cl <- exp(lcl + cov_age_cl * AGE + etalcl)
 
     # ====================================================================
     # 2. Micro-constants

@@ -102,10 +102,10 @@ Gwee_2020_ivermectin <- function() {
     lq <- log(13.7); label("Apparent intercompartmental clearance Q/F at 37.55 kg (L/h)") # S1 Table row 'TVQ, L/h' = 13.7 (RSE 14%); S1 Text Q/F equation
     lvp <- log(344); label("Apparent peripheral volume Vp/F at 37.55 kg (L)") # S1 Table row 'TVVp, L' = 344 (RSE 14%); S1 Text Vp/F equation
 
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # S1 Table row 'Exponent for body weight on clearance' = '0.75 fixed'
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vc/F (unitless)") # S1 Table row 'Exponent for body weight on central volume (theta WT,Vc)' = '1 fixed'
-    e_wt_q <- fixed(0.75); label("Allometric exponent of body weight on Q/F (unitless)") # S1 Table row labelled 'clearance' but with symbol 'theta WT,Q' = '0.75 fixed'
-    e_wt_vp <- fixed(1); label("Allometric exponent of body weight on Vp/F (unitless)") # S1 Table row labelled 'central volume' but with symbol 'theta WT,Vp' = '1 fixed'
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # S1 Table row 'Exponent for body weight on clearance' = '0.75 fixed'
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vc/F (unitless)") # S1 Table row 'Exponent for body weight on central volume (theta WT,Vc)' = '1 fixed'
+    cov_wt_q <- fixed(0.75); label("Allometric exponent of body weight on Q/F (unitless)") # S1 Table row labelled 'clearance' but with symbol 'theta WT,Q' = '0.75 fixed'
+    cov_wt_vp <- fixed(1); label("Allometric exponent of body weight on Vp/F (unitless)") # S1 Table row labelled 'central volume' but with symbol 'theta WT,Vp' = '1 fixed'
 
     # S1 Table 'Between subject variability (%CV)' block. The value column is
     # printed one row above its labels: 10 values (4 CVs then 6 correlations
@@ -130,10 +130,10 @@ Gwee_2020_ivermectin <- function() {
 
   model({
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 37.55)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 37.55)^e_wt_vc
-    q <- exp(lq + etalq) * (WT / 37.55)^e_wt_q
-    vp <- exp(lvp + etalvp) * (WT / 37.55)^e_wt_vp
+    cl <- exp(lcl + etalcl) * (WT / 37.55)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 37.55)^cov_wt_vc
+    q <- exp(lq + etalq) * (WT / 37.55)^cov_wt_q
+    vp <- exp(lvp + etalvp) * (WT / 37.55)^cov_wt_vp
 
     kel <- cl / vc
     k12 <- q / vc

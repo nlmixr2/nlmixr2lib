@@ -23,7 +23,7 @@ Hood_2021_medi7836 <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (ADA-negative post-baseline)",
-      notes = "1 = subject became ADA-positive post-baseline at any visit (Hood 2021 Table 1: 21/24 active subjects, 87.5%); 0 = ADA-negative throughout. Linear fractional effect on apparent clearance per Hood 2021 Eq. 5: CL/F = (CL/F)_pop * (1 + e_ada_pos_cl * ADA_POS). The paper used post-baseline ADA status as a fixed (not time-varying) covariate, which the authors discuss as a limitation that may have biased the estimate.",
+      notes = "1 = subject became ADA-positive post-baseline at any visit (Hood 2021 Table 1: 21/24 active subjects, 87.5%); 0 = ADA-negative throughout. Linear fractional effect on apparent clearance per Hood 2021 Eq. 5: CL/F = (CL/F)_pop * (1 + cov_ada_pos_cl * ADA_POS). The paper used post-baseline ADA status as a fixed (not time-varying) covariate, which the authors discuss as a limitation that may have biased the estimate.",
       source_name = "ADA"
     )
   )
@@ -68,7 +68,7 @@ Hood_2021_medi7836 <- function() {
     koff <- fixed(0.69);   label("Dissociation rate Koff; from Biacore (1/day)")                    # Hood 2021 Section 2.5: Koff = 0.69 day^-1
 
     # Covariate: ADA-positive post-baseline on CL/F (linear fractional, Hood Eq. 5).
-    e_ada_pos_cl <- 0.717; label("Fractional increase in CL/F for ADA-positive post-baseline subjects (unitless)") # Hood 2021 Table 2: ADA CL Increase = 71.7% [17.3-155%]
+    cov_ada_pos_cl <- 0.717; label("Fractional increase in CL/F for ADA-positive post-baseline subjects (unitless)") # Hood 2021 Table 2: ADA CL Increase = 71.7% [17.3-155%]
 
     # IIV (log-normal); paper reports CV%, so omega^2 = log(1 + CV^2). Diagonal omega
     # used here: Hood 2021 mentions correlations between PK omegas were estimated
@@ -106,7 +106,7 @@ Hood_2021_medi7836 <- function() {
 
     # Individual PK parameters.
     ka  <- exp(lka)
-    cl  <- exp(lcl + etalcl) * (1 + e_ada_pos_cl * ADA_POS)
+    cl  <- exp(lcl + etalcl) * (1 + cov_ada_pos_cl * ADA_POS)
     vc  <- exp(lvc + etalvc)
     vp  <- exp(lvp + etalvp)
     q   <- exp(lq  + etalq)

@@ -67,14 +67,14 @@ str(mod$population)
 | `lq` | log(56.8) L/h per 70 kg | Table 3, theta Q mean |
 | `lvc` | log(52.0) L per 70 kg | Table 3, theta V1 mean |
 | `lvp` | log(70.4) L per 70 kg | Table 3, theta V2 mean |
-| `ltm50_cl` | log(42.5) weeks | Table 3, theta TE50 mean |
+| `ltmat50` | log(42.5) weeks | Table 3, theta TE50 mean |
 | `lhill_cl` | log(2.45) | Table 3, theta Hill mean |
-| `e_wt_cl`, `e_wt_q` | 0.75 (fixed) | Methods equation 5 |
-| `e_wt_vc`, `e_wt_vp` | 1 (fixed) | Methods equation 5 |
-| `e_occ2_cl` | 0.31 | Table 3, f CL = 1.31 |
-| `e_occ2_q` | 0.02 | Table 3, f Q = 1.02 |
-| `e_occ2_vc` | 0.50 | Table 3, f V1 = 1.50 |
-| `e_occ2_vp` | -0.14 | Table 3, f V2 = 0.86 |
+| `cov_wt_cl`, `cov_wt_q` | 0.75 (fixed) | Methods equation 5 |
+| `cov_wt_vc`, `cov_wt_vp` | 1 (fixed) | Methods equation 5 |
+| `cov_occ2_cl` | 0.31 | Table 3, f CL = 1.31 |
+| `cov_occ2_q` | 0.02 | Table 3, f Q = 1.02 |
+| `cov_occ2_vc` | 0.50 | Table 3, f V1 = 1.50 |
+| `cov_occ2_vp` | -0.14 | Table 3, f V2 = 0.86 |
 | Postmenstrual age = 4 x age (months) + 40 weeks | -- | supplement WinBUGS code, `logthetaMean[i, 1]` |
 | Occasion switch `expit(t - 30)` | -- | supplement ODE component (`NNN` = 1, `TCL50` = 30) and WinBUGS `Vc[i]` |
 | IIV covariance (CL, Q, V1, V2) | see model | Table 2S, Omega posterior means |
@@ -412,8 +412,8 @@ stopifnot(
 
 - **Posterior means as point estimates.** Table 3 and Table 2S report the
   posterior mean and 90% highest-density interval; the model uses the means.
-  The fractional occasion changes `fP` are entered as `e_occ2_<param> = fP - 1`
-  so that the occasion-2 value is `P * (1 + e_occ2_<param>)`, which is the
+  The fractional occasion changes `fP` are entered as `cov_occ2_<param> = fP - 1`
+  so that the occasion-2 value is `P * (1 + cov_occ2_<param>)`, which is the
   ratio the paper reports.
 - **Occasion switch follows the authors' code.** The text describes the two
   occasions as separate parameter sets. The deposited WinBUGS / Component

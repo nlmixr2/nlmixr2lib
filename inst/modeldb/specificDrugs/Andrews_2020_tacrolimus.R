@@ -91,17 +91,17 @@ Andrews_2020_tacrolimus <- function() {
     # estimated exponent on CL/F and fixed exponent on volume of distribution
     # of the central compartment (1) and volume of distribution of the
     # peripheral compartment (1)'.
-    e_wt_cl <- 0.62; label("Allometric exponent of (WT/70) on CL/F (unitless)") # Table 4 final 'Allometric scaling on CL' = 0.62 (RSE 20%); Equation (2)
-    e_wt_vc <- fixed(1); label("Allometric exponent of (WT/70) on V1/F (unitless)") # Results 3.2.1, fixed exponent (1)
-    e_wt_vp <- fixed(1); label("Allometric exponent of (WT/70) on V2/F (unitless)") # Results 3.2.1, fixed exponent (1)
+    cov_wt_cl <- 0.62; label("Allometric exponent of (WT/70) on CL/F (unitless)") # Table 4 final 'Allometric scaling on CL' = 0.62 (RSE 20%); Equation (2)
+    cov_wt_vc <- fixed(1); label("Allometric exponent of (WT/70) on V1/F (unitless)") # Results 3.2.1, fixed exponent (1)
+    cov_wt_vp <- fixed(1); label("Allometric exponent of (WT/70) on V2/F (unitless)") # Results 3.2.1, fixed exponent (1)
 
     # Covariate effects on CL/F, Equation (2):
     #   CL/F = 36.6 * (weight/70)^0.62
     #          * [(1.0, if CYP3A5*3/*3) or (1.4, if CYP3A5*1/*3 or *1/*1)]
     #          * (Hematocrit/0.29)^-0.6 * (Creatinine/84)^-0.1
-    e_cyp3a5_expr_cl <- 1.4; label("CYP3A5 expresser (*1/*1 or *1/*3) multiplier on CL/F (unitless)") # Table 4 final 'CYP3A5*1/*1 or *1/*3' = 1.4; Equation (2)
-    e_hct_cl <- -0.60; label("Haematocrit power exponent on CL/F, centred at 0.29 L/L (unitless)") # Table 4 final 'Hematocrit (L/L)' = -0.60; Equation (2)
-    e_creat_cl <- -0.1; label("Serum creatinine power exponent on CL/F, centred at 84 umol/L (unitless)") # Table 4 final 'Creatinine (umol/L)' = -0.1; Equation (2)
+    cov_cyp3a5_expr_cl <- 1.4; label("CYP3A5 expresser (*1/*1 or *1/*3) multiplier on CL/F (unitless)") # Table 4 final 'CYP3A5*1/*1 or *1/*3' = 1.4; Equation (2)
+    cov_hct_cl <- -0.60; label("Haematocrit power exponent on CL/F, centred at 0.29 L/L (unitless)") # Table 4 final 'Hematocrit (L/L)' = -0.60; Equation (2)
+    cov_creat_cl <- -0.1; label("Serum creatinine power exponent on CL/F, centred at 84 umol/L (unitless)") # Table 4 final 'Creatinine (umol/L)' = -0.1; Equation (2)
 
     # Diagonal IIV. Table 4 reports IIV as %CV; variances on the log scale are
     # omega^2 = log(1 + CV^2) (same convention as the Andrews 2017 and 2019
@@ -127,21 +127,21 @@ Andrews_2020_tacrolimus <- function() {
   model({
     # CYP3A5 expresser multiplier on CL/F; non-expresser reference = 1.0
     # (Equation 2).
-    f_cyp3a5 <- 1 + (e_cyp3a5_expr_cl - 1) * CYP3A5_EXPR
+    f_cyp3a5 <- 1 + (cov_cyp3a5_expr_cl - 1) * CYP3A5_EXPR
 
     # Haematocrit (canonical percent scale; 29% = 0.29 L/L) and serum
     # creatinine power effects on CL/F (Equation 2).
-    f_hct <- (HCT / 29)^e_hct_cl
-    f_creat <- (CREAT / 84)^e_creat_cl
+    f_hct <- (HCT / 29)^cov_hct_cl
+    f_creat <- (CREAT / 84)^cov_creat_cl
 
     wt70 <- WT / 70
 
     tlag <- exp(ltlag)
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * wt70^e_wt_cl * f_cyp3a5 * f_hct * f_creat
-    vc <- exp(lvc + etalvc) * wt70^e_wt_vc
+    cl <- exp(lcl + etalcl) * wt70^cov_wt_cl * f_cyp3a5 * f_hct * f_creat
+    vc <- exp(lvc + etalvc) * wt70^cov_wt_vc
     q <- exp(lq)
-    vp <- exp(lvp + etalvp) * wt70^e_wt_vp
+    vp <- exp(lvp + etalvp) * wt70^cov_wt_vp
 
     kel <- cl / vc
     k12 <- q / vc

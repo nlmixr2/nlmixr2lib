@@ -76,7 +76,7 @@ to 42.0 years, mean weights 63.1 to 95.6 kg) dosed 2.5 to 50 mg (Table S2).
 | PED9M definition (1 for 9 months to <18 years, else 0) | Methods, text after the equations |
 | `lka`, `lcl`, `lvc`, `lq`, `lvp` | Table 2, theta1 to theta5 |
 | `lgamma` (theta6), `logitifdepot50` (theta7) | Table 2 |
-| `e_wt_vc` (theta8), `e_wt_cl` (theta9), `e_age_q` (theta10), `e_ped9m_ka` (theta11) | Table 2 |
+| `cov_wt_vc` (theta8), `cov_wt_cl` (theta9), `cov_age_q` (theta10), `cov_ped9m_ka` (theta11) | Table 2 |
 | `cyp3a4_hill` (theta12), `cyp3a4_t50` (theta13), `cyp3a4_birth` (theta15), all FIXED | Table 2; maturation from Bouillon-Pichault 2011 (reference 10) |
 | `fdepot_capsule` (theta14, FIXED) | Table 2; Methods text "equal to 1.1 for subjects receiving neonatal formulation" |
 | `etalka`, block `etalcl` / `etalvc` / `etalvp` / `etalq` | Table 2 random effects (variances and covariances) |

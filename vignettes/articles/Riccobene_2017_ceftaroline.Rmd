@@ -99,16 +99,16 @@ the source it came from.
 | `lq_ceftaroline` (Qc) | 8.47 L/h | Suppl. Table S2, theta9; Suppl. Eq. S1 `Qc_i` |
 | `lvp_ceftaroline` (Vp1c) | 10 L | Suppl. Table S2, theta10; Suppl. Eq. S1 `Vpc_i` |
 | `lcl_hemodialysis_ceftaroline` (CLdial) | 10.9 L/h | Suppl. Table S2, theta14; Suppl. Eq. S1 dialysis branch |
-| `e_wt_cl_q` | 0.75, fixed | Suppl. Table S2, `(WT/70)^0.75` rows |
-| `e_wt_vc_vp` | 1, fixed | Suppl. Table S2, `(WT/70)^1` rows |
-| `e_crcl_cl_ceftaroline` | 0.472 | Suppl. Table S2, theta11; Suppl. Eq. S1 COV3 |
-| `e_age_cl_ceftaroline` | -0.807 | Suppl. Table S2, theta13; Suppl. Eq. S1 COV5 |
-| `e_dis_healthy_cl_ceftaroline` | 3.23 | Suppl. Table S2, theta16; Suppl. Eq. S1 COV7 |
-| `e_dis_healthy_vc_ceftaroline` | 4.33 | Suppl. Table S2, theta15; Suppl. Eq. S1 COV6 |
-| `e_rrt_hemodial_status_cl_ceftaroline` | 0.331 | Suppl. Table S2, theta12; Suppl. Eq. S1 COV4 |
+| `cov_wt_cl_q` | 0.75, fixed | Suppl. Table S2, `(WT/70)^0.75` rows |
+| `cov_wt_vc_vp` | 1, fixed | Suppl. Table S2, `(WT/70)^1` rows |
+| `cov_crcl_cl_ceftaroline` | 0.472 | Suppl. Table S2, theta11; Suppl. Eq. S1 COV3 |
+| `cov_age_cl_ceftaroline` | -0.807 | Suppl. Table S2, theta13; Suppl. Eq. S1 COV5 |
+| `cov_dis_healthy_cl_ceftaroline` | 3.23 | Suppl. Table S2, theta16; Suppl. Eq. S1 COV7 |
+| `cov_dis_healthy_vc_ceftaroline` | 4.33 | Suppl. Table S2, theta15; Suppl. Eq. S1 COV6 |
+| `cov_rrt_hemodial_status_cl_ceftaroline` | 0.331 | Suppl. Table S2, theta12; Suppl. Eq. S1 COV4 |
 | `tmat50` (TM50MAT) | 47.7 weeks, fixed | Suppl. Table S2 [FIXED]; Suppl. Eq. S1 `FPMA_i` |
 | `hill_mat` (HillMAT) | 1.6 | Suppl. Table S2, theta17; Suppl. Eq. S1 `FPMA_i` |
-| `e_page_vc_ceftaroline` (Bvol) | 1.71 | Suppl. Table S2, theta18; Suppl. Eq. S1 COV9 |
+| `cov_page_vc_ceftaroline` (Bvol) | 1.71 | Suppl. Table S2, theta18; Suppl. Eq. S1 COV9 |
 | `thalf_vc_ceftaroline` (Tvol) | 5.51 weeks | Suppl. Table S2, theta19; Suppl. Eq. S1 COV9 |
 | 4x4 IIV block on CLcf, Vccf, CLc, Vcc | see model file | Suppl. Table S2, Inter-individual Variability |
 | `etalka` | 0.114, fixed | Suppl. Table S2, `VAR(ka1cf)`, CI printed as (0.114, 0.114) |

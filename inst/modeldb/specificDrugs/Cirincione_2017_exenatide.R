@@ -69,10 +69,10 @@ Cirincione_2017_exenatide <- function() {
   ini({
     # Structural parameters — Cirincione 2017 Table 2 (reference CRCL = 80 mL/min/1.73 m^2, reference WT = 84.8 kg)
     lcl       <- log(4.58);  label("Linear clearance at reference CRCL (L/h)")                      # Table 2: Cl_int = 4.58 L/h
-    e_crcl_cl <- 0.838;      label("Power effect of CRCL (MDRD eGFR) on linear clearance (unitless)") # Table 2: Cl_eGFR = 0.838
+    cov_crcl_cl <- 0.838;      label("Power effect of CRCL (MDRD eGFR) on linear clearance (unitless)") # Table 2: Cl_eGFR = 0.838
     lq       <- log(3.72);   label("Intercompartmental clearance (L/h)")                           # Table 2: Cld = 3.72 L/h
     lvc      <- log(7.03);   label("Central volume at reference body weight (L)")                   # Table 2: Vc_int = 7.03 L
-    e_wt_vc  <- 2.67;        label("Power effect of body weight on central volume (unitless)")       # Table 2: Vc_wtkg = 2.67
+    cov_wt_vc  <- 2.67;        label("Power effect of body weight on central volume (unitless)")       # Table 2: Vc_wtkg = 2.67
     lvp      <- log(7.04);   label("Peripheral volume (L)")                                          # Table 2: Vp = 7.04 L
     lvmax    <- log(1.55);   label("Maximum Michaelis-Menten clearance (ug/h)")                     # Table 2: Vmax = 1.55 ug/h
     lkm      <- log(0.567);  label("Michaelis-Menten constant for saturable clearance (ng/mL)")      # Table 2: Km = 567 pg/mL = 0.567 ng/mL (expressed in concentration units matching Cc = central(ug)/vc(L))
@@ -88,16 +88,16 @@ Cirincione_2017_exenatide <- function() {
     etalkm ~ log(1 + 0.957^2)                                                                        # Table 2: CV Km = 95.7%
 
     # Residual error — Table 2 / NONMEM $TABLE reports log-scale SDs per study
-    expSdOther  <- 0.373; label("Log-scale residual SD, all studies other than 1 and 5 (unitless)")             # Table 2: residual sigma, other studies = 0.373
-    expSdStudy1 <- 0.39;  label("Log-scale residual SD, Study 1 assay (unitless)")                              # Table 2: residual sigma, Study 1 = 0.39
-    expSdStudy5 <- 0.08;  label("Log-scale residual SD, Study 5 assay (unitless)")                              # Table 2: residual sigma, Study 5 = 0.08
+    expSd_other  <- 0.373; label("Log-scale residual SD, all studies other than 1 and 5 (unitless)")             # Table 2: residual sigma, other studies = 0.373
+    expSd_study1 <- 0.39;  label("Log-scale residual SD, Study 1 assay (unitless)")                              # Table 2: residual sigma, Study 1 = 0.39
+    expSd_study5 <- 0.08;  label("Log-scale residual SD, Study 5 assay (unitless)")                              # Table 2: residual sigma, Study 5 = 0.08
   })
 
   model({
     # Individual PK parameters
-    cl    <- exp(lcl + etalcl) * (CRCL / 80)^e_crcl_cl
+    cl    <- exp(lcl + etalcl) * (CRCL / 80)^cov_crcl_cl
     q     <- exp(lq)
-    vc    <- exp(lvc + etalvc) * (WT / 84.8)^e_wt_vc
+    vc    <- exp(lvc + etalvc) * (WT / 84.8)^cov_wt_vc
     vp    <- exp(lvp)
     vmax  <- exp(lvmax)
     km    <- exp(lkm + etalkm)
@@ -133,7 +133,7 @@ Cirincione_2017_exenatide <- function() {
     Cc <- (central / vc) * 1000
 
     # Residual error: a single model switched by binary study indicators (STUDY1, STUDY5)
-    expSd <- expSdStudy1 * STUDY1 + expSdStudy5 * STUDY5 + expSdOther * (1 - STUDY1 - STUDY5)
+    expSd <- expSd_study1 * STUDY1 + expSd_study5 * STUDY5 + expSd_other * (1 - STUDY1 - STUDY5)
     Cc ~ lnorm(expSd)
   })
 }

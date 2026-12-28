@@ -31,6 +31,8 @@ Tong_2026_amikacin_gentamicin_tobramycin <- function() {
   # The same states carry whichever aminoglycoside the subject received
   # (TRT_AMIKACIN / TRT_GENTAMICIN / TRT_TOBRAMYCIN). Serum concentrations
   # (Methods, 'Patient Data Collection').
+  paper_specific_parameters <- c("ltdec50")
+
   compartmentData <- list(
     central = list(analyte = "amikacin, gentamicin or tobramycin", units = "mg", specimen = "serum", verified = TRUE),
     peripheral1 = list(
@@ -240,18 +242,18 @@ Tong_2026_amikacin_gentamicin_tobramycin <- function() {
     # Allometric exponents, fixed (Results, 'Population Pharmacokinetic
     # Model': 'exponents fixed at 0.75 for clearance and inter-compartmental
     # clearance and 1 for central and peripheral volumes').
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of WTallo on CL and Q (unitless)") # Table 2 '(WTallo/70)^0.75'; control stream '** 0.75'
-    e_wt_vc <- fixed(1); label("Allometric exponent of WTallo on Vc and Vp (unitless)") # Table 2 '(WTallo/70)'; control stream 'WT_USE/70'
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of WTallo on CL and Q (unitless)") # Table 2 '(WTallo/70)^0.75'; control stream '** 0.75'
+    cov_wt_vc <- fixed(1); label("Allometric exponent of WTallo on Vc and Vp (unitless)") # Table 2 '(WTallo/70)'; control stream 'WT_USE/70'
 
     # Drug and disease factors on the PK parameters (multiplicative).
-    e_trt_tobramycin_cl <- 1.17; label("Tobramycin factor on clearance relative to amikacin (unitless)") # Table 2 'Tobramycin factor on CL' = 1.17 (RSE 2.5%); control stream THETA(10)
-    e_trt_gentamicin_cl <- 1.11; label("Gentamicin factor on clearance relative to amikacin (unitless)") # Table 2 'Gentamicin factor on CL' = 1.11 (RSE 2.3%); control stream THETA(11)
-    e_dis_cf_cl <- 1.06; label("Cystic-fibrosis factor on clearance (unitless)") # Table 2 'Cystic fibrosis factor on CL' = 1.06 (RSE 3.8%); control stream THETA(12)
-    e_trt_amikacin_q <- 0.84; label("Amikacin factor on inter-compartmental clearance (unitless)") # Table 2 'Amikacin factor on Q' = 0.84 (RSE 8.4%); control stream THETA(13)
-    e_trt_amikacin_vp <- 1.41; label("Amikacin factor on peripheral volume (unitless)") # Table 2 'Amikacin factor on Vp' = 1.41 (RSE 12.6%); control stream THETA(14)
+    cov_trt_tobramycin_cl <- 1.17; label("Tobramycin factor on clearance relative to amikacin (unitless)") # Table 2 'Tobramycin factor on CL' = 1.17 (RSE 2.5%); control stream THETA(10)
+    cov_trt_gentamicin_cl <- 1.11; label("Gentamicin factor on clearance relative to amikacin (unitless)") # Table 2 'Gentamicin factor on CL' = 1.11 (RSE 2.3%); control stream THETA(11)
+    cov_dis_cf_cl <- 1.06; label("Cystic-fibrosis factor on clearance (unitless)") # Table 2 'Cystic fibrosis factor on CL' = 1.06 (RSE 3.8%); control stream THETA(12)
+    cov_trt_amikacin_q <- 0.84; label("Amikacin factor on inter-compartmental clearance (unitless)") # Table 2 'Amikacin factor on Q' = 0.84 (RSE 8.4%); control stream THETA(13)
+    cov_trt_amikacin_vp <- 1.41; label("Amikacin factor on peripheral volume (unitless)") # Table 2 'Amikacin factor on Vp' = 1.41 (RSE 12.6%); control stream THETA(14)
 
-    # Serum creatinine effect: exp(-e_creat_cl * (CREAT - SCRstd)).
-    e_creat_cl <- 0.631; label("Exponential serum-creatinine coefficient on clearance (dL/mg)") # Table 2 equation 'FCR = exp(-0.631*(CR-CRstd))'; parameter row 'Serum creatinine exponent' = 0.63 (RSE 11.2%); control stream EXPCR = EXP(THETA(5))
+    # Serum creatinine effect: exp(-cov_creat_cl * (CREAT - SCRstd)).
+    cov_creat_cl <- 0.631; label("Exponential serum-creatinine coefficient on clearance (dL/mg)") # Table 2 equation 'FCR = exp(-0.631*(CR-CRstd))'; parameter row 'Serum creatinine exponent' = 0.63 (RSE 11.2%); control stream EXPCR = EXP(THETA(5))
 
     # Postmenstrual-age maturation and decline of clearance, both
     # normalised to a 35-year-old (PMA 35 + 40/52 years).
@@ -304,7 +306,7 @@ Tong_2026_amikacin_gentamicin_tobramycin <- function() {
     # (control stream LnSCRstd; constants are fixed in the published code,
     # with a base-10 logarithm of age).
     creat_std <- exp(-1.22839 + 0.67190 * log10(pma_yrs) + 6.27017 * exp(-3.10940 * pma_yrs))
-    f_creat <- exp(-e_creat_cl * (CREAT - creat_std))
+    f_creat <- exp(-cov_creat_cl * (CREAT - creat_std))
 
     # Allometric size descriptor WTallo (Methods equation; control stream
     # WT_USE). The Al-Sallami (M2) fat-free mass is the Janmahasatian FFM
@@ -328,13 +330,13 @@ Tong_2026_amikacin_gentamicin_tobramycin <- function() {
       wt_allo <- ffm
     }
 
-    f_drug_cl <- e_trt_tobramycin_cl^TRT_TOBRAMYCIN * e_trt_gentamicin_cl^TRT_GENTAMICIN
+    f_drug_cl <- cov_trt_tobramycin_cl^TRT_TOBRAMYCIN * cov_trt_gentamicin_cl^TRT_GENTAMICIN
 
-    cl <- exp(lcl + etalcl) * (wt_allo / 70)^e_wt_cl * f_creat *
-      (fdec / fdec_ref) * (fmat / fmat_ref) * f_drug_cl * e_dis_cf_cl^DIS_CF
-    vc <- exp(lvc + etalvc) * (wt_allo / 70)^e_wt_vc
-    q <- exp(lq) * (wt_allo / 70)^e_wt_cl * e_trt_amikacin_q^TRT_AMIKACIN
-    vp <- exp(lvp) * (wt_allo / 70)^e_wt_vc * e_trt_amikacin_vp^TRT_AMIKACIN
+    cl <- exp(lcl + etalcl) * (wt_allo / 70)^cov_wt_cl * f_creat *
+      (fdec / fdec_ref) * (fmat / fmat_ref) * f_drug_cl * cov_dis_cf_cl^DIS_CF
+    vc <- exp(lvc + etalvc) * (wt_allo / 70)^cov_wt_vc
+    q <- exp(lq) * (wt_allo / 70)^cov_wt_cl * cov_trt_amikacin_q^TRT_AMIKACIN
+    vp <- exp(lvp) * (wt_allo / 70)^cov_wt_vc * cov_trt_amikacin_vp^TRT_AMIKACIN
 
     kel <- cl / vc
     k12 <- q / vc

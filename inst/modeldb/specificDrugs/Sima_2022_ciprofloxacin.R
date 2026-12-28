@@ -142,10 +142,10 @@ Sima_2022_ciprofloxacin <- function() {
     lkmet_desethylenecip <- log(0.017); label("Ciprofloxacin-to-desethylene ciprofloxacin transfer rate constant Kpm at CLCR 0 (1/h)") # Table 4, Kpm_pop = 0.017 1/h (R.S.E. 30.1%)
 
     # Covariate effects -- exponential in the raw covariate.
-    e_age_vc <- -0.022; label("Exponential age effect on Vd (1/year)") # Table 4, beta_Vd_age = -0.022 (R.S.E. 20.5%)
-    e_age_kel_desethylenecip <- -0.035; label("Exponential age effect on Km (1/year)") # Table 4, beta_Km_age = -0.035 (R.S.E. 18.3%)
-    e_cyp1a2_kel_desethylenecip <- 0.6; label("Log-scale shift in Km for CYP1A2 rs762551 variant-allele carriers (unitless)") # Table 4, beta_Km_CYP1A2_v = 0.6 (R.S.E. 34.5%)
-    e_crcl_kmet_desethylenecip <- 0.81; label("Exponential creatinine-clearance effect on Kpm (1/(mL/s))") # Table 4, beta_Kpm_CLCR = 0.81 (R.S.E. 19.2%)
+    cov_age_vc <- -0.022; label("Exponential age effect on Vd (1/year)") # Table 4, beta_Vd_age = -0.022 (R.S.E. 20.5%)
+    cov_age_kel_desethylenecip <- -0.035; label("Exponential age effect on Km (1/year)") # Table 4, beta_Km_age = -0.035 (R.S.E. 18.3%)
+    cov_cyp1a2_kel_desethylenecip <- 0.6; label("Log-scale shift in Km for CYP1A2 rs762551 variant-allele carriers (unitless)") # Table 4, beta_Km_CYP1A2_v = 0.6 (R.S.E. 34.5%)
+    cov_crcl_kmet_desethylenecip <- 0.81; label("Exponential creatinine-clearance effect on Kpm (1/(mL/s))") # Table 4, beta_Kpm_CLCR = 0.81 (R.S.E. 19.2%)
 
     # IIV. Table 4 reports these under 'Standard deviation of the random
     # effects', so each published value is an SD on the log scale and is
@@ -166,15 +166,15 @@ Sima_2022_ciprofloxacin <- function() {
     # CRCL is supplied in mL/min; the published coefficient is per mL/s.
     crclSi <- CRCL / 60
 
-    vc <- exp(lvc + e_age_vc * AGE + etalvc)
+    vc <- exp(lvc + cov_age_vc * AGE + etalvc)
     kel <- exp(lkel + etalkel)
     kel_desethylenecip <- exp(
       lkel_desethylenecip +
-        e_age_kel_desethylenecip * AGE +
-        e_cyp1a2_kel_desethylenecip * SNP_CYP1A2_RS762551 +
+        cov_age_kel_desethylenecip * AGE +
+        cov_cyp1a2_kel_desethylenecip * SNP_CYP1A2_RS762551 +
         etalkel_desethylenecip
     )
-    kmet_desethylenecip <- exp(lkmet_desethylenecip + e_crcl_kmet_desethylenecip * crclSi + etalkmet_desethylenecip)
+    kmet_desethylenecip <- exp(lkmet_desethylenecip + cov_crcl_kmet_desethylenecip * crclSi + etalkmet_desethylenecip)
 
     # Parent-metabolite structure (Results 3): one compartment for each
     # analyte, first-order elimination of both, and unidirectional transfer

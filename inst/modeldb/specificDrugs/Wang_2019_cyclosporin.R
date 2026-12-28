@@ -41,8 +41,8 @@ Wang_2019_cyclosporin <- function() {
         "Table II; the paper spells the drug 'spirolactone' throughout).",
         "Time-fixed per subject in the published analysis. Linear-deviation",
         "multiplicative effect on CL/F:",
-        "cl *= (1 + CONMED_SPIRON * e_conmed_spiron_cl) with",
-        "e_conmed_spiron_cl = -0.265 (Wang 2019 Results equation and",
+        "cl *= (1 + CONMED_SPIRON * cov_conmed_spiron_cl) with",
+        "cov_conmed_spiron_cl = -0.265 (Wang 2019 Results equation and",
         "Table III), i.e. 26.5% lower apparent oral clearance when",
         "spironolactone is coadministered."
       ),
@@ -201,13 +201,13 @@ Wang_2019_cyclosporin <- function() {
 
     # Allometric exponents fixed by convention (Anderson and Holford; Wang
     # 2019 Methods 'Covariate model', reference 15)
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric (WT/70) exponent on CL/F; Wang 2019 Methods 'Covariate model' (unitless)") # Methods 'Covariate model': PWR = 0.75 for CL/F
-    e_wt_vc <- fixed(1.0)
+    cov_wt_vc <- fixed(1.0)
     label("Allometric (WT/70) exponent on V/F; Wang 2019 Methods 'Covariate model' (unitless)") # Methods 'Covariate model': PWR = 1 for V/F
 
     # Covariate effect on CL/F
-    e_conmed_spiron_cl <- -0.265
+    cov_conmed_spiron_cl <- -0.265
     label("Fractional change in CL/F with concomitant spironolactone; Wang 2019 Table III (unitless)") # Table III 'theta-spirolactone -0.265'
 
     # Inter-individual variability. Wang 2019 Table III prints omega on the
@@ -239,8 +239,8 @@ Wang_2019_cyclosporin <- function() {
     #   CL/F = theta_CL/F * (WT/70)^0.75 * (1 + spirolactone * theta_spiro)
     #   V/F  = theta_V/F  * (WT/70)
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (1 + CONMED_SPIRON * e_conmed_spiron_cl)
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (1 + CONMED_SPIRON * cov_conmed_spiron_cl)
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
 
     kel <- cl / vc
 

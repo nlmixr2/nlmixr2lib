@@ -78,10 +78,10 @@ str(mod()$meta$population, give.attr = FALSE, max.level = 1)
 | `lvc` | 705 L (held at the Francke 2025 value) | Supplementary Table S3, V1_pop |
 | `lq` | 8.54 L/h (held at the Francke 2025 value) | Supplementary Table S3, Q_pop |
 | `lvp` | 7670 L (held at the Francke 2025 value) | Supplementary Table S3, V2_pop |
-| `e_age_cl` | -0.307 | Supplementary Table S3, Age (years) |
-| `e_wt_cl` | 0.692 | Supplementary Table S3, Weight (kg) |
-| `e_race_black_cl` | 0.401 | Supplementary Table S3, Race (AA) |
-| `e_hct_cl` | -0.394 | Supplementary Table S3, Hematocrit (%) |
+| `cov_age_cl` | -0.307 | Supplementary Table S3, Age (years) |
+| `cov_wt_cl` | 0.692 | Supplementary Table S3, Weight (kg) |
+| `cov_race_black_cl` | 0.401 | Supplementary Table S3, Race (AA) |
+| `cov_hct_cl` | -0.394 | Supplementary Table S3, Hematocrit (%) |
 | `etalcl` | 0.514^2 = 0.2642 | Supplementary Table S3, omega_CL (SD; CV 54.9%) |
 | `propSd` | 0.281 | Supplementary Table S3, b (proportional error) |
 | Covariate centring: 87.4 kg, 51.9 years, 27.9% | -- | Table 1 study-cohort means (not printed for the model; see Assumptions) |

@@ -121,10 +121,10 @@ Wen_2022_osteoarthritis_womacpain_placebo_mbma <- function() {
     emax <- 4.73
     label("Typical maximum placebo response (decrease in WOMAC pain) at the median arm baseline of 25; paper: Emax; 0-50 scale (unitless)") # Table 1 WOMAC pain 'Emax' = 4.73 (RSE 7.20%); eMethods 5 THETA(1)
 
-    lkpbo <- log(0.427)
+    lkplacebo <- log(0.427)
     label("Log onset rate constant of the placebo response; paper: K; back-transform 0.427 /week (1/week)") # Table 1 WOMAC pain 'K' = 0.427 (RSE 15.0%); eResults 'onset rate (k) ... 0.427 ... week-1'; eMethods 5 THETA(2)
 
-    e_score_womac_pain_emax <- 0.0646
+    cov_score_womac_pain_emax <- 0.0646
     label("Fractional change in Emax per point of arm baseline WOMAC pain above 25; paper: theta baseline (unitless)") # Table 1 WOMAC pain 'theta baseline' = 0.0646 (RSE 17.8%); eResults Equation 9; eMethods 5 THETA(3)
 
     # Between-STUDY random effects (eMethods 3 Equations 2-3): additive on
@@ -140,10 +140,10 @@ Wen_2022_osteoarthritis_womacpain_placebo_mbma <- function() {
 
   model({
     # eResults Equation 9 / eMethods 5 EMCOV and TVEM; ETA(1) additive.
-    emax_i <- emax * (1 + e_score_womac_pain_emax * (SCORE_WOMAC_PAIN - 25)) + eta_study_emax
+    emax_i <- emax * (1 + cov_score_womac_pain_emax * (SCORE_WOMAC_PAIN - 25)) + eta_study_emax
 
     # eMethods 3 Equation 3; ETA(2) exponential.
-    kpbo <- exp(lkpbo + eta_study_lkpbo)
+    kpbo <- exp(lkplacebo + eta_study_lkpbo)
 
     # eMethods 3 Equation 1: the arm-mean score falls from its baseline.
     womacpain <- SCORE_WOMAC_PAIN - emax_i * (1 - exp(-kpbo * time))

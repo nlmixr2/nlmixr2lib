@@ -56,9 +56,9 @@ metadata (`readModelDb("Chen_2020_sirolimus")()$population`).
 | `lcl` (CL/F at 70 kg, CYP3A5\*3/\*3) | 7.55 L/h | Table 3 (SE 15.2%); Equation vi |
 | `lvc` (V/F at 70 kg) | 1840 L | Table 3 (SE 12.7%); Equation vii |
 | `lka` (Ka) | 0.485 1/h, fixed | Table 3; Methods "Population pharmacokinetics model" |
-| `e_wt_cl` | 0.75, fixed | Methods "Covariate model", Equation iii; Equation vi |
-| `e_wt_vc` | 1, fixed | Methods "Covariate model", Equation iii; Equation vii |
-| `e_cyp3a5_cl` | -0.999 | Table 3 (SE 40.3%); Equation vi |
+| `cov_wt_cl` | 0.75, fixed | Methods "Covariate model", Equation iii; Equation vi |
+| `cov_wt_vc` | 1, fixed | Methods "Covariate model", Equation iii; Equation vii |
+| `cov_cyp3a5_cl` | -0.999 | Table 3 (SE 40.3%); Equation vi |
 | `etalcl` | 0.121104 (omega = 0.348) | Table 3; Methods Equation i |
 | `propSd` | 0.390 | Table 3 (SE 7.3%); Methods Equation ii |
 | Standard weight | 70 kg | Methods "Covariate model" (WTstd) |
@@ -75,7 +75,7 @@ theta <- ui$theta
 CL_70 <- exp(theta[["lcl"]])
 V_70 <- exp(theta[["lvc"]])
 KA <- exp(theta[["lka"]])
-CYP_FOLD <- 1 - theta[["e_cyp3a5_cl"]]
+CYP_FOLD <- 1 - theta[["cov_cyp3a5_cl"]]
 OMEGA_SD <- sqrt(ui$omega["etalcl", "etalcl"])
 c(CL_70 = CL_70, V_70 = V_70, ka = KA, cyp3a5_fold = CYP_FOLD, omega_sd = OMEGA_SD)
 ```
@@ -88,7 +88,7 @@ body weight for each genotype. It is pure arithmetic on Equation vi.
 ```{r fig3}
 fig3 <- expand.grid(WT = c(5, 10, 20, 30, 40, 50, 60), CYP3A5_EXPR = 0:1) |>
   mutate(
-    cl = CL_70 * (WT / 70)^theta[["e_wt_cl"]] * (1 - theta[["e_cyp3a5_cl"]] * CYP3A5_EXPR),
+    cl = CL_70 * (WT / 70)^theta[["cov_wt_cl"]] * (1 - theta[["cov_cyp3a5_cl"]] * CYP3A5_EXPR),
     cl_per_kg = cl / WT,
     genotype = ifelse(CYP3A5_EXPR == 1, "CYP3A5*1 carrier (B)", "CYP3A5*3/*3 (A)")
   )

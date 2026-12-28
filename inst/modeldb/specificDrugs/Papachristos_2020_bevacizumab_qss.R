@@ -14,6 +14,8 @@ Papachristos_2020_bevacizumab_qss <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("lbm0")
+
   compartmentData <- list(
     central = list(analyte = "bevacizumab", units = "mg", specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "bevacizumab", units = "mg", specimen = "plasma", verified = FALSE),
@@ -79,12 +81,12 @@ Papachristos_2020_bevacizumab_qss <- function() {
     lkss  <- log(135);    label("Quasi-steady-state dissociation constant for bevacizumab-VEGF-A binding (nM)")  # Table 2 row KSSpop
 
     # Allometric / SNP covariate effects on log-CL
-    e_wt_cl <- 1.01;  label("Allometric exponent on CL for log(WT/70) (unitless)")                                 # Table 2 row "log(weight/70) on CL"
-    e_icam1_rs1799969_cl <- -0.33; label("ICAM-1 rs1799969 mutant effect on log-CL (unitless)")                    # Table 2 row "ICAM-1 rs1799969 mutant on CL"
+    cov_wt_cl <- 1.01;  label("Allometric exponent on CL for log(WT/70) (unitless)")                                 # Table 2 row "log(weight/70) on CL"
+    cov_icam1_rs1799969_cl <- -0.33; label("ICAM-1 rs1799969 mutant effect on log-CL (unitless)")                    # Table 2 row "ICAM-1 rs1799969 mutant on CL"
 
     # SNP effects on Kss and BM0
-    e_vegfa_rs699947_kss <-  1.22;  label("VEGF-A rs699947 mutant effect on log-Kss (unitless)")                   # Table 2 row "VEGF-A rs699947 mutant on KSS"
-    e_vegfa_rs699947_bm0 <- -0.851; label("VEGF-A rs699947 mutant effect on log-BM0 (unitless)")                   # Table 2 row "VEGF-A rs699947 mutant on BM0"
+    cov_vegfa_rs699947_kss <-  1.22;  label("VEGF-A rs699947 mutant effect on log-Kss (unitless)")                   # Table 2 row "VEGF-A rs699947 mutant on KSS"
+    cov_vegfa_rs699947_bm0 <- -0.851; label("VEGF-A rs699947 mutant effect on log-BM0 (unitless)")                   # Table 2 row "VEGF-A rs699947 mutant on BM0"
 
     # IIV (exponential model; correlation rho(CL,Q) = -0.999 -> cov = -0.999 * 0.309 * 0.201 = -0.06205)
     etalcl + etalq ~ c(0.09548,
@@ -114,13 +116,13 @@ Papachristos_2020_bevacizumab_qss <- function() {
     nmol_per_mg_bev <- 1e6 / mw_bev
 
     # ---- Individual parameters (paper formulas, sec. 2.3) ----
-    cl   <- exp(lcl + e_wt_cl * log(WT / 70) + e_icam1_rs1799969_cl * SNP_ICAM1_RS1799969 + etalcl)
+    cl   <- exp(lcl + cov_wt_cl * log(WT / 70) + cov_icam1_rs1799969_cl * SNP_ICAM1_RS1799969 + etalcl)
     vc   <- exp(lvc + etalvc)
     q    <- exp(lq + etalq)
     vp   <- exp(lvp + etalvp)
     kout <- exp(lkout)
-    bm0  <- exp(lbm0 + e_vegfa_rs699947_bm0 * SNP_VEGFA_RS699947 + etalbm0)
-    kss  <- exp(lkss + e_vegfa_rs699947_kss * SNP_VEGFA_RS699947)
+    bm0  <- exp(lbm0 + cov_vegfa_rs699947_bm0 * SNP_VEGFA_RS699947 + etalbm0)
+    kss  <- exp(lkss + cov_vegfa_rs699947_kss * SNP_VEGFA_RS699947)
 
     # Zero-order target synthesis (kin = kout * BM0 at steady state with no drug)
     kin  <- kout * bm0

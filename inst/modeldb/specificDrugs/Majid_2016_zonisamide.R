@@ -89,9 +89,9 @@ Majid_2016_zonisamide <- function() {
   ini({
     # Majid 2016 Supplemental Table S11 (zonisamide final model).
     lcl <- log(0.558); label("Basal zonisamide CL/F (L/h)") # Table S11 'Zonisamide basal clearance (L/h)' 0.558
-    e_conmed_pht_cl <- 0.581; label("Additive relative change in CL/F with concomitant phenytoin (unitless)") # Table S11 'Phenytoin effect' 0.581
-    e_conmed_pb_cl <- 0.491; label("Additive relative change in CL/F with concomitant phenobarbital (unitless)") # Table S11 'Phenobarbital effect' 0.491
-    e_conmed_clb_cl <- -0.334; label("Additive relative change in CL/F with concomitant clobazam (unitless)") # Table S11 'Clobazam effect' -0.334
+    cov_conmed_pht_cl <- 0.581; label("Additive relative change in CL/F with concomitant phenytoin (unitless)") # Table S11 'Phenytoin effect' 0.581
+    cov_conmed_pb_cl <- 0.491; label("Additive relative change in CL/F with concomitant phenobarbital (unitless)") # Table S11 'Phenobarbital effect' 0.491
+    cov_conmed_clb_cl <- -0.334; label("Additive relative change in CL/F with concomitant clobazam (unitless)") # Table S11 'Clobazam effect' -0.334
 
     etalcl ~ 0.235 # Table S11 'IIV' 0.235 (48.5 %CV)
     etaiov_cl_1 ~ 0.0216 # Table S11 'IOV' 0.0216 (14.7 %CV)
@@ -112,8 +112,8 @@ Majid_2016_zonisamide <- function() {
     iov_cl <- oc1 * etaiov_cl_1 + oc2 * etaiov_cl_2 + oc3 * etaiov_cl_3 +
       oc4 * etaiov_cl_4 + oc5 * etaiov_cl_5
 
-    tvcl <- exp(lcl) * (1 + e_conmed_pht_cl * CONMED_PHT +
-      e_conmed_pb_cl * CONMED_PB + e_conmed_clb_cl * CONMED_CLB)
+    tvcl <- exp(lcl) * (1 + cov_conmed_pht_cl * CONMED_PHT +
+      cov_conmed_pb_cl * CONMED_PB + cov_conmed_clb_cl * CONMED_CLB)
     cl <- tvcl * exp(etalcl + iov_cl)
 
     # Css = R0 / CL; mg/L = ug/mL.

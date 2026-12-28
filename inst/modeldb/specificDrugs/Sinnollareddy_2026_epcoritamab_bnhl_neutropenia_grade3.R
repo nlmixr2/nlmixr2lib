@@ -67,7 +67,7 @@ Sinnollareddy_2026_epcoritamab_bnhl_neutropenia_grade3 <- function() {
     # (coefficients not printed): logit(p) = intercept + slope * CAV.
     # Rounded to four significant figures.
     logit_ref <- -1.387; label("Logit of the event probability at zero Cycle 1-3 Cavg (unitless)") # Figure 3 (Grade >=3 neutropenia) fitted curve, digitised; intercept not printed
-    e_cav_logit <- 0.09; label("Log-odds of the event per 1 ug/mL increase in Cycle 1-3 Cavg (1/(ug/mL))") # Figure 3 (Grade >=3 neutropenia) fitted curve, digitised; slope not printed (p = 0.006 printed in the panel)
+    cov_cav_logit <- 0.09; label("Log-odds of the event per 1 ug/mL increase in Cycle 1-3 Cavg (1/(ug/mL))") # Figure 3 (Grade >=3 neutropenia) fitted curve, digitised; slope not printed (p = 0.006 printed in the panel)
 
     # Bernoulli likelihood in the source; the fixed additive residual is a
     # placeholder so rxode2 has an error model, not a published quantity.
@@ -75,7 +75,7 @@ Sinnollareddy_2026_epcoritamab_bnhl_neutropenia_grade3 <- function() {
   })
 
   model({
-    logit_p <- logit_ref + e_cav_logit * CAV
+    logit_p <- logit_ref + cov_cav_logit * CAV
     prob_neutropenia_grade3 <- expit(logit_p)
 
     prob_neutropenia_grade3 ~ add(addSd_prob_neutropenia_grade3)

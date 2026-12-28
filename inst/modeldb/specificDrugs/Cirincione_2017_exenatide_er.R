@@ -22,6 +22,14 @@ Cirincione_2017_exenatide_er <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
+  paper_specific_parameters <- c(
+    "lf2",
+    "lktr1",
+    "lktr2",
+    "lntr1",
+    "lntr2"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "exenatide er", units = "ug", specimen = "administration site", verified = FALSE),
     central = list(analyte = "exenatide er", units = "ug", specimen = "plasma", verified = FALSE),
@@ -82,8 +90,8 @@ Cirincione_2017_exenatide_er <- function() {
     lntr2   <- log(26.1);    label("Transit-chain 2 number of transit compartments (unitless)")             # Table II combined: N2 = 26.1 (RSE 19.6%)
     lf1     <- log(0.0118);  label("Fraction of bioavailable dose in initial first-order release (fraction)")    # Table II combined: f1 = 1.18% (RSE 8.56%)
     lf2     <- log(0.480);   label("Fraction of bioavailable dose absorbed via transit-chain 1 (fraction)")      # Table II combined: f2 = 48.0% (RSE 8.77%); f3 = 1 - f1 - f2 = 0.508 is derived per Methods (f3 = 1 - (f1 + f2))
-    lfrelSD <- log(0.0886);  label("Relative bioavailability vs IR formulation, single-dose study (fraction)")   # Table II combined: f_rel(single-dose study) = 8.86% (RSE 7.56%)
-    lfrelMD <- log(0.155);   label("Relative bioavailability vs IR formulation, multi-dose study (fraction)")    # Table II combined: f_rel(MD study) = 15.5% (RSE 5.93%)
+    lfrel_sd <- log(0.0886);  label("Relative bioavailability vs IR formulation, single-dose study (fraction)")   # Table II combined: f_rel(single-dose study) = 8.86% (RSE 7.56%)
+    lfrel_md <- log(0.155);   label("Relative bioavailability vs IR formulation, multi-dose study (fraction)")    # Table II combined: f_rel(MD study) = 15.5% (RSE 5.93%)
 
     # Disposition parameters (fixed in the ER analysis from the IR Cirincione 2017 BJCP companion model;
     # see modellib('Cirincione_2017_exenatide')). ER values in day units = IR values in hour units * 24.
@@ -93,19 +101,19 @@ Cirincione_2017_exenatide_er <- function() {
     lvp       <- fixed(log(7.04));   label("Peripheral volume (L)")                                                                # Table II / IR Table 2: Vp = 7.04 L
     lvmax     <- fixed(log(37.2));   label("Maximum Michaelis-Menten elimination rate (ug/day)")                                   # Table II: Vmax = 0.0372 mg/day = 37.2 ug/day (matches IR 1.55 ug/h * 24)
     lkm       <- fixed(log(0.567));  label("Michaelis-Menten constant for saturable elimination (ng/mL)")                          # Table II: Km = 567 pg/mL expressed as 0.567 ng/mL for unit-consistency with Cc_ngmL = central/vc (matches IR Km)
-    e_crcl_cl <- fixed(0.838);       label("Power effect of CRCL (MDRD eGFR) on linear clearance (unitless)")                      # Table II / IR Table 2: CL_eGFR = 0.838
-    e_wt_vc   <- fixed(2.67);        label("Power effect of body weight on central volume (unitless)")                             # Table II / IR Table 2: Vc_wtkg = 2.67
+    cov_crcl_cl <- fixed(0.838);       label("Power effect of CRCL (MDRD eGFR) on linear clearance (unitless)")                      # Table II / IR Table 2: CL_eGFR = 0.838
+    cov_wt_vc   <- fixed(2.67);        label("Power effect of body weight on central volume (unitless)")                             # Table II / IR Table 2: Vc_wtkg = 2.67
 
     # Inter-individual variability (combined model). Paper reports CV% on log-normal IIV;
     # nlmixr2 variance = log(1 + CV^2).
     etalka     ~ log(1 + 0.539^2)  # ka IIV 53.9% (RSE 37.6%) -- Table II combined right
     etalktr2   ~ 0.0292  # ktr2 IIV 17.2% (RSE 20.9%); log(1 + 0.172^2) = 0.0292 -- Table II combined right
     etalf1     ~ log(1 + 0.667^2)  # f1 IIV 66.7% (RSE 23.4%) -- Table II combined right
-    etalfrelSD ~ 0.1755  # f_rel(single-dose study) IIV 43.8% (RSE 20.1%); log(1 + 0.438^2) = 0.1755 -- Table II combined right
+    etalfrel_sd ~ 0.1755  # f_rel(single-dose study) IIV 43.8% (RSE 20.1%); log(1 + 0.438^2) = 0.1755 -- Table II combined right
 
     # Residual error -- log-normal on the observation, study-specific magnitude (Table II combined right).
-    expSdSD <- 0.684; label("Log-scale residual SD, single-dose study; Cirincione 2017 RV SD Study (unitless)")  # Table II combined right: RV SD Study (Log SD) = 0.684 (RSE 4.58%)
-    expSdMD <- 0.376; label("Log-scale residual SD, multi-dose study; Cirincione 2017 RV MD Study (unitless)")   # Table II combined right: RV MD Study (Log SD) = 0.376 (RSE 4.57%)
+    expSd_sd <- 0.684; label("Log-scale residual SD, single-dose study; Cirincione 2017 RV SD Study (unitless)")  # Table II combined right: RV SD Study (Log SD) = 0.684 (RSE 4.58%)
+    expSd_md <- 0.376; label("Log-scale residual SD, multi-dose study; Cirincione 2017 RV MD Study (unitless)")   # Table II combined right: RV MD Study (Log SD) = 0.376 (RSE 4.57%)
   })
 
   model({
@@ -122,13 +130,13 @@ Cirincione_2017_exenatide_er <- function() {
     f3     <- 1 - f1 - f2
 
     # Study-specific relative bioavailability (single-dose study vs multi-dose study)
-    frelSD <- exp(lfrelSD + etalfrelSD)
-    frelMD <- exp(lfrelMD)
+    frelSD <- exp(lfrel_sd + etalfrel_sd)
+    frelMD <- exp(lfrel_md)
     frel   <- frelMD * STUDY_MD + frelSD * (1 - STUDY_MD)
 
     # Disposition parameters (fixed-from-IR with the published covariate effects on CL and Vc)
-    cl   <- exp(lcl) * (CRCL / 80)^e_crcl_cl
-    vc   <- exp(lvc) * (WT / 84.8)^e_wt_vc
+    cl   <- exp(lcl) * (CRCL / 80)^cov_crcl_cl
+    vc   <- exp(lvc) * (WT / 84.8)^cov_wt_vc
     q    <- exp(lq)
     vp   <- exp(lvp)
     vmax <- exp(lvmax)
@@ -185,7 +193,7 @@ Cirincione_2017_exenatide_er <- function() {
     Cc <- (central / vc) * 1000
 
     # Residual error: log-normal observation, study-specific SD via STUDY_MD switch
-    expSd <- expSdMD * STUDY_MD + expSdSD * (1 - STUDY_MD)
+    expSd <- expSd_md * STUDY_MD + expSd_sd * (1 - STUDY_MD)
     Cc ~ lnorm(expSd)
   })
 }

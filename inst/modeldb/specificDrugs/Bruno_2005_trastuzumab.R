@@ -80,10 +80,10 @@ Bruno_2005_trastuzumab <- function() {
     # and dichotomous covariates as the multiplicative additive form
     #   theta_typ = theta_pop * (1 + h_cov * MET)
     # MET = 1 iff number of metastatic sites >= 4, i.e. the MET_GE4 indicator.
-    e_met_ge4_cl <- 0.221; label("Multiplicative-additive coefficient of MET_GE4 on linear CL (unitless)") # Bruno 2005 Table 3, MET on CL
-    e_her2_ecd_cl <- 0.041; label("Power exponent of HER2_ECD on linear CL; reference 8.23 ng/mL, ECD capped at 200 ng/mL (unitless)") # Bruno 2005 Table 3, ECD on CL
-    e_wt_vc <- 0.556; label("Power exponent of WT on central volume V; reference 70 kg (unitless)")          # Bruno 2005 Table 3, WT on V
-    e_her2_ecd_vc <- 0.105; label("Power exponent of HER2_ECD on central volume V; reference 8.23 ng/mL, ECD capped at 200 ng/mL (unitless)") # Bruno 2005 Table 3, ECD on V
+    cov_met_ge4_cl <- 0.221; label("Multiplicative-additive coefficient of MET_GE4 on linear CL (unitless)") # Bruno 2005 Table 3, MET on CL
+    cov_her2_ecd_cl <- 0.041; label("Power exponent of HER2_ECD on linear CL; reference 8.23 ng/mL, ECD capped at 200 ng/mL (unitless)") # Bruno 2005 Table 3, ECD on CL
+    cov_wt_vc <- 0.556; label("Power exponent of WT on central volume V; reference 70 kg (unitless)")          # Bruno 2005 Table 3, WT on V
+    cov_her2_ecd_vc <- 0.105; label("Power exponent of HER2_ECD on central volume V; reference 8.23 ng/mL, ECD capped at 200 ng/mL (unitless)") # Bruno 2005 Table 3, ECD on V
 
     # Inter-individual variability (Bruno 2005 Table 3). Bruno 2005 reports
     # omega as %CV on log-normal parameters; convert via omega^2 = log(CV^2 + 1).
@@ -119,18 +119,18 @@ Bruno_2005_trastuzumab <- function() {
     her2_ecd_eff <- min(HER2_ECD, 200)
 
     # Individual linear CL (Bruno 2005 final CL equation):
-    #   CL_i = CL_pop * (HER2_ECD / 8.23)^e_her2_ecd_cl
-    #               * (1 + e_met_ge4_cl * MET_GE4) * exp(eta_CL)
+    #   CL_i = CL_pop * (HER2_ECD / 8.23)^cov_her2_ecd_cl
+    #               * (1 + cov_met_ge4_cl * MET_GE4) * exp(eta_CL)
     cl <- exp(lcl + etalcl) *
-      (her2_ecd_eff / 8.23)^e_her2_ecd_cl *
-      (1 + e_met_ge4_cl * MET_GE4)
+      (her2_ecd_eff / 8.23)^cov_her2_ecd_cl *
+      (1 + cov_met_ge4_cl * MET_GE4)
 
     # Individual central volume (Bruno 2005 final V equation):
-    #   V_i = V_pop * (WT / 70)^e_wt_vc * (HER2_ECD / 8.23)^e_her2_ecd_vc
+    #   V_i = V_pop * (WT / 70)^cov_wt_vc * (HER2_ECD / 8.23)^cov_her2_ecd_vc
     #              * exp(eta_V)
     vc <- exp(lvc + etalvc) *
-      (WT / 70)^e_wt_vc *
-      (her2_ecd_eff / 8.23)^e_her2_ecd_vc
+      (WT / 70)^cov_wt_vc *
+      (her2_ecd_eff / 8.23)^cov_her2_ecd_vc
 
     q  <- exp(lq)
     vp <- exp(lvp)

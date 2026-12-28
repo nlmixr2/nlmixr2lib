@@ -95,15 +95,15 @@ note that this reference subject is *not* the Figure 4 comparator, who is an
 | `lq` (L/day) | 0.395 | 0.432 | 0.485 | Table 1, "Inter-compartmental clearance (Q)" |
 | `lvp` (L) | 1.83 | 1.77 | 1.82 | Table 1, "Peripheral volume of distribution (Vp)" |
 | `lfdepot` | 0.671 | 0.615 | 0.658 | Table 1, "Absolute IM bioavailability (FIM)" |
-| `e_wt_cl`, `e_wt_q` | 0.75 FIX | 0.75 FIX | 0.75 FIX | Table 1 `beta_CL(BWT)` / `beta_Q(BWT)`; Table S3-S5 "(centered around: 70 kg)" |
-| `e_wt_vc`, `e_wt_vp` | 1 FIX | 1 FIX | 1 FIX | Table 1 `beta_Vc(BWT)` / `beta_Vp(BWT)` |
-| `e_sexf_ka` | 0.543 | 0.632 | 0.570 | Table 1 `beta_ka(SEXM_1)` |
-| `e_age_ka` | -0.325 | -0.443 | -0.392 | Table 1 `beta_ka(AGECAT_1)` |
-| `e_bmi_ka` | -0.254 | -0.217 | -0.188 | Table 1 `beta_ka(BMICAT_1)` |
-| `e_dis_diab_ka` | -0.318 | -0.262 | -0.270 | Table 1 `beta_ka(DIAB_1)` |
-| `e_dis_diab_cl` | 0.198 | 0.167 | 0.149 | Table 1 `beta_CL(DIAB_1)` |
-| `e_race_black_vc` | -0.251 | -0.242 | -0.260 | Table 1 `beta_Vc(RACEB_1)` |
-| `e_injsite_thigh_fdepot` | 0.416 | 0.378 | 0.414 | Table 1 `beta_FIM(ACTIV2_1)` |
+| `cov_wt_cl`, `cov_wt_q` | 0.75 FIX | 0.75 FIX | 0.75 FIX | Table 1 `beta_CL(BWT)` / `beta_Q(BWT)`; Table S3-S5 "(centered around: 70 kg)" |
+| `cov_wt_vc`, `cov_wt_vp` | 1 FIX | 1 FIX | 1 FIX | Table 1 `beta_Vc(BWT)` / `beta_Vp(BWT)` |
+| `cov_sexf_ka` | 0.543 | 0.632 | 0.570 | Table 1 `beta_ka(SEXM_1)` |
+| `cov_age_ka` | -0.325 | -0.443 | -0.392 | Table 1 `beta_ka(AGECAT_1)` |
+| `cov_bmi_ka` | -0.254 | -0.217 | -0.188 | Table 1 `beta_ka(BMICAT_1)` |
+| `cov_dis_diab_ka` | -0.318 | -0.262 | -0.270 | Table 1 `beta_ka(DIAB_1)` |
+| `cov_dis_diab_cl` | 0.198 | 0.167 | 0.149 | Table 1 `beta_CL(DIAB_1)` |
+| `cov_race_black_vc` | -0.251 | -0.242 | -0.260 | Table 1 `beta_Vc(RACEB_1)` |
+| `cov_injsite_thigh_fdepot` | 0.416 | 0.378 | 0.414 | Table 1 `beta_FIM(ACTIV2_1)` |
 | IIV ka (%CV) | 59.89 | 78.56 | 77.12 | Table 1 IIV block; Table S3/S5/S4 4-digit values |
 | IIV CL (%CV) | 42.64 | 40.81 | 44.08 | as above |
 | IIV Vc (%CV) | 39.79 | 38.00 | 52.17 | as above |
@@ -129,9 +129,9 @@ cov_claims <- tibble::tibble(
              "Diabetes on ka", "Diabetes on CL", "Black race on Vc",
              "Thigh injection on FIM"),
   Published = c(72.1, -27.7, -22.4, -27.2, 21.9, -22.2, 51.6),
-  Implied = pct(c(az[["e_sexf_ka"]], az[["e_age_ka"]], az[["e_bmi_ka"]],
-                  az[["e_dis_diab_ka"]], az[["e_dis_diab_cl"]],
-                  az[["e_race_black_vc"]], az[["e_injsite_thigh_fdepot"]]))
+  Implied = pct(c(az[["cov_sexf_ka"]], az[["cov_age_ka"]], az[["cov_bmi_ka"]],
+                  az[["cov_dis_diab_ka"]], az[["cov_dis_diab_cl"]],
+                  az[["cov_race_black_vc"]], az[["cov_injsite_thigh_fdepot"]]))
 ) |>
   dplyr::mutate(`Abs. diff (points)` = abs(Implied - Published))
 

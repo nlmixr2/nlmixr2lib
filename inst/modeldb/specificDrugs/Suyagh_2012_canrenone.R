@@ -165,10 +165,10 @@ Suyagh_2012_canrenone <- function() {
     label("Apparent first-order K-canrenoate to canrenone transformation rate kf (1/h)") # Table 3: theta_kf = 5.25 h-1 (RSE 57.84%); paper symbol kf, mapped to canonical lka for the depot -> central transit
 
     # ---- Allometric exponents (fixed at canonical 0.75 / 1.0) ----
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent for WT on CL/F (unitless)")               # Methods p. 866 + Table 3: theta_1 = 0.75, fixed (canonical adult allometric value per Anderson / Holford; not estimated in the final model)
 
-    e_wt_vc <- fixed(1.0)
+    cov_wt_vc <- fixed(1.0)
     label("Allometric exponent for WT on V/F (unitless)")                # Methods p. 866 + Table 3: theta_2 = 1.0, fixed (canonical adult allometric value per Anderson / Holford; not estimated in the final model)
 
     # ---- IIV (log-scale variances; omega^2 = log(1 + CV^2)) ----
@@ -194,8 +194,8 @@ Suyagh_2012_canrenone <- function() {
     # ---- Individual structural parameters ----
     # Fixed-exponent allometric scaling at reference weight 70 kg
     # (Suyagh 2012 Methods p. 866 + Table 3 final model).
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     ka <- exp(lka)                                # = kf (h^-1); no IIV reported in Table 3
 
     # ---- Micro-constants ----

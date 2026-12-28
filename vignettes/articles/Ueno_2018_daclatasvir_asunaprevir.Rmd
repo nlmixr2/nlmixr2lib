@@ -82,11 +82,11 @@ SVR12 was 90.3% without and 47.5% with baseline Y93H.
 | Model element | Value | Source |
 |---|---|---|
 | Logistic link, no intercept | `logit P = b1 ASV + b2 DCV + b3 ASV DCV + ...` | Methods, logit equations; Results, Model Development ('without intercept, had the lowest BIC') |
-| `e_cav_asunaprevir_logit` | 0.0069 per ng/mL | Table 2, 'Slope of ASV (b1)' |
-| `e_cav_daclatasvir_logit` | 0.00368 per ng/mL | Table 2, 'Slope of DCV (b2)' |
-| `e_cav_asunaprevir_daclatasvir_logit` | -9.12e-6 per (ng/mL)^2 | Table 2, 'Interaction between ASV and DCV (b3) (b x 10^-3)', printed -0.00912 |
-| `e_hcv_ns5a_y93h_logit` | -2.53 | Table 2, 'Y93H (CAT1)' |
-| `e_hcv_ns5a_y93h_missing_logit` | -0.508 | Table 2, 'Y93H Missing (CAT2)' |
+| `cov_cav_asunaprevir_logit` | 0.0069 per ng/mL | Table 2, 'Slope of ASV (b1)' |
+| `cov_cav_daclatasvir_logit` | 0.00368 per ng/mL | Table 2, 'Slope of DCV (b2)' |
+| `cov_cav_asunaprevir_daclatasvir_logit` | -9.12e-6 per (ng/mL)^2 | Table 2, 'Interaction between ASV and DCV (b3) (b x 10^-3)', printed -0.00912 |
+| `cov_hcv_ns5a_y93h_logit` | -2.53 | Table 2, 'Y93H (CAT1)' |
+| `cov_hcv_ns5a_y93h_missing_logit` | -0.508 | Table 2, 'Y93H Missing (CAT2)' |
 | `addSd_prob_svr12` | 0.001, fixed | Not from the source (placeholder; see Assumptions) |
 | Exposure columns | Cav,ss in ng/mL | Methods; Table 1 (medians and ranges) |
 

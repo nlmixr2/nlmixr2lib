@@ -78,16 +78,16 @@ estimates). The supplement control stream Data S3 is the authority for model
 | Central volume 19.8 L (patients) | `lvc` | Table 2, `VC` |
 | Peripheral volume 221 L | `lvp` | Table 2, `VP` |
 | Intercompartmental clearance 4.98 L/h | `lq` | Table 2, `Q` |
-| ka 0.0541 / 0.124 / 0.141 / 0.193 1/h | `lkaFasted` etc. | Table 2, `KAFASTED`, `KAFED`, `KAMODIFIED`, `KAUnknown` |
+| ka 0.0541 / 0.124 / 0.141 / 0.193 1/h | `lka_fasted` etc. | Table 2, `KAFASTED`, `KAFED`, `KAMODIFIED`, `KAUnknown` |
 | F1 0.52 / 0.76 / 0.639 / 0.533 | `logitfdepot*` | Table 2, `F1FASTED`, `F1FED`, `F1MODIFIED`, `F1Unknown` |
 | Lag time 0.421 h | `ltlag` | Table 2, `ALAG1` |
-| Allometric exponents 0.477, 0.962 | `e_wt_cl`, `e_wt_vc` | Table 2, `CLQWT`, `VCVPWT` |
-| Healthy-volunteer effect on Vc -0.854 | `e_dis_healthy_vc` | Table 2, `VCPOP`; Data S3 `V2HV = (1 + THETA(20))` |
+| Allometric exponents 0.477, 0.962 | `cov_wt_cl`, `cov_wt_vc` | Table 2, `CLQWT`, `VCVPWT` |
+| Healthy-volunteer effect on Vc -0.854 | `cov_dis_healthy_vc` | Table 2, `VCPOP`; Data S3 `V2HV = (1 + THETA(20))` |
 | Maximum induction exponent 1.59 | `cl_time_max` | Table 2, `CLMAX`; Data S3 `TVCLMAX = THETA(21) ;on log scale` |
 | EC50 77 ng/mL | `lcl_ec50` | Table 2, `EC50` |
 | Hill on concentration, fixed 1 | `cl_conc_hill` | Table 2, `GAMMA; 1 FIX` |
 | TC50 47.2 h | `lcl_t50` | Table 2, `TC50` |
-| Age effect on CLMAX -0.292 | `e_age_cl_time_max` | Table 2, `CLMAXAGE` |
+| Age effect on CLMAX -0.292 | `cov_age_cl_time_max` | Table 2, `CLMAXAGE` |
 | IIV variances | `etalclHv` ... | Table 2, `omega^2` rows |
 | Residual SDs 0.335 / 0.00001 FIX / 0.424 / 10.6 | `propSd_Cc_hv` ... | Table 2, Residual error rows |
 | Structural equations | `model()` | Equations (4)-(12); Data S3 `$PK` / `$ERROR` |
@@ -176,7 +176,7 @@ stopifnot(
 
 Age enters only below 18 years and is clamped above it, so `clTimeMaxInd` is
 flat across all adult ages -- the reason the model file writes the two-branch
-`IF` of Equation (4) as `(min(AGE, 18) / 18)^e_age_cl_time_max`.
+`IF` of Equation (4) as `(min(AGE, 18) / 18)^cov_age_cl_time_max`.
 
 ```{r age-clamp}
 ages <- c(1, 3, 6, 9, 12, 15, 17, 18, 25, 51.5, 80)

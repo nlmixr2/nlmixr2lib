@@ -63,8 +63,8 @@ Horita_2018_isoniazid <- function() {
     # Allometric exponents on body weight -- fixed at canonical theoretical values
     # for CL/F and Q/F (0.75) and V1/F and V2/F (1.0). Horita 2018 Results 'INH'
     # paragraph 1.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F and Q/F (unitless)")   # Horita 2018 Results 'INH' paragraph 1: fixed exponent
-    e_wt_vc <- fixed(1.0);  label("Allometric exponent on V1/F and V2/F (unitless)")  # Horita 2018 Results 'INH' paragraph 1: fixed exponent
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F and Q/F (unitless)")   # Horita 2018 Results 'INH' paragraph 1: fixed exponent
+    cov_wt_vc <- fixed(1.0);  label("Allometric exponent on V1/F and V2/F (unitless)")  # Horita 2018 Results 'INH' paragraph 1: fixed exponent
 
     # Inter-individual variability. Table 2 IIV column reports 'omega (CV%)' on the
     # log scale (variance = omega^2). The source uses SEPARATE omegas for the two
@@ -95,10 +95,10 @@ Horita_2018_isoniazid <- function() {
 
     # Individual PK parameters with allometric weight scaling (reference 14.3 kg).
     ka <- exp(lka + etalka)
-    cl <- exp(lcl_i + eta_cl) * (WT / 14.3)^e_wt_cl
-    vc <- exp(lvc + etalvc)   * (WT / 14.3)^e_wt_vc
-    q  <- exp(lq  + etalq)    * (WT / 14.3)^e_wt_cl
-    vp <- exp(lvp + etalvp)   * (WT / 14.3)^e_wt_vc
+    cl <- exp(lcl_i + eta_cl) * (WT / 14.3)^cov_wt_cl
+    vc <- exp(lvc + etalvc)   * (WT / 14.3)^cov_wt_vc
+    q  <- exp(lq  + etalq)    * (WT / 14.3)^cov_wt_cl
+    vp <- exp(lvp + etalvp)   * (WT / 14.3)^cov_wt_vc
 
     kel <- cl / vc
     k12 <- q  / vc

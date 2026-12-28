@@ -30,7 +30,7 @@ Han_2015_sibutramine <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Linear deviation around a reference of 35 years applied to M1 clearance: `cl = cl_typ * (1 + e_age_cl * (AGE - 35))` with estimated coefficient 0.0120 1/year (Han 2015 Methods, CL_M1 equation; Table 2 C_AGE = 0.0120 yr^-1). Older patients have higher CL_M1 (i.e., faster M1-to-M2 metabolism), consistent with Hind et al. 2007 finding that the M1/M2 AUC ratio rises with age (Han 2015 Discussion).",
+      notes = "Linear deviation around a reference of 35 years applied to M1 clearance: `cl = cl_typ * (1 + cov_age_cl * (AGE - 35))` with estimated coefficient 0.0120 1/year (Han 2015 Methods, CL_M1 equation; Table 2 C_AGE = 0.0120 yr^-1). Older patients have higher CL_M1 (i.e., faster M1-to-M2 metabolism), consistent with Hind et al. 2007 finding that the M1/M2 AUC ratio rises with age (Han 2015 Discussion).",
       source_name = "AGE"
     ),
     SEXF = list(
@@ -88,7 +88,7 @@ Han_2015_sibutramine <- function() {
     lvc_m2  <- log(43.9)         ; label("M2 central volume of distribution (L)")  # Han 2015 Table 2: V_M2 = 43.9 L
 
     # PK covariate effect (linear deviation around reference age 35 years).
-    e_age_cl <- 0.0120           ; label("Linear age effect on M1 clearance; reference age 35 years (1/year)")  # Han 2015 Table 2: C_AGE = 0.0120 yr^-1; Methods: CL_M1 = CL_M1,t * (1 + C_AGE * (AGE - 35))
+    cov_age_cl <- 0.0120           ; label("Linear age effect on M1 clearance; reference age 35 years (1/year)")  # Han 2015 Table 2: C_AGE = 0.0120 yr^-1; Methods: CL_M1 = CL_M1,t * (1 + C_AGE * (AGE - 35))
 
     # PD structural parameters. Time unit = day. BASE-related parameters in kg;
     # k_out in 1/day; placebo and drug-effect parameters in their published
@@ -98,7 +98,7 @@ Han_2015_sibutramine <- function() {
     # estimate is negative (Table 2 BEX = -4.74).
     lmw     <- log(89.1)         ; label("Typical baseline body weight in males (kg)")  # Han 2015 Table 2: MW = 89.1 kg (Baseline body weight; BASE = MW - SEX * FWC)
     lfwc    <- log(11.4)         ; label("Female weight correction subtracted from MW for females (kg)")  # Han 2015 Table 2: FWC = 11.4 kg
-    lk_out  <- log(0.00947)      ; label("Body-weight loss rate constant (1/day)")  # Han 2015 Table 2: k_out = 0.00947 day^-1 (asymptotic-weight-loss half-life = ln(2)/k_out = 73.2 days; Discussion)
+    lkout  <- log(0.00947)      ; label("Body-weight loss rate constant (1/day)")  # Han 2015 Table 2: k_out = 0.00947 day^-1 (asymptotic-weight-loss half-life = ln(2)/k_out = 73.2 days; Discussion)
     p_fem   <- 0.0327            ; label("Placebo-effect coefficient in females at reference BMI 30.1; fraction of k_in inhibited (fraction)")  # Han 2015 Table 2: P_fem = 0.0327
     bex     <- -4.74             ; label("Exponent of mean-normalised baseline BMI on placebo effect (unitless)")  # Han 2015 Table 2: BEX = -4.74; negative exponent gives larger placebo effect at lower BMI (Discussion)
     lemax   <- log(0.0735)       ; label("Maximal drug inhibition of weight gain (fraction)")  # Han 2015 Table 2: E_max = 0.0735 (paper Discussion: 'Empirical maximal efficacy was 7.35%')
@@ -135,7 +135,7 @@ Han_2015_sibutramine <- function() {
   model({
     # Individual PK parameters. Time axis is days; the age covariate is a
     # linear deviation around 35 years applied to CL_M1.
-    age_cl <- 1 + e_age_cl * (AGE - 35)
+    age_cl <- 1 + cov_age_cl * (AGE - 35)
     ka     <- exp(lka + etalka)
     cl     <- exp(lcl + etalcl) * age_cl
     vc     <- exp(lvc + etalvc)
@@ -184,8 +184,8 @@ Han_2015_sibutramine <- function() {
     mw    <- exp(lmw + etalmw)
     fwc   <- exp(lfwc)
     base  <- mw - SEXF * fwc
-    k_out <- exp(lk_out)
-    k_in  <- k_out * base
+    kout <- exp(lkout)
+    k_in  <- kout * base
 
     # Placebo. Han 2015 Results: 'placebo effect was acknowledged only in
     # female subjects'; SEXF gates the term to zero in males. The additive
@@ -204,7 +204,7 @@ Han_2015_sibutramine <- function() {
     # with k_in = k_out * BASE so that dBW/dt = 0 at baseline (BW = BASE) in
     # the absence of drug and placebo. The asymptotic-weight-loss half-life
     # is ln(2) / k_out ~ 73.2 days (Discussion).
-    d/dt(bw) <- k_in * (1 - e_drug - p_max) - k_out * bw
+    d/dt(bw) <- k_in * (1 - e_drug - p_max) - kout * bw
     bw(0)    <- base
 
     BW <- bw

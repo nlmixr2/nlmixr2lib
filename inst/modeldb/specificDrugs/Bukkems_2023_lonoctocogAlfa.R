@@ -101,11 +101,11 @@ Bukkems_2023_lonoctocogAlfa <- function() {
     lrbase <- log(0.265462); label("Endogenous FVIII activity (IU/dL)") # Appendix S2 THETA(7) = 0.265462; Table 2 endogenous FVIII level 0.27 IU/dL (95% CI 0.23-0.31)
     lfprior_dose <- log(1.40884); label("Residual FVIII activity from an unknown pre-study dose at the first record; IU/dL per unit dose into prior_dose (IU/dL)") # Appendix S2 THETA(8) = 1.40884; Table 2 residual FVIII level previous dose 1.41 IU/dL (95% CI 0.69-2.57)
 
-    e_wt_vc <- 0.833885; label("Power exponent of body weight on V1, centred at 68 kg (unitless)") # Appendix S2 THETA(5) = 0.833885; Table 2 0.84 (95% CI 0.79-0.89)
-    e_wt_cl <- 0.702087; label("Power exponent of body weight on CL, centred at 68 kg (unitless)") # Appendix S2 THETA(6) = 0.702087; Table 2 0.70 (95% CI 0.61-0.79)
-    e_vwf_cl <- -0.652459; label("Power exponent of VWF antigen on CL, centred at 113 IU/dL (unitless)") # Appendix S2 THETA(10) = -0.652459; Table 2 -0.65 (95% CI -0.83 to -0.49)
+    cov_wt_vc <- 0.833885; label("Power exponent of body weight on V1, centred at 68 kg (unitless)") # Appendix S2 THETA(5) = 0.833885; Table 2 0.84 (95% CI 0.79-0.89)
+    cov_wt_cl <- 0.702087; label("Power exponent of body weight on CL, centred at 68 kg (unitless)") # Appendix S2 THETA(6) = 0.702087; Table 2 0.70 (95% CI 0.61-0.79)
+    cov_vwf_cl <- -0.652459; label("Power exponent of VWF antigen on CL, centred at 113 IU/dL (unitless)") # Appendix S2 THETA(10) = -0.652459; Table 2 -0.65 (95% CI -0.83 to -0.49)
 
-    e_assay_osa_cc <- 0.52613; label("Ratio of OSA to CSA activity for the drug-derived FVIII (unitless)") # Appendix S2 THETA(9) = 0.52613; Table 2 'OSA instead of CSA' 0.53 (95% CI 0.51-0.54)
+    cov_assay_osa_cc <- 0.52613; label("Ratio of OSA to CSA activity for the drug-derived FVIII (unitless)") # Appendix S2 THETA(9) = 0.52613; Table 2 'OSA instead of CSA' 0.53 (95% CI 0.51-0.54)
 
     # IIV, log-normal. Table 2 reports CV% = sqrt(exp(omega^2) - 1).
     etalvc ~ 0.0238443 # Appendix S2 $OMEGA 0.0238443 (IIV V1); Table 2 15.5 CV%
@@ -129,8 +129,8 @@ Bukkems_2023_lonoctocogAlfa <- function() {
   })
 
   model({
-    cl <- exp(lcl + etalcl) * (WT / 68)^e_wt_cl * (VWF / 113)^e_vwf_cl
-    vc <- exp(lvc + etalvc) * (WT / 68)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 68)^cov_wt_cl * (VWF / 113)^cov_vwf_cl
+    vc <- exp(lvc + etalvc) * (WT / 68)^cov_wt_vc
     q <- exp(lq)
     vp <- exp(lvp)
     rbase <- exp(lrbase + etalrbase)
@@ -148,9 +148,9 @@ Bukkems_2023_lonoctocogAlfa <- function() {
 
     f(prior_dose) <- exp(lfprior_dose + etalfprior_dose)
 
-    # Drug-derived FVIII on the CSA scale; OSA reads e_assay_osa_cc times it.
+    # Drug-derived FVIII on the CSA scale; OSA reads cov_assay_osa_cc times it.
     fviii_csa <- central / vc
-    Cc <- rbase + fviii_csa * e_assay_osa_cc^ASSAY_OSA + prior_dose
+    Cc <- rbase + fviii_csa * cov_assay_osa_cc^ASSAY_OSA + prior_dose
 
     # Total residual SD per row: the components are independent, so their
     # variances add; ETA(6) then scales the whole error.

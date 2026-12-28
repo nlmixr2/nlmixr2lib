@@ -134,9 +134,9 @@ AbdelJalil_2013_tacrolimus <- function() {
 
     # Covariate effects on CL/F -- Abdel Jalil 2013 Results final equation:
     # CL/F_i = theta_1 * (WT/13.2)^0.75 * exp(theta_2 * TPT) * exp(theta_3 * CYP3A5_EXPR).
-    e_wt_cl          <- fixed(0.75) ; label("Allometric exponent of (WT/13.2 kg) on CL/F (unitless)")               # Abdel Jalil 2013 Methods: allometric exponent fixed to 0.75 (theory-based)
-    e_pod_cl         <- -0.00158    ; label("Time-post-transplant exponential coefficient on CL/F (1/day)")              # Abdel Jalil 2013 Table 5 theta_2 = -0.00158 /day (13.8% RSE)
-    e_cyp3a5_expr_cl <- 0.4282      ; label("CYP3A5 expresser exponential coefficient on CL/F (unitless)")                 # Abdel Jalil 2013 Table 5 theta_3 = 0.4282 (25.5% RSE)
+    cov_wt_cl          <- fixed(0.75) ; label("Allometric exponent of (WT/13.2 kg) on CL/F (unitless)")               # Abdel Jalil 2013 Methods: allometric exponent fixed to 0.75 (theory-based)
+    cov_pod_cl         <- -0.00158    ; label("Time-post-transplant exponential coefficient on CL/F (1/day)")              # Abdel Jalil 2013 Table 5 theta_2 = -0.00158 /day (13.8% RSE)
+    cov_cyp3a5_expr_cl <- 0.4282      ; label("CYP3A5 expresser exponential coefficient on CL/F (unitless)")                 # Abdel Jalil 2013 Table 5 theta_3 = 0.4282 (25.5% RSE)
 
     # Inter-individual variability -- Abdel Jalil 2013 Table 5 reports
     # omega^2 (variance on log-scale of clearance) = 0.16 (19.8% RSE).
@@ -162,9 +162,9 @@ AbdelJalil_2013_tacrolimus <- function() {
     ka <- exp(lka)
     vc <- exp(lvc) * WT
     cl <- exp(lcl + etalcl) *
-          (WT / 13.2) ^ e_wt_cl *
-          exp(e_pod_cl * POD) *
-          exp(e_cyp3a5_expr_cl * CYP3A5_EXPR)
+          (WT / 13.2) ^ cov_wt_cl *
+          exp(cov_pod_cl * POD) *
+          exp(cov_cyp3a5_expr_cl * CYP3A5_EXPR)
     kel <- cl / vc
 
     # One-compartment oral PK with first-order absorption and elimination.

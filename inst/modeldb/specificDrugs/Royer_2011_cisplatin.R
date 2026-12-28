@@ -60,7 +60,7 @@ Royer_2011_cisplatin <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 = cisplatin alone",
-      notes = "1 = epinephrine co-administered in the IP bath (Royer 2011: 1 mg/L n=11, 2 mg/L n=12, or 3 mg/L n=3, dichotomised in the model because plasma Pt concentrations were similar across dose levels per Guardiola 2010). 0 = cisplatin alone (n=29). Enters IPCL and V as multiplicative fractional coefficients: IPCL_i = exp(lipcl + etalipcl) * (1 + e_epi_ipcl * CONMED_EPI); V_i = exp(lvc + etalvc) * (1 + e_epi_vc * CONMED_EPI). The Royer 2011 Table 2 notation `y1 + y2 * EPI` is a proportional-change parameterisation: y2 = -0.531 gives a 53.1% decrease in IPCL, and y4 = +0.805 gives an 80.5% increase in V (both percentages are quoted verbatim in Royer 2011 Results 'Covariates').",
+      notes = "1 = epinephrine co-administered in the IP bath (Royer 2011: 1 mg/L n=11, 2 mg/L n=12, or 3 mg/L n=3, dichotomised in the model because plasma Pt concentrations were similar across dose levels per Guardiola 2010). 0 = cisplatin alone (n=29). Enters IPCL and V as multiplicative fractional coefficients: IPCL_i = exp(lipcl + etalipcl) * (1 + cov_epi_ipcl * CONMED_EPI); V_i = exp(lvc + etalvc) * (1 + cov_epi_vc * CONMED_EPI). The Royer 2011 Table 2 notation `y1 + y2 * EPI` is a proportional-change parameterisation: y2 = -0.531 gives a 53.1% decrease in IPCL, and y4 = +0.805 gives an 80.5% increase in V (both percentages are quoted verbatim in Royer 2011 Results 'Covariates').",
       source_name = "EPI"
     ),
     TPRO = list(
@@ -149,9 +149,9 @@ Royer_2011_cisplatin <- function() {
     # Structural parameters -- Royer 2011 Table 2 'Original data set estimate'
     # column, final model. Typical values hold at CONMED_EPI = 0 (no
     # epinephrine); epinephrine effects enter as multiplicative fractional
-    # coefficients on IPCL and V (see e_epi_ipcl / e_epi_vc below).
+    # coefficients on IPCL and V (see cov_epi_ipcl / cov_epi_vc below).
     lipv  <- log(3.10)                ; label("Intraperitoneal volume of distribution IPV (L)")                                            # Royer 2011 Table 2: IPV = 3.10 L (RSE 3.1%)
-    lipcl <- log(4.66)                ; label("Intraperitoneal clearance IPCL intercept y1; typical value at CONMED_EPI = 0 (L/h)")         # Royer 2011 Table 2: IPCL y1 = 4.66 L/h (RSE 4.3%)
+    lcl_peritoneum <- log(4.66)                ; label("Intraperitoneal clearance IPCL intercept y1; typical value at CONMED_EPI = 0 (L/h)")         # Royer 2011 Table 2: IPCL y1 = 4.66 L/h (RSE 4.3%)
     lcl   <- log(9.63)                ; label("Central (serum) clearance CL (L/h)")                                                        # Royer 2011 Table 2: CL = 9.63 L/h (RSE 5.2%)
     lvc   <- log(21.4)                ; label("Central volume V intercept y3; typical value at CONMED_EPI = 0 (L)")                         # Royer 2011 Table 2: V y3 = 21.4 L (RSE 5.9%)
     lk12  <- log(0.632)               ; label("Central-to-peripheral1 rate constant k12; paper notation k23 (1/h)")                        # Royer 2011 Table 2: k23 = 0.632 /h (RSE 3.7%)
@@ -166,8 +166,8 @@ Royer_2011_cisplatin <- function() {
     # gives an 80.5% increase in V when EPI = 1. Both percentages are quoted
     # verbatim in Royer 2011 Results 'Covariates' and used here to confirm
     # the multiplicative rather than additive interpretation.
-    e_epi_ipcl <- -0.531              ; label("Fractional epinephrine effect on IPCL; 0.531 = 53.1% decrease at CONMED_EPI = 1 (unitless)") # Royer 2011 Table 2: y2 = -0.531 (RSE 6.9%)
-    e_epi_vc   <-  0.805              ; label("Fractional epinephrine effect on V; +0.805 = 80.5% increase at CONMED_EPI = 1 (unitless)")   # Royer 2011 Table 2: y4 = 0.805 (RSE 26.3%)
+    cov_epi_cl_peritoneum <- -0.531              ; label("Fractional epinephrine effect on IPCL; 0.531 = 53.1% decrease at CONMED_EPI = 1 (unitless)") # Royer 2011 Table 2: y2 = -0.531 (RSE 6.9%)
+    cov_epi_vc   <-  0.805              ; label("Fractional epinephrine effect on V; +0.805 = 80.5% increase at CONMED_EPI = 1 (unitless)")   # Royer 2011 Table 2: y4 = 0.805 (RSE 26.3%)
 
     # Interindividual variability (log-normal; omega^2 = log(1 + CV^2)). Royer
     # 2011 Table 2 reports IIV as %CV; IIV on k12, k21, KM, and kB could not
@@ -176,7 +176,7 @@ Royer_2011_cisplatin <- function() {
     # Table 2 row 'r V/Vmax'; covariance = -0.124 * sqrt(var_V * var_Vmax) =
     # -0.124 * sqrt(0.06737 * 0.23362) = -0.01556.
     etalipv  ~ log(1 + 0.197^2)  # Royer 2011 Table 2: IIV_IPV  = 19.7% CV (RSE 25.9%)
-    etalipcl ~ 0.04853                                                                                                                     # log(1 + 0.223^2); Royer 2011 Table 2: IIV_IPCL = 22.3% CV (RSE 19.0%)
+    etalcl_peritoneum ~ 0.04853                                                                                                                     # log(1 + 0.223^2); Royer 2011 Table 2: IIV_IPCL = 22.3% CV (RSE 19.0%)
     etalcl   ~ log(1 + 0.394^2)  # Royer 2011 Table 2: IIV_CL   = 39.4% CV (RSE 28.2%)
     etalvc + etalvmax ~ c(log(1 + 0.264^2),
                           -0.124 * sqrt(log(1 + 0.264^2) * log(1 + 0.513^2)), log(1 + 0.513^2))                                                                                               # var_V = log(1+0.264^2) = 0.06737; cov = -0.01556; var_Vmax = log(1+0.513^2) = 0.23362; Table 2 rows IIV_V (26.4% CV), IIV_Bmax (51.3% CV), r_V/Vmax (-0.124)
@@ -200,14 +200,14 @@ Royer_2011_cisplatin <- function() {
 
   model({
     # Individual pharmacokinetic parameters. CONMED_EPI (0/1) enters IPCL and
-    # V as multiplicative fractional coefficients (see e_epi_ipcl /
-    # e_epi_vc). k12, k21, KM, and kB have no interindividual variability
+    # V as multiplicative fractional coefficients (see cov_epi_ipcl /
+    # cov_epi_vc). k12, k21, KM, and kB have no interindividual variability
     # (fixed across the population per Royer 2011 Results 'Patient
     # population and structural PK model').
     ipv   <- exp(lipv  + etalipv)
-    ipcl  <- exp(lipcl + etalipcl) * (1 + e_epi_ipcl * CONMED_EPI)
+    cl_peritoneum  <- exp(lcl_peritoneum + etalcl_peritoneum) * (1 + cov_epi_cl_peritoneum * CONMED_EPI)
     cl    <- exp(lcl   + etalcl)
-    vc    <- exp(lvc   + etalvc)   * (1 + e_epi_vc   * CONMED_EPI)
+    vc    <- exp(lvc   + etalvc)   * (1 + cov_epi_vc   * CONMED_EPI)
     k12   <- exp(lk12)
     k21   <- exp(lk21)
     vmax  <- exp(lvmax + etalvmax)
@@ -236,8 +236,8 @@ Royer_2011_cisplatin <- function() {
     # the apparent total systemic clearance of Uf platinum and already
     # encompasses all elimination pathways (including covalent protein
     # binding) as an apparent parameter.
-    d/dt(peritoneum)  <- -ipcl * Cip
-    d/dt(central)     <-  ipcl * Cip - cl * Cc - k12 * central + k21 * peripheral1
+    d/dt(peritoneum)  <- -cl_peritoneum * Cip
+    d/dt(central)     <-  cl_peritoneum * Cip - cl * Cc - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <-  k12  * central - k21 * peripheral1
     d/dt(bound)       <-  (vmax * Cc / (km + Cc)) * TPRO - kb * bound
 

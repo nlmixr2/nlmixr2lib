@@ -80,29 +80,29 @@ Every `ini()` value also carries an in-file comment that names its table row.
 | `lcl` (ceftibuten CL/F, L/h) | log(4.24) | log(4.4) |
 | `lvc` (ceftibuten Vc/F, L) | log(17.9) | log(19.4) |
 | `lktr` (ceftibuten ktr, 1/h) | log(2.55) | log(3.02) |
-| `e_crcl_cl` | 0.272, power on nCrCL/112 | 0.00794 per mL/min, linear on CrCL - 112, fixed |
-| `e_fasted_ktr` | 1.62 | 0.65 |
-| `e_fasted_fdepot` | -0.187 | removed |
-| `e_mono_fdepot` (ceftibuten alone) | 0.343 | removed |
-| `e_dose_fdepot` | -0.211, power on dose/400 | -0.126, step for dose > 800 mg |
-| `e_highfat_ktr` | 1.02 | removed |
-| `e_highfat_fdepot` | -0.255 | removed |
+| `cov_crcl_cl` | 0.272, power on nCrCL/112 | 0.00794 per mL/min, linear on CrCL - 112, fixed |
+| `cov_fasted_ktr` | 1.62 | 0.65 |
+| `cov_fasted_fdepot` | -0.187 | removed |
+| `cov_mono_fdepot` (ceftibuten alone) | 0.343 | removed |
+| `cov_dose_fdepot` | -0.211, power on dose/400 | -0.126, step for dose > 800 mg |
+| `cov_highfat_ktr` | 1.02 | removed |
+| `cov_highfat_fdepot` | -0.255 | removed |
 | `lcl_avi` (avibactam CL/F, L/h) | log(21.1) | log(20.8) |
 | `lvc_avi` (avibactam Vc/F, L) | log(73.2) | log(76.6) |
 | `lq_avi` (avibactam Q/F, L/h) | log(0.34) | log(0.356) |
 | `lvp_avi` (avibactam Vp/F, L) | log(12.1) | log(12.4) |
 | `lktr_avi` (avibactam ktr, 1/h) | log(1.65) | log(1.83) |
-| `e_crcl_cl_avi` | 0.316, power on nCrCL/112 | 0.00931 per mL/min, linear, fixed |
-| `e_fasted_ktr_avi` | 2.32 | 1.51 |
-| `e_fasted_fdepot_avi` | -0.556 | -0.523 |
-| `e_susp_ktr_avi` | 2.37 | 2.02 |
-| `e_susp_fdepot_avi` | 0.384 | 0.317 |
-| `e_mono_cl_avi` (avibactam tomilopil alone) | 0.272 | 0.237 |
-| `e_dose_fdepot_avi` | 0.184, power on dose/1350 | removed |
-| `e_highfat_ktr_avi` | 0.555 | removed |
-| `e_highfat_fdepot_avi` | not in model | 0.192 |
-| `e_fasted_cl_avi` | -0.423 | -0.439 |
-| `e_wt_cl_q`, `e_wt_vc_vp` | 0.75, 1 (fixed), WT/70 | same |
+| `cov_crcl_cl_avi` | 0.316, power on nCrCL/112 | 0.00931 per mL/min, linear, fixed |
+| `cov_fasted_ktr_avi` | 2.32 | 1.51 |
+| `cov_fasted_fdepot_avi` | -0.556 | -0.523 |
+| `cov_susp_ktr_avi` | 2.37 | 2.02 |
+| `cov_susp_fdepot_avi` | 0.384 | 0.317 |
+| `cov_mono_cl_avi` (avibactam tomilopil alone) | 0.272 | 0.237 |
+| `cov_dose_fdepot_avi` | 0.184, power on dose/1350 | removed |
+| `cov_highfat_ktr_avi` | 0.555 | removed |
+| `cov_highfat_fdepot_avi` | not in model | 0.192 |
+| `cov_fasted_cl_avi` | -0.423 | -0.439 |
+| `cov_wt_cl_q`, `cov_wt_vc_vp` | 0.75, 1 (fixed), WT/70 | same |
 | IIV CL, Vc of both drugs (4 x 4 block) | 19.7, 21.8, 19.2, 29.3 %CV + 6 covariances | 27, 27.4, 21.5, 26.2 %CV + 6 covariances |
 | IIV ktr (ceftibuten, avibactam) | 34.7, 38 %CV | 41.8, 37.8 %CV |
 | `expSd`, `expSd_avi` (log-scale residual SD) | 0.463, 0.42 | 0.484, 0.422 |

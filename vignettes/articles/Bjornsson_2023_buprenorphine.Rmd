@@ -98,15 +98,15 @@ th   <- rxode2::rxode2(mod)$theta
 hl <- function(nm) log(2) / exp(th[[nm]])
 fsl <- function(dose) {
   p <- 1 / (1 + exp(-th[["logitfdepot_sl"]]))
-  p * (dose / 16)^th[["e_dose_fdepot_sl"]]
+  p * (dose / 16)^th[["cov_dose_fdepot_sl"]]
 }
 cl <- function(age, wt) {
-  exp(th[["lcl"]]) * (age / 35)^th[["e_age_cl"]] * (wt / 72.4)^th[["e_wt_cl"]]
+  exp(th[["lcl"]]) * (age / 35)^th[["cov_age_cl"]] * (wt / 72.4)^th[["cov_wt_cl"]]
 }
 expit <- function(x) 1 / (1 + exp(-x))
 fq1w1 <- function(oud = 0, sexf = 0) {
-  expit(th[["logitfdepot_q1w1"]] + th[["e_dis_oud_fdepot_q1w1"]] * oud +
-          th[["e_sexf_fdepot_q1w1"]] * sexf)
+  expit(th[["logitfdepot_q1w1"]] + th[["cov_dis_oud_fdepot_q1w1"]] * oud +
+          th[["cov_sexf_fdepot_q1w1"]] * sexf)
 }
 
 tibble::tribble(
@@ -121,7 +121,7 @@ tibble::tribble(
   "CL at age 65 y, 72.4 kg (L/h)",                  cl(65, 72.4),                 45.1,
   "CL at 50 kg, age 35 y (L/h)",                    cl(35, 50),                   44.7,
   "CL at 100 kg, age 35 y (L/h)",                   cl(35, 100),                  59.5,
-  "Vc, participants with OUD (L)",                  exp(th[["lvc"]]) * (1 + th[["e_dis_oud_vc"]]), 237,
+  "Vc, participants with OUD (L)",                  exp(th[["lvc"]]) * (1 + th[["cov_dis_oud_vc"]]), 237,
   "Fq1w1, healthy male (%)",                        100 * fq1w1(0, 0),            45.5,
   "Fq1w1, male with OUD (%)",                       100 * fq1w1(1, 0),            29.9,
   "Fq1w1, healthy female (%)",                      100 * fq1w1(0, 1),            59.8
@@ -184,14 +184,14 @@ Methods and Results narrative.
 | `logitfdepot_q4w1` | 8.63 % | Table 3, `Fq4w1` |
 | `lka_q4w1` | 0.0441 1/h | Table 3, `ka,q4w1` |
 | `lka_q4w2` | 0.00166 1/h | Table 3, `ka,q4w2` |
-| `e_age_cl` | -0.233 | Table 3, "Age covariate on CL" |
-| `e_wt_cl` | 0.413 | Table 3, "WT covariate on CL" |
-| `e_dis_oud_vc` | 2.69 | Table 3, "Population covariate on Vc", footnote a |
-| `e_dis_oud_fdepot_q1w1` | -0.671 | Table 3, "Population covariate on Fq1w1", footnote a |
-| `e_sexf_fdepot_q1w1` | 0.576 | Table 3, "Sex covariate on Fq1w1", footnote b |
-| `e_dose_fdepot_sl` | -0.371 | Table 3, "Dose dependency on FSL" |
+| `cov_age_cl` | -0.233 | Table 3, "Age covariate on CL" |
+| `cov_wt_cl` | 0.413 | Table 3, "WT covariate on CL" |
+| `cov_dis_oud_vc` | 2.69 | Table 3, "Population covariate on Vc", footnote a |
+| `cov_dis_oud_fdepot_q1w1` | -0.671 | Table 3, "Population covariate on Fq1w1", footnote a |
+| `cov_sexf_fdepot_q1w1` | 0.576 | Table 3, "Sex covariate on Fq1w1", footnote b |
+| `cov_dose_fdepot_sl` | -0.371 | Table 3, "Dose dependency on FSL" |
 | All 11 `eta` variances | Table 3 `IIV / CV (%)` column | Table 3 (see Assumptions on how the column is read) |
-| `propSd` | 27.7 % | Table 3, `sigma_prop` |
+| `expSd` | 27.7 % | Table 3, `sigma_prop` |
 | Three-compartment disposition, first-order elimination | n/a | Results 3.1.1; Figure 1 |
 | Dual parallel absorption per route; zero-order `D` and lag on the fast SL / Q1W pathways | n/a | Results 3.1.1; Figure 1 |
 | `F_SL = 0.14 * (Dose / 16)^-0.371` | n/a | Results 3.1.3 (printed equation) |
@@ -200,7 +200,7 @@ Methods and Results narrative.
 | Additive shifts on `logit(Fq1w1)` for OUD and female sex | n/a | Methods Eqs. 2-4 + Results 3.1.3 direction statements (see Assumptions) |
 | `Fq1w1 = 0` for thigh injections | n/a | Results 3.1.1 ("close to 0 and subsequently fixed to 0") |
 | CAM2038 F fixed to 1 | n/a | Results 3.1.1 |
-| Proportional residual error (additive on log-transformed data) | n/a | Results 3.1.1 |
+| Lognormal residual error (additive on log-transformed data) | n/a | Results 3.1.1 |
 | Reference age 35 y, weight 72.4 kg, SL dose 16 mg | n/a | Methods 2.4 (typical individual); Results 3.1.3 |
 
 # Virtual cohorts
@@ -927,9 +927,8 @@ sim_cov |>
   end. All 44 Table 4 targets are within 12 %, well inside the 20 % flag
   threshold, so no row is starred.
 * **Residual error.** Results 3.1.1 describes the RUV as additive on
-  log-transformed concentrations, which is proportional on the linear scale;
-  Table 3 reports it directly as `sigma_prop` = 27.7 %, encoded as
-  `propSd = 0.277`.
+  log-transformed concentrations; Table 3 reports it as `sigma_prop` =
+  27.7 %, encoded as `lnorm(expSd)` with `expSd = 0.277`.
 * **No parameter uncertainty.** The simulations propagate inter-individual
   variability only. Table 3's relative standard errors are recorded in the model
   file's in-file comments but no covariance matrix is published, so parameter

@@ -57,13 +57,13 @@ Per-parameter origin (also recorded as in-file comments next to each
 | `lka`                | log(1.20) | Schipani 2011 Table 2 final-model `ka = 1.20 h^-1` (RSE 22%) |
 | `lcl`                | log(3.51) | Schipani 2011 Table 2 final-model `CL/F = 3.51 L/h` (RSE 3.0%); reference is BW 72.5 kg with CYP2B6 wild-type (516GG / 983TT) |
 | `lvc`                | log(150)  | Schipani 2011 Table 2 final-model `V/F = 150 L` (RSE 8.7%) |
-| `e_wt_cl`            | 0.018     | Schipani 2011 Table 2 `theta_BW on NVP CL/F = 0.018` (RSE 32.8%); paper text: "CL/F increased by 0.18 L/h with body weight increases of 10 kg" |
-| `e_516gt_cl`         | -0.5      | Schipani 2011 Table 2 `theta_516GT on NVP CL/F = -0.5` (RSE 27.3%); 14% lower CL/F vs 516GG reference |
-| `e_516tt_cl`         | -1.3      | Schipani 2011 Table 2 `theta_516TT on NVP CL/F = -1.3` (RSE 16.7%); 37% lower CL/F vs 516GG reference |
-| `e_983tc_cl`         | -1.4      | Schipani 2011 Table 2 `theta_983TC on NVP CL/F = -1.4` (RSE 13.2%); 40% lower CL/F vs 983TT reference |
+| `cov_wt_cl`            | 0.018     | Schipani 2011 Table 2 `theta_BW on NVP CL/F = 0.018` (RSE 32.8%); paper text: "CL/F increased by 0.18 L/h with body weight increases of 10 kg" |
+| `cov_516gt_cl`         | -0.5      | Schipani 2011 Table 2 `theta_516GT on NVP CL/F = -0.5` (RSE 27.3%); 14% lower CL/F vs 516GG reference |
+| `cov_516tt_cl`         | -1.3      | Schipani 2011 Table 2 `theta_516TT on NVP CL/F = -1.3` (RSE 16.7%); 37% lower CL/F vs 516GG reference |
+| `cov_983tc_cl`         | -1.4      | Schipani 2011 Table 2 `theta_983TC on NVP CL/F = -1.4` (RSE 13.2%); 40% lower CL/F vs 983TT reference |
 | `etalcl`             | 0.09176   | Schipani 2011 Table 2 IIV CL/F = 31% CV in the final model (RSE 10.8%); omega^2 = log(1 + 0.31^2) = 0.09176 |
 | `propSd`             | 0.092     | Schipani 2011 Table 2 proportional residual error = 9.2% CV (RSE 10.8%); cross-check with Results: sqrt(0.0085) = 0.0922 |
-| `tvcl = exp(lcl) + e_wt_cl*(WT - 72.5) + e_516gt_cl*(count == 1) + e_516tt_cl*(count == 2) + e_983tc_cl*(count == 1)` | n/a | Schipani 2011 final equation: `TVCL = theta0 + theta_BW * (BW - 72.5) + theta_516GT * X_516GT + theta_516TT * X_516TT + theta_983TC * X_983TC` |
+| `tvcl = exp(lcl) + cov_wt_cl*(WT - 72.5) + cov_516gt_cl*(count == 1) + cov_516tt_cl*(count == 2) + cov_983tc_cl*(count == 1)` | n/a | Schipani 2011 final equation: `TVCL = theta0 + theta_BW * (BW - 72.5) + theta_516GT * X_516GT + theta_516TT * X_516TT + theta_983TC * X_983TC` |
 | `d/dt(depot)`, `d/dt(central)` | n/a | Schipani 2011 Results: "one-compartment model with first-order absorption and first-order elimination" |
 | `Cc <- central / vc` | n/a       | Standard 1-cmt parameterisation; dose mg, volume L -> mg/L |
 | `Cc ~ prop(propSd)`  | n/a       | Schipani 2011 Methods: "residual variability was best described by a proportional structure" |
@@ -415,8 +415,8 @@ literature; the simulated 29-30 h matches the typical-value prediction.
   linear-additive covariate model on linear-scale CL/F (not the
   multiplicative or exponential forms more common in modern popPK
   papers). The model file encodes this verbatim: `tvcl = exp(lcl) +
-  e_wt_cl * (WT - 72.5) + e_516gt_cl * (count_516 == 1) + e_516tt_cl
-  * (count_516 == 2) + e_983tc_cl * (count_983 == 1)`. This permits
+  cov_wt_cl * (WT - 72.5) + cov_516gt_cl * (count_516 == 1) + cov_516tt_cl
+  * (count_516 == 2) + cov_983tc_cl * (count_983 == 1)`. This permits
   negative `tvcl` in principle for extreme covariate combinations
   outside the observed cohort range (e.g., a hypothetical < 30 kg
   subject homozygous for both variants) -- within the observed cohort

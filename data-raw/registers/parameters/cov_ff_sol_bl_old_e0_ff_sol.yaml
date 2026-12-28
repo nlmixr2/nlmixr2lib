@@ -1,0 +1,24 @@
+names:
+- cov_ff_sol_bl_old_e0_ff_sol
+- cov_ff_sol_bl_young_e0_ff_sol
+- cov_ff_sol_bl_young_t50max_ff_sol
+- cov_ff_vl_bl_old_t50max_ff_vl
+- cov_ff_vl_bl_young_hill_ff_vl
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  cov_ff_sol_bl_old_e0_ff_sol: power exponent of older-group baseline FF-SOL on baseline
+    FF-SOL parameter.
+  cov_ff_sol_bl_young_e0_ff_sol: power exponent of younger-group baseline FF-SOL on
+    baseline FF-SOL parameter.
+  cov_ff_sol_bl_young_t50max_ff_sol: power exponent of younger-group baseline FF-SOL
+    on progression half-time.
+  cov_ff_vl_bl_old_t50max_ff_vl: power exponent of older-group baseline FF-VL on progression
+    half-time.
+  cov_ff_vl_bl_young_hill_ff_vl: power exponent of young-group baseline FF-VL on the
+    FF-VL Hill coefficient.
+example_models:
+- Kim_2023_DMD_6MWD_FFSOL.R
+- Park_2026_DMD_CFS_FFSOL.R
+gloss: canonical parameters shared by the Kim 2023 and Park 2026 models
+section: Parameters shared within one model lineage

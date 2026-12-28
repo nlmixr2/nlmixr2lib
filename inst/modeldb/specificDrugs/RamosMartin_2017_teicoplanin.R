@@ -165,12 +165,12 @@ RamosMartin_2017_teicoplanin <- function() {
     lvc_ge96h <- log(22.7); label("Weight-standardised central volume V0 at 70 kg, >= 96 h after the first dose (L)") # Table 3, V02 median 22.7 (mean 22.472, SD 7.95)
     lk12 <- log(0.23); label("Central-to-peripheral rate constant Kcp (1/h)") # Table 3, Kcp median 0.23 (mean 0.490, SD 0.48)
     lk21 <- log(0.12); label("Peripheral-to-central rate constant Kpc (1/h)") # Table 3, Kpc median 0.12 (mean 0.214, SD 0.27)
-    e_crcl_kel <- 0.07; label("Power exponent pw on uncentred eGFR in the renal descriptor of kel, age >= 3 months (unitless)") # Table 3, pw median 0.07 (mean 0.125, SD 0.15)
+    cov_crcl_kel <- 0.07; label("Power exponent pw on uncentred eGFR in the renal descriptor of kel, age >= 3 months (unitless)") # Table 3, pw median 0.07 (mean 0.125, SD 0.15)
 
     # Allometric exponents fixed, not estimated (Methods: 'we chose to fix these
     # values'; equations 2a/2b; Table 3 footnote).
-    e_wt_kel <- fixed(-0.25); label("Allometric exponent of (WT/70) on kel (unitless)") # Eq. 2a and Table 3 footnote, fixed
-    e_wt_vc <- fixed(1); label("Allometric exponent of (WT/70) on the central volume (unitless)") # Table 3 footnote 'Volume = V0 * (wt/70)', fixed
+    cov_wt_kel <- fixed(-0.25); label("Allometric exponent of (WT/70) on kel (unitless)") # Eq. 2a and Table 3 footnote, fixed
+    cov_wt_vc <- fixed(1); label("Allometric exponent of (WT/70) on the central volume (unitless)") # Table 3 footnote 'Volume = V0 * (wt/70)', fixed
 
     # ------------------------------------------------------------------------
     # Inter-individual variability. NPAG estimates a discrete joint density, not a
@@ -185,7 +185,7 @@ RamosMartin_2017_teicoplanin <- function() {
     etalvc_ge96h ~ 0.117921 # Table 3 V02: CV = 7.95/22.472 = 0.3538 -> log(0.3538^2 + 1)
     etalk12 ~ 0.672740 # Table 3 Kcp: CV = 0.48/0.490 = 0.9796 -> log(0.9796^2 + 1)
     etalk21 ~ 0.952369 # Table 3 Kpc: CV = 0.27/0.214 = 1.2617 -> log(1.2617^2 + 1)
-    etae_crcl_kel ~ 0.891998 # Table 3 pw: CV = 0.15/0.125 = 1.2 -> log(1.2^2 + 1); multiplicative on pw
+    etacov_crcl_kel ~ 0.891998 # Table 3 pw: CV = 0.15/0.125 = 1.2 -> log(1.2^2 + 1); multiplicative on pw
 
     # ------------------------------------------------------------------------
     # Residual unexplained variability is NOT reported: observations were weighted by
@@ -206,8 +206,8 @@ RamosMartin_2017_teicoplanin <- function() {
     # 2. Renal-function descriptor (Methods, text after Eq. 2b): PNA (days) / SCr
     #    (umol/L) below 3 months (age < 0.25 year), otherwise eGFR^pw.
     pna_days <- PNA * 30.4375
-    e_crcl_kel_i <- e_crcl_kel * exp(etae_crcl_kel)
-    renal <- CRCL^e_crcl_kel_i
+    cov_crcl_kel_i <- cov_crcl_kel * exp(etacov_crcl_kel)
+    renal <- CRCL^cov_crcl_kel_i
     if (PNA < 3) renal <- pna_days / CREAT
 
     # 3. Individual parameters; Ke0 and V0 are occasion-specific (Table 3).
@@ -217,8 +217,8 @@ RamosMartin_2017_teicoplanin <- function() {
     v0_ge96h <- exp(lvc_ge96h + etalvc_ge96h)
     kel0 <- kel0_lt96h * (1 - occ_ge96h) + kel0_ge96h * occ_ge96h
     v0 <- v0_lt96h * (1 - occ_ge96h) + v0_ge96h * occ_ge96h
-    kel <- kel0 * (WT / 70)^e_wt_kel * renal
-    vc <- v0 * (WT / 70)^e_wt_vc
+    kel <- kel0 * (WT / 70)^cov_wt_kel * renal
+    vc <- v0 * (WT / 70)^cov_wt_vc
     k12 <- exp(lk12 + etalk12)
     k21 <- exp(lk21 + etalk21)
 

@@ -45,7 +45,7 @@ Crass_2024_pegcetacoplan_ldh <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (non-PNH participant)",
-      notes = "Time-fixed per subject. Enters only the carried-forward PK layer, where it applies the fractional clearance increase e_dis_pnh_cl = 0.257. Every subject in the lactate-dehydrogenase PK/PD analysis set is a patient with PNH (DIS_PNH = 1), so the term is inert in this cohort; it is retained so the PK layer is the same structure as the parent model `Crass_2024_pegcetacoplan`.",
+      notes = "Time-fixed per subject. Enters only the carried-forward PK layer, where it applies the fractional clearance increase cov_dis_pnh_cl = 0.257. Every subject in the lactate-dehydrogenase PK/PD analysis set is a patient with PNH (DIS_PNH = 1), so the term is inert in this cohort; it is retained so the PK layer is the same structure as the parent model `Crass_2024_pegcetacoplan`.",
       source_name = "PNH"
     ),
     FORM_PEGCET_LYOPHILIZED = list(
@@ -139,10 +139,10 @@ Crass_2024_pegcetacoplan_ldh <- function() {
     lvc <- fixed(log(3.96)); label("Central volume of distribution in a 70 kg participant (L)") # ESM Table 3, theta 2 (carried from the population PK model)
     lka <- fixed(log(0.0370)); label("First-order transit / absorption rate constant (1/h)") # ESM Table 3, theta 3 (carried from the population PK model)
     lfdepot <- fixed(log(0.758)); label("Subcutaneous bioavailability, solution formulations (fraction)") # ESM Table 3, theta 4 (carried from the population PK model)
-    e_wt_cl <- fixed(0.646); label("Body-weight power exponent on clearance (unitless)")   # ESM Table 3, theta 10 (carried from the population PK model)
-    e_wt_vc <- fixed(0.809); label("Body-weight power exponent on central volume (unitless)") # ESM Table 3, theta 11 (carried from the population PK model)
-    e_dis_pnh_cl <- fixed(0.257); label("Fractional change in clearance in PNH patients (unitless)") # ESM Table 3, theta 9 (carried from the population PK model)
-    e_form_pegcet_lyophilized_fdepot <- fixed(0.220); label("Fractional change in SC bioavailability, lyophilized powder (unitless)") # ESM Table 3, theta 8 (carried from the population PK model)
+    cov_wt_cl <- fixed(0.646); label("Body-weight power exponent on clearance (unitless)")   # ESM Table 3, theta 10 (carried from the population PK model)
+    cov_wt_vc <- fixed(0.809); label("Body-weight power exponent on central volume (unitless)") # ESM Table 3, theta 11 (carried from the population PK model)
+    cov_dis_pnh_cl <- fixed(0.257); label("Fractional change in clearance in PNH patients (unitless)") # ESM Table 3, theta 9 (carried from the population PK model)
+    cov_form_pegcet_lyophilized_fdepot <- fixed(0.220); label("Fractional change in SC bioavailability, lyophilized powder (unitless)") # ESM Table 3, theta 8 (carried from the population PK model)
 
     # -----------------------------------------------------------------
     # Lactate-dehydrogenase PK/PD structural parameters. ESM Table 5
@@ -167,7 +167,7 @@ Crass_2024_pegcetacoplan_ldh <- function() {
     # Covariate effect: concurrent eculizumab co-treatment, applied
     # additively on the logit scale and only within the
     # baseline-eculizumab stratum.
-    e_conmed_eculizumab_emax <- 0.783; label("Additive shift in maximal LDH suppression during eculizumab co-treatment; logit scale (unitless)") # ESM Table 5, theta 8 "Eculizumab Co-treatment on Logit Emax" 0.783 (95% CI 0.605-0.961)
+    cov_conmed_eculizumab_emax <- 0.783; label("Additive shift in maximal LDH suppression during eculizumab co-treatment; logit scale (unitless)") # ESM Table 5, theta 8 "Eculizumab Co-treatment on Logit Emax" 0.783 (95% CI 0.605-0.961)
 
     # -----------------------------------------------------------------
     # Inter-individual variability, PK layer: carried forward from the
@@ -210,8 +210,8 @@ Crass_2024_pegcetacoplan_ldh <- function() {
     # and adds an inert fourth compartment, DADT(4) = 0, which never
     # enters the prediction; the LDH response is computed algebraically
     # in $ERROR. That inert state is therefore not carried here.
-    cl <- exp(lcl + etalcl) * (1 + e_dis_pnh_cl * DIS_PNH) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (1 + cov_dis_pnh_cl * DIS_PNH) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     ka <- exp(lka + etalka)
     kel <- cl / vc
 
@@ -220,7 +220,7 @@ Crass_2024_pegcetacoplan_ldh <- function() {
     d/dt(central) <- ka * transit1 - kel * central
 
     f(depot) <- exp(lfdepot) *
-      (1 + e_form_pegcet_lyophilized_fdepot * FORM_PEGCET_LYOPHILIZED)
+      (1 + cov_form_pegcet_lyophilized_fdepot * FORM_PEGCET_LYOPHILIZED)
 
     # Pegcetacoplan serum concentration in ug/mL; the driver of the LDH
     # response. Reported as an output column but not fitted in this run
@@ -248,7 +248,7 @@ Crass_2024_pegcetacoplan_ldh <- function() {
       CONMED_ECULIZUMAB_BL * lrbase_ecu_bl
     logitemax_typ <- (1 - CONMED_ECULIZUMAB_BL) * logitemax +
       CONMED_ECULIZUMAB_BL *
-        (logitemax_ecu_bl + e_conmed_eculizumab_emax * CONMED_ECULIZUMAB)
+        (logitemax_ecu_bl + cov_conmed_eculizumab_emax * CONMED_ECULIZUMAB)
 
     rbase <- exp(lrbase_typ + etalrbase)
     emax <- expit(logitemax_typ + etalogitemax)

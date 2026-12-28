@@ -64,8 +64,8 @@ Fukaya_2023_glucarpidase_methotrexate <- function() {
     # Glucarpidase (CPG2) PK, phase 2 final model
     lcl_cpg2 <- log(0.238); label("Glucarpidase clearance at BSA = 1 m^2 (L/h)") # Table 4, phase 2, tvCLCPG2 = 0.238 L/h
     lvc_cpg2 <- log(1.200); label("Glucarpidase volume of distribution at BSA = 1 m^2 (L)") # Table 4, phase 2, tvVCPG2 = 1.200 L
-    e_bsa_cl_cpg2 <- 1.440; label("Power exponent of BSA on glucarpidase clearance (unitless)") # Table 4, phase 2, theta1 = 1.440
-    e_bsa_vc_cpg2 <- 1.561; label("Power exponent of BSA on glucarpidase volume (unitless)") # Table 4, phase 2, theta2 = 1.561
+    cov_bsa_cl_cpg2 <- 1.440; label("Power exponent of BSA on glucarpidase clearance (unitless)") # Table 4, phase 2, theta1 = 1.440
+    cov_bsa_vc_cpg2 <- 1.561; label("Power exponent of BSA on glucarpidase volume (unitless)") # Table 4, phase 2, theta2 = 1.561
 
     # Methotrexate PK-PD, phase 2 final model
     lcl_renal <- log(3.248); label("MTX renal clearance per (WT/Scr/60) (L/h)") # Table 4, tvCLrMTX = 3.248 L/h
@@ -89,8 +89,8 @@ Fukaya_2023_glucarpidase_methotrexate <- function() {
 
   model({
     # Glucarpidase disposition (one compartment, first-order elimination)
-    cl_cpg2 <- exp(lcl_cpg2 + etalcl_cpg2) * BSA^e_bsa_cl_cpg2
-    vc_cpg2 <- exp(lvc_cpg2 + etalvc_cpg2) * BSA^e_bsa_vc_cpg2
+    cl_cpg2 <- exp(lcl_cpg2 + etalcl_cpg2) * BSA^cov_bsa_cl_cpg2
+    vc_cpg2 <- exp(lvc_cpg2 + etalvc_cpg2) * BSA^cov_bsa_vc_cpg2
     kel_cpg2 <- cl_cpg2 / vc_cpg2
 
     # Methotrexate disposition

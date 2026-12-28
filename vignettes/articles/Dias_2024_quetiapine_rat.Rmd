@@ -74,8 +74,8 @@ where the driver profiles in Figure 4a step up.
 | Nanoparticle decay | Eq (5); NM-TRAN `DADT(6)` | `d/dt(nano) <- -knp * nano` |
 | Drug effect | Results text; NM-TRAN `DEFF` | `deff <- 1 + eqtp * effect / (1 + nano)` |
 | Derived release / reuptake | Results text; NM-TRAN `KBASE`, `KEL` | `kpout <- kpin / rbase_precursor1`; `kout <- kpin / rbase_dopamine` |
-| PPI on EQTP | Eq (6); NM-TRAN `TVSLPE` | `eqtp <- exp(leqtp + eta) * (1 + e_score_ppi_eqtp * (SCORE_PPI - 33.4))` |
-| PPI on DA0 | Eq (7); NM-TRAN `TVBASE`; restated in Discussion | `rbase_dopamine <- exp(lrbase_dopamine + eta) * (1 + e_score_ppi_rbase_dopamine * (SCORE_PPI - 33.4))` |
+| PPI on EQTP | Eq (6); NM-TRAN `TVSLPE` | `eqtp <- exp(leqtp + eta) * (1 + cov_score_ppi_eqtp * (SCORE_PPI - 33.4))` |
+| PPI on DA0 | Eq (7); NM-TRAN `TVBASE`; restated in Discussion | `rbase_dopamine <- exp(lrbase_dopamine + eta) * (1 + cov_score_ppi_rbase_dopamine * (SCORE_PPI - 33.4))` |
 
 ## Parameters
 
@@ -226,8 +226,8 @@ solveGroup <- function(g, times = seq(0, 6.3, by = 0.02), inits = NULL) {
     lkmod = log(gp$Kmod),
     lknp = log(gp$KNP),
     lnp0 = log(max(gp$NP0, 1)),
-    e_score_ppi_rbase_dopamine = 0.0095,
-    e_score_ppi_eqtp = 0.0243
+    cov_score_ppi_rbase_dopamine = 0.0095,
+    cov_score_ppi_eqtp = 0.0243
   )
   out <- rxode2::rxSolve(mod, ev, params = pars, omega = NA,
                          inits = inits, returnType = "data.frame",
@@ -565,8 +565,8 @@ nanoCompare <- dplyr::bind_rows(lapply(c(0, 1), function(q) {
                lrbase_dopamine = log(gp$DA0), leqtp = log(gp$EQTP),
                lke0 = log(gp$Keo), lkmod = log(gp$Kmod),
                lknp = log(gp$KNP), lnp0 = log(gp$NP0),
-               e_score_ppi_rbase_dopamine = 0.0095,
-               e_score_ppi_eqtp = 0.0243)
+               cov_score_ppi_rbase_dopamine = 0.0095,
+               cov_score_ppi_eqtp = 0.0243)
   )
   s$arm <- ifelse(q == 1, "With nanoparticles (QLNC)", "Nanoparticle term off")
   s

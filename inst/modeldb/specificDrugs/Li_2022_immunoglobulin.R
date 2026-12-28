@@ -34,6 +34,8 @@ Li_2022_immunoglobulin <- function() {
     )
   )
 
+  paper_specific_parameters <- c("bl_igg")
+
   compartmentData <- list(
     depot = list(analyte = "immunoglobulin G", units = "g", specimen = "administration site", verified = TRUE),
     central = list(analyte = "immunoglobulin G", units = "g", specimen = "plasma", verified = TRUE),
@@ -70,13 +72,13 @@ Li_2022_immunoglobulin <- function() {
     # (van der Zeeuw 2026 sections 3.2.1.3 and 3.2.1.4: 'using a fixed
     # allometric scaling component of 0.75' for CL and Q; 'the exponents on Vc
     # and Vp were fixed to 1').
-    e_lbm_cl_q  <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)")     # van der Zeeuw 2026 sections 3.2.1.3-3.2.1.4: fixed at 0.75
-    e_lbm_vc_vp <- fixed(1);    label("Allometric exponent on Vc and Vp (unitless)")    # van der Zeeuw 2026 section 3.2.1.3: exponents on Vc and Vp fixed to 1
+    cov_lbm_cl_q  <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)")     # van der Zeeuw 2026 sections 3.2.1.3-3.2.1.4: fixed at 0.75
+    cov_lbm_vc_vp <- fixed(1);    label("Allometric exponent on Vc and Vp (unitless)")    # van der Zeeuw 2026 section 3.2.1.3: exponents on Vc and Vp fixed to 1
 
     # Hyaluronidase effect on bioavailability, entered as the fSCIg/SCIg ratio
     # of the two printed bioavailability values so both source numbers remain
     # traceable.
-    e_hyal_fdepot <- 1.1262; label("fSCIg-vs-SCIg multiplicative ratio on bioavailability; F_fSCIg / F_SCIg (unitless)")  # van der Zeeuw 2026 Table 4: F1 without hyaluronidase = 70.5%, with hyaluronidase = 79.4%; 79.4/70.5 = 1.1262
+    cov_hyal_fdepot <- 1.1262; label("fSCIg-vs-SCIg multiplicative ratio on bioavailability; F_fSCIg / F_SCIg (unitless)")  # van der Zeeuw 2026 Table 4: F1 without hyaluronidase = 70.5%, with hyaluronidase = 79.4%; 79.4/70.5 = 1.1262
 
     # Endogenous IgG. van der Zeeuw 2026 section 3.2.1.6: 'Li et al. estimated
     # a typical value for endogenous IgG concentration [42]'. The value is not
@@ -109,12 +111,12 @@ Li_2022_immunoglobulin <- function() {
     propSd <- 0.328634; label("Proportional residual error (fraction)")                 # van der Zeeuw 2026 Table 4: Prop sigma^2 = 0.108 (footnote c); sqrt = 0.328634
   })
   model({
-    cl     <- exp(lcl + etalcl) * (LBM / 47)^e_lbm_cl_q
-    vc     <- exp(lvc + etalvc) * (LBM / 47)^e_lbm_vc_vp
-    q      <- exp(lq)           * (LBM / 47)^e_lbm_cl_q
-    vp     <- exp(lvp)          * (LBM / 47)^e_lbm_vc_vp
+    cl     <- exp(lcl + etalcl) * (LBM / 47)^cov_lbm_cl_q
+    vc     <- exp(lvc + etalvc) * (LBM / 47)^cov_lbm_vc_vp
+    q      <- exp(lq)           * (LBM / 47)^cov_lbm_cl_q
+    vp     <- exp(lvp)          * (LBM / 47)^cov_lbm_vc_vp
     ka     <- exp(lka)
-    fdepot <- exp(lfdepot) * e_hyal_fdepot^FORM_IG_HYALURONIDASE
+    fdepot <- exp(lfdepot) * cov_hyal_fdepot^FORM_IG_HYALURONIDASE
 
     kel <- cl / vc
     k12 <- q  / vc

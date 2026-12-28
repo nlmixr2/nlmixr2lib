@@ -53,10 +53,10 @@ table below consolidates them.
 | `lcl` (CLin THETA)        | log(4.32 L/h)     | Long-Boyle 2015 Table 3 (RSE 8 percent)                        |
 | `lvc` (Vc at 22 kg)       | log(15.7 L)       | Long-Boyle 2015 Table 3 (RSE 3 percent)                        |
 | `lkm` (Km)                | log(6.704 mg/L)   | Long-Boyle 2015 Table 3 (6704 ng/mL = 6.704 mg/L; RSE 43%)     |
-| `e_wt_cl`                 | fixed(0.75)       | Long-Boyle 2015 Table 3 (allometric exponent on CLin, fixed)   |
-| `e_wt_vc`                 | fixed(1)          | Long-Boyle 2015 Table 3 (allometric exponent on Vc, fixed)     |
-| `e_age_le12` (SL,bp)      | 0.032 per yr      | Long-Boyle 2015 Table 3 (RSE 32 percent)                       |
-| `e_age_gt12` (SL>bp)      | -0.0138 per yr    | Long-Boyle 2015 Table 3 (RSE 46 percent)                       |
+| `cov_wt_cl`                 | fixed(0.75)       | Long-Boyle 2015 Table 3 (allometric exponent on CLin, fixed)   |
+| `cov_wt_vc`                 | fixed(1)          | Long-Boyle 2015 Table 3 (allometric exponent on Vc, fixed)     |
+| `cov_age_le12` (SL,bp)      | 0.032 per yr      | Long-Boyle 2015 Table 3 (RSE 32 percent)                       |
+| `cov_age_gt12` (SL>bp)      | -0.0138 per yr    | Long-Boyle 2015 Table 3 (RSE 46 percent)                       |
 | Breakpoint                | 12 yrs (fixed)    | Long-Boyle 2015 Table 3, p. 240 ("BP ... 12 (fixed)")          |
 | `etalcl` variance         | 0.047265          | Long-Boyle 2015 Table 3 (IIV CLin 22% CV; log(0.22^2+1))       |
 | `etalvc` variance         | 0.080750          | Long-Boyle 2015 Table 3 (IIV Vc 29% CV;   log(0.29^2+1))       |

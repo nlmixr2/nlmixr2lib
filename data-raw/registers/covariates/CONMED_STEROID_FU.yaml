@@ -1,0 +1,37 @@
+names:
+- CONMED_STEROID_FU
+type: binary
+scope: specific
+units: (binary)
+description: Per-subject time-fixed indicator equal to 1 if the subject received any
+  systemic (i.m. or oral) corticosteroid at any time during the 60-week analysis follow-up
+  window, 0 otherwise. In the source paper this is the column CSSYS (case-sensitive).
+reference_category: 0 (no systemic corticosteroid administration anywhere in the 60-week
+  follow-up window).
+source_aliases:
+- alias: CSSYS
+  note: '`CSSYS` -- source spelling in `Wojciechowski_2015_rheumatoidArthritis.R`;
+    no value transformation.'
+  from: bullet
+example_models: Wojciechowski_2015_rheumatoidArthritis.R
+notes: 'Per-subject time-fixed (the source paper aggregates i.m. or oral corticosteroid
+  administration across the entire 60-week follow-up into a single per-subject 0/1
+  indicator). New canonical entry registered alongside this model in inst/references/covariate-columns.md
+  (approved by the maintainers). Distinct from the existing CONMED_STEROID canonical
+  (which is per-record acute administration or per-subject baseline / chronic concurrent
+  use) and from PRICORT (strictly pre-study). Enters EX1 as a multiplicative shift
+  on the logit-domain extent-of-response: EX1_j = TVEX1 * (1 + cov_conmed_steroid_fu_ex1
+  * CONMED_STEROID_FU). Worked example from the paper text: TVEX1 = -1.28, so for
+  CONMED_STEROID_FU = 0 EX1 = -1.28 and for CONMED_STEROID_FU = 1 EX1 = -1.28 * (1
+  + (-0.237)) = -0.977 (paper Eq 8 text: ''EX1 = -0.977 if the patient received systemic
+  (i.m./oral) corticosteroids at any time point throughout the 60 week period and
+  EX1 = -1.28 if they did not''). The source authors interpret this as reflecting
+  that the subset of patients who needed steroid rescue had a less favourable disease-modifying-response
+  profile rather than as a causal pharmacological effect of corticosteroids (paper
+  Discussion: ''within our cohort, single dose i.m. corticosteroids and low dose oral
+  corticosteroids were usually given to individuals with high disease activity, so
+  the improved ability of the model to describe disease activity may simply be reflecting
+  this practice'').'
+gloss: canonical for per-subject time-fixed indicator equal to 1 if the subject received
+  any systemic
+section: Concomitant / prior medication

@@ -87,7 +87,7 @@ Kovalenko_2020_dupilumab_base <- function() {
     lfdepot <- fixed(log(0.642));  label("subcutaneous bioavailability F (fraction)") # Supp. Table S3 Model 3 / Table 1: F  = 0.642 (fixed; estimated in Model 1)
 
     # Covariate effect: power of WT/75 on Vc
-    e_wt_vc <- 0.919; label("Power exponent of WT/75 on Vc (unitless)")               # Supp. Table S3 Model 3: Vc ~ weight = 0.919 (SE 0.027)
+    cov_wt_vc <- 0.919; label("Power exponent of WT/75 on Vc (unitless)")               # Supp. Table S3 Model 3: Vc ~ weight = 0.919 (SE 0.027)
 
     # Inter-individual variability: correlated (ln Vc, ln ke) block.
     # Supp. Table S3 Model 3 reports omegas as SDs on the log scale:
@@ -104,7 +104,7 @@ Kovalenko_2020_dupilumab_base <- function() {
   })
   model({
     # Individual structural parameters (typical reference: 75 kg)
-    vc   <- exp(lvc  + etalvc)  * (WT / 75)^e_wt_vc
+    vc   <- exp(lvc  + etalvc)  * (WT / 75)^cov_wt_vc
     kel  <- exp(lkel + etalkel)
     k12  <- exp(lk12)
     k21  <- exp(lk21)

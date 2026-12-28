@@ -157,7 +157,7 @@ Dadkhah_2022_busulfan <- function() {
     # Busulfan (parent) -- Table 2 'Final Model' estimates.
     lcl <- log(16.3); label("Busulfan total clearance CLBu (L/h)") # Table 2 row 'CL Bu [L/h]' = 16.3 (RSE 3.6%, SIR 95% CI 15.18-17.35)
     lvc <- log(61.5); label("Busulfan volume of distribution VBu for a 75 kg patient (L)") # Table 2 row 'V Bu [L]' = 61.5 (RSE 2%, SIR 95% CI 59.37-63.78)
-    e_wt_vc <- 0.854; label("Power exponent of total body weight on VBu (unitless)") # Table 2 row 'COV_V Bu _TBW [kg]' = 0.854 (RSE 11.6%); Section 3.3 equation (1)
+    cov_wt_vc <- 0.854; label("Power exponent of total body weight on VBu (unitless)") # Table 2 row 'COV_V Bu _TBW [kg]' = 0.854 (RSE 11.6%); Section 3.3 equation (1)
 
     # Formation of sulfolane: Figure 1 arrow 'CLBu x MF' out of the busulfan
     # compartment; the caption states the formation is part of the total
@@ -168,7 +168,7 @@ Dadkhah_2022_busulfan <- function() {
     # metabolite-suffix entry in inst/references/compartment-names.md.
     lcl_sulfolane <- log(1.61); label("Sulfolane clearance CLSu in GSTA1 SNP non-carriers (L/h)") # Table 2 row 'CL Su [L/h]' = 1.61 (RSE 37%, SIR 95% CI 0.84-2.24)
     lvc_sulfolane <- log(48.8); label("Sulfolane volume of distribution VSu (L)") # Table 2 row 'V Su [L]' = 48.8 (RSE 35.2%, SIR 95% CI 30.75-78.46)
-    e_gsta1_cl_sulfolane <- 1.43; label("Exponential effect of the GSTA1 -52G>A SNP on log CLSu (unitless)") # Table 2 row 'COV_CL Su _GSTA1' = 1.43 (RSE 43.6%); Section 3.3 equation (2)
+    cov_gsta1_cl_sulfolane <- 1.43; label("Exponential effect of the GSTA1 -52G>A SNP on log CLSu (unitless)") # Table 2 row 'COV_CL Su _GSTA1' = 1.43 (RSE 43.6%); Section 3.3 equation (2)
 
     # IIV. Table 2 reports %CV with the footnote '%CV = sqrt(exp(OMEGA)-1) *
     # 100', so omega^2 = log(1 + CV^2).
@@ -200,10 +200,10 @@ Dadkhah_2022_busulfan <- function() {
 
     # Busulfan: Section 3.3 equation (1), weight on volume only
     cl <- exp(lcl + etalcl + iov_cl)
-    vc <- exp(lvc + etalvc) * (WT / 75)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 75)^cov_wt_vc
 
     # Sulfolane: Section 3.3 equation (2), exponential GSTA1 SNP effect
-    cl_sulfolane <- exp(lcl_sulfolane + etalcl_sulfolane + e_gsta1_cl_sulfolane * SNP_GSTA1_RS3957356)
+    cl_sulfolane <- exp(lcl_sulfolane + etalcl_sulfolane + cov_gsta1_cl_sulfolane * SNP_GSTA1_RS3957356)
     vc_sulfolane <- exp(lvc_sulfolane + etalvc_sulfolane)
 
     kel <- cl / vc

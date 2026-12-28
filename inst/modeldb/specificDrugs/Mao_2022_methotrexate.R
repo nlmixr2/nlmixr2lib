@@ -195,9 +195,9 @@ Mao_2022_methotrexate <- function() {
     lvp <- log(2.18); label("Peripheral volume of distribution (L)") # Table 3 Vp/F = 2.18 L (RSE 14.1%; bootstrap median 2.17, 95% CI 1.59-2.77)
 
     # Covariate effects on CL (Table 3 'Covariate effect on CL/F').
-    e_crcl_cl <- 0.49; label("Power exponent of creatinine clearance (/98 mL/min) on CL (unitless)") # Table 3 CrCL = 0.49 (RSE 22.6%; bootstrap median 0.50, 95% CI 0.29-0.69)
-    e_alb_cl <- 0.35; label("Power exponent of serum albumin (/40 g/L) on CL (unitless)") # Table 3 ALB = 0.35 (RSE 50.6%; bootstrap median 0.35, 95% CI 0.031-0.72)
-    e_age_gt60_cl <- 0.89; label("CL ratio for age > 60 vs <= 60 years (unitless)") # Table 3 AGE = 0.89 (RSE 9.4%; bootstrap median 0.90, 95% CI 0.72-1.06); Results 3.2.2 '0.89, if age > 60'
+    cov_crcl_cl <- 0.49; label("Power exponent of creatinine clearance (/98 mL/min) on CL (unitless)") # Table 3 CrCL = 0.49 (RSE 22.6%; bootstrap median 0.50, 95% CI 0.29-0.69)
+    cov_alb_cl <- 0.35; label("Power exponent of serum albumin (/40 g/L) on CL (unitless)") # Table 3 ALB = 0.35 (RSE 50.6%; bootstrap median 0.35, 95% CI 0.031-0.72)
+    cov_age_gt60_cl <- 0.89; label("CL ratio for age > 60 vs <= 60 years (unitless)") # Table 3 AGE = 0.89 (RSE 9.4%; bootstrap median 0.90, 95% CI 0.72-1.06); Results 3.2.2 '0.89, if age > 60'
 
     # Between-subject variability. Table 3 reports %CV; converted to log-scale
     # variance as log(1 + CV^2). The paper reports no BSV correlations
@@ -232,9 +232,9 @@ Mao_2022_methotrexate <- function() {
     etaiov_cl_17 ~ fixed(0.059220)
 
     # Residual error. Results 3.2.2: 'The exponential model provided the best
-    # result for the residual variability'; an exponential error on the
-    # untransformed scale is proportional to first order.
-    propSd <- 0.401; label("Proportional residual error (fraction)") # Table 3 Residual variability Proportional 40.1% (RSE 6.3%; bootstrap median 39.6, 95% CI 34.9-44.9)
+    # result for the residual variability'; Table 3 labels the value
+    # 'Proportional'.
+    expSd <- 0.401; label("Residual SD on the log scale (unitless)") # Table 3 Residual variability Proportional 40.1% (RSE 6.3%; bootstrap median 39.6, 95% CI 34.9-44.9)
   })
 
   model({
@@ -268,8 +268,8 @@ Mao_2022_methotrexate <- function() {
     age_gt60 <- (AGE > 60)
 
     # Individual PK parameters (Results 3.2.2 final-model equation).
-    cl <- exp(lcl + etalcl + iov_cl) * (CRCL / 98)^e_crcl_cl * (ALB / 40)^e_alb_cl *
-      e_age_gt60_cl^age_gt60
+    cl <- exp(lcl + etalcl + iov_cl) * (CRCL / 98)^cov_crcl_cl * (ALB / 40)^cov_alb_cl *
+      cov_age_gt60_cl^age_gt60
     vc <- exp(lvc + etalvc)
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)
@@ -291,6 +291,6 @@ Mao_2022_methotrexate <- function() {
     # the vignette), so 454.44 is used here.
     Cc <- central / vc / 454.44 * 1000
 
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

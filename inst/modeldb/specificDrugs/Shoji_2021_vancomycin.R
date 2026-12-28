@@ -120,13 +120,13 @@ Shoji_2021_vancomycin <- function() {
     # Methods: 'The TVCL was scaled allometrically by subject weight
     # (weight^0.75), and typical value of the V (TVV) was also scaled by
     # subject weight (weight^1.0) before evaluation of other covariates').
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on WT for CL (unitless)") # Shoji 2021 Methods and Table 3 footnote b
-    e_wt_vc <- fixed(1); label("Allometric exponent on WT for V (unitless)") # Shoji 2021 Methods and Table 3 footnote c
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on WT for CL (unitless)") # Shoji 2021 Methods and Table 3 footnote b
+    cov_wt_vc <- fixed(1); label("Allometric exponent on WT for V (unitless)") # Shoji 2021 Methods and Table 3 footnote c
 
     # Covariate effects on clearance (estimated; Table 3 reports RSE and
     # bootstrap CI for both).
-    e_creat_cl <- -0.70; label("Power exponent on (CREAT/0.16 mg/dL) for CL (unitless)") # Shoji 2021 Table 3 theta_sCr final -0.70 (RSE 8.23%); bootstrap median -0.69 (95% CI -0.79 to -0.57)
-    e_pod_cl <- -0.09; label("Power exponent on (POD/17 days) for CL (unitless)") # Shoji 2021 Table 3 theta_DFL final -0.09 (RSE 34.8%); bootstrap median -0.09 (95% CI -0.15 to -0.03)
+    cov_creat_cl <- -0.70; label("Power exponent on (CREAT/0.16 mg/dL) for CL (unitless)") # Shoji 2021 Table 3 theta_sCr final -0.70 (RSE 8.23%); bootstrap median -0.69 (95% CI -0.79 to -0.57)
+    cov_pod_cl <- -0.09; label("Power exponent on (POD/17 days) for CL (unitless)") # Shoji 2021 Table 3 theta_DFL final -0.09 (RSE 34.8%); bootstrap median -0.09 (95% CI -0.15 to -0.03)
 
     # Between-subject variability. Shoji 2021 declares exponential IIV on CL
     # and V (Results equations exp(eta_CL), exp(eta_V)) and reports final-
@@ -152,10 +152,10 @@ Shoji_2021_vancomycin <- function() {
   model({
     # Shoji 2021 Results final-model equations and Table 3 footnotes b-c.
     # WT enters unnormalised (theta_CL is per kg^0.75, theta_V per kg).
-    # POD must be > 0: the negative exponent makes (POD/17)^e_pod_cl
+    # POD must be > 0: the negative exponent makes (POD/17)^cov_pod_cl
     # infinite at POD = 0 (see covariateData notes).
-    cl <- exp(lcl + etalcl) * WT^e_wt_cl * (CREAT / 0.16)^e_creat_cl * (POD / 17)^e_pod_cl
-    vc <- exp(lvc + etalvc) * WT^e_wt_vc
+    cl <- exp(lcl + etalcl) * WT^cov_wt_cl * (CREAT / 0.16)^cov_creat_cl * (POD / 17)^cov_pod_cl
+    vc <- exp(lvc + etalvc) * WT^cov_wt_vc
 
     kel <- cl / vc
 

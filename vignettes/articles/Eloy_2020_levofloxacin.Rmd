@@ -64,8 +64,8 @@ Every value is also carried as an in-file comment next to its `ini()` entry in
 | `lka` | log(0.895) 1/h | Table 2 Ka |
 | `lcl` | log(6.10) L/h | Table 2 CL/F; Results 2.2 equation |
 | `lvc` | log(90.6) L | Table 2 V/F |
-| `e_age_cl` | -0.52 | Table 2 theta AGE,CL; Results 2.2 `(AGE/58)^-0.52` |
-| `e_crcl_cl` | 0.48 | Table 2 theta GFR,CL; Results 2.2 `(GFR/105)^0.48` |
+| `cov_age_cl` | -0.52 | Table 2 theta AGE,CL; Results 2.2 `(AGE/58)^-0.52` |
+| `cov_crcl_cl` | 0.48 | Table 2 theta GFR,CL; Results 2.2 `(GFR/105)^0.48` |
 | Covariate centring | AGE 58 years, GFR 105 mL/min/1.73 m^2 | Results 2.2 equation; Table 1 means 57.5 and 104.8 |
 | `etalcl` | 0.157 (variance) | Table 2 omega CL/F; Abstract 40% IIV = sqrt(0.157) |
 | `etalvc` | 0.061 (variance) | Table 2 omega V/F; Abstract 25% IIV = sqrt(0.061) |
@@ -84,8 +84,8 @@ its centring values and both exponents.
 ```{r table-s1}
 theta <- ui$theta
 cl_typical <- function(age, gfr) {
-  exp(theta[["lcl"]]) * (age / 58)^theta[["e_age_cl"]] *
-    (gfr / 105)^theta[["e_crcl_cl"]]
+  exp(theta[["lcl"]]) * (age / 58)^theta[["cov_age_cl"]] *
+    (gfr / 105)^theta[["cov_crcl_cl"]]
 }
 
 table_s1 <- tibble::tribble(

@@ -105,8 +105,8 @@ Zavrelova_2025_tacrolimus <- function() {
     lcl <- log(7.94);  label("Clearance, age-0 intercept of the uncentred age model (L/h)")  # Table 4 (CL_pop = 7.94 L/h, RSE 15.3%)
 
     # Covariate effects on the natural-log scale of CL.
-    e_age_cl       <- -0.0085; label("Effect of age on log CL (1/year)")                          # Table 4 (beta_CL_age = -0.0085, RSE 32.2%)
-    e_hctprior_cl  <- -0.26;   label("Effect of repeat transplantation on log CL (unitless)")     # Table 4 (beta_CL_repeated Tx = -0.26, RSE 37.2%); exp(-0.26) = 0.77
+    cov_age_cl       <- -0.0085; label("Effect of age on log CL (1/year)")                          # Table 4 (beta_CL_age = -0.0085, RSE 32.2%)
+    cov_hctprior_cl  <- -0.26;   label("Effect of repeat transplantation on log CL (unitless)")     # Table 4 (beta_CL_repeated Tx = -0.26, RSE 37.2%); exp(-0.26) = 0.77
 
     # IIV. Table 4 reports Omega as the standard deviation of the random effect
     # on the log scale, so the variance is Omega^2.
@@ -124,7 +124,7 @@ Zavrelova_2025_tacrolimus <- function() {
     #   Vd = Vd_pop
     #   CL = CL_pop * exp(beta_CL_age * age) * exp(beta_CL_repeated Tx [if yes])
     vc <- exp(lvc + etalvc)
-    cl <- exp(lcl + e_age_cl * AGE + e_hctprior_cl * HCT_PRIOR + etalcl)
+    cl <- exp(lcl + cov_age_cl * AGE + cov_hctprior_cl * HCT_PRIOR + etalcl)
 
     kel <- cl / vc
 

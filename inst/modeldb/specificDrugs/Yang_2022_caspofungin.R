@@ -135,10 +135,10 @@ Yang_2022_caspofungin <- function() {
     #   V  = theta2 * (1 + theta4 * ALB*) * (1 + theta6 * WT*) * exp(eta2)
     lcl <- log(0.32); label("Clearance for albumin >= 35 g/L and weight < 70 kg (L/h)") # Table 3, theta1 = 0.32 L/h (bootstrap 95% CI 0.29-0.34)
     lvc <- log(13.31); label("Volume of distribution for albumin >= 35 g/L and weight < 70 kg (L)") # Table 3, theta2 = 13.31 L (bootstrap 95% CI 10.18-16.42)
-    e_alb_cl <- 0.46; label("Fractional change in CL for albumin < 35 g/L (unitless)") # Table 3, theta3 = 0.46 (bootstrap 95% CI 0.33-0.59)
-    e_alb_vc <- 0.49; label("Fractional change in V for albumin < 35 g/L (unitless)") # Table 3, theta4 = 0.49 (bootstrap 95% CI 0.25-0.73)
-    e_wt_cl <- 0.98; label("Fractional change in CL for weight >= 70 kg (unitless)") # Table 3, theta5 = 0.98 (bootstrap 95% CI 0.30-1.65)
-    e_wt_vc <- 0.24; label("Fractional change in V for weight >= 70 kg (unitless)") # Table 3, theta6 = 0.24 (bootstrap 95% CI 0.10-0.37)
+    cov_alb_cl <- 0.46; label("Fractional change in CL for albumin < 35 g/L (unitless)") # Table 3, theta3 = 0.46 (bootstrap 95% CI 0.33-0.59)
+    cov_alb_vc <- 0.49; label("Fractional change in V for albumin < 35 g/L (unitless)") # Table 3, theta4 = 0.49 (bootstrap 95% CI 0.25-0.73)
+    cov_wt_cl <- 0.98; label("Fractional change in CL for weight >= 70 kg (unitless)") # Table 3, theta5 = 0.98 (bootstrap 95% CI 0.30-1.65)
+    cov_wt_vc <- 0.24; label("Fractional change in V for weight >= 70 kg (unitless)") # Table 3, theta6 = 0.24 (bootstrap 95% CI 0.10-0.37)
 
     # IIV: Table 3 'Inter-individual variability (%)' read as CV%, omega^2 = log(CV^2 + 1)
     etalcl ~ log(1 + 0.292^2)  # Table 3, IIV CL 29.2
@@ -151,8 +151,8 @@ Yang_2022_caspofungin <- function() {
     alb_low <- (ALB < 35)
     wt_high <- (WT >= 70)
 
-    cl <- exp(lcl + etalcl) * (1 + e_alb_cl * alb_low) * (1 + e_wt_cl * wt_high)
-    vc <- exp(lvc + etalvc) * (1 + e_alb_vc * alb_low) * (1 + e_wt_vc * wt_high)
+    cl <- exp(lcl + etalcl) * (1 + cov_alb_cl * alb_low) * (1 + cov_wt_cl * wt_high)
+    vc <- exp(lvc + etalvc) * (1 + cov_alb_vc * alb_low) * (1 + cov_wt_vc * wt_high)
 
     kel <- cl / vc
 

@@ -217,11 +217,11 @@ Chu_2026_amphotericinB_liposomal <- function() {
     lbmax_mps_disease <- log(16)
     label("Disease-related MPS capacity Bmax,disease; mg per log10 unit of parasite score (mg)") # Table 2 'B max,disease' 16 mg/log10(parasite score) (15-18)
 
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on LAmB CL (unitless)") # Table 2 footnote a; Results 'fixed exponent of 0.75, 1 and 1'
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on LAmB Vc (unitless)") # Table 2 footnote a
-    e_wt_bmax_mps <- fixed(1)
+    cov_wt_bmax_mps <- fixed(1)
     label("Allometric exponent of body weight on Bmax,base (unitless)") # Table 2 footnote a
 
     # ============================================================
@@ -243,12 +243,12 @@ Chu_2026_amphotericinB_liposomal <- function() {
     label("Miltefosine first-order absorption rate constant ka (1/h)") # Table 2 'k a' 0.225 1/h (fixed, footnote d); Supplementary Methods S3
     lfdepot_miltefosine <- fixed(log(1))
     label("Miltefosine typical relative bioavailability TVF (unitless)") # Supplementary Methods S3 'TVF ... was fixed to 1'
-    e_dose_mf_cum_mgkg_fdepot <- fixed(-0.13)
+    cov_dose_mf_cum_mgkg_fdepot <- fixed(-0.13)
     label("Power exponent of cumulative miltefosine dose (mg/kg) on relative bioavailability (unitless)") # Table 2 'COV F,CumDose' -0.13 (fixed, footnote d); Equation S1
 
-    e_ffm_cl_miltefosine <- fixed(0.75)
+    cov_ffm_cl_miltefosine <- fixed(0.75)
     label("Allometric exponent of fat-free mass on miltefosine CL/F (unitless)") # Table 2 footnote c; Supplementary Methods S3
-    e_ffm_vc_vp_miltefosine <- fixed(1)
+    cov_ffm_vc_vp_miltefosine <- fixed(1)
     label("Allometric exponent of fat-free mass on miltefosine Vc/F and Vp/F (unitless)") # Table 2 footnote c; Supplementary Methods S3
 
     # ============================================================
@@ -306,17 +306,17 @@ Chu_2026_amphotericinB_liposomal <- function() {
     # ------------------------------------------------------------
     # Individual parameters.
     # ------------------------------------------------------------
-    cl <- exp(lcl + etalcl) * (WT / 45)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 45)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 45)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 45)^cov_wt_vc
     kin_mps <- exp(lkin_mps + etalkin_mps)
     kout_mps <- exp(lkout_mps)
-    bmax_mps <- exp(lbmax_mps) * (WT / 45)^e_wt_bmax_mps
+    bmax_mps <- exp(lbmax_mps) * (WT / 45)^cov_wt_bmax_mps
     bmax_mps_disease <- exp(lbmax_mps_disease + etalbmax_mps_disease)
 
-    cl_miltefosine <- exp(lcl_miltefosine + etalcl_miltefosine) * (FFM / 40)^e_ffm_cl_miltefosine
-    vc_miltefosine <- exp(lvc_miltefosine) * (FFM / 40)^e_ffm_vc_vp_miltefosine
+    cl_miltefosine <- exp(lcl_miltefosine + etalcl_miltefosine) * (FFM / 40)^cov_ffm_cl_miltefosine
+    vc_miltefosine <- exp(lvc_miltefosine) * (FFM / 40)^cov_ffm_vc_vp_miltefosine
     q_miltefosine <- exp(lq_miltefosine)
-    vp_miltefosine <- exp(lvp_miltefosine) * (FFM / 40)^e_ffm_vc_vp_miltefosine
+    vp_miltefosine <- exp(lvp_miltefosine) * (FFM / 40)^cov_ffm_vc_vp_miltefosine
     ka_miltefosine <- exp(lka_miltefosine)
 
     slope_amphotericinb <- exp(lslope_amphotericinb + etalslope_amphotericinb)
@@ -356,7 +356,7 @@ Chu_2026_amphotericinB_liposomal <- function() {
       k21_miltefosine * peripheral1_miltefosine
     d/dt(peripheral1_miltefosine) <- k12_miltefosine * central_miltefosine -
       k21_miltefosine * peripheral1_miltefosine
-    f(depot_miltefosine) <- exp(lfdepot_miltefosine) * DOSE_MF_CUM_MGKG^e_dose_mf_cum_mgkg_fdepot
+    f(depot_miltefosine) <- exp(lfdepot_miltefosine) * DOSE_MF_CUM_MGKG^cov_dose_mf_cum_mgkg_fdepot
 
     Cc <- central / vc
     Cc_miltefosine <- central_miltefosine / vc_miltefosine

@@ -75,12 +75,12 @@ $$
 
 | Model element | Value | Source location |
 |---------------|------:|-----------------|
-| `plbmax` (theta1, placebo effect) | 0.169 L | Table 1 (RSE 11.9%) |
+| `pmax` (theta1, placebo effect) | 0.169 L | Table 1 (RSE 11.9%) |
 | `lrbase` (theta2, baseline FEV1, male at reference covariates) | log(2.51 L) | Table 1 (RSE 0.828%) |
-| `e_fev1_pctpred_rbase` (theta3, FEV1 % of normal) | 0.0129 per % | Table 1 (RSE 3.87%); printed unit "L^-1" |
-| `e_age_rbase` (theta4, age) | -0.0105 1/year | Table 1 (RSE 5.01%) |
-| `e_sexf_rbase` (theta5, female factor) | 0.719 | Table 1 (RSE 1.43%) |
-| `etaplbmax` (omega1, additive IIV on the placebo effect) | SD 0.303 L, variance 0.0918 | Table 1 (RSE 8.88%) |
+| `cov_fev1_pctpred_rbase` (theta3, FEV1 % of normal) | 0.0129 per % | Table 1 (RSE 3.87%); printed unit "L^-1" |
+| `cov_age_rbase` (theta4, age) | -0.0105 1/year | Table 1 (RSE 5.01%) |
+| `cov_sexf_rbase` (theta5, female factor) | 0.719 | Table 1 (RSE 1.43%) |
+| `etapmax` (omega1, additive IIV on the placebo effect) | SD 0.303 L, variance 0.0918 | Table 1 (RSE 8.88%) |
 | `etalrbase` (omega2, exponential IIV on baseline) | SD 0.105, variance 0.0110 | Table 1 (RSE 5.97%) |
 | `propSd_FEV1` (sigma1, proportional RUV) | 0.0832 | Table 1 (RSE 7.60%) |
 | `addSd_FEV1` (sigma2, additive RUV) | 0.102 L | Table 1 (RSE 18.8%) |

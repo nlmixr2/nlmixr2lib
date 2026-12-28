@@ -10,7 +10,7 @@ Araki_2022_TAS114 <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power effect on CL/F, (AGE / 59)^e_age_cl, centred on the data-set median of 59 years (Table 2; Text S1 'CLAGE = ((AGE/59)**THETA(3))').",
+      notes = "Power effect on CL/F, (AGE / 59)^cov_age_cl, centred on the data-set median of 59 years (Table 2; Text S1 'CLAGE = ((AGE/59)**THETA(3))').",
       source_name = "AGE"
     ),
     AST = list(
@@ -18,7 +18,7 @@ Araki_2022_TAS114 <- function() {
       units = "U/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Exponential effect on CL/F, exp(e_ast_cl * (AST - 24)), centred on the data-set median of 24 U/L (Table 2; Text S1 'CLAST = EXP(THETA(2)*(AST - 24))').",
+      notes = "Exponential effect on CL/F, exp(cov_ast_cl * (AST - 24)), centred on the data-set median of 24 U/L (Table 2; Text S1 'CLAST = EXP(THETA(2)*(AST - 24))').",
       source_name = "AST"
     ),
     BSA = list(
@@ -26,7 +26,7 @@ Araki_2022_TAS114 <- function() {
       units = "m^2",
       type = "continuous",
       reference_category = NULL,
-      notes = "Exponential effect on Vc/F, exp(e_bsa_vc * (BSA - 1.7)), centred on the data-set median of 1.70 m^2 (Table 2; Text S1 'V2BSA = EXP(THETA(1)*(BSA - 1.7))'). The BSA formula is not stated.",
+      notes = "Exponential effect on Vc/F, exp(cov_bsa_vc * (BSA - 1.7)), centred on the data-set median of 1.70 m^2 (Table 2; Text S1 'V2BSA = EXP(THETA(1)*(BSA - 1.7))'). The BSA formula is not stated.",
       source_name = "BSA"
     )
   )
@@ -86,9 +86,9 @@ Araki_2022_TAS114 <- function() {
     lkenz <- log(0.0230); label("First-order enzyme degradation rate constant kenz,deg (1/h)") # Table 3 kenz,deg = 0.0230 1/h (RSE 16.4%; t1/2 30.1 h)
 
     # Covariate effects (Table 3; functional forms from Text S1 $PK).
-    e_bsa_vc <- 1.52; label("Exponential BSA effect on Vc/F; centred at 1.70 m^2 (1/m^2)") # Table 3 'Effects of BSA on Vc/F' = 1.52 (RSE 21.4%)
-    e_ast_cl <- -0.00753; label("Exponential AST effect on CL/F (1/(U/L)), centred at 24 U/L (unitless)") # Table 3 'Effects of AST on CL/F' = -0.00753 (RSE 19.2%)
-    e_age_cl <- -0.983; label("Power exponent of age on CL/F; reference 59 years (unitless)") # Table 3 'Effects of AGE on CL/F' = -0.983 (RSE 15.6%)
+    cov_bsa_vc <- 1.52; label("Exponential BSA effect on Vc/F; centred at 1.70 m^2 (1/m^2)") # Table 3 'Effects of BSA on Vc/F' = 1.52 (RSE 21.4%)
+    cov_ast_cl <- -0.00753; label("Exponential AST effect on CL/F (1/(U/L)), centred at 24 U/L (unitless)") # Table 3 'Effects of AST on CL/F' = -0.00753 (RSE 19.2%)
+    cov_age_cl <- -0.983; label("Power exponent of age on CL/F; reference 59 years (unitless)") # Table 3 'Effects of AGE on CL/F' = -0.983 (RSE 15.6%)
 
     # IIV (exponential). Table 3 reports CV% = sqrt(exp(omega^2) - 1); the
     # variances below are log(1 + CV^2). They agree with the Text S1 $OMEGA
@@ -125,10 +125,10 @@ Araki_2022_TAS114 <- function() {
   model({
     # Individual PK parameters (Text S1 $PK)
     ka <- exp(lka + etalka)
-    vc <- exp(lvc + etalvc) * exp(e_bsa_vc * (BSA - 1.7))
+    vc <- exp(lvc + etalvc) * exp(cov_bsa_vc * (BSA - 1.7))
     vp <- exp(lvp)
     q <- exp(lq)
-    cl <- exp(lcl + etalcl) * (AGE / 59)^e_age_cl * exp(e_ast_cl * (AST - 24))
+    cl <- exp(lcl + etalcl) * (AGE / 59)^cov_age_cl * exp(cov_ast_cl * (AST - 24))
     tlag <- exp(ltlag)
 
     emax <- exp(lemax)

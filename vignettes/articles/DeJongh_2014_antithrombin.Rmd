@@ -72,8 +72,8 @@ below collects them in one place for review.
 | `lvp` = log(7.72 * 1.51 / (1 + 1.51)) | 4.644 L | Table 3 Vss - Vc = Vss * Vr / (1 + Vr) |
 | `lq` = log(0.613) | 0.613 L/h | Table 3 Q (both cohorts): 0.613 (SE 0.646) |
 | `lrbase` = log(44.7) | 44.7% | Table 3 ATBL: 44.7% (SE 3.03) |
-| `e_preg_cl` = log(1.38 / 0.665) | 0.730 | Table 3 CL (delivery) 1.38 / CL (surgery) 0.665 |
-| `e_preg_vc_vp` = log(14.3 / 7.72) | 0.616 | Table 3 Vss (delivery) 14.3 / Vss (surgery) 7.72 |
+| `cov_preg_cl` = log(1.38 / 0.665) | 0.730 | Table 3 CL (delivery) 1.38 / CL (surgery) 0.665 |
+| `cov_preg_vc_vp` = log(14.3 / 7.72) | 0.616 | Table 3 Vss (delivery) 14.3 / Vss (surgery) 7.72 |
 | `etalcl + etalvc ~ c(0.0676, 0.0395, 0.0521)` | var + cov | Table 3 omega^2_CL 0.0676, cov(CL,Vss) 0.0395, omega^2_Vss 0.0521 |
 | `etalrbase ~ 0.0519` | var | Table 3 omega^2_ATBL: 0.0519 (SE 0.0221) |
 | `propSd = 0.17` | 0.17 | Table 3 sigma^2 = 0.0289 -> propSd = sqrt(0.0289) |

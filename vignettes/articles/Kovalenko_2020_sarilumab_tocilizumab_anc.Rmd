@@ -89,9 +89,9 @@ str(mod_ui$population)
 | `lec50` (EC50, sarilumab) | 0.137 mg/L | Table 2 |
 | `lktol` (ktol) | 0.281 1/day | Table 2 |
 | `lkout` (kout, fixed) | 0.877 1/day | Table 1, Tables S1-S2, Data S2 `KOUT = 0.877` (Table 2 estimate column prints 0.887) |
-| `e_neut_rbase` | 0.887 | Table 2 (beta, ANCB on ANC0) |
-| `e_neut_emax` | 0.549 | Table 2 (beta, ANCB on Emax) |
-| `e_tocilizumab_ec50` | 2.56 | Table 2 (beta, drug on EC50); tocilizumab EC50 printed as 1.78 mg/L |
+| `cov_neut_rbase` | 0.887 | Table 2 (beta, ANCB on ANC0) |
+| `cov_neut_emax` | 0.549 | Table 2 (beta, ANCB on Emax) |
+| `cov_tocilizumab_ec50` | 2.56 | Table 2 (beta, drug on EC50); tocilizumab EC50 printed as 1.78 mg/L |
 | Covariate reference ANCB = 4.75 x 10^9/L | power form | Data S2 `DLOG(ANC/4.75)` |
 | `etalrbase` | 0.102^2 | Table 2 (omega, ANC0 = 0.102 SD) |
 | `etalemax` | 0.803^2 | Table 2 (omega, Emax = 0.803 SD) |

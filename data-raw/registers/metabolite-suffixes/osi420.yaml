@@ -1,0 +1,12 @@
+names:
+- osi420
+role: OSI-420, an active O-desmethyl metabolite of erlotinib.
+source_aliases:
+- alias: OSI-420
+  note: '`OSI-420` (Kim 2017 text and Table 3).'
+  from: bullet
+example_models: Kim_2017_erlotinib_rat.R
+notes: Carries `central_osi420`, `peripheral1_osi420`, `Cc_osi420` and `propSd_osi420`.
+  Paired with [[osi413]].
+gloss: canonical OSI-420 erlotinib-metabolite suffix
+section: Metabolite / sibling-drug / payload suffixes

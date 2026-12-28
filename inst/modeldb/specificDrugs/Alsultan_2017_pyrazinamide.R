@@ -26,7 +26,7 @@ Alsultan_2017_pyrazinamide <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (female) -- the source paper uses female as the reference category for V/F (V/F = 46.5 L for a 70 kg female).",
-      notes = "Alsultan 2017 encodes sex as a male-indicator (1 = male, 0 = female) with female as the reference category (Table 3 footnote a: 'female was considered the reference'). To store under the canonical SEXF (1 = female, 0 = male) while preserving Alsultan's female-reference V/F = 46.5 L, the effect is applied in model() as exp(e_sex_vc * (1 - SEXF)), so SEXF = 1 (female) yields factor 1 and SEXF = 0 (male) yields the paper's male-vs-female exp-coefficient (V/F = 46.5 * exp(0.148) ~= 53.9 L for a 70 kg male, matching the paper's quoted 54.2 L within rounding).",
+      notes = "Alsultan 2017 encodes sex as a male-indicator (1 = male, 0 = female) with female as the reference category (Table 3 footnote a: 'female was considered the reference'). To store under the canonical SEXF (1 = female, 0 = male) while preserving Alsultan's female-reference V/F = 46.5 L, the effect is applied in model() as exp(cov_sex_vc * (1 - SEXF)), so SEXF = 1 (female) yields factor 1 and SEXF = 0 (male) yields the paper's male-vs-female exp-coefficient (V/F = 46.5 * exp(0.148) ~= 53.9 L for a 70 kg male, matching the paper's quoted 54.2 L within rounding).",
       source_name = "SEX"
     )
   )
@@ -64,12 +64,12 @@ Alsultan_2017_pyrazinamide <- function() {
     # scaling was used to describe the effect of body weight on both V/F
     # and CL/F, using fixed exponents of 1 and 0.75, respectively"
     # (Population pharmacokinetics paragraph, page 4).
-    e_wt_cl  <- fixed(0.75);  label("Allometric exponent on CL/F (unitless)")          # Alsultan 2017 Methods/Results: fixed allometric exponent
-    e_wt_vc  <- fixed(1.0);   label("Allometric exponent on V/F (unitless)")           # Alsultan 2017 Methods/Results: fixed allometric exponent
+    cov_wt_cl  <- fixed(0.75);  label("Allometric exponent on CL/F (unitless)")          # Alsultan 2017 Methods/Results: fixed allometric exponent
+    cov_wt_vc  <- fixed(1.0);   label("Allometric exponent on V/F (unitless)")           # Alsultan 2017 Methods/Results: fixed allometric exponent
     # Sex on V/F: source uses sex(male)=1 with female as reference.
     # Stored exponential coefficient is +0.148; applied in model() as
-    # exp(e_sex_vc * (1 - SEXF)) to preserve the female-reference V/F.
-    e_sex_vc <- 0.148;        label("Exponential coefficient of male sex on V/F; applied as (1 - SEXF) (unitless)")  # Alsultan 2017 Table 3 footnote a
+    # exp(cov_sex_vc * (1 - SEXF)) to preserve the female-reference V/F.
+    cov_sex_vc <- 0.148;        label("Exponential coefficient of male sex on V/F; applied as (1 - SEXF) (unitless)")  # Alsultan 2017 Table 3 footnote a
 
     # IIV. Source reports CV% on the natural-parameter scale (log-normal
     # IIV in Monolix). omega^2 = log(1 + CV^2), with CV expressed as a
@@ -101,8 +101,8 @@ Alsultan_2017_pyrazinamide <- function() {
     #   log(CL/F) = log(5.06) + 0.75 * (log(WT) - log(70))
     #   log(V/F)  = log(46.5) + 0.148 * sex(male) + (log(WT) - log(70))
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * exp(e_sex_vc * sex_male) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * exp(cov_sex_vc * sex_male) * (WT / 70)^cov_wt_vc
 
     kel <- cl / vc
 

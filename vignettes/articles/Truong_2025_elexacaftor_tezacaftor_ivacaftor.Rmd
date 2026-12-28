@@ -76,8 +76,8 @@ are collected here for review.
 | `lka` (Ka, 1/h) | 0.59 (fix) | 0.894 (fix) | 0.42 (fix) | Table 2, "Ka" row |
 | `lcl` (CL/F, L/h per 70 kg) | 1.57 (3.9% RSE) | 1.32 (3.8%) | 13.4 (4.8%) | Table 2, "CL/F" row |
 | `lvc` (V/F, L per 70 kg) | 56.1 (9.9%) | 29.3 (6.8%) | 183 (12.6%) | Table 2, "V/F" row |
-| `e_wt_cl` | 0.75 (fix) | 0.75 (fix) | 0.75 (fix) | Methods 2.4 final paragraph; Results 3.2 |
-| `e_wt_vc` | 1 (fix) | 1 (fix) | 1 (fix) | Methods 2.4 final paragraph; Results 3.2 |
+| `cov_wt_cl` | 0.75 (fix) | 0.75 (fix) | 0.75 (fix) | Methods 2.4 final paragraph; Results 3.2 |
+| `cov_wt_vc` | 1 (fix) | 1 (fix) | 1 (fix) | Methods 2.4 final paragraph; Results 3.2 |
 | `etalcl` (variance) | 0.31^2 | 0.26^2 | 0.37^2 | Table 2, "omega CL" row |
 | `addSd` (mg/L) | -- | -- | 0.131 (43.0%) | Table 2, "sigma additive" row |
 | `propSd` | 0.247 (9.2%) | 0.302 (8.5%) | 0.278 (12.5%) | Table 2, "sigma proportional" row |

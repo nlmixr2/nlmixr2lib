@@ -38,7 +38,7 @@ Qi_2024_vosoritide <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (the 0.8 mg/mL and 2 mg/mL dosing solutions, which Qi 2024 Discussion states 'did not have any effect on F'; these are the phase III and commercial strengths).",
-      notes = "Per-dose-record indicator. The 0.2 mg/mL solution was used only in study 111-202 (Qi 2024 Sect. 2.3). Multiplies relative bioavailability by 1.56 (Qi 2024 Table 5 'Effect of SOLNC (0.2 mg/mL)' = 1.56; Table 3 shows the resulting relative bioavailability at 1.56 at time 0 and a constant 56% increase over the reference at every time point). Encoded on the log scale as e_form_voso_soln02_fdepot = log(1.56).",
+      notes = "Per-dose-record indicator. The 0.2 mg/mL solution was used only in study 111-202 (Qi 2024 Sect. 2.3). Multiplies relative bioavailability by 1.56 (Qi 2024 Table 5 'Effect of SOLNC (0.2 mg/mL)' = 1.56; Table 3 shows the resulting relative bioavailability at 1.56 at time 0 and a constant 56% increase over the reference at every time point). Encoded on the log scale as cov_form_voso_soln02_fdepot = log(1.56).",
       source_name = "SOLNC"
     ),
     ELISA = list(
@@ -198,13 +198,13 @@ Qi_2024_vosoritide <- function() {
     label("Log time after dose at which the absorption rate constant changes from Ka1 to Ka2 (h)")  # Qi 2024 Table 5: Change-point = 0.31 h (%SE 7.3; bootstrap 0.27 / 0.3 / 0.33). Estimated in NONMEM with the MTIME feature (Sect. 2.4).
 
     # ---------------- Covariate effects (Qi 2024 Table 5 covariate rows) ----------------
-    e_wt_cl <- 0.356
+    cov_wt_cl <- 0.356
     label("Power exponent of (WT/20) on CL/F (unitless)")                              # Qi 2024 Table 5 'Effect of weight on CL/F' = 0.356 (%SE 25.1; bootstrap 0.02 / 0.35 / 0.68). Verified against Table 2: (9/20)^0.356 = 0.7526 -> 75.26% and (74.5/20)^0.356 = 1.5971 -> 159.71%, matching the tabulated percentages exactly.
-    e_wt_vc <- 1.09
+    cov_wt_vc <- 1.09
     label("Power exponent of (WT/20) on V/F (unitless)")                               # Qi 2024 Table 5 'Effect of weight on V/F' = 1.09 (%SE 8.1; bootstrap 0.85 / 1.1 / 1.31). Verified against Table 2: (9/20)^1.09 = 0.4188 -> 41.88% and (74.5/20)^1.09 = 4.1930 -> 419.30%, matching the tabulated percentages exactly.
-    e_form_voso_soln02_fdepot <- log(1.56)
+    cov_form_voso_soln02_fdepot <- log(1.56)
     label("Log relative bioavailability multiplier for the 0.2 mg/mL dosing solution (unitless)")  # Qi 2024 Table 5 'Effect of SOLNC (0.2 mg/mL)' = 1.56 (%SE 15.3; bootstrap 1.18 / 1.54 / 2.03). Table 3 lists this as a constant 56% increase over the 0.8 / 2.0 mg/mL reference at every time point, i.e. a multiplicative factor of 1.56 on F.
-    e_time_fdepot <- 0.21
+    cov_time_fdepot <- 0.21
     label("Slope of log relative bioavailability on time after starting dose, per 10000 h (unitless)")  # Qi 2024 Table 5 'Effect of time on F' = 0.21 (%SE 8.1; bootstrap 0.16 / 0.21 / 0.26), entering as F = exp(0.21 * Time/10000) per the Sect. 2.4 equation. Verified against Table 4: exp(0.21 * 1000/10000) = 1.021 -> 2.12% and exp(0.21 * 25000/10000) = 1.690 -> 69.05%, matching the tabulated values.
 
     # ---------------- Subject-level between-subject variability (Table 5 IIV rows) ----------------
@@ -243,8 +243,8 @@ Qi_2024_vosoritide <- function() {
     # subject-level eta (eta1 / eta2) and the study-level eta (eta6 /
     # eta7) both entering additively on the log scale.
     # ------------------------------------------------------------------
-    cl <- exp(lcl + etalcl + etalcl_study) * (WT / ref_wt)^e_wt_cl
-    vc <- exp(lvc + etalvc + etalvc_study) * (WT / ref_wt)^e_wt_vc
+    cl <- exp(lcl + etalcl + etalcl_study) * (WT / ref_wt)^cov_wt_cl
+    vc <- exp(lvc + etalvc + etalvc_study) * (WT / ref_wt)^cov_wt_vc
 
     ka1 <- exp(lka1)
     ka2 <- exp(lka2)
@@ -272,8 +272,8 @@ Qi_2024_vosoritide <- function() {
     # confirmed by Table 3, where the 0.2 mg/mL column is exactly 1.56x
     # the Table 4 time-only column at every tabulated time.
     # ------------------------------------------------------------------
-    f(depot) <- exp(e_form_voso_soln02_fdepot * FORM_VOSO_SOLN02 +
-                      e_time_fdepot * tafd() / 10000)
+    f(depot) <- exp(cov_form_voso_soln02_fdepot * FORM_VOSO_SOLN02 +
+                      cov_time_fdepot * tafd() / 10000)
 
     # ------------------------------------------------------------------
     # Change-point first-order absorption (Qi 2024 Sect. 2.4): "If the

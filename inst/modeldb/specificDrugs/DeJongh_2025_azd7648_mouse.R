@@ -110,7 +110,7 @@ DeJongh_2025_azd7648_mouse <- function() {
     # Control stream: F1 = (1 + NUDE*THETA(8)); THETA(8) = -0.51998, so
     # nude mice have F1 = 0.480 relative to SCID mice (F1 = 1).
     # ------------------------------------------------------------------
-    e_strain_nude_fdepot <- -0.51998; label("Fractional change in relative bioavailability in nude vs SCID mice (unitless)")  # Table 1 "F1 (relative to SCID mice)" = -0.520 (RSE -35.3%)
+    cov_strain_nude_fdepot <- -0.51998; label("Fractional change in relative bioavailability in nude vs SCID mice (unitless)")  # Table 1 "F1 (relative to SCID mice)" = -0.520 (RSE -35.3%)
 
     # ------------------------------------------------------------------
     # Inter-individual variability -- DeJongh 2025 Table 1, OMEGA BLOCK(2).
@@ -140,7 +140,7 @@ DeJongh_2025_azd7648_mouse <- function() {
     # Written as a linear blend of the two log-scale strata rather than an
     # if() so the expression stays differentiable for re-fitting.
     ka     <- exp(lka_scid * (1 - STRAIN_NUDE) + lka_nude * STRAIN_NUDE)
-    fdepot <- 1 + e_strain_nude_fdepot * STRAIN_NUDE
+    fdepot <- 1 + cov_strain_nude_fdepot * STRAIN_NUDE
 
     # --- Individual structural parameters --------------------------------
     cl   <- exp(lcl)

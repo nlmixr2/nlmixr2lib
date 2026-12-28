@@ -53,7 +53,7 @@ The race-stratified intercept (paper Table 2 reports three values: 1.89 for
 White / Mexican American, 2.04 for African American, 1.95 for Other) is
 re-parameterised in the model file as one reference intercept (`theta_int =
 1.89`, White / Mexican American as reference) plus two additive race deltas
-(`e_race_black_int = 0.15`, `e_race_other_int = 0.06`). This is an exact
+(`cov_race_black_int = 0.15`, `cov_race_other_int = 0.06`). This is an exact
 algebraic reparameterisation -- summing reference + delta returns the
 paper's three published values.
 
@@ -62,12 +62,12 @@ paper's three published values.
 | `theta_age` (rate of change with AGE) | 0.0137 1/year | Table 2 NONMEM final (theta1; RSE 16.1%) |
 | `theta_ht` (rate of change with HT) | 0.0169 1/cm | Table 2 NONMEM final (theta2; RSE 2.20%) |
 | `theta_int` (reference intercept, White / Mexican American) | 1.89 | Table 2 NONMEM final (theta3 White/Mexican; RSE 1.78%) |
-| `e_race_black_int` (additive delta for RACE_BLACK = 1) | 0.15 | Table 2: 2.04 (African American) - 1.89 (White/Mexican); paper Results "the FEV1 level ... was significantly lower in African American children with asthma" |
-| `e_race_other_int` (additive delta for RACE_OTHER = 1) | 0.06 | Table 2: 1.95 (Others) - 1.89 (White/Mexican) |
-| `e_conmed_budesonide_fev1` (additive budesonide effect on FEV1) | 0.103 L | Table 2 NONMEM final (theta_drugeffect; RSE 14.1%); paper Results "FEV1 with long-term treatment of budesonide was predicted to be 0.103 +/- 0.129 higher" |
+| `cov_race_black_int` (additive delta for RACE_BLACK = 1) | 0.15 | Table 2: 2.04 (African American) - 1.89 (White/Mexican); paper Results "the FEV1 level ... was significantly lower in African American children with asthma" |
+| `cov_race_other_int` (additive delta for RACE_OTHER = 1) | 0.06 | Table 2: 1.95 (Others) - 1.89 (White/Mexican) |
+| `cov_conmed_budesonide_fev1` (additive budesonide effect on FEV1) | 0.103 L | Table 2 NONMEM final (theta_drugeffect; RSE 14.1%); paper Results "FEV1 with long-term treatment of budesonide was predicted to be 0.103 +/- 0.129 higher" |
 | IIV SD on `theta_age` (`etatheta_age`) | 0.00722 | Table 2 NONMEM final (shrinkage 32.9%); variance 5.21e-5 |
 | IIV SD on `theta_int` (`etatheta_int`) | 0.0912 | Table 2 NONMEM final (shrinkage 26.4%); variance 8.32e-3 |
-| IIV SD on `e_conmed_budesonide_fev1` | 0.129 L | Table 2 NONMEM final (shrinkage 67.3%); variance 1.66e-2 |
+| IIV SD on `cov_conmed_budesonide_fev1` | 0.129 L | Table 2 NONMEM final (shrinkage 67.3%); variance 1.66e-2 |
 | IIV on `theta_ht` (theta2) | fixed to 0 | Paper Results: "theta2's interindividual variability was very small (less than 10^-6) ... fixed to zero" |
 | Proportional residual CV | 5.91% | Table 2 NONMEM final intraindividual variability proportional (shrinkage 4.52%) |
 | Additive residual SD | 0.0863 L | Table 2 NONMEM final intraindividual variability additive (shrinkage 4.52%) |
@@ -388,7 +388,7 @@ values exactly.
   1.89 for White / Mexican American, 2.04 for African American, 1.95 for
   Other). The model file re-parameterises this as one reference intercept
   (`theta_int = 1.89`, White / Mexican American reference) plus two
-  additive race deltas (`e_race_black_int = 0.15`, `e_race_other_int =
+  additive race deltas (`cov_race_black_int = 0.15`, `cov_race_other_int =
   0.06`). This is an exact algebraic reparameterisation: at any subject's
   (RACE_BLACK, RACE_OTHER) covariate setting, summing the reference
   intercept plus the indicator-weighted deltas reproduces the paper's
@@ -398,13 +398,13 @@ values exactly.
   significant FEV1 effect for nedocromil and pooled it with placebo for
   the treatment-arm covariate. The model file follows that pooling:
   `CONMED_BUDESONIDE = 0` covers both placebo and nedocromil arms; the
-  estimated treatment effect (`e_conmed_budesonide_fev1 = 0.103 L`)
+  estimated treatment effect (`cov_conmed_budesonide_fev1 = 0.103 L`)
   applies only to budesonide-arm subjects.
 - **`theta_ht` IIV fixed to 0.** The paper reports the inter-individual
   variability of theta2 (rate of change with height) as "very small
   (less than 10^-6)" and fixed it to zero in the final model. The model
   file does not declare an `etatheta_ht`; only the three estimated IIVs
-  (on `theta_age`, `theta_int`, `e_conmed_budesonide_fev1`) appear in
+  (on `theta_age`, `theta_int`, `cov_conmed_budesonide_fev1`) appear in
   `ini()`.
 - **Table 1 height values treated as a transcription anomaly.** Paper
   Table 1 reports mean (SD) height values around 55-57 (~28) cm across

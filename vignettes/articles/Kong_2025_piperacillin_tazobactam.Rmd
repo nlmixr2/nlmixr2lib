@@ -97,10 +97,10 @@ actually fitted; the Table 3 equivalent is recorded alongside.
 |---|---|---|
 | `lvc`, `lcl`, `lvp`, `lq` | ESM `$THETA(1)-(4)` FIX; Table 3 piperacillin column | 2.34 / 2.36 / 2.45 / 2.72 (log L, log L/h) |
 | `lvc_taz`, `lcl_taz`, `lvp_taz`, `lq_taz` | ESM `$THETA(5)-(8)` FIX; Table 3 tazobactam column | 2.35 / 2.26 / 2.62 / 2.82 |
-| `e_wt_cl`, `e_wt_vc`, `e_wt_q` | Methods 2.3 (fixed West-Brown-Enquist exponents); ESM `$PK` `FSIZE**0.75`, `* FSIZE`, `(V2SZ**0.75)` | 0.75 / 1.00 / 0.75, all fixed |
+| `cov_wt_cl`, `cov_wt_vc`, `cov_wt_q` | Methods 2.3 (fixed West-Brown-Enquist exponents); ESM `$PK` `FSIZE**0.75`, `* FSIZE`, `(V2SZ**0.75)` | 0.75 / 1.00 / 0.75, all fixed |
 | `lhill_mat`, `ltmat50` | ESM `$THETA(9)-(10)` FIX; Table 3 `gamma_1` = 3.35, `MAT50` = 54.2 weeks | 1.21 / 0.0358 |
 | `lhill_dec`, `ltdec50`, `ltdec50_taz` | ESM `$THETA(11)-(13)` FIX; Table 3 `gamma_2` = 1.92, `DEC50` = 89.1 y (pip) / 61.6 y (taz) | 0.653 / 4.49 / 4.12 |
-| `le_creat_cl` | ESM `$THETA(14)` FIX; Table 3 `theta_SCR` = 0.346 dL/mg | -1.06 |
+| `lcov_creat_cl` | ESM `$THETA(14)` FIX; Table 3 `theta_SCR` = 0.346 dL/mg | -1.06 |
 | `lf_eskd`, `lf_eskd_diur` | ESM `$THETA(15)-(16)` estimated; Table 3 `theta_ESKD` 0.214 / 0.370 | log(0.214) / log(0.370) |
 | `logitedia` | ESM `$THETA(17)` estimated; Table 3 ER piperacillin 64.0% | logit(0.640) |
 | `logitedia_taz`, `..._avf1n`, `..._avf2n` | ESM `$THETA(18)-(20)` estimated; Table 3 ER of TDC / AVF 1N / AVF 2N 80.1% / 73.9% / 73.5% | logit(0.801) / logit(0.739) / logit(0.735) |
@@ -146,7 +146,7 @@ back <- tibble::tribble(
   "gamma_2 (decline)",          1.92,   exp(th[["lhill_dec"]]),
   "DEC50 pip (years)",          89.1,   exp(th[["ltdec50"]]),
   "DEC50 taz (years)",          61.6,   exp(th[["ltdec50_taz"]]),
-  "theta_SCR (dL/mg)",         0.346,   exp(th[["le_creat_cl"]]),
+  "theta_SCR (dL/mg)",         0.346,   exp(th[["lcov_creat_cl"]]),
   "theta_ESKD no diuresis",    0.214,   exp(th[["lf_eskd"]]),
   "theta_ESKD with diuresis",  0.370,   exp(th[["lf_eskd_diur"]]),
   "ER pip (%)",                 64.0,   100 * plogis(th[["logitedia"]]),

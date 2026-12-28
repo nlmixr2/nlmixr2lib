@@ -570,7 +570,7 @@ Both exposure-response models are single-state disease-progression models
 integrated in **years**:
 
 ```
-d/dt(endpoint) = slope_placebo + e_child_slope_placebo * CHILD
+d/dt(endpoint) = slope_placebo + cov_child_slope_placebo * CHILD
                  + emax * CTROUGH / (ec50 + CTROUGH)
 endpoint(0)    = baseline
 ```
@@ -929,7 +929,7 @@ sim_pp |>
    among the tested forms. All four surfaces describe a pediatric-versus-adult
    contrast, so `CHILD` is used. Set `CHILD = 0` to recover the adult slope.
 
-6. **`e_hepimp_fdepot = 2.15` is an assumption carried from the paper's
+6. **`cov_hepimp_fdepot = 2.15` is an assumption carried from the paper's
    simulations, not an estimate from these data.** No patient contributing to
    the popPK model had hepatic impairment. Section 2.3.3 states the assumption
    outright ("a 115% higher nintedanib bioavailability was assumed"), sourcing

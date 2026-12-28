@@ -77,18 +77,18 @@ Faelens_2021_infliximab <- function() {
     # to the reference Mayo 2 category. KE values from Faelens 2021 supplement
     # Table S1 (Adapted Model column): KE_Mayo1 = 0.0422, KE_Mayo2 = 0.0463,
     # KE_Mayo3 = 0.0570 (all in /day):
-    #   e_mayo1_cl = log(0.0422 / 0.0463) = -0.09275
-    #   e_mayo3_cl = log(0.0570 / 0.0463) =  0.20785
-    e_mayo1_cl <- -0.09275; label("Effect of baseline Mayo endoscopic subscore = 1 on CL, log fold-change vs Mayo 2; KE ratio 0.0422/0.0463 (unitless)")  # Faelens 2021 supplement Table S1
-    e_mayo3_cl <-  0.20785; label("Effect of baseline Mayo endoscopic subscore = 3 on CL, log fold-change vs Mayo 2; KE ratio 0.0570/0.0463 (unitless)")  # Faelens 2021 supplement Table S1
+    #   cov_mayo1_cl = log(0.0422 / 0.0463) = -0.09275
+    #   cov_mayo3_cl = log(0.0570 / 0.0463) =  0.20785
+    cov_mayo1_cl <- -0.09275; label("Effect of baseline Mayo endoscopic subscore = 1 on CL, log fold-change vs Mayo 2; KE ratio 0.0422/0.0463 (unitless)")  # Faelens 2021 supplement Table S1
+    cov_mayo3_cl <-  0.20785; label("Effect of baseline Mayo endoscopic subscore = 3 on CL, log fold-change vs Mayo 2; KE ratio 0.0570/0.0463 (unitless)")  # Faelens 2021 supplement Table S1
 
     # Covariate effects on V (also propagate to CL since CL = KE * V).
     # Source covariate forms per Faelens 2021 supplement NONMEM control stream:
     #   TVV = THETA(6) * THETA(5)^CONMED_STEROID * (FFM/52)^THETA(7) * THETA(8)^DISEXT_EP
     # with THETA(5) = 1.30, THETA(7) = 0.517, THETA(8) = 1.25.
-    e_conmed_steroid_vc   <- 1.30;  label("Multiplicative fold-change on Vc for baseline corticosteroid use, power form on CONMED_STEROID (unitless)")           # Faelens 2021 supplement Table S1; THETA(5)
-    e_ffm_vc       <- 0.517; label("Power exponent of fat-free mass on Vc with reference FFM 52 kg (unitless)")                       # Faelens 2021 supplement Table S1; THETA(7)
-    e_disext_ep_vc <- 1.25;  label("Multiplicative fold-change on Vc for extensive colitis at baseline, power form on DISEXT_EP (unitless)")       # Faelens 2021 supplement Table S1; THETA(8)
+    cov_conmed_steroid_vc   <- 1.30;  label("Multiplicative fold-change on Vc for baseline corticosteroid use, power form on CONMED_STEROID (unitless)")           # Faelens 2021 supplement Table S1; THETA(5)
+    cov_ffm_vc       <- 0.517; label("Power exponent of fat-free mass on Vc with reference FFM 52 kg (unitless)")                       # Faelens 2021 supplement Table S1; THETA(7)
+    cov_disext_ep_vc <- 1.25;  label("Multiplicative fold-change on Vc for extensive colitis at baseline, power form on DISEXT_EP (unitless)")       # Faelens 2021 supplement Table S1; THETA(8)
 
     # Inter-individual variability. Source has independent ETAs on KE and V
     # (no $OMEGA BLOCK between ETA(1) and ETA(2) in the NONMEM control stream).
@@ -115,10 +115,10 @@ Faelens_2021_infliximab <- function() {
     # Categorical effect of baseline Mayo endoscopic subscore on CL.
     # Source uses a 4-way categorical lookup on KE for MPRE in {1, 2, 3, missing};
     # this implementation supports MPRE in {1, 2, 3}, with Mayo 2 as reference.
-    mayo_cl <- exp(e_mayo1_cl * (SCORE_MAYO_E == 1) + e_mayo3_cl * (SCORE_MAYO_E == 3))
+    mayo_cl <- exp(cov_mayo1_cl * (SCORE_MAYO_E == 1) + cov_mayo3_cl * (SCORE_MAYO_E == 3))
 
     # Covariate effects on Vc (and propagated to CL since CL = KE * V).
-    cov_vc <- (e_conmed_steroid_vc^CONMED_STEROID) * ((FFM / 52)^e_ffm_vc) * (e_disext_ep_vc^DISEXT_EP)
+    cov_vc <- (cov_conmed_steroid_vc^CONMED_STEROID) * ((FFM / 52)^cov_ffm_vc) * (cov_disext_ep_vc^DISEXT_EP)
 
     # Individual PK parameters.
     cl <- exp(lcl + etalcl) * mayo_cl * cov_vc

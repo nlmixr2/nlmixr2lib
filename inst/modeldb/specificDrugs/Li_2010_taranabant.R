@@ -79,17 +79,17 @@ Li_2010_taranabant <- function() {
     lq   <- log(24.6);  label("Apparent intercompartmental clearance to peripheral1 (L/h)")  # Table III; Q3/F = 24.6 L/h
     lq2  <- log(30.4);  label("Apparent intercompartmental clearance base coefficient for Q4 age power term (L/h)")  # Table III Eq. 2; Q4/F base = 30.4 L/h at AGE_ref
 
-    # Paper-specific additive age contribution to V4/F (intercept 752 L scaled by (AGE/39)^e_age_vp2)
+    # Paper-specific additive age contribution to V4/F (intercept 752 L scaled by (AGE/39)^cov_age_vp2)
     lvp2_age <- log(752); label("Additive age-intercept contribution to V4/F (L)")      # Table III Eq. 3; intercept for age on V4/F = 752 L
 
     # Covariate effects (Li 2010 Table III, final estimates)
-    e_bmi_cl  <- -1.11;   label("BMI power exponent on CL/F (unitless)")                # Table III; reference BMI 31.5 kg/m^2
-    e_crcl_cl <-  0.0668; label("Linear CrCL slope on CL/F (L/h/(mL/min))")           # Table III; centered at 80.6 mL/min
-    e_bmi_vp2 <-  1.38;   label("BMI power exponent on V4/F base term (unitless)")      # Table III; reference BMI 31.5 kg/m^2
-    e_age_vp2 <-  2.10;   label("AGE power exponent on V4/F age term (unitless)")       # Table III; reference age 39 years
-    e_sexf_vp2 <- 643;    label("Additive shift on V4/F for female subjects (L)")       # Table III; SEXF = 1 for females
-    e_crcl_vp2 <- 12.5;   label("Linear CrCL slope on V4/F (L/(mL/min))")             # Table III; centered at 80.6 mL/min
-    e_age_q2  <-  0.357;  label("AGE power exponent on Q4/F (unitless)")                # Table III; reference age 39 years
+    cov_bmi_cl  <- -1.11;   label("BMI power exponent on CL/F (unitless)")                # Table III; reference BMI 31.5 kg/m^2
+    cov_crcl_cl <-  0.0668; label("Linear CrCL slope on CL/F (L/h/(mL/min))")           # Table III; centered at 80.6 mL/min
+    cov_bmi_vp2 <-  1.38;   label("BMI power exponent on V4/F base term (unitless)")      # Table III; reference BMI 31.5 kg/m^2
+    cov_age_vp2 <-  2.10;   label("AGE power exponent on V4/F age term (unitless)")       # Table III; reference age 39 years
+    cov_sexf_vp2 <- 643;    label("Additive shift on V4/F for female subjects (L)")       # Table III; SEXF = 1 for females
+    cov_crcl_vp2 <- 12.5;   label("Linear CrCL slope on V4/F (L/(mL/min))")             # Table III; centered at 80.6 mL/min
+    cov_age_q2  <-  0.357;  label("AGE power exponent on Q4/F (unitless)")                # Table III; reference age 39 years
 
     # IIV: omega^2 = log(CV^2 + 1) where CV is reported in Table III as %CV.
     # ka (73.0%), Q3 (37.2%), Q4 (35.9%) share a 3 x 3 correlated block;
@@ -115,20 +115,20 @@ Li_2010_taranabant <- function() {
   })
   model({
     # Typical clearance with BMI power effect + linear CrCL deviation (Li 2010 Eq. 1)
-    tvcl <- exp(lcl) * (BMI / 31.5)^e_bmi_cl + e_crcl_cl * (CRCL - 80.6)
+    tvcl <- exp(lcl) * (BMI / 31.5)^cov_bmi_cl + cov_crcl_cl * (CRCL - 80.6)
     cl   <- tvcl * exp(etalcl)
 
     # Typical V4/F (second peripheral) is an ADDITIVE sum of four covariate
     # contributions, not a multiplicative scaling (Li 2010 Eq. 3):
     #   V4 = 2130*(BMI/31.5)^1.38 + 752*(AGE/39)^2.10 + 643*SEXF + 12.5*(CRCL-80.6)
-    tvvp2 <- exp(lvp2)     * (BMI / 31.5)^e_bmi_vp2 +
-             exp(lvp2_age) * (AGE / 39  )^e_age_vp2 +
-             e_sexf_vp2 * SEXF +
-             e_crcl_vp2 * (CRCL - 80.6)
+    tvvp2 <- exp(lvp2)     * (BMI / 31.5)^cov_bmi_vp2 +
+             exp(lvp2_age) * (AGE / 39  )^cov_age_vp2 +
+             cov_sexf_vp2 * SEXF +
+             cov_crcl_vp2 * (CRCL - 80.6)
     vp2  <- tvvp2 * exp(etalvp2)
 
     # Typical Q4/F with AGE power effect (Li 2010 Eq. 2)
-    tvq2 <- exp(lq2) * (AGE / 39)^e_age_q2
+    tvq2 <- exp(lq2) * (AGE / 39)^cov_age_q2
     q2   <- tvq2 * exp(etalq2)
 
     # Remaining structural parameters (no covariates; ka/Q3 share IIV block with Q4)

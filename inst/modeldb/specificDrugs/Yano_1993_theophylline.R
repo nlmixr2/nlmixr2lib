@@ -113,9 +113,9 @@ Yano_1993_theophylline <- function() {
     # Covariate effects -- additive on the log scale because the published Eqs. 7-8 enter HEPIMP and PaCO2
     # inside the exponential. Direction: hepatic dysfunction lowers CL (P3 < 0); higher PaCO2 raises CL and Vd
     # (P5 > 0, P4 > 0).
-    e_hepimp_cl <- -0.525;  label("Log-scale effect of hepatic dysfunction on CL (unitless)")     # Yano 1993 Table III P3 = -0.525 (95% CI -0.897, -0.153)
-    e_paco2_cl  <- 0.0233;  label("Log-scale effect of PaCO2 on CL (1/mmHg)")        # Yano 1993 Table III P5 = 0.0233 (95% CI 0.0158, 0.0308)
-    e_paco2_vc  <- 0.00934; label("Log-scale effect of PaCO2 on Vd (1/mmHg)")        # Yano 1993 Table III P4 = 0.00934 (95% CI 0.00430, 0.0144)
+    cov_hepimp_cl <- -0.525;  label("Log-scale effect of hepatic dysfunction on CL (unitless)")     # Yano 1993 Table III P3 = -0.525 (95% CI -0.897, -0.153)
+    cov_paco2_cl  <- 0.0233;  label("Log-scale effect of PaCO2 on CL (1/mmHg)")        # Yano 1993 Table III P5 = 0.0233 (95% CI 0.0158, 0.0308)
+    cov_paco2_vc  <- 0.00934; label("Log-scale effect of PaCO2 on Vd (1/mmHg)")        # Yano 1993 Table III P4 = 0.00934 (95% CI 0.00430, 0.0144)
 
     # IIV -- proportional error model on the individual parameters (Eq. 2, page 502): CL_j = CL_typ*(1 + eta_CL_j),
     # V_d,j = V_d_typ*(1 + eta_Vd_j). Yano 1993 reports inter-individual variabilities as CV %: 38.5 % on CL and
@@ -132,8 +132,8 @@ Yano_1993_theophylline <- function() {
 
   model({
     # Individual log-CL and log-Vd per kg of body weight (Yano 1993 Eqs. 7-8, page 504).
-    cl_per_kg <- exp(lcl + e_hepimp_cl * HEPIMP + e_paco2_cl * PACO2 + etalcl)  # L/h/kg
-    vc_per_kg <- exp(lvc + e_paco2_vc * PACO2 + etalvc)                          # L/kg
+    cl_per_kg <- exp(lcl + cov_hepimp_cl * HEPIMP + cov_paco2_cl * PACO2 + etalcl)  # L/h/kg
+    vc_per_kg <- exp(lvc + cov_paco2_vc * PACO2 + etalvc)                          # L/kg
 
     # Convert to total clearance and total central volume by linear scaling on body weight
     # (Yano 1993 Eq. 4 with theta1 = 1, page 503).

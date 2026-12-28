@@ -75,20 +75,20 @@ ESTIMATE was reported.
 | `lvc` (THETA(2))          | log(3.28)                | .lst line 455, TH 2 = 3.28E+00 (V1 at WT=5 kg, L)                                     |
 | `lq`  (THETA(3))          | log(1.52)                | .lst line 455, TH 3 = 1.52E+00 (Q, L/h)                                               |
 | `lvp` (THETA(4))          | log(5.44)                | .lst line 455, TH 4 = 5.44E+00 (V2, L)                                                |
-| `e_wt_cl`  (THETA(5))     | 1.02                     | .lst line 455, TH 5 = 1.02E+00 (WT exponent on CL, ref 5 kg)                          |
-| `e_wt_vc`  (THETA(6))     | 1.34                     | .lst line 455, TH 6 = 1.34E+00 (WT exponent on V1, ref 5 kg)                          |
-| `e_orgf1_cl` (THETA(7))   | log(1.29 / 1.60) = -0.215 | .lst line 455, TH 7 = 1.29E+00 (CL for ORG_FAIL_COUNT=1; encoded as log-shift relative to TH 1) |
-| `e_orgf2_cl` (THETA(8))   | log(0.957 / 1.60) = -0.514 | .lst line 455, TH 8 = 9.57E-01 (CL for ORG_FAIL_COUNT=2; encoded as log-shift relative to TH 1) |
-| `e_orgf3_cl` (THETA(9))   | log(0.842 / 1.60) = -0.642 | .lst line 455, TH 9 = 8.42E-01 (CL for ORG_FAIL_COUNT=3; encoded as log-shift relative to TH 1) |
-| `e_orgf_ge4_cl` (THETA(10)) | log(0.678 / 1.60) = -0.858 | .lst line 455, TH 10 = 6.78E-01 (CL for ORG_FAIL_COUNT>=4; encoded as log-shift relative to TH 1) |
-| `e_crp_cl` (THETA(11))    | -0.312                   | .lst line 455, TH 11 = -3.12E-01 (CRP exponent on CL, ref 32 mg/L)                    |
+| `cov_wt_cl`  (THETA(5))     | 1.02                     | .lst line 455, TH 5 = 1.02E+00 (WT exponent on CL, ref 5 kg)                          |
+| `cov_wt_vc`  (THETA(6))     | 1.34                     | .lst line 455, TH 6 = 1.34E+00 (WT exponent on V1, ref 5 kg)                          |
+| `cov_orgf1_cl` (THETA(7))   | log(1.29 / 1.60) = -0.215 | .lst line 455, TH 7 = 1.29E+00 (CL for ORG_FAIL_COUNT=1; encoded as log-shift relative to TH 1) |
+| `cov_orgf2_cl` (THETA(8))   | log(0.957 / 1.60) = -0.514 | .lst line 455, TH 8 = 9.57E-01 (CL for ORG_FAIL_COUNT=2; encoded as log-shift relative to TH 1) |
+| `cov_orgf3_cl` (THETA(9))   | log(0.842 / 1.60) = -0.642 | .lst line 455, TH 9 = 8.42E-01 (CL for ORG_FAIL_COUNT=3; encoded as log-shift relative to TH 1) |
+| `cov_orgf_ge4_cl` (THETA(10)) | log(0.678 / 1.60) = -0.858 | .lst line 455, TH 10 = 6.78E-01 (CL for ORG_FAIL_COUNT>=4; encoded as log-shift relative to TH 1) |
+| `cov_crp_cl` (THETA(11))    | -0.312                   | .lst line 455, TH 11 = -3.12E-01 (CRP exponent on CL, ref 32 mg/L)                    |
 | `etalcl`  (OMEGA(1,1))    | 0.345 (var)              | .lst line 465 (IIV CL)                                                                |
 | `etalvc`  (OMEGA(2,2))    | 1.19  (var)              | .lst line 468 (IIV V1)                                                                |
 | `etaiov_cl_1..6` (OMEGA(3..8,3..8)) | 0.197 (var) shared | .lst lines 471-486 (IOV CL, six daily occasions, BLOCK SAME)                          |
 | `propSd` (sqrt SIGMA(1,1))| 0.313                    | .lst line 496, SIGMA(1,1) = 9.77E-02; SD = sqrt(variance)                             |
 | `addSd`  (sqrt SIGMA(2,2))| 0.371 (ug/L)             | .lst line 499, SIGMA(2,2) = 1.38E-01; SD = sqrt(variance)                             |
-| `cl <- exp(lcl + etalcl + cl_orgf_shift + iov_cl) * (WT/5)^e_wt_cl * (CRP/32)^e_crp_cl` | n/a | `.mod $PK` lines 51-58, lines 24-49 (OCC and IOV multiplexing) |
-| `vc <- exp(lvc + etalvc) * (WT/5)^e_wt_vc` | n/a              | `.mod $PK` lines 57-58                                                                |
+| `cl <- exp(lcl + etalcl + cl_orgf_shift + iov_cl) * (WT/5)^cov_wt_cl * (CRP/32)^cov_crp_cl` | n/a | `.mod $PK` lines 51-58, lines 24-49 (OCC and IOV multiplexing) |
+| `vc <- exp(lvc + etalvc) * (WT/5)^cov_wt_vc` | n/a              | `.mod $PK` lines 57-58                                                                |
 | `d/dt(central)`, `d/dt(peripheral1)` | n/a            | `.mod $DES` lines 70-71 (`A(1)` -> `central`, `A(2)` -> `peripheral1`)                |
 | `Cc ~ prop(propSd) + add(addSd)` | n/a               | `.mod $ERROR` line 74: `Y = F * (1 + ERR(1)) + ERR(2)`                                |
 
@@ -334,11 +334,11 @@ knitr::kable(
   for ORG_FAIL_COUNT=0 fixed at 1.6 L/h, THETA(7..10) estimated for
   ORG_FAIL_COUNT = 1, 2, 3, >=4). The packaged nlmixr2lib model
   re-parameterizes this as a single fixed reference (`lcl <- fixed(log(1.6))`)
-  plus four additive log-scale shifts (`e_orgf1_cl`, `e_orgf2_cl`,
-  `e_orgf3_cl`, `e_orgf_ge4_cl`), each equal to `log(THETA(k) / 1.6)`. The
+  plus four additive log-scale shifts (`cov_orgf1_cl`, `cov_orgf2_cl`,
+  `cov_orgf3_cl`, `cov_orgf_ge4_cl`), each equal to `log(THETA(k) / 1.6)`. The
   two parameterizations are mathematically identical; the shift form keeps
   `lcl` as the canonical structural parameter and uses the conventional
-  `e_<group>_<param>` covariate-effect naming for the per-stratum effects.
+  `cov_<group>_<param>` covariate-effect naming for the per-stratum effects.
 
 - **Source-data column rename.** The Vet 2016 source NMTRAN dataset names
   the failing-organs column `ORGF` (.mod $INPUT line 11). The packaged

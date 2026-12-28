@@ -73,13 +73,13 @@ as supplement S1 and are used for the virtual cohort below.
 | `LBMc = LBM + ffat * (BW - LBM)` | Eq 3 | Methods, Eq 3 |
 | `LBM = 50.0 + 0.9 * (HT - 152)` (men), `45.5 + 0.9 * (HT - 152)` (women) | -- | Methods, text below Eq 3 |
 | `ffat_v` | 0.4 (fixed) | Methods, text below Eq 3 |
-| `lcl_nonren` (CLm) | 0.473 L/h | Table 2 |
-| `e_crcl_cl_renal` (fr) | 0.100 (fixed) | Table 2 |
+| `lcl_nonrenal` (CLm) | 0.473 L/h | Table 2 |
+| `cov_crcl_cl_renal` (fr) | 0.100 (fixed) | Table 2 |
 | `lvc` (V1) | 0.278 L/kg LBMc | Table 2 |
 | `lq` (CL12) | 9.96 L/h (fixed) | Table 2 |
 | `lvp` (V2) | 0.686 L/kg LBMc | Table 2 |
 | `ledia` (Eec) | 0.212 | Table 2 |
-| `etalcl_nonren` | SD 0.271 L/h, omega^2 = log(1 + (0.271/0.473)^2) = 0.2839 | Table 2 |
+| `etalcl_nonrenal` | SD 0.271 L/h, omega^2 = log(1 + (0.271/0.473)^2) = 0.2839 | Table 2 |
 | `etalvc` | SD 0.092, omega^2 = 0.1039 | Table 2 |
 | `etalvp` | SD 0.335, omega^2 = 0.2139 | Table 2 |
 | `etaledia` | SD 0.069, omega^2 = 0.1007 | Table 2 |

@@ -88,12 +88,12 @@ and `inst/modeldb/specificDrugs/Nguyen_2021_imipenem.R`.
 |---|---|---|---|
 | `lcl` (CL at reference CLcr, L/h) | `log(8.74)` | `log(7.88)` | Table 2; Results 3.3 |
 | `lvc` (V, L) | `log(23.7)` | `log(15.1)` | Table 2; Results 3.3 |
-| `e_crcl_cl` (power exponent on CLcr) | `0.485` | `0.532` | Table 2 row 'beta CLCRCG on CL'; Results 3.3 equations |
+| `cov_crcl_cl` (power exponent on CLcr) | `0.485` | `0.532` | Table 2 row 'beta CLCRCG on CL'; Results 3.3 equations |
 | CLcr reference (mL/min) | `69.02` | `75.54` | Results 3.3 equations; centring rule in Methods 2.3, Eq. 2 |
 | `etalcl` (variance) | `0.208^2` | `0.294^2` | Table 2 'omega CL (%)'; omega defined as the SD of eta in Methods 2.3 |
 | `etalvc` (variance) | `0.13^2` | `0.107^2` | Table 2 'omega V (%)'; as above |
 | `propSd` | `0.121` | `0.233` | Table 2 'b (%)'; proportional error selected in Table S1 |
-| `cl <- exp(lcl + etalcl) * (CRCL/ref)^e_crcl_cl` | | | Methods 2.3 Eq. 1 and 2; Results 3.3 |
+| `cl <- exp(lcl + etalcl) * (CRCL/ref)^cov_crcl_cl` | | | Methods 2.3 Eq. 1 and 2; Results 3.3 |
 | `d/dt(central) <- -kel * central`, `Cc <- central / vc` | | | Methods 2.3 (one compartment, first-order elimination); Table S1 |
 
 # Typical-value checks

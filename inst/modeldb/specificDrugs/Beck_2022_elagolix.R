@@ -163,10 +163,10 @@ Beck_2022_elagolix <- function() {
     lfdepot <- fixed(log(1)); label("Relative bioavailability F1 in extensive transporters (unitless)") # Table 3 'F1' = 1.00 (fix)
 
     # Covariate effects
-    e_wt_vc <- 0.160; label("Power exponent of body weight on Vc/F (unitless)") # Table 3 'Body weight on Vc/F' = 0.160; footnote c
-    e_slco1b1_521_het_fdepot <- 0.421; label("Fractional increase in F1 for OATP1B1 intermediate transporters (unitless)") # Table 3 'Intermediate transporter on F1' = 0.421
-    e_slco1b1_521_hom_fdepot <- 0.963; label("Fractional increase in F1 for OATP1B1 poor transporters (unitless)") # Table 3 'Poor transporter on F1' = 0.963
-    e_slco1b1_521_missing_fdepot <- 0.101; label("Fractional increase in F1 for missing OATP1B1 genotype (unitless)") # Table 3 'Missing transporter on F1' = 0.101
+    cov_wt_vc <- 0.160; label("Power exponent of body weight on Vc/F (unitless)") # Table 3 'Body weight on Vc/F' = 0.160; footnote c
+    cov_slco1b1_521_het_fdepot <- 0.421; label("Fractional increase in F1 for OATP1B1 intermediate transporters (unitless)") # Table 3 'Intermediate transporter on F1' = 0.421
+    cov_slco1b1_521_hom_fdepot <- 0.963; label("Fractional increase in F1 for OATP1B1 poor transporters (unitless)") # Table 3 'Poor transporter on F1' = 0.963
+    cov_slco1b1_521_missing_fdepot <- 0.101; label("Fractional increase in F1 for missing OATP1B1 genotype (unitless)") # Table 3 'Missing transporter on F1' = 0.101
 
     # IIV (variances, Table 3; %CV = 100*sqrt(exp(omega^2)-1) per footnote b).
     # The base model estimated a CL/F-Vc/F covariance, but Table 3 does not
@@ -185,7 +185,7 @@ Beck_2022_elagolix <- function() {
   model({
     # Individual parameters (ESM Equation 3; Table 3 footnotes c and d)
     cl <- exp(lcl + etalcl)
-    vc <- exp(lvc + etalvc) * (WT / 76)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 76)^cov_wt_vc
     ka <- exp(lka)
     q <- exp(lq)
     vp <- exp(lvp)
@@ -195,9 +195,9 @@ Beck_2022_elagolix <- function() {
     # (Table 3 footnote d: 1.00 ET, 1.42 IT, 1.96 PT, 1.10 missing)
     fdepot <- exp(lfdepot) *
       (1 +
-        e_slco1b1_521_het_fdepot * SNP_SLCO1B1_RS4149056_HET +
-        e_slco1b1_521_hom_fdepot * SNP_SLCO1B1_RS4149056_HOM +
-        e_slco1b1_521_missing_fdepot * SNP_SLCO1B1_RS4149056_MISSING)
+        cov_slco1b1_521_het_fdepot * SNP_SLCO1B1_RS4149056_HET +
+        cov_slco1b1_521_hom_fdepot * SNP_SLCO1B1_RS4149056_HOM +
+        cov_slco1b1_521_missing_fdepot * SNP_SLCO1B1_RS4149056_MISSING)
 
     kel <- cl / vc
     k12 <- q / vc

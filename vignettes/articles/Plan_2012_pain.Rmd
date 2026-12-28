@@ -59,7 +59,7 @@ Per-parameter origins are recorded as in-file comments next to each `ini()` entr
 | `logitpi3`  (typical 0.000403)| `THETA(9)` PROBABILITY_OF_INFLATION_3 | 0.000403033 | TH 9 |
 | `logitdis`  (typical 0.993)  | `THETA(10)` DIS                          | 0.99286    | TH 10 |
 | `lte0`      (typical 0.00644)| `THETA(11)` TE0                          | 0.00643534 | TH 11 |
-| `e_conmed_para` (0.364)      | `THETA(12)` COV (PCM effect)             | 0.36374    | TH 12 |
+| `cov_conmed_para` (0.364)      | `THETA(12)` COV (PCM effect)             | 0.36374    | TH 12 |
 | `etalogitbas`                | `$OMEGA` ETA(1)                          | 0.568985   | OMEGA ETA1 |
 | `etalogitpef`                | `$OMEGA` ETA(2)                          | 3.77567    | OMEGA ETA2 |
 | `etalpha`                    | `$OMEGA` ETA(3)                          | 0.352913   | OMEGA ETA3 |
@@ -84,7 +84,7 @@ $$
 \lambda(t) = \mathrm{BAS} \cdot \left[1 - \mathrm{PEF} \cdot \left(1 - 2^{-t / \mathrm{PHA}}\right)\right]
 $$
 
-with `BAS = 6.21`, `PEF = 0.190`, `PHA = 27.7 d`. The asymptotic placebo level (as $t \to \infty$) is $\mathrm{BAS} \cdot (1 - \mathrm{PEF}) \approx 5.03$. Concomitant paracetamol (`CONMED_PARA = 1`) adds `e_conmed_para = 0.364` on the logit($\lambda/10$) scale.
+with `BAS = 6.21`, `PEF = 0.190`, `PHA = 27.7 d`. The asymptotic placebo level (as $t \to \infty$) is $\mathrm{BAS} \cdot (1 - \mathrm{PEF}) \approx 5.03$. Concomitant paracetamol (`CONMED_PARA = 1`) adds `cov_conmed_para = 0.364` on the logit($\lambda/10$) scale.
 
 The full publication likelihood is a truncated (0-10) Poisson with underdispersion `DIS` and Markov inflations conditional on the previous score; see "Assumptions and deviations" below for the simplification used in this nlmixr2 implementation.
 
@@ -131,7 +131,7 @@ The simulation reproduces the analytic placebo decay form to within numerical pr
 
 ## Sensitivity to concomitant paracetamol
 
-The `e_conmed_para = 0.364` covariate effect adds an additive shift on the logit($\lambda/10$) scale. At the steady-state placebo (`t -> Inf`, lambda ≈ 5.03 without paracetamol, i.e. logit = log(0.503/0.497) ≈ 0.012), turning on paracetamol gives logit ≈ 0.376, lambda ≈ 5.93.
+The `cov_conmed_para = 0.364` covariate effect adds an additive shift on the logit($\lambda/10$) scale. At the steady-state placebo (`t -> Inf`, lambda ≈ 5.03 without paracetamol, i.e. logit = log(0.503/0.497) ≈ 0.012), turning on paracetamol gives logit ≈ 0.376, lambda ≈ 5.93.
 
 ```{r para-sensitivity}
 events_para <- rxode2::et(time = c(0, 28, 56, 84, 126), evid = 0)

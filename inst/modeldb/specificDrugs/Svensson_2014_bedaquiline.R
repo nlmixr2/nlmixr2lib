@@ -88,7 +88,7 @@ Svensson_2014_bedaquiline <- function() {
     # which then absorbs into central at rate KA).
     lmtt    <- log(0.97)    ; label("Mean transit time MTT (h)")                                   # Svensson 2014 Table 2 'MTT = 0.97 h' (RSE 11.5%)
     lka     <- log(0.12)    ; label("First-order absorption rate constant ka (1/h)")               # Svensson 2014 Table 2 'KA = 0.12 1/h' (RSE 3.9%)
-    lnn     <- log(8.41)    ; label("Number of transit compartments NN (unitless)")                # Svensson 2014 Table 2 'NN = 8.41' (RSE 36.2%)
+    lntr     <- log(8.41)    ; label("Number of transit compartments NN (unitless)")                # Svensson 2014 Table 2 'NN = 8.41' (RSE 36.2%)
 
     # Structural disposition: 3-compartment bedaquiline (parent) +
     # 2-compartment M2 metabolite. Apparent volumes and clearances (i.e.,
@@ -114,8 +114,8 @@ Svensson_2014_bedaquiline <- function() {
     # clearances and 1 on apparent volumes around 70 kg (Svensson 2014 Methods
     # 'Model development': 'Allometric scaling was applied to CL and V using
     # body weight and fixed coefficients of 0.75 and 1, respectively.').
-    e_wt_cl_q  <- fixed(0.75) ; label("Allometric exponent on CL/F, Q1/F, Q2/F, CL_M2 and Q_M2 (unitless)")  # Svensson 2014 Methods Model development (fixed)
-    e_wt_vc_vp <- fixed(1)    ; label("Allometric exponent on V/F, VP1/F, VP2/F, V_M2 and VP_M2 (unitless)") # Svensson 2014 Methods Model development (fixed)
+    cov_wt_cl_q  <- fixed(0.75) ; label("Allometric exponent on CL/F, Q1/F, Q2/F, CL_M2 and Q_M2 (unitless)")  # Svensson 2014 Methods Model development (fixed)
+    cov_wt_vc_vp <- fixed(1)    ; label("Allometric exponent on V/F, VP1/F, VP2/F, V_M2 and VP_M2 (unitless)") # Svensson 2014 Methods Model development (fixed)
 
     # Drug-drug-interaction multiplicative factors on the bedaquiline and M2
     # apparent clearances when on rifampicin (Factor RIF) or rifapentine
@@ -124,8 +124,8 @@ Svensson_2014_bedaquiline <- function() {
     # ('a separate fixed effect parameter for the change in M2 CL did not
     # improve the fit of the model significantly'), so a single factor per
     # rifamycin drives both apparent clearances.
-    e_rif_cl <- 4.78  ; label("Multiplicative factor on bedaquiline and M2 apparent CL during rifampicin co-administration at full induction (unitless)")  # Svensson 2014 Table 2 'Factor change BDQ/M2 CL with RIF = 4.78' (RSE 9.1%)
-    e_rpt_cl <- 3.96  ; label("Multiplicative factor on bedaquiline and M2 apparent CL during rifapentine co-administration at full induction (unitless)") # Svensson 2014 Table 2 'Factor change BDQ/M2 CL with RPT = 3.96' (RSE 5.0%)
+    cov_rif_cl <- 4.78  ; label("Multiplicative factor on bedaquiline and M2 apparent CL during rifampicin co-administration at full induction (unitless)")  # Svensson 2014 Table 2 'Factor change BDQ/M2 CL with RIF = 4.78' (RSE 9.1%)
+    cov_rpt_cl <- 3.96  ; label("Multiplicative factor on bedaquiline and M2 apparent CL during rifapentine co-administration at full induction (unitless)") # Svensson 2014 Table 2 'Factor change BDQ/M2 CL with RPT = 3.96' (RSE 5.0%)
 
     # Inter-individual variability. Final estimates converted from the paper's
     # %CV notation via omega^2 = log(1 + CV^2) for log-normal IIV. Svensson
@@ -151,38 +151,39 @@ Svensson_2014_bedaquiline <- function() {
     etalvc_m2   ~ log(1 + 0.364^2)  # Svensson 2014 Table 2 BSV VM2 = 36.4% CV
     etalvp_m2   ~ log(1 + 0.21^2)  # Svensson 2014 Table 2 BSV VP1M2 = 21.0% CV
 
-    # Residual error. The paper reports proportional residual errors on both
-    # bedaquiline (15.7% CV) and M2 (12.2% CV) plus a 55% correlation between
+    # Residual error: additive on log-transformed concentrations ('additive
+    # on a logarithmic scale (rendering it proportional on a normal scale)'),
+    # for both bedaquiline (15.7% CV) and M2 (12.2% CV) plus a 55% correlation between
     # the two residuals and a 2.19-fold weighting of the residual SD on
     # observations between 0 and 6 h after dose (Svensson 2014 Table 2
     # 'Weighting of samples 0-6 h = 2.19'). The cross-output residual
     # correlation and the early-sample weighting are dropped here because
     # nlmixr2lib has no idiomatic encoding for either; see vignette
     # Assumptions and deviations.
-    propSd     <- 0.157  ; label("Bedaquiline residual error; proportional SD (fraction)")  # Svensson 2014 Table 2 'Prop err BDQ = 15.7% CV' (RSE 4.4%)
-    propSd_m2  <- 0.122  ; label("M2 metabolite residual error; proportional SD (fraction)") # Svensson 2014 Table 2 'Prop err M2 = 12.2% CV' (RSE 5.0%)
+    expSd     <- 0.157  ; label("Residual SD on the log scale, bedaquiline (unitless)")  # Svensson 2014 Table 2 'Prop err BDQ = 15.7% CV' (RSE 4.4%)
+    expSd_m2  <- 0.122  ; label("Residual SD on the log scale, M2 metabolite (unitless)") # Svensson 2014 Table 2 'Prop err M2 = 12.2% CV' (RSE 5.0%)
   })
 
   model({
     # 1. Individual PK parameters with allometric scaling on apparent
     #    clearances (CL/F, Q1/F, Q2/F, CL_M2, Q_M2) and apparent volumes
     #    (V/F, VP1/F, VP2/F, V_M2, VP_M2) around a 70 kg reference adult.
-    allcl <- (WT / 70)^e_wt_cl_q
-    allv  <- (WT / 70)^e_wt_vc_vp
+    allcl <- (WT / 70)^cov_wt_cl_q
+    allv  <- (WT / 70)^cov_wt_vc_vp
 
     # 2. Drug-drug-interaction multiplicative factor on bedaquiline and M2
     #    apparent CL. CONMED_RIF / CONMED_RPT are time- and subject-varying
     #    binary indicators that the subject has reached full rifamycin
     #    induction (from day 3 of co-administration onward). When neither
     #    indicator is on, the factor is 1.
-    ddi <- e_rif_cl^CONMED_RIF * e_rpt_cl^CONMED_RPT
+    ddi <- cov_rif_cl^CONMED_RIF * cov_rpt_cl^CONMED_RPT
 
     # 3. Individual PK parameters with IIV (etas applied multiplicatively
     #    on the log-scale around the typical-value log-transformed structural
     #    parameter).
     mtt   <- exp(lmtt)
     ka    <- exp(lka)
-    nn    <- exp(lnn)
+    ntr    <- exp(lntr)
 
     cl    <- exp(lcl    + etalcl)    * allcl * ddi
     vc    <- exp(lvc    + etalvc)    * allv
@@ -206,7 +207,7 @@ Svensson_2014_bedaquiline <- function() {
     #    podo(depot); f(depot) <- 0 suppresses the bolus contribution so
     #    the chain delivers the full dose smoothly through the transit
     #    compartments.
-    d/dt(depot)          <- transit(nn, mtt, 1) - ka * depot
+    d/dt(depot)          <- transit(ntr, mtt, 1) - ka * depot
     d/dt(central)        <-  ka * depot -
                               cl  * central / vc -
                               q   * central / vc + q  * peripheral1 / vp -
@@ -230,7 +231,7 @@ Svensson_2014_bedaquiline <- function() {
     Cc    <- central    / vc
     Cc_m2 <- central_m2 / vc_m2
 
-    Cc    ~ prop(propSd)
-    Cc_m2 ~ prop(propSd_m2)
+    Cc    ~ lnorm(expSd)
+    Cc_m2 ~ lnorm(expSd_m2)
   })
 }

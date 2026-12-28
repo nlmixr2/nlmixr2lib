@@ -71,13 +71,13 @@ collects them in one place for review.
 | `lfdepot` (F, FIXED) | log(0.5) -> 0.5 | Methods 'Structural model': "fixed at 50%, as previously described" |
 | `allo_cl` (WT exponent on CL, FIXED) | 0.75 | Results: "typically with a value of 0.75 for clearance" |
 | `allo_vc` (WT exponent on Vc, FIXED) | 1.0 | Results: "and 1 for volume of distribution" |
-| `e_pred_dose_high_ka` (ka effect when PRED_DOSE >= 20 mg/day) | -0.55 | Table 4 footnote b; delta-OFV = +233 on deletion |
-| `e_pred_dose_high_f`  (F effect when PRED_DOSE >= 20 mg/day)  | -0.22 | Table 4 footnote b; delta-OFV = +51 on deletion |
+| `cov_pred_dose_high_ka` (ka effect when PRED_DOSE >= 20 mg/day) | -0.55 | Table 4 footnote b; delta-OFV = +233 on deletion |
+| `cov_pred_dose_high_f`  (F effect when PRED_DOSE >= 20 mg/day)  | -0.22 | Table 4 footnote b; delta-OFV = +51 on deletion |
 | `etalka` IIV variance | 0.09 (CV 30%) | Table 4 'IIV absorption rate' |
 | `etalcl` IIV variance | 0.03 (CV 17%) | Table 4 'IIV clearance' |
 | `etalvc` IIV variance | 0.12 (CV 35%) | Table 4 'IIV central volume of distribution' |
 | `etalfdepot` (IOV on F encoded as IIV) variance | 0.02 (CV 14%) | Table 4 'IOV bioavailability' |
-| `propSd` (proportional residual SD) | sqrt(0.07) ~ 0.265 | Methods 'Random effects': log(Cij) = log(Cpredij) + eps; Table 4 sigma^2 = 0.07 |
+| `expSd` (log-scale residual SD) | sqrt(0.07) ~ 0.265 | Methods 'Random effects': log(Cij) = log(Cpredij) + eps; Table 4 sigma^2 = 0.07 |
 
 # Virtual cohort
 
@@ -374,14 +374,10 @@ The simulated HIGH:LOW ratio should sit close to the analytic 0.78
   model'); the peripheral volume Vp and intercompartmental clearance Q
   carry no covariate effect in the source paper and the packaged model
   reproduces this choice.
-* **Residual error encoded as proportional in the linear domain.**
+* **Lognormal residual error.**
   Press 2010 Methods 'Random effects' uses additive error on the log
-  scale: log(Cij) = log(Cpredij) + eps with sigma^2 = 0.07. This is
-  equivalent to a proportional error in the linear domain at the
-  typical CV (sqrt(0.07) ~ 26%), so the packaged model uses
-  `Cc ~ prop(propSd)` with `propSd = 0.2646` per the same precedent set
-  by `Storset_2014_tacrolimus.R` and `TerHeine_2018_everolimus.R` for
-  papers that state "additive on log scale".
+  scale: log(Cij) = log(Cpredij) + eps with sigma^2 = 0.07, so the packaged
+  model uses `Cc ~ lnorm(expSd)` with `expSd = sqrt(0.07) = 0.2646`.
 * **Cohort weight distribution approximated.** Press 2010 reports
   weight range 49 - 140 kg and median 76 kg (Results page 581) but no
   full distribution. The virtual cohort draws weights from a log-normal

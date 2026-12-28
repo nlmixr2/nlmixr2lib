@@ -210,17 +210,17 @@ Kurosawa_2021_bedaquiline <- function() {
     # reference with F = 1).
     # ==================================================================
     lfdepot                 <- fixed(log(1)); label("Relative bioavailability, reference studies C208 / C209 (fraction)")   # McLeay 2014 Results: phase IIb MDR-TB studies 'fixed as the reference group for both F and CL/F'
-    e_study_bdq_cde102_c104_f <- fixed(1.51); label("Relative bioavailability in studies CDE102 / C104; ratio to reference (unitless)") # Table S1: 'Study R207910-CDE102 or TiDP13-C104 on F' = 1.51
-    e_study_other_f         <- fixed(2.03);   label("Relative bioavailability in all other studies; ratio to reference (unitless)")     # Table S1: 'Other studies on F' = 2.03
+    cov_study_bdq_cde102_c104_f <- fixed(1.51); label("Relative bioavailability in studies CDE102 / C104; ratio to reference (unitless)") # Table S1: 'Study R207910-CDE102 or TiDP13-C104 on F' = 1.51
+    cov_study_other_f         <- fixed(2.03);   label("Relative bioavailability in all other studies; ratio to reference (unitless)")     # Table S1: 'Other studies on F' = 2.03
 
     # ==================================================================
     # Covariate effects on disposition, (1 + theta)^cov form (McLeay 2014
     # equation 5; Kurosawa 2021 Methods equation).
     # ==================================================================
-    e_race_black_cl <- fixed(0.520);  label("Fractional increase in CL/F for Black race (fraction)")                                  # Table S1: 'Increase in CL with Black race (%)' = 52.0
-    e_nonmdr_cl     <- fixed(0.375);  label("Fractional increase in CL/F for healthy volunteers or DS-TB patients (fraction)")        # Table S1: 'Increase in CL for healthy volunteers or C202 (%)' = 37.5
-    e_sexf_vc       <- fixed(-0.157); label("Fractional change in Vc/F for female sex (fraction)")                                    # Table S1: 'Decrease in Vc with female sex (%)' = -15.7
-    e_conmed_clarithromycin_cl <- -0.37; label("Fractional change in CL/F with clarithromycin co-administration (fraction)")          # Table S1: 'Effect CLR on CL/F' = -0.37 (RSE 11%); Results: -37% (95% CI -45% to -29%)
+    cov_race_black_cl <- fixed(0.520);  label("Fractional increase in CL/F for Black race (fraction)")                                  # Table S1: 'Increase in CL with Black race (%)' = 52.0
+    cov_nonmdr_cl     <- fixed(0.375);  label("Fractional increase in CL/F for healthy volunteers or DS-TB patients (fraction)")        # Table S1: 'Increase in CL for healthy volunteers or C202 (%)' = 37.5
+    cov_sexf_vc       <- fixed(-0.157); label("Fractional change in Vc/F for female sex (fraction)")                                    # Table S1: 'Decrease in Vc with female sex (%)' = -15.7
+    cov_conmed_clarithromycin_cl <- -0.37; label("Fractional change in CL/F with clarithromycin co-administration (fraction)")          # Table S1: 'Effect CLR on CL/F' = -0.37 (RSE 11%); Results: -37% (95% CI -45% to -29%)
 
     # ==================================================================
     # Between-subject variability (Table S1 'BSV' column). The printed
@@ -242,16 +242,16 @@ Kurosawa_2021_bedaquiline <- function() {
     # equation 2) = lognormal error on the linear scale.
     # ==================================================================
     expSd         <- fixed(0.206); label("Log-scale residual SD, all studies except C208 / C209; log units (unitless)")  # Table S1: RUV = 20.6 CV%
-    expSdC208C209 <- fixed(0.277); label("Log-scale residual SD, studies C208 / C209; log units (unitless)")            # Table S1: 'RUV on TiDP13-C208 or TiDP13-C209' = 27.7 CV%
+    expSd_c208c209 <- fixed(0.277); label("Log-scale residual SD, studies C208 / C209; log units (unitless)")            # Table S1: 'RUV on TiDP13-C208 or TiDP13-C209' = 27.7 CV%
   })
   model({
     # 1. Individual parameters (McLeay 2014 equations 1 and 5; Kurosawa
     #    2021 Methods: CL/F = CLpop * (1 + theta)^CLRi).
     cl <- exp(lcl + etalcl) *
-      (1 + e_race_black_cl)^RACE_BLACK *
-      (1 + e_nonmdr_cl)^(1 - DIS_TB_MDR) *
-      (1 + e_conmed_clarithromycin_cl)^CONMED_CLARITHROMYCIN
-    vc <- exp(lvc + etalvc) * (1 + e_sexf_vc)^SEXF
+      (1 + cov_race_black_cl)^RACE_BLACK *
+      (1 + cov_nonmdr_cl)^(1 - DIS_TB_MDR) *
+      (1 + cov_conmed_clarithromycin_cl)^CONMED_CLARITHROMYCIN
+    vc <- exp(lvc + etalvc) * (1 + cov_sexf_vc)^SEXF
     q <- exp(lq)
     vp <- exp(lvp)
     q2 <- exp(lq2)
@@ -271,8 +271,8 @@ Kurosawa_2021_bedaquiline <- function() {
     # Study group on relative F: C208 / C209 = 1 (reference), CDE102 /
     # C104 = 1.51, all other studies = 2.03.
     study_other <- 1 - STUDY_BDQ_C208_C209 - STUDY_BDQ_CDE102_C104
-    fstudy <- e_study_bdq_cde102_c104_f^STUDY_BDQ_CDE102_C104 *
-      e_study_other_f^study_other
+    fstudy <- cov_study_bdq_cde102_c104_f^STUDY_BDQ_CDE102_C104 *
+      cov_study_other_f^study_other
     fbio <- exp(lfdepot + etalfdepot) * fstudy
 
     # 2. Micro-constants
@@ -309,7 +309,7 @@ Kurosawa_2021_bedaquiline <- function() {
     # 5. Observation: mg / L. Log-transform-both-sides residual error,
     #    larger in the phase IIb studies C208 / C209.
     Cc <- central / vc
-    w_rv <- expSd * (1 - STUDY_BDQ_C208_C209) + expSdC208C209 * STUDY_BDQ_C208_C209
+    w_rv <- expSd * (1 - STUDY_BDQ_C208_C209) + expSd_c208c209 * STUDY_BDQ_C208_C209
     Cc ~ lnorm(w_rv)
   })
 }

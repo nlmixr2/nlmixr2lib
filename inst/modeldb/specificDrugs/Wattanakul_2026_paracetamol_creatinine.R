@@ -80,13 +80,13 @@ Wattanakul_2026_paracetamol_creatinine <- function() {
     label("Rate constant of the exponential change in creatinine towards its plateau, kappa (1/h)") # Table 3: kappa = 0.0477 1/h (RSE 5.6%)
     plateau_cr <- -9.9
     label("Plateau percentage change from baseline in creatinine for KDIGO stage 0 (%)") # Table 3: Plateau = -9.9% (RSE 8.0%)
-    e_auc_paracetamol_kcr <- 0.254
+    cov_auc_paracetamol_kcr <- 0.254
     label("Fractional increase in kappa per unit log10 paracetamol AUC0-72h; per log10(mg*h/L) (not stated)") # Table 3: theta_AUC72H on kappa = 0.254 (RSE 12.9%); Results 3.2.1: 25.4% per 10-fold increase in AUC0-72H
-    e_kdigo_aki_1_plateau_cr <- 1.77
+    cov_kdigo_aki_1_plateau_cr <- 1.77
     label("Fractional increase in the plateau for KDIGO stage 1 at enrollment (unitless)") # Table 3: theta_KDIGO-1 = 1.77 (RSE 8.9%)
-    e_kdigo_aki_2_plateau_cr <- 3.93
+    cov_kdigo_aki_2_plateau_cr <- 3.93
     label("Fractional increase in the plateau for KDIGO stage 2 at enrollment (unitless)") # Table 3: theta_KDIGO-2 = 3.93 (RSE 8.5%)
-    e_kdigo_aki_3_plateau_cr <- 6.52
+    cov_kdigo_aki_3_plateau_cr <- 6.52
     label("Fractional increase in the plateau for KDIGO stage 3 at enrollment (unitless)") # Table 3: theta_KDIGO-3 = 6.52 (RSE 19.2%)
 
     # Additive IIV (variance = Table 3 SD squared)
@@ -105,11 +105,11 @@ Wattanakul_2026_paracetamol_creatinine <- function() {
     }
 
     # Stream 'PLATEAUSTAGE = (1 + THETA(.))' for each enrollment KDIGO stage
-    kdigo_plateau <- 1 + e_kdigo_aki_1_plateau_cr * KDIGO_AKI_1 +
-      e_kdigo_aki_2_plateau_cr * KDIGO_AKI_2 +
-      e_kdigo_aki_3_plateau_cr * KDIGO_AKI_3
+    kdigo_plateau <- 1 + cov_kdigo_aki_1_plateau_cr * KDIGO_AKI_1 +
+      cov_kdigo_aki_2_plateau_cr * KDIGO_AKI_2 +
+      cov_kdigo_aki_3_plateau_cr * KDIGO_AKI_3
 
-    kcr_i <- kcr * (1 + e_auc_paracetamol_kcr * lauc_paracetamol) + etakcr
+    kcr_i <- kcr * (1 + cov_auc_paracetamol_kcr * lauc_paracetamol) + etakcr
     plateau_cr_i <- plateau_cr * kdigo_plateau + etaplateau_cr
 
     # Methods Eq. 7 with BaseCR fixed to 0 (stream

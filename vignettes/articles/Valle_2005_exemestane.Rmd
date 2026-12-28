@@ -79,10 +79,10 @@ comment next to each `ini()` entry in
 | `lk21`                                    | `log(0.158)` 1/h       | Table 3, k21 row, RSE 6% |
 | `lk13`                                    | `log(0.174)` 1/h       | Table 3, k13 row, RSE 9% |
 | `lk31`                                    | `log(0.016)` 1/h       | Table 3, k31 row, RSE 10% |
-| `e_form_suspension_ka`                    | `log(7.6 / 2.35)`      | Table 2, suspension/fasting ka1 = 7.6 vs SCT/fasting reference 2.35 |
-| `e_fed_highfat_ka`                        | `log(1.13 / 2.35)`     | Table 2, SCT/food ka1 = 1.13 vs SCT/fasting reference 2.35 |
-| `e_form_suspension_fdepot`                | `log(1.2)`             | Results: "suspension formulation showed a 1.2 times higher F than the SCT after fasting" |
-| `e_fed_highfat_fdepot`                    | `log(1.6)`             | Results: "food effect translated into an increase of the F of 1.6 times" |
+| `cov_form_suspension_ka`                    | `log(7.6 / 2.35)`      | Table 2, suspension/fasting ka1 = 7.6 vs SCT/fasting reference 2.35 |
+| `cov_fed_highfat_ka`                        | `log(1.13 / 2.35)`     | Table 2, SCT/food ka1 = 1.13 vs SCT/fasting reference 2.35 |
+| `cov_form_suspension_fdepot`                | `log(1.2)`             | Results: "suspension formulation showed a 1.2 times higher F than the SCT after fasting" |
+| `cov_fed_highfat_fdepot`                    | `log(1.6)`             | Results: "food effect translated into an increase of the F of 1.6 times" |
 | `lrbase` (Baseline E1S)                   | `log(203)` pg/mL       | Table 4, Baseline row, RSE 8% |
 | `lkout` (E1S elimination ko)              | `log(0.032)` 1/h       | Table 4, ko row, RSE 9% |
 | `lic50` (C50 of exemestane on E1S)        | `log(22.1)` pg/mL      | Table 4, C50 row, RSE 10% |

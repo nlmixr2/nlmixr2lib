@@ -19,7 +19,7 @@ Lu_2016_tenofovir_prdi <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source column CLCR. Cockcroft-Gault creatinine clearance in raw mL/min (NOT BSA-normalized). Stored under the canonical CRCL column per inst/references/covariate-columns.md (CRCL accepts raw mL/min when the source paper does not apply BSA normalization, with the per-model description recording the assay form). Reference value 106 mL/min is the cohort mean (Lu 2016 Table 1; SD 31 mL/min). The covariate enters CL/F as a power form (CRCL/106)^e_crcl_cl, where e_crcl_cl = 0.379. The paper's covariate-form selection (Methods: 'Models with linear, power, and exponential functions were tested') is not explicitly stated for the retained final-model form; the power interpretation is adopted here because (i) the reported coefficient 0.379 is dimensionless and in the typical range for power exponents on renal-function covariates, (ii) the linear/exponential alternatives with the same numeric coefficient give physically implausible CL values at the extremes of the observed CrCl range, and (iii) NONMEM's standard divisive centring (CRCL/median) for a power model matches the paper's prose 'centered to the median values'.",
+      notes = "Source column CLCR. Cockcroft-Gault creatinine clearance in raw mL/min (NOT BSA-normalized). Stored under the canonical CRCL column per inst/references/covariate-columns.md (CRCL accepts raw mL/min when the source paper does not apply BSA normalization, with the per-model description recording the assay form). Reference value 106 mL/min is the cohort mean (Lu 2016 Table 1; SD 31 mL/min). The covariate enters CL/F as a power form (CRCL/106)^cov_crcl_cl, where cov_crcl_cl = 0.379. The paper's covariate-form selection (Methods: 'Models with linear, power, and exponential functions were tested') is not explicitly stated for the retained final-model form; the power interpretation is adopted here because (i) the reported coefficient 0.379 is dimensionless and in the typical range for power exponents on renal-function covariates, (ii) the linear/exponential alternatives with the same numeric coefficient give physically implausible CL values at the extremes of the observed CrCl range, and (iii) NONMEM's standard divisive centring (CRCL/median) for a power model matches the paper's prose 'centered to the median values'.",
       source_name = "CLCR"
     )
   )
@@ -55,8 +55,8 @@ Lu_2016_tenofovir_prdi <- function() {
 
     # Power-form CrCl effect on CL/F. Lu 2016 reports theta_CL-CR = 0.379 as the
     # bootstrap median for the final-model covariate coefficient (Table 2, PRDI
-    # final model column; 95% CI 0.286-0.441). Applied as (CRCL/106)^e_crcl_cl.
-    e_crcl_cl <- 0.379; label("Power exponent of (CRCL/106) on CL/F (unitless)")                     # Lu 2016 Table 2 PRDI final theta_CL-CR = 0.379 (median 0.379, 95% CI 0.286-0.441)
+    # final model column; 95% CI 0.286-0.441). Applied as (CRCL/106)^cov_crcl_cl.
+    cov_crcl_cl <- 0.379; label("Power exponent of (CRCL/106) on CL/F (unitless)")                     # Lu 2016 Table 2 PRDI final theta_CL-CR = 0.379 (median 0.379, 95% CI 0.286-0.441)
 
     # Diagonal IIV on CL/F only. Lu 2016 Table 2 reports IIV as %CV with no
     # inter-eta correlations documented (PRDI final-model row: 'IIV on CL'
@@ -84,7 +84,7 @@ Lu_2016_tenofovir_prdi <- function() {
     # cohort mean 106 mL/min; no covariates on Ka, Vc, Q, or Vp in the PRDI
     # final model (Lu 2016 Section 'Population PK model for tenofovir').
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (CRCL / 106) ^ e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 106) ^ cov_crcl_cl
     vc <- exp(lvc)
     q  <- exp(lq)
     vp <- exp(lvp)

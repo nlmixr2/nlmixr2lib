@@ -24,7 +24,7 @@ Wang_2017_benralizumab <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Allometric scaling on CL (exponent fixed at 0.75), Vc (estimated exponent e_wt_vc), and Vp (estimated exponent e_wt_vp), normalized to study-population mean 77 kg (Table 2; median not published).",
+      notes = "Allometric scaling on CL (exponent fixed at 0.75), Vc (estimated exponent cov_wt_vc), and Vp (estimated exponent cov_wt_vp), normalized to study-population mean 77 kg (Table 2; median not published).",
       source_name = "WT"
     ),
     ADA_POS = list(
@@ -40,7 +40,7 @@ Wang_2017_benralizumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (non-Japanese)",
-      notes = "Multiplicative factor on Vc (e_jpn_vc = 1.34). Wang 2017 enrolled a dedicated Japanese healthy-volunteer cohort alongside non-Japanese subjects; the indicator captures both the racial and cohort effect. Source column name 'JAPANESE_HV'.",
+      notes = "Multiplicative factor on Vc (cov_jpn_vc = 1.34). Wang 2017 enrolled a dedicated Japanese healthy-volunteer cohort alongside non-Japanese subjects; the indicator captures both the racial and cohort effect. Source column name 'JAPANESE_HV'.",
       source_name = "JAPANESE_HV"
     )
   )
@@ -56,15 +56,15 @@ Wang_2017_benralizumab <- function() {
 
     # Allometric scaling: CL fixed at 0.75, volumes estimated
     # CL exponent = 0.75 (fixed, standard allometric)
-    e_wt_vc  <- 0.651     ; label("Allometric exponent of body weight on Vc (unitless)")
-    e_wt_vp  <- 0.576     ; label("Allometric exponent of body weight on Vp (unitless)")
+    cov_wt_vc  <- 0.651     ; label("Allometric exponent of body weight on Vc (unitless)")
+    cov_wt_vp  <- 0.576     ; label("Allometric exponent of body weight on Vp (unitless)")
 
     # Covariate effects
     # ADA effect uses exp() form per Eq. 6 in paper: CL = theta1 * exp(I_ADA * theta2)
     # Table 3 footnote c: "Natural exponent" — so 1.52 is the exponent, not a multiplier
-    e_ada_cl   <- 1.52   ; label("Natural exponent of ADA on CL: exp(1.52) = 4.57-fold increase (unitless)")
+    cov_ada_cl   <- 1.52   ; label("Natural exponent of ADA on CL: exp(1.52) = 4.57-fold increase (unitless)")
     # Race effect is a multiplicative fraction per Table 3 (no footnote c)
-    e_jpn_vc   <- 1.34   ; label("Multiplicative factor on Vc for Japanese healthy volunteers (unitless)")
+    cov_jpn_vc   <- 1.34   ; label("Multiplicative factor on Vc for Japanese healthy volunteers (unitless)")
 
     # Inter-individual variability (diagonal)
     etalcl ~ log(1 + 0.249^2)  # 24.9% CV
@@ -86,10 +86,10 @@ Wang_2017_benralizumab <- function() {
     # Table 2 reports only mean 77.0 ± 19.0 kg. Using 77 kg as a best-available
     # proxy for the unpublished median. If the median is later recovered from
     # a supplement or regulatory review, update this reference value.
-    cl <- exp(lcl + etalcl) * (WT / 77)^0.75 * exp(e_ada_cl * ADA_POS)
-    vc <- exp(lvc + etalvc) * (WT / 77)^e_wt_vc * e_jpn_vc^RACE_JAPANESE
+    cl <- exp(lcl + etalcl) * (WT / 77)^0.75 * exp(cov_ada_cl * ADA_POS)
+    vc <- exp(lvc + etalvc) * (WT / 77)^cov_wt_vc * cov_jpn_vc^RACE_JAPANESE
     q  <- exp(lq + etalq)
-    vp <- exp(lvp + etalvp) * (WT / 77)^e_wt_vp
+    vp <- exp(lvp + etalvp) * (WT / 77)^cov_wt_vp
     ka <- exp(lka + etalka)
     fdepot <- exp(lfdepot + etalfdepot)
 

@@ -68,7 +68,7 @@ Ibrahim_2023_ibrutinib_dbp <- function() {
       reference_category = NULL,
       notes = paste(
         "Time-fixed per subject (baseline value). Enters the dBP baseline in power form",
-        "dbpbase = exp(lrbase_dbp + etalrbase_dbp + e_age_base_dbp * log(AGE / 63)), equivalently",
+        "dbpbase = exp(lrbase_dbp + etalrbase_dbp + cov_age_base_dbp * log(AGE / 63)), equivalently",
         "dBPbaseline = 69.7 * (AGE / 63)^-0.204, with reference age 63 years (Ibrahim 2023 Table 2 footnote b:",
         "dBPbaseline = e^(LN(69.7) - 0.204 * LN(Age/63))). The population mean baseline age was 62.4 (SD 9.9) years",
         "(Supplementary Table S1). Note the contrast with the sister systolic model, where age acts on the mean",
@@ -141,7 +141,7 @@ Ibrahim_2023_ibrutinib_dbp <- function() {
     lauc50_dbp <- 4.14476079
     label("Log daily AUC(0-24) giving 50% of the maximum dBP stimulation (h*ng/mL)")  # S4 run300 tec50 = 4.14476079 -> 63.1; Table 2 AUC50,dBP = 63.1 (95% CI 9.75-408)
 
-    e_age_base_dbp <- -0.20429000
+    cov_age_base_dbp <- -0.20429000
     label("Power coefficient of baseline age (referenced to 63 years) on the dBP baseline (unitless)")  # S4 run300 eff_age_bas = -0.20429000; Table 2 'Coefficient of baseline age effect on dBPbaseline' = -0.204 (95% CI -0.298 to -0.111)
 
     ntransit_dbp <- fixed(2)
@@ -174,7 +174,7 @@ Ibrahim_2023_ibrutinib_dbp <- function() {
     #    years) -- contrast the sister systolic model, where the age effect
     #    sits on the mean transit time instead.
     # ------------------------------------------------------------------
-    dbpbase   <- exp(lrbase_dbp + etalrbase_dbp + e_age_base_dbp * log(AGE / 63))
+    dbpbase   <- exp(lrbase_dbp + etalrbase_dbp + cov_age_base_dbp * log(AGE / 63))
     mtt_dbp   <- exp(lmtt_dbp)
     emax_dbp  <- exp(lemax_dbp + etalemax_dbp)
     auc50_dbp <- exp(lauc50_dbp)

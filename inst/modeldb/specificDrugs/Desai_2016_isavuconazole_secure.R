@@ -86,7 +86,7 @@ Desai_2016_isavuconazole_secure <- function() {
     # (Asian). Re-expressed here as a single baseline plus a multiplicative
     # fractional effect, (1.51 - 2.36) / 2.36 = -0.3602, which reproduces the
     # Discussion's 'approximately 36% lower CL value' in Asians exactly.
-    e_race_asian_cl  <- -0.3602; label("Fractional effect of Asian race on CL, relative to the Caucasian reference (unitless)")  # Derived from Desai 2016 Table 5: theta_9 (1.51 L/h) vs theta_1 (2.36 L/h)
+    cov_race_asian_cl  <- -0.3602; label("Fractional effect of Asian race on CL, relative to the Caucasian reference (unitless)")  # Derived from Desai 2016 Table 5: theta_9 (1.51 L/h) vs theta_1 (2.36 L/h)
 
     # Healthy-vs-patient status on V_p. Same re-expression: theta_4 = 417 L
     # (patient) and theta_11 = 260 L (healthy) become a patient baseline plus
@@ -94,10 +94,10 @@ Desai_2016_isavuconazole_secure <- function() {
     # so the canonical DIS_HEALTHY = 1 - SP and the sign is flipped relative
     # to the paper's own indicator. Same re-expression pattern as
     # Lu_2015_tacrolimus.R, Yoneyama_2017_emicizumab.R and Taubert_2018_finafloxacin.R.
-    e_dis_healthy_vp <- -0.3765; label("Fractional effect of healthy-participant status on V_p, relative to the patient reference (unitless)")  # Derived from Desai 2016 Table 5: theta_11 (260 L) vs theta_4 (417 L)
+    cov_dis_healthy_vp <- -0.3765; label("Fractional effect of healthy-participant status on V_p, relative to the patient reference (unitless)")  # Derived from Desai 2016 Table 5: theta_11 (260 L) vs theta_4 (417 L)
 
     # BMI on V_p, centered-linear at 24.80 kg/m^2.
-    e_bmi_vp         <-  0.060; label("Linear-deviation effect of BMI on V_p, per kg/m^2 above 24.80 (1/(kg/m^2))")  # Desai 2016 Table 5: theta_10 (BMI on V_p) = 0.060
+    cov_bmi_vp         <-  0.060; label("Linear-deviation effect of BMI on V_p, per kg/m^2 above 24.80 (1/(kg/m^2))")  # Desai 2016 Table 5: theta_10 (BMI on V_p) = 0.060
 
     # Inter-individual variability. Desai 2016 states that 'all random effects
     # were treated as log-normally (Ln) distributed' and reports the Table 5
@@ -136,7 +136,7 @@ Desai_2016_isavuconazole_secure <- function() {
     # Race effect on clearance (multiplicative; Caucasian reference).
     # Clearance IIV is selected by cohort: healthy subjects draw etalcl_hv and
     # patients draw etalcl_pt, exactly one of which is active per subject.
-    race_cl <- 1 + e_race_asian_cl * RACE_ASIAN
+    race_cl <- 1 + cov_race_asian_cl * RACE_ASIAN
     cl_hv <- exp(lcl + etalcl_hv)
     cl_pt <- exp(lcl + etalcl_pt)
     cl <- (cl_hv * DIS_HEALTHY + cl_pt * (1 - DIS_HEALTHY)) * race_cl
@@ -145,8 +145,8 @@ Desai_2016_isavuconazole_secure <- function() {
     q  <- exp(lq + etalq)
 
     # Healthy-vs-patient and BMI effects on peripheral volume (multiplicative).
-    healthy_vp <- 1 + e_dis_healthy_vp * DIS_HEALTHY
-    bmi_vp     <- 1 + e_bmi_vp * (BMI - 24.80)
+    healthy_vp <- 1 + cov_dis_healthy_vp * DIS_HEALTHY
+    bmi_vp     <- 1 + cov_bmi_vp * (BMI - 24.80)
     vp <- exp(lvp + etalvp) * healthy_vp * bmi_vp
 
     # Weibull absorption parameters.

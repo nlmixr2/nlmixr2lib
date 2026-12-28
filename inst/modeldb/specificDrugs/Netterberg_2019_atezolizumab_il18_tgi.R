@@ -150,7 +150,7 @@ Netterberg_2019_atezolizumab_il18_tgi <- function() {
     label("IL-18 zero-order input rate Rin (pg/mL/day)") # Table 1: Rin = 23.0 pg/mL/day (RSE 12%)
     lkout_il18 <- log(0.106)
     label("IL-18 first-order turnover rate constant kout (1/day)") # Table 1: kout = 0.106 1/day (RSE 13%)
-    lbl_il18_pool <- log(499)
+    lrbase_il18_pool <- log(499)
     label("Baseline IL-18 concentration in the precursor pool Pool0 (pg/mL)") # Table 1: Pool0 = 499 pg/mL (RSE 18%)
     lslope_il18 <- log(0.168)
     label("Linear effect of effect-compartment atezolizumab on IL-18 release (mL/ug)") # Table 1: Slope = 0.168 mL/ug (RSE 26%)
@@ -169,9 +169,9 @@ Netterberg_2019_atezolizumab_il18_tgi <- function() {
     label("Rate constant for the waning AUC effect on tumor shrinkage lambdaDrug (1/week)") # Table 1: lambdaDrug = 0.0609 1/week (RSE 8.7%)
     lkshr_il18 <- log(0.00282)
     label("Tumor shrinkage rate constant per unit IL-18 relative change at day 21 (1/week)") # Table 1: KShr,IL-18 = 0.00282 (RSE 14.1%)
-    e_lmet_rgrowth <- 8.48
+    cov_lmet_rgrowth <- 8.48
     label("Fractional change in RGrowth with liver metastases at baseline, as 1 + theta (unitless)") # Table 1: theta Rgrowth-LiverMets = 8.48 (RSE 8.5%)
-    e_met_ge3_rbase_tumor_size <- 0.927
+    cov_met_ge3_rbase_tumor_size <- 0.927
     label("Fractional change in SLD0 with more than two metastatic sites, as 1 + theta (unitless)") # Table 1: theta SLD0-Mets = 0.927 (RSE 27%)
     kshr_drug_smoke_never <- fixed(0)
     label("AUC-related tumor shrinkage rate constant in never smokers (L/mg/day/week)") # Table 1: theta KShr,Drug-Non-Smoking = 0 fixed
@@ -179,7 +179,7 @@ Netterberg_2019_atezolizumab_il18_tgi <- function() {
     # Dropout model (Table 1, dropout model; Eq. 5)
     lhaz_base <- log(0.0306)
     label("Constant baseline dropout hazard h0 (1/week)") # Table 1: h0 = 0.0306 1/week (RSE 1.8%)
-    e_tumor_size_rcfb_hazard <- 1.56
+    cov_tumor_size_rcfb_hazard <- 1.56
     label("Coefficient of the predicted relative change from baseline tumor size on the log dropout hazard (unitless)") # Table 1: beta = 1.56 (RSE 8.8%)
 
     # IIV: Table 1 / Table S3 report IIV as CV% of log-normal etas; variances
@@ -187,21 +187,20 @@ Netterberg_2019_atezolizumab_il18_tgi <- function() {
     etalcl ~ 0.162430 # Supplementary Table S3: IIV CL 42% -> log(1 + 0.42^2)
     etalvc ~ 0.070363 # Supplementary Table S3: IIV Vc 27% -> log(1 + 0.27^2)
     etalkout_il18 ~ 0.199590 # Table 1: IIV kout (IL-18) 47% -> log(1 + 0.47^2)
-    etalbl_il18_pool ~ 0.475240 # Table 1: IIV Pool0 (IL-18) 78% -> log(1 + 0.78^2)
+    etalrbase_il18_pool ~ 0.475240 # Table 1: IIV Pool0 (IL-18) 78% -> log(1 + 0.78^2)
     etalslope_il18 ~ 0.494696 # Table 1: IIV Slope (IL-18) 80% -> log(1 + 0.80^2)
     etalrbase_tumor_size ~ 0.325266 # Table 1: IIV SLD0 62% -> log(1 + 0.62^2)
     etalrgrowth ~ 0.623207 # Table 1: IIV RGrowth 93% -> log(1 + 0.93^2)
     etalkshr_drug ~ 0.931219 # Table 1: IIV KShr,Drug 124% -> log(1 + 1.24^2)
     etalkshr_il18 ~ 1.453117 # Table 1: IIV KShr,IL-18 181% -> log(1 + 1.81^2)
 
-    # Residual error: log-transformed data with additive error on the log
-    # scale, encoded as proportional error.
+    # Residual error. The IL-18 and tumor size data were log-transformed with the
+    # residual error on the log scale (Methods, 'Model development'). The source
+    # states no transformation for the atezolizumab PK residual.
     propSd <- 0.187
     label("Proportional residual error, atezolizumab serum concentration (fraction)") # Supplementary Table S3: residual error 18.7% (RSE 6.6%)
-    propSd_il18 <- 0.223
-    label("Proportional residual error, plasma IL-18 (fraction)") # Table 1: IL-18 residual error 22.3% (RSE 2.5%)
-    propSd_tumor_size <- 0.134
-    label("Proportional residual error, tumor size SLD (fraction)") # Table 1: TGI residual error 13.4% (RSE 2.1%)
+    expSd_il18 <- 0.223; label("Residual SD on the log scale, IL-18 (unitless)") # Table 1: IL-18 residual error 22.3% (RSE 2.5%)
+    expSd_tumor_size <- 0.134; label("Residual SD on the log scale, tumor size SLD (unitless)") # Table 1: TGI residual error 13.4% (RSE 2.1%)
   })
   model({
     # Individual PK parameters
@@ -218,7 +217,7 @@ Netterberg_2019_atezolizumab_il18_tgi <- function() {
     # (Eq. 3), i.e. krel = Rin / Pool0.
     kin_il18 <- exp(lkin_il18)
     kout_il18 <- exp(lkout_il18 + etalkout_il18)
-    bl_il18_pool <- exp(lbl_il18_pool + etalbl_il18_pool)
+    bl_il18_pool <- exp(lrbase_il18_pool + etalrbase_il18_pool)
     slope_il18 <- exp(lslope_il18 + etalslope_il18)
     ke0 <- exp(lke0)
     bl_il18 <- kin_il18 / kout_il18
@@ -226,8 +225,8 @@ Netterberg_2019_atezolizumab_il18_tgi <- function() {
 
     # Individual tumor-model parameters (per week)
     rbase_tumor_size <- exp(lrbase_tumor_size + etalrbase_tumor_size) *
-      (1 + e_met_ge3_rbase_tumor_size * MET_GE3)
-    rgrowth <- exp(lrgrowth + etalrgrowth) * (1 + e_lmet_rgrowth * LMET)
+      (1 + cov_met_ge3_rbase_tumor_size * MET_GE3)
+    rgrowth <- exp(lrgrowth + etalrgrowth) * (1 + cov_lmet_rgrowth * LMET)
     kshr_drug <- (1 - SMOKE_NEVER) * exp(lkshr_drug + etalkshr_drug) +
       SMOKE_NEVER * kshr_drug_smoke_never
     lambda_drug <- exp(llambda_drug)
@@ -274,12 +273,12 @@ Netterberg_2019_atezolizumab_il18_tgi <- function() {
     # Dropout (Eq. 5): constant baseline hazard and the predicted relative
     # change from baseline tumor size as predictor.
     tumor_size_rcfb <- (tumor_size - rbase_tumor_size) / rbase_tumor_size
-    hazard <- haz_base / 7 * exp(e_tumor_size_rcfb_hazard * tumor_size_rcfb)
+    hazard <- haz_base / 7 * exp(cov_tumor_size_rcfb_hazard * tumor_size_rcfb)
     d/dt(cumhaz) <- hazard
     surv_dropout <- exp(-cumhaz)
 
     Cc ~ prop(propSd)
-    il18 ~ prop(propSd_il18)
-    tumor_size ~ prop(propSd_tumor_size)
+    il18 ~ lnorm(expSd_il18)
+    tumor_size ~ lnorm(expSd_tumor_size)
   })
 }

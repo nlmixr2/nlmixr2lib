@@ -98,10 +98,10 @@ indicator.
 | `lvc` | log(15.83 L) | log(11.08 L) | Table 4, V1 row |
 | `lvp` | log(5.84 L) | log(6.41 L) | Table 4, V2 row |
 | `lq` | log(11.09 L/h) | log(10.45 L/h) | Table 4, Q row |
-| `e_crcl_cl` | 0.46 | 0.75 | Table 4, "Covariates on CL / CrCL (power)" |
-| `e_wt_cl` | 0.33 | not in model | Table 4, "Covariates on CL / WT (power)"; relebactam prints `-` |
-| `e_wt_vc` | 0.74 | 0.70 | Table 4, "Covariates on V1 WT (power)" |
-| `e_healthy_vc` | -0.29 | not in model | Table 4, "Healthy" row; relebactam prints `-` |
+| `cov_crcl_cl` | 0.46 | 0.75 | Table 4, "Covariates on CL / CrCL (power)" |
+| `cov_wt_cl` | 0.33 | not in model | Table 4, "Covariates on CL / WT (power)"; relebactam prints `-` |
+| `cov_wt_vc` | 0.74 | 0.70 | Table 4, "Covariates on V1 WT (power)" |
+| `cov_healthy_vc` | -0.29 | not in model | Table 4, "Healthy" row; relebactam prints `-` |
 | CrCL centring | 109 mL/min | 109 mL/min | Table 3 median; control stream `(CRCL/109)` |
 | WT centring | 76 kg | 76 kg | Table 3 median; control stream `(WT/76)` |
 | `etalcl` | 0.518^2 | 0.450^2 | Table 4, "BSV in CL" CV%, footnote d |
@@ -164,8 +164,8 @@ print(round(theta_rel, 5))
 # Guard every downstream lookup: a renamed or dropped parameter must fail here
 # rather than silently produce a zero-length value that makes a later all()
 # pass vacuously.
-need_imi <- c("lcl", "lvc", "lvp", "lq", "e_crcl_cl", "e_wt_cl", "e_wt_vc", "e_healthy_vc", "propSd")
-need_rel <- c("lcl", "lvc", "lvp", "lq", "e_crcl_cl", "e_wt_vc", "propSd")
+need_imi <- c("lcl", "lvc", "lvp", "lq", "cov_crcl_cl", "cov_wt_cl", "cov_wt_vc", "cov_healthy_vc", "propSd")
+need_rel <- c("lcl", "lvc", "lvp", "lq", "cov_crcl_cl", "cov_wt_vc", "propSd")
 stopifnot(all(need_imi %in% names(theta_imi)), all(need_rel %in% names(theta_rel)))
 
 # Typical values at the covariate reference subject (a patient, CrCL 109
@@ -430,8 +430,8 @@ power function of CrCL, so each published imipenem ratio implies a CrCL ratio
 relative to the reference group.
 
 ```{r fig1_invert}
-e_imi <- theta_imi[["e_crcl_cl"]]
-e_rel <- theta_rel[["e_crcl_cl"]]
+e_imi <- theta_imi[["cov_crcl_cl"]]
+e_rel <- theta_rel[["cov_crcl_cl"]]
 
 fold_chk <- fold_pub |>
   dplyr::mutate(
@@ -501,7 +501,7 @@ wt_ref <- 80 # midpoint of the 70-90 kg reference band (Figure 1 caption)
 
 wt_chk <- wt_pub |>
   dplyr::mutate(
-    wt_implied = wt_ref / imipenem^(1 / theta_imi[["e_wt_cl"]]),
+    wt_implied = wt_ref / imipenem^(1 / theta_imi[["cov_wt_cl"]]),
     inside = wt_implied >= wt_lo & wt_implied < wt_hi
   )
 knitr::kable(
@@ -526,7 +526,7 @@ simulation noise around 1, and it says as much ("The impact of weight on
 relebactam exposure was not considered to be of significance").
 
 ```{r fig1_weight_rel_gate}
-stopifnot(!"e_wt_cl" %in% names(theta_rel), max(abs(wt_pub$relebactam - 1)) < 0.05)
+stopifnot(!"cov_wt_cl" %in% names(theta_rel), max(abs(wt_pub$relebactam - 1)) < 0.05)
 ```
 
 ## The model reproduces the analytic covariate response

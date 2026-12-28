@@ -61,8 +61,8 @@ The same information is available programmatically via the model's
 | `lka` | log(0.395) 1/day | Table 3 |
 | `lcl` | log(0.297) L/day at 70 kg | Table 3 |
 | `lvc` | log(9.02) L at 70 kg | Table 3 |
-| `e_wt_cl` | 0.912 | Table 3, (WT/70) exponent on CL/F |
-| `e_wt_vc` | 1.05 | Table 3, (WT/70) exponent on V/F |
+| `cov_wt_cl` | 0.912 | Table 3, (WT/70) exponent on CL/F |
+| `cov_wt_vc` | 1.05 | Table 3, (WT/70) exponent on V/F |
 | `etalcl` | 0.121227 (35.9% CV) | Table 3, BSV column; omega^2 = log(CV^2 + 1) |
 | `etalvc` | 0.113694 (34.7% CV) | Table 3, BSV column |
 | BSV on Ka | 0% (FIX), no eta | Table 3; absent from the Supplemental Information 3 PK code |
@@ -73,8 +73,8 @@ The same information is available programmatically via the model's
 | `lec50` | log(4131) ng/mL | Table 4 |
 | `lemax` | log(1.59) mg/dL at 70 kg | Table 4 |
 | `lhill` | fixed(log(1)) | Table 4, Gamma = 1 (FIX); Results 'Population PK-PD Modeling' |
-| `e_wt_e0` | -0.143 | Table 4, (WT/70) exponent on E0 |
-| `e_wt_emax` | 0.168 | Table 4, (WT/70) exponent on Emax |
+| `cov_wt_e0` | -0.143 | Table 4, (WT/70) exponent on E0 |
+| `cov_wt_emax` | 0.168 | Table 4, (WT/70) exponent on Emax |
 | `etale0` | 0.014297 (12.0% CV) | Table 4 |
 | `etalec50` | 0.989541 (130% CV) | Table 4 |
 | `etalemax` | 0.249220 (53.2% CV) | Table 4 |
@@ -98,8 +98,8 @@ mod <- readModelDb("Lee_2022_burosumab")
 ui <- rxode2::rxode(mod)
 th <- ui$theta
 thalf <- function(wt) {
-  cl <- exp(th[["lcl"]]) * (wt / 70)^th[["e_wt_cl"]]
-  vc <- exp(th[["lvc"]]) * (wt / 70)^th[["e_wt_vc"]]
+  cl <- exp(th[["lcl"]]) * (wt / 70)^th[["cov_wt_cl"]]
+  vc <- exp(th[["lvc"]]) * (wt / 70)^th[["cov_wt_vc"]]
   log(2) * vc / cl
 }
 hl <- data.frame(WT = c(8, 15, 30, 50, 70, 100))

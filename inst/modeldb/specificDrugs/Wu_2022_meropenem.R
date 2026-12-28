@@ -63,15 +63,15 @@ Wu_2022_meropenem <- function() {
 
     # Allometric exponents fixed a priori (Results 3.2: 'allometric
     # coefficients of 1 for V and 0.75 for CL').
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of current weight on V (unitless)") # Results 3.2; Table 2 V equation
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of current weight on CL (unitless)") # Results 3.2; Table 2 CL equation
 
     # Maturation factor F_age = (PNA/12)^theta3 * (GA/36.5)^theta4 (Table 2)
-    e_pna_cl <- 0.209
+    cov_pna_cl <- 0.209
     label("Power exponent of postnatal age on CL (unitless)") # Table 2: theta3 = 0.209 (RSE 21.4%)
-    e_ga_cl <- 2.14
+    cov_ga_cl <- 2.14
     label("Power exponent of gestational age on CL (unitless)") # Table 2: theta4 = 2.14 (RSE 22.9%)
 
     # IIV (Table 2 'Inter-individual variability (%)', exponential model;
@@ -87,10 +87,10 @@ Wu_2022_meropenem <- function() {
     # Postnatal age in days (canonical PNA is in months) for the Table 2
     # F_age term, which is centred on the 12-day cohort median.
     pna_days <- PNA * 30.4375
-    f_age <- (pna_days / 12)^e_pna_cl * (GA / 36.5)^e_ga_cl
+    f_age <- (pna_days / 12)^cov_pna_cl * (GA / 36.5)^cov_ga_cl
 
-    vc <- exp(lvc + etalvc) * (WT / 2.68)^e_wt_vc
-    cl <- exp(lcl + etalcl) * (WT / 2.68)^e_wt_cl * f_age
+    vc <- exp(lvc + etalvc) * (WT / 2.68)^cov_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 2.68)^cov_wt_cl * f_age
 
     kel <- cl / vc
 

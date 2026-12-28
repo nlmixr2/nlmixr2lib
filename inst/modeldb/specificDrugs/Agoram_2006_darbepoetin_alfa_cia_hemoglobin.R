@@ -204,9 +204,9 @@ Agoram_2006_darbepoetin_alfa_cia_hemoglobin <- function() {
     lka     <- fixed(log(0.318)); label("First-order SC absorption rate constant (1/day)")      # Agoram 2006 Table 3: theta_Ka = 0.318 1/day
     lfdepot <- fixed(log(0.443)); label("Subcutaneous bioavailability (fraction)")              # Agoram 2006 Table 3: F = 0.443
 
-    e_conmed_platin_gt2_cl <- fixed(0.737); label("Multiplicative effect of > 2 concomitant platinum chemotherapy cycles on CL (unitless)")  # Agoram 2006 Table 3: theta_1 (PCNT on CL) = 0.737
-    e_wt_cl                <- fixed(0.623); label("Power exponent of (WT/70 kg) on clearance (unitless)")                                   # Agoram 2006 Table 3: theta_2 (BWT on CL) = 0.623
-    e_wt_vc                <- fixed(0.639); label("Power exponent of (WT/70 kg) on central volume (unitless)")                              # Agoram 2006 Table 3: theta_3 (BWT on V1) = 0.639
+    cov_conmed_platin_gt2_cl <- fixed(0.737); label("Multiplicative effect of > 2 concomitant platinum chemotherapy cycles on CL (unitless)")  # Agoram 2006 Table 3: theta_1 (PCNT on CL) = 0.737
+    cov_wt_cl                <- fixed(0.623); label("Power exponent of (WT/70 kg) on clearance (unitless)")                                   # Agoram 2006 Table 3: theta_2 (BWT on CL) = 0.623
+    cov_wt_vc                <- fixed(0.639); label("Power exponent of (WT/70 kg) on central volume (unitless)")                              # Agoram 2006 Table 3: theta_3 (BWT on V1) = 0.639
 
     # ---------------------------------------------------------------------
     # Pharmacodynamic layer (Agoram 2006 Table 4, "Full PkPd Model Parameter
@@ -218,7 +218,7 @@ Agoram_2006_darbepoetin_alfa_cia_hemoglobin <- function() {
     lec50     <- log(3.68);  label("Darbepoetin alfa concentration at half-maximal stimulation S50 (ng/mL)")      # Agoram 2006 Table 4: theta_S50 = 3.68 ng/mL, SE 1.42 (38.6% RSE)
     lrbase_hb <- log(9.92);  label("Baseline total hemoglobin Hb0 (g/dL)")                                        # Agoram 2006 Table 4: theta_Hb0 = 9.92 g/dL, SE 0.0413 (0.416% RSE)
 
-    e_conmed_platin_ec50 <- 1.86; label("Multiplicative effect of any concomitant platinum chemotherapy on S50 (unitless)")  # Agoram 2006 Table 4: theta_4 (PCNT on S50) = 1.86, SE 0.448 (24.1% RSE), asymptotic 95% CI (0.982, 2.74); NULL value 1
+    cov_conmed_platin_ec50 <- 1.86; label("Multiplicative effect of any concomitant platinum chemotherapy on S50 (unitless)")  # Agoram 2006 Table 4: theta_4 (PCNT on S50) = 1.86, SE 0.448 (24.1% RSE), asymptotic 95% CI (0.982, 2.74); NULL value 1
 
     # IIV - log-normal (Agoram 2006 Equation 1, P_i = TVP * exp(eta)); Table 4
     # reports omega^2 VARIANCES directly. The paper was "not able to estimate
@@ -246,8 +246,8 @@ Agoram_2006_darbepoetin_alfa_cia_hemoglobin <- function() {
 
   model({
     # -- PK layer: typical values only, no etas (see ini() note) -----------
-    cl <- exp(lcl) * (e_conmed_platin_gt2_cl^CONMED_PLATIN_GT2) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl) * (cov_conmed_platin_gt2_cl^CONMED_PLATIN_GT2) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
     vp <- exp(lvp)
     q  <- exp(lq)
     ka <- exp(lka)
@@ -261,7 +261,7 @@ Agoram_2006_darbepoetin_alfa_cia_hemoglobin <- function() {
     mtt      <- exp(lmtt)
     mtt_rbc  <- exp(lmtt_rbc + etalmtt_rbc)
     emax     <- exp(lemax)
-    ec50     <- exp(lec50 + etalec50) * (e_conmed_platin_ec50^CONMED_PLATIN)
+    ec50     <- exp(lec50 + etalec50) * (cov_conmed_platin_ec50^CONMED_PLATIN)
     rbase_hb <- exp(lrbase_hb + etalrbase_hb)
 
     # First-order transit rate constants. Agoram 2006 text after Equation 6:

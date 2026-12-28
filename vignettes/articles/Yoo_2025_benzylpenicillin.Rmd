@@ -67,15 +67,15 @@ The same information is available programmatically via
 | `lvc` (Vc, bolus phase, 70 kg) | log(14.6) L | Table 4 |
 | `lq` (Q, 70 kg) | log(5.34) L/h | Table 4 |
 | `lvp` (Vp, 70 kg) | log(5.77) L | Table 4 |
-| `e_wt_vc`, `e_wt_vp` | 1 (fixed) | Methods, 'Population pharmacokinetic analysis' (allometry applied a priori) |
-| `e_wt_q` | 0.75 (fixed) | Methods, 'Population pharmacokinetic analysis' |
-| `e_regimen_continf_vc` | 1.96 | Table 4 `Ratio,Vc`; `Vc,Linf = Vc x Ratio,Vc` |
-| `e_dose_low_cl` | 12.1 L/h | Table 4 `Difference,CL,Css3`; `CL_Css3 = CL + Difference` |
+| `cov_wt_vc`, `cov_wt_vp` | 1 (fixed) | Methods, 'Population pharmacokinetic analysis' (allometry applied a priori) |
+| `cov_wt_q` | 0.75 (fixed) | Methods, 'Population pharmacokinetic analysis' |
+| `cov_regimen_continf_vc` | 1.96 | Table 4 `Ratio,Vc`; `Vc,Linf = Vc x Ratio,Vc` |
+| `cov_dose_low_cl` | 12.1 L/h | Table 4 `Difference,CL,Css3`; `CL_Css3 = CL + Difference` |
 | `etalcl` | 0.144^2 | Table 4 IIV CL 14.4% (shrinkage 6%) |
 | `etalvc` | 0.169^2 | Table 4 IIV VC 16.9% (shrinkage 22%) |
 | `etalvp` | 0.137^2 | Table 4 IIV Vp 13.7% (shrinkage 15%) |
-| `etae_dose_low_cl` | 0.429^2 | Table 4 IIV Difference,CL,Css3 42.9% (shrinkage 69%) |
-| `propSd` | 0.165 | Table 4 'Proportional error (%)' 16.5% (shrinkage 10%) |
+| `etacov_dose_low_cl` | 0.429^2 | Table 4 IIV Difference,CL,Css3 42.9% (shrinkage 69%) |
+| `expSd` | 0.165 | Table 4 'Proportional error (%)' 16.5% (shrinkage 10%) |
 | `CRCL = eGFRcys x BSA / 1.73` | n/a | Methods, 'Benzylpenicillin clearance predictor' |
 | `BSA = sqrt(height x weight / 3600)` | n/a | Methods, equation 2 (Mosteller) |
 | Two-compartment ODEs, first-order elimination | n/a | Results and Methods, 'Population pharmacokinetic analysis' |
@@ -136,7 +136,7 @@ cohort <- tibble(
   )
 
 # Individual random effects on the SD scale of Table 4 (see Assumptions).
-omega_sd <- c(etalcl = 0.144, etalvc = 0.169, etalvp = 0.137, etae_dose_low_cl = 0.429)
+omega_sd <- c(etalcl = 0.144, etalvc = 0.169, etalvp = 0.137, etacov_dose_low_cl = 0.429)
 etas <- as_tibble(lapply(omega_sd, function(s) rnorm(n_sub, 0, s))) |>
   mutate(id = cohort$id, .before = 1)
 
@@ -230,7 +230,7 @@ stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
 mod <- readModelDb("Yoo_2025_benzylpenicillin")
 # The fixed effects come from ini(); the per-subject etas drawn above are
 # supplied through `params`, so the model's omega is zeroed and only the
-# proportional residual error is simulated by rxode2.
+# log-scale residual error is simulated by rxode2.
 mod_fixed_eta <- rxode2::zeroRe(mod, which = "omega")
 eta_params <- cohort |> select(id, all_of(names(omega_sd))) |> as.data.frame()
 
@@ -510,9 +510,8 @@ the Table 2 infusion rates; reading them as variances would double it.
   what the variance reading gives. The same group's benzathine penicillin G
   analyses (Kado 2020, Kado 2023) report CV% the same way.
 - **Residual error.** The model was fitted to log-transformed concentrations
-  with an additive error, which is proportional error on the linear scale;
-  Table 4 labels the row "Proportional error (%)". It is encoded as
-  `propSd = 0.165`.
+  with an additive error; Table 4 labels the row "Proportional error (%)".
+  It is encoded as `Cc ~ lnorm(expSd)` with `expSd = 0.165`.
 - **Clearance covariate.** `CRCL` here is the cystatin-C CKD-EPI 2012 eGFR
   converted to absolute mL/min with the Mosteller BSA, as the Methods
   describe; it is not BSA-normalized. Equation 2 prints as

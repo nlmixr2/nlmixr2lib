@@ -54,10 +54,10 @@ The same information is available programmatically via
 | `lvc` | log(2640 mL) | Table 2, V1 |
 | `lq` | log(135 mL/h) | Table 2, Q |
 | `lvp` | log(339 mL) | Table 2, V2 |
-| `e_wt_cl` | 0.75 (fixed) | Table 2, beta Weight on Cl '0.75 FIX'; Section 3.3 |
-| `e_age_cl` | -0.214 | Table 2, beta Age; sign from the Table 2 footnote equation |
-| `e_form_fviii_fc_cl` | -0.394 | Table 2, beta EHL; sign from the Table 2 footnote equation |
-| `e_wt_vc` | 0.827 | Table 2, beta Weight on V1 |
+| `cov_wt_cl` | 0.75 (fixed) | Table 2, beta Weight on Cl '0.75 FIX'; Section 3.3 |
+| `cov_age_cl` | -0.214 | Table 2, beta Age; sign from the Table 2 footnote equation |
+| `cov_form_fviii_fc_cl` | -0.394 | Table 2, beta EHL; sign from the Table 2 footnote equation |
+| `cov_wt_vc` | 0.827 | Table 2, beta Weight on V1 |
 | `etalcl` variance | 0.349^2 = 0.121801 | Table 2, omega Cl 34.9% |
 | `etalvc` variance | 0.232^2 = 0.053824 | Table 2, omega V1 23.2% |
 | cov(`etalcl`, `etalvc`) | 0.599 x 0.349 x 0.232 = 0.048500 | Table 2, Corr(V1, Cl) |
@@ -88,7 +88,7 @@ half_life_2cmt <- function(cl, vc, q, vp) {
 }
 
 cl_shl <- exp(ini_est[["lcl"]])
-cl_ehl <- exp(ini_est[["lcl"]] + ini_est[["e_form_fviii_fc_cl"]])
+cl_ehl <- exp(ini_est[["lcl"]] + ini_est[["cov_form_fviii_fc_cl"]])
 vc_typ <- exp(ini_est[["lvc"]])
 q_typ <- exp(ini_est[["lq"]])
 vp_typ <- exp(ini_est[["lvp"]])
@@ -111,7 +111,7 @@ patients switched from an SHL product to Elocta (Section 3.6). The model's
 typical-patient ratio, `r round(hl_ratio_typ, 3)`, reproduces it. Because the
 peripheral exchange is slow relative to elimination, the terminal half-life
 scales almost exactly with 1/CL, so the ratio is close to exp(0.394) = 1.483.
-A reversed sign on `e_form_fviii_fc_cl` would give a ratio of about 0.68.
+A reversed sign on `cov_form_fviii_fc_cl` would give a ratio of about 0.68.
 
 ```{r closed-form-check}
 stopifnot(abs(hl_ratio_typ - 1.48) < 0.03)
@@ -233,11 +233,11 @@ year of age and -0.055 h per kg of weight.
 ```{r switch-hl, fig.cap = "Replicates Figure 6 of Allard 2020: paired terminal half-lives of each virtual patient on a standard half-life product and on Elocta."}
 hl_ind <- cohort |>
   mutate(
-    cl = exp(ini_est[["lcl"]] + etalcl) * (WT / 64)^0.75 * (AGE / 30)^ini_est[["e_age_cl"]],
-    vc = exp(ini_est[["lvc"]] + etalvc) * (WT / 64)^ini_est[["e_wt_vc"]],
+    cl = exp(ini_est[["lcl"]] + etalcl) * (WT / 64)^0.75 * (AGE / 30)^ini_est[["cov_age_cl"]],
+    vc = exp(ini_est[["lvc"]] + etalvc) * (WT / 64)^ini_est[["cov_wt_vc"]],
     vp = exp(ini_est[["lvp"]] + etalvp),
     hl_shl = half_life_2cmt(cl, vc, q_typ, vp),
-    hl_ehl = half_life_2cmt(cl * exp(ini_est[["e_form_fviii_fc_cl"]]), vc, q_typ, vp),
+    hl_ehl = half_life_2cmt(cl * exp(ini_est[["cov_form_fviii_fc_cl"]]), vc, q_typ, vp),
     ratio = hl_ehl / hl_shl
   )
 

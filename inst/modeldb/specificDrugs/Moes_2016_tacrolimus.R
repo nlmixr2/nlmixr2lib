@@ -92,9 +92,9 @@ Moes_2016_tacrolimus <- function() {
     #   C2 = recipient + donor nonex (CYP3A5_EXPR = 1, DONOR = 0)
     #   C3 = recipient nonex + donor (CYP3A5_EXPR = 0, DONOR = 1)
     #   C4 = both expressers         (CYP3A5_EXPR = 1, DONOR = 1)
-    e_cyp3a5_c2_cl <- 0.33 ; label("Recipient *1 carrier + donor nonexpresser fractional CL deviation vs C1 (unitless)") # Moes 2016 Table 4 Final model C2 = +33%
-    e_cyp3a5_c3_cl <- 0.33 ; label("Recipient nonexpresser + donor *1 carrier fractional CL deviation vs C1 (unitless)") # Moes 2016 Table 4 Final model C3 = +33%
-    e_cyp3a5_c4_cl <- 0.71 ; label("Recipient + donor both *1 carriers fractional CL deviation vs C1 (unitless)")         # Moes 2016 Table 4 Final model C4 = +71%
+    cov_cyp3a5_c2_cl <- 0.33 ; label("Recipient *1 carrier + donor nonexpresser fractional CL deviation vs C1 (unitless)") # Moes 2016 Table 4 Final model C2 = +33%
+    cov_cyp3a5_c3_cl <- 0.33 ; label("Recipient nonexpresser + donor *1 carrier fractional CL deviation vs C1 (unitless)") # Moes 2016 Table 4 Final model C3 = +33%
+    cov_cyp3a5_c4_cl <- 0.71 ; label("Recipient + donor both *1 carriers fractional CL deviation vs C1 (unitless)")         # Moes 2016 Table 4 Final model C4 = +71%
 
     # --- Inter-individual variability ---
     # Moes 2016 Table 4 reports BSV as percent CV on CL, Vc, and Ka in the
@@ -126,9 +126,9 @@ Moes_2016_tacrolimus <- function() {
     ind_c3 <- (1 - CYP3A5_EXPR) *      CYP3A5_EXPR_DONOR   # recipient nonexpresser, donor *1
     ind_c4 <-      CYP3A5_EXPR  *      CYP3A5_EXPR_DONOR   # both *1
 
-    cyp3a5_factor <- e_cyp3a5_c2_cl * ind_c2 +
-                     e_cyp3a5_c3_cl * ind_c3 +
-                     e_cyp3a5_c4_cl * ind_c4
+    cyp3a5_factor <- cov_cyp3a5_c2_cl * ind_c2 +
+                     cov_cyp3a5_c3_cl * ind_c3 +
+                     cov_cyp3a5_c4_cl * ind_c4
 
     # --- Individual PK parameters ---
     ka <- exp(lka + etalka)

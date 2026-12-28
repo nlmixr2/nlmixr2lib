@@ -76,10 +76,10 @@ Chae_2025_beeVenomPLA2_human_simple <- function() {
 
     # Simple-allometry exponents b (Results, 'Allometric scaling for the
     # prediction of human PK parameters').
-    e_wt_cl <- fixed(0.847); label("Allometric weight exponent on CL/F (unitless)") # Results: CL/F exponent 0.847
-    e_wt_vc <- fixed(0.842); label("Allometric weight exponent on Vc/F (unitless)") # Results: Vc/F exponent 0.842
-    e_wt_vp <- fixed(0.729); label("Allometric weight exponent on Vp/F (unitless)") # Results: Vp/F exponent 0.729
-    e_wt_q <- fixed(0.971); label("Allometric weight exponent on Q/F (unitless)") # Results: Q/F exponent 0.971
+    cov_wt_cl <- fixed(0.847); label("Allometric weight exponent on CL/F (unitless)") # Results: CL/F exponent 0.847
+    cov_wt_vc <- fixed(0.842); label("Allometric weight exponent on Vc/F (unitless)") # Results: Vc/F exponent 0.842
+    cov_wt_vp <- fixed(0.729); label("Allometric weight exponent on Vp/F (unitless)") # Results: Vp/F exponent 0.729
+    cov_wt_q <- fixed(0.971); label("Allometric weight exponent on Q/F (unitless)") # Results: Q/F exponent 0.971
 
     # No variability or residual error is reported for the human projection.
     propSd <- fixed(0); label("Proportional residual error; not reported (fraction)") # not reported for the human projection
@@ -87,10 +87,10 @@ Chae_2025_beeVenomPLA2_human_simple <- function() {
 
   model({
     ka <- exp(lka)
-    cl <- exp(lcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
-    vp <- exp(lvp) * (WT / 70)^e_wt_vp
-    q <- exp(lq) * (WT / 70)^e_wt_q
+    cl <- exp(lcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vp
+    q <- exp(lq) * (WT / 70)^cov_wt_q
 
     kel <- cl / vc
     k12 <- q / vc

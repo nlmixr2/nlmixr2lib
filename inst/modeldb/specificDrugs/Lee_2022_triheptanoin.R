@@ -109,12 +109,12 @@ Lee_2022_triheptanoin <- function() {
     # Disposition (Table 3; reference weight 58 kg). Footnote c:
     # CL/F = CL/F0 * (WT/58)^Expo_CL * (1 - MAX * TIME / (T50 + TIME)).
     lcl <- log(471); label("Apparent clearance CL/F0 for a 58 kg LC-FAOD patient at time 0 (L/h)") # Table 3: CL/F0 = 471 L/h (LC-FAOD subjects)
-    e_healthy_cl <- 584 / 471; label("Ratio of healthy-subject to LC-FAOD CL/F0, applied as ratio^DIS_HEALTHY (unitless)") # Table 3: CL/F0 = 584 L/h (healthy subjects) vs 471 L/h (LC-FAOD)
-    e_wt_cl <- 1.07; label("Allometric exponent of body weight on CL/F, Expo_CL (unitless)") # Table 3: Expo_CL = 1.07
+    cov_healthy_cl <- 584 / 471; label("Ratio of healthy-subject to LC-FAOD CL/F0, applied as ratio^DIS_HEALTHY (unitless)") # Table 3: CL/F0 = 584 L/h (healthy subjects) vs 471 L/h (LC-FAOD)
+    cov_wt_cl <- 1.07; label("Allometric exponent of body weight on CL/F, Expo_CL (unitless)") # Table 3: Expo_CL = 1.07
     cl_time_max <- 0.450; label("Maximum fractional decrease of CL/F with time since first dose, MAX (unitless)") # Table 3: MAX = 0.450
     lcl_t50 <- log(86.7); label("Time to half of the maximum CL/F decrease, T50 (h)") # Table 3: T50 = 86.7 (h; footnote c 'TIME is time in hours')
     lvc <- log(5.56); label("Apparent volume of distribution V/F0 for a 58 kg subject (L)") # Table 3: V/F0 = 5.56 L
-    e_wt_vc <- 1.13; label("Allometric exponent of body weight on V/F, Expo_V (unitless)") # Table 3: Expo_V = 1.13
+    cov_wt_vc <- 1.13; label("Allometric exponent of body weight on V/F, Expo_V (unitless)") # Table 3: Expo_V = 1.13
 
     # Between-subject variability. Table 3 footnote b: the F1 entry is the
     # variance on the logit scale; the others are %BSV = sqrt(exp(omega^2) - 1).
@@ -136,9 +136,9 @@ Lee_2022_triheptanoin <- function() {
     # Disposition (Table 3 footnotes c and d). `t` is time since the first
     # triheptanoin dose in hours.
     cl_t50 <- exp(lcl_t50)
-    cl <- exp(lcl + etalcl) * e_healthy_cl^DIS_HEALTHY * (WT / 58)^e_wt_cl *
+    cl <- exp(lcl + etalcl) * cov_healthy_cl^DIS_HEALTHY * (WT / 58)^cov_wt_cl *
       (1 - cl_time_max * t / (cl_t50 + t))
-    vc <- exp(lvc) * (WT / 58)^e_wt_vc
+    vc <- exp(lvc) * (WT / 58)^cov_wt_vc
     kel <- cl / vc
 
     d/dt(depot) <- -ka * depot

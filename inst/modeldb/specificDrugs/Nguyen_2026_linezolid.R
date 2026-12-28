@@ -206,7 +206,7 @@ Nguyen_2026_linezolid <- function() {
     # Covariate effect. Table 2 prints the relation in the row header as
     # "V/F [L]  theta_V . (WT/50)^theta_COV".
     # ------------------------------------------------------------------
-    e_wt_vc <- 1.1; label("Power exponent for body weight on V/F (unitless)")   # Table 2 final model theta_COV = 1.1 (RSE 4%; SIR median 1.09, 95% CI 0.62-1.46); d-2LL = -10.16, p < 0.01
+    cov_wt_vc <- 1.1; label("Power exponent for body weight on V/F (unitless)")   # Table 2 final model theta_COV = 1.1 (RSE 4%; SIR median 1.09, 95% CI 0.62-1.46); d-2LL = -10.16, p < 0.01
 
     # ------------------------------------------------------------------
     # Interindividual variability. Exponential, P_i = P_TV * exp(eta_i)
@@ -249,7 +249,7 @@ Nguyen_2026_linezolid <- function() {
     wt_ref <- 50  # kg
 
     cl <- exp(lcl + etalcl)
-    vc <- exp(lvc) * (WT / wt_ref)^e_wt_vc
+    vc <- exp(lvc) * (WT / wt_ref)^cov_wt_vc
     ka <- exp(lka)
 
     kin_saliva <- exp(lkin_saliva)

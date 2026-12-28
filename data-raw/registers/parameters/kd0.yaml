@@ -1,0 +1,10 @@
+names:
+- kd0
+type: paper-named-param
+role: Baseline / initial value of a time-varying dissociation parameter.
+example_models:
+- Brekkan_2018_omalizumab.R
+- Hayashi_2007_omalizumab.R
+- Lowe_2009_omalizumab.R
+gloss: canonical baseline mechanistic dissociation rate
+section: Paper-named mechanistic parameters

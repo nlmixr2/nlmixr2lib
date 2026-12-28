@@ -154,6 +154,11 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     "auc_u_sn38",
     "auc_u_ent_sn38"
   )
+  paper_specific_parameters <- c(
+    "ar",
+    "fb",
+    "fh"
+  )
 
   # Time in hours. Every volume, flow and clearance in Supplementary Tables 1
   # and 4 is expressed per kilogram of body weight and is multiplied by WT in
@@ -643,7 +648,7 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     label("SN-38 hepatic passive-to-active uptake ratio Rdif,h (unitless)") # Suppl Table 4B ID 2: Rdif,h 0.188
     inv_beta_sn38 <- 1.388
     label("SN-38 reciprocal of the hepatic elimination fraction beta (unitless)") # Suppl Table 4B ID 2: 1/beta 1.388
-    lclint_all_sn38 <- log(12.078)
+    lclint_hepatic_overall_sn38 <- log(12.078)
     label("SN-38 hepatic overall intrinsic clearance (L/h/kg)") # Suppl Table 4B ID 2: CLint,all 12.078
     inv_fglu_sn38 <- 1.319
     label("SN-38 reciprocal of the glucuronidated fraction fglu (unitless)") # Suppl Table 4B ID 2: 1/fglu 1.319; Suppl Table 4 footnote a: fglu = 1 - fbile
@@ -665,7 +670,7 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     label("SN-38G hepatic passive-to-active uptake ratio Rdif,h (unitless)") # Suppl Table 4C ID 2: Rdif,h 0.924
     inv_beta_sn38g <- 9.95
     label("SN-38G reciprocal of the hepatic elimination fraction beta (unitless)") # Suppl Table 4C ID 2: 1/beta 9.950
-    lclint_all_sn38g <- log(0.156)
+    lclint_hepatic_overall_sn38g <- log(0.156)
     label("SN-38G hepatic overall intrinsic clearance (L/h/kg)") # Suppl Table 4C ID 2: CLint,all 0.156
     lkbile_sn38g <- log(0.156)
     label("SN-38G biliary transit rate constant (1/h)") # Suppl Table 4C ID 2: kbile 0.156
@@ -686,7 +691,7 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     label("NPC lumen-to-enterocyte absorption rate constant (1/h)") # Suppl Table 4D ID 2: ka 2.147
     inv_beta_npc <- 3.631
     label("NPC reciprocal of the hepatic elimination fraction beta (unitless)") # Suppl Table 4D ID 2: 1/beta 3.631
-    lclint_all_npc <- log(13.652)
+    lclint_hepatic_overall_npc <- log(13.652)
     label("NPC hepatic overall intrinsic clearance (L/h/kg)") # Suppl Table 4D ID 2: CLint,all 13.652
     inv_fbile_npc <- 1.441
     label("NPC reciprocal of the biliary fraction fbile (unitless)") # Suppl Table 4D ID 2: 1/fbile 1.441
@@ -702,7 +707,7 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     label("APC lumen-to-enterocyte absorption rate constant (1/h)") # Suppl Table 4E ID 2: ka 0.253
     inv_beta_apc <- 16.932
     label("APC reciprocal of the hepatic elimination fraction beta (unitless)") # Suppl Table 4E ID 2: 1/beta 16.932
-    lclint_all_apc <- log(1.428)
+    lclint_hepatic_overall_apc <- log(1.428)
     label("APC hepatic overall intrinsic clearance (L/h/kg)") # Suppl Table 4E ID 2: CLint,all 1.428
     lkbile_apc <- log(4.031)
     label("APC biliary transit rate constant (1/h)") # Suppl Table 4E ID 2: kbile 4.031
@@ -761,13 +766,13 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     label("irinotecan unbound fraction in the hepatocyte (unitless)") # Suppl Table 1B: fh 0.0356
     fgut <- fixed(0.0563)
     label("irinotecan unbound fraction in the enterocyte (unitless)") # Suppl Table 1B: fgut 0.0563
-    lkp_muscle <- fixed(log(3.953))
+    lpc_muscle <- fixed(log(3.953))
     label("irinotecan muscle-to-blood partition coefficient (unitless)") # Suppl Table 1B: Kp,muscle 3.953
-    lkp_skin <- fixed(log(4.277))
+    lpc_skin <- fixed(log(4.277))
     label("irinotecan skin-to-blood partition coefficient (unitless)") # Suppl Table 1B: Kp,skin 4.277
-    lkp_adipose <- fixed(log(2.831))
+    lpc_adipose <- fixed(log(2.831))
     label("irinotecan adipose-to-blood partition coefficient (unitless)") # Suppl Table 1B: Kp,adipose 2.831
-    lkp_gut <- fixed(log(6.291))
+    lpc_gut <- fixed(log(6.291))
     label("irinotecan gut-to-blood partition coefficient (unitless)") # Suppl Table 1B: Kp,gut 6.291
     lcl_renal <- fixed(log(0.0977))
     label("irinotecan renal clearance from blood (L/h/kg)") # Suppl Table 1B: CLr 0.0977
@@ -777,13 +782,13 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     label("SN-38 unbound fraction in the hepatocyte (unitless)") # Suppl Table 1B: fh 0.227
     fgut_sn38 <- fixed(0.123)
     label("SN-38 unbound fraction in the enterocyte (unitless)") # Suppl Table 1B: fgut 0.123
-    lkp_muscle_sn38 <- fixed(log(0.0799))
+    lpc_muscle_sn38 <- fixed(log(0.0799))
     label("SN-38 muscle-to-blood partition coefficient (unitless)") # Suppl Table 1B: Kp,muscle 0.0799
-    lkp_skin_sn38 <- fixed(log(0.19))
+    lpc_skin_sn38 <- fixed(log(0.19))
     label("SN-38 skin-to-blood partition coefficient (unitless)") # Suppl Table 1B: Kp,skin 0.19
-    lkp_adipose_sn38 <- fixed(log(0.16))
+    lpc_adipose_sn38 <- fixed(log(0.16))
     label("SN-38 adipose-to-blood partition coefficient (unitless)") # Suppl Table 1B: Kp,adipose 0.16
-    lkp_gut_sn38 <- fixed(log(0.19))
+    lpc_gut_sn38 <- fixed(log(0.19))
     label("SN-38 gut-to-blood partition coefficient (unitless)") # Suppl Table 1B: Kp,gut 0.19
     lcl_renal_sn38 <- fixed(log(0.0475))
     label("SN-38 renal clearance from blood (L/h/kg)") # Suppl Table 1B: CLr 0.0475
@@ -793,13 +798,13 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     label("SN-38G unbound fraction in the hepatocyte (unitless)") # Suppl Table 1B: fh 1
     fgut_sn38g <- fixed(1)
     label("SN-38G unbound fraction in the enterocyte (unitless)") # Suppl Table 1B: fgut 1
-    lkp_muscle_sn38g <- fixed(log(0.488))
+    lpc_muscle_sn38g <- fixed(log(0.488))
     label("SN-38G muscle-to-blood partition coefficient (unitless)") # Suppl Table 1B: Kp,muscle 0.488
-    lkp_skin_sn38g <- fixed(log(0.774))
+    lpc_skin_sn38g <- fixed(log(0.774))
     label("SN-38G skin-to-blood partition coefficient (unitless)") # Suppl Table 1B: Kp,skin 0.774
-    lkp_adipose_sn38g <- fixed(log(0.129))
+    lpc_adipose_sn38g <- fixed(log(0.129))
     label("SN-38G adipose-to-blood partition coefficient (unitless)") # Suppl Table 1B: Kp,adipose 0.129
-    lkp_gut_sn38g <- fixed(log(0.671))
+    lpc_gut_sn38g <- fixed(log(0.671))
     label("SN-38G gut-to-blood partition coefficient (unitless)") # Suppl Table 1B: Kp,gut 0.671
     lcl_renal_sn38g <- fixed(log(0.129))
     label("SN-38G renal clearance from blood (L/h/kg)") # Suppl Table 1B: CLr 0.129
@@ -809,13 +814,13 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     label("NPC unbound fraction in the hepatocyte (unitless)") # Suppl Table 1B: fh 0.0352
     fgut_npc <- fixed(0.0614)
     label("NPC unbound fraction in the enterocyte (unitless)") # Suppl Table 1B: fgut 0.0614
-    lkp_muscle_npc <- fixed(log(5.08))
+    lpc_muscle_npc <- fixed(log(5.08))
     label("NPC muscle-to-blood partition coefficient (unitless)") # Suppl Table 1B: Kp,muscle 5.08
-    lkp_skin_npc <- fixed(log(4.25))
+    lpc_skin_npc <- fixed(log(4.25))
     label("NPC skin-to-blood partition coefficient (unitless)") # Suppl Table 1B: Kp,skin 4.25
-    lkp_adipose_npc <- fixed(log(1.23))
+    lpc_adipose_npc <- fixed(log(1.23))
     label("NPC adipose-to-blood partition coefficient (unitless)") # Suppl Table 1B: Kp,adipose 1.23
-    lkp_gut_npc <- fixed(log(7.54))
+    lpc_gut_npc <- fixed(log(7.54))
     label("NPC gut-to-blood partition coefficient (unitless)") # Suppl Table 1B: Kp,gut 7.54
     cl_renal_npc <- fixed(0)
     label("NPC renal clearance from blood (L/h/kg)") # Suppl Table 1B: CLr 0 (tabulated as 0, footnote 'Assumption (No information)')
@@ -825,13 +830,13 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     label("APC unbound fraction in the hepatocyte (unitless)") # Suppl Table 1B: fh 0.042
     fgut_apc <- fixed(0.072)
     label("APC unbound fraction in the enterocyte (unitless)") # Suppl Table 1B: fgut 0.072
-    lkp_muscle_apc <- fixed(log(1.48))
+    lpc_muscle_apc <- fixed(log(1.48))
     label("APC muscle-to-blood partition coefficient (unitless)") # Suppl Table 1B: Kp,muscle 1.48
-    lkp_skin_apc <- fixed(log(1.29))
+    lpc_skin_apc <- fixed(log(1.29))
     label("APC skin-to-blood partition coefficient (unitless)") # Suppl Table 1B: Kp,skin 1.29
-    lkp_adipose_apc <- fixed(log(0.371))
+    lpc_adipose_apc <- fixed(log(0.371))
     label("APC adipose-to-blood partition coefficient (unitless)") # Suppl Table 1B: Kp,adipose 0.371
-    lkp_gut_apc <- fixed(log(2.19))
+    lpc_gut_apc <- fixed(log(2.19))
     label("APC gut-to-blood partition coefficient (unitless)") # Suppl Table 1B: Kp,gut 2.19
     lcl_renal_apc <- fixed(log(0.0621))
     label("APC renal clearance from blood (L/h/kg)") # Suppl Table 1B: CLr 0.0621
@@ -845,29 +850,29 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     #    generator rather than quantities estimated from the PK data, so
     #    they are fixed.
     # ---------------------------------------------------------------
-    e_ugt1a1_het_clglu <- fixed(0.602)
+    cov_ugt1a1_het_clglu <- fixed(0.602)
     label("Relative UGT1A1-mediated SN-38 glucuronidation activity, UGT1A1 *28 heterozygote (unitless)") # Suppl Table 2A row 'UGT1A1 *28': heterozygote 60.2 percent of wild type; reference (1)a, activity ratio for UGT1A1 *6 used
-    e_ugt1a1_hom_clglu <- fixed(0.322)
+    cov_ugt1a1_hom_clglu <- fixed(0.322)
     label("Relative UGT1A1-mediated SN-38 glucuronidation activity, UGT1A1 *28 homozygous variant (unitless)") # Suppl Table 2A row 'UGT1A1 *28': homozygote 32.2 percent of wild type; reference (1)a, activity ratio for UGT1A1 *6 used
-    e_slco1b1_521_het_psact <- fixed(0.634)
+    cov_slco1b1_521_het_psact <- fixed(0.634)
     label("Relative OATP1B1-mediated hepatic uptake activity, SLCO1B1 521T>C heterozygote (unitless)") # Suppl Table 2A row 'SLCO1B1 521T>C': heterozygote 63.4 percent of wild type; reference in-house, unpublished (footnote b)
-    e_slco1b1_521_hom_psact <- fixed(0.268)
+    cov_slco1b1_521_hom_psact <- fixed(0.268)
     label("Relative OATP1B1-mediated hepatic uptake activity, SLCO1B1 521T>C homozygous variant (unitless)") # Suppl Table 2A row 'SLCO1B1 521T>C': homozygote 26.8 percent of wild type; reference in-house, unpublished (footnote b)
-    e_slco1b1_388_het_psact <- fixed(1.61)
+    cov_slco1b1_388_het_psact <- fixed(1.61)
     label("Relative OATP1B1-mediated hepatic uptake activity, SLCO1B1 388A>G heterozygote (unitless)") # Suppl Table 2A row 'SLCO1B1 388A>G': heterozygote 161 percent of wild type; reference in-house, unpublished (footnote b)
-    e_slco1b1_388_hom_psact <- fixed(2.21)
+    cov_slco1b1_388_hom_psact <- fixed(2.21)
     label("Relative OATP1B1-mediated hepatic uptake activity, SLCO1B1 388A>G homozygous variant (unitless)") # Suppl Table 2A row 'SLCO1B1 388A>G': homozygote 221 percent of wild type; reference in-house, unpublished (footnote b)
-    e_abcg2_het_efflux <- fixed(0.875)
+    cov_abcg2_het_efflux <- fixed(0.875)
     label("Relative BCRP-mediated efflux activity, ABCG2 421C>A heterozygote (unitless)") # Suppl Table 2A row 'ABCG2 421C>A': heterozygote 87.5 percent of wild type; reference in-house, unpublished (footnote b)
-    e_abcg2_hom_efflux <- fixed(0.513)
+    cov_abcg2_hom_efflux <- fixed(0.513)
     label("Relative BCRP-mediated efflux activity, ABCG2 421C>A homozygous variant (unitless)") # Suppl Table 2A row 'ABCG2 421C>A': homozygote 51.3 percent of wild type; reference in-house, unpublished (footnote b)
-    e_abcb1_het_efflux <- fixed(0.666)
+    cov_abcb1_het_efflux <- fixed(0.666)
     label("Relative MDR1-mediated efflux activity, ABCB1 3435C>T heterozygote (unitless)") # Suppl Table 2A row 'ABCB1 3435C>T': heterozygote 66.6 percent of wild type; reference Assumption
-    e_abcb1_hom_efflux <- fixed(0.333)
+    cov_abcb1_hom_efflux <- fixed(0.333)
     label("Relative MDR1-mediated efflux activity, ABCB1 3435C>T homozygous variant (unitless)") # Suppl Table 2A row 'ABCB1 3435C>T': homozygote 33.3 percent of wild type; reference Assumption
-    e_abcc2_het_efflux <- fixed(0.666)
+    cov_abcc2_het_efflux <- fixed(0.666)
     label("Relative MRP2-mediated efflux activity, ABCC2 -24C>T heterozygote (unitless)") # Suppl Table 2A row 'ABCC2 -24C>T': heterozygote 66.6 percent of wild type; reference Assumption
-    e_abcc2_hom_efflux <- fixed(0.333)
+    cov_abcc2_hom_efflux <- fixed(0.333)
     label("Relative MRP2-mediated efflux activity, ABCC2 -24C>T homozygous variant (unitless)") # Suppl Table 2A row 'ABCC2 -24C>T': homozygote 33.3 percent of wild type; reference Assumption
 
     # ---------------------------------------------------------------
@@ -990,48 +995,48 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     r_met_cyp3a <- exp(lr_met_cyp3a)
     v_central_sn38 <- exp(lv_central_sn38)
     ka_sn38 <- exp(lka_sn38)
-    clint_all_sn38 <- exp(lclint_all_sn38)
+    clint_hepatic_overall_sn38 <- exp(lclint_hepatic_overall_sn38)
     kbile_sn38 <- exp(lkbile_sn38)
     kfeces_sn38 <- exp(lkfeces_sn38)
     r_ugt_h_ent_sn38 <- exp(lr_ugt_h_ent_sn38)
-    kp_muscle <- exp(lkp_muscle)
-    kp_muscle_sn38 <- exp(lkp_muscle_sn38)
-    kp_muscle_sn38g <- exp(lkp_muscle_sn38g)
-    kp_muscle_npc <- exp(lkp_muscle_npc)
-    kp_muscle_apc <- exp(lkp_muscle_apc)
-    kp_skin <- exp(lkp_skin)
-    kp_skin_sn38 <- exp(lkp_skin_sn38)
-    kp_skin_sn38g <- exp(lkp_skin_sn38g)
-    kp_skin_npc <- exp(lkp_skin_npc)
-    kp_skin_apc <- exp(lkp_skin_apc)
-    kp_adipose <- exp(lkp_adipose)
-    kp_adipose_sn38 <- exp(lkp_adipose_sn38)
-    kp_adipose_sn38g <- exp(lkp_adipose_sn38g)
-    kp_adipose_npc <- exp(lkp_adipose_npc)
-    kp_adipose_apc <- exp(lkp_adipose_apc)
-    kp_gut <- exp(lkp_gut)
-    kp_gut_sn38 <- exp(lkp_gut_sn38)
-    kp_gut_sn38g <- exp(lkp_gut_sn38g)
-    kp_gut_npc <- exp(lkp_gut_npc)
-    kp_gut_apc <- exp(lkp_gut_apc)
+    pc_muscle <- exp(lpc_muscle)
+    pc_muscle_sn38 <- exp(lpc_muscle_sn38)
+    pc_muscle_sn38g <- exp(lpc_muscle_sn38g)
+    pc_muscle_npc <- exp(lpc_muscle_npc)
+    pc_muscle_apc <- exp(lpc_muscle_apc)
+    pc_skin <- exp(lpc_skin)
+    pc_skin_sn38 <- exp(lpc_skin_sn38)
+    pc_skin_sn38g <- exp(lpc_skin_sn38g)
+    pc_skin_npc <- exp(lpc_skin_npc)
+    pc_skin_apc <- exp(lpc_skin_apc)
+    pc_adipose <- exp(lpc_adipose)
+    pc_adipose_sn38 <- exp(lpc_adipose_sn38)
+    pc_adipose_sn38g <- exp(lpc_adipose_sn38g)
+    pc_adipose_npc <- exp(lpc_adipose_npc)
+    pc_adipose_apc <- exp(lpc_adipose_apc)
+    pc_gut <- exp(lpc_gut)
+    pc_gut_sn38 <- exp(lpc_gut_sn38)
+    pc_gut_sn38g <- exp(lpc_gut_sn38g)
+    pc_gut_npc <- exp(lpc_gut_npc)
+    pc_gut_apc <- exp(lpc_gut_apc)
     cl_renal <- exp(lcl_renal)
     cl_renal_sn38 <- exp(lcl_renal_sn38)
     cl_renal_sn38g <- exp(lcl_renal_sn38g)
     cl_renal_apc <- exp(lcl_renal_apc)
     v_central_sn38g <- exp(lv_central_sn38g)
     ka_sn38g <- exp(lka_sn38g)
-    clint_all_sn38g <- exp(lclint_all_sn38g)
+    clint_hepatic_overall_sn38g <- exp(lclint_hepatic_overall_sn38g)
     kbile_sn38g <- exp(lkbile_sn38g)
     kfeces_sn38g <- exp(lkfeces_sn38g)
     kdec_sn38g <- exp(lkdec_sn38g)
     v_central_npc <- exp(lv_central_npc)
     ka_npc <- exp(lka_npc)
-    clint_all_npc <- exp(lclint_all_npc)
+    clint_hepatic_overall_npc <- exp(lclint_hepatic_overall_npc)
     kbile_npc <- exp(lkbile_npc)
     kfeces_npc <- exp(lkfeces_npc)
     v_central_apc <- exp(lv_central_apc)
     ka_apc <- exp(lka_apc)
-    clint_all_apc <- exp(lclint_all_apc)
+    clint_hepatic_overall_apc <- exp(lclint_hepatic_overall_apc)
     kbile_apc <- exp(lkbile_apc)
     kfeces_apc <- exp(lkfeces_apc)
 
@@ -1138,7 +1143,7 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     #    Table 4 footnote a: fglu = 1 - fbile).
     beta_sn38 <- 1 / inv_beta_sn38
     fglu_sn38 <- 1 / inv_fglu_sn38
-    ps_act_inf_h_sn38_pop <- clint_all_sn38 / beta_sn38 / (1 + rdif_h_sn38)
+    ps_act_inf_h_sn38_pop <- clint_hepatic_overall_sn38 / beta_sn38 / (1 + rdif_h_sn38)
     ps_dif_eff_h_sn38_pop <- ps_act_inf_h_sn38_pop * rdif_h_sn38
     cl_elim_h_sn38 <- ps_dif_eff_h_sn38_pop * beta_sn38 / (1 - beta_sn38)
     cl_glu_h_pop <- cl_elim_h_sn38 * fglu_sn38
@@ -1152,7 +1157,7 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     #    fbile = 1 by Equation 4 and is not an optimised unknown -- which
     #    is why Table I leaves the 1/fbile cell for SN-38G empty.
     beta_sn38g <- 1 / inv_beta_sn38g
-    ps_act_inf_h_sn38g_pop <- clint_all_sn38g / beta_sn38g / (1 + rdif_h_sn38g)
+    ps_act_inf_h_sn38g_pop <- clint_hepatic_overall_sn38g / beta_sn38g / (1 + rdif_h_sn38g)
     ps_dif_eff_h_sn38g_pop <- ps_act_inf_h_sn38g_pop * rdif_h_sn38g
     cl_bile_sn38g_pop <- ps_dif_eff_h_sn38g_pop * beta_sn38g / (1 - beta_sn38g)
     ps_dif_eff_ent_sn38g_pop <- ps_dif_eff_h_sn38g_pop / sar
@@ -1167,7 +1172,7 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     #    optimises 1/fbile for NPC and for no other compound.
     beta_npc <- 1 / inv_beta_npc
     fbile_npc <- 1 / inv_fbile_npc
-    ps_dif_eff_h_npc_pop <- clint_all_npc / beta_npc
+    ps_dif_eff_h_npc_pop <- clint_hepatic_overall_npc / beta_npc
     cl_elim_h_npc <- ps_dif_eff_h_npc_pop * beta_npc / (1 - beta_npc)
     cl_bile_npc_pop <- cl_elim_h_npc * fbile_npc
     cl_sn38_h_npc_pop <- cl_elim_h_npc * (1 - fbile_npc)
@@ -1176,7 +1181,7 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
 
     #    APC: no active uptake and no metabolism, so fbile = 1.
     beta_apc <- 1 / inv_beta_apc
-    ps_dif_eff_h_apc_pop <- clint_all_apc / beta_apc
+    ps_dif_eff_h_apc_pop <- clint_hepatic_overall_apc / beta_apc
     cl_bile_apc_pop <- ps_dif_eff_h_apc_pop * beta_apc / (1 - beta_apc)
     ps_dif_eff_ent_apc_pop <- ps_dif_eff_h_apc_pop / sar
 
@@ -1188,18 +1193,18 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     #    on the same protein and are combined multiplicatively, which is
     #    the haplotype reading -- see the vignette Errata.
     # ===============================================================
-    a_ugt1a1 <- 1 + (e_ugt1a1_het_clglu - 1) * SNP_UGT1A1_RS8175347_HET +
-      (e_ugt1a1_hom_clglu - 1) * SNP_UGT1A1_RS8175347_HOM
-    a_oatp521 <- 1 + (e_slco1b1_521_het_psact - 1) * SNP_SLCO1B1_RS4149056_HET +
-      (e_slco1b1_521_hom_psact - 1) * SNP_SLCO1B1_RS4149056_HOM
-    a_oatp388 <- 1 + (e_slco1b1_388_het_psact - 1) * SNP_SLCO1B1_RS2306283_HET +
-      (e_slco1b1_388_hom_psact - 1) * SNP_SLCO1B1_RS2306283_HOM
-    a_abcg2 <- 1 + (e_abcg2_het_efflux - 1) * SNP_ABCG2_RS2231142_HET +
-      (e_abcg2_hom_efflux - 1) * SNP_ABCG2_RS2231142_HOM
-    a_abcb1 <- 1 + (e_abcb1_het_efflux - 1) * ABCB1_C3435T_HET +
-      (e_abcb1_hom_efflux - 1) * ABCB1_C3435T_MUT
-    a_abcc2 <- 1 + (e_abcc2_het_efflux - 1) * SNP_ABCC2_RS717620_HET +
-      (e_abcc2_hom_efflux - 1) * SNP_ABCC2_RS717620_HOM
+    a_ugt1a1 <- 1 + (cov_ugt1a1_het_clglu - 1) * SNP_UGT1A1_RS8175347_HET +
+      (cov_ugt1a1_hom_clglu - 1) * SNP_UGT1A1_RS8175347_HOM
+    a_oatp521 <- 1 + (cov_slco1b1_521_het_psact - 1) * SNP_SLCO1B1_RS4149056_HET +
+      (cov_slco1b1_521_hom_psact - 1) * SNP_SLCO1B1_RS4149056_HOM
+    a_oatp388 <- 1 + (cov_slco1b1_388_het_psact - 1) * SNP_SLCO1B1_RS2306283_HET +
+      (cov_slco1b1_388_hom_psact - 1) * SNP_SLCO1B1_RS2306283_HOM
+    a_abcg2 <- 1 + (cov_abcg2_het_efflux - 1) * SNP_ABCG2_RS2231142_HET +
+      (cov_abcg2_hom_efflux - 1) * SNP_ABCG2_RS2231142_HOM
+    a_abcb1 <- 1 + (cov_abcb1_het_efflux - 1) * ABCB1_C3435T_HET +
+      (cov_abcb1_hom_efflux - 1) * ABCB1_C3435T_MUT
+    a_abcc2 <- 1 + (cov_abcc2_het_efflux - 1) * SNP_ABCC2_RS717620_HET +
+      (cov_abcc2_hom_efflux - 1) * SNP_ABCC2_RS717620_HOM
 
     #    Protein-level activity = genotype activity times the lognormal
     #    random effect of Supplementary Table 3B.
@@ -1351,20 +1356,20 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
 
     # ---------------- Irinotecan ----------------
     d/dt(central) <- (q_liver * is_liver5 - q_liver * central +
-      q_muscle * (muscle / kp_muscle - central) +
-      q_skin * (skin / kp_skin - central) +
-      q_adipose * (adipose / kp_adipose - central) -
+      q_muscle * (muscle / pc_muscle - central) +
+      q_skin * (skin / pc_skin - central) +
+      q_adipose * (adipose / pc_adipose - central) -
       cl_renal_i * central) / v_central_i
-    d/dt(muscle) <- q_muscle * (central - muscle / kp_muscle) / v_muscle
-    d/dt(skin) <- q_skin * (central - skin / kp_skin) / v_skin
-    d/dt(adipose) <- q_adipose * (central - adipose / kp_adipose) / v_adipose
-    d/dt(serosa) <- q_serosa * (central - serosa / kp_gut) / v_serosa
+    d/dt(muscle) <- q_muscle * (central - muscle / pc_muscle) / v_muscle
+    d/dt(skin) <- q_skin * (central - skin / pc_skin) / v_skin
+    d/dt(adipose) <- q_adipose * (central - adipose / pc_adipose) / v_adipose
+    d/dt(serosa) <- q_serosa * (central - serosa / pc_gut) / v_serosa
 
     #    Hepatic extracellular (sinusoidal) chain. Unit 1 receives the
     #    hepatic-arterial inflow plus the serosal and mucosal venous
     #    return; units 2-5 receive their predecessor's outflow.
     d/dt(is_liver1) <- ((q_liver - q_serosa - q_mucosa) * central +
-      q_serosa * serosa / kp_gut + q_mucosa * intestine_muc -
+      q_serosa * serosa / pc_gut + q_mucosa * intestine_muc -
       q_liver * is_liver1 -
       fb * fdisp * (ps_act_inf_h + ps_dif_eff_h_i) * is_liver1 +
       fh * fdisp * ps_dif_eff_h_i * int_liver1) / (v_liver_ex * fdisp)
@@ -1422,20 +1427,20 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
 
     # ---------------- SN-38 ----------------
     d/dt(central_sn38) <- (q_liver * is_liver5_sn38 - q_liver * central_sn38 +
-      q_muscle * (muscle_sn38 / kp_muscle_sn38 - central_sn38) +
-      q_skin * (skin_sn38 / kp_skin_sn38 - central_sn38) +
-      q_adipose * (adipose_sn38 / kp_adipose_sn38 - central_sn38) -
+      q_muscle * (muscle_sn38 / pc_muscle_sn38 - central_sn38) +
+      q_skin * (skin_sn38 / pc_skin_sn38 - central_sn38) +
+      q_adipose * (adipose_sn38 / pc_adipose_sn38 - central_sn38) -
       cl_renal_sn38_i * central_sn38) / v_central_sn38_i
-    d/dt(muscle_sn38) <- q_muscle * (central_sn38 - muscle_sn38 / kp_muscle_sn38) / v_muscle
-    d/dt(skin_sn38) <- q_skin * (central_sn38 - skin_sn38 / kp_skin_sn38) / v_skin
-    d/dt(adipose_sn38) <- q_adipose * (central_sn38 - adipose_sn38 / kp_adipose_sn38) / v_adipose
-    d/dt(serosa_sn38) <- q_serosa * (central_sn38 - serosa_sn38 / kp_gut_sn38) / v_serosa
+    d/dt(muscle_sn38) <- q_muscle * (central_sn38 - muscle_sn38 / pc_muscle_sn38) / v_muscle
+    d/dt(skin_sn38) <- q_skin * (central_sn38 - skin_sn38 / pc_skin_sn38) / v_skin
+    d/dt(adipose_sn38) <- q_adipose * (central_sn38 - adipose_sn38 / pc_adipose_sn38) / v_adipose
+    d/dt(serosa_sn38) <- q_serosa * (central_sn38 - serosa_sn38 / pc_gut_sn38) / v_serosa
 
     #    Hepatic extracellular (sinusoidal) chain. Unit 1 receives the
     #    hepatic-arterial inflow plus the serosal and mucosal venous
     #    return; units 2-5 receive their predecessor's outflow.
     d/dt(is_liver1_sn38) <- ((q_liver - q_serosa - q_mucosa) * central_sn38 +
-      q_serosa * serosa_sn38 / kp_gut_sn38 + q_mucosa * intestine_muc_sn38 -
+      q_serosa * serosa_sn38 / pc_gut_sn38 + q_mucosa * intestine_muc_sn38 -
       q_liver * is_liver1_sn38 -
       fb_sn38 * fdisp * (ps_act_inf_h_sn38 + ps_dif_eff_h_sn38) * is_liver1_sn38 +
       fh_sn38 * fdisp * ps_dif_eff_h_sn38 * int_liver1_sn38) / (v_liver_ex * fdisp)
@@ -1507,20 +1512,20 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
 
     # ---------------- SN-38G ----------------
     d/dt(central_sn38g) <- (q_liver * is_liver5_sn38g - q_liver * central_sn38g +
-      q_muscle * (muscle_sn38g / kp_muscle_sn38g - central_sn38g) +
-      q_skin * (skin_sn38g / kp_skin_sn38g - central_sn38g) +
-      q_adipose * (adipose_sn38g / kp_adipose_sn38g - central_sn38g) -
+      q_muscle * (muscle_sn38g / pc_muscle_sn38g - central_sn38g) +
+      q_skin * (skin_sn38g / pc_skin_sn38g - central_sn38g) +
+      q_adipose * (adipose_sn38g / pc_adipose_sn38g - central_sn38g) -
       cl_renal_sn38g_i * central_sn38g) / v_central_sn38g_i
-    d/dt(muscle_sn38g) <- q_muscle * (central_sn38g - muscle_sn38g / kp_muscle_sn38g) / v_muscle
-    d/dt(skin_sn38g) <- q_skin * (central_sn38g - skin_sn38g / kp_skin_sn38g) / v_skin
-    d/dt(adipose_sn38g) <- q_adipose * (central_sn38g - adipose_sn38g / kp_adipose_sn38g) / v_adipose
-    d/dt(serosa_sn38g) <- q_serosa * (central_sn38g - serosa_sn38g / kp_gut_sn38g) / v_serosa
+    d/dt(muscle_sn38g) <- q_muscle * (central_sn38g - muscle_sn38g / pc_muscle_sn38g) / v_muscle
+    d/dt(skin_sn38g) <- q_skin * (central_sn38g - skin_sn38g / pc_skin_sn38g) / v_skin
+    d/dt(adipose_sn38g) <- q_adipose * (central_sn38g - adipose_sn38g / pc_adipose_sn38g) / v_adipose
+    d/dt(serosa_sn38g) <- q_serosa * (central_sn38g - serosa_sn38g / pc_gut_sn38g) / v_serosa
 
     #    Hepatic extracellular (sinusoidal) chain. Unit 1 receives the
     #    hepatic-arterial inflow plus the serosal and mucosal venous
     #    return; units 2-5 receive their predecessor's outflow.
     d/dt(is_liver1_sn38g) <- ((q_liver - q_serosa - q_mucosa) * central_sn38g +
-      q_serosa * serosa_sn38g / kp_gut_sn38g + q_mucosa * intestine_muc_sn38g -
+      q_serosa * serosa_sn38g / pc_gut_sn38g + q_mucosa * intestine_muc_sn38g -
       q_liver * is_liver1_sn38g -
       fb_sn38g * fdisp * (ps_act_inf_h_sn38g + ps_dif_eff_h_sn38g) * is_liver1_sn38g +
       fh_sn38g * fdisp * ps_dif_eff_h_sn38g * int_liver1_sn38g) / (v_liver_ex * fdisp)
@@ -1586,20 +1591,20 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
 
     # ---------------- NPC ----------------
     d/dt(central_npc) <- (q_liver * is_liver5_npc - q_liver * central_npc +
-      q_muscle * (muscle_npc / kp_muscle_npc - central_npc) +
-      q_skin * (skin_npc / kp_skin_npc - central_npc) +
-      q_adipose * (adipose_npc / kp_adipose_npc - central_npc) -
+      q_muscle * (muscle_npc / pc_muscle_npc - central_npc) +
+      q_skin * (skin_npc / pc_skin_npc - central_npc) +
+      q_adipose * (adipose_npc / pc_adipose_npc - central_npc) -
       cl_renal_npc_i * central_npc) / v_central_npc_i
-    d/dt(muscle_npc) <- q_muscle * (central_npc - muscle_npc / kp_muscle_npc) / v_muscle
-    d/dt(skin_npc) <- q_skin * (central_npc - skin_npc / kp_skin_npc) / v_skin
-    d/dt(adipose_npc) <- q_adipose * (central_npc - adipose_npc / kp_adipose_npc) / v_adipose
-    d/dt(serosa_npc) <- q_serosa * (central_npc - serosa_npc / kp_gut_npc) / v_serosa
+    d/dt(muscle_npc) <- q_muscle * (central_npc - muscle_npc / pc_muscle_npc) / v_muscle
+    d/dt(skin_npc) <- q_skin * (central_npc - skin_npc / pc_skin_npc) / v_skin
+    d/dt(adipose_npc) <- q_adipose * (central_npc - adipose_npc / pc_adipose_npc) / v_adipose
+    d/dt(serosa_npc) <- q_serosa * (central_npc - serosa_npc / pc_gut_npc) / v_serosa
 
     #    Hepatic extracellular (sinusoidal) chain. Unit 1 receives the
     #    hepatic-arterial inflow plus the serosal and mucosal venous
     #    return; units 2-5 receive their predecessor's outflow.
     d/dt(is_liver1_npc) <- ((q_liver - q_serosa - q_mucosa) * central_npc +
-      q_serosa * serosa_npc / kp_gut_npc + q_mucosa * intestine_muc_npc -
+      q_serosa * serosa_npc / pc_gut_npc + q_mucosa * intestine_muc_npc -
       q_liver * is_liver1_npc -
       fb_npc * fdisp * (0 + ps_dif_eff_h_npc) * is_liver1_npc +
       fh_npc * fdisp * ps_dif_eff_h_npc * int_liver1_npc) / (v_liver_ex * fdisp)
@@ -1663,20 +1668,20 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
 
     # ---------------- APC ----------------
     d/dt(central_apc) <- (q_liver * is_liver5_apc - q_liver * central_apc +
-      q_muscle * (muscle_apc / kp_muscle_apc - central_apc) +
-      q_skin * (skin_apc / kp_skin_apc - central_apc) +
-      q_adipose * (adipose_apc / kp_adipose_apc - central_apc) -
+      q_muscle * (muscle_apc / pc_muscle_apc - central_apc) +
+      q_skin * (skin_apc / pc_skin_apc - central_apc) +
+      q_adipose * (adipose_apc / pc_adipose_apc - central_apc) -
       cl_renal_apc_i * central_apc) / v_central_apc_i
-    d/dt(muscle_apc) <- q_muscle * (central_apc - muscle_apc / kp_muscle_apc) / v_muscle
-    d/dt(skin_apc) <- q_skin * (central_apc - skin_apc / kp_skin_apc) / v_skin
-    d/dt(adipose_apc) <- q_adipose * (central_apc - adipose_apc / kp_adipose_apc) / v_adipose
-    d/dt(serosa_apc) <- q_serosa * (central_apc - serosa_apc / kp_gut_apc) / v_serosa
+    d/dt(muscle_apc) <- q_muscle * (central_apc - muscle_apc / pc_muscle_apc) / v_muscle
+    d/dt(skin_apc) <- q_skin * (central_apc - skin_apc / pc_skin_apc) / v_skin
+    d/dt(adipose_apc) <- q_adipose * (central_apc - adipose_apc / pc_adipose_apc) / v_adipose
+    d/dt(serosa_apc) <- q_serosa * (central_apc - serosa_apc / pc_gut_apc) / v_serosa
 
     #    Hepatic extracellular (sinusoidal) chain. Unit 1 receives the
     #    hepatic-arterial inflow plus the serosal and mucosal venous
     #    return; units 2-5 receive their predecessor's outflow.
     d/dt(is_liver1_apc) <- ((q_liver - q_serosa - q_mucosa) * central_apc +
-      q_serosa * serosa_apc / kp_gut_apc + q_mucosa * intestine_muc_apc -
+      q_serosa * serosa_apc / pc_gut_apc + q_mucosa * intestine_muc_apc -
       q_liver * is_liver1_apc -
       fb_apc * fdisp * (0 + ps_dif_eff_h_apc) * is_liver1_apc +
       fh_apc * fdisp * ps_dif_eff_h_apc * int_liver1_apc) / (v_liver_ex * fdisp)

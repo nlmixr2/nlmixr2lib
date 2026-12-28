@@ -219,8 +219,8 @@ Tsirizani_2025_ritonavir <- function() {
     # Allometric exponents, both FIXED at the theory-based values rather
     # than estimated.
     # ------------------------------------------------------------------
-    e_ffm_cl <- fixed(0.75); label("Allometric exponent of fat-free mass on CL/F and Q/F (unitless)")                    # Tsirizani 2025 Methods 'Population pharmacokinetic analysis': "allometric scaling of clearance and volume parameters with a fixed exponent of 0.75 and 1, respectively"; Data S1 'ALLMCL_FFM = (FFM/TVFFM)**0.75'
-    e_ffm_vc <- fixed(1);    label("Allometric exponent of fat-free mass on Vc/F and Vp/F (unitless)")                   # Tsirizani 2025 Methods, same sentence; Data S1 'ALLMV_FFM = (FFM/TVFFM)'
+    cov_ffm_cl <- fixed(0.75); label("Allometric exponent of fat-free mass on CL/F and Q/F (unitless)")                    # Tsirizani 2025 Methods 'Population pharmacokinetic analysis': "allometric scaling of clearance and volume parameters with a fixed exponent of 0.75 and 1, respectively"; Data S1 'ALLMCL_FFM = (FFM/TVFFM)**0.75'
+    cov_ffm_vc <- fixed(1);    label("Allometric exponent of fat-free mass on Vc/F and Vp/F (unitless)")                   # Tsirizani 2025 Methods, same sentence; Data S1 'ALLMV_FFM = (FFM/TVFFM)'
 
     # ------------------------------------------------------------------
     # Companion protease inhibitor effects, referenced to darunavir.
@@ -231,15 +231,15 @@ Tsirizani_2025_ritonavir <- function() {
     # 1 + 0.207 = 1.207 vs '$THETA (0,1.20875,5) ; 15 ATV_CL'
     # (the $THETA values are initial estimates, Table 3 the finals).
     # ------------------------------------------------------------------
-    e_atazanavir_fdepot <- 1.37;   label("Fractional change in relative bioavailability with concomitant atazanavir (unitless)")   # Tsirizani 2025 Table 3 'Atazanavir on relative bioavailability (%) 137 (107-190)'
-    e_lopinavir_fdepot  <- -0.234; label("Fractional change in relative bioavailability with concomitant lopinavir (unitless)")    # Tsirizani 2025 Table 3 'Lopinavir on relative bioavailability (%) -23.4 (-8.20 to -34.4)'
-    e_atazanavir_cl     <- 0.207;  label("Fractional change in CL/F with concomitant atazanavir (unitless)")                      # Tsirizani 2025 Table 3 'Atazanavir on clearance (%) +20.7 (+11.3 to +31.3)'
+    cov_atazanavir_fdepot <- 1.37;   label("Fractional change in relative bioavailability with concomitant atazanavir (unitless)")   # Tsirizani 2025 Table 3 'Atazanavir on relative bioavailability (%) 137 (107-190)'
+    cov_lopinavir_fdepot  <- -0.234; label("Fractional change in relative bioavailability with concomitant lopinavir (unitless)")    # Tsirizani 2025 Table 3 'Lopinavir on relative bioavailability (%) -23.4 (-8.20 to -34.4)'
+    cov_atazanavir_cl     <- 0.207;  label("Fractional change in CL/F with concomitant atazanavir (unitless)")                      # Tsirizani 2025 Table 3 'Atazanavir on clearance (%) +20.7 (+11.3 to +31.3)'
 
     # Evening-dose effect on the absorption lag, identified only in the
     # twice-daily lopinavir arm and only on the unwitnessed OCC = 1 dose.
     # Applied as a power-of-binary multiplier so it collapses to 1 when
     # either indicator is 0.
-    e_evening_tlag <- 3.61; label("Fold change in absorption lag time on the evening lopinavir/ritonavir dose (unitless)")             # Tsirizani 2025 Table 3 'Night dose additional lag time (Fold) 3.61 (2.57-4.56)'; Data S1 'IF(PI_BCK_BONE.EQ.3.AND.OCC.EQ.1)LPV_NIGHT_LAG = THETA(10)'
+    cov_evening_tlag <- 3.61; label("Fold change in absorption lag time on the evening lopinavir/ritonavir dose (unitless)")             # Tsirizani 2025 Table 3 'Night dose additional lag time (Fold) 3.61 (2.57-4.56)'; Data S1 'IF(PI_BCK_BONE.EQ.3.AND.OCC.EQ.1)LPV_NIGHT_LAG = THETA(10)'
 
     # Inflation of the bioavailability BOV standard deviation on the
     # unwitnessed dose. Data S1 applies it INSIDE the exponent, scaling the
@@ -315,18 +315,18 @@ Tsirizani_2025_ritonavir <- function() {
     #    (CONMED_ATAZANAVIR = CONMED_LOPINAVIR = 0), witnessed morning
     #    dose (OCC = 2).
     # ------------------------------------------------------------------
-    ffm_cl <- (FFM / 21.0)^e_ffm_cl
-    ffm_v  <- (FFM / 21.0)^e_ffm_vc
+    ffm_cl <- (FFM / 21.0)^cov_ffm_cl
+    ffm_v  <- (FFM / 21.0)^cov_ffm_vc
 
     # Evening-dose lag multiplier: 3.61 only when the child is in the
     # twice-daily lopinavir arm AND the dose is the unwitnessed OCC = 1
     # (evening) dose; 1 otherwise.
-    evening_tlag <- e_evening_tlag^(CONMED_LOPINAVIR * oc1)
+    evening_tlag <- cov_evening_tlag^(CONMED_LOPINAVIR * oc1)
 
     # ------------------------------------------------------------------
     # 3. Individual parameters.
     # ------------------------------------------------------------------
-    cl <- exp(lcl + etalcl) * ffm_cl * (1 + e_atazanavir_cl * CONMED_ATAZANAVIR)
+    cl <- exp(lcl + etalcl) * ffm_cl * (1 + cov_atazanavir_cl * CONMED_ATAZANAVIR)
     vc <- exp(lvc) * ffm_v
     q  <- exp(lq)  * ffm_cl
     vp <- exp(lvp) * ffm_v
@@ -335,8 +335,8 @@ Tsirizani_2025_ritonavir <- function() {
     d1     <- exp(ld1 + iov_d1)
     tlag   <- exp(ltlag + iov_tlag) * evening_tlag
     fdepot <- exp(lfdepot + iov_fdepot) *
-      (1 + e_atazanavir_fdepot * CONMED_ATAZANAVIR) *
-      (1 + e_lopinavir_fdepot  * CONMED_LOPINAVIR)
+      (1 + cov_atazanavir_fdepot * CONMED_ATAZANAVIR) *
+      (1 + cov_lopinavir_fdepot  * CONMED_LOPINAVIR)
 
     # ------------------------------------------------------------------
     # 4. Micro-constants for the two-compartment system (Data S1 uses

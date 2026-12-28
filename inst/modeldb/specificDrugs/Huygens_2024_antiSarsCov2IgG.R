@@ -62,8 +62,8 @@ Huygens_2024_antiSarsCov2IgG <- function() {
     lq <- log(27.0); label("Inter-compartmental clearance (mL/h)") # Table 2 final Q = 27.0 mL/h
     lvp <- log(1640); label("Peripheral volume of distribution for convalescent plasma (mL)") # Table 2 final V2 = 1640 mL
 
-    e_lbm_vc <- 0.538; label("Power exponent of lean body weight on the central volume (unitless)") # Table 2 'V1 - lean body weight' = 0.538
-    e_form_sarscov2igg_hyperimmune_vp <- 1.99; label("Multiplicative factor on the peripheral volume for hyperimmune globulin versus convalescent plasma (unitless)") # Table 2 'V2 - if using COVIg' = 1.99
+    cov_lbm_vc <- 0.538; label("Power exponent of lean body weight on the central volume (unitless)") # Table 2 'V1 - lean body weight' = 0.538
+    cov_form_sarscov2igg_hyperimmune_vp <- 1.99; label("Multiplicative factor on the peripheral volume for hyperimmune globulin versus convalescent plasma (unitless)") # Table 2 'V2 - if using COVIg' = 1.99
 
     # IIV reported as %CV; omega^2 = log(CV^2 + 1). No IIV on Q.
     etalcl ~ 0.17920 # Table 2 final IIV CL 44.3% CV: log(0.443^2 + 1)
@@ -75,9 +75,9 @@ Huygens_2024_antiSarsCov2IgG <- function() {
   })
   model({
     cl <- exp(lcl + etalcl)
-    vc <- exp(lvc + etalvc) * (LBM / 70)^e_lbm_vc
+    vc <- exp(lvc + etalvc) * (LBM / 70)^cov_lbm_vc
     q <- exp(lq)
-    vp <- exp(lvp + etalvp) * e_form_sarscov2igg_hyperimmune_vp^FORM_SARSCOV2IGG_HYPERIMMUNE
+    vp <- exp(lvp + etalvp) * cov_form_sarscov2igg_hyperimmune_vp^FORM_SARSCOV2IGG_HYPERIMMUNE
 
     kel <- cl / vc
     k12 <- q / vc

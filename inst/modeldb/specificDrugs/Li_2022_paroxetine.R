@@ -70,11 +70,11 @@ Li_2022_paroxetine <- function() {
     #   CL/F = 21.2 * (dose/40)^-1.03
     #   V/F  = 8850 * (1 - 0.666 * formulation)
     #   F1   = 1 + 0.475 * SEX
-    e_dose_cl <- -1.03
+    cov_dose_cl <- -1.03
     label("Power exponent of daily dose on CL/F; reference 40 mg/day (unitless)") # Li 2022 Table 2 'theta CL-dosage -1.03', RSE 5.7%
-    e_form_ir_vc <- 0.666
+    cov_form_ir_vc <- 0.666
     label("Fractional decrease in V/F for the immediate-release tablet (unitless)") # Li 2022 Table 2 'theta V-formulation 0.666', RSE 9.7%
-    e_sexf_fdepot <- 0.475
+    cov_sexf_fdepot <- 0.475
     label("Fractional increase in relative bioavailability for females (unitless)") # Li 2022 Table 2 'theta F-sex 0.475', RSE 25.3%
 
     # IIV - exponential random effects (Li 2022 Eq. 1). Table 2 reports IIV
@@ -92,8 +92,8 @@ Li_2022_paroxetine <- function() {
   model({
     # Individual parameters (Li 2022 Section 3.2.1 final-model equations)
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (DOSE / 40)^e_dose_cl
-    vc <- exp(lvc + etalvc) * (1 - e_form_ir_vc * FORM_PAROXETINE_IR)
+    cl <- exp(lcl + etalcl) * (DOSE / 40)^cov_dose_cl
+    vc <- exp(lvc + etalvc) * (1 - cov_form_ir_vc * FORM_PAROXETINE_IR)
 
     kel <- cl / vc
 
@@ -101,7 +101,7 @@ Li_2022_paroxetine <- function() {
     d/dt(central) <- ka * depot - kel * central
 
     # Relative bioavailability: females 47.5% higher than males (F1 = 1 + 0.475 * SEX)
-    f(depot) <- 1 + e_sexf_fdepot * SEXF
+    f(depot) <- 1 + cov_sexf_fdepot * SEXF
 
     # Dose in mg and vc in L give mg/L; x 1000 gives ng/mL (the paper's unit)
     Cc <- 1000 * central / vc

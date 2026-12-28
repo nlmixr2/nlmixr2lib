@@ -282,9 +282,9 @@ GallegoHernandez_2026_linezolid <- function() {
     # than as estimated parameters because the paper fixed them to
     # population medians; see the model() block.
     # ------------------------------------------------------------------
-    e_crcl_cl <- 0.29; label("Power exponent for absolute CKD-EPI eGFR on CL (unitless)")        # Table 2 'eGFR-CL' = 0.29 (RSE 16%; bootstrap mean 0.28, 95% CI 0.18-0.38)
-    e_tfirstdose_cl <- -0.18; label("Power exponent for treatment duration on CL (unitless)")    # Table 2 'DAY-CL' = -0.18 (RSE 14%; bootstrap mean -0.18, 95% CI -0.25 to -0.12)
-    e_age_cl <- -1.16; label("Power exponent for age on CL (unitless)")                          # Table 2 'AGE-CL' = -1.16 (RSE 43%; bootstrap mean -1.17, 95% CI -1.90 to -0.46). The least precisely estimated fixed effect in the model.
+    cov_crcl_cl <- 0.29; label("Power exponent for absolute CKD-EPI eGFR on CL (unitless)")        # Table 2 'eGFR-CL' = 0.29 (RSE 16%; bootstrap mean 0.28, 95% CI 0.18-0.38)
+    cov_tfirstdose_cl <- -0.18; label("Power exponent for treatment duration on CL (unitless)")    # Table 2 'DAY-CL' = -0.18 (RSE 14%; bootstrap mean -0.18, 95% CI -0.25 to -0.12)
+    cov_age_cl <- -1.16; label("Power exponent for age on CL (unitless)")                          # Table 2 'AGE-CL' = -1.16 (RSE 43%; bootstrap mean -1.17, 95% CI -1.90 to -0.46). The least precisely estimated fixed effect in the model.
 
     # ------------------------------------------------------------------
     # Interindividual variability. Exponential / log-normal on CL, per the
@@ -339,9 +339,9 @@ GallegoHernandez_2026_linezolid <- function() {
 
     # 3. Individual parameters. Results 3.2 final-model equation.
     cl <- exp(lcl + etalcl) *
-      (CRCL / crcl_ref)^e_crcl_cl *
-      (day_trt / day_ref)^e_tfirstdose_cl *
-      (AGE / age_ref)^e_age_cl
+      (CRCL / crcl_ref)^cov_crcl_cl *
+      (day_trt / day_ref)^cov_tfirstdose_cl *
+      (AGE / age_ref)^cov_age_cl
     vc <- exp(lvc)
 
     # 4. Micro-constant

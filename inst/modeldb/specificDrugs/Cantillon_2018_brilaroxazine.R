@@ -234,7 +234,7 @@ Cantillon_2018_brilaroxazine <- function() {
     ltlag <- log(0.41); label("Absorption lag time, t lag (h)") # Table 2: 0.41 (SE 0.02); bootstrap 0.47 (SE 0.11)
 
     # Power exponent of BMI on Vc, centred on the cohort mean 23.01 kg/m2.
-    e_bmi_vc <- 0.90; label("Power exponent of BMI/23.01 on Vc/F (unitless)") # Table 2 row 'c': 0.90 (SE 0.36); bootstrap 0.84 (SE 0.34); Eq. 18
+    cov_bmi_vc <- 0.90; label("Power exponent of BMI/23.01 on Vc/F (unitless)") # Table 2 row 'c': 0.90 (SE 0.36); bootstrap 0.84 (SE 0.34); Eq. 18
 
     # IIV. Table 2 reports a variance-covariance matrix: the rows are labelled
     # Var(.) and Cov(.,.), so the tabulated numbers are VARIANCES on the log
@@ -268,7 +268,7 @@ Cantillon_2018_brilaroxazine <- function() {
     # Geographic-site effect on Emax, Emaxj = Emax (1 + c1 GEOG5) (Sect. 3.4,
     # Eq. 4 indicator form). -1.93 flips the sign: -31.6 * (1 - 1.93) = +29.4,
     # the positive Emax the paper quotes for that site.
-    e_region_moldova_emax <- -1.93; label("Fractional change in Emax at the Moldova study sites (unitless)") # Table 3 row 'c': -1.93 (SE 0.535)
+    cov_region_moldova_emax <- -1.93; label("Fractional change in Emax at the Moldova study sites (unitless)") # Table 3 row 'c': -1.93 (SE 0.535)
 
     # PD IIV. Table 3 uses the same Var(.) labelling as Table 2, so these are
     # variances. Independently confirmed on the E0 row: Var = 164 gives an SD
@@ -286,7 +286,7 @@ Cantillon_2018_brilaroxazine <- function() {
     # ---------------- 1. Individual pharmacokinetic parameters --------------
     cl <- exp(lcl + etalcl)
     # Eq. 18: Vj = V (BMIj / 23.01)^c1. 23.01 kg/m2 is the cohort mean BMI.
-    vc <- exp(lvc + etalvc) * (BMI / 23.01)^e_bmi_vc
+    vc <- exp(lvc + etalvc) * (BMI / 23.01)^cov_bmi_vc
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag)
 
@@ -317,7 +317,7 @@ Cantillon_2018_brilaroxazine <- function() {
     # covariate multiplies the TYPICAL Emax, reproducing the paper's quoted
     # average of +29.4 PANSS units at the Moldova sites.
     e0_i <- e0 + etae0
-    emax_i <- emax * (1 + e_region_moldova_emax * REGION_MOLDOVA) + etaemax
+    emax_i <- emax * (1 + cov_region_moldova_emax * REGION_MOLDOVA) + etaemax
     auc50_i <- exp(lauc50 + etalauc50)
 
     PANSS <- e0_i + emax_i * auc_central / (auc_central + auc50_i)

@@ -58,20 +58,20 @@ typical-value equations of Section 3.1. Parameter values are from Table 1.
 | F_IVT on doses into either eye; F_SC on SC doses; IV into central | -- | Figure 1 diagram |
 | `lf_vitreous` (F_IVT) | 0.701 | Table 1 |
 | `lq_vitreous` (QE, AFL-2) | 0.608 mL/day | Table 1; Section 3.1 equation |
-| `e_form_afl_hd_q_vitreous` (0.606^HD) | 0.606 | Table 1; Section 3.1 equation |
-| `e_age_q_vitreous` ((AGE/71)^x) | -1.36 | Table 1; Section 3.1 equation |
+| `cov_form_afl_hd_q_vitreous` (0.606^HD) | 0.606 | Table 1; Section 3.1 equation |
+| `cov_age_q_vitreous` ((AGE/71)^x) | -1.36 | Table 1; Section 3.1 equation |
 | `lv_vitreous` (V1 = V5, fixed) | 4 mL | Table 1 |
-| `lkel` (K20), `e_wt_kel` | 0.0807 1/day, -0.192 | Table 1; Section 3.1 equation |
-| `lvc` (V2 = V4), `e_wt_vc` | 4.99 L, 0.872 | Table 1; Section 3.1 equation |
-| `lvp` (V3), `e_wt_vp` | 1.08 L, 1.08 | Table 1; Section 3.1 equation |
-| `lvp2` (V8), `e_wt_vp2` | 1.18 L, 1.16 | Table 1; Section 3.1 equation |
+| `lkel` (K20), `cov_wt_kel` | 0.0807 1/day, -0.192 | Table 1; Section 3.1 equation |
+| `lvc` (V2 = V4), `cov_wt_vc` | 4.99 L, 0.872 | Table 1; Section 3.1 equation |
+| `lvp` (V3), `cov_wt_vp` | 1.08 L, 1.08 | Table 1; Section 3.1 equation |
+| `lvp2` (V8), `cov_wt_vp2` | 1.18 L, 1.16 | Table 1; Section 3.1 equation |
 | `lq` (QF1), `lq2` (QF2) | 0.849, 0.0763 L/day | Table 1 |
 | `lvmax_plt` (Vmax,p), `lkm_plt` (Km,p), `lkel_plt` (K70) | 0.0310 1/day/L, 42.7 mg, 0.0265 1/day | Table 1 |
 | `logitfdepot` (F_SC), `lka` (K62) | 0.536, 0.368 1/day | Table 1 |
 | `lvmax` (Vmax, nAMD/DME) | 0.224 mg/day/L | Table 1 (the Section 3.1 equation prints 0.0224; see below) |
-| `e_dis_healthy_vmax`, `e_dis_cancer_vmax` | 0.613, 1.24 | Table 1; Section 3.1 equation |
+| `cov_dis_healthy_vmax`, `cov_dis_cancer_vmax` | 0.613, 1.24 | Table 1; Section 3.1 equation |
 | `lkm` (Km) | 0.411 mg/L | Table 1 |
-| `lkint` (K40), `e_wt_kint`, `e_alb_kint` | 0.0350 1/day, -0.153, -0.767 | Table 1; Section 3.1 equation |
+| `lkint` (K40), `cov_wt_kint`, `cov_alb_kint` | 0.0350 1/day, -0.153, -0.767 | Table 1; Section 3.1 equation |
 | IIV variances: QE 0.597; K20 0.207, cov -0.0727, V2/V4 0.0618; Vmax 0.158; F_SC 0.629 (logit); K62 0.852; K40 0.0452 | -- | Table 1 |
 | Residual SDs after IVT: free add 0.00644 mg/L, prop 0.415; bound add 0.0180 mg/L, prop 0.227 | -- | Table 1 |
 

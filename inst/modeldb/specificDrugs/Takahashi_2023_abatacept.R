@@ -65,10 +65,10 @@ Takahashi_2023_abatacept <- function() {
 
     # Allometric weight exponents (estimated, not fixed; Supplemental Table 4
     # 'Exponent of weight effect on ...' rows).
-    e_wt_cl <- 0.65; label("Power exponent of (WT/70 kg) on CL (unitless)")                                                # Takahashi 2023 Suppl. Tab. 4: theta_WT_CL = 0.65
-    e_wt_vc <- 0.70; label("Power exponent of (WT/70 kg) on Vc (unitless)")                                                # Takahashi 2023 Suppl. Tab. 4: theta_WT_Vc = 0.70
-    e_wt_vp <- 1.02; label("Power exponent of (WT/70 kg) on Vp (unitless)")                                                # Takahashi 2023 Suppl. Tab. 4: theta_WT_Vp = 1.02
-    e_wt_q  <- 0.63; label("Power exponent of (WT/70 kg) on Q (unitless)")                                                 # Takahashi 2023 Suppl. Tab. 4: theta_WT_Q  = 0.63
+    cov_wt_cl <- 0.65; label("Power exponent of (WT/70 kg) on CL (unitless)")                                                # Takahashi 2023 Suppl. Tab. 4: theta_WT_CL = 0.65
+    cov_wt_vc <- 0.70; label("Power exponent of (WT/70 kg) on Vc (unitless)")                                                # Takahashi 2023 Suppl. Tab. 4: theta_WT_Vc = 0.70
+    cov_wt_vp <- 1.02; label("Power exponent of (WT/70 kg) on Vp (unitless)")                                                # Takahashi 2023 Suppl. Tab. 4: theta_WT_Vp = 1.02
+    cov_wt_q  <- 0.63; label("Power exponent of (WT/70 kg) on Q (unitless)")                                                 # Takahashi 2023 Suppl. Tab. 4: theta_WT_Q  = 0.63
 
     # Cohort multiplicative ratios (RA/JIA reference; Ratio 1 fixed for both
     # parameters). Stored as ratio values (matching Supplemental Table 4
@@ -106,10 +106,10 @@ Takahashi_2023_abatacept <- function() {
 
     # Individual PK parameters (Takahashi 2023 Supplemental Table 4 footnote
     # equations: CLpop = CL70kg * theta_Cohort_CL * (WT/70)^theta_WT_CL, etc.).
-    cl <- exp(lcl + etalcl) * cohort_cl * (WT / 70) ^ e_wt_cl
-    vc <- exp(lvc + etalvc) * cohort_vc * (WT / 70) ^ e_wt_vc
-    vp <- exp(lvp + etalvp)             * (WT / 70) ^ e_wt_vp
-    q  <- exp(lq)                       * (WT / 70) ^ e_wt_q
+    cl <- exp(lcl + etalcl) * cohort_cl * (WT / 70) ^ cov_wt_cl
+    vc <- exp(lvc + etalvc) * cohort_vc * (WT / 70) ^ cov_wt_vc
+    vp <- exp(lvp + etalvp)             * (WT / 70) ^ cov_wt_vp
+    q  <- exp(lq)                       * (WT / 70) ^ cov_wt_q
 
     kel <- cl / vc
     k12 <- q  / vc

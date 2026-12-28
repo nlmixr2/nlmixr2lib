@@ -59,9 +59,9 @@ programmatically: `readModelDb("Kanodia_2021_ampreloxetine")$population`.
 | `lvc` | log(2040) | Table 5 'V1/F (L)' 2040 (RSE 6.25%); male |
 | `lq` | log(15.4) | Table 5 'Q/F (L/h)' 15.4 (RSE 20.1%) |
 | `lvp` | log(357) | Table 5 'V2/F (L)' 357 (RSE 16.6%) |
-| `e_sexf_cl` | -16.9 | Table 5 'Sex effect on CL [if female] (L/h)' (RSE 11.6%) |
-| `e_smoke_cl` | 16.0 | Table 5 'Smoking effect on CL (L/h)' (RSE 16.1%) |
-| `e_sexf_vc` | -720 | Table 5 'Sex effect on V1 [if female] (L)' (RSE 18.1%) |
+| `cov_sexf_cl` | -16.9 | Table 5 'Sex effect on CL [if female] (L/h)' (RSE 11.6%) |
+| `cov_smoke_cl` | 16.0 | Table 5 'Smoking effect on CL (L/h)' (RSE 16.1%) |
+| `cov_sexf_vc` | -720 | Table 5 'Sex effect on V1 [if female] (L)' (RSE 18.1%) |
 | `etalcl` | log(1 + 0.504^2) = 0.2265 | Table 5 IIV CL/F 50.4% CV (RSE 10.9%) |
 | `etalvc` | log(1 + 0.384^2) = 0.1376 | Table 5 IIV V1/F 38.4% CV (RSE 31.9%) |
 | `etalka` | log(1 + 0.341^2) = 0.1101 | Table 5 IIV Ka 34.1% CV (RSE 48.1%) |
@@ -69,8 +69,8 @@ programmatically: `readModelDb("Kanodia_2021_ampreloxetine")$population`.
 | `addSd` | 0.199 ng/mL | Table 5 additive residual error (RSE 24.0%) |
 | `emax` | 100% (fixed) | Smith 2015 Methods 'Transporter Occupancy Projections': r max = 100% for projections |
 | `lec50` | log(1.2) (fixed) | Kanodia 2021 Methods 'Population Pharmacokinetic-Pharmacodynamic Simulation' (IC50 1.2 ng/mL); Smith 2015 PET estimate 1.21 ng/mL |
-| `tvcl <- exp(lcl) + e_sexf_cl * SEXF + e_smoke_cl * SMOKE` | n/a | Methods: categorical covariates on CL/F 'using an additive model'; Table 5 |
-| `tvvc <- exp(lvc) + e_sexf_vc * SEXF` | n/a | Methods and Table 5 |
+| `tvcl <- exp(lcl) + cov_sexf_cl * SEXF + cov_smoke_cl * SMOKE` | n/a | Methods: categorical covariates on CL/F 'using an additive model'; Table 5 |
+| `tvvc <- exp(lvc) + cov_sexf_vc * SEXF` | n/a | Methods and Table 5 |
 | `cl <- tvcl * exp(etalcl)` etc. | n/a | Methods: 'log-normal distribution of the individual PK parameters' |
 | `d/dt(depot)`, `d/dt(central)`, `d/dt(peripheral1)`, `alag(depot)` | n/a | Results: two-compartment model with absorption lag, first-order absorption and elimination |
 | `Cc <- 1000 * central / vc` | n/a | dose in mg, volumes in L, concentrations in ng/mL (assay range 0.05-100 ng/mL) |
@@ -92,8 +92,8 @@ ini_est <- setNames(mod$iniDf$est, mod$iniDf$name)
 typ <- tidyr::expand_grid(SEXF = c(1L, 0L), SMOKE = c(0L, 1L)) |>
   dplyr::mutate(
     group = paste(ifelse(SEXF == 1, "Female", "Male"), ifelse(SMOKE == 1, "smoker", "non-smoker")),
-    cl = exp(ini_est[["lcl"]]) + ini_est[["e_sexf_cl"]] * SEXF + ini_est[["e_smoke_cl"]] * SMOKE,
-    vc = exp(ini_est[["lvc"]]) + ini_est[["e_sexf_vc"]] * SEXF,
+    cl = exp(ini_est[["lcl"]]) + ini_est[["cov_sexf_cl"]] * SEXF + ini_est[["cov_smoke_cl"]] * SMOKE,
+    vc = exp(ini_est[["lvc"]]) + ini_est[["cov_sexf_vc"]] * SEXF,
     auc_ss_10 = 1000 * 10 / cl,
     pct_vs_base = 100 * (auc_ss_10 / auc_ss_10[1] - 1)
   )

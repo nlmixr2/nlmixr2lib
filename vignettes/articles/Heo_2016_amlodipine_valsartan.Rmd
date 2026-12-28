@@ -59,8 +59,8 @@ collects them in one place.
 | Valsartan `lq_val`  (Q/F, L/h)  | 2.01 | Table S4 THETA Q/F  (RSE 14.5%) |
 | Valsartan `lvp_val` (V2/F, L)   | 17.4 | Table S4 THETA V2/F (RSE 16.0%) |
 | Valsartan `ld1_val` (D1, h)     | 4.39 | Table S4 THETA D1   (RSE 5.83%) |
-| Allometric `e_wt_cl_q`  (fixed) | 0.75 | Methods Eq 1 (FsizeCL) |
-| Allometric `e_wt_vc_vp` (fixed) | 1    | Methods Eq 2 (FsizeV) |
+| Allometric `cov_wt_cl_q`  (fixed) | 0.75 | Methods Eq 1 (FsizeCL) |
+| Allometric `cov_wt_vc_vp` (fixed) | 1    | Methods Eq 2 (FsizeV) |
 | `lrbase_sbp` (BSL_SBP, mmHg) | 117  | Table 3 combined-therapy SBP BSL (RSE 1.10%) |
 | `lrbase_dbp` (BSL_DBP, mmHg) | 72.8 | Table 3 combined-therapy DBP BSL (RSE 1.33%) |
 | `limax` (Imax, fixed)        | 0.164 | Table 2 valsartan monotherapy; fixed for amlodipine too (Table 1 footer) |

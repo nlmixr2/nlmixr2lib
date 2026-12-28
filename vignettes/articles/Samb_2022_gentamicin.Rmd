@@ -65,17 +65,17 @@ collects them in one place.
 | `lvc` (Vc, fixed) | 0.908 L | Table S1 theta_Vc |
 | `lq` (Q, fixed) | 0.157 L/h | Table S1 theta_Q |
 | `lvp` (Vp, fixed) | 0.56 L | Table S1 theta_Vp |
-| `e_wt_cl_q`, `e_wt_vc_vp` (fixed) | 0.75, 1 | Table S1 theta_CLWT / theta_QWT, theta_VcWT / theta_VpWT |
-| `e_ga_cl`, `e_ga_vc` (fixed) | 1.87, -0.922 | Table S1 theta_CLGA, theta_VcGA |
-| `e_pna_cl` (fixed) | 0.054 | Table S1 theta_CLPNA |
-| `e_conmed_dopa_cl` (fixed) | -0.120 | Table S1 theta_CLDOPA |
+| `cov_wt_cl_q`, `cov_wt_vc_vp` (fixed) | 0.75, 1 | Table S1 theta_CLWT / theta_QWT, theta_VcWT / theta_VpWT |
+| `cov_ga_cl`, `cov_ga_vc` (fixed) | 1.87, -0.922 | Table S1 theta_CLGA, theta_VcGA |
+| `cov_pna_cl` (fixed) | 0.054 | Table S1 theta_CLPNA |
+| `cov_conmed_dopa_cl` (fixed) | -0.120 | Table S1 theta_CLDOPA |
 | IIV CL, IIV Vc, correlation (fixed) | 28%, 18%, 87% | Table S1 |
 | `addSd`, `propSd` (fixed) | 0.1 mg/L, 18% | Table S1 residual errors |
 | Plasma covariate equations | `(WT/2170 g)^theta * (1 + theta*(GA-34)/34) * (1 + theta*(PNA-1)/1) * (1 + theta*DOPA)` | Table S1 TVCL / TVVC / Q / Vp equations |
 | `lkin_saliva` (k13) | 0.023 1/h | Table 2 final model (RSE 16%) |
 | `lkel_saliva` (k30) | 0.169 1/h | Table 2 final model (RSE 15%) |
-| `e_page_kin_saliva` | -8.8 | Table 2 theta_PMA_K13 (RSE 16%) |
-| `e_page_kel_saliva` | -5.1 | Table 2 theta_PMA_K30 (RSE 28%) |
+| `cov_page_kin_saliva` | -8.8 | Table 2 theta_PMA_K13 (RSE 16%) |
+| `cov_page_kel_saliva` | -5.1 | Table 2 theta_PMA_K30 (RSE 28%) |
 | `etalkel_saliva` | 38% CV -> 0.1349 | Table 2 IIV k30 |
 | `expSd_Csaliva` | 0.497 | Table 2 sigma_prop (log-transformed data, Results 3.4) |
 | Saliva covariate equations | `k = theta * (PMA/244.2)^theta_PMA` | Equation 1 and the equations printed under Table 2; 244.2 days = Table 1 median PMA |

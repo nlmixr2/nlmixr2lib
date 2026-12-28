@@ -105,9 +105,9 @@ and tramadol) as in placebo."
 | Sample-size-weighted residual | n/a | Mercier 2014 page 36, Methods residual paragraph |
 | `e0` (typical latent baseline) | 0.812 | Table 3 Base = 0.812 (SE 0.053) |
 | `emax_pla` (placebo R on latent scale) | -0.819 | Table 3 RPla = -0.819 (SE 0.058) |
-| `e_pain_emax` (baseline-pain covariate on R) | 0.158 | Table 3 thetaBase = 0.158 (SE 0.111) |
-| `e_tramadol_emax` (tramadol Emax amplitude on R) | 0.980 | Table 3 thetaTrm = 0.980 (SE 0.144) |
-| `e_tapentadol_emax` (tapentadol per-arm amplitude on R) | 0.259 | Table 3 thetaTap = 0.259 (SE 0.018) |
+| `cov_pain_emax` (baseline-pain covariate on R) | 0.158 | Table 3 thetaBase = 0.158 (SE 0.111) |
+| `cov_tramadol_emax` (tramadol Emax amplitude on R) | 0.980 | Table 3 thetaTrm = 0.980 (SE 0.144) |
+| `cov_tapentadol_emax` (tapentadol per-arm amplitude on R) | 0.259 | Table 3 thetaTap = 0.259 (SE 0.018) |
 | `led50_tramadol` (log tramadol ED50, mg/day) | log(184) | Table 3 ED50 = 184 mg (SE 66) |
 | `lkel` (log onset rate, 1/week) | log(0.571) | Table 3 k = 0.571 /week (SE 0.015); t_half = ln(2)/k = 1.21 weeks |
 | `eta_study_e0` (between-study variance on Base) | 0.098 | Table 3 omega_Base = 0.313 (SD); variance = 0.313^2 |
@@ -455,7 +455,7 @@ ggplot(env_summary, aes(x = time)) +
 * **Tapentadol dose-response not estimable.** The paper explicitly notes that
   tapentadol was studied only over the narrow 100-250 mg bid range and no
   dose-response could be fit. The `TAPENTADOL` term in R is therefore a
-  single per-arm additive amplitude (`e_tapentadol_emax * TAPENTADOL`), not a
+  single per-arm additive amplitude (`cov_tapentadol_emax * TAPENTADOL`), not a
   dose-response function. Simulations with `TAPENTADOL = 1` should restrict
   the daily tapentadol dose to 100-250 mg bid (the domain of validity per
   the Discussion); higher or lower doses are extrapolations.

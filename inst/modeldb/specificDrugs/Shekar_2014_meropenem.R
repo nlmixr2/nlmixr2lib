@@ -60,7 +60,7 @@ Shekar_2014_meropenem <- function() {
     # at CrCL = 20 / 50 / 80 / 120 / 180 mL/min only reproduce when the second theta is the CL_CRCL
     # slope of 1.89, not theta_1 = 5.1. See vignette Assumptions and deviations for the cross-check.
     lcl       <- log(5.1);  label("Typical CL on RRT (L/h)")              # Shekar 2014 Table 2: CL = 5.1 L/h (model mean) -- applies when RRT_CRRT_STATUS = 1
-    e_crcl_cl <- 1.89;      label("CrCL slope on CL off RRT (unitless)")  # Shekar 2014 Table 2: CL_CRCL = 1.89 -- slope applied to (CrCL in L/h) when RRT_CRRT_STATUS = 0
+    cov_crcl_cl <- 1.89;      label("CrCL slope on CL off RRT (unitless)")  # Shekar 2014 Table 2: CL_CRCL = 1.89 -- slope applied to (CrCL in L/h) when RRT_CRRT_STATUS = 0
     lvc       <- log(18.7); label("Central volume Vc (L)")                # Shekar 2014 Table 2: Vc = 18.7 L
     lvp       <- log(13.2); label("Peripheral volume Vp (L)")             # Shekar 2014 Table 2: Vp = 13.2 L
     lq        <- log(21.0); label("Intercompartmental clearance Q (L/h)") # Shekar 2014 Table 2: Q = 21.0 L/h
@@ -82,7 +82,7 @@ Shekar_2014_meropenem <- function() {
     crcl_Lh <- CRCL * 0.06
 
     # Piecewise typical CL: fixed RRT-cohort value when RRT_CRRT_STATUS = 1; CrCL-driven value when 0.
-    tvcl <- exp(lcl) * RRT_CRRT_STATUS + e_crcl_cl * crcl_Lh * (1 - RRT_CRRT_STATUS)
+    tvcl <- exp(lcl) * RRT_CRRT_STATUS + cov_crcl_cl * crcl_Lh * (1 - RRT_CRRT_STATUS)
 
     # Individual PK parameters with log-normal IIV.
     cl <- tvcl * exp(etalcl)

@@ -86,8 +86,8 @@ Xiao_2016_tazobactam_pneumonia <- function() {
     lq_elf_c <- fixed(log(1.72)); label("Tazobactam one-way ELF-to-central clearance Qec (L/h)") # Simulation equation: 'Qec=1.72*exp[N(0, 0.229)]'
     lv_elf <- fixed(log(1)); label("ELF compartment volume Ve (L)") # Simulation equation: 'Ve=1'
 
-    e_crcl_cl <- fixed(0.670); label("Power exponent of CrCL on tazobactam CL, CRCL/115 (unitless)") # Simulation equation: '(CrCL/115)^0.670'
-    e_ciai_vc <- fixed(0.387); label("cIAI-patient shift on log tazobactam Vc, applied to every simulated patient (unitless)") # Printed in the variance slot 'N(0, 0.387)'; exp(0.387) = 1.47-fold, the cIAI Vc factor of Chandorkar 2015 Table 3B; Figure 4B median peak needs it
+    cov_crcl_cl <- fixed(0.670); label("Power exponent of CrCL on tazobactam CL, CRCL/115 (unitless)") # Simulation equation: '(CrCL/115)^0.670'
+    cov_ciai_vc <- fixed(0.387); label("cIAI-patient shift on log tazobactam Vc, applied to every simulated patient (unitless)") # Printed in the variance slot 'N(0, 0.387)'; exp(0.387) = 1.47-fold, the cIAI Vc factor of Chandorkar 2015 Table 3B; Figure 4B median peak needs it
 
     etalcl ~ fixed(0.252) # Simulation equation: 'N(0, 0.252)' on CL (= 0.502^2, Chandorkar 2015 BSV 50.2%)
     etalvc ~ fixed(0.275625) # Not legible in the printed Vc equation; 0.525^2 from Chandorkar 2015 Table 3B BSV 52.5%, the CV^2 convention of the other three printed variances
@@ -98,8 +98,8 @@ Xiao_2016_tazobactam_pneumonia <- function() {
   })
 
   model({
-    cl <- exp(lcl + etalcl) * (CRCL / 115)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * exp(e_ciai_vc)
+    cl <- exp(lcl + etalcl) * (CRCL / 115)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * exp(cov_ciai_vc)
     q <- exp(lq)
     vp <- exp(lvp)
     q_c_elf <- exp(lq_c_elf)

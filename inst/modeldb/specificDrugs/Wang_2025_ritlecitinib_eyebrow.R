@@ -46,6 +46,8 @@ Wang_2025_ritlecitinib_eyebrow <- function() {
 
   # The single state is the dimensionless drug-effect latent variable A_drug
   # of Wang 2025 Eq 6-8, starting at its untreated steady state kin/kout = 1.
+  paper_specific_parameters <- c("b1")
+
   compartmentData <- list(
     effect = list(
       analyte = "drug-effect latent variable A_drug of Wang 2025 Eq 6",
@@ -163,7 +165,7 @@ Wang_2025_ritlecitinib_eyebrow <- function() {
     label("Log of the drug-effect onset half-life; kin = kout = log(2)/thalfrec_drug, shared by the placebo effect (week)")
     # Table 3 'Half-Life of Drug Onset (weeks, kin,drug)' = 34.1 (95% CI 25.1, 43.2; SIR median 33.9); Table 3 note: kin,drug = log(2)/(168 * half-time) per hour.
 
-    e_race_asian_emax <- 0.487
+    cov_race_asian_emax <- 0.487
     label("Fractional change in Emax for Asian participants (unitless)")
     # Table 3 'Effect of Asian on Emax' = 0.487 (95% CI 0.195, 0.778; SIR median 0.490); control stream COVASIAN = 1 + THETA(7).
 
@@ -182,7 +184,7 @@ Wang_2025_ritlecitinib_eyebrow <- function() {
     b2 <- exp(lb2)
     b3 <- exp(lb3)
     pmax_i <- pmax + etapmax
-    emax_i <- exp(lemax + etalemax) * (1 + e_race_asian_emax * RACE_ASIAN)
+    emax_i <- exp(lemax + etalemax) * (1 + cov_race_asian_emax * RACE_ASIAN)
     ec50 <- exp(lec50)
 
     # kin,drug = kout,drug (Section 3.2), and the placebo onset rate equals

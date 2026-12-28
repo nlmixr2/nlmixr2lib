@@ -108,8 +108,8 @@ Snelder_2020_finerenone_egfr <- function() {
     lq <- fixed(log(0.433)); label("Apparent intercompartmental clearance Q/F (L/h)") # ESM Table S1 final model 'Q/F, L/h' = 0.433
     ltlag <- fixed(log(0.215)); label("Absorption lag time (h)") # ESM Table S1 'Lag time, h' = 0.215 (fixed)
     lfdepot <- fixed(log(1)); label("Relative bioavailability at median eGFR-MDRD (fraction)") # ESM Table S1 'F' = 1 (fixed)
-    e_wt_vc <- fixed(0.449); label("Slope of Vc/F on log(WT) - log(88.5 kg) (unitless)") # ESM Table S1 final model 'SLVcBW (BW effect)' = 0.449
-    e_crcl_cl <- fixed(0.101); label("Slope of CL/F (and inverse F) on log(eGFR-MDRD) - log(63.53) (unitless)") # ESM Table S1 final model 'SLCLeGFR (eGFR effect)' = 0.101
+    cov_wt_vc <- fixed(0.449); label("Slope of Vc/F on log(WT) - log(88.5 kg) (unitless)") # ESM Table S1 final model 'SLVcBW (BW effect)' = 0.449
+    cov_crcl_cl <- fixed(0.101); label("Slope of CL/F (and inverse F) on log(eGFR-MDRD) - log(63.53) (unitless)") # ESM Table S1 final model 'SLCLeGFR (eGFR effect)' = 0.101
 
     # eGFR-EPI indirect-response model: final ESM Table S4 estimates. The
     # baseline carries an additive (normal) IIV, so it is kept on the natural
@@ -118,8 +118,8 @@ Snelder_2020_finerenone_egfr <- function() {
     lkout <- log(0.0023); label("First-order eGFR loss rate constant kout (1/h)") # ESM Table S4 final model 'Kout, 1/h' = 0.0023
     lslope <- log(0.0359); label("Power-model drug-effect coefficient on kin; (ug/L)^-gamma (not stated)") # ESM Table S4 final model 'SlopeEFF' = 0.0359 (footnote a: effect = slope * concentration^power)
     lgamma <- log(0.231); label("Power exponent of Cc in the drug effect on kin (unitless)") # ESM Table S4 final model 'Power drug effect' = 0.231
-    e_japanese_etavar <- 0.647; label("Multiplicative factor on the baseline eGFR IIV variance for Japanese subjects (unitless)") # ESM Table S4 final model 'Ethnic effect on sigma2, %' = 64.7 (footnote b: 291 in Japanese = 0.647 * omega2 baseline 451)
-    e_japanese_resvar <- 0.675; label("Multiplicative factor on the eGFR residual variance for Japanese subjects (unitless)") # ESM Table S4 final model 'Ethnic effect on sigma2prop, %' = 67.5 (footnote c: sigma2prop = 0.00637 in Japanese)
+    cov_japanese_etavar <- 0.647; label("Multiplicative factor on the baseline eGFR IIV variance for Japanese subjects (unitless)") # ESM Table S4 final model 'Ethnic effect on sigma2, %' = 64.7 (footnote b: 291 in Japanese = 0.647 * omega2 baseline 451)
+    cov_japanese_resvar <- 0.675; label("Multiplicative factor on the eGFR residual variance for Japanese subjects (unitless)") # ESM Table S4 final model 'Ethnic effect on sigma2prop, %' = 67.5 (footnote c: sigma2prop = 0.00637 in Japanese)
 
     etalka ~ fixed(0.585) # ESM Table S1 final model 'omega2 Ka (IIV)' = 0.585
     etalcl + etalvc ~ fixed(c(0.2, 0.0928, 0.0927)) # ESM Table S1 final model 'omega2 CL/F' = 0.2, 'omega2 CL/F x V/F' = 0.0928, 'omega2 V/F' = 0.0927
@@ -129,8 +129,8 @@ Snelder_2020_finerenone_egfr <- function() {
   })
   model({
     # PK layer (Snelder_2020_finerenone)
-    cov_crcl <- 1 + e_crcl_cl * (log(CRCL) - log(63.53))
-    cov_wt <- 1 + e_wt_vc * (log(WT) - log(88.5))
+    cov_crcl <- 1 + cov_crcl_cl * (log(CRCL) - log(63.53))
+    cov_wt <- 1 + cov_wt_vc * (log(WT) - log(88.5))
 
     ka <- exp(lka + etalka)
     cl <- exp(lcl + etalcl) * cov_crcl
@@ -146,7 +146,7 @@ Snelder_2020_finerenone_egfr <- function() {
 
     # Individual baseline; the IIV SD shrinks by sqrt(0.647) in Japanese
     # subjects. kin follows from kout so each subject starts at steady state.
-    rbase_i <- rbase + etarbase * sqrt(1 + RACE_JAPANESE * (e_japanese_etavar - 1))
+    rbase_i <- rbase + etarbase * sqrt(1 + RACE_JAPANESE * (cov_japanese_etavar - 1))
     kout <- exp(lkout)
     kin <- rbase_i * kout
     slope <- exp(lslope)
@@ -172,7 +172,7 @@ Snelder_2020_finerenone_egfr <- function() {
     d/dt(egfr) <- kin * (1 - eff) - kout * egfr
     egfr(0) <- rbase_i
 
-    propSd_i <- propSd * sqrt(1 + RACE_JAPANESE * (e_japanese_resvar - 1))
+    propSd_i <- propSd * sqrt(1 + RACE_JAPANESE * (cov_japanese_resvar - 1))
     egfr ~ prop(propSd_i)
   })
 }

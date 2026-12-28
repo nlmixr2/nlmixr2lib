@@ -12,6 +12,8 @@ Hennig_2008_tobramycin <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
+  paper_specific_parameters <- c("ldur")
+
   compartmentData <- list(
     central = list(analyte = "tobramycin", units = "mg", specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "tobramycin", units = "mg", specimen = "plasma", verified = FALSE)
@@ -59,8 +61,8 @@ Hennig_2008_tobramycin <- function() {
     lvp    <- log(1.32);   label("Peripheral volume of distribution for a 70 kg patient (L)")  # Hennig 2008 Table 2 (Covariate model)
 
     # Allometric exponents (Hennig 2008 Table 2 footnote: fixed)
-    e_wt_cl_q  <- fixed(0.75); label("Allometric (WT) exponent on CL and Q (unitless)")  # Hennig 2008 Table 2 footnote
-    e_wt_vc_vp <- fixed(1.00); label("Allometric (WT) exponent on Vc and Vper (unitless)")  # Hennig 2008 Table 2 footnote
+    cov_wt_cl_q  <- fixed(0.75); label("Allometric (WT) exponent on CL and Q (unitless)")  # Hennig 2008 Table 2 footnote
+    cov_wt_vc_vp <- fixed(1.00); label("Allometric (WT) exponent on Vc and Vper (unitless)")  # Hennig 2008 Table 2 footnote
 
     # Dose-record adjustments
     ltlag <- log(0.40);   label("Lag between infusion hang time and drug entry into vein (h)")  # Hennig 2008 Table 2 (tlag, Covariate model)
@@ -85,17 +87,16 @@ Hennig_2008_tobramycin <- function() {
                                  0.73 * sqrt(log(1 + 0.1166^2) * 0.013596), log(1 + 0.1166^2),
                                  0.49 * sqrt(log(1 + 0.4195^2) * 0.013596), 0.27 * sqrt(log(1 + 0.4195^2) * log(1 + 0.1166^2)), log(1 + 0.4195^2))  # Hennig 2008 Table 2 (BSV CL/Vc/Vper, Covariate model + correlations)
 
-    # Residual error -- exponential model in NONMEM (additive on log-scale)
-    # maps to proportional in nlmixr2 linear space; CV = 19.0%.
-    propSd <- 0.190; label("Proportional residual error (fraction)")  # Hennig 2008 Table 2 (Residual variability, Covariate model)
+    # Residual error -- exponential model in NONMEM; CV = 19.0%.
+    expSd <- 0.190; label("Residual SD on the log scale (unitless)")  # Hennig 2008 Table 2 (Residual variability, Covariate model)
   })
   model({
     # Allometric scaling on every PK parameter (reference 70 kg);
     # WT enters as a continuous, optionally time-varying covariate.
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    q  <- exp(lq)           * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    q  <- exp(lq)           * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp
 
     kel <- cl / vc
     k12 <- q  / vc
@@ -110,6 +111,6 @@ Hennig_2008_tobramycin <- function() {
 
     # Concentration in central compartment: dose in mg, volume in L -> mg/L
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

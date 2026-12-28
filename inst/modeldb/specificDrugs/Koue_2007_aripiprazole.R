@@ -80,13 +80,13 @@ Koue_2007_aripiprazole <- function() {
 
     # Covariate effects on apparent oral clearance -- Koue 2007 Eq. 4:
     #   CL/F_i = (theta4 - theta5*G2 - theta6*G3 - theta7*ITZ) * WT_i * exp(eta_CL/F)
-    # The paper reports the e_* values as positive decrements that are
+    # The paper reports the cov_* values as positive decrements that are
     # SUBTRACTED from theta4; we store them as negative additive shifts
     # (linear-deviation L/h/kg) so the model() expression follows the
     # standard "(typical_value + sum_of_effects)" pattern.
-    e_2d6im_cl  <- -0.0135 ; label("CYP2D6 intermediate-metabolizer additive shift on CL/F (L/h/kg)")  # Koue 2007 Table 2 theta5 = 0.0135 L/h/kg (paper reports as a positive decrement: CL/F decreases by 0.0135 L/h/kg in Group 2)
-    e_2d6pm_cl  <- -0.0293 ; label("CYP2D6 poor-metabolizer additive shift on CL/F (L/h/kg)")          # Koue 2007 Table 2 theta6 = 0.0293 L/h/kg (paper reports as a positive decrement: CL/F decreases by 0.0293 L/h/kg in Group 3)
-    e_azole_cl  <- -0.0181 ; label("Itraconazole coadministration additive shift on CL/F (L/h/kg)")    # Koue 2007 Table 2 theta7 = 0.0181 L/h/kg (paper reports as a positive decrement: CL/F decreases by 0.0181 L/h/kg during itraconazole coadministration)
+    cov_2d6im_cl  <- -0.0135 ; label("CYP2D6 intermediate-metabolizer additive shift on CL/F (L/h/kg)")  # Koue 2007 Table 2 theta5 = 0.0135 L/h/kg (paper reports as a positive decrement: CL/F decreases by 0.0135 L/h/kg in Group 2)
+    cov_2d6pm_cl  <- -0.0293 ; label("CYP2D6 poor-metabolizer additive shift on CL/F (L/h/kg)")          # Koue 2007 Table 2 theta6 = 0.0293 L/h/kg (paper reports as a positive decrement: CL/F decreases by 0.0293 L/h/kg in Group 3)
+    cov_azole_cl  <- -0.0181 ; label("Itraconazole coadministration additive shift on CL/F (L/h/kg)")    # Koue 2007 Table 2 theta7 = 0.0181 L/h/kg (paper reports as a positive decrement: CL/F decreases by 0.0181 L/h/kg during itraconazole coadministration)
 
     # Inter-individual variability -- Koue 2007 Table 2 reports omega
     # (standard deviation on the internal log scale, NOT omega^2). The
@@ -125,7 +125,7 @@ Koue_2007_aripiprazole <- function() {
     tvtlag <- exp(ltlag)
     tvka   <- exp(lka)
     tvvc   <- exp(lvc)  * WT
-    tvcl   <- (exp(lcl) + e_2d6im_cl * ind_cyp2d6_im + e_2d6pm_cl * CYP2D6_PM + e_azole_cl * CONMED_AZOLE) * WT
+    tvcl   <- (exp(lcl) + cov_2d6im_cl * ind_cyp2d6_im + cov_2d6pm_cl * CYP2D6_PM + cov_azole_cl * CONMED_AZOLE) * WT
     tvvp   <- exp(lvp)  * WT
     tvq    <- exp(lq)   * WT
 

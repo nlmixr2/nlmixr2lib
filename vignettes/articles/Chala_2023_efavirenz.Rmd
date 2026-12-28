@@ -90,14 +90,14 @@ main-text Table 2 to more significant figures.
 | `lcl` (CL/F at the 22 kg reference) | 4.30 L/h | Table 2 `CL (L/h)` 4.30 (RSE 13%, bootstrap 3.20-5.30); Equation 1 `4.3(CLpop)` |
 | `lvc` (V/F at the 22 kg reference) | 123.80 L | Table 2 `V c (L)` 123.80 (RSE 10%, bootstrap 103.30-163.80) |
 | `lka` | 0.776 1/h, fixed | Table 2 `K a (/h) 0.78` + footnote "Fixed to this value"; unrounded value in Results para. 7 and abstract; Appendix S1 `$THETA (0.776) FIX ; KA` |
-| `e_wt_cl` | 0.75, fixed | Results para. 3 step 3 `CLi = CLpop * (WT/22)^0.75`; Discussion para. 3 "fixed to theoretical values"; Appendix S1 `(WT/22)**0.75` |
-| `e_wt_vc` | 1, fixed | Results para. 3 step 3 `Vi = Vpop * (WT/22)`; Appendix S1 `TVV = THETA(2)*(WT/22)` |
-| `e_cyp2b6_6het_cl` | 0.7245 | Table 2 "Fraction of typical CL ... CYP2B6*1/*6" 0.72; Table S3 run32 `CP2B6S1S6` |
-| `e_cyp2b6_6hom_cl` | 0.2823 | Table 2 "Fraction of typical CL ... CYP2B6*6/*6" 0.28; Table S3 run32 `CP2B6S6S6` |
-| `e_snp_abcb1_rs3842_a_cl` | 1.452 | Table 2 "Fold of typical CL ... ABCB1.rs3842 G/A or A/A" 1.45; Table S3 run32 `ABCB1RS3842` |
-| `e_autoind_cyp2b6_6wt_cl` | 0.1235 | Table 2 "Proportional increase in CL from >= 12-weeks ... CYP2B6*1/*1" 0.12; Table S3 run32 `CP2B6S1S1WEEK12` |
-| `e_autoind_cyp2b6_6het_cl` | 0.2298 | Table 2 "Proportional increase in CL from >= 8weeks ... CYP2B6*1/*6" 0.23; Table S3 run32 `CP2B6S1S6WEEK8` |
-| `e_mix_slow_elim_efv_cl` | 0.2829 | Table 2 "Fraction of typical of CL for the subpopulation" 0.28; Table S3 run32 `MIXPOP` |
+| `cov_wt_cl` | 0.75, fixed | Results para. 3 step 3 `CLi = CLpop * (WT/22)^0.75`; Discussion para. 3 "fixed to theoretical values"; Appendix S1 `(WT/22)**0.75` |
+| `cov_wt_vc` | 1, fixed | Results para. 3 step 3 `Vi = Vpop * (WT/22)`; Appendix S1 `TVV = THETA(2)*(WT/22)` |
+| `cov_cyp2b6_6het_cl` | 0.7245 | Table 2 "Fraction of typical CL ... CYP2B6*1/*6" 0.72; Table S3 run32 `CP2B6S1S6` |
+| `cov_cyp2b6_6hom_cl` | 0.2823 | Table 2 "Fraction of typical CL ... CYP2B6*6/*6" 0.28; Table S3 run32 `CP2B6S6S6` |
+| `cov_snp_abcb1_rs3842_a_cl` | 1.452 | Table 2 "Fold of typical CL ... ABCB1.rs3842 G/A or A/A" 1.45; Table S3 run32 `ABCB1RS3842` |
+| `cov_autoind_cyp2b6_6wt_cl` | 0.1235 | Table 2 "Proportional increase in CL from >= 12-weeks ... CYP2B6*1/*1" 0.12; Table S3 run32 `CP2B6S1S1WEEK12` |
+| `cov_autoind_cyp2b6_6het_cl` | 0.2298 | Table 2 "Proportional increase in CL from >= 8weeks ... CYP2B6*1/*6" 0.23; Table S3 run32 `CP2B6S1S6WEEK8` |
+| `cov_mix_slow_elim_efv_cl` | 0.2829 | Table 2 "Fraction of typical of CL for the subpopulation" 0.28; Table S3 run32 `MIXPOP` |
 | mixture class probability | 0.07511 | Table 2 "Proportion of an unknown subpopulation" 0.075; Appendix S1 `$MIX ... P(1) = THETA(11)`. Carried in `covariateData$MIX_SLOW_ELIM_EFV$notes`, not in `ini()` |
 | `etalcl` | 0.118127 | Table 2 "Interindividual variability for CL (%CV)" 35.4; Table S3 run32 `IIVCL` 0.3541. `omega^2 = log(CV^2 + 1)` per Methods para. 2 (`CV% = 100 * sqrt(exp(omega^2) - 1)`). Scale confirmed by the same row's bootstrap 0.105 (95% CI 0.05-0.169), which is on the variance scale and brackets 0.118127 |
 | `propSd` | 0.4969 | Table 2 "Proportional residual error (%CV)" 50%; Table S3 run32 `PROP` |

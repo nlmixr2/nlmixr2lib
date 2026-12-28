@@ -205,15 +205,15 @@ Lallemand_2023_benzylpenicillin_horse <- function() {
     # estimated. See the vignette Errata for why this split follows the
     # paper prose rather than the (freeze) flags in Supplementary Data 2.
     # ---------------------------------------------------------------------
-    e_study_sweden_iv_cl <- fixed(-0.683254)
+    cov_study_sweden_iv_cl <- fixed(-0.683254)
     label("Effect of the Swedish IV cohort on log CL; frozen from the IV analysis (unitless)")  # Table 4 dCldSource_of_data1 = -0.68325471; Supplementary Table S7 dCldNationcode1 = -0.6833. Gives CL = 243 mL/kg/h
-    e_study_usa1_cl <- fixed(-0.125766)
+    cov_study_usa1_cl <- fixed(-0.125766)
     label("Effect of the USA1 cohort on log CL; frozen from the IV analysis (unitless)")  # Table 4 dCldSource_of_data2 = -0.12576635; Supplementary Table S7 dCldNationcode2 = -0.1258. Gives CL = 424 mL/kg/h. Not significant (95% CI -0.329 to 0.077) but retained
-    e_study_usa2_cl <- fixed(-0.136097)
+    cov_study_usa2_cl <- fixed(-0.136097)
     label("Effect of the USA2 cohort on log CL; frozen from the IV analysis (unitless)")  # Table 4 dCldSource_of_data3 = -0.13609778; Supplementary Table S7 dCldNationcode4 = -0.1361. Gives CL = 420 mL/kg/h, i.e. 87.3% of the French value
-    e_study_japan_cl <- -0.156691638818043
+    cov_study_japan_cl <- -0.156691638818043
     label("Effect of the Japanese cohort on log CL; Bayesian estimate from the full model (unitless)")  # Supplementary Data 2 fixef(dCldNationcode3); Supplementary Table S7 = -0.1567. Gives CL = 411 mL/kg/h (Table 6, Supplementary Table S8 ClearanceJP)
-    e_study_sweden_im_cl <- -0.314630693388979
+    cov_study_sweden_im_cl <- -0.314630693388979
     label("Effect of the Swedish IM cohort on log CL; Bayesian estimate from the full model (unitless)")  # Supplementary Data 2 fixef(dCldNationcode11); Supplementary Table S7 = -0.3146. Gives CL = 351 mL/kg/h (Table 6, Supplementary Table S8 ClearanceSW11)
 
     # ---------------------------------------------------------------------
@@ -245,19 +245,19 @@ Lallemand_2023_benzylpenicillin_horse <- function() {
     # ---------------------------------------------------------------------
     lka_proc <- log(0.046594811352403)
     label("First-order absorption rate constant Ka after IM procaine BP, French formulation Depocilline (1/h)")  # Supplementary Data 2 fixef(tvKaPROC); Supplementary Table S7 tvKaPROC = 0.0466. MAT = 21.46 h (Table 6)
-    e_study_sweden_im_ka_proc <- fixed(0.0390078308660437)
+    cov_study_sweden_im_ka_proc <- fixed(0.0390078308660437)
     label("Effect of the Swedish IM cohort on log Ka for procaine BP, Penovet (unitless)")  # Supplementary Data 2 fixef(dKadNationcode11(freeze)); Supplementary Table S7 = 0.0390. Gives Ka = 0.048 /h, MAT = 20.64 h (Table 6)
-    e_study_usa1_ka_proc <- fixed(-2.37155662564783)
+    cov_study_usa1_ka_proc <- fixed(-2.37155662564783)
     label("Effect of the USA1 cohort on log Ka for procaine BP, Norocillin (unitless)")  # Supplementary Data 2 fixef(dKadNationcode2(freeze)); Supplementary Table S7 = -2.372. Gives Ka = 0.00435 /h, MAT = 230 h (Table 6)
-    e_study_japan_ka_proc <- fixed(-0.00427442230486608)
+    cov_study_japan_ka_proc <- fixed(-0.00427442230486608)
     label("Effect of the Japanese cohort on log Ka for procaine BP (unitless)")  # Supplementary Data 2 fixef(dKadNationcode3(freeze)); Supplementary Table S7 = -0.0043. Gives Ka = 0.04640 /h, MAT = 21.55 h (Table 6)
     logitfdepot_proc <- 7.83103159739662
     label("Logit of the bioavailability of BP after IM procaine BP, French formulation Depocilline (unitless)")  # Supplementary Data 2 fixef(tvFPROC); Supplementary Table S7 tvFBP-PROC = 7.8310 -> ilogit = 99.960% (Supplementary Table S8)
-    e_study_sweden_im_fdepot_proc <- -0.00177886964815447
+    cov_study_sweden_im_fdepot_proc <- -0.00177886964815447
     label("Multiplicative effect of the Swedish IM cohort on the logit bioavailability of procaine BP (unitless)")  # Supplementary Data 2 fixef(dFNationcode11); Supplementary Table S7 = -0.0018. Gives F = 99.960% (Supplementary Table S8)
-    e_study_usa1_fdepot_proc <- fixed(0.0517205803762012)
+    cov_study_usa1_fdepot_proc <- fixed(0.0517205803762012)
     label("Multiplicative effect of the USA1 cohort on the logit bioavailability of procaine BP (unitless)")  # Supplementary Data 2 fixef(dFNationcode2(freeze)); Supplementary Table S7 = 0.052. Gives F = 99.974% (Supplementary Table S8)
-    e_study_japan_fdepot_proc <- fixed(0.422679139787995)
+    cov_study_japan_fdepot_proc <- fixed(0.422679139787995)
     label("Multiplicative effect of the Japanese cohort on the logit bioavailability of procaine BP (unitless)")  # Supplementary Data 2 fixef(dFNationcode3(freeze)); Supplementary Table S7 = 0.423. Gives F = 99.999% (Supplementary Table S8)
 
     # ---------------------------------------------------------------------
@@ -405,11 +405,11 @@ Lallemand_2023_benzylpenicillin_horse <- function() {
     q <- exp(lq + etalq)
     q2 <- exp(lq2 + etalq2)
     cl <- exp(lcl + etalcl +
-      e_study_sweden_iv_cl * STUDY_SWEDEN_IV +
-      e_study_sweden_im_cl * STUDY_SWEDEN_IM +
-      e_study_usa1_cl * STUDY_USA1 +
-      e_study_usa2_cl * STUDY_USA2 +
-      e_study_japan_cl * STUDY_JAPAN)
+      cov_study_sweden_iv_cl * STUDY_SWEDEN_IV +
+      cov_study_sweden_im_cl * STUDY_SWEDEN_IM +
+      cov_study_usa1_cl * STUDY_USA1 +
+      cov_study_usa2_cl * STUDY_USA2 +
+      cov_study_japan_cl * STUDY_JAPAN)
 
     # -------------------------------------------------------------------
     # Individual absorption parameters
@@ -424,13 +424,13 @@ Lallemand_2023_benzylpenicillin_horse <- function() {
     # 'source of dataset' covariate. For F the covariate multiplies the
     # logit-scale typical value, matching Supplementary Data 2.
     ka_proc <- exp(lka_proc + etalka_proc +
-      e_study_sweden_im_ka_proc * STUDY_SWEDEN_IM +
-      e_study_usa1_ka_proc * STUDY_USA1 +
-      e_study_japan_ka_proc * STUDY_JAPAN)
+      cov_study_sweden_im_ka_proc * STUDY_SWEDEN_IM +
+      cov_study_usa1_ka_proc * STUDY_USA1 +
+      cov_study_japan_ka_proc * STUDY_JAPAN)
     logit_f_proc <- logitfdepot_proc * exp(
-      e_study_sweden_im_fdepot_proc * STUDY_SWEDEN_IM +
-        e_study_usa1_fdepot_proc * STUDY_USA1 +
-        e_study_japan_fdepot_proc * STUDY_JAPAN) + etalogitfdepot_proc
+      cov_study_sweden_im_fdepot_proc * STUDY_SWEDEN_IM +
+        cov_study_usa1_fdepot_proc * STUDY_USA1 +
+        cov_study_japan_fdepot_proc * STUDY_JAPAN) + etalogitfdepot_proc
     f_proc <- expit(logit_f_proc)
 
     # Depots 3 and 4, Duplocilline: two parallel prodrug fractions

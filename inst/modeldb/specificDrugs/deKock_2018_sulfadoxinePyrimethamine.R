@@ -400,9 +400,9 @@ deKock_2018_sulfadoxinePyrimethamine <- function() {
     # estimates -- Table 2 reports no RSE for them -- and the same pair
     # applies to both drugs, so they are not drug-suffixed.
     # =====================================================================
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent on the apparent clearance of both drugs (unitless)")
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent on the apparent volume of both drugs (unitless)")
 
     # =====================================================================
@@ -412,7 +412,7 @@ deKock_2018_sulfadoxinePyrimethamine <- function() {
     # defined as the clearance 'for a fully matured child' (footnote f), the
     # factor is applied directly and is NOT renormalised to a reference age.
     # =====================================================================
-    pma50_cl <- 8.12
+    tmat50_cl <- 8.12
     label("Sulfadoxine postgestational age at 50% of mature clearance (month)") # Table 2 sulfadoxine: PGA50 = 8.12 mo after conception, RSE 56%
     hill_cl <- 3.20
     label("Sulfadoxine maturation Hill coefficient (unitless)") # Table 2 sulfadoxine: gamma = 3.20, RSE 21%
@@ -445,9 +445,9 @@ deKock_2018_sulfadoxinePyrimethamine <- function() {
     # The register's preference is explicitly for papers that state a
     # per-unit percentage without printing the equation.
     # =====================================================================
-    e_waz_fdepot <- -0.153
+    cov_waz_fdepot <- -0.153
     label("Sulfadoxine fractional change in F per Z-score unit below -2 (unitless)") # Table 2 sulfadoxine: change in F per point of Z-score below -2 = -15.3%, RSE 31%
-    e_waz_fdepot_pyra <- -0.267
+    cov_waz_fdepot_pyra <- -0.267
     label("Pyrimethamine fractional change in F per Z-score unit below -2 (unitless)") # Table 2 pyrimethamine: change in F per point of Z-score below -2 = -26.7%, RSE 13%
 
     # =====================================================================
@@ -455,7 +455,7 @@ deKock_2018_sulfadoxinePyrimethamine <- function() {
     # 'Difference from clearance in reference 5 (%)'; reference 5 is Bell
     # et al.
     # =====================================================================
-    e_study_bell_cl_pyra <- -0.549
+    cov_study_bell_cl_pyra <- -0.549
     label("Pyrimethamine fractional change in apparent clearance in the Bell et al. study (unitless)") # Table 2 pyrimethamine: difference from clearance in reference 5 = -54.9%, RSE 4%
 
     # =====================================================================
@@ -468,11 +468,11 @@ deKock_2018_sulfadoxinePyrimethamine <- function() {
     # Chileka (Table 2 footnote d); for pyrimethamine it is Magude,
     # Mpumalanga, Boane and Chileka (footnote e).
     # =====================================================================
-    e_region_mpumalanga_boane_namaacha_cc <- -0.397
+    cov_region_mpumalanga_boane_namaacha_cc <- -0.397
     label("Sulfadoxine observation-scaling effect for Mpumalanga, Boane and Namaacha (fraction)") # Table 2 sulfadoxine: scaling on observations, Mpumalanga / Boane / Namaacha = -39.7%, RSE 5%
-    e_region_bancoumana_belavista_catuane_cc_pyra <- 0.202
+    cov_region_bancoumana_belavista_catuane_cc_pyra <- 0.202
     label("Pyrimethamine observation-scaling effect for Bancoumana, Bela Vista and Catuane (fraction)") # Table 2 pyrimethamine: scaling on observations, Bancoumana / Bela Vista / Catuane = 20.2%, RSE 19%
-    e_region_namaacha_cc_pyra <- -0.220
+    cov_region_namaacha_cc_pyra <- -0.220
     label("Pyrimethamine observation-scaling effect for Namaacha (fraction)") # Table 2 pyrimethamine: scaling on observations, Namaacha = -22.0%, RSE 23%
 
     # =====================================================================
@@ -536,7 +536,7 @@ deKock_2018_sulfadoxinePyrimethamine <- function() {
     # Sigmoidal maturation of clearance on postgestational age
     # (Materials and Methods: MAT = PGA^gamma / (PGA^gamma + PGA50^gamma)).
     # ------------------------------------------------------------------
-    mat_cl <- PAGE^hill_cl / (PAGE^hill_cl + pma50_cl^hill_cl)
+    mat_cl <- PAGE^hill_cl / (PAGE^hill_cl + tmat50_cl^hill_cl)
     mat_cl_pyra <- PAGE^hill_cl_pyra / (PAGE^hill_cl_pyra + pma50_cl_pyra^hill_cl_pyra)
 
     # ------------------------------------------------------------------
@@ -546,23 +546,23 @@ deKock_2018_sulfadoxinePyrimethamine <- function() {
     # WAZ >= -2.
     # ------------------------------------------------------------------
     waz_below2 <- max(0, -2 - WAZ)
-    waz_fdepot <- 1 + e_waz_fdepot * waz_below2
-    waz_fdepot_pyra <- 1 + e_waz_fdepot_pyra * waz_below2
+    waz_fdepot <- 1 + cov_waz_fdepot * waz_below2
+    waz_fdepot_pyra <- 1 + cov_waz_fdepot_pyra * waz_below2
 
     # ------------------------------------------------------------------
     # Individual parameters. Sulfadoxine.
     # ------------------------------------------------------------------
-    cl <- exp(lcl + etalcl) * wt_ratio^e_wt_cl * mat_cl
-    vc <- exp(lvc + etalvc) * wt_ratio^e_wt_vc
+    cl <- exp(lcl + etalcl) * wt_ratio^cov_wt_cl * mat_cl
+    vc <- exp(lvc + etalvc) * wt_ratio^cov_wt_vc
     ka <- exp(lka + etalka)
 
     # ------------------------------------------------------------------
     # Individual parameters. Pyrimethamine, with the Bell et al. study
     # effect on apparent clearance.
     # ------------------------------------------------------------------
-    cl_pyra <- exp(lcl_pyra + etalcl_pyra) * wt_ratio^e_wt_cl * mat_cl_pyra *
-      (1 + e_study_bell_cl_pyra * STUDY_BELL)
-    vc_pyra <- exp(lvc_pyra + etalvc_pyra) * wt_ratio^e_wt_vc
+    cl_pyra <- exp(lcl_pyra + etalcl_pyra) * wt_ratio^cov_wt_cl * mat_cl_pyra *
+      (1 + cov_study_bell_cl_pyra * STUDY_BELL)
+    vc_pyra <- exp(lvc_pyra + etalvc_pyra) * wt_ratio^cov_wt_vc
     ka_pyra <- exp(lka_pyra + etalka_pyra)
 
     # ------------------------------------------------------------------
@@ -595,10 +595,10 @@ deKock_2018_sulfadoxinePyrimethamine <- function() {
     region_grp_sulfa <- REGION_MPUMALANGA + REGION_BOANE + REGION_NAMAACHA
     region_grp_pyra <- REGION_BANCOUMANA + REGION_BELAVISTA + REGION_CATUANE
 
-    site_factor <- 1 + e_region_mpumalanga_boane_namaacha_cc * region_grp_sulfa
+    site_factor <- 1 + cov_region_mpumalanga_boane_namaacha_cc * region_grp_sulfa
     site_factor_pyra <- 1 +
-      e_region_bancoumana_belavista_catuane_cc_pyra * region_grp_pyra +
-      e_region_namaacha_cc_pyra * REGION_NAMAACHA
+      cov_region_bancoumana_belavista_catuane_cc_pyra * region_grp_pyra +
+      cov_region_namaacha_cc_pyra * REGION_NAMAACHA
 
     # ------------------------------------------------------------------
     # Whole-blood concentrations. Amounts are mg and volumes L, so

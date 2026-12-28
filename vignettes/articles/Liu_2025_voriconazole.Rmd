@@ -97,7 +97,7 @@ $$\mathrm{V/F\ (L)} = 140 \qquad\qquad \mathrm{K_a\ (h^{-1})} = 1.1$$
 
 The equations above are reproduced in the paper's own notation. In the packaged
 model the procalcitonin covariate column is named `PROCALCITONIN` in full, and
-its effect parameter `e_procalcitonin_cl`, rather than the paper's `PCT`: a bare
+its effect parameter `cov_procalcitonin_cl`, rather than the paper's `PCT`: a bare
 `PCT` column would collide with the library's established `_PCT` percent suffix
 (`BODYFAT_PCT`, `RACE_ASIAN_PCT`, `CUM_FLUID_BAL_PCT` and others) and with `PCT`
 = proximal convoluted tubule in the renal QSP model `Lu_2014_sglt_qsp.R`. The
@@ -109,9 +109,9 @@ Nothing about the equation itself changes.
 | `lka` (fixed) | 1.1 /h | Table 2, "Ka (h-1) = 1.1 fixed"; third display equation p. 4024. Methods: estimating Ka gave RSE 145%, so it was fixed "following reference 18" (Pascual 2012, Clin Infect Dis 55:381-390) |
 | `lcl` | 4.35 L/h | Table 2 final model, CL/F (RSE 4.4%; bootstrap 4.33, 95% CI 3.98-4.71); leading constant of the first display equation p. 4024 |
 | `lvc` | 140 L | Table 2 final model, V/F (RSE 12.6%; bootstrap 139, 95% CI 102-177); second display equation p. 4024 |
-| `e_procalcitonin_cl` | -0.209 | Table 2 final model, "PCT on CL/F" (RSE 20.1%; bootstrap -0.210, 95% CI -0.305 to -0.124); exponent of (PCT/0.19) in the first display equation |
-| `e_tba_cl` | -0.158 | Table 2 final model, "TBA on CL/F" (RSE 27.9%; bootstrap -0.155, 95% CI -0.255 to -0.070); exponent of (TBA/3.95) in the first display equation |
-| `e_age_cl` | -0.017 /year | Table 2 final model, "Age on CL/F" (RSE 24.9%; bootstrap -0.017, 95% CI -0.026 to -0.009); coefficient in exp[-0.017 x (AGE - 72.0)] |
+| `cov_procalcitonin_cl` | -0.209 | Table 2 final model, "PCT on CL/F" (RSE 20.1%; bootstrap -0.210, 95% CI -0.305 to -0.124); exponent of (PCT/0.19) in the first display equation |
+| `cov_tba_cl` | -0.158 | Table 2 final model, "TBA on CL/F" (RSE 27.9%; bootstrap -0.155, 95% CI -0.255 to -0.070); exponent of (TBA/3.95) in the first display equation |
+| `cov_age_cl` | -0.017 /year | Table 2 final model, "Age on CL/F" (RSE 24.9%; bootstrap -0.017, 95% CI -0.026 to -0.009); coefficient in exp[-0.017 x (AGE - 72.0)] |
 | PROCALCITONIN centring 0.19 ug/L | divisor | First display equation p. 4024; equals the Table 1 training-group median procalcitonin |
 | TBA centring 3.95 umol/L | divisor | First display equation p. 4024; equals the Table 1 training-group median total bile acids |
 | AGE centring 72.0 years | offset | First display equation p. 4024; equals the Table 1 training-group median age |

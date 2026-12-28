@@ -105,10 +105,10 @@ Zwart_2021_everolimus_model3 <- function() {
     lvc <- log(266); label("Central plasma volume V3 (L)") # Table S1 VC 266 L (RSE 7%); ESM 5 THETA(3) 266
     lq <- log(79.5); label("Intercompartmental clearance Q (L/h)") # Table S1 Q 79.5 L/h (RSE 6%); ESM 5 THETA(4) 79.5
     lvp <- log(519); label("Peripheral plasma volume V4 (L)") # Table S1 VP 519 L (RSE 6%); ESM 5 THETA(5) 519
-    lqh <- fixed(log(90)); label("Hepatic blood flow QH (L/h)") # Table S1 QH 90 L/h (FIX); ESM 5 'QH=90'
+    lq_liver <- fixed(log(90)); label("Hepatic blood flow QH (L/h)") # Table S1 QH 90 L/h (FIX); ESM 5 'QH=90'
     lv_liver <- fixed(log(1.55)); label("Liver volume VL (L)") # ESM 5 Model 3 'VL=1.55 ; BASED ON MEAN CALCULATED LIVER VOLUME'
     lfu <- fixed(log(0.27)); label("Unbound plasma fraction fu (fraction)") # ESM 5 'FU=0.27*EXP(ETA(5))'
-    e_pred_dose_high_clint <- 0.44; label("Fractional increase in CLint with prednisolone >= 20 mg/day (fraction)") # Table S1 'Increase in CLint due high dose prednisolone' 44% (RSE 9%); ESM 5 THETA(6) 1.44 = 1 + 0.44
+    cov_pred_dose_high_clint <- 0.44; label("Fractional increase in CLint with prednisolone >= 20 mg/day (fraction)") # Table S1 'Increase in CLint due high dose prednisolone' 44% (RSE 9%); ESM 5 THETA(6) 1.44 = 1 + 0.44
 
     # Erythrocyte binding constants, hardcoded in the ESM 5 code as
     # 'DERIVED MG/L'; converted to ug/L here (x 1000).
@@ -136,9 +136,9 @@ Zwart_2021_everolimus_model3 <- function() {
 
     pred_high <- (PRED_DOSE >= 20)
     fu <- exp(lfu + etalfu)
-    qh <- exp(lqh)
-    qhp <- qh * (1 - hct_frac)
-    clint <- exp(lclint + etalclint) * (1 + e_pred_dose_high_clint * pred_high)
+    q_liver <- exp(lq_liver)
+    qhp <- q_liver * (1 - hct_frac)
+    clint <- exp(lclint + etalclint) * (1 + cov_pred_dose_high_clint * pred_high)
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
     vp <- exp(lvp)

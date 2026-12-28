@@ -91,8 +91,8 @@ final 106 L), so no value is taken from them.
 | Both | Allometry `(WT/70)^0.75` on CL/F and Q/F, `(WT/70)^1` on Vc/F and Vp/F | fixed | Methods, Pharmacokinetic models; MPA control stream `ECOV`, `DCOV` |
 | Both | Fixed random effects `omega = 0.01` (tacrolimus ka, Vp, tlag; MPA Q, ka, tlag) | fixed | control stream `$OMEGA 0.01 FIX` |
 | Acute rejection | Intercept (`logit_ref`) | -5.89 | Table 5, beta0 |
-| Acute rejection | miR155-5p slope (`e_mir155_urine_logit`) | 3.51 per 2^-dCq unit | Table 5, beta1 |
-| Acute rejection | `logit = logit_ref + e_mir155_urine_logit * MIR155_URINE`; `prob = expit(logit)` | n/a | Table 5 equation; control stream `$PRED` |
+| Acute rejection | miR155-5p slope (`cov_mir155_urine_logit`) | 3.51 per 2^-dCq unit | Table 5, beta1 |
+| Acute rejection | `logit = logit_ref + cov_mir155_urine_logit * MIR155_URINE`; `prob = expit(logit)` | n/a | Table 5 equation; control stream `$PRED` |
 | Acute rejection | No between-subject variability | omega 0 | control stream `$OMEGA 0 FIX` |
 
 ## Reading of the BSV column
@@ -421,7 +421,7 @@ stopifnot(nrow(ar_data) == 183, sum(ar_data$ar) == 8)
 ```{r ar-refit}
 refit <- glm(ar ~ mir155, family = binomial(), data = ar_data)
 refit_tab <- data.frame(
-  parameter = c("beta0 (logit_ref)", "beta1 (e_mir155_urine_logit)"),
+  parameter = c("beta0 (logit_ref)", "beta1 (cov_mir155_urine_logit)"),
   table5 = c(-5.89, 3.51),
   table5_rse_pct = c(15, 24),
   refit = unname(coef(refit)),

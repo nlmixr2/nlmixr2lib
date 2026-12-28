@@ -90,22 +90,22 @@ Vet_2016_midazolam <- function() {
     lvp <- log(5.44)          ; label("Peripheral volume of distribution V2 (L)")                       # .lst line 455 TH 4 = 5.44E+00
 
     # Allometric exponents on body weight (estimated, not theory-fixed) for CL and V1.
-    e_wt_cl  <- 1.02          ; label("WT exponent on CL; reference 5 kg (unitless)")  # .lst line 455 TH 5 = 1.02E+00
-    e_wt_vc  <- 1.34          ; label("WT exponent on V1; reference 5 kg (unitless)")  # .lst line 455 TH 6 = 1.34E+00
+    cov_wt_cl  <- 1.02          ; label("WT exponent on CL; reference 5 kg (unitless)")  # .lst line 455 TH 5 = 1.02E+00
+    cov_wt_vc  <- 1.34          ; label("WT exponent on V1; reference 5 kg (unitless)")  # .lst line 455 TH 6 = 1.34E+00
 
     # Per-stratum CL shifts on the log scale relative to the ORG_FAIL_COUNT = 0 reference. Each
     # value is `log(THETA(k) / THETA(1))` for k = 7, 8, 9, 10, with THETA(1) = 1.6 (the
     # ORG_FAIL_COUNT = 0 typical CL). The numerical shifts are pre-computed below to avoid an
     # arithmetic step in `ini()`; the .lst line 455 source THETAs are quoted in each
     # comment for traceability.
-    e_orgf1_cl    <- -0.2154  ; label("Additive shift in log(CL) when ORG_FAIL_COUNT = 1 (unitless)")     # log(1.29  / 1.60) ; .lst TH 7  = 1.29E+00
-    e_orgf2_cl    <- -0.5141  ; label("Additive shift in log(CL) when ORG_FAIL_COUNT = 2 (unitless)")     # log(0.957 / 1.60) ; .lst TH 8  = 9.57E-01
-    e_orgf3_cl    <- -0.6420  ; label("Additive shift in log(CL) when ORG_FAIL_COUNT = 3 (unitless)")     # log(0.842 / 1.60) ; .lst TH 9  = 8.42E-01
-    e_orgf_ge4_cl <- -0.8585  ; label("Additive shift in log(CL) when ORG_FAIL_COUNT >= 4 (unitless)")    # log(0.678 / 1.60) ; .lst TH 10 = 6.78E-01
+    cov_orgf1_cl    <- -0.2154  ; label("Additive shift in log(CL) when ORG_FAIL_COUNT = 1 (unitless)")     # log(1.29  / 1.60) ; .lst TH 7  = 1.29E+00
+    cov_orgf2_cl    <- -0.5141  ; label("Additive shift in log(CL) when ORG_FAIL_COUNT = 2 (unitless)")     # log(0.957 / 1.60) ; .lst TH 8  = 9.57E-01
+    cov_orgf3_cl    <- -0.6420  ; label("Additive shift in log(CL) when ORG_FAIL_COUNT = 3 (unitless)")     # log(0.842 / 1.60) ; .lst TH 9  = 8.42E-01
+    cov_orgf_ge4_cl <- -0.8585  ; label("Additive shift in log(CL) when ORG_FAIL_COUNT >= 4 (unitless)")    # log(0.678 / 1.60) ; .lst TH 10 = 6.78E-01
 
     # CRP power effect on CL with reference 32 mg/L. Negative exponent reflects reduced
     # midazolam clearance under elevated systemic inflammation (Vet 2016 paper finding).
-    e_crp_cl <- -0.312        ; label("CRP exponent on CL; reference 32 mg/L (unitless)")  # .lst line 455 TH 11 = -3.12E-01
+    cov_crp_cl <- -0.312        ; label("CRP exponent on CL; reference 32 mg/L (unitless)")  # .lst line 455 TH 11 = -3.12E-01
 
     # Inter-individual variability (IIV). NONMEM `$OMEGA` diagonals on CL and V1 only;
     # Q and V2 carry no IIV in the .mod. Variances reported on the log-normal internal
@@ -143,7 +143,7 @@ Vet_2016_midazolam <- function() {
     orgf3    <- (ORG_FAIL_COUNT == 3)
     orgf_ge4 <- (ORG_FAIL_COUNT >= 4)
 
-    cl_orgf_shift <- orgf1 * e_orgf1_cl + orgf2 * e_orgf2_cl + orgf3 * e_orgf3_cl + orgf_ge4 * e_orgf_ge4_cl
+    cl_orgf_shift <- orgf1 * cov_orgf1_cl + orgf2 * cov_orgf2_cl + orgf3 * cov_orgf3_cl + orgf_ge4 * cov_orgf_ge4_cl
 
     # 2. Decompose the integer-valued OCC column into binary indicators for IOV
     # multiplexing on log-CL. Vet 2016 derives OCC from cumulative TIME (hours since
@@ -161,8 +161,8 @@ Vet_2016_midazolam <- function() {
     # 3. Individual PK parameters with allometric WT scaling, the per-stratum
     # ORG_FAIL_COUNT CL shift, the CRP power effect on CL, and the IOV multiplexing
     # on log-CL.
-    cl <- exp(lcl + etalcl + cl_orgf_shift + iov_cl) * (WT / 5)^e_wt_cl * (CRP / 32)^e_crp_cl
-    vc <- exp(lvc + etalvc) * (WT / 5)^e_wt_vc
+    cl <- exp(lcl + etalcl + cl_orgf_shift + iov_cl) * (WT / 5)^cov_wt_cl * (CRP / 32)^cov_crp_cl
+    vc <- exp(lvc + etalvc) * (WT / 5)^cov_wt_vc
     q  <- exp(lq)
     vp <- exp(lvp)
 

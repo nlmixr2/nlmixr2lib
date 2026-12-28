@@ -143,12 +143,12 @@ Liu_2022_tacrolimus <- function() {
     lfdepot <- log(0.19); label("Oral bioavailability (fraction)") # Table 3 F = 0.19 (RSE 13.01%)
 
     # Covariate effects (Liu 2022 Table 3 and Eqs. 4-5)
-    e_wt_cl <- 0.56; label("Power exponent of body weight on CL (unitless)") # Table 3 theta WT,CL = 0.56 (RSE 25.65%)
-    e_hct_cl <- -0.66; label("Power exponent of hematocrit on CL (unitless)") # Table 3 theta Hct,CL = -0.66 (RSE 24.78%)
-    e_conmed_azole_cl <- -0.40; label("Exponential effect of concomitant azole antifungal on CL (unitless)") # Table 3 theta CZ,CL = -0.40 (RSE 12.54%)
-    e_conmed_caspofungin_cl <- 0.16; label("Exponential effect of concomitant caspofungin on CL (unitless)") # Table 3 theta CPFG,CL = 0.16 (RSE 46.65%)
-    e_pod_cl <- -0.32; label("Exponential effect of post-transplant day >= 28 on CL (unitless)") # Table 3 theta PTD,CL = -0.32 (RSE 38.32%)
-    e_hct_vc <- -0.66; label("Power exponent of hematocrit on V (unitless)") # Table 3 theta Hct,V = -0.66 (RSE 24.61%)
+    cov_wt_cl <- 0.56; label("Power exponent of body weight on CL (unitless)") # Table 3 theta WT,CL = 0.56 (RSE 25.65%)
+    cov_hct_cl <- -0.66; label("Power exponent of hematocrit on CL (unitless)") # Table 3 theta Hct,CL = -0.66 (RSE 24.78%)
+    cov_conmed_azole_cl <- -0.40; label("Exponential effect of concomitant azole antifungal on CL (unitless)") # Table 3 theta CZ,CL = -0.40 (RSE 12.54%)
+    cov_conmed_caspofungin_cl <- 0.16; label("Exponential effect of concomitant caspofungin on CL (unitless)") # Table 3 theta CPFG,CL = 0.16 (RSE 46.65%)
+    cov_pod_cl <- -0.32; label("Exponential effect of post-transplant day >= 28 on CL (unitless)") # Table 3 theta PTD,CL = -0.32 (RSE 38.32%)
+    cov_hct_vc <- -0.66; label("Power exponent of hematocrit on V (unitless)") # Table 3 theta Hct,V = -0.66 (RSE 24.61%)
 
     # IIV: exponential (Methods Eq. 1); Table 3 reports omega^2 (variances)
     etalcl ~ 0.06 # Table 3 omega2 CL = 0.06 (RSE 22.56%)
@@ -167,12 +167,12 @@ Liu_2022_tacrolimus <- function() {
     # fraction centring values 0.296 and 0.289 become 29.6 and 28.9.
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) *
-      (WT / 17.8)^e_wt_cl *
-      (HCT / 29.6)^e_hct_cl *
-      exp(e_conmed_azole_cl * CONMED_AZOLE) *
-      exp(e_conmed_caspofungin_cl * CONMED_CASPOFUNGIN) *
-      exp(e_pod_cl * ptd_late)
-    vc <- exp(lvc + etalvc) * (HCT / 28.9)^e_hct_vc
+      (WT / 17.8)^cov_wt_cl *
+      (HCT / 29.6)^cov_hct_cl *
+      exp(cov_conmed_azole_cl * CONMED_AZOLE) *
+      exp(cov_conmed_caspofungin_cl * CONMED_CASPOFUNGIN) *
+      exp(cov_pod_cl * ptd_late)
+    vc <- exp(lvc + etalvc) * (HCT / 28.9)^cov_hct_vc
     fdepot <- exp(lfdepot + etalfdepot)
 
     kel <- cl / vc

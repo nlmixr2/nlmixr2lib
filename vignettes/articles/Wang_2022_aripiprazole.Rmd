@@ -80,13 +80,13 @@ table below collects them.
 | `lr_depot` (R1, zero-order oral input rate) | 9.33 mg/h (fixed) | Table 1, row "R1: infusion rate of oral dose into depot compartment (mg/h)" |
 | `lka_oral` | 0.540 /h (fixed) | Table 1, row "Ka: oral first-order absorption rate (1/h)" |
 | `lka_im` | 0.000904 /h (%RSE 5.3) | Table 1, row "IM Ka: AOM first-order absorption rate (1/h)" |
-| `e_bmi_ka_im` | -0.975 (%RSE 11.5) | Table 1, row "IM Ka: power for (BMI/28)" |
-| `e_sexf_ka_im` | 0.346 (%RSE 28.9) | Table 1, row "IM Ka: proportional shift for men" |
+| `cov_bmi_ka_im` | -0.975 (%RSE 11.5) | Table 1, row "IM Ka: power for (BMI/28)" |
+| `cov_sexf_ka_im` | 0.346 (%RSE 28.9) | Table 1, row "IM Ka: proportional shift for men" |
 | `lfdepot_im` (F2) | 1.48 (%RSE 4.9) | Table 1, row "F2: relative bioavailability for AOM" |
 | `lcl_em` | 3.71 L/h (%RSE 4.0) | Table 1, row "CL/F: clearance for EM (L/h)" |
 | `lcl_pm` | 1.88 L/h (%RSE 6.9) | Table 1, row "CL/F: clearance for PM (L/h)" |
-| `e_cyp2d6_inh_cl` | -0.511 (fixed) | Table 1, row "CL/F: proportional change in CL/F for CYP2D6 inhibitor" |
-| `e_cyp3a4_inh_cl` | -0.237 (fixed) | Table 1, row "CL/F: proportional change in CL/F for CYP3A4 inhibitor" |
+| `cov_cyp2d6_inh_cl` | -0.511 (fixed) | Table 1, row "CL/F: proportional change in CL/F for CYP2D6 inhibitor" |
+| `cov_cyp3a4_inh_cl` | -0.237 (fixed) | Table 1, row "CL/F: proportional change in CL/F for CYP3A4 inhibitor" |
 | `lvc` | 93.4 L (%RSE 8.8) | Table 1, row "Vc/F: central volume (L)" |
 | `lq` | 0.591 L/h (fixed) | Table 1, row "Q1/F: intercompartmental CL/F (L/h)" |
 | `lvp` | 118 L (fixed) | Table 1, row "Vp1/F: peripheral volume (L)" |
@@ -109,8 +109,8 @@ table below collects them.
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | `lhaz_base` | -6.256 (= -1 x 6.256; SE 0.1474, 95% CI 5.97-6.55) | Table 2, row "Intercept" |
-| `e_cmin_haz` | -1.484 (= -1 x 1.484; SE 0.2177, 95% CI 1.06-1.91) | Table 2, row "Predicted aripiprazole (Cmin >= 95 ng/mL) proximate to the event" |
-| Hazard ratio `exp(-e_cmin_haz)` = 4.41 (95% CI 2.89-6.75) | 4.41 | Table 2, row "Calculated hazard ratio of expected survival time" |
+| `cov_cmin_haz` | -1.484 (= -1 x 1.484; SE 0.2177, 95% CI 1.06-1.91) | Table 2, row "Predicted aripiprazole (Cmin >= 95 ng/mL) proximate to the event" |
+| Hazard ratio `exp(-cov_cmin_haz)` = 4.41 (95% CI 2.89-6.75) | 4.41 | Table 2, row "Calculated hazard ratio of expected survival time" |
 | 95 ng/mL threshold | 95 ng/mL | Results, "Exposure-Response Analysis of Time to Relapse" |
 | Exponential (constant-hazard) functional form | n/a | Results, "Exposure-Response Analysis of Time to Relapse" |
 | Time unit = days | n/a | Figures 5 and 6 x-axis label, "Time to Relapse (days)" |
@@ -123,7 +123,7 @@ constant hazard is the reciprocal of the expected survival time, so the
 log-hazard parameters are the negatives of the printed ones. The sign is
 confirmed by the paper's own derived quantity: `exp(1.484) = 4.41` must be a
 hazard *reduction* for subjects at or above the threshold, which is exactly what
-`exp(-e_cmin_haz)` gives below.
+`exp(-cov_cmin_haz)` gives below.
 
 # Virtual cohort
 
@@ -613,7 +613,7 @@ stopifnot(
 
 - **Sex coding is inverted relative to the paper.** Wang 2022 writes the AOM Ka
   covariate on a `Male` indicator; the canonical column is `SEXF` (1 = female),
-  so the model applies `(1 + e_sexf_ka_im * (1 - SEXF))`. This is an exact
+  so the model applies `(1 + cov_sexf_ka_im * (1 - SEXF))`. This is an exact
   re-expression, verified above by reproducing the paper's own AOM absorption
   half-lives (31.95 versus "about 32" days for women; 23.74 versus "about 24"
   days for men).

@@ -85,8 +85,8 @@ and deviations*.
 | `lq2` (Q3) | 0.266 L/min | Table 4, `Q3` |
 | Allometric scaling form | `(WT / 62)^b` | Equation 3 |
 | `wt_ref` | 62 kg | Supplement S2 `$PK` (`WEIGHTBL/62`) and its `$THETA` labels |
-| `e_wt_cl`, `e_wt_q`, `e_wt_q2` | 0.75 (fixed) | Equation 3 text; `FIX` on THETA(7), (10), (12) |
-| `e_wt_vc`, `e_wt_vp`, `e_wt_vp2` | 1 (fixed) | Equation 3 text; `FIX` on THETA(8), (9), (11) |
+| `cov_wt_cl`, `cov_wt_q`, `cov_wt_q2` | 0.75 (fixed) | Equation 3 text; `FIX` on THETA(7), (10), (12) |
+| `cov_wt_vc`, `cov_wt_vp`, `cov_wt_vp2` | 1 (fixed) | Equation 3 text; `FIX` on THETA(8), (9), (11) |
 | IIV form | exponential | Equation 4 |
 | `etalcl` / `etalvc` block | 0.0203; 0.00948; 0.00546 | Table 4 IIV rows; `$OMEGA BLOCK(2)` #1 |
 | `etalvp` / `etalq` block | 0.0509; 0.0555; 0.107 | Table 4 IIV rows; `$OMEGA BLOCK(2)` #2 |

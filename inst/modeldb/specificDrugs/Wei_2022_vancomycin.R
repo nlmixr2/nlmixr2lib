@@ -119,9 +119,9 @@ Wei_2022_vancomycin <- function() {
     # gives it with no RSE or CI in every column.
     lvc <- fixed(log(60.2)); label("Volume of distribution (L)") # Table 3: V = 60.2 L, fixed; Eq. (6); Methods 2.2.1
 
-    e_crcl_cl <- 0.80; label("Power exponent of (eGFR/115.2) on CL (unitless)") # Table 3 'eGFR on CL' = 0.80 (RSE 4.30%, 95% CI 0.74-0.87); Eq. (5)
-    e_wt_cl <- 0.30; label("Power exponent of (WT/70) on CL (unitless)") # Table 3 'BW on CL' = 0.30 (RSE 20.19%, 95% CI 0.18-0.42); Eq. (5)
-    e_conmed_mannitol_cl <- 0.13; label("Exponential effect of concomitant mannitol on CL (unitless)") # Table 3 'Mannitol on CL' = 0.13 (RSE 17.85%, 95% CI 0.08-0.17); Eq. (5) e^A, A = 0.13
+    cov_crcl_cl <- 0.80; label("Power exponent of (eGFR/115.2) on CL (unitless)") # Table 3 'eGFR on CL' = 0.80 (RSE 4.30%, 95% CI 0.74-0.87); Eq. (5)
+    cov_wt_cl <- 0.30; label("Power exponent of (WT/70) on CL (unitless)") # Table 3 'BW on CL' = 0.30 (RSE 20.19%, 95% CI 0.18-0.42); Eq. (5)
+    cov_conmed_mannitol_cl <- 0.13; label("Exponential effect of concomitant mannitol on CL (unitless)") # Table 3 'Mannitol on CL' = 0.13 (RSE 17.85%, 95% CI 0.08-0.17); Eq. (5) e^A, A = 0.13
 
     # IIV: exponential model (Eq. 1) on CL only. Table 3 reports 'IIV CL (CV%)'
     # = 21.45; omega^2 = log(1 + 0.2145^2). See the vignette for the check of
@@ -135,8 +135,8 @@ Wei_2022_vancomycin <- function() {
   })
 
   model({
-    cl <- exp(lcl + etalcl) * (CRCL / 115.2)^e_crcl_cl * (WT / 70)^e_wt_cl *
-      exp(e_conmed_mannitol_cl * CONMED_MANNITOL)
+    cl <- exp(lcl + etalcl) * (CRCL / 115.2)^cov_crcl_cl * (WT / 70)^cov_wt_cl *
+      exp(cov_conmed_mannitol_cl * CONMED_MANNITOL)
     vc <- exp(lvc)
 
     kel <- cl / vc

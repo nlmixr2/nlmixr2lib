@@ -239,10 +239,10 @@ Keunecke_2020_regorafenib_phase3 <- function() {
     # See the covariateData notes for the two independent checks that fix
     # the BMI parameterisation and the sign of the sex effect.
     # ---------------------------------------------------------------------
-    e_sexf_cl    <- fixed(0.169); label("Fractional reduction in parent clearance for female sex (unitless)")  # Keunecke 2020 Table 3: Sex on regorafenib clearance = 0.169, Fixed; Appendix Section 3.1 "women had on average a 17% lower CLP than men (2.53 L h-1 and 3.05 L h-1)"
-    e_bmi_cl     <- fixed(-0.363); label("Exponential coefficient for median-normalised BMI on parent clearance (unitless)")  # Keunecke 2020 Table 3: BMI on regorafenib clearance = -0.363, Fixed; Appendix Section 3.1 "The coefficient of the exponential term was estimated at -0.363 ... an expected 0.15% higher CLP for a patient with a 0.1 kg m-2 reduced BMI"
-    e_sexf_cl_m2 <- 0.380; label("Fractional reduction in M-2 clearance for female sex (unitless)")  # Keunecke 2020 Table 3: Sex on M-2 clearance = 0.380, SE 0.0192, RSE 5.06%, 95% CI 0.342 to 0.418
-    e_sexf_cl_m5 <- 0.761; label("Fractional reduction in M-5 clearance for female sex (unitless)")  # Keunecke 2020 Table 3: Sex on M-5 clearance = 0.761, SE 0.0387, RSE 5.08%, 95% CI 0.685 to 0.837
+    cov_sexf_cl    <- fixed(0.169); label("Fractional reduction in parent clearance for female sex (unitless)")  # Keunecke 2020 Table 3: Sex on regorafenib clearance = 0.169, Fixed; Appendix Section 3.1 "women had on average a 17% lower CLP than men (2.53 L h-1 and 3.05 L h-1)"
+    cov_bmi_cl     <- fixed(-0.363); label("Exponential coefficient for median-normalised BMI on parent clearance (unitless)")  # Keunecke 2020 Table 3: BMI on regorafenib clearance = -0.363, Fixed; Appendix Section 3.1 "The coefficient of the exponential term was estimated at -0.363 ... an expected 0.15% higher CLP for a patient with a 0.1 kg m-2 reduced BMI"
+    cov_sexf_cl_m2 <- 0.380; label("Fractional reduction in M-2 clearance for female sex (unitless)")  # Keunecke 2020 Table 3: Sex on M-2 clearance = 0.380, SE 0.0192, RSE 5.06%, 95% CI 0.342 to 0.418
+    cov_sexf_cl_m5 <- 0.761; label("Fractional reduction in M-5 clearance for female sex (unitless)")  # Keunecke 2020 Table 3: Sex on M-5 clearance = 0.761, SE 0.0387, RSE 5.08%, 95% CI 0.685 to 0.837
 
     # Ratio of the M-5 to the M-2 clearance random-effect SD. Appendix
     # Section 3.3: the variance of IIV on CL_M-5 could not be estimated
@@ -300,10 +300,10 @@ Keunecke_2020_regorafenib_phase3 <- function() {
     #    median of 24.5 kg/m^2 (Appendix Table A2). The normalisation is what
     #    reproduces the Appendix's "0.15% higher CL_P per 0.1 kg/m^2 lower
     #    BMI": 0.363 / 24.5 * 0.1 = 0.148%.
-    sex_cl    <- 1 - e_sexf_cl    * SEXF
-    sex_cl_m2 <- 1 - e_sexf_cl_m2 * SEXF
-    sex_cl_m5 <- 1 - e_sexf_cl_m5 * SEXF
-    bmi_cl    <- exp(e_bmi_cl * (BMI - 24.5) / 24.5)
+    sex_cl    <- 1 - cov_sexf_cl    * SEXF
+    sex_cl_m2 <- 1 - cov_sexf_cl_m2 * SEXF
+    sex_cl_m5 <- 1 - cov_sexf_cl_m5 * SEXF
+    bmi_cl    <- exp(cov_bmi_cl * (BMI - 24.5) / 24.5)
 
     # 2. Formation fractions. Individual logit-scale values collected on their
     #    own lines so the etas stay mu-referenced, then inverse-logit back onto

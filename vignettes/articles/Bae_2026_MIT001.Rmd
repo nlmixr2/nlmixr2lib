@@ -70,14 +70,14 @@ review.
 |---|---|---|
 | Three-compartment structure, first-order SC absorption, no lag | n/a | Figure 1; Results "Pharmacokinetic Model" |
 | `lcl` (CL, typical) | 2.17 L/h | Table 2, theta1 |
-| `e_alt_cl` (ALT exponent on CL) | -0.176 | Table 2, theta2 |
+| `cov_alt_cl` (ALT exponent on CL) | -0.176 | Table 2, theta2 |
 | `CL = 2.17 * (ALT / 16)^-0.176` | n/a | Table 2, footnote a |
 | `lvc` (V1) | 6.89 L | Table 2, V1 |
 | `lvp` (V2, typical) | 23.6 L | Table 2, theta3 |
-| `e_wt_vp` (WT exponent on V2) | 1 (structural, not estimated) | Table 2, footnote b -- prints no exponent |
+| `cov_wt_vp` (WT exponent on V2) | 1 (structural, not estimated) | Table 2, footnote b -- prints no exponent |
 | `V2 = 23.6 * (WT / 68.4)` | n/a | Table 2, footnote b |
 | `lvp2` (V3, typical) | 68.3 L | Table 2, theta4 |
-| `e_wt_vp2` (WT exponent on V3) | 0.742 | Table 2, theta5 |
+| `cov_wt_vp2` (WT exponent on V3) | 0.742 | Table 2, theta5 |
 | `V3 = 68.3 * (WT / 68.4)^0.742` | n/a | Table 2, footnote c |
 | `lq` (Q12) | 108 L/h | Table 2, Q12 |
 | `lq2` (Q13) | 32.9 L/h | Table 2, Q13 |
@@ -223,7 +223,7 @@ ALT_SIM <- 40
 # Cavg depends only on CL and F: no weight covariate was retained on CL, so
 # WT does not enter this closed form.
 cavg_closed_form <- function(dose, ALT = ALT_SIM) {
-  cl <- CL_typ * (ALT / 16)^th[["e_alt_cl"]]
+  cl <- CL_typ * (ALT / 16)^th[["cov_alt_cl"]]
   length(DOSE_DAYS) * dose * F_model * 1000 / (WEEK * cl)
 }
 

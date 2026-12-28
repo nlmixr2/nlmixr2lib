@@ -63,7 +63,7 @@ every Table 3 CV% as `100 * sqrt(variance)`.
 | `lmtt` | log(3.39) h | Table 3 'MTT'; S2 `$THETA(7)` |
 | `lntr` | log(1.58) | Table 3 'Ntrans'; S2 `$THETA(8)` |
 | `lfdepot` | fixed(log(0.23)) | Table 3 'F (fixed)'; S2 `$THETA(6)` FIX |
-| `e_wt_cl_q`, `e_wt_vc_vp` | fixed 0.75, fixed 1 | Methods 2.6; S2 `$PK` |
+| `cov_wt_cl_q`, `cov_wt_vc_vp` | fixed 0.75, fixed 1 | Methods 2.6; S2 `$PK` |
 | `etalcl` | 0.116 | Table 3 34%; S2 `$OMEGA` |
 | `etalvc` | 1.99 | Table 3 141%; S2 `$OMEGA` |
 | `etalq` | 0.0571 | Table 3 24%; S2 `$OMEGA` |
@@ -71,7 +71,7 @@ every Table 3 CV% as `100 * sqrt(variance)`.
 | `etalfdepot` | 0.131 | Table 3 36%; S2 `$OMEGA` |
 | `etaiov_fdepot_1..3` | 0.0388 (2, 3 SAME) | Table 3 'IOV F (block)' 19.7%; S2 `$OMEGA BLOCK(1)` + `SAME` |
 | `propSd` | 0.10536 | Table 3 'Whole blood' 10.5%; S2 `$SIGMA` 0.0111 |
-| `propSdDbs` | 0.24900 | Table 3 'DBS' 24.9%; S2 `$SIGMA` 0.062 |
+| `propSd_dbs` | 0.24900 | Table 3 'DBS' 24.9%; S2 `$SIGMA` 0.062 |
 | `ktr = (ntr + 1) / mtt` | n/a | S2 `$PK` `KTR` |
 | `lnfac` (Stirling log(ntr!)) | n/a | S2 `$PK` `LNFAC` |
 | `d/dt(depot)` Savic input | n/a | S2 `$DES` `DADT(1)` |

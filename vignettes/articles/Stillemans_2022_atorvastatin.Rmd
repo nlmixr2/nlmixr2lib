@@ -78,8 +78,8 @@ here.
 | `lvc` (Vc/F) | log(1960) L | Table 3, theta Vc |
 | `lvp` (Vp/F) | log(3900) L | Table 3, theta Vp |
 | `lka` (ka) | fixed(log(2.5)) 1/h | Table 3 (fixed); Results, Structural model |
-| `e_snp_slco1b1_rs4149056_het_cl` | -0.402 | Table 3, theta SLCO1B1 521TC |
-| `e_snp_slco1b1_rs4149056_hom_cl` | -0.041 | Table 3, theta SLCO1B1 521CC |
+| `cov_snp_slco1b1_rs4149056_het_cl` | -0.402 | Table 3, theta SLCO1B1 521TC |
+| `cov_snp_slco1b1_rs4149056_hom_cl` | -0.041 | Table 3, theta SLCO1B1 521CC |
 | `etalcl_invest` | 0.0677 (variance) | Results, Covariate analysis; Table 3 prints 0.068 |
 | `etalcl_support` | 0.195 (variance) | Table 3, omega CL support |
 | `etalq` | 0.715 (variance) | Table 3, omega Q |

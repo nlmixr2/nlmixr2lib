@@ -65,7 +65,7 @@ Xu_2026_caspofungin <- function() {
         "modelling (forward P < 0.05, backward P < 0.01), and only on the",
         "central volume: dOFV = -13.262, P < 0.001 (Results, 'Population",
         "pharmacokinetics analysis'). Encoded as the power-of-indicator",
-        "multiplier e_ecmo_status_vc^ECMO_STATUS so V1 is multiplied by 18.2",
+        "multiplier cov_ecmo_status_vc^ECMO_STATUS so V1 is multiplied by 18.2",
         "when the patient is cannulated, following the Kang 2020 cefpirome",
         "and Watt 2015 fluconazole precedent in the register entry.",
         "The 18.2-FOLD reading (as opposed to a 1 + 18.2 = 19.2-fold",
@@ -344,7 +344,7 @@ Xu_2026_caspofungin <- function() {
     # bootstrap interval ('/' in both columns).
     #
     # ONE exponent is SHARED between CL and Q, and one between V1 and V2 --
-    # hence the shared-exponent names e_bsa_cl_q and e_bsa_vc_vp rather than
+    # hence the shared-exponent names cov_bsa_cl_q and cov_bsa_vc_vp rather than
     # four separate parameters. The evidence is the Table S6 column headers,
     # which are literally 'power_CL/Q' and 'power_V1/V2', and the
     # supplemental control stream for the companion design model, which
@@ -353,27 +353,27 @@ Xu_2026_caspofungin <- function() {
     # 'exponential 1 for volume of distribution and 0.66 for clearance'.
     # -----------------------------------------------------------------------
 
-    e_bsa_cl_q <- fixed(0.66)
+    cov_bsa_cl_q <- fixed(0.66)
     label("Allometric exponent on (BSA / 0.79) for CL and Q (unitless)")
     # Table 2: BSA_CL = 0.66 FIX. Discussion: 'our current study identified a
     # fixed BSA-exponent of 0.66, consistent with allometric theory, and
     # demonstrated stability across a wider PICU cohort (0.33-16 years, BSA
     # 0.29-1.89 m2)'. Table S6 run 5 is the winning run.
 
-    e_bsa_vc_vp <- fixed(1)
+    cov_bsa_vc_vp <- fixed(1)
     label("Allometric exponent on (BSA / 0.79) for V1 and V2 (unitless)")
     # Table 2: BSA_V = 1 FIX. Abstract: 'exponential 1 for volume of
     # distribution'. Table S6 run 5 column 'power_V1/V2'.
 
     # -----------------------------------------------------------------------
     # ECMO effect on the central volume, applied in model() as the
-    # power-of-indicator multiplier e_ecmo_status_vc^ECMO_STATUS so that V1
+    # power-of-indicator multiplier cov_ecmo_status_vc^ECMO_STATUS so that V1
     # is multiplied by 18.2 for a cannulated patient and left unchanged
     # otherwise. This follows the Kang_2020_cefpirome.R and
     # Watt_2015_fluconazole.R encoding in the ECMO_STATUS register entry.
     # -----------------------------------------------------------------------
 
-    e_ecmo_status_vc <- 18.2
+    cov_ecmo_status_vc <- 18.2
     label("Multiplicative factor on V1 for ECMO_STATUS = 1 (vs 0) (unitless)")
     # Table 2: ECMO_V1 = 18.2 (RSE 62%); bootstrap median 17.8
     # (95% CI 4.00-298.30). Estimated, not fixed. The multiplicative
@@ -457,15 +457,15 @@ Xu_2026_caspofungin <- function() {
     # (Results: 'scaled to a 0.79 m 2 individual'). One shared exponent for
     # the two clearances and one for the two volumes -- see the ini() block
     # and covariateData$BSA$notes.
-    bsa_cl_factor <- (BSA / 0.79)^e_bsa_cl_q
-    bsa_v_factor  <- (BSA / 0.79)^e_bsa_vc_vp
+    bsa_cl_factor <- (BSA / 0.79)^cov_bsa_cl_q
+    bsa_v_factor  <- (BSA / 0.79)^cov_bsa_vc_vp
 
     # Individual disposition parameters. Exponential IIV on CL and V1 only;
     # Q and V2 carry no random effect in the final model (Table 2 lists IIV
-    # rows for CL and V1 alone). ECMO multiplies V1 by e_ecmo_status_vc when
+    # rows for CL and V1 alone). ECMO multiplies V1 by cov_ecmo_status_vc when
     # ECMO_STATUS = 1 and by 1 when it is 0.
     cl <- exp(lcl + etalcl) * bsa_cl_factor
-    vc <- exp(lvc + etalvc) * bsa_v_factor * e_ecmo_status_vc^ECMO_STATUS
+    vc <- exp(lvc + etalvc) * bsa_v_factor * cov_ecmo_status_vc^ECMO_STATUS
     q  <- exp(lq)           * bsa_cl_factor
     vp <- exp(lvp)          * bsa_v_factor
 

@@ -1,0 +1,39 @@
+names:
+- DIS_NVAF
+type: binary
+scope: specific
+units: (binary)
+description: '1 = subject enrolled with nonvalvular atrial fibrillation (NVAF), 0
+  = non-NVAF cohort. "Nonvalvular" is the therapeutically load-bearing qualifier for
+  this indication, not a stylistic one: the direct oral anticoagulant trials that
+  define the population (ARISTOTLE, AVERROES, ROCKET-AF, RE-LY, ENGAGE AF-TIMI 48)
+  all excluded atrial fibrillation secondary to moderate-to-severe mitral stenosis
+  or a prosthetic heart valve, because a DOAC is not indicated in those patients.
+  A model carrying this indicator is describing the trial population that qualifier
+  defines.'
+reference_category: 0 (non-NVAF cohort). In a pooled analysis that also carries `DIS_ACS`,
+  the two indicators are mutually exclusive and both zero selects the healthy-volunteer
+  reference; document the complement explicitly per model, because a paper pooling
+  NVAF against a patient rather than a healthy reference gives the same coefficient
+  a different meaning.
+source_aliases:
+- alias: AF
+  note: '`AF` -- the Cirincione 2018 NONMEM control-stream variable, derived from
+    the subject-type column as `AF=0; IF (STYP.EQ.4) AF=1`. Note that the source symbol
+    drops the "nonvalvular" qualifier the canonical keeps; the analysis dataset contains
+    only nonvalvular subjects, so the two are the same column.'
+  from: bullet
+example_models:
+- Cirincione_2018_apixaban.R
+- Cirincione_2018_apixaban_asian_subgroups.R
+notes: 'Specific scope until a second independent paper ratifies the name. Sibling
+  of `DIS_ACS` and the broader `DIS_<indication>` family. Distinct from an "any atrial
+  fibrillation" indicator: do not use `DIS_NVAF` for a cohort that admits valvular
+  AF, and do not treat a real-world-database AF flag as an alias without checking
+  the exclusion criteria, because registry cohorts routinely include the valvular
+  patients the trials excluded. When every subject in an analysis has NVAF (e.g. `Lai_2026_rivaroxaban.R`,
+  a single-indication real-world cohort) the indicator is degenerate and no column
+  is needed -- this canonical exists for analyses that pool NVAF subjects with a different
+  population.'
+gloss: canonical for nonvalvular atrial fibrillation cohort indicator
+section: Formulation / assay / study

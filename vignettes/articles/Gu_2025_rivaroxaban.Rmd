@@ -68,17 +68,17 @@ naming its source location; the table below collects them.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lcl` (patient reference) | 8.35 L/h | Table 3, row `CL/F (L/h)`, "Clearance of patient" (%RSE 15.8) |
-| `e_dis_healthy_cl` | log(6.48 / 8.35) = -0.2535 | Table 3, "Clearance of healthy volunteer" = 6.48 L/h; Results 3.2 equation legend `TVCL = 6.48 for healthy volunteer, TVCL = 8.35 for patient` |
+| `cov_dis_healthy_cl` | log(6.48 / 8.35) = -0.2535 | Table 3, "Clearance of healthy volunteer" = 6.48 L/h; Results 3.2 equation legend `TVCL = 6.48 for healthy volunteer, TVCL = 8.35 for patient` |
 | `lvc` | 19.7 L | Table 3, row `V2/F (L)` |
 | `lka` | 0.46 1/h | Table 3, row `Ka (1/h)` |
 | `lq` | 7.64 L/h | Table 3, row `Q/F (L/h)` |
 | `lvp` | 71.8 L | Table 3, row `V3/F (L)` |
 | `ltlag` | 0.168 h | Table 3, row `ALAG (h)` |
 | `lfdepot` | fixed(log(1)) | Table 3, row `F 15mg` = 1 FIX |
-| `e_dose_10mg_fdepot` | fixed(log(1.363)) | Table 3, row `F 10mg` = 1.363 FIX; Results 3.2 ("fixed and not estimated in the subsequent models") |
-| `e_dose_20mg_fdepot` | log(0.537) = -0.6218 | Table 3, row `F 20mg` (%RSE 15.6) |
-| `e_crcl_cl` | 1.53 | Table 3, row `CL_crcl`; reference 97.7 mL/min from the Results 3.2 equation |
-| `e_snp_abcb1_rs1045642_hom_cl` | -0.204 | Results 3.2 equation (`- AA x 0.204`); cross-checks Table 3 row `CL_A642` = 0.815 = exp(-0.204) |
+| `cov_dose_10mg_fdepot` | fixed(log(1.363)) | Table 3, row `F 10mg` = 1.363 FIX; Results 3.2 ("fixed and not estimated in the subsequent models") |
+| `cov_dose_20mg_fdepot` | log(0.537) = -0.6218 | Table 3, row `F 20mg` (%RSE 15.6) |
+| `cov_crcl_cl` | 1.53 | Table 3, row `CL_crcl`; reference 97.7 mL/min from the Results 3.2 equation |
+| `cov_snp_abcb1_rs1045642_hom_cl` | -0.204 | Results 3.2 equation (`- AA x 0.204`); cross-checks Table 3 row `CL_A642` = 0.815 = exp(-0.204) |
 | `etalcl`, `etalvc`, `etalka`, `etalq`, `etalvp`, `etaltlag` | 0.126, 0.350, 0.0773, 0.410, 0.434, 0.602 | Table 3 rows `IIV_CL` 35.5%, `IIV_V2` 59.2%, `IIV_Ka` 27.8%, `IIV_Q` 64%, `IIV_V3` 65.9%, `IIV_ALAG` 77.6%; variance = (pct/100)^2 |
 | `propSd` | 0.263 | Table 3, row `delta` (proportional residual error) = 26.3% |
 | CL covariate equation `CL_i = TVCL x exp(1.53 x ln(CRCL_i / 97.7) - AA x 0.204 + eta_CL)` | n/a | Results section 3.2, printed final-model equation block |

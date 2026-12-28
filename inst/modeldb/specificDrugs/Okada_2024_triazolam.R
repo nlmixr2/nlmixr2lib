@@ -128,13 +128,13 @@ Okada_2024_triazolam <- function() {
     lvc <- log(119)
     label("Apparent volume of distribution at age 30 years (L)")               # Table 3: Vd = theta2 * (age/30)^theta4; theta2 = 119 L (CV 1.86%)
 
-    e_age_vc <- -0.49
+    cov_age_vc <- -0.49
     label("Power-law exponent for age on apparent volume of distribution (unitless)") # Table 3: theta4 = -0.49 (CV 6.53%); form from Eq 1
 
     lcl <- log(0.47)
     label("Weight-normalised apparent clearance at age 30 years (L/h/kg)")     # Table 3: CL = theta3 * (age/30)^theta5 * 1/AUCR; theta3 = 0.47 L/hr/kg (CV 1.92%)
 
-    e_age_cl <- -0.53
+    cov_age_cl <- -0.53
     label("Power-law exponent for age on apparent clearance (unitless)")             # Table 3: theta5 = -0.53 (CV 4.30%); form from Eq 1
 
     propSd <- 0.0620
@@ -169,13 +169,13 @@ Okada_2024_triazolam <- function() {
 
     # Okada 2024 Eq 1 power law, centred at 30 years, instantiated by Table 3
     # as Vd = theta2 * (age/30)^theta4. Vd/F is absolute (L), not per kg.
-    vc <- exp(lvc) * (AGE / 30)^e_age_vc
+    vc <- exp(lvc) * (AGE / 30)^cov_age_vc
 
     # Table 3: CL = theta3 * (age/30)^theta5 * 1/AUCR. theta3 carries units of
     # L/hr/kg, so the per-kilogram value is multiplied by body weight. AUCR is
     # the fold increase in triazolam AUC produced by a co-administered CYP3A
     # inhibitor (Table 1 footnote); AUCR = 1 means no interacting drug.
-    cl <- exp(lcl) * WT * (AGE / 30)^e_age_cl / AUCR
+    cl <- exp(lcl) * WT * (AGE / 30)^cov_age_cl / AUCR
 
     kel <- cl / vc
     ke0 <- exp(lke0)

@@ -98,12 +98,13 @@ Per-parameter origin (also recorded as in-file comments next to each
 | `lcl`           | log(39.9)  | `Output_real_run32150.lst` `FINAL PARAMETER ESTIMATE` THETA(1); identifies the apparent oral CL/F at 50 kg reference (L/h). |
 | `lvc`           | log(82.4)  | `.lst` THETA(2); apparent central V2/F at 50 kg (L). |
 | `lka`           | log(0.474) | `.lst` THETA(3); first-order absorption-rate constant from depot to central, ka (1/h). |
-| `propSd`        | 0.318      | `.lst` THETA(4); proportional residual error (fraction). |
-| `addSd`         | 0.107      | `.lst` THETA(5); additive residual error (mg/L). |
+| `expSd`        | 0.318      | `.lst` THETA(4); residual SD on the log scale. |
+| `addSd`         | 0.107      | `.lst` THETA(5); additive arm (mg/L), divided by the prediction. |
+| `powExp`        | -1 (fixed) | `.mod` `W`: `THETA(5)/F`. |
 | `lvp`           | log(623)   | `.lst` THETA(6); apparent peripheral V3/F at 50 kg (L). |
 | `lq`            | log(34.3)  | `.lst` THETA(7); apparent inter-compartmental clearance Q/F at 50 kg (L/h). |
 | `lmtt`          | log(0.789) | `.lst` THETA(8); mean transit time MTT (h). |
-| `e_hiv_pos_f`   | -0.154     | `.lst` THETA(9); HIV-positive multiplicative effect on bioavailability (fractional change). |
+| `cov_hiv_pos_f`   | -0.154     | `.lst` THETA(9); HIV-positive multiplicative effect on bioavailability (fractional change). |
 | `etalcl`        | 0.0381     | `.lst` `FINAL PARAMETER ESTIMATE` OMEGA(1,1); IIV log-CL variance. |
 | `etalka`        | 0.153      | `.lst` OMEGA(3,3); IIV log-Ka variance. |
 | `etalmtt`       | 0.862      | `.lst` OMEGA(6,6); IIV log-MTT variance. |
@@ -114,7 +115,7 @@ Per-parameter origin (also recorded as in-file comments next to each
 | `d/dt(central)` | n/a        | `.mod` COMP=(CENTRAL) with `K34 = Q/V2` (central -> peripheral at rate `q/vc`), `K43 = Q/V3` (peripheral -> central at rate `q/vp`), and `K30 = CL/V2` (linear elimination). |
 | `d/dt(peripheral1)` | n/a    | `.mod` COMP=(PERIPH) with `K34 / K43` micro-constants as above. |
 | `Cc = central / vc`  | n/a   | `.mod` `S3 = V2`; concentration in plasma is amount(central) / V2 (= Vc here). Dose in mg, V in L -> Cc in mg/L. |
-| `Cc ~ add + prop` (combined2 / Pythagorean) | n/a | `.mod` `$ERROR` `W = SQRT(THETA(4)**2 + (THETA(5)/F)**2)` with `Y = LOG(F) + W*EPS(1)` and `$SIGMA 1 FIX`; on the back-transformed linear scale this is the combined-error variance `(THETA(4)*Cc)^2 + THETA(5)^2`, i.e. the nlmixr2 default Pythagorean / `combined2` form with proportional SD = THETA(4) and additive SD = THETA(5). |
+| `Cc ~ lnorm + pow` | n/a | `.mod` `$ERROR` `W = SQRT(THETA(4)**2 + (THETA(5)/F)**2)` with `Y = LOG(F) + W*EPS(1)` and `$SIGMA 1 FIX`: log-scale SD THETA(4), additive arm THETA(5) divided by the prediction. |
 | `(WT / 50)^0.75` on cl, q | n/a | `.mod` `$PK` `TVCL = THETA(1)*(WT/50)**0.75` and `TVQ = THETA(7)*(WT/50)**0.75`; theory-based allometric exponent on CL-class parameters, 50 kg reference weight. |
 | `(WT / 50)`     | n/a        | `.mod` `$PK` `TVV2 = THETA(2)*(WT/50)**1` and `TVV3 = THETA(6)*(WT/50)**1`; theory-based allometric exponent on volume-class parameters, 50 kg reference weight. |
 
@@ -478,13 +479,8 @@ ggplot(iov_summary, aes(tad, Q50, colour = factor(OCC))) +
   uses 50 kg as the allometric reference rather than the
   Western-population 70 kg. All `cl`, `vc`, `vp`, `q` ini values are
   tied to the 50 kg reference and re-scale via `(WT / 50)^exponent`.
-- **Routine combined-error parameterisation is `combined2` (default
-  Pythagorean-SD), matching the linearized form of the .mod's
-  log-transform-both-sides $ERROR.** The .mod uses
+- **Combined error on log-transformed data.** The .mod uses
   `Y = LOG(F) + W*EPS(1)` with
-  `W = SQRT(THETA(4)**2 + (THETA(5)/F)**2)` and `$SIGMA 1 FIX`; on
-  the back-transformed linear scale the residual variance is
-  `(THETA(4)*Cc)^2 + THETA(5)^2`. This is the nlmixr2 default
-  Pythagorean-SD `combined2` form, so `Cc ~ add(addSd) + prop(propSd)`
-  preserves it without an explicit `combined1()` / `combined2()`
-  qualifier.
+  `W = SQRT(THETA(4)**2 + (THETA(5)/F)**2)` and `$SIGMA 1 FIX`;
+  the model writes this as
+  `Cc ~ lnorm(expSd) + pow(addSd, powExp)` with `powExp` fixed at -1.

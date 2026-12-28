@@ -1,0 +1,33 @@
+names:
+- ap32914
+role: AP32914, the minor active metabolite of mobocertinib, formed by CYP3A-mediated
+  dealkylation and roughly equipotent to the parent for EGFR inhibition. Used on the
+  `central_ap32914` compartment, the `fm_ap32914` formation fraction, the `lcl_ap32914`
+  / `lvc_ap32914` parameters, the `cov_healthy_cl_ap32914` covariate effect, the `Cc_ap32914`
+  output and the `expSd_ap32914` residual SD.
+source_aliases:
+- alias: M14
+  note: '`M14` / `M2` in the final NONMEM control stream (`CLM14`, `VM14`, `FM14`)
+    -- Gupta 2022 Supporting Information.'
+  from: header
+- alias: M2
+  note: '`M14` / `M2` in the final NONMEM control stream (`CLM14`, `VM14`, `FM14`)
+    -- Gupta 2022 Supporting Information.'
+  from: header
+- alias: CLM14
+  note: '`M14` / `M2` in the final NONMEM control stream (`CLM14`, `VM14`, `FM14`)
+    -- Gupta 2022 Supporting Information.'
+  from: header
+- alias: VM14
+  note: '`M14` / `M2` in the final NONMEM control stream (`CLM14`, `VM14`, `FM14`)
+    -- Gupta 2022 Supporting Information.'
+  from: header
+- alias: FM14
+  note: '`M14` / `M2` in the final NONMEM control stream (`CLM14`, `VM14`, `FM14`)
+    -- Gupta 2022 Supporting Information.'
+  from: header
+example_models: Gupta_2022_mobocertinib.R
+notes: Development-code suffix, following the `az5104` / `gsk3529246` pattern. The
+  source names the metabolite only by its development code.
+gloss: canonical AP32914 mobocertinib active-metabolite suffix
+section: Metabolite / sibling-drug / payload suffixes

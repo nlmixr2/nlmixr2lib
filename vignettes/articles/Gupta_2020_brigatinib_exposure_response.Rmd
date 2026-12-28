@@ -148,25 +148,25 @@ est <- function(m, nm) {
 }
 printed <- tibble::tribble(
   ~model, ~par, ~printed,
-  "ipfs", "shape", 1.47,
-  "ipfs", "scale", 568,
-  "ipfs", "e_auc_haz", -0.246,
-  "pfs", "e_auc_haz", log(0.812),
-  "pfs", "e_tumsld_haz", log(1.80),
-  "os", "e_auc_haz", log(0.784),
-  "os", "e_tumsld_haz", log(1.92),
+  "ipfs", "shape_loglogistic", 1.47,
+  "ipfs", "scale_loglogistic", 568,
+  "ipfs", "cov_auc_haz", -0.246,
+  "pfs", "cov_auc_haz", log(0.812),
+  "pfs", "cov_tumsld_haz", log(1.80),
+  "os", "cov_auc_haz", log(0.784),
+  "os", "cov_tumsld_haz", log(1.92),
   "orr", "logit_ref", 2.0544,
-  "orr", "e_auc_logit", -0.1717,
+  "orr", "cov_auc_logit", -0.1717,
   "orr_eot", "logit_ref", 2.2875,
-  "orr_eot", "e_auc_logit", -0.1956,
+  "orr_eot", "cov_auc_logit", -0.1956,
   "iorr", "logit_ref", -4.7783,
-  "iorr", "e_auc_logit", 0.5605,
+  "iorr", "cov_auc_logit", 0.5605,
   "iorr_eot", "logit_ref", -4.868,
-  "iorr_eot", "e_auc_logit", 0.567,
+  "iorr_eot", "cov_auc_logit", 0.567,
   "rash_grade2", "logit_ref", -9.49,
-  "rash_grade2", "e_auc_logit", 0.74,
+  "rash_grade2", "cov_auc_logit", 0.74,
   "amylase_grade2", "logit_ref", -9.2568,
-  "amylase_grade2", "e_auc_logit", 0.6990
+  "amylase_grade2", "cov_auc_logit", 0.6990
 ) |>
   dplyr::rowwise() |>
   dplyr::mutate(packaged = est(model, par)) |>
@@ -465,9 +465,9 @@ with the hazard multiplier `m = exp(-0.246 * log2(AUC / AUCREF))`. The 90 mg reg
 checks the ODE against it.
 
 ```{r ipfs-closed-form}
-shape <- est("ipfs", "shape")
-scale <- est("ipfs", "scale")
-lhr <- est("ipfs", "e_auc_haz")
+shape <- est("ipfs", "shape_loglogistic")
+scale <- est("ipfs", "scale_loglogistic")
+lhr <- est("ipfs", "cov_auc_haz")
 aucref <- 16.877562
 surv_cf <- function(t, r) ((1 + (0.001 / scale)^shape) / (1 + ((t + 0.001) / scale)^shape))^r
 s90 <- sim_tte |> dplyr::filter(regimen == "90 mg QD")

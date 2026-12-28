@@ -99,7 +99,7 @@ Carreno_2025_linerixibat <- function() {
     label("Fractional amplitude of the 8-h cosine on C4 synthesis at the typical baseline (unitless)") # Table 2: Amplitude1 = 0.268 (RSE 21.3%)
     tacro1 <- 5.77
     label("Acrophase of the 8-h cosine on C4 synthesis (h)") # Table 2: Acrophase1 = 5.77 h (RSE 0.996%)
-    e_rbase_kin_circ_famp1 <- -0.0130
+    cov_rbase_kin_circ_famp1 <- -0.0130
     label("Linear change in the 8-h fractional amplitude per ng/mL of individual baseline C4 above the typical baseline (mL/ng)") # Table 2: Effect of baseline C4 on amplitude = -0.0130 (RSE 61.7%)
     kin_circ_famp2 <- 0.0227
     label("Fractional amplitude of the 12-h cosine on C4 synthesis (unitless)") # Table 2: Amplitude2 = 0.0227 (RSE 38.7%)
@@ -161,7 +161,7 @@ Carreno_2025_linerixibat <- function() {
     # source data (time 0 = first dose on Day 1). The 8-h amplitude changes
     # linearly with the individual baseline, centred on the typical baseline;
     # the paper names this effect but does not print its equation.
-    famp1 <- kin_circ_famp1 + e_rbase_kin_circ_famp1 * (rbase - exp(lrbase))
+    famp1 <- kin_circ_famp1 + cov_rbase_kin_circ_famp1 * (rbase - exp(lrbase))
     cyr1 <- famp1 * cos((t - tacro1) * 2 * pi / 8)
     cyr2 <- kin_circ_famp2 * cos((t - tacro2) * 2 * pi / 12)
 

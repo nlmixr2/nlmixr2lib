@@ -88,14 +88,14 @@ naming its source location. They are collected here for review.
 | `lvp2` (Vp2/F) | 361 L | Table 3 |
 | `lmtt` (MTT) | 1.78 h | Table 3 |
 | `lfdepot` (F1) | 1, fixed | Table 3; Base Population PK Model |
-| `e_alb_cl` | 0.742 | Table 3 (CL/F ~ ALBBL exponent) |
-| `e_alp_cl` | -0.074 | Table 3 (CL/F ~ ALPBL exponent) |
-| `e_crcl_cl` | 0.287 | Table 3 (CL/F ~ CrCLBL exponent) |
-| `e_alb_vc` | 0.363 | Table 3 (Vc/F ~ ALBBL exponent) |
-| `e_wt_vc` | 0.577 | Table 3 (Vc/F ~ WTBL exponent) |
-| `e_alb_vp` | 1.02 | Table 3 (Vp1/F ~ ALBBL exponent) |
-| `e_fed_fdepot` | 0.236 | Table 3 (F1 ~ fed fractional change) |
-| `e_fed_mtt` | 1.15 | Table 3 (MTT ~ fed fractional change) |
+| `cov_alb_cl` | 0.742 | Table 3 (CL/F ~ ALBBL exponent) |
+| `cov_alp_cl` | -0.074 | Table 3 (CL/F ~ ALPBL exponent) |
+| `cov_crcl_cl` | 0.287 | Table 3 (CL/F ~ CrCLBL exponent) |
+| `cov_alb_vc` | 0.363 | Table 3 (Vc/F ~ ALBBL exponent) |
+| `cov_wt_vc` | 0.577 | Table 3 (Vc/F ~ WTBL exponent) |
+| `cov_alb_vp` | 1.02 | Table 3 (Vp1/F ~ ALBBL exponent) |
+| `cov_fed_fdepot` | 0.236 | Table 3 (F1 ~ fed fractional change) |
+| `cov_fed_mtt` | 1.15 | Table 3 (MTT ~ fed fractional change) |
 | Covariate reference values ALB 4 g/dL, ALP 83 IU/L, CrCL 82.37 mL/min, WT 70 kg | n/a | Figure 5 legend; Results |
 | `etalcl`, `etalvc`, `etalmtt`, `etalvp2`, `etalfdepot` | 24.0, 23.9, 56.1, 53.8, 33.8 %CV | Table 3 Random Effects |
 | `expSd` and the five study-specific magnitudes | 0.227, 0.350, 0.381, 0.451, 0.324, 0.146 | Table 3 Residual Error |
@@ -130,7 +130,7 @@ In the packaged file the three boxes are written as `depot`, `transit1` and
 `transit2`, so the dose lands in the canonical extravascular dosing compartment;
 the three `ktr` arrows are `depot -> transit1`, `transit1 -> transit2` and
 `transit2 -> central`, matching Figure 3 arrow for arrow. This is the same
-depot-plus-(n-1)-transit idiom used by `Comisar_2025_rimegepant`.
+depot-plus-(n-1)-transit idiom used by `Comisar_2025b_rimegepant`.
 
 # Typical-value scenarios
 
@@ -376,7 +376,7 @@ ratio_cmp |>
 # two decimals, so 0.005 of the residual is pure print rounding; 0.01 leaves
 # headroom over the largest realised difference (0.0064, ALP maximum) while
 # still failing on any mis-transcribed exponent or reference value -- a 10%
-# error in e_alb_cl alone moves the ALB minimum ratio by more than 0.15.
+# error in cov_alb_cl alone moves the ALB minimum ratio by more than 0.15.
 stopifnot(max(ratio_cmp$absdiff) < 0.01)
 ```
 

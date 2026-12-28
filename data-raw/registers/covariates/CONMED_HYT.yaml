@@ -1,0 +1,15 @@
+names:
+- CONMED_HYT
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject received Hyangsayukgunja-tang (HYT), a traditional Korean gastroprotective
+  polyherbal medicine, as pretreatment or co-medication; 0 = vehicle or no HYT. Time-fixed
+  in the founding parallel-group study (1200 mg/kg/day orally for 14 consecutive days before
+  the victim-drug dose).
+reference_category: 0 (no Hyangsayukgunja-tang; vehicle control).
+example_models: Kim_2017_erlotinib_rat.R
+notes: Member of the `CONMED_<agent>` family; the token is the abbreviated product name
+  because a multi-herb preparation has no INN, as for [[CONMED_WUZHI]].
+gloss: canonical for Hyangsayukgunja-tang pretreatment indicator
+section: Concomitant / prior medication

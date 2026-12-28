@@ -230,19 +230,19 @@ Zandvliet_2016_corifollitropin_alfa <- function() {
     # CORIFOLLITROPIN ALFA COVARIATE EFFECTS
     # ------------------------------------------------------------------
 
-    e_wt_cl <- 1.20
+    cov_wt_cl <- 1.20
     label("Power exponent of (WT/60) on apparent CL (unitless)")        # Zandvliet 2016 Table 3 theta_12
 
-    e_wt_vc <- 1.23
+    cov_wt_vc <- 1.23
     label("Power exponent of (WT/60) on apparent V (unitless)")         # Zandvliet 2016 Table 3 theta_13
 
-    e_bmi_fdepot <- -0.245
+    cov_bmi_fdepot <- -0.245
     label("Power exponent of (BMI/23.3) on apparent F (unitless)")      # Zandvliet 2016 Table 3 theta_16 (negative: higher BMI -> lower exposure per Results / Body weight and BMI)
 
-    e_race_asian_fdepot <- 0.843
+    cov_race_asian_fdepot <- 0.843
     label("Multiplicative factor on apparent F for Asian vs non-Asian (unitless)")  # Zandvliet 2016 Table 3 theta_17
 
-    e_race_black_fdepot <- 1.13
+    cov_race_black_fdepot <- 1.13
     label("Multiplicative factor on apparent F for Black vs non-Black (unitless)")  # Zandvliet 2016 Table 3 theta_18
 
     # ------------------------------------------------------------------
@@ -266,16 +266,16 @@ Zandvliet_2016_corifollitropin_alfa <- function() {
     # ENDOGENOUS FSH SUBMODEL COVARIATE EFFECTS
     # ------------------------------------------------------------------
 
-    e_age_kout <- -0.815
+    cov_age_kout <- -0.815
     label("Power exponent of (AGE/34) on KeFSH (unitless)")             # Zandvliet 2016 Table 3 theta_20 (95% CI -1.206, -0.425; negative sign confirmed by CI bracket)
 
-    e_race_asian_kout <- 0.697
+    cov_race_asian_kout <- 0.697
     label("Multiplicative factor on KeFSH for Asian vs non-Asian (unitless)")  # Zandvliet 2016 Table 3 theta_21
 
-    e_wt_kout <- -0.832
+    cov_wt_kout <- -0.832
     label("Power exponent of (WT/60) on KeFSH (unitless)")              # Zandvliet 2016 Table 3 theta_22 (95% CI -1.37, -0.23; negative sign confirmed by CI bracket)
 
-    e_age_rbase <- 0.423
+    cov_age_rbase <- 0.423
     label("Power exponent of (AGE/34) on FSHbaseline (unitless)")       # Zandvliet 2016 Table 3 theta_19
 
     # ------------------------------------------------------------------
@@ -287,10 +287,10 @@ Zandvliet_2016_corifollitropin_alfa <- function() {
     # Final model). For general simulation, both indicators default
     # to 0 and the trial effects are off.
 
-    e_study_06029_fshir <- 1.26
+    cov_study_06029_fshir <- 1.26
     label("Multiplicative factor on total FSH immunoreactivity for trial 06029 (unitless)")  # Zandvliet 2016 Table 3 theta_14
 
-    e_study_38825_fshir <- 1.12
+    cov_study_38825_fshir <- 1.12
     label("Multiplicative factor on total FSH immunoreactivity for trial 38825 (unitless)")  # Zandvliet 2016 Table 3 theta_15
 
     # ------------------------------------------------------------------
@@ -354,8 +354,8 @@ Zandvliet_2016_corifollitropin_alfa <- function() {
     # ------------------------------------------------------------------
     # Corifollitropin alfa individual parameters
     # ------------------------------------------------------------------
-    cl <- exp(lcl + etalcl) * (WT / ref_wt)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / ref_wt)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / ref_wt)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / ref_wt)^cov_wt_vc
     ka <- exp(lka + etalka)
 
     # Apparent bioavailability: anchored at exp(lfdepot) = 1; multiplied
@@ -364,20 +364,20 @@ Zandvliet_2016_corifollitropin_alfa <- function() {
     # to the multiplicative factor when the indicator equals 1 and to 1
     # otherwise (Zandvliet 2016 Table 3 theta_6 row).
     fdepot <- exp(lfdepot) *
-              (BMI / ref_bmi)^e_bmi_fdepot *
-              e_race_asian_fdepot^RACE_ASIAN *
-              e_race_black_fdepot^RACE_BLACK
+              (BMI / ref_bmi)^cov_bmi_fdepot *
+              cov_race_asian_fdepot^RACE_ASIAN *
+              cov_race_black_fdepot^RACE_BLACK
 
     # ------------------------------------------------------------------
     # Endogenous FSH submodel individual parameters
     # ------------------------------------------------------------------
     kout <- exp(lkout + etalkout) *
-            (AGE / ref_age)^e_age_kout *
-            e_race_asian_kout^RACE_ASIAN *
-            (WT  / ref_wt)^e_wt_kout
+            (AGE / ref_age)^cov_age_kout *
+            cov_race_asian_kout^RACE_ASIAN *
+            (WT  / ref_wt)^cov_wt_kout
 
     rbase <- exp(lrbase + etalrbase) *
-             (AGE / ref_age)^e_age_rbase
+             (AGE / ref_age)^cov_age_rbase
 
     # ------------------------------------------------------------------
     # Micro-constants
@@ -418,8 +418,8 @@ Zandvliet_2016_corifollitropin_alfa <- function() {
     # power-on-indicator form leaves FSHir unchanged when the indicator
     # is 0 (Zandvliet 2016 Final model paragraph).
     FSHir <- (scale_fsh * Cc + endo_fsh) *
-             e_study_06029_fshir^STUDY_06029 *
-             e_study_38825_fshir^STUDY_38825
+             cov_study_06029_fshir^STUDY_06029 *
+             cov_study_38825_fshir^STUDY_38825
 
     Cc    ~ prop(propSd)
     FSHir ~ add(addSd_FSHir) + prop(propSd_FSHir)

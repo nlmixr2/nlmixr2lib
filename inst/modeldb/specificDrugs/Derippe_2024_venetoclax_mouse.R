@@ -66,9 +66,9 @@ Derippe_2024_venetoclax_mouse <- function() {
     # Covariate effects, back-calculated from the reported per-group values as
     # multiplicative factors on the reference (the Supplement prints the
     # resulting parameter per group rather than the coefficient itself).
-    e_male_vc  <- fixed(0.5413); label("Ratio of male to female volume of distribution (unitless)")           # 3.54 / 6.54 from the Supplement table (male effect reported with 14.6% RSE)
-    e_salem_vc <- fixed(0.5443); label("Ratio of Salem-study to female-reference volume of distribution (unitless)")  # 3.56 / 6.54 from the Supplement table (21.6% RSE)
-    e_salem_ka <- fixed(1.9276); label("Ratio of Salem-study to Eisenmann-study absorption rate constant (unitless)") # 1.65 / 0.856 from the Supplement table (37% RSE)
+    cov_male_vc  <- fixed(0.5413); label("Ratio of male to female volume of distribution (unitless)")           # 3.54 / 6.54 from the Supplement table (male effect reported with 14.6% RSE)
+    cov_salem_vc <- fixed(0.5443); label("Ratio of Salem-study to female-reference volume of distribution (unitless)")  # 3.56 / 6.54 from the Supplement table (21.6% RSE)
+    cov_salem_ka <- fixed(1.9276); label("Ratio of Salem-study to Eisenmann-study absorption rate constant (unitless)") # 1.65 / 0.856 from the Supplement table (37% RSE)
 
     # Residual error. The Supplement reports the additive and proportional
     # magnitudes without stating variability was estimated on top of them, and
@@ -80,8 +80,8 @@ Derippe_2024_venetoclax_mouse <- function() {
   model({
     # The sex term is switched off for the Salem cohort, whose own factor
     # replaces it, so the three published rows are reproduced exactly.
-    ka <- exp(lka) * e_salem_ka^STUDY_SALEM
-    vc <- exp(lvc) * e_male_vc^((1 - SEXF) * (1 - STUDY_SALEM)) * e_salem_vc^STUDY_SALEM
+    ka <- exp(lka) * cov_salem_ka^STUDY_SALEM
+    vc <- exp(lvc) * cov_male_vc^((1 - SEXF) * (1 - STUDY_SALEM)) * cov_salem_vc^STUDY_SALEM
     cl <- exp(lcl)
     kel <- cl / vc
 

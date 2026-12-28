@@ -197,8 +197,8 @@ Zhang_2025_olanzapine <- function() {
     # coefficient: 0.75 for the CL/F and 1 for the V/F", citing Anderson &
     # Holford (2008). Both are asserted, not estimated -- neither appears in
     # Table 3 and neither carries an SE or a bootstrap interval.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F for WT/70, from Anderson & Holford 2008 (unitless)")  # Methods Eq. 3 and Results Eq. 6 exponent 0.75
-    e_wt_vc <- fixed(1);    label("Allometric exponent on V/F for WT/70, from Anderson & Holford 2008 (unitless)")   # Methods Eq. 3 and Results Eq. 7 exponent 1
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F for WT/70, from Anderson & Holford 2008 (unitless)")  # Methods Eq. 3 and Results Eq. 6 exponent 0.75
+    cov_wt_vc <- fixed(1);    label("Allometric exponent on V/F for WT/70, from Anderson & Holford 2008 (unitless)")   # Methods Eq. 3 and Results Eq. 7 exponent 1
 
     # Concomitant-paroxetine effect on CL/F, entered in the linear-shift form
     # of Methods Equation (5) for categorical covariates. Results Equation (6)
@@ -206,7 +206,7 @@ Zhang_2025_olanzapine <- function() {
     # apparent oral clearance; the Results and Discussion state the same result
     # as a clearance ratio of 0.711:1 with vs without paroxetine (Figure 1H),
     # and 1 - 0.289 = 0.711 exactly.
-    e_par_cl <- -0.289; label("Proportional change in CL/F with concomitant paroxetine (fraction)")  # Table 3: theta_PAR = -0.289 (SE 30.5%; bootstrap median -0.283 [-0.420, -0.078])
+    cov_par_cl <- -0.289; label("Proportional change in CL/F with concomitant paroxetine (fraction)")  # Table 3: theta_PAR = -0.289 (SE 30.5%; bootstrap median -0.283 [-0.420, -0.078])
 
     # Between-subject variability. Methods Equation (1) is Ai = TV(A) * exp(eta_i),
     # i.e. exponential (log-normal) IIV, and defines eta as having "variance
@@ -235,8 +235,8 @@ Zhang_2025_olanzapine <- function() {
     #      CL/F = 19.6 * (weight/70)^0.75 * (1 - 0.289 * PAR)
     #      V/F  = 197  * (weight/70)
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (1 + e_par_cl * CONMED_PAROXETINE)
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (1 + cov_par_cl * CONMED_PAROXETINE)
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
 
     # 2. Micro-constants
     kel <- cl / vc

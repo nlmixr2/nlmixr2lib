@@ -1,0 +1,45 @@
+names:
+- CSS_NEMTA
+type: continuous
+scope: specific
+units: ng/mL
+description: 'Individual average on-treatment plasma concentration (Cavg) of nemtabrutinib,
+  carried as a per-subject exposure metric that drives a downstream exposure-response
+  model. Not an observation: Kemal 2026 simulated each participant''s concentration-time
+  profile from the companion population PK model using that participant''s actual
+  dosing history and their individual post hoc PK parameter estimates, then computed
+  Cavg as the cumulative on-treatment AUC divided by the treatment duration -- so
+  it reflects dose interruptions, dose reductions and early discontinuation, and it
+  is an on-treatment average rather than a strict steady-state value. Member of the
+  `CSS_<DRUG>` family alongside `CSS_RBV`, `CSS_ALBIFN` and `CSS_DFO`.'
+source_aliases:
+- alias: Cavg
+  note: '`Cavg` -- Kemal 2026 notation throughout Methods 2.3 and 2.4, Results, Table
+    S4, and the Figure 2/3/4 axis labels.'
+  from: bullet
+example_models:
+- Kemal_2026_nemtabrutinib_bor.R
+- Kemal_2026_nemtabrutinib_ae.R
+- Kemal_2026_nemtabrutinib_hypertension.R
+- Kemal_2026_nemtabrutinib.R
+notes: 'Reference: enters the exposure-response models as an UNCENTRED linear term
+  on the logit scale, `cov_css_nemta_logitbor * CSS_NEMTA`, so that each model''s intercept
+  is the raw `glm` intercept printed (or digitized) for it. This differs deliberately
+  from `CSS_ALBIFN`, which is centred on a reference individual''s exposure because
+  its source tabulates fitted probabilities rather than coefficients. Observed distribution
+  (Kemal 2026 Figures 3 and 4 reference boxplots): median about 600 ng/mL at 45 mg
+  daily, about 750 ng/mL at 65 mg and about 850 ng/mL at 80 mg, with the pooled range
+  extending to about 2160 ng/mL. Kemal 2026 also computed a per-patient `Cmax` over
+  the whole treatment course and reports that the two metrics were significantly correlated,
+  but selected Cavg as the predictor for efficacy, safety, tolerability and the covariate
+  forest-plot simulations (Results 3.4). Do not substitute a Cmax column here. Note
+  that the same column carries a *different* slope for each of the three endpoints,
+  and that time on treatment accompanies it in the efficacy model (through a saturable
+  term with ET50 = 200 days) but was screened and rejected for both safety endpoints
+  -- so the exposure metric is shared across the sister models while nothing else
+  is. Specific scope because the concentration scale is drug-specific; the `CSS_<DRUG>`
+  family exists precisely so that each drug''s exposure metric keeps its own column
+  rather than several drugs sharing an ambiguous bare `CSS`.'
+gloss: canonical for nemtabrutinib average on-treatment plasma concentration from
+  an upstream PK fit
+section: Drug exposure metrics

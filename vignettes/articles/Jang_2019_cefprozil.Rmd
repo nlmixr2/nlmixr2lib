@@ -85,7 +85,7 @@ yields mg/L = ug/mL, the unit the paper reports concentrations in.
 | `lvc` (V/F, mL) | 14,308.10 | 34,617.50 | 14,713.10 | Table 4, per-analyte Final model, `tvV` |
 | `lcl` (CL/F, mL/h) | 17,150.70 | 17,701.80 | 17,226.20 | Table 4, per-analyte Final model, `tvCl` |
 | `ltlag` (Tlag, h) | 0.352 | 0.352 | 0.351 | Table 4, per-analyte Final model, `tvTlag` |
-| `e_crcl_cl` (per mL/min) | 3.04e-3 | n/a | 2.87e-3 | Table 5, `dCldCrCl` (Table 4 rounds both to 0.003) |
+| `cov_crcl_cl` (per mL/min) | 3.04e-3 | n/a | 2.87e-3 | Table 5, `dCldCrCl` (Table 4 rounds both to 0.003) |
 | `etalvc` (omega^2 V) | 0.127 | n/a | 0.124 | Table 4, per-analyte Final model |
 | `etalcl` (omega^2 CL) | 0.016 | 0.017 | 0.016 | Table 4, per-analyte Final model |
 | `etaltlag` (omega^2 Tlag) | 0.021 | 0.094 | 0.021 | Table 4, per-analyte Final model |
@@ -320,7 +320,7 @@ covCheck <- lapply(c("cis", "total"), function(a) {
   )
   obs <- d[!duplicated(d$id), ]
   expected <- exp(uis[[a]]$theta[["lcl"]]) *
-    (1 + uis[[a]]$theta[["e_crcl_cl"]] * (obs$CRCL - 124.41))
+    (1 + uis[[a]]$theta[["cov_crcl_cl"]] * (obs$CRCL - 124.41))
   tibble::tibble(analyte = a, maxAbsRelErr = max(abs(obs$cl / expected - 1)))
 }) |>
   dplyr::bind_rows()

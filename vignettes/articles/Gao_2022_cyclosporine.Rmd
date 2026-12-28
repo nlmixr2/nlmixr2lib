@@ -51,8 +51,8 @@ The same information is available programmatically via
 | `lvc` | log(325) L | Table 2, VC/F |
 | `lq` | fixed(log(3.1)) L/h | Table 2, Q/F "FIX" |
 | `lvp` | fixed(log(262)) L | Table 2, VP/F "FIX" |
-| `e_wt_cl`, `e_wt_vc` | fixed 0.75, 1 | Eqs 2-3; Table 2 footnote |
-| `e_tbili_cl` | -0.0107 per umol/L | Table 2, "TBIL on CL (%)" -1.07; footnote equation |
+| `cov_wt_cl`, `cov_wt_vc` | fixed 0.75, 1 | Eqs 2-3; Table 2 footnote |
+| `cov_tbili_cl` | -0.0107 per umol/L | Table 2, "TBIL on CL (%)" -1.07; footnote equation |
 | `etalcl` | 0.0755 (28.0% CV) | Table 2, CV for IIV; log(CV^2 + 1) |
 | `etalvc` | 0.326 (62.1% CV) | Table 2, CV for IIV; log(CV^2 + 1) |
 | `expSd` | 0.348 | Table 2, sigma (additive on log concentrations) |

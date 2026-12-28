@@ -200,9 +200,9 @@ Chen_2019_trastuzumab_pf05280014 <- function() {
     # TVP_j = Ppop * (COV_j / COVmedian)^theta, applied to CL and V1 only.
     # COVmedian is not printed in Chen 2019; see covariateData$WT for the
     # 68.2 kg sourcing.
-    e_wt_cl <- 0.637
+    cov_wt_cl <- 0.637
     label("Power exponent of baseline body weight on linear clearance; reference 68.2 kg (unitless)") # Table 2, row 'BWT effect on CL' = 0.637 [95% CI 0.450-0.824]; bootstrap median 0.638
-    e_wt_vc <- 0.507
+    cov_wt_vc <- 0.507
     label("Power exponent of baseline body weight on central volume V1; reference 68.2 kg (unitless)") # Table 2, row 'BWT effect on V 1' = 0.507 [95% CI 0.316-0.698]; bootstrap median 0.513
 
     # ---- Inter-individual variability. Chen 2019 Methods, 'Structural PK
@@ -251,8 +251,8 @@ Chen_2019_trastuzumab_pf05280014 <- function() {
     # the Eq. 1 normalised power term centred on the 68.2 kg arm median; Q and
     # V2 carry no covariate (Chen 2019 Table 2 lists no BWT effect for either).
     # Inter-individual variability is exponential on all four parameters.
-    cl <- exp(lcl + etalcl) * (WT / 68.2)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 68.2)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 68.2)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 68.2)^cov_wt_vc
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)
 

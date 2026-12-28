@@ -79,13 +79,13 @@ column ("run613") of Zhou 2021 Table 2 unless otherwise noted.
 | `lvc` (V1, L) | log(2.597) | Table 2: θ2 = 2597 mL |
 | `lq`  (Q,  L/day) | log(0.591) | Table 2: θ3 = 591 mL/day |
 | `lvp` (V2, L) | log(2.318) | Table 2: θ4 = 2318 mL |
-| `e_ffm_cl` (FFM exponent on CL) | 0.673 | Table 2: θ7 |
-| `e_alb_cl` (BALB exponent on CL) | -1.12 | Table 2: θ9 |
-| `e_igg_cl` (BIGG exponent on CL) | 0.293 | Table 2: θ10 |
-| `e_stdy_cl` (LBSL01/02 multiplier on CL) | 1.63 | Table 2: θ11 |
-| `e_ffm_vc` (FFM exponent on V1) | 0.891 | Table 2: θ8 |
-| `e_stdy_vc` (LBSL01/02 multiplier on V1) | 1.26 | Table 2: θ12 |
-| `e_neas_vc` (RACE_ASIAN_NORTHEAST multiplier on V1) | 1.07 | Table 2: row "Race (RAC4)" — the printed θ index "θ12" is a labelling typo (it is the next-distinct theta, equivalent to θ13) |
+| `cov_ffm_cl` (FFM exponent on CL) | 0.673 | Table 2: θ7 |
+| `cov_alb_cl` (BALB exponent on CL) | -1.12 | Table 2: θ9 |
+| `cov_igg_cl` (BIGG exponent on CL) | 0.293 | Table 2: θ10 |
+| `cov_stdy_cl` (LBSL01/02 multiplier on CL) | 1.63 | Table 2: θ11 |
+| `cov_ffm_vc` (FFM exponent on V1) | 0.891 | Table 2: θ8 |
+| `cov_stdy_vc` (LBSL01/02 multiplier on V1) | 1.26 | Table 2: θ12 |
+| `cov_neas_vc` (RACE_ASIAN_NORTHEAST multiplier on V1) | 1.07 | Table 2: row "Race (RAC4)" — the printed θ index "θ12" is a labelling typo (it is the next-distinct theta, equivalent to θ13) |
 | `age50_vc` (V1 maturation half-saturation, years) | 1.58 | Table 2: row "AGE × AGE/(AGE + θ14)" — formula factor = AGE/(AGE + 1.58) |
 | `etalcl + etalvp` block (variances and covariance) | 0.0682, 0.0125, 0.0781 | Table 2: η1 var = 0.0682; η4 var = 0.0781; footnote c: Cov(CL, V2) = 0.0125 |
 | `etalvc` (V1 IIV variance) | 0.0079 | Table 2: η2 var = 0.0079 |

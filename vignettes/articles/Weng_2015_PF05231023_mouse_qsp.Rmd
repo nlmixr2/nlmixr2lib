@@ -93,13 +93,13 @@ collected here.
 | `lka` | ln(2)/48 1/h | Methods, "half-life of 48 hours" |
 | `thalf_ct`, `thalf_nt` | 1.7 h, 26.2 h | Methods, "DIO mouse-measured half-lives" |
 | `lvc` | 2.4 mL | Methods, "central compartment with volume 2.4 ml" |
-| `lvadipose` | 0.8 mL | Methods, "volume 0.8 ml (assuming 20 g of fat with 4% extracellular space)" |
+| `lv_adipose_extracellular` | 0.8 mL | Methods, "volume 0.8 ml (assuming 20 g of fat with 4% extracellular space)" |
 | `lq` | 0.0167 mL/h | Methods, "A first-order transport rate of 0.0167 ml/hr was symmetrically applied" |
 | `lkp_adipose` | log(1) | Not printed; implied by "symmetrically applied" (see Assumptions) |
 | `mw` | 192000 g/mol | Not printed; Fig 5a |
 | `rtot` | 4.15 nM | Methods, receptor complex concentration |
 | `kd_intact` | 0.5 nM | Methods, "set to 0.5 nM based on in vitro hASC measurements" |
-| `kd_nonly`, `beta`, `delta`, `rho`, `eps` | 94 nM, 1.3, 0.48, 3, 2.3 | Fig 7a table |
+| `kd_nonly`, `beta`, `delta`, `rho`, `energy_expenditure_per_fat` | 94 nM, 1.3, 0.48, 3, 2.3 | Fig 7a table |
 | `rmr` | 0.86 kJ/(day g FFM) | Methods, reference 23 |
 | `tat_slope`, `tat_int` | 0.46, 9.9 g | Eq 6 |
 | `ed_fat`, `ed_lean` | 39.5, 7.6 kJ/g | Methods, reference 22; Eq 7 and Eq 13 |

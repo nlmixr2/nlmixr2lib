@@ -121,7 +121,7 @@ pre-covariate fit and is not used.
 | `lkin_saliva` (Kabs) | 4.93 1/h | Table 2 final model `K_abs` (RSE 2%; SIR median 4.92, 95% CI 4.80-4.99); Table S7 `K23`; Figure 1 "first-order absorption rate of saliva" |
 | `lkout_saliva` (Kreabs) | 1.84 1/h | Table 2 final model `K_reabs` (RSE 8%; SIR median 1.85, 95% CI 1.04-2.66); Table S7 `K32`; Figure 1 "first-order reabsorption rate of central compartment" |
 | `lkel_saliva` (Kel) | 2.13 1/h | Table 2 final model `K_el` (RSE 8%; SIR median 2.14, 95% CI 1.30-2.91); Table S7 `K30`; Figure 1 "salivary elimination rate" |
-| `e_wt_vc` (theta_COV) | 1.1 | Table 2 final model `theta_COV` (RSE 4%; SIR median 1.09, 95% CI 0.62-1.46); `d-2LL = -10.16`, `p < 0.01`. Row header prints the relation as `theta_V . (WT/50)^theta_COV` |
+| `cov_wt_vc` (theta_COV) | 1.1 | Table 2 final model `theta_COV` (RSE 4%; SIR median 1.09, 95% CI 0.62-1.46); `d-2LL = -10.16`, `p < 0.01`. Row header prints the relation as `theta_V . (WT/50)^theta_COV` |
 | Weight reference (50 kg) | 50 kg | Table 1 population median weight; Table S7 `VWT = ((WT/50)**THETA(8))` |
 | `etalcl` | variance 0.19999 | Table 2 final model `omega_CL` = 44.72 CV% (RSE 37%, shrinkage 0.1%). Variance convention proven below |
 | IIV on V/F, Ka, F, Kabs, Kreabs, Kel | none | Table S7 `$OMEGA` "0 FIX" on all six; Results 3.2 "IIV could not be reliably estimated for saliva-specific rate constants due to high shrinkage (> 55% for all of them)" |

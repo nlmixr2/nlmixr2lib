@@ -61,16 +61,16 @@ str(readModelDb("Kenmotsu_2017_docetaxel")()$population)
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | Two-compartment model, ADVAN3 TRANS3 (CL, Vc, Q, Vss); `vp = vss - vc` | n/a | Methods, Population pharmacokinetic analysis |
-| `cl = exp(lcl) * BSA * (AAG / 1.21)^e_aag_cl` | n/a | Table 2, `CL = theta1*BSA*(AAG/121)^theta2` (AAG in mg/dL; 1.21 g/L is the same reference) |
-| `vc = exp(lvc) * (ALB / 37)^e_alb_vc` | n/a | Table 2, `Vc = theta3*(ALB/3.7)^theta4` (ALB in g/dL; 37 g/L is the same reference) |
+| `cl = exp(lcl) * BSA * (AAG / 1.21)^cov_aag_cl` | n/a | Table 2, `CL = theta1*BSA*(AAG/121)^theta2` (AAG in mg/dL; 1.21 g/L is the same reference) |
+| `vc = exp(lvc) * (ALB / 37)^cov_alb_vc` | n/a | Table 2, `Vc = theta3*(ALB/3.7)^theta4` (ALB in g/dL; 37 g/L is the same reference) |
 | `lcl` | log(14.5) L/h/m^2 | Table 2, theta1 |
-| `e_aag_cl` | -0.495 | Table 2, theta2 |
+| `cov_aag_cl` | -0.495 | Table 2, theta2 |
 | `lvc` | log(8.89) L | Table 2, theta3 |
-| `e_alb_vc` | -0.550 | Table 2, theta4 |
+| `cov_alb_vc` | -0.550 | Table 2, theta4 |
 | `lvss` | log(129) L | Table 2, Vss |
 | `lq` | log(11.0) L/h | Table 2, Q |
 | `etalcl`, `etalvc`, `etalvss` | 0.0426, 0.00885, 0.0176 | Table 2, omega2 CL / Vc / Vss; log-normal (Equation 1) |
-| `propSd` (PK) | sqrt(0.0360) = 0.190 | Table 2, sigma2; exponential error (Equation 2) |
+| `expSd` (PK) | sqrt(0.0360) = 0.190 | Table 2, sigma2; exponential error (Equation 2) |
 | `auc_course = podo(central) / cl` | n/a | Methods: `AUC = Dose/CL` |
 | `fu_auc = FU * auc_course` | n/a | Methods, Exposure-toxicity analysis (fu * AUC) |
 | `nadir_anc_pct_decrease = emax * fu_auc^hill / (ec50^hill + fu_auc^hill)` | n/a | Equation 4 |
@@ -78,7 +78,7 @@ str(readModelDb("Kenmotsu_2017_docetaxel")()$population)
 | `lec50` (baseline ANC > 4341 /uL) | log(0.142) ug*h/mL | Table 2 |
 | `lec50_neutlow` (baseline ANC <= 4341 /uL) | log(0.101) ug*h/mL | Table 2; 4341 /uL is the cohort median (Table S2 footnote) |
 | `lhill` | log(3.72) | Table 2, shape parameter gamma |
-| `propSd` (neutropenia) | sqrt(0.0164) = 0.128 | Table 2, exposure-toxicity residual variability (read as a variance; see Assumptions) |
+| `expSd` (neutropenia) | sqrt(0.0164) = 0.128 | Table 2, exposure-toxicity residual variability (read as a variance; see Assumptions) |
 
 # Virtual cohort
 
@@ -414,12 +414,16 @@ The model is not adjusted for this.
   is the `FU` covariate, as a fraction. The virtual cohort draws it
   independently of AAG although the two correlate weakly in the paper
   (R^2 = 0.149, Figure 3C); AAG and albumin are also drawn independently.
+* **Residual error of the PK model.** Equation 2, `C = Cpred * exp(eps)`, is
+  encoded as log-normal (`lnorm`), which is the form the source writes and simulates;
+  NONMEM's first-order methods estimate it as if it were proportional.
+  The paper calls it a proportional error model.
 * **Residual error of the neutropenia model.** Table 2 prints "Residual
   variability 0.0164" without naming its form. It is read as the variance of
-  an exponential (proportional) error, the form the paper states for the PK
-  model (Equation 2): an additive SD of 0.13 percentage points or an additive
-  variance of 0.0164 %^2 would be far below the scatter of Figure 4A, while a
-  proportional SD of 12.8% matches it.
+  an exponential error, the form of Equation 2 for the PK model, and encoded as
+  `lnorm`: an additive SD of 0.13 percentage points or an additive variance of
+  0.0164 %^2 would be far below the scatter of Figure 4A, while a log-scale SD
+  of 0.128 matches it.
 * **No IIV on the neutropenia parameters.** None is reported; the between-
   patient spread of the nadir comes from clearance, fu and baseline ANC.
 * **Units.** AAG and albumin are supplied in g/L (the register's canonical

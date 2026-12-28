@@ -72,12 +72,12 @@ table collects them.
 | `ltlag2` (Lag2) | 3.74 h | Table 3 |
 | `logitfrac` (1 - F1) | F1 = 0.562 | Table 3; logit form in Table 3 footnote b |
 | `lcl` (CL/F0, LC-FAOD) | 471 L/h | Table 3 |
-| `e_healthy_cl` | 584 / 471 | Table 3 (CL/F0 healthy = 584 L/h) |
-| `e_wt_cl` (Expo_CL) | 1.07 | Table 3 |
+| `cov_healthy_cl` | 584 / 471 | Table 3 (CL/F0 healthy = 584 L/h) |
+| `cov_wt_cl` (Expo_CL) | 1.07 | Table 3 |
 | `cl_time_max` (MAX) | 0.450 | Table 3 |
 | `lcl_t50` (T50) | 86.7 h | Table 3 |
 | `lvc` (V/F0) | 5.56 L | Table 3 |
-| `e_wt_vc` (Expo_V) | 1.13 | Table 3 |
+| `cov_wt_vc` (Expo_V) | 1.13 | Table 3 |
 | CL/F equation | `CL/F0 * (WT/58)^Expo_CL * (1 - MAX * TIME/(T50 + TIME))` | Table 3 footnote c |
 | V/F equation | `V/F0 * (WT/58)^Expo_V` | Table 3 footnote d |
 | Factor 3 in `f(depot)`, `f(depot2)` | 3 mol heptanoate per mol triheptanoin | Table 3 footnote a; Methods (MW 428.61 g/mol) |

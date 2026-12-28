@@ -82,16 +82,16 @@ naming its origin. They are collected here for review.
 | `lvc` (Vc/F) | 98.0 L | Table 2, Fixed effects (RSE 1.80%, CI 93.8-103) |
 | `lq` (Q/F) | 0.682 L/h | Table 2, Fixed effects (RSE 10.5%, CI 0.589-1.50) |
 | `lvp` (Vp/F) | 92.9 L | Table 2, Fixed effects (RSE 25.8%, CI 49.6-133) |
-| `e_wt_cl_q` | 0.276 | Table 2, "Effect of WT on CL/F and Q/F" (RSE 11.8%) |
-| `e_wt_vc_vp` | 0.860 | Table 2, "Effect of WT on Vc/F and Vp/F" (RSE 3.34%) |
+| `cov_wt_cl_q` | 0.276 | Table 2, "Effect of WT on CL/F and Q/F" (RSE 11.8%) |
+| `cov_wt_vc_vp` | 0.860 | Table 2, "Effect of WT on Vc/F and Vp/F" (RSE 3.34%) |
 | `age50_cl` | 0.877 y | Table 2, "Age50-CL/F" (RSE 17.1%) |
 | `age50_vc` | 0.322 y | Table 2, "Age50-Vc/F" (RSE 21.1%) |
-| `e_dis_healthy_cl` | 0.524 | Table 2, "Healthy subjects on CL/F" (RSE 13.1%); **functional form inferred** -- see Assumptions |
+| `cov_dis_healthy_cl` | 0.524 | Table 2, "Healthy subjects on CL/F" (RSE 13.1%); **functional form inferred** -- see Assumptions |
 | `etalcl` | 0.0678 (26.0% CV) | Table 2, Random effects |
 | `etalktr` | 0.272 (52.2% CV) | Table 2, Random effects |
 | `etalvc` | 0.0651 (25.5% CV) | Table 2, Random effects |
-| `propSdVenous` | sqrt(0.0546) = 0.234 | Table 2, "sigma1 proportional-venous (CV) 0.0546 (23.4%)" |
-| `propSdCapillary` | sqrt(0.117) = 0.342 | Table 2, "sigma2 proportional-capillary (CV) 0.117 (34.2%)" |
+| `propSd_venous` | sqrt(0.0546) = 0.234 | Table 2, "sigma1 proportional-venous (CV) 0.0546 (23.4%)" |
+| `propSd_capillary` | sqrt(0.117) = 0.342 | Table 2, "sigma2 proportional-capillary (CV) 0.117 (34.2%)" |
 | Allometric form `[WT/33]^exp` | reference 33 kg | Table 2 footnote |
 | Maturation form `Age/(Age + Age50)` | n/a | Table 2 footnote |
 | Three transit compartments + 2-compartment disposition | n/a | Sect. 2.1; ESM Sect. 2 |

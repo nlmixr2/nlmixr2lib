@@ -71,7 +71,7 @@ collects them in one place.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lcl` (CL intercept at eGFR = 0) | 4.99 L/h | Table 2, 'CL (L/h)' |
-| `e_crcl_cl` | 0.009 per mL/min/1.73 m^2 | Table 2, 'beta_eGFR' |
+| `cov_crcl_cl` | 0.009 per mL/min/1.73 m^2 | Table 2, 'beta_eGFR' |
 | `lvc` | 28.5 L (fixed) | Table 2, 'V (L) 28.5', no RSE; Methods ('Volume of distribution was fixed to 28.5 L, based on Contejean et al.') |
 | `lrbase` (R0) | 5.82 mg/dL | Table 2, 'R0 (mg/dL)' |
 | `lkout` | 0.02 1/h | Table 2, 'k out (h-1)' |
@@ -91,14 +91,14 @@ collects them in one place.
 
 The Results quote a median meropenem clearance of 13.34 L/h (the Discussion
 gives 13.87 L/h). The typical clearance at the cohort's median eGFR follows in
-closed form from the transcribed `lcl` and `e_crcl_cl`.
+closed form from the transcribed `lcl` and `cov_crcl_cl`.
 
 ```{r cl-check}
 mod <- readModelDb("Liu_2026_meropenem")
 ui <- rxode2::rxode(mod)
 th <- ui$theta
 
-cl_typ_97 <- exp(th[["lcl"]] + th[["e_crcl_cl"]] * 97)
+cl_typ_97 <- exp(th[["lcl"]] + th[["cov_crcl_cl"]] * 97)
 cl_check <- tibble(
   Source = c("Results", "Discussion"),
   `CL paper (L/h)` = c(13.34, 13.87),
@@ -146,7 +146,7 @@ css_tab <- tibble(
   Regimen = c("1 g q8h", "1 g q6h", "1.5 g q6h"),
   rate = c(1000 / 8, 1000 / 6, 1500 / 6)
 ) |>
-  mutate(`Typical CL (L/h)` = exp(th[["lcl"]] + th[["e_crcl_cl"]] * `eGFR used`),
+  mutate(`Typical CL (L/h)` = exp(th[["lcl"]] + th[["cov_crcl_cl"]] * `eGFR used`),
          `Typical Css (mg/L)` = rate / `Typical CL (L/h)`)
 knitr::kable(select(css_tab, -rate), digits = 2,
              caption = "Typical steady-state meropenem concentration for the dosages simulated by Liu 2026.")

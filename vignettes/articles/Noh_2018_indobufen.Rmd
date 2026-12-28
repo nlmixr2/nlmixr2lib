@@ -1,0 +1,348 @@
+---
+title: "S- and R-indobufen antiplatelet response surface (Noh 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{S- and R-indobufen antiplatelet response surface (Noh 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Noh et al. (2018) spiked the S- and R-enantiomers of the reversible
+cyclooxygenase inhibitor indobufen, alone or together, into platelet-rich
+plasma from 24 drug-free healthy men and measured collagen-induced maximal
+platelet aggregation (MPA). They fitted the 892 MPA values with a population
+response-surface model: each enantiomer's concentration is divided by its
+potency, the two potency-normalised concentrations are added (the S:R
+interaction term was estimated, found not to differ from zero, and fixed to
+zero), and the sum drives an inhibitory sigmoid Imax model that falls from the
+subject's drug-free baseline MPA towards an asymptotic aggregation `Imax`. The
+authors then projected the in vivo effect of each enantiomer by evaluating the
+model at plasma concentrations from a published steady-state PK study.
+
+```{r model-meta}
+mod <- readModelDb("Noh_2018_indobufen")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Article: <https://doi.org/10.12793/tcp.2018.26.4.160> (open access)
+
+The model has no dose events and no time course: an observation row carries
+the two enantiomer concentrations (`CONC_INDOBUFEN_S_MGL`,
+`CONC_INDOBUFEN_R_MGL`, mg/L) and the subject's drug-free baseline MPA
+(`PLATELET_AGGREGATION_BASE`, %) as covariates, and the model returns the predicted MPA as
+`platelet_aggregation` (%).
+
+# Population
+
+Plasma came from 24 healthy Korean men aged 21-35 years (mean 25.5, SD 3.2)
+weighing on average 70.0 kg (SD 6.4) who took no medication; no drug was given
+to any subject (Noh 2018 Methods 'Subjects' and Results 'Study population').
+Each enantiomer was added at 0, 0.25, 1, 2, 4, 8, 16, 24, 32, 64 or 128 mg/L in
+randomly chosen combinations. Age, body weight, height and platelet count were
+screened as covariates and none was retained.
+
+# Source trace
+
+| Element | Value | Source location |
+|---|---|---|
+| `UR = Rconc / C50R`, `US = Sconc / C50S` | -- | Methods 'Pharmacodynamic evaluation' |
+| `theta_s = US / (US + UR)` (printed `UT`) | -- | Methods, equation image e001 (Minto 2000 eq. 4) |
+| `U50 = 1 - ISR * theta_s + ISR * theta_s^2` | -- | Methods (Minto 2000 eq. 9) |
+| `E = Base - (Base - Imax) * U^gamma / (U50^gamma + U^gamma)` | -- | Methods, equation image e002 |
+| `lec50_s_enant` | log(6.75 mg/L) | Table 1 'C50, S' |
+| `lec50_r_enant` | log(48.7 mg/L) | Table 1 'C50, R' |
+| `hill` | 2.54 | Table 1 'gamma' |
+| `lrmax_platelet_aggregation` | log(6.38 %) | Table 1 'Imax' (a level, not a decrement) |
+| `minto_int` | 0 (fixed) | Results 'Pharmacodynamic model' (estimate -0.647, SE 0.432, then fixed to 0) |
+| `etalec50_s_enant` | log(1 + 2.001^2) = 1.610 | Table 1 'IIV of C50, S' = 200.1% CV |
+| `etalec50_r_enant` | log(1 + 0.084^2) = 0.00703 | Table 1 'IIV of C50,R' = 8.4% CV |
+| `etahill` | log(1 + 0.455^2) = 0.188 | Table 1 'IIV of gamma' = 45.5% CV |
+| `etalrmax_platelet_aggregation` | log(1 + 0.984^2) = 0.677 | Table 1 'IIV of Imax' = 98.4% CV |
+| `addSd` | 12.10 % | Table 1 'epsilon (additive)', footnote: a standard deviation |
+| `PLATELET_AGGREGATION_BASE` | observed per subject; 90% in the simulations | Methods 'Pharmacodynamic evaluation'; Figure 4 curves start at about 90% |
+
+# Typical-value response surface
+
+With the interaction fixed to zero the two enantiomers add in potency units, so
+the iso-effect lines of the surface are straight: 6.75 mg/L of S-indobufen does
+the same as 48.7 mg/L of R-indobufen (a potency ratio of 7.2, as the paper's
+Discussion states). The surface below is the counterpart of the model-predicted
+surface in Noh 2018 Figure 3.
+
+```{r surface}
+grid <- tidyr::expand_grid(
+  CONC_INDOBUFEN_S_MGL = c(0, 0.25, 1, 2, 4, 8, 16, 24, 32, 64, 128),
+  CONC_INDOBUFEN_R_MGL = c(0, 0.25, 1, 2, 4, 8, 16, 24, 32, 64, 128)
+) |>
+  dplyr::mutate(id = 1L, time = seq_len(dplyr::n()), evid = 0L, PLATELET_AGGREGATION_BASE = 90)
+
+typical <- rxode2::rxSolve(rxode2::zeroRe(mod), grid, keep = c("CONC_INDOBUFEN_S_MGL", "CONC_INDOBUFEN_R_MGL")) |>
+  as.data.frame()
+
+ggplot(typical, aes(factor(CONC_INDOBUFEN_S_MGL), factor(CONC_INDOBUFEN_R_MGL), fill = platelet_aggregation)) +
+  geom_tile() +
+  scale_fill_viridis_c(name = "MPA (%)") +
+  labs(
+    x = "S-indobufen (mg/L)", y = "R-indobufen (mg/L)",
+    caption = "Typical-value MPA over the concentration grid of Noh 2018 (counterpart of Figure 3)."
+  )
+```
+
+The equivalence of the two enantiomers in potency units is exact for the
+typical individual, so it is checked tightly:
+
+```{r surface-check}
+pred_typ <- function(s, r) {
+  d <- data.frame(id = 1L, time = 1, evid = 0L, PLATELET_AGGREGATION_BASE = 90, CONC_INDOBUFEN_S_MGL = s, CONC_INDOBUFEN_R_MGL = r)
+  as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mod), d))$platelet_aggregation
+}
+iso <- c(
+  s_only = pred_typ(6.75, 0),
+  r_only = pred_typ(0, 48.7),
+  half_each = pred_typ(6.75 / 2, 48.7 / 2)
+)
+iso
+stopifnot(
+  # At U = 1 the response is halfway between Base and Imax.
+  abs(iso[["s_only"]] - (90 + 6.38) / 2) < 1e-6,
+  abs(iso[["r_only"]] - iso[["s_only"]]) < 1e-6,
+  abs(iso[["half_each"]] - iso[["s_only"]]) < 1e-6
+)
+```
+
+# Replicating Figure 4
+
+Noh 2018 Figure 4 shows, for each enantiomer given alone, the median and 95%
+prediction interval of MPA against plasma concentration from a Monte-Carlo
+simulation of the final model. The curves start at about 90% with a band of
+almost zero width at zero concentration, so the simulation used a fixed
+baseline of about 90% and no residual error; the same set-up is used here, with
+200 virtual subjects per enantiomer.
+
+The values printed in the comparison tables were digitised by the maintainers
+from Figure 4 (concentration axis 0-175 mg/L, MPA axis 0-100%).
+
+```{r fig4-digitised}
+fig4 <- tibble::tribble(
+  ~enantiomer, ~conc, ~median_fig, ~lower_fig, ~upper_fig,
+  "S", 5, 62.6, 10.3, 89.7,
+  "S", 10, 33.5, 6.4, 89.7,
+  "S", 15, 22.9, 4.7, 89.7,
+  "S", 20, 18.7, 4.2, 88.5,
+  "S", 30, 14.8, 3.6, 84.6,
+  "S", 45, 11.7, 3.1, 71.8,
+  "S", 90, 9.2, 2.5, 51.1,
+  "S", 120, 8.4, 2.5, 42.2,
+  "S", 150, 7.8, 2.5, 38.3,
+  "S", 165, 7.8, 2.5, 34.9,
+  "R", 15, 85.5, 70.7, 90.2,
+  "R", 30, 70.9, 57.3, 86.9,
+  "R", 45, 53.1, 41.6, 71.8,
+  "R", 60, 39.1, 20.4, 53.4,
+  "R", 75, 29.6, 10.9, 46.1,
+  "R", 90, 22.9, 7.0, 42.7,
+  "R", 150, 13.4, 3.6, 34.9,
+  "R", 165, 12.0, 3.1, 34.4
+)
+```
+
+```{r fig4-sim}
+n_sub <- 200
+conc_grid <- c(0, 1, 2.5, 5, 7.5, 10, 15, 20, 30, 45, 60, 75, 90, 105, 120, 135, 150, 165, 175)
+
+make_arm <- function(enantiomer, id_offset) {
+  tidyr::expand_grid(id = id_offset + seq_len(n_sub), conc = conc_grid) |>
+    dplyr::group_by(id) |>
+    dplyr::mutate(time = seq_along(conc)) |>
+    dplyr::ungroup() |>
+    dplyr::mutate(
+      evid = 0L,
+      enantiomer = enantiomer,
+      PLATELET_AGGREGATION_BASE = 90,
+      CONC_INDOBUFEN_S_MGL = if (.env$enantiomer == "S") conc else 0,
+      CONC_INDOBUFEN_R_MGL = if (.env$enantiomer == "R") conc else 0
+    )
+}
+events <- dplyr::bind_rows(make_arm("S", 0L), make_arm("R", n_sub))
+
+rxode2::rxSetSeed(20181231)
+sim <- rxode2::rxSolve(
+  rxode2::zeroRe(mod, which = "sigma"),
+  events,
+  keep = c("enantiomer", "conc")
+) |>
+  as.data.frame()
+
+sim_sum <- sim |>
+  dplyr::group_by(enantiomer, conc) |>
+  dplyr::summarise(
+    median = median(platelet_aggregation),
+    lower = quantile(platelet_aggregation, 0.025),
+    upper = quantile(platelet_aggregation, 0.975),
+    .groups = "drop"
+  )
+
+ggplot(sim_sum, aes(conc)) +
+  geom_ribbon(aes(ymin = lower, ymax = upper), fill = "lightblue", alpha = 0.7) +
+  geom_line(aes(y = median), colour = "red") +
+  geom_point(data = fig4, aes(y = median_fig), shape = 1) +
+  geom_point(data = fig4, aes(y = upper_fig), shape = 2) +
+  facet_wrap(~ paste0(enantiomer, "-indobufen"), scales = "free_x") +
+  coord_cartesian(ylim = c(0, 100)) +
+  labs(
+    x = "Indobufen enantiomer concentration (mg/L)", y = "Maximal platelet aggregation (%)",
+    caption = paste(
+      "Replicates Figure 4 of Noh 2018. Ribbon and line: simulated 95% PI and median;",
+      "circles and triangles: digitised Figure 4 median and upper PI bound."
+    )
+  )
+```
+
+```{r fig4-compare}
+cmp <- fig4 |>
+  dplyr::inner_join(sim_sum, by = c("enantiomer", "conc")) |>
+  dplyr::mutate(median_diff = median - median_fig, upper_diff = upper - upper_fig)
+
+cmp |>
+  dplyr::mutate(dplyr::across(c(median, lower, upper, median_diff, upper_diff), \(x) round(x, 1))) |>
+  dplyr::select(enantiomer, conc, median_fig, median, median_diff, upper_fig, upper, upper_diff) |>
+  dplyr::rename(
+    "Enantiomer" = enantiomer, "Conc. (mg/L)" = conc,
+    "Median, Fig. 4" = median_fig, "Median, sim." = median, "Median diff." = median_diff,
+    "97.5th pct, Fig. 4" = upper_fig, "97.5th pct, sim." = upper, "97.5th pct diff." = upper_diff
+  ) |>
+  knitr::kable(caption = "Simulated versus digitised Figure 4 (MPA, %).")
+```
+
+The medians reproduce Figure 4 closely. The 97.5th percentile of 200 subjects
+is noisy (its Monte-Carlo spread at high S-indobufen concentrations is roughly
++/- 15 points), so it is checked only loosely, against a bound that the
+alternative IIV reading discussed below misses by a wide margin.
+
+```{r fig4-check}
+med_s <- cmp |> dplyr::filter(enantiomer == "S")
+med_r <- cmp |> dplyr::filter(enantiomer == "R")
+stopifnot(
+  # Medians: a mis-transcribed C50, Hill coefficient or Imax shifts these by
+  # well over 10 points.
+  median(abs(cmp$median_diff)) < 4,
+  max(abs(med_r$median_diff)) < 8,
+  # Upper band at high S-indobufen: about 35-40% in the figure; reading the
+  # 200.1% CV as omega = 2.001^2 would put it near 80%. Averaged over the four
+  # concentrations because a single 97.5th percentile of 200 subjects is noisy.
+  mean(med_s$upper[med_s$conc >= 120]) < 60
+)
+```
+
+## The IIV scale
+
+Table 1 gives the IIV as "CV, %". The model uses the log-normal variance
+`omega^2 = log(1 + CV^2)`. The alternative reading, `omega = CV / 100`, gives a
+variance of 4.00 instead of 1.61 for C50,S. The two readings can be compared on
+the same standard-normal draws by scaling each eta:
+
+```{r iiv-scale}
+set.seed(2018)
+z <- matrix(rnorm(4 * 5000), ncol = 4)
+cv <- c(2.001, 0.084, 0.455, 0.984)
+upper_at <- function(sd_eta, conc_s) {
+  c50s <- 6.75 * exp(z[, 1] * sd_eta[1])
+  hill <- 2.54 * exp(z[, 3] * sd_eta[3])
+  imax <- 6.38 * exp(z[, 4] * sd_eta[4])
+  u <- conc_s / c50s
+  quantile(90 - (90 - imax) * u^hill / (1 + u^hill), 0.975)
+}
+scale_cmp <- tibble::tibble(
+  conc = c(45, 90, 120, 150, 165),
+  figure = c(71.8, 51.1, 42.2, 38.3, 34.9),
+  log_cv = sapply(conc, \(x) upper_at(sqrt(log(1 + cv^2)), x)),
+  omega_cv = sapply(conc, \(x) upper_at(cv, x))
+)
+scale_cmp |>
+  dplyr::mutate(dplyr::across(c(log_cv, omega_cv), \(x) round(x, 1))) |>
+  dplyr::rename(
+    "S-indobufen (mg/L)" = conc, "97.5th pct, Fig. 4" = figure,
+    "omega^2 = log(1 + CV^2)" = log_cv, "omega = CV" = omega_cv
+  ) |>
+  knitr::kable(caption = "Upper 95% PI bound of S-indobufen MPA (%) under the two IIV readings (5000 draws, typical baseline 90%).")
+stopifnot(all(abs(scale_cmp$log_cv - scale_cmp$figure) < abs(scale_cmp$omega_cv - scale_cmp$figure)))
+```
+
+The log-normal reading follows the figure (within about 6 points); the other
+reading leaves the upper band above 80% at every concentration shown.
+
+# Projected in vivo effect
+
+Figure 4 also draws three horizontal lines: the median MPA predicted at the
+average steady-state plasma concentrations of the enantiomers after racemic
+indobufen 200 mg twice daily, and after 200 mg twice daily of each pure
+enantiomer, taken from Glowka et al. (2001). Noh 2018 does not print those
+concentrations, so the lines are not reproduced here. A user who has them can
+evaluate the model directly, for example for a racemic regimen with
+steady-state concentrations `cs` and `cr`:
+
+```{r projection, eval = FALSE}
+d <- data.frame(id = 1, time = 1, evid = 0, PLATELET_AGGREGATION_BASE = 90, CONC_INDOBUFEN_S_MGL = cs, CONC_INDOBUFEN_R_MGL = cr)
+rxode2::rxSolve(rxode2::zeroRe(mod), d)$platelet_aggregation
+```
+
+The Results state that S-indobufen reaches its maximal effect above about
+40 mg/L and R-indobufen above about 140 mg/L. In the typical-value model those
+concentrations give:
+
+```{r max-effect}
+c(S_40 = pred_typ(40, 0), R_140 = pred_typ(0, 140))
+```
+
+# Assumptions and deviations
+
+* **Response-surface equations.** The paper prints `UT = US / (US + UR)`,
+  which is the S fraction of the combined potency-normalised dose (Minto 2000
+  eq. 4), and then uses the same symbol `UT` for the total normalised dose
+  `US + UR` in the Imax equation. Read literally the Imax equation would make
+  the effect independent of concentration. The model follows Minto 2000, which
+  the paper cites for both equations: the fraction sets `U50` and the sum
+  drives the effect. With the interaction fixed to zero `U50 = 1` and the
+  fraction has no influence on the prediction; the Figure 4 medians confirm the
+  reading.
+* **Baseline.** `Base` is not in Table 1; the Methods describe it as the
+  measured drug-free MPA of the subject's plasma. It is therefore a covariate
+  (`PLATELET_AGGREGATION_BASE`). The simulations use 90%, read from the start of the Figure 4
+  curves.
+* **`Imax`.** In this parameterisation `Imax` is the MPA reached at saturating
+  concentration (6.38%), not the size of the drop, so it is encoded as the
+  plateau level `lrmax_platelet_aggregation` rather than as an increment.
+* **Hill coefficient.** The paper does not say that it estimated the logarithm
+  of `gamma`, so `hill` is on its natural scale with an exponential random
+  effect, `hill_i = hill * exp(etahill)`.
+* **Interaction term.** The S:R interaction `ISR` (here `minto_int`) is kept as
+  a fixed-to-zero parameter so that the structure of the published response
+  surface stays visible; at zero it has no effect on any prediction.
+* **IIV scale.** Table 1 reports CV%; converted with `log(1 + CV^2)`, which the
+  Figure 4 prediction bands support (section above).
+* **Residual error.** The Methods mention both "an additive error model" and
+  "combined additive and proportional error models", but print `Cobs = Cpred +
+  epsilon` and Table 1 lists a single additive standard deviation, so the model
+  uses additive error only.
+* **Weight range.** Results 'Study population' prints a weight range of
+  56-69.5 kg with a mean of 70.0 kg, which is impossible; only the mean and SD
+  are carried into the population metadata.
+* **Figure 4 caption.** The caption gives median MPA values of 35.60%
+  (racemate), 11.90% (R-indobufen) and 7.58% (S-indobufen) for the three
+  regimens, while the plotted lines sit at about 36%, 75% and 22%. The
+  concentrations behind them are not printed, so neither set is used.
+* **Supplement.** The supplementary file attached to the article is an
+  unrelated pharmacokinetics teaching exercise and holds nothing about this
+  model.

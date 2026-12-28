@@ -175,9 +175,9 @@ Aruldhas_2019_isoniazid <- function() {
 
     # Mixture model on CL/F. The slow-acetylator clearance is the reference
     # (MIX_FAST_ELIM = 0); the fast-acetylator clearance is reached through
-    # the log-ratio e_mix_fast_elim_cl = log(7.79 / 2.59).
+    # the log-ratio cov_mix_fast_elim_cl = log(7.79 / 2.59).
     lcl <- log(2.59) ; label("Apparent clearance CL/F of slow acetylators; 19.4-kg child (L/h)") # Table 3 row 'CL SLOW /F (l h-1)' = 2.59 (RSE 9.95%)
-    e_mix_fast_elim_cl <- log(7.79 / 2.59) ; label("Log ratio of fast- to slow-acetylator CL/F (unitless)") # Table 3 rows 'CL FAST /F (l h-1)' = 7.79 (RSE 7.38%) and 'CL SLOW /F' = 2.59
+    cov_mix_fast_elim_cl <- log(7.79 / 2.59) ; label("Log ratio of fast- to slow-acetylator CL/F (unitless)") # Table 3 rows 'CL FAST /F (l h-1)' = 7.79 (RSE 7.38%) and 'CL SLOW /F' = 2.59
 
     lvc <- log(29.7) ; label("Apparent volume of distribution V/F; 19.4-kg child (L)") # Table 3 row 'Vc/F (l)' = 29.7 (RSE 7.66%)
 
@@ -189,8 +189,8 @@ Aruldhas_2019_isoniazid <- function() {
     # allometric scaling on all clearances and volumes parameters with an
     # exponent of 0.75 and 1, respectively' (Methods); estimating the
     # exponent did not improve the fit (Results).
-    e_wt_cl <- fixed(0.75) ; label("Allometric exponent of body weight on CL/F (unitless)") # Methods, 'Population pharmacokinetic modelling': exponent 0.75
-    e_wt_vc <- fixed(1) ; label("Allometric exponent of body weight on V/F (unitless)") # Methods, 'Population pharmacokinetic modelling': exponent 1
+    cov_wt_cl <- fixed(0.75) ; label("Allometric exponent of body weight on CL/F (unitless)") # Methods, 'Population pharmacokinetic modelling': exponent 0.75
+    cov_wt_vc <- fixed(1) ; label("Allometric exponent of body weight on V/F (unitless)") # Methods, 'Population pharmacokinetic modelling': exponent 1
 
     # Between-subject variability. Table 3 reports '%CV for BSV'; converted
     # with omega^2 = log(1 + CV^2), the exact log-normal relation. No BSV was
@@ -210,8 +210,8 @@ Aruldhas_2019_isoniazid <- function() {
   })
   model({
     # Allometric size scaling centred at the 19.4-kg typical child.
-    cl <- exp(lcl + e_mix_fast_elim_cl * MIX_FAST_ELIM) * (WT / 19.4)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 19.4)^e_wt_vc
+    cl <- exp(lcl + cov_mix_fast_elim_cl * MIX_FAST_ELIM) * (WT / 19.4)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 19.4)^cov_wt_vc
     mtt <- exp(lmtt + etalmtt)
 
     # Five transit compartments; ka = ktr, so MTT covers 6 transfers.

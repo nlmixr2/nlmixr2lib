@@ -75,26 +75,26 @@ and 39-40% current smokers. Median percent-predicted FEV1 was 39.7%.
 | FF Q/F | `lq` | 268 L/h (fixed) | Table 3 |
 | FF V3/F | `lvp` | 111 L (fixed) | Table 3 |
 | FF KA | `lka` | 0.0821 1/h | Table 3 |
-| FF Japanese heritage on CL/F | `e_race_japanese_cl` | -0.436 (x0.647) | Table 3; Sect. 3.2 '35% lower' |
-| FF FF/VI arm on CL/F | `e_ffvi_cl` | 0.351 (x1.42) | Table 3; Sect. 3.2 '42% higher' |
+| FF Japanese heritage on CL/F | `cov_race_japanese_cl` | -0.436 (x0.647) | Table 3; Sect. 3.2 '35% lower' |
+| FF FF/VI arm on CL/F | `cov_ffvi_cl` | 0.351 (x1.42) | Table 3; Sect. 3.2 '42% higher' |
 | FF IIV CL, V2, Q, V3, KA | `etalcl` ... `etalka` | 69.2, 397, 77.3, 67.8, 70.6 CV% | Table 3 |
 | UMEC CL/F | `lcl` | 149 L/h | Table 6; Sect. 3.2 |
 | UMEC V2/F | `lvc` | 1100 L | Table 6 |
 | UMEC Q/F | `lq` | 854 L/h (fixed) | Table 6 |
 | UMEC V3/F | `lvp` | 16,200 L (fixed) | Table 6 |
 | UMEC KA | `lka` | 18.6 1/h | Table 6 |
-| UMEC WT on CL/F | `e_wt_cl` | 0.580 | Table 6 |
-| UMEC age on CL/F | `e_age_cl` | -0.648 | Table 6 |
-| UMEC smoking on CL/F | `e_smoke_cl` | log(1.28) | Table 6 |
-| UMEC WT on V2/F | `e_wt_vc` | 0.797 | Table 6 |
+| UMEC WT on CL/F | `cov_wt_cl` | 0.580 | Table 6 |
+| UMEC age on CL/F | `cov_age_cl` | -0.648 | Table 6 |
+| UMEC smoking on CL/F | `cov_smoke_cl` | log(1.28) | Table 6 |
+| UMEC WT on V2/F | `cov_wt_vc` | 0.797 | Table 6 |
 | UMEC IIV CL, V2, Q, V3, KA | `etalcl` ... `etalka` | 37.7, 51.5, 66.9, 80.4, 65.0 CV% | Table 6 |
 | VI CL/F | `lcl` | 73.5 L/h | Table 9; Sect. 3.3 |
 | VI V2/F | `lvc` | 352 L | Table 9; Sect. 3.3 |
 | VI Q/F | `lq` | 242 L/h | Table 9 |
 | VI V3/F | `lvp` | 2250 L | Table 9 |
 | VI KA | `lka` | 19.6 1/h (fixed) | Table 9; Sect. 3.3 |
-| VI WT on CL/F | `e_wt_cl` | 0.444 | Table 9 |
-| VI smoking on V2/F | `e_smoke_vc` | log(1.46) | Table 9 |
+| VI WT on CL/F | `cov_wt_cl` | 0.444 | Table 9 |
+| VI smoking on V2/F | `cov_smoke_vc` | log(1.46) | Table 9 |
 | VI IIV CL, V2, Q, V3, KA | `etalcl` ... `etalka` | 28.8, 44.5, 17.2, 98.7, 41.4 CV% | Table 9 |
 | Continuous covariate form | `(COV/REF)^theta`, REF 70 kg / 60 y | -- | Eq. 1; Sect. 3.2-3.3 typical-value statements |
 | Categorical covariate form | `theta^CAT` | -- | Eq. 2 |
@@ -114,21 +114,21 @@ p_um <- umec$theta
 p_vi <- vi$theta
 claims <- tibble::tribble(
   ~Claim, ~Paper_pct, ~Model_pct,
-  "FF CL/F, Japanese heritage (35% lower)", -35, 100 * (exp(p_ff[["e_race_japanese_cl"]]) - 1),
-  "FF CL/F, FF/VI arm (42% higher)", 42, 100 * (exp(p_ff[["e_ffvi_cl"]]) - 1),
-  "UMEC CL/F, smoker (28% higher)", 28, 100 * (exp(p_um[["e_smoke_cl"]]) - 1),
-  "UMEC CL/F, 80 vs 60 years (17% lower)", -17, 100 * ((80 / 60)^p_um[["e_age_cl"]] - 1),
-  "UMEC CL/F, +10% age (about 6% lower)", -6, 100 * (1.1^p_um[["e_age_cl"]] - 1),
-  "UMEC CL/F, +10% weight (about 6% higher)", 6, 100 * (1.1^p_um[["e_wt_cl"]] - 1),
-  "UMEC V2/F, +10% weight (8% higher)", 8, 100 * (1.1^p_um[["e_wt_vc"]] - 1),
-  "UMEC CL/F, 100 vs 70 kg (23% higher)", 23, 100 * ((100 / 70)^p_um[["e_wt_cl"]] - 1),
-  "UMEC V2/F, 100 vs 70 kg (33% higher)", 33, 100 * ((100 / 70)^p_um[["e_wt_vc"]] - 1),
-  "UMEC V2/F, 40 vs 70 kg (36% lower)", -36, 100 * ((40 / 70)^p_um[["e_wt_vc"]] - 1),
-  "UMEC CL/F, 40 vs 70 kg (32% lower)", -32, 100 * ((40 / 70)^p_um[["e_wt_cl"]] - 1),
-  "VI CL/F, +10% weight (about 4% higher)", 4, 100 * (1.1^p_vi[["e_wt_cl"]] - 1),
-  "VI CL/F, 40 vs 70 kg (22% lower)", -22, 100 * ((40 / 70)^p_vi[["e_wt_cl"]] - 1),
-  "VI CL/F, 100 vs 70 kg (17% higher)", 17, 100 * ((100 / 70)^p_vi[["e_wt_cl"]] - 1),
-  "VI V2/F, smoker (46% higher)", 46, 100 * (exp(p_vi[["e_smoke_vc"]]) - 1)
+  "FF CL/F, Japanese heritage (35% lower)", -35, 100 * (exp(p_ff[["cov_race_japanese_cl"]]) - 1),
+  "FF CL/F, FF/VI arm (42% higher)", 42, 100 * (exp(p_ff[["cov_ffvi_cl"]]) - 1),
+  "UMEC CL/F, smoker (28% higher)", 28, 100 * (exp(p_um[["cov_smoke_cl"]]) - 1),
+  "UMEC CL/F, 80 vs 60 years (17% lower)", -17, 100 * ((80 / 60)^p_um[["cov_age_cl"]] - 1),
+  "UMEC CL/F, +10% age (about 6% lower)", -6, 100 * (1.1^p_um[["cov_age_cl"]] - 1),
+  "UMEC CL/F, +10% weight (about 6% higher)", 6, 100 * (1.1^p_um[["cov_wt_cl"]] - 1),
+  "UMEC V2/F, +10% weight (8% higher)", 8, 100 * (1.1^p_um[["cov_wt_vc"]] - 1),
+  "UMEC CL/F, 100 vs 70 kg (23% higher)", 23, 100 * ((100 / 70)^p_um[["cov_wt_cl"]] - 1),
+  "UMEC V2/F, 100 vs 70 kg (33% higher)", 33, 100 * ((100 / 70)^p_um[["cov_wt_vc"]] - 1),
+  "UMEC V2/F, 40 vs 70 kg (36% lower)", -36, 100 * ((40 / 70)^p_um[["cov_wt_vc"]] - 1),
+  "UMEC CL/F, 40 vs 70 kg (32% lower)", -32, 100 * ((40 / 70)^p_um[["cov_wt_cl"]] - 1),
+  "VI CL/F, +10% weight (about 4% higher)", 4, 100 * (1.1^p_vi[["cov_wt_cl"]] - 1),
+  "VI CL/F, 40 vs 70 kg (22% lower)", -22, 100 * ((40 / 70)^p_vi[["cov_wt_cl"]] - 1),
+  "VI CL/F, 100 vs 70 kg (17% higher)", 17, 100 * ((100 / 70)^p_vi[["cov_wt_cl"]] - 1),
+  "VI V2/F, smoker (46% higher)", 46, 100 * (exp(p_vi[["cov_smoke_vc"]]) - 1)
 ) |>
   mutate(
     Model_pct = round(Model_pct, 1),

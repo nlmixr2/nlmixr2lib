@@ -73,7 +73,7 @@ Liu_2026_riluzole <- function() {
     lvp <- log(376); label("Apparent peripheral volume Vp/F at WT = 75 kg (L)") # Table 1 'Vp/F' = 376 L (RSE 8.6%); Equation 1
 
     # Power exponent of body weight on Vp/F, estimated (RSE reported).
-    e_wt_vp <- 0.993; label("Power exponent of (WT/75) on Vp/F (unitless)") # Table 1 'theta BW on Vp' = 0.993 (RSE 33.9%); Equation 1
+    cov_wt_vp <- 0.993; label("Power exponent of (WT/75) on Vp/F (unitless)") # Table 1 'theta BW on Vp' = 0.993 (RSE 33.9%); Equation 1
 
     # Inter-individual variability, exponential (log-normal). Table 1 labels
     # the rows 'omega CL/Vc/Ka'; the values are NONMEM $OMEGA variances: the
@@ -99,7 +99,7 @@ Liu_2026_riluzole <- function() {
     cl <- exp(lcl + etalcl)
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
-    vp <- exp(lvp) * (WT / 75)^e_wt_vp
+    vp <- exp(lvp) * (WT / 75)^cov_wt_vp
 
     kel <- cl / vc
     k12 <- q / vc

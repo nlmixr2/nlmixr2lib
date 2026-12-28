@@ -306,14 +306,14 @@ Tchaparian_2016_lumefantrine <- function() {
 
     # ---------------- Covariate effects ----------------
 
-    e_wt_cl_q <- fixed(0.75)
+    cov_wt_cl_q <- fixed(0.75)
     label("Allometric exponent on body weight shared by CL/F and Q/F (unitless)")
     # Table 2 footnote a: 'Model: Pk * [WT/8.43]^0.75, in which WT is
     # total body weight, and 8.43 is the typical weight for a
     # 12-month-old child'. Methods states the exponent was imposed
     # unconditionally, not estimated, and no RSE is reported for it.
 
-    e_wt_vc_vp <- fixed(1)
+    cov_wt_vc_vp <- fixed(1)
     label("Allometric exponent on body weight shared by V1/F and V2/F (unitless)")
     # Methods, 'Pharmacokinetic Analysis': allometric scaling was
     # applied 'with respect to the 2 clearance parameters by
@@ -321,7 +321,7 @@ Tchaparian_2016_lumefantrine <- function() {
     # for the 2 volume terms, by multiplying each parameter by
     # [weight/reference weight]'. Imposed, not estimated.
 
-    e_age_fdepot <- 0.596
+    cov_age_fdepot <- 0.596
     label("Power exponent on (age in months / 12) for relative bioavailability F (unitless)")
     # Table 2: 'Age effect' = 0.596, RSE 38 percent, with footnote b
     # giving the covariate model as F * [age/12]^theta_x. Results
@@ -457,10 +457,10 @@ Tchaparian_2016_lumefantrine <- function() {
     # scaling is on total body weight referenced to 8.43 kg, with the
     # 0.75 exponent shared by the two clearances and the exponent of 1
     # shared by the two volumes (Methods, 'Pharmacokinetic Analysis').
-    cl <- exp(lcl + etalcl + iov_cl) * (WT / WT_REF)^e_wt_cl_q
-    vc <- exp(lvc + etalvc + iov_vc) * (WT / WT_REF)^e_wt_vc_vp
-    q <- exp(lq + etalq + iov_q) * (WT / WT_REF)^e_wt_cl_q
-    vp <- exp(lvp + etalvp + iov_vp) * (WT / WT_REF)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl + iov_cl) * (WT / WT_REF)^cov_wt_cl_q
+    vc <- exp(lvc + etalvc + iov_vc) * (WT / WT_REF)^cov_wt_vc_vp
+    q <- exp(lq + etalq + iov_q) * (WT / WT_REF)^cov_wt_cl_q
+    vp <- exp(lvp + etalvp + iov_vp) * (WT / WT_REF)^cov_wt_vc_vp
     ka <- exp(lka)
 
     # ---- Relative bioavailability. Results gives the covariate model
@@ -470,7 +470,7 @@ Tchaparian_2016_lumefantrine <- function() {
     # the Discussion quotes.
     AGE_MO <- AGE * 12
     fdepot <- exp(lfdepot + etalfdepot + iov_fdepot) *
-      (AGE_MO / AGE_REF_MO)^e_age_fdepot
+      (AGE_MO / AGE_REF_MO)^cov_age_fdepot
 
     # ---- Disposition micro-constants.
     kel <- cl / vc

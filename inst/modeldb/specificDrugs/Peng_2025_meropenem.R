@@ -146,11 +146,11 @@ Peng_2025_meropenem <- function() {
 
     # Covariate effect. Exponential (log-linear) form, applied to the
     # endogenous clearance arm only and centered on the cohort median:
-    #   cl <- exp(lcl) * exp(e_crcl_cl * (CRCL - 13.6))
+    #   cl <- exp(lcl) * exp(cov_crcl_cl * (CRCL - 13.6))
     # Units of the coefficient are per mL/min. Positive sign: better residual
     # renal function raises endogenous clearance.
     # Table 2: theta_CLCR = 0.0183 (RSE 19.1%; bootstrap median 0.016, 95% CI 0.0065-0.030)
-    e_crcl_cl <- 0.0183; label("Exponential coefficient of CRCL on endogenous clearance (1/(mL/min))")
+    cov_crcl_cl <- 0.0183; label("Exponential coefficient of CRCL on endogenous clearance (1/(mL/min))")
 
     # Inter-individual variability. Peng 2025 Results p. 1109: "incorporating
     # log-normal inter-individual variability in endogenous clearance".
@@ -186,7 +186,7 @@ Peng_2025_meropenem <- function() {
     # exponential covariate term is centered on the 13.6 mL/min Table 1 cohort
     # median, so a median-renal-function subject has cl_body = exp(lcl) =
     # 2.89 L/h.
-    cl_body <- exp(lcl + e_crcl_cl * (CRCL - 13.6) + etalcl)
+    cl_body <- exp(lcl + cov_crcl_cl * (CRCL - 13.6) + etalcl)
 
     # Total clearance, Equation 1: the measured CRRT clearance is ADDED to the
     # endogenous arm. QEFF is a per-subject data column in L/h (Q_uf * Sc), so

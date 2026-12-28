@@ -64,11 +64,11 @@ collects them in one place for review.
 |----------------------|-------|-----------------|
 | Concentration-QT model equation (Model 2) | n/a | Davis 2008 Methods "Concentration-QT modelling - Model 2", page 70 |
 | `lqtb` (theta1, ms, log scale) | `log(398)` | Table 3 "Intercept (ms)" = 398 (95% CI 391-403) |
-| `e_sexf_qtb` (theta2, unitless) | `0.0166` | Table 3 "Sex (women)" = 0.0166 (95% CI -0.000489 to 0.0364) |
-| `lbrr` (theta4, unitless, log scale) | `log(0.324)` | Table 3 "QT correction factor" = 0.324 (95% CI 0.309-0.338). Compare Fridericia's b_s = 0.333. |
+| `cov_sexf_qtb` (theta2, unitless) | `0.0166` | Table 3 "Sex (women)" = 0.0166 (95% CI -0.000489 to 0.0364) |
+| `lqt_rr_exponent` (theta4, unitless, log scale) | `log(0.324)` | Table 3 "QT correction factor" = 0.324 (95% CI 0.309-0.338). Compare Fridericia's b_s = 0.333. |
 | `slpqt` (theta3, ms per (ng/mL)) | `0.000970` | Table 3 "Slope (concentration, us mL/ng)" = 0.970 (95% CI -0.571 to 2.48). Paper unit us mL/ng converted by /1000. |
 | `etalqtb` (omega^2) | `0.001122` | Table 3 "IIV (intercept)" variance = 178 ms^2, CV 3.35%; log-normal equivalent log(1 + 0.0335^2) = 0.001122 |
-| `etalbrr` (omega^2) | `0.026861` | Table 3 "IIV (correction factor)" variance = 0.00287, CV 16.5%; log-normal equivalent log(1 + 0.165^2) = 0.026861 |
+| `etalqt_rr_exponent` (omega^2) | `0.026861` | Table 3 "IIV (correction factor)" variance = 0.00287, CV 16.5%; log-normal equivalent log(1 + 0.165^2) = 0.026861 |
 | `etaslpqt` (omega^2) | `5.41e-6` | Table 3 "IIV (slope)" linear-scale variance 5.41 (us mL/ng)^2 = 5.41e-6 (ms/(ng/mL))^2 after the /1000 conversion |
 | `addSd` (sigma) | `sqrt(73.6)` | Table 3 "Residual intrasubject variability" variance = 73.6 ms^2, CV 2.16%; SD = sqrt(73.6) = 8.580 ms |
 | IOV on intercept (variance = 13.4 ms^2) | not encoded | Table 3 "Interoccasion variability (intercept)"; skipped per Hong_2015_moxifloxacin precedent that nlmixr2lib has no idiomatic IOV encoding for distributed models |
@@ -367,7 +367,7 @@ stopifnot(all(abs(s3$QT - (398 + 0.000970 * 1148)) < 1e-8))
   all etas additively on the linear scale (`eta_1`, `eta_2`, `eta_3`
   added to theta1, theta4, theta3 respectively in the Methods page-70
   equation). For convention compliance the log-transformed `lqtb` and
-  `lbrr` carry log-normal multiplicative etas (`omega^2 = log(1 + CV^2)`);
+  `lqt_rr_exponent` carry log-normal multiplicative etas (`omega^2 = log(1 + CV^2)`);
   for the small CV's involved (3.35% on intercept, 16.5% on correction
   factor) the log-normal form is approximately equivalent to the
   paper's additive-on-linear form. The linear-scale `slpqt` retains

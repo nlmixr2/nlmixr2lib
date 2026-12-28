@@ -145,9 +145,9 @@ Yu_2026_lacosamide <- function() {
 
     # Covariate effects on CL/F. Table 2 footnote gives the NONMEM control-stream
     # form: CL = THETA(1)*THETA(4)**CBP*THETA(5)**SEX*(CRCL/119)**THETA(6).
-    e_conmed_cbz_cl <- 1.48;  label("Multiplicative factor on CL/F when CONMED_CBZ = 1 (unitless)")  # Table 2: THETA(4) = 1.48 (RSE 4.71%, 95% CI 1.34-1.62)
-    e_sexf_cl       <- 0.875; label("Multiplicative factor on CL/F when SEXF = 1 (unitless)")        # Table 2: THETA(5) = 0.875 (RSE 4.31%, 95% CI 0.801-0.949)
-    e_crcl_cl       <- 0.311; label("Power exponent of (CRCL/119) on CL/F (unitless)")               # Table 2: THETA(6) = 0.311 (RSE 24.4%, 95% CI 0.162-0.460)
+    cov_conmed_cbz_cl <- 1.48;  label("Multiplicative factor on CL/F when CONMED_CBZ = 1 (unitless)")  # Table 2: THETA(4) = 1.48 (RSE 4.71%, 95% CI 1.34-1.62)
+    cov_sexf_cl       <- 0.875; label("Multiplicative factor on CL/F when SEXF = 1 (unitless)")        # Table 2: THETA(5) = 0.875 (RSE 4.31%, 95% CI 0.801-0.949)
+    cov_crcl_cl       <- 0.311; label("Power exponent of (CRCL/119) on CL/F (unitless)")               # Table 2: THETA(6) = 0.311 (RSE 24.4%, 95% CI 0.162-0.460)
 
     # Interindividual variability. Table 2 reports the raw NONMEM $OMEGA element
     # (a VARIANCE on the exponential-IIV log scale), not a standard deviation:
@@ -170,9 +170,9 @@ Yu_2026_lacosamide <- function() {
     # control-stream line exactly.
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) *
-      e_conmed_cbz_cl^CONMED_CBZ *
-      e_sexf_cl^SEXF *
-      (CRCL / 119)^e_crcl_cl
+      cov_conmed_cbz_cl^CONMED_CBZ *
+      cov_sexf_cl^SEXF *
+      (CRCL / 119)^cov_crcl_cl
     # V/F was fixed per kilogram of body weight, so the weight exponent is
     # structurally 1 and is not an estimated allometric term.
     vc <- exp(lvc) * WT

@@ -109,9 +109,9 @@ Aoyama_2017_meloxicam <- function() {
     logitffo <- qlogis(1 - 0.425); label("Logit of the fraction of the dose absorbed by the lagged first-order route, 1 - F (unitless)") # Table 2 'F' 0.425 (0.367 to 0.483)
 
     # Covariate effects (Eq. 5; Table 2 footnote equations).
-    e_cyp2c9s2_cl <- -0.147; label("Fractional change in CL/F per CYP2C9*2 allele (unitless)") # Table 2 'CYP2C9 *2 on CL' -0.147 (-0.234 to -0.0604)
-    e_cyp2c9s3_cl <- -0.400; label("Fractional change in CL/F per CYP2C9*3 allele (unitless)") # Table 2 'CYP2C9 *3 on CL' -0.400 (-0.488 to -0.312)
-    e_lbm_vc <- 1.05; label("Power exponent of (LBM/55.0) on Vc/F (unitless)") # Table 2 'LBM on Vd' 1.05 (0.695 to 1.40)
+    cov_cyp2c9s2_cl <- -0.147; label("Fractional change in CL/F per CYP2C9*2 allele (unitless)") # Table 2 'CYP2C9 *2 on CL' -0.147 (-0.234 to -0.0604)
+    cov_cyp2c9s3_cl <- -0.400; label("Fractional change in CL/F per CYP2C9*3 allele (unitless)") # Table 2 'CYP2C9 *3 on CL' -0.400 (-0.488 to -0.312)
+    cov_lbm_vc <- 1.05; label("Power exponent of (LBM/55.0) on Vc/F (unitless)") # Table 2 'LBM on Vd' 1.05 (0.695 to 1.40)
 
     # PD: indirect response with inhibition of TXB2 production (Eq. 7),
     # from the sequential PK/PD fit (Table 3, shared by both genotype groups).
@@ -139,8 +139,8 @@ Aoyama_2017_meloxicam <- function() {
 
   model({
     # Individual PK parameters (Eq. 5 and Table 2 footnote; control stream $PK).
-    cl <- exp(lcl + etalcl) * (1 + e_cyp2c9s2_cl * CYP2C9_S2_COUNT + e_cyp2c9s3_cl * CYP2C9_S3_COUNT)
-    vc <- exp(lvc + etalvc) * (LBM / 55.0)^e_lbm_vc
+    cl <- exp(lcl + etalcl) * (1 + cov_cyp2c9s2_cl * CYP2C9_S2_COUNT + cov_cyp2c9s3_cl * CYP2C9_S3_COUNT)
+    vc <- exp(lvc + etalvc) * (LBM / 55.0)^cov_lbm_vc
     q <- exp(lq)
     vp <- exp(lvp)
     ka <- exp(lka + etalka)

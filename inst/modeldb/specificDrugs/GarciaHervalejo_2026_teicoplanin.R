@@ -403,16 +403,16 @@ GarciaHervalejo_2026_teicoplanin <- function() {
     # Covariate effects on clearance. All three are printed in Equation 1 and
     # tabulated in Table 2; applied in model() exactly as printed.
     #
-    # e_age_cl is a per-YEAR slope inside a centred LINEAR multiplier, not an
+    # cov_age_cl is a per-YEAR slope inside a centred LINEAR multiplier, not an
     # exponent -- note the different functional form from the two power terms.
     # Its value is 0.012 from Equation 1 rather than the 0.01 printed in
     # Table 2 and the Results prose; see covariateData[[AGE]]$notes for the
     # bootstrap-interval arithmetic that discriminates between the two, and the
     # vignette Errata.
     # ------------------------------------------------------------------
-    e_ibw_cl  <- 3.20;  label("Power exponent of ideal body weight on CL (unitless)")            # Garcia-Hervalejo 2026 Table 2 row 'IBW-CL' = 3.20 (RSE 21%; bootstrap mean 3.25, 95% CI 2.13-4.78), and the (IBW/61) exponent of Equation 1
-    e_crcl_cl <- 0.35;  label("Power exponent of CKD-EPI eGFR on CL (unitless)")                 # Garcia-Hervalejo 2026 Table 2 row 'eGFR-CL' = 0.35 (RSE 47%; bootstrap mean 0.33, 95% CI 0.06-0.67), and the (eGFR/92.15) exponent of Equation 1
-    e_age_cl  <- 0.012; label("Linear slope of age on CL, centred at 62 years (1/year)")         # Garcia-Hervalejo 2026 Equation 1: (1 + 0.012 x (AGE - 62)). Table 2 row 'AGE-CL' prints 0.01 at its uniform two-decimal precision (RSE 16%; bootstrap mean 0.01, 95% CI 0.01-0.02); the bootstrap CI of 0.01-0.02 is reproduced by 0.012 at RSE 16% but not by 0.010, which would print 0.01-0.01
+    cov_ibw_cl  <- 3.20;  label("Power exponent of ideal body weight on CL (unitless)")            # Garcia-Hervalejo 2026 Table 2 row 'IBW-CL' = 3.20 (RSE 21%; bootstrap mean 3.25, 95% CI 2.13-4.78), and the (IBW/61) exponent of Equation 1
+    cov_crcl_cl <- 0.35;  label("Power exponent of CKD-EPI eGFR on CL (unitless)")                 # Garcia-Hervalejo 2026 Table 2 row 'eGFR-CL' = 0.35 (RSE 47%; bootstrap mean 0.33, 95% CI 0.06-0.67), and the (eGFR/92.15) exponent of Equation 1
+    cov_age_cl  <- 0.012; label("Linear slope of age on CL, centred at 62 years (1/year)")         # Garcia-Hervalejo 2026 Equation 1: (1 + 0.012 x (AGE - 62)). Table 2 row 'AGE-CL' prints 0.01 at its uniform two-decimal precision (RSE 16%; bootstrap mean 0.01, 95% CI 0.01-0.02); the bootstrap CI of 0.01-0.02 is reproduced by 0.012 at RSE 16% but not by 0.010, which would print 0.01-0.01
 
     # ------------------------------------------------------------------
     # Between-subject variability. Methods: 'Interindividual variability in
@@ -464,9 +464,9 @@ GarciaHervalejo_2026_teicoplanin <- function() {
     # the formula, and for the source's typographical error in printing it);
     # CRCL is CKD-EPI eGFR in mL/min/1.73 m^2; AGE is in years.
     cl <- exp(lcl + etalcl) *
-      (1 + e_age_cl * (AGE - 62)) *
-      (CRCL / 92.15)^e_crcl_cl *
-      (IBW / 61)^e_ibw_cl
+      (1 + cov_age_cl * (AGE - 62)) *
+      (CRCL / 92.15)^cov_crcl_cl *
+      (IBW / 61)^cov_ibw_cl
     vc <- exp(lvc + etalvc)
 
     kel <- cl / vc

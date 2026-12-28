@@ -75,7 +75,7 @@ below collects them in one place for review.
 | `lka` (ka)      | 5.18 1/h  | Table 4, "Final Model" column, row `ka` (RSE 21%) |
 | `lvc` (Vd/F)    | 89.83 L   | Equation 2 (Table 4 rounds the same estimate to 89.8 L, RSE 16%) |
 | `lcl` (CL/F)    | 16.6 L/h  | Table 4, "Final Model" column, row `CL/F` (RSE 17%) |
-| `e_bsa_vc`      | 0.854 per m^2 | Table 4, "Final Model" column, row `BSA on Vd/F` (RSE 24%); Equation 2 prints it rounded to 0.85 |
+| `cov_bsa_vc`      | 0.854 per m^2 | Table 4, "Final Model" column, row `BSA on Vd/F` (RSE 24%); Equation 2 prints it rounded to 0.85 |
 | BSA centering value | 1.11 m^2 | Text immediately below Equation 2 ("where 1.11 m^2 was the median value of BSA") |
 | `etalvc`        | omega^2 = 0.13296 | Table 4 IIV Vd/F 37.71 %CV, inverted through the Table 4 footnote `%CV = sqrt(exp(OMEGA) - 1) * 100` |
 | `etalcl`        | omega^2 = 0.59293 | Table 4 IIV CL/F 89.96 %CV, inverted through the same footnote |

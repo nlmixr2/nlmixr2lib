@@ -159,16 +159,16 @@ Joerger_2006_methotrexate <- function() {
     # positive correlation between CL_CREA and CL_MTX; the operationally
     # consistent form '0.0423 x (CRCL - 87)' is used here so that higher
     # creatinine clearance produces higher MTX clearance.
-    e_crcl_cl  <-  0.0423; label("Linear additive effect of (CRCL - 87) on MTX clearance (L/h/(mL/min))") # Joerger 2006 Eq 1: 0.0423 L/h per mL/min CRCL deviation from median 87 mL/min
-    e_ppi_cl   <- -2.45;   label("Linear additive effect of CONMED_PPI = 1 on MTX clearance (L/h)")         # Joerger 2006 Eq 1: -2.45 L/h decrement with concurrent benzimidazole PPI
-    e_nsaid_cl <- -1.46;   label("Linear additive effect of CONMED_NSAID = 1 on MTX clearance (L/h)")       # Joerger 2006 Eq 1: -1.46 L/h decrement with prior NSAID exposure
+    cov_crcl_cl  <-  0.0423; label("Linear additive effect of (CRCL - 87) on MTX clearance (L/h/(mL/min))") # Joerger 2006 Eq 1: 0.0423 L/h per mL/min CRCL deviation from median 87 mL/min
+    cov_ppi_cl   <- -2.45;   label("Linear additive effect of CONMED_PPI = 1 on MTX clearance (L/h)")         # Joerger 2006 Eq 1: -2.45 L/h decrement with concurrent benzimidazole PPI
+    cov_nsaid_cl <- -1.46;   label("Linear additive effect of CONMED_NSAID = 1 on MTX clearance (L/h)")       # Joerger 2006 Eq 1: -1.46 L/h decrement with prior NSAID exposure
 
     # Additive-linear covariate effects on metabolite CL_7-OH-MTX
     # (linear L/h per unit covariate). Sign on CRCL corrected as for
     # the parent (see vignette Errata).
-    e_crcl_cl_7ohmtx  <-  0.0123; label("Linear additive effect of (CRCL - 87) on 7-OH-MTX clearance (L/h/(mL/min))") # Joerger 2006 Eq 2: 0.0123 L/h per mL/min CRCL deviation from median 87 mL/min
-    e_ppi_cl_7ohmtx   <- -0.369;  label("Linear additive effect of CONMED_PPI = 1 on 7-OH-MTX clearance (L/h)")         # Joerger 2006 Eq 2: -0.369 L/h decrement with concurrent benzimidazole PPI
-    e_nsaid_cl_7ohmtx <- -0.357;  label("Linear additive effect of CONMED_NSAID = 1 on 7-OH-MTX clearance (L/h)")       # Joerger 2006 Eq 2: -0.357 L/h decrement with prior NSAID exposure
+    cov_crcl_cl_7ohmtx  <-  0.0123; label("Linear additive effect of (CRCL - 87) on 7-OH-MTX clearance (L/h/(mL/min))") # Joerger 2006 Eq 2: 0.0123 L/h per mL/min CRCL deviation from median 87 mL/min
+    cov_ppi_cl_7ohmtx   <- -0.369;  label("Linear additive effect of CONMED_PPI = 1 on 7-OH-MTX clearance (L/h)")         # Joerger 2006 Eq 2: -0.369 L/h decrement with concurrent benzimidazole PPI
+    cov_nsaid_cl_7ohmtx <- -0.357;  label("Linear additive effect of CONMED_NSAID = 1 on 7-OH-MTX clearance (L/h)")       # Joerger 2006 Eq 2: -0.357 L/h decrement with prior NSAID exposure
 
     # Interindividual variability. Joerger 2006 reports IIV as CV percent
     # in Table 2; converted here to log-normal variance via
@@ -192,13 +192,9 @@ Joerger_2006_methotrexate <- function() {
 
     # Residual error. Joerger 2006 Methods page 73 specifies an additive
     # error model on the log-scale: log(C_ij) = log(C_ij_pred) + eps_ij.
-    # In the linear-space convention used by nlmixr2lib this corresponds
-    # to a proportional residual model y = ypred * (1 + eps); for small
-    # eps the standard deviation on the log-scale approximates the
-    # proportional CV in the linear scale (see vignette Assumptions and
-    # deviations for the equivalence note).
-    propSd           <- 0.523; label("MTX plasma concentration proportional residual error (fraction)")      # Joerger 2006 Table 2: 52.3 percent residual variability on MTX plasma concentration
-    propSd_7ohmtx <- 0.571; label("7-OH-MTX plasma concentration proportional residual error (fraction)") # Joerger 2006 Table 2: 57.1 percent residual variability on 7-OH-MTX plasma concentration
+    # The Table 2 percentages are used as the SDs on the log scale.
+    expSd           <- 0.523; label("Residual SD on the log scale, MTX (unitless)")      # Joerger 2006 Table 2: 52.3 percent residual variability on MTX plasma concentration
+    expSd_7ohmtx <- 0.571; label("Residual SD on the log scale, 7-OH-MTX (unitless)") # Joerger 2006 Table 2: 57.1 percent residual variability on 7-OH-MTX plasma concentration
   })
 
   model({
@@ -207,13 +203,13 @@ Joerger_2006_methotrexate <- function() {
     #    log clearance corresponds to the cohort median CRCL with no PPI
     #    and no NSAID.
     tvcl <- exp(lcl) +
-            e_crcl_cl  * (CRCL - 87) +
-            e_ppi_cl   * CONMED_PPI +
-            e_nsaid_cl * CONMED_NSAID
+            cov_crcl_cl  * (CRCL - 87) +
+            cov_ppi_cl   * CONMED_PPI +
+            cov_nsaid_cl * CONMED_NSAID
     tvcl_7ohmtx <- exp(lcl_7ohmtx) +
-                   e_crcl_cl_7ohmtx  * (CRCL - 87) +
-                   e_ppi_cl_7ohmtx   * CONMED_PPI +
-                   e_nsaid_cl_7ohmtx * CONMED_NSAID
+                   cov_crcl_cl_7ohmtx  * (CRCL - 87) +
+                   cov_ppi_cl_7ohmtx   * CONMED_PPI +
+                   cov_nsaid_cl_7ohmtx * CONMED_NSAID
 
     # 2. Individual PK parameters. IIV applied multiplicatively around
     #    the linear-covariate-adjusted typical value (Joerger 2006 Eq.
@@ -266,7 +262,7 @@ Joerger_2006_methotrexate <- function() {
     Cc        <- central        / vc
     Cc_7ohmtx <- central_7ohmtx / vc_7ohmtx
 
-    Cc        ~ prop(propSd)
-    Cc_7ohmtx ~ prop(propSd_7ohmtx)
+    Cc        ~ lnorm(expSd)
+    Cc_7ohmtx ~ lnorm(expSd_7ohmtx)
   })
 }

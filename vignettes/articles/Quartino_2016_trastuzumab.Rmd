@@ -446,14 +446,14 @@ the WT and ALT scaling factors match the published equations.
 ```{r sensitivity}
 q <- list(
   cl0 = 0.111, vc0 = 2.91, vp0 = 3.06,
-  e_wt_cl = 1.04, e_wt_vc = 0.443, e_wt_vp = 0.500, e_alt_cl = 0.144
+  cov_wt_cl = 1.04, cov_wt_vc = 0.443, cov_wt_vp = 0.500, cov_alt_cl = 0.144
 )
 
 typ <- function(WT = 68, ALT = 19) {
   list(
-    cl = q$cl0 * (WT / 68)^q$e_wt_cl * (ALT / 19)^q$e_alt_cl,
-    vc = q$vc0 * (WT / 68)^q$e_wt_vc,
-    vp = q$vp0 * (WT / 68)^q$e_wt_vp
+    cl = q$cl0 * (WT / 68)^q$cov_wt_cl * (ALT / 19)^q$cov_alt_cl,
+    vc = q$vc0 * (WT / 68)^q$cov_wt_vc,
+    vp = q$vp0 * (WT / 68)^q$cov_wt_vp
   )
 }
 

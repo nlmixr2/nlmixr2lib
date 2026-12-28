@@ -63,17 +63,17 @@ collects them in one place for review.
 | `lka` (typical Phase II / patient) | log(9.025 /day) | Lu 2015 Table 2: exp(h4) = 9.025 day^-1 |
 | `lcl` (typical CLunbound at AGE = 60 y) | log(1326 L/day) | Lu 2015 Table 2: exp(h1) = 1326 L/day |
 | `lvc` (typical Vc at WT = 75 kg) | log(58.0 L) | Lu 2015 Table 2: exp(h2) = 58.0 L |
-| `lkdAAG` (dissociation constant for AAG binding) | log(0.056 uM) | Lu 2015 Table 2: exp(h3) = 0.056 uM (printed as "mM" in Table 2 but described in text + Figure 4 + Discussion as uM; uM is the dimensionally consistent unit given AAG is in uM and Css is in uM) |
-| `e_age_cl` (power exponent of AGE on CLunbound) | -0.527 | Lu 2015 Table 2: h9 = -0.527 |
-| `e_wt_vc` (power exponent of WT on Vc) | 0.660 | Lu 2015 Table 2: h10 = 0.660 |
-| `e_healthy_ka` (HV effect on log(ka)) | 0.671 | Lu 2015 Table 2: h5 = 0.671 |
-| `e_form_phaseI_ka` (Phase I formulation effect on log(ka)) | -0.602 | Lu 2015 Table 2: h8 = -0.602 |
-| `e_form_phaseI_f` (Phase I formulation effect on log(F)) | -1.061 = log(0.346) | Lu 2015 Table 2: exp(h6) = 0.346 |
-| `e_healthy_f` (HV effect on log(F) gated on Phase I) | 0.881 | Lu 2015 Table 2: h7 = 0.881 |
+| `lkd_aag` (dissociation constant for AAG binding) | log(0.056 uM) | Lu 2015 Table 2: exp(h3) = 0.056 uM (printed as "mM" in Table 2 but described in text + Figure 4 + Discussion as uM; uM is the dimensionally consistent unit given AAG is in uM and Css is in uM) |
+| `cov_age_cl` (power exponent of AGE on CLunbound) | -0.527 | Lu 2015 Table 2: h9 = -0.527 |
+| `cov_wt_vc` (power exponent of WT on Vc) | 0.660 | Lu 2015 Table 2: h10 = 0.660 |
+| `cov_healthy_ka` (HV effect on log(ka)) | 0.671 | Lu 2015 Table 2: h5 = 0.671 |
+| `cov_form_phaseI_ka` (Phase I formulation effect on log(ka)) | -0.602 | Lu 2015 Table 2: h8 = -0.602 |
+| `cov_form_phaseI_f` (Phase I formulation effect on log(F)) | -1.061 = log(0.346) | Lu 2015 Table 2: exp(h6) = 0.346 |
+| `cov_healthy_f` (HV effect on log(F) gated on Phase I) | 0.881 | Lu 2015 Table 2: h7 = 0.881 |
 | `etalcl + etalvc` block (CLunbound + Vc IIV with correlation 0.55) | c(0.21278, 0.11003, 0.18804) | Lu 2015 Table 2 IIV (CLunbound 48.7% CV, Vc 45.5% CV) + Results paragraph after Eq. 6 (rho = 0.55) |
-| `etalkdAAG` (KDAAG IIV) | 0.03810 | Lu 2015 Table 2: 19.7% CV |
-| `propSd` (total residual error) | 0.267 | Lu 2015 Table 2: 26.7% CV (additive on log-transformed data) |
-| `propSd_Cu` (unbound residual error) | 0.424 | Lu 2015 Table 2: 42.4% CV (additive on log-transformed data) |
+| `etalkd_aag` (KDAAG IIV) | 0.03810 | Lu 2015 Table 2: 19.7% CV |
+| `expSd` (total residual error) | 0.267 | Lu 2015 Table 2: 26.7% CV (additive on log-transformed data) |
+| `expSd_Cu` (unbound residual error) | 0.424 | Lu 2015 Table 2: 42.4% CV (additive on log-transformed data) |
 | F = 1 for Phase II / commercial formulation (reference) | n/a | Lu 2015 Eq. 4 |
 | Saturable binding equation Ctotal = Cu + AAG x Cu / (KDAAG + Cu) | n/a | Lu 2015 Methods (Structural model) + Discussion paragraph citing Widmer et al. 2006 imatinib popPK |
 
@@ -387,22 +387,15 @@ knitr::kable(summary(nca_res),
   stated mass-balance + fast-equilibrium assumption (Methods
   Structural model + Discussion paragraph citing Widmer 2006 and
   Mager-Krzyzanski 2005 / Gibiansky 2008 TMDD QSS literature).
-- **Residual error encoded as proportional in linear space.** Lu
-  2015 Methods state "an additive error model on the log-transformed
-  data was applied"; in nlmixr2 this is equivalent to proportional
-  error in linear space for small CV, with a slight bias at larger
-  CV. For the unbound residual (42.4% CV), the linear-proportional
-  approximation diverges modestly from the log-additive form (about
-  4% in the predicted standard error at the +/-1 SD level); for
-  total (26.7% CV) the divergence is < 1%. The vignette's
-  comparison against the paper's typical-value predictions
-  (Css,trough total = 22.8 uM, unbound = 0.172 uM) is unaffected
-  because those are typical-value (no-residual) targets.
+- **Residual error.** Lu 2015 Methods state "an additive error model
+  on the log-transformed data was applied", so both outputs use
+  `lnorm()`, with the tabulated 26.7% and 42.4% as SDs on the log
+  scale.
 - **No IIV on absorption parameters.** Lu 2015 states explicitly
   that "Intersubject variability ... was not estimated for the
   absorption parameters (F and ka) due to the limited data in the
   absorption phase"; the model reproduces this by including
-  `etalcl + etalvc` and `etalkdAAG` but no etalka / etallfdepot.
+  `etalcl + etalvc` and `etalkd_aag` but no etalka / etallfdepot.
 - **KDAAG unit printed as "mM" in Table 2 is uM.** Lu 2015 Table 2
   reports `exp(h3) = Dissociation constant, KDAAG (mM) = 0.056` but
   every other passage of the paper consistently uses uM (e.g.,

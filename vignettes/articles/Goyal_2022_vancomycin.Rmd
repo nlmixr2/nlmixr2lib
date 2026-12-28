@@ -70,12 +70,12 @@ collects them in one place for review.
 | `lvc` (Vc at FFM 45 kg) | log(67.35) L | Table 2 |
 | `lq` (Q at FFM 45 kg) | fixed(log(9.064)) L/h | Table 2 ('9.06 (Fixed)'); Supplementary Code S1 `constantcoef` `tvq = 9.064` |
 | `lvp` (Vp at FFM 45 kg) | fixed(log(37.5)) L | Table 2 ('37.5 (Fixed)'); Supplementary Code S1 `tvvp = 37.5` |
-| `e_crcl_cl` | fixed(1) | Table 2 theta_CRCL '1.0 (Fixed)'; Supplementary Code S1 `exp_crcl = 1.0` |
-| `e_ffm_cl_q` | fixed(0.75) | Table 2 formulas for CL and Q; Supplementary Code S1 `(FFM/45)^0.75` |
-| `e_ffm_vc_vp` | fixed(1) | Table 2 formulas for Vc and Vp; Supplementary Code S1 `(FFM/45)` |
+| `cov_crcl_cl` | fixed(1) | Table 2 theta_CRCL '1.0 (Fixed)'; Supplementary Code S1 `exp_crcl = 1.0` |
+| `cov_ffm_cl_q` | fixed(0.75) | Table 2 formulas for CL and Q; Supplementary Code S1 `(FFM/45)^0.75` |
+| `cov_ffm_vc_vp` | fixed(1) | Table 2 formulas for Vc and Vp; Supplementary Code S1 `(FFM/45)` |
 | `etalcl` | 0.0969 | Table 2 IIV on CL 31.9 CV%, `log(1 + 0.319^2)` |
 | `propSd` | 0.321 | Table 2 proportional error 32.1% |
-| `cl <- exp(lcl + etalcl) * (CRCL/175)^e_crcl_cl * (FFM/45)^e_ffm_cl_q` | n/a | Table 2; Supplementary Code S1 `@pre` |
+| `cl <- exp(lcl + etalcl) * (CRCL/175)^cov_crcl_cl * (FFM/45)^cov_ffm_cl_q` | n/a | Table 2; Supplementary Code S1 `@pre` |
 | `vc`, `vp` linear in FFM/45; `q` with exponent 0.75 | n/a | Table 2; Supplementary Code S1 `@pre` |
 | Two-compartment ODEs, IV input into `central` | n/a | Supplementary Code S1 `@dynamics Central1Periph1` |
 | `Cc ~ prop(propSd)` | n/a | Supplementary Code S1 `@derived` (proportional, truncated at the LLOQ during fitting) |

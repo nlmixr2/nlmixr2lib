@@ -1,0 +1,29 @@
+names:
+- AUC_CRS0540
+type: continuous
+scope: specific
+units: mg*h/L
+description: 'Free (unbound) CRS0540 area under the concentration-time curve over
+  0-24 h (AUC0-24), supplied as a static exposure column to an exposure-response model
+  that has no PK ODE of its own. In the founding model it is the free extracellular
+  AUC0-24 measured in the central compartment of the hollow-fibre system model of
+  disseminated listeriosis (HFS-Lister); the model divides it by its own `mic` parameter
+  to form the AUC0-24/MIC index. Units: Document per-model via `covariateData[[AUC_CRS0540]]$units`.'
+example_models: Patel_2022_CRS0540_hfs.R
+notes: 'Reference: set to 0 for non-treated control records, where the inhibitory
+  sigmoid Emax term vanishes and the predicted burden equals the drug-free control
+  value. Founding-model exposures: observed AUC0-24 of 0, 1.8, 3.339, 6.27, 12.2,
+  24.0, 54.8 and 106.0 mg*h/L against an MIC of 1 mg/L (Patel 2022 Table 1 and Figure
+  3b). Member of the `AUC_<DRUG>` family (`AUC_ETHAMBUTOL`, `AUC_LINEZOLID`, `AUC_EMPA`);
+  compound identifier spelled out because CRS0540 (CRS370540) has no assigned WHO
+  INN. The absolute-AUC form rather than an `AUCMIC_<DRUG>` ratio follows the `AUCMIC_TYLO`
+  rule because the source reports the challenge-strain MIC (1 mg/L by agar dilution;
+  0.5-1.0 mg/L by microbroth dilution) and the observed HFS AUC0-24 values in Table
+  1 match the Figure 3b AUC0-24/MIC x-axis numerically at MIC = 1 mg/L. Represents
+  FREE (unbound) exposure: when translating from total plasma CRS0540 concentrations
+  simulated by `Patel_2022_CRS0540.R`, use the unbound output `Cu` (79% human plasma
+  protein binding, `fu = 0.21`) rather than total `Cc`. Source aliases: `Observed
+  AUC0-24`, `AUC0-24/MIC` (numerator) -- Patel 2022 Table 1, Table 2 and Figure 3b.'
+gloss: canonical for free CRS0540 AUC over 0-24 h, as the numerator of the AUC0-24/MIC
+  index
+section: Drug exposure metrics

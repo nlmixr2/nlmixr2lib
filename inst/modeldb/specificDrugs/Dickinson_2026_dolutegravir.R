@@ -30,7 +30,7 @@ Dickinson_2026_dolutegravir <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male) in the canonical register; the SOURCE paper's reference category is FEMALE",
-      notes = "Table 2 reports 'Male sex on ka' = 0.274, a multiplicative factor against the female reference (Results: 'Males had a 72.6% lower ka than females (typical values 0.71 versus 2.58 h-1)'). Encoded as ka * (SEXF + (1 - SEXF) * e_sexf_ka) so the printed typical ka of 2.58 /h is the female value and the printed factor is kept verbatim.",
+      notes = "Table 2 reports 'Male sex on ka' = 0.274, a multiplicative factor against the female reference (Results: 'Males had a 72.6% lower ka than females (typical values 0.71 versus 2.58 h-1)'). Encoded as ka * (SEXF + (1 - SEXF) * cov_sexf_ka) so the printed typical ka of 2.58 /h is the female value and the printed factor is kept verbatim.",
       source_name = "Male sex"
     ),
     OCC = list(
@@ -105,15 +105,15 @@ Dickinson_2026_dolutegravir <- function() {
     # =========================================================================
     # Covariate effects.
     # =========================================================================
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent on CL/F and Q/F (unitless)")
     # Table 2 row 'Weight on CL/F & Q/F' = 0.75 fixed (footnote b: allometric scaling)
 
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent on Vc/F and Vp/F (unitless)")
     # Table 2 row 'Weight on Vc/F & Vp/F' = 1 fixed (footnote b: allometric scaling)
 
-    e_sexf_ka <- 0.274
+    cov_sexf_ka <- 0.274
     label("Ratio of male to female ka, applied to (1 - SEXF) (unitless)")
     # Table 2 row 'Male sex on ka' = 0.274 (0.122-0.426); Results 'Males had a
     # 72.6% lower ka than females (typical values 0.71 versus 2.58 h-1)'.
@@ -162,11 +162,11 @@ Dickinson_2026_dolutegravir <- function() {
 
     # 2. Individual parameters. Allometric scaling with a 70 kg reference
     #    (assumed); men absorb with 0.274 x the female ka.
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
-    q <- exp(lq) * (WT / 70)^e_wt_cl
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc
-    ka <- exp(lka + etalka) * (SEXF + (1 - SEXF) * e_sexf_ka)
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
+    q <- exp(lq) * (WT / 70)^cov_wt_cl
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc
+    ka <- exp(lka + etalka) * (SEXF + (1 - SEXF) * cov_sexf_ka)
     tlag <- exp(ltlag)
     fdepot <- exp(lfdepot + iov_fdepot)
 

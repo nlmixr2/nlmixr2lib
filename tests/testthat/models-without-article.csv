@@ -1,6 +1,4 @@
 model,status,reason
-Brekkan_2018_pegfilgrastim,article-pending,Published model with no article; none has ever existed in the repository. Remove this row when one is written.
-igg_kim_2006,article-pending,Published model with no article; none has ever existed in the repository. Remove this row when one is written.
 indirect_1cpt_inhi_kin,template,"Generic indirect-response template (reference 'nlmixr2lib template'): a building block, not a published model, so there is nothing to validate against."
 indirect_1cpt_inhi_kin_CLV,template,"Generic indirect-response template (reference 'nlmixr2lib template'): a building block, not a published model, so there is nothing to validate against."
 indirect_1cpt_inhi_kin_r0rmaxcrmax,template,"Generic indirect-response template (reference 'nlmixr2lib template'): a building block, not a published model, so there is nothing to validate against."
@@ -46,3 +44,16 @@ tgi_sat_genVonBertalanffy,template,"Generic tumour-growth-inhibition template (r
 tgi_sat_Gompertz,template,"Generic tumour-growth-inhibition template (reference 'nlmixr2lib template'): a building block, not a published model, so there is nothing to validate against."
 tgi_sat_logistic,template,"Generic tumour-growth-inhibition template (reference 'nlmixr2lib template'): a building block, not a published model, so there is nothing to validate against."
 tgi_sat_VonBertalanffy,template,"Generic tumour-growth-inhibition template (reference 'nlmixr2lib template'): a building block, not a published model, so there is nothing to validate against."
+vanDonge_2021_creatinine,article-pending,"The extraction ended before its article (vanDonge_2021_creatinine) was written, and the model has not been re-verified against its source."
+Kim_2017_erlotinib_rat,article-pending,"The extraction ended before its article (Kim_2017_erlotinib_rat) was written, and the model has not been re-verified against its source."
+Kleist_2022_homoarginine,article-pending,"The extraction ended before its article (Kleist_2022_homoarginine) was written, and the model has not been re-verified against its source."
+Mitchell_2012_danofloxacin_medium,article-pending,"The extraction ended before its article (Mitchell_2012_mycoplasma_antimicrobials) was written, and the model has not been re-verified against its source."
+Mitchell_2012_danofloxacin_serum,article-pending,"The extraction ended before its article (Mitchell_2012_mycoplasma_antimicrobials) was written, and the model has not been re-verified against its source."
+Mitchell_2012_oxytetracycline_medium,article-pending,"The extraction ended before its article (Mitchell_2012_mycoplasma_antimicrobials) was written, and the model has not been re-verified against its source."
+Mitchell_2012_oxytetracycline_serum,article-pending,"The extraction ended before its article (Mitchell_2012_mycoplasma_antimicrobials) was written, and the model has not been re-verified against its source."
+Mitchell_2012_tulathromycin_medium,article-pending,"The extraction ended before its article (Mitchell_2012_mycoplasma_antimicrobials) was written, and the model has not been re-verified against its source."
+Mitchell_2012_tulathromycin_serum,article-pending,"The extraction ended before its article (Mitchell_2012_mycoplasma_antimicrobials) was written, and the model has not been re-verified against its source."
+Tosca_2021_progesterone,article-pending,"The extraction ended before its article (Tosca_2021_progesterone) was written, and the model has not been re-verified against its source."
+TrujillodeSantiago_2014_ethinylestradiol,article-pending,"The extraction ended before its article (TrujillodeSantiago_2014_contraceptive_patch) was written, and the model has not been re-verified against its source."
+TrujillodeSantiago_2014_norelgestromin,article-pending,"The extraction ended before its article (TrujillodeSantiago_2014_contraceptive_patch) was written, and the model has not been re-verified against its source."
+Rubinson_2017_anthrax_pa,article-pending,"The extraction ended before its article (Rubinson_2017_anthrax_pa) was written, and the model has not been re-verified against its source."

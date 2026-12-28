@@ -57,8 +57,8 @@ Every `ini()` value carries an in-file comment in
 | `lka` (fixed) | log(0.79) 1/h | Table 5 'tvKa'; Methods: fixed to the literature value |
 | `lvc` | log(3383) L | Table 5 'tvV'; final-model V equation |
 | `lcl` | log(58.76) L/h | Table 5 'tvCl'; final-model CL equation |
-| `e_uric_acid_cl` | -0.69 | Table 5 'dCLdUA'; CL equation `(UA / 311.0)^-0.69` |
-| `e_crcl_cl` | 0.95 | Table 5 'dCLdeGFR'; CL equation `(eGFR / 90.5)^0.95` |
+| `cov_uric_acid_cl` | -0.69 | Table 5 'dCLdUA'; CL equation `(UA / 311.0)^-0.69` |
+| `cov_crcl_cl` | 0.95 | Table 5 'dCLdeGFR'; CL equation `(eGFR / 90.5)^0.95` |
 | `le0` | log(168) mmHg | Table 5 'tvE0'; E0 equation |
 | `limax` | log(31.1) mmHg | Table 5 'tvImax'; Imax equation; unit from Results 'Base Model' |
 | `lic50` | log(1.71) ng/mL | Table 5 'tvIC50'; IC50 equation |

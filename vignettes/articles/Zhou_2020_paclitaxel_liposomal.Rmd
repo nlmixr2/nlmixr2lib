@@ -67,7 +67,7 @@ The same information is available programmatically via
 | `propSd` | 0.4455 | Table 2, sigma1 44.55%; control stream `Y = F*(1+EPS(1))` |
 | `logit[P(NE > 1)] = a + b * AUC` | n/a | Results 'Exposure-Safety Analysis' equation |
 | `logit_ref` (a) | -3.5008 | Table 3 |
-| `e_auc_logit` (b) | 0.372 per mg*h/L | Table 3; units from Figure 5 x-axis |
+| `cov_auc_logit` (b) | 0.372 per mg*h/L | Table 3; units from Figure 5 x-axis |
 | `AUC_PTX = Dose / CL_i` | n/a | Methods 'Exposure-Safety Analysis' ('individual post hoc PK parameters and dosage') |
 
 # Virtual cohort

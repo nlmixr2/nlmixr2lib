@@ -75,11 +75,11 @@ sampling. Sex and race are not tabulated.
 | `lka` | log(0.276 1/h) | Table 2 final model; Appendix SA THETA(3) |
 | `lcl` | log(2230 mL/h) | Table 2 final model and CL equation; Appendix SA THETA(4) |
 | `lvc` | log(11 000 mL) | Table 2 final model; Appendix SA THETA(5) |
-| `e_crp_cl` | 0.182, (CRP/100)^theta | Table 2 'CL-CRP'; Appendix SA THETA(6), COV_CL |
-| `e_ddimer_cl` | 0.117, (D-dimer/10 mg/L)^theta | Table 2 'CL-D-dimer'; Appendix SA THETA(7), COV_DDMR; unit from Table 1 and Figure 5 axis |
-| `e_inotrope_cl` | 0.749^Vasopressors | Table 2 'CL-use of vasopressors'; Appendix SA THETA(8), COV_VASO |
-| `e_crcl_cl` | 0.368, (eGFR/80)^theta | Table 2 'CL-GFR CKD-EPI'; Appendix SA THETA(9), COV_CL2 |
-| `e_steroid_cl` | 0.775^Corticosteroids | Table 2 'CL-use of corticosteroids'; Appendix SA THETA(10), COV_CORT |
+| `cov_crp_cl` | 0.182, (CRP/100)^theta | Table 2 'CL-CRP'; Appendix SA THETA(6), COV_CL |
+| `cov_ddimer_cl` | 0.117, (D-dimer/10 mg/L)^theta | Table 2 'CL-D-dimer'; Appendix SA THETA(7), COV_DDMR; unit from Table 1 and Figure 5 axis |
+| `cov_inotrope_cl` | 0.749^Vasopressors | Table 2 'CL-use of vasopressors'; Appendix SA THETA(8), COV_VASO |
+| `cov_crcl_cl` | 0.368, (eGFR/80)^theta | Table 2 'CL-GFR CKD-EPI'; Appendix SA THETA(9), COV_CL2 |
+| `cov_steroid_cl` | 0.775^Corticosteroids | Table 2 'CL-use of corticosteroids'; Appendix SA THETA(10), COV_CORT |
 | CKD-EPI 2009 eGFR | 141, kappa 61.9 / 79.6 umol/L, alpha -0.329 / -0.411, -1.209, 0.993^AGE, x 1.018 female | Appendix SA $PK |
 | `etalcl` | variance 0.115 (34.9% CV) | Appendix SA $OMEGA; Table 2 IIV on CL |
 | `addSd` | 0.0859 IU/mL | Appendix SA THETA(1); Table 2 0.086 |
@@ -169,11 +169,11 @@ of (10 / 1.29)^0.117 = 1.27.
 theta <- ui$theta
 cl_median_patient <- unname(
   exp(theta["lcl"]) *
-    (76 / 100)^theta["e_crp_cl"] *
-    (1.29 / 10)^theta["e_ddimer_cl"] *
-    (94.4 / 80)^theta["e_crcl_cl"] *
-    theta["e_inotrope_cl"]^0.89 *
-    theta["e_steroid_cl"]^0.65
+    (76 / 100)^theta["cov_crp_cl"] *
+    (1.29 / 10)^theta["cov_ddimer_cl"] *
+    (94.4 / 80)^theta["cov_crcl_cl"] *
+    theta["cov_inotrope_cl"]^0.89 *
+    theta["cov_steroid_cl"]^0.65
 )
 c(final_model_at_median = cl_median_patient, structural_model = 1140)
 stopifnot(abs(cl_median_patient / 1140 - 1) < 0.05)

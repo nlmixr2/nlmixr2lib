@@ -354,26 +354,26 @@ Li_2023_TQB3203 <- function() {
     # (e.g. "BMI on CL (L/h)"), which is a labelling artifact -- a power-model
     # exponent is unitless. The exponents are used here exactly as printed.
     # ------------------------------------------------------------------------
-    e_bmi_cl  <-  0.78;  label("Exponent of (BMI / 23.44) on CL (unitless)")
+    cov_bmi_cl  <-  0.78;  label("Exponent of (BMI / 23.44) on CL (unitless)")
     # Li 2023 Table 4 "BMI on CL" = 0.78 (RSE 22.08%, bootstrap 95% CI
     # 0.44-1.12); appears as the exponent 0.78 in Eq. 10 and is named in
     # Results 3.3 ("0.78 ... between BMI and CL").
-    e_dbil_cl <- -0.24;  label("Exponent of (DBIL / 2.82) on CL (unitless)")
+    cov_dbil_cl <- -0.24;  label("Exponent of (DBIL / 2.82) on CL (unitless)")
     # Li 2023 Table 4 "DBIL on CL" = -0.24 (RSE -36.01%, bootstrap 95% CI
     # -0.42 to -0.07); appears as the exponent -0.24 in Eq. 10 and is named
     # in Results 3.3 ("-.24 ... between DBIL and CL").
-    e_dbil_q  <- -1.77;  label("Exponent of (DBIL / 2.82) on CL2 (unitless)")
+    cov_dbil_q  <- -1.77;  label("Exponent of (DBIL / 2.82) on CL2 (unitless)")
     # Li 2023 Table 4 "DBIL on CL2" = -1.77 (RSE -19.55%, bootstrap 95% CI
     # -2.46 to -1.09); retained in the final model per Table 3 step 9
     # ("CL2-DBIL-LBW").
-    e_lbm_q   <- -2.55;  label("Exponent of (LBM / 49.53) on CL2 (unitless)")
+    cov_lbm_q   <- -2.55;  label("Exponent of (LBM / 49.53) on CL2 (unitless)")
     # Li 2023 Table 4 "LBW on CL2" = -2.55 (RSE -27.03%, bootstrap 95% CI
     # -3.90 to -1.19); retained per Table 3 step 9 ("CL2-DBIL-LBW").
-    e_lbm_vc  <-  1.18;  label("Exponent of (LBM / 49.53) on V1 (unitless)")
+    cov_lbm_vc  <-  1.18;  label("Exponent of (LBM / 49.53) on V1 (unitless)")
     # Li 2023 Table 4 "LBW on V1" = 1.18 (RSE 37.01%, bootstrap 95% CI
     # 0.32-2.05); appears as the exponent 1.18 in Eq. 9 and is named in
     # Results 3.3 ("1.18 ... between LBW and V1").
-    e_lbm_vp  <- -1.41;  label("Exponent of (LBM / 49.53) on V2 (unitless)")
+    cov_lbm_vp  <- -1.41;  label("Exponent of (LBM / 49.53) on V2 (unitless)")
     # Li 2023 Table 4 "LBW on V2" = -1.41 (RSE -19.49%, bootstrap 95% CI
     # -1.95 to -0.87); retained per Table 3 step 9 ("V2-LBW").
 
@@ -436,11 +436,11 @@ Li_2023_TQB3203 <- function() {
     #    CL (L/h) = 3.97 * (BMI / 23.44)^0.78 * (DBIL / 2.82)^-0.24 -- Eq. 10
     #    V2, CL2 covariate forms are from Table 4 / Table 3 step 9; the paper
     #    prints closed-form equations only for V1 and CL.
-    vc  <- exp(lvc + etalvc) * (LBM / 49.53)^e_lbm_vc
-    vp  <- exp(lvp) * (LBM / 49.53)^e_lbm_vp
+    vc  <- exp(lvc + etalvc) * (LBM / 49.53)^cov_lbm_vc
+    vp  <- exp(lvp) * (LBM / 49.53)^cov_lbm_vp
     vp2 <- exp(lvp2 + etalvp2)
-    cl  <- exp(lcl + etalcl) * (BMI / 23.44)^e_bmi_cl * (DBIL / 2.82)^e_dbil_cl
-    q   <- exp(lq + etalq) * (DBIL / 2.82)^e_dbil_q * (LBM / 49.53)^e_lbm_q
+    cl  <- exp(lcl + etalcl) * (BMI / 23.44)^cov_bmi_cl * (DBIL / 2.82)^cov_dbil_cl
+    q   <- exp(lq + etalq) * (DBIL / 2.82)^cov_dbil_q * (LBM / 49.53)^cov_lbm_q
     q2  <- exp(lq2 + etalq2)
 
     # 2. Micro-constants

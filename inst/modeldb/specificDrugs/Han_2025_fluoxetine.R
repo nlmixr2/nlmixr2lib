@@ -68,7 +68,7 @@ Han_2025_fluoxetine <- function() {
         "To store the covariate under the canonical SEXF (1 = female,",
         "0 = male) while preserving Han's female-reference CL/F of",
         "2.91 L/h verbatim, the effect is applied in model() as",
-        "(1 + e_sex_cl * (1 - SEXF)): SEXF = 1 (female) yields factor 1,",
+        "(1 + cov_sex_cl * (1 - SEXF)): SEXF = 1 (female) yields factor 1,",
         "SEXF = 0 (male) yields the paper's +16.5% increment. This is the",
         "same construction used by Bajaj_2017_nivolumab.R,",
         "Wada_2023_sparsentan.R and Li_2012_clozapine.R. Sex was the sole",
@@ -219,7 +219,7 @@ Han_2025_fluoxetine <- function() {
     # (1 = female) column by applying it as (1 - SEXF); see
     # covariateData[[SEXF]]$notes. Sect. 3.5: 'clearance in males was
     # estimated to be 16.5% higher than in females'.
-    e_sex_cl <- 0.165; label("Male-sex effect on fluoxetine CLP/F; applied as (1 + e_sex_cl * (1 - SEXF)) (fraction)")  # Han 2025 Table 4: Sex effects on CL/F = 16.50% (RSE 44%); bootstrap median 16.43 [6.64-27.21]
+    cov_sex_cl <- 0.165; label("Male-sex effect on fluoxetine CLP/F; applied as (1 + cov_sex_cl * (1 - SEXF)) (fraction)")  # Han 2025 Table 4: Sex effects on CL/F = 16.50% (RSE 44%); bootstrap median 16.43 [6.64-27.21]
 
     # ---- Inter-individual variability (Han 2025 Table 4) ----
     # Sect. 2.5: 'Inter-individual variability (IIV) was modeled using
@@ -256,7 +256,7 @@ Han_2025_fluoxetine <- function() {
     # clearance only; the sex effect multiplies the female-reference
     # typical value.
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (1 + e_sex_cl * sex_male)
+    cl <- exp(lcl + etalcl) * (1 + cov_sex_cl * sex_male)
     vc <- exp(lvc)
 
     # Norfluoxetine disposition parameters. No covariate effect was

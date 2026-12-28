@@ -66,11 +66,11 @@ Groenendaal 2007 Br J Pharmacol 151(5):701-712 (doi:10.1038/sj.bjp.0707257).
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | `lcl` (CL) | 20.0 mL/min | Companion Table 2, Cl Intercept |
-| `e_wt_cl` | 5.35 per kg | Companion Table 2, Cl Slope factor |
+| `cov_wt_cl` | 5.35 per kg | Companion Table 2, Cl Slope factor |
 | `lvc` (V1) | 68.1 mL | Companion Table 2, V1 |
 | `lq` (Q2) | 15.5 mL/min | Companion Table 2, Q2 |
 | `lvp` (V2) | 739 mL | Companion Table 2, V2 Intercept |
-| `e_wt_vp` | 8.50 per kg | Companion Table 2, V2 Slope factor |
+| `cov_wt_vp` | 8.50 per kg | Companion Table 2, V2 Slope factor |
 | `lq2` (Q3) | 17.8 mL/min | Companion Table 2, Q3 |
 | `lvp2` (V3) | 133 mL | Companion Table 2, V3 |
 | `etalcl` | 0.129 | Companion Table 2, omega^2 Cl |
@@ -80,7 +80,7 @@ Groenendaal 2007 Br J Pharmacol 151(5):701-712 (doi:10.1038/sj.bjp.0707257).
 | Blood PK is a 3-compartment input function | n/a | Lead Figure 1 legend; Lead Data analysis |
 | `lk1e` | 0.0378 1/min | Lead Table 1, k1e |
 | `lke0` | 0.0426 1/min | Lead Table 1, keo -GF120918 |
-| `e_conmed_elacridar_ke0` | -0.644 | Lead Table 1, Pgp inhibition factor |
+| `cov_conmed_elacridar_ke0` | -0.644 | Lead Table 1, Pgp inhibition factor |
 | `etalke0` | 0.237 | Lead Table 1, omega^2 keo |
 | `le0` (E0) | 44.6 uV | Lead Table 2, E0 |
 | `lemax` (Emax) | 44.5 uV | Lead Table 2, Emax |

@@ -22,7 +22,7 @@ Jiang_2025_fanastomig <- function() {
       units = "g/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power effect (ALB / 36)^e_alb_vc on the central volume. The reference 36 g/L is the denominator in the final Phoenix model code (Data S1 'stparm(V = tvV *(ALB/36)^dVdALB * exp(nV))'); Table S1 lists a median of 38 g/L for all 47 screened patients, of whom 35 entered the final model. Declared as fcovariate (carried forward) in the model code; the paper does not say whether it varied over time, and Table S1 reports the baseline value.",
+      notes = "Power effect (ALB / 36)^cov_alb_vc on the central volume. The reference 36 g/L is the denominator in the final Phoenix model code (Data S1 'stparm(V = tvV *(ALB/36)^dVdALB * exp(nV))'); Table S1 lists a median of 38 g/L for all 47 screened patients, of whom 35 entered the final model. Declared as fcovariate (carried forward) in the model code; the paper does not say whether it varied over time, and Table S1 reports the baseline value.",
       source_name = "ALB"
     )
   )
@@ -66,7 +66,7 @@ Jiang_2025_fanastomig <- function() {
     cl_time_hill <- 8.49; label("Hill coefficient of the time-on-CL function (unitless)") # Table 1: Hill = 8.49
 
     # Albumin power effect on the central volume (see covariateData$ALB).
-    e_alb_vc <- -0.924; label("Power exponent of ALB/36 on Vc (unitless)") # Table 1: Effect of ALB = -0.924; Data S1 applies it to V (central)
+    cov_alb_vc <- -0.924; label("Power exponent of ALB/36 on Vc (unitless)") # Table 1: Effect of ALB = -0.924; Data S1 applies it to V (central)
 
     # PD-1 receptor occupancy, direct Emax model on serum concentration.
     lemax <- log(92.5); label("Maximal peripheral PD-1 receptor occupancy (%)") # digitised by the maintainers from the Figure 3 median curve (92.2 % at 28.5 ug/mL); not printed in the paper
@@ -83,7 +83,7 @@ Jiang_2025_fanastomig <- function() {
   })
 
   model({
-    vc <- exp(lvc + etalvc) * (ALB / 36)^e_alb_vc
+    vc <- exp(lvc + etalvc) * (ALB / 36)^cov_alb_vc
     vp <- exp(lvp)
     q <- exp(lq)
 

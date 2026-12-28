@@ -10,7 +10,7 @@ Leven_2020_roscovitine <- function() {
       units = "cm",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power effect on the shared apparent central volume V/F, (HT / 170)^e_ht_vc, with the reference height of 170 cm stated in the Results (Section 3.2). Observed range 158-182 cm (Table 2).",
+      notes = "Power effect on the shared apparent central volume V/F, (HT / 170)^cov_ht_vc, with the reference height of 170 cm stated in the Results (Section 3.2). Observed range 158-182 cm (Table 2).",
       source_name = "height"
     ),
     CONMED_PPI = list(
@@ -59,14 +59,14 @@ Leven_2020_roscovitine <- function() {
     # Sum-of-inverse-Gaussian absorption input, Equations 4-6 and Appendix A.
     logitfrel <- log(0.285 / (1 - 0.285)); label("Logit of the weight pi1 of the first roscovitine inverse-Gaussian input (unitless)") # Table 3 'pi1 0.285' (logit-normal, Section 2.5; no IIV estimated)
     ltpeak_invgauss1 <- log(0.676); label("Time of the peak of the first roscovitine inverse-Gaussian input density, T1max (h)") # Table 3 'T1max (h) 0.676'
-    e_conmed_ppi_tpeak_invgauss1 <- 0.680; label("Log-scale shift in T1max with concomitant proton-pump inhibitor, beta (unitless)") # Table 3 'beta (PPI = 1) on T1max 0.680'
+    cov_conmed_ppi_tpeak_invgauss1 <- 0.680; label("Log-scale shift in T1max with concomitant proton-pump inhibitor, beta (unitless)") # Table 3 'beta (PPI = 1) on T1max 0.680'
     ldtpeak_invgauss2 <- log(1.04); label("Delay of the second roscovitine inverse-Gaussian input peak after the first, dT2max (h)") # Table 3 'dT2max (h) 1.04'; T2max = T1max + dT2max (Section 3.2)
     lcv_invgauss1 <- log(0.542); label("Coefficient of variation of the first inverse-Gaussian input density, CV1 (unitless)") # Table 3 'CV1 0.542'
     lcv_invgauss2 <- log(0.354); label("Coefficient of variation of the second inverse-Gaussian input density, CV2 (unitless)") # Table 3 'CV2 0.354'
 
     # Disposition
     lvc <- log(62.2); label("Apparent central volume V/F shared by roscovitine and M3 at 170 cm height (L)") # Table 3 'V/F (liters) 62.2'
-    e_ht_vc <- 6.47; label("Power exponent of height (HT / 170 cm) on V/F (unitless)") # Table 3 'beta height (cm) on V 6.47'; Equation 10, reference 170 cm (Section 3.2)
+    cov_ht_vc <- 6.47; label("Power exponent of height (HT / 170 cm) on V/F (unitless)") # Table 3 'beta height (cm) on V 6.47'; Equation 10, reference 170 cm (Section 3.2)
     lk12 <- log(1.82); label("Roscovitine central-to-peripheral rate constant k12 (1/h)") # Table 3 'k12 (h-1) 1.82'
     lk21 <- log(0.768); label("Roscovitine peripheral-to-central rate constant k21 (1/h)") # Table 3 'k21 (h-1) 0.768'
     lkmet <- log(2.07); label("Systemic conversion rate constant of roscovitine to M3, kmet (1/h)") # Table 3 'kmet (h-1) 2.07'
@@ -91,11 +91,11 @@ Leven_2020_roscovitine <- function() {
     # Individual parameters
     ed50 <- exp(led50 + etaled50)
     frel <- expit(logitfrel)
-    tpeak_invgauss1 <- exp(ltpeak_invgauss1 + e_conmed_ppi_tpeak_invgauss1 * CONMED_PPI + etaltpeak_invgauss1)
+    tpeak_invgauss1 <- exp(ltpeak_invgauss1 + cov_conmed_ppi_tpeak_invgauss1 * CONMED_PPI + etaltpeak_invgauss1)
     dtpeak_invgauss2 <- exp(ldtpeak_invgauss2 + etaldtpeak_invgauss2)
     cv_invgauss1 <- exp(lcv_invgauss1 + etalcv_invgauss1)
     cv_invgauss2 <- exp(lcv_invgauss2 + etalcv_invgauss2)
-    vc <- exp(lvc + etalvc) * (HT / 170)^e_ht_vc
+    vc <- exp(lvc + etalvc) * (HT / 170)^cov_ht_vc
     k12 <- exp(lk12)
     k21 <- exp(lk21)
     kmet <- exp(lkmet)

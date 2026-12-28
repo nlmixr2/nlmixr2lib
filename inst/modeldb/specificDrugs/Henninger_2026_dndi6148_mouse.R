@@ -54,7 +54,7 @@ Henninger_2026_dndi6148_mouse <- function() {
       reference_category = NULL,
       notes = paste(
         "Power effect on relative oral bioavailability normalised to the lowest",
-        "studied dose level, F = (DOSE_DNDI6148_MGKG / 6.25)^e_dose_fdepot",
+        "studied dose level, F = (DOSE_DNDI6148_MGKG / 6.25)^cov_dose_fdepot",
         "(Table 1 footnote c). Time-fixed per animal: each mouse stays on one dose",
         "level for the whole 10-day bid course. Needed as a data column because",
         "rxode2 cannot read the amt of the dose record it is scaling.",
@@ -122,13 +122,13 @@ Henninger_2026_dndi6148_mouse <- function() {
     # exponent applies to the clearance-like parameter, which under
     # Michaelis-Menten elimination is Vmax/F (CL at low concentration = Vmax/Km,
     # and Km is not weight-scaled).
-    e_wt_vmax <- fixed(0.75) ; label("Allometric exponent on Vmax/F (unitless)")                           # Eq 1 and Table 1 footnote b
-    e_wt_vc   <- fixed(1)    ; label("Allometric exponent on V/F (unitless)")                              # Eq 2 and Table 1 footnote b
+    cov_wt_vmax <- fixed(0.75) ; label("Allometric exponent on Vmax/F (unitless)")                           # Eq 1 and Table 1 footnote b
+    cov_wt_vc   <- fixed(1)    ; label("Allometric exponent on V/F (unitless)")                              # Eq 2 and Table 1 footnote b
 
     # Dose-dependent relative bioavailability, centred on the 6.25 mg/kg group
     # (Table 1 F_rel = 1.0, fixed). Reproduces the Results 3.2.1 values of
     # 79.1 / 62.6 / 49.5 percent at 12.5 / 25 / 50 mg/kg.
-    e_dose_fdepot <- -0.34   ; label("Power exponent for dose level on relative oral bioavailability; reference 6.25 mg/kg (unitless)")  # Table 1: theta_dose = -0.34 [-0.39 - -0.28]
+    cov_dose_fdepot <- -0.34   ; label("Power exponent for dose level on relative oral bioavailability; reference 6.25 mg/kg (unitless)")  # Table 1: theta_dose = -0.34 [-0.39 - -0.28]
 
     # =================================================================
     # Tissue distribution -- Equation 3. Separate effect compartments with NO
@@ -194,12 +194,12 @@ Henninger_2026_dndi6148_mouse <- function() {
     wt_ratio <- WT / 0.022
 
     # Table 1 footnote c: F = (dose / 6.25 mg/kg)^theta_dose.
-    fdepot <- (DOSE_DNDI6148_MGKG / 6.25)^e_dose_fdepot
+    fdepot <- (DOSE_DNDI6148_MGKG / 6.25)^cov_dose_fdepot
 
     # ---- 2. Individual parameters ---------------------------------------
     ka   <- exp(lka)
-    vc   <- exp(lvc)   * wt_ratio^e_wt_vc
-    vmax <- exp(lvmax) * wt_ratio^e_wt_vmax
+    vc   <- exp(lvc)   * wt_ratio^cov_wt_vc
+    vmax <- exp(lvmax) * wt_ratio^cov_wt_vmax
     km   <- exp(lkm + etalkm)
 
     ke0        <- exp(lke0)

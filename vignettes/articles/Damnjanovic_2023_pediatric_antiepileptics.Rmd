@@ -98,8 +98,8 @@ Damnjanovic 2023; all reference (centring) constants come from Table 1A.
 | `lka` | `fixed(log(2.6))` | Table 2(a) `Ka` = 2.6 1/h, no SE/RSE printed; Results LEV paragraph states Ka "was fixed at 2.6 h-1 according to the values in the existing literature" |
 | `lvc` | `log(25.01)` | Table 2(a) `V` = 25.01 L (SE 5.65, RSE 22.6%) |
 | `lcl` | `log(1.51)` | Table 2(a) `Cl` = 1.51 L/h (SE 0.27, RSE 18.1%) |
-| `e_wt_vc` | `fixed(1)` | Table 2(a) `beta_V_logBW` = 1, SE/RSE printed as "-"; Methods fixes the V exponent at 1 |
-| `e_wt_cl` | `fixed(0.75)` | Table 2(a) `beta_Cl_logBW` = 0.75, SE/RSE printed as "-"; Methods fixes the CL exponent at 0.75 |
+| `cov_wt_vc` | `fixed(1)` | Table 2(a) `beta_V_logBW` = 1, SE/RSE printed as "-"; Methods fixes the V exponent at 1 |
+| `cov_wt_cl` | `fixed(0.75)` | Table 2(a) `beta_Cl_logBW` = 0.75, SE/RSE printed as "-"; Methods fixes the CL exponent at 0.75 |
 | `etalvc` variance | `0.84^2 = 0.7056` | Table 2(a) `omega_V` = 0.84 (RSE 19.1%) |
 | `etalcl` variance | `0.59^2 = 0.3481` | Table 2(a) `omega_Cl` = 0.59 (RSE 17.2%) |
 | `etalvc`--`etalcl` covariance | `0.86 * 0.84 * 0.59 = 0.426216` | Table 2(a) `corr_V_Cl` = 0.86 (RSE 21.4%) |
@@ -114,9 +114,9 @@ Damnjanovic 2023; all reference (centring) constants come from Table 1A.
 | `lka` | `fixed(log(1.57))` | Table 2(b) `Ka` = 1.57 1/h, no SE/RSE printed; Results LTG paragraph: "the absorption rate was set at 1.57 h-1 based on literature values" |
 | `lvc` | `log(5.15)` | Table 2(b) `V` = 5.15 L (SE 1.18, RSE 22.9%) |
 | `lcl` | `log(0.15)` | Table 2(b) `Cl` = 0.15 L/h (SE 0.02, RSE 13.3%) |
-| `e_wt_vc` | `2.83` (estimated) | Table 2(b) `beta_V_logBW` = 2.83 (SE 0.52, RSE 18.4%, p < 0.001) |
-| `e_dose_ltg_cl` | `0.0056` | Table 2(b) `beta_Cl_DailyDose` = 0.0056 (SE 0.0007, RSE 13.0%, p < 0.001); footnote defines it as the "factor for the relationship between Cl and lamotrigine daily dose" |
-| `e_conmed_vpa_cl` | `-0.61` | Table 2(b) `beta_Cl_Regimen` = -0.61 (RSE 22.2%, p < 0.001); footnote defines "Regimen" as "whether existence of valproic acid" |
+| `cov_wt_vc` | `2.83` (estimated) | Table 2(b) `beta_V_logBW` = 2.83 (SE 0.52, RSE 18.4%, p < 0.001) |
+| `cov_dose_ltg_cl` | `0.0056` | Table 2(b) `beta_Cl_DailyDose` = 0.0056 (SE 0.0007, RSE 13.0%, p < 0.001); footnote defines it as the "factor for the relationship between Cl and lamotrigine daily dose" |
+| `cov_conmed_vpa_cl` | `-0.61` | Table 2(b) `beta_Cl_Regimen` = -0.61 (RSE 22.2%, p < 0.001); footnote defines "Regimen" as "whether existence of valproic acid" |
 | `etalvc` variance | `0.32^2 = 0.1024` | Table 2(b) `omega_V` = 0.32 (SE 0.07, RSE 23.4%) |
 | `etalcl` variance | `0.28^2 = 0.0784` | Table 2(b) `omega_Cl` = 0.28 (SE 0.07, RSE 22.7%) |
 | `propSd` | `0.15` | Table 2(b) `b` = 0.15 (SE 0.03, RSE 19.8%); Results LTG paragraph selects the proportional error model |
@@ -129,9 +129,9 @@ Damnjanovic 2023; all reference (centring) constants come from Table 1A.
 | `lka` | `fixed(log(1.68))` | Table 2(c) `Ka` = 1.68 1/h, no SE/RSE printed; Results VA paragraph: "Ka was set at 1.68 h-1 based on the literature Ka values" |
 | `lvc` | `log(15.61)` | Table 2(c) `V` = 15.61 L (SE 4.84, RSE 31.0%) |
 | `lcl` | `log(0.12)` | Table 2(c) `Cl` = 0.12 L/h (SE 0.013, RSE 10.4%) |
-| `e_wt_vc` | `fixed(1)` | Table 2(c) `beta_V_logBW` = 1, SE/RSE printed as "-" |
-| `e_age_vc` | `0.07` | Table 2(c) `beta_V_Age` = 0.07 (SE 0.016, RSE 23.3%, p = 0.032) |
-| `e_dose_vpa_cl` | `0.0012` | Table 2(c) `beta_Cl_VA` = 0.0012 (SE 0.0001, RSE 9.7%, p < 0.001) |
+| `cov_wt_vc` | `fixed(1)` | Table 2(c) `beta_V_logBW` = 1, SE/RSE printed as "-" |
+| `cov_age_vc` | `0.07` | Table 2(c) `beta_V_Age` = 0.07 (SE 0.016, RSE 23.3%, p = 0.032) |
+| `cov_dose_vpa_cl` | `0.0012` | Table 2(c) `beta_Cl_VA` = 0.0012 (SE 0.0001, RSE 9.7%, p < 0.001) |
 | `etalvc` variance | `0.33^2 = 0.1089` | Table 2(c) `omega_V` = 0.33 (SE 0.081, RSE 24.5%) |
 | `etalcl` variance | `0.089^2 = 0.007921` | Table 2(c) `omega_Cl` = 0.089 (SE 0.024, RSE 26.7%) |
 | `propSd` | `0.14` | Table 2(c) `b` = 0.14 (SE 0.037, RSE 27.1%); Results VA paragraph selects the proportional error model |
@@ -571,7 +571,7 @@ stopifnot(
   # a 45.7% clearance reduction against a lower daily dose separates the two
   # arms' median troughs by roughly five-fold here. Bounded well below that so
   # the ordering cannot flip on a re-draw, and well above 1 so it still fails
-  # if the sign of e_conmed_vpa_cl is ever flipped.
+  # if the sign of cov_conmed_vpa_cl is ever flipped.
   ltg_ratio > 1.3
 )
 ```

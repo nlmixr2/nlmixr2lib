@@ -59,14 +59,14 @@ Yin_2024_erlotinib_tumor_ctdna <- function() {
       description = "Baseline (start-of-treatment) variant allele frequency of the primary sensitising EGFR variant in plasma cell-free DNA.",
       units = "%",
       type = "continuous",
-      reference_category = ">= 1.74% (the cohort median)",
       source_name = "baseVAF",
       notes = paste(
         "Primary EGFR variant = the activating variant found in the tumor biopsy (exon 19 deletion, p.L858R or p.K852R), measured by next-generation sequencing of baseline cfDNA (Methods; Results).",
         "Enters as a categorical effect on kge with the cut at 1.74%: the Table 3 row reads 'mutant EGFR VAF < 1.74%' and the commented Appendix S2 code tests 'baseVAF.GE.0.AND.baseVAF.LT.1.74', so a VAF of exactly 1.74% falls in the reference group.",
         "A patient with no primary EGFR variant detected at baseline has VAF = 0 (4 of the 12 with a sample) and falls in the < 1.74% group.",
         "Cohort: available for 12 of 18 patients, median 1.74%, range 0-62.74% (Results).",
-        sep = " "
+        sep = " ",
+        "Reference: >= 1.74% (the cohort median)."
       )
     ),
     CTDNA_VAF_MISSING = list(
@@ -124,9 +124,9 @@ Yin_2024_erlotinib_tumor_ctdna <- function() {
   ini({
     lkge <- log(0.00204)
     label("Tumor growth rate constant, both clones, baseline EGFR VAF >= 1.74 (1/day)") # Table 3 'kg (/day)' model with baseline ctDNA = 0.00204 (RSE 25%)
-    e_ctdna_vaf_kge <- 0.334
+    cov_ctdna_vaf_kge <- 0.334
     label("Multiplicative factor on kge when baseline EGFR VAF < 1.74 (unitless)") # Table 3 'f1' = 0.334 (RSE 28%)
-    e_ctdna_vaf_missing_kge <- 0.281
+    cov_ctdna_vaf_missing_kge <- 0.281
     label("Multiplicative factor on kge when the baseline ctDNA sample is unavailable (unitless)") # Table 3 'f2' = 0.281 (RSE 28%)
     lkse <- log(0.0123)
     label("Treatment kill rate constant of the sensitive clone (1/day)") # Table 3 'kd (/day)' model with baseline ctDNA = 0.0123 (RSE 18%)
@@ -150,8 +150,8 @@ Yin_2024_erlotinib_tumor_ctdna <- function() {
     #   IF(baseVAF.LT.0) KG1=THETA(7)*KG1  ; no sample group
     vaf_low <- (CTDNA_VAF < 1.74) * (1 - CTDNA_VAF_MISSING)
     kge <- exp(lkge + etalkge) *
-      e_ctdna_vaf_kge^vaf_low *
-      e_ctdna_vaf_missing_kge^CTDNA_VAF_MISSING
+      cov_ctdna_vaf_kge^vaf_low *
+      cov_ctdna_vaf_missing_kge^CTDNA_VAF_MISSING
     kse <- exp(lkse + etalkse)
     kmut <- exp(lkmut + etalkmut)
 

@@ -1,0 +1,19 @@
+kind: pattern
+pattern:
+- STUDY_<study>
+type: binary
+scope: general
+description: Indicator that an observation belongs to a named clinical study, trial, protocol or cohort. The token is the study identifier the paper uses (`STUDY_MT103_205_211`, `STUDY_TACRO_CHOI`).
+example_models:
+- Duong_2016_WHIG_T2DM.R
+notes: >-
+  Registered as a shape rather than an enumeration because the token is a label
+  the source paper chooses, not a member of a closed set: every new paper names
+  another one. The register held 325 enumerated members when this entry was
+  added, and extractions were still proposing more, so the list was drifting out
+  of date by construction and each new one carried a spurious "not canonical"
+  warning until someone registered it. An individually registered member still
+  takes precedence over this pattern, so entries that need their own units,
+  type or scope keep them.
+gloss: study / protocol / cohort indicator
+section: Formulation / assay / study

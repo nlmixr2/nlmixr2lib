@@ -68,9 +68,9 @@ reproduce every Table 2 estimate; the QTcF values are from Table S4.
 |---|---|---|---|
 | Baseline, male, 34 years (`lrbase`) | log(400) ms | log(388) ms | Table 2 / Table S4 |
 | Increase from day 10 (`emax`) | 13.2 ms | 21.8 ms | Table 2 / Table S4 |
-| Female sex on baseline (`e_sexf_rbase`) | 13.5 ms | 11.8 ms | Table 2 / Table S4 |
-| Age on baseline (`e_age_rbase`), centred at 34 y | 0.367 ms/y | 0.391 ms/y | Table 2 / Table S4; centring Text S1 |
-| M2 AUC0-24 on the increase (`e_auc_bedaquiline_m2_emax`), centred at 10.54 mg*h/L | 0.783 | 0.850 ms per mg*h/L | Table 2 / Table S4; centring Text S1 |
+| Female sex on baseline (`cov_sexf_rbase`) | 13.5 ms | 11.8 ms | Table 2 / Table S4 |
+| Age on baseline (`cov_age_rbase`), centred at 34 y | 0.367 ms/y | 0.391 ms/y | Table 2 / Table S4; centring Text S1 |
+| M2 AUC0-24 on the increase (`cov_auc_bedaquiline_m2_emax`), centred at 10.54 mg*h/L | 0.783 | 0.850 ms per mg*h/L | Table 2 / Table S4; centring Text S1 |
 | IIV baseline, exponential (`etalrbase`) | 0.00162 | 0.0018473 | Text S1 `$OMEGA BLOCK(2)` / Table S4 4.30% |
 | IIV increase, `TV * (1 + eta)` (`etaemax`) | 0.481 | 0.17330 | Text S1 / Table S4 43.5% |
 | Covariance baseline-increase | -0.0136 | -0.0086063 | Text S1 / Table S4 correlation -48.1% |

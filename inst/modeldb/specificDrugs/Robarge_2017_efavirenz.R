@@ -115,13 +115,13 @@ Robarge_2017_efavirenz <- function() {
     lka     <- fixed(log(0.504))
     label("First-order absorption rate constant k_a (1/h)")  # Robarge 2017 Table 2: K_a = 0.504 1/h (fixed)
 
-    ltlag1  <- fixed(log(1.97))
+    ltlag  <- fixed(log(1.97))
     label("Absorption lag time prior to first-order absorption t_lag1 (h)")  # Robarge 2017 Table 2: t_lag1 = 1.97 h (fixed)
 
     ltlag2  <- fixed(log(0.445))
     label("Absorption lag time prior to zero-order absorption t_lag2 (h)")  # Robarge 2017 Table 2: t_lag2 = 0.445 h (fixed)
 
-    ldur2   <- fixed(log(0.675))
+    ld2   <- fixed(log(0.675))
     label("Duration of zero-order absorption into central D2 (h)")  # Robarge 2017 Table 2: D2 (duration of zero-order absorption) = 0.675 h (fixed)
 
     # ============================================================================
@@ -156,9 +156,9 @@ Robarge_2017_efavirenz <- function() {
     # the exponent resulted in a small improvement in overall model fit (Delta
     # OFV = -4.686, P < 0.05) and was not strongly supported by bootstrap
     # estimation (mean of 100 bootstrap simulations = 1.13, 95% CI 0.79-1.46)."
-    e_ffm_cl <- fixed(0.75)
+    cov_ffm_cl <- fixed(0.75)
     label("Allometric exponent of (FFM/56) on CL/F (unitless)")  # Robarge 2017 Table 2 / Results 'Covariate model development' para 1
-    e_fm_vp  <- fixed(1.0)
+    cov_fm_vp  <- fixed(1.0)
     label("Allometric exponent of (FM/19) on V_p/F (unitless)")  # Robarge 2017 Table 2 / Results 'Covariate model development' para 2
 
     # --- CYP2B6 metaboliser-status effects on CL/F (estimated). ---
@@ -166,9 +166,9 @@ Robarge_2017_efavirenz <- function() {
     # bootstrap median 0.740) and 0.490 (slow / poor; %RSE 7.22, bootstrap
     # median 0.494). Encoded as multiplicative log-ratios so the etalcl IIV
     # applies uniformly on the log-CL scale across all three metaboliser groups.
-    e_cyp2b6_im_cl <- log(0.752)
+    cov_cyp2b6_im_cl <- log(0.752)
     label("Log-ratio of CL/F for CYP2B6 intermediate vs normal metabolizer (unitless)")  # Robarge 2017 Table 2: factor 0.752 (-25% vs normal)
-    e_cyp2b6_sm_cl <- log(0.490)
+    cov_cyp2b6_sm_cl <- log(0.490)
     label("Log-ratio of CL/F for CYP2B6 slow / poor vs normal metabolizer (unitless)")  # Robarge 2017 Table 2: factor 0.490 (-51% vs normal)
 
     # ============================================================================
@@ -197,9 +197,9 @@ Robarge_2017_efavirenz <- function() {
 
     etalvc    ~ 0.101124  # var = 0.318^2 (Robarge 2017 Table 2: SD 0.318; %RSE 7.16)
     etalka    ~ 0.931225  # var = 0.965^2 (Robarge 2017 Table 2: SD 0.965; %RSE 7.72)
-    etaltlag1 ~ 0.073441  # var = 0.271^2 (Robarge 2017 Table 2: SD 0.271; %RSE 7.85)
+    etaltlag ~ 0.073441  # var = 0.271^2 (Robarge 2017 Table 2: SD 0.271; %RSE 7.85)
     etaltlag2 ~ 0.223729  # var = 0.473^2 (Robarge 2017 Table 2: SD 0.473; %RSE 7.53)
-    etaldur2  ~ 0.494209  # var = 0.703^2 (Robarge 2017 Table 2: SD 0.703; %RSE 6.83)
+    etald2  ~ 0.494209  # var = 0.703^2 (Robarge 2017 Table 2: SD 0.703; %RSE 6.83)
 
     # ============================================================================
     # Residual error.
@@ -235,11 +235,11 @@ Robarge_2017_efavirenz <- function() {
   model({
     # ---- 1. Derived covariate / typical-value terms ---------------------------
     # CYP2B6 metabolizer factor: reference (normal) has both indicators = 0.
-    # The exponent (e_cyp2b6_im_cl * CYP2B6_IM + e_cyp2b6_sm_cl * CYP2B6_SM) is
+    # The exponent (cov_cyp2b6_im_cl * CYP2B6_IM + cov_cyp2b6_sm_cl * CYP2B6_SM) is
     # 0 for normal subjects, log(0.752) for intermediate, log(0.490) for slow.
     ltvcl <- lcl +
-      e_cyp2b6_im_cl * CYP2B6_IM +
-      e_cyp2b6_sm_cl * CYP2B6_SM
+      cov_cyp2b6_im_cl * CYP2B6_IM +
+      cov_cyp2b6_sm_cl * CYP2B6_SM
 
     # ---- 2. Individual PK parameters ------------------------------------------
     # Robarge 2017 final-model equations (Table 2 footnote a):
@@ -247,13 +247,13 @@ Robarge_2017_efavirenz <- function() {
     #   V_p/F = V_p,TV * (FM/19)^1
     f1     <- expit(logitfdepot)           # F1 ~= 0.414 (fixed)
     ka     <- exp(lka     + etalka)
-    tlag1  <- exp(ltlag1  + etaltlag1)
+    tlag  <- exp(ltlag  + etaltlag)
     tlag2  <- exp(ltlag2  + etaltlag2)
-    dur2   <- exp(ldur2   + etaldur2)
+    d2   <- exp(ld2   + etald2)
 
-    cl <- exp(ltvcl + etalcl) * (FFM / 56)^e_ffm_cl
+    cl <- exp(ltvcl + etalcl) * (FFM / 56)^cov_ffm_cl
     vc <- exp(lvc   + etalvc)
-    vp <- exp(lvp   + etalvp) * (FM  / 19)^e_fm_vp
+    vp <- exp(lvp   + etalvp) * (FM  / 19)^cov_fm_vp
     q  <- exp(lq    + etalq)
 
     # ---- 3. Micro-constants ---------------------------------------------------
@@ -274,10 +274,10 @@ Robarge_2017_efavirenz <- function() {
 
     # ---- 5. Bioavailability and lag-time / duration assignments ---------------
     f(depot)     <- f1
-    alag(depot)  <- tlag1
+    alag(depot)  <- tlag
     f(central)   <- 1 - f1
     alag(central) <- tlag2
-    dur(central) <- dur2
+    dur(central) <- d2
 
     # ---- 6. Observation and error model ---------------------------------------
     Cc <- central / vc

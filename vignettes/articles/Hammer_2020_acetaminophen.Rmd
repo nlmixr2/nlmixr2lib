@@ -59,15 +59,15 @@ Table 3 (page 20), 'Current Model' column.
 | `lvc` | log(23.0) L | Table 3: Vc = 23.0 x (WT/70) |
 | `lq` | log(47.7) L/h | Table 3: CLp = 47.7 x (WT/70)^0.75 |
 | `lvp` | log(45.5) L | Table 3: Vp = 45.5 x (WT/70) |
-| `e_wt_cl_q` | 0.75 (fixed) | Table 3 exponents on CL and CLp |
-| `e_wt_vc_vp` | 1 (fixed) | Table 3 linear weight on Vc and Vp |
-| `e_placebo_cl` | 0.524 | Table 3: 'Placebo on CL' x0.524 |
-| `e_page_cl` | 0.611 | Table 3 maturation function: 1 - 0.611 x exp(...) |
+| `cov_wt_cl_q` | 0.75 (fixed) | Table 3 exponents on CL and CLp |
+| `cov_wt_vc_vp` | 1 (fixed) | Table 3 linear weight on Vc and Vp |
+| `cov_placebo_cl` | 0.524 | Table 3: 'Placebo on CL' x0.524 |
+| `cov_page_cl` | 0.611 | Table 3 maturation function: 1 - 0.611 x exp(...) |
 | `thalf_cl` | 32.6 weeks (fixed) | Table 3 maturation function, ln(2)/32.6 with footnote 'Fixed at previous value' |
 | `etalcl`, `etalvc` | 0.127, 0.993; cov 0.18253 | Table 3 omega^2 CL, omega^2 Vc; note 'correlation between CL and Vc BSV was 51.4%' |
 | `expSd` | 0.221 | Table 3: 'Log residual error' |
-| `fmat = 1 - e_page_cl * exp(-(PAGE - 40) * log(2) / thalf_cl)` | n/a | Table 3 maturation function |
-| `cl = ... * e_placebo_cl^PLACEBO` | n/a | Table 3 'Placebo on CL' row |
+| `fmat = 1 - cov_page_cl * exp(-(PAGE - 40) * log(2) / thalf_cl)` | n/a | Table 3 maturation function |
+| `cl = ... * cov_placebo_cl^PLACEBO` | n/a | Table 3 'Placebo on CL' row |
 | `d/dt(central)`, `d/dt(peripheral1)` | n/a | Methods: 2-compartment model with linear elimination |
 | `Cc ~ lnorm(expSd)` | n/a | Table 3: 'Log residual error' |
 
@@ -164,9 +164,9 @@ directly from the Table 3 maturation function.
 e <- rxode2::rxode(mod)$theta
 fig4 <- tibble(PAGE = seq(30, 906, by = 2)) |>
   mutate(
-    fmat = 1 - e[["e_page_cl"]] * exp(-(PAGE - 40) * log(2) / e[["thalf_cl"]]),
+    fmat = 1 - e[["cov_page_cl"]] * exp(-(PAGE - 40) * log(2) / e[["thalf_cl"]]),
     Active = exp(e[["lcl"]]) * fmat,
-    Placebo = Active * e[["e_placebo_cl"]]
+    Placebo = Active * e[["cov_placebo_cl"]]
   ) |>
   tidyr::pivot_longer(c(Active, Placebo), names_to = "Arm", values_to = "cl70")
 
@@ -183,8 +183,8 @@ ggplot(fig4, aes(PAGE, cl70, colour = Arm)) +
 ```{r maturation_milestones}
 # PMA at which fmat reaches a fraction f of the adult value:
 # 1 - 0.611 * exp(-(PMA - 40) ln2 / 32.6) = f
-pma_at <- function(f) 40 + e[["thalf_cl"]] * log(e[["e_page_cl"]] / (1 - f)) / log(2)
-milestones <- c(`fmat at 40 weeks` = 1 - e[["e_page_cl"]], `PMA at 50%` = pma_at(0.5), `PMA at 90%` = pma_at(0.9))
+pma_at <- function(f) 40 + e[["thalf_cl"]] * log(e[["cov_page_cl"]] / (1 - f)) / log(2)
+milestones <- c(`fmat at 40 weeks` = 1 - e[["cov_page_cl"]], `PMA at 50%` = pma_at(0.5), `PMA at 90%` = pma_at(0.9))
 round(milestones, 2)
 ```
 
@@ -304,7 +304,7 @@ eigenvalue of the two-compartment system.
 typ <- subgroups |>
   mutate(
     PAGE = (page_lo + page_hi) / 2,
-    fmat = 1 - e[["e_page_cl"]] * exp(-(PAGE - 40) * log(2) / e[["thalf_cl"]]),
+    fmat = 1 - e[["cov_page_cl"]] * exp(-(PAGE - 40) * log(2) / e[["thalf_cl"]]),
     cl = exp(e[["lcl"]]) * (wt_med / 70)^0.75 * fmat,
     vc = exp(e[["lvc"]]) * wt_med / 70,
     vp = exp(e[["lvp"]]) * wt_med / 70,

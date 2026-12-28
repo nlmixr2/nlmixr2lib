@@ -67,7 +67,7 @@ below collects them in one place for review.
 | `lka` (ka) | log(0.976) 1/h | Table 1 row `ka`, RSE 12.3% |
 | `lvc` (V/F at ASAT 36.5 UI/L) | log(22.3) L | Table 1 row `V/F`, RSE 9.25% |
 | `lcl` (CL/F) | log(0.458) L/h | Table 1 row `Cl/F`, RSE 9.73% |
-| `e_ast_vc` | -0.838 | Table 1 covariate column; Methods Equation 4 |
+| `cov_ast_vc` | -0.838 | Table 1 covariate column; Methods Equation 4 |
 | ASAT centring value | 36.5 UI/L | Methods text below Equation 4; Table 4 median |
 | `etalka` | 0.211^2 = 0.044521 | Table 1 IIV column (SD scale, see below) |
 | `etalvc` | 0.248^2 = 0.061504 | Table 1 IIV column (SD scale) |
@@ -76,7 +76,7 @@ below collects them in one place for review.
 | `etaiov_cl_1..6` | 0.371^2 = 0.137641 | Table 1 IOV column (SD scale); Methods Equation 2 |
 | `addSd` | 4.9 mg/L | Table 1 row `Constant residual error`, RSE 8.07% |
 | `propSd` | 0.05 | Table 1 row `Proportional residual error`, RSE 26.2% |
-| `vc <- exp(lvc + etalvc + iov_vc) * (AST / 36.5)^e_ast_vc` | n/a | Methods Equations 1 and 4 |
+| `vc <- exp(lvc + etalvc + iov_vc) * (AST / 36.5)^cov_ast_vc` | n/a | Methods Equations 1 and 4 |
 | `cl <- exp(lcl + etalcl + iov_cl)` | n/a | Methods Equation 2 |
 | `Cc ~ add(addSd) + prop(propSd) + combined1()` | n/a | Methods 4.3 ('combined model'); Monolix 2018 combined1 form |
 

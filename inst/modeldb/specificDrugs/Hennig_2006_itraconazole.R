@@ -69,7 +69,7 @@ Hennig_2006_itraconazole <- function() {
     # arm shifts ka multiplicatively via a binary FORM_CAPSULE covariate effect.
     lka          <- log(0.96);                                                                                   # Hennig 2006 Table II, final model: ka(oral solution) = 0.96 h^-1
     label("First-order absorption rate constant for oral solution (1/h)")
-    e_capsule_ka <- log(0.09 / 0.96);                                                                            # Hennig 2006 Table II, final model: ka(capsule) = 0.09 h^-1; log-shift = log(0.09/0.96) = -2.367
+    cov_capsule_ka <- log(0.09 / 0.96);                                                                            # Hennig 2006 Table II, final model: ka(capsule) = 0.09 h^-1; log-shift = log(0.09/0.96) = -2.367
     label("Log-ratio shift on ka for capsule formulation (unitless)")
 
     # Lag time (same for capsule and oral solution per the .ctl).
@@ -85,8 +85,8 @@ Hennig_2006_itraconazole <- function() {
 
     # Allometric scaling exponents - fixed per the paper's Methods (Eq. 5 and
     # surrounding text) and the .ctl lines 20-21.
-    e_wt_cl <- fixed(0.75);  label("Allometric exponent on CL/F of itraconazole (unitless)")                         # Hennig 2006 Methods (Eq. 5): "exponent x was fixed to 0.75 for clearance"
-    e_wt_vc <- fixed(1.0);   label("Allometric exponent on Vd/F of itraconazole (unitless)")                         # Hennig 2006 Methods (Eq. 5): "and 1 for volume of distribution"
+    cov_wt_cl <- fixed(0.75);  label("Allometric exponent on CL/F of itraconazole (unitless)")                         # Hennig 2006 Methods (Eq. 5): "exponent x was fixed to 0.75 for clearance"
+    cov_wt_vc <- fixed(1.0);   label("Allometric exponent on Vd/F of itraconazole (unitless)")                         # Hennig 2006 Methods (Eq. 5): "and 1 for volume of distribution"
 
     # IIV. Hennig 2006 reports omega as %CV (Table II footer); convert to
     # log-normal variance via omega^2 = log(1 + CV^2). Block on CL_itra and
@@ -104,12 +104,9 @@ Hennig_2006_itraconazole <- function() {
 
     # Residual error. Hennig 2006 Eq. 3 specifies an exponential residual
     # model Y = Cpred * exp(eps), which the paper also calls "proportional"
-    # (Random Effects Model paragraph). Translated to the proportional /
-    # linear-space convention used by nlmixr2lib: propSd is the reported
-    # sigma value (~CV in linear space for the magnitudes here). See
-    # vignette Assumptions and deviations for the equivalence note.
-    propSd     <- 0.499;  label("Itraconazole proportional residual error (fraction)")                          # Hennig 2006 Table II, final model: sigma_itraconazole = 49.9%
-    propSd_ohi <- 0.470;  label("Hydroxy-itraconazole proportional residual error (fraction)")                  # Hennig 2006 Table II, final model: sigma_m = 47.0%
+    # (Random Effects Model paragraph). The reported sigma is the log-scale SD.
+    expSd     <- 0.499;  label("Residual SD on the log scale, itraconazole (unitless)")          # Hennig 2006 Table II, final model: sigma_itraconazole = 49.9%
+    expSd_ohi <- 0.470;  label("Residual SD on the log scale, hydroxy-itraconazole (unitless)")  # Hennig 2006 Table II, final model: sigma_m = 47.0%
   })
 
   model({
@@ -124,8 +121,8 @@ Hennig_2006_itraconazole <- function() {
     mw_ratio <- 722.64 / 705.64
 
     # Individual parameters - parent itraconazole.
-    cl <- exp(lcl + etalcl) * (WT / ref_wt)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / ref_wt)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / ref_wt)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / ref_wt)^cov_wt_vc
 
     # Individual parameters - hydroxy-itraconazole metabolite (no IIV on
     # vc_ohi per Table II; mw_ratio applied to both clearance and volume
@@ -134,7 +131,7 @@ Hennig_2006_itraconazole <- function() {
     vc_ohi <- exp(lvc_ohi) * mw_ratio
 
     # Absorption: solution baseline + capsule log-shift.
-    ka <- exp(lka + e_capsule_ka * FORM_CAPSULE)
+    ka <- exp(lka + cov_capsule_ka * FORM_CAPSULE)
 
     # Relative bioavailability on the depot:
     #   FORM_CAPSULE = 0 (solution): exp(0) = 1 (reference)
@@ -161,7 +158,7 @@ Hennig_2006_itraconazole <- function() {
     Cc     <- central / vc
     Cc_ohi <- central_ohi / vc_ohi
 
-    Cc     ~ prop(propSd)
-    Cc_ohi ~ prop(propSd_ohi)
+    Cc     ~ lnorm(expSd)
+    Cc_ohi ~ lnorm(expSd_ohi)
   })
 }

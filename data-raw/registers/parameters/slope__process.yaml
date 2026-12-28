@@ -1,0 +1,19 @@
+kind: pattern
+pattern:
+- slope_<process>
+type: paper-named-param
+role: >-
+  Linear slope of a named time- or exposure-driven process, as
+  `slope_<process>`. The token is the process the paper names (`slope_grow`,
+  `slope_placebo`, `slope_disab`, `slope_regrow`). Units are per model and are
+  stated in the parameter's `label()`.
+example_models:
+- Bokor_2025_procalcitonin.R
+- Guiastrennec_2018_bile_acids.R
+notes: >-
+  Registered as a shape rather than an enumeration because the token is the
+  paper's own process label and not a member of a closed set. Ten members were
+  enumerated when this entry was added. An individually registered member still
+  takes precedence, so a process needing its own role text keeps it.
+gloss: canonical linear slope of a paper-named process
+section: Paper-named mechanistic parameters

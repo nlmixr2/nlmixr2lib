@@ -213,9 +213,9 @@ Ly_2023_cabozantinib <- function() {
     # ---- Covariate effects (Ly 2023 Table 2; equations in Supplementary Material) ----
     # Continuous: power exponents on (WT / 70). Categorical: multiplicative
     # fractional change, (1 + SEX * theta_SEX).
-    e_wt_cl   <-  0.144 ; label("Body-weight power exponent on CL/F; WT / 70 kg (unitless)")                                    # Ly 2023 Table 2 Weight on CL/F = 0.144 (ASE 0.0614, RSE 42.5%, 95% CI 0.0241-0.265); Supplementary Material Eq. 5
-    e_wt_vc   <-  2.03  ; label("Body-weight power exponent on Vc/F; WT / 70 kg (unitless)")                                    # Ly 2023 Table 2 Weight on Vc/F = 2.03 (ASE 0.270, RSE 13.3%, 95% CI 1.50-2.55); Supplementary Material Eq. 6
-    e_sexf_cl <- -0.214 ; label("Female (vs male) fractional change on CL/F (unitless)")                                        # Ly 2023 Table 2 Female on CL/F = -0.214 (ASE 0.0268, 95% CI -0.266 to -0.161); Supplementary Material Eq. 5
+    cov_wt_cl   <-  0.144 ; label("Body-weight power exponent on CL/F; WT / 70 kg (unitless)")                                    # Ly 2023 Table 2 Weight on CL/F = 0.144 (ASE 0.0614, RSE 42.5%, 95% CI 0.0241-0.265); Supplementary Material Eq. 5
+    cov_wt_vc   <-  2.03  ; label("Body-weight power exponent on Vc/F; WT / 70 kg (unitless)")                                    # Ly 2023 Table 2 Weight on Vc/F = 2.03 (ASE 0.270, RSE 13.3%, 95% CI 1.50-2.55); Supplementary Material Eq. 6
+    cov_sexf_cl <- -0.214 ; label("Female (vs male) fractional change on CL/F (unitless)")                                        # Ly 2023 Table 2 Female on CL/F = -0.214 (ASE 0.0268, 95% CI -0.266 to -0.161); Supplementary Material Eq. 5
 
     # ---- Inter-individual variability ----
     # Ly 2023 Table 2 reports IIV as %CV (43.1, 100 and 39.3 for CL/F, Vc/F and
@@ -250,10 +250,10 @@ Ly_2023_cabozantinib <- function() {
     # Eq. 5: CL/F = theta_CL * (WT/70)^theta_WT,CL * (1 + SEX * theta_SEX)
     # Eq. 6: Vc/F = theta_Vc * (WT/70)^theta_WT,Vc
     cl <- exp(lcl + etalcl) *
-          (WT / ref_wt)^e_wt_cl *
-          (1 + e_sexf_cl * SEXF)
+          (WT / ref_wt)^cov_wt_cl *
+          (1 + cov_sexf_cl * SEXF)
     vc <- exp(lvc + etalvc) *
-          (WT / ref_wt)^e_wt_vc
+          (WT / ref_wt)^cov_wt_vc
     ka <- exp(lka + etalka)
     q  <- exp(lq)
     vp <- exp(lvp)

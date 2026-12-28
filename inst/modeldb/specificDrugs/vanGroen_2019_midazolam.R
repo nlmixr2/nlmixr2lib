@@ -142,7 +142,7 @@ vanGroen_2019_midazolam <- function() {
     label("Intercompartmental clearance (L/h)") # Table 3 Q = 0.79 L/h (RSE 44%)
     lvc <- log(3.81)
     label("Central volume of distribution at 4 kg body weight (L)") # Table 3 V1_4kg = 3.81 L (RSE 8%)
-    e_wt_vc <- 1.36
+    cov_wt_vc <- 1.36
     label("Power exponent of (WT/4) on the central volume (unitless)") # Table 3 k1 = 1.36 (RSE 10%)
     lvp <- log(3.19)
     label("Peripheral volume of distribution (L)") # Table 3 V2 = 3.19 L (RSE 18%)
@@ -159,7 +159,7 @@ vanGroen_2019_midazolam <- function() {
   model({
     cl <- exp(lcl + etalcl)
     q <- exp(lq)
-    vc <- exp(lvc) * (WT / 4)^e_wt_vc
+    vc <- exp(lvc) * (WT / 4)^cov_wt_vc
     vp <- exp(lvp)
 
     kel <- cl / vc

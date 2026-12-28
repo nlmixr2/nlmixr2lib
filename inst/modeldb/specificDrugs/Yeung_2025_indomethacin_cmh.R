@@ -89,16 +89,16 @@ Yeung_2025_indomethacin_cmh <- function() {
   ini({
     lvc <- log(0.435); label("Volume of distribution (L)") # Table S2, CMH 'theta V [L]' = 0.435 (RSE 7.2%)
     lcl_renal <- log(0.0000172); label("Renal clearance at PNA = 1.25 days (L/h)") # Table S2, CMH 'theta CLR [L/h]' = 0.0000172 (RSE 11.6%)
-    lcl_nonren <- log(0.000647); label("Non-renal (hepatic) clearance at PNA = 1.25 days (L/h)") # Table S2, CMH 'theta CLH [L/h]' = 0.000647 (RSE 63.5%)
-    e_pna_cl_renal <- -0.192; label("Power exponent of PNA on renal clearance (unitless)") # Table S2, CMH 'theta PNA-CLR' = -0.192
-    e_pna_cl_nonren <- 0.901; label("Power exponent of PNA on non-renal clearance (unitless)") # Table S2, CMH 'theta PNA-CLH' = 0.901 (RSE 25.4%)
+    lcl_nonrenal <- log(0.000647); label("Non-renal (hepatic) clearance at PNA = 1.25 days (L/h)") # Table S2, CMH 'theta CLH [L/h]' = 0.000647 (RSE 63.5%)
+    cov_pna_cl_renal <- -0.192; label("Power exponent of PNA on renal clearance (unitless)") # Table S2, CMH 'theta PNA-CLR' = -0.192
+    cov_pna_cl_nonrenal <- 0.901; label("Power exponent of PNA on non-renal clearance (unitless)") # Table S2, CMH 'theta PNA-CLH' = 0.901 (RSE 25.4%)
 
     etalvc ~ log(1 + 0.385^2) # Table S2, CMH 'IIV V (%)' = 38.5
     etalcl_renal ~ log(1 + 0.690^2) # Table S2, CMH 'IIV CLR (%)' = 69.0
-    etalcl_nonren ~ log(1 + 2.154^2) # Table S2, CMH 'IIV CLH (%)' = 215.4
+    etalcl_nonrenal ~ log(1 + 2.154^2) # Table S2, CMH 'IIV CLH (%)' = 215.4
 
     expSd <- 0.312730; label("Log-scale residual SD, plasma concentrations (unitless)") # Table S2, CMH 'epsilon2 log-normal plasma' = 0.0978; sqrt(0.0978)
-    expSdDbs <- 0.521536; label("Log-scale residual SD, dried blood spot concentrations (unitless)") # Table S2, CMH 'epsilon2 log-normal DBS' = 0.272; sqrt(0.272)
+    expSd_dbs <- 0.521536; label("Log-scale residual SD, dried blood spot concentrations (unitless)") # Table S2, CMH 'epsilon2 log-normal DBS' = 0.272; sqrt(0.272)
     expSd_Aurine <- 0.310483; label("Log-scale residual SD, cumulative urine amount (unitless)") # Table S2, CMH 'epsilon2 log-normal urine' = 0.0964; sqrt(0.0964)
   })
 
@@ -108,12 +108,12 @@ Yeung_2025_indomethacin_cmh <- function() {
     pna_days <- PNA * 30.4375
 
     vc <- exp(lvc + etalvc)
-    cl_renal <- exp(lcl_renal + etalcl_renal) * (pna_days / 1.25)^e_pna_cl_renal
-    cl_nonren <- exp(lcl_nonren + etalcl_nonren) * (pna_days / 1.25)^e_pna_cl_nonren
+    cl_renal <- exp(lcl_renal + etalcl_renal) * (pna_days / 1.25)^cov_pna_cl_renal
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal) * (pna_days / 1.25)^cov_pna_cl_nonrenal
 
     # Krzyzanski 2023 Equations 1-3: IV bolus into the plasma compartment;
     # the renal outflow accumulates in urine.
-    d/dt(central) <- -(cl_renal + cl_nonren) / vc * central
+    d/dt(central) <- -(cl_renal + cl_nonrenal) / vc * central
     d/dt(urine) <- cl_renal / vc * central
 
     Cc <- central / vc
@@ -121,7 +121,7 @@ Yeung_2025_indomethacin_cmh <- function() {
 
     # Krzyzanski 2023 Equations 7-8: constant residual error on the log
     # scale, with a separate variance for DBS-derived concentrations.
-    expSdCc <- expSd * (1 - SAMPLE_DBS) + expSdDbs * SAMPLE_DBS
+    expSdCc <- expSd * (1 - SAMPLE_DBS) + expSd_dbs * SAMPLE_DBS
     Cc ~ lnorm(expSdCc)
     Aurine ~ lnorm(expSd_Aurine)
   })

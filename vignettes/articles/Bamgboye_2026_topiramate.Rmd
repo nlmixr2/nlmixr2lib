@@ -67,9 +67,9 @@ below collects them in one place.
 | `lvp` (V2 at 70 kg) | 39.1 L | Table 2, row "V2 (L)"; RSE 5.1%, bootstrap 95% CI 36.5-41.8 |
 | `lq2` (Q3 at 70 kg) | 0.6 L/h | Table 2, row "Q3 (L/h)"; RSE 41.7%, bootstrap 95% CI 0.4-1.2 |
 | `lvp2` (V3 at 70 kg) | 9.01 L | Table 2, row "V3 (L)"; RSE 18.8%, bootstrap 95% CI 6.41-44.3 |
-| `e_wt_cl_q` | 0.75 (fixed) | Methods, "PopPK model development"; printed inline in each clearance row of Table 2 |
-| `e_wt_vc_vp` | 1 (fixed) | Methods, "PopPK model development"; printed inline in each volume row of Table 2 |
-| `e_eiaed_cl` | 1.63 | Table 2, row "Inducer ~ CL"; RSE 16.3%, bootstrap 95% CI 1.12-2.30 |
+| `cov_wt_cl_q` | 0.75 (fixed) | Methods, "PopPK model development"; printed inline in each clearance row of Table 2 |
+| `cov_wt_vc_vp` | 1 (fixed) | Methods, "PopPK model development"; printed inline in each volume row of Table 2 |
+| `cov_eiaed_cl` | 1.63 | Table 2, row "Inducer ~ CL"; RSE 16.3%, bootstrap 95% CI 1.12-2.30 |
 | IIV on CL | 33.5 %CV -> omega^2 = 0.1063625 | Table 2, "IIV on CL (CV%)"; shrinkage 1.48% |
 | IIV on V1 | 18.1 %CV -> omega^2 = 0.0322358 | Table 2, "IIV on V1 (CV%)"; shrinkage 1.50% |
 | IIV on V2 | 19.3 %CV -> omega^2 = 0.0365720 | Table 2, "IIV on V2 (CV%)"; shrinkage 4.21% |

@@ -212,9 +212,9 @@ Zhao_2026_venetoclax <- function() {
     # Continuous covariates enter as a mean-centred power (Eq. 1,
     # Pi = P * (Cov / Mean_cov)^theta_cov); the binary triazole indicator enters
     # exponentially (Eq. 2, Pi = P * exp(theta_cov * Cov)).
-    e_bsa_cl          <-  1.4;  label("Power exponent of body surface area on CL/F (unitless)")  # Zhao 2026 Table 3, BSA on CL/F = 1.4 (RSE 18.4%, 95% CI 0.9-2.0); Eq. 6
-    e_conmed_azole_cl <- -1.1;  label("Exponential coefficient of concomitant triazole antifungal on CL/F (unitless)")  # Zhao 2026 Table 3, Triazole on CL/F = -1.1 (RSE -34.4%, 95% CI -1.9 to -0.4); Eq. 6
-    e_tpro_vc         <-  1.7;  label("Power exponent of total serum protein on V/F (unitless)")  # Zhao 2026 Table 3, TP on V/F = 1.7 (RSE 24.4%, 95% CI 0.9-2.5); Eq. 5
+    cov_bsa_cl          <-  1.4;  label("Power exponent of body surface area on CL/F (unitless)")  # Zhao 2026 Table 3, BSA on CL/F = 1.4 (RSE 18.4%, 95% CI 0.9-2.0); Eq. 6
+    cov_conmed_azole_cl <- -1.1;  label("Exponential coefficient of concomitant triazole antifungal on CL/F (unitless)")  # Zhao 2026 Table 3, Triazole on CL/F = -1.1 (RSE -34.4%, 95% CI -1.9 to -0.4); Eq. 6
+    cov_tpro_vc         <-  1.7;  label("Power exponent of total serum protein on V/F (unitless)")  # Zhao 2026 Table 3, TP on V/F = 1.7 (RSE 24.4%, 95% CI 0.9-2.5); Eq. 5
 
     # ----- IIV (Zhao 2026 Table 3 final-model column) -----
     # Lognormal IIV on CL/F and V/F (Structural Model). Diagonal: the Methods
@@ -273,9 +273,9 @@ Zhao_2026_venetoclax <- function() {
     # Eq. 1 (mean-centred power) for the continuous covariates and Eq. 2
     # (exponential) for the binary triazole indicator. Centring constants are
     # the cohort means quoted in the Results: BSA 1.27 m^2, TP 62 g/L.
-    bsa_cl   <- (BSA / 1.27)^e_bsa_cl
-    azole_cl <- exp(e_conmed_azole_cl * CONMED_AZOLE)
-    tpro_vc  <- (TPRO / 62)^e_tpro_vc
+    bsa_cl   <- (BSA / 1.27)^cov_bsa_cl
+    azole_cl <- exp(cov_conmed_azole_cl * CONMED_AZOLE)
+    tpro_vc  <- (TPRO / 62)^cov_tpro_vc
 
     # ----- 2. Individual PK parameters -----
     # Eq. 6: CL/F = 4.8 * (BSA/1.27)^1.4 * exp(-1.1 * Triazole)

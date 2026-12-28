@@ -90,7 +90,7 @@ Lalovic_2020_lemborexant_uti <- function() {
   ini({
     # Lalovic 2020 Table 4, column 'Urinary Tract Infection'.
     #
-    #   logit(p) = logit_active + e_cav_logit * CAV     (lemborexant-treated)
+    #   logit(p) = logit_active + cov_cav_logit * CAV     (lemborexant-treated)
     #   logit(p) = logit_placebo                        (placebo)
     #
     # The source prints predicted probabilities, not coefficients. The two
@@ -100,7 +100,7 @@ Lalovic_2020_lemborexant_uti <- function() {
     # row to within 0.4 percentage points, the rounding of the printed Cav,ss.
     # The validation vignette re-derives both values from the table.
     logit_active <- -4.0476; label("Logit of the urinary tract infection probability at Cav,ss = 0 on the active-treatment line, 75-year-old White woman (unitless)") # back-solved by the maintainers from Table 4 'Urinary Tract Infection', 5 mg and 10 mg rows (not a printed value)
-    e_cav_logit <- 0.02590; label("Change in the logit of the urinary tract infection probability per ng/mL of Cav,ss (1/(ng/mL))") # back-solved by the maintainers from Table 4 'Urinary Tract Infection', 5 mg and 10 mg rows (not a printed value)
+    cov_cav_logit <- 0.02590; label("Change in the logit of the urinary tract infection probability per ng/mL of Cav,ss (1/(ng/mL))") # back-solved by the maintainers from Table 4 'Urinary Tract Infection', 5 mg and 10 mg rows (not a printed value)
     logit_placebo <- -3.6636; label("Logit of the urinary tract infection probability on placebo, 75-year-old White woman (unitless)") # Table 4 'Urinary Tract Infection', Placebo row = 2.5%; qlogis(2.5 / 100)
 
     # The source is a logistic regression (Bernoulli likelihood, no sigma, no
@@ -111,7 +111,7 @@ Lalovic_2020_lemborexant_uti <- function() {
   })
 
   model({
-    logit_uti <- (1 - PLACEBO) * (logit_active + e_cav_logit * CAV) +
+    logit_uti <- (1 - PLACEBO) * (logit_active + cov_cav_logit * CAV) +
       PLACEBO * logit_placebo
     prob_uti <- expit(logit_uti)
     prob_uti ~ add(addSd_prob_uti)

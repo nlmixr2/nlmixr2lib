@@ -136,7 +136,7 @@ Dorajoo_2019_vancomycin <- function() {
     # CrCl range (0 to < 60 mL/min) the multiplier 1 + 0.023 x (CrCl - 33.8)
     # stays strictly positive (0.223 at CrCl = 0; 1.603 at CrCl = 60), so no
     # lower guard is required.
-    e_crcl_cl <- 0.023
+    cov_crcl_cl <- 0.023
     label("Linear coefficient of creatinine clearance on CL (1/(mL/min))") # Dorajoo 2019 Table 2: theta CrCl = 0.023 (RSE 24.2%, bootstrap 0.023, 95% CI 0.011-0.033)
 
     # Inter-individual variability. Methods: 'The interindividual variability
@@ -163,7 +163,7 @@ Dorajoo_2019_vancomycin <- function() {
     # Individual PK parameters. CRCL is the raw Cockcroft-Gault creatinine
     # clearance in mL/min, centred at the 33.8 mL/min construction-cohort mean;
     # WT is total body weight in kg and enters V linearly (Vd published in L/kg).
-    cl <- exp(lcl + etalcl) * (1 + e_crcl_cl * (CRCL - 33.8))
+    cl <- exp(lcl + etalcl) * (1 + cov_crcl_cl * (CRCL - 33.8))
     vc <- exp(lvc + etalvc) * WT
 
     kel <- cl / vc

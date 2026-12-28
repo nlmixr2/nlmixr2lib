@@ -74,22 +74,22 @@ Every `ini()` value carries an in-file comment naming its source. Collected:
 | `lvp` | log(1.22 L) | Table 1, Vp |
 | `lvmax` | log(13.6 ug/h) | Table 1, Vmax |
 | `lkm` | log(49.5 ug/L) | Table 1, Km (unit: see Assumptions) |
-| `e_wt_cl`, `e_wt_vc` | 0.599, 0.353 | Table 1, body weight effects; reference 71 kg from the footnote equations |
-| `e_alb_cl`, `e_alb_vc` | -1.11, -0.116 | Table 1, albumin effects; reference 40 g/L from the footnote equation |
-| `e_age_cl` | -0.115 | Table 1, age effect on CL; reference 59 years = median (Table S2) |
-| `e_male_cl`, `e_male_vc` | 0.200, 0.255 | Table 1, sex effects; applied to males per the footnote equations |
-| `e_race_asian_cl`, `e_race_asian_vc` | -0.245, -0.0974 | Table 1, Asian race effects |
-| `e_ecog_ge1_cl`, `e_ecog_ge1_vc` | 0.0742, -0.0031 | Table 1, ECOG effects |
-| `e_hepimp_cl`, `e_hepimp_vc` | 0.0461, 0.0123 | Table 1, hepatic impairment effects |
-| `e_renalimp_cl`, `e_renalimp_vc` | -0.0926, -0.0184 | Table 1, renal impairment effects |
-| `e_ada_pos_cl` | 1.11 | Table 1, ADA effect on CL (functional form: see Assumptions) |
+| `cov_wt_cl`, `cov_wt_vc` | 0.599, 0.353 | Table 1, body weight effects; reference 71 kg from the footnote equations |
+| `cov_alb_cl`, `cov_alb_vc` | -1.11, -0.116 | Table 1, albumin effects; reference 40 g/L from the footnote equation |
+| `cov_age_cl` | -0.115 | Table 1, age effect on CL; reference 59 years = median (Table S2) |
+| `cov_male_cl`, `cov_male_vc` | 0.200, 0.255 | Table 1, sex effects; applied to males per the footnote equations |
+| `cov_race_asian_cl`, `cov_race_asian_vc` | -0.245, -0.0974 | Table 1, Asian race effects |
+| `cov_ecog_ge1_cl`, `cov_ecog_ge1_vc` | 0.0742, -0.0031 | Table 1, ECOG effects |
+| `cov_hepimp_cl`, `cov_hepimp_vc` | 0.0461, 0.0123 | Table 1, hepatic impairment effects |
+| `cov_renalimp_cl`, `cov_renalimp_vc` | -0.0926, -0.0184 | Table 1, renal impairment effects |
+| `cov_ada_pos_cl` | 1.11 | Table 1, ADA effect on CL (functional form: see Assumptions) |
 | `etalcl + etalvc` | var 0.167281, cov 0.01821195, var 0.033856 | Table 1, omega_CL 0.409, omega_Vc 0.184 (SDs), corr_Vc_CL 0.242 |
 | `addSd` | 30.3 ng/mL | Table 1, additive error; unit from the Results text |
 | `propSd` | 0.322 | Table 1, proportional error |
 | Power / exponential covariate forms | n/a | Table 1 footnote |
 | `d/dt(central)` with `vmax * Cc / (km + Cc)` | n/a | Results: '2-compartment TMDD model with MM approximation' |
 | `logit_ref` | -2.48928 | Table S7, intercept |
-| `e_auc_favezelimab_logit` | 4.36e-8 per ng*h/mL | Table S7, centred average AUC |
+| `cov_auc_favezelimab_logit` | 4.36e-8 per ng*h/mL | Table S7, centred average AUC |
 | `auc_favezelimab_ref` | 1.54e7 ng*h/mL | Digitised from Figure 3 (not printed) |
 
 # Typical-value checks against the text
@@ -409,7 +409,7 @@ auc_c5_typ <- function(mod) {
   a$PPORRES[a$id == 2] / a$PPORRES[a$id == 1]
 }
 ratio_factor <- auc_c5_typ(mod_typ)
-ratio_exp <- auc_c5_typ(mod_typ |> rxode2::ini(e_ada_pos_cl = exp(1.11)))
+ratio_exp <- auc_c5_typ(mod_typ |> rxode2::ini(cov_ada_pos_cl = exp(1.11)))
 knitr::kable(
   data.frame(
     Reading = c("CL x 1.11 (used)", "CL x exp(1.11)", "Figure 1"),
@@ -539,7 +539,7 @@ ggplot(curve_sim, aes(AUC_FAVEZELIMAB, prob_orr)) +
   the reference, which would be male, but the footnote equations apply the
   sex coefficients to males and the typical male CL in the Results equals
   0.0195 * exp(0.200). The equations are followed: female is the reference,
-  and the model applies `exp(e_male_cl * (1 - SEXF))`.
+  and the model applies `exp(cov_male_cl * (1 - SEXF))`.
 * **Full covariate model.** All covariates are kept, including those whose
   95% CI includes zero (age, hepatic impairment, ECOG and renal impairment on
   Vc, albumin on Vc), because the source used a full-model approach that

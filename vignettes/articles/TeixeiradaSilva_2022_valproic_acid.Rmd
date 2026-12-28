@@ -108,7 +108,7 @@ typical-patient clearances.
 ini_vals <- mod_ui$theta
 mult <- tibble::tibble(
   Comedication = c("Phenytoin", "Phenobarbital", "Carbamazepine"),
-  `Model factor` = 1 + unname(ini_vals[c("e_conmed_pht_cl", "e_conmed_pb_cl", "e_conmed_cbz_cl")]),
+  `Model factor` = 1 + unname(ini_vals[c("cov_conmed_pht_cl", "cov_conmed_pb_cl", "cov_conmed_cbz_cl")]),
   `Equation (1)` = c(1.640, 1.386, 1.521),
   `Discussion ratio` = c(0.883 / 0.538, 0.746 / 0.538, 0.818 / 0.538),
   `Discussion prose` = c("about 64%", "about 39%", "about 52%")

@@ -69,8 +69,8 @@ Dumas_2026_immunoglobulin_allometryEstimated <- function() {
 
     # Allometric exponents. Listing S1: THETA(7) is shared by CL and Q,
     # THETA(8) is shared by V1 and V2.
-    e_wt_cl_q  <- 0.939; label("Allometric exponent on CL and Q (unitless)")    # Table 2: 'Allometric clearance' = 0.939 (RSE 6.69%)
-    e_wt_vc_vp <- 0.528; label("Allometric exponent on Vc and Vp (unitless)")   # Table 2: 'Allometric volume' = 0.528 (RSE 11.3%)
+    cov_wt_cl_q  <- 0.939; label("Allometric exponent on CL and Q (unitless)")    # Table 2: 'Allometric clearance' = 0.939 (RSE 6.69%)
+    cov_wt_vc_vp <- 0.528; label("Allometric exponent on Vc and Vp (unitless)")   # Table 2: 'Allometric volume' = 0.528 (RSE 11.3%)
 
     # IIV. Table 2 reports %CV; omega^2 = log(1 + CV^2) reproduces the
     # Listing S1 $OMEGA values (0.0549, 0.0308, 2.37). No IIV on Q
@@ -85,10 +85,10 @@ Dumas_2026_immunoglobulin_allometryEstimated <- function() {
     propSd_lb <- 0.0808; label("Proportional residual error, routine central-laboratory samples (fraction)") # Table 2: Proportional error (SDTM.LB) = 0.0808
   })
   model({
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp
-    q  <- exp(lq) * (WT / 70)^e_wt_cl_q
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp
+    q  <- exp(lq) * (WT / 70)^cov_wt_cl_q
 
     kel <- cl / vc
     k12 <- q / vc

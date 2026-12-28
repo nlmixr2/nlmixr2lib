@@ -110,18 +110,18 @@ Gandhi_2021_abatacept <- function() {
     # Covariate effects - Gandhi 2021 Table 2. Reference covariates per Figure 1
     # caption: 49-year-old, BWT 68 kg, ALB 4.1 g/dL, cGFR 99.18 mL/min/1.73 m^2,
     # SJC 15, no NSAIDs, RA (DIS_PJIA = 0), male sex (per Methods).
-    e_wt_cl    <-  0.706;  label("Power exponent of (WT/68 kg) on CL (unitless)")                              # Gandhi 2021 Table 2: 'Power of body weight on CL' = 0.706
-    e_wt_vc    <-  0.603;  label("Power exponent of (WT/68 kg) on VC (unitless)")                              # Gandhi 2021 Table 2: 'Power of body weight on VC' = 0.603
-    e_wt_vp    <-  0.575;  label("Power exponent of (WT/68 kg) on VP (unitless)")                              # Gandhi 2021 Table 2: 'Power of body weight on VP' = 0.575
-    e_wt_f     <- -0.506;  label("Slope of log(WT/68 kg) on logit-F (unitless)")                                # Gandhi 2021 Table 2: 'Power of body weight on bioavailability' = -0.506
-    e_age_vc   <-  0.114;  label("Power exponent of (AGE/49 yr) on VC (unitless)")                              # Gandhi 2021 Table 2: 'Power of age on VC' = 0.114
-    e_age_f    <-  0.487;  label("Slope of log(AGE/49 yr) on logit-F (unitless)")                               # Gandhi 2021 Table 2: 'Power of age on bioavailability' = 0.487
-    e_alb_cl   <- -0.722;  label("Power exponent of (ALB/4.1 g/dL) on CL (unitless)")                          # Gandhi 2021 Table 2: 'Power of albumin on CL' = -0.722
-    e_crcl_cl  <-  0.259;  label("Power exponent of (CRCL/99.18 mL/min/1.73m^2) on CL (unitless)")             # Gandhi 2021 Table 2: 'Power of GFR on CL' = 0.259
-    e_swol_cl  <-  0.0742; label("Power exponent of ((SWOL_28JOINT+1)/(15+1)) on CL (unitless)")               # Gandhi 2021 Table 2: 'Power of SJC on CL' = 0.0742
-    e_sexf_cl  <-  0.0674; label("Exponential coefficient on CL for female sex; SEXF=1 (unitless)")             # Gandhi 2021 Table 2: 'Exponent of male sex on CL' = 0.0674 (male = reference per Methods)
-    e_nsaid_cl <-  0.102;  label("Exponential coefficient on CL for concomitant NSAID use (unitless)")          # Gandhi 2021 Table 2: 'Exponent of NSAID on CL' = 0.102
-    e_jia_f    <-  3.08;   label("Additive coefficient on logit-F for pJIA; DIS_PJIA=1 (unitless)")             # Gandhi 2021 Table 2: 'Exponent of JIA on bioavailability' = 3.08
+    cov_wt_cl    <-  0.706;  label("Power exponent of (WT/68 kg) on CL (unitless)")                              # Gandhi 2021 Table 2: 'Power of body weight on CL' = 0.706
+    cov_wt_vc    <-  0.603;  label("Power exponent of (WT/68 kg) on VC (unitless)")                              # Gandhi 2021 Table 2: 'Power of body weight on VC' = 0.603
+    cov_wt_vp    <-  0.575;  label("Power exponent of (WT/68 kg) on VP (unitless)")                              # Gandhi 2021 Table 2: 'Power of body weight on VP' = 0.575
+    cov_wt_f     <- -0.506;  label("Slope of log(WT/68 kg) on logit-F (unitless)")                                # Gandhi 2021 Table 2: 'Power of body weight on bioavailability' = -0.506
+    cov_age_vc   <-  0.114;  label("Power exponent of (AGE/49 yr) on VC (unitless)")                              # Gandhi 2021 Table 2: 'Power of age on VC' = 0.114
+    cov_age_f    <-  0.487;  label("Slope of log(AGE/49 yr) on logit-F (unitless)")                               # Gandhi 2021 Table 2: 'Power of age on bioavailability' = 0.487
+    cov_alb_cl   <- -0.722;  label("Power exponent of (ALB/4.1 g/dL) on CL (unitless)")                          # Gandhi 2021 Table 2: 'Power of albumin on CL' = -0.722
+    cov_crcl_cl  <-  0.259;  label("Power exponent of (CRCL/99.18 mL/min/1.73m^2) on CL (unitless)")             # Gandhi 2021 Table 2: 'Power of GFR on CL' = 0.259
+    cov_swol_cl  <-  0.0742; label("Power exponent of ((SWOL_28JOINT+1)/(15+1)) on CL (unitless)")               # Gandhi 2021 Table 2: 'Power of SJC on CL' = 0.0742
+    cov_sexf_cl  <-  0.0674; label("Exponential coefficient on CL for female sex; SEXF=1 (unitless)")             # Gandhi 2021 Table 2: 'Exponent of male sex on CL' = 0.0674 (male = reference per Methods)
+    cov_nsaid_cl <-  0.102;  label("Exponential coefficient on CL for concomitant NSAID use (unitless)")          # Gandhi 2021 Table 2: 'Exponent of NSAID on CL' = 0.102
+    cov_jia_f    <-  3.08;   label("Additive coefficient on logit-F for pJIA; DIS_PJIA=1 (unitless)")             # Gandhi 2021 Table 2: 'Exponent of JIA on bioavailability' = 3.08
 
     # Inter-individual variability - Gandhi 2021 Table 2 reports IIV variances
     # in the 'Estimate' column (the same column carries the SIGMA variances
@@ -153,14 +153,14 @@ Gandhi_2021_abatacept <- function() {
     # cGFR 99.18 mL/min/1.73 m^2, swollen joint count 15, not on NSAIDs, RA
     # (DIS_PJIA = 0).
     cl <- exp(lcl + etalcl) *
-          (WT / 68)^e_wt_cl *
-          (alb_gdL / 4.1)^e_alb_cl *
-          (CRCL / 99.18)^e_crcl_cl *
-          ((SWOL_28JOINT + 1) / (15 + 1))^e_swol_cl *
-          exp(SEXF * e_sexf_cl + CONMED_NSAID * e_nsaid_cl)
-    vc <- exp(lvc + etalvc) * (WT / 68)^e_wt_vc * (AGE / 49)^e_age_vc
+          (WT / 68)^cov_wt_cl *
+          (alb_gdL / 4.1)^cov_alb_cl *
+          (CRCL / 99.18)^cov_crcl_cl *
+          ((SWOL_28JOINT + 1) / (15 + 1))^cov_swol_cl *
+          exp(SEXF * cov_sexf_cl + CONMED_NSAID * cov_nsaid_cl)
+    vc <- exp(lvc + etalvc) * (WT / 68)^cov_wt_vc * (AGE / 49)^cov_age_vc
     q  <- exp(lq)
-    vp <- exp(lvp + etalvp) * (WT / 68)^e_wt_vp
+    vp <- exp(lvp + etalvp) * (WT / 68)^cov_wt_vp
 
     # KA is parameterised per Gandhi 2021 Methods (Equation S2) to ensure
     # KA > k_el (flip-flop prevention): KA_i = KA_TV * exp(etaKA) + CL_i / VC_i.
@@ -172,9 +172,9 @@ Gandhi_2021_abatacept <- function() {
     # 2021 Methods (Supplementary Equations S1 and S3). F_abs is bounded in
     # (0, 1) via the inverse logit.
     logit_f <- logitfdepot + etalogitfdepot +
-               DIS_PJIA * e_jia_f +
-               e_wt_f  * log(WT  / 68) +
-               e_age_f * log(AGE / 49)
+               DIS_PJIA * cov_jia_f +
+               cov_wt_f  * log(WT  / 68) +
+               cov_age_f * log(AGE / 49)
     fdepot  <- expit(logit_f)
 
     # Two-compartment PK; IV doses go directly to central, SC doses to depot

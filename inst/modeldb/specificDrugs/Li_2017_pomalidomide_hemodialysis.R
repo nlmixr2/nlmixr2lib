@@ -71,9 +71,9 @@ Li_2017_pomalidomide_hemodialysis <- function() {
     lcl <- log(5.13); label("Apparent clearance CL/F in patients with normal renal function (L/h)") # Table 3: CL/F normal = 5.130 L/h (90% bootstrap CI 4.283-6.069)
     ltlag <- log(0.154); label("Absorption lag time (h)") # Table 3: Tlag = 0.154 h (90% bootstrap CI 0.002-0.43)
 
-    e_renalimp_mod_cl <- 1.02; label("CL/F ratio, moderate renal impairment vs normal (unitless)") # Table 3: CL/F ratio (group 2 vs group 1) = 1.020 (90% bootstrap CI 0.848-1.195)
-    e_renalimp_sev_cl <- 1.01; label("CL/F ratio, severe renal impairment without hemodialysis vs normal (unitless)") # Table 3: CL/F ratio (group 3 vs group 1) = 1.010 (90% bootstrap CI 0.871-1.169)
-    e_rrt_hemodial_status_cl <- 0.724; label("CL/F ratio, severe renal impairment requiring hemodialysis vs normal (unitless)") # Table 3: CL/F ratio (group 4 vs group 1) = 0.724 (90% bootstrap CI 0.606-0.844)
+    cov_renalimp_mod_cl <- 1.02; label("CL/F ratio, moderate renal impairment vs normal (unitless)") # Table 3: CL/F ratio (group 2 vs group 1) = 1.020 (90% bootstrap CI 0.848-1.195)
+    cov_renalimp_sev_cl <- 1.01; label("CL/F ratio, severe renal impairment without hemodialysis vs normal (unitless)") # Table 3: CL/F ratio (group 3 vs group 1) = 1.010 (90% bootstrap CI 0.871-1.169)
+    cov_rrt_hemodial_status_cl <- 0.724; label("CL/F ratio, severe renal impairment requiring hemodialysis vs normal (unitless)") # Table 3: CL/F ratio (group 4 vs group 1) = 0.724 (90% bootstrap CI 0.606-0.844)
 
     # ------------------------------------------------------------------
     # Dialyzer clearance. Li 2017 Equation 6 defines
@@ -144,9 +144,9 @@ Li_2017_pomalidomide_hemodialysis <- function() {
     #    Dohmann_2025_piperacillin.R and Lee_2024_gentamicin_teigen.R;
     #    regression-tested in tests/testthat/test-modeldb-active-gate.R.
     cl <- exp(lcl + etalcl) * (1 +
-      (e_renalimp_mod_cl - 1) * RENALIMP_MOD +
-      (e_renalimp_sev_cl - 1) * RENALIMP_SEV +
-      (e_rrt_hemodial_status_cl - 1) * RRT_HEMODIAL_STATUS) +
+      (cov_renalimp_mod_cl - 1) * RENALIMP_MOD +
+      (cov_renalimp_sev_cl - 1) * RENALIMP_SEV +
+      (cov_rrt_hemodial_status_cl - 1) * RRT_HEMODIAL_STATUS) +
       RRT_HEMODIAL_ACTIVE * cl_hemodialysis
 
     tlag <- exp(ltlag)

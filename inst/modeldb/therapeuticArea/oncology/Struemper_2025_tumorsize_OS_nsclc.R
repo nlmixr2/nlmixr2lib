@@ -78,21 +78,21 @@ Struemper_2025_tumorsize_OS_nsclc <- function() {
       units = "IU/L",
       type = "continuous",
       source_name = "LDHBL",
-      notes = "Power scaling on kge: kge = exp(lkge_arm + eta) * (LDH / 225.5) ^ e_ldh_kge with reference 225.5 IU/L (Struemper 2025 Figure 3 caption typical-subject value). Units: equivalently U/L; the canonical register treats IU/L and U/L interchangeably."
+      notes = "Power scaling on kge: kge = exp(lkge_arm + eta) * (LDH / 225.5) ^ cov_ldh_kge with reference 225.5 IU/L (Struemper 2025 Figure 3 caption typical-subject value). Units: equivalently U/L; the canonical register treats IU/L and U/L interchangeably."
     ),
     PDL1_TUM = list(
       description = "Baseline tumor PD-L1 expression by immunohistochemistry, Tumor Proportion Score (TPS): percent of viable tumor cells with complete or partial membrane staining at any intensity.",
       units = "percent",
       type = "continuous",
       source_name = "PD-L1",
-      notes = "Exponential effect on kse: kse = exp(lkse_arm + eta) * exp(PDL1_TUM * e_pdl1_tum_ks * has_pd1) where has_pd1 = 1 if TRT is 1 or in {6, 7, 8, 9, 10, 11, 12} (pembrolizumab- or dostarlimab-containing arms) and 0 otherwise. PD-L1 assay was 22C3 in all studies except INTR@PID (TRT = 1) which used 73-10 and had no individual values available -- the source paper imputed 70 percent for all INTR@PID subjects, the population median among high (>=50 percent) expressers; users replicating the paper's PEMBRO arm should set PDL1_TUM = 70 for all TRT = 1 subjects. Units: 0-100."
+      notes = "Exponential effect on kse: kse = exp(lkse_arm + eta) * exp(PDL1_TUM * cov_pdl1_tum_ks * has_pd1) where has_pd1 = 1 if TRT is 1 or in {6, 7, 8, 9, 10, 11, 12} (pembrolizumab- or dostarlimab-containing arms) and 0 otherwise. PD-L1 assay was 22C3 in all studies except INTR@PID (TRT = 1) which used 73-10 and had no individual values available -- the source paper imputed 70 percent for all INTR@PID subjects, the population median among high (>=50 percent) expressers; users replicating the paper's PEMBRO arm should set PDL1_TUM = 70 for all TRT = 1 subjects. Units: 0-100."
     ),
     NTARGET_GE3 = list(
       description = "Binary indicator: 1 if baseline number of target lesions (per RECIST 1.1) is three or more, 0 if one or two.",
       units = "(binary)",
       type = "binary",
       source_name = "NTARGET",
-      notes = "Multiplicative effect on the typical-value baseline TS: TSb = exp(lrbase + eta) * (1 + e_ntarget_ge3_tsb * NTARGET_GE3). The source paper reports the linear-continuous form TVTSb * (1 + (NTARGET - 3) * 0.288) centred at NTARGET = 3 (Table 3 footnote a). The library binarises at the paper's reference value of 3 per the count-covariate policy (cf. MET_GE4 in Bruno 2005); the per-lesion linear coefficient 0.288 is reused as the single-step binary coefficient. Deviation documented in vignette Errata. Reference category 0 = one or two target lesions. Derive from a raw count column via NTARGET_GE3 = as.integer(NTARGET >= 3)."
+      notes = "Multiplicative effect on the typical-value baseline TS: TSb = exp(lrbase + eta) * (1 + cov_ntarget_ge3_tsb * NTARGET_GE3). The source paper reports the linear-continuous form TVTSb * (1 + (NTARGET - 3) * 0.288) centred at NTARGET = 3 (Table 3 footnote a). The library binarises at the paper's reference value of 3 per the count-covariate policy (cf. MET_GE4 in Bruno 2005); the per-lesion linear coefficient 0.288 is reused as the single-step binary coefficient. Deviation documented in vignette Errata. Reference category 0 = one or two target lesions. Derive from a raw count column via NTARGET_GE3 = as.integer(NTARGET >= 3)."
     ),
     ALB = list(
       description = "Baseline serum albumin (paper alias ALBBL).",
@@ -181,9 +181,9 @@ Struemper_2025_tumorsize_OS_nsclc <- function() {
     lkse_cobo300d    <- log(0.00448)   ; label("log TVKS COBO 300 mg + DOSTAR cohort D; TRT = 12 (1/week)")       # Table 2: TVKS COBO 300mg+DOSTAR (cohort D) = 0.00448
 
     # ----- TS covariate effects (Struemper 2025 Table 3 footnotes a, b, c) -----
-    e_ntarget_ge3_tsb <- fixed(0.288)   ; label("Multiplicative-additive effect of NTARGET_GE3 on TSb; single-step binary; per-lesion linear coefficient from paper Table 3 footnote a reused on the binarised indicator (unitless)")  # Table 3: NTARGET on TSb = 0.288; paper form (1 + (NTARGET - 3) * 0.288), library form (1 + 0.288 * NTARGET_GE3)
-    e_pdl1_tum_ks     <- fixed(0.00902) ; label("Exponential effect of PDL1_TUM on kse (gated by has_pd1) (%)")                                                                                                                # Table 3 footnote b: KS = TVKS * EXP(PDL1 * 0.00902) * EXP(ETA(KS))
-    e_ldh_kge         <- fixed(0.474)   ; label("Power exponent of (LDH / 225.5) on kge (unitless)")                                                                                                                                       # Table 3 footnote c: KG = TVKG * (LDHBL / 225.5)^0.474 * EXP(ETA(KG))
+    cov_ntarget_ge3_tsb <- fixed(0.288)   ; label("Multiplicative-additive effect of NTARGET_GE3 on TSb; single-step binary; per-lesion linear coefficient from paper Table 3 footnote a reused on the binarised indicator (unitless)")  # Table 3: NTARGET on TSb = 0.288; paper form (1 + (NTARGET - 3) * 0.288), library form (1 + 0.288 * NTARGET_GE3)
+    cov_pdl1_tum_ks     <- fixed(0.00902) ; label("Exponential effect of PDL1_TUM on kse (gated by has_pd1) (%)")                                                                                                                # Table 3 footnote b: KS = TVKS * EXP(PDL1 * 0.00902) * EXP(ETA(KS))
+    cov_ldh_kge         <- fixed(0.474)   ; label("Power exponent of (LDH / 225.5) on kge (unitless)")                                                                                                                                       # Table 3 footnote c: KG = TVKG * (LDHBL / 225.5)^0.474 * EXP(ETA(KG))
 
     # ----- OS sub-model parameters (Struemper 2025 Table 3) -----
     mu_os_int_logdays <- 6.94    ; label("Intercept of mu_OS at reference subject; log scale (day)")                # Table 3: Intercept mu_OS,int = 6.94 (95% CI 6.75, 7.13)
@@ -192,11 +192,11 @@ Struemper_2025_tumorsize_OS_nsclc <- function() {
     emax_kge <- fixed(-6.91) ; label("Emax of kge on mu_OS; FIX; paper-equivalent 1000-fold reduction in mu_OS (unitless)")  # Table 3 footnote d: Maximum effect of kg = -6.91 [FIX]
     ec50_kge <- 0.109        ; label("EC50 (kge associated with 50% of Emax on mu_OS) (1/week)")                   # Table 3 footnote d: kg associated with 50% of maximum effect = 0.109 (95% CI 0.0764, 0.142)
 
-    e_tsb_mu_os  <- fixed(-0.00366) ; label("Slope of TSb on mu_OS; centred at TSb = 100 mm (1/mm)")                  # Table 3 footnote e: CV2 = (TSb - 100) * -0.00366
-    e_ttg_mu_os  <- fixed(0.0124)   ; label("Slope of TTG on mu_OS; centred at TTG = 39.9 weeks (1/week)")              # Table 3 footnote f: CV3 = (TTG - 39.9) * 0.0124
-    e_alb_mu_os  <- fixed(0.0452)   ; label("Slope of ALB on mu_OS; centred at ALB = 39.4 g/L (1/(g/L))")                # Table 3 footnote g: CV4 = (ALBBL - 39.4) * 0.0452
-    e_tpro_mu_os <- fixed(0.0194)   ; label("Slope of TPRO on mu_OS; centred at TPRO = 71 g/L (1/(g/L))")                # Table 3 footnote h: CV5 = (TPROBL - 71) * 0.0194
-    e_nlr_mu_os  <- fixed(-0.0141)  ; label("Slope of NLR on mu_OS; centred at NLR = 4.1 (unitless)")                     # Table 3 footnote i: CV6 = (NLRBL - 4.1) * -0.0141
+    cov_tsb_mu_os  <- fixed(-0.00366) ; label("Slope of TSb on mu_OS; centred at TSb = 100 mm (1/mm)")                  # Table 3 footnote e: CV2 = (TSb - 100) * -0.00366
+    cov_ttg_mu_os  <- fixed(0.0124)   ; label("Slope of TTG on mu_OS; centred at TTG = 39.9 weeks (1/week)")              # Table 3 footnote f: CV3 = (TTG - 39.9) * 0.0124
+    cov_alb_mu_os  <- fixed(0.0452)   ; label("Slope of ALB on mu_OS; centred at ALB = 39.4 g/L (1/(g/L))")                # Table 3 footnote g: CV4 = (ALBBL - 39.4) * 0.0452
+    cov_tpro_mu_os <- fixed(0.0194)   ; label("Slope of TPRO on mu_OS; centred at TPRO = 71 g/L (1/(g/L))")                # Table 3 footnote h: CV5 = (TPROBL - 71) * 0.0194
+    cov_nlr_mu_os  <- fixed(-0.0141)  ; label("Slope of NLR on mu_OS; centred at NLR = 4.1 (unitless)")                     # Table 3 footnote i: CV6 = (NLRBL - 4.1) * -0.0141
 
     # ----- Inter-individual variability (Struemper 2025 Table 2; correlated 3x3 block on TSb, kge, kse) -----
     # Lower-triangular packing for `c(...)`:
@@ -257,9 +257,9 @@ Struemper_2025_tumorsize_OS_nsclc <- function() {
     has_pd1 <- (TRT == 1) + (TRT >= 6)
 
     # ----- Individual TS parameters -----
-    TSb <- exp(lrbase + etalrbase) * (1 + e_ntarget_ge3_tsb * NTARGET_GE3)   # Table 3 footnote a (binarised at NTARGET_GE3; deviation per count-covariate policy)
-    kge <- exp(lkge_arm + etalkge) * (LDH / 225.5) ^ e_ldh_kge               # Table 3 footnote c
-    kse <- exp(lkse_arm + etalkse) * exp(PDL1_TUM * e_pdl1_tum_ks * has_pd1) # Table 3 footnote b (gated by has_pd1)
+    TSb <- exp(lrbase + etalrbase) * (1 + cov_ntarget_ge3_tsb * NTARGET_GE3)   # Table 3 footnote a (binarised at NTARGET_GE3; deviation per count-covariate policy)
+    kge <- exp(lkge_arm + etalkge) * (LDH / 225.5) ^ cov_ldh_kge               # Table 3 footnote c
+    kse <- exp(lkse_arm + etalkse) * exp(PDL1_TUM * cov_pdl1_tum_ks * has_pd1) # Table 3 footnote b (gated by has_pd1)
 
     # ----- TS sub-model: Stein bi-exponential, TS(t) = TSb * (exp(kge*t) + exp(-kse*t) - 1) -----
     # Encoded as two ODE compartments with per-subject initials:
@@ -278,11 +278,11 @@ Struemper_2025_tumorsize_OS_nsclc <- function() {
 
     # Covariate-and-link contributions to mu_OS (Table 3 footnotes d-i, summed per footnote j).
     cv1 <- emax_kge * kge / (kge + ec50_kge)   # Table 3 footnote d
-    cv2 <- (TSb - 100)   * e_tsb_mu_os         # Table 3 footnote e
-    cv3 <- (ttg - 39.9)  * e_ttg_mu_os         # Table 3 footnote f
-    cv4 <- (ALB - 39.4)  * e_alb_mu_os         # Table 3 footnote g
-    cv5 <- (TPRO - 71)   * e_tpro_mu_os        # Table 3 footnote h
-    cv6 <- (NLR - 4.1)   * e_nlr_mu_os         # Table 3 footnote i
+    cv2 <- (TSb - 100)   * cov_tsb_mu_os         # Table 3 footnote e
+    cv3 <- (ttg - 39.9)  * cov_ttg_mu_os         # Table 3 footnote f
+    cv4 <- (ALB - 39.4)  * cov_alb_mu_os         # Table 3 footnote g
+    cv5 <- (TPRO - 71)   * cov_tpro_mu_os        # Table 3 footnote h
+    cv6 <- (NLR - 4.1)   * cov_nlr_mu_os         # Table 3 footnote i
 
     # Paper mu_OS is in log(days); convert to log(weeks) so the entire model runs on weeks.
     mu_os_logdays <- mu_os_int_logdays + cv1 + cv2 + cv3 + cv4 + cv5 + cv6

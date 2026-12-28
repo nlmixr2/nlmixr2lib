@@ -79,9 +79,9 @@ Liu_2019b_deuterium <- function() {
     lcl_infant <- -0.16
     label("Infant water clearance to the outside CLbo at infant WT = 5 kg (L/day)") # Eq. 7 'ln(CLbo,i) = N(-0.16, 0.17) + N(0.55, 0.03) ln(BWTi/5kg)'
 
-    e_wt_vc <- 0.46
+    cov_wt_vc <- 0.46
     label("Power exponent of maternal weight on Vm (unitless)") # Eq. 6 'N(0.46, 0.03)'
-    e_wt_infant_cl_infant <- 0.55
+    cov_wt_infant_cl_infant <- 0.55
     label("Power exponent of infant weight on CLbo (unitless)") # Eq. 7 'N(0.55, 0.03)'
 
     # Between-subject variability: log-normal. The second argument of N() in
@@ -117,10 +117,10 @@ Liu_2019b_deuterium <- function() {
     tbw_infant <- exp(-0.427 + 0.963 * log(WT_INFANT))
     vc_infant <- 1.041 * tbw_infant
 
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     kel <- exp(lkel + etalkel)
     cl_milk <- exp(lcl_milk + etalcl_milk)
-    cl_infant <- exp(lcl_infant + etalcl_infant) * (WT_INFANT / 5)^e_wt_infant_cl_infant
+    cl_infant <- exp(lcl_infant + etalcl_infant) * (WT_INFANT / 5)^cov_wt_infant_cl_infant
 
     # Supplementary Material S1 Eqs. 1-2 and 5-6: kmb = CLmb / Vm,
     # kbo = CLbo / Vb;

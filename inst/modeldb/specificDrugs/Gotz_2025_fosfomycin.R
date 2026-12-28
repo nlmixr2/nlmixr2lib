@@ -305,7 +305,7 @@ Gotz_2025_fosfomycin <- function() {
     # footnote b: CL_body = theta_CL * (eGFR_MDRD/48.4)^theta_KF * exp(eta_CL).
     # Verified against Fig. 3B, whose curve runs from 1.06 L/h at
     # eGFR_MDRD = 30 to 6.43 L/h at 240 - exactly what this exponent gives.
-    e_crcl_cl_body <- 0.869
+    cov_crcl_cl_body <- 0.869
     label("Power exponent on (CRCL/48.4) for body clearance (unitless)")                   # Table 2, Kidney function (theta_KF) = 0.869 (RSE 25%)
 
     # Central volume of distribution. No covariate effect was retained on it.
@@ -323,7 +323,7 @@ Gotz_2025_fosfomycin <- function() {
     # 0.07% per minute", i.e. 0.0007/min, which agrees. Verified against
     # Fig. 3D, which runs from 15.4 L at time 0 to 93 L at 120 h
     # (15.4 * (1 + 7200 * 0.0007) = 93.0).
-    e_tsfd_vp <- 0.0007
+    cov_tsfd_vp <- 0.0007
     label("Linear slope on peripheral volume per minute since the first dose (1/min)")     # Table 2, Time after the first dose (theta_T) = 0.0007 min^-1 (RSE 28%)
 
     # Intercompartmental clearance. No covariate effect and no IIV were
@@ -344,7 +344,7 @@ Gotz_2025_fosfomycin <- function() {
     # x-range of 30-270 - which this exponent reproduces exactly when that axis
     # is read in mL/min rather than the L/h it is labelled with (see the DFR
     # covariate notes and the vignette Errata).
-    e_dfr_cl_hemodialysis <- 0.587
+    cov_dfr_cl_hemodialysis <- 0.587
     label("Power exponent on (DFR/42) for dialysis clearance (unitless)")                  # Table 2, Q_D (theta_QD) = 0.587 (RSE 16%)
 
     # ---------------------------------------------------------------------
@@ -409,12 +409,12 @@ Gotz_2025_fosfomycin <- function() {
     # Body clearance arm. Table 2 footnote b, in full:
     #   CL_body = theta_CL * (eGFR_MDRD/48.4)^theta_KF * exp(eta_CL)
     #             * 0 if study B * 0 if 24-h urine output < 100 mL
-    # Note (CRCL/48.4)^e_crcl_cl_body is 0 at CRCL = 0, so a patient simulated at
+    # Note (CRCL/48.4)^cov_crcl_cl_body is 0 at CRCL = 0, so a patient simulated at
     # eGFR_MDRD = 0 - the paper's own anuria scenario in Fig. S6 - already has no
     # body clearance before the two gates are applied.
     cl_body <-
       diuresis * (1 - STUDY_GERECKE) *
-      exp(lcl_body + etalcl_body) * (CRCL / 48.4)^e_crcl_cl_body
+      exp(lcl_body + etalcl_body) * (CRCL / 48.4)^cov_crcl_cl_body
 
     # Dialysis clearance arm. Table 2 footnote d:
     #   CL_KRT = theta_DIAL * (Q_D/42)^theta_QD
@@ -425,7 +425,7 @@ Gotz_2025_fosfomycin <- function() {
     # is no singular rational expression to guard - the arm is a plain power
     # function and is finite for every non-negative DFR.
     cl_hemodialysis <-
-      RRT_CRRT_ACTIVE * exp(lcl_hemodialysis) * (DFR / 42)^e_dfr_cl_hemodialysis
+      RRT_CRRT_ACTIVE * exp(lcl_hemodialysis) * (DFR / 42)^cov_dfr_cl_hemodialysis
 
     # "A two-compartment model incorporating concomitant body and dialysis
     # clearance" (Results); Fig. 3A draws the two arms summing to total clearance.
@@ -436,7 +436,7 @@ Gotz_2025_fosfomycin <- function() {
     # Peripheral volume, expanding linearly with time since the first dose in
     # anuric patients only (Results; see the URINE_VOL_24H covariate notes for
     # why the gate is present even though Table 2 footnote c omits it).
-    vp <- exp(lvp + etalvp) * (1 + anuric * e_tsfd_vp * tsfd_min)
+    vp <- exp(lvp + etalvp) * (1 + anuric * cov_tsfd_vp * tsfd_min)
 
     q <- exp(lq)
 

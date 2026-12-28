@@ -190,15 +190,15 @@ Xu_2026_vancomycin <- function() {
 
     # Allometric exponents, fixed (Results 'CL, Q: 0.75; V1, V2: 1.0'; Table 2
     # footnote equations).
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent on (WT/70) for CL and Q (unitless)") # Results; Table 2 footnote
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent on (WT/70) for V1 and V2 (unitless)") # Results; Table 2 footnote
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent on (WT/70) for CL and Q (unitless)") # Results; Table 2 footnote
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent on (WT/70) for V1 and V2 (unitless)") # Results; Table 2 footnote
 
     # Renal maturation (Rhodin 2009, paper reference 26), fixed.
     hill_mat <- fixed(3.4); label("Hill coefficient of renal maturation (unitless)") # Table 2 'Hill' = 3.4 FIX
     tmat50 <- fixed(47.7); label("Postmenstrual age at 50 percent renal maturation (week)") # Table 2 'TM50 (weeks)' = 47.7 FIX
 
-    # Serum creatinine effect on CL: exp(-e_creat_cl * (CREAT - SCRstd)).
-    e_creat_cl <- 0.0188; label("Exponential coefficient of serum creatinine excess on CL (1/(umol/L))") # Table 2 'Effect of creatinine on CL' = 0.0188 (RSE 3.9%)
+    # Serum creatinine effect on CL: exp(-cov_creat_cl * (CREAT - SCRstd)).
+    cov_creat_cl <- 0.0188; label("Exponential coefficient of serum creatinine excess on CL (1/(umol/L))") # Table 2 'Effect of creatinine on CL' = 0.0188 (RSE 3.9%)
 
     # IIV. Table S2 footnote: CV% = sqrt(omega^2) x 100%, so variance = (CV/100)^2.
     etalcl ~ 0.048841 # Table 2 IIV CL 22.1% -> 0.221^2
@@ -219,7 +219,7 @@ Xu_2026_vancomycin <- function() {
     # Equation 6). The Table 2 footnote prints the constant as +2.37330; Equation
     # 6 and the Ceriotti equation as used elsewhere carry -2.37330.
     creat_std <- -2.37330 - 12.91367 * log(AGE) + 23.93581 * AGE^0.5
-    f_renal <- exp(-e_creat_cl * (CREAT - creat_std))
+    f_renal <- exp(-cov_creat_cl * (CREAT - creat_std))
 
     # Sigmoid renal maturation on postmenstrual age in weeks (Equation 3).
     fmat <- PAGE^hill_mat / (PAGE^hill_mat + tmat50^hill_mat)
@@ -227,10 +227,10 @@ Xu_2026_vancomycin <- function() {
     iov_cl <- (OCC == 1) * etaiov_cl_1 + (OCC == 2) * etaiov_cl_2 +
       (OCC == 3) * etaiov_cl_3 + (OCC == 4) * etaiov_cl_4
 
-    cl <- exp(lcl + etalcl + iov_cl) * (WT / 70)^e_wt_cl_q * fmat * f_renal
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    q <- exp(lq) * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp) * (WT / 70)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl + iov_cl) * (WT / 70)^cov_wt_cl_q * fmat * f_renal
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    q <- exp(lq) * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vc_vp
 
     kel <- cl / vc
     k12 <- q / vc

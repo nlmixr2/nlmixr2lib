@@ -142,10 +142,10 @@ Hansson_2013_sunitinib_hfs <- function() {
     # -> higher HFS probability under drug. See vignette for sign-convention
     # mapping to the Methods text 'Increasing sVEGFR-3 REL ... associated
     # with increased probability and severity of HFS'.
-    e_bm_px0 <- -8.00; label("Slope of effect-compartment sVEGFR-3 relative-change (bm) on PX0 HFS baseline logit; log-odds units per unit bm; Table 3 HFS row 'Slope x|0' (unitless)") # Table 3 HFS Slope x|0 (RSE 14%)
-    e_bm_px1 <- -6.00; label("Slope of bm on PX1 HFS baseline logit; Table 3 HFS row 'Slope x|1' (unitless)") # Table 3 HFS Slope x|1 (RSE 18%)
-    e_bm_px2 <- -3.23; label("Slope of bm on PX2 HFS baseline logit; Table 3 HFS row 'Slope x|2' (unitless)") # Table 3 HFS Slope x|2 (RSE 43%)
-    e_bm_px3 <- -4.75; label("Slope of bm on PX3+ HFS baseline logit; Table 3 HFS row 'Slope x|>=3' (unitless)") # Table 3 HFS Slope x|>=3 (RSE 32%)
+    cov_bm_px0 <- -8.00; label("Slope of effect-compartment sVEGFR-3 relative-change (bm) on PX0 HFS baseline logit; log-odds units per unit bm; Table 3 HFS row 'Slope x|0' (unitless)") # Table 3 HFS Slope x|0 (RSE 14%)
+    cov_bm_px1 <- -6.00; label("Slope of bm on PX1 HFS baseline logit; Table 3 HFS row 'Slope x|1' (unitless)") # Table 3 HFS Slope x|1 (RSE 18%)
+    cov_bm_px2 <- -3.23; label("Slope of bm on PX2 HFS baseline logit; Table 3 HFS row 'Slope x|2' (unitless)") # Table 3 HFS Slope x|2 (RSE 43%)
+    cov_bm_px3 <- -4.75; label("Slope of bm on PX3+ HFS baseline logit; Table 3 HFS row 'Slope x|>=3' (unitless)") # Table 3 HFS Slope x|>=3 (RSE 32%)
 
     # --- Effect-compartment rate constant (fixed in source per Methods text) ---
     # Hansson 2013 e85 Results: 'Incorporation of an effect compartment
@@ -207,22 +207,22 @@ Hansson_2013_sunitinib_hfs <- function() {
     bm(0)    <- 0
 
     # 5. Cumulative logits per starting state. Each adds the per-state
-    # slope shift (e_bm_px<i> * bm) and the per-state shared eta.
-    pge10 <- expit(clge1_px0 + e_bm_px0 * bm + etaclge_px0)
-    pge20 <- expit(clge2_px0 + e_bm_px0 * bm + etaclge_px0)
-    pge30 <- expit(clge3_px0 + e_bm_px0 * bm + etaclge_px0)
+    # slope shift (cov_bm_px<i> * bm) and the per-state shared eta.
+    pge10 <- expit(clge1_px0 + cov_bm_px0 * bm + etaclge_px0)
+    pge20 <- expit(clge2_px0 + cov_bm_px0 * bm + etaclge_px0)
+    pge30 <- expit(clge3_px0 + cov_bm_px0 * bm + etaclge_px0)
 
-    pge11 <- expit(clge1_px1 + e_bm_px1 * bm + etaclge_px1)
-    pge21 <- expit(clge2_px1 + e_bm_px1 * bm + etaclge_px1)
-    pge31 <- expit(clge3_px1 + e_bm_px1 * bm + etaclge_px1)
+    pge11 <- expit(clge1_px1 + cov_bm_px1 * bm + etaclge_px1)
+    pge21 <- expit(clge2_px1 + cov_bm_px1 * bm + etaclge_px1)
+    pge31 <- expit(clge3_px1 + cov_bm_px1 * bm + etaclge_px1)
 
-    pge12 <- expit(clge1_px2 + e_bm_px2 * bm + etaclge_px2)
-    pge22 <- expit(clge2_px2 + e_bm_px2 * bm + etaclge_px2)
-    pge32 <- expit(clge3_px2 + e_bm_px2 * bm + etaclge_px2)
+    pge12 <- expit(clge1_px2 + cov_bm_px2 * bm + etaclge_px2)
+    pge22 <- expit(clge2_px2 + cov_bm_px2 * bm + etaclge_px2)
+    pge32 <- expit(clge3_px2 + cov_bm_px2 * bm + etaclge_px2)
 
-    pge13 <- expit(clge1_px3 + e_bm_px3 * bm + etaclge_px3)
-    pge23 <- expit(clge2_px3 + e_bm_px3 * bm + etaclge_px3)
-    pge33 <- expit(clge3_px3 + e_bm_px3 * bm + etaclge_px3)
+    pge13 <- expit(clge1_px3 + cov_bm_px3 * bm + etaclge_px3)
+    pge23 <- expit(clge2_px3 + cov_bm_px3 * bm + etaclge_px3)
+    pge33 <- expit(clge3_px3 + cov_bm_px3 * bm + etaclge_px3)
 
     # 6. Transition probabilities (each row sums to 1).
     p00 <- 1     - pge10

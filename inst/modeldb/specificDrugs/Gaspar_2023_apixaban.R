@@ -282,8 +282,8 @@ Gaspar_2023_apixaban <- function() {
     # Covariate effects on clearance. Both enter as centred power terms in the
     # final-model equation printed in the Table 2 note:
     #   CL_occ,i = CL * (CLcr/100)^beta_CLcr * (AUC2-6/205)^beta_PgP * exp(IOV_CL,occ,i)
-    e_crcl_cl     <- 0.47;  label("Power exponent of creatinine clearance on CL/F (unitless)")            # Table 2, beta_CLcr = 0.47 (RSE 19%; bootstrap 0.47 [0.22-0.74]); centred at 100 mL/min
-    e_auc_fexo_cl <- -0.17; label("Power exponent of the fexofenadine AUC2-6 P-gp index on CL/F (unitless)")  # Table 2, beta_P-gp = -0.17 (RSE 32%; bootstrap -0.21 [-0.44 to -0.05]); centred at 205 mg*h/L
+    cov_crcl_cl     <- 0.47;  label("Power exponent of creatinine clearance on CL/F (unitless)")            # Table 2, beta_CLcr = 0.47 (RSE 19%; bootstrap 0.47 [0.22-0.74]); centred at 100 mL/min
+    cov_auc_fexo_cl <- -0.17; label("Power exponent of the fexofenadine AUC2-6 P-gp index on CL/F (unitless)")  # Table 2, beta_P-gp = -0.17 (RSE 32%; bootstrap -0.21 [-0.44 to -0.05]); centred at 205 mg*h/L
 
     # Interindividual variability. Table 2 reports each as a CV%; for the
     # log-normally distributed parameters assumed throughout (Methods "Base
@@ -321,7 +321,7 @@ Gaspar_2023_apixaban <- function() {
     #    power terms and the occasion-specific IOV eta but NO interindividual
     #    eta; the central volume carries neither a covariate nor an eta.
     #    Reference covariates: CRCL 100 mL/min, AUC_FEXO 205 mg*h/L.
-    cl   <- exp(lcl + iov_cl) * (CRCL / 100)^e_crcl_cl * (AUC_FEXO / 205)^e_auc_fexo_cl
+    cl   <- exp(lcl + iov_cl) * (CRCL / 100)^cov_crcl_cl * (AUC_FEXO / 205)^cov_auc_fexo_cl
     vc   <- exp(lvc)
     q    <- exp(lq + etalq)
     vp   <- exp(lvp + etalvp)

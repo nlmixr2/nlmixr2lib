@@ -185,13 +185,13 @@ Samb_2022_gentamicin <- function() {
     lq <- fixed(log(0.157)); label("Intercompartmental clearance at the reference neonate (L/h)") # Table S1 theta_Q = 0.157
     lvp <- fixed(log(0.56)); label("Peripheral volume of distribution at the reference neonate (L)") # Table S1 theta_Vp = 0.56
 
-    e_wt_cl_q <- fixed(0.75); label("Allometric weight exponent on CL and Q (unitless)") # Table S1 theta_CLWT = theta_QWT = 0.75
-    e_wt_vc_vp <- fixed(1); label("Allometric weight exponent on Vc and Vp (unitless)") # Table S1 theta_VcWT = theta_VpWT = 1
+    cov_wt_cl_q <- fixed(0.75); label("Allometric weight exponent on CL and Q (unitless)") # Table S1 theta_CLWT = theta_QWT = 0.75
+    cov_wt_vc_vp <- fixed(1); label("Allometric weight exponent on Vc and Vp (unitless)") # Table S1 theta_VcWT = theta_VpWT = 1
 
-    e_ga_cl <- fixed(1.87); label("Linear GA effect on CL centred on 34 weeks (unitless)") # Table S1 theta_CLGA = 1.87
-    e_pna_cl <- fixed(0.054); label("Linear PNA effect on CL centred on 1 day (unitless)") # Table S1 theta_CLPNA = 0.054
-    e_conmed_dopa_cl <- fixed(-0.12); label("Fractional change in CL with concomitant dopamine (unitless)") # Table S1 theta_CLDOPA = -0.120
-    e_ga_vc <- fixed(-0.922); label("Linear GA effect on Vc centred on 34 weeks (unitless)") # Table S1 theta_VcGA = -0.922
+    cov_ga_cl <- fixed(1.87); label("Linear GA effect on CL centred on 34 weeks (unitless)") # Table S1 theta_CLGA = 1.87
+    cov_pna_cl <- fixed(0.054); label("Linear PNA effect on CL centred on 1 day (unitless)") # Table S1 theta_CLPNA = 0.054
+    cov_conmed_dopa_cl <- fixed(-0.12); label("Fractional change in CL with concomitant dopamine (unitless)") # Table S1 theta_CLDOPA = -0.120
+    cov_ga_vc <- fixed(-0.922); label("Linear GA effect on Vc centred on 34 weeks (unitless)") # Table S1 theta_VcGA = -0.922
 
     # IIV CL 28% and Vc 18% (CV%), correlation 87% (Table S1), converted as
     # omega^2 = log(1 + CV^2) exactly as in the shipped Fuchs_2014_gentamicin:
@@ -213,8 +213,8 @@ Samb_2022_gentamicin <- function() {
     lkin_saliva <- log(0.023); label("Central-to-saliva transfer rate constant at PMA 244.2 days, k13 (1/h)") # Table 2 final model theta_k13 = 0.023 1/h (RSE 16%; bootstrap median 0.023, 95% CI 0.016-0.033)
     lkel_saliva <- log(0.169); label("Elimination rate constant from saliva at PMA 244.2 days, k30 (1/h)") # Table 2 final model theta_k30 = 0.169 1/h (RSE 15%; bootstrap median 0.171, 95% CI 0.123-0.239)
 
-    e_page_kin_saliva <- -8.8; label("Power exponent of (PMA/244.2 days) on kin_saliva (unitless)") # Table 2 final model theta_PMA_K13 = -8.8 (RSE 16%; bootstrap median -8.7, 95% CI -11.7 to -5.7)
-    e_page_kel_saliva <- -5.1; label("Power exponent of (PMA/244.2 days) on kel_saliva (unitless)") # Table 2 final model theta_PMA_K30 = -5.1 (RSE 28%; bootstrap median -4.9, 95% CI -8.1 to -2.0)
+    cov_page_kin_saliva <- -8.8; label("Power exponent of (PMA/244.2 days) on kin_saliva (unitless)") # Table 2 final model theta_PMA_K13 = -8.8 (RSE 16%; bootstrap median -8.7, 95% CI -11.7 to -5.7)
+    cov_page_kel_saliva <- -5.1; label("Power exponent of (PMA/244.2 days) on kel_saliva (unitless)") # Table 2 final model theta_PMA_K30 = -5.1 (RSE 28%; bootstrap median -4.9, 95% CI -8.1 to -2.0)
 
     # IIV k30 38% read as a CV: omega^2 = log(1 + 0.38^2) = 0.134880
     etalkel_saliva ~ log(1 + 0.38^2)  # Table 2 final model IIV k30 = 38.0 pct (RSE 17%; bootstrap median 37.3, 95% CI 30.5-43.8)
@@ -233,14 +233,14 @@ Samb_2022_gentamicin <- function() {
     pma_days <- PAGE * 30.4375
 
     # 2. Plasma layer (Table S1 TVCL / TVVC / Q / Vp equations).
-    cl <- exp(lcl + etalcl) * (WT / 2.170)^e_wt_cl_q *
-      (1 + e_ga_cl * (GA - 34) / 34) *
-      (1 + e_pna_cl * (pna_days - 1) / 1) *
-      (1 + e_conmed_dopa_cl * CONMED_DOPA)
-    vc <- exp(lvc + etalvc) * (WT / 2.170)^e_wt_vc_vp *
-      (1 + e_ga_vc * (GA - 34) / 34)
-    q <- exp(lq) * (WT / 2.170)^e_wt_cl_q
-    vp <- exp(lvp) * (WT / 2.170)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 2.170)^cov_wt_cl_q *
+      (1 + cov_ga_cl * (GA - 34) / 34) *
+      (1 + cov_pna_cl * (pna_days - 1) / 1) *
+      (1 + cov_conmed_dopa_cl * CONMED_DOPA)
+    vc <- exp(lvc + etalvc) * (WT / 2.170)^cov_wt_vc_vp *
+      (1 + cov_ga_vc * (GA - 34) / 34)
+    q <- exp(lq) * (WT / 2.170)^cov_wt_cl_q
+    vp <- exp(lvp) * (WT / 2.170)^cov_wt_vc_vp
 
     kel <- cl / vc
     k12 <- q / vc
@@ -250,8 +250,8 @@ Samb_2022_gentamicin <- function() {
     #    (PMA/244.2)^theta_PMA_k13 and k30 = theta_k30 * (PMA/244.2)^theta_PMA_k30).
     #    IIV on k30 only: a model with IIV on both k13 and k30 was rejected
     #    for eta-shrinkage of 56% and 34% (Results 3.4).
-    kin_saliva <- exp(lkin_saliva) * (pma_days / 244.2)^e_page_kin_saliva
-    kel_saliva <- exp(lkel_saliva + etalkel_saliva) * (pma_days / 244.2)^e_page_kel_saliva
+    kin_saliva <- exp(lkin_saliva) * (pma_days / 244.2)^cov_page_kin_saliva
+    kel_saliva <- exp(lkel_saliva + etalkel_saliva) * (pma_days / 244.2)^cov_page_kel_saliva
 
     # 4. ODEs. Gentamicin is given as a 0.5 h IV infusion into central
     #    (supply rate or dur in the event table).

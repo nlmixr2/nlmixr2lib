@@ -72,9 +72,9 @@ estimates are independently corroborated by the Results prose.
 | `lka` (Ka, fixed) | 1 /h | Table 1, row `Ka (fixed)`; also Results prose ("by fixing Ka value at 1.0") |
 | `lcl` (thetaCL) | 7.33 L/h | Table 1, row `thetaCL (L/h)`, 95% CI 6.78-7.89; also Results prose |
 | `lvc` (thetaV) | 439.69 L | Table 1, row `thetaV (L)`, 95% CI 430.62-448.77; also Results prose |
-| `e_wt_vc` (theta1, fixed) | 1 | Table 1, row `theta1 (fixed)` |
-| `e_alb_cl` (theta2) | 0.93 | Table 1, row `theta2`, 95% CI 0.75-1.12 |
-| `e_ggt_cl` (theta3) | -0.58 | Table 1, row `theta3`, 95% CI -0.67 to -0.49 |
+| `cov_wt_vc` (theta1, fixed) | 1 | Table 1, row `theta1 (fixed)` |
+| `cov_alb_cl` (theta2) | 0.93 | Table 1, row `theta2`, 95% CI 0.75-1.12 |
+| `cov_ggt_cl` (theta3) | -0.58 | Table 1, row `theta3`, 95% CI -0.67 to -0.49 |
 | `etalcl` (omega^2 CL) | 0.190 | Table 1, row `omega^2CL (omegaCL x 100)` = 0.190 (43.58) |
 | `etalvc` (omega^2 V) | 0.080 | Table 1, row `omega^2V (omegaV x 100)` = 0.080 (28.28) |
 | `propSd` (sigma) | 0.59 | Table 1, row `Residual variability(sigma)`, 95% CI 0.54-0.64 |

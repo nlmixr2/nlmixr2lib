@@ -182,16 +182,16 @@ Du_2025_repotrectinib_orr_ntrk <- function() {
     # ==================================================================
     logit_ref <- -0.56 ; label("Logit of the probability of a confirmed objective response at all-zero covariates; CAV = 1 ng/mL (unitless)")  # back-solved, not printed: logistic score equation on Du 2025 Table S1 response counts (47/83) over the Table S1 / Figure 1B covariate distribution; see block comment
 
-    e_cav_logit         <- 0.2871   ; label("Log-odds of response per natural-log unit of Cavg56 (unitless)")                   # Du 2025 Table S6 NTRK 'Repo Log Cavg56 [ng/mL]' 0.2871, SE 0.4737; OR 1.333 (0.5266, 3.372)
-    e_age_logit         <- -0.03726 ; label("Log-odds of response per year of age (1/year)")                                    # Du 2025 Table S6 NTRK 'Age [yr]' -0.03726, SE 0.0197; OR 0.9634
-    e_wt_logit          <- 0.01421  ; label("Log-odds of response per kg of baseline body weight (1/kg)")                       # Du 2025 Table S6 NTRK 'Body Weight [kg]' 0.01421, SE 0.01964; OR 1.014
-    e_tumsz_logit       <- -0.07697 ; label("Log-odds of response per cm of baseline tumor size (1/cm)")                        # Du 2025 Table S6 NTRK 'Baseline Tumor Size (cm)' -0.07697, SE 0.04836; OR 0.9259
-    e_sexf_logit        <- 0.3882   ; label("Log-odds of response, female vs male (unitless)")                                  # Du 2025 Table S6 NTRK 'Sex [Female: Male]' 0.3882, SE 0.5972; OR 1.474
-    e_race_asian_logit  <- 0.7497   ; label("Log-odds of response, Asian vs Caucasian or other (unitless)")                     # Du 2025 Table S6 NTRK 'Race [Asian:Caucasian/Others]' 0.7497, SE 0.6621; OR 2.116
-    e_ecog_ge1_logit    <- -0.1154  ; label("Log-odds of response, ECOG performance status 1 vs 0 (unitless)")                  # Du 2025 Table S6 NTRK 'Baseline Performance Status [1:0]' -0.1154, SE 0.5662; OR 0.891
-    e_prior_tki_logit   <- -1.054   ; label("Log-odds of response, TRK-TKI-pretreated vs TKI-naive (unitless)")                 # Du 2025 Table S6 NTRK 'TKI pretreatment [TKI-pretreated:TKI-naive]' -1.054, SE 0.6384; OR 0.3486
-    e_tum_ntrk3_mut_logit <- 2.259  ; label("Log-odds of response, NTRK3 vs NTRK1 or NTRK2 fusion (unitless)")                  # Du 2025 Table S6 NTRK 'Genetic Mutation (NTRK3: NTRK1-2)' 2.259, SE 0.6189; OR 9.575 (2.847, 32.2)
-    e_tumtp_other_logit <- -0.3631  ; label("Log-odds of response, non-NSCLC vs NSCLC tumor type (unitless)")                   # Du 2025 Table S6 NTRK 'Tumor Type (Others:NSCLC)' -0.3631, SE 0.6001; OR 0.6955
+    cov_cav_logit         <- 0.2871   ; label("Log-odds of response per natural-log unit of Cavg56 (unitless)")                   # Du 2025 Table S6 NTRK 'Repo Log Cavg56 [ng/mL]' 0.2871, SE 0.4737; OR 1.333 (0.5266, 3.372)
+    cov_age_logit         <- -0.03726 ; label("Log-odds of response per year of age (1/year)")                                    # Du 2025 Table S6 NTRK 'Age [yr]' -0.03726, SE 0.0197; OR 0.9634
+    cov_wt_logit          <- 0.01421  ; label("Log-odds of response per kg of baseline body weight (1/kg)")                       # Du 2025 Table S6 NTRK 'Body Weight [kg]' 0.01421, SE 0.01964; OR 1.014
+    cov_tumsz_logit       <- -0.07697 ; label("Log-odds of response per cm of baseline tumor size (1/cm)")                        # Du 2025 Table S6 NTRK 'Baseline Tumor Size (cm)' -0.07697, SE 0.04836; OR 0.9259
+    cov_sexf_logit        <- 0.3882   ; label("Log-odds of response, female vs male (unitless)")                                  # Du 2025 Table S6 NTRK 'Sex [Female: Male]' 0.3882, SE 0.5972; OR 1.474
+    cov_race_asian_logit  <- 0.7497   ; label("Log-odds of response, Asian vs Caucasian or other (unitless)")                     # Du 2025 Table S6 NTRK 'Race [Asian:Caucasian/Others]' 0.7497, SE 0.6621; OR 2.116
+    cov_ecog_ge1_logit    <- -0.1154  ; label("Log-odds of response, ECOG performance status 1 vs 0 (unitless)")                  # Du 2025 Table S6 NTRK 'Baseline Performance Status [1:0]' -0.1154, SE 0.5662; OR 0.891
+    cov_prior_tki_logit   <- -1.054   ; label("Log-odds of response, TRK-TKI-pretreated vs TKI-naive (unitless)")                 # Du 2025 Table S6 NTRK 'TKI pretreatment [TKI-pretreated:TKI-naive]' -1.054, SE 0.6384; OR 0.3486
+    cov_tum_ntrk3_mut_logit <- 2.259  ; label("Log-odds of response, NTRK3 vs NTRK1 or NTRK2 fusion (unitless)")                  # Du 2025 Table S6 NTRK 'Genetic Mutation (NTRK3: NTRK1-2)' 2.259, SE 0.6189; OR 9.575 (2.847, 32.2)
+    cov_tumtp_other_logit <- -0.3631  ; label("Log-odds of response, non-NSCLC vs NSCLC tumor type (unitless)")                   # Du 2025 Table S6 NTRK 'Tumor Type (Others:NSCLC)' -0.3631, SE 0.6001; OR 0.6955
 
     # Bernoulli likelihood in the source: placeholder additive residual
     # only so rxode2 accepts the observation declaration.
@@ -200,16 +200,16 @@ Du_2025_repotrectinib_orr_ntrk <- function() {
 
   model({
     logit_orr <- logit_ref +
-      e_cav_logit * log(CAV) +
-      e_age_logit * AGE +
-      e_wt_logit * WT +
-      e_tumsz_logit * (TUMSZ / 10) +
-      e_sexf_logit * SEXF +
-      e_race_asian_logit * RACE_ASIAN +
-      e_ecog_ge1_logit * ECOG_GE1 +
-      e_prior_tki_logit * PRIOR_TKI +
-      e_tum_ntrk3_mut_logit * TUM_NTRK3_MUT +
-      e_tumtp_other_logit * TUMTP_OTHER
+      cov_cav_logit * log(CAV) +
+      cov_age_logit * AGE +
+      cov_wt_logit * WT +
+      cov_tumsz_logit * (TUMSZ / 10) +
+      cov_sexf_logit * SEXF +
+      cov_race_asian_logit * RACE_ASIAN +
+      cov_ecog_ge1_logit * ECOG_GE1 +
+      cov_prior_tki_logit * PRIOR_TKI +
+      cov_tum_ntrk3_mut_logit * TUM_NTRK3_MUT +
+      cov_tumtp_other_logit * TUMTP_OTHER
 
     prob_orr <- expit(logit_orr)
 

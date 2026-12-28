@@ -83,9 +83,9 @@ The table below collects them for quick review.
 | `sig` (GE-onset Hill sigmoidicity)                    | 0.285           | Table 3, Gastric-emptying column (Eq. 3)          |
 | `lt50ogtt` (T50 for OGTT drinks)                      | log(15.7)       | Table 3, Gastric-emptying column                  |
 | `lt50fat` (T50 for fat-containing drinks)             | log(23.1)       | Table 3, Gastric-emptying column                  |
-| `e_sexf_slpcal` (sex strengthening of SLPCAL)         | 0.407           | Table 3 and Eq. 4 (+40.7% for females)            |
-| `lbase_cckf`                                          | log(0.506)      | Table 3, CCK column                               |
-| `lbase_cckl`                                          | log(0.0882)     | Table 3, CCK column                               |
+| `cov_sexf_slpcal` (sex strengthening of SLPCAL)         | 0.407           | Table 3 and Eq. 4 (+40.7% for females)            |
+| `lrbase_cckf`                                          | log(0.506)      | Table 3, CCK column                               |
+| `lrbase_cckl`                                          | log(0.0882)     | Table 3, CCK column                               |
 | `lpool_cckf`                                          | log(17.1)       | Table 3, CCK column                               |
 | `lpool_cckl`                                          | log(1.95)       | Table 3, CCK column                               |
 | `lkoutf`                                              | log(0.355)      | Table 3, CCK column                               |
@@ -98,16 +98,16 @@ The table below collects them for quick review.
 | `potfatc` (FIXED reference)                           | 100             | Table 3, CCK column                               |
 | `potprotc` (FIXED at 0, not supported)                | 0               | Table 3, CCK column                               |
 | `potcarbc`                                            | 10.1            | Table 3, CCK column                               |
-| `e_t2dm_potcarbc` (T2D depression)                    | -0.811          | Table 3, CCK column (Eq. 5)                       |
-| `lbase_bile`                                          | log(36.3)       | Table 3, GBE column                               |
+| `cov_t2dm_potcarbc` (T2D depression)                    | -0.811          | Table 3, CCK column (Eq. 5)                       |
+| `lrbase_bile`                                          | log(36.3)       | Table 3, GBE column                               |
 | `lkrb`                                                | log(0.0618)     | Table 3, GBE column                               |
 | `smax_bile`                                           | 6.62            | Table 3, GBE column (Eq. 6 framework)             |
 | `ls50_bile`                                           | log(5.52)       | Table 3, GBE column                               |
 | `potfatb` (FIXED reference)                           | 100             | Table 3, GBE column                               |
 | `potprotb`                                            | 67.9            | Table 3, GBE column                               |
 | `potcarbb`                                            | 2.25            | Table 3, GBE column                               |
-| `e_wt_base_bile` (WT-deviation, ref 88 kg)            | 0.0119 /kg      | Table 3, GBE column (Eq. 7)                       |
-| `e_age_s50_bile` (AGE-deviation, ref 58 y)            | 0.0215 /yr      | Table 3, GBE column (Eq. 8)                       |
+| `cov_wt_rbase_bile` (WT-deviation, ref 88 kg)            | 0.0119 /kg      | Table 3, GBE column (Eq. 7)                       |
+| `cov_age_s50_bile` (AGE-deviation, ref 58 y)            | 0.0215 /yr      | Table 3, GBE column (Eq. 8)                       |
 | `propSd` (paracetamol Cc residual)                    | 0.148           | Table 3, Gastric-emptying column                  |
 | `propSd_TCCK` (total CCK residual)                    | 0.295           | Table 3, CCK column                               |
 | `addSd_GVol` / `propSd_GVol` (combined GBE residual)  | 2.33 / 0.0766   | Table 3, GBE column                               |

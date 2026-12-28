@@ -100,9 +100,9 @@ stream** for the final model; all three agree on every value.
 | `lcl_mhd` (CL_MHD at 50 kg PKWT) | log(3.05) -> 3.05 L/h | Table 4, RSE 7%; ESM2 `$THETA(5)`; ESM1 Table S3 M6 |
 | `lvc_mhd` (V_MHD) | fixed(log(50)) -> 50 L | Table 4 "50 (fixed)"; ESM2 `$THETA(3)` `50 FIX`; fixed to the healthy-adult NCA estimate per Results 3.2.1 (M5) |
 | `lkbt` (Kbt) | log(0.0433) -> 0.0433 1/h | Table 4, RSE 22%; ESM2 `$THETA(9)` |
-| `e_ffm_cl` | fixed(1) | Table 4 "1 (fixed)"; ESM2 `$THETA(7)` `1 FIX`; estimated at 0.98 in M3b then fixed |
-| `e_ffm_cl_mhd` | 0.671 | Table 4, RSE 10%; ESM2 `$THETA(8)` |
-| `e_ffm_vc` | 0.752 | Table 4, RSE 10%; ESM2 `$THETA(6)`, shared by `TVV2` and `TVV3` |
+| `cov_ffm_cl` | fixed(1) | Table 4 "1 (fixed)"; ESM2 `$THETA(7)` `1 FIX`; estimated at 0.98 in M3b then fixed |
+| `cov_ffm_cl_mhd` | 0.671 | Table 4, RSE 10%; ESM2 `$THETA(8)` |
+| `cov_ffm_vc` | 0.752 | Table 4, RSE 10%; ESM2 `$THETA(6)`, shared by `TVV2` and `TVV3` |
 | `etalcl` variance | 0.51^2 = 0.2601 | Table 4: BSV CL_OXZ 51% (RSE 19%, shrinkage 26%); ESM2 `$OMEGA` ETA(4) |
 | `etalcl_mhd` variance | 0.36^2 = 0.1296 | Table 4: BSV CL_MHD 36% (RSE 12%, shrinkage 16%); ESM2 `$OMEGA` ETA(5) |
 | `etalvc_mhd` variance | 0.80^2 = 0.64 | Table 4: BSV V_MHD 80% (RSE 20%, shrinkage 33%); ESM2 `$OMEGA` ETA(3) |

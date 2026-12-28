@@ -18,7 +18,7 @@ Eugene_2016a_metoprolol <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male) in the canonical column. The Eugene 2016 MONOLIX model uses female as its structural reference (see notes).",
-      notes = "Eugene 2016 reports the typical apparent clearance with female as the structural reference (CL_Female = 59.1 L/h, Table 1) and applies the male effect as a log-additive term betaCL_Male = 0.572 on the female baseline, so CL_Male = CL_Female * exp(0.572) = 105 L/h. To store under the canonical SEXF (1 = female, 0 = male) while preserving Eugene 2016's published female-reference CL, the effect is applied in model() as exp(e_sexf_cl * (1 - SEXF)); SEXF = 1 (female) yields factor 1 and SEXF = 0 (male) yields exp(0.572) ~= 1.77 (the male:female CL ratio).",
+      notes = "Eugene 2016 reports the typical apparent clearance with female as the structural reference (CL_Female = 59.1 L/h, Table 1) and applies the male effect as a log-additive term betaCL_Male = 0.572 on the female baseline, so CL_Male = CL_Female * exp(0.572) = 105 L/h. To store under the canonical SEXF (1 = female, 0 = male) while preserving Eugene 2016's published female-reference CL, the effect is applied in model() as exp(cov_sexf_cl * (1 - SEXF)); SEXF = 1 (female) yields factor 1 and SEXF = 0 (male) yields exp(0.572) ~= 1.77 (the male:female CL ratio).",
       source_name = "SEX"
     )
   )
@@ -49,7 +49,7 @@ Eugene_2016a_metoprolol <- function() {
     lka       <- log(0.235); label("First-order absorption rate constant (1/h)")                # Eugene 2016 Table 1: Ka = 0.235 hr^-1 (RSE 8%)
     lvc       <- log(38);    label("Apparent central volume of distribution Vc/F (L)")           # Eugene 2016 Table 1: V = 38 L (RSE 95%)
     lcl       <- log(59.1);  label("Apparent clearance CL/F at female reference (L/h)")         # Eugene 2016 Table 1: CL Females = 59.1 L/h (RSE 12%); structural reference of the MONOLIX model
-    e_sexf_cl <- 0.572;      label("Log-additive coefficient for male sex on CL; applied as (1 - SEXF) (unitless)") # Eugene 2016 Table 1: betaCL_Male = 0.572 (RSE 24%, p = 2.70e-5); applied via (1 - SEXF) so SEXF = 0 (male) yields CL = CL_Female * exp(0.572) = 105 L/h
+    cov_sexf_cl <- 0.572;      label("Log-additive coefficient for male sex on CL; applied as (1 - SEXF) (unitless)") # Eugene 2016 Table 1: betaCL_Male = 0.572 (RSE 24%, p = 2.70e-5); applied via (1 - SEXF) so SEXF = 0 (male) yields CL = CL_Female * exp(0.572) = 105 L/h
 
     # Inter-individual variability (Eugene 2016 Table 1). The reported numeric
     # values are variances on the log scale (omega^2). The paper's reported CV%
@@ -69,12 +69,12 @@ Eugene_2016a_metoprolol <- function() {
 
   model({
     # Individual parameters with log-normal IIV; sex effect on CL is applied as
-    # exp(e_sexf_cl * (1 - SEXF)) so that female (SEXF = 1) reproduces the paper's
+    # exp(cov_sexf_cl * (1 - SEXF)) so that female (SEXF = 1) reproduces the paper's
     # CL_Female reference and male (SEXF = 0) reproduces the paper's CL_Male.
     tlag <- exp(ltlag + etaltlag)
     ka   <- exp(lka  + etalka)
     vc   <- exp(lvc  + etalvc)
-    cl   <- exp(lcl  + e_sexf_cl * (1 - SEXF) + etalcl)
+    cl   <- exp(lcl  + cov_sexf_cl * (1 - SEXF) + etalcl)
 
     kel <- cl / vc
 

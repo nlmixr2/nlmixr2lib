@@ -84,8 +84,8 @@ Martial_2016_caspofungin <- function() {
     lvp <- log(4.98); label("Peripheral volume V2 (L)") # Table 2: V2 = 4.98 L [RSE 17%]
 
     # A priori allometric exponents (Methods, 'Pharmacokinetic Model'; Discussion).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # Methods: power exponent 0.75 on CL
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on V1 (unitless)") # Methods: power exponent 1 on V1
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # Methods: power exponent 0.75 on CL
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on V1 (unitless)") # Methods: power exponent 1 on V1
 
     # Log-normal IIV reported as %CV; omega^2 = log(CV^2 + 1). IIV on Q held
     # at 0 in the source (omitted here). The CL-V1 correlation (dOFV 8.6,
@@ -102,8 +102,8 @@ Martial_2016_caspofungin <- function() {
   model({
     # Weight enters CL and V1 only; Table 2 footnote c places Q and V2 at the
     # population typical value without weight standardisation.
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     q <- exp(lq)
     vp <- exp(lvp + etalvp)
 

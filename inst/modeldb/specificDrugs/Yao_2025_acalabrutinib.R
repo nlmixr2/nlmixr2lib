@@ -175,12 +175,12 @@ Yao_2025_acalabrutinib <- function() {
     # Covariate effects: proportional shift P = TVP x (1 + Pcov) for a
     # subject in the covariate category (Methods equation; Table 3 footnote
     # 'Relative change (1 + estimate)').
-    e_dis_healthy_cl <- 0.645; label("Relative change in CL/F for healthy subjects (fraction)") # Table 3 'CL/F_HEALTHGP' = 0.645 (RSE 17.1%)
-    e_dis_healthy_vp <- -0.424; label("Relative change in Vp/F for healthy subjects (fraction)") # Table 3 'Vp/F_HEALTHGP' = -0.424 (RSE 5.9%)
-    e_ecog_ge2_cl <- -0.128; label("Relative change in CL/F for ECOG performance status of 2 or more (fraction)") # Table 3 'CL/F_ECOG2+' = -0.128 (RSE 43.9%)
-    e_conmed_ppi_fdepot <- -0.307; label("Relative change in F1 with concomitant proton-pump inhibitor (fraction)") # Table 3 'F1_PPI' = -0.307 (RSE 6.3%)
-    e_race_asian_northeast_vp <- -0.381; label("Relative change in Vp/F for East Asian (Chinese or Japanese) patients (fraction)") # Table 3 'Vp/F_EASTASIA' = -0.381 (RSE 15%)
-    e_race_asian_northeast_fdepot <- 0.226; label("Relative change in F1 for East Asian (Chinese or Japanese) patients (fraction)") # Table 3 'F1_EASTASIA' = 0.226 (RSE 44.3%)
+    cov_dis_healthy_cl <- 0.645; label("Relative change in CL/F for healthy subjects (fraction)") # Table 3 'CL/F_HEALTHGP' = 0.645 (RSE 17.1%)
+    cov_dis_healthy_vp <- -0.424; label("Relative change in Vp/F for healthy subjects (fraction)") # Table 3 'Vp/F_HEALTHGP' = -0.424 (RSE 5.9%)
+    cov_ecog_ge2_cl <- -0.128; label("Relative change in CL/F for ECOG performance status of 2 or more (fraction)") # Table 3 'CL/F_ECOG2+' = -0.128 (RSE 43.9%)
+    cov_conmed_ppi_fdepot <- -0.307; label("Relative change in F1 with concomitant proton-pump inhibitor (fraction)") # Table 3 'F1_PPI' = -0.307 (RSE 6.3%)
+    cov_race_asian_northeast_vp <- -0.381; label("Relative change in Vp/F for East Asian (Chinese or Japanese) patients (fraction)") # Table 3 'Vp/F_EASTASIA' = -0.381 (RSE 15%)
+    cov_race_asian_northeast_fdepot <- 0.226; label("Relative change in F1 for East Asian (Chinese or Japanese) patients (fraction)") # Table 3 'F1_EASTASIA' = 0.226 (RSE 44.3%)
 
     # Between-subject variability. Table 3 prints the BSV and BOV magnitudes
     # as CV% (mislabelled with the parameter units); converted to the
@@ -232,16 +232,16 @@ Yao_2025_acalabrutinib <- function() {
     iov_fdepot <- oc1 * etaiov_fdepot_1 + oc2 * etaiov_fdepot_2 + oc3 * etaiov_fdepot_3 + oc4 * etaiov_fdepot_4
 
     # Individual parameters (proportional categorical covariates, Methods).
-    cl <- exp(lcl + etalcl) * (1 + e_dis_healthy_cl)^DIS_HEALTHY * (1 + e_ecog_ge2_cl)^ECOG_GE2
+    cl <- exp(lcl + etalcl) * (1 + cov_dis_healthy_cl)^DIS_HEALTHY * (1 + cov_ecog_ge2_cl)^ECOG_GE2
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
-    vp <- exp(lvp + etalvp) * (1 + e_dis_healthy_vp)^DIS_HEALTHY *
-      (1 + e_race_asian_northeast_vp)^RACE_ASIAN_NORTHEAST
+    vp <- exp(lvp + etalvp) * (1 + cov_dis_healthy_vp)^DIS_HEALTHY *
+      (1 + cov_race_asian_northeast_vp)^RACE_ASIAN_NORTHEAST
     ka <- exp(lka)
     mtt <- exp(lmtt + iov_mtt)
     ktr <- (ntr + 1) / mtt
-    fdepot <- exp(lfdepot + iov_fdepot) * (1 + e_conmed_ppi_fdepot)^CONMED_PPI *
-      (1 + e_race_asian_northeast_fdepot)^RACE_ASIAN_NORTHEAST
+    fdepot <- exp(lfdepot + iov_fdepot) * (1 + cov_conmed_ppi_fdepot)^CONMED_PPI *
+      (1 + cov_race_asian_northeast_fdepot)^RACE_ASIAN_NORTHEAST
 
     cl_acp <- exp(lcl_acp + etalcl_acp)
     vc_acp <- exp(lvc_acp + etalvc_acp)

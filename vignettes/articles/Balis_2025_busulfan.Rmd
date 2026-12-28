@@ -65,8 +65,8 @@ metadata (`readModelDb("Balis_2025_busulfan")()$population`).
 | BSA entered on `CL` and `V`, normalised to the median 0.81 m^2 | structure | Methods, "Pharmacokinetic analysis"; Results, "Population pharmacokinetic analysis"; Supplemental Table 6 |
 | `lcl` (`tvCL`) | 4.42 L/h | Supplemental Table 6 (RSE 1.33%; bootstrap 4.41) |
 | `lvc` (`tvV`) | 14.4 L | Supplemental Table 6 (RSE 0.91%; bootstrap 14.3) |
-| `e_bsa_cl` (`dCLdBSA`) | 1.14 | Supplemental Table 6 (RSE 2.20%; bootstrap 1.14) |
-| `e_bsa_vc` (`dVdBSA`) | 1.33 | Supplemental Table 6 (RSE 1.46%; bootstrap 1.34) |
+| `cov_bsa_cl` (`dCLdBSA`) | 1.14 | Supplemental Table 6 (RSE 2.20%; bootstrap 1.14) |
+| `cov_bsa_vc` (`dVdBSA`) | 1.33 | Supplemental Table 6 (RSE 1.46%; bootstrap 1.34) |
 | `etalcl` variance | 0.0572 | Supplemental Table 6 caption ("the variance from the Omega matrix for hCL is 0.0572") |
 | `etalvc` variance | 0.0279 | Supplemental Table 6 caption ("and for hV is 0.0279") |
 | `propSd` | fixed(0) | **Not reported.** Methods states only that "A multiplicative random error model ... [was] used"; no sigma appears in the paper or in either supplement revision. See Errata. |

@@ -64,9 +64,9 @@ means the value was fixed to the intravenous-model estimate in Liu 2026.
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | `lcl`, `lvc`, `lq`, `lvp`, `lq2`, `lvp2` | log(0.153 L/d), log(3.05 L), log(0.74 L/d), log(1.27 L), log(0.092 L/d), log(2.1 L); fixed | Liu 2026 Table 1 |
-| `e_wt_cl`, `e_alb_cl`, `e_tumsz_cl` | 0.565, -0.457, 0.0735; fixed | Liu 2026 Table 1 |
-| `e_ada_cl`, `e_tumtp_gc_cl`, `e_tumtp_chl_cl` | 0.111, 0.069, -0.216; fixed | Liu 2026 Table 1 |
-| `e_wt_vc`, `e_sexf_vc`, `e_age_vc` | 0.397, -0.116, 0.0966; fixed | Liu 2026 Table 1 |
+| `cov_wt_cl`, `cov_alb_cl`, `cov_tumsz_cl` | 0.565, -0.457, 0.0735; fixed | Liu 2026 Table 1 |
+| `cov_ada_cl`, `cov_tumtp_gc_cl`, `cov_tumtp_chl_cl` | 0.111, 0.069, -0.216; fixed | Liu 2026 Table 1 |
+| `cov_wt_vc`, `cov_sexf_vc`, `cov_age_vc` | 0.397, -0.116, 0.0966; fixed | Liu 2026 Table 1 |
 | Covariate reference values | WT 65 kg, AGE 60 y, ALB 41 g/L, tumor size 63 mm | Budha 2023 Equations 5 and 6 (not restated in Liu 2026) |
 | `lka_abdomen`, `lka_thigh` | log(0.247 1/d), log(0.189 1/d) | Liu 2026 Table 1 |
 | `lfdepot_abdomen`, `lfdepot_thigh` | log(0.731), log(0.866) | Liu 2026 Table 1 |

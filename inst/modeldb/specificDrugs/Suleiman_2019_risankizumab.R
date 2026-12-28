@@ -57,7 +57,8 @@ Suleiman_2019_risankizumab <- function() {
       description = "Antidrug-antibody reciprocal-dilution titer at the matched PK sample time. Linear-titer convention: 0 = ADA negative.",
       units = "(reciprocal dilution)",
       type = "continuous",
-      reference_category = "0 (ADA negative).",
+      negative_value = 0,
+      reference_category = NULL,
       notes = "Suleiman 2019 modelled ADA titer as a threshold effect on CL: CL increases by 43% once ADA_TITER >= 128; values below 128 (including 0 / negative) are reference (Sect. 3.2 and Eq. 8 with Titer_threshold = 128). The paper imputes ADA titers reported as < 1 with 0.5 for testing the continuous-power parameterization (Eq. 7), which was not retained; in this library model users may supply 0 for negative samples because only the >=128 threshold matters. Units: 0 = negative.",
       source_name = "ADA titer"
     )
@@ -102,19 +103,19 @@ Suleiman_2019_risankizumab <- function() {
 
     # Covariate effects on CL (Suleiman 2019 Table 3; power exponents on
     # covariates normalized to their reference values, per Eq. 6).
-    e_wt_cl     <-  0.933;   label("Power exponent of body weight on CL (unitless)")        # Suleiman 2019 Table 3
-    e_alb_cl    <- -0.715;   label("Power exponent of serum albumin on CL (unitless)")      # Suleiman 2019 Table 3
-    e_creat_cl  <- -0.253;   label("Power exponent of serum creatinine on CL (unitless)")   # Suleiman 2019 Table 3
-    e_crp_cl    <-  0.044;   label("Power exponent of hs-CRP on CL (unitless)")             # Suleiman 2019 Table 3
+    cov_wt_cl     <-  0.933;   label("Power exponent of body weight on CL (unitless)")        # Suleiman 2019 Table 3
+    cov_alb_cl    <- -0.715;   label("Power exponent of serum albumin on CL (unitless)")      # Suleiman 2019 Table 3
+    cov_creat_cl  <- -0.253;   label("Power exponent of serum creatinine on CL (unitless)")   # Suleiman 2019 Table 3
+    cov_crp_cl    <-  0.044;   label("Power exponent of hs-CRP on CL (unitless)")             # Suleiman 2019 Table 3
 
     # Covariate effects on volumes (Suleiman 2019 Table 3; power exponents on WT).
-    e_wt_vc     <-  1.17;    label("Power exponent of body weight on Vc (unitless)")        # Suleiman 2019 Table 3
-    e_wt_vp     <-  0.377;   label("Power exponent of body weight on Vp (unitless)")        # Suleiman 2019 Table 3
+    cov_wt_vc     <-  1.17;    label("Power exponent of body weight on Vc (unitless)")        # Suleiman 2019 Table 3
+    cov_wt_vp     <-  0.377;   label("Power exponent of body weight on Vp (unitless)")        # Suleiman 2019 Table 3
 
     # ADA titer threshold effect on CL (Suleiman 2019 Eq. 8 with Titer_threshold = 128):
     #   ADA_eff = 1              if ADA_TITER <  128
-    #   ADA_eff = 1 + e_ada_cl   if ADA_TITER >= 128
-    e_ada_cl    <-  0.428;   label("Proportional increase in CL for ADA titer >= 128 (fraction)") # Suleiman 2019 Table 3
+    #   ADA_eff = 1 + cov_ada_cl   if ADA_TITER >= 128
+    cov_ada_cl    <-  0.428;   label("Proportional increase in CL for ADA titer >= 128 (fraction)") # Suleiman 2019 Table 3
 
     # IIV. Table 3 reports %CV for the log-normal IIV entries with
     #   %CV = SQRT[exp(omega^2) - 1] * 100 (Suleiman 2019 Table 3 footnote e),
@@ -142,17 +143,17 @@ Suleiman_2019_risankizumab <- function() {
     # CREAT 76 umol/L, CRP 2.8 mg/L (hs-CRP), ADA titer < 128, phase III drug
     # supply. Covariate forms per Suleiman 2019 Eq. 6 (power models normalized
     # to each covariate's reference value) and Eq. 8 (ADA threshold effect).
-    ada_eff <- 1 + e_ada_cl * (ADA_TITER >= 128)
+    ada_eff <- 1 + cov_ada_cl * (ADA_TITER >= 128)
 
     cl <- exp(lcl + etalcl) *
-      (WT    / 70)^e_wt_cl *
-      (ALB   / 44)^e_alb_cl *
-      (CREAT / 76)^e_creat_cl *
-      (CRP   / 2.8)^e_crp_cl *
+      (WT    / 70)^cov_wt_cl *
+      (ALB   / 44)^cov_alb_cl *
+      (CREAT / 76)^cov_creat_cl *
+      (CRP   / 2.8)^cov_crp_cl *
       ada_eff
 
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    vp <- exp(lvp)          * (WT / 70)^e_wt_vp
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    vp <- exp(lvp)          * (WT / 70)^cov_wt_vp
     q  <- exp(lq)
     ka <- exp(lka + etalka)
 

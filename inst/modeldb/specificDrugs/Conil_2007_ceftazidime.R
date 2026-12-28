@@ -71,10 +71,10 @@ Conil_2007_ceftazidime <- function() {
     # forms. The encoded values therefore reproduce the published equations
     # verbatim (see vignette Source trace for the four-strata reproduction
     # check against Table 3).
-    e_crcl_cl       <- 0.0536;  label("CRCL slope on CL (L/h/(mL/min))")          # Conil 2007 final-model eqn: 0.0536 (slope of additive linear CL ~ CRCL covariate term)
-    e_sexf_vp       <- 1.43;    label("SEXF fractional effect on V2 (unitless)")    # Conil 2007 final-model eqn: 1.43 (multiplicative factor (1 + 1.43*SEXF) on V2 baseline; females have 2.43x the male contribution)
-    e_mech_vent_vp  <- 2.44;    label("MECH_VENT fractional effect on V2 (unitless)") # Conil 2007 final-model eqn: 2.44 (multiplicative factor (1 + 2.44*MECH_VENT) on V2 baseline; ventilated patients have 3.44x the non-ventilated contribution)
-    e_crcl_vp       <- 0.00414; label("CRCL fractional effect on V2 (1/(mL/min))") # Conil 2007 final-model eqn: 0.00414 (slope of (1 + 0.00414*CLCR) multiplicative term on V2 baseline)
+    cov_crcl_cl       <- 0.0536;  label("CRCL slope on CL (L/h/(mL/min))")          # Conil 2007 final-model eqn: 0.0536 (slope of additive linear CL ~ CRCL covariate term)
+    cov_sexf_vp       <- 1.43;    label("SEXF fractional effect on V2 (unitless)")    # Conil 2007 final-model eqn: 1.43 (multiplicative factor (1 + 1.43*SEXF) on V2 baseline; females have 2.43x the male contribution)
+    cov_mech_vent_vp  <- 2.44;    label("MECH_VENT fractional effect on V2 (unitless)") # Conil 2007 final-model eqn: 2.44 (multiplicative factor (1 + 2.44*MECH_VENT) on V2 baseline; ventilated patients have 3.44x the non-ventilated contribution)
+    cov_crcl_vp       <- 0.00414; label("CRCL fractional effect on V2 (1/(mL/min))") # Conil 2007 final-model eqn: 0.00414 (slope of (1 + 0.00414*CLCR) multiplicative term on V2 baseline)
 
     # Inter-individual variability. Final-model CL and V1 CV% reported on
     # Results p. 31 ("Interindividual variability in the clearance was
@@ -100,12 +100,12 @@ Conil_2007_ceftazidime <- function() {
     # equation), wrapped in exp(etalcl) to give log-normal IIV. V2 is a
     # chained product of fractional-change factors on a baseline scale of
     # 2.69 L, wrapped in exp(etalvp).
-    cl <- (exp(lcl) + e_crcl_cl * CRCL) * exp(etalcl)
+    cl <- (exp(lcl) + cov_crcl_cl * CRCL) * exp(etalcl)
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp) *
-      (1 + e_sexf_vp      * SEXF)      *
-      (1 + e_mech_vent_vp * MECH_VENT) *
-      (1 + e_crcl_vp      * CRCL)      *
+      (1 + cov_sexf_vp      * SEXF)      *
+      (1 + cov_mech_vent_vp * MECH_VENT) *
+      (1 + cov_crcl_vp      * CRCL)      *
       exp(etalvp)
     q  <- exp(lq + etalq)
 

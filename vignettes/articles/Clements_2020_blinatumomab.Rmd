@@ -53,7 +53,7 @@ relapsed/refractory Philadelphia-positive ALL (37), MRD-positive B-lineage ALL
 | Structure: one compartment, linear first-order elimination, cIV input | -- | Abstract; Results 3.3 |
 | `lcl` | CL = 2.22 L/h | Table 3 |
 | `lvc` | V = 5.98 L | Table 3 |
-| `e_bsa_cl` | 0.620 | Table 3 |
+| `cov_bsa_cl` | 0.620 | Table 3 |
 | BSA covariate form `CL * (BSA/1.876)^theta` | reference 1.876 m2 | Table 3 footnote a |
 | `etalcl` | 47.6 %CV -> variance 0.476^2 | Table 3; ESM 'Pharmacostatistical Modeling' (%CV expressed approximately) |
 | No IIV on V | -- | Results 3.3 ('an exponential IIV term was estimated for CL') |
@@ -65,12 +65,12 @@ relapsed/refractory Philadelphia-positive ALL (37), MRD-positive B-lineage ALL
 
 The Discussion quotes the CL change at the extremes of BSA and the typical
 half-life at four BSA values. These use only the typical parameters, so they
-are exact checks of `lcl`, `lvc`, `e_bsa_cl` and the 1.876 m2 reference.
+are exact checks of `lcl`, `lvc`, `cov_bsa_cl` and the 1.876 m2 reference.
 
 ```{r closed-form}
 cl_ref <- exp(mod$theta[["lcl"]])
 vc_ref <- exp(mod$theta[["lvc"]])
-e_bsa <- mod$theta[["e_bsa_cl"]]
+e_bsa <- mod$theta[["cov_bsa_cl"]]
 
 bsa <- c(0.37, 1.31, 1.88, 2.7)
 cl_i <- cl_ref * (bsa / 1.876)^e_bsa

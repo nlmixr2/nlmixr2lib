@@ -82,7 +82,7 @@ Krens_2020_ganciclovir <- function() {
     lvc <- log(42) ; label("Central volume of distribution; no covariates (L)") # Yang 2023 Table 3 (Krens 2020): Vc = 42
 
     # Covariate effect. The exponent 0.71 is a non-canonical estimated value.
-    e_crcl_cl <- 0.71; label("Power exponent of CKD-EPI eGFR on CL; reference 65 mL/min/1.73 m^2 (unitless)") # Yang 2023 Table 3 (Krens 2020): (CKD-EPI/65)^0.71
+    cov_crcl_cl <- 0.71; label("Power exponent of CKD-EPI eGFR on CL; reference 65 mL/min/1.73 m^2 (unitless)") # Yang 2023 Table 3 (Krens 2020): (CKD-EPI/65)^0.71
 
     # Between-subject variability. Yang 2023 Methods: %CV = sqrt(omega^2) * 100%,
     # so variance = (BSV% / 100)^2.
@@ -94,7 +94,7 @@ Krens_2020_ganciclovir <- function() {
   })
 
   model({
-    cl <- exp(lcl + etalcl) * (CRCL / 65)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 65)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
 
     kel <- cl / vc

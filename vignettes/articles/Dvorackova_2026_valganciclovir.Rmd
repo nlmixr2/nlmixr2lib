@@ -22,6 +22,11 @@ library(ggplot2)
 * Citation: `r rxode2::rxode(readModelDb("Dvorackova_2026_valganciclovir"))$reference`
 * Description: `r rxode2::rxode(readModelDb("Dvorackova_2026_valganciclovir"))$description`
 * Article: <https://doi.org/10.1159/000548942> (Med Princ Pract 2026;35:169-180, open access)
+* Conference abstract: Michalickova D, Dvorackova E, Petrus J, Klapkova E,
+  Dutkova A, Kotowski T, Zajacova A, Krekels EHJ, Havlin J, Lischke R, Slanar O.
+  Pharmacokinetic optimization of valganciclovir and ganciclovir therapy in lung
+  transplant recipients. PAGE 33 (2025) Abstr 11573.
+  <https://www.page-meeting.org/?abstract=11573>
 
 # Population
 
@@ -91,7 +96,7 @@ here for review:
 | `lka` (kA) | 0.334 1/h (RSE 27%) | Table 3, "kA" row |
 | `ltlag` (Tlag) | 0.563 h (RSE 34%) | Table 3, "Tlag" row |
 | `lcl` (CLp) | 2.05 L/h (RSE 31%) | Table 3, "CLp" row |
-| `e_crcl_cl` (theta_eGFR) | 4.96 L/h (RSE 16%) | Table 3, "theta_eGFR" row |
+| `cov_crcl_cl` (theta_eGFR) | 4.96 L/h (RSE 16%) | Table 3, "theta_eGFR" row |
 | `lvc` (V1) | 43.1 L (RSE 19%) | Table 3, "V1" row |
 | `lvp` (V2) | 140 L (RSE 37%) | Table 3, "V2" row |
 | `lq` (Q) | 2.1 L/h (RSE 20%) | Table 3, "Q" row |

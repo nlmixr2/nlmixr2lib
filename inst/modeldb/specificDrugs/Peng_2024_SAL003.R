@@ -76,8 +76,8 @@ Peng_2024_SAL003 <- function() {
     # ---- Covariate effect on Vc ----
     # Peng 2024 Table 2: dVdWeight = 0.77 (RSE 20.74%). The paper does not state the
     # reference body weight; 70 kg is used as the conventional allometric reference.
-    # The form is power-law: Vc_i = tvVc * (WT / 70)^e_wt_vc * exp(etalvc).
-    e_wt_vc <- 0.77
+    # The form is power-law: Vc_i = tvVc * (WT / 70)^cov_wt_vc * exp(etalvc).
+    cov_wt_vc <- 0.77
     label("Power exponent of (WT/70) on central volume of distribution Vc (unitless)")                       # Peng 2024 Table 2: dVdWeight = 0.77 (RSE 20.74%)
 
     # ---- Inter-individual variability (Peng 2024 Table 2; interpreted as omega^2) ----
@@ -116,7 +116,7 @@ Peng_2024_SAL003 <- function() {
   model({
     # ---- Individual PK parameters ----
     ka     <- exp(lka + etalka)
-    vc     <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    vc     <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     q      <- exp(lq  + etalq)
     vp     <- exp(lvp + etalvp)
     vmax   <- exp(lvmax + etalvmax)

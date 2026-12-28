@@ -61,13 +61,13 @@ The table below collects the entries in one place.
 | `lvp` (V_T/F) | 383.5 L | Table 2, V_T/F (RSE 34%) |
 | `lq` (Q/F) | 32.49 L/h | Table 2, Q/F (RSE 20%) |
 | `ltlag` (absorption lag time) | 0.39 h | Table 2, t_lag (RSE 6%) |
-| `e_cyp3a5_het_cl` (theta8) | +0.50 | Table 2, theta8 (RSE 38%) |
-| `e_cyp3a5_hom_cl` (theta9) | +0.93 | Table 2, theta9 (RSE 33%) |
-| `e_form_limustin_ka` (theta13, Limustin Ka_FOR) | -0.76 | Table 2, theta13 (RSE 6%) |
-| `e_form_unk_ka` (theta14, unknown Ka_FOR) | -0.51 | Table 2, theta14 (RSE 23%) |
-| `e_form_limustin_fdepot` (theta11, Limustin F_FOR) | -0.53 | Table 2, theta11 (RSE 22%) |
-| `e_form_unk_fdepot` (theta12, unknown F_FOR) | -0.53 | Table 2, theta12 (RSE 16%) |
-| `e_dose_fdepot` (theta10) | -0.30 1/mg | Table 2, theta10 (RSE 19%) |
+| `cov_cyp3a5_het_cl` (theta8) | +0.50 | Table 2, theta8 (RSE 38%) |
+| `cov_cyp3a5_hom_cl` (theta9) | +0.93 | Table 2, theta9 (RSE 33%) |
+| `cov_form_limustin_ka` (theta13, Limustin Ka_FOR) | -0.76 | Table 2, theta13 (RSE 6%) |
+| `cov_form_unk_ka` (theta14, unknown Ka_FOR) | -0.51 | Table 2, theta14 (RSE 23%) |
+| `cov_form_limustin_fdepot` (theta11, Limustin F_FOR) | -0.53 | Table 2, theta11 (RSE 22%) |
+| `cov_form_unk_fdepot` (theta12, unknown F_FOR) | -0.53 | Table 2, theta12 (RSE 16%) |
+| `cov_dose_fdepot` (theta10) | -0.30 1/mg | Table 2, theta10 (RSE 19%) |
 | IIV Ka (omega^2 = log(1+0.37^2) = 0.1283) | 37% CV | Table 2, IPV Ka |
 | IIV V/F (omega^2 = log(1+0.66^2) = 0.3616) | 66% CV | Table 2, IPV V/F |
 | IIV F (omega^2 = log(1+0.38^2) = 0.1349) | 38% CV | Table 2, IPV F |
@@ -435,14 +435,9 @@ within ~5%, confirming the parameter encoding reproduces the publication.
 
 # Assumptions and deviations
 
-- **Residual error encoded as `prop(propSd)`.** Jacobo-Cabral 2015 Methods
-  state 'residual error was described using an additive error model on the
-  logarithmic scale' with SD = 0.12. For sigma <= 0.15 the additive-on-log
-  form is numerically indistinguishable from a proportional residual error in
-  linear space with `propSd = sigma`. This is the convention used by other
-  tacrolimus models in nlmixr2lib (Storset 2014 `propSd = 0.149`, Bergmann
-  2014 `propSd = 0.183`). For a fully literal additive-on-log encoding,
-  switch to `lnorm(expSd)` with `expSd = 0.12`.
+- **Residual error.** Jacobo-Cabral 2015 Methods state 'residual error was
+  described using an additive error model on the logarithmic scale' with
+  SD = 0.12, encoded as `lnorm(expSd)` with `expSd = 0.12`.
 - **IPV on CL/F omitted.** The Results section reports that 'the inclusion of
   the effect of CYP3A5 genotype on CL/F made the estimate of the IPV on CL/F
   negligible'. The model file therefore does not carry an `etalcl`; the

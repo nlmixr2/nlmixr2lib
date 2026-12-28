@@ -65,12 +65,12 @@ collects them in one place for review.
 | `lvc` (Vc)           | 0.908 L | Table 2 final model, Vc = 0.908 L (SE 2%) |
 | `lq` (Q)             | 0.157 L/h | Table 2 final model, Q = 0.157 L/h (SE 7%) |
 | `lvp` (Vp)           | 0.560 L | Table 2 final model, Vp = 0.560 L (SE 4%) |
-| `e_wt_cl_q`          | 0.75 (fixed) | Table 2 theta_CL_BW = theta_Q_BW = 0.75 |
-| `e_wt_vc_vp`         | 1.0 (fixed) | Table 2 theta_Vc_BW = theta_Vp_BW = 1 |
-| `e_ga_cl`            | 1.870 | Table 2 theta_CL_GA = 1.870 (SE 3%) |
-| `e_pna_cl`           | 0.054 | Table 2 theta_CL_PNA = 0.054 (SE 6%) |
-| `e_conmed_dopa_cl`   | -0.120 | Table 2 theta_CL_DOPA = -0.120 (SE 22%) |
-| `e_ga_vc`            | -0.922 | Table 2 theta_Vc_GA = -0.922 (SE 8%) |
+| `cov_wt_cl_q`          | 0.75 (fixed) | Table 2 theta_CL_BW = theta_Q_BW = 0.75 |
+| `cov_wt_vc_vp`         | 1.0 (fixed) | Table 2 theta_Vc_BW = theta_Vp_BW = 1 |
+| `cov_ga_cl`            | 1.870 | Table 2 theta_CL_GA = 1.870 (SE 3%) |
+| `cov_pna_cl`           | 0.054 | Table 2 theta_CL_PNA = 0.054 (SE 6%) |
+| `cov_conmed_dopa_cl`   | -0.120 | Table 2 theta_CL_DOPA = -0.120 (SE 22%) |
+| `cov_ga_vc`            | -0.922 | Table 2 theta_Vc_GA = -0.922 (SE 8%) |
 | IIV CL (omega^2)     | 0.0755 (CV 28%) | Table 2 BSV CL = 28% CV |
 | IIV Vc (omega^2)     | 0.0319 (CV 18%) | Table 2 BSV Vc = 18% CV |
 | Cor(CL, Vc)          | 0.87 | Table 2 correlation 87% |

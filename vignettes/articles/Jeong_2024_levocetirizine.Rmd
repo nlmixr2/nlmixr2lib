@@ -79,11 +79,11 @@ comment naming its source. They are collected here for review.
 | `lcl` | 2.94 L/h | Table S7, tv CLc/F (SE 0.07; bootstrap 2.95 [2.79-3.07]) |
 | `lvp` | 28.12 L | Table S7, tv Vp/F (SE 1.07; bootstrap 28.02 [26.44-30.70]) |
 | `lq` | 13.80 L/h | Table S7, tv CLp/F (SE 2.24; bootstrap 13.88 [9.57-18.16]) |
-| `e_wt_ka5`, applied as `Ka5 = tvKa5 * (WT / 66.97)^0.69` | 0.69 | Table S7, dKa5dWeight; form from Supplementary Information 7 Eq. 5 |
-| `e_bsa_vp`, applied as `(BSA / 1.76)^1.20` on Vp/F | 1.20 | Table S7, dVp/FdBSA; form from Eq. 9 |
-| `e_alb_vp`, applied as `(ALB / 47.0 g/L)^(-0.79)` on Vp/F | -0.79 | Table S7, dVp/FdAlbumin; form from Eq. 9 |
-| `e_sexf_vp`, applied as `(1 - 0.18 * SEXF)` on Vp/F | -0.18 | Table S7, dVp/FdGender; linear form from Eq. 9 |
-| `e_bsa_q`, applied as `(BSA / 1.76)^1.94` on CLp/F | 1.94 | Table S7, dCLp/FdBSA; form from Eq. 10 |
+| `cov_wt_ka5`, applied as `Ka5 = tvKa5 * (WT / 66.97)^0.69` | 0.69 | Table S7, dKa5dWeight; form from Supplementary Information 7 Eq. 5 |
+| `cov_bsa_vp`, applied as `(BSA / 1.76)^1.20` on Vp/F | 1.20 | Table S7, dVp/FdBSA; form from Eq. 9 |
+| `cov_alb_vp`, applied as `(ALB / 47.0 g/L)^(-0.79)` on Vp/F | -0.79 | Table S7, dVp/FdAlbumin; form from Eq. 9 |
+| `cov_sexf_vp`, applied as `(1 - 0.18 * SEXF)` on Vp/F | -0.18 | Table S7, dVp/FdGender; linear form from Eq. 9 |
+| `cov_bsa_q`, applied as `(BSA / 1.76)^1.94` on CLp/F | 1.94 | Table S7, dCLp/FdBSA; form from Eq. 10 |
 | `etalvc`, `etalcl`, `etaltlag` | 0.89, 0.03, 0.37 | Table S7, omega^2 Vc/F, CLc/F, Tlag |
 | `etalka1` ... `etalka5` | 2.09, 4.14, 2.36, 2.11, 0.02 | Table S7, omega^2 Ka1 ... Ka5 |
 | `etalvp`, `etalq` | fixed(0) | Table S7, omega^2 Vp/F and CLp/F printed as 0.00 (bootstrap 0.00-0.00); retained per Table S5 models 02-05-02-03 and -04 |

@@ -260,11 +260,11 @@ Rancic_2024_meropenem <- function() {
     # final-model equation has no centring or normalising constant, unlike the
     # univariate screens in Table 2, which used (AGE/50) and (TBW/70).
     # =========================================================================
-    e_creat_cl                 <- 0.000001; label("Power exponent on raw serum creatinine for CL (unitless)")   # Results final-model equation; Table 3 row 'Effect of CRE' (0.0000, SE 0.0000)
-    e_wbc_cl                   <- -0.165;   label("Power exponent on raw leukocyte count for CL (unitless)")    # Table 3 row 'Effect of WBCs' (-0.165, 95% CI -0.219 to -0.110)
-    e_dis_hypert_cl            <- 0.000001; label("Additive shift on CL for hypertension (L/h)")                # Results final-model equation; Table 3 row 'Effect of HTA' (0.0000, SE 0.0000)
-    e_conmed_vancomycin_cl     <- 0.825;    label("Additive shift on CL for concomitant vancomycin (L/h)")      # Table 3 row 'Effect of VAN' (0.825, 95% CI 0.770 - 0.879)
-    e_conmed_colistimethate_cl <- 1.28;     label("Additive shift on CL for concomitant colistimethate (L/h)")  # Table 3 row 'Effect of COL' (1.28, 95% CI 1.23 - 1.33)
+    cov_creat_cl                 <- 0.000001; label("Power exponent on raw serum creatinine for CL (unitless)")   # Results final-model equation; Table 3 row 'Effect of CRE' (0.0000, SE 0.0000)
+    cov_wbc_cl                   <- -0.165;   label("Power exponent on raw leukocyte count for CL (unitless)")    # Table 3 row 'Effect of WBCs' (-0.165, 95% CI -0.219 to -0.110)
+    cov_dis_hypert_cl            <- 0.000001; label("Additive shift on CL for hypertension (L/h)")                # Results final-model equation; Table 3 row 'Effect of HTA' (0.0000, SE 0.0000)
+    cov_conmed_vancomycin_cl     <- 0.825;    label("Additive shift on CL for concomitant vancomycin (L/h)")      # Table 3 row 'Effect of VAN' (0.825, 95% CI 0.770 - 0.879)
+    cov_conmed_colistimethate_cl <- 1.28;     label("Additive shift on CL for concomitant colistimethate (L/h)")  # Table 3 row 'Effect of COL' (1.28, 95% CI 1.23 - 1.33)
 
     # =========================================================================
     # Between-subject variability. Exponential on clearance, multiplying the
@@ -294,15 +294,13 @@ Rancic_2024_meropenem <- function() {
     # evaluate the estimation of intra-individual variability in clearance and
     # residual error in concentration' - i.e. exponential for the clearance ETA
     # (confirmed by the Exp[ETA(1)] rows of Table 2) and additive for the
-    # residual. In NONMEM an 'additive' residual on log-transformed observations
-    # is exactly a proportional / log-normal residual once back-transformed to
-    # the linear concentration scale, and that is the reading encoded here,
-    # because an additive residual of 0.66 mg/L on the LINEAR scale is
-    # arithmetically impossible for this dataset: it is 1.6% of the mean
-    # observed peak of 40.69 mg/L, whereas the paper's own final model reports
-    # RMSPE 15.86 (Table 4) and observed between-patient CVs of 41% on the peak
-    # and 61% on the 3 - 4 h sample (Table 1), none of which a 0.66 mg/L additive
-    # term can generate. A proportional SD of 0.6633 can.
+    # residual. The paper does not state whether concentrations were
+    # log-transformed. A proportional residual is encoded because an additive
+    # residual of 0.66 mg/L on the LINEAR scale is implausible for this dataset:
+    # it is 1.6% of the mean observed peak of 40.69 mg/L, whereas the paper's own
+    # final model reports RMSPE 15.86 (Table 4) and observed between-patient CVs
+    # of 41% on the peak and 61% on the 3 - 4 h sample (Table 1), none of which a
+    # 0.66 mg/L additive term can generate.
     #
     # The Results prose restates sigma^2 = 0.44 as '44%', by the same
     # variance-times-100 convention it applies to omega^2. See vignette Errata.
@@ -321,10 +319,10 @@ Rancic_2024_meropenem <- function() {
     #    Covariates enter RAW: creatinine in umol/L and the leukocyte count in
     #    10^9/L, with no centring constant anywhere in the final-model equation.
     # -----------------------------------------------------------------------
-    cl <- (exp(lcl) * CREAT^e_creat_cl * WBC^e_wbc_cl +
-             e_dis_hypert_cl * DIS_HYPERT +
-             e_conmed_vancomycin_cl * CONMED_VANCOMYCIN +
-             e_conmed_colistimethate_cl * CONMED_COLISTIMETHATE) * exp(etalcl)
+    cl <- (exp(lcl) * CREAT^cov_creat_cl * WBC^cov_wbc_cl +
+             cov_dis_hypert_cl * DIS_HYPERT +
+             cov_conmed_vancomycin_cl * CONMED_VANCOMYCIN +
+             cov_conmed_colistimethate_cl * CONMED_COLISTIMETHATE) * exp(etalcl)
 
     # -----------------------------------------------------------------------
     # 2. Central volume - a typical value with no covariates and no reported

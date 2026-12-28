@@ -1,0 +1,41 @@
+names:
+- DIS_FANCONI
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject's underlying diagnosis is Fanconi anemia (FA), the inherited
+  DNA-interstrand-crosslink-repair deficiency syndrome; 0 = the paper-defined non-Fanconi
+  reference diagnosis. Time-fixed per subject. Fanconi anemia is a constitutional
+  (germline) bone-marrow-failure syndrome, in contrast to the acquired immune-mediated
+  marrow aplasia of idiopathic aplastic anemia, and the distinction matters pharmacologically
+  because Fanconi cells are hypersensitive to alkylating and crosslinking agents,
+  which is why Fanconi transplant protocols use markedly attenuated conditioning.
+reference_category: 0 (the paper-defined comparator diagnosis; in `Mohanan_2017_fludarabine.R`
+  this is acquired aplastic anemia, pooling the AA / SAA / VSAA severity grades).
+source_aliases:
+- alias: Diagnosis
+  note: '`Diagnosis` (coded 0 = AA/SAA/VSAA aplastic anemia, 1 = FA Fanconi anemia)
+    -- Mohanan 2017 Table 2 footnote a and the Results covariate-definition caption;
+    same orientation as the canonical, no value transformation.'
+  from: bullet
+example_models: Mohanan_2017_fludarabine.R
+notes: 'Member of the `DIS_<CONDITION>` family; the covariate-effect parameter form
+  drops the `DIS_` prefix, giving `cov_fanconi_<param>`, per the `DIS_CANCER -> cov_cancer_<param>`
+  and `DIS_CHF -> cov_chf_<param>` precedents. **Fanconi anemia is registered as the
+  indicator and aplastic anemia as the reference**, rather than the reverse, because
+  the printed typical value that the source model quotes (7.12 L/h/m^2) belongs to
+  the aplastic-anemia group; keeping the published orientation lets the source table''s
+  values be carried into the model file unchanged without a sign flip or re-baselining,
+  following the rule recorded in the `DIS_OUD` and `DIS_CHB` notes. Register a separate
+  `DIS_AA` sibling if a future paper needs an acquired-aplastic-anemia indicator against
+  a different reference -- do not re-express this column as its complement, because
+  the reference group is paper-defined and need not be aplastic anemia. Distinct from
+  `DIS_FRDA` (Friedreich ataxia), whose abbreviation is deliberately spelled out for
+  the same reason this entry is: a bare `DIS_FA` would be ambiguous against folic
+  acid and fatty acid. Distinct also from `DIS_PNH` and `DIS_MDS`, the other non-malignant
+  / pre-malignant marrow-failure states, which are separate diagnoses that a marrow-failure
+  cohort may carry alongside this one. Scope: specific because the reference diagnosis
+  is paper-defined; promote to general if a second paper contrasts Fanconi anemia
+  against the same acquired-aplastic-anemia reference.'
+gloss: canonical for Fanconi anemia diagnosis indicator
+section: Disease state (cross-population indicators)

@@ -69,8 +69,8 @@ for review.
 | `lvc` (V1) | 3.26 L | Table 4, row "Central volume of distribution (V1), l" (0.880% SEE) |
 | `lq` (Q) | 0.0102 L/h | Table 4, row "Intercompartmental clearance (Q), l h-1" (17.8% SEE) |
 | `lvp` (V2) | 2.04 L | Table 4, row "Peripheral volume of distribution (V2), l" (5.20% SEE) |
-| `e_wt_cl` | 0.499 | Table 4, row "Effect of body weight on CL" (7.64% SEE); footnote b |
-| `e_wt_vc` | 0.556 | Table 4, row "Effect of body weight on V1" (6.26% SEE); footnote c |
+| `cov_wt_cl` | 0.499 | Table 4, row "Effect of body weight on CL" (7.64% SEE); footnote b |
+| `cov_wt_vc` | 0.556 | Table 4, row "Effect of body weight on V1" (6.26% SEE); footnote c |
 | Reference weight | 68 kg | Table 4 footnotes b and c ("68 is the median baseline body weight") |
 | `etalcl` variance | 0.104329 = 0.323^2 | Table 4, IIV row "Clearance (CL)" = 32.3% (5.97% SEE) |
 | `etalvc` variance | 0.052441 = 0.229^2 | Table 4, IIV row "Central volume of distribution (V1)" = 22.9% (9.33% SEE) |

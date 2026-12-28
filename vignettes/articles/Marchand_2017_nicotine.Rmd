@@ -97,18 +97,18 @@ carries its source location as a trailing comment. Collected here:
 | `ld1` (Tdur) | 5.30 min | Table 3, RSE 1.2% |
 | `lfrel` (Frel-THS) | 1, fixed | Table 3, reference product |
 | `lrbase` (C0) | 0.358 ng/mL | Table 3, RSE 1.5% |
-| `e_cyp2a6_cl` | 0.322 | Table 3 `dCldCYP2A6`; Table 4 Cl/F equation |
-| `e_sexf_cl` | 0.235 | Table 3 `dCldSEX (female)`; Table 4 |
-| `e_dose_nicotine_mg_frel` | -0.573 | Table 3 `dFreldDOSE`; Table 4 Frel equation |
-| `e_wt_frel` | -0.715 | Table 3 `dFreldWT`; Table 4 Frel equation |
-| `e_form_nicotine_cc_frel` | 0.0189 | Table 3 `dFreld-CC`; Table 4 |
-| `e_form_nicotine_nns_frel` | -1.42 | Table 3 `dFreld-NNS`; Table 4 |
-| `e_form_nicotine_gum_frel` | -0.489 | Table 3 `dFreld-GUM`; Table 4 |
-| `e_form_nicotine_menthol_vc` | 0.0912 | Table 3 `dVdMENTH`; Table 4 V1/F equation |
-| `e_cyp2a6_rbase` | -0.401 | Table 3 `dC0dCYP2A6`; Table 4 C0 equation |
-| `e_race_black_rbase` | 0.408 | Table 3 `dC0dBLACK`; Table 4 C0 equation |
-| `e_form_nicotine_menthol_d1` | 0.0530 | Table 3 `dTdurdMENTH`; Table 4 Tdur equation |
-| `e_form_nicotine_gum_d1` | 2.14 | Table 3 `dTdurd-GUM`; Table 4 Tdur equation |
+| `cov_cyp2a6_cl` | 0.322 | Table 3 `dCldCYP2A6`; Table 4 Cl/F equation |
+| `cov_sexf_cl` | 0.235 | Table 3 `dCldSEX (female)`; Table 4 |
+| `cov_dose_nicotine_mg_frel` | -0.573 | Table 3 `dFreldDOSE`; Table 4 Frel equation |
+| `cov_wt_frel` | -0.715 | Table 3 `dFreldWT`; Table 4 Frel equation |
+| `cov_form_nicotine_cc_frel` | 0.0189 | Table 3 `dFreld-CC`; Table 4 |
+| `cov_form_nicotine_nns_frel` | -1.42 | Table 3 `dFreld-NNS`; Table 4 |
+| `cov_form_nicotine_gum_frel` | -0.489 | Table 3 `dFreld-GUM`; Table 4 |
+| `cov_form_nicotine_menthol_vc` | 0.0912 | Table 3 `dVdMENTH`; Table 4 V1/F equation |
+| `cov_cyp2a6_rbase` | -0.401 | Table 3 `dC0dCYP2A6`; Table 4 C0 equation |
+| `cov_race_black_rbase` | 0.408 | Table 3 `dC0dBLACK`; Table 4 C0 equation |
+| `cov_form_nicotine_menthol_d1` | 0.0530 | Table 3 `dTdurdMENTH`; Table 4 Tdur equation |
+| `cov_form_nicotine_gum_d1` | 2.14 | Table 3 `dTdurd-GUM`; Table 4 Tdur equation |
 | IIV variances (7) | 0.641 / 0.467 / 0.715 / 1.93 / 0.141 / 0.233 / 0.489 | Table 3 "Variance" column |
 | `expSd` | 0.289 | Table 3 "Residual (log domain)", RSE 0.9% |
 | Reference values 69.1 kg / 29.2% / 0.5 mg | n/a | Sect. 3.4 typical subject; Table 4 equations |
@@ -596,7 +596,7 @@ tmax_chk <- gate |>
 knitr::kable(tmax_chk, digits = 2, caption = "Tmax as a readout of the zero-order absorption duration.")
 
 # The gum's 8.5-fold longer Tdur is the largest single covariate effect in the
-# model; if e_form_nicotine_gum_d1 were dropped this would be ~5 min, not ~46.
+# model; if cov_form_nicotine_gum_d1 were dropped this would be ~5 min, not ~46.
 # Realised 2.9-4.0% at 16 threads; Tmax has the lowest CV of any metric here
 # (34.5% published), so the Monte Carlo SE on its geometric mean is about 2.4
 # percentage points and 12 sits well outside it.

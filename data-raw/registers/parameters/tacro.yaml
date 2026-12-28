@@ -1,0 +1,13 @@
+names:
+- tacro
+type: bare-pk
+role: Bare counterpart of `ltacro`. Peak-time parameter for circadian-IDR templates.
+source_aliases:
+- alias: tz
+  note: '`tz` -- legacy.'
+  from: bullet
+example_models:
+- AnlikerOrt_2023_ACT10146470.R
+- Guan_2020_oxitriptan.R
+gloss: canonical bare acrophase
+section: Bare structural PK parameters

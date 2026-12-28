@@ -43,7 +43,7 @@ where $t$ is disease time in years (onset, $t = 0$, is defined as MDS-UPDRS Part
 | DaTSCAN mean-striatum specific binding ratio | `datscan_z` | `datscan` | $Y = (\log x - 0.13179)/0.36341$ |
 | CSF alpha-synuclein (pg/mL) | `asyn_z` | `asyn` | $Y = (\log x - 7.1978)/0.41332$ |
 
-In nlmixr2lib names, $\alpha, \beta, \gamma$ are `gomp_alpha_<bm>`, `gomp_beta_<bm>`, `gomp_gamma_<bm>`, $d_T$ is `ftdis`, and the covariate effects are `e_sexf_ftdis`, `e_snp_lrrk2_rs34637584_ftdis` (G2019S) and `e_snp_lrrk2_rs76904798_ftdis`.
+In nlmixr2lib names, $\alpha, \beta, \gamma$ are `gomp_alpha_<bm>`, `gomp_beta_<bm>`, `gomp_gamma_<bm>`, $d_T$ is `ftdis`, and the covariate effects are `cov_sexf_ftdis`, `cov_snp_lrrk2_rs34637584_ftdis` (G2019S) and `cov_snp_lrrk2_rs76904798_ftdis`.
 
 **Model time is disease time.** SReFT does not estimate each subject's offset (years from onset to study entry) as a random effect; it solves it at every iteration by an inverse-Gompertz average (Equation 2). The packaged model therefore takes disease time directly as `time`, exactly as the authors' own final-model simulation program does. A user who has study-time data and an offset for a subject adds the offset to `time`.
 
@@ -80,9 +80,9 @@ Typical values come from the authors' final-model simulation program in Data S1 
 | alpha, SCOPA-AUT / DaTSCAN / aSyn | `gomp_alpha_scopaaut`, `_datscan`, `_asyn` | -1.6802, 1.5773, 0.015194 | Data S1 THETA(2-4); Table 2 |
 | beta, all four | `gomp_beta_<bm>` | 0.21741, 0.16796, -0.091738, -4.0855e-5 | Data S1 THETA(5-8); Table 2 |
 | gamma, all four | `gomp_gamma_<bm>` | -0.0010217, -0.026625, 0.069864, -0.079492 | Data S1 THETA(9-12); Table 2 |
-| dT, women | `e_sexf_ftdis` | -0.216 | Data S1 THETA(13); Results; Table 2 |
-| dT, G2019S | `e_snp_lrrk2_rs34637584_ftdis` | -0.254 | Data S1 THETA(14); Results and Abstract |
-| dT, rs76904798 | `e_snp_lrrk2_rs76904798_ftdis` | -0.104 | Data S1 THETA(15); Results; Table 2 |
+| dT, women | `cov_sexf_ftdis` | -0.216 | Data S1 THETA(13); Results; Table 2 |
+| dT, G2019S | `cov_snp_lrrk2_rs34637584_ftdis` | -0.254 | Data S1 THETA(14); Results and Abstract |
+| dT, rs76904798 | `cov_snp_lrrk2_rs76904798_ftdis` | -0.104 | Data S1 THETA(15); Results; Table 2 |
 | IIV variance, beta MDS-UPDRS | `etagomp_beta_updrs` | 1.87e-9 | Data S1 $OMEGA |
 | IIV variances, alpha | `etagomp_alpha_scopaaut`, `_datscan`, `_asyn` | 0.49882, 0.63096, 0.76947 | Data S1 $OMEGA; Table 2 |
 | IIV variances, gamma | `etagomp_gamma_scopaaut`, `_datscan`, `_asyn` | 2.1902e-4, 0.0012104, 5.6341e-4 | Data S1 $OMEGA; Table 2 |

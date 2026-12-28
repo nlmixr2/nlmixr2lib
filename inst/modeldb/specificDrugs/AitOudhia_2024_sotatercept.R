@@ -194,9 +194,9 @@ AitOudhia_2024_sotatercept <- function() {
     # ---- Covariate effects (Ait-Oudhia 2024 Table 2 footnotes a and c) ----
     # Footnote a: CL = 0.177 * (WTKGT/70)^0.814 * (ALB/4.5)^-0.849, ALB in g/dL.
     # Footnote c: VC = 3.60 * (WTKGT/70)^1.02.
-    e_wt_cl  <- 0.814       ; label("Exponent of the body-weight power effect on CL (unitless)")             # Table 2 CL 'Exponent of body weight power effect' = 0.814 (%RSE 11.9; bootstrap 0.809, 95% CI 0.604-1.00)
-    e_alb_cl <- -0.849      ; label("Exponent of the baseline-albumin power effect on CL (unitless)")        # Table 2 CL 'Exponent of baseline albumin effect' = -0.849 (%RSE 24.2; bootstrap -0.851, 95% CI -1.27 to -0.454)
-    e_wt_vc  <- 1.02        ; label("Exponent of the body-weight power effect on VC (unitless)")             # Table 2 VC 'Exponent of body weight power effect' = 1.02 (%RSE 11.8; bootstrap 0.999, 95% CI 0.732-1.25)
+    cov_wt_cl  <- 0.814       ; label("Exponent of the body-weight power effect on CL (unitless)")             # Table 2 CL 'Exponent of body weight power effect' = 0.814 (%RSE 11.9; bootstrap 0.809, 95% CI 0.604-1.00)
+    cov_alb_cl <- -0.849      ; label("Exponent of the baseline-albumin power effect on CL (unitless)")        # Table 2 CL 'Exponent of baseline albumin effect' = -0.849 (%RSE 24.2; bootstrap -0.851, 95% CI -1.27 to -0.454)
+    cov_wt_vc  <- 1.02        ; label("Exponent of the body-weight power effect on VC (unitless)")             # Table 2 VC 'Exponent of body weight power effect' = 1.02 (%RSE 11.8; bootstrap 0.999, 95% CI 0.732-1.25)
 
     # ---- Inter-individual variability ----
     # Table 2 reports IIV as %CV. For the exponential (log-normal) IIV terms the
@@ -237,8 +237,8 @@ AitOudhia_2024_sotatercept <- function() {
     # 4.5 g/dL: the covariate enters only as a reference-normalised ratio, and
     # (ALB_gL / 45) is identically (ALB_gdL / 4.5), so this reproduces Table 2
     # footnote a exactly while keeping ALB in the canonical SI g/L units.
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (ALB / 45)^e_alb_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (ALB / 45)^cov_alb_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     vp <- exp(lvp + etalvp)
     q  <- exp(lq)
     ka <- exp(lka + etalka)

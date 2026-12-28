@@ -455,7 +455,7 @@ ggplot(d_f6_pi, aes(x = wt_mid)) +
 - **Virtual populations**: Covariate distributions match published trial demographics (Table 1). Race is set to the White/Native Hawaiian reference and ADA to negative for all simulated subjects to isolate weight and maturation effects.
 - **Weight trajectories**: WHO weight-for-age LMS growth standards (combined sex, 0–24 months), with each infant's growth percentile (z-score) held constant.
 - **IIV**: Simulated using published omega² values: CL (26% CV), V2 (43% CV), Ka (44% CV; high shrinkage 83%), with correlation r = 0.785 between CL and V2. Q and V3 have no IIV in the final model.
-- **Residual error**: Proportional 21%.
+- **Residual error**: Additive on log-transformed concentrations, SD 0.21 (`lnorm()`).
 - **Figure 6 NCA**: AUC₀₋₃₆₅ and C_max computed via PKNCA on daily simulated concentrations; Day-151 concentration derived by direct lookup from the same densely sampled time course.
 
 ## Reference

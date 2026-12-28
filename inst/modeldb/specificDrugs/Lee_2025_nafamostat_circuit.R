@@ -30,7 +30,7 @@ Lee_2025_nafamostat_circuit <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Enters clearance as exp(e_qecmogas_cl * (Q_ECMO_GAS - 3.75)),",
+        "Enters clearance as exp(cov_qecmogas_cl * (Q_ECMO_GAS - 3.75)),",
         "centred on the cohort median of 3.75 L/min (Table 1, 'Gas flow rate,",
         "L/min' median 3.75, IQR 2.5-5.5). The paper does not say whether the",
         "covariate was time-varying within a subject; treat it as the value",
@@ -106,7 +106,7 @@ Lee_2025_nafamostat_circuit <- function() {
     label("Intercompartmental clearance; Q (L/h)") # Table 2 ECMO model: thetaQ = 46.7 L/h (RSE 46.9%)
     lvp <- log(36.8)
     label("Peripheral volume of distribution; V2 (L)") # Table 2 ECMO model: thetaV2 = 36.8 L (RSE 36.4%)
-    e_qecmogas_cl <- 0.0999
+    cov_qecmogas_cl <- 0.0999
     label("Exponential effect of ECMO sweep-gas flow rate on CL (1/(L/min))") # Table 2 ECMO model: thetaGas flow rate_CL = 0.0999 (RSE 16%); Results equation CL = thetaCL * EXP(theta * (Gas flow rate - 3.75))
 
     # PD: Table 3, ECMO model; dAPTT/dt = Kin - Kout * (1 - Imax*Cp/(IC50 + Cp)) * aPTT
@@ -137,7 +137,7 @@ Lee_2025_nafamostat_circuit <- function() {
     label("Additive residual error on aPTT (s)") # Table 3 ECMO model: sigma additive = 3.43 s
   })
   model({
-    cl <- exp(lcl + etalcl) * exp(e_qecmogas_cl * (Q_ECMO_GAS - 3.75))
+    cl <- exp(lcl + etalcl) * exp(cov_qecmogas_cl * (Q_ECMO_GAS - 3.75))
     vc <- exp(lvc + etalvc)
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)

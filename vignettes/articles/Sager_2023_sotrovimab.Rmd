@@ -137,11 +137,11 @@ c(f_female = round(f_female, 4), ka_half_life_h = round(ka_half_life, 1))
 | `lka` (KA) | 0.00643 1/h | Table 1, row "Absorption rate in male participants with BMI of 30.41"; unit corrected per `MODEL CODE S1 $THETA` |
 | `lr_depot` (R1) | 130 mg/h | Table 1, row "Rate of input" |
 | `logitfdepot` (F_IM, males) | 0.582 | Table 1, row "i.m. bioavailability in male participants" |
-| `e_wt_cl` | 0.494 | Table 1, "Power of body weight effect" under CL |
-| `e_wt_vp` | 0.757 | Table 1, "Power of body weight effect" under V3 |
-| `e_bmi_ka` | -0.711 | Table 1, "Power of BMI effect" under KA |
-| `e_sexf_ka` | -0.323 | Table 1, "Proportional shift in female participants" under KA; form `(1 + theta*SEXF)` per `MODEL CODE S1` `COV5` |
-| `e_sexf_logitfdepot` | -0.449 | Table 1, "Shift in female participants, on logit scale" under F_IM |
+| `cov_wt_cl` | 0.494 | Table 1, "Power of body weight effect" under CL |
+| `cov_wt_vp` | 0.757 | Table 1, "Power of body weight effect" under V3 |
+| `cov_bmi_ka` | -0.711 | Table 1, "Power of BMI effect" under KA |
+| `cov_sexf_ka` | -0.323 | Table 1, "Proportional shift in female participants" under KA; form `(1 + theta*SEXF)` per `MODEL CODE S1` `COV5` |
+| `cov_sexf_logitfdepot` | -0.449 | Table 1, "Shift in female participants, on logit scale" under F_IM |
 | IIV diagonal (CL, V2, V3, KA) | 38.2, 57.2, 29.4, 55.4 %CV | Table 1, "Magnitude of variability / Final estimate" |
 | IIV diagonal (logit F_IM) | back-solved, 1.0144 | Table 1 footnotes d-m (see below) |
 | IIV off-diagonals (10 terms) | Table 1 `cov(...)` rows | Table 1, rows "cov(IIV in A, IIV in B)" |
@@ -154,8 +154,8 @@ c(f_female = round(f_female, 4), ka_half_life_h = round(ka_half_life, 1))
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `logitprog` (intercept) | -4.169 | Table 3, "Intercept / Overall response (logit)" |
-| `e_nrisk_gt1_logitprog` | 1.887 | Table 3, "Additive shift in INT for RISKCATN = 1" |
-| `e_conc_sotro_168h_logitprog` | -0.02037 | Table 3, "Slope for concentration at 168h (1/[ug/mL])" |
+| `cov_nrisk_gt1_logitprog` | 1.887 | Table 3, "Additive shift in INT for RISKCATN = 1" |
+| `cov_conc_sotro_168h_logitprog` | -0.02037 | Table 3, "Slope for concentration at 168h (1/[ug/mL])" |
 | `logit(p) = INT + SLP*CP168` | n/a | `MODEL CODE S2 $PRED` |
 | no random effect | n/a | `MODEL CODE S2 $OMEGA 0 FIX` |
 

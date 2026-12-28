@@ -79,10 +79,10 @@ collects them in one place for review.
 | `CL = theta1 * (WT/80.9)^theta7` | n/a | Lee 2024 Table 3 (covariate equation printed in the parameter column) |
 | `Vc = theta2 * (WT/80.9)^theta8` | n/a | Lee 2024 Table 3 (covariate equation printed in the parameter column) |
 | `lcl` (CL) | 0.0174 L/h | Lee 2024 Table 3, theta1 |
-| `e_wt_cl` | 1.1400 | Lee 2024 Table 3, theta7 |
+| `cov_wt_cl` | 1.1400 | Lee 2024 Table 3, theta7 |
 | `lvc` (Vc, healthy) | 3.47 L | Lee 2024 Table 3, theta2 |
-| `e_pnh_vc` | log(5.68/3.47) = 0.4928 | Lee 2024 Table 3, theta2_pat = 5.68 L versus theta2 = 3.47 L |
-| `e_wt_vc` | 0.8630 | Lee 2024 Table 3, theta8 |
+| `cov_pnh_vc` | log(5.68/3.47) = 0.4928 | Lee 2024 Table 3, theta2_pat = 5.68 L versus theta2 = 3.47 L |
+| `cov_wt_vc` | 0.8630 | Lee 2024 Table 3, theta8 |
 | `lvp` (Vp) | 0.79 L | Lee 2024 Table 3, Vp |
 | `lq` (Q) | 0.0134 L/h | Lee 2024 Table 3, Q |
 | `etalcl` | 15.62 %CV -> omega^2 = 0.0241056 | Lee 2024 Table 3, omega_CL |
@@ -92,9 +92,9 @@ collects them in one place for review.
 | `propSd` | 11.70% | Lee 2024 Table 3, sigma_prop |
 | `tca = E0 * (1 - Imax * Cc^H / (IC50^H + Cc^H))` | n/a | Lee 2024 Results / Discussion: "direct response model with an inhibitory sigmoid maximum effect (Emax) relationship between serum concentrations and terminal complement activity" |
 | `lrbase_tca` (E0, healthy) | 85.90% | Lee 2024 Table 4, E0 |
-| `e_pnh_rbase_tca` | log(101.00/85.90) = 0.1619 | Lee 2024 Table 4, E0_pat = 101.00% versus E0 = 85.90% |
+| `cov_pnh_rbase_tca` | log(101.00/85.90) = 0.1619 | Lee 2024 Table 4, E0_pat = 101.00% versus E0 = 85.90% |
 | `limax_tca` (Imax, healthy) | 0.93 | Lee 2024 Table 4, Imax |
-| `e_pnh_imax_tca` | log(0.88/0.93) = -0.0553 | Lee 2024 Table 4, Imax_pat = 0.88 versus Imax = 0.93 |
+| `cov_pnh_imax_tca` | log(0.88/0.93) = -0.0553 | Lee 2024 Table 4, Imax_pat = 0.88 versus Imax = 0.93 |
 | `lec50_tca` (IC50) | 36.60 ug/mL | Lee 2024 Table 4, IC50 |
 | `lhill_tca` (H) | 4.56 | Lee 2024 Table 4, H |
 | `etalrbase_tca` | 15.29 %CV -> omega^2 = 0.0231093 | Lee 2024 Table 4, omega_E0 |
@@ -196,6 +196,14 @@ sim <- rxode2::rxSolve(
   useLinCmt = FALSE
 ) |>
   as.data.frame()
+# A subject whose ODE solve fails stops the render, but NaN in an algebraic
+# output (a non-integer power of a negative value) does not; check every
+# simulated column used below.
+stopifnot(
+  all(is.finite(sim$Cc)),
+  all(is.finite(sim$tca)),
+  all(is.finite(sim$ldh))
+)
 
 # Guard against silently dropped subjects (rxSolve does this quietly).
 stopifnot(dplyr::n_distinct(sim$id) == 2L * n_per_arm)
@@ -211,9 +219,9 @@ stopifnot(dplyr::n_distinct(sim$id) == 2L * n_per_arm)
 sim |>
   group_by(arm, time) |>
   summarise(
-    Q05 = quantile(Cc, 0.05, na.rm = TRUE),
-    Q50 = quantile(Cc, 0.50, na.rm = TRUE),
-    Q95 = quantile(Cc, 0.95, na.rm = TRUE),
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
     .groups = "drop"
   ) |>
   ggplot(aes(time / 24, Q50)) +
@@ -237,9 +245,9 @@ sim |>
 sim |>
   group_by(arm, time) |>
   summarise(
-    Q05 = quantile(tca, 0.05, na.rm = TRUE),
-    Q50 = quantile(tca, 0.50, na.rm = TRUE),
-    Q95 = quantile(tca, 0.95, na.rm = TRUE),
+    Q05 = quantile(tca, 0.05),
+    Q50 = quantile(tca, 0.50),
+    Q95 = quantile(tca, 0.95),
     .groups = "drop"
   ) |>
   ggplot(aes(time / 24, Q50)) +
@@ -262,9 +270,9 @@ sim |>
   filter(DIS_PNH == 1) |>
   group_by(time) |>
   summarise(
-    Q05 = quantile(ldh, 0.05, na.rm = TRUE),
-    Q50 = quantile(ldh, 0.50, na.rm = TRUE),
-    Q95 = quantile(ldh, 0.95, na.rm = TRUE),
+    Q05 = quantile(ldh, 0.05),
+    Q50 = quantile(ldh, 0.50),
+    Q95 = quantile(ldh, 0.95),
     .groups = "drop"
   ) |>
   ggplot(aes(time / 24, Q50)) +
@@ -334,7 +342,6 @@ steady-state exposure instead.
 ```{r pknca}
 sim_nca <- sim |>
   filter(DIS_PNH == 0) |>
-  filter(!is.na(Cc)) |>
   select(id, time, Cc, arm)
 
 # Guarantee a time = 0 record per subject (IV bolus/infusion: pre-dose Cc = 0).
@@ -443,7 +450,7 @@ checked against directly.
 cmax_by_id <- sim |>
   filter(DIS_PNH == 0) |>
   group_by(id) |>
-  summarise(cmax = max(Cc, na.rm = TRUE), .groups = "drop")
+  summarise(cmax = max(Cc), .groups = "drop")
 
 # Claim 1 (Discussion): "In case of SB12 and ECU in single-dose phase I study
 # with healthy subjects, the Cmax value was more than 0.85 IC50 units."
@@ -540,7 +547,7 @@ claim of the Conclusion.
 * **Categorical covariate encoding.** The paper estimates separate typical
   values per subject group for `Vc`, `E0` and `Imax` rather than reporting
   covariate coefficients. These are encoded here as log-scale shifts
-  (`e_pnh_vc`, `e_pnh_rbase_tca`, `e_pnh_imax_tca`) computed as the log ratio of
+  (`cov_pnh_vc`, `cov_pnh_rbase_tca`, `cov_pnh_imax_tca`) computed as the log ratio of
   the two published typical values, which reproduces both published values
   exactly. The three shift values are therefore derived, not transcribed.
 * **`Imax` bound.** `Imax` carries an exponential ETA (Table 4) and is not

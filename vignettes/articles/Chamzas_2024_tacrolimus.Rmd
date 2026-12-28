@@ -62,9 +62,9 @@ entry in `inst/modeldb/specificDrugs/Chamzas_2024_tacrolimus.R`.
 | `lvp` (Vp/F, 70 kg) | fixed(log(325.6)) L | Results 3.1 '325.6 L' (Table 2 prints 325) |
 | `lq` (Q/F, 70 kg) | fixed(log(62.46)) L/h | Table 2 (Results 3.1 '62.5 L/h') |
 | `lktr` | fixed(log(4.27)) 1/h | Table 2; Results 3.1 |
-| `e_wt_cl_q` | fixed(0.75) | Equations 5 and 8 |
-| `e_wt_vc_vp` | fixed(1) | Equations 6 and 7 |
-| `e_hct_cl` | -0.83 | Table 2 HCTcov = 0.83 (RSE 8.46%), negative sign from Equation 5 |
+| `cov_wt_cl_q` | fixed(0.75) | Equations 5 and 8 |
+| `cov_wt_vc_vp` | fixed(1) | Equations 6 and 7 |
+| `cov_hct_cl` | -0.83 | Table 2 HCTcov = 0.83 (RSE 8.46%), negative sign from Equation 5 |
 | `etalcl` | 0.4700 | Table 2 %BSV 77.46 -> log(1 + 0.7746^2) |
 | `etalvc` | fixed(0.8800) | Table 2 %BSV 118.78 (fixed) |
 | `etalvp` | fixed(0.7140) | Table 2 %BSV 102.09 (fixed) |
@@ -93,7 +93,7 @@ s2 <- tibble::tribble(
   "HCT = 50%",     70,   50,  0.7
 ) |>
   mutate(
-    model = (HCT / 30)^th[["e_hct_cl"]] * (WT / 70)^th[["e_wt_cl_q"]]
+    model = (HCT / 30)^th[["cov_hct_cl"]] * (WT / 70)^th[["cov_wt_cl_q"]]
   )
 
 s2 |>

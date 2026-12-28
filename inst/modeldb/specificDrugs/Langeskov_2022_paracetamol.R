@@ -54,9 +54,9 @@ Langeskov_2022_paracetamol <- function() {
   ini({
     # Final-model estimates, Langeskov 2022 Table 2 (paracetamol).
     lka <- log(9.4); label("Absorption rate constant without semaglutide (1/h)") # Table 2 'ka (h-1) (Placebo)' = 9.4
-    e_conmed_semaglutide_ka <- 0.525; label("Fractional reduction of ka with semaglutide co-administration (unitless)") # Table 2 'Theta kacovariate' = 0.525; Section 3.2 dKadplacebo1
+    cov_conmed_semaglutide_ka <- 0.525; label("Fractional reduction of ka with semaglutide co-administration (unitless)") # Table 2 'Theta kacovariate' = 0.525; Section 3.2 dKadplacebo1
     lvc <- log(48.5); label("Apparent central volume V1/F at the centring weight (L)") # Table 2 'V1/F (L)' = 48.5
-    e_wt_vc <- 0.0312; label("Linear body-weight coefficient on V1/F (1/kg)") # Table 2 'Theta V1/Fcovariate' = 0.0312; Section 3.2 dVBW
+    cov_wt_vc <- 0.0312; label("Linear body-weight coefficient on V1/F (1/kg)") # Table 2 'Theta V1/Fcovariate' = 0.0312; Section 3.2 dVBW
     lcl <- log(25.9); label("Apparent oral clearance CL/F (L/h)") # Table 2 'Cl/F (L/h)' = 25.9
     lvp <- log(55.4); label("Apparent peripheral volume V2/F (L)") # Table 2 'V2/F (L)' = 55.4
     lq <- log(199); label("Apparent intercompartmental clearance Cl2/F (L/h)") # Table 2 'Cl2/F (L/h)' = 199
@@ -79,8 +79,8 @@ Langeskov_2022_paracetamol <- function() {
 
   model({
     # Individual parameters
-    ka <- exp(lka + etalka) * (1 - e_conmed_semaglutide_ka * CONMED_SEMAGLUTIDE)
-    vc <- exp(lvc + etalvc) * (1 + e_wt_vc * (WT - 102))
+    ka <- exp(lka + etalka) * (1 - cov_conmed_semaglutide_ka * CONMED_SEMAGLUTIDE)
+    vc <- exp(lvc + etalvc) * (1 + cov_wt_vc * (WT - 102))
     cl <- exp(lcl + etalcl)
     vp <- exp(lvp + etalvp)
     q <- exp(lq)

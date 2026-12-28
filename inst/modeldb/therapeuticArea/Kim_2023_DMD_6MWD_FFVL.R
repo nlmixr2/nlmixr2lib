@@ -87,18 +87,18 @@ Kim_2023_DMD_6MWD_FFVL <- function() {
 
     # Covariate effects (Kim 2023 Equation 3): power terms of baseline
     # scores centred on group medians, exp(beta) for steroid use.
-    e_conmed_steroid_t50max_walk_dist <- 0.09; label("Steroid use effect on DPT50_6MWD, exp(beta) (unitless)") # Table 1 beta_STERUSE_DPT50,6MWD = 0.09 (RSE 49.8%)
-    e_ff_vl_bl_old_t50max_walk_dist <- -0.05; label("Power exponent of baseline FFVL (old group) on DPT50_6MWD (unitless)") # Table 1 beta_BSFFOld_DPT50,6MWD = -0.05 (RSE 53.3%)
-    e_ff_vl_bl_young_t50max_walk_dist <- -0.14; label("Power exponent of baseline FFVL (young group) on DPT50_6MWD (unitless)") # Table 1 beta_BSFFYoung_DPT50,6MWD = -0.14 (RSE 23.4%)
-    e_ff_vl_bl_old_hill_walk_dist <- 0.28; label("Power exponent of baseline FFVL (old group) on gamma_6MWD (unitless)") # Table 1 beta_BSFFOld_gamma,6MWD = 0.28 (RSE 40.9%)
-    e_ff_vl_bl_old_e0_walk_dist <- -0.04; label("Power exponent of baseline FFVL (old group) on S0_6MWD (unitless)") # Table 1 beta_BSFFOld_S0,6MWD = -0.04 (RSE 41.1%)
-    e_walk_dist_bl_old_e0_walk_dist <- 0.63; label("Power exponent of baseline 6MWD (old group) on S0_6MWD (unitless)") # Table 1 beta_BS6MWDOld_S0,6MWD = 0.63 (RSE 8.14%)
-    e_walk_dist_bl_young_e0_walk_dist <- 0.89; label("Power exponent of baseline 6MWD (young group) on S0_6MWD (unitless)") # Table 1 beta_BS6MWDYoung_S0,6MWD = 0.89 (RSE 11.1%)
-    e_ff_vl_bl_old_t50max_ff_vl <- -0.12; label("Power exponent of baseline FFVL (old group) on DPT50_FF (unitless)") # Table 1 beta_BSFFOld_DPT50,FF = -0.12 (RSE 20.6%)
-    e_ff_vl_bl_young_t50max_ff_vl <- -0.17; label("Power exponent of baseline FFVL (young group) on DPT50_FF (unitless)") # Table 1 beta_BSFFYoung_DPT50,FF = -0.17 (RSE 25.3%)
-    e_walk_dist_bl_young_t50max_ff_vl <- 0.2; label("Power exponent of baseline 6MWD (young group) on DPT50_FF (unitless)") # Table 1 beta_BS6MWDYoung_DPT50,FF = 0.2 (RSE 129%)
-    e_ff_vl_bl_young_hill_ff_vl <- -0.32; label("Power exponent of baseline FFVL (young group) on gamma_FF (unitless)") # Table 1 beta_BSFFYoung_gamma,FF = -0.32 (RSE 30.9%)
-    e_walk_dist_bl_young_hill_ff_vl <- -0.99; label("Power exponent of baseline 6MWD (young group) on gamma_FF (unitless)") # Table 1 beta_BS6MWDYoung_gamma,FF = -0.99 (RSE 69.3%)
+    cov_conmed_steroid_t50max_walk_dist <- 0.09; label("Steroid use effect on DPT50_6MWD, exp(beta) (unitless)") # Table 1 beta_STERUSE_DPT50,6MWD = 0.09 (RSE 49.8%)
+    cov_ff_vl_bl_old_t50max_walk_dist <- -0.05; label("Power exponent of baseline FFVL (old group) on DPT50_6MWD (unitless)") # Table 1 beta_BSFFOld_DPT50,6MWD = -0.05 (RSE 53.3%)
+    cov_ff_vl_bl_young_t50max_walk_dist <- -0.14; label("Power exponent of baseline FFVL (young group) on DPT50_6MWD (unitless)") # Table 1 beta_BSFFYoung_DPT50,6MWD = -0.14 (RSE 23.4%)
+    cov_ff_vl_bl_old_hill_walk_dist <- 0.28; label("Power exponent of baseline FFVL (old group) on gamma_6MWD (unitless)") # Table 1 beta_BSFFOld_gamma,6MWD = 0.28 (RSE 40.9%)
+    cov_ff_vl_bl_old_e0_walk_dist <- -0.04; label("Power exponent of baseline FFVL (old group) on S0_6MWD (unitless)") # Table 1 beta_BSFFOld_S0,6MWD = -0.04 (RSE 41.1%)
+    cov_walk_dist_bl_old_e0_walk_dist <- 0.63; label("Power exponent of baseline 6MWD (old group) on S0_6MWD (unitless)") # Table 1 beta_BS6MWDOld_S0,6MWD = 0.63 (RSE 8.14%)
+    cov_walk_dist_bl_young_e0_walk_dist <- 0.89; label("Power exponent of baseline 6MWD (young group) on S0_6MWD (unitless)") # Table 1 beta_BS6MWDYoung_S0,6MWD = 0.89 (RSE 11.1%)
+    cov_ff_vl_bl_old_t50max_ff_vl <- -0.12; label("Power exponent of baseline FFVL (old group) on DPT50_FF (unitless)") # Table 1 beta_BSFFOld_DPT50,FF = -0.12 (RSE 20.6%)
+    cov_ff_vl_bl_young_t50max_ff_vl <- -0.17; label("Power exponent of baseline FFVL (young group) on DPT50_FF (unitless)") # Table 1 beta_BSFFYoung_DPT50,FF = -0.17 (RSE 25.3%)
+    cov_walk_dist_bl_young_t50max_ff_vl <- 0.2; label("Power exponent of baseline 6MWD (young group) on DPT50_FF (unitless)") # Table 1 beta_BS6MWDYoung_DPT50,FF = 0.2 (RSE 129%)
+    cov_ff_vl_bl_young_hill_ff_vl <- -0.32; label("Power exponent of baseline FFVL (young group) on gamma_FF (unitless)") # Table 1 beta_BSFFYoung_gamma,FF = -0.32 (RSE 30.9%)
+    cov_walk_dist_bl_young_hill_ff_vl <- -0.99; label("Power exponent of baseline 6MWD (young group) on gamma_FF (unitless)") # Table 1 beta_BS6MWDYoung_gamma,FF = -0.99 (RSE 69.3%)
 
     # Between-subject variability. Table 1 prints omega as the SD of the
     # random effect (log scale, logit scale for DPmax_FF); variances are
@@ -134,26 +134,26 @@ Kim_2023_DMD_6MWD_FFVL <- function() {
     old <- 1 - young
 
     e0_walk_dist <- exp(le0_walk_dist + etale0_walk_dist) *
-      (FF_VL_BL / 0.17)^(e_ff_vl_bl_old_e0_walk_dist * old) *
-      (WALK_DIST_BL / 367)^(e_walk_dist_bl_old_e0_walk_dist * old) *
-      (WALK_DIST_BL / 363)^(e_walk_dist_bl_young_e0_walk_dist * young)
+      (FF_VL_BL / 0.17)^(cov_ff_vl_bl_old_e0_walk_dist * old) *
+      (WALK_DIST_BL / 367)^(cov_walk_dist_bl_old_e0_walk_dist * old) *
+      (WALK_DIST_BL / 363)^(cov_walk_dist_bl_young_e0_walk_dist * young)
     imax_walk_dist <- exp(limax_walk_dist)
     t50max_walk_dist <- exp(lt50max_walk_dist + etalt50max_walk_dist) *
-      exp(e_conmed_steroid_t50max_walk_dist * CONMED_STEROID) *
-      (FF_VL_BL / 0.17)^(e_ff_vl_bl_old_t50max_walk_dist * old) *
-      (FF_VL_BL / 0.04)^(e_ff_vl_bl_young_t50max_walk_dist * young)
+      exp(cov_conmed_steroid_t50max_walk_dist * CONMED_STEROID) *
+      (FF_VL_BL / 0.17)^(cov_ff_vl_bl_old_t50max_walk_dist * old) *
+      (FF_VL_BL / 0.04)^(cov_ff_vl_bl_young_t50max_walk_dist * young)
     hill_walk_dist <- exp(lhill_walk_dist + etalhill_walk_dist) *
-      (FF_VL_BL / 0.17)^(e_ff_vl_bl_old_hill_walk_dist * old)
+      (FF_VL_BL / 0.17)^(cov_ff_vl_bl_old_hill_walk_dist * old)
 
     e0_ff_vl <- exp(le0_ff_vl + etale0_ff_vl)
     emax_ff_vl <- expit(logitemax_ff_vl + etalogitemax_ff_vl)
     t50max_ff_vl <- exp(lt50max_ff_vl + etalt50max_ff_vl) *
-      (FF_VL_BL / 0.17)^(e_ff_vl_bl_old_t50max_ff_vl * old) *
-      (FF_VL_BL / 0.04)^(e_ff_vl_bl_young_t50max_ff_vl * young) *
-      (WALK_DIST_BL / 363)^(e_walk_dist_bl_young_t50max_ff_vl * young)
+      (FF_VL_BL / 0.17)^(cov_ff_vl_bl_old_t50max_ff_vl * old) *
+      (FF_VL_BL / 0.04)^(cov_ff_vl_bl_young_t50max_ff_vl * young) *
+      (WALK_DIST_BL / 363)^(cov_walk_dist_bl_young_t50max_ff_vl * young)
     hill_ff_vl <- exp(lhill_ff_vl + etalhill_ff_vl) *
-      (FF_VL_BL / 0.04)^(e_ff_vl_bl_young_hill_ff_vl * young) *
-      (WALK_DIST_BL / 363)^(e_walk_dist_bl_young_hill_ff_vl * young)
+      (FF_VL_BL / 0.04)^(cov_ff_vl_bl_young_hill_ff_vl * young) *
+      (WALK_DIST_BL / 363)^(cov_walk_dist_bl_young_hill_ff_vl * young)
 
     # Kim 2023 Equation 4: 6MWD = S0 * (1 - DPmax * Age^g / (DPT50^g + Age^g)).
     # The age fraction is written as 1 / (1 + (DPT50 / Age)^g): with the

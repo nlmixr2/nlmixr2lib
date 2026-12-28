@@ -61,19 +61,19 @@ The same information is available programmatically via `ui$population`.
 | `lvc` | log(142) L | Table 3 |
 | `lq` | log(15.9) L/h | Table 3 |
 | `lvp` | log(374) L | Table 3 |
-| `ld50_fdepot`, F(dose) | log(2410) mg | Table 3; Equation 7, F = 1 - (Dose/(Dose + D50) - 1000/(1000 + D50)) |
-| `e_dose_ka` | -0.138 | Table 3; Equation 1 with reference 1000 mg (Figure 1 caption) |
-| `e_crcl_cl`, eGFR on CL/F | 0.00951 | Table 3; Equation 8 (linear, centred at 81.4, capped at 120) |
-| `e_wt_cl` | 0.388 | Table 3; Equation 9, reference 77.35 kg (Table 3 footnote) |
-| `e_age_cl` | -0.343 | Table 3; Equation 10, reference 59 years (Table 3 footnote) |
-| `e_wt_vc` | 0.802 | Table 3; Equation 1 |
-| `e_age_q` | -0.859 | Table 3; Equation 1 |
-| `e_japanese_q` | -0.291 | Table 3; Equation 2 |
-| `e_capsule_tlag` | 2.45 | Table 3 (footnote a: relative to the optimised tablet); Equation 2 |
-| `e_convtab_tlag` | 0.719 | Table 3; Equation 2 |
-| `e_capsconv_ka` | 0.298 | Table 3; Equation 2 |
-| `e_fasted_tlag` | -0.449 | Table 3 (footnote b: relative to non-fasting); Equation 2 |
-| `e_fasted_ka` | 0.389 | Table 3; Equation 2 |
+| `lfdepot_dose50`, F(dose) | log(2410) mg | Table 3; Equation 7, F = 1 - (Dose/(Dose + D50) - 1000/(1000 + D50)) |
+| `cov_dose_ka` | -0.138 | Table 3; Equation 1 with reference 1000 mg (Figure 1 caption) |
+| `cov_crcl_cl`, eGFR on CL/F | 0.00951 | Table 3; Equation 8 (linear, centred at 81.4, capped at 120) |
+| `cov_wt_cl` | 0.388 | Table 3; Equation 9, reference 77.35 kg (Table 3 footnote) |
+| `cov_age_cl` | -0.343 | Table 3; Equation 10, reference 59 years (Table 3 footnote) |
+| `cov_wt_vc` | 0.802 | Table 3; Equation 1 |
+| `cov_age_q` | -0.859 | Table 3; Equation 1 |
+| `cov_japanese_q` | -0.291 | Table 3; Equation 2 |
+| `cov_capsule_tlag` | 2.45 | Table 3 (footnote a: relative to the optimised tablet); Equation 2 |
+| `cov_convtab_tlag` | 0.719 | Table 3; Equation 2 |
+| `cov_capsconv_ka` | 0.298 | Table 3; Equation 2 |
+| `cov_fasted_tlag` | -0.449 | Table 3 (footnote b: relative to non-fasting); Equation 2 |
+| `cov_fasted_ka` | 0.389 | Table 3; Equation 2 |
 | `etalka` | 0.228^2 | Table 3 'IIV of ka (CV)' |
 | `etalcl`, `etalfdepot` block | 0.461^2, 0.821 x 0.461 x 0.529, 0.529^2 | Table 3 'IIV of CL', 'IIV of F', 'Correlation CL/F' |
 | `etalvc` | 0.645^2 | Table 3 |

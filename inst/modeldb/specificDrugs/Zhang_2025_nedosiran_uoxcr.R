@@ -95,13 +95,13 @@ Zhang_2025_nedosiran_uoxcr <- function() {
     lka2     <- log(14.9);    label("First-order absorption/transit rate constant, fast pathway (1/h)") # Table 2: ka2 = 14.9 1/h (RSE 4.48%, 95% CI 13.6-16.2)
     logitffo <- 0.8094862;    label("Logit of the fraction of the dose absorbed via the slow pathway (unitless)") # Table 2: FR1 = 0.692 (RSE 2.20%, 95% CI 0.662-0.721); qlogis(0.692) = 0.8094862
 
-    e_wt_cl_q     <- fixed(0.750); label("Allometric exponent on CL/F and Q/F (unitless)")             # Table 2: CL.BW = 0.750, shared by CL/F and Q/F per the covariate-formula footnote
-    e_wt_vc_vp    <- fixed(1.00);  label("Allometric exponent on Vc/F and Vp/F (unitless)")            # Table 2: V.BW = 1.00, shared by Vc/F and Vp/F per the covariate-formula footnote
-    e_wt_ka       <- -0.221;       label("Body-weight exponent shared by ka1 and ka2 (unitless)")      # Table 2: ka.BW = -0.221 (RSE 47.9%, 95% CI -0.428 to 0.0135)
-    e_wt_vmax     <- 0.492;        label("Body-weight exponent on Vmax (unitless)")                    # Table 2: Vmax.BW = 0.492 (RSE 14.2%, 95% CI 0.355-0.629)
-    e_crcl_cl     <- 0.969;        label("eGFR exponent on CL/F (unitless)")                           # Table 2: CL.EGFR = 0.969 (RSE 11.6%, 95% CI 0.749-1.19)
-    e_crcl_vc     <- 0.174;        label("eGFR exponent on Vc/F (unitless)")                           # Table 2: Vc.EGFR = 0.174 (RSE 18.1%, 95% CI 0.112-0.236)
-    e_ph1_ka1 <- 1.32;         label("Multiplicative factor on ka1 for primary hyperoxaluria type 1 (unitless)") # Table 2: ka1.PH = 1.32 (RSE 9.66%, 95% CI 1.07-1.57); enters as ka1.PH^PH
+    cov_wt_cl_q     <- fixed(0.750); label("Allometric exponent on CL/F and Q/F (unitless)")             # Table 2: CL.BW = 0.750, shared by CL/F and Q/F per the covariate-formula footnote
+    cov_wt_vc_vp    <- fixed(1.00);  label("Allometric exponent on Vc/F and Vp/F (unitless)")            # Table 2: V.BW = 1.00, shared by Vc/F and Vp/F per the covariate-formula footnote
+    cov_wt_ka       <- -0.221;       label("Body-weight exponent shared by ka1 and ka2 (unitless)")      # Table 2: ka.BW = -0.221 (RSE 47.9%, 95% CI -0.428 to 0.0135)
+    cov_wt_vmax     <- 0.492;        label("Body-weight exponent on Vmax (unitless)")                    # Table 2: Vmax.BW = 0.492 (RSE 14.2%, 95% CI 0.355-0.629)
+    cov_crcl_cl     <- 0.969;        label("eGFR exponent on CL/F (unitless)")                           # Table 2: CL.EGFR = 0.969 (RSE 11.6%, 95% CI 0.749-1.19)
+    cov_crcl_vc     <- 0.174;        label("eGFR exponent on Vc/F (unitless)")                           # Table 2: Vc.EGFR = 0.174 (RSE 18.1%, 95% CI 0.112-0.236)
+    cov_ph1_ka1 <- 1.32;         label("Multiplicative factor on ka1 for primary hyperoxaluria type 1 (unitless)") # Table 2: ka1.PH = 1.32 (RSE 9.66%, 95% CI 1.07-1.57); enters as ka1.PH^PH
 
     etalvc       ~ 0.0749600   # Table 2: Vc/F.IIV = 27.9 CV% (shrinkage 23.7%); log(1 + 0.279^2)
     etalka1      ~ 0.2175672   # Table 2: ka1.IIV  = 49.3 CV% (shrinkage 16.8%); log(1 + 0.493^2)
@@ -128,7 +128,7 @@ Zhang_2025_nedosiran_uoxcr <- function() {
     lkout  <- fixed(-6.208673);         label("First-order elimination rate constant of the Uox/Cr pool (1/h)")   # Table 3: kout = 0.338 1/wk; log(0.338 / 168) = -6.208673
     lke0   <- fixed(-8.576964);         label("Effect-compartment equilibration rate constant (1/h)")              # Table 3: Lambda = 21.9 wk equilibration half-life; ke0 = log(2)/Lambda per Fig. 1; log(log(2) / (21.9 * 168)) = -8.576964
 
-    e_age_rbase <- -0.450; label("Age exponent on the Uox/Cr baseline (unitless)") # Table 3: AGE.BSL = -0.450 (RSE 14.6%, 95% CI -0.578 to -0.321)
+    cov_age_rbase <- -0.450; label("Age exponent on the Uox/Cr baseline (unitless)") # Table 3: AGE.BSL = -0.450 (RSE 14.6%, 95% CI -0.578 to -0.321)
 
     etalrbase ~ 0.1638894  # Table 3: BSL.IIV  = 42.2 CV% (shrinkage 4.42%); log(1 + 0.422^2)
     etalic50  ~ 0.5457510  # Table 3: IC50.IIV = 85.2 CV% (shrinkage 34.1%); log(1 + 0.852^2)
@@ -143,13 +143,13 @@ Zhang_2025_nedosiran_uoxcr <- function() {
     #    the full transcription, including the note that the printed
     #    Vmax formula omits its Vmax.BW superscript.
     # ==================================================================
-    cl   <- exp(lcl)                 * (WT / 70)^e_wt_cl_q  * (CRCL / 90)^e_crcl_cl
-    vc   <- exp(lvc + etalvc)        * (WT / 70)^e_wt_vc_vp * (CRCL / 90)^e_crcl_vc
-    q    <- exp(lq)                  * (WT / 70)^e_wt_cl_q
-    vp   <- exp(lvp)                 * (WT / 70)^e_wt_vc_vp
-    ka1  <- exp(lka1 + etalka1)      * (WT / 70)^e_wt_ka * e_ph1_ka1^DIS_PH1
-    ka2  <- exp(lka2 + etalka2)      * (WT / 70)^e_wt_ka
-    vmax <- exp(lvmax + etalvmax)    * (WT / 70)^e_wt_vmax
+    cl   <- exp(lcl)                 * (WT / 70)^cov_wt_cl_q  * (CRCL / 90)^cov_crcl_cl
+    vc   <- exp(lvc + etalvc)        * (WT / 70)^cov_wt_vc_vp * (CRCL / 90)^cov_crcl_vc
+    q    <- exp(lq)                  * (WT / 70)^cov_wt_cl_q
+    vp   <- exp(lvp)                 * (WT / 70)^cov_wt_vc_vp
+    ka1  <- exp(lka1 + etalka1)      * (WT / 70)^cov_wt_ka * cov_ph1_ka1^DIS_PH1
+    ka2  <- exp(lka2 + etalka2)      * (WT / 70)^cov_wt_ka
+    vmax <- exp(lvmax + etalvmax)    * (WT / 70)^cov_wt_vmax
     km   <- exp(lkm)
     ffo  <- expit(logitffo + etalogitffo)
 
@@ -165,7 +165,7 @@ Zhang_2025_nedosiran_uoxcr <- function() {
     hill  <- exp(lhill)
     kout  <- exp(lkout)
     ke0   <- exp(lke0)
-    rbase <- exp(lrbase + etalrbase) * (AGE / 6)^e_age_rbase
+    rbase <- exp(lrbase + etalrbase) * (AGE / 6)^cov_age_rbase
     kin   <- kout * rbase
 
     # ==================================================================

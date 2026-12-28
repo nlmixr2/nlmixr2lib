@@ -91,18 +91,18 @@ section (prose only, no separate table).
 | `lvc` (V/F)             | log(76.2) -> 76.2 L       | Table 4 row 'V': 76.2 (95% CI 66.9 - 84.2) |
 | `lcl_gluc`              | log(3.16) -> 3.16 L/h     | Results LTG-glu paragraph 1: 3.16 L/h |
 | `lvc_gluc`              | log(110) -> 110 L         | Results LTG-glu paragraph 1: 110 L |
-| `e_conmed_ugt_inh_cl`   | -0.579                    | Table 4 row 'Co-treatment with inhibitors': -0.579 |
-| `e_wt_cl` (power)       | 0.938                     | Table 4 row 'Body weight' on CL: 0.938 |
-| `e_smoke_cl`            | +0.340                    | Table 4 row 'Cigarette smoking': +0.340 |
-| `e_conmed_eiaed_cl`     | +0.546                    | Table 4 row 'Co-treatment with inducers': +0.546 |
-| `e_ugt2b7_m161ct_cl`    | -0.0358                   | Table 4 row 'UGT2B7 -161 CT vs CC': -0.0358 |
-| `e_ugt2b7_m161tt_cl`    | -0.204                    | Table 4 row 'UGT2B7 -161 TT vs CC': -0.204 |
-| `e_ugt2b7_372ag_cl`     | +0.194                    | Table 4 row 'UGT2B7 372 AG vs AA': +0.194 |
-| `e_ugt2b7_372gg_cl`     | +1.17                     | Table 4 row 'UGT2B7 372 GG vs AA': +1.17 |
-| `e_crcl_cl`             | +0.00328 per mL/min       | Table 4 row 'CLcr': +0.00328 per 1 mL/min deviation from 110 |
-| `e_wt_vc`               | +0.0181 per kg            | Table 4 row 'Body weight' on V: +0.0181 per 1 kg deviation from 70 |
-| `e_wt_cl_gluc` (power)  | 1.01                      | Results LTG-glu paragraph 1: power exponent 1.01 on weight |
-| `e_crcl_cl_gluc`        | +0.00759 per mL/min       | Results LTG-glu paragraph 1: -0.759% per 1 mL/min decrease in CLcr |
+| `cov_conmed_ugt_inh_cl`   | -0.579                    | Table 4 row 'Co-treatment with inhibitors': -0.579 |
+| `cov_wt_cl` (power)       | 0.938                     | Table 4 row 'Body weight' on CL: 0.938 |
+| `cov_smoke_cl`            | +0.340                    | Table 4 row 'Cigarette smoking': +0.340 |
+| `cov_conmed_eiaed_cl`     | +0.546                    | Table 4 row 'Co-treatment with inducers': +0.546 |
+| `cov_ugt2b7_m161ct_cl`    | -0.0358                   | Table 4 row 'UGT2B7 -161 CT vs CC': -0.0358 |
+| `cov_ugt2b7_m161tt_cl`    | -0.204                    | Table 4 row 'UGT2B7 -161 TT vs CC': -0.204 |
+| `cov_ugt2b7_372ag_cl`     | +0.194                    | Table 4 row 'UGT2B7 372 AG vs AA': +0.194 |
+| `cov_ugt2b7_372gg_cl`     | +1.17                     | Table 4 row 'UGT2B7 372 GG vs AA': +1.17 |
+| `cov_crcl_cl`             | +0.00328 per mL/min       | Table 4 row 'CLcr': +0.00328 per 1 mL/min deviation from 110 |
+| `cov_wt_vc`               | +0.0181 per kg            | Table 4 row 'Body weight' on V: +0.0181 per 1 kg deviation from 70 |
+| `cov_wt_cl_gluc` (power)  | 1.01                      | Results LTG-glu paragraph 1: power exponent 1.01 on weight |
+| `cov_crcl_cl_gluc`        | +0.00759 per mL/min       | Results LTG-glu paragraph 1: -0.759% per 1 mL/min decrease in CLcr |
 | `etalka` (omega^2)      | log(1 + 0.711^2) = 0.4091 | Table 4 row 'IIV Ka (%)': 71.1 |
 | `etalcl` (omega^2)      | log(1 + 0.331^2) = 0.1040 | Table 4 row 'IIV CL (%)': 33.1 |
 | `etalvc` (omega^2)      | log(1 + 0.301^2) = 0.0867 | Table 4 row 'IIV V (%)': 30.1 |

@@ -92,29 +92,29 @@ XML; they do not survive plain-text extraction of the PDF.
 | `lvc` (thetaV) | 38.6 L | Table 3 |
 | `lq` (thetaQ) | 3.93 L/h | Table 3 |
 | `lvp` (thetaV2) | 66.8 L | Table 3 |
-| `e_wt_cl_q` | 0.75 (fixed) | Eq. 2 exponent |
-| `e_wt_vc_vp` | 1 (fixed) | Eq. 1 exponent |
+| `cov_wt_cl_q` | 0.75 (fixed) | Eq. 2 exponent |
+| `cov_wt_vc_vp` | 1 (fixed) | Eq. 1 exponent |
 | `kcr_agege30` | -0.0127 /yr | Table 3 |
 | `kcr_agelt30` | 0.0193 /yr | Table 3 |
-| `e_crcl_cl` (lambda) | 0.655 | Table 3 |
-| `pma50_cl` | 43.9 weeks | Table 3 |
+| `cov_crcl_cl` (lambda) | 0.655 | Table 3 |
+| `tmat50_cl` | 43.9 weeks | Table 3 |
 | `h_pma_cl` (gamma) | 2.08 | Table 3 |
 | `ktox` | 0.00598 /day | Table 3 |
-| `e_age_vc` (kV) | 0.00957 /yr | Table 3 |
-| `e_bun_cl` (kBUN) | -0.00874 dL/mg | Table 3 |
-| `e_dis_renal_cl` (thetaREN) | -0.237 | Table 3 |
-| `e_sexf_cl` (thetaFEM) | -0.199 | Table 3 |
-| `e_dis_diab_cl` (thetaDM) | -0.151 | Table 3 |
+| `cov_age_vc` (kV) | 0.00957 /yr | Table 3 |
+| `cov_bun_cl` (kBUN) | -0.00874 dL/mg | Table 3 |
+| `cov_dis_renal_cl` (thetaREN) | -0.237 | Table 3 |
+| `cov_sexf_cl` (thetaFEM) | -0.199 | Table 3 |
+| `cov_dis_diab_cl` (thetaDM) | -0.151 | Table 3 |
 | `etalcl` | CV 29.1% | Table 3 |
 | `etalvp` | CV 101% | Table 3 |
 | `propSd_Cctrough` / `addSd_Cctrough` | 17.8% / 0.956 mg/L | Table 3 |
 | `propSd_Ccpeak` / `addSd_Ccpeak` | 11.0% / 4.47 mg/L | Table 3 |
 | `lktr` (theta_ktr) | 0.0129 /h | Table 4 |
-| `e_dis_pneumonia_ktr` (thetaPNE) | 0.0058 /h | Table 4 |
+| `cov_dis_pneumonia_ktr` (thetaPNE) | 0.0058 /h | Table 4 |
 | `lkout` (kCRP) | 0.0365 /h (fixed) | Results 3.3 text (Table 4 prints 0.365; see Errata) |
 | `lrbase` (CRP0) | 110 mg/L | Table 4 |
 | `lkdis` (kD) | 0.00192 /h | Table 4 |
-| `e_auc_kdis` (alpha) | 0.000239 L/(mg*h) | Table 4 |
+| `cov_auc_kdis` (alpha) | 0.000239 L/(mg*h) | Table 4 |
 | `scrp` (SCRP) | 102 | Table 4 |
 | `etalkdis` | CV 147.6% | Table 4 |
 | `etalrbase` | CV 107.2% | Table 4 |
@@ -145,7 +145,7 @@ deterministic, so the tolerances here are tight on purpose.
 th <- ui$theta
 
 ktr_none <- exp(th[["lktr"]])
-ktr_pne  <- exp(th[["lktr"]]) + th[["e_dis_pneumonia_ktr"]]
+ktr_pne  <- exp(th[["lktr"]]) + th[["cov_dis_pneumonia_ktr"]]
 
 identities <- tibble::tibble(
   Quantity = c(
@@ -161,9 +161,9 @@ identities <- tibble::tibble(
     3 / ktr_none / 24,          # three compartments upstream of CRP: prol, transit1, transit2
     3 / ktr_pne / 24,
     log(2) / exp(th[["lkout"]]),
-    -100 * th[["e_dis_renal_cl"]],
-    -100 * th[["e_dis_diab_cl"]],
-    -100 * th[["e_sexf_cl"]]
+    -100 * th[["cov_dis_renal_cl"]],
+    -100 * th[["cov_dis_diab_cl"]],
+    -100 * th[["cov_sexf_cl"]]
   )
 ) |>
   dplyr::mutate(`Difference (%)` = 100 * (Model - Published) / Published)
@@ -803,7 +803,7 @@ restricts it in prose to children under 4.
 ```{r maturation, fig.height = 3.5}
 pma_wk <- exp(seq(log(30), log(600), length.out = 200))
 fmat <- pma_wk^th[["h_pma_cl"]] /
-  (th[["pma50_cl"]]^th[["h_pma_cl"]] + pma_wk^th[["h_pma_cl"]])
+  (th[["tmat50_cl"]]^th[["h_pma_cl"]] + pma_wk^th[["h_pma_cl"]])
 
 tibble::tibble(pma_wk, fmat) |>
   ggplot(aes(pma_wk, fmat)) +
@@ -815,10 +815,10 @@ tibble::tibble(pma_wk, fmat) |>
        caption = "Dashed line: the fourth birthday, beyond which Yoon 2023 does not apply Fmat.")
 
 fmat_at <- function(pma) pma^th[["h_pma_cl"]] /
-  (th[["pma50_cl"]]^th[["h_pma_cl"]] + pma^th[["h_pma_cl"]])
+  (th[["tmat50_cl"]]^th[["h_pma_cl"]] + pma^th[["h_pma_cl"]])
 
 stopifnot(
-  abs(fmat_at(th[["pma50_cl"]]) - 0.5) < 1e-9,   # 50% maturity at PMA50, by construction
+  abs(fmat_at(th[["tmat50_cl"]]) - 0.5) < 1e-9,   # 50% maturity at PMA50, by construction
   fmat_at(40) < 0.5,                              # term newborn below half-mature
   fmat_at(4 * 52.18 + 40) > 0.95,                 # essentially mature by 4 years
   fmat_at(60 * 52.18 + 40) > 0.9998               # negligible in adults

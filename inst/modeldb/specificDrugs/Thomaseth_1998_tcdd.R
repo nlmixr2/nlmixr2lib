@@ -16,7 +16,7 @@ Thomaseth_1998_tcdd <- function() {
     "veterans and used to estimate occupational exposure in a NIOSH cohort",
     "of chemical-plant workers. Deterministic structure with additive",
     "between-subject variability on the hepatic elimination constant and",
-    "proportional residual error on log-transformed concentrations."
+    "additive residual error on log-transformed concentrations (lognormal)."
   )
   reference <- paste(
     "Thomaseth K, Salvan A. Estimation of occupational exposure to",
@@ -60,7 +60,8 @@ Thomaseth_1998_tcdd <- function() {
         "population BMI sub-model (Equations 20-21). NIOSH workers at hire:",
         "mean 24.6 kg/m^2 (Table 2)."
       ),
-      source_name = "BMI"
+      source_name = "BMI",
+      no_reference = "Starting value of the BMI age-drift sub-model, which drives the body-fat volume; it has no reference value."
     ),
     AGE_BASE = list(
       description = "Subject age at the start of the simulation",
@@ -72,7 +73,8 @@ Thomaseth_1998_tcdd <- function() {
         "Only used by the BMI age-drift sub-model. NIOSH workers at hire:",
         "mean 28.5 years (Table 2)."
       ),
-      source_name = "age"
+      source_name = "age",
+      no_reference = "Baseline age of the BMI age-drift sub-model; it has no reference value."
     )
   )
 
@@ -127,10 +129,10 @@ Thomaseth_1998_tcdd <- function() {
     # Population BMI age-drift sub-model (Equation 20, dBMI/dt = alphaBMI*age
     # + betaBMI); estimates from the NIOSH subcohort (Figure 3 text / Fig 4).
     # -------------------------------------------------------------------
-    alphaBMI <- -3.755e-3
+    alpha_bmi <- -3.755e-3
     label("BMI age-drift quadratic coefficient alpha (kg/m^2/year^2)") # Figure 3 text: alphaBMI = -3.755e-3 +/- 0.9e-3 (SE)
 
-    betaBMI <- 0.26907
+    beta_bmi <- 0.26907
     label("BMI age-drift linear coefficient beta (kg/m^2/year)") # Figure 3 text: betaBMI = 0.26907 +/- 0.04 (SE)
 
     # -------------------------------------------------------------------
@@ -165,17 +167,17 @@ Thomaseth_1998_tcdd <- function() {
 
     # -------------------------------------------------------------------
     # Residual error: additive on the log-transformed concentration
-    # (Equation 19), equivalent to proportional in linear space.
+    # (Equation 19), i.e. lognormal.
     # -------------------------------------------------------------------
-    propSd <- 0.259
-    label("Proportional residual error (fraction)") # Table 4 footnote: 'sigma2_eps = 0.0671' on log scale; sqrt = 0.259 (25.9% CV, stated page 749)
+    expSd <- 0.259
+    label("Residual SD on the log scale (unitless)") # Table 4 footnote: 'sigma2_eps = 0.0671' on log scale; sqrt = 0.259 (25.9% CV, stated page 749)
   })
 
   model({
     # Current age (years) and the time-varying BMI (closed form of Eq 20-21,
     # integrated from AGE_BASE). t is the ODE time in days.
     age <- AGE_BASE + t / 365.25
-    bmi <- BMI + alphaBMI / 2 * (age^2 - AGE_BASE^2) + betaBMI * (age - AGE_BASE)
+    bmi <- BMI + alpha_bmi / 2 * (age^2 - AGE_BASE^2) + beta_bmi * (age - AGE_BASE)
     bw <- bmi * (HT / 100)^2 # body weight (kg)
 
     # Lipid volumes per kg body weight (g lipid / kg bw). The elimination
@@ -207,6 +209,6 @@ Thomaseth_1998_tcdd <- function() {
     TLV <- tlv * bw
     ladj <- tcdd / TLV
     Cc <- ladj
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

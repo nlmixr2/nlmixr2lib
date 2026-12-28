@@ -117,7 +117,7 @@ Chen_2023_nemonoxacin <- function() {
         "orientation (same re-expression as Yoneyama_2017_emicizumab.R,",
         "Taubert_2018_finafloxacin.R and Bulitta_2010_ceftazidime.R).",
         "Multiplicative power-form effect on Vp: Eq. 8 'V3 = 28 x (BW/70) x",
-        "1.23^DisStat x exp(eta3)', i.e. e_dis_healthy_vp = 1 / 1.23 =",
+        "1.23^DisStat x exp(eta3)', i.e. cov_dis_healthy_vp = 1 / 1.23 =",
         "0.813 applied as 0.813^DIS_HEALTHY on the patient-referenced lvp.",
         "Results 'PPK model': 'peripheral volume of distribution (V3)",
         "increased by 23% in CAP patients compared to healthy subjects.'",
@@ -352,17 +352,17 @@ Chen_2023_nemonoxacin <- function() {
     # Allometric exponents, fixed a priori (not estimated) per Methods 'Fixed effect
     # model': 'The power exponent was set as 0.75, 1, 1 and 0.75, respectively' for
     # CL, V2, V3 and Q, 'according to the literature'. 'The power base was 70 kg.'
-    e_wt_cl_q  <- fixed(0.75); label("Allometric exponent of body weight on CL and Q (unitless)") # Methods 'Fixed effect model', priori-information paragraph 2
-    e_wt_vc_vp <- fixed(1.0);  label("Allometric exponent of body weight on Vc and Vp (unitless)") # Methods 'Fixed effect model', priori-information paragraph 2
+    cov_wt_cl_q  <- fixed(0.75); label("Allometric exponent of body weight on CL and Q (unitless)") # Methods 'Fixed effect model', priori-information paragraph 2
+    cov_wt_vc_vp <- fixed(1.0);  label("Allometric exponent of body weight on Vc and Vp (unitless)") # Methods 'Fixed effect model', priori-information paragraph 2
 
     # Covariate effects (Chen 2023 Table 2 'Estimate based on original dataset'; the
     # applied forms are as printed in Eq. 8).
-    e_crcl_cl        <- 0.026;      label("Slope of the additive linear CLcr effect on CL (L/h/(mL/min))") # Table 2 row 'CLcr (CL)' = 0.026 (bootstrap 0.026, RSE 3%); Eq. 8 additive term
-    e_sexf_vc        <- 0.89;       label("Female-sex multiplicative factor on Vc; power-form base (unitless)")         # Table 2 row 'SEX (V2)' = 0.89 (bootstrap 0.88, RSE 1%); Eq. 8 '0.89^Sex'
-    e_dis_healthy_vp <- 1 / 1.23;   label("Healthy-subject multiplicative factor on Vp; power-form base (unitless)")    # Eq. 8 '1.23^DisStat' re-expressed onto DIS_HEALTHY = 1 - DisStat (Table 2 row 'DisStat (V3)' rounds this to 1.2)
-    e_fed_ka         <- 0.44;       label("Fed-state multiplicative factor on ka; power-form base (unitless)")          # Table 2 row 'Food (Ka)' = 0.44 (bootstrap 0.42, RSE 8%); Eq. 8 '0.44^Food'
-    e_fed_tlag       <- 1.6;        label("Fed-state multiplicative factor on T_lag; power-form base (unitless)")       # Table 2 row 'Food (TLAG)' = 1.6 (bootstrap 1.6, RSE 9%); Eq. 8 '1.6^Food'
-    e_fed_fdepot     <- 0.88;       label("Fed-state multiplicative factor on F1; power-form base (unitless)")          # Table 2 row 'Food(F)' = 0.88 (bootstrap 0.88, RSE 2%); Eq. 8 '0.88^Food'
+    cov_crcl_cl        <- 0.026;      label("Slope of the additive linear CLcr effect on CL (L/h/(mL/min))") # Table 2 row 'CLcr (CL)' = 0.026 (bootstrap 0.026, RSE 3%); Eq. 8 additive term
+    cov_sexf_vc        <- 0.89;       label("Female-sex multiplicative factor on Vc; power-form base (unitless)")         # Table 2 row 'SEX (V2)' = 0.89 (bootstrap 0.88, RSE 1%); Eq. 8 '0.89^Sex'
+    cov_dis_healthy_vp <- 1 / 1.23;   label("Healthy-subject multiplicative factor on Vp; power-form base (unitless)")    # Eq. 8 '1.23^DisStat' re-expressed onto DIS_HEALTHY = 1 - DisStat (Table 2 row 'DisStat (V3)' rounds this to 1.2)
+    cov_fed_ka         <- 0.44;       label("Fed-state multiplicative factor on ka; power-form base (unitless)")          # Table 2 row 'Food (Ka)' = 0.44 (bootstrap 0.42, RSE 8%); Eq. 8 '0.44^Food'
+    cov_fed_tlag       <- 1.6;        label("Fed-state multiplicative factor on T_lag; power-form base (unitless)")       # Table 2 row 'Food (TLAG)' = 1.6 (bootstrap 1.6, RSE 9%); Eq. 8 '1.6^Food'
+    cov_fed_fdepot     <- 0.88;       label("Fed-state multiplicative factor on F1; power-form base (unitless)")          # Table 2 row 'Food(F)' = 0.88 (bootstrap 0.88, RSE 2%); Eq. 8 '0.88^Food'
 
     # Inter-individual variability. Chen 2023 reports the omega^2 variances directly
     # in Table 2 (rows 'omega^2 CL' etc.) on the log-normal exponential-IIV scale of
@@ -406,14 +406,14 @@ Chen_2023_nemonoxacin <- function() {
     # linear CLcr term (raw Cockcroft-Gault mL/min, no centering), and the log-normal
     # BSV + IOV multiply the combined intercept + renal slope, matching Eq. 8's
     # placement of exp(eta1 + kappa) outside the parenthesized CL expression.
-    cl <- (exp(lcl) + e_crcl_cl * CRCL) * (WT / 70)^e_wt_cl_q  * exp(etalcl + iov_cl)
-    vc <- exp(lvc + etalvc)             * (WT / 70)^e_wt_vc_vp * e_sexf_vc^SEXF
-    q  <- exp(lq)                       * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp + etalvp)             * (WT / 70)^e_wt_vc_vp * e_dis_healthy_vp^DIS_HEALTHY
+    cl <- (exp(lcl) + cov_crcl_cl * CRCL) * (WT / 70)^cov_wt_cl_q  * exp(etalcl + iov_cl)
+    vc <- exp(lvc + etalvc)             * (WT / 70)^cov_wt_vc_vp * cov_sexf_vc^SEXF
+    q  <- exp(lq)                       * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp + etalvp)             * (WT / 70)^cov_wt_vc_vp * cov_dis_healthy_vp^DIS_HEALTHY
 
-    ka     <- exp(lka     + etalka)     * e_fed_ka^FED
-    tlag   <- exp(ltlag   + etaltlag)   * e_fed_tlag^FED
-    fdepot <- exp(lfdepot + etalfdepot) * e_fed_fdepot^FED
+    ka     <- exp(lka     + etalka)     * cov_fed_ka^FED
+    tlag   <- exp(ltlag   + etaltlag)   * cov_fed_tlag^FED
+    fdepot <- exp(lfdepot + etalfdepot) * cov_fed_fdepot^FED
 
     kel <- cl / vc
     k12 <- q  / vc

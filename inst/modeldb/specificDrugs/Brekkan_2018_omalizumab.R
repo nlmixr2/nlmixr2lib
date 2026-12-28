@@ -105,13 +105,13 @@ Brekkan_2018_omalizumab <- function() {
     # -----------------------------------------------------------------------
     # Residual error. Supplement Appendix 1 narrative: residual variability is
     # described 'with an additive error component in the log domain', and
-    # footnote c reports the values as coefficients of variation. An additive
-    # error on the log scale is proportional error in the linear scale, so
-    # each value is encoded directly as the proportional-error SD via prop().
+    # footnote c reports the values as coefficients of variation. The residual
+    # is therefore lognormal, and each CV (as a fraction) is used as the SD on
+    # the log scale.
     # -----------------------------------------------------------------------
-    propSd <- 0.17; label("Proportional residual error on total omalizumab (fraction)") # Supplement Table 1A, sigma OMAT
-    propSd_totalIgE <- 0.21; label("Proportional residual error on total IgE (fraction)") # Supplement Table 1A, sigma IGET
-    propSd_freeIgE <- 0.22; label("Proportional residual error on free IgE (fraction)") # Supplement Table 1A, sigma IGEF
+    expSd <- 0.17; label("Residual SD on the log scale, total omalizumab (unitless)") # Supplement Table 1A, sigma OMAT
+    expSd_totalIgE <- 0.21; label("Residual SD on the log scale, total IgE (unitless)") # Supplement Table 1A, sigma IGET
+    expSd_freeIgE <- 0.22; label("Residual SD on the log scale, free IgE (unitless)") # Supplement Table 1A, sigma IGEF
   })
 
   model({
@@ -194,8 +194,8 @@ Brekkan_2018_omalizumab <- function() {
     totalIgE <- (C_IGE_F + C_COMP) * MWE
     freeIgE <- C_IGE_F * MWE
 
-    Cc ~ prop(propSd)
-    totalIgE ~ prop(propSd_totalIgE)
-    freeIgE ~ prop(propSd_freeIgE)
+    Cc ~ lnorm(expSd)
+    totalIgE ~ lnorm(expSd_totalIgE)
+    freeIgE ~ lnorm(expSd_freeIgE)
   })
 }

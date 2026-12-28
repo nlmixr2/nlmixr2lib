@@ -113,7 +113,7 @@ Kovalenko_2020_dupilumab_covariate <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (non-White; pools Black/African American, Asian, American Indian/Alaska Native, Native Hawaiian/Pacific Islander, Other / Not reported in the Phase 3 dupilumab AD trials per Simpson 2016)",
-      notes = "Multiplicative effect on the linear elimination rate ke as ke * (1 + e_white_kel * RACE_WHITE); the paper's covariate label is 'ke ~ race (White)' with the theta = -0.123 indicating White subjects clear dupilumab via the linear route ~12% more slowly than the non-White reference.  Implementation form follows the Zhang 2021 dupilumab ADA precedent (same drug, same authorship group).",
+      notes = "Multiplicative effect on the linear elimination rate ke as ke * (1 + cov_white_kel * RACE_WHITE); the paper's covariate label is 'ke ~ race (White)' with the theta = -0.123 indicating White subjects clear dupilumab via the linear route ~12% more slowly than the non-White reference.  Implementation form follows the Zhang 2021 dupilumab ADA precedent (same drug, same authorship group).",
       source_name = "RACE"
     )
   )
@@ -148,13 +148,13 @@ Kovalenko_2020_dupilumab_covariate <- function() {
     lfdepot <- fixed(log(0.642));  label("subcutaneous bioavailability F (fraction)")    # Supp. Table S3 Model 4 / Table 1: F  = 0.642 (fixed)
 
     # Covariate effects on Vc (power form, multiplicative)
-    e_wt_vc  <-  0.817; label("Power exponent of WT/75 on Vc (unitless)")               # Supp. Table S3 Model 4 / Table 3: Vc ~ weight  =  0.817 (SE 0.031)
-    e_alb_vc <- -0.653; label("Power exponent of ALB/44 on Vc (unitless)")              # Supp. Table S3 Model 4 / Table 3: Vc ~ albumin = -0.653 (SE 0.072)
+    cov_wt_vc  <-  0.817; label("Power exponent of WT/75 on Vc (unitless)")               # Supp. Table S3 Model 4 / Table 3: Vc ~ weight  =  0.817 (SE 0.031)
+    cov_alb_vc <- -0.653; label("Power exponent of ALB/44 on Vc (unitless)")              # Supp. Table S3 Model 4 / Table 3: Vc ~ albumin = -0.653 (SE 0.072)
 
     # Covariate effects on ke (power form for continuous, additive multiplier for binary)
-    e_bmi_kel        <-  0.368; label("Power exponent of BMI/26 on ke (unitless)")     # Supp. Table S3 Model 4 / Table 3: ke ~ BMI         =  0.368 (SE 0.053)
-    e_score_easi_kel <-  0.143; label("Power exponent of SCORE_EASI/32 on ke (unitless)") # Supp. Table S3 Model 4 / Table 3: ke ~ EASI        =  0.143 (SE 0.021)
-    e_race_white_kel <- -0.123; label("Fractional effect of RACE_WHITE on ke as ke * (1 + e_race_white_kel * RACE_WHITE) (unitless)") # Supp. Table S3 Model 4 / Table 3: ke ~ race (White) = -0.123 (SE 0.018)
+    cov_bmi_kel        <-  0.368; label("Power exponent of BMI/26 on ke (unitless)")     # Supp. Table S3 Model 4 / Table 3: ke ~ BMI         =  0.368 (SE 0.053)
+    cov_score_easi_kel <-  0.143; label("Power exponent of SCORE_EASI/32 on ke (unitless)") # Supp. Table S3 Model 4 / Table 3: ke ~ EASI        =  0.143 (SE 0.021)
+    cov_race_white_kel <- -0.123; label("Fractional effect of RACE_WHITE on ke as ke * (1 + cov_race_white_kel * RACE_WHITE) (unitless)") # Supp. Table S3 Model 4 / Table 3: ke ~ race (White) = -0.123 (SE 0.018)
 
     # Inter-individual variability: correlated (ln Vc, ln ke) block.
     # Supp. Table S3 Model 4 reports omegas as SDs on the log scale:
@@ -174,12 +174,12 @@ Kovalenko_2020_dupilumab_covariate <- function() {
     # Typical reference patient: 75 kg body weight, 44 g/L serum albumin, 26 kg/m^2 BMI,
     # SCORE_EASI = 32, non-White race (RACE_WHITE = 0).
     vc   <- exp(lvc  + etalvc)  *
-            (WT  / 75)^e_wt_vc *
-            (ALB / 44)^e_alb_vc
+            (WT  / 75)^cov_wt_vc *
+            (ALB / 44)^cov_alb_vc
     kel  <- exp(lkel + etalkel) *
-            (BMI        / 26)^e_bmi_kel *
-            (SCORE_EASI / 32)^e_score_easi_kel *
-            (1 + e_race_white_kel * RACE_WHITE)
+            (BMI        / 26)^cov_bmi_kel *
+            (SCORE_EASI / 32)^cov_score_easi_kel *
+            (1 + cov_race_white_kel * RACE_WHITE)
     k12  <- exp(lk12)
     k21  <- exp(lk21)
     ka   <- exp(lka)

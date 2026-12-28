@@ -87,7 +87,7 @@ Ruhs_2012_methotrexate <- function() {
     lvp <- log(3.09);  label("Typical MTX peripheral volume V2 per m^2 BSA (L/m^2)")        # Ruhs 2012 Table 2 theta_V2 = 3.09
 
     # Power exponent on the renal-function factor (CREAT_REF / CREAT) on CL.
-    e_creat_cl <- 0.314; label("Power exponent on (CREAT_REF / CREAT) for MTX CL (unitless)")  # Ruhs 2012 Table 2 theta_CR = 0.314; Eq. 1
+    cov_creat_cl <- 0.314; label("Power exponent on (CREAT_REF / CREAT) for MTX CL (unitless)")  # Ruhs 2012 Table 2 theta_CR = 0.314; Eq. 1
 
     # ---------------------------------------------------------------
     # HCY PD structural parameters (Ruhs 2012 Table 2).
@@ -99,7 +99,7 @@ Ruhs_2012_methotrexate <- function() {
     lkout       <- log(0.027); label("Typical HCY elimination rate constant kout (1/h)")    # Ruhs 2012 Table 2 theta_kout = 0.027
     lec50       <- log(0.648); label("Typical MTX EC50 for inhibition of HCY elimination (uM)")  # Ruhs 2012 Table 2 theta_EC50 = 0.648
     emax        <- fixed(1);   label("MTX maximum fractional inhibition of HCY elimination (unitless)")  # Ruhs 2012 Table 2 theta_Emax = 1 (fixed)
-    e_age_hcybl <- 0.116;      label("Linear effect of age on typical HCY baseline (uM/year)")  # Ruhs 2012 Table 2 theta_BL,AGE = 0.116
+    cov_age_hcybl <- 0.116;      label("Linear effect of age on typical HCY baseline (uM/year)")  # Ruhs 2012 Table 2 theta_BL,AGE = 0.116
 
     # ---------------------------------------------------------------
     # IIV (Ruhs 2012 Table 2 % CV; omega^2 = log(1 + CV^2)).
@@ -114,8 +114,7 @@ Ruhs_2012_methotrexate <- function() {
 
     # ---------------------------------------------------------------
     # Residual error (Ruhs 2012 Table 2).
-    #   MTX: exponential 0.235 (log-scale SD) -> nlmixr2 prop(propSd)
-    #        in the linear small-sigma limit (CV ~ 23.5% either way).
+    #   MTX: exponential 0.235 (log-scale SD) -> lnorm(expSd).
     #   HCY: combined additive 0.911 uM + exponential 0.165 ->
     #        nlmixr2 prop(propSd_HCY) + add(addSd_HCY) in the small-
     #        sigma limit (the simulation-pattern equivalent of the
@@ -124,7 +123,7 @@ Ruhs_2012_methotrexate <- function() {
     #        proportional; the difference is < 2% in implied %CV at
     #        the reported sigma values).
     # ---------------------------------------------------------------
-    propSd     <- 0.235; label("MTX proportional residual SD; equivalent to NONMEM exponential error = 0.235 in the small-sigma limit (fraction)")  # Ruhs 2012 Table 2 PK exponential error = 0.235
+    expSd     <- 0.235; label("Residual SD on the log scale, MTX (unitless)")  # Ruhs 2012 Table 2 PK exponential error = 0.235
     addSd_HCY  <- 0.911; label("HCY additive residual SD (uM)")                              # Ruhs 2012 Table 2 PD additive error = 0.911
     propSd_HCY <- 0.165; label("HCY proportional residual SD; equivalent to NONMEM exponential error = 0.165 in the small-sigma limit (fraction)")  # Ruhs 2012 Table 2 PD exponential error = 0.165
   })
@@ -143,7 +142,7 @@ Ruhs_2012_methotrexate <- function() {
     #      CL_i = theta_CL * BSA * (CCR,adj / CCR)^theta_CR
     # CREAT_REF = CCR,adj (age/gender-adjusted reference SCR).
     # ---------------------------------------------------------------
-    f_scr <- (CREAT_REF / CREAT)^e_creat_cl
+    f_scr <- (CREAT_REF / CREAT)^cov_creat_cl
 
     # ---------------------------------------------------------------
     # 2. Individual MTX PK parameters. BSA scaling is linear (the
@@ -184,7 +183,7 @@ Ruhs_2012_methotrexate <- function() {
     # matching the reported 1.93% residual kout; at 65 uM (SHR Cpss)
     # the factor is 0.0099, matching the reported 0.99%.
     # ---------------------------------------------------------------
-    hcybl_tv <- exp(lhcybl) + e_age_hcybl * AGE
+    hcybl_tv <- exp(lhcybl) + cov_age_hcybl * AGE
     hcybl    <- hcybl_tv * exp(etalhcybl)
     kout     <- exp(lkout + etalkout)
     ec50     <- exp(lec50 + etalec50)
@@ -196,7 +195,7 @@ Ruhs_2012_methotrexate <- function() {
 
     HCY <- effect
 
-    Cc  ~ prop(propSd)
+    Cc  ~ lnorm(expSd)
     HCY ~ prop(propSd_HCY) + add(addSd_HCY)
   })
 }

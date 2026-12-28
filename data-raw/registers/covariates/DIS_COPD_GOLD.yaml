@@ -1,0 +1,42 @@
+names:
+- DIS_COPD_GOLD
+type: categorical
+scope: specific
+units: (categorical)
+description: 'Global Initiative for Chronic Obstructive Lung Disease (GOLD) spirometric
+  severity stage as an ordinal 1-4 category: 1 = mild, 2 = moderate, 3 = severe, 4
+  = very severe, assigned from FEV1 percent predicted. Per-patient and time-fixed
+  at screening. Units: ordinal stage 1-4.'
+reference_category: 'n/a -- enters as a centred linear deviation `1 + cov_gold_<param>
+  * (DIS_COPD_GOLD - ref)` or a piecewise-linear (hockey-stick) form with a knee at
+  the reference. Reference value observed: stage 3 (Yang 2026, the cohort median,
+  used both as the centring constant and as the hockey-stick knee).'
+source_aliases:
+- alias: FL_COPD
+  note: '`FL_COPD` -- the `$INPUT` column in the Yang 2026 control streams, glossed
+    in Supporting Information Table S1 footnote 1 as the "% predicted GOLD Stage Category
+    at the screening phase". Sentinel -99 marks a missing stage, which the source
+    replaces with the median stage 3.'
+  from: bullet
+example_models:
+- Yang_2026_copd_fev1_ipd.R
+- Yang_2026_copd_fev1_adipd_mbma.R
+notes: 'Carried as a SINGLE ORDINAL COLUMN, deliberately not as pre-binned stage indicators,
+  following the rationale recorded for `SMOKE_TTFC_SCORE`: the founding models fit
+  piecewise-LINEAR effects in the raw stage number, which indicator columns cannot
+  reproduce, and one column can serve either a linear-in-stage or a level-by-level
+  parameterisation. Distinct from `DIS_COPD`, a binary has-COPD-or-not indicator,
+  and from `FEV1_PCTPRED`, the continuous measurement the stage is binned from --
+  a model with access to the continuous value should prefer it, since the staging
+  discards information. GOLD also publishes an A-D / A-E symptom-and-exacerbation
+  grouping that is NOT this variable; register a separate canonical if a model needs
+  it. The two founding models show the same covariate fitted with different functional
+  forms in the same paper, so always read the per-model `covariateData[[DIS_COPD_GOLD]]$notes`
+  for the form and centring rather than assuming. Typed `categorical` rather than
+  `ordinal`: this file''s `## Entry schema` vocabulary is `continuous | binary | categorical
+  | count` and has no ordinal member, and `SMOKE_TTFC_SCORE` -- the precedent this
+  entry follows -- records its own ordinal-ness in the `Units:` slot (`(ordinal score
+  0-3)`) while typing itself `categorical`. The `Units:` line above does the same
+  here.'
+gloss: canonical for the GOLD spirometric severity stage of a COPD patient
+section: COPD FEV1 meta-analysis columns

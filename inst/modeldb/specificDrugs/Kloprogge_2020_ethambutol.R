@@ -57,8 +57,8 @@ Kloprogge_2020_ethambutol <- function() {
     lka <- fixed(log(0.474)); label("First-order absorption rate constant ka (1/h)")           # S1 Table 'ka (hr-1)' ethambutol = 0.474 fixed
     lmtt <- fixed(log(0.789)); label("Mean transit time MTT through the transit compartment (h)") # S1 Table 'MTT (hr)' ethambutol = 0.789 fix
 
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F and Q/F (unitless)") # Supplementary section 2 'using allometry'; exponent value from Jonsson 2011
-    e_wt_vc <- fixed(1); label("Allometric exponent on Vc/F and Vp/F (unitless)")   # Supplementary section 2 'using allometry'; exponent value from Jonsson 2011
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F and Q/F (unitless)") # Supplementary section 2 'using allometry'; exponent value from Jonsson 2011
+    cov_wt_vc <- fixed(1); label("Allometric exponent on Vc/F and Vp/F (unitless)")   # Supplementary section 2 'using allometry'; exponent value from Jonsson 2011
 
     # IIV: S1 Table footnote 'IIV was calculated as 100 x sqrt(e^eta - 1)',
     # so omega^2 = log(1 + CV^2).
@@ -69,10 +69,10 @@ Kloprogge_2020_ethambutol <- function() {
     propSd <- 0.128; label("Proportional residual error (fraction)") # S1 Table 'Proportional residual variability (%)' ethambutol = 12.80
   })
   model({
-    cl <- exp(lcl + etalcl) * (WT / 50)^e_wt_cl
-    vc <- exp(lvc) * (WT / 50)^e_wt_vc
-    q <- exp(lq) * (WT / 50)^e_wt_cl
-    vp <- exp(lvp) * (WT / 50)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 50)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 50)^cov_wt_vc
+    q <- exp(lq) * (WT / 50)^cov_wt_cl
+    vp <- exp(lvp) * (WT / 50)^cov_wt_vc
     ka <- exp(lka + etalka)
     mtt <- exp(lmtt + etalmtt)
     ktr <- 1 / mtt

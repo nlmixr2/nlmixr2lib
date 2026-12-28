@@ -17,6 +17,8 @@ vanWijk_2019_paracetamol <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
+  paper_specific_parameters <- c("lk25")
+
   compartmentData <- list(
     depot = list(analyte = "paracetamol", units = "pmol", specimen = "administration site", verified = FALSE),
     central = list(analyte = "paracetamol", units = "pmol", specimen = "plasma", verified = FALSE)
@@ -91,8 +93,8 @@ vanWijk_2019_paracetamol <- function() {
     lk25 <- log(0.0193) ; label("First-order elimination rate constant K25 at AGE_DPF = 3 dpf (1/min)")          # DDMODEL00000294 .lst FINAL THETA(1) = 1.93E-02
     lk12 <- log(0.289)  ; label("Zero-order absorption rate K12 at AGE_DPF = 3 dpf; pmol/min per unit depot (1/min)")    # DDMODEL00000294 .lst FINAL THETA(2) = 2.89E-01
 
-    e_age_dpf_k12 <- 1.06  ; label("Fractional change in K12 at AGE_DPF > 3 dpf; unitless step; K12 at >= 4 dpf is K12_3 * (1 + e_age_dpf_k12) (unitless)")  # DDMODEL00000294 .lst FINAL THETA(3) = 1.06E+00
-    e_age_dpf_k25 <- 0.174 ; label("Per-day fractional increase in K25; K25(age) = K25_3 * (1 + e_age_dpf_k25)^(AGE_DPF - 3) (unitless)")          # DDMODEL00000294 .lst FINAL THETA(4) = 1.74E-01
+    cov_age_dpf_k12 <- 1.06  ; label("Fractional change in K12 at AGE_DPF > 3 dpf; unitless step; K12 at >= 4 dpf is K12_3 * (1 + cov_age_dpf_k12) (unitless)")  # DDMODEL00000294 .lst FINAL THETA(3) = 1.06E+00
+    cov_age_dpf_k25 <- 0.174 ; label("Per-day fractional increase in K25; K25(age) = K25_3 * (1 + cov_age_dpf_k25)^(AGE_DPF - 3) (unitless)")          # DDMODEL00000294 .lst FINAL THETA(4) = 1.74E-01
 
     # Inter-individual variability. The .mod declared $OMEGA 0 FIX
     # (.mod line 47, .lst INITIAL OMEGA 0.00E+00 with 'OMEGA CONSTRAINED
@@ -117,10 +119,10 @@ vanWijk_2019_paracetamol <- function() {
     #   K12   = TVK12
     #   K25   = TVK25 * ((1 + THETA(4)) ** (AGE - 3))
     # which translates verbatim below. The (AGE_DPF > 3) indicator is
-    # used as a (0/1) multiplier on the e_age_dpf_k12 step.
+    # used as a (0/1) multiplier on the cov_age_dpf_k12 step.
     age_step  <- (AGE_DPF > 3)
-    k12 <- exp(lk12) * (1 + e_age_dpf_k12 * age_step)
-    k25 <- exp(lk25) * (1 + e_age_dpf_k25)^(AGE_DPF - 3)
+    k12 <- exp(lk12) * (1 + cov_age_dpf_k12 * age_step)
+    k25 <- exp(lk25) * (1 + cov_age_dpf_k25)^(AGE_DPF - 3)
 
     # ODE system. The medium reservoir is held at constant amount via
     # `d/dt(depot) <- 0`, exactly reproducing the .mod's `DADT(1) = 0

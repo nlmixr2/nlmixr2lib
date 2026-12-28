@@ -67,7 +67,7 @@ Ahn_2014_parathyroidHormone <- function() {
 
     # Relative bioavailability: thermal water = reference (F = 1 fixed), CaCO3 = 1.98.
     lfdepot              <- fixed(log(1))    ; label("Bioavailability anchor for thermal-water reference (fraction)")  # Ahn 2014 Methods p. 218 (paper: 'The bioavailability of calcium carbonate was estimated relative to that of thermal spring water', i.e. thermal water F fixed at 1)
-    e_form_caco3_fdepot  <- log(1.98)        ; label("Log relative bioavailability of CaCO3 vs thermal water (unitless)")          # Ahn 2014 Table 2 ('Relative F1' = 1.98; 95% CI 1.06-2.90; RSE 24%)
+    cov_form_caco3_fdepot  <- log(1.98)        ; label("Log relative bioavailability of CaCO3 vs thermal water (unitless)")          # Ahn 2014 Table 2 ('Relative F1' = 1.98; 95% CI 1.06-2.90; RSE 24%)
 
     # Inter-individual variability (log-normal; variance on the internal scale).
     # CV% relates via omega^2 = log(CV^2 + 1).
@@ -93,7 +93,7 @@ Ahn_2014_parathyroidHormone <- function() {
     kin_pth  <- exp(lkin_pth + etalkin_pth)
     kout_pth <- exp(lkout_pth)
     ec50     <- exp(lec50)
-    fdepot   <- exp(lfdepot + e_form_caco3_fdepot * FORM_CACO3)
+    fdepot   <- exp(lfdepot + cov_form_caco3_fdepot * FORM_CACO3)
 
     # Inhibitory effect of unobserved Ca on PTH secretion (Ahn 2014 Methods p. 218).
     inhib <- emax * ca_unobs / (ec50 + ca_unobs)

@@ -76,15 +76,15 @@ equation forms come from `Executable_OriginalModelCode.mod` `$PK` /
 | `lvc` (TVV)                                   | log(2.38)    | `.lst` THETA TH 2 (typical V, L, at WT = 2.70 kg) |
 | `lka` (FIXED at 50 / h)                       | log(50)      | `.lst` THETA TH 7 (KA, 1/h; FIXED in `.mod`) |
 | `lfdepot` (F1)                                | log(0.594)   | `.lst` THETA TH 8 (oral bioavailability, fraction) |
-| `e_pna_cl`                                    | 0.0533       | `.lst` THETA TH 4 (per-day slope of CLAGE) |
-| `e_wtbirth_cl`                                | 0.369        | `.lst` THETA TH 5 (per-kg slope of CLBW) |
-| `e_wt_vc`                                     | 0.309        | `.lst` THETA TH 6 (per-kg slope of VWEIGHT) |
+| `cov_pna_cl`                                    | 0.0533       | `.lst` THETA TH 4 (per-day slope of CLAGE) |
+| `cov_wtbirth_cl`                                | 0.369        | `.lst` THETA TH 5 (per-kg slope of CLBW) |
+| `cov_wt_vc`                                     | 0.309        | `.lst` THETA TH 6 (per-kg slope of VWEIGHT) |
 | `etalcl ~ 0.0898`                             | 0.0898       | `.lst` OMEGA(1,1) (CL IIV variance) |
 | `etalvc ~ 0.0504`                             | 0.0504       | `.lst` OMEGA(2,2) (V IIV variance) |
 | `propSd <- sqrt(0.0258)`                      | 0.1606       | `.lst` THETA TH 3 (proportional residual variance; SIGMA = 1 FIX) |
-| `clage <- 1 + e_pna_cl * (pna_days - 4.50)`   | n/a          | `.mod` `$PK` `CLAGE = 1 + THETA(4)*(AGE - 4.50)` |
-| `clbw  <- 1 + e_wtbirth_cl * (WT_BIRTH - 2.59)` | n/a        | `.mod` `$PK` `CLBW = 1 + THETA(5)*(BWEIGHT - 2.59)` |
-| `vwt   <- 1 + e_wt_vc * (WT - 2.70)`          | n/a          | `.mod` `$PK` `VWEIGHT = 1 + THETA(6)*(WEIGHT - 2.70)` |
+| `clage <- 1 + cov_pna_cl * (pna_days - 4.50)`   | n/a          | `.mod` `$PK` `CLAGE = 1 + THETA(4)*(AGE - 4.50)` |
+| `clbw  <- 1 + cov_wtbirth_cl * (WT_BIRTH - 2.59)` | n/a        | `.mod` `$PK` `CLBW = 1 + THETA(5)*(BWEIGHT - 2.59)` |
+| `vwt   <- 1 + cov_wt_vc * (WT - 2.70)`          | n/a          | `.mod` `$PK` `VWEIGHT = 1 + THETA(6)*(WEIGHT - 2.70)` |
 | `cl <- exp(lcl + etalcl) * clage * clbw`      | n/a          | `.mod` `$PK` `TVCL = THETA(1) * CLAGE * CLBW; CL = TVCL*EXP(ETA(1))` |
 | `vc <- exp(lvc + etalvc) * vwt`               | n/a          | `.mod` `$PK` `TVV = THETA(2) * VWEIGHT; V = TVV*EXP(ETA(2))` |
 | `d/dt(depot) / d/dt(central)`                 | n/a          | `.mod` `$SUBROUTINE ADVAN2 TRANS2` (oral 1-cmt with first-order absorption) |

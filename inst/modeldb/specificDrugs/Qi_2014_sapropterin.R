@@ -70,8 +70,8 @@ Qi_2014_sapropterin <- function() {
     lc0   <- log(16.6);  label("Endogenous BH4 baseline plasma concentration (ug/L)")  # Qi 2014 Table 3 (theta5): C0 = 16.6 ug/L
 
     # Body-weight covariate effects: power form normalized to 70 kg (Eq. 6).
-    e_wt_cl <- 0.864; label("Power exponent of body weight on CL/F; reference 70 kg (unitless)")  # Qi 2014 Table 3 (theta6)
-    e_wt_vc <- 0.644; label("Power exponent of body weight on Vc/F; reference 70 kg (unitless)")  # Qi 2014 Table 3 (theta7)
+    cov_wt_cl <- 0.864; label("Power exponent of body weight on CL/F; reference 70 kg (unitless)")  # Qi 2014 Table 3 (theta6)
+    cov_wt_vc <- 0.644; label("Power exponent of body weight on Vc/F; reference 70 kg (unitless)")  # Qi 2014 Table 3 (theta7)
 
     # Inter-individual variability. Qi 2014 reports IIV as %CV; the internal
     # variance on the log scale is omega^2 = log(1 + CV^2). CL/F and Vc/F are
@@ -85,15 +85,15 @@ Qi_2014_sapropterin <- function() {
 
     # Residual error -- log-transform-both-sides (LTBS) constant-CV model
     # (Eq. 5); separate magnitudes per study (Table 3 theta8 and theta9).
-    expSdPKU004 <- 0.211; label("Log-scale residual SD, study PKU-004 (fraction)")  # Qi 2014 Table 3 (theta8): 21.1% CV
-    expSdPKU015 <- 0.302; label("Log-scale residual SD, study PKU-015 (fraction)")  # Qi 2014 Table 3 (theta9): 30.2% CV
+    expSd_pku004 <- 0.211; label("Log-scale residual SD, study PKU-004 (fraction)")  # Qi 2014 Table 3 (theta8): 21.1% CV
+    expSd_pku015 <- 0.302; label("Log-scale residual SD, study PKU-015 (fraction)")  # Qi 2014 Table 3 (theta9): 30.2% CV
   })
 
   model({
     # 1. Derived covariate terms -- power-form WT effects on CL/F and Vc/F
     #    (Qi 2014 Eq. 6, reference weight 70 kg).
-    wt_cl <- (WT / 70)^e_wt_cl
-    wt_vc <- (WT / 70)^e_wt_vc
+    wt_cl <- (WT / 70)^cov_wt_cl
+    wt_vc <- (WT / 70)^cov_wt_vc
 
     # 2. Individual PK parameters.
     ka   <- exp(lka)
@@ -120,7 +120,7 @@ Qi_2014_sapropterin <- function() {
     # 7. Per-study residual under the LTBS approach: STUDY_PKU015 = 1
     #    selects the pediatric-cohort residual; 0 selects the PKU-004
     #    adolescent / adult residual.
-    expSd <- expSdPKU015 * STUDY_PKU015 + expSdPKU004 * (1 - STUDY_PKU015)
+    expSd <- expSd_pku015 * STUDY_PKU015 + expSd_pku004 * (1 - STUDY_PKU015)
     Cc ~ lnorm(expSd)
   })
 }

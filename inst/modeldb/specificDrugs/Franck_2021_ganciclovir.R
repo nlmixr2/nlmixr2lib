@@ -116,9 +116,9 @@ Franck_2021_ganciclovir <- function() {
     # Covariate effects. The CrCL exponent 0.88 is a non-canonical estimated
     # value; the body-weight exponents 0.75 (CL) and 1 (Vc, Vp) are the canonical
     # allometric values imposed by the authors and are encoded as fixed.
-    e_crcl_cl  <- 0.88      ; label("Power exponent of CrCL on CL; reference 149.8 mL/min/1.73 m^2 (unitless)") # Yang 2023 Table 3 (Franck 2021): (CrCL/149.8)^0.88
-    e_wt_cl    <- fixed(0.75); label("Allometric exponent of WT on CL; reference 26.7 kg (unitless)")           # Yang 2023 Table 3 (Franck 2021): (BW/26.7)^0.75
-    e_wt_vc_vp <- fixed(1)   ; label("Allometric exponent of WT on Vc and Vp; linear, reference 26.7 kg (unitless)") # Yang 2023 Table 3 (Franck 2021): (BW/26.7) on Vc and Vp
+    cov_crcl_cl  <- 0.88      ; label("Power exponent of CrCL on CL; reference 149.8 mL/min/1.73 m^2 (unitless)") # Yang 2023 Table 3 (Franck 2021): (CrCL/149.8)^0.88
+    cov_wt_cl    <- fixed(0.75); label("Allometric exponent of WT on CL; reference 26.7 kg (unitless)")           # Yang 2023 Table 3 (Franck 2021): (BW/26.7)^0.75
+    cov_wt_vc_vp <- fixed(1)   ; label("Allometric exponent of WT on Vc and Vp; linear, reference 26.7 kg (unitless)") # Yang 2023 Table 3 (Franck 2021): (BW/26.7) on Vc and Vp
 
     # Between-subject variability. Yang 2023 Methods: %CV = sqrt(omega^2) * 100%,
     # so variance = (BSV% / 100)^2. Q, Vp and Tlag carry no BSV in the source table.
@@ -133,10 +133,10 @@ Franck_2021_ganciclovir <- function() {
   })
 
   model({
-    cl <- exp(lcl + etalcl) * (WT / 26.7)^e_wt_cl * (CRCL / 149.8)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (WT / 26.7)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 26.7)^cov_wt_cl * (CRCL / 149.8)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (WT / 26.7)^cov_wt_vc_vp
     q  <- exp(lq)
-    vp <- exp(lvp)           * (WT / 26.7)^e_wt_vc_vp
+    vp <- exp(lvp)           * (WT / 26.7)^cov_wt_vc_vp
     ka <- exp(lka + etalka)
     tlag   <- exp(ltlag)
     fdepot <- exp(lfdepot + etalfdepot)

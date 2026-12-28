@@ -69,8 +69,8 @@ trace <- tibble::tribble(
   "lcl = log(3.52)", "CL_pop = 3.52 L/h (RSE 5.68%)", "Table 2",
   "lvc = log(15.42)", "Vd_pop = 15.42 L (RSE 7.02%)", "Table 2",
   "lcl_hemodialysis = log(3.96)", "CL_HD = 3.96 L/h (RSE 34.4%)", "Table 2",
-  "e_crcl_cl = 0.54", "beta_eGFR = 0.54 (RSE 20.0%)", "Table 2",
-  "e_bsa_vc = 1.46", "beta_BSA = 1.46 (RSE 28.7%)", "Table 2",
+  "cov_crcl_cl = 0.54", "beta_eGFR = 0.54 (RSE 20.0%)", "Table 2",
+  "cov_bsa_vc = 1.46", "beta_BSA = 1.46 (RSE 28.7%)", "Table 2",
   "etalcl ~ 0.1156", "omega_CL = 0.34 SD -> variance 0.34^2", "Table 2 and its note ('standard deviation of random effects')",
   "etalvc ~ 0.0576", "omega_Vd = 0.24 SD -> variance 0.24^2", "Table 2 and its note",
   "No IIV on CL_HD", "omitted", "Results 3.2 ('Interindividual variability on haemodialysis clearance was not included in the model')",
@@ -162,13 +162,13 @@ make_cohort <- function(n, egfr_group) {
                 exp(stats::rnorm(n, 0, 0.34))),
     lvc = log(pmax(1.0, est[["vd"]] + se[["vd"]] * stats::rnorm(n)) *
                 exp(stats::rnorm(n, 0, 0.24))),
-    e_crcl_cl        = est[["begfr"]] + se[["begfr"]] * stats::rnorm(n),
-    e_bsa_vc         = est[["bbsa"]]  + se[["bbsa"]]  * stats::rnorm(n),
+    cov_crcl_cl        = est[["begfr"]] + se[["begfr"]] * stats::rnorm(n),
+    cov_bsa_vc         = est[["bbsa"]]  + se[["bbsa"]]  * stats::rnorm(n),
     lcl_hemodialysis = log(pmax(0.1, est[["clhd"]] + se[["clhd"]] * stats::rnorm(n)))
   )
 }
 
-par_cols <- c("id", "lcl", "lvc", "e_crcl_cl", "e_bsa_vc", "lcl_hemodialysis")
+par_cols <- c("id", "lcl", "lvc", "cov_crcl_cl", "cov_bsa_vc", "lcl_hemodialysis")
 ```
 
 One cohort is drawn per eGFR group and reused across every regimen tested in
@@ -234,8 +234,8 @@ is appropriate.
 co30 <- make_cohort(n_sub, 30)
 sol30 <- solve_ss(co30, dose = 4000, tinf = 0.5, tau = 8)
 
-cl_i <- exp(co30$lcl) * (co30$CRCL / 21.8)^co30$e_crcl_cl
-vc_i <- exp(co30$lvc) * (co30$BSA / 1.88)^co30$e_bsa_vc
+cl_i <- exp(co30$lcl) * (co30$CRCL / 21.8)^co30$cov_crcl_cl
+vc_i <- exp(co30$lvc) * (co30$BSA / 1.88)^co30$cov_bsa_vc
 k_i  <- cl_i / vc_i
 rate <- 4000 / 0.5
 cmax_closed <- rate / cl_i * (1 - exp(-k_i * 0.5)) / (1 - exp(-k_i * 8))
@@ -323,7 +323,7 @@ cl_all <- dplyr::bind_rows(lapply(nca_groups, function(g) {
   data.frame(
     egfr_group = paste0("eGFR ", g, " mL/min"),
     id = co$id,
-    cl = exp(co$lcl) * (co$CRCL / 21.8)^co$e_crcl_cl
+    cl = exp(co$lcl) * (co$CRCL / 21.8)^co$cov_crcl_cl
   )
 }))
 

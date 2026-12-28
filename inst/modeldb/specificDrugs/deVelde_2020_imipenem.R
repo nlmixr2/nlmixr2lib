@@ -140,7 +140,7 @@ deVelde_2020_imipenem <- function() {
     # ===== Covariate effect -- Eq. 9:
     #   Ke_i = 0.637 x (CKD-EPI-abs_i / 119)^0.655 x e^eta
     # The covariate acts on the rate constant, not on clearance. =====
-    e_crcl_kel <- 0.655; label("Power exponent on (CRCL/119) for kel (unitless)")  # Table 2 NONMEM: Ke(cov) = 0.655 (bootstrap 95% CI 0.474-1.184); Eq. 9
+    cov_crcl_kel <- 0.655; label("Power exponent on (CRCL/119) for kel (unitless)")  # Table 2 NONMEM: Ke(cov) = 0.655 (bootstrap 95% CI 0.474-1.184); Eq. 9
 
     # ===== Between-subject variability -- Sect. 3.3 text below Eq. 8:
     # 'variance omega^2 (estimated from the data as 0.0354)'. Table 2 prints
@@ -155,7 +155,7 @@ deVelde_2020_imipenem <- function() {
 
   model({
     # ----- Individual PK parameters (Eq. 9) -----
-    kel <- exp(lkel + etalkel) * (CRCL / 119)^e_crcl_kel
+    kel <- exp(lkel + etalkel) * (CRCL / 119)^cov_crcl_kel
     k12 <- exp(lk12)
     k21 <- exp(lk21)
     vc  <- exp(lvc)

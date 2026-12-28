@@ -90,10 +90,10 @@ The table below collects them in one place.
 | `lcl_5fu`            | log(1190 L/h)               | Table 1 row CL2 (TV 1190)                                  |
 | `lvc_fbal`           | log(73.6 L)                 | Table 1 row V3 (TV 73.6)                                   |
 | `lcl_fbal`           | log(27.5 L/h)               | Table 1 row CL3 (TV 27.5)                                  |
-| `e_alp_cl_5fu`       | -0.169                      | Table 1 row APHCL2 (-0.169); Table 2 effect description    |
-| `e_crcl_cl_fbal`     | +0.615                      | Table 1 row CLRCL3 (+0.615); Table 2 effect description    |
-| `e_crcl_vc_fbal`     | +0.394                      | Table 1 row CLRV3 (+0.394); Table 2 effect description     |
-| `e_bsa_vc_fbal`      | +0.812                      | Table 1 row BSAV3 (+0.812); Table 2 effect description     |
+| `cov_alp_cl_5fu`       | -0.169                      | Table 1 row APHCL2 (-0.169); Table 2 effect description    |
+| `cov_crcl_cl_fbal`     | +0.615                      | Table 1 row CLRCL3 (+0.615); Table 2 effect description    |
+| `cov_crcl_vc_fbal`     | +0.394                      | Table 1 row CLRV3 (+0.394); Table 2 effect description     |
+| `cov_bsa_vc_fbal`      | +0.812                      | Table 1 row BSAV3 (+0.812); Table 2 effect description     |
 | `etalka`             | omega^2 = 0.39878           | Table 1 row "KA ISV %" (70% -> log(1+0.70^2))              |
 | `etaltlag`           | omega^2 = 12.41             | Table 1 row "TLAG ISV %" (49,498% -> log(1+494.98^2))      |
 | `etalvc_dfur` FIXED  | omega^2 = 0.08618           | Table 1 row "V1 ISV %" (30% FIXED -> log(1+0.30^2))        |

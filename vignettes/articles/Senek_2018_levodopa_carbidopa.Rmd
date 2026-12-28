@@ -86,15 +86,15 @@ columns), not the SIR medians.
 | `lfdepot` (LD Frel) | `fixed(log(1))` | Table 2 '1 FIX' |
 | `lc0` (LD pre-dose) | `log(0.120)` ug/mL | Table 2 |
 | `led50` (INTER) | `log(86.7)` mg | Table 2 'INTERCL/F-CDAMT' |
-| `e_dis_pd_hy_cl` | `fixed(-0.0616)` | Table 2 'CL/F-HY' |
-| `e_age_fdepot` | `fixed(0.00172)` | Table 2 'FREL-AGE' |
+| `cov_dis_pd_hy_cl` | `fixed(-0.0616)` | Table 2 'CL/F-HY' |
+| `cov_age_fdepot` | `fixed(0.00172)` | Table 2 'FREL-AGE' |
 | `lcl_carbidopa`, `lvc_carbidopa` | `log(1.05)` L/min, `log(168)` L | Table 2 |
 | `lmtt1_carbidopa`, `lmtt2_carbidopa` | `log(34.6)`, `log(121)` min | Table 2 |
 | `logitffo_carbidopa` (CD `fa1`) | `logit(0.570)` | Table 2 |
 | `lfdepot_carbidopa` | `fixed(log(1))` | Table 2 '1 FIX' |
 | `lc0_carbidopa` | `log(0.0256)` ug/mL | Table 2 |
-| `e_age_cl_carbidopa`, `e_dis_pd_hy_cl_carbidopa`, `e_sexf_mtt2_carbidopa` | `fixed(-0.0119)`, `fixed(0.0141)`, `fixed(0.178)` | Table 2 'CL/F-AGE', 'CL/F-HY', 'MTT2-SEX' |
-| `e_wt_*` allometric exponents | `fixed(0.75)` / `fixed(1)` | Methods, 'Covariate model' |
+| `cov_age_cl_carbidopa`, `cov_dis_pd_hy_cl_carbidopa`, `cov_sexf_mtt2_carbidopa` | `fixed(-0.0119)`, `fixed(0.0141)`, `fixed(0.178)` | Table 2 'CL/F-AGE', 'CL/F-HY', 'MTT2-SEX' |
+| `cov_wt_*` allometric exponents | `fixed(0.75)` / `fixed(1)` | Methods, 'Covariate model' |
 | IIV variances | `(CV/100)^2` | Table 2 'IIV' rows (see Assumptions) |
 | Residual SDs, healthy / patients | LD 0.150 / 0.0702 and 0.00406 / 0; CD 0.0770 / 0.0386 and 0.00415 / 0.00684 | Table 2 'Proportional error', 'Additive error'; Results ('fixed to 0') |
 
@@ -109,19 +109,19 @@ the sex coding in one pass.
 p <- rxode2::rxode(readModelDb("Senek_2018_levodopa_carbidopa"))$theta
 
 cl_ld <- function(cd_mg, hy, wt = 70) {
-  exp(p[["lcl"]]) * (wt / 70)^0.75 * (1 + p[["e_dis_pd_hy_cl"]] * (hy - 1.53)) *
+  exp(p[["lcl"]]) * (wt / 70)^0.75 * (1 + p[["cov_dis_pd_hy_cl"]] * (hy - 1.53)) *
     exp(p[["led50"]]) / (exp(p[["led50"]]) + cd_mg)
 }
 cl_cd <- function(age, hy = 1.53, wt = 70) {
   exp(p[["lcl_carbidopa"]]) * (wt / 70)^0.75 *
-    (1 + p[["e_age_cl_carbidopa"]] * (age - 48.7)) *
-    (1 + p[["e_dis_pd_hy_cl_carbidopa"]] * (hy - 1.53))
+    (1 + p[["cov_age_cl_carbidopa"]] * (age - 48.7)) *
+    (1 + p[["cov_dis_pd_hy_cl_carbidopa"]] * (hy - 1.53))
 }
 vc_cd <- function(wt = 70) exp(p[["lvc_carbidopa"]]) * wt / 70
 mtt2_cd <- function(sexf) {
-  exp(p[["lmtt2_carbidopa"]]) * (1 + p[["e_sexf_mtt2_carbidopa"]] * (sexf - 0.389))
+  exp(p[["lmtt2_carbidopa"]]) * (1 + p[["cov_sexf_mtt2_carbidopa"]] * (sexf - 0.389))
 }
-frel_ld <- function(age) 1 + p[["e_age_fdepot"]] * (age - 48.7)
+frel_ld <- function(age) 1 + p[["cov_age_fdepot"]] * (age - 48.7)
 
 derived <- tibble::tribble(
   ~quantity, ~paper, ~model,

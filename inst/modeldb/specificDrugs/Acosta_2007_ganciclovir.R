@@ -123,8 +123,8 @@ Acosta_2007_ganciclovir <- function() {
 
     # Covariate effects. The CL exponent 1.68 is a non-canonical estimated value;
     # the volume exponent is 1 (linear in weight) as printed and is fixed.
-    e_wt_cl <- 1.68    ; label("Power exponent of WT on CL; raw WT, reference 1 kg (unitless)")           # Yang 2023 Table 3 (Acosta 2007): BW^1.68
-    e_wt_vc <- fixed(1); label("Power exponent of WT on V; raw WT, linear, reference 1 kg (unitless)")    # Yang 2023 Table 3 (Acosta 2007): 1.15 * BW
+    cov_wt_cl <- 1.68    ; label("Power exponent of WT on CL; raw WT, reference 1 kg (unitless)")           # Yang 2023 Table 3 (Acosta 2007): BW^1.68
+    cov_wt_vc <- fixed(1); label("Power exponent of WT on V; raw WT, linear, reference 1 kg (unitless)")    # Yang 2023 Table 3 (Acosta 2007): 1.15 * BW
 
     # Between-subject variability. Yang 2023 Methods: %CV = sqrt(omega^2) * 100%,
     # so variance = (BSV% / 100)^2. V and ka carry no BSV in the source table.
@@ -132,15 +132,13 @@ Acosta_2007_ganciclovir <- function() {
     etalfdepot ~ 0.015376  # Yang 2023 Table 3 (Acosta 2007): BSV F  = 12.4% -> 0.124^2
 
     # Residual unexplained variability. Yang 2023 Table 3 reports 45.4%
-    # "exponential error"; an exponential residual on the natural scale is an
-    # additive residual on the log scale, which nlmixr2 expresses as a proportional
-    # error in linear space.
-    propSd <- 0.454; label("Proportional residual error; exponential residual in the source (fraction)")  # Yang 2023 Table 3 (Acosta 2007): 45.4% exponential error
+    # "exponential error", a log-normal residual.
+    expSd <- 0.454; label("Residual SD on the log scale (unitless)")  # Yang 2023 Table 3 (Acosta 2007): 45.4% exponential error
   })
 
   model({
-    cl <- exp(lcl + etalcl) * WT^e_wt_cl
-    vc <- exp(lvc)          * WT^e_wt_vc
+    cl <- exp(lcl + etalcl) * WT^cov_wt_cl
+    vc <- exp(lvc)          * WT^cov_wt_vc
     ka <- exp(lka)
     fdepot <- exp(lfdepot + etalfdepot)
 
@@ -155,6 +153,6 @@ Acosta_2007_ganciclovir <- function() {
 
     # Dose in mg, volume in L -> concentration in mg/L.
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

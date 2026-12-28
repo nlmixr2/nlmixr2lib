@@ -65,14 +65,14 @@ Per-parameter origin is also recorded as in-file comments in
 | `lvp2`               | `log(20.5)` L   | Muller 2008 Table 2 row V3 |
 | `lq`                 | `log(21.9)` L/h | Muller 2008 Table 2 row Q1 |
 | `lq2`                | `log(1.5)` L/h  | Muller 2008 Table 2 row Q2 |
-| `e_labor_active_vp`     | `-0.137` | Muller 2008 Results paragraph 4 (`V2 was decreased with 13.7% during labour`) |
-| `e_labor_postpartum_vp` | `-0.295` | Muller 2008 Results paragraph 4 (`29.5% in the immediate postpartum period`) |
+| `cov_labor_active_vp`     | `-0.137` | Muller 2008 Results paragraph 4 (`V2 was decreased with 13.7% during labour`) |
+| `cov_labor_postpartum_vp` | `-0.295` | Muller 2008 Results paragraph 4 (`29.5% in the immediate postpartum period`) |
 | `etalcl` variance    | `0.042`         | Muller 2008 Table 2 `IIV in CL` mean (model) x 10^-2 |
 | `etalvc` variance    | `0.051`         | Muller 2008 Table 2 `IIV in V1` mean (model) x 10^-2 |
 | `etalvp` variance    | `0.097`         | Muller 2008 Table 2 `IIV in V2` mean (model) x 10^-2 |
 | `propSd`             | `sqrt(0.046)` (= ~0.215, ~21.5% CV) | Muller 2008 Table 2 `Residual variability` mean (model) x 10^-2 |
 | 3-compartment ODE | `d/dt(central) = -(kel + k12 + k13)*central + k21*peripheral1 + k31*peripheral2`; `d/dt(peripheral1) = k12*central - k21*peripheral1`; `d/dt(peripheral2) = k13*central - k31*peripheral2` | Muller 2008 Methods 'Pharmacokinetic analysis' (NONMEM ADVAN5 3-cmt parameterisation) |
-| V2 covariate adjustment | `V2 = TVV2 * (1 + e_labor_active_vp * LABOR_ACTIVE + e_labor_postpartum_vp * LABOR_POSTPARTUM)` | Muller 2008 Results paragraph 4 |
+| V2 covariate adjustment | `V2 = TVV2 * (1 + cov_labor_active_vp * LABOR_ACTIVE + cov_labor_postpartum_vp * LABOR_POSTPARTUM)` | Muller 2008 Results paragraph 4 |
 | Vss (typical) | V1 + V2 + V3 = 8.7 + 11.8 + 20.5 = 41.0 L | Muller 2008 Results paragraph 1 (paper reports 40.4 L); rounding agrees |
 
 The OEDEMA effect on V1 reported in Muller 2008 Figure 1B and the

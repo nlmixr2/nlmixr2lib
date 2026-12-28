@@ -148,8 +148,8 @@ Chen_2023_tacrolimus <- function() {
     lvc <- log(1410); label("Apparent volume V/F at total protein 65 g/L (L)") # Table 2 V/F = 1410 L (RSE 16.2%)
     lka <- fixed(log(0.502)); label("Absorption rate constant ka (1/h)") # Table 2 ka = 0.502 h-1 FIX (from Chen 2017)
     ltlag <- fixed(log(0.346)); label("Absorption lag time (h)") # Table 2 Tlag = 0.346 h FIX (from Chen 2017)
-    e_cyp3a5_expr_cl <- 2.05; label("Fold change in CL/F for CYP3A5 expressers (unitless)") # Table 2 'CYP3A5*1/*1 and *1/*3 on CL/F' = 2.05 (RSE 14.1%)
-    e_tpro_vc <- -0.0817; label("Exponential coefficient of total protein on V/F (1/(g/L))") # Table 2 'TP on V/F' = -0.0817 (RSE 28.9%)
+    cov_cyp3a5_expr_cl <- 2.05; label("Fold change in CL/F for CYP3A5 expressers (unitless)") # Table 2 'CYP3A5*1/*1 and *1/*3 on CL/F' = 2.05 (RSE 14.1%)
+    cov_tpro_vc <- -0.0817; label("Exponential coefficient of total protein on V/F (1/(g/L))") # Table 2 'TP on V/F' = -0.0817 (RSE 28.9%)
 
     # PK IIV: $OMEGA variances; Table 2 IIV percent = sqrt(omega)
     etalcl ~ 0.233 # $OMEGA IIV CL = 0.233; Table 2 IIV CL/F 48.3%
@@ -172,8 +172,8 @@ Chen_2023_tacrolimus <- function() {
   })
   model({
     # Eq. 7-9: CL/F by CYP3A5 genotype, V/F exponential in total protein
-    cl <- exp(lcl + etalcl) * e_cyp3a5_expr_cl^CYP3A5_EXPR
-    vc <- exp(lvc + etalvc) * exp(e_tpro_vc * (TPRO - 65))
+    cl <- exp(lcl + etalcl) * cov_cyp3a5_expr_cl^CYP3A5_EXPR
+    vc <- exp(lvc + etalvc) * exp(cov_tpro_vc * (TPRO - 65))
     ka <- exp(lka)
     tlag <- exp(ltlag)
     kel <- cl / vc

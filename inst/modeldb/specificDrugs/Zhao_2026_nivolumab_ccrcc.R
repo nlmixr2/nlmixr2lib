@@ -105,21 +105,21 @@ Zhao_2026_nivolumab_ccrcc <- function() {
 
     # Covariate effects on CL0 (Data S1 CL0_TV equation): power on WT and
     # eGFR; exponential on female sex and PS >= 1.
-    e_wt_cl       <-  0.644; label("Power exponent of WT on CL (unitless)")                                  # Table S5: CL_WTB = 0.644
-    e_crcl_cl     <-  0.306; label("Power exponent of CRCL (eGFR) on CL (unitless)")                         # Table S5: CL_GFR = 0.306
-    e_sex_cl      <- -0.149; label("Exponential coefficient of female sex on CL (unitless)")                 # Table S5: CL_SEX = -0.149
-    e_ecog_ge1_cl <-  0.122; label("Exponential coefficient of ECOG_GE1 on CL (unitless)")                   # Table S5: CL_PS = 0.122
+    cov_wt_cl       <-  0.644; label("Power exponent of WT on CL (unitless)")                                  # Table S5: CL_WTB = 0.644
+    cov_crcl_cl     <-  0.306; label("Power exponent of CRCL (eGFR) on CL (unitless)")                         # Table S5: CL_GFR = 0.306
+    cov_sex_cl      <- -0.149; label("Exponential coefficient of female sex on CL (unitless)")                 # Table S5: CL_SEX = -0.149
+    cov_ecog_ge1_cl <-  0.122; label("Exponential coefficient of ECOG_GE1 on CL (unitless)")                   # Table S5: CL_PS = 0.122
 
     # Covariate effects on Vc (Data S1 VC equation): power on WT; exponential
     # on female sex.
-    e_wt_vc  <-  0.525; label("Power exponent of WT on Vc (unitless)")                                       # Table S5: VC_WTB = 0.525
-    e_sex_vc <- -0.228; label("Exponential coefficient of female sex on Vc (unitless)")                      # Table S5: VC_SEX = -0.228
+    cov_wt_vc  <-  0.525; label("Power exponent of WT on Vc (unitless)")                                       # Table S5: VC_WTB = 0.525
+    cov_sex_vc <- -0.228; label("Exponential coefficient of female sex on Vc (unitless)")                      # Table S5: VC_SEX = -0.228
 
     # Covariate effects on the typical subcutaneous bioavailability, applied
     # multiplicatively on the fraction scale before the logit transform
     # (Data S1 'F_TV,i = F_REF x F_FEMALE (if SEX=female)').
-    e_sex_fdepot      <- 0.942;    label("Multiplicative factor of female sex on subcutaneous bioavailability (unitless)")  # Table S5: F1_SEX = 0.942
-    e_ecog_ge1_fdepot <- fixed(1); label("Multiplicative factor of ECOG_GE1 on subcutaneous bioavailability (unitless)")    # Table S5: F1_PS = 1.00, held constant by the authors (superscript f)
+    cov_sex_fdepot      <- 0.942;    label("Multiplicative factor of female sex on subcutaneous bioavailability (unitless)")  # Table S5: F1_SEX = 0.942
+    cov_ecog_ge1_fdepot <- fixed(1); label("Multiplicative factor of ECOG_GE1 on subcutaneous bioavailability (unitless)")    # Table S5: F1_PS = 1.00, held constant by the authors (superscript f)
 
     # Time-varying clearance, sigmoid Emax in time since first dose (Data S1
     # CL_i(t) equation). EMAX is the maximal change in log CL: CL approaches
@@ -152,14 +152,14 @@ Zhao_2026_nivolumab_ccrcc <- function() {
     # Individual baseline CL and Vc (Data S1). Every covariate term equals 1
     # for the reference subject (80 kg, eGFR 90, male, PS 0).
     cl_base <- exp(lcl + etalcl) *
-      (WT / 80)^e_wt_cl *
-      (CRCL / 90)^e_crcl_cl *
-      exp(e_sex_cl * SEXF) *
-      exp(e_ecog_ge1_cl * ECOG_GE1)
+      (WT / 80)^cov_wt_cl *
+      (CRCL / 90)^cov_crcl_cl *
+      exp(cov_sex_cl * SEXF) *
+      exp(cov_ecog_ge1_cl * ECOG_GE1)
 
     vc <- exp(lvc + etalvc) *
-      (WT / 80)^e_wt_vc *
-      exp(e_sex_vc * SEXF)
+      (WT / 80)^cov_wt_vc *
+      exp(cov_sex_vc * SEXF)
 
     # Time-varying CL with additive IIV on EMAX; t is time since first dose.
     cl_t50 <- exp(lcl_t50)
@@ -173,8 +173,8 @@ Zhao_2026_nivolumab_ccrcc <- function() {
     # Subcutaneous bioavailability: covariate factors on the fraction scale,
     # IIV on the logit scale (Data S1 F_i and F_TV,i equations).
     fdepot_tv <- expit(logitfdepot) *
-      e_sex_fdepot^SEXF *
-      e_ecog_ge1_fdepot^ECOG_GE1
+      cov_sex_fdepot^SEXF *
+      cov_ecog_ge1_fdepot^ECOG_GE1
     fdepot <- expit(logit(fdepot_tv) + etalogitfdepot)
 
     kel <- cl / vc

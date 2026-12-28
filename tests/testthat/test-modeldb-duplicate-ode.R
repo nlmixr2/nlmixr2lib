@@ -115,7 +115,7 @@ test_that("no model file declares the same d/dt state twice", {
         collapse = "; "
       ),
       ". A duplicated d/dt silently builds fewer ODE states than declared -- ",
-      "rename the state (see inst/references/compartment-names.md) rather than ",
+      "rename the state (see data-raw/registers/compartments/) rather than ",
       "adding it to knownDuplicateOdeModels."
     )
   )

@@ -164,13 +164,13 @@ Ueshima_2025_edoxaban <- function() {
     lvc <- fixed(log(336.4)); label("Apparent volume of distribution Vd/F at WT 70 kg, taken from Krekels 2016 (L)") # Ueshima 2025 Table 2, theta2 / Eq. 3
 
     # Covariate effects.
-    e_crcl_cl <- 0.692; label("Power exponent on (CRCL/61.8) for CL/F (unitless)") # Ueshima 2025 Table 2, theta3 (95% CI 0.582-0.801; bootstrap median 0.693). Estimated: the CI excludes 0, which is the source's own retention rule.
+    cov_crcl_cl <- 0.692; label("Power exponent on (CRCL/61.8) for CL/F (unitless)") # Ueshima 2025 Table 2, theta3 (95% CI 0.582-0.801; bootstrap median 0.693). Estimated: the CI excludes 0, which is the source's own retention rule.
     # The body-weight exponent on Vd/F was fixed at 1 (Ueshima 2025 Methods,
     # PPK modeling: "with the exponent fixed to 1 due to a lack of individual
     # data"), so Eq. 3 is linear in weight rather than allometric. It is kept
     # as an explicit parameter rather than folded into model() so the
     # fixed-vs-estimated status stays machine-readable.
-    e_wt_vc <- fixed(1); label("Power exponent on (WT/70) for Vd/F (unitless)") # Ueshima 2025 Methods, PPK modeling / Eq. 3
+    cov_wt_vc <- fixed(1); label("Power exponent on (WT/70) for Vd/F (unitless)") # Ueshima 2025 Methods, PPK modeling / Eq. 3
 
     # Inter-individual variability. Ueshima 2025 Eq. 2 puts a single
     # exponential eta on CL/F: (CL/F)i = theta1 x exp(eta1i). Table 2 reports
@@ -196,8 +196,8 @@ Ueshima_2025_edoxaban <- function() {
     # Individual parameters. Creatinine clearance acts on CL/F only and body
     # weight on Vd/F only (Ueshima 2025 Eqs. 3 and 10); there is no allometric
     # weight term on clearance in this model.
-    cl <- exp(lcl + etalcl) * (CRCL / 61.8)^e_crcl_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (CRCL / 61.8)^cov_crcl_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
 
     # One compartment, no absorption. Ueshima 2025 Methods, PPK modeling: "As
     # there were no data on the absorption phase, a 1-compartment model without

@@ -100,8 +100,8 @@ Xiao_2016_tazobactam_healthy <- function() {
     lq_elf_c <- log(1.72); label("Tazobactam one-way ELF-to-central clearance Qec (L/h)") # Table 1 tazobactam: Qec = 1.72 L/h (SE 0.339)
     lv_elf <- fixed(log(1)); label("ELF compartment volume Ve (L)") # Results equations: 'Ve (fixed as 1)'
 
-    e_crcl_cl <- 0.438; label("Power exponent of CrCL on tazobactam CL, CRCL/119 (unitless)") # Table 1 tazobactam: 'Exponent of (CrCL/119) on CL' = 0.438 (SE 0.112)
-    e_wt_vc <- fixed(1); label("Power exponent of body weight on tazobactam Vc, WT/70 (unitless)") # Table 1 tazobactam: Vc 'at 70-kg body weight'; no exponent estimated
+    cov_crcl_cl <- 0.438; label("Power exponent of CrCL on tazobactam CL, CRCL/119 (unitless)") # Table 1 tazobactam: 'Exponent of (CrCL/119) on CL' = 0.438 (SE 0.112)
+    cov_wt_vc <- fixed(1); label("Power exponent of body weight on tazobactam Vc, WT/70 (unitless)") # Table 1 tazobactam: Vc 'at 70-kg body weight'; no exponent estimated
 
     etalcl ~ 0.00412 # Table 1 tazobactam: 'Variance of IIV on CL' = 0.00412 (SE 0.00228)
     etalq_elf_c ~ 0.229 # Table 1 tazobactam: 'Variance of IIV on Qec' = 0.229 (SE 0.0689); 48% CV on PR (Results)
@@ -111,8 +111,8 @@ Xiao_2016_tazobactam_healthy <- function() {
   })
 
   model({
-    cl <- exp(lcl + etalcl) * (CRCL / 119)^e_crcl_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (CRCL / 119)^cov_crcl_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
     q <- exp(lq)
     vp <- exp(lvp)
     q_c_elf <- exp(lq_c_elf)

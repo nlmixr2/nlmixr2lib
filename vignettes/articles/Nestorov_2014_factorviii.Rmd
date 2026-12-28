@@ -86,9 +86,9 @@ table below collects them in one place.
 | `lvc` (TVV1, dL)               | log(37.5)   | Nestorov 2014 Table 1                                                    |
 | `lq`  (Q, dL/h)                | log(0.0746) | Nestorov 2014 Table 1                                                    |
 | `lvp` (V2, dL)                 | log(6.92)   | Nestorov 2014 Table 1                                                    |
-| `e_vwf_cl` (power, VWF on CL)  | -0.343      | Nestorov 2014 Table 1, "Exponent on VWF"                                 |
-| `e_wt_vc` (power, WT on V1)    |  0.382      | Nestorov 2014 Table 1, "Allometric exponent on V1"                       |
-| `e_hct_vc` (power, HCT on V1)  | -0.419      | Nestorov 2014 Table 1, "Exponent on HCT"                                 |
+| `cov_vwf_cl` (power, VWF on CL)  | -0.343      | Nestorov 2014 Table 1, "Exponent on VWF"                                 |
+| `cov_wt_vc` (power, WT on V1)    |  0.382      | Nestorov 2014 Table 1, "Allometric exponent on V1"                       |
+| `cov_hct_vc` (power, HCT on V1)  | -0.419      | Nestorov 2014 Table 1, "Exponent on HCT"                                 |
 | IIV block `etalcl + etalvc`    | c(0.0590, 0.0179, 0.0180) | Nestorov 2014 Table 1, IIV CL (24.3% CV), v12 covariance, IIV V1 (13.4% CV) |
 | `propSd` (proportional)        | 0.136       | Nestorov 2014 Table 1, proportional error 13.6%                          |
 | `addSd`  (additive, IU/dL)     | 0.208       | Nestorov 2014 Table 1, phase 3 additive error                            |

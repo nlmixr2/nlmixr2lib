@@ -59,6 +59,8 @@ Chatterjee_2017_pembrolizumab_consolidated <- function() {
   # Methods and drawn in Figure 1a ("the labels 'f' and '1-f' represent
   # proportions of target tumor tissue that are accessible to treatment and
   # undergoing unimpeded exponential growth, respectively").
+  paper_specific_parameters <- c("logitfresp")
+
   compartmentData <- list(
     growth = list(analyte = "tumor-size", units = NA_character_, specimen = "tumor", verified = TRUE),
     shrink = list(analyte = "tumor-size", units = NA_character_, specimen = "tumor", verified = TRUE)
@@ -253,7 +255,7 @@ Chatterjee_2017_pembrolizumab_consolidated <- function() {
     # size 80.75 mm (the source centering value) and AUC_PEMBRO = 7079
     # mg*day/L. All values from supplementary Table 4C.
     # ---------------------------------------------------------------------
-    lkgrowth <- log(0.000512)
+    lkgrow <- log(0.000512)
     label("log first-order tumor growth rate constant kgrowth of the resistant fraction (1/day)") # Supplementary Table 4C: kgrowth = 0.000512 1/day, |RSE| 12.3%
 
     lkdeath <- log(0.00609)
@@ -276,10 +278,10 @@ Chatterjee_2017_pembrolizumab_consolidated <- function() {
     #   kdeath = TVkdeath * (AUC_PEMBRO / 7079)^theta
     # NEITHER is statistically significant; see covariateData[[AUC_PEMBRO]].
     # ---------------------------------------------------------------------
-    e_auc_kdeath_ipinaive <- 0.131
+    cov_auc_kdeath_ipinaive <- 0.131
     label("Power exponent of (AUC_PEMBRO / 7079) on kdeath in ipilimumab-naive patients (unitless)") # Supplementary Table 4C: 'IPI naive AUC exponent' = 0.131, |RSE| 77.1%; main-article Results P = 0.20 (not significant)
 
-    e_auc_kdeath_ipiexp <- 0.1
+    cov_auc_kdeath_ipiexp <- 0.1
     label("Power exponent of (AUC_PEMBRO / 7079) on kdeath in ipilimumab-experienced patients (unitless)") # Supplementary Table 4C: 'IPI experienced exp-rep AUC exponent' = 0.1, |RSE| 87.2%; main-article Results P = 0.25 (not significant)
 
     # ---------------------------------------------------------------------
@@ -288,13 +290,13 @@ Chatterjee_2017_pembrolizumab_consolidated <- function() {
     # category and P* = theta_x * (1 + theta_y) for every other category, so
     # each theta_y below is a FRACTIONAL deviation from the reference.
     # ---------------------------------------------------------------------
-    e_pdl1_missing_kdeath <- -0.21
+    cov_pdl1_missing_kdeath <- -0.21
     label("Fractional deviation of kdeath for unknown PD-L1 status versus the PD-L1-positive reference (unitless)") # Supplementary Table 4C: 'PD-L1_1 on kdeath' = -0.21, |RSE| 43.1% (footnote: deviation of PD-L1-unknown from PD-L1-positive)
 
-    e_pdl1_neg_kdeath <- -0.614
+    cov_pdl1_neg_kdeath <- -0.614
     label("Fractional deviation of kdeath for PD-L1-negative versus the PD-L1-positive reference (unitless)") # Supplementary Table 4C: 'PD-L1_2 on kdeath' = -0.614, |RSE| 10.5% (footnote: deviation of PD-L1-negative from PD-L1-positive)
 
-    e_braf_mut_kgrowth <- 0.702
+    cov_braf_mut_kgrowth <- 0.702
     label("Fractional deviation of kgrowth for BRAF-mutant versus the BRAF wild-type reference (unitless)") # Supplementary Table 4C: 'BRAF_1 on kgrowth' = 0.702, |RSE| 37.9%
 
     # ---------------------------------------------------------------------
@@ -302,13 +304,13 @@ Chatterjee_2017_pembrolizumab_consolidated <- function() {
     # centered at the source median 80.75 mm) and linear-on-logit form on f,
     # per the Supplementary Methods and the source control stream.
     # ---------------------------------------------------------------------
-    e_tumsld_kdeath <- -0.186
+    cov_tumsld_kdeath <- -0.186
     label("Log-log slope of kdeath versus baseline tumor size, centered at 80.75 mm (unitless)") # Supplementary Table 4C: 'Baseline tumor size on kdeath' = -0.186, |RSE| 33.5%
 
-    e_tumsld_fresp <- -0.00541
+    cov_tumsld_fresp <- -0.00541
     label("Additive slope on logit(f) per mm of baseline tumor size above 80.75 mm (1/mm)") # Supplementary Table 4C: 'Baseline Tumor Size on f' = -0.00541, |RSE| 22.6%
 
-    e_ipi_fresp <- -0.964
+    cov_ipi_fresp <- -0.964
     label("Additive deviation on logit(f) for ipilimumab-experienced versus the ipilimumab-naive reference (unitless)") # Supplementary Table 4C: 'IPIN_1 on f' = -0.964, |RSE| 21.8%
 
     # ---------------------------------------------------------------------
@@ -330,7 +332,7 @@ Chatterjee_2017_pembrolizumab_consolidated <- function() {
     # 0.386 (kdeath,f); the matrix is positive definite (eigenvalues 6.47,
     # 1.83, 0.254).
     # ---------------------------------------------------------------------
-    etalkgrowth + etalkdeath + etalogitfresp ~ c(
+    etalkgrow + etalkdeath + etalogitfresp ~ c(
       1.64,
       -1.24, 1.39,
       -1.54, 1.07, 5.53
@@ -357,25 +359,25 @@ Chatterjee_2017_pembrolizumab_consolidated <- function() {
     # -------------------------------------------------------------------
     # 2. Individual tumor-dynamics parameters
     # -------------------------------------------------------------------
-    kgrowth <- exp(lkgrowth + etalkgrowth) *
-      (1 + e_braf_mut_kgrowth * TUM_BRAF_MUT)
+    kgrowth <- exp(lkgrow + etalkgrow) *
+      (1 + cov_braf_mut_kgrowth * TUM_BRAF_MUT)
 
     # Exposure exponent selected by prior-ipilimumab status (source control
     # stream AUCCOV block).
-    e_auc_kdeath <- e_auc_kdeath_ipinaive * (1 - PRIOR_IPI) +
-      e_auc_kdeath_ipiexp * PRIOR_IPI
+    cov_auc_kdeath <- cov_auc_kdeath_ipinaive * (1 - PRIOR_IPI) +
+      cov_auc_kdeath_ipiexp * PRIOR_IPI
 
     kdeath <- exp(lkdeath + etalkdeath) *
-      (1 + e_pdl1_missing_kdeath * PDL1_TUM_MISSING) *
-      (1 + e_pdl1_neg_kdeath * pdl1_neg) *
-      (TUM_SLD / 80.75)^e_tumsld_kdeath *
-      (AUC_PEMBRO / 7079)^e_auc_kdeath
+      (1 + cov_pdl1_missing_kdeath * PDL1_TUM_MISSING) *
+      (1 + cov_pdl1_neg_kdeath * pdl1_neg) *
+      (TUM_SLD / 80.75)^cov_tumsld_kdeath *
+      (AUC_PEMBRO / 7079)^cov_auc_kdeath
 
     # f: the continuous and categorical covariate terms and the IIV all act
     # on the logit scale.
     logit_fresp <- logitfresp +
-      e_tumsld_fresp * (TUM_SLD - 80.75) +
-      e_ipi_fresp * PRIOR_IPI +
+      cov_tumsld_fresp * (TUM_SLD - 80.75) +
+      cov_ipi_fresp * PRIOR_IPI +
       etalogitfresp
     fresp <- expit(logit_fresp)
 

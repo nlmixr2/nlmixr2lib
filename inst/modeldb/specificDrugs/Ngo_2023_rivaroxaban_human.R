@@ -82,8 +82,8 @@ Ngo_2023_rivaroxaban_human <- function() {
     # assumed identical to those measured in rats, so the same two
     # coefficients apply to both this model and its rat sibling.
     # ====================================================================
-    e_conmed_cbz_cl <- 2.11;  label("Fractional increase in apparent clearance CL/F with concomitant carbamazepine (unitless)")            # Ngo 2023 Equation 1 and Section 2.1: CL_CBZ = 2.11 (a 211 % increase); check 9.03 * (1 + 2.11) = 28.1 L/h, the Table 1 test-group value
-    e_conmed_cbz_d2 <- 0.339; label("Fractional increase in the zero-order absorption duration D2 with concomitant carbamazepine (unitless)")  # Ngo 2023 Equation 2 and Section 2.1: D2_CBZ = 0.339 (a 33.9 % increase); 6.62 * (1 + 0.339) = 8.86 h vs the 8.84 h printed in Table 1 -- see vignette Errata
+    cov_conmed_cbz_cl <- 2.11;  label("Fractional increase in apparent clearance CL/F with concomitant carbamazepine (unitless)")            # Ngo 2023 Equation 1 and Section 2.1: CL_CBZ = 2.11 (a 211 % increase); check 9.03 * (1 + 2.11) = 28.1 L/h, the Table 1 test-group value
+    cov_conmed_cbz_d2 <- 0.339; label("Fractional increase in the zero-order absorption duration D2 with concomitant carbamazepine (unitless)")  # Ngo 2023 Equation 2 and Section 2.1: D2_CBZ = 0.339 (a 33.9 % increase); 6.62 * (1 + 0.339) = 8.86 h vs the 8.84 h printed in Table 1 -- see vignette Errata
 
     # ====================================================================
     # Inter-individual variability. Ngo 2023 Table 1 reports IIV as a
@@ -113,12 +113,12 @@ Ngo_2023_rivaroxaban_human <- function() {
     # would be a log-multiplicative form the paper did not use and would
     # not reproduce the printed test-group values.
     # ====================================================================
-    cl     <- exp(lcl + etalcl) * (1 + e_conmed_cbz_cl * CONMED_CBZ)
+    cl     <- exp(lcl + etalcl) * (1 + cov_conmed_cbz_cl * CONMED_CBZ)
     vc     <- exp(lvc + etalvc)
     q      <- exp(lq)
     vp     <- exp(lvp)
     ka     <- exp(lka)
-    d2     <- exp(ld2) * (1 + e_conmed_cbz_d2 * CONMED_CBZ)
+    d2     <- exp(ld2) * (1 + cov_conmed_cbz_d2 * CONMED_CBZ)
     tlag   <- exp(ltlag)
     fdepot <- exp(lfdepot)
 

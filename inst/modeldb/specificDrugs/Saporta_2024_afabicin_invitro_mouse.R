@@ -139,7 +139,7 @@ Saporta_2024_afabicin_invitro_mouse <- function() {
     fu <- fixed(0.02); label("Unbound fraction of afabicin desphosphono in mouse plasma (fraction)")           # Methods, 'PK/PD model for in vivo data': 'The unbound (fu = 0.02) afabicin desphosphono concentration'
 
     # ---- Bacterial growth (Table 1, in vitro and in vivo column) ---------
-    lkgrowth <- fixed(log(1.10)); label("Log bacterial growth rate constant kgrowth, shared (1/h)")             # Table 1: kgrowth = 1.10 1/h (RSE 2.0%), footnote a: fixed from the growth-control fit
+    lkgrow <- fixed(log(1.10)); label("Log bacterial growth rate constant kgrowth, shared (1/h)")             # Table 1: kgrowth = 1.10 1/h (RSE 2.0%), footnote a: fixed from the growth-control fit
     lkdeath <- fixed(log(0.179)); label("Log bacterial natural death rate constant kdeath, shared (1/h)")       # Table 1: kdeath = 0.179 1/h (Fixed)
     lbmax <- fixed(log(10^9.86)); label("Log maximum system capacity in vitro, Bmax vitro (CFU/mL)")           # Table 1: Bmax vitro = 9.86 log10 CFU/mL (RSE 1.0%), footnote a
     lbmax_thigh <- fixed(log(10^9.08)); label("Log maximum system capacity in the thigh, Bmax vivo (CFU/g)")   # Table 1: Bmax vivo = 9.08 log10 CFU/g (RSE 1.0%), footnote a
@@ -150,7 +150,7 @@ Saporta_2024_afabicin_invitro_mouse <- function() {
     # carried as the canonical lec50. Only beta differs between settings.
     lec50 <- fixed(log(1)); label("Log EC50 scaling slope beta in vitro, the EC50 at an MIC of 1 mg/L (mg/L)")  # Table 1: beta vitro = 1 (Fixed)
     lec50_thigh <- log(0.707); label("Log EC50 scaling slope beta in vivo, the EC50 at an MIC of 1 mg/L (mg/L)") # Table 1: beta vivo = 0.707 (RSE 6.0%)
-    e_mic_ec50 <- 0.204; label("Power of the MIC effect on EC50, gamma, shared (unitless)")                    # Table 1: gamma = 0.204 (RSE 21%)
+    cov_mic_ec50 <- 0.204; label("Power of the MIC effect on EC50, gamma, shared (unitless)")                    # Table 1: gamma = 0.204 (RSE 21%)
     lhill <- log(0.324); label("Log sigmoidicity (Hill) factor of the Emax model, shared (unitless)")          # Table 1: Hill = 0.324 (RSE 6.3%)
 
     # ---- Adaptation (Table 1, in vitro and in vivo column) --------------
@@ -165,7 +165,7 @@ Saporta_2024_afabicin_invitro_mouse <- function() {
 
   model({
     # ---- 1. Individual parameters ---------------------------------------
-    kgrowth <- exp(lkgrowth)
+    kgrowth <- exp(lkgrow)
     kdeath <- exp(lkdeath)
     bmax <- exp(lbmax)
     bmax_thigh <- exp(lbmax_thigh)
@@ -177,8 +177,8 @@ Saporta_2024_afabicin_invitro_mouse <- function() {
 
     # Eq 6 with a setting-specific beta (Paramvivo = Paramvitro * Ratio,
     # retained for beta only).
-    ec50 <- exp(lec50) * mic^e_mic_ec50
-    ec50_thigh <- exp(lec50_thigh) * mic_thigh^e_mic_ec50
+    ec50 <- exp(lec50) * mic^cov_mic_ec50
+    ec50_thigh <- exp(lec50_thigh) * mic_thigh^cov_mic_ec50
 
     # ---- 2. Drug-effect drivers -----------------------------------------
     # In vitro: static bath concentration in protein-free broth (mg/L).

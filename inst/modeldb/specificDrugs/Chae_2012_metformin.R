@@ -55,7 +55,7 @@ Chae_2012_metformin <- function() {
 
     # Covariate effect on CL/F (Chae 2012 final structural equation, p.819:
     # CL/F = 52.6 * (CLcr / 106.5)^0.782). Reference 106.5 mL/min = cohort median.
-    e_crcl_cl <- 0.782; label("Power exponent of (CRCL/106.5) on CL/F (unitless)") # Chae 2012 p.819 final-PK equation
+    cov_crcl_cl <- 0.782; label("Power exponent of (CRCL/106.5) on CL/F (unitless)") # Chae 2012 p.819 final-PK equation
 
     # Structural PD parameters (Chae 2012 Table 2; signal-transduction model).
     ltau   <- log(0.50); label("Mean transit time of each PD transit compartment tau (h)") # Chae 2012 Table 2 (RSE 2.97%)
@@ -87,7 +87,7 @@ Chae_2012_metformin <- function() {
   model({
     # 1. Individual parameters
     ka   <- exp(lka)
-    cl   <- exp(lcl + etalcl) * (CRCL / 106.5)^e_crcl_cl
+    cl   <- exp(lcl + etalcl) * (CRCL / 106.5)^cov_crcl_cl
     vc   <- exp(lvc + etalvc)
     tau  <- exp(ltau)
     emax <- exp(lemax)

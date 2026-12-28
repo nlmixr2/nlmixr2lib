@@ -97,26 +97,26 @@ Steichert_2025_enalapril_enalaprilat_pediatric <- function() {
     label("Fraction of enalapril metabolised to enalaprilat (fraction)")                                   # Section 2.2.1: fm = 0.7, fixed from literature [ref 9]
 
     # Fixed allometric exponents (Steichert 2025 Section 2.2.1; Table 2).
-    e_wt_cl       <- fixed(0.75)
+    cov_wt_cl       <- fixed(0.75)
     label("Allometric exponent on CL_ENA/F (unitless)")                                                    # Table 2: Weight on CL_ENA/F = 0.75, Fixed
-    e_wt_cl_enaat <- fixed(0.75)
+    cov_wt_cl_enaat <- fixed(0.75)
     label("Allometric exponent on CL_ENAAT/F (unitless)")                                                  # Table 2: Weight on CL_ENAAT/F = 0.75, Fixed
-    e_wt_vc       <- fixed(1)
+    cov_wt_vc       <- fixed(1)
     label("Allometric exponent on Vd_ENA/F (unitless)")                                                    # Table 2: Weight on Vd_ENA/F = 1, Fixed
-    e_wt_vc_enaat <- fixed(1)
+    cov_wt_vc_enaat <- fixed(1)
     label("Allometric exponent on Vd_ENAAT/F (unitless)")                                                  # Table 2: Weight on Vd_ENAAT/F = 1, Fixed
 
     # Estimated covariate effects retained in the final model.
     # Age enters as a power exponent (CL_ENAAT/F multiplied by (AGE/0.34)^0.311).
     # Serum creatinine enters as an exponential coefficient (CL_ENAAT/F multiplied
-    # by exp(e_creat_cl_enaat * (CREAT - 23.37))). SCORE_ROSS enters as an
+    # by exp(cov_creat_cl_enaat * (CREAT - 23.37))). SCORE_ROSS enters as an
     # exponential coefficient on Vd_ENAAT/F (Vd_ENAAT/F multiplied by
-    # exp(e_score_ross_vc_enaat * (SCORE_ROSS - 4))).
-    e_age_cl_enaat        <- 0.311
+    # exp(cov_score_ross_vc_enaat * (SCORE_ROSS - 4))).
+    cov_age_cl_enaat        <- 0.311
     label("Power exponent for AGE on CL_ENAAT/F; referenced to 0.34 y (unitless)")                                # Table 2: Age on CL_ENAAT/F = 0.311 (RSE 29.3%); Section 3.2.2 equation
-    e_creat_cl_enaat      <- -0.0141
+    cov_creat_cl_enaat      <- -0.0141
     label("Exponential coefficient for CREAT on CL_ENAAT/F; referenced to 23.37 umol/L (1/(umol/L))")   # Table 2: Serum creatinine on CL_ENAAT/F = -0.0141 (RSE 33.3%); Section 3.2.2 equation
-    e_score_ross_vc_enaat <- -0.15
+    cov_score_ross_vc_enaat <- -0.15
     label("Exponential coefficient for SCORE_ROSS on Vd_ENAAT/F; 1/point; referenced to 4 (unitless)")            # Table 2: Ross score on Vd_ENAAT/F = -0.15 (RSE 26.3%); Section 3.2.2 equation
 
     # IIV variances (log-normal). Steichert 2025 Table 2 reports IIV as CV%
@@ -165,13 +165,13 @@ Steichert_2025_enalapril_enalaprilat_pediatric <- function() {
     #                       * exp(-0.0141 * (CREAT - 23.37)) * exp(eta2)
     #   Vd_ENAAT/F   = 34.1 * (WT/5)^1
     #                       * exp(-0.15 * (SCORE_ROSS - 4)) * exp(eta4)
-    cl       <- exp(lcl       + etalcl)       * (WT / wt_ref)^e_wt_cl
-    vc       <- exp(lvc       + etalvc)       * (WT / wt_ref)^e_wt_vc
-    cl_enaat <- exp(lcl_enaat + etalcl_enaat) * (WT / wt_ref)^e_wt_cl_enaat *
-                (AGE / age_ref)^e_age_cl_enaat *
-                exp(e_creat_cl_enaat * (CREAT - creat_ref))
-    vc_enaat <- exp(lvc_enaat + etalvc_enaat) * (WT / wt_ref)^e_wt_vc_enaat *
-                exp(e_score_ross_vc_enaat * (SCORE_ROSS - ross_ref))
+    cl       <- exp(lcl       + etalcl)       * (WT / wt_ref)^cov_wt_cl
+    vc       <- exp(lvc       + etalvc)       * (WT / wt_ref)^cov_wt_vc
+    cl_enaat <- exp(lcl_enaat + etalcl_enaat) * (WT / wt_ref)^cov_wt_cl_enaat *
+                (AGE / age_ref)^cov_age_cl_enaat *
+                exp(cov_creat_cl_enaat * (CREAT - creat_ref))
+    vc_enaat <- exp(lvc_enaat + etalvc_enaat) * (WT / wt_ref)^cov_wt_vc_enaat *
+                exp(cov_score_ross_vc_enaat * (SCORE_ROSS - ross_ref))
 
     # Elimination rate constants (Steichert 2025 Fig 2 caption transfer-rate
     # equations: k20 = (1-fm) * CL_ENA / Vd_ENA to urine; k23 = fm * CL_ENA /

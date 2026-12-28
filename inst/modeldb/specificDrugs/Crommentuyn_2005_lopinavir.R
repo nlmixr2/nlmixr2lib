@@ -229,9 +229,9 @@ Crommentuyn_2005_lopinavir <- function() {
     # factor; IND = 1.39 in the paper means CL/F is +39% during
     # treatment with EFV or NVP. Encoded as the additive fraction
     # so the same parameter name pattern as other CONMED_* effects
-    # carries over: IND = 1 + e_nnrti_cl * CONMED_NNRTI.
+    # carries over: IND = 1 + cov_nnrti_cl * CONMED_NNRTI.
     # ============================================================
-    e_nnrti_cl <- 0.39;   label("Fractional increase in CL/F per NNRTI co-medication (unitless)")           # Table 2 row 4: IND = 1.39 (= 1 + 0.39) and Results page 7
+    cov_nnrti_cl <- 0.39;   label("Fractional increase in CL/F per NNRTI co-medication (unitless)")           # Table 2 row 4: IND = 1.39 (= 1 + 0.39) and Results page 7
 
     # ============================================================
     # Inter-individual variability -- correlated full 3x3 block on
@@ -269,11 +269,11 @@ Crommentuyn_2005_lopinavir <- function() {
     # ------------------------------------------------------------
     # NNRTI co-medication multiplicative factor on CL/F.
     # CONMED_NNRTI = 1 when subject is on EFV or NVP; = 0
-    # otherwise. With e_nnrti_cl = 0.39 the on-NNRTI factor is 1.39
+    # otherwise. With cov_nnrti_cl = 0.39 the on-NNRTI factor is 1.39
     # (a +39% multiplicative increase) per Crommentuyn 2005 Results
     # page 7 / Table 2 row IND.
     # ------------------------------------------------------------
-    ind <- 1 + e_nnrti_cl * CONMED_NNRTI
+    ind <- 1 + cov_nnrti_cl * CONMED_NNRTI
 
     # ------------------------------------------------------------
     # Inverse-saturable ritonavir-AUC dependence on lopinavir CL/F:

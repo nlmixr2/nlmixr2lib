@@ -101,8 +101,8 @@ Lv_2024_delafloxacin <- function() {
     # ---- Covariate effects ----
     # Power model on weight normalised to the cohort median 61.9 kg (Eq. 3; normaliser
     # from the supplement control stream). Both exponents were estimated.
-    e_wt_cl <- 1.13; label("Power exponent of (WT / 61.9 kg) on CL (unitless)")                            # Table 2: "The effect of weight on CL" = 1.13 (RSE 19.8%; bootstrap 1.13 [0.76-1.50])
-    e_wt_vc <- 1.38; label("Power exponent of (WT / 61.9 kg) on V1 (unitless)")                            # Table 2: "The effect of weight on V1" = 1.38 (RSE 15.0%; bootstrap 1.38 [1.01-1.74])
+    cov_wt_cl <- 1.13; label("Power exponent of (WT / 61.9 kg) on CL (unitless)")                            # Table 2: "The effect of weight on CL" = 1.13 (RSE 19.8%; bootstrap 1.13 [0.76-1.50])
+    cov_wt_vc <- 1.38; label("Power exponent of (WT / 61.9 kg) on V1 (unitless)")                            # Table 2: "The effect of weight on V1" = 1.38 (RSE 15.0%; bootstrap 1.38 [1.01-1.74])
 
     # ---- Inter-individual variability ----
     # Exponential IIV (Eq. 1: Pi = theta * exp(eta_i), eta ~ N(0, omega^2)). The values
@@ -133,8 +133,8 @@ Lv_2024_delafloxacin <- function() {
     # ---- Individual PK parameters ----
     # Weight enters CL and V1 only, as a power of WT/61.9 (Eq. 3 and the supplement's
     # CLCOV / V1COV assignments).
-    cl   <- exp(lcl + etalcl) * (WT / 61.9)^e_wt_cl
-    vc   <- exp(lvc + etalvc) * (WT / 61.9)^e_wt_vc
+    cl   <- exp(lcl + etalcl) * (WT / 61.9)^cov_wt_cl
+    vc   <- exp(lvc + etalvc) * (WT / 61.9)^cov_wt_vc
     vp   <- exp(lvp + etalvp)
     vp2  <- exp(lvp2)
     q    <- exp(lq)

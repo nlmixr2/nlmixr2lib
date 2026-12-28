@@ -296,9 +296,9 @@ Ding_2026_vancomycin <- function() {
     # "FSIZ_V=FFM/56.1") rather than carrying them as $THETA records. Encoded
     # with fixed() accordingly.
     # ------------------------------------------------------------------------
-    e_ffm_cl <- fixed(0.75); label("Allometric exponent on (FFM / 56.1) for CL (unitless)")
+    cov_ffm_cl <- fixed(0.75); label("Allometric exponent on (FFM / 56.1) for CL (unitless)")
     # Online Resource Equation S8; control stream $PK "FSIZ_CL=(FFM/56.1)**0.75".
-    e_ffm_vc <- fixed(1);    label("Allometric exponent on (FFM / 56.1) for V (unitless)")
+    cov_ffm_vc <- fixed(1);    label("Allometric exponent on (FFM / 56.1) for V (unitless)")
     # Online Resource Equation S9 (V scales linearly on NFM); control stream $PK
     # "FSIZ_V=FFM/56.1".
 
@@ -307,22 +307,22 @@ Ding_2026_vancomycin <- function() {
     # Equation S3, P = P_STD * (Cov / Mean_Cov)^FCov_P). The centring constants
     # live in model() because the control stream hardcodes them there.
     # ------------------------------------------------------------------------
-    e_creat_cl    <- -0.458;  label("Power exponent on (CREAT / 80 umol/L) for CL (unitless)")
+    cov_creat_cl    <- -0.458;  label("Power exponent on (CREAT / 80 umol/L) for CL (unitless)")
     # Table 3 row "FScr_CL" Original = -0.458 (bootstrap -0.546 to -0.366, RSE
     # 10.1%); control stream $THETA "-0.458 ;FScr_CL1".
-    e_cysc_cl     <- -0.650;  label("Power exponent on (CYSC / 1.5 mg/L) for CL (unitless)")
+    cov_cysc_cl     <- -0.650;  label("Power exponent on (CYSC / 1.5 mg/L) for CL (unitless)")
     # Table 3 row "FCysc_CL" Original = -0.650 (bootstrap -0.765 to -0.528, RSE
     # 9.6%); control stream $THETA "-0.65 ;FCysC_CL1".
-    e_ntprobnp_cl <- -0.0823; label("Power exponent on (NTPROBNP / 10 ng/mL) for CL (unitless)")
+    cov_ntprobnp_cl <- -0.0823; label("Power exponent on (NTPROBNP / 10 ng/mL) for CL (unitless)")
     # Table 3 row "FNT-proBNP _CL" Original = -0.0823 (bootstrap -0.115 to
     # -0.0507, RSE 20.1%); control stream $THETA "-0.0823 ;FBNP_CL1".
-    e_neut_vc     <- -0.128;  label("Power exponent on (NEUT / 8.0 x 10^9/L) for V (unitless)")
+    cov_neut_vc     <- -0.128;  label("Power exponent on (NEUT / 8.0 x 10^9/L) for V (unitless)")
     # Table 3 row "FNEUT_V" Original = -0.128 (bootstrap -0.225 to -0.0380, RSE
     # 36.2%); control stream $THETA "-0.128 ;FNEUT_V1".
-    e_cysc_vc     <- -0.294;  label("Power exponent on (CYSC / 1.5 mg/L) for V (unitless)")
+    cov_cysc_vc     <- -0.294;  label("Power exponent on (CYSC / 1.5 mg/L) for V (unitless)")
     # Table 3 row "FCysc_V" Original = -0.294 (bootstrap -0.455 to -0.195, RSE
     # 22.1%); control stream $THETA "-0.294 ;FCysc_V1".
-    e_age_vc      <-  0.768;  label("Power exponent on (AGE / 45 years) for V (unitless)")
+    cov_age_vc      <-  0.768;  label("Power exponent on (AGE / 45 years) for V (unitless)")
     # Table 3 row "FAge_V" Original = 0.768 (bootstrap 0.350 to 1.14, RSE
     # 27.2%); control stream $THETA "0.768 ;FAge_V1".
 
@@ -450,15 +450,15 @@ Ding_2026_vancomycin <- function() {
     #   FBNP_CL  = (BNP/10)**FBNP_CL1        FAge_V  = (AGEY/45)**FAge_V1
     # ----------------------------------------------------------------------
     cl <- exp(lcl + etalcl + iov_cl) *
-      (ffm / 56.1)^e_ffm_cl *
-      (CREAT / 80)^e_creat_cl *
-      (CYSC / 1.5)^e_cysc_cl *
-      (NTPROBNP / 10)^e_ntprobnp_cl
+      (ffm / 56.1)^cov_ffm_cl *
+      (CREAT / 80)^cov_creat_cl *
+      (CYSC / 1.5)^cov_cysc_cl *
+      (NTPROBNP / 10)^cov_ntprobnp_cl
     vc <- exp(lvc + etalvc + iov_vc) *
-      (ffm / 56.1)^e_ffm_vc *
-      (NEUT / 8.0)^e_neut_vc *
-      (CYSC / 1.5)^e_cysc_vc *
-      (AGE / 45)^e_age_vc
+      (ffm / 56.1)^cov_ffm_vc *
+      (NEUT / 8.0)^cov_neut_vc *
+      (CYSC / 1.5)^cov_cysc_vc *
+      (AGE / 45)^cov_age_vc
 
     # 3. Micro-constant.
     kel <- cl / vc

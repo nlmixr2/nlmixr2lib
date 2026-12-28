@@ -230,7 +230,7 @@ hr_tab <- data.frame(
   Effect = c("ECOG PS 1 vs ECOG PS 0",
              "ECOG PS 2 or 3 vs ECOG PS 0",
              "IPSOS control vs historical control"),
-  `Model HR` = round(exp(c(est("e_ecog1"), est("e_ecog23"), est("e_ipsosctl"))), 3),
+  `Model HR` = round(exp(c(est("cov_ecog1"), est("cov_ecog23"), est("cov_ipsosctl"))), 3),
   `Published HR (Table 3, Model 010)` = c(1.004, 2.158, 0.531),
   `Published 95% CI` = c("0.412 to 2.443", "1.003 to 4.639", "0.424 to 0.664"),
   check.names = FALSE,
@@ -303,7 +303,7 @@ performance-status burden of their own.
 
 ```{r ecog-adjustment}
 ecog_loghr <- function(pct_ps1, pct_ps23) {
-  est("e_ecog1") * pct_ps1 / 100 + est("e_ecog23") * pct_ps23 / 100
+  est("cov_ecog1") * pct_ps1 / 100 + est("cov_ecog23") * pct_ps23 / 100
 }
 
 # The IPSOS control arm, from its own composition.
@@ -328,7 +328,7 @@ round(published_ratio, 3)
 # Both sides are fixed numbers -- no simulation, no random draw -- but the two
 # models also differ in their fitted reference curves, so exact agreement is
 # not expected. The bound admits that slack while still going red on a wrong
-# ECOG coefficient (halving e_ecog23 moves the left-hand side to 1.24).
+# ECOG coefficient (halving cov_ecog23 moves the left-hand side to 1.24).
 stopifnot(abs(relative_ecog_hr - published_ratio) < 0.15)
 ```
 
@@ -466,7 +466,7 @@ stopifnot(all(obrien_chk$diff[obrien_chk$time > 0] < 0))
 w <- obrien_chk$time >= 6 & obrien_chk$time <= 18
 eta_needed <- median(
   log(log(obrien_chk$surv[w]) / log(pred_at("Reference (historical control, all ECOG 0)",
-                                            obrien_chk$time[w]))) - est("e_ecog23")
+                                            obrien_chk$time[w]))) - est("cov_ecog23")
 )
 round(eta_needed, 3)
 round(eta_needed / between_trial_sd, 2)

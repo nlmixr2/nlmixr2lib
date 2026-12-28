@@ -27,7 +27,7 @@ Prytula_2016_tacrolimus <- function() {
       units = "U/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying. Enters CL/F via the power form (GGT / 13)^e_ggt_cl with reference 13 U/L (study median). A gGT increase from 13 to 30 U/L was reported to be associated with a 16% decrease in CL/F (Prytula 2016 Section 3.2.2 / Fig. 1d). Study median 13 U/L, range 4-118 U/L (Table 1).",
+      notes = "Time-varying. Enters CL/F via the power form (GGT / 13)^cov_ggt_cl with reference 13 U/L (study median). A gGT increase from 13 to 30 U/L was reported to be associated with a 16% decrease in CL/F (Prytula 2016 Section 3.2.2 / Fig. 1d). Study median 13 U/L, range 4-118 U/L (Table 1).",
       source_name = "gGT"
     ),
     HCT = list(
@@ -35,7 +35,7 @@ Prytula_2016_tacrolimus <- function() {
       units = "(fraction)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying. Enters CL/F via the power form (HCT / 0.34)^e_hct_cl with reference 0.34 (study median). A haematocrit increase from 0.34 to 0.40 was reported to be associated with a 10% decrease in CL/F (Prytula 2016 Section 3.2.2 / Fig. 1c). Prytula 2016 reports HCT as a fraction (0-1), not as percent (0-100); the canonical-register HCT entry's units (%) are explicitly overridden here so the centring value 0.34 and the power exponent -0.59 reproduce the paper's equation directly. To use a dataset that records HCT in percent, multiply the column by 0.01 before passing it to this model. Study median 0.34, range 0.21-0.44 (Table 1).",
+      notes = "Time-varying. Enters CL/F via the power form (HCT / 0.34)^cov_hct_cl with reference 0.34 (study median). A haematocrit increase from 0.34 to 0.40 was reported to be associated with a 10% decrease in CL/F (Prytula 2016 Section 3.2.2 / Fig. 1c). Prytula 2016 reports HCT as a fraction (0-1), not as percent (0-100); the canonical-register HCT entry's units (%) are explicitly overridden here so the centring value 0.34 and the power exponent -0.59 reproduce the paper's equation directly. To use a dataset that records HCT in percent, multiply the column by 0.01 before passing it to this model. Study median 0.34, range 0.21-0.44 (Table 1).",
       source_name = "Ht"
     ),
     CYP3A5_EXPR = list(
@@ -88,19 +88,19 @@ Prytula_2016_tacrolimus <- function() {
     # The CYP3A5*1 carrier effect is encoded as an additive shift on the
     # multiplier so the equation reads identically to the source paper for
     # CYP3A5_EXPR in {0, 1}.
-    e_cyp3a5_expr_cl <- 0.45  ; label("CYP3A5*1-carrier additive-shift coefficient on CL/F multiplier (1 + e_cyp3a5_expr_cl * CYP3A5_EXPR); expressers have 45% higher CL/F (unitless)")  # Table 2 theta(CYP3A5 *1/*1, *1/*3) = 0.45 (SE 38%)
-    e_ggt_cl         <- -0.21 ; label("gGT power exponent on CL/F, centred at 13 U/L (unitless)")                                                                                          # Table 2 theta_gGT = -0.21 (SE 31%)
-    e_hct_cl         <- -0.59 ; label("Haematocrit power exponent on CL/F, centred at 0.34 fraction (unitless)")                                                                           # Table 2 theta_Ht = -0.59 (SE 49%)
+    cov_cyp3a5_expr_cl <- 0.45  ; label("CYP3A5*1-carrier additive-shift coefficient on CL/F multiplier (1 + cov_cyp3a5_expr_cl * CYP3A5_EXPR); expressers have 45% higher CL/F (unitless)")  # Table 2 theta(CYP3A5 *1/*1, *1/*3) = 0.45 (SE 38%)
+    cov_ggt_cl         <- -0.21 ; label("gGT power exponent on CL/F, centred at 13 U/L (unitless)")                                                                                          # Table 2 theta_gGT = -0.21 (SE 31%)
+    cov_hct_cl         <- -0.59 ; label("Haematocrit power exponent on CL/F, centred at 0.34 fraction (unitless)")                                                                           # Table 2 theta_Ht = -0.59 (SE 49%)
 
     # Allometric exponents (Prytula 2016 Section 3.2.1: "Allometric scaling
     # of the parameters with fixed exponents (values 0.75 [CL/F, Q/F], 1
     # [V1/F, V2/F] and -0.25 [ka])"). All five exponents are theory-based
     # and held fixed during estimation.
-    e_wt_cl <- fixed(0.75)  ; label("Allometric exponent of (WT/70) on CL/F; theory value (unitless)")                    # Section 3.2.1
-    e_wt_q  <- fixed(0.75)  ; label("Allometric exponent of (WT/70) on Q/F; theory value (unitless)")                     # Section 3.2.1
-    e_wt_vc <- fixed(1)     ; label("Allometric exponent of (WT/70) on V1/F; theory value (unitless)")                    # Section 3.2.1
-    e_wt_vp <- fixed(1)     ; label("Allometric exponent of (WT/70) on V2/F; theory value (unitless)")                    # Section 3.2.1
-    e_wt_ka <- fixed(-0.25) ; label("Allometric exponent of (WT/70) on ka; theory value (unitless)")                      # Section 3.2.1
+    cov_wt_cl <- fixed(0.75)  ; label("Allometric exponent of (WT/70) on CL/F; theory value (unitless)")                    # Section 3.2.1
+    cov_wt_q  <- fixed(0.75)  ; label("Allometric exponent of (WT/70) on Q/F; theory value (unitless)")                     # Section 3.2.1
+    cov_wt_vc <- fixed(1)     ; label("Allometric exponent of (WT/70) on V1/F; theory value (unitless)")                    # Section 3.2.1
+    cov_wt_vp <- fixed(1)     ; label("Allometric exponent of (WT/70) on V2/F; theory value (unitless)")                    # Section 3.2.1
+    cov_wt_ka <- fixed(-0.25) ; label("Allometric exponent of (WT/70) on ka; theory value (unitless)")                      # Section 3.2.1
 
     # Q/F inter-individual variability is forced to perfect correlation with
     # CL/F's eta and is constructed as `q_eta_scale * etalcl` (Prytula 2016
@@ -143,14 +143,14 @@ Prytula_2016_tacrolimus <- function() {
     # is fully determined by etalcl via the perfect-correlation constraint
     # (no separate etalq is sampled).
     cl <- exp(lcl + etalcl) *
-          (1 + e_cyp3a5_expr_cl * CYP3A5_EXPR) *
-          wt70 ^ e_wt_cl *
-          (GGT / 13) ^ e_ggt_cl *
-          (HCT / 0.34) ^ e_hct_cl
-    q    <- exp(lq + q_eta_scale * etalcl) * wt70 ^ e_wt_q
-    vc   <- exp(lvc + etalvc) * wt70 ^ e_wt_vc
-    vp   <- exp(lvp) * wt70 ^ e_wt_vp
-    ka   <- exp(lka + etalka) * wt70 ^ e_wt_ka
+          (1 + cov_cyp3a5_expr_cl * CYP3A5_EXPR) *
+          wt70 ^ cov_wt_cl *
+          (GGT / 13) ^ cov_ggt_cl *
+          (HCT / 0.34) ^ cov_hct_cl
+    q    <- exp(lq + q_eta_scale * etalcl) * wt70 ^ cov_wt_q
+    vc   <- exp(lvc + etalvc) * wt70 ^ cov_wt_vc
+    vp   <- exp(lvp) * wt70 ^ cov_wt_vp
+    ka   <- exp(lka + etalka) * wt70 ^ cov_wt_ka
     tlag <- exp(ltlag)
 
     # Two-compartment oral disposition. Dose lands in `depot`; bioavailability

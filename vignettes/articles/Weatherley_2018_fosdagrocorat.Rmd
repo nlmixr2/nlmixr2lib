@@ -78,12 +78,12 @@ table below collects the same provenance for review.
 | `lfdepot` (F1, fixed) | log(1) | Weatherley 2018 Table 2 |
 | `lcl_noxide` (Metabolite-2 CLm) | log(17.2 L/h) | Weatherley 2018 Table 2 |
 | `lvc_noxide` (Metabolite-2 Vm) | log(62.8 L) | Weatherley 2018 Table 2 |
-| `e_wt_cl` / `e_wt_q` (allometric exponents) | 0.75 fixed | Weatherley 2018 Results page 58 |
-| `e_wt_vc` / `e_wt_vp` (allometric exponents) | 1.00 fixed | Weatherley 2018 Results page 58 |
-| `e_wt_cl_noxide` (estimated power) | 0.450 | Weatherley 2018 Table 2 |
-| `e_sexf_cl` (Metabolite-1 female effect) | -0.268 | Weatherley 2018 Table 2 (-26.8%) |
-| `e_age_cl` (Metabolite-1 age slope) | -0.00633 L/h per year above 40 | Weatherley 2018 Table 2 |
-| `e_sexf_cl_noxide` (Metabolite-2 female effect) | -0.341 | Weatherley 2018 Table 2 (-34.1%) |
+| `cov_wt_cl` / `cov_wt_q` (allometric exponents) | 0.75 fixed | Weatherley 2018 Results page 58 |
+| `cov_wt_vc` / `cov_wt_vp` (allometric exponents) | 1.00 fixed | Weatherley 2018 Results page 58 |
+| `cov_wt_cl_noxide` (estimated power) | 0.450 | Weatherley 2018 Table 2 |
+| `cov_sexf_cl` (Metabolite-1 female effect) | -0.268 | Weatherley 2018 Table 2 (-26.8%) |
+| `cov_age_cl` (Metabolite-1 age slope) | -0.00633 L/h per year above 40 | Weatherley 2018 Table 2 |
+| `cov_sexf_cl_noxide` (Metabolite-2 female effect) | -0.341 | Weatherley 2018 Table 2 (-34.1%) |
 | IIV CV (Metabolite-1 CL / K12) | 33% / 249% | Weatherley 2018 Table 2 |
 | IIV CV (Metabolite-2 Vm / CLm) | 44% / 26% | Weatherley 2018 Table 2 |
 | IOV CV on F1 (modelled as IIV) | 23.8% | Weatherley 2018 Table 2 |
@@ -381,7 +381,7 @@ uses the published ini() estimates verbatim.
   equation explicitly. The packaged model interprets this as an
   additive offset on the typical CL, applied before the multiplicative
   female and allometric weight effects:
-  `tvcl = (exp(lcl) + e_age_cl * (AGE - 40)) * (1 + e_sexf_cl * SEXF) * (WT/70)^e_wt_cl`.
+  `tvcl = (exp(lcl) + cov_age_cl * (AGE - 40)) * (1 + cov_sexf_cl * SEXF) * (WT/70)^cov_wt_cl`.
   The published reference-subject AUCs of 1373 / 1875 ng*h/mL at 10 mg
   are reproduced under this ordering, but the exact NONMEM source
   code that would disambiguate the operator order was not available when

@@ -1,0 +1,9 @@
+names:
+- protective_antigen
+role: Plasma concentration of *Bacillus anthracis* protective antigen (PA), the toxin
+  component produced by the infecting bacteria, in a toxin-kinetic model. Not a dosed drug.
+example_models: Rubinson_2017_anthrax_pa.R
+notes: Spelled out because the two-letter `PA` does not identify the analyte. An endogenous
+  toxin, so it is not named `Cc`.
+gloss: canonical anthrax protective-antigen concentration output
+section: Paper-specific PD-endpoint output states

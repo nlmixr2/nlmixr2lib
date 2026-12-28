@@ -58,11 +58,11 @@ The same information is available programmatically via
 | `lvp` | log(599) L | Table 1 'Vp' |
 | `lq` | log(5.11) L/h | Table 1 'Qc/p' |
 | `lfdepot` | fixed(log(1)) | Table 1 'F reference' (fixed) |
-| `e_fed_medium_fdepot` | 0.532 | Table 1 'F medium' |
-| `e_fasted_asd_fdepot` | 0.151 | Table 1 'F medium-low' |
-| `e_fasted_nc_fdepot` | 0.056 | Table 1 'F low' |
-| `e_bmi_vc` | 0.041 per kg/m^2 | Table 1 'COV BMI, Vc'; linear form, centre 23.3 from control stream `$PK` |
-| `e_asd_highfat_ka` | 0.599 | Table 1 'k a,asd,HF' |
+| `cov_fed_medium_fdepot` | 0.532 | Table 1 'F medium' |
+| `cov_fasted_asd_fdepot` | 0.151 | Table 1 'F medium-low' |
+| `cov_fasted_nc_fdepot` | 0.056 | Table 1 'F low' |
+| `cov_bmi_vc` | 0.041 per kg/m^2 | Table 1 'COV BMI, Vc'; linear form, centre 23.3 from control stream `$PK` |
+| `cov_asd_highfat_ka` | 0.599 | Table 1 'k a,asd,HF' |
 | IIV Vc, ka, F (variances) | 0.0689, 0.0625, 0.391 | Table 1 IIV 26.7%, 25.4%, 69.2%; omega^2 = log(1 + CV^2) per Table 1 footnote a |
 | IIV Vc-ka, F-ka (covariances) | 0.0464, -0.0438 | Table 1 'Cor. IIV Vc-ka' 0.707, 'Cor. IIV F-ka' -0.280 |
 | IIV kel | 0.0551 | Table 1 IIV 23.8% |

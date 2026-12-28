@@ -91,7 +91,7 @@ confidence interval, alongside a 1000-run bootstrap.
 | `lka` (KA, 1/day) | 0.0136 | 0.0149 | S4 / S5 row `KA, 1/day` |
 | `lvmax` (Vmax, ug/mL/day) | 0.321 | 0.304 | S4 / S5 row `Vmax, mg/day` (unit corrected - see Errata) |
 | `lkm` (Km, ug/mL) | 0.0549 | 0.058 | S4 / S5 row `Km, ug/mL` |
-| `e_wt_cl` (exponent on WT/55.5) | 1.34 | 1.16 | S4 / S5 row `Weight on CL` and table footnote |
+| `cov_wt_cl` (exponent on WT/55.5) | 1.34 | 1.16 | S4 / S5 row `Weight on CL` and table footnote |
 | `etalcl` (omega^2) | 0.0573713 | 0.0343715 | S4 / S5 row `omega(CL),%` = 24.3% / 18.7% CV |
 | `etalvmax` (omega^2) | 0.1567849 | 0.2003587 | S4 / S5 row `omega(Vmax), %` = 41.2% / 47.1% CV |
 | `propSd` | 0.248 | 0.202 | S4 / S5 row `sigma (Prop), %` |

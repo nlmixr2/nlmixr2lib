@@ -59,10 +59,10 @@ V2 = 14.2, \quad Q = 0.464$$
 |----------------------|-------|-----------------|
 | Two-compartment, first-order elimination | -- | Results 2.2; Methods 4.2 |
 | `lcl` (CL at eGFR 91.1) | `log(3.52)` L/h | Table 2, final model (RSE 5%) |
-| `e_crcl_cl` (power exponent, eGFR on CL) | 0.229 | Table 2, final model (RSE 32%); power form, Methods 4.2 Eq. 2, Table 2 footnote and Supplementary Table S1 model 15 |
+| `cov_crcl_cl` (power exponent, eGFR on CL) | 0.229 | Table 2, final model (RSE 32%); power form, Methods 4.2 Eq. 2, Table 2 footnote and Supplementary Table S1 model 15 |
 | eGFR reference 91.1 mL/min/1.73 m^2 | -- | Results 2.2 ("population median eGFR of 91.1"); Table 2 footnote |
 | `lvc` (V1 at WT 51.1) | `log(14.4)` L | Table 2, final model (RSE 4%) |
-| `e_wt_vc` (power exponent, WT on V1) | 0.702 | Table 2, final model (RSE 17%); power form, Supplementary Table S1 model 15 |
+| `cov_wt_vc` (power exponent, WT on V1) | 0.702 | Table 2, final model (RSE 17%); power form, Supplementary Table S1 model 15 |
 | WT reference 51.1 kg | -- | Results 2.2 ("population median body weight of 51.1 kg"); Table 2 footnote |
 | `lvp` (V2) | `log(14.2)` L | Table 2, final model (RSE 34%) |
 | `lq` (Q) | `log(0.464)` L/h | Table 2, final model (RSE 25%) |

@@ -75,13 +75,13 @@ Tiraboschi_2025_amlitelimab <- function() {
     logitfdepot  <- log(0.888 / (1 - 0.888));        label("Typical subcutaneous bioavailability on the logit scale; linear F = 0.888 at population-median albumin 47 g/L (unitless)")  # Table S2 TVFsc = 0.888 on linear scale
 
     # Allometric exponents on body weight (reference 75 kg)
-    e_wt_cl <- 1.20;  label("Allometric exponent on linear clearance (unitless)")   # Table S2 BWT effect on CL
-    e_wt_vc <- 0.901; label("Allometric exponent on central volume (unitless)")     # Table S2 BWT effect on V1
-    e_wt_vp <- 0.350; label("Allometric exponent on peripheral volume (unitless)")  # Table S2 BWT effect on V2
+    cov_wt_cl <- 1.20;  label("Allometric exponent on linear clearance (unitless)")   # Table S2 BWT effect on CL
+    cov_wt_vc <- 0.901; label("Allometric exponent on central volume (unitless)")     # Table S2 BWT effect on V1
+    cov_wt_vp <- 0.350; label("Allometric exponent on peripheral volume (unitless)")  # Table S2 BWT effect on V2
 
     # Covariate effects — both additive on the linear scale per the source NONMEM control stream
-    e_easi_cl <- 0.00111; label("Additive SCORE_EASI effect on linear CL; L/day per SCORE_EASI unit (L/day)")                                                  # Table S2 BEASI effect on CL
-    e_alb_f1  <- 0.598;   label("Additive albumin effect on Fsc on the linear scale, per unit of (ALB/47 - 1) (fraction)")                  # Table S2 BALB effect on Fsc
+    cov_easi_cl <- 0.00111; label("Additive SCORE_EASI effect on linear CL; L/day per SCORE_EASI unit (L/day)")                                                  # Table S2 BEASI effect on CL
+    cov_alb_f1  <- 0.598;   label("Additive albumin effect on Fsc on the linear scale, per unit of (ALB/47 - 1) (fraction)")                  # Table S2 BALB effect on Fsc
 
     # Inter-individual variability — V1 and CL are a correlated BLOCK(2); V2, Fsc (logit), ALAG, Ka are diagonal
     etalvc + etalcl ~ c(0.0491,
@@ -98,9 +98,9 @@ Tiraboschi_2025_amlitelimab <- function() {
     # Individual PK parameters
     ka   <- exp(lka + etalka)
     # Linear CL: allometric on the structural term + additive SCORE_EASI effect (Tiraboschi 2025 Table S2 footnote e)
-    cl   <- exp(lcl + etalcl) * (WT / 75)^e_wt_cl + e_easi_cl * SCORE_EASI
-    vc   <- exp(lvc + etalvc) * (WT / 75)^e_wt_vc
-    vp   <- exp(lvp + etalvp) * (WT / 75)^e_wt_vp
+    cl   <- exp(lcl + etalcl) * (WT / 75)^cov_wt_cl + cov_easi_cl * SCORE_EASI
+    vc   <- exp(lvc + etalvc) * (WT / 75)^cov_wt_vc
+    vp   <- exp(lvp + etalvp) * (WT / 75)^cov_wt_vp
     q    <- exp(lq)
     vmax <- exp(lvmax)
     km   <- exp(lkm)
@@ -110,7 +110,7 @@ Tiraboschi_2025_amlitelimab <- function() {
     # (Tiraboschi 2025 Table S2 footnote f: Fsc = TVFsc + 0.598 * ((BALB/47) - 1); the source NONMEM code then uses
     # F1 = exp(PHI + ETAF1) / (1 + exp(PHI + ETAF1)) with PHI = log(Fsc / (1 - Fsc)).)
     f1_typ_lin <- expit(logitfdepot)
-    f1_cov_lin <- f1_typ_lin + e_alb_f1 * ((ALB / 47) - 1)
+    f1_cov_lin <- f1_typ_lin + cov_alb_f1 * ((ALB / 47) - 1)
     phi_f1     <- log(f1_cov_lin / (1 - f1_cov_lin))
     f1         <- expit(phi_f1 + etalogitfdepot)
 

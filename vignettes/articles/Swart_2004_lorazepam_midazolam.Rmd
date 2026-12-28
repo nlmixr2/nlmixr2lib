@@ -105,8 +105,8 @@ review; the underlying `.R` files are the authoritative record.
 | `Swart_2004_lorazepam.R` | `lvc = log(0.743)`      | V = 0.743 L                   | Table 4, Model-with-covariates |
 | `Swart_2004_lorazepam.R` | `lvp = log(155.257)`    | V2 = Vss(58) - V = 156 - 0.743 | Table 4 Vss = 156 - (age-58) * 2.07 |
 | `Swart_2004_lorazepam.R` | `lq = log(36.3)`        | Q = 36.3 L/h                  | Table 4, Model-with-covariates |
-| `Swart_2004_lorazepam.R` | `e_peep_cl = 0.417`     | PEEP-CL slope                 | Table 4 formula                |
-| `Swart_2004_lorazepam.R` | `e_age_vp = 2.07`       | AGE-Vss slope                 | Table 4 formula                |
+| `Swart_2004_lorazepam.R` | `cov_peep_cl = 0.417`     | PEEP-CL slope                 | Table 4 formula                |
+| `Swart_2004_lorazepam.R` | `cov_age_vp = 2.07`       | AGE-Vss slope                 | Table 4 formula                |
 | `Swart_2004_lorazepam.R` | omegas 0.334 / 2.78 / 0.93 / 0.86 / 0.45 | CV 63 / 389 / 124 / 117 / 75 % | Table 4, CV(%) column |
 | `Swart_2004_lorazepam.R` | `propSd = 0.154`        | 15.4 % proportional error     | Table 4                        |
 | `Swart_2004_midazolam.R` | `lcl_noalc = log(11.3)` | intercept 11.3 L/h at AGE = 57 | Table 5, Model-with-covariates |
@@ -114,8 +114,8 @@ review; the underlying `.R` files are the authoritative record.
 | `Swart_2004_midazolam.R` | `lvc = log(7.15)`       | V = 7.15 L                    | Table 5, Model-with-covariates |
 | `Swart_2004_midazolam.R` | `lvp = log(423.85)`     | V2 = Vss - V = 431 - 7.15     | Table 5 Vss = 431 L             |
 | `Swart_2004_midazolam.R` | `lq = log(40.8)`        | intercept 40.8 L/h at APACHE = 26 | Table 5, Model-with-covariates |
-| `Swart_2004_midazolam.R` | `e_age_cl = 0.145`      | AGE-CL slope (both strata)    | Table 5 formulas                |
-| `Swart_2004_midazolam.R` | `e_apache_q = 2.75`     | APACHE-Q slope                | Table 5 formula                 |
+| `Swart_2004_midazolam.R` | `cov_age_cl = 0.145`      | AGE-CL slope (both strata)    | Table 5 formulas                |
+| `Swart_2004_midazolam.R` | `cov_apache_q = 2.75`     | APACHE-Q slope                | Table 5 formula                 |
 | `Swart_2004_midazolam.R` | omegas 0.47 / 1.80 / 2.61 / 0.26 | CV 77 / 225 / 355 / 54 % | Table 5, CV(%) column |
 | `Swart_2004_midazolam.R` | `propSd = 0.309`, `addSd = 0.032` | 30.9 % + 32 ng/mL error | Table 5, Model-with-covariates |
 

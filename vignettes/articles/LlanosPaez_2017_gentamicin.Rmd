@@ -56,8 +56,8 @@ in some citations).
 | `lvc` (V1, L/70 kg)    | `log(21.6)`  | AAC Table 2 final-model V1 |
 | `lq` (Q, L/h/70 kg)    | `log(0.62)`  | AAC Table 2 final-model Q |
 | `lvp` (V2, L/70 kg)    | `log(13.8)`  | AAC Table 2 final-model V2 |
-| `e_ffm_cl_q` (FFM exponent on Q and GFR_mat) | `0.75` | AAC Table 2 footnote |
-| `e_creat_cl` (Scr exponent on CL) | `0.55` | AAC Table 2 covariate model `theta_Scr` |
+| `cov_ffm_cl_q` (FFM exponent on Q and GFR_mat) | `0.75` | AAC Table 2 footnote |
+| `cov_creat_cl` (Scr exponent on CL) | `0.55` | AAC Table 2 covariate model `theta_Scr` |
 | `pma50_gfr` (PMA half-maturation, weeks) | `55.4` | AAC Table 2 footnote |
 | `h_pma_gfr` (PMA Hill coefficient) | `3.33` | AAC Table 2 footnote |
 | `gfr_max_adult` (max GFR_mat, mL/min) | `112` | AAC Table 2 footnote |

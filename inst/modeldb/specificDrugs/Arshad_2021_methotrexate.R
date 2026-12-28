@@ -83,10 +83,10 @@ Arshad_2021_methotrexate <- function() {
     lq2 <- log(0.02); label("Intercompartmental clearance Q2, central-V3 (L/h)") # Arshad 2021 Table 3 Q2 = 0.02 L/h (RSE 51.38%)
 
     # Covariate effects on CL (Eq. 4 power form; values agree with Table 3)
-    e_creat_cl <- -0.49; label("Power exponent of serum creatinine (/0.74 mg/dL) on CL (unitless)") # Arshad 2021 Eq. 4 and Table 3 SCr = -0.49 (95% CI -0.31 to -0.08 as printed)
-    e_age_cl <- -0.18; label("Power exponent of age (/58 years) on CL (unitless)") # Arshad 2021 Eq. 4 and Table 3 Age = -0.18 (95% CI -0.30 to 0.05)
-    e_sexf_cl <- -0.16; label("Fractional change in CL for women (unitless)") # Arshad 2021 Eq. 4 and Table 3 Sex = -0.16 (95% CI -0.25 to -0.07)
-    e_bsa_cl <- 0.23; label("Power exponent of BSA (/1.73 m^2) on CL (unitless)") # Arshad 2021 Table 3 BSA = 0.23 (95% CI -0.33 to 0.67); Eq. 4 prints -0.23 (sign typo, see vignette)
+    cov_creat_cl <- -0.49; label("Power exponent of serum creatinine (/0.74 mg/dL) on CL (unitless)") # Arshad 2021 Eq. 4 and Table 3 SCr = -0.49 (95% CI -0.31 to -0.08 as printed)
+    cov_age_cl <- -0.18; label("Power exponent of age (/58 years) on CL (unitless)") # Arshad 2021 Eq. 4 and Table 3 Age = -0.18 (95% CI -0.30 to 0.05)
+    cov_sexf_cl <- -0.16; label("Fractional change in CL for women (unitless)") # Arshad 2021 Eq. 4 and Table 3 Sex = -0.16 (95% CI -0.25 to -0.07)
+    cov_bsa_cl <- 0.23; label("Power exponent of BSA (/1.73 m^2) on CL (unitless)") # Arshad 2021 Table 3 BSA = 0.23 (95% CI -0.33 to 0.67); Eq. 4 prints -0.23 (sign typo, see vignette)
 
     # Inter-individual variability (Table 3 omega^2, bootstrap medians)
     etalcl + etalvc ~ c(0.11, 0.29, 1.34) # Arshad 2021 Table 3 IIV CL 0.11, COV(CL,V1) 0.29, V1 1.34 (omega^2)
@@ -127,10 +127,10 @@ Arshad_2021_methotrexate <- function() {
     # 2. Individual parameters. Arshad 2021 Eq. 4:
     #    CL = 4.52 (SCr/0.74)^-0.49 (Age/58)^-0.18 (BSA/1.73)^0.23 (1 + Sex x -0.16)
     cl <- exp(lcl + etalcl + iov_cl) *
-      (CREAT / 0.74)^e_creat_cl *
-      (AGE / 58)^e_age_cl *
-      (BSA / 1.73)^e_bsa_cl *
-      (1 + e_sexf_cl * SEXF)
+      (CREAT / 0.74)^cov_creat_cl *
+      (AGE / 58)^cov_age_cl *
+      (BSA / 1.73)^cov_bsa_cl *
+      (1 + cov_sexf_cl * SEXF)
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp)
     vp2 <- exp(lvp2)

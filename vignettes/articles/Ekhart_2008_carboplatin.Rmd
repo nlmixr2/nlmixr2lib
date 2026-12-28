@@ -68,10 +68,10 @@ Per-parameter origin (also recorded as in-file comments next to each
 | `etalvc ~ 0.0208`    | log(1 + 0.145^2) | Ekhart 2008 Table 5, IIV V  = 14.5% CV (RSE 11.7%) |
 | `etalk12 ~ 0.2089`   | log(1 + 0.482^2) | Ekhart 2008 Table 5, IIV k12 = 48.2% CV (RSE 18.9%) |
 | `etalk21 ~ 0.1740`   | log(1 + 0.436^2) | Ekhart 2008 Table 5, IIV k21 = 43.6% CV (RSE 30.8%) |
-| `propSd`             | 0.197 | Ekhart 2008 Table 5, proportional residual error 19.7% (RSE 5.69%) |
+| `expSd`              | 0.197 | Ekhart 2008 Table 5, proportional residual error 19.7% (RSE 5.69%) |
 | `d/dt(central)`, `d/dt(peripheral1)` | n/a | Ekhart 2008 Methods 2.3 ("two-compartment model with first-order elimination from the central compartment") |
 | `Cc <- central / vc` | n/a | Standard linear-CL parameterisation; dose mg, volume L -> mg/L |
-| `Cc ~ prop(propSd)`  | n/a | Ekhart 2008 Methods 2.3 ("residual variability were modelled using a proportional error model" after logarithmic data transformation) |
+| `Cc ~ lnorm(expSd)`  | n/a | Ekhart 2008 Methods 2.3 ("residual variability were modelled using a proportional error model" after logarithmic data transformation) |
 
 # Virtual cohort
 
@@ -298,7 +298,7 @@ knitr::kable(
 
 The three rows should agree to within ~1-2% (the spread between
 typical and simulated reflects the 19.4% IIV on CL plus the 19.7%
-proportional residual error). Differences > 20% would indicate a
+log-scale residual error). Differences > 20% would indicate a
 parameter-translation error and should not be tuned away.
 
 # Assumptions and deviations
@@ -335,14 +335,11 @@ parameter-translation error and should not be tuned away.
   use-case this packaged model targets, IOV is omitted; consumers who
   need to reproduce the source's full variance decomposition should
   add IOV-multiplexed etas downstream.
-- **Residual error coded as proportional in linear space.** The source
-  fitted with FOCE-INTERACTION after logarithmic data transformation,
-  using a "proportional error model" reported as 19.7% (Table 5). In
-  nlmixr2 the `Cc ~ prop(propSd)` form represents y = f * (1 +
-  propSd * eps); with eps ~ N(0, 1) this is the linear-space
-  proportional model that NONMEM `Y = LOG(F) + EPS(1)` (additive on
-  log scale) collapses to in the linear domain. `propSd = 0.197`
-  matches the published 19.7% directly.
+- **Residual error is log-normal.** The source fitted with
+  FOCE-INTERACTION after logarithmic data transformation, using a
+  "proportional error model" reported as 19.7% (Table 5). An additive
+  error on log-transformed data is `Cc ~ lnorm(expSd)`, with
+  `expSd = 0.197`.
 - **Dose unit is mg.** All Ekhart 2008 dose statements are in mg or
   mg/m^2 (after multiplying by BSA). The model file declares
   `units = list(time = "hour", dosing = "mg", concentration = "mg/L")`

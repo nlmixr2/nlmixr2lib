@@ -78,8 +78,8 @@ fulvestrant in 33.6% and another agent in 9.8% of the popPK cohort (Table 2).
 | `lcl` | 57.13 L/h | Table 3, final model |
 | `lvc` (fixed) | 1580 L | Table 3; fixed to Royer 2021 (Section 3.2) |
 | `ltlag` (fixed) | 0.658 h | Table 3 ("T lag (h) (fix)") |
-| `e_crcl_cl`, centring value | 0.44, 71.6 mL/min | Table 3 |
-| `e_alp_cl`, centring value | -0.14, 88.6 U/L | Table 3 |
+| `cov_crcl_cl`, centring value | 0.44, 71.6 mL/min | Table 3 |
+| `cov_alp_cl`, centring value | -0.14, 88.6 U/L | Table 3 |
 | Power covariate form `(COV / COVmed)^beta` | -- | Section 2.6, Equation 1 |
 | `etalcl` | 32.6% CV | Table 3 |
 | CV to variance, `CV = sqrt(exp(omega^2) - 1)` | -- | Section 2.5 |
@@ -91,7 +91,7 @@ fulvestrant in 33.6% and another agent in 9.8% of the popPK cohort (Table 2).
 | `lslope` | 0.0011 L/ug | Table 4 |
 | `lmtt` | 5.29 days (126.96 h) | Table 4 |
 | `lgamma` | 0.103 | Table 4 |
-| `e_age_circ0`, centring value | 0.465, 63.7 years | Table 4 |
+| `cov_age_circ0`, centring value | 0.465, 63.7 years | Table 4 |
 | `etalcirc0`, `etalslope`, `etalmtt` | 29.6%, 28.8%, 17.9% CV | Table 4 |
 | `expSd_ANC` (additive on log ANC) | 0.34 | Table 4; Section 2.4 |
 

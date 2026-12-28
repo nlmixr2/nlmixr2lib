@@ -320,7 +320,7 @@ OlssonGisleskog_2025_ibrutinib <- function() {
     lq    <- log(1128) ; label("Apparent intercompartmental clearance Q/F (L/h)")           # Table 2 final Q/F = 1128 L/h (%SEM 10.9; previous 709)
     lvp   <- log(6673) ; label("Apparent peripheral volume of distribution V3/F (L)")       # Table 2 final V3/F = 6673 L (%SEM 8.30; previous 8660). V2/F + V3/F = 7286 L, the Vss quoted in Results 3.1, and 7286/9096 = 0.80, matching the stated 20% reduction
     lka   <- log(0.719); label("First-order absorption rate constant ka (1/h)")             # Table 2 final ka = 0.719 1/h (%SEM 14.1; previous 0.451)
-    lalag <- log(0.167); label("Absorption lag time ALAG1 (h)")                             # Table 2 final ALAG1 = 0.167 h (%SEM 21.38; previous 0.226, and 0.167/0.226 = 0.74, matching the stated 26% shorter Tlag in Results 3.1)
+    ltlag <- log(0.167); label("Absorption lag time ALAG1 (h)")                             # Table 2 final ALAG1 = 0.167 h (%SEM 21.38; previous 0.226, and 0.167/0.226 = 0.74, matching the stated 26% shorter Tlag in Results 3.1)
 
     # D1, the duration of the zero-order input into the gut compartment, is
     # tabulated as two absolute values rather than as a covariate ratio, so
@@ -348,9 +348,9 @@ OlssonGisleskog_2025_ibrutinib <- function() {
     # minimization terminated due to rounding errors".
     # -----------------------------------------------------------------------
     lfdepot                    <- fixed(log(1))     ; label("Relative bioavailability F1 in the reference (modified-fasting or fed) state (unitless)")  # Table 2 "F1 mod fast/fed (fixed)" = 1 FIX
-    e_fasted_strict_fdepot     <- fixed(0.666)      ; label("Strict-fasting multiplicative effect on F1 (unitless)")                            # Table 2 "F1 fast" = 0.666 FIX -- a 33.4% lower relative bioavailability than the modified-fasting/fed reference
-    e_conmed_cyp3a4_inh_fdepot <- fixed(1.59)       ; label("Concomitant CYP3A inhibitor multiplicative effect on F1 (unitless)")                # Table 2 "Effect of CYP3A inhibitors (ratio)" = 1.59 FIX in the final model (1.59, %SEM 4.82, when estimated in the previous model); Discussion paragraph 8 restates it as "a 59% increase in bioavailability"
-    e_age_fdepot               <- fixed(0.699)      ; label("Power effect of age on F1; reference 65 years (unitless)")                       # Table 2 "Effect of age (power)" = 0.699 FIX in the final model (0.699, %SEM 19.2, when estimated in the previous model). The 65-year centering is NOT reported and was back-solved -- see the vignette Errata
+    cov_fasted_strict_fdepot     <- fixed(0.666)      ; label("Strict-fasting multiplicative effect on F1 (unitless)")                            # Table 2 "F1 fast" = 0.666 FIX -- a 33.4% lower relative bioavailability than the modified-fasting/fed reference
+    cov_conmed_cyp3a4_inh_fdepot <- fixed(1.59)       ; label("Concomitant CYP3A inhibitor multiplicative effect on F1 (unitless)")                # Table 2 "Effect of CYP3A inhibitors (ratio)" = 1.59 FIX in the final model (1.59, %SEM 4.82, when estimated in the previous model); Discussion paragraph 8 restates it as "a 59% increase in bioavailability"
+    cov_age_fdepot               <- fixed(0.699)      ; label("Power effect of age on F1; reference 65 years (unitless)")                       # Table 2 "Effect of age (power)" = 0.699 FIX in the final model (0.699, %SEM 19.2, when estimated in the previous model). The 65-year centering is NOT reported and was back-solved -- see the vignette Errata
 
     # -----------------------------------------------------------------------
     # Between-subject variability. Table 2 reports BSV as "%CV" for exactly
@@ -389,7 +389,7 @@ OlssonGisleskog_2025_ibrutinib <- function() {
     etalvc     ~ 1.0222912  ; label("BSV on V2/F")   # Table 2 final V2/F BSV = 133.4 %CV (%SEM 10.41; previous 154.6); shrinkage 39%
     etalq      ~ 0.2644544  ; label("BSV on Q/F")    # Table 2 final Q/F BSV = 55.02 %CV (%SEM 14.45; previous 64.9); shrinkage 65%
     etalvp     ~ 0.0741337  ; label("BSV on V3/F")   # Table 2 final V3/F BSV = 27.74 %CV (%SEM 14.07; previous 56.0); shrinkage 66%
-    etalalag   ~ 0.3804510  ; label("BSV on ALAG1")  # Table 2 final ALAG1 BSV = 68.04 %CV (%SEM 12.62; previous 72.5); shrinkage 67%
+    etaltlag   ~ 0.3804510  ; label("BSV on ALAG1")  # Table 2 final ALAG1 BSV = 68.04 %CV (%SEM 12.62; previous 72.5); shrinkage 67%
     etalfdepot ~ 0.3582763  ; label("BSV on F1")     # Table 2 final F1 BSV = 65.64 %CV (%SEM 5.37; previous 67.5); shrinkage 97%
 
     # -----------------------------------------------------------------------
@@ -421,7 +421,7 @@ OlssonGisleskog_2025_ibrutinib <- function() {
     q   <- exp(lq + etalq)
     vp  <- exp(lvp + etalvp)
     ka  <- exp(lka)
-    tlag <- exp(lalag + etalalag)
+    tlag <- exp(ltlag + etaltlag)
 
     # Zero-order input duration: 2.45 h fasting or modified fasting, 3.29 h
     # fed. FED is binary, so mixing the two absolute durations linearly
@@ -436,9 +436,9 @@ OlssonGisleskog_2025_ibrutinib <- function() {
     # each collapses to 1 in its reference category, which is the
     # algebraically identical multiplicative-ratio form the paper prints.
     f1 <- exp(lfdepot + etalfdepot) *
-      e_fasted_strict_fdepot^FASTED_STRICT *
-      e_conmed_cyp3a4_inh_fdepot^CONMED_CYP3A4_INH *
-      (AGE / 65)^e_age_fdepot
+      cov_fasted_strict_fdepot^FASTED_STRICT *
+      cov_conmed_cyp3a4_inh_fdepot^CONMED_CYP3A4_INH *
+      (AGE / 65)^cov_age_fdepot
 
     # 2. Micro-constants for the two-compartment system.
     kel <- cl / vc

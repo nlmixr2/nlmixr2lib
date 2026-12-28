@@ -140,12 +140,12 @@ Koh_2025_aspirin <- function() {
     # conversion to SA, so apparent ASA clearance is kmet * vc.
     lkmet     <- log(2.97); label("ASA-to-SA systemic metabolism rate constant k34 (1/h)")   # Koh 2025 Table 1: k34 = 2.97 1/h, RSE 11.7%
     lvc       <- log(23.51); label("Apparent ASA central volume V3/F (L)")                   # Koh 2025 Table 1: V3/F = 23.51 L, RSE 12.3%
-    e_wt_kmet <- 1.31; label("Power exponent of WT/68.35 on kmet (unitless)")                # Koh 2025 Table 1: beta weight_k34 = 1.31, RSE 30.9%
+    cov_wt_kmet <- 1.31; label("Power exponent of WT/68.35 on kmet (unitless)")                # Koh 2025 Table 1: beta weight_k34 = 1.31, RSE 30.9%
 
     # -----------------------------------------------------------------
     # SA disposition (two compartments).
     lcl_sa     <- log(2.76); label("Apparent SA clearance CLm/F (L/h)")                      # Koh 2025 Table 1: CLm/F = 2.76 L/h, RSE 3.86%
-    e_wt_cl_sa <- 1.42; label("Power exponent of WT/68.35 on cl_sa (unitless)")              # Koh 2025 Table 1: beta weight_CLm = 1.42, RSE 22.8%
+    cov_wt_cl_sa <- 1.42; label("Power exponent of WT/68.35 on cl_sa (unitless)")              # Koh 2025 Table 1: beta weight_CLm = 1.42, RSE 22.8%
     lvc_sa     <- log(7.5); label("Apparent SA central volume V4/F (L)")                     # Koh 2025 Table 1: V4/F = 7.5 L, RSE 2.6%
     lq_sa      <- fixed(log(0.08)); label("Apparent SA inter-compartmental clearance Q/F (L/h)")  # Koh 2025 Table 1: Q/F = 0.08 L/h, no RSE (fixed from Dings & Lehr, ref 14)
     lvp_sa     <- fixed(log(1.98)); label("Apparent SA peripheral volume V5/F (L)")               # Koh 2025 Table 1: V5/F = 1.98 L, no RSE (fixed from Dings & Lehr, ref 14)
@@ -216,10 +216,10 @@ Koh_2025_aspirin <- function() {
     k_presystemic_central    <- exp(lk_presystemic_central)
     k_presystemic_central_sa <- exp(lk_presystemic_central_sa)
 
-    kmet  <- exp(lkmet + etalkmet) * (WT / 68.35)^e_wt_kmet
+    kmet  <- exp(lkmet + etalkmet) * (WT / 68.35)^cov_wt_kmet
     vc    <- exp(lvc)
 
-    cl_sa <- exp(lcl_sa + etalcl_sa) * (WT / 68.35)^e_wt_cl_sa
+    cl_sa <- exp(lcl_sa + etalcl_sa) * (WT / 68.35)^cov_wt_cl_sa
     vc_sa <- exp(lvc_sa)
     q_sa  <- exp(lq_sa)
     vp_sa <- exp(lvp_sa)

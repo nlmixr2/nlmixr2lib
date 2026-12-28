@@ -103,8 +103,8 @@ Chandasana_2023_dolutegravir <- function() {
     lka <- log(0.854); label("Absorption rate constant Ka, film-coated tablet (1/h)")                 # Chandasana 2023 Table 2: KA, FCT = 0.854 1/h (95% CI 0.686-1.06, %RSE 11.2)
 
     # Allometric weight exponents; both estimated, neither fixed at 0.75 / 1.0.
-    e_wt_cl <- 0.455; label("Power exponent of body weight on CL/F, reference 70 kg (unitless)")  # Chandasana 2023 Table 2: CL/F~WT = 0.455 (95% CI 0.418-0.492, %RSE 4.15)
-    e_wt_vc <- 0.556; label("Power exponent of body weight on V/F, reference 70 kg (unitless)")   # Chandasana 2023 Table 2: V/F~WT = 0.556 (95% CI 0.514-0.598, %RSE 3.87). Sect. 3.2 prints 0.566 in prose, a typographical slip: the tabulated point estimate and its 95% CI both centre on 0.556.
+    cov_wt_cl <- 0.455; label("Power exponent of body weight on CL/F, reference 70 kg (unitless)")  # Chandasana 2023 Table 2: CL/F~WT = 0.455 (95% CI 0.418-0.492, %RSE 4.15)
+    cov_wt_vc <- 0.556; label("Power exponent of body weight on V/F, reference 70 kg (unitless)")   # Chandasana 2023 Table 2: V/F~WT = 0.556 (95% CI 0.514-0.598, %RSE 3.87). Sect. 3.2 prints 0.566 in prose, a typographical slip: the tabulated point estimate and its 95% CI both centre on 0.556.
 
     # Sigmoidal enzyme-maturation function on CL/F, in postmenstrual WEEKS:
     #   FMAT = PMA^hill_mat / (PMA^hill_mat + tmat50^hill_mat)
@@ -117,14 +117,14 @@ Chandasana_2023_dolutegravir <- function() {
     # to the film-coated tablet, not an absolute Ka: the control stream forms
     # KAFORM = THETA(17)**FORMK and KA = EXP(MU_3 + ETA(3)) * IOVKA * KAFORM,
     # so Ka for the dispersible tablet / granules is 0.854 * 2.04 = 1.74 1/h.
-    e_form_dt_ka <- log(2.04); label("log ratio of the dispersible-tablet / granule absorption rate constant to the film-coated-tablet value; exp = 2.04 (unitless)")  # Chandasana 2023 Table 2: KA~DT and granules = 2.04 (95% CI 1.41-2.67, %RSE 15.7); covariate-relationship block: KA (DT and granules) = 1.74 (95% CI 1.20-2.28) = 0.854 x 2.04. Table S1 tabulates 1.74 (1.20-2.28).
+    cov_form_dt_ka <- log(2.04); label("log ratio of the dispersible-tablet / granule absorption rate constant to the film-coated-tablet value; exp = 2.04 (unitless)")  # Chandasana 2023 Table 2: KA~DT and granules = 2.04 (95% CI 1.41-2.67, %RSE 15.7); covariate-relationship block: KA (DT and granules) = 1.74 (95% CI 1.20-2.28) = 0.854 x 2.04. Table S1 tabulates 1.74 (1.20-2.28).
 
     # Formulation and food effects on relative bioavailability, both
     # multiplicative ratios to the fasted film-coated tablet (F = 1 FIX), and
     # both applied independently of each other: the control stream forms
     # F1 = 1 * THETA(4)**SFLAG * THETA(9)**FFLAG.
-    e_food_fdepot    <- log(1.10); label("log relative bioavailability when dosed without regard to food, any formulation; exp = 1.10 (unitless)")  # Chandasana 2023 Table 2: F, without regard to food, FCT = 1.10 (95% CI 1.03-1.17, %RSE 3.03); control stream THETA(4), not gated on formulation
-    e_form_dt_fdepot <- log(1.53); label("log relative bioavailability of the dispersible tablet / granules versus the film-coated tablet; exp = 1.53 (unitless)") # Chandasana 2023 Table 2: F, fasted DT/granules = 1.53 (95% CI 1.43-1.63, %RSE 3.26); control stream THETA(9)
+    cov_food_fdepot    <- log(1.10); label("log relative bioavailability when dosed without regard to food, any formulation; exp = 1.10 (unitless)")  # Chandasana 2023 Table 2: F, without regard to food, FCT = 1.10 (95% CI 1.03-1.17, %RSE 3.03); control stream THETA(4), not gated on formulation
+    cov_form_dt_fdepot <- log(1.53); label("log relative bioavailability of the dispersible tablet / granules versus the film-coated tablet; exp = 1.53 (unitless)") # Chandasana 2023 Table 2: F, fasted DT/granules = 1.53 (95% CI 1.43-1.63, %RSE 3.26); control stream THETA(9)
 
     # IIV - a full 3x3 NONMEM $OMEGA BLOCK(3) on log-CL/F, log-V/F and log-Ka.
     # Chandasana 2023 Table 2 reports the omega^2 variances and the three
@@ -181,12 +181,12 @@ Chandasana_2023_dolutegravir <- function() {
     # the fasted film-coated tablet (F = 1 FIX). The two ratios multiply:
     # fasted FCT 1.00, FCT without regard to food 1.10, fasted DT/granules 1.53,
     # DT/granules without regard to food 1.68.
-    frel <- exp(e_food_fdepot * FED + e_form_dt_fdepot * FORM_DTG_DT)
+    frel <- exp(cov_food_fdepot * FED + cov_form_dt_fdepot * FORM_DTG_DT)
 
     # Individual PK parameters at the 70 kg reference.
-    ka <- exp(lka + e_form_dt_ka * FORM_DTG_DT + etalka + iov_ka)
-    cl <- exp(lcl + etalcl + iov_cl) * (WT / 70)^e_wt_cl * fmat
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    ka <- exp(lka + cov_form_dt_ka * FORM_DTG_DT + etalka + iov_ka)
+    cl <- exp(lcl + etalcl + iov_cl) * (WT / 70)^cov_wt_cl * fmat
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
 
     kel <- cl / vc
 

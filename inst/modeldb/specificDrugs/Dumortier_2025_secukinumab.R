@@ -100,10 +100,10 @@ Dumortier_2025_secukinumab <- function() {
     lka <- fixed(log(0.18)); label("SC absorption rate constant (1/day)") # Table S3 'KA, 1/day' 0.18 (fixed); control stream '(0.18 FIX)'; value from Bruin 2017 psoriasis model
     lfdepot <- log(0.783); label("SC bioavailability (fraction)") # Table S3 'F1, bioavailability' 0.783 (RSE 0.789%)
 
-    e_wt_cl <- 0.892; label("Power exponent of body weight on CL (unitless)") # Table S3 'CL ~weight' 0.892 (RSE 2.32%)
-    e_wt_vc <- 0.651; label("Power exponent of body weight on Vc (unitless)") # Table S3 'Vc ~weight' 0.651 (RSE 7.51%)
-    e_wt_vp <- 0.712; label("Power exponent of body weight on Vp (unitless)") # Table S3 'Vp ~weight' 0.712 (RSE 8.02%)
-    e_race_asian_cl <- 1.13; label("Multiplicative factor on CL for Asian patients (unitless)") # Table S3 'CL ~Asian' 1.13 (RSE 1.18%)
+    cov_wt_cl <- 0.892; label("Power exponent of body weight on CL (unitless)") # Table S3 'CL ~weight' 0.892 (RSE 2.32%)
+    cov_wt_vc <- 0.651; label("Power exponent of body weight on Vc (unitless)") # Table S3 'Vc ~weight' 0.651 (RSE 7.51%)
+    cov_wt_vp <- 0.712; label("Power exponent of body weight on Vp (unitless)") # Table S3 'Vp ~weight' 0.712 (RSE 8.02%)
+    cov_race_asian_cl <- 1.13; label("Multiplicative factor on CL for Asian patients (unitless)") # Table S3 'CL ~Asian' 1.13 (RSE 1.18%)
 
     # Table S3 inter-individual variances (CV% = sqrt(variance) x 100).
     etalcl + etalvc ~ c(0.0912, 0.0489, 0.0691) # Table S3 omega2 CL 0.0912, cov 0.0489 (R = 0.62), omega2 Vc 0.0691
@@ -113,12 +113,12 @@ Dumortier_2025_secukinumab <- function() {
   })
 
   model({
-    asian_cl <- e_race_asian_cl^RACE_ASIAN
+    asian_cl <- cov_race_asian_cl^RACE_ASIAN
 
-    cl <- exp(lcl + etalcl) * (WT / 84)^e_wt_cl * asian_cl
-    vc <- exp(lvc + etalvc) * (WT / 84)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 84)^cov_wt_cl * asian_cl
+    vc <- exp(lvc + etalvc) * (WT / 84)^cov_wt_vc
     q <- exp(lq)
-    vp <- exp(lvp + etalvp) * (WT / 84)^e_wt_vp
+    vp <- exp(lvp + etalvp) * (WT / 84)^cov_wt_vp
     ka <- exp(lka)
 
     kel <- cl / vc

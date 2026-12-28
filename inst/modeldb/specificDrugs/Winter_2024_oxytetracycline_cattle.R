@@ -133,12 +133,12 @@ Winter_2024_oxytetracycline_cattle <- function() {
     # with adults coded 0 (reference) and calves coded 1. All six effects
     # were significantly different from 0 (Winter 2024 section 3.2).
     # ------------------------------------------------------------------
-    e_child_vc  <- 0.320 ; label("Effect of calf age cohort on V1, exponential scale (unitless)")     # Winter 2024 Table 1 dadult_calfV1 = 0.320 (footnote d: V1 calves = 126 * exp(0.320) = 174 mL/kg)
-    e_child_vp  <- 0.159 ; label("Effect of calf age cohort on V2, exponential scale (unitless)")     # Winter 2024 Table 1 dadult_calfV2 = 0.159 (footnote e: V2 calves = 914 * exp(0.159) = 1,071 mL/kg)
-    e_child_vp2 <- 0.358 ; label("Effect of calf age cohort on V3, exponential scale (unitless)")     # Winter 2024 Table 1 dadult_calfV3 = 0.358 (footnote f: V3 calves = 2,564 * exp(0.358) = 3,669 mL/kg)
-    e_child_cl  <- 0.548 ; label("Effect of calf age cohort on Cl, exponential scale (unitless)")     # Winter 2024 Table 1 dadult_calfCl = 0.548 (footnote a: Cl calves = 62.67 * exp(0.548) = 108.4 mL/kg/h)
-    e_child_q   <- 0.190 ; label("Effect of calf age cohort on Cld2, exponential scale (unitless)")   # Winter 2024 Table 1 dadult_calfCld2 = 0.190 (footnote b: Cld2 calves = 485 * exp(0.190) = 586 mL/kg/h)
-    e_child_q2  <- 0.293 ; label("Effect of calf age cohort on Cld3, exponential scale (unitless)")   # Winter 2024 Table 1 dadult_calfCld3 = 0.293 (footnote c: Cld3 calves = 19.96 * exp(0.293) = 26.76 mL/kg/h)
+    cov_child_vc  <- 0.320 ; label("Effect of calf age cohort on V1, exponential scale (unitless)")     # Winter 2024 Table 1 dadult_calfV1 = 0.320 (footnote d: V1 calves = 126 * exp(0.320) = 174 mL/kg)
+    cov_child_vp  <- 0.159 ; label("Effect of calf age cohort on V2, exponential scale (unitless)")     # Winter 2024 Table 1 dadult_calfV2 = 0.159 (footnote e: V2 calves = 914 * exp(0.159) = 1,071 mL/kg)
+    cov_child_vp2 <- 0.358 ; label("Effect of calf age cohort on V3, exponential scale (unitless)")     # Winter 2024 Table 1 dadult_calfV3 = 0.358 (footnote f: V3 calves = 2,564 * exp(0.358) = 3,669 mL/kg)
+    cov_child_cl  <- 0.548 ; label("Effect of calf age cohort on Cl, exponential scale (unitless)")     # Winter 2024 Table 1 dadult_calfCl = 0.548 (footnote a: Cl calves = 62.67 * exp(0.548) = 108.4 mL/kg/h)
+    cov_child_q   <- 0.190 ; label("Effect of calf age cohort on Cld2, exponential scale (unitless)")   # Winter 2024 Table 1 dadult_calfCld2 = 0.190 (footnote b: Cld2 calves = 485 * exp(0.190) = 586 mL/kg/h)
+    cov_child_q2  <- 0.293 ; label("Effect of calf age cohort on Cld3, exponential scale (unitless)")   # Winter 2024 Table 1 dadult_calfCld3 = 0.293 (footnote c: Cld3 calves = 19.96 * exp(0.293) = 26.76 mL/kg/h)
 
     # ------------------------------------------------------------------
     # Interindividual variability -- Winter 2024 Table 2 "Omega" block.
@@ -190,12 +190,12 @@ Winter_2024_oxytetracycline_cattle <- function() {
     # on the log scale, which is identical to the source's multiplicative
     # form P = tvP * exp(d * CHILD) * exp(eta) (Winter 2024 Equation 1;
     # Supplementary Data S1 stparm lines).
-    vc   <- exp(lvc  + e_child_vc  * CHILD + etalvc)
-    vp   <- exp(lvp  + e_child_vp  * CHILD + etalvp)
-    vp2  <- exp(lvp2 + e_child_vp2 * CHILD + etalvp2)
-    cl   <- exp(lcl  + e_child_cl  * CHILD + etalcl)
-    q    <- exp(lq   + e_child_q   * CHILD + etalq)
-    q2   <- exp(lq2  + e_child_q2  * CHILD + etalq2)
+    vc   <- exp(lvc  + cov_child_vc  * CHILD + etalvc)
+    vp   <- exp(lvp  + cov_child_vp  * CHILD + etalvp)
+    vp2  <- exp(lvp2 + cov_child_vp2 * CHILD + etalvp2)
+    cl   <- exp(lcl  + cov_child_cl  * CHILD + etalcl)
+    q    <- exp(lq   + cov_child_q   * CHILD + etalq)
+    q2   <- exp(lq2  + cov_child_q2  * CHILD + etalq2)
     ka1  <- exp(lka1  + etalka1)
     ka2  <- exp(lka2  + etalka2)
     tlag <- exp(ltlag + etaltlag)

@@ -120,28 +120,28 @@ Zhang_2019b_nivolumab <- function() {
     # The exponential terms are written without their indicators in the printed
     # equation; each applies only to the subjects in that category, with the
     # reference patient of the Figure 1 caption carrying none of them.
-    e_wt_cl <- 0.529
+    cov_wt_cl <- 0.529
     label("Power exponent of WT on CL (unitless)") # Zhang 2019 Table S7: CLBBWT (theta7) = 0.529
-    e_crcl_cl <- 0.132
+    cov_crcl_cl <- 0.132
     label("Power exponent of CRCL (eGFR) on CL (unitless)") # Zhang 2019 Table S7: CLGFR (theta9) = 0.132
-    e_sexf_cl <- -0.182
+    cov_sexf_cl <- -0.182
     label("Exponential coefficient of female sex on CL (unitless)") # Zhang 2019 Table S7: CLSEX (theta12) = -0.182
-    e_ecog_ge1_cl <- 0.138
+    cov_ecog_ge1_cl <- 0.138
     label("Exponential coefficient of ECOG PS > 0 on CL (unitless)") # Zhang 2019 Table S7: CLPS (theta13) = 0.138
-    e_tumtp_npc_cl <- 0.0889
+    cov_tumtp_npc_cl <- 0.0889
     label("Exponential coefficient of NPC tumor type on CL, versus NSCLC (unitless)") # Zhang 2019 Table S7: CLNPC (theta14) = 0.0889
-    e_tumtp_other_cl <- 0.0718
+    cov_tumtp_other_cl <- 0.0718
     label("Exponential coefficient of other tumor types on CL, versus NSCLC (unitless)") # Zhang 2019 Table S7: CLOTH (theta15) = 0.0718
-    e_race_black_cl <- -0.00409
+    cov_race_black_cl <- -0.00409
     label("Exponential coefficient of Black race on CL (unitless)") # Zhang 2019 Table S7: CLRAAA (theta27) = -0.00409
-    e_race_asian_cl <- -0.0891
+    cov_race_asian_cl <- -0.0891
     label("Exponential coefficient of Asian race on CL (unitless)") # Zhang 2019 Table S7: CLRAAS (theta28) = -0.0891
 
     # Covariate effects on Vc. Only body weight and sex were retained; Q and Vp
     # carry no covariates in this analysis (Table S7 has no QBBWT / VPBBWT row).
-    e_wt_vc <- 0.740
+    cov_wt_vc <- 0.740
     label("Power exponent of WT on VC (unitless)") # Zhang 2019 Table S7: VCBBWT (theta17) = 0.740
-    e_sexf_vc <- -0.132
+    cov_sexf_vc <- -0.132
     label("Exponential coefficient of female sex on VC (unitless)") # Zhang 2019 Table S7: VCSEX (theta18) = -0.132
 
     # Time-varying clearance: sigmoidal Emax function of time since the start of
@@ -193,18 +193,18 @@ Zhang_2019b_nivolumab <- function() {
     # WT 80 kg, eGFR 90 mL/min/1.73 m^2, male, ECOG PS 0, white/other race,
     # NSCLC (Zhang 2019 Figure 1 caption).
     cl_base <- exp(lcl + etalcl) *
-      (WT / 80)^e_wt_cl *
-      (CRCL / 90)^e_crcl_cl *
-      exp(e_sexf_cl * SEXF) *
-      exp(e_ecog_ge1_cl * ECOG_GE1) *
-      exp(e_race_black_cl * RACE_BLACK) *
-      exp(e_race_asian_cl * RACE_ASIAN) *
-      exp(e_tumtp_npc_cl * TUMTP_NPC) *
-      exp(e_tumtp_other_cl * TUMTP_OTHER)
+      (WT / 80)^cov_wt_cl *
+      (CRCL / 90)^cov_crcl_cl *
+      exp(cov_sexf_cl * SEXF) *
+      exp(cov_ecog_ge1_cl * ECOG_GE1) *
+      exp(cov_race_black_cl * RACE_BLACK) *
+      exp(cov_race_asian_cl * RACE_ASIAN) *
+      exp(cov_tumtp_npc_cl * TUMTP_NPC) *
+      exp(cov_tumtp_other_cl * TUMTP_OTHER)
 
     vc <- exp(lvc + etalvc) *
-      (WT / 80)^e_wt_vc *
-      exp(e_sexf_vc * SEXF)
+      (WT / 80)^cov_wt_vc *
+      exp(cov_sexf_vc * SEXF)
 
     # Q and Vp are covariate-free in this analysis.
     q <- exp(lq)

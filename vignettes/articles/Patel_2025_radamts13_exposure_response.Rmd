@@ -118,10 +118,10 @@ Supplementary Information.
 | `lvc` | 2.69 L | Table 1, "Central volume of distribution, L" (RSE 4.99%) |
 | `lq` | 0.0456 L/h | Table 1, "Peripheral clearance, L/h" (RSE 12.1%) |
 | `lvp` | 3.71 L | Table 1, "Peripheral volume of distribution, L" (RSE 51.4%) |
-| `e_wt_cl` | 0.75, fixed | Table 1, "x (WT/68.7)^0.75" rows; Methods "Fixed allometric exponents were used" |
-| `e_wt_vc` | 1.0, fixed | Table 1, "x (WT/68.7)^1.0" rows |
-| `e_trt_pbt` | -0.390 | Table 1, "x (1-0.390) if PBT" (RSE 6.14%) |
-| `e_trt_pdvw` | -0.933 | Table 1, "x (1-0.933) if FVIII:VWF concentrates" (RSE 2.06%) |
+| `cov_wt_cl` | 0.75, fixed | Table 1, "x (WT/68.7)^0.75" rows; Methods "Fixed allometric exponents were used" |
+| `cov_wt_vc` | 1.0, fixed | Table 1, "x (WT/68.7)^1.0" rows |
+| `cov_trt_pbt` | -0.390 | Table 1, "x (1-0.390) if PBT" (RSE 6.14%) |
+| `cov_trt_pdvw` | -0.933 | Table 1, "x (1-0.933) if FVIII:VWF concentrates" (RSE 2.06%) |
 | `etalcl` | 0.1238 (var) | Table 1, IIV on CL = 36.3% CV, back-transformed via Table 1 footnote a |
 | `etalvc` | 0.0625 (var) | Table 1, IIV on Vc = 25.4% CV, back-transformed via Table 1 footnote a |
 | `addSd` | 79.9 IU/L | Table 1, "Error model, Additive (IU/L): 79.9" |

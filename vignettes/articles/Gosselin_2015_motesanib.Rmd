@@ -83,17 +83,17 @@ final population estimates in Gosselin 2015 Table 3, column "Typical Values
 | `lvp` | 195 L | Table 3, "Vp/F (L)" |
 | `lcl_m4` | 35.8 L/h (non-Asian, twice daily) | Table 3, "CLM4/FM4 (L/h) = 35.8 for non-Asian" |
 | `lvc_m4` | 1330 L (men, twice daily) | Table 3, "VM4/FM4 (L) = 1330 for men" |
-| `e_alb_cl` | 0.971 | Table 3, "ALB on CL/F = (ALB/39)^0.971" |
-| `e_sexf_cl` | 0.882 | Table 3, "Sex on CL/F, 0.882 for women" |
-| `e_alb_vc` | 1.66 | Table 3, "ALB on Vc/F = (ALB/39)^1.66" |
-| `e_alp_vc` | -0.217 | Table 3, "ALP on Vc/F = (ALP/101)^-0.217" |
-| `e_wt_vc` | 0.612 | Table 3, "WT on Vc/F = (WT/68.3)^0.612" |
-| `e_fed_highfat_ka` | 0.0245 | Table 3, "Diet on Ka" |
-| `e_fed_highfat_tlag` | 1.079 | Table 3, "Diet on lag time" |
-| `e_race_asian_cl_m4` | 1.4 | Table 3, "Asian on CLM4/FM4, 1.4 for Asian" |
-| `e_regi_qd_cl_m4` | 1.52 | Table 3, "Dosing interval on CLM4/FM4, 1.52 for once-daily dose" |
-| `e_sexf_vc_m4` | 0.57 | Table 3, "Sex on VM4/FM4, 0.57 for women" |
-| `e_regi_qd_vc_m4` | 0.45 | Table 3, "Dosing interval on VM4/FM4, 0.45 for once-daily dose" |
+| `cov_alb_cl` | 0.971 | Table 3, "ALB on CL/F = (ALB/39)^0.971" |
+| `cov_sexf_cl` | 0.882 | Table 3, "Sex on CL/F, 0.882 for women" |
+| `cov_alb_vc` | 1.66 | Table 3, "ALB on Vc/F = (ALB/39)^1.66" |
+| `cov_alp_vc` | -0.217 | Table 3, "ALP on Vc/F = (ALP/101)^-0.217" |
+| `cov_wt_vc` | 0.612 | Table 3, "WT on Vc/F = (WT/68.3)^0.612" |
+| `cov_fed_highfat_ka` | 0.0245 | Table 3, "Diet on Ka" |
+| `cov_fed_highfat_tlag` | 1.079 | Table 3, "Diet on lag time" |
+| `cov_race_asian_cl_m4` | 1.4 | Table 3, "Asian on CLM4/FM4, 1.4 for Asian" |
+| `cov_regi_qd_cl_m4` | 1.52 | Table 3, "Dosing interval on CLM4/FM4, 1.52 for once-daily dose" |
+| `cov_sexf_vc_m4` | 0.57 | Table 3, "Sex on VM4/FM4, 0.57 for women" |
+| `cov_regi_qd_vc_m4` | 0.45 | Table 3, "Dosing interval on VM4/FM4, 0.45 for once-daily dose" |
 | IIV variances (`etalka` ... `etalvc_m4`) | 178, 35.9, 49.5, 37.8, 33.3, 35.2, 37.0 % | Table 3, "IIV on ... (%)" rows |
 | IOV variances (`etaiov_*`) | 18.1, 24.5, 53.9 % | Table 3, "IOV on ... (%)" rows |
 | `addSd`, `propSd` | 0.334 ug/L, 47.3 % (both FIX) | Table 3 motesanib "Additive error", "Proportional error" |

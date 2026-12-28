@@ -75,7 +75,7 @@ Tod_1998_amikacin <- function() {
     # L/h when combined with the dimensional absorption of theta_i.
     cl_renal_male   <- 0.797 ; label("Male renal-CL slope coefficient; Tod theta_1 (not stated)")     # Tod 1998 Table 4: theta_1 = 0.797 (SE 0.181)
     cl_renal_female <- 0.640 ; label("Female renal-CL slope coefficient; Tod theta_2 (not stated)")   # Tod 1998 Table 4: theta_2 = 0.640 (SE 0.162)
-    e_age_cl_renal  <- 0.985 ; label("Age-correction intercept on renal CL; Tod theta_3 (unitless)") # Tod 1998 Table 4: theta_3 = 0.985 (SE 0.106)
+    cov_age_cl_renal  <- 0.985 ; label("Age-correction intercept on renal CL; Tod theta_3 (unitless)") # Tod 1998 Table 4: theta_3 = 0.985 (SE 0.106)
     lcl             <- log(1.66) ; label("Log non-renal CL intercept; (Tod theta_4); the matching IIV etalcl applies multiplicatively to the sum (non-renal + renal) per the Delattre 2010 precedent (L/h)") # Tod 1998 Table 4: theta_4 = 1.66 L/h (SE 0.34)
 
     # Two-compartment structural volumes and inter-compartmental clearance
@@ -107,7 +107,7 @@ Tod_1998_amikacin <- function() {
     cl_renal_coef <- (1 - SEXF) * cl_renal_male + SEXF * cl_renal_female
 
     # Renal CL contribution: theta_i x 6 x (theta_3 - AGE/100) x (WT/CREAT).
-    cl_renal <- cl_renal_coef * 6 * (e_age_cl_renal - AGE / 100) * (WT / CREAT)
+    cl_renal <- cl_renal_coef * 6 * (cov_age_cl_renal - AGE / 100) * (WT / CREAT)
 
     # Total CL = non-renal intercept + renal component; log-normal IIV is
     # applied multiplicatively to the sum (Tod 1998 'CL_j = CL * exp(eta_CL,j)').

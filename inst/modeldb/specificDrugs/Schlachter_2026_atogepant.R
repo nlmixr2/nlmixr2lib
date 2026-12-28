@@ -512,7 +512,7 @@ Schlachter_2026_atogepant <- function() {
     # Relative bioavailability is purely relative and is anchored at 1 for the
     # 60 mg reference dose with no interacting comedication; the whole
     # dose-dependence and all comedication effects are carried by the
-    # e_*_fdepot terms below. Section 3.1 prints Frel as (dose/60 mg)^0.119
+    # cov_*_fdepot terms below. Section 3.1 prints Frel as (dose/60 mg)^0.119
     # times the comedication factors, with no separate estimated scale term.
     lfdepot <- fixed(log(1)); label("Relative bioavailability Frel at the 60 mg reference dose (fraction)")  # Schlachter 2026 Section 3.1 Frel display equation
 
@@ -523,32 +523,32 @@ Schlachter_2026_atogepant <- function() {
     # ---- Covariate effects on apparent clearance. Section 2.3.1 gives the
     #      categorical form as P_TV * (1 + theta_Xm), so each estimate is a
     #      fractional change: -0.662 is a 66.2% reduction.
-    e_dis_healthy_cl          <-  0.3161; label("Fractional change in CL/F for a healthy participant vs a migraine patient (unitless)")  # Derived from the two Table 2 typical values: 22.9 / 17.4 - 1 = 0.3161, so 17.4 * 1.3161 = 22.9 L/h. Section 3.1 states the same contrast as patients being 23.7% lower than healthy
-    e_hepimp_sev_cl           <- -0.366;  label("Fractional change in CL/F with severe hepatic impairment (unitless)")                   # Table 2 'Effect of severe hepatic impairment on CL/F' -0.366 (RSE 19%, 95% CI -0.503 to -0.230)
-    e_conmed_itraconazole_cl  <- -0.662;  label("Fractional change in CL/F with concomitant itraconazole (unitless)")                    # Table 2 'Itraconazole effect on CL/F' -0.662 (RSE 0.6%, 95% CI -0.669 to -0.654)
-    e_conmed_quinidine_cl     <- -0.285;  label("Fractional change in CL/F with concomitant quinidine (unitless)")                       # Table 2 'Quinidine effect on CL/F' -0.285 (RSE 3.4%, 95% CI -0.305 to -0.266)
-    e_conmed_rifampicin_sd_cl <- -0.128;  label("Fractional change in CL/F with a single rifampicin dose (unitless)")                    # Table 2 'Rifampin effect on CL/F after first dose' -0.128 (RSE 14.2%, 95% CI -0.164 to -0.0924)
-    e_conmed_rifampicin_md_cl <-  0.818;  label("Fractional change in CL/F with multiple rifampicin doses (unitless)")                   # Table 2 'Rifampin effect on CL/F following multiple doses' 0.818 (RSE 3.9%, 95% CI 0.756-0.881); Section 3.1 calls this a 1.82-fold increase
+    cov_dis_healthy_cl          <-  0.3161; label("Fractional change in CL/F for a healthy participant vs a migraine patient (unitless)")  # Derived from the two Table 2 typical values: 22.9 / 17.4 - 1 = 0.3161, so 17.4 * 1.3161 = 22.9 L/h. Section 3.1 states the same contrast as patients being 23.7% lower than healthy
+    cov_hepimp_sev_cl           <- -0.366;  label("Fractional change in CL/F with severe hepatic impairment (unitless)")                   # Table 2 'Effect of severe hepatic impairment on CL/F' -0.366 (RSE 19%, 95% CI -0.503 to -0.230)
+    cov_conmed_itraconazole_cl  <- -0.662;  label("Fractional change in CL/F with concomitant itraconazole (unitless)")                    # Table 2 'Itraconazole effect on CL/F' -0.662 (RSE 0.6%, 95% CI -0.669 to -0.654)
+    cov_conmed_quinidine_cl     <- -0.285;  label("Fractional change in CL/F with concomitant quinidine (unitless)")                       # Table 2 'Quinidine effect on CL/F' -0.285 (RSE 3.4%, 95% CI -0.305 to -0.266)
+    cov_conmed_rifampicin_sd_cl <- -0.128;  label("Fractional change in CL/F with a single rifampicin dose (unitless)")                    # Table 2 'Rifampin effect on CL/F after first dose' -0.128 (RSE 14.2%, 95% CI -0.164 to -0.0924)
+    cov_conmed_rifampicin_md_cl <-  0.818;  label("Fractional change in CL/F with multiple rifampicin doses (unitless)")                   # Table 2 'Rifampin effect on CL/F following multiple doses' 0.818 (RSE 3.9%, 95% CI 0.756-0.881); Section 3.1 calls this a 1.82-fold increase
 
     # ---- Covariate effect on apparent central volume. Continuous covariates
     #      take the power form of Section 2.3.1, centred at the reference
     #      value printed in the Section 3.1 display equation.
-    e_wt_vc <- 0.411; label("Power exponent on (WT / 76.8 kg) for V1/F (unitless)")  # Table 2 'Exponential weight effect on V1/F' 0.411 (RSE 11.7%, 95% CI 0.317-0.505)
+    cov_wt_vc <- 0.411; label("Power exponent on (WT / 76.8 kg) for V1/F (unitless)")  # Table 2 'Exponential weight effect on V1/F' 0.411 (RSE 11.7%, 95% CI 0.317-0.505)
 
     # ---- Covariate effects on relative bioavailability.
-    e_dose_atogepant_mg_fdepot    <-  0.119; label("Power exponent on (dose / 60 mg) for Frel (unitless)")                  # Table 2 'Exponential dose effect on Frel' 0.119 (RSE 11.2%, 95% CI 0.0928-0.145)
-    e_conmed_itraconazole_fdepot  <-  0.949; label("Fractional change in Frel with concomitant itraconazole (unitless)")    # Table 2 'Itraconazole effect on Frel' 0.949 (RSE 11.4%, 95% CI 0.737-1.16); Section 3.1 calls this a 1.95-fold increase
-    e_conmed_rifampicin_sd_fdepot <-  1.42;  label("Fractional change in Frel with a single rifampicin dose (unitless)")    # Table 2 'Rifampin effect on Frel after first dose' 1.42 (RSE 11%, 95% CI 1.12-1.73); Section 3.1 and the Abstract both call this a 2.4-fold increase
-    e_conmed_rifampicin_md_fdepot <- -0.248; label("Fractional change in Frel with multiple rifampicin doses (unitless)")   # Table 2 'Rifampin effect on Frel following multiple doses' -0.248 (RSE 15.7%, 95% CI -0.325 to -0.172); Section 3.1 calls this a 24.8% decrease
+    cov_dose_atogepant_mg_fdepot    <-  0.119; label("Power exponent on (dose / 60 mg) for Frel (unitless)")                  # Table 2 'Exponential dose effect on Frel' 0.119 (RSE 11.2%, 95% CI 0.0928-0.145)
+    cov_conmed_itraconazole_fdepot  <-  0.949; label("Fractional change in Frel with concomitant itraconazole (unitless)")    # Table 2 'Itraconazole effect on Frel' 0.949 (RSE 11.4%, 95% CI 0.737-1.16); Section 3.1 calls this a 1.95-fold increase
+    cov_conmed_rifampicin_sd_fdepot <-  1.42;  label("Fractional change in Frel with a single rifampicin dose (unitless)")    # Table 2 'Rifampin effect on Frel after first dose' 1.42 (RSE 11%, 95% CI 1.12-1.73); Section 3.1 and the Abstract both call this a 2.4-fold increase
+    cov_conmed_rifampicin_md_fdepot <- -0.248; label("Fractional change in Frel with multiple rifampicin doses (unitless)")   # Table 2 'Rifampin effect on Frel following multiple doses' -0.248 (RSE 15.7%, 95% CI -0.325 to -0.172); Section 3.1 calls this a 24.8% decrease
 
     # ---- Covariate effect on the absorption lag time.
-    e_fed_highfat_tlag <- 0.672; label("Fractional change in the lag time when dosed after a high-fat meal (unitless)")  # Table 2 'Food effect on ALAG' 0.672 (RSE 2.1%, 95% CI 0.644-0.699); 0.276 * 1.672 = 0.46 h, matching Section 3.1
+    cov_fed_highfat_tlag <- 0.672; label("Fractional change in the lag time when dosed after a high-fat meal (unitless)")  # Table 2 'Food effect on ALAG' 0.672 (RSE 2.1%, 95% CI 0.644-0.699); 0.276 * 1.672 = 0.46 h, matching Section 3.1
 
     # ---- Covariate effects on the zero-order duration. Table 2 labels both of
     #      these as effects 'on ka' because they propagate into the derived ka;
     #      the Section 3.1 display equation applies them to Tk0.
-    e_dose_atogepant_mg_d1       <-  0.199; label("Power exponent on (dose / 60 mg) for Tk0 (unitless)")             # Table 2 'Exponential dose effect on ka' 0.199 (RSE 9%, 95% CI 0.164-0.234); Section 3.1 display equation applies it to Tk0
-    e_form_atogepant_earlytab_d1 <- -0.353; label("Fractional change in Tk0 for the early phase 1 tablet (unitless)")  # Table 2 'Formulation 2 tablet effect on ka/formulation 4 tablet effect on ka' -0.353 (RSE 22.3%, 95% CI -0.507 to -0.198); Section 3.1 display equation applies it to Tk0 and the prose calls it a 35% shorter duration
+    cov_dose_atogepant_mg_d1       <-  0.199; label("Power exponent on (dose / 60 mg) for Tk0 (unitless)")             # Table 2 'Exponential dose effect on ka' 0.199 (RSE 9%, 95% CI 0.164-0.234); Section 3.1 display equation applies it to Tk0
+    cov_form_atogepant_earlytab_d1 <- -0.353; label("Fractional change in Tk0 for the early phase 1 tablet (unitless)")  # Table 2 'Formulation 2 tablet effect on ka/formulation 4 tablet effect on ka' -0.353 (RSE 22.3%, 95% CI -0.507 to -0.198); Section 3.1 display equation applies it to Tk0 and the prose calls it a 35% shorter duration
 
     # ---- Interindividual variability. Table 2 reports VARIANCES; the Table 1
     #      footnote states 'IIV is derived from variance according to
@@ -578,10 +578,10 @@ Schlachter_2026_atogepant <- function() {
     #      study-specific magnitudes. Table 2 reports these on the SD scale
     #      directly -- each value equals the percent CV quoted in Section 3.1
     #      divided by 100, so no square root is taken.
-    propSdPhase1  <- 0.307; label("Proportional residual SD for all phase 1 studies except CGP-PK-02 (fraction)")  # Table 2 'sigma prop' 0.307 (RSE 0.5%, 95% CI 0.304-0.310); Section 3.1 quotes 30.7% CV
-    propSdCgpPk02 <- 0.228; label("Proportional residual SD for phase 1 study CGP-PK-02 (fraction)")               # Table 2 'sigma prop (study CGP-PK-02)' 0.228 (RSE 1.4%, 95% CI 0.222-0.235); Section 3.1 quotes 22.8% CV
-    propSdCgpMd01 <- 0.585; label("Proportional residual SD for phase 2b/3 study CGP-MD-01 (fraction)")            # Table 2 'sigma prop (study CGP-MD-01)' 0.585 (RSE 3.1%, 95% CI 0.550-0.620); Section 3.1 quotes 58.5% CV
-    propSdPhase3  <- 0.491; label("Proportional residual SD for the ADVANCE and PROGRESS phase 3 studies (fraction)")  # Table 2 'sigma prop (ADVANCE and PROGRESS studies)' 0.491 (RSE 2%, 95% CI 0.472-0.510); Section 3.1 quotes 49.1% CV
+    propSd_phase1  <- 0.307; label("Proportional residual SD for all phase 1 studies except CGP-PK-02 (fraction)")  # Table 2 'sigma prop' 0.307 (RSE 0.5%, 95% CI 0.304-0.310); Section 3.1 quotes 30.7% CV
+    propSd_cgp_pk02 <- 0.228; label("Proportional residual SD for phase 1 study CGP-PK-02 (fraction)")               # Table 2 'sigma prop (study CGP-PK-02)' 0.228 (RSE 1.4%, 95% CI 0.222-0.235); Section 3.1 quotes 22.8% CV
+    propSd_cgp_md01 <- 0.585; label("Proportional residual SD for phase 2b/3 study CGP-MD-01 (fraction)")            # Table 2 'sigma prop (study CGP-MD-01)' 0.585 (RSE 3.1%, 95% CI 0.550-0.620); Section 3.1 quotes 58.5% CV
+    propSd_phase3  <- 0.491; label("Proportional residual SD for the ADVANCE and PROGRESS phase 3 studies (fraction)")  # Table 2 'sigma prop (ADVANCE and PROGRESS studies)' 0.491 (RSE 2%, 95% CI 0.472-0.510); Section 3.1 quotes 49.1% CV
   })
 
   model({
@@ -602,16 +602,16 @@ Schlachter_2026_atogepant <- function() {
     #    the Section 3.1 CL/F display equation. The two rifampicin indicators
     #    are mutually exclusive and pull in opposite directions.
     cl <- exp(lcl + etalcl) *
-      (1 + e_dis_healthy_cl * DIS_HEALTHY) *
-      (1 + e_hepimp_sev_cl * HEPIMP_SEV) *
-      (1 + e_conmed_itraconazole_cl * CONMED_ITRACONAZOLE) *
-      (1 + e_conmed_quinidine_cl * CONMED_QUINIDINE) *
-      (1 + e_conmed_rifampicin_sd_cl * CONMED_RIFAMPICIN_SD) *
-      (1 + e_conmed_rifampicin_md_cl * CONMED_RIFAMPICIN_MD)
+      (1 + cov_dis_healthy_cl * DIS_HEALTHY) *
+      (1 + cov_hepimp_sev_cl * HEPIMP_SEV) *
+      (1 + cov_conmed_itraconazole_cl * CONMED_ITRACONAZOLE) *
+      (1 + cov_conmed_quinidine_cl * CONMED_QUINIDINE) *
+      (1 + cov_conmed_rifampicin_sd_cl * CONMED_RIFAMPICIN_SD) *
+      (1 + cov_conmed_rifampicin_md_cl * CONMED_RIFAMPICIN_MD)
 
     # 3. Remaining disposition parameters. Body weight touches V1/F only, and
     #    the IIV on Q/F and V2/F is correlated.
-    vc  <- exp(lvc) * (WT / 76.8)^e_wt_vc
+    vc  <- exp(lvc) * (WT / 76.8)^cov_wt_vc
     q   <- exp(lq  + etalq)
     vp  <- exp(lvp + etalvp)
     q2  <- exp(lq2)
@@ -622,18 +622,18 @@ Schlachter_2026_atogepant <- function() {
     #    propagate into ka exactly as Table 2's row labels describe. A high-fat
     #    meal acts on the lag time alone.
     d1 <- exp(ld1 + etald1) *
-      (DOSE_ATOGEPANT_MG / 60)^e_dose_atogepant_mg_d1 *
-      (1 + e_form_atogepant_earlytab_d1 * FORM_ATOGEPANT_EARLYTAB)
+      (DOSE_ATOGEPANT_MG / 60)^cov_dose_atogepant_mg_d1 *
+      (1 + cov_form_atogepant_earlytab_d1 * FORM_ATOGEPANT_EARLYTAB)
     ka   <- fzo / (d1 * (1 - fzo))
-    tlag <- exp(ltlag) * (1 + e_fed_highfat_tlag * FED_HIGHFAT)
+    tlag <- exp(ltlag) * (1 + cov_fed_highfat_tlag * FED_HIGHFAT)
 
     # 5. Relative bioavailability: a power function of dose plus the
     #    itraconazole and rifampicin factors, carrying both IIV and IOV.
     fdepot <- exp(lfdepot + etalfdepot + iov_fdepot) *
-      (DOSE_ATOGEPANT_MG / 60)^e_dose_atogepant_mg_fdepot *
-      (1 + e_conmed_itraconazole_fdepot * CONMED_ITRACONAZOLE) *
-      (1 + e_conmed_rifampicin_sd_fdepot * CONMED_RIFAMPICIN_SD) *
-      (1 + e_conmed_rifampicin_md_fdepot * CONMED_RIFAMPICIN_MD)
+      (DOSE_ATOGEPANT_MG / 60)^cov_dose_atogepant_mg_fdepot *
+      (1 + cov_conmed_itraconazole_fdepot * CONMED_ITRACONAZOLE) *
+      (1 + cov_conmed_rifampicin_sd_fdepot * CONMED_RIFAMPICIN_SD) *
+      (1 + cov_conmed_rifampicin_md_fdepot * CONMED_RIFAMPICIN_MD)
 
     # 6. Micro-constants.
     kel <- cl  / vc
@@ -673,10 +673,10 @@ Schlachter_2026_atogepant <- function() {
     # three study indicators are 0 the record falls in the reference stratum,
     # 'all phase 1 studies except CGP-PK-02'.
     propSdInd <-
-      propSdPhase1  * (1 - STUDY_CGP_PK_02 - STUDY_CGP_MD_01 - STUDY_ATOGEPANT_PHASE3) +
-      propSdCgpPk02 * STUDY_CGP_PK_02 +
-      propSdCgpMd01 * STUDY_CGP_MD_01 +
-      propSdPhase3  * STUDY_ATOGEPANT_PHASE3
+      propSd_phase1  * (1 - STUDY_CGP_PK_02 - STUDY_CGP_MD_01 - STUDY_ATOGEPANT_PHASE3) +
+      propSd_cgp_pk02 * STUDY_CGP_PK_02 +
+      propSd_cgp_md01 * STUDY_CGP_MD_01 +
+      propSd_phase3  * STUDY_ATOGEPANT_PHASE3
 
     Cc ~ prop(propSdInd)
   })

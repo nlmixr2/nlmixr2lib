@@ -1,0 +1,8 @@
+names:
+- dm4
+role: DM4 (maytansinoid) ADC payload species suffix.
+example_models:
+- Pouzin_2022_tusamitamab.R
+- Pouzin_2023_tusamitamab.R
+gloss: canonical DM4 payload suffix
+section: Metabolite / sibling-drug / payload suffixes

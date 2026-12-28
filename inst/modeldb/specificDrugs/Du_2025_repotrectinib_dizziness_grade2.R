@@ -161,17 +161,17 @@ Du_2025_repotrectinib_dizziness_grade2 <- function() {
     # No baseline hazard (Cox model; relative hazard only), no IIV, no
     # residual error, no observation endpoint.
     # ==================================================================
-    e_cav_haz          <- 0.002152 ; label("Log hazard ratio per ng/mL of Cavgc (mL/ng)")  # Du 2025 Table S14 Gr2+ Dizziness 'Repo cumulative half- daily Cavg [ng/mL]' 0.002152, SE 0.000499; HR 1.002 (1.001, 1.003)
-    e_age_haz          <- 0.05004 ; label("Log hazard ratio per year of age (1/year)")  # Du 2025 Table S14 Gr2+ Dizziness 'Age [yr]' 0.05004, SE 0.01002; HR 1.051 (1.031, 1.072)
-    e_wt_haz           <- -0.00305 ; label("Log hazard ratio per kg of baseline body weight (1/kg)")  # Du 2025 Table S14 Gr2+ Dizziness 'Body Weight [kg]' -0.00305, SE 0.008907; HR 0.997 (0.9797, 1.015)
-    e_male_haz         <- -0.08083 ; label("Log hazard ratio, male vs female (unitless)")  # Du 2025 Table S14 Gr2+ Dizziness 'Sex [Male:Female]' -0.08083, SE 0.2505; HR 0.9223 (0.5645, 1.507)
-    e_race_asian_haz   <- -0.3705 ; label("Log hazard ratio, Asian vs White (unitless)")  # Du 2025 Table S14 Gr2+ Dizziness 'Race [Asian:White]' -0.3705, SE 0.2925; HR 0.6904 (0.3891, 1.225)
-    e_race_other_haz   <- 0.09189 ; label("Log hazard ratio, other race vs White (unitless)")  # Du 2025 Table S14 Gr2+ Dizziness 'Race [Others:White]' 0.09189, SE 0.367; HR 1.096 (0.534, 2.25)
-    e_ecog0_haz        <- -0.4272 ; label("Log hazard ratio, ECOG performance status 0 vs 1 (unitless)")  # Du 2025 Table S14 Gr2+ Dizziness 'Baseline Performance Status [0:1]' -0.4272, SE 0.2658; HR 0.6523 (0.3874, 1.098)
-    e_tki_naive_haz    <- 0.2136 ; label("Log hazard ratio, TKI-naive vs TKI-pretreated (unitless)")  # Du 2025 Table S14 Gr2+ Dizziness 'TKI-pretreatment [TKI-Naive:TKI pretreated]' 0.2136, SE 0.2451; HR 1.238 (0.7658, 2.002)
-    e_tum_ntrk_mut_haz <- 0.2511 ; label("Log hazard ratio, NTRK-fusion-positive vs ROS1-positive (unitless)")  # Du 2025 Table S14 Gr2+ Dizziness 'Genetic mutation [NTRK:ROS1]' 0.2511, SE 0.3635; HR 1.285 (0.6305, 2.621)
-    e_tum_alk_mut_haz  <- 0.3809 ; label("Log hazard ratio, ALK-positive vs ROS1-positive (unitless)")  # Du 2025 Table S14 Gr2+ Dizziness 'Genetic mutation [ALK:ROS1]' 0.3809, SE 0.6098; HR 1.464 (0.443, 4.836)
-    e_tumtp_other_haz  <- 0.3859 ; label("Log hazard ratio, non-NSCLC vs NSCLC tumor type (unitless)")  # Du 2025 Table S14 Gr2+ Dizziness 'Tumor type [Others:NSCLC]' 0.3859, SE 0.4107; HR 1.471 (0.6577, 3.29)
+    cov_cav_haz          <- 0.002152 ; label("Log hazard ratio per ng/mL of Cavgc (mL/ng)")  # Du 2025 Table S14 Gr2+ Dizziness 'Repo cumulative half- daily Cavg [ng/mL]' 0.002152, SE 0.000499; HR 1.002 (1.001, 1.003)
+    cov_age_haz          <- 0.05004 ; label("Log hazard ratio per year of age (1/year)")  # Du 2025 Table S14 Gr2+ Dizziness 'Age [yr]' 0.05004, SE 0.01002; HR 1.051 (1.031, 1.072)
+    cov_wt_haz           <- -0.00305 ; label("Log hazard ratio per kg of baseline body weight (1/kg)")  # Du 2025 Table S14 Gr2+ Dizziness 'Body Weight [kg]' -0.00305, SE 0.008907; HR 0.997 (0.9797, 1.015)
+    cov_male_haz         <- -0.08083 ; label("Log hazard ratio, male vs female (unitless)")  # Du 2025 Table S14 Gr2+ Dizziness 'Sex [Male:Female]' -0.08083, SE 0.2505; HR 0.9223 (0.5645, 1.507)
+    cov_race_asian_haz   <- -0.3705 ; label("Log hazard ratio, Asian vs White (unitless)")  # Du 2025 Table S14 Gr2+ Dizziness 'Race [Asian:White]' -0.3705, SE 0.2925; HR 0.6904 (0.3891, 1.225)
+    cov_race_other_haz   <- 0.09189 ; label("Log hazard ratio, other race vs White (unitless)")  # Du 2025 Table S14 Gr2+ Dizziness 'Race [Others:White]' 0.09189, SE 0.367; HR 1.096 (0.534, 2.25)
+    cov_ecog0_haz        <- -0.4272 ; label("Log hazard ratio, ECOG performance status 0 vs 1 (unitless)")  # Du 2025 Table S14 Gr2+ Dizziness 'Baseline Performance Status [0:1]' -0.4272, SE 0.2658; HR 0.6523 (0.3874, 1.098)
+    cov_tki_naive_haz    <- 0.2136 ; label("Log hazard ratio, TKI-naive vs TKI-pretreated (unitless)")  # Du 2025 Table S14 Gr2+ Dizziness 'TKI-pretreatment [TKI-Naive:TKI pretreated]' 0.2136, SE 0.2451; HR 1.238 (0.7658, 2.002)
+    cov_tum_ntrk_mut_haz <- 0.2511 ; label("Log hazard ratio, NTRK-fusion-positive vs ROS1-positive (unitless)")  # Du 2025 Table S14 Gr2+ Dizziness 'Genetic mutation [NTRK:ROS1]' 0.2511, SE 0.3635; HR 1.285 (0.6305, 2.621)
+    cov_tum_alk_mut_haz  <- 0.3809 ; label("Log hazard ratio, ALK-positive vs ROS1-positive (unitless)")  # Du 2025 Table S14 Gr2+ Dizziness 'Genetic mutation [ALK:ROS1]' 0.3809, SE 0.6098; HR 1.464 (0.443, 4.836)
+    cov_tumtp_other_haz  <- 0.3859 ; label("Log hazard ratio, non-NSCLC vs NSCLC tumor type (unitless)")  # Du 2025 Table S14 Gr2+ Dizziness 'Tumor type [Others:NSCLC]' 0.3859, SE 0.4107; HR 1.471 (0.6577, 3.29)
   })
 
   model({
@@ -182,17 +182,17 @@ Du_2025_repotrectinib_dizziness_grade2 <- function() {
     isEcog0   <- 1 - ECOG_GE1
     isTkiNaive <- 1 - PRIOR_TKI
 
-    lhr <- e_cav_haz * CAV +
-      e_age_haz * (AGE - 56) +
-      e_wt_haz * (WT - 69) +
-      e_male_haz * isMale +
-      e_race_asian_haz * RACE_ASIAN +
-      e_race_other_haz * RACE_OTHER +
-      e_ecog0_haz * isEcog0 +
-      e_tki_naive_haz * isTkiNaive +
-      e_tum_ntrk_mut_haz * TUM_NTRK_MUT +
-      e_tum_alk_mut_haz * TUM_ALK_MUT +
-      e_tumtp_other_haz * TUMTP_OTHER
+    lhr <- cov_cav_haz * CAV +
+      cov_age_haz * (AGE - 56) +
+      cov_wt_haz * (WT - 69) +
+      cov_male_haz * isMale +
+      cov_race_asian_haz * RACE_ASIAN +
+      cov_race_other_haz * RACE_OTHER +
+      cov_ecog0_haz * isEcog0 +
+      cov_tki_naive_haz * isTkiNaive +
+      cov_tum_ntrk_mut_haz * TUM_NTRK_MUT +
+      cov_tum_alk_mut_haz * TUM_ALK_MUT +
+      cov_tumtp_other_haz * TUMTP_OTHER
 
     hr <- exp(lhr)
   })

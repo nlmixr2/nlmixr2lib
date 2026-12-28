@@ -97,11 +97,11 @@ Khosravan_2021_sunitinib_su12662 <- function() {
     lq_su12662 <- log(0.559); label("Apparent SU012662 intercompartmental clearance Q/F (L/h)") # Table 2 SU012662 'Q/F' = 0.559 (0.365-0.753)
 
     # Covariate effects (Eqs. 4-5)
-    e_bsa_cl_su12662 <- 1.12; label("Power exponent of BSA/1.81 on SU012662 CL/F (unitless)") # Eq. 4: (BBSA/1.81)^1.12
-    e_sexf_cl_su12662 <- -0.225; label("Fractional change in SU012662 CL/F for females (unitless)") # Eq. 4: (1 - 0.225 x SEX_F)
-    e_tum_solid_cl_su12662 <- -0.279; label("Fractional change in SU012662 CL/F for non-GIST solid tumours (unitless)") # Eq. 4: (1 - 0.279 x TUM_Solid)
-    e_bsa_vc_su12662 <- 2.01; label("Power exponent of BSA/1.81 on SU012662 Vc/F (unitless)") # Eq. 5: (BBSA/1.81)^2.01
-    e_tum_solid_vc_su12662 <- -0.278; label("Fractional change in SU012662 Vc/F for non-GIST solid tumours (unitless)") # Eq. 5: (1 - 0.278 x TUM_Solid)
+    cov_bsa_cl_su12662 <- 1.12; label("Power exponent of BSA/1.81 on SU012662 CL/F (unitless)") # Eq. 4: (BBSA/1.81)^1.12
+    cov_sexf_cl_su12662 <- -0.225; label("Fractional change in SU012662 CL/F for females (unitless)") # Eq. 4: (1 - 0.225 x SEX_F)
+    cov_tum_solid_cl_su12662 <- -0.279; label("Fractional change in SU012662 CL/F for non-GIST solid tumours (unitless)") # Eq. 4: (1 - 0.279 x TUM_Solid)
+    cov_bsa_vc_su12662 <- 2.01; label("Power exponent of BSA/1.81 on SU012662 Vc/F (unitless)") # Eq. 5: (BBSA/1.81)^2.01
+    cov_tum_solid_vc_su12662 <- -0.278; label("Fractional change in SU012662 Vc/F for non-GIST solid tumours (unitless)") # Eq. 5: (1 - 0.278 x TUM_Solid)
 
     # IIV: Table 2 reports intersubject variability as CV%; omega^2 = log(1 + CV^2)
     etalcl_su12662 ~ 0.20345 # Table 2 SU012662 intersubject variability 'CL/F' = 47.5%
@@ -117,11 +117,11 @@ Khosravan_2021_sunitinib_su12662 <- function() {
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag)
     fdepot <- exp(lfdepot)
-    cl_su12662 <- exp(lcl_su12662 + etalcl_su12662) * (BSA / 1.81)^e_bsa_cl_su12662 *
-      (1 + e_sexf_cl_su12662 * SEXF) *
-      (1 + e_tum_solid_cl_su12662 * (1 - TUMTP_GIST))
-    vc_su12662 <- exp(lvc_su12662 + etalvc_su12662) * (BSA / 1.81)^e_bsa_vc_su12662 *
-      (1 + e_tum_solid_vc_su12662 * (1 - TUMTP_GIST))
+    cl_su12662 <- exp(lcl_su12662 + etalcl_su12662) * (BSA / 1.81)^cov_bsa_cl_su12662 *
+      (1 + cov_sexf_cl_su12662 * SEXF) *
+      (1 + cov_tum_solid_cl_su12662 * (1 - TUMTP_GIST))
+    vc_su12662 <- exp(lvc_su12662 + etalvc_su12662) * (BSA / 1.81)^cov_bsa_vc_su12662 *
+      (1 + cov_tum_solid_vc_su12662 * (1 - TUMTP_GIST))
     vp_su12662 <- exp(lvp_su12662)
     q_su12662 <- exp(lq_su12662)
 

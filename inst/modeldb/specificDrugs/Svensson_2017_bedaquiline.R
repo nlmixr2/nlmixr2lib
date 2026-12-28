@@ -28,6 +28,8 @@ Svensson_2017_bedaquiline <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("lambda_bc")
+
   compartmentData <- list(
     mbl = list(analyte = "Mycobacterial load (MBL)", units = "mg", specimen = "not applicable", verified = FALSE)
   )
@@ -46,7 +48,7 @@ Svensson_2017_bedaquiline <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (MDR / susceptible / missing-treated-as-MDR; the typical-value reference). Per Svensson 2017 Results paragraph 4, the 19% of subjects with missing TB-type information were assigned to the reference (MDR) group after testing that the missing group did not differ significantly from MDR.",
-      notes = "Multiplicative effect on the MBL half-life: `xdr_factor = 1 + e_xdr_hl * DIS_TB_XDR` with `e_xdr_hl = 0.281` (Svensson 2017 Table 2 (pre-)XDR effect on half-life MBL = 28.1% (95% CI 9.1-51.5%)). Pre-XDR/XDR patients have a 28.1% longer MBL half-life than MDR/susceptible patients; per Svensson 2017 Table 3 this translates into a 2-4 weeks longer median time-to-sputum-culture-conversion and a notably lower SCC rate at week 20 under matched bedaquiline exposure.",
+      notes = "Multiplicative effect on the MBL half-life: `xdr_factor = 1 + cov_xdr_hl * DIS_TB_XDR` with `cov_xdr_hl = 0.281` (Svensson 2017 Table 2 (pre-)XDR effect on half-life MBL = 28.1% (95% CI 9.1-51.5%)). Pre-XDR/XDR patients have a 28.1% longer MBL half-life than MDR/susceptible patients; per Svensson 2017 Table 3 this translates into a 2-4 weeks longer median time-to-sputum-culture-conversion and a notably lower SCC rate at week 20 under matched bedaquiline exposure.",
       source_name = "(pre-)XDR"
     ),
     TTP_MGIT_BASE = list(
@@ -54,7 +56,7 @@ Svensson_2017_bedaquiline <- function() {
       units = "days",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power-form covariate on the starting mycobacterial load: `mbl0_i = exp(lmbl0) * (TTP_MGIT_BASE / 6.8)^e_ttp_mbl0` with reference 6.8 days (Svensson 2017 Table 1 cohort median, n = 191) and `e_ttp_mbl0 = -3.69` (Svensson 2017 Table 2 baseline TTP effect on MBL_0). The exponent is negative because longer baseline TTP corresponds to fewer viable bacteria in the inoculum and a lower starting MBL. Per Svensson 2017 Discussion paragraph 3, the estimated effect predicts a four-times longer median time-to-sputum-culture-conversion in patients with the lowest baseline TTP versus the highest.",
+      notes = "Power-form covariate on the starting mycobacterial load: `mbl0_i = exp(lmbl0) * (TTP_MGIT_BASE / 6.8)^cov_ttp_mbl0` with reference 6.8 days (Svensson 2017 Table 1 cohort median, n = 191) and `cov_ttp_mbl0 = -3.69` (Svensson 2017 Table 2 baseline TTP effect on MBL_0). The exponent is negative because longer baseline TTP corresponds to fewer viable bacteria in the inoculum and a lower starting MBL. Per Svensson 2017 Discussion paragraph 3, the estimated effect predicts a four-times longer median time-to-sputum-culture-conversion in patients with the lowest baseline TTP versus the highest.",
       source_name = "mTTP0"
     )
   )
@@ -98,7 +100,7 @@ Svensson_2017_bedaquiline <- function() {
     # with the reference baseline TTP `mTTP_0_p` = 6.8 days (Table 1
     # cohort median, n = 191).  Negative exponent because longer baseline
     # TTP -> fewer baseline bacteria in the inoculum.
-    e_ttp_mbl0 <- -3.69         ; label("Power exponent of baseline TTP on starting MBL_0 (unitless)") # Svensson 2017 Table 2 baseline TTP effect on MBL_0 = -3.69 (95% CI -4.15 to -3.30)
+    cov_ttp_mbl0 <- -3.69         ; label("Power exponent of baseline TTP on starting MBL_0 (unitless)") # Svensson 2017 Table 2 baseline TTP effect on MBL_0 = -3.69 (95% CI -4.15 to -3.30)
 
     # Typical half-life of MBL decline in the placebo arm (no bedaquiline,
     # MDR-TB).  Estimated point estimate from the Box-Cox-IIV model fit.
@@ -107,7 +109,7 @@ Svensson_2017_bedaquiline <- function() {
     # Pre-XDR / XDR effect on MBL half-life (additive fractional).  Pooled
     # pre-XDR + XDR stratum has a 28.1% longer half-life than the MDR /
     # susceptible reference.
-    e_xdr_hl <- 0.281           ; label("Multiplicative pre-XDR/XDR effect on MBL half-life (fraction)") # Svensson 2017 Table 2 (pre-)XDR effect on half-life MBL = 28.1% (95% CI 9.1-51.5)
+    cov_xdr_hl <- 0.281           ; label("Multiplicative pre-XDR/XDR effect on MBL half-life (fraction)") # Svensson 2017 Table 2 (pre-)XDR effect on half-life MBL = 28.1% (95% CI 9.1-51.5)
 
     # Bedaquiline EC50 for the Emax effect on half-life.  In mg/L total
     # plasma concentration (no albumin adjustment - the paper tested
@@ -166,7 +168,7 @@ Svensson_2017_bedaquiline <- function() {
     # ========================================================================
     # 3. Pre-XDR / XDR multiplicative effect on MBL half-life.
     # ========================================================================
-    xdr_factor <- 1 + e_xdr_hl * DIS_TB_XDR
+    xdr_factor <- 1 + cov_xdr_hl * DIS_TB_XDR
 
     # ========================================================================
     # 4. Individual MBL half-life and first-order decay rate.  The Box-Cox
@@ -179,7 +181,7 @@ Svensson_2017_bedaquiline <- function() {
     # ========================================================================
     # 5. Individual starting MBL_0 (n bacteria/inoculum) from baseline TTP.
     # ========================================================================
-    mbl0_i <- exp(lmbl0) * (TTP_MGIT_BASE / 6.8)^e_ttp_mbl0
+    mbl0_i <- exp(lmbl0) * (TTP_MGIT_BASE / 6.8)^cov_ttp_mbl0
 
     # ========================================================================
     # 6. ODE for the latent mycobacterial load state.  Mono-exponential

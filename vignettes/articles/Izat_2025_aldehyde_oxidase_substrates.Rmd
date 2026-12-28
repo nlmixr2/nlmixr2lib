@@ -136,14 +136,14 @@ trace_tab <- tibble::tribble(
   ~Model,        ~Parameter,    ~Value,     ~Source,
   "zaleplon",    "lvc",         "81.1993 L", "Table 1: Vss 1.16 L/kg, Vsac 0.00001 L/kg; (1.16 - 0.00001) * 70 kg",
   "zaleplon",    "lcl",         "71.58 L/h", "Table 1 'CLiv/oral (L/h) [CV%]': 71.58 [20.2] (i.v., male)",
-  "zaleplon",    "e_sexf_cl",   "log(0.733585)", "Table 1: 52.51 L/h (i.v., female) / 71.58 L/h (i.v., male)",
+  "zaleplon",    "cov_sexf_cl",   "log(0.733585)", "Table 1: 52.51 L/h (i.v., female) / 71.58 L/h (i.v., male)",
   "zaleplon",    "propSd",      "0 (fixed)", "No residual-error model is reported anywhere in the source",
   "ziprasidone", "lvc",         "70.7 L",    "Table 1: Vss 1.01 L/kg; 1.01 * 70 kg",
   "ziprasidone", "lcl",         "23.04 L/h", "Table 1 'CLiv/oral (L/h) [CV%]': 23.04 [14] (i.v.)",
   "ziprasidone", "propSd",      "0 (fixed)", "No residual-error model is reported anywhere in the source",
   "zoniporide",  "lvc",         "119.0 L",   "Table 1: Vss 1.70 L/kg; 1.70 * 70 kg",
   "zoniporide",  "lcl_renal",   "16.2 L/h",  "Table 1 'CLRenal (L/h)': 16.2",
-  "zoniporide",  "lcl_nonren",  "79.15 L/h", "Table 1: CLiv 95.35 [5.7] minus CLRenal 16.2",
+  "zoniporide",  "lcl_nonrenal",  "79.15 L/h", "Table 1: CLiv 95.35 [5.7] minus CLRenal 16.2",
   "zoniporide",  "propSd",      "0 (fixed)", "No residual-error model is reported anywhere in the source"
 )
 knitr::kable(trace_tab, caption = "Source trace for every fixed parameter.")
@@ -203,7 +203,7 @@ stopifnot(
   isTRUE(all.equal(exp(uis[["Izat_2025_zaleplon"]]$theta[["lcl"]]), 71.58,
                    tolerance = 1e-5)),
   isTRUE(all.equal(exp(uis[["Izat_2025_zaleplon"]]$theta[["lcl"]] +
-                         uis[["Izat_2025_zaleplon"]]$theta[["e_sexf_cl"]]),
+                         uis[["Izat_2025_zaleplon"]]$theta[["cov_sexf_cl"]]),
                    52.51, tolerance = 1e-4)),
   isTRUE(all.equal(exp(uis[["Izat_2025_ziprasidone"]]$theta[["lvc"]]), 70.7,
                    tolerance = 1e-5)),
@@ -212,7 +212,7 @@ stopifnot(
   isTRUE(all.equal(exp(uis[["Izat_2025_zoniporide"]]$theta[["lvc"]]), 119.0,
                    tolerance = 1e-5)),
   isTRUE(all.equal(exp(uis[["Izat_2025_zoniporide"]]$theta[["lcl_renal"]]) +
-                     exp(uis[["Izat_2025_zoniporide"]]$theta[["lcl_nonren"]]),
+                     exp(uis[["Izat_2025_zoniporide"]]$theta[["lcl_nonrenal"]]),
                    95.35, tolerance = 1e-4))
 )
 cat("All 7 model parameters reproduce Izat 2025 Table 1 arithmetic.\n")

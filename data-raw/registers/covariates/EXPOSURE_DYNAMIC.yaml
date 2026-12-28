@@ -1,0 +1,25 @@
+names:
+- EXPOSURE_DYNAMIC
+type: binary
+scope: general
+units: (binary)
+description: 'Binary flag for the exposure pattern of an in-vitro infection-model
+  experiment: `1` = dynamic exposure, a time-varying drug concentration-time profile
+  (typically a human profile mimicked by a dilution or hollow-fibre system); `0` =
+  static exposure, a constant drug concentration. Constant within an experiment.'
+reference_category: '`0` = static (constant concentration). In the founding example
+  the flag selects which of two separately estimated parameters applies (`auc50_regrowth
+  <- exp(lauc50_regrowth_static) * (1 - EXPOSURE_DYNAMIC) + exp(lauc50_regrowth_dynamic)
+  * EXPOSURE_DYNAMIC`), so it has no `cov_<cov>_<param>` coefficient.'
+example_models:
+- Seeger_2021_levofloxacin_ecoli_st58.R
+- Seeger_2021_levofloxacin_ecoli_st88.R
+- Seeger_2021_levofloxacin_ecoli_st167.R
+notes: General scope because the static-versus-dynamic contrast is a standard design
+  of in-vitro antibacterial PK/PD work and is not specific to a drug or organism.
+  Names the exposure pattern rather than the apparatus. The concentration itself is
+  a separate `CONC_<DRUG>_MGL` column; this flag records only which design the record
+  came from.
+gloss: canonical for the static-versus-dynamic drug-exposure indicator of an in-vitro
+  infection model
+section: Drug exposure metrics

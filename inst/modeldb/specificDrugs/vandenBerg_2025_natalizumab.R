@@ -47,8 +47,8 @@ vandenBerg_2025_natalizumab <- function() {
     lvmax <- log(2.86); label("Maximum elimination rate of the saturable pathway (mg/day)") # Table 2 'Maximum elimination rate (Vmax, mg/d)' = 2.86; THETA(4)
     lkm <- log(0.875); label("Concentration at half-maximal saturable elimination (mg/L)") # Table 2 'Concentration at half Vmax (Km, mg/L)' = 0.875; THETA(5)
 
-    e_wt_cl <- 0.6; label("Power exponent of body weight on linear clearance (unitless)") # Table 2 'WT on CL' = 0.6; THETA(7)
-    e_wt_vc <- 0.26; label("Power exponent of body weight on central volume (unitless)") # Table 2 'WT on Vc' = 0.26; THETA(8)
+    cov_wt_cl <- 0.6; label("Power exponent of body weight on linear clearance (unitless)") # Table 2 'WT on CL' = 0.6; THETA(7)
+    cov_wt_vc <- 0.26; label("Power exponent of body weight on central volume (unitless)") # Table 2 'WT on Vc' = 0.26; THETA(8)
 
     # IIV reported as CV%; omega^2 = log(CV^2 + 1) (Supplement Section 2, Mould
     # and Upton). No IIV on Vc, Q or Km (Section 6 $PK).
@@ -59,8 +59,8 @@ vandenBerg_2025_natalizumab <- function() {
     propSd <- 0.22; label("Proportional residual error (fraction)") # Table 2 'Proportional error' = 22 CV%; Section 6 'W = SQRT(THETA(6)**2*IPRED**2)'
   })
   model({
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
     vp <- exp(lvp + etalvp)
     q <- exp(lq)
     vmax <- exp(lvmax + etalvmax)

@@ -131,7 +131,7 @@ so the modelled `dur(central)` is applied -- both carrying `ROUTE_IV = 0`. An
 | `ld1` (Tk0) | 1.78 h | Table 2, "Absorption duration (0-order)" (RSE 5%) |
 | `logitfdepot` (Ftot) | 0.78 | Table 2, "Bioavailability" (RSE 3%); logit transform per Methods "PK model development" |
 | `logitffo` (1 - F0) | 0.50 | Table 2, "Fraction absorbed through 0-order" F0 = 0.50 (RSE 10%) |
-| `e_anesth_ga_vc` | log(0.33/0.166) = 0.687 | Table 2 V1 rows at ANEST = 0 / 1; Figure S4 `beta_ANEST,V1` trace reads 0.684 |
+| `cov_anesth_ga_vc` | log(0.33/0.166) = 0.687 | Table 2 V1 rows at ANEST = 0 / 1; Figure S4 `beta_ANEST,V1` trace reads 0.684 |
 | `etalcl`, `etalvc`, `etalvp`, `etalq` | 0.16, 0.41, 0.01, 0.08 | Table 2 "IIV (%)" column; each confirmed against its Figure S4 omega trace |
 | `etalogitfdepot`, `etalogitffo`, `etalka`, `etald1` | 0.57, 0.93, 0.21, 0.35 | Table 2 "IIV (%)" column; each confirmed against its Figure S4 omega trace |
 | `corr(etalka, etald1)` | -0.24 | Results "PKs" |
@@ -704,7 +704,7 @@ exposure").
 
 ```{r anesth}
 v1_ratio_paper <- 0.33 / 0.166
-v1_ratio_model <- exp(mod$theta[["e_anesth_ga_vc"]])
+v1_ratio_model <- exp(mod$theta[["cov_anesth_ga_vc"]])
 
 # Median individual V1 in each s.c. arm recovers the two tabulated values.
 v1_med <- subj |>
@@ -732,7 +732,7 @@ stopifnot(
   # The coefficient reproduces Table 2's pair of V1 values.
   abs(v1_ratio_model - v1_ratio_paper) < 1e-6,
   # ... and agrees with the independently digitised Figure S4 trace (0.684).
-  abs(mod$theta[["e_anesth_ga_vc"]] - 0.684) < 0.01,
+  abs(mod$theta[["cov_anesth_ga_vc"]] - 0.684) < 0.01,
   # Median individual V1 rounds to each tabulated value (10% band admits the
   # 0.41 log-scale IIV on a 100-cat median).
   abs(v1_med$v1[v1_med$arm == "SC, conscious"] / V1 - 1) < 0.10,

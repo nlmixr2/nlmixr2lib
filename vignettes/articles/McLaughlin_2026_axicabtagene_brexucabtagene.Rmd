@@ -84,12 +84,12 @@ The per-parameter origin is recorded as an in-file comment next to each
 | `lkkill` | log(1.33e-6) 1/(day x 10^6 cells) | Table 2 |
 | `ltlag` | log(2.47) day | Table 2 |
 | `lvc` (scaling factor) | log(3.14e4) L | Table 2 |
-| `e_wt_kel` | 0.781, on log(WT/82.7) | Table 2 and footnote a; Table 1 median |
-| `e_cart_effector_t_pct_kexp_max` | -0.00619 per %, centred at 24.7% | Table 2; Table 1 median |
-| `e_prior_bendamustine_kexp_max` | -0.241 (fractional change) | Table 2 |
-| `e_alb_kexp_max` | 0.0163 per g/L, centred at 40 g/L | Table 2; Table 1 median |
-| `e_tumtp_mcl_kkill` | -0.617 (fractional change) | Table 2 |
-| `e_study_zuma7_expSd` | 0.719 (fractional change) | Table 2 |
+| `cov_wt_kel` | 0.781, on log(WT/82.7) | Table 2 and footnote a; Table 1 median |
+| `cov_cart_effector_t_pct_kexp_max` | -0.00619 per %, centred at 24.7% | Table 2; Table 1 median |
+| `cov_prior_bendamustine_kexp_max` | -0.241 (fractional change) | Table 2 |
+| `cov_alb_kexp_max` | 0.0163 per g/L, centred at 40 g/L | Table 2; Table 1 median |
+| `cov_tumtp_mcl_kkill` | -0.617 (fractional change) | Table 2 |
+| `cov_study_zuma7_expSd` | 0.719 (fractional change) | Table 2 |
 | `etalkexp_max`, `etalkel`, `etalk12`, `etalk21`, `etalkkill` | 0.264^2, 0.687^2, 1.35^2, 1.97^2, 0.955^2 | Table 2 (CV, read as sqrt(omega^2)) |
 | `etaexpSd` | 0.545^2 | Table 2 'IIV RUV' |
 | `expSd` | 0.969 | Table 2 'RUV' |

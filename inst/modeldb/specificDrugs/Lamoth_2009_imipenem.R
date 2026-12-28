@@ -107,7 +107,7 @@ Lamoth_2009_imipenem <- function() {
     # paper's reference Cockcroft-Gault GFR of 100 mL/min. All four point
     # estimates come from Lamoth 2009 Table 2 ("Final population
     # pharmacokinetic model for imipenem in febrile neutropenic patients").
-    lcl_nonren <- log(10.7); label("Non-renal clearance (L/h)")                              # Lamoth 2009 Table 2: Nonrenal CL = 10.7 +/- 1.7 L/h
+    lcl_nonrenal <- log(10.7); label("Non-renal clearance (L/h)")                              # Lamoth 2009 Table 2: Nonrenal CL = 10.7 +/- 1.7 L/h
     lcl_renal  <- log(4.79); label("Renal CL at CRCL = 100 mL/min; per 100 mL/min GFR (L/h)") # Lamoth 2009 Table 2: Renal CL = 4.79 +/- 1.4 L/h per 100 mL/min GFR
     lvc        <- log(33.5); label("Central volume of distribution at 70 kg (L)")            # Lamoth 2009 Table 2: V = 33.5 +/- 4.0 L per 70 kg body weight
 
@@ -116,7 +116,7 @@ Lamoth_2009_imipenem <- function() {
     # weight improved the model" and Table 2 reports V in "liters per 70 kg
     # BW" -- i.e. a linear scaling V_i = V_70kg * (WT / 70). Encoded as a
     # fixed exponent so the structural assumption is visible in metadata.
-    e_wt_vc <- fixed(1); label("Linear WT exponent on Vc (unitless)")                      # Lamoth 2009 Results paragraph 3 and Table 2 ("V (liters per 70 kg BW)")
+    cov_wt_vc <- fixed(1); label("Linear WT exponent on Vc (unitless)")                      # Lamoth 2009 Results paragraph 3 and Table 2 ("V (liters per 70 kg BW)")
 
     # Inter-individual variability. Lamoth 2009 reports a single IIV
     # magnitude ("17% +/- 6%") in Table 2 alongside the CL parameters; the
@@ -139,13 +139,13 @@ Lamoth_2009_imipenem <- function() {
     # deterministic linear function of CRCL with reference 100 mL/min; the
     # non-renal arm is constant. The single etalcl term is then applied
     # multiplicatively to total CL = (CL_nonren + CL_renal * CRCL / 100).
-    cl_nonren <- exp(lcl_nonren)
+    cl_nonrenal <- exp(lcl_nonrenal)
     cl_renal  <- exp(lcl_renal) * (CRCL / 100)
-    cl        <- (cl_nonren + cl_renal) * exp(etalcl)
+    cl        <- (cl_nonrenal + cl_renal) * exp(etalcl)
 
     # Central volume of distribution: linear (exponent 1) WT scaling at the
     # 70 kg reference. No IIV reported in Table 2.
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
 
     kel <- cl / vc
 

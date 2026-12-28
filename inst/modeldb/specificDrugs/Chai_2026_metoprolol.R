@@ -75,8 +75,8 @@ Chai_2026_metoprolol <- function() {
     lcl <- log(126); label("Apparent clearance CL/F, rs1065852 C/C or C/T and CKM2S2-BAG <= 11 (L/h)") # Table 3 Final: CL/F = 126 L/h (RSE 35%)
     lvc <- log(570); label("Apparent volume of distribution V/F (L)") # Table 3 Final: V/F = 570 L (RSE 78%)
 
-    e_cyp2d6_star10_hom_cl <- -0.318; label("Fractional change in CL/F for rs1065852 T/T (unitless)") # Table 3 Final: Genotype on CL/F = -0.318 (RSE 50%); CL/F equation factor (1 - 0.318)^rs1065852
-    e_ckm2s2_bag_gt11_cl <- -0.302; label("Fractional change in CL/F for CKM2S2-BAG score > 11 (unitless)") # Table 3 Final: CKM2S2-BAG score on CL/F = -0.302 (RSE 34%); CL/F equation factor (1 - 0.302)^CKM2S2-BAG
+    cov_cyp2d6_star10_hom_cl <- -0.318; label("Fractional change in CL/F for rs1065852 T/T (unitless)") # Table 3 Final: Genotype on CL/F = -0.318 (RSE 50%); CL/F equation factor (1 - 0.318)^rs1065852
+    cov_ckm2s2_bag_gt11_cl <- -0.302; label("Fractional change in CL/F for CKM2S2-BAG score > 11 (unitless)") # Table 3 Final: CKM2S2-BAG score on CL/F = -0.302 (RSE 34%); CL/F equation factor (1 - 0.302)^CKM2S2-BAG
 
     # Table 3 Final: IIV CL/F 39.9% (RSE 23%, shrinkage 7%). The CL/F equation
     # prints the exponential term as e^0.159, and 0.399^2 = 0.159, so the
@@ -93,8 +93,8 @@ Chai_2026_metoprolol <- function() {
 
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) *
-      (1 + e_cyp2d6_star10_hom_cl)^CYP2D6_STAR10_HOM *
-      (1 + e_ckm2s2_bag_gt11_cl)^ckm2s2_bag_gt11
+      (1 + cov_cyp2d6_star10_hom_cl)^CYP2D6_STAR10_HOM *
+      (1 + cov_ckm2s2_bag_gt11_cl)^ckm2s2_bag_gt11
     vc <- exp(lvc)
 
     kel <- cl / vc

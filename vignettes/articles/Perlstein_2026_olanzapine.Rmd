@@ -85,9 +85,9 @@ source location. Collected here for review.
 | `lvc` (`V/F`) | 15.4 L | Table 1, Fixed effect |
 | `lk12` | 1.61 1/h | Table 1, Fixed effect |
 | `lk21` | 0.00313 1/h | Table 1, Fixed effect |
-| `e_wt_cl` (`CL_P`) | 0.31 | Table 1, Fixed effect |
-| `e_wt_vc` (`V_P`) | 0.364 | Table 1, Fixed effect |
-| `e_dose_ra2` (`TD1_1`) | 0.0939 h/mg | Table 1, Fixed effect; footnote defines `TD1_0` / `TD1_1` |
+| `cov_wt_cl` (`CL_P`) | 0.31 | Table 1, Fixed effect |
+| `cov_wt_vc` (`V_P`) | 0.364 | Table 1, Fixed effect |
+| `cov_dose_ra2` (`TD1_1`) | 0.0939 h/mg | Table 1, Fixed effect; footnote defines `TD1_0` / `TD1_1` |
 | IIV on all nine structural parameters | 0.0038 - 0.445 | Table 1, Random effect |
 | `addSd` / `propSd` | 0.632 / 0.233 | Table 1, Fixed effect ("Additive / Proportional RSE model") |
 | `emax` (`ROmax`) | 100% (fixed) | Methods, PK/D2RO Model (Mamo 2008) |
@@ -362,7 +362,7 @@ the model gives the injected dose a total bioavailability of 1 (`frel` plus
 `1 - frel`), `AUC0-tau` at steady state equals `Dose/CL` identically, so
 dose-normalized AUC is flat by construction rather than by fit. Dose-normalized
 Cmax is not: the dose effect on the second-process release time
-(`e_dose_ra2`) slows release as the dose rises, and it is that term the flat
+(`cov_dose_ra2`) slows release as the dose rises, and it is that term the flat
 Cmax line actually tests.
 
 # PKNCA validation
@@ -677,7 +677,7 @@ in-file comment spells the reciprocal out.
 
 The dose effect keeps the paper's own units. `TD1 = TD1_0 + TD1_1 * DOSE` is
 additive on the release *time*, so it is applied on the reciprocal as
-`ra2 = 1/(1/ra2_0 + e_dose_ra2 * DOSE_TV44749_MG)`, which is algebraically
+`ra2 = 1/(1/ra2_0 + cov_dose_ra2 * DOSE_TV44749_MG)`, which is algebraically
 identical and preserves the printed `0.0939 h/mg` exactly.
 
 The release fraction is held on the **logit** scale (`logitfrel`) rather than

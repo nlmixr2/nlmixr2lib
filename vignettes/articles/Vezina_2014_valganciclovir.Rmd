@@ -60,9 +60,9 @@ The table below collects the entries in one place.
 | `lvc` (V2/F at WT 70 kg) | 87.5 L | Table 2, Final estimate column, V2/F row |
 | `lq`  (Q/F at WT 70 kg) | 4.80 L/h | Table 2, Final estimate column, Q/F row |
 | `lvp` (V3/F at WT 70 kg) | 42.6 L | Table 2, Final estimate column, V3/F row |
-| `e_crcl_cl` (CRCL exponent on CL/F) | 0.492 | Table 2, Final estimate column, CL/CR exponent row |
-| `e_wt_cl_q` (allometric exponent on CL/F and Q/F) | 0.75 (FIXED) | Methods 'Population pharmacokinetic analysis' (allometric scaling values) |
-| `e_wt_vc_vp` (allometric exponent on V2/F and V3/F) | 1.0 (FIXED) | Methods 'Population pharmacokinetic analysis' (allometric scaling values) |
+| `cov_crcl_cl` (CRCL exponent on CL/F) | 0.492 | Table 2, Final estimate column, CL/CR exponent row |
+| `cov_wt_cl_q` (allometric exponent on CL/F and Q/F) | 0.75 (FIXED) | Methods 'Population pharmacokinetic analysis' (allometric scaling values) |
+| `cov_wt_vc_vp` (allometric exponent on V2/F and V3/F) | 1.0 (FIXED) | Methods 'Population pharmacokinetic analysis' (allometric scaling values) |
 | IIV CL/F (omega^2 = log(0.335^2 + 1) = 0.1064) | 33.5% CV | Table 2, Final estimate column, Variability of CL/F row |
 | IIV on V2/F, Q/F, V3/F | not estimated | Results: 'The data were not sufficient to support estimates of interindividual variability on V2/F, Q/F and V3/F' |
 | Proportional residual error | 32.7% CV | Table 2, Final estimate column, Residual variability row |

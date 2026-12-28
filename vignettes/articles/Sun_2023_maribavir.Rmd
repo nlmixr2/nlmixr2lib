@@ -84,14 +84,14 @@ complete `$OMEGA BLOCK(6)` and `$SIGMA`, so it is the primary source for the
 | `lvp` | 2.15842 (= log 8.66 L) | s005.txt `THETA(4) [ln_V3]`; Table S2 `Vp/F` 8.66 (95% CI 7.05-10.6) |
 | `lka` | -1.092 (= log 0.336 1/h) | s005.txt `THETA(5) [ln_Ka]`; Table S2 `Ka` 0.336 (95% CI 0.271-0.415) |
 | `ltlag` | -1.30567 (= log 0.271 h) | s005.txt `THETA(6) [ln_ALAG1]`; Table S2 `Lag time` 0.271 (95% CI 0.241-0.304) |
-| `e_wt_cl` | 0.75 fixed | s005.txt `THETA(7) (0.75 FIX)`; Table S2 `CL/F~weight 0.75 fixed` |
-| `e_wt_vc` | 1 fixed | s005.txt `THETA(8) (1 FIX)`; Table S2 `Vc/F~weight 1 fixed` |
-| `e_wt_q` | 0.75 fixed | s005.txt `THETA(9) (0.75 FIX)`; Table S2 `Q/F~weight 0.75 fixed` |
-| `e_wt_vp` | 1 fixed | s005.txt `THETA(10) (1 FIX)`; Table S2 `Vp/F~weight 1 fixed` |
-| `e_dis_cmv_cl` | -0.280346 (= log 0.756) | s005.txt `THETA(17) [CL~CMV]`; Table S2 `CL/F~transplant patients with CMV` 0.756 (95% CI 0.690-0.827) |
-| `e_dose_ka` | -1.9439 | s005.txt `THETA(16) [KA~dose]`; Table S2 `Ka~dose` -1.94 (95% CI -2.19 to -1.70) |
-| `e_cyp3a4_inh_cl` | log(0.700292) | s005.txt `THETA(11) [CL~CYP3AINH]`; **not** in Table S2 |
-| `e_cyp3a4_ind_cl` | log(2.24181) | s005.txt `THETA(12) [CL~CYP3AIND]`; **not** in Table S2 |
+| `cov_wt_cl` | 0.75 fixed | s005.txt `THETA(7) (0.75 FIX)`; Table S2 `CL/F~weight 0.75 fixed` |
+| `cov_wt_vc` | 1 fixed | s005.txt `THETA(8) (1 FIX)`; Table S2 `Vc/F~weight 1 fixed` |
+| `cov_wt_q` | 0.75 fixed | s005.txt `THETA(9) (0.75 FIX)`; Table S2 `Q/F~weight 0.75 fixed` |
+| `cov_wt_vp` | 1 fixed | s005.txt `THETA(10) (1 FIX)`; Table S2 `Vp/F~weight 1 fixed` |
+| `cov_dis_cmv_cl` | -0.280346 (= log 0.756) | s005.txt `THETA(17) [CL~CMV]`; Table S2 `CL/F~transplant patients with CMV` 0.756 (95% CI 0.690-0.827) |
+| `cov_dose_ka` | -1.9439 | s005.txt `THETA(16) [KA~dose]`; Table S2 `Ka~dose` -1.94 (95% CI -2.19 to -1.70) |
+| `cov_cyp3a4_inh_cl` | log(0.700292) | s005.txt `THETA(11) [CL~CYP3AINH]`; **not** in Table S2 |
+| `cov_cyp3a4_ind_cl` | log(2.24181) | s005.txt `THETA(12) [CL~CYP3AIND]`; **not** in Table S2 |
 | IIV block (6x6) | 21 lower-triangle elements | s005.txt `$OMEGA BLOCK(6)` over ETA(1..6) = CL, Vc, Q, Vp, Ka, ALAG1; diagonals reproduce all six Table S2 `IIV CV%` entries |
 | `propSd` | sqrt(0.136898) = 0.370 | s005.txt `$SIGMA` third element (EPS(3), studies 202/203/303) |
 | Structural model (2-cmt, first-order absorption, lag time) | n/a | s005.txt `$SUBROUTINES ADVAN4 TRANS4` + `ALAG1`; Results "Adult PopPK model" paragraph |

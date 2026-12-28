@@ -7,6 +7,8 @@ Laffont_2024_naloxone <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
+  paper_specific_parameters <- c("lalag1")
+
   compartmentData <- list(
     depot = list(analyte = "naloxone", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "naloxone", units = "mg", specimen = "plasma", verified = FALSE),
@@ -48,8 +50,9 @@ Laffont_2024_naloxone <- function() {
     etalvc  ~ log(1 + 2.40^2)                                                                    # Table 2: IIV Vc/F = 240 %CV
     etalfk0 ~ log(1 + 1.51^2)                                                                    # Table 2: IIV FK0 = 151 %CV
 
-    # Residual error -- Table 2 reports sigma^2 = 0.104 (32.3 %CV) on the log-additive scale
-    # (proportional in linear space); propSd = sqrt(sigma^2) = 0.323.
+    # Residual error -- Table 2 reports 'Residual variability' sigma^2 = 0.104 (32.3 %CV) and
+    # does not state whether it applies to log-transformed concentrations. Encoded as
+    # proportional with propSd = sqrt(sigma^2) = 0.323.
     propSd <- 0.323; label("Proportional residual error (fraction)")                             # Table 2: sigma^2 = 0.104 (32.3 %CV)
   })
 

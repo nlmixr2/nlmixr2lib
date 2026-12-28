@@ -107,13 +107,13 @@ collects them.
 | `lemax` | log(0.766) | log(1.19) | Tables S1 / S2 |
 | `lec50` | log(12.2) ng/mL | log(2.97) ng/mL | Tables S1 / S2; text, Results |
 | `lhill` | log(3.46) | (none; Hill = 1) | Table S1 'Hill factor' |
-| `e_early_emax` (tvtshift) | 2.15 | (none) | Table S1 and footnote b: Emax x (1 + tvtshift) in the first two weeks |
-| `e_crp_emax` | 0.276 | (none) | Table S1 'Exponent for the Effect of Baseline hs-CRP on Emax' |
-| `e_das28_lambda10` | (none) | -2.26 | Table S2 'Exponent for the Effect of Baseline DAS28-CRP on K10' |
-| `e_sexf_lambda01` | (none) | 1.7 | Table S2 'Ratio of K01 in females relative to males' |
-| `e_anticcp_lambda10` | (none) | 0.394 | Table S2 'Ratio of K10 in anti-CCP positive relative to negative status subject' |
+| `cov_early_emax` (tvtshift) | 2.15 | (none) | Table S1 and footnote b: Emax x (1 + tvtshift) in the first two weeks |
+| `cov_crp_emax` | 0.276 | (none) | Table S1 'Exponent for the Effect of Baseline hs-CRP on Emax' |
+| `cov_das28_lambda10` | (none) | -2.26 | Table S2 'Exponent for the Effect of Baseline DAS28-CRP on K10' |
+| `cov_sexf_lambda01` | (none) | 1.7 | Table S2 'Ratio of K01 in females relative to males' |
+| `cov_anticcp_lambda10` | (none) | 0.394 | Table S2 'Ratio of K10 in anti-CCP positive relative to negative status subject' |
 | `lka`, `lcl`, `lvc`, `lvp`, `lq`, `ltlag` | 12.3 /h, 39.7 x 0.76 L/h, 146 L, 64.3 L, 3.23 L/h, 0.48 h | same | Klunder 2017 Table 3 (RA arm) |
-| `e_sexf_cl`, `e_crcl_cl`, `e_sexf_vc`, `e_wt_vc` | log(0.86), 0.32, log(0.75), 0.50 | same | Klunder 2017 Table 3 |
+| `cov_sexf_cl`, `cov_crcl_cl`, `cov_sexf_vc`, `cov_wt_vc` | log(0.86), 0.32, log(0.75), 0.50 | same | Klunder 2017 Table 3 |
 | `etalka`, `etalcl`, `etalvc` | 2.25, 0.0676, 0.0729 | same | Klunder 2017 Table 3 (RA %ISV squared) |
 | Upward-rate drug effect | `1 + emax * Cc^hill / (ec50^hill + Cc^hill)` | `1 + emax * Cc / (ec50 + Cc)` | Methods equation; Figure 1 (drug acts on K01, K12, K23) |
 | State ODEs | `d/dt(s_*)` | same | Figure 1 schematic |

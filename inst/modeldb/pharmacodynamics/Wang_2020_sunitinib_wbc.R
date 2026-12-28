@@ -81,8 +81,8 @@ Wang_2020_sunitinib_wbc <- function() {
     lvc <- fixed(log(1070)); label("Sunitinib apparent central volume Vc/F at BSA 1.47 m^2 (L)") # Table 3 sunitinib 'Vc/F' = 1070
     lvp <- fixed(log(63.8)); label("Sunitinib apparent peripheral volume Vp/F (L)") # Table 3 sunitinib 'Vp/F' = 63.8
     lq <- fixed(log(0.28)); label("Sunitinib apparent intercompartmental clearance Q/F (L/h)") # Table 3 sunitinib 'Q/F' = 0.28
-    e_bsa_cl <- fixed(0.557); label("Linear slope of BSA on CL/F, per m^2 about 1.47 m^2 (unitless)") # Results text CL/F = 24.1 * [1 + 0.557 * (BSA - 1.47)]
-    e_bsa_vc <- fixed(1.47); label("Power exponent of BSA/1.47 on Vc/F (unitless)") # Results text Vc/F = 1070 * (BSA/1.47)^1.47
+    cov_bsa_cl <- fixed(0.557); label("Linear slope of BSA on CL/F, per m^2 about 1.47 m^2 (unitless)") # Results text CL/F = 24.1 * [1 + 0.557 * (BSA - 1.47)]
+    cov_bsa_vc <- fixed(1.47); label("Power exponent of BSA/1.47 on Vc/F (unitless)") # Results text Vc/F = 1070 * (BSA/1.47)^1.47
     etalcl ~ fixed(0.1106) # Table 3 sunitinib omega (CL/F) = 34.2%, omega^2 = log(1 + CV^2)
     etalvc ~ fixed(0.05646) # Table 3 sunitinib omega (Vc/F) = 24.1%
     etalka ~ fixed(0.5705) # Table 3 sunitinib omega (ka) = 87.7%
@@ -106,8 +106,8 @@ Wang_2020_sunitinib_wbc <- function() {
     # ---- Upstream sunitinib PK ----
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag)
-    cl <- exp(lcl + etalcl) * (1 + e_bsa_cl * (BSA - 1.47))
-    vc <- exp(lvc + etalvc) * (BSA / 1.47)^e_bsa_vc
+    cl <- exp(lcl + etalcl) * (1 + cov_bsa_cl * (BSA - 1.47))
+    vc <- exp(lvc + etalvc) * (BSA / 1.47)^cov_bsa_vc
     vp <- exp(lvp)
     q <- exp(lq)
     kel <- cl / vc

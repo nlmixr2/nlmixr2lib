@@ -236,9 +236,9 @@ Toyoshima_2021_peficitinib <- function() {
     label("Duration of zero-order input into the depot (h)") # Table 3 'D (h)' 1.37 (RSE 4.3%)
 
     # Covariate effects -- power functions centred on the RA-patient means
-    e_crcl_cl <- 0.213
+    cov_crcl_cl <- 0.213
     label("Power exponent of eGFR (CRCL / 91.5) on CL (unitless)") # Table 3 'eGFR on CL' 0.213 (RSE 19.4%); Equation 5
-    e_lymph_abs_cl <- -0.104
+    cov_lymph_abs_cl <- -0.104
     label("Power exponent of lymphocyte count (LYMPH_ABS / 1550) on CL (unitless)") # Table 3 'LYM on CL' -0.104 (RSE 26.9%); Equation 5
 
     # IIV -- Table 3 'Random effect for IIV (omega^2)'; footnote a: CV% = sqrt(exp(omega^2) - 1) x 100
@@ -252,7 +252,7 @@ Toyoshima_2021_peficitinib <- function() {
   })
   model({
     # Individual parameters (Equation 1: P_i = theta x exp(eta_i); Equation 5 for CL)
-    cl <- exp(lcl + etalcl) * (CRCL / 91.5)^e_crcl_cl * (LYMPH_ABS / 1550)^e_lymph_abs_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 91.5)^cov_crcl_cl * (LYMPH_ABS / 1550)^cov_lymph_abs_cl
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp)
     q <- exp(lq)

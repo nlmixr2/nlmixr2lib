@@ -29,7 +29,7 @@ Said_2025_imatinib <- function() {
       notes = paste(
         "TIME-VARYING, and structural rather than a covariate effect: AAG enters the closed-form binding",
         "solution (Said 2025 Equations 1-2) rather than shifting a typical value, so it has no reference",
-        "value and no `e_aag_*` coefficient. Measured by ELISA; a median of 4 (range 1-11) AAG levels were",
+        "value and no `cov_aag_*` coefficient. Measured by ELISA; a median of 4 (range 1-11) AAG levels were",
         "measured per patient during treatment, and missing values were imputed by last observation carried",
         "forward (Said 2025 Methods 2.2). Cohort medians (Table 1): 1.8 g/L ward C-ARDS, 2.1 g/L ICU C-ARDS,",
         "1.6 g/L ICU C-ARDS on IL-6R inhibitor, 0.8 g/L CML/GIST. The forest-plot typical patient uses",
@@ -212,9 +212,9 @@ Said_2025_imatinib <- function() {
     # already exponentially transformed, as exp(COVcat x theta_parameter).
     # They are therefore log-additive shifts here, written as log(<Table 2
     # value>) so each ini() value reads directly against the printed table.
-    e_dis_covid19_vc         <- log(1.2)  ; label("Effect of COVID-19 (vs CML/GIST) on apparent central volume V1/F1; log-scale shift (unitless)")            # Said 2025 Table 2 V1-COVID-19 = 1.2 (RSE 60%)
-    e_conmed_il6ri_kd        <- log(1.7)  ; label("Effect of IL-6R-inhibitor cotreatment on the imatinib-AAG Kd; log-scale shift (unitless)")                 # Said 2025 Table 2 Kd-IL6R inhibitor = 1.7 (RSE 20.3%)
-    e_conmed_il6ri_cl_ndmima <- log(0.46) ; label("Effect of IL-6R-inhibitor cotreatment on apparent DM-imatinib clearance; log-scale shift (unitless)")      # Said 2025 Table 2 CLm-IL6R inhibitor = 0.46 (RSE 13.1%)
+    cov_dis_covid19_vc         <- log(1.2)  ; label("Effect of COVID-19 (vs CML/GIST) on apparent central volume V1/F1; log-scale shift (unitless)")            # Said 2025 Table 2 V1-COVID-19 = 1.2 (RSE 60%)
+    cov_conmed_il6ri_kd        <- log(1.7)  ; label("Effect of IL-6R-inhibitor cotreatment on the imatinib-AAG Kd; log-scale shift (unitless)")                 # Said 2025 Table 2 Kd-IL6R inhibitor = 1.7 (RSE 20.3%)
+    cov_conmed_il6ri_cl_ndmima <- log(0.46) ; label("Effect of IL-6R-inhibitor cotreatment on apparent DM-imatinib clearance; log-scale shift (unitless)")      # Said 2025 Table 2 CLm-IL6R inhibitor = 0.46 (RSE 13.1%)
 
     # ---- Inter-individual variability (Said 2025 Table 2) ----------------
     # IIV was modelled exponentially (Said 2025 Methods 2.3.1) and Table 2
@@ -264,12 +264,12 @@ Said_2025_imatinib <- function() {
     # (e.g. V = EXP(THETA(2) + THETA(8)*COVID + ETA(2))).
     ka <- exp(lka + etalka)
     cl <- exp(lcl + etalcl)
-    vc <- exp(lvc + e_dis_covid19_vc * DIS_COVID19 + etalvc)
+    vc <- exp(lvc + cov_dis_covid19_vc * DIS_COVID19 + etalvc)
     vp <- exp(lvp)
     q  <- exp(lq)
-    kd <- exp(lkd + e_conmed_il6ri_kd * CONMED_IL6RI + etalkd)
+    kd <- exp(lkd + cov_conmed_il6ri_kd * CONMED_IL6RI + etalkd)
 
-    cl_ndmima <- exp(lcl_ndmima + e_conmed_il6ri_cl_ndmima * CONMED_IL6RI + etalcl_ndmima)
+    cl_ndmima <- exp(lcl_ndmima + cov_conmed_il6ri_cl_ndmima * CONMED_IL6RI + etalcl_ndmima)
     vc_ndmima <- exp(lvc_ndmima + etalvc_ndmima)
 
     # ---- Micro-constants (Data S1 $PK) -----------------------------------

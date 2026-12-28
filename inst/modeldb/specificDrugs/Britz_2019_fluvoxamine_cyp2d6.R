@@ -103,7 +103,7 @@ Britz_2019_fluvoxamine_cyp2d6 <- function() {
     # left unchanged for extensive metabolizers. Section 4.3 confirms the
     # arithmetic: 147 * 0.775 = 113.9 L/h, matching the quoted 'mean CL = 114
     # l/h vs. 147 l/h' and the quoted 22% reduction.
-    e_cyp2d6_pm_cl <- 0.775; label("Multiplicative effect of CYP2D6 poor metabolism on CL/F (unitless)") # Table S11 'CYP2D6 poor metabolism on CL' = 0.775 (RSE 33%)
+    cov_cyp2d6_pm_cl <- 0.775; label("Multiplicative effect of CYP2D6 poor metabolism on CL/F (unitless)") # Table S11 'CYP2D6 poor metabolism on CL' = 0.775 (RSE 33%)
 
     # ========================================================================
     # Inter-individual variability
@@ -137,7 +137,7 @@ Britz_2019_fluvoxamine_cyp2d6 <- function() {
     # CYP2D6_PM is a 0/1 indicator, so the power form reduces to a plain
     # multiplication by 0.775 for poor metabolizers and by 1 for extensive
     # metabolizers.
-    cl <- exp(lcl + etalcl) * e_cyp2d6_pm_cl^CYP2D6_PM
+    cl <- exp(lcl + etalcl) * cov_cyp2d6_pm_cl^CYP2D6_PM
     vc <- exp(lvc + etalvc)
     d1 <- exp(ld1)
     tlag <- exp(ltlag)

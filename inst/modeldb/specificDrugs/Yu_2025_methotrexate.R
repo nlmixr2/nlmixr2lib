@@ -183,10 +183,10 @@ Yu_2025_methotrexate <- function() {
     # model, and so are all five final-model equations; the equations win.
     # ---------------------------------------------------------------------
 
-    e_crcl_cl <- 0.537;   label("Power exponent on (CRCL/160) for CL, both age strata (unitless)")  # Yu 2025 Table 2: theta(GFR) = 0.537 (RSE 6%, bootstrap median 0.512, 95% CI 0.354-0.721)
-    e_wt_cl   <- 0.45;    label("Power exponent on (WT/20) for CL, both age strata (unitless)")     # Yu 2025 Table 2: theta(WT) = 0.45 (RSE 11%, bootstrap median 0.45, 95% CI 0.35-0.55)
-    e_bun_cl  <- -0.0823; label("Power exponent on (BUN/3) for CL, both age strata (unitless)")     # Yu 2025 Table 2: theta(BUN) = -0.0823 (RSE 24%, bootstrap median -0.0779, 95% CI -0.1553 to -0.0093)
-    e_bsa_vc  <- 1.10;    label("Power exponent on (BSA/0.77) for V1 (unitless)")                   # Yu 2025 Table 2: theta(BSA) = 1.10 (RSE 10%, bootstrap median 1.09, 95% CI 0.76-1.45)
+    cov_crcl_cl <- 0.537;   label("Power exponent on (CRCL/160) for CL, both age strata (unitless)")  # Yu 2025 Table 2: theta(GFR) = 0.537 (RSE 6%, bootstrap median 0.512, 95% CI 0.354-0.721)
+    cov_wt_cl   <- 0.45;    label("Power exponent on (WT/20) for CL, both age strata (unitless)")     # Yu 2025 Table 2: theta(WT) = 0.45 (RSE 11%, bootstrap median 0.45, 95% CI 0.35-0.55)
+    cov_bun_cl  <- -0.0823; label("Power exponent on (BUN/3) for CL, both age strata (unitless)")     # Yu 2025 Table 2: theta(BUN) = -0.0823 (RSE 24%, bootstrap median -0.0779, 95% CI -0.1553 to -0.0093)
+    cov_bsa_vc  <- 1.10;    label("Power exponent on (BSA/0.77) for V1 (unitless)")                   # Yu 2025 Table 2: theta(BSA) = 1.10 (RSE 10%, bootstrap median 1.09, 95% CI 0.76-1.45)
 
     # ---------------------------------------------------------------------
     # Inter-individual variability. Exponential model (Methods: "Exponential
@@ -232,10 +232,10 @@ Yu_2025_methotrexate <- function() {
     # Only the typical clearance is stratum-specific; the eGFR, weight and
     # BUN power effects and the exponential IIV are shared across strata.
     cl_age <- exp(lcl_agele1) * is_agele1 + exp(lcl_agegt1) * (1.0 - is_agele1)
-    cl <- cl_age * (CRCL / 160.0)^e_crcl_cl * (WT / 20.0)^e_wt_cl *
-      (BUN / 3.0)^e_bun_cl * exp(etalcl)
+    cl <- cl_age * (CRCL / 160.0)^cov_crcl_cl * (WT / 20.0)^cov_wt_cl *
+      (BUN / 3.0)^cov_bun_cl * exp(etalcl)
 
-    vc <- exp(lvc) * (BSA / 0.77)^e_bsa_vc
+    vc <- exp(lvc) * (BSA / 0.77)^cov_bsa_vc
     q  <- exp(lq) * exp(etalq)
     vp <- exp(lvp) * exp(etalvp)
 

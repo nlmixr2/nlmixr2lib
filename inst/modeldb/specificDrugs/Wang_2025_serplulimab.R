@@ -177,13 +177,13 @@ Wang_2025_serplulimab <- function() {
     # ---- Covariate effects (Wang 2025 Table 2 + Section 3.2 equations) ----
     # Continuous covariates enter as coefficients on ln(cov / reference) inside
     # the exp(), which is identical to a power form (cov / reference)^exponent.
-    e_wt_cl       <-  0.531;  label("Power exponent of body weight on baseline CL (unitless)")  # Wang 2025 Table 2 CLwt = 0.531 (RSE 12.2%, 95% CI 0.403-0.658); Section 3.2 equation: + 0.531 * ln(WT / 65)
-    e_alb_cl      <- -0.783;  label("Power exponent of albumin on baseline CL (unitless)")      # Wang 2025 Table 2 CLalb = -0.783 (RSE 13.4%, 95% CI -0.893 to -0.674); Section 3.2 equation: - 0.783 * ln(ALB / 41.3)
-    e_wt_vc       <-  0.450;  label("Power exponent of body weight on Vc (unitless)")           # Wang 2025 Table 2 Vwt = 0.450 (RSE 7.3%, 95% CI 0.385-0.514); Section 3.2 equation: + 0.450 * ln(WT / 65)
+    cov_wt_cl       <-  0.531;  label("Power exponent of body weight on baseline CL (unitless)")  # Wang 2025 Table 2 CLwt = 0.531 (RSE 12.2%, 95% CI 0.403-0.658); Section 3.2 equation: + 0.531 * ln(WT / 65)
+    cov_alb_cl      <- -0.783;  label("Power exponent of albumin on baseline CL (unitless)")      # Wang 2025 Table 2 CLalb = -0.783 (RSE 13.4%, 95% CI -0.893 to -0.674); Section 3.2 equation: - 0.783 * ln(ALB / 41.3)
+    cov_wt_vc       <-  0.450;  label("Power exponent of body weight on Vc (unitless)")           # Wang 2025 Table 2 Vwt = 0.450 (RSE 7.3%, 95% CI 0.385-0.514); Section 3.2 equation: + 0.450 * ln(WT / 65)
 
     # Categorical covariates enter as exp(coefficient * indicator).
-    e_sexf_vc     <- -0.121;  label("Exponential coefficient of female sex on Vc (unitless)")            # Wang 2025 Table 2 Vcsex = -0.121 (95% CI -0.152 to -0.0891); Section 3.2 equation: - 0.121 * SEX with SEX = 1 for female
-    e_nonlung_vc  <- -0.0887; label("Exponential coefficient of non-lung tumour type on Vc (unitless)")  # Wang 2025 Table 2 Vctumtp = -0.0887 (RSE 15.5%, 95% CI -0.116 to -0.0617); Section 3.2 equation: - 0.0887 * TUMTP with TUMTP = 1 for non-lung
+    cov_sexf_vc     <- -0.121;  label("Exponential coefficient of female sex on Vc (unitless)")            # Wang 2025 Table 2 Vcsex = -0.121 (95% CI -0.152 to -0.0891); Section 3.2 equation: - 0.121 * SEX with SEX = 1 for female
+    cov_nonlung_vc  <- -0.0887; label("Exponential coefficient of non-lung tumour type on Vc (unitless)")  # Wang 2025 Table 2 Vctumtp = -0.0887 (RSE 15.5%, 95% CI -0.116 to -0.0617); Section 3.2 equation: - 0.0887 * TUMTP with TUMTP = 1 for non-lung
 
     # ---- Inter-individual variability (Wang 2025 Table 2) ----
     # Table 2 note: "IIV for CL, Vc, Q, Vp, Emax, and residual are reported as
@@ -220,10 +220,9 @@ Wang_2025_serplulimab <- function() {
     # ---- Residual error (Wang 2025 Table 2) ----
     # Supporting Information Section 1 prints the residual model as
     # ln(y_ij) = ln(yhat_ij) + eps_ij with var(eps) = sigma^2 ("Since the
-    # concentration data were estimated on a logarithmic scale"). Additive
-    # error on the log scale is proportional error in nlmixr2's linear space,
-    # so propSd = sigma on the linear-fraction scale.
-    propSd <- 0.166; label("Proportional residual error (fraction)")  # Wang 2025 Table 2: Residual sigma = 16.6% (RSE 2.74%, 95% CI 15.7-17.4)
+    # concentration data were estimated on a logarithmic scale"). This is a
+    # lognormal residual with log-scale SD sigma.
+    expSd <- 0.166; label("Residual SD on the log scale (unitless)")  # Wang 2025 Table 2: Residual sigma = 16.6% (RSE 2.74%, 95% CI 15.7-17.4)
   })
   model({
     # Individual baseline CL (CL at t = 0) and Vc. Wang 2025 Section 3.2 writes
@@ -233,13 +232,13 @@ Wang_2025_serplulimab <- function() {
     # exp(beta * ln(cov / ref)) is identically (cov / ref)^beta, so the
     # continuous terms are written in the equivalent power form below.
     cl0 <- exp(lcl + etalcl) *
-      (WT  / 65)^e_wt_cl *
-      (ALB / 41.3)^e_alb_cl
+      (WT  / 65)^cov_wt_cl *
+      (ALB / 41.3)^cov_alb_cl
 
     vc <- exp(lvc + etalvc) *
-      (WT / 65)^e_wt_vc *
-      exp(e_sexf_vc    * SEXF) *
-      exp(e_nonlung_vc * TUMTP_NONLUNG)
+      (WT / 65)^cov_wt_vc *
+      exp(cov_sexf_vc    * SEXF) *
+      exp(cov_nonlung_vc * TUMTP_NONLUNG)
 
     q  <- exp(lq  + etalq)
     vp <- exp(lvp + etalvp)
@@ -261,6 +260,6 @@ Wang_2025_serplulimab <- function() {
 
     # Dose in mg, volumes in L => central / vc has units mg/L = ug/mL.
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

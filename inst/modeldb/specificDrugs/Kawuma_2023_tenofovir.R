@@ -1,6 +1,6 @@
 Kawuma_2023_tenofovir <- function() {
   description <- "Joint semimechanistic two-compartment population PK model for plasma tenofovir when administered as either tenofovir disoproxil fumarate (TDF) or tenofovir alafenamide (TAF) in South African adults living with HIV (Kawuma 2023). Both prodrugs share one tenofovir disposition model; TDF appears in plasma by a single first-order process, whereas a TAF dose splits into a fast fraction absorbed first-order into the systemic circulation and a slow fraction sequestered in an intracellular reservoir (interpreted as PBMCs) that releases tenofovir with a fixed 6.83-day half-life. Doses are expressed as tenofovir-equivalent amounts."
-  reference <- "Kawuma AN, Wasmann RE, Sinxadi P, Sokhela SM, Chandiwana N, Venter WDF, Wiesner L, Maartens G, Denti P. Population pharmacokinetics of tenofovir given as either tenofovir disoproxil fumarate or tenofovir alafenamide in an African population. CPT Pharmacometrics Syst Pharmacol. 2023;12(6):821-830. doi:10.1002/psp4.12955"
+  reference <- "Kawuma AN, Wasmann RE, Sinxadi P, Sokhela SM, Chandiwana N, Venter WDF, Wiesner L, Maartens G, Denti P. Population pharmacokinetics of tenofovir given as either tenofovir disoproxil fumarate or tenofovir alafenamide in an African population. CPT Pharmacometrics Syst Pharmacol. 2023;12(6):821-830. doi:10.1002/psp4.12955. Also presented as Kawuma AN, Wasmann RE, Sinxadi P, Sokhela SM, Chandiwana N, Venter WDF, Wiesner L, Maartens G, Denti P. Population pharmacokinetics of tenofovir given as either tenofovir disoproxil fumarate (TDF) or tenofovir alafenamide (TAF). PAGE 30 (2022) Abstr 10031 [www.page-meeting.org/?abstract=10031]."
   vignette <- "Kawuma_2023_tenofovir"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
@@ -117,9 +117,9 @@ Kawuma_2023_tenofovir <- function() {
     # exponents for clearance and volume were fixed to 0.75 and 1,
     # respectively"). Applied to all clearance and all volume parameters
     # (Results: "applied to all clearance and volume parameters").
-    e_wt_cl_q <- fixed(0.75)
+    cov_wt_cl_q <- fixed(0.75)
     label("Allometric exponent on WT/70 shared by CL and Q (unitless)")      # Methods, Table 2 footnote c
-    e_wt_vc_vp <- fixed(1)
+    cov_wt_vc_vp <- fixed(1)
     label("Allometric exponent on WT/70 shared by Vc and Vp (unitless)")     # Methods, Table 2 footnote c
 
     # =========================================================================
@@ -205,8 +205,8 @@ Kawuma_2023_tenofovir <- function() {
     iov_ka_taf <- oc1 * etaiov_ka_taf_1 + oc2 * etaiov_ka_taf_2
 
     # ---- 2. Allometric size terms, reference 70 kg -------------------------
-    wt_cl_q <- (WT / 70)^e_wt_cl_q
-    wt_vc_vp <- (WT / 70)^e_wt_vc_vp
+    wt_cl_q <- (WT / 70)^cov_wt_cl_q
+    wt_vc_vp <- (WT / 70)^cov_wt_vc_vp
 
     # ---- 3. Individual parameters ------------------------------------------
     cl <- exp(lcl + etalcl) * wt_cl_q

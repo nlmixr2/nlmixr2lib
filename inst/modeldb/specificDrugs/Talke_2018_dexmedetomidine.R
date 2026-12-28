@@ -64,8 +64,8 @@ Talke_2018_dexmedetomidine <- function() {
     lt12keo  <- log(2.16);  label("Effect-compartment equilibration half-life t1/2 keo (min)") # Talke 2018 Table 4A: t1/2 keo = 2.16 min (bootstrap 2.01, 95% CI 1.37-2.90); keo = log(2)/t1/2 keo
 
     # Allometric scaling exponents - fixed a priori per Talke 2018 Methods (theoretical allometric)
-    e_wt_cl <- fixed(0.75); label("Body-weight allometric exponent shared by CL, Q2, Q3 (unitless)")  # Talke 2018 Methods: PWR = 0.75 for clearance terms; fixed (no SE reported)
-    e_wt_vc <- fixed(1);    label("Body-weight allometric exponent shared by V1, V2, V3 (unitless)")  # Talke 2018 Methods: PWR = 1 for distribution volumes; fixed (no SE reported)
+    cov_wt_cl <- fixed(0.75); label("Body-weight allometric exponent shared by CL, Q2, Q3 (unitless)")  # Talke 2018 Methods: PWR = 0.75 for clearance terms; fixed (no SE reported)
+    cov_wt_vc <- fixed(1);    label("Body-weight allometric exponent shared by V1, V2, V3 (unitless)")  # Talke 2018 Methods: PWR = 1 for distribution volumes; fixed (no SE reported)
 
     # PK IIV - full BLOCK(4) on log(CL), log(V1), log(Q2), log(V2).
     # PPV reported in Talke 2018 Table 3A as sqrt(NONMEM Omega) on the log scale -> variance = PPV^2.
@@ -110,12 +110,12 @@ Talke_2018_dexmedetomidine <- function() {
   })
   model({
     # Individual PK parameters with a priori allometric weight scaling (reference 70 kg)
-    cl  <- exp(lcl  + etalcl) * (WT / 70)^e_wt_cl                  # Talke 2018 Methods: CL  scales as (WT/70)^0.75
-    vc  <- exp(lvc  + etalvc) * (WT / 70)^e_wt_vc                  # Talke 2018 Methods: V1  scales as (WT/70)^1
-    q   <- exp(lq   + etalq)  * (WT / 70)^e_wt_cl                  # Talke 2018 Methods: Q2  scales as (WT/70)^0.75
-    vp  <- exp(lvp  + etalvp) * (WT / 70)^e_wt_vc                  # Talke 2018 Methods: V2  scales as (WT/70)^1
-    q2  <- exp(lq2)           * (WT / 70)^e_wt_cl                  # Talke 2018 Methods: Q3  scales as (WT/70)^0.75 (no IIV per Table 3A)
-    vp2 <- exp(lvp2)          * (WT / 70)^e_wt_vc                  # Talke 2018 Methods: V3  scales as (WT/70)^1    (no IIV per Table 3A)
+    cl  <- exp(lcl  + etalcl) * (WT / 70)^cov_wt_cl                  # Talke 2018 Methods: CL  scales as (WT/70)^0.75
+    vc  <- exp(lvc  + etalvc) * (WT / 70)^cov_wt_vc                  # Talke 2018 Methods: V1  scales as (WT/70)^1
+    q   <- exp(lq   + etalq)  * (WT / 70)^cov_wt_cl                  # Talke 2018 Methods: Q2  scales as (WT/70)^0.75
+    vp  <- exp(lvp  + etalvp) * (WT / 70)^cov_wt_vc                  # Talke 2018 Methods: V2  scales as (WT/70)^1
+    q2  <- exp(lq2)           * (WT / 70)^cov_wt_cl                  # Talke 2018 Methods: Q3  scales as (WT/70)^0.75 (no IIV per Table 3A)
+    vp2 <- exp(lvp2)          * (WT / 70)^cov_wt_vc                  # Talke 2018 Methods: V3  scales as (WT/70)^1    (no IIV per Table 3A)
 
     # Individual PD parameters
     e0      <- exp(le0     + etale0)                               # baseline ADC effect (ADC units)

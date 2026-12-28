@@ -138,18 +138,18 @@ Downes_2023_vancomycin_full <- function() {
     # (power 1)"), and Table 2 prints CLWT / QWT / VC-WT / VP-WT with "-" in
     # both the 95th-percentile and CV% columns where every estimated parameter
     # carries a value, so they are fixed allometric constants.
-    e_wt_cl_q  <- fixed(0.75); label("Allometric exponent on (WT/27) for CL and Q (unitless)")   # Table 2: CLWT = QWT = 0.75, no 95th percentile or CV%
-    e_wt_vc_vp <- fixed(1);    label("Allometric exponent on (WT/27) for Vc and Vp (unitless)")  # Table 2: VC-WT = VP-WT = 1, no 95th percentile or CV%
+    cov_wt_cl_q  <- fixed(0.75); label("Allometric exponent on (WT/27) for CL and Q (unitless)")   # Table 2: CLWT = QWT = 0.75, no 95th percentile or CV%
+    cov_wt_vc_vp <- fixed(1);    label("Allometric exponent on (WT/27) for Vc and Vp (unitless)")  # Table 2: VC-WT = VP-WT = 1, no 95th percentile or CV%
 
     # Renal-function effect on clearance: (HOEK/134)^CLHOEK. Estimated.
-    e_crcl_cl <- 0.85; label("Power exponent on (CRCL/134) for CL (unitless)")  # Table 2: CLHOEK 0.85 (95th percentile 0.22-0.90)
+    cov_crcl_cl <- 0.85; label("Power exponent on (CRCL/134) for CL (unitless)")  # Table 2: CLHOEK 0.85 (95th percentile 0.22-0.90)
 
     # Urinary-NGAL effect on clearance. Note the FORM: the paper's Table 2
     # equation is (CLNGAL)^LNGAL, so CLNGAL is the BASE of an exponential whose
     # exponent is log(UNGALCR), not itself a power exponent. A value below 1
     # therefore means clearance FALLS as urinary NGAL rises, which is the
     # expected direction for a marker of kidney injury. Estimated.
-    e_ungalcr_cl <- 0.94; label("Base of the 0.94^log(UNGALCR) factor on CL (unitless)")  # Table 2: CLNGAL 0.94 (95th percentile 0.86-1.00)
+    cov_ungalcr_cl <- 0.94; label("Base of the 0.94^log(UNGALCR) factor on CL (unitless)")  # Table 2: CLNGAL 0.94 (95th percentile 0.86-1.00)
 
     # Interindividual variability. Downes 2023 Table 2 reports a CV% for every
     # ESTIMATED parameter of the nonparametric joint density -- including the
@@ -165,8 +165,8 @@ Downes_2023_vancomycin_full <- function() {
     etalq  ~ 0.1009994  # log(0.326^2 + 1); Table 2: Q0     CV 32.6% [shrinkage 60.9%]
     etalvp ~ 0.1415864  # log(0.390^2 + 1); Table 2: VP0    CV 39.0% [shrinkage 49.1%]
 
-    etae_crcl_cl    ~ 0.3324527  # log(0.628^2 + 1); Table 2: CLHOEK CV 62.8% [shrinkage 55.6%]
-    etae_ungalcr_cl ~ 0.0118110  # log(0.109^2 + 1); Table 2: CLNGAL CV 10.9% [shrinkage 50.5%]
+    etacov_crcl_cl    ~ 0.3324527  # log(0.628^2 + 1); Table 2: CLHOEK CV 62.8% [shrinkage 55.6%]
+    etacov_ungalcr_cl ~ 0.0118110  # log(0.109^2 + 1); Table 2: CLNGAL CV 10.9% [shrinkage 50.5%]
 
     # Residual variability. Downes 2023 Methods section 2.3: "The weighting
     # function on observations was 1/(gamma * SD^2), where SD ... was a combined
@@ -197,13 +197,13 @@ Downes_2023_vancomycin_full <- function() {
     # The two covariate coefficients carry their own lognormal IIV because the
     # NPAG joint density includes them; e * exp(eta) keeps the reported value as
     # the median and reproduces the reported CV% exactly.
-    crcl_cl_i    <- e_crcl_cl    * exp(etae_crcl_cl)
-    ungalcr_cl_i <- e_ungalcr_cl * exp(etae_ungalcr_cl)
+    crcl_cl_i    <- cov_crcl_cl    * exp(etacov_crcl_cl)
+    ungalcr_cl_i <- cov_ungalcr_cl * exp(etacov_ungalcr_cl)
 
-    cl <- exp(lcl + etalcl) * (WT / 27)^e_wt_cl_q * (CRCL / 134)^crcl_cl_i * ungalcr_cl_i^log(UNGALCR)
-    vc <- exp(lvc + etalvc) * (WT / 27)^e_wt_vc_vp
-    q  <- exp(lq  + etalq)  * (WT / 27)^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * (WT / 27)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 27)^cov_wt_cl_q * (CRCL / 134)^crcl_cl_i * ungalcr_cl_i^log(UNGALCR)
+    vc <- exp(lvc + etalvc) * (WT / 27)^cov_wt_vc_vp
+    q  <- exp(lq  + etalq)  * (WT / 27)^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * (WT / 27)^cov_wt_vc_vp
 
     kel <- cl / vc
     k12 <- q  / vc

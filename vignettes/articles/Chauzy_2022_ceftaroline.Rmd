@@ -62,12 +62,12 @@ Supplementary data.
 | `lcl` (ceftaroline fosamil CL) | log(668) L/h | Table S2 |
 | `lvc` (ceftaroline fosamil V1) | log(44.9) L | Table S2 |
 | `lcl_ceftaroline` (CL at CLCR 180 mL/min) | log(10.6) L/h | Table S2; main text Equation 2 |
-| `e_crcl_cl_ceftaroline` | 0.328 | Table S2 (CLCR,cov1); Equation 2 |
+| `cov_crcl_cl_ceftaroline` | 0.328 | Table S2 (CLCR,cov1); Equation 2 |
 | `lvc_ceftaroline` (V2) | log(13.2) L | Table S2 |
 | `lq_ceftaroline` (Q1) | log(6.79) L/h | Table S2 |
 | `lvp_ceftaroline` (V3) | log(12) L | Table S2 |
 | `lcl_m1` (CL/fm at CLCR 180 mL/min) | log(65.1) L/h | Table S2 |
-| `e_crcl_cl_m1` | 0.419 | Table S2 (CLCR,cov2) |
+| `cov_crcl_cl_m1` | 0.419 | Table S2 (CLCR,cov2) |
 | `lvc_m1` (V4/fm) | log(18) L | Table S2 |
 | `lq_m1` (Q2/fm) | log(299) L/h | Table S2 |
 | `lvp_m1` (V5/fm) | log(211) L | Table S2 |

@@ -256,29 +256,29 @@ Fediuk_2021_ertugliflozin <- function() {
     lfdepot <- fixed(log(1)); label("Relative bioavailability F1, fasted (unitless)") # Table 2 'Relative bioavailability (F1)' 1.00 FIX
 
     # Allometric exponents (fixed a priori)
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent of (WT/85) on CL/F and Q/F (unitless)") # Table 2 'Effect of body weight' 0.750 FIX (CL/F and Q/F rows)
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent of (WT/85) on Vc/F and Vp/F (unitless)") # Table 2 'Effect of body weight' 1.00 FIX (Vc/F and Vp/F rows)
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent of (WT/85) on CL/F and Q/F (unitless)") # Table 2 'Effect of body weight' 0.750 FIX (CL/F and Q/F rows)
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent of (WT/85) on Vc/F and Vp/F (unitless)") # Table 2 'Effect of body weight' 1.00 FIX (Vc/F and Vp/F rows)
 
     # Covariate effects on CL/F (Supplementary Appendix Equation 8)
-    e_crcl_cl <- 0.455; label("Power exponent of (eGFR/90) on CL/F (unitless)") # Table 2 CL/F 'Effect of eGFR' 0.455
-    e_dis_diab_cl <- 0.904; label("Multiplicative effect of T2DM on CL/F (unitless)") # Table 2 CL/F 'Effect of T2DM patient status' 0.904
-    e_sexf_cl <- 0.962; label("Multiplicative effect of female sex on CL/F (unitless)") # Table 2 CL/F 'Effect of female sex' 0.962
-    e_race_black_cl <- 0.985; label("Multiplicative effect of Black race on CL/F (unitless)") # Table 2 CL/F 'Effect of Black race' 0.985
-    e_race_asian_cl <- 1.08; label("Multiplicative effect of Asian race on CL/F (unitless)") # Table 2 CL/F 'Effect of Asian race' 1.08
-    e_race_other_cl <- 0.992; label("Multiplicative effect of other race on CL/F (unitless)") # Table 2 CL/F 'Effect of other race' 0.992
+    cov_crcl_cl <- 0.455; label("Power exponent of (eGFR/90) on CL/F (unitless)") # Table 2 CL/F 'Effect of eGFR' 0.455
+    cov_dis_diab_cl <- 0.904; label("Multiplicative effect of T2DM on CL/F (unitless)") # Table 2 CL/F 'Effect of T2DM patient status' 0.904
+    cov_sexf_cl <- 0.962; label("Multiplicative effect of female sex on CL/F (unitless)") # Table 2 CL/F 'Effect of female sex' 0.962
+    cov_race_black_cl <- 0.985; label("Multiplicative effect of Black race on CL/F (unitless)") # Table 2 CL/F 'Effect of Black race' 0.985
+    cov_race_asian_cl <- 1.08; label("Multiplicative effect of Asian race on CL/F (unitless)") # Table 2 CL/F 'Effect of Asian race' 1.08
+    cov_race_other_cl <- 0.992; label("Multiplicative effect of other race on CL/F (unitless)") # Table 2 CL/F 'Effect of other race' 0.992
 
     # Covariate effects on Vc/F (Supplementary Appendix Equation 8)
-    e_age_vc <- -0.243; label("Power exponent of (AGE/65) on Vc/F (unitless)") # Table 2 Vc/F 'Effect of age' -0.243
-    e_sexf_vc <- 1.36; label("Multiplicative effect of female sex on Vc/F (unitless)") # Table 2 Vc/F 'Effect of female sex' 1.36
-    e_race_black_vc <- 0.917; label("Multiplicative effect of Black race on Vc/F (unitless)") # Table 2 Vc/F 'Effect of Black race' 0.917
-    e_race_asian_vc <- 2.12; label("Multiplicative effect of Asian race on Vc/F (unitless)") # Table 2 Vc/F 'Effect of Asian race' 2.12
-    e_race_other_vc <- 1.15; label("Multiplicative effect of other race on Vc/F (unitless)") # Table 2 Vc/F 'Effect of other race' 1.15
+    cov_age_vc <- -0.243; label("Power exponent of (AGE/65) on Vc/F (unitless)") # Table 2 Vc/F 'Effect of age' -0.243
+    cov_sexf_vc <- 1.36; label("Multiplicative effect of female sex on Vc/F (unitless)") # Table 2 Vc/F 'Effect of female sex' 1.36
+    cov_race_black_vc <- 0.917; label("Multiplicative effect of Black race on Vc/F (unitless)") # Table 2 Vc/F 'Effect of Black race' 0.917
+    cov_race_asian_vc <- 2.12; label("Multiplicative effect of Asian race on Vc/F (unitless)") # Table 2 Vc/F 'Effect of Asian race' 2.12
+    cov_race_other_vc <- 1.15; label("Multiplicative effect of other race on Vc/F (unitless)") # Table 2 Vc/F 'Effect of other race' 1.15
 
     # Food effects on absorption (Supplementary Appendix Equations 6-8)
-    e_fed_ka <- 0.726; label("Multiplicative effect of fed state on ka (unitless)") # Table 2 ka 'Effect of food' 0.726
-    e_fed_missing_ka <- 0.663; label("Multiplicative effect of without-regard-to-food dosing on ka (unitless)") # Table 2 ka 'Effect of without regard to food' 0.663
-    e_fed_fdepot <- 0.0683; label("Fractional decrease in F1 with food (fraction)") # Table 2 F1 'Effect of food' 0.0683
-    e_fed_missing_fdepot <- 0.0809; label("Fractional decrease in F1 with without-regard-to-food dosing (fraction)") # Table 2 F1 'Effect of without regard to food' 0.0809
+    cov_fed_ka <- 0.726; label("Multiplicative effect of fed state on ka (unitless)") # Table 2 ka 'Effect of food' 0.726
+    cov_fed_missing_ka <- 0.663; label("Multiplicative effect of without-regard-to-food dosing on ka (unitless)") # Table 2 ka 'Effect of without regard to food' 0.663
+    cov_fed_fdepot <- 0.0683; label("Fractional decrease in F1 with food (fraction)") # Table 2 F1 'Effect of food' 0.0683
+    cov_fed_missing_fdepot <- 0.0809; label("Fractional decrease in F1 with without-regard-to-food dosing (fraction)") # Table 2 F1 'Effect of without regard to food' 0.0809
 
     # IIV on CL/F only (Discussion: reduced omega structure)
     etalcl ~ 0.102 # Table 2 final model 'omega2 (CL/F)' 0.102 (32% CV)
@@ -293,17 +293,17 @@ Fediuk_2021_ertugliflozin <- function() {
     # (Methods, Covariate Evaluation).
     egfr_capped <- min(CRCL, 120)
 
-    cl <- exp(lcl + etalcl) * (WT / 85)^e_wt_cl_q * (egfr_capped / 90)^e_crcl_cl *
-      e_dis_diab_cl^DIS_DIAB * e_sexf_cl^SEXF *
-      e_race_black_cl^RACE_BLACK * e_race_asian_cl^RACE_ASIAN * e_race_other_cl^RACE_OTHER
-    vc <- exp(lvc) * (WT / 85)^e_wt_vc_vp * (AGE / 65)^e_age_vc * e_sexf_vc^SEXF *
-      e_race_black_vc^RACE_BLACK * e_race_asian_vc^RACE_ASIAN * e_race_other_vc^RACE_OTHER
-    vp <- exp(lvp) * (WT / 85)^e_wt_vc_vp
-    q <- exp(lq) * (WT / 85)^e_wt_cl_q
-    ka <- exp(lka) * e_fed_ka^FED * e_fed_missing_ka^FED_MISSING
+    cl <- exp(lcl + etalcl) * (WT / 85)^cov_wt_cl_q * (egfr_capped / 90)^cov_crcl_cl *
+      cov_dis_diab_cl^DIS_DIAB * cov_sexf_cl^SEXF *
+      cov_race_black_cl^RACE_BLACK * cov_race_asian_cl^RACE_ASIAN * cov_race_other_cl^RACE_OTHER
+    vc <- exp(lvc) * (WT / 85)^cov_wt_vc_vp * (AGE / 65)^cov_age_vc * cov_sexf_vc^SEXF *
+      cov_race_black_vc^RACE_BLACK * cov_race_asian_vc^RACE_ASIAN * cov_race_other_vc^RACE_OTHER
+    vp <- exp(lvp) * (WT / 85)^cov_wt_vc_vp
+    q <- exp(lq) * (WT / 85)^cov_wt_cl_q
+    ka <- exp(lka) * cov_fed_ka^FED * cov_fed_missing_ka^FED_MISSING
     tlag <- exp(ltlag)
     # Supplementary Appendix Equation 8: F1 = 1 - FOODEFF1*theta - FOODEFF2*theta
-    fdepot <- exp(lfdepot) * (1 - e_fed_fdepot * FED - e_fed_missing_fdepot * FED_MISSING)
+    fdepot <- exp(lfdepot) * (1 - cov_fed_fdepot * FED - cov_fed_missing_fdepot * FED_MISSING)
 
     kel <- cl / vc
     k12 <- q / vc

@@ -65,7 +65,7 @@ Bae_2019_vancomycin <- function() {
   ini({
     # Structural parameters (Bae 2019 Table 2, 'Estimate' column).
     lcl <- log(2.82); label("Clearance at CRCL = 72 mL/min, no hemodialysis or CRRT (L/h)") # Table 2 theta1 = 2.82 (RSE 4.18%)
-    e_crcl_cl <- 0.836; label("Power exponent on (CRCL/72) for clearance (unitless)") # Table 2 theta2 = 0.836 (RSE 6.89%)
+    cov_crcl_cl <- 0.836; label("Power exponent on (CRCL/72) for clearance (unitless)") # Table 2 theta2 = 0.836 (RSE 6.89%)
     lcl_crrt <- log(0.716); label("Clearance in patients on continuous renal replacement therapy (L/h)") # Table 2 CL_CRRT = 0.716 (RSE 11.0%)
     lcl_dial <- log(0.334); label("Clearance in patients on hemodialysis (L/h)") # Table 2 CL_HD = 0.334 (RSE 11.9%)
     lvc <- log(31.8); label("Central volume of distribution V1 (L)") # Table 2 V1 = 31.8 (RSE 7.01%)
@@ -85,7 +85,7 @@ Bae_2019_vancomycin <- function() {
     # Clearance: CRCL power model off renal replacement therapy; an absolute
     # clearance replaces it on hemodialysis or CRRT (Table 2 rows CL, CL_CRRT,
     # CL_HD). The two RRT indicators are mutually exclusive.
-    cl_renal <- exp(lcl) * (CRCL / 72)^e_crcl_cl
+    cl_renal <- exp(lcl) * (CRCL / 72)^cov_crcl_cl
     no_rrt <- (1 - RRT_HEMODIAL_STATUS) * (1 - RRT_CRRT_STATUS)
     cl_typ <- cl_renal * no_rrt +
       exp(lcl_dial) * RRT_HEMODIAL_STATUS +

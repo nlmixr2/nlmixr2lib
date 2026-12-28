@@ -48,12 +48,12 @@ Pereira_2024_M6495_human <- function() {
     lvmax <- log(0.0142); label("Maximum rate of non-linear elimination, Vmax, for a 70 kg adult (mg/h)")    # Table 2 human column: Vmax 0.0142 mg/h
     lkm <- log(0.265); label("Concentration at half-maximal non-linear elimination, Km (mg/L)")             # Table 2 human column: Km 0.265 mg/L (assumed equal to monkey)
 
-    e_wt_ka <- fixed(-0.25); label("Allometric exponent on Ka for WT/70 (unitless)")                         # Table 2 and Supplementary Table 3: Ka exponent -0.25
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL for WT/70 (unitless)")                          # Table 2 and Supplementary Table 3: CL exponent 0.75
-    e_wt_vc <- fixed(1); label("Allometric exponent on V1 for WT/70 (unitless)")                             # Table 2 and Supplementary Table 3: V1 exponent 1
-    e_wt_q <- fixed(0.75); label("Allometric exponent on Q for WT/70 (unitless)")                            # Table 2 and Supplementary Table 3: Q exponent 0.75
-    e_wt_vp <- fixed(1); label("Allometric exponent on V2 for WT/70 (unitless)")                             # Table 2 and Supplementary Table 3: V2 exponent 1
-    e_wt_vmax <- fixed(0.75); label("Allometric exponent on Vmax for WT/70 (unitless)")                      # Table 2 and Supplementary Table 3: Vmax exponent 0.75
+    cov_wt_ka <- fixed(-0.25); label("Allometric exponent on Ka for WT/70 (unitless)")                         # Table 2 and Supplementary Table 3: Ka exponent -0.25
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL for WT/70 (unitless)")                          # Table 2 and Supplementary Table 3: CL exponent 0.75
+    cov_wt_vc <- fixed(1); label("Allometric exponent on V1 for WT/70 (unitless)")                             # Table 2 and Supplementary Table 3: V1 exponent 1
+    cov_wt_q <- fixed(0.75); label("Allometric exponent on Q for WT/70 (unitless)")                            # Table 2 and Supplementary Table 3: Q exponent 0.75
+    cov_wt_vp <- fixed(1); label("Allometric exponent on V2 for WT/70 (unitless)")                             # Table 2 and Supplementary Table 3: V2 exponent 1
+    cov_wt_vmax <- fixed(0.75); label("Allometric exponent on Vmax for WT/70 (unitless)")                      # Table 2 and Supplementary Table 3: Vmax exponent 0.75
 
     lkout <- log(0.0401); label("First-order ARGS elimination rate constant, kout (1/h)")                   # Table 2 human column: Kout 0.0401 /h (assumed equal to monkey)
     limax <- log(0.725); label("Maximum fractional inhibition of ARGS production, Imax (fraction)")         # Table 2 human column: IMax 0.725 (assumed equal to monkey)
@@ -79,13 +79,13 @@ Pereira_2024_M6495_human <- function() {
   })
 
   model({
-    ka <- exp(lka + etalka) * (WT / 70)^e_wt_ka
+    ka <- exp(lka + etalka) * (WT / 70)^cov_wt_ka
     fdepot <- exp(lfdepot)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
-    q <- exp(lq) * (WT / 70)^e_wt_q
-    vp <- exp(lvp) * (WT / 70)^e_wt_vp
-    vmax <- exp(lvmax + etalvmax) * (WT / 70)^e_wt_vmax
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
+    q <- exp(lq) * (WT / 70)^cov_wt_q
+    vp <- exp(lvp) * (WT / 70)^cov_wt_vp
+    vmax <- exp(lvmax + etalvmax) * (WT / 70)^cov_wt_vmax
     km <- exp(lkm)
 
     kel <- cl / vc

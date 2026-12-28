@@ -161,7 +161,7 @@ Gong_2023_pemigatinib_phosphate <- function() {
     # term and would give a 1.23 mg/dL rise at the 13.5 mg dose against the
     # paper's reported median of about 2.7 mg/dL. See the vignette.
     # ---------------------------------------------------------------------
-    e_phos_base <- -0.5730 ; label("Additive effect of baseline serum phosphate on the change from baseline (mg/dL/(mmol/L))")   # Gong 2023 Table S2: -0.185 (mg/dL)^-1, approximate SE 0.0812, 95% CL -0.345 to -0.0250; rescaled -0.185 * 3.0975
+    cov_phos_base <- -0.5730 ; label("Additive effect of baseline serum phosphate on the change from baseline (mg/dL/(mmol/L))")   # Gong 2023 Table S2: -0.185 (mg/dL)^-1, approximate SE 0.0812, 95% CL -0.345 to -0.0250; rescaled -0.185 * 3.0975
 
     # ---------------------------------------------------------------------
     # Residual error. Gong 2023 Figure 2 plots simulated 5th and 95th
@@ -188,7 +188,7 @@ Gong_2023_pemigatinib_phosphate <- function() {
     emax <- exp(lemax)
     ec50 <- exp(lec50)
 
-    phosChange <- emax * AUC_PEMI / (ec50 + AUC_PEMI) + e_phos_base * PHOS
+    phosChange <- emax * AUC_PEMI / (ec50 + AUC_PEMI) + cov_phos_base * PHOS
 
     phosChange ~ add(addSd_phosChange)
   })

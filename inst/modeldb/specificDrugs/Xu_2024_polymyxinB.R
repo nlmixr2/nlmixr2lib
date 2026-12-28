@@ -26,7 +26,7 @@ Xu_2024_polymyxinB <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = 0,
-      notes = "Source covariate CRRT. Table 1: 8/11 (72.73%) received CRRT, all of it continuous venovenous haemodialysis (CVVHD; Ultraflux AV1000S) for anuria, connected in the ECMO circuit (outflow at the post-oxygenator, inflow at the pre-oxygenator line). The paper estimates the effect in the Phoenix 'dVdCRRT0' parameterization, V = tvV * (1 + dVdCRRT0 * (if no CRRT)), so the typical central volume of 20.41 L is the CRRT value and the -0.525 coefficient applies to patients WITHOUT CRRT. Encoded here as (1 + e_nocrrt_vc * (1 - RRT_CRRT_STATUS)). Direction: CRRT is associated with a larger central volume, as the Discussion states ('patients receiving CRRT-ECMO had significantly increased the central compartment').",
+      notes = "Source covariate CRRT. Table 1: 8/11 (72.73%) received CRRT, all of it continuous venovenous haemodialysis (CVVHD; Ultraflux AV1000S) for anuria, connected in the ECMO circuit (outflow at the post-oxygenator, inflow at the pre-oxygenator line). The paper estimates the effect in the Phoenix 'dVdCRRT0' parameterization, V = tvV * (1 + dVdCRRT0 * (if no CRRT)), so the typical central volume of 20.41 L is the CRRT value and the -0.525 coefficient applies to patients WITHOUT CRRT. Encoded here as (1 + cov_nocrrt_vc * (1 - RRT_CRRT_STATUS)). Direction: CRRT is associated with a larger central volume, as the Discussion states ('patients receiving CRRT-ECMO had significantly increased the central compartment').",
       source_name = "CRRT"
     )
   )
@@ -66,8 +66,8 @@ Xu_2024_polymyxinB <- function() {
     lq <- log(3.82); label("Intercompartmental clearance (L/h)") # Table 2: tvQ = 3.82 L/h (CV 42.1%; bootstrap median 4.19, 95% CI 1.83-10.49)
 
     # Covariate effects (final-model equations printed in the Results)
-    e_q_ecmo_cl <- -0.321; label("Fractional change in CL per L/min of ECMO blood flow above 3.48 L/min (1/(L/min))") # Table 2: dCLdspeedECMO = -0.321 (bootstrap median -0.315, 95% CI -0.710 to 0.00120); CL equation: tvCL * (1 + (speadECMO - 3.48 L/min) * dCLdspeadECMO)
-    e_nocrrt_vc <- -0.525; label("Fractional change in central volume without CRRT (unitless)") # Table 2: dVdCRRT0 = -0.525 (bootstrap median -0.553, 95% CI -0.769 to -0.207); V equation: tvV * (1 + dVdCRRTO * (if no CRRT))
+    cov_q_ecmo_cl <- -0.321; label("Fractional change in CL per L/min of ECMO blood flow above 3.48 L/min (1/(L/min))") # Table 2: dCLdspeedECMO = -0.321 (bootstrap median -0.315, 95% CI -0.710 to 0.00120); CL equation: tvCL * (1 + (speadECMO - 3.48 L/min) * dCLdspeadECMO)
+    cov_nocrrt_vc <- -0.525; label("Fractional change in central volume without CRRT (unitless)") # Table 2: dVdCRRT0 = -0.525 (bootstrap median -0.553, 95% CI -0.769 to -0.207); V equation: tvV * (1 + dVdCRRTO * (if no CRRT))
 
     # Between-subject variability: Table 2 rows 'omega2 V' and 'omega2 CL',
     # footnoted as variances; exponential IIV per Methods. No covariance
@@ -83,8 +83,8 @@ Xu_2024_polymyxinB <- function() {
   })
   model({
     # Individual parameters (Xu 2024 final-model equations)
-    cl <- exp(lcl + etalcl) * (1 + e_q_ecmo_cl * (Q_ECMO - 3.48))
-    vc <- exp(lvc + etalvc) * (1 + e_nocrrt_vc * (1 - RRT_CRRT_STATUS))
+    cl <- exp(lcl + etalcl) * (1 + cov_q_ecmo_cl * (Q_ECMO - 3.48))
+    vc <- exp(lvc + etalvc) * (1 + cov_nocrrt_vc * (1 - RRT_CRRT_STATUS))
     vp <- exp(lvp)
     q <- exp(lq)
 

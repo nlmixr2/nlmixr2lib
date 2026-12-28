@@ -169,10 +169,10 @@ Courlet_2020_atorvastatin <- function() {
   ini({
     lka <- fixed(log(2.59)); label("Total first-order absorption rate constant ka (1/h)") # Table 2, 'ka (h-1)' = 2.59 FIX (from the preliminary rich-data parent analysis)
     logitfm_oatv <- -1.56; label("Logit of FR, the fraction of the absorbed dose reaching o-OH-atorvastatin presystemically (unitless)") # Table 2, 'Logit FRator-oOH' = -1.56 (RSE 10%)
-    e_conmed_cyp3a4_inh_strong_logitfm_oatv <- -2.25; label("Additive shift in logit(FR) with a boosted ARV regimen (unitless)") # Table 2, 'theta boosted ARVs' (FR row) = -2.25 (RSE 28%)
+    cov_conmed_cyp3a4_inh_strong_logitfm_oatv <- -2.25; label("Additive shift in logit(FR) with a boosted ARV regimen (unitless)") # Table 2, 'theta boosted ARVs' (FR row) = -2.25 (RSE 28%)
     lcl <- log(230); label("Total apparent atorvastatin clearance CLator (L/h)") # Table 2, 'CLator (L/h)' = 230 (RSE 12%)
-    e_conmed_cyp3a4_inh_strong_cl <- -0.58; label("Fractional change in CLator with a boosted ARV regimen (unitless)") # Table 2, 'theta boosted ARVs' (CL row) = -0.58 (RSE 9%)
-    e_conmed_cyp3a4_ind_cl <- 0.78; label("Fractional change in CLator with a CYP3A4 inducer (unitless)") # Table 2, 'theta CYP3A4 inducers' = 0.78 (RSE 39%)
+    cov_conmed_cyp3a4_inh_strong_cl <- -0.58; label("Fractional change in CLator with a boosted ARV regimen (unitless)") # Table 2, 'theta boosted ARVs' (CL row) = -0.58 (RSE 9%)
+    cov_conmed_cyp3a4_ind_cl <- 0.78; label("Fractional change in CLator with a CYP3A4 inducer (unitless)") # Table 2, 'theta CYP3A4 inducers' = 0.78 (RSE 39%)
     lvc <- log(2910); label("Apparent central volume of atorvastatin, shared by o-OH-atorvastatin, Vcator = Vcmet (L)") # Table 2, 'Vcator=Vcmet (L)' = 2910 (RSE 33%)
     lvp <- log(617); label("Apparent peripheral volume of atorvastatin Vpator (L)") # Table 2, 'Vpator (L)' = 617 (RSE 27%)
     lq <- log(98); label("Apparent intercompartmental clearance Q (L/h)") # Table 2, 'Q (L/h)' = 98 (RSE 14%)
@@ -196,15 +196,15 @@ Courlet_2020_atorvastatin <- function() {
     # Logit-scale FR with the boosted-ARV shift (Table 2 footnote:
     # TVLogit(FR) = -1.56 - 2.25 x boosted ARVs).
     logitfm_oatv_ind <- logitfm_oatv +
-      e_conmed_cyp3a4_inh_strong_logitfm_oatv * CONMED_CYP3A4_INH_STRONG +
+      cov_conmed_cyp3a4_inh_strong_logitfm_oatv * CONMED_CYP3A4_INH_STRONG +
       etalogitfm_oatv
     fm_oatv <- expit(logitfm_oatv_ind)
 
     # Table 2 footnote: TVCL = 230 x (1 - 0.58 x boosted ARVs) x
     # (1 + 0.78 x CYP3A4 inducers).
     cl <- exp(lcl + etalcl) *
-      (1 + e_conmed_cyp3a4_inh_strong_cl * CONMED_CYP3A4_INH_STRONG) *
-      (1 + e_conmed_cyp3a4_ind_cl * CONMED_CYP3A4_IND)
+      (1 + cov_conmed_cyp3a4_inh_strong_cl * CONMED_CYP3A4_INH_STRONG) *
+      (1 + cov_conmed_cyp3a4_ind_cl * CONMED_CYP3A4_IND)
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp)
     q <- exp(lq)

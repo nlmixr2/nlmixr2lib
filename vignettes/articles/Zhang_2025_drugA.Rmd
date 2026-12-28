@@ -105,9 +105,9 @@ is noted.
 | `limax` | 1 (fixed) | Table S1 `Imax`; Data S4 PD `$THETA(3)` "1 FIX" |
 | `lic50` | 2.86 ug/mL | Table S1 `IC50`; Data S4 PD `$THETA(4)` |
 | `lpmax` | 0.439 | Table S1 `PBOmax`; Data S4 PD `$THETA(5)` |
-| `lkpl` | 0.0372 /day | Table S1 `KPBO`; Data S4 PD `$THETA(6)` |
+| `lkplacebo` | 0.0372 /day | Table S1 `KPBO`; Data S4 PD `$THETA(6)` |
 | `lke0` | 0.0469 /day | Table S1 `Keo`; Data S4 PD `$THETA(7)` (`K50`) |
-| `e_region_china_ic50` | 2.6 (fixed) | Data S4 PD `$THETA(8)` `COV_CN`, set to `COV_CN_VALUE_PD <- 2.6`; Table 1 and Figure 1 caption |
+| `cov_region_china_ic50` | 2.6 (fixed) | Data S4 PD `$THETA(8)` `COV_CN`, set to `COV_CN_VALUE_PD <- 2.6`; Table 1 and Figure 1 caption |
 | IIV (6 etas) | see below | Data S4 `$OMEGA`; each variance square-roots to the %CV in Table S1 |
 | Residual error | see below | Data S4 `$SIGMA` (variances); see the erratum note |
 | `d/dt(depot)`, `d/dt(central)`, `d/dt(peripheral1)` | n/a | Data S4 `$DES` (both PK and PD streams) |
@@ -244,7 +244,7 @@ sim_pd <- rxode2::rxSolve(
 # Guard the opposite failure: the population solve must actually carry IIV.
 stopifnot(dplyr::n_distinct(round(sim_pd$ic50, 8)) > 1L)
 
-mod_54 <- rxode2::ini(mod, e_region_china_ic50 = 5.4)
+mod_54 <- rxode2::ini(mod, cov_region_china_ic50 = 5.4)
 rxode2::rxSetSeed(20250910)
 sim_54 <- rxode2::rxSolve(
   mod_54,
@@ -355,7 +355,7 @@ deterministic one.
 r_ladder <- c(1.0, 1.8, 2.6, 5.4)
 
 typ_w12 <- vapply(r_ladder, function(R) {
-  m <- rxode2::ini(modz, e_region_china_ic50 = R)
+  m <- rxode2::ini(modz, cov_region_china_ic50 = R)
   d <- rxode2::rxSolve(m, make_arm(1L, dose_q1w, 210, 1, "typ"),
                        omega = NA, useLinCmt = FALSE) |> as.data.frame()
   100 * (d$pasi[d$time == 0] - d$pasi[d$time == 84]) / d$pasi[d$time == 0]

@@ -51,8 +51,8 @@ Kloprogge_2020_pyrazinamide <- function() {
     lvc <- log(45.2); label("Apparent volume of distribution V/F at 70 kg (L)")     # S1 Table 'Vc (l)' pyrazinamide = 45.2 (CI 43.47-47.5)
     lka <- fixed(log(3.94)); label("First-order absorption rate constant ka (1/h)") # S1 Table 'ka (hr-1)' pyrazinamide = 3.94 fixed
 
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F (unitless)") # Supplementary section 2 'using allometry'; exponent value from Alsultan 2017
-    e_wt_vc <- fixed(1); label("Allometric exponent on V/F (unitless)")     # Supplementary section 2 'using allometry'; exponent value from Alsultan 2017
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F (unitless)") # Supplementary section 2 'using allometry'; exponent value from Alsultan 2017
+    cov_wt_vc <- fixed(1); label("Allometric exponent on V/F (unitless)")     # Supplementary section 2 'using allometry'; exponent value from Alsultan 2017
 
     # IIV: S1 Table footnote 'IIV was calculated as 100 x sqrt(e^eta - 1)',
     # so omega^2 = log(1 + CV^2). The ka IIV was estimated despite ka fixed.
@@ -70,8 +70,8 @@ Kloprogge_2020_pyrazinamide <- function() {
     addSd <- 1.063; label("Additive residual error (mg/L)")           # S1 Table 'Additive residual variability' pyrazinamide = 74.5 (CI 12.65-462.32); variance in (umol/L)^2 -> sqrt(74.5) umol/L x 123.11 g/mol
   })
   model({
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     ka <- exp(lka + etalka)
 
     kel <- cl / vc

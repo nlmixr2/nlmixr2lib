@@ -77,27 +77,27 @@ preliminary fits).
 | Model | Parameter | Value | Source location |
 |---|---|---|---|
 | CAR W9-12 | `base_logit` | -0.657 (25.7% RSE) | Table 3, "Intercept (theta1)" |
-| CAR W9-12 | `e_auc_varen_base_logit` | 0.00813 (7.2%) | Table 3, "Drug effect, AUC (theta2)" |
-| CAR W9-12 | `e_smoke_ttfc_31_60_base_logit` | 1.54 (26.9%) | Table 3, "Effect of FSQ1: 31-60min" |
-| CAR W9-12 | `e_smoke_ttfc_6_30_base_logit` | 1.92 (24.6%) | Table 3, "Effect of FSQ1: 6-30min" |
-| CAR W9-12 | `e_smoke_ttfc_le5_base_logit` | 2.59 (24.6%) | Table 3, "Effect of FSQ1: <=5min" |
-| CAR W9-12 | `e_age_base_logit` | -0.563 (24.7%) | Table 3, "Effect of age, 18-75 years" |
-| CAR W9-12 | `e_sexf_base_logit` | 1.02 (7.1%) | Table 3, "Effect of gender: Female" |
-| CAR W9-12 | `e_race_black_base_logit` | 1.27 (10.8%) | Table 3, "Effect of race: Black" |
-| CAR W9-12 | `e_race_other_base_logit` | 1.09 (13.9%) | Table 3, "Effect of race: Other" |
+| CAR W9-12 | `cov_auc_varen_base_logit` | 0.00813 (7.2%) | Table 3, "Drug effect, AUC (theta2)" |
+| CAR W9-12 | `cov_smoke_ttfc_31_60_base_logit` | 1.54 (26.9%) | Table 3, "Effect of FSQ1: 31-60min" |
+| CAR W9-12 | `cov_smoke_ttfc_6_30_base_logit` | 1.92 (24.6%) | Table 3, "Effect of FSQ1: 6-30min" |
+| CAR W9-12 | `cov_smoke_ttfc_le5_base_logit` | 2.59 (24.6%) | Table 3, "Effect of FSQ1: <=5min" |
+| CAR W9-12 | `cov_age_base_logit` | -0.563 (24.7%) | Table 3, "Effect of age, 18-75 years" |
+| CAR W9-12 | `cov_sexf_base_logit` | 1.02 (7.1%) | Table 3, "Effect of gender: Female" |
+| CAR W9-12 | `cov_race_black_base_logit` | 1.27 (10.8%) | Table 3, "Effect of race: Black" |
+| CAR W9-12 | `cov_race_other_base_logit` | 1.09 (13.9%) | Table 3, "Effect of race: Other" |
 | Nausea | `base_logit` | -2.93 (10.5%) | Table 3, "Intercept (theta1)" |
-| Nausea | `e_auc_varen_base_logit` | 0.00738 (8.5%) | Table 3, "Drug effect, AUC (theta2)" |
-| Nausea | `e_smoke_ttfc_31_60_base_logit` | 0.894 (11.4%) | Table 3, "Effect of FSQ1: 31-60min" |
-| Nausea | `e_smoke_ttfc_6_30_base_logit` | 0.867 (10.2%) | Table 3, "Effect of FSQ1: 6-30min" |
-| Nausea | `e_smoke_ttfc_le5_base_logit` | 0.961 (10.3%) | Table 3, "Effect of FSQ1: <=5min" |
-| Nausea | `e_age_base_logit` | 0.374 (26.0%) | Table 3, "Effect of age, 18-75 years" |
-| Nausea | `e_sexf_base_logit` | 0.704 (5.4%) | Table 3, "Effect of gender: Female" |
-| Nausea | `e_race_black_base_logit` | 1.20 (8.3%) | Table 3, "Effect of race: Black" |
-| Nausea | `e_race_other_base_logit` | 0.887 (10.4%) | Table 3, "Effect of race: Other" |
+| Nausea | `cov_auc_varen_base_logit` | 0.00738 (8.5%) | Table 3, "Drug effect, AUC (theta2)" |
+| Nausea | `cov_smoke_ttfc_31_60_base_logit` | 0.894 (11.4%) | Table 3, "Effect of FSQ1: 31-60min" |
+| Nausea | `cov_smoke_ttfc_6_30_base_logit` | 0.867 (10.2%) | Table 3, "Effect of FSQ1: 6-30min" |
+| Nausea | `cov_smoke_ttfc_le5_base_logit` | 0.961 (10.3%) | Table 3, "Effect of FSQ1: <=5min" |
+| Nausea | `cov_age_base_logit` | 0.374 (26.0%) | Table 3, "Effect of age, 18-75 years" |
+| Nausea | `cov_sexf_base_logit` | 0.704 (5.4%) | Table 3, "Effect of gender: Female" |
+| Nausea | `cov_race_black_base_logit` | 1.20 (8.3%) | Table 3, "Effect of race: Black" |
+| Nausea | `cov_race_other_base_logit` | 0.887 (10.4%) | Table 3, "Effect of race: Other" |
 | Nausea | `logit_week_amp`, `logit_week_kdes` | `fixed(0)` | Equation 2 theta11 / theta10 -- **never published**; see Errata |
 | Nausea | `etabase_logit` | `fixed(0)` | Equation 2 eta1 -- variance never published; published results are naive pooled |
-| W4-7 study 1 | `base_logit`, `e_auc_varen_base_logit` | -1.44 (10.8%), 0.00623 (22.5%) | Results p. 337, narrative |
-| W4-7 study 2 | `base_logit`, `e_auc_varen_base_logit` | -1.30 (11.6%), 0.00543 (19.9%) | Results p. 337, narrative |
+| W4-7 study 1 | `base_logit`, `cov_auc_varen_base_logit` | -1.44 (10.8%), 0.00623 (22.5%) | Results p. 337, narrative |
+| W4-7 study 2 | `base_logit`, `cov_auc_varen_base_logit` | -1.30 (11.6%), 0.00543 (19.9%) | Results p. 337, narrative |
 | All | `addSd_p_car` / `addSd_p_nausea` | `fixed(0.001)` | **Not paper-derived** -- placeholder; see Assumptions |
 | All | Equation structure | n/a | Equation 2 (p. 340) and Equation 3 (p. 343) |
 

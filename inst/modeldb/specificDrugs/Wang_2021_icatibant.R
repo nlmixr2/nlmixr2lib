@@ -80,16 +80,16 @@ Wang_2021_icatibant <- function() {
     lvp <- log(1.75); label("Apparent peripheral volume of distribution Vp/F (L)") # Table 2: Vp/F 1.75 L (RSE 5.50%)
 
     # Allometric exponents -- estimated; one shared by CL/F and Q/F, one by Vc/F and Vp/F
-    e_wt_cl_q <- 0.516; label("Allometric exponent on CL/F and Q/F (unitless)") # Table 2: '(weight/70)^0.516' on Cl/F and on Clp/F (RSE 12.7%)
-    e_wt_vc_vp <- 0.671; label("Allometric exponent on Vc/F and Vp/F (unitless)") # Table 2: '(weight/70)^0.671' on Vc/F and on Vp/F (RSE 9.7%)
+    cov_wt_cl_q <- 0.516; label("Allometric exponent on CL/F and Q/F (unitless)") # Table 2: '(weight/70)^0.516' on Cl/F and on Clp/F (RSE 12.7%)
+    cov_wt_vc_vp <- 0.671; label("Allometric exponent on Vc/F and Vp/F (unitless)") # Table 2: '(weight/70)^0.671' on Vc/F and on Vp/F (RSE 9.7%)
 
     # Covariate effects. Categorical effects are modelled as exp(effect)
     # (Table S5 footnote a); Table 2 prints the multiplicative factor exp(effect).
-    e_age_cl <- -0.0107; label("Linear slope of age on CL/F, per year from 25 years (1/year)") # Table 2: '1 + (-0.0107 x [age - 25])' (RSE 10.3%)
-    e_sexf_cl <- log(0.882); label("Log multiplicative effect of female sex on CL/F (unitless)") # Table 2: 'x 0.882 if female' (RSE 29.2%)
-    e_dis_hae_acute_cl <- log(0.911); label("Log multiplicative effect of an HAE attack at dosing on CL/F (unitless)") # Table 2: 'x 0.911 if HAE attack' (RSE 50.2%)
-    e_sexf_vc <- log(0.855); label("Log multiplicative effect of female sex on Vc/F (unitless)") # Table 2: 'x 0.855 if female' (RSE 26.8%)
-    e_nonwhite_vc <- log(1.11); label("Log multiplicative effect of non-White race on Vc/F (unitless)") # Table 2: 'x 1.11 if nonwhite' (RSE 26.2%)
+    cov_age_cl <- -0.0107; label("Linear slope of age on CL/F, per year from 25 years (1/year)") # Table 2: '1 + (-0.0107 x [age - 25])' (RSE 10.3%)
+    cov_sexf_cl <- log(0.882); label("Log multiplicative effect of female sex on CL/F (unitless)") # Table 2: 'x 0.882 if female' (RSE 29.2%)
+    cov_dis_hae_acute_cl <- log(0.911); label("Log multiplicative effect of an HAE attack at dosing on CL/F (unitless)") # Table 2: 'x 0.911 if HAE attack' (RSE 50.2%)
+    cov_sexf_vc <- log(0.855); label("Log multiplicative effect of female sex on Vc/F (unitless)") # Table 2: 'x 0.855 if female' (RSE 26.8%)
+    cov_nonwhite_vc <- log(1.11); label("Log multiplicative effect of non-White race on Vc/F (unitless)") # Table 2: 'x 1.11 if nonwhite' (RSE 26.2%)
 
     # Between-subject variability -- exponential (log-normal) random effects,
     # no covariances reported. Table 2 reports BSV as CV%; converted with
@@ -109,19 +109,19 @@ Wang_2021_icatibant <- function() {
     # 1. Covariate terms. Weight is normalised to 70 kg and age centred at
     #    25 years; White is the race reference, so the race effect enters on
     #    (1 - RACE_WHITE).
-    age_cl <- 1 + e_age_cl * (AGE - 25)
-    cov_cl <- (WT / 70)^e_wt_cl_q * age_cl *
-      exp(e_sexf_cl * SEXF + e_dis_hae_acute_cl * DIS_HAE_ACUTE)
-    cov_vc <- (WT / 70)^e_wt_vc_vp *
-      exp(e_sexf_vc * SEXF + e_nonwhite_vc * (1 - RACE_WHITE))
+    age_cl <- 1 + cov_age_cl * (AGE - 25)
+    cov_cl <- (WT / 70)^cov_wt_cl_q * age_cl *
+      exp(cov_sexf_cl * SEXF + cov_dis_hae_acute_cl * DIS_HAE_ACUTE)
+    cov_vc <- (WT / 70)^cov_wt_vc_vp *
+      exp(cov_sexf_vc * SEXF + cov_nonwhite_vc * (1 - RACE_WHITE))
 
     # 2. Individual parameters
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag + etaltlag)
     cl <- exp(lcl + etalcl) * cov_cl
     vc <- exp(lvc + etalvc) * cov_vc
-    q <- exp(lq + etalq) * (WT / 70)^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp
+    q <- exp(lq + etalq) * (WT / 70)^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp
 
     # 3. Micro-constants
     kel <- cl / vc

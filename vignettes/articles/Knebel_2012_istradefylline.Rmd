@@ -123,29 +123,29 @@ entry. Collected here for review.
 | `POFFi = PDDPEi + IEi` | n/a | Knebel 2012 printed equation, p. 1474 |
 | `POFF = POFFi * exp(eps1) + eps2` | n/a | same |
 | `e0` | 39.5 | Table II, E0 = theta1 (2% SE; CI 38.3-40.7) |
-| `e_score_updrs_ii_e0` | 0.0998 | Table II, theta6 (20% SE) |
-| `e_t_motorcompl_e0` | -0.0388 | Table II, theta7 (-23% SE) |
-| `e_conmed_dopa_agonist_e0` | 0.974 | Table II, theta8 (2% SE) |
-| `e_conmed_comti_e0` | 0.960 | Table II, theta9 (2% SE) |
-| `e_conmed_selegiline_e0` | 0.976 | Table II, theta10 (2% SE) |
-| `e_conmed_amantadine_e0` | 0.967 | Table II, theta11 (2% SE) |
+| `cov_score_updrs_ii_e0` | 0.0998 | Table II, theta6 (20% SE) |
+| `cov_t_motorcompl_e0` | -0.0388 | Table II, theta7 (-23% SE) |
+| `cov_conmed_dopa_agonist_e0` | 0.974 | Table II, theta8 (2% SE) |
+| `cov_conmed_comti_e0` | 0.960 | Table II, theta9 (2% SE) |
+| `cov_conmed_selegiline_e0` | 0.976 | Table II, theta10 (2% SE) |
+| `cov_conmed_amantadine_e0` | 0.967 | Table II, theta11 (2% SE) |
 | `emax_dppr` | -0.147 | Table II, EmaxP = theta2 (-20% SE; CI -0.204 to -0.0881) |
-| `e_score_updrs_ii_emax_dppr` | 0.227 | Table II, theta12 (91% SE) |
-| `e_offtime_bl_emax_dppr` | -0.494 | Table II, theta13 (-35% SE) |
-| `e_t_motorcompl_emax_dppr` | -0.0672 | Table II, theta14 (-197% SE) |
-| `e_conmed_dopa_agonist_emax_dppr` | 1.33 | Table II, theta15 (24% SE) |
-| `e_conmed_comti_emax_dppr` | 0.569 | Table II, theta16 (31% SE) |
-| `e_conmed_selegiline_emax_dppr` | 0.961 | Table II, theta17 (36% SE) |
-| `e_conmed_amantadine_emax_dppr` | 0.865 | Table II, theta18 (26% SE) |
+| `cov_score_updrs_ii_emax_dppr` | 0.227 | Table II, theta12 (91% SE) |
+| `cov_offtime_bl_emax_dppr` | -0.494 | Table II, theta13 (-35% SE) |
+| `cov_t_motorcompl_emax_dppr` | -0.0672 | Table II, theta14 (-197% SE) |
+| `cov_conmed_dopa_agonist_emax_dppr` | 1.33 | Table II, theta15 (24% SE) |
+| `cov_conmed_comti_emax_dppr` | 0.569 | Table II, theta16 (31% SE) |
+| `cov_conmed_selegiline_emax_dppr` | 0.961 | Table II, theta17 (36% SE) |
+| `cov_conmed_amantadine_emax_dppr` | 0.865 | Table II, theta18 (26% SE) |
 | `let50` | log(17.8) | Table II, ET50 = theta3, days (31% SE; CI 10.6-33.4) |
 | `emax_drug` | -3.57 | Table II, EmaxI = theta4 (-24% SE; CI -5.37 to -1.41) |
-| `e_score_updrs_ii_emax_drug` | -0.0767 | Table II, theta19 (-255% SE) |
-| `e_offtime_bl_emax_drug` | -0.134 | Table II, theta20 (-157% SE) |
-| `e_t_motorcompl_emax_drug` | 0.163 | Table II, theta21 (87% SE) |
-| `e_conmed_dopa_agonist_emax_drug` | 1.24 | Table II, theta22 (26% SE) |
-| `e_conmed_comti_emax_drug` | 1.88 | Table II, theta23 (27% SE) |
-| `e_conmed_selegiline_emax_drug` | 1.07 | Table II, theta24 (28% SE) |
-| `e_conmed_amantadine_emax_drug` | 1.11 | Table II, theta25 (21% SE) |
+| `cov_score_updrs_ii_emax_drug` | -0.0767 | Table II, theta19 (-255% SE) |
+| `cov_offtime_bl_emax_drug` | -0.134 | Table II, theta20 (-157% SE) |
+| `cov_t_motorcompl_emax_drug` | 0.163 | Table II, theta21 (87% SE) |
+| `cov_conmed_dopa_agonist_emax_drug` | 1.24 | Table II, theta22 (26% SE) |
+| `cov_conmed_comti_emax_drug` | 1.88 | Table II, theta23 (27% SE) |
+| `cov_conmed_selegiline_emax_drug` | 1.07 | Table II, theta24 (28% SE) |
+| `cov_conmed_amantadine_emax_drug` | 1.11 | Table II, theta25 (21% SE) |
 | `lec50` | log(1860) | Table II, EC50 = theta5, ng*hr/mL (44% SE; CI 640-4670) |
 | `etae0`, `etaemax_dppr` block | 98.1 / 0.04083 / 0.118 | Table II variances; off-diagonal from r = 0.0120 and the printed SDs |
 | `etaemax_drug` | 14.2 | Table II, omega^2 EmaxI (118% SE) |
@@ -166,7 +166,7 @@ entry. Collected here for review.
 | dizziness `lhill` | log(10) | Table IV, Gamma = theta3 (227% SE) |
 | nausea `logite0` | -2.62 | Table IV, BNS0 = theta3 (6% SE) |
 | nausea `slope` | 0.00218 | Table IV, SLOP = theta1 (403% SE) |
-| nausea `e_auc_istra_slope` | 0.635 | Table IV, Power = theta2 (68% SE) |
+| nausea `cov_auc_istra_slope` | 0.635 | Table IV, Power = theta2 (68% SE) |
 | all three `addSd` | 0.001 | **not from the source** -- placeholder; see Assumptions |
 
 The **functional forms** of the three adverse-event models are stated in

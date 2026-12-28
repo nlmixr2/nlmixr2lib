@@ -223,12 +223,12 @@ Sadaf_2024_glutamine <- function() {
     # values rather than estimating them; Table 2 prints them as literal
     # exponents (0.75 / 1) with no estimate, RSE, or bootstrap interval,
     # unlike every estimated theta in the same table.
-    e_wt_cl <- fixed(0.75) ; label("Allometric exponent of body weight on CL/F (unitless)")  # Eq. 3 and Table 2 CLi equation
-    e_wt_vc <- fixed(1)    ; label("Allometric exponent of body weight on V/F (unitless)")   # Eq. 3 and Table 2 Vi equation
+    cov_wt_cl <- fixed(0.75) ; label("Allometric exponent of body weight on CL/F (unitless)")  # Eq. 3 and Table 2 CLi equation
+    cov_wt_vc <- fixed(1)    ; label("Allometric exponent of body weight on V/F (unitless)")   # Eq. 3 and Table 2 Vi equation
 
     # Covariate effects, both in the power form of Eq. 5.
-    e_gln_bl_cl       <- -0.96 ; label("Power of pre-dose L-glutamine baseline on CL/F (unitless)")  # Table 2: theta2 = -0.96 (RSE 19.8%; bootstrap 95% CI -1.3 to -0.4)
-    e_dose_gln_gkg_vc <-  0.27 ; label("Power of dose per kg on V/F (unitless)")                     # Table 2: theta4 = 0.27 (RSE 45.0%; bootstrap 95% CI 0.09-0.60)
+    cov_gln_bl_cl       <- -0.96 ; label("Power of pre-dose L-glutamine baseline on CL/F (unitless)")  # Table 2: theta2 = -0.96 (RSE 19.8%; bootstrap 95% CI -1.3 to -0.4)
+    cov_dose_gln_gkg_vc <-  0.27 ; label("Power of dose per kg on V/F (unitless)")                     # Table 2: theta4 = 0.27 (RSE 45.0%; bootstrap 95% CI 0.09-0.60)
 
     # Inter-individual variability. Table 2 reports variances directly (the
     # block is headed "Inter-patient variability (variance)"), so no CV%-to-
@@ -269,8 +269,8 @@ Sadaf_2024_glutamine <- function() {
 
     # 3. Individual PK parameters (Sadaf 2024 Table 2 covariate equations).
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl + iov_cl) * (WT / 70)^e_wt_cl * (GLN_BL / 683)^e_gln_bl_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc * (DOSE_GLN_GKG / 0.1)^e_dose_gln_gkg_vc
+    cl <- exp(lcl + etalcl + iov_cl) * (WT / 70)^cov_wt_cl * (GLN_BL / 683)^cov_gln_bl_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc * (DOSE_GLN_GKG / 0.1)^cov_dose_gln_gkg_vc
 
     # 4. Micro-constants.
     kel <- cl / vc

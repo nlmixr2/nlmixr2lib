@@ -68,7 +68,7 @@ Mukker_2026_tuvusertib_HR <- function() {
       source_name = "tuvusertib plasma concentration"
     ),
     HR = list(
-      description = "Subject's baseline (pre-dose, time-zero) heart rate, treated as a per-subject time-fixed covariate. Enters the linear-mixed-effects intercept as the centered term e_hr_bl_e0 * (HR - 70). Set HR = 70 bpm for the typical subject -- the centered term then collapses to 0.",
+      description = "Subject's baseline (pre-dose, time-zero) heart rate, treated as a per-subject time-fixed covariate. Enters the linear-mixed-effects intercept as the centered term cov_hr_bl_e0 * (HR - 70). Set HR = 70 bpm for the typical subject -- the centered term then collapses to 0.",
       units = "beats/min",
       type = "continuous",
       reference_category = NULL,
@@ -188,33 +188,33 @@ Mukker_2026_tuvusertib_HR <- function() {
     # mean intercept.'
     # ------------------------------------------------------------------
 
-    e_tad0h_e0 <- -1.19
+    cov_tad0h_e0 <- -1.19
     label("Effect of the 0 h nominal post-dose timepoint on e0, applied additively (beats/min)")
     # Mukker 2026 Table S1 'Nominal time after dose (0 h), bpm' = -1.19
     # (95% CI -2.56, 0.181).
 
-    e_tad1h_e0 <- -5.16
+    cov_tad1h_e0 <- -5.16
     label("Effect of the 1 h nominal post-dose timepoint on e0, applied additively (beats/min)")
     # Mukker 2026 Table S1 'Nominal time after dose (1 h), bpm' = -5.16
     # (95% CI -6.13, -4.19). CI excludes zero.
 
-    e_tad2h_e0 <- 0.694
+    cov_tad2h_e0 <- 0.694
     label("Effect of the 2 h nominal post-dose timepoint on e0, applied additively (beats/min)")
     # Mukker 2026 Table S1 'Nominal time after dose (2 h), bpm' = 0.694
     # (95% CI -0.352, 1.74).
 
-    e_tad3h_e0 <- 2.80
+    cov_tad3h_e0 <- 2.80
     label("Effect of the 3 h nominal post-dose timepoint on e0, applied additively (beats/min)")
     # Mukker 2026 Table S1 'Nominal time after dose (3 h), bpm' = 2.80
     # (95% CI 1.82, 3.79). CI excludes zero.
 
-    e_day8_e0 <- 2.84
+    cov_day8_e0 <- 2.84
     label("Effect of dosing day 8 versus day 1 on e0, applied additively (beats/min)")
     # Mukker 2026 Table S1 'Dosing day (Day 8 versus Day 1), bpm' =
     # 2.84 (95% CI 1.78, 3.91). Present in the C-DeltaHR model only;
     # the C-DeltaQTcF model of Table 2 carries no dosing-day term.
 
-    e_hr_bl_e0 <- -0.0214
+    cov_hr_bl_e0 <- -0.0214
     label("Effect of centered baseline HR on e0; additive (beats/min/(beats/min))")
     # Mukker 2026 Table S1 'Baseline HR, bpm' = -0.0214 (95% CI -0.148,
     # 0.105). Negative, matching the regression-to-the-mean sign of the
@@ -275,10 +275,10 @@ Mukker_2026_tuvusertib_HR <- function() {
     i_tad3h <- (T_LASTDOSE >= 2.5)
 
     tad_effect <-
-      e_tad0h_e0 * i_tad0h +
-      e_tad1h_e0 * i_tad1h +
-      e_tad2h_e0 * i_tad2h +
-      e_tad3h_e0 * i_tad3h
+      cov_tad0h_e0 * i_tad0h +
+      cov_tad1h_e0 * i_tad1h +
+      cov_tad2h_e0 * i_tad2h +
+      cov_tad3h_e0 * i_tad3h
 
     # ==================================================================
     # 3. Centered baseline-HR term. The cohort mean baseline heart rate
@@ -302,7 +302,7 @@ Mukker_2026_tuvusertib_HR <- function() {
     #    prediction at zero concentration.
     # ==================================================================
     d_hr <- e0_i + slope_i * CP_TUVUSERTIB_NGML + tad_effect +
-      e_day8_e0 * DAY8 + e_hr_bl_e0 * hr_bl_centered
+      cov_day8_e0 * DAY8 + cov_hr_bl_e0 * hr_bl_centered
 
     d_hr ~ add(addSd)
   })

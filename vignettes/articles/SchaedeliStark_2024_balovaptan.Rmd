@@ -110,9 +110,9 @@ in the source.
 | `lkgutex` (Kgut) | 1.89 1/h | Table 2, row "Kgut (1/h)" |
 | `lkout` (Kout) | 0.00205 1/h, fixed | Table 2, row "Kout (1/h)" |
 | `lsmod` (S) | 22.0 1/mg | Table 2, row "S" |
-| `e_wt_vc` | 1.00, fixed | Table 2, row "WT V0"; Results p. 234 |
-| `e_fed_mtt` | 3.39, fixed | Table 2, row "FOOD MTT"; see Errata |
-| `e_age_cl` (AGEslope) | 0.267 1/year | Table 2, row "AGEslope" |
+| `cov_wt_vc` | 1.00, fixed | Table 2, row "WT V0"; Results p. 234 |
+| `cov_fed_mtt` | 3.39, fixed | Table 2, row "FOOD MTT"; see Errata |
+| `cov_age_cl` (AGEslope) | 0.267 1/year | Table 2, row "AGEslope" |
 | `age50_cl` (AGE50) | 5.34 years | Table 2, row "AGE50 (years)" |
 | `lkd_fu` (Kb/fu_plasma) | 3.16 ng/mL | Back-solved from Table 3; see Errata |
 | `etalcl`, `etalvc`, `etalmtt` | 0.150, 0.0944, 0.0423 | Table 2, rows "IIV CL/V0/MTT" and footnote b |

@@ -206,8 +206,8 @@ Watson_2019_tapentadol <- function() {
     # 'Estimated allometric scaling on CL/F and V/F was also found to give a
     # significant reduction in OFV and improvement in fit compared to fixing
     # the values to the standard 0.75 and 1', so neither is wrapped in fixed().
-    e_wt_cl <- 0.638; label("Body-weight power exponent on CL/F (unitless)") # Watson 2019 Table 2: Exponent CL-WT = 0.638 (RSE 11.1%; NONMEM 95% CI 0.499-0.777; bootstrap 0.515-0.766)
-    e_wt_vc <- 0.847; label("Body-weight power exponent on V/F (unitless)") # Watson 2019 Table 2: Exponent V-WT = 0.847 (RSE 10.2%; NONMEM 95% CI 0.678-1.016; bootstrap 0.718-1.029)
+    cov_wt_cl <- 0.638; label("Body-weight power exponent on CL/F (unitless)") # Watson 2019 Table 2: Exponent CL-WT = 0.638 (RSE 11.1%; NONMEM 95% CI 0.499-0.777; bootstrap 0.515-0.766)
+    cov_wt_vc <- 0.847; label("Body-weight power exponent on V/F (unitless)") # Watson 2019 Table 2: Exponent V-WT = 0.847 (RSE 10.2%; NONMEM 95% CI 0.678-1.016; bootstrap 0.718-1.029)
 
     # ========================================================================
     # Inter-individual variability
@@ -257,8 +257,8 @@ Watson_2019_tapentadol <- function() {
     # population median (Watson 2019 Table 2 caption: 'Estimates of CL/F and
     # V/F relate to a reference weight of 45 kg').
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 45)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 45)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 45)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 45)^cov_wt_vc
 
     kel <- cl / vc
 

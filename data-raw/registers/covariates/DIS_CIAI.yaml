@@ -1,0 +1,46 @@
+names:
+- DIS_CIAI
+type: binary
+scope: general
+units: (binary)
+description: 1 = the subject's index infection is a complicated intra-abdominal infection
+  (cIAI), 0 = otherwise. Member of the mutually exclusive `DIS_<infection>` cohort-indicator
+  set used by antimicrobial popPK analyses that pool healthy volunteers with several
+  infected cohorts; the shared reference category (all indicators 0) is normally the
+  uninfected healthy-volunteer stratum, but the reference must be documented per model.
+  cIAI is a broad protocol-defined class -- perforated viscus, intra-abdominal abscess,
+  complicated appendicitis, complicated cholecystitis, secondary peritonitis -- and
+  is the most commonly enrolled infection type across beta-lactam / beta-lactamase-inhibitor
+  development programs.
+reference_category: 0 (no cIAI; in `Xie_2025_aztreonam_avibactam.R` the shared all-zero
+  reference is the uninfected Phase 1 healthy subject, and in the `Chandorkar_2015_*`
+  pair it is the pooled healthy-volunteer plus renal-impairment stratum).
+source_aliases:
+- alias: cIAI
+  note: '`cIAI` -- printed row label in `Xie_2025_aztreonam_avibactam.R` (Table S3
+    rows `cIAI on CL_ATM`, `cIAI on CL_AVI`, and the shared `cIAI/NP on Vc`) and in
+    `Chandorkar_2015_ceftolozane.R` / `Chandorkar_2015_tazobactam.R` (Table 3 rows
+    `With cIAI`).'
+  from: bullet
+example_models:
+- Xie_2025_aztreonam_avibactam.R
+- Chandorkar_2015_ceftolozane.R
+- Chandorkar_2015_tazobactam.R
+notes: 'Plain `DIS_<disease>` cohort indicator, sibling to `DIS_HABP`, `DIS_VABP`,
+  `DIS_CUTI`, `DIS_BACTEREMIA` and `DIS_AP`, and registered in exactly the shape those
+  five were ratified in on 2026-07-28. **Distinct from `DIS_PERIT`**: `DIS_PERIT`
+  is a peritonitis indicator (inflammation of the peritoneum specifically, usable
+  in any critically-ill cohort), whereas `DIS_CIAI` is the broader trial-protocol
+  infection-TYPE class of which peritonitis is one presentation; a paper that enrols
+  a cIAI cohort and separately flags which of those subjects had peritonitis would
+  legitimately carry both columns. Covariate-effect naming drops the `DIS_` prefix
+  per the family convention: `cov_ciai_<param>`, or `cov_ciai_habp_vabp_<param>` when
+  a model shares one coefficient across cIAI and the two pneumonia types. **The indicator
+  can gate another covariate rather than only shifting a parameter**: in `Chandorkar_2015_ceftolozane.R`
+  the body-weight exponent on Vc is multiplied by `(1 - DIS_CIAI)`, because Chandorkar
+  2015 reports "in cIAI patients, there was no significant correlation between Vc
+  and body weight given the large observed variability" -- read a cIAI row that silently
+  drops a covariate term its sibling rows carry as a deliberate interaction, not as
+  a printing omission.'
+gloss: canonical for complicated intra-abdominal infection infection-type indicator
+section: Disease state (cross-population indicators)

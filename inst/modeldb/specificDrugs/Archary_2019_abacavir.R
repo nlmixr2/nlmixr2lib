@@ -73,15 +73,15 @@ Archary_2019_abacavir <- function() {
     lfdepot <- fix(log(1)); label("Log baseline bioavailability F for delayed-ART reference; log(1) = 0 (fraction)") # Table 3 (delayed-arm typical F = 1)
 
     # Allometric exponents (paper-fixed per Methods Section 2.3)
-    e_wt_cl_q  <- fixed(0.75); label("Allometric exponent on CL/F and Q/F (unitless)")          # Methods 2.3
-    e_wt_vc_vp <- fixed(1);    label("Allometric exponent on Vc/F and Vp/F (unitless)")         # Methods 2.3
+    cov_wt_cl_q  <- fixed(0.75); label("Allometric exponent on CL/F and Q/F (unitless)")          # Methods 2.3
+    cov_wt_vc_vp <- fixed(1);    label("Allometric exponent on Vc/F and Vp/F (unitless)")         # Methods 2.3
 
     # DAY14 effect on CL/F (multiplicative additive shift; encodes the day-1 -> day-14 step)
     # 5.86 / 3.33 - 1 = 0.760, i.e. CL/F rises by 76% on day 14 vs day 1
-    e_day14_cl <- 0.760; label("Effect of DAY14 (post-ART rehabilitation) on CL/F (fraction)")  # Table 3 (day-14 5.86 vs day-1 3.33 L/h per 7 kg)
+    cov_day14_cl <- 0.760; label("Effect of DAY14 (post-ART rehabilitation) on CL/F (fraction)")  # Table 3 (day-14 5.86 vs day-1 3.33 L/h per 7 kg)
 
     # EARLY_ART effect on bioavailability (additive shift; +31% in early-ART arm)
-    e_earlyart_f <- 0.31; label("Effect of EARLY_ART arm on bioavailability F (fraction)")      # Table 3
+    cov_earlyart_f <- 0.31; label("Effect of EARLY_ART arm on bioavailability F (fraction)")      # Table 3
 
     # IIV (omega^2 = log(CV^2 + 1))
     # Source reports separate per-arm IIV CL/F (29.2% delayed, 62.5% early) and IOV CL/F = 52%;
@@ -99,8 +99,8 @@ Archary_2019_abacavir <- function() {
   model({
     # PK parameters (allometric weight scaling, day-14 CL step)
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 7)^e_wt_cl_q  * (1 + e_day14_cl * DAY14)
-    vc <- exp(lvc)          * (WT / 7)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 7)^cov_wt_cl_q  * (1 + cov_day14_cl * DAY14)
+    vc <- exp(lvc)          * (WT / 7)^cov_wt_vc_vp
     vp <- exp(lvp)
     q  <- exp(lq)
 
@@ -113,7 +113,7 @@ Archary_2019_abacavir <- function() {
     d/dt(peripheral1) <-  k12 * central - k21 * peripheral1
 
     # Bioavailability (additive shift for early-ART arm; multiplicative log-normal IIV)
-    f(depot) <- exp(lfdepot + etalfdepot) * (1 + e_earlyart_f * EARLY_ART)
+    f(depot) <- exp(lfdepot + etalfdepot) * (1 + cov_earlyart_f * EARLY_ART)
 
     # Concentration: dose in mg, volume in L -> mg/L (= ug/mL)
     Cc <- central / vc

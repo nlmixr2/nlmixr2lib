@@ -83,9 +83,9 @@ Majid_2016_oxcarbazepine <- function() {
   ini({
     # Majid 2016 Supplemental Table S6 (oxcarbazepine final model).
     lcl <- log(63.4); label("Basal oxcarbazepine CL/F, male, no phenytoin, no perampanel (L/h)") # Table S6 'Oxcarbazepine basal clearance (L/h)' 63.4
-    e_sexf_cl <- -0.263; label("Additive relative change in CL/F for females (unitless)") # Table S6 'Sex effect' -0.263
-    e_conmed_pht_cl <- 0.823; label("Additive relative change in CL/F with concomitant phenytoin (unitless)") # Table S6 'Phenytoin effect' 0.823
-    e_conmed_perampanel_cl <- -0.261; label("Additive relative change in CL/F with perampanel (unitless)") # Table S6 'Perampanel effect' -0.261
+    cov_sexf_cl <- -0.263; label("Additive relative change in CL/F for females (unitless)") # Table S6 'Sex effect' -0.263
+    cov_conmed_pht_cl <- 0.823; label("Additive relative change in CL/F with concomitant phenytoin (unitless)") # Table S6 'Phenytoin effect' 0.823
+    cov_conmed_perampanel_cl <- -0.261; label("Additive relative change in CL/F with perampanel (unitless)") # Table S6 'Perampanel effect' -0.261
 
     etalcl ~ 0.305 # Table S6 'IIV' 0.305 (55.2 %CV)
     etaiov_cl_1 ~ 0.195 # Table S6 'IOV' 0.195 (44.2 %CV)
@@ -106,8 +106,8 @@ Majid_2016_oxcarbazepine <- function() {
     iov_cl <- oc1 * etaiov_cl_1 + oc2 * etaiov_cl_2 + oc3 * etaiov_cl_3 +
       oc4 * etaiov_cl_4 + oc5 * etaiov_cl_5
 
-    tvcl <- exp(lcl) * (1 + e_sexf_cl * SEXF + e_conmed_pht_cl * CONMED_PHT +
-      e_conmed_perampanel_cl * CONMED_PERAMPANEL)
+    tvcl <- exp(lcl) * (1 + cov_sexf_cl * SEXF + cov_conmed_pht_cl * CONMED_PHT +
+      cov_conmed_perampanel_cl * CONMED_PERAMPANEL)
     cl <- tvcl * exp(etalcl + iov_cl)
 
     # Css = R0 / CL; mg/L = ug/mL.

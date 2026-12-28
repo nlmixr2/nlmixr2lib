@@ -41,7 +41,7 @@ Kovalenko_2021_dupilumab_adolescent_covariate <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power effect on central volume Vc, (WT/75)^e_wt_vc.  Methods: the weight central value was set to 75 kg in the primary analyses for comparability across age populations.",
+      notes = "Power effect on central volume Vc, (WT/75)^cov_wt_vc.  Methods: the weight central value was set to 75 kg in the primary analyses for comparability across age populations.",
       source_name = "weight"
     ),
     BMI = list(
@@ -49,7 +49,7 @@ Kovalenko_2021_dupilumab_adolescent_covariate <- function() {
       units = "kg/m^2",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power effect on the linear elimination rate ke, (BMI/24.5)^e_bmi_kel.  The central value is not printed in Kovalenko 2021; 24.5 kg/m^2 is the baseline BMI mean of the dupilumab arms of LIBERTY AD ADOL (Simpson 2020 JAMA Dermatol Table 1: 24.1 and 24.9).  PK-set BMI SD 6.91 kg/m^2 (Discussion).",
+      notes = "Power effect on the linear elimination rate ke, (BMI/24.5)^cov_bmi_kel.  The central value is not printed in Kovalenko 2021; 24.5 kg/m^2 is the baseline BMI mean of the dupilumab arms of LIBERTY AD ADOL (Simpson 2020 JAMA Dermatol Table 1: 24.1 and 24.9).  PK-set BMI SD 6.91 kg/m^2 (Discussion).",
       source_name = "BMI"
     ),
     SCORE_EASI = list(
@@ -57,7 +57,7 @@ Kovalenko_2021_dupilumab_adolescent_covariate <- function() {
       units = "(score)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power effect on the linear elimination rate ke, (SCORE_EASI/36)^e_score_easi_kel.  The central value is not printed in Kovalenko 2021; 36 is the rounded baseline EASI mean of the dupilumab arms of LIBERTY AD ADOL (Simpson 2020 JAMA Dermatol Table 1: 35.8 and 35.3).",
+      notes = "Power effect on the linear elimination rate ke, (SCORE_EASI/36)^cov_score_easi_kel.  The central value is not printed in Kovalenko 2021; 36 is the rounded baseline EASI mean of the dupilumab arms of LIBERTY AD ADOL (Simpson 2020 JAMA Dermatol Table 1: 35.8 and 35.3).",
       source_name = "EASI"
     )
   )
@@ -91,9 +91,9 @@ Kovalenko_2021_dupilumab_adolescent_covariate <- function() {
     lfdepot <- fixed(log(0.642)); label("Subcutaneous bioavailability F (fraction)")            # Table 2 adolescents: F = 0.642 (fixed)
 
     # Covariate effects (power form)
-    e_wt_vc          <- 0.755; label("Power exponent of WT/75 on Vc (unitless)")                 # Table 2 adolescents: Vc ~ weight = 0.755 (SE 0.0517)
-    e_bmi_kel        <- 0.357; label("Power exponent of BMI/24.5 on ke (unitless)")              # Table 2 adolescents: ke ~ BMI = 0.357 (SE 0.116)
-    e_score_easi_kel <- 0.356; label("Power exponent of SCORE_EASI/36 on ke (unitless)")         # Table 2 adolescents: ke ~ EASI = 0.356 (SE 0.0523)
+    cov_wt_vc          <- 0.755; label("Power exponent of WT/75 on Vc (unitless)")                 # Table 2 adolescents: Vc ~ weight = 0.755 (SE 0.0517)
+    cov_bmi_kel        <- 0.357; label("Power exponent of BMI/24.5 on ke (unitless)")              # Table 2 adolescents: ke ~ BMI = 0.357 (SE 0.116)
+    cov_score_easi_kel <- 0.356; label("Power exponent of SCORE_EASI/36 on ke (unitless)")         # Table 2 adolescents: ke ~ EASI = 0.356 (SE 0.0523)
 
     # IIV (Supp. Table 3 adolescents): SD(ln Vc) = 0.140, SD(ln ke) = 0.304,
     # Corr(ln ke, ln Vc) = -0.529.  Variances 0.140^2, 0.304^2;
@@ -106,8 +106,8 @@ Kovalenko_2021_dupilumab_adolescent_covariate <- function() {
     addSd  <- 2.36;   label("Additive residual error (mg/L)")                                    # Supp. Table 3 adolescents: sigma_add = 2.36 mg/L (SE 0.24)
   })
   model({
-    vc   <- exp(lvc + etalvc) * (WT / 75)^e_wt_vc
-    kel  <- exp(lkel + etalkel) * (BMI / 24.5)^e_bmi_kel * (SCORE_EASI / 36)^e_score_easi_kel
+    vc   <- exp(lvc + etalvc) * (WT / 75)^cov_wt_vc
+    kel  <- exp(lkel + etalkel) * (BMI / 24.5)^cov_bmi_kel * (SCORE_EASI / 36)^cov_score_easi_kel
     vmax <- exp(lvmax)
     k12  <- exp(lk12)
     k21  <- exp(lk21)

@@ -43,8 +43,8 @@ Fukaya_2023_glucarpidase_healthy <- function() {
   ini({
     lcl <- log(0.0590); label("Glucarpidase clearance at BSA = 1 m^2 (L/h)") # Table 4, phase 1, tvCLCPG2 = 0.0590 L/h
     lvc <- log(0.957); label("Glucarpidase volume of distribution at BSA = 1 m^2 (L)") # Table 4, phase 1, tvVCPG2 = 0.957 L
-    e_bsa_cl <- 3.227; label("Power exponent of BSA on clearance (unitless)") # Table 4, phase 1, theta1 = 3.227
-    e_bsa_vc <- 2.251; label("Power exponent of BSA on volume (unitless)") # Table 4, phase 1, theta2 = 2.251
+    cov_bsa_cl <- 3.227; label("Power exponent of BSA on clearance (unitless)") # Table 4, phase 1, theta1 = 3.227
+    cov_bsa_vc <- 2.251; label("Power exponent of BSA on volume (unitless)") # Table 4, phase 1, theta2 = 2.251
 
     # IIV reported as CV%; omega^2 = log(CV^2 + 1)
     etalcl ~ 0.0010235 # Table 4, phase 1, CL CV 3.2%
@@ -54,8 +54,8 @@ Fukaya_2023_glucarpidase_healthy <- function() {
   })
 
   model({
-    cl <- exp(lcl + etalcl) * BSA^e_bsa_cl
-    vc <- exp(lvc + etalvc) * BSA^e_bsa_vc
+    cl <- exp(lcl + etalcl) * BSA^cov_bsa_cl
+    vc <- exp(lvc + etalvc) * BSA^cov_bsa_vc
 
     kel <- cl / vc
 

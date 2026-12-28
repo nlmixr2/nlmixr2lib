@@ -121,9 +121,9 @@ deterministic gate that does not depend on any simulated cohort.
 ```{r auc-closed-form}
 th <- function(ui, nm) ui$theta[[nm]]
 cl_non <- exp(th(hsct, "lcl"))
-cl_csa <- exp(th(hsct, "lcl") + th(hsct, "e_csa_cl"))
+cl_csa <- exp(th(hsct, "lcl") + th(hsct, "cov_csa_cl"))
 f_non  <- exp(th(hsct, "lfdepot"))
-f_csa  <- exp(th(hsct, "lfdepot") + th(hsct, "e_csa_fdepot"))
+f_csa  <- exp(th(hsct, "lfdepot") + th(hsct, "cov_csa_fdepot"))
 
 closed <- tibble::tibble(
   regimen = c("oral 480 mg, no CsA", "oral 240 mg + CsA",

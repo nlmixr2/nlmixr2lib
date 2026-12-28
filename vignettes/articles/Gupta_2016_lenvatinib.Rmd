@@ -78,15 +78,15 @@ below collects them in one place for review.
 | `lq` (basal Q1/F)                | 3.52 L/h        | Table 2, theta_Q1 |
 | `lq2` (basal Q2/F)               | 0.769 L/h       | Table 2, theta_Q2 |
 | `lka` (Ka)                       | 1.02 1/h        | Table 2, theta_Ka |
-| `lduration` (D1)                 | 1.22 h          | Table 2, theta_D1 |
+| `ld1` (D1)                 | 1.22 h          | Table 2, theta_D1 |
 | `lfcap` (F1, capsule vs tablet)  | 0.896           | Table 2, theta_F1 |
 | `allo_cl` (WGT exponent on CL/Q) | 0.75 (fixed)    | Table 2, equation for CL/F and Q/F covariate model |
-| `e_wt_vc_vp` (WGT exponent on V)     | 1.0 (fixed)     | Table 2, equation for V/F covariate model |
-| `e_cyp3a4_ind_cl`                | log(1.30)       | Table 2, theta_INDU |
-| `e_cyp3a4_inh_cl`                | log(0.922)      | Table 2, theta_INHIB |
-| `e_alb_cl`                       | log(0.837)      | Table 2, theta_ALB (ALB < 30 g/L) |
-| `e_alp_cl`                       | log(0.883)      | Table 2, theta_ALP (ALP > ULN) |
-| `e_dis_healthy_cl`               | log(1.15)       | Table 2, theta_TM (healthy vs cancer patient) |
+| `cov_wt_vc_vp` (WGT exponent on V)     | 1.0 (fixed)     | Table 2, equation for V/F covariate model |
+| `cov_cyp3a4_ind_cl`                | log(1.30)       | Table 2, theta_INDU |
+| `cov_cyp3a4_inh_cl`                | log(0.922)      | Table 2, theta_INHIB |
+| `cov_alb_cl`                       | log(0.837)      | Table 2, theta_ALB (ALB < 30 g/L) |
+| `cov_alp_cl`                       | log(0.883)      | Table 2, theta_ALP (ALP > ULN) |
+| `cov_dis_healthy_cl`               | log(1.15)       | Table 2, theta_TM (healthy vs cancer patient) |
 | omega^2_CL                       | 0.0630          | Table 2, IIV CL/F 25.5 percent CV |
 | omega^2_V1                       | 0.0507          | Table 2, IIV V1/F 22.8 percent CV |
 | omega^2_V2                       | 0.1416          | Table 2, IIV V2/F 39.0 percent CV |

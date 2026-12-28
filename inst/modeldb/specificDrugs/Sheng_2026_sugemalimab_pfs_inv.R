@@ -32,7 +32,7 @@ Sheng_2026_sugemalimab_pfs_inv <- function() {
       units = "ug/mL",
       type = "continuous",
       reference_category = NULL,
-      notes = "Required input, time-fixed per subject. Serum sugemalimab trough of cycle 1 (end of the first 3-week interval of 1200 mg IV every 3 weeks; the paper does not state total vs unbound) (source column CMINC1, 'Cmin,C1' in Table S3), the individual empirical-Bayes prediction from the companion population PK model modellib('Sheng_2026_sugemalimab'). Cycle 1 was chosen over steady state because sugemalimab clearance falls with time in a way that tracks response. Enters LINEARLY, UNCENTRED and RESCALED per 10 ug/mL: exp(e_ctrough_haz * CTROUGH / 10). The 5th percentile of observed Ctrough,C1 in GEMSTONE-302 was 42.6 ug/mL.",
+      notes = "Required input, time-fixed per subject. Serum sugemalimab trough of cycle 1 (end of the first 3-week interval of 1200 mg IV every 3 weeks; the paper does not state total vs unbound) (source column CMINC1, 'Cmin,C1' in Table S3), the individual empirical-Bayes prediction from the companion population PK model modellib('Sheng_2026_sugemalimab'). Cycle 1 was chosen over steady state because sugemalimab clearance falls with time in a way that tracks response. Enters LINEARLY, UNCENTRED and RESCALED per 10 ug/mL: exp(cov_ctrough_haz * CTROUGH / 10). The 5th percentile of observed Ctrough,C1 in GEMSTONE-302 was 42.6 ug/mL.",
       source_name = "CMINC1"
     ),
     PDL1_TUM_POS = list(
@@ -65,8 +65,8 @@ Sheng_2026_sugemalimab_pfs_inv <- function() {
     lhaz_base_p2 <- log(0.099); label("Baseline hazard of progression or death, 1-4 months (1/month)") # Table S3 PFS (Investigator) Baseline hazard (1-4 Months) = 0.099 (95% CI 0.053-0.185)
     lhaz_base_p3 <- log(0.282); label("Baseline hazard of progression or death, after 4 months (1/month)") # Table S3 PFS (Investigator) Baseline hazard (4+ Months) = 0.282 (95% CI 0.153-0.52)
     gomp_haz <- -0.0638; label("Gompertz shape: coefficient of time on the log hazard (1/month)") # Table S3 PFS (Investigator) Shape parameter = -0.0638 (95% CI -0.091 to -0.037)
-    e_ctrough_haz <- log(0.908); label("Log hazard ratio per 10 ug/mL of Cycle-1 trough sugemalimab; HR 0.908 (1/(10 ug/mL))") # Table S3 PFS (Investigator) Linear effect of Cmin,C1 per 10 ug/mL, HR = 0.908 (95% CI 0.838-0.985)
-    e_pdl1neg_haz <- log(1.457); label("Log hazard ratio for tumour PD-L1 < 1% versus >= 1% or missing; HR 1.457 (unitless)") # Table S3 PFS (Investigator) PDL1 (<1% vs >1%) HR = 1.457 (95% CI 1.101-1.929)
+    cov_ctrough_haz <- log(0.908); label("Log hazard ratio per 10 ug/mL of Cycle-1 trough sugemalimab; HR 0.908 (1/(10 ug/mL))") # Table S3 PFS (Investigator) Linear effect of Cmin,C1 per 10 ug/mL, HR = 0.908 (95% CI 0.838-0.985)
+    cov_pdl1neg_haz <- log(1.457); label("Log hazard ratio for tumour PD-L1 < 1% versus >= 1% or missing; HR 1.457 (unitless)") # Table S3 PFS (Investigator) PDL1 (<1% vs >1%) HR = 1.457 (95% CI 1.101-1.929)
   })
   model({
     # Control stream $DES: LBASE = LBASE3; IF(T.LE.1) LBASE = LBASE1;
@@ -81,8 +81,8 @@ Sheng_2026_sugemalimab_pfs_inv <- function() {
     # DADT(1) = EXP(LBASE)*EXP(SHP*T)*EXP(SLOPE*CMINC1/10 + COV), COV applied
     # when PDL1 == 0.
     hazard <- exp(lhaz_base + gomp_haz * t +
-      e_ctrough_haz * CTROUGH / 10 +
-      e_pdl1neg_haz * (1 - PDL1_TUM_POS))
+      cov_ctrough_haz * CTROUGH / 10 +
+      cov_pdl1neg_haz * (1 - PDL1_TUM_POS))
 
     d/dt(cumhaz) <- hazard
     cumhaz(0) <- 0

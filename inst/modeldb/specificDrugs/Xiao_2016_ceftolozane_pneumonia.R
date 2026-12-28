@@ -103,10 +103,10 @@ Xiao_2016_ceftolozane_pneumonia <- function() {
     lq_elf_c <- fixed(log(1.66)); label("Ceftolozane one-way ELF-to-central clearance Qec (L/h)") # Simulation equation: 'Qec=1.66'
     lv_elf <- fixed(log(1)); label("ELF compartment volume Ve (L)") # Simulation equation: 'Ve=1'
 
-    e_crcl_cl <- fixed(0.715); label("Power exponent of CrCL on ceftolozane CL, CRCL/109 (unitless)") # Simulation equation: '(CrCL/109)^0.715'
-    e_wt_vc <- fixed(1); label("Power exponent of body weight on ceftolozane Vc, WT/74 (unitless)") # Simulation equation: '(WT/74)', no exponent
-    e_ciai_cl <- fixed(0.195); label("cIAI-patient shift on log ceftolozane CL, applied to every simulated patient (unitless)") # Simulation equation: 'exp[0.195+...]' on CL; exp(0.195) = 1.22-fold (Chandorkar 2015 Table 3A)
-    e_ciai_vc <- fixed(0.464); label("cIAI-patient shift on log ceftolozane Vc, applied to every simulated patient (unitless)") # Simulation equation: 'exp[0.464+...]' on Vc; exp(0.464) = 1.59-fold (Chandorkar 2015 Table 3A)
+    cov_crcl_cl <- fixed(0.715); label("Power exponent of CrCL on ceftolozane CL, CRCL/109 (unitless)") # Simulation equation: '(CrCL/109)^0.715'
+    cov_wt_vc <- fixed(1); label("Power exponent of body weight on ceftolozane Vc, WT/74 (unitless)") # Simulation equation: '(WT/74)', no exponent
+    cov_ciai_cl <- fixed(0.195); label("cIAI-patient shift on log ceftolozane CL, applied to every simulated patient (unitless)") # Simulation equation: 'exp[0.195+...]' on CL; exp(0.195) = 1.22-fold (Chandorkar 2015 Table 3A)
+    cov_ciai_vc <- fixed(0.464); label("cIAI-patient shift on log ceftolozane Vc, applied to every simulated patient (unitless)") # Simulation equation: 'exp[0.464+...]' on Vc; exp(0.464) = 1.59-fold (Chandorkar 2015 Table 3A)
 
     etalcl ~ fixed(0.109) # Simulation equation: 'N(0, 109)' on CL, read as 0.109 = 0.330^2 (Chandorkar 2015 BSV 33.0%)
     etalvc ~ fixed(0.158) # Simulation equation: 'N(0, 0.158)' on Vc
@@ -117,8 +117,8 @@ Xiao_2016_ceftolozane_pneumonia <- function() {
   })
 
   model({
-    cl <- exp(lcl + etalcl) * exp(e_ciai_cl) * (CRCL / 109)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * exp(e_ciai_vc) * (WT / 74)^e_wt_vc
+    cl <- exp(lcl + etalcl) * exp(cov_ciai_cl) * (CRCL / 109)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * exp(cov_ciai_vc) * (WT / 74)^cov_wt_vc
     q <- exp(lq)
     vp <- exp(lvp)
     q_c_elf <- exp(lq_c_elf + etalq_c_elf)

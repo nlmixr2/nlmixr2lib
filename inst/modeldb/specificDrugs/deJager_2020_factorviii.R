@@ -87,13 +87,13 @@ deJager_2020_factorviii <- function() {
     lfvirtual <- log(0.200); label("Bioavailability of the virtual pre-dose correction dose (fraction)") # Table 2 final: Bioavailability virtual dose 0.200 (RSE 21.5%)
 
     # Allometric exponents set a priori (Methods 2.2; Supplement 1 Eq. 4-5).
-    e_wt_vc <- fixed(1); label("Allometric exponent of (WT/70) on V (unitless)") # Supplement 1 Eq. 4; Table 2 footnote '(Weight_i/70)^1'
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/70) on CL (unitless)") # Supplement 1 Eq. 5; Table 2 footnote '(Weight_i/70)^0.75'
+    cov_wt_vc <- fixed(1); label("Allometric exponent of (WT/70) on V (unitless)") # Supplement 1 Eq. 4; Table 2 footnote '(Weight_i/70)^1'
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/70) on CL (unitless)") # Supplement 1 Eq. 5; Table 2 footnote '(Weight_i/70)^0.75'
 
     # Covariate effects on CL (Table 2 final; equation form in Table 2 footnote).
-    e_tsurg_cl <- -0.416; label("Power exponent of surgery duration (relative to 81 min) on CL (unitless)") # Table 2 final: Surgery duration on CL -0.416 (RSE 24.6%)
-    e_asa_ge3_cl <- 0.555; label("Multiplicative factor on CL for ASA class III or IV (unitless)") # Table 2 final: ASA class III or IV on CL 0.555 (RSE 15.4%)
-    e_vwf_cl <- -0.263; label("Power exponent of VWF activity (relative to 1.65 IU/mL) on CL (unitless)") # Table 2 final: VWF activity on CL -0.263 (RSE 43.2%)
+    cov_tsurg_cl <- -0.416; label("Power exponent of surgery duration (relative to 81 min) on CL (unitless)") # Table 2 final: Surgery duration on CL -0.416 (RSE 24.6%)
+    cov_asa_ge3_cl <- 0.555; label("Multiplicative factor on CL for ASA class III or IV (unitless)") # Table 2 final: ASA class III or IV on CL 0.555 (RSE 15.4%)
+    cov_vwf_cl <- -0.263; label("Power exponent of VWF activity (relative to 1.65 IU/mL) on CL (unitless)") # Table 2 final: VWF activity on CL -0.263 (RSE 43.2%)
 
     # IIV, exponential. Table 2 prints %CV = sqrt(exp(omega^2) - 1) * 100, so
     # omega^2 = log(1 + CV^2); covariance = r * sqrt(omega2_CL * omega2_V).
@@ -116,12 +116,12 @@ deJager_2020_factorviii <- function() {
     #        (VWF:Act_ij/1.65)^-0.263 * 0.555^ASAclass3,4 * exp(eta_CL)
     # Surgery duration is centred at 81 min = 1.35 h and VWF:Act at
     # 1.65 IU/mL = 165 IU/dL, matching the canonical column units.
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     cl <- exp(lcl + etalcl) *
-      (WT / 70)^e_wt_cl *
-      (T_SURG / 1.35)^e_tsurg_cl *
-      (VWF / 165)^e_vwf_cl *
-      e_asa_ge3_cl^ASA_GE3
+      (WT / 70)^cov_wt_cl *
+      (T_SURG / 1.35)^cov_tsurg_cl *
+      (VWF / 165)^cov_vwf_cl *
+      cov_asa_ge3_cl^ASA_GE3
 
     kel <- cl / vc
 

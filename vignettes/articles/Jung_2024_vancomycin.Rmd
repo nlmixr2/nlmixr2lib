@@ -76,9 +76,9 @@ collects them in one place.
 | `lvc` (Vc at WT 20 kg) | 8.63 L (RSE 14.39%) | Jung 2024 Table 2, central volume row |
 | `lq` (Q at WT 20 kg) | 3.808 L/h (RSE 20.45%) | Jung 2024 Table 2, intercompartmental clearance row |
 | `lvp` (Vp at WT 20 kg) | 9.566 L (RSE 14.46%) | Jung 2024 Table 2, peripheral volume row |
-| `e_wt_cl_q` | 0.75, fixed | Jung 2024 Table 2: `(WT/20)^0.75` printed on both CL and Q, no RSE; eTable 2 names the reference model "2-compartment model with allometric scaling" |
-| `e_wt_vc_vp` | 1, fixed | Jung 2024 Table 2: `(WT/20)` printed on both Vc and Vp with no exponent, i.e. linear |
-| `e_crcl_cl` | 0.5259 (RSE 14.92%) | Jung 2024 Table 2: `(eGFR/141)^0.5259` |
+| `cov_wt_cl_q` | 0.75, fixed | Jung 2024 Table 2: `(WT/20)^0.75` printed on both CL and Q, no RSE; eTable 2 names the reference model "2-compartment model with allometric scaling" |
+| `cov_wt_vc_vp` | 1, fixed | Jung 2024 Table 2: `(WT/20)` printed on both Vc and Vp with no exponent, i.e. linear |
+| `cov_crcl_cl` | 0.5259 (RSE 14.92%) | Jung 2024 Table 2: `(eGFR/141)^0.5259` |
 | Reference weight | 20 kg | Jung 2024 Table 2 and Results ("typical values for a subject weighing 20 kg") |
 | Reference eGFR | 141 mL/min/1.73 m^2 | Jung 2024 Table 2 and Results ("CL 2.76 L/h for eGFR of 141 mL/min/1.73 m^2") |
 | eGFR definition | `0.413 * height (cm) / Scr (mg/dL)` | Jung 2024 Table 1 footnote a (bedside Schwartz) |

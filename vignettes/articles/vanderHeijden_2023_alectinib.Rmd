@@ -64,7 +64,7 @@ marked with an asterisk there (fasted bioavailability and IOV).
 | `lvc` (V/F at 70 kg) | log(4016 L) | Table S2 'V/F'; $THETA(2) |
 | `lka` | log(1.30 1/h) | Table S2 'Ka'; $THETA(3) |
 | `ld1` (zero-order input duration) | log(3.44 h) | Table S2 'D1'; $THETA(4) |
-| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | Methods 'Population pharmacokinetic model'; Data S1 code TVCL / TVV |
+| `cov_wt_cl`, `cov_wt_vc` | 0.75, 1 (fixed) | Methods 'Population pharmacokinetic model'; Data S1 code TVCL / TVV |
 | `lfdepot` (F with food) | log(1) (fixed) | Table S2 'F (fed conditions)'; $THETA(5) 1 FIX |
 | `lfdepot_fasted` (F fasted) | log(0.714) (fixed) | Table S2 'F (fasted conditions)'; Methods |
 | `etalcl`, `etalvc` block | 0.162, 0.07865012, 0.161 | Table S2 IIV rows and covariance; $OMEGA BLOCK(2) |

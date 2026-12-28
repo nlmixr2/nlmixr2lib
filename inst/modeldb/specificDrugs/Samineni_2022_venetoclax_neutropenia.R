@@ -80,7 +80,7 @@ Samineni_2022_venetoclax_neutropenia <- function() {
     # Samineni 2022 Table 4, 'grade >= 3 neutropenia' block. Uncentred logit-linear
     # model: logit(p) = intercept + slope * AUC_VENETOCLAX_SS + covariate terms.
     logit_ref <- -0.20; label("Logit of the event probability at zero venetoclax exposure with every covariate at zero (unitless)") # Table 4 Intercept -0.20 (SE 0.44, 95% CI -1.07 to 0.67), p = 0.66
-    e_auc_logit <- 1.76; label("Log-odds of the event per 1 ug*day/mL of venetoclax AUCss nominal (unitless)") # Table 4 Slope of AUCss nominal 1.76 (SE 0.76, 95% CI 0.28 to 3.25), p = 0.325
+    cov_auc_logit <- 1.76; label("Log-odds of the event per 1 ug*day/mL of venetoclax AUCss nominal (unitless)") # Table 4 Slope of AUCss nominal 1.76 (SE 0.76, 95% CI 0.28 to 3.25), p = 0.325
 
     # Logistic regression (glm, logit link): Bernoulli likelihood, no random
     # effects and no residual error. The tiny additive residual below exists
@@ -90,7 +90,7 @@ Samineni_2022_venetoclax_neutropenia <- function() {
   })
 
   model({
-    logit_neutropenia_grade3 <- logit_ref + e_auc_logit * AUC_VENETOCLAX_SS
+    logit_neutropenia_grade3 <- logit_ref + cov_auc_logit * AUC_VENETOCLAX_SS
     prob_neutropenia_grade3 <- expit(logit_neutropenia_grade3)
 
     prob_neutropenia_grade3 ~ add(addSd_prob_neutropenia_grade3)

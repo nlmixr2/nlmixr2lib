@@ -55,15 +55,15 @@ The same information is available programmatically via `ui$population`.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | One-compartment, first-order absorption | n/a | Methods, *Population pharmacokinetic model development*; Results |
-| `cl <- exp(lcl + etalcl) * (crcl_capped / 60)^e_crcl_cl * (1 + e_amio_cl * CONMED_AMIO)` | n/a | Results final model: `CL/F = 6.2 x (CLcr/60)^0.41 x (1 - 0.24 x [if amiodarone])`; exponential IIV per Methods `CL/F = tv CL/F x exp(eta)` |
+| `cl <- exp(lcl + etalcl) * (crcl_capped / 60)^cov_crcl_cl * (1 + cov_amio_cl * CONMED_AMIO)` | n/a | Results final model: `CL/F = 6.2 x (CLcr/60)^0.41 x (1 - 0.24 x [if amiodarone])`; exponential IIV per Methods `CL/F = tv CL/F x exp(eta)` |
 | `crcl_capped <- min(CRCL, 120)` | 120 mL/min | Methods: CLcr above 120 mL/min replaced with 120 mL/min |
 | `vc <- exp(lvc) * WT` | n/a | Results final model: `Vd/F = 6.0 x Body weight` |
 | `Cc <- 1000 * central / vc` | n/a | mg/L to ng/mL (Table 4 concentration units) |
 | `lka` | `fixed(log(1.0))` | Table 3 `ka (fixed)` = 1.000 1/h |
 | `lcl` | `log(6.209)` | Table 3 `CL/F` = 6.209 L/h (RSE 2.83%) |
 | `lvc` | `fixed(log(6.0))` | Table 3 `Vd/F (fixed)` = 6.000 L/kg |
-| `e_crcl_cl` | 0.409 | Table 3 `CLCR on CL/F` = 0.409 (RSE 9.49%) |
-| `e_amio_cl` | -0.238 | Table 3 `Amiodarone on CL/F` = -0.238 (RSE 3.16%) |
+| `cov_crcl_cl` | 0.409 | Table 3 `CLCR on CL/F` = 0.409 (RSE 9.49%) |
+| `cov_amio_cl` | -0.238 | Table 3 `Amiodarone on CL/F` = -0.238 (RSE 3.16%) |
 | `etalcl` | 0.344^2 = 0.118336 | Table 3 `omega CL/F` = 34.4% (RSE 2.9%) |
 | `propSd` | 0.366 | Table 3 `Multiplicative` = 36.6% (RSE 3.2%); Methods `Cobs = Cpred x (1 + eps)` |
 

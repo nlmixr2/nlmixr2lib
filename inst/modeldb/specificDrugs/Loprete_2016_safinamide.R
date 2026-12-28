@@ -224,7 +224,7 @@ Loprete_2016_safinamide <- function() {
     label("Relative bioavailability in Study 015, the reference study (unitless)")
     # Methods, Structural model: Frel set to 1 for Study 015; anchor, not an estimate.
 
-    e_study_016_fdepot <- log(0.724)
+    cov_study_016_fdepot <- log(0.724)
     label("Log relative bioavailability of Study 016 versus Study 015 (unitless)")
     # Table 3 row 'F (STUD016)': 0.724, %RSE 2.49, 95% CI 0.689-0.759. Bootstrap median 0.725. Enters via Loprete 2016 equation 2, TVP = theta1 * theta2^IND.
 
@@ -235,11 +235,11 @@ Loprete_2016_safinamide <- function() {
     # with a power coefficient of 0.75 for CL/F'. Neither exponent appears
     # in Table 3 with a point estimate, %RSE or confidence interval, so both
     # are structural rather than estimated.
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent on body weight for CL/F (unitless)")
     # Results, PK analysis and final model: scaling factor (WGT/70)^0.75 on CL/F.
 
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent on body weight for Vd/F (unitless)")
     # Results, PK analysis and final model: scaling factor (WGT/70) on Vd/F, i.e. linear; restated in the Discussion.
 
@@ -274,8 +274,8 @@ Loprete_2016_safinamide <- function() {
     # Individual parameters. Body weight enters both disposition parameters
     # as the equation-1 power form (COV/COVST)^theta with COVST = 70 kg.
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
 
     kel <- cl / vc
 
@@ -285,7 +285,7 @@ Loprete_2016_safinamide <- function() {
     # Relative bioavailability, Loprete 2016 equation 2 on the depot:
     # F = 1 * 0.724^STUDY_016. Study 015 (STUDY_016 = 0) gets F = 1, which
     # is the anchor the Table 3 CL/F and Vd/F estimates are conditioned on.
-    f(depot) <- exp(lfdepot + e_study_016_fdepot * STUDY_016)
+    f(depot) <- exp(lfdepot + cov_study_016_fdepot * STUDY_016)
 
     # central is in mg and vc in L, so central/vc is in mg/L; multiply by
     # 1000 to report ng/mL, the unit of the source assay (lower limit of

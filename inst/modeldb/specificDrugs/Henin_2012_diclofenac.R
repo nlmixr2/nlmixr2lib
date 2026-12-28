@@ -38,6 +38,8 @@ Henin_2012_diclofenac <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
+  paper_specific_parameters <- c("sig")
+
   compartmentData <- list(
     depot = list(analyte = "diclofenac", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "diclofenac", units = "mg", specimen = "plasma", verified = FALSE),
@@ -60,7 +62,8 @@ Henin_2012_diclofenac <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = "Per-subject covariate. In the Henin 2012 diclofenac fit the stomach residence variability was estimated from the diclofenac plasma data (paper Results reports 19% shrinkage on the stomach-residence random effect). The published population MRT was 2 h; the vignette shows an example of sampling IP_APSI from a log-normal (MRT_stomach = 2 h, sigma corresponding to ~ 100% CV per Table II combined stomach entry).",
-      source_name = "IP_APSI"
+      source_name = "IP_APSI",
+      no_reference = "Individual time of a logistic switch in time (stomach residence); it has no reference value."
     ),
     IP_PSI_DSI = list(
       description = "Individual inflection-point time (h) for tablet transition from proximal to distal small intestine (STEP value 0.5). Sampled as MRT_psi * exp(eta) with MRT_psi = 1.17 h and eta ~ N(0, VRT_psi) with VRT_psi = 1.37 h^2 per Table II (fasted / fixed from Bergstrand 2009 upstream Markov fit).",
@@ -116,8 +119,8 @@ Henin_2012_diclofenac <- function() {
     lq2         <- log(7.21)  ; label("Log second inter-compartmental clearance Q3 at 70 kg reference (L/h)")       # Table III: Q3 = 7.21 L/h/70kg^0.75 (RSE 3%)
     lvp2        <- log(3.79)  ; label("Log second peripheral volume V3 at 70 kg reference (L)")                     # Table III: V3 = 3.79 L/70kg (RSE 7%)
 
-    e_wt_cl     <- fixed(0.75); label("Allometric exponent on clearances (unitless)")                                  # Table III headers 'L/h/70 kg^0.75' -- standard allometric scaling
-    e_wt_vc_vp      <- fixed(1)   ; label("Allometric exponent on volumes (unitless)")                                     # Table III headers 'L/70 kg' -- standard allometric scaling
+    cov_wt_cl     <- fixed(0.75); label("Allometric exponent on clearances (unitless)")                                  # Table III headers 'L/h/70 kg^0.75' -- standard allometric scaling
+    cov_wt_vc_vp      <- fixed(1)   ; label("Allometric exponent on volumes (unitless)")                                     # Table III headers 'L/70 kg' -- standard allometric scaling
 
     # ------------------------------------------------------------------
     # STEP function sigmoidicity (paper Equation 1). Value not
@@ -164,12 +167,12 @@ Henin_2012_diclofenac <- function() {
     fa          <- expit(logitfa_i)
 
     # Allometric scaling to 70 kg reference.
-    cl          <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc          <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    q           <- exp(lq  + etalq)  * (WT / 70)^e_wt_cl
-    vp          <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp
-    q2          <- exp(lq2 + etalq2) * (WT / 70)^e_wt_cl
-    vp2         <- exp(lvp2 + etalvp2) * (WT / 70)^e_wt_vc_vp
+    cl          <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc          <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    q           <- exp(lq  + etalq)  * (WT / 70)^cov_wt_cl
+    vp          <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp
+    q2          <- exp(lq2 + etalq2) * (WT / 70)^cov_wt_cl
+    vp2         <- exp(lvp2 + etalvp2) * (WT / 70)^cov_wt_vc_vp
 
     # ------------------------------------------------------------------
     # Tablet-position STEP indicators (Equation 1). No-return

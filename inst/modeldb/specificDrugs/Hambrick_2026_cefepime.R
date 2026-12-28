@@ -197,18 +197,18 @@ Hambrick_2026_cefepime <- function() {
     # Hambrick 2026 Table 2, 'CLpop (L/h/70kg0.75)' = 6.38*, fixed to
     # Morales Junior 2025.
 
-    e_wt_cl_q <- fixed(0.75)
+    cov_wt_cl_q <- fixed(0.75)
     label("Allometric exponent on (WT / 70) shared by CL and Q (unitless)")
     # Hambrick 2026 Table 2 CL and Q equations: '(WT/70)0.75' and
     # 'Qpop x (WT/70)0.75'. A structural constant, not estimated.
 
-    e_crcl_cl <- 0.40
+    cov_crcl_cl <- 0.40
     label("Power exponent on (CRCL / 147.6) for CL (unitless)")
     # Hambrick 2026 Table 2, 'beta eGFR' = 0.40 (RSE 25.5%; bootstrap
     # median 0.37, 95% CI 0.22-0.54). Re-estimated (Morales Junior 2025:
     # 0.66) to absorb collinearity with urine NGAL.
 
-    e_urine_ngal_cl <- -0.42
+    cov_urine_ngal_cl <- -0.42
     label("Exponential coefficient on CL for urine NGAL >= 500 ng/mL at PICU admission (unitless)")
     # Hambrick 2026 Table 2, 'beta NGAL' = -0.42 (RSE 36.9%; bootstrap
     # median -0.47, 95% CI -0.76 to -0.13), in the term
@@ -220,12 +220,12 @@ Hambrick_2026_cefepime <- function() {
     # Hambrick 2026 Table 2, 'V1pop (L/70 kg)' = 15*, fixed to Morales
     # Junior 2025.
 
-    e_wt_vc_vp <- fixed(1)
+    cov_wt_vc_vp <- fixed(1)
     label("Allometric exponent on (WT / 70) shared by V1 and V2 (unitless)")
     # Hambrick 2026 Table 2 V1 and V2 equations print a bare '(WT/70)',
     # i.e. exponent 1.
 
-    e_cum_fluid_bal_pct_vc <- fixed(0.026)
+    cov_cum_fluid_bal_pct_vc <- fixed(0.026)
     label("Exponential coefficient of cumulative percentage of fluid balance on V1 (1/%)")
     # Hambrick 2026 Table 2, 'beta Cum%FB' = 0.026*, fixed to Morales
     # Junior 2025. Exponential form per the Morales Junior 2025 Table 2
@@ -294,17 +294,17 @@ Hambrick_2026_cefepime <- function() {
 
     # Table 2: CL = CLpop x (WT/70)^0.75 x (eGFR/147.6)^beta
     #               x e^(beta_NGAL x NGAL(1 or 0)) x e^etaCl
-    cl <- exp(lcl + etalcl + iov_cl + e_urine_ngal_cl * urine_ngal_high) *
-      (WT / wt_ref)^e_wt_cl_q * (CRCL / crcl_ref)^e_crcl_cl
+    cl <- exp(lcl + etalcl + iov_cl + cov_urine_ngal_cl * urine_ngal_high) *
+      (WT / wt_ref)^cov_wt_cl_q * (CRCL / crcl_ref)^cov_crcl_cl
 
     # Table 2: V1 = V1pop x (WT/70) x e^(beta x Cum%FB) x e^etaV1
     vc <- exp(lvc + etalvc + iov_vc) *
-      (WT / wt_ref)^e_wt_vc_vp *
-      exp(e_cum_fluid_bal_pct_vc * CUM_FLUID_BAL_PCT)
+      (WT / wt_ref)^cov_wt_vc_vp *
+      exp(cov_cum_fluid_bal_pct_vc * CUM_FLUID_BAL_PCT)
 
     # Table 2: Q = Qpop x (WT/70)^0.75 and V2 = V2pop x (WT/70).
-    q <- exp(lq) * (WT / wt_ref)^e_wt_cl_q
-    vp <- exp(lvp) * (WT / wt_ref)^e_wt_vc_vp
+    q <- exp(lq) * (WT / wt_ref)^cov_wt_cl_q
+    vp <- exp(lvp) * (WT / wt_ref)^cov_wt_vc_vp
 
     kel <- cl / vc
     k12 <- q / vc

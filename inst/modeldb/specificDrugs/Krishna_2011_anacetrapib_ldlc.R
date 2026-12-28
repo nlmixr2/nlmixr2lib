@@ -80,10 +80,10 @@ Krishna_2011_anacetrapib_ldlc <- function() {
       reference_category = "0 (no concomitant atorvastatin)",
       notes = paste0(
         "Acts twice in Eq. 9: as the direct proportional effect ",
-        "e_conmed_atorvastatin_ldlc = -0.442 (a 44.2% LDL-C reduction from ",
+        "cov_conmed_atorvastatin_ldlc = -0.442 (a 44.2% LDL-C reduction from ",
         "baseline, 95% CI 42.5% to 46%, which the paper notes is close to a ",
         "published 42.7% for atorvastatin 20 mg), and inside the interaction ",
-        "bracket as e_conmed_atorvastatin_emax (gamma) scaling that same ",
+        "bracket as cov_conmed_atorvastatin_emax (gamma) scaling that same ",
         "effect where it modifies the anacetrapib term. ONLY the 20 mg dose ",
         "was studied, in the phase IIb trial: the paper is explicit that it ",
         "'is unclear whether dose/response observed between anacetrapib and ",
@@ -164,8 +164,8 @@ Krishna_2011_anacetrapib_ldlc <- function() {
     emax      <- -0.80; label("Maximum proportional decrease in LDL-C by anacetrapib monotherapy (unitless)")  # Table III, population-predicted: Emax = -0.80 (SE 0.04); individual-predicted column gives -0.78
     lec50     <- log(237); label("Anacetrapib trough concentration giving half-maximal LDL-C effect (ng/mL)")   # Table III, population-predicted: EC50 = 237 ng/mL (SE 25); individual-predicted column gives 240
 
-    e_conmed_atorvastatin_ldlc <- -0.442; label("Proportional effect of atorvastatin 20 mg/d on LDL-C (unitless)")            # Table III, population-predicted: theta_A = -0.442 (SE 0.009); Results: 44.2% reduction (95% CI 42.5% to 46%); individual-predicted column gives -0.445
-    e_conmed_atorvastatin_emax <- 0.99;   label("Anacetrapib-atorvastatin interaction factor gamma on the anacetrapib effect (unitless)")  # Table III, population-predicted: gamma = 0.99 (SE 0.06); Results: 95% CI 0.88 to 1.1; individual-predicted column gives 0.95. gamma = 1 is exact pharmacologic independence, gamma > 1 synergy, gamma < 1 sub-additivity
+    cov_conmed_atorvastatin_ldlc <- -0.442; label("Proportional effect of atorvastatin 20 mg/d on LDL-C (unitless)")            # Table III, population-predicted: theta_A = -0.442 (SE 0.009); Results: 44.2% reduction (95% CI 42.5% to 46%); individual-predicted column gives -0.445
+    cov_conmed_atorvastatin_emax <- 0.99;   label("Anacetrapib-atorvastatin interaction factor gamma on the anacetrapib effect (unitless)")  # Table III, population-predicted: gamma = 0.99 (SE 0.06); Results: 95% CI 0.88 to 1.1; individual-predicted column gives 0.95. gamma = 1 is exact pharmacologic independence, gamma > 1 synergy, gamma < 1 sub-additivity
 
     # ---- IIV, additive on the natural scale and shared across both baselines (Table III) ----
     etarbase ~ 625   # Table III, population-predicted: w_BL = 25 mg/dL (SE 0.9), read as an SD -> variance 25^2 = 625; individual-predicted column gives 24. Table III reports no IIV on Emax, unlike the HDL-C model
@@ -182,12 +182,12 @@ Krishna_2011_anacetrapib_ldlc <- function() {
     ec50 <- exp(lec50)
     drug <- emax * CSS_ANACETRAPIB / (ec50 + CSS_ANACETRAPIB)
 
-    # The interaction bracket: with e_conmed_atorvastatin_emax (gamma) = 1
+    # The interaction bracket: with cov_conmed_atorvastatin_emax (gamma) = 1
     # this whole factor collapses to
-    # (1 + e_conmed_atorvastatin_ldlc * CONMED_ATORVASTATIN) * (1 + drug).
+    # (1 + cov_conmed_atorvastatin_ldlc * CONMED_ATORVASTATIN) * (1 + drug).
     ldl <- rbase_i *
-      (1 + e_conmed_atorvastatin_ldlc * CONMED_ATORVASTATIN +
-         drug * (1 + e_conmed_atorvastatin_emax * e_conmed_atorvastatin_ldlc * CONMED_ATORVASTATIN))
+      (1 + cov_conmed_atorvastatin_ldlc * CONMED_ATORVASTATIN +
+         drug * (1 + cov_conmed_atorvastatin_emax * cov_conmed_atorvastatin_ldlc * CONMED_ATORVASTATIN))
 
     ldl ~ add(addSd)
   })

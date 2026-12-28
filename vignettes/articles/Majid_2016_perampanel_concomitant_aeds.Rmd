@@ -120,16 +120,16 @@ quotes the table row.
 # variances; the residual 'proportional' row is a variance (see
 # Assumptions), so propSd = sqrt(value).
 published <- list(
-  carbamazepine = list(table = "S1", basal = 0.375, effects = c(e_dose_cbz_cl = 0.00347, e_conmed_vpa_cl = 0.125, e_dose_perampanel_cl = 0.00357), iiv = 0.0512, iov = 0.0246, prop = 0.0167),
-  clobazam      = list(table = "S2", basal = 4.76,  effects = c(e_sexf_cl = -0.387, e_wt_cl = -0.312, e_conmed_pht_cl = 0.545, e_cp_perampanel_cl = 0.0000678), iiv = 0.497, iov = 0.0258, prop = 0.059),
-  clonazepam    = list(table = "S3", basal = 2.53,  effects = c(e_conmed_pht_cl = 1.89, e_conmed_vpa_cl = 0.785, e_conmed_clb_cl = 1.01), iiv = 0.388, iov = 0.0513, prop = 0.0171),
-  lamotrigine   = list(table = "S4", basal = 1.18,  effects = c(e_conmed_cbz_cl = 0.584, e_conmed_pb_cl = 0.742, e_conmed_vpa_cl = -0.51, e_dose_perampanel_cl = 0.037), iiv = 0.249, iov = 0.0296, prop = 0.0193),
-  levetiracetam = list(table = "S5", basal = 2.28,  effects = c(e_sexf_cl = -0.244, e_wt_cl = 0.389, e_conmed_pht_cl = -0.252, e_conmed_vpa_cl = -0.154), iiv = 0.23, iov = 0.034, prop = 0.0717),
-  oxcarbazepine = list(table = "S6", basal = 63.4,  effects = c(e_sexf_cl = -0.263, e_conmed_pht_cl = 0.823, e_conmed_perampanel_cl = -0.261), iiv = 0.305, iov = 0.195, prop = 0.407),
-  phenobarbital = list(table = "S7", basal = 0.243, effects = c(e_transaminase_gt2uln_cl = 0.24, e_conmed_lamotrigine_cl = -0.24, e_conmed_oxc_cl = -0.325), iiv = 0.281, iov = 0.0189, prop = 0.0112),
-  topiramate    = list(table = "S9", basal = 0.953, effects = c(e_wt_cl = 0.878, e_conmed_pht_cl = 0.714, e_conmed_zns_cl = 1.12), iiv = 0.212, iov = 0.0292, prop = 0.0278),
-  valproic_acid = list(table = "S10", basal = 0.401, effects = c(e_wt_cl = 0.490, e_dose_perampanel_cl = 0.00761), iiv = 0.316, iov = 0.0308, prop = 0.0259),
-  zonisamide    = list(table = "S11", basal = 0.558, effects = c(e_conmed_pht_cl = 0.581, e_conmed_pb_cl = 0.491, e_conmed_clb_cl = -0.334), iiv = 0.235, iov = 0.0216, prop = 0.0141)
+  carbamazepine = list(table = "S1", basal = 0.375, effects = c(cov_dose_cbz_cl = 0.00347, cov_conmed_vpa_cl = 0.125, cov_dose_perampanel_cl = 0.00357), iiv = 0.0512, iov = 0.0246, prop = 0.0167),
+  clobazam      = list(table = "S2", basal = 4.76,  effects = c(cov_sexf_cl = -0.387, cov_wt_cl = -0.312, cov_conmed_pht_cl = 0.545, cov_cp_perampanel_cl = 0.0000678), iiv = 0.497, iov = 0.0258, prop = 0.059),
+  clonazepam    = list(table = "S3", basal = 2.53,  effects = c(cov_conmed_pht_cl = 1.89, cov_conmed_vpa_cl = 0.785, cov_conmed_clb_cl = 1.01), iiv = 0.388, iov = 0.0513, prop = 0.0171),
+  lamotrigine   = list(table = "S4", basal = 1.18,  effects = c(cov_conmed_cbz_cl = 0.584, cov_conmed_pb_cl = 0.742, cov_conmed_vpa_cl = -0.51, cov_dose_perampanel_cl = 0.037), iiv = 0.249, iov = 0.0296, prop = 0.0193),
+  levetiracetam = list(table = "S5", basal = 2.28,  effects = c(cov_sexf_cl = -0.244, cov_wt_cl = 0.389, cov_conmed_pht_cl = -0.252, cov_conmed_vpa_cl = -0.154), iiv = 0.23, iov = 0.034, prop = 0.0717),
+  oxcarbazepine = list(table = "S6", basal = 63.4,  effects = c(cov_sexf_cl = -0.263, cov_conmed_pht_cl = 0.823, cov_conmed_perampanel_cl = -0.261), iiv = 0.305, iov = 0.195, prop = 0.407),
+  phenobarbital = list(table = "S7", basal = 0.243, effects = c(cov_transaminase_gt2uln_cl = 0.24, cov_conmed_lamotrigine_cl = -0.24, cov_conmed_oxc_cl = -0.325), iiv = 0.281, iov = 0.0189, prop = 0.0112),
+  topiramate    = list(table = "S9", basal = 0.953, effects = c(cov_wt_cl = 0.878, cov_conmed_pht_cl = 0.714, cov_conmed_zns_cl = 1.12), iiv = 0.212, iov = 0.0292, prop = 0.0278),
+  valproic_acid = list(table = "S10", basal = 0.401, effects = c(cov_wt_cl = 0.490, cov_dose_perampanel_cl = 0.00761), iiv = 0.316, iov = 0.0308, prop = 0.0259),
+  zonisamide    = list(table = "S11", basal = 0.558, effects = c(cov_conmed_pht_cl = 0.581, cov_conmed_pb_cl = 0.491, cov_conmed_clb_cl = -0.334), iiv = 0.235, iov = 0.0216, prop = 0.0141)
 )
 
 trace <- dplyr::bind_rows(lapply(names(published), function(d) {
@@ -283,7 +283,7 @@ All 23 printed cells are reproduced. What each block establishes:
 # The perampanel concentration that reproduces a printed clobazam cell is a
 # window; the additive form must find ONE concentration per dose level that
 # satisfies males and females at once.
-k <- exp(uis$clobazam$theta[["lcl"]]) * uis$clobazam$theta[["e_cp_perampanel_cl"]]
+k <- exp(uis$clobazam$theta[["lcl"]]) * uis$clobazam$theta[["cov_cp_perampanel_cl"]]
 base <- t2_clb$tvcl[c(1, 4)] # males, females without perampanel
 window <- function(printed, base) (printed + c(-0.005, 0.005) - base) / k
 w8 <- rbind(window(3.36, base[1]), window(1.52, base[2]))

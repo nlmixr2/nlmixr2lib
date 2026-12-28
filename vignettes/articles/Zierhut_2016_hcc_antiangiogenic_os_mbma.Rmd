@@ -92,11 +92,11 @@ the source.
 | Log-scale interpretation | Methods, "Model building" | "the additive covariates were interpreted as proportional to mOS" | `mos <- exp(lnmos)` |
 | `lmos_aat` | Table 3, `exp(theta_AAT)` | 8.49 months (95% CI 7.72 to 9.36) | `log(8.49)` |
 | `lmos_pbo` | Table 3, `exp(theta_PBO)` | 7.06 months (95% CI 6.28 to 7.86) | `log(7.06)` |
-| `e_sorafenib_mos` | Table 3, `exp(theta_SOR)` | 121% (95% CI 114 to 128) | `log(1.21)` |
-| `e_loc_mos` | Table 3, `exp(theta_LOC)` | 142% (95% CI 122 to 165) | `log(1.42)` |
-| `e_hbv_mos` | Table 3, `theta_HBV` | -0.00418 d.u./% (95% CI -7.02e-3 to -1.34e-3) | `-0.00418`, unchanged (already log-domain) |
-| `e_ptx_mos` | Table 3, `exp(theta_PTx)` | 93.3% (95% CI 74.0 to 118); forced in, not significant | `log(0.933)` |
-| `e_ctx_mos` | Table 3, `exp(theta_CTx)` | 96.0% (95% CI 80.7 to 114); forced in, not significant | `log(0.960)` |
+| `cov_sorafenib_mos` | Table 3, `exp(theta_SOR)` | 121% (95% CI 114 to 128) | `log(1.21)` |
+| `cov_loc_mos` | Table 3, `exp(theta_LOC)` | 142% (95% CI 122 to 165) | `log(1.42)` |
+| `cov_hbv_mos` | Table 3, `theta_HBV` | -0.00418 d.u./% (95% CI -7.02e-3 to -1.34e-3) | `-0.00418`, unchanged (already log-domain) |
+| `cov_ptx_mos` | Table 3, `exp(theta_PTx)` | 93.3% (95% CI 74.0 to 118); forced in, not significant | `log(0.933)` |
+| `cov_ctx_mos` | Table 3, `exp(theta_CTx)` | 96.0% (95% CI 80.7 to 114); forced in, not significant | `log(0.960)` |
 | `eta_study_lnmos` | Table 3, `xi`, with footnote d ("`xi` and `sigma` are reported as SDs") | 0.216 (95% CI 0.166 to 0.266), shrinkage 21.2% | variance `0.216^2 = 0.046656` |
 | `expSd` | Table 3, `sigma`, with footnote d | 1 (fixed), shrinkage 41.5% | `fixed(1)`, on the ln scale via `lnorm()` |
 | HBV centring constant 34.0 | Table 2, "Percent with HBV" median row; restated in Results as the typical population's "34% of patients with HBV" | 34.0% | the literal `34.0` in `hbvCentred` |
@@ -120,9 +120,9 @@ footnotes rather than choices:
 ini_tbl <- as.data.frame(ui$iniDf)[, c("name", "est", "fix")]
 ini_tbl$`Back-transformed` <- ifelse(
   grepl("^lmos_", ini_tbl$name), sprintf("%.2f months", exp(ini_tbl$est)),
-  ifelse(grepl("^e_.*_mos$", ini_tbl$name) & ini_tbl$name != "e_hbv_mos",
+  ifelse(grepl("^cov_.*_mos$", ini_tbl$name) & ini_tbl$name != "cov_hbv_mos",
          sprintf("%.1f%% of the uncovariated value", 100 * exp(ini_tbl$est)),
-         ifelse(ini_tbl$name == "e_hbv_mos",
+         ifelse(ini_tbl$name == "cov_hbv_mos",
                 sprintf("%.3f%% of mOS per percentage point", 100 * (exp(ini_tbl$est) - 1)),
                 ifelse(ini_tbl$name == "eta_study_lnmos",
                        sprintf("SD = %.3f on ln(mOS)", sqrt(ini_tbl$est)),
@@ -166,7 +166,7 @@ cts_arms <- data.frame(
   evid            = 0,
   amt             = NA_real_,
   ON_TREATMENT    = c(0, 1, 1),
-  SORAFENIB       = c(0, 0, 1),
+  TRT_SORAFENIB       = c(0, 0, 1),
   CONMED_LOCOREGIONAL = 0,
   DIS_CHB_PERCENT = 50,
   PRIOR_SYSTEMIC  = 1,
@@ -251,11 +251,11 @@ headline <- data.frame(
     exp(th[["lmos_aat"]]),
     exp(th[["lmos_pbo"]]),
     exp(th[["lmos_aat"]]) - exp(th[["lmos_pbo"]]),
-    100 * (exp(th[["e_sorafenib_mos"]]) - 1),
-    100 * (exp(th[["e_loc_mos"]]) - 1),
-    100 * (exp(th[["e_hbv_mos"]]) - 1),
-    100 * (exp(th[["e_ptx_mos"]]) - 1),
-    100 * (exp(th[["e_ctx_mos"]]) - 1)
+    100 * (exp(th[["cov_sorafenib_mos"]]) - 1),
+    100 * (exp(th[["cov_loc_mos"]]) - 1),
+    100 * (exp(th[["cov_hbv_mos"]]) - 1),
+    100 * (exp(th[["cov_ptx_mos"]]) - 1),
+    100 * (exp(th[["cov_ctx_mos"]]) - 1)
   ), 3),
   check.names = FALSE
 )
@@ -263,11 +263,11 @@ knitr::kable(headline, caption = "Zierhut 2016 Abstract and Results, 'Final mode
 
 stopifnot(
   abs(exp(th[["lmos_aat"]]) - exp(th[["lmos_pbo"]]) - 1.43) < 0.005,
-  abs(100 * (exp(th[["e_sorafenib_mos"]]) - 1) - 21) < 0.05,
-  abs(100 * (exp(th[["e_loc_mos"]]) - 1) - 42) < 0.05,
-  abs(100 * (exp(th[["e_hbv_mos"]]) - 1) + 0.4) < 0.05,
-  abs(100 * (exp(th[["e_ptx_mos"]]) - 1) + 6.7) < 0.05,
-  abs(100 * (exp(th[["e_ctx_mos"]]) - 1) + 4.0) < 0.05
+  abs(100 * (exp(th[["cov_sorafenib_mos"]]) - 1) - 21) < 0.05,
+  abs(100 * (exp(th[["cov_loc_mos"]]) - 1) - 42) < 0.05,
+  abs(100 * (exp(th[["cov_hbv_mos"]]) - 1) + 0.4) < 0.05,
+  abs(100 * (exp(th[["cov_ptx_mos"]]) - 1) + 6.7) < 0.05,
+  abs(100 * (exp(th[["cov_ctx_mos"]]) - 1) + 4.0) < 0.05
 )
 ```
 
@@ -336,7 +336,7 @@ n_trials <- 200  # simulated trials, not patients
 paired <- do.call(rbind, lapply(seq_len(n_trials), function(i) {
   data.frame(
     id = i, time = c(0, 1), evid = 0, amt = NA_real_,
-    ON_TREATMENT = c(0, 1), SORAFENIB = 0, CONMED_LOCOREGIONAL = 0,
+    ON_TREATMENT = c(0, 1), TRT_SORAFENIB = 0, CONMED_LOCOREGIONAL = 0,
     DIS_CHB_PERCENT = 50, PRIOR_SYSTEMIC = 1, CONMED_CHEMO = 0
   )
 }))
@@ -427,7 +427,7 @@ grid <- tidyr::expand_grid(
 ) |>
   dplyr::mutate(
     ON_TREATMENT        = as.numeric(scenario != "Placebo"),
-    SORAFENIB           = as.numeric(scenario %in% c("Sorafenib", "Sorafenib + locoregional")),
+    TRT_SORAFENIB           = as.numeric(scenario %in% c("Sorafenib", "Sorafenib + locoregional")),
     CONMED_LOCOREGIONAL = as.numeric(scenario == "Sorafenib + locoregional"),
     PRIOR_SYSTEMIC      = 0,
     CONMED_CHEMO        = 0,

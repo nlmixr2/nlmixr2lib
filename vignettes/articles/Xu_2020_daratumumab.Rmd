@@ -70,16 +70,16 @@ collects the equation and parameter origins in one place.
 | `lvmax` (Vmax baseline) | 2.08 mg/hour | Online Resource 6: Vmax, RSE 16.7% |
 | `lkdes` (1st-order Vmax decay) | 0.0013 1/hour | Online Resource 6: KDES, RSE 17.8% |
 | `lkm` (Km, fixed) | 0.93 ug/mL | Online Resource 6: KM, fixed |
-| `e_wt_cl`  | 0.451  | Online Resource 6: WT on CL, RSE 50.1% |
-| `e_alb_cl` | -1.149 | Online Resource 6: serum albumin on CL, RSE 27.2% |
-| `e_igg_cl` | 0.806  | Online Resource 6: Type of MM (IgG vs non-IgG) on CL, RSE 29.8% |
-| `e_wt_vc`  | 0.375  | Online Resource 6: WT on V1, RSE 38.1% |
-| `e_sexf_vc` | -0.205 | Online Resource 6: Sex on V1, RSE 22.2% |
+| `cov_wt_cl`  | 0.451  | Online Resource 6: WT on CL, RSE 50.1% |
+| `cov_alb_cl` | -1.149 | Online Resource 6: serum albumin on CL, RSE 27.2% |
+| `cov_igg_cl` | 0.806  | Online Resource 6: Type of MM (IgG vs non-IgG) on CL, RSE 29.8% |
+| `cov_wt_vc`  | 0.375  | Online Resource 6: WT on V1, RSE 38.1% |
+| `cov_sexf_vc` | -0.205 | Online Resource 6: Sex on V1, RSE 22.2% |
 | omega(CL)   | 40.7% CV | Online Resource 6, RSE 10.4% |
 | omega(V1)   | 21.8% CV | Online Resource 6, RSE 10.3% |
 | omega(Vmax) | 71.3% CV | Online Resource 6, RSE 23.8% |
 | omega(KDES) | 43.4% CV | Online Resource 6, RSE 45.6% |
-| Residual error (proportional) | 13.8% CV | Online Resource 6: additive on log-scale |
+| Residual error (additive on log scale) | 13.8% CV | Online Resource 6: additive on log-scale |
 | `d/dt(central)`, `d/dt(peripheral1)` | n/a | Main text Methods (Population PK Analysis) + Online Resource 6 footnote equations |
 | TVCL = 0.00485 * (WT/78.6)^0.451 * (ALB/37.0)^-1.149 * TPMMCL | n/a | Online Resource 6 footnote |
 | TVV1 = 4.09 * (WT/78.6)^0.375 * SEXV1 | n/a | Online Resource 6 footnote |
@@ -410,9 +410,7 @@ knitr::kable(
   not available when this model was built; the parameter values used here are
   exclusively from Xu 2020 Online Resource 6.
 * **Residual error.** Xu 2020 reports "Additive error term on the log-scale
-  13.8% CV". An additive error on the log-transformed observation in NONMEM
-  is equivalent to a proportional error in linear space; we encode it as
-  `propSd = 0.138`.
+  13.8% CV". This is encoded as `Cc ~ lnorm(expSd)` with `expSd = 0.138`.
 * **Albumin units.** The Online Resource 6 footnote uses ALB reference 37.0
   without an explicit unit. A value of 37 is consistent with g/L (typical
   adult median 35-50 g/L); g/dL would yield a reference of ~3.7. The model
@@ -423,7 +421,7 @@ knitr::kable(
   parameterises the linear-CL effect with non-IgG MM as the reference and
   IgG MM as the 80.6% additive shift. The model preserves the canonical
   column semantics and applies the shift as
-  `(1 + e_igg_cl * (1 - MM_NIGG))`, faithful to the paper's
+  `(1 + cov_igg_cl * (1 - MM_NIGG))`, faithful to the paper's
   Online Resource 6 footnote equation `TPMMCL = 1 (non-IgG) or 1+0.806 (IgG)`.
 * **Errata.** No erratum or correction notice was located; the sources
   consulted comprise the main PMC XML plus the docx supplement. If a

@@ -101,14 +101,14 @@ layout is from Figure 1 and the Results Population PK paragraph.
 | `lk34_act` (k_34)                | log(1.04) -> 1.04 1/h                  | Table 1: k_34 = 1.04, RSE 22% |
 | `lk43_act` (k_43)                | log(0.18) -> 0.18 1/h                  | Table 1: k_43 = 0.18, RSE 14% |
 | `lkmet` (k_met)                  | log(0.67) -> 0.67 1/h                  | Table 1: k_met = 0.67, RSE 18% |
-| `e_wt_vc` (body weight on V_p/F) | 1.20                                   | Table 1 + Table 2; RSE 25%, p < 0.001 |
-| `e_wt_cl` (body weight on CL/F)  | 0.61                                   | Table 1 + Table 2; RSE 25%, p < 0.001 |
-| `e_tbili_cl` (bilirubin on CL/F) | -0.40                                  | Table 1 + Table 2; RSE 18%, p < 0.001 |
-| `e_wt_vc_act` (body weight on V_m/F) | 0.88                               | Table 1 + Table 2; RSE 21%, p < 0.001 |
-| `e_sex_km_act` (male on k_m)     |  0.15                                  | Table 1: sex on k_m, RSE 31%, p = 0.001 |
-| `e_era_km_act` (ERA only on k_m) |  0.15                                  | Table 1: PAH comed (ERA), RSE 38%, p = 0.008 |
-| `e_pde5_km_act` (PDE5I only)     |  0.07                                  | Table 1: PAH comed (PDE5 inh.), RSE 77%, p = 0.190 (NS, retained) |
-| `e_combo_km_act` (ERA + PDE5I)   |  0.37                                  | Table 1: PAH comed (ERA and PDE5 inh.), RSE 14%, p < 0.001 |
+| `cov_wt_vc` (body weight on V_p/F) | 1.20                                   | Table 1 + Table 2; RSE 25%, p < 0.001 |
+| `cov_wt_cl` (body weight on CL/F)  | 0.61                                   | Table 1 + Table 2; RSE 25%, p < 0.001 |
+| `cov_tbili_cl` (bilirubin on CL/F) | -0.40                                  | Table 1 + Table 2; RSE 18%, p < 0.001 |
+| `cov_wt_vc_act` (body weight on V_m/F) | 0.88                               | Table 1 + Table 2; RSE 21%, p < 0.001 |
+| `cov_sex_km_act` (male on k_m)     |  0.15                                  | Table 1: sex on k_m, RSE 31%, p = 0.001 |
+| `cov_era_km_act` (ERA only on k_m) |  0.15                                  | Table 1: PAH comed (ERA), RSE 38%, p = 0.008 |
+| `cov_pde5_km_act` (PDE5I only)     |  0.07                                  | Table 1: PAH comed (PDE5 inh.), RSE 77%, p = 0.190 (NS, retained) |
+| `cov_combo_km_act` (ERA + PDE5I)   |  0.37                                  | Table 1: PAH comed (ERA and PDE5 inh.), RSE 14%, p < 0.001 |
 | `etalka` variance                | 0.39^2 = 0.1521                        | Table 1: omega(ka) = 0.39 |
 | `etalcl` variance                | 0.73^2 = 0.5329                        | Table 1: omega(CL/F) = 0.73 |
 | `etalvc` variance                | 0.31^2 = 0.0961                        | Table 1: omega(V_p/F) = 0.31 |

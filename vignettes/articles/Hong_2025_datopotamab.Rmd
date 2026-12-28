@@ -101,29 +101,29 @@ Equations 8-15. The table below collates them.
 | `lvp`     -> Vp         | 2.88           | L        | Table 1, Eq. 10          |
 | `lvmax`   -> Vmax       | 8.41           | mg/day   | Table 1, Eq. 12 (8410 ug/day) |
 | `lkm`     -> Km         | 4.49           | mg/L     | Table 1, Eq. 11 (4490 ng/mL)  |
-| `e_wt_cl`               | 0.75 (fixed)   | -        | Table 1                  |
-| `e_wt_vc`               | 0.415          | -        | Table 1                  |
-| `e_wt_vp`               | 0.311          | -        | Table 1                  |
-| `e_age_cl`              | -0.306         | -        | Table 1                  |
-| `e_alb_cl`              | -0.788         | -        | Table 1                  |
-| `e_japan_cl`            | -0.219         | -        | Table 1                  |
-| `e_sexf_cl`             | -0.263         | -        | Table 1                  |
-| `e_sexf_vc`             | -0.160         | -        | Table 1                  |
-| `e_tumsz_vmax`          | 0.125          | -        | Table 1, Eq. 12          |
+| `cov_wt_cl`               | 0.75 (fixed)   | -        | Table 1                  |
+| `cov_wt_vc`               | 0.415          | -        | Table 1                  |
+| `cov_wt_vp`               | 0.311          | -        | Table 1                  |
+| `cov_age_cl`              | -0.306         | -        | Table 1                  |
+| `cov_alb_cl`              | -0.788         | -        | Table 1                  |
+| `cov_japan_cl`            | -0.219         | -        | Table 1                  |
+| `cov_sexf_cl`             | -0.263         | -        | Table 1                  |
+| `cov_sexf_vc`             | -0.160         | -        | Table 1                  |
+| `cov_tumsz_vmax`          | 0.125          | -        | Table 1, Eq. 12          |
 | `lcl_dxd` -> CL_DXd     | 63.84          | L/day    | Table 2, Eq. 14 (2.66 L/h * 24) |
 | `lvc_dxd` -> Vc_DXd     | 25.1           | L        | Table 2, Eq. 15          |
 | `lfactor1` -> Factor1   | 0.696          | -        | Table 2, Eq. 13          |
 | `lbeta`   -> beta       | 0.259          | 1/day    | Table 2, Eq. 13          |
-| `e_wt_cl_dxd`           | 0.298 (fixed)  | -        | Table 2                  |
-| `e_wt_vc_dxd`           | 0.530 (fixed)  | -        | Table 2                  |
-| `e_alb_cl_dxd`          | 0.343          | -        | Table 2                  |
-| `e_ast_cl_dxd`          | -0.154         | -        | Table 2                  |
-| `e_tbili_cl_dxd`        | -0.139         | -        | Table 2                  |
-| `e_eu_cl_dxd`           | 0.240          | -        | Table 2                  |
-| `e_row_cl_dxd`          | 0.196          | -        | Table 2                  |
-| `e_sexf_vc_dxd`         | -0.185         | -        | Table 2                  |
-| `propSd`              | 0.121          | fraction | Table 1 (additive RUV log scale) |
-| `propSd_dxd`            | 0.283          | fraction | Table 2 (additive RUV log scale) |
+| `cov_wt_cl_dxd`           | 0.298 (fixed)  | -        | Table 2                  |
+| `cov_wt_vc_dxd`           | 0.530 (fixed)  | -        | Table 2                  |
+| `cov_alb_cl_dxd`          | 0.343          | -        | Table 2                  |
+| `cov_ast_cl_dxd`          | -0.154         | -        | Table 2                  |
+| `cov_tbili_cl_dxd`        | -0.139         | -        | Table 2                  |
+| `cov_eu_cl_dxd`           | 0.240          | -        | Table 2                  |
+| `cov_row_cl_dxd`          | 0.196          | -        | Table 2                  |
+| `cov_sexf_vc_dxd`         | -0.185         | -        | Table 2                  |
+| `expSd`               | 0.121          | unitless | Table 1 (additive RUV log scale) |
+| `expSd_dxd`             | 0.283          | unitless | Table 2 (additive RUV log scale) |
 
 Inter-individual variability (log-normal; omega^2 = log(CV^2 + 1)):
 
@@ -492,7 +492,7 @@ wt_sim |>
   range ~10-40 U/L; 22 g/L would be a higher concentration than total
   serum albumin). The reference numeric value 22 is consistent with the
   canonical clinical-PK unit U/L (= IU/L), and that is what we use. The
-  parameter point estimate `e_ast_cl_dxd = -0.154` is unaffected by the unit
+  parameter point estimate `cov_ast_cl_dxd = -0.154` is unaffected by the unit
   label.
 - **No IIV on Dato-DXd Q (CL-Vc covariance).** Hong 2025 Tables 1 / 2 do not
   report a correlation block for any pair of structural parameters; every
@@ -501,9 +501,9 @@ wt_sim |>
   IIV on the RUV magnitude with %CV reported as `IIV RUV` in Tables 1 and 2.
   nlmixr2's residual-error model does not accept a subject-level random
   effect on the SD, so this term is omitted from the implementation; the
-  reported additive-on-log-scale SD (which equals proportional-in-linear-
-  space SD) is used as the typical-subject residual SD. This will under-
-  reproduce the tails of the residual distribution but match the median.
+  reported additive-on-log-scale SD is used as the typical-subject residual
+  SD (`lnorm()`). This will under-reproduce the tails of the residual
+  distribution but match the median.
 - **Region-grouping discrepancy between Dato-DXd and DXd CL covariates.**
   Hong 2025 evaluates Dato-DXd CL with reference = "any region != Japan"
   (so REGION_JAPAN = 1 implies the -0.219 fractional shift) but DXd CL with

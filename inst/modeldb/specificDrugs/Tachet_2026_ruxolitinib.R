@@ -77,8 +77,8 @@ Tachet_2026_ruxolitinib <- function() {
     lvc <- log(69); label("Apparent volume of distribution V/F at 73 kg (L)") # Table 2, 'V pop (L)' = 69 (RSE 5%)
     lcl <- log(14); label("Apparent clearance CL/F without a strong CYP3A or dual CYP2C9/CYP3A inhibitor (L/h)") # Table 2, 'CLpop (L)' = 14 (RSE 6%); unit printed as L, the parameter is a clearance in L/h
 
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)") # Table 2, 'beta V,BW' = 1 FIX
-    e_conmed_cyp3a4_inh_strong_cl <- -0.50; label("Log-scale effect of a strong CYP3A or dual CYP2C9/CYP3A inhibitor on CL/F (unitless)") # Table 2, 'beta CL,CYP3A/2C9 inhibitors' = -0.50 (RSE 17%); exp(-0.50) = 0.61, the 39% reduction in Results
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on V/F (unitless)") # Table 2, 'beta V,BW' = 1 FIX
+    cov_conmed_cyp3a4_inh_strong_cl <- -0.50; label("Log-scale effect of a strong CYP3A or dual CYP2C9/CYP3A inhibitor on CL/F (unitless)") # Table 2, 'beta CL,CYP3A/2C9 inhibitors' = -0.50 (RSE 17%); exp(-0.50) = 0.61, the 39% reduction in Results
 
     etalcl ~ 0.12825 # Table 2, 'omega CL (CV, %)' = 37; omega^2 = log(1 + 0.37^2)
 
@@ -88,9 +88,9 @@ Tachet_2026_ruxolitinib <- function() {
   model({
     ka <- exp(lka)
     # Table 2 footnote: log(Vi) = log(Vpop) + beta_V,BW * log(BWi / 73)
-    vc <- exp(lvc) * (WT / 73)^e_wt_vc
+    vc <- exp(lvc) * (WT / 73)^cov_wt_vc
     # Table 2 footnote: log(CLi) = log(CLpop) + beta * 1[CYP3A/2C9 inhibitors = 1] + eta_CL,i
-    cl <- exp(lcl + e_conmed_cyp3a4_inh_strong_cl * CONMED_CYP3A4_INH_STRONG + etalcl)
+    cl <- exp(lcl + cov_conmed_cyp3a4_inh_strong_cl * CONMED_CYP3A4_INH_STRONG + etalcl)
 
     kel <- cl / vc
 

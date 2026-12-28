@@ -1,0 +1,25 @@
+names:
+- BODYWATER_PCT
+type: continuous
+scope: general
+units: '%'
+description: 'Total body water expressed as a percentage of total body weight, measured
+  by bioimpedance analysis (BIA) or a dilution method. Time-fixed at baseline unless
+  the source paper states otherwise. A whole-body hydration fraction, distinct from
+  the absolute body-water mass in kg. Units: percent of total body weight.'
+source_aliases:
+- alias: WTRPER
+  note: '`WTRPER` -- Wassef 2026 Table S1 / Table S2 column name (Tanita MC-780 output,
+    "water percentage").'
+  from: bullet
+example_models: Wassef_2026_cefazolin.R
+notes: 'Reference: the founding example enters it uncentred as `exp(beta * BODYWATER_PCT)`.
+  Cohort median observed: 42.7 % (Wassef 2026, Table S1). Named `_PCT` in parallel
+  with `BODYFAT_PCT`. Deliberately NOT `TBW_PCT`: "TBW" is total body WEIGHT in much
+  of the obesity-dosing literature (the founding paper itself uses it that way), so
+  a `TBW_` prefix would be ambiguous. In adults the fraction runs roughly inverse
+  to body-fat percentage (fat-free mass is about 73 % water), so a model carrying
+  both should receive measured pairs rather than independently drawn values. An absolute
+  body-water mass in kg (`WTRAMT`) would need its own canonical.'
+gloss: canonical for total body water as a percentage of body weight
+section: Demographics

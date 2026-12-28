@@ -75,11 +75,11 @@ them.
 | `lcl` (CL, L/h/kg^0.75) | log(0.011) | Table 3, final model theta_CL |
 | `lvc` (V, L/kg) | log(0.95) | Table 3, final model theta_V |
 | `lka` (conversion rate kc, 1/h) | fixed(log(0.43)) | Table 3, theta_kc (see Assumptions) |
-| `e_wt_cl` | fixed(0.75) | Methods 'PK analysis': CL scaled by WT^0.75 |
-| `e_wt_vc` | fixed(1.0) | Methods 'PK analysis': V scaled by WT^1.0 |
-| `e_page_cl` | 1.52 | Table 3, theta_PMA |
-| `e_creat_cl` | -0.17 | Table 3, theta_SCr |
-| `e_alp_cl` | 0.10 | Table 3, theta_ALP |
+| `cov_wt_cl` | fixed(0.75) | Methods 'PK analysis': CL scaled by WT^0.75 |
+| `cov_wt_vc` | fixed(1.0) | Methods 'PK analysis': V scaled by WT^1.0 |
+| `cov_page_cl` | 1.52 | Table 3, theta_PMA |
+| `cov_creat_cl` | -0.17 | Table 3, theta_SCr |
+| `cov_alp_cl` | 0.10 | Table 3, theta_ALP |
 | CL equation | `CL = 0.011 * WT^0.75 * (PMA/29)^1.52 * (SCr/0.64)^-0.17 * (ALP/958)^0.10 * exp(eta_CL)` | Results 'final PK model'; Table 3 footnote a; Table 2 references |
 | V equation | `V = 0.95 * WT * exp(eta_V)` | Results 'final PK model'; Table 3 footnote b |
 | `etalcl` | 0.07600 | Table 3, IIV CL 28.1 CV%, `log(1 + 0.281^2)` |
@@ -94,9 +94,9 @@ the exponents, so they are checked exactly.
 
 ```{r discussion-effects}
 th <- mod()$theta
-pma_28_vs_42 <- (28 / 42)^th[["e_page_cl"]]
-alp_100_to_2000 <- (2000 / 100)^th[["e_alp_cl"]]
-scr_1_to_2 <- (2 / 1)^th[["e_creat_cl"]]
+pma_28_vs_42 <- (28 / 42)^th[["cov_page_cl"]]
+alp_100_to_2000 <- (2000 / 100)^th[["cov_alp_cl"]]
+scr_1_to_2 <- (2 / 1)^th[["cov_creat_cl"]]
 
 effects <- tibble::tibble(
   Statement = c(

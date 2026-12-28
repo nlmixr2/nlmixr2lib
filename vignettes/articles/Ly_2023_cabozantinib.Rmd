@@ -75,9 +75,9 @@ article; "Eq. N" refers to the numbered equations of the Supplementary Material.
 | `ltlag` (ALAG4) | 19.1 h | Table 2, RSE 0.2%, 95% CI 19.1-19.2 |
 | `logitfrel` (F1) | 0.735 -> logit 1.02014 | Table 2, RSE 2.3%, 95% CI 0.702-0.769 (base model Eq. 4: F4 = 1 - 0.736) |
 | `lfdepot` (F) | `fixed(log(1))` | Eq. 4 note: "assuming an oral bioavailability of 1 in the model" |
-| `e_wt_cl` | 0.144 | Table 2 "Weight on CL/F", RSE 42.5%; functional form Eq. 5 |
-| `e_wt_vc` | 2.03 | Table 2 "Weight on Vc/F", RSE 13.3%; functional form Eq. 6 |
-| `e_sexf_cl` | -0.214 | Table 2 "Female on CL/F", 95% CI -0.266 to -0.161; functional form Eq. 5 |
+| `cov_wt_cl` | 0.144 | Table 2 "Weight on CL/F", RSE 42.5%; functional form Eq. 5 |
+| `cov_wt_vc` | 2.03 | Table 2 "Weight on Vc/F", RSE 13.3%; functional form Eq. 6 |
+| `cov_sexf_cl` | -0.214 | Table 2 "Female on CL/F", 95% CI -0.266 to -0.161; functional form Eq. 5 |
 | `etalcl` | 0.17038 | Table 2 IIV CL/F = 43.1 %CV; omega^2 = log(1 + 0.431^2) |
 | `etalvc` | 0.69315 | Table 2 IIV Vc/F = 100 %CV; omega^2 = log(1 + 1.000^2) |
 | `etalka` | 0.14362 | Table 2 IIV Ka = 39.3 %CV; omega^2 = log(1 + 0.393^2) |
@@ -687,7 +687,7 @@ as reference 21.
   DTC covariate sets -- yet Table S3 reports an 18% difference (30441 vs
   35915 ng*h/mL). The XL184-306 case is sharper still: XL184-306 and XL184-307
   are both all-male CRPC studies at 60 mg QD with body weights differing by only
-  7% (89.30 vs 83.35 kg), which the `e_wt_cl` exponent of 0.144 turns into about
+  7% (89.30 vs 83.35 kg), which the `cov_wt_cl` exponent of 0.144 turns into about
   a 1% exposure difference, yet Table S3 puts their AUC 19% apart (25328 vs
   30042 ng*h/mL). No covariate in the final model can generate that gap.
 

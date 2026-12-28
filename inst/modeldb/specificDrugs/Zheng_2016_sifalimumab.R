@@ -77,15 +77,15 @@ Zheng_2016_sifalimumab <- function() {
 
     # Covariate effects on CL - power-form on WT and BGENE21, fractional on CONMED_STEROID.
     # CL = theta1 * (WT/64.3)^theta5 * (BGENE21/12.04)^theta6 * (1 + theta7 * CONMED_STEROID)
-    e_wt_cl       <- 0.45; label("Power exponent of WT on CL; reference 64.3 kg (unitless)") # Zheng 2016 Table 2, theta5
-    e_bgene21_cl  <- 0.09; label("Power exponent of BGENE21 on CL; reference 12.04 (unitless)") # Zheng 2016 Table 2, theta6
-    e_conmed_steroid_cl  <- 0.11; label("Fractional increase in CL for baseline corticosteroid users (fraction)")      # Zheng 2016 Table 2, theta7
+    cov_wt_cl       <- 0.45; label("Power exponent of WT on CL; reference 64.3 kg (unitless)") # Zheng 2016 Table 2, theta5
+    cov_bgene21_cl  <- 0.09; label("Power exponent of BGENE21 on CL; reference 12.04 (unitless)") # Zheng 2016 Table 2, theta6
+    cov_conmed_steroid_cl  <- 0.11; label("Fractional increase in CL for baseline corticosteroid users (fraction)")      # Zheng 2016 Table 2, theta7
 
     # Covariate effects on V1 - power-form on WT and DOSE, fractional on CONMED_STEROID.
     # V1 = theta2 * (WT/64.3)^theta8 * (DOSE/600)^theta9 * (1 - theta10 * CONMED_STEROID)
-    e_wt_vc       <- 0.36; label("Power exponent of WT on V1; reference 64.3 kg (unitless)") # Zheng 2016 Table 2, theta8
-    e_dose_vc     <- 0.06; label("Power exponent of DOSE on V1; reference 600 mg (unitless)") # Zheng 2016 Table 2, theta9
-    e_conmed_steroid_vc  <- 0.09; label("Fractional decrease in V1 for baseline corticosteroid users (fraction)")      # Zheng 2016 Table 2, theta10
+    cov_wt_vc       <- 0.36; label("Power exponent of WT on V1; reference 64.3 kg (unitless)") # Zheng 2016 Table 2, theta8
+    cov_dose_vc     <- 0.06; label("Power exponent of DOSE on V1; reference 600 mg (unitless)") # Zheng 2016 Table 2, theta9
+    cov_conmed_steroid_vc  <- 0.09; label("Fractional decrease in V1 for baseline corticosteroid users (fraction)")      # Zheng 2016 Table 2, theta10
 
     # IIV - log-normal / exponential BSV assumed on CL and V1 (Zheng 2016 Table 2).
     # Converting CV% to log-scale variance via omega^2 = log(CV^2 + 1):
@@ -105,8 +105,8 @@ Zheng_2016_sifalimumab <- function() {
 
   model({
     # Covariate effects on CL and V1 per Zheng 2016 Equations (final model).
-    cov_cl <- (WT / 64.3)^e_wt_cl * (BGENE21 / 12.04)^e_bgene21_cl * (1 + e_conmed_steroid_cl * CONMED_STEROID)
-    cov_vc <- (WT / 64.3)^e_wt_vc * (DOSE / 600)^e_dose_vc         * (1 - e_conmed_steroid_vc * CONMED_STEROID)
+    cov_cl <- (WT / 64.3)^cov_wt_cl * (BGENE21 / 12.04)^cov_bgene21_cl * (1 + cov_conmed_steroid_cl * CONMED_STEROID)
+    cov_vc <- (WT / 64.3)^cov_wt_vc * (DOSE / 600)^cov_dose_vc         * (1 - cov_conmed_steroid_vc * CONMED_STEROID)
 
     # Individual PK parameters.
     cl <- exp(lcl + etalcl) * cov_cl

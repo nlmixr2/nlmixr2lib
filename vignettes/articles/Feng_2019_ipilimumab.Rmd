@@ -308,7 +308,7 @@ cavg1 <- as.data.frame(ncaRes) |>
   dplyr::transmute(id, cavg1 = PPORRES / tauDays)
 cavg1 |>
   dplyr::mutate(
-    `TG multiplier` = 1 + cavg1 * mod$theta[["e_cav_tg"]],
+    `TG multiplier` = 1 + cavg1 * mod$theta[["cov_cav_tg"]],
     cavg1 = round(cavg1, 1),
     `TG multiplier` = round(`TG multiplier`, 3)
   ) |>
@@ -332,7 +332,7 @@ both registry ipilimumab popPK models from the same group.
 finding is a *lower* tumor growth rate at 10 mg/kg.
 
 ```{r cavg1-direction}
-mult <- setNames(1 + cavg1$cavg1 * mod$theta[["e_cav_tg"]], cavg1$id)
+mult <- setNames(1 + cavg1$cavg1 * mod$theta[["cov_cav_tg"]], cavg1$id)
 stopifnot(
   # Both multipliers are physically valid (a positive growth rate).
   all(mult > 0),

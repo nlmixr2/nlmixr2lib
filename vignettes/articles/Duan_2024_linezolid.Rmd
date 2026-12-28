@@ -64,8 +64,8 @@ table below collects them in one place for review.
 |----------------------|-------|-----------------|
 | `lvc` (tvV) | 0.783 L | Table 4, Full model Estimate (RSE 4.749%, 95% CI 0.709-0.857); Equation 1 |
 | `lcl` (tvCL) | 0.154 L/h | Table 4, Full model Estimate (RSE 5.010%, 95% CI 0.139-0.169); Equation 2 |
-| `e_bsa_vc` (theta BSA-V) | 1.066 | Table 4 (RSE 30.750%, 95% CI 0.413-1.720); Equation 1 |
-| `e_bsa_cl` (theta BSA-CL) | 1.185 | Table 4 (RSE 21.774%, 95% CI 0.671-1.700); Equation 2 prints the rounded 1.186 |
+| `cov_bsa_vc` (theta BSA-V) | 1.066 | Table 4 (RSE 30.750%, 95% CI 0.413-1.720); Equation 1 |
+| `cov_bsa_cl` (theta BSA-CL) | 1.185 | Table 4 (RSE 21.774%, 95% CI 0.671-1.700); Equation 2 prints the rounded 1.186 |
 | BSA centering value | 0.127 m^2 | Equations 1-2 (cohort mean; Table 1 reports the rounded 0.13 +/- 0.03) |
 | `etalcl` (omega^2 CL) | 0.132 | Table 4 (RSE 18.58%, 95% CI 0.0914-0.172; shrinkage 5.838%) |
 | `etalvc` | fixed(0) | Equation 1 declares `exp(etaVd)`; Table 4 reports no omega^2 V |

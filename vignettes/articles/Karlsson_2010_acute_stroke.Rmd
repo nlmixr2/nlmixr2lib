@@ -700,7 +700,7 @@ reproduce that rather than clamping it.
   time since previous observation" and "Influence of time since baseline" as
   separate rows; the second clock is `TSS = DAY`, carried here by rxode2's
   `time`. Taking the legend at face value would silently mis-specify
-  `e_t_prevobs_p_notmax` (NIHSS) and `e_t_prevobs_decl` (BI).
+  `cov_t_prevobs_p_notmax` (NIHSS) and `cov_t_prevobs_decl` (BI).
 - **Four undefined variables in the BI control stream are omitted.** That stream
   writes `DECOV = DETLS + DEGGT + DEANG`, `A1COV = A1PBI + A1AGE + A1CGL` and
   `A2COV = A2PBI + A2TLS + A2TSS`, but `DEGGT`, `DEANG`, `A1CGL` and `A2TLS` are

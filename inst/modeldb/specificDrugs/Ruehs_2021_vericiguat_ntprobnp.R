@@ -80,11 +80,11 @@ Ruehs_2021_vericiguat_ntprobnp <- function() {
     # constants are per day as printed and converted to per hour in model().
     lkin <- log(77.4); label("Typical NT-proBNP production rate TVkin at the median baseline (pg/mL/day)") # Table 3: TVkin = 77.4 pg/mL/day (bootstrap 95% CI 46.4-126.9)
     lrbase <- log(3140); label("Typical baseline NT-proBNP (pg/mL)") # Table 3: [NT-proBNP]baseline = 3140 pg/mL (95% CI 2857-3482)
-    e_rbase_kin <- 0.347; label("Effect of log baseline NT-proBNP on kin; per log unit (unitless)") # Table 3: theta kin,NT-proBNP = 0.347 (95% CI 0.304-0.405); Eq. 6
+    cov_rbase_kin <- 0.347; label("Effect of log baseline NT-proBNP on kin; per log unit (unitless)") # Table 3: theta kin,NT-proBNP = 0.347 (95% CI 0.304-0.405); Eq. 6
     lkout_max <- log(0.157); label("Maximum first-order NT-proBNP elimination rate constant kout_max (1/day)") # Table 3: kout_max = 0.157 1/day (95% CI 0.086-0.330)
     emax <- fixed(0.95); label("Maximum fractional inhibition of kout by NT-proBNP (unitless)") # Table 3: Emax = 0.95 FIX
     lec50 <- log(439); label("NT-proBNP concentration giving half-maximal inhibition of kout (pg/mL)") # Table 3: EC50 = 439 pg/mL (95% CI 233-792)
-    e_auc_kin <- 0.0176; label("Linear inhibition of kin by the 24-h vericiguat AUC, ATRT (L/h/mg)") # Table 3: ATRT = 0.0176 L/h/mg (printed CI 0.024-0.360 excludes the estimate)
+    cov_auc_kin <- 0.0176; label("Linear inhibition of kin by the 24-h vericiguat AUC, ATRT (L/h/mg)") # Table 3: ATRT = 0.0176 L/h/mg (printed CI 0.024-0.360 excludes the estimate)
 
     # PK IIV, Table 1: omega^2 = log(CV^2 + 1) from the printed CVs (footnote
     # a), CL/F 38.47% -> 0.13802, V/F 28.23% -> 0.076677, ka 102.99% ->
@@ -120,8 +120,8 @@ Ruehs_2021_vericiguat_ntprobnp <- function() {
     # NT-proBNP turnover (Eqs. 4-6). rbase is the individual baseline and the
     # initial condition; 8.03 is ln of the median baseline (~3070 pg/mL).
     rbase <- exp(lrbase + etalrbase)
-    kin <- exp(lkin + etalkin) * (1 + e_rbase_kin * (log(rbase) - 8.03)) *
-      (1 - e_auc_kin * auc24) / 24
+    kin <- exp(lkin + etalkin) * (1 + cov_rbase_kin * (log(rbase) - 8.03)) *
+      (1 - cov_auc_kin * auc24) / 24
     ec50 <- exp(lec50)
     kout <- exp(lkout_max) * (1 - emax * ntprobnp / (ec50 + ntprobnp)) / 24
 

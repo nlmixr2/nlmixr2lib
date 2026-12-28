@@ -199,11 +199,11 @@ Ashraf_2024_codeine <- function() {
     # WT_V = (WTKG_i / 80). Applied to codeine and morphine CL and Vc
     # only, not to the glucuronides.
     # ============================================================
-    e_wt_cl_q <- fixed(0.75)
+    cov_wt_cl_q <- fixed(0.75)
     label("Allometric exponent on codeine and morphine CL (unitless)")
     # Online Resource 1 Eq. 3; reported without uncertainty.
 
-    e_wt_vc_vp <- fixed(1)
+    cov_wt_vc_vp <- fixed(1)
     label("Allometric exponent on codeine and morphine Vc (unitless)")
     # Online Resource 1 Eq. 4; reported without uncertainty.
 
@@ -286,7 +286,7 @@ Ashraf_2024_codeine <- function() {
     #   f_morphine,pop = theta_BASE * exp(theta_eff * (AS_i - AS_ref))
     # with AS_ref = 2.
     # ============================================================
-    e_cyp2d6_fm_morphine <- 1.00
+    cov_cyp2d6_fm_morphine <- 1.00
     label("Exponential CYP2D6 activity-score effect on the codeine-to-morphine fraction; per activity-score unit (unitless)")
     # Table 2: GEN_eff = 1.00 (95% CI 0.96-1.05). Natural (untransformed)
     # scale: the confidence interval is symmetric about 1.
@@ -360,8 +360,8 @@ Ashraf_2024_codeine <- function() {
     wt_ref <- 80   # population median body weight (kg), Online Resource 1 Eqs. 3-4
     as_ref <- 2    # reference CYP2D6 activity score, paper Section 3.2
 
-    allo_cl_factor <- (WT / wt_ref)^e_wt_cl_q
-    allom_v  <- (WT / wt_ref)^e_wt_vc_vp
+    allo_cl_factor <- (WT / wt_ref)^cov_wt_cl_q
+    allom_v  <- (WT / wt_ref)^cov_wt_vc_vp
 
     # ------------------------------------------------------------
     # Individual codeine parameters. IIV on k_a, V_c and F only;
@@ -398,7 +398,7 @@ Ashraf_2024_codeine <- function() {
     # monotonically with activity score). The supplement form is used
     # here; see vignette Assumptions and deviations.
     # ------------------------------------------------------------
-    fm_morphine_raw <- exp(lfm_morphine + etalfm_morphine + e_cyp2d6_fm_morphine * (CYP2D6 - as_ref))
+    fm_morphine_raw <- exp(lfm_morphine + etalfm_morphine + cov_cyp2d6_fm_morphine * (CYP2D6 - as_ref))
     fm_morphine     <- fm_morphine_raw / (1 + fm_morphine_raw)
     fm_m3g          <- exp(lfm_m3g)
 

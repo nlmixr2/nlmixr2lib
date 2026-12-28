@@ -99,7 +99,7 @@ The table below collects them in one place for review.
 | `etalks ~ 0.4947` (CV 80.0%) | omega_ks | Table I IIV row "omega k s" = 80.0% |
 | `etalkp ~ 0.5497` (CV 85.6%) | omega_kp | Table I IIV row "omega k p" = 85.6% |
 | `etalalpha ~ 0.2805` (CV 56.9%) | omega_alpha | Table I IIV row "omega alpha" = 56.9% |
-| `propSd = 0.255` (proportional, from "additive on log-scale" CV 25.5%) | epsilon | Table I row "epsilon" = 25.5% (RSE 9.98%) |
+| `expSd = 0.255` ("additive on log-scale" CV 25.5%) | epsilon | Table I row "epsilon" = 25.5% (RSE 9.98%) |
 | `eta_plt = 4000` (platelets released per maturing megakaryocyte; FIXED) | eta | Methods paragraph after Eq. 3 (cites Kaushansky reference 33) |
 | N_PLT = 5 transit compartments (FIXED) | N_PLT | Methods paragraph "N_PLT was arbitrarily set to 5" |
 
@@ -446,10 +446,8 @@ ggplot(sim_stoch_q, aes(day, p50)) +
 
 * **Residual error encoding.** The source paper reports the residual
   error as "additive on log-scale (natural log)" with CV = 25.5%.
-  Per the standing convention (NONMEM "additive on
-  log-scale" is equivalent to proportional on the linear scale), the
-  packaged model encodes this as `PLT ~ prop(propSd)` with
-  `propSd = 0.255`.
+  The packaged model encodes this as `PLT ~ lnorm(expSd)` with
+  `expSd = 0.255`.
 
 * **Power-function drug effect is unbounded.** `E_drug = alpha *
   CP_OXA_MGL^beta` with alpha = 0.881 and beta = 2.63 is

@@ -62,11 +62,11 @@ below collects them in one place.
 | `lvc` (V1 at 70 kg)  | `log(88)` L  | Table 4: theta_V1 = 88 (LLP 95% CI 70-110) |
 | `lq`  (Q  at 70 kg)  | `log(406.8)` L/h (= 6780 mL/min) | Table 4: theta_Q = 6780 (LLP 95% CI 4000-20000) |
 | `lvp` (V2 at 70 kg)  | `log(112)` L | Table 4: theta_V2 = 112 (LLP 95% CI 90-130) |
-| `e_wt_cl`, `e_wt_q`  | `fixed(0.75)` | Methods 'Full Covariate Model': theoretical allometric exponent fixed for clearances |
-| `e_wt_vc`, `e_wt_vp` | `fixed(1)`    | Methods 'Full Covariate Model': theoretical allometric exponent fixed for volumes |
+| `cov_wt_cl`, `cov_wt_q`  | `fixed(0.75)` | Methods 'Full Covariate Model': theoretical allometric exponent fixed for clearances |
+| `cov_wt_vc`, `cov_wt_vp` | `fixed(1)`    | Methods 'Full Covariate Model': theoretical allometric exponent fixed for volumes |
 | `tm50_cl` (TM50)     | `log(0.032)` months | Table 4: Age 50% CL = 0.032 mo (LLP 95% CI 0.015-0.055) |
-| `e_tcpb_cl` (TBYP)   | -0.31 | Table 4: TBYP effect on CL = -0.31 (LLP 95% CI -0.45 to -0.15) |
-| `e_icshunt_cl`       | 1.24  | Table 4: Intracardiac shunting CL = 1.24 (LLP 95% CI 1.1-1.5) |
+| `cov_tcpb_cl` (TBYP)   | -0.31 | Table 4: TBYP effect on CL = -0.31 (LLP 95% CI -0.45 to -0.15) |
+| `cov_icshunt_cl`       | 1.24  | Table 4: Intracardiac shunting CL = 1.24 (LLP 95% CI 1.1-1.5) |
 | CL covariate eq.     | `CL = theta_CL * (WT/70)^0.75 * (Age/(0.032 + Age)) * (TBYP/60)^(-0.31) * 1.24^ICSHUNT_R2L` | Table 4 footer (allometric weight-normalized model) |
 | V1, Q, V2 covariate eq. | allometric WT scaling only | Table 4 footer |
 | IIV variances        | from CV% squared | Table 4 + footer ("sqrt(variance) * 100 = CV%") |

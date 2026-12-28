@@ -123,9 +123,9 @@ Lee_2025_piperacillin <- function() {
     # CL  = theta1 * (CE / 108.25)^theta2
     # Q   = theta4 * (LBM / 50.08)^theta5
     # V2  = theta6 * exp(theta7 * (WT - 61.7))
-    e_crcl_cl <- 1.16;   label("Power exponent on (CRCL / 108.25) for CL (unitless)")           # Table 2: theta2 = 1.16 (RSE 13.1%; bootstrap 1.15, 95% CI 0.811-1.59)
-    e_lbm_q   <- 2.50;   label("Power exponent on (LBM / 50.08) for Q (unitless)")              # Table 2: theta5 = 2.50 (RSE 13.9%; bootstrap 2.45, 95% CI 1.39-3.56)
-    e_wt_vp   <- 0.0288; label("Exponential coefficient on (WT - 61.7) for V2 (1/kg)")        # Table 2: theta7 = 0.0288 (RSE 8.38%; bootstrap 0.0284, 95% CI 0.0208-0.0371)
+    cov_crcl_cl <- 1.16;   label("Power exponent on (CRCL / 108.25) for CL (unitless)")           # Table 2: theta2 = 1.16 (RSE 13.1%; bootstrap 1.15, 95% CI 0.811-1.59)
+    cov_lbm_q   <- 2.50;   label("Power exponent on (LBM / 50.08) for Q (unitless)")              # Table 2: theta5 = 2.50 (RSE 13.9%; bootstrap 2.45, 95% CI 1.39-3.56)
+    cov_wt_vp   <- 0.0288; label("Exponential coefficient on (WT - 61.7) for V2 (1/kg)")        # Table 2: theta7 = 0.0288 (RSE 8.38%; bootstrap 0.0284, 95% CI 0.0208-0.0371)
 
     # Reference covariate values (Lee 2025 Table 2 equations; cohort medians in Table 1)
     crcl_ref <- 108.25; label("Reference BSA-adjusted CKD-EPI creatinine eGFR; cohort median (mL/min)")
@@ -151,10 +151,10 @@ Lee_2025_piperacillin <- function() {
 
   model({
     # ----- Individual PK parameters (Lee 2025 Table 2 structural equations) -----
-    cl <- exp(lcl + etalcl) * (CRCL / crcl_ref)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / crcl_ref)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
-    q  <- exp(lq) * (LBM / lbm_ref)^e_lbm_q
-    vp <- exp(lvp + e_wt_vp * (WT - wt_ref))
+    q  <- exp(lq) * (LBM / lbm_ref)^cov_lbm_q
+    vp <- exp(lvp + cov_wt_vp * (WT - wt_ref))
 
     # ----- Micro-constants -----
     kel <- cl / vc

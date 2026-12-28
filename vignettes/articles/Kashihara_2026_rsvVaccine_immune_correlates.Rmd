@@ -100,9 +100,9 @@ All from Kashihara 2026 Table 3, `SNA-VE model` block, columns headed
 | `tve_ref_ari` | 0.047 | 0.296 | [-0.531, 0.626] | RSV-ARI intercept |
 | `tve_ref_lrtd2` | -0.121 | 0.296 | [-0.700, 0.458] | RSV-LRTD2+ intercept |
 | `tve_ref_lrtd3` | -0.293 | 0.297 | [-0.874, 0.287] | RSV-LRTD3+ intercept |
-| `e_sna_tve_ari` | 0.323 | 0.110 | [0.109, 0.537] | SNA slope on RSV-ARI |
-| `e_sna_tve_lrtd2` | 0.285 | 0.110 | [0.070, 0.501] | SNA slope on RSV-LRTD2+ |
-| `e_sna_tve_lrtd3` | 0.517 | 0.117 | [0.289, 0.745] | SNA slope on RSV-LRTD3+ |
+| `cov_sna_tve_ari` | 0.323 | 0.110 | [0.109, 0.537] | SNA slope on RSV-ARI |
+| `cov_sna_tve_lrtd2` | 0.285 | 0.110 | [0.070, 0.501] | SNA slope on RSV-LRTD2+ |
+| `cov_sna_tve_lrtd3` | 0.517 | 0.117 | [0.289, 0.745] | SNA slope on RSV-LRTD3+ |
 | `eta_study_tve` | 0.315 (SD); 0.099225 (variance) | - | - | Between-trial variability (SD) |
 
 ## Secondary model parameters (`Kashihara_2026_rsvVaccine_snaCmi_mbma`)
@@ -117,8 +117,8 @@ they are **not** what the model file encodes (see Assumptions and deviations).
 | `tve_ref_ari` | 0.051 | 0.247 | [-0.490, 0.591] | RSV-ARI intercept | 0.150 |
 | `tve_ref_lrtd2` | -0.168 | 0.247 | [-0.709, 0.373] | RSV-LRTD2+ intercept | -0.069 |
 | `tve_ref_lrtd3` | -0.298 | 0.309 | [-1.02, 0.425] | RSV-LRTD3+ intercept | -0.573 |
-| `e_sna_tve` | 0.321 | 0.091 | [0.120, 0.521] | SNA slope | 0.256 |
-| `e_ifng_tve_lrtd3` | 0.111 | 0.138 | [-2.00, 2.23] | IFN-g slope on RSV-LRTD3+ | 0.418 |
+| `cov_sna_tve` | 0.321 | 0.091 | [0.120, 0.521] | SNA slope | 0.256 |
+| `cov_ifng_tve_lrtd3` | 0.111 | 0.138 | [-2.00, 2.23] | IFN-g slope on RSV-LRTD3+ | 0.418 |
 | `eta_study_tve` | 0.318 (SD); 0.101124 (variance) | - | - | Between-trial variability (SD) | 0.382 |
 
 # Analysis dataset
@@ -537,20 +537,20 @@ slopes <- tibble::tibble(
                "Primary: SNA slope on LRTD 3+",
                "Secondary: common SNA slope",
                "Secondary: IFN-gamma slope on LRTD 3+"),
-  value = c(get_theta(mod_sna,    "e_sna_tve_ari"),
-            get_theta(mod_sna,    "e_sna_tve_lrtd2"),
-            get_theta(mod_sna,    "e_sna_tve_lrtd3"),
-            get_theta(mod_snacmi, "e_sna_tve"),
-            get_theta(mod_snacmi, "e_ifng_tve_lrtd3"))
+  value = c(get_theta(mod_sna,    "cov_sna_tve_ari"),
+            get_theta(mod_sna,    "cov_sna_tve_lrtd2"),
+            get_theta(mod_sna,    "cov_sna_tve_lrtd3"),
+            get_theta(mod_snacmi, "cov_sna_tve"),
+            get_theta(mod_snacmi, "cov_ifng_tve_lrtd3"))
 )
 
-common <- get_theta(mod_snacmi, "e_sna_tve")
+common <- get_theta(mod_snacmi, "cov_sna_tve")
 stopifnot(
   # "comparable to" ARI and LRTD 2+ ...
-  abs(common - get_theta(mod_sna, "e_sna_tve_ari"))   < 0.05,
-  abs(common - get_theta(mod_sna, "e_sna_tve_lrtd2")) < 0.05,
+  abs(common - get_theta(mod_sna, "cov_sna_tve_ari"))   < 0.05,
+  abs(common - get_theta(mod_sna, "cov_sna_tve_lrtd2")) < 0.05,
   # ... "but smaller than" the primary LRTD 3+ slope, by a clear margin.
-  get_theta(mod_sna, "e_sna_tve_lrtd3") - common > 0.15
+  get_theta(mod_sna, "cov_sna_tve_lrtd3") - common > 0.15
 )
 
 slopes |>

@@ -228,7 +228,7 @@ Song_2013_olmesartan_amlodipine_hydrochlorothiazide_dbp <- function() {
     # Estimates for Final Exposure-Response Model for DBP'). Table S6 is
     # preferred over the Diastolic column of main-text Table 3 because two
     # Table 3 rows carry the right values under the wrong labels; see the
-    # note on e_age_om below and the vignette deviations section.
+    # note on cov_age_om below and the vignette deviations section.
     # ==================================================================
 
     # ---- Placebo effect, one value per contributing study --------------
@@ -237,27 +237,27 @@ Song_2013_olmesartan_amlodipine_hydrochlorothiazide_dbp <- function() {
     pbo_866318  <- -6.08 ; label("Placebo effect on dDBP in study 866-318 (mmHg)")        # Table S6 (SE 10% CV)
 
     # ---- Covariate effects on the placebo term -------------------------
-    e_dbp_pbo         <-  3.19  ; label("Power exponent for baseline DBP on the placebo effect (unitless)")                       # Table S6 'Effect of baseline on Placebo Effect' (SE 24% CV)
-    e_age_pbo         <-  1.37  ; label("Power exponent for age on the placebo effect (unitless)")                                # Table S6 'Effect of age on Placebo Effect' (SE 21% CV)
-    e_black_pbo_8663  <- -0.607 ; label("Fractional Black-race effect on the placebo effect within CS8663-A-U301 (unitless)")     # Table S6 'Effect of Black Race on Placebo Effect in study CS8663-A-U301' (SE 23% CV)
+    cov_dbp_pbo         <-  3.19  ; label("Power exponent for baseline DBP on the placebo effect (unitless)")                       # Table S6 'Effect of baseline on Placebo Effect' (SE 24% CV)
+    cov_age_pbo         <-  1.37  ; label("Power exponent for age on the placebo effect (unitless)")                                # Table S6 'Effect of age on Placebo Effect' (SE 21% CV)
+    cov_black_pbo_8663  <- -0.607 ; label("Fractional Black-race effect on the placebo effect within CS8663-A-U301 (unitless)")     # Table S6 'Effect of Black Race on Placebo Effect in study CS8663-A-U301' (SE 23% CV)
 
     # ---- Olmesartan monotherapy effect (saturable, Eq. 5) --------------
     emax_om    <- -10.5 ; label("Maximum olmesartan effect on dDBP (mmHg)")                                     # Table S6 'Emax, OM' (SE 11% CV)
     eauc50_om  <-  1850 ; label("Olmesartan AUCss producing half the maximum dDBP effect (ng*h/mL)")            # Table S6 'EAUC50, OM' (SE 31% CV)
-    e_dbp_om   <-  2.46 ; label("Power exponent for baseline DBP on the olmesartan effect (unitless)")          # Table S6 'Effect of baseline on Drug Effect of OM' (SE 18% CV)
+    cov_dbp_om   <-  2.46 ; label("Power exponent for baseline DBP on the olmesartan effect (unitless)")          # Table S6 'Effect of baseline on Drug Effect of OM' (SE 18% CV)
     # Table S6 labels this row 'Effect of age on Drug Effect of OM'; main-text Table 3 prints the same -0.818
     # under 'Effect of baseline BP on drug effect of HCTZ'. Table S6 wins: the Supplemental Results narrative
     # states the diastolic age effect for olmesartan explicitly and restricts the HCTZ baseline effect to
     # systolic pressure, and a NEGATIVE baseline exponent would contradict the paper's own statement that
     # higher-baseline subjects show larger treatment effects for all three components.
-    e_age_om   <- -0.818 ; label("Power exponent for age on the olmesartan effect (unitless)")                  # Table S6 'Effect of age on Drug Effect of OM' (SE 17% CV)
-    e_black_om <- -0.263 ; label("Fractional Black-race effect on the olmesartan effect (unitless)")            # Table S6 'Effect of Black Race on Drug Effect of OM' (SE 24% CV)
+    cov_age_om   <- -0.818 ; label("Power exponent for age on the olmesartan effect (unitless)")                  # Table S6 'Effect of age on Drug Effect of OM' (SE 17% CV)
+    cov_black_om <- -0.263 ; label("Fractional Black-race effect on the olmesartan effect (unitless)")            # Table S6 'Effect of Black Race on Drug Effect of OM' (SE 24% CV)
 
     # ---- Amlodipine monotherapy effect (saturable, Eq. 5) --------------
     emax_aml   <- -19.3 ; label("Maximum amlodipine effect on dDBP (mmHg)")                                     # Table S6 'Emax, AML' (SE 21% CV)
     eauc50_aml <-   453 ; label("Amlodipine AUCss producing half the maximum dDBP effect (ng*h/mL)")            # Table S6 'EAUC50, AML' (SE 40% CV)
-    e_dbp_aml  <-  4.12 ; label("Power exponent for baseline DBP on the amlodipine effect (unitless)")          # Table S6 'Effect of baseline on Drug Effect of AML' (SE 13% CV)
-    e_wt_aml   <- -0.830 ; label("Power exponent for body weight on the amlodipine effect (unitless)")          # Table S6 'Effect of weight on Drug Effect of AML' (SE 15% CV)
+    cov_dbp_aml  <-  4.12 ; label("Power exponent for baseline DBP on the amlodipine effect (unitless)")          # Table S6 'Effect of baseline on Drug Effect of AML' (SE 13% CV)
+    cov_wt_aml   <- -0.830 ; label("Power exponent for body weight on the amlodipine effect (unitless)")          # Table S6 'Effect of weight on Drug Effect of AML' (SE 15% CV)
 
     # ---- Hydrochlorothiazide monotherapy effect (linear, Eq. 4) --------
     slope_hctz <- -3.3 ; label("Hydrochlorothiazide slope on dDBP; mmHg per 1000 ng*h/mL (mmHg/(1000 ng*h/mL))")                     # Table S6 'Slope HCTZ' (SE 9% CV)
@@ -315,9 +315,9 @@ Song_2013_olmesartan_amlodipine_hydrochlorothiazide_dbp <- function() {
       pbo_866318 * STUDY_866_318
 
     placebo_effect <- pbo_study *
-      (DBP / ref_dbp)^e_dbp_pbo *
-      (AGE / ref_age)^e_age_pbo *
-      (1 + e_black_pbo_8663 * RACE_BLACK * STUDY_CS8663_A_U301)
+      (DBP / ref_dbp)^cov_dbp_pbo *
+      (AGE / ref_age)^cov_age_pbo *
+      (1 + cov_black_pbo_8663 * RACE_BLACK * STUDY_CS8663_A_U301)
 
     # ==================================================================
     # 2. Monotherapy drug effects. Olmesartan and amlodipine are saturable
@@ -327,13 +327,13 @@ Song_2013_olmesartan_amlodipine_hydrochlorothiazide_dbp <- function() {
     #    component from the regimen.
     # ==================================================================
     mono_om <- emax_om * AUC_OLM / (AUC_OLM + eauc50_om) *
-      (DBP / ref_dbp)^e_dbp_om *
-      (AGE / ref_age)^e_age_om *
-      (1 + e_black_om * RACE_BLACK)
+      (DBP / ref_dbp)^cov_dbp_om *
+      (AGE / ref_age)^cov_age_om *
+      (1 + cov_black_om * RACE_BLACK)
 
     mono_aml <- emax_aml * AUC_AML / (AUC_AML + eauc50_aml) *
-      (DBP / ref_dbp)^e_dbp_aml *
-      (WT / ref_wt)^e_wt_aml
+      (DBP / ref_dbp)^cov_dbp_aml *
+      (WT / ref_wt)^cov_wt_aml
 
     mono_hctz <- slope_hctz * AUC_HCTZ / 1000
 

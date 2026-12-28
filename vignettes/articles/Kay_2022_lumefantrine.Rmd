@@ -45,13 +45,13 @@ Per-parameter source locations are recorded inline next to each `ini()` entry in
 | `lvp <- log(767)` (V3/F = Vp/F, L) | 767 | Table 2 theta_4 (95% CI 174, 1.36e+03) |
 | `lka <- log(0.0215)` (ka, 1/h) | 0.0215 | Table 2 theta_5 (95% CI 0.0197, 0.0234) |
 | `lfdepot <- fixed(log(1))` (F anchor) | 1 (fixed) | Methods (apparent-PK parameterisation; structural anchor) |
-| `e_age_f <- 0.204` (age exponent on F) | 0.204 | Table 2 theta_6 (95% CI -0.0586, 0.467) |
-| `e_efv_cl <- 0.982` (EFV linear-deviation on CL/F) | +98.2 % | Table 2 theta_7 (95% CI 0.163, 1.80) |
-| `e_lpv_cl <- -0.514` (LPV/r linear-deviation on CL/F) | -51.4 % | Table 2 theta_8 (95% CI -0.696, -0.332) |
-| `e_nvp_cl <- 0.0191` (NVP linear-deviation on CL/F; ns) | +1.91 % | Table 2 theta_9 (95% CI -0.324, 0.362) |
-| `e_efv_ka <- 0.484` (EFV linear-deviation on ka) | +48.4 % | Table 2 theta_10 (95% CI 0.282, 0.685) |
-| `e_lpv_ka <- -0.212` (LPV/r linear-deviation on ka) | -21.2 % | Table 2 theta_11 (95% CI -0.305, -0.120) |
-| `e_nvp_ka <- -0.0589` (NVP linear-deviation on ka; ns) | -5.89 % | Table 2 theta_12 (95% CI -0.207, 0.0891) |
+| `cov_age_f <- 0.204` (age exponent on F) | 0.204 | Table 2 theta_6 (95% CI -0.0586, 0.467) |
+| `cov_efv_cl <- 0.982` (EFV linear-deviation on CL/F) | +98.2 % | Table 2 theta_7 (95% CI 0.163, 1.80) |
+| `cov_lpv_cl <- -0.514` (LPV/r linear-deviation on CL/F) | -51.4 % | Table 2 theta_8 (95% CI -0.696, -0.332) |
+| `cov_nvp_cl <- 0.0191` (NVP linear-deviation on CL/F; ns) | +1.91 % | Table 2 theta_9 (95% CI -0.324, 0.362) |
+| `cov_efv_ka <- 0.484` (EFV linear-deviation on ka) | +48.4 % | Table 2 theta_10 (95% CI 0.282, 0.685) |
+| `cov_lpv_ka <- -0.212` (LPV/r linear-deviation on ka) | -21.2 % | Table 2 theta_11 (95% CI -0.305, -0.120) |
+| `cov_nvp_ka <- -0.0589` (NVP linear-deviation on ka; ns) | -5.89 % | Table 2 theta_12 (95% CI -0.207, 0.0891) |
 | `etalcl ~ 0.735` (IIV CL/F, log-scale variance) | 0.735 (CV 104 %) | Table 2 Omega(1,1) (95% CI 0.526, 0.945; shrinkage 5.86) |
 | `etalvc ~ 0.813` (IIV V2/F) | 0.813 (CV 112 %) | Table 2 Omega(2,2) (95% CI 0.504, 1.12; shrinkage 32.6) |
 | `etalq  ~ fixed(0.0250)` (IIV Q/F, fixed) | 0.0250 (CV 15.9 %) | Table 2 Omega(3,3) FIXED (shrinkage 67.5) |
@@ -59,7 +59,7 @@ Per-parameter source locations are recorded inline next to each `ini()` entry in
 | `etalka ~ 0.0280` (IIV ka) | 0.0280 (CV 16.9 %) | Table 2 Omega(5,5) (95% CI 0.00705, 0.0490; shrinkage 58.2) |
 | `propSd <- sqrt(0.200)` (proportional residual SD on linear scale) | sqrt(0.200) ~= 0.447 (CV 44.7 %) | Table 2 Sigma(1,1) (95% CI 0.173, 0.226) |
 | 2-cmt LF disposition with first-order absorption; piecewise age-dependent allometric exponent on CL/F and Q/F (1.2/1.0/0.9/0.75 for <=3 / >3-24 / >24-60 / >60 months) and exponent 1 on V2/F and V3/F, with reference weight 15 kg | -- | Results, Population PK paragraph 1 + Methods + paper ref 34 (Anderson & Holford 2009) |
-| Power-form age effect on F: F = (age_months / 50)^e_age_f with reference 50 months | -- | Discussion ("estimated exponent of the age effect on bioavailability was 0.204") + Table 2 footnote |
+| Power-form age effect on F: F = (age_months / 50)^cov_age_f with reference 50 months | -- | Discussion ("estimated exponent of the age effect on bioavailability was 0.204") + Table 2 footnote |
 | ART-on-CL/F and ART-on-ka linear-deviation form: CL/F = TVCL * (1 + e * CONMED); ka = TVKA * (1 + e * CONMED) | -- | Discussion ("Patients receiving EFV had CL/F and KA estimates ~198.2% and 148% those estimated in HIV-uninfected patients") |
 | Footnote interpretation: CV%(omega) = sqrt(exp(estimate) - 1)*100; CV%(sigma) = sqrt(estimate)*100 -- so the tabled `Estimate` for Omega is the internal log-scale variance, and the tabled `Estimate` for Sigma is the proportional-residual variance whose sqrt gives the fractional SD | -- | Table 2 footnote |
 

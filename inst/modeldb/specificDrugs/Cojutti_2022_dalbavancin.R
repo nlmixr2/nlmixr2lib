@@ -136,8 +136,8 @@ Cojutti_2022_dalbavancin <- function() {
     lq <- log(0.026); label("Intercompartmental clearance Q (L/h)") # Cojutti 2022 Table 2 Final Model: Q = 0.026 L/h (RSE 18.1%)
     lvp <- log(9.52); label("Peripheral volume of distribution V2 (L)") # Cojutti 2022 Table 2 Final Model: V2 = 9.52 L (RSE 19.0%)
 
-    # Covariate effect, applied as cl = exp(lcl) * exp(e_crcl_cl * CRCL).
-    e_crcl_cl <- 0.0043; label("Exponential coefficient of CRCL on CL; uncentered (1/(mL/min/1.73 m^2))") # Cojutti 2022 Table 2 Final Model: beta CLcr-CL = 0.0043 (RSE 28.9%)
+    # Covariate effect, applied as cl = exp(lcl) * exp(cov_crcl_cl * CRCL).
+    cov_crcl_cl <- 0.0043; label("Exponential coefficient of CRCL on CL; uncentered (1/(mL/min/1.73 m^2))") # Cojutti 2022 Table 2 Final Model: beta CLcr-CL = 0.0043 (RSE 28.9%)
 
     # Inter-individual variability. Table 2 heads this block 'Random Effects
     # (Inter-patient %CV)', so each value is a coefficient of variation of a
@@ -155,7 +155,7 @@ Cojutti_2022_dalbavancin <- function() {
   model({
     # CLCR effect on CL is exponential and uncentered; V1, Q and V2 carry no
     # covariate.
-    cl <- exp(lcl + etalcl) * exp(e_crcl_cl * CRCL)
+    cl <- exp(lcl + etalcl) * exp(cov_crcl_cl * CRCL)
     vc <- exp(lvc + etalvc)
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)

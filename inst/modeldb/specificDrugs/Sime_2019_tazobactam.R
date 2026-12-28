@@ -111,7 +111,7 @@ Sime_2019_tazobactam <- function() {
         "canonical allometric 0.75, printed in the equation itself. Table 2",
         "carries no exponent row and therefore no SD or CV for it, so it is a",
         "structural constant rather than an estimate; encoded as",
-        "e_wt_vc <- fixed(0.75).",
+        "cov_wt_vc <- fixed(0.75).",
         "THE TWO ANALYTES GENUINELY DIFFER. The companion Sime_2019_ceftolozane",
         "model uses a bare proportionality (exponent 1) on the same column,",
         "because the two drugs were fitted in separate NPAG runs. Do not",
@@ -278,7 +278,7 @@ Sime_2019_tazobactam <- function() {
     # much larger share of total clearance than for ceftolozane (6.9 of 25.4
     # L/h, 27%, against 0.86 of 7.2 L/h, 12%), which makes that
     # extrapolation correspondingly more load-bearing.
-    lcl_nonren <- log(6.9)
+    lcl_nonrenal <- log(6.9)
     label("Clearance intercept, i.e. the arm independent of measured renal function (L/h)")
     # Table 2, Tazobactam / Intercept: mean 6.9 (SD 5.6, CV 81%)
     lcl_renal <- log(17.5)
@@ -294,7 +294,7 @@ Sime_2019_tazobactam <- function() {
     label("Central volume of distribution at WT = 80 kg (L)")
     # Table 2, Tazobactam / V (liters): mean 32.4 (SD 10, CV 31%); also the
     # Abstract, 'V of ... 32.4 +/- 10'.
-    e_wt_vc <- fixed(0.75)
+    cov_wt_vc <- fixed(0.75)
     label("Power exponent of total body weight on central volume, WT/80 (unitless)")
     # Results: 'V 1 = V * [WT/80] 0.75' for tazobactam -- the canonical
     # allometric exponent, printed in the equation and absent from Table 2,
@@ -340,7 +340,7 @@ Sime_2019_tazobactam <- function() {
     # for the intercept/slope pair, which trade off against one another in
     # any linear fit. See the vignette Assumptions and deviations.
     # =====================================================================
-    etalcl_nonren ~ 0.504465 # Table 2 Intercept CV 81%: log(0.81^2 + 1)
+    etalcl_nonrenal ~ 0.504465 # Table 2 Intercept CV 81%: log(0.81^2 + 1)
     etalcl_renal ~ 0.148420 # Table 2 Slope CV 40%: log(0.40^2 + 1)
     etalvc ~ 0.091758 # Table 2 V CV 31%: log(0.31^2 + 1)
     etalk12 ~ 2.260189 # Table 2 Kcp CV 293%: log(2.93^2 + 1)
@@ -377,12 +377,12 @@ Sime_2019_tazobactam <- function() {
     # Each arm carries its own eta because Table 2 reports a separate SD
     # and CV for the intercept and for the slope.
     # ------------------------------------------------------------------
-    cl_nonren <- exp(lcl_nonren + etalcl_nonren)
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal)
     cl_renal <- exp(lcl_renal + etalcl_renal) * (CRCL / 100)
-    cl <- cl_nonren + cl_renal
+    cl <- cl_nonrenal + cl_renal
 
     # Central volume (Results): V1 = V * (WT/80)^0.75.
-    vc <- exp(lvc + etalvc) * (WT / 80)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 80)^cov_wt_vc
 
     # Primary distribution rate constants (Table 2 Kcp / Kpc).
     kcp <- exp(lk12 + etalk12)

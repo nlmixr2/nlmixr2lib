@@ -1,0 +1,29 @@
+names:
+- enm
+role: Enmetazobactam (beta-lactamase-inhibitor penicillanic acid sulfone, the N-methylated
+  analogue of tazobactam) sibling-drug suffix, used when enmetazobactam is co-modelled
+  with its fixed-ratio partner cefepime and cefepime is the unsuffixed parent. Drives
+  `central_enm` / `peripheral1_enm` compartments, `lcl_enm` / `lvc_enm` / `lq_enm`
+  / `lvp_enm` PK parameters, the `cov_<cov>_<param>_enm` covariate-effect forms (e.g.
+  `cov_crcl_cl_enm`, `cov_cuti_vc_enm`), and the `propSd_enm` / `addSd_enm` residuals
+  on the `Cc_enm` enmetazobactam plasma concentration.
+source_aliases:
+- alias: ENM
+  note: '`ENM` -- abbreviation used throughout the IDWeek 2023 abstract and the FDA
+    NDA 216165 Integrated Review Table 101 parameter names (`Cl_ENM`, `V1_ENM`, `omega_ENM,CL_infected`,
+    `beta_ENM,V1_INFECTION_cUTI`).'
+  from: bullet
+- alias: AAI101
+  note: '`AAI101` -- Allecra development code for enmetazobactam, used in the study
+    identifiers (`AAI101-PK-21-01`) and study numbering (AT-101 ... AT-301).'
+  from: bullet
+example_models: Vollmer_2023_cefepime_enmetazobactam.R
+notes: 'Directly parallel to `taz`, and registered for the same reason: enmetazobactam
+  is a sibling drug, not a metabolite -- it is co-formulated with cefepime in a fixed
+  4:1 mass ratio (EXBLIFEP, 2 g cefepime / 0.5 g enmetazobactam), dosed into its own
+  central compartment, and fitted simultaneously with cefepime without interconversion.
+  Do NOT reuse `taz`: enmetazobactam and tazobactam are distinct molecules with distinct
+  clearances, and a model pairing cefepime with either one must name which inhibitor
+  it carries.'
+gloss: canonical enmetazobactam sibling-drug suffix
+section: Combination antimalarial / antibiotic sibling-drug suffixes

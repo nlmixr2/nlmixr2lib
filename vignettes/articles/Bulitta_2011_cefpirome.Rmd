@@ -57,19 +57,19 @@ collects them in one place for review.
 | Equation / parameter                | Value                              | Source location                                  |
 |-------------------------------------|------------------------------------|--------------------------------------------------|
 | `lcl_renal`                         | log(5.78)                          | Table 3 NONMEM HV column (CL_R)                  |
-| `lcl_nonren`                        | log(1.17)                          | Table 3 NONMEM HV column (CL_NR)                 |
+| `lcl_nonrenal`                        | log(1.17)                          | Table 3 NONMEM HV column (CL_NR)                 |
 | `lvc`                               | log(7.44)                          | Table 3 NONMEM HV column (V1)                    |
 | `lvp`                               | log(2.67)                          | Table 3 NONMEM HV column (V2)                    |
 | `lvp2`                              | log(4.63)                          | Table 3 NONMEM HV column (V3)                    |
 | `lq`                                | log(25.6)                          | Table 3 NONMEM (CLic_shallow; single value)      |
 | `lq2`                               | log(2.81)                          | Table 3 NONMEM (CLic_deep; single value)         |
-| `e_lbm_cl_q`                        | fixed(0.75)                        | Population PK / Body size paragraph              |
-| `e_lbm_vc_vp`                       | fixed(1.00)                        | Population PK / Body size paragraph              |
-| `e_cf_cl_renal`                     | log(1.07) = +0.06766               | Table 4 LBM-allometric row (FCYF_CLR)            |
-| `e_cf_cl_nonren`                    | log(1.13) = +0.12222               | Table 4 LBM-allometric row (FCYF_CLNR)           |
-| `e_cf_vc_vp_vp2`                    | log(0.98) = -0.02020               | Table 4 LBM-allometric row (FCYF_VSS)            |
+| `cov_lbm_cl_q`                        | fixed(0.75)                        | Population PK / Body size paragraph              |
+| `cov_lbm_vc_vp`                       | fixed(1.00)                        | Population PK / Body size paragraph              |
+| `cov_cf_cl_renal`                     | log(1.07) = +0.06766               | Table 4 LBM-allometric row (FCYF_CLR)            |
+| `cov_cf_cl_nonrenal`                    | log(1.13) = +0.12222               | Table 4 LBM-allometric row (FCYF_CLNR)           |
+| `cov_cf_vc_vp_vp2`                    | log(0.98) = -0.02020               | Table 4 LBM-allometric row (FCYF_VSS)            |
 | `etalcl_renal`                      | 0.135^2 = 0.018225                 | Table 3 NONMEM BSV(CL_R), apparent CV            |
-| `etalcl_nonren`                     | 0.322^2 = 0.103684                 | Table 3 NONMEM BSV(CL_NR), apparent CV           |
+| `etalcl_nonrenal`                     | 0.322^2 = 0.103684                 | Table 3 NONMEM BSV(CL_NR), apparent CV           |
 | `etalvc` (block diagonal)           | 0.448^2 = 0.200704                 | Table 3 NONMEM BSV(V1), apparent CV              |
 | `etalvp` (block diagonal)           | 0.735^2 = 0.540225                 | Table 3 NONMEM BSV(V2), apparent CV              |
 | `cov(etalvc, etalvp)`               | -0.838 * 0.448 * 0.735 = -0.275893 | Table 3 footnote d (r(V1,V2) = -0.838)           |
@@ -392,15 +392,15 @@ typicals are expected.
   `inst/references/covariate-columns.md` alongside this extraction. Typical
   values are anchored to the HV column of paper Table 3 so the published
   FCYF values are recovered as positive log-scale effects under the
-  `exp(e_cf_<param> * DIS_CF)` form.
+  `exp(cov_cf_<param> * DIS_CF)` form.
 - **FCYF_VSS applied uniformly to V1, V2, V3.** The paper estimates a single
   scale factor for volume of distribution at steady state (FCYF_VSS), and
   the Table 3 V1, V2, V3 ratios CF/HV (0.976, 0.978, 0.976) are numerically
   indistinguishable from 0.98, consistent with a single shared scale factor.
   The model file declares this as a single shared covariate effect
-  `e_cf_vc_vp_vp2` applied uniformly to vc, vp, and vp2 in `model()`,
+  `cov_cf_vc_vp_vp2` applied uniformly to vc, vp, and vp2 in `model()`,
   extending the existing two-volume shared-exponent pattern
-  `e_<cov>_vc_vp` (per `parameter-names.md`) to the three-volume case.
+  `cov_<cov>_vc_vp` (per `parameter-names.md`) to the three-volume case.
 - **Inter-compartmental CL BSVs fixed at 0.** Bulitta 2011 Table 3 reports
   BSV(CLic_shallow) and BSV(CLic_deep) as `0 (fixed)` for the NONMEM
   analysis and `0.15 (fixed)` for the S-ADAPT analysis; the paper used the

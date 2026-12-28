@@ -106,7 +106,7 @@ Liu_2023_bintrafuspAlfa_multistate_dose <- function() {
         "K13 = WB13 * EXP(METAS * THETA(12)) with THETA(12) = beta = -1.431 (Table 2), so the source",
         "reference (METAS = 0) is the metastatic majority, and patients WITHOUT metastases have a",
         "k13 lowered by exp(-1.431) = 0.239. Here METAS = 1 - MET_GE1, giving",
-        "k13 = Weibull(t) * exp(e_metge1_k13 * (1 - MET_GE1)). Equivalently, metastases raise k13 by",
+        "k13 = Weibull(t) * exp(cov_metge1_k13 * (1 - MET_GE1)). Equivalently, metastases raise k13 by",
         "exp(1.431) = 4.18-fold relative to no metastases, as stated in the Results."
       ),
       source_name = "METAS (= 1 - MET_GE1)"
@@ -217,7 +217,7 @@ Liu_2023_bintrafuspAlfa_multistate_dose <- function() {
     lkdrop_1200mg <- log(0.004)
     label("Log dropout hazard k15 = k35 = k45, 1200 mg q2w (1/week)") # Table 2 dose-dependent 1200 mg: k1,3,4-5 = 0.004 (0.003, 0.008)
 
-    e_metge1_k13 <- -1.430
+    cov_metge1_k13 <- -1.430
     label("Log-hazard coefficient on k13 for NO metastases at baseline, applied to (1 - MET_GE1); both arms (unitless)") # Table 2 dose-dependent model: beta METAS on k13 = -1.430 (-2.398, -0.489)
 
     # Background mortality for stable disease -> death (k16), fixed to the
@@ -272,7 +272,7 @@ Liu_2023_bintrafuspAlfa_multistate_dose <- function() {
     # 1e-16 offset is the control stream's DEL guard: with shape < 1 the
     # hazard is infinite at t = 0, although its integral is finite.
     k13 <- scale13 * shape13 * (scale13 * (t + 1e-16))^(shape13 - 1) *
-      exp(e_metge1_k13 * (1 - MET_GE1))
+      exp(cov_metge1_k13 * (1 - MET_GE1))
     k36 <- scale36 * shape36 * (scale36 * (t + 1e-16))^(shape36 - 1)
 
     # Dropout completely at random from stable, progression and unknown

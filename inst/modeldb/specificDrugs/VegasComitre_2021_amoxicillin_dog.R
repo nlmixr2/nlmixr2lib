@@ -158,9 +158,9 @@ VegasComitre_2021_amoxicillin_dog <- function() {
 
     # --- Critical-illness effects, exponential on the log scale (Table 4
     # footnote: sick-dog Cl = healthy Cl * exp(-0.829) = 0.147 L/kg/h).
-    e_dis_critill_cl <- -0.829
+    cov_dis_critill_cl <- -0.829
     label("Log-scale effect of critical illness on clearance (unitless)") # Table 4 theta(Health) on Cl = -0.829 [bootstrap -0.795 (-0.975, -0.570)]
-    e_dis_critill_q <- -9.946
+    cov_dis_critill_q <- -9.946
     label("Log-scale effect of critical illness on superficial intercompartmental clearance (unitless)") # Table 4 theta(Health) on Cl2 = -9.946 [bootstrap -8.665 (-11.989, -6.910)]
 
     # --- Between-subject variability. Table 4 reports CV%; Eq. (2) defines
@@ -202,9 +202,9 @@ VegasComitre_2021_amoxicillin_dog <- function() {
 
     # 2. Individual parameters (Eq. 1, P_i = tvP * exp(eta_Pi)); critical
     #    illness enters exponentially on Cl and Cl2.
-    cl <- exp(lcl + etalcl + iov_cl + e_dis_critill_cl * DIS_CRITILL)
+    cl <- exp(lcl + etalcl + iov_cl + cov_dis_critill_cl * DIS_CRITILL)
     vc <- exp(lvc + etalvc)
-    q <- exp(lq + etalq + e_dis_critill_q * DIS_CRITILL)
+    q <- exp(lq + etalq + cov_dis_critill_q * DIS_CRITILL)
     vp <- exp(lvp + etalvp)
     q2 <- exp(lq2)
     vp2 <- exp(lvp2)

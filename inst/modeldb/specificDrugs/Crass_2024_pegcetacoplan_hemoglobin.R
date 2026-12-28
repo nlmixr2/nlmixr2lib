@@ -45,7 +45,7 @@ Crass_2024_pegcetacoplan_hemoglobin <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (non-PNH participant)",
-      notes = "Time-fixed per subject. Enters only the carried-forward PK layer, where it applies the fractional clearance increase e_dis_pnh_cl = 0.257. Every subject in the hemoglobin PK/PD analysis set is a patient with PNH (DIS_PNH = 1), so the term is inert in this cohort; it is retained so the PK layer is byte-for-byte the same structure as the parent model `Crass_2024_pegcetacoplan`.",
+      notes = "Time-fixed per subject. Enters only the carried-forward PK layer, where it applies the fractional clearance increase cov_dis_pnh_cl = 0.257. Every subject in the hemoglobin PK/PD analysis set is a patient with PNH (DIS_PNH = 1), so the term is inert in this cohort; it is retained so the PK layer is byte-for-byte the same structure as the parent model `Crass_2024_pegcetacoplan`.",
       source_name = "PNH"
     ),
     FORM_PEGCET_LYOPHILIZED = list(
@@ -69,7 +69,7 @@ Crass_2024_pegcetacoplan_hemoglobin <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male)",
-      notes = "Time-fixed per subject. Applies a fractional change to the maximal hemoglobin response, `emax * (1 + e_sexf_emax * SEXF)` with e_sexf_emax = -0.337 (ESM Table 1 Hb control stream TVEMAX line; ESM Table 4 theta 7). The source column is already coded SEXF (1 = female), matching the canonical orientation directly, so no value transformation is needed. At the reference CrCl of 120 mL/min this gives a 33.8% maximal increase in females versus 51.0% in males (Crass 2024 Sect. 3.4.2). The PK/PD analysis set is 56% female (Sect. 3.1.2).",
+      notes = "Time-fixed per subject. Applies a fractional change to the maximal hemoglobin response, `emax * (1 + cov_sexf_emax * SEXF)` with cov_sexf_emax = -0.337 (ESM Table 1 Hb control stream TVEMAX line; ESM Table 4 theta 7). The source column is already coded SEXF (1 = female), matching the canonical orientation directly, so no value transformation is needed. At the reference CrCl of 120 mL/min this gives a 33.8% maximal increase in females versus 51.0% in males (Crass 2024 Sect. 3.4.2). The PK/PD analysis set is 56% female (Sect. 3.1.2).",
       source_name = "SEXF"
     ),
     CONMED_ECULIZUMAB_BL = list(
@@ -77,7 +77,7 @@ Crass_2024_pegcetacoplan_hemoglobin <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (eculizumab-naive at baseline; the PADDOCK, PALOMINO, and PRINCE cohorts)",
-      notes = "Time-fixed per subject. Present in the source TVEMAX line as `TVEMAX = TVEMAX*(1+THETA(7)*SEXF)*(1+THETA(8)*BECU)` with THETA(8) entered as `(0 FIX)` in ESM Table 1, so the baseline-eculizumab effect on the maximal hemoglobin response is fixed at zero and is not reported in ESM Table 4. The term is retained in the model with `e_conmed_eculizumab_bl_emax <- fixed(0)` so the structural form matches the published control stream and the fixed status is visible; it is what makes Crass 2024 Table 2 report the same 51% Emax for eculizumab-naive and eculizumab-treated patients. The PK/PD analysis set is 54% eculizumab-treated / 46% eculizumab-naive at baseline (Sect. 3.1.2).",
+      notes = "Time-fixed per subject. Present in the source TVEMAX line as `TVEMAX = TVEMAX*(1+THETA(7)*SEXF)*(1+THETA(8)*BECU)` with THETA(8) entered as `(0 FIX)` in ESM Table 1, so the baseline-eculizumab effect on the maximal hemoglobin response is fixed at zero and is not reported in ESM Table 4. The term is retained in the model with `cov_conmed_eculizumab_bl_emax <- fixed(0)` so the structural form matches the published control stream and the fixed status is visible; it is what makes Crass 2024 Table 2 report the same 51% Emax for eculizumab-naive and eculizumab-treated patients. The PK/PD analysis set is 54% eculizumab-treated / 46% eculizumab-naive at baseline (Sect. 3.1.2).",
       source_name = "BECU"
     )
   )
@@ -130,10 +130,10 @@ Crass_2024_pegcetacoplan_hemoglobin <- function() {
     lvc <- fixed(log(3.96)); label("Central volume of distribution in a 70 kg participant (L)") # ESM Table 3, theta 2 (carried from the population PK model)
     lka <- fixed(log(0.0370)); label("First-order transit / absorption rate constant (1/h)") # ESM Table 3, theta 3 (carried from the population PK model)
     lfdepot <- fixed(log(0.758)); label("Subcutaneous bioavailability, solution formulations (fraction)") # ESM Table 3, theta 4 (carried from the population PK model)
-    e_wt_cl <- fixed(0.646); label("Body-weight power exponent on clearance (unitless)")   # ESM Table 3, theta 10 (carried from the population PK model)
-    e_wt_vc <- fixed(0.809); label("Body-weight power exponent on central volume (unitless)") # ESM Table 3, theta 11 (carried from the population PK model)
-    e_dis_pnh_cl <- fixed(0.257); label("Fractional change in clearance in PNH patients (unitless)") # ESM Table 3, theta 9 (carried from the population PK model)
-    e_form_pegcet_lyophilized_fdepot <- fixed(0.220); label("Fractional change in SC bioavailability, lyophilized powder (unitless)") # ESM Table 3, theta 8 (carried from the population PK model)
+    cov_wt_cl <- fixed(0.646); label("Body-weight power exponent on clearance (unitless)")   # ESM Table 3, theta 10 (carried from the population PK model)
+    cov_wt_vc <- fixed(0.809); label("Body-weight power exponent on central volume (unitless)") # ESM Table 3, theta 11 (carried from the population PK model)
+    cov_dis_pnh_cl <- fixed(0.257); label("Fractional change in clearance in PNH patients (unitless)") # ESM Table 3, theta 9 (carried from the population PK model)
+    cov_form_pegcet_lyophilized_fdepot <- fixed(0.220); label("Fractional change in SC bioavailability, lyophilized powder (unitless)") # ESM Table 3, theta 8 (carried from the population PK model)
 
     # -----------------------------------------------------------------
     # Hemoglobin PK/PD structural parameters. ESM Table 4 "Parameter
@@ -146,13 +146,13 @@ Crass_2024_pegcetacoplan_hemoglobin <- function() {
 
     # -----------------------------------------------------------------
     # Covariate effects on the maximal hemoglobin response.
-    e_crcl_emax <- 0.641; label("Power exponent of baseline creatinine clearance on Emax (unitless)") # ESM Table 4, theta 6 "CrCl on Emax" 0.641 (95% CI 0.433-0.850)
-    e_sexf_emax <- -0.337; label("Fractional change in Emax for female sex (unitless)")    # ESM Table 4, theta 7 "Female sex on Emax" -0.337 (95% CI -0.457 to -0.218)
+    cov_crcl_emax <- 0.641; label("Power exponent of baseline creatinine clearance on Emax (unitless)") # ESM Table 4, theta 6 "CrCl on Emax" 0.641 (95% CI 0.433-0.850)
+    cov_sexf_emax <- -0.337; label("Fractional change in Emax for female sex (unitless)")    # ESM Table 4, theta 7 "Female sex on Emax" -0.337 (95% CI -0.457 to -0.218)
     # THETA(8) is entered as `(0 FIX)` in the ESM Table 1 Hb control
     # stream and is absent from ESM Table 4, which is why Crass 2024
     # Table 2 reports an identical 51% Emax for eculizumab-naive and
     # eculizumab-treated patients.
-    e_conmed_eculizumab_bl_emax <- fixed(0); label("Fractional change in Emax for baseline eculizumab treatment (unitless)") # ESM Table 1 Hb control stream $THETA line 8 "(0 FIX) ;8 BECU ON EMAX"
+    cov_conmed_eculizumab_bl_emax <- fixed(0); label("Fractional change in Emax for baseline eculizumab treatment (unitless)") # ESM Table 1 Hb control stream $THETA line 8 "(0 FIX) ;8 BECU ON EMAX"
 
     # -----------------------------------------------------------------
     # Inter-individual variability, PK layer: carried forward from the
@@ -191,8 +191,8 @@ Crass_2024_pegcetacoplan_hemoglobin <- function() {
     # enters the prediction; the hemoglobin response is computed
     # algebraically in $ERROR. That inert state is therefore not
     # carried here.
-    cl <- exp(lcl + etalcl) * (1 + e_dis_pnh_cl * DIS_PNH) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (1 + cov_dis_pnh_cl * DIS_PNH) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     ka <- exp(lka + etalka)
     kel <- cl / vc
 
@@ -201,7 +201,7 @@ Crass_2024_pegcetacoplan_hemoglobin <- function() {
     d/dt(central) <- ka * transit1 - kel * central
 
     f(depot) <- exp(lfdepot) *
-      (1 + e_form_pegcet_lyophilized_fdepot * FORM_PEGCET_LYOPHILIZED)
+      (1 + cov_form_pegcet_lyophilized_fdepot * FORM_PEGCET_LYOPHILIZED)
 
     # Pegcetacoplan serum concentration in ug/mL; the driver of the
     # hemoglobin response. Reported as an output column but not fitted
@@ -223,9 +223,9 @@ Crass_2024_pegcetacoplan_hemoglobin <- function() {
     # The creatinine-clearance reference is MCRCL = 120 mL/min.
     rbase <- exp(lrbase + etalrbase)
     emax <- exp(lemax + etalemax) *
-      (CRCL / 120)^e_crcl_emax *
-      (1 + e_sexf_emax * SEXF) *
-      (1 + e_conmed_eculizumab_bl_emax * CONMED_ECULIZUMAB_BL)
+      (CRCL / 120)^cov_crcl_emax *
+      (1 + cov_sexf_emax * SEXF) *
+      (1 + cov_conmed_eculizumab_bl_emax * CONMED_ECULIZUMAB_BL)
     ec50 <- exp(lec50 + etalec50)
     hill <- exp(lhill)
 

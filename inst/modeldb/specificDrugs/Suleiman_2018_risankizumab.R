@@ -68,9 +68,9 @@ Suleiman_2018_risankizumab <- function() {
     # Covariate effects (Suleiman 2018 Table 3; power exponents on covariates
     # normalized to their reference values, per Eq. 3 and Eq. 4). One exponent
     # is shared between CL and Q; another is shared between Vc and Vp.
-    e_wt_cl_q  <-  0.93;   label("Shared power exponent of body weight on CL and Q (unitless)")   # Suleiman 2018 Table 3
-    e_wt_vc_vp <-  0.99;   label("Shared power exponent of body weight on Vc and Vp (unitless)")  # Suleiman 2018 Table 3
-    e_alb_cl   <- -1.54;   label("Power exponent of serum albumin on CL (unitless)")              # Suleiman 2018 Table 3
+    cov_wt_cl_q  <-  0.93;   label("Shared power exponent of body weight on CL and Q (unitless)")   # Suleiman 2018 Table 3
+    cov_wt_vc_vp <-  0.99;   label("Shared power exponent of body weight on Vc and Vp (unitless)")  # Suleiman 2018 Table 3
+    cov_alb_cl   <- -1.54;   label("Power exponent of serum albumin on CL (unitless)")              # Suleiman 2018 Table 3
 
     # IIV. Table 3 reports %CV for the log-normal IIV entries with
     #   %CV = SQRT[exp(omega^2) - 1] * 100  (Table 3 footnote b),
@@ -109,12 +109,12 @@ Suleiman_2018_risankizumab <- function() {
     # forms per Suleiman 2018 Eq. 3 (WT on CL, Q, Vc, Vp with two shared
     # exponents) and Eq. 4 (ALB on CL).
     cl <- exp(lcl + etalcl) *
-      (WT  / 70)^e_wt_cl_q *
-      (ALB / 40)^e_alb_cl
+      (WT  / 70)^cov_wt_cl_q *
+      (ALB / 40)^cov_alb_cl
 
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp
-    q  <- exp(lq)           * (WT / 70)^e_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp
+    q  <- exp(lq)           * (WT / 70)^cov_wt_cl_q
     ka <- exp(lka + etalka)
 
     kel <- cl / vc

@@ -82,10 +82,10 @@ Smit_2021_vancomycin <- function() {
     lvp <- log(12.3); label("Peripheral volume at WT = 22.1 kg (L)") # Table II TVV2 12.3 L (RSE 6%)
 
     # Covariate exponents
-    e_wt_cl <- 0.745; label("Power exponent on (WT/22.1) for CL (unitless)") # Table II theta1 0.745 (RSE 2%)
-    e_wt_q <- 0.599; label("Power exponent on (WT/22.1) for Q (unitless)") # Table II theta2 0.599 (RSE 9%)
-    e_wt_vc_vp <- fixed(1); label("Exponent on (WT/22.1) for V1 and V2 (unitless)") # Table II TVV1/TVV2 x (TBW/22.1), linear; supplement control stream THETA(7) (1) FIX
-    e_crcl_cl <- fixed(1); label("Exponent on (min(CRCL,120)/100) for CL (unitless)") # Table II TVCL x (SCHW/100), linear; supplement control stream THETA(5) (1) FIX
+    cov_wt_cl <- 0.745; label("Power exponent on (WT/22.1) for CL (unitless)") # Table II theta1 0.745 (RSE 2%)
+    cov_wt_q <- 0.599; label("Power exponent on (WT/22.1) for Q (unitless)") # Table II theta2 0.599 (RSE 9%)
+    cov_wt_vc_vp <- fixed(1); label("Exponent on (WT/22.1) for V1 and V2 (unitless)") # Table II TVV1/TVV2 x (TBW/22.1), linear; supplement control stream THETA(7) (1) FIX
+    cov_crcl_cl <- fixed(1); label("Exponent on (min(CRCL,120)/100) for CL (unitless)") # Table II TVCL x (SCHW/100), linear; supplement control stream THETA(5) (1) FIX
 
     # Between-subject variability (Table II, as CV%; footnote c: CV = sqrt(exp(omega^2) - 1),
     # so omega^2 = log(CV^2 + 1)). Covariance printed directly on the omega scale.
@@ -107,10 +107,10 @@ Smit_2021_vancomycin <- function() {
     crcl_cap <- min(CRCL, 120)
 
     # Individual PK parameters (Table II; supplement control stream $PK)
-    cl <- exp(lcl + etalcl) * (WT / 22.1)^e_wt_cl * (crcl_cap / 100)^e_crcl_cl
-    vc <- exp(lvc) * (WT / 22.1)^e_wt_vc_vp
-    q <- exp(lq) * (WT / 22.1)^e_wt_q
-    vp <- exp(lvp + etalvp) * (WT / 22.1)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 22.1)^cov_wt_cl * (crcl_cap / 100)^cov_crcl_cl
+    vc <- exp(lvc) * (WT / 22.1)^cov_wt_vc_vp
+    q <- exp(lq) * (WT / 22.1)^cov_wt_q
+    vp <- exp(lvp + etalvp) * (WT / 22.1)^cov_wt_vc_vp
 
     kel <- cl / vc
     k12 <- q / vc

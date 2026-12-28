@@ -8,6 +8,8 @@ Rodrigues_2017_oxcarbazepine <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("lkbt")
+
   compartmentData <- list(
     depot = list(analyte = "oxcarbazepine", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "oxcarbazepine", units = "mg", specimen = "plasma", verified = FALSE),
@@ -82,17 +84,17 @@ Rodrigues_2017_oxcarbazepine <- function() {
     # Empirical allometric exponents on the four weight-scaled parameters.
     # Reported as estimated point values (with RSEs), not "FIX" -- these are
     # NOT wrapped in fixed().
-    e_wt_cl     <- 0.798;  label("Allometric exponent on CL_OXC/F (unitless)")                                  # Rodrigues 2017 Table 3, empirical model: theta_WT_CLOXC = 0.798, RSE 26%
-    e_wt_vc     <- 2.4;    label("Allometric exponent on Vc_OXC/F (unitless)")                                  # Rodrigues 2017 Table 3, empirical model: theta_WT_VcOXC = 2.4, RSE 17%
-    e_wt_cl_mhd <- 0.549;  label("Allometric exponent on CL_MHD/F (unitless)")                                  # Rodrigues 2017 Table 3, empirical model: theta_WT_CLMHD = 0.549, RSE 21%
-    e_wt_vc_mhd <- 1.09;   label("Allometric exponent on Vc_MHD/F (unitless)")                                  # Rodrigues 2017 Table 3, empirical model: theta_WT_VcMHD = 1.09, RSE 13%
+    cov_wt_cl     <- 0.798;  label("Allometric exponent on CL_OXC/F (unitless)")                                  # Rodrigues 2017 Table 3, empirical model: theta_WT_CLOXC = 0.798, RSE 26%
+    cov_wt_vc     <- 2.4;    label("Allometric exponent on Vc_OXC/F (unitless)")                                  # Rodrigues 2017 Table 3, empirical model: theta_WT_VcOXC = 2.4, RSE 17%
+    cov_wt_cl_mhd <- 0.549;  label("Allometric exponent on CL_MHD/F (unitless)")                                  # Rodrigues 2017 Table 3, empirical model: theta_WT_CLMHD = 0.549, RSE 21%
+    cov_wt_vc_mhd <- 1.09;   label("Allometric exponent on Vc_MHD/F (unitless)")                                  # Rodrigues 2017 Table 3, empirical model: theta_WT_VcMHD = 1.09, RSE 13%
 
     # EIAED comedication effect on CL_MHD/F. Source coefficient is on the
     # absence-of-EIAED indicator (MED in the paper), so the model() block
     # applies it via (1 - CONMED_EIAED). Negative sign reduces CL_MHD when
     # EIAEDs are absent (Rodrigues 2017 Discussion: "EIAEDs increased MHD
     # clearance by 29.3%", i.e. 4.11/3.18 = 1.293).
-    e_eiaed_cl_mhd <- -0.257; label("Exponential coefficient on absence-of-EIAED for CL_MHD/F (unitless)")      # Rodrigues 2017 Table 3, empirical model: theta_nEIAEDs_CLMHD = -0.257, RSE 42%
+    cov_eiaed_cl_mhd <- -0.257; label("Exponential coefficient on absence-of-EIAED for CL_MHD/F (unitless)")      # Rodrigues 2017 Table 3, empirical model: theta_nEIAEDs_CLMHD = -0.257, RSE 42%
 
     # IIV. Rodrigues 2017 reports omega values on the log-scale (consistent
     # with the exponential IIV model in Eq. 1: theta_i = theta_TV * exp(eta_i)
@@ -125,17 +127,17 @@ Rodrigues_2017_oxcarbazepine <- function() {
     # Individual parameters - parent OXC. Q_OXC/F and Vp_OXC/F are NOT
     # weight-scaled in the final empirical model.
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / ref_wt)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / ref_wt)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / ref_wt)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / ref_wt)^cov_wt_vc
     q  <- exp(lq  + etalq)
     vp <- exp(lvp + etalvp)
 
     # Individual parameters - MHD metabolite. The EIAED effect from Table 3
     # is on the ABSENCE-of-EIAED indicator; convert from canonical
     # CONMED_EIAED (1 = on EIAED) via (1 - CONMED_EIAED).
-    cl_mhd <- exp(lcl_mhd + etalcl_mhd + e_eiaed_cl_mhd * (1 - CONMED_EIAED)) *
-              (WT / ref_wt)^e_wt_cl_mhd
-    vc_mhd <- exp(lvc_mhd + etalvc_mhd) * (WT / ref_wt)^e_wt_vc_mhd
+    cl_mhd <- exp(lcl_mhd + etalcl_mhd + cov_eiaed_cl_mhd * (1 - CONMED_EIAED)) *
+              (WT / ref_wt)^cov_wt_cl_mhd
+    vc_mhd <- exp(lvc_mhd + etalvc_mhd) * (WT / ref_wt)^cov_wt_vc_mhd
 
     # Back-transformation rate (1/h).
     kbt <- exp(lkbt + etalkbt)

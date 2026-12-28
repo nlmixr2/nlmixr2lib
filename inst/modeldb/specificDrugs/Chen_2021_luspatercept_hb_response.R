@@ -3,7 +3,7 @@ Chen_2021_luspatercept_hb_response <- function() {
     "Landmark binomial logistic-regression exposure-response model relating the steady-state luspatercept AUC of the starting dose ",
     "to the probability of a >= 1 g/dL increase in trough hemoglobin on day 21 of the first dosing interval in adults with ",
     "beta-thalassemia and a low transfusion burden (< 12 RBC units/24 weeks) (Chen 2021, Figure 2B; n = 70, pooled phase 2 and 3). ",
-    "prob = expit(logit_ref + e_auc_logit * AUCss), with the slope taken from the printed odds ratio of 3.73 per 50 ug*day/mL and ",
+    "prob = expit(logit_ref + cov_auc_logit * AUCss), with the slope taken from the printed odds ratio of 3.73 per 50 ug*day/mL and ",
     "the intercept digitized from the fitted curve in Figure 2B. There is no PK layer and no ODE: exposure is supplied as the ",
     "AUC_LUSP data column (starting dose / individual CL/F from Chen_2021_luspatercept). No random effects and no residual error ",
     "are estimated (Bernoulli likelihood). One of four exposure-response models in the Chen_2021_luspatercept_* family."
@@ -51,7 +51,7 @@ Chen_2021_luspatercept_hb_response <- function() {
   ini({
     # Chen 2021 Figure 2B: univariate logistic regression
     #
-    #   logit(p) = logit_ref + e_auc_logit * AUCss
+    #   logit(p) = logit_ref + cov_auc_logit * AUCss
     #
     # The panel prints OR = 3.73 and the caption defines 'OR, odds ratio for
     # 50 units of AUCss', so the slope is log(3.73)/50 = 0.02633 per
@@ -62,7 +62,7 @@ Chen_2021_luspatercept_hb_response <- function() {
     # on-curve nodes gives slope 0.02613 (0.8% from the printed OR) and
     # intercept -3.580. See the vignette source trace.
     logit_ref <- -3.593; label("Logit of the probability of a >= 1 g/dL day-21 hemoglobin increase extrapolated to zero luspatercept exposure (unitless)")  # digitized from Figure 2B fitted curve (not printed); see vignette
-    e_auc_logit <- 0.02633; label("Log-odds of a >= 1 g/dL day-21 hemoglobin increase per 1 ug*day/mL of luspatercept AUCss (unitless)")  # Figure 2B: OR = 3.73 per 50 ug*day/mL; log(3.73)/50
+    cov_auc_logit <- 0.02633; label("Log-odds of a >= 1 g/dL day-21 hemoglobin increase per 1 ug*day/mL of luspatercept AUCss (unitless)")  # Figure 2B: OR = 3.73 per 50 ug*day/mL; log(3.73)/50
 
     # No between-subject variability and no residual error in the source
     # (Bernoulli likelihood). The tiny fixed additive residual exists only so
@@ -71,7 +71,7 @@ Chen_2021_luspatercept_hb_response <- function() {
   })
 
   model({
-    logit_hb_increase_1g <- logit_ref + e_auc_logit * AUC_LUSP
+    logit_hb_increase_1g <- logit_ref + cov_auc_logit * AUC_LUSP
     prob_hb_increase_1g <- expit(logit_hb_increase_1g)
     prob_hb_increase_1g ~ add(addSd_prob_hb_increase_1g)
   })

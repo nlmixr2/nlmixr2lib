@@ -95,8 +95,8 @@ collects them in one place.
 |----------------------|-------|-----------------|
 | `lcl` (CL at 1.12 kg) | `log(0.0737)` L/h | Table 2, row `CL [L/h] = CL_p`, final-model estimate 0.0737 (RSE 13%); restated in the Abstract as "73.7 mL/h for a neonate weighing 1.1 kg" |
 | `lvc` (V at 1.12 kg) | `log(1.03)` L | Table 2, row `V [L] = V_p`, final-model estimate 1.03 (RSE 21%); restated in the Abstract as "1.03 L for a neonate weighing 1.1 kg" |
-| `e_wt_cl` | 1.69 | Table 2, row `CL_i = CL_p x (WT_i/Median WT)^theta_WT`, theta_WT = 1.69 (RSE 10%); Results: power function of actual body weight on CL, p < .001, -116 points in objective function value |
-| `e_wt_vc` | `fixed(1)` | Table 2 prints the volume row as `V_i = V_p x (WT_i/Median WT)` with no exponent; Results: the estimated volume exponent "was close to 1", a linear form fitted equally well (+0.2 points in objective function value) "and was therefore carried forward" |
+| `cov_wt_cl` | 1.69 | Table 2, row `CL_i = CL_p x (WT_i/Median WT)^theta_WT`, theta_WT = 1.69 (RSE 10%); Results: power function of actual body weight on CL, p < .001, -116 points in objective function value |
+| `cov_wt_vc` | `fixed(1)` | Table 2 prints the volume row as `V_i = V_p x (WT_i/Median WT)` with no exponent; Results: the estimated volume exponent "was close to 1", a linear form fitted equally well (+0.2 points in objective function value) "and was therefore carried forward" |
 | Covariate centring, 1.12 kg | 1.12 kg | Table 2 footnote: "p, population mean value of a parameter for an individual with body weight of 1.12 kg ... WT, actual body weight (median WT = 1.12 kg)" |
 | `etalcl` | 0.844561 (omega = 0.919) | Table 2, row `On CL [%]` = 91.9 (RSE 15%, eta shrinkage 8%); scale convention established below |
 | `etalvc` | 0.451584 (omega = 0.672) | Table 2, row `On V [%]` = 67.2 (RSE 16%, eta shrinkage 17%); scale convention established below |
@@ -765,7 +765,7 @@ functions, not merely the value at the centring weight.
 * **Volume exponent encoded as `fixed(1)`.** The Results section describes
   estimating a power exponent on volume, finding it "close to 1", then testing
   and carrying forward the linear form. The linear form is therefore a
-  modelling decision rather than an estimate, and `e_wt_vc <- fixed(1)`
+  modelling decision rather than an estimate, and `cov_wt_vc <- fixed(1)`
   preserves that. The value of the estimated exponent that preceded the
   decision is not reported.
 

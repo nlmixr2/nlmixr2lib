@@ -1,0 +1,17 @@
+names:
+- CONMED_IBUPROFEN
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject is treated with ibuprofen at the time of the record (per postnatal
+  day in the founding model), 0 = not.
+reference_category: 0 (no ibuprofen).
+source_aliases:
+- alias: IBU
+  note: '`IBU` -- used in `vanDonge_2021_creatinine.R` (time-varying, ibuprofen yes/no
+    per day).'
+  from: bullet
+example_models: vanDonge_2021_creatinine.R
+notes: Agent-specific indicator, distinct from the class-level [[CONMED_NSAID]].
+gloss: canonical for concomitant ibuprofen treatment indicator
+section: Concomitant / prior medication

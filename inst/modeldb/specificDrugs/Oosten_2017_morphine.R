@@ -259,9 +259,9 @@ Oosten_2017_morphine <- function() {
     label("Morphine clearance at 70 kg (L/h)") # Table 3: CL,70kg = 91.9 L/h (SIR RSE 3.91%, 95% CI 85.8-99.9). The Discussion quotes 92.9 L/h for the same quantity; 91.9 is the tabulated estimate and is the value that reproduces the paper's own AUC ratios (see vignette Errata)
     lvc <- log(278)
     label("Morphine volume of distribution at 70 kg (L)") # Table 3: V,70kg = 278 L (SIR RSE 12.3%, 95% CI 221-351)
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on morphine clearance (unitless)") # Table 3 footnote c: theory-based exponent 0.75 for clearances
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on morphine volume (unitless)") # Table 3 footnote c: theory-based exponent 1 for volumes
 
     # ================================================================
@@ -302,22 +302,22 @@ Oosten_2017_morphine <- function() {
     label("Common metabolite volume of distribution, M3G arm, at 70 kg (L)") # Table 3: Vmet,70kg = 25.8 L (SIR RSE 6.12%, 95% CI 22.8-29.0); single estimate common to M3G and M6G
     lvc_m6g <- log(25.8)
     label("Common metabolite volume of distribution, M6G arm, at 70 kg (L)") # Table 3: Vmet,70kg = 25.8 L; the same single estimate as lvc_m3g
-    e_wt_cl_m3g <- fixed(0.75)
+    cov_wt_cl_m3g <- fixed(0.75)
     label("Allometric exponent of body weight on M3G clearance (unitless)") # Table 3 footnote d: CLmet = 4.71 * (weight/70)^0.75 * (1 + 0.0128 * (eGFR - 81))
-    e_wt_cl_m6g <- fixed(0.75)
+    cov_wt_cl_m6g <- fixed(0.75)
     label("Allometric exponent of body weight on M6G clearance (unitless)") # Table 3 footnote d; the same theory-based exponent
-    e_wt_vc_m3g <- fixed(1)
+    cov_wt_vc_m3g <- fixed(1)
     label("Allometric exponent of body weight on M3G volume (unitless)") # Table 3 footnote c: theory-based exponent 1 for volumes
-    e_wt_vc_m6g <- fixed(1)
+    cov_wt_vc_m6g <- fixed(1)
     label("Allometric exponent of body weight on M6G volume (unitless)") # Table 3 footnote c; the same theory-based exponent
 
     # eGFR on metabolite clearance. LINEAR, not power: a fractional
     # change per mL/min/1.73 m^2 relative to the value at the median
     # eGFR of 81 (Table 3 row 'eGFR on CLmet,70kg').
-    e_crcl_cl_m3g <- 0.0128
+    cov_crcl_cl_m3g <- 0.0128
     label("Fractional change in M3G clearance per mL/min/1.73 m^2 of eGFR above 81 (unitless)") # Table 3: 0.0128 (SIR RSE 12.9%, 95% CI 0.00924-0.0156); single estimate common to both metabolites. Abstract cross-check: 4.71 * 0.0128 * 10 = 0.603 L/h per 10 mL/min/1.73 m^2, as published
-    e_crcl_cl_m6g <- 0.0128
-    label("Fractional change in M6G clearance per mL/min/1.73 m^2 of eGFR above 81 (unitless)") # Table 3: 0.0128; the same single estimate as e_crcl_cl_m3g
+    cov_crcl_cl_m6g <- 0.0128
+    label("Fractional change in M6G clearance per mL/min/1.73 m^2 of eGFR above 81 (unitless)") # Table 3: 0.0128; the same single estimate as cov_crcl_cl_m3g
 
     # ================================================================
     # Interindividual variability. Table 3 reports each as a per cent
@@ -423,20 +423,20 @@ Oosten_2017_morphine <- function() {
     # ------------------------------------------------------------
     # Morphine disposition with allometric body weight.
     # ------------------------------------------------------------
-    cl <- exp(lcl + etalcl) * (WT / wt_ref)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / wt_ref)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / wt_ref)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / wt_ref)^cov_wt_vc
 
     # ------------------------------------------------------------
     # Metabolite disposition: one common typical value per parameter,
     # separate random effects, allometric weight, and a LINEAR eGFR
     # effect on clearance (Table 3 footnote d).
     # ------------------------------------------------------------
-    egfr_factor_m3g <- 1 + e_crcl_cl_m3g * (egfr_use - egfr_ref)
-    egfr_factor_m6g <- 1 + e_crcl_cl_m6g * (egfr_use - egfr_ref)
-    cl_m3g <- exp(lcl_m3g + etalcl_m3g) * (WT / wt_ref)^e_wt_cl_m3g * egfr_factor_m3g
-    cl_m6g <- exp(lcl_m6g + etalcl_m6g) * (WT / wt_ref)^e_wt_cl_m6g * egfr_factor_m6g
-    vc_m3g <- exp(lvc_m3g + etalvc_m3g) * (WT / wt_ref)^e_wt_vc_m3g
-    vc_m6g <- exp(lvc_m6g + etalvc_m6g) * (WT / wt_ref)^e_wt_vc_m6g
+    egfr_factor_m3g <- 1 + cov_crcl_cl_m3g * (egfr_use - egfr_ref)
+    egfr_factor_m6g <- 1 + cov_crcl_cl_m6g * (egfr_use - egfr_ref)
+    cl_m3g <- exp(lcl_m3g + etalcl_m3g) * (WT / wt_ref)^cov_wt_cl_m3g * egfr_factor_m3g
+    cl_m6g <- exp(lcl_m6g + etalcl_m6g) * (WT / wt_ref)^cov_wt_cl_m6g * egfr_factor_m6g
+    vc_m3g <- exp(lvc_m3g + etalvc_m3g) * (WT / wt_ref)^cov_wt_vc_m3g
+    vc_m6g <- exp(lvc_m6g + etalvc_m6g) * (WT / wt_ref)^cov_wt_vc_m6g
 
     # ------------------------------------------------------------
     # Fluxes. Amounts are nmol of free base throughout, so the 1:1

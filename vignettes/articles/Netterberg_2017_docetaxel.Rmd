@@ -54,12 +54,12 @@ The per-parameter origin is recorded as an in-file comment next to each `ini()` 
 | `lmt`                | log(84.1791) | `.mod` $THETA(2) "MT"; `.lst` TH 2 = 84.2 |
 | `lsl` (post-MW conversion) | log(15.5711/808*1000) = log(19.27) | `.mod` $THETA(3) "SL" = 15.5711 L/umol; `.mod` $PK `SL = THETA(3)/808*1000`; docetaxel MW 808 g/mol |
 | `lpo`                | log(0.144543) | `.mod` $THETA(4) "PO"; `.lst` TH 4 = 0.145 |
-| `e_aag_sl`           | -0.350693 | `.mod` $THETA(6) "SLAAG"; `.lst` TH 6 = -0.351 |
-| `e_pc_ba`            | -0.146837 | `.mod` $THETA(7) "BAPC"; `.lst` TH 7 = -0.147 |
-| `e_ecogge1_ba`       | 0.130406 | `.mod` $THETA(8) "BAPERF"; `.lst` TH 8 = 0.130 |
-| `e_aag_low_ba`       | 0.174677 | `.mod` $THETA(9) "BAAAG LE medAAG"; `.lst` TH 9 = 0.175 |
-| `e_aag_high_ba`      | 0.494618 | `.mod` $THETA(10) "BAAAG GT medAAG"; `.lst` TH10 = 0.495 |
-| `e_sexf_ba`          | -0.121451 | `.mod` $THETA(11) "BASEX"; `.lst` TH11 = -0.121 |
+| `cov_aag_sl`           | -0.350693 | `.mod` $THETA(6) "SLAAG"; `.lst` TH 6 = -0.351 |
+| `cov_pc_ba`            | -0.146837 | `.mod` $THETA(7) "BAPC"; `.lst` TH 7 = -0.147 |
+| `cov_ecogge1_ba`       | 0.130406 | `.mod` $THETA(8) "BAPERF"; `.lst` TH 8 = 0.130 |
+| `cov_aag_low_ba`       | 0.174677 | `.mod` $THETA(9) "BAAAG LE medAAG"; `.lst` TH 9 = 0.175 |
+| `cov_aag_high_ba`      | 0.494618 | `.mod` $THETA(10) "BAAAG GT medAAG"; `.lst` TH10 = 0.495 |
+| `cov_sexf_ba`          | -0.121451 | `.mod` $THETA(11) "BASEX"; `.lst` TH11 = -0.121 |
 | `addSd`              | 0.424093 | `.mod` $THETA(5) "res err"; `.lst` TH 5 = 0.424; with `$SIGMA 1 FIX` and $ERROR `Y = LOG(F) + W*EPS(1)`, this is the SD on log-scale (lnorm) |
 | `etalba`             | 0.0639703 | `.mod` $OMEGA(1,1); `.lst` ETA1 = 6.40e-2 |
 | `etalmt`             | 0.0191785 | `.mod` $OMEGA(2,2); `.lst` ETA2 = 1.92e-2 |

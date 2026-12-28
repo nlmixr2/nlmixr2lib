@@ -47,9 +47,9 @@ and 12 of 32 received Wuzhi capsule, the only co-medication retained on CL/F.
 | `lka` | 4.48 1/h (fixed) | Table II; Methods |
 | `lcl` | 15.5 L/h | Table II; Results equation vi |
 | `lvc` | 174 L | Table II; Results equation vii |
-| `e_wt_cl` | 0.75 (fixed), reference 70 kg | Methods equation iii; equation vi |
-| `e_wt_vc` | 1 (fixed), reference 70 kg | Methods equation iii; equation vii |
-| `e_conmed_wuzhi_cl` | -0.290 | Table II (theta WZ); equation vi |
+| `cov_wt_cl` | 0.75 (fixed), reference 70 kg | Methods equation iii; equation vi |
+| `cov_wt_vc` | 1 (fixed), reference 70 kg | Methods equation iii; equation vii |
+| `cov_conmed_wuzhi_cl` | -0.290 | Table II (theta WZ); equation vi |
 | Wuzhi form `(1 + WZ * theta)` | -- | Methods equation v; equation vi |
 | `etalcl` | 0.172^2 = 0.029584 | Table II (omega CL/F = 0.172, read as SD; see below) |
 | Exponential IIV `A = T(A) * exp(eta)` | -- | Methods equation i |

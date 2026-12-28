@@ -55,8 +55,8 @@ Mosha_2014_lumefantrine <- function() {
         "Time-fixed per subject. Mosha 2014 enrolled 33 pregnant and 22",
         "non-pregnant women (Table 1). The paper applies pregnancy as a",
         "linear-deviation effect on relative bioavailability F1:",
-        "F1_typical = TVF1 * (1 + e_preg_f * PREG) with TVF1 = 1 and",
-        "e_preg_f = -0.33, so pregnant women have a 33% lower typical",
+        "F1_typical = TVF1 * (1 + cov_preg_f * PREG) with TVF1 = 1 and",
+        "cov_preg_f = -0.33, so pregnant women have a 33% lower typical",
         "F1 than non-pregnant women (the published model also retains a",
         "diarrhoea effect on F1 of -84%, but only 2 women in the cohort",
         "had diarrhoea and the diarrhoea covariate is not encoded here",
@@ -152,12 +152,12 @@ Mosha_2014_lumefantrine <- function() {
     lfdepot <- fixed(log(1)) ; label("Relative bioavailability F1 (unitless)") # Mosha 2014 Table 3: F1 = "Fixed at 1"
 
     # Pregnancy covariate effect on F1, applied as a linear-deviation
-    # form F1_typical = TVF1 * (1 + e_preg_f * PREG) per the paper's
+    # form F1_typical = TVF1 * (1 + cov_preg_f * PREG) per the paper's
     # generic covariate-model equation theta = theta_a * (1 + theta_b * X)
     # (Methods, Covariate model). Theta_PregF1 = -0.33 corresponds to a
     # 33% reduction in typical F1 in pregnant women relative to the
     # non-pregnant reference.
-    e_preg_f <- -0.33 ; label("Pregnancy effect on F1: F1_pregnant / F1_nonpregnant - 1 = -0.33 (unitless)") # Mosha 2014 Table 3: theta_PregF1 = -0.33 (RSE 37%; bootstrap -0.31, 95% CI -0.52 to -0.05)
+    cov_preg_f <- -0.33 ; label("Pregnancy effect on F1: F1_pregnant / F1_nonpregnant - 1 = -0.33 (unitless)") # Mosha 2014 Table 3: theta_PregF1 = -0.33 (RSE 37%; bootstrap -0.31, 95% CI -0.52 to -0.05)
 
     # IIV. Mosha 2014 Table 3 column "IIV (%)" reports the F1 IIV as
     # 65% CV. The internal variance for log-normal IIV is recovered by
@@ -193,7 +193,7 @@ Mosha_2014_lumefantrine <- function() {
 
     # Typical relative bioavailability with the linear-deviation
     # pregnancy effect on F1.
-    fdepot_typ <- exp(lfdepot) * (1 + e_preg_f * PREG)
+    fdepot_typ <- exp(lfdepot) * (1 + cov_preg_f * PREG)
 
     # Elimination rate constant.
     kel <- cl / vc

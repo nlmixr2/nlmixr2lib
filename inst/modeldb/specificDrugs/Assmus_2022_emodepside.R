@@ -90,14 +90,14 @@ Assmus_2022_emodepside <- function() {
       description = "Daily emodepside dose per kg body weight",
       units = "mg/kg/day",
       type = "continuous",
-      reference_category = "0.08 mg/kg/day (centring value)",
       notes = paste(
         "Linear effect on the mean transit time centred at 0.08 mg/kg/day",
         "(S1 Code COV4 = 1+THETA(16)*(DOSE_KG - 0.08)): +105% per",
         "mg/kg/day (Table 3). Compute as total daily dose (mg) divided by",
         "body weight (kg); twice-daily 10 mg in a 75 kg adult is",
         "20/75 = 0.267 mg/kg/day. Observed range in the pooled data",
-        "0.012-0.667 mg/kg/day (Discussion)."
+        "0.012-0.667 mg/kg/day (Discussion).",
+        "Reference: 0.08 mg/kg/day (centring value)."
       ),
       source_name = "DOSE_KG"
     ),
@@ -188,25 +188,25 @@ Assmus_2022_emodepside <- function() {
     label("Dried-blood-spot to venous-plasma concentration ratio (unitless)") # Table 3 'Venous plasma-DBS scaling factor (%)' 61.8 (2.9% RSE); S1 Code THETA(9) 0.618
 
     # Allometric exponents, fixed (Methods Eq 4).
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL/F, Q1/F and Q2/F (unitless)") # Methods: 'The exponent n was fixed to 0.75 for all clearance parameters'; S1 Code (WT/75)**0.75
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on Vc/F, Vp1/F and Vp2/F (unitless)") # Methods: 'and to 1 for all volume of distribution parameters'; S1 Code (WT/75)**1.00
 
     # Covariate effects: fractional changes, parameter * (1 + e * covariate).
-    e_form_emodepside_asda_fdepot <- -0.314
+    cov_form_emodepside_asda_fdepot <- -0.314
     label("Fractional change in relative bioavailability for ASD-tablet A versus the LSF solution (unitless)") # Table 3 'Formulation effect on F (%)' ASD-tablet A -31.4 (10.9% RSE); S1 Code THETA(10)
-    e_form_emodepside_asdb_fdepot <- -0.200
+    cov_form_emodepside_asdb_fdepot <- -0.200
     label("Fractional change in relative bioavailability for ASD-tablet B versus the LSF solution (unitless)") # Table 3 'Formulation effect on F (%)' ASD-tablet B -20.0 (18.8% RSE); S1 Code THETA(11)
-    e_form_emodepside_asda_mtt <- 2.43
+    cov_form_emodepside_asda_mtt <- 2.43
     label("Fractional change in mean transit time for ASD-tablet A versus the LSF solution (unitless)") # Table 3 'Formulation effect on MTT(%)' ASD-tablet A 243 (12.2% RSE); S1 Code THETA(12)
-    e_form_emodepside_asdb_mtt <- 1.24
+    cov_form_emodepside_asdb_mtt <- 1.24
     label("Fractional change in mean transit time for ASD-tablet B versus the LSF solution (unitless)") # Table 3 'Formulation effect on MTT(%)' ASD-tablet B 124 (14.9% RSE); S1 Code THETA(13). Results prose says 114%; see vignette
-    e_fed_fdepot <- -0.244
+    cov_fed_fdepot <- -0.244
     label("Fractional change in relative bioavailability when dosed fed (unitless)") # Table 3 'Food intake on F (%)' -24.4 (17.3% RSE); S1 Code THETA(15)
-    e_fed_mtt <- 1.14
+    cov_fed_mtt <- 1.14
     label("Fractional change in mean transit time when dosed fed (unitless)") # Table 3 'Food intake on MTT (%)' 114 (22.6% RSE); S1 Code THETA(14)
-    e_dose_emodepside_mgkgd_mtt <- 1.05
+    cov_dose_emodepside_mgkgd_mtt <- 1.05
     label("Fractional change in mean transit time per mg/kg/day of daily dose above 0.08 mg/kg/day (1/(mg/kg/day))") # Table 3 'Dose on MTT, %per mg/kg/day' 105 (22.3% RSE); S1 Code THETA(16), centred at 0.08
 
     # Inter-individual variability: S1 Code $OMEGA variances. Table 3 prints
@@ -243,23 +243,23 @@ Assmus_2022_emodepside <- function() {
     iov_mtt <- oc1 * etaiov_mtt_1 + oc2 * etaiov_mtt_2
 
     # 2. Individual parameters (S1 Code $PK).
-    cl <- exp(lcl + etalcl) * (WT / 75)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 75)^e_wt_vc
-    q <- exp(lq + etalq) * (WT / 75)^e_wt_cl
-    vp <- exp(lvp) * (WT / 75)^e_wt_vc
-    q2 <- exp(lq2 + etalq2) * (WT / 75)^e_wt_cl
-    vp2 <- exp(lvp2 + etalvp2) * (WT / 75)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 75)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 75)^cov_wt_vc
+    q <- exp(lq + etalq) * (WT / 75)^cov_wt_cl
+    vp <- exp(lvp) * (WT / 75)^cov_wt_vc
+    q2 <- exp(lq2 + etalq2) * (WT / 75)^cov_wt_cl
+    vp2 <- exp(lvp2 + etalvp2) * (WT / 75)^cov_wt_vc
 
     mtt <- exp(lmtt + etalmtt + iov_mtt) *
-      (1 + e_form_emodepside_asda_mtt * FORM_EMODEPSIDE_ASDA) *
-      (1 + e_form_emodepside_asdb_mtt * FORM_EMODEPSIDE_ASDB) *
-      (1 + e_fed_mtt * FED) *
-      (1 + e_dose_emodepside_mgkgd_mtt * (DOSE_EMODEPSIDE_MGKGD - 0.08))
+      (1 + cov_form_emodepside_asda_mtt * FORM_EMODEPSIDE_ASDA) *
+      (1 + cov_form_emodepside_asdb_mtt * FORM_EMODEPSIDE_ASDB) *
+      (1 + cov_fed_mtt * FED) *
+      (1 + cov_dose_emodepside_mgkgd_mtt * (DOSE_EMODEPSIDE_MGKGD - 0.08))
 
     fdepot <- exp(lfdepot + etalfdepot) *
-      (1 + e_form_emodepside_asda_fdepot * FORM_EMODEPSIDE_ASDA) *
-      (1 + e_form_emodepside_asdb_fdepot * FORM_EMODEPSIDE_ASDB) *
-      (1 + e_fed_fdepot * FED)
+      (1 + cov_form_emodepside_asda_fdepot * FORM_EMODEPSIDE_ASDA) *
+      (1 + cov_form_emodepside_asdb_fdepot * FORM_EMODEPSIDE_ASDB) *
+      (1 + cov_fed_fdepot * FED)
 
     # 3. Micro-constants. Four transit compartments (NN = 4) between the
     #    absorption compartment and central; every step uses

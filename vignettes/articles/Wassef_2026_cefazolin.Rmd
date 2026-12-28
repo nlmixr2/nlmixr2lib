@@ -60,13 +60,13 @@ The same information is available programmatically via
 | `lvp` | log(1.1 L) | Table S2 `V2pop` |
 | `lke0` | log(1.91 1/h) | Table S2 `ke0pop` |
 | `lkp_adipose` | log(0.37) | Table S2 `Kppop` |
-| `e_age_cl` | -0.011 /year | Table S2 `beta CL-AGE` |
-| `e_ffm_cl` | 0.0052 /kg | Table S2 `beta CL-FFMAMT` |
-| `e_ffm_trunk_vc` | -0.64 /kg | Table S2 `beta V1-MBDFFMAMT` |
-| `e_muscle_mass_trunk_vc` | 0.69 /kg | Table S2 `beta V1-MBDMSLAMT` |
-| `e_bodywater_pct_vp` | 0.033 /% | Table S2 `beta V2-WTRPER` |
-| `e_wt_ke0` | 0.025 /kg | Table S2 `beta ke0-WTKG` |
-| `e_bodyfat_pct_kp_adipose` | -0.063 /% | Table S2 `beta Kp-FATPER` |
+| `cov_age_cl` | -0.011 /year | Table S2 `beta CL-AGE` |
+| `cov_ffm_cl` | 0.0052 /kg | Table S2 `beta CL-FFMAMT` |
+| `cov_ffm_trunk_vc` | -0.64 /kg | Table S2 `beta V1-MBDFFMAMT` |
+| `cov_muscle_mass_trunk_vc` | 0.69 /kg | Table S2 `beta V1-MBDMSLAMT` |
+| `cov_bodywater_pct_vp` | 0.033 /% | Table S2 `beta V2-WTRPER` |
+| `cov_wt_ke0` | 0.025 /kg | Table S2 `beta ke0-WTKG` |
+| `cov_bodyfat_pct_kp_adipose` | -0.063 /% | Table S2 `beta Kp-FATPER` |
 | `etalcl + etalvc` | 0.27^2, 0.59 x 0.27 x 0.25, 0.25^2 | Table S2 Omega CL, Omega V1, corr(V1, CL) |
 | `etalq`, `etalvp` | 0.41^2, 0.33^2 | Table S2 Omega Q, Omega V2 |
 | `etalke0`, `etalkp_adipose` | 0.68^2, 0.51^2 | Table S2 Omega ke0, Omega Kp |
@@ -340,13 +340,13 @@ no IIV.
 
 ```{r centring}
 mod_centred <- rxode2::rxode(mod) |>
-  rxode2::model(cl <- exp(lcl + etalcl + e_age_cl * (AGE - 46) + e_ffm_cl * (FFM - 65))) |>
-  rxode2::model(vc <- exp(lvc + etalvc + e_ffm_trunk_vc * (FFM_TRUNK - 37.1) +
-                            e_muscle_mass_trunk_vc * (MUSCLE_MASS_TRUNK - 35.4))) |>
-  rxode2::model(vp <- exp(lvp + etalvp + e_bodywater_pct_vp * (BODYWATER_PCT - 42.7))) |>
-  rxode2::model(ke0 <- exp(lke0 + etalke0 + e_wt_ke0 * (WT - 112.9))) |>
+  rxode2::model(cl <- exp(lcl + etalcl + cov_age_cl * (AGE - 46) + cov_ffm_cl * (FFM - 65))) |>
+  rxode2::model(vc <- exp(lvc + etalvc + cov_ffm_trunk_vc * (FFM_TRUNK - 37.1) +
+                            cov_muscle_mass_trunk_vc * (MUSCLE_MASS_TRUNK - 35.4))) |>
+  rxode2::model(vp <- exp(lvp + etalvp + cov_bodywater_pct_vp * (BODYWATER_PCT - 42.7))) |>
+  rxode2::model(ke0 <- exp(lke0 + etalke0 + cov_wt_ke0 * (WT - 112.9))) |>
   rxode2::model(kp_adipose <- exp(lkp_adipose + etalkp_adipose +
-                                    e_bodyfat_pct_kp_adipose * (BODYFAT_PCT - 40.2)))
+                                    cov_bodyfat_pct_kp_adipose * (BODYFAT_PCT - 40.2)))
 
 typ <- function(m, label) {
   s <- rxode2::rxSolve(rxode2::zeroRe(m), events = events, keep = "arm") |> as.data.frame()

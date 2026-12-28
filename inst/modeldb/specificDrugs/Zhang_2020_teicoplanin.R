@@ -95,7 +95,7 @@ Zhang_2020_teicoplanin <- function() {
     # Both are anchored at WT = 0 (and SCr = 0), so these two values are not the
     # values of any real child. The abstract's 'clearance ... 0.694 L/h' drops a
     # zero: Table 2 and the equation both give 0.0694, and only 0.0694
-    # reproduces the abstract's own '0.784 L/h/70 kg' (see e_creat_cl below).
+    # reproduces the abstract's own '0.784 L/h/70 kg' (see cov_creat_cl below).
     lcl <- log(0.0694); label("Clearance at WT = 0 and SCr = 0 (L/h)")                 # Table 2: CL = 0.0694 L/h (RSE 11.3%; bootstrap mean 0.0718, 95% CI 0.0453-0.0983)
     lvc <- log(1.39); label("Volume of distribution at WT = 0 (L)")                  # Table 2: Vd = 1.39 L (RSE 11.0%; bootstrap mean 1.77, 95% CI 1.34-2.20)
 
@@ -109,9 +109,9 @@ Zhang_2020_teicoplanin <- function() {
     #     (Abstract: '0.784 L/h/70 kg'); the power reading gives 0.889.
     #   Vd at WT 16.71 = 1.39 * 1.75 = 2.43 L = 0.146 L/kg
     #     (Discussion: 'Vd in this study (0.15 L/kg)'); the power reading gives 0.083.
-    e_wt_cl <- 2.82; label("Linear slope of CL on WT/16.71 (unitless)")               # Table 2: theta_wt on CL = 2.82 (RSE 20.6%; bootstrap mean 3.62, 95% CI 1.21-6.03)
-    e_creat_cl <- 0.882; label("Base of the exponential SCr effect on CL, theta^(SCr/29.075) (unitless)") # Table 2: theta_SCr on CL = 0.882 (RSE 5.0%; bootstrap mean 0.794, 95% CI 0.688-0.9)
-    e_wt_vc <- 1.75; label("Base of the exponential WT effect on Vd, theta^(WT/16.71) (unitless)")      # Table 2: theta_wt on Vd = 1.75 (RSE 6.3%; bootstrap mean 1.76, 95% CI 1.29-2.23)
+    cov_wt_cl <- 2.82; label("Linear slope of CL on WT/16.71 (unitless)")               # Table 2: theta_wt on CL = 2.82 (RSE 20.6%; bootstrap mean 3.62, 95% CI 1.21-6.03)
+    cov_creat_cl <- 0.882; label("Base of the exponential SCr effect on CL, theta^(SCr/29.075) (unitless)") # Table 2: theta_SCr on CL = 0.882 (RSE 5.0%; bootstrap mean 0.794, 95% CI 0.688-0.9)
+    cov_wt_vc <- 1.75; label("Base of the exponential WT effect on Vd, theta^(WT/16.71) (unitless)")      # Table 2: theta_wt on Vd = 1.75 (RSE 6.3%; bootstrap mean 1.76, 95% CI 1.29-2.23)
 
     # IIV: exponential model (Methods), reported in Table 2 as CV%. Converted with
     # omega^2 = log(1 + CV^2); the paper gives no CI, equation exponent or
@@ -120,9 +120,9 @@ Zhang_2020_teicoplanin <- function() {
     etalvc ~ 0.3163 # Table 2: CV-Vd = 61.0% (RSE 42.5%); log(1 + 0.610^2) = 0.3163
 
     # Residual error: Table 2 reports 'Residual variability (%)', 'CV-sigma' =
-    # 7.0%. The Results say an additive model was selected, and a CV% label on an
-    # additive error means additive on the log-transformed scale, i.e.
-    # proportional on the linear scale. A 7.0 mg/L additive SD is ruled out by
+    # 7.0%. The Results say an additive model was selected; the paper does not
+    # state whether concentrations were log-transformed. Encoded as proportional
+    # because of the CV% label. A 7.0 mg/L additive SD is ruled out by
     # Figure 3: its lower 5th-percentile band stays at 0-5 mg/L, whereas a
     # 7 mg/L additive SD at a median of ~10 mg/L would put it well below zero.
     propSd <- 0.07; label("Proportional residual error (fraction)")                    # Table 2: CV-sigma = 7.0% (RSE 21.9%; bootstrap mean 8.5, 95% CI 5.1-11.9)
@@ -130,8 +130,8 @@ Zhang_2020_teicoplanin <- function() {
   model({
     # Individual PK parameters (Zhang 2020 Results, final-model equations).
     # 16.71 kg and 29.075 umol/L are the model-building cohort means (Table 1).
-    cl <- exp(lcl + etalcl) * (1 + e_wt_cl * WT / 16.71) * e_creat_cl^(CREAT / 29.075)
-    vc <- exp(lvc + etalvc) * e_wt_vc^(WT / 16.71)
+    cl <- exp(lcl + etalcl) * (1 + cov_wt_cl * WT / 16.71) * cov_creat_cl^(CREAT / 29.075)
+    vc <- exp(lvc + etalvc) * cov_wt_vc^(WT / 16.71)
 
     kel <- cl / vc
 

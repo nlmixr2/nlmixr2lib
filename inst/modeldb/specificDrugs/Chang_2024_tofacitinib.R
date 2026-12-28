@@ -138,13 +138,13 @@ Chang_2024_tofacitinib <- function() {
     lvc <- log(89.22); label("Apparent volume of distribution V/F at 46.3 kg (L)")        # Table 3, 'V/F (L)' = 89.22 (RSE 2.55%), SIR 95% CI 86.12-92.91
     ltlag <- log(0.19); label("Absorption lag time (h)")                                  # Table 3, 'Lag time (h)' = 0.19 (RSE 5.02%), SIR 95% CI 0.17-0.20
 
-    e_wt_cl <- 0.31; label("Allometric exponent on (WT/46.3) for CL/F (unitless)")        # Table 3, 'Exponent on CL/F' = 0.31 (RSE 13.40%), SIR 95% CI 0.25-0.37
-    e_wt_vc <- 0.54; label("Allometric exponent on (WT/46.3) for V/F (unitless)")         # Table 3, 'Exponent on V/F' = 0.54 (RSE 9.57%), SIR 95% CI 0.48-0.60
+    cov_wt_cl <- 0.31; label("Allometric exponent on (WT/46.3) for CL/F (unitless)")        # Table 3, 'Exponent on CL/F' = 0.31 (RSE 13.40%), SIR 95% CI 0.25-0.37
+    cov_wt_vc <- 0.54; label("Allometric exponent on (WT/46.3) for V/F (unitless)")         # Table 3, 'Exponent on V/F' = 0.54 (RSE 9.57%), SIR 95% CI 0.48-0.60
 
     # Control stream: KAFORM = 1 + THETA(11) for FORM 4 (solution). Table 3
     # prints THETA(11) itself; see the vignette for why 1.64 is the fractional
     # increase and not the ka ratio the Results prose states.
-    e_form_solution_ka <- 1.64; label("Fractional increase in ka for the oral solution vs tablet (unitless)")  # Table 3, 'Formulation effect' = 1.64 (RSE 38.37%), SIR 95% CI 0.95-2.68
+    cov_form_solution_ka <- 1.64; label("Fractional increase in ka for the oral solution vs tablet (unitless)")  # Table 3, 'Formulation effect' = 1.64 (RSE 38.37%), SIR 95% CI 0.95-2.68
 
     # V = TVV * EXP(ETA(1) * SCAL): V/F has no eta of its own. Table 3 labels
     # this row 'Covariance between CL/F and V/F'; it is THETA(6), SCAL.
@@ -168,9 +168,9 @@ Chang_2024_tofacitinib <- function() {
 
   model({
     # Individual parameters (supplement control stream $PK)
-    ka <- exp(lka + etalka) * (1 + e_form_solution_ka * FORM_SOLUTION)
-    cl <- exp(lcl + etalcl) * (WT / 46.3)^e_wt_cl
-    vc <- exp(lvc + vc_eta_scale * etalcl) * (WT / 46.3)^e_wt_vc
+    ka <- exp(lka + etalka) * (1 + cov_form_solution_ka * FORM_SOLUTION)
+    cl <- exp(lcl + etalcl) * (WT / 46.3)^cov_wt_cl
+    vc <- exp(lvc + vc_eta_scale * etalcl) * (WT / 46.3)^cov_wt_vc
     tlag <- exp(ltlag)
 
     kel <- cl / vc

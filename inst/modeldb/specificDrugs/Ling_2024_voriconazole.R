@@ -19,7 +19,7 @@ Ling_2024_voriconazole <- function() {
       notes = paste(
         "Enters CL as an exponential effect scaled by the cohort-median CRP of 59 mg/L",
         "(Table 1 reports median 58.85 mg/L, rounded to 59 in the published final-model equation):",
-        "exp(e_crp_cl * CRP / 59). Note this is a median-SCALED but not median-CENTERED form -- the",
+        "exp(cov_crp_cl * CRP / 59). Note this is a median-SCALED but not median-CENTERED form -- the",
         "printed typical CL of 3.83 L/h is therefore the value at CRP = 0, not at the median CRP.",
         "At the median CRP the typical CL is 3.83 * exp(-0.155) = 3.28 L/h. The uncentered reading is",
         "confirmed by the paper's own Monte Carlo target-attainment percentages; see the model vignette.",
@@ -42,7 +42,7 @@ Ling_2024_voriconazole <- function() {
         "normal metabolizer (*1/*1) phenotype, which coincides with the canonical EM/UM implicit reference",
         "because no ultrarapid (*17/*17) or rapid (*1/*17) metabolizers were enrolled -- so no",
         "reparameterization was needed. The published effect is a multiplicative ratio applied as",
-        "e_cyp2c19_im_cl^CYP2C19_IM (Ling 2024 final-model equation)."
+        "cov_cyp2c19_im_cl^CYP2C19_IM (Ling 2024 final-model equation)."
       ),
       source_name = "IM"
     ),
@@ -55,7 +55,7 @@ Ling_2024_voriconazole <- function() {
         "Companion to CYP2C19_IM; see those notes for the reference-category rationale. PM genotypes pooled",
         "by Ling 2024 were *2/*2, *2/*3 and *3/*3. 29 of 167 patients (17.4%) were PM (Table 1).",
         "CYP2C19_PM appears twice in model(): once as the multiplicative phenotype ratio on CL",
-        "(e_cyp2c19_pm_cl^CYP2C19_PM) and once as the (1 - CYP2C19_PM) switch that removes the CRP",
+        "(cov_cyp2c19_pm_cl^CYP2C19_PM) and once as the (1 - CYP2C19_PM) switch that removes the CRP",
         "inflammation effect for poor metabolizers."
       ),
       source_name = "PM"
@@ -67,7 +67,7 @@ Ling_2024_voriconazole <- function() {
       reference_category = NULL,
       notes = paste(
         "Power-form effect on CL scaled to the cohort-median age of 71 years (Ling 2024 Table 1):",
-        "(AGE / 71)^e_age_cl. Cohort age mean 68.87, SD 14.87, median 71, range 16-97 years. The abstract",
+        "(AGE / 71)^cov_age_cl. Cohort age mean 68.87, SD 14.87, median 71, range 16-97 years. The abstract",
         "states patients aged >= 16 years while the Methods state >= 18 years; Table 1's range starts at 16."
       ),
       source_name = "AGE"
@@ -80,7 +80,7 @@ Ling_2024_voriconazole <- function() {
       notes = paste(
         "Reported by Ling 2024 in SI units (g/L), matching the canonical unit -- no conversion is applied",
         "in model(). Power-form effect on CL scaled to the cohort-median albumin of 34.8 g/L",
-        "(Ling 2024 Table 1): (ALB / 34.8)^e_alb_cl. Cohort albumin mean 36.36, SD 8.54, median 34.8,",
+        "(Ling 2024 Table 1): (ALB / 34.8)^cov_alb_cl. Cohort albumin mean 36.36, SD 8.54, median 34.8,",
         "range 18.3-75.1 g/L. The positive exponent means low albumin lowers clearance, consistent with",
         "the paper's Discussion recommendation to monitor for toxicity in hypoalbuminaemic patients."
       ),
@@ -94,7 +94,7 @@ Ling_2024_voriconazole <- function() {
       notes = paste(
         "Ling 2024 codes gender as M = 0, F = 1 in the final-model equation, matching the canonical SEXF",
         "orientation exactly -- no value transformation is needed. The effect is a multiplicative ratio",
-        "applied as e_sexf_cl^SEXF, so women have 1.41-fold higher voriconazole clearance than men.",
+        "applied as cov_sexf_cl^SEXF, so women have 1.41-fold higher voriconazole clearance than men.",
         "Cohort composition 119 male / 48 female (Ling 2024 Table 1)."
       ),
       source_name = "gender"
@@ -106,7 +106,7 @@ Ling_2024_voriconazole <- function() {
       reference_category = NULL,
       notes = paste(
         "Power-form effect on V scaled to the cohort-median weight of 65 kg (Ling 2024 Table 1):",
-        "(WT / 65)^e_wt_vc. Cohort weight mean 64.48, SD 12.24, median 65, range 37-100 kg. The estimated",
+        "(WT / 65)^cov_wt_vc. Cohort weight mean 64.48, SD 12.24, median 65, range 37-100 kg. The estimated",
         "exponent 2.21 is far above the allometric-theory value of 1 and is imprecisely estimated",
         "(RSE 28.3%, bootstrap 95% CI 0.705-3.408); Ling 2024 attributes the weak identifiability of V to",
         "the trough-only sampling design, which gave 65.7% eta-shrinkage on V. Do not extrapolate this",
@@ -229,15 +229,15 @@ Ling_2024_voriconazole <- function() {
     # multiplicative ratios applied as ratio^indicator; age and albumin
     # are power terms on the median-normalized covariate; CRP is an
     # exponential term on the median-scaled covariate.
-    e_cyp2c19_im_cl <- 0.794; label("CL ratio for CYP2C19 intermediate vs normal metabolizer (unitless)")  # Ling 2024 Table 2 final model, "IM on CL" = 0.794 (RSE 8.0%, bootstrap 95% CI 0.657-0.905)
-    e_cyp2c19_pm_cl <- 0.635; label("CL ratio for CYP2C19 poor vs normal metabolizer (unitless)")  # Ling 2024 Table 2 final model, "PM on CL" = 0.635 (RSE 12.0%, bootstrap 95% CI 0.472-0.781)
-    e_crp_cl        <- -0.155; label("Exponential CRP coefficient on CL, per unit of CRP/59 (unitless)")  # Ling 2024 Table 2 final model, "CRP on CL" = -0.155 (RSE 25.2%, bootstrap 95% CI -0.273 to -0.076)
-    e_age_cl        <- -0.582; label("Power exponent for AGE on CL (unitless)")  # Ling 2024 Table 2 final model, "Age on CL" = -0.582 (RSE 25.3%, bootstrap 95% CI -0.928 to -0.307)
-    e_alb_cl        <- 0.644; label("Power exponent for ALB on CL (unitless)")  # Ling 2024 Table 2 final model, "ALB on CL" = 0.644 (RSE 26.4%, bootstrap 95% CI 0.300-1.100)
-    e_sexf_cl       <- 1.410; label("CL ratio for female vs male (unitless)")  # Ling 2024 Table 2 final model, "Gender on CL" = 1.410 (RSE 7.2%, bootstrap 95% CI 1.203-1.619)
+    cov_cyp2c19_im_cl <- 0.794; label("CL ratio for CYP2C19 intermediate vs normal metabolizer (unitless)")  # Ling 2024 Table 2 final model, "IM on CL" = 0.794 (RSE 8.0%, bootstrap 95% CI 0.657-0.905)
+    cov_cyp2c19_pm_cl <- 0.635; label("CL ratio for CYP2C19 poor vs normal metabolizer (unitless)")  # Ling 2024 Table 2 final model, "PM on CL" = 0.635 (RSE 12.0%, bootstrap 95% CI 0.472-0.781)
+    cov_crp_cl        <- -0.155; label("Exponential CRP coefficient on CL, per unit of CRP/59 (unitless)")  # Ling 2024 Table 2 final model, "CRP on CL" = -0.155 (RSE 25.2%, bootstrap 95% CI -0.273 to -0.076)
+    cov_age_cl        <- -0.582; label("Power exponent for AGE on CL (unitless)")  # Ling 2024 Table 2 final model, "Age on CL" = -0.582 (RSE 25.3%, bootstrap 95% CI -0.928 to -0.307)
+    cov_alb_cl        <- 0.644; label("Power exponent for ALB on CL (unitless)")  # Ling 2024 Table 2 final model, "ALB on CL" = 0.644 (RSE 26.4%, bootstrap 95% CI 0.300-1.100)
+    cov_sexf_cl       <- 1.410; label("CL ratio for female vs male (unitless)")  # Ling 2024 Table 2 final model, "Gender on CL" = 1.410 (RSE 7.2%, bootstrap 95% CI 1.203-1.619)
 
     # Covariate effect on V.
-    e_wt_vc <- 2.210; label("Power exponent for WT on V (unitless)")  # Ling 2024 Table 2 final model, "WT on V" = 2.210 (RSE 28.3%, bootstrap 95% CI 0.705-3.408)
+    cov_wt_vc <- 2.210; label("Power exponent for WT on V (unitless)")  # Ling 2024 Table 2 final model, "WT on V" = 2.210 (RSE 28.3%, bootstrap 95% CI 0.705-3.408)
 
     # IIV. Ling 2024 Methods states an exponential interindividual model,
     # Pj = P_typical * exp(eta_j) with eta ~ N(0, omega^2). Table 2 reports
@@ -273,13 +273,13 @@ Ling_2024_voriconazole <- function() {
     # phenotypes, that indicator is exactly (1 - CYP2C19_PM).
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) *
-      e_cyp2c19_im_cl^CYP2C19_IM *
-      e_cyp2c19_pm_cl^CYP2C19_PM *
-      exp(e_crp_cl * (CRP / 59) * (1 - CYP2C19_PM)) *
-      (AGE / 71)^e_age_cl *
-      (ALB / 34.8)^e_alb_cl *
-      e_sexf_cl^SEXF
-    vc <- exp(lvc + etalvc) * (WT / 65)^e_wt_vc
+      cov_cyp2c19_im_cl^CYP2C19_IM *
+      cov_cyp2c19_pm_cl^CYP2C19_PM *
+      exp(cov_crp_cl * (CRP / 59) * (1 - CYP2C19_PM)) *
+      (AGE / 71)^cov_age_cl *
+      (ALB / 34.8)^cov_alb_cl *
+      cov_sexf_cl^SEXF
+    vc <- exp(lvc + etalvc) * (WT / 65)^cov_wt_vc
 
     # One-compartment disposition with first-order oral absorption.
     # Intravenous doses bypass the depot and enter central directly.

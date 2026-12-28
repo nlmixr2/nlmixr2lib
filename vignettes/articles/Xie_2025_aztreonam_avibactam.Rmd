@@ -92,18 +92,18 @@ group, Das 2024 (supplementary Tables 4 and 5), which prints them verbatim.
 | `lcl`, `lvc`, `lq`, `lvp` (aztreonam) | 5.00 L/h, 7.01 L, 9.41 L/h, 6.12 L | Xie 2025 Table S3, theta1-theta4 |
 | `lcl_avi`, `lvc_avi`, `lq_avi`, `lvp_avi` | 10.3 L/h, 12.6 L, 4.82 L/h, 6.95 L | Xie 2025 Table S3, theta5-theta8 |
 | `lcl_dial_avi` | 17.9 L/h | Xie 2025 Table S3, theta12 (`CL_AVI_DIAL`) |
-| `e_wt_cl_q`, `e_wt_vc_vp` | 0.75, 1 (both fixed) | Xie 2025 Results, "allometric scaling with fixed exponents of 0.75 on CL and Q, and 1 on Vc and Vp" |
-| `e_crcl_cl_lt80`, `e_crcl_cl_ge80` | 0.502, 0.00383 | Xie 2025 Table S3, theta9 / theta15 |
-| `e_crcl_cl_lt80_avi`, `e_crcl_cl_ge80_avi` | 1.06, 0.00313 | Xie 2025 Table S3, theta10 / theta16 |
+| `cov_wt_cl_q`, `cov_wt_vc_vp` | 0.75, 1 (both fixed) | Xie 2025 Results, "allometric scaling with fixed exponents of 0.75 on CL and Q, and 1 on Vc and Vp" |
+| `cov_crcl_cl_lt80`, `cov_crcl_cl_ge80` | 0.502, 0.00383 | Xie 2025 Table S3, theta9 / theta15 |
+| `cov_crcl_cl_lt80_avi`, `cov_crcl_cl_ge80_avi` | 1.06, 0.00313 | Xie 2025 Table S3, theta10 / theta16 |
 | *form* of the nCrCL hinge | `(nCrCL/80)^p` below 80; `1 + s*(nCrCL-80)` at/above 80 | Das 2024 Table S5, rows "theta7: CL, (CrCL/80)\*\*theta7, CrCL <80" and "theta8: CL, (1+theta8\*(CrCL-80)), CrCL >=80" |
-| `e_renalimp_esrd_cl_avi` | -0.923 | Xie 2025 Table S3, theta11 |
+| `cov_renalimp_esrd_cl_avi` | -0.923 | Xie 2025 Table S3, theta11 |
 | *ESRD replaces rather than multiplies the nCrCL arm* | n/a | Das 2024 Table S4, "theta8: CL, (nCrCL/80)\*\*theta8, nCrCL <80 mL/min **and not ESRD**" |
-| `e_ciai_ph2_cl_avi`, `e_ciai_ph2_vc_avi` | 0.89, 1.64 | Xie 2025 Table S3, theta13 / theta14 (`Study2002`) |
-| `e_cuti_vc_avi`, `e_cuti_cl_avi` | 1.5, 0.222 | Xie 2025 Table S3, theta24 / theta26 |
-| `e_ciai_habp_vabp_vc` | 0.931 | Xie 2025 Table S3, theta25 (`cIAI/NP on Vc`); Results, "same cIAI and NP (HAP/VAP) effect on aztreonam and avibactam Vc" |
-| `e_ciai_cl_avi`, `e_ciai_cl` | 0.115, 0.279 | Xie 2025 Table S3, theta27 / theta31 |
-| `e_race_chinese_vc_avi` | -0.145 | Xie 2025 Table S3, theta29 (`China on Vc_AVI`) |
-| `e_apache_ii_sev_cl_avi` | -0.118 | Xie 2025 Table S3, theta30 |
+| `cov_ciai_ph2_cl_avi`, `cov_ciai_ph2_vc_avi` | 0.89, 1.64 | Xie 2025 Table S3, theta13 / theta14 (`Study2002`) |
+| `cov_cuti_vc_avi`, `cov_cuti_cl_avi` | 1.5, 0.222 | Xie 2025 Table S3, theta24 / theta26 |
+| `cov_ciai_habp_vabp_vc` | 0.931 | Xie 2025 Table S3, theta25 (`cIAI/NP on Vc`); Results, "same cIAI and NP (HAP/VAP) effect on aztreonam and avibactam Vc" |
+| `cov_ciai_cl_avi`, `cov_ciai_cl` | 0.115, 0.279 | Xie 2025 Table S3, theta27 / theta31 |
+| `cov_race_chinese_vc_avi` | -0.145 | Xie 2025 Table S3, theta29 (`China on Vc_AVI`) |
+| `cov_apache_ii_sev_cl_avi` | -0.118 | Xie 2025 Table S3, theta30 |
 | *proportional `X*(1 + theta)` form of the categorical effects* | n/a | Das 2024 Table S5, e.g. "theta11: Population effect on Vc (cUTI), Vc\*(1+theta11)" |
 | 4x4 OMEGA block (CL/Vc of both drugs) | 40.2 / 60.8 / 43.5 / 65.2 %CV, six covariances | Xie 2025 Table S3, IIV and `cov` rows |
 | Q-Vp avibactam OMEGA block | 31.4 / 17.7 %CV, cov 0.0309 | Xie 2025 Table S3; Results, "a covariance term between the avibactam IIVs in Q and Vp" |

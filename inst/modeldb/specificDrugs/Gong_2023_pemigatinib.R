@@ -24,8 +24,8 @@ Gong_2023_pemigatinib <- function() {
     "block (log-scale variances 0.201 and 0.191, covariance 0.129,",
     "correlation 0.659) plus independent terms on ka (1.69) and D1",
     "(0.371); IIV on Q/F and Vp/F was fixed to zero in the final model.",
-    "Residual error is additive on the log scale (approximately",
-    "proportional in linear space) at 32.3%. Concentrations are",
+    "Residual error is additive on the log scale with SD 0.323.",
+    "Concentrations are",
     "expressed in nM using the pemigatinib molecular weight of",
     "487.5 g/mol, matching the h*nM exposure units used throughout the",
     "paper's exposure-response analyses.",
@@ -103,7 +103,7 @@ Gong_2023_pemigatinib <- function() {
       notes = paste(
         "1 = patient on a concomitant proton-pump inhibitor, 0 = not.",
         "114 of 467 subjects (24.4%) were PPI users (Gong 2023 Table 1).",
-        "Applied multiplicatively to ka as (1 + e_ppi_ka * CONMED_PPI) per",
+        "Applied multiplicatively to ka as (1 + cov_ppi_ka * CONMED_PPI) per",
         "the Appendix S1 control stream:",
         "IF(PPI.EQ.0) KAPPI = 1; IF(PPI.EQ.1) KAPPI = (1 + THETA(10)).",
         "Mechanistically consistent with pemigatinib's pH-dependent",
@@ -120,7 +120,7 @@ Gong_2023_pemigatinib <- function() {
         "1 = patient on a concomitant histamine-2 receptor antagonist",
         "(H2B in the source), 0 = not. 39 of 467 subjects (8.4%) were H2RA",
         "users (Gong 2023 Table 1). Applied multiplicatively to the",
-        "zero-order input duration D1 as (1 + e_h2ra_d1 * CONMED_H2RA) per",
+        "zero-order input duration D1 as (1 + cov_h2ra_d1 * CONMED_H2RA) per",
         "the Appendix S1 control stream:",
         "IF(H2B.EQ.0) D1H2B = 1; IF(H2B.EQ.1) D1H2B = (1 + THETA(9)).",
         "This is the least precisely estimated effect in the final model",
@@ -142,7 +142,7 @@ Gong_2023_pemigatinib <- function() {
         "Table 1). Phosphate binders are used to manage the",
         "hyperphosphatemia that is the on-target class effect of FGFR",
         "inhibition. Applied multiplicatively to CL/F as",
-        "(1 + e_phosbinder_cl * CONMED_PHOSBINDER) per the Appendix S1",
+        "(1 + cov_phosbinder_cl * CONMED_PHOSBINDER) per the Appendix S1",
         "control stream:",
         "IF(BINDER.EQ.0) CLBINDER = 1; IF(BINDER.EQ.1) CLBINDER = (1 + THETA(7)).",
         "Gong 2023 Discussion states the 15.5% CL/F reduction is 'not",
@@ -313,13 +313,13 @@ Gong_2023_pemigatinib <- function() {
     # effects are power exponents on (WT / 73.9), NOT percentages -- see
     # the WT covariateData note above.
     # ---------------------------------------------------------------------
-    e_phosbinder_cl <- -0.155 ; label("Fractional change in CL/F with concomitant phosphate-binder use (unitless)")   # Gong 2023 Table 2: Phosphate binder on CL/F -15.5%, %RSE 14.6, 95% CI -19.9 to -11.1
-    e_male_cl       <-  0.262 ; label("Fractional change in CL/F for male vs female (unitless)")                      # Gong 2023 Table 2: Male sex on CL/F +26.2%, %RSE 18.5, 95% CI 16.7-35.8
-    e_ppi_ka        <- -0.620 ; label("Fractional change in ka with concomitant PPI use (unitless)")                  # Gong 2023 Table 2: PPI on Ka -62.0%, %RSE 12.2, 95% CI -76.8 to -47.2
-    e_male_ka       <- -0.583 ; label("Fractional change in ka for male vs female (unitless)")                        # Gong 2023 Table 2: Male sex on Ka -58.3%, %RSE 11.1, 95% CI -71.0 to -45.6
-    e_h2ra_d1       <- -0.334 ; label("Fractional change in D1 with concomitant H2RA use (unitless)")                 # Gong 2023 Table 2: H2B antagonist on D1 -33.4%, %RSE 38.9, 95% CI -58.9 to -8.0
-    e_wt_vc         <-  0.842 ; label("Body-weight power exponent on Vc/F; reference 73.9 kg (unitless)")             # Gong 2023 Table 2: Body weight on Vc/F 0.842, %RSE 14.3, 95% CI 0.605-1.08; Appendix S1 V2BWT = (BWT/73.9)**THETA(12)
-    e_wt_vp         <-  1.13  ; label("Body-weight power exponent on Vp/F; reference 73.9 kg (unitless)")             # Gong 2023 Table 2: Body weight to Vp/F 1.13, %RSE 13.0, 95% CI 0.842-1.42; Appendix S1 V3BWT = (BWT/73.9)**THETA(13)
+    cov_phosbinder_cl <- -0.155 ; label("Fractional change in CL/F with concomitant phosphate-binder use (unitless)")   # Gong 2023 Table 2: Phosphate binder on CL/F -15.5%, %RSE 14.6, 95% CI -19.9 to -11.1
+    cov_male_cl       <-  0.262 ; label("Fractional change in CL/F for male vs female (unitless)")                      # Gong 2023 Table 2: Male sex on CL/F +26.2%, %RSE 18.5, 95% CI 16.7-35.8
+    cov_ppi_ka        <- -0.620 ; label("Fractional change in ka with concomitant PPI use (unitless)")                  # Gong 2023 Table 2: PPI on Ka -62.0%, %RSE 12.2, 95% CI -76.8 to -47.2
+    cov_male_ka       <- -0.583 ; label("Fractional change in ka for male vs female (unitless)")                        # Gong 2023 Table 2: Male sex on Ka -58.3%, %RSE 11.1, 95% CI -71.0 to -45.6
+    cov_h2ra_d1       <- -0.334 ; label("Fractional change in D1 with concomitant H2RA use (unitless)")                 # Gong 2023 Table 2: H2B antagonist on D1 -33.4%, %RSE 38.9, 95% CI -58.9 to -8.0
+    cov_wt_vc         <-  0.842 ; label("Body-weight power exponent on Vc/F; reference 73.9 kg (unitless)")             # Gong 2023 Table 2: Body weight on Vc/F 0.842, %RSE 14.3, 95% CI 0.605-1.08; Appendix S1 V2BWT = (BWT/73.9)**THETA(12)
+    cov_wt_vp         <-  1.13  ; label("Body-weight power exponent on Vp/F; reference 73.9 kg (unitless)")             # Gong 2023 Table 2: Body weight to Vp/F 1.13, %RSE 13.0, 95% CI 0.842-1.42; Appendix S1 V3BWT = (BWT/73.9)**THETA(13)
 
     # ---------------------------------------------------------------------
     # Inter-individual variability. Gong 2023 Table 2 reports IIV as
@@ -347,12 +347,11 @@ Gong_2023_pemigatinib <- function() {
     # ---------------------------------------------------------------------
     # Residual error. Appendix S1 $ERROR fits the log-transformed
     # prediction with a single additive term on the log scale
-    # (IPRED = LOG(F); Y = IPRED + EPS(1)), which is equivalent to
-    # proportional error in linear space. Table 2 reports RUV as 32.3%,
+    # (IPRED = LOG(F); Y = IPRED + EPS(1)). Table 2 reports RUV as 32.3%,
     # i.e. sqrt(sigma^2); the $SIGMA initial 0.102961 -> sqrt = 0.3209
     # corroborates the same SD-scale reading used for the IIV terms.
     # ---------------------------------------------------------------------
-    propSd <- 0.323 ; label("Proportional residual SD; log-scale additive in Gong 2023 (fraction)")                   # Gong 2023 Table 2: RUV 32.3%, %RSE 3.0, 95% CI 30.4-34.1; Appendix S1 $SIGMA initial 0.102961
+    expSd <- 0.323 ; label("Residual SD on the log scale (unitless)")                   # Gong 2023 Table 2: RUV 32.3%, %RSE 3.0, 95% CI 30.4-34.1; Appendix S1 $SIGMA initial 0.102961
   })
 
   model({
@@ -369,15 +368,15 @@ Gong_2023_pemigatinib <- function() {
     # -------------------------------------------------------------------
     male   <- 1 - SEXF
 
-    cl_cov <- (1 + e_phosbinder_cl * CONMED_PHOSBINDER) * (1 + e_male_cl * male)
-    ka_cov <- (1 + e_ppi_ka        * CONMED_PPI)        * (1 + e_male_ka * male)
-    d1_cov <- (1 + e_h2ra_d1       * CONMED_H2RA)
+    cl_cov <- (1 + cov_phosbinder_cl * CONMED_PHOSBINDER) * (1 + cov_male_cl * male)
+    ka_cov <- (1 + cov_ppi_ka        * CONMED_PPI)        * (1 + cov_male_ka * male)
+    d1_cov <- (1 + cov_h2ra_d1       * CONMED_H2RA)
 
     # 2. Individual PK parameters. IIV is on CL/F, Vc/F, ka, and D1 only;
     #    Q/F and Vp/F are typical-value-only (IIV fixed to 0 in Table 2).
     cl <- exp(lcl + etalcl) * cl_cov
-    vc <- exp(lvc + etalvc) * (WT / 73.9) ^ e_wt_vc
-    vp <- exp(lvp)          * (WT / 73.9) ^ e_wt_vp
+    vc <- exp(lvc + etalvc) * (WT / 73.9) ^ cov_wt_vc
+    vp <- exp(lvp)          * (WT / 73.9) ^ cov_wt_vp
     q  <- exp(lq)
     ka <- exp(lka + etalka) * ka_cov
     d1 <- exp(ld1 + etald1) * d1_cov
@@ -409,7 +408,7 @@ Gong_2023_pemigatinib <- function() {
     #      C[nM] = A[mg] / V2[L] * 1e6 / 487.5.
     Cc <- central / vc * 1e6 / 487.5
 
-    # 7. Residual error: log-scale additive in NONMEM == proportional here.
-    Cc ~ prop(propSd)
+    # 7. Residual error: additive on the log scale.
+    Cc ~ lnorm(expSd)
   })
 }

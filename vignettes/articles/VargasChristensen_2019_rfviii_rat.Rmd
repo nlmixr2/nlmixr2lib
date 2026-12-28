@@ -66,11 +66,11 @@ available when this model was built.
 | kdeg (`lkdeg`)                               | 0.031 1/h (21%)                | Table 1                            |
 | KM,comp (`lkm_comp`)                         | 0.871 nmol/L (39%)             | Table 1                            |
 | Vmax,comp (`lvmax_comp`)                     | 0.653 1/h (16%)                | Table 1                            |
-| base_cps (`lbase_cps`)                       | 298 cps (3%)                   | Table 1                            |
+| base_cps (`lrbase_cps`)                       | 298 cps (3%)                   | Table 1                            |
 | gamma (`lhill_cps`)                          | 2.24 (3%)                      | Table 1                            |
 | cps50 (`lcps50`)                             | 0.228 nmol/L (15%)             | Table 1                            |
 | max_cps (`lmax_cps`)                         | 127,000 cps (13%)              | Table 1                            |
-| Allometric exponent on CL (`e_wt_cl`)        | 0.75 (fixed)                   | Table 1 + Results                  |
+| Allometric exponent on CL (`cov_wt_cl`)        | 0.75 (fixed)                   | Table 1 + Results                  |
 | IIV CL (%CV)                                 | 57.1% (25); [shrinkage 13]     | Table 1                            |
 | IIV R0 (%CV)                                 | 25.6% (13); [shrinkage 7]      | Table 1                            |
 | IIV Vmax,comp (%CV)                          | 36.3% (23); [shrinkage 36]     | Table 1                            |

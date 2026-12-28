@@ -71,8 +71,8 @@ Neroutsos_2022_busulfan <- function() {
 
     # Allometric exponents, fixed (supplement control script $THETA (0 0.75) FIX
     # and (0 1) FIX; Section 3.2 'allometric model of fixed exponents 0.75 and 1').
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent of body weight on CL and Q (unitless)") # control script THETA(5) = 0.75 FIX
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on V1 (unitless)") # control script THETA(6) = 1 FIX
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent of body weight on CL and Q (unitless)") # control script THETA(5) = 0.75 FIX
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on V1 (unitless)") # control script THETA(6) = 1 FIX
 
     # IIV. Table 3 reports the random effects as standard deviations on the
     # log scale (CL IIV 0.284 = the abstract's '28%'; the control script's
@@ -103,9 +103,9 @@ Neroutsos_2022_busulfan <- function() {
 
     # Individual parameters, allometric scaling on a 70 kg reference. V2 scales
     # with a hard-coded exponent of 1 in the control script (V2=THETA(3)*(BW/70)).
-    cl <- exp(lcl + etalcl + iov_cl) * (WT / 70)^e_wt_cl_q
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    q <- exp(lq) * (WT / 70)^e_wt_cl_q
+    cl <- exp(lcl + etalcl + iov_cl) * (WT / 70)^cov_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    q <- exp(lq) * (WT / 70)^cov_wt_cl_q
     vp <- exp(lvp) * (WT / 70)
 
     kel <- cl / vc

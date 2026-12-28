@@ -82,14 +82,14 @@ str(os()$population)
 | `lres` (lambda) | 8.75e-4 1/h | Table 1 |
 | `etalkgl`, `etalkkill`, `etalres` | CV 117%, 86.3%, 53.9% | Table 1 (variance = (CV/100)^2; see below) |
 | `expSd` | 0.179 | Table 1, exponential residual model CV 17.9% |
-| Dropout hazard `lam_haz * exp(beta * (BASE - TS)/BASE)` | n/a | Appendix S1, equation 6 |
-| `llam_haz` (dropout lambda0) | 0.000473 1/h | Table S4, right column (both arms) |
-| `e_tsshrink_haz` (dropout beta) | -1.88 | Table S4, right column |
+| Dropout hazard `haz_base * exp(beta * (BASE - TS)/BASE)` | n/a | Appendix S1, equation 6 |
+| `lhaz_base` (dropout lambda0) | 0.000473 1/h | Table S4, right column (both arms) |
+| `cov_tsshrink_haz` (dropout beta) | -1.88 | Table S4, right column |
 | OS hazard `lambda * alpha * (lambda * t)^(alpha - 1) * exp(E_CRP*(CRP - 23.5)) * exp(E_RS8*(RS8 - 80))` | n/a | Equation 5; Appendix S1 `$DES` |
 | `llam_haz` (OS lambda) | 0.00010 1/h | Table 2, Weibull covariate model |
 | `lalfa_haz` (OS alpha) | 1.29 | Table 2, Weibull covariate model |
-| `e_crp_haz` | 0.00744 per mg/L | Table 2, Weibull covariate model |
-| `e_rcfb8_haz` | 0.0233 per % | Table 2, Weibull covariate model |
+| `cov_crp_haz` | 0.00744 per mg/L | Table 2, Weibull covariate model |
+| `cov_rcfb8_haz` | 0.0233 per % | Table 2, Weibull covariate model |
 | Centring values CRP 23.5 mg/L, RS8 80.0% | n/a | Appendix S1 NONMEM `$PK` comments and `$DES` |
 
 # Tumor growth inhibition model
@@ -350,7 +350,7 @@ the 365 patients, 84 (23%) still had tumor assessments after week 30
 (Results).
 
 ```{r dropout}
-haz <- exp(th[["llam_haz"]]) * exp(th[["e_tsshrink_haz"]] * c(0, 0.1)) * 1e4
+haz <- exp(th[["lhaz_base"]]) * exp(th[["cov_tsshrink_haz"]] * c(0, 0.1)) * 1e4
 knitr::kable(
   tibble::tibble(
     "Relative shrinkage" = c(0, 0.1),
@@ -385,7 +385,7 @@ and 18.2 weeks when both are at their 95th percentiles (151 mg/L, 91.4%).
 ini_os <- os()$iniDf
 tho <- setNames(ini_os$est, ini_os$name)
 median_os_wk <- function(crp, rs8_pct) {
-  m <- exp(tho[["e_crp_haz"]] * (crp - 23.5) + tho[["e_rcfb8_haz"]] * (rs8_pct - 80))
+  m <- exp(tho[["cov_crp_haz"]] * (crp - 23.5) + tho[["cov_rcfb8_haz"]] * (rs8_pct - 80))
   (log(2) / m)^(1 / exp(tho[["lalfa_haz"]])) / exp(tho[["llam_haz"]]) / 168
 }
 os_checks <- tibble::tibble(

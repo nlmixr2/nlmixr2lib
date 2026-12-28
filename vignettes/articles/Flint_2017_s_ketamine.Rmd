@@ -80,9 +80,9 @@ Methods Section 2.4 (allometric scaling) and Results Section 3.2
 | `lvp` (V2sk) | log(545) -> 545 L/70 kg | Table 3: V2sk Mean = 545, %SE 19 |
 | `lcl_snk` (Clsnk/Fm) | log(53.2) -> 53.2 L/h/70 kg | Table 3: Clsnk/Fm Mean = 53.2, %SE 27 |
 | `lvc_snk` (Vsnk/Fm; fixed) | fixed(log(1)) -> 1 L/70 kg | Table 3 footnote a: Vsnk fixed at unity |
-| `e_wt_cl`, `e_wt_q`, `e_wt_cl_snk` (allometric exp. on clearances; fixed) | 0.75 | Methods Section 2.4: "fixed at 0.75 for clearances" |
-| `e_wt_vc`, `e_wt_vp`, `e_wt_vc_snk` (allometric exp. on volumes; fixed) | 1.0 | Methods Section 2.4: "fixed at ... 1 for volumes of distribution" |
-| `e_t_cl_snk` (time slope on Clsnk) | 0.00870 /h | Table 3: Clsnk %/h = 0.870, %SE 70 |
+| `cov_wt_cl`, `cov_wt_q`, `cov_wt_cl_snk` (allometric exp. on clearances; fixed) | 0.75 | Methods Section 2.4: "fixed at 0.75 for clearances" |
+| `cov_wt_vc`, `cov_wt_vp`, `cov_wt_vc_snk` (allometric exp. on volumes; fixed) | 1.0 | Methods Section 2.4: "fixed at ... 1 for volumes of distribution" |
+| `cov_t_cl_snk` (time slope on Clsnk) | 0.00870 /h | Table 3: Clsnk %/h = 0.870, %SE 70 |
 | `etalcl` + `etalcl_snk` block (variances on log scale, with covariance) | c(0.14980, 0.16769, 0.73314) | Table 3: CV(Clsk) = 40.2%, CV(Clsnk) = 104%, r = 0.506; omega^2 = log(CV^2 + 1), cov = r * sd1 * sd2 |
 | `propSd` (S-ketamine proportional) | 0.419 | Table 3: 41.9%, %SE 13 |
 | `propSd_snk` (S-norketamine proportional) | 0.475 | Table 3: 47.5%, %SE 11 |
@@ -406,7 +406,7 @@ patients.
   individual values of Fm and the absolute S-norketamine concentration
   in molar units cannot be recovered from the model without an
   identifiable Fm anchor.
-- Time `t` in the model expression `(1 + e_t_cl_snk * t)` is the rxode2
+- Time `t` in the model expression `(1 + cov_t_cl_snk * t)` is the rxode2
   simulation-time variable. The convention is that t = 0 corresponds to
   the first S-ketamine dose, so for event tables that start the
   continuous infusion at time 0, `t` is exactly the "time after first

@@ -146,7 +146,7 @@ Launay_2024_ceftazidime <- function() {
     # The Results section calls this "eGFR as a covariate on CL using
     # allometric scaling", i.e. a power model, matching the printed form.
     # ------------------------------------------------------------------
-    e_crcl_cl <- 0.9; label("Power exponent on (CRCL / 73.90) for clearance (unitless)")  # Launay 2024 Table 2, Covariate effect beta^CL_GFR = 0.9 (RSE 15.5%)
+    cov_crcl_cl <- 0.9; label("Power exponent on (CRCL / 73.90) for clearance (unitless)")  # Launay 2024 Table 2, Covariate effect beta^CL_GFR = 0.9 (RSE 15.5%)
 
     # ------------------------------------------------------------------
     # Interindividual variability. Table 2 labels this block
@@ -238,7 +238,7 @@ Launay_2024_ceftazidime <- function() {
     #   CL(i) = CL(pop) * (GFRi / GFRmedian)^(beta^CL_GFR) * exp(eta_CL)
     # Vd carries exponential IIV and no covariate (the Discussion states
     # that weight and BMI were screened but were not significant on Vd).
-    cl <- exp(lcl + etalcl) * (CRCL / crclRef)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / crclRef)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
 
     kel <- cl / vc

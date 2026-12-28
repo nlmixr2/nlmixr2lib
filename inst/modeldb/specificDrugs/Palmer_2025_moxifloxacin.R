@@ -9,6 +9,11 @@ Palmer_2025_moxifloxacin <- function() {
     "Br J Clin Pharmacol. 2025;91(6):1853-1864. doi:10.1002/bcp.70005.",
     "Structural model adapted from Radtke KK et al.,",
     "Clin Infect Dis. 2022;74(8):1372-1381.",
+    "Also presented as Zou Y, Palmer M, Hesseling A, Karlsson MO, Denti P,",
+    "Garcia-Prats AJ, Svensson EM. Pharmacokinetics and dosing of dispersible",
+    "moxifloxacin formulation in children with rifampicin-resistance",
+    "tuberculosis. PAGE 32 (2024) Abstr 11025",
+    "[www.page-meeting.org/?abstract=11025].",
     sep = " "
   )
   vignette <- "Palmer_2025_moxifloxacin"
@@ -118,8 +123,8 @@ Palmer_2025_moxifloxacin <- function() {
     # ---- Allometric exponents (Palmer 2025 Table 2 footnote a, both fixed) ----
     # "Allometric scaling with body weight (WT) is applied following: (WT/16)^theta,
     #  with a fixed exponent (theta) of 0.75 for CL and Q, and 1 for Vc and Vp."
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F and Q/F (unitless)")              # Table 2 footnote a: exponent fixed at 0.75 for the clearances
-    e_wt_vc <- fixed(1.0);  label("Allometric exponent on Vc/F and Vp/F (unitless)")             # Table 2 footnote a: exponent fixed at 1 for the volumes
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F and Q/F (unitless)")              # Table 2 footnote a: exponent fixed at 0.75 for the clearances
+    cov_wt_vc <- fixed(1.0);  label("Allometric exponent on Vc/F and Vp/F (unitless)")             # Table 2 footnote a: exponent fixed at 1 for the volumes
 
     # ---- Unobserved-dosing inflation of the IOV magnitude ----
     # Supplementary Material 9 $PK: UNOBS_EFF = 1 + THETA(10) * UNOBS, and both
@@ -127,8 +132,8 @@ Palmer_2025_moxifloxacin <- function() {
     # The multiplier therefore scales the IOV STANDARD DEVIATION, not a typical
     # value. Table 2 prints the multiplier itself (1 + THETA(10)), so the value
     # transcribed here is the printed fold change and it is applied as
-    # e_selfadmin_iovscale^SELFADMIN, which is 1 at a directly observed occasion.
-    e_selfadmin_iovscale <- 1.70; label("Fold change in the IOV standard deviation on F and on MAT at an unobserved dosing occasion (unitless)") # Table 2: fold change of unobserved dosing event on IOV of F and MAT = 1.70 (RSE 26%, 95% CI 0.970-2.68)
+    # cov_selfadmin_iovscale^SELFADMIN, which is 1 at a directly observed occasion.
+    cov_selfadmin_iovscale <- 1.70; label("Fold change in the IOV standard deviation on F and on MAT at an unobserved dosing occasion (unitless)") # Table 2: fold change of unobserved dosing event on IOV of F and MAT = 1.70 (RSE 26%, 95% CI 0.970-2.68)
 
     # ---- Interindividual variability (Palmer 2025 Table 2 'IIV/IOV' block) ----
     # Table 2 footnote c defines the reported %CV as "the square root of estimated
@@ -172,9 +177,9 @@ Palmer_2025_moxifloxacin <- function() {
     oc4 <- (OCC == 4)
 
     # An unobserved (home-administered) dosing occasion inflates the IOV standard
-    # deviation on BOTH F and MAT by e_selfadmin_iovscale. At SELFADMIN = 0 the
+    # deviation on BOTH F and MAT by cov_selfadmin_iovscale. At SELFADMIN = 0 the
     # multiplier is exactly 1, so a directly observed occasion is unmodified.
-    iov_scale <- e_selfadmin_iovscale^SELFADMIN
+    iov_scale <- cov_selfadmin_iovscale^SELFADMIN
 
     iov_fdepot <- (oc1 * etaiov_fdepot_1 + oc2 * etaiov_fdepot_2 +
                    oc3 * etaiov_fdepot_3 + oc4 * etaiov_fdepot_4) * iov_scale
@@ -182,10 +187,10 @@ Palmer_2025_moxifloxacin <- function() {
                    oc3 * etaiov_mat_3    + oc4 * etaiov_mat_4)    * iov_scale
 
     # ---- Individual PK parameters, allometrically scaled to a 16 kg child ----
-    cl  <- exp(lcl + etalcl) * (WT / 16)^e_wt_cl
-    vc  <- exp(lvc)          * (WT / 16)^e_wt_vc
-    q   <- exp(lq)           * (WT / 16)^e_wt_cl
-    vp  <- exp(lvp)          * (WT / 16)^e_wt_vc
+    cl  <- exp(lcl + etalcl) * (WT / 16)^cov_wt_cl
+    vc  <- exp(lvc)          * (WT / 16)^cov_wt_vc
+    q   <- exp(lq)           * (WT / 16)^cov_wt_cl
+    vp  <- exp(lvp)          * (WT / 16)^cov_wt_vc
     mat <- exp(lmat + iov_mat)
 
     # Transit-chain rate constant. Supplementary Material 9 $PK sets KTR = 4/MAT

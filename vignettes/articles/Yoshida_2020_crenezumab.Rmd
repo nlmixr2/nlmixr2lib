@@ -75,10 +75,10 @@ collected here.
 | `lkdeg_ab40`, `lkdeg_ab42` | 114, 287 1/day | Table 2 |
 | `lq_ab40`, `lvp_ab40` | 8.72 L/day, 3.77 L | Table 2 |
 | `lq_ab42`, `lvp_ab42` | 229 L/day, 8.19 L | Table 2 |
-| `e_wt_cl`, `e_wt_clint`, `e_wt_vc` | 0.835, 0.474, 0.725 | Table 2 (power form, footnote) |
-| `e_age_rbase_ab40` | 0.0037 1/year | Table 2 (linear form) |
-| `e_crcl_rbase_ab40`, `e_crcl_rbase_ab42` | -0.0035, -0.0048 | Table 2 (linear form) |
-| `e_sex_kdeg` | -0.16 (male), shared | Table 2, footnote b |
+| `cov_wt_cl`, `cov_wt_clint`, `cov_wt_vc` | 0.835, 0.474, 0.725 | Table 2 (power form, footnote) |
+| `cov_age_rbase_ab40` | 0.0037 1/year | Table 2 (linear form) |
+| `cov_crcl_rbase_ab40`, `cov_crcl_rbase_ab42` | -0.0035, -0.0048 | Table 2 (linear form) |
+| `cov_sex_kdeg` | -0.16 (male), shared | Table 2, footnote b |
 | Covariate reference values 72.3 kg, 72 years, 72.5 mL/min/1.73 m^2 | -- | Figure 7 legend (typical patient) |
 | IIV (`etalcl`, `etalclint`, `etalvc`, `etalvp`) | 19.1, 15.3, 18.3, 75.2 CV% | Table 2 |
 | IIV `etalkd`, `etalkdeg` (one eta each, shared by both species) | 13.6, 17.9 CV% | Table 2, footnote a |
@@ -592,7 +592,7 @@ reversed.
   function `(WT / 72.3)^e`. The age, GFR and sex effects are linear,
   `(1 + e * (x - ref))`, and are multiplied together (Table 2 footnote).
 * **Sex effect.** Table 2 reports a male effect of -0.16 on Kdeg, shared by
-  both species. It is applied as `1 + e_sex_kdeg * (1 - SEXF)`, with female as
+  both species. It is applied as `1 + cov_sex_kdeg * (1 - SEXF)`, with female as
   the reference.
 * **GFR.** Encoded as the `CRCL` column (BSA-normalized, mL/min/1.73 m^2). The
   paper does not state which estimating equation was used.

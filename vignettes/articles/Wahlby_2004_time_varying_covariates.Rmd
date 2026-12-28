@@ -387,7 +387,7 @@ provenance.
   natural and avoids the log-of-negative problem.
 - The Karlsson 1995 / Karlsson 1998 inter-individual residual-error pattern
   (sigma varying between individuals with omega_sigma = 0.77) is approximated
-  in this entry by a homoscedastic proportional residual error. Users wanting
+  in the voriconazole entry by a homoscedastic log-scale residual SD. Users wanting
   to replicate the exact Karlsson 1995 residual structure should encode the
   IIV-on-sigma manually.
 - The `CYP2C19_NON_EM` indicator is a composite of poor metabolizers and
@@ -408,7 +408,7 @@ provenance.
   "neutrophil counts monitored" wording. This differs from
   `Friberg_2002_paclitaxel` which observes total leukocytes (`WBC`).
 - The BIL-MTT effect is encoded with the linear-deviation form
-  `MTT * (1 + e_bil_mtt * (TBILI - 6))` centered at the BIL median (6 umol/L,
+  `MTT * (1 + cov_bil_mtt * (TBILI - 6))` centered at the BIL median (6 umol/L,
   Table 4). The DBIL-Slope effect is encoded with the within-subject delta
   `(TBILI - TBILI_BASE)` and includes inter-individual variability on the
   effect coefficient per Wahlby 2004 Eq 3.

@@ -57,9 +57,9 @@ comment. The table below collects the entries in one place.
 | `lka` (ka, fixed)                       | 4.5 1/h     | Methods 'Selecting the base model' (literature reference 9) |
 | `lvc` (V/F per kg, fixed)               | 30 L/kg     | Methods 'Selecting the base model' (literature references 7, 8) |
 | `lcl` (CL/F at WT 13.2 kg, *3/*3, POD 0) | 12.92 L/h   | Table 5, theta_1 row (RSE 4.8%) |
-| `e_wt_cl` (allometric exponent, fixed)  | 0.75        | Methods 'Selecting the base model' (theory-based allometric exponent) |
-| `e_pod_cl` (theta_2)                    | -0.00158 /d | Table 5, theta_2 row (RSE 13.8%) |
-| `e_cyp3a5_expr_cl` (theta_3)            | 0.4282      | Table 5, theta_3 row (RSE 25.5%) |
+| `cov_wt_cl` (allometric exponent, fixed)  | 0.75        | Methods 'Selecting the base model' (theory-based allometric exponent) |
+| `cov_pod_cl` (theta_2)                    | -0.00158 /d | Table 5, theta_2 row (RSE 13.8%) |
+| `cov_cyp3a5_expr_cl` (theta_3)            | 0.4282      | Table 5, theta_3 row (RSE 25.5%) |
 | IIV CL/F (omega^2)                      | 0.16        | Table 5, omega^2 row (RSE 19.8%; ~40% CV) |
 | Proportional residual error (sigma^2)   | 0.125       | Table 5, sigma^2 row (RSE 11.9%; ~35.4% CV) |
 | Compartment structure (1-cmt oral, first-order absorption + elimination) | -- | Results 'Population pharmacokinetic analysis' paragraph |
@@ -364,7 +364,7 @@ CYP3A5*1-carrier multiplier on CL/F.
   attempted to estimate the exponent as an additional theta but found it
   did not improve the fit (Abdel Jalil 2013 Results "Population
   pharmacokinetic analysis" paragraph), so the theory-based value was
-  retained. The model file uses `fixed(0.75)` on `e_wt_cl`.
+  retained. The model file uses `fixed(0.75)` on `cov_wt_cl`.
 - **Reference weight is the study median 13.2 kg, NOT 70 kg.** Abdel Jalil
   2013 standardised allometric clearance on the median weight of the
   paediatric study population. Users porting this model into pooled

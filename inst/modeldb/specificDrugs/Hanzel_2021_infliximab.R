@@ -72,12 +72,12 @@ Hanzel_2021_infliximab <- function() {
     # Continuous covariates use a power model relative to the reference value;
     # the categorical ATI effect uses theta_ATI^ADA_POS (a power function with the
     # 0/1 indicator as the on-off switch, per the Methods section).
-    e_wt_cl  <-  0.666; label("Power exponent of body weight on CL, WT/70 scaling (unitless)")                # Hanzel 2021 Table 3
-    e_wt_vc  <-  0.385; label("Power exponent of body weight on Vc, WT/70 scaling (unitless)")                # Hanzel 2021 Table 3
-    e_wt_vp  <-  1.08;  label("Power exponent of body weight on Vp, WT/70 scaling (unitless)")                # Hanzel 2021 Table 3
-    e_wt_q   <-  1.26;  label("Power exponent of body weight on Q, WT/70 scaling (unitless)")                  # Hanzel 2021 Table 3
-    e_alb_cl <- -0.826; label("Power exponent of serum albumin on CL, ALB/44 scaling (unitless)")            # Hanzel 2021 Table 3
-    e_ada_cl <-  1.39;  label("ATI multiplicative effect on CL, e_ada_cl^ADA_POS; +39% when ADA-positive (unitless)") # Hanzel 2021 Table 3
+    cov_wt_cl  <-  0.666; label("Power exponent of body weight on CL, WT/70 scaling (unitless)")                # Hanzel 2021 Table 3
+    cov_wt_vc  <-  0.385; label("Power exponent of body weight on Vc, WT/70 scaling (unitless)")                # Hanzel 2021 Table 3
+    cov_wt_vp  <-  1.08;  label("Power exponent of body weight on Vp, WT/70 scaling (unitless)")                # Hanzel 2021 Table 3
+    cov_wt_q   <-  1.26;  label("Power exponent of body weight on Q, WT/70 scaling (unitless)")                  # Hanzel 2021 Table 3
+    cov_alb_cl <- -0.826; label("Power exponent of serum albumin on CL, ALB/44 scaling (unitless)")            # Hanzel 2021 Table 3
+    cov_ada_cl <-  1.39;  label("ATI multiplicative effect on CL, cov_ada_cl^ADA_POS; +39% when ADA-positive (unitless)") # Hanzel 2021 Table 3
 
     # Inter-individual variability on CL, F1, Vc, Ka -- modelled as a 4x4 block.
     # Variances are omega^2 on log-scale: omega^2 = log(1 + CV^2). Reported %CV
@@ -108,20 +108,20 @@ Hanzel_2021_infliximab <- function() {
   model({
     # Individual PK parameters. Reference patient: 70 kg, albumin 44 g/L, ADA-negative.
     # Covariate forms per Hanzel 2021 Table 3 / Methods (full fixed-effect modelling):
-    #   CL = CL_typ * (WT/70)^e_wt_cl  * (ALB/44)^e_alb_cl * e_ada_cl^ADA_POS
-    #   Vc = Vc_typ * (WT/70)^e_wt_vc
-    #   Vp = Vp_typ * (WT/70)^e_wt_vp
-    #   Q  = Q_typ  * (WT/70)^e_wt_q
+    #   CL = CL_typ * (WT/70)^cov_wt_cl  * (ALB/44)^cov_alb_cl * cov_ada_cl^ADA_POS
+    #   Vc = Vc_typ * (WT/70)^cov_wt_vc
+    #   Vp = Vp_typ * (WT/70)^cov_wt_vp
+    #   Q  = Q_typ  * (WT/70)^cov_wt_q
     #   Ka = Ka_typ
     #   F1 = F1_typ                                          (applied at depot for SC dosing)
     ka <- exp(lka + etalka)
     cl <- exp(lcl + etalcl) *
-      (WT / 70)^e_wt_cl *
-      (ALB / 44)^e_alb_cl *
-      e_ada_cl^ADA_POS
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    vp <- exp(lvp)          * (WT / 70)^e_wt_vp
-    q  <- exp(lq)           * (WT / 70)^e_wt_q
+      (WT / 70)^cov_wt_cl *
+      (ALB / 44)^cov_alb_cl *
+      cov_ada_cl^ADA_POS
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    vp <- exp(lvp)          * (WT / 70)^cov_wt_vp
+    q  <- exp(lq)           * (WT / 70)^cov_wt_q
 
     kel <- cl / vc
     k12 <- q  / vc

@@ -75,7 +75,7 @@ BeraldiMagalhaes_2021_ethambutol <- function() {
       notes = paste(
         "Results 2.2: 'total body weight normalized to 56 kg as a covariate with an allometric",
         "scaler (raised to the 25th power) on central and peripheral volume of distribution'.",
-        "Read as (WT/56)^0.25; see e_wt_vc_vp. Also sets the FDC dose band (20-35 kg 550 mg,",
+        "Read as (WT/56)^0.25; see cov_wt_vc_vp. Also sets the FDC dose band (20-35 kg 550 mg,",
         "36-50 kg 825 mg, > 50 kg 1100 mg ethambutol; Methods 4.2)."
       ),
       source_name = "TBW"
@@ -200,7 +200,7 @@ BeraldiMagalhaes_2021_ethambutol <- function() {
     # Table 3 outpatients 'Vp (L)' mean 343.3 (SD 78.2, median 400.0, CV 22.8%)
 
     # ---- Covariate effect shared by both groups ----
-    e_wt_vc_vp <- fixed(0.25); label("Allometric exponent of (WT/56) on central and peripheral volume (unitless)")
+    cov_wt_vc_vp <- fixed(0.25); label("Allometric exponent of (WT/56) on central and peripheral volume (unitless)")
     # Results 2.2: 'total body weight normalized to 56 kg as a covariate with an
     # allometric scaler (raised to the 25th power) on central and peripheral
     # volume of distribution'. '25th power' read as 0.25 (a literal exponent of
@@ -269,8 +269,8 @@ BeraldiMagalhaes_2021_ethambutol <- function() {
     #    on clearance; total body weight normalised to 56 kg with a 0.25
     #    allometric exponent on both volumes.
     cl <- (icu * cl_icu + (1 - icu) * cl_outpt) * (CRCL / 101)
-    vc <- (icu * vc_icu + (1 - icu) * vc_outpt) * (WT / 56)^e_wt_vc_vp
-    vp <- (icu * vp_icu + (1 - icu) * vp_outpt) * (WT / 56)^e_wt_vc_vp
+    vc <- (icu * vc_icu + (1 - icu) * vc_outpt) * (WT / 56)^cov_wt_vc_vp
+    vp <- (icu * vp_icu + (1 - icu) * vp_outpt) * (WT / 56)^cov_wt_vc_vp
     q <- icu * q_icu + (1 - icu) * q_outpt
     ka_icu <- occ1 * ka_occ1_icu + (1 - occ1) * ka_occ2_icu
     ka_outpt <- occ1 * ka_occ1_outpt + (1 - occ1) * ka_occ2_outpt

@@ -83,8 +83,8 @@ collects them in one place; all values come from Lakota 2018 Table 3
 | `lvp` (Vp1)                               | log(2.96)      | Table 3 row "Vp1 (liters)", Final estimate 2.96                       |
 | `lq2` (CLd2 / Q2)                         | log(0.296)     | Table 3 row "CLd2 (liters/h)", Final estimate 0.296                   |
 | `lvp2` (Vp2)                              | log(1.1)       | Table 3 row "Vp2 (liters)", Final estimate 1.1                        |
-| `e_wt_cl` (power on WT, reference 95.90)  | 0.278          | Table 3 row "CL-weight power", Final estimate 0.278; footnote b       |
-| `e_bsa_vc` (power on BSA, reference 2.06) | 1.86           | Table 3 row "Vc-BSA power", Final estimate 1.86; footnote c           |
+| `cov_wt_cl` (power on WT, reference 95.90)  | 0.278          | Table 3 row "CL-weight power", Final estimate 0.278; footnote b       |
+| `cov_bsa_vc` (power on BSA, reference 2.06) | 1.86           | Table 3 row "Vc-BSA power", Final estimate 1.86; footnote c           |
 | `etalcl` (IIV on CL)                      | 0.00912        | Table 3 IIV column for CL = 9.57 % CV; omega^2 = log(0.0957^2 + 1)    |
 | `etalvc` (IIV on Vc, shared with Vp1)     | 0.00625        | Table 3 IIV column for Vc/Vp1 = 7.92 % CV (footnote d); shared eta    |
 | `propSd` (proportional residual SD)       | 0.129          | Table 3 row "Proportional error" = 0.0166 (variance); sqrt = 0.1288   |

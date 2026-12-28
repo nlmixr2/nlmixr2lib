@@ -27,6 +27,8 @@ Ibrahim_2023_ibrutinib_competing_risk <- function() {
   )
   vignette <- "Ibrahim_2023_ibrutinib"
   paper_specific_compartments <- c("s_alive", "s_dropout", "s_death")
+  paper_specific_parameters <- c("llambda12")
+
   units <- list(
     time = "month",
     dosing = "n/a (no drug-dosing events; the model propagates state-occupancy probabilities)",
@@ -151,11 +153,11 @@ Ibrahim_2023_ibrutinib_competing_risk <- function() {
     llambda13 <- log(0.00275)
     label("Log baseline transition rate constant from alive to death (1/month)")  # Table 2 lambda13 = 0.00275 (95% CI 0.00102-0.00743)
 
-    e_wbc_lambda12 <- -0.89
+    cov_wbc_lambda12 <- -0.89
     label("Power coefficient of the model-predicted leukocyte count (referenced to 12 x10^9 cells/L) on the dropout transition rate (unitless)")  # Table 2 'Coefficient of past model-predicted leukocyte count on lambda12' = -0.89 (95% CI -1.47 to -0.304); footnote e
-    e_tumsz_lambda13 <- 0.563
+    cov_tumsz_lambda13 <- 0.563
     label("Power coefficient of the model-predicted SPD (referenced to 1400 mm^2 = 14 cm^2) on the death transition rate (unitless)")  # Table 2 'Coefficient of past model-predicted SPD on lambda13' = 0.563 (95% CI 0.077-1.05); footnote f
-    e_del17p_lambda13 <- 1.42
+    cov_del17p_lambda13 <- 1.42
     label("Log-hazard coefficient for deletion(17p) on the death transition rate; HR = exp(1.42) = 4.14 (unitless)")  # Table 2 'Coefficient of deletion (17p)' = 1.42 (95% CI 0.153-2.7); footnote f places it on lambda13
 
     # ------------------------------------------------------------------
@@ -182,9 +184,9 @@ Ibrahim_2023_ibrutinib_competing_risk <- function() {
     #    biomarker referenced to the value printed in the footnote, which
     #    is exactly exp(coef * log(x / ref)).
     # ------------------------------------------------------------------
-    lambda12 <- exp(llambda12) * exp(e_wbc_lambda12 * log(WBC / 12))
+    lambda12 <- exp(llambda12) * exp(cov_wbc_lambda12 * log(WBC / 12))
     lambda13 <- exp(llambda13) *
-      exp(e_tumsz_lambda13 * log(TUMSZ / 1400) + e_del17p_lambda13 * TUM_17P_DEL)
+      exp(cov_tumsz_lambda13 * log(TUMSZ / 1400) + cov_del17p_lambda13 * TUM_17P_DEL)
 
     # ------------------------------------------------------------------
     # 2. Multistate ODE system (Ibrahim 2023 Appendix S2, equations

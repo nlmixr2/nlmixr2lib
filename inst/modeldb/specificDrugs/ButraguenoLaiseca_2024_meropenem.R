@@ -428,7 +428,7 @@ ButraguenoLaiseca_2024_meropenem <- function() {
     # both suffixes are registered members of the multi-component-CL family.
     # -----------------------------------------------------------------------
     lcl_renal        <- log(5.5);  label("Typical renal clearance CLR, fully mature, at eGFR 95 mL/min/1.73 m2 (L/h)")  # Table 4: theta_CLR = 5.5 L/h (RSE 13%)
-    lcl_nonren       <- log(0.91); label("Typical non-renal (metabolic) clearance CLM (L/h)")                            # Table 4: theta_CLM = 0.91 L/h (RSE 25%; SIR 95% CI 0.6-1.3)
+    lcl_nonrenal       <- log(0.91); label("Typical non-renal (metabolic) clearance CLM (L/h)")                            # Table 4: theta_CLM = 0.91 L/h (RSE 25%; SIR 95% CI 0.6-1.3)
     lcl_hemodialysis <- log(1.26); label("Typical CKRT clearance CLCKRT with a medium 0.6 m2 hemofilter (L/h)")          # Table 4: theta_CLCKRT = 1.26 L/h (RSE 19%; SIR 95% CI 0.9-1.6)
     lvc              <- log(4.75); label("Typical central volume of distribution V1 at 10 kg (L)")                       # Table 4: theta_V = 4.75 L (RSE 17%; SIR 95% CI 3.6-5.9)
     lvp              <- log(10.7); label("Typical peripheral volume of distribution V2 (L)")                             # Table 4: theta_VT = 10.7 L (RSE 41%; SIR 95% CI 6.6-17.6)
@@ -478,7 +478,7 @@ ButraguenoLaiseca_2024_meropenem <- function() {
     # anuric patients of the seven have no renal elimination pathway at all
     # (see covariateData[[URINE_VOL_24H]] and the vignette Errata).
     # -----------------------------------------------------------------------
-    e_rrt_crrt_active_cl_renal <- 0.96; label("Renal clearance CLR of a CKRT patient with residual diuresis (L/h)")  # Table 4: theta_CLR_CKRT = 0.96 L/h (RSE 53%; SIR 95% CI 0.5-1.8)
+    cov_rrt_crrt_active_cl_renal <- 0.96; label("Renal clearance CLR of a CKRT patient with residual diuresis (L/h)")  # Table 4: theta_CLR_CKRT = 0.96 L/h (RSE 53%; SIR 95% CI 0.5-1.8)
 
     # -----------------------------------------------------------------------
     # BODY-WEIGHT EFFECT ON THE CENTRAL VOLUME -- Table 4 prints the parameter
@@ -487,7 +487,7 @@ ButraguenoLaiseca_2024_meropenem <- function() {
     # not estimated -- Table 4 reports no RSE or confidence interval for it --
     # so it is encoded with fixed(), matching the sibling teicoplanin model.
     # -----------------------------------------------------------------------
-    e_wt_vc <- fixed(1); label("Exponent on (WT/10) for V1 (unitless)")  # Table 4 parameter model: theta_V1 * WGT/10, i.e. exponent 1
+    cov_wt_vc <- fixed(1); label("Exponent on (WT/10) for V1 (unitless)")  # Table 4 parameter model: theta_V1 * WGT/10, i.e. exponent 1
 
     # -----------------------------------------------------------------------
     # HEMOFILTER-SIZE EFFECT ON THE CKRT CLEARANCE ARM -- Table 4:
@@ -510,8 +510,8 @@ ButraguenoLaiseca_2024_meropenem <- function() {
     # model uses. The medium multiplier is the reference 1 and needs no
     # parameter.
     # -----------------------------------------------------------------------
-    e_filt_sa_small_cl_hemodialysis <- 0.27; label("Multiplicative factor on CLCKRT for a low 0.2 m2 filter; vs the medium reference (unitless)")   # Table 4: theta_FILT_Low = 0.27
-    e_filt_sa_large_cl_hemodialysis <- 1.5;  label("Multiplicative factor on CLCKRT for a high 1.2 m2 filter; vs the medium reference (unitless)")  # Table 4: theta_FILT_High = 1.5
+    cov_filt_sa_small_cl_hemodialysis <- 0.27; label("Multiplicative factor on CLCKRT for a low 0.2 m2 filter; vs the medium reference (unitless)")   # Table 4: theta_FILT_Low = 0.27
+    cov_filt_sa_large_cl_hemodialysis <- 1.5;  label("Multiplicative factor on CLCKRT for a high 1.2 m2 filter; vs the medium reference (unitless)")  # Table 4: theta_FILT_High = 1.5
 
     # -----------------------------------------------------------------------
     # INTER-INDIVIDUAL VARIABILITY -- Table 4, "IPV (RSE%)" column.
@@ -544,7 +544,7 @@ ButraguenoLaiseca_2024_meropenem <- function() {
     # one parameter, and Table 4 reports one IPV for the pair.
     # -----------------------------------------------------------------------
     etalcl_renal  ~ log(1 + 0.30^2)  # Table 4: IPV CLR = 30 % CV
-    etalcl_nonren ~ log(1 + 0.86^2)  # Table 4: IPV CLM = 86 % CV
+    etalcl_nonrenal ~ log(1 + 0.86^2)  # Table 4: IPV CLM = 86 % CV
     etalvc        ~ log(1 + 0.48^2)  # Table 4: IPV V1  = 48 % CV
 
     # -----------------------------------------------------------------------
@@ -593,10 +593,10 @@ ButraguenoLaiseca_2024_meropenem <- function() {
 
     cl_renal_typ <-
       (1 - RRT_CRRT_ACTIVE) * exp(lcl_renal) * (CRCL / 95) * maturation_cl_renal +
-      RRT_CRRT_ACTIVE * diuresis * e_rrt_crrt_active_cl_renal
+      RRT_CRRT_ACTIVE * diuresis * cov_rrt_crrt_active_cl_renal
     cl_renal <- cl_renal_typ * exp(etalcl_renal)
 
-    cl_nonren <- exp(lcl_nonren + etalcl_nonren)
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal)
 
     # The low (0.2 m^2) filter is this paper's non-reference level but the
     # registered 0/0 state of the FILT_SA_* data columns, so it is derived
@@ -606,11 +606,11 @@ ButraguenoLaiseca_2024_meropenem <- function() {
 
     cl_hemodialysis <-
       RRT_CRRT_ACTIVE * exp(lcl_hemodialysis) *
-      e_filt_sa_small_cl_hemodialysis^filt_sa_small *
-      e_filt_sa_large_cl_hemodialysis^FILT_SA_LARGE
+      cov_filt_sa_small_cl_hemodialysis^filt_sa_small *
+      cov_filt_sa_large_cl_hemodialysis^FILT_SA_LARGE
 
-    cl <- cl_renal + cl_nonren + cl_hemodialysis
-    vc <- exp(lvc + etalvc) * (WT / 10)^e_wt_vc
+    cl <- cl_renal + cl_nonrenal + cl_hemodialysis
+    vc <- exp(lvc + etalvc) * (WT / 10)^cov_wt_vc
     vp <- exp(lvp)
     q  <- exp(lq)
 

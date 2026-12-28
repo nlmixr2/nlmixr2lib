@@ -70,15 +70,15 @@ Yukawa_2002_clonazepam_pediatric <- function() {
     # the ODE elimination term uses canonical L/h units while ini() values map 1:1
     # to the paper-reported thetas.
     lcl     <- log(152);    label("CL/F per kg body weight at TBW = 1 kg, clonazepam monotherapy (mL/kg/h)")  # Table III row 4: theta1 = 152 (95% CI 119-185); 27.6 SE/RSE not reported separately
-    e_wt_cl <- fixed(-0.181); label("Allometric exponent on TBW for body-weight-normalised CL/F (unitless)")  # Table III row 4: theta2 = -0.181 (95% CI -0.248 to -0.114)
+    cov_wt_cl <- fixed(-0.181); label("Allometric exponent on TBW for body-weight-normalised CL/F (unitless)")  # Table III row 4: theta2 = -0.181 (95% CI -0.248 to -0.114)
 
     # Drug-interaction factor (DIF) covariate coefficients. Yukawa 2002 Results
     # page 84 / Table III row 4. All fixed: the paper provides point estimates
     # and 95 percent CIs but does not separately estimate IIV on the DIF
     # coefficients themselves.
-    e_conmed_aed_cl         <- fixed(1.18);   label("Multiplicative factor on CL/F for CONMED_AED = 1 in the +1-AED tier (unitless)")  # Table III row 4: theta3 = 1.18 (95% CI 1.09-1.27)
-    e_conmed_aed_ge2_cl     <- fixed(2.12);   label("Multiplicative intercept on CL/F for CONMED_AED_GE2 = 1 (>=2-AEDs tier) at TBW = 1 kg (unitless)")  # Table III row 4: theta4 = 2.12 (95% CI 1.05-3.35)
-    e_wt_cl_conmed_aed_ge2  <- fixed(-0.119); label("Additional allometric exponent on TBW for CL/F in the >=2-AEDs tier (unitless)")  # Table III row 4: theta5 = -0.119 (95% CI -0.254 to 0.016; CI includes zero -> marginal but retained in the final model)
+    cov_conmed_aed_cl         <- fixed(1.18);   label("Multiplicative factor on CL/F for CONMED_AED = 1 in the +1-AED tier (unitless)")  # Table III row 4: theta3 = 1.18 (95% CI 1.09-1.27)
+    cov_conmed_aed_ge2_cl     <- fixed(2.12);   label("Multiplicative intercept on CL/F for CONMED_AED_GE2 = 1 (>=2-AEDs tier) at TBW = 1 kg (unitless)")  # Table III row 4: theta4 = 2.12 (95% CI 1.05-3.35)
+    cov_wt_cl_conmed_aed_ge2  <- fixed(-0.119); label("Additional allometric exponent on TBW for CL/F in the >=2-AEDs tier (unitless)")  # Table III row 4: theta5 = -0.119 (95% CI -0.254 to 0.016; CI includes zero -> marginal but retained in the final model)
 
     # Structural ODE constants - NOT from Yukawa 2002. The paper's published model
     # is purely a steady-state CL/F regression (Css = D / (CL * tau)) and does not
@@ -115,14 +115,14 @@ Yukawa_2002_clonazepam_pediatric <- function() {
 
     # DIF (drug interaction factor) per Yukawa 2002 Results page 84:
     #   monotherapy:        DIF = 1
-    #   1 AED:              DIF = 1.18                       (= e_conmed_aed_cl)
-    #   >=2 AEDs:           DIF = 2.12 * TBW^(-0.119)        (= e_conmed_aed_ge2_cl * WT^e_wt_cl_conmed_aed_ge2)
+    #   1 AED:              DIF = 1.18                       (= cov_conmed_aed_cl)
+    #   >=2 AEDs:           DIF = 2.12 * TBW^(-0.119)        (= cov_conmed_aed_ge2_cl * WT^cov_wt_cl_conmed_aed_ge2)
     dif <- ind_mono * 1 +
-           ind_one  * e_conmed_aed_cl +
-           ind_many * e_conmed_aed_ge2_cl * WT^e_wt_cl_conmed_aed_ge2
+           ind_one  * cov_conmed_aed_cl +
+           ind_many * cov_conmed_aed_ge2_cl * WT^cov_wt_cl_conmed_aed_ge2
 
     # Body-weight-normalised CL in ml/kg/h (paper's Results page 84 expression):
-    cl_per_kg <- exp(lcl + etalcl) * WT^e_wt_cl * dif
+    cl_per_kg <- exp(lcl + etalcl) * WT^cov_wt_cl * dif
     # Convert to total CL in L/h for the ODE elimination term.
     cl <- cl_per_kg * WT / 1000
 

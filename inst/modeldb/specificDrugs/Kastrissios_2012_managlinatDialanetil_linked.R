@@ -186,11 +186,11 @@ Kastrissios_2012_managlinatDialanetil_linked <- function() {
     lfdepot <- fixed(log(1))
     label("CS-917 relative oral bioavailability for the fasted-capsule reference (unitless)")  # Table III footnote anchors the reference at F = 1: "F = 1*exp(-0.27*KFood)"
 
-    e_wt_cl <- 0.95
+    cov_wt_cl <- 0.95
     label("Power exponent on (WT/86) for CS-917 CL/F (unitless)")  # Table III Effect, body weight on CL/F = 0.95 (RSE 24%)
-    e_wt_vc <- 0.63
+    cov_wt_vc <- 0.63
     label("Power exponent on (WT/86) for CS-917 Vc/F (unitless)")  # Table III Effect, body weight on Vc/F = 0.63 (RSE 45%)
-    e_fed_fdepot <- -0.27
+    cov_fed_fdepot <- -0.27
     label("Exponential coefficient on FED for CS-917 relative bioavailability (unitless)")  # Table III Effect, food on relative F = -0.27 (RSE 40%); exp(-0.27) = 0.763, matching the paper's "24% lower relative bioavailability"
 
     # IIV. Kastrissios 2012 Eq. (1) is theta_i = theta_typical*exp(eta_i)
@@ -216,9 +216,9 @@ Kastrissios_2012_managlinatDialanetil_linked <- function() {
     lvp_r134450 <- log(249)
     label("R-134450 apparent peripheral volume (L)")  # Table III R-134450 Vp/F = 249 (RSE 9%)
 
-    e_age_cl_r134450 <- -0.55
+    cov_age_cl_r134450 <- -0.55
     label("Power exponent on (AGE/58) for R-134450 CL/F (unitless)")  # Table III Effect, age on CL/F = -0.55 (RSE 45%); reference age assumed, not printed -- see vignette Errata
-    e_race_black_cl_r134450 <- -0.37
+    cov_race_black_cl_r134450 <- -0.37
     label("Exponential coefficient on RACE_BLACK for R-134450 CL/F (unitless)")  # Table III Effect, black race on CL/F = -0.37 (RSE 46%); exp(-0.37) = 0.691, matching the paper's "31% lower apparent clearance"
 
     etalcl_r134450 ~ 0.95  # Table III R-134450 IIV CL/F = 0.95 (RSE 57%)
@@ -238,11 +238,11 @@ Kastrissios_2012_managlinatDialanetil_linked <- function() {
     lvp_r125338 <- log(278)
     label("R-125338 apparent peripheral volume (L)")  # Table III R-125338 Vp/F = 278 (RSE 7%)
 
-    e_crcl_cl_r125338 <- 0.36
+    cov_crcl_cl_r125338 <- 0.36
     label("Power exponent on (CRCL/70) for R-125338 CL/F (unitless)")  # Table III Effect, CLCR on CL/F = 0.36 (RSE 27%); footnote equation
-    e_fed_cl_r125338 <- -0.22
+    cov_fed_cl_r125338 <- -0.22
     label("Exponential coefficient on FED for R-125338 CL/F (unitless)")  # Table III Effect, food on CL/F = -0.22 (RSE 37%); exp(-0.22) = 0.803, matching the paper's "20% lower apparent clearance"
-    e_race_black_vc_r125338 <- -0.56
+    cov_race_black_vc_r125338 <- -0.56
     label("Exponential coefficient on RACE_BLACK for R-125338 Vc/F (unitless)")  # Table III Effect, black race on Vc/F = -0.56 (RSE 30%); exp(-0.56) = 0.571, matching the paper's "43% reduction in apparent volume of distribution"
 
     etalcl_r125338 ~ 0.14  # Table III R-125338 IIV CL/F = 0.14 (RSE 19%)
@@ -258,9 +258,9 @@ Kastrissios_2012_managlinatDialanetil_linked <- function() {
     lvc_r143047 <- log(338)
     label("R-143047 apparent central volume (L)")  # Table III R-143047 Vc/F = 338 (RSE 8%)
 
-    e_wt_cl_r143047 <- 0.61
+    cov_wt_cl_r143047 <- 0.61
     label("Power exponent on (WT/86) for R-143047 CL/F (unitless)")  # Table III Effect, body weight on CL/F = 0.61 (RSE 34%)
-    e_sexf_vc_r143047 <- -0.28
+    cov_sexf_vc_r143047 <- -0.28
     label("Exponential coefficient on SEXF for R-143047 Vc/F (unitless)")  # Table III Effect = -0.28 (RSE 45%), row labelled "Female sex on CL/F"; placed on Vc/F per the body text (stated 3x) and exp(-0.28) = 0.756 matching "25% lower apparent volume of distribution" -- see vignette Errata
 
     etalcl_r143047 ~ 0.36  # Table III R-143047 IIV CL/F = 0.36 (RSE 27%)
@@ -324,32 +324,32 @@ Kastrissios_2012_managlinatDialanetil_linked <- function() {
     # CS-917 (prodrug)
     ka     <- exp(lka + etalka)
     tlag   <- exp(ltlag + etaltlag)
-    cl     <- exp(lcl + etalcl) * (WT / wtRef)^e_wt_cl
-    vc     <- exp(lvc + etalvc) * (WT / wtRef)^e_wt_vc
-    fdepot <- exp(lfdepot + e_fed_fdepot * FED)
+    cl     <- exp(lcl + etalcl) * (WT / wtRef)^cov_wt_cl
+    vc     <- exp(lvc + etalvc) * (WT / wtRef)^cov_wt_vc
+    fdepot <- exp(lfdepot + cov_fed_fdepot * FED)
 
     # R-134450
     cl_r134450 <- exp(lcl_r134450 + etalcl_r134450) *
-      (AGE / ageRef)^e_age_cl_r134450 *
-      exp(e_race_black_cl_r134450 * RACE_BLACK)
+      (AGE / ageRef)^cov_age_cl_r134450 *
+      exp(cov_race_black_cl_r134450 * RACE_BLACK)
     vc_r134450 <- exp(lvc_r134450 + etalvc_r134450)
     q_r134450  <- exp(lq_r134450 + etalq_r134450)
     vp_r134450 <- exp(lvp_r134450 + etalvp_r134450)
 
     # R-125338 (active moiety)
     cl_r125338 <- exp(lcl_r125338 + etalcl_r125338) *
-      (CRCL / crclRef)^e_crcl_cl_r125338 *
-      exp(e_fed_cl_r125338 * FED)
+      (CRCL / crclRef)^cov_crcl_cl_r125338 *
+      exp(cov_fed_cl_r125338 * FED)
     vc_r125338 <- exp(lvc_r125338 + etalvc_r125338) *
-      exp(e_race_black_vc_r125338 * RACE_BLACK)
+      exp(cov_race_black_vc_r125338 * RACE_BLACK)
     q_r125338  <- exp(lq_r125338 + etalq_r125338)
     vp_r125338 <- exp(lvp_r125338 + etalvp_r125338)
 
     # R-143047
     cl_r143047 <- exp(lcl_r143047 + etalcl_r143047) *
-      (WT / wtRef)^e_wt_cl_r143047
+      (WT / wtRef)^cov_wt_cl_r143047
     vc_r143047 <- exp(lvc_r143047 + etalvc_r143047) *
-      exp(e_sexf_vc_r143047 * SEXF)
+      exp(cov_sexf_vc_r143047 * SEXF)
 
     # Micro-constants
     kel          <- cl / vc

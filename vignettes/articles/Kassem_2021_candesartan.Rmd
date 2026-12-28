@@ -58,9 +58,9 @@ Results; the in-file comments in
 | `lvc` (Vd/F) | 12.5 L (RSE 10%) | Table 2, `Vd/F - theta2` |
 | `lka` | 0.131 1/h (RSE 6%) | Table 2, `Ka - theta3` |
 | `ltlag` | 0.165 h (RSE 3%) | Table 2, `TLAG - theta4` |
-| `e_wt_cl` | 0.963 (RSE 15%) | Table 2, `Weight effect on CL/F - theta5` |
-| `e_crcl_cl` | 0.56 (RSE 18%) | Table 2, `eGFR effect on CL/F - theta6` |
-| `e_diab_cl` | 0.682 (RSE 8%) | Table 2, `Diabetes effect on CL/F - theta7` |
+| `cov_wt_cl` | 0.963 (RSE 15%) | Table 2, `Weight effect on CL/F - theta5` |
+| `cov_crcl_cl` | 0.56 (RSE 18%) | Table 2, `eGFR effect on CL/F - theta6` |
+| `cov_diab_cl` | 0.682 (RSE 8%) | Table 2, `Diabetes effect on CL/F - theta7` |
 | `etalcl` | variance 0.138 (RSE 7%) | Table 2, `omega2 CL/F` |
 | `addSd` | sqrt(5.5) = 2.345 ng/mL | Table 2, `sigma2 (additive)` = 5.5 |
 | `propSd` | sqrt(0.418) = 0.6465 | Table 2, `sigma2 (proportional)` = 0.418 |

@@ -122,7 +122,7 @@ Gu_2023_naloxone <- function() {
     label("First-order absorption rate constant (1/h)") # Table 3 'ka,/h' = 0.585
     lfdepot <- fixed(log(0.01))
     label("Sublingual naloxone bioavailability at the 8 mg dose level (unitless)") # Table 3 'F' = 0.01 FIX (McDonald et al., 2018)
-    e_dose_fdepot <- -0.36
+    cov_dose_fdepot <- -0.36
     label("Power exponent of DOSE/8 mg on bioavailability (unitless)") # Table 3 'Exponent for dose on F' = -0.36
 
     # IIV printed as sqrt(omega^2) * 100, the convention verified for the
@@ -147,7 +147,7 @@ Gu_2023_naloxone <- function() {
 
     d / dt(depot) <- -ka * depot
     d / dt(central) <- ka * depot - kel * central
-    f(depot) <- exp(lfdepot) * (DOSE_BPN_SL_MG / 8)^e_dose_fdepot
+    f(depot) <- exp(lfdepot) * (DOSE_BPN_SL_MG / 8)^cov_dose_fdepot
 
     # Dose in mg, volume in L -> mg/L; x 1000 gives ng/mL.
     Cc <- 1000 * central / vc

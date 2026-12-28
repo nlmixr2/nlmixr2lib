@@ -216,9 +216,9 @@ Yin_2023_soticlestat <- function() {
     # clearance and distribution volumes FALL as the dose rises, i.e. exposure is
     # more than dose proportional -- the paper's 'Observed nonlinearity in PK
     # parameters was addressed by including dose as a covariate on CL/F, Q/F and Vp/F'.
-    e_dose_cl <- -0.278 ; label("Exponent on (DOSE/300) for CL/F (unitless)")  # Table 2, Oral clearance (CL/F), Dose effect (exponent)
-    e_dose_q  <- -0.554 ; label("Exponent on (DOSE/300) for Q/F (unitless)")   # Table 2, Intercompartmental apparent clearance (Q/F), Dose effect (exponent)
-    e_dose_vp <- -0.684 ; label("Exponent on (DOSE/300) for Vp/F (unitless)")  # Table 2, Apparent volume of distribution for the peripheral compartment (Vp/F), Dose effect (exponent)
+    cov_dose_cl <- -0.278 ; label("Exponent on (DOSE/300) for CL/F (unitless)")  # Table 2, Oral clearance (CL/F), Dose effect (exponent)
+    cov_dose_q  <- -0.554 ; label("Exponent on (DOSE/300) for Q/F (unitless)")   # Table 2, Intercompartmental apparent clearance (Q/F), Dose effect (exponent)
+    cov_dose_vp <- -0.684 ; label("Exponent on (DOSE/300) for Vp/F (unitless)")  # Table 2, Apparent volume of distribution for the peripheral compartment (Vp/F), Dose effect (exponent)
 
     # Weight allometry, reference 70 kg. NOT estimated: 'weight was added to the
     # model prior to the pediatric simulations using power functions with weight
@@ -234,10 +234,10 @@ Yin_2023_soticlestat <- function() {
     #     distribution kinetics behind Figure 5 can be reproduced; this is
     #     conditional on reproducing the paper's own answer keys -- see the
     #     vignette Errata.
-    e_wt_cl <- fixed(0.75) ; label("Allometric exponent on (WT/70) for CL/F (unitless)")  # Paper 'PopPK model', CL/F equation
-    e_wt_vc <- fixed(1)    ; label("Allometric exponent on (WT/70) for Vc/F (unitless)")  # Paper 'PopPK model', Vc/F equation (printed -1; sign corrected)
-    e_wt_q  <- fixed(0.75) ; label("Allometric exponent on (WT/70) for Q/F (unitless)")   # Not printed; standard allometric exponent assumed
-    e_wt_vp <- fixed(1)    ; label("Allometric exponent on (WT/70) for Vp/F (unitless)")  # Not printed; standard allometric exponent assumed
+    cov_wt_cl <- fixed(0.75) ; label("Allometric exponent on (WT/70) for CL/F (unitless)")  # Paper 'PopPK model', CL/F equation
+    cov_wt_vc <- fixed(1)    ; label("Allometric exponent on (WT/70) for Vc/F (unitless)")  # Paper 'PopPK model', Vc/F equation (printed -1; sign corrected)
+    cov_wt_q  <- fixed(0.75) ; label("Allometric exponent on (WT/70) for Q/F (unitless)")   # Not printed; standard allometric exponent assumed
+    cov_wt_vp <- fixed(1)    ; label("Allometric exponent on (WT/70) for Vp/F (unitless)")  # Not printed; standard allometric exponent assumed
 
     # Population PK between-subject variability. Table 2's BSV 'Estimate' column
     # holds omega STANDARD DEVIATIONS while its 95% CI column is on the omega
@@ -325,10 +325,10 @@ Yin_2023_soticlestat <- function() {
     ka  <- exp(lka + etalka)
     ktr <- exp(lktr + etalktr)
 
-    cl <- exp(lcl + etalcl) * (DOSE / 300)^e_dose_cl * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    q  <- exp(lq + etalq) * (DOSE / 300)^e_dose_q * (WT / 70)^e_wt_q
-    vp <- exp(lvp + etalvp) * (DOSE / 300)^e_dose_vp * (WT / 70)^e_wt_vp
+    cl <- exp(lcl + etalcl) * (DOSE / 300)^cov_dose_cl * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    q  <- exp(lq + etalq) * (DOSE / 300)^cov_dose_q * (WT / 70)^cov_wt_q
+    vp <- exp(lvp + etalvp) * (DOSE / 300)^cov_dose_vp * (WT / 70)^cov_wt_vp
 
     # ---------------------------------------------------------------------
     # 2. Effect-site and 24HC turnover parameters (Appendix S1 PK/24HC $PK)

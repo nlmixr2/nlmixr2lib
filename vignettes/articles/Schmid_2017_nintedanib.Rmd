@@ -71,27 +71,27 @@ them in one place.
 | `lvc` (nintedanib THETA_V2)           | log(465)                     | Table 3, theta_V2 = 465 L (RSE 10.7%) |
 | `ltlag` (nintedanib ALAG)             | log(0.417)                   | Table 3, ALAG = 0.417 h (RSE 5.59%) |
 | `lfdepot` (nintedanib F1 reference)   | fixed(log(1))                | Table 3, F1 reference fixed = 1 (footnote b) |
-| `e_wt_cl`                             | 0.619                        | Table 3, theta_WT = 0.619 (RSE 16.5%) |
-| `e_age_fdepot`                        | 0.00959 /year                | Table 3, theta_Age = 0.00959 (RSE 16.0%) |
-| `e_smoke_fdepot`                      | 0.794                        | Table 3, theta_Smok current smoker = 0.794 |
-| `e_indchitwn_fdepot` (Indian/Chinese/Taiwanese on F1) | 1.33  | Table 3, theta_Ethnicity = 1.33 |
-| `e_korean_fdepot` (Korean on F1)      | 0.781                        | Table 3, theta_Ethnicity Korean = 0.781 |
-| `e_studyhi_fdepot` (NSCLC PhII + LUME-Lung 2 on F1) | 1.30    | Table 3, theta_Trial F1 = 1.30 |
-| `e_studyphii_ka` (NSCLC PhII + IPF PhII on ka) | 2.20            | Table 3, theta_Trial ka = 2.20 |
+| `cov_wt_cl`                             | 0.619                        | Table 3, theta_WT = 0.619 (RSE 16.5%) |
+| `cov_age_fdepot`                        | 0.00959 /year                | Table 3, theta_Age = 0.00959 (RSE 16.0%) |
+| `cov_smoke_fdepot`                      | 0.794                        | Table 3, theta_Smok current smoker = 0.794 |
+| `cov_indchitwn_fdepot` (Indian/Chinese/Taiwanese on F1) | 1.33  | Table 3, theta_Ethnicity = 1.33 |
+| `cov_korean_fdepot` (Korean on F1)      | 0.781                        | Table 3, theta_Ethnicity Korean = 0.781 |
+| `cov_studyhi_fdepot` (NSCLC PhII + LUME-Lung 2 on F1) | 1.30    | Table 3, theta_Trial F1 = 1.30 |
+| `cov_studyphii_ka` (NSCLC PhII + IPF PhII on ka) | 2.20            | Table 3, theta_Trial ka = 2.20 |
 | `lcl_bibf` (BIBF 1202 THETA_CL2)      | log(7.05)                    | Online Resource Table S5, theta_CL2 = 7.05 L/h (RSE 6.37%) |
 | `lvc_bibf` (BIBF 1202 V3 at reference) | fixed(log(8.6025))          | Online Resource Table S5, theta_V3V2 = 0.0185 (FIXED, from rat data ref [14]); V3 = 465 * 0.0185 |
 | `lka_bibf` (BIBF 1202 ka2 at reference) | log(0.0553)                | Online Resource Table S5, theta_ka2ka = 1.47 (RSE 8.16%); ka2 = 0.0376 * 1.47 |
 | `ltlag_bibf` (BIBF 1202 ALAG2)        | fixed(log(0.417))            | Online Resource Table S5, theta_ALAG2ALAG = 1.00 (FIXED) |
 | `lfdepot_bibf` (BIBF 1202 F2 / F1)    | log(0.0110)                  | Online Resource Table S5, theta_F2F1 = 0.0110 (RSE 11.3%) |
 | `lffm` (fraction of nintedanib CL forming BIBF 1202 systemically) | fixed(log(0.000931)) | Online Resource Table S5, theta_ffM = 0.000931 (FIXED, from healthy-volunteer IV nintedanib PK in Online Resource Table S4) |
-| `e_wt_fdepot_bibf`                    | -0.848                       | Online Resource Table S5, theta_WT (F2) = -0.848 (RSE 12.2%) |
-| `e_indian_fdepot_bibf`                | 1.90                         | Online Resource Table S5, theta_Ethnicity Indian (F2) = 1.90 |
-| `e_asiannonind_fdepot_bibf`           | 1.20                         | Online Resource Table S5, theta_Ethnicity Asian-except-Indian (F2) = 1.20 |
-| `e_ldh_coef_fdepot_bibf`              | 0.000656 (U/L)^-1            | Online Resource Table S5, theta_LDH = 0.000656 (RSE 22.1%) |
-| `e_ldh_bp_fdepot_bibf`                | 688 U/L                      | Online Resource Table S5, theta_LDH_breakpoint = 688 (RSE 22.0%) |
-| `e_ecog_fdepot_bibf` (ECOG >= 1 on F2) | 1.16                        | Online Resource Table S5, theta_ECOG = 1.16 |
-| `e_studyphii_ka_bibf` (NSCLC PhII + IPF PhII on ka2) | 0.756   | Online Resource Table S5, theta_Trial (ka2) = 0.756 |
-| `e_nonaden_ka_bibf` (non-adenocarcinoma NSCLC on ka2) | 1.36   | Online Resource Table S5, theta_NSCLC_histology = 1.36 |
+| `cov_wt_fdepot_bibf`                    | -0.848                       | Online Resource Table S5, theta_WT (F2) = -0.848 (RSE 12.2%) |
+| `cov_indian_fdepot_bibf`                | 1.90                         | Online Resource Table S5, theta_Ethnicity Indian (F2) = 1.90 |
+| `cov_asiannonind_fdepot_bibf`           | 1.20                         | Online Resource Table S5, theta_Ethnicity Asian-except-Indian (F2) = 1.20 |
+| `cov_ldh_coef_fdepot_bibf`              | 0.000656 (U/L)^-1            | Online Resource Table S5, theta_LDH = 0.000656 (RSE 22.1%) |
+| `cov_ldh_bp_fdepot_bibf`                | 688 U/L                      | Online Resource Table S5, theta_LDH_breakpoint = 688 (RSE 22.0%) |
+| `cov_ecog_fdepot_bibf` (ECOG >= 1 on F2) | 1.16                        | Online Resource Table S5, theta_ECOG = 1.16 |
+| `cov_studyphii_ka_bibf` (NSCLC PhII + IPF PhII on ka2) | 0.756   | Online Resource Table S5, theta_Trial (ka2) = 0.756 |
+| `cov_nonaden_ka_bibf` (non-adenocarcinoma NSCLC on ka2) | 1.36   | Online Resource Table S5, theta_NSCLC_histology = 1.36 |
 | `etalfdepot` (IIV F1)                 | 0.2160 (omega^2; CV 49.1%)   | Table 3, IIV in F1 = 49.1% CV; log(1 + 0.491^2) |
 | `etalka` (IIV ka, Phase II only)      | 0.0998 (omega^2; CV 32.4%)   | Table 3, IIV in ka Phase II = 32.4% CV; log(1 + 0.324^2). See Errata. |
 | `etalvc` (IIV V2)                     | 0.8822 (omega^2; CV 119%)    | Table 3, IIV in V2/F = 119% CV; log(1 + 1.19^2) |

@@ -76,8 +76,8 @@ Feillet_2008_sapropterin <- function() {
     lrbase <- log(13.5);  label("Endogenous BH4 baseline plasma concentration (ng/mL)") # Feillet 2008 Table III: BASE = 13.5 ng/mL
 
     # Body-weight covariate effects (Equation 3, power form normalized to 70 kg).
-    e_wt_cl <- 0.586; label("Power exponent of body weight on CL/F; reference 70 kg (unitless)") # Feillet 2008 Table III: power function on CL/F = 0.586
-    e_wt_vc <- 1.13;  label("Power exponent of body weight on V1/F; reference 70 kg (unitless)") # Feillet 2008 Table III: power function on V1/F = 1.13
+    cov_wt_cl <- 0.586; label("Power exponent of body weight on CL/F; reference 70 kg (unitless)") # Feillet 2008 Table III: power function on CL/F = 0.586
+    cov_wt_vc <- 1.13;  label("Power exponent of body weight on V1/F; reference 70 kg (unitless)") # Feillet 2008 Table III: power function on V1/F = 1.13
 
     # Inter-individual variability -- correlated CL/F and V1/F on the log scale.
     # Feillet 2008 Table III reports the SDs directly (log-normal ETA parameterisation,
@@ -96,8 +96,8 @@ Feillet_2008_sapropterin <- function() {
     # 1. Individual PK parameters (log-normal ETA on CL/F and V1/F only;
     #    Feillet 2008 did not include ETAs on ka, tlag, Q/F, V2/F, or BASE).
     ka    <- exp(lka)
-    cl    <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc    <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl    <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc    <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     vp    <- exp(lvp)
     q     <- exp(lq)
     tlag  <- exp(ltlag)

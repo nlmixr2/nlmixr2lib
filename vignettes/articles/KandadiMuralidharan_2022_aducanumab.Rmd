@@ -76,11 +76,11 @@ and S2).
 | `lvc` | log(3.59 L) | Table 1 |
 | `lvp` | log(6.04 L) | Table 1 |
 | `lq` | log(0.0194 L/h) | Table 1 (no IIV on Q; Results) |
-| `e_wt_cl`, `e_wt_vc`, `e_wt_vp` | 0.561, 0.506, 0.320 | Table 1; power on WT/70.9 (Model S1) |
-| `e_age_vp` | 0.207 | Table 1; power on AGE/71 (Model S1) |
-| `e_mmse_vp` | 0.182 | Table 1; power on MMSEBL/26 (Model S1) |
-| `e_race_asian_cl/vc/vp` | 0.125, -0.044, -0.148 | Table 1; (1 + theta) if Asian (Model S1) |
-| `e_male_cl/vc/vp` | 0.134, 0.146, 0.129 | Table 1; (1 + theta) if male (Model S1) |
+| `cov_wt_cl`, `cov_wt_vc`, `cov_wt_vp` | 0.561, 0.506, 0.320 | Table 1; power on WT/70.9 (Model S1) |
+| `cov_age_vp` | 0.207 | Table 1; power on AGE/71 (Model S1) |
+| `cov_mmse_vp` | 0.182 | Table 1; power on MMSEBL/26 (Model S1) |
+| `cov_race_asian_cl/vc/vp` | 0.125, -0.044, -0.148 | Table 1; (1 + theta) if Asian (Model S1) |
+| `cov_male_cl/vc/vp` | 0.134, 0.146, 0.129 | Table 1; (1 + theta) if male (Model S1) |
 | `etalcl`, `etalvc`, `etalvp` block | 21.6 / 14.8 / 17.0 %CV; rho 0.378, -0.407, 0.392 | Table 1 (footnote b: omega^2 = log(1 + CV^2)) |
 | `etaruv` | 34.9 %CV -> 0.114935 | Table 1 'Weighting on residual error'; Model S1 `W2 = TVW2*EXP(ETA(4))` |
 | `propSd`, `addSd` | 0.148, 0.202 mg/L | Table 1; combined in quadrature (Model S1 `$ERROR`) |
@@ -89,11 +89,11 @@ and S2).
 | `lkout` | log(8.51197e-05 1/h) | Table 2; Model S2 THETA(2) |
 | `lemax` | log(0.702378) | Table 2; Model S2 THETA(3) |
 | `lec50` | log(46.4175 mg/L) | Table 2; Model S2 THETA(4) |
-| `e_wt_kout` | 0.413748 | Table 2; power on WT/72 (Model S2) |
-| `e_age_rbase` | 0.100713 | Table 2; power on AGE/71 (Model S2) |
-| `e_age_emax` | 1.94016 | Model S2 THETA(11), power on AGE/71 (not printed in Table 2) |
-| `e_mmse_rbase` | -0.186335 | Table 2; power on MMSEBL/26 (Model S2) |
-| `e_apoe4non_rbase`, `e_apoe4hom_rbase` | -0.0403713, 0.00895844 | Table 2; (1 + theta) vs the heterozygote reference (Model S2) |
+| `cov_wt_kout` | 0.413748 | Table 2; power on WT/72 (Model S2) |
+| `cov_age_rbase` | 0.100713 | Table 2; power on AGE/71 (Model S2) |
+| `cov_age_emax` | 1.94016 | Model S2 THETA(11), power on AGE/71 (not printed in Table 2) |
+| `cov_mmse_rbase` | -0.186335 | Table 2; power on MMSEBL/26 (Model S2) |
+| `cov_apoe4non_rbase`, `cov_apoe4hom_rbase` | -0.0403713, 0.00895844 | Table 2; (1 + theta) vs the heterozygote reference (Model S2) |
 | `etalkout + etalemax + etalrbase + etalec50` | banded block | Model S2 `$OMEGA BLOCK(4)`; matches Table 2 %CV and rho |
 | `propSd_suvr` | 0.0403608 | Table 2; Model S2 THETA(5) (additive THETA(6) 0 FIX) |
 

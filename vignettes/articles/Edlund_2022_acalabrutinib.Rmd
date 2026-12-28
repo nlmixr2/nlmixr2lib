@@ -73,10 +73,10 @@ table collects them.
 | `lvc_acp` (VcM/F) | log(22.7) L | Table 1 |
 | `lq_acp` (QM/F) | log(26.7) L/h | Table 1 |
 | `lvp_acp` (VpM/F) | log(89.2) L | Table 1 |
-| `e_dis_healthy_cl` | 0.467 | Table 1; sign from Supplement Discussion (196 L/h in healthy subjects) |
-| `e_dis_healthy_vp` | -0.556 | Table 1; sign from Supplement Discussion (49 L in healthy subjects) |
-| `e_ecog_ge2_cl` | -0.171 | Table 1; sign from Discussion (+21% AUC with ECOG >= 2) |
-| `e_conmed_ppi_fdepot` | -0.358 | Table 1; sign from Results 3.3 (-36% AUC with PPI) |
+| `cov_dis_healthy_cl` | 0.467 | Table 1; sign from Supplement Discussion (196 L/h in healthy subjects) |
+| `cov_dis_healthy_vp` | -0.556 | Table 1; sign from Supplement Discussion (49 L in healthy subjects) |
+| `cov_ecog_ge2_cl` | -0.171 | Table 1; sign from Discussion (+21% AUC with ECOG >= 2) |
+| `cov_conmed_ppi_fdepot` | -0.358 | Table 1; sign from Results 3.3 (-36% AUC with PPI) |
 | `etalcl`, `etalvc`, `etalvp` | 0.0551, 2.12, 0.108 | Table 1 BSV 23.8, 270, 33.7 CV% |
 | `etalcl_acp`, `etalvc_acp`, `etalq_acp`, `etalvp_acp` | 0.0138, 0.201, 0.153, 0.0362 | Table 1 BSV 11.8, 47.2, 40.7, 19.2 CV% |
 | `etaiov_mtt_1..4` | 0.872 | Table 1 BOV MTT 118 CV%; 4 occasions (footnote b) |

@@ -79,8 +79,8 @@ source; the published PDF renders them as images, and they were recovered with
 | `lvc` (V) | 35.75 L | Table 3 (RSE 4.89%; bootstrap 31.99-39.81) |
 | `lcl` (CL) | 1.89 L/h | Table 3 (RSE 2.78%; bootstrap 1.78-2.00) |
 | `lcmpr` (MPRcon) | 0.58 | Table 3 (RSE 8.63%; bootstrap 0.48-0.68) |
-| `e_tbili_cl` (theta_TBIL) | -0.17 | Table 3 (RSE -31.99%); exponent in Equation 6 |
-| `e_tpp_cmpr` (theta_PST) | 1.37 | Table 3 (RSE 15.32%); exponent in Equation 5 |
+| `cov_tbili_cl` (theta_TBIL) | -0.17 | Table 3 (RSE -31.99%); exponent in Equation 6 |
+| `cov_tpp_cmpr` (theta_PST) | 1.37 | Table 3 (RSE 15.32%); exponent in Equation 5 |
 | `etalcl` (omega^2_CL) | 0.024 | Table 3, variance (bootstrap 0.011-0.035) |
 | `etalcmpr` (omega^2_MPRcon) | 0.327 | Table 3, variance (bootstrap 0.189-0.449) |
 | IIV on V | absent | Table 3 footnote: omitted because of large shrinkage |

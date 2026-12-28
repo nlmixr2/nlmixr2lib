@@ -62,7 +62,7 @@ Karaiskos_2015_colistin <- function() {
     # central and peripheral, and CMS2 -> colistin in central) at first-order
     # rate constant CL_NR / Vc (the "same rate constant" reported for both
     # central and peripheral conversion). Reported as CL_NR,CMS in the paper.
-    lcl_nonren <- log(5.84);    label("CMS nonrenal / hydrolysis clearance CL_NR,CMS (L/h)") # Karaiskos 2015 Table 2: CL_NR,CMS = 5.84 L/h (11% RSE)
+    lcl_nonrenal <- log(5.84);    label("CMS nonrenal / hydrolysis clearance CL_NR,CMS (L/h)") # Karaiskos 2015 Table 2: CL_NR,CMS = 5.84 L/h (11% RSE)
 
     # Renal CL slope on creatinine clearance for CMS1 and CMS2 (same slope
     # applied to both central compartments). The paper formula
@@ -71,7 +71,7 @@ Karaiskos_2015_colistin <- function() {
     # with lcl_nonren in model() (paper reports identical 16% IIV / 40% IOV on
     # both CL_NR and Sl_CRCL, consistent with a single shared eta on a common
     # CMS-clearance scale factor).
-    e_crcl_cl_renal <- 0.541;   label("CMS renal CL slope on CrCL; unitless (L/h/(L/h))") # Karaiskos 2015 Table 2: Sl_CRCL = 0.541 (16% RSE); note Table 2 footnote also reports 0.510 when CrCL is not capped at 150 mL/min
+    cov_crcl_cl_renal <- 0.541;   label("CMS renal CL slope on CrCL; unitless (L/h/(L/h))") # Karaiskos 2015 Table 2: Sl_CRCL = 0.541 (16% RSE); note Table 2 footnote also reports 0.510 when CrCL is not capped at 150 mL/min
 
     lvc        <- log(1.42);    label("CMS central volume of distribution Vc; shared by CMS1 and CMS2 (L)") # Karaiskos 2015 Table 2: V1 = 1.42 L (13% RSE)
     lvp        <- log(12.5);    label("CMS peripheral volume of distribution Vp; shared by CMS1 and CMS2 (L)") # Karaiskos 2015 Table 2: V2 = 12.5 L (10% RSE)
@@ -88,26 +88,29 @@ Karaiskos_2015_colistin <- function() {
     # Inter-individual variability. The source paper applies a SHARED eta to
     # both CL_NR,CMS and Sl_CRCL (Table 2 reports identical 16% IIV / 40% IOV
     # for both parameters, with matching RSE), so model() applies etalcl_nonren
-    # to both lcl_nonren AND e_crcl_cl_renal. The colistin clearance IIV in the
+    # to both lcl_nonren AND cov_crcl_cl_renal. The colistin clearance IIV in the
     # source is constructed as 4.52 * eta_CMS (perfect correlation), and the
     # 71% CV reported in the table is derived as 4.52 * 16% via the
     # scaling-factor footnote b. This extraction simplifies that to an
     # independent etalcl_col with the same marginal variance (71% CV) and
     # documents the loss of correlation in the vignette Assumptions section.
     # omega^2 = log(CV^2 + 1) for log-normal etas.
-    etalcl_nonren ~ 0.02528  # log(0.16^2 + 1); 16% CV on CMS CL (shared with Sl_CRCL via model())
+    etalcl_nonrenal ~ 0.02528  # log(0.16^2 + 1); 16% CV on CMS CL (shared with Sl_CRCL via model())
     etalcl_col    ~ log(1 + 0.71^2)  # 71% CV on colistin CL/fm
 
-    # Residual error. Source applies separate additive + proportional errors
-    # to CMS and colistin observations (Table 2). The source ALSO links the
-    # two outputs by sharing one component of the residual error (since both
-    # are determined from the same sample); this extraction does not
-    # reproduce the shared component and treats the residuals as independent,
-    # which is documented in the vignette Assumptions section.
-    propSd     <- 0.157;  label("CMS proportional residual error (fraction)") # Karaiskos 2015 Table 2 CMS column: proportional error 0.157 (6.7% RSE; 15.7%)
+    # Residual error. The data were log transformed (Methods); separate
+    # additive + proportional errors apply to CMS and colistin (Table 2),
+    # giving a log-scale SD of sqrt(expSd^2 + (addSd / Cc)^2). The source also
+    # links the two outputs by sharing one component of the residual error
+    # (both are determined from the same sample); the shared component is not
+    # reproduced and the residuals are independent, as documented in the
+    # vignette Assumptions section.
+    expSd     <- 0.157;  label("Residual SD on the log scale, CMS proportional arm (unitless)") # Karaiskos 2015 Table 2 CMS column: proportional error 0.157 (6.7% RSE; 15.7%)
     addSd      <- 0.159;  label("CMS additive residual error (umol/L)")       # Karaiskos 2015 Table 2 CMS column: additive 0.159 umol/L (10% RSE)
-    propSd_col <- 0.0884; label("Colistin proportional residual error (fraction)") # Karaiskos 2015 Table 2 colistin column: proportional error 0.0884 (13% RSE; 8.84%)
+    powExp     <- fixed(-1); label("Exponent of the additive arm of the log-scale residual SD (unitless)")
+    expSd_col <- 0.0884; label("Residual SD on the log scale, colistin proportional arm (unitless)") # Karaiskos 2015 Table 2 colistin column: proportional error 0.0884 (13% RSE; 8.84%)
     addSd_col  <- 0.0629; label("Colistin additive residual error (umol/L)") # Karaiskos 2015 Table 2 colistin column: additive 0.0629 umol/L (14% RSE)
+    powExp_col <- fixed(-1); label("Exponent of the additive arm of the log-scale residual SD, colistin (unitless)")
   })
 
   model({
@@ -122,8 +125,8 @@ Karaiskos_2015_colistin <- function() {
     # reproduces the Karaiskos 2015 Table 2 finding that both parameters
     # carry the same 16% IIV (and 40% IOV in the source; IOV is omitted in
     # this extraction).
-    cl_nonren     <- exp(lcl_nonren + etalcl_nonren)
-    sl_crcl_i     <- e_crcl_cl_renal * exp(etalcl_nonren)
+    cl_nonrenal     <- exp(lcl_nonrenal + etalcl_nonrenal)
+    sl_crcl_i     <- cov_crcl_cl_renal * exp(etalcl_nonrenal)
     cl_renal_cms  <- sl_crcl_i * crcl_lph
     vc            <- exp(lvc)
     vp            <- exp(lvp)
@@ -140,7 +143,7 @@ Karaiskos_2015_colistin <- function() {
     # is applied to the CMS2 central -> colistin step; CMS2 peripheral does
     # not contribute to colistin formation (Figure 2 caption / labels show
     # the CL_NR,CMS/Vc arrow only from CMS2,c to colistin).
-    k_hyd        <- cl_nonren / vc
+    k_hyd        <- cl_nonrenal / vc
     k_ren_cms    <- cl_renal_cms / vc
     k12_cms1     <- q1 / vc
     k21_cms1     <- q1 / vp
@@ -181,7 +184,7 @@ Karaiskos_2015_colistin <- function() {
     Cc     <- (central + central_cms2) / vc
     Cc_col <- central_col / vc_col
 
-    Cc     ~ add(addSd)     + prop(propSd)
-    Cc_col ~ add(addSd_col) + prop(propSd_col)
+    Cc     ~ lnorm(expSd)     + pow(addSd, powExp)
+    Cc_col ~ lnorm(expSd_col) + pow(addSd_col, powExp_col)
   })
 }

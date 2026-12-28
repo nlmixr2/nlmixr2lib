@@ -181,11 +181,11 @@ Garreau_2021_vancomycin <- function() {
     # final-model equations (see model()). The CRCL and effluent-flow exponents
     # appear only in those equations and are absent from the Table 2 list of
     # estimated fixed effects, so they are encoded as fixed.
-    e_crcl_cl <- fixed(0.5)
+    cov_crcl_cl <- fixed(0.5)
     label("Exponent on (CRCL/41.4) inside exp() for CL off CRRT (unitless)") # Garreau 2021 Table 2 final-model equation: CL0 = CLpop * e^((CRCL/41.4)^0.5) if CRRT = 0
-    e_rrt_crrt_effluent_flow_cl <- fixed(0.69)
+    cov_rrt_crrt_effluent_flow_cl <- fixed(0.69)
     label("Exponent on (CRRT effluent flow/20 mL/min) inside exp() for CL on CRRT (unitless)") # Garreau 2021 Table 2 final-model equation: CL0 = CLpop * e^((CRRTEFR/20)^0.69) if CRRT = 1
-    e_ibw_vc <- 1.88
+    cov_ibw_vc <- 1.88
     label("Exponent on (IBW/64.1) inside exp() for V1 (unitless)") # Garreau 2021 Table 2: alpha = 1.88 (RSE 67.1%); final-model equation V1 = V1pop * e^((IBW/64.1)^alpha)
 
     # Inter-individual variability. Table 2 reports omega as the STANDARD
@@ -208,13 +208,13 @@ Garreau_2021_vancomycin <- function() {
     # RRT_CRRT_EFFLUENT_FLOW is in mL/h, so the 20 mL/min centring value is
     # 1200 mL/h. Both bases are >= 0 (CRCL is set to 0 in CRRT patients), so the
     # arithmetic switch below never evaluates a negative power.
-    crcl_term <- exp((CRCL / 41.4)^e_crcl_cl)
-    crrt_term <- exp((RRT_CRRT_EFFLUENT_FLOW / 1200)^e_rrt_crrt_effluent_flow_cl)
+    crcl_term <- exp((CRCL / 41.4)^cov_crcl_cl)
+    crrt_term <- exp((RRT_CRRT_EFFLUENT_FLOW / 1200)^cov_rrt_crrt_effluent_flow_cl)
     cl_cov <- (1 - RRT_CRRT_STATUS) * crcl_term + RRT_CRRT_STATUS * crrt_term
 
     cl <- exp(lcl + etalcl) * cl_cov
     # V1 = V1pop * exp((IBW / 64.1)^alpha) * exp(eta_V1)
-    vc <- exp(lvc + etalvc) * exp((IBW / 64.1)^e_ibw_vc)
+    vc <- exp(lvc + etalvc) * exp((IBW / 64.1)^cov_ibw_vc)
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)
 

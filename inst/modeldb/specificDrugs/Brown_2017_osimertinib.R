@@ -108,19 +108,19 @@ Brown_2017_osimertinib <- function() {
 
     # Continuous-covariate power-form effects (Brown 2017 Methods Eq.
     # P_j = theta_k * (X_ij / median(X_j))^theta_i; estimated, not fixed).
-    e_wt_cl         <- 0.56;   label("Power exponent for body weight on CL_parent (unitless)")            # Brown 2017 Table 2: 0.56
-    e_wt_vc         <- 0.65;   label("Power exponent for body weight on V_parent (unitless)")             # Brown 2017 Table 2: 0.65
-    e_alb_vc        <- 1.33;   label("Power exponent for albumin on V_parent (unitless)")                 # Brown 2017 Table 2: 1.33
-    e_wt_cl_az5104  <- 0.99;   label("Power exponent for body weight on CL_metabolite (unitless)")        # Brown 2017 Table 2: 0.99
+    cov_wt_cl         <- 0.56;   label("Power exponent for body weight on CL_parent (unitless)")            # Brown 2017 Table 2: 0.56
+    cov_wt_vc         <- 0.65;   label("Power exponent for body weight on V_parent (unitless)")             # Brown 2017 Table 2: 0.65
+    cov_alb_vc        <- 1.33;   label("Power exponent for albumin on V_parent (unitless)")                 # Brown 2017 Table 2: 1.33
+    cov_wt_cl_az5104  <- 0.99;   label("Power exponent for body weight on CL_metabolite (unitless)")        # Brown 2017 Table 2: 0.99
 
     # Categorical-covariate linear-form effects (Brown 2017 Methods Eq.
     # P_j = theta_k * (1 + theta_i)^X_ij with X_ij in {0,1}).
-    e_healthy_cl              <- 0.44;   label("Linear coefficient for HV vs NSCLC on CL_parent (unitless)")    # Brown 2017 Table 2: 0.44
-    e_healthy_cl_az5104       <- 1.25;   label("Linear coefficient for HV vs NSCLC on CL_metabolite (unitless)")  # Brown 2017 Table 2: 1.25
-    e_race_chinese_cl_az5104 <- 0.17;   label("Linear coefficient for Chinese vs Caucasian on CL_metabolite (unitless)")  # Brown 2017 Table 2: 0.17
-    e_race_japanese_cl_az5104 <- 0.20;  label("Linear coefficient for Japanese vs Caucasian on CL_metabolite (unitless)") # Brown 2017 Table 2: 0.20
-    e_race_asian_oth_cl_az5104 <- 0.21; label("Linear coefficient for Asian-other vs Caucasian on CL_metabolite (unitless)")  # Brown 2017 Table 2: 0.21
-    e_race_other_cl_az5104   <- 0.10;   label("Linear coefficient for non-Asian non-Caucasian Other vs Caucasian on CL_metabolite (unitless)")  # Brown 2017 Table 2: 0.10
+    cov_healthy_cl              <- 0.44;   label("Linear coefficient for HV vs NSCLC on CL_parent (unitless)")    # Brown 2017 Table 2: 0.44
+    cov_healthy_cl_az5104       <- 1.25;   label("Linear coefficient for HV vs NSCLC on CL_metabolite (unitless)")  # Brown 2017 Table 2: 1.25
+    cov_race_chinese_cl_az5104 <- 0.17;   label("Linear coefficient for Chinese vs Caucasian on CL_metabolite (unitless)")  # Brown 2017 Table 2: 0.17
+    cov_race_japanese_cl_az5104 <- 0.20;  label("Linear coefficient for Japanese vs Caucasian on CL_metabolite (unitless)") # Brown 2017 Table 2: 0.20
+    cov_race_asian_oth_cl_az5104 <- 0.21; label("Linear coefficient for Asian-other vs Caucasian on CL_metabolite (unitless)")  # Brown 2017 Table 2: 0.21
+    cov_race_other_cl_az5104   <- 0.10;   label("Linear coefficient for non-Asian non-Caucasian Other vs Caucasian on CL_metabolite (unitless)")  # Brown 2017 Table 2: 0.10
 
     # IIV. Brown 2017 Table 2 reports omega values (square root of the
     # log-scale variance; the table's IIV percent column equals omega *
@@ -176,20 +176,20 @@ Brown_2017_osimertinib <- function() {
     ka <- exp(lka + etalka)
 
     cl <- exp(lcl + etalcl) *
-          (WT / ref_wt)^e_wt_cl *
-          (1 + e_healthy_cl * DIS_HEALTHY)
+          (WT / ref_wt)^cov_wt_cl *
+          (1 + cov_healthy_cl * DIS_HEALTHY)
 
     vc <- exp(lvc + etalvc) *
-          (WT / ref_wt)^e_wt_vc *
-          (ALB / ref_alb)^e_alb_vc
+          (WT / ref_wt)^cov_wt_vc *
+          (ALB / ref_alb)^cov_alb_vc
 
     cl_az5104 <- exp(lcl_az5104 + etalcl_az5104) *
-                 (WT / ref_wt)^e_wt_cl_az5104 *
-                 (1 + e_healthy_cl_az5104 * DIS_HEALTHY) *
-                 (1 + e_race_chinese_cl_az5104   * RACE_CHINESE) *
-                 (1 + e_race_japanese_cl_az5104  * RACE_JAPANESE) *
-                 (1 + e_race_asian_oth_cl_az5104 * RACE_ASIAN_OTH) *
-                 (1 + e_race_other_cl_az5104     * RACE_OTHER)
+                 (WT / ref_wt)^cov_wt_cl_az5104 *
+                 (1 + cov_healthy_cl_az5104 * DIS_HEALTHY) *
+                 (1 + cov_race_chinese_cl_az5104   * RACE_CHINESE) *
+                 (1 + cov_race_japanese_cl_az5104  * RACE_JAPANESE) *
+                 (1 + cov_race_asian_oth_cl_az5104 * RACE_ASIAN_OTH) *
+                 (1 + cov_race_other_cl_az5104     * RACE_OTHER)
 
     vc_az5104 <- exp(lvc_az5104 + etalvc_az5104)
 

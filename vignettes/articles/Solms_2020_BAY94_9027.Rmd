@@ -97,9 +97,9 @@ collects them in one place for review.
 |--------------------------------|----------------|-----------------------------------------------------------------------|
 | `lcl` (typical CL, dL/h)       | log(1.09)      | Solms 2020 Table 2: CL = 1.09 dL/h (95% CI 1.04-1.14)                 |
 | `lvc` (typical Vc, dL)         | log(26.2)      | Solms 2020 Table 2: Vc = 26.2 dL (95% CI 25.6-26.8)                   |
-| `e_lbw_cl` (LBW power on CL)   |  0.707         | Solms 2020 Table 2: 0.707 (95% CI 0.597-0.817)                        |
-| `e_vwf_cl` (VWF power on CL)   | -0.604         | Solms 2020 Table 2: -0.604 (95% CI -0.725 to -0.483)                  |
-| `e_lbw_vc` (LBW power on Vc)   |  0.887         | Solms 2020 Table 2: 0.887 (95% CI 0.839-0.935)                        |
+| `cov_lbw_cl` (LBW power on CL)   |  0.707         | Solms 2020 Table 2: 0.707 (95% CI 0.597-0.817)                        |
+| `cov_vwf_cl` (VWF power on CL)   | -0.604         | Solms 2020 Table 2: -0.604 (95% CI -0.725 to -0.483)                  |
+| `cov_lbw_vc` (LBW power on Vc)   |  0.887         | Solms 2020 Table 2: 0.887 (95% CI 0.839-0.935)                        |
 | Reference LBW                  | 49.1 kg        | Solms 2020 Table 2 footnotes b, c                                     |
 | Reference VWF                  | 110 IU/dL      | Solms 2020 Table 2 footnote b                                         |
 | `etalcl` (omega^2)             | 0.0560022      | Solms 2020 Table 2: BSV CL = 24.0% CV; log-normal omega^2 = log(1 + 0.240^2) |
@@ -535,8 +535,8 @@ model uses.
   reports the same final model refit to the one-stage assay subset (1648
   observations from 146 subjects in phase I and PROTECT VIII). Those
   parameters are similar but not identical to the chromogenic-assay
-  parameters (CL 1.02 vs. 1.09 dL/h, Vc 24.2 vs. 26.2 dL, e_lbw_cl 0.858
-  vs. 0.707, e_lbw_vc 0.683 vs. 0.887, etc.). The packaged model uses the
+  parameters (CL 1.02 vs. 1.09 dL/h, Vc 24.2 vs. 26.2 dL, cov_lbw_cl 0.858
+  vs. 0.707, cov_lbw_vc 0.683 vs. 0.887, etc.). The packaged model uses the
   chromogenic-assay values, since that is the primary final model and was
   used for the simulation analyses (Tables 3, 4, 5).
 - **Combined RUV interpreted as `C * (1 + e1) + e2`.** Solms 2020 Methods 2.2

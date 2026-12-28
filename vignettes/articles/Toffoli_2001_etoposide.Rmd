@@ -43,7 +43,7 @@ location. The table below collects the trace in one place.
 | `lq` (Q = k12*Vc) | 0.854 L/h | Derived from Toffoli 2001 Table 2 microconstants: k12=0.14, Vc=6.1 (page 4) |
 | `lfdepot` (F) | 0.44 | Toffoli 2001 Table 2, "Mean with covariables" column (page 4) |
 | `lka` (ka) | 0.6 /h **ASSUMED** | NOT reported in Toffoli 2001. See Errata. |
-| `e_crcl_cl` (CL slope on CRCL) | 0.0057 L/h per mL/min | Toffoli 2001 Equation 2 (page 4) |
+| `cov_crcl_cl` (CL slope on CRCL) | 0.0057 L/h per mL/min | Toffoli 2001 Equation 2 (page 4) |
 | CRCL median (centring value) | 70 mL/min | Toffoli 2001 Results paragraph on CL vs CLCR (page 4) and dose-adjustment discussion |
 | IIV on CL (17% CV) | omega^2 = 0.0284 | Toffoli 2001 Table 2 residual CV column (page 4) |
 | IIV on Vc (15% CV) | omega^2 = 0.0223 | Toffoli 2001 Table 2 residual CV column (page 4) |

@@ -79,13 +79,13 @@ Wade_2008_fluconazole <- function() {
     # rows fix the CL exponent at 0.75 and the V exponent at 1; only the
     # population intercepts (theta_CL, theta_V) and the covariate effects
     # below are estimated.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL (unitless)") # Wade 2008 Table 2: CL = theta_CL * (wt)^0.75
-    e_wt_vc <- fixed(1.00); label("Allometric exponent on V (unitless)")  # Wade 2008 Table 2: V  = theta_V  * (wt)^1
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL (unitless)") # Wade 2008 Table 2: CL = theta_CL * (wt)^0.75
+    cov_wt_vc <- fixed(1.00); label("Allometric exponent on V (unitless)")  # Wade 2008 Table 2: V  = theta_V  * (wt)^1
 
     # Covariate effects on CL (Wade 2008 Table 3).
-    e_ga_cl    <-  1.739; label("Exponent on (GA / 26 weeks) for CL (unitless)")                 # Wade 2008 Table 3: theta_CL-BGA   =  1.739
-    e_pna_cl   <-  0.237; label("Exponent on (PNA / 2 weeks) for CL (unitless)")                 # Wade 2008 Table 3: theta_CL-PNA   =  0.237
-    e_creat_cl <- -4.896; label("Exponent on serum creatinine for CL when CR = 1 (unitless)")    # Wade 2008 Table 3: theta_CL-SCRT  = -4.896
+    cov_ga_cl    <-  1.739; label("Exponent on (GA / 26 weeks) for CL (unitless)")                 # Wade 2008 Table 3: theta_CL-BGA   =  1.739
+    cov_pna_cl   <-  0.237; label("Exponent on (PNA / 2 weeks) for CL (unitless)")                 # Wade 2008 Table 3: theta_CL-PNA   =  0.237
+    cov_creat_cl <- -4.896; label("Exponent on serum creatinine for CL when CR = 1 (unitless)")    # Wade 2008 Table 3: theta_CL-SCRT  = -4.896
 
     # Inter-individual variability. Wade 2008 Table 3 reports the omega
     # block on the log-normal eta scale as variances (Omega 1,1 = var(CL),
@@ -119,16 +119,16 @@ Wade_2008_fluconazole <- function() {
     # Wade 2008 PNA reference is 2 weeks; canonical PNA is in months.
     # 2 weeks = 2 * 7 / 30.4375 = 0.460 months (using 30.4375 days/month
     # per the Zhao 2018 PNA precedent in inst/references/covariate-columns.md).
-    f_pna_cl <- (PNA / (2 * 7 / 30.4375))^e_pna_cl
+    f_pna_cl <- (PNA / (2 * 7 / 30.4375))^cov_pna_cl
 
     # Power covariate effects (Wade 2008 Eq. for CL in abstract):
     # CL = theta_CL * (WT/1)^0.75 * (BGA/26)^theta_BGA * (PNA/2)^theta_PNA
     #      * SCRT^(theta_SCRT * CR)
-    f_ga_cl   <- (GA / 26)^e_ga_cl
-    f_scr_cl  <- CREAT^(e_creat_cl * CR)
+    f_ga_cl   <- (GA / 26)^cov_ga_cl
+    f_scr_cl  <- CREAT^(cov_creat_cl * CR)
 
-    cl <- exp(lcl + etalcl) * (WT / 1)^e_wt_cl * f_ga_cl * f_pna_cl * f_scr_cl
-    vc <- exp(lvc + etalvc) * (WT / 1)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 1)^cov_wt_cl * f_ga_cl * f_pna_cl * f_scr_cl
+    vc <- exp(lvc + etalvc) * (WT / 1)^cov_wt_vc
 
     kel <- cl / vc
 

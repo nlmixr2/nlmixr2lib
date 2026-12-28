@@ -122,15 +122,15 @@ Wu_2024_inotuzumab <- function() {
     # Covariate-effect parameters (Wu 2024 Table 3). Continuous covariates enter
     # as power models centered on the reference value; categorical effects enter
     # as additive fractional-change dummy variables of the form (1 + theta * I).
-    e_lbm_cl   <-  1.05;    label("Power exponent of LBM on CL_SS (unitless)")                            # Wu 2024 Table 3
-    e_lbm_vc      <-  0.977;   label("Power exponent of LBM on Vc (unitless)")                               # Wu 2024 Table 3
-    e_lbm_cl_time <-  0.687;   label("Power exponent of LBM on CL_TIME (unitless)")                          # Wu 2024 Table 3
-    e_all_cl   <- -0.767;   label("Fractional change in CL_SS for BCP-ALL; vs NHL (unitless)")            # Wu 2024 Table 3
-    e_all_cl_time <- -0.362;   label("Fractional change in CL_TIME for BCP-ALL; vs NHL (unitless)")          # Wu 2024 Table 3
-    e_all_kdes    <- -0.924;   label("Fractional change in cl_exp_kdes for BCP-ALL; vs NHL (unitless)")             # Wu 2024 Table 3
-    e_blstabl_kdes <- -0.0484; label("Power exponent of BLSTABL on cl_exp_kdes for BCP-ALL only (unitless)")        # Wu 2024 Table 3
-    e_age_kdes    <- -0.296;   label("Power exponent of AGE on cl_exp_kdes for BCP-ALL only (unitless)")            # Wu 2024 Table 3
-    e_ritux_cl <- -0.132;   label("Fractional change in CL_SS for concomitant rituximab (unitless)")      # Wu 2024 Table 3
+    cov_lbm_cl   <-  1.05;    label("Power exponent of LBM on CL_SS (unitless)")                            # Wu 2024 Table 3
+    cov_lbm_vc      <-  0.977;   label("Power exponent of LBM on Vc (unitless)")                               # Wu 2024 Table 3
+    cov_lbm_cl_time <-  0.687;   label("Power exponent of LBM on CL_TIME (unitless)")                          # Wu 2024 Table 3
+    cov_all_cl   <- -0.767;   label("Fractional change in CL_SS for BCP-ALL; vs NHL (unitless)")            # Wu 2024 Table 3
+    cov_all_cl_time <- -0.362;   label("Fractional change in CL_TIME for BCP-ALL; vs NHL (unitless)")          # Wu 2024 Table 3
+    cov_all_kdes    <- -0.924;   label("Fractional change in cl_exp_kdes for BCP-ALL; vs NHL (unitless)")             # Wu 2024 Table 3
+    cov_blstabl_kdes <- -0.0484; label("Power exponent of BLSTABL on cl_exp_kdes for BCP-ALL only (unitless)")        # Wu 2024 Table 3
+    cov_age_kdes    <- -0.296;   label("Power exponent of AGE on cl_exp_kdes for BCP-ALL only (unitless)")            # Wu 2024 Table 3
+    cov_ritux_cl <- -0.132;   label("Fractional change in CL_SS for concomitant rituximab (unitless)")      # Wu 2024 Table 3
 
     # Inter-individual variability. Wu 2024 Table 3 reports CV% for IIV with
     # the convention CV = sqrt(omega^2) (i.e., the OMEGA variance equals the
@@ -165,15 +165,15 @@ Wu_2024_inotuzumab <- function() {
     #   Q     = 0.0437
     #   Vp    = 4.74
     cl_exp_inf <- exp(lcl_exp_inf + etalcl_exp_inf) *
-      (1 + e_all_cl   * DIS_BCPALL) *
-      (LBM / 52.7)^e_lbm_cl *
-      (1 + e_ritux_cl * CONMED_RITUX)
+      (1 + cov_all_cl   * DIS_BCPALL) *
+      (LBM / 52.7)^cov_lbm_cl *
+      (1 + cov_ritux_cl * CONMED_RITUX)
 
-    vc <- exp(lvc + etalvc) * (LBM / 52.7)^e_lbm_vc
+    vc <- exp(lvc + etalvc) * (LBM / 52.7)^cov_lbm_vc
 
     cl_exp_component <- exp(lcl_exp_component + etalcl_exp_component) *
-      (1 + e_all_cl_time * DIS_BCPALL) *
-      (LBM / 52.7)^e_lbm_cl_time
+      (1 + cov_all_cl_time * DIS_BCPALL) *
+      (LBM / 52.7)^cov_lbm_cl_time
 
     # cl_exp_kdes covariate effects (BLSTABL, AGE) only apply for BCP-ALL patients in
     # Wu 2024; gating is encoded by multiplying each exponent by DIS_BCPALL so
@@ -181,9 +181,9 @@ Wu_2024_inotuzumab <- function() {
     # patients supply BLSTABL at the BCP-ALL reference (0.352 x 10^9) so the
     # gated power term evaluates to 1 numerically.
     cl_exp_kdes <- exp(lcl_exp_kdes + etalcl_exp_kdes) *
-      (1 + e_all_kdes * DIS_BCPALL) *
-      (BLSTABL / 0.352)^(e_blstabl_kdes * DIS_BCPALL) *
-      (AGE / 60)^(e_age_kdes * DIS_BCPALL)
+      (1 + cov_all_kdes * DIS_BCPALL) *
+      (BLSTABL / 0.352)^(cov_blstabl_kdes * DIS_BCPALL) *
+      (AGE / 60)^(cov_age_kdes * DIS_BCPALL)
 
     q  <- exp(lq)
     vp <- exp(lvp)

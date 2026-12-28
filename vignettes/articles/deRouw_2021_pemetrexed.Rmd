@@ -62,7 +62,7 @@ and the Results text to the printed digits.
 
 | Element | Value | Source |
 |---|---|---|
-| `lcl_nonren` | CLNR 0.664 L/h (70 kg) | `$THETA(1)`; Table S1 0.66 [0.24-1.13] |
+| `lcl_nonrenal` | CLNR 0.664 L/h (70 kg) | `$THETA(1)`; Table S1 0.66 [0.24-1.13] |
 | `lcl_renal` | CLR 3.42 L/h at 75 mL/min | `$THETA(2)`; Table S1 3.42 [2.80-3.99] |
 | `lvc` | V1 6.7 L | `$THETA(3)`; Table S1 6.70 |
 | `lq` | Q 6.56 L/h | `$THETA(4)`; Table S1 6.56 (labelled mL/min, see Assumptions) |
@@ -70,7 +70,7 @@ and the Results text to the printed digits.
 | `lq2` | Q2 0.0415 L/h | `$THETA(6)`; Table S1 0.04 |
 | `lvp2` | V3 1.23 L | `$THETA(7)`; Table S1 1.23 |
 | `crcl_ref` | 75 mL/min (fixed) | `$PK` `TVCL = CLBASE + CLRENAL*(CKDEPI/75)`; supplement 1.1 |
-| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | `$PK` `ALLOCL`, `ALLOV`; supplement 1.1 |
+| `cov_wt_cl`, `cov_wt_vc` | 0.75, 1 (fixed) | `$PK` `ALLOCL`, `ALLOV`; supplement 1.1 |
 | `ld1` | 0.16667 h (fixed) | `$PK` `D1=0.16667` |
 | `etalcl` | 0.0442 | `$OMEGA`; Table S1 IIV CL 21.0% |
 | `etalvc`, `etalvp`, `etalvp2` block | 0.110 / 0.035, 0.102 / 0.097, 0.095, 0.219 | `$OMEGA BLOCK(3)`; Table S1 33.2 / 31.9 / 46.8%, correlations 33.2 / 62.6 / 63.4% |

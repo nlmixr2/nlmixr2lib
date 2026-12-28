@@ -634,7 +634,7 @@ directly against Du 2019's reported median AUC values above. The published
   library see `Salinger_2013_magnesiumSulfate`, `Easterling_2018_magnesium_sulfate`
   or `Deng_2024_magnesiumSulfate`.
 * **The clearance parameters are fixed, not estimated here.** `lcl`,
-  `e_creat_cl`, `e_wt_cl` and `lfdepot` are wrapped in `fixed()` because Du 2019
+  `cov_creat_cl`, `cov_wt_cl` and `lfdepot` are wrapped in `fixed()` because Du 2019
   carried them in from the companion population PK analysis as constants. Only
   the five logistic coefficients were estimated by this paper. No standard
   errors are reported for any of them.

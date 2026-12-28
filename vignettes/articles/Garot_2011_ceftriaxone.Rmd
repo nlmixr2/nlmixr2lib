@@ -75,7 +75,7 @@ Table 3 final-estimate column.
 | Parameter / equation                                          | Value             | Source location |
 |---------------------------------------------------------------|-------------------|-----------------|
 | `lcl` (CL intercept; non-renal CL)                            | log(0.56)         | Table 3 row "theta_1"; final estimate |
-| `e_crcl_cl` (CL slope per (CRCL / 71))                        | 0.32              | Table 3 row "theta_2"; final estimate |
+| `cov_crcl_cl` (CL slope per (CRCL / 71))                        | 0.32              | Table 3 row "theta_2"; final estimate |
 | `lvc` (V1)                                                    | log(10.3)         | Table 3 row "V1"; final estimate |
 | `lvp` (V2)                                                    | log(7.35)         | Table 3 row "V2"; final estimate |
 | `lq`  (Q)                                                     | log(5.28)         | Table 3 row "Q"; final estimate |
@@ -83,7 +83,7 @@ Table 3 final-estimate column.
 | `etalvc ~ 0.23`                                               | 0.23              | Table 3 row "omega^2(V1)"; CV approx 48% |
 | `etalvp ~ 0.42`                                               | 0.42              | Table 3 row "omega^2(V2)"; CV approx 65% |
 | `propSd <- 0.24`                                              | 0.24              | Table 3 row "sigma^2 proportional (%)"; CV 24% |
-| `cl <- (exp(lcl) + e_crcl_cl * (CRCL / 71)) * exp(etalcl)`    | n/a               | Table 3 header equation "CL = theta_1 + theta_2 * (CLcr/4.26)"; 4.26 L/h = 71 mL/min |
+| `cl <- (exp(lcl) + cov_crcl_cl * (CRCL / 71)) * exp(etalcl)`    | n/a               | Table 3 header equation "CL = theta_1 + theta_2 * (CLcr/4.26)"; 4.26 L/h = 71 mL/min |
 | `d/dt(central) ... d/dt(peripheral1)`                         | n/a               | Methods page 760 ("two-compartment model... with zero-order input and first-order elimination") |
 | `Cc ~ prop(propSd)`                                           | n/a               | Methods page 760 ("residual variability was modelled as proportional") |
 
@@ -425,7 +425,7 @@ knitr::kable(
   the same units gives a divisor of 71 mL/min
   (4.26 L/h * 1000 / 60 = 71 mL/min). The packaged model therefore
   carries the equation
-  `cl <- (exp(lcl) + e_crcl_cl * (CRCL / 71)) * exp(etalcl)` which is
+  `cl <- (exp(lcl) + cov_crcl_cl * (CRCL / 71)) * exp(etalcl)` which is
   mathematically identical to the paper's form when CRCL is supplied in
   mL/min. The Results text reports a population median measured
   creatinine clearance of 68.5 mL/min, slightly lower than the model's
@@ -442,7 +442,7 @@ knitr::kable(
   not a piecewise function. The packaged model faithfully reproduces the
   single-linear parameterization; users who want to enforce the piecewise
   behaviour can replace the CL line in `model()` with
-  `cl <- (exp(lcl) + e_crcl_cl * (pmax(CRCL, 60) / 71)) * exp(etalcl)`,
+  `cl <- (exp(lcl) + cov_crcl_cl * (pmax(CRCL, 60) / 71)) * exp(etalcl)`,
   but that is a model modification not a faithful transcription of
   Garot 2011.
 

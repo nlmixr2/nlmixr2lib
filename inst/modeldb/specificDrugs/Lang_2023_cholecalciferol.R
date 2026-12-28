@@ -179,9 +179,9 @@ Lang_2023_cholecalciferol <- function() {
 
     # BMI z-score power exponents, fixed (Eqs 7-9; Discussion 'we used fixed
     # exponents to characterize the effect of the BMI z-score')
-    e_bmiz_cl <- fixed(0.75); label("Power exponent of BMIZ/2.36 on CL/F (unitless)") # Eq 7, exponent 0.75 fixed
-    e_bmiz_vc <- fixed(1); label("Power exponent of BMIZ/2.36 on Vc/F (unitless)") # Eq 8, exponent 1 fixed
-    e_bmiz_q <- fixed(1); label("Power exponent of BMIZ/2.36 on Q/F (unitless)") # Eq 9, exponent 1 fixed
+    cov_bmiz_cl <- fixed(0.75); label("Power exponent of BMIZ/2.36 on CL/F (unitless)") # Eq 7, exponent 0.75 fixed
+    cov_bmiz_vc <- fixed(1); label("Power exponent of BMIZ/2.36 on Vc/F (unitless)") # Eq 8, exponent 1 fixed
+    cov_bmiz_q <- fixed(1); label("Power exponent of BMIZ/2.36 on Q/F (unitless)") # Eq 9, exponent 1 fixed
 
     # IIV -- Table 4 %CV (exponential model, Eq 3). The printed RSEs match
     # the variance-scale RSE of CV = sqrt(omega^2), so omega^2 = CV^2.
@@ -198,9 +198,9 @@ Lang_2023_cholecalciferol <- function() {
     bmiz_ratio <- BMIZ / 2.36
 
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * bmiz_ratio^e_bmiz_cl
-    vc <- exp(lvc) * bmiz_ratio^e_bmiz_vc
-    q <- exp(lq + etalq) * bmiz_ratio^e_bmiz_q
+    cl <- exp(lcl + etalcl) * bmiz_ratio^cov_bmiz_cl
+    vc <- exp(lvc) * bmiz_ratio^cov_bmiz_vc
+    q <- exp(lq + etalq) * bmiz_ratio^cov_bmiz_q
     vp <- exp(lvp)
     rbase <- exp(lrbase + etalrbase)
 

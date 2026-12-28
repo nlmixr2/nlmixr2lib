@@ -14,6 +14,7 @@ Srimani_2022_ixazomib_mprotein <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL", mprotein = "g/L")
 
   paper_specific_compartments <- c("mprotein_rel", "cumhaz_relapse")
+  paper_specific_parameters <- c("lkl")
 
   compartmentData <- list(
     depot = list(analyte = "ixazomib", units = "mg", specimen = "administration site", verified = TRUE),
@@ -119,7 +120,7 @@ Srimani_2022_ixazomib_mprotein <- function() {
     lq2 <- fixed(log(26.1)); label("Ixazomib intercompartmental clearance to peripheral2 (L/h)") # Gupta 2017 Table 3: Q4 = 26.1 L/h
     lvp2 <- fixed(log(205)); label("Ixazomib second peripheral volume (L)") # Gupta 2017 Table 3: V4 = 205 L
     ltlag <- fixed(log(13 / 60)); label("Ixazomib absorption lag time (h)") # Gupta 2017 Table 3: TLAG = 13 min
-    e_bsa_vp2 <- fixed(2.06); label("Power exponent of BSA on the second peripheral volume (unitless)") # Gupta 2017 Table 3: V4[BSA] = 2.06
+    cov_bsa_vp2 <- fixed(2.06); label("Power exponent of BSA on the second peripheral volume (unitless)") # Gupta 2017 Table 3: V4[BSA] = 2.06
     # Gupta 2017 Table 3 IIV as %CV, omega^2 = log(1 + CV^2); CL-F correlation 0.82.
     etalcl + etalfdepot ~ fixed(c(0.17697, 0.22550, 0.42726)) # Gupta 2017 Table 3: CL 44%CV, F 73%CV, rho 0.82
     etalvp2 ~ fixed(0.48492) # Gupta 2017 Table 3: V4 79%CV
@@ -131,8 +132,8 @@ Srimani_2022_ixazomib_mprotein <- function() {
     lkl <- -9.78; label("Log growth rate constant kL of the resistant population after the nadir (1/h)") # Table 2 KL = -9.78 (0.00951/week)
     imax <- 0.758; label("Maximum fractional ixazomib inhibition of the steady-state nadir (fraction)") # Table 2 Imax = 0.758
     lic50 <- 1.19; label("Log ixazomib concentration at half-maximal inhibition (ng/mL)") # Table 2 IC50 = 1.19 (3.29 ng/mL)
-    e_cytohr_kr <- 0.590; label("Fractional change in kR for high-risk cytogenetics (unitless)") # Table 2 kR (BCYABCAT) = 0.590
-    e_imidnaive_yss <- -0.427; label("Fractional change in Yss for IMiD-naive patients (unitless)") # Table 2 Yss (PIMID) = -0.427
+    cov_cytohr_kr <- 0.590; label("Fractional change in kR for high-risk cytogenetics (unitless)") # Table 2 kR (BCYABCAT) = 0.590
+    cov_imidnaive_yss <- -0.427; label("Fractional change in Yss for IMiD-naive patients (unitless)") # Table 2 Yss (PIMID) = -0.427
 
     # Table 2 prints the variance; the %CV column is its square root
     # (sqrt(0.655) = 0.809 -> 81.0%CV).
@@ -164,9 +165,9 @@ Srimani_2022_ixazomib_mprotein <- function() {
     llambda0_pfs <- -9.21; label("Log baseline PFS hazard for the median patient (1/h)") # Table 2 lambda0 = -9.21 (0.0168/week)
     lambda_ixa_pfs <- -0.00108; label("Log-hazard coefficient of weekly ixazomib AUC on PFS (mL/(ng*h))") # Table 2 lambda_IXA = -0.00108
     let50_pfs <- 7.82; label("Log time to half-maximal PFS hazard onset (h)") # Table 2 ET50 = 7.82 (14.8 week)
-    e_kr_pfs <- 0.798; label("Power exponent of kR on the PFS hazard (unitless)") # Table 2 lambda0 (kR) = 0.798
-    e_yss_pfs <- 0.680; label("Power exponent of Yss on the PFS hazard (unitless)") # Table 2 lambda0 (Yss) = 0.680
-    e_mcprot_pfs <- 0.784; label("Power exponent of baseline M-protein on the PFS hazard (unitless)") # Table 2 lambda0 (M-protein) = 0.784
+    cov_kr_pfs <- 0.798; label("Power exponent of kR on the PFS hazard (unitless)") # Table 2 lambda0 (kR) = 0.798
+    cov_yss_pfs <- 0.680; label("Power exponent of Yss on the PFS hazard (unitless)") # Table 2 lambda0 (Yss) = 0.680
+    cov_mcprot_pfs <- 0.784; label("Power exponent of baseline M-protein on the PFS hazard (unitless)") # Table 2 lambda0 (M-protein) = 0.784
   })
 
   model({
@@ -177,7 +178,7 @@ Srimani_2022_ixazomib_mprotein <- function() {
     q <- exp(lq)
     vp <- exp(lvp)
     q2 <- exp(lq2)
-    vp2 <- exp(lvp2 + etalvp2) * (BSA / 1.87)^e_bsa_vp2
+    vp2 <- exp(lvp2 + etalvp2) * (BSA / 1.87)^cov_bsa_vp2
     fdepot <- exp(lfdepot + etalfdepot)
     tlag <- exp(ltlag)
 
@@ -202,8 +203,8 @@ Srimani_2022_ixazomib_mprotein <- function() {
     aucwk <- auc_central - delay(auc_central, 168)
 
     # M-protein (Equations 1-7)
-    kr <- exp(lkr + etalkr) * (1 + e_cytohr_kr * TUM_CYTOGENETIC_HIGH_RISK)
-    yss <- exp(lyss + etalyss) * (1 + e_imidnaive_yss * (1 - PRIOR_IMMUNOMODULATORY_DRUG))
+    kr <- exp(lkr + etalkr) * (1 + cov_cytohr_kr * TUM_CYTOGENETIC_HIGH_RISK)
+    yss <- exp(lyss + etalyss) * (1 + cov_imidnaive_yss * (1 - PRIOR_IMMUNOMODULATORY_DRUG))
     kl <- exp(lkl + etalkl)
     ic50 <- exp(lic50)
     rss <- yss * (1 - imax * Cc / (ic50 + Cc))
@@ -243,7 +244,7 @@ Srimani_2022_ixazomib_mprotein <- function() {
     # medians kR = 0.001488/h, Yss = 0.15 and baseline M-protein = 23 g/L.
     et50_pfs <- exp(let50_pfs)
     hazard_pfs <- exp(llambda0_pfs) *
-      (kr / 0.001488)^e_kr_pfs * (yss / 0.15)^e_yss_pfs * (MCPROT / 23)^e_mcprot_pfs *
+      (kr / 0.001488)^cov_kr_pfs * (yss / 0.15)^cov_yss_pfs * (MCPROT / 23)^cov_mcprot_pfs *
       (t / (t + et50_pfs)) * exp(lambda_ixa_pfs * aucwk)
     d/dt(cumhaz_pfs) <- hazard_pfs
     surv_pfs <- exp(-cumhaz_pfs)

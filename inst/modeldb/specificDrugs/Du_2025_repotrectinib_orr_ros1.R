@@ -185,14 +185,14 @@ Du_2025_repotrectinib_orr_ros1 <- function() {
     # ==================================================================
     logit_ref <- -5.42 ; label("Logit of the probability of a confirmed objective response at all-zero covariates; CAV = 1 ng/mL (unitless)")  # back-solved, not printed: logistic score equation on Du 2025 Table S1 response counts (77/124) over the Table S1 / Figure 1A covariate distribution; see block comment
 
-    e_cav_logit        <- 1.551    ; label("Log-odds of response per natural-log unit of Cavg56 (unitless)")                    # Du 2025 Table S6 ROS1 'Repo Log Cavg56 [ng/mL]' 1.551, SE 0.5871; OR 4.714 (1.492, 14.9)
-    e_age_logit        <- -0.0113  ; label("Log-odds of response per year of age (1/year)")                                     # Du 2025 Table S6 ROS1 'Age [yr]' -0.0113, SE 0.01733; OR 0.9888
-    e_wt_logit         <- -0.0118  ; label("Log-odds of response per kg of baseline body weight (1/kg)")                        # Du 2025 Table S6 ROS1 'Body Weight [kg]' -0.0118, SE 0.01852; OR 0.9883
-    e_tumsz_logit      <- -0.01916 ; label("Log-odds of response per cm of baseline tumor size (1/cm)")                         # Du 2025 Table S6 ROS1 'Baseline Tumor Size (cm)' -0.01916, SE 0.05233; OR 0.981
-    e_sexf_logit       <- 0.1005   ; label("Log-odds of response, female vs male (unitless)")                                   # Du 2025 Table S6 ROS1 'Sex [Female: Male]' 0.1005, SE 0.5009; OR 1.106
-    e_race_asian_logit <- -0.4202  ; label("Log-odds of response, Asian vs Caucasian or other (unitless)")                      # Du 2025 Table S6 ROS1 'Race [Asian:Caucasian/Others]' -0.4202, SE 0.5204; OR 0.6569
-    e_ecog_ge1_logit   <- -0.138   ; label("Log-odds of response, ECOG performance status 1 vs 0 (unitless)")                   # Du 2025 Table S6 ROS1 'Baseline Performance Status [1:0]' -0.138, SE 0.4723; OR 0.8711
-    e_prior_tki_logit  <- -1.92    ; label("Log-odds of response, ROS1-TKI-pretreated vs TKI-naive (unitless)")                 # Du 2025 Table S6 ROS1 'TKI pretreatment [TKI-pretreated:TKI-naive]' -1.92, SE 0.4494; OR 0.1467 (0.06079, 0.3539)
+    cov_cav_logit        <- 1.551    ; label("Log-odds of response per natural-log unit of Cavg56 (unitless)")                    # Du 2025 Table S6 ROS1 'Repo Log Cavg56 [ng/mL]' 1.551, SE 0.5871; OR 4.714 (1.492, 14.9)
+    cov_age_logit        <- -0.0113  ; label("Log-odds of response per year of age (1/year)")                                     # Du 2025 Table S6 ROS1 'Age [yr]' -0.0113, SE 0.01733; OR 0.9888
+    cov_wt_logit         <- -0.0118  ; label("Log-odds of response per kg of baseline body weight (1/kg)")                        # Du 2025 Table S6 ROS1 'Body Weight [kg]' -0.0118, SE 0.01852; OR 0.9883
+    cov_tumsz_logit      <- -0.01916 ; label("Log-odds of response per cm of baseline tumor size (1/cm)")                         # Du 2025 Table S6 ROS1 'Baseline Tumor Size (cm)' -0.01916, SE 0.05233; OR 0.981
+    cov_sexf_logit       <- 0.1005   ; label("Log-odds of response, female vs male (unitless)")                                   # Du 2025 Table S6 ROS1 'Sex [Female: Male]' 0.1005, SE 0.5009; OR 1.106
+    cov_race_asian_logit <- -0.4202  ; label("Log-odds of response, Asian vs Caucasian or other (unitless)")                      # Du 2025 Table S6 ROS1 'Race [Asian:Caucasian/Others]' -0.4202, SE 0.5204; OR 0.6569
+    cov_ecog_ge1_logit   <- -0.138   ; label("Log-odds of response, ECOG performance status 1 vs 0 (unitless)")                   # Du 2025 Table S6 ROS1 'Baseline Performance Status [1:0]' -0.138, SE 0.4723; OR 0.8711
+    cov_prior_tki_logit  <- -1.92    ; label("Log-odds of response, ROS1-TKI-pretreated vs TKI-naive (unitless)")                 # Du 2025 Table S6 ROS1 'TKI pretreatment [TKI-pretreated:TKI-naive]' -1.92, SE 0.4494; OR 0.1467 (0.06079, 0.3539)
 
     # The source likelihood is Bernoulli: no omega or sigma is estimated.
     # rxode2 needs an observation declaration, so the deterministic
@@ -205,14 +205,14 @@ Du_2025_repotrectinib_orr_ros1 <- function() {
     # Uncentred linear predictor, as fitted. Tumor size enters in cm, so
     # the canonical mm column is divided by 10.
     logit_orr <- logit_ref +
-      e_cav_logit * log(CAV) +
-      e_age_logit * AGE +
-      e_wt_logit * WT +
-      e_tumsz_logit * (TUMSZ / 10) +
-      e_sexf_logit * SEXF +
-      e_race_asian_logit * RACE_ASIAN +
-      e_ecog_ge1_logit * ECOG_GE1 +
-      e_prior_tki_logit * PRIOR_TKI
+      cov_cav_logit * log(CAV) +
+      cov_age_logit * AGE +
+      cov_wt_logit * WT +
+      cov_tumsz_logit * (TUMSZ / 10) +
+      cov_sexf_logit * SEXF +
+      cov_race_asian_logit * RACE_ASIAN +
+      cov_ecog_ge1_logit * ECOG_GE1 +
+      cov_prior_tki_logit * PRIOR_TKI
 
     prob_orr <- expit(logit_orr)
 

@@ -139,17 +139,17 @@ PonceBobadilla_2023_upadacitinib_induction_endorem <- function() {
     # p-values are as printed.
     logite0 <- -3.69
     label("Logit of the probability of endoscopic remission at Week 8 for a reference placebo patient (unitless)") # OSM Table 7 Intercept = -3.69 (95% CI -4.54, -2.85)
-    e_cav_endorem <- 0.658
+    cov_cav_endorem <- 0.658
     label("Log-odds shift per unit of log(1 + CAV), CAV in ng/mL (unitless)") # OSM Table 7 log(1+CAVG) = 0.658 (95% CI 0.453, 0.863), p < 0.05
-    e_biologic_ir_endorem <- -1.07
+    cov_biologic_ir_endorem <- -1.07
     label("Log-odds shift for biologic-intolerant or inadequate responders (unitless)") # OSM Table 7 Bio-IR (yes versus no) = -1.07 (95% CI -1.47, -0.663), p < 0.05
-    e_conmed_steroid_endorem <- 0.321
+    cov_conmed_steroid_endorem <- 0.321
     label("Log-odds shift for baseline corticosteroid use (unitless)") # OSM Table 7 corticosteroid use (yes versus no) = 0.321 (95% CI -0.077, 0.719), p not significant
-    e_score_amayo_endorem <- -0.133
+    cov_score_amayo_endorem <- -0.133
     label("Log-odds shift for a baseline Adapted Mayo score above 7 (unitless)") # OSM Table 7 Baseline Adapted Mayo Score (>7 versus <=7) = -0.133 (95% CI -0.529, 0.263), p not significant
-    e_study_upa_uc_s2_endorem <- -0.276
+    cov_study_upa_uc_s2_endorem <- -0.276
     label("Log-odds shift for Study 2 versus Study 1 (unitless)") # OSM Table 7 Study 2 = -0.276 (95% CI -0.864, 0.311), p not significant
-    e_study_upa_uc_s4_endorem <- 0.0624
+    cov_study_upa_uc_s4_endorem <- 0.0624
     label("Log-odds shift for Study 4 versus Study 1 (unitless)") # OSM Table 7 Study 4 = 0.0624 (95% CI -0.502, 0.627), p not significant
 
     # The source maximises a Bernoulli likelihood on a 0/1 outcome; this
@@ -163,12 +163,12 @@ PonceBobadilla_2023_upadacitinib_induction_endorem <- function() {
     amayo_gt7 <- 0
     if (SCORE_AMAYO > 7) amayo_gt7 <- 1
     logit_endorem <- logite0 +
-      e_cav_endorem * log(1 + CAV) +
-      e_biologic_ir_endorem * BIOLOGIC_IR +
-      e_conmed_steroid_endorem * CONMED_STEROID +
-      e_score_amayo_endorem * amayo_gt7 +
-      e_study_upa_uc_s2_endorem * STUDY_UPA_UC_S2 +
-      e_study_upa_uc_s4_endorem * STUDY_UPA_UC_S4
+      cov_cav_endorem * log(1 + CAV) +
+      cov_biologic_ir_endorem * BIOLOGIC_IR +
+      cov_conmed_steroid_endorem * CONMED_STEROID +
+      cov_score_amayo_endorem * amayo_gt7 +
+      cov_study_upa_uc_s2_endorem * STUDY_UPA_UC_S2 +
+      cov_study_upa_uc_s4_endorem * STUDY_UPA_UC_S4
     prob_endorem <- expit(logit_endorem)
     prob_endorem ~ add(addSd_prob_endorem)
   })

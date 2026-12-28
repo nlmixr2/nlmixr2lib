@@ -95,21 +95,21 @@ Boone_2025_vinylchloride_pbpk <- function() {
     # Every value in this model is a recoded literature constant, so every
     # parameter is fixed(); nothing was estimated from data.
     # =====================================================================
-    qp_per_kg           <- fixed(24)     ; label("Alveolar ventilation rate (L/h/kg^0.75)")             # BM listing, QPC=24, T. R. Covington et al., 2007
+    q_alveolar_ventilation_per_kg           <- fixed(24)     ; label("Alveolar ventilation rate (L/h/kg^0.75)")             # BM listing, QPC=24, T. R. Covington et al., 2007
     qc_per_kg           <- fixed(16.5)   ; label("Cardiac output (L/h/kg^0.75)")                        # BM listing, QCC=16.5, Clewell et al., 2000
-    e_wt_flow           <- fixed(0.75)   ; label("Allometric exponent on cardiac output, ventilation and Vmax (unitless)")  # BM listing, QC=QCC*BW**.75, QP=QPC*BW**.75, VMAX=Vmaxc*BW**.75
+    cov_wt_flow           <- fixed(0.75)   ; label("Allometric exponent on cardiac output, ventilation and Vmax (unitless)")  # BM listing, QC=QCC*BW**.75, QP=QPC*BW**.75, VMAX=Vmaxc*BW**.75
 
     # Tissue volumes, fraction of body weight. NB the slowly-perfused and
     # rapidly-perfused fractions are TOP-LEVEL splits from which the named
     # organs are carved out (VS = VSC*BW - VF - VSk; VR = VRC*BW - VL - VK),
     # so they are not the volumes of the lumped remainders themselves.
-    fv_fat              <- fixed(0.214)  ; label("Fat volume, fraction of body weight (fraction)")                 # BM listing, VFC=.214, Clewell et al., 2000
-    fv_liver            <- fixed(0.026)  ; label("Liver volume, fraction of body weight (fraction)")               # BM listing, VLC=.026, Clewell et al., 2000
-    fv_blood            <- fixed(0.079)  ; label("Venous blood volume, fraction of body weight (fraction)")        # BM listing, VBloodC=.079
-    fv_rapidly_perfused <- fixed(0.09)   ; label("Rapidly-perfused group volume (liver + kidney + remainder), fraction of body weight (fraction)")  # BM listing, VRC=.09
-    fv_slowly_perfused  <- fixed(0.82)   ; label("Slowly-perfused group volume (fat + skin + remainder), fraction of body weight (fraction)")       # BM listing, VSC=.82
-    fv_skin             <- fixed(0.051)  ; label("Skin volume, fraction of body weight (fraction)")                # BM listing, VSkC=.051
-    fv_kidney           <- fixed(0.044)  ; label("Kidney volume, fraction of body weight (fraction)")              # BM listing, VKC=.044 (see vignette Errata: an order of magnitude above the Brown et al. 1997 human kidney fraction)
+    fvol_fat              <- fixed(0.214)  ; label("Fat volume, fraction of body weight (fraction)")                 # BM listing, VFC=.214, Clewell et al., 2000
+    fvol_liver            <- fixed(0.026)  ; label("Liver volume, fraction of body weight (fraction)")               # BM listing, VLC=.026, Clewell et al., 2000
+    fvol_blood            <- fixed(0.079)  ; label("Venous blood volume, fraction of body weight (fraction)")        # BM listing, VBloodC=.079
+    fvol_rapidly_perfused <- fixed(0.09)   ; label("Rapidly-perfused group volume (liver + kidney + remainder), fraction of body weight (fraction)")  # BM listing, VRC=.09
+    fvol_slowly_perfused  <- fixed(0.82)   ; label("Slowly-perfused group volume (fat + skin + remainder), fraction of body weight (fraction)")       # BM listing, VSC=.82
+    fvol_skin             <- fixed(0.051)  ; label("Skin volume, fraction of body weight (fraction)")                # BM listing, VSkC=.051
+    fvol_kidney           <- fixed(0.044)  ; label("Kidney volume, fraction of body weight (fraction)")              # BM listing, VKC=.044 (see vignette Errata: an order of magnitude above the Brown et al. 1997 human kidney fraction)
 
     # Blood flows, fraction of cardiac output. As with the volumes, the
     # rapidly- and slowly-perfused fractions are top-level splits: they sum
@@ -184,16 +184,16 @@ Boone_2025_vinylchloride_pbpk <- function() {
     #    ordering: VS and VR (and QS and QR) are the group totals MINUS the
     #    organs modelled explicitly inside each group.
     # -------------------------------------------------------------------
-    v_fat               <- fv_fat    * WT
-    v_skin              <- fv_skin   * WT
-    v_kidney            <- fv_kidney * WT
-    v_liver             <- fv_liver  * WT
-    v_blood             <- fv_blood  * WT
-    v_slowly_perfused   <- fv_slowly_perfused  * WT - v_fat   - v_skin
-    v_rapidly_perfused  <- fv_rapidly_perfused * WT - v_liver - v_kidney
+    v_fat               <- fvol_fat    * WT
+    v_skin              <- fvol_skin   * WT
+    v_kidney            <- fvol_kidney * WT
+    v_liver             <- fvol_liver  * WT
+    v_blood             <- fvol_blood  * WT
+    v_slowly_perfused   <- fvol_slowly_perfused  * WT - v_fat   - v_skin
+    v_rapidly_perfused  <- fvol_rapidly_perfused * WT - v_liver - v_kidney
 
-    qc                  <- qc_per_kg * WT^e_wt_flow
-    qp                  <- qp_per_kg * WT^e_wt_flow
+    qc                  <- qc_per_kg * WT^cov_wt_flow
+    qp                  <- q_alveolar_ventilation_per_kg * WT^cov_wt_flow
 
     q_fat               <- fq_fat    * qc
     q_liver             <- fq_liver  * qc
@@ -202,7 +202,7 @@ Boone_2025_vinylchloride_pbpk <- function() {
     q_rapidly_perfused  <- fq_rapidly_perfused * qc - q_liver - q_kidney
     q_slowly_perfused   <- fq_slowly_perfused  * qc - q_fat   - q_skin
 
-    vmax                <- vmax_per_kg * WT^e_wt_flow
+    vmax                <- vmax_per_kg * WT^cov_wt_flow
 
     # -------------------------------------------------------------------
     # 2. Exposure schedules. Berkeley Madonna writes each route as a

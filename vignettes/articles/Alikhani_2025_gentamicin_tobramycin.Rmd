@@ -71,8 +71,8 @@ Table 4 (one column per model). Monolix reports the random effects as SDs
 | `lcl` (Cl_pop, L/h) | log(5.8) | log(5.72) | log(2.62) | log(5.82) | Supp Table 4 |
 | `lvc` (V_pop gentamicin, L) | log(49.09) | log(45.87) | log(45.89) | log(49.2) | Supp Table 4 |
 | index exponent on CL | 0.15 | 0.12 | 0.11 | 0.19 | Supp Table 4 'Beta_Cl_(BAMor/creat)', 'Beta_Cl_(CA-1/creat)' |
-| `e_ct_subcutaneous_fat_density_cl` | -- | -- | -0.93 | -- | Supp Table 4 'Beta_Cl_(subcutfathu)' |
-| `e_trt_tobramycin_vc` | 0.24 | 0.29 | 0.28 | 0.25 | Supp Table 4 'Beta_V_drug_tobramycin' |
+| `cov_ct_subcutaneous_fat_density_cl` | -- | -- | -0.93 | -- | Supp Table 4 'Beta_Cl_(subcutfathu)' |
+| `cov_trt_tobramycin_vc` | 0.24 | 0.29 | 0.28 | 0.25 | Supp Table 4 'Beta_V_drug_tobramycin' |
 | `etalcl` (variance) | 0.49^2 | 0.51^2 | 0.49^2 | 0.49^2 | Supp Table 4 'Omega_Cl' |
 | `etalvc` (variance) | 0.37^2 | 0.37^2 | 0.36^2 | 0.38^2 | Supp Table 4 'Omega_V' |
 | `addSd` (a, mg/L) | 0.049 | 0.12 | 0.13 | 0.069 | Supp Table 4 'a' |
@@ -134,7 +134,7 @@ solve_typical <- function(mod, events, ...) {
 v_check <- tibble(
   model = names(model_names),
   v_gent = vapply(thetas, function(t) exp(t[["lvc"]]), numeric(1)),
-  v_tobra = vapply(thetas, function(t) exp(t[["lvc"]] + t[["e_trt_tobramycin_vc"]]), numeric(1)),
+  v_tobra = vapply(thetas, function(t) exp(t[["lvc"]] + t[["cov_trt_tobramycin_vc"]]), numeric(1)),
   v_tobra_published = c(62.38, 61.61, 60.75, 63.42) # Supp Table 4 'V_drug_Tobramycin'
 ) |>
   mutate(pct_diff = 100 * (v_tobra / v_tobra_published - 1))

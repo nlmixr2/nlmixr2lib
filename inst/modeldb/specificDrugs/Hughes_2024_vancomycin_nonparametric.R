@@ -196,7 +196,7 @@ Hughes_2024_vancomycin_nonparametric <- function() {
     #   Q  = Q_0
     #   V2 = V2_0 * (FFM/70)
     # ------------------------------------------------------------------------
-    e_crcl_cl <- 1.05; label("Power exponent on (CRCL/100) for CL (unitless)")
+    cov_crcl_cl <- 1.05; label("Power exponent on (CRCL/100) for CL (unitless)")
     # Table 2, u3 row ("Effect of CrCl on CL"), Pmetrics Estimate = 1.05
     # (RSE 10%), i.e. TH1 in the S5 #Sec block. CRCLf is the Cockcroft-Gault
     # value computed on FAT-FREE MASS -- Results/Nonparametric: "Using FFM as an
@@ -204,7 +204,7 @@ Hughes_2024_vancomycin_nonparametric <- function() {
     # compared with using TBW". Table 2 reports no BSV for this coefficient
     # ("-"), so it carries no eta even though NPAG places every model parameter
     # in the joint density.
-    e_ffm_vc_vp <- fixed(1); label("Allometric exponent on (FFM/70) for Vc and Vp (unitless)")
+    cov_ffm_vc_vp <- fixed(1); label("Allometric exponent on (FFM/70) for Vc and Vp (unitless)")
     # Table 2, u2 row ("Effect of FFM on Vc and Vp"), Pmetrics = 1.0 FIX. A
     # linear exponent, matching the S5 #Sec lines "V = V_0 * (FFM/70)" and
     # "V2 = V2_0 * (FFM/70)", which are written as plain proportionalities.
@@ -296,9 +296,9 @@ Hughes_2024_vancomycin_nonparametric <- function() {
     # 2. Individual PK parameters. CL scales on renal function only and the two
     #    volumes on fat-free mass only; Q carries no covariate but, unlike the
     #    parametric sibling, does carry an eta.
-    cl <- exp(lcl + etalcl) * (crcl_i / 100)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (ffm_i / 70)^e_ffm_vc_vp
-    vp <- exp(lvp + etalvp) * (ffm_i / 70)^e_ffm_vc_vp
+    cl <- exp(lcl + etalcl) * (crcl_i / 100)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (ffm_i / 70)^cov_ffm_vc_vp
+    vp <- exp(lvp + etalvp) * (ffm_i / 70)^cov_ffm_vc_vp
     q  <- exp(lq + etalq)
 
     # 3. Micro-constants. The S5 #Sec block defines Ke = CL/V explicitly and

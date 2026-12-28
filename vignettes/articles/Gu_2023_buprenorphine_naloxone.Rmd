@@ -86,9 +86,9 @@ deviations*).
 | `lka` | 0.397 1/h | Table 4 |
 | `lmtt` | 0.234 h | Table 4 |
 | `lntr` | 8 (fixed) | Control stream THETA(6) `(8) FIX`; Figure 1A |
-| `e_nswallows_fdepot` | -0.035 | Table 4 'The effect of NOS on F'; control stream `TVSLDO=DOSE*(1+THETA(8)*(NOS-3))` |
+| `cov_nswallows_fdepot` | -0.035 | Table 4 'The effect of NOS on F'; control stream `TVSLDO=DOSE*(1+THETA(8)*(NOS-3))` |
 | `fm` | 1 (fixed) | Section 3.1.1; control stream THETA(17) `(1) FIX` |
-| `e_dose16_fm` | 1.98 | Table 4 'Fm increment of 16 mg'; control stream `IF(DOSE.EQ.16) FFACTOR = THETA(18)` |
+| `cov_dose16_fm` | 1.98 | Table 4 'Fm increment of 16 mg'; control stream `IF(DOSE.EQ.16) FFACTOR = THETA(18)` |
 | `lcl_norbup` | 264 L/h | Control stream `TVCLM=THETA(10)` (Table 4 row labelled 'V C norBUP /Fm') |
 | `lvc_norbup` | 22.2 L | Control stream `TVV4=THETA(9)` (Table 4 row labelled 'CL norBUP /Fm') |
 | `lvp_norbup` | 5170 L | Table 4 |
@@ -98,7 +98,7 @@ deviations*).
 | `propSd`, `propSd_norbup` | 0.281, 0.22 | Table 4; additive parts `(0) FIX` in the control stream |
 | NLX `lcl`, `lvc`, `lka` | 205 L/h, 104 L, 0.585 1/h | Table 3 |
 | NLX `lfdepot` | 0.01 (fixed) | Table 3; control stream THETA(4) `0.01 FIX` |
-| NLX `e_dose_fdepot` | -0.36 | Table 3; control stream `TVF1 = THETA(4)*(DOSE/8)**THETA(7)` |
+| NLX `cov_dose_fdepot` | -0.36 | Table 3; control stream `TVF1 = THETA(4)*(DOSE/8)**THETA(7)` |
 | NLX IIV (CL, Vc) | 31.2, 102.5 %CV | Table 3 |
 | NLX `propSd`, `addSd` | 0.208, 9.24 ng/L | Table 3; control stream `SD = SQRT(THETA(5)**2*IPRED**2 + THETA(6)**2)` |
 | Savic transit input | n/a | Control stream `$DES` `DADT(1)`, with `LNFAC = LOG(2.5066)+(N+0.5)*LOG(N)-N`; explicit 9-compartment chain here |

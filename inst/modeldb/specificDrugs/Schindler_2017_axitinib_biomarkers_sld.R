@@ -17,6 +17,8 @@ Schindler_2017_axitinib_biomarkers_sld <- function() {
   )
   vignette <- "Schindler_2017_axitinib"
   paper_specific_compartments <- c("svegfr1", "tumor_nadir")
+  paper_specific_parameters <- c("llambda")
+
   units <- list(
     time = "day",
     dosing = "mg",
@@ -148,13 +150,13 @@ Schindler_2017_axitinib_biomarkers_sld <- function() {
     # constants are printed per week; model() converts to per day as the
     # Supplement 2 control stream does (KG = THETA(1)/1000/7, etc.).
     # ------------------------------------------------------------------
-    lkg <- log(0.00361); label("First-order tumour growth rate constant KG (1/week)") # Table 3 'KG' = 0.00361 /week (RSE 1.8%); estimated with an informative NWPRI prior 3.74e-3 /week (6.64% RSE) from Claret 2015
+    lkgrow <- log(0.00361); label("First-order tumour growth rate constant KG (1/week)") # Table 3 'KG' = 0.00361 /week (RSE 1.8%); estimated with an informative NWPRI prior 3.74e-3 /week (6.64% RSE) from Claret 2015
     k_svegfr3 <- -0.174; label("Tumour-size reduction rate constant per unit relative change in sVEGFR-3, ksVEGFR-3 (1/week)") # Table 3 'ksVEGFR-3' = -0.174 /week (RSE 15%); negative because sVEGFR-3rel(t) is negative
     llambda <- log(0.101); label("Rate constant of the exponential decline of the drug effect (resistance appearance), lambda (1/week)") # Table 3 'lambda' = 0.101 /week (RSE 18%)
     propSd_tumor_size <- 0.105; label("Proportional residual error on tumour SLD (fraction)") # Table 3 'RUV (%)' = 10.5 (RSE 8.2%)
 
     # IIV (tumour). Same %CV = 100 * sqrt(omega^2) convention as Table 2.
-    etalkg ~ 2.56 # Table 3 IIV 'KG' 160% CV -> 1.60^2
+    etalkgrow ~ 2.56 # Table 3 IIV 'KG' 160% CV -> 1.60^2
     etallambda ~ 0.5184 # Table 3 IIV 'lambda' 72% CV -> 0.72^2
     etapropSd_tumor_size ~ 0.1225 # Table 3 IIV 'RUV' 35% CV -> 0.35^2; Supplement 2 W = IPRED * THETA(4) * EXP(ETA(5))
     etarbase_tumor ~ fixed(1) # B2 baseline method: Supplement 2 IBASE = OBASE + ETA(4) * W1, $OMEGA 1 FIX
@@ -164,10 +166,10 @@ Schindler_2017_axitinib_biomarkers_sld <- function() {
     # model' and Supplementary Material 1 Equations S2-S4.
     # ------------------------------------------------------------------
     dropout_int <- -6.11; label("Intercept of the logistic per-day dropout model, theta0; logit scale (unitless)") # Table 3 'theta0' = -6.11 (RSE 7.4%)
-    e_pd_dropout <- 1.22; label("Effect of progressive disease (20% increase in SLD from nadir) on the logit of the per-day dropout probability (unitless)") # Table 3 'thetaPD' = 1.22 (RSE 22%)
-    e_sld_dropout <- 0.00282; label("Effect of SLD at the time of evaluation on the logit of the per-day dropout probability (1/mm)") # Table 3 'thetaSLD' = 0.00282 /mm (RSE 31%)
-    e_auc_dropout <- -0.00529; label("Effect of AUC_AXITINIB on the logit of the per-day dropout probability (L/(ug*h))") # Table 3 'thetaAUC' = -0.00529 L*h^-1*ug^-1 (RSE 18%)
-    e_time_dropout <- 0.00371; label("Effect of time since start of study on the logit of the per-day dropout probability (1/day)") # Table 3 'thetaTime' = 0.00371 /day (RSE 45%)
+    cov_pd_dropout <- 1.22; label("Effect of progressive disease (20% increase in SLD from nadir) on the logit of the per-day dropout probability (unitless)") # Table 3 'thetaPD' = 1.22 (RSE 22%)
+    cov_sld_dropout <- 0.00282; label("Effect of SLD at the time of evaluation on the logit of the per-day dropout probability (1/mm)") # Table 3 'thetaSLD' = 0.00282 /mm (RSE 31%)
+    cov_auc_dropout <- -0.00529; label("Effect of AUC_AXITINIB on the logit of the per-day dropout probability (L/(ug*h))") # Table 3 'thetaAUC' = -0.00529 L*h^-1*ug^-1 (RSE 18%)
+    cov_time_dropout <- 0.00371; label("Effect of time since start of study on the logit of the per-day dropout probability (1/day)") # Table 3 'thetaTime' = 0.00371 /day (RSE 45%)
   })
 
   model({
@@ -215,12 +217,12 @@ Schindler_2017_axitinib_biomarkers_sld <- function() {
     d/dt(svegfr3) <- kin_svegfr3 * (1 - eff_svegfr3) - kout_svegfr3 * svegfr3
 
     # Tumour size (Eq. 3). Rate constants printed per week -> per day.
-    kg <- exp(lkg + etalkg) / 7
+    kgrow <- exp(lkgrow + etalkgrow) / 7
     lambda <- exp(llambda + etallambda) / 7
     kd_svegfr3 <- k_svegfr3 / 7
     rsd_tumor_size <- propSd_tumor_size * exp(etapropSd_tumor_size)
     svegfr3_rel <- (svegfr3 - rbase_svegfr3) / rbase_svegfr3
-    dsld <- kg * tumor_size - kd_svegfr3 * svegfr3_rel * exp(-lambda * t) * tumor_size
+    dsld <- kgrow * tumor_size - kd_svegfr3 * svegfr3_rel * exp(-lambda * t) * tumor_size
     # B2 baseline: the observed baseline carries the same residual error as
     # post-baseline observations (Supplement 2 IBASE = OBASE + ETA(4) * W1).
     tumor_size(0) <- TUM_SLD * (1 + etarbase_tumor * rsd_tumor_size)
@@ -237,8 +239,8 @@ Schindler_2017_axitinib_biomarkers_sld <- function() {
     # Logistic dropout (Supplementary Material 1 Eqs. S2-S3): per-day dropout
     # probability mu. Over an interval of dT days, P = 1 - (1 - mu)^dT (Eq. S4).
     pd_flag <- (tumor_size >= 1.2 * tumor_nadir)
-    dropout_lp <- dropout_int + e_pd_dropout * pd_flag + e_sld_dropout * tumor_size +
-      e_time_dropout * t + e_auc_dropout * AUC_AXITINIB
+    dropout_lp <- dropout_int + cov_pd_dropout * pd_flag + cov_sld_dropout * tumor_size +
+      cov_time_dropout * t + cov_auc_dropout * AUC_AXITINIB
     p_dropout_day <- expit(dropout_lp)
 
     # Observations. Biomarkers were modelled as log(concentration) with a

@@ -59,15 +59,15 @@ table below collects them for review.
 | `lka` (ka, 29.4 y male)               | log(3.0); ka = 3.0 (95% CI 2.4-3.9) | Nemoto 2017 Table II final-model row "ka (1/h)" |
 | `lvc` (Vd/F, 29.4 y, 61.3 kg, ALDH2*1/*1 male) | log(49.3); Vd/F = 49.3 L (47.4-51.2) | Nemoto 2017 Table II final-model row "Vd/F (L)" |
 | `lvmax` (Vmax, ADH1B*2/*1, 61.3 kg)   | log(7790); Vmax = 7790 mg/h (7403-8264) | Nemoto 2017 Table II final-model row "VmaxADH1B*2/*1" |
-| `e_adh1b_s2_hom_vmax`                 | +176 mg/h (= 7966 - 7790)          | Nemoto 2017 Table II VmaxADH1B*2/*2 = 7966 mg/h (7422-8483) minus VmaxADH1B*2/*1 = 7790 |
+| `cov_adh1b_s2_hom_vmax`                 | +176 mg/h (= 7966 - 7790)          | Nemoto 2017 Table II VmaxADH1B*2/*2 = 7966 mg/h (7422-8483) minus VmaxADH1B*2/*1 = 7790 |
 | `lkm`                                 | log(0.074); Km = 0.074 mg/L (0.001-0.391) | Nemoto 2017 Table II final-model row "Km (mg/L)" |
-| `e_sexf_ka`                           | -1.3 1/h                           | Nemoto 2017 Table II final-model row "theta_SEX(ka)" (-2.1 to -0.56) |
-| `e_sexf_vc`                           | -12.2 L                            | Nemoto 2017 Table II final-model row "theta_SEX(Vd/F)" (-15.0 to -9.41) |
-| `e_aldh2_s2_carrier_vc`               | -20.4 L                            | Nemoto 2017 Table II final-model row "theta_ALDH2(Vd/F)" (-27.7 to -10.9) |
-| `e_age_ka`                            | 2.7                                | Nemoto 2017 Table II final-model row "theta_AGE(ka)" (2.1-3.4) |
-| `e_age_vc`                            | 0.52                               | Nemoto 2017 Table II final-model row "theta_AGE(Vd/F)" (0.19-0.83) |
-| `e_wt_vc`                             | 0.78                               | Nemoto 2017 Table II final-model row "theta_WT(Vd/F)" (0.60-0.95) |
-| `e_wt_vmax`                           | 0.78                               | Nemoto 2017 Table II final-model row "theta_WT(Vmax)" (0.66-0.90) |
+| `cov_sexf_ka`                           | -1.3 1/h                           | Nemoto 2017 Table II final-model row "theta_SEX(ka)" (-2.1 to -0.56) |
+| `cov_sexf_vc`                           | -12.2 L                            | Nemoto 2017 Table II final-model row "theta_SEX(Vd/F)" (-15.0 to -9.41) |
+| `cov_aldh2_s2_carrier_vc`               | -20.4 L                            | Nemoto 2017 Table II final-model row "theta_ALDH2(Vd/F)" (-27.7 to -10.9) |
+| `cov_age_ka`                            | 2.7                                | Nemoto 2017 Table II final-model row "theta_AGE(ka)" (2.1-3.4) |
+| `cov_age_vc`                            | 0.52                               | Nemoto 2017 Table II final-model row "theta_AGE(Vd/F)" (0.19-0.83) |
+| `cov_wt_vc`                             | 0.78                               | Nemoto 2017 Table II final-model row "theta_WT(Vd/F)" (0.60-0.95) |
+| `cov_wt_vmax`                           | 0.78                               | Nemoto 2017 Table II final-model row "theta_WT(Vmax)" (0.66-0.90) |
 | `etalka` IIV variance                 | 0.37                               | Nemoto 2017 Table II final-model row "omega^2 ka" (0.24-0.55) |
 | `etalvc` IIV variance                 | 0.029                              | Nemoto 2017 Table II final-model row "omega^2 Vd/F" (0.018-0.048) |
 | `etalvmax` IIV variance               | 0.027                              | Nemoto 2017 Table II final-model row "omega^2 Vmax" (0.017-0.042) |
@@ -90,16 +90,16 @@ theta <- setNames(mod$iniDf$est, mod$iniDf$name)
 
 typical_pk <- function(age, sexf, aldh2_s2_carrier,
                        wt = 61.3, adh1b_s2_hom = 0) {
-  ka_typ <- (exp(theta["lka"]) + theta["e_sexf_ka"] * sexf) *
-            (age / 29.4)^theta["e_age_ka"]
+  ka_typ <- (exp(theta["lka"]) + theta["cov_sexf_ka"] * sexf) *
+            (age / 29.4)^theta["cov_age_ka"]
   vc_typ <- (exp(theta["lvc"]) +
-             theta["e_sexf_vc"] * sexf +
-             theta["e_aldh2_s2_carrier_vc"] * aldh2_s2_carrier) *
-            (wt / 61.3)^theta["e_wt_vc"] *
-            (age / 29.4)^theta["e_age_vc"]
+             theta["cov_sexf_vc"] * sexf +
+             theta["cov_aldh2_s2_carrier_vc"] * aldh2_s2_carrier) *
+            (wt / 61.3)^theta["cov_wt_vc"] *
+            (age / 29.4)^theta["cov_age_vc"]
   vmax_typ <- (exp(theta["lvmax"]) +
-               theta["e_adh1b_s2_hom_vmax"] * adh1b_s2_hom) *
-              (wt / 61.3)^theta["e_wt_vmax"]
+               theta["cov_adh1b_s2_hom_vmax"] * adh1b_s2_hom) *
+              (wt / 61.3)^theta["cov_wt_vmax"]
   list(ka = unname(ka_typ),
        vc = unname(vc_typ),
        vmax = unname(vmax_typ))

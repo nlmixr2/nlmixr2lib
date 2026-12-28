@@ -178,7 +178,7 @@ Wang_2019_ceftiofur_dog <- function() {
     # implied male:female ratio is exp(0.643) = 1.90, matching the paper's
     # 'two times greater in male vs. female dogs'.
     # ------------------------------------------------------------------
-    e_sexf_ka <- -0.643
+    cov_sexf_ka <- -0.643
     label("Effect of female sex on log absorption rate (additive on log scale) (unitless)") # Table 1, Coefficient (Ka and sex): beta_sex = -0.643 (RSE 20.1%)
 
     # ------------------------------------------------------------------
@@ -237,7 +237,7 @@ Wang_2019_ceftiofur_dog <- function() {
   model({
     # 1. Individual parameters. Log-normal IIV per Wang 2019 Methods,
     #    phi_i = mu * exp(eta_i). Ka and Q have no eta (fixed to 0).
-    ka <- exp(lka + e_sexf_ka * SEXF)
+    ka <- exp(lka + cov_sexf_ka * SEXF)
     cl <- exp(lcl + etalcl)
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp + etalvp)

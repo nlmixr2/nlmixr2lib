@@ -100,12 +100,12 @@ Standing_2018_metronidazole <- function() {
     lvc_2oh <- log(16.8914); label("Apparent hydroxymetronidazole volume, 70 kg (L)") # stream THETA(6) TVV2 = 16.8914; Table 2 'VOH' 16.89 (11.67-24.77)
     ltlag <- log(0.171638); label("Absorption lag time, both analytes (h)") # stream THETA(7) AL1 = 0.171638 (bounds 0.1-0.75); Table 2 'Alag' 0.17 (0.11-0.26)
 
-    e_dis_edema_ge2_wt <- -0.16871; label("Fractional change in the weight used for volume scaling with oedema grade >= 2 (unitless)") # stream THETA(8) 'Oedema cov' = -0.16871; Table 2 'thetaODEM_MET' -0.17
+    cov_dis_edema_ge2_wt <- -0.16871; label("Fractional change in the weight used for volume scaling with oedema grade >= 2 (unitless)") # stream THETA(8) 'Oedema cov' = -0.16871; Table 2 'thetaODEM_MET' -0.17
 
     # Fixed a priori size and maturation priors (Methods; stream $PK literals)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of WT on all clearances and hepatic blood flow (unitless)") # stream '(WT/70)**0.75'
-    e_wt_vc <- fixed(1); label("Allometric exponent of oedema-corrected WT on both volumes (unitless)") # stream '(WTC/70)'
-    e_wt_ka <- fixed(-0.25); label("Allometric exponent of WT on ka (unitless)") # stream '(WT/70)**(-0.25)'
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of WT on all clearances and hepatic blood flow (unitless)") # stream '(WT/70)**0.75'
+    cov_wt_vc <- fixed(1); label("Allometric exponent of oedema-corrected WT on both volumes (unitless)") # stream '(WTC/70)'
+    cov_wt_ka <- fixed(-0.25); label("Allometric exponent of WT on ka (unitless)") # stream '(WT/70)**(-0.25)'
     fmax_age_clint <- fixed(1.1); label("Maximum CYP2A6 maturation fraction on CLI (unitless)") # stream '(1.1 - 0.15) * ... + 0.15'; Upreti (paper ref 11)
     fmin_age_clint <- fixed(0.15); label("CYP2A6 maturation fraction at birth on CLI (unitless)") # stream '+ 0.15'
     age50_clint <- fixed(0.04); label("Age at half-maximal CYP2A6 maturation of CLI (year)") # stream '0.04**0.8'
@@ -127,24 +127,24 @@ Standing_2018_metronidazole <- function() {
 
   model({
     # Oedema-corrected weight for the volume terms (stream $PK)
-    wtc <- WT * (1 + e_dis_edema_ge2_wt * DIS_EDEMA_GE2)
+    wtc <- WT * (1 + cov_dis_edema_ge2_wt * DIS_EDEMA_GE2)
 
     # Fixed maturation functions (stream $PK)
     fmat_clint <- (fmax_age_clint - fmin_age_clint) * AGE^h_age_clint /
       (age50_clint^h_age_clint + AGE^h_age_clint) + fmin_age_clint
     fmat_cl_2oh <- PAGE^h_pma_cl_2oh / (PAGE^h_pma_cl_2oh + pma50_cl_2oh^h_pma_cl_2oh)
 
-    ka <- exp(lka + etalka) * (WT / 70)^e_wt_ka
-    clint <- exp(lclint + etalclint) * (WT / 70)^e_wt_cl * fmat_clint
-    cl <- exp(lcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (wtc / 70)^e_wt_vc
-    cl_2oh <- exp(lcl_2oh) * (WT / 70)^e_wt_cl * fmat_cl_2oh
-    vc_2oh <- exp(lvc_2oh) * (wtc / 70)^e_wt_vc
+    ka <- exp(lka + etalka) * (WT / 70)^cov_wt_ka
+    clint <- exp(lclint + etalclint) * (WT / 70)^cov_wt_cl * fmat_clint
+    cl <- exp(lcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (wtc / 70)^cov_wt_vc
+    cl_2oh <- exp(lcl_2oh) * (WT / 70)^cov_wt_cl * fmat_cl_2oh
+    vc_2oh <- exp(lvc_2oh) * (wtc / 70)^cov_wt_vc
     tlag <- exp(ltlag)
 
     # Well-stirred liver: 76 L/h adult hepatic blood flow scaled allometrically,
     # converted to plasma flow with 0.91 * haematocrit (stream QH, QHP, ER, CLTM)
-    qh <- 76 * (WT / 70)^e_wt_cl
+    qh <- 76 * (WT / 70)^cov_wt_cl
     fq <- qh * (1 - 0.91 * HCT / 100)
     eh <- clint / (fq + clint)
     clf_2oh <- fq * eh

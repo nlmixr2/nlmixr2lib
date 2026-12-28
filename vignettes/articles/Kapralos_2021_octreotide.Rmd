@@ -60,12 +60,12 @@ them.
 | `lka` | log(0.27) 1/h | Table 2, ka |
 | `lcl` | log(32.7) L/h | Table 2, CL |
 | `lvc` | log(15.3) L | Table 2, V |
-| `e_mix_early_rel_cl` | -8.61 L/h | Table 2, CL cluster effect; Equation 7 (additive) |
+| `cov_mix_early_rel_cl` | -8.61 L/h | Table 2, CL cluster effect; Equation 7 (additive) |
 | `logitfburst` | -5.18 | Table 2, YF1 |
 | `logitfdel1` | -3.36 | Table 2, YF2 |
 | `logitfdel2` | -1.54 | Table 2, YF3 |
-| `e_mix_early_rel_logitfdel1` | 3.06 | Table 2, YF2 cluster effect |
-| `e_mix_early_rel_logitfdel2` | -0.523 | Table 2, YF3 cluster effect |
+| `cov_mix_early_rel_logitfdel1` | 3.06 | Table 2, YF2 cluster effect |
+| `cov_mix_early_rel_logitfdel2` | -0.523 | Table 2, YF3 cluster effect |
 | `mtt1max` | 300 h (fixed) | Section 2.2.4, Equation 4 |
 | `logitmtt1` | -0.421 | Table 2, YMTT1 |
 | `ldmtt2` | log(181) h | Table 2, MTT2; Equation 3 increment |

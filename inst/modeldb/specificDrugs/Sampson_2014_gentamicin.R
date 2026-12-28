@@ -132,14 +132,14 @@ Sampson_2014_gentamicin <- function() {
     # Frymoyer 2013 model using the canonical theoretical-allometry
     # exponent of 0.75 on CL (no SE / RSE reported -- fixed at the West
     # canonical value) and a linear (exponent 1) body-weight effect on V.
-    e_wt_cl <- fixed(0.75); label("Allometric body-weight exponent on CL (unitless)")  # Sampson 2014 page 585: (BW/3.3)^0.75 (theoretical-allometry exponent, fixed)
-    e_wt_vc <- fixed(1);    label("Linear body-weight exponent on V (unitless)")        # Sampson 2014 page 585: V = 1.56 * (BW/3.3) implies exponent 1 (fixed)
+    cov_wt_cl <- fixed(0.75); label("Allometric body-weight exponent on CL (unitless)")  # Sampson 2014 page 585: (BW/3.3)^0.75 (theoretical-allometry exponent, fixed)
+    cov_wt_vc <- fixed(1);    label("Linear body-weight exponent on V (unitless)")        # Sampson 2014 page 585: V = 1.56 * (BW/3.3) implies exponent 1 (fixed)
 
     # Power-form serum-creatinine effect on CL. Sampson 2014 page 585
     # writes the covariate as (1/SCR(mg/dL))^0.566; the implicit reference
-    # SCR is 1 mg/dL, so the encoded form is (1 / CREAT)^e_creat_cl with
-    # e_creat_cl = 0.566.
-    e_creat_cl <- 0.566; label("Power exponent of (1/CREAT_mg_per_dL) on CL (unitless)")  # Sampson 2014 page 585: (1/SCR)^0.566 (Frymoyer 2013 final model)
+    # SCR is 1 mg/dL, so the encoded form is (1 / CREAT)^cov_creat_cl with
+    # cov_creat_cl = 0.566.
+    cov_creat_cl <- 0.566; label("Power exponent of (1/CREAT_mg_per_dL) on CL (unitless)")  # Sampson 2014 page 585: (1/SCR)^0.566 (Frymoyer 2013 final model)
 
     # Inter-individual variability on CL only (Sampson 2014 page 585 and
     # Discussion: 'the model only included inter-individual variability
@@ -154,10 +154,10 @@ Sampson_2014_gentamicin <- function() {
 
   model({
     # Individual PK parameters (Sampson 2014 page 585 model equations).
-    # CREAT enters as (1/CREAT)^e_creat_cl per the source equation
+    # CREAT enters as (1/CREAT)^cov_creat_cl per the source equation
     # (1/SCR(mg/dL))^0.566.
-    cl <- exp(lcl + etalcl) * (WT / 3.3)^e_wt_cl * (1 / CREAT)^e_creat_cl
-    vc <- exp(lvc)          * (WT / 3.3)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 3.3)^cov_wt_cl * (1 / CREAT)^cov_creat_cl
+    vc <- exp(lvc)          * (WT / 3.3)^cov_wt_vc
 
     kel <- cl / vc
 

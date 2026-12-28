@@ -43,6 +43,11 @@ Riggs_2014_empagliflozin <- function() {
     )
   )
   paper_specific_compartments <- c("hba1c")
+  paper_specific_parameters <- c(
+    "beta_fpg",
+    "lkfpgout",
+    "lkhba1cout"
+  )
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix.
@@ -264,7 +269,7 @@ Riggs_2014_empagliflozin <- function() {
     lvp <- log(60.4)  ; label("Apparent peripheral volume V3/F at the 70 kg reference weight; V3 -> vp per canonical compartment names (L)") # Riggs 2014 Results: peripheral volume = 60.4 L
     lq  <- log(5.16)  ; label("Apparent inter-compartmental clearance Q/F at the 70 kg reference weight (L/h)")  # Riggs 2014 Results: inter-compartmental clearance = 5.16 L/h
     lka <- log(0.224) ; label("First-order oral absorption rate constant ka (1/h)")                            # Riggs 2014 Results: ka = 0.224 1/h
-    lalag <- fixed(log(0.5)) ; label("Absorption lag time ALAG1 (h)")                                          # Riggs 2014 Results: "Following a 0.5 h lag"; FIXED in the companion popPK model (Riggs 2013 Table 3)
+    ltlag <- fixed(log(0.5)) ; label("Absorption lag time ALAG1 (h)")                                          # Riggs 2014 Results: "Following a 0.5 h lag"; FIXED in the companion popPK model (Riggs 2013 Table 3)
 
     # Imposed allometric weight exponents. Riggs 2014 says only that "weight
     # was included allometrically on each of these parameters"; the exponents
@@ -272,10 +277,10 @@ Riggs_2014_empagliflozin <- function() {
     # where every row is flagged FIXED (non-paper provenance: the companion
     # population PK publication, which was available when this model was
     # built).
-    e_wt_cl <- fixed(0.75) ; label("Allometric exponent of (WT/70) on CL/F (unitless)")   # Riggs 2013 Table 3 row 'CL/F (WT/70)^theta_20' = 0.75 FIXED
-    e_wt_q  <- fixed(0.75) ; label("Allometric exponent of (WT/70) on Q/F (unitless)")    # Riggs 2013 Table 3 row 'Q/F (WT/70)^theta_22' = 0.75 FIXED
-    e_wt_vc <- fixed(1)    ; label("Allometric exponent of (WT/70) on V2/F; vc (unitless)")  # Riggs 2013 Table 3 row 'V2/F (WT/70)^theta_21' = 1 FIXED
-    e_wt_vp <- fixed(1)    ; label("Allometric exponent of (WT/70) on V3/F; vp (unitless)")  # Riggs 2013 Table 3 row 'V3/F (WT/70)^theta_23' = 1 FIXED
+    cov_wt_cl <- fixed(0.75) ; label("Allometric exponent of (WT/70) on CL/F (unitless)")   # Riggs 2013 Table 3 row 'CL/F (WT/70)^theta_20' = 0.75 FIXED
+    cov_wt_q  <- fixed(0.75) ; label("Allometric exponent of (WT/70) on Q/F (unitless)")    # Riggs 2013 Table 3 row 'Q/F (WT/70)^theta_22' = 0.75 FIXED
+    cov_wt_vc <- fixed(1)    ; label("Allometric exponent of (WT/70) on V2/F; vc (unitless)")  # Riggs 2013 Table 3 row 'V2/F (WT/70)^theta_21' = 1 FIXED
+    cov_wt_vp <- fixed(1)    ; label("Allometric exponent of (WT/70) on V3/F; vp (unitless)")  # Riggs 2013 Table 3 row 'V3/F (WT/70)^theta_23' = 1 FIXED
 
     # PK IIV, back-transformed from the CV% Riggs 2014 reports in Results
     # via omega^2 = log(1 + CV^2). No IIV was reported on V2/F or Q/F, and
@@ -384,10 +389,10 @@ Riggs_2014_empagliflozin <- function() {
     ref_fpg <- 8    # mmol/L (144 mg/dL); the FPG normalisation constant in Equations 1 and 2
 
     # ---- Individual PK parameters (allometric weight effect only) ----
-    cl <- exp(lcl + etalcl) * (WT / ref_wt)^e_wt_cl
-    vc <- exp(lvc)          * (WT / ref_wt)^e_wt_vc
-    vp <- exp(lvp + etalvp) * (WT / ref_wt)^e_wt_vp
-    q  <- exp(lq)           * (WT / ref_wt)^e_wt_q
+    cl <- exp(lcl + etalcl) * (WT / ref_wt)^cov_wt_cl
+    vc <- exp(lvc)          * (WT / ref_wt)^cov_wt_vc
+    vp <- exp(lvp + etalvp) * (WT / ref_wt)^cov_wt_vp
+    q  <- exp(lq)           * (WT / ref_wt)^cov_wt_q
     ka <- exp(lka + etalka)
 
     kel <- cl / vc
@@ -398,7 +403,7 @@ Riggs_2014_empagliflozin <- function() {
     d/dt(depot)       <- -ka * depot
     d/dt(central)     <-  ka * depot - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <-  k12 * central - k21 * peripheral1
-    alag(depot)       <- exp(lalag)
+    alag(depot)       <- exp(ltlag)
 
     # Plasma empagliflozin in nmol/L; the central state holds mg.
     Cc <- central / vc * nmol_per_mg

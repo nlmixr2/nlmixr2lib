@@ -362,7 +362,7 @@ sample:
   `CL (L/h) = 0.016 + 0.0036 * (AST / 29)` is reproduced exactly. The
   intercept (0.016 L/h, Table 3 `theta_CL`) is stored as `lcl =
   log(0.016)`; the additive AST coefficient (0.0036 L/h, Table 3
-  `COV_CL`) is stored on the linear scale as `e_ast_cl`. The
+  `COV_CL`) is stored on the linear scale as `cov_ast_cl`. The
   inter-individual random effect is applied multiplicatively (`cl =
   tvcl * exp(etalcl)`), matching the paper's "exponential random effect"
   description.

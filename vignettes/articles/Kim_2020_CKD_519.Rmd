@@ -84,7 +84,7 @@ Every `ini()` value carries an in-file comment in
 | `lka` (Ka) | 1.09 1/h | Table 2 |
 | `lktr` (Ktr) | 1.10 1/h | Table 2 |
 | `lfdepot_max` (Bmax) | 1.6 | Table 2 |
-| `ld50_fdepot` (BA50) | 90.1 mg | Table 2 |
+| `lfdepot_dose50` (BA50) | 90.1 mg | Table 2 |
 | `alpha_fdepot` (alpha1, 50-200 mg) | 0.002 1/h | Table 2 |
 | `alpha_fdepot_high` (alpha2, 400 mg) | 0 (fixed) | Table 2; Section 3.2 |
 | `etalcl`, `etalvp2`, `etalfdepot_max`, `etalktr` | 15.6, 58.1, 28.2, 14.1 %CV | Table 2 |

@@ -100,8 +100,8 @@ tibble::tribble(
   "Baseline response E_base", "ini() e0", "Table 4, row 'Baseline response (E base)'", "-4.97 (%RSE 5.0; 95% CI -5.47, -4.45)",
   "Maximum placebo effect E_max", "ini() emax", "Table 4, row 'Maximum placebo effect (E max)'", "3.21 (%RSE 7.6; 95% CI 2.71, 3.73)",
   "Onset rate constant k", "ini() lkp_easi75", "Table 4, row 'Rate constant (k)'; units week^-1 per Methods 2.4", "0.291 /week (%RSE 11.0; 95% CI 0.227, 0.353)",
-  "TCS therapy effect theta_TCS", "ini() e_conmed_steroid_topical_emax", "Table 4, row 'TCS therapy effect (theta TCS)'", "0.774 (%RSE 13.7; 95% CI 0.567, 0.983)",
-  "Baseline EASI effect theta_EASI", "ini() e_score_easi_emax", "Table 4, row 'EASI baseline effect (theta EASI)'", "-0.0486 (%RSE 25.3; 95% CI -0.0721, -0.0260)",
+  "TCS therapy effect theta_TCS", "ini() cov_conmed_steroid_topical_emax", "Table 4, row 'TCS therapy effect (theta TCS)'", "0.774 (%RSE 13.7; 95% CI 0.567, 0.983)",
+  "Baseline EASI effect theta_EASI", "ini() cov_score_easi_emax", "Table 4, row 'EASI baseline effect (theta EASI)'", "-0.0486 (%RSE 25.3; 95% CI -0.0721, -0.0260)",
   "Centring constant for baseline EASI", "model(), literal 29", "Results 3.2 numeric equation '(EASI_i - 29)'; restated in Results 3.3 as 'a baseline EASI score of 29 (mean EASI value across trials)'", "29 (the MEAN, not the Table 2 median of 29.6)",
   "Between-trial variance on E_max", "ini() eta_study_emax", "Table 4, row 'Variance of random effect on E max (omega^2 eta)'", "0.0396 (SD 0.199, additive on the logit plateau)",
   "Between-trial variance on k", "ini() eta_study_lkp_easi75", "Table 4, row 'Variance of random effect on k (omega^2 gamma)'", "0.138 (SD 0.371 on log k, since Methods 2.4 puts gamma inside exp())",
@@ -120,8 +120,8 @@ th <- mod$theta
 stopifnot(
   identical(unname(th[["e0"]]), -4.97),
   identical(unname(th[["emax"]]), 3.21),
-  identical(unname(th[["e_conmed_steroid_topical_emax"]]), 0.774),
-  identical(unname(th[["e_score_easi_emax"]]), -0.0486),
+  identical(unname(th[["cov_conmed_steroid_topical_emax"]]), 0.774),
+  identical(unname(th[["cov_score_easi_emax"]]), -0.0486),
   # lkp_easi75 is stored logged; back-transform must be Table 4's 0.291.
   isTRUE(all.equal(exp(unname(th[["lkp_easi75"]])), 0.291))
 )

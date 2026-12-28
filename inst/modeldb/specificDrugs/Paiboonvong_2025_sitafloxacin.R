@@ -183,7 +183,7 @@ Paiboonvong_2025_sitafloxacin <- function() {
     # V/F_ELF "could not be reliably estimated" and was fixed to a lung
     # physiological value taken from reference 11 of the paper (Results 3.3).
     lv_elf <- fixed(log(0.025)); label("Log apparent ELF volume of distribution V/F_ELF (L)")                    # Table 2: V/F_ELF = 0.025 L fix; Run59 THETA(6) (0.025) FIX
-    lpcelf <- log(0.772); label("Log ELF-to-unbound-plasma partition coefficient (unitless)")                    # Table 2: PC = 0.772, RSE 18.2%, SIR 95% CI 0.556-1.08; Run59 THETA(7)
+    lkpu_elf <- log(0.772); label("Log ELF-to-unbound-plasma partition coefficient (unitless)")                    # Table 2: PC = 0.772, RSE 18.2%, SIR 95% CI 0.556-1.08; Run59 THETA(7)
     # The unbound fraction is a fixed literature value that the authors put
     # INSIDE the central-to-ELF micro-rate constant, not only in their
     # post-hoc free-AUC calculation: Run59 codes "K24 = QELF*0.63*PC/VBD"
@@ -191,14 +191,14 @@ Paiboonvong_2025_sitafloxacin <- function() {
     fu <- fixed(0.63); label("Fraction of sitafloxacin unbound in plasma (unitless)")                            # Table 2: fu = 0.63 fix; Methods 2.4 cites reference 7; Run59 K24 = QELF*0.63*PC/VBD
 
     # ---- Allometric exponents (a priori, all fixed) -----------------------
-    e_wt_cl    <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)")                    # Methods 2.2: "allometric function a priori on CL/F with the exponent fixed to 0.75"; Run59 TVCLBD = THETA(1)*((WT/52)**0.75)
-    e_wt_vc    <- fixed(1);    label("Allometric exponent of body weight on V/F (unitless)")                     # Methods 2.2: "volume of distribution (V/F) with the exponent fixed to 1"; Run59 TVVBD = THETA(2)*(WT/52)
-    e_wt_q_elf <- fixed(0.75); label("Allometric exponent of body weight on Q/F_ELF (unitless)")                 # Run59 TVQELF = THETA(5)*((WT/52)**0.75) and header comment "Add allometric function on QELF"
+    cov_wt_cl    <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)")                    # Methods 2.2: "allometric function a priori on CL/F with the exponent fixed to 0.75"; Run59 TVCLBD = THETA(1)*((WT/52)**0.75)
+    cov_wt_vc    <- fixed(1);    label("Allometric exponent of body weight on V/F (unitless)")                     # Methods 2.2: "volume of distribution (V/F) with the exponent fixed to 1"; Run59 TVVBD = THETA(2)*(WT/52)
+    cov_wt_q_elf <- fixed(0.75); label("Allometric exponent of body weight on Q/F_ELF (unitless)")                 # Run59 TVQELF = THETA(5)*((WT/52)**0.75) and header comment "Add allometric function on QELF"
 
     # ---- Covariate effect (Table 2; Data S1 Run59) ------------------------
     # LINEAR, centered on the median age of 57 years. See covariateData$AGE
     # for the extrapolation caution: F reaches zero at 18.2 years.
-    e_age_fdepot <- 0.0258; label("Linear effect of age, centered at 57 years, on relative bioavailability (1/year)") # Table 2: AGE on F = 2.58%, RSE 7.64%, SIR 95% CI 2.09-2.84; Results 3.3 "F = 1 + (Age - 57) * 0.0258"; Run59 THETA(8)
+    cov_age_fdepot <- 0.0258; label("Linear effect of age, centered at 57 years, on relative bioavailability (1/year)") # Table 2: AGE on F = 2.58%, RSE 7.64%, SIR 95% CI 2.09-2.84; Results 3.3 "F = 1 + (Age - 57) * 0.0258"; Run59 THETA(8)
 
     # ---- Inter-individual variability (Table 2; Data S1 Run59 $OMEGA) ----
     # Table 2 reports IIV as %CV; Run59 $OMEGA carries the log-scale
@@ -213,7 +213,7 @@ Paiboonvong_2025_sitafloxacin <- function() {
     etalcl    ~ 0.566   # Run59 $OMEGA 1; Table 2: IIV CL/F 87.2 %CV, RSE 17.8%, SIR 95% CI 45.9-125
     etalfdepot ~ 0.0285 # Run59 $OMEGA 3; Table 2: IIV F 17.0 %CV, RSE 17.1%, SIR 95% CI 9.87-22.1
     etalmtt   ~ 0.626   # Run59 $OMEGA 4; Table 2: IIV MTT 93.3 %CV, RSE 27.1%, SIR 95% CI 64.7-177
-    etalpcelf ~ 0.0528  # Run59 $OMEGA 7; Table 2: IIV PC 23.3 %CV, RSE 18.4%, SIR 95% CI 17.2-33.0
+    etalkpu_elf ~ 0.0528  # Run59 $OMEGA 7; Table 2: IIV PC 23.3 %CV, RSE 18.4%, SIR 95% CI 17.2-33.0
 
     # ---- Residual variability (Table 2; Data S1 Run59 $SIGMA) ------------
     # "An additive residual error model on the logarithmic scale was used to
@@ -229,16 +229,16 @@ Paiboonvong_2025_sitafloxacin <- function() {
   model({
     # 1. Individual parameters. Body weight is allometric on CL/F, V/F and
     #    Q/F_ELF, normalized to the cohort median of 52 kg.
-    cl    <- exp(lcl + etalcl) * (WT / 52)^e_wt_cl
-    vc    <- exp(lvc) * (WT / 52)^e_wt_vc
-    q_elf <- exp(lq_elf) * (WT / 52)^e_wt_q_elf
+    cl    <- exp(lcl + etalcl) * (WT / 52)^cov_wt_cl
+    vc    <- exp(lvc) * (WT / 52)^cov_wt_vc
+    q_elf <- exp(lq_elf) * (WT / 52)^cov_wt_q_elf
     v_elf <- exp(lv_elf)
     mtt   <- exp(lmtt + etalmtt)
-    pcelf <- exp(lpcelf + etalpcelf)
+    kpu_elf <- exp(lkpu_elf + etalkpu_elf)
 
     # Relative bioavailability: fixed reference value of 1, multiplied by the
     # linear age effect centered at 57 years, with exponential IIV.
-    fdepot <- exp(lfdepot + etalfdepot) * (1 + e_age_fdepot * (AGE - 57))
+    fdepot <- exp(lfdepot + etalfdepot) * (1 + cov_age_fdepot * (AGE - 57))
 
     # 2. Micro-constants. One transit compartment, with the absorption rate
     #    constant constrained to equal the transit rate constant.
@@ -248,7 +248,7 @@ Paiboonvong_2025_sitafloxacin <- function() {
     # The unbound fraction sits in the central-to-ELF direction only, exactly
     # as the authors coded it, so ELF equilibrates to fu * pcelf times the
     # TOTAL plasma concentration.
-    k_central_elf <- q_elf * fu * pcelf / vc
+    k_central_elf <- q_elf * fu * kpu_elf / vc
     k_elf_central <- q_elf / v_elf
 
     # 3. ODE system (Data S1 Run59 $DES, states renamed to canonical roles:

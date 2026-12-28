@@ -94,7 +94,7 @@ Every value below also carries an in-file comment next to its `ini()` entry in
 | `lka` (tvKa) | 2.48 1/h | Table 5, Model 3; SE 0.123, CI 2.24 to 2.73 |
 | `lvc` (tvV, V/F) | 47.8 L/kg | Table 5, Model 3; SE 1.90, CI 44.0 to 51.6 |
 | `lcl` (tvCL, CL/F) | 0.694 L/h/kg | Table 5, Model 3; SE 0.012, CI 0.669 to 0.718 |
-| `e_wt_ka`, `e_wt_vc`, `e_wt_cl` | 0 (placeholders) | Eq. 1 and the text after it: `dKadwt` is "results not shown"; V and CL "by the same algorithm" |
+| `cov_wt_ka`, `cov_wt_vc`, `cov_wt_cl` | 0 (placeholders) | Eq. 1 and the text after it: `dKadwt` is "results not shown"; V and CL "by the same algorithm" |
 | `(WT / 0.38)^e` power form, 0.38 kg centre | n/a | Eq. 1 and the text after it ("the average body weight of all animals is 0.38 kg") |
 | `etalka` variance | 3.45 | Table 5, Model 3, "Interindividual variation omega^2 (CV%)" column |
 | `etalvc` variance | 1.19 | Table 5, same column |
@@ -400,7 +400,7 @@ realised |>
 With the three exponents held at 0, body weight has no effect: the typical
 fish at 0.25 kg and at 0.54 kg (the ends of the observed range) have the same
 profile. A user who obtains the authors' estimates can set them with
-`ini()`; for example `mod |> rxode2::ini(e_wt_cl = 0.75)` would apply an
+`ini()`; for example `mod |> rxode2::ini(cov_wt_cl = 0.75)` would apply an
 exponent of 0.75 on CL/F (an arbitrary illustration, not a value from the
 paper).
 
@@ -423,8 +423,8 @@ cc_wt
   a power covariate on Ka, V/F and CL/F, centred on 0.38 kg, in the final
   model; the text calls the exponent "results not shown", and no value appears
   anywhere in the paper (there is no supplement). The maintainers kept the
-  published covariate structure with the three exponents (`e_wt_ka`, `e_wt_vc`,
-  `e_wt_cl`) held at 0 as labelled placeholders. The typical values at 0.38 kg
+  published covariate structure with the three exponents (`cov_wt_ka`, `cov_wt_vc`,
+  `cov_wt_cl`) held at 0 as labelled placeholders. The typical values at 0.38 kg
   are complete and reproduce Table 2 exactly, so predictions for a fish of mean
   weight are as published. For other weights the model returns the mean-weight
   parameters; the observed range is narrow (0.25 to 0.54 kg), so the missing

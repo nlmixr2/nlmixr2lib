@@ -87,7 +87,7 @@ Franke_2015_acetaminophen <- function() {
     # Body-weight power exponent, printed as '**0.75' inside the CL/F equation
     # with no standard error or confidence interval. V2/F carries an exponent
     # of 1, written as a bare (WT/73.45) ratio and so coded directly in model().
-    e_wt_cl <- fixed(0.75); label("Body-weight power exponent on CL/F (unitless)")  # printed CL/F equation, '((WT/73.45)**0.75)'
+    cov_wt_cl <- fixed(0.75); label("Body-weight power exponent on CL/F (unitless)")  # printed CL/F equation, '((WT/73.45)**0.75)'
 
     # IIV. Table 4 prints the variance and, in parentheses, 100*sqrt(variance)
     # under a 'CV %' header. The printed pairs self-pin the scale:
@@ -111,7 +111,7 @@ Franke_2015_acetaminophen <- function() {
 
   model({
     # 1. Individual parameters
-    cl <- exp(lcl + etalcl) * (WT / 73.45)^e_wt_cl
+    cl <- exp(lcl + etalcl) * (WT / 73.45)^cov_wt_cl
     vc <- exp(lvc + etalvc) * (WT / 73.45)
     q  <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)

@@ -119,15 +119,15 @@ names carry no `_pbpk` suffix.
 | `lcl_mmae` (MMAE CL) | 2.72 L/h | Table 2, `CL_int` CYP3A4 source column: "Simcyp retrograde calculated based on apparent CL_iv: 2.72 L/h" |
 | `lvc_mmae` (MMAE Vss) | 3.03 L/kg x 72.0 kg = 218.2 L | Table 2 `V_ss`; weight from Table S4 |
 | `mw_mmae` | 717.98 Da | Table 2, molecular weight |
-| `dar` (enfortumab vedotin) | 3.735 | Table 1, mean of the discrete DAR distribution |
+| `mdar` (enfortumab vedotin) | 3.735 | Table 1, mean of the discrete DAR distribution |
 | `mw` (enfortumab vedotin) | 146,664.1 Da | Table 1, molecular weight |
-| `dar` (brentuximab vedotin) | 4.026 | Table S1, mean of the discrete DAR distribution |
+| `mdar` (brentuximab vedotin) | 4.026 | Table S1, mean of the discrete DAR distribution |
 | `mw` (brentuximab vedotin) | 148,081 Da | Table S1, molecular weight |
 | Released fraction = 1 | 1 | Table 1 / Table S1, `F_rel` (deconjugation) = 1 and `F_rel` (catabolic) = 1 |
 | `lcl`, `lvc`, `lq`, `lvp` (enfortumab vedotin) | 0.10969 L/h, 3.4842 L, 0.040504 L/h, 1.6225 L | Derived from Table 3 simulated means (Cmax 25.3 / 20.6 ug/mL; AUC d0-7 32.6 / 26.0 ug*day/mL; t1/2 1.96 day) and the MMAE Cmax 3.52 ng/mL; Figure 3 curve shape |
 | `lcl`, `lvc`, `lq`, `lvp` (brentuximab vedotin) | 0.065773 L/h, 4.0966 L, 0.0057794 L/h, 1.0127 L | Derived from Table S3 simulated means (Cmax 31.5 / 47.2 ug/mL; AUC inf 82.2 / 123 ug*day/mL; t1/2 5.71 day) and the MMAE Cmax 4.62 / 6.96 ng/mL |
-| `e_keto_cl_mmae` | 1 / 1.38 = 0.72464 (EV); 1 / 1.37 = 0.72993 (BV) | Table 5, predicted MMAE AUC ratio with ketoconazole |
-| `e_rif_cl_mmae` | 1 / 0.47 = 2.12766 (both) | Table 5, predicted MMAE AUC ratio with rifampin |
+| `cov_keto_cl_mmae` | 1 / 1.38 = 0.72464 (EV); 1 / 1.37 = 0.72993 (BV) | Table 5, predicted MMAE AUC ratio with ketoconazole |
+| `cov_rif_cl_mmae` | 1 / 0.47 = 2.12766 (both) | Table 5, predicted MMAE AUC ratio with rifampin |
 | ADC 2-compartment disposition; payload released on ADC elimination | n/a | Figure 2 schematic (Simcyp ADC module linked to the small-molecule PBPK model); Methods, "The source of unconjugated MMAE in the model was through catabolism, additional nonspecific plasma clearance, and deconjugation" |
 | Infusion duration 30 min | 0.5 h | Methods and Table S2 |
 | `propSd`, `propSd_mmae` | not reported | Choules 2024 reports no residual-error model; see Errata |
@@ -558,7 +558,7 @@ the ADC-driven MMAE formation rate and the perturbed MMAE elimination rate.
   simulation additionally applied a manual fold increase in the P-gp relative
   activity factor because the simulator did not support transporter induction at
   the time. All of that is collapsed into a single multiplicative factor on MMAE
-  clearance here. Do not read `e_rif_cl_mmae` as a CYP3A4 induction magnitude.
+  clearance here. Do not read `cov_rif_cl_mmae` as a CYP3A4 induction magnitude.
 * **The perpetrator indicators are step functions.** The source ran fixed
   sequence virtual trials in which the perpetrator was dosed daily from before
   the ADC dose through the end of sampling (Table S2), so no onset or offset
@@ -605,8 +605,8 @@ the ADC-driven MMAE formation rate and the perturbed MMAE elimination rate.
 * **The sensitivity analysis is not encoded.** Table S5 reports MMAE interaction
   ratios at biliary clearance fractions of 60%, 70% and 80%; the model files use
   the 70% base case, which is the value in Table 2. A user can reproduce the
-  other rows by substituting the corresponding `e_keto_cl_mmae` and
-  `e_rif_cl_mmae` reciprocals from Table S5.
+  other rows by substituting the corresponding `cov_keto_cl_mmae` and
+  `cov_rif_cl_mmae` reciprocals from Table S5.
 * **Target-mediated drug disposition is absent from the source itself.** The
   authors state that TMDD could not be included due to lack of data, so its
   absence here is faithful to the published model rather than a simplification

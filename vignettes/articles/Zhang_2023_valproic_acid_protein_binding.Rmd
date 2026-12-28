@@ -117,8 +117,8 @@ Shared by all six models:
 |----------------------|-------|-----------------|
 | One-compartment, first-order absorption | n/a | Section 2.4 ("a one-compartment model with first-order absorption was used as base model") |
 | `lka` (syrup) | 2.64 1/h, FIXED | Supplementary Table S3 footnote |
-| `e_form_tablet_ka` | log(1.57 / 2.64), FIXED | Supplementary Table S3 footnote (conventional tablet Ka 1.57 1/h) |
-| `e_form_vpa_sr_ka` | log(0.46 / 2.64), FIXED | Supplementary Table S3 footnote (SR tablet Ka 0.46 1/h) |
+| `cov_form_tablet_ka` | log(1.57 / 2.64), FIXED | Supplementary Table S3 footnote (conventional tablet Ka 1.57 1/h) |
+| `cov_form_vpa_sr_ka` | log(0.46 / 2.64), FIXED | Supplementary Table S3 footnote (SR tablet Ka 0.46 1/h) |
 | Observed concentration median 50.40 mg/L | reference value | Table 2 |
 
 Per model (all `CLp/F`, `V/F`, BSV and residual-error values come from

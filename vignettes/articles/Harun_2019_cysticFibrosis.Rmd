@@ -67,10 +67,10 @@ where t is the subject's chronological age in years.
 | `ldmax` (maximum lifetime change in FEV1% predicted, FIXED) | 40 % predicted | Supplement Table E3; FIXED to literature value from Harun 2016 systematic review (PMID 26597232; cited as supplement reference 6) because the data could not support estimation of dmax |
 | `lt50max` (age at which 50% of dmax occurs) | 8.38 years | Supplement Table E3; $THETA(3) |
 | `lhill` (Hill coefficient on age) | 3.08 (unitless) | Supplement Table E3; $THETA(4) |
-| `e_bmi_baseline` (BMI z-score effect on baseline FEV1%) | 0.0382 | Supplement Table E3 (rounded to 0.038); $THETA(6) = 0.0382 |
-| `e_at_baseline` (severe air trapping at age 5 effect on baseline FEV1%) | -0.0417 | Supplement Table E3 (rounded to -0.04); $THETA(9) = -0.0417 |
-| `e_hpe_dmax` (hospitalisation due to PE effect on dmax) | -0.22 | Supplement Table E3; $THETA(7) |
-| `e_hpe_t50max` (hospitalisation due to PE effect on t50max) | -0.235 | Supplement Table E3 (rounded to -0.24); $THETA(8) = -0.235 |
+| `cov_bmi_baseline` (BMI z-score effect on baseline FEV1%) | 0.0382 | Supplement Table E3 (rounded to 0.038); $THETA(6) = 0.0382 |
+| `cov_at_baseline` (severe air trapping at age 5 effect on baseline FEV1%) | -0.0417 | Supplement Table E3 (rounded to -0.04); $THETA(9) = -0.0417 |
+| `cov_hpe_dmax` (hospitalisation due to PE effect on dmax) | -0.22 | Supplement Table E3; $THETA(7) |
+| `cov_hpe_t50max` (hospitalisation due to PE effect on t50max) | -0.235 | Supplement Table E3 (rounded to -0.24); $THETA(8) = -0.235 |
 | BSV Hill coefficient (proportional, $OMEGA(1,1)) | 0.272 | Supplement Table E3 (sqrt(0.272) ~= 52.2%); $OMEGA on page 20 |
 | BSV baseline FEV1% (proportional, $OMEGA(2,2)) | 0.0172 | Supplement Table E3 (sqrt(0.0172) ~= 13.1%); $OMEGA on page 20 |
 | BSV dmax + t50max ($OMEGA BLOCK(2)) | c(0.405, 0.15, 0.09) | Supplement Table E3 (sqrt(0.405) ~= 63.6% on dmax; sqrt(0.09) = 30% on t50max; correlation cov 0.15); $OMEGA BLOCK(2) on page 20 |

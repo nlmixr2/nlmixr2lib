@@ -94,8 +94,8 @@ Jian_2026_peginterferon_alfa_2b_plt_et <- function() {
     lkdeg <- fixed(log(0.544)); label("First-order IFN-receptor degradation rate constant (1/h)") # Jian 2025 Table 2 final model kdeg = 0.544 /h (fixed there too)
     lkd <- fixed(log(0.0493)); label("Quasi-equilibrium dissociation constant KD (ug/L)") # Jian 2025 Table 2 final model KD = 0.0493 ug/L (fixed there too)
     lkdes <- fixed(log(0.0068)); label("Exponential decay rate of IFN-receptor synthesis kR (1/day)") # Jian 2025 Table 2 final model kR = 0.0068 /day; /24 applied in model()
-    e_crcl_cl <- fixed(0.00504); label("Linear coefficient of CrCL on CL/F, centred at 110.38 mL/min (1/(mL/min))") # Jian 2025 Table 2 = 0.00504; linear form per the Jian 2025 Data S2 control stream
-    e_chb_ka <- fixed(-0.405); label("Linear fractional effect of CHB disease status on ka (unitless)") # Jian 2025 Table 2 theta CHB on ka = -0.405
+    cov_crcl_cl <- fixed(0.00504); label("Linear coefficient of CrCL on CL/F, centred at 110.38 mL/min (1/(mL/min))") # Jian 2025 Table 2 = 0.00504; linear form per the Jian 2025 Data S2 control stream
+    cov_chb_ka <- fixed(-0.405); label("Linear fractional effect of CHB disease status on ka (unitless)") # Jian 2025 Table 2 theta CHB on ka = -0.405
 
     etalcl ~ fixed(0.118) # Jian 2025 Data S2 OMEGA 1 = 0.118 (Table 2 IIV CL/F 34.4%)
     etalvc ~ fixed(0.232) # Jian 2025 Data S2 OMEGA 2 = 0.232 (Table 2 IIV V/F 48.2%)
@@ -132,10 +132,10 @@ Jian_2026_peginterferon_alfa_2b_plt_et <- function() {
 
   model({
     # ================= Inherited Jian 2025 PK layer ===================
-    cl <- exp(lcl + etalcl) * (1 + e_crcl_cl * (CRCL - 110.38))
+    cl <- exp(lcl + etalcl) * (1 + cov_crcl_cl * (CRCL - 110.38))
     vc <- exp(lvc + etalvc)
     chb <- 1 - DIS_HEALTHY
-    ka <- exp(lka + etalka) * (1 + e_chb_ka * chb)
+    ka <- exp(lka + etalka) * (1 + cov_chb_ka * chb)
     rbase_target <- exp(lrbase_target)
     kint <- exp(lkint + etalkint)
     kdeg <- exp(lkdeg)

@@ -21,6 +21,13 @@ Hopkins_2015_leflunomide <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c(
+    "lh1",
+    "lh2",
+    "lh3",
+    "lh4"
+  )
+
   compartmentData <- list(
     cumhaz = list(
       analyte = "toxicity-cessation hazard h0(t)",
@@ -234,7 +241,7 @@ Hopkins_2015_leflunomide <- function() {
     #   lambda_CYP1A2 = 1 + theta10 = 1 + 1.29 = 2.29,
     # which is applied multiplicatively on the baseline hazard, i.e. the
     # cessation hazard for C-carriers is (1 + theta10) * h0(t).
-    e_cyp1a2_haz <- 1.29; label("CYP1A2 C-allele carrier additive-multiplicative hazard shift; hazard multiplier is 1 + e_cyp1a2_haz * SNP_CYP1A2_RS762551_C_CARRIER (unitless)")  # Table 3 covariate-model theta10
+    cov_cyp1a2_haz <- 1.29; label("CYP1A2 C-allele carrier additive-multiplicative hazard shift; hazard multiplier is 1 + cov_cyp1a2_haz * SNP_CYP1A2_RS762551_C_CARRIER (unitless)")  # Table 3 covariate-model theta10
 
     # No IIV. Paper Methods: "As time-to-event models only use one
     # observation for each individual, random effects on the baseline
@@ -271,7 +278,7 @@ Hopkins_2015_leflunomide <- function() {
           ifelse(t < 204, h3, h4)))
 
     # CYP1A2 covariate multiplier on the cessation hazard.
-    lambda_cyp1a2 <- 1 + e_cyp1a2_haz * SNP_CYP1A2_RS762551_C_CARRIER
+    lambda_cyp1a2 <- 1 + cov_cyp1a2_haz * SNP_CYP1A2_RS762551_C_CARRIER
 
     # Effective cessation hazard and integrated survival state.
     hazard <- h0 * lambda_cyp1a2

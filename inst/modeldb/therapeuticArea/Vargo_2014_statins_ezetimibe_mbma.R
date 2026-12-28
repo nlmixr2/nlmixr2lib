@@ -174,19 +174,19 @@ Vargo_2014_statins_ezetimibe_mbma <- function() {
     emax_statin_int <- -0.758
     label("Statin Emax intercept; fractional change in LDL-C, signed (unitless)")  # Vargo 2014 Table 3
 
-    e_ldlc_emax_statin <- -0.14
+    cov_ldlc_emax_statin <- -0.14
     label("LDL.base coefficient on statin Emax; per natural-log unit of LDL/180 (unitless)")  # Vargo 2014 Table 3 Emax,2 (LDL.base)
 
-    e_trig_emax_statin <- 0.0506
+    cov_trig_emax_statin <- 0.0506
     label("TG.base coefficient on statin Emax; per natural-log unit of TG/180 (unitless)")  # Vargo 2014 Table 3 Emax,3 (TG.base)
 
-    e_chd_emax_statin <- -0.000649
+    cov_chd_emax_statin <- -0.000649
     label("CHD% coefficient on statin Emax; per percentage point of CHD (1/%)")  # Vargo 2014 Table 3 Emax,4 (CHD%)
 
-    e_acs_emax_statin <- -0.117
+    cov_acs_emax_statin <- -0.117
     label("DIS_ACS=yes additive shift on statin Emax; signed fractional (unitless)")  # Vargo 2014 Table 3 Emax,5 (DIS_ACS)
 
-    e_hefh_emax_statin <- 0.127
+    cov_hefh_emax_statin <- 0.127
     label("HeFH=yes additive shift on statin Emax; signed fractional (unitless)")  # Vargo 2014 Table 3 Emax,6 (HeFH)
 
     # ============================================================
@@ -226,7 +226,7 @@ Vargo_2014_statins_ezetimibe_mbma <- function() {
     # Sigmoidicity (shared across statins; ezetimibe sigmoidicity is
     # FIXED to 1 by the paper Methods).
     # ============================================================
-    ln_statin <- log(0.417)
+    lhill_statin <- log(0.417)
     label("Statin sigmoidicity; Hill exponent; shared across statins (unitless)")  # Vargo 2014 Table 3 N
 
     # ============================================================
@@ -238,7 +238,7 @@ Vargo_2014_statins_ezetimibe_mbma <- function() {
     led50_ezt <- log(0.228)
     label("Ezetimibe ED50 (mg/day)")  # Vargo 2014 Table 3 ED50,ezetimibe
 
-    ln_ezt <- fixed(log(1))
+    lhill_ezt <- fixed(log(1))
     label("Ezetimibe sigmoidicity; Hill exponent; per paper Methods (unitless)")  # Vargo 2014 Methods, ezetimibe dose-response paragraph: "with the sigmoidicity factor (n) fixed to 1"
 
     # ============================================================
@@ -287,8 +287,8 @@ Vargo_2014_statins_ezetimibe_mbma <- function() {
     ref_trig_mgdl <- 180
 
     # ----- Statin-specific structural rates -----
-    n_statin <- exp(ln_statin)
-    n_ezt    <- exp(ln_ezt)
+    hill_statin <- exp(lhill_statin)
+    hill_ezt    <- exp(lhill_ezt)
 
     # ED50 per statin, with the fluvastatin and lovastatin b.i.d./XR
     # ratio applied multiplicatively when the regimen flag is 1.
@@ -305,11 +305,11 @@ Vargo_2014_statins_ezetimibe_mbma <- function() {
     # ----- Statin Emax (Eq 4) on the signed fractional scale -----
     # Negative values mean LDL-C reduction.
     emax_statin_signed <- emax_statin_int +
-      e_ldlc_emax_statin * log(LDLC / ref_ldlc_mgdl) +
-      e_trig_emax_statin * log(TRIG / ref_trig_mgdl) +
-      e_chd_emax_statin  * DIS_CHD_PERCENT +
-      e_acs_emax_statin  * DIS_ACS +
-      e_hefh_emax_statin * DIS_HEFH
+      cov_ldlc_emax_statin * log(LDLC / ref_ldlc_mgdl) +
+      cov_trig_emax_statin * log(TRIG / ref_trig_mgdl) +
+      cov_chd_emax_statin  * DIS_CHD_PERCENT +
+      cov_acs_emax_statin  * DIS_ACS +
+      cov_hefh_emax_statin * DIS_HEFH
 
     # Convert to MAGNITUDE (positive) for use in Eq 3. The paper's
     # Methods says ezetimibe Emax is also reported as a signed negative
@@ -325,24 +325,24 @@ Vargo_2014_statins_ezetimibe_mbma <- function() {
     # an arm with two statins simultaneously the model returns the
     # additive sum of their individual Emax contributions, which is
     # outside the paper's calibration range.
-    f_atv <- emax_statin_mag * (CONMED_ATORVASTATIN_DOSE ^ n_statin) /
-             ((CONMED_ATORVASTATIN_DOSE ^ n_statin) + (ed50_atv ^ n_statin))
-    f_flv <- emax_statin_mag * (CONMED_FLV_DOSE ^ n_statin) /
-             ((CONMED_FLV_DOSE ^ n_statin) + (ed50_flv ^ n_statin))
-    f_lov <- emax_statin_mag * (CONMED_LOV_DOSE ^ n_statin) /
-             ((CONMED_LOV_DOSE ^ n_statin) + (ed50_lov ^ n_statin))
-    f_prv <- emax_statin_mag * (CONMED_PRV_DOSE ^ n_statin) /
-             ((CONMED_PRV_DOSE ^ n_statin) + (ed50_prv ^ n_statin))
-    f_rsv <- emax_statin_mag * (CONMED_RSV_DOSE ^ n_statin) /
-             ((CONMED_RSV_DOSE ^ n_statin) + (ed50_rsv ^ n_statin))
-    f_smv <- emax_statin_mag * (CONMED_SMV_DOSE ^ n_statin) /
-             ((CONMED_SMV_DOSE ^ n_statin) + (ed50_smv ^ n_statin))
+    f_atv <- emax_statin_mag * (CONMED_ATORVASTATIN_DOSE ^ hill_statin) /
+             ((CONMED_ATORVASTATIN_DOSE ^ hill_statin) + (ed50_atv ^ hill_statin))
+    f_flv <- emax_statin_mag * (CONMED_FLV_DOSE ^ hill_statin) /
+             ((CONMED_FLV_DOSE ^ hill_statin) + (ed50_flv ^ hill_statin))
+    f_lov <- emax_statin_mag * (CONMED_LOV_DOSE ^ hill_statin) /
+             ((CONMED_LOV_DOSE ^ hill_statin) + (ed50_lov ^ hill_statin))
+    f_prv <- emax_statin_mag * (CONMED_PRV_DOSE ^ hill_statin) /
+             ((CONMED_PRV_DOSE ^ hill_statin) + (ed50_prv ^ hill_statin))
+    f_rsv <- emax_statin_mag * (CONMED_RSV_DOSE ^ hill_statin) /
+             ((CONMED_RSV_DOSE ^ hill_statin) + (ed50_rsv ^ hill_statin))
+    f_smv <- emax_statin_mag * (CONMED_SMV_DOSE ^ hill_statin) /
+             ((CONMED_SMV_DOSE ^ hill_statin) + (ed50_smv ^ hill_statin))
 
     f_statin <- f_atv + f_flv + f_lov + f_prv + f_rsv + f_smv
 
     # ----- Ezetimibe dose-response (Eq 2 with n=1) -----
-    f_ezetimibe <- emax_ezt_mag * (CONMED_EZT_DOSE ^ n_ezt) /
-                   ((CONMED_EZT_DOSE ^ n_ezt) + (ed50_ezt ^ n_ezt))
+    f_ezetimibe <- emax_ezt_mag * (CONMED_EZT_DOSE ^ hill_ezt) /
+                   ((CONMED_EZT_DOSE ^ hill_ezt) + (ed50_ezt ^ hill_ezt))
 
     # ----- Combination (Eq 3) on the magnitude scale -----
     f_combination_mag <- f_statin + f_ezetimibe * (1 - gamma_se * f_statin)

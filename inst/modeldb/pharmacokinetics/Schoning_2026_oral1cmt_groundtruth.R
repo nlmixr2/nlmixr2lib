@@ -155,7 +155,7 @@ Schoning_2026_oral1cmt_groundtruth <- function() {
     lvc <- fixed(log(14));  label("Central volume of distribution (L)")    # Table 1 ground truth V_pop = 14.0; deposit V_pop = 14
     lcl <- fixed(log(5));   label("Clearance (L/h)")                       # Table 1 ground truth Cl_pop = 5.0; deposit CL_pop = 5
 
-    e_wt_vc <- fixed(0.75); label("Coefficient of log body weight on central volume (unitless)")  # Table 1 ground truth 0.75; deposit coefficient=0.75 on logWT
+    cov_wt_vc <- fixed(0.75); label("Coefficient of log body weight on central volume (unitless)")  # Table 1 ground truth 0.75; deposit coefficient=0.75 on logWT
 
     # Monolix reports lognormal IIV as sd on the log scale, so variance is
     # the square of the Table 1 value.
@@ -169,7 +169,7 @@ Schoning_2026_oral1cmt_groundtruth <- function() {
 
   model({
     ka <- exp(lka + etalka)
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc  # deposit: logWT = log(WT) - log(70), coefficient 0.75 on log V
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc  # deposit: logWT = log(WT) - log(70), coefficient 0.75 on log V
     cl <- exp(lcl + etalcl)
     kel <- cl / vc
 

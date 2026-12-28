@@ -108,9 +108,9 @@ collected here for review.
 |---|---|---|
 | 2-compartment PK ODEs, first-order absorption, absorption lag | n/a | Ravva 2015 Figure 1 (structure) with parameters from Ravva 2009 Table 4, via `Ravva_2009_varenicline.R` |
 | `lka`, `lcl`, `lvc`, `lvp`, `lq`, `ltlag` | `log(1.69)`, `log(10.4)`, `log(337)`, `log(78.1)`, `log(2.08)`, `log(0.43)` | Ravva 2009 Table 4 final model; `fixed()` because Ravva 2015 used them as MAP-Bayesian priors, not estimates |
-| `e_crcl_cl`, `e_black_cl`, `e_other_cl` | 0.54, 1.16, 1.11 | Ravva 2009 Table 4 (q_CRCL, q_Black, q_Other on CL/F) |
-| `e_wt_vc`, `e_age_vc`, `e_black_vc`, `e_other_vc` | 0.77, 0.13, 0.92, 0.71 | Ravva 2009 Table 4 (on V2/F) |
-| `e_wt_vp`, `e_wt_q` | 1, 0.75 | Ravva 2009 Table 4, reported as Fixed |
+| `cov_crcl_cl`, `cov_black_cl`, `cov_other_cl` | 0.54, 1.16, 1.11 | Ravva 2009 Table 4 (q_CRCL, q_Black, q_Other on CL/F) |
+| `cov_wt_vc`, `cov_age_vc`, `cov_black_vc`, `cov_other_vc` | 0.77, 0.13, 0.92, 0.71 | Ravva 2009 Table 4 (on V2/F) |
+| `cov_wt_vp`, `cov_wt_q` | 1, 0.75 | Ravva 2009 Table 4, reported as Fixed |
 | PK IIV block on `etalka`, `etalcl`, `etalvc` | 0.49 / -0.009, 0.061 / 0.24, 0.006, 0.25 | Ravva 2009 Table 4 interindividual-variance BLOCK |
 | Placebo kinetic system, dummy unit dose at each dosing time | n/a | Ravva 2015 Methods, "Pharmacokinetic and Pharmacodynamic Analyses"; Figure 1 right-hand box |
 | `lkon_placebo` | `fixed(log(0.0112))` | Ravva 2015 Supplementary Table S1: k_on = 0.0112 /h (%RSE 142); fixed per Table S1 footnote a |

@@ -69,11 +69,11 @@ corresponding `ini()` line in
 | `K_HC` (lkhc) | 11.1 1/h control | Han 2018 Table 1 control column |
 | `K_HP` (lkhp) | 142 1/h control | Han 2018 Table 1 control column |
 | `K_PH` (lkph) | 5.13 1/h control | Han 2018 Table 1 control column |
-| `e_t2dm_ksh` | log(13.5/11.6) = +0.152 | derived from Han 2018 Table 1 ZDF / control |
-| `e_t2dm_khm` | log(2.54/30.7) = -2.491 | Han 2018 Eq 8 + Table 1 ZDF / control |
-| `e_t2dm_khc` | log(0.52/11.1) = -3.061 | Han 2018 Eq 10 + Table 1 ZDF / control |
-| `e_t2dm_khp` | log(20.4/142)  = -1.940 | Han 2018 Eq 9 + Table 1 ZDF / control |
-| `e_t2dm_kph` | log(0.032/5.13) = -5.076 | derived from Han 2018 Table 1 ZDF / control |
+| `cov_t2dm_ksh` | log(13.5/11.6) = +0.152 | derived from Han 2018 Table 1 ZDF / control |
+| `cov_t2dm_khm` | log(2.54/30.7) = -2.491 | Han 2018 Eq 8 + Table 1 ZDF / control |
+| `cov_t2dm_khc` | log(0.52/11.1) = -3.061 | Han 2018 Eq 10 + Table 1 ZDF / control |
+| `cov_t2dm_khp` | log(20.4/142)  = -1.940 | Han 2018 Eq 9 + Table 1 ZDF / control |
+| `cov_t2dm_k_homocysteine_plasma_liver` | log(0.032/5.13) = -5.076 | derived from Han 2018 Table 1 ZDF / control |
 | IIV K_HM (etalkhm) | log(0.701^2 + 1) = 0.400 | Han 2018 Table 1 IIV column (70.1 %) |
 | IIV K_HP (etalkhp) | log(0.454^2 + 1) = 0.187 | Han 2018 Table 1 IIV column (45.4 %) |
 | ODE Eq 1 (`d/dt(met)`) | -K_CM*A1 + K_MC*A2 | Han 2018 Eq 1 |

@@ -92,11 +92,11 @@ and the absorption phase disappears.
 | `ld1` | 0.99 h | Table 2, `D1`, RSE 15.2% |
 | `ltlag` | 1.3 h (fixed) | Table 2, `TLAG 1` (fixed); `TLAG 2` = 0 (fixed) |
 | `lfcentral` | 0.469 (fixed) | ESI `$THETA` line 9 `0.469 FIX ; 9. F1_oral`; Table 2 rounds to `F1` = 0.47 |
-| `e_wt_cl_q` | 0.75 (fixed) | Table 2 footnote a; ESI `$PK` `SIZECL = (WTKG/70)**0.75` |
-| `e_wt_vc_vp` | 1 (fixed) | Table 2 footnote b; ESI `$PK` `SIZEV = WTKG/70` |
-| `e_conmed_statin_cl` | 0.66 | Table 2, `theta_statin`, RSE 12.4% |
-| `e_sexf_vc_vp` | 0.53 | Table 2, `theta_SEX`, RSE 25.8% |
-| `e_form_col_lit_fcentral` | 0.55 | Table 2, `theta_FORM`, RSE 54.8%, and footnote d |
+| `cov_wt_cl_q` | 0.75 (fixed) | Table 2 footnote a; ESI `$PK` `SIZECL = (WTKG/70)**0.75` |
+| `cov_wt_vc_vp` | 1 (fixed) | Table 2 footnote b; ESI `$PK` `SIZEV = WTKG/70` |
+| `cov_conmed_statin_cl` | 0.66 | Table 2, `theta_statin`, RSE 12.4% |
+| `cov_sexf_vc_vp` | 0.53 | Table 2, `theta_SEX`, RSE 25.8% |
+| `cov_form_col_lit_fcentral` | 0.55 | Table 2, `theta_FORM`, RSE 54.8%, and footnote d |
 | `etalcl` | 0.1142 (= 0.338^2) | Table 2, `omega_CL` = 33.8 CV%, RSE 21.6% |
 | `etalvc` | 0.126 (fixed) | Table 2, `omega_V1` = 35.5 CV% (fixed); ESI `$OMEGA` `0.126 FIX`; ESI Table S1 (Karatza 2021) |
 | `etalvp` | 0.284 (fixed) | Table 2, `omega_V2` = 53.3 CV% (fixed); ESI `$OMEGA` `0.284 FIX` |

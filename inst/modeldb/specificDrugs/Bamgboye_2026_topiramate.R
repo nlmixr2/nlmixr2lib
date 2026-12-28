@@ -112,10 +112,10 @@ Bamgboye_2026_topiramate <- function() {
     # for clearances and 1 for volumes". A single shared exponent is used
     # across all three clearances (CL, Q2, Q3) and all three volumes
     # (V1, V2, V3), so the shared-exponent naming form
-    # `e_<cov>_<param1>_<param2>` applies (parameter-names.md).
+    # `cov_<cov>_<param1>_<param2>` applies (parameter-names.md).
     # ------------------------------------------------------------------
-    e_wt_cl_q  <- fixed(0.75) ; label("Allometric exponent of body weight on all clearances CL, Q2, Q3 (unitless)") # Bamgboye 2026 Methods, PopPK model development; printed inline in every clearance row of Table 2
-    e_wt_vc_vp <- fixed(1)    ; label("Allometric exponent of body weight on all volumes V1, V2, V3 (unitless)")    # Bamgboye 2026 Methods, PopPK model development; printed inline in every volume row of Table 2
+    cov_wt_cl_q  <- fixed(0.75) ; label("Allometric exponent of body weight on all clearances CL, Q2, Q3 (unitless)") # Bamgboye 2026 Methods, PopPK model development; printed inline in every clearance row of Table 2
+    cov_wt_vc_vp <- fixed(1)    ; label("Allometric exponent of body weight on all volumes V1, V2, V3 (unitless)")    # Bamgboye 2026 Methods, PopPK model development; printed inline in every volume row of Table 2
 
     # ------------------------------------------------------------------
     # Covariate effect: enzyme-inducing comedication on CL, in power
@@ -126,7 +126,7 @@ Bamgboye_2026_topiramate <- function() {
     # inducer), NOT a log-scale or fractional-change coefficient. Kept in
     # the source's power form per parameter-names.md (power-style effect).
     # ------------------------------------------------------------------
-    e_eiaed_cl <- 1.63 ; label("Fold-change in CL with enzyme-inducing comedication; power form (unitless)") # Bamgboye 2026 Table 2 "Inducer ~ CL" = 1.63, RSE 16.3%, bootstrap 95% CI 1.12-2.30; Results equation CL = 1.31 x (WT/70)^0.75 x 1.63^Inducer
+    cov_eiaed_cl <- 1.63 ; label("Fold-change in CL with enzyme-inducing comedication; power form (unitless)") # Bamgboye 2026 Table 2 "Inducer ~ CL" = 1.63, RSE 16.3%, bootstrap 95% CI 1.12-2.30; Results equation CL = 1.31 x (WT/70)^0.75 x 1.63^Inducer
 
     # ------------------------------------------------------------------
     # Inter-individual variability. Exponential (log-normal) IIV on CL,
@@ -185,12 +185,12 @@ Bamgboye_2026_topiramate <- function() {
     # V1, and V2; Q2, Q3, and V3 have no IIV in the source model.
     #   CL (L/h) = 1.31 x (WT/70)^0.75 x 1.63^Inducer   [Results equation]
     # ------------------------------------------------------------------
-    cl  <- exp(lcl + etalcl) * (WT / 70) ^ e_wt_cl_q * e_eiaed_cl ^ CONMED_EIAED
-    vc  <- exp(lvc + etalvc) * (WT / 70) ^ e_wt_vc_vp
-    q   <- exp(lq)           * (WT / 70) ^ e_wt_cl_q
-    vp  <- exp(lvp + etalvp) * (WT / 70) ^ e_wt_vc_vp
-    q2  <- exp(lq2)          * (WT / 70) ^ e_wt_cl_q
-    vp2 <- exp(lvp2)         * (WT / 70) ^ e_wt_vc_vp
+    cl  <- exp(lcl + etalcl) * (WT / 70) ^ cov_wt_cl_q * cov_eiaed_cl ^ CONMED_EIAED
+    vc  <- exp(lvc + etalvc) * (WT / 70) ^ cov_wt_vc_vp
+    q   <- exp(lq)           * (WT / 70) ^ cov_wt_cl_q
+    vp  <- exp(lvp + etalvp) * (WT / 70) ^ cov_wt_vc_vp
+    q2  <- exp(lq2)          * (WT / 70) ^ cov_wt_cl_q
+    vp2 <- exp(lvp2)         * (WT / 70) ^ cov_wt_vc_vp
 
     # ------------------------------------------------------------------
     # 2. Three-compartment ODE system with linear elimination from the

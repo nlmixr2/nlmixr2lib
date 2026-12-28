@@ -111,9 +111,9 @@ Song_2013_olmesartan <- function() {
     # Covariate effects. Continuous covariates enter as power functions of
     # the median-normalized value (Song 2013 Equation 6).
     # ------------------------------------------------------------------
-    e_crcl_cl <- 0.425 ; label("Power exponent for creatinine clearance on CL/F (unitless)")   # Table S3 CLCLCR = 0.425 (SE 7.4% CV); main-text Eq. 8 exponent
-    e_wt_vc   <- 0.681 ; label("Power exponent for body weight on Vc/F (unitless)")            # Table S3 Vc,WTKG = 0.681 (SE 8.3% CV)
-    e_wt_vp   <- 0.405 ; label("Power exponent for body weight on Vp/F (unitless)")            # Table S3 Vp,WTKG = 0.405 (SE 34% CV)
+    cov_crcl_cl <- 0.425 ; label("Power exponent for creatinine clearance on CL/F (unitless)")   # Table S3 CLCLCR = 0.425 (SE 7.4% CV); main-text Eq. 8 exponent
+    cov_wt_vc   <- 0.681 ; label("Power exponent for body weight on Vc/F (unitless)")            # Table S3 Vc,WTKG = 0.681 (SE 8.3% CV)
+    cov_wt_vp   <- 0.405 ; label("Power exponent for body weight on Vp/F (unitless)")            # Table S3 Vp,WTKG = 0.405 (SE 34% CV)
 
     # ------------------------------------------------------------------
     # IIV. Table S3 reports inter-subject variability as an "approximate
@@ -151,9 +151,9 @@ Song_2013_olmesartan <- function() {
 
     # ---- Individual parameters ----------------------------------------
     # Song 2013 Eq. 8: (CL/F)_i = 6.32 * (CLCR_i / 111)^0.425.
-    cl <- exp(lcl + etalcl) * (CRCL / ref_crcl)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (WT / ref_wt)^e_wt_vc
-    vp <- exp(lvp + etalvp) * (WT / ref_wt)^e_wt_vp
+    cl <- exp(lcl + etalcl) * (CRCL / ref_crcl)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (WT / ref_wt)^cov_wt_vc
+    vp <- exp(lvp + etalvp) * (WT / ref_wt)^cov_wt_vp
     q  <- exp(lq + etalq)
     ka <- exp(lka + etalka)
 

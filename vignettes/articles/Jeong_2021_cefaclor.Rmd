@@ -52,15 +52,15 @@ table collects them in one place.
 | `lvc` (tvV/F) | log(22593.260 / 1000) L | Table 5 (printed in mL) |
 | `lcl` (tvCL/F) | log(27166.883 / 1000) L/h | Table 5 (printed in mL/h) |
 | `ltlag` (tvTlag) | log(0.245) h | Table 5 |
-| `e_crcl_cl` (dCL/FdCrCl) | 0.436 | Table 5 |
-| `e_wt_vc` (dV/FdWeight) | 0.581 | Table 5 |
+| `cov_crcl_cl` (dCL/FdCrCl) | 0.436 | Table 5 |
+| `cov_wt_vc` (dV/FdWeight) | 0.581 | Table 5 |
 | `etalvc` (omega^2 V/F) | 0.011 | Table 5 |
 | `etalcl` (omega^2 CL/F) | 0.034 | Table 5 |
 | `etalka` (omega^2 Ka) | 0.971 | Table 5 |
 | No IIV on Tlag | -- | Table 3 step 02-01-04 'Remove IIV Tlag' (selected) |
 | `propSd` (sigma) | 0.270 | Table 5; proportional model selected at Table 3 step 02-01 |
-| `vc = tvV/F * (WT / 66.05)^e_wt_vc * exp(eta)` | -- | Section 3.4 final-model equation |
-| `cl = tvCL/F * (CRCL / 110.92)^e_crcl_cl * exp(eta)` | -- | Section 3.4 final-model equation |
+| `vc = tvV/F * (WT / 66.05)^cov_wt_vc * exp(eta)` | -- | Section 3.4 final-model equation |
+| `cl = tvCL/F * (CRCL / 110.92)^cov_crcl_cl * exp(eta)` | -- | Section 3.4 final-model equation |
 | `ka = tvKa * exp(eta)`; `tlag = tvTlag` | -- | Section 3.4 final-model equation |
 | Centring values 66.05 kg and 110.92 mL/min | -- | Table 1 medians |
 

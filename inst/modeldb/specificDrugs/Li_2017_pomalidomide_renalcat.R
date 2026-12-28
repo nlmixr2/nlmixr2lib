@@ -70,9 +70,9 @@ Li_2017_pomalidomide_renalcat <- function() {
     # Group 1 (normal renal function) is the reference: all three
     # indicators are 0 and CL/F reduces to exp(lcl).
     # ------------------------------------------------------------------
-    e_renalimp_mod_cl <- 1.02; label("CL/F ratio, moderate renal impairment vs normal (unitless)") # Table 3: CL/F ratio (group 2 vs group 1) = 1.020 (90% bootstrap CI 0.848-1.195)
-    e_renalimp_sev_cl <- 1.01; label("CL/F ratio, severe renal impairment without hemodialysis vs normal (unitless)") # Table 3: CL/F ratio (group 3 vs group 1) = 1.010 (90% bootstrap CI 0.871-1.169)
-    e_rrt_hemodial_status_cl <- 0.724; label("CL/F ratio, severe renal impairment requiring hemodialysis vs normal (unitless)") # Table 3: CL/F ratio (group 4 vs group 1) = 0.724 (90% bootstrap CI 0.606-0.844)
+    cov_renalimp_mod_cl <- 1.02; label("CL/F ratio, moderate renal impairment vs normal (unitless)") # Table 3: CL/F ratio (group 2 vs group 1) = 1.020 (90% bootstrap CI 0.848-1.195)
+    cov_renalimp_sev_cl <- 1.01; label("CL/F ratio, severe renal impairment without hemodialysis vs normal (unitless)") # Table 3: CL/F ratio (group 3 vs group 1) = 1.010 (90% bootstrap CI 0.871-1.169)
+    cov_rrt_hemodial_status_cl <- 0.724; label("CL/F ratio, severe renal impairment requiring hemodialysis vs normal (unitless)") # Table 3: CL/F ratio (group 4 vs group 1) = 0.724 (90% bootstrap CI 0.606-0.844)
 
     # ------------------------------------------------------------------
     # Interindividual variability. Li 2017 Equation 1 (P_i = P * exp(eta),
@@ -127,9 +127,9 @@ Li_2017_pomalidomide_renalcat <- function() {
     # that group's tabulated CL/F ratio; with all three at 0 the multiplier
     # is 1 and CL/F is the normal-renal-function value.
     cl <- exp(lcl + etalcl) * (1 +
-      (e_renalimp_mod_cl - 1) * RENALIMP_MOD +
-      (e_renalimp_sev_cl - 1) * RENALIMP_SEV +
-      (e_rrt_hemodial_status_cl - 1) * RRT_HEMODIAL_STATUS)
+      (cov_renalimp_mod_cl - 1) * RENALIMP_MOD +
+      (cov_renalimp_sev_cl - 1) * RENALIMP_SEV +
+      (cov_rrt_hemodial_status_cl - 1) * RRT_HEMODIAL_STATUS)
 
     tlag <- exp(ltlag)
 

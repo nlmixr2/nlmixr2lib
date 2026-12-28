@@ -199,11 +199,11 @@ Hoglund_2017_piperaquine <- function() {
     # (power of 1) parameters". Estimating the elimination-clearance
     # exponent did not significantly drop OFV (Results page 6), so the
     # fixed values are retained.
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric WT exponent on all apparent clearance parameters; CL/F, Q1/F, Q2/F (unitless)")
     # Hoglund 2017 Methods page 5: clearance power = 0.75 (fixed)
 
-    e_wt_vc <- fixed(1.00)
+    cov_wt_vc <- fixed(1.00)
     label("Allometric WT exponent on all apparent volume parameters; Vc/F, Vp1/F, Vp2/F (unitless)")
     # Hoglund 2017 Methods page 5: volume power = 1 (fixed)
 
@@ -224,7 +224,7 @@ Hoglund_2017_piperaquine <- function() {
     # in F at each subsequent dose. Encoded here additively in OCC:
     # F_OCC = 1 + 0.237 * (OCC - 1). See vignette Assumptions and
     # deviations for the additive-vs-compounded reading.
-    e_doseocc_f <- 0.237
+    cov_doseocc_f <- 0.237
     label("Increment in relative bioavailability per additional dose occasion (fraction)")
     # Hoglund 2017 Table 3: Dose F = 23.7% (RSE 17.8%; 95% CI 15.8-32.5)
 
@@ -272,13 +272,10 @@ Hoglund_2017_piperaquine <- function() {
     # variability in concentration was described by an additive error on
     # the individually predicted logarithmic concentrations (i.e.,
     # equivalent to an exponential error on non-transformed
-    # concentrations)." This NONMEM additive-on-log-scale residual maps
-    # to a proportional residual in linear concentration space (see
-    # the matching comment in Hoglund_2012_piperaquine.R). Table 3 reports the
-    # log-scale variance RUV = 0.115; the SD is sqrt(0.115) = 0.339116,
-    # which equals the proportional CV to first order.
-    propSd <- sqrt(0.115)
-    label("Proportional residual SD for piperaquine plasma concentration; SD on log scale (unitless)")
+    # concentrations)." Table 3 reports the log-scale variance RUV = 0.115;
+    # the SD is sqrt(0.115) = 0.339116.
+    expSd <- sqrt(0.115)
+    label("Residual SD on the log scale, piperaquine (unitless)")
     # Hoglund 2017 Table 3: RUV = 0.115 (variance, RSE 3.43%; 95% CI 0.108-0.123; epsilon shrinkage 14.6%)
   })
 
@@ -292,12 +289,12 @@ Hoglund_2017_piperaquine <- function() {
     # (exponent 0.75) and volumes (exponent 1) centred on the published
     # 54 kg reference. Maturation factor applied multiplicatively to CL.
     # Q1 carries no IIV (Hoglund 2017 Table 3).
-    cl  <- exp(lcl  + etalcl)  * (WT / 54)^e_wt_cl * maturation_cl
-    vc  <- exp(lvc  + etalvc)  * (WT / 54)^e_wt_vc
-    q   <- exp(lq)             * (WT / 54)^e_wt_cl
-    vp  <- exp(lvp  + etalvp)  * (WT / 54)^e_wt_vc
-    q2  <- exp(lq2  + etalq2)  * (WT / 54)^e_wt_cl
-    vp2 <- exp(lvp2 + etalvp2) * (WT / 54)^e_wt_vc
+    cl  <- exp(lcl  + etalcl)  * (WT / 54)^cov_wt_cl * maturation_cl
+    vc  <- exp(lvc  + etalvc)  * (WT / 54)^cov_wt_vc
+    q   <- exp(lq)             * (WT / 54)^cov_wt_cl
+    vp  <- exp(lvp  + etalvp)  * (WT / 54)^cov_wt_vc
+    q2  <- exp(lq2  + etalq2)  * (WT / 54)^cov_wt_cl
+    vp2 <- exp(lvp2 + etalvp2) * (WT / 54)^cov_wt_vc
 
     # Mean transit time and chain rate constant. With NN = 2 transit
     # compartments and kA = kTR, the absorption chain
@@ -329,10 +326,10 @@ Hoglund_2017_piperaquine <- function() {
 
     # Relative bioavailability. Anchor lfdepot = log(1) is fixed (paper
     # convention) and dose-occasion-dependent multiplier
-    # F_OCC = 1 + e_doseocc_f * (OCC - 1) increments F by 23.7% per
+    # F_OCC = 1 + cov_doseocc_f * (OCC - 1) increments F by 23.7% per
     # successive dose (Hoglund 2017 Table 3 Dose F coefficient). IIV
     # captured by etalfdepot.
-    f_occ <- 1 + e_doseocc_f * (OCC - 1)
+    f_occ <- 1 + cov_doseocc_f * (OCC - 1)
     f(depot) <- f_occ * exp(lfdepot + etalfdepot)
 
     # Piperaquine plasma concentration. Dose in mg of piperaquine base
@@ -349,7 +346,7 @@ Hoglund_2017_piperaquine <- function() {
     # should multiply Cc by 2.06 post-hoc.
     Cc <- 1000 * central / vc
 
-    # Proportional residual error on the linear-concentration scale.
-    Cc ~ prop(propSd)
+    # Additive error on log-transformed concentrations.
+    Cc ~ lnorm(expSd)
   })
 }

@@ -91,12 +91,12 @@ ArabAlameddine_2012_raltegravir <- function() {
     # Covariate effects on the HIV+ relative bioavailability (Results paragraph 4 / Table 2).
     # Each enters via the linear additive form `(1 + theta * X)` for the binary covariates and
     # via the normalized centered linear form `(1 + theta * (TBILI / 30 - 1))` for total bilirubin.
-    e_sexf_fdepot        <-  0.55; label("Linear effect of female sex on F_HIV+; +55% relative to male (fraction)")                 # Table 2: theta_female = 0.55, RSE 52.4%
-    e_atazanavir_fdepot  <-  0.39; label("Linear effect of concomitant atazanavir on F_HIV+; +39% relative to non-ATV (fraction)") # Table 2: theta_ATV = 0.39, RSE 17.5%
-    e_tbili_fdepot       <-  0.36; label("Linear effect of total bilirubin on F_HIV+ at normalized centring; fraction per unit fold-change above 30 umol/L (unitless)") # Table 2: theta_bilirubin = 0.36, RSE 47.9%
+    cov_sexf_fdepot        <-  0.55; label("Linear effect of female sex on F_HIV+; +55% relative to male (fraction)")                 # Table 2: theta_female = 0.55, RSE 52.4%
+    cov_atazanavir_fdepot  <-  0.39; label("Linear effect of concomitant atazanavir on F_HIV+; +39% relative to non-ATV (fraction)") # Table 2: theta_ATV = 0.39, RSE 17.5%
+    cov_tbili_fdepot       <-  0.36; label("Linear effect of total bilirubin on F_HIV+ at normalized centring; fraction per unit fold-change above 30 umol/L (unitless)") # Table 2: theta_bilirubin = 0.36, RSE 47.9%
 
     # Covariate effect on the central volume of distribution (Results paragraph 2 / Table 2).
-    e_white_vc  <- -0.59; label("Linear effect of Caucasian race on V1/F; 59% relative to non-Caucasian (fraction)") # Table 2: theta_race = -0.59, RSE 30.7%
+    cov_white_vc  <- -0.59; label("Linear effect of Caucasian race on V1/F; 59% relative to non-Caucasian (fraction)") # Table 2: theta_race = -0.59, RSE 30.7%
 
     # IIV (Table 2 'omega' block reports CV%; log-normal variance = log(1 + CV^2)).
     # The paper reports diagonal omegas on V1/F, ka, and F_HIV+ with no off-diagonal covariances; the
@@ -117,13 +117,13 @@ ArabAlameddine_2012_raltegravir <- function() {
     # form (TBILI / 30 - 1) so the magnitude reported in the paper text (~36% increase per doubling of
     # bilirubin above the mean of 30 umol/L) reproduces directly. Each cov_* factor evaluates to 1 at
     # the reference covariate (SEXF = 0, CONMED_ATAZANAVIR = 0, TBILI = 30 umol/L).
-    cov_sexf       <- 1 + e_sexf_fdepot       * SEXF
-    cov_atazanavir <- 1 + e_atazanavir_fdepot * CONMED_ATAZANAVIR
-    cov_tbili      <- 1 + e_tbili_fdepot      * (TBILI / 30 - 1)
+    cov_sexf       <- 1 + cov_sexf_fdepot       * SEXF
+    cov_atazanavir <- 1 + cov_atazanavir_fdepot * CONMED_ATAZANAVIR
+    cov_tbili      <- 1 + cov_tbili_fdepot      * (TBILI / 30 - 1)
     cov_fdepot     <- cov_sexf * cov_atazanavir * cov_tbili
 
     # Race effect on V1 (linear additive form; reference category is non-Caucasian).
-    cov_white_vc <- 1 + e_white_vc * RACE_WHITE
+    mult_white_vc <- 1 + cov_white_vc * RACE_WHITE
 
     # 2. Individual PK parameters.
     # ka is HIV-status-specific (two distinct typical values) with a shared IIV magnitude.
@@ -131,7 +131,7 @@ ArabAlameddine_2012_raltegravir <- function() {
     # log-ka at each subject; etalka adds the shared between-subject deviation on the log scale.
     ka <- exp((1 - HIV_POS) * lka_neg + HIV_POS * lka_pos + etalka)
     cl <- exp(lcl)
-    vc <- exp(lvc + etalvc) * cov_white_vc
+    vc <- exp(lvc + etalvc) * mult_white_vc
     vp <- exp(lvp)
     q  <- exp(lq)
 

@@ -73,13 +73,13 @@ collects them in one place.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lcl` (CL intercept at eGFR = 0) | 2.72 L/h | Table 3, 'CLMER'; Results equation `CL (L/h) = 2.72 x e^(0.011 x eGFR)` |
-| `e_crcl_cl` | 0.011 per mL/min/1.73 m^2 | Table 3, 'CLCR on CLMER'; same Results equation; ESM covariate equation 1 |
+| `cov_crcl_cl` | 0.011 per mL/min/1.73 m^2 | Table 3, 'CLCR on CLMER'; same Results equation; ESM covariate equation 1 |
 | `lvc` | 20 L (fixed) | Table 3, 'V (L) 20 (fixed)'; Methods ('V was fixed at 20 L, based on a previous model [16]') |
 | `lrbase` (C-RP0) | 22.58 mg/dL | Table 3 |
 | `lic50` | 0.79 mg/L | Table 3; Results IC50 equation |
 | `lkout` | 0.012 1/h | Table 3 |
-| `e_mic_ic50` | 0.44 per mg/L | Table 3, 'MIC on IC50'; ESM covariate equation 2 |
-| `e_conmed_antimrsa_ic50` | 2.46 | Table 3, 'Group on IC50'; ESM covariate equation 2 (`DRUG`) |
+| `cov_mic_ic50` | 0.44 per mg/L | Table 3, 'MIC on IC50'; ESM covariate equation 2 |
+| `cov_conmed_antimrsa_ic50` | 2.46 | Table 3, 'Group on IC50'; ESM covariate equation 2 (`DRUG`) |
 | `etalcl`, `etalrbase`, `etalic50`, `etalkout` | SD 0.59, 0.51, 1.59, 1.08 (squared into variances) | Table 3; footnote 'omega standard deviation of inter-individual variability' |
 | `propSd`, `propSd_crp` | 0.37, 0.35 | Table 3, 'Proportional error' (PK and PD); footnote `observation = prediction x (1 + proportional error)` |
 | One-compartment IV model, first-order elimination | n/a | Methods; ESM ('central compartment (volume V) and a linear elimination') |
@@ -89,7 +89,7 @@ collects them in one place.
 # Typical-value checks against the paper's own numbers
 
 The Discussion quotes the model's clearance at two eGFR values. These are a
-closed-form identity of the transcribed `lcl` and `e_crcl_cl`.
+closed-form identity of the transcribed `lcl` and `cov_crcl_cl`.
 
 ```{r cl-closed-form}
 mod <- readModelDb("Troisi_2024_meropenem")
@@ -99,7 +99,7 @@ th <- ui$theta
 cl_check <- tibble(
   eGFR = c(49, 91.5),
   `CL paper (L/h)` = c(4.66, 7.44),
-  `CL model (L/h)` = exp(th[["lcl"]]) * exp(th[["e_crcl_cl"]] * eGFR)
+  `CL model (L/h)` = exp(th[["lcl"]]) * exp(th[["cov_crcl_cl"]] * eGFR)
 ) |>
   mutate(`Difference (%)` = 100 * (`CL model (L/h)` / `CL paper (L/h)` - 1))
 knitr::kable(cl_check, digits = 2,
@@ -126,10 +126,10 @@ sim_typ <- lapply(seq_len(nrow(typ_cov)), function(i) {
   s
 }) |> bind_rows()
 
-cl_typ <- exp(th[["lcl"]] + th[["e_crcl_cl"]] * 70)
+cl_typ <- exp(th[["lcl"]] + th[["cov_crcl_cl"]] * 70)
 css_typ <- rate_typ / cl_typ
-ic50_typ <- exp(th[["lic50"]] + th[["e_mic_ic50"]] * 0.25 +
-                  th[["e_conmed_antimrsa_ic50"]] * typ_cov$CONMED_ANTIMRSA)
+ic50_typ <- exp(th[["lic50"]] + th[["cov_mic_ic50"]] * 0.25 +
+                  th[["cov_conmed_antimrsa_ic50"]] * typ_cov$CONMED_ANTIMRSA)
 crp_ss <- exp(th[["lrbase"]]) * (1 - css_typ / (css_typ + ic50_typ))
 end_typ <- sim_typ |> filter(time == max(time))
 

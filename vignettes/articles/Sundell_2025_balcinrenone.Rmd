@@ -72,10 +72,10 @@ baseline demographics and no baseline QTcF or heart-rate summary.
 |---|---|---|
 | Model structure | linear mixed-effects, Equation 1 | Methods 'C-QTc model'; supplementary lme4 code |
 | `e0` (theta0, intercept) | -0.267 ms | Table S1, primary analysis |
-| `e_on_treatment_e0` (theta1, active arm) | 0.359 ms | Table S1 |
+| `cov_on_treatment_e0` (theta1, active arm) | 0.359 ms | Table S1 |
 | `slope` (theta2) | -0.003 ms per umol/L | Table S1; Abstract |
-| `e_ntime0p5_e0` ... `e_ntime48_e0` (theta3) | -2.908, -0.822, -0.644, -0.671, 0.585, 1.228, -0.658, -2.997, -1.475, -2.011, -1.774, -2.128 ms at 0.5, 1, 2, 3, 3.5, 4, 6, 8, 12, 24, 36, 48 h | Table S1 (reference 'Time = 0') |
-| `e_qtc_bl_e0` (theta4) | -0.052 ms/ms | Table S1 |
+| `cov_ntime0p5_e0` ... `cov_ntime48_e0` (theta3) | -2.908, -0.822, -0.644, -0.671, 0.585, 1.228, -0.658, -2.997, -1.475, -2.011, -1.774, -2.128 ms at 0.5, 1, 2, 3, 3.5, 4, 6, 8, 12, 24, 36, 48 h | Table S1 (reference 'Time = 0') |
+| `cov_qtc_bl_e0` (theta4) | -0.052 ms/ms | Table S1 |
 | Random effects on intercept and slope | unstructured covariance, values not reported; `fixed(0)` | Methods Equation 1 legend; code `(DV|SID)` |
 | Residual SD | not reported; `fixed(0)` | (none) |
 | Baseline QTcF centering | 400 ms (assumed; mean not reported) | Table S1 'BQTcF-mean BQTcF' |
@@ -233,12 +233,12 @@ into the packaged structure here to check Table S2.
 ```{r table-s2}
 mod_sens <- rxode2::ini(
   mod_typ,
-  e0 = -0.377, e_on_treatment_e0 = 0.479, slope = -0.140,
-  e_ntime0p5_e0 = -2.472, e_ntime1_e0 = -0.401, e_ntime2_e0 = -0.333,
-  e_ntime3_e0 = -0.429, e_ntime3p5_e0 = 0.667, e_ntime4_e0 = 1.260,
-  e_ntime6_e0 = -0.924, e_ntime8_e0 = -2.679, e_ntime12_e0 = -1.090,
-  e_ntime24_e0 = -2.287, e_ntime36_e0 = -1.642, e_ntime48_e0 = -2.224,
-  e_qtc_bl_e0 = -0.047
+  e0 = -0.377, cov_on_treatment_e0 = 0.479, slope = -0.140,
+  cov_ntime0p5_e0 = -2.472, cov_ntime1_e0 = -0.401, cov_ntime2_e0 = -0.333,
+  cov_ntime3_e0 = -0.429, cov_ntime3p5_e0 = 0.667, cov_ntime4_e0 = 1.260,
+  cov_ntime6_e0 = -0.924, cov_ntime8_e0 = -2.679, cov_ntime12_e0 = -1.090,
+  cov_ntime24_e0 = -2.287, cov_ntime36_e0 = -1.642, cov_ntime48_e0 = -2.224,
+  cov_qtc_bl_e0 = -0.047
 )
 conc_s2 <- c(2.16, 14.30)
 tab_s2 <- data.frame(

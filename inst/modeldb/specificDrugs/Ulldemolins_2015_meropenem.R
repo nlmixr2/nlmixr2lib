@@ -85,10 +85,10 @@ Ulldemolins_2015_meropenem <- function() {
     lvc <- log(33.00); label("Central volume at WT = 73 kg (L)")                # Ulldemolins 2015 Table 3: theta_V  = 33.00 (RSE 10%)
 
     # Covariate effects (Ulldemolins 2015 Table 3 + Results p. 5523 equations):
-    #   CL (L/h) = exp(lcl) + e_urine_vol_24h_cl * (URINE_VOL_24H / 100)  -- additive linear
-    #   V  (L)   = exp(lvc) * (WT / 73)^e_wt_vc                            -- power
-    e_urine_vol_24h_cl <- 0.22; label("Additive slope of CL on URINE_VOL_24H/100 (L/h/(100 mL/24 h))")  # Ulldemolins 2015 Table 3: theta_DIUR = 0.22 (RSE 47%)
-    e_wt_vc            <- 2.07; label("Power exponent on (WT/73) for V (unitless)")                                 # Ulldemolins 2015 Table 3: theta_WT  = 2.07 (RSE 24%)
+    #   CL (L/h) = exp(lcl) + cov_urine_vol_24h_cl * (URINE_VOL_24H / 100)  -- additive linear
+    #   V  (L)   = exp(lvc) * (WT / 73)^cov_wt_vc                            -- power
+    cov_urine_vol_24h_cl <- 0.22; label("Additive slope of CL on URINE_VOL_24H/100 (L/h/(100 mL/24 h))")  # Ulldemolins 2015 Table 3: theta_DIUR = 0.22 (RSE 47%)
+    cov_wt_vc            <- 2.07; label("Power exponent on (WT/73) for V (unitless)")                                 # Ulldemolins 2015 Table 3: theta_WT  = 2.07 (RSE 24%)
 
     # Inter-individual variability (Ulldemolins 2015 Table 3 "IIV_CL (% CV)"
     # and "IIV_V (% CV)" rows, log-normal model theta_i = theta_TV * exp(eta_i);
@@ -107,16 +107,16 @@ Ulldemolins_2015_meropenem <- function() {
     # Individual PK parameters.
     #
     # CL has an ADDITIVE LINEAR effect of residual diuresis (not multiplicative):
-    # the typical value is exp(lcl) + e_urine_vol_24h_cl * (URINE_VOL_24H / 100)
+    # the typical value is exp(lcl) + cov_urine_vol_24h_cl * (URINE_VOL_24H / 100)
     # in L/h, and IIV is log-normal multiplicative on that typical value
     # (Ulldemolins 2015 Methods p. 5522: "Continuous covariates were assessed
     # as a proportional or a power function"; Results p. 5523: "CL = 3.68 +
     # 0.22 * (residual diuresis / 100)").
     #
     # V scales by (WT / 73)^2.07 (Results p. 5523).
-    cl_typical <- exp(lcl) + e_urine_vol_24h_cl * (URINE_VOL_24H / 100)
+    cl_typical <- exp(lcl) + cov_urine_vol_24h_cl * (URINE_VOL_24H / 100)
     cl <- cl_typical * exp(etalcl)
-    vc <- exp(lvc + etalvc) * (WT / 73)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 73)^cov_wt_vc
 
     kel <- cl / vc
 

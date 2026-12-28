@@ -60,10 +60,10 @@ covariate equations are in the Results section, immediately above Table 4.
 | `lkel` (K_pop) | log(0.07 1/h) | Table 4 |
 | `lkel_desethylenecip` (Km_pop) | log(3.81 1/h) | Table 4 |
 | `lkmet_desethylenecip` (Kpm_pop) | log(0.017 1/h) | Table 4 |
-| `e_age_vc` (beta_Vd_age) | -0.022 per year | Table 4 |
-| `e_age_kel_desethylenecip` (beta_Km_age) | -0.035 per year | Table 4 |
-| `e_cyp1a2_kel_desethylenecip` (beta_Km_CYP1A2_v) | 0.6 | Table 4 |
-| `e_crcl_kmet_desethylenecip` (beta_Kpm_CLCR) | 0.81 per mL/s | Table 4 |
+| `cov_age_vc` (beta_Vd_age) | -0.022 per year | Table 4 |
+| `cov_age_kel_desethylenecip` (beta_Km_age) | -0.035 per year | Table 4 |
+| `cov_cyp1a2_kel_desethylenecip` (beta_Km_CYP1A2_v) | 0.6 | Table 4 |
+| `cov_crcl_kmet_desethylenecip` (beta_Kpm_CLCR) | 0.81 per mL/s | Table 4 |
 | `etalvc`, `etalkel`, `etalkel_desethylenecip`, `etalkmet_desethylenecip` | 0.29^2, 0.24^2, 0.31^2, 0.59^2 | Table 4, 'Standard deviation of the random effects' |
 | `propSd`, `propSd_desethylenecip` | 0.22, 0.25 | Table 4, b1 and b2 |
 | `log(Vd) = log(Vd_pop) + beta_Vd_age * age + eta_Vd` | n/a | Results 3, covariate equations |
@@ -171,11 +171,11 @@ variant allele, like 79% of the cohort.
 typ <- data.frame(AGE = 57, CRCL = 1.29 * 60, SNP_CYP1A2_RS762551 = 1)
 ini_df <- rxode2::rxode2(mod)$iniDf
 p <- setNames(ini_df$est, ini_df$name)
-vd_typ <- exp(p[["lvc"]] + p[["e_age_vc"]] * typ$AGE)
+vd_typ <- exp(p[["lvc"]] + p[["cov_age_vc"]] * typ$AGE)
 k_typ <- exp(p[["lkel"]])
-km_typ <- exp(p[["lkel_desethylenecip"]] + p[["e_age_kel_desethylenecip"]] * typ$AGE +
-  p[["e_cyp1a2_kel_desethylenecip"]] * typ$SNP_CYP1A2_RS762551)
-kpm_typ <- exp(p[["lkmet_desethylenecip"]] + p[["e_crcl_kmet_desethylenecip"]] * typ$CRCL / 60)
+km_typ <- exp(p[["lkel_desethylenecip"]] + p[["cov_age_kel_desethylenecip"]] * typ$AGE +
+  p[["cov_cyp1a2_kel_desethylenecip"]] * typ$SNP_CYP1A2_RS762551)
+kpm_typ <- exp(p[["lkmet_desethylenecip"]] + p[["cov_crcl_kmet_desethylenecip"]] * typ$CRCL / 60)
 
 dose400 <- 400 / mw_cipro * 1000
 closed <- c(

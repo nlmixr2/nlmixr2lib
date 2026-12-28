@@ -76,9 +76,9 @@ an in-file comment naming its origin. They are collected here for review.
 | `lka` (Ka) | 3.71 1/h | Table 1, RSE 0.6 % |
 | `lktr` (Ktr) | 47.5 1/h | Table 1, RSE 1 % |
 | Number of transit compartments | 15 | Results ("The number of transits (NN) and Ktr were estimated as 15 and 47.5 h-1"); supplement `$MODEL COMP=(transit1) ... COMP=(transit15)` |
-| `e_wt_cl_q` | 0.75 (fixed) | Table 1 "Fixed exponents for body weight-based scaling"; supplement `$THETA 0.75 FIX ; 9 ALLMCL BW` |
-| `e_wt_vc_vp` | 1.0 (fixed) | Table 1, same row; supplement `$THETA 1 FIX ; 10 ALLMV BW` |
-| `e_crcl_cl` | 0.268 | Table 1 "eGFR effect on clearance", RSE 16 % |
+| `cov_wt_cl_q` | 0.75 (fixed) | Table 1 "Fixed exponents for body weight-based scaling"; supplement `$THETA 0.75 FIX ; 9 ALLMCL BW` |
+| `cov_wt_vc_vp` | 1.0 (fixed) | Table 1, same row; supplement `$THETA 1 FIX ; 10 ALLMV BW` |
+| `cov_crcl_cl` | 0.268 | Table 1 "eGFR effect on clearance", RSE 16 % |
 | `tmat50` | 47.7 weeks (fixed) | Table 1; Methods "PopPK model development"; Rhodin 2009 |
 | `hill_mat` | 3.40 (fixed) | Table 1; Methods "PopPK model development"; Rhodin 2009 |
 | Covariate model on CL/F | `CL/F = CL/F_TYP*(WT/70)^0.75*(eGFR/110)^0.268*[PMA^3.4/(47.7^3.4+PMA^3.4)]` | Table 1 footnote a; Equation 4; supplement `$PK` |

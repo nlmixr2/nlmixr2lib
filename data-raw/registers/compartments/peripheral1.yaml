@@ -1,0 +1,9 @@
+names:
+- peripheral1
+role: First peripheral / tissue distribution compartment in 2- and 3-compartment models.
+  Connected to central via inter-compartmental clearance `q` (and volume `vp`).
+example_models:
+- Hooper_2025_iohexol.R
+- ParraGuillen_2025_v937.R
+gloss: canonical first peripheral compartment
+section: Standard drug-disposition compartments

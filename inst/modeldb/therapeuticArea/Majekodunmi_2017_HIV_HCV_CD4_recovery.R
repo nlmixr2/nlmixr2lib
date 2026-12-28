@@ -18,8 +18,8 @@ Majekodunmi_2017_HIV_HCV_CD4_recovery <- function() {
     "int (younger children start higher and reach higher long-term ",
     "levels). EPPICC enrollment country shifts int with Ukraine as the ",
     "implicit reference. HCV coinfection is a multiplicative fractional ",
-    "reduction on krec: krec_coinf = krec_mono * (1 + e_hcv_pos_krec * ",
-    "HCV_POS) with e_hcv_pos_krec = -0.77, so coinfected children ",
+    "reduction on krec: krec_coinf = krec_mono * (1 + cov_hcv_pos_krec * ",
+    "HCV_POS) with cov_hcv_pos_krec = -0.77, so coinfected children ",
     "recover at krec = 1.55 * 0.23 = 0.357 /year (half-time ~2 years) ",
     "versus 1.55 /year for monoinfected (half-time ~0.45 year). Disease-",
     "progression model with no drug dosing -- the population were on ",
@@ -54,7 +54,7 @@ Majekodunmi_2017_HIV_HCV_CD4_recovery <- function() {
       source_name = "age at start of ART"
     ),
     HCV_POS = list(
-      description = "HCV coinfection indicator. 1 = HIV/HCV coinfected (HCV antibody positive and/or two positive HCV RNA detections on separate visits >= 3 months apart per the Methods 'Definitions' section); 0 = HIV monoinfected. Time-fixed per subject. Used as a multiplicative fractional reduction on the recovery-rate constant krec: krec = (krec_pop + etakrec) * (1 + e_hcv_pos_krec * HCV_POS), with e_hcv_pos_krec = -0.77, so coinfected subjects recover at 23% of the monoinfected rate.",
+      description = "HCV coinfection indicator. 1 = HIV/HCV coinfected (HCV antibody positive and/or two positive HCV RNA detections on separate visits >= 3 months apart per the Methods 'Definitions' section); 0 = HIV monoinfected. Time-fixed per subject. Used as a multiplicative fractional reduction on the recovery-rate constant krec: krec = (krec_pop + etakrec) * (1 + cov_hcv_pos_krec * HCV_POS), with cov_hcv_pos_krec = -0.77, so coinfected subjects recover at 23% of the monoinfected rate.",
       units = "(binary)",
       type = "binary",
       reference_category = 0,
@@ -119,6 +119,11 @@ Majekodunmi_2017_HIV_HCV_CD4_recovery <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "intercept",
+    "krec"
+  )
+
   population <- list(
     species = "human",
     n_subjects = 401L,
@@ -149,7 +154,7 @@ Majekodunmi_2017_HIV_HCV_CD4_recovery <- function() {
     label("Typical long-term CD4 z score after ART, for a Ukrainian child starting ART at 4.3 y (unitless)")
     # Majekodunmi 2017 Table 2 Asy 'Estimate' = -1.07
 
-    e_age_asy <- -0.11
+    cov_age_asy <- -0.11
     label("Linear-additive effect of age at ART start on asy, per year above 4.3 y (1/year)")
     # Majekodunmi 2017 Table 2 Asy:age 'Estimate' = -0.11
 
@@ -160,35 +165,35 @@ Majekodunmi_2017_HIV_HCV_CD4_recovery <- function() {
     label("Typical pre-ART CD4 z score, for a Ukrainian child starting ART at 4.3 y (unitless)")
     # Majekodunmi 2017 Table 2 Int 'Estimate' = -2.42
 
-    e_age_intercept <- -0.29
+    cov_age_intercept <- -0.29
     label("Linear-additive effect of age at ART start on int, per year above 4.3 y (1/year)")
     # Majekodunmi 2017 Table 2 Int:age 'Estimate' = -0.29
 
-    e_region_poland_intercept <- 0.44
+    cov_region_poland_intercept <- 0.44
     label("Additive shift on int for Polish EPPICC cohort; Ukraine reference (unitless)")
     # Majekodunmi 2017 Table 2 Int:Poland 'Estimate' = 0.44
 
-    e_region_russia_intercept <- 0.69
+    cov_region_russia_intercept <- 0.69
     label("Additive shift on int for Russian EPPICC cohort; Ukraine reference (unitless)")
     # Majekodunmi 2017 Table 2 Int:Russia 'Estimate' = 0.69
 
-    e_region_switzerland_intercept <- 0.02
+    cov_region_switzerland_intercept <- 0.02
     label("Additive shift on int for Swiss EPPICC cohort; Ukraine reference (unitless)")
     # Majekodunmi 2017 Table 2 Int:Switzerland 'Estimate' = 0.02
 
-    e_region_uk_intercept <- -17.5
+    cov_region_uk_intercept <- -17.5
     label("Additive shift on int for UK EPPICC cohort; Ukraine reference (unitless)")
     # Majekodunmi 2017 Table 2 Int: United Kingdom 'Estimate' = -17.5 (n = 2; reproduced verbatim, magnitude likely a small-sample artifact -- see vignette Assumptions)
 
-    e_region_spain_intercept <- 2.89
+    cov_region_spain_intercept <- 2.89
     label("Additive shift on int for Spanish EPPICC cohort; Ukraine reference (unitless)")
     # Majekodunmi 2017 Table 2 Int:Spain 'Estimate' = 2.89
 
-    e_region_germany_intercept <- 0.34
+    cov_region_germany_intercept <- 0.34
     label("Additive shift on int for German EPPICC cohort; Ukraine reference (unitless)")
     # Majekodunmi 2017 Table 2 Int:Germany 'Estimate' = 0.34
 
-    e_region_italy_intercept <- -3.63
+    cov_region_italy_intercept <- -3.63
     label("Additive shift on int for Italian EPPICC cohort; Ukraine reference (unitless)")
     # Majekodunmi 2017 Table 2 Int:Italy 'Estimate' = -3.63
 
@@ -206,8 +211,8 @@ Majekodunmi_2017_HIV_HCV_CD4_recovery <- function() {
     label("Typical CD4 z-score recovery-rate constant for an HIV-monoinfected child (1/year)")
     # Majekodunmi 2017 Table 2 c 'Estimate' = 1.55 (ln(2)/1.55 = 0.45 year half-recovery time, matching the paper text '5 months (0.45 years)')
 
-    e_hcv_pos_krec <- -0.77
-    label("Fractional shift on krec for HCV coinfection; krec_coinf = krec_mono * (1 + e_hcv_pos_krec) (unitless)")
+    cov_hcv_pos_krec <- -0.77
+    label("Fractional shift on krec for HCV coinfection; krec_coinf = krec_mono * (1 + cov_hcv_pos_krec) (unitless)")
     # Majekodunmi 2017 Table 2 C:Coinf 'Estimate' = -0.77; verifies against paper text 'reduced recovery rate of 0.357 per year' (1.55 * (1 - 0.77) = 0.357) and '2 years' coinfected half-recovery time (ln(2)/0.357 = 1.94 yr)
 
     # ---------- Inter-individual variability ----------
@@ -243,7 +248,7 @@ Majekodunmi_2017_HIV_HCV_CD4_recovery <- function() {
     # Linear-additive age effect centred at 4.3 years (Table 2 footnote
     # reference age). Additive eta on z-score scale.
     asy_indiv <- asy +
-                 e_age_asy * (AGE - 4.3) +
+                 cov_age_asy * (AGE - 4.3) +
                  etaasy
 
     # ----- 2. Individual int (pre-ART z score) -----
@@ -251,14 +256,14 @@ Majekodunmi_2017_HIV_HCV_CD4_recovery <- function() {
     # shifts with Ukraine as the implicit reference (all REGION_* = 0
     # reproduces the Ukrainian intercept). Additive eta on z-score scale.
     intercept_indiv <- intercept +
-                 e_age_intercept * (AGE - 4.3) +
-                 e_region_poland_intercept      * REGION_POLAND      +
-                 e_region_russia_intercept      * REGION_RUSSIA      +
-                 e_region_switzerland_intercept * REGION_SWITZERLAND +
-                 e_region_uk_intercept          * REGION_UK          +
-                 e_region_spain_intercept       * REGION_SPAIN       +
-                 e_region_germany_intercept     * REGION_GERMANY     +
-                 e_region_italy_intercept       * REGION_ITALY       +
+                 cov_age_intercept * (AGE - 4.3) +
+                 cov_region_poland_intercept      * REGION_POLAND      +
+                 cov_region_russia_intercept      * REGION_RUSSIA      +
+                 cov_region_switzerland_intercept * REGION_SWITZERLAND +
+                 cov_region_uk_intercept          * REGION_UK          +
+                 cov_region_spain_intercept       * REGION_SPAIN       +
+                 cov_region_germany_intercept     * REGION_GERMANY     +
+                 cov_region_italy_intercept       * REGION_ITALY       +
                  etaintercept
 
     # ----- 3. Individual krec (recovery-rate constant, 1/year) -----
@@ -268,7 +273,7 @@ Majekodunmi_2017_HIV_HCV_CD4_recovery <- function() {
     # (krec + etakrec) * 0.23 (typical-value 0.357). Additive normal
     # IIV; for stochastic simulation the user may wish to truncate krec
     # at a small positive value (see vignette).
-    krec_indiv <- (krec + etakrec) * (1 + e_hcv_pos_krec * HCV_POS)
+    krec_indiv <- (krec + etakrec) * (1 + cov_hcv_pos_krec * HCV_POS)
 
     # ----- 4. CD4 z-score trajectory (single declared observation Cc) -----
     # Asymptotic recovery: starts at intercept_indiv at t = 0, trends to

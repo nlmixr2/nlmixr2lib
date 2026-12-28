@@ -187,9 +187,9 @@ Xie_2022_colistinSulfate <- function() {
 
     # Covariate effects: power functions (Methods 'continuous covariates ...
     # were modeled by using the power function'; Eqs 2-3).
-    e_crcl_cl <- 0.353
+    cov_crcl_cl <- 0.353
     label("Power exponent on (CRCL / 57.5 mL/min) for CL (unitless)") # Table 2 dCLdCrCL = 0.353 (RSE 29.8%); Eq. 3
-    e_alt_vp <- 0.635
+    cov_alt_vp <- 0.635
     label("Power exponent on (ALT / 37 U/L) for V2 (unitless)") # Table 2 dV2dALT = 0.635 (RSE 16.6%); Eq. 2
 
     # Inter-individual variability: Table 2 reports omega^2 (variances) on V
@@ -205,9 +205,9 @@ Xie_2022_colistinSulfate <- function() {
 
   model({
     # Individual parameters (Eqs 1-3)
-    cl <- exp(lcl + etalcl) * (CRCL / 57.5)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 57.5)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
-    vp <- exp(lvp) * (ALT / 37)^e_alt_vp
+    vp <- exp(lvp) * (ALT / 37)^cov_alt_vp
     q <- exp(lq)
 
     # Micro-constants

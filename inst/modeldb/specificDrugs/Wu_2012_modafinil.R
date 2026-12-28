@@ -28,7 +28,7 @@ Wu_2012_modafinil <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male)",
-      notes = "Acts multiplicatively on CL/F, Q/F, and Vp/F of modafinil. Source paper reports sex-specific typical values in Wu 2012 Table 2 ('Male' / 'Female' rows for CL1/F1, CL2/F1, V2/F1); the canonical SEXF encoding is sex = female = 1, so the log-ratio effect e_sexf_<param> equals log(female-typical / male-typical).",
+      notes = "Acts multiplicatively on CL/F, Q/F, and Vp/F of modafinil. Source paper reports sex-specific typical values in Wu 2012 Table 2 ('Male' / 'Female' rows for CL1/F1, CL2/F1, V2/F1); the canonical SEXF encoding is sex = female = 1, so the log-ratio effect cov_sexf_<param> equals log(female-typical / male-typical).",
       source_name = "Sex (male/female)"
     ),
     RACE_CN_MONGOLIAN = list(
@@ -98,7 +98,7 @@ Wu_2012_modafinil <- function() {
   # * Sex effect. Wu 2012 Table 2 reports separate male / female typical
   #   values for CL1/F1, CL2/F1, V2/F1 of modafinil ('Final model'
   #   columns). The model encodes the male values as the typical lcl,
-  #   lq, lvp and applies a log-ratio shift e_sexf_<param> = log(female /
+  #   lq, lvp and applies a log-ratio shift cov_sexf_<param> = log(female /
   #   male) on SEXF = 1 to recover the female-specific value.
   # * Ethnicity composite groupings. Wu 2012 estimates separate
   #   coefficients per ethnic-minority group on V1 and on CL3 of acid.
@@ -137,18 +137,18 @@ Wu_2012_modafinil <- function() {
 
     # ----- Sex covariate effects (log of female / male ratio, applied on SEXF = 1) -----
     # Females exhibit lower apparent CL/F, Q/F, Vp/F of modafinil per Wu 2012 Table 2 'Final model'.
-    e_sexf_cl <- -0.111380; label("Sex (female-vs-male) log-ratio effect on apparent modafinil clearance CL1/F1 (unitless)") # Wu 2012 Table 2 'Final model' CL1/F1 (Female) = 3.14, (Male) = 3.51; log(3.14/3.51) = -0.111380
-    e_sexf_q  <- -0.371726; label("Sex (female-vs-male) log-ratio effect on apparent modafinil inter-compartmental clearance CL2/F1 (unitless)") # Wu 2012 Table 2 'Final model' CL2/F1 (Female) = 4.84, (Male) = 7.02; log(4.84/7.02) = -0.371726
-    e_sexf_vp <- -0.539189; label("Sex (female-vs-male) log-ratio effect on apparent modafinil peripheral volume V2/F1 (unitless)") # Wu 2012 Table 2 'Final model' V2/F1 (Female) = 20.41, (Male) = 35.0; log(20.41/35.0) = -0.539189
+    cov_sexf_cl <- -0.111380; label("Sex (female-vs-male) log-ratio effect on apparent modafinil clearance CL1/F1 (unitless)") # Wu 2012 Table 2 'Final model' CL1/F1 (Female) = 3.14, (Male) = 3.51; log(3.14/3.51) = -0.111380
+    cov_sexf_q  <- -0.371726; label("Sex (female-vs-male) log-ratio effect on apparent modafinil inter-compartmental clearance CL2/F1 (unitless)") # Wu 2012 Table 2 'Final model' CL2/F1 (Female) = 4.84, (Male) = 7.02; log(4.84/7.02) = -0.371726
+    cov_sexf_vp <- -0.539189; label("Sex (female-vs-male) log-ratio effect on apparent modafinil peripheral volume V2/F1 (unitless)") # Wu 2012 Table 2 'Final model' V2/F1 (Female) = 20.41, (Male) = 35.0; log(20.41/35.0) = -0.539189
 
     # ----- Ethnicity covariate effects on apparent modafinil central volume Vc/F (log of multiplier vs Han) -----
-    e_race_cn_uygur_vc     <- 0.285179; label("Ethnicity (Uygur-vs-Han) log-multiplier on apparent modafinil central volume V1/F1 (unitless)")          # Wu 2012 Table 2 'Final model' theta_COV-V1: Uygur = 1.33; log(1.33) = 0.285179
-    e_race_cn_mongolian_vc <- 0.500775; label("Ethnicity (Mongolian-vs-Han) log-multiplier on apparent modafinil central volume V1/F1 (unitless)")      # Wu 2012 Table 2 'Final model' theta_COV-V1: Mongolian = 1.65; log(1.65) = 0.500775
-    e_race_cn_korhui_vc    <- -0.150823; label("Ethnicity (Korean or Hui composite, vs Han) log-multiplier on apparent modafinil central volume V1/F1 (unitless)") # Wu 2012 Table 2 'Final model' theta_COV-V1: Korean or Hui = 0.86; log(0.86) = -0.150823
+    cov_race_cn_uygur_vc     <- 0.285179; label("Ethnicity (Uygur-vs-Han) log-multiplier on apparent modafinil central volume V1/F1 (unitless)")          # Wu 2012 Table 2 'Final model' theta_COV-V1: Uygur = 1.33; log(1.33) = 0.285179
+    cov_race_cn_mongolian_vc <- 0.500775; label("Ethnicity (Mongolian-vs-Han) log-multiplier on apparent modafinil central volume V1/F1 (unitless)")      # Wu 2012 Table 2 'Final model' theta_COV-V1: Mongolian = 1.65; log(1.65) = 0.500775
+    cov_race_cn_korhui_vc    <- -0.150823; label("Ethnicity (Korean or Hui composite, vs Han) log-multiplier on apparent modafinil central volume V1/F1 (unitless)") # Wu 2012 Table 2 'Final model' theta_COV-V1: Korean or Hui = 0.86; log(0.86) = -0.150823
 
     # ----- Ethnicity covariate effects on apparent modafinil acid clearance CL3/F1F2 (log of multiplier vs Han / Mongolian) -----
-    e_race_cn_korean_cl_mfa <- 0.223144; label("Ethnicity (Korean-vs-Han / Mongolian) log-multiplier on apparent modafinil acid clearance CL3/(F1*F2) (unitless)")              # Wu 2012 Table 2 'Final model' theta_COV-CL3: Korean = 1.25; log(1.25) = 0.223144
-    e_race_cn_uyghui_cl_mfa <- 0.139762; label("Ethnicity (Uygur or Hui composite, vs Han / Mongolian) log-multiplier on apparent modafinil acid clearance CL3/(F1*F2) (unitless)") # Wu 2012 Table 2 'Final model' theta_COV-CL3: Uygur or Hui = 1.15; log(1.15) = 0.139762
+    cov_race_cn_korean_cl_mfa <- 0.223144; label("Ethnicity (Korean-vs-Han / Mongolian) log-multiplier on apparent modafinil acid clearance CL3/(F1*F2) (unitless)")              # Wu 2012 Table 2 'Final model' theta_COV-CL3: Korean = 1.25; log(1.25) = 0.223144
+    cov_race_cn_uyghui_cl_mfa <- 0.139762; label("Ethnicity (Uygur or Hui composite, vs Han / Mongolian) log-multiplier on apparent modafinil acid clearance CL3/(F1*F2) (unitless)") # Wu 2012 Table 2 'Final model' theta_COV-CL3: Uygur or Hui = 1.15; log(1.15) = 0.139762
 
     # ----- Inter-individual variability (log-normal; omega^2 = log(CV^2 + 1)) -----
     # CV% values from Wu 2012 Table 2 'Final model -- Inter-individual variability [shrinkage]'.
@@ -176,21 +176,21 @@ Wu_2012_modafinil <- function() {
     # Each subject has at most one of the four binary indicators set;
     # the Korean+Hui sum and Uygur+Hui sum each take a value of 0 or 1.
     fethn_vc <- exp(
-        e_race_cn_uygur_vc     * RACE_CN_UYGUR
-      + e_race_cn_mongolian_vc * RACE_CN_MONGOLIAN
-      + e_race_cn_korhui_vc    * (RACE_CN_KOREAN + RACE_CN_HUI)
+        cov_race_cn_uygur_vc     * RACE_CN_UYGUR
+      + cov_race_cn_mongolian_vc * RACE_CN_MONGOLIAN
+      + cov_race_cn_korhui_vc    * (RACE_CN_KOREAN + RACE_CN_HUI)
     )
     fethn_cl_mfa <- exp(
-        e_race_cn_korean_cl_mfa * RACE_CN_KOREAN
-      + e_race_cn_uyghui_cl_mfa * (RACE_CN_UYGUR + RACE_CN_HUI)
+        cov_race_cn_korean_cl_mfa * RACE_CN_KOREAN
+      + cov_race_cn_uyghui_cl_mfa * (RACE_CN_UYGUR + RACE_CN_HUI)
     )
 
     # ----- Individual PK parameters -----
     ka      <- exp(lka)
-    cl      <- exp(lcl     + etalcl     + e_sexf_cl * SEXF)
+    cl      <- exp(lcl     + etalcl     + cov_sexf_cl * SEXF)
     vc      <- exp(lvc     + etalvc) * fethn_vc
-    q       <- exp(lq      + etalq      + e_sexf_q  * SEXF)
-    vp      <- exp(lvp     + etalvp     + e_sexf_vp * SEXF)
+    q       <- exp(lq      + etalq      + cov_sexf_q  * SEXF)
+    vp      <- exp(lvp     + etalvp     + cov_sexf_vp * SEXF)
     cl_mfa  <- exp(lcl_mfa + etalcl_mfa) * fethn_cl_mfa
     vc_mfa  <- exp(lvc_mfa + etalvc_mfa)
 

@@ -258,8 +258,8 @@ probability of exceeding a 20% change). The AUC is computed with PKNCA.
 ```{r fig2}
 fig2_scenarios <- list(
   "Reference" = list(mod = ui, statin = 0, ic50_pcsk9 = 6.99),
-  "Statin on Vc only" = list(mod = rxode2::ini(ui, e_conmed_statin_imax = 0), statin = 1, ic50_pcsk9 = 6.99),
-  "Statin on Imax only" = list(mod = rxode2::ini(ui, e_conmed_statin_vc = 1), statin = 1, ic50_pcsk9 = 6.99),
+  "Statin on Vc only" = list(mod = rxode2::ini(ui, cov_conmed_statin_imax = 0), statin = 1, ic50_pcsk9 = 6.99),
+  "Statin on Imax only" = list(mod = rxode2::ini(ui, cov_conmed_statin_vc = 1), statin = 1, ic50_pcsk9 = 6.99),
   "IC50 at baseline PCSK9 9.10 nM (p75) only" = list(mod = ui, statin = 0, ic50_pcsk9 = 9.10)
 )
 

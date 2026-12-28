@@ -24,6 +24,11 @@ Truong_2025_imipenem <- function() {
     "populations for individualized dosing: a systematic review.",
     "Front Pharmacol. 2025;16:1738055. doi:10.3389/fphar.2025.1738055",
     "(Tables 1-3, Supplementary Table S1).",
+    "Also presented as Truong AQ, Smeets TJL, Terrier J, Li L, Dao XC, Strojil",
+    "J, Preijers T, Koch BCP, Huttner A, Sassen S. Underdosing imipenem in",
+    "patients with renal insufficiency: global clinical data-driven",
+    "pharmacokinetic/pharmacodynamic study. PAGE 32 (2024) Abstr 11176",
+    "[www.page-meeting.org/?abstract=11176].",
     sep = " "
   )
   vignette <- "Zhang_2025_imipenem_model_review"
@@ -167,7 +172,7 @@ Truong_2025_imipenem <- function() {
     # The review prints no exponential eta term in this formula, but Table
     # 2 reports an IIV on CL of 35.9%, so the random effect is applied
     # multiplicatively in the usual way.
-    e_crcl_cl <- 0.462; label("Power exponent on (CRCL/87.6) for CL (unitless)")  # Zhang 2025 Table 3 (Truong 2025): (CLcr CG/87.6)^0.462
+    cov_crcl_cl <- 0.462; label("Power exponent on (CRCL/87.6) for CL (unitless)")  # Zhang 2025 Table 3 (Truong 2025): (CLcr CG/87.6)^0.462
 
     # ===== Inter-individual variability =====
     # SCALE CONVENTION. Zhang 2025 Table 2 prints IIV as a bare percentage
@@ -189,7 +194,7 @@ Truong_2025_imipenem <- function() {
 
   model({
     # ----- Individual PK parameters -----
-    cl <- exp(lcl + etalcl) * (CRCL / 87.6)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 87.6)^cov_crcl_cl
     vc <- exp(lvc)
     vp <- exp(lvp)
     q  <- exp(lq)

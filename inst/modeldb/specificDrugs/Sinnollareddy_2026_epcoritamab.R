@@ -103,14 +103,14 @@ Sinnollareddy_2026_epcoritamab <- function() {
     lkint <- log(0.0253); label("Internalization rate constant of the drug-target complex kint (1/day)") # Table S2: kint = 0.0253 1/day (RSE 9.13%)
 
     # Covariate effects (Table S2)
-    e_wt_cl <- 0.949; label("Power exponent of (WT/75) on CL/F (unitless)") # Table S2: weight effect on CL/F = 0.949 (RSE 8.81%)
-    e_wt_q <- fixed(0.75); label("Power exponent of (WT/75) on Q/F (unitless)") # Table S2: weight effect on Q/F = 0.75 (Fixed)
-    e_wt_vc <- 0.641; label("Power exponent of (WT/75) on Vc/F (unitless)") # Table S2: weight effect on Vc/F = 0.641 (RSE 14%)
-    e_wt_vp <- fixed(1); label("Power exponent of (WT/75) on Vp/F (unitless)") # Table S2: weight effect on Vp/F = 1 (Fixed)
-    e_age_ka <- -0.381; label("Power exponent of (AGE/65) on ka (unitless)") # Table S2: age effect on ka = -0.381 (RSE 36.3%)
-    e_bmi_ka <- -0.689; label("Power exponent of (BMI/25) on ka (unitless)") # Table S2: BMI effect on ka = -0.689 (RSE 22.5%); reference 25 kg/m^2 assumed
-    e_tumsz_kint <- 0.312; label("Power exponent of (SUMPPD/30) on kint (unitless)") # Table S2: tumor size effect on kint = 0.312 (RSE 20.2%); reference 30 cm^2 assumed
-    e_tumtp_inhl_kint <- 0.484; label("Multiplicative factor on kint for indolent NHL subtype (unitless)") # Table S2: iNHL subtype effect on kint = 0.484 (RSE 13.4%)
+    cov_wt_cl <- 0.949; label("Power exponent of (WT/75) on CL/F (unitless)") # Table S2: weight effect on CL/F = 0.949 (RSE 8.81%)
+    cov_wt_q <- fixed(0.75); label("Power exponent of (WT/75) on Q/F (unitless)") # Table S2: weight effect on Q/F = 0.75 (Fixed)
+    cov_wt_vc <- 0.641; label("Power exponent of (WT/75) on Vc/F (unitless)") # Table S2: weight effect on Vc/F = 0.641 (RSE 14%)
+    cov_wt_vp <- fixed(1); label("Power exponent of (WT/75) on Vp/F (unitless)") # Table S2: weight effect on Vp/F = 1 (Fixed)
+    cov_age_ka <- -0.381; label("Power exponent of (AGE/65) on ka (unitless)") # Table S2: age effect on ka = -0.381 (RSE 36.3%)
+    cov_bmi_ka <- -0.689; label("Power exponent of (BMI/25) on ka (unitless)") # Table S2: BMI effect on ka = -0.689 (RSE 22.5%); reference 25 kg/m^2 assumed
+    cov_tumsz_kint <- 0.312; label("Power exponent of (SUMPPD/30) on kint (unitless)") # Table S2: tumor size effect on kint = 0.312 (RSE 20.2%); reference 30 cm^2 assumed
+    cov_tumtp_inhl_kint <- 0.484; label("Multiplicative factor on kint for indolent NHL subtype (unitless)") # Table S2: iNHL subtype effect on kint = 0.484 (RSE 13.4%)
 
     # IIV: not reported by Sinnollareddy 2026; carried from the Li 2025 parent
     # model (Li 2025 Table 2 CV%, omega^2 = log(1 + CV^2))
@@ -132,15 +132,15 @@ Sinnollareddy_2026_epcoritamab <- function() {
     # Individual parameters. Weight and age forms and references follow the
     # Li 2025 parent model (supplementary Fig. S1 there); BMI and SUMPPD use
     # the same power form, and indolent NHL multiplies kint by a ratio.
-    cl <- exp(lcl + etalcl) * (WT / 75)^e_wt_cl
-    q <- exp(lq + etalq) * (WT / 75)^e_wt_q
-    vc <- exp(lvc + etalvc) * (WT / 75)^e_wt_vc
-    vp <- exp(lvp + etalvp) * (WT / 75)^e_wt_vp
-    ka <- exp(lka + etalka) * (AGE / 65)^e_age_ka * (BMI / 25)^e_bmi_ka
+    cl <- exp(lcl + etalcl) * (WT / 75)^cov_wt_cl
+    q <- exp(lq + etalq) * (WT / 75)^cov_wt_q
+    vc <- exp(lvc + etalvc) * (WT / 75)^cov_wt_vc
+    vp <- exp(lvp + etalvp) * (WT / 75)^cov_wt_vp
+    ka <- exp(lka + etalka) * (AGE / 65)^cov_age_ka * (BMI / 25)^cov_bmi_ka
     rbase_target <- exp(lrbase_target + etalrbase_target)
     kss <- exp(lkss + etalkss)
-    kint <- exp(lkint + etalkint) * (TUMSZ / 30)^e_tumsz_kint *
-      e_tumtp_inhl_kint^TUMTP_INHL
+    kint <- exp(lkint + etalkint) * (TUMSZ / 30)^cov_tumsz_kint *
+      cov_tumtp_inhl_kint^TUMTP_INHL
 
     # QSS free concentration, written in the rationalised form
     # C = 2 * KSS * Ctot / (sqrt(a^2 + 4 * KSS * Ctot) - a), a = Ctot - BASE - KSS,

@@ -79,17 +79,17 @@ Chua_2025_mirikizumab <- function() {
     # Allometric-style body-weight exponents (Chua 2025 VIVID-1 Table 2
     # footnote c/d). Shared across CL and Q for clearance and across Vc
     # and Vp for volume.
-    e_wt_cl_q  <- 0.268; label("Shared power exponent of body weight on CL and Q (unitless)")  # Chua 2025 Table 2 VIVID-1
-    e_wt_vc_vp <- 0.445; label("Shared power exponent of body weight on Vc and Vp (unitless)") # Chua 2025 Table 2 VIVID-1
+    cov_wt_cl_q  <- 0.268; label("Shared power exponent of body weight on CL and Q (unitless)")  # Chua 2025 Table 2 VIVID-1
+    cov_wt_vc_vp <- 0.445; label("Shared power exponent of body weight on Vc and Vp (unitless)") # Chua 2025 Table 2 VIVID-1
 
     # Covariate effects on CL (Table 2 footnote c, VIVID-1):
     #   CL_i = CL * (WT/65)^0.268 * (1 + (ALB-44.57) * -0.02) * (CRP/7.41)^0.0853
-    e_alb_cl <- -0.0200;  label("Linear-deviation coefficient of albumin on CL; relative (1/(g/L))") # Chua 2025 Table 2 VIVID-1
-    e_crp_cl <-  0.0853;  label("Power exponent of baseline CRP on CL (unitless)")                  # Chua 2025 Table 2 VIVID-1
+    cov_alb_cl <- -0.0200;  label("Linear-deviation coefficient of albumin on CL; relative (1/(g/L))") # Chua 2025 Table 2 VIVID-1
+    cov_crp_cl <-  0.0853;  label("Power exponent of baseline CRP on CL (unitless)")                  # Chua 2025 Table 2 VIVID-1
 
     # Covariate effect on logit(F) (Table 2 footnote e, VIVID-1):
     #   logit(F_i) = logit(F_pop) + -0.0354 * (BMI - 24.75)
-    e_bmi_fdepot <- -0.0354; label("Linear coefficient of BMI on logit of SC bioavailability (1/(kg/m^2))") # Chua 2025 Table 2 VIVID-1
+    cov_bmi_fdepot <- -0.0354; label("Linear coefficient of BMI on logit of SC bioavailability (1/(kg/m^2))") # Chua 2025 Table 2 VIVID-1
 
     # IIV. Table 2 reports IIV as %CV on the linear scale for log-normal
     # parameters: omega^2 = log(CV^2 + 1).
@@ -119,10 +119,10 @@ Chua_2025_mirikizumab <- function() {
     # ALB_ref = 44.57 g/L, CRP_ref = 7.41 mg/L, BMI_ref = 24.75 kg/m^2.
 
     # Covariate multipliers
-    wt_cl_q  <- (WT / 65)^e_wt_cl_q
-    wt_vc_vp <- (WT / 65)^e_wt_vc_vp
-    alb_cl <- 1 + (ALB - 44.57) * e_alb_cl
-    crp_cl <- (CRP / 7.41)^e_crp_cl
+    wt_cl_q  <- (WT / 65)^cov_wt_cl_q
+    wt_vc_vp <- (WT / 65)^cov_wt_vc_vp
+    alb_cl <- 1 + (ALB - 44.57) * cov_alb_cl
+    crp_cl <- (CRP / 7.41)^cov_crp_cl
 
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) * wt_cl_q  * alb_cl * crp_cl
@@ -131,7 +131,7 @@ Chua_2025_mirikizumab <- function() {
     q  <- exp(lq)           * wt_cl_q
 
     # Bioavailability on logit scale with linear BMI effect.
-    logit_f <- logitfdepot + etalogitfdepot + e_bmi_fdepot * (BMI - 24.75)
+    logit_f <- logitfdepot + etalogitfdepot + cov_bmi_fdepot * (BMI - 24.75)
     fdepot  <- expit(logit_f)
 
     # Two-compartment model with first-order SC absorption.

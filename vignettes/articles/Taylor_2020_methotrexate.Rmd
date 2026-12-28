@@ -81,19 +81,19 @@ Per-parameter origin (recorded as in-file comments next to each
 | `lvp`  (log V2) | log(4.55)  | Taylor 2020 Table 3: V2 = 4.55 L/1.73 m^2 (RSE 3.4%) |
 | `lq2`  (log Q3) | log(0.111) | Taylor 2020 Table 3: Q3 = 0.111 L/h/1.73 m^2 (RSE 2%) |
 | `lvp2` (log V3) | log(13.1)  | Taylor 2020 Table 3: V3 = 13.1 L/1.73 m^2 (RSE 5%) |
-| `e_creat_cl` | -0.247 | Taylor 2020 Table 3: SCr exponent = -0.247 (RSE 5.7%); covariate equation on page 638 |
+| `cov_creat_cl` | -0.247 | Taylor 2020 Table 3: SCr exponent = -0.247 (RSE 5.7%); covariate equation on page 638 |
 | `etalcl`  (IIV CL) | 0.08 | Taylor 2020 Table 3: IIV(CL) variance 0.08 (RSE 4.7%) |
 | `etalvc`  (IIV V1) | 0 (FIX) | Taylor 2020 Table 3: IIV(V1) 0 FIX (approached zero; fixed in the final model) |
 | `etalq`   (IIV Q2) | 0 (FIX) | Taylor 2020 Table 3: IIV(Q2) 0 FIX (approached zero; fixed in the final model) |
 | `etalvp`  (IIV V2) | 0.12 | Taylor 2020 Table 3: IIV(V2) variance 0.12 (RSE 4.3%) |
 | `etalq2`  (IIV Q3) | 0.13 | Taylor 2020 Table 3: IIV(Q3) variance 0.13 (RSE 6.7%) |
 | `etalvp2` (IIV V3) | 0.10 | Taylor 2020 Table 3: IIV(V3) variance 0.10 (RSE 14.4%) |
-| `propSd` | fix(0.01) placeholder | Not reported in Taylor 2020 -- the "exponential residual error" magnitude is described in Methods / Appendix S1 but the variance estimate is omitted from Table 3. See Assumptions and deviations. |
+| `expSd` | fix(0.01) placeholder | Not reported in Taylor 2020 -- the "exponential residual error" magnitude is described in Methods / Appendix S1 but the variance estimate is omitted from Table 3. See Assumptions and deviations. |
 | BSA scaling on all PK parameters | linear (BSA / 1.73) | Taylor 2020 Table 2 step 2 (-2,358.81 OFV reduction); column headers in Table 3 read "L/h/1.73 m^2" and "L/1.73 m^2". |
 | SCr power on CL | `(CREAT / 29)^(-0.247)` | Taylor 2020 Methods / Results page 638 (covariate equation); SCr enters as a time-varying covariate. |
 | `d/dt(central, peripheral1, peripheral2)` | n/a | NONMEM ADVAN11-style three-compartment IV mass balance with linear elimination from `central`. |
 | `Cc = central / vc` | n/a | Plasma concentration in the central compartment; dose units mg, volumes in L -> Cc in mg/L. Paper reports concentrations in umol/L; multiply by 1000 / 454.44 (MTX MW) to obtain umol/L. |
-| `Cc ~ prop(propSd)` | n/a | Taylor 2020 Methods / Appendix S1: log-transformation of both sides (LTBS) with "exponential residual error" model; the linear-space equivalent of LTBS-additive is proportional in nlmixr2 syntax. |
+| `Cc ~ lnorm(expSd)` | n/a | Taylor 2020 Methods / Appendix S1: log-transformation of both sides (LTBS) with "exponential residual error" model. |
 
 # Virtual cohort
 
@@ -314,11 +314,11 @@ Assumptions and deviations).
   reports the structural fixed effects, the SCr exponent, and the
   five IIV variances (with V1 and Q2 fixed at zero), but does not
   list a sigma row for the "exponential residual error" model. The
-  packaged file uses `propSd <- fixed(0.01)` so the observation has a
+  packaged file uses `expSd <- fixed(0.01)` so the observation has a
   valid residual model in nlmixr2 syntax; the value is a placeholder
   and not a fitted estimate. This pattern mirrors
   `Jelliffe_2014_digoxin.R`. Users who need a realistic stochastic
-  prediction interval should override `propSd` with a paper-class
+  prediction interval should override `expSd` with a paper-class
   typical value (e.g. 20-30% CV) or back-fit from the simulated cohort
   RMSE in Table S3 (NOPHO RMSE 0.91).
 - **Race / ethnicity is not modelled.** The NOPHO dataset is

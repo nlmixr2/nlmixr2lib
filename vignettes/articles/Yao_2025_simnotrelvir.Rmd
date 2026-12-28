@@ -82,18 +82,18 @@ subjects (in the food-effect part) were dosed fed.
 |---|---|---|
 | Structure: 2 compartments, first-order absorption with lag | Results; eResults | eResults |
 | `lcl` (CL, L/h) | 174 (monotherapy) | 22.6 at CRCL 113 mL/min |
-| `e_conmed_rtv_cl` (Ritonavir-CL) | 0.241 | -- |
-| `e_crcl_cl` (CRCL-CL) | -- | 0.39, as `(CRCL/113)^0.39` (footnote a) |
+| `cov_conmed_rtv_cl` (Ritonavir-CL) | 0.241 | -- |
+| `cov_crcl_cl` (CRCL-CL) | -- | 0.39, as `(CRCL/113)^0.39` (footnote a) |
 | `lvc` (V2, L) | 33.7 | 9.48 |
 | `lvp` (V3, L) | 3.84 | 3.92 |
 | `lq` (Q, L/h) | 58.6 | 17.4 |
 | `lka` (Ka, 1/h) | 0.425 | 0.755 |
-| `e_dose_ka*` (DOSE-Ka) | -0.127 alone, -0.138 with ritonavir (footnotes c-e) | -0.229 (footnote b) |
-| `e_fed_ka` (FOOD-Ka) | 1.49 | 1.51 |
+| `cov_dose_ka*` (DOSE-Ka) | -0.127 alone, -0.138 with ritonavir (footnotes c-e) | -0.229 (footnote b) |
+| `cov_fed_ka` (FOOD-Ka) | 1.49 | 1.51 |
 | `lfdepot` (F1) | 1, fixed | 1, fixed |
-| `e_fed_fdepot` (FOOD-F1) | 1.39 | 1.36 |
-| `e_conmed_rtv_fdepot` (Ritonavir-F1, with the dose) | 1.36 (footnote g) | -- |
-| `e_conmed_rtv_pre12h_fdepot` (Ritonavir-F1, 12 h before) | 1.61 (footnote h) | 1.15 |
+| `cov_fed_fdepot` (FOOD-F1) | 1.39 | 1.36 |
+| `cov_conmed_rtv_fdepot` (Ritonavir-F1, with the dose) | 1.36 (footnote g) | -- |
+| `cov_conmed_rtv_pre12h_fdepot` (Ritonavir-F1, 12 h before) | 1.61 (footnote h) | 1.15 |
 | `ltlag` (ALAG, h) | 0.223 | 0.447 |
 | `etalcl`, `etalvc`, `etalka` (IIV, CV%) | 27.1, 83.0, 19.4 | 27.0, 81.6, 16.0 |
 | `etaiov_vc_1`, `etaiov_vc_2` (IOV on V2, CV%) | 69.1 | 117.5 |

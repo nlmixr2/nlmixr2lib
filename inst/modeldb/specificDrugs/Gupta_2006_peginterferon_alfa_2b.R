@@ -33,7 +33,7 @@ Gupta_2006_peginterferon_alfa_2b <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed at baseline (the Methods section states 'The CLcr estimate was stable over the course of the study'). Used in a power form on baseline clearance: (CRCL / 120)^e_crcl_cl. Table 1's reported unit '(ml h-1)' is a typesetting error; the value 113 (53-223) is in mL/min, consistent with Table 3 footer's 'CLcr 120 ml min-1'. Source paper writes the column as CLcr; canonical column is CRCL with the raw-Cockcroft-Gault flavour (cf. Delattre 2010 amikacin and Bi 2017 peginterferon alfa-2a entries).",
+      notes = "Time-fixed at baseline (the Methods section states 'The CLcr estimate was stable over the course of the study'). Used in a power form on baseline clearance: (CRCL / 120)^cov_crcl_cl. Table 1's reported unit '(ml h-1)' is a typesetting error; the value 113 (53-223) is in mL/min, consistent with Table 3 footer's 'CLcr 120 ml min-1'. Source paper writes the column as CLcr; canonical column is CRCL with the raw-Cockcroft-Gault flavour (cf. Delattre 2010 amikacin and Bi 2017 peginterferon alfa-2a entries).",
       source_name = "CLCR"
     )
   )
@@ -105,7 +105,7 @@ Gupta_2006_peginterferon_alfa_2b <- function() {
     label("First-order subcutaneous absorption rate constant Ka (1/day)")
 
     # Covariate effect on baseline clearance (Gupta 2006 Methods covariate equation; Table 3)
-    e_crcl_cl <- 0.21              # Gupta 2006 Table 3: theta_CLcr = 0.21
+    cov_crcl_cl <- 0.21              # Gupta 2006 Table 3: theta_CLcr = 0.21
     label("Power exponent of (CRCL / 120 mL/min) on baseline clearance CL0 (unitless)")
 
     # IIV - exponential / log-normal (Gupta 2006 Methods: eta_CL0 and eta_T50 ~ N(0, omega^2);
@@ -133,7 +133,7 @@ Gupta_2006_peginterferon_alfa_2b <- function() {
   model({
     # Individual baseline clearance CL0 with CLcr covariate effect (Gupta 2006 Methods
     # covariate equation):  ln(CL0_i) = ln(theta_CL0) + theta_CLcr * ln(CRCL_i / 120) + eta_CL0_i
-    cl0 <- exp(lcl + etalcl) * (CRCL / 120)^e_crcl_cl
+    cl0 <- exp(lcl + etalcl) * (CRCL / 120)^cov_crcl_cl
 
     # Individual half-decline time T50 (days)
     cl_t50 <- exp(lcl_t50 + etalcl_t50)

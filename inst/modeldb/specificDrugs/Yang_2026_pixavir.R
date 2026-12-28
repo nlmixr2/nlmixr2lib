@@ -275,7 +275,7 @@ Yang_2026_pixavir <- function() {
     # reference subject of Yang 2026 Table 3 and the final-model equation
     # block in Section 3.1.1: body weight 61.30 kg (the population median
     # used as the allometric centring constant). Because relative
-    # bioavailability is NOT 1 at the reference dose (see e_dose_fdepot), the
+    # bioavailability is NOT 1 at the reference dose (see cov_dose_fdepot), the
     # clearance and volume values below pair with that bioavailability term
     # rather than being apparent parameters at F = 1.
     lcl <- log(9.14); label("Clearance CL/F at the reference weight (L/h)")                        # Yang 2026 Table 3: CL/F = 9.14 L/h (RSE 4.0%; bootstrap 9.12, 8.18-10.12)
@@ -301,8 +301,8 @@ Yang_2026_pixavir <- function() {
     # the canonical 0.75 / 1.0 (Section 3.1.1 argues the estimated pair fits
     # significantly better, p < 0.01). No fixed() wrapper: Table 3 reports an
     # RSE and a bootstrap interval for each.
-    e_wt_cl <- 0.961; label("Allometric exponent of body weight (/61.30 kg) on CL/F (unitless)")   # Yang 2026 Table 3: CL_WT = 0.961 (RSE 8.2%; bootstrap 0.961, 0.805-1.13)
-    e_wt_vc <- 1.69; label("Allometric exponent of body weight (/61.30 kg) on Vc/F (unitless)")    # Yang 2026 Table 3: Vc_WT = 1.69 (RSE 8.5%; bootstrap 1.69, 1.43-1.96)
+    cov_wt_cl <- 0.961; label("Allometric exponent of body weight (/61.30 kg) on CL/F (unitless)")   # Yang 2026 Table 3: CL_WT = 0.961 (RSE 8.2%; bootstrap 0.961, 0.805-1.13)
+    cov_wt_vc <- 1.69; label("Allometric exponent of body weight (/61.30 kg) on Vc/F (unitless)")    # Yang 2026 Table 3: Vc_WT = 1.69 (RSE 8.5%; bootstrap 1.69, 1.43-1.96)
 
     # Dose effect on relative bioavailability. Yang 2026 Section 3.1.1
     # displays the hyperbolic form
@@ -314,7 +314,7 @@ Yang_2026_pixavir <- function() {
     # explicit that the function is empirical, not mechanistic: a
     # Michaelis-Menten alternative was tried and rejected for poor
     # identifiability.
-    e_dose_fdepot <- 3.13; label("Hyperbolic dose coefficient on relative bioavailability (unitless)")  # Yang 2026 Table 3: F dose = 3.13 (RSE 13.5%; bootstrap 3.11, 2.19-4.73)
+    cov_dose_fdepot <- 3.13; label("Hyperbolic dose coefficient on relative bioavailability (unitless)")  # Yang 2026 Table 3: F dose = 3.13 (RSE 13.5%; bootstrap 3.11, 2.19-4.73)
 
     # Inter-individual variability. Section 2.2.1: "Inter-individual
     # variability (IIV) was modeled assuming a log-normal distribution".
@@ -347,7 +347,7 @@ Yang_2026_pixavir <- function() {
 
     # Dose-dependent relative bioavailability (Yang 2026 Section 3.1.1). The
     # 40 is the mg reference dose the prose names; DOSE is supplied in mg.
-    frel <- e_dose_fdepot / (e_dose_fdepot + DOSE / 40)
+    frel <- cov_dose_fdepot / (cov_dose_fdepot + DOSE / 40)
 
     # Prandial state selects one of the three estimated absorption rate
     # constants. Exactly one of the three products below is non-zero for any
@@ -360,8 +360,8 @@ Yang_2026_pixavir <- function() {
 
     # ---- 2. Individual PK parameters --------------------------------------
     ka <- exp(lkaTyp + etalka)
-    cl <- exp(lcl + etalcl) * (WT / wtRef)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / wtRef)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / wtRef)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / wtRef)^cov_wt_vc
 
     # Body weight was tested on Q/F and Vp/F and NOT retained (Section
     # 3.1.1), so neither carries an allometric term.

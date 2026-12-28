@@ -424,7 +424,7 @@ Kastrissios_2006_apricoxib <- function() {
     # gives the continuous form theta_i = theta_T * (Cov_i/Cov_med)^Kcov,
     # so the body-weight term is a power.
     # ------------------------------------------------------------------
-    e_evening_fdepot <- 0.351
+    cov_evening_fdepot <- 0.351
     label("Log-scale increase in relative bioavailability for an evening dose (unitless)")
     # Table IV row "KFrel-PM Dose" = 0.351, CV 13%, 95% CI (0.261, 0.441).
     # Equation 6: Frel = 1 * exp(KFrel-PM * PM) * D50/(DOSE + D50), where
@@ -432,20 +432,20 @@ Kastrissios_2006_apricoxib <- function() {
     # doses and 1 for evening doses". exp(0.351) - 1 = 42.0%, the
     # abstract's "Bioavailability increased by 42% after nighttime doses".
 
-    e_sexf_cl <- 0.325
+    cov_sexf_cl <- 0.325
     label("Log-scale effect of MALE sex on apparent oral clearance (unitless)")
     # Table IV row "KCL/F-SEX" = 0.325, CV 24%, 95% CI (0.171, 0.479).
     # Equation 7 applies this to the paper's Gender indicator (1 = male),
     # so model() applies it to (1 - SEXF). exp(0.325) = 1.384.
 
-    e_cyp2d6_pmim_cl <- -1.01
+    cov_cyp2d6_pmim_cl <- -1.01
     label("Log-scale effect of pooled poor/intermediate CYP2D6 phenotype on CL/F (unitless)")
     # Table IV row "KCL/F-CYP2D6 (poor and intermediate metabolizer)"
     # = -1.01, CV 16%, 95% CI (-1.33, -0.69).
     # 1 - exp(-1.01) = 63.6%, the Discussion's "63.6% lower apparent
     # oral clearance compared to extensive and ultrafast metabolizers".
 
-    e_cyp2c9_rh_cl <- -0.163
+    cov_cyp2c9_rh_cl <- -0.163
     label("Log-scale effect of reduced-hydroxylator CYP2C9 phenotype on CL/F (unitless)")
     # Table IV row "KCL/F-CYP2C9 (reduced hydroxylator)". Table IV prints
     # the estimate as "-00.163", a typesetting artifact of "-0.163";
@@ -455,7 +455,7 @@ Kastrissios_2006_apricoxib <- function() {
     # was decreased by 15% in individuals expressing the reduced
     # hydroxylator CYP 2C9 phenotype".
 
-    e_wt_vc <- 0.831
+    cov_wt_vc <- 0.831
     label("Power exponent for body weight on apparent central volume (unitless)")
     # Table IV row "KVc/F-WT" = 0.831, CV 33%, 95% CI (0.288, 1.374).
     # Equation 8: Vc/F = (Vc/F)_Typ * (Weight/73.3)^KVc/F-WT.
@@ -536,14 +536,14 @@ Kastrissios_2006_apricoxib <- function() {
     #    The paper's Gender indicator is 1 for MALE, hence (1 - SEXF).
     # ------------------------------------------------------------------
     cl <- exp(lcl + (lcl_highdose - lcl) * DOSE_HIGH +
-                e_sexf_cl * (1 - SEXF) +
-                e_cyp2d6_pmim_cl * CYP2D6_PM_IM +
-                e_cyp2c9_rh_cl * CYP2C9_RH +
+                cov_sexf_cl * (1 - SEXF) +
+                cov_cyp2d6_pmim_cl * CYP2D6_PM_IM +
+                cov_cyp2c9_rh_cl * CYP2C9_RH +
                 etalcl)
 
     # Apparent central volume, equation 8: power of weight normalised
     # to the 73.3 kg cohort median printed in the equation itself.
-    vc <- exp(lvc + etalvc) * (WT / 73.3)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 73.3)^cov_wt_vc
 
     # Vp/F, Q/F, KA and TLAG carry no covariate effects: "No other
     # parameter-covariate relationships were found to be significant."
@@ -563,7 +563,7 @@ Kastrissios_2006_apricoxib <- function() {
     #    approaches 0 and Frel = 0.5 at DOSE = D50 = 221 mg.
     # ------------------------------------------------------------------
     ed50 <- exp(led50)
-    frel <- exp(e_evening_fdepot * evening) * ed50 / (podo(depot) + ed50)
+    frel <- exp(cov_evening_fdepot * evening) * ed50 / (podo(depot) + ed50)
 
     # ------------------------------------------------------------------
     # 4. Micro-constants and the two-compartment system with

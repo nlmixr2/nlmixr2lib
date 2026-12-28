@@ -115,20 +115,20 @@ Fau_2020_isatuximab <- function() {
     cl_time_hill <- 3.91;  label("Sigmoidal stiffness exponent gamma of the time-on-CLlin function (unitless)")          # Fau 2020 Table S3: gamma
 
     # Allometric body-weight power exponents (reference 75.6 kg).
-    e_wt_cl <- 0.621; label("Power exponent of WT/75.6 on steady-state CL (unitless)") # Fau 2020 Table S3: CLinf ~ Wght
-    e_wt_vc    <- 0.472; label("Power exponent of WT/75.6 on Vc (unitless)")    # Fau 2020 Table S3: Vc ~ Wght
-    e_wt_vp    <- 0.719; label("Power exponent of WT/75.6 on Vp (unitless)")    # Fau 2020 Table S3: Vp ~ Wght
-    e_wt_q     <- 0.477; label("Power exponent of WT/75.6 on Q (unitless)")     # Fau 2020 Table S3: Q ~ Wght (RSE 57.5%; least-precisely estimated coefficient)
+    cov_wt_cl <- 0.621; label("Power exponent of WT/75.6 on steady-state CL (unitless)") # Fau 2020 Table S3: CLinf ~ Wght
+    cov_wt_vc    <- 0.472; label("Power exponent of WT/75.6 on Vc (unitless)")    # Fau 2020 Table S3: Vc ~ Wght
+    cov_wt_vp    <- 0.719; label("Power exponent of WT/75.6 on Vp (unitless)")    # Fau 2020 Table S3: Vp ~ Wght
+    cov_wt_q     <- 0.477; label("Power exponent of WT/75.6 on Q (unitless)")     # Fau 2020 Table S3: Q ~ Wght (RSE 57.5%; least-precisely estimated coefficient)
 
     # B2M power covariate on CLinf.
-    e_b2m_cl <- 0.343; label("Power exponent of B2M/3.90 on steady-state CL (unitless)") # Fau 2020 Table S3: CLinf ~ B2M
+    cov_b2m_cl <- 0.343; label("Power exponent of B2M/3.90 on steady-state CL (unitless)") # Fau 2020 Table S3: CLinf ~ B2M
 
     # Categorical covariate effects, applied as exp(coef * indicator).
-    e_nigg_cl <- -0.751; label("Exponential coefficient of non-IgG MM (vs IgG MM) on steady-state CL (unitless)") # Fau 2020 Table S3: CLinf ~ IgType=Not_IgG
-    e_nigg_cl_t50   <- -0.931; label("Exponential coefficient of non-IgG MM (vs IgG MM) on KCL (unitless)")       # Fau 2020 Table S3: KCL ~ IgType=Not_IgG (main text rounds to -0.930)
-    e_p2f2_vc    <- -0.137; label("Exponential coefficient of P2F2 vs P1F1 drug material on Vc (unitless)")  # Fau 2020 Table S3: Vc ~ Formulation=P2F2
-    e_asian_vc   <- -0.275; label("Exponential coefficient of Asian race vs non-Asian on Vc (unitless)")     # Fau 2020 Table S3: Vc ~ Race=Asian
-    e_sexf_vc    <- -0.126; label("Exponential coefficient of female sex vs male on Vc (unitless)")          # Fau 2020 Table S3: Vc ~ Sex=Female
+    cov_nigg_cl <- -0.751; label("Exponential coefficient of non-IgG MM (vs IgG MM) on steady-state CL (unitless)") # Fau 2020 Table S3: CLinf ~ IgType=Not_IgG
+    cov_nigg_cl_t50   <- -0.931; label("Exponential coefficient of non-IgG MM (vs IgG MM) on KCL (unitless)")       # Fau 2020 Table S3: KCL ~ IgType=Not_IgG (main text rounds to -0.930)
+    cov_p2f2_vc    <- -0.137; label("Exponential coefficient of P2F2 vs P1F1 drug material on Vc (unitless)")  # Fau 2020 Table S3: Vc ~ Formulation=P2F2
+    cov_asian_vc   <- -0.275; label("Exponential coefficient of Asian race vs non-Asian on Vc (unitless)")     # Fau 2020 Table S3: Vc ~ Race=Asian
+    cov_sexf_vc    <- -0.126; label("Exponential coefficient of female sex vs male on Vc (unitless)")          # Fau 2020 Table S3: Vc ~ Sex=Female
 
     # Inter-individual variability. Fau 2020 Table S3 footnote defines
     # "omega: Between-subject coefficient of variation"; convert to nlmixr2
@@ -163,11 +163,11 @@ Fau_2020_isatuximab <- function() {
     # Individual time-zero structural parameters with covariate effects
     # (Fau 2020 final-model equations for CLinf, KCL, Vc, Vp, Q).
     cl <- exp(lcl + etalcl) *
-             (WT  / 75.6)^e_wt_cl *
-             (B2M / 3.90)^e_b2m_cl *
-             exp(e_nigg_cl * MM_NIGG)
+             (WT  / 75.6)^cov_wt_cl *
+             (B2M / 3.90)^cov_b2m_cl *
+             exp(cov_nigg_cl * MM_NIGG)
 
-    cl_t50 <- exp(lcl_t50 + etalcl_t50) * exp(e_nigg_cl_t50 * MM_NIGG)
+    cl_t50 <- exp(lcl_t50 + etalcl_t50) * exp(cov_nigg_cl_t50 * MM_NIGG)
 
     # CLm is normally distributed; etacl_time_max is additive on the linear scale.
     cl_time_max_i <- cl_time_max + etacl_time_max
@@ -175,13 +175,13 @@ Fau_2020_isatuximab <- function() {
     cl_time_hill_i <- cl_time_hill * exp(etacl_time_hill)
 
     vc <- exp(lvc + etalvc) *
-          (WT / 75.6)^e_wt_vc *
-          exp(e_p2f2_vc  * FORM_ISA_P2F2) *
-          exp(e_asian_vc * RACE_ASIAN) *
-          exp(e_sexf_vc  * SEXF)
+          (WT / 75.6)^cov_wt_vc *
+          exp(cov_p2f2_vc  * FORM_ISA_P2F2) *
+          exp(cov_asian_vc * RACE_ASIAN) *
+          exp(cov_sexf_vc  * SEXF)
 
-    vp <- exp(lvp + etalvp) * (WT / 75.6)^e_wt_vp
-    q  <- exp(lq  + etalq)  * (WT / 75.6)^e_wt_q
+    vp <- exp(lvp + etalvp) * (WT / 75.6)^cov_wt_vp
+    q  <- exp(lq  + etalq)  * (WT / 75.6)^cov_wt_q
 
     vmax <- exp(lvmax + etalvmax)
     km <- exp(lkm + etalkm)

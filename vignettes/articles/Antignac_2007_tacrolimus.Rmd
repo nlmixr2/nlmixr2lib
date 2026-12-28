@@ -70,7 +70,7 @@ table below collects them in one place for review.
 | `lka` (FIXED) | log(4.5 1/h) | Table 4, Original dataset, ka fixed; from Jusko 1995 (ref 10) |
 | `tcl50` | 3.81 days | Table 4, Original dataset Mean, TCL50 |
 | `gamma_cl` | 2.54 | Table 4, Original dataset Mean, gCl |
-| `e_pred_dose_high_cl` (theta_PRD) | 0.575 | Table 4, Original dataset Mean, qPRD |
+| `cov_pred_dose_high_cl` (theta_PRD) | 0.575 | Table 4, Original dataset Mean, qPRD |
 | `etalcl` IIV (%CV 31%) | log(0.31^2 + 1) | Table 4, wClmin (%) |
 | `etalvc` IIV (%CV 79%) | log(0.79^2 + 1) | Table 4, wV (%) |
 | `etalfdepot` IIV (%CV 32%) | log(0.32^2 + 1) | Table 4, wF (%) |

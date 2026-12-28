@@ -143,7 +143,7 @@ Liu_2024_saf189s_hyperglycemia_grade2 <- function() {
     logit_ref <- -16.812 ; label("Logit of the probability of grade >= 2 hyperglycemia at AUC_SAF189S = 1 ng*h/mL (unitless)")  # figure-derived: Liu 2024 Figure 10B fitted curve, intercept recovered with the slope held at the printed log(7.662); cross-checks P(event) = 0.248 at the median 2,233 ng*h/mL vs the observed 27.70% in Table 5
 
     # ----- Exposure slope on the logit -----
-    e_auc_saf189s_logit <- log(7.662) ; label("Log-odds of grade >= 2 hyperglycemia per e-fold increase in SAF-189s steady-state daily AUC (unitless)")  # Liu 2024 Results, Exposure-safety analysis: OR 7.662 (95% CI 3.523-16.661), p < 0.001; free-fit digitisation of Figure 10B independently returns OR 7.672
+    cov_auc_saf189s_logit <- log(7.662) ; label("Log-odds of grade >= 2 hyperglycemia per e-fold increase in SAF-189s steady-state daily AUC (unitless)")  # Liu 2024 Results, Exposure-safety analysis: OR 7.662 (95% CI 3.523-16.661), p < 0.001; free-fit digitisation of Figure 10B independently returns OR 7.672
 
     # ----- No between-subject variability, no residual error -----
     # Bernoulli-likelihood logistic regression; no omega or sigma is
@@ -158,7 +158,7 @@ Liu_2024_saf189s_hyperglycemia_grade2 <- function() {
     # Linear predictor. The exposure is NOT centred, so logit_ref is the
     # logit at AUC_SAF189S = 1 ng*h/mL.
     # ------------------------------------------------------------------
-    logit_hyperglycemia_grade2 <- logit_ref + e_auc_saf189s_logit * log(AUC_SAF189S)
+    logit_hyperglycemia_grade2 <- logit_ref + cov_auc_saf189s_logit * log(AUC_SAF189S)
 
     prob_hyperglycemia_grade2 <- expit(logit_hyperglycemia_grade2)
 

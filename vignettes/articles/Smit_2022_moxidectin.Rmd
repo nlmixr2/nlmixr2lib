@@ -63,9 +63,9 @@ The same information is available programmatically via
 | `lvc` (V1/F, 70 kg, 44.25 y) | log(136 L) | Table 2 |
 | `lq` (Q/F, 70 kg) | log(10.0 L/h) | Table 2 |
 | `lvp` (V2/F, 70 kg) | log(1172 L) | Table 2 |
-| `e_wt_cl`, `e_wt_q` | 0.75 (fixed) | Table 2; MLXTRAN `beta_CL_logtWT`, `beta_Q_logtWT` method=FIXED |
-| `e_wt_vc`, `e_wt_vp` | 1 (fixed) | Table 2; MLXTRAN `beta_V1_logtWT`, `beta_V2_logtWT` method=FIXED |
-| `e_age_vc` | -0.422 | Results 3.2 (Table 2 rounds to -0.42) |
+| `cov_wt_cl`, `cov_wt_q` | 0.75 (fixed) | Table 2; MLXTRAN `beta_CL_logtWT`, `beta_Q_logtWT` method=FIXED |
+| `cov_wt_vc`, `cov_wt_vp` | 1 (fixed) | Table 2; MLXTRAN `beta_V1_logtWT`, `beta_V2_logtWT` method=FIXED |
+| `cov_age_vc` | -0.422 | Results 3.2 (Table 2 rounds to -0.42) |
 | Weight reference | 70 kg | MLXTRAN `logtWT = log(WT/70)`; Table 2 footnote a |
 | Age reference | 44.2517 years | MLXTRAN `logtAGE = log(AGE/44.2517)`; Table 2 legend rounds to 44.3 |
 | `etaltlag` | 0.1^2 (fixed) | Table 2 (omega = SD); MLXTRAN `omega_Tlag` method=FIXED |
@@ -94,7 +94,7 @@ ageref <- 44.2517
 k10 <- cl / v1; k12 <- q / v1; k21 <- q / v2
 a <- k10 + k12 + k21
 beta <- (a - sqrt(a^2 - 4 * k10 * k21)) / 2
-v1_age <- function(age) v1 * (age / ageref)^p[["e_age_vc"]]
+v1_age <- function(age) v1 * (age / ageref)^p[["cov_age_vc"]]
 
 typ <- tibble::tibble(
   Quantity = c("Terminal half-life, 70 kg, 44.3 y (h)",

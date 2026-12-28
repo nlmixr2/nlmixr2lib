@@ -1,0 +1,15 @@
+names:
+- APNEA_HYPOPNEA_INDEX
+type: continuous
+scope: specific
+units: events/hour
+description: Apnea-hypopnea index, the mean number of apnea plus hypopnea events per hour
+  of sleep from polysomnography. Time-fixed per subject.
+source_aliases:
+- alias: AHI
+  note: '`AHI` -- used in `Koo_2015_propofol_airway.R`.'
+  from: bullet
+example_models: Koo_2015_propofol_airway.R
+notes: Koo 2015 centres it at 46 events/hour on the severe-obstruction Ce50.
+gloss: canonical for apnea-hypopnea index
+section: Disease severity scores

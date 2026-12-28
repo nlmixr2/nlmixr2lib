@@ -15,6 +15,8 @@ Dowling_2008_naloxone <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
+  paper_specific_parameters <- c("lfdepot2")
+
   compartmentData <- list(
     depot = list(analyte = "naloxone", units = "mg", specimen = "administration site", verified = FALSE),
     depot2 = list(analyte = "naloxone", units = "mg", specimen = "administration site", verified = FALSE),
@@ -77,8 +79,8 @@ Dowling_2008_naloxone <- function() {
     # (Results: CL = TVCL * (LBW2005/70)^0.75; V2 = TVV2 * (WT/70)) with no
     # reported RSE / SE / CI, matching the "canonical 0.75 / 1 fixed exponent"
     # pattern (parameter-names.md, "Fixed parameters"): wrap in fixed().
-    e_ffm_cl <- fixed(0.75) ; label("Allometric exponent for fat-free mass (LBW2005) on CL (unitless)")  # Results Section: CL = TVCL * (LBW2005/70)^0.75
-    e_wt_vc  <- fixed(1)    ; label("Linear exponent for total body weight on V2 (unitless)")            # Results Section: V2 = TVV2 * (WT/70)^1
+    cov_ffm_cl <- fixed(0.75) ; label("Allometric exponent for fat-free mass (LBW2005) on CL (unitless)")  # Results Section: CL = TVCL * (LBW2005/70)^0.75
+    cov_wt_vc  <- fixed(1)    ; label("Linear exponent for total body weight on V2 (unitless)")            # Results Section: V2 = TVV2 * (WT/70)^1
 
     # Inter-individual variability (log-normal; omega^2 = variance) -----------
     # Table 1 reports "BSV on CL (CV%)" as 0.00581 (7.6%) and "BSV on V2 (CV%)"
@@ -104,8 +106,8 @@ Dowling_2008_naloxone <- function() {
     # and WT are subject-level; reference 70 kg per the printed equations.
     ka      <- exp(lka)
     ka2     <- exp(lka2)
-    cl      <- exp(lcl + etalcl) * (FFM / 70)^e_ffm_cl
-    vc      <- exp(lvc + etalvc) * (WT  / 70)^e_wt_vc
+    cl      <- exp(lcl + etalcl) * (FFM / 70)^cov_ffm_cl
+    vc      <- exp(lvc + etalvc) * (WT  / 70)^cov_wt_vc
     vp      <- exp(lvp)
     vp2     <- exp(lvp2)
     q       <- exp(lq)

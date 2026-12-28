@@ -90,11 +90,11 @@ Goyal_2022_vancomycin <- function() {
 
     # Covariate exponents (Goyal 2022 Table 2 'Formula' column and
     # Supplementary Code S1 @pre block).
-    e_crcl_cl <- fixed(1)
+    cov_crcl_cl <- fixed(1)
     label("Power exponent on (CRCL/175) for CL (unitless)") # Goyal 2022 Table 2: theta_CRCL = 1.0 (Fixed); Supplementary Code S1 constantcoef exp_crcl = 1.0
-    e_ffm_cl_q <- fixed(0.75)
+    cov_ffm_cl_q <- fixed(0.75)
     label("Allometric exponent on (FFM/45) for CL and Q (unitless)") # Goyal 2022 Table 2 formulas 'CL.(CRCL/175)^theta_CRCL.(FFM/45)^0.75' and 'Q.(FFM/45)^0.75'
-    e_ffm_vc_vp <- fixed(1)
+    cov_ffm_vc_vp <- fixed(1)
     label("Allometric exponent on (FFM/45) for Vc and Vp (unitless)") # Goyal 2022 Table 2 formulas 'Vc.(FFM/45)' and 'Vp.(FFM/45)'
 
     # IIV: exponential on CL only (Supplementary Code S1: CL = ... * exp(etaCL)).
@@ -108,10 +108,10 @@ Goyal_2022_vancomycin <- function() {
   })
   model({
     # Individual parameters (Goyal 2022 Supplementary Code S1 @pre block).
-    cl <- exp(lcl + etalcl) * (CRCL / 175)^e_crcl_cl * (FFM / 45)^e_ffm_cl_q
-    vc <- exp(lvc) * (FFM / 45)^e_ffm_vc_vp
-    vp <- exp(lvp) * (FFM / 45)^e_ffm_vc_vp
-    q <- exp(lq) * (FFM / 45)^e_ffm_cl_q
+    cl <- exp(lcl + etalcl) * (CRCL / 175)^cov_crcl_cl * (FFM / 45)^cov_ffm_cl_q
+    vc <- exp(lvc) * (FFM / 45)^cov_ffm_vc_vp
+    vp <- exp(lvp) * (FFM / 45)^cov_ffm_vc_vp
+    q <- exp(lq) * (FFM / 45)^cov_ffm_cl_q
 
     kel <- cl / vc
     k12 <- q / vc

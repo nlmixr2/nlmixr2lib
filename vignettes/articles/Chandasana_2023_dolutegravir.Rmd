@@ -72,13 +72,13 @@ Electronic Supplementary Material.
 | `lcl` (CL/F at 70 kg, FMAT = 1) | 1.03 L/h (95% CI 0.980-1.07) | Table 2 |
 | `lvc` (V/F at 70 kg) | 13.6 L (95% CI 13.0-14.3) | Table 2 |
 | `lka` (Ka, film-coated tablet) | 0.854 1/h (95% CI 0.686-1.06) | Table 2 |
-| `e_form_dt_ka` (Ka ratio, DT / granules) | 2.04 (95% CI 1.41-2.67); product 0.854 x 2.04 = 1.74 1/h | Table 2; covariate-relationship block; Table S1 |
-| `e_wt_cl` | 0.455 (95% CI 0.418-0.492) | Table 2 |
-| `e_wt_vc` | 0.556 (95% CI 0.514-0.598) | Table 2 |
+| `cov_form_dt_ka` (Ka ratio, DT / granules) | 2.04 (95% CI 1.41-2.67); product 0.854 x 2.04 = 1.74 1/h | Table 2; covariate-relationship block; Table S1 |
+| `cov_wt_cl` | 0.455 (95% CI 0.418-0.492) | Table 2 |
+| `cov_wt_vc` | 0.556 (95% CI 0.514-0.598) | Table 2 |
 | `tmat50` | 52.2 postmenstrual weeks, FIX | Table 2 (footnote a; Anderson & Holford 2009); control stream `THETA(8)` |
 | `hill_mat` | 3.43, FIX | Table 2 (footnote a); control stream `THETA(7)` |
-| `e_food_fdepot` (without regard to food) | 1.10 (95% CI 1.03-1.17) | Table 2; control stream `THETA(4)` |
-| `e_form_dt_fdepot` (DT / granules) | 1.53 (95% CI 1.43-1.63) | Table 2; control stream `THETA(9)` |
+| `cov_food_fdepot` (without regard to food) | 1.10 (95% CI 1.03-1.17) | Table 2; control stream `THETA(4)` |
+| `cov_form_dt_fdepot` (DT / granules) | 1.53 (95% CI 1.43-1.63) | Table 2; control stream `THETA(9)` |
 | IIV block `etalcl`, `etalvc`, `etalka` | var 0.0863 / 0.0698 / 0.762; cov 0.0499, 0.0953, 0.138 | Table 2; control stream `$OMEGA BLOCK(3)` |
 | `etaiov_lcl_1..4` | 0.115 each (CV 33.9%) | Table 2 (four rows); control stream `$OMEGA BLOCK(1)` + `SAME(3)` |
 | `etaiov_lka_1..2` | 0.610 each (CV 91.7%) | Table 2 (two rows); control stream `$OMEGA BLOCK(1)` + `SAME(1)` |
@@ -144,10 +144,10 @@ ini_tbl <- ui$iniDf
 th <- function(nm) ini_tbl$est[match(nm, ini_tbl$name)]
 
 ka_fct    <- exp(th("lka"))
-ka_dt     <- exp(th("lka") + th("e_form_dt_ka"))
-f_fct_fed <- exp(th("e_food_fdepot"))
-f_dt_fast <- exp(th("e_form_dt_fdepot"))
-f_dt_fed  <- exp(th("e_food_fdepot") + th("e_form_dt_fdepot"))
+ka_dt     <- exp(th("lka") + th("cov_form_dt_ka"))
+f_fct_fed <- exp(th("cov_food_fdepot"))
+f_dt_fast <- exp(th("cov_form_dt_fdepot"))
+f_dt_fed  <- exp(th("cov_food_fdepot") + th("cov_form_dt_fdepot"))
 
 derived <- tibble::tibble(
   Quantity  = c("Ka, film-coated tablet (1/h)",

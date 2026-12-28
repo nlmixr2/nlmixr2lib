@@ -58,7 +58,7 @@ equals dBP0) and a linear drug effect `(1 + dBP_slope * AUC)`.
 | `drug_effect = 1 + dBP_slope * AUC` | Methods 'a linear slope factor (dBP Drug effect)' |
 | `auc = DOSE / CLI` | Methods 'Sunitinib AUC was linked to the production rate' (matches Hansson_2013a / 2013c convention) |
 | `ldbp0 = log(71.8)` mmHg | Table 2 row 'dBP0' = 71.8 (RSE 1.0%) |
-| `e_placebo_dbp0 = log(77.6 / 71.8) = 0.0777` | Table 2 row 'dBP0 placebo' = 77.6 (RSE 1.6%) |
+| `cov_placebo_dbp0 = log(77.6 / 71.8) = 0.0777` | Table 2 row 'dBP0 placebo' = 77.6 (RSE 1.6%) |
 | `lmrt = log(361)` h | Table 2 row 'MRT (= 1/kout)' = 361 h (RSE 17%) |
 | `ldbp_slope = log(0.119)` L/(mg*h) | Table 2 row 'dBP slope' = 0.119 (RSE 9.4%) |
 | `etaldbp0 + etaldbp_slope ~ c(log(1 + 0.12^2), 0.65 * sqrt(log(1 + 0.12^2) * log(1 + 0.65^2)), log(1 + 0.65^2))` | Table 2 IIV CV% (dBP0 = 12%, dBP_slope = 65%), Results: 'A correlation between dBP0 and dBP Drug effect (65%) was estimated' |

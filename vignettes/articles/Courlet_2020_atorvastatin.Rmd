@@ -72,10 +72,10 @@ The same information is available programmatically via
 |----------------------|-------|-----------------|
 | `lka` (ka, fixed) | log(2.59) 1/h | Table 2, 'ka'; footnote b |
 | `logitfm_oatv` (logit FR) | -1.56 | Table 2, 'Logit FRator-oOH' |
-| `e_conmed_cyp3a4_inh_strong_logitfm_oatv` | -2.25 | Table 2, 'theta boosted ARVs' (FR) |
+| `cov_conmed_cyp3a4_inh_strong_logitfm_oatv` | -2.25 | Table 2, 'theta boosted ARVs' (FR) |
 | `lcl` (CLator) | log(230) L/h | Table 2, 'CLator' |
-| `e_conmed_cyp3a4_inh_strong_cl` | -0.58 | Table 2, 'theta boosted ARVs' (CL) |
-| `e_conmed_cyp3a4_ind_cl` | 0.78 | Table 2, 'theta CYP3A4 inducers' |
+| `cov_conmed_cyp3a4_inh_strong_cl` | -0.58 | Table 2, 'theta boosted ARVs' (CL) |
+| `cov_conmed_cyp3a4_ind_cl` | 0.78 | Table 2, 'theta CYP3A4 inducers' |
 | `lvc` (Vcator = Vcmet) | log(2910) L | Table 2, 'Vcator=Vcmet' |
 | `lvp` (Vpator) | log(617) L | Table 2, 'Vpator' |
 | `lq` (Q) | log(98) L/h | Table 2, 'Q' |
@@ -115,11 +115,11 @@ dose_nmol <- 10e6 / mw_atorvastatin
 
 auc_closed <- function(inh, ind, eta_cl = 0, eta_vc = 0, eta_fm = 0) {
   cl <- exp(theta[["lcl"]] + eta_cl) *
-    (1 + theta[["e_conmed_cyp3a4_inh_strong_cl"]] * inh) *
-    (1 + theta[["e_conmed_cyp3a4_ind_cl"]] * ind)
+    (1 + theta[["cov_conmed_cyp3a4_inh_strong_cl"]] * inh) *
+    (1 + theta[["cov_conmed_cyp3a4_ind_cl"]] * ind)
   vc <- exp(theta[["lvc"]] + eta_vc)
   fm <- plogis(theta[["logitfm_oatv"]] +
-    theta[["e_conmed_cyp3a4_inh_strong_logitfm_oatv"]] * inh + eta_fm)
+    theta[["cov_conmed_cyp3a4_inh_strong_logitfm_oatv"]] * inh + eta_fm)
   auc_ator <- (1 - fm) * dose_nmol / cl
   auc_oatv <- (fm * dose_nmol + exp(theta[["lk_oatv_form"]]) * vc * auc_ator) /
     exp(theta[["lcl_oatv"]])

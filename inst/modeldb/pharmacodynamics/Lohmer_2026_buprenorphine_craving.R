@@ -121,7 +121,7 @@ Lohmer_2026_buprenorphine_craving <- function() {
     # Cumulative logit of the lowest category (0 mm), one per study
     logite0_study1 <- -5.39; label("Intercept alpha_1, cumulative logit of OC-VAS 0 mm, Study 1 (unitless)") # Table 3 'alpha1, Study 1' = -5.39 (RSE 7.2%)
     logite0_study2 <- -8.61; label("Intercept alpha_1, cumulative logit of OC-VAS 0 mm, Study 2 (unitless)") # Table 3 'alpha1, Study 2' = -8.61 (RSE 16%)
-    e_regimen_maint_100mg_logite0 <- 0.971; label("Multiplicative factor on alpha_1 for the 300/100-mg arm in Study 1 (unitless)") # Table 3 'theta alpha 100 mg, Study 1' = 0.971 (RSE 4.2%)
+    cov_regimen_maint_100mg_logite0 <- 0.971; label("Multiplicative factor on alpha_1 for the 300/100-mg arm in Study 1 (unitless)") # Table 3 'theta alpha 100 mg, Study 1' = 0.971 (RSE 4.2%)
     # Threshold increments: alpha_2 = alpha_1 + delta_1, alpha_3 = alpha_2 + delta_2
     logitstep1_study1 <- 2.42; label("Increment delta_1 from alpha_1 to alpha_2, Study 1; logit scale (unitless)") # Table 3 'delta1, Study 1' = 2.42 (RSE 4.3%)
     logitstep1_study2 <- 3.30; label("Increment delta_1 from alpha_1 to alpha_2, Study 2; logit scale (unitless)") # Table 3 'delta1, Study 2' = 3.30 (RSE 6.5%)
@@ -132,9 +132,9 @@ Lohmer_2026_buprenorphine_craving <- function() {
     lemax_study1 <- log(2.65); label("Emax on the cumulative logits of craving, Study 1 (unitless)") # Table 3 'Emax, Study 1' = 2.65 (RSE 13%)
     lemax_study2 <- log(3.55); label("Emax on the cumulative logits of craving, Study 2 (unitless)") # Table 3 'Emax, Study 2' = 3.55 (RSE 30%)
     lec50 <- log(0.365); label("Buprenorphine concentration giving half of Emax (ng/mL)") # Table 3 'EC50' = 0.365 ng/mL (RSE 66%)
-    e_race_black_emax <- 1.43; label("Multiplicative factor on Emax for Black/African American participants (unitless)") # Table 3 'theta Emax, race' = 1.43 (RSE 7.2%)
-    e_fentanyl_ge2_daily_emax <- 0.736; label("Multiplicative factor on Emax for fentanyl >= 2 times/day without injection use (unitless)") # Table 3 'theta Emax, fentanyl, no injection' = 0.736 (RSE 12%)
-    e_fentanyl_ge2_daily_injection_emax <- 0.198; label("Multiplicative factor on Emax for fentanyl >= 2 times/day with injection use (unitless)") # Table 3 'theta Emax, fentanyl+injection' = 0.198 (RSE 115%)
+    cov_race_black_emax <- 1.43; label("Multiplicative factor on Emax for Black/African American participants (unitless)") # Table 3 'theta Emax, race' = 1.43 (RSE 7.2%)
+    cov_fentanyl_ge2_daily_emax <- 0.736; label("Multiplicative factor on Emax for fentanyl >= 2 times/day without injection use (unitless)") # Table 3 'theta Emax, fentanyl, no injection' = 0.736 (RSE 12%)
+    cov_fentanyl_ge2_daily_injection_emax <- 0.198; label("Multiplicative factor on Emax for fentanyl >= 2 times/day with injection use (unitless)") # Table 3 'theta Emax, fentanyl+injection' = 0.198 (RSE 115%)
 
     # Placebo effect and the shared onset / equilibration rate
     emax_placebo <- 3.73; label("Maximal placebo effect on the cumulative logits (unitless)") # Table 3 'theta Placebo' = 3.73 (RSE 7.4%)
@@ -153,7 +153,7 @@ Lohmer_2026_buprenorphine_craving <- function() {
     arm100_study1 <- REGIMEN_MAINT_100MG * (1 - study2)
 
     alpha1 <- (logite0_study1 * (1 - study2) + logite0_study2 * study2) *
-      e_regimen_maint_100mg_logite0^arm100_study1
+      cov_regimen_maint_100mg_logite0^arm100_study1
     delta1 <- logitstep1_study1 * (1 - study2) + logitstep1_study2 * study2
     delta2 <- logitstep2_study1 * (1 - study2) + logitstep2_study2 * study2
 
@@ -161,9 +161,9 @@ Lohmer_2026_buprenorphine_craving <- function() {
     fent_inj <- FENTANYL_GE2_DAILY * OPIOID_ROUTE_INJECTION
     emax <- (exp(lemax_study1) * (1 - study2) + exp(lemax_study2) * study2) *
       exp(etalemax) *
-      e_race_black_emax^RACE_BLACK *
-      e_fentanyl_ge2_daily_emax^fent_noinj *
-      e_fentanyl_ge2_daily_injection_emax^fent_inj
+      cov_race_black_emax^RACE_BLACK *
+      cov_fentanyl_ge2_daily_emax^fent_noinj *
+      cov_fentanyl_ge2_daily_injection_emax^fent_inj
     ec50 <- exp(lec50 + etalec50)
     ke0 <- exp(lke0 + etalke0)
 

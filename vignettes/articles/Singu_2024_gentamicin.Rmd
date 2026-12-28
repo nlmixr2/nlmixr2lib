@@ -58,10 +58,10 @@ The same information is available programmatically via
 | One-compartment linear IV structure | n/a | Results 3.3 (one-compartment OFV 15.076 vs two-compartment 7602.386); Conclusions |
 | `lcl` (CL before maturation) | 0.196 L/h | Table 3, "CL (L/h)" |
 | `lvc` | 0.417 L | Table 3, "V (L)" |
-| `e_wt_birth_cl` | 1.30 | Table 3, "CL_WT" |
-| `e_wt_birth_vc` | 1.76 | Table 3, "V_WT" |
-| `e_wbc_cl` | -0.560 | Table 3, "CL_WBC" |
-| `e_pna_cl_hill` (GAMMA) | 0.551 (fixed) | Table 3, "GAMMA" (CI column reads "Fixed"); Table 3 footnote |
+| `cov_wt_birth_cl` | 1.30 | Table 3, "CL_WT" |
+| `cov_wt_birth_vc` | 1.76 | Table 3, "V_WT" |
+| `cov_wbc_cl` | -0.560 | Table 3, "CL_WBC" |
+| `cov_pna_cl_hill` (GAMMA) | 0.551 (fixed) | Table 3, "GAMMA" (CI column reads "Fixed"); Table 3 footnote |
 | `lpna50` (PNA50) | 0.0332 yr (fixed) | Table 3, "PNA 50 (yr)" (CI column reads "Fixed"); Table 3 footnote |
 | CL covariate equation | n/a | Equation 3, page 7 |
 | FMAT logistic age function | n/a | Equation 2 (generic form) + Results 3.4 and Table 2 footnote (`PNA^GAMMA / (PNA^GAMMA + PNA50^GAMMA)`) |

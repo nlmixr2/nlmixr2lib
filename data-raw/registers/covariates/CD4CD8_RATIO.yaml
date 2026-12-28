@@ -1,0 +1,33 @@
+names:
+- CD4CD8_RATIO
+type: continuous
+scope: general
+scope_qualifier: the CD4+/CD8+ (helper:cytotoxic) T-cell ratio is a standard immunology
+  index expected to recur across immunotherapy, HIV / AIDS, and transplant popPK-PD
+  extractions.
+units: (unitless)
+description: Ratio of CD4+ (helper) to CD8+ (cytotoxic) T lymphocytes, a dimensionless
+  immunology readout. A low ratio marks a cytotoxic-skewed compartment (more CD8+
+  than CD4+ cells); a high ratio marks a helper-skewed compartment. Applicable to
+  whole-blood T cells or, as in the founding example, to a specific engineered T-cell
+  product (CD4+/CD8+ CAR-T cells), either in vivo after infusion or measured on the
+  manufactured product before infusion. The population, the measurement matrix (whole
+  blood vs a cell product), and the measurement timing (baseline vs a specific day
+  post-treatment) must be documented per model in `covariateData[[CD4CD8_RATIO]]$notes`,
+  because the ratio is a dynamic quantity.
+example_models:
+- MuellerSchoell_2021_axicabtageneCiloleucel_qsp.R
+- Bian_2026_cd19cart_il6kd.R
+notes: 'Reference: enters as a continuous term. In the founding example it is a power
+  term `CD4CD8_RATIO^exponent` referenced to a ratio value of 1 (`cov_cd4cd8_vmax1 =
+  -0.385`). Document the form and reference value in each model''s notes. Distinct
+  from the absolute-count family (`CD4_ABS`, `CD8_*`), which carry cells/uL rather
+  than a ratio -- a ratio of 1 is uninformative about whether both counts are high
+  or both low. Distinct from `FCD8TDP` (`Minucci_2024_CART_qsp.R`), which is the CD8+
+  FRACTION of the infused drug PRODUCT (a manufacturing-composition covariate, values
+  in [0,1]), not an in-vivo patient ratio; the two are not algebraic aliases (`FCD8TDP
+  = CD8 / (CD4 + CD8)` whereas `CD4CD8_RATIO = CD4 / CD8`, and the founding papers
+  measure them on different objects at different times). The `IFNG_PBORATIO` entry''s
+  note that "no CD4_RATIO sibling is registered yet" is closed by this entry.'
+gloss: canonical for the CD4+/CD8+ T-lymphocyte ratio
+section: Infectious disease

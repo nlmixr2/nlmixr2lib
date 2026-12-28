@@ -124,7 +124,7 @@ Kamp_2026_tacrolimus_combined <- function() {
     lfdepot <- fixed(log(0.23)); label("Oral bioavailability F (fraction)") # Table S3 oral bioavailability = 23% (Fixed); S3 THETA(1) = 0.23 FIX
 
     # Covariate effect: KA = TVKA * (1 + theta_SPK) for SPK recipients.
-    e_tx_kidney_pancreas_ka <- -0.423; label("Fractional change in Ka for simultaneous pancreas-kidney recipients (unitless)") # Table S3 'Ka - SPK (% reduction when SPK)' = 42.3% (RSE 10%); S3 THETA(9) = -0.423
+    cov_tx_kidney_pancreas_ka <- -0.423; label("Fractional change in Ka for simultaneous pancreas-kidney recipients (unitless)") # Table S3 'Ka - SPK (% reduction when SPK)' = 42.3% (RSE 10%); S3 THETA(9) = -0.423
 
     # IIV: S3 $OMEGA (log-normal variances). CV = sqrt(exp(omega^2) - 1)
     # reproduces Table S3: F 51.0%, Ka 76.4%, Vc 122.2%, CL 20.6%.
@@ -141,7 +141,7 @@ Kamp_2026_tacrolimus_combined <- function() {
   })
 
   model({
-    ka <- exp(lka + etalka) * (1 + e_tx_kidney_pancreas_ka * TX_KIDNEY_PANCREAS)
+    ka <- exp(lka + etalka) * (1 + cov_tx_kidney_pancreas_ka * TX_KIDNEY_PANCREAS)
     cl <- exp(lcl + etalcl)
     vc <- exp(lvc + etalvc)
     q <- exp(lq)

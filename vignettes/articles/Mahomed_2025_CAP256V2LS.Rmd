@@ -69,10 +69,10 @@ The supplement prints decimal points as middle dots (`0.00919` appears as
 | `lq` | `log(0.00694)` | Table S6, Q = 0.00694 L/h (RSE 13%) |
 | `lvp` | `log(2.94)` | Table S6, V3 = 2.94 L (RSE 19.1%) |
 | `logitfdepot` | `logit(0.712)` | Table S6, F1 = 0.712 (RSE 54.1%); footnote b: reported after the `exp(x)/[1+exp(x)]` back-transform |
-| `e_edp_cl` | `0.378` | Table S6, CL row "x if EDP" (RSE 12.3%); Supplementary Results, "reduction in central clearance of CAP256V2LS (x0.38)" |
-| `e_edp_vc` | `0.41` | Table S6, V2 row "x if EDP" (RSE 31.4%); Supplementary Results, "volume of distribution (0.41)" |
-| `e_edp_fdepot` | `logit(0.712 * 0.452) - logit(0.712)` | Table S6, F1 row "x if EDP" 0.452 (RSE 12.3%); Supplementary Results, "an effective reduction factor of 0.45 is obtained for F1" |
-| `e_occ2_fdepot` | `fixed(20)` | Table S6, F1 row "if OCC=2" = 1 FIXED; the underlying logit-scale offset is printed in the base model Table S2 as "+ if OCC=2   20   FIXED" |
+| `cov_edp_cl` | `0.378` | Table S6, CL row "x if EDP" (RSE 12.3%); Supplementary Results, "reduction in central clearance of CAP256V2LS (x0.38)" |
+| `cov_edp_vc` | `0.41` | Table S6, V2 row "x if EDP" (RSE 31.4%); Supplementary Results, "volume of distribution (0.41)" |
+| `cov_edp_fdepot` | `logit(0.712 * 0.452) - logit(0.712)` | Table S6, F1 row "x if EDP" 0.452 (RSE 12.3%); Supplementary Results, "an effective reduction factor of 0.45 is obtained for F1" |
+| `cov_occ2_fdepot` | `fixed(20)` | Table S6, F1 row "if OCC=2" = 1 FIXED; the underlying logit-scale offset is printed in the base model Table S2 as "+ if OCC=2   20   FIXED" |
 | `etalcl` | `0.019` | Abstract ("Inter-individual variability in bioavailability and clearance was 0.212 and 0.019"); Table S6 IIV(CL) 13.8%, shrinkage 38.2% |
 | `etalogitfdepot` | `0.212` | Abstract, as above; Table S6 IIV(F1) 46%, shrinkage 37.9% |
 | `expSd` | `0.196` | Table S6, "Log-Additive Error" = 0.196 (RSE 1.8%) |

@@ -71,7 +71,7 @@ cross-check the typical-value Q and Vp derived from K12 and K21.
 | `lkm` (Km)                      | `9883.96 ng/mL / 1000 = 9.884 mg/L`              | Table 2, tvKm row |
 | `ltlag` (Tlag)                  | `1.76 h / 24 = 0.0733 day`                       | Table 2, tvTlag row |
 | `lfdepot` (F)                   | `0.783 (FIXED)`                                  | Table 2, tvF (Fixed) row and footnote a (preclinical Macaca fascicularis); supplement Table S3 = 0.783 |
-| `e_wt_vc` (WT power exponent on Vc) | `0.77`                                       | Table 2, dVdWeight row (RSE 20.74%) |
+| `cov_wt_vc` (WT power exponent on Vc) | `0.77`                                       | Table 2, dVdWeight row (RSE 20.74%) |
 | `var(etalvc)`                   | `0.14`                                           | Table 2, omega^2 V row |
 | Implied `var(etalq)` (derived)  | `var(eta_K12) + var(eta_Vc) = 1.57 + 0.14 = 1.71` | Derived from Table 2 omega^2 K12 + V (Q = K12*Vc) |
 | Implied `var(etalvp)` (derived) | `var(eta_K12) + var(eta_Vc) + var(eta_K21) = 1.57 + 0.14 + 0.70 = 2.41` | Derived from Table 2 omega^2 K12 + V + K21 |

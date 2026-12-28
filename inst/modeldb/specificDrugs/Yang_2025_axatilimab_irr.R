@@ -94,8 +94,8 @@ Yang_2025_axatilimab_irr <- function() {
     # Endpoint: infusion-related reaction including hypersensitivity reactions (grouped adverse event terms, any grade).
 
     logit_ref <- -1.02 ; label("Logit of the event probability at zero axatilimab exposure with covariates at their reference values (unitless)")  # Yang 2025 Table S7, Intercept -1.02 (95% CI -1.36 to -0.694), P < 0.001
-    e_auc_axatilimab_ss_logit <- 0.0017 ; label("Log-odds per 1 ug*day/mL increase in axatilimab AUCSS (unitless)")  # Yang 2025 Table S7, AUCSS estimate 0.0017 (95% CI 0.00104-0.00247), P < 0.001; Table 2 OR per 50 ug*day/mL 1.088 = exp(50 * 0.0017)
-    e_alt_logit <- -0.0178 ; label("Log-odds per 1 U/L increase in baseline ALT above the reference 30 U/L (unitless)")  # Yang 2025 Table S7, estimate -0.0178 (95% CI -0.0325 to -0.00486), P 0.0117, OR 0.983
+    cov_auc_axatilimab_ss_logit <- 0.0017 ; label("Log-odds per 1 ug*day/mL increase in axatilimab AUCSS (unitless)")  # Yang 2025 Table S7, AUCSS estimate 0.0017 (95% CI 0.00104-0.00247), P < 0.001; Table 2 OR per 50 ug*day/mL 1.088 = exp(50 * 0.0017)
+    cov_alt_logit <- -0.0178 ; label("Log-odds per 1 U/L increase in baseline ALT above the reference 30 U/L (unitless)")  # Yang 2025 Table S7, estimate -0.0178 (95% CI -0.0325 to -0.00486), P 0.0117, OR 0.983
 
     # glm(family = binomial) has a Bernoulli likelihood with no residual
     # parameter and no random effects. This small additive residual exists
@@ -108,8 +108,8 @@ Yang_2025_axatilimab_irr <- function() {
     # Continuous covariates are centred at the analysis-population median,
     # as in the analysis script (Yang 2025 Data S2); the exposure term is not.
     logit_irr <- logit_ref +
-      e_auc_axatilimab_ss_logit * AUC_AXATILIMAB_SS +
-      e_alt_logit * (ALT - 30)
+      cov_auc_axatilimab_ss_logit * AUC_AXATILIMAB_SS +
+      cov_alt_logit * (ALT - 30)
 
     prob_irr <- expit(logit_irr)
 

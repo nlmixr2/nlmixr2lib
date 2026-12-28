@@ -75,7 +75,7 @@ Gupta_2020_brigatinib_orr_eot <- function() {
     # time-averaged AUC', block 'Time-averaged AUC until end of treatment'.
     # The column headed SD is the standard error of the estimate.
     logit_ref <- 2.2875; label("Logit of the probability of objective response at a time-averaged AUC of 1 ng*h/mL (unitless)") # Table 2, ORR, until end of treatment: Intercept 2.2875 (SD 1.8889), P = 0.226
-    e_auc_logit <- -0.1956; label("Log-odds of objective response per unit natural log of the time-averaged AUC (unitless)") # Table 2, ORR, until end of treatment: Log (time-averaged AUC during treatment) -0.1956 (SD 0.1983), P = 0.324
+    cov_auc_logit <- -0.1956; label("Log-odds of objective response per unit natural log of the time-averaged AUC (unitless)") # Table 2, ORR, until end of treatment: Log (time-averaged AUC during treatment) -0.1956 (SD 0.1983), P = 0.324
 
     # The source is a binomial logistic regression (Bernoulli likelihood,
     # no random effects). The tiny additive residual below exists only so
@@ -87,7 +87,7 @@ Gupta_2020_brigatinib_orr_eot <- function() {
   model({
     # The exposure enters as the natural log of the time-averaged AUC in
     # ng*h/mL; AUC_BRIG_EVT is in ug*h/mL/day.
-    logit_orr <- logit_ref + e_auc_logit * log(1000 * AUC_BRIG_EVT)
+    logit_orr <- logit_ref + cov_auc_logit * log(1000 * AUC_BRIG_EVT)
 
     prob_orr <- expit(logit_orr)
 

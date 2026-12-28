@@ -96,16 +96,16 @@ Zhao_2014_ciprofloxacin <- function() {
     # rendering / OCR artifact in the published table; the surrounding
     # text and the Q row "(CW/1955)^0.75" confirm that V1 and V2 use the
     # fixed exponent 1, not theta1 / theta2.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL (unitless)")   # Zhao 2014 Methods, Covariate analysis
-    e_wt_q  <- fixed(0.75); label("Allometric exponent on Q (unitless)")    # Zhao 2014 Methods, Covariate analysis
-    e_wt_vc <- fixed(1);    label("Allometric exponent on V1 (unitless)")   # Zhao 2014 Methods, Covariate analysis
-    e_wt_vp <- fixed(1);    label("Allometric exponent on V2 (unitless)")   # Zhao 2014 Methods, Covariate analysis
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL (unitless)")   # Zhao 2014 Methods, Covariate analysis
+    cov_wt_q  <- fixed(0.75); label("Allometric exponent on Q (unitless)")    # Zhao 2014 Methods, Covariate analysis
+    cov_wt_vc <- fixed(1);    label("Allometric exponent on V1 (unitless)")   # Zhao 2014 Methods, Covariate analysis
+    cov_wt_vp <- fixed(1);    label("Allometric exponent on V2 (unitless)")   # Zhao 2014 Methods, Covariate analysis
 
     # Covariate effects on CL.
-    e_ga_cl       <-  2.11;     label("Gestational-age power exponent on F_age; reference 27.9 weeks (unitless)")            # Zhao 2014 Table 4 theta5 = 2.11 (RSE 11.9%)
-    e_pna_cl      <-  0.494;    label("Postnatal-age power exponent on F_age; reference 0.8870 months = 27 days (unitless)") # Zhao 2014 Table 4 theta6 = 0.494 (RSE 10.8%)
-    e_creat_cl    <- -0.00335;  label("Serum-creatinine exponential coefficient on CL; from CREAT = 42 (1/(umol/L))")         # Zhao 2014 Table 4 theta7 = -0.00335 (RSE 46.0%)
-    e_inotrope_cl <-  0.708;    label("Multiplicative factor on CL when CONMED_INOTROPE = 1 (unitless)")                     # Zhao 2014 Table 4 theta8 = 0.708 (RSE 10.9%)
+    cov_ga_cl       <-  2.11;     label("Gestational-age power exponent on F_age; reference 27.9 weeks (unitless)")            # Zhao 2014 Table 4 theta5 = 2.11 (RSE 11.9%)
+    cov_pna_cl      <-  0.494;    label("Postnatal-age power exponent on F_age; reference 0.8870 months = 27 days (unitless)") # Zhao 2014 Table 4 theta6 = 0.494 (RSE 10.8%)
+    cov_creat_cl    <- -0.00335;  label("Serum-creatinine exponential coefficient on CL; from CREAT = 42 (1/(umol/L))")         # Zhao 2014 Table 4 theta7 = -0.00335 (RSE 46.0%)
+    cov_inotrope_cl <-  0.708;    label("Multiplicative factor on CL when CONMED_INOTROPE = 1 (unitless)")                     # Zhao 2014 Table 4 theta8 = 0.708 (RSE 10.9%)
 
     # IIV (exponential model). Source paper reports %CV in Table 4;
     # log-normal variance via omega^2 = log(1 + CV^2). No correlation
@@ -129,20 +129,20 @@ Zhao_2014_ciprofloxacin <- function() {
     # Reference 0.8870 months = 27 days / 30.4375 (canonical PNA is in
     # months; see covariateData[[PNA]]$notes).
     pna_ref_months <- 27 / 30.4375
-    f_age <- (GA / 27.9) ^ e_ga_cl * (PNA / pna_ref_months) ^ e_pna_cl
+    f_age <- (GA / 27.9) ^ cov_ga_cl * (PNA / pna_ref_months) ^ cov_pna_cl
 
     # RF = exp((CREAT - 42) * theta7); centered-deviation exponential.
-    f_renal <- exp(e_creat_cl * (CREAT - 42))
+    f_renal <- exp(cov_creat_cl * (CREAT - 42))
 
     # F_inotrope = theta8^CONMED_INOTROPE; multiplicative selection
     # (= 1 when indicator = 0, = theta8 = 0.708 when indicator = 1).
-    f_inotrope <- e_inotrope_cl ^ CONMED_INOTROPE
+    f_inotrope <- cov_inotrope_cl ^ CONMED_INOTROPE
 
     # ----- Individual parameters -----
-    cl <- exp(lcl + etalcl) * (WT / 1.955) ^ e_wt_cl * f_age * f_renal * f_inotrope
-    vc <- exp(lvc + etalvc) * (WT / 1.955) ^ e_wt_vc
-    vp <- exp(lvp + etalvp) * (WT / 1.955) ^ e_wt_vp
-    q  <- exp(lq)           * (WT / 1.955) ^ e_wt_q
+    cl <- exp(lcl + etalcl) * (WT / 1.955) ^ cov_wt_cl * f_age * f_renal * f_inotrope
+    vc <- exp(lvc + etalvc) * (WT / 1.955) ^ cov_wt_vc
+    vp <- exp(lvp + etalvp) * (WT / 1.955) ^ cov_wt_vp
+    q  <- exp(lq)           * (WT / 1.955) ^ cov_wt_q
 
     # ----- Micro-constants -----
     kel <- cl / vc

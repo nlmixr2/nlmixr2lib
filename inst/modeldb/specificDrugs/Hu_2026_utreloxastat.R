@@ -55,7 +55,7 @@ Hu_2026_utreloxastat <- function() {
       reference_category = NULL,
       notes = paste(
         "Amount of a single administration, not the daily total: a 250 mg BID subject carries 250.",
-        "Enters relative bioavailability as the power term (DOSE_UTRELOXASTAT_MG / 250)^e_dose_fdepot.",
+        "Enters relative bioavailability as the power term (DOSE_UTRELOXASTAT_MG / 250)^cov_dose_fdepot.",
         "Hu 2026 states the power form (Methods, 'A power model was used for continuous covariates')",
         "and reports the exponent (Table 3, theta9 = 0.21) but never prints the normalizing dose.",
         "250 mg is adopted here because it is the reference dose of the paper's own covariate forest",
@@ -252,7 +252,7 @@ Hu_2026_utreloxastat <- function() {
     # (500/250)^1.21 = 2.31 against the paper's 0.53 and 2.28.
     # ---------------------------------------------------------------------
     lfdepot              <- fixed(log(1));  label("Relative bioavailability at the reference condition, 250 mg fasted (unitless)")  # Structural anchor: Hu 2026 estimated only relative bioavailability, so absolute F is not identifiable
-    e_fed_lowfat_fdepot  <- 0.36;           label("Additive effect of a low-fat meal on Frel (unitless)")                   # Table 3 theta7 (0.36, ASE 0.071, %RSE 19.48, 90% CI 0.25-0.48); Results: "food increases drug absorption by up to 36% (90%CI: 25% to 48%) for low-fat meals"
+    cov_fed_lowfat_fdepot  <- 0.36;           label("Additive effect of a low-fat meal on Frel (unitless)")                   # Table 3 theta7 (0.36, ASE 0.071, %RSE 19.48, 90% CI 0.25-0.48); Results: "food increases drug absorption by up to 36% (90%CI: 25% to 48%) for low-fat meals"
 
     # Hu 2026 states this effect inconsistently. Table 3 theta8 and the Results
     # section both give 57% (90% CI 42% to 72%); the Discussion's closing summary
@@ -262,8 +262,8 @@ Hu_2026_utreloxastat <- function() {
     # independently: Table 5 reports a steady-state AUC ratio of 1.56 for
     # high-fat versus fasted, which matches 1 + 0.57 = 1.57 and rules out
     # 1 + 0.72 = 1.72. See the vignette's Assumptions and deviations section.
-    e_fed_highfat_fdepot <- 0.57;           label("Additive effect of a high-fat meal on Frel (unitless)")                  # Table 3 theta8 (0.57, ASE 0.092, %RSE 16.19, 90% CI 0.42-0.72); Results: "57% (90%CI: 42% to 72%) for high-fat meals"
-    e_dose_fdepot        <- 0.21;           label("Power exponent on (dose / 250 mg) for Frel (unitless)")                  # Table 3 theta9 (0.21, ASE 0.036, %RSE 17.06, 90% CI 0.15-0.27); Results: "the positive power value for dose levels on relative absorption fraction ... indicated that the absorption fraction increased at higher dose levels"
+    cov_fed_highfat_fdepot <- 0.57;           label("Additive effect of a high-fat meal on Frel (unitless)")                  # Table 3 theta8 (0.57, ASE 0.092, %RSE 16.19, 90% CI 0.42-0.72); Results: "57% (90%CI: 42% to 72%) for high-fat meals"
+    cov_dose_fdepot        <- 0.21;           label("Power exponent on (dose / 250 mg) for Frel (unitless)")                  # Table 3 theta9 (0.21, ASE 0.036, %RSE 17.06, 90% CI 0.15-0.27); Results: "the positive power value for dose levels on relative absorption fraction ... indicated that the absorption fraction increased at higher dose levels"
 
     # ---------------------------------------------------------------------
     # Inter-individual variability. Table 3 reports the two retained etas as
@@ -349,8 +349,8 @@ Hu_2026_utreloxastat <- function() {
     # 5. Relative bioavailability: additive meal terms times a power term on
     #    dose level, normalized at the paper's 250 mg reference condition.
     f(depot) <- exp(lfdepot) *
-      (1 + e_fed_lowfat_fdepot * FED_LOWFAT + e_fed_highfat_fdepot * FED_HIGHFAT) *
-      (DOSE_UTRELOXASTAT_MG / 250)^e_dose_fdepot
+      (1 + cov_fed_lowfat_fdepot * FED_LOWFAT + cov_fed_highfat_fdepot * FED_HIGHFAT) *
+      (DOSE_UTRELOXASTAT_MG / 250)^cov_dose_fdepot
 
     # 6. Observation. Doses are in mg and vc is in L, so central/vc is mg/L =
     #    ug/mL; the factor 1000 converts to the ng/mL that Hu 2026 uses

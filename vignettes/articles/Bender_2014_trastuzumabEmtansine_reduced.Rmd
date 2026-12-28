@@ -63,7 +63,7 @@ comes from Bender 2014
 | `CLd3`    | 60.4 mL/day            | 13.9 mL/day            | Table III |
 | `V3`      | 84.7 mL (CV 27.3%)     | 15.5 mL (CV 16.5%)     | Table III |
 | `CL_DEC`  | 22.0 mL/day (CV 11.9%) | 2.24 mL/day (CV 15.3%) | Table III |
-| Residual  | 9.64% proportional     | 10.9% proportional     | Table III |
+| Residual (additive on log scale) | 9.64% | 10.9% | Table III |
 
 Values in the `ini()` block are expressed in L and L/day (mL and mL/day
 divided by 1000) so that dose in mg and volume in L give concentrations in
@@ -123,8 +123,8 @@ mod_rat <- mod |>
     lq2    = log(0.0139),
     lvp2   = log(0.0155),
     lcldec = log(0.00224),
-    propSd   = 0.109,
-    propSd_Ctt = 0.109
+    expSd   = 0.109,
+    expSd_Ctt = 0.109
   )
 
 rat_dose <- 3  # 10 mg/kg * 0.3 kg typical rat BW
@@ -177,9 +177,8 @@ data.frame(
 - Cynomolgus body weight fixed at 4 kg and rat body weight fixed at 0.3 kg to
   convert paper mg/kg doses to absolute mg inputs; the model itself does not
   scale by body weight, matching the paper's absolute-volume parameterization.
-- Residual error treated as pure proportional in linear space; Bender 2014
-  reports residual error as additive on log-scale, which is equivalent to
-  proportional in nlmixr2's linear space.
+- Residual error is lognormal (`lnorm()`): Bender 2014 reports it as additive
+  on log-transformed concentrations.
 - BSV zeroed out with `rxode2::zeroRe()` for typical-value replication;
   Table III IIV estimates remain available in `ini()` for stochastic
   simulation.

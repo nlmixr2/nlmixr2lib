@@ -68,7 +68,7 @@ covariances.
 | F (`lfdepot`, held at its literature value) | 0.23 | 0.23 | 0.23 | Table 2 / Table S3; `THETA(1) 0.23 FIX` |
 | Lag time (h) (`ltlag`) | 0.766 | 0.533 | 0.546 | Table 2 / Table S3 (0.77 / 0.53 / 0.55); `THETA(7)` |
 | Ka (1/h) (`lka`) | 0.231 | 0.336 | 0.360 (KT) | Table 2 / Table S3 |
-| Ka SPK effect (`e_tx_kidney_pancreas_ka`) | - | - | -0.423 | Table S3 'Ka - SPK' 42.3%; S3 `THETA(9)` |
+| Ka SPK effect (`cov_tx_kidney_pancreas_ka`) | - | - | -0.423 | Table S3 'Ka - SPK' 42.3%; S3 `THETA(9)` |
 | CL (L/h) (`lcl`) | 6.28 | 5.35 | 5.8 | Table 2 / Table S3 |
 | Vc (L) (`lvc`) | 10.9 | 11.8 | 14.0 | Table 2 / Table S3 |
 | Q (L/h) (`lq`) | 20.1 | 14.9 | 16.0 | Table 2 / Table S3 |

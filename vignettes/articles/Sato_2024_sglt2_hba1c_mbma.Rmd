@@ -80,13 +80,13 @@ table below collects them.
 | `emax` | -0.796 | Table 2A; SE 0.071 (Table S3A) |
 | `led50` | log(0.251) | Table 2A; SE 0.0539 (Table S3A) |
 | `lhill` | log(0.662) | Table 2A; SE 0.149 (Table S3A) |
-| `e_hba1c_emax` | 0.438 | Table 2B `exp(0.438 (COV - 8))`; SE 0.0719 |
-| `e_wt_emax` | -0.661 | Table 2B `(COV/81.6)^-0.661`; SE 0.175 |
-| `e_cana_emax` | 0.328 | Table 2B "Cana: 1.33"; theta from Table S3A, SE 0.045 |
-| `e_crcl_emax` | 0.821 | Table 2B `(COV/85.9)^0.821`; SE 0.102 |
-| `e_trt_t2dm_naive_emax` | 0.230 | Table 2B "No: 1.230"; SE 0.081 |
-| `e_t_diag_diab_emax` | -0.025 | Table 2B `1 - 0.025 (COV - 6.6)`; SE 0.0077 |
-| `e_trt_t2dm_addon_pmax` | 0.156 | Table 2B "No: 0.156"; SE 0.0348 |
+| `cov_hba1c_emax` | 0.438 | Table 2B `exp(0.438 (COV - 8))`; SE 0.0719 |
+| `cov_wt_emax` | -0.661 | Table 2B `(COV/81.6)^-0.661`; SE 0.175 |
+| `cov_cana_emax` | 0.328 | Table 2B "Cana: 1.33"; theta from Table S3A, SE 0.045 |
+| `cov_crcl_emax` | 0.821 | Table 2B `(COV/85.9)^0.821`; SE 0.102 |
+| `cov_trt_t2dm_naive_emax` | 0.230 | Table 2B "No: 1.230"; SE 0.081 |
+| `cov_t_diag_diab_emax` | -0.025 | Table 2B `1 - 0.025 (COV - 6.6)`; SE 0.0077 |
+| `cov_trt_t2dm_addon_pmax` | 0.156 | Table 2B "No: 0.156"; SE 0.0348 |
 | ISV omegas + correlation | 0.191, 0.214, 0.785 | Table 2A "ISV (omega)" column |
 | Residual `sigma` | fixed 1 | Sato 2024 Eq. 6 text |
 | `dref_*` (six reference doses) | see below | **Figure 1, digitized** -- not printed anywhere |

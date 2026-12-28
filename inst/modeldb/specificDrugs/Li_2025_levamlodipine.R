@@ -116,8 +116,8 @@ Li_2025_levamlodipine <- function() {
     lvc <- log(3383); label("Apparent volume of distribution V/F (L)") # Table 5 'tvV' = 3383 L; final-model V equation
     lcl <- log(58.76); label("Apparent clearance CL/F at the reference uric acid and eGFR (L/h)") # Table 5 'tvCl' = 58.76 L/h; final-model CL equation
 
-    e_uric_acid_cl <- -0.69; label("Power exponent of serum uric acid on CL/F (unitless)") # Table 5 'dCLdUA' = -0.69; final-model CL equation
-    e_crcl_cl <- 0.95; label("Power exponent of eGFR on CL/F (unitless)") # Table 5 'dCLdeGFR' = 0.95; final-model CL equation
+    cov_uric_acid_cl <- -0.69; label("Power exponent of serum uric acid on CL/F (unitless)") # Table 5 'dCLdUA' = -0.69; final-model CL equation
+    cov_crcl_cl <- 0.95; label("Power exponent of eGFR on CL/F (unitless)") # Table 5 'dCLdeGFR' = 0.95; final-model CL equation
 
     le0 <- log(168); label("Baseline systolic blood pressure E0 (mmHg)") # Table 5 'tvE0' = 168; final-model E0 equation
     limax <- log(31.1); label("Maximal SBP reduction Imax (mmHg)") # Table 5 'tvImax' = 31.1; final-model Imax equation
@@ -139,7 +139,7 @@ Li_2025_levamlodipine <- function() {
     ka <- exp(lka)
     vc <- exp(lvc + etalvc)
     # CL = 58.76 x (UA/311.0)^-0.69 x (eGFR/90.5)^0.95 x exp(nCL)
-    cl <- exp(lcl + etalcl) * (URIC_ACID / 311.0)^e_uric_acid_cl * (CRCL / 90.5)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (URIC_ACID / 311.0)^cov_uric_acid_cl * (CRCL / 90.5)^cov_crcl_cl
 
     e0 <- exp(le0 + etale0)
     imax <- exp(limax + etalimax)

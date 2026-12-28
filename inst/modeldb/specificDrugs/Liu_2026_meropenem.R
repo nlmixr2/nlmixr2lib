@@ -42,7 +42,7 @@ Liu_2026_meropenem <- function() {
         "means of the Chronic Kidney Disease Epidemiology (CKD-EPI) formula', expressed in",
         "mL/min/1.73 m2; serum creatinine was collected at each TDM assessment, so the column",
         "may be time-varying. Table 1 median 97.0 (IQR 80.0-109.0), Results range 17.0-195.6.",
-        "The effect is applied UNCENTERED and EXPONENTIALLY, cl = exp(lcl) * exp(e_crcl_cl *",
+        "The effect is applied UNCENTERED and EXPONENTIALLY, cl = exp(lcl) * exp(cov_crcl_cl *",
         "CRCL), which is the Monolix parameterisation for an untransformed continuous",
         "covariate and the form this group printed verbatim for meropenem in critically ill",
         "patients (modellib('Troisi_2024_meropenem')) and for dalbavancin",
@@ -137,7 +137,7 @@ Liu_2026_meropenem <- function() {
     # ------------------------------------------------------------------
     lcl <- log(4.99); label("Meropenem clearance intercept at CRCL = 0 (L/h)")                         # Table 2: CL = 4.99 L/h (RSE 15.4%; bootstrap median 4.86, 5th-95th 3.95-7.23)
     lvc <- fixed(log(28.5)); label("Meropenem volume of distribution (L)")                             # Table 2: V = 28.5 L, no RSE; Methods: 'Volume of distribution was fixed to 28.5 L, based on Contejean et al.'
-    e_crcl_cl <- 0.009; label("Exponential coefficient of CRCL on CL; uncentered (1/(mL/min/1.73 m^2))") # Table 2: beta_eGFR = 0.009 (RSE 17.7%; bootstrap median 0.0093, 5th-95th 0.0054-0.0115)
+    cov_crcl_cl <- 0.009; label("Exponential coefficient of CRCL on CL; uncentered (1/(mL/min/1.73 m^2))") # Table 2: beta_eGFR = 0.009 (RSE 17.7%; bootstrap median 0.0093, 5th-95th 0.0054-0.0115)
 
     # ------------------------------------------------------------------
     # PD -- indirect turnover model with inhibition of C-RP production,
@@ -176,7 +176,7 @@ Liu_2026_meropenem <- function() {
 
   model({
     # Individual PK parameters; the eGFR effect is exponential and uncentered.
-    cl <- exp(lcl + etalcl) * exp(e_crcl_cl * CRCL)
+    cl <- exp(lcl + etalcl) * exp(cov_crcl_cl * CRCL)
     vc <- exp(lvc + etalvc)
     kel <- cl / vc
 

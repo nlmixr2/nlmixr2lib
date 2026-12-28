@@ -63,19 +63,19 @@ below collects them in one place for review.
 
 | Equation / parameter         | Value           | Source location                                  |
 |------------------------------|-----------------|--------------------------------------------------|
-| `lcl_nonren` = log(CL_NR)    | log(5.84) L/h   | Karaiskos 2015 Table 2 CMS column (11% RSE)      |
-| `e_crcl_cl_renal` = Sl_CRCL  | 0.541           | Karaiskos 2015 Table 2 (16% RSE)                 |
+| `lcl_nonrenal` = log(CL_NR)    | log(5.84) L/h   | Karaiskos 2015 Table 2 CMS column (11% RSE)      |
+| `cov_crcl_cl_renal` = Sl_CRCL  | 0.541           | Karaiskos 2015 Table 2 (16% RSE)                 |
 | `lvc` = log(V1)              | log(1.42) L     | Karaiskos 2015 Table 2 CMS column (13% RSE)      |
 | `lvp` = log(V2)              | log(12.5) L     | Karaiskos 2015 Table 2 CMS column (10% RSE)     |
 | `lq` = log(Q1)               | log(550) L/h    | Karaiskos 2015 Table 2 CMS column (31% RSE)     |
 | `lq_cms2` = log(Q2)          | log(7.75) L/h   | Karaiskos 2015 Table 2 CMS column (11% RSE)     |
 | `lcl_col` = log(CL/fm)       | log(4.99) L/h   | Karaiskos 2015 Table 2 colistin column (25% RSE) |
 | `lvc_col` = log(V/fm)        | log(80.4) L     | Karaiskos 2015 Table 2 colistin column (11% RSE) |
-| `etalcl_nonren` (IIV CMS CL) | 0.02528 (16% CV)| Karaiskos 2015 Table 2 IIV column (37% RSE)     |
+| `etalcl_nonrenal` (IIV CMS CL) | 0.02528 (16% CV)| Karaiskos 2015 Table 2 IIV column (37% RSE)     |
 | `etalcl_col`    (IIV col CL) | 0.40819 (71% CV)| Karaiskos 2015 Table 2 footnote b: derived as 4.52 * eta_CMS scaling factor |
-| `propSd`  (CMS prop SD)      | 0.157           | Karaiskos 2015 Table 2 CMS (6.7% RSE)            |
+| `expSd`  (CMS log-scale SD) | 0.157           | Karaiskos 2015 Table 2 CMS (6.7% RSE)            |
 | `addSd`   (CMS add SD)       | 0.159 umol/L    | Karaiskos 2015 Table 2 CMS (10% RSE)             |
-| `propSd_col` (col prop SD)   | 0.0884          | Karaiskos 2015 Table 2 colistin (13% RSE)        |
+| `expSd_col` (col log SD)    | 0.0884          | Karaiskos 2015 Table 2 colistin (13% RSE)        |
 | `addSd_col`  (col add SD)    | 0.0629 umol/L   | Karaiskos 2015 Table 2 colistin (14% RSE)        |
 | ODE: `d/dt(central)`         | n/a             | Karaiskos 2015 Figure 2 (CMS1 central)           |
 | ODE: `d/dt(peripheral1)`     | n/a             | Karaiskos 2015 Figure 2 (CMS1 peripheral); hydrolysis in peripheral at "same rate constant" per Results page 7243 |
@@ -339,7 +339,7 @@ both inter-patient variability and the residual error).
   (16% CV) by an estimated factor of 4.52 (41% RSE) -- i.e., the colistin
   clearance random effect is constructed as `4.52 * eta_CMS`, giving perfect
   positive correlation between an individual's CMS and colistin clearance
-  random effects. This extraction declares `etalcl_nonren` (16% CV) and
+  random effects. This extraction declares `etalcl_nonrenal` (16% CV) and
   `etalcl_col` (71% CV) as independent random effects with the published
   marginal CVs. This preserves the marginal distributions of both random
   effects but drops the structural correlation. Re-fits should treat the
@@ -348,7 +348,7 @@ both inter-patient variability and the residual error).
 * **Shared eta on CMS nonrenal CL and renal-CL slope.** Karaiskos 2015
   Table 2 reports identical 16% IIV (37% RSE) for `CL_NR,CMS` and `Sl_CRCL`,
   consistent with a single shared eta on a CMS-clearance scale factor. The
-  model applies `etalcl_nonren` to both `cl_nonren` and `e_crcl_cl_renal` to
+  model applies `etalcl_nonrenal` to both `cl_nonrenal` and `cov_crcl_cl_renal` to
   reproduce this construction.
 * **Inter-occasion variability (IOV) omitted.** Karaiskos 2015 Table 2
   reports IOV on `CL_NR,CMS` (40% CV), `Sl_CRCL` (40% CV), `V2` (30% CV),
@@ -361,7 +361,7 @@ both inter-patient variability and the residual error).
   Materials and Methods notes that "Colistimethate and colistin were
   allowed to share one component of the residual error, since both
   compounds were determined from the same sample." The packaged model
-  declares independent additive + proportional errors per output
+  declares an independent combined log-scale error per output
   (`Cc` vs. `Cc_col`); the shared component is dropped.
 * **Bioavailability defaults to F1 = 1 (current study).** Karaiskos 2015
   estimates `F_study1and2 = 0.610` and `F1_study1and2 = 0.892` for the

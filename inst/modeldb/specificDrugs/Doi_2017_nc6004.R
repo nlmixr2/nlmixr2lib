@@ -178,13 +178,13 @@ Doi_2017_nc6004 <- function() {
     # (e.g. Qm 54.4 (22.2-73.7): 0.2959 vs CI-midpoint 0.2962).
     lvc_np <- log(2.69)
     label("Central volume of micellar NC-6004 platinum at 67.8 kg, V1 (L)") # Table 3, TV1 = 2.69 L (typical value at 67.8 kg)
-    e_wt_vc_np <- 0.763
+    cov_wt_vc_np <- 0.763
     label("Power exponent of (WT / 67.8) on V1 (unitless)") # Table 3, Theta(V1-WT) = 0.763
     lvp_np <- log(3.91)
     label("Peripheral volume of micellar NC-6004 platinum, V2 (L)") # Table 3, V2 = 3.91 L (no IIV)
     lcl_np <- log(0.0687)
     label("Clearance of micellar NC-6004 platinum (release into free Pt) at 67.8 kg, CL (L/h)") # Table 3, CL = 0.0687 L/h
-    e_wt_cl_np <- 0.731
+    cov_wt_cl_np <- 0.731
     label("Power exponent of (WT / 67.8) on CL (unitless)") # Table 3, Theta(CL-WT) = 0.731
     lq_np <- log(0.0117)
     label("Intercompartmental clearance of micellar NC-6004 platinum, Q (L/h)") # Table 3, Q = 0.0117 L/h
@@ -200,9 +200,9 @@ Doi_2017_nc6004 <- function() {
     label("Intercompartmental clearance of free platinum, Qm (L/h)") # Table 3, Qm = 9.30 L/h
 
     # Total-platinum assay conversion -- Table 3
-    e_assay_atomic_absorption_cc <- 1.69
+    cov_assay_atomic_absorption_cc <- 1.69
     label("Multiplicative factor on predicted total Pt for AAS- vs ICP-assayed samples (unitless)") # Table 3, 'Difference by method [folds] (AA to ICP)' = 1.69
-    e_assay_atomic_absorption_propsd <- 1.858824
+    cov_assay_atomic_absorption_propsd <- 1.858824
     label("Multiplicative factor on the total-Pt proportional residual SD for AAS- vs ICP-assayed samples (unitless)") # Table 3, residual CV Total Pt (AA) 31.6% / Total Pt (ICP) 17.0% = 0.316 / 0.170
 
     # eGFR indirect-response model -- Table 4 (rates printed per day,
@@ -225,7 +225,7 @@ Doi_2017_nc6004 <- function() {
     etalvp ~ 0.179776 # Table 3, Vm2 IIV 42.4 CV% (24.2-54.9); 0.424^2
     etalcl ~ 0.208849 # Table 3, CLm IIV 45.7 CV% (21.8-60.9); 0.457^2
     etalq ~ 0.295936 # Table 3, Qm IIV 54.4 CV% (22.2-73.7); 0.544^2
-    etae_assay_atomic_absorption_cc ~ 0.044944 # Table 3, AA-to-ICP fold IIV 21.2 CV% (4.8-29.6); 0.212^2
+    etacov_assay_atomic_absorption_cc ~ 0.044944 # Table 3, AA-to-ICP fold IIV 21.2 CV% (4.8-29.6); 0.212^2
     etalrbase ~ 0.070225 # Table 4, GFR0 IIV 26.5 CV%; 0.265^2
     etalkout ~ 0.237169 # Table 4, Kout IIV 48.7 CV%; 0.487^2
     etalic50 ~ 4.481689 # Table 4, IC50 IIV 211.7 CV%; 2.117^2
@@ -241,8 +241,8 @@ Doi_2017_nc6004 <- function() {
   model({
     # Micellar NC-6004 platinum, with allometric body-weight effects
     # (Table 3: V1 = TV1 x (WT/67.8)^Theta, CL = TCL x (WT/67.8)^Theta)
-    vc_np <- exp(lvc_np + etalvc_np) * (WT / 67.8)^e_wt_vc_np
-    cl_np <- exp(lcl_np + etalcl_np) * (WT / 67.8)^e_wt_cl_np
+    vc_np <- exp(lvc_np + etalvc_np) * (WT / 67.8)^cov_wt_vc_np
+    cl_np <- exp(lcl_np + etalcl_np) * (WT / 67.8)^cov_wt_cl_np
     vp_np <- exp(lvp_np)
     q_np <- exp(lq_np + etalq_np)
 
@@ -285,11 +285,11 @@ Doi_2017_nc6004 <- function() {
     egfr(0) <- rbase
     d/dt(egfr) <- kin * (1 - inh) - kout * egfr
 
-    # Total plasma Pt on the ICP scale; AAS rows read e_assay_atomic_absorption_cc x exp(eta)
+    # Total plasma Pt on the ICP scale; AAS rows read cov_assay_atomic_absorption_cc x exp(eta)
     # times the ICP value with a larger proportional residual error
-    cf_atomic_absorption <- e_assay_atomic_absorption_cc * exp(etae_assay_atomic_absorption_cc)
+    cf_atomic_absorption <- cov_assay_atomic_absorption_cc * exp(etacov_assay_atomic_absorption_cc)
     Cc_np <- central_np / vc_np * cf_atomic_absorption^ASSAY_ATOMIC_ABSORPTION
-    propSd_np_eff <- propSd_np * e_assay_atomic_absorption_propsd^ASSAY_ATOMIC_ABSORPTION
+    propSd_np_eff <- propSd_np * cov_assay_atomic_absorption_propsd^ASSAY_ATOMIC_ABSORPTION
 
     # Observed eGFR is the turnover state itself
     egfrObs <- egfr

@@ -62,8 +62,8 @@ Per-parameter origin (also recorded as in-file comments next to each
 | `lvc`     | log(13.0)  | Zhao 2013 Table 2 (`V1/F_ref` = 13.0 L at 17.6 kg) |
 | `lvp`     | log(13.5)  | Zhao 2013 Table 2 (`V2/F` = 13.5 L) |
 | `lq`      | log(2.0)   | Zhao 2013 Table 2 (`Q/F` = 2.0 L/h) |
-| `e_wt_cl` | 0.802      | Zhao 2013 Table 2 (theta_1 allometric exponent on CL/F) |
-| `e_wt_vc` | 0.810      | Zhao 2013 Table 2 (theta_2 allometric exponent on V1/F) |
+| `cov_wt_cl` | 0.802      | Zhao 2013 Table 2 (theta_1 allometric exponent on CL/F) |
+| `cov_wt_vc` | 0.810      | Zhao 2013 Table 2 (theta_2 allometric exponent on V1/F) |
 | `etalcl`  | 0.08763    | Zhao 2013 Table 2 (combined 21.9 % BSV + 20.4 % IOV on CL/F; see Assumptions and deviations) |
 | `etalvc`  | 0.20509    | Zhao 2013 Table 2 (47.7 % CV IIV on V1/F; omega^2 = log(1 + 0.477^2)) |
 | `etalvp`  | 0.28555    | Zhao 2013 Table 2 (57.5 % CV IIV on V2/F; omega^2 = log(1 + 0.575^2)) |

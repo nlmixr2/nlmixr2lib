@@ -60,10 +60,10 @@ samples on day 14.
 | `lvc` | log(13.4) L | Table 3 final model 'V1/F' |
 | `lq` | log(7.95) L/h | Table 3 final model 'thetaQ' (Results text: 7.56; see below) |
 | `lvp` | log(456) L | Table 3 final model 'thetaV2' |
-| `e_creat_cl` | 0.671 | Table 3, 'CL/F = thetaCL*(CRE/0.69)^thetacre' |
-| `e_creat_q` | 0.959 | Table 3, 'Q/F = thetaQ*(CRE/0.69)^thetacre*(WT/50.6)^thetawt' |
-| `e_wt_q` | 1.39 | Table 3, Q/F equation |
-| `e_wt_vp` | 1.47 | Table 3, 'V2/F = thetaV2*(WT/50.6)^thetawt' |
+| `cov_creat_cl` | 0.671 | Table 3, 'CL/F = thetaCL*(CRE/0.69)^thetacre' |
+| `cov_creat_q` | 0.959 | Table 3, 'Q/F = thetaQ*(CRE/0.69)^thetacre*(WT/50.6)^thetawt' |
+| `cov_wt_q` | 1.39 | Table 3, Q/F equation |
+| `cov_wt_vp` | 1.47 | Table 3, 'V2/F = thetaV2*(WT/50.6)^thetawt' |
 | `etalka` | log(0.001^2 + 1) | Table 3 'Ka' CV 0.1% |
 | `etalcl` | log(0.502^2 + 1) | Table 3 'thetaCL' CV 50.2% |
 | `etalvc` | log(0.612^2 + 1) | Table 3 'V1/F' CV 61.2% |

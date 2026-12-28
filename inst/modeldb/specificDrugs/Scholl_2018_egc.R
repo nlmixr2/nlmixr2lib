@@ -127,12 +127,12 @@ Scholl_2018_egc <- function() {
 
     # Covariate effects -- Table 3 EGC rows; implementation from the S6 File
     # EGC $PK block.
-    e_conmed_birthcontrol_vc <- 0.450; label("Vcentral/F multiplier with oral contraceptive use (unitless)") # Table 3 CONCEP = 0.450; S6 File IF (CONTRACEPTIVES.EQ.1) CONCEP=THETA(8)
-    e_snp_abcc2_rs717620_vc <- -0.370; label("Fractional change in Vcentral/F per ABCC2 rs717620 T allele (unitless)") # Table 3 MRP2_rs717620_EGC = -0.370; S6 File V2 = ...*(1+MRP71EFF*MRP71T)
-    e_snp_abcc2_rs3740066_cc_q <- 2.33; label("Q/F multiplier for ABCC2 rs3740066 C/C wild-type carriers (unitless)") # Table 3 MRP2_rs3740066 = 2.33; S6 File IF (MRP37T.EQ.0) MRP37EFF=THETA(10)
-    e_snp_slco1b1_rs2306283_aa_cl <- 0.653; label("CL/F multiplier for SLCO1B1 rs2306283 A/A wild-type carriers (unitless)") # Table 3 OATP1B1_rs2306283 = 0.653; S6 File IF (OATP23T.EQ.0) OATP23EFF=THETA(9)
-    e_snp_ugt1a1_rs8175347_wt_cl <- 0.744; label("CL/F multiplier for UGT1A1 (TA)6/(TA)6 wild-type carriers (unitless)") # Table 3 UGT1A1*28 = 0.744; S6 File IF (UGT.EQ.0) UGTEFF=THETA(12)
-    e_snp_comt_rs4680_hom_fdepot <- 0.760; label("F1 multiplier for COMT rs4680 A/A carriers (unitless)") # Table 3 COMT_rs4680 = 0.760; S6 File IF (COMT.EQ.2) COMTEFF=THETA(13)
+    cov_conmed_birthcontrol_vc <- 0.450; label("Vcentral/F multiplier with oral contraceptive use (unitless)") # Table 3 CONCEP = 0.450; S6 File IF (CONTRACEPTIVES.EQ.1) CONCEP=THETA(8)
+    cov_snp_abcc2_rs717620_vc <- -0.370; label("Fractional change in Vcentral/F per ABCC2 rs717620 T allele (unitless)") # Table 3 MRP2_rs717620_EGC = -0.370; S6 File V2 = ...*(1+MRP71EFF*MRP71T)
+    cov_snp_abcc2_rs3740066_cc_q <- 2.33; label("Q/F multiplier for ABCC2 rs3740066 C/C wild-type carriers (unitless)") # Table 3 MRP2_rs3740066 = 2.33; S6 File IF (MRP37T.EQ.0) MRP37EFF=THETA(10)
+    cov_snp_slco1b1_rs2306283_aa_cl <- 0.653; label("CL/F multiplier for SLCO1B1 rs2306283 A/A wild-type carriers (unitless)") # Table 3 OATP1B1_rs2306283 = 0.653; S6 File IF (OATP23T.EQ.0) OATP23EFF=THETA(9)
+    cov_snp_ugt1a1_rs8175347_wt_cl <- 0.744; label("CL/F multiplier for UGT1A1 (TA)6/(TA)6 wild-type carriers (unitless)") # Table 3 UGT1A1*28 = 0.744; S6 File IF (UGT.EQ.0) UGTEFF=THETA(12)
+    cov_snp_comt_rs4680_hom_fdepot <- 0.760; label("F1 multiplier for COMT rs4680 A/A carriers (unitless)") # Table 3 COMT_rs4680 = 0.760; S6 File IF (COMT.EQ.2) COMTEFF=THETA(13)
 
     # IIV -- Table 3 EGC IIV rows (%CV), omega^2 = (CV/100)^2 (see the EGCG
     # model and the vignette for the convention). Diagonal $OMEGA in the S6
@@ -155,12 +155,12 @@ Scholl_2018_egc <- function() {
     ugt_wt <- 1 - SNP_UGT1A1_RS8175347_HET - SNP_UGT1A1_RS8175347_HOM
 
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * e_snp_slco1b1_rs2306283_aa_cl^oatp23_aa * e_snp_ugt1a1_rs8175347_wt_cl^ugt_wt
-    vc <- exp(lvc + etalvc) * e_conmed_birthcontrol_vc^CONMED_BIRTHCONTROL * (1 + e_snp_abcc2_rs717620_vc * mrp71t)
-    q <- exp(lq + etalq) * e_snp_abcc2_rs3740066_cc_q^mrp37_cc
+    cl <- exp(lcl + etalcl) * cov_snp_slco1b1_rs2306283_aa_cl^oatp23_aa * cov_snp_ugt1a1_rs8175347_wt_cl^ugt_wt
+    vc <- exp(lvc + etalvc) * cov_conmed_birthcontrol_vc^CONMED_BIRTHCONTROL * (1 + cov_snp_abcc2_rs717620_vc * mrp71t)
+    q <- exp(lq + etalq) * cov_snp_abcc2_rs3740066_cc_q^mrp37_cc
     vp <- exp(lvp)
     tlag <- exp(ltlag + etaltlag)
-    fdepot <- exp(lfdepot + etalfdepot) * e_snp_comt_rs4680_hom_fdepot^SNP_COMT_RS4680_HOM
+    fdepot <- exp(lfdepot + etalfdepot) * cov_snp_comt_rs4680_hom_fdepot^SNP_COMT_RS4680_HOM
 
     kel <- cl / vc
     k12 <- q / vc

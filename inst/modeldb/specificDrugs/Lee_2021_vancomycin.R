@@ -69,11 +69,11 @@ Lee_2021_vancomycin <- function() {
     # Allometric (CL) and isometric (V) body-weight exponents, fixed a priori
     # (Abstract: 'using fixed powers (0.75 and 1, respectively, for clearance
     # and volume)'; control stream MOESM3 hard-codes both).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of (WT / 70 kg) on CL (unitless)") # Equation (1) / Equation (3): exponent 0.75, fixed
-    e_wt_vc <- fixed(1); label("Isometric exponent of (WT / 70 kg) on V (unitless)") # Equation (2) / Equation (4): exponent 1, fixed
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of (WT / 70 kg) on CL (unitless)") # Equation (1) / Equation (3): exponent 0.75, fixed
+    cov_wt_vc <- fixed(1); label("Isometric exponent of (WT / 70 kg) on V (unitless)") # Equation (2) / Equation (4): exponent 1, fixed
 
-    e_page_cl <- 0.795; label("Power exponent of (PMA / 31.7 weeks) on CL (unitless)") # Table 2, theta2 = 0.795 (RSE 26%); Equation (1)
-    e_crcl_cl <- 0.741; label("Power exponent of (CLcr / 50.3 mL/min/1.73 m^2) on CL (unitless)") # Table 2, theta3 = 0.741 (RSE 6%); Equation (1)
+    cov_page_cl <- 0.795; label("Power exponent of (PMA / 31.7 weeks) on CL (unitless)") # Table 2, theta2 = 0.795 (RSE 26%); Equation (1)
+    cov_crcl_cl <- 0.741; label("Power exponent of (CLcr / 50.3 mL/min/1.73 m^2) on CL (unitless)") # Table 2, theta3 = 0.741 (RSE 6%); Equation (1)
 
     # ===== Between-subject variability =====
     # Exponential (log-normal) etas on CL and V with an OMEGA BLOCK(2)
@@ -99,8 +99,8 @@ Lee_2021_vancomycin <- function() {
   })
   model({
     # ----- Individual PK parameters (Lee 2021 Equations 1-2) -----
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (PAGE / 31.7)^e_page_cl * (CRCL / 50.3)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (PAGE / 31.7)^cov_page_cl * (CRCL / 50.3)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
 
     # ----- Micro-constant and ODE (NONMEM ADVAN1 TRANS2) -----
     kel <- cl / vc

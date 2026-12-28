@@ -91,12 +91,12 @@ closely, and the paper produced its diagnostics from the NONMEM fit).
 | Emax covariate equation (Eq 3) | n/a | Boucher 2018 page 292, Eq 3 |
 | ET50 covariate equation (Eq 4, log scale) | n/a | Boucher 2018 page 292, Eq 4 |
 | `e0` (E0 baseline, non-flare reference) | 5.20 | Table 2 NONMEM, E0 (nonflare) |
-| `e_flare_e0` (flare shift on E0) | 0.96 | Table 2 NONMEM, dE0 (flare) |
+| `cov_flare_e0` (flare shift on E0) | 0.96 | Table 2 NONMEM, dE0 (flare) |
 | `emax` (Emax, placebo non-flare reference) | -1.16 | Table 2 NONMEM, Emax_p (nonflare) |
-| `e_flare_emax` (flare shift on Emax) | -0.82 | Table 2 NONMEM, dEmax_p (flare) |
-| `e_naproxen_emax` (naproxen shift on Emax) | -0.79 | Table 2 NONMEM, dEmax_n |
+| `cov_flare_emax` (flare shift on Emax) | -0.82 | Table 2 NONMEM, dEmax_p (flare) |
+| `cov_naproxen_emax` (naproxen shift on Emax) | -0.79 | Table 2 NONMEM, dEmax_n |
 | `let50` (Ln ET50, placebo reference) | -0.37 | Table 2 NONMEM, Ln(ET50p); ET50 = exp(-0.37) = 0.69 week |
-| `e_naproxen_et50` (naproxen shift on Ln ET50) | -1.17 | Table 2 NONMEM, Ln(dET50n); naproxen ET50 = exp(-0.37-1.17) = 0.21 week |
+| `cov_naproxen_et50` (naproxen shift on Ln ET50) | -1.17 | Table 2 NONMEM, Ln(dET50n); naproxen ET50 = exp(-0.37-1.17) = 0.21 week |
 | `eta_study_e0` (between-study variance on E0) | 0.3844 | Table 2 NONMEM, s1 = 0.62 (SD); variance = 0.62^2 |
 | `eta_study_emax` (between-study variance on Emax) | 0.5476 | Table 2 NONMEM, s2 = 0.74 (SD); variance = 0.74^2 |
 | `addSd` (residual sigma, FIXED to 1) | 1 | Methods/Eq 1: residual variance SD_ijk^2/n_ijk; sigma fixed to 1 |
@@ -340,7 +340,7 @@ envelope above therefore reflects between-study structural variability only.
 
 * **ET50 parameterized on the log scale.** The paper fit `ln(ET50)` to keep
   ET50 positive. `let50 = -0.37` is the placebo `ln(ET50p)` (ET50 = 0.69
-  week); `e_naproxen_et50 = -1.17` is the additive naproxen shift on the log
+  week); `cov_naproxen_et50 = -1.17` is the additive naproxen shift on the log
   scale, giving naproxen ET50 = exp(-0.37 - 1.17) = 0.21 week. Both ET50
   estimates are below one week, earlier than any post-dose observation in the
   studies (Boucher 2018 Results), so the onset portion of the curve is an

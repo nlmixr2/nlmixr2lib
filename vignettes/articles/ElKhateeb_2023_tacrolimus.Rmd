@@ -88,8 +88,8 @@ structural closed form is the Monolix script (Supplementary File 2).
 | `Pt:p` (13 tissues) | 0.52-1.91 | Supplementary File 3 Table 1 |
 | `Qh` | `0.227 * 187 * WT^0.81` mL/min | Supplementary File 2 |
 | `lclint` | log(5886.7) / log(4350.89) / log(6377.46) | Table 1 Base / eGFR / CKD stage |
-| `e_crcl_clint` | 0.11 per L/h/1.73 m^2 | Table 1 eGFR row (form: see Assumptions) |
-| `e_ckd2_clint` ... `e_ckd5_clint` | -0.047, -0.011, -0.1, -0.19, -0.31 | Table 1 CKD stage rows (sign: see Assumptions) |
+| `cov_crcl_clint` | 0.11 per L/h/1.73 m^2 | Table 1 eGFR row (form: see Assumptions) |
+| `cov_ckd2_clint` ... `cov_ckd5_clint` | -0.047, -0.011, -0.1, -0.19, -0.31 | Table 1 CKD stage rows (sign: see Assumptions) |
 | `etalclint` | 0.32^2 / 0.33^2 / 0.33^2 | Table 1 omega (Monolix SD) |
 | `etaiov_lclint` | 0.2^2 / 0.18^2 / 0.19^2 | Table 1 gamma (Monolix SD) |
 | `propSd` | 0.101 / 0.109 / 0.105 | Not reported; see Assumptions |
@@ -211,10 +211,10 @@ mod_ckd <- readModelDb("ElKhateeb_2023_tacrolimus_ckdstage")
 th_egfr <- rxode2::rxode(mod_egfr)$theta
 th_ckd <- rxode2::rxode(mod_ckd)$theta
 
-clint_egfr <- function(egfr) exp(th_egfr[["lclint"]] + th_egfr[["e_crcl_clint"]] * egfr * 0.06)
+clint_egfr <- function(egfr) exp(th_egfr[["lclint"]] + th_egfr[["cov_crcl_clint"]] * egfr * 0.06)
 stage_coef <- c(
-  "1" = 0, "2" = th_ckd[["e_ckd2_clint"]], "3a" = th_ckd[["e_ckd3a_clint"]],
-  "3b" = th_ckd[["e_ckd3b_clint"]], "4" = th_ckd[["e_ckd4_clint"]], "5" = th_ckd[["e_ckd5_clint"]]
+  "1" = 0, "2" = th_ckd[["cov_ckd2_clint"]], "3a" = th_ckd[["cov_ckd3a_clint"]],
+  "3b" = th_ckd[["cov_ckd3b_clint"]], "4" = th_ckd[["cov_ckd4_clint"]], "5" = th_ckd[["cov_ckd5_clint"]]
 )
 stage_tab <- tibble(
   `CKD stage` = names(stage_coef),

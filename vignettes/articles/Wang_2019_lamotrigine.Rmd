@@ -78,11 +78,11 @@ review.
 | `lka` (Ka) | 1.97 1/h, FIXED | Methods, "Population Pharmacokinetic Modeling"; Table 4 row `K a, 1/h` prints `1.97 FIX` |
 | `lcl` (CL/F) | 1.12 L/h | Table 4, final model (%CV 14.6; bootstrap 95% CI 0.95-1.52) |
 | `lvc` (V/F) | 12.7 L | Table 4, final model (%CV 28.4; bootstrap 95% CI 9.57-20.38) |
-| `e_conmed_vpa_cl` | -0.386 | Table 4 row `theta VPA on CL/F` (%CV 19.1; CI -0.55 to -0.25) |
-| `e_conmed_rif_cl` | 0.647 | Table 4 row `theta RFP on CL/F` (%CV 15.4; CI 0.48-0.86) |
-| `e_snp_slc22a1_rs628031_hom_cl` | -0.525 | Table 4 row `theta SLC22A1-1222 AA on CL/F` (%CV 29.5; CI -0.79 to -0.19) |
-| `e_snp_abcg2_rs2231137_hom_vc` | -0.420 | Table 4 row `theta ABCG2-34 AA on V/F` (%CV 35.5; CI -0.65 to -0.14) |
-| `e_snp_abcb1_2677tt_3435tt_vc` | 1.390 | Table 4 row `theta MDR1-2677 TT + C3435 TT on V/F` (%CV 43.0; CI 0.21-3.25) |
+| `cov_conmed_vpa_cl` | -0.386 | Table 4 row `theta VPA on CL/F` (%CV 19.1; CI -0.55 to -0.25) |
+| `cov_conmed_rif_cl` | 0.647 | Table 4 row `theta RFP on CL/F` (%CV 15.4; CI 0.48-0.86) |
+| `cov_snp_slc22a1_rs628031_hom_cl` | -0.525 | Table 4 row `theta SLC22A1-1222 AA on CL/F` (%CV 29.5; CI -0.79 to -0.19) |
+| `cov_snp_abcg2_rs2231137_hom_vc` | -0.420 | Table 4 row `theta ABCG2-34 AA on V/F` (%CV 35.5; CI -0.65 to -0.14) |
+| `cov_snp_abcb1_2677tt_3435tt_vc` | 1.390 | Table 4 row `theta MDR1-2677 TT + C3435 TT on V/F` (%CV 43.0; CI 0.21-3.25) |
 | `etalcl` | 0.02284 = log(1 + 0.152^2) | Table 4 row `CL INTER VAR, %` final = 15.2 |
 | `etalvc` | 0.03961 = log(1 + 0.201^2) | Table 4 row `V INTER VAR, %` final = 20.1 |
 | `addSd` | 0.797 mg/L | Table 4 row `Additive error, mg/L` final (%CV 31.0; CI 0.28-1.35) |
@@ -145,10 +145,10 @@ cov_check <- tibble::tibble(
     "ABCG2-34AA on V/F", "MDR1-2677TT+3435TT on V/F"
   ),
   coefficient = c(
-    th[["e_conmed_vpa_cl"]], th[["e_conmed_rif_cl"]],
-    th[["e_snp_slc22a1_rs628031_hom_cl"]],
-    th[["e_snp_abcg2_rs2231137_hom_vc"]],
-    th[["e_snp_abcb1_2677tt_3435tt_vc"]]
+    th[["cov_conmed_vpa_cl"]], th[["cov_conmed_rif_cl"]],
+    th[["cov_snp_slc22a1_rs628031_hom_cl"]],
+    th[["cov_snp_abcg2_rs2231137_hom_vc"]],
+    th[["cov_snp_abcb1_2677tt_3435tt_vc"]]
   ),
   factor = 1 + coefficient,
   published_pct_change = c(-38.5, 64.7, -52.5, -42.0, 136)
@@ -176,7 +176,7 @@ stopifnot(
 # Discussion: "when VPA and RFP were administered together with LTG, the effect
 # on the CL/F of LTG was offset." That is only true of a MULTIPLICATIVE
 # combination -- it is the arithmetic that fixes the covariate model's form.
-offset_factor <- (1 + th[["e_conmed_vpa_cl"]]) * (1 + th[["e_conmed_rif_cl"]])
+offset_factor <- (1 + th[["cov_conmed_vpa_cl"]]) * (1 + th[["cov_conmed_rif_cl"]])
 offset_factor
 stopifnot(abs(offset_factor - 1) < 0.02)
 ```
@@ -381,12 +381,12 @@ ka_ref <- exp(th[["lka"]])
 analytic <- patient_types |>
   dplyr::mutate(
     cl = exp(th[["lcl"]]) *
-      (1 + th[["e_conmed_vpa_cl"]] * CONMED_VPA) *
-      (1 + th[["e_conmed_rif_cl"]] * CONMED_RIF) *
-      (1 + th[["e_snp_slc22a1_rs628031_hom_cl"]] * SNP_SLC22A1_RS628031_HOM),
+      (1 + th[["cov_conmed_vpa_cl"]] * CONMED_VPA) *
+      (1 + th[["cov_conmed_rif_cl"]] * CONMED_RIF) *
+      (1 + th[["cov_snp_slc22a1_rs628031_hom_cl"]] * SNP_SLC22A1_RS628031_HOM),
     vc = exp(th[["lvc"]]) *
-      (1 + th[["e_snp_abcg2_rs2231137_hom_vc"]] * SNP_ABCG2_RS2231137_HOM) *
-      (1 + th[["e_snp_abcb1_2677tt_3435tt_vc"]] *
+      (1 + th[["cov_snp_abcg2_rs2231137_hom_vc"]] * SNP_ABCG2_RS2231137_HOM) *
+      (1 + th[["cov_snp_abcb1_2677tt_3435tt_vc"]] *
         SNP_ABCB1_RS2032582_HOM * SNP_ABCB1_RS1045642_HOM),
     kel = cl / vc,
     cmin = 100 * ka_ref / (vc * (ka_ref - kel)) *

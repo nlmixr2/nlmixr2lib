@@ -1,0 +1,9 @@
+names:
+- ADAS_cog
+role: ADAS-cog cognitive PD endpoint.
+example_models:
+- Holford_1992_tacrine.R
+- Lehr_2010_tesofensine.R
+- Samtani_2015_bapineuzumab_adascog.R
+gloss: canonical Alzheimer Disease Assessment Scale - cognitive subscale
+section: Paper-specific PD-endpoint output states

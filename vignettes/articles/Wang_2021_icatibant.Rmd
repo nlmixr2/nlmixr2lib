@@ -61,13 +61,13 @@ readModelDb("Wang_2021_icatibant")()$population
 | `lvc` | log(20.4) L | Table 2 |
 | `lq` (Clp/F) | log(0.398) L/h | Table 2 |
 | `lvp` | log(1.75) L | Table 2 |
-| `e_wt_cl_q` | 0.516 | Table 2, (weight/70)^0.516 on Cl/F and Clp/F |
-| `e_wt_vc_vp` | 0.671 | Table 2, (weight/70)^0.671 on Vc/F and Vp/F |
-| `e_age_cl` | -0.0107 per year | Table 2, 1 + (-0.0107 x [age - 25]); Table S5 footnote a |
-| `e_sexf_cl` | log(0.882) | Table 2, x 0.882 if female |
-| `e_dis_hae_acute_cl` | log(0.911) | Table 2, x 0.911 if HAE attack |
-| `e_sexf_vc` | log(0.855) | Table 2, x 0.855 if female |
-| `e_nonwhite_vc` | log(1.11) | Table 2, x 1.11 if nonwhite |
+| `cov_wt_cl_q` | 0.516 | Table 2, (weight/70)^0.516 on Cl/F and Clp/F |
+| `cov_wt_vc_vp` | 0.671 | Table 2, (weight/70)^0.671 on Vc/F and Vp/F |
+| `cov_age_cl` | -0.0107 per year | Table 2, 1 + (-0.0107 x [age - 25]); Table S5 footnote a |
+| `cov_sexf_cl` | log(0.882) | Table 2, x 0.882 if female |
+| `cov_dis_hae_acute_cl` | log(0.911) | Table 2, x 0.911 if HAE attack |
+| `cov_sexf_vc` | log(0.855) | Table 2, x 0.855 if female |
+| `cov_nonwhite_vc` | log(1.11) | Table 2, x 1.11 if nonwhite |
 | Categorical effects enter as exp(effect) | n/a | Table S5 footnote a |
 | `etalka`, `etaltlag`, `etalcl`, `etalvc`, `etalq`, `etalvp` | 0.1174, 0.2694, 0.05025, 0.06986, 0.7711, 0.2550 | Table 2 BSV 35.3, 55.6, 22.7, 26.9, 107.8, 53.9%; omega^2 = log(CV^2 + 1) |
 | `propSd` | 0.130 | Table 2, proportional error 13.0% |
@@ -97,7 +97,7 @@ alpha <- (s + sqrt(s^2 - 4 * k10 * k21)) / 2
 beta <- (s - sqrt(s^2 - 4 * k10 * k21)) / 2
 
 cl_ratio <- function(wt, age) {
-  (wt / 70)^th[["e_wt_cl_q"]] * (1 + th[["e_age_cl"]] * (age - 25))
+  (wt / 70)^th[["cov_wt_cl_q"]] * (1 + th[["cov_age_cl"]] * (age - 25))
 }
 
 checks <- tibble::tribble(
@@ -109,9 +109,9 @@ checks <- tibble::tribble(
   "CL/F ratio, 60 kg vs 70 kg (weight only)", 1 - 0.07, cl_ratio(60, 25),
   "CL/F ratio, age 10 vs 25 y (age only)", 1 + 0.16, cl_ratio(70, 10),
   "CL/F ratio, age 45 vs 25 y (age only)", 1 - 0.20, cl_ratio(70, 45),
-  "CL/F ratio, female vs male", 1 - 0.12, exp(th[["e_sexf_cl"]]),
-  "CL/F ratio, HAE attack vs none", 1 - 0.09, exp(th[["e_dis_hae_acute_cl"]]),
-  "Vc/F ratio, non-White vs White", 1 + 0.11, exp(th[["e_nonwhite_vc"]])
+  "CL/F ratio, female vs male", 1 - 0.12, exp(th[["cov_sexf_cl"]]),
+  "CL/F ratio, HAE attack vs none", 1 - 0.09, exp(th[["cov_dis_hae_acute_cl"]]),
+  "Vc/F ratio, non-White vs White", 1 + 0.11, exp(th[["cov_nonwhite_vc"]])
 ) |>
   mutate(pct_diff = 100 * (model / paper - 1))
 

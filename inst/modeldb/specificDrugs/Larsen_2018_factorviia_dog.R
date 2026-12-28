@@ -77,10 +77,10 @@ Larsen_2018_factorviia_dog <- function() {
     lvp <- log(200)              ; label("Peripheral volume of distribution (mL)")         # Table 2 Dog V2 = 200 mL [RSE 11%]
     lq  <- log(55.6)             ; label("Inter-compartmental clearance (mL/h)")           # Table 2 Dog Q  = 55.6 mL/h [RSE 31%]
 
-    e_wt_vc <- fixed(1)          ; label("Allometric exponent on Vc (unitless)")           # Larsen 2018 Eq. 2
-    e_wt_cl <- fixed(0.75)       ; label("Allometric exponent on CL (unitless)")           # Larsen 2018 Eq. 2
-    e_wt_vp <- fixed(1)          ; label("Allometric exponent on Vp (unitless)")           # Larsen 2018 Eq. 2
-    e_wt_q  <- fixed(0.75)       ; label("Allometric exponent on Q (unitless)")            # Larsen 2018 Eq. 2
+    cov_wt_vc <- fixed(1)          ; label("Allometric exponent on Vc (unitless)")           # Larsen 2018 Eq. 2
+    cov_wt_cl <- fixed(0.75)       ; label("Allometric exponent on CL (unitless)")           # Larsen 2018 Eq. 2
+    cov_wt_vp <- fixed(1)          ; label("Allometric exponent on Vp (unitless)")           # Larsen 2018 Eq. 2
+    cov_wt_q  <- fixed(0.75)       ; label("Allometric exponent on Q (unitless)")            # Larsen 2018 Eq. 2
 
     # IIV: V (25.8% CV) and CL (34.7% CV). Independent (no block correlation reported).
     etalvc ~ 0.064442            # Table 2 Dog IIV on V  = 25.8% [RSE 23%, shrinkage 0.1%]
@@ -90,10 +90,10 @@ Larsen_2018_factorviia_dog <- function() {
   })
 
   model({
-    vc <- exp(lvc + etalvc) * (WT / 12.8)^e_wt_vc
-    cl <- exp(lcl + etalcl) * (WT / 12.8)^e_wt_cl
-    vp <- exp(lvp)          * (WT / 12.8)^e_wt_vp
-    q  <- exp(lq)           * (WT / 12.8)^e_wt_q
+    vc <- exp(lvc + etalvc) * (WT / 12.8)^cov_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 12.8)^cov_wt_cl
+    vp <- exp(lvp)          * (WT / 12.8)^cov_wt_vp
+    q  <- exp(lq)           * (WT / 12.8)^cov_wt_q
 
     kel <- cl / vc
     k12 <- q  / vc

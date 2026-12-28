@@ -77,9 +77,9 @@ periods were pooled and treated as two occasions.
 | `lvc` (V/F, L) | Table 3 | 36.2 / 33.2 (female) / 36.2 |
 | `lvmax` (Vmax/F, mg/h) | Table 3 | 190 / 157 (female) / 191 |
 | `lkm` (Km, mg/L) | Table 3 | 20.1 / 20.2 / 20.4 |
-| `e_ffm_vc`, `e_ffm_vmax` | Table 3, both fixed | 1, 0.75 / -- / -- |
-| `e_wt_vc` | Table 3, fixed | -- / 1 / -- |
-| `e_sexm_vc`, `e_sexm_vmax` | Table 3 | -- / 0.190, 0.420 / -- |
+| `cov_ffm_vc`, `cov_ffm_vmax` | Table 3, both fixed | 1, 0.75 / -- / -- |
+| `cov_wt_vc` | Table 3, fixed | -- / 1 / -- |
+| `cov_sexm_vc`, `cov_sexm_vmax` | Table 3 | -- / 0.190, 0.420 / -- |
 | Covariate form `PK_pop * (COV / weighted mean)^beta` | Eq. 1 | -- |
 | FFM, Janmahasatian with BMI | Eqs. 2-3 | -- |
 | `etalvmax` (IIV Vmax/F, omega) | Table 3 | 0.185 / 0.197 / 0.390 |
@@ -413,7 +413,7 @@ typ_auc <- function(mod) {
     summarise(auc = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2), .groups = "drop")
 }
 mod_sexwt_linear <- rxode2::rxode2(mod_sexwt) |>
-  rxode2::ini(e_sexm_vc = log(1.19), e_sexm_vmax = log(1.42))
+  rxode2::ini(cov_sexm_vc = log(1.19), cov_sexm_vmax = log(1.42))
 sex_reading <- bind_rows(
   typ_auc(mod_sexwt) |> mutate(model = "Sex + BW, exp(beta) (shipped)"),
   typ_auc(mod_sexwt_linear) |> mutate(model = "Sex + BW, 1 + beta"),
@@ -462,7 +462,7 @@ sex_reading |>
   Likewise, the FFM model's male/female ratio of typical Vmax/F at the
   per-sex median FFM, (63 / 39.2)^0.75 = 1.43, is close to 1.42. The two
   models are separate fits, so this is not decisive. To use the linear
-  reading, replace `e_sexm_vc` with `log(1.19)` and `e_sexm_vmax` with
+  reading, replace `cov_sexm_vc` with `log(1.19)` and `cov_sexm_vmax` with
   `log(1.42)`.
 * **Random effects are Monolix omegas.** Table 3 prints the random
   effects under "CV %". They are encoded as omega, the SD of the

@@ -1,0 +1,14 @@
+names:
+- dm3411
+role: DM-3411, the MAJOR circulating metabolite of brexpiprazole, formed mainly by
+  CYP3A4 with a CYP2D6 contribution and not believed to contribute to the pharmacological
+  effect. Followed in plasma alongside the parent and DM-3412 in joint parent + two-metabolite
+  popPK models. Used as the metabolite suffix on the `central_dm3411` compartment,
+  the `lcl_form_dm3411` / `lvc_dm3411` / `lcl_dm3411` parameters, the `cov_bmi_vc_dm3411`
+  covariate effect, the `Cc_dm3411` output, and the `propSd_dm3411` residual SD. Paired
+  with `dm3412`, the minor CYP2D6-formed metabolite; the two are distinguished only
+  by the final digit, so read the digit carefully -- DM-3411 carries roughly 34% of
+  parent exposure whereas DM-3412 carries roughly 5%.
+example_models: Frederiksen_2023_brexpiprazole.R
+gloss: canonical DM-3411 brexpiprazole-metabolite suffix
+section: Metabolite / sibling-drug / payload suffixes

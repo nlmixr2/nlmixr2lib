@@ -81,7 +81,7 @@ ObrinkHansen_2015_piperacillin <- function() {
     # Methods. The Table 2 footnote is explicit: CL_i = CL + beta_Pcrea *
     # (CREAT - 170). Higher plasma creatinine (worse renal function) lowers
     # CL; the negative coefficient reproduces this.
-    e_creat_cl <- -0.011; label("Additive effect of plasma creatinine on CL ((L/h)/(umol/L))")  # Table 2: beta_Pcrea = -0.011 (RSE 11.9%)
+    cov_creat_cl <- -0.011; label("Additive effect of plasma creatinine on CL ((L/h)/(umol/L))")  # Table 2: beta_Pcrea = -0.011 (RSE 11.9%)
 
     # ===== Reference covariate values (Obrink-Hansen 2015 Table 1 cohort median) =====
     creat_ref <- 170; label("Reference plasma creatinine; cohort median (umol/L)")  # Table 1 + Table 2 footnote: median 170 umol/L
@@ -105,7 +105,7 @@ ObrinkHansen_2015_piperacillin <- function() {
     # Additive linear creatinine effect on CL (Table 2 footnote):
     #   CL_i = (TVCL + beta_Pcrea * (CREAT - 170)) * exp(eta_CL).
     # eta_CL is applied multiplicatively on the linear scale (log-normal IIV).
-    cl <- (exp(lcl) + e_creat_cl * (CREAT - creat_ref)) * exp(etalcl)
+    cl <- (exp(lcl) + cov_creat_cl * (CREAT - creat_ref)) * exp(etalcl)
     vc <- exp(lvc + etalvc)
     q  <- exp(lq)
     vp <- exp(lvp)

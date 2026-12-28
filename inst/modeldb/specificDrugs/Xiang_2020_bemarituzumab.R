@@ -135,10 +135,10 @@ Xiang_2020_bemarituzumab <- function() {
 
     # Covariate effects (Equations 3 and 4 with ln() of the normalised covariate;
     # see the vignette section 'Form of the covariate equations').
-    e_wt_cl <- 0.601; label("Power exponent of WT/61 on CL (unitless)") # Table 2, row 'Influence of body weight on CL' = 0.601 (19.5%)
-    e_alb_cl <- -0.776; label("Power exponent of ALB/3.7 g/dL on CL (unitless)") # Table 2, row 'Influence of albumin on CL' = -0.776 (19.9%)
-    e_wt_vc <- 0.303; label("Power exponent of WT/61 on Vc (unitless)") # Table 2, row 'Influence of body weight on V c' = 0.303 (24.8%)
-    e_sexf_vc <- -0.191; label("Log-scale shift in Vc for females (unitless)") # Table 2, row 'Influence of sex on V c' = -0.191 (23.4%)
+    cov_wt_cl <- 0.601; label("Power exponent of WT/61 on CL (unitless)") # Table 2, row 'Influence of body weight on CL' = 0.601 (19.5%)
+    cov_alb_cl <- -0.776; label("Power exponent of ALB/3.7 g/dL on CL (unitless)") # Table 2, row 'Influence of albumin on CL' = -0.776 (19.9%)
+    cov_wt_vc <- 0.303; label("Power exponent of WT/61 on Vc (unitless)") # Table 2, row 'Influence of body weight on V c' = 0.303 (24.8%)
+    cov_sexf_vc <- -0.191; label("Log-scale shift in Vc for females (unitless)") # Table 2, row 'Influence of sex on V c' = -0.191 (23.4%)
 
     # IIV. Table 2 prints the diagonals as percentages and the CL-Vc
     # off-diagonal as a bare covariance (0.0141); a covariance only exists on
@@ -158,8 +158,8 @@ Xiang_2020_bemarituzumab <- function() {
     # Albumin: canonical column is g/L; the model was calibrated on g/dL.
     alb_gdL <- ALB * 0.1
 
-    cl <- exp(lcl + e_wt_cl * log(WT / 61) + e_alb_cl * log(alb_gdL / 3.7) + etalcl)
-    vc <- exp(lvc + e_wt_vc * log(WT / 61) + e_sexf_vc * SEXF + etalvc)
+    cl <- exp(lcl + cov_wt_cl * log(WT / 61) + cov_alb_cl * log(alb_gdL / 3.7) + etalcl)
+    vc <- exp(lvc + cov_wt_vc * log(WT / 61) + cov_sexf_vc * SEXF + etalvc)
     q <- exp(lq)
     vp <- exp(lvp + etalvp)
     vmax <- exp(lvmax + etalvmax)

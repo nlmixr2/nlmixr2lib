@@ -52,7 +52,7 @@ Oniki_2018_nafld_risk <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male)",
-      notes = "Used as a logit-additive shift on logit_max (B = e_sexf_lmax when SEXF = 1, B = 0 when SEXF = 0); female subjects have a higher Emax of the logit-of-NAFLD curve than males at the same BMI and other covariates (Oniki 2018 Eq. 3 / Figure 2b).",
+      notes = "Used as a logit-additive shift on logit_max (B = cov_sexf_lmax when SEXF = 1, B = 0 when SEXF = 0); female subjects have a higher Emax of the logit-of-NAFLD curve than males at the same BMI and other covariates (Oniki 2018 Eq. 3 / Figure 2b).",
       source_name = "GENDER"
     ),
     PNPLA3_CG = list(
@@ -76,7 +76,7 @@ Oniki_2018_nafld_risk <- function() {
       units = "%",
       type = "continuous",
       reference_category = NULL,
-      notes = "Used via a power form (HBA1C / 5.88)^e_hba1c_bmi50 on the (BMI50 - 17) half-saturation offset (Oniki 2018 Eq. 4 / Figure 2c). Centring value 5.88% is the dataset baseline mean (pooled across DsbA-L genotypes per Table 1: weighted mean of 5.80, 5.88, 5.91 is approximately 5.83-5.88).",
+      notes = "Used via a power form (HBA1C / 5.88)^cov_hba1c_bmi50 on the (BMI50 - 17) half-saturation offset (Oniki 2018 Eq. 4 / Figure 2c). Centring value 5.88% is the dataset baseline mean (pooled across DsbA-L genotypes per Table 1: weighted mean of 5.80, 5.88, 5.91 is approximately 5.83-5.88).",
       source_name = "HbA1c"
     ),
     HDLC = list(
@@ -84,7 +84,7 @@ Oniki_2018_nafld_risk <- function() {
       units = "mg/dL",
       type = "continuous",
       reference_category = NULL,
-      notes = "Used as a linear-deviation effect on logit_max: (HDLC - 69.4) * e_hdlc_lmax (Oniki 2018 Eq. 3 / Figure 2b). Centring value 69.4 mg/dL is the dataset baseline mean (pooled across DsbA-L genotypes per Table 1: weighted mean of 69.7, 68.8, 71.2 is approximately 69.4). Lower HDLC corresponds to higher Emax of the logit (the regression coefficient e_hdlc_lmax = -0.0603 is negative).",
+      notes = "Used as a linear-deviation effect on logit_max: (HDLC - 69.4) * cov_hdlc_lmax (Oniki 2018 Eq. 3 / Figure 2b). Centring value 69.4 mg/dL is the dataset baseline mean (pooled across DsbA-L genotypes per Table 1: weighted mean of 69.7, 68.8, 71.2 is approximately 69.4). Lower HDLC corresponds to higher Emax of the logit (the regression coefficient cov_hdlc_lmax = -0.0603 is negative).",
       source_name = "HDL"
     ),
     LDLC = list(
@@ -92,10 +92,12 @@ Oniki_2018_nafld_risk <- function() {
       units = "mg/dL",
       type = "continuous",
       reference_category = NULL,
-      notes = "Used as a linear-deviation effect on logit_max: (LDLC - 120) * e_ldlc_lmax (Oniki 2018 Eq. 3 / Figure 2b). Centring value 120 mg/dL approximates the dataset baseline mean (pooled across DsbA-L genotypes per Table 1: weighted mean of 125.9, 125.5, 121.0 is approximately 125 mg/dL; the source NONMEM stream centres on 120 mg/dL exactly, which is the upper bound of the optimal LDLC clinical reference range).",
+      notes = "Used as a linear-deviation effect on logit_max: (LDLC - 120) * cov_ldlc_lmax (Oniki 2018 Eq. 3 / Figure 2b). Centring value 120 mg/dL approximates the dataset baseline mean (pooled across DsbA-L genotypes per Table 1: weighted mean of 125.9, 125.5, 121.0 is approximately 125 mg/dL; the source NONMEM stream centres on 120 mg/dL exactly, which is the upper bound of the optimal LDLC clinical reference range).",
       source_name = "LDL"
     )
   )
+
+  paper_specific_parameters <- c("base_logit")
 
   population <- list(
     species = "human",
@@ -159,20 +161,20 @@ Oniki_2018_nafld_risk <- function() {
     # ----- Covariate-effect parameters (Eqs. 3, 4) -----
     # PNPLA3 multiplicative factors on (BMI50 - 17): PNPLA3 C/G and G/G
     # both reduce (BMI50 - 17) (leftward-shift the sigmoid).
-    e_pnpla3_cg_bmi50  <- 0.761            ; label("Multiplicative factor on (BMI50 - 17) for PNPLA3 C/G heterozygote; vs C/C reference (unitless)")  # s011 .lst THETA(5) PNPLA3=1
-    e_pnpla3_gg_bmi50  <- 0.592            ; label("Multiplicative factor on (BMI50 - 17) for PNPLA3 G/G homozygote; vs C/C reference (unitless)")    # s011 .lst THETA(6) PNPLA3=2
+    cov_pnpla3_cg_bmi50  <- 0.761            ; label("Multiplicative factor on (BMI50 - 17) for PNPLA3 C/G heterozygote; vs C/C reference (unitless)")  # s011 .lst THETA(5) PNPLA3=1
+    cov_pnpla3_gg_bmi50  <- 0.592            ; label("Multiplicative factor on (BMI50 - 17) for PNPLA3 G/G homozygote; vs C/C reference (unitless)")    # s011 .lst THETA(6) PNPLA3=2
 
     # Sex additive shift on logit_max.
-    e_sexf_lmax        <- 1.02             ; label("Logit-additive shift on logit_max for female sex; vs male reference (unitless)")  # s011 .lst THETA(7) GENDER
+    cov_sexf_lmax        <- 1.02             ; label("Logit-additive shift on logit_max for female sex; vs male reference (unitless)")  # s011 .lst THETA(7) GENDER
 
     # HDL-C linear-deviation slope on logit_max, centred on 69.4 mg/dL.
-    e_hdlc_lmax        <- -0.0603          ; label("Slope on logit_max per (HDLC - 69.4) mg/dL (1/(mg/dL))")  # s011 .lst THETA(8) HDL
+    cov_hdlc_lmax        <- -0.0603          ; label("Slope on logit_max per (HDLC - 69.4) mg/dL (1/(mg/dL))")  # s011 .lst THETA(8) HDL
 
     # HbA1c power exponent on (BMI50 - 17), centred on 5.88%.
-    e_hba1c_bmi50      <- -3.34            ; label("Power exponent for (HBA1C / 5.88) on (BMI50 - 17) (unitless)")  # s011 .lst THETA(9) HbA1c
+    cov_hba1c_bmi50      <- -3.34            ; label("Power exponent for (HBA1C / 5.88) on (BMI50 - 17) (unitless)")  # s011 .lst THETA(9) HbA1c
 
     # LDL-C linear-deviation slope on logit_max, centred on 120 mg/dL.
-    e_ldlc_lmax        <- 0.00922          ; label("Slope on logit_max per (LDLC - 120) mg/dL (1/(mg/dL))")  # s011 .lst THETA(10) LDL
+    cov_ldlc_lmax        <- 0.00922          ; label("Slope on logit_max per (LDLC - 120) mg/dL (1/(mg/dL))")  # s011 .lst THETA(10) LDL
 
     # ----- Between-subject variability -----
     # NONMEM: $OMEGA 0 FIX ; ETA(1). The source paper does not estimate
@@ -204,20 +206,20 @@ Oniki_2018_nafld_risk <- function() {
     # IF/ELSE branches collapse to the closed-form expression below.
     # When both indicators are 0 (C/C reference) pnpla3_mult = 1.
     pnpla3_mult <- (1 - PNPLA3_CG - PNPLA3_GG) * 1 +
-                   PNPLA3_CG * e_pnpla3_cg_bmi50 +
-                   PNPLA3_GG * e_pnpla3_gg_bmi50
+                   PNPLA3_CG * cov_pnpla3_cg_bmi50 +
+                   PNPLA3_GG * cov_pnpla3_gg_bmi50
 
     # ----- (BMI50 - 17) individual offset (Oniki 2018 Eq. 4) -----
     # NONMEM: LGT50 = THETA(2) * A * ((HbA1c / 5.88) ** THETA(9))
-    bmi50_m17_i <- bmi50_m17 * pnpla3_mult * (HBA1C / 5.88)^e_hba1c_bmi50
+    bmi50_m17_i <- bmi50_m17 * pnpla3_mult * (HBA1C / 5.88)^cov_hba1c_bmi50
 
     # ----- logit_max individual (Oniki 2018 Eq. 3) -----
     # NONMEM: LGTMAX = THETA(3) + (HDL - 69.4) * THETA(8) + B + (LDL - 120) * THETA(10)
     # where B = 0 if GENDER == 0 (male), B = THETA(7) if GENDER == 1 (female).
     logit_max_i <- logit_max_base +
-                   (HDLC - 69.4) * e_hdlc_lmax +
-                   SEXF * e_sexf_lmax +
-                   (LDLC - 120) * e_ldlc_lmax
+                   (HDLC - 69.4) * cov_hdlc_lmax +
+                   SEXF * cov_sexf_lmax +
+                   (LDLC - 120) * cov_ldlc_lmax
 
     # ----- Clamp BMI to [17, 30] kg/m^2 (source dataset column BMI_A) -----
     # NONMEM: BMI < 17 -> BMI_A = 17; BMI > 30 -> BMI_A = 30.

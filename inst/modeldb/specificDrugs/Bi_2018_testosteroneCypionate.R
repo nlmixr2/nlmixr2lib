@@ -102,11 +102,11 @@ Bi_2018_testosteroneCypionate <- function() {
     hill_te <- 1.18; label("Hill coefficient for LH up-regulation of testosterone secretion (unitless)") # Table 2, 'Lambda (k)' 1.18
 
     # --- Testosterone PK covariate effects (Bi 2018 Table 2; forms and centring from Supplementary S6) ---
-    e_bwt_cl <- 0.785; label("Power exponent of (WT_BASE / 85) on CL (unitless)") # Table 2, 'h BWT-CL' 0.785
-    e_dwt_cl <- 0.016; label("Coefficient on (WT - WT_BASE - 2.90) in the exponential CL term (1/kg)") # Table 2, 'h CWT-CL' 0.016
-    e_bwt_vc <- 1.71; label("Power exponent of (WT_BASE / 85) on V (unitless)") # Table 2, 'h BWT-V' 1.71
-    e_balb_vc <- -1.55; label("Power exponent of (ALB_BASE / 4.60 g/dL) on V (unitless)") # Table 2, 'h Balbumin-V' -1.55
-    e_dalb_vc <- -0.27; label("Coefficient on (ALB - ALB_BASE + 0.2 g/dL) in the linear V term (dL/g)") # Table 2, 'h Calbumin-V' -0.27
+    cov_bwt_cl <- 0.785; label("Power exponent of (WT_BASE / 85) on CL (unitless)") # Table 2, 'h BWT-CL' 0.785
+    cov_dwt_cl <- 0.016; label("Coefficient on (WT - WT_BASE - 2.90) in the exponential CL term (1/kg)") # Table 2, 'h CWT-CL' 0.016
+    cov_bwt_vc <- 1.71; label("Power exponent of (WT_BASE / 85) on V (unitless)") # Table 2, 'h BWT-V' 1.71
+    cov_balb_vc <- -1.55; label("Power exponent of (ALB_BASE / 4.60 g/dL) on V (unitless)") # Table 2, 'h Balbumin-V' -1.55
+    cov_dalb_vc <- -0.27; label("Coefficient on (ALB - ALB_BASE + 0.2 g/dL) in the linear V term (dL/g)") # Table 2, 'h Calbumin-V' -0.27
 
     # --- LH30 indirect response (Bi 2018 Table 3, LH block) ---
     lkin_lh <- log(1.7); label("Zero-order LH30 synthesis rate (IU/L/day)") # Table 3, Kin 1.7
@@ -117,8 +117,8 @@ Bi_2018_testosteroneCypionate <- function() {
     lke0 <- log(0.0321); label("Effect-compartment equilibration rate constant (1/day)") # Table 3, ke0 0.0321
 
     # --- LH30 covariate effects (Bi 2018 Table 3; forms and references from Supplementary S6) ---
-    e_bwt_ic50_lh <- -1.14; label("Power exponent of (WT_BASE / 84.70) on the LH30 inhibitory potency (unitless)") # Table 3, 'h Bwt-IC50' -1.14
-    e_t4_kin_lh <- 1.19; label("Power exponent of (T4 / 7.40 ug/dL) on LH30 synthesis (unitless)") # Table 3, 'h Bthyroxin-Kin' 1.19
+    cov_bwt_ic50_lh <- -1.14; label("Power exponent of (WT_BASE / 84.70) on the LH30 inhibitory potency (unitless)") # Table 3, 'h Bwt-IC50' -1.14
+    cov_t4_kin_lh <- 1.19; label("Power exponent of (T4 / 7.40 ug/dL) on LH30 synthesis (unitless)") # Table 3, 'h Bthyroxin-Kin' 1.19
 
     # --- Inter-individual variability ---
     # Variances are the Supplementary S6 $OMEGA entries, which reproduce the
@@ -154,12 +154,12 @@ Bi_2018_testosteroneCypionate <- function() {
     # --- Individual disposition parameters ------------------------------------
     ka <- exp(lka + etalka)
     cl <- exp(lcl + etalcl) *
-      (WT_BASE / 85)^e_bwt_cl *
-      exp(e_dwt_cl * (dwt - 2.90))
+      (WT_BASE / 85)^cov_bwt_cl *
+      exp(cov_dwt_cl * (dwt - 2.90))
     vc <- exp(lvc + etalvc) *
-      (WT_BASE / 85)^e_bwt_vc *
-      (alb_base_gdL / 4.60)^e_balb_vc *
-      (1 + e_dalb_vc * (dalb_gdL + 0.2))
+      (WT_BASE / 85)^cov_bwt_vc *
+      (alb_base_gdL / 4.60)^cov_balb_vc *
+      (1 + cov_dalb_vc * (dalb_gdL + 0.2))
     kel <- cl / vc
 
     # --- Endogenous secretion parameters --------------------------------------
@@ -173,10 +173,10 @@ Bi_2018_testosteroneCypionate <- function() {
     rbase_te <- exp(lrbase_te + etalrbase_te)
 
     # --- LH30 parameters ------------------------------------------------------
-    kin_lh <- exp(lkin_lh + etalkin_lh) * (T4 / 7.40)^e_t4_kin_lh
+    kin_lh <- exp(lkin_lh + etalkin_lh) * (T4 / 7.40)^cov_t4_kin_lh
     kout_lh <- exp(lkout_lh)
     imax_lh <- exp(limax_lh)
-    ic50_lh <- exp(lic50_lh + etalic50_lh) * (WT_BASE / 84.70)^e_bwt_ic50_lh
+    ic50_lh <- exp(lic50_lh + etalic50_lh) * (WT_BASE / 84.70)^cov_bwt_ic50_lh
     hill_lh <- exp(lhill_lh + etalhill_lh)
     ke0 <- exp(lke0 + etalke0)
 

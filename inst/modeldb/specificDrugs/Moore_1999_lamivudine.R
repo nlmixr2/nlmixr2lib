@@ -72,7 +72,7 @@ Moore_1999_lamivudine <- function() {
     lvc  <- log(128);   label("Apparent volume of distribution (L)")               # Table 2 (theta_2 = 128 L)
 
     # Covariate-effect exponent on the renal-function index ((140 - AGE)/(CREAT * 100))
-    e_renal_cl <- 0.468; label("Power exponent of renal-function index on CL/F (unitless)")        # Table 2 (theta_4 = 0.468)
+    cov_renal_cl <- 0.468; label("Power exponent of renal-function index on CL/F (unitless)")        # Table 2 (theta_4 = 0.468)
 
     # Inter-individual variability; %CV = sqrt(omega^2) * 100 per Table 2 (35.2% and 31.1%)
     etalcl ~ 0.124   # Table 2 (eta on CL/F = 0.124, %CV = 35.2)
@@ -88,9 +88,9 @@ Moore_1999_lamivudine <- function() {
     # branch multiplies RFI by 0.85 inside the power term.
     rfi <- (140 - AGE) / (CREAT * 100) * (1 - 0.15 * SEXF)
 
-    # PK parameters (no IIV or covariates on ka; CL/F scales with RFI^e_renal_cl * WT/70)
+    # PK parameters (no IIV or covariates on ka; CL/F scales with RFI^cov_renal_cl * WT/70)
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * rfi^e_renal_cl * (WT / 70)
+    cl <- exp(lcl + etalcl) * rfi^cov_renal_cl * (WT / 70)
     vc <- exp(lvc + etalvc)
 
     kel <- cl / vc

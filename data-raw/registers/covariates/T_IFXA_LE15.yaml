@@ -1,0 +1,19 @@
+names:
+- T_IFXA_LE15
+type: continuous
+scope: specific
+units: h
+description: Cumulative duration (h, bounded in [0, 24]) during a 24-hour steady-state
+  dosing period for which model-predicted intrinsic factor X activity (iFXa, % of
+  normal human plasma) remains at or below the 15% activity threshold (i.e., >= 85%
+  inhibition of endogenous FXa). Supplied as a per-subject scalar exposure-response
+  covariate derived from an individual PK/PD simulation (e.g., `modellib('Song_2014_edoxaban')`).
+example_models: Song_2014_edoxaban_bleeding.R
+notes: 'Reference: enters linear logistic regression uncentred (`logit(p) = logit_ref
+  + cov_t_ifxa_le15_logit * T_IFXA_LE15`). Member of the auto-approved `T_<event>` family.
+  Specific to the 2-stage chromogenic Russell''s viper venom intrinsic FXa assay used
+  in PRT018; Song 2014 cautions that the 15% activity threshold cannot be extrapolated
+  to other anticoagulation assays without recalibration.'
+gloss: canonical for hours per 24-hour steady-state dosing period with intrinsic factor
+  X activity at or below 15% of normal human plasma
+section: Drug exposure metrics

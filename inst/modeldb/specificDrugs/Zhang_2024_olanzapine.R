@@ -185,8 +185,8 @@ Zhang_2024_olanzapine <- function() {
     # coefficient: 0.75 for the CL/F and 1 for the V/F", citing Anderson &
     # Holford (2008). Both are asserted, not estimated -- neither appears in
     # Table 3 and neither carries an SE or a bootstrap interval.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F for WT/70, from Anderson & Holford 2008 (unitless)")  # Methods Eq. 3 and Results Eq. 6 exponent 0.75
-    e_wt_vc <- fixed(1);    label("Allometric exponent on V/F for WT/70, from Anderson & Holford 2008 (unitless)")   # Methods Eq. 3 and Results Eq. 7 exponent 1
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F for WT/70, from Anderson & Holford 2008 (unitless)")  # Methods Eq. 3 and Results Eq. 6 exponent 0.75
+    cov_wt_vc <- fixed(1);    label("Allometric exponent on V/F for WT/70, from Anderson & Holford 2008 (unitless)")   # Methods Eq. 3 and Results Eq. 7 exponent 1
 
     # Concomitant-aripiprazole effect on CL/F, entered in the linear-shift form
     # of Methods Equation (5) for categorical covariates. Results Equation (6)
@@ -194,7 +194,7 @@ Zhang_2024_olanzapine <- function() {
     # apparent oral clearance; the Discussion states the same result as a
     # clearance ratio of 0.608:1 with vs without aripiprazole (Figure 1H), and
     # 1 - 0.392 = 0.608 exactly.
-    e_ari_cl <- -0.392; label("Proportional change in CL/F with concomitant aripiprazole (fraction)")  # Table 3: theta_ARI = -0.392 (SE 27.8%; bootstrap median -0.377 [-0.535, -0.194])
+    cov_ari_cl <- -0.392; label("Proportional change in CL/F with concomitant aripiprazole (fraction)")  # Table 3: theta_ARI = -0.392 (SE 27.8%; bootstrap median -0.377 [-0.535, -0.194])
 
     # Between-subject variability. Methods Equation (1) is L_i = TV(L) * exp(eta_i),
     # i.e. exponential (log-normal) IIV, and defines eta as having "variance
@@ -223,8 +223,8 @@ Zhang_2024_olanzapine <- function() {
     #      CL/F = 27.6 * (weight/70)^0.75 * (1 - 0.392 * ARI)
     #      V/F  = 854  * (weight/70)
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (1 + e_ari_cl * CONMED_ARIPIPRAZOLE)
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (1 + cov_ari_cl * CONMED_ARIPIPRAZOLE)
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
 
     # 2. Micro-constants
     kel <- cl / vc

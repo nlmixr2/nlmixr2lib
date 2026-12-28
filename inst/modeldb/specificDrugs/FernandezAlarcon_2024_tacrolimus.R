@@ -185,8 +185,8 @@ FernandezAlarcon_2024_tacrolimus <- function() {
     # Apparent clearance: CL/F = (theta1 * theta2 - theta3 * AGE * agecat) *
     # (BW/70)^0.75 (Table 4), theta2 applying to CYP3A5*1 non-carriers.
     lcl <- log(26.5); label("Apparent clearance CL/F for a 70-kg CYP3A5*1 carrier aged 60 years or younger (L/h)") # Table 4 theta1 = 26.5 L/h/70 kg (RSE 7.8%)
-    e_cyp3a5_nonexpr_cl <- 0.666; label("Multiplier on CL/F for a CYP3A5*1 non-carrier (*3/*3) relative to a carrier (unitless)") # Table 4 theta2 = 0.666 (RSE 8.1%)
-    e_age_cl <- 0.0562; label("Linear decrease of CL/F per year of age, applied only above 60 years; per 70 kg (L/h/year)") # Table 4 theta3 = 0.0562 L/h/70 kg/y (RSE 26.0%)
+    cov_cyp3a5_nonexpr_cl <- 0.666; label("Multiplier on CL/F for a CYP3A5*1 non-carrier (*3/*3) relative to a carrier (unitless)") # Table 4 theta2 = 0.666 (RSE 8.1%)
+    cov_age_cl <- 0.0562; label("Linear decrease of CL/F per year of age, applied only above 60 years; per 70 kg (L/h/year)") # Table 4 theta3 = 0.0562 L/h/70 kg/y (RSE 26.0%)
 
     lvc <- log(327); label("Apparent central volume Vc/F for 70 kg (L)") # Table 4 Vc/F = 327 L/70 kg (RSE 14.0%)
     lvp <- log(298); label("Apparent peripheral volume Vp/F (L)") # Table 4 Vp/F = 298 L (RSE 17.4%)
@@ -207,8 +207,8 @@ FernandezAlarcon_2024_tacrolimus <- function() {
     # agecat = 1 for patients older than 60 years (Equation 3)
     agecat <- AGE > 60
 
-    cl_typ <- (exp(lcl) * e_cyp3a5_nonexpr_cl^(1 - CYP3A5_EXPR) -
-      e_age_cl * AGE * agecat) * (WT / 70)^0.75
+    cl_typ <- (exp(lcl) * cov_cyp3a5_nonexpr_cl^(1 - CYP3A5_EXPR) -
+      cov_age_cl * AGE * agecat) * (WT / 70)^0.75
     cl <- cl_typ * exp(etalcl)
     vc <- exp(lvc + etalvc) * (WT / 70)
     vp <- exp(lvp)

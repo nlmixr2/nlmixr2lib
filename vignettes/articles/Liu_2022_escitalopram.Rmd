@@ -58,9 +58,9 @@ The same information is available programmatically via
 | `lka` | `fixed(log(0.6))` 1/h | Table 4 'Ka 0.6, FIX' (from Chen 2013) |
 | `lcl` | `log(16.3)` L/h | Table 4 'CL/F 16.3' |
 | `lvc` | `log(815)` L | Table 4 'V/F 815' |
-| `e_age_cl` | 0.0077 1/year | Table 4 'theta Age'; Eq 3 centred on the Table 1 median age 45 years; sign: see Assumptions |
-| `e_cyp2c19_im_cl` | 0.847 | Table 4 'theta IM'; Eq 6 |
-| `e_cyp2c19_pm_cl` | 0.479 | Table 4 'theta PM'; Eq 7 |
+| `cov_age_cl` | 0.0077 1/year | Table 4 'theta Age'; Eq 3 centred on the Table 1 median age 45 years; sign: see Assumptions |
+| `cov_cyp2c19_im_cl` | 0.847 | Table 4 'theta IM'; Eq 6 |
+| `cov_cyp2c19_pm_cl` | 0.479 | Table 4 'theta PM'; Eq 7 |
 | EM reference (theta_EM = 1) | n/a | Eq 5; theta_EM not in Table 4 |
 | `etalcl` | 0.0877 (variance) | Table 4 'Random effect CL/F'; Eq 1 |
 | `etalvc` | 0.235 (variance) | Table 4 'Random effect V/F'; Eq 1 |
@@ -261,7 +261,7 @@ same dose. The model applies `1 - 0.0077 * (AGE - 45)`. Encoding the printed
 form literally instead gives:
 
 ```{r age-sign}
-mod_literal <- mod_typical |> rxode2::ini(e_age_cl = -0.0077)
+mod_literal <- mod_typical |> rxode2::ini(cov_age_cl = -0.0077)
 sim_literal <- rxode2::rxSolve(
   mod_literal,
   events = ev_typical |> dplyr::filter(AGE %in% c(16, 65), dose_mg == 10),

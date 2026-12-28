@@ -83,8 +83,8 @@ which is what confirms these are final estimates rather than initial values.
 | `lvc` (Vc, fixed) | 23.2 L | Table 2 "V1 23.2 fixed"; supplement S2 `$THETA` (2) `23.2 FIX`; value from O'Brien 2010 (Results 3.2, Discussion) |
 | `lq` (Q at 27.5 kg) | 27.6 L/h (RSE 25.0%) | Table 2; supplement S2 `$THETA` (3) |
 | `lvp` (Vp at 27.5 kg) | 85.9 L (RSE 22.6%) | Table 2; supplement S2 `$THETA` (4) |
-| `e_wt_cl_q` | 0.75 fixed | Table 2 "WT effect on CL, Q"; supplement S2 `$THETA` (5) `0.75 FIX` |
-| `e_wt_vc_vp` | 1 fixed | Table 2 "WT effect on V1, V2"; supplement S2 `$THETA` (6) `1 FIX` |
+| `cov_wt_cl_q` | 0.75 fixed | Table 2 "WT effect on CL, Q"; supplement S2 `$THETA` (5) `0.75 FIX` |
+| `cov_wt_vc_vp` | 1 fixed | Table 2 "WT effect on V1, V2"; supplement S2 `$THETA` (6) `1 FIX` |
 | `etalcl` variance | 0.344 (64.0% CV, shrinkage 10.65%) | Supplement S2 `$OMEGA BLOCK(2)`; Table 2 |
 | `etalcl`-`etalvp` covariance | -0.426 (RSE 43.0%) | Supplement S2 `$OMEGA BLOCK(2)`; Table 2 |
 | `etalvp` variance | 1.02 (133% CV, shrinkage 34.11%) | Supplement S2 `$OMEGA BLOCK(2)`; Table 2 |

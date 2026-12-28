@@ -55,15 +55,15 @@ Langeskov_2022_atorvastatin <- function() {
   ini({
     # Final-model estimates, Langeskov 2022 Table 3 (atorvastatin).
     lka <- log(5.72); label("Absorption rate constant without semaglutide (1/h)") # Table 3 'ka (h-1) (Placebo)' = 5.72
-    e_conmed_semaglutide_ka <- 0.829; label("Fractional reduction of ka with semaglutide co-administration (unitless)") # Table 3 'Theta kacovariate' = 0.829; Section 3.2 dKadplacebo
+    cov_conmed_semaglutide_ka <- 0.829; label("Fractional reduction of ka with semaglutide co-administration (unitless)") # Table 3 'Theta kacovariate' = 0.829; Section 3.2 dKadplacebo
     lktr <- log(7.28); label("Transit rate constant without semaglutide (1/h)") # Table 3 'ktr (h-1) (Placebo)' = 7.28
-    e_conmed_semaglutide_ktr <- 0.791; label("Fractional reduction of ktr with semaglutide co-administration (unitless)") # Table 3 'Theta ktrcovariate' = 0.791; Section 3.2 dKtrdplacebo
+    cov_conmed_semaglutide_ktr <- 0.791; label("Fractional reduction of ktr with semaglutide co-administration (unitless)") # Table 3 'Theta ktrcovariate' = 0.791; Section 3.2 dKtrdplacebo
     lvc <- log(1843); label("Apparent central volume V1/F for a 75 kg individual (L)") # Table 3 'V1/F (L)' = 1843 (footnote a: 75 kg)
     lcl <- log(620); label("Apparent oral clearance CL/F for a 75 kg individual (L/h)") # Table 3 'Cl/F (L/h)' = 620 (footnote a: 75 kg)
     lvp <- log(4184); label("Apparent peripheral volume V2/F for a 75 kg individual (L)") # Table 3 'V2/F (L)' = 4184 (footnote a: 75 kg)
     lq <- log(873); label("Apparent intercompartmental clearance Cl2/F for a 75 kg individual (L/h)") # Table 3 'Cl2/F (L/h)' = 873 (footnote a: 75 kg)
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent on CL/F and Cl2/F (unitless)") # Section 3.2 PML equation for CL/F, exponent 0.75; applied to Cl2/F per the same section
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent on V1/F and V2/F (unitless)") # Section 3.2 PML equation for V1/F, exponent 1; applied to V2/F per the same section
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent on CL/F and Cl2/F (unitless)") # Section 3.2 PML equation for CL/F, exponent 0.75; applied to Cl2/F per the same section
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent on V1/F and V2/F (unitless)") # Section 3.2 PML equation for V1/F, exponent 1; applied to V2/F per the same section
 
     # Between-subject variability: Table 3 reports omega^2 (variances of
     # exponential etas, Section 2.1). No BSV on Cl2/F (Section 3.1).
@@ -81,12 +81,12 @@ Langeskov_2022_atorvastatin <- function() {
 
   model({
     # Individual parameters
-    ka <- exp(lka + etalka) * (1 - e_conmed_semaglutide_ka * CONMED_SEMAGLUTIDE)
-    ktr <- exp(lktr + etalktr) * (1 - e_conmed_semaglutide_ktr * CONMED_SEMAGLUTIDE)
-    cl <- exp(lcl + etalcl) * (WT / 75)^e_wt_cl_q
-    q <- exp(lq) * (WT / 75)^e_wt_cl_q
-    vc <- exp(lvc + etalvc) * (WT / 75)^e_wt_vc_vp
-    vp <- exp(lvp + etalvp) * (WT / 75)^e_wt_vc_vp
+    ka <- exp(lka + etalka) * (1 - cov_conmed_semaglutide_ka * CONMED_SEMAGLUTIDE)
+    ktr <- exp(lktr + etalktr) * (1 - cov_conmed_semaglutide_ktr * CONMED_SEMAGLUTIDE)
+    cl <- exp(lcl + etalcl) * (WT / 75)^cov_wt_cl_q
+    q <- exp(lq) * (WT / 75)^cov_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 75)^cov_wt_vc_vp
+    vp <- exp(lvp + etalvp) * (WT / 75)^cov_wt_vc_vp
 
     kel <- cl / vc
     k12 <- q / vc

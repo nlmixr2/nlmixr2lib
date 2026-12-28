@@ -93,9 +93,9 @@ below collects them in one place for review.
 | `lvc` (Vc) | 15.4 L (11.6% RSE) | Table 3, row "Vc (L)" |
 | `lq` (Q) | 3.66 L/h (24.5% RSE) | Table 3, row "Q (L/h)" |
 | `lvp` (Vp) | 17.0 L (9.8% RSE) | Table 3, row "Vp (L)" |
-| `e_creat_cl` | -0.731 (14.2% RSE) | Table 3, row "Serum creatinine exponent for CL, theta" |
-| `e_wt_cl_q` | 0.75, fixed | Table 3, row "WT exponent for CL and Q" |
-| `e_wt_vc_vp` | 1, fixed | Table 3, row "WT exponent for Vc and Vp" |
+| `cov_creat_cl` | -0.731 (14.2% RSE) | Table 3, row "Serum creatinine exponent for CL, theta" |
+| `cov_wt_cl_q` | 0.75, fixed | Table 3, row "WT exponent for CL and Q" |
+| `cov_wt_vc_vp` | 1, fixed | Table 3, row "WT exponent for Vc and Vp" |
 | `etalcl` | 0.0749 (27.9% CV) | Table 3, row "IIV on CL, omega^2 CL" |
 | `etalvc` | 0.241 (52.2% CV) | Table 3, row "IIV on Vc, omega^2 Vc" |
 | `etaiov_cl_1` | 0.056 (23.9% CV) | Table 3, row "IOV on CL, omega^2 CL,IOV" |

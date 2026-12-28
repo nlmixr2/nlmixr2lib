@@ -60,25 +60,25 @@ model stores them as fractions. Continuous effects are power exponents on
 |---|---|---|
 | Structure: 2-compartment, first-order absorption after a lag into the central compartment | n/a | Results "Final Model"; Figure S1 |
 | `lfdepot` (Frel at 20 mg) | 1, fixed | Frel anchored at the 20 mg reference-subject dose (Figures 3-4); see Assumptions |
-| `e_dose_fdepot` | 0.389 | Table 3, Frel dose effect (exp) |
+| `cov_dose_fdepot` | 0.389 | Table 3, Frel dose effect (exp) |
 | `ltlag` | log(0.225 h) | Table 3, tlag TV |
-| `e_mix_long_tlag_tlag` | 1.07 | Table 3, tlag "Delay, %" = 107 |
+| `cov_mix_long_tlag_tlag` | 1.07 | Table 3, tlag "Delay, %" = 107 |
 | `lka` | log(2.51 1/h) | Table 3, Ka TV (printed unit "L/h") |
-| `e_fed_highfat_ka` | -0.588 | Table 3, Ka food effect |
-| `e_race_nonasian_ka` | -0.202 | Table 3, Ka non-Asian effect |
-| `e_sexf_ka` | -0.172 | Table 3, Ka female effect |
-| `e_dis_gerd_ka` | -0.615 | Table 3, Ka patient effect |
+| `cov_fed_highfat_ka` | -0.588 | Table 3, Ka food effect |
+| `cov_race_nonasian_ka` | -0.202 | Table 3, Ka non-Asian effect |
+| `cov_sexf_ka` | -0.172 | Table 3, Ka female effect |
+| `cov_dis_gerd_ka` | -0.615 | Table 3, Ka patient effect |
 | `lcl` | log(119 L/h) | Table 3, CL TV |
-| `e_wt_cl` | 0.409 | Table 3, CL weight effect (exp) |
-| `e_creat_cl` | -0.36 | Table 3, CL creatinine effect (exp) |
-| `e_dis_gerd_cl` | -0.338 | Table 3, CL patient effect |
+| `cov_wt_cl` | 0.409 | Table 3, CL weight effect (exp) |
+| `cov_creat_cl` | -0.36 | Table 3, CL creatinine effect (exp) |
+| `cov_dis_gerd_cl` | -0.338 | Table 3, CL patient effect |
 | `lvc` | log(1037 L) | Table 3, V2 TV |
-| `e_creat_vc` | -0.294 | Table 3, V2 creatinine effect (exp) |
-| `e_age_vc` | 0.466 | Table 3, V2 age effect (exp) |
-| `e_dis_gerd_vc` | -0.329 | Table 3, V2 patient effect |
+| `cov_creat_vc` | -0.294 | Table 3, V2 creatinine effect (exp) |
+| `cov_age_vc` | 0.466 | Table 3, V2 age effect (exp) |
+| `cov_dis_gerd_vc` | -0.329 | Table 3, V2 patient effect |
 | `lq` | log(50.4 L/h) | Table 3, Q TV |
 | `lvp` | log(324 L) | Table 3, V3 TV |
-| `e_race_nonasian_vp` | -0.117 | Table 3, V3 non-Asian effect |
+| `cov_race_nonasian_vp` | -0.117 | Table 3, V3 non-Asian effect |
 | `etalka` | 0.936^2 | Table 3, Ka BSV (SD scale, footnote a) |
 | `etalcl`, `etalvc` | 0.41^2, 0.361^2, correlation 0.915 | Table 3, CL and V2 BSV and "BSV (CL, V2)" |
 | `etalvp` | 0.194^2 | Table 3, V3 BSV |
@@ -292,7 +292,7 @@ stopifnot(
 
 The dose rows are reproduced to within 0.5 percentage points: halving or
 doubling the dose changes exposure by a factor of 2^1.389, so the over-
-proportionality of exposure is carried entirely by the `e_dose_fdepot`
+proportionality of exposure is carried entirely by the `cov_dose_fdepot`
 exponent with Frel = 1 at 20 mg. Age, food and the weight AUC rows agree to
 within about 1 point, and the creatinine rows to within about 4 points.
 

@@ -69,13 +69,13 @@ Wang_2022_latamoxef_r <- function() {
     # BSA power exponents (Table 3 theta5-theta8; Results equations
     # V1/r = 9.69 * (BSA/0.39), V2/r = 33.00 * (BSA/0.39),
     # CL/r = 1.68 * (BSA/0.39)^1.42, Q/r = 3.15 * (BSA/0.39)^0.75).
-    e_bsa_vc <- fixed(1)
+    cov_bsa_vc <- fixed(1)
     label("BSA power exponent on V1/r (unitless)") # Table 3: theta5 = 1.00 (fixed)
-    e_bsa_vp <- fixed(1)
+    cov_bsa_vp <- fixed(1)
     label("BSA power exponent on V2/r (unitless)") # Table 3: theta6 = 1.00 (fixed)
-    e_bsa_cl <- 1.42
+    cov_bsa_cl <- 1.42
     label("BSA power exponent on CL/r (unitless)") # Table 3: theta7 = 1.42 (SE 18.07%)
-    e_bsa_q <- fixed(0.75)
+    cov_bsa_q <- fixed(0.75)
     label("BSA power exponent on Q/r (unitless)") # Table 3: theta8 = 0.75 (fixed)
 
     # IIV, exponential model (Methods Eq. 1). Table 3 prints omega in percent
@@ -89,10 +89,10 @@ Wang_2022_latamoxef_r <- function() {
     label("Additive residual error (mg/L)") # Table 3: sigma_R = 5.33 mg/L (SE 13.07%)
   })
   model({
-    vc <- exp(lvc + etalvc) * (BSA / 0.39)^e_bsa_vc
-    vp <- exp(lvp) * (BSA / 0.39)^e_bsa_vp
-    cl <- exp(lcl + etalcl) * (BSA / 0.39)^e_bsa_cl
-    q <- exp(lq) * (BSA / 0.39)^e_bsa_q
+    vc <- exp(lvc + etalvc) * (BSA / 0.39)^cov_bsa_vc
+    vp <- exp(lvp) * (BSA / 0.39)^cov_bsa_vp
+    cl <- exp(lcl + etalcl) * (BSA / 0.39)^cov_bsa_cl
+    q <- exp(lq) * (BSA / 0.39)^cov_bsa_q
 
     kel <- cl / vc
     k12 <- q / vc
