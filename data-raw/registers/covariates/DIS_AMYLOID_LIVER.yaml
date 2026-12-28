@@ -1,0 +1,25 @@
+names:
+- DIS_AMYLOID_LIVER
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator for the presence of amyloid in the liver as a separate
+  organ involvement from the overall whole-body amyloid load. 1 = liver amyloid present
+  at baseline; 0 = no liver amyloid. Time-fixed per subject.
+reference_category: 0 (no liver amyloid).
+source_aliases:
+- alias: AMLIVER
+  note: '`AMLIVER` -- prior canonical name (pre-2026-06-19 DIS_ prefix standardization)
+    and source-paper column in `Sahota_2015_miridesap.R`.'
+  from: bullet
+example_models:
+- NA_NA_miridesap.R
+- Sahota_2015_miridesap.R
+notes: 'Scope: specific because the covariate is amyloidosis-specific (Sahota 2015
+  Methods names AMLIVER alongside AMSPLEEN / AMHEART as organ-specific amyloid-involvement
+  binary indicators; only AMLIVER was retained as a covariate in the final model).
+  Used in combination with the global `DIS_AMYLOID_LOAD` grade so the model can express
+  both general amyloid burden and the specific hepatic-clearance modifier (the SAP-CPHPC
+  complex is cleared by the liver, motivating the hepatic-amyloid-specific Q4 effect).'
+gloss: canonical for hepatic amyloid involvement indicator
+section: Disease severity scores

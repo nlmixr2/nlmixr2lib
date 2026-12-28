@@ -1,0 +1,13 @@
+names:
+- REGION_ZAMBIA
+type: binary
+scope: specific
+units: (binary)
+description: 1 = study site in Zambia, 0 = otherwise. Country-level study-site indicator
+  used in multi-country sub-Saharan African trials.
+reference_category: 0 (non-Zambia sites; specific reference set varies per model --
+  in de Kock 2017 the reference is Mali).
+example_models: deKock_2017_sulfadoxinePyrimethamine.R
+notes: Specific scope; pairs with `REGION_MOZAMBIQUE` and `REGION_SUDAN`.
+gloss: canonical for Zambia study-site / enrollment-country indicator
+section: Geographic / enrollment-country indicators

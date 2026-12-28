@@ -1,0 +1,35 @@
+names:
+- CONMED_ARIPIPRAZOLE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject is co-prescribed aripiprazole (second-generation antipsychotic;
+  CYP2D6 and CYP3A4 substrate, and a competitive inhibitor of CYP2D6 at clinical concentrations)
+  at the PK observation, 0 = no concomitant aripiprazole. Time-fixed at the analysis
+  baseline in the founding source, which draws comedication status from a retrospective
+  medical log; time-varying encoding is appropriate wherever aripiprazole start /
+  stop events are captured.
+reference_category: 0 (no concomitant aripiprazole).
+source_aliases:
+- alias: ARI
+  note: '`ARI` -- used in `Zhang_2024_olanzapine.R` (Zhang 2024 Equation 6: "ARI was
+    aripiprazole, when patients took aripiprazole, ARI was 1, otherwise ARI was 0";
+    same 0/1 orientation).'
+  from: bullet
+example_models: Zhang_2024_olanzapine.R
+notes: 'Aripiprazole appears in the popPK literature on both sides of the DDI -- as
+  the victim drug (`Knights_2015_aripiprazole.R`, `Koue_2007_aripiprazole.R`, `Kim_2008_aripiprazole.R`,
+  where CYP2D6 phenotype is the covariate on aripiprazole''s own clearance, encoded
+  via `CYP2D6_PM`) and, here, as the perpetrator on a co-prescribed CYP2D6 substrate.
+  Use `CONMED_ARIPIPRAZOLE` only for the perpetrator role; a model of aripiprazole
+  itself does not need a covariate for the drug being modelled. Distinct from `CYP2D6_PM`:
+  the comedication indicator captures a phenoconversion-like exposure shift in patients
+  of unrecorded genotype, whereas `CYP2D6_PM` captures the germline poor-metaboliser
+  phenotype, and a study measuring both should carry both columns. Specific scope
+  until a second model registers aripiprazole as a covariate; promote to `general`
+  once that happens. Zhang 2024''s cohort prevalence was 4 of 65 patients (6.2%, Table
+  2), so the -0.392 estimate rests on a small exposed subgroup -- its bootstrap 95%
+  interval [-0.535, -0.194] is correspondingly wide and should be quoted alongside
+  the point estimate.'
+gloss: canonical for concomitant aripiprazole coadministration indicator
+section: Concomitant / prior medication

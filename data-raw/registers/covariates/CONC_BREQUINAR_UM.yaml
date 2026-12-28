@@ -1,0 +1,25 @@
+names:
+- CONC_BREQUINAR_UM
+type: continuous
+scope: specific
+units: uM
+description: Static (time-invariant) brequinar concentration applied to the well of
+  an in-vitro live-virus SARS-CoV-2 dose-response / drug-combination assay, supplied
+  as an exogenous covariate that drives the drug's single-drug Hill unaffected fraction.
+  Brequinar is a DHODH inhibitor that suppresses viral production. Applied experimental
+  concentration in the in-vitro matrix; distinct from a state-derived plasma concentration
+  (`Cc`) and from the `CP_<drug>` plasma-PD-driver family.
+example_models:
+- Jeong_2026_sarscov2_antiviral_viral_qsp.R
+- Jeong_2026_sarscov2_antiviral_bliss_pd.R
+notes: 'Reference: enters the unaffected fraction `fu = 1 - C^n / (ic50^n + C^n)`;
+  set to 0 for a well where brequinar is absent, which makes `fu = 1` so the drug
+  drops out. Reference values observed: Wagoner 2022 / Jeong 2026 diagonal single-drug
+  range 5-50 uM. Specific scope because the value is bound to brequinar and to the
+  in-vitro SARS-CoV-2 assay design. Member of the in-vitro applied-drug-concentration
+  `CONC_<drug>_<units>` family (uM siblings `CONC_BAI_UM`, `CONC_CAMOSTAT_UM`, `CONC_EIDD1931_UM`,
+  `CONC_OXA_UM`); the unit suffix is load-bearing because sibling entries such as
+  `CONC_RIFAMPICIN_MGL` are reported in mg/L.'
+gloss: canonical for static in-vitro brequinar concentration driving an antiviral
+  viral-dynamics / Bliss PD model
+section: Drug exposure metrics

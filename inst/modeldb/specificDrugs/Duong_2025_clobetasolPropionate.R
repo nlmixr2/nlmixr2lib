@@ -158,7 +158,7 @@ Duong_2025_clobetasolPropionate <- function() {
     # Non-renal arm of clearance, by difference from Table 6
     # 'CLIV (L/h)' = 27 ('In vivo Clearance' type; abstract: mean clearance
     # 27 L/h): 27 - 0.12 = 26.88 L/h.
-    lcl_nonren <- fixed(log(26.88))
+    lcl_nonrenal <- fixed(log(26.88))
     label("Non-renal plasma clearance CL_nonren (L/h)")
 
     # Duong 2025 is a PBPK simulation analysis, not a population-PK fit. It
@@ -178,8 +178,8 @@ Duong_2025_clobetasolPropionate <- function() {
     # ------------------------------------------------------------------
     vc <- exp(lvc)
     cl_renal <- exp(lcl_renal)
-    cl_nonren <- exp(lcl_nonren)
-    cl <- cl_renal + cl_nonren
+    cl_nonrenal <- exp(lcl_nonrenal)
+    cl <- cl_renal + cl_nonrenal
 
     # ------------------------------------------------------------------
     # 2. Micro-constant for elimination.

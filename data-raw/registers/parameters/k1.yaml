@@ -1,0 +1,24 @@
+names:
+- k1
+type: paper-named-param
+role: Second-order association (forward / on) rate constant for reversible drug-target
+  or drug-drug complex formation, with units of (1 / (concentration * time)). The
+  paired dissociation rate constant is `k2` and the equilibrium dissociation constant
+  is `kd = k2 / k1`. Used by mechanistic 2-drug interaction models that need separate
+  on / off rates rather than a single steady-state `kd`. When `kd` is fixed from an
+  external (in-vitro) source and `k2` is estimated, `k1 = k2 / kd` is derived inside
+  `model` rather than estimated directly.
+source_aliases:
+- alias: k_on
+  note: '`k_on`, `kon` -- general kinetics notation.'
+  from: bullet
+example_models:
+- Kleijn_2011_sugammadex_rocuronium.R
+- Raths_2023_thiacloprid.R
+- Raths_2023_thiacloprid_dead.R
+notes: Distinct from `kss` (the quasi-steady-state binding parameter used in QSS-TMDD
+  approximations) and from `kd` (the equilibrium dissociation constant). Use the `k1`
+  / `k2` / `kd` triple when the source paper reports the full dynamic-interaction
+  kinetics; use `kss` alone for QSS-TMDD shortcuts.
+gloss: canonical association rate constant in reversible binding
+section: Paper-named mechanistic parameters
