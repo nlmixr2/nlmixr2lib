@@ -1,0 +1,340 @@
+---
+title: "Antibiotic impact on gut microbiota diversity (Olivares 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Antibiotic impact on gut microbiota diversity (Olivares 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+Olivares et al. (2025) built a semi-mechanistic modelling framework linking the
+fecal exposure of antibiotics to the loss of gut bacterial diversity, measured
+by the Shannon diversity index, in healthy adults of the DAV-132-CL1006 phase 1
+trial. Three antibiotic regimens were modelled: ceftriaxone, ceftazidime +
+avibactam, and piperacillin + tazobactam. For each antibiotic, a two-compartment
+plasma pharmacokinetic (PK) model with first-order extraintestinal elimination
+feeds a chain of intestinal transit compartments draining into a fecal
+compartment; the free fecal concentration then drives an indirect-response
+pharmacodynamic (PD) model in which the antibiotic increases the first-order
+loss rate of the Shannon index.
+
+The package ships three model files, one per co-administered regimen, all sharing
+the same structure and the same Shannon-index PD parameters:
+
+* `Olivares_2025_ceftriaxone_microbiota`
+* `Olivares_2025_ceftazidime_avibactam_microbiota`
+* `Olivares_2025_piperacillin_tazobactam_microbiota`
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Olivares_2025_ceftriaxone_microbiota"))$reference`
+* Article: <https://doi.org/10.1080/19490976.2024.2442523>
+
+The beta-lactamase inhibitors avibactam and tazobactam carry their own fitted
+fecal PK (jointly fitted with their partner beta-lactam; ceftazidime and
+avibactam share a correlated central-elimination random effect) but are assumed
+to have no effect on bacterial diversity, so only the beta-lactam fecal
+concentration drives the Shannon-index response. Moxifloxacin, used for
+comparison in the paper's simulations, comes from a separate prior model and is
+not part of this package.
+
+# Population
+
+The analysis included 121 healthy adult volunteers (DAV-132-CL1006, Biotrial,
+Rennes, France): 36 in the ceftriaxone arm, 36 in the ceftazidime/avibactam arm,
+37 in the piperacillin/tazobactam arm, and 12 untreated controls. The median age
+was 36 years (range 18-60), 52.9% were male, and the median weight was 71.6 kg
+(range 49-95). Antibiotics were given intravenously for 5 days (ceftriaxone 1 g
+every 24 h; ceftazidime/avibactam 2 g/0.5 g every 8 h; piperacillin/tazobactam
+4 g/0.5 g every 8 h). No demographic covariate was retained in the final models.
+Baseline characteristics are reported in the Results of the paper.
+
+The population metadata is available programmatically, e.g.
+`readModelDb("Olivares_2025_ceftriaxone_microbiota")()$population`.
+
+# Source trace
+
+Per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in the three model files under `inst/modeldb/therapeuticArea/`. The table
+below collects the structural elements.
+
+| Model element | Source location |
+|---|---|
+| Plasma 2-compartment + intestinal transit + fecal ODEs | Supplementary Text S3 (per antibiotic) |
+| DAV132 activated-charcoal delivery and adsorption ODEs | Main text, "Model for the kinetic of DAV132" |
+| Shannon-index indirect response (`dSI/dt = Rin - kout' * SI`, `kout' = kout * (1 + Emax * Cf / (EC50 + Cf))`) | Main text, "Pharmacodynamic model" (eq. 5-6) |
+| Ceftriaxone PK + adsorption estimates | Supplementary Table S1 |
+| Ceftazidime + avibactam PK estimates (correlated `ke`) | Supplementary Table S2 |
+| Piperacillin + tazobactam PK estimates | Supplementary Table S3 |
+| Shannon-index PD estimates (`SI0`, `kout`, `Emax`, `EC50`) | Supplementary Table S4 |
+| Derived impact indices for validation | Supplementary Table S5 |
+
+# Simulation setup
+
+Rate constants are simulated in **hours** (see *Assumptions and deviations*).
+The three models are observed on the Shannon-index state (`SI`, a genuine ODE
+state), and `rxSolve` returns the plasma (`Cc`), fecal (`Cf`) and Shannon (`SI`)
+predictions as columns at those rows.
+
+```{r helpers}
+# Build an event table for `n` subjects: an IV regimen into `central` (plus an
+# inhibitor dose into `cmt2` when present) and observations tagged to the `SI`
+# ODE state so that rxSolve returns all outputs.
+make_events <- function(n, amt1, cmt1, amt2 = NA, cmt2 = NA,
+                        ii, ndose, tgrid, id_offset = 0L) {
+  obs <- expand.grid(id = id_offset + seq_len(n), time = tgrid) |>
+    transform(amt = 0, evid = 0L, cmt = "SI", ii = 0, addl = 0L)
+  dose1 <- data.frame(
+    id = id_offset + seq_len(n), time = 0, amt = amt1, evid = 1L,
+    cmt = cmt1, ii = ii, addl = ndose - 1L
+  )
+  ev <- rbind(dose1, obs[names(dose1)])
+  if (!is.na(amt2)) {
+    dose2 <- data.frame(
+      id = id_offset + seq_len(n), time = 0, amt = amt2, evid = 1L,
+      cmt = cmt2, ii = ii, addl = ndose - 1L
+    )
+    ev <- rbind(ev, dose2)
+  }
+  ev[order(ev$id, ev$time, -ev$evid), ]
+}
+
+tgrid <- seq(0, 1008, by = 4) # 0-42 days in hours
+```
+
+# Replicate Figure 2 -- typical fecal concentration and Shannon index
+
+Figure 2 of Olivares 2025 shows the median fecal antibiotic concentration and
+the median Shannon index following a 5-day treatment. Here we reproduce the
+typical-value profiles (random effects zeroed).
+
+```{r figure2}
+regimens <- list(
+  Ceftriaxone = list(mod = "Olivares_2025_ceftriaxone_microbiota",
+                     a1 = 1000, c1 = "central", a2 = NA, c2 = NA, ii = 24, nd = 5),
+  `Ceftazidime/avibactam` = list(mod = "Olivares_2025_ceftazidime_avibactam_microbiota",
+                     a1 = 2000, c1 = "central", a2 = 500, c2 = "central_avi", ii = 8, nd = 15),
+  `Piperacillin/tazobactam` = list(mod = "Olivares_2025_piperacillin_tazobactam_microbiota",
+                     a1 = 4000, c1 = "central", a2 = 500, c2 = "central_taz", ii = 8, nd = 15)
+)
+
+typ <- lapply(names(regimens), function(nm) {
+  r <- regimens[[nm]]
+  mod <- rxode2::zeroRe(readModelDb(r$mod))
+  ev <- make_events(1, r$a1, r$c1, r$a2, r$c2, r$ii, r$nd, tgrid)
+  s <- as.data.frame(rxode2::rxSolve(mod, ev))
+  data.frame(regimen = nm, day = s$time / 24, Cf = s$Cf, SI = s$SI)
+})
+typ <- do.call(rbind, typ)
+
+ggplot(typ, aes(day)) +
+  geom_line(aes(y = Cf), colour = "#1f77b4") +
+  facet_wrap(~regimen, scales = "free_y") +
+  labs(x = "Time (days)", y = "Fecal concentration (ug/g)",
+       title = "Figure 2 (fecal concentration) - typical profile, 5-day treatment",
+       caption = "Reproduces the dashed curves of Figure 2 of Olivares 2025.")
+
+ggplot(typ, aes(day, SI)) +
+  geom_line(colour = "#d62728") +
+  facet_wrap(~regimen) +
+  labs(x = "Time (days)", y = "Shannon diversity index",
+       title = "Figure 2 (Shannon index) - typical profile, 5-day treatment",
+       caption = "Reproduces the solid curves of Figure 2 of Olivares 2025.")
+```
+
+The typical profiles show the expected ordering: ceftriaxone produces the
+smallest and shortest diversity drop, while piperacillin/tazobactam and
+ceftazidime/avibactam produce the deepest perturbations.
+
+# Replicate Supplementary Table S5 -- derived impact indices
+
+Supplementary Table S5 reports, for 1000 simulated subjects per antibiotic and a
+5-day treatment, the maximal fecal concentration, the maximal loss of the
+Shannon index (% of baseline), the time to the nadir, and the area under the
+curve of the change-from-baseline of the Shannon index between days 0 and 42. We
+reproduce these from a virtual cohort of 200 subjects per regimen (the cohort
+cap), simulating the between-subject random effects of the published models.
+
+```{r cohort-indices}
+# rxode2's simulation RNG is partitioned per solver thread, so this cohort is
+# reproducible on a given machine but differs across thread counts; the
+# assertions below are written as wide medians-and-ranges that hold for any
+# cohort the published models can produce (see Assumptions and deviations).
+rxode2::rxSetSeed(20251222)
+
+sim_cohort <- function(r, n = 200L) {
+  mod <- readModelDb(r$mod)
+  ev <- make_events(n, r$a1, r$c1, r$a2, r$c2, r$ii, r$nd, tgrid)
+  as.data.frame(rxode2::rxSolve(mod, ev))
+}
+
+indices <- function(s, last_dose_day) {
+  s |>
+    dplyr::group_by(id) |>
+    dplyr::summarise(
+      maxCf = max(Cf, na.rm = TRUE),
+      base = SI[which.min(time)],
+      maxloss = 100 * (base - min(SI, na.rm = TRUE)) / base,
+      tnadir = time[which.min(SI)] / 24,
+      auc042 = {
+        o <- order(time); tt <- time[o] / 24; y <- SI[o] - base
+        sum(diff(tt) * (utils::head(y, -1) + utils::tail(y, -1)) / 2)
+      },
+      .groups = "drop"
+    )
+}
+
+med_iqr <- function(x) {
+  sprintf("%.1f [%.1f; %.1f]", stats::median(x),
+          stats::quantile(x, 0.1), stats::quantile(x, 0.9))
+}
+
+last_dose_day <- c(Ceftriaxone = 4, `Ceftazidime/avibactam` = 112 / 24,
+                   `Piperacillin/tazobactam` = 112 / 24)
+
+idx_tab <- lapply(names(regimens), function(nm) {
+  g <- indices(sim_cohort(regimens[[nm]]), last_dose_day[[nm]])
+  data.frame(
+    Regimen = nm,
+    `Max fecal (ug/g)` = med_iqr(g$maxCf),
+    `Max loss (% baseline)` = med_iqr(g$maxloss),
+    `Time to nadir (d)` = med_iqr(g$tnadir),
+    `AUC0-42 (Shannon unit.day)` = med_iqr(g$auc042),
+    check.names = FALSE
+  )
+})
+idx_tab <- do.call(rbind, idx_tab)
+
+# Keep the per-regimen medians for the comparison and the assertions.
+med_vals <- lapply(names(regimens), function(nm) {
+  g <- indices(sim_cohort(regimens[[nm]]), last_dose_day[[nm]])
+  c(maxCf = stats::median(g$maxCf), maxloss = stats::median(g$maxloss),
+    tnadir = stats::median(g$tnadir), auc = stats::median(g$auc042))
+})
+names(med_vals) <- names(regimens)
+```
+
+```{r table-s5}
+published <- tibble::tribble(
+  ~Regimen, ~`Max fecal (ug/g)`, ~`Max loss (% baseline)`, ~`Time to nadir (d)`, ~`AUC0-42 (Shannon unit.day)`,
+  "Ceftriaxone", "3.5 [0.6; 23.4]", "4.0 [1.7; 9.1]", "7.4 [6.5; 8.7]", "-2.1 [-5.0; -0.8]",
+  "Ceftazidime/avibactam", "35.9 [11.3; 124.8]", "21.7 [10; 37]", "6.0 [5.4; 7.1]", "-10.1 [-18.3; -4.6]",
+  "Piperacillin/tazobactam", "26.0 [4.6; 132.5]", "27.3 [1.9; 40]", "5.8 [5.3; 7.2]", "-10.9 [-20.4; -0.6]"
+)
+
+knitr::kable(idx_tab, caption = "Simulated impact indices (median [10th; 90th percentile]), 5-day treatment.")
+knitr::kable(published, caption = "Published Supplementary Table S5 (5-day treatment), for comparison.")
+```
+
+The simulated medians reproduce the published values closely: the maximal loss
+of diversity is smallest for ceftriaxone (about 4%), intermediate for
+ceftazidime/avibactam (about 20%) and largest for piperacillin/tazobactam (about
+30%), and the time to nadir sits roughly two days beyond the 5-day treatment for
+every regimen. The 10th-90th percentile ranges are wider than the paper's,
+because the cohort here samples the between-subject random effects only, whereas
+the paper additionally propagated the estimation uncertainty of the population
+parameters.
+
+```{r assertions}
+# Center-based assertions (medians), written to bracket both the published and
+# the simulated medians with headroom. They pin the structural ordering and
+# magnitude that a mis-transcribed rate, dose or unit would break; they do not
+# pin the random tails.
+cro <- med_vals[["Ceftriaxone"]]
+cza <- med_vals[["Ceftazidime/avibactam"]]
+tzp <- med_vals[["Piperacillin/tazobactam"]]
+
+stopifnot(
+  # Maximal diversity loss: ceftriaxone lowest, the other two several-fold higher.
+  cro["maxloss"] > 1, cro["maxloss"] < 9,
+  cza["maxloss"] > 10, cza["maxloss"] < 35,
+  tzp["maxloss"] > 15, tzp["maxloss"] < 45,
+  cro["maxloss"] < cza["maxloss"], cro["maxloss"] < tzp["maxloss"],
+  # Cumulative impact (AUC of change from baseline) is negative and ranked.
+  cro["auc"] < 0, cza["auc"] < 0, tzp["auc"] < 0,
+  abs(cro["auc"]) < abs(cza["auc"]), abs(cro["auc"]) < abs(tzp["auc"]),
+  cro["auc"] > -6, cza["auc"] > -18, tzp["auc"] > -22,
+  # Maximal fecal concentration: ceftriaxone lowest (it reaches feces least).
+  cro["maxCf"] < cza["maxCf"], cro["maxCf"] < tzp["maxCf"],
+  cro["maxCf"] > 1, cro["maxCf"] < 8,
+  # Time to nadir about 2 days past the 5-day course for every regimen.
+  all(sapply(med_vals, function(v) v["tnadir"] > 5 & v["tnadir"] < 10))
+)
+```
+
+# Plasma pharmacokinetic plausibility
+
+The paper does not tabulate a plasma non-compartmental analysis, so there is no
+published NCA table to match; the validation currency is the fecal / diversity
+indices above. As a structural sanity check we confirm the typical plasma
+terminal half-lives are in the expected range for each beta-lactam (a few hours;
+a day-based reading of the rate constants would give multi-day half-lives,
+contradicting both the 48-hour plasma washout and the no-accumulation
+once-daily / every-8-hour regimens).
+
+```{r plasma-halflife}
+plasma_t12 <- sapply(names(regimens), function(nm) {
+  r <- regimens[[nm]]
+  mod <- rxode2::zeroRe(readModelDb(r$mod))
+  # single dose, dense terminal sampling
+  ev <- make_events(1, r$a1, r$c1, r$a2, r$c2, r$ii, 1L, seq(0, 48, by = 0.5))
+  s <- as.data.frame(rxode2::rxSolve(mod, ev))
+  s <- s[s$time >= 6 & s$Cc > 0, ]
+  fit <- stats::lm(log(Cc) ~ time, data = s)
+  log(2) / (-stats::coef(fit)[["time"]])
+})
+knitr::kable(
+  data.frame(Regimen = names(plasma_t12),
+             `Terminal half-life (h)` = round(plasma_t12, 2), check.names = FALSE),
+  caption = "Typical terminal plasma half-life of the beta-lactam."
+)
+stopifnot(all(plasma_t12 > 1), all(plasma_t12 < 12))
+```
+
+# Assumptions and deviations
+
+- **Rate-constant time unit.** Supplementary Tables S1-S4 label every rate
+  constant `day-1`, but the values are per **hour**. Ceftriaxone's extraintestinal
+  elimination rate of 0.17 implies a 4-hour plasma half-life (a day basis would
+  give about 4 days), which is the only reading consistent with the 48-hour
+  plasma sampling window reaching the lower limit of quantification and with the
+  once-daily ceftriaxone / every-8-hour regimens showing no plasma accumulation.
+  The maintainers encode time in hours; this reproduces Supplementary Table S5
+  (compared above) to within the published medians.
+- **Fecal weight.** The fecal concentration is the fecal drug amount divided by a
+  fecal weight fixed to 200 g for every subject (Methods); `Cf` is computed as
+  `amount(mg) * 1000 / 200`, giving ug/g.
+- **DAV132 activated charcoal.** The charcoal adsorbent arm (three delivery
+  transit compartments plus a charcoal compartment, with fixed delivery and
+  elimination rates taken from the team's earlier DAV132 model) is included for
+  fidelity to the fitted model but carries no dose by default, so its adsorption
+  term is inert. Dosing `dav_transit1` activates the protective adsorption of
+  fecal drug. The impact simulations above are run without DAV132, matching the
+  paper's Figures 2-4.
+- **Beta-lactamase inhibitors.** Avibactam and tazobactam were assumed by the
+  authors to have no effect on bacterial diversity, so only the beta-lactam fecal
+  concentration drives the Shannon-index response. Their fecal PK is retained.
+- **Avibactam central distribution rate.** Supplementary Table S2 reports
+  avibactam `k12` with a 0% relative standard error and no between-subject
+  variability; the maintainers encoded it as fixed.
+- **Shannon index baseline.** The Shannon diversity index is a dimensionless
+  index; it starts at its estimated baseline `SI0` and the production rate is
+  `SI0 * kout` so that, in the absence of drug, the index holds at baseline.
+- **Moxifloxacin.** The moxifloxacin profiles the paper adds for comparison come
+  from a separate previously published model and are not part of this package.
+- **Validation cohort.** The paper simulated 1000 subjects drawn from the
+  asymptotic parameter distribution; the cohort here uses 200 subjects per
+  regimen (the package cap) sampling the between-subject random effects, which
+  matches the published medians but gives wider tails.
+- As of the 2026-12-22 literature check, no correction or erratum to Olivares
+  2025 was found.
+```

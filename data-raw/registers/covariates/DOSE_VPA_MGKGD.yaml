@@ -1,0 +1,33 @@
+names:
+- DOSE_VPA_MGKGD
+type: continuous
+scope: specific
+units: mg/kg/d
+description: Patient's own total daily dose of valproic acid (mg), summed across the
+  1-3 daily administrations, divided by the current body weight (kg). Per-dose-record
+  covariate; constant within an inter-dose interval and updated when the prescriber
+  alters the daily dose.
+source_aliases:
+- alias: DD
+  note: '`DD` -- used in `Zhang_2023_valproic_acid_exponent.R` (Zhang 2023 Eq. 7,
+    the "simple exponent model"; the paper''s abbreviation list defines `DD` as daily
+    dose in mg/day and `DDW` as daily dose in mg/kg/day, but Eq. 7''s reference value
+    of 25 and the reported `CLp/F` of 0.331 L/h against a base-model `CL/F` of 0.311
+    L/h only reconcile when `DD` is read on the mg/kg/day scale -- see that model''s
+    vignette Errata).'
+  from: bullet
+example_models: Zhang_2023_valproic_acid_exponent.R
+notes: 'Reference: enters as a self-dose-rate power regressor on apparent clearance,
+  `cl = CLp/F * (DOSE_VPA_MGKGD / 25)^k`, with 25 mg/kg/d the rounded cohort mean
+  daily dose. Must be strictly positive; a zero or `NA` value makes the power term
+  undefined. Specific scope because the value is intrinsically tied to valproic acid
+  and to the saturable-plasma-protein-binding non-linearity that makes valproate clearance
+  rise with dose; the exponent is not transferable across drugs. Sibling canonical
+  of `DOSE_PHT_MGKGD` (same drug-self-daily-dose-per-weight concept for phenytoin)
+  -- register a further `DOSE_<DRUG>_MGKGD` sibling rather than reusing either name.
+  Note the modelling caveat the source authors themselves raise: because the daily
+  dose is the quantity a therapeutic-drug-monitoring model is meant to predict, using
+  it as a clearance covariate is circular, so models built on this covariate reproduce
+  a published comparison rather than recommend a dosing strategy.'
+gloss: canonical for daily valproic acid dose per kg body weight
+section: Drug exposure metrics

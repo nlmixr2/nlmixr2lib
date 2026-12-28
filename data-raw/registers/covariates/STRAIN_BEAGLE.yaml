@@ -1,0 +1,26 @@
+names:
+- STRAIN_BEAGLE
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary within-species breed indicator: 1 = subject is a Beagle dog,
+  0 = subject is a dog of the paper''s reference breed group (in the founding example,
+  mixed-breed dogs). Time-fixed.'
+reference_category: 0 (mixed-breed dog in Prados 2014; other reference groups permitted
+  provided the per-paper reference is documented in `covariateData[["STRAIN_BEAGLE"]]$notes`).
+source_aliases:
+- alias: breed
+  note: '`breed` (0 = mixed breed; 1 = Beagle) -- Prados 2014 Methods 2.3 and Table
+    2 footnote. Same orientation, no value transformation.'
+  from: bullet
+example_models: Prados_2014_cephalexin_dog.R
+notes: Member of the `STRAIN_<GROUP>` family (`STRAIN_C57BI6`, `STRAIN_NUDE`, `STRAIN_SHR`,
+  `STRAIN_SD`, `STRAIN_ABCB1A_KO`), whose founding entry invites a parallel canonical
+  for each within-species line of interest; a dog breed is the companion-animal counterpart
+  of a laboratory rodent strain. Distinct from `SPECIES_DOG`, which separates dogs
+  from other species and carries no breed information, and from a purebred-versus-mongrel
+  indicator, which pools all pure breeds. A model that contrasts a different breed
+  should register its own member (`STRAIN_GREYHOUND`, ...) rather than reuse this
+  one.
+gloss: canonical for Beagle dog-breed indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

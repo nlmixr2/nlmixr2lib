@@ -1,0 +1,20 @@
+names:
+- STUDY_BLU285_0101_0102
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in avapritinib Phase 1 healthy-volunteer relative-bioavailability
+  study BLU-285-0101 (N = 30) or food-effect study BLU-285-0102 (N = 30, fasted observations
+  only); 0 = other study in the pooled avapritinib population PK dataset. Subject-level
+  (time-fixed).
+reference_category: '0 (reference study depends on the dataset: Study BLU-285-2203
+  [ISM] in `FDA_2023_avapritinib.R`; BLU-285-0101/0102 itself serves as the reference
+  stratum in the 2021 NDA 212608 AdvSM review).'
+example_models: FDA_2023_avapritinib.R
+notes: Auto-approved member of the `STUDY_<id>` family. Paired with `STUDY_BLU285_0105`,
+  `STUDY_BLU285_1101`, and `STUDY_BLU285_2101_2202` to select study-specific proportional
+  residual unexplained variability across the pooled avapritinib clinical development
+  program.
+gloss: canonical for the avapritinib healthy-volunteer studies BLU-285-0101 and BLU-285-0102
+  indicator
+section: In-vitro signaling-network perturbation inputs

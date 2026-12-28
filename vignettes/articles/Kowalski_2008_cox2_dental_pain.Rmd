@@ -1,0 +1,587 @@
+---
+title: "SC-75416, rofecoxib, valdecoxib and ibuprofen dental pain relief (Kowalski 2008)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{SC-75416, rofecoxib, valdecoxib and ibuprofen dental pain relief (Kowalski 2008)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Kowalski KG, Olson S, Remmers AE, Hutmacher MM. Modeling and
+  simulation to support dose selection and clinical development of SC-75416,
+  a selective COX-2 inhibitor for the treatment of acute and chronic pain.
+  Clin Pharmacol Ther. 2008;83(6):857-866.
+* Article: <https://doi.org/10.1038/sj.clpt.6100374>
+
+Kowalski 2008 fitted two pairs of models to post-oral-surgery (dental) pain
+studies. Within each pair a pain relief (PR) model and a dropout (rescue
+medication) model were fitted separately, and the two were combined only for
+simulation:
+
+| Paper | Model file | Data |
+|-------|-----------|------|
+| Model IA (PR) | `Kowalski_2008_SC75416_painrelief` | SC-75416 capsule study: placebo, SC-75416 3/10/60 mg, rofecoxib 50 mg |
+| Model IB (dropout) | `Kowalski_2008_SC75416_dropout` | same study |
+| Model IIA (PR) | `Kowalski_2008_valdecoxib_painrelief` | six valdecoxib studies: placebo, valdecoxib 1-200 mg, ibuprofen 400 mg |
+| Model IIB (dropout) | `Kowalski_2008_valdecoxib_dropout` | same studies |
+
+```{r load-models}
+mod_ia <- rxode2::rxode(readModelDb("Kowalski_2008_SC75416_painrelief"))
+mod_ib <- rxode2::rxode(readModelDb("Kowalski_2008_SC75416_dropout"))
+mod_iia <- rxode2::rxode(readModelDb("Kowalski_2008_valdecoxib_painrelief"))
+mod_iib <- rxode2::rxode(readModelDb("Kowalski_2008_valdecoxib_dropout"))
+```
+
+## Model structure
+
+The PR score is on a 5-point scale (0 = no pain relief, 4 = complete pain
+relief). Equation (1) of the paper models the cumulative probabilities
+
+$$\mathrm{logit}\,P(PR_{ij} \ge m \mid \eta_i) = \sum_{k=1}^{m}\beta_k + f_p(t_j) + f_d(c_{ij}) + t_j^{\chi}\,\eta_i, \quad m = 1, \ldots, 4$$
+
+with the placebo-time effect
+$f_p = \theta_1 (1 - e^{-\gamma t}) + \theta_2 I(t = 24)$ for Model IA
+(equation 2) and $f_p = \theta_1 (1 - e^{-\gamma t}) + \theta_3 (t - \tau)_+$
+for Model IIA (equation 3), and the drug effect
+$f_d = E_{max} c / (EC_{50,l} + c)$ (equation 4) with one $E_{max}$ for all
+drugs and a drug-specific $EC_{50,l}$. The drug effect is driven by the
+plasma concentration $c$, which enters the model files as time-varying
+covariates (`CP_SC75416_NGML`, `CP_ROFECOXIB_NGML`, `CP_VALDECOXIB_NGML`,
+`CP_IBUPROFEN_NGML`).
+
+The library writes ordered-categorical models as
+$\mathrm{logit}\,P(PR \le m)$, so the model files store
+`logite0 = -beta_1` and `logitstep<k> = -beta_(k+1)` and subtract the placebo,
+drug and random-effect terms. The outputs are the category probabilities
+`p0` to `p4`, the expected score `pr_expected`, and the ordinal endpoint
+`score` (simulated category `k` is PR score `k - 1`).
+
+The dropout models (equations 5 and 6) give the hazard of taking rescue
+medication as $\lambda(t, m) = \lambda_m (1 + \kappa (t - 1)_+)$, where $m$ is
+the most recently observed PR score (covariate `SCORE_PAIN_RELIEF`). The
+probability of dropping out over an interval is
+$1 - \exp(-\int \lambda\,dt)$, which the model files carry as the state
+`cumhaz`.
+
+# Population
+
+Model IA/IB: study SC-006, a single-centre, parallel-group study in 248 patients
+(about 50 per arm) given single oral doses of placebo, SC-75416 3, 10 or 60 mg
+as capsules, or rofecoxib 50 mg (Kowalski 2008 Table 5). Model IIA/IIB: six
+parallel-group, placebo-controlled valdecoxib studies (1,433 patients in all)
+with valdecoxib 1-200 mg and, in three studies, ibuprofen 400 mg. In every
+study PR was scored at 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 5 and 6 h and later
+up to 24 h, and rescue medication was allowed from 1 h. The paper reports no
+demographics. The same information is in the `population` element of each
+model, e.g. `readModelDb("Kowalski_2008_SC75416_painrelief")()$population`.
+
+# Source trace
+
+| Parameter | Model IA / IB | Model IIA / IIB | Source |
+|-----------|---------------|-----------------|--------|
+| `logite0` (= -beta_1) | 4.79 | 2.69 | Table 1 |
+| `logitstep1..3` (= -beta_2..4) | 2.40, 2.01, 3.28 | 2.89, 1.49, 3.39 | Table 1 |
+| `logit_placebo` (theta_1) | 7.43 | 4.31 | Table 1 |
+| `lkplacebo` (gamma, 1/h) | log(0.386) | log(0.579) | Table 1 |
+| `logit_placebo_t24` (theta_2) | 1.55 | -- | Table 1, equation (2) |
+| `slope_placebo` (theta_3, 1/h) | -- | 0.143 | Table 1, equation (3) |
+| `ltslope_placebo` (tau, h) | -- | log(13.2) | Table 1, equation (3) |
+| `lemax` (Emax) | log(9.69) | log(5.71) | Table 1 |
+| `lec50_sc75416` (ng/mL) | log(5500) | log(5500), fixed | Table 1 Model IA; Results, clinical trial simulations |
+| `lec50_rofecoxib` (ng/mL) | log(284) | -- | Table 1 |
+| `lec50_valdecoxib` (ng/mL) | -- | log(68.1) | Table 1 |
+| `lec50_ibuprofen` (ng/mL) | -- | log(6840) | Table 1 |
+| `etalogite0` (omega^2) | 6.51 | 6.49 | Table 1 |
+| `chi_time` (chi) | 0, fixed | 0, fixed | equation (1); not reported |
+| `llambda_drop_pr0..4` (1/h) | log of 0.834, 0.148, 0.0275, 0.00419, 0.00273 | log of 1.31, 0.246, 0.0446, 0.00668, 0.000958 | Table 2 |
+| `kappa_drop` (1/h) | 0, fixed | 0.0470 | Table 2; Results ('k converged to zero') |
+| Rofecoxib PK for `CP_ROFECOXIB_NGML` | ka 0.781 1/h, CL/F 4.43 L/h, V/F 111 L | -- | Methods, below equation (4) |
+| SC-75416 oral-solution profile for `CP_SC75416_NGML` | digitised median, 60 mg | same | Figure 2, left panel |
+
+# Inputs: plasma concentration profiles
+
+The paper's predictions for the SC-75416 oral solution used the median
+healthy-volunteer profile of Figure 2 (left panel), scaled in proportion to
+dose. The maintainers digitised the median points of that panel (60 mg; the
+dashed EC50 line at 5,500 ng/mL was used to check the axis calibration, which
+reads back as 5,490 ng/mL). Concentrations between the sampling times are
+interpolated linearly. Rofecoxib concentrations come from the one-compartment
+model the paper used for them.
+
+```{r inputs}
+sc75416_median_60mg <- data.frame(
+  time = c(0, 0.5, 1, 1.5, 2, 3, 4, 6),
+  conc = c(0, 5740, 6510, 6620, 6620, 6340, 6870, 5780)
+)
+
+conc_sc75416 <- function(time, dose) {
+  stats::approx(sc75416_median_60mg$time, sc75416_median_60mg$conc, xout = time)$y * dose / 60
+}
+
+conc_rofecoxib <- function(time, dose = 50, ka = 0.781, cl = 4.43, v = 111) {
+  k <- cl / v
+  # mg/L -> ng/mL
+  1000 * dose * ka / (v * (ka - k)) * (exp(-k * time) - exp(-ka * time))
+}
+
+# PR assessment times up to 6 h (TOTPAR6) and up to 24 h (study SC-006).
+times_6h <- c(0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 5, 6)
+times_24h <- c(times_6h, 7, 8, 12, 24)
+```
+
+# Population-mean predictions
+
+The paper summarises each treatment by the mean PR score profile after
+last-observation-carried-forward (LOCF) imputation of the scores after dropout,
+and by TOTPAR6 (equation 7), the time-weighted sum of the LOCF-imputed scores
+over the first 6 h: $\mathrm{TOTPAR6} = \sum_j PR_j (t_j - t_{j-1})$ with
+$t_0 = 0$. It also gives "unconditional" means, which ignore dropout.
+
+The paper obtained these means from 50,000 simulated patients per arm. Here
+they are computed without Monte Carlo error. Given the random effect
+$\eta$, the PR scores at different times are independent, so the
+LOCF-imputed mean follows from a forward recursion over the assessment times
+(the probability of still being in the study, and the score carried forward
+by those who left). That conditional mean is then integrated over
+$\eta \sim N(0, \omega^2)$ by 40-node Gauss-Hermite quadrature. The
+category probabilities come from solving the PR model with `etalogite0` set
+to each quadrature node. The dropout increments come from solving the
+dropout model once for each PR score.
+
+Rescue medication was first allowed at 1 h. In the recursion, the dropout
+hazard acts from the last assessment before rescue became possible (0.75 h),
+using the score observed there. The section on the dropout window below
+compares this with starting at 1 h.
+
+```{r helpers}
+gauss_hermite <- function(n) {
+  # Golub-Welsch nodes and weights for the standard normal density.
+  jac <- matrix(0, n, n)
+  off <- sqrt(seq_len(n - 1))
+  jac[cbind(seq_len(n - 1), 2:n)] <- off
+  jac[cbind(2:n, seq_len(n - 1))] <- off
+  e <- eigen(jac, symmetric = TRUE)
+  data.frame(node = e$values, weight = e$vectors[1, ]^2)
+}
+
+gh <- gauss_hermite(40)
+
+# Category probabilities p0..p4 at each time for each quadrature node.
+pr_probabilities <- function(mod, times, covs) {
+  omega <- mod$omega["etalogite0", "etalogite0"]
+  n <- nrow(gh)
+  ev <- data.frame(
+    id = rep(seq_len(n), each = length(times)),
+    time = rep(times, n),
+    evid = 0
+  )
+  for (nm in names(covs)) {
+    ev[[nm]] <- rep(covs[[nm]], n)
+  }
+  prm <- data.frame(id = seq_len(n), etalogite0 = sqrt(omega) * gh$node)
+  s <- rxode2::rxSolve(mod, events = ev, params = prm, returnType = "data.frame")
+  s$id <- as.integer(as.character(s$id))
+  s[order(s$id, s$time), c("id", "time", "p0", "p1", "p2", "p3", "p4")]
+}
+
+# Cumulative-hazard increments over (t_j, t_j+1] for each PR score; zero for
+# intervals that end before dropout is possible.
+dropout_increments <- function(mod, times, tstart) {
+  grid <- c(0, times)
+  ev <- data.frame(
+    id = rep(0:4, each = length(grid)),
+    time = rep(grid, 5),
+    evid = 0,
+    cmt = "cumhaz",
+    SCORE_PAIN_RELIEF = rep(0:4, each = length(grid))
+  )
+  s <- rxode2::rxSolve(rxode2::zeroRe(mod), events = ev, returnType = "data.frame")
+  s$id <- as.integer(as.character(s$id))
+  inc <- matrix(0, nrow = 5, ncol = length(times))
+  for (m in 0:4) {
+    h <- s$cumhaz[s$id == m & s$time > 0]
+    d <- c(diff(h), 0)
+    d[times < tstart] <- 0
+    inc[m + 1, ] <- d
+  }
+  inc
+}
+
+# Exact LOCF and unconditional mean PR at each time, given one eta.
+locf_mean_given_eta <- function(p, inc) {
+  nt <- nrow(p)
+  score <- 0:4
+  e_pr <- as.vector(p %*% score)
+  drop_prob <- 1 - exp(-t(inc))
+  in_study <- 1
+  carried <- 0
+  locf <- numeric(nt)
+  for (j in seq_len(nt)) {
+    locf[j] <- in_study * e_pr[j] + carried
+    carried <- carried + in_study * sum(score * p[j, ] * drop_prob[j, ])
+    in_study <- in_study * sum(p[j, ] * (1 - drop_prob[j, ]))
+  }
+  data.frame(locf = locf, uncond = e_pr)
+}
+
+population_means <- function(pr_mod, drop_mod, times, covs, tstart = 0.75) {
+  probs <- pr_probabilities(pr_mod, times, covs)
+  inc <- dropout_increments(drop_mod, times, tstart)
+  out <- data.frame(time = times, locf = 0, uncond = 0)
+  for (i in seq_len(nrow(gh))) {
+    p <- as.matrix(probs[probs$id == i, c("p0", "p1", "p2", "p3", "p4")])
+    r <- locf_mean_given_eta(p, inc)
+    out$locf <- out$locf + gh$weight[i] * r$locf
+    out$uncond <- out$uncond + gh$weight[i] * r$uncond
+  }
+  out
+}
+
+totpar6 <- function(means) {
+  m <- means[means$time <= 6, ]
+  w <- diff(c(0, m$time))
+  c(locf = sum(w * m$locf), uncond = sum(w * m$uncond))
+}
+
+no_drug_ia <- function(times) {
+  list(CP_SC75416_NGML = 0 * times, CP_ROFECOXIB_NGML = 0 * times)
+}
+no_drug_iia <- function(times) {
+  list(CP_VALDECOXIB_NGML = 0 * times, CP_IBUPROFEN_NGML = 0 * times, CP_SC75416_NGML = 0 * times)
+}
+```
+
+## Replicating Figure 6 and Table 3 (TOTPAR6 for the SC-75416 oral solution)
+
+Figure 6 (right panel) shows the population-mean TOTPAR6 for SC-75416 oral
+solution doses predicted with Model IA/IB and with Model IIA/IIB, the latter
+using the SC-75416 EC50 of Model IA. Table 3 prints the Model IIA/IIB
+LOCF-based values. The Figure 6 values below were digitised by the maintainers.
+
+```{r totpar6}
+doses <- c(0, 30, 60, 120, 180, 240, 360)
+res <- list()
+for (d in doses) {
+  cc <- conc_sc75416(times_6h, d)
+  cov_ia <- no_drug_ia(times_6h)
+  cov_ia$CP_SC75416_NGML <- cc
+  cov_iia <- no_drug_iia(times_6h)
+  cov_iia$CP_SC75416_NGML <- cc
+  t_ia <- totpar6(population_means(mod_ia, mod_ib, times_6h, cov_ia))
+  t_iia <- totpar6(population_means(mod_iia, mod_iib, times_6h, cov_iia))
+  res[[length(res) + 1]] <- data.frame(
+    dose = d,
+    ia_locf = t_ia[["locf"]], ia_uncond = t_ia[["uncond"]],
+    iia_locf = t_iia[["locf"]], iia_uncond = t_iia[["uncond"]]
+  )
+}
+sim_tot <- bind_rows(res)
+
+published <- data.frame(
+  dose = doses,
+  # Figure 6 right panel, Model IA/IB (filled and open squares); digitised.
+  ia_locf_pub = c(2.67, 9.59, 13.36, NA, NA, NA, NA),
+  ia_uncond_pub = c(5.39, 12.11, 15.2, NA, NA, NA, NA),
+  # Table 3 (printed), Model IIA/IIB LOCF-based TOTPAR6.
+  iia_locf_pub = c(3.9, NA, 10.1, 12.1, 13.0, 13.6, 14.2),
+  # Figure 6 right panel, Model IIA/IIB (open circles); digitised.
+  iia_uncond_pub = c(6.16, 9.91, 11.67, 13.40, 14.23, NA, 15.22)
+)
+
+cmp <- left_join(sim_tot, published, by = "dose")
+cmp |>
+  mutate(across(where(is.numeric) & !dose, ~ round(.x, 2))) |>
+  dplyr::rename(
+    "Dose (mg)" = dose,
+    "IA/IB LOCF" = ia_locf, "IA/IB LOCF, paper" = ia_locf_pub,
+    "IA/IB uncond." = ia_uncond, "IA/IB uncond., paper" = ia_uncond_pub,
+    "IIA/IIB LOCF" = iia_locf, "IIA/IIB LOCF, paper" = iia_locf_pub,
+    "IIA/IIB uncond." = iia_uncond, "IIA/IIB uncond., paper" = iia_uncond_pub
+  ) |>
+  knitr::kable(caption = "TOTPAR6 for the SC-75416 oral solution: packaged models vs. Kowalski 2008 Figure 6 and Table 3.")
+```
+
+```{r totpar6-check}
+pct <- function(sim, pub) 100 * (sim - pub) / pub
+ia_err <- c(
+  pct(cmp$ia_locf, cmp$ia_locf_pub),
+  pct(cmp$ia_uncond, cmp$ia_uncond_pub)
+)
+iia_drug <- cmp$dose > 0
+iia_err <- c(
+  pct(cmp$iia_locf[iia_drug], cmp$iia_locf_pub[iia_drug]),
+  pct(cmp$iia_uncond[iia_drug], cmp$iia_uncond_pub[iia_drug])
+)
+stopifnot(
+  # Model IA/IB, placebo to 60 mg: every value within 5% of Figure 6.
+  max(abs(ia_err), na.rm = TRUE) < 5,
+  # Model IIA/IIB, SC-75416 doses: within 8% of Table 3 and Figure 6.
+  max(abs(iia_err), na.rm = TRUE) < 8,
+  # Model IIA/IIB placebo: within 20% (see the section on chi below).
+  abs(pct(cmp$iia_locf[1], 3.9)) < 20,
+  abs(pct(cmp$iia_uncond[1], 6.16)) < 20
+)
+```
+
+Model IA/IB reproduces Figure 6 to within about 1.5%. That checks the sign
+convention, the cumulative thresholds, the drug term with the SC-75416 EC50,
+and the dropout model together. Model IIA/IIB reproduces the Table 3 drug arms
+to within about 5%. Its placebo values are lower than the paper's:
+LOCF `r round(cmp$iia_locf[1], 2)` against 3.9, and unconditional
+`r round(cmp$iia_uncond[1], 2)` against about 6.2. The next section traces this
+to the random-effect exponent $\chi$, which the paper does not report.
+
+## The unreported random-effect exponent chi
+
+Equation (1) multiplies the random effect by $t^{\chi}$, "a variance scale
+parameter to allow for interpatient variability to depend on time", but
+Table 1 lists only $\omega^2$ for either model. The model files therefore hold
+`chi_time` at 0 (a time-constant variance). The unconditional TOTPAR6
+depends on the PR model alone, so it isolates $\chi$. With $\chi = 0$,
+Model IA matches Figure 6 at every dose. Model IIA does not: it is too low on
+placebo and too high at the highest doses. A positive $\chi$ shrinks the
+between-patient spread at early times and widens it later, which moves both
+ends towards the published values:
+
+```{r chi-sensitivity}
+chi_values <- c(0, 0.1, 0.2, 0.25, 0.3)
+chi_doses <- c(0, 30, 60, 120, 180, 360)
+chi_pub <- published$iia_uncond_pub[match(chi_doses, published$dose)]
+chi_rows <- list()
+for (chi in chi_values) {
+  mod_chi <- suppressMessages(rxode2::ini(mod_iia, chi_time = chi))
+  u <- vapply(chi_doses, function(d) {
+    cv <- no_drug_iia(times_6h)
+    cv$CP_SC75416_NGML <- conc_sc75416(times_6h, d)
+    m <- population_means(mod_chi, mod_iib, times_6h, cv)
+    totpar6(m)[["uncond"]]
+  }, numeric(1))
+  chi_rows[[length(chi_rows) + 1]] <- data.frame(
+    chi = chi, dose = chi_doses, uncond = u, pub = chi_pub
+  )
+}
+chi_tab <- bind_rows(chi_rows)
+chi_rmse <- chi_tab |>
+  group_by(chi) |>
+  summarise(rmse = sqrt(mean((uncond - pub)^2)), .groups = "drop")
+chi_tab |>
+  mutate(uncond = round(uncond, 2)) |>
+  select(chi, dose, uncond) |>
+  pivot_wider(names_from = dose, values_from = uncond, names_prefix = "dose_") |>
+  left_join(chi_rmse |> mutate(rmse = round(rmse, 2)), by = "chi") |>
+  dplyr::rename("chi" = chi, "RMSE vs Figure 6" = rmse) |>
+  knitr::kable(caption = "Model IIA unconditional TOTPAR6 for SC-75416 oral solution (mg) against Figure 6 (open circles: 6.16, 9.91, 11.67, 13.40, 14.23, 15.22).")
+
+stopifnot(
+  # A positive chi moves Model IIA towards Figure 6 by a clear margin.
+  chi_rmse$rmse[chi_rmse$chi == 0.25] < 0.5 * chi_rmse$rmse[chi_rmse$chi == 0]
+)
+```
+
+A value of $\chi$ near 0.25 brings Model IIA onto Figure 6 at every dose,
+which suggests that the fitted Model IIA had a non-zero $\chi$ that Table 1
+omits. The value is not published, so the packaged model keeps
+`chi_time = 0`. A user who wants the back-solved behaviour can set it with
+`rxode2::ini(mod, chi_time = 0.25)`.
+
+## Dropout window
+
+Rescue medication was not allowed in the first hour. The hazard of
+equation (6) is defined from time 0, and the paper does not say from which
+assessment the simulated dropout could occur. Two readings give these placebo
+values:
+
+```{r dropout-window}
+win <- bind_rows(lapply(c(0.75, 1), function(ts) {
+  a <- totpar6(population_means(mod_ia, mod_ib, times_6h, no_drug_ia(times_6h), tstart = ts))
+  b <- totpar6(population_means(mod_iia, mod_iib, times_6h, no_drug_iia(times_6h), tstart = ts))
+  data.frame(
+    window = ifelse(ts == 0.75, "after the 0.75-h assessment", "after the 1-h assessment"),
+    ia = a[["locf"]], iia = b[["locf"]]
+  )
+}))
+win |>
+  mutate(across(c(ia, iia), ~ round(.x, 2))) |>
+  dplyr::rename(
+    "Dropout possible" = window,
+    "Placebo LOCF TOTPAR6, IA/IB (paper 2.67)" = ia,
+    "Placebo LOCF TOTPAR6, IIA/IIB (paper 3.9)" = iia
+  ) |>
+  knitr::kable()
+```
+
+The 0.75-h window reproduces Model IA/IB exactly. Model IA/IB has no
+unreported parameter, so it is the cleaner test, and the vignette uses that
+window throughout.
+
+## Replicating Figure 4 (mean LOCF PR profiles, SC-75416 oral solution)
+
+Figure 4 shows the Model IA/IB LOCF-imputed mean PR profiles for oral-solution
+doses of 60 to 360 mg, with rofecoxib 50 mg for reference. The SC-75416
+profile of Figure 2 ends at 6 h, so the curves below stop there. The rofecoxib
+reference uses its one-compartment profile to 24 h, which also exercises the
+24-h shift `logit_placebo_t24`.
+
+```{r figure4, fig.width = 7, fig.height = 4.5}
+prof <- list()
+for (d in c(60, 120, 180, 240, 360)) {
+  cv <- no_drug_ia(times_6h)
+  cv$CP_SC75416_NGML <- conc_sc75416(times_6h, d)
+  m <- population_means(mod_ia, mod_ib, times_6h, cv)
+  prof[[length(prof) + 1]] <- data.frame(m, treatment = paste0(d, " mg SC-75416"))
+}
+cv_rof <- no_drug_ia(times_24h)
+cv_rof$CP_ROFECOXIB_NGML <- conc_rofecoxib(times_24h)
+prof[[length(prof) + 1]] <- data.frame(
+  population_means(mod_ia, mod_ib, times_24h, cv_rof),
+  treatment = "50 mg rofecoxib"
+)
+prof[[length(prof) + 1]] <- data.frame(
+  population_means(mod_ia, mod_ib, times_24h, no_drug_ia(times_24h)),
+  treatment = "Placebo"
+)
+prof <- bind_rows(prof)
+
+ggplot(prof, aes(time, locf, colour = treatment)) +
+  geom_line() +
+  geom_point(size = 1) +
+  labs(
+    x = "Time (h)", y = "Mean LOCF-imputed PR score", colour = NULL,
+    caption = "Replicates Figure 4 of Kowalski 2008 (Model IA/IB)."
+  ) +
+  theme_bw()
+
+stopifnot(
+  # The 24-h placebo shift theta_2 lifts the mean unconditional score at 24 h.
+  prof$uncond[prof$treatment == "Placebo" & prof$time == 24] >
+    prof$uncond[prof$treatment == "Placebo" & prof$time == 12]
+)
+```
+
+# Stochastic simulation with both model files
+
+The population means above are exact. The block below checks the same
+quantities by Monte Carlo, simulating individual patients the way the paper
+did: PR scores from the ordinal endpoint of the PR model, then dropout times
+from the dropout model, driven by each patient's own simulated scores. It uses
+200 placebo patients with Model IIA/IIB.
+
+```{r stochastic}
+n_pat <- 200
+ev_pr <- data.frame(
+  id = rep(seq_len(n_pat), each = length(times_6h)),
+  time = rep(times_6h, n_pat),
+  evid = 0,
+  CP_VALDECOXIB_NGML = 0, CP_IBUPROFEN_NGML = 0, CP_SC75416_NGML = 0
+)
+rxode2::rxSetSeed(20080601)
+sim_pr <- rxode2::rxSolve(mod_iia, events = ev_pr, returnType = "data.frame")
+sim_pr$id <- as.integer(as.character(sim_pr$id))
+sim_pr$pr <- sim_pr$sim - 1
+sim_pr <- sim_pr[order(sim_pr$id, sim_pr$time), ]
+stopifnot(all(sim_pr$pr %in% 0:4))
+
+# Dropout model with the simulated score carried forward from each
+# assessment; cumhaz is read at every assessment time.
+ev_drop <- sim_pr |>
+  transmute(id, time, evid = 0, cmt = "cumhaz", SCORE_PAIN_RELIEF = pr)
+ev_drop <- bind_rows(
+  data.frame(id = seq_len(n_pat), time = 0, evid = 0, cmt = "cumhaz", SCORE_PAIN_RELIEF = 0),
+  ev_drop
+) |>
+  arrange(id, time)
+sim_drop <- rxode2::rxSolve(rxode2::zeroRe(mod_iib), events = ev_drop, returnType = "data.frame")
+sim_drop$id <- as.integer(as.character(sim_drop$id))
+sim_drop <- sim_drop[sim_drop$time > 0, ]
+sim_drop <- sim_drop[order(sim_drop$id, sim_drop$time), ]
+
+set.seed(20080601)
+w6 <- diff(c(0, times_6h))
+tot <- vapply(seq_len(n_pat), function(i) {
+  pr <- sim_pr$pr[sim_pr$id == i]
+  h <- sim_drop$cumhaz[sim_drop$id == i]
+  inc <- c(diff(h), 0)
+  inc[times_6h < 0.75] <- 0
+  dropped <- runif(length(times_6h)) < 1 - exp(-inc)
+  first <- which(dropped)[1]
+  locf <- pr
+  if (!is.na(first) && first < length(pr)) {
+    locf[(first + 1):length(pr)] <- pr[first]
+  }
+  c(locf = sum(w6 * locf), uncond = sum(w6 * pr))
+}, numeric(2))
+
+exact_placebo <- cmp[cmp$dose == 0, c("iia_locf", "iia_uncond")]
+mc <- data.frame(
+  quantity = c("LOCF TOTPAR6", "Unconditional TOTPAR6"),
+  monte_carlo = round(rowMeans(tot), 2),
+  se = round(apply(tot, 1, sd) / sqrt(n_pat), 2),
+  exact = round(c(exact_placebo$iia_locf, exact_placebo$iia_uncond), 2),
+  row.names = NULL
+)
+mc |>
+  dplyr::rename("Placebo, Model IIA/IIB" = quantity, "200 simulated patients" = monte_carlo, "SE" = se, "Exact" = exact) |>
+  knitr::kable()
+
+stopifnot(
+  # Centre of a 200-patient cohort against the exact mean (about 4 SE).
+  abs(rowMeans(tot)[["locf"]] - exact_placebo$iia_locf) < 1.5,
+  abs(rowMeans(tot)[["uncond"]] - exact_placebo$iia_uncond) < 1.5
+)
+```
+
+# Noncompartmental analysis
+
+The four models are pharmacodynamic only: plasma concentrations are inputs,
+not model outputs, so there is no concentration-time profile for PKNCA to
+summarise. The paper's summary measure, TOTPAR6, is the rectangle-rule sum of
+equation (7) rather than a trapezoidal AUC, and it is computed above exactly
+as the paper defines it.
+
+# Assumptions and deviations
+
+* **chi.** Equation (1) scales the random effect by $t^{\chi}$, but Table 1
+  gives no value of $\chi$ for either model. The model files hold
+  `chi_time = fixed(0)`. That reproduces Model IA/IB, but it leaves
+  Model IIA/IIB placebo TOTPAR6 about 7% (unconditional) and 14% (LOCF) below
+  the paper. A back-solved $\chi \approx 0.25$ removes most of the gap (see
+  above). It is reported here but not used.
+* **Dropout window.** The dropout hazard acts from the 0.75-h assessment
+  onwards in the simulations, using the score observed there. That reproduces
+  the paper's Model IA/IB predictions. Equation (5) is printed with the
+  integral over the interval before the assessment, while the text describes
+  the interval after it. The simulations use the text's reading, which the
+  model file's `cumhaz` supports either way.
+* **SC-75416 oral-solution profile.** The maintainers digitised it from the
+  median of Figure 2 (left panel) and interpolated linearly. The paper scaled
+  it in proportion to dose, and so does this vignette.
+* **Drug combinations.** Each patient in the source studies received one drug.
+  The model files combine the drug terms as
+  `emax * u / (1 + u)` with `u` the sum of the potency-scaled concentrations,
+  which is exactly equation (4) for one drug and keeps the common Emax for a
+  mixture. A co-administration prediction is an extrapolation.
+* **SC-75416 EC50 in Model IIA.** Not part of the Model IIA fit. It is the
+  Model IA estimate, fixed, as the paper used it for its clinical trial
+  simulations.
+* **24-h shift.** $I(t_j = 24)$ is coded as `t >= 24`; 24 h was the last
+  assessment.
+* **Valdecoxib and ibuprofen.** Their concentrations are not reported, so
+  the observed TOTPAR6 values of Figure 5 and the ibuprofen predictions of
+  Tables 3 and 4 (11.0) cannot be reproduced here.
+* **Dropout residual error.** The dropout models carry a fixed placeholder
+  `addSd = 0.001` on the dropout-free probability `sur` so that they have an
+  endpoint; the paper's likelihood is a discrete-time survival model.
+* **Errata.** No erratum or correction was found for this article (PubMed
+  record 17882158, checked 2026-12-23).

@@ -1,0 +1,30 @@
+names:
+- carboplatin
+role: Carboplatin drug-name suffix for multi-drug combination models that carry carboplatin
+  PK as its own states, whether no single agent is the parent or a partner drug holds
+  the bare canonical names. Covers its PK cascade (`central_carboplatin`, `peripheral1_carboplatin`),
+  its concentration `Cc_carboplatin`, its cumulative-exposure accumulator `auc_central_carboplatin`
+  and the associated parameters (`lcl_carboplatin`, `lvc_carboplatin`, `lq_carboplatin`,
+  `lvp_carboplatin`, drug-effect weight `lw_carboplatin`, resistance rate `lres_carboplatin`,
+  drug-effect slope `lslope_carboplatin` and its `etalslope_carboplatin`).
+source_aliases:
+- alias: car
+  note: '`car` (deposited Mlxtran code: `cc_car`, `cl_car`, `v1_car`, `q_car`, `v2_car`,
+    `w_car`, `L_car`).'
+  from: bullet
+- alias: central_carb
+  note: '`central_carb` / `Periph_carb` / `SLOPC` / `SLOPEC` -- Salem 2023 Appendix
+    S1 and Table S1.'
+  from: bullet
+example_models:
+- Schneider_2025_bevacizumab_nsclc_tgi.R
+- Salem_2023_paclitaxel.R
+notes: Full INN name (lowercase), matching the precedent set by `sunitinib` / `irinotecan`
+  / `capecitabine` / `docetaxel` / `olaparib` for whole co-administered agents in
+  oncology combination models; the source abbreviations `car` and `carb` are not used
+  (`carb` would read as carbidopa or carbohydrate, and is distinct from the `carbidopa`
+  suffix). A carboplatin-only model keeps the bare canonical names (`central`, `lcl`,
+  `Cc`) as in `Ekhart_2008_carboplatin.R`; the suffix is only for a combination model.
+  Ratified by the maintainers 2026-11-06 with the Salem 2023 extraction.
+gloss: canonical carboplatin sibling-drug suffix
+section: K-PD virtual drug compartments

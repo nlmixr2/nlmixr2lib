@@ -1,0 +1,28 @@
+names:
+- lemax
+- limax
+type: paper-named-param
+role: Log-transformed maximum achievable drug effect in a sigmoid Emax / Imax PD model,
+  expressed as the *increment* (or fractional increment) added to -- or removed from
+  -- the baseline, never as an absolute attained level. Inside `model()` the bare
+  names are `emax` / `imax`. Per-output forms are suffixed (`lemax_tumor`).
+source_aliases:
+- alias: lEmax
+  note: '`lEmax`, `lEMAX`, `lImax` -- equivalent paper notation.'
+  from: bullet
+example_models:
+- deVriesSchultink_2018_trastuzumab_LVEF.R
+- Kleijn_2011_sugammadex_rocuronium.R
+- Boucher_2018_naproxen_mbma.R
+notes: Documented 2026-09-01 alongside `lrbase`, for the same reason -- an established
+  convention (181 models) that had no register entry. Pairs with `lec50` (half-maximal
+  concentration) and `lhill` (Hill exponent). An effect on another model parameter
+  takes that parameter's bare name as suffix, `lemax_<parameter>` (`lemax_vldl_prod`
+  in `Rieger_2022_liver_lipid_qsp.R`; `lemax_bmax` in `Ibrahim_2026_paclitaxel_rodent.R`,
+  the maximum fractional increase in the binding capacity, `bmax * (1 + emax_bmax
+  * AUC^h / (AUC50^h + AUC^h))`). **Do not use `lemax` when the source paper estimates
+  the attained plateau level rather than the increment** -- that is `lrmax_<output>`;
+  the two differ by the baseline and silently substituting one for the other misstates
+  every prediction whose baseline is not zero.
+gloss: canonical log-transformed maximal drug-effect increment
+section: Paper-named mechanistic parameters

@@ -1,0 +1,18 @@
+names:
+- DIS_INFANTILE_ONSET_POMPE
+type: binary
+scope: general
+units: (binary)
+description: 1 = infantile-onset Pompe disease (IOPD; acid alpha-glucosidase deficiency
+  presenting in the first year of life); 0 = late-onset Pompe disease (LOPD). Time-fixed
+  per subject.
+reference_category: 0 (late-onset Pompe disease).
+example_models:
+- Rachedi_2025_avalglucosidaseAlfa_gmfm88.R
+- Rachedi_2025_avalglucosidaseAlfa_qmft.R
+notes: Spelled out rather than `DIS_IOPD`, following the `DIS_DILATED_CARDIOMYOPATHY`
+  precedent (the acronym form was rejected there). The reference is the late-onset
+  form because the two phenotypes partition a Pompe disease cohort; a model that contrasts
+  Pompe disease against a non-Pompe population needs a separate `DIS_POMPE` indicator.
+gloss: canonical for infantile-onset (vs late-onset) Pompe disease indicator
+section: Disease state (cross-population indicators)

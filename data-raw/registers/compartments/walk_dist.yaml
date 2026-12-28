@@ -1,0 +1,9 @@
+names:
+- walk_dist
+role: 6-minute walk-test distance PD output (Hamuro 2017 DMD).
+example_models:
+- Hamuro_2017_DMD_6MWT.R
+- Kim_2023_DMD_6MWD_FFVL.R
+- Kim_2023_DMD_6MWD_FFSOL.R
+gloss: canonical 6-minute walk distance
+section: Paper-specific PD-endpoint output states

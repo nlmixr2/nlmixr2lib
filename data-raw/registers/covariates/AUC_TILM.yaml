@@ -1,0 +1,20 @@
+names:
+- AUC_TILM
+type: continuous
+scope: specific
+units: ug*h/mL
+description: Tilmicosin area under the tissue-cage-fluid concentration-time curve
+  over the current 24 h dosing interval
+example_models: Chen_2023_tilmicosin.R
+notes: 'Reference: continuous; the reference is read from the model equations Per-24-h-interval
+  tilmicosin exposure in infected tissue-cage fluid, supplied as a piecewise-constant
+  time-varying covariate (one value per 24 h interval). Chen 2023 obtained these by
+  non-compartmental analysis in WinNonlin 6.1 (Section 2.5) and reports them in Table
+  1 for each dose group and each of the three dosing days, plus in Section 3.2 for
+  the 24-48 h window after the final dose. Set to 0 for the untreated control group
+  so the sigmoid term vanishes and the predicted change equals E0. Because the paper
+  published no structural PK model, this covariate is the model''s only route for
+  drug exposure.'
+gloss: canonical for tilmicosin area under the tissue-cage-fluid concentration-time
+  curve over the current 24 h
+section: Drug exposure metrics

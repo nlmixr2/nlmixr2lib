@@ -1,0 +1,22 @@
+names:
+- prob_orr_investigator
+role: Probability (0..1) that a patient achieves an overall response as adjudicated
+  by the **treating investigator**, in a static landmark exposure-response logistic
+  model. Sibling of `prob_orr_central`; kept distinct because investigator assessment
+  is typically available on a larger analysis set and yields a systematically different
+  response rate and exposure slope.
+example_models:
+- Fukae_2024_valemetostat_orr_investigator.R
+- Liu_2026_venetoclax_orr.R
+- Li_2025_mosunetuzumab_orr.R
+- Lon_2025_elranatamab_orr.R
+- Lon_2025_elranatamab_orr_event.R
+- Morrissey_2019_atezolizumab_orr_auc.R
+- Morrissey_2019_atezolizumab_orr_ctrough.R
+notes: See `prob_orr_central` for the shared conventions. In the founding paper the
+  investigator-assessed model was fit on 38 patients versus 25 for central assessment,
+  and estimated a steeper exposure slope (odds ratio 1.22 vs 1.08 per 250 ng*h/mL);
+  the authors attribute the difference to the smaller central-assessment sample rather
+  than to a real biological difference.
+gloss: canonical investigator-assessment overall-response probability output
+section: Paper-specific PD-endpoint output states

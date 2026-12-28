@@ -1,0 +1,31 @@
+names:
+- CONMED_SEMAGLUTIDE
+type: binary
+scope: general
+units: (binary)
+description: 1 = the victim drug is dosed while the subject is on semaglutide (at
+  the regimen the source studied, typically once-weekly SC semaglutide at steady state);
+  0 = no semaglutide. Semaglutide is a long-acting GLP-1 receptor agonist that delays
+  gastric emptying, so its DDI effects on orally co-administered drugs are usually
+  placed on the absorption parameters (ka, ktr, lag time) rather than on clearance.
+reference_category: 0 (no concomitant semaglutide).
+source_aliases:
+- alias: placebo
+  note: '`placebo` -- used in `Langeskov_2022_paracetamol.R` and `Langeskov_2022_atorvastatin.R`
+    (Langeskov 2022 Phoenix PML `ka = tvka * (1 - dKadplacebo1 * (placebo == 1))`).
+    Despite its name the source column was coded 1 for semaglutide co-administration
+    and 0 without (Section 3.2), so no transformation is needed.'
+  from: bullet
+example_models:
+- Langeskov_2022_paracetamol.R
+- Langeskov_2022_atorvastatin.R
+notes: Auto-approved member of the `CONMED_<INN>` family. Distinct from the semaglutide
+  dose covariates `DOSE_SEMAGLUTIDE_MG`, `DOSE_SEMAGLUTIDE_INJ_MG` and `DOSE_SEMAGLUTIDE_PO_MG`,
+  which carry an assigned semaglutide dose for models of semaglutide itself; this
+  column flags semaglutide as the perpetrator in a DDI analysis of another drug. Record
+  per-model the semaglutide regimen and whether steady state was reached before the
+  victim dose. A future model pooling GLP-1 receptor agonists as a class should register
+  a class sibling rather than overload this single-agent name.
+gloss: canonical for concomitant semaglutide (GLP-1 receptor agonist) coadministration
+  indicator
+section: Concomitant / prior medication

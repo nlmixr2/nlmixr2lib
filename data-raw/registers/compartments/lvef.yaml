@@ -1,0 +1,20 @@
+names:
+- lvef
+role: 'Left ventricular ejection fraction (%) PD output: stroke volume as a percentage
+  of end-diastolic volume, an imaging measure of systolic function.'
+source_aliases:
+- alias: LVEF
+  note: '`LVEF` -- the clinical abbreviation; used directly in Hallik 2020 Table 4.
+    It is also the observation name of the earlier `deVriesSchultink_2018_trastuzumab_LVEF.R`,
+    which is left unchanged.'
+  from: bullet
+example_models:
+- Hallik_2020_dobutamine_lvef.R
+- Merali_2024_mavacamten_lvef.R
+- Wu_2025_mavacamten_lvef.R
+- Lutz_2026_aficamten_lvef.R
+notes: Holds a percentage, not a drug concentration. Named in lowercase to match the
+  PD-state family (`hr`, `map`, `rvo`, `lvo`). Distinct from any baseline-LVEF *covariate*,
+  which is an input rather than the model's predicted output.
+gloss: canonical left ventricular ejection fraction PD output
+section: Paper-specific PD-endpoint output states

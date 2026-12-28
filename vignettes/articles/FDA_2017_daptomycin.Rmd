@@ -1,0 +1,482 @@
+---
+title: "Daptomycin in children (FDA 2017 pediatric review)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Daptomycin in children (FDA 2017 pediatric review)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("FDA_2017_daptomycin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("FDA_2017_daptomycin"))$description`
+* Review: [FDA Pediatric Clinical Pharmacology Review, NDA 21-572 S-055](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/95_21572s055-daptomycin-clinpharm-prea.pdf)
+
+**Who fitted the model.** The model was developed and fitted by the sponsor
+(Cubist Pharmaceuticals, population PK study CUBI-PCS-106) in Phoenix NLME
+v1.2 with FOCE-ELS. The FDA Office of Clinical Pharmacology reviewed it and
+judged it "adequate for estimation of exposure of daptomycin with the proposed
+dosing regimen in pediatric patients" (review Appendix 4.3, Reviewer's
+Comment); the FDA reviewers did not refit it. The parameter values are those
+the review prints in Appendix 4.3 Table 2.
+
+No other daptomycin model in nlmixr2lib describes children. The adult models
+(`Balice_2022_daptomycin`, `GarciaMartinez_2022_daptomycin`,
+`Subrtova_2026_daptomycin`) come from other data and share no parameter value
+with this one.
+
+# Population
+
+The analysis pooled 101 children with 514 plasma concentrations from four
+sponsor studies (review Appendix 4.3 Table 1): three Phase 1 single-dose PK
+studies in children with Gram-positive infections on standard therapy
+(DAP-PEDS-05-01, 2-17 years, 4 mg/kg; DAP-PEDS-07-02, 2-6 years, 8 or
+10 mg/kg; DAP-PEDS-09-01, 3-24 months, 4 or 6 mg/kg) and the Phase 4
+efficacy and safety study in complicated skin and skin-structure infections
+(DAP-PEDS-07-03, 1-17 years, once-daily 5, 7, 9 or 10 mg/kg by age group for
+up to 14 days). By age, 50 children were 1 to <2 years (49.5%, of whom 17
+were under 1 year), 27 were 2-6, 10 were 7-11 and 14 were 12-17 years. The
+review prints no weight, sex or race summary of the analysis set.
+
+The same information is available programmatically via
+`readModelDb("FDA_2017_daptomycin")()$population`.
+
+# Source trace
+
+All values are from review Appendix 4.3 (pp. 66-72). Table 2 is on p. 72.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` | log(0.829) L/h | Table 2, row 'CL (L/h)' = 0.829 x (WT/70)^0.635 |
+| `e_wt_cl` | 0.635 (estimated) | Table 2, row 'CL'; p. 70 'estimated allometric scaling exponent, 0.635' |
+| `fe` | 0.6 (fixed) | Table 2 rows 'CLr' and 'CLnr' and note 'fixed at 0.6 and 0.4'; p. 67 |
+| `tm50_cl` | 47.7 weeks (fixed) | Table 2, row 'CLr' = 0.6 x CL x PMA^3.4/(PMA^3.4 + 47.7^3.4); p. 68 'fixed' |
+| `hill_cl` | 3.4 (fixed) | Table 2, row 'CLr'; p. 68 'gamma ... fixed at 3.4' |
+| `lvc` | log(16.7) L | Table 2, row 'Vc (L)' |
+| `e_wt_vc` | 1 (fixed) | Table 2, row 'Vc (L)' = 16.7 x (WT/70) x ... |
+| `hill_vc` | -0.299 | Table 2, row 'Vc (L)' PMA^-0.299/(PMA^-0.299 + 30^-0.299) |
+| `tm50_vc` | 30 weeks (fixed) | Table 2, row 'Vc (L)'; previous-model equation p. 67 |
+| `lvp` | log(3.53) L | Table 2, row 'V2 (L)' = 3.53 x (WT/70) |
+| `lq` | log(2.36) L/h | Table 2, row 'CL2 (L/h)' = 2.36 x (WT/70)^0.75 |
+| `e_wt_vp`, `e_wt_q` | 1, 0.75 (fixed) | Table 2, rows 'V2' and 'CL2' |
+| `etalcl` | 0.07704 | Table 2 'BSV CL (%)' = 28.3 -> log(1 + 0.283^2) |
+| `etalvc` | 0.10337 | Table 2 'BSV Vc (%)' = 33.0 -> log(1 + 0.330^2) |
+| cov(`etalcl`, `etalvc`) | 0.06470 | Table 2 footnote 'Correlation between BSV Vc and BSV CL: 0.725' |
+| BSV V2, BSV CL2 | none | Table 2 '0 Fixed' |
+| `propSd` | 0.153 | Table 2 'Error Prop (%)' = 15.3 |
+| `addSd` | 0.025 mg/L | Table 2 'Error Additive (ug/mL)' = 0.025 |
+| `CL = CLnr + CLr` | n/a | Table 2 rows 'CLnr' and 'CLr'; p. 67 previous-model CL equation |
+| Residual model `y = f(1 + e1) + e2` | n/a | p. 68 |
+| `PAGE = AGE x 52 + 40` (weeks) | n/a | p. 68, derivation of PMA |
+| Two-compartment IV structure | n/a | pp. 66 and 69 (CL, Vc, CL2, V2) |
+
+# Virtual cohort
+
+The review reports no body weights, so weights are generated from the CDC
+2000 sex-averaged 50th-percentile weight-for-age curve with 12% log-normal
+scatter. This is external reference data, used only to build a plausible
+covariate distribution. Ages are drawn uniformly within each band, and
+postmenstrual age is derived the way the sponsor did, `PAGE = AGE x 52 + 40`
+weeks.
+
+```{r cohort}
+# CDC 2000 50th-percentile weight-for-age, sexes averaged. Reference data for
+# building the virtual cohort only, not a model parameter.
+cdc_age_yr <- c(c(0, 1, 2, 3, 4, 6, 9, 12, 18, 24) / 12, 3:18)
+cdc_wt_kg <- c(
+  3.4, 4.4, 5.5, 6.3, 7.0, 7.9, 9.0, 9.9, 11.3, 12.5,
+  14.3, 16.3, 18.3, 20.7, 23.2, 26.0, 29.2, 32.7,
+  36.7, 41.3, 46.0, 50.6, 54.6, 58.0, 60.6, 62.6
+)
+cdc_weight_for_age <- function(age_yr) {
+  stats::approx(cdc_age_yr, cdc_wt_kg, xout = age_yr, rule = 2)$y
+}
+
+# Review Table 1(b): labeled dose and infusion duration by age group.
+regimens <- tibble::tribble(
+  ~group,        ~age_lo, ~age_hi, ~dose_mgkg, ~dur_h,
+  "12-17 years", 12,      18,      5,          0.5,
+  "7-11 years",  7,       12,      7,          0.5,
+  "2-6 years",   2,       7,       9,          1.0,
+  "1-<2 years",  1,       2,       10,         1.0
+)
+regimens$group <- factor(regimens$group, levels = regimens$group)
+
+make_subjects <- function(n, age_lo, age_hi, id_offset) {
+  age <- stats::runif(n, age_lo, age_hi)
+  tibble(
+    id = id_offset + seq_len(n),
+    AGE = age,
+    WT = cdc_weight_for_age(age) * exp(stats::rnorm(n, 0, 0.12)),
+    PAGE = age * 52 + 40
+  )
+}
+
+set.seed(20170329)
+rxode2::rxSetSeed(20170329)
+n_per_group <- 150L
+subjects <- bind_rows(lapply(seq_len(nrow(regimens)), function(i) {
+  make_subjects(
+    n_per_group, regimens$age_lo[i], regimens$age_hi[i],
+    id_offset = (i - 1L) * n_per_group
+  ) |>
+    mutate(
+      group = regimens$group[i],
+      dose_mgkg = regimens$dose_mgkg[i],
+      dur_h = regimens$dur_h[i]
+    )
+}))
+stopifnot(!anyDuplicated(subjects$id))
+```
+
+## Steady-state regimen (Study DAP-PEDS-07-03 doses)
+
+Seven once-daily infusions; the seventh dosing interval (144-168 h) is
+sampled densely for steady-state NCA.
+
+```{r events-ss}
+n_doses <- 7L
+tau <- 24
+ss_start <- (n_doses - 1) * tau
+obs_times <- sort(unique(c(
+  ss_start + c(0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4, 6, 8, 10, 12, 16, 20, 24),
+  seq(0, ss_start, by = 4)
+)))
+
+dose_rows <- subjects |>
+  tidyr::crossing(dose_no = seq_len(n_doses)) |>
+  mutate(
+    time = (dose_no - 1) * tau,
+    amt = dose_mgkg * WT,
+    rate = amt / dur_h,
+    evid = 1L,
+    cmt = "central"
+  ) |>
+  select(-dose_no)
+obs_rows <- subjects |>
+  tidyr::crossing(time = obs_times) |>
+  mutate(amt = 0, rate = 0, evid = 0L, cmt = "central")
+events_ss <- bind_rows(dose_rows, obs_rows) |>
+  arrange(id, time, desc(evid))
+```
+
+```{r simulate-ss}
+mod <- readModelDb("FDA_2017_daptomycin")
+sim_ss <- rxode2::rxSolve(
+  mod,
+  events = events_ss,
+  keep = c("group", "dose_mgkg", "WT", "AGE")
+) |>
+  as.data.frame()
+```
+
+## Concentration-time profiles
+
+```{r figure-ss, fig.width = 7, fig.height = 4.5}
+sim_ss |>
+  filter(time >= ss_start) |>
+  mutate(tad = time - ss_start) |>
+  group_by(group, tad) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tad, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~group) +
+  scale_y_log10() +
+  labs(
+    x = "Time after the seventh daily dose (h)",
+    y = "Daptomycin plasma concentration (mg/L)",
+    caption = paste(
+      "Median and 5th-95th percentiles at the labeled pediatric doses",
+      "(review Table 1(b)); compare review Figure 2 (pcVPC)."
+    )
+  )
+```
+
+## Individual clearance and volume by age group
+
+Review Appendix 4.3 Table 3 lists the mean (CV%) of the post-hoc
+weight-normalized clearance and steady-state volume of the 101 analysed
+children by age group. The simulated cohort below draws its parameters from
+the model's IIV, so the comparison checks the structural covariate model.
+
+```{r table-3}
+indiv <- sim_ss |>
+  group_by(id, group) |>
+  slice(1) |>
+  ungroup() |>
+  mutate(cl_wt = 1000 * cl / WT, vss_wt = 1000 * (vc + vp) / WT)
+
+published_t3 <- tibble::tribble(
+  ~group,        ~cl_pub, ~vss_pub,
+  "1-<2 years",  23.8,    156,
+  "2-6 years",   20.5,    135,
+  "7-11 years",  16.4,    126,
+  "12-17 years", 11.4,    113
+)
+
+t3 <- indiv |>
+  group_by(group) |>
+  summarise(
+    cl_sim = mean(cl_wt),
+    vss_sim = mean(vss_wt),
+    .groups = "drop"
+  ) |>
+  mutate(group = as.character(group)) |>
+  left_join(published_t3, by = "group") |>
+  mutate(
+    cl_pct = 100 * (cl_sim / cl_pub - 1),
+    vss_pct = 100 * (vss_sim / vss_pub - 1)
+  )
+
+t3 |>
+  mutate(across(where(is.numeric), \(x) signif(x, 3))) |>
+  dplyr::rename(
+    "Age group" = group,
+    "CL/WT simulated (mL/h/kg)" = cl_sim,
+    "CL/WT Table 3 (mL/h/kg)" = cl_pub,
+    "CL/WT difference (%)" = cl_pct,
+    "Vss/WT simulated (mL/kg)" = vss_sim,
+    "Vss/WT Table 3 (mL/kg)" = vss_pub,
+    "Vss/WT difference (%)" = vss_pct
+  ) |>
+  knitr::kable(caption = "Simulated mean weight-normalized CL and Vss vs. review Appendix 4.3 Table 3.")
+```
+
+```{r table-3-check}
+# Group means over 150 subjects: a mis-transcribed coefficient or exponent
+# moves these by tens of percent; the CDC weight assumption and sampling
+# noise do not.
+stopifnot(
+  all(abs(t3$cl_pct) < 20),
+  all(abs(t3$vss_pct) < 20)
+)
+```
+
+## PKNCA at steady state
+
+```{r pknca-ss}
+nca_conc <- sim_ss |>
+  filter(!is.na(Cc), time >= ss_start) |>
+  select(id, time, Cc, group)
+nca_dose <- events_ss |>
+  filter(evid == 1) |>
+  select(id, time, amt, group)
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ time | group + id)
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | group + id)
+intervals_ss <- data.frame(
+  start = ss_start, end = ss_start + tau,
+  cmax = TRUE, tmax = TRUE, auclast = TRUE, half.life = TRUE
+)
+nca_ss <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_ss))
+```
+
+The review prints two steady-state summaries for the DAP-PEDS-07-03 doses:
+the sponsor's population-model estimates (review Table 8: AUCss = dose/CL
+from the post-hoc CL, simulated Cmax,ss, t1/2) and the observed NCA (review
+Table 7). The 7-11 year group has only two patients in both tables.
+
+```{r nca-compare-ss}
+published_t8 <- tibble::tribble(
+  ~group,        ~auclast, ~cmax, ~half.life,
+  "12-17 years", 434,      76.4,  7.1,
+  "7-11 years",  543,      92.4,  6.8,
+  "2-6 years",   452,      90.3,  4.6,
+  "1-<2 years",  462,      81.6,  4.8
+)
+cmp_t8 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_ss,
+  reference = published_t8,
+  by = "group",
+  units = c(auclast = "mg*h/L", cmax = "mg/L", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp_t8,
+  caption = "Simulated steady state vs. review Table 8 (sponsor population-model means). * differs by >20%."
+)
+
+published_t7 <- tibble::tribble(
+  ~group,        ~auclast, ~cmax, ~half.life,
+  "12-17 years", 387,      62.4,  5.3,
+  "2-6 years",   439,      81.9,  3.8,
+  "1-<2 years",  466,      79.2,  5.04
+)
+cmp_t7 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_ss,
+  reference = published_t7,
+  by = "group",
+  units = c(auclast = "mg*h/L", cmax = "mg/L", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp_t7,
+  caption = "Simulated steady state vs. review Table 7 (observed NCA, DAP-PEDS-07-03). * differs by >20%."
+)
+```
+
+```{r nca-check-ss}
+auc_ss <- as.data.frame(nca_ss) |>
+  filter(PPTESTCD == "auclast") |>
+  group_by(group) |>
+  summarise(med = median(PPORRES), .groups = "drop") |>
+  mutate(group = as.character(group)) |>
+  left_join(published_t8, by = "group")
+# The labeled doses were chosen to give similar AUCss across ages; the
+# simulated medians must sit near the sponsor's population-model means.
+stopifnot(all(abs(auc_ss$med / auc_ss$auclast - 1) < 0.25))
+```
+
+## Single 4 mg/kg dose (Study DAP-PEDS-05-01)
+
+Review Table 4 reports the NCA of a single 4 mg/kg 30-minute infusion in
+three age groups of DAP-PEDS-05-01 (n = 8 each).
+
+```{r single-dose}
+sd_groups <- tibble::tribble(
+  ~group,        ~age_lo, ~age_hi,
+  "12-17 years", 12,      18,
+  "7-11 years",  7,       12,
+  "2-6 years",   2,       7
+)
+sd_subjects <- bind_rows(lapply(seq_len(nrow(sd_groups)), function(i) {
+  make_subjects(
+    n_per_group, sd_groups$age_lo[i], sd_groups$age_hi[i],
+    id_offset = 10000L + (i - 1L) * n_per_group
+  ) |>
+    mutate(group = sd_groups$group[i])
+}))
+sd_times <- c(0, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 24, 36, 48)
+events_sd <- bind_rows(
+  sd_subjects |>
+    mutate(time = 0, amt = 4 * WT, rate = amt / 0.5, evid = 1L, cmt = "central"),
+  sd_subjects |>
+    tidyr::crossing(time = sd_times) |>
+    mutate(amt = 0, rate = 0, evid = 0L, cmt = "central")
+) |>
+  arrange(id, time, desc(evid))
+
+sim_sd <- rxode2::rxSolve(mod, events = events_sd, keep = c("group")) |>
+  as.data.frame()
+
+conc_sd <- PKNCA::PKNCAconc(
+  sim_sd |> filter(!is.na(Cc)) |> select(id, time, Cc, group),
+  Cc ~ time | group + id
+)
+dose_sd <- PKNCA::PKNCAdose(
+  events_sd |> filter(evid == 1) |> select(id, time, amt, group),
+  amt ~ time | group + id
+)
+nca_sd <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  conc_sd, dose_sd,
+  intervals = data.frame(
+    start = 0, end = Inf,
+    cmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+  )
+))
+
+published_t4 <- tibble::tribble(
+  ~group,        ~aucinf.obs, ~cmax, ~half.life,
+  "12-17 years", 385.09,      50.55, 7.84,
+  "7-11 years",  279.91,      45.78, 5.29,
+  "2-6 years",   204.33,      39.09, 5.11
+)
+cmp_t4 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_sd,
+  reference = published_t4,
+  by = "group",
+  units = c(aucinf.obs = "mg*h/L", cmax = "mg/L", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp_t4,
+  caption = "Simulated single 4 mg/kg dose vs. review Table 4 (observed NCA, DAP-PEDS-05-01). * differs by >20%."
+)
+```
+
+## Discussion of the comparisons
+
+`ncaComparisonTable()` summarizes the simulated values by their median, while
+the review tables report arithmetic means; for right-skewed exposures the
+mean sits a few percent above the median.
+
+The simulated weight-normalized clearance and volume track review Table 3
+within 5% in the three groups under 12 years, which checks the allometric
+exponent on CL, the renal maturation function and the PMA factor on Vc
+together. In the 12-17 year group the simulated CL/WT is about 14% above
+Table 3. Clearance scales as WT^0.635, so CL/WT falls as weight rises, and
+the virtual adolescents carry CDC median weights (about 41-63 kg) that are
+probably lighter than the study adolescents; the review prints no weights to
+check this against.
+
+At the labeled doses the simulated steady-state AUC, Cmax and half-life sit
+within about 12% of the sponsor's population-model means in Table 8 for the
+12-17, 2-6 and 1-<2 year groups, and within a few percent of the observed
+DAP-PEDS-07-03 AUC and Cmax in Table 7. The 7-11 year rows of Table 8 are the
+mean of two patients, so the 20% shortfall there is not informative. The
+observed Table 7 half-lives (5.3 h and 3.8 h in the 12-17 and 2-6 year
+groups) differ by about 30% from the simulated ones, but they were fitted from
+three and four patients respectively and the population-model half-lives of
+Table 8 (7.1 h and 4.6 h) agree with the simulation.
+
+Against the observed single-dose NCA of DAP-PEDS-05-01 (Table 4) the model
+reproduces Cmax within 10% and the AUC and half-life ordering by age. The
+adolescent AUC is about 21% below the observed mean; those eight adolescents
+had a mean CL/WT of 10.7 mL/h/kg, lower than the population-model mean for
+the age group (11.4 mL/h/kg, Table 3) and lower than the virtual cohort's,
+for the weight reason given above.
+
+# Assumptions and deviations
+
+- **Weights are not reported.** The review gives no weight distribution of the
+  101-patient analysis set or of the individual studies, so the virtual
+  cohort uses the CDC 2000 sex-averaged median weight-for-age curve with 12%
+  log-normal scatter.
+- **Postmenstrual age** is derived from postnatal age as `AGE x 52 + 40`
+  weeks, the sponsor's derivation (review p. 68), which assumes term birth.
+  `PAGE` is therefore in weeks for this model, not the register default of
+  months.
+- **IIV scale.** Table 2 prints BSV as percentages. They are read as the CV of
+  the log-normal random effects and converted with `omega^2 = log(1 + CV^2)`.
+  Reading them as `100 x omega` instead gives variances 0.0801 (CL) and
+  0.1089 (Vc), about 4-5% larger; no conclusion here depends on the choice.
+  The CL-Vc correlation 0.725 (Table 2 footnote) is converted to a covariance
+  on the same scale.
+- **Residual error.** The proportional (15.3%) and additive (0.025 ug/mL)
+  terms are taken as standard deviations, the Phoenix NLME convention.
+- **Maturation half-time on CL.** The narrative says the previous model fixed
+  the renal maturation half-time at "47 weeks", and its printed equation uses
+  `47^3.4`; the final-model Table 2 prints 47.7 weeks (the Rhodin 2009
+  value). The table value is used.
+- **Fixed status of the Vc maturation midpoint.** The review does not say
+  whether the 30-week midpoint of the PMA factor on Vc was estimated. It is the
+  same round value in the previous model (Hill -0.247) and the final model
+  (Hill -0.299) while the Hill coefficient moved, so it is carried as
+  `fixed(30)`. The Hill coefficient is carried as estimated, as p. 68 states.
+- **Allometric exponents** 1 (Vc, V2) and 0.75 (CL2) are printed without any
+  sign of estimation and are carried as fixed; the 0.635 exponent on CL was
+  estimated (p. 70).
+- **Previous model not packaged.** The review prints the previous model's CL
+  equation (0.871 x (WT/70)^0.75 x (0.40 + 0.60 x maturation)) and Vc
+  maturation exponent (-0.247), but not its other estimates (Vc, V2, CL2,
+  BSV, residual error, race effect), so only the final model is packaged.
+- **Covariates screened but not retained** (age as such, Schwartz GFR,
+  Cockcroft-Gault CRCL, sex, race, cSSSI vs. other infection, cSSSI type)
+  are listed in `covariatesDataExcluded`.

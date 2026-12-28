@@ -1,0 +1,29 @@
+names:
+- CP_PHENYTOIN_UM
+type: continuous
+scope: specific
+units: umol/L
+description: 'Instantaneous concentration of phenytoin supplied directly as a time-varying
+  covariate column rather than computed from a coupled PK model, used as the perpetrator-drug
+  input to a CYP3A4 induction Emax term. Founding use is an in-vitro hepatocyte culture-medium
+  concentration; the per-model `covariateData` entry states which sense is required.
+  Units: equivalent to uM; phenytoin MW = 252.28 g/mol so 1 umol/L = 0.2523 mg/L.'
+source_aliases:
+- alias: It
+  note: '`It` (Almond 2016 Eqs. 3 and 4, the perpetrator concentration at time t in
+    liver or gut).'
+  from: bullet
+example_models: Almond_2016_phenytoin_invitro.R
+notes: 'Reference: enters a three-parameter Emax induction term `fold = 1 + emax *
+  CP_PHENYTOIN_UM / (ec50 + CP_PHENYTOIN_UM)`. Set to 0 for the vehicle-control /
+  no-perpetrator condition, at which the term collapses to `fold = 1`. Specific scope;
+  phenytoin-specific. Follows the established `CP_<drug>_<units>` family. Orientation
+  for clinically driven use: the clinical DDI study of Almond 2016 Table 4 adjusted
+  the phenytoin dose to maintain plasma concentrations of 10-20 ug/mL, i.e. roughly
+  40-79 umol/L, which straddles the in-vitro activity ec50 of 51.3 umol/L. Note that
+  Almond 2016 Supplemental Table 2 also carries phenytoin induction parameters for
+  CYP2C9 and CYP2B6, but those are third-party literature values cited as Simcyp compound-file
+  inputs rather than that paper''s own bench work and are not encoded in any model.'
+gloss: canonical for instantaneous phenytoin concentration as a time-varying CYP-perpetrator
+  covariate
+section: Drug exposure metrics
