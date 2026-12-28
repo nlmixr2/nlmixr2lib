@@ -233,7 +233,7 @@ Saporta_2026_afabicin_invitro_mouse <- function() {
 
   model({
     # ---- 1. Individual parameters ---------------------------------------
-    kgrowth <- exp(lkgrow)
+    kgrow <- exp(lkgrow)
     kdeath <- exp(lkdeath)
     bmax <- exp(lbmax)
     bmax_thigh <- exp(lbmax_thigh)
@@ -275,9 +275,9 @@ Saporta_2026_afabicin_invitro_mouse <- function() {
     # Bmax limits the extracellular S + D bacteria; phagocytosed bacteria do
     # not count (Figure 1 draws kSD driven by 'S+D').
     btot <- bact_s + bact_d
-    ksd <- btot * (kgrowth - kdeath) / bmax
+    ksd <- btot * (kgrow - kdeath) / bmax
     bext_thigh <- bact_s_thigh + bact_d_thigh
-    ksd_thigh <- bext_thigh * (kgrowth - kdeath) / bmax_thigh
+    ksd_thigh <- bext_thigh * (kgrow - kdeath) / bmax_thigh
 
     # ---- 5. Neutrophil dynamics (Supplementary text 1, Eq 1) ---------------
     # Model time is the time since infection, so the surge starts at t = 0
@@ -297,13 +297,13 @@ Saporta_2026_afabicin_invitro_mouse <- function() {
 
     # ---- 7. In vitro system -----------------------------------------------
     d/dt(afabicin_desphosphono) <- 0
-    d/dt(bact_s) <- kgrowth * bact_s - (kdeath + kdrug) * bact_s - ksd * bact_s
+    d/dt(bact_s) <- kgrow * bact_s - (kdeath + kdrug) * bact_s - ksd * bact_s
     d/dt(bact_d) <- ksd * bact_s - kdeath * bact_d
     d/dt(aroff) <- koff * aron - kon * conc * aroff
     d/dt(aron) <- kon * conc * aroff - koff * aron
 
     # ---- 8. Thigh system (Eqs 2-4 with the drug effect on S) ---------------
-    d/dt(bact_s_thigh) <- kgrowth * bact_s_thigh -
+    d/dt(bact_s_thigh) <- kgrow * bact_s_thigh -
       (kdeath + kdrug_thigh) * bact_s_thigh - ksd_thigh * bact_s_thigh -
       kphag * bact_s_thigh
     d/dt(bact_d_thigh) <- ksd_thigh * bact_s_thigh - kdeath * bact_d_thigh -

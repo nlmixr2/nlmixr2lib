@@ -209,7 +209,7 @@ Nielsen_2007_semimechanistic_antibiotic_pd <- function() {
 
   model({
     # 1. Back-transform log-parameterised primary parameters.
-    kgrowth <- exp(lkgrow)
+    kgrow <- exp(lkgrow)
     kdeath  <- exp(lkdeath)
     bmax    <- exp(lbmax)
 
@@ -249,7 +249,7 @@ Nielsen_2007_semimechanistic_antibiotic_pd <- function() {
     #    per the paper's assumption of negligible back-transfer during a
     #    constant-antibiotic-pressure experiment.
     cfu_total <- bact_susceptible + bact_resting
-    kSR <- (kgrowth - kdeath) * cfu_total / bmax
+    kSR <- (kgrow - kdeath) * cfu_total / bmax
     kRS <- 0
 
     # 4. Drug PK compartments (in-vitro bath concentration; first-order
@@ -273,7 +273,7 @@ Nielsen_2007_semimechanistic_antibiotic_pd <- function() {
 
     # 6. Bacterial system (paper equations 5-7; the final model uses
     #    equation 6 -- DRUG additive to kdeath on susceptible bacteria only).
-    d/dt(bact_susceptible) <- kgrowth * bact_susceptible -
+    d/dt(bact_susceptible) <- kgrow * bact_susceptible -
                               (kdeath + drug_total) * bact_susceptible -
                               kSR * bact_susceptible + kRS * bact_resting
     d/dt(bact_resting)     <- kSR * bact_susceptible -

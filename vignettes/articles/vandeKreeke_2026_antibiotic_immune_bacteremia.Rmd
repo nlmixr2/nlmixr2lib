@@ -109,7 +109,7 @@ tibble::tribble(
   "Eqs. 8-9: neutrophil phagocytosis and digestion", "Emax in N times 1 - (B_N/N) / (B_N/N50 + B_N/N)", "Results, Eqs. 8-9; Eq. 4 with gamma = 1",
   "Eqs. 11-12: monocyte phagocytosis and digestion", "Emax in M times sigmoid capacity term, decay removed", "Results, Eqs. 11-12; Methods, Calibration",
   "Intracellular pools B_N, B_M", "phagocytosis in, digestion out", "Fig. 1 (no printed equation)",
-  "kgrw (lkgrowth)", "0.9 1/h", "Table 1 (footnote a); Online Resource 1, Fig. S1",
+  "kgrw (lkgrow)", "0.9 1/h", "Table 1 (footnote a); Online Resource 1, Fig. S1",
   "Bmax (lbmax)", "2.5e9 CFU/mL", "Table 1",
   "knp,max (lknp_max)", "1.90 1/h", "Table 1; Online Resource 4 (8.35 x 0.227)",
   "Np50 (ln50_phag)", "6.92e5 cells/mL", "Table 1",

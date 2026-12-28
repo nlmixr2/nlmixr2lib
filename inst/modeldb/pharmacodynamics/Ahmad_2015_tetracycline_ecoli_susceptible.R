@@ -41,7 +41,7 @@ Ahmad_2015_tetracycline_ecoli_susceptible <- function() {
   )
   vignette <- "Ahmad_2015_tetracycline_ecoli"
 
-  paper_specific_parameters <- c("cfu0", "lkgrowth", "micref")
+  paper_specific_parameters <- c("cfu0", "micref")
   units <- list(
     time = "h",
     dosing = "not applicable (static in-vitro concentration supplied as the CONC_TETRACYCLINE_MGL covariate)",
@@ -138,7 +138,7 @@ Ahmad_2015_tetracycline_ecoli_susceptible <- function() {
     #   alpha(c) = alphamax - alphamax*(c/EC50)^gamma/(1+(c/EC50)^gamma)
     #            = alphamax / (1 + (c/EC50)^gamma)
     # =================================================================
-    lkgrowth <- log(1.85)
+    lkgrow <- log(1.85)
     label("Log maximum net growth rate without tetracycline alphamax (1/h)") # Figure 3b (digitised): alphamax about 1.85 /h, no susceptible-vs-resistant difference (P = 0.97)
 
     # EC50 increases linearly with MIC on a log-log scale (Figure 3d,
@@ -165,7 +165,7 @@ Ahmad_2015_tetracycline_ecoli_susceptible <- function() {
   })
 
   model({
-    kgrowth <- exp(lkgrowth)
+    kgrow <- exp(lkgrow)
     hill <- exp(lhill)
 
     # EC50 as a power function of the strain MIC (Figure 3d log-log line).
@@ -175,7 +175,7 @@ Ahmad_2015_tetracycline_ecoli_susceptible <- function() {
     # static tetracycline concentration. alpha = alphamax at zero drug and
     # declines toward zero (bacteriostatic: the net growth rate is bounded
     # below by zero, not negative) as concentration rises.
-    alpha <- kgrowth / (1 + (CONC_TETRACYCLINE_MGL / ec50)^hill)
+    alpha <- kgrow / (1 + (CONC_TETRACYCLINE_MGL / ec50)^hill)
 
     # Equation 1 growth: with a constant net rate the exponential-phase
     # count (OD taken proportional to CFU) grows as cfu0 * exp(alpha * t),

@@ -147,7 +147,7 @@ Maiga_2024_cabamiquine_pyronaridine <- function() {
   model({
     # ---- Individual parameters ----
     n0 <- exp(ln0 + etaln0)
-    kgrowth <- exp(lkgrow + etalkgrow)
+    kgrow <- exp(lkgrow + etalkgrow)
     baseline <- exp(lbaseline + etalbaseline)
     ec50_cab_t0 <- exp(lec50_cab_t0 + etalec50_cab_t0)
     kadapt <- exp(lkadapt)
@@ -170,7 +170,7 @@ Maiga_2024_cabamiquine_pyronaridine <- function() {
 
     # ---- ODE system ----
     # Parasite growth and killing (Eqs. 1, 3, 7).
-    d/dt(parasite) <- (kgrowth - e_comb) * parasite
+    d/dt(parasite) <- (kgrow - e_comb) * parasite
     # Cabamiquine adaptive-resistance states (Eqs. 4-5); cab is the static
     # cabamiquine concentration (nM). ar_off + ar_on is conserved at MAXadapt.
     d/dt(ar_off) <- -kadapt * ar_off * cab

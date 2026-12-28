@@ -140,7 +140,7 @@ Thorsted_2023_neutrophil_invitro <- function() {
   })
 
   model({
-    kgrowth <- exp(lkgrow)
+    kgrow <- exp(lkgrow)
     kdeath <- exp(lkdeath)
     klag <- exp(lklag)
     bmax <- exp(lbmax)
@@ -166,12 +166,12 @@ Thorsted_2023_neutrophil_invitro <- function() {
     # kSR is driven by the extracellular burden L + S + R only (Data S2:
     # CFU = A(2) + A(3) + A(4)).
     bact_ext <- bact_lag + bact_susceptible + bact_resting
-    ksr <- bact_ext * (kgrowth - kdeath) / bmax
+    ksr <- bact_ext * (kgrow - kdeath) / bmax
 
     # Equations 1-3 extended with phagocytosis from every state, and Equation 6.
     d/dt(neut_tube) <- 0
     d/dt(bact_lag) <- -kdeath * bact_lag - klag * bact_lag - kn_phag * bact_lag
-    d/dt(bact_susceptible) <- -kdeath * bact_susceptible + klag * bact_lag - ksr * bact_susceptible + kgrowth * bact_susceptible - kn_phag * bact_susceptible
+    d/dt(bact_susceptible) <- -kdeath * bact_susceptible + klag * bact_lag - ksr * bact_susceptible + kgrow * bact_susceptible - kn_phag * bact_susceptible
     d/dt(bact_resting) <- -kdeath * bact_resting + ksr * bact_susceptible - kn_phag * bact_resting
     d/dt(bact_phagocytosed) <- kn_phag * bact_ext - kn_dig * bact_phagocytosed
 

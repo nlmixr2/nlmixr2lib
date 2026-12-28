@@ -115,7 +115,7 @@ Courlet_2023_melanoma_ici_tgi <- function() {
     label("Power exponent of NLR/3.14 on TTB0 (unitless)") # Table 2 beta neutrophil-lymphocyte ratio = 0.76 (RSE 36.5%)
     cov_ecog_ge1_rbase <- 0.65
     label("Exponential effect of ECOG > 0 on TTB0 (unitless)") # Table 2 beta ECOG >0 = 0.65 (RSE 46.1%)
-    cov_tum_nras_mut_kgrowth <- -1.22
+    e_tum_nras_mut_kgrow <- -1.22
     label("Exponential effect of NRAS mutation on kgrowth (unitless)") # Table 2 beta NRAS mutated = -1.22 (RSE 44.9%)
 
     # IIV: Table 2 reports omega as a coefficient of variation (%) of a
@@ -144,7 +144,7 @@ Courlet_2023_melanoma_ici_tgi <- function() {
         cov_ecog_ge1_rbase * ECOG_GE1 +
         etalrbase
     )
-    kgrowth <- exp(lkgrow + cov_tum_nras_mut_kgrowth * TUM_NRAS_MUT + etalkgrow)
+    kgrow <- exp(lkgrow + e_tum_nras_mut_kgrow * TUM_NRAS_MUT + etalkgrow)
     kkill <- exp(lkkill + etalkkill)
 
     # Supplementary Material S6: exponential growth; log-kill treatment
@@ -154,7 +154,7 @@ Courlet_2023_melanoma_ici_tgi <- function() {
     if (tumor_vol > 1e12) {
       dtumor <- 0
     } else {
-      dtumor <- kgrowth * tumor_vol - TRT_PHASE * kkill * tumor_vol
+      dtumor <- kgrow * tumor_vol - TRT_PHASE * kkill * tumor_vol
     }
     d/dt(tumor_vol) <- dtumor
 

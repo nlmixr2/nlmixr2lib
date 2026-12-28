@@ -165,7 +165,7 @@ Saporta_2024_afabicin_invitro_mouse <- function() {
 
   model({
     # ---- 1. Individual parameters ---------------------------------------
-    kgrowth <- exp(lkgrow)
+    kgrow <- exp(lkgrow)
     kdeath <- exp(lkdeath)
     bmax <- exp(lbmax)
     bmax_thigh <- exp(lbmax_thigh)
@@ -195,19 +195,19 @@ Saporta_2024_afabicin_invitro_mouse <- function() {
 
     # ---- 4. Density-dependent transfer into the dormant state -------------
     btot <- bact_s + bact_d
-    ksd <- btot * (kgrowth - kdeath) / bmax
+    ksd <- btot * (kgrow - kdeath) / bmax
     btot_thigh <- bact_s_thigh + bact_d_thigh
-    ksd_thigh <- btot_thigh * (kgrowth - kdeath) / bmax_thigh
+    ksd_thigh <- btot_thigh * (kgrow - kdeath) / bmax_thigh
 
     # ---- 5. In vitro system (Eqs 1-4) --------------------------------------
     d/dt(afabicin_desphosphono) <- 0
-    d/dt(bact_s) <- kgrowth * bact_s - (kdeath + kdrug) * bact_s - ksd * bact_s
+    d/dt(bact_s) <- kgrow * bact_s - (kdeath + kdrug) * bact_s - ksd * bact_s
     d/dt(bact_d) <- ksd * bact_s - kdeath * bact_d
     d/dt(aroff) <- koff * aron - kon * conc * aroff
     d/dt(aron) <- kon * conc * aroff - koff * aron
 
     # ---- 6. Thigh system (Eqs 1-4) -----------------------------------------
-    d/dt(bact_s_thigh) <- kgrowth * bact_s_thigh -
+    d/dt(bact_s_thigh) <- kgrow * bact_s_thigh -
       (kdeath + kdrug_thigh) * bact_s_thigh - ksd_thigh * bact_s_thigh
     d/dt(bact_d_thigh) <- ksd_thigh * bact_s_thigh - kdeath * bact_d_thigh
     d/dt(aroff_thigh) <- koff * aron_thigh - kon * conc_thigh * aroff_thigh

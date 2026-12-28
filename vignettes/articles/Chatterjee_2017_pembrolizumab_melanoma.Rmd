@@ -104,19 +104,19 @@ tibble::tribble(
   "mixture", "etalkdeath", "34% CV", "Table 2, IIV KD",
   "mixture", "etalrbase_shallow / etalrbase_deep", "79.6% / 225% CV, corr 0.863", "Table 2, IIV BL1, IIV BL2, Corr BL1~BL2",
   "mixture", "etalrv", "26.1% CV", "Table 2, ETA_EPS",
-  "mixture", "(no eta on lkgrowth)", "fixed to zero", "control stream, $OMEGA 0 FIX ; IIV_KL",
+  "mixture", "(no eta on lkgrow)", "fixed to zero", "control stream, $OMEGA 0 FIX ; IIV_KL",
   "mixture", "propSd / addSd", "10.3% / 3.29 mm", "Table 2, residual error; combined log-scale form from the control stream",
   "consolidated", "lkgrow", "5.12e-4 /day", "supplementary Table 4C, kgrowth",
   "consolidated", "lkdeath", "6.09e-3 /day", "supplementary Table 4C, kdeath",
   "consolidated", "logitfresp", "f = 0.696", "supplementary Table 4C, f (natural scale; logit transform per Supplementary Methods)",
-  "consolidated", "cov_auc_kdeath_ipinaive", "0.131", "supplementary Table 4C, IPI naive AUC exponent",
-  "consolidated", "cov_auc_kdeath_ipiexp", "0.1", "supplementary Table 4C, IPI experienced AUC exponent",
-  "consolidated", "cov_pdl1_missing_kdeath", "-0.21", "supplementary Table 4C, PD-L1_1 on kdeath",
-  "consolidated", "cov_pdl1_neg_kdeath", "-0.614", "supplementary Table 4C, PD-L1_2 on kdeath",
-  "consolidated", "cov_braf_mut_kgrowth", "0.702", "supplementary Table 4C, BRAF_1 on kgrowth",
-  "consolidated", "cov_tumsld_kdeath", "-0.186", "supplementary Table 4C, baseline tumor size on kdeath (power, centered 80.75 mm)",
-  "consolidated", "cov_tumsld_fresp", "-0.00541 per mm", "supplementary Table 4C, Baseline Tumor Size on f (linear on logit, centered 80.75 mm)",
-  "consolidated", "cov_ipi_fresp", "-0.964", "supplementary Table 4C, IPIN_1 on f",
+  "consolidated", "e_auc_kdeath_ipinaive", "0.131", "supplementary Table 4C, IPI naive AUC exponent",
+  "consolidated", "e_auc_kdeath_ipiexp", "0.1", "supplementary Table 4C, IPI experienced AUC exponent",
+  "consolidated", "e_pdl1_missing_kdeath", "-0.21", "supplementary Table 4C, PD-L1_1 on kdeath",
+  "consolidated", "e_pdl1_neg_kdeath", "-0.614", "supplementary Table 4C, PD-L1_2 on kdeath",
+  "consolidated", "e_braf_mut_kgrow", "0.702", "supplementary Table 4C, BRAF_1 on kgrowth",
+  "consolidated", "e_tumsld_kdeath", "-0.186", "supplementary Table 4C, baseline tumor size on kdeath (power, centered 80.75 mm)",
+  "consolidated", "e_tumsld_fresp", "-0.00541 per mm", "supplementary Table 4C, Baseline Tumor Size on f (linear on logit, centered 80.75 mm)",
+  "consolidated", "e_ipi_fresp", "-0.964", "supplementary Table 4C, IPIN_1 on f",
   "consolidated", "IIV block(3)", "1.64 / -1.24 / 1.39 / -1.54 / 1.07 / 5.53", "supplementary Table 4C, interindividual variability matrix",
   "consolidated", "expSd", "sqrt(0.0389)", "supplementary Table 4C, exponential residual (a variance)"
 ) |>
@@ -375,7 +375,7 @@ con_arch <- lapply(names(con_strata), function(nm) {
   s <- rxode2::rxSolve(conz, con_ev, cv, atol = 1e-12, rtol = 1e-12,
                        returnType = "data.frame")
   data.frame(stratum = nm, time = s$time, TS = s$TS, baseline = cv$TUM_SLD,
-             kgrowth = s$kgrowth[1], kdeath = s$kdeath[1], fresp = s$fresp[1])
+             kgrowth = s$kgrow[1], kdeath = s$kdeath[1], fresp = s$fresp[1])
 }) |> dplyr::bind_rows()
 
 ggplot2::ggplot(con_arch, ggplot2::aes(time / 7, 100 * (TS / baseline - 1), colour = stratum)) +

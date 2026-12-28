@@ -90,7 +90,7 @@ The net growth rate `alpha` is available as an intermediate in the solve output.
 |---|---|---|
 | Equation 1, OD growth `Y_t = lambda e^(mu t) + beta` | -- | Equation 1 |
 | Equation 2, sigmoid Emax `alpha(c)` | -- | Equation 2 |
-| `lkgrowth` (alphamax) | log(1.85) | Figure 3b (digitised); no S/R difference (P = 0.97) |
+| `lkgrow` (alphamax) | log(1.85) | Figure 3b (digitised); no S/R difference (P = 0.97) |
 | `lec50` (EC50 at MIC = 1 ug/mL) | log(0.493) | Figure 3d (digitised); log-log intercept |
 | `cov_mic_ec50` (log-log slope) | 1.001 | Figure 3d (digitised); R^2 = 0.99 |
 | `lhill` susceptible / resistant | log(2.3) / log(7.9) | Figure 3c (digitised); P < 0.00001 |

@@ -375,7 +375,7 @@ Chatterjee_2016_pembrolizumab <- function() {
     # -------------------------------------------------------------------
     # 2. Individual tumor-dynamics parameters
     # -------------------------------------------------------------------
-    kgrowth <- exp(lkgrow + etalkgrow)
+    kgrow <- exp(lkgrow + etalkgrow)
 
     # kdeath: multiplicative fractional-deviation terms for the three
     # non-reference PD-L1 levels (only one can fire per subject), times the
@@ -410,7 +410,7 @@ Chatterjee_2016_pembrolizumab <- function() {
     # held at its initial value; the resistant sub-state grows from t = 0.
     dosed <- t >= T_SCAN_TO_DOSE
 
-    d/dt(growth) <-  kgrowth * growth
+    d/dt(growth) <-  kgrow * growth
     d/dt(shrink) <- -kdeath * shrink * dosed
 
     growth(0) <- (1 - fresp) * TUM_SLD

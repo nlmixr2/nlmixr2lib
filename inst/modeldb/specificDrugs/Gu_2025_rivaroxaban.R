@@ -158,11 +158,11 @@ Gu_2025_rivaroxaban <- function() {
       type = "continuous",
       notes = "Screened; not significant (Gu 2025 Results section 3.2)."
     ),
-    CA = list(
+    CALCIUM = list(
       description = "Serum calcium",
       units = "mmol/L",
       type = "continuous",
-      notes = "Screened; not significant (Gu 2025 Results section 3.2). No canonical register entry exists for serum calcium; documented here only, since the effect was not retained."
+      notes = "Screened; not significant (Gu 2025 Results section 3.2, printed as Ca). Documented here only, since the effect was not retained."
     ),
     POT = list(
       description = "Serum potassium",

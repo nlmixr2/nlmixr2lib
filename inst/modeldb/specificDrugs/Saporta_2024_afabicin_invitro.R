@@ -125,7 +125,7 @@ Saporta_2024_afabicin_invitro <- function() {
 
   model({
     # ---- 1. Individual parameters ---------------------------------------
-    kgrowth <- exp(lkgrow)
+    kgrow <- exp(lkgrow)
     kdeath <- exp(lkdeath)
     bmax <- exp(lbmax)
     emax <- exp(lemax)
@@ -147,13 +147,13 @@ Saporta_2024_afabicin_invitro <- function() {
 
     # ---- 3. Density-dependent transfer into the dormant state -------------
     btot <- bact_s + bact_d
-    ksd <- btot * (kgrowth - kdeath) / bmax
+    ksd <- btot * (kgrow - kdeath) / bmax
 
     # ---- 4. Drug in the growth medium ---------------------------------------
     d/dt(afabicin_desphosphono) <- 0
 
     # ---- 5. Bacterial system (Eqs 1-2) ------------------------------------
-    d/dt(bact_s) <- kgrowth * bact_s - (kdeath + kdrug) * bact_s - ksd * bact_s
+    d/dt(bact_s) <- kgrow * bact_s - (kdeath + kdrug) * bact_s - ksd * bact_s
     d/dt(bact_d) <- ksd * bact_s - kdeath * bact_d
 
     # ---- 6. Adaptation (Eqs 3-4) ------------------------------------------

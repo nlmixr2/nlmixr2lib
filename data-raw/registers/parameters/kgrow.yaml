@@ -12,12 +12,29 @@ source_aliases:
 - alias: K_grow
   note: '`K_grow`, `Kgrow` -- Hien 2017 notation.'
   from: bullet
-example_models: Hien_2017_cipargamin.R
+- alias: kgrowth
+  note: '`kgrowth`, `Kgrowth`, `KGROWTHMAX`, `k_growth` -- the bacterial growth rate
+    of the Nielsen 2007 time-kill family (Nielsen 2007 / 2011, Mead 2025, Saporta 2024
+    / 2026, Azzariti 2023, Zazo 2024 `kgrowth,1`) and the exponential tumour-size growth
+    rate of TGI models (Chatterjee 2016 / 2017, Courlet 2023, Jarrett 2019).'
+  from: bullet
+example_models:
+- Hien_2017_cipargamin.R
+- Nielsen_2007_semimechanistic_antibiotic_pd.R
+- Ahmad_2015_tetracycline_ecoli_susceptible.R
+- Zazo_2024_ceftazidime_avibactam_icu.R
+- Courlet_2023_melanoma_ici_tgi.R
+- Jarrett_2019_paclitaxel_trastuzumab_qsp.R
 notes: Mechanistically distinct from `p` (generic proliferation / growth-rate constant,
   TGI-family) in that `kgrow` is specifically a life-cycle-anchored multiplication
   rate constrained by an independently-known cycle time and per-cycle amplification
   factor -- typically fixed rather than estimated. Also distinct from `kin` / `ksyn`
   (zero-order production rates into a turnover pool) because `kgrow` is a first-order
-  growth rate proportional to the state itself.
+  growth rate proportional to the state itself. Also the canonical name for the
+  first-order growth rate of the susceptible / active bacterial population in time-kill
+  models and of a tumour-size state in exponential TGI models, which sources print
+  as `kgrowth`; the model() bare form is `kgrow` and a qualified derived rate keeps
+  the stem (`kgrow_resting` for a resting population, `kgrow_eff` for a growth rate
+  with a delayed onset, `e_<cov>_kgrow` for a covariate effect).
 gloss: canonical growth-rate parameter
 section: Paper-named mechanistic parameters
