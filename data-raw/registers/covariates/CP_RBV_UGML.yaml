@@ -1,0 +1,26 @@
+names:
+- CP_RBV_UGML
+type: continuous
+scope: specific
+units: ug/mL
+description: Instantaneous plasma concentration of ribavirin (RBV) supplied directly
+  as a time-varying covariate column rather than computed from a coupled PK model.
+  Used in within-host viral-dynamics / QSP models that consume an external ribavirin
+  exposure profile as the driver of an Emax concentration-effect on viral infectivity.
+source_aliases:
+- alias: CRBV
+  note: '`CRBV` (Lingas 2021 Eq 8 and Materials and methods ''Favipiravir and ribavirin
+    modes of action''; ribavirin plasma concentration in ug/mL) -- used in `Lingas_2021_lassa_viraldynamics.R`.'
+  from: bullet
+example_models: Lingas_2021_lassa_viraldynamics.R
+notes: 'Reference: enters an Emax efficacy term `eps = CP_RBV_UGML / (CP_RBV_UGML
+  + EC50)` (Lingas 2021 Eq 8, Hill = 1); set to 0 for untreated / control arms and
+  before treatment initiation. Reference values observed: Lingas 2021 fixed the ribavirin
+  PK to a literature one-compartment model (average predicted 3.6 ug/mL in the NHP
+  experiment) and used a constant 15 ug/mL for the human-dosing simulation (Fig 4D);
+  in-vivo EC50 2.97 ug/mL. Specific scope; bound to ribavirin and to plasma. Follows
+  the drug-specific `CP_<DRUG>_<UNITS>` precedent (`CP_FPV_UGML`, `CP_EIDD_NGML`,
+  `CP_RIF_UM`).'
+gloss: canonical for instantaneous ribavirin plasma concentration as a time-varying
+  antiviral PD driver
+section: Drug exposure metrics

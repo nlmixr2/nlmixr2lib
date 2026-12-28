@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Dogra 2021 whole-body SARS-CoV-2 infection-dynamics QSP model ([doi:10.1021/acsptsci.0c00183](https://doi.org/10.1021/acsptsci.0c00183)) -- reduced (hamster, innate immunity) and full (human, innate + adaptive immunity) deterministic models.
+- Add Lingas 2021 favipiravir and ribavirin Lassa viral dynamics ([doi:10.1371/journal.pcbi.1008535](https://doi.org/10.1371/journal.pcbi.1008535)) -- cynomolgus macaques infected with Lassa virus (within-host QSP model; registers the antiviral-driver covariates `CP_FPV_UGML` and `CP_RBV_UGML`).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
