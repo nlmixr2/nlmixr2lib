@@ -8920,6 +8920,8 @@ navbar:
         href: articles/Tsuji_2017_linezolid.html
       - text: "Linezolid (Wang 2019)"
         href: articles/Wang_2019_linezolid.html
+      - text: "Linezolid (Wang 2021)"
+        href: articles/Wang_2021_linezolid.html
       - text: "Linezolid (Wu 2022)"
         href: articles/Wu_2022_linezolid.html
       - text: "Linezolid (Wu 2026)"
@@ -22090,6 +22092,7 @@ articles:
   - articles/Wang_2021_atezolizumab_nabpaclitaxel_qsp
   - articles/Wang_2021_icatibant
   - articles/Wang_2021_kukoamineB
+  - articles/Wang_2021_linezolid
   - articles/Wang_2021_meropenem
   - articles/Wang_2021_metformin_bmi
   - articles/Wang_2021_mycophenolic_acid

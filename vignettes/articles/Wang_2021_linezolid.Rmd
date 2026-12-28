@@ -1,0 +1,527 @@
+---
+title: "Linezolid (Wang 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Linezolid (Wang 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Wang_2021_linezolid")()$reference`
+* Description: `r readModelDb("Wang_2021_linezolid")()$description`
+* Article: <https://doi.org/10.2147/DDDT.S303497> (open access, PMC8142937)
+* Supplement (Tables S1 and S2, Figure S1): <https://www.dovepress.com/get_supplementary_file.php?f=303497.docx>
+
+Wang 2021 fitted a one-compartment model with zero-order intravenous input
+and first-order elimination to plasma linezolid concentrations from
+critically ill Chinese adults. Clearance is a power function of
+Cockcroft-Gault creatinine clearance centred at 61 mL/min. The authors then
+used Monte Carlo simulation to rank 13 dosing regimens across three
+renal-function strata (CrCL 40 mL/min, CrCL 80 mL/min, and augmented renal
+clearance taken as three times the normal clearance). Their target was
+AUC24/MIC >= 80, %T>MIC > 85% and a steady-state trough (or continuous
+infusion Css) below 10 mg/L.
+
+# Population
+
+The model-building group comprised 117 patients (83 men, 34 women) from four
+intensive care units in Guangdong, China, enrolled before 30 October 2018.
+They contributed 241 plasma concentrations: a peak at the end of infusion and
+a trough before the next dose. Median age was 62 years (19-90) and median
+weight 63.0 kg (43.8-115.0). Median Cockcroft-Gault creatinine clearance was
+47.4 mL/min (8.75-222.4); five patients had augmented renal clearance and 42
+received continuous renal replacement therapy during therapy. Pneumonia was
+the main indication (76%), and the usual regimen was 600 mg q12h intravenously
+for a median of 8 days (Wang 2021 Table 1). A further 35 patients with 72
+concentrations formed an external validation group.
+
+The same information is available programmatically via
+`readModelDb("Wang_2021_linezolid")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| One-compartment model, zero-order input, first-order elimination | structural | Results, Population PK Model; Supplementary Table S1 (Models 2 and 16) |
+| `lcl` (CL at CrCL 61 mL/min) | 5.60 L/h | Table 2 |
+| `lvc` (V) | 43.4 L | Table 2 |
+| `e_crcl_cl` (theta CrCL-CL) | 0.386 | Table 2 |
+| CL = 5.60 x (CrCL / 61)^theta | equation | Table 2 footnote a |
+| CrCL = (140 - AGE) x WT / (0.815 x sCr [umol/L]), x 0.85 for women | equation | Table 2 footnote b |
+| `etalcl` (CL INTER VAR 63.9%) | omega^2 = log(1 + 0.639^2) = 0.3424 | Table 2 |
+| `etalvc` (V INTER VAR 17.6%) | omega^2 = log(1 + 0.176^2) = 0.0305 | Table 2 |
+| `addSd` | 0.055 mg/L | Table 2; Results text |
+| `propSd` | 0.362 (36.2%) | Table 2; Results text |
+| Simulated regimens, renal strata and target definitions | n/a | Methods, Simulations and Target Attainment |
+| Published target attainment | n/a | Figure 4; Supplementary Table S2 |
+
+# Typical-value steady-state profiles
+
+The first check looks at typical-patient steady-state profiles for 600 mg
+q12h given as a 1-h infusion. The paper's simulations used the same
+infusion. Profiles are shown at the three renal strata the paper simulated
+and at the reference CrCL of 61 mL/min. The paper defines augmented renal
+clearance (ARC) as three times the normal-stratum clearance, not as a CrCL
+value. Here it is reproduced by supplying the CrCL that triples clearance
+through the power model: `CRCL = 80 x 3^(1/0.386)`, about 1380 mL/min. That
+value is a device for reaching the paper's clearance, not a physiological
+creatinine clearance.
+
+```{r typical}
+mod <- readModelDb("Wang_2021_linezolid")
+mod_typ <- rxode2::zeroRe(mod)
+
+theta <- rxode2::rxode(mod)$theta
+e_crcl <- theta[["e_crcl_cl"]]
+cl_tv <- exp(theta[["lcl"]])
+v_tv <- exp(theta[["lvc"]])
+crcl_arc <- 80 * 3^(1 / e_crcl)
+
+strata <- tibble::tribble(
+  ~stratum, ~CRCL,
+  "Impaired (CrCL 40)", 40,
+  "Reference (CrCL 61)", 61,
+  "Normal (CrCL 80)", 80,
+  "ARC (3 x normal CL)", crcl_arc
+) |>
+  dplyr::mutate(id = dplyr::row_number())
+
+# One steady-state 1-h infusion (ss = 1, ii = 12) and observations across the
+# dosing interval. For an intermittent ss dose the t = 0 row is the genuine
+# steady-state trough.
+make_ss_interval <- function(cov, amt, tau, tinf, obs_step = 0.1) {
+  obs_t <- seq(0, tau, by = obs_step)
+  dplyr::bind_rows(
+    cov |> dplyr::mutate(time = 0, evid = 1L, amt = amt, rate = amt / tinf, ii = tau, ss = 1L),
+    tidyr::crossing(cov, time = obs_t) |>
+      dplyr::mutate(evid = 0L, amt = 0, rate = 0, ii = 0, ss = 0L)
+  ) |>
+    dplyr::mutate(cmt = "central") |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_typ <- make_ss_interval(strata, amt = 600, tau = 12, tinf = 1)
+sim_typ <- rxode2::rxSolve(mod_typ, events = ev_typ, keep = "stratum") |>
+  as.data.frame()
+
+# Closed-form steady-state 1-h infusion in a one-compartment model.
+ss_inf_closed <- function(t, dose, tinf, tau, cl, v) {
+  k <- cl / v
+  r <- dose / tinf
+  acc <- 1 / (1 - exp(-k * tau))
+  c_end <- r / cl * (1 - exp(-k * tinf)) * acc
+  ifelse(
+    t <= tinf,
+    r / cl * (1 - exp(-k * t)) + c_end * exp(-k * (tau - tinf)) * exp(-k * t),
+    c_end * exp(-k * (t - tinf))
+  )
+}
+chk_typ <- sim_typ |>
+  dplyr::mutate(
+    cl_i = cl_tv * (CRCL / 61)^e_crcl,
+    closed = ss_inf_closed(time, 600, 1, 12, cl_i, v_tv)
+  )
+# Same parameters on both sides, so the difference is numerical error only.
+stopifnot(max(abs(chk_typ$Cc - chk_typ$closed) / chk_typ$closed) < 1e-3)
+
+ggplot(sim_typ, aes(time, Cc, colour = stratum)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = 10, linetype = "dashed") +
+  labs(
+    x = "Time after dose at steady state (h)", y = "Linezolid Cc (mg/L)",
+    colour = NULL,
+    title = "Typical-patient steady state, 600 mg q12h (1-h infusion)",
+    caption = "Dashed line: the 10 mg/L toxicity threshold used by Wang 2021."
+  ) +
+  theme(legend.position = "top")
+```
+
+```{r typical-table}
+sim_typ |>
+  dplyr::group_by(stratum) |>
+  dplyr::summarise(cl = dplyr::first(cl), cmax = max(Cc), cmin = min(Cc), .groups = "drop") |>
+  dplyr::mutate(auc24 = 1200 / cl) |>
+  dplyr::rename(
+    "Stratum" = stratum, "CL (L/h)" = cl, "Cmax,ss (mg/L)" = cmax,
+    "Cmin,ss (mg/L)" = cmin, "AUC24 (mg*h/L)" = auc24
+  ) |>
+  knitr::kable(digits = 2, caption = "Typical-patient steady-state exposure, 600 mg q12h.")
+```
+
+# Virtual cohort and comparison with observed peaks and troughs
+
+Table 1 of Wang 2021 reports the median observed peak (16.3 mg/L) and trough
+(5.05 mg/L) in the model-building group on 600 mg q12h. To compare with
+these, the next chunk draws 200 virtual patients. Their CrCL is lognormal
+with median 47.4 mL/min and log-SD 0.65, truncated to the observed range
+8.75-222.4 mL/min (Table 1). Each patient gets the full inter-individual
+variability, and steady-state peak and trough come from PKNCA over one
+dosing interval. Most observed samples were taken after several days of
+therapy (median duration 8 days), so steady state is a reasonable
+comparator.
+
+```{r cohort}
+set.seed(20210519)
+rxode2::rxSetSeed(20210519)
+n_cohort <- 200L
+crcl_draw <- exp(rnorm(n_cohort * 3, log(47.4), 0.65))
+crcl_draw <- crcl_draw[crcl_draw >= 8.75 & crcl_draw <= 222.4][seq_len(n_cohort)]
+cohort <- tibble::tibble(
+  id = seq_len(n_cohort),
+  CRCL = crcl_draw,
+  treatment = "600 mg q12h"
+)
+ev_cohort <- make_ss_interval(cohort, amt = 600, tau = 12, tinf = 1, obs_step = 0.25)
+sim_cohort <- rxode2::rxSolve(
+  mod, events = ev_cohort, keep = "treatment", maxsteps = 500000L
+) |>
+  as.data.frame()
+stopifnot(!anyNA(sim_cohort$Cc), dplyr::n_distinct(sim_cohort$id) == n_cohort)
+```
+
+```{r pknca}
+# ipredSim is the individual prediction without residual error; use it so
+# the steady-state peak and trough are not inflated by residual noise.
+sim_nca <- sim_cohort |>
+  dplyr::mutate(Cc = ipredSim) |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_df <- cohort |> dplyr::mutate(time = 0, amt = 600)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = 12, cmax = TRUE, cmin = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+published <- tibble::tribble(
+  ~treatment, ~cmax, ~cmin,
+  "600 mg q12h", 16.3, 5.05
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "mg/L", cmin = "mg/L"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated steady-state peak and trough (median of 200 virtual patients)",
+    "against the observed medians of Wang 2021 Table 1.",
+    "* differs from reference by >20%."
+  )
+)
+```
+
+Both simulated medians fall within 20% of the observed ones. The
+comparison is approximate on two counts. The observed values are
+sparse-sample medians from a cohort whose CrCL distribution is known only
+by its median and range. And peak timing differs: the Methods describe the
+peak sample as drawn "at the end of the infusion (2.5 h after the start of
+infusion)", whereas this comparison takes the peak at the end of the 1-h
+infusion used in the paper's simulations.
+
+```{r nca-gate}
+nca_tbl <- as.data.frame(nca_res$result)
+med_cmax <- median(nca_tbl$PPORRES[nca_tbl$PPTESTCD == "cmax"])
+med_cmin <- median(nca_tbl$PPORRES[nca_tbl$PPTESTCD == "cmin"])
+# Structural check on the cohort medians. A mis-transcribed CL, exponent or
+# volume moves them by tens of percent; the bounds leave room for the cohort
+# draw (sd of a 200-patient median of a ~60% CV quantity is ~5%) and for the
+# observed medians being sparse-sample statistics.
+stopifnot(
+  med_cmax > 0.7 * 16.3, med_cmax < 1.4 * 16.3,
+  med_cmin > 0.6 * 5.05, med_cmin < 1.6 * 5.05
+)
+```
+
+# Replicating the target-attainment analysis (Figure 4, Table S2)
+
+The paper's 10,000-patient simulations per stratum are reproduced here with
+200 virtual patients per regimen for the 15 regimens of Figure 4. For each
+patient:
+
+* AUC24 = daily dose / individual CL (Methods);
+* %T>MIC = share of a steady-state dosing interval with Cc above the MIC;
+* the toxicity index is the steady-state trough (intermittent) or Css
+  (continuous infusion), which must stay below 10 mg/L.
+
+PTTA is the share of patients meeting all three criteria. As in the paper,
+the targets use individual predictions without residual error. Intermittent
+doses are 1-h infusions; continuous infusions run over 24 h at steady state.
+
+```{r pta-sim}
+fig4 <- tibble::tribble(
+  ~panel, ~regimen, ~amt, ~tau,
+  "A: CrCL 40", "400mg q12h", 400, 12,
+  "A: CrCL 40", "600mg q12h", 600, 12,
+  "A: CrCL 40", "400mg q8h", 400, 8,
+  "A: CrCL 40", "300mg q6h", 300, 6,
+  "A: CrCL 40", "1200mg 24h inf", 1200, 0,
+  "B: CrCL 80", "600mg q12h", 600, 12,
+  "B: CrCL 80", "900mg q12h", 900, 12,
+  "B: CrCL 80", "1200mg q12h", 1200, 12,
+  "B: CrCL 80", "600mg q8h", 600, 8,
+  "B: CrCL 80", "1200mg 24h inf", 1200, 0,
+  "C: ARC", "2400mg 24h inf", 2400, 0,
+  "C: ARC", "600mg q6h", 600, 6,
+  "C: ARC", "1800mg 24h inf", 1800, 0,
+  "C: ARC", "1200mg 24h inf", 1200, 0,
+  "C: ARC", "600mg q12h", 600, 12
+) |>
+  dplyr::mutate(
+    arm = dplyr::row_number(),
+    CRCL = dplyr::case_when(
+      grepl("^A", panel) ~ 40,
+      grepl("^B", panel) ~ 80,
+      TRUE ~ crcl_arc
+    ),
+    daily = ifelse(tau > 0, amt * 24 / tau, amt)
+  )
+
+n_arm <- 200L
+make_arm <- function(arm_row) {
+  cov <- tibble::tibble(
+    id = (arm_row$arm - 1L) * n_arm + seq_len(n_arm),
+    CRCL = arm_row$CRCL, arm = arm_row$arm
+  )
+  if (arm_row$tau > 0) {
+    make_ss_interval(cov, amt = arm_row$amt, tau = arm_row$tau, tinf = 1)
+  } else {
+    # Continuous infusion at steady state: one long infusion (2400 h, more
+    # than 20 half-lives even at the lowest clearances drawn) observed over
+    # its final 24 h. A steady-state constant-infusion record (ss = 1,
+    # ii = 0) is not used: on the rxode2 build these articles were checked
+    # with, it returned a decaying profile instead of Css.
+    t_inf <- 2400
+    rate_h <- arm_row$amt / 24
+    dplyr::bind_rows(
+      cov |> dplyr::mutate(time = 0, evid = 1L, amt = rate_h * t_inf, rate = rate_h, ii = 0, ss = 0L),
+      tidyr::crossing(cov, time = seq(t_inf - 23, t_inf, by = 1)) |>
+        dplyr::mutate(evid = 0L, amt = 0, rate = 0, ii = 0, ss = 0L)
+    ) |>
+      dplyr::mutate(cmt = "central") |>
+      dplyr::arrange(id, time, dplyr::desc(evid))
+  }
+}
+ev_pta <- dplyr::bind_rows(lapply(split(fig4, fig4$arm), make_arm))
+stopifnot(!anyDuplicated(unique(ev_pta[, c("id", "time", "evid")])))
+
+rxode2::rxSetSeed(20210520)
+sim_pta <- rxode2::rxSolve(mod, events = ev_pta, keep = "arm", maxsteps = 500000L) |>
+  as.data.frame()
+stopifnot(!anyNA(sim_pta$ipredSim), dplyr::n_distinct(sim_pta$id) == nrow(fig4) * n_arm)
+
+# Continuous-infusion arms must sit at Css = rate / CL for every patient
+# (same drawn CL on both sides, so only numerical error separates them).
+css_chk <- sim_pta |>
+  dplyr::inner_join(dplyr::filter(fig4, tau == 0) |> dplyr::select(arm, amt), by = "arm") |>
+  dplyr::mutate(css = amt / 24 / cl)
+stopifnot(max(abs(css_chk$ipredSim - css_chk$css) / css_chk$css) < 1e-3)
+```
+
+```{r pta-compute}
+mics <- c(0.25, 0.5, 1, 2, 3, 4)
+subj <- sim_pta |>
+  dplyr::group_by(arm, id) |>
+  dplyr::summarise(
+    cl = dplyr::first(cl),
+    cmin = min(ipredSim),
+    conc = list(ipredSim),
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(dplyr::select(fig4, arm, panel, regimen, daily), by = "arm")
+
+pta_sim <- tidyr::crossing(subj, MIC = mics) |>
+  dplyr::mutate(
+    auc_ok = daily / cl / MIC >= 80,
+    tmic_ok = vapply(seq_along(conc), function(i) mean(conc[[i]] > MIC[i]), numeric(1)) > 0.85,
+    tox_ok = cmin < 10,
+    success = auc_ok & tmic_ok & tox_ok
+  ) |>
+  dplyr::group_by(panel, regimen, MIC) |>
+  dplyr::summarise(PTTA = 100 * mean(success), .groups = "drop")
+
+# Supplementary Table S2, PTTA (%) for the Figure 4 regimens.
+pta_pub <- tibble::tribble(
+  ~panel, ~regimen, ~`0.25`, ~`0.5`, ~`1`, ~`2`, ~`3`, ~`4`,
+  "A: CrCL 40", "400mg q12h", 100, 100, 100, 55, 6, 0,
+  "A: CrCL 40", "600mg q12h", 96, 96, 96, 96, 52, 16,
+  "A: CrCL 40", "400mg q8h", 81, 81, 81, 81, 37, 4,
+  "A: CrCL 40", "300mg q6h", 74, 74, 74, 74, 30, 0,
+  "A: CrCL 40", "1200mg 24h inf", 44, 44, 44, 44, 0, 0,
+  "B: CrCL 80", "600mg q12h", 100, 100, 100, 74, 23, 0,
+  "B: CrCL 80", "900mg q12h", 96, 96, 96, 95, 68, 32,
+  "B: CrCL 80", "1200mg q12h", 79, 79, 79, 79, 78, 52,
+  "B: CrCL 80", "600mg q8h", 80, 80, 80, 80, 52, 17,
+  "B: CrCL 80", "1200mg 24h inf", 77, 77, 77, 49, 0, 0,
+  "C: ARC", "2400mg 24h inf", 100, 100, 100, 22, 0, 0,
+  "C: ARC", "600mg q6h", 100, 99, 86, 22, 0, 0,
+  "C: ARC", "1800mg 24h inf", 100, 100, 74, 0, 0, 0,
+  "C: ARC", "1200mg 24h inf", 100, 100, 22, 0, 0, 0,
+  "C: ARC", "600mg q12h", 47, 25, 5, 0, 0, 0
+) |>
+  tidyr::pivot_longer(-c(panel, regimen), names_to = "MIC", values_to = "PTTA_pub") |>
+  dplyr::mutate(MIC = as.numeric(MIC))
+
+pta_cmp <- dplyr::left_join(pta_sim, pta_pub, by = c("panel", "regimen", "MIC"))
+stopifnot(!anyNA(pta_cmp$PTTA_pub))
+
+ggplot(pta_cmp, aes(MIC, colour = regimen)) +
+  geom_line(aes(y = PTTA)) +
+  geom_point(aes(y = PTTA_pub), shape = 1, size = 2) +
+  facet_wrap(~panel, ncol = 1) +
+  scale_y_continuous(limits = c(0, 100)) +
+  labs(
+    x = "MIC (mg/L)", y = "PTTA (%)", colour = NULL,
+    title = "Probability of therapeutic target attainment",
+    caption = paste(
+      "Lines: packaged model, 200 virtual patients per regimen.",
+      "Open circles: Wang 2021 Supplementary Table S2.",
+      "Replicates Figure 4 of Wang 2021."
+    )
+  ) +
+  theme(legend.position = "right")
+```
+
+```{r pta-table}
+pta_cmp |>
+  dplyr::mutate(cell = sprintf("%.0f (%.0f)", PTTA, PTTA_pub)) |>
+  dplyr::select(panel, regimen, MIC, cell) |>
+  tidyr::pivot_wider(names_from = MIC, values_from = cell) |>
+  dplyr::rename("Stratum" = panel, "Regimen" = regimen) |>
+  knitr::kable(caption = "PTTA (%) by MIC (mg/L): packaged model (Wang 2021 Table S2).")
+```
+
+The packaged model reproduces the MIC at which each regimen's attainment
+collapses. It also reproduces the Figure 4 ranking within the augmented
+renal clearance panel, where continuous infusion of 2400 mg/day ranks best.
+The published PTTA values are, however, more extreme than the packaged model
+gives. Where Table S2 shows 95-100% success (600 mg q12h at CrCL 40,
+900 mg q12h at CrCL 80), the model gives 60-85%, mostly because more
+simulated patients exceed the 10 mg/L trough limit. Where Table S2 shows
+0-5% (600 mg q12h under augmented renal clearance at MIC 1 mg/L,
+1800 mg/day by continuous infusion at MIC 2 mg/L), the model gives 15-20%.
+That pattern points to a narrower clearance distribution in the paper's
+simulation than the 63.9% CV printed in Table 2. The next section
+quantifies it.
+
+## Clearance spread implied by Table S2
+
+The share of patients failing AUC24/MIC >= 80 depends only on the
+distribution of clearance, so it has a closed form. A patient fails when
+CL > daily dose / (80 x MIC). With CL lognormal around the typical value,
+the failing share is `1 - pnorm(log(CLcrit / CLtv) / omega)`. The table
+below compares this share under the packaged omega (sqrt(0.3424) = 0.585)
+with Table S2, for the cells where the published share is strictly between
+0% and 100%. It also shows the omega that reproduces each published cell.
+
+```{r implied-omega}
+omega_cl <- sqrt(rxode2::rxode(mod)$omega["etalcl", "etalcl"])
+auc_fail <- tibble::tribble(
+  ~stratum, ~regimen, ~daily, ~MIC, ~fail_pub,
+  "CrCL 40", "400mg q12h", 800, 2, 45,
+  "CrCL 40", "400mg q12h", 800, 3, 94,
+  "CrCL 40", "600mg q12h", 1200, 3, 44,
+  "CrCL 40", "600mg q12h", 1200, 4, 80,
+  "CrCL 80", "600mg q12h", 1200, 2, 26,
+  "CrCL 80", "600mg q12h", 1200, 3, 77,
+  "CrCL 80", "900mg q12h", 1800, 3, 28,
+  "CrCL 80", "900mg q12h", 1800, 4, 64,
+  "CrCL 80", "1200mg q12h", 2400, 4, 27,
+  "ARC", "600mg q12h", 1200, 1, 78,
+  "ARC", "900mg q12h", 1800, 1, 28,
+  "ARC", "1200mg q12h", 2400, 2, 77
+) |>
+  dplyr::mutate(
+    crcl = dplyr::case_when(stratum == "CrCL 40" ~ 40, stratum == "CrCL 80" ~ 80, TRUE ~ crcl_arc),
+    cl_typ = cl_tv * (crcl / 61)^e_crcl,
+    z = log(daily / (80 * MIC) / cl_typ),
+    fail_model = 100 * (1 - pnorm(z / omega_cl)),
+    omega_implied = z / qnorm(1 - fail_pub / 100)
+  )
+auc_fail |>
+  dplyr::select(stratum, regimen, MIC, fail_pub, fail_model, omega_implied) |>
+  dplyr::rename(
+    "Stratum" = stratum, "Regimen" = regimen, "MIC (mg/L)" = MIC,
+    "Table S2 fail (%)" = fail_pub, "Packaged model fail (%)" = fail_model,
+    "Implied omega_CL" = omega_implied
+  ) |>
+  knitr::kable(digits = 2, caption = "Share of patients with AUC24/MIC < 80: closed form under the packaged model against Wang 2021 Table S2.")
+
+omega_implied_med <- median(auc_fail$omega_implied)
+# Deterministic: the implied spread is far below the printed one.
+stopifnot(omega_implied_med < 0.4, abs(omega_cl - sqrt(log(1 + 0.639^2))) < 1e-4)
+```
+
+The implied omega ranges from
+`r round(min(auc_fail$omega_implied), 2)` to
+`r round(max(auc_fail$omega_implied), 2)`, with a median of
+`r round(omega_implied_med, 2)` (a CV of about
+`r round(100 * sqrt(exp(omega_implied_med^2) - 1))`%). That is about half
+the `r round(omega_cl, 3)` the printed 63.9% CV implies. Cells with a
+published share near 50% pin the typical clearance rather than the spread,
+and there the packaged model and Table S2 agree (45% vs 47%, 44% vs 47%).
+So the typical clearances match, and the disagreement is confined to the
+inter-individual variance used in the paper's Monte Carlo step. The
+packaged model keeps the Table 2 estimate (see Assumptions and deviations).
+The more than 300-fold range of observed troughs in Table 1
+(0.1-33.6 mg/L) is easier to reconcile with the printed variance than with
+a CV of about 30%.
+
+# Assumptions and deviations
+
+- **Inter-individual variability conversion.** Table 2 prints "CL INTER VAR
+  63.9%" and "V INTER VAR 17.6%" without saying how the percentages were
+  derived. They are read as lognormal CVs and converted with
+  omega^2 = log(CV^2 + 1) (0.3424 and 0.0305). Reading them as
+  sqrt(omega^2) instead would give omega^2 = 0.408 and 0.031. The
+  difference is small next to the issue below.
+- **Target-attainment table implies a narrower clearance distribution.** The
+  supplementary PTTA table (Table S2), and Figure 4 drawn from it, are
+  consistent with the Table 2 typical clearances. Their spread, however,
+  corresponds to omega_CL of about 0.3 (0.23-0.39 across cells) rather than
+  the 0.585 implied by the printed 63.9% CV (closed-form check above). The
+  paper does not say which variance its simulations used. The packaged
+  model carries the Table 2 estimate unchanged, because it is the reported
+  final estimate. The model therefore does not reproduce the extremes of the
+  published PTTA values, though it does reproduce the MIC at which each
+  regimen's attainment collapses.
+- **Infusion duration.** The paper's simulations use 1-h infusions, and so
+  does this article. The clinical peak samples were drawn "at the end of the
+  infusion (2.5 h after the start of infusion)" (Methods), so the clinical
+  infusion time is not certain. Users simulating the clinical design should
+  set the infusion duration they intend through the dose `rate` or `dur`.
+- **CrCL centring.** The centring value 61 mL/min is the one printed in the
+  Table 2 footnote. The Methods describe COVave as the average covariate
+  value; Table 1 reports the model-building median as 47.4 mL/min.
+- **Augmented renal clearance.** The paper simulates ARC as three times the
+  normal-stratum (CrCL 80 mL/min) clearance. This article reaches it by
+  supplying CRCL = 80 x 3^(1/0.386), about 1380 mL/min, which is a numerical
+  device and not a creatinine clearance a patient could have. The model's
+  power function has not been validated above the observed maximum of
+  222.4 mL/min.
+- **"CL/F" in the covariate equation.** Table 2 footnote a writes CL/F;
+  linezolid was given intravenously, so the parameter is systemic clearance
+  and the model has no bioavailability term.
+- **Residual error.** The combined error is encoded as nlmixr2's
+  `add() + prop()` (variances summed). The paper does not print its
+  `$ERROR` block.
+- **Virtual-cohort CrCL distribution.** The lognormal CrCL distribution
+  (median 47.4 mL/min, log-SD 0.65, truncated to 8.75-222.4 mL/min) was
+  chosen by the maintainers to match the Table 1 median and range. The paper
+  does not report the shape of the distribution.
+- **Errata.** No correction notice for Wang 2021 was found on the journal
+  page or PubMed as of 2026-12-26.
