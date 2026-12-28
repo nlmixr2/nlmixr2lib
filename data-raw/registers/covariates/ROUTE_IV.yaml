@@ -1,5 +1,4 @@
-names:
-- ROUTE_IV
+names: ROUTE_IV
 type: binary
 scope: specific
 units: (binary)
@@ -48,6 +47,8 @@ example_models:
 - Stott_2026_moxidectin_wombat.R
 - Kumar_2026_csx1004_squirrelmonkey.R
 - Garrett_2023_bosutinib.R
+- FDA_2022_tecovirimat_combined_sponsor.R
+- FDA_2022_tecovirimat_combined_fda.R
 notes: 'This is the per-subject covariate-equation indicator, distinct from the dosing-event
   `cmt` column that names the target compartment. When simulating, set `ROUTE_IV =
   1` for IV cohorts and dose into the central compartment; set `ROUTE_IV = 0` for

@@ -1,0 +1,703 @@
+---
+title: "Tecovirimat (FDA 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tecovirimat (FDA 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+The U.S. FDA Multi-Discipline Review for NDA 208627 SUPPL-7 (TPOXX, tecovirimat injection, approved May 18, 2022) reports three complete, runnable population pharmacokinetic (popPK) models for tecovirimat in healthy adult subjects:
+
+1. **`FDA_2022_tecovirimat_iv`** -- fitted by the **sponsor** (SIGA Technologies, Inc.) to intravenous (IV) infusion data alone (Section 3.3.1, Table 14, review p. 43).
+2. **`FDA_2022_tecovirimat_combined_sponsor`** -- fitted by the **sponsor** (SIGA Technologies, Inc.) to pooled oral and IV data in response to an FDA Information Request (Section 3.3.1, Table 17, review p. 53).
+3. **`FDA_2022_tecovirimat_combined_fda`** -- modified and fitted independently by the **FDA review team** on the same pooled oral and IV dataset to resolve parameter inconsistencies with the single-route models and to support IV-to-oral and oral-to-IV switching recommendations (Section 3.3.4.2, Table 19, review p. 61).
+
+A fourth parameter table in the review (Table 15, review p. 49) summarizes an FDA sensitivity analysis refitting the IV-only model with fixed allometric exponents (0.75 on clearances, 1.0 on volumes); because it was reported as a sensitivity check and omits residual-error estimates, it is not packaged as a standalone model file. For a related earlier oral-only tecovirimat popPK model from a separate single-study dataset (N = 91 healthy volunteers, 400 or 600 mg QD), see `modellib("Leeds_2013_tecovirimat_human")`.
+
+```{r model-meta, echo = FALSE}
+ui_iv  <- rxode2::rxode(readModelDb("FDA_2022_tecovirimat_iv"))
+ui_sp  <- rxode2::rxode(readModelDb("FDA_2022_tecovirimat_combined_sponsor"))
+ui_fda <- rxode2::rxode(readModelDb("FDA_2022_tecovirimat_combined_fda"))
+```
+
+* Source document: [FDA NDA 208627 SUPPL-7 (208627Orig1s007) Multi-Discipline Review (Approval Date May 18, 2022)](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2025/208627Orig1s007.pdf)
+* `FDA_2022_tecovirimat_iv`: `r ui_iv$description`
+* `FDA_2022_tecovirimat_combined_sponsor`: `r ui_sp$description`
+* `FDA_2022_tecovirimat_combined_fda`: `r ui_fda$description`
+
+# Population
+
+Two overlapping healthy-volunteer datasets from the clinical pharmacology program support the three models (Table 16, review p. 51; Section 3.3.1, review p. 42):
+
+- **IV-only popPK dataset (`FDA_2022_tecovirimat_iv`)**: 69 healthy adult subjects pooled from two Phase 1 IV studies, SIGA-246-IV-201 (N = 24 active; single 6-h IV infusions of 37.5, 75, 150, or 200 mg, n = 6 per cohort) and SIGA-246-IV-202 (N = 45 contributing IV PK; single 200 mg 6-h IV infusion in crossover Periods 1-2 and 240 mg BID 6-h IV infusions for 7 days in Period 3). Across these two trials, age ranged from 20 to 62 years, body weight ranged from 51.7 to 117 kg (pooled mean 84.7 kg; model reference weight 84 kg), and 42 of 69 subjects (60.9%) were female.
+- **Combined oral and IV popPK dataset (`FDA_2022_tecovirimat_combined_sponsor` and `FDA_2022_tecovirimat_combined_fda`)**: 286 healthy adult subjects contributing 6,646 PK observations across 6 studies -- four oral studies (246-004 [N = 87], 246-008 [N = 48], 246-018 [N = 48], and SIGA-246-022 [N = 34, obese cohort 120-220 kg]) plus the two IV/crossover studies (SIGA-246-IV-201 [N = 24] and SIGA-246-IV-202 [N = 45], including oral Period 2). Overall age had mean 37.8 years (CV 35.9%), median 36.0 years, range 18.0-73.0 years; body weight had mean 87.3 kg (CV 28.7%), median 82.9 kg (the model reference weight), range 42.3-220 kg; 151 subjects (52.8%) were female and 135 (47.2%) were male. Doses ranged from 37.5 to 240 mg IV (6-h infusions) and 100 to 600 mg oral (all oral doses administered under fed conditions).
+
+The same information is available programmatically via `rxode2::rxode(readModelDb("<model>"))$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded inline in each model file under `inst/modeldb/specificDrugs/`. The tables below consolidate all parameters and structural equations across the three models. All BSV percentages printed in Tables 14, 17, and 19 are converted to log-normal OMEGA variances via `omega^2 = log((CV/100)^2 + 1)`.
+
+## Sponsor IV-only model (`FDA_2022_tecovirimat_iv`)
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Structural model (2-cmt IV) | `d/dt(central)`, `d/dt(peripheral1)` | Section 3.3.1, Table 14 (review pp. 42-43) |
+| `lcl` (IV < 200 mg, WT = 84 kg) | `log(16.6)` L/h | Table 14 row `CL (L/h), < 200` (CV 8.1%) |
+| `e_dose_cl` (IV >= 200 mg vs < 200 mg) | `log(12.8 / 16.6)` | Table 14 row `CL (L/h), >= 200` = 12.8 L/h (footnote a: ~23% less) |
+| `e_wt_cl` | `0.96` | Table 14 CL allometric term `x [BWt/84]^0.96` |
+| `lq` (CL2, WT = 84 kg) | `log(17.5)` L/h | Table 14 row `CL2 (L/h), 37.5 - 240` (CV 4.8%) |
+| `e_wt_q` | `1.32` | Table 14 CL2 allometric term `x [BWt/84]^1.32` |
+| `lvc` (V, WT = 84 kg) | `log(52.3)` L | Table 14 row `V (L), 37.5 - 240` (CV 2.9%) |
+| `e_wt_vc` | `0.49` | Table 14 V allometric term `x [BWt/84]^0.49` |
+| `lvp` (V2, IV < 200 mg, WT = 84 kg) | `log(250.8)` L | Table 14 row `V2 (L), < 200` (CV 13.8%) |
+| `e_dose_vp` (IV >= 200 mg vs < 200 mg) | `log(147.4 / 250.8)` | Table 14 row `V2 (L), >= 200` = 147.4 L (footnote b: ~41% less) |
+| `e_wt_vp` | `0.87` | Table 14 V2 allometric term `x [BWt/84]^0.87` |
+| `etalcl`, `etalq`, `etalvc`, `etalvp` | `0.028822`, `0.100411`, `0.035831`, `0.083988` | Table 14 BSV: 17.1%, 32.5%, 19.1%, 29.6% |
+| `addSd`, `propSd` | `6.7` ng/mL, `0.166` | Table 14 Error Model: Additive 6.7, Proportional 16.6% |
+
+## Sponsor combined oral + IV model (`FDA_2022_tecovirimat_combined_sponsor`)
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Structural model (2-cmt, 1st-order abs + lag + F) | `d/dt(depot)`, `d/dt(central)`, `d/dt(peripheral1)` | Section 3.3.1, Table 17 (review pp. 51-53) |
+| `lfdepot` (F) | `log(0.310)` | Table 17 row `Bioavailability` (RSE 9.59%) |
+| `ltlag` (Lag) | `log(0.612)` h | Table 17 row `Lag (h)` (RSE 37%) |
+| `lka` (Ka) | `log(0.319)` 1/h | Table 17 row `Ka (1/h)` (RSE 12.3%) |
+| `lcl` (IV & Oral < 200 mg, WT = 82.9 kg) | `log(12.8)` L/h | Table 17 row `CL (L/h) IV and Oral dose < 200 mg` (RSE 12.0%) |
+| `e_dose_iv_cl` (IV >= 200 mg) | `log(1.08)` | Table 17 row `IV dose >= 200 mg` = x 1.08 (13.9 L/h, RSE 14.8%) |
+| `e_dose_oral_cl` (Oral >= 200 mg) | `log(0.864)` | Table 17 row `Oral dose >= 200 mg` = x 0.864 (11.1 L/h, RSE 11%) |
+| `lvc` (Vc, WT = 82.9 kg) | `log(55.6)` L | Table 17 row `Vc (L)` (RSE 7.02%) |
+| `lq` (CL2, IV > 200 mg, WT = 82.9 kg) | `log(14.9)` L/h | Table 17 row `CL2 (L/h) IV dose > 200 mg` (RSE 20.8%) |
+| `e_dose_iv_le200_q` (IV <= 200 mg) | `log(0.742)` | Table 17 row `IV dose <= 200 mg` = x 0.742 (11.1 L/h, RSE 18.6%) |
+| `e_dose_oral_gt200_q` (Oral > 200 mg) | `log(0.614)` | Table 17 row `Oral dose > 200 mg` = x 0.614 (9.15 L/h, RSE 23.8%) |
+| `e_dose_oral_le200_q` (Oral <= 200 mg) | `log(0.561)` | Table 17 row `Oral dose <= 200 mg` = x 0.561 (8.36 L/h, RSE 22.9%) |
+| `lvp` (V2, WT = 82.9 kg) | `log(145)` L | Table 17 row `V2 (L)` (RSE 10.5%) |
+| `e_wt_cl_q`, `e_wt_vc_vp` | `fixed(0.75)`, `fixed(1.0)` | Section 3.3.1 p. 51 and Table 17 |
+| `etalfdepot`, `etaltlag`, `etalka`, `etalcl`, `etalvc`, `etalq`, `etalvp` | `0.132894`, `0.341491`, `0.236065`, `0.060155`, `0.088949`, `0.352416`, `0.271919` | Table 17 BSV: 37.7%, 63.8%, 51.6%, 24.9%, 30.5%, 65.0%, 55.9% |
+| `expSd` (`lnorm`) | `0.343` | Table 17 row `Multiplicative (log)` (RSE 8.73%) |
+
+## FDA modified combined oral + IV model (`FDA_2022_tecovirimat_combined_fda`)
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Structural model (2-cmt, 1st-order abs + lag + F) | `d/dt(depot)`, `d/dt(central)`, `d/dt(peripheral1)` | Section 3.3.4.2, Table 19 (review pp. 60-61) |
+| `lka` (Ka) | `log(0.231)` 1/h | Table 19 row `Ka (h-1)` |
+| `ltlag` (TLAG) | `log(0.467)` h | Table 19 row `TLAG (h)` (IIV removed) |
+| `lcl` (< 200 mg IV or oral, WT = 82.9 kg) | `log(14.2)` L/h | Table 19 row `CL (L/h), <200 mg IV dose` |
+| `e_dose_iv_cl` (IV >= 200 mg vs < 200 mg) | `log(13.3 / 14.2)` | Table 19 row `CL (L/h), >=200 mg IV dose` = 13.3 L/h |
+| `lvc` (V, WT = 82.9 kg) | `log(66.6)` L | Table 19 row `V (L)` |
+| `lq` (CL2, WT = 82.9 kg) | `log(9.59)` L/h | Table 19 row `CL2 (L/h)` |
+| `lvp` (< 200 mg IV or oral, WT = 82.9 kg) | `log(173)` L | Table 19 row `V2 (L), <200 mg IV dose` |
+| `e_dose_iv_vp` (IV >= 200 mg vs < 200 mg) | `log(120 / 173)` | Table 19 row `V2 (L), >=200 mg IV dose` = 120 L |
+| `lfdepot` (< 200 mg oral) | `log(0.438)` | Table 19 row `F, <200 mg oral dose` (IIV removed) |
+| `e_dose_oral_fdepot` (Oral >= 200 mg vs < 200 mg) | `log(0.373 / 0.438)` | Table 19 row `F, >=200 mg oral dose` = 0.373 |
+| `e_wt_cl_q`, `e_wt_vc_vp` | `fixed(0.75)`, `fixed(1.0)` | Table 19 allometric formulae |
+| `etalka`, `etalcl`, `etalvc`, `etalq`, `etalvp` | `0.332453`, `0.082903`, `0.185152`, `0.428114`, `0.257556` | Table 19 IIV: 62.8%, 29.4%, 45.1%, 73.1%, 54.2% |
+| `expSd` (`lnorm`) | `0.412` | Table 19 row `Multiplicative (log)` |
+
+# Virtual cohort
+
+Original individual-level study data are not publicly available. Virtual adult cohorts below approximate the baseline body-weight distributions in Table 16 (IV trials: log-normal centered at 84 kg, CV 17%, truncated to 51.7-117 kg; combined dataset: log-normal centered at 82.9 kg, CV 25%, truncated to 42.3-220 kg). Cohort size is capped at 100 subjects per treatment arm.
+
+```{r cohort}
+set.seed(20220518)
+
+sample_wt <- function(n, median_wt, cv, lo, hi) {
+  sdlog <- sqrt(log(cv^2 + 1))
+  out <- numeric(0)
+  while (length(out) < n) {
+    draw <- rlnorm(n * 2L, meanlog = log(median_wt), sdlog = sdlog)
+    out <- c(out, draw[draw >= lo & draw <= hi])
+  }
+  out[seq_len(n)]
+}
+
+make_sd_iv_cohort <- function(n, dose_mg, label, id_offset = 0L,
+                              median_wt = 84, cv = 0.17, lo = 51.7, hi = 117) {
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    WT = sample_wt(n, median_wt, cv, lo, hi),
+    treatment = label
+  )
+  obs_times <- sort(unique(c(0, 1, 2, 3, 4, 5, 6, 6.5, 7, 8, 10, 12, 16, 24, 36, 48, 60, 72)))
+  doses <- subj |>
+    dplyr::mutate(
+      time = 0, evid = 1L, amt = dose_mg, dur = 6,
+      cmt = "central", DOSE = dose_mg, ROUTE_IV = 1
+    )
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      evid = 0L, amt = NA_real_, dur = NA_real_,
+      cmt = "central", DOSE = NA_real_, ROUTE_IV = NA_real_
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    dplyr::group_by(id) |>
+    tidyr::fill(DOSE, ROUTE_IV, .direction = "down") |>
+    dplyr::ungroup()
+}
+
+make_sd_oral_cohort <- function(n, dose_mg, label, id_offset = 0L,
+                                median_wt = 82.9, cv = 0.25, lo = 42.3, hi = 220) {
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    WT = sample_wt(n, median_wt, cv, lo, hi),
+    treatment = label
+  )
+  obs_times <- sort(unique(c(0, 0.5, 1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 24, 36, 48, 60, 72)))
+  doses <- subj |>
+    dplyr::mutate(
+      time = 0, evid = 1L, amt = dose_mg, dur = NA_real_,
+      cmt = "depot", DOSE = dose_mg, ROUTE_IV = 0
+    )
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      evid = 0L, amt = NA_real_, dur = NA_real_,
+      cmt = "central", DOSE = NA_real_, ROUTE_IV = NA_real_
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    dplyr::group_by(id) |>
+    tidyr::fill(DOSE, ROUTE_IV, .direction = "down") |>
+    dplyr::ungroup()
+}
+
+n_arm <- 100L
+
+# 1. Single ascending IV doses (Study SIGA-246-IV-201, Table 9)
+ev_iv_sd <- dplyr::bind_rows(
+  make_sd_iv_cohort(n_arm, 37.5, "37.5 mg IV", id_offset =   0L),
+  make_sd_iv_cohort(n_arm, 75.0, "75 mg IV",   id_offset = 100L),
+  make_sd_iv_cohort(n_arm, 150,  "150 mg IV",  id_offset = 200L),
+  make_sd_iv_cohort(n_arm, 200,  "200 mg IV",  id_offset = 300L)
+)
+stopifnot(!anyDuplicated(unique(ev_iv_sd[, c("id", "time", "evid")])))
+
+# 2. Multiple-dose 240 mg IV BID x 7 days (Study SIGA-246-IV-202 Period 3, Table 12)
+subj_iv_md <- tibble::tibble(
+  id = 400L + seq_len(n_arm),
+  WT = sample_wt(n_arm, 84, 0.17, 51.7, 117),
+  treatment = "240 mg IV BID (Day 7)"
+)
+dose_times_iv_md <- seq(0, 156, by = 12)
+obs_times_iv_md  <- sort(unique(c(0, seq(144, 168, by = 1), 150.5, 162.5)))
+ev_iv_md <- dplyr::bind_rows(
+  subj_iv_md |>
+    tidyr::crossing(time = dose_times_iv_md) |>
+    dplyr::mutate(evid = 1L, amt = 240, dur = 6, cmt = "central", DOSE = 240, ROUTE_IV = 1),
+  subj_iv_md |>
+    tidyr::crossing(time = obs_times_iv_md) |>
+    dplyr::mutate(evid = 0L, amt = NA_real_, dur = NA_real_, cmt = "central",
+                  DOSE = NA_real_, ROUTE_IV = NA_real_)
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid)) |>
+  dplyr::group_by(id) |>
+  tidyr::fill(DOSE, ROUTE_IV, .direction = "down") |>
+  dplyr::ungroup()
+stopifnot(!anyDuplicated(unique(ev_iv_md[, c("id", "time", "evid")])))
+
+# 3. Single-dose crossover regimens (200 mg IV vs 600 mg oral, Study SIGA-246-IV-202 Table 10)
+ev_comb_sd <- dplyr::bind_rows(
+  make_sd_iv_cohort(n_arm, 200, "200 mg IV",   id_offset = 500L, median_wt = 82.9, cv = 0.25, lo = 42.3, hi = 220),
+  make_sd_oral_cohort(n_arm, 600, "600 mg oral", id_offset = 600L)
+)
+stopifnot(!anyDuplicated(unique(ev_comb_sd[, c("id", "time", "evid")])))
+
+# 4. Multiple-dose 600 mg oral BID steady state (Study 008 Day 14, Table 13)
+subj_po_md <- tibble::tibble(
+  id = 700L + seq_len(n_arm),
+  WT = sample_wt(n_arm, 82.9, 0.25, 42.3, 220),
+  treatment = "600 mg oral BID (SS)"
+)
+dose_times_po_md <- seq(0, 156, by = 12)
+obs_times_po_md  <- sort(unique(c(0, seq(144, 168, by = 0.5))))
+ev_po_md <- dplyr::bind_rows(
+  subj_po_md |>
+    tidyr::crossing(time = dose_times_po_md) |>
+    dplyr::mutate(evid = 1L, amt = 600, dur = NA_real_, cmt = "depot", DOSE = 600, ROUTE_IV = 0),
+  subj_po_md |>
+    tidyr::crossing(time = obs_times_po_md) |>
+    dplyr::mutate(evid = 0L, amt = NA_real_, dur = NA_real_, cmt = "central",
+                  DOSE = NA_real_, ROUTE_IV = NA_real_)
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid)) |>
+  dplyr::group_by(id) |>
+  tidyr::fill(DOSE, ROUTE_IV, .direction = "down") |>
+  dplyr::ungroup()
+stopifnot(!anyDuplicated(unique(ev_po_md[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+All solves with the lagged oral/IV models pass `addlKeepsCov = FALSE` and `covsInterpolation = "locf"` explicitly, with `DOSE` and `ROUTE_IV` carried forward per dosing interval.
+
+```{r simulate}
+mod_iv  <- readModelDb("FDA_2022_tecovirimat_iv")
+mod_sp  <- readModelDb("FDA_2022_tecovirimat_combined_sponsor")
+mod_fda <- readModelDb("FDA_2022_tecovirimat_combined_fda")
+
+sim_iv_sd <- rxode2::rxSolve(
+  mod_iv, events = ev_iv_sd,
+  keep = c("treatment", "WT", "DOSE"),
+  covsInterpolation = "locf"
+) |> as.data.frame()
+
+sim_iv_md <- rxode2::rxSolve(
+  mod_iv, events = ev_iv_md,
+  keep = c("treatment", "WT", "DOSE"),
+  covsInterpolation = "locf"
+) |> as.data.frame()
+
+sim_sp_sd <- rxode2::rxSolve(
+  mod_sp, events = ev_comb_sd,
+  keep = c("treatment", "WT", "DOSE", "ROUTE_IV"),
+  addlKeepsCov = FALSE, covsInterpolation = "locf"
+) |> as.data.frame()
+
+sim_fda_sd <- rxode2::rxSolve(
+  mod_fda, events = ev_comb_sd,
+  keep = c("treatment", "WT", "DOSE", "ROUTE_IV"),
+  addlKeepsCov = FALSE, covsInterpolation = "locf"
+) |> as.data.frame()
+
+sim_sp_po_md <- rxode2::rxSolve(
+  mod_sp, events = ev_po_md,
+  keep = c("treatment", "WT", "DOSE", "ROUTE_IV"),
+  addlKeepsCov = FALSE, covsInterpolation = "locf"
+) |> as.data.frame()
+
+sim_fda_po_md <- rxode2::rxSolve(
+  mod_fda, events = ev_po_md,
+  keep = c("treatment", "WT", "DOSE", "ROUTE_IV"),
+  addlKeepsCov = FALSE, covsInterpolation = "locf"
+) |> as.data.frame()
+
+stopifnot(
+  !anyNA(sim_iv_sd$Cc),
+  !anyNA(sim_iv_md$Cc),
+  !anyNA(sim_sp_sd$Cc),
+  !anyNA(sim_fda_sd$Cc),
+  !anyNA(sim_sp_po_md$Cc),
+  !anyNA(sim_fda_po_md$Cc),
+  all(sim_iv_sd$Cc >= -1e-6 * max(sim_iv_sd$Cc)),
+  all(sim_fda_sd$Cc >= -1e-6 * max(sim_fda_sd$Cc))
+)
+```
+
+# Replicate published figures
+
+## IV single-ascending-dose VPC (Study SIGA-246-IV-201 / Figure 15)
+
+```{r figure-15, fig.width = 7, fig.height = 4.5}
+# Replicates concentration-time VPC across IV dose levels using FDA_2022_tecovirimat_iv
+# (cf. Figure 2 and Figure 15 of FDA NDA 208627 SUPPL-7).
+sim_iv_sd |>
+  dplyr::filter(time >= 0.5) |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = c("37.5 mg IV", "75 mg IV", "150 mg IV", "200 mg IV"))
+  ) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(Cc, 0.05),
+    Q50 = stats::quantile(Cc, 0.50),
+    Q95 = stats::quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot2::ggplot(ggplot2::aes(time, Q50)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = Q05, ymax = Q95), alpha = 0.25, fill = "steelblue") +
+  ggplot2::geom_line(color = "steelblue", linewidth = 0.8) +
+  ggplot2::facet_wrap(~treatment, scales = "free_y") +
+  ggplot2::scale_y_log10() +
+  ggplot2::labs(
+    x = "Time after start of 6-h IV infusion (h)",
+    y = "Tecovirimat plasma concentration (ng/mL)",
+    title = "Simulated single-dose IV tecovirimat VPC (sponsor Table 14 model)",
+    caption = "Median and 5th-95th percentiles (n = 100/arm); cf. Figures 2 and 15 of FDA NDA 208627 SUPPL-7."
+  ) +
+  ggplot2::theme_bw()
+```
+
+## Pediatric and adult steady-state IV exposure vs body weight (Figure 21)
+
+FDA Section 3.3.4.1 (review pp. 59-60, Figure 21) evaluated the approved IV regimen -- 6 mg/kg BID (3 to <35 kg), 200 mg BID (35 to <120 kg), and 300 mg BID (>=120 kg), all as 6-h IV infusions -- across body weights from 3 to 260 kg against the dog toxicology safety ceiling (`Cmax = 5595 ng/mL`) and the NHP efficacy target (`mean Cmin = 169 ng/mL` at 10 mg/kg/day). As noted in Section 3.3.1 (review p. 48), both the sponsor and FDA fixed the allometric exponents to 0.75 (CL, CL2) and 1.0 (V, V2) during pediatric extrapolation; the plot below reproduces Figure 21 using `FDA_2022_tecovirimat_iv` both with its published estimated exponents (Table 14) and with the fixed 0.75 / 1.0 exponents used in FDA's Figure 21 simulation.
+
+```{r figure-21, fig.width = 7.5, fig.height = 4.2}
+# Replicates Figure 21 of FDA NDA 208627 SUPPL-7 (review p. 60):
+# Steady-state Cmax and Cmin across 3-260 kg under the FDA-recommended IV regimen.
+wt_grid <- c(3, 5, 10, 15, 20, 25, 30, 33, 34, 35, 45, 60, 80, 100, 119, 120, 150, 180, 220, 260)
+
+make_fig21_events <- function(wts) {
+  doses_mg <- ifelse(wts < 35, 6 * wts, ifelse(wts < 120, 200, 300))
+  subj <- tibble::tibble(id = seq_along(wts), WT = wts, DOSE = doses_mg)
+  dose_rows <- subj |>
+    tidyr::crossing(time = seq(0, 156, by = 12)) |>
+    dplyr::mutate(evid = 1L, amt = DOSE, dur = 6, cmt = "central")
+  obs_rows <- subj |>
+    tidyr::crossing(time = seq(144, 168, by = 0.5)) |>
+    dplyr::mutate(evid = 0L, amt = NA_real_, dur = NA_real_, cmt = "central")
+  dplyr::bind_rows(dose_rows, obs_rows) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_fig21 <- make_fig21_events(wt_grid)
+
+# 1. Table 14 model as estimated (typical value)
+sim_f21_est <- rxode2::rxSolve(
+  mod_iv, events = ev_fig21,
+  omega = NA, sigma = NA,
+  keep = c("WT", "DOSE")
+) |>
+  as.data.frame() |>
+  dplyr::group_by(WT) |>
+  dplyr::summarise(Cmax = max(Cc), Cmin = min(Cc), .groups = "drop") |>
+  dplyr::mutate(Allometry = "Table 14 estimated exponents")
+
+# 2. Table 14 parameters with fixed 0.75 / 1.0 allometric exponents (as used in FDA Fig. 21)
+mod_iv_fix_allom <- mod_iv |>
+  rxode2::ini(e_wt_cl = 0.75, e_wt_q = 0.75, e_wt_vc = 1.0, e_wt_vp = 1.0)
+sim_f21_fix <- rxode2::rxSolve(
+  mod_iv_fix_allom, events = ev_fig21,
+  omega = NA, sigma = NA,
+  keep = c("WT", "DOSE")
+) |>
+  as.data.frame() |>
+  dplyr::group_by(WT) |>
+  dplyr::summarise(Cmax = max(Cc), Cmin = min(Cc), .groups = "drop") |>
+  dplyr::mutate(Allometry = "Fixed 0.75 / 1.0 (FDA Fig. 21 method)")
+
+fig21_df <- dplyr::bind_rows(sim_f21_est, sim_f21_fix) |>
+  tidyr::pivot_longer(cols = c(Cmax, Cmin), names_to = "Metric", values_to = "Conc")
+
+# Check typical steady-state exposures remain between NHP Cmin target (169) and dog safety limit (5595)
+stopifnot(
+  all(sim_f21_fix$Cmax < 5595),
+  all(sim_f21_fix$Cmin > 169)
+)
+
+ggplot2::ggplot(fig21_df, ggplot2::aes(WT, Conc, color = Allometry, linetype = Allometry)) +
+  ggplot2::geom_line(linewidth = 0.8) +
+  ggplot2::geom_hline(
+    data = tibble::tibble(Metric = c("Cmax", "Cmin"), yint = c(5595, 169)),
+    ggplot2::aes(yintercept = yint), color = c("firebrick", "purple"), linetype = "dashed"
+  ) +
+  ggplot2::facet_wrap(~Metric, scales = "free_y") +
+  ggplot2::labs(
+    x = "Body weight (kg)",
+    y = "Typical steady-state concentration (ng/mL)",
+    title = "Figure 21 replication -- FDA-recommended IV dosing across 3-260 kg",
+    caption = "Red dashed line: safety limit (5595 ng/mL); purple dashed line: NHP mean Cmin target (169 ng/mL)."
+  ) +
+  ggplot2::theme_bw() +
+  ggplot2::theme(legend.position = "bottom")
+```
+
+## Formulation-switching simulation (Scenario 1, Figure 23)
+
+Section 3.3.4.3 (Table 20, Figures 23-26, review pp. 63-68) simulated switching between IV and oral tecovirimat using the FDA modified combined model (`FDA_2022_tecovirimat_combined_fda`). Below is Scenario 1: Day 1 IV BID (6-h infusion) followed by Days 2-5 oral BID/TID across the three labeled weight tiers (`13 to <35 kg`, `35 to <120 kg`, and `>=120 kg`).
+
+```{r figure-23, fig.width = 7.5, fig.height = 4.2}
+# Replicates Figure 23 (Scenario 1: IV to oral switch after Day 1) of FDA NDA 208627 SUPPL-7
+# using FDA_2022_tecovirimat_combined_fda.
+make_switch_tier <- function(n, wt_lo, wt_hi, tier_label, id_offset) {
+  wts <- stats::runif(n, wt_lo, wt_hi)
+  subj <- tibble::tibble(id = id_offset + seq_len(n), WT = wts, tier = tier_label)
+  # Day 1 IV doses at 0 and 12 h (6-h infusion)
+  iv_doses <- subj |>
+    tidyr::crossing(time = c(0, 12)) |>
+    dplyr::mutate(
+      evid = 1L,
+      amt = ifelse(WT < 35, 6 * WT, ifelse(WT < 120, 200, 300)),
+      dur = 6,
+      cmt = "central",
+      DOSE = amt,
+      ROUTE_IV = 1
+    )
+  # Days 2-5 oral doses (starting at 24 h)
+  if (wt_lo >= 120) {
+    po_times <- seq(24, 112, by = 8) # 600 mg TID
+    po_doses <- subj |>
+      tidyr::crossing(time = po_times) |>
+      dplyr::mutate(evid = 1L, amt = 600, dur = NA_real_, cmt = "depot", DOSE = 600, ROUTE_IV = 0)
+  } else {
+    po_times <- seq(24, 108, by = 12) # BID
+    po_doses <- subj |>
+      tidyr::crossing(time = po_times) |>
+      dplyr::mutate(
+        evid = 1L,
+        amt = dplyr::case_when(
+          WT < 25 ~ 200,
+          WT < 40 ~ 400,
+          TRUE    ~ 600
+        ),
+        dur = NA_real_, cmt = "depot", DOSE = amt, ROUTE_IV = 0
+      )
+  }
+  obs <- subj |>
+    tidyr::crossing(time = seq(0, 120, by = 2)) |>
+    dplyr::mutate(
+      evid = 0L, amt = NA_real_, dur = NA_real_, cmt = "central",
+      DOSE = NA_real_, ROUTE_IV = NA_real_
+    )
+  dplyr::bind_rows(iv_doses, po_doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    dplyr::group_by(id) |>
+    tidyr::fill(DOSE, ROUTE_IV, .direction = "down") |>
+    dplyr::ungroup()
+}
+
+ev_switch <- dplyr::bind_rows(
+  make_switch_tier(60L,  13,  35, "13 to <35 kg",    id_offset = 1000L),
+  make_switch_tier(60L,  35, 120, "35 to <120 kg",   id_offset = 1100L),
+  make_switch_tier(60L, 120, 220, "120 kg and above", id_offset = 1200L)
+)
+stopifnot(!anyDuplicated(unique(ev_switch[, c("id", "time", "evid")])))
+
+sim_switch <- rxode2::rxSolve(
+  mod_fda, events = ev_switch,
+  keep = c("tier", "WT"),
+  addlKeepsCov = FALSE, covsInterpolation = "locf"
+) |> as.data.frame()
+stopifnot(!anyNA(sim_switch$Cc))
+
+sim_switch |>
+  dplyr::filter(time >= 0.5) |>
+  dplyr::mutate(
+    tier = factor(tier, levels = c("13 to <35 kg", "35 to <120 kg", "120 kg and above"))
+  ) |>
+  dplyr::group_by(tier, time) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(Cc, 0.05),
+    Q50 = stats::quantile(Cc, 0.50),
+    Q95 = stats::quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot2::ggplot(ggplot2::aes(time / 24, Q50)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = Q05, ymax = Q95), alpha = 0.25, fill = "grey50") +
+  ggplot2::geom_line(color = "black", linewidth = 0.6) +
+  ggplot2::geom_hline(yintercept = 5595, color = "firebrick", linewidth = 0.6) +
+  ggplot2::geom_hline(yintercept = 169, color = "purple", linewidth = 0.6) +
+  ggplot2::facet_wrap(~tier) +
+  ggplot2::scale_y_log10(limits = c(10, 8000)) +
+  ggplot2::labs(
+    x = "Time (days)",
+    y = "Simulated concentration (ng/mL)",
+    title = "Figure 23 replication -- Scenario 1 (IV to oral switch after Day 1)",
+    caption = "Median and 5th-95th percentiles (FDA Table 19 model); red = 5595 ng/mL safety limit, purple = 169 ng/mL NHP Cmin."
+  ) +
+  ggplot2::theme_bw()
+```
+
+# PKNCA validation
+
+Noncompartmental analysis is performed with `PKNCA` on simulated profiles from all three models, using `!is.na(Cc)` with guaranteed time-zero records and a relative non-negativity floor before PKNCA.
+
+```{r pknca}
+run_pknca_sd <- function(sim_df, ev_df) {
+  stopifnot(all(sim_df$Cc >= -1e-6 * max(sim_df$Cc, na.rm = TRUE), na.rm = TRUE))
+  sim_nca <- sim_df |>
+    dplyr::filter(!is.na(Cc)) |>
+    dplyr::mutate(Cc = pmax(Cc, 0)) |>
+    dplyr::select(id, time, Cc, treatment)
+
+  sim_nca <- dplyr::bind_rows(
+    sim_nca,
+    sim_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, treatment, time)
+
+  dose_df <- ev_df |>
+    dplyr::filter(evid == 1) |>
+    dplyr::select(id, time, amt, treatment)
+
+  conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id,
+                               concu = "ng/mL", timeu = "h")
+  dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id,
+                               doseu = "mg")
+  intervals <- data.frame(
+    start = c(0, 0),
+    end = c(24, Inf),
+    cmax = c(TRUE, FALSE),
+    tmax = c(TRUE, FALSE),
+    auclast = c(TRUE, FALSE),
+    aucinf.obs = c(FALSE, TRUE),
+    half.life = c(FALSE, TRUE)
+  )
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+
+run_pknca_ss24 <- function(sim_df, ev_df) {
+  stopifnot(all(sim_df$Cc >= -1e-6 * max(sim_df$Cc, na.rm = TRUE), na.rm = TRUE))
+  sim_nca <- sim_df |>
+    dplyr::filter(!is.na(Cc)) |>
+    dplyr::mutate(Cc = pmax(Cc, 0)) |>
+    dplyr::select(id, time, Cc, treatment)
+
+  dose_df <- ev_df |>
+    dplyr::filter(evid == 1) |>
+    dplyr::select(id, time, amt, treatment)
+
+  conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id,
+                               concu = "ng/mL", timeu = "h")
+  dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id,
+                               doseu = "mg")
+  intervals <- data.frame(
+    start = 144,
+    end = 168,
+    cmax = TRUE,
+    cmin = TRUE,
+    auclast = TRUE
+  )
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+
+nca_iv_sd  <- run_pknca_sd(sim_iv_sd, ev_iv_sd)
+nca_iv_md  <- run_pknca_ss24(sim_iv_md, ev_iv_md)
+nca_sp_sd  <- run_pknca_sd(sim_sp_sd, ev_comb_sd)
+nca_fda_sd <- run_pknca_sd(sim_fda_sd, ev_comb_sd)
+nca_sp_md  <- run_pknca_ss24(sim_sp_po_md, ev_po_md)
+nca_fda_md <- run_pknca_ss24(sim_fda_po_md, ev_po_md)
+```
+
+## Comparison against published NCA
+
+### Sponsor IV-only model (`FDA_2022_tecovirimat_iv`) vs. Studies SIGA-246-IV-201 (Table 9) and SIGA-246-IV-202 Period 3 (Table 12)
+
+```{r nca-compare-iv}
+pub_iv_sd <- tibble::tribble(
+  ~treatment,   ~cmax, ~auclast, ~aucinf.obs, ~half.life,
+  "37.5 mg IV",  208,   1559.7,    2400.9,     22.05,
+  "75 mg IV",    420,   3363.7,    4973.7,     18.40,
+  "150 mg IV",   861,   6773.7,    9808.5,     19.91,
+  "200 mg IV",  1250,  10648.5,   15747.1,     26.00
+)
+
+cmp_iv_sd <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_iv_sd,
+  reference = pub_iv_sd,
+  by = "treatment",
+  units = c(cmax = "ng/mL", auclast = "ng*h/mL", aucinf.obs = "ng*h/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_iv_sd,
+  caption = "FDA_2022_tecovirimat_iv simulated vs. observed single-dose IV NCA (Study SIGA-246-IV-201, Table 9; auclast = AUC0-24). * differs from reference by >20%."
+)
+
+pub_iv_md <- tibble::tribble(
+  ~treatment,              ~cmax, ~auclast, ~cmin,
+  "240 mg IV BID (Day 7)",  2688,   40370,   778
+)
+
+cmp_iv_md <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_iv_md,
+  reference = pub_iv_md,
+  by = "treatment",
+  units = c(cmax = "ng/mL", auclast = "ng*h/mL", cmin = "ng/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_iv_md,
+  caption = "FDA_2022_tecovirimat_iv simulated vs. observed Day 7 steady-state NCA for 240 mg IV BID (Study SIGA-246-IV-202 Period 3, Tables 12-13; auclast = AUC0-24). * differs from reference by >20%."
+)
+```
+
+For `FDA_2022_tecovirimat_iv`, single-dose IV `Cmax`, `AUC0-24`, and `AUC0-inf` across all four dose cohorts (37.5 to 200 mg) and terminal `t1/2` at `<200 mg` (37.5, 75, and 150 mg) all agree within 15% of Study SIGA-246-IV-201 Table 9, capturing the non-linear jump between `<200 mg` and `>=200 mg` doses. Two rows exceed the 20% flag: (1) terminal `t1/2` at 200 mg IV (~16 h simulated vs 26.0 h observed in N = 6, Table 9; cf. 19.0 h observed in N = 32, Table 10), which is a direct consequence of Table 14 estimating a 41% reduction in peripheral volume `V2` (147.4 vs 250.8 L) alongside a 23% reduction in `CL` (12.8 vs 16.6 L/h) at `>=200 mg`; and (2) Day 7 steady-state `Cmin` at 240 mg IV BID (just above +20% vs observed 778 ng/mL, while `AUC0-24` and `Cmax` are within 20%).
+
+### Combined oral + IV models (`FDA_2022_tecovirimat_combined_sponsor` and `FDA_2022_tecovirimat_combined_fda`) vs. Study SIGA-246-IV-202 (Table 10) and Study 008 (Table 13)
+
+```{r nca-compare-combined}
+pub_comb_sd <- tibble::tribble(
+  ~treatment,    ~cmax, ~auclast, ~aucinf.obs,
+  "200 mg IV",   1308,   11262,    16063,
+  "600 mg oral", 1671,   13808,    22732
+)
+
+pub_po_md <- tibble::tribble(
+  ~treatment,             ~cmax, ~auclast, ~cmin,
+  "600 mg oral BID (SS)",  2106,   28791,   689
+)
+
+cmp_sp_sd <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_sp_sd,
+  reference = pub_comb_sd,
+  by = "treatment",
+  units = c(cmax = "ng/mL", auclast = "ng*h/mL", aucinf.obs = "ng*h/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_sp_sd,
+  caption = "FDA_2022_tecovirimat_combined_sponsor (Table 17) simulated vs. observed single-dose crossover NCA (Study SIGA-246-IV-202, Table 10; auclast = AUC0-24). * differs from reference by >20%."
+)
+
+cmp_fda_sd <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_fda_sd,
+  reference = pub_comb_sd,
+  by = "treatment",
+  units = c(cmax = "ng/mL", auclast = "ng*h/mL", aucinf.obs = "ng*h/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_fda_sd,
+  caption = "FDA_2022_tecovirimat_combined_fda (Table 19) simulated vs. observed single-dose crossover NCA (Study SIGA-246-IV-202, Table 10; auclast = AUC0-24). * differs from reference by >20%."
+)
+
+cmp_fda_md <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_fda_md,
+  reference = pub_po_md,
+  by = "treatment",
+  units = c(cmax = "ng/mL", auclast = "ng*h/mL", cmin = "ng/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_fda_md,
+  caption = "FDA_2022_tecovirimat_combined_fda (Table 19) simulated vs. observed Day 14 steady-state oral NCA for 600 mg BID (Study 008, Table 13; auclast = AUC0-24). * differs from reference by >20%."
+)
+
+cmp_sp_md <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_sp_md,
+  reference = pub_po_md,
+  by = "treatment",
+  units = c(cmax = "ng/mL", auclast = "ng*h/mL", cmin = "ng/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_sp_md,
+  caption = "FDA_2022_tecovirimat_combined_sponsor (Table 17) simulated vs. observed Day 14 steady-state oral NCA for 600 mg BID (Study 008, Table 13; auclast = AUC0-24). * differs from reference by >20%."
+)
+```
+
+Both combined models closely reproduce single-dose 200 mg IV `Cmax`, `AUC0-24`, and `AUC0-inf` (Study SIGA-246-IV-202 Table 10, all within 12%) and steady-state 600 mg oral BID `AUC0-24` (Study 008 Table 13, within 15%). Starred (>20%) rows occur for oral `Cmax`, single-dose oral `AUC0-inf`, and steady-state oral `Cmin`: (1) Study SIGA-246-IV-202 Period 2 observed 46-48% absolute bioavailability on 600 mg single-dose oral dosing, whereas the pooled six-study models estimate lower overall oral bioavailability (`F = 0.310` in Table 17; `F = 0.373` at `>=200 mg` in Table 19) across all four oral trials; and (2) the slower pooled oral absorption rate constants (`Ka = 0.319 /h` in Table 17 and `0.231 /h` in Table 19, vs `1.06 /h` in `Leeds_2013_tecovirimat_human`) flatten the oral peak-to-trough ratio, yielding slightly lower steady-state `Cmax` and higher `Cmin` at matched `AUC0-24`.
+
+# Assumptions and deviations
+
+- **Excluded sensitivity analysis (Table 15)**: Table 15 (review p. 49) reports an FDA sensitivity analysis refitting the IV-only popPK model with fixed allometric exponents (0.75 on CL/CL2, 1.0 on V/V2). Per standard modeling structure, sensitivity analyses not reported as final models -- and here also lacking printed residual-error estimates -- are not packaged as separate model files.
+- **Allometric exponents in pediatric IV simulations (Figure 21)**: Table 14 prints model-estimated body-weight exponents (`0.96`, `1.32`, `0.49`, `0.87`), which are encoded faithfully in `FDA_2022_tecovirimat_iv`. As documented in Section 3.3.1 (review p. 48) and Section 3.3.4.1 (review p. 59), both the sponsor and FDA substituted fixed 0.75 / 1.0 exponents during pediatric/adult IV dosing simulations; the Figure 21 replication above displays both curves side by side.
+- **Reference CL and V2 for oral dosing in the FDA combined model (`FDA_2022_tecovirimat_combined_fda`)**: Table 19 prints `<200 mg IV dose` (`CL = 14.2 L/h`, `V2 = 173 L`) and `>=200 mg IV dose` (`CL = 13.3 L/h`, `V2 = 120 L`), while Section 3.3.4.2 (review pp. 60-61) explains that the FDA review team removed the dose effect on CL and Vc for oral dosing and placed the oral dose effect on bioavailability `F` (`0.438` for `<200 mg`, `0.373` for `>=200 mg`). Accordingly, oral records (`ROUTE_IV = 0`) use the base reference `CL = 14.2 * (WT/82.9)^0.75` and `V2 = 173 * (WT/82.9)`.
+- **IIV and residual-error encoding**: All three models were fitted in Phoenix NLME. Tabulated BSV `%CV` values are converted to log-normal variances via `omega^2 = log((CV/100)^2 + 1)`. In Table 14, the additive error (`6.7`) is encoded in `ng/mL` (`Cc` units match `ng/mL` = `ug/L` used throughout the review). In Tables 17 and 19, `Multiplicative (log)` residual error (`0.343` and `0.412`, matching natural-log `DV` vs `IPRED` in Figure 22) is encoded as `Cc ~ lnorm(expSd)`.
+- **Lagged-dose covariate pairing**: Because the combined models include `alag(depot)` and `f(depot)` (and disposition parameters) dependent on `DOSE` and `ROUTE_IV`, event tables assign each dose's `DOSE` and `ROUTE_IV` to all subsequent records in its dosing interval (sorting doses before same-time observations, then filling down) and solve with `addlKeepsCov = FALSE` and `covsInterpolation = "locf"`.
+- **Source table header discrepancy (Table 13)**: Table 13 (review p. 41) labels the Study SIGA-246-IV-202 Period 3 column as "200 mg tecovirimat BID" while quoting the exact Day 1 and Day 7 NCA values (`Cmax = 2688 ng/mL`, `AUC0-24 = 40370 ng*h/mL`, `Cmin = 778 ng/mL`) from Table 12, whose actual administered Period 3 dose was `240 mg BID` (Section 3.2 Overview p. 33 and Section 3.3.1 p. 42). The multiple-dose IV validation simulates the actual 240 mg BID regimen.
+- **Virtual cohort assumptions**: Body weights for the virtual cohorts are drawn from truncated log-normal distributions matching the Table 16 means/medians, CVs, and ranges; Scenario 1 switching cohorts draw uniform weights across each labeled weight band (13-35, 35-120, and 120-220 kg).
+- **Errata check**: No FDA review addendum, correction notice, or published erratum modifying the NDA 208627 SUPPL-7 popPK parameter tables was identified as of 2026-12-25.

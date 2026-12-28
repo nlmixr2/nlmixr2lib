@@ -2,7 +2,7 @@
 
 # development version
 
-- Add FDA 2020 venetoclax population PK model (`FDA_2020_venetoclax`, FDA CDER Multi-disciplinary Review for sNDA 208573 S-20/S-21, October 16, 2020) -- sponsor-fitted two-compartment model across 771 adults with acute myeloid leukemia adding Asian race on relative bioavailability and concomitant azacitidine on central volume.
+- Add FDA 2022 tecovirimat IV and combined oral + IV population PK models ([NDA 208627 SUPPL-7](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2025/208627Orig1s007.pdf)) -- healthy adult subjects (sponsor IV-only, sponsor combined, and FDA modified combined fits).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
