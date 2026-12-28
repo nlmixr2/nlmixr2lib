@@ -1,0 +1,29 @@
+names:
+- CYP2C19
+type: continuous
+scope: general
+units: (model-specific)
+description: 'Continuous individual-level CYP2C19 metabolic-activity proxy. The intent
+  is a single canonical column for any CYP2C19 phenotype proxy that the source paper
+  reports as a continuous number (probe-substrate model-based individual clearance,
+  urinary or serum S/R-mephenytoin ratio, copy-number-corrected expression score,
+  activity-score sum from `*allele` genotypes, etc.); the per-model `covariateData[[CYP2C19]]$units`,
+  `description`, and `notes` document which proxy is in force, the orientation (higher
+  value = higher *or* lower activity, which depends on the probe), and the population-mean
+  reference value used inside the model. Time-invariant in all known examples (germline-genotype-determined
+  enzyme expression measured once via probe-substrate assay). Units: Paper-specific
+  -- document per-model (e.g., unitless urinary S/R-mephenytoin ratio in Areberg 2006).'
+source_aliases:
+- alias: CYP2C19
+  note: '`CYP2C19` -- used directly in `Areberg_2006_escitalopram.R` (Areberg 2006
+    Equation 2 variable name; the value is the urinary S/R-mephenytoin ratio defined
+    in the Materials and Methods ''CYP2C19 Phenotyping'' section).'
+  from: bullet
+example_models: Areberg_2006_escitalopram.R
+notes: 'Reference: (continuous). Models center on a population mean (e.g., 0.769 in
+  Areberg 2006); document the reference value per-model in `covariateData[[CYP2C19]]$notes`.
+  Companion to the continuous `CYP2D6` (line 4055) and `CYP3A4` (line 4089) canonicals,
+  ratified here per the prospective registration TODO on the `CYP3A4` line. **Orientation
+  depends on the probe.** Two patterns coexist in the CYP2C19-aware popPK literature:'
+gloss: canonical for CYP2C19 individual metabolic-activity proxy
+section: Pharmacogenomic SNPs

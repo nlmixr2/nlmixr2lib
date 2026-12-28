@@ -1,0 +1,34 @@
+names:
+- DIS_TB_XDR
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject's *Mycobacterium tuberculosis* isolate is classified as pre-extensively-drug-resistant
+  (pre-XDR; resistant to isoniazid + rifampicin plus a second-line fluoroquinolone
+  OR an injectable, but not both) or extensively-drug-resistant (XDR; resistant to
+  isoniazid + rifampicin plus a second-line fluoroquinolone AND an injectable); 0
+  = multidrug-resistant (MDR; resistant to isoniazid + rifampicin only), drug-susceptible,
+  or unclassified TB. Time-fixed per subject (one drug-susceptibility profile per
+  subject from baseline sputum culture). The dichotomisation pools pre-XDR with XDR
+  into the "1" stratum because Svensson 2017 found these two categories share the
+  same slower-clearance bacterial-load phenotype (28.1% longer half-life of mycobacterial
+  load decline relative to MDR).
+reference_category: 0 (MDR / susceptible / missing-treated-as-MDR; the typical-value
+  reference). Per Svensson 2017 Results paragraph 4, the 19% of subjects with missing
+  TB-type information were assigned to the reference (MDR) group after testing that
+  the missing group did not differ significantly from MDR.
+example_models:
+- Svensson_2017_bedaquiline.R
+- Tanneau_2020_bedaquiline.R
+notes: Specific scope because the dichotomisation is tied to the Svensson 2017 multidrug-resistant
+  tuberculosis cohort (TMC207-C208 Phase IIb registration trial) and the pre-XDR +
+  XDR pooling convention may not transfer to studies that report a different TB-resistance
+  categorisation (e.g., separate XDR vs pre-XDR stratification, or rifampicin-monoresistant
+  TB as a distinct category). Future TB drug-resistance models should consider sibling
+  canonicals (e.g., `DIS_TB_XDR_STRICT` for XDR-only, `DIS_TB_RIFRES` for rifampicin-monoresistant)
+  rather than overloading this name; the `DIS_TB_XDR_STRICT` sibling anticipated here
+  was subsequently ratified for `Lin_2024_TB_multistate.R`, which places pre-XDR in
+  the reference group. Distinct from `HIV_POS` (a comorbidity indicator on TB-coinfected
+  patients, not a drug-resistance stratum).
+gloss: canonical for (pre-)XDR vs MDR tuberculosis drug-resistance stratum indicator
+section: Infectious disease

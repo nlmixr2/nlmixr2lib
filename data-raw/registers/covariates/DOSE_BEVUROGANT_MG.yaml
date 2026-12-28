@@ -1,0 +1,20 @@
+names:
+- DOSE_BEVUROGANT_MG
+type: continuous
+scope: specific
+units: mg
+description: Milligram bevurogant dose of the most recent oral administration, carried
+  as a covariate because absolute bioavailability falls linearly with dose on the
+  logit scale and the zero-order input duration of fed doses follows a power of dose.
+  Set it to the dose record's `amt` (mg); per record in dose-escalation designs.
+source_aliases:
+- alias: DOSE
+  note: '`DOSE` -- Ooi 2023 Appendix S1 NONMEM `$INPUT` column (''Most recent dose'').'
+  from: bullet
+example_models: Ooi_2023_bevurogant.R
+notes: 'Reference: 50 mg, where both dose effects are null: logit F shifts by slope
+  x (dose - 50) and the fed D1 by (dose / 50)^-0.591. Member of the `DOSE_<drug>_<units>`
+  family. The IV microtracer (100 ug) of study 1407-0033 is not a dose of this column;
+  for a twice-daily regimen use the per-administration dose (200 mg for 200 mg BID).'
+gloss: canonical for the administered bevurogant (BI 730357) oral dose in milligrams
+section: Drug exposure metrics

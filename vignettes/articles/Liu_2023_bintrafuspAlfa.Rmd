@@ -74,10 +74,10 @@ collects them.
 | PK `propSd`, `addSd` | 0.17, 7.57 ug/mL | Supplementary Table S2 |
 | PK structure | 2-cmt, linear CL | Appendix S1; Results 'PK and TGI models' |
 | TGI `lrbase` (IBASE) | 56.3 mm | Supplementary Table S2 |
-| TGI `lkg` | 1.43 mm/week | Supplementary Table S2 |
+| TGI `lkgrow` | 1.43 mm/week | Supplementary Table S2 |
 | TGI `lkd` | 0.0306 1/week | Supplementary Table S2 |
 | TGI `llambda` | 0.00559 1/week | Supplementary Table S2 |
-| TGI `etalrbase`, `etalkg`, `etalkd` | 0.373, 1.00, 0.650 | Supplementary Table S2 |
+| TGI `etalrbase`, `etalkgrow`, `etalkd` | 0.373, 1.00, 0.650 | Supplementary Table S2 |
 | TGI `etaRUV`, `propSd` | 0.0288, 0.153 | Supplementary Table S2 |
 | TGI ODE `dSLD/dt = KG - kD exp(-lambda T) SLD` | -- | Appendix S1 (zero-order growth form) |
 | Multistate ODEs | equations 1-7 | Main text; Appendix S2 `$DES` |

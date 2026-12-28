@@ -1,0 +1,19 @@
+names:
+- damaged_cells4
+role: Fourth damaged-cell transit compartment, for damaged / necrotic-cell clearance
+  chains longer than the three-compartment Simeoni 2004 default.
+source_aliases:
+- alias: N_n3
+  note: '`N_n3` -- Braniff 2025 notation for the third necrotic clearance-delay compartment
+    (the paper indexes its necrotic states from `N_n0`, so its `N_n3` is the fourth
+    member of this chain).'
+  from: bullet
+example_models: Braniff_2025_lorlatinib_qsp.R
+notes: The `damaged_cells<n>` chain is a blessed chain-prefix family (see "Numbered
+  compartments and chain prefixes"); this entry and `damaged_cells5` extend the registered
+  chain from three to five members so that shell-and-core tumor models with a longer
+  necrotic clearance delay do not need paper-specific names. Unlike the Simeoni chain,
+  the transitions into and along a shell-and-core necrotic chain need not share a
+  single rate.
+gloss: canonical fourth damaged-cell transit compartment
+section: Tumor growth inhibition (TGI) states
