@@ -1,0 +1,6 @@
+names:
+- 4ohctx
+role: 4-hydroxycyclophosphamide active metabolite of cyclophosphamide.
+example_models: Campagne_2019_cyclophosphamide_mouse.R
+gloss: canonical 4-hydroxycyclophosphamide suffix
+section: Per-paper additions (2026-05-28 naming audit)

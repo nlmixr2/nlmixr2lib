@@ -1,0 +1,14 @@
+names:
+- prob_bone_pain
+role: Probability (0..1) that a patient experiences investigator-reported bone pain
+  of any grade (CTCAE grade >= 1) within a defined treatment window, in a static landmark
+  exposure-safety logistic model.
+example_models: Chen_2021_luspatercept_bone_pain.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape, validated
+  by `conv$probOutputRegex`; this entry documents what the endpoint means. Any grade,
+  so it sits at a much higher event rate than a grade >= 3 endpoint and is not a subset
+  of `prob_teae_grade3`. The founding source also reports a separate "bone pain-like
+  events" grouping (a broader cluster of preferred terms); that grouping is a different
+  endpoint and must not be packaged under this name.
+gloss: canonical bone-pain adverse-event probability output
+section: MBMA placebo / drug arm output compartments

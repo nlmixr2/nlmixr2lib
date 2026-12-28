@@ -1,0 +1,26 @@
+names:
+- TUMTP_FL_PCT
+type: continuous
+scope: specific
+units: '%'
+description: Study-arm-level percentage (0-100) of the enrolled cohort whose non-Hodgkin-lymphoma
+  (NHL) histology is follicular lymphoma (FL). Continuous covariate scaled in percent
+  (not fraction). The aggregate counterpart of the individual-level binary `TUMTP_FL`.
+example_models: Li_2017_nhl_pfs_mbma.R
+notes: 'Reference: 0% (no FL patients). In a model carrying the whole NHL-histology
+  `_PCT` set, mantle cell lymphoma is the natural reference level and is represented
+  by leaving `TUMTP_FL_PCT`, `TUMTP_DLBCL_PCT` and `TUMTP_OTHER_NHL_PCT` all at 0.
+  MBMA study-arm-level covariate; sibling of `TUMTP_SQUAM_PCT`, from which the naming
+  pattern is taken unchanged. Family precedent: `DIS_CHD_PERCENT` (Vargo 2014). A
+  continuous prevalence rather than a per-cohort histology label because meta-analytic
+  databases contain MIXED-histology arms -- 25 of the 155 cohorts in Li 2017 (16.1%)
+  are classified `Mixed` and take intermediate values in every member of this set.
+  **The percent-versus-fraction scale is load-bearing**: sources routinely tabulate
+  these columns as fractions in 0-1 (Li 2017 Table 1 prints its sibling aggregate
+  covariates that way) while the canonical is in percent, and consuming models fit
+  on the fraction scale must divide by 100. Supplying a fraction where a percent is
+  expected shrinks the effect by a factor of 100 and is invisible in any summary statistic
+  of the column itself, so verify against a published contrast (for Li 2017, the median-PFS-time
+  ratios in Figure 3B) before use.'
+gloss: canonical for follicular-lymphoma cohort prevalence percentage
+section: Formulation / assay / study

@@ -115,11 +115,11 @@ vanOs_2024_temocillin_isolmic4 <- function() {
     fu  <- fixed(0.41);      label("Unbound fraction of temocillin in plasma (fraction)") # Table 2: fu 0.41, the mean unbound fraction observed in the PK study; footnote b gives 0.25 and 0.57 as mean -/+ 1 SD
 
     # ---- Bacterial growth ---------------------------------------------------
-    kg_s   <- 1.47; label("Growth rate constant of the susceptible subpopulation (1/h)")      # Table 3 (ISOL MIC4): k_g,S 1.47, %RSE 5.8
-    kg_ls  <- 0.796; label("Growth rate constant of the less susceptible subpopulation (1/h)") # Table 3 (ISOL MIC4): k_g,LS 0.796, %RSE 3.0
-    kg_res <- 0.558; label("Growth rate constant of the resistant subpopulation (1/h)")       # Table 3 (ISOL MIC4): k_g,RES 0.558, %RSE 3.7
+    kgrow_s   <- 1.47; label("Growth rate constant of the susceptible subpopulation (1/h)")      # Table 3 (ISOL MIC4): k_g,S 1.47, %RSE 5.8
+    kgrow_ls  <- 0.796; label("Growth rate constant of the less susceptible subpopulation (1/h)") # Table 3 (ISOL MIC4): k_g,LS 0.796, %RSE 3.0
+    kgrow_res <- 0.558; label("Growth rate constant of the resistant subpopulation (1/h)")       # Table 3 (ISOL MIC4): k_g,RES 0.558, %RSE 3.7
 
-    log10bmax <- 10.4; label("Maximum bacterial density (log10 CFU/mL)") # Table 3 (ISOL MIC4): Bmax,HFIM 10.4, %RSE 1.0; the static time-kill value Bmax,STK was 8.63 (%RSE 0.7)
+    log10_cfumax <- 10.4; label("Maximum bacterial density (log10 CFU/mL)") # Table 3 (ISOL MIC4): Bmax,HFIM 10.4, %RSE 1.0; the static time-kill value Bmax,STK was 8.63 (%RSE 0.7)
 
     # ---- Drug effect --------------------------------------------------------
     # Sigmoidal Emax on the susceptible and less susceptible subpopulations
@@ -183,7 +183,7 @@ vanOs_2024_temocillin_isolmic4 <- function() {
     Cu <- Cc * fu
 
     # ---- 3. Back-transformed bacterial parameters ---------------------------
-    bmax <- 10^log10bmax
+    bmax <- 10^log10_cfumax
 
     # Rescale the fitted inocula so the total population starts at the
     # simulation inoculum while preserving the fitted subpopulation ratios.
@@ -192,8 +192,11 @@ vanOs_2024_temocillin_isolmic4 <- function() {
     cfu0scale <- log10cfu0_total - log10(10^log10cfu0_s + 10^log10cfu0_ls)
 
     # ---- 4. Drug effect (Equations 1-3) -------------------------------------
-    kdrug_s   <- emax_s  * Cu^hill_s  / (ec50_s^hill_s   + Cu^hill_s)
-    kdrug_ls  <- emax_ls * Cu^hill_ls / (ec50_ls^hill_ls + Cu^hill_ls)
+    # max(Cu, 0): past washout, integration noise can take the unbound
+    # concentration slightly negative, where the non-integer Hill power is NaN.
+    cu_pos <- max(Cu, 0)
+    kdrug_s   <- emax_s  * cu_pos^hill_s  / (ec50_s^hill_s   + cu_pos^hill_s)
+    kdrug_ls  <- emax_ls * cu_pos^hill_ls / (ec50_ls^hill_ls + cu_pos^hill_ls)
     kdrug_res <- klin_res * Cu
 
     # ---- 5. Bacterial subpopulations (Equations 1-3) ------------------------
@@ -204,9 +207,9 @@ vanOs_2024_temocillin_isolmic4 <- function() {
     cfu <- bact_susceptible + bact_less_susceptible
     cap <- 1 - cfu / bmax
 
-    d/dt(bact_susceptible)      <- kg_s   * cap * bact_susceptible      - kdrug_s   * bact_susceptible
-    d/dt(bact_less_susceptible) <- kg_ls  * cap * bact_less_susceptible - kdrug_ls  * bact_less_susceptible
-    d/dt(bact_resistant)        <- kg_res * cap * bact_resistant        - kdrug_res * bact_resistant
+    d/dt(bact_susceptible)      <- kgrow_s   * cap * bact_susceptible      - kdrug_s   * bact_susceptible
+    d/dt(bact_less_susceptible) <- kgrow_ls  * cap * bact_less_susceptible - kdrug_ls  * bact_less_susceptible
+    d/dt(bact_resistant)        <- kgrow_res * cap * bact_resistant        - kdrug_res * bact_resistant
 
     bact_susceptible(0)      <- 10^(log10cfu0_s   + cfu0scale)
     bact_less_susceptible(0) <- 10^(log10cfu0_ls  + cfu0scale)

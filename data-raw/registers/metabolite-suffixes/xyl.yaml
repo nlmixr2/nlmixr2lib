@@ -1,0 +1,6 @@
+names:
+- xyl
+role: 2,6-Xylidide (LID -> 2,6-XYL minor pathway) lidocaine metabolite.
+example_models: NA_NA_lidocaine.R
+gloss: canonical 2,6-xylidide lidocaine metabolite suffix
+section: Metabolite / sibling-drug / payload suffixes

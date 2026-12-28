@@ -1,0 +1,713 @@
+---
+title: "Amikacin in ICU patients on renal replacement therapy (Dupont 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Amikacin in ICU patients on renal replacement therapy (Dupont 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Dupont 2025 (the AMIDIAL-ICU study) fitted two final population PK models to the
+same data. They differ only in the body-size descriptor on the central volume.
+Both are packaged:
+
+* `Dupont_2025_amikacin_tbw`: model 1, total body weight (Supplemental Table 3).
+* `Dupont_2025_amikacin_abw`: model 2, adjusted body weight (Supplemental Table 4).
+
+```{r source}
+ui_tbw <- rxode2::rxode(readModelDb("Dupont_2025_amikacin_tbw"))
+ui_abw <- rxode2::rxode(readModelDb("Dupont_2025_amikacin_abw"))
+# Typical-value versions, built once and reused below.
+typ_tbw <- rxode2::zeroRe(ui_tbw)
+typ_abw <- rxode2::zeroRe(ui_abw)
+```
+
+* Citation: `r ui_tbw$reference`
+* Model 1: `r ui_tbw$description`
+* Model 2: `r ui_abw$description`
+* Article: <https://doi.org/10.1186/s13613-025-01461-z> (open access)
+
+# Population
+
+AMIDIAL-ICU was a prospective observational study in 18 French ICUs (11
+university and 7 non-teaching hospitals) between April 2020 and January 2022.
+It enrolled 111 adults who received a first dose of amikacin while on renal
+replacement therapy (RRT), or who started RRT within 24 h of that dose.
+Median (IQR) age was 66 (56-73) years, 69.4% were men, and BMI was 30 (25-33)
+kg/m^2. SAPS II was 61 (49-73) and SOFA 12 (10-15); 89.2% received
+vasopressors and 81.2% mechanical ventilation (Table 1). A history of chronic
+kidney disease (baseline eGFR < 60 mL/min/1.73 m^2) was recorded in 43 patients
+(38.7%), including 12 with end-stage renal disease.
+
+Two thirds of the patients (77) received continuous RRT (CVVH 60%, CVVHDF 25.7%,
+CVVHD 14.3%; median duration 49 h). The other 34 received intermittent RRT,
+median session 4.5 h (Supplemental Table 2). The median loading dose was 2.25 g,
+or 27 (25-30) mg/kg, always as a 30-minute infusion (Table 2). The model was
+built on 190 plasma concentrations, and 85 patients had complete RRT timing
+data.
+
+The same information is available programmatically via `ui_tbw$population`.
+
+# Source trace
+
+| Equation / parameter | Model 1 (TBW) | Model 2 (ABW) | Source location |
+|----------------------|---------------|---------------|-----------------|
+| Two-compartment model, zero-order input (30-min infusion), first-order elimination | n/a | n/a | Results, "Pharmacokinetic model building" |
+| Total CL = residual CL, plus dialytic CL while dialysis is ongoing | n/a | n/a | Methods, covariate screening ("if/else" approach) |
+| `log(Cld) = log(Cld_pop) + beta_cont * [continuous] + beta_CKD * [CKD] + eta` | n/a | n/a | Results equation 1; Supplemental Tables 3 and 4 footnotes |
+| `log(V1) = log(V1_pop) + beta * log(size / ref) + eta` | TBW / 84.97 | ABW / 68.31 | Results equations 2 and 3 |
+| `lcl` (residual CL) | log(0.68 L/h) | log(0.43 L/h) | Supplemental Tables 3 / 4, `Cl_pop` |
+| `lcl_dialysis` (dialytic CL, intermittent, no CKD) | log(1.68 L/h) | log(2.01 L/h) | `Cld_pop` |
+| `lvc` (V1 at the reference size) | log(22.6 L) | log(22.13 L) | `V1_pop` |
+| `lq` | log(1.46 L/h) | log(1.72 L/h) | `Q_pop` |
+| `lvp` | log(22.98 L) | log(26.77 L) | `V2_pop` |
+| `e_rrt_crrt_active_cl_dialysis` | -0.89 | -0.95 | `beta_Cld_Continous RRT modality=Yes` |
+| `e_dis_chronic_kidney_disease_cl_dialysis` | -0.68 | -0.56 | `beta_Cld_CKD=Yes` |
+| `e_wt_vc` / `e_abw_vc` | 0.71 | 0.95 | `beta_V1_logtweight` / `beta_V1_logtABW` |
+| `etalcl` | 0.89^2 | 1.14^2 | `omega_Cl` (SD) |
+| `etalcl_dialysis` | 0.37^2 | 0.38^2 | `omega_Cld` (SD) |
+| `etalvc` | 0.32^2 | 0.33^2 | `omega_V1` (SD) |
+| `etalq` | 0.76^2 | 0.56^2 | `omega_Q` (SD) |
+| `etalvp` | 0.79^2 | 0.77^2 | `omega_V2` (SD) |
+| `addSd` | 0.25 mg/L | 0.28 mg/L | `a` |
+| `propSd` | 0.16 | 0.16 | `b` |
+| `ABW = IBW + 0.38 * (TBW - IBW)` | n/a | covariate | Methods, probability of target attainment |
+
+Monolix reports `omega` as the standard deviation of the log-normal random
+effect, so each `eta` variance is `omega^2`.
+
+# Dialytic clearance: the paper's printed typical values
+
+The Results text gives the median dialytic clearance of model 1 in all four
+modality / CKD combinations. With the random effects zeroed, the packaged model
+reproduces them exactly; this is a deterministic check of the dialytic
+clearance equation and of both coefficient signs.
+
+```{r cld-check}
+cld_tab <- data.frame(
+  modality = c("continuous", "continuous", "intermittent", "intermittent"),
+  ckd = c(1L, 0L, 1L, 0L),
+  published = c(0.35, 0.69, 0.85, 1.68)
+)
+cld_events <- data.frame(
+  id = 1:4, time = 0, evid = 0L, amt = 0, cmt = "central", WT = 84.97, ABW = 68.31,
+  RRT_CRRT_ACTIVE = as.integer(cld_tab$modality == "continuous"),
+  RRT_HEMODIAL_ACTIVE = as.integer(cld_tab$modality == "intermittent"),
+  DIS_CHRONIC_KIDNEY_DISEASE = cld_tab$ckd
+)
+cld_of <- function(typ) {
+  # A typical-value model warns that a multi-subject solve has no omega; that
+  # is the intent here.
+  out <- suppressWarnings(as.data.frame(rxode2::rxSolve(typ, cld_events)))
+  stopifnot(nrow(out) == 4L)
+  out$cl_dialysis[order(out$id)]
+}
+cld_tab$model1 <- cld_of(typ_tbw)
+cld_tab$model2 <- cld_of(typ_abw)
+
+cld_tab |>
+  dplyr::rename(
+    "RRT modality" = modality, "CKD history" = ckd,
+    "Published, model 1 (L/h)" = published,
+    "Packaged model 1 (L/h)" = model1, "Packaged model 2 (L/h)" = model2
+  ) |>
+  knitr::kable(digits = 3, caption = "Typical dialytic clearance (Results text, 'Pharmacokinetic model building').")
+
+# Exact algebra on the printed coefficients; the published values are rounded
+# to two decimals.
+stopifnot(all(abs(round(cld_tab$model1, 2) - cld_tab$published) < 0.006))
+```
+
+# The dialysis gate is active
+
+The dialytic clearance enters only while a session runs. A typical patient on
+intermittent dialysis is solved with and without a 4-hour session, to show that
+the session lowers the concentration and that nothing changes before it.
+
+```{r gate-check}
+gate_solve <- function(typ, session) {
+  times <- sort(unique(c(seq(0, 24, by = 0.25), 5.4, 9.4)))
+  ev <- rbind(
+    data.frame(id = 1L, time = 0, evid = 1L, amt = 25 * 84.97, rate = 25 * 84.97 / 0.5),
+    data.frame(id = 1L, time = times, evid = 0L, amt = 0, rate = 0)
+  )
+  ev$cmt <- "central"
+  ev$WT <- 84.97
+  ev$ABW <- 68.31
+  ev$DIS_CHRONIC_KIDNEY_DISEASE <- 0L
+  ev$RRT_CRRT_ACTIVE <- 0L
+  ev$RRT_HEMODIAL_ACTIVE <- if (session) as.integer(ev$time >= 5.4 & ev$time < 9.4) else 0L
+  as.data.frame(rxode2::rxSolve(typ, ev))
+}
+on <- gate_solve(typ_tbw, TRUE)
+off <- gate_solve(typ_tbw, FALSE)
+gate_tab <- data.frame(
+  time = c(5.4, 9.4, 24),
+  with_session = on$Cc[match(c(5.4, 9.4, 24), on$time)],
+  no_dialysis = off$Cc[match(c(5.4, 9.4, 24), off$time)]
+)
+gate_tab |>
+  dplyr::rename(
+    "Time (h)" = time, "Cc, 4-h session from 5.4 h (mg/L)" = with_session,
+    "Cc, no dialysis (mg/L)" = no_dialysis
+  ) |>
+  knitr::kable(digits = 2, caption = "Typical patient, model 1, 25 mg/kg TBW, no CKD.")
+
+# Deterministic: identical before the session, lower after it.
+stopifnot(
+  !anyNA(unlist(gate_tab)),
+  abs(gate_tab$with_session[1] / gate_tab$no_dialysis[1] - 1) < 1e-6,
+  gate_tab$with_session[3] < 0.9 * gate_tab$no_dialysis[3]
+)
+```
+
+# What the paper's PTA simulation did
+
+The paper's probability-of-target-attainment (PTA) simulations (Figure 1,
+Supplemental Tables 5 and 6) cover four scenarios: with or without a history of
+CKD, on continuous (24 h per day) or intermittent (4 h per day) dialysis. The
+paper does not give every design detail, so the maintainers simulated several
+readings of it with 3,000 subjects per scenario and compared them with all 200
+cells of Supplemental Table 5. Only one reading reproduces the AUC columns: the
+**continuous scenarios used the reference (intermittent) dialytic clearance**,
+1.68 L/h without CKD and 0.85 L/h with CKD, rather than the 0.69 and 0.35 L/h
+of the final model, so the two modalities differed only in session length; and
+the **intermittent sessions started with the dose**. Under that reading the
+root-mean-square difference over the 100 AUC cells was 0.6 percentage points;
+applying the continuous-modality coefficient, as the final model does, gave
+8.0-8.5 points (depending on the session timing), with the simulated AUC too
+high in the continuous scenarios. Starting the
+intermittent sessions 5.4 h after the dose (the cohort median delay) worsened
+the intermittent scenarios, and attaching the coefficient to the intermittent
+modality instead (a flipped label) failed them by 3.7-4.9 points. The Cmax
+columns fit every reading, as Cmax depends almost only on V1.
+
+The packaged models keep the continuous-modality coefficient: Supplemental
+Tables 3 and 4 estimate it, the Results text reports the typical dialytic
+clearances it implies (reproduced above), and the Discussion states that the
+dialytic clearance was higher under intermittent dialysis. The simulation below
+reproduces the paper's PTA tables by running the packaged models with that one
+coefficient set to zero, through the `params` argument of `rxSolve()`. The
+section after it shows what the coefficient changes.
+
+# Virtual cohort
+
+The total-body-weight distribution of the paper's simulations had a median of
+84.1 kg (Methods); its spread is not reported. Here weight is log-normal around
+84.1 kg with the relative spread of the cohort's BMI (an IQR of 25-33 kg/m^2
+gives a log-scale SD of 0.21). Height is drawn by sex (69.4% men) to derive
+ideal body weight (Devine), and adjusted body weight follows the paper,
+`ABW = IBW + 0.38 * (TBW - IBW)`.
+
+```{r cohort}
+set.seed(20250325)
+n_per <- 200L
+scenarios <- data.frame(
+  group = c("noCKD_cont", "noCKD_int", "CKD_cont", "CKD_int"),
+  label = c(
+    "No CKD / continuous", "No CKD / intermittent",
+    "CKD / continuous", "CKD / intermittent"
+  ),
+  ckd = c(0L, 0L, 1L, 1L),
+  continuous = c(1L, 0L, 1L, 0L)
+)
+
+make_subjects <- function(n) {
+  male <- rbinom(n, 1, 0.694)
+  height <- ifelse(male == 1, rnorm(n, 175, 7), rnorm(n, 162, 6.5))
+  wt <- exp(rnorm(n, log(84.1), 0.21))
+  ibw <- ifelse(male == 1, 50, 45.5) + 0.91 * (height - 152.4)
+  data.frame(WT = wt, ABW = ibw + 0.38 * (wt - ibw))
+}
+
+subjects <- dplyr::bind_rows(lapply(seq_len(nrow(scenarios)), function(i) {
+  cbind(
+    id = (i - 1L) * n_per + seq_len(n_per),
+    scenarios[rep(i, n_per), c("group", "ckd", "continuous")],
+    make_subjects(n_per)
+  )
+}))
+stopifnot(!anyDuplicated(subjects$id))
+
+subjects |>
+  dplyr::summarise(
+    tbw_med = median(WT), tbw_p05 = quantile(WT, 0.05),
+    tbw_p95 = quantile(WT, 0.95), abw_med = median(ABW)
+  ) |>
+  dplyr::rename(
+    "TBW median (kg)" = tbw_med, "TBW 5th pct (kg)" = tbw_p05,
+    "TBW 95th pct (kg)" = tbw_p95, "ABW median (kg)" = abw_med
+  ) |>
+  knitr::kable(digits = 1, caption = "Virtual cohort body size (all 800 subjects).")
+```
+
+The cohort's median ABW is about 73 kg, some 7% above the 68.31 kg the paper
+centred model 2 on: the assumed heights (or the Devine formula) give a higher
+ideal body weight than the study population had, and ABW-based doses are
+correspondingly a little larger here. Model 1, the
+paper's main model, is simulated in all 200 subjects per scenario; model 2 in
+the first 100 of each, to keep the NCA within the time budget of the article.
+
+# Simulation
+
+Continuous dialysis runs from the dose onwards. Intermittent sessions run 4 h
+each day starting with the dose (0-4, 24-28 and 48-52 h). Every subject gets
+15 mg/kg (of TBW for model 1, of ABW for model 2) over 30 minutes. The model is
+linear, so the paper's other doses (20-35 mg/kg) are exact scalings of these
+profiles. Concentrations are individual predictions, without residual error.
+
+```{r simulate}
+obs_times <- seq(0, 72, by = 0.25)
+
+make_events <- function(subj, size_col, mgkg = 15) {
+  amt <- mgkg * subj[[size_col]]
+  dose <- data.frame(id = subj$id, time = 0, evid = 1L, amt = amt, rate = amt / 0.5)
+  obs <- expand.grid(time = obs_times, id = subj$id)
+  obs <- data.frame(id = obs$id, time = obs$time, evid = 0L, amt = 0, rate = 0)
+  ev <- dplyr::bind_rows(dose, obs) |>
+    dplyr::left_join(subj, by = "id") |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+  in_session <- as.integer((ev$time %% 24) < 4)
+  ev$cmt <- "central"
+  ev$DIS_CHRONIC_KIDNEY_DISEASE <- ev$ckd
+  ev$RRT_CRRT_ACTIVE <- ev$continuous
+  ev$RRT_HEMODIAL_ACTIVE <- (1L - ev$continuous) * in_session
+  ev
+}
+subjects_abw <- subjects |>
+  dplyr::group_by(group) |>
+  dplyr::slice_head(n = 100) |>
+  dplyr::ungroup()
+events_tbw <- make_events(subjects, "WT")
+events_abw <- make_events(subjects_abw, "ABW")
+
+# The paper's simulation design: continuous-modality coefficient set to zero.
+as_run <- c(e_rrt_crrt_active_cl_dialysis = 0)
+
+rxode2::rxSetSeed(20250325)
+sim <- dplyr::bind_rows(
+  as.data.frame(rxode2::rxSolve(
+    ui_tbw, events_tbw,
+    params = as_run, keep = "group", returnType = "data.frame"
+  )) |> dplyr::mutate(model = "Model 1 (TBW)"),
+  as.data.frame(rxode2::rxSolve(
+    ui_abw, events_abw,
+    params = as_run, keep = "group", returnType = "data.frame"
+  )) |> dplyr::mutate(model = "Model 2 (ABW)")
+)
+stopifnot(!anyNA(sim$Cc), all(sim$Cc >= 0))
+```
+
+```{r profiles, fig.width = 7, fig.height = 5}
+sim |>
+  # time > 0 only for the log-scale plot; the NCA below keeps the zero row.
+  dplyr::filter(model == "Model 1 (TBW)", time > 0) |>
+  dplyr::group_by(group, time) |>
+  dplyr::summarise(
+    p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(scenarios[, c("group", "label")], by = "group") |>
+  ggplot(aes(time, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line() +
+  geom_hline(yintercept = 2.5, linetype = "dashed") +
+  facet_wrap(~label) +
+  scale_y_log10() +
+  labs(
+    x = "Time after dose (h)", y = "Amikacin (mg/L)",
+    caption = "Model 1, 15 mg/kg TBW, the paper's simulation design. Median and 90% prediction interval; dashed line 2.5 mg/L."
+  )
+```
+
+# PKNCA: Cmax and AUC over the first 24 h
+
+```{r pknca}
+# Only the 0-24 h interval is analysed, so later samples are not passed to
+# PKNCA.
+conc <- sim |>
+  dplyr::filter(!is.na(Cc), time <= 24) |>
+  dplyr::select(model, group, id, time, Cc)
+doses <- dplyr::bind_rows(
+  events_tbw |> dplyr::mutate(model = "Model 1 (TBW)"),
+  events_abw |> dplyr::mutate(model = "Model 2 (ABW)")
+) |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(model, group, id, time, amt)
+
+o_conc <- PKNCA::PKNCAconc(conc, Cc ~ time | model + group + id)
+o_dose <- PKNCA::PKNCAdose(doses, amt ~ time | model + group + id, route = "intravascular")
+intervals <- data.frame(start = 0, end = 24, cmax = TRUE, auclast = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = intervals))
+nca_wide <- as.data.frame(nca) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast")) |>
+  dplyr::select(model, group, id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+stopifnot(
+  nrow(nca_wide) == nrow(subjects) + nrow(subjects_abw),
+  !anyNA(nca_wide$cmax), !anyNA(nca_wide$auclast)
+)
+
+nca_wide |>
+  dplyr::group_by(model, group) |>
+  dplyr::summarise(cmax_med = median(cmax), auc_med = median(auclast), .groups = "drop") |>
+  dplyr::rename(
+    Model = model, Scenario = group,
+    "Median Cmax at 15 mg/kg (mg/L)" = cmax_med,
+    "Median AUC0-24 at 15 mg/kg (mg*h/L)" = auc_med
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+The paper reports no NCA table. Its PTA tables are built from Cmax and AUC0-24
+and are the quantitative check below.
+
+# Probability of target attainment (Figure 1, Supplemental Tables 5 and 6)
+
+The published values below were transcribed from Supplemental Table 5 (model 1,
+TBW-based dosing) and Supplemental Table 6 (model 2, ABW-based dosing). The
+columns are Cmax/MIC >= 8 (`c`) and AUC0-24/MIC >= 75 (`a`) at each MIC in mg/L.
+
+```{r pta-published}
+pta_published_wide <- read.table(header = TRUE, text = "
+table group dose c1 a1 c2 a2 c4 a4 c8 a8 c16 a16
+5 noCKD_cont 15 100 100 99.98 98.56 94.75 71.86 27.94 7.07 0.20 0.01
+5 noCKD_cont 20 100 100 100 99.65 99.29 90.04 61.94 27.60 3.13 0.22
+5 noCKD_cont 25 100 100 100 99.86 99.91 96.37 85.49 52.82 12.49 1.86
+5 noCKD_cont 30 100 100 100 99.93 99.98 98.28 94.38 72.30 27.87 7.43
+5 noCKD_cont 35 100 100 100 99.99 99.98 99.44 98.24 83.82 46.06 16.33
+5 noCKD_int 15 100 100 99.98 99.37 94.96 90.19 29.65 28.39 0.26 0.18
+5 noCKD_int 20 100 100 100 99.83 99.32 96.86 63.38 60.36 3.55 2.99
+5 noCKD_int 25 100 100 100 99.9 99.91 98.71 86.07 80.78 13.65 12.20
+5 noCKD_int 30 100 100 100 99.95 99.98 99.17 94.58 89.96 29.39 28.77
+5 noCKD_int 35 100 100 100 99.99 99.99 99.75 98.3 94.26 47.78 45.27
+5 CKD_cont 15 100 100 99.98 99.32 94.96 88.12 29.35 23.27 0.26 0.10
+5 CKD_cont 20 100 100 100 99.83 99.32 96.20 63.16 54.47 3.49 1.97
+5 CKD_cont 25 100 100 100 99.90 99.91 98.48 94.56 77.05 13.41 9.06
+5 CKD_cont 30 100 100 100 99.95 99.98 99.13 94.56 87.82 29.09 23.50
+5 CKD_cont 35 100 100 100 99.99 99.99 99.73 98.29 93.23 47.61 39.27
+5 CKD_int 15 100 100 99.98 99.50 95.95 93.93 30.16 41.81 0.27 0.78
+5 CKD_int 20 100 100 100 99.87 99.33 97.60 63.80 71.21 3.72 7.36
+5 CKD_int 25 100 100 100 99.91 99.91 98.92 86.31 86.27 13.98 22.46
+5 CKD_int 30 100 100 100 99.95 99.98 99.36 94.66 92.99 29.95 42.32
+5 CKD_int 35 100 100 100 100 99.99 99.80 98.34 95.95 48.35 58.65
+6 noCKD_cont 15 100 99.79 99.92 94.99 82.98 41.82 11.30 0.55 0.01 0.00
+6 noCKD_cont 20 100 99.93 100 98.67 96.94 73.68 37.56 6.31 0.49 0.00
+6 noCKD_cont 25 100 99.95 100 99.36 99.46 88.72 66.55 21.51 3.50 0.03
+6 noCKD_cont 30 100 99.95 100 99.65 99.87 94.78 83.44 42.82 11.21 0.57
+6 noCKD_cont 35 100 99.99 100 99.85 99.97 97.37 92.98 60.07 23.27 2.38
+6 noCKD_int 15 100 99.79 99.82 98.26 83.97 79.86 12.49 8.56 0.04 0.00
+6 noCKD_int 20 100 99.97 100 99.41 97.04 93.07 39.27 34.70 0.73 0.17
+6 noCKD_int 25 100 99.96 100 99.60 99.49 96.85 68.23 63.16 4.25 1.97
+6 noCKD_int 30 100 99.95 100 99.79 99.89 98.14 84.43 80.23 12.75 8.86
+6 noCKD_int 35 100 100 100 99.86 99.97 99.04 93.36 88.40 25.29 20.20
+6 CKD_cont 15 99.92 99.75 99.98 97.74 83.76 69.89 12.16 3.70 0.04 0.00
+6 CKD_cont 20 100 99.96 100 99.27 97.01 89.53 38.81 22.06 0.68 0.04
+6 CKD_cont 25 100 99.96 100 99.55 99.47 95.63 67.73 49.07 3.97 0.69
+6 CKD_cont 30 100 99.95 100 99.76 99.88 97.68 84.15 70.40 12.26 3.75
+6 CKD_cont 35 100 100 100 99.86 99.97 98.88 93.26 82.37 24.77 10.91
+6 CKD_int 15 100 99.79 99.92 98.53 84.25 86.24 12.85 17.64 0.05 0.02
+6 CKD_int 20 100 99.97 100 99.54 97.07 95.95 39.83 49.48 0.77 0.80
+6 CKD_int 25 100 99.96 100 99.68 99.50 97.48 68.61 74.83 4.44 5.25
+6 CKD_int 30 100 99.95 100 99.81 99.89 98.44 84.62 86.59 13.15 17.25
+6 CKD_int 35 100 100 100 99.98 99.97 99.18 93.52 91.82 25.86 32.91
+")
+pta_published <- pta_published_wide |>
+  tidyr::pivot_longer(-c(table, group, dose), names_to = "key", values_to = "published") |>
+  dplyr::mutate(
+    target = ifelse(substr(key, 1, 1) == "c", "cmax", "auc"),
+    mic = as.numeric(substring(key, 2)),
+    model = ifelse(table == 5, "Model 1 (TBW)", "Model 2 (ABW)")
+  ) |>
+  dplyr::select(model, group, dose, mic, target, published)
+stopifnot(nrow(pta_published) == 400L)
+```
+
+```{r pta-sim}
+pta_grid <- expand.grid(dose = c(15, 20, 25, 30, 35), mic = c(1, 2, 4, 8, 16))
+pta_cells <- function(d) {
+  data.frame(
+    dose = rep(pta_grid$dose, 2),
+    mic = rep(pta_grid$mic, 2),
+    target = rep(c("cmax", "auc"), each = nrow(pta_grid)),
+    simulated = c(
+      mapply(function(ds, m) 100 * mean(d$cmax * ds / 15 / m >= 8), pta_grid$dose, pta_grid$mic),
+      mapply(function(ds, m) 100 * mean(d$auclast * ds / 15 / m >= 75), pta_grid$dose, pta_grid$mic)
+    )
+  )
+}
+pta_sim <- nca_wide |>
+  dplyr::group_by(model, group) |>
+  dplyr::group_modify(function(d, k) pta_cells(d)) |>
+  dplyr::ungroup()
+
+pta <- dplyr::inner_join(
+  pta_published, pta_sim,
+  by = c("model", "group", "dose", "mic", "target")
+) |>
+  dplyr::mutate(
+    diff = simulated - published,
+    # Supplemental Table 5, CKD / continuous, 25 mg/kg, MIC 8 mg/L prints the
+    # 30 mg/kg Cmax value (94.56) again; the three other scenarios give 86.
+    misprint = model == "Model 1 (TBW)" & group == "CKD_cont" & dose == 25 &
+      mic == 8 & target == "cmax"
+  )
+stopifnot(nrow(pta) == 400L, sum(pta$misprint) == 1L)
+```
+
+```{r pta-figure, fig.width = 7, fig.height = 8}
+pta |>
+  dplyr::filter(model == "Model 1 (TBW)") |>
+  dplyr::left_join(scenarios[, c("group", "label")], by = "group") |>
+  dplyr::mutate(
+    target = ifelse(target == "cmax", "Cmax/MIC >= 8", "AUC0-24/MIC >= 75"),
+    dose = factor(paste(dose, "mg/kg"), levels = paste(c(15, 20, 25, 30, 35), "mg/kg"))
+  ) |>
+  ggplot(aes(mic, simulated, colour = dose)) +
+  geom_line() +
+  geom_point(aes(y = published), shape = 1, size = 2) +
+  facet_grid(label ~ target) +
+  scale_x_continuous(trans = "log2", breaks = c(1, 2, 4, 8, 16)) +
+  geom_hline(yintercept = 90, linetype = "dashed") +
+  labs(
+    x = "MIC (mg/L)", y = "PTA (%)", colour = NULL,
+    caption = "Replicates Figure 1 (Cmax and AUC panels) of Dupont 2025. Lines: simulated, model 1; open circles: Supplemental Table 5."
+  )
+```
+
+```{r pta-summary}
+pta_summary <- pta |>
+  dplyr::filter(!misprint) |>
+  dplyr::group_by(model, target) |>
+  dplyr::summarise(
+    cells = dplyr::n(),
+    median_diff = median(diff),
+    median_abs_diff = median(abs(diff)),
+    p90_abs_diff = quantile(abs(diff), 0.9),
+    .groups = "drop"
+  )
+pta_summary |>
+  dplyr::rename(
+    Model = model, Target = target, Cells = cells,
+    "Median difference (points)" = median_diff,
+    "Median |difference| (points)" = median_abs_diff,
+    "90th pct |difference| (points)" = p90_abs_diff
+  ) |>
+  knitr::kable(digits = 1, caption = "Simulated minus published PTA, percentage points (misprinted cell excluded).")
+
+# Bounds chosen from twelve cohort draws (100 per scenario for both models).
+# Across them, under the paper's design, the 90th percentile of |difference|
+# reached 7.4 (model 1, AUC) and 9.7 (model 2, AUC), and the mean difference
+# over the AUC cells of the continuous scenarios spanned -2.1 to 1.8 (model 1)
+# and 0.8 to 3.4 (model 2). Applying the continuous-modality coefficient
+# instead (the packaged model as is) gave a 90th percentile of at least 12.6
+# and 16.5 and a continuous-scenario mean of at least 4.3 and 8.6, so both
+# bounds go red if the design or a clearance term is wrong. Model 1 is
+# simulated here with 200 per scenario, which narrows its spread further.
+cont_bias <- pta |>
+  dplyr::filter(target == "auc", grepl("_cont", group)) |>
+  dplyr::group_by(model) |>
+  dplyr::summarise(bias = mean(diff), .groups = "drop")
+p90 <- function(m, tg) pta_summary$p90_abs_diff[pta_summary$model == m & pta_summary$target == tg]
+bias_of <- function(m) cont_bias$bias[cont_bias$model == m]
+stopifnot(
+  nrow(pta_summary) == 4L, nrow(cont_bias) == 2L,
+  all(pta_summary$median_abs_diff < 2),
+  p90("Model 1 (TBW)", "cmax") < 8, p90("Model 1 (TBW)", "auc") < 9,
+  p90("Model 2 (ABW)", "cmax") < 9, p90("Model 2 (ABW)", "auc") < 12,
+  abs(bias_of("Model 1 (TBW)")) < 3.2,
+  abs(bias_of("Model 2 (ABW)")) < 6
+)
+```
+
+# Trough below 2.5 mg/L at 24, 48 and 72 h (Figure 1, right panels)
+
+```{r cmin}
+cmin_fig1 <- read.table(header = TRUE, text = "
+group dose h24 h48 h72
+noCKD_cont 15 29 73 91
+noCKD_cont 20 20 61 85
+noCKD_cont 25 15 53 79
+noCKD_cont 30 11 45 73
+noCKD_cont 35 10 40 68
+noCKD_int 15 9 32 56
+noCKD_int 20 6 24 45
+noCKD_int 25 4 19 38
+noCKD_int 30 3 14 31
+noCKD_int 35 2 14 29
+CKD_cont 15 11 39 65
+CKD_cont 20 7 29 53
+CKD_cont 25 5 23 46
+CKD_cont 30 4 19 38
+CKD_cont 35 3 16 36
+CKD_int 15 6 21 36
+CKD_int 20 4 15 28
+CKD_int 25 3 12 24
+CKD_int 30 2 10 20
+CKD_int 35 2 9 18
+") |>
+  tidyr::pivot_longer(c(h24, h48, h72), names_to = "time", values_to = "figure") |>
+  dplyr::mutate(time = as.numeric(substring(time, 2)))
+
+trough <- sim |>
+  dplyr::filter(model == "Model 1 (TBW)", time %in% c(24, 48, 72)) |>
+  dplyr::select(group, id, time, Cc)
+cmin_sim <- expand.grid(dose = c(15, 20, 25, 30, 35), time = c(24, 48, 72)) |>
+  dplyr::cross_join(scenarios[, "group", drop = FALSE]) |>
+  dplyr::rowwise() |>
+  dplyr::mutate(simulated = 100 * mean(
+    trough$Cc[trough$group == group & trough$time == time] * dose / 15 < 2.5
+  )) |>
+  dplyr::ungroup()
+cmin <- dplyr::inner_join(cmin_fig1, cmin_sim, by = c("group", "dose", "time"))
+stopifnot(nrow(cmin) == 60L)
+
+cmin |>
+  dplyr::left_join(scenarios[, c("group", "label")], by = "group") |>
+  ggplot(aes(factor(dose), simulated, fill = factor(time))) +
+  geom_col(position = position_dodge(width = 0.8), width = 0.75) +
+  geom_point(aes(y = figure), position = position_dodge(width = 0.8), shape = 21, fill = "white") +
+  facet_wrap(~label) +
+  labs(
+    x = "Amikacin load (mg/kg)", y = "Cmin < 2.5 mg/L (%)", fill = "Time (h)",
+    caption = "Replicates Figure 1 (right panels). Bars: simulated, model 1; circles: Figure 1 read by eye."
+  )
+
+cmin_summary <- cmin |>
+  dplyr::group_by(group) |>
+  dplyr::summarise(
+    median_diff = median(simulated - figure),
+    max_abs_diff = max(abs(simulated - figure)),
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(scenarios[, c("group", "label")], by = "group")
+cmin_summary |>
+  dplyr::select(label, median_diff, max_abs_diff) |>
+  dplyr::rename(
+    Scenario = label, "Median difference (points)" = median_diff,
+    "Max |difference| (points)" = max_abs_diff
+  ) |>
+  knitr::kable(digits = 1, caption = "Simulated minus Figure 1 trough probabilities, model 1.")
+
+# Gated only where the figure is reproduced (see the text below); the two
+# other scenarios are recorded deviations.
+reproduced <- c("noCKD_cont", "CKD_int")
+stopifnot(all(abs(cmin_summary$median_diff[cmin_summary$group %in% reproduced]) < 7))
+```
+
+The no-CKD / continuous and CKD / intermittent panels are reproduced. The other
+two are not: the simulated probabilities are lower than the figure's, by a
+median of about 8 points (up to about 25 at 72 h) for no CKD / intermittent and
+about 5 points (up to about 10) for CKD / continuous. Under the model, a 4-hour
+daily session adds little clearance, so the no-CKD and CKD intermittent
+scenarios should give similar trough probabilities, as the simulation does; the
+figure separates them widely (56% against 36% at 72 h after 15 mg/kg). The
+trough panels therefore seem to come from a dialysis schedule that differs from
+the one that reproduces the AUC columns of Supplemental Table 5, and the paper
+does not describe it. The deviation is shown, not tuned away.
+
+# What the continuous-modality coefficient changes
+
+The packaged model, with the continuous-modality coefficient in place, gives a
+lower dialytic clearance under continuous dialysis than the paper's simulations
+assumed, so it predicts higher exposure on continuous dialysis. The table
+compares the typical AUC0-24 after 15 mg/kg TBW under both designs.
+
+```{r contrast}
+typical_events <- function(group_row) {
+  subj <- data.frame(
+    id = group_row$id, group = group_row$group, ckd = group_row$ckd,
+    continuous = group_row$continuous, WT = 84.1, ABW = 68.31
+  )
+  make_events(subj, "WT") |> dplyr::filter(time <= 24)
+}
+typ_ev <- dplyr::bind_rows(lapply(seq_len(nrow(scenarios)), function(i) {
+  typical_events(cbind(id = i, scenarios[i, ]))
+}))
+typ <- suppressWarnings(dplyr::bind_rows( # no-omega warning, as in cld_of()
+  as.data.frame(rxode2::rxSolve(typ_tbw, typ_ev, keep = "group")) |>
+    dplyr::mutate(design = "packaged model"),
+  as.data.frame(rxode2::rxSolve(typ_tbw, typ_ev, params = as_run, keep = "group")) |>
+    dplyr::mutate(design = "paper's simulation")
+))
+typ_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(typ, Cc ~ time | design + group + id),
+  PKNCA::PKNCAdose(
+    typ_ev |> dplyr::filter(evid == 1L) |> dplyr::cross_join(data.frame(design = unique(typ$design))),
+    amt ~ time | design + group + id,
+    route = "intravascular"
+  ),
+  intervals = data.frame(start = 0, end = 24, auclast = TRUE)
+))
+typ_auc <- as.data.frame(typ_nca) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::select(design, group, PPORRES) |>
+  tidyr::pivot_wider(names_from = design, values_from = PPORRES) |>
+  dplyr::left_join(scenarios[, c("group", "label", "continuous")], by = "group")
+typ_auc |>
+  dplyr::select(label, `paper's simulation`, `packaged model`) |>
+  dplyr::rename(
+    Scenario = label,
+    "AUC0-24, paper's simulation (mg*h/L)" = `paper's simulation`,
+    "AUC0-24, packaged model (mg*h/L)" = `packaged model`
+  ) |>
+  knitr::kable(digits = 0, caption = "Typical patient, 84.1 kg, 15 mg/kg TBW.")
+
+# Deterministic: the coefficient matters only on continuous dialysis.
+stopifnot(
+  nrow(typ_auc) == 4L,
+  with(typ_auc[typ_auc$continuous == 0L, ], all(abs(`packaged model` / `paper's simulation` - 1) < 1e-6)),
+  with(typ_auc[typ_auc$continuous == 1L, ], all(`packaged model` > 1.1 * `paper's simulation`))
+)
+```
+
+For continuous dialysis the packaged model therefore predicts higher AUC0-24
+target attainment than Supplemental Tables 5 and 6, so the paper's dose
+recommendations for continuous RRT are conservative with respect to its own
+final model. The Cmax-based recommendations are unaffected.
+
+# Assumptions and deviations
+
+* **The paper's PTA design.** Supplemental Tables 5 and 6 are reproduced only
+  when the continuous scenarios use the reference (intermittent) dialytic
+  clearance and the intermittent sessions start with the dose (see "What the
+  paper's PTA simulation did"). The packaged models keep the published
+  continuous-modality coefficient; the PTA comparison switches it off through
+  `params`, without changing the model files.
+* **Misprint.** Supplemental Table 5, CKD / continuous, 25 mg/kg, MIC 8 mg/L,
+  Cmax/MIC >= 8 prints 94.56, the value of the 30 mg/kg row below it; the other
+  three scenarios give 85.5-86.3. The cell is excluded from the comparison.
+* **Figure 1 caption.** The caption assigns panel A to CKD / continuous, but the
+  panel titles (A: no CKD / continuous, B: no CKD / intermittent, C: CKD /
+  continuous, D: CKD / intermittent) match Supplemental Table 5; the panel titles
+  are followed here.
+* **Residual error form.** Supplemental Tables 3 and 4 report a constant `a`
+  and a proportional `b` but not how Monolix combined them. The packaged models
+  use Monolix's `combined1` form, `SD = a + b * f` (`combined1()` in nlmixr2),
+  the Monolix default for a combined error model.
+* **Modality covariate carried by the gate.** The paper's continuous-modality
+  effect on the dialytic clearance is a subject-level covariate. It only matters
+  while a session runs, so the packaged models apply it through the time-varying
+  `RRT_CRRT_ACTIVE` gate. This is identical for a patient treated with one
+  modality; a patient switched between modalities is outside what the paper
+  describes.
+* **Cmax** is taken over 0-24 h of the individual prediction, which for a
+  30-minute infusion is the end-of-infusion concentration. The paper does not
+  say whether its PTA used individual predictions or simulated observations.
+* **Weight distribution** (log-normal, median 84.1 kg, log-SD 0.21), the
+  **height distribution** and the **Devine** ideal-body-weight formula are
+  assumptions; the paper states only the median weight and the 0.38 factor.
+* **Figure 1 trough panels** were read by eye (to about 3 percentage points);
+  they are not tabulated in the paper.
