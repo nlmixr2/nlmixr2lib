@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Calvo-Gallego 2022 alendronate mechanistic bone-remodelling QSP model ([doi:10.3389/fbioe.2022.940620](https://doi.org/10.3389/fbioe.2022.940620)) -- three-compartment parallel alendronate PK coupled to an 8-state bone cell population, mineralization, and microdamage model predicting site-specific 2-year bone density gain at the lumbar spine and hip in postmenopausal osteoporosis.
+- Add Jadhav 2022 bempedoic acid and statin combination LDL-C dose-response models ([doi:10.1093/ehjcvp/pvab064](https://doi.org/10.1093/ehjcvp/pvab064)) -- adults with dyslipidemia, hypercholesterolemia, heterozygous familial hypercholesterolemia, or type 2 diabetes mellitus (plus healthy volunteers).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

@@ -1820,10 +1820,20 @@ navbar:
         href: articles/Xiang_2020_bemarituzumab.html
       - text: "Bemarituzumab (Xiang 2021)"
         href: articles/Xiang_2021_bemarituzumab.html
+      - text: "BempedoicAcid (Jadhav 2022)"
+        href: articles/Jadhav_2022_bempedoicAcid_statins.html
       - text: "BempedoicAcid (Jadhav 2023)"
         href: articles/Jadhav_2023_bempedoicAcid.html
+      - text: "BempedoicAcid atorvastatin (Jadhav 2022)"
+        href: articles/Jadhav_2022_bempedoicAcid_statins.html
       - text: "BempedoicAcid ldlc (Jadhav 2023)"
         href: articles/Jadhav_2023_bempedoicAcid.html
+      - text: "BempedoicAcid pravastatin (Jadhav 2022)"
+        href: articles/Jadhav_2022_bempedoicAcid_statins.html
+      - text: "BempedoicAcid rosuvastatin (Jadhav 2022)"
+        href: articles/Jadhav_2022_bempedoicAcid_statins.html
+      - text: "BempedoicAcid simvastatin (Jadhav 2022)"
+        href: articles/Jadhav_2022_bempedoicAcid_statins.html
       - text: "Benapenem (Ji 2020)"
         href: articles/Ji_2020_benapenem.html
       - text: "Benapenem mouse (Ji 2020)"
@@ -20083,7 +20093,7 @@ articles:
   - articles/Jacobs_2016_colistin
   - articles/Jacobs_2019_capecitabine
   - articles/Jacobs_2026_metformin_horse
-  - articles/Jacobsson_2022_zoliflodacin
+  - articles/Jadhav_2022_bempedoicAcid_statins
   - articles/Jadhav_2023_bempedoicAcid
   - articles/Jager_2011_gemtuzumab
   - articles/Jager_2020_flucloxacillin
