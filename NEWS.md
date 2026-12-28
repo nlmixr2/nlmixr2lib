@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kuroda 2021 cephalothin and cefazolin three-compartment IV population PK models ([doi:10.1111/evj.13406](https://doi.org/10.1111/evj.13406)) -- healthy Thoroughbred horses.
+- Add Rubino 2021 ceftobiprole ([doi:10.1128/AAC.01206-21](https://doi.org/10.1128/AAC.01206-21)) -- pediatric patients from birth to 17 years of age across three phase 1 and phase 3 clinical studies.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

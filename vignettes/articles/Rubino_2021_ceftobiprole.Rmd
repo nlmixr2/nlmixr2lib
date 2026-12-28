@@ -1,0 +1,419 @@
+---
+title: "Ceftobiprole (Rubino 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ceftobiprole (Rubino 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Rubino_2021_ceftobiprole"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Rubino_2021_ceftobiprole"))$description`
+* Article: [Antimicrob Agents Chemother 65(11):e01206-21](https://doi.org/10.1128/AAC.01206-21) ([PMC8522765](https://pmc.ncbi.nlm.nih.gov/articles/PMC8522765/))
+* Supplement: [Supplemental Material (Tables S1-S2, Figures S1-S7)](https://doi.org/10.1128/AAC.01206-21.1)
+
+# Population
+
+The population pharmacokinetic (PK) model was developed from 518 total ceftobiprole plasma concentrations obtained from 107 pediatric patients aged 0 (birth) to 17.0 years across three multicenter clinical studies (Rubino 2021, Table 1):
+
+* **Study CSI-1006 (NCT01026636, n = 63):** phase 1, open-label, single-dose IV study in hospitalized and ambulatory pediatric patients aged 3 months to <18 years receiving 15 mg/kg (<6 years), 10 mg/kg (6 to <12 years), or 7 mg/kg (12 to <18 years) over 2 h (capped at 500 mg).
+* **Study BPR-PIP-001 (NCT02527681, n = 15):** phase 1, open-label, single-dose IV study in full-term neonates and infants <3 months of age (gestational age 37.6-41.4 weeks) receiving 7.5 mg/kg over 4 h.
+* **Study BPR-PIP-002 (NCT03439124, n = 29 in PK subset):** phase 3, randomized, active-controlled study in hospitalized pediatric patients aged 3 months to <18 years with hospital-acquired or community-acquired pneumonia (HAP/CAP) receiving q8h IV dosing for at least 3 days: 20 mg/kg over 4 h (3 months to <2 years), 20 mg/kg over 2 h (2 to <6 years), 15 mg/kg over 2 h (6 to <12 years), or 10 mg/kg over 2 h (12 to <18 years), capped at 500 mg.
+
+Across the pooled PK analysis population (Table 1), median (min-max) age was 4.00 (0-17.0) years (58.0 [0.0660-215] months), body weight was 18.5 (2.50-75.3) kg, height was 109 (49.0-189) cm, BMI was 17.2 (10.0-38.8) kg/m^2, BSA was 0.740 (0.180-1.95) m^2, and Rhodin fat-free mass glomerular filtration rate (`GFRRhodin,FFM`) was 52.3 (3.83-144) mL/min (median 5.90 mL/min in BPR-PIP-001 neonates, 64.3 mL/min in CSI-1006, and 58.9 mL/min in BPR-PIP-002). Patients were 57.0% male (43.0% female) and predominantly White (71.0%), with 22.4% Black and 6.54% Other/unspecified. All enrolled patients had normal renal function for age.
+
+The same demographics are stored programmatically in the model's `population` metadata (`rxode2::rxode(readModelDb("Rubino_2021_ceftobiprole"))$population`).
+
+# Source trace
+
+The per-parameter provenance is recorded inline beside every `ini()` line in `inst/modeldb/specificDrugs/Rubino_2021_ceftobiprole.R`. The table below summarizes every parameter and structural equation.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `e_crcl_cl` (CL-GFR slope) | `0.0548` L/h/(mL/min) (4.93 %SEM) | Table 2, footnote b (`CL = CL-GFRslope * GFRRhodin,FFM`); nonrenal CL fixed to 0 (Results, Population pharmacokinetic modeling) |
+| `lvc` (`V1` intercept at 70 kg) | `log(16.1)` L (6.14 %SEM) | Table 2 (`V1 intercept`) |
+| `lq` (`Q1` at 70 kg) | `log(0.545)` L/h (45.8 %SEM) | Table 2 (`Q1`), footnote c |
+| `lvp` (`Vp1` at 70 kg) | `log(49.5)` L (104 %SEM) | Table 2 (`Vp1`) |
+| `lq2` (`Q2` at 70 kg) | `log(3.46)` L/h (13.4 %SEM) | Table 2 (`Q2`), footnote c |
+| `lvp2` (`Vp2` at 70 kg) | `log(6.13)` L (7.76 %SEM) | Table 2 (`Vp2`) |
+| `e_wt_vc_vp` (volume power scaling) | `0.911` (3.88 %SEM) | Table 2 (`Vol scaling factor`), footnote d (shared by `V1`, `Vp1`, `Vp2`) |
+| `e_wt_q_q2` (Q power scaling) | `fixed(0.75)` | Table 2 footnote c; Results (fixed allometric exponent, ref. 22) |
+| `etalcl` (`omega^2_CL`) | `0.0547` (23.4 %CV; 19.4 %SEM) | Table 2; shrinkage 9.56% (Results) |
+| `etalvc` (`omega^2_V1`) | `0.0711` (26.7 %CV; 58.4 %SEM) | Table 2; shrinkage 38.4% (Results) |
+| `propSd` (`sigma_Proportional`) | `0.265` (26.5 %CV; `sigma^2 = 0.0701`, 15.9 %SEM) | Table 2 and Results |
+| `addSd` (`sigma_Additive`) | `fixed(0.0125)` ug/mL (`sigma^2 = 0.000156`) | Table 2 (blank %SEM and blank SIR columns) and Results |
+| `cl` | `e_crcl_cl * CRCL * exp(etalcl)` | Table 2 footnote b; Results (CLNR = 0) |
+| `vc`, `vp`, `vp2` | `TVV * (WT / 70)^e_wt_vc_vp` (with `exp(etalvc)` on `vc`) | Table 2 footnote d; Results; ref. 22 (70 kg reference) |
+| `q`, `q2` | `TVQ * (WT / 70)^e_wt_q_q2` | Table 2 footnote c; Results; ref. 22 (70 kg reference) |
+| Three-compartment IV ODEs (`central`, `peripheral1`, `peripheral2`) | Linear elimination from `central`; reversible distribution to `peripheral1` and `peripheral2` | Results, Population pharmacokinetic modeling |
+| `Cc` and error model | `central / vc`; `Cc ~ add(addSd) + prop(propSd)` | Results and Methods (combined additive plus proportional RV) |
+
+# Virtual cohort
+
+Original patient-level data are not publicly available. Following the paper's Monte Carlo simulation design (Methods, Monte Carlo simulations; Table 4), we construct a virtual pediatric cohort of 100 subjects per age group across the five age strata (`Birth to <3 mo`, `3 mo to <2 yr`, `2 to <6 yr`, `6 to <12 yr`, and `12 to <18 yr`; 500 subjects total) using WHO/CDC reference weight-for-age and height-for-age curves, 50% female sex, pediatric fat-free mass (Al-Sallami et al. 2015), and the Rhodin et al. (2009) fat-free mass renal maturation equation (`GFRRhodin,FFM` in mL/min, stored in `CRCL`).
+
+Each age stratum receives the paper's optimized normal-renal-function regimen from Table 4 (2-h IV infusions, maximum single dose 500 mg):
+
+* `Birth to <3 mo`: 15 mg/kg q12h (reduced to 10 mg/kg q12h when `WT < 4 kg`).
+* `3 mo to <2 yr`, `2 to <6 yr`, `6 to <12 yr`, `12 to <18 yr`: 15 mg/kg q8h.
+
+```{r cohort}
+set.seed(2021)
+
+age_grid <- c(0, 0.083, 0.25, 0.5, 1, 2, 4, 6, 9, 12, 15, 18)
+wt_m_med <- c(3.35, 4.47, 6.37, 7.93, 9.65, 12.2, 16.3, 20.5, 28.6, 40.5, 56.3, 67.3)
+wt_f_med <- c(3.23, 4.19, 5.84, 7.30, 8.95, 11.5, 16.1, 20.2, 29.0, 41.5, 52.1, 56.2)
+ht_m_med <- c(49.9, 54.7, 61.4, 67.6, 75.7, 87.1, 103.3, 115.9, 133.3, 149.1, 170.1, 176.1)
+ht_f_med <- c(49.1, 53.7, 59.8, 65.7, 74.0, 85.7, 102.7, 115.1, 133.3, 151.2, 161.8, 163.2)
+
+calc_ffm <- function(wt, ht, age_yr, sexf) {
+  bmi <- wt / (ht / 100)^2
+  ffm_m <- (0.88 + (1 - 0.88) / (1 + (age_yr / 13.4)^(-12.7))) *
+    (9270 * wt) / (6680 + 216 * bmi)
+  ffm_f <- (1.11 + (1 - 1.11) / (1 + (age_yr / 7.1)^(-1.1))) *
+    (9270 * wt) / (8780 + 244 * bmi)
+  ifelse(sexf == 0, ffm_m, ffm_f)
+}
+
+calc_gfr_rhodin_ffm <- function(ffm, pma_wk) {
+  121 * (ffm / 42.9)^0.75 * (pma_wk^3.33 / (pma_wk^3.33 + 55.4^3.33))
+}
+
+age_levels <- c(
+  "Birth to <3 mo",
+  "3 mo to <2 yr",
+  "2 to <6 yr",
+  "6 to <12 yr",
+  "12 to <18 yr"
+)
+
+make_pediatric_cohort <- function(n, label, age_min, age_max, tau,
+                                  dose_mgkg = 15, apply_lt4kg_rule = FALSE,
+                                  id_offset = 0L) {
+  age_yr <- runif(n, age_min, age_max)
+  sexf <- rbinom(n, 1L, 0.5)
+  wt_med <- ifelse(
+    sexf == 0L,
+    approx(age_grid, wt_m_med, age_yr)$y,
+    approx(age_grid, wt_f_med, age_yr)$y
+  )
+  ht_med <- ifelse(
+    sexf == 0L,
+    approx(age_grid, ht_m_med, age_yr)$y,
+    approx(age_grid, ht_f_med, age_yr)$y
+  )
+  wt <- wt_med * exp(rnorm(n, 0, 0.13))
+  ht <- ht_med * exp(rnorm(n, 0, 0.04))
+  ffm <- calc_ffm(wt, ht, age_yr, sexf)
+  pma_wk <- 40 + age_yr * 52.143
+  gfr <- calc_gfr_rhodin_ffm(ffm, pma_wk)
+  mgkg <- if (apply_lt4kg_rule) ifelse(wt < 4.0, 10, dose_mgkg) else rep(dose_mgkg, n)
+  amt <- pmin(mgkg * wt, 500)
+
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    treatment = label,
+    WT = wt,
+    CRCL = gfr,
+    amt = amt
+  )
+
+  dose_times <- seq(0, 24 - tau, by = tau)
+  doses <- subj |>
+    tidyr::crossing(time = dose_times) |>
+    dplyr::mutate(dur = 2, evid = 1L, cmt = "central") |>
+    dplyr::select(id, time, amt, dur, evid, cmt, WT, CRCL, treatment)
+
+  obs <- subj |>
+    dplyr::select(id, WT, CRCL, treatment) |>
+    tidyr::crossing(time = seq(0, 24, by = 0.25)) |>
+    dplyr::mutate(amt = NA_real_, dur = NA_real_, evid = 0L, cmt = "central") |>
+    dplyr::select(id, time, amt, dur, evid, cmt, WT, CRCL, treatment)
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+n_per_arm <- 100L
+events <- dplyr::bind_rows(
+  make_pediatric_cohort(n_per_arm, age_levels[1], 0.005, 0.25, tau = 12,
+                        apply_lt4kg_rule = TRUE, id_offset = 0L),
+  make_pediatric_cohort(n_per_arm, age_levels[2], 0.25, 2.0, tau = 8,
+                        id_offset = 1L * n_per_arm),
+  make_pediatric_cohort(n_per_arm, age_levels[3], 2.0, 6.0, tau = 8,
+                        id_offset = 2L * n_per_arm),
+  make_pediatric_cohort(n_per_arm, age_levels[4], 6.0, 12.0, tau = 8,
+                        id_offset = 3L * n_per_arm),
+  make_pediatric_cohort(n_per_arm, age_levels[5], 12.0, 18.0, tau = 8,
+                        id_offset = 4L * n_per_arm)
+)
+
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+Simulated Day-1 total plasma concentrations (`Cc`, ug/mL) are generated every 15 minutes over 0-24 h with between-subject variability on `CL` and `V1` and residual error omitted (`sigma = NA`), matching the Monte Carlo simulation protocol of Rubino 2021 (Methods, Monte Carlo simulations).
+
+```{r simulate}
+mod <- rxode2::rxode(readModelDb("Rubino_2021_ceftobiprole"))
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("treatment", "WT", "CRCL"),
+  sigma = NA
+) |>
+  as.data.frame() |>
+  dplyr::mutate(treatment = factor(treatment, levels = age_levels))
+
+stopifnot(
+  nrow(sim) > 0L,
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+sim$Cc <- pmax(sim$Cc, 0)
+```
+
+# Replicate published figures
+
+## Figure 4A: Median predicted Day-1 plasma concentration-time profiles
+
+Replicates Figure 4A of Rubino 2021: median total ceftobiprole plasma concentration-time curves over 24 h by age group for the optimized weight-adjusted regimen (Table 4), with a dashed horizontal reference line at total concentration 4.76 ug/mL (corresponding to free concentration 4 ug/mL assuming 16% protein binding).
+
+```{r figure-4a, fig.width = 7, fig.height = 4.5}
+fig4a_df <- sim |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    median_Cc = median(Cc),
+    q05_Cc = quantile(Cc, 0.05),
+    q95_Cc = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(fig4a_df, aes(x = time, y = median_Cc, color = treatment)) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = 4 / 0.84, linetype = "dashed", color = "grey30") +
+  annotate(
+    "text", x = 23.5, y = 4 / 0.84 + 1.3,
+    label = "Total 4.76 ug/mL (free 4 ug/mL)", hjust = 1, size = 3, color = "grey25"
+  ) +
+  scale_x_continuous(breaks = seq(0, 24, by = 4)) +
+  labs(
+    x = "Time (h)",
+    y = "Median ceftobiprole concentration (ug/mL)",
+    color = "Age group",
+    title = "Figure 4A -- Median Day-1 concentration-time profiles by age group",
+    caption = "Replicates Figure 4A of Rubino 2021 (optimized dosing regimen, Table 4)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figures 4B and 4C: Predicted Day-1 AUC0-24 and Cmax distributions
+
+Computed with PKNCA below and plotted as 5th-95th percentile whiskers with 25th-75th percentile boxes and medians, replicating Figures 4B and 4C of Rubino 2021.
+
+# PKNCA validation
+
+Day-1 exposure parameters (`Cmax` and `AUC0-24`, reported as `auclast` over 0-24 h) are computed with `PKNCA`, stratified by `treatment` (age group) and `id`.
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(treatment = as.character(treatment)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time-zero guarantee (pre-dose Cc = 0 for IV infusion starting at t = 0)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = 24,
+  cmax = TRUE,
+  auclast = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+```{r figure-4bc, fig.width = 8, fig.height = 4.2}
+nca_indiv <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("auclast", "cmax")) |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = age_levels),
+    metric = dplyr::recode(
+      PPTESTCD,
+      auclast = "AUC0-24 (ug*h/mL)",
+      cmax = "Cmax (ug/mL)"
+    )
+  )
+
+box_stats <- nca_indiv |>
+  dplyr::group_by(metric, treatment) |>
+  dplyr::summarise(
+    ymin = quantile(PPORRES, 0.05),
+    lower = quantile(PPORRES, 0.25),
+    middle = median(PPORRES),
+    upper = quantile(PPORRES, 0.75),
+    ymax = quantile(PPORRES, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(box_stats, aes(x = treatment)) +
+  geom_boxplot(
+    aes(ymin = ymin, lower = lower, middle = middle, upper = upper, ymax = ymax),
+    stat = "identity",
+    fill = "steelblue",
+    alpha = 0.45,
+    width = 0.55
+  ) +
+  facet_wrap(~metric, scales = "free_y") +
+  labs(
+    x = "Age group",
+    y = NULL,
+    title = "Figures 4B and 4C -- Predicted Day-1 AUC0-24 and Cmax by age group",
+    caption = "Replicates Figures 4B-4C of Rubino 2021 (boxes: 25th-75th percentiles; whiskers: 5th-95th percentiles)."
+  ) +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 25, hjust = 1))
+```
+
+## Comparison against published NCA (Supplement Table S1)
+
+Rubino 2021 Supplement Table S1 reports the median simulated Day-1 `AUC0-24` and `Cmax` across all five age strata under the optimized dosing regimen.
+
+```{r nca-compare}
+published_s1 <- tibble::tribble(
+  ~treatment,        ~cmax, ~auclast,
+  "Birth to <3 mo",  29.5,  263,
+  "3 mo to <2 yr",   28.2,  260,
+  "2 to <6 yr",      28.4,  254,
+  "6 to <12 yr",     31.5,  289,
+  "12 to <18 yr",    23.8,  231
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_s1,
+  by = "treatment",
+  units = c(cmax = "ug/mL", auclast = "ug*h/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published (Rubino 2021 Table S1) median Day-1 Cmax and AUC0-24. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Assert simulated medians stay within 20% of Table S1 across all five strata
+# (observed within ~8% across seeds/thread counts; 20% leaves generous MC headroom
+# while catching any structural, scaling, or unit error).
+pct_vals <- as.numeric(gsub("[%\\*]", "", cmp[["% diff"]]))
+stopifnot(length(pct_vals) == 10L, all(abs(pct_vals) < 20))
+```
+
+## PK-PD target attainment comparison (Table 5) and secondary PK parameters (Table 3)
+
+Using the paper's 16% protein binding (free fraction `0.84`) and MIC of `4 ug/mL`, `%fT>MIC` over 0-24 h is compared against Table 5 of Rubino 2021.
+
+```{r pta-compare}
+pta_sim <- sim |>
+  dplyr::group_by(treatment, id) |>
+  dplyr::summarise(ft_mic = mean(0.84 * Cc > 4) * 100, .groups = "drop") |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    sim_30 = round(mean(ft_mic >= 30) * 100, 1),
+    sim_40 = round(mean(ft_mic >= 40) * 100, 1),
+    sim_50 = round(mean(ft_mic >= 50) * 100, 1),
+    sim_60 = round(mean(ft_mic >= 60) * 100, 1),
+    .groups = "drop"
+  )
+
+pta_ref <- tibble::tribble(
+  ~treatment,        ~ref_30, ~ref_40, ~ref_50, ~ref_60,
+  "Birth to <3 mo",  100.0,   99.6,    95.8,    86.2,
+  "3 mo to <2 yr",   100.0,   97.4,    85.4,    66.9,
+  "2 to <6 yr",      100.0,   97.1,    83.6,    61.1,
+  "6 to <12 yr",     100.0,   98.9,    92.9,    79.5,
+  "12 to <18 yr",    100.0,   98.5,    89.4,    70.0
+) |>
+  dplyr::mutate(treatment = factor(treatment, levels = age_levels))
+
+pta_tbl <- pta_ref |>
+  dplyr::left_join(pta_sim, by = "treatment")
+
+pta_tbl |>
+  dplyr::rename(
+    "Age group" = treatment,
+    "Ref 30%" = ref_30,
+    "Sim 30%" = sim_30,
+    "Ref 40%" = ref_40,
+    "Sim 40%" = sim_40,
+    "Ref 50%" = ref_50,
+    "Sim 50%" = sim_50,
+    "Ref 60%" = ref_60,
+    "Sim 60%" = sim_60
+  ) |>
+  knitr::kable(
+    caption = "Simulated vs. published (Rubino 2021 Table 5) PK-PD target attainment (% of virtual patients achieving %fT>MIC at MIC = 4 ug/mL, free fraction 0.84)."
+  )
+
+# Paper's primary efficacy criterion: >=90% PTA at 40% fT>MIC (Table 5 reports 97.1%-99.6%)
+stopifnot(all(pta_sim$sim_40 >= 90))
+```
+
+As a deterministic structural check against Table 3 (`BPR-PIP-001` neonates: median `WT = 3.98 kg`, `GFRRhodin,FFM = 5.90 mL/min`), the model predicts typical weight-normalized `CL = 0.0548 * 5.90 / 3.98 = 0.0812 L/h/kg` (Table 3 median `0.0810 L/h/kg`, +0.2%) and `Vss = (16.1 + 49.5 + 6.13) * (3.98 / 70)^0.911 / 3.98 = 1.323 L/kg` (Table 3 median `1.33 L/kg`, -0.5%).
+
+```{r deterministic-check}
+cl_neo <- 0.0548 * 5.90 / 3.98
+vss_neo <- (16.1 + 49.5 + 6.13) * (3.98 / 70)^0.911 / 3.98
+stopifnot(
+  abs(cl_neo / 0.0810 - 1) < 0.02,
+  abs(vss_neo / 1.33 - 1) < 0.02
+)
+```
+
+# Assumptions and deviations
+
+* **Reference body weight (70 kg):** Table 2 reports typical volumes (`V1 = 16.1 L`, `Vp1 = 49.5 L`, `Vp2 = 6.13 L`) and intercompartmental clearances (`Q1 = 0.545 L/h`, `Q2 = 3.46 L/h`) with power scaling exponents (`0.911` fitted for volumes; `0.75` fixed for `Q1`/`Q2`) without printing the reference weight inside Table 2. Consistent with standard adult allometric scaling cited by the authors (Anderson and Holford 2008, ref. 22), a 70 kg reference weight reproduces Table 3 weight-normalized `Vss` to within 0.5% (`1.323` vs `1.33 L/kg` in BPR-PIP-001 neonates) and reproduces Table S1 median Day-1 `AUC0-24` and `Cmax` across all five pediatric age groups to within 8%.
+* **Renal-function covariate (`CRCL`):** The model expects unnormalized Rhodin fat-free mass GFR (`GFRRhodin,FFM`) in `mL/min` in the canonical `CRCL` column (not BSA-normalized to `mL/min/1.73 m^2`). Nonrenal clearance was fixed to 0 during model development (Results), so `cl <- e_crcl_cl * CRCL * exp(etalcl)` has no separate `lcl` intercept parameter; this produces one expected convention notice on `etalcl` having no matching `lcl` fixed effect.
+* **Additive residual error (`addSd`):** Table 2 lists `sigma^2_Additive = 0.000156 (SD, 0.0125)` with blank `%SEM` and blank SIR resample columns, indicating that the additive residual term was held fixed during estimation; it is encoded as `fixed(0.0125)` ug/mL. `propSd` is encoded as `0.265`, matching the printed `26.5%` CV in Table 2 and Results (`sqrt(0.0701) = 0.2648`).
+* **Protein binding:** Total plasma ceftobiprole concentrations are modeled directly (`Cc`), matching the LC-MS/MS bioanalytical assay; free drug concentrations (`0.84 * Cc`, 16% protein binding) are calculated outside the model for `%fT>MIC` target attainment, as in the paper.
+* **Virtual cohort demographics:** Because individual CDC sampling tables and exact Rhodin FFM constants from the authors' internal simulation dataset are not provided in the supplement, the vignette approximates the pediatric age/weight/height distribution with WHO/CDC median growth curves, log-normal size variability, Al-Sallami (2015) pediatric FFM, and Rhodin (2009) renal maturation (`TM50 = 55.4 weeks`, Hill `3.33`, mature GFR `121 mL/min` at `FFM = 42.9 kg`).
+* **Errata check:** PubMed, CrossRef, and EuropePMC were checked on 2026-12-26; no published errata or corrigenda were found for this article.

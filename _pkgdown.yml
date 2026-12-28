@@ -3176,6 +3176,8 @@ navbar:
         href: articles/Mi_2022_ceftiofur.html
       - text: "Ceftobiprole (Cojutti 2023)"
         href: articles/Cojutti_2023_ceftobiprole.html
+      - text: "Ceftobiprole (Rubino 2021)"
+        href: articles/Rubino_2021_ceftobiprole.html
       - text: "Ceftolozane (BenitezCano 2026)"
         href: articles/BenitezCano_2026_ceftolozane_tazobactam_ceftazidime_avibactam.html
       - text: "Ceftolozane (Chandorkar 2015)"
@@ -21350,6 +21352,7 @@ articles:
   - articles/Rozman_2017_rituximab
   - articles/Ruan_2015_insulinAspart
   - articles/Rubino_2021_amikacin
+  - articles/Rubino_2021_ceftobiprole
   - articles/Rubino_2021_rezafungin
   - articles/Rubinson_2017_anthrax_protective_antigen
   - articles/Ruehs_2021_vericiguat
