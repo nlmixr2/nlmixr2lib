@@ -1,0 +1,30 @@
+names:
+- DIS_MAS
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient whose haemophagocytic syndrome is macrophage activation syndrome
+  (MAS), i.e. secondary HLH arising in a rheumatic disease -- most commonly Still's
+  disease (systemic juvenile idiopathic arthritis / adult-onset Still's disease);
+  0 = primary (genetic) HLH. Time-fixed per subject. Distinguishes the two aetiologies
+  in a pooled HLH population PK analysis.
+reference_category: 0 (primary HLH; the complement group is paper-defined -- for Brossard
+  2025 the reference is the 44 primary-HLH patients of NCT01818492 pooled with the
+  compassionate-use cohort).
+source_aliases:
+- alias: MAS
+  note: '`MAS` -- used in `Brossard_2025_emapalumab.R` (supplementary Table S2 covariate
+    `CLNL_MAS`).'
+  from: bullet
+example_models: Brossard_2025_emapalumab.R
+notes: 'Distinct from `DIS_HLHXLP`, which pools HLH with X-linked lymphoproliferative
+  disease into a single transplant-indication group against a non-HLH reference: `DIS_MAS`
+  instead partitions *within* a haemophagocytic population, separating secondary (MAS)
+  from primary HLH. A model that needs all three strata should carry `DIS_MAS` alongside
+  a separate primary-HLH indicator rather than overloading this column. Scope: specific
+  because the complement reference category is paper-defined. Pairs naturally with
+  `IFNG`, since the mechanism the indicator encodes is the absence of IFN-gamma-driven
+  target-mediated clearance.'
+gloss: canonical for macrophage activation syndrome (secondary HLH) disease-state
+  indicator
+section: Disease state (cross-population indicators)

@@ -1,0 +1,29 @@
+names:
+- DIS_PNEUMONIA
+type: binary
+scope: general
+units: (binary)
+description: 1 = patient has pneumonia, 0 = no pneumonia. A general pneumonia flag
+  with no acquisition-setting qualifier, time-fixed at study entry per subject.
+reference_category: 0 (no pneumonia).
+source_aliases:
+- alias: PNE
+  note: '`PNE` -- used in `Yoon_2023_vancomycin.R` (Yoon 2023 Results section 3.3:
+    "PNE = 1 indicates pneumonia and 0 indicates no pneumonia").'
+  from: bullet
+example_models:
+- Yoon_2023_vancomycin.R
+- Kawaguchi_2021_cefiderocol.R
+notes: 'Distinct from `DIS_HABP` and `DIS_VABP`, which are members of the mutually
+  exclusive `DIS_<infection>` **index-infection-type** set used to classify the infection
+  an antibacterial trial enrolled against. `DIS_PNEUMONIA` is the general comorbidity
+  / co-infection flag for papers that record pneumonia without classifying it as hospital-acquired
+  or ventilator-associated, and it belongs to the medical-history family alongside
+  `DIS_DIAB` and `DIS_HYPERT`. The founding model uses it in exactly that sense --
+  pneumonia as a secondary infection prolonging vancomycin therapy, not as the enrolment
+  indication. Do not substitute `DIS_HABP` / `DIS_VABP` when the source does not state
+  the acquisition setting, and do not use `DIS_PNEUMONIA` as a catch-all parent of
+  those two: a paper that classifies its pneumonia arms should use the specific columns
+  so the strata stay separable.'
+gloss: canonical for pneumonia comorbidity / co-infection indicator
+section: Comorbidities

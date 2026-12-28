@@ -1,0 +1,23 @@
+names:
+- DOSE_RINGERACETATE_MLKGMIN
+type: continuous
+scope: specific
+units: mL/kg/min
+description: 'Rate at which Ringer''s acetate (a buffered crystalloid infusion fluid)
+  is infused intravenously, divided by body weight, for the infusion experiment the
+  record belongs to. A design covariate of volume-kinetic models: it is fixed for
+  one infusion, and a subject who receives several infusions on separate occasions
+  takes a separate value for each.'
+example_models: Hahn_2016_ringerAcetate.R
+notes: 'Reference: used algebraically. Hahn 2016 enters it as a power term on the
+  central fluid space normalised to the cohort mean 0.82 mL/kg/min, `Vc = tvVc * (DOSE_RINGERACETATE_MLKGMIN
+  / 0.82)^0.385` (the measured mean in the deposited data is 0.825); studied range
+  0.31-1.66 mL/kg/min. Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>`
+  family (cf. `DOSE_UFH_UH`, a rate in absolute units per hour). A covariate column
+  is needed because the infusion rate of a dosing record is not readable inside `model()`;
+  it must agree with the `rate` of the infusion record divided by the subject''s weight.
+  Specific scope; a later volume-kinetic model of a different crystalloid (lactated
+  Ringer''s, 0.9 % saline) should register its own `DOSE_<fluid>_MLKGMIN` sibling
+  rather than reuse this one, because the effect is fluid-specific.'
+gloss: canonical for the infusion rate of Ringer's acetate per kg body weight
+section: Drug exposure metrics

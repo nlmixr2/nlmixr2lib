@@ -1,0 +1,17 @@
+names:
+- a_portal
+role: Portal-vein blood compartment on the PBPK organ-amount namespace, collecting
+  splanchnic venous outflow and delivering it to the liver alongside the hepatic artery.
+  The amount-namespace sibling of the bare `portal` root, exactly as `a_venous` is
+  to `venous`; use `a_portal` in a mass-balance PBPK model whose other states are
+  `a_<organ>` amounts, and `portal` in a concentration-state model.
+source_aliases:
+- alias: C_pv
+  note: '`C_pv`, `PV`.'
+  from: header
+- alias: PV
+  note: '`C_pv`, `PV`.'
+  from: header
+example_models: CherkaouiRbati_2017_midazolam_qsp.R
+gloss: canonical PBPK portal-vein compartment
+section: PBPK organ-amount compartments (a_<organ> namespace)

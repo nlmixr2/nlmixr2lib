@@ -44,6 +44,8 @@ Ollier_2015_ropivacaine <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("lkdiss")
+
   compartmentData <- list(
     depot = list(analyte = "ropivacaine", units = "umol", specimen = "administration site", verified = FALSE),
     central = list(analyte = "ropivacaine", units = "umol", specimen = "plasma", verified = FALSE),

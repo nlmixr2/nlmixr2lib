@@ -1,0 +1,16 @@
+names:
+- lmtt_infant
+type: log-transformed-pk
+role: 'Mean transit absorption time of the breastfed infant in a mother-to-infant
+  dyad model, when the infant''s absorption is not scaled from the mother''s but taken
+  from a separate paediatric source. Uses the `_infant` suffix in the same sense as
+  the `infant_<canonical>` compartment namespace and the `WT_INFANT` / `AGE_INFANT`
+  covariates: it marks the quantity as belonging to the dyad PARTNER rather than to
+  the modelled subject, whose own mean transit time is the plain `lmtt`.'
+example_models: Wattanakul_2024_primaquine_motherinfant.R
+notes: Any other canonical parameter that a dyad model must carry separately for the
+  infant partner takes the same `_infant` suffix; parameters that are merely SCALED
+  from the mother's (allometric clearances and volumes) do not get their own `ini()`
+  name at all, because they are derived inside `model()`.
+gloss: canonical log-transformed breastfed-infant mean transit time
+section: Paper-named mechanistic parameters

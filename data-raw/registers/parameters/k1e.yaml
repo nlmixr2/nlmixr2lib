@@ -1,0 +1,36 @@
+names:
+- k1e
+type: paper-named-param
+role: First-order rate constant (1 / time) carrying the driving concentration INTO
+  an effect compartment whose loss rate is a separate parameter, `d effect / dt =
+  k1e * Cc - ke0 * effect`. With `k1e = ke0` this reduces to the standard [[ke0]]
+  form; with `k1e != ke0` the effect-site quantity equilibrates to `(k1e / ke0) *
+  Cc` rather than to `Cc`, so an `IC50` / `EC50` acting on it is expressed on that
+  scaled quantity. `ke0` keeps its role as the loss rate, which alone sets the equilibration
+  time constant (`log(2) / ke0`). Inside `model()` the bare name is `k1e`; the log-transformed
+  `lk1e` carries the `ini()` typical value and its IIV partner is `etalk1e`. A covariate
+  that changes drug delivery to the effect site without changing its potency (a transporter
+  genotype, a barrier inhibitor) acts on `k1e`.
+source_aliases:
+- alias: ke1
+  note: '`ke1` (input) with `ke2` (loss, maps to `ke0`) -- Zhou 2026 Table 1 and Supplementary
+    Data 1 (`ddt_Ce = ke1 * Cc - ke2 * Ce`).'
+  from: bullet
+- alias: K1E
+  note: '`K1E`, `k1e` -- the NONMEM effect-link notation (rate from compartment 1
+    into the effect compartment).'
+  from: bullet
+example_models:
+- Zhou_2026_gabapentin.R
+- Groenendaal_2007_morphine_rat_eeg.R
+notes: Not named `ke1` / `ke2` because those read as elimination rate constants and
+  are already used for unrelated rates in shipped models (`Valade_2015_emtricitabine.R`
+  seminal-plasma elimination, `DoldanMartelli_2013_EGF_IFN_chimera.R` internalization).
+  Distinct from [[ke12]] (with `ke21`), which exchange drug between two effect compartments,
+  and from the pseudo-partition form `ke0 * (ppc * Cc - effect)` ([[ppc]]); the latter
+  is the same steady-state scaling reparameterised, and a source that estimates the
+  input rate itself (with IIV or a covariate on it) keeps `k1e` rather than being
+  converted.
+gloss: canonical effect-compartment input rate constant, when input and loss rates
+  differ
+section: Paper-named mechanistic parameters
