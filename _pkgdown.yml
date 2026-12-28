@@ -4000,6 +4000,8 @@ navbar:
         href: articles/Schoemaker_1996_low_molecular_weight_heparin_modeling.html
       - text: "Damoctocog rurioctocog (Solms 2020)"
         href: articles/Solms_2020_damoctocog_rurioctocog.html
+      - text: "DamoctocogAlfaPegol (Benson 2021)"
+        href: articles/Benson_2021_extendedHalfLifeFviii.html
       - text: "Danicopan (Chen 2026)"
         href: articles/Chen_2026_danicopan.html
       - text: "Danirixin (LlanosPaez 2021)"
@@ -5202,6 +5204,8 @@ navbar:
         href: articles/Byun_2024_tmdd_approximations.html
       - text: "Eflornithine rat (Jansson 2008)"
         href: articles/Jansson_2008_eflornithine.html
+      - text: "EfmoroctocogAlfa (Benson 2021)"
+        href: articles/Benson_2021_extendedHalfLifeFviii.html
       - text: "EfmoroctocogAlfa (Morfini 2024)"
         href: articles/Morfini_2024_efmoroctocogAlfa.html
       - text: "EfmoroctocogAlfa 1cmt (Morfini 2024)"
@@ -13628,6 +13632,8 @@ navbar:
         href: articles/Wang_2015_rucaparib.html
       - text: "Rupatadine (Santamaria 2017)"
         href: articles/Santamaria_2017_rupatadine.html
+      - text: "RurioctocogAlfaPegol (Benson 2021)"
+        href: articles/Benson_2021_extendedHalfLifeFviii.html
       - text: "Rutin human (DominguezMore 2024)"
         href: articles/DominguezMore_2024_rutin_physalis.html
       - text: "Rutin rabbit (DominguezMore 2024)"
@@ -15922,6 +15928,8 @@ navbar:
         href: articles/Spinosa_2026_bispecific_mpbpk.html
       - text: "TuroctocogAlfa (Tiede 2021)"
         href: articles/Tiede_2021_turoctocogAlfa.html
+      - text: "TuroctocogAlfaPegol (Benson 2021)"
+        href: articles/Benson_2021_extendedHalfLifeFviii.html
       - text: "TuroctocogAlfaPegol cyno (Rode 2018)"
         href: articles/Rode_2018_turoctocogAlfaPegol.html
       - text: "TuroctocogAlfaPegol human (Rode 2018)"
@@ -17658,6 +17666,7 @@ articles:
   - articles/Benson_2010_reboxetine_hnet_binding
   - articles/Benson_2014_PF04457845_qsp
   - articles/Benson_2017_cholesterol_qsp
+  - articles/Benson_2021_extendedHalfLifeFviii
   - articles/Benzekry_2024_sunitinib_mouse
   - articles/Benzine_2017_hcv_replicase_complex
   - articles/BeraldiMagalhaes_2021_ethambutol

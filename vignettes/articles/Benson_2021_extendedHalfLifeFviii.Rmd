@@ -1,0 +1,458 @@
+---
+title: "Extended half-life FVIII prophylaxis and bleeding (Benson 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Extended half-life FVIII prophylaxis and bleeding (Benson 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Benson 2021 built a pharmacodynamic-pharmacokinetic (PD-PK) decision model
+to compare four extended half-life (EHL) factor VIII products for prophylaxis
+in adolescents and adults with severe haemophilia A. Each product gets its own
+model file. All four share the same bleed-rate layer and differ only in the
+one-compartment PK parameters and the dosing regimen:
+
+```{r model-names}
+model_names <- c(
+  "turoctocog alfa pegol" = "Benson_2021_turoctocogAlfaPegol",
+  "rurioctocog alfa pegol" = "Benson_2021_rurioctocogAlfaPegol",
+  "efmoroctocog alfa" = "Benson_2021_efmoroctocogAlfa",
+  "damoctocog alfa pegol" = "Benson_2021_damoctocogAlfaPegol"
+)
+mods <- lapply(model_names, readModelDb)
+```
+
+* Citation: `r rxode2::rxode(readModelDb("Benson_2021_turoctocogAlfaPegol"))$reference`
+* Description (turoctocog alfa pegol): `r rxode2::rxode(readModelDb("Benson_2021_turoctocogAlfaPegol"))$description`
+* Article: <https://doi.org/10.2147/CEOR.S280574>
+* Supplement (Supporting information, Tables S1-S7):
+  <https://www.dovepress.com/get_supplementary_file.php?f=280574.docx>
+
+The model has two layers:
+
+1. **PK.** FVIII activity after intravenous doses follows a one-compartment
+   model. Clearance and the steady-state volume (Vss) per kg body weight are
+   the summary of product characteristics (SmPC) values in Table 1, weighted
+   across patients aged 12-17 and >= 18 years. They were inputs to the
+   decision model, not fitted by the authors, so they are wrapped in `fixed()`
+   and carry no between-subject variability. At steady state the model is the
+   paper's Equation 2,
+   `C(t) = D * IR * exp(-t/MRT) / (1 - exp(-tau/MRT))` with `IR = 1/Vss` and
+   `MRT = Vss/CL`.
+2. **Bleed rate.** The annualised bleeding rate (ABR) is a step function of
+   FVIII activity over five categories (<= 1%, > 1-5%, > 5-20%, > 20-50%,
+   > 50%). The 15 rates are from three negative binomial regressions (all,
+   spontaneous and traumatic bleeds) of the pathfinder 2 bleeds on hourly
+   predicted FVIII activity, with the days spent in each category as the
+   exposure offset (Supplementary Table S1). The states `cumhaz_bleed`,
+   `cumhaz_bleed_spont` and `cumhaz_bleed_trauma` integrate the rates over
+   time, so their increment over an interval is the expected number of bleeds
+   in it.
+
+The economic layers of the paper (UK mortality, 3.5% discounting, FVIII and
+resource costs, utilities) are outside the model; the validation below works
+on the bleed outputs only.
+
+# Population
+
+The bleed-rate layer was fitted to the 186 adolescents and adults (>= 12 years)
+with severe haemophilia A (FVIII < 1%) of the pathfinder 2 phase III trial of
+turoctocog alfa pegol (main phase and first extension; Supplementary Table S1).
+All were previously treated patients without inhibitors. FVIII activity was not
+measured often in the trial, so it was predicted hourly from each patient's
+dosing diary: with individual clearance and volume for the patients in the
+pharmacokinetic sub-study, and with weight-scaled pathfinder 1 population
+values for the others (Supplementary Equations S1-S2, Table S3). The paper
+does not tabulate the pathfinder 2 demographics. The decision model enters
+males at age 12 and follows them for 70 years; adolescents and adults were not
+distinguished. The authors assume that the turoctocog alfa pegol relationship
+between FVIII activity and bleeding also holds for the three comparators.
+
+# Source trace
+
+```{r source-trace, echo = FALSE}
+tibble::tribble(
+  ~Item, ~Source,
+  "One-compartment PK, steady-state profile", "Methods 'PK Modeling', Equation 2",
+  "lcl, lvc: turoctocog alfa pegol 1.41 mL/h/kg, 37.41 mL/kg", "Table 1 (SmPC, ref. 26)",
+  "lcl, lvc: rurioctocog alfa pegol 2.29 mL/h/kg, 44.31 mL/kg", "Table 1 (SmPC, ref. 27)",
+  "lcl, lvc: efmoroctocog alfa 2.21 mL/h/kg, 54.05 mL/kg", "Table 1 (SmPC, ref. 28)",
+  "lcl, lvc: damoctocog alfa pegol 1.50 mL/h/kg, 37.60 mL/kg", "Table 1 (SmPC, ref. 29)",
+  "Base-case regimens (dose, interval)", "Table 1; Methods 'Bleeding Episodes' for the damoctocog alfa pegol arms",
+  "Low- and high-dose regimens", "Table 6",
+  "FVIII activity categories and boundaries", "Methods 'PD Modeling'",
+  "labr_bleed_* (13.21, 5.43, 4.05, 2.48, 1.19 /year)", "Supplementary Table S1, 'All bleeds'",
+  "labr_spont_* (9.71, 3.87, 2.41, 1.38, 0.63 /year)", "Supplementary Table S1, 'Spontaneous bleeds'",
+  "labr_trauma_* (4.36, 1.60, 1.64, 1.11, 0.54 /year)", "Supplementary Table S1, 'Traumatic bleeds'",
+  "Expected bleeds = time in category x category ABR", "Methods 'Bleeding Episodes'",
+  "Time in each category over 28 days (validation)", "Supplementary Table S4",
+  "Bleeds over 70 years, base case (validation)", "Table 4",
+  "Bleeds over 70 years, dose scenarios (validation)", "Table 6"
+) |>
+  knitr::kable()
+```
+
+# Regimens
+
+The base case uses the midpoint of each SmPC dosing range (Table 1). Table 6
+adds a low- and a high-dose regimen for the three comparators; turoctocog alfa
+pegol has a single SmPC regimen. For damoctocog alfa pegol the base-case
+efficacy is that of the twice-weekly regimen; the every-5-day and every-7-day
+regimens enter only the cost calculation in the paper.
+
+```{r regimens}
+regimens <- tibble::tribble(
+  ~product, ~scenario, ~dose, ~tau,
+  "turoctocog alfa pegol", "base", 50, 96,
+  "rurioctocog alfa pegol", "base", 45, 84,
+  "efmoroctocog alfa", "base", 50, 96,
+  "damoctocog alfa pegol", "base", 35, 84,
+  "rurioctocog alfa pegol", "low", 40, 96,
+  "rurioctocog alfa pegol", "high", 50, 72,
+  "efmoroctocog alfa", "low", 25, 120,
+  "efmoroctocog alfa", "high", 65, 72,
+  "damoctocog alfa pegol", "low", 30, 84,
+  "damoctocog alfa pegol", "high", 60, 120
+) |>
+  mutate(regimen = paste0(product, ", ", dose, " IU/kg q", tau, "h (", scenario, ")"))
+knitr::kable(regimens |> select(product, scenario, dose, tau))
+```
+
+# Simulation
+
+The decision model works with one 28-day cycle at steady state that starts
+at a dose. Each regimen is simulated for at least eight weeks to reach steady
+state (the longest half-life, efmoroctocog alfa, is about 17 h), and the
+28-day window then starts at the first dose time on or after 1344 h. Activity
+is recorded hourly, as in the paper.
+
+```{r simulate}
+cycle <- 28 * 24
+
+simulate_regimen <- function(row) {
+  start <- row$tau * ceiling(1344 / row$tau)
+  ev <- rxode2::et(
+    amt = row$dose, ii = row$tau,
+    addl = ceiling((start + cycle) / row$tau),
+    cmt = "central"
+  ) |>
+    rxode2::et(seq(start, start + cycle, by = 1), cmt = "central")
+  sim <- rxode2::rxSolve(mods[[row$product]], ev, returnType = "data.frame")
+  sim |>
+    filter(time >= start) |>
+    mutate(time_cycle = time - start, regimen = row$regimen,
+           product = row$product, scenario = row$scenario,
+           dose = row$dose, tau = row$tau)
+}
+
+sim <- bind_rows(lapply(seq_len(nrow(regimens)), function(i) simulate_regimen(regimens[i, ])))
+```
+
+## Steady-state profile against Equation 2
+
+The ODE solution should reproduce the closed form of Equation 2 to numerical
+precision, as both use the same parameters.
+
+```{r eq2}
+th <- bind_rows(lapply(names(mods), function(p) {
+  ini <- rxode2::rxode(mods[[p]])$theta
+  tibble::tibble(product = p, cl_tab1 = exp(ini[["lcl"]]), vss_tab1 = exp(ini[["lvc"]]))
+}))
+eq2 <- sim |>
+  left_join(th, by = "product") |>
+  mutate(
+    mrt = vss_tab1 / cl_tab1,
+    tad = time_cycle %% tau,
+    c_eq2 = dose / vss_tab1 * exp(-tad / mrt) / (1 - exp(-tau / mrt)),
+    rel_err = abs(Cc - c_eq2) / c_eq2
+  )
+eq2 |>
+  group_by(regimen) |>
+  summarise(max_rel_err = max(rel_err)) |>
+  knitr::kable(digits = 6)
+stopifnot(max(eq2$rel_err) < 1e-4)
+```
+
+```{r profile-plot, fig.width = 7, fig.height = 4.5}
+sim |>
+  filter(scenario == "base") |>
+  ggplot(aes(time_cycle / 24, 100 * Cc, colour = product)) +
+  geom_hline(yintercept = c(1, 5, 20, 50), linetype = "dashed", colour = "grey60") +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Day of the 28-day cycle", y = "FVIII activity (%)", colour = NULL,
+       title = "Steady-state FVIII activity, base-case regimens",
+       caption = "Dashed lines: category boundaries at 1, 5, 20 and 50%.") +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Time in each FVIII category (Supplementary Table S4)
+
+```{r table-s4}
+category_levels <- c("<=1%", ">1-5%", ">5-20%", ">20-50%", ">50%")
+time_in_cat <- sim |>
+  filter(scenario == "base", time_cycle < cycle) |>
+  mutate(category = cut(100 * Cc, c(-Inf, 1, 5, 20, 50, Inf),
+                        labels = category_levels, right = TRUE)) |>
+  count(product, category, .drop = FALSE) |>
+  group_by(product) |>
+  mutate(sim_pct = 100 * n / sum(n)) |>
+  ungroup()
+
+published_s4 <- tibble::tribble(
+  ~product, ~`<=1%`, ~`>1-5%`, ~`>5-20%`, ~`>20-50%`, ~`>50%`,
+  "turoctocog alfa pegol", 0, 7, 39, 26, 28,
+  "rurioctocog alfa pegol", 0, 30, 32, 21, 17,
+  "efmoroctocog alfa", 0, 25, 35, 23, 17,
+  "damoctocog alfa pegol", 0, 11, 42, 27, 20
+) |>
+  pivot_longer(-product, names_to = "category", values_to = "published_pct")
+
+s4 <- time_in_cat |>
+  mutate(category = as.character(category)) |>
+  left_join(published_s4, by = c("product", "category")) |>
+  mutate(diff_pct_points = sim_pct - published_pct)
+s4 |>
+  select(product, category, sim_pct, published_pct) |>
+  pivot_wider(names_from = category, values_from = c(sim_pct, published_pct)) |>
+  knitr::kable(digits = 1, caption = "Percentage of the 28-day cycle in each FVIII category: simulated vs Table S4.")
+stopifnot(max(abs(s4$diff_pct_points)) < 2)
+```
+
+Every category is within 2 percentage points of Table S4. The largest
+difference, turoctocog alfa pegol at > 1-5% (8.3% against 7%) and > 5-20%
+(37.5% against 39%), comes from the hourly grid: its trough of about 3.7%
+sits close to the 5% boundary, and a one-hour shift in where the grid falls
+moves about 1% of the cycle between those two categories.
+
+# Expected bleeds (Tables 4 and 6)
+
+The ABR of each regimen is the increment of the cumulative-intensity states
+over the 28-day cycle, scaled to a year of 365.25 days. Tables 4 and 6 report
+bleeds per patient over 70 years after UK all-cause mortality and 3.5% annual
+discounting, which the paper does not tabulate. That horizon factor is the same
+for every regimen, so the regimens are compared as ratios to turoctocog alfa
+pegol.
+
+```{r expected-abr}
+abr <- sim |>
+  group_by(regimen, product, scenario) |>
+  summarise(
+    abr_all = (last(cumhaz_bleed) - first(cumhaz_bleed)) * 365.25 * 24 / cycle,
+    abr_spont = (last(cumhaz_bleed_spont) - first(cumhaz_bleed_spont)) * 365.25 * 24 / cycle,
+    abr_trauma = (last(cumhaz_bleed_trauma) - first(cumhaz_bleed_trauma)) * 365.25 * 24 / cycle,
+    .groups = "drop"
+  )
+
+published_bleeds <- tibble::tribble(
+  ~product, ~scenario, ~pub_all, ~pub_traumatic, ~pub_spontaneous,
+  "turoctocog alfa pegol", "base", 75.09, 44.67, 30.41,
+  "rurioctocog alfa pegol", "base", 93.24, 59.49, 34.03,
+  "efmoroctocog alfa", "base", 90.97, 57.32, 33.80,
+  "damoctocog alfa pegol", "base", 81.52, 49.19, 32.41,
+  "rurioctocog alfa pegol", "low", 117.77, 78.59, 41.33,
+  "rurioctocog alfa pegol", "high", 80.68, 49.33, 31.43,
+  "efmoroctocog alfa", "low", 150.95, 103.43, 51.99,
+  "efmoroctocog alfa", "high", 66.09, 37.88, 28.11,
+  "damoctocog alfa pegol", "low", 86.69, 53.13, 33.70,
+  "damoctocog alfa pegol", "high", 84.10, 52.90, 31.37
+)
+
+ratio_to_ref <- function(x) x / x[1]
+cmp <- regimens |>
+  select(regimen, product, scenario) |>
+  left_join(abr, by = c("regimen", "product", "scenario")) |>
+  left_join(published_bleeds, by = c("product", "scenario")) |>
+  mutate(
+    sim_all = ratio_to_ref(abr_all),
+    pub_all = ratio_to_ref(pub_all),
+    sim_spont = ratio_to_ref(abr_spont),
+    pub_traumatic = ratio_to_ref(pub_traumatic),
+    sim_trauma = ratio_to_ref(abr_trauma),
+    pub_spontaneous = ratio_to_ref(pub_spontaneous),
+    horizon_factor = published_bleeds$pub_all[match(paste(product, scenario),
+      paste(published_bleeds$product, published_bleeds$scenario))] / abr_all
+  )
+
+cmp |>
+  select(regimen, abr_all, abr_spont, abr_trauma) |>
+  knitr::kable(digits = 3, caption = "Simulated steady-state ABR per regimen (bleeds/year).")
+
+cmp |>
+  select(regimen, sim_all, pub_all, sim_spont, pub_traumatic, sim_trauma, pub_spontaneous) |>
+  knitr::kable(digits = 3, caption = paste(
+    "Bleeds relative to turoctocog alfa pegol: simulated ABR ratio vs ratio of",
+    "the published 70-year totals (Tables 4 and 6). Note the column pairing:",
+    "the Table S1 spontaneous rates track the published traumatic totals, and",
+    "vice versa."
+  ))
+```
+
+All-bleed ratios agree with Tables 4 and 6 to within 1.5% for every regimen:
+
+```{r ratio-checks}
+stopifnot(
+  max(abs(cmp$sim_all / cmp$pub_all - 1)) < 0.015,
+  max(abs(cmp$sim_spont / cmp$pub_traumatic - 1)) < 0.015,
+  max(abs(cmp$sim_trauma / cmp$pub_spontaneous - 1)) < 0.02
+)
+```
+
+**The spontaneous and traumatic labels are swapped between Supplementary
+Table S1 and Tables 4 and 6.** The ratios computed from the Table S1
+*spontaneous* rates match the published *traumatic* totals for all ten
+regimens, and the Table S1 *traumatic* rates match the published *spontaneous*
+totals. The absolute numbers swap the same way: for turoctocog alfa pegol the
+simulated spontaneous and traumatic ABRs are about 1.78 and 1.20 bleeds/year,
+while the published 70-year totals are 44.67 traumatic and 30.41 spontaneous.
+Both sum to the same total. The model keeps the labels of Table S1, the table
+that prints the regression estimates. Two things support those labels: the
+Table S1 spontaneous rate falls about 15-fold between <= 1% and > 50% FVIII,
+twice as steeply as the traumatic rate, as expected for bleeds with no
+external cause; and the same steep fall of spontaneous ABR with FVIII activity
+appears in the turoctocog alfa analysis of Tiede 2021 (see
+`Tiede_2021_turoctocogAlfa`). The text statement that turoctocog alfa pegol
+reduced spontaneous bleeds by 6-11% comes from the Table 4 column, and with
+the Table S1 labels that reduction belongs to traumatic bleeds.
+
+The horizon factor, published all-bleed total divided by the simulated ABR,
+is close to constant, which confirms that Tables 4 and 6 are the steady-state
+ABR times a common discounted life expectancy:
+
+```{r horizon}
+cmp |>
+  select(regimen, horizon_factor) |>
+  knitr::kable(digits = 2, caption = "Published 70-year all-bleed total / simulated ABR (discounted years at risk).")
+stopifnot(
+  abs(median(cmp$horizon_factor) - 25.5) < 0.5,
+  diff(range(cmp$horizon_factor)) / median(cmp$horizon_factor) < 0.02
+)
+```
+
+# PKNCA validation
+
+PKNCA on one steady-state dosing interval per regimen, simulated with a
+steady-state dose (`ss = 1`) and no dose at the end of the interval, so the
+last sample is the pre-dose trough. Table 1 gives clearance and Vss, so the
+reference values follow from them: `AUCtau = D / CL`,
+`Cmax,ss = D / Vss / (1 - exp(-tau CL / Vss))`,
+`Cmin,ss = Cmax,ss * exp(-tau CL / Vss)` and `t1/2 = ln(2) Vss / CL`.
+
+```{r pknca}
+simulate_ss_interval <- function(row) {
+  ev <- rxode2::et(amt = row$dose, ii = row$tau, ss = 1, cmt = "central") |>
+    rxode2::et(seq(0, row$tau, by = 0.25), cmt = "central")
+  rxode2::rxSolve(mods[[row$product]], ev, returnType = "data.frame") |>
+    mutate(regimen = row$regimen)
+}
+sim_ss <- bind_rows(lapply(seq_len(nrow(regimens)), function(i) simulate_ss_interval(regimens[i, ])))
+
+conc_df <- sim_ss |>
+  filter(!is.na(Cc)) |>
+  select(regimen, time, Cc)
+dose_df <- regimens |>
+  transmute(regimen, time = 0, amt = dose)
+
+intervals <- regimens |>
+  transmute(
+    regimen, start = 0, end = tau,
+    cmax = TRUE, cmin = TRUE, auclast = TRUE, half.life = TRUE
+  )
+
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_df, Cc ~ time | regimen),
+  PKNCA::PKNCAdose(dose_df, amt ~ time | regimen),
+  intervals = intervals
+))
+
+reference_nca <- regimens |>
+  select(regimen, product, dose, tau) |>
+  left_join(th, by = "product") |>
+  mutate(
+    k = cl_tab1 / vss_tab1,
+    auclast = dose / cl_tab1,
+    cmax = dose / vss_tab1 / (1 - exp(-k * tau)),
+    cmin = cmax * exp(-k * tau),
+    half.life = log(2) / k
+  ) |>
+  select(regimen, auclast, cmax, cmin, half.life)
+
+nlmixr2lib::ncaComparisonTable(
+  simulated = nca,
+  reference = reference_nca,
+  by = "regimen",
+  params = c("cmax", "cmin", "auclast", "half.life"),
+  units = c(cmax = "IU/mL", cmin = "IU/mL", auclast = "h*IU/mL", half.life = "h"),
+  tolerance_pct = 20
+) |>
+  knitr::kable(caption = "Simulated steady-state NCA vs values implied by Table 1. * differs by >20%.")
+
+nca_long <- as.data.frame(nca) |>
+  filter(PPTESTCD %in% c("cmax", "cmin", "auclast", "half.life")) |>
+  select(regimen, PPTESTCD, PPORRES) |>
+  left_join(
+    reference_nca |> pivot_longer(-regimen, names_to = "PPTESTCD", values_to = "ref"),
+    by = c("regimen", "PPTESTCD")
+  )
+stopifnot(max(abs(nca_long$PPORRES / nca_long$ref - 1)) < 0.01)
+```
+
+The simulated NCA agrees with the values implied by Table 1 to within 1%
+for every regimen.
+
+# Assumptions and deviations
+
+- **Spontaneous and traumatic labels.** Table S1 and Tables 4 and 6 disagree
+  on which regression is spontaneous and which is traumatic (see above). The
+  model keeps the Table S1 labels. A user who wants the decision-model outputs
+  of the paper should read `cumhaz_bleed_spont` as the paper's "traumatic"
+  column and `cumhaz_bleed_trauma` as its "spontaneous" column. The two
+  bleed-type disutilities of the paper's QALY calculation are affected the same
+  way; costs are not, because they depend on all bleeds.
+- **PK is not a population model.** Clearance and Vss are the SmPC typical
+  values of Table 1 and were not estimated in this paper. No between-subject
+  variability or residual error exists for them, and none is added.
+- **No endogenous FVIII.** Equation 2 has no baseline term. The paper capped
+  activity at each patient's own baseline only when estimating activity for the
+  regression, not in the decision model.
+- **Equation 1 typesetting.** Equation 1 prints `C(t) = (D/V)^(e^-kt)`; the
+  one-compartment bolus solution it describes, and that Equation 2 extends to
+  steady state, is `C(t) = (D/V) e^-kt`. Equation 1 was used only to predict
+  activity in the pathfinder 2 data and is not part of the packaged model.
+- **Year length.** The paper does not state how an annual rate becomes an hourly
+  one; the model uses 365.25 days of 24 h. The validation is on ratios and is
+  insensitive to the choice.
+- **Category boundaries.** Each category includes its upper bound (<= 1%,
+  > 1-5% and so on), following the labels of Table S1.
+- **Negative binomial dispersion.** The overdispersion of the three
+  regressions is not reported, so the model gives expected bleed counts only
+  and has no observation model. Subject ID was a cluster variable for the
+  standard errors and has no random effect to carry.
+- **Pathfinder 1 population PK not packaged here.** Supplementary Table S3
+  gives the pathfinder 1 turoctocog alfa pegol model the authors used to
+  predict activity in patients outside the PK sub-study (CL 0.122 L/h and V
+  3.16 L at 70 kg, allometric exponents fixed at 0.75 and 1). The same
+  pathfinder 1 fit, with its between-subject variability, is already packaged
+  as `Rode_2018_turoctocogAlfaPegol_human` (1.7 mL/h/kg and 45 mL/kg, against
+  0.122 / 70 = 1.74 mL/h/kg and 3.16 / 70 = 45.1 mL/kg here).
+- **Damoctocog alfa pegol arms.** The base-case bleed outputs use the
+  twice-weekly regimen for all patients, as the paper did; its every-5-day
+  (23.1%) and every-7-day (14.5%) shares affect only product costs.
+- **Economic layers.** Costs, utilities, mortality and discounting are not
+  part of the model.
+- No erratum or correction to Benson 2021 is listed in Europe PMC or
+  PubMed (checked 2026-12-26).
