@@ -1,0 +1,367 @@
+---
+title: "RUC-4 (Kereiakes 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{RUC-4 (Kereiakes 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Kereiakes_2020_ruc4"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Kereiakes_2020_ruc4"))$description`
+* Article: <https://doi.org/10.1161/JAHA.120.016552>
+
+RUC-4 is a second-generation small-molecule glycoprotein IIb/IIIa (integrin
+alphaIIbbeta3) inhibitor designed for subcutaneous point-of-care treatment of
+ST-segment-elevation myocardial infarction. This phase 1 dose-escalation study
+(NCT03844191) characterised its whole-blood pharmacokinetics and its
+pharmacodynamic effect, inhibition of platelet aggregation (IPA) in response to
+20 umol/L ADP, after a single subcutaneous dose.
+
+The sequential population PK/PD model is a two-compartment disposition model
+with first-order lagged subcutaneous absorption, driving a direct sigmoidal
+Emax relationship for IPA (no effect compartment). Whole-blood RUC-4
+concentrations and IPA share the same time course because the response is
+direct.
+
+# Population
+
+The analysis set comprised 38 RUC-4-treated subjects (14 healthy volunteers and
+24 patients with stable coronary artery disease receiving aspirin); 6 placebo
+subjects were excluded from the PK/PD analysis. Eligible subjects were 18-75
+years old, weighed 52-120 kg, and had a body mass index of 18-40 kg/m^2. Mean
+(SD) weight was 84.3 (14.5) kg in healthy volunteers and 90.0 (19.6) kg in the
+stable-CAD cohort; median age was 45.1 and 65.0 years, respectively; 31.8% of
+subjects were women (Kereiakes 2020, Table 2). Single subcutaneous doses of
+0.040, 0.050, or 0.075 mg/kg were given in the deltoid. The dose-expansion arm
+deliberately enrolled low-weight (52-72 kg) and high-weight (100-120 kg)
+subjects at 0.075 mg/kg to probe the weight effect on exposure.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Kereiakes_2020_ruc4")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Kereiakes_2020_ruc4.R`. The table below
+collects them in one place for review. Point estimates are geometric means of
+the individual (post-hoc) estimates of the final model including all subjects
+(Kereiakes 2020, supplement Tables S6 and S7); the main-text PK/PD modeling
+paragraph reports the same values.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` (Ka)                | 0.135 /min | Table S6; main text |
+| `ltlag` (Tlag)            | 2.84 min | Table S6 (main text 2.85) |
+| `lvc` (Vc/F)              | 48.4 L | Table S6; main text |
+| `lvp` (Vp/F)              | 221 L | Table S6; main text |
+| `lcl` (CL/F)              | 0.485 L/min | Table S6; main text |
+| `lq` (CLd/F, Q/F)         | 0.527 L/min | Table S6; main text |
+| `e_wt_cl_q`               | 0.420 | Table S6 'Weight exponent on clearances' |
+| `e_wt_vc_vp`              | 0.384 | Table S6 'Weight exponent on volumes' |
+| `lemax` (Emax)            | 100% (fixed) | main text PK/PD paragraph |
+| `lec50` (C50)             | 33.9 ng/mL | Table S7; main text |
+| `hill` (gamma)            | 1.31 | Table S7; main text |
+| `propSd` (PK)             | 0.174 | main text (residual variability 17.4%) |
+| `propSd_ipa` (PD)         | 0.31 | main text (residual variability ~31%) |
+| IIV (all etas)            | geometric CV% | Tables S6/S7 (see Assumptions) |
+| `d/dt(depot/central/peripheral1)` | n/a | 2-compartment, first-order lagged SC absorption |
+| `ipa = emax*Cc^hill/(ec50^hill+Cc^hill)` | n/a | direct sigmoidal Emax (main text) |
+
+# Virtual cohort
+
+Original observed data are not publicly available. The cohort below samples body
+weight to approximate the published trial demographics (mean ~87 kg, SD ~16 kg,
+truncated to the 52-120 kg eligibility window) and gives single subcutaneous
+doses at 0.050 and 0.075 mg/kg. Weights are drawn with R's RNG (reproducible
+across machines); the between-subject random effects are drawn by rxode2.
+
+```{r cohort}
+set.seed(74)
+
+n_per_arm <- 150L # <= 200 per arm
+
+draw_weight <- function(n) {
+  w <- numeric(0)
+  while (length(w) < n) {
+    cand <- rnorm(2 * n, mean = 87, sd = 16)
+    cand <- cand[cand >= 52 & cand <= 120]
+    w <- c(w, cand)
+  }
+  w[seq_len(n)]
+}
+
+# Dense early grid (steep absorption/distribution) then out to 24 h.
+obs_grid <- sort(unique(c(
+  seq(0, 120, by = 2),
+  seq(120, 480, by = 10),
+  seq(480, 1440, by = 30)
+)))
+
+make_arm <- function(dose_mgkg, id_offset) {
+  subj <- tibble(
+    id = id_offset + seq_len(n_per_arm),
+    WT = draw_weight(n_per_arm),
+    dose_mgkg = dose_mgkg,
+    arm = paste0(format(dose_mgkg, nsmall = 3), " mg/kg")
+  )
+  dos <- subj |>
+    mutate(time = 0, amt = dose_mgkg * WT, evid = 1L,
+           cmt = "depot", dvid = NA_integer_)
+  obs <- tidyr::crossing(subj, time = obs_grid) |>
+    mutate(amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L)
+  dplyr::bind_rows(dos, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events <- dplyr::bind_rows(
+  make_arm(0.050, id_offset = 0L),
+  make_arm(0.075, id_offset = 1000L)
+) |>
+  as.data.frame()
+
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Kereiakes_2020_ruc4")
+
+sim <- rxode2::rxSolve(mod, events = events, keep = c("WT", "arm")) |>
+  as.data.frame()
+
+# Far-tail concentrations can dip into integrator noise of order 1e-9 ng/mL;
+# assert the excursion is negligible, then floor at zero before NCA.
+stopifnot(min(sim$Cc, na.rm = TRUE) > -1e-3)
+sim$Cc <- pmax(sim$Cc, 0)
+```
+
+# Replicating Figure 3: mean concentration-time profile
+
+Kereiakes 2020 Figure 3 shows mean whole-blood RUC-4 concentration-time profiles
+by dose on a semi-log scale, peaking by ~15 minutes and declining thereafter.
+The typical-value profile (random effects zeroed) at the ~85 kg population centre
+is shown below, with the reported group-mean concentrations for the 0.075 mg/kg
+cohort (excluding the single outlier subject 2019) overlaid.
+
+```{r figure-3}
+typ_events <- function(dose_mgkg, wt = 85) {
+  obs <- data.frame(
+    id = 1L, time = obs_grid, amt = NA_real_, evid = 0L,
+    cmt = "central", dvid = 1L, WT = wt
+  )
+  dos <- data.frame(
+    id = 1L, time = 0, amt = dose_mgkg * wt, evid = 1L,
+    cmt = "depot", dvid = NA_integer_, WT = wt
+  )
+  dplyr::bind_rows(dos, obs) |>
+    dplyr::arrange(time, dplyr::desc(evid))
+}
+
+typ <- dplyr::bind_rows(
+  rxode2::rxSolve(rxode2::zeroRe(mod), typ_events(0.050)) |>
+    as.data.frame() |> dplyr::mutate(arm = "0.050 mg/kg"),
+  rxode2::rxSolve(rxode2::zeroRe(mod), typ_events(0.075)) |>
+    as.data.frame() |> dplyr::mutate(arm = "0.075 mg/kg")
+)
+
+reported <- tibble::tribble(
+  ~time, ~Cc,
+  5,  26.8,
+  15, 74.3,
+  30, 71.3,
+  60, 40.3
+) |> dplyr::mutate(arm = "0.075 mg/kg")
+
+ggplot(typ, aes(time, Cc, colour = arm)) +
+  geom_line() +
+  geom_point(data = reported, aes(time, Cc), colour = "black", size = 2) +
+  scale_y_log10() +
+  coord_cartesian(xlim = c(0, 240)) +
+  labs(x = "Time (min)", y = "RUC-4 whole blood (ng/mL)",
+       colour = "Dose",
+       title = "Figure 3 - typical concentration-time profile",
+       caption = paste("Replicates Figure 3 of Kereiakes 2020. Points are the",
+                        "reported 0.075 mg/kg group means (excluding subject 2019)."))
+```
+
+The typical-value profile peaks around 15-20 minutes and returns toward low
+concentrations over a few hours, matching the paper's description. The typical
+trace runs modestly above the reported group means; the reported means are
+arithmetic means over a weight-diverse cohort (the dose expansion enrolled both
+low- and high-weight subjects, who clear faster), whereas the trace is a single
+typical 85 kg subject.
+
+```{r figure-3-checks}
+peak_075 <- typ |> dplyr::filter(arm == "0.075 mg/kg")
+tmax_typ <- peak_075$time[which.max(peak_075$Cc)]
+# Absorption/distribution peak is early; a mis-transcribed ka/Tlag would move it.
+stopifnot(tmax_typ >= 8, tmax_typ <= 30)
+
+# The reported geometric-mean parameters are reproduced at the reference weight
+# by construction (WT = 85 kg): CL/F = 0.485 L/min, Vc/F = 48.4 L.
+ui <- rxode2::rxode(mod)
+cl85 <- exp(ui$theta[["lcl"]]) * (85 / 85)^ui$theta[["e_wt_cl_q"]]
+vc85 <- exp(ui$theta[["lvc"]]) * (85 / 85)^ui$theta[["e_wt_vc_vp"]]
+stopifnot(abs(cl85 - 0.485) < 1e-3, abs(vc85 - 48.4) < 1e-2)
+```
+
+# Replicating Figure 4: IPA versus concentration
+
+Figure 4 of Kereiakes 2020 shows the direct sigmoidal Emax relationship between
+RUC-4 whole-blood concentration and IPA, with a close correlation across roughly
+20-100 ng/mL (roughly 20%-100% IPA) and a C50 of 33.9 ng/mL.
+
+```{r figure-4}
+conc_seq <- seq(0, 300, by = 1)
+emax <- exp(ui$theta[["lemax"]])
+ec50 <- exp(ui$theta[["lec50"]])
+hill <- ui$theta[["hill"]]
+curve_df <- tibble(Cc = conc_seq,
+                   ipa = emax * Cc^hill / (ec50^hill + Cc^hill))
+
+ggplot(curve_df, aes(Cc, ipa)) +
+  geom_line() +
+  geom_vline(xintercept = 33.9, linetype = 2) +
+  geom_hline(yintercept = 50, linetype = 2) +
+  labs(x = "RUC-4 whole blood (ng/mL)", y = "IPA (%)",
+       title = "Figure 4 - IPA vs RUC-4 concentration",
+       caption = "Replicates Figure 4 of Kereiakes 2020. Dashed lines mark C50 = 33.9 ng/mL (50% IPA).")
+
+# Deterministic identity: at Cc = C50 the sigmoid is exactly 50% of Emax.
+ipa_at_ec50 <- emax * ec50^hill / (ec50^hill + ec50^hill)
+stopifnot(abs(ipa_at_ec50 - 50) < 1e-9)
+# Across ~20-100 ng/mL the curve spans roughly 20%-100% IPA (paper text).
+ipa20 <- emax * 20^hill / (ec50^hill + 20^hill)
+ipa100 <- emax * 100^hill / (ec50^hill + 100^hill)
+stopifnot(ipa20 > 15, ipa20 < 45, ipa100 > 80)
+```
+
+# IPA time course (Table S3, 0.075 mg/kg)
+
+Supplement Table S3 reports mean IPA over time in the stable-CAD cohort. For the
+0.075 mg/kg dose-escalation group the mean IPA was 88.9% at 15 min, 88.5% at
+30 min, and 63.2% at 60 min, returning toward baseline by ~3-4 hours. The
+typical-value IPA time course reproduces the rapid onset, high-grade peak, and
+limited duration.
+
+```{r ipa-time}
+peak_075 |>
+  ggplot(aes(time, ipa)) +
+  geom_line() +
+  coord_cartesian(xlim = c(0, 240)) +
+  labs(x = "Time (min)", y = "IPA (%)",
+       title = "Typical IPA time course at 0.075 mg/kg",
+       caption = "Compare Table S3 of Kereiakes 2020 (15 min 88.9%, 30 min 88.5%, 60 min 63.2%).")
+
+getipa <- function(t) peak_075$ipa[which.min(abs(peak_075$time - t))]
+# High-grade inhibition within 15 min (biologically effective dose target >80%).
+stopifnot(getipa(15) > 70)
+# Limited duration: IPA well off its peak by 4 hours (returns toward baseline).
+stopifnot(getipa(240) < 25)
+```
+
+# PKNCA validation
+
+Kereiakes 2020 does not report a formal NCA table (exposure is summarised as
+AUC/total dose in Figure 5); the NCA below characterises the simulated cohort
+and confirms the peak and timing are consistent with the reported mean peak of
+~74 ng/mL around 15 minutes for 0.075 mg/kg.
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, arm)
+
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, arm) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, arm, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, arm, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | arm + id)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, arm)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | arm + id)
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_summary <- as.data.frame(nca_res$result) |>
+  dplyr::group_by(arm, PPTESTCD) |>
+  dplyr::summarise(median = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median)
+
+nca_summary |>
+  dplyr::rename(
+    "Dose arm" = arm,
+    "Cmax (ng/mL)" = cmax,
+    "Tmax (min)" = tmax,
+    "AUCinf (ng*min/mL)" = aucinf.obs,
+    "t1/2 (min)" = half.life
+  ) |>
+  knitr::kable(
+    digits = 1,
+    caption = "Simulated cohort NCA (median per dose arm). The paper reports no formal NCA table."
+  )
+
+# Cohort-median Cmax and Tmax should be consistent with the reported peak.
+cmax_075 <- nca_summary$cmax[nca_summary$arm == "0.075 mg/kg"]
+tmax_075 <- nca_summary$tmax[nca_summary$arm == "0.075 mg/kg"]
+# Reported mean peak ~74 ng/mL near 15 min for 0.075 mg/kg; cohort median Cmax
+# sits above the nominal-time mean because Cmax is sampled at the true peak.
+stopifnot(cmax_075 > 50, cmax_075 < 150)
+stopifnot(tmax_075 >= 8, tmax_075 <= 40)
+```
+
+# Assumptions and deviations
+
+- **Allometric reference weight.** The paper reports weight as the only
+  significant covariate, with a shared power exponent on the clearances (0.420)
+  and on the volumes (0.384), but does not state the reference weight of the
+  model. The reported point estimates are geometric means of the individual
+  post-hoc estimates over a population whose mean weight is ~87-88 kg (PK
+  subset). The maintainers centred the weight power model at 85 kg so that a
+  typical subject reproduces the reported geometric-mean parameters; a reader
+  who knows the true NONMEM reference weight can change the `85` in `model()`.
+- **IIV from geometric CV%.** The paper reports only the geometric mean
+  (geometric CV%) of the individual estimates (Tables S6 and S7), not the
+  NONMEM OMEGA matrix. The maintainers encoded each reported CV% as a
+  log-normal IIV variance via `omega^2 = log(CV^2 + 1)`. For the
+  weight-affected parameters (CL, Q, Vc, Vp) the reported CV% also carries the
+  weight-explained spread, so the IIV may be modestly overstated; the
+  typical-value predictions used for the validation above are unaffected.
+- **gamma (Hill coefficient).** Reported as a point estimate (1.31) with no
+  associated variability; encoded as an estimated structural parameter with no
+  IIV. Emax was fixed at 100% by the authors and is encoded with `fixed()`.
+- **Residual error.** PK (17.4%) and PD (~31%) residual variabilities are
+  reported as percentages and encoded as proportional errors on whole-blood
+  concentration and on IPA, respectively.
+- **Concentration units.** RUC-4 levels were assayed in whole blood and reported
+  in ng/mL; `Cc` is formed as `1000 * central / vc` (central in mg, Vc in L, so
+  mg/L converts to ng/mL by a factor of 1000).
+- **Subject 2019.** One high-weight dose-expansion subject had anomalously high
+  concentrations with no identified cause. The authors reported both the
+  all-subjects model and a sensitivity fit excluding this subject (Tables S6/S7);
+  the packaged model uses the primary all-subjects estimates.
+- **No correction notice** for this article was found as of 2026-12-26.

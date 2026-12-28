@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ashraf 2020 dexmedetomidine IV/SC PK and haemodynamics ([doi:10.1007/s40262-020-00900-3](https://doi.org/10.1007/s40262-020-00900-3)) -- healthy men after a single 1 ug/kg intravenous or subcutaneous infusion.
+- Add Kereiakes 2020 RUC-4 ([doi:10.1161/JAHA.120.016552](https://doi.org/10.1161/JAHA.120.016552)) — healthy volunteers and stable coronary-artery-disease patients (2-compartment PK with subcutaneous lagged absorption and a direct sigmoidal Emax model for inhibition of platelet aggregation).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
