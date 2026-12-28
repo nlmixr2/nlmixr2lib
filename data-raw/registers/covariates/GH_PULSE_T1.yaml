@@ -1,0 +1,39 @@
+names:
+- GH_PULSE_T1
+- GH_PULSE_T2
+- GH_PULSE_T3
+- GH_PULSE_T4
+- GH_PULSE_T5
+- GH_PULSE_T6
+- GH_PULSE_T7
+- GH_PULSE_T8
+- GH_PULSE_T9
+- GH_PULSE_T10
+- GH_PULSE_T11
+- GH_PULSE_T12
+- GH_PULSE_T13
+- GH_PULSE_T14
+type: continuous
+scope: specific
+units: h
+description: 'Centre time, on the model time axis, of growth hormone secretion pulse
+  slot `k` (k = 1..14) within one sampling occasion: the time at which that pulse''s
+  Gaussian secretion rate peaks. Subject- and occasion-level; constant within an occasion.
+  A slot that holds no pulse is set to a time far outside the simulated window (e.g.
+  -1e4 h) so its pulse contributes nothing.'
+source_aliases:
+- alias: Loc1
+  note: '`Loc1` .. `Loc14` -- van Esdonk 2020 GH control stream (Online Resource 6),
+    the pulse locations returned by AutoDecon deconvolution of each subject''s 20-min
+    GH profile; a pulse was added midway between two identified pulses more than 300
+    min apart.'
+  from: bullet
+example_models: vanEsdonk_2020_bim23b065_gh.R
+notes: 'Reference: event times, not a scaled covariate. Fourteen slots because the
+  source fits at most 14 pulses on one occasion. A regular train (e.g. the 74-min
+  median placebo pulse interval) is a valid input for typical-value simulation, as
+  in the paper''s Figure 5c. The source also adds two pulses at fixed times just before
+  the day-7 and day-12 records (THETA(6) = 143 h and THETA(7) = 263 h, flags `MADFLAG1`
+  / `MADFLAG2`); pass these through any free slot.'
+gloss: canonical for the centre times of up to 14 growth hormone secretion pulses
+section: Vital signs

@@ -1,0 +1,25 @@
+names:
+- FORM_NICOTINE_CC
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the nicotine dose on this record was taken from a conventional (combusted)
+  cigarette; 0 = any other nicotine product. Per-dose-occasion indicator. One of three
+  mutually exclusive product-type indicators (`FORM_NICOTINE_CC`, `FORM_NICOTINE_NNS`,
+  `FORM_NICOTINE_GUM`) whose common reference level -- all three zero -- is the Tobacco
+  Heating System (THS), the reference product of the Marchand 2017 analysis.
+reference_category: '0 (Tobacco Heating System). THS is the bioavailability anchor:
+  Marchand 2017 Table 3 fixes Frel-THS to 1 and reports every other product as a log-scale
+  difference from it.'
+example_models: Marchand_2017_nicotine.R
+notes: 'Auto-approved member of the `FORM_<drug>_<formulation>` family. Registered
+  as a product-type rather than a dosage-form contrast because the family''s defining
+  question -- does this record''s delivery form change the drug''s input kinetics
+  or extent of absorption -- is exactly what separates a combusted cigarette from
+  a heated-tobacco stick, a nasal spray and a chewing gum. Orthogonal to `FORM_NICOTINE_MENTHOL`,
+  which flags the mentholated variant of whichever product is in use: a mentholated
+  cigarette record carries both indicators. Do not fold the product identity into
+  `DOSE_NICOTINE_MG`; Marchand 2017 fits the nominal-dose power term and these indicators
+  simultaneously, so the two carry genuinely different information.'
+gloss: canonical for the conventional-cigarette nicotine-product indicator
+section: COPD FEV1 meta-analysis columns

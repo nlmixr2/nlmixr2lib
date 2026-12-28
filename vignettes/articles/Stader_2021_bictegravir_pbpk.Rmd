@@ -63,14 +63,14 @@ same references. All are fixed inputs, not estimates.
 |-----------|-------|-----------------|
 | `logp` | 1.28 | `bictegravir.m` `DRUG.logP`; Table S1 'logP' |
 | `pka` | 9.81 (monoprotic acid) | `bictegravir.m` `DRUG.pka1`, `DRUG.type`; Table S1 'pKa 1' 9.8, 'ma' |
-| `bp` | 0.64 | `bictegravir.m` `DRUG.BP`; Table S1 'BP' |
+| `bpr` | 0.64 | `bictegravir.m` `DRUG.BP`; Table S1 'BP' |
 | `fu` | 0.0025 (albumin) | `bictegravir.m` `DRUG.fu`; Table S1 'fup' |
 | `papp` | 24.6 x 1e-6 cm/s | `bictegravir.m` `DRUG.Papp`; Table S1 'Papp' |
 | `jin_all` | 0.7 | `bictegravir.m` `DRUG.JinScalarAll`; Table S1 'Tissue Scalar All' (optimized) |
 | `jin_liver` | 2.0 | `bictegravir.m` `DRUG.JinScalar(liver)`; Table S1 'Tissue Scalar LI' (optimized) |
 | `clint_cyp3a4` | 0.114 uL/min/pmol | `bictegravir.m` `DRUG.CLint_CYP_1(CYP3A4)`; Table S1 (retrograde) |
 | `clint_ugt1a1` | 0.292 uL/min/pmol | `bictegravir.m` `DRUG.CLint_UGT_1(UGT1A1)`; Table S1 (retrograde) |
-| `clint_hep` | 3.993 uL/min/mg | `bictegravir.m` `DRUG.CLint`; Table S1 'Unspecified' (retrograde) |
+| `clint_hepatic` | 3.993 uL/min/mg | `bictegravir.m` `DRUG.CLint`; Table S1 'Unspecified' (retrograde) |
 | `lcl_renal` | log(0.0043 L/h) | `bictegravir.m` `DRUG.CLrenal`; Table S1 'CLrenal' 0.004 |
 | 33 `eta*` terms | (CV/100)^2 | `normrnd(Mean, (CV/100)*Mean)` draws of `Population/PBPK_Population_Tissue.m`, `_Liver.m`, `_GIT.m` |
 

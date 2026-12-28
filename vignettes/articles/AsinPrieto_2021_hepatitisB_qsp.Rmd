@@ -110,7 +110,7 @@ several synthesis rates and initial conditions "to keep homeostasis"
 (Table S1 footnotes 3-5, 8-12 and Table S2 footnotes 32 and 35).
 
 ```{r steady-state}
-base <- solve_hbv(params = c(HBV0 = 0))
+base <- solve_hbv(params = c(hbv0 = 0))
 drift <- tibble::tibble(state = mod$state) |>
   dplyr::rowwise() |>
   dplyr::mutate(
@@ -136,7 +136,7 @@ Two small drifts remain, both from rounding in the published tables rather
 than from the model structure:
 
 * `NK_LV`, `NKa_LV` and `IFNg_LV` rise by about 2%. Table S1 footnote 19
-  derives `kPL_LV_NK` from a plasma NK level of 1.8e5 cell/mL, but Table S2
+  derives `kpl_lv_nk` from a plasma NK level of 1.8e5 cell/mL, but Table S2
   sets `NK_PL(0)` to 1.84e5; the extra 2% of NK influx carries through to
   activated NK and the IFN-gamma they produce.
 * `dHep_LV` and both ALT pools settle 0.25% low. Table S1 footnote 12 derives
@@ -304,8 +304,8 @@ scenarios <- list(
   "No CTL activation (kact_CTL = 0)" = c(kact_CTL = 0),
   "No B-cell activation (kact_Bcell = 0)" = c(kact_Bcell = 0),
   "No DC activation (kact_DC = 0)" = c(kact_DC = 0),
-  "CTL50_Treg_prol = 200000" = c(CTL50_Treg_prol = 2e5),
-  "Treg50_CTL_exh = 200000" = c(Treg50_CTL_exh = 2e5)
+  "CTL50_Treg_prol = 200000" = c(ctl50_treg_prol = 2e5),
+  "Treg50_CTL_exh = 200000" = c(treg50_ctl_exh = 2e5)
 )
 paper_outcome <- c(
   "resolves", "resolves", "chronic", "resolves", "chronic", "chronic", "resolves"
@@ -370,13 +370,13 @@ ko |>
 # Validation 4: parameter scan (Figure 5B)
 
 The paper reports that of the influential parameters, only a +/-50% change in
-CTL proliferation (`kprol_CTL`) switched the outcome from responder to
+CTL proliferation (`kprol_ctl`) switched the outcome from responder to
 non-responder; the same change in HBV synthesis (`ksyn_HBV`) moved peak levels
 and time to cure but not the outcome.
 
 ```{r fig5b}
 scan <- tidyr::expand_grid(
-  parameter = c("kprol_CTL", "ksyn_HBV"),
+  parameter = c("kprol_ctl", "ksyn_HBV"),
   factor = c(0.5, 1, 1.5)
 )
 scan_sim <- dplyr::bind_rows(lapply(seq_len(nrow(scan)), function(i) {
@@ -392,7 +392,7 @@ scan_summary <- scan_sim |>
 knitr::kable(scan_summary, digits = 3)
 
 stopifnot(
-  scan_summary$outcome[scan_summary$parameter == "kprol_CTL" & scan_summary$factor == 0.5] == "chronic",
+  scan_summary$outcome[scan_summary$parameter == "kprol_ctl" & scan_summary$factor == 0.5] == "chronic",
   all(scan_summary$outcome[scan_summary$parameter == "ksyn_HBV"] == "resolves"),
   all(scan_summary$outcome[scan_summary$factor >= 1] == "resolves")
 )

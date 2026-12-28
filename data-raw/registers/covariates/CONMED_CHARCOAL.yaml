@@ -1,0 +1,24 @@
+names:
+- CONMED_CHARCOAL
+type: binary
+scope: specific
+units: (binary)
+description: Single-dose activated charcoal administered for gut decontamination
+reference_category: 0 (no activated charcoal)
+source_aliases:
+- alias: SDAC
+  note: '`SDAC` -- source spelling in `Cooper_2015_sertraline.R`; no value transformation.'
+  from: bullet
+example_models: Cooper_2015_sertraline.R
+notes: 'Cooper 2015 Table 1 / Methods: 7/28 patients (25%) received single-dose activated
+  charcoal (Carbosorb, 50 g suspension) between 1.5 and 4 h post-overdose (median
+  3 h). Treated as a per-subject time-fixed binary indicator in the source data; the
+  paper does not time-resolve the SDAC bolus within subject, so the fractional CL
+  effect is applied uniformly across the observation record. Enters the structural
+  model via the paper''s final formula CL = theta_CL * f_CL-char, where f_CL-char
+  = 1.92 when CONMED_CHARCOAL = 1 (Table 2, Model 2 final column) and 1 when CONMED_CHARCOAL
+  = 0. The paper also evaluated an effect on relative bioavailability F (Model 1 f_F-char
+  = 0.731) but the f_CL-char form was selected as the final model on objective-function
+  and biological-plausibility grounds (significant effect on CL with P < 0.05).'
+gloss: canonical for single-dose activated charcoal administered for gut decontamination
+section: Pregnancy / hormonal status

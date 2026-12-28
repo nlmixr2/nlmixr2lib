@@ -1,0 +1,28 @@
+names:
+- ECMO_IND_POSTCARDIOTOMY
+type: binary
+scope: specific
+units: (binary)
+description: 1 = extracorporeal membrane oxygenation was instituted for post-cardiotomy
+  cardiogenic shock (post-cardiotomy low cardiac output syndrome after cardiac surgery,
+  including failure to wean from cardiopulmonary bypass); 0 = non-surgical (medical)
+  indication such as myocardial infarction, myocarditis, acute-on-chronic heart failure
+  or cardiac arrest. Records WHY ECMO was started, not whether the subject is on it;
+  every subject in a cohort that uses this column is on ECMO. Time-fixed per subject.
+reference_category: 0 (medical indication).
+source_aliases:
+- alias: Indic
+  note: '`Indic` -- Lanoiselee 2024 Table 2 footnote (''Indic being equal to 1 for
+    post-cardiotomy indication and 0 for medical indication''); same orientation,
+    no value transformation. Used in `Lanoiselee_2024_unfractionatedHeparin.R`.'
+  from: bullet
+example_models: Lanoiselee_2024_unfractionatedHeparin.R
+notes: Distinct from `ECMO_STATUS` (on versus off ECMO), from `ICU_ADM_POSTSURG` (ICU
+  admission etiology in a three-way polytrauma / postsurgical / medical partition),
+  from `SURG_CARD_VASOACTIVE` (cardiac surgery together with vasoactive agents) and
+  from `CPB_POST` (a time-varying perioperative phase window). Specific scope until
+  a second paper uses it; a paper that applies the same post-cardiotomy contrast outside
+  ECMO should be raised as a scope question rather than reuse this ECMO-prefixed name
+  silently.
+gloss: canonical for post-cardiotomy ECMO indication
+section: Renal-replacement-therapy (RRT) family -- section-header policy

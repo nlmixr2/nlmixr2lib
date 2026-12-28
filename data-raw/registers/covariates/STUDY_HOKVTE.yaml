@@ -1,0 +1,19 @@
+names:
+- STUDY_HOKVTE
+type: binary
+scope: specific
+units: (binary)
+description: Hokusai-VTE phase 3 cohort indicator (1 = subject in Hokusai-VTE phase
+  3 VTE-patient cohort, 0 = subject in the pooled phase 1 healthy-volunteer studies).
+reference_category: '0 (phase 1 healthy-volunteer pool: 13 studies, 443 subjects,
+  8652 PK observations)'
+example_models: Niebecker_2015_edoxaban.R
+notes: 'Hokusai-VTE: NCT00986154 phase 3 randomized double-blind double-dummy multicenter
+  VTE study; 3707 patients with symptomatic DVT and/or PE receiving 60 mg edoxaban
+  once daily (or 30 mg if dose-reduced for WT <= 60 kg, CLcr 30-50 mL/min, or concomitant
+  P-gp inhibitor); 9531 PK observations sampled month 3 / month 12 / on-event. Used
+  to switch (a) the upper-CLcr slope on the renal component of CL/F (+274% scaling
+  relative to phase 1, so slope2_HV = 0.0321 -> slope2_phase3 = 0.120 L/h/(mL/min))
+  and (b) Q/F (+64.6% in patients vs healthy volunteers). Subject-level / time-fixed.'
+gloss: canonical for hokusai-VTE phase 3 cohort indicator
+section: Formulation / assay / study

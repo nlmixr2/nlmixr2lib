@@ -1,0 +1,31 @@
+names:
+- CP_RANOLAZINE_UGML
+type: continuous
+scope: specific
+units: ug/mL
+description: Instantaneous plasma concentration of ranolazine (a hERG potassium channel
+  blocker with late sodium current block; antianginal) supplied directly as a time-varying
+  covariate column rather than computed from a coupled PK model. Used in PD-only linear
+  concentration-effect models that take ranolazine exposure as an external input to
+  a concentration-DeltaDelta-ECG equation (Tpeak-Tend, PR interval).
+example_models:
+- Johannesen_2014_ranolazine_TpeakTend.R
+- Johannesen_2014_ranolazine_PR.R
+notes: 'Reference: enters as a linear-slope term in the concentration-DeltaDelta-ECG
+  expression `output = e0 + slope * CP_RANOLAZINE_UGML` (Johannesen 2014; the slopes
+  are reported in ms per ug/mL, so no in-model unit rescaling is needed). Set to 0
+  outside the drug-exposure window (the concentration-slope term then collapses to
+  0). Reference values observed: mean Cmax 2.3 ug/mL (SD 1.4) at Tmax 4.0 h (range
+  1.0-14 h), half-life 7.5 h, after a single 1500 mg oral dose (Johannesen 2014 Results
+  ''Pharmacokinetic analysis''; Figure 2c). Specific scope; ranolazine-specific. The
+  drug-specific naming follows the established `CP_<drug>_<units>` precedent (`CP_RACSOTALOL_UGML`,
+  `CP_TUVUSERTIB_NGML`, `CP_GLASDEGIB_NGML`). Johannesen 2014 fit the concentration-effect
+  models directly to observed, time-matched plasma concentrations; the paper characterised
+  PK by NCA only and fit no population PK model, and no ranolazine popPK model exists
+  in the nlmixr2lib registry, so a downstream user must supply the concentration trajectory.
+  Native ug/mL units were adopted (operator sidecar `manacq_Johannesen_2014_clpt_2014_155`
+  request-001/response-001, q2 = A, 2026-12-24) so the printed per-ug/mL slopes need
+  no in-model rescaling.'
+gloss: canonical for instantaneous ranolazine plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

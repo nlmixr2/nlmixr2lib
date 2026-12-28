@@ -1,0 +1,17 @@
+names:
+- armax_caz
+- armax_col
+- kon_caz
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  armax_caz: maximal fractional Emax reduction from bacterial adaptive resistance
+    to ceftazidime.
+  armax_col: maximal fractional Emax reduction from bacterial adaptive resistance
+    to colistin.
+  kon_caz: rate constant for development of bacterial adaptive resistance to ceftazidime.
+example_models:
+- Aubry_2023_ceftazidime_avibactam_colistin_NARA1182.R
+- Aubry_2025_ceftazidime_avibactam_colistin_inoculumEffect.R
+gloss: canonical parameters shared by the Aubry 2023 and Aubry 2025 models
+section: Parameters shared within one model lineage

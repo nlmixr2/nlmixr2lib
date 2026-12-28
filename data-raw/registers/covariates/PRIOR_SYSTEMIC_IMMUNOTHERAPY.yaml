@@ -1,0 +1,20 @@
+names:
+- PRIOR_SYSTEMIC_IMMUNOTHERAPY
+type: binary
+scope: general
+units: (binary)
+description: 1 = the subject had been treated with a systemic immunosuppressant or
+  immunomodulator (e.g. ciclosporin, methotrexate, azathioprine, mycophenolate, systemic
+  corticosteroids) for the disease under study before the analysed treatment; 0 =
+  no prior systemic immunotherapy.
+reference_category: 0 (no prior systemic immunotherapy).
+example_models:
+- Briggs_2023_dupilumab_easi.R
+- Briggs_2023_dupilumab_iga.R
+notes: Member of the `PRIOR_<class>` family. **Distinct from `PRIOR_SYSTEMIC`**, which
+  is prior systemic ANTICANCER therapy, and from `PRIOR_BIO` (prior biologics) and
+  `PRIOR_TNF`; in atopic dermatitis the flag marks patients whose disease was inadequately
+  controlled by, or unsuitable for, conventional systemic therapy. The source papers
+  do not always list which agents count; record the source definition in `covariateData[[PRIOR_SYSTEMIC_IMMUNOTHERAPY]]$notes`.
+gloss: canonical for prior systemic immunotherapy indicator in immune-mediated disease
+section: Concomitant / prior medication

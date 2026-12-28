@@ -1,0 +1,17 @@
+names:
+- STUDY_UGANDA
+type: binary
+scope: specific
+units: (binary)
+description: 1 = participant of any of the four Ugandan artemether-lumefantrine pharmacokinetic
+  studies (Byakika-Kibwika et al.; Lamorde et al.; Walimbwa et al.) pooled in the
+  Francis 2020 WWARN meta-analysis, where doses were taken with a standard Ugandan
+  breakfast; 0 = participant of any other study in that pooled analysis. Per-subject
+  (study-fixed) binary indicator.
+reference_category: 0 (any other study of the Francis 2020 pooled set).
+example_models: Francis_2020_lumefantrine.R
+notes: Four studies pooled into one level because their bioavailability estimates
+  did not differ. Sibling of the other `STUDY_<id>` members.
+gloss: canonical for the pooled Uganda artemether-lumefantrine studies 1-4 cohort
+  indicator
+section: Formulation / assay / study

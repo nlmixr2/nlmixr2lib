@@ -242,7 +242,6 @@ Goteti_2024_SLE_mbma <- function() {
       ),
       units = "(unitless)",
       type = "continuous",
-      reference_category = "0 (placebo + standard of care)",
       notes = paste(
         "MBMA study-arm-level covariate documenting the arm's",
         "discrete-effect xi value. The paper fit per-regimen additive",
@@ -282,7 +281,8 @@ Goteti_2024_SLE_mbma <- function() {
         "",
         "Placebo + SoC arms and continuous-Emax arms pass",
         "CONMED_XI_DISCRETE = 0.",
-        "Units: latent-scale relative delta multiplier."
+        "Units: latent-scale relative delta multiplier.",
+        "Reference: 0 (placebo + standard of care)."
       ),
       source_name = "xi_delta_d (Goteti 2024 Table 4 discrete-effect column)"
     )
@@ -413,24 +413,24 @@ Goteti_2024_SLE_mbma <- function() {
     # the latent scale.
     # ============================================================
 
-    theta_wk4_SRI <- log(0.170 / (1 - 0.170))
+    theta_wk4_sri <- log(0.170 / (1 - 0.170))
     label("SRI: latent SLE disease at week 4, placebo + SoC, SLEDAI = 10.5; logit scale; probability-scale equivalent 0.170 per Table 3 (unitless)")
     # Goteti 2024 Table 3 theta_wk4,SRI = 0.170 (90% CI 0.147, 0.197);
     # logit(0.170) = log(0.170/0.830) = -1.5872.
 
-    delta_wk24_SRI <- log(0.469 / (1 - 0.469)) -
+    delta_wk24_sri <- log(0.469 / (1 - 0.469)) -
                       log(0.170 / (1 - 0.170))
     label("SRI: latent-scale increment from week 4 to week 24, placebo + SoC, SLEDAI = 10.5; logit scale; probability-scale wk-24 value 0.469 per Table 3 for theta_wk4,SRI + delta_wk24,SRI (unitless)")
     # Table 3 theta_wk4,SRI + delta_wk24,SRI = 0.469 (90% CI 0.419,
     # 0.520); on latent scale = logit(0.469) - logit(0.170) = -0.1241 -
     # (-1.5872) = 1.4631.
 
-    theta_wk4_BICLA <- log(0.247 / (1 - 0.247))
+    theta_wk4_bicla <- log(0.247 / (1 - 0.247))
     label("BICLA: latent SLE disease at week 4, placebo + SoC, SLEDAI = 10.5; logit scale; probability-scale equivalent 0.247 per Table 3 (unitless)")
     # Table 3 theta_wk4,BICLA = 0.247 (90% CI 0.233, 0.262);
     # logit(0.247) = log(0.247/0.753) = -1.1155.
 
-    delta_wk24_BICLA <- log(0.412 / (1 - 0.412)) -
+    delta_wk24_bicla <- log(0.412 / (1 - 0.412)) -
                         log(0.247 / (1 - 0.247))
     label("BICLA: latent-scale increment from week 4 to week 24, placebo + SoC, SLEDAI = 10.5; logit scale; probability-scale wk-24 value 0.412 per Table 3 for theta_wk4,BICLA + delta_wk24,BICLA (unitless)")
     # Table 3 theta_wk4,BICLA + delta_wk24,BICLA = 0.412 (90% CI 0.354,
@@ -468,11 +468,11 @@ Goteti_2024_SLE_mbma <- function() {
     # supplement uses a 0-based label - see vignette Assumptions and
     # deviations for the mapping verification).
     # ============================================================
-    c_SRI5 <- 0.586
+    c_sri5 <- 0.586
     label("SRI-5 proportional-odds threshold; latent-scale shift; larger = stricter (unitless)")
     # Table 3 c_2,SRI = 0.586 (90% CI 0.572, 0.600).
 
-    c_SRI6 <- 0.693
+    c_sri6 <- 0.693
     label("SRI-6 proportional-odds threshold; latent-scale shift; larger = stricter (unitless)")
     # Table 3 c_3,SRI = 0.693 (90% CI 0.678, 0.707).
 
@@ -484,51 +484,51 @@ Goteti_2024_SLE_mbma <- function() {
     # Note the ED50 values live at very different scales across drugs
     # (mg / mg/kg / very-small mg), so each is log-transformed here.
     # ============================================================
-    Emax_ANIF <- 0.257
+    emax_anif <- 0.257
     label("Anifrolumab i.v. q4w Emax; latent-scale relative-delta multiplier (unitless)")
     # Table 4 Emax,Anifrolumab = 0.257 (95% CrI 0.173, 0.370).
 
-    lED50_ANIF <- log(259)
+    led50_anif <- log(259)
     label("Log anifrolumab i.v. q4w ED50; back-transform ED50 = 259 mg (mg)")
     # Table 4 ED50 Anifrolumab (mg) = 259 (95% CrI 70.4, 544).
 
-    Emax_BEL <- 0.165
+    emax_bel <- 0.165
     label("Belimumab i.v. q2wx3+q4w Emax; latent-scale relative-delta multiplier (unitless)")
     # Table 4 Emax,Belimumab = 0.165 (95% CrI 0.136, 0.196).
 
-    lED50_BEL <- log(0.787)
+    led50_bel <- log(0.787)
     label("Log belimumab i.v. q2wx3+q4w ED50; back-transform ED50 = 0.787 mg/kg (mg/kg)")
     # Table 4 ED50 Belimumab (mg/kg) = 0.787 (95% CrI 0.334, 1.52).
 
-    Emax_CC220 <- 0.415
+    emax_cc220 <- 0.415
     label("CC-220 (iberdomide) oral qd Emax; latent-scale relative-delta multiplier (unitless)")
     # Table 4 Emax,CC220 = 0.415 (95% CrI -0.0856, 1.02).
 
-    lED50_CC220 <- log(0.415)
+    led50_cc220 <- log(0.415)
     label("Log CC-220 oral qd ED50; back-transform ED50 = 0.415 mg (mg)")
     # Table 4 ED50 CC220 (mg) = 0.415 (95% CrI 0.0168, 1.14).
 
-    Emax_EPRA <- 0.397
+    emax_epra <- 0.397
     label("Epratuzumab i.v. q2w Emax; latent-scale relative-delta multiplier (unitless)")
     # Table 4 Emax,Epratuzumab = 0.397 (95% CrI 0.164, 0.749).
 
-    lED50_EPRA <- log(827)
+    led50_epra <- log(827)
     label("Log epratuzumab i.v. q2w ED50; back-transform ED50 = 827 mg (mg)")
     # Table 4 ED50 Epratuzumab (mg) = 827 (95% CrI 49.3, 2140).
 
-    Emax_LULI <- 0.165
+    emax_luli <- 0.165
     label("Lulizumab pegol s.c. q2w Emax; latent-scale relative-delta multiplier (unitless)")
     # Table 4 Emax,Lulizumab pegol = 0.165 (95% CrI -0.0873, 0.530).
 
-    lED50_LULI <- log(9.47)
+    led50_luli <- log(9.47)
     label("Log lulizumab pegol s.c. q2w ED50; back-transform ED50 = 9.47 mg (mg)")
     # Table 4 ED50 Lulizumab pegol (mg) = 9.47 (95% CrI 0.516, 24.4).
 
-    Emax_SIFA <- 0.0131
+    emax_sifa <- 0.0131
     label("Sifalimumab i.v. q2wx3+q4w Emax; latent-scale relative-delta multiplier (unitless)")
     # Table 4 Emax,Sifalimumab = 0.0131 (95% CrI -0.0701, 0.112).
 
-    lED50_SIFA <- log(942)
+    led50_sifa <- log(942)
     label("Log sifalimumab i.v. q2wx3+q4w ED50; back-transform ED50 = 942 mg (mg)")
     # Table 4 ED50 Sifalimumab (mg) = 942 (95% CrI 30.7, 2430).
 
@@ -598,24 +598,24 @@ Goteti_2024_SLE_mbma <- function() {
     # supplies non-zero doses for two continuous drugs simultaneously,
     # the model returns the ADDITIVE sum of their xi values, which is
     # outside the paper's calibration range.
-    ED50_ANIF  <- exp(lED50_ANIF)
-    ED50_BEL   <- exp(lED50_BEL)
-    ED50_CC220 <- exp(lED50_CC220)
-    ED50_EPRA  <- exp(lED50_EPRA)
-    ED50_LULI  <- exp(lED50_LULI)
-    ED50_SIFA  <- exp(lED50_SIFA)
+    ED50_ANIF  <- exp(led50_anif)
+    ED50_BEL   <- exp(led50_bel)
+    ED50_CC220 <- exp(led50_cc220)
+    ED50_EPRA  <- exp(led50_epra)
+    ED50_LULI  <- exp(led50_luli)
+    ED50_SIFA  <- exp(led50_sifa)
 
-    xi_anif  <- (DOSE_ANIFROLUMAB_MG      * Emax_ANIF ) /
+    xi_anif  <- (DOSE_ANIFROLUMAB_MG      * emax_anif ) /
                 (DOSE_ANIFROLUMAB_MG      + ED50_ANIF )
-    xi_bel   <- (DOSE_BELIMUMAB_MGKG      * Emax_BEL  ) /
+    xi_bel   <- (DOSE_BELIMUMAB_MGKG      * emax_bel  ) /
                 (DOSE_BELIMUMAB_MGKG      + ED50_BEL  )
-    xi_cc220 <- (DOSE_CC220_MG            * Emax_CC220) /
+    xi_cc220 <- (DOSE_CC220_MG            * emax_cc220) /
                 (DOSE_CC220_MG            + ED50_CC220)
-    xi_epra  <- (DOSE_EPRATUZUMAB_IVQ2W_MG* Emax_EPRA ) /
+    xi_epra  <- (DOSE_EPRATUZUMAB_IVQ2W_MG* emax_epra ) /
                 (DOSE_EPRATUZUMAB_IVQ2W_MG+ ED50_EPRA )
-    xi_luli  <- (DOSE_LULIZUMAB_SCQ2W_MG  * Emax_LULI ) /
+    xi_luli  <- (DOSE_LULIZUMAB_SCQ2W_MG  * emax_luli ) /
                 (DOSE_LULIZUMAB_SCQ2W_MG  + ED50_LULI )
-    xi_sifa  <- (DOSE_SIFALIMUMAB_MG      * Emax_SIFA ) /
+    xi_sifa  <- (DOSE_SIFALIMUMAB_MG      * emax_sifa ) /
                 (DOSE_SIFALIMUMAB_MG      + ED50_SIFA )
 
     xi_ij <- xi_anif + xi_bel + xi_cc220 + xi_epra + xi_luli + xi_sifa +
@@ -623,14 +623,14 @@ Goteti_2024_SLE_mbma <- function() {
 
     # -------- Study-arm latent parameters (Eq 6, 7 with study etas) ---
     # SRI endpoint
-    theta_wk4_SRI_i    <- theta_wk4_SRI    + eta_wk4_SRI
-    delta_wk24_SRI_i   <- delta_wk24_SRI   + eta_delta_SRI
+    theta_wk4_SRI_i    <- theta_wk4_sri    + eta_wk4_SRI
+    delta_wk24_SRI_i   <- delta_wk24_sri   + eta_delta_SRI
     delta_SRI          <- delta_wk24_SRI_i / (a4 - a24)
     mu_SRI             <- theta_wk4_SRI_i  - delta_SRI * (1 - a4)
 
     # BICLA endpoint
-    theta_wk4_BICLA_i  <- theta_wk4_BICLA  + eta_wk4_BICLA
-    delta_wk24_BICLA_i <- delta_wk24_BICLA + eta_delta_BICLA
+    theta_wk4_BICLA_i  <- theta_wk4_bicla  + eta_wk4_BICLA
+    delta_wk24_BICLA_i <- delta_wk24_bicla + eta_delta_BICLA
     delta_BICLA        <- delta_wk24_BICLA_i / (a4 - a24)
     mu_BICLA           <- theta_wk4_BICLA_i  - delta_BICLA * (1 - a4)
 
@@ -647,8 +647,8 @@ Goteti_2024_SLE_mbma <- function() {
     # -------- Responder probabilities (supplement Section 1.3) -------
     # SRI: generalized proportional-odds transform with c_0 = 0.
     p_SRI4 <- expit(theta_SRI_t)
-    p_SRI5 <- expit(theta_SRI_t - c_SRI5)
-    p_SRI6 <- expit(theta_SRI_t - c_SRI6)
+    p_SRI5 <- expit(theta_SRI_t - c_sri5)
+    p_SRI6 <- expit(theta_SRI_t - c_sri6)
     # BICLA: logistic transform of the latent SLE activity.
     p_BICLA <- expit(theta_BICLA_t)
 
