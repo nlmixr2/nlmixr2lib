@@ -5706,8 +5706,8 @@ navbar:
         href: articles/Hayashi_1998_epoetinBeta.html
       - text: "EpoetinDelta (Knebel 2008)"
         href: articles/Knebel_2008_epoetinDelta.html
-      - text: "EptacogAlfa (Klitgaard 2006)"
-        href: articles/Klitgaard_2006_eptacogAlfa.html
+      - text: "Eprinomectin dog (BousquetMelou 2021)"
+        href: articles/BousquetMelou_2021_macrocyclic_lactones.html
       - text: "Eptinezumab (Baker 2020)"
         href: articles/Baker_2020_eptinezumab.html
       - text: "EquecabtageneAutoleucel (Mu 2022)"
@@ -8300,6 +8300,8 @@ navbar:
         href: articles/Kobylinski_2017_ivermectin.html
       - text: "Ivermectin (Smit 2019)"
         href: articles/Smit_2019_ivermectin_piperaquine.html
+      - text: "Ivermectin dog (BousquetMelou 2021)"
+        href: articles/BousquetMelou_2021_macrocyclic_lactones.html
       - text: "Ivermectin estimatedExponents (Gwee 2020)"
         href: articles/Gwee_2020_ivermectin.html
       - text: "Ivermectin mixture (ElTahtawy 2008)"
@@ -10436,6 +10438,8 @@ navbar:
         href: articles/Smit_2022_moxidectin.html
       - text: "Moxidectin cmax (Hofmann 2022)"
         href: articles/Hofmann_2022_moxidectin.html
+      - text: "Moxidectin dog (BousquetMelou 2021)"
+        href: articles/BousquetMelou_2021_macrocyclic_lactones.html
       - text: "Moxidectin wombat (Stott 2026)"
         href: articles/Stott_2026_moxidectin_wombat.html
       - text: "Moxifloxacin (Carral 2023)"
@@ -17923,6 +17927,7 @@ articles:
   - articles/Boulanger_2024_trimethoprim_sulfonamides_chicken
   - articles/Boulanger_2025_trimethoprim_sulfonamides_pig
   - articles/Bousema_2010_malaria_gametocyte
+  - articles/BousquetMelou_2021_macrocyclic_lactones
   - articles/BousquetMelou_2021_marbofloxacin_horse
   - articles/Braakman_2022_phenytoin
   - articles/Brain_2008_ifosfamide

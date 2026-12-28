@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Mohamed Nor 2021 microplastic lifetime accumulation ([doi:10.1021/acs.est.0c07384](https://doi.org/10.1021/acs.est.0c07384)) -- mechanistic gut-and-tissue toxicokinetic mass balance for the general human population (children and adults).
+- Add Bousquet-Melou 2021 ivermectin, moxidectin and eprinomectin ([doi:10.3389/fphar.2021.666348](https://doi.org/10.3389/fphar.2021.666348)) -- diet-induced obese versus lean beagle dogs.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
