@@ -1,0 +1,589 @@
+---
+title: "Clofarabine in paediatric acute leukaemia (FDA 2004)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Clofarabine in paediatric acute leukaemia (FDA 2004)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+This article covers the two final population PK models printed in the FDA
+Clinical Pharmacology and Biopharmaceutics Review of Clolar (clofarabine)
+injection, NDA 21-673, for relapsed or refractory acute leukaemia in children
+(Pharmacometrics Review, Appendix C):
+
+* `FDA_2004_clofarabine_sponsor` -- the **sponsor's** (applicant's) final
+  model, fitted to 32 patients, with body weight on all four structural
+  parameters and baseline white blood cell (WBC) count on the central volume
+  (review Table PM2 'Final model', p. 83; Table III, p. 14).
+* `FDA_2004_clofarabine_reviewer` -- the **FDA pharmacometrics reviewer's**
+  final model: the sponsor's model refitted without the WBC effect on 30
+  patients after the reviewer removed two outlying patients (review Table PM3,
+  'Model excluding WBC', p. 87; Table IV, p. 14). The review's conclusion is
+  that this model, not the sponsor's, should be used.
+
+* Sponsor model citation: `r rxode2::rxode(readModelDb("FDA_2004_clofarabine_sponsor"))$reference`
+* Sponsor model description: `r rxode2::rxode(readModelDb("FDA_2004_clofarabine_sponsor"))$description`
+* Reviewer model description: `r rxode2::rxode(readModelDb("FDA_2004_clofarabine_reviewer"))$description`
+* Review: <https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/021673_clofarabine_Clolar-ClinPharmRev.pdf>
+
+The review covers submissions dated October 2003 to August 2004, and Drugs@FDA
+gives the approval date as 2004-12-28, which gives the year in the model names.
+No journal publication of either model was found. The library's other
+clofarabine model, `Nijstad_2021_clofarabine`, comes from a different
+population (children receiving clofarabine-fludarabine-busulfan conditioning
+before haematopoietic cell transplantation) and a different dataset, with a
+renal-function split of clearance; it is not the same model.
+
+Both models are two-compartment with zero-order IV input and first-order
+elimination, with allometric weight scaling about a 40 kg child:
+
+* Sponsor: `CL = 32.8 (WT/40)^0.75`, `V1 = 115 (WT/40) (WBC/10)^0.128`,
+  `Q2 = 20.5 (WT/40)^0.75`, `V2 = 94.5 (WT/40)` (L, L/h; WBC in 10^3/uL)
+* Reviewer: `CL = 32.5 (WT/40)^0.75`, `V1 = 76.3 (WT/40)`,
+  `Q2 = 25.3 (WT/40)^0.75`, `V2 = 103 (WT/40)`
+
+# Population
+
+Plasma clofarabine PK came from 40 children and adolescents aged 2 to 19 years
+(21 male, 19 female) with relapsed or refractory acute lymphoblastic (ALL) or
+acute myelogenous leukaemia (AML), from three studies (review Appendix C,
+'Number of patients with PK and PD data'):
+
+* ID99-383, phase 1 dose escalation (11.25-70 mg/m^2/day as a 1-3 h IV
+  infusion daily for 5 days), 12 patients with sparse PK (pre-dose, end of
+  infusion, 1 h later, 24 h);
+* CLO-212, phase 2 in ALL, 14 patients with PK;
+* CLO-222, phase 2 in AML, 14 patients with PK.
+
+The phase 2 studies gave 52 mg/m^2/day as a 2 h IV infusion daily for 5 days,
+with rich sampling on day 1 (0, 2, 3, 4, 5, 10 and 24 h) and day 5 (0 to 10 h).
+Eight patients lacked covariate values, so the sponsor's model was fitted to
+32. The FDA reviewer further removed patient 103 (an extremely high baseline
+WBC count, which drove the WBC effect) and patient 205 (one post-dose
+concentration and an outlying ETA(CL)), leaving 30. The review lists the
+demographics of the 28 phase 2 patients with PK in its study synopses; their
+weights span 14.1 to 129.8 kg.
+
+# Source trace
+
+| Item | Source location | Value |
+|---|---|---|
+| Structure (both models) | Appendix C, Results I (p. 79) | 2-compartment, zero-order input, first-order elimination |
+| Sponsor CL, V1, Q2, V2 | Table PM2 'Final model' (p. 83) | 32.8 L/h, 115 L, 20.5 L/h, 94.5 L at 40 kg |
+| Sponsor weight exponents | Table PM2 (p. 83) | 0.75 (CL, Q2), 1.00 (V1, V2), no SE: fixed |
+| Sponsor WBC on V1 | Table PM2 (p. 83) | (WBC / 10 x 10^3 per uL)^0.128 |
+| Sponsor IIV | Table PM2 (p. 83) | CL 27%, V1 56%, Q2 27%, V2 39% |
+| Sponsor residual | Table PM2 footnote (p. 83) | proportional variance 0.0691 (27%); additive 0.00001 fixed |
+| Sponsor derived checks | Table PM2 footnote (p. 83); Table III (p. 14) | alpha t1/2 1.2 h, beta t1/2 6.4 h, Vss 210 L |
+| Reviewer CL, V1, Q2, V2 | Table PM3 'Model excluding WBC' (p. 87); Table IV (p. 14) | 32.5 L/h, 76.3 L, 25.3 L/h, 103 L at 40 kg |
+| Reviewer weight exponents | Table PM3 (p. 87); Table IV (p. 14) | 0.75 (CL, Q2), 1.0 (V1, V2) |
+| Reviewer IIV | Table PM3 (p. 87); Table IV (p. 14) | CL 20%, V1 57%, Q2 15%, V2 37% |
+| Reviewer residual | Table PM3 'ERR' (p. 87) | 7% (read as variance 0.07; see Assumptions) |
+| Observed single-dose NCA | Table V (p. 15) | AUCinf, Cmax, CL, t1/2, Vdss by study |
+| Observed day 1 / day 5 exposure | Table VI (p. 15), Table VII (p. 20) | Cmax, AUC0-8 and accumulation |
+| Virtual-cohort demographics | CLO-212 and CLO-222 synopses (review study reviews) | weight, BSA, daily dose per patient |
+
+# Typical-value checks against the review
+
+Table PM2 prints the alpha and beta half-lives and the steady-state volume of
+the sponsor's model for a 40 kg child with a WBC count of 10 x 10^3/uL, and
+the base model's for a 40 kg child. Computing them from the encoded typical
+values tests the structure and the parameter transcription together.
+
+```{r typical}
+twoCmt <- function(cl, v1, q, v2) {
+  k10 <- cl / v1
+  k12 <- q / v1
+  k21 <- q / v2
+  s <- k10 + k12 + k21
+  d <- sqrt(s^2 - 4 * k10 * k21)
+  c(
+    alpha_thalf = log(2) / ((s + d) / 2),
+    beta_thalf = log(2) / ((s - d) / 2),
+    vss = v1 + v2
+  )
+}
+iniVal <- function(name, par) {
+  ini <- rxode2::rxode(readModelDb(name))$iniDf
+  ini$est[ini$name == par]
+}
+sponsorTv <- twoCmt(
+  exp(iniVal("FDA_2004_clofarabine_sponsor", "lcl")),
+  exp(iniVal("FDA_2004_clofarabine_sponsor", "lvc")),
+  exp(iniVal("FDA_2004_clofarabine_sponsor", "lq")),
+  exp(iniVal("FDA_2004_clofarabine_sponsor", "lvp"))
+)
+reviewerTv <- twoCmt(
+  exp(iniVal("FDA_2004_clofarabine_reviewer", "lcl")),
+  exp(iniVal("FDA_2004_clofarabine_reviewer", "lvc")),
+  exp(iniVal("FDA_2004_clofarabine_reviewer", "lq")),
+  exp(iniVal("FDA_2004_clofarabine_reviewer", "lvp"))
+)
+# The sponsor's base model (Table PM2 'With weight', not packaged) checks
+# the review's half-life convention on a second parameter set.
+baseTv <- twoCmt(28.9, 70.2, 24.1, 99.9)
+
+tvTab <- data.frame(
+  Model = c("Sponsor final", "Sponsor base (not packaged)", "Reviewer final"),
+  alpha_sim = c(sponsorTv[["alpha_thalf"]], baseTv[["alpha_thalf"]], reviewerTv[["alpha_thalf"]]),
+  alpha_ref = c(1.2, 0.79, NA),
+  beta_sim = c(sponsorTv[["beta_thalf"]], baseTv[["beta_thalf"]], reviewerTv[["beta_thalf"]]),
+  beta_ref = c(6.4, 6.2, NA),
+  vss_sim = c(sponsorTv[["vss"]], baseTv[["vss"]], reviewerTv[["vss"]]),
+  vss_ref = c(210, 170, NA)
+)
+tvTab |>
+  mutate(across(where(is.numeric), \(x) signif(x, 3))) |>
+  rename(
+    "alpha t1/2 (h), model" = alpha_sim,
+    "alpha t1/2 (h), review" = alpha_ref,
+    "beta t1/2 (h), model" = beta_sim,
+    "beta t1/2 (h), review" = beta_ref,
+    "Vss (L), model" = vss_sim,
+    "Vss (L), review" = vss_ref
+  ) |>
+  knitr::kable(caption = "Derived typical values for a 40 kg child (WBC 10 x 10^3/uL) against review Table PM2.")
+
+# The review computed the half-lives from unrounded estimates; the
+# three-significant-figure parameters printed in Table PM2 shift the base
+# model's alpha half-life to 0.784 h, hence the 0.01 h tolerance.
+stopifnot(
+  abs(sponsorTv[["alpha_thalf"]] - 1.2) < 0.05,
+  abs(sponsorTv[["beta_thalf"]] - 6.4) < 0.05,
+  abs(sponsorTv[["vss"]] - 210) < 1,
+  abs(baseTv[["alpha_thalf"]] - 0.79) < 0.01,
+  abs(baseTv[["beta_thalf"]] - 6.2) < 0.05,
+  abs(baseTv[["vss"]] - 170) < 1
+)
+```
+
+The review prints no half-lives for the reviewer's model; its beta half-life
+of `r round(reviewerTv[["beta_thalf"]], 1)` h is close to the 5.2 h terminal
+half-life of the review's non-compartmental analysis.
+
+A typical-value solve of each model must agree with the closed-form
+two-compartment solution. This checks the ODE encoding and the mg-to-ng/mL
+scaling.
+
+```{r closed-form}
+tvEv <- rxode2::et(amt = 52 * 1.3, rate = 52 * 1.3 / 2, cmt = "central") |>
+  rxode2::et(seq(0, 24, by = 0.5), cmt = "central") |>
+  as.data.frame() |>
+  mutate(WT = 40, WBC = 10)
+
+closedForm <- function(t, dose, tinf, cl, v1, q, v2) {
+  k10 <- cl / v1
+  k12 <- q / v1
+  k21 <- q / v2
+  s <- k10 + k12 + k21
+  d <- sqrt(s^2 - 4 * k10 * k21)
+  a <- (s + d) / 2
+  b <- (s - d) / 2
+  A <- (a - k21) / (v1 * (a - b))
+  B <- (k21 - b) / (v1 * (a - b))
+  r0 <- dose / tinf
+  unitConc <- function(tt, lam, coef) {
+    ifelse(
+      tt <= tinf,
+      coef / lam * (1 - exp(-lam * tt)),
+      coef / lam * (1 - exp(-lam * tinf)) * exp(-lam * (tt - tinf))
+    )
+  }
+  1000 * r0 * (unitConc(t, a, A) + unitConc(t, b, B))
+}
+
+for (nm in c("FDA_2004_clofarabine_sponsor", "FDA_2004_clofarabine_reviewer")) {
+  mod <- rxode2::zeroRe(readModelDb(nm))
+  sim <- rxode2::rxSolve(mod, tvEv, returnType = "data.frame") |>
+    filter(time > 0)
+  ref <- closedForm(
+    sim$time, 52 * 1.3, 2,
+    exp(iniVal(nm, "lcl")), exp(iniVal(nm, "lvc")),
+    exp(iniVal(nm, "lq")), exp(iniVal(nm, "lvp"))
+  )
+  stopifnot(max(abs(sim$Cc / ref - 1)) < 1e-4)
+}
+```
+
+# Virtual cohort
+
+The cohort is the 28 phase 2 patients with PK listed in the review's CLO-212
+and CLO-222 synopses, using each patient's listed weight and daily dose
+(52 mg/m^2 times the patient's BSA). Each patient is replicated 7 times with
+independent random effects (98 virtual subjects per study per model). The
+review does not list individual WBC counts, so every virtual patient is given
+the reference value 10 x 10^3/uL for the sponsor's model; the WBC effect is
+explored separately below.
+
+```{r cohort}
+phase2 <- tibble::tribble(
+  ~study, ~pid, ~WT, ~BSA, ~dose_mg,
+  "CLO-212 (ALL)", "004-0005", 21.0, 0.84, 45.0,
+  "CLO-212 (ALL)", "004-0031", 37.8, 1.20, 60.0,
+  "CLO-212 (ALL)", "005-0037", 55.9, 1.74, 90.0,
+  "CLO-212 (ALL)", "006-0003", 30.0, 1.00, 52.0,
+  "CLO-212 (ALL)", "006-0004", 35.9, 1.25, 65.0,
+  "CLO-212 (ALL)", "009-0024", 15.6, 0.65, 34.0,
+  "CLO-212 (ALL)", "010-0010", 45.6, 1.41, 73.3,
+  "CLO-212 (ALL)", "010-0016", 24.5, 0.92, 47.8,
+  "CLO-212 (ALL)", "011-0035", 33.0, 1.11, 55.0,
+  "CLO-212 (ALL)", "012-0014", 62.4, 1.60, 83.0,
+  "CLO-212 (ALL)", "016-0008", 45.0, 1.44, 75.0,
+  "CLO-212 (ALL)", "018-0036", 26.8, 1.00, 52.0,
+  "CLO-212 (ALL)", "019-0011", 129.8, 2.58, 134.0,
+  "CLO-212 (ALL)", "019-0017", 67.2, 1.71, 88.0,
+  "CLO-222 (AML)", "001-0021", 47.7, 1.41, 73.0,
+  "CLO-222 (AML)", "004-0024", 74.7, 1.82, 95.0,
+  "CLO-222 (AML)", "006-0010", 58.0, 1.67, 87.0,
+  "CLO-222 (AML)", "006-0013", 30.7, 1.00, 52.0,
+  "CLO-222 (AML)", "009-0018", 73.1, 1.80, 94.0,
+  "CLO-222 (AML)", "010-0015", 43.7, 1.38, 71.8,
+  "CLO-222 (AML)", "010-0020", 51.3, 1.57, 81.6,
+  "CLO-222 (AML)", "010-0022", 53.6, 1.60, 83.2,
+  "CLO-222 (AML)", "010-0023", 14.1, 0.61, 31.7,
+  "CLO-222 (AML)", "010-0026", 66.5, 1.82, 94.6,
+  "CLO-222 (AML)", "011-0008", 21.8, 0.79, 40.0,
+  "CLO-222 (AML)", "011-0028", 59.0, 1.72, 89.0,
+  "CLO-222 (AML)", "012-0011", 22.0, 0.88, 47.0,
+  "CLO-222 (AML)", "015-0017", 61.0, 1.55, 81.0
+)
+
+nRep <- 7
+cohort <- phase2[rep(seq_len(nrow(phase2)), each = nRep), ] |>
+  mutate(id = row_number(), WBC = 10)
+
+count(cohort, study)
+```
+
+Each virtual patient receives five daily 2 h infusions. Concentrations are
+recorded on a dense grid for the figures and at the protocol sampling times
+(day 1: 0, 2, 3, 4, 5, 10, 24 h; day 5: 0, 2, 3, 4, 5, 10 h after the start of
+the day 5 infusion) for the NCA.
+
+```{r events}
+doseTimes <- c(0, 24, 48, 72, 96)
+protocolDay1 <- c(0, 2, 3, 4, 5, 10, 24)
+protocolDay5 <- 96 + c(0, 2, 3, 4, 5, 10)
+obsTimes <- sort(unique(c(seq(0, 120, by = 0.5), protocolDay1, protocolDay5)))
+
+doses <- cohort |>
+  tidyr::crossing(time = doseTimes) |>
+  mutate(evid = 1L, amt = dose_mg, rate = dose_mg / 2, cmt = "central")
+obs <- cohort |>
+  tidyr::crossing(time = obsTimes) |>
+  mutate(evid = 0L, amt = 0, rate = 0, cmt = "central")
+events <- bind_rows(doses, obs) |>
+  arrange(id, time, desc(evid)) |>
+  select(id, time, evid, amt, rate, cmt, WT, WBC, study, dose_mg)
+```
+
+# Simulation
+
+```{r simulate}
+simulateModel <- function(name, events, seed) {
+  rxode2::rxSetSeed(seed)
+  rxode2::rxSolve(
+    readModelDb(name),
+    events,
+    keep = c("study", "dose_mg"),
+    returnType = "data.frame"
+  ) |>
+    mutate(model = sub("FDA_2004_clofarabine_", "", name))
+}
+sims <- bind_rows(
+  simulateModel("FDA_2004_clofarabine_sponsor", events, 2004),
+  simulateModel("FDA_2004_clofarabine_reviewer", events, 2005)
+)
+stopifnot(!anyNA(sims$Cc))
+```
+
+```{r vpc-figure, fig.width = 7, fig.height = 5}
+sims |>
+  filter(time <= 24 | time >= 96) |>
+  mutate(day = ifelse(time <= 24, "Day 1", "Day 5"), tday = ifelse(time <= 24, time, time - 96)) |>
+  group_by(model, study, day, tday) |>
+  summarise(
+    p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tday, p50, colour = model, fill = model)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.15, colour = NA) +
+  geom_line() +
+  facet_grid(study ~ day) +
+  scale_y_log10() +
+  labs(
+    x = "Time after start of infusion (h)",
+    y = "Plasma clofarabine (ng/mL)",
+    colour = "Model", fill = "Model",
+    caption = "Median and 90% prediction interval; compare with review Figures 1A and 1B (p. 13)."
+  )
+```
+
+# PKNCA validation
+
+## Single-dose (day 1) NCA against review Table V
+
+Table V reports day 1 non-compartmental parameters (mean) for the ALL (CLO-212)
+and AML (CLO-222) patients. The simulated day 1 profiles are analysed with the
+same protocol sampling times, the dose expressed in ug so that CL is in L/h and
+Vss in L. The day 2 dose is not part of the day 1 data, so the day 1 profile is
+a single-dose profile up to 24 h.
+
+```{r nca-day1}
+day1 <- sims |>
+  filter(time %in% protocolDay1, !is.na(Cc)) |>
+  select(model, study, id, time, Cc)
+day1Dose <- cohort |>
+  tidyr::crossing(model = c("sponsor", "reviewer")) |>
+  transmute(model, study, id, time = 0, dose_ug = dose_mg * 1000, dur = 2)
+
+concObj <- PKNCA::PKNCAconc(day1, Cc ~ time | model + study + id)
+doseObj <- PKNCA::PKNCAdose(day1Dose, dose_ug ~ time | model + study + id,
+  route = "intravascular", duration = "dur"
+)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, aucinf.obs = TRUE, half.life = TRUE,
+  cl.obs = TRUE, vss.obs = TRUE
+)
+ncaDay1 <- PKNCA::pk.nca(PKNCA::PKNCAdata(concObj, doseObj, intervals = intervals))
+
+# Table V reports arithmetic means, so the simulated values are averaged
+# with the mean, not the median.
+simMeans <- as.data.frame(ncaDay1) |>
+  filter(PPTESTCD %in% c("cmax", "aucinf.obs", "half.life", "cl.obs", "vss.obs")) |>
+  group_by(model, study, PPTESTCD) |>
+  summarise(PPORRES = mean(PPORRES, na.rm = TRUE), .groups = "drop")
+
+refTableV <- data.frame(
+  study = c("CLO-212 (ALL)", "CLO-222 (AML)"),
+  aucinf.obs = c(1725.5, 2044.2),
+  cmax = c(403.1, 417.5),
+  cl.obs = c(43.2, 38.9),
+  half.life = c(4.7, 5.7),
+  vss.obs = c(251.0, 274.4)
+)
+```
+
+```{r nca-day1-table}
+cmpDay1 <- lapply(c("sponsor", "reviewer"), function(m) {
+  nlmixr2lib::ncaComparisonTable(
+    simulated = filter(simMeans, model == m) |> select(-model),
+    reference = refTableV,
+    by = "study",
+    units = c(
+      cmax = "ng/mL", aucinf.obs = "ng*h/mL", half.life = "h",
+      cl.obs = "L/h", vss.obs = "L"
+    )
+  ) |>
+    mutate(Model = m, .before = 1)
+}) |>
+  bind_rows()
+knitr::kable(cmpDay1, caption = "Day 1 NCA, simulated mean against review Table V mean (52 mg/m^2, 2 h infusion).")
+```
+
+```{r nca-day1-assert}
+pdiff <- cmpDay1 |>
+  mutate(pct = as.numeric(gsub("[*%+]", "", `% diff`))) |>
+  filter(grepl("AUC|Cmax|CL", `NCA parameter`))
+stopifnot(!anyNA(pdiff$pct), all(abs(pdiff$pct) < 30))
+```
+
+Both models reproduce the observed day 1 AUCinf, Cmax and clearance of each
+study within about 15%, and Vss within 20%. The only flagged row is the ALL
+half-life: the simulated value (about 5.7 h on the same 24 h sampling design)
+is about 21% above the observed mean of 4.7 h from 11 patients, whereas the AML
+half-life (5.7 h observed) is matched. One model drives both studies, which
+differ only in their weight distribution, so the difference between the two
+observed means is within-sample noise that a single population model cannot
+reproduce in both arms at once. The sponsor's model, with every WBC at the
+reference value, gives a lower Cmax than the reviewer's because its central
+volume at 40 kg is larger (115 L against 76.3 L).
+
+## Day 1 and day 5 exposure against review Tables VI and VII
+
+Table VII pools both phase 2 studies and reports mean Cmax and AUC0-8 on days
+1 and 5, and the mean of the per-patient day 5 to day 1 accumulation ratios.
+
+```{r nca-day5}
+day15 <- sims |>
+  filter(time %in% c(protocolDay1, protocolDay5), !is.na(Cc)) |>
+  select(model, study, id, time, Cc)
+doses15 <- cohort |>
+  tidyr::crossing(model = c("sponsor", "reviewer"), time = doseTimes) |>
+  transmute(model, study, id, time, dose_ug = dose_mg * 1000, dur = 2)
+conc15 <- PKNCA::PKNCAconc(day15, Cc ~ time | model + study + id)
+dose15 <- PKNCA::PKNCAdose(doses15, dose_ug ~ time | model + study + id,
+  route = "intravascular", duration = "dur"
+)
+# The protocol has no 8 h sample, so AUC0-8 is interpolated between the 5 h
+# and 10 h samples (aucint.last), as a 0-8 h AUC from this design must be.
+int15 <- data.frame(start = c(0, 96), end = c(8, 104), cmax = TRUE, aucint.last = TRUE)
+nca15 <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc15, dose15, intervals = int15))
+
+perSubj <- as.data.frame(nca15) |>
+  filter(PPTESTCD %in% c("cmax", "aucint.last")) |>
+  mutate(day = ifelse(start == 0, "day1", "day5")) |>
+  select(model, study, id, day, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = c(PPTESTCD, day), values_from = PPORRES)
+
+pooled <- perSubj |>
+  group_by(model) |>
+  summarise(
+    cmax_day1 = mean(cmax_day1), cmax_day5 = mean(cmax_day5),
+    auc08_day1 = mean(aucint.last_day1), auc08_day5 = mean(aucint.last_day5),
+    rac_cmax = mean(cmax_day5 / cmax_day1),
+    rac_auc = mean(aucint.last_day5 / aucint.last_day1),
+    .groups = "drop"
+  )
+bind_rows(
+  data.frame(model = "Review Table VII", cmax_day1 = 410.9, cmax_day5 = 516.7,
+    auc08_day1 = 1296, auc08_day5 = 1685, rac_cmax = 1.6, rac_auc = 1.3),
+  pooled
+) |>
+  mutate(across(where(is.numeric), \(x) signif(x, 3))) |>
+  rename(
+    "Source" = model,
+    "Cmax day 1 (ng/mL)" = cmax_day1, "Cmax day 5 (ng/mL)" = cmax_day5,
+    "AUC0-8 day 1 (ng*h/mL)" = auc08_day1, "AUC0-8 day 5 (ng*h/mL)" = auc08_day5,
+    "Rac Cmax" = rac_cmax, "Rac AUC0-8" = rac_auc
+  ) |>
+  knitr::kable(caption = "Pooled phase 2 exposure on days 1 and 5 against review Table VII (means).")
+
+perSubj |>
+  group_by(model, study) |>
+  summarise(cmax_day5 = signif(mean(cmax_day5), 3), .groups = "drop") |>
+  left_join(
+    data.frame(study = c("CLO-212 (ALL)", "CLO-222 (AML)"), ref = c(558.9, 471)),
+    by = "study"
+  ) |>
+  rename("Model" = model, "Study" = study, "Simulated day 5 Cmax (ng/mL)" = cmax_day5, "Table VI day 5 Cmax (ng/mL)" = ref) |>
+  knitr::kable(caption = "Day 5 Cmax by study against review Table VI (means).")
+
+stopifnot(
+  abs(pooled$auc08_day1 / 1296 - 1) < 0.15,
+  abs(pooled$cmax_day1 / 410.9 - 1) < 0.25
+)
+```
+
+Day 1 AUC0-8 is reproduced within about 7% by both models, and day 1 Cmax
+within about 15% (lower with the sponsor's model, higher with the reviewer's).
+The AML day 5 Cmax of Table VI is matched; the ALL mean of 558.9 ng/mL comes
+from 12 patients with a range of 214 to 1390 ng/mL and sits above both models.
+
+The simulated accumulation ratios (1.0 to 1.1) are lower than the observed
+means of Table VII (1.3 for AUC0-8 and 1.6 for Cmax). With a beta half-life of
+about 6 h and a 24 h dosing interval, a linear two-compartment model cannot
+produce more than slight accumulation. The observed ratios are means of
+per-patient ratios from a small sample (ranges 0.5-2.0 and 0.3-3.2), and the
+review's description of each study states that pre-dose concentrations on day
+5 were mostly below 5% of the end-of-infusion value, which is consistent with
+little true accumulation.
+
+# Effect of WBC count in the sponsor's model
+
+The sponsor reported that falling WBC counts during treatment would raise
+Cmax, through a smaller central volume, and lower AUC, and that the change was
+not clinically significant (review p. 14). The reviewer found no relation
+between the day 1 to day 5 changes in Cmax and in WBC (Figure PM3). In a linear
+model the central volume does not change AUC0-inf (dose / CL), so the typical
+profiles below differ only in the early distribution phase.
+
+```{r wbc, fig.width = 6, fig.height = 4}
+wbcEv <- tidyr::crossing(id = 1:3, time = c(seq(0, 24, by = 0.25))) |>
+  mutate(evid = 0L, amt = 0, rate = 0)
+wbcDose <- data.frame(id = 1:3, time = 0, evid = 1L, amt = 52 * 1.3, rate = 52 * 1.3 / 2)
+wbcEv <- bind_rows(wbcDose, wbcEv) |>
+  mutate(cmt = "central", WT = 40, WBC = c(1, 10, 100)[id]) |>
+  arrange(id, time, desc(evid))
+wbcSim <- rxode2::rxSolve(
+  rxode2::zeroRe(readModelDb("FDA_2004_clofarabine_sponsor")),
+  wbcEv,
+  keep = "WBC", returnType = "data.frame"
+)
+ggplot(wbcSim, aes(time, Cc, colour = factor(WBC))) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Time after start of infusion (h)", y = "Plasma clofarabine (ng/mL)",
+    colour = "WBC (10^3/uL)",
+    caption = "Typical 40 kg child, 52 mg/m^2 (1.3 m^2) over 2 h; sponsor's model."
+  )
+```
+
+# Models printed in the review and not packaged
+
+* **Sponsor's base models** (Table PM2 'Base model summary', p. 80; with
+  weight: CL 28.9 L/h, V1 70.2 L, Q2 24.1 L/h, V2 99.9 L, IIV 43%, 86%, 63%
+  and V2 not estimable; without weight: 29.6, 70.4, 24.6, 109). These are
+  model-development steps superseded by the final model; the with-weight
+  version is used above only to check the review's half-life calculation.
+* **Reviewer's refit of the sponsor's model with WBC on 30 patients** (Table
+  PM3, 'Model including WBC', p. 87: CL 33.3 L/h, V1 118 L x (WBC/10)^0.13, Q2
+  20.8 L/h, V2 94.1 L, IIV 20%, 56%, 23%, 36%, ERR 6%). This refit served only
+  to show that the WBC term does not reduce the V1 variance; the reviewer's
+  final model is the one without WBC.
+* **Covariate-replacement models** (Table PM1, BSA or age in place of weight).
+  Only the IIV percentages are printed, not the typical values.
+* **Intracellular clofarabine triphosphate model** (Appendix C, IV). A
+  random-intercept model with no time course: mean 11.6 uM, 80% between-subject
+  variability, a multiplier for later cycles whose value is not printed, and a
+  log-normal residual error whose value is not printed. It has no dose input
+  and cannot be rebuilt as a PK model.
+* **Exposure-response analyses** (sponsor and reviewer logistic regressions of
+  toxicity and response on AUC, Cmax, dose, CL and triphosphate). None was
+  significant and no coefficients are printed.
+
+# Assumptions and deviations
+
+* **Who fitted each model.** `FDA_2004_clofarabine_sponsor` was fitted by the
+  sponsor (the applicant); the review reproduces the applicant's table.
+  `FDA_2004_clofarabine_reviewer` was fitted by the FDA pharmacometrics
+  reviewer, in NONMEM, on the sponsor's dataset less two patients.
+* **IIV percentages.** Both tables give the between-subject variability as a
+  percentage. The sponsor's table prints its residual variance as
+  '0.0691 (27%)'; sqrt(exp(0.0691) - 1) = 26.7% rounds to 27%, whereas
+  sqrt(0.0691) = 26.3% would round to 26%. The percentages are therefore read
+  as exact log-normal CVs and converted with omega^2 = log(1 + CV^2) in both
+  models. The difference from omega^2 = CV^2 is at most 0.04 on the variance
+  scale.
+* **Reviewer residual error.** Table PM3 gives the residual error of the
+  reviewer's refits as 'ERR 7%' (6% with WBC) and does not say whether it is a
+  CV or a variance. It is read as the proportional residual variance 0.07 (SD
+  0.265), for three reasons: the sponsor's residual variances printed in the
+  same appendix are 0.0691 (final) and 0.0719 (base); the reviewer refitted the
+  same model to 30 of the sponsor's 32 patients, so the residual error should
+  be close to the sponsor's 26-27% CV; and a fall from 27% to 6-7% CV would have
+  lowered the objective function by far more than the 185 points between the
+  sponsor's fit (2420.8) and the reviewer's (2236.1).
+* **Reviewer additive error.** The review does not print the additive
+  component for the refits. The reviewer reran the sponsor's control stream, so
+  the sponsor's fixed additive variance of 0.00001 is carried (SD 0.00316
+  ng/mL, negligible against measured concentrations).
+* **Residual error form.** The sponsor's residual model is described as
+  'Proportional' plus 'Additive' variances, encoded as a combined additive plus
+  proportional error. The concentration units of the fitted data are not
+  stated; ng/mL is assumed from the review's NCA tables, which only matters for
+  the negligible additive term.
+* **WBC units and reference.** The sponsor's reference count of 10 x 10^3
+  cells/uL equals 10 x 10^9 cells/L, so the model uses the canonical `WBC`
+  column in 10^9 cells/L with a reference of 10. Individual WBC values are not
+  listed in the review, so the virtual cohort uses the reference value.
+* **Weight exponents.** The 0.75 and 1 exponents are printed without standard
+  errors and weight was included a priori, so they are encoded as fixed.
+* **Virtual cohort.** Weights, BSAs and daily doses are those listed for the 28
+  phase 2 patients with PK; the phase 1 patients (sparse PK, doses of 11.25 to
+  70 mg/m^2) are not simulated because their demographics are not listed.

@@ -1,0 +1,24 @@
+names:
+- s100b
+role: Serum S100 calcium-binding protein B (S100B, ng/mL), a circulating melanoma
+  tumour marker, held as a turnover state whose zero-order synthesis is driven by
+  a latent tumour burden and which is eliminated first-order.
+source_aliases:
+- alias: S100B
+  note: '`S100B`, `S100`, `Biomarker_j` (j = S100B) -- Irurzun-Arana 2020 Eq. 16 and
+    Table 3.'
+  from: header
+- alias: S100
+  note: '`S100B`, `S100`, `Biomarker_j` (j = S100B) -- Irurzun-Arana 2020 Eq. 16 and
+    Table 3.'
+  from: header
+- alias: Biomarker_j
+  note: '`S100B`, `S100`, `Biomarker_j` (j = S100B) -- Irurzun-Arana 2020 Eq. 16 and
+    Table 3.'
+  from: header
+example_models: IrurzunArana_2020_interferon_alfa_2b_s100b.R
+notes: '`s100b` is the analyte''s own assay name, used in lower case like `ldh`. The
+  natural-log observation of this state is `lns100b`. S100B is also a marker of brain
+  injury; a neurological model of the same protein should reuse this name.'
+gloss: canonical serum S100 calcium-binding protein B turnover state
+section: Standard clinical PD-output biomarkers

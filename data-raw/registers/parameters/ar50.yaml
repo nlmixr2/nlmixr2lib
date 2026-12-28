@@ -1,0 +1,10 @@
+names:
+- ar50
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  ar50: active adaptive-resistance fraction producing half-maximal Emax reduction.
+example_models: Mohamed_2012_gentamicin.R
+gloss: canonical active adaptive-resistance fraction producing half-maximal Emax reduction,
+  Mohamed 2012 models
+section: Parameters shared within one model lineage

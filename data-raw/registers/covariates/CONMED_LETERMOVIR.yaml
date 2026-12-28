@@ -1,0 +1,21 @@
+names:
+- CONMED_LETERMOVIR
+type: binary
+scope: general
+units: (binary)
+description: 1 = the subject was receiving letermovir (cytomegalovirus prophylaxis
+  after haematopoietic stem cell transplantation, typically 480 mg/day oral or intravenous)
+  at the observation; 0 = no concomitant letermovir. Time-varying at the sample level.
+reference_category: 0 (no concomitant letermovir).
+source_aliases:
+- alias: LMV
+  note: '`LMV` -- used in `Suetsugu_2021_voriconazole.R` (Suetsugu 2021 Eq. 4: ''LMVi
+    is concomitant letermovir use in subject i (used = 1, not used = 0)'').'
+  from: bullet
+example_models: Suetsugu_2021_voriconazole.R
+notes: Auto-approved member of the `CONMED_<INN>` family (INN = letermovir). General
+  scope because letermovir is routine post-HSCT prophylaxis and a known perpetrator
+  for voriconazole, tacrolimus and ciclosporin. Distinct from [[CMV_PROPHY_PRIOR]]
+  (prior prophylaxis with an unrecorded agent), and from [[TX_HCT]].
+gloss: canonical for concomitant letermovir coadministration indicator
+section: Concomitant / prior medication

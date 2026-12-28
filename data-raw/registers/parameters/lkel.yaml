@@ -1,0 +1,41 @@
+names:
+- lkel
+type: log-transformed-pk
+role: 'First-order elimination rate constant, in either of two settings: (a) K-PD
+  or single-rate-constant elimination forms where no explicit `vc` is estimated, and
+  (b) rate-constant-parameterised disposition models that DO estimate an explicit
+  `lvc` alongside it, i.e. the source paper fits `ke` and `V/F` as two separate parameters
+  rather than fitting a clearance. Case (b) must not be silently reparameterised to
+  `lcl` + `lvc`: when the paper places independent random effects on `ke` and on `V`,
+  the algebraically equivalent clearance form would require `etalcl = etalkel + etalvc`,
+  a correlated eta block the authors did not fit, so the reparameterisation would
+  change the model. This mirrors the register''s existing acceptance of rate-constant
+  parameterisations at `k12` / `k21`.'
+source_aliases:
+- alias: lke
+  note: '`lke` -- legacy name; replaced 2026-05-28 by the naming audit.'
+  from: bullet
+- alias: lkde
+  note: '`lkde` -- paper-named (Mazzocco 2015 / Shoji 2017 KDE) form; replaced 2026-05-30
+    by the K-PD canonical-name retrofit.'
+  from: bullet
+- alias: lkp
+  note: '`lkp` -- paper-named (van Hasselt 2015 KP) form; replaced 2026-05-30 by the
+    K-PD canonical-name retrofit.'
+  from: bullet
+- alias: k10
+  note: '`k10`, `lk10` -- Lioger 2017 notation; `Lioger_2017_rituximab.R` (case (b),
+    with `lvc`), renamed from `lk10` 2026-12-01.'
+  from: bullet
+example_models:
+- Mazzocco_2015_temozolomide.R
+- Shoji_2017_fosdagrocorat_oc.R
+- Shoji_2017_fosdagrocorat_p1np.R
+- vanHasselt_2015_eribulin.R
+- Baklouti_2026_amoxicillin.R
+notes: Canonical `lkel` adopted 2026-05-28 per the naming audit. Role broadened 2026-09-02
+  to cover rate-constant-parameterised disposition models that also estimate an explicit
+  volume (maintainers' ruling, PMC13206287); the entry already carried the paper symbol
+  `ke` as an alias, so registering a separate `lk10` would have duplicated it.
+gloss: canonical log-transformed elimination rate constant (K-PD)
+section: Log-transformed structural PK parameters

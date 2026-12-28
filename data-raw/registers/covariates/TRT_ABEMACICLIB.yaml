@@ -1,0 +1,19 @@
+names:
+- TRT_ABEMACICLIB
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary randomized treatment-arm indicator: 1 = abemaciclib arm (abemaciclib
+  + fulvestrant in MONARCH 2), 0 = control arm (placebo + fulvestrant). A per-subject
+  property of the randomization, independent of the abemaciclib dose actually taken.'
+reference_category: 0 (placebo + fulvestrant).
+source_aliases:
+- alias: TRT
+  note: '`TRT` -- Chigutsa 2026 Data S1 control stream (arm-specific half-life of
+    the waning tumor drug effect).'
+  from: bullet
+example_models: Chigutsa_2026_abemaciclib.R
+notes: Well-formed member of the `TRT_<INN>` family (see `TRT_RIFAMPICIN`). The indicator
+  is needed because a structural parameter differs by arm rather than by concentration.
+gloss: canonical for abemaciclib treatment-arm indicator
+section: Formulation / assay / study

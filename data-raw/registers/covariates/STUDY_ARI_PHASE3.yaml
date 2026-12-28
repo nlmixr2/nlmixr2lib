@@ -1,0 +1,28 @@
+names:
+- STUDY_ARI_PHASE3
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the observation record comes from the sparse-sampling phase 3 study
+  31-07-246 of the Wang 2022 pooled aripiprazole population PK analysis (predose samples
+  plus single samples on days 7, 14 and 28 after dosing); 0 = the observation record
+  comes from one of the four rich-sampling phase 1 studies 31-98-206, 31-98-207, CN138020
+  and 31-05-244. Used to switch the proportional residual-error magnitude per study
+  phase.
+reference_category: 0 (phase 1 study observation record).
+example_models: Wang_2022_aripiprazole.R
+notes: 'A record-level study-design property, not a subject-level covariate. Drug-specific
+  paper-anchored member of the `STUDY_<DRUG>_PHASE<N>` family alongside `STUDY_NMV_PHASE23`
+  (Chan 2023), `STUDY_POSA_PHASE3` (van Iersel 2018), `STUDY_NIPOCALIMAB_PHASE1` (Valenzuela
+  2025) and `STUDY_FARLETUZUMAB_PHASE2` (Farrell 2012); a generic `PHASE3` name is
+  deliberately avoided because different papers pick opposite reference categories.
+  Not collinear with route of administration in this analysis: the phase 1 studies
+  contributed both oral and intramuscular aripiprazole-once-monthly records, and the
+  phase 3 study contributed both oral lead-in and AOM records, so a model may carry
+  this indicator alongside route-specific absorption parameters without aliasing.
+  Wang 2022 attributes the larger phase 3 residual to the sparse sampling scheme.
+  A sixth study, phase 3 study 31-07-247, was used only for external validation and
+  contributes no records to the fit, so it has no level in this column.'
+gloss: canonical for the phase 3 study cohort indicator in the Wang 2022 pooled oral-plus-AOM
+  aripiprazole analysis
+section: Formulation / assay / study

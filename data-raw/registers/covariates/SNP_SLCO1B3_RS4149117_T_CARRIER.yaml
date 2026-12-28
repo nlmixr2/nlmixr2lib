@@ -1,0 +1,24 @@
+names:
+- SNP_SLCO1B3_RS4149117_T_CARRIER
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary indicator for carriage of the T allele at *SLCO1B3* (OATP1B3
+  hepatic uptake transporter) c.334T>G (rs4149117, S112A): 1 = subject carries at
+  least one T allele (TT or TG); 0 = GG. Time-fixed per subject (germline genotype).'
+reference_category: 0 (GG genotype).
+source_aliases:
+- alias: SLCO1B3
+  note: '`SLCO1B3` -- Kim 2019 Table 2 row `SLCO1B3 on V MPAG` ("SLCO1B3 rs4149117
+    T carrier").'
+  from: bullet
+example_models: Kim_2019_tacrolimus.R
+notes: 'Dominant (carrier) encoding of the T allele, which in East-Asian cohorts is
+  the minor allele at this position (Kim 2019: 15 of 32 Korean patients were T carriers).
+  The allele is named in the column because the paper''s comparison is "T carrier
+  vs GG", and the direction of the "variant" differs between sources that write the
+  SNP as 334T>G and as 334G>T. In the Yin 2021 cohort rs4149117 was in complete linkage
+  disequilibrium with rs7311358 (see `SNP_SLCO1B3_RS7311358_G_CARRIER`); the two columns
+  are kept separate because each records the SNP its source paper genotyped.'
+gloss: canonical for SLCO1B3 334T>G (rs4149117) T-allele carrier indicator
+section: Pharmacogenomic SNPs

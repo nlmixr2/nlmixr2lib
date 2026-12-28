@@ -17,6 +17,10 @@ Sanchez_2023_ro7122290_qsp <- function() {
     "complex_fap",
     "complex_41bb"
   )
+  paper_specific_parameters <- c(
+    "koff_41bb",
+    "koff_fap"
+  )
 
   covariateData <- list()
 

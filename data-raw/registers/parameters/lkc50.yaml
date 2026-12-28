@@ -1,0 +1,21 @@
+names:
+- lkc50
+type: paper-named-param
+role: Log of the drug concentration at which a saturable cell-kill rate reaches half
+  its maximum.
+source_aliases:
+- alias: KC50
+  note: '`KC50`, `kc50`, `C50`.'
+  from: header
+- alias: kc50
+  note: '`KC50`, `kc50`, `C50`.'
+  from: header
+- alias: C50
+  note: '`KC50`, `kc50`, `C50`.'
+  from: header
+example_models:
+- Tam_2011_aucDependentKill.R
+- Betts_2019_pf_06671008_qsp.R
+- Betts_2020_PF06804103_bt474_mouse_tgi.R
+gloss: canonical log-transformed concentration of half-maximal kill rate
+section: Paper-named mechanistic parameters

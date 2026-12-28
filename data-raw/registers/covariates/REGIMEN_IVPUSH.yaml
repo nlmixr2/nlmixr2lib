@@ -1,0 +1,21 @@
+names:
+- REGIMEN_IVPUSH
+type: binary
+scope: general
+units: (binary)
+description: 1 = the dose was given as a short intravenous injection (push) of a few
+  minutes, 0 = the same drug given as a conventional intermittent intravenous infusion.
+  Per-dose-record indicator for analyses that compare the two delivery modes of one
+  IV solution and estimate a mode-specific input duration or random effect.
+reference_category: 0 (intravenous infusion). Document the source's injection and
+  infusion durations in each model's `covariateData[[REGIMEN_IVPUSH]]$notes`.
+example_models:
+- Chakraborty_2009_daptomycin.R
+- Chakraborty_2009_daptomycin_renal.R
+notes: Administration MODE within the intravenous route, so not a `ROUTE_*` canonical,
+  and not `REGIMEN_CONTINF`, whose 0 level already covers a bolus or short injection
+  and whose 1 level is a continuous infusion lasting hours to days. Pairs with the
+  `ivpush` / `ivinf` stratum levels in `parameter-names.md`.
+gloss: canonical for short-intravenous-injection (push)-vs-intravenous-infusion administration-mode
+  indicator
+section: Formulation / assay / study

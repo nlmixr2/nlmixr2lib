@@ -1,0 +1,30 @@
+names:
+- CONMED_MPLA
+type: binary
+scope: specific
+units: (binary)
+description: '1 = monophosphoryl lipid A (MPLA; a detoxified lipid A derivative and
+  toll-like receptor 4 agonist used as an immunostimulant and vaccine adjuvant) has
+  been given alongside the antibacterial, 0 = no MPLA. In the founding model MPLA
+  is a single 2.0 mg/kg intraperitoneal dose given together with oral amoxicillin
+  12 h after infection, and the column is TIME-VARYING: 0 before the MPLA dose and
+  1 from it onward, because the published lung-kill effect only reproduces when it
+  switches on at treatment rather than at infection.'
+reference_category: 0 (no MPLA).
+source_aliases:
+- alias: MPLA
+  note: '`MPLA` -- Franck 2021 binary covariate (''MPLA coadministration (yes/no)'',
+    Supplementary Section S2; `MPLA_lung`, `kMPLA,spleen`, `MPLA_TTE` and `FC_AMX+MPLA`
+    in Tables 1 and 2).'
+  from: bullet
+example_models:
+- Franck_2021_amoxicillin_mouse.R
+- Franck_2021_amoxicillin_mpla_mouse.R
+notes: Member of the auto-approved `CONMED_<INN>` family. MPLA has no INN; the abbreviation
+  is used throughout the source literature and in the licensed adjuvant systems (AS01,
+  AS04), following the non-INN `CONMED_HYALURONIDASE` precedent. Only one MPLA dose
+  level was studied in the founding paper and MPLA PK was not measured, so the column
+  is a presence indicator, not an exposure; a future model with MPLA dose-response
+  should register a `DOSE_MPLA_<UNITS>` sibling rather than overload this flag.
+gloss: canonical for coadministered monophosphoryl lipid A (TLR4 agonist) indicator
+section: Concomitant / prior medication

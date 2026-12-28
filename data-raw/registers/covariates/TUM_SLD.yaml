@@ -1,0 +1,43 @@
+names:
+- TUM_SLD
+type: continuous
+scope: general
+units: mm
+description: Baseline sum of longest diameters of target lesions per RECIST 1.1. More
+  specific than the pooled `TUMSZ` canonical; use `TUM_SLD` when the source paper
+  explicitly reports "sum of longest diameters" (or "sum of lesions") as the tumor-burden
+  metric, distinct from the pooled "sum of diameters / SPPD / sum of linear diameters"
+  mixture covered by `TUMSZ`.
+source_aliases:
+- alias: SoL
+  note: '`SoL` / "sum of lesions" (de Vries Schultink 2020 zenocutuzumab) -- same
+    construct, mm.'
+  from: bullet
+example_models:
+- deVriesSchultink_2020_zenocutuzumab.R
+- Yin_2024_erlotinib_tumor.R
+- Yin_2024_erlotinib_tumor_ctdna.R
+- Schindler_2017_axitinib_biomarkers_sld.R
+- Schindler_2017_axitinib_os.R
+- Khosravan_2021_sunitinib_sld.R
+- Gupta_2020_brigatinib_pfs.R
+- Gupta_2020_brigatinib_os.R
+- Baverel_2018_durvalumab.R
+- Baverel_2018_durvalumab_timeinvariant.R
+- Baverel_2018_durvalumab_empirical.R
+- Majid_2014_eribulin_tumor.R
+notes: 'Reference: used with power scaling `(TUM_SLD / ref)^exponent`. Reference values
+  observed: 70.0 mm (de Vries Schultink 2020 zenocutuzumab population median). Distinct
+  from `TUMSZ` (pooled tumor-size canonical covering RECIST sum-of-diameters / SPPD
+  / sum-of-linear-diameters); `TUM_SLD` is the precise RECIST 1.1 sum-of-longest-diameters
+  metric. When the source paper reports tumor burden in cm, convert to mm (the canonical
+  unit) on data ingestion and scale the per-model reference accordingly so `(TUM_SLD
+  / ref)^exp` is numerically invariant. Also used as the per-subject initial-condition
+  input for tumour-growth / angiogenesis-inhibition (TGI) ODE models where the source
+  paper sets the SLD state at time zero from the observed baseline SLD rather than
+  estimating a typical-value baseline (e.g., `Ouerdani_2015_pazopanib.R` uses `tumorSize(0)
+  <- TUM_SLD`). Normally a baseline value; a model may instead take the observed SLD
+  as a time-varying covariate (each record carrying the last assessment, as in `Baverel_2018_durvalumab.R`),
+  and then says so in `covariateData[[TUM_SLD]]$description`.'
+gloss: canonical for sum of longest diameters of target lesions
+section: Oncology
