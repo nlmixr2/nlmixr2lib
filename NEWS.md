@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Diezi 2023 oral ethosuximide two-compartment population PK model (`Diezi_2023_ethosuximide`, doi:10.1002/prp2.1032) -- healthy adult volunteers comparing lipid multiparticulate (LMP) granule formulations (granules A and B) with reference Zarontin syrup, with formulation-specific absorption rate constants and BSVs and linear body-weight scaling on central volume.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

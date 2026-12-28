@@ -5736,6 +5736,8 @@ navbar:
         href: articles/Reif_2013_ethinylestradiol_drospirenone.html
       - text: "Ethinylestradiol (Stanczyk 2022)"
         href: articles/Stanczyk_2022_levonorgestrel_ethinylestradiol.html
+      - text: "Ethosuximide (Diezi 2023)"
+        href: articles/Diezi_2023_ethosuximide.html
       - text: "EtirinotecanPegol (Sy 2018)"
         href: articles/Sy_2018_etirinotecanPegol.html
       - text: "EtirinotecanPegol h460 mouse (Hoch 2014)"
@@ -17912,6 +17914,7 @@ articles:
   - articles/Diep_2026_donidalorsen
   - articles/Diepstraten_2013_propofol
   - articles/Diez_2024_menbutone
+  - articles/Diezi_2023_ethosuximide
   - articles/Dimelow_2018_ceftazidime_avibactam_elf
   - articles/Dimelow_2021_belimumab
   - articles/Dimelow_2023_belimumab
