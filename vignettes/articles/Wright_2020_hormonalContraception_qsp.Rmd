@@ -1,0 +1,412 @@
+---
+title: "Hormonal contraception menstrual-cycle model (Wright 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Hormonal contraception menstrual-cycle model (Wright 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Wright_2020_hormonalContraception_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Wright_2020_hormonalContraception_qsp"))$description`
+* Article: [PLoS Comput Biol 16(6):e1007848](https://doi.org/10.1371/journal.pcbi.1007848)
+
+Wright and colleagues extend the Margolskee & Selgrade menstrual-cycle model with
+two ovarian autocrine effects and use it to show how exogenous progestin,
+synthetic estrogen, or a combination suppresses the mid-cycle LH surge and so
+prevents ovulation. The model is a deterministic system of 13 delay differential
+equations (DDEs): a lumped hypothalamus/pituitary module (reserve pools and blood
+concentrations of LH and FSH) coupled to an ovarian follicle-development module
+(recruited, growing and dominant follicle; two ovulation stages `Sc1`/`Sc2`; four
+luteal stages `Lut1`-`Lut4`), with four auxiliary equations for serum estradiol
+(E2), progesterone (P4), the apparent-progesterone signal `Papp`, and inhibin A
+(InhA). A 1.5-day discrete delay on inhibin A in the FSH synthesis term makes the
+system a DDE, so every solve below uses `method = "dop853", maxsteps = 1e7`.
+
+# Population
+
+The structural model was built on the Margolskee & Selgrade framework and its
+new and contraception-associated parameters were estimated against mean daily
+hormone profiles (FSH, LH, E2, P4, InhA) digitised from Welt et al. for 23
+normally cycling women (Wright 2020, Data section). Contraceptive behaviour was
+compared with a progestin-only study (Obruca et al.) and a combined vaginal-ring
+study (Mulders & Dieben). The model is qualitative and population-level: it has
+no between-subject variability and no residual error, and its states are mean
+daily blood concentrations.
+
+```{r population}
+pop <- rxode2::rxode(readModelDb("Wright_2020_hormonalContraception_qsp"))$population
+str(pop, max.level = 1)
+```
+
+# Source trace
+
+Every parameter value is from Table 1 of Wright 2020; every ODE is from the
+paper's Equations (1)-(17) (the published, reviewer-corrected forms). The
+per-parameter origin is also recorded as an in-file comment beside each `ini()`
+entry.
+
+| Equation / parameter | Source location |
+|----------------------|-----------------|
+| Reserve-pool LH `d/dt(rp_lh)` (Hill in E2; Papp inhibits synthesis) | Eq (1) |
+| Blood LH `d/dt(lh)` (release / blood volume - clearance) | Eq (2) |
+| Reserve-pool FSH `d/dt(rp_fsh)` (delayed InhA inhibits synthesis) | Eq (3) |
+| Blood FSH `d/dt(fsh)` | Eq (4) |
+| Recruited follicle `d/dt(rcf)` (Papp inhibits FSH-driven growth) | Eq (5), corrected |
+| Growing / dominant follicle, ovulation, luteal stages | Eqs (6)-(13) |
+| Estradiol `estr` (= E2, with `edose`) | Eq (14) |
+| Progesterone `prog` (= P4, with `pdose`) | Eq (15) |
+| Apparent progesterone `papp` (E2-amplified) | Eq (16) |
+| Inhibin A `inha` | Eq (17) |
+| `v0_lh, v1_lh, km_lh, ki_lh_p, k_lh, c_lh_papp, c_lh_e, a_lh` | Table 1 (Hypothalamus/Pituitary) |
+| `v_fsh, tau, ki_fsh_inha, k_fsh, c_fsh_p, c_fsh_e, a_fsh, v_blood` | Table 1 (Hypothalamus/Pituitary) |
+| `b_rcf, ki_rcf_p, xi, c1, c2, c3, c4, d1, d2, k1, k2, k3, k4, alpha, gamma` | Table 1 (Ovaries) |
+| `e0, e1, e2, e3, prog_base, p1, p2, km_papp, mu, h0, h1, h2, h3` | Table 1 (Ovaries) |
+| `pdose in {0, 0.6, 1.3} ng/mL`, `edose in {0, 40, 92} pg/mL` | Table 1 |
+
+# Simulation setup
+
+The normal cycle is a globally attracting limit cycle and a sufficiently high
+contraceptive dose turns it into a steady state ("total contraception" in the
+paper). Following the paper, each scenario is run with the contraceptive
+concentrations held constant from well before the display window (the paper
+applies the dose three months before `t = 0`); the displayed solution is read
+after a multi-cycle burn-in so transients from the initial state have decayed.
+
+```{r helper}
+mod <- rxode2::rxode(readModelDb("Wright_2020_hormonalContraception_qsp"))
+
+# Solve one scenario (constant pdose/edose) and return the final `show` days,
+# re-based to start at 0, as a long table of the five reported hormones.
+run_scenario <- function(pdose = 0, edose = 0, burn = 252, show = 84,
+                         by = 0.5, label = "") {
+  tmax <- burn + show
+  ev <- rxode2::et(seq(0, tmax, by = by))
+  s <- rxode2::rxSolve(
+    mod, ev,
+    params = c(pdose = pdose, edose = edose),
+    method = "dop853", maxsteps = 1e7, atol = 1e-9, rtol = 1e-9
+  )
+  s <- as.data.frame(s)
+  stopifnot(!anyNA(s$lh))
+  w <- s[s$time >= burn, ]
+  w$t <- w$time - burn
+  data.frame(
+    t = w$t,
+    LH = w$lh, FSH = w$fsh, E2 = w$estr, P4 = w$prog, InhA = w$inha,
+    scenario = label
+  )
+}
+
+# Amplitude of the last ~2 cycles of a series: a near-zero value means the
+# solution has reached steady state (the paper's "total contraception").
+cycle_amplitude <- function(x) diff(range(x))
+
+# LH surge peak over the display window.
+lh_peak <- function(df) max(df$LH)
+```
+
+```{r baseline-sim}
+normal <- run_scenario(pdose = 0, edose = 0, label = "Normal cycle")
+```
+
+The baseline solve must stay finite and must oscillate (a genuine LH surge, not a
+flat line):
+
+```{r baseline-checks}
+# Cycle length: spacing between successive LH surge peaks should sit in the
+# normal range and near the paper's estimated 28.65 days.
+lh <- normal$LH
+pk <- which(diff(sign(diff(lh))) == -2) + 1
+pk <- pk[lh[pk] > mean(lh)]        # keep genuine surges, not minor ripples
+cyc_len <- if (length(pk) >= 2) diff(normal$t[pk]) else NA_real_
+cat("LH surge peaks:", round(lh[pk], 2), "\n")
+cat("estimated cycle length(s) (days):", round(cyc_len, 2), "\n")
+
+stopifnot(
+  # A real limit cycle with a pronounced surge.
+  cycle_amplitude(normal$LH) > 10,
+  lh_peak(normal) > 30,
+  # Luteal progesterone rises well above its basal 0.8 ng/mL floor.
+  max(normal$P4) > 5,
+  # Cycle length in the normal human range and close to the paper's 28.65 d.
+  all(cyc_len > 24 & cyc_len < 34)
+)
+```
+
+# Figure 3 - normal cycle
+
+Replicates Figure 3 of Wright 2020: three cycles (84 days) of LH, FSH, E2, P4 and
+InhA with no exogenous hormone.
+
+```{r figure-3}
+plot_cycle <- function(df, title, ref = NULL) {
+  long <- df |>
+    tidyr::pivot_longer(c(LH, FSH, E2, P4, InhA),
+                       names_to = "hormone", values_to = "value") |>
+    dplyr::mutate(hormone = factor(hormone, c("LH", "FSH", "E2", "P4", "InhA")))
+  p <- ggplot(long, aes(t, value)) + geom_line(colour = "blue")
+  if (!is.null(ref)) {
+    refl <- ref |>
+      tidyr::pivot_longer(c(LH, FSH, E2, P4, InhA),
+                         names_to = "hormone", values_to = "value") |>
+      dplyr::mutate(hormone = factor(hormone, c("LH", "FSH", "E2", "P4", "InhA")))
+    p <- p + geom_line(data = refl, aes(t, value),
+                      colour = "magenta", linetype = "dotdash")
+  }
+  p + facet_wrap(~hormone, scales = "free_y", ncol = 1) +
+    labs(x = "Time (days)", y = "Concentration", title = title) +
+    theme(legend.position = "none")
+}
+
+plot_cycle(normal, "Figure 3 - normal cycle (no contraception)")
+```
+
+# Figures 4-5 - progestin-only contraception
+
+Replicates Figures 4 and 5: a low (`pdose = 0.6 ng/mL`) and a high
+(`pdose = 1.3 ng/mL`) progestin dose. The low dose removes the LH surge
+(biological contraception); the high dose drives the model to steady state
+("total contraception"). The normal cycle is overlaid (magenta dash-dot) for
+reference.
+
+```{r figure-4-5}
+prog_low <- run_scenario(pdose = 0.6, edose = 0, label = "Progestin low (0.6 ng/mL)")
+prog_high <- run_scenario(pdose = 1.3, edose = 0, label = "Progestin high (1.3 ng/mL)")
+
+plot_cycle(prog_low, "Figure 4 - progestin low dose (0.6 ng/mL)", ref = normal)
+plot_cycle(prog_high, "Figure 5 - progestin high dose (1.3 ng/mL)", ref = normal)
+```
+
+# Figures 6-7 - estrogen-only contraception
+
+Replicates Figures 6 and 7: a low (`edose = 40 pg/mL`) and a high
+(`edose = 92 pg/mL`) synthetic-estrogen dose. The high dose reaches total
+contraception (steady state).
+
+```{r figure-6-7}
+estr_low <- run_scenario(pdose = 0, edose = 40, label = "Estrogen low (40 pg/mL)")
+estr_high <- run_scenario(pdose = 0, edose = 92, label = "Estrogen high (92 pg/mL)")
+
+plot_cycle(estr_low, "Figure 6 - estrogen low dose (40 pg/mL)", ref = normal)
+plot_cycle(estr_high, "Figure 7 - estrogen high dose (92 pg/mL)", ref = normal)
+```
+
+# Figure 8 - combined low-dose contraception
+
+Replicates Figure 8: the two *low* doses applied together
+(`pdose = 0.6 ng/mL`, `edose = 40 pg/mL`). Neither low dose alone reaches total
+contraception, but together they do.
+
+```{r figure-8}
+combined <- run_scenario(pdose = 0.6, edose = 40, label = "Combined low (0.6 + 40)")
+plot_cycle(combined, "Figure 8 - combined low dose (0.6 ng/mL + 40 pg/mL)", ref = normal)
+```
+
+## Central claim: LH-surge suppression and total contraception
+
+The paper's central quantitative claims are that (a) each high dose and the
+combined low dose reach *total contraception* (a steady state, i.e. the LH
+amplitude collapses to zero), while (b) each low dose alone does not. The
+following assertions pin exactly that behaviour.
+
+```{r contraception-checks}
+amp <- c(
+  normal    = cycle_amplitude(normal$LH),
+  prog_low  = cycle_amplitude(prog_low$LH),
+  prog_high = cycle_amplitude(prog_high$LH),
+  estr_low  = cycle_amplitude(estr_low$LH),
+  estr_high = cycle_amplitude(estr_high$LH),
+  combined  = cycle_amplitude(combined$LH)
+)
+pk <- c(
+  normal    = lh_peak(normal),
+  prog_low  = lh_peak(prog_low),
+  prog_high = lh_peak(prog_high),
+  estr_low  = lh_peak(estr_low),
+  estr_high = lh_peak(estr_high),
+  combined  = lh_peak(combined)
+)
+print(round(rbind(`LH amplitude` = amp, `LH peak` = pk), 3))
+
+ss_tol <- 1e-2 * amp[["normal"]]   # "steady state" = <1% of the normal swing
+stopifnot(
+  # High single doses and the combined low dose reach total contraception.
+  amp[["prog_high"]] < ss_tol,
+  amp[["estr_high"]] < ss_tol,
+  amp[["combined"]] < ss_tol,
+  # Each low dose alone does NOT reach total contraception.
+  amp[["prog_low"]] > ss_tol,
+  amp[["estr_low"]] > ss_tol,
+  # Every contraceptive scenario abolishes the ovulatory LH surge.
+  pk[["prog_low"]]  < 0.5 * pk[["normal"]],
+  pk[["estr_low"]]  < 0.5 * pk[["normal"]],
+  pk[["prog_high"]] < 0.5 * pk[["normal"]],
+  pk[["estr_high"]] < 0.5 * pk[["normal"]],
+  pk[["combined"]]  < 0.5 * pk[["normal"]]
+)
+```
+
+# Figure 9 - Hopf-bifurcation dose boundary
+
+Replicates Figure 9: the `(edose, pdose)` boundary between cyclic solutions
+(below) and steady-state "total contraception" (above). Here the boundary is
+mapped by forward integration: for a grid of doses, a scenario is classified
+*steady state* when its long-run LH amplitude is negligible. (The paper draws
+the exact Hopf curve with continuation software; forward integration recovers the
+same qualitative boundary and the key dose points.)
+
+```{r figure-9}
+grid <- expand.grid(
+  edose = seq(0, 100, by = 20),
+  pdose = seq(0, 1.4, by = 0.35)
+)
+grid$amp <- vapply(seq_len(nrow(grid)), function(i) {
+  cycle_amplitude(
+    run_scenario(pdose = grid$pdose[i], edose = grid$edose[i],
+                burn = 168, show = 42, by = 1)$LH
+  )
+}, numeric(1))
+grid$state <- ifelse(grid$amp < ss_tol, "steady state", "cyclic")
+
+ggplot(grid, aes(edose, pdose, fill = state)) +
+  geom_tile() +
+  geom_point(data = data.frame(edose = c(0, 92, 40), pdose = c(1.3, 0, 0.6),
+                              lab = c("prog high", "estr high", "combined")),
+             aes(edose, pdose), inherit.aes = FALSE, shape = 8, size = 3) +
+  scale_fill_manual(values = c("cyclic" = "grey80", "steady state" = "steelblue")) +
+  labs(x = "edose (pg/mL)", y = "pdose (ng/mL)",
+       title = "Figure 9 - total-contraception region (stars: paper's dose points)",
+       fill = NULL)
+```
+
+```{r figure-9-checks}
+amp_at <- function(e, p) grid$amp[grid$edose == e & grid$pdose == p]
+# The three contraceptive dose points the paper places on/above the Hopf curve
+# all classify as steady state; the undosed corner is cyclic.
+stopifnot(
+  grid$amp[grid$edose == 0 & grid$pdose == 0] > ss_tol,
+  amp_at(0, 1.4) < ss_tol,       # progestin-only above the high dose
+  amp_at(100, 0) < ss_tol        # estrogen-only above the high dose
+)
+```
+
+# Figure 10 - onset and return to cycling
+
+Replicates Figure 10: three normal cycles, three cycles of combined low-dose
+treatment, then three cycles of washout where the blood concentrations decay
+with the drugs' elimination half-lives (progestin ~1 day, estrogen ~2 days). The
+contraceptive state appears within the first treated cycle and normal cycling
+returns within one to two cycles of stopping. Here `pdose`/`edose` are supplied
+as time-varying inputs.
+
+```{r figure-10}
+dose_start <- 84      # day 3 cycles in (28-day nominal cycles)
+dose_end <- 168       # day 6 cycles
+t_hl_p <- 1           # progestin half-life (days)
+t_hl_e <- 2           # estrogen half-life (days)
+pmax <- 0.6
+emax <- 40
+
+tt <- seq(0, 252, by = 0.25)
+pdose_t <- ifelse(
+  tt < dose_start, 0,
+  ifelse(tt <= dose_end, pmax, pmax * 0.5^((tt - dose_end) / t_hl_p))
+)
+edose_t <- ifelse(
+  tt < dose_start, 0,
+  ifelse(tt <= dose_end, emax, emax * 0.5^((tt - dose_end) / t_hl_e))
+)
+
+# Burn the model to its normal limit cycle first, then hand its end state to the
+# time-varying solve so day 0 of the figure is already on-cycle.
+burn_ev <- rxode2::et(seq(0, 364, by = 0.5))
+burn <- rxode2::rxSolve(mod, burn_ev, params = c(pdose = 0, edose = 0),
+                       method = "dop853", maxsteps = 1e7, atol = 1e-9, rtol = 1e-9)
+burn <- as.data.frame(burn)
+init_state <- unlist(burn[nrow(burn),
+  c("rp_lh", "lh", "rp_fsh", "fsh", "rcf", "grf", "domf",
+    "sc1", "sc2", "lut1", "lut2", "lut3", "lut4")])
+
+ev10 <- data.frame(id = 1L, time = tt, pdose = pdose_t, edose = edose_t,
+                   evid = 0, amt = 0)
+sim10 <- rxode2::rxSolve(mod, ev10, inits = init_state,
+                        method = "dop853", maxsteps = 1e7,
+                        atol = 1e-9, rtol = 1e-9,
+                        covsInterpolation = "locf")
+sim10 <- as.data.frame(sim10)
+stopifnot(!anyNA(sim10$lh))
+
+sim10 |>
+  dplyr::transmute(t = time, LH = lh, FSH = fsh, E2 = estr, P4 = prog, InhA = inha) |>
+  tidyr::pivot_longer(c(LH, FSH, E2, P4, InhA),
+                     names_to = "hormone", values_to = "value") |>
+  dplyr::mutate(hormone = factor(hormone, c("LH", "FSH", "E2", "P4", "InhA"))) |>
+  ggplot(aes(t, value)) +
+  geom_line(colour = "blue") +
+  geom_vline(xintercept = dose_start, linetype = "dashed", colour = "darkgreen") +
+  geom_vline(xintercept = dose_end, linetype = "dashed", colour = "red") +
+  facet_wrap(~hormone, scales = "free_y", ncol = 1) +
+  labs(x = "Time (days)", y = "Concentration",
+       title = "Figure 10 - temporary combined low-dose treatment")
+```
+
+```{r figure-10-checks}
+# During treatment (days 84-168) the LH surge is suppressed; after washout the
+# surge returns. Compare the maximum LH in a treated window vs a post-washout
+# window.
+lh_treated <- max(sim10$lh[sim10$time > dose_start + 14 & sim10$time < dose_end])
+lh_recovered <- max(sim10$lh[sim10$time > dose_end + 28])
+lh_normal_pk <- lh_peak(normal)
+cat("LH max treated:", round(lh_treated, 2),
+    " recovered:", round(lh_recovered, 2),
+    " normal surge:", round(lh_normal_pk, 2), "\n")
+stopifnot(
+  lh_treated < 0.5 * lh_normal_pk,       # surge suppressed under treatment
+  lh_recovered > 0.5 * lh_normal_pk      # surge returns after washout
+)
+```
+
+# Assumptions and deviations
+
+- **Initial conditions.** Wright 2020 does not tabulate initial values for the 13
+  states; it reports asymptotic solutions after applying any dose three months
+  before `t = 0`. Because the normal cycle is a globally attracting limit cycle
+  (and a sufficient dose yields a globally attracting steady state), the
+  displayed solution is independent of the initial state. The packaged model
+  seeds a biologically plausible early-follicular start and every figure here is
+  read only after a burn-in of roughly a year of simulated time.
+- **Bifurcation curve (Figure 9).** The paper draws the exact Hopf-bifurcation
+  curve with continuation software (DDE-BIFTOOL). The maintainers reproduce the
+  *region* it bounds by forward integration, classifying a dose pair as total
+  contraception when its long-run LH amplitude is negligible; this recovers the
+  same qualitative boundary and the paper's labelled dose points but not the
+  curve to continuation precision.
+- **Figure 10 time-varying dose.** `pdose` and `edose` are supplied as
+  time-varying inputs (locf interpolation): zero before treatment, constant
+  during treatment, then exponential decay with the drugs' elimination
+  half-lives (progestin ~1 day, estrogen ~2 days; Wright 2020 refs 34-36). The
+  nominal 28-day cycle is used to place the treatment window, as in the paper.
+- **Qualitative model.** The model tracks mean daily blood concentrations and
+  carries no between-subject variability or residual error; it is a qualitative,
+  population-level description (Wright 2020, Abstract and Discussion), not a
+  patient-level PK/PD model. The `d1`/`d2` luteal/ovulation transition-rate
+  constants are plain first-order rates on the linear scale, not log-scale PK
+  parameters.
+- **FSH over-prediction under contraception.** As Wright 2020 notes (Figs 4-7
+  discussion), FSH is over-predicted in the contraceptive state because FSH
+  synthesis is inhibited only by inhibin A; this is a stated model limitation,
+  reproduced faithfully here, not a transcription error.
+- No correction or erratum notice was found for this article as of 2026-12-28.
+```

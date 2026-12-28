@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Hughes 2020 azithromycin systemic, intracellular, and lung concentrations ([doi:10.1002/psp4.12537](https://doi.org/10.1002/psp4.12537)) -- adults, predicting plasma, white-blood-cell, lung, and alveolar-macrophage exposure across COVID-19 dosing regimens.
+- Add Wright 2020 hormonal contraception menstrual-cycle QSP model ([doi:10.1371/journal.pcbi.1007848](https://doi.org/10.1371/journal.pcbi.1007848)) — normally cycling women; a 13-state delay differential equation model of progestin, estrogen and combined contraception.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
