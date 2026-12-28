@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Strom 2021 atropine ([doi:10.1186/s12917-021-02847-4](https://doi.org/10.1186/s12917-021-02847-4)) -- healthy Standardbred horses (IV, topical ophthalmic eye drops, and 24-h subpalpebral lavage infusion).
+- Add Hipp 2021 basmisanil GABAA-alpha5 receptor occupancy ([doi:10.1038/s41598-021-87307-7](https://doi.org/10.1038/s41598-021-87307-7)) -- in vitro human recombinant alpha5-beta3-gamma2 receptors, female Sprague-Dawley rats, and healthy human volunteers.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

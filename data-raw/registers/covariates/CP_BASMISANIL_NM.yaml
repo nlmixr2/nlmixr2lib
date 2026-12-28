@@ -1,0 +1,21 @@
+names:
+- CP_BASMISANIL_NM
+type: continuous
+scope: specific
+units: nM
+description: Nominal basmisanil (RO5186582) concentration in an in vitro two-electrode
+  voltage-clamp incubation, supplied as a covariate; the independent variable of the
+  in vitro GABAA-alpha5 concentration-inhibition curve. Not a plasma concentration.
+example_models: Hipp_2021_basmisanil_invitro.R
+notes: 'Reference: enters as the driving concentration of the sigmoidal Emax expression
+  `inhibition = imax * CP_BASMISANIL_NM^hill / (ec50^hill + CP_BASMISANIL_NM^hill)`
+  (Hipp 2021; IC50 8 nM, Hill 0.9, Imax 42%). Set to 0 for the GABA-only control (inhibition
+  is then 0). Reference values: basmisanil applied up to 1000 nM (1 uM) against an
+  EC10 GABA stimulus; binding Ki 5-7.6 nM. Specific scope; basmisanil-specific, in
+  vitro molar basis. Kept distinct from the total-plasma covariate `CP_BASMISANIL_NGML`
+  used by the in vivo occupancy sibling models, because the in vitro bath concentration
+  and the plasma concentration are different quantities on different bases. Follows
+  the `CP_<drug>_<units>` precedent.'
+gloss: canonical for the in vitro basmisanil incubation concentration as a functional-inhibition
+  driver
+section: Drug exposure metrics

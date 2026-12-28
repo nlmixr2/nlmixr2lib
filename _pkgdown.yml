@@ -1546,6 +1546,12 @@ navbar:
         href: articles/Cosson_2018_basimglurant_exposure_dizziness.html
       - text: "Basimglurant dizziness (Cosson 2018)"
         href: articles/Cosson_2018_basimglurant_exposure_dizziness.html
+      - text: "Basmisanil human (Hipp 2021)"
+        href: articles/Hipp_2021_basmisanil.html
+      - text: "Basmisanil invitro (Hipp 2021)"
+        href: articles/Hipp_2021_basmisanil.html
+      - text: "Basmisanil rat (Hipp 2021)"
+        href: articles/Hipp_2021_basmisanil.html
       - text: "Batefenterol (Ambery 2015)"
         href: articles/Ambery_2015_batefenterol.html
       - text: "Batefenterol fev1 (Ambery 2015)"
@@ -19209,6 +19215,7 @@ articles:
   - articles/HillMcManus_2021_febuxostat_allopurinol
   - articles/Hill_2014_dactinomycin
   - articles/Himstedt_2020_lung_retention_rat
+  - articles/Hipp_2021_basmisanil
   - articles/Hirai_2016_febuxostat
   - articles/Hirai_2022_digoxin
   - articles/Hirasawa_2022_leicns_pk31_csf_flow
