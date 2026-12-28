@@ -1,0 +1,354 @@
+---
+title: "Dexmedetomidine in Beagle dogs (Levionnois 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dexmedetomidine in Beagle dogs (Levionnois 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Levionnois_2022_dexmedetomidine_dog"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Levionnois_2022_dexmedetomidine_dog"))$description`
+* Article (open access): <https://doi.org/10.1111/jvp.13063>
+
+The population PK model, its building steps and its final estimates are in
+the article's Appendix S1 (supporting information); the main text gives the
+structure and the derived secondary parameters (Table 2).
+
+# Population
+
+Eight healthy, unmedicated, intact purpose-bred Beagles (two females, six
+males; body condition score 5-6 of 9) each received two intravenous
+treatments 10-14 days apart in a randomised crossover (Table 1):
+dexmedetomidine 0.01 mg/kg (Dexdomitor) or racemic medetomidine 0.02 mg/kg
+(Domitor, which contains 0.01 mg/kg dexmedetomidine), diluted to 2 mL and
+injected over 60 s. Atipamezole 0.1 mg/kg or saline was given
+intramuscularly 45 min later. Venous plasma was sampled at 2, 4, 8, 16, 30,
+60, 80, 90 and 120 min after the start of the injection and assayed by chiral
+LC-MS/MS (LLOQ 0.1 ng/mL); 146 of 160 planned samples were analysed. The
+dogs' body weights and ages are not reported. The model was fitted in Phoenix
+NLME 8.3 (QRPEM) with every dose entered as 10,000 ng over 1 min, so the
+estimates are per kilogram of body weight.
+
+The same information is available programmatically via
+`readModelDb("Levionnois_2022_dexmedetomidine_dog")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Two-compartment mammillary model, linear elimination | -- | Results (final NLME model); Appendix S1, Structural model and final-model paragraph |
+| 1-min IV infusion of the dose | 10,000 ng over 1 min | Methods (Treatment); Appendix S1, Non compartmental analysis |
+| `lvc` (V1) | log(1032.03 mL/kg) | Appendix S1 final-model table, tvV; Table 2 V = 1.03 L/kg |
+| `lvp` (V2) | log(413.26 mL/kg) | Appendix S1 final-model table, tvV2; Table 2 V2 = 0.41 L/kg |
+| `lcl` (Cl1) | log(19.26 mL/min/kg) | Appendix S1 final-model table, tvCl; Table 2 Cl = 1.16 L/h/kg |
+| `lq` (Cl2) | log(31.14 mL/min/kg) | Appendix S1 final-model table, tvCl2; Table 2 Cl2 = 1.87 L/h/kg |
+| `etalcl` | 0.0683 | Appendix S1 final-model table, Omega nCl |
+| `etalvc` | 0.0305 | Appendix S1 final-model table, Omega nV |
+| `etalvp` | 0.7989 | Appendix S1 final-model table, Omega nV2 |
+| No IIV on Cl2 | -- | Appendix S1, IIV model-building table (p = 0.53 for adding nCl2) |
+| `propSd` | 0.10 | Appendix S1 final-model table, tvCMultStdev |
+| `addSd` | 0.10 ng/mL | Appendix S1 final-model table, Epsilon |
+| Combined additive + multiplicative error | -- | Results; Appendix S1, Residual and Inter-Individual Variability |
+| No covariates (formulation, occasion, atipamezole) | -- | Appendix S1, covariate table |
+| Secondary parameters (t1/2, AUC, MRT, Vss) | -- | Table 2; Appendix S1 formulas |
+
+# Secondary parameters
+
+Table 2 lists secondary parameters derived from the final population
+estimates. The chunk below recomputes them from the packaged typical values
+for a 0.01 mg/kg dose, with the two-compartment disposition formulas of
+Appendix S1, and asserts them to the printed precision.
+
+```{r secondary}
+mod <- rxode2::rxode2(readModelDb("Levionnois_2022_dexmedetomidine_dog"))
+th <- mod$theta
+
+v1 <- exp(th[["lvc"]]) # mL/kg
+v2 <- exp(th[["lvp"]]) # mL/kg
+cl1 <- exp(th[["lcl"]]) # mL/min/kg
+cl2 <- exp(th[["lq"]]) # mL/min/kg
+dose_ng_per_kg <- 10000
+
+a1 <- (cl1 / v1) * (cl2 / v2)
+a2 <- cl1 / v1 + cl2 / v1 + cl2 / v2
+beta <- (a2 - sqrt(a2^2 - 4 * a1)) / 2 # terminal rate constant (1/min)
+
+secondary <- data.frame(
+  parameter = c(
+    "t1/2 (h)", "V (L/kg)", "V2 (L/kg)", "Vss (L/kg)",
+    "Cl (L/h/kg)", "Cl2 (L/h/kg)", "AUC (h ng/mL)", "MRT (h)"
+  ),
+  table2 = c(0.92, 1.03, 0.41, 1.45, 1.16, 1.87, 8.65, 1.25),
+  model = c(
+    log(2) / beta / 60,
+    v1 / 1000,
+    v2 / 1000,
+    (v1 + v2) / 1000,
+    cl1 * 60 / 1000,
+    cl2 * 60 / 1000,
+    dose_ng_per_kg / cl1 / 60,
+    (v1 + v2) / cl1 / 60
+  )
+)
+
+secondary |>
+  dplyr::rename(
+    "Parameter" = parameter,
+    "Table 2 (population model)" = table2,
+    "Packaged model" = model
+  ) |>
+  knitr::kable(digits = 3)
+
+# Each value matches Table 2 to the printed two decimals.
+stopifnot(all(abs(round(secondary$model, 2) - secondary$table2) < 0.0101))
+```
+
+All eight secondary parameters reproduce Table 2, which confirms the units
+(per kilogram, mL and minutes in the fit) and the assignment of V1/V2 and
+Cl1/Cl2. Appendix S1 prints the half-life formula as `2.ln(2) / beta`; the
+Table 2 value of 0.92 h is `ln(2) / beta`, so the leading `2.` is a
+typographical artefact.
+
+# Typical-value simulation
+
+A dog of 12 kg (body weight is not reported; it cancels, because dose,
+volumes and clearances all scale with it) receives 0.01 mg/kg
+dexmedetomidine (120 ug) as a 1-min infusion. `zeroRe()` removes the random
+effects, so `Cc` is the population prediction.
+
+```{r typical}
+wt <- 12
+dose_ug <- 10 * wt
+obs_times <- sort(unique(c(seq(0, 180, by = 1), c(2, 4, 8, 16, 30, 60, 80, 90, 120))))
+
+ev_typ <- bind_rows(
+  data.frame(id = 1L, time = 0, amt = dose_ug, rate = dose_ug / 1, evid = 1L, cmt = "central"),
+  data.frame(id = 1L, time = obs_times, amt = 0, rate = 0, evid = 0L, cmt = "central")
+) |>
+  mutate(WT = wt) |>
+  arrange(id, time, desc(evid))
+
+sim_typ <- rxode2::rxSolve(rxode2::zeroRe(mod), events = ev_typ, returnType = "data.frame")
+stopifnot(!anyNA(sim_typ$Cc))
+```
+
+Figure 4a of the paper plots residuals against the population prediction
+(PRED); the nine sampling times appear as nine vertical columns of points.
+Their positions, read from the figure by the maintainers, are compared with
+the packaged prediction at the same times.
+
+```{r pred-check}
+fig4a_pred <- data.frame(
+  time = c(2, 4, 8, 16, 30, 60, 80, 90, 120),
+  pred_fig4a = c(9.0, 8.3, 7.1, 5.7, 4.4, 2.9, 2.2, 2.0, 1.35)
+)
+pred_cmp <- fig4a_pred |>
+  left_join(sim_typ |> select(time, Cc) |> distinct(time, .keep_all = TRUE), by = "time") |>
+  mutate(pct_diff = 100 * (Cc - pred_fig4a) / pred_fig4a)
+
+pred_cmp |>
+  dplyr::rename(
+    "Time (min)" = time,
+    "PRED read from Figure 4a (ng/mL)" = pred_fig4a,
+    "Packaged model (ng/mL)" = Cc,
+    "% difference" = pct_diff
+  ) |>
+  knitr::kable(digits = 2)
+
+# Typical-value solve against values read off a figure: reading precision
+# is about +/-0.1 ng/mL on the linear PRED axis.
+stopifnot(all(abs(pred_cmp$pct_diff) < 10))
+```
+
+```{r typical-plot, fig.cap = "Typical dexmedetomidine concentration after 0.01 mg/kg IV over 1 min (line) with the median observed concentrations of Figure 1 (points; both formulations pooled, n = 16 occasions)."}
+fig1_median <- data.frame(
+  time = c(2, 4, 8, 16, 30, 80, 90),
+  conc = c(9.7, 8.8, 7.35, 5.8, 3.95, 2.15, 1.85)
+)
+ggplot(sim_typ, aes(time, Cc)) +
+  geom_line() +
+  geom_point(data = fig1_median, aes(time, conc), shape = 16) +
+  labs(x = "Time (min)", y = "Dexmedetomidine (ng/mL)") +
+  theme_bw()
+```
+
+# Visual predictive check
+
+Figure 4c of the paper is a prediction-corrected VPC of the 16 dosing
+occasions. The chunk below simulates 200 dogs with inter-individual and
+residual variability at the study sampling times and plots the 5th, 50th
+and 95th percentiles.
+
+```{r vpc}
+n_dogs <- 200
+ev_vpc <- bind_rows(
+  data.frame(id = seq_len(n_dogs), time = 0, amt = dose_ug, rate = dose_ug, evid = 1L),
+  tidyr::expand_grid(
+    id = seq_len(n_dogs),
+    time = c(0, 2, 4, 8, 16, 30, 60, 80, 90, 120)
+  ) |>
+    mutate(amt = 0, rate = 0, evid = 0L)
+) |>
+  mutate(cmt = "central", WT = wt) |>
+  arrange(id, time, desc(evid))
+
+rxode2::rxSetSeed(20221006)
+sim_vpc <- rxode2::rxSolve(mod, events = ev_vpc, returnType = "data.frame")
+stopifnot(!anyNA(sim_vpc$Cc), !anyNA(sim_vpc$sim))
+
+sample_times <- c(2, 4, 8, 16, 30, 60, 80, 90, 120)
+vpc <- sim_vpc |>
+  filter(time %in% sample_times) |>
+  group_by(time) |>
+  summarise(
+    p05 = quantile(sim, 0.05),
+    p50 = quantile(sim, 0.50),
+    p95 = quantile(sim, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc, aes(time)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line(aes(y = p50)) +
+  geom_point(data = fig1_median, aes(time, conc)) +
+  scale_y_log10() +
+  labs(
+    x = "Time (min)", y = "Dexmedetomidine (ng/mL)",
+    caption = "Replicates Figure 4c of Levionnois 2022 (band: simulated 5th-95th percentile; points: observed medians, Figure 1)."
+  ) +
+  theme_bw()
+```
+
+```{r vpc-check}
+vpc_cmp <- fig1_median |>
+  left_join(vpc, by = "time") |>
+  mutate(pct_diff = 100 * (p50 - conc) / conc)
+knitr::kable(vpc_cmp, digits = 2)
+# Simulated medians against observed medians of 16 occasions: the centre
+# must agree, individual times may differ by sampling noise.
+stopifnot(
+  abs(median(vpc_cmp$pct_diff)) < 15,
+  all(vpc_cmp$conc > vpc_cmp$p05 & vpc_cmp$conc < vpc_cmp$p95)
+)
+```
+
+# PKNCA validation
+
+Non-compartmental analysis of the simulated cohort, on the study sampling
+grid (0-120 min), is compared with the paper's NCA of dexmedetomidine
+(Table 2, medians of the 16 occasions; AUC is extrapolated to infinity, as
+Cl = dose/AUC in Appendix S1 confirms). Time is converted to hours to match
+Table 2.
+
+```{r nca}
+conc_nca <- sim_vpc |>
+  mutate(time_h = time / 60, treatment = "DEX 0.01 mg/kg IV") |>
+  select(id, treatment, time_h, Cc)
+stopifnot(!anyNA(conc_nca$Cc), all(conc_nca$Cc >= -1e-6 * max(conc_nca$Cc)))
+
+dose_nca <- data.frame(
+  id = seq_len(n_dogs),
+  treatment = "DEX 0.01 mg/kg IV",
+  time_h = 0,
+  amt = dose_ug,
+  duration = 1 / 60
+)
+
+conc_obj <- PKNCA::PKNCAconc(conc_nca, Cc ~ time_h | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_nca, amt ~ time_h | treatment + id,
+  route = "intravascular", duration = "duration"
+)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, half.life = TRUE, aucinf.obs = TRUE, mrt.iv.obs = TRUE
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+reference <- data.frame(
+  treatment = "DEX 0.01 mg/kg IV",
+  cmax = 9.7,
+  half.life = 0.80,
+  aucinf.obs = 8.09,
+  mrt.iv.obs = 1.14
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  nca,
+  reference,
+  by = "treatment",
+  units = c(cmax = "ng/mL", half.life = "h", aucinf.obs = "h*ng/mL", mrt.iv.obs = "h")
+)
+knitr::kable(cmp)
+```
+
+```{r nca-check}
+nca_med <- as.data.frame(nca) |>
+  group_by(PPTESTCD) |>
+  summarise(median = median(PPORRES), .groups = "drop")
+nca_med_v <- setNames(nca_med$median, nca_med$PPTESTCD)
+stopifnot(
+  abs(nca_med_v[["cmax"]] / 9.7 - 1) < 0.2,
+  abs(nca_med_v[["aucinf.obs"]] / 8.09 - 1) < 0.2,
+  abs(nca_med_v[["mrt.iv.obs"]] / 1.14 - 1) < 0.25
+)
+```
+
+The simulated Cmax and AUC agree with the observed NCA within about 10%.
+The half-life (flagged, about 20% longer) and MRT (about 18% longer) carry
+the same difference the paper itself reports between its population model
+and its NCA: Table 2 gives a population-model half-life of 0.92 h against an
+NCA median of 0.80 h, an MRT of 1.25 h against 1.14 h and an AUC of
+8.65 h ng/mL against 8.09. The simulated NCA reproduces the population
+model, not the individual NCA fits, so this is the expected direction and
+size; it is not a transcription error, as the exact match of the secondary
+parameters above shows.
+
+# Assumptions and deviations
+
+* **Per-kilogram parameters with body weight.** The fit used a dose of
+  10,000 ng for every dog, the 0.01 mg/kg dose normalised to 1 kg, so the
+  printed volumes (mL) and clearances (mL/min) are per kilogram, as Table 2
+  restates them (L/kg, L/h/kg). The packaged model multiplies them by `WT`
+  so that a dose in ug gives ng/mL; `WT` is a dose-normalisation device, not
+  an estimated covariate effect. Body weight was not reported, so the
+  vignette uses 12 kg, which does not change any concentration.
+* **Inter-individual variances.** The final-model table of Appendix S1
+  prints Omega = 0.0683 (nCl), 0.0305 (nV) and 0.7989 (nV2) with CV% of
+  26.6, 17.7 and 106.7. The CV% of nV and nV2 correspond to the variances of
+  the same model in the IIV model-building table (0.0308 and 0.760,
+  `sqrt(exp(omega) - 1)`), not to the values printed beside them; the
+  difference reflects two QRPEM runs of the same model. The variances
+  printed in the final-model Omega column are used.
+* **Random effects per dog.** The fit used the dog as the subject with a
+  dose reset between its two sessions, so the same random effects apply to
+  both occasions; between-occasion variability was not part of the final
+  model.
+* **Residual error.** Phoenix's additive-multiplicative model (variance =
+  Epsilon^2 + (CMultStdev x C)^2) is encoded as `combined2()` with
+  `addSd = 0.10` ng/mL and `propSd = 0.10`. Appendix S1 says the error model
+  was chosen "in log transformed data"; the parameter names
+  (`tvCMultStdev`, `Epsilon`) are those of Phoenix's linear-scale
+  additive-multiplicative form, which is what is packaged.
+* **Infusion duration.** The 60-s hand injection is modelled as a 1-min
+  zero-order infusion into the central compartment, as in the fit.
+* **Excluded covariates.** Formulation (pure dexmedetomidine vs racemic
+  medetomidine), occasion and atipamezole were tested on Cl1, V1 and V2 and
+  not retained; they are documented in `covariatesDataExcluded`.
+* **Levomedetomidine.** The paper reports only NCA for levomedetomidine
+  (Table 2); no population model was developed for it, so none is packaged.
+* **Figure readings.** The Figure 4a PRED values and the Figure 1 medians
+  were read from the published figures by the maintainers and are
+  approximate.

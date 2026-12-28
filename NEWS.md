@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Cascino 2022 diazepam nasal spray ([doi:10.1111/epi.17249](https://doi.org/10.1111/epi.17249)) -- healthy adults and patients with epilepsy aged 6-59 years.
+- Add Levionnois 2022 dexmedetomidine ([doi:10.1111/jvp.13063](https://doi.org/10.1111/jvp.13063)) -- healthy Beagle dogs given IV dexmedetomidine alone or as racemic medetomidine.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
