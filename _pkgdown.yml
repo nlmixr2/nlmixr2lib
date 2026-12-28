@@ -16714,6 +16714,8 @@ navbar:
         href: articles/Mao_2012_vernakalant.html
       - text: "VestronidaseAlfa (Qi 2019)"
         href: articles/Qi_2019_vestronidaseAlfa.html
+      - text: "Vidofludimus (Muehler 2020)"
+        href: articles/Muehler_2020_vidofludimus.html
       - text: "Vigabatrin (FDA 2013)"
         href: articles/FDA_2013_vigabatrin.html
       - text: "Vigabatrin (Nielsen 2015)"
@@ -20362,6 +20364,7 @@ articles:
   - articles/Mouton_2025_cefuroxime
   - articles/Mu_2022_equecabtageneAutoleucel
   - articles/Muangkasem_2025_ertapenem
+  - articles/Muehler_2020_vidofludimus
   - articles/MuellerSchoell_2020_tamoxifen
   - articles/MuellerSchoell_2021_axicabtageneCiloleucel_qsp
   - articles/Mueller_2025_mescaline

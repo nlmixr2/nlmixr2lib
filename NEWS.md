@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Fors 2020 rifampicin, isoniazid, pyrazinamide and ethambutol tuberculosis QSP model ([doi:10.1371/journal.pcbi.1008107](https://doi.org/10.1371/journal.pcbi.1008107)) -- 58-state multi-drug host-immune, granuloma and mono-resistance systems pharmacology model (TBsim) for active pulmonary tuberculosis.
+- Add Muehler 2020 vidofludimus ([doi:10.1007/s13318-020-00623-7](https://doi.org/10.1007/s13318-020-00623-7)) -- healthy male subjects.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
