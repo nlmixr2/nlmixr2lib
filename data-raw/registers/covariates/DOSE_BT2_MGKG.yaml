@@ -1,0 +1,25 @@
+names:
+- DOSE_BT2_MGKG
+type: continuous
+scope: specific
+units: mg/kg
+description: Administered oral BT2 (BCKD-kinase inhibitor) dose level, in mg/kg of
+  body weight, carried as a per-record covariate because the saturable BT2 bioavailability
+  in the Voronova 2022 systems-pharmacology model is a function of the dose LEVEL rather
+  than of the administered amount alone. Must equal the dosed amount (mg/kg) on each
+  BT2 dose record; set 0 for the vehicle (no-drug) arm.
+source_aliases:
+- alias: DOSE_BT2
+  note: '`DOSE_BT2` -- the regressor name in the as-run Monolix source of `Voronova_2022_BT2_qsp.R`.'
+  from: bullet
+example_models: Voronova_2022_BT2_qsp.R
+notes: 'Reference: enters the bioavailability as `f(depot_bt2) = ed50_bt2 / (ed50_bt2
+  + DOSE_BT2_MGKG)` with `ed50_bt2 = 95.8 mg/kg`, so a higher dose level lowers the
+  absorbed fraction (the authors'' empirical account of BT2''s poor, dose-dependent
+  oral solubility). Experimental levels: 15, 40 and 120 mg/kg single oral dose, or
+  40 mg/kg once daily. Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>`
+  family (siblings: `DOSE_APRAMYCIN_MGKG`, `DOSE_AZ968_MGKG`). Distinct from the rxode2/nlmixr2
+  event column `amt`, which carries the administered amount; both are needed because
+  the amount drives the depot mass balance while the level drives the bioavailability.'
+gloss: canonical for administered oral BT2 dose level in mg/kg
+section: Drug exposure metrics

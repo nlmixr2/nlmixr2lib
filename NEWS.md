@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Haraya 2023 FcRn-engineered monoclonal antibodies ([doi:10.1007/s40259-022-00566-2](https://doi.org/10.1007/s40259-022-00566-2)) -- nine YTE/LS-mutated anti-viral IgG1 antibodies as cynomolgus monkey two-compartment models with optimised allometric projection to humans.
+- Add Voronova 2022 BT2 BCAA-catabolism QSP model ([doi:10.3389/fphar.2022.993422](https://doi.org/10.3389/fphar.2022.993422)) -- mechanistic branched-chain amino acid / keto acid catabolism and BCKDK inhibition in healthy and heart-failure (TAC) mice.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
