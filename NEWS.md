@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Barranco-Garduno 2020 pirfenidone ([doi:10.1016/j.heliyon.2020.e05279](https://doi.org/10.1016/j.heliyon.2020.e05279)) -- adults with idiopathic pulmonary fibrosis or chronic hypersensitivity pneumonitis receiving immediate- or extended-release pirfenidone.
+- Add Visintin 2025 tenuazonic acid human toxicokinetics ([doi:10.1038/s41370-025-00746-6](https://doi.org/10.1038/s41370-025-00746-6)) -- healthy adults given a single oral bolus of the mycotoxin at the external TTC.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

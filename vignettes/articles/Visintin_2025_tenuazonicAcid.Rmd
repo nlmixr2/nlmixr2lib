@@ -1,0 +1,336 @@
+---
+title: "Tenuazonic acid (Visintin 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tenuazonic acid (Visintin 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+mod <- readModelDb("Visintin_2025_tenuazonicAcid")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: <https://doi.org/10.1038/s41370-025-00746-6>
+* Authors' model code (GNU MCSim): <https://github.com/liavisintin/TK_TeA>
+
+Tenuazonic acid (TeA) is a mycotoxin produced by *Alternaria alternata*. Visintin
+and colleagues ran the first human toxicokinetic (TK) intervention trial for TeA:
+ten healthy volunteers each ingested a single oral bolus at the external
+threshold of toxicological concern (1500 ng/kg body weight), and capillary blood,
+urine and feces were collected over 48 h. The concentration-time profiles were
+fit with a multi-compartment population-TK model in a hierarchical Bayesian
+framework (GNU MCSim, four MCMC chains).
+
+The structural model (Figure 1 of the paper) is: a first-order gut absorption of
+the oral bolus into a central (whole-blood) compartment for free TeA; from there
+TeA is either excreted unchanged into urine (rate `ku`) or metabolized (rate
+`kmet`); the metabolic flux forms a phase-II (glucuronide) conjugate that
+distributes into its own volume and is renally cleared, giving the measured
+urinary metabolite. Fecal excretion was undetectable and absorption was assumed
+to be 100%.
+
+# Population
+
+```{r population}
+pop <- ui$population
+str(pop)
+```
+
+Ten healthy adult volunteers (Visintin 2025, *Material and methods* and *PopTK
+model fit and posterior prediction*): mostly young (80% under 35 years; range
+23-65), BMI 18.0-31.8 (mean 23.0), 70% Caucasian / 20% Hispanic / 10% North
+African, recruited in Ghent, Belgium. Each received a single 1500 ng/kg body
+weight oral bolus of TeA. The population TK parameters are the posterior
+geometric means with their geometric-standard-deviation inter-individual
+variability (Table 2).
+
+# Source trace
+
+Every `ini()` value is tagged with its Table 2 source in the model file
+(`inst/modeldb/specificDrugs/Visintin_2025_tenuazonicAcid.R`). The structural
+model follows the authors' GNU MCSim code
+(`Inputs/Mycotoxin-PK.model.R` at <https://github.com/liavisintin/TK_TeA>).
+
+| Equation / parameter | Value (GM) | GSD (IIV) | Source |
+|----------------------|-----------|-----------|--------|
+| `lka` (kgutabs)      | 23.9 /h   | 1.14 | Table 2 |
+| `lcl` (Cltot)        | 1.58 L/h/kg | 1.60 | Table 2 |
+| `lvc` (Vd)           | 4.35 L/kg | 1.67 | Table 2 |
+| `lcl_gluc` (Clmet)   | 33.7 L/h/kg | 1.16 | Table 2 |
+| `lvc_gluc` (Vdmet)   | 7.36 L/kg | 1.29 | Table 2 |
+| `lfe` (kufrac)       | 0.212     | 1.49 | Table 2 |
+| `lfm_gluc_frac` (Fmet / Fgluc) | 0.077 | 1.95 | Table 2 |
+| `d/dt(central) = ka*depot - (ku+kmet)*central` | n/a | | Fig 1; MCSim `Dynamics` |
+| `ku = kufrac*(Cltot/Vd)`, `kmet = Cltot/Vd - ku` | n/a | | MCSim `Initialize` |
+| `Ctot = Ccpt + Qcpt/(Vdmet*BW)` (rapid-equilibrium phase-II) | n/a | | MCSim `CalcOutputs` |
+| Residual error (LogNormal GSD) | placeholder | | not reported |
+
+# Virtual cohort
+
+Original observed data are not public. The figures below use a virtual cohort
+whose body weights approximate healthy adults (mean 70 kg); the blood
+*concentration* profiles are independent of body weight (dose and volume both
+scale linearly with weight, so weight cancels), while the absolute urinary
+*amounts* scale with the dose = 1500 ng/kg x WT.
+
+```{r cohort}
+set.seed(74) # seeds R's RNG only; see the note on cross-machine reproducibility below
+n_sub <- 100L # <= 200 per the cohort cap
+wt <- pmin(pmax(rnorm(n_sub, 70, 12), 45), 110) # kg; weights not individually reported
+
+# Blood grid dense early (fast absorption, Tmax ~ 0.2 h), urine grid out to 48 h.
+blood_t <- c(seq(0, 2, by = 0.05), seq(2.25, 12, by = 0.25))
+urine_t <- seq(0, 48, by = 1)
+obs_t <- sort(unique(c(blood_t, urine_t)))
+
+make_subject <- function(i) {
+  dose <- 1500 * wt[i] # ng
+  rbind(
+    data.frame(id = i, time = 0, amt = dose, evid = 1L, cmt = "depot",
+               dvid = NA_integer_, WT = wt[i]),
+    data.frame(id = i, time = obs_t, amt = 0, evid = 0L, cmt = "central",
+               dvid = 1L, WT = wt[i])
+  )
+}
+events <- do.call(rbind, lapply(seq_len(n_sub), make_subject))
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+sim <- rxode2::rxSolve(mod, events = events, keep = "WT",
+                       addDosing = FALSE, returnType = "data.frame")
+# Observable columns: Cc (free TeA blood), Cc_gluc (phase-II conjugate blood);
+# urine / urine_gluc are the cumulative urinary AMOUNT states (ng).
+sim <- sim |>
+  dplyr::mutate(
+    Ccpt = Cc, # free TeA in blood (ng/mL)
+    Ccpt_tot = Cc + Cc_gluc, # total blood: free + phase-II conjugate
+    Qu = urine, # cumulative unchanged TeA in urine (ng)
+    Qu_tot = urine + urine_gluc # cumulative total (free + conjugate) in urine (ng)
+  )
+```
+
+# Replicate Figure 4
+
+Figure 4 of Visintin 2025 shows, per volunteer, the posterior predictions (median
+and 90% CI) for four quantities: free TeA in blood (`Ccpt`), total TeA + phase-II
+metabolite in blood (`Ccpt_tot`), unchanged TeA in urine (`Qu`), and total TeA +
+metabolite in urine (`Qu_tot`). Here we show the population VPC envelope (median
+and 5th-95th percentile) across the virtual cohort.
+
+```{r figure-4, fig.height = 6}
+vpc <- sim |>
+  dplyr::select(time, Ccpt, Ccpt_tot, Qu, Qu_tot) |>
+  tidyr::pivot_longer(-time, names_to = "output", values_to = "value") |>
+  dplyr::mutate(output = factor(
+    output,
+    levels = c("Ccpt", "Ccpt_tot", "Qu", "Qu_tot"),
+    labels = c("Ccpt: free TeA blood (ng/mL)",
+               "Ccpt_tot: total TeA blood (ng/mL)",
+               "Qu: unchanged TeA urine (ng)",
+               "Qu_tot: total TeA urine (ng)")
+  )) |>
+  dplyr::group_by(output, time) |>
+  dplyr::summarise(
+    Q05 = quantile(value, 0.05, na.rm = TRUE),
+    Q50 = quantile(value, 0.50, na.rm = TRUE),
+    Q95 = quantile(value, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+# Blood panels read best over 0-12 h, urine panels over 0-48 h.
+is_blood <- grepl("blood", vpc$output)
+ggplot(vpc, aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.3, fill = "goldenrod") +
+  geom_line() +
+  facet_wrap(~output, scales = "free") +
+  labs(x = "Time (h)", y = "Prediction (median, 5th-95th percentile)",
+       title = "Figure 4 - population VPC of the four TeA TK outputs",
+       caption = "Replicates Figure 4 of Visintin 2025 (population envelope).") +
+  theme_bw()
+```
+
+The free-TeA blood profile (`Ccpt`) peaks within ~0.2 h and is essentially gone
+by ~6 h, matching the reported detectability of 6.6 h on average. The total blood
+profile (`Ccpt_tot`) sits above `Ccpt` by the factor `1 + Vd/Vdmet` (see below),
+reproducing the reported total/free Cmax ratio. The urinary amounts plateau over
+24-48 h as elimination completes.
+
+# Table 2 derived quantities (typical value)
+
+A typical-value (no inter-individual variability) simulation reproduces the
+derived TK quantities in Table 2.
+
+```{r typical}
+BW <- 70
+dose <- 1500 * BW
+t_fine <- sort(unique(c(seq(0, 6, by = 0.01), seq(6, 48, by = 0.1))))
+ev1 <- rbind(
+  data.frame(id = 1L, time = 0, amt = dose, evid = 1L, cmt = "depot",
+             dvid = NA_integer_, WT = BW),
+  data.frame(id = 1L, time = t_fine, amt = 0, evid = 0L, cmt = "central",
+             dvid = 1L, WT = BW)
+)
+typ <- rxode2::rxSolve(rxode2::zeroRe(mod), ev1, addDosing = FALSE,
+                       returnType = "data.frame")
+
+cmax <- max(typ$Cc)
+tmax <- typ$time[which.max(typ$Cc)]
+# terminal half-life from the log-linear tail (well past Tmax)
+tail_df <- typ[typ$time >= 4 & typ$time <= 10, ]
+kel_fit <- -coef(lm(log(Cc) ~ time, data = tail_df))[["time"]]
+thalf <- log(2) / kel_fit
+
+# Total/free blood ratio (constant = 1 + Vd/Vdmet)
+ratio <- (typ$Cc + typ$Cc_gluc)[typ$time == 1] / typ$Cc[typ$time == 1]
+
+# Urinary recovery at 48 h (fraction of dose)
+fe_recovery <- tail(typ$urine, 1) / dose
+tot_recovery <- (tail(typ$urine, 1) + tail(typ$urine_gluc, 1)) / dose
+
+derived <- tibble::tibble(
+  Quantity = c("Cmax (ng/mL)", "Tmax (h)", "t1/2 (h)", "kel (1/h)",
+               "Ctot/Ccpt ratio", "Unchanged urinary recovery",
+               "Total urinary recovery"),
+  Simulated = c(cmax, tmax, thalf, kel_fit, ratio, fe_recovery, tot_recovery),
+  Published = c(0.32, 0.21, 1.94, 0.357, 1 + 4.35 / 7.36, 0.212, NA)
+)
+knitr::kable(derived, digits = 3,
+             caption = "Typical-value derived quantities vs Visintin 2025 Table 2.")
+```
+
+```{r typical-checks}
+# Deterministic (typical-value) checks -- tight bounds are appropriate because
+# there is no between-subject or residual variability here.
+stopifnot(
+  abs(cmax - 0.32) / 0.32 < 0.10, # Cmax within 10% of Table 2
+  abs(thalf - 1.94) / 1.94 < 0.10, # terminal t1/2 within 10%
+  abs(kel_fit - 0.357) / 0.357 < 0.10, # elimination rate within 10%
+  tmax < 0.5, # fast absorption (Table 2 Tmax 0.21 h)
+  abs(ratio - (1 + 4.35 / 7.36)) < 0.02, # total/free ratio = 1 + Vd/Vdmet
+  abs(fe_recovery - 0.212) < 0.02, # unchanged urinary recovery = kufrac
+  tot_recovery > 0.15 && tot_recovery < 0.45 # total recovery within 32 +- 17%
+)
+```
+
+# PKNCA validation (free TeA blood)
+
+Non-compartmental analysis of the free-TeA blood profile recovers Cmax, Tmax,
+AUC and half-life for comparison with Table 2. Table 2 reports AUC = 952 ng*h/L
+= 0.952 ng*h/mL for the 1500 ng/kg dose.
+
+```{r pknca}
+sim_nca <- typ |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::transmute(id = 1L, time, Cc, treatment = "1500 ng/kg")
+
+# Guarantee a time = 0 row (extravascular pre-dose Cc = 0).
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_df <- data.frame(id = 1L, time = 0, amt = dose, treatment = "1500 ng/kg")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- data.frame(start = 0, end = Inf,
+                        cmax = TRUE, tmax = TRUE,
+                        aucinf.obs = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+published <- tibble::tibble(
+  treatment = "1500 ng/kg",
+  cmax = 0.32, tmax = 0.21, aucinf.obs = 0.952, half.life = 1.94
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "ng/mL", aucinf.obs = "ng*h/mL", tmax = "h", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated vs published NCA. * differs from reference by >20%.")
+```
+
+All NCA parameters agree with Table 2 within tolerance (Cmax, AUC and half-life
+reproduce the published values; Tmax is the very fast absorption peak).
+
+# Assumptions and deviations
+
+- **Body weight.** Individual weights were not reported; the virtual cohort draws
+  WT ~ N(70, 12) kg truncated to 45-110 kg (consistent with the mean BMI of 23).
+  Blood *concentrations* are independent of WT (dose and volume both scale
+  linearly with it), so this choice affects only the absolute urinary amounts.
+
+- **Per-kg structural parameters.** Volumes and clearances are reported per kg
+  body weight (Table 2) and scale linearly (allometric exponent 1) with WT; the
+  single oral bolus is dosed as 1500 ng/kg x WT. This is equivalent to the
+  authors' MCSim model, which carries per-kg parameters and an individual BW.
+
+- **Blood total vs the metabolite ODE.** The authors' `CalcOutputs` computes the
+  total blood concentration as `Ctot = Ccpt + Qcpt/(Vdmet*BW)` -- the free-TeA
+  central *amount* (`Qcpt`) redistributed into the conjugate volume `Vdmet`, i.e.
+  the blood phase-II forms are treated as being in rapid equilibrium with free
+  TeA. The model reproduces this: `Cc_gluc <- central / vc_gluc / 1000` uses the
+  parent `central` amount, giving a constant per-subject total/free ratio of
+  `1 + Vd/Vdmet = 1 + 4.35/7.36 = 1.59`. This matches the reported total/free
+  Cmax ratio (total 0.17-3.13 vs free 0.11-1.87 ng/mL ~ 1.6) and the measured
+  per-subject ratios (~1.2-1.85). The separate `central_gluc` ODE state (the
+  metabolite central compartment, cleared at `kumet = Clmet/Vdmet`) drives only
+  the measured *urinary* metabolite (`urine_gluc`); its own concentration is not
+  the reported blood metabolite. Using `central_gluc/vc_gluc` for the blood total
+  instead would make the metabolite blood contribution negligible (because the
+  reported `Clmet = 33.7 L/h/kg` gives a 9-minute metabolite half-life) and would
+  not reproduce Figure 4.
+
+- **`Fgluc` / `Fmet` (0.077).** Encoded as `fm_gluc_frac`, the fraction of
+  metabolized TeA that forms the measured phase-II glucuronide (the remainder is
+  unmeasured oxidative/reductive metabolite). The fraction of total clearance
+  reaching the measured glucuronide is `(1 - fe) * fm_gluc_frac`.
+
+- **Authors' code is a partial snapshot.** The GNU MCSim file that generated
+  Figures 3-4 (`TeA-PK.model.r`, referenced by the repository's driver notebook)
+  is not committed to the public repository; the committed source
+  (`Inputs/Mycotoxin-PK.model.R`) carries the same seven estimated parameters and
+  the structure used here. The model reproduces every reported *quantitative*
+  value (Table 2 derived quantities, the total/free Cmax ratio, urinary
+  recovery). The equilibrium representation of the blood phase-II forms makes the
+  conjugate decay at the same rate as free TeA; the measured metabolite shows
+  minor persistence slightly beyond the parent that this representation does not
+  capture.
+
+- **Residual error not reported.** The calibration used a LogNormal likelihood
+  with a fitted geometric SD per output (`GSD_Ccpt`, `GSD_Ctot`, `GSD_Qu`,
+  `GSD_Qu_tot`), but the fitted magnitudes are not reported in the paper or
+  supplement. The model uses a placeholder lognormal residual (GSD 1.1, the
+  calibration code's prior lower bound) on the two blood observables;
+  inter-individual variability dominates the predictive spread.
+
+- **Independent IIV.** The cross-correlation plot (Supplementary Fig. S2) was used
+  by the authors to rule out parameter correlations, so the etas are modelled as
+  independent (diagonal OMEGA).
+
+- No correction notice for this article was found as of 2026-12-26.

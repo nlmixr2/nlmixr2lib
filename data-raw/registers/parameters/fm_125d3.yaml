@@ -63,6 +63,7 @@ names:
 - fm_ugt
 - fm_ugt1a1
 - fm_vagina
+- fm_gluc_frac
 type: paper-named-param
 role: Fraction of a parent drug's clearance routed to one named elimination pathway,
   used when a paper splits the metabolic flux across two or more identified routes
