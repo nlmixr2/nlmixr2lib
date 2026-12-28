@@ -48,7 +48,35 @@ test_that("the collating wrappers accept empty input", {
   expect_identical(nlmixr2lib:::.collateGlob(file.path(dir, "*.R")), character(0))
 })
 
-test_that(".writePkgdownNavbar() heads the specific-drugs menu with SEARCH when the page exists", {
+test_that(".writePkgdownNavbar() links the search page instead of listing models", {
+  dir <- withr::local_tempdir()
+  .collateNavbarFixture(dir)
+  file.create(file.path(dir, "vignettes", "articles", "model-search.Rmd"))
+  file.create(file.path(dir, "vignettes", "list-of-models.Rmd"))
+  suppressMessages(
+    nlmixr2lib:::.writePkgdownNavbar(.collateNavbarModeldb(), dir)
+  )
+  yml <- readLines(file.path(dir, "_pkgdown.yml"), encoding = "UTF-8", warn = FALSE)
+  begin <- grep("AUTOGEN:specific_drugs:BEGIN", yml, fixed = TRUE)
+  end <- grep("AUTOGEN:specific_drugs:END", yml, fixed = TRUE)
+  # The whole menu: pkgdown copies it into every page of the site, so a model
+  # entry here costs its bytes several thousand times over.
+  expect_identical(
+    yml[(begin + 1L):(end - 1L)],
+    c(
+      '        - text: "Search models"',
+      "          href: articles/model-search.html",
+      '        - text: "List of all models"',
+      "          href: articles/list-of-models.html"
+    )
+  )
+  # The DDMoRe menu is short and keeps its entries; the search page is still a
+  # built article.
+  expect_true('        - text: "DDMoRe: lidocaine"' %in% yml)
+  expect_true("  - articles/model-search" %in% yml)
+})
+
+test_that(".writePkgdownNavbar() omits the list link when the site has no list page", {
   dir <- withr::local_tempdir()
   .collateNavbarFixture(dir)
   file.create(file.path(dir, "vignettes", "articles", "model-search.Rmd"))
@@ -57,17 +85,11 @@ test_that(".writePkgdownNavbar() heads the specific-drugs menu with SEARCH when 
   )
   yml <- readLines(file.path(dir, "_pkgdown.yml"), encoding = "UTF-8", warn = FALSE)
   begin <- grep("AUTOGEN:specific_drugs:BEGIN", yml, fixed = TRUE)
+  end <- grep("AUTOGEN:specific_drugs:END", yml, fixed = TRUE)
   expect_identical(
-    yml[begin + 1:4],
-    c(
-      '        - text: "SEARCH"',
-      "          href: articles/model-search.html",
-      '        - text: "---------"',
-      '        - text: "ABT 102 (Othman 2013)"'
-    )
+    yml[(begin + 1L):(end - 1L)],
+    c('        - text: "Search models"', "          href: articles/model-search.html")
   )
-  # Only the specific-drugs menu carries it.
-  expect_length(grep("SEARCH", yml, fixed = TRUE), 1L)
 })
 
 test_that(".writePkgdownNavbar() writes the same bytes in any collation locale", {
@@ -117,7 +139,7 @@ test_that(".writePkgdownNavbar() writes the same bytes in any collation locale",
       "- title: internal",
       paste(
         "  desc: Drug-specific validation vignettes. They are reached from the",
-        "Specific drug models and DDMoRe models navbar dropdowns; this group",
+        "model search page and the DDMoRe models navbar dropdown; this group",
         "hides them from the main Articles index."
       ),
       "  contents:",

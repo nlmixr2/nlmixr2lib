@@ -1143,9 +1143,13 @@ addFileToModelDb <- function(dir, file, modeldb) {
 # regions are managed:
 #
 #   * `# AUTOGEN:specific_drugs:BEGIN` / `:END` -- the menu items under
-#     `navbar.components.specific_drugs.menu`. One entry per specificDrugs/
-#     model with a vignette, headed by a SEARCH link and a divider when
-#     `vignettes/articles/model-search.Rmd` exists.
+#     `navbar.components.specific_drugs.menu`: a link to the model search page
+#     and one to the list of models. pkgdown writes the navbar into every page
+#     of the site, so one entry per model (8,376 of them) put about 1 MB of
+#     menu into each of ~6,600 pages; the search page reaches the same
+#     articles. Without `vignettes/articles/model-search.Rmd` there is no
+#     search page to link, and the menu lists one entry per specificDrugs/
+#     model with a vignette.
 #   * `# AUTOGEN:ddmore:BEGIN` / `:END` -- the menu items under
 #     `navbar.components.ddmore.menu`. One entry per ddmore/ model with a
 #     vignette.
@@ -1230,7 +1234,7 @@ addFileToModelDb <- function(dir, file, modeldb) {
       "- title: internal",
       paste(
         "  desc: Drug-specific validation vignettes. They are reached from the",
-        "Specific drug models and DDMoRe models navbar dropdowns; this group",
+        "model search page and the DDMoRe models navbar dropdown; this group",
         "hides them from the main Articles index."
       ),
       "  contents:",
@@ -1239,24 +1243,19 @@ addFileToModelDb <- function(dir, file, modeldb) {
     )
   }
 
-  # The model search page (vignettes/articles/model-search.Rmd) heads the
-  # specific-drugs menu, followed by a divider, so it is reachable without
-  # scrolling past ~3,000 entries. It is only linked when the page exists.
-  searchLines <- character()
+  # With a model search page, the specific-drugs menu is that page and the
+  # list of models; see the header comment for why it no longer lists models.
+  specLines <- buildMenuLines(spec)
   if (file.exists(file.path(vignDir, "articles", "model-search.Rmd"))) {
-    searchLines <- c(
-      '- text: "SEARCH"',
+    specLines <- c(
+      '- text: "Search models"',
       "  href: articles/model-search.html",
-      '- text: "---------"'
+      if ("list-of-models" %in% topNames) c('- text: "List of all models"', "  href: articles/list-of-models.html")
     )
   }
 
   ymlLines <- readLines(ymlPath, encoding = "UTF-8", warn = FALSE)
-  result <- .replaceAutogen(
-    ymlLines,
-    "specific_drugs",
-    c(searchLines, buildMenuLines(spec))
-  )
+  result <- .replaceAutogen(ymlLines, "specific_drugs", specLines)
   result <- .replaceAutogen(result, "ddmore", buildMenuLines(ddmo))
   result <- .replaceAutogen(result, "articles", articlesLines)
 
