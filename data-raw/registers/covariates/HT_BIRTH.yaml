@@ -1,0 +1,31 @@
+names:
+- HT_BIRTH
+type: continuous
+scope: general
+units: cm
+description: 'Body length measured at birth. Time-fixed per subject. Distinct from
+  `HT` (baseline or current body height), on exactly the principle that distinguishes
+  `WT_BIRTH` from `WT`: a neonatal dataset can carry both a daily body length and
+  the value recorded at birth, and a model that fitted one must not be driven with
+  the other.'
+source_aliases:
+- alias: BL
+  note: '`BL` -- Padavia 2024 source-paper symbol for birth length in cm (`beta_V2_BL`);
+    same quantity, no value transformation.'
+  from: bullet
+example_models: Padavia_2024_paracetamol.R
+notes: 'Reference: used with power scaling `(HT_BIRTH / ref)^exponent` or with linear
+  centering. Reference value observed: 33 cm (Padavia 2024, extreme-preterm cohort
+  median 32.75 cm rounded to the value the published equation uses). Registered because
+  the source dataset separately carries a time-varying daily body length -- Padavia
+  2024 Methods 2.2 states that "Bodyweight and body length were also collected every
+  day during treatment", while Results 3.2 and the Conclusion both name the retained
+  covariate specifically as *birth* length. Reusing `HT` here would make one canonical
+  name mean two different measurements in the same dataset, so the fixed-at-birth
+  value gets its own column just as birth weight does. Pairs with `WT_BIRTH` and `GA`
+  in pre-/term-newborn cohorts. A model retaining `HT_BIRTH` alongside the time-varying
+  `WT` (as Padavia 2024 does) should say so in `covariateData`, because the two size
+  descriptors then differ in whether they are fixed at birth and a user joining the
+  wrong column into either one gets a silently wrong model.'
+gloss: canonical for birth length
+section: Pediatric / maturation

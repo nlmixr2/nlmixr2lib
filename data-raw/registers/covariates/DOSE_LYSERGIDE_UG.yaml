@@ -1,0 +1,27 @@
+names:
+- DOSE_LYSERGIDE_UG
+type: continuous
+scope: specific
+units: ug
+description: Single oral dose of lysergide (d-lysergic acid diethylamide, LSD) base
+  given in the current study session, in ug. Carried as a covariate because the source
+  reports a separate parameter set for each dose level; the same value is also given
+  as `amt` on the dosing record.
+example_models:
+- Holze_2021_lysergide.R
+- Holze_2021_lysergide_anydrugeffect.R
+- Holze_2021_lysergide_gooddrugeffect.R
+- Holze_2021_lysergide_baddrugeffect.R
+notes: 'Reference: 5 ug -- selects a per-dose-level parameter set by exact match,
+  `ka = exp(lka)` at 5 ug, `exp(lka_dose10)` at `DOSE_LYSERGIDE_UG == 10` and `exp(lka_dose20)`
+  at `DOSE_LYSERGIDE_UG == 20` (likewise for CL/F, Vz/F and the PK-PD Emax, EC50,
+  gamma and ke0). Any other value takes the 5 ug set. Member of the `DOSE_<DRUG>_<UNITS>`
+  auto-approve family (cf. `DOSE_AZ968_MGKG`, which selects per-dose PK the same way).
+  The parameter sets are summaries of individual two-stage fits per dose, not a fitted
+  dose effect, so the covariate does not interpolate between the studied doses. Doses
+  are of LSD base; 1 ug base corresponds to about 1.23-1.33 ug LSD tartrate (Holze
+  2021 Methods), so a tartrate dose must be converted before use. Distinct from `DOSE_HIGH`,
+  the binary 100 / 200 ug selector of `Dolder_2017_lysergide.R`.'
+gloss: canonical for the single oral lysergide (LSD base) dose of the study session
+  in ug
+section: Drug exposure metrics

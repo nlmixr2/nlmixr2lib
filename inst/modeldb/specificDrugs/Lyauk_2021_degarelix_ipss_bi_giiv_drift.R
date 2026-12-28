@@ -42,6 +42,8 @@ Lyauk_2021_degarelix_ipss_bi_giiv_drift <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lthalfrec")
+
   population <- list(
     species = "human",
     n_subjects = 403L,

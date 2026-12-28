@@ -1,0 +1,502 @@
+---
+title: "Venetoclax with carfilzomib and dexamethasone in t(11;14) multiple myeloma (Badawi 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Venetoclax with carfilzomib and dexamethasone in t(11;14) multiple myeloma (Badawi 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Badawi_2024_venetoclax"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Badawi_2024_venetoclax"))$description`
+* Article: <https://doi.org/10.1007/s10637-024-01471-x> (open access; PMC11625073)
+
+Badawi et al. analysed venetoclax pharmacokinetics (PK) and exposure-response
+in a phase 2 study (NCT02899052) of venetoclax with carfilzomib and
+dexamethasone (VenKd) in relapsed/refractory multiple myeloma. The paper has
+two parts, and nine models are packaged from it.
+
+1. **Population PK** (`Badawi_2024_venetoclax`). The legacy venetoclax
+   population PK model (Jones 2016) supplied the structure and NONMEM priors,
+   and every parameter was re-estimated on 80 VenKd patients. Dexamethasone
+   coadministration and body weight on CL/F are new relative to the legacy
+   model. Supplementary Table S1 prints every value.
+2. **Exposure-response.** Each patient's steady-state AUC (AUCss) at the
+   designated cohort dose was computed from the post hoc PK parameters. In 57
+   t(11;14)-positive patients (39 VenKd, 18 Kd control at zero exposure),
+   logistic regressions related AUCss to three efficacy endpoints
+   (Supplementary Table S2) and four safety endpoints (Table S4), and a Cox
+   model related it to progression-free survival (Table S3). One file per fit:
+
+| Model | Endpoint | Exposure term | Source |
+|---|---|---|---|
+| `Badawi_2024_venetoclax_orr` | overall response | log(1 + AUCss) | Table S2 |
+| `Badawi_2024_venetoclax_vgpr` | very good partial response or better | log(1 + AUCss) | Table S2 |
+| `Badawi_2024_venetoclax_cr` | complete response or better | log(1 + AUCss) | Table S2 |
+| `Badawi_2024_venetoclax_teae_grade3` | grade >= 3 TEAE | AUCss | Table S4 |
+| `Badawi_2024_venetoclax_infection_grade3` | grade >= 3 infection | log(1 + AUCss) | Table S4 |
+| `Badawi_2024_venetoclax_neutropenia_grade3` | grade >= 3 neutropenia | AUCss | Table S4 |
+| `Badawi_2024_venetoclax_sae` | serious TEAE, any grade | log(1 + AUCss) | Table S4 |
+| `Badawi_2024_venetoclax_pfs` | progression-free survival (relative hazard) | AUCss | Table S3 |
+
+The sensitivity analyses that replaced AUCss with the average concentration up
+to the event (Cavg rows of Tables S2 and S4) are not packaged; the paper
+reports them as a robustness check of the AUCss models.
+
+# Population
+
+The PK analysis included 80 VenKd patients regardless of t(11;14) status: mean
+age 66 years (range 37-84), 36% female, 83% White and 17% Black (Table 1). The
+exposure-response analyses included 57 t(11;14)-positive patients receiving
+carfilzomib 70 mg/m2 and dexamethasone with venetoclax 400 or 800 mg once daily
+(39) or without venetoclax (18): mean age 68 years (45-84), 47% female, 86%
+White and 14% Black. No body-weight summary is reported. The same information
+is available programmatically from the `population` metadata of each model.
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| CL/F (L/day) | 467 | Table S1 |
+| V2/F, Q/F, V3/F (L, L/day, L) | 113, 101, 121 | Table S1 |
+| ka (1/day) | 3.75 | Table S1 |
+| F1 | 1 (fixed) | Table S1 |
+| Moderate / strong CYP3A inhibitor, OATP inhibitor on CL/F | 0.868 / 0.197, 0.856 | Table S1 |
+| Dexamethasone on CL/F | 0.72 | Table S1 |
+| Weight on CL/F | (WT / 70)^0.214 | Table S1 value; form and reference assumed |
+| Sex (female), patient on V2/F | 0.77, 1.86 | Table S1 |
+| Fed (meal unrecorded) vs low-fat meal on F1 | 1.24 | Table S1 |
+| Dose nonlinearity on F1 | (DOSE / 400)^-0.192 | Table S1 value; power form of the legacy model |
+| IIV variances CL/F, V2/F, F1 | 0.163, 0.266, 0.101 | Table S1 |
+| Residual variances, proportional / additive | 0.26 / 3.15e-7 (mg/L)^2 | Table S1 |
+| ORR intercept, slope | 0.743, 1.767 | Table S2 |
+| >= VGPR intercept, slope | -0.0944, 1.581 | Table S2 |
+| >= CR intercept, slope | -2.904 (printed 2.904), 2.088 | Table S2; sign from Figure S1C |
+| Grade >= 3 TEAE intercept, slope | 1.1542, 0.5004 | Table S4 |
+| Grade >= 3 infection intercept, slope | -1.6607, 0.6166 | Table S4 |
+| Grade >= 3 neutropenia intercept, slope | -2.4734, 0.8111 | Table S4 |
+| Serious TEAE intercept, slope | -0.9612, 0.4990 | Table S4 |
+| PFS hazard ratio per ug*day/mL | 0.8836 | Table S3 |
+| Model equations: two-compartment first-order absorption; logit and Cox forms | -- | Results; Methods; Tables S2-S4 |
+
+# Population PK model
+
+## Virtual VenKd cohort
+
+A cohort of 200 patients per dose (400 and 800 mg once daily) is built from the
+Table 1 PK-population demographics. Every patient takes dexamethasone, is a
+patient rather than a healthy volunteer, and doses with a low-fat meal (the F1
+reference; see the AUCss check below). The paper does not report body weight
+or the prevalence of CYP3A or OATP inhibitors, so weight is drawn from a normal
+distribution (mean 75 kg, SD 15 kg, limited to 45-130 kg) and no patient takes
+an inhibitor.
+
+```{r cohort}
+mod <- rxode2::rxode(readModelDb("Badawi_2024_venetoclax"))
+
+set.seed(2024)
+n_arm <- 200
+cohort <- data.frame(
+  id = seq_len(2 * n_arm),
+  DOSE = rep(c(400, 800), each = n_arm),
+  SEXF = rbinom(2 * n_arm, 1, 0.36),
+  WT = pmin(pmax(rnorm(2 * n_arm, 75, 15), 45), 130),
+  CONMED_CYP3A4_INH_MOD = 0,
+  CONMED_CYP3A4_INH_STRONG = 0,
+  CONMED_OATP1B_INH = 0,
+  CONMED_DEXAMETHASONE = 1,
+  DIS_HEALTHY = 0,
+  FED_LOWFAT = 1
+) |>
+  dplyr::mutate(treatment = paste(DOSE, "mg QD"))
+
+# Ten once-daily doses, observed every 0.05 day.
+ev_one <- rxode2::et(amt = 1, ii = 1, addl = 9, cmt = "depot") |>
+  rxode2::et(seq(0, 10, by = 0.05), cmt = "central") |>
+  as.data.frame()
+ev_one$id <- NULL
+events <- merge(cohort, ev_one, by = NULL) |>
+  dplyr::mutate(amt = ifelse(evid == 1, DOSE, NA_real_)) |>
+  dplyr::arrange(id, time, dplyr::desc(evid)) |>
+  # Event columns first: a DOSE covariate placed before amt is read as the amount.
+  dplyr::relocate(id, time, evid, cmt, amt, ii, addl)
+```
+
+```{r simulate}
+rxode2::rxSetSeed(2024)
+sim <- rxode2::rxSolve(mod, events, returnType = "data.frame",
+                       keep = c("treatment", "DOSE"))
+```
+
+## Concentration-time profiles
+
+```{r fig-profiles, fig.cap = "Simulated venetoclax concentrations over ten days of 400 or 800 mg once daily with carfilzomib and dexamethasone: median and 5th-95th percentiles."}
+sim |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(p05 = quantile(Cc, 0.05), p50 = median(Cc),
+                   p95 = quantile(Cc, 0.95), .groups = "drop") |>
+  ggplot2::ggplot(ggplot2::aes(time, p50, colour = treatment, fill = treatment)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = p05, ymax = p95), alpha = 0.2, colour = NA) +
+  ggplot2::geom_line() +
+  ggplot2::labs(x = "Time (day)", y = "Venetoclax concentration (ug/mL)",
+                colour = NULL, fill = NULL) +
+  ggplot2::theme_bw()
+```
+
+## AUCss at the cohort dose
+
+The exposure-response analyses use `AUCss = DOSE * F1 / (CL/F)`. Figures 2 and
+4 print the median AUCss of the 400 mg and 800 mg cohorts as 1.19 and 2.00
+ug*day/mL. For a typical patient (70 kg, low-fat meal, no inhibitor, on
+dexamethasone) the packaged model gives exactly 1.19 at 400 mg, which pins the
+multiplicative dexamethasone factor and the low-fat F1 reference. At 800 mg it
+gives 2.08, 4% above the printed 2.00, which is the median of nine or ten
+post hoc values rather than a typical value.
+
+```{r typical-auc}
+p <- mod$theta
+auc_typ <- function(dose) {
+  dose * (dose / 400)^p[["e_dose_fdepot"]] /
+    (exp(p[["lcl"]]) * p[["e_conmed_dexamethasone_cl"]])
+}
+auc_typ_400 <- auc_typ(400)
+auc_typ_800 <- auc_typ(800)
+stopifnot(
+  round(auc_typ_400, 2) == 1.19,
+  abs(auc_typ_800 / 2.00 - 1) < 0.05
+)
+c(`400 mg` = auc_typ_400, `800 mg` = auc_typ_800)
+```
+
+The individual AUC over day 9-10 should equal `DOSE * F1 / (CL/F)` from the
+same drawn parameters. Both sides use the same etas, so the only difference is
+the residual approach to steady state and the trapezoidal error.
+
+```{r ss-auc}
+auc_trap <- sim |>
+  dplyr::filter(time >= 9, time <= 10) |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(auc_day10 = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2),
+                   .groups = "drop")
+indiv <- sim |>
+  dplyr::group_by(id) |>
+  dplyr::slice(1) |>
+  dplyr::ungroup() |>
+  dplyr::transmute(id, treatment, cl, fdepot, DOSE, auc_ss = DOSE * fdepot / cl) |>
+  dplyr::left_join(auc_trap, by = "id")
+
+ratio <- indiv$auc_day10 / indiv$auc_ss
+stopifnot(
+  abs(median(ratio) - 1) < 0.01,
+  quantile(ratio, 0.1) > 0.97
+)
+summary(ratio)
+```
+
+## PKNCA
+
+PKNCA is run on the day 9-10 steady-state dosing interval of each arm.
+
+```{r pknca}
+conc_ss <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+# One record per administered dose (the event table used addl).
+dose_ss <- cohort |>
+  dplyr::select(id, treatment, DOSE) |>
+  dplyr::cross_join(data.frame(time = 0:9)) |>
+  dplyr::rename(amt = DOSE)
+
+res_ss <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_ss, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_ss, amt ~ time | treatment + id),
+  intervals = data.frame(start = 9, end = 10, cmax = TRUE, tmax = TRUE,
+                         auclast = TRUE, cav = TRUE)
+))
+
+as.data.frame(res_ss$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "cav")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(median = signif(median(PPORRES), 3),
+                   p05 = signif(quantile(PPORRES, 0.05), 3),
+                   p95 = signif(quantile(PPORRES, 0.95), 3), .groups = "drop") |>
+  knitr::kable(caption = "Steady-state NCA over day 9-10 (concentration in ug/mL, time in day, AUC in ug*day/mL).")
+```
+
+## Comparison against published NCA
+
+Badawi 2024 reports no NCA. The only exposure summary it prints is the median
+AUCss of the two dose cohorts (Figures 2 and 4), which the steady-state
+AUClast over one dosing interval estimates.
+
+```{r nca-compare}
+sim_auc <- as.data.frame(res_ss$result) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::select(treatment, PPTESTCD, PPORRES)
+ref_auc <- data.frame(treatment = c("400 mg QD", "800 mg QD"),
+                      auclast = c(1.19, 2.00))
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_auc,
+  reference = ref_auc,
+  by = "treatment",
+  units = c(auclast = "ug*day/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated median steady-state AUC over one day against the median AUCss printed in Figures 2 and 4 of Badawi 2024.")
+```
+
+```{r nca-footnote, echo = FALSE, results = "asis"}
+if (!is.null(attr(cmp, "footnote"))) cat(attr(cmp, "footnote"), "\n")
+```
+
+```{r nca-assert}
+sim_med <- sim_auc |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(auc = median(PPORRES), .groups = "drop") |>
+  dplyr::left_join(ref_auc, by = "treatment")
+# The median of 200 log-normal AUCs (IIV SD about 0.51 on the log scale) has a
+# sampling error near 5%, so 15% is a structural check: a wrong CL/F, F1 or
+# dexamethasone factor moves the median by more than that.
+stopifnot(all(abs(sim_med$auc / sim_med$auclast - 1) < 0.15))
+```
+
+# Exposure-response models
+
+All eight are static models: the exposure enters as the `AUC_VENETOCLAX_SS`
+data column and there is no time dimension. Each model is evaluated by solving
+it over a data frame of exposures.
+
+```{r er-setup}
+er_names <- c("orr", "vgpr", "cr", "teae_grade3", "infection_grade3",
+              "neutropenia_grade3", "sae")
+er_ui <- lapply(er_names, function(nm) {
+  rxode2::rxode(readModelDb(paste0("Badawi_2024_venetoclax_", nm)))
+})
+names(er_ui) <- er_names
+
+solve_er <- function(nm, auc) {
+  ev <- data.frame(id = seq_along(auc), time = 0, evid = 0L,
+                   AUC_VENETOCLAX_SS = auc)
+  out <- rxode2::rxSolve(er_ui[[nm]], ev, returnType = "data.frame")
+  out[[grep("^prob_", names(out), value = TRUE)[1]]]
+}
+```
+
+## Observed counts and the score equations
+
+Figures 2 and 4 print the number of patients with each event in the Kd control
+arm and in each VenKd AUCss quartile. The quartile medians were digitised by the
+maintainers from the point positions of Figure S2A (1.13, 1.33, 1.93 and 2.69
+ug*day/mL; each lies inside the printed quartile bounds).
+
+A maximum-likelihood logistic fit satisfies two score equations: the predicted
+events summed over patients equal the observed events, and the same holds after
+weighting each patient by the exposure term. Evaluated at the quartile medians
+(an approximation to the individual exposures), every packaged model satisfies
+both to within half an event. This checks the coefficients, the
+exposure transform, and the inclusion of the Kd arm at zero exposure, all at
+once.
+
+```{r score}
+quart_auc <- c(0, 1.13, 1.33, 1.93, 2.69)
+n_grp <- c(18, 10, 10, 9, 10)
+obs <- list(
+  orr = c(12, 9, 9, 9, 9),
+  vgpr = c(8, 8, 9, 8, 7),
+  cr = c(1, 1, 3, 4, 4),
+  teae_grade3 = c(14, 9, 7, 9, 9),
+  infection_grade3 = c(2, 5, 0, 4, 2),
+  neutropenia_grade3 = c(2, 1, 1, 4, 4),
+  sae = c(5, 5, 0, 6, 4)
+)
+log_form <- c(orr = TRUE, vgpr = TRUE, cr = TRUE, teae_grade3 = FALSE,
+              infection_grade3 = TRUE, neutropenia_grade3 = FALSE, sae = TRUE)
+
+score_tbl <- dplyr::bind_rows(lapply(er_names, function(nm) {
+  pr <- solve_er(nm, quart_auc)
+  xt <- if (log_form[[nm]]) log1p(quart_auc) else quart_auc
+  data.frame(
+    endpoint = nm,
+    kd_obs = obs[[nm]][1] / 18,
+    kd_pred = pr[1],
+    events_obs = sum(obs[[nm]]),
+    events_pred = sum(n_grp * pr),
+    xscore_obs = sum(obs[[nm]] * xt),
+    xscore_pred = sum(n_grp * pr * xt)
+  )
+}))
+stopifnot(
+  all(abs(score_tbl$events_pred - score_tbl$events_obs) < 0.5),
+  all(abs(score_tbl$xscore_pred - score_tbl$xscore_obs) < 0.5)
+)
+score_tbl |>
+  dplyr::mutate(dplyr::across(c(kd_obs, kd_pred), ~ round(.x, 3)),
+                dplyr::across(c(events_pred, xscore_obs, xscore_pred), ~ round(.x, 2))) |>
+  dplyr::rename(
+    Endpoint = endpoint, `Kd observed` = kd_obs, `Kd predicted` = kd_pred,
+    `Events observed` = events_obs, `Events predicted` = events_pred,
+    `Exposure-weighted observed` = xscore_obs,
+    `Exposure-weighted predicted` = xscore_pred
+  ) |>
+  knitr::kable(caption = "Score-equation check of each logistic model against the event counts of Figures 2 and 4 (57 patients).")
+```
+
+## The sign of the >= CR intercept
+
+Table S2 prints the >= CR intercept as 2.904. With that sign the model would
+predict 95% complete responses at zero exposure and 56 responders among 57
+patients, against 1 of 18 in the Kd arm and 13 in total. With -2.904 the model
+reproduces both, Figure S1C (which starts near 5%), and the sibling Cavg row of
+the same table, whose intercept is -2.725. The packaged model uses -2.904.
+
+```{r cr-sign}
+p_printed <- plogis(2.904 + 2.088 * log1p(quart_auc))
+events_printed <- sum(n_grp * p_printed)
+stopifnot(events_printed > 50,
+          abs(score_tbl$events_pred[score_tbl$endpoint == "cr"] - 13) < 0.5)
+data.frame(
+  `Intercept` = c("2.904 (printed)", "-2.904 (packaged)"),
+  `Probability at AUCss 0` = round(c(p_printed[1], solve_er("cr", 0)), 3),
+  `Predicted responders` = round(c(events_printed,
+                                   score_tbl$events_pred[score_tbl$endpoint == "cr"]), 1),
+  check.names = FALSE
+) |>
+  knitr::kable(caption = "Printed versus restored >= CR intercept against 13 observed responders.")
+```
+
+## Replicate Figures S1 and S2A
+
+```{r fig-logistic, fig.width = 8, fig.height = 6, fig.cap = "Replicates the fitted curves of Figure S1 (A-C) and Figure S2A of Badawi 2024 together with the other three safety models; points are the observed rates of the Kd arm and of the VenKd AUCss quartiles (Figures 2 and 4) at the digitised quartile medians."}
+auc_grid <- seq(0, 4.3, by = 0.05)
+curves <- dplyr::bind_rows(lapply(er_names, function(nm) {
+  data.frame(endpoint = nm, auc = auc_grid, prob = solve_er(nm, auc_grid))
+}))
+points <- dplyr::bind_rows(lapply(er_names, function(nm) {
+  data.frame(endpoint = nm, auc = quart_auc, prob = obs[[nm]] / n_grp)
+}))
+ggplot2::ggplot(curves, ggplot2::aes(auc, prob)) +
+  ggplot2::geom_line() +
+  ggplot2::geom_point(data = points) +
+  ggplot2::facet_wrap(~endpoint, ncol = 4) +
+  ggplot2::scale_y_continuous(limits = c(0, 1), labels = scales::percent) +
+  ggplot2::labs(x = "Venetoclax AUCss (ug*day/mL)", y = "Probability") +
+  ggplot2::theme_bw()
+```
+
+The curves match the published panels: ORR rises from 68% at zero exposure to
+about 97% at 4 ug*day/mL, >= VGPR from 48% to about 92%, >= CR from 5% to 61%,
+and grade >= 3 neutropenia from 8% to 73% at 4.3 ug*day/mL.
+
+```{r fig-values}
+fig_checks <- data.frame(
+  endpoint = c("cr", "cr", "neutropenia_grade3"),
+  auc = c(0, 4, 4.3),
+  published = c(0.052, 0.612, 0.734)
+)
+fig_checks$model <- mapply(function(nm, a) solve_er(nm, a),
+                           fig_checks$endpoint, fig_checks$auc)
+stopifnot(all(abs(fig_checks$model - fig_checks$published) < 0.01))
+fig_checks
+```
+
+## Progression-free survival (Cox model)
+
+The Cox model has no baseline hazard, so it returns the hazard of progression
+or death relative to a patient with zero exposure. Per 1 ug*day/mL the hazard
+ratio is the printed 0.8836; at the typical 800 mg exposure versus the typical
+400 mg exposure it is about 0.89.
+
+```{r cox}
+pfs_ui <- rxode2::rxode(readModelDb("Badawi_2024_venetoclax_pfs"))
+pfs_hr <- function(auc) {
+  ev <- data.frame(id = seq_along(auc), time = 0, evid = 0L,
+                   AUC_VENETOCLAX_SS = auc)
+  rxode2::rxSolve(pfs_ui, ev, returnType = "data.frame")$hr
+}
+hr_tbl <- data.frame(AUCss = c(0, 1, auc_typ_400, auc_typ_800))
+hr_tbl$hr <- pfs_hr(hr_tbl$AUCss)
+stopifnot(isTRUE(all.equal(hr_tbl$hr[2], 0.8836, tolerance = 1e-6)))
+knitr::kable(hr_tbl, digits = 3,
+             caption = "Relative hazard of progression or death against zero exposure.")
+```
+
+## End to end: PK cohort to exposure-response
+
+The individual AUCss of the virtual cohort drives the logistic models. This is
+how the source analysis used the PK model, with the cohort's assumed weights in
+place of the unreported ones.
+
+```{r end-to-end}
+e2e <- dplyr::bind_rows(lapply(er_names, function(nm) {
+  dplyr::bind_rows(
+    data.frame(treatment = "Kd control", endpoint = nm, prob = solve_er(nm, 0)),
+    data.frame(treatment = indiv$treatment, endpoint = nm,
+               prob = solve_er(nm, indiv$auc_ss))
+  )
+})) |>
+  dplyr::group_by(treatment, endpoint) |>
+  dplyr::summarise(mean_prob = round(mean(prob), 3), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = treatment, values_from = mean_prob)
+knitr::kable(e2e, caption = "Mean predicted event probability by arm in the virtual cohort.")
+```
+
+# Assumptions and deviations
+
+* **Body weight on CL/F.** Table S1 prints `theta CL/F,weight` = 0.214 but
+  neither its functional form nor its reference weight. The Table S1 footnotes
+  that would define them (b to h) are not reproduced in the supplement, and the
+  paper reports no weight summary. The model uses `(WT / 70)^0.214`. The
+  effect is small (2.9% on CL/F at 80 kg).
+* **Fed effect on F1.** Table S1 prints a single food factor, 1.24 for a fed
+  dose, with the low-fat meal of the legacy model as the F1 = 1 reference. The
+  model applies it as `1.24^(1 - FED_LOWFAT)`, so `FED_LOWFAT = 0` means a fed
+  dose of unrecorded meal type. Table S1 prints no fasting, moderate-fat or
+  high-fat factor, so the model covers doses taken with food only. The cohort
+  here uses `FED_LOWFAT = 1`, because only then does the typical 400 mg AUCss
+  equal the 1.19 ug*day/mL that Figures 2 and 4 print.
+* **Dose nonlinearity.** Table S1 labels the term 'Dose nonlinearity
+  (exponential)' = -0.192 without its footnote. The model uses the power form
+  `(DOSE / 400)^-0.192` of the legacy model, whose value it re-estimates
+  (-0.180). An exponential form `exp(-0.192 * (DOSE - 400) / 400)` would give
+  a typical 800 mg AUCss of 1.96 rather than 2.08; the printed median of 2.00
+  does not separate the two.
+* **Dexamethasone and patient effects.** `theta CL/F,Dexamethasone` = 0.72 is
+  applied multiplicatively with `CONMED_DEXAMETHASONE` = 1 throughout VenKd
+  treatment (dexamethasone is part of the regimen); this reproduces the 400 mg
+  median AUCss exactly. `theta V2/F,patient` = 1.86 keeps the healthy-volunteer
+  reference of the legacy model, applied as `1.86^(1 - DIS_HEALTHY)`.
+* **Virtual cohort.** Weight (normal, mean 75 kg, SD 15 kg) and the absence of
+  CYP3A and OATP inhibitors are assumptions; the paper reports neither.
+* **>= CR intercept.** Table S2 prints 2.904. The model uses -2.904, which
+  reproduces Figure S1C, the Kd-arm rate of 1 in 18 and the 13 observed
+  responders; the printed sign gives 56 (see above).
+* **AUCss units.** Figures 2-4 and Table S3 label AUCss 'ug*h/mL'. The values
+  (0.782-4.07, median 1.19 at 400 mg) are per-day AUCs in mg*day/L
+  (= ug*day/mL), as Figures S1 and S2 print and as CL/F = 467 L/day gives. The
+  models use ug*day/mL.
+* **Cox model analysis set.** Table S3 does not say whether the Kd arm entered
+  the exposure-response Cox fit at zero exposure, as it did the logistic fits.
+  The hazard ratio is relative to zero exposure either way. Table S3 also
+  prints a treatment model (VenKd vs Kd, HR 0.489), which has no exposure term
+  and is not packaged. No baseline hazard is published, so the model does not
+  predict survival probabilities.
+* **Not packaged.** The Cavg sensitivity analyses (Tables S2 and S4), and the
+  fits without the Kd arm (Figure S2B and the VenKd-only results in the text),
+  whose coefficients are not printed.
+* **Placeholder residual.** Each logistic model carries a fixed additive
+  residual SD of 0.001 on the probability so that rxode2 has an error model;
+  the source likelihood is Bernoulli with no residual.
+* **Errata.** No erratum or correction to Badawi 2024 was found (literature
+  check, December 2026).

@@ -1,0 +1,15 @@
+names:
+- ltacro2
+type: log-transformed-pk
+role: Log-scale acrophase of the 12 h cosine harmonic, paired with [[lamp2]]. Bare
+  counterpart `acro2`.
+source_aliases:
+- alias: Acrophase12
+  note: '`Acrophase12` / `phi12` -- the 12 h-harmonic acrophase symbol in the bedaquiline
+    QTcF model (Tanneau 2021 Eq. 9).'
+  from: bullet
+example_models: vanBeek_2022_bedaquiline_QTcF.R
+notes: See [[lamp1]].
+gloss: canonical log-transformed acrophase of the second (12 h) harmonic of a multi-harmonic
+  circadian oscillation
+section: Log-transformed structural PK parameters

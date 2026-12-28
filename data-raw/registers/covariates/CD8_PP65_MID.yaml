@@ -1,0 +1,42 @@
+names:
+- CD8_PP65_MID
+- CD8_PP65_HI
+- CD8_PP65_NR
+type: binary
+scope: specific
+units: (binary)
+description: 'Mutually exclusive binary indicators decomposing the baseline CMV-specific
+  cell-mediated immunity assay: the percentage of CD8+ T cells co-expressing the early
+  activation marker CD69 after ex-vivo stimulation with CMV pp65 antigen. `CD8_PP65_MID`
+  = 1 for the `>= 0.5% to < 2%` stratum, `CD8_PP65_HI` = 1 for the `>= 2%` stratum,
+  `CD8_PP65_NR` = 1 when the assay result was not reported. All three are 0 for the
+  `< 0.5%` reference stratum. The quantity is a measure of pre-existing CMV-specific
+  cytotoxic T-cell immunity, not a general leukocyte count: a higher percentage means
+  the recipient retains more functional CMV-directed T-cell response, which predicts
+  spontaneous viral control independently of antiviral drug exposure.'
+reference_category: 0 for all three indicators = the `< 0.5%` stratum (the lowest
+  CMV-specific T-cell immunity group).
+example_models:
+- Sun_2025_maribavir_cmv_clearance_wk8.R
+- Sun_2025_maribavir_cmv_clearance_wk16.R
+- Sun_2025_maribavir_neutropenia.R
+- Sun_2025_maribavir_sae.R
+- Song_2024_maribavir_cmv_clearance_wk8.R
+- Song_2024_maribavir_cmv_clearance_wk16.R
+notes: '`Not reported` is a FITTED level with its own estimated coefficient, not a
+  missing-data code to be dropped: in Sun 2025 the assay was unreported for 46 of
+  238 patients (19.3%), and the fitted `Not reported` coefficient is materially non-zero
+  for three of the four endpoints. A downstream user must therefore supply `CD8_PP65_NR
+  = 1` for such subjects rather than imputing them into the reference stratum. **Distinct
+  from `CD8_CD38DR_PCT`**, which is a different marker panel (CD38/HLA-DR co-expression,
+  a general immune-activation phenotype) reported as a continuous percentage; the
+  two must not be aliased. The parallel CD4+CD69+ pp65 assay is reported in Sun 2025
+  Table S2 but was not retained in any Sun 2025 final model; it is retained by Song
+  2024 and registered as the sibling set `CD4_PP65_MID` / `CD4_PP65_HI` / `CD4_PP65_NR`.
+  Song 2024 Table S1.2 footnote a records that a result reported as ''too few cells
+  for analysis'' was assigned to the `< 0.5%` REFERENCE stratum -- distinct from the
+  separately fitted `Not reported` level. Scope: specific until a second CMV / transplant-immunology
+  paper ratifies the same three-cut decomposition -- the `0.5%` and `2%` cut-points
+  are assay- and laboratory-specific.'
+gloss: canonical for the baseline CD8+CD69+ pp65-stimulated T-cell category set
+section: Hematology

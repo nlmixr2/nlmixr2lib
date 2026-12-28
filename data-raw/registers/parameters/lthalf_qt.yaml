@@ -1,0 +1,19 @@
+names:
+- lthalf_qt
+type: log-transformed-pk
+role: Log-scale time to reach half of the maximum effect of time on treatment on the
+  QT/QTc baseline, in the model's time unit. Drives the negative-exponential saturating
+  term `te = qtmax * (1 - exp(-log(2) / thalf_qt * time))` (Tanneau 2021 Eq. 5), where
+  the paired linear-scale amplitude `qtmax` is the maximum QT/QTc increment reached
+  over the treatment course. Bare counterpart `thalf_qt`.
+example_models:
+- vanBeek_2022_bedaquiline_QTcF.R
+- Mukker_2026_tuvusertib_QTcF.R
+notes: The driver is time on treatment, distinct from the postnatal-age maturation
+  half-time `pna50` and the PD `ec50`. The amplitude `qtmax` is deliberately NOT registered
+  as a `bare-pk` parameter (that would wrongly flag it as needing a log transform);
+  it is a linear-scale PD amplitude documented here and in the founding model's `ini()`
+  comments.
+gloss: canonical log-transformed half-time of a saturating time-on-treatment effect
+  on the QT/QTc baseline
+section: Log-transformed structural PK parameters

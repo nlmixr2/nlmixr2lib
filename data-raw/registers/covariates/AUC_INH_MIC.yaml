@@ -1,0 +1,12 @@
+names:
+- AUC_INH_MIC
+type: continuous
+scope: specific
+units: h
+description: Isoniazid AUC0-24 / MIC.
+example_models: Kloprogge_2020_hrze_bacterialload.R
+notes: 'Reference: continuous; the reference is read from the model equations Tested
+  in place of AUC_INH on LAM in the 50 patients with MIC data (Supplementary S3 Table);
+  not part of the final full-cohort model and its coefficient is not reported.'
+gloss: canonical for isoniazid AUC0-24 / MIC
+section: Drug exposure metrics

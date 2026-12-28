@@ -1,0 +1,43 @@
+names:
+- CYP2C9_PM_IM
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is a CYP2C9 poor metabolizer OR intermediate metabolizer
+  (i.e., heterozygous or homozygous carrier of a reduced-function allele such as *2,
+  *3, *13, pooled because the source paper did not distinguish PM from IM); 0 = subject
+  is an extensive metabolizer OR has an unknown / unassayed CYP2C9 phenotype. Time-fixed
+  per subject (germline genotype-derived phenotype where known). The companion canonical
+  `CYP2C9_EM` carries the 1 = EM indicator; subjects with unknown CYP2C9 status appear
+  with both `CYP2C9_PM_IM = 0` and `CYP2C9_EM = 0`.
+reference_category: 0 (extensive metabolizer OR unknown phenotype; the per-paper reference
+  cohort that 0 represents is paper-defined). When paired with `CYP2C9_EM`, both indicators
+  = 0 indicates the unknown-phenotype stratum and `CYP2C9_EM = 1` with `CYP2C9_PM_IM
+  = 0` indicates the EM stratum.
+source_aliases:
+- alias: CYP2C9
+  note: '`CYP2C9` -- Kleideiter 2017 (paper Table 13 row "CYP2C9 poor and intermediate
+    metabolizers 58.7 L/h").'
+  from: bullet
+- alias: CYP2C9_PIM
+  note: '`CYP2C9_PIM` -- used in `Kleideiter_2018_cebranopadol.R` (the erratum-corrected
+    re-extraction; same pooled poor-or-intermediate-metabolizer semantics, abbreviated
+    `PIM`).'
+  from: bullet
+example_models:
+- Kleideiter_2017_cebranopadol.R
+- Kleideiter_2018_cebranopadol.R
+notes: 'Pairs with `CYP2C9_EM` for the three-level "unknown / EM / PM-IM" stratification
+  used in the Kleideiter cebranopadol model, where the unknown-phenotype reference
+  (both indicators = 0) is the most common category (only 38.3% of the analysis cohort
+  had a known CYP2C9 phenotype). PM and IM are pooled because the source covariate
+  analysis does not separately resolve them; downstream papers that distinguish PM
+  from IM should register a paired `CYP2C9_PM` canonical and split this group, encoding
+  the three-level EM / IM / PM phenotype with two binary indicators on the `SLCO1B1_HAP15_HET`
+  / `SLCO1B1_HAP15_HOM` pattern. Distinct from the `CYP2C9_EM` canonical''s Jeong-2022
+  use (where 0 = IM/PM, no unknown subjects, and the 0-level directly carries the
+  PM/IM phenotype): in the Kleideiter cohort the 0-level of both `CYP2C9_EM` and `CYP2C9_PM_IM`
+  pools all subjects not assigned that specific phenotype label (including the ''unknown''
+  fraction), so per-model `covariateData` notes must document the reference complement.'
+gloss: canonical for pooled CYP2C9 poor-or-intermediate-metabolizer phenotype indicator
+section: Concomitant / prior medication

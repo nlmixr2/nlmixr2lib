@@ -1,0 +1,9 @@
+names:
+- snk
+role: S-norketamine metabolite of S-ketamine.
+example_models:
+- Flint_2017_s_ketamine.R
+- Simons_2022_s_ketamine.R
+- Pargatzi_2024_s_ketamine_dog.R
+gloss: canonical S-norketamine suffix
+section: Per-paper additions (2026-05-28 naming audit)
