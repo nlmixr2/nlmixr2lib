@@ -2,7 +2,7 @@
 
 # development version
 
-- Add FDA 2009 guanfacine pediatric population PK model (NDA 022037 ORIG-1 Clinical Pharmacology Review, [PREA PDF](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/22037_guanfacine_cliinpharm_PREA.pdf); same sponsor model subsequently published in Knebel et al. 2015, [doi:10.1007/s40262-015-0245-7](https://doi.org/10.1007/s40262-015-0245-7)) -- children and adolescents (6-17 years) with ADHD.
+- Add FDA 2012 etravirine ([NDA 022187/S-009](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/22187_etravirine_clinpharm_prea.pdf)) -- HIV-1 infected treatment-experienced adults and children/adolescents aged 6 to <18 years.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
