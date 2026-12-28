@@ -1,0 +1,29 @@
+names:
+- WALK_DIST_BL
+type: continuous
+scope: specific
+units: m
+description: 'The subject''s own 6-minute walk distance (metres) at the baseline visit,
+  supplied as a time-fixed covariate column to a model whose output state is also
+  the 6-minute walk distance (`walk_dist` in `inst/references/compartment-names.md`).
+  A member of the `<MEASURE>_BL` family (`FEV1_BL`, `QTC_BL`, `MEAN_ARTERIAL_PRESSURE_BL`,
+  `HGB_BL`): the baseline of a measurement that the same model predicts, named after
+  the output canonical uppercased.'
+source_aliases:
+- alias: BSSMWT
+  note: '`BSSMWT`, `BSSMWTYOUNG`, `BSSMWTOLD`, `BS6MWD` -- Kim 2023 Supplement 2 Monolix
+    columns and Figure 2 label (the YOUNG / OLD columns are the same value split by
+    baseline-age group; derive the group from `AGE_BASE`).'
+  from: bullet
+example_models:
+- Kim_2023_DMD_6MWD_FFVL.R
+- Kim_2023_DMD_6MWD_FFSOL.R
+notes: 'Reference: entered as a power term `(WALK_DIST_BL / ref)^beta` centred on
+  a cohort median. Reference values observed: 363 m (Kim 2023, boys younger than 7
+  years at baseline), 367 m and 364 m (Kim 2023, older boys, in the FFVL and FFSOL
+  data sets respectively). Record which visit counts as baseline in `covariateData[[WALK_DIST_BL]]$notes`;
+  Kim 2023 used a derived baseline, the first visit at which all modelled endpoints
+  were available. Scope specific until a second model ratifies the semantics.'
+gloss: canonical for the subject's own baseline 6-minute walk distance supplied as
+  a covariate to a model whose output is 6MWD
+section: Disease severity scores

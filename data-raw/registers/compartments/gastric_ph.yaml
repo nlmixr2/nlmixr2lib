@@ -1,0 +1,26 @@
+names:
+- gastric_ph
+role: 'Intragastric pH, the acid-suppression endpoint of proton-pump-inhibitor and
+  other antisecretory PD models, in pH units. Names the measured quantity regardless
+  of how it is produced: an algebraic Emax function of plasma concentration, or `-log10`
+  of a mechanistic intragastric H+ state.'
+source_aliases:
+- alias: pH
+  note: '`pH` -- Jeong 2023 Table 6 PD endpoint.'
+  from: bullet
+- alias: pH
+  note: '`pH` from `Hobs` -- Soliman 2025 supplementary Equation S8 (`pH = -log10(Hobs)`,
+    Hobs in mol/L).'
+  from: bullet
+- alias: E
+  note: '`E` (intragastric pH) -- Kent 2014 Methods equation.'
+  from: bullet
+example_models:
+- Jeong_2023_rabeprazole.R
+- Soliman_2025_omeprazole.R
+- Kent_2014_famotidine.R
+- Kent_2014_famotidine_ibuprofen.R
+notes: Use `gastric_ph` for a time course of pH. Summary endpoints such as the percentage
+  of a day with pH above 4 are derived quantities and are not this output.
+gloss: canonical intragastric pH PD output
+section: Lab values and endogenous biomarker compartments

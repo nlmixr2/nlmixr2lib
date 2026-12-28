@@ -1,0 +1,20 @@
+names:
+- logfluor
+role: Single-output observation variable `logfluor = log(gfp + offset)` for in-vitro
+  single-cell mRNA-transfection / reporter-translation assays. The log-transform is
+  applied to the linear `gfp + offset` predictor so that the residual error is additive
+  on the log scale (the source paper uses this transform to convert multiplicative
+  measurement noise on linear-fluorescence intensity into additive noise on log-fluorescence;
+  Frohlich 2018 Methods, Data acquisition and quantitative image analysis). Used with
+  `~ add(addSd_logfluor)` as the residual-error structure.
+source_aliases:
+- alias: 'y'
+  note: '`y` -- the paper''s symbol for the observable (Methods, "the output fluorescence
+    y is assumed to be the sum of a signal proportional to the amount of eGFP (with
+    scaling parameter scale) plus background fluorescence (offset)").'
+  from: bullet
+example_models: Frohlich_2018_mRNA_translation.R
+notes: Not a state in the ODE system (`logfluor` is derived inside `model()` from
+  the `gfp` state and the `offset` parameter).
+gloss: canonical log-fluorescence-intensity observable (in-vitro single-cell)
+section: In-vitro single-cell mRNA-translation states (Frohlich 2018 QSP)

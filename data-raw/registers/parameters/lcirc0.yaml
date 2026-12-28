@@ -1,0 +1,18 @@
+names:
+- lcirc0
+type: paper-named-param
+role: Log of the circulating cell count at baseline in a Friberg-type myelosuppression
+  model.
+source_aliases:
+- alias: Circ0
+  note: '`Circ0`, `CIRC0`.'
+  from: header
+- alias: CIRC0
+  note: '`Circ0`, `CIRC0`.'
+  from: header
+example_models:
+- Friberg_2002_paclitaxel.R
+- Centanni_2025_sunitinib_thrombocytopenia.R
+- Thorsted_2023_neutrophil_mouse.R
+gloss: canonical log-transformed baseline circulating blood-cell count
+section: Paper-named mechanistic parameters

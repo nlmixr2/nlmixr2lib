@@ -93,7 +93,7 @@ Per-parameter origin is recorded next to each `ini()` entry in
 | `e_wt_cl_q` | 0.75 (fixed) | S2 Eq. 1 |
 | `e_wt_vc_vp` | 1 (fixed) | S2 Eq. 3 |
 | rate-constant allometric exponent | -0.25 | S2 Eq. 2; equals Eq. 1 minus Eq. 3 |
-| `ltm50_cl` | 58.1 weeks (fixed) | S2 Eq. 5, from Holford 2012 |
+| `ltmat50` | 58.1 weeks (fixed) | S2 Eq. 5, from Holford 2012 |
 | `e_age_cl_hill` | 3.58 (fixed) | S2 Eq. 5, from Holford 2012 |
 | `PMA = 40 + AGE * 52` | n/a | S2 Eq. 4; also the S1 `[COVARIATE]` block |
 | maturation `1 / (1 + (TM50/PMA)^Hill)` | n/a | S2 Eq. 5; S1 `Maturation = log(1/(1+(58.1/PMA)^3.58))` |

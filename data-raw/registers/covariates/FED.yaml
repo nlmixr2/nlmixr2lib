@@ -1,0 +1,32 @@
+names: FED
+type: binary
+scope: general
+units: (binary)
+description: 1 = fed state at dosing, 0 = fasted.
+reference_category: 0 (fasted).
+example_models:
+- Kyhl_2016_nalmefene.R
+- Goel_2016_Sonidegib.R
+- Niebecker_2015_edoxaban.R
+- Chen_2023_nemonoxacin.R
+- Marathe_2023_belzutifan.R
+- Comisar_2025_rimegepant.R
+- Rini_2013_axitinib.R
+- Hong_2016_pregabalin.R
+- Assmus_2022_emodepside.R
+- Chan_2020_fenebrutinib.R
+- Wang_2024_leritrelvir.R
+- Krause_2023_daridorexant.R
+- Hughes_2025_clesacostat.R
+- Sahasrabudhe_2026_ceftibuten_avibactam.R
+- Sahasrabudhe_2026_ceftibuten_avibactam_crcl.R
+- Chen_2020_sodiumOxybate.R
+- Xu_2020_jnj54175446.R
+- Koomen_2020_aleglitazar.R
+- Tanigawara_2013_sitafloxacin.R
+- Maccecchini_2024_posiphen.R
+- Turk_2023_metformin.R
+- Kitagawa_2021_camostat.R
+- Schmith_2015_alitretinoin_triglyceride.R
+gloss: canonical for fed-vs-fasted dose-record indicator
+section: Formulation / assay / study

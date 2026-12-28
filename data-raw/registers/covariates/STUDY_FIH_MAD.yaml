@@ -1,0 +1,18 @@
+names:
+- STUDY_FIH_MAD
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from the multiple-ascending-dose (MAD) part of the GLPG1690
+  first-in-human study NCT02179502 (healthy male volunteers; 150 mg twice daily, 600
+  mg or 1000 mg once daily for 14 days), 0 = any other study or study part. Subject-level
+  (time-fixed).
+reference_category: 0 (single-ascending-dose part, drug-drug-interaction study and
+  proof-of-concept study in Taneja 2019).
+example_models: Taneja_2019_glpg1690.R
+notes: Member of the `STUDY_<id>` auto-approve family. The study gate is needed because
+  the 12-week proof-of-concept study also samples past day 14 without carrying the
+  effect.
+gloss: canonical for the GLPG1690 first-in-human multiple-ascending-dose study-part
+  indicator
+section: In-vitro signaling-network perturbation inputs

@@ -1,0 +1,20 @@
+names:
+- pancreas
+role: Bare pancreas organ compartment in full-body PBPK extractions. Total tissue
+  (well-stirred) drug concentration; one of the four splanchnic organs (with `stomach`,
+  `gut`, `spleen`) whose venous outflow drains into `liver` via the portal vein rather
+  than returning directly to blood. The token `pancreas` already appears in the `vp_pancreas`
+  canonical entry and in the `pbpkSubCompartmentRegex` valid-organ list (alongside
+  `lung`, `kidney`, `spleen`, `thymus`), so this entry registers the bare-organ form
+  for parity with the surrounding canonicals -- exactly as `heart` and `skin` above.
+source_aliases:
+- alias: PAN
+  note: '`PAN` -- NONMEM `$MODEL` compartment label in Yau 2023 Appendix S1.'
+  from: bullet
+example_models:
+- Yau_2023_diazepam_pbpk_kpu_human.R
+- Yau_2023_diazepam_pbpk_scalar_human.R
+- Yau_2023_diazepam_pbpk_kpu_rat.R
+- Yau_2023_diazepam_pbpk_scalar_rat.R
+gloss: canonical bare pancreas compartment
+section: Paper-specific PD-endpoint output states

@@ -1,0 +1,40 @@
+names:
+- CONC_VENETOCLAX_MGL
+type: continuous
+scope: specific
+units: ug/mL
+description: 'Venetoclax plasma concentration supplied externally as a time-varying
+  covariate that drives saturable Emax killing terms on chronic lymphocytic leukemia
+  (CLL) cell populations. Venetoclax has no PK compartment in the consuming model:
+  the concentration is provided as data rather than simulated, exactly as the companion
+  ibrutinib exposure is provided through [[AUC_IBRU]]. Set to 0 for an ibrutinib-monotherapy
+  arm, which collapses every venetoclax term to zero (and the peripheral-blood term
+  to the untreated death rate constant), so the combination model reduces exactly
+  to its monotherapy sibling. Units: equivalently mg/L.'
+source_aliases:
+- alias: CONC_VEN_MGL
+  note: '`CONC_VEN_MGL` -- former canonical name, renamed to the spelled-out drug
+    token to match `AUC_VENETOCLAX_SS`.'
+  from: bullet
+example_models: Ibrahim_2025_ibrutinib_venetoclax.R
+notes: 'Reference: enters saturable Emax forms of the shape `CONC_VENETOCLAX_MGL /
+  (EC50 + CONC_VENETOCLAX_MGL)` rather than a centred-deviation or power form. Two
+  half-maximal values are used simultaneously in the founding model, and their ratio
+  is the point of the parameterisation: `EC50,blood = 0.04 ug/mL` versus `EC50,tissue
+  = 2.24 ug/mL`, a 56-fold potency difference encoding the clinical observation that
+  venetoclax clears circulating CLL cells far more readily than lymph-node disease.
+  Member of the applied-drug-concentration `CONC_<DRUG>_<UNITS>` family (siblings
+  `CONC_RIFAMPICIN_MGL`, `CONC_ISONIAZID_MGL`, `CONC_TOB_MGL`, `CONC_VORI_NGML`,...);
+  like `CONC_VORI_NGML` this is an in-vivo rather than an in-vitro applied concentration.
+  The unit token is `MGL` because the founding source tabulates both EC50 values in
+  ug/mL, which is numerically identical to mg/L. The column exists because Ibrahim
+  2025 generated venetoclax concentration-time profiles from the two-compartment population
+  PK model of Jones et al. (AAPS J. 2016;18(5):1192-1202), which is not open access,
+  is not reproduced anywhere in the paper or its supplement, and is not part of nlmixr2lib;
+  exposing the venetoclax concentration as data encodes the published killing equations
+  faithfully without substituting distribution parameters from another source, which
+  the QSP sourcing rule forbids. Downstream users must therefore supply the concentrations
+  from that model or from observed data.'
+gloss: canonical for in-vivo venetoclax plasma concentration driving a BCL-2-inhibitor
+  killing effect on leukemic cells
+section: Drug exposure metrics

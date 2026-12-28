@@ -1,0 +1,11 @@
+names:
+- thalf
+type: bare-pk
+role: 'Bare (natural-scale) form of `lthalf`: the elimination half-life of a one-compartment
+  model (time), with `kel = log(2) / thalf`.'
+example_models:
+- LarrosaGarcia_2025_rituximab.R
+- Kroemer_2024_ceftazidime_avibactam_fosfomycin_hfim.R
+notes: See `lthalf`.
+gloss: canonical bare elimination half-life
+section: Bare structural PK parameters

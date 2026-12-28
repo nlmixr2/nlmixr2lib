@@ -1,0 +1,45 @@
+names:
+- IMMUNE_STATE
+type: categorical
+scope: general
+scope_qualifier: the neutropenic / immunocompetent contrast is the standard axis of
+  antibacterial PKPD animal work (neutropenic mouse thigh and lung infection models),
+  not specific to one paper.
+units: (categorical)
+description: 'Ordered categorical level of host immune competence in a preclinical
+  infection model whose immune status is an experimental design factor rather than
+  a patient characteristic: `0` = neutropenic, `1` = intermediate suppression, `2`
+  = immunocompetent. Time-fixed per animal (the immunosuppression is induced by cytotoxic
+  pretreatment completed before infection). Used when a paper runs the same infection
+  model at two or more deliberately-set immune states and estimates state-specific
+  parameters, so the column selects which parameter set applies rather than scaling
+  a base value. Levels beyond `2` should not be invented; a study with a different
+  number of arms maps its arms onto the same three semantic levels, and a genuinely
+  finer gradation warrants extending this entry rather than a parallel column.'
+reference_category: '`0` (neutropenic). This is the reference for two independent
+  reasons: it is the conventional preclinical infection-model condition against which
+  the others are contrasted, and it is the level at which the immune contribution
+  is typically not identifiable, so its immune-response parameter is fixed to zero
+  and the other levels are increments on top of it.'
+example_models: Saporta_2026_meropenem.R
+notes: Kept as a single ordered column rather than a `RACE_<GROUP>`-style binary-indicator
+  family because the levels are monotone and the founding paper's immune-response
+  parameterization is cumulative across them, so mutually-exclusive indicators would
+  have to be kept consistent by the user for no gain. Named for the resulting immune
+  STATE rather than for the immunosuppressive intervention (the rejected `IMMUNOSUPP_LEVEL`,
+  which would also reverse the level ordering) because the state is what the model's
+  parameters are indexed by, and because a study could reach the same state by a non-pharmacological
+  route (SCID / NOD / gamma-c knockout strains, which Saporta 2026 names as the natural
+  extension of this design). **Distinct from a measured immune biomarker.** `WBC`,
+  `NEUT` and the granulocyte counts quantify the realised immune status on a continuous
+  scale; this column carries the assigned experimental arm. The two are not interchangeable
+  and a paper may report both -- Saporta 2026 measured blood granulocyte counts (0.2,
+  0.4 and 1.9 x 10^3 /mm3 across the three arms) and found that scaling the immune-response
+  parameters by them fitted *worse* than the categorical arm. Distinct also from `DIS_`
+  disease-state indicators (which disease a subject has) and from the immunosuppressant
+  co-medication flags of the `CONMED_` family (the cyclophosphamide here is a design
+  intervention that has washed out of the PK-relevant window, not a co-administered
+  perpetrator drug).
+gloss: canonical for experimentally-induced immune status in a preclinical infection
+  model
+section: Infectious disease

@@ -1,0 +1,31 @@
+names:
+- CONMED_NNRTI_IND
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject is coadministered an enzyme-inducing non-nucleoside reverse
+  transcriptase inhibitor (efavirenz or nevirapine) at the observation, 0 = no concomitant
+  enzyme-inducing NNRTI. Both efavirenz and nevirapine are CYP3A4 inducers; this pooled
+  indicator collapses their effects on metabolite elimination of co-administered antiretrovirals
+  into a single binary covariate.
+reference_category: 0 (no enzyme-inducing NNRTI; subject on NRTI-only or PI-based
+  backbone).
+source_aliases:
+- alias: NNI
+  note: '`NNI` -- used in `Hirt_2006_nelfinavir.R` (paper''s pooled "nonnucleosidic
+    inhibitor" indicator: 1 if EFV or NVP, 0 otherwise; pooling justified by the paper''s
+    finding that the two drugs'' inducer effects on M8 elimination were not significantly
+    different and the two were never administered simultaneously in the cohort).'
+  from: bullet
+example_models: Hirt_2006_nelfinavir.R
+notes: 'Pooling the two named NNRTIs follows the precedent of `CONMED_EIAED` (any
+  enzyme-inducing AED) and `CONMED_AZOLE` (any azole antifungal). Distinct from `CONMED_EFV`
+  (efavirenz alone, founded by Tikiso 2021): the pooled `CONMED_NNRTI_IND` indicator
+  is used when the source paper did not separately identify EFV vs NVP effects. A
+  future paper that needs to distinguish them should use `CONMED_EFV` (and a future
+  sibling `CONMED_NVP`) rather than this pooled indicator. The "inducer" qualifier
+  excludes non-inducing NNRTIs (rilpivirine, doravirine, etravirine); record the per-paper
+  list of pooled drugs in `covariateData[[CONMED_NNRTI_IND]]$notes`. Specific scope
+  until a second model ratifies the convention; at that point promote to general.'
+gloss: canonical for concomitant enzyme-inducing NNRTI indicator
+section: Concomitant / prior medication

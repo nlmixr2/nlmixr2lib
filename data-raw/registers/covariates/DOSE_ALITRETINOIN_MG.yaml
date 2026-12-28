@@ -1,0 +1,20 @@
+names:
+- DOSE_ALITRETINOIN_MG
+type: continuous
+scope: specific
+units: mg
+description: The once-daily oral alitretinoin (9-cis retinoic acid) dose of the subject's
+  randomised arm, in mg; 0 for placebo. A per-subject arm-level covariate in longitudinal
+  dose-response models that have no pharmacokinetic component.
+source_aliases:
+- alias: DSGP
+  note: '`DSGP` -- Schmith 2015 Figure S6 control stream (''dose group'', 0/10/20/30/40).'
+  from: bullet
+example_models:
+- Schmith_2015_alitretinoin_pga.R
+- Schmith_2015_alitretinoin_triglyceride.R
+notes: 'Reference: 0 (placebo) switches every drug term off. Well-formed member of
+  the auto-approved `DOSE_<DRUG>_<UNITS>` family. Studied doses 10 and 30 mg (phase
+  III) and 10, 20 and 40 mg (phase II BAP00003).'
+gloss: canonical for once-daily oral alitretinoin dose of a treatment arm
+section: Inflammation markers
