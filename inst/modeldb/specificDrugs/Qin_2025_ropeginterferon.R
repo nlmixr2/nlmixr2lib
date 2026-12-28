@@ -38,6 +38,8 @@ Qin_2025_ropeginterferon <- function() {
     concentration = "ug/L total serum ropeg (Cc), which is numerically identical to the ng/mL that Qin 2025 reports. Doses in ug with vc in L give ug/L directly, so no conversion constant appears in model()"
   )
 
+  paper_specific_parameters <- c("lrtot0")
+
   compartmentData <- list(
     depot = list(analyte = "ropeginterferon alfa-2b", units = "ug", specimen = "administration site", verified = FALSE),
     central = list(analyte = "ropeginterferon alfa-2b", units = "ug", specimen = "serum", verified = FALSE),

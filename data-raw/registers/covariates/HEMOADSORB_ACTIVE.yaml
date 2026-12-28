@@ -1,0 +1,53 @@
+names:
+- HEMOADSORB_ACTIVE
+type: binary
+scope: general
+units: (binary)
+description: 'Within-subject time-varying indicator for whether an extracorporeal
+  **hemoadsorption** (hemoperfusion) cartridge is currently in the blood circuit.
+  1 while a sorbent cartridge is perfused; 0 before and after the session, and throughout
+  for subjects whose extracorporeal circuit carried no cartridge (sham circuit) or
+  who were never treated. Hemoadsorption is a third extracorporeal modality alongside
+  renal replacement therapy and ECMO: solute is removed by binding to a porous polymer
+  sorbent rather than by diffusion or convection across a membrane, so the removal
+  is **saturable** -- the arm it gates is normally a decreasing function of the amount
+  already adsorbed rather than a constant clearance.'
+reference_category: 0 (no hemoadsorption cartridge in circuit). Models that compose
+  an additional `cl_hemoadsorption` term should gate it by `HEMOADSORB_ACTIVE = 1`
+  so that clearance outside the session reduces to the intrinsic body clearance.
+source_aliases:
+- alias: CytoSorb
+  note: '`CytoSorb`, `CS`, `HP_ON`, `HA_ACTIVE` -- variant abbreviations used in the
+    hemoperfusion / blood-purification PK literature. Leber 2023 has no data column
+    for the indicator at all: it encodes the paper''s intervention-versus-control
+    group assignment (five animals per combination with a CytoSorb cartridge in the
+    circuit versus three with an identical sham circuit and no cartridge), so the
+    ratifying models set `source_name = NULL`.'
+  from: bullet
+example_models:
+- Leber_2023_tacrolimus_sheep.R
+- Leber_2023_ciclosporin_sheep.R
+- Leber_2023_mycophenolateMofetil_sheep.R
+- Leber_2023_everolimus_sheep.R
+- Leber_2023_methylprednisolone_sheep.R
+- Spiric_2026_amikacin.R
+notes: 'Named `ACTIVE` rather than `STATUS` on the same split the RRT family uses:
+  hemoadsorption is administered as a discrete, usually short session (6 h in Leber
+  2023, and commonly 8-24 h in critical care), so the per-time-point gate is the useful
+  form and a subject-level `HEMOADSORB_STATUS` would be registered separately if a
+  paper ever retained one. Deliberately outside the `RRT_<MODALITY>_<KIND>` namespace:
+  hemoadsorption is not a renal-replacement modality -- it provides no solute clearance
+  by dialysis or filtration, no fluid removal, and is frequently run in series WITH
+  an RRT circuit or an ECMO circuit rather than instead of one, so a model may legitimately
+  carry `HEMOADSORB_ACTIVE` alongside `RRT_CRRT_ACTIVE` or `ECMO_STATUS`. Distinct
+  from `ECMO_STATUS` for the same reason. Pair with `BFR` when the extracorporeal
+  blood flow rate is a covariate on the adsorption arm (Leber 2023 held it constant
+  at 120 mL/min and it therefore does not appear in the ratifying models), and with
+  the `adsorbed` compartment plus `lclmax_hemoadsorption` / `lamax_hemoadsorption`
+  parameters that make up the saturable sub-model. Because the gated arm depends on
+  a cumulative state, switching the covariate back to 0 does **not** reset the cartridge
+  load: a model that simulates two successive sessions with a fresh cartridge must
+  reset `adsorbed` explicitly.'
+gloss: canonical for hemoadsorption-active indicator (time-varying cartridge-in-circuit
+  gate)
+section: Renal-replacement-therapy (RRT) family -- section-header policy

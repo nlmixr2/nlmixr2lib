@@ -1,0 +1,863 @@
+---
+title: "LY3015014 anti-PCSK9 proteolysis-permitting TMDD (Hansen 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{LY3015014 anti-PCSK9 proteolysis-permitting TMDD (Hansen 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r load-models}
+ui_mouse <- rxode2::rxode(readModelDb("Hansen_2017_LY3015014_mouse"))
+ui_cyno <- rxode2::rxode(readModelDb("Hansen_2017_LY3015014_cyno"))
+```
+
+* Citation: `r ui_cyno$reference`
+* Mouse model (`Hansen_2017_LY3015014_mouse`): `r ui_mouse$description`
+* Cynomolgus monkey model (`Hansen_2017_LY3015014_cyno`): `r ui_cyno$description`
+* Article: [mAbs 2017;9(2):285-296](https://doi.org/10.1080/19420862.2016.1270490) (open access at [PMC5297531](https://pmc.ncbi.nlm.nih.gov/articles/PMC5297531/))
+
+Hansen et al. (2017) developed a mechanism-based target-mediated drug
+disposition (TMDD) model to characterize LY3015014 (LY), an IgG4 anti-PCSK9
+monoclonal antibody that binds N-terminally to the furin cleavage site (Arg218)
+and permits proteolytic cleavage of intact full-length PCSK9 (FL PCSK9) while
+bound to the antibody. Furin cleavage produces an inactive 52-kDa C-terminal
+fragment (N218, which does not bind antibody) and a 7.7-kDa N-terminal fragment
+(PCSK9 NF, which retains binding to LY with affinity equal to FL PCSK9).
+Competitive rapid-binding equilibrium between antibody binding sites, FL PCSK9,
+and PCSK9 NF is solved analytically via Wang's (1995) exact cubic expression.
+
+# Population
+
+Two preclinical species were modeled independently in NONMEM VII:
+
+1. **Human-PCSK9 transgenic mice (`Hansen_2017_LY3015014_mouse`, Table 1):**
+   Mice expressing either wild-type (furin-cleavable) human PCSK9 or the
+   non-cleavable (R215A/R218A) human PCSK9 mutant received a single 10 mg/kg IV
+   dose of control hIgG4 (IgG), AMG (an IgG4 with CDR sequences of AMG145 that
+   blocks PCSK9 proteolysis), or LY3015014 (`n = 12-16` mice per group across 6
+   arms; serum sampled up to 2 weeks / 336 h post-dose for total human IgG and
+   total PCSK9 = FL + N218). All 6 arms were fitted simultaneously to estimate
+   shared PK and PCSK9 turnover parameters.
+2. **Cynomolgus monkeys (`Hansen_2017_LY3015014_cyno`, Table 2):**
+   Normal chow-fed cynomolgus monkeys randomized by baseline LDL-C received a
+   single IV dose of 1, 5, or 15 mg/kg LY3015014, a single SC dose of 5 mg/kg
+   LY3015014, or a single IV dose of 5 mg/kg control hIgG4 (`n = 3-4` monkeys
+   per group; serum sampled up to 56 days / 1344 h post-dose for LY3015014,
+   total PCSK9, and LDL-C). A second monkey study administering 5 mg/kg IV of a
+   proteolysis-blocking antibody (H2a6) was plotted alongside for comparison
+   (Figure 5B).
+
+The same structured metadata are available via `ui_mouse$population` and
+`ui_cyno$population`.
+
+# Source trace and dimensional analysis
+
+## Parameter and equation source trace
+
+| Equation / parameter | Mouse value (Table 1) | Monkey value (Table 2) | Source location |
+|---|---|---|---|
+| `lka` (`ka`, 1/h) | n/a (IV only) | `log(0.0434)` (SE 0.00708) | Table 2 |
+| `lfdepot` (`F`, fraction) | n/a (IV only) | `log(0.697)` (69.7%, SE 7.65%) | Table 2 |
+| `lcl` (`CLAb`, mL/h/kg) | `log(0.0786)` (SE 0.0219) | `log(0.283)` (SE 0.0288) | Tables 1 and 2 |
+| `lvc` (`V1`, mL/kg) | `log(47.5)` (SE 3.13) | `log(71.0)` (SE 3.33) | Tables 1 and 2 |
+| `lq` (`CLD`, mL/h/kg) | `log(0.845)` (SE 0.166) | `log(0.279)` (SE 0.0534) | Tables 1 and 2 |
+| `lvp` (`V2`, mL/kg) | `log(44.1)` (SE 5.31) | `log(55.8)` (SE 7.34) | Tables 1 and 2 (printed as L/kg; unit typo for mL/kg, see Deviations) |
+| `lkin` (`Kin`, nM/h) | `log(62.4)` (SE 4.67) | `log(0.511)` (SE 0.120) | Tables 1 and 2 |
+| `lkfl` (`kFL`, 1/h) | `log(0.198)` (SE 0.0150) | `log(0.0472)` (SE 0.0362) | Tables 1 and 2 |
+| `kcl` (`kCL`, 1/h) | `0.357` (SE 0.0314; 0 in NC) | `0.164` (SE 0.0532) | Tables 1 and 2 |
+| `f_clc` (`kCLC / kCL`, unitless) | `fixed(1)` (0 for AMG/IgG) | `fixed(1)` | Tables 1 and 2, Methods (`kCLC = kCL` for LY) |
+| `lkint` (`kAbFL`, 1/h) | `log(0.0447)` (SE 0.00424) | `log(0.0432)` (SE 0.00696) | Tables 1 and 2 |
+| `kabnf` (`kAbNF`, 1/h, derived) | `CLAb / V1 = 0.00165` | `CLAb / V1 = 0.00399` | Tables 1 and 2, footnote b |
+| `ratio_knf` (`kNF / kCL`) | `fixed(10)` (`kNF = 3.57` 1/h) | `fixed(10)` (`kNF = 1.64` 1/h) | Tables 1 and 2, footnote b |
+| `ratio_kn218` (`kN218 / kCL`) | `fixed(2.5)` (`kN218 = 0.893` 1/h) | `fixed(2.5)` (`kN218 = 0.41` 1/h) | Tables 1 and 2, footnote b |
+| `lkd_fl` (`KD,FL`, nM) | `fixed(log(2.00))` (LY) | `fixed(log(2.00))` | Tables 1 and 2, footnote a (in vitro, ref 11) |
+| `lkd_nf` (`KD,NF`, nM) | `fixed(log(2.00))` (LY) | `fixed(log(2.00))` | Tables 1 and 2, footnote a (in vitro, ref 11) |
+| `lkin_ldl` (`Kin,LDL`, mg/dL/h) | n/a | `log(2.64)` (SE 0.518) | Table 2 |
+| `lkout_ldl` (`kout,LDL`, 1/h) | n/a | `log(0.0872)` (SE 0.0172) | Table 2 |
+| `limax` (`Imax`, fraction) | n/a | `log(0.390)` (SE 0.0330) | Table 2 |
+| `lic50` (`IC50`, nM) | n/a | `log(0.0510)` (SE 0.0246) | Table 2 |
+| `etalkin_ldl` (variance) | n/a | `0.0281` (SE 0.0101) | Table 2, footnote c |
+| `mw_ab` (g/mol, 2 sites/IgG) | `150000` | `150000` | Results weekly-dose derivation & Figures 2, 4, 7, 8 |
+| ODEs (`d/dt(depot)` to `d/dt(pcsk9_n218)`) | Equations 2-6 | Equations 1-6 | Methods, "IgG-PCSK9 portion of model" |
+| Wang equilibrium binding (`Abf`, `AbFL`, `AbNF`) | Equations 7-15 | Equations 7-15 | Methods, "IgG-PCSK9 portion of model" |
+| Baseline initial conditions (`FL0`, `NF0`, `N218_0`) | Equations 16-18 | Equations 16-18 | Methods, "IgG-PCSK9 portion of model" |
+| LDL-C indirect response (`d/dt(ldl)`) | n/a | Equation 19 | Methods, "LDL-C portion of model" |
+
+## Dimensional analysis
+
+Every ODE state and right-hand-side flux is dimensionally consistent:
+
+| State | State units | Right-hand side terms | Term units |
+|---|---|---|---|
+| `depot` (cyno) | `nmol/kg` (binding sites) | `-ka * depot`; dose `amt [mg/kg] * F * (2 * 1e6 / 150000) [nmol/mg]` | `nmol/kg/h` |
+| `central` | `nmol/kg` (binding sites) | `ka * depot - (kel + k12) * ab_free * vc_L - kabfl * ab_fl * vc_L - kabnf * ab_nf * vc_L + k21 * peripheral1`, with `vc_L = vc / 1000 [L/kg]` and `ab_* [nmol/L]` | `nmol/kg/h` |
+| `peripheral1` | `nmol/kg` (binding sites) | `k12 * ab_free * vc_L - k21 * peripheral1` | `nmol/kg/h` |
+| `pcsk9_fl` | `nM` (`nmol/L`) | `kin - (kfl + kcl) * fl_free - (kabfl + kclc) * ab_fl` | `nM/h` |
+| `pcsk9_nf` | `nM` (`nmol/L`) | `kcl * fl_free + kclc * ab_fl - knf * nf_free - kabnf * ab_nf` | `nM/h` |
+| `pcsk9_n218` | `nM` (`nmol/L`) | `kcl * fl_free + kclc * ab_fl - kn218 * pcsk9_n218` | `nM/h` |
+| `ldl` (cyno) | `mg/dL` | `kin_ldl - kout_ldl * (1 - imax * fl_free / (ic50 + fl_free)) * ldl` | `mg/dL/h` |
+
+Micro-constants `kel = cl / vc`, `k12 = q / vc`, and `k21 = q / vp` take ratios
+of `mL/h/kg` to `mL/kg`, yielding `1/h`. Dividing `central` (`nmol/kg`) by
+`vc_L` (`L/kg`) gives total antibody binding site concentration `Cc` in
+`nmol/L = nM`.
+
+# Steady-state and mass-balance checks
+
+Without antibody administration, the PCSK9 and LDL-C turnover states must hold
+indefinitely at their analytical baselines (Equations 16-19), with zero net
+flux and baseline fragment fractions matching the Methods narrative (`NF0 / FL0
+= 10%` and `N218_0 / (FL0 + N218_0) ~ 30%`, specifically `0.4 / 1.4 = 28.6%`).
+
+```{r steady-state-check}
+ev_ss_mouse <- data.frame(
+  id = 1L,
+  time = seq(0, 336, by = 24),
+  evid = 0L,
+  amt = NA_real_,
+  cmt = "central"
+)
+ss_mouse_wt <- as.data.frame(
+  rxode2::rxSolve(ui_mouse, ev_ss_mouse, rtol = 1e-10, atol = 1e-12)
+)
+ss_mouse_nc <- as.data.frame(
+  rxode2::rxSolve(ui_mouse |> ini(kcl = 0), ev_ss_mouse, rtol = 1e-10, atol = 1e-12)
+)
+
+ev_ss_cyno <- data.frame(
+  id = 1L,
+  time = seq(0, 1344, by = 48),
+  evid = 0L,
+  amt = NA_real_,
+  cmt = "central"
+)
+ss_cyno <- as.data.frame(
+  rxode2::rxSolve(ui_cyno, ev_ss_cyno, omega = NA, rtol = 1e-10, atol = 1e-12)
+)
+
+# Analytical baselines from Tables 1 and 2
+fl0_m_wt <- 62.4 / (0.357 + 0.198)
+tot0_m_wt <- fl0_m_wt * (1 + 1 / 2.5)
+fl0_m_nc <- 62.4 / 0.198
+fl0_c <- 0.511 / (0.164 + 0.0472)
+nf0_c <- 0.1 * fl0_c
+n218_0_c <- 0.4 * fl0_c
+tot0_c <- fl0_c + n218_0_c
+ldl0_c <- 2.64 / (0.0872 * (1 - 0.390 * fl0_c / (0.0510 + fl0_c)))
+
+stopifnot(
+  max(abs(ss_mouse_wt$pcsk9_fl - fl0_m_wt)) < 1e-6,
+  max(abs(ss_mouse_wt$total_pcsk9 - tot0_m_wt)) < 1e-6,
+  max(abs(ss_mouse_nc$pcsk9_fl - fl0_m_nc)) < 1e-6,
+  max(abs(ss_mouse_nc$pcsk9_n218)) < 1e-10,
+  max(abs(ss_cyno$pcsk9_fl - fl0_c)) < 1e-6,
+  max(abs(ss_cyno$pcsk9_nf - nf0_c)) < 1e-6,
+  max(abs(ss_cyno$pcsk9_n218 - n218_0_c)) < 1e-6,
+  max(abs(ss_cyno$total_pcsk9 - tot0_c)) < 1e-6,
+  max(abs(ss_cyno$ldl - ldl0_c)) < 1e-5
+)
+
+# Symbolic baseline flux check in cynomolgus monkey
+flux_fl <- 0.511 - (0.0472 + 0.164) * fl0_c
+flux_nf <- 0.164 * fl0_c - (10 * 0.164) * nf0_c
+flux_n218 <- 0.164 * fl0_c - (2.5 * 0.164) * n218_0_c
+flux_ldl <- 2.64 - 0.0872 * (1 - 0.390 * fl0_c / (0.0510 + fl0_c)) * ldl0_c
+stopifnot(max(abs(c(flux_fl, flux_nf, flux_n218, flux_ldl))) < 1e-12)
+
+ss_tbl <- tibble::tibble(
+  Model = c("Mouse (WT PCSK9)", "Mouse (NC PCSK9)", "Cynomolgus monkey"),
+  FL0_nM = round(c(fl0_m_wt, fl0_m_nc, fl0_c), 3),
+  NF0_nM = round(c(0.1 * fl0_m_wt, 0, nf0_c), 3),
+  N218_0_nM = round(c(0.4 * fl0_m_wt, 0, n218_0_c), 3),
+  Total_PCSK9_nM = round(c(tot0_m_wt, fl0_m_nc, tot0_c), 3),
+  LDL0_mg_dL = c(NA_real_, NA_real_, round(ldl0_c, 2))
+)
+
+ss_tbl |>
+  dplyr::rename(
+    "FL PCSK9 baseline (nM)" = FL0_nM,
+    "PCSK9 NF baseline (nM)" = NF0_nM,
+    "N218 baseline (nM)" = N218_0_nM,
+    "Total PCSK9 baseline (nM)" = Total_PCSK9_nM,
+    "LDL-C baseline (mg/dL)" = LDL0_mg_dL
+  ) |>
+  knitr::kable(caption = "Analytical and simulated zero-dose steady-state baselines.")
+```
+
+# Mouse model replication (Figures 2 and 3)
+
+All six mouse study arms (10 mg/kg IV of control IgG, LY3015014, or AMG in WT
+or non-cleavable human-PCSK9 mice) are simulated from
+`Hansen_2017_LY3015014_mouse` by overriding `kcl`, `f_clc`, `lkd_fl`, and
+`lkd_nf` per Table 1.
+
+```{r mouse-sim}
+mouse_times <- sort(unique(c(0, 0.5, 1, 2, 4, 8, 12, seq(24, 336, by = 12))))
+
+make_iv_event <- function(dose_mgkg, times) {
+  dplyr::bind_rows(
+    data.frame(id = 1L, time = 0, evid = 1L, amt = dose_mgkg, cmt = "central"),
+    data.frame(id = 1L, time = times, evid = 0L, amt = NA_real_, cmt = "central")
+  )
+}
+
+ev_mouse_10 <- make_iv_event(10, mouse_times)
+
+mouse_specs <- list(
+  list(panel = "A: IgG (WT-PCSK9)", antibody = "IgG", genotype = "WT-PCSK9",
+       mod = ui_mouse |> ini(f_clc = 0, lkd_fl = log(1e5), lkd_nf = log(1e5))),
+  list(panel = "B: IgG (NC-PCSK9)", antibody = "IgG", genotype = "NC-PCSK9",
+       mod = ui_mouse |> ini(kcl = 0, f_clc = 0, lkd_fl = log(1e5), lkd_nf = log(1e5))),
+  list(panel = "C: LY (WT-PCSK9)", antibody = "LY", genotype = "WT-PCSK9",
+       mod = ui_mouse),
+  list(panel = "D: LY (NC-PCSK9)", antibody = "LY", genotype = "NC-PCSK9",
+       mod = ui_mouse |> ini(kcl = 0)),
+  list(panel = "E: AMG (WT-PCSK9)", antibody = "AMG", genotype = "WT-PCSK9",
+       mod = ui_mouse |> ini(f_clc = 0, lkd_fl = log(0.310), lkd_nf = log(1e5))),
+  list(panel = "F: AMG (NC-PCSK9)", antibody = "AMG", genotype = "NC-PCSK9",
+       mod = ui_mouse |> ini(kcl = 0, f_clc = 0, lkd_fl = log(0.310), lkd_nf = log(1e5)))
+)
+
+sim_mouse <- dplyr::bind_rows(lapply(mouse_specs, function(sp) {
+  out <- as.data.frame(
+    rxode2::rxSolve(sp$mod, ev_mouse_10, rtol = 1e-10, atol = 1e-12)
+  )
+  out$panel <- sp$panel
+  out$antibody <- sp$antibody
+  out$genotype <- sp$genotype
+  out
+}))
+
+# Quantitative verification against Figures 2 and 3
+ly_wt_192 <- sim_mouse$free_fl_pcsk9[sim_mouse$antibody == "LY" &
+  sim_mouse$genotype == "WT-PCSK9" & sim_mouse$time == 192]
+amg_wt_48 <- sim_mouse$free_fl_pcsk9[sim_mouse$antibody == "AMG" &
+  sim_mouse$genotype == "WT-PCSK9" & sim_mouse$time == 48]
+ly_nc_24_tot <- sim_mouse$total_pcsk9[sim_mouse$antibody == "LY" &
+  sim_mouse$genotype == "NC-PCSK9" & sim_mouse$time == 24]
+amg_wt_24_tot <- sim_mouse$total_pcsk9[sim_mouse$antibody == "AMG" &
+  sim_mouse$genotype == "WT-PCSK9" & sim_mouse$time == 24]
+stopifnot(
+  length(ly_wt_192) == 1L, ly_wt_192 < 5,
+  length(amg_wt_48) == 1L, amg_wt_48 > 90,
+  length(ly_nc_24_tot) == 1L, ly_nc_24_tot > 950 && ly_nc_24_tot < 1100,
+  length(amg_wt_24_tot) == 1L, amg_wt_24_tot > 900 && amg_wt_24_tot < 1050
+)
+```
+
+```{r figure-2, fig.height = 6.5}
+# Replicates Figure 2 of Hansen 2017: total serum IgG and total PCSK9 (FL + N218)
+# after a single 10 mg/kg IV dose across 6 mouse arms.
+sim_mouse_long <- sim_mouse |>
+  dplyr::select(time, panel, Cc, total_pcsk9) |>
+  tidyr::pivot_longer(
+    cols = c(Cc, total_pcsk9),
+    names_to = "analyte",
+    values_to = "conc_nM"
+  ) |>
+  dplyr::mutate(
+    analyte = dplyr::recode(
+      analyte,
+      Cc = "Total antibody binding sites",
+      total_pcsk9 = "Total PCSK9 (FL + N218)"
+    ),
+    panel = factor(panel, levels = vapply(mouse_specs, `[[`, character(1), "panel"))
+  ) |>
+  dplyr::filter(conc_nM >= 10)
+
+ggplot(sim_mouse_long, aes(x = time, y = conc_nM, linetype = analyte, color = analyte)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~panel, ncol = 2) +
+  scale_y_log10(limits = c(10, 10000)) +
+  scale_x_continuous(breaks = c(0, 168, 336), limits = c(0, 336)) +
+  labs(
+    x = "Time (h)",
+    y = "Concentration (nM)",
+    color = NULL,
+    linetype = NULL,
+    title = "Figure 2 replication: Mouse serum antibody and total PCSK9 (10 mg/kg IV)",
+    caption = "Replicates Figure 2 of Hansen et al. (2017)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r figure-3}
+# Replicates Figure 3 of Hansen 2017: model-predicted free FL PCSK9 in WT vs NC mice.
+sim_mouse |>
+  dplyr::mutate(
+    genotype = factor(genotype, levels = c("WT-PCSK9", "NC-PCSK9")),
+    antibody = factor(antibody, levels = c("IgG", "LY", "AMG"))
+  ) |>
+  ggplot(aes(x = time, y = free_fl_pcsk9, linetype = antibody, color = antibody)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~genotype, scales = "free_y") +
+  scale_x_continuous(breaks = c(0, 100, 200, 300), limits = c(0, 336)) +
+  labs(
+    x = "Time (h)",
+    y = "Free FL PCSK9 (nM)",
+    color = NULL,
+    linetype = NULL,
+    title = "Figure 3 replication: Predicted free FL PCSK9 in WT vs NC mice",
+    caption = "Replicates Figure 3 of Hansen et al. (2017); LY and AMG overlay in NC-PCSK9 mice."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Cynomolgus monkey replication (Figures 4, 5, and 6)
+
+We simulate the typical-value profiles for 1, 5, and 15 mg/kg IV, 5 mg/kg SC,
+and 0-dose control IgG over 56 days (1344 h), alongside a virtual cohort of
+`n = 50` monkeys per arm incorporating the reported inter-animal variability on
+`Kin,LDL` (`etalkin_ldl = 0.0281`, ~16.9% CV). For Figure 5B comparison, we
+also simulate a proteolysis-blocking antibody (`f_clc = 0`, `lkd_nf = log(1e6)`)
+at 5 mg/kg IV.
+
+```{r cyno-sim}
+cyno_times <- sort(unique(c(
+  0, 0.5, 1, 2, 4, 8, 12, 18,
+  seq(24, 168, by = 12),
+  seq(192, 1344, by = 24)
+)))
+
+make_cyno_cohort <- function(n, dose_mgkg, cmt_dose, treatment, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  obs <- tidyr::crossing(id = ids, time = cyno_times) |>
+    dplyr::mutate(evid = 0L, amt = NA_real_, cmt = "central", treatment = treatment)
+  if (dose_mgkg > 0) {
+    doses <- tibble::tibble(
+      id = ids,
+      time = 0,
+      evid = 1L,
+      amt = dose_mgkg,
+      cmt = cmt_dose,
+      treatment = treatment
+    )
+    dplyr::bind_rows(doses, obs) |>
+      dplyr::arrange(id, time, dplyr::desc(evid))
+  } else {
+    obs |> dplyr::arrange(id, time)
+  }
+}
+
+# Typical-value event table (one subject per arm, disjoint IDs)
+ev_cyno_typ <- dplyr::bind_rows(
+  make_cyno_cohort(1L, 1, "central", "1 mg/kg IV", id_offset = 0L),
+  make_cyno_cohort(1L, 5, "central", "5 mg/kg IV", id_offset = 1L),
+  make_cyno_cohort(1L, 15, "central", "15 mg/kg IV", id_offset = 2L),
+  make_cyno_cohort(1L, 5, "depot", "5 mg/kg SC", id_offset = 3L),
+  make_cyno_cohort(1L, 0, "central", "Control IgG", id_offset = 4L)
+)
+stopifnot(!anyDuplicated(unique(ev_cyno_typ[, c("id", "time", "evid")])))
+
+sim_cyno_typ <- as.data.frame(
+  rxode2::rxSolve(
+    ui_cyno,
+    events = ev_cyno_typ,
+    omega = NA,
+    keep = c("treatment"),
+    rtol = 1e-10,
+    atol = 1e-12
+  )
+) |>
+  dplyr::mutate(day = time / 24)
+
+# Stochastic cohort (50 monkeys per arm, <= 200 cap) for LDL-C variability bands
+set.seed(201702)
+n_per_arm <- 50L
+ev_cyno_pop <- dplyr::bind_rows(
+  make_cyno_cohort(n_per_arm, 1, "central", "1 mg/kg IV", id_offset = 0L),
+  make_cyno_cohort(n_per_arm, 5, "central", "5 mg/kg IV", id_offset = n_per_arm),
+  make_cyno_cohort(n_per_arm, 15, "central", "15 mg/kg IV", id_offset = 2L * n_per_arm),
+  make_cyno_cohort(n_per_arm, 5, "depot", "5 mg/kg SC", id_offset = 3L * n_per_arm),
+  make_cyno_cohort(n_per_arm, 0, "central", "Control IgG", id_offset = 4L * n_per_arm)
+)
+stopifnot(!anyDuplicated(unique(ev_cyno_pop[, c("id", "time", "evid")])))
+
+sim_cyno_pop <- as.data.frame(
+  rxode2::rxSolve(
+    ui_cyno,
+    events = ev_cyno_pop,
+    keep = c("treatment"),
+    rtol = 1e-8,
+    atol = 1e-10
+  )
+) |>
+  dplyr::mutate(day = time / 24)
+
+# Proteolysis-blocking comparator (Table 3 'No CLC Yes TMDD', 5 mg/kg IV)
+ui_cyno_noclc <- ui_cyno |> ini(f_clc = 0, lkd_nf = log(1e6))
+sim_cyno_noclc <- as.data.frame(
+  rxode2::rxSolve(
+    ui_cyno_noclc,
+    events = make_cyno_cohort(1L, 5, "central", "Non-cleaving Ab (5 mg/kg IV)"),
+    omega = NA,
+    keep = c("treatment"),
+    rtol = 1e-10,
+    atol = 1e-12
+  )
+) |>
+  dplyr::mutate(day = time / 24)
+
+# Deterministic benchmark assertions matching Figures 4-6
+c0_5iv <- sim_cyno_typ$Cc[sim_cyno_typ$treatment == "5 mg/kg IV" & sim_cyno_typ$day == 0]
+c56_5iv <- sim_cyno_typ$Cc[sim_cyno_typ$treatment == "5 mg/kg IV" & sim_cyno_typ$day == 56]
+cmax_5sc <- max(sim_cyno_typ$Cc[sim_cyno_typ$treatment == "5 mg/kg SC"])
+ldl_nadir_5iv <- min(sim_cyno_typ$ldl[sim_cyno_typ$treatment == "5 mg/kg IV"])
+stopifnot(
+  abs(c0_5iv - 938.97) < 0.5,
+  abs(c56_5iv - 7.47) < 0.2,
+  cmax_5sc > 440 && cmax_5sc < 460,
+  ldl_nadir_5iv > 30 && ldl_nadir_5iv < 34
+)
+```
+
+```{r figure-4}
+# Replicates Figure 4 of Hansen 2017: monkey IV (Panel A) and SC (Panel B) PK.
+sim_cyno_typ |>
+  dplyr::filter(treatment != "Control IgG", Cc >= 0.01) |>
+  dplyr::mutate(
+    route = ifelse(grepl("SC", treatment), "Panel B: SC (5 mg/kg)", "Panel A: IV (1, 5, 15 mg/kg)"),
+    treatment = factor(treatment, levels = c("1 mg/kg IV", "5 mg/kg IV", "15 mg/kg IV", "5 mg/kg SC"))
+  ) |>
+  ggplot(aes(x = day, y = Cc, color = treatment, linetype = treatment)) +
+  geom_line(linewidth = 0.85) +
+  facet_wrap(~route) +
+  scale_y_log10(limits = c(0.01, 10000)) +
+  scale_x_continuous(breaks = seq(0, 60, by = 10), limits = c(0, 60)) +
+  labs(
+    x = "Time (days)",
+    y = "Anti-PCSK9 mAb sites (nM)",
+    color = NULL,
+    linetype = NULL,
+    title = "Figure 4 replication: Cynomolgus monkey LY3015014 PK",
+    caption = "Replicates Figure 4 of Hansen et al. (2017)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r figure-5}
+# Replicates Figure 5 of Hansen 2017: total PCSK9 (FL + N218) remains flat
+# (~3.45 nM) for LY3015014 vs marked accumulation for a non-cleaving antibody.
+fig5_df <- dplyr::bind_rows(
+  sim_cyno_typ |>
+    dplyr::filter(treatment != "Control IgG", day <= 35) |>
+    dplyr::mutate(panel = "Panel A: LY3015014 (all doses)"),
+  dplyr::bind_rows(
+    sim_cyno_typ |> dplyr::filter(treatment == "5 mg/kg IV", day <= 35),
+    sim_cyno_noclc |> dplyr::filter(day <= 35)
+  ) |>
+    dplyr::mutate(panel = "Panel B: LY vs proteolysis-blocking Ab (5 mg/kg IV)")
+)
+
+ggplot(fig5_df, aes(x = day, y = total_pcsk9, color = treatment, linetype = treatment)) +
+  geom_line(linewidth = 0.85) +
+  facet_wrap(~panel, scales = "free_y") +
+  labs(
+    x = "Time (days)",
+    y = "Total PCSK9 (nM)",
+    color = NULL,
+    linetype = NULL,
+    title = "Figure 5 replication: Total PCSK9 in cynomolgus monkeys",
+    caption = "Replicates Figure 5 of Hansen et al. (2017)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r figure-6, fig.height = 5.5}
+# Replicates Figure 6 of Hansen 2017: cynomolgus monkey LDL-C time courses
+# (typical-value line plus 5th-95th percentile inter-animal variability ribbon).
+ldl_ribbon <- sim_cyno_pop |>
+  dplyr::group_by(treatment, day) |>
+  dplyr::summarise(
+    q05 = quantile(ldl, 0.05, na.rm = TRUE),
+    q95 = quantile(ldl, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+arm_levels <- c("1 mg/kg IV", "5 mg/kg IV", "15 mg/kg IV", "5 mg/kg SC", "Control IgG")
+
+sim_cyno_typ |>
+  dplyr::left_join(ldl_ribbon, by = c("treatment", "day")) |>
+  dplyr::mutate(treatment = factor(treatment, levels = arm_levels)) |>
+  ggplot(aes(x = day, y = ldl)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), fill = "steelblue", alpha = 0.22) +
+  geom_line(color = "navy", linewidth = 0.85) +
+  facet_wrap(~treatment, ncol = 3) +
+  coord_cartesian(ylim = c(0, 80), xlim = c(0, 60)) +
+  labs(
+    x = "Time (days)",
+    y = "LDL-C (mg/dL)",
+    title = "Figure 6 replication: Cynomolgus monkey LDL-C response",
+    caption = "Replicates Figure 6 of Hansen et al. (2017); ribbon shows 5th-95th percentile from eta_Kin,LDL."
+  ) +
+  theme_bw()
+```
+
+# Mechanistic sensitivity simulations (Figures 7, 8, and 9)
+
+We verify the three mechanistic conclusions of Hansen et al. (2017) using the
+packaged monkey model (Table 3 overrides):
+
+1. **Figure 7A (TMDD vs. cleavage):** Removing TMDD (`kAbFL = kAb = 0.00399 1/h`)
+   from a proteolysis-blocking antibody improves antibody PK but increases total
+   and free FL PCSK9 accumulation, worsening target suppression.
+2. **Figure 8 (PCSK9 NF binding):** Removing binding to the 7.7-kDa N-terminal
+   fragment (`KD,NF = 1e6 nM`) has negligible impact on free FL PCSK9 lowering.
+3. **Figure 9 (Dose efficiency):** Over 7 weekly IV doses (0.01 to 10
+   mg/kg/week) across affinities from 0.02 nM to 200 nM, the proteolysis-
+   permitting antibody achieves maximal steady-state FL PCSK9 suppression at
+   roughly 5-fold lower weekly doses than a proteolysis-blocking antibody
+   (`kAbFL / (kAbFL + kCLC) = 0.0432 / (0.0432 + 0.164) = 0.208`).
+
+```{r figures-7-8}
+ev_5iv_1 <- make_cyno_cohort(1L, 5, "central", "5 mg/kg IV")
+
+# Figure 7A: No CLC Yes TMDD vs No CLC No TMDD
+ui_noclc_notmdd <- ui_cyno |> ini(f_clc = 0, lkd_nf = log(1e6), lkint = log(0.283 / 71.0))
+sim_7a <- dplyr::bind_rows(
+  as.data.frame(rxode2::rxSolve(ui_cyno_noclc, ev_5iv_1, omega = NA, rtol = 1e-10, atol = 1e-12)) |>
+    dplyr::mutate(scenario = "No CLC, Yes TMDD"),
+  as.data.frame(rxode2::rxSolve(ui_noclc_notmdd, ev_5iv_1, omega = NA, rtol = 1e-10, atol = 1e-12)) |>
+    dplyr::mutate(scenario = "No CLC, No TMDD")
+) |>
+  dplyr::mutate(day = time / 24)
+
+# Verify Figure 7A key result: removing TMDD worsens free FL PCSK9 suppression at day 14
+fl_d14_tmdd <- sim_7a$free_fl_pcsk9[sim_7a$scenario == "No CLC, Yes TMDD" & sim_7a$day == 14]
+fl_d14_notmdd <- sim_7a$free_fl_pcsk9[sim_7a$scenario == "No CLC, No TMDD" & sim_7a$day == 14]
+stopifnot(length(fl_d14_tmdd) == 1L, length(fl_d14_notmdd) == 1L, fl_d14_notmdd > 3 * fl_d14_tmdd)
+
+sim_7a |>
+  dplyr::select(day, scenario, Cc, pcsk9_fl, free_fl_pcsk9) |>
+  tidyr::pivot_longer(
+    cols = c(Cc, pcsk9_fl, free_fl_pcsk9),
+    names_to = "species",
+    values_to = "conc_nM"
+  ) |>
+  dplyr::mutate(
+    species = dplyr::recode(
+      species,
+      Cc = "Total antibody",
+      pcsk9_fl = "Total FL PCSK9",
+      free_fl_pcsk9 = "Free FL PCSK9"
+    )
+  ) |>
+  dplyr::filter(conc_nM >= 0.001) |>
+  ggplot(aes(x = day, y = conc_nM, color = scenario, linetype = species)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10(limits = c(0.001, 1000)) +
+  labs(
+    x = "Time (days)",
+    y = "Concentration (nM)",
+    color = NULL,
+    linetype = NULL,
+    title = "Figure 7A replication: Eliminating TMDD worsens free FL PCSK9 suppression",
+    caption = "Replicates Figure 7A of Hansen et al. (2017); 5 mg/kg IV."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+# Figure 8: LY vs poor PCSK9 NF binding (KD,NF = 1e6 nM)
+ui_poor_nf <- ui_cyno |> ini(lkd_nf = log(1e6))
+sim_8 <- dplyr::bind_rows(
+  as.data.frame(rxode2::rxSolve(ui_cyno, ev_5iv_1, omega = NA, rtol = 1e-10, atol = 1e-12)) |>
+    dplyr::mutate(scenario = "LY (KD,NF = 2 nM)"),
+  as.data.frame(rxode2::rxSolve(ui_poor_nf, ev_5iv_1, omega = NA, rtol = 1e-10, atol = 1e-12)) |>
+    dplyr::mutate(scenario = "Poor NF binding (KD,NF = 1 mM)")
+) |>
+  dplyr::mutate(day = time / 24)
+
+# Verify Figure 8 key result: day-28 free FL PCSK9 differs by < 15%
+fl_d28_ly <- sim_8$free_fl_pcsk9[sim_8$scenario == "LY (KD,NF = 2 nM)" & sim_8$day == 28]
+fl_d28_nonf <- sim_8$free_fl_pcsk9[sim_8$scenario == "Poor NF binding (KD,NF = 1 mM)" & sim_8$day == 28]
+stopifnot(abs(fl_d28_ly - fl_d28_nonf) / fl_d28_ly < 0.15)
+
+sim_8 |>
+  dplyr::select(day, scenario, Cc, pcsk9_nf, free_fl_pcsk9) |>
+  tidyr::pivot_longer(
+    cols = c(Cc, pcsk9_nf, free_fl_pcsk9),
+    names_to = "species",
+    values_to = "conc_nM"
+  ) |>
+  dplyr::mutate(
+    species = dplyr::recode(
+      species,
+      Cc = "Total antibody",
+      pcsk9_nf = "Total PCSK9 NF",
+      free_fl_pcsk9 = "Free FL PCSK9"
+    )
+  ) |>
+  dplyr::filter(conc_nM >= 0.001) |>
+  ggplot(aes(x = day, y = conc_nM, color = scenario, linetype = species)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10(limits = c(0.001, 1000)) +
+  labs(
+    x = "Time (days)",
+    y = "Concentration (nM)",
+    color = NULL,
+    linetype = NULL,
+    title = "Figure 8 replication: Minimal impact of PCSK9 NF binding on free FL PCSK9",
+    caption = "Replicates Figure 8 of Hansen et al. (2017); 5 mg/kg IV."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r figure-9}
+# Replicates Figure 9 of Hansen 2017: % max lowering of steady-state free FL
+# PCSK9 over the 7th weekly dosing interval (hours 1008-1176).
+doses_wk <- c(0.01, 0.03, 0.1, 0.3, 1, 3, 10)
+kds_wk <- c(0.02, 0.2, 2, 20, 200)
+wk7_times <- seq(6 * 168, 7 * 168, by = 4)
+max_auc_fl <- fl0_c * 168
+
+run_wk7_grid <- function(f_clc_val, label_mech) {
+  rows <- list()
+  idx <- 1L
+  for (kd_val in kds_wk) {
+    mod_k <- if (f_clc_val == 1) {
+      ui_cyno |> ini(f_clc = 1, lkd_fl = log(kd_val), lkd_nf = log(kd_val))
+    } else {
+      ui_cyno |> ini(f_clc = 0, lkd_fl = log(kd_val), lkd_nf = log(1e6))
+    }
+    ev_grid <- dplyr::bind_rows(lapply(seq_along(doses_wk), function(i) {
+      d <- doses_wk[[i]]
+      dplyr::bind_rows(
+        data.frame(id = i, time = seq(0, 6 * 168, by = 168), evid = 1L, amt = d, cmt = "central"),
+        data.frame(id = i, time = wk7_times, evid = 0L, amt = NA_real_, cmt = "central")
+      )
+    }))
+    out <- as.data.frame(
+      rxode2::rxSolve(mod_k, ev_grid, omega = NA, rtol = 1e-8, atol = 1e-10)
+    )
+    for (i in seq_along(doses_wk)) {
+      sub <- out[out$id == i & out$time >= 6 * 168, ]
+      # Trapezoidal AUC of free FL PCSK9 over the 7th weekly interval (168 h)
+      dt <- diff(sub$time)
+      auc_fl <- sum(0.5 * (sub$free_fl_pcsk9[-1] + sub$free_fl_pcsk9[-nrow(sub)]) * dt)
+      pct_lower <- 100 * (1 - auc_fl / max_auc_fl)
+      rows[[idx]] <- data.frame(
+        mechanism = label_mech,
+        kd_nM = factor(paste0(kd_val, " nM"), levels = paste0(kds_wk, " nM")),
+        dose_mgkg = doses_wk[[i]],
+        pct_lowering = pct_lower
+      )
+      idx <- idx + 1L
+    }
+  }
+  dplyr::bind_rows(rows)
+}
+
+fig9_df <- dplyr::bind_rows(
+  run_wk7_grid(1, "Panel A: Allows cleavage (LY-like)"),
+  run_wk7_grid(0, "Panel B: Prevents cleavage")
+)
+
+# Verify Figure 9 key quantitative claim: at KD = 0.02 nM and 0.1 mg/kg/week,
+# proteolysis-permitting antibody achieves > 80% lowering vs < 30% for blocking.
+p_allow_01 <- fig9_df$pct_lowering[fig9_df$mechanism == "Panel A: Allows cleavage (LY-like)" &
+  fig9_df$kd_nM == "0.02 nM" & fig9_df$dose_mgkg == 0.1]
+p_block_01 <- fig9_df$pct_lowering[fig9_df$mechanism == "Panel B: Prevents cleavage" &
+  fig9_df$kd_nM == "0.02 nM" & fig9_df$dose_mgkg == 0.1]
+stopifnot(length(p_allow_01) == 1L, p_allow_01 > 80, length(p_block_01) == 1L, p_block_01 < 30)
+
+ggplot(fig9_df, aes(x = dose_mgkg, y = pct_lowering, color = kd_nM, shape = kd_nM)) +
+  geom_line(linewidth = 0.75) +
+  geom_point(size = 2) +
+  facet_wrap(~mechanism) +
+  scale_x_log10(breaks = c(0.01, 0.1, 1, 10)) +
+  coord_cartesian(ylim = c(0, 105)) +
+  labs(
+    x = "Antibody dose (mg/kg/week)",
+    y = "% Max lowering of FL PCSK9 at steady state",
+    color = "KD",
+    shape = "KD",
+    title = "Figure 9 replication: Dose efficiency of proteolysis-permitting antibodies",
+    caption = "Replicates Figure 9 of Hansen et al. (2017); 7 weekly IV doses."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+Hansen et al. (2017) do not publish an NCA summary table. We compute PKNCA
+single-dose exposure metrics (`Cmax`, `Tmax`, `AUClast`, `AUC0-inf`, and `t1/2`)
+on the simulated LY3015014 antibody binding-site concentration profiles (`Cc`,
+nM) across all cynomolgus monkey dosing arms and the WT mouse 10 mg/kg IV arm
+to verify dose-dependent TMDD nonlinearity and SC bioavailability.
+
+```{r pknca}
+# Cynomolgus monkey PKNCA (typical-value single-dose profiles, 0-1344 h)
+cyno_nca_conc <- sim_cyno_typ |>
+  dplyr::filter(treatment != "Control IgG", !is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Ensure a time = 0 row exists for every (id, treatment)
+cyno_nca_conc <- dplyr::bind_rows(
+  cyno_nca_conc,
+  cyno_nca_conc |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+cyno_nca_dose <- ev_cyno_typ |>
+  dplyr::filter(evid == 1L, treatment != "Control IgG") |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  cyno_nca_conc,
+  Cc ~ time | treatment + id,
+  concu = "nM",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  cyno_nca_dose,
+  amt ~ time | treatment + id,
+  doseu = "mg/kg"
+)
+intervals_cyno <- data.frame(
+  start = 0,
+  end = 1344,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+nca_cyno <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_cyno))
+
+# Mouse WT LY3015014 10 mg/kg IV PKNCA (0-336 h)
+mouse_nca_conc <- sim_mouse |>
+  dplyr::filter(antibody == "LY", genotype == "WT-PCSK9", !is.na(Cc)) |>
+  dplyr::mutate(
+    id = 1L,
+    treatment = "Mouse WT 10 mg/kg IV",
+    Cc = pmax(Cc, 0)
+  ) |>
+  dplyr::select(id, time, Cc, treatment)
+
+mouse_nca_dose <- data.frame(
+  id = 1L,
+  time = 0,
+  amt = 10,
+  treatment = "Mouse WT 10 mg/kg IV"
+)
+
+nca_mouse <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(mouse_nca_conc, Cc ~ time | treatment + id, concu = "nM", timeu = "h"),
+  PKNCA::PKNCAdose(mouse_nca_dose, amt ~ time | treatment + id, doseu = "mg/kg"),
+  intervals = data.frame(
+    start = 0, end = 336, cmax = TRUE, tmax = TRUE,
+    auclast = TRUE, aucinf.obs = TRUE, half.life = TRUE
+  )
+))
+
+nca_wide <- dplyr::bind_rows(
+  as.data.frame(nca_cyno$result),
+  as.data.frame(nca_mouse$result)
+) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(
+    dose_mgkg = c(1, 5, 15, 5, 10)[match(
+      treatment,
+      c("1 mg/kg IV", "5 mg/kg IV", "15 mg/kg IV", "5 mg/kg SC", "Mouse WT 10 mg/kg IV")
+    )],
+    auc_per_dose = aucinf.obs / dose_mgkg
+  ) |>
+  dplyr::select(treatment, cmax, tmax, auclast, aucinf.obs, auc_per_dose, half.life)
+
+# Verify nonlinear TMDD exposure scaling: dose-normalized AUCinf increases from 1 to 15 mg/kg IV
+auc_norm_1 <- nca_wide$auc_per_dose[nca_wide$treatment == "1 mg/kg IV"]
+auc_norm_15 <- nca_wide$auc_per_dose[nca_wide$treatment == "15 mg/kg IV"]
+sc_iv_ratio <- nca_wide$aucinf.obs[nca_wide$treatment == "5 mg/kg SC"] /
+  nca_wide$aucinf.obs[nca_wide$treatment == "5 mg/kg IV"]
+stopifnot(
+  length(auc_norm_1) == 1L, length(auc_norm_15) == 1L,
+  auc_norm_15 > 1.3 * auc_norm_1,
+  sc_iv_ratio > 0.60 && sc_iv_ratio < 0.72
+)
+
+nca_wide |>
+  dplyr::mutate(dplyr::across(where(is.numeric), ~ round(.x, 2))) |>
+  dplyr::rename(
+    "Arm" = treatment,
+    "Cmax (nM)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUClast (nM*h)" = auclast,
+    "AUC0-inf (nM*h)" = aucinf.obs,
+    "AUC0-inf / Dose (nM*h/(mg/kg))" = auc_per_dose,
+    "Terminal t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(caption = "PKNCA single-dose exposure summary for LY3015014 antibody binding sites.")
+```
+
+Dose-normalized `AUC0-inf` in cynomolgus monkeys increases substantially from
+1 to 15 mg/kg IV, confirming saturable target-mediated clearance, and the 5
+mg/kg SC-to-IV `AUC0-inf` ratio (`r round(sc_iv_ratio, 3)`) is consistent with
+the estimated SC bioavailability (`F = 0.697`) slightly reduced by nonlinear
+TMDD at lower SC peak concentrations.
+
+# Assumptions and deviations
+
+- **Correction of printed `V2` unit typo (`L/kg` -> `mL/kg`):** Tables 1, 2,
+  and 3 of Hansen et al. (2017) print `V2 (L kg^-1)` = 44.1 (mouse) and 55.8
+  (monkey) alongside `V1 (mL kg^-1)` = 47.5 and 71.0, `CLAb (mL hr^-1 kg^-1)`,
+  and `CLD (mL hr^-1 kg^-1)`. Treating `V2` as `L/kg` (1000-fold larger than
+  `V1`) predicts day-56 monkey LY concentrations 100-fold below Figure 4A; using
+  `mL/kg` reproduces every panel of Figures 2-8 accurately. Both packaged
+  models therefore encode `lvp` in `mL/kg`.
+- **Antibody molecular weight and valency (`mw_ab = 150000` g/mol, 2 binding
+  sites/IgG):** The paper does not tabulate an IgG molecular weight explicitly,
+  but states in Results that the model assumes two binding sites per antibody
+  and converts the weekly monkey PCSK9 input (`0.511 nM/h * 71.0 mL/kg * 168 h
+  = 6.1 nmol/kg/week`) to `~0.46 mg/kg/week` of optimal non-cleaving antibody,
+  which uniquely implies `MW = 150 kDa` (`13.333 nmol binding sites per mg`).
+  This constant reproduces the `t = 0` antibody concentrations in Figure 2
+  (2807 nM at 10 mg/kg IV) and Figures 4A, 7, and 8 (939 nM at 5 mg/kg IV).
+- **Deterministic PK/PCSK9 and omitted residual error:** Neither Table 1 nor
+  Table 2 reports residual unexplained variability parameters; Table 1 reports
+  no inter-individual variability, and Table 2 reports inter-animal variability
+  only on `Kin,LDL` (`eta_Kin,LDL = 0.0281`). Both models encode the published
+  structure faithfully without fabricating unobserved variance parameters.
+- **Parameterization of `kCLC` and `F`:** Because Table 1 and Table 2 constrain
+  `kCLC = kCL` for LY3015014 (identical point estimates and standard errors),
+  both models encode `kclc = f_clc * kcl` with `f_clc = fixed(1)` so users can
+  switch cleanly to proteolysis-blocking antibodies (`f_clc = 0`) without
+  breaking the `kCL` tie. Subcutaneous bioavailability `F = 69.7%` (Table 2) is
+  encoded as a fraction (`lfdepot = log(0.697)`).
+- **Numerical guards in Wang's cubic equation:** In `model()`, `abt`, `flt`,
+  and `nft` are clamped at `>= 0`, the `acos()` argument is clamped to
+  `[-1, 1]`, and the `abt == 0` branch returns exact zero bound complexes.
+  Wang's trigonometric cubic root is polished with three unrolled
+  Newton-Raphson steps on the exact equilibrium mass-balance equation
+  (`Ab_f + FLt * Ab_f / (KD,FL + Ab_f) + NFt * Ab_f / (KD,NF + Ab_f) = Abt`)
+  to preserve full double-precision accuracy when `KD,FL` and `KD,NF` differ
+  by 5-6 orders of magnitude (e.g., non-binding `KD,NF = 1e6 nM` in Table 3).
+- **No errata or supplements:** No supplementary material is linked to
+  PMC5297531 and no correction notice was present in the PMC archive as of
+  2026-12-25.

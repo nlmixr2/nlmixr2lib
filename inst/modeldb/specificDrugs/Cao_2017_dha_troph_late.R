@@ -79,7 +79,7 @@ Cao_2017_dha_troph_late <- function() {
     # Stage-specific NLME estimates -- LATE TROPHOZOITE stage (Cao 2017 Table 1).
     # =====================================================================
 
-    lambda <- fixed(2.0906)
+    k_stress_accumulation <- fixed(2.0906)
     label("Stress accumulation rate lambda (1/h)")
     # Cao 2017 Table 1, Late trophozoite stage: lambda = 2.0906 /h
     # (SE 0.2909; model-based 95% CI 1.5203-2.6608). Half-life of the
@@ -105,7 +105,7 @@ Cao_2017_dha_troph_late <- function() {
     label("Hill coefficient; paper symbol gamma; across stages (unitless)")
     # Cao 2017 Table 1 footnote a: fixed at 1.7892.
 
-    Cstar <- fixed(0.1)
+    cstar <- fixed(0.1)
     label("Drug-concentration threshold for stress accumulation C* (nM)")
     # Cao 2017 Fig 6 legend: C* = 0.1 nM.
 
@@ -142,10 +142,10 @@ Cao_2017_dha_troph_late <- function() {
     # =====================================================================
     # 2. Dynamic stress (paper eq 6 + Fig 6 legend reset specification).
     # =====================================================================
-    above_thresh <- (central > Cstar)
+    above_thresh <- (central > cstar)
     # Stress reset only kicks in while drug is below C* AND stress is
     # itself still > 1e-9 (same numerical-noise floor used on central).
-    d/dt(stress) <- above_thresh * (lambda * (1 - stress)) +
+    d/dt(stress) <- above_thresh * (k_stress_accumulation * (1 - stress)) +
                     (1 - above_thresh) * (-kreset * stress) *
                       (stress > 1e-9)
     stress(0) <- 0

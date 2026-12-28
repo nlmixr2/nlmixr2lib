@@ -1,0 +1,12 @@
+names:
+- hmsva
+role: 6-hydroxymethyl simvastatin acid (HMSVA), formed by hydroxylation of simvastatin
+  acid and by hydrolysis of [[hmsv]]; pharmacologically active as an HMG-CoA reductase
+  inhibitor.
+source_aliases:
+- alias: HMSVA
+  note: '`HMSVA` -- Ogungbenro 2019.'
+  from: header
+example_models: Ogungbenro_2019_simvastatin.R
+gloss: canonical 6-hydroxymethyl simvastatin acid suffix
+section: Per-paper additions (2026-05-28 naming audit)

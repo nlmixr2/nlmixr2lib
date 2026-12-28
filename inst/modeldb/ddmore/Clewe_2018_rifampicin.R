@@ -17,6 +17,8 @@ Clewe_2018_rifampicin <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("kfn")
+
   compartmentData <- list(
     Fbugs = list(
       analyte = "Mycobacterium tuberculosis B1585 (fast-multiplying subpopulation)",
@@ -106,7 +108,7 @@ Clewe_2018_rifampicin <- function() {
     # All MTP parameters are FIXED in scenario 4 because they were
     # estimated upstream on the single-drug data and held fixed when the
     # GPDI interaction parameters were fit on the combination data.
-    kg      <- fixed(0.796)        ; label("Exponential growth-rate constant kG of the F (fast-multiplying) subpopulation (1/day)")          # .mod $THETA(1) FIX
+    kgrow      <- fixed(0.796)        ; label("Exponential growth-rate constant kG of the F (fast-multiplying) subpopulation (1/day)")          # .mod $THETA(1) FIX
     kfslin  <- fixed(0.166 / 100)  ; label("Time-dependent F-to-S transfer-rate slope kFSLIN; KFS = kfslin * t (1/day^2)")                   # .mod $THETA(2)/100 FIX
     kfn     <- fixed(0.897 / 1e6)  ; label("First-order F-to-N transfer rate kFN (1/day)")                                                    # .mod $THETA(3)/1e6 FIX
     ksf     <- fixed(0.145 / 10)   ; label("First-order S-to-F transfer rate kSF (1/day)")                                                    # .mod $THETA(4)/10 FIX
@@ -124,8 +126,8 @@ Clewe_2018_rifampicin <- function() {
     hsdgam  <- fixed(1.74098)      ; label("CONMED_INH_CC Hill exponent on Sbugs; SD (unitless)")                                                                # .mod $THETA(14) FIX
 
     # ---- CONMED_INH_CC adaptive resistance (FIXED) ----
-    kon      <- fixed(0.0205994)   ; label("CONMED_INH_CC adaptive-resistance kON: rate of AROFF -> ARON conversion; multiplied by CONMED_INH_CC ((mg/L)^-1*day^-1)") # .mod $THETA(15) FIX
-    koff     <- fixed(0)           ; label("CONMED_INH_CC adaptive-resistance kOFF: rate of ARON -> AROFF reversion (1/day)")                            # .mod $THETA(16) FIX (= 0)
+    k_resistance_on      <- fixed(0.0205994)   ; label("CONMED_INH_CC adaptive-resistance kON: rate of AROFF -> ARON conversion; multiplied by CONMED_INH_CC ((mg/L)^-1*day^-1)") # .mod $THETA(15) FIX
+    k_resistance_off     <- fixed(0)           ; label("CONMED_INH_CC adaptive-resistance kOFF: rate of ARON -> AROFF reversion (1/day)")                            # .mod $THETA(16) FIX (= 0)
     arlinfd  <- fixed(522.42)      ; label("Linear-resistance slope on the CONMED_INH_CC EC50 for Fbugs ARLINFD (unitless)")                            # .mod $THETA(17) FIX
     arlinsd  <- fixed(2352.28)     ; label("Linear-resistance slope on the CONMED_INH_CC EC50 for Sbugs ARLINSD (unitless)")                            # .mod $THETA(18) FIX
 
@@ -282,7 +284,7 @@ Clewe_2018_rifampicin <- function() {
     # in time, the floor is decorative; reproduced verbatim for
     # source-trace fidelity.
     # ====================================================================
-    growthfunc <- kg
+    growthfunc <- kgrow
     if (growthfunc < 0) growthfunc <- 0
 
     # ====================================================================
@@ -301,8 +303,8 @@ Clewe_2018_rifampicin <- function() {
     d/dt(Fbugs) <- Fbugs * fg * growthfunc + ksf * Sbugs - kfs * Fbugs - kfn * Fbugs - fd * Fbugs
     d/dt(Sbugs) <- kfs * Fbugs + kns * Nbugs - ksn * Sbugs - ksf * Sbugs - sd * Sbugs
     d/dt(Nbugs) <- ksn * Sbugs + kfn * Fbugs - kns * Nbugs - nd * Nbugs
-    d/dt(aron)  <- kon * aroff * CONMED_INH_CC - koff * aron
-    d/dt(aroff) <- koff * aron - kon * aroff * CONMED_INH_CC
+    d/dt(aron)  <- k_resistance_on * aroff * CONMED_INH_CC - k_resistance_off * aron
+    d/dt(aroff) <- k_resistance_off * aron - k_resistance_on * aroff * CONMED_INH_CC
 
     # ====================================================================
     # 8. Observation: log of the replicating bacterial mass (Fbugs + Sbugs),

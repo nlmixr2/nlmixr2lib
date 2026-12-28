@@ -23,6 +23,11 @@ Schropp_2019_bsab_tmdd_qeconst <- function() {
   # peripheral compartment was neglected'. The paper's s.c.-plus-peripheral
   # example (Figure 5d-f) is simulated with the FULL model instead, which is
   # available as Schropp_2019_bsab_tmdd_full.
+  paper_specific_parameters <- c(
+    "lkd1",
+    "lkd2"
+  )
+
   compartmentData <- list(
     depot_iv = list(
       analyte = "bispecific antibody (i.v. input-function device)",

@@ -1,0 +1,47 @@
+names:
+- DIS_SAD
+type: binary
+scope: specific
+units: (binary)
+description: 1 = secondary antibody deficiency (SAD) patient (hypogammaglobulinaemia
+  from external causes such as B-cell-depleting therapy, haematological malignancy,
+  or other immunosuppression), 0 = primary immunodeficiency (PID) patient. Time-fixed
+  per subject.
+reference_category: 0 (PID patient; the complement category is the genetic / inborn-error-of-immunity
+  primary immunodeficiency cohort pooled with SAD in the source analysis).
+source_aliases:
+- alias: SID
+  note: '`SID` / "secondary immunodeficiency" (Tortorici 2019); none otherwise known;
+    source NONMEM control streams typically use ad-hoc names (e.g., `SAD`, `IMD`,
+    `DIS`).'
+  from: header
+- alias: SAD
+  note: '`SID` / "secondary immunodeficiency" (Tortorici 2019); none otherwise known;
+    source NONMEM control streams typically use ad-hoc names (e.g., `SAD`, `IMD`,
+    `DIS`).'
+  from: header
+- alias: IMD
+  note: '`SID` / "secondary immunodeficiency" (Tortorici 2019); none otherwise known;
+    source NONMEM control streams typically use ad-hoc names (e.g., `SAD`, `IMD`,
+    `DIS`).'
+  from: header
+- alias: DIS
+  note: '`SID` / "secondary immunodeficiency" (Tortorici 2019); none otherwise known;
+    source NONMEM control streams typically use ad-hoc names (e.g., `SAD`, `IMD`,
+    `DIS`).'
+  from: header
+example_models:
+- Cheng_2026_immunoglobulin.R
+- Tortorici_2019_immunoglobulin.R
+notes: 'Used when a population PK model pools PID and SAD pediatric or adult patients
+  receiving immunoglobulin replacement therapy (IgRT) and tests SAD-vs-PID as a covariate.
+  Distinct from the disease-state indicators that pool oncology / autoimmune indications:
+  `DIS_SAD` specifically partitions hypogammaglobulinaemia by its underlying mechanism
+  (genetic vs. acquired). Scope: specific because the SAD cohort composition is paper-defined
+  (in Cheng 2026, 75% post-rituximab and 25% post-CAR-T cell therapy; in Tortorici
+  2019 the secondary cohort is predominantly haematological-malignancy-associated).
+  The broader label "secondary immunodeficiency (SID)" maps here rather than to a
+  near-synonym column: both name the same acquired-versus-inborn antibody-deficiency
+  contrast with PID as the reference category.'
+gloss: canonical for secondary antibody deficiency indicator
+section: Disease state (cross-population indicators)

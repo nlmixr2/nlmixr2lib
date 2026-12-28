@@ -1,0 +1,8 @@
+names:
+- kt_abs
+type: bare-pk
+role: Bare counterpart of `lkt_abs`. Amount of drug in the depot / absorption compartment
+  at which the saturable absorption rate is half-max (amount).
+example_models: Jansson_2008_eflornithine_rat.R
+gloss: canonical bare saturable absorption half-saturation amount
+section: Bare structural PK parameters

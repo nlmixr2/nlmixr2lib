@@ -1,0 +1,43 @@
+names:
+- HGB_BL
+type: continuous
+scope: general
+units: (model-specific)
+description: 'Pre-treatment (or per-subject anchor-time) hemoglobin concentration
+  used as the initial condition for a hemoglobin state variable in indirect-response
+  / turnover anaemia models. Distinct from `HGB` (which is the time-varying or baseline-only
+  hemoglobin value when entering a covariate effect on a structural PK parameter):
+  `HGB_BL` is a static per-subject covariate that supplies the steady-state baseline
+  for an Hb-state ODE, typically together with a `kin = kout * HGB_BL` synthesis-rate-from-baseline
+  coupling so the Hb state starts at steady state. Parallel to `FERRITIN_BL` (baseline
+  ferritin) and `WT_BASE` (baseline weight). Units: g/L, g/dL, or mmol/L -- document
+  the unit used in each model via `covariateData[[HGB_BL]]$units`.'
+source_aliases:
+- alias: HBBASE
+  note: '`HBBASE` -- used in `Mulder_2025_ribavirin.R`.'
+  from: bullet
+- alias: Hbsw
+  note: '`Hbsw` -- used in `Chanu_2010_methoxyPolyethyleneGlycolEpoetinBeta.R` ("the
+    Hb concentration at the switch from the previous ESA treatment to C.E.R.A.").'
+  from: bullet
+example_models:
+- Mulder_2025_ribavirin.R
+- Chanu_2010_methoxyPolyethyleneGlycolEpoetinBeta.R
+notes: 'Reference: subject-level baseline supplied as a covariate column. Reference
+  values observed: 8.3 mmol/L (Mulder 2025 chronic-HEV SOT cohort median). Promoted
+  from `specific` to `general` on the Chanu 2010 extraction, which is the second paper
+  to use a per-subject baseline hemoglobin covariate as the initial condition of a
+  hemoglobin state -- the condition this entry originally named for promotion. The
+  two founding models instantiate the same idiom through different structures: Mulder
+  2025 couples it to an explicit `kin = kout * HGB_BL` turnover balance, Chanu 2010
+  uses it directly as `hb(0)` in a life-span (delay differential) model where the
+  anchor differs from the model''s own estimated pre-ESA baseline parameter. Distinct
+  from `HGB` (time-varying or baseline hemoglobin entering a covariate effect on a
+  structural PK parameter) and from a PD baseline PARAMETER such as `lrbase` (a fitted
+  typical value with IIV, not a data column). The unit varies widely across papers
+  (SI g/L, US g/dL, Dutch / European convention mmol/L; 1 g/dL = 10 g/L; 1 mmol/L
+  of tetrameric haemoglobin ~ 16.114 g/L); the per-model `covariateData[[HGB_BL]]$units`
+  field is load-bearing.'
+gloss: canonical for per-subject baseline hemoglobin concentration (initial-condition
+  use)
+section: Hematology

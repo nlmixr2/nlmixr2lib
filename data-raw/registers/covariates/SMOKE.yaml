@@ -1,0 +1,28 @@
+names:
+- SMOKE
+type: binary
+scope: general
+units: (binary)
+description: 1 = current smoker at baseline, 0 = non-smoker.
+reference_category: 0 (non-smoker).
+source_aliases:
+- alias: Smoking
+  note: '`Smoking` (case-insensitive) -- used in `Ma_2020_sarilumab_anc.R`.'
+  from: bullet
+- alias: Smoker_active
+  note: '`Smoker_active` -- used in `Rini_2013_axitinib.R` (Rini 2013 Table 2 row
+    "Smoking status on CL" and the typical-value clearance equation in Results "PK
+    model", where `Smoker_active` "is 1 if applicable and 0 otherwise" and the reference
+    group pools ex-smokers with non-smokers).'
+  from: bullet
+example_models:
+- Ma_2020_sarilumab_anc.R
+- Rini_2013_axitinib.R
+notes: Baseline-only indicator; does not track within-study smoking-cessation changes.
+  Use this two-level (current vs non-smoker) encoding when the source paper does not
+  split former and never smokers. When the source uses a 3-level smoking-status categorical
+  (never / former / current), use the paired `SMOKE_CURRENT` + `SMOKE_NEVER` indicators
+  below instead -- the 3-level encoding cannot be reduced to a single `SMOKE` column
+  without losing information.
+gloss: canonical for current-smoker binary indicator
+section: Lifestyle / medical history

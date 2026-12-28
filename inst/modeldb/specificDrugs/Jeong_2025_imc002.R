@@ -19,6 +19,12 @@ Jeong_2025_imc002 <- function() {
   vignette <- "Jeong_2025_imc002"
   units <- list(time = "h", dosing = "umol", concentration = "umol/L")
 
+  paper_specific_parameters <- c(
+    "lc_fcrn_t",
+    "lkrec",
+    "lkup"
+  )
+
   compartmentData <- list(
     central = list(analyte = "IMC-002", units = "umol", specimen = "plasma", verified = TRUE),
     target = list(analyte = "CD47", units = "umol/L", specimen = "plasma", verified = TRUE),

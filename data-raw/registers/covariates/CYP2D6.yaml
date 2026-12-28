@@ -1,0 +1,63 @@
+names:
+- CYP2D6
+type: continuous
+scope: general
+units: (model-specific)
+description: 'Continuous individual-level CYP2D6 metabolic-activity score. The intent
+  is a single canonical column for any CYP2D6 phenotype proxy that the source paper
+  reports as a continuous number (probe-substrate model-based individual clearance,
+  copy-number-corrected expression score, activity-score sum from `*allele` genotypes,
+  etc.); the per-model `covariateData[[CYP2D6]]$units`, `description`, and `notes`
+  document which proxy is in force and the population-median reference value used
+  inside the model. Time-invariant in all known examples (germline genotype or one-time
+  probe-substrate measurement). Units: Paper-specific -- document per-model (e.g.,
+  `ng/L` in Ter Heine 2014 where the value is the dextromethorphan-probe model-based
+  individual CYP2D6 clearance).'
+source_aliases:
+- alias: CYP2D6
+  note: '`CYP2D6` -- used directly in `TerHeine_2014_tamoxifen.R`.'
+  from: bullet
+- alias: MRURINE
+  note: '`MRURINE` -- Chun 2025 NONMEM column (Tables S6-S8) for the urinary metoprolol
+    / alpha-hydroxymetoprolol metabolic ratio. Used directly as the column value;
+    note the inverse orientation (a metabolic ratio rises as CYP2D6 activity falls),
+    the same orientation note the `CYP2C19` entry records for the S/R-mephenytoin
+    ratio.'
+  from: bullet
+- alias: AS
+  note: '`AS` (CYP2D6 activity score) -- Ashraf 2024 (paper Section 3.2 and Table
+    1 footnote a). The CPIC consensus sum of per-allele activity values for the subject''s
+    diplotype: 1 per normal-function allele (*1, *2), 0.5 per decreased-function allele
+    (*9, *17, *29, *41), 0.25 per *10 allele, 0 per no-function allele (*3, *4, *5,
+    *6, *40), with duplicated normal-function alleles scoring 2.25, 3 or 4 depending
+    on the partner allele. Observed values 0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 2.25,
+    3, 4. No value transformation is needed -- the activity score is used directly
+    as the column value.'
+  from: bullet
+example_models:
+- TerHeine_2014_tamoxifen.R
+- Ashraf_2024_codeine.R
+- Grzegorzewski_2022_dextromethorphan_pbpk.R
+- Chun_2025_tramadol_rr.R
+- Chun_2025_tramadol_ss.R
+- Fan_2026_atomoxetine_activity_score.R
+- Knuijver_2024_ibogaine.R
+notes: 'Reference: (continuous). Models center on a population median (e.g., 1560
+  ng/L in Ter Heine 2014); document the reference value per-model in `covariateData[[CYP2D6]]$notes`.
+  The activity-score-sum encoding anticipated by the original TODO below is now in
+  use (`Ashraf_2024_codeine.R`), confirming that the single continuous canonical spans
+  both a probe-substrate clearance (Ter Heine 2014, `ng/L`) and a genotype-derived
+  CPIC activity score (Ashraf 2024, unitless 0-4); the per-model `units` and `notes`
+  fields carry which proxy is in force, so no separate `CYP2D6_ACTSCORE` canonical
+  is needed. Papers that report only the categorical PM / IM / NM / UM grouping still
+  use the binary `CYP2D6_PM` / `CYP2D6_EM` indicators below rather than this column
+  -- Ashraf 2024 fitted both parameterisations and retained the continuous activity
+  score because it explained more of the between-subject variability in the codeine-to-morphine
+  metabolic ratio (33% unexplained vs 45% for the phenotype classes), so a paper that
+  offers both should prefer the continuous column. A `CYP2D6_PHENO_GROUP` categorical
+  companion remains unregistered and should be proposed when a future model genuinely
+  needs the four-level grouping as a model term. The companion binary `CYP2D6_PM`
+  entry below covers source papers that report only a poor-metabolizer-versus-not-poor-metabolizer
+  dichotomy.'
+gloss: canonical for CYP2D6 individual metabolic-activity score
+section: Concomitant / prior medication

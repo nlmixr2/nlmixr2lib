@@ -1,0 +1,27 @@
+names:
+- SPECIES_CAT
+type: binary
+scope: specific
+units: (binary)
+description: Cat species indicator. A member of the `SPECIES_<NAME>` one-hot family;
+  see `SPECIES_RABBIT` for the family conventions (mutual exclusivity, all-indicators-zero
+  selects the reference species, per-species physiology).
+reference_category: 0. In a model whose reference species is human, all `SPECIES_*`
+  indicators equal to 0 selects the human parameter set).
+source_aliases:
+- alias: species
+  note: '`species` -- source spelling in `Jeong_2021_metformin_mpbpk.R`; no value
+    transformation.'
+  from: bullet
+- alias: species
+  note: '`species` (categorical column, level "cat") -- decomposed into a binary indicator
+    following the one-hot pattern of the `RACE_<GROUP>` family. Used in `Jeong_2021_metformin_mpbpk.R`.'
+  from: bullet
+example_models: Jeong_2021_metformin_mpbpk.R
+notes: 1 = cat (domestic shorthair), 0 = another species. Selects the cat joint-fit
+  clearance of Table 3 (2.90 mL/min/kg) and the cat physiology of Supplementary Table
+  S2 (BW 5 kg, VB 300 mL, QCO 786 mL/min). Registered as a well-formed member of the
+  family, following the `SPECIES_RABBIT` instruction to register a sibling canonical
+  for each new species rather than overloading an existing one.
+gloss: canonical for cat species indicator
+section: Occasion / period (IOV)

@@ -1,0 +1,10 @@
+names:
+- beta_t
+type: paper-named-param
+role: Mass-action infection rate constant of T cells by free virions.
+example_models:
+- Duwal_2019_efavirenz.R
+- Gurski_2026_cabotegravir.R
+- Kim_2024_islatravir.R
+gloss: canonical mass-action infection rate constant of T cells by free virions
+section: Paper-named mechanistic parameters

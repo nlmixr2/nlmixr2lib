@@ -1,0 +1,31 @@
+names:
+- CMAX_EPRINOMECTIN
+type: continuous
+scope: specific
+units: ng/mL
+description: Individual eprinomectin maximum plasma concentration after a single topical
+  (pour-on) dose, read non-compartmentally from the subject's plasma profile, used
+  as the exposure that drives a sigmoid Emax exposure-response model of anthelmintic
+  efficacy. Gao 2022 read it in WinNonlin from plasma sampled up to day 12 or day
+  14 after a 1 mg/kg pour-on dose in dairy breed goats; because that source publishes
+  no structural PK model, the efficacy model consumes CMAX_EPRINOMECTIN directly as
+  a covariate rather than integrating a PK ODE.
+source_aliases:
+- alias: Cmax
+  note: '`Cmax` -- printed name in Gao 2022 Table 1, Table 2 and Figure 2.'
+  from: bullet
+example_models:
+- Gao_2022_eprinomectin_cmax_pooled.R
+- Gao_2022_eprinomectin_cmax_lactating.R
+notes: 'Reference: enters via a sigmoid Emax term with no baseline, `Emax * CMAX_EPRINOMECTIN^gamma
+  / (CMAX_EPRINOMECTIN^gamma + EC50^gamma)`, so `CMAX_EPRINOMECTIN = 0` (an untreated
+  animal) predicts 0% efficacy. Reference values observed (Gao 2022 Table 1, 1 mg/kg
+  pour-on): mean (SD) 5.35 (2.27) ng/mL in lactating female goats (n = 10), 4.94 (1.73)
+  ng/mL in male castrated goats (n = 24). Specific scope -- eprinomectin-specific.
+  Member of the `CMAX_<DRUG>` family (cf. `CMAX_APTM`) and the Cmax twin of `AUC_EPRINOMECTIN`.
+  Unlike the antibacterial `CMAX_<DRUG>` members it is not divided by an MIC: the
+  anthelmintic exposure-response is fitted on the concentration itself. Distinct from
+  the general `CMAX` canonical because the founding models are calibrated to one drug''s
+  single-dose pour-on peak.'
+gloss: canonical for individual eprinomectin plasma Cmax after a single pour-on dose
+section: Drug exposure metrics

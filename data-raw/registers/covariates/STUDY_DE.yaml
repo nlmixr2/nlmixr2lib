@@ -1,0 +1,33 @@
+names:
+- STUDY_DE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject's observation comes from Riggs 2013 Study D (NCT00789035,
+  12-week Phase II) or Study E (NCT00749190, 12-week metformin add-on Phase II); 0
+  = Study A (EudraCT 2007-000654-32, 8-day), Study B (NCT00558571, 4-week) or Study
+  C (NCT00885118, 4-week, Japanese patients). Selects which of two estimated residual-error
+  pairs applies to the record.
+reference_category: 0 (Studies A, B and C -- the shorter early-phase studies, which
+  had the lower residual variability).
+source_aliases:
+- alias: STUDY
+  note: '`STUDY` -- Riggs 2013 Methods ("Separate residual variance terms were included
+    during model development to account for the greater variability in the empagliflozin
+    concentrations observed from Studies D and E compared with Studies A, B, and C")
+    and the Table 2 residual-variance block, which is split into "Studies A, B, and
+    C" and "Studies D and E" sub-rows. Used in `Riggs_2013_empagliflozin.R`.'
+  from: bullet
+example_models: Riggs_2013_empagliflozin.R
+notes: Specific scope; tied to the five-trial Boehringer Ingelheim empagliflozin Phase
+  I/II programme pooled by Riggs 2013. Supply per observation record rather than per
+  subject in principle, though in this analysis every subject contributes to exactly
+  one study so it is effectively subject-level. Unusually for the `STUDY_<id>` family
+  this indicator carries **no** fixed-effect meaning -- it exists purely to stratify
+  the residual error, which is why the model computes the proportional and additive
+  SDs as `propSd_studyabc * (1 - STUDY_DE) + propSd_studyde * STUDY_DE` and passes
+  those model-computed variables into `prop()` / `add()`. Directly analogous to `STUDY_DORZA_EARLY`,
+  which likewise uses one binary indicator to name a *group* of studies rather than
+  a single trial. Follows the auto-approved `STUDY_<id>` canonical family.
+gloss: canonical for the Riggs 2013 empagliflozin Study-D / Study-E cohort indicator
+section: Formulation / assay / study

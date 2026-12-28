@@ -1,0 +1,24 @@
+names:
+- AUC_RO7011785
+type: continuous
+scope: specific
+units: ng*h/mL
+description: Per-subject area under the plasma concentration-time curve from time
+  zero to infinity (AUCinf) of RO7011785, the main active metabolite of the double
+  prodrug TLR7 agonist ruzotolimod (RG7854), derived as empirical Bayes estimates
+  (EBEs) from the source population PK model and supplied as a static exposure column
+  to exposure-safety models that carry no PK layer.
+example_models:
+- Jiang_2024_ruzotolimod_fls_auc.R
+- Jiang_2024_ruzotolimod_fls_grade2_auc.R
+notes: 'Reference: enters linearly and uncentred on the logit scale in `Jiang_2024_ruzotolimod_fls_auc.R`
+  and `Jiang_2024_ruzotolimod_fls_grade2_auc.R`. Member of the `AUC_<DRUG>` family
+  named for the measured analyte; the company code `RO7011785` is used because the
+  active metabolite has no INN (following `AUC_GFT1007` and `AUC_AZ5104`). Represents
+  the single-dose AUCinf EBE (= AUCtau,ss under the source model''s linear PK) of
+  RO7011785. In Jiang 2024, RO7011785 AUCinf increases linearly with ruzotolimod dose
+  from 3 to 170 mg; the simulated medians in Figure 5 are roughly 1650, 2070, and
+  2475 ng*h/mL at 100, 125, and 150 mg QOD, with observed EBEs spanning roughly 500
+  to 5500 ng*h/mL (monkey LOAEL 2625 ng*h/mL).'
+gloss: canonical for single-dose AUCinf of RO7011785, the active metabolite of ruzotolimod
+section: Drug exposure metrics

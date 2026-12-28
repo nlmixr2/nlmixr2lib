@@ -1,0 +1,28 @@
+names:
+- T_PROGRESSION
+type: continuous
+scope: specific
+units: week
+description: 'Per-subject time from the first dose to documented disease progression
+  (RECIST progressive disease), supplied as data. Used by multistate models in which
+  a hazard out of the progression state depends on WHEN the subject progressed (a
+  semi-Markov time scale), so the hazard cannot be computed from model time alone.
+  Units: model time units; document the source scale in `covariateData[[T_PROGRESSION]]$notes`.'
+source_aliases:
+- alias: TTP
+  note: '`TTP` -- time to progression, Liu 2026 Table S4 (''Time to Prog. on lambda36'').'
+  from: bullet
+example_models:
+- Liu_2026_sunitinib_multistate.R
+- Krishnan_2021_docetaxel_multistate.R
+notes: 'Reference: the argument of a hazard function, e.g. the log-logistic `scale
+  * shape * (scale * T_PROGRESSION)^(shape - 1) / (1 + (scale * T_PROGRESSION)^shape)`.
+  Member of the `T_<event>` family and, like `T_MPROTEIN_NADIR`, a STATIC per-subject
+  event time constant over the record. When fitting, it is the subject''s observed
+  progression time; for a subject who has not progressed it affects only the progression
+  and death states. Population survival from baseline must integrate over the time-to-progression
+  distribution (the founding vignette simulates individual histories from the model''s
+  hazards to do so). Distinct from `PFS_EVENT` (a binary event indicator) and from
+  time-to-event outputs, which are predicted rather than supplied.'
+gloss: canonical for per-subject time of disease progression after the first dose
+section: Oncology

@@ -1,0 +1,31 @@
+names:
+- TRT_TOBRAMYCIN
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary indicator of which aminoglycoside a subject received in a PK
+  analysis that pools tobramycin with other aminoglycosides: 1 = tobramycin, 0 = another
+  pooled aminoglycoside (gentamicin in Alikhani 2025; amikacin or gentamicin in Tong
+  2026). A per-subject property of the treatment.'
+reference_category: 0 (the other pooled aminoglycoside(s); gentamicin in Alikhani
+  2025).
+source_aliases:
+- alias: drug
+  note: '`drug` -- Alikhani 2025 Monolix categorical covariate (reference level gentamicin;
+    estimated effect `beta_V_drug_tobramycin`).'
+  from: bullet
+- alias: TOBRA
+  note: '`TOBRA` -- Tong 2026 NONMEM `$INPUT` column (1 = tobramycin).'
+  from: bullet
+example_models:
+- Alikhani_2025_gentamicin_tobramycin_bamor1.R
+- Alikhani_2025_gentamicin_tobramycin_bamor2.R
+- Alikhani_2025_gentamicin_tobramycin_bamor3.R
+- Alikhani_2025_gentamicin_tobramycin_ca.R
+- Tong_2026_amikacin_gentamicin_tobramycin.R
+notes: 'Specific scope. Member of the `TRT_<INN>` family: the drug is the study treatment
+  under investigation, and the indicator selects between drugs pooled in one model.
+  With three or more pooled drugs, carry one `TRT_<INN>` column per drug (see `TRT_GENTAMICIN`,
+  `TRT_AMIKACIN`); exactly one is 1 for each subject.'
+gloss: canonical for tobramycin drug indicator in a pooled aminoglycoside analysis
+section: Formulation / assay / study

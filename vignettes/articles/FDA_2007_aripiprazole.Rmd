@@ -1,0 +1,481 @@
+---
+title: "Aripiprazole pediatric (FDA 2007)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Aripiprazole pediatric (FDA 2007)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("FDA_2007_aripiprazole"))$reference`
+* Description: `r rxode2::rxode(readModelDb("FDA_2007_aripiprazole"))$description`
+* Regulatory review: [FDA Clinical Pharmacology/Biopharmaceutics Review, NDA 021436 pediatric written request (BPCA)](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/021436S017_Aripiprazole_Clinpharm_BPCA.pdf)
+
+This model was **fitted by the sponsor (Otsuka)** in NONMEM and reported in
+the FDA Clinical Pharmacology/Biopharmaceutics review of the pediatric written
+request for Abilify (NDA 21-436; reviewer Andre Jackson, Pharmacometrics
+secondary reviewers Yaning Wang, Rajnikanth Madabushi and Yoga Gobburu). The
+FDA reviewer repeated the fit with the same control streams and reported that
+the parameter estimates "are in agreement with those submitted by the firm"
+(p. 48, comment 5); the packaged values are the sponsor's Table 8 (p. 23).
+The review's cover page labels the submission S018, while Drugs@FDA files the
+document under SUPPL-17.
+
+The same pediatric model, with the same structural estimates (CL/F 3.44 L/h,
+V/F 255 L, ka 1.67 1/h at 70 kg weight and 50 kg lean body mass), was reused by
+the sponsor as the prior for a Bayesian analysis of pediatric Tourette's
+disorder and is reprinted in the FDA Office of Clinical Pharmacology review of
+NDA 021436 dated 2014-12-12 (Section 3.1.3, Table 3).
+
+Other aripiprazole models in `nlmixr2lib` describe adults and are distinct in
+population and structure: `Kim_2008_aripiprazole` (Korean adults with CYP2D6
+genotype strata), `Koue_2007_aripiprazole` (healthy Japanese men),
+`Knights_2015_aripiprazole` (two-compartment adult psychiatric model),
+`Zhang_2024_aripiprazole` (Chinese adults, TDM troughs), and the long-acting
+aripiprazole lauroxil models `Hard_2017_aripiprazole_lauroxil` and
+`Hard_2018_aripiprazole_lauroxil_nanocrystal`.
+
+## Models in the review that are not packaged
+
+The review also prints, for an informal comparison, the sponsor's historical
+**adult** population PK analysis (694 adults with schizophrenia from 5 studies,
+Protocol 31-00-233; Table 9, p. 24):
+
+* the adult *base* model (Run 15: CL 3.22 L/h, V 303 L, KA 1.37 1/h, diagonal
+  IIV, proportional residual error) is a base model and is superseded by the
+  final adult model;
+* the adult *final* model (Run 262: CL0 3.81 L/h, CLLBW 0.498, V0 293 L,
+  VAGE 0.309, VWT 0.754, KA 1.06 1/h) cannot be rebuilt from the review,
+  because neither the functional form of the lean-body-weight, age and weight
+  effects nor their reference (centring) values are printed anywhere in it. The
+  NONMEM control streams listed in Appendix I (pp. 62-72), which would carry
+  those equations, are blank boxes in the public PDF.
+
+The pediatric base model (Table 7) is likewise superseded by the final model
+packaged here. The review contains no exposure-response model with printed
+coefficients (the dose/exposure-response sections are graphical).
+
+# Population
+
+The pediatric PK database pooled three Otsuka studies (Table 1, Table 6):
+Study 31-03-238, an open-label dose-escalation study with dense steady-state
+sampling (predose and 1, 2, 3, 4, 6, 8, 10 and 24 h on day 14 of 20, 25 or
+30 mg once daily; 18 patients with PK); Study 31-03-239, adolescents 13-17
+years with schizophrenia randomized to 10 or 30 mg once daily (154 with PK);
+and Study 31-03-240, children and adolescents 10-17 years with mania in
+bipolar I disorder randomized to 10 or 30 mg once daily (171 with PK). In
+total 343 patients contributed 1444 aripiprazole concentrations (782 of 2226
+samples were excluded). Both randomized studies used a forced titration from
+2 mg (target dose reached on day 5 for 10 mg, and on day 11 or day 13 for
+30 mg). The median weight of the pooled pediatric data was 61 kg. In Study
+31-03-240 (Table 4), age was 13.4 (SD 2.2) years, height 159.4 (SD 12.1) cm,
+weight 61.6 (SD 19.7) kg (range 20.5-136.1), BMI 23.8 (SD 5.7) kg/m^2, and
+46% of patients were female.
+
+The same information is available programmatically via
+`readModelDb("FDA_2007_aripiprazole")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| One-compartment model, first-order absorption, CL/F, V/F, ka | n/a | p. 18 'Base Pharmacokinetic Model'; p. 47 comment 2 |
+| Lean body mass (James formula) | males 1.10 WT - 128 WT^2/HT^2; females 1.07 WT - 148 WT^2/HT^2 | p. 19, Eqs. 3-4 |
+| Power covariate model TVP = theta (cov/ref)^theta_allo | n/a | p. 19, Eq. 5 |
+| LBM on CL/F, WT on V/F | n/a | p. 20 'The final model was parameterized with lean body weight as a covariate on CL/F and total body weight as a covariate on V/F' |
+| Reference covariates | 50 kg LBM, 70 kg WT | p. 22, text above Table 7 |
+| `lcl` | log(3.44) L/h | Table 8, p. 23 |
+| `lvc` | log(255) L | Table 8, p. 23 |
+| `lka` | log(1.67) 1/h | Table 8, p. 23 |
+| `e_lbm_cl` | 0.75 (fixed) | p. 19 text under Eq. 5 |
+| `e_wt_vc` | 1 (fixed) | p. 19 text under Eq. 5 |
+| `etalcl`, `etalvc`, `etalka` block | 0.208; 0.051, 0.199; -0.038, 0.315, 2.57 | Table 8 OMEGA (1,1), (2,1), (2,2), (3,1), (3,2), (3,3) |
+| `addSd` | sqrt(319) = 17.86 ng/mL | Table 8 SIGMA 1,1 (CV% column '17.8 (SD)') |
+| `propSd` | sqrt(0.0481) = 0.2193 | Table 8 SIGMA 2,2 (CV% column 21.9%) |
+| Combined additive + proportional residual error | n/a | p. 19, Eq. 7 text |
+
+# Virtual cohort
+
+The original data are not public. The virtual patients draw height and BMI
+from the Study 31-03-240 summary statistics (Table 4), compute weight as
+BMI x height^2 and lean body mass with the review's James formulae, and
+assign 46% of patients female. Each dose arm stays under 200 patients.
+
+```{r cohort-helpers}
+make_patients <- function(n, id_offset = 0L) {
+  ht <- pmin(pmax(rnorm(n, 159.4, 12.1), 119), 190.5)
+  bmi <- pmin(pmax(exp(rnorm(n, log(23.2), 0.23)), 12.7), 43.7)
+  wt <- bmi * (ht / 100)^2
+  sexf <- rbinom(n, 1, 0.46)
+  lbm <- ifelse(
+    sexf == 1,
+    1.07 * wt - 148 * wt^2 / ht^2,
+    1.10 * wt - 128 * wt^2 / ht^2
+  )
+  tibble(id = id_offset + seq_len(n), WT = wt, HT = ht, SEXF = sexf, LBM = lbm)
+}
+
+# Forced titration of Studies 31-03-239 / 31-03-240 (2, 5, 10, ... mg/day,
+# each step 2 days) followed by the target dose up to day `n_days`.
+titration_doses <- function(target, n_days) {
+  steps <- switch(
+    as.character(target),
+    "10" = c(2, 2, 5, 5),
+    "30" = c(2, 2, 5, 5, 10, 10, 15, 15, 20, 20, 25, 25)
+  )
+  amt <- c(steps, rep(target, n_days - length(steps)))
+  tibble(time = 24 * (seq_along(amt) - 1), amt = amt)
+}
+```
+
+```{r cohort}
+set.seed(20071029)
+mod <- readModelDb("FDA_2007_aripiprazole")
+
+# Steady-state cohort for the Study 31-03-238 profile (day 14, 0-24 h).
+n_ss <- 150
+ss_pat <- bind_rows(
+  make_patients(n_ss, 0L) |> mutate(dose = 20),
+  make_patients(n_ss, 1000L) |> mutate(dose = 25),
+  make_patients(n_ss, 2000L) |> mutate(dose = 30)
+) |>
+  mutate(treatment = paste(dose, "mg QD"))
+stopifnot(all(ss_pat$LBM > 0))
+
+obs_times <- sort(unique(c(seq(0, 24, by = 0.25), 1, 2, 3, 4, 6, 8, 10, 24)))
+ss_events <- bind_rows(
+  ss_pat |>
+    mutate(time = 0, amt = dose, evid = 1L, ss = 1L, ii = 24, cmt = "depot"),
+  ss_pat |>
+    tidyr::crossing(time = obs_times) |>
+    mutate(amt = 0, evid = 0L, ss = 0L, ii = 0, cmt = "central")
+) |>
+  arrange(id, time, desc(evid)) |>
+  as.data.frame()
+```
+
+# Simulation
+
+```{r simulate-ss}
+sim_ss <- rxode2::rxSolve(
+  mod,
+  events = ss_events,
+  keep = c("treatment", "dose", "WT", "LBM")
+) |>
+  as.data.frame()
+```
+
+## Steady-state profiles at 20, 25 and 30 mg (Study 31-03-238 design)
+
+The review does not plot the Study 31-03-238 profiles; the figure shows the
+model's steady-state 0-24 h prediction interval at the sampled doses.
+
+```{r figure-ss-profile}
+sim_ss |>
+  group_by(treatment, time) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~treatment) +
+  labs(
+    x = "Time after dose at steady state (h)",
+    y = "Aripiprazole (ng/mL)",
+    title = "Simulated steady-state profiles (median, 5th-95th percentile)"
+  )
+```
+
+# PKNCA validation
+
+PKNCA computes the steady-state exposure over one dosing interval for each
+dose group. For a linear one-compartment model the steady-state AUC over a
+dosing interval equals dose / (CL/F) for every patient, so the PKNCA value is
+compared with that closed form using each patient's own clearance. Both sides
+use the same drawn parameters, so the difference is numerical (trapezoidal)
+error only.
+
+```{r pknca}
+sim_nca <- sim_ss |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_df <- ss_events |>
+  filter(evid == 1) |>
+  select(id, time, amt, treatment)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- data.frame(
+  start = 0,
+  end = 24,
+  cmax = TRUE,
+  tmax = TRUE,
+  cmin = TRUE,
+  auclast = TRUE,
+  cav = TRUE
+)
+nca_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals, options = list(auc.method = "lin up/log down"))
+)
+
+nca_tbl <- as.data.frame(nca_res$result) |>
+  select(treatment, id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+nca_tbl |>
+  group_by(treatment) |>
+  summarise(
+    n = n(),
+    `Cmax (ng/mL)` = signif(median(cmax), 3),
+    `Tmax (h)` = signif(median(tmax), 3),
+    `Cmin (ng/mL)` = signif(median(cmin), 3),
+    `Cavg (ng/mL)` = signif(median(cav), 3),
+    `AUC0-24 (ng*h/mL)` = signif(median(auclast), 4),
+    .groups = "drop"
+  ) |>
+  rename(`Dose group` = treatment) |>
+  knitr::kable(caption = "Simulated steady-state NCA by dose group (medians).")
+```
+
+```{r pknca-closed-form}
+cl_ind <- sim_ss |>
+  group_by(id) |>
+  summarise(cl = first(cl), dose = first(dose), .groups = "drop")
+chk <- nca_tbl |>
+  inner_join(cl_ind, by = "id") |>
+  mutate(
+    auc_closed = 1000 * dose / cl,
+    pct_diff = 100 * (auclast - auc_closed) / auc_closed
+  )
+summary(chk$pct_diff)
+stopifnot(
+  abs(median(chk$pct_diff)) < 1,
+  quantile(abs(chk$pct_diff), 0.9) < 3
+)
+```
+
+# Replicate published results
+
+## Table 10: patient-level mean concentrations
+
+Table 10 (p. 32) gives quantiles of the patient-level mean aripiprazole
+concentration in the observed pediatric data and in the sponsor's simulation
+from the final model. The simulation below reproduces the PK-database design
+in outline: the 10 mg and 30 mg arms of Studies 31-03-239 and 31-03-240 with
+their forced titrations, sampled predose at weeks 1-4 (Study 31-03-240) or at
+random times on days 7, 14, 21, 28, 35 and 42 (Study 31-03-239), plus the
+Study 31-03-238 day-14 dense profiles. The number of patients per arm follows
+Table 6.
+
+```{r table10-design}
+arm_spec <- tribble(
+  ~study, ~target, ~n,
+  "239", 10, 76,
+  "239", 30, 78,
+  "240", 10, 85,
+  "240", 30, 86
+)
+
+build_arm <- function(study, target, n_pat, id_offset) {
+  pat <- make_patients(n_pat, id_offset)
+  n_days <- if (study == "239") 42 else 29
+  doses <- titration_doses(target, n_days)
+  obs <- if (study == "240") {
+    # predose on the first day of weeks 2-5 (weeks 1-4 completed)
+    tibble(day = c(8, 15, 22, 29))
+  } else {
+    tibble(day = c(7, 14, 21, 28, 35, 42))
+  }
+  dose_rows <- pat |>
+    tidyr::crossing(doses) |>
+    mutate(evid = 1L, cmt = "depot")
+  obs_rows <- pat |>
+    tidyr::crossing(obs) |>
+    mutate(
+      offset = if (study == "240") 0 else runif(dplyr::n(), 0, 24),
+      time = 24 * (day - 1) + offset,
+      amt = 0,
+      evid = 0L,
+      cmt = "central"
+    ) |>
+    select(-day, -offset)
+  bind_rows(dose_rows, obs_rows) |>
+    mutate(study = study, target = target)
+}
+
+pk_events <- bind_rows(
+  lapply(seq_len(nrow(arm_spec)), function(i) {
+    build_arm(arm_spec$study[i], arm_spec$target[i], arm_spec$n[i], 10000L * i)
+  })
+)
+
+# Study 31-03-238: 7, 5 and 6 patients at 20, 25 and 30 mg, day-14 profile.
+s238 <- bind_rows(
+  make_patients(7, 90000L) |> mutate(target = 20),
+  make_patients(5, 91000L) |> mutate(target = 25),
+  make_patients(6, 92000L) |> mutate(target = 30)
+)
+pk_events <- bind_rows(
+  pk_events,
+  s238 |>
+    tidyr::crossing(time = 24 * (0:14)) |>
+    mutate(amt = target, evid = 1L, cmt = "depot", study = "238"),
+  s238 |>
+    tidyr::crossing(tad = c(0, 1, 2, 3, 4, 6, 8, 10, 24)) |>
+    mutate(time = 24 * 13 + tad, amt = 0, evid = 0L, cmt = "central", study = "238") |>
+    select(-tad)
+) |>
+  arrange(id, time, desc(evid)) |>
+  as.data.frame()
+```
+
+```{r table10-simulate}
+sim_pk <- rxode2::rxSolve(
+  mod,
+  events = pk_events,
+  keep = c("study", "target", "WT")
+) |>
+  as.data.frame()
+
+pat_mean <- sim_pk |>
+  group_by(id, study, target, WT) |>
+  summarise(cavg_obs = mean(sim), .groups = "drop")
+
+q_levels <- c(0.01, 0.025, 0.10, 0.25, 0.50, 0.75, 0.95, 0.975, 0.99)
+tab10 <- tibble(
+  Quantile = c("1%", "2.5%", "10%", "25%", "50%", "75%", "95%", "97.5%", "99%"),
+  `Observed (Table 10)` = c(24.8, 40.4, 51.8, 100.5, 169.7, 309.3, 532.7, 604.9, 674.4),
+  `Sponsor simulation (Table 10)` = c(29.1, 39.8, 50.0, 98.6, 165.3, 282.4, 523.6, 627.6, 784.2),
+  `This simulation` = signif(unname(quantile(pat_mean$cavg_obs, q_levels)), 4)
+)
+knitr::kable(
+  tab10,
+  caption = "Quantiles of the patient-level mean aripiprazole concentration (ng/mL)."
+)
+```
+
+The simulated `sim` column includes residual error, as the sponsor's
+simulated data set did. The comparison is approximate: the real database
+excluded 35% of the samples (Table 6) for reasons the review does not give,
+the actual sampling times and dose reductions after day 26 are not known, and
+the virtual covariates come from summary statistics.
+
+The upper half of the distribution agrees closely with both the observed and
+the sponsor-simulated quantiles. The lower tail of this simulation sits above
+Table 10 (the 25th percentile by about 15%, the 1st percentile by more): the
+real database held patients whose mean was pulled down by early-titration
+samples, dose reductions after day 26 and incomplete adherence, none of which
+the outline design reproduces. The checks below therefore use the median with
+a bound that allows for those design differences, and the 75th percentile,
+which they affect least.
+
+```{r table10-check}
+sim_q <- quantile(pat_mean$cavg_obs, c(0.50, 0.75))
+pct_med <- 100 * (sim_q[[1]] - 165.3) / 165.3
+pct_q75 <- 100 * (sim_q[[2]] - 309.3) / 309.3
+c(median_vs_sponsor_sim = pct_med, q75_vs_observed = pct_q75)
+# The centre of the patient-level means tracks dose / clearance; a wrong
+# mg -> ng/mL scaling, clearance or volume moves it far outside these bounds.
+stopifnot(
+  abs(pct_med) < 35,
+  abs(pct_q75) < 20
+)
+```
+
+## Figures 12 and 13: plasma levels above and below 61 kg
+
+The reviewer compared the distribution of observed plasma levels in children
+below and above the 61 kg median weight (Figures 12 and 13, p. 35) and found
+them similar, supporting no weight-based dose adjustment (Executive Summary
+question 6). The review's histograms are not reproduced numerically; the
+figure and table below show the simulated concentrations by the same weight
+split.
+
+```{r figure-12-13-summary}
+sim_pk |>
+  filter(study != "238") |>
+  mutate(group = ifelse(WT < 61, "Weight < 61 kg", "Weight >= 61 kg")) |>
+  group_by(group) |>
+  summarise(
+    `Samples` = n(),
+    `Median (ng/mL)` = signif(median(sim), 3),
+    `25th percentile` = signif(quantile(sim, 0.25), 3),
+    `75th percentile` = signif(quantile(sim, 0.75), 3),
+    .groups = "drop"
+  ) |>
+  rename(`Weight group` = group) |>
+  knitr::kable(caption = "Simulated concentrations by weight group (Studies 31-03-239 and 31-03-240 design).")
+```
+
+The packaged model predicts higher concentrations in the lighter children
+(a median roughly a third higher below 61 kg), which follows directly from the
+fixed 0.75 lean-body-mass exponent on CL/F. The reviewer judged the observed
+histograms similar by eye and, separately, noted that the fixed 0.75 and 1
+exponents were "not supported by the covariate model fit" and that adding
+weight changed the clearance variability little (pp. 47-48, comment 3). The
+model is packaged as the sponsor fitted it; users relying on its weight
+effect in children should keep that comment in mind.
+
+```{r figure-12-13}
+sim_pk |>
+  filter(study != "238") |>
+  mutate(group = ifelse(WT < 61, "Weight < 61 kg", "Weight >= 61 kg")) |>
+  ggplot(aes(sim)) +
+  geom_histogram(binwidth = 50, boundary = 0) +
+  facet_wrap(~group, ncol = 1) +
+  coord_cartesian(xlim = c(0, 1250)) +
+  labs(
+    x = "Aripiprazole (ng/mL)",
+    y = "Frequency",
+    title = "Simulated plasma levels by weight group",
+    caption = "Compare with Figures 12 and 13 of the review."
+  )
+```
+
+# Assumptions and deviations
+
+* **Bootstrap estimates.** Table 8 footnote b states the parameter estimates
+  are based on the bootstrap (PKT-5). Those are the values the sponsor and the
+  2014 review report for the final model, and they are packaged as printed.
+* **Covariate equations.** The review prints the generic power model (Eq. 5)
+  with fixed exponents of 0.75 for CL/F and 1 for V/F, states that lean body
+  weight enters CL/F and total body weight enters V/F, and gives the reference
+  covariates (50 kg lean body mass, 70 kg weight). The explicit equations
+  CL/F = TVCL (LBW/LBWref)^0.75 and V/F = TVV (WT/WTref)^1 are printed in the
+  2014 review (Section 3.1.3) and agree.
+* **Lean body mass.** The model takes `LBM` as a covariate column. The review
+  computes it with the James formulae (Eqs. 3-4); users should compute `LBM`
+  the same way. The James formula falls for very high weight-for-height, which
+  the virtual cohort avoids by drawing BMI within the Table 4 range.
+* **Residual error.** Table 8 reports the SIGMA variances; the model uses
+  their square roots (additive 17.86 ng/mL, proportional 0.219).
+* **IIV on ka.** The ka variance is large (2.57, CV 160%) with a wide
+  bootstrap interval (0.365-12); it is packaged as printed. It has little
+  effect on steady-state troughs.
+* **Virtual cohort.** Height, BMI and sex are drawn independently from the
+  Study 31-03-240 summary statistics (Table 4); age is not a model covariate.
+  The Table 10 design is an outline of the real sampling (see above).
+* **Review labelling.** The cover page of the review reads NDA 21436/S018; the
+  document is listed under SUPPL-17 on Drugs@FDA.
