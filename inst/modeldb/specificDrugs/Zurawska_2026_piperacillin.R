@@ -224,7 +224,7 @@ Zurawska_2026_piperacillin <- function() {
     lcl_renal <- log(5.77)
     label("Renal clearance at a Cockcroft-Gault CrCL of 120 mL/min (L/h)")  # Results, Final population PK model parameters
 
-    lcl_nonren <- log(0.65)
+    lcl_nonrenal <- log(0.65)
     label("Non-renal clearance (L/h)")  # Table 2, Non-renal CL = 0.65 L/h
 
     lcl_crrt <- log(3.4)
@@ -272,7 +272,7 @@ Zurawska_2026_piperacillin <- function() {
     #    The CRCL ratio in Eq. 5 carries no exponent -- it is a through-origin
     #    linear scaling, not the power model of Eq. 3.
     cl_renal <- exp(lcl_renal + etalcl_renal) * (CRCL / 120)
-    cl_nonren <- exp(lcl_nonren)
+    cl_nonrenal <- exp(lcl_nonrenal)
     # The effluent-flow ratio is (FLOW / 2 L/h) with FLOW in mL/h, hence 2000.
     cl_crrt <- exp(lcl_crrt + etalcl_crrt) *
       (RRT_CRRT_EFFLUENT_FLOW / 2000) * RRT_CRRT_ACTIVE
@@ -286,7 +286,7 @@ Zurawska_2026_piperacillin <- function() {
     #    retaining the non-renal arm during CRRT drops the simulated
     #    probability of exceeding 96 mg/L on the high-dose CRRT regimens from
     #    ~30% to ~6-17%, against published values of roughly 24% and 32%.
-    cl <- (cl_renal + cl_nonren) *
+    cl <- (cl_renal + cl_nonrenal) *
       (1 - RRT_CRRT_ACTIVE) * (1 - RRT_HEMODIAL_ACTIVE) +
       cl_crrt + cl_hemodialysis
 

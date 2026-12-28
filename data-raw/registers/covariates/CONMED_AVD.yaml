@@ -1,0 +1,25 @@
+names:
+- CONMED_AVD
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject is receiving brentuximab vedotin in combination with the
+  AVD chemotherapy backbone (adriamycin a.k.a. doxorubicin, vinblastine, dacarbazine)
+  for newly diagnosed advanced-stage Hodgkin lymphoma; 0 = otherwise (single-agent
+  brentuximab vedotin). Encodes the A+AVD frontline regimen as a study-design covariate
+  on ADC clearance.
+reference_category: 0 (single-agent brentuximab vedotin -- no AVD coadministration).
+source_aliases:
+- alias: DOX
+  note: '`DOX` -- used in `Zhou_2025_brentuximab.R` (the NONMEM dataset uses the doxorubicin-administration
+    flag as the AVD-coadministration indicator because doxorubicin is given on the
+    same days as the other AVD agents in this regimen).'
+  from: bullet
+example_models: Zhou_2025_brentuximab.R
+notes: Distinct from `CONMED_CHEMO` (which is nivolumab + platinum-based chemotherapy).
+  The A+AVD regimen is the standard chemotherapy backbone for frontline classical
+  Hodgkin lymphoma; promote to general scope if a second BV paper reports the same
+  A+AVD covariate effect with a comparable encoding.
+gloss: canonical for brentuximab vedotin + AVD (adriamycin/doxorubicin, vinblastine,
+  dacarbazine) combination indicator
+section: Concomitant / prior medication

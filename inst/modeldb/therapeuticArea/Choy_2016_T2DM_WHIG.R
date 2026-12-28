@@ -97,7 +97,7 @@ Choy_2016_T2DM_WHIG <- function() {
   ini({
     # ----- Weight model (Choy 2016 Eq. 1-4; Table 1) -----
     t_half_wgt <- 96.9     ; label("Half-life of the weight compartment (day)")  # Choy 2016 Table 1
-    lblwt      <- log(104) ; label("Typical baseline weight (kg)")               # Choy 2016 Table 1
+    lrbase_wt      <- log(104) ; label("Typical baseline weight (kg)")               # Choy 2016 Table 1
 
     # ----- Insulin sensitivity (Choy 2016 Eq. 5-6) -----
     is0         <- 1.1         ; label("Baseline insulin sensitivity, logit scale; IS_baseline = expit(-is0) (unitless)")  # Choy 2016 Table 1; 1.1 -> 25% of normal
@@ -125,7 +125,7 @@ Choy_2016_T2DM_WHIG <- function() {
     lmtt       <- log(38.9)   ; label("Log mean transit time of the HbA1c transit chain (day)")                        # Choy 2016 Table 1
 
     # ----- IIV (diagonal OMEGA; S2 correlation matrix not available) -----
-    etalblwt     ~ 0.02109   # Choy 2016 Table 1; log-normal, CV 14.6% -> log(1 + 0.146^2)
+    etalrbase_wt     ~ 0.02109   # Choy 2016 Table 1; log-normal, CV 14.6% -> log(1 + 0.146^2)
     etais0       ~ 0.09303   # Choy 2016 Table 1; normal SD 0.305 on the logit scale (footnote b)
     etalscaleefs ~ log(1 + 0.67^2)  # Choy 2016 Table 1; log-normal, CV 67%
     etab0        ~ 1.96000   # Choy 2016 Table 1; normal SD 1.4 on the logit scale (footnote b)
@@ -169,7 +169,7 @@ Choy_2016_T2DM_WHIG <- function() {
     FPG_floor <- 3.5  # mmol/L
 
     # ===== Individual parameters =====
-    blwt_i       <- exp(lblwt + etalblwt)
+    blwt_i       <- exp(lrbase_wt + etalrbase_wt)
     is0_i        <- is0 + etais0
     scaleefs_i   <- exp(lscaleefs + etalscaleefs)
     b0_i         <- b0 + etab0

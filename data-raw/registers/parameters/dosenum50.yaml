@@ -1,0 +1,17 @@
+names:
+- dosenum50
+type: paper-named-param
+role: The dose number (1-based, on the scale of the `CYCLE` covariate column) at which
+  half of each `<cov>_dosenum_max` change has been reached, in the same hyperbolic
+  form; `dosenum50 - 1` is the half-change point on the zero-based count of previous
+  doses. Unitless count.
+source_aliases:
+- alias: D50
+  note: '`D50` -- Samuels 2025 Methods (''D50 was fixed to 1.1''); the Data S1 code
+    carries `D50 - 1 = 0.1` as a literal. Used in `Samuels_2025_infliximab.R`.'
+  from: bullet
+example_models: Samuels_2025_infliximab.R
+notes: Must exceed 1. A value just above 1 puts nearly the whole change between the
+  first and second doses.
+gloss: canonical dose number at half of a dose-count-driven covariate change
+section: Bare structural PK parameters

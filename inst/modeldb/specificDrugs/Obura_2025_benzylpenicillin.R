@@ -27,6 +27,7 @@ Obura_2025_benzylpenicillin <- function() {
   # paper-specific following Nie_2025_sufentanil.R, which carries the same
   # `cord` state, `lvcord` volume and `Ccord` output.
   paper_specific_compartments <- c("cord")
+  paper_specific_parameters <- c("lvcord")
 
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 

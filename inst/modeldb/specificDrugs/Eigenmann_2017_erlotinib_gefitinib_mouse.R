@@ -166,31 +166,31 @@ Eigenmann_2017_erlotinib_gefitinib_mouse <- function() {
     label("Gefitinib linear decrease of V per mg/kg dose, I (L/(mg/kg))") # Table 2: I gefitinib = 0.00772 (RSE 22%); erlotinib 0 (X)
 
     # --- Tumor growth (shared by both drugs; Table 2) ------------------------
-    ltumorExpGrowth <- log(0.217)
+    ltumor_exp_growth <- log(0.217)
     label("Exponential growth rate of sensitive cells lambda0 (1/day)") # Table 2: lambda0 = 0.217 (RSE 11%)
-    ltumorLinGrowth <- log(42.8)
+    ltumor_lin_growth <- log(42.8)
     label("Linear growth rate of sensitive cells lambda1 (mm^3/day)") # Table 2: lambda1 = 42.8 (RSE 10%)
-    lgrowthRatio_resistant <- log(0.869)
+    lgrowth_ratio_resistant <- log(0.869)
     label("Ratio of resistant to sensitive growth rates beta (unitless)") # Table 2: beta = 0.869 (RSE 18%)
 
     # --- Drug effect and resistance (Table 2) --------------------------------
-    ldamageTransit <- log(1.52)
+    ldamage_transit <- log(1.52)
     label("Damaged-cell transit rate constant k1, both drugs (1/day)") # Table 2: k1 = 1.52 (RSE 7%); tau = 3/k1 = 1.97 day
     lkmut <- log(7.4e-3)
     label("Conversion rate of damaged to resistant cells kSR, 6.25 and 25 mg/kg (1/day)") # Table 2: kSR = 7.4e-3 (RSE 8%)
     lkmut_highdose <- log(1.7e-3)
     label("Conversion rate of damaged to resistant cells kSR, 100 mg/kg (1/day)") # Table 2: kSR (high dose) = 1.7e-3 (RSE 30%), p = 2e-6
-    ldrugSlope <- log(9.21e-5)
+    ldrug_slope <- log(9.21e-5)
     label("Erlotinib potency k2, 6.25 and 25 mg/kg (L/ug/day)") # Table 2: k2 erlotinib = 9.21e-5 (RSE 23%)
-    ldrugSlope_highdose <- log(3.15e-4)
+    ldrug_slope_highdose <- log(3.15e-4)
     label("Erlotinib potency k2, 100 mg/kg (L/ug/day)") # Table 2: k2 (high dose) erlotinib = 3.15e-4 (RSE 17%), p = 1.1e-5
-    ldrugSlope_gefitinib <- log(6.19e-4)
+    ldrug_slope_gefitinib <- log(6.19e-4)
     label("Gefitinib potency k2, all doses (L/ug/day)") # Table 2: k2 gefitinib = 6.19e-4 (RSE 8%)
 
     # --- Threshold kill of resistant cells (simulation-only extension) -------
     # Not identifiable in the fit (Fig. 1 legend), so it is off by default.
     # The authors' simulations set k2R = 9.21e-5 L/ug/day (supplement S4/S5).
-    drugSlope_resistant <- fixed(0)
+    drug_slope_resistant <- fixed(0)
     label("Potency on resistant cells above the threshold k2R; 0 in the fitted model (L/ug/day)") # Fig. 1 legend; Eq. 17; S4/S5 code uses 0.0000921 for simulations
     lcthres <- fixed(log(7152))
     label("Total plasma threshold concentration for killing resistant cells Cth (ug/L)") # Eq. 18: 1 uM x 393.4 g/mol / fu 0.055; S4/S5 code 'Cth = 7152'
@@ -201,13 +201,13 @@ Eigenmann_2017_erlotinib_gefitinib_mouse <- function() {
     etalkel_gefitinib ~ 0.123904 # Table 2: omega ke gefitinib = 0.352 (RSE 20%)
     etalvc ~ fixed(0.063001) # Table 2: omega V erlotinib = 0.251 (X)
     etalvc_gefitinib ~ fixed(0.00077284) # Table 2: omega V gefitinib = 0.0278 (X)
-    etaltumorExpGrowth ~ 0.237169 # Table 2: omega lambda0 = 0.487 (RSE 18%)
-    etaltumorLinGrowth ~ 0.426409 # Table 2: omega lambda1 = 0.653 (RSE 11%)
-    etalgrowthRatio_resistant ~ 0.550564 # Table 2: omega beta = 0.742 (RSE 18%)
-    etaldamageTransit ~ fixed(0.04) # Table 2: omega k1 = 0.2 (X)
+    etaltumor_exp_growth ~ 0.237169 # Table 2: omega lambda0 = 0.487 (RSE 18%)
+    etaltumor_lin_growth ~ 0.426409 # Table 2: omega lambda1 = 0.653 (RSE 11%)
+    etalgrowth_ratio_resistant ~ 0.550564 # Table 2: omega beta = 0.742 (RSE 18%)
+    etaldamage_transit ~ fixed(0.04) # Table 2: omega k1 = 0.2 (X)
     etalkmut ~ fixed(0.01) # Table 2: omega kSR = 0.1 (X)
-    etaldrugSlope ~ 0.429025 # Table 2: omega k2 erlotinib = 0.655 (RSE 23%)
-    etaldrugSlope_gefitinib ~ fixed(0.04) # Table 2: omega k2 gefitinib = 0.2 (X)
+    etaldrug_slope ~ 0.429025 # Table 2: omega k2 erlotinib = 0.655 (RSE 23%)
+    etaldrug_slope_gefitinib ~ fixed(0.04) # Table 2: omega k2 gefitinib = 0.2 (X)
 
     # --- Residual error -------------------------------------------------------
     # Tumor volume: combined error (Methods); Table 1 prints a single value,
@@ -237,18 +237,18 @@ Eigenmann_2017_erlotinib_gefitinib_mouse <- function() {
     # Eq. 3: Cp = Ap / (V - D * I), with I = 0 for erlotinib.
     v_eff <- erl * vc_erlotinib + gef * (vc_gefitinib - e_cohdose_vc * COHDOSE)
 
-    tumorExpGrowth <- exp(ltumorExpGrowth + etaltumorExpGrowth)
-    tumorLinGrowth <- exp(ltumorLinGrowth + etaltumorLinGrowth)
-    growthRatio_resistant <- exp(lgrowthRatio_resistant + etalgrowthRatio_resistant)
+    tumorExpGrowth <- exp(ltumor_exp_growth + etaltumor_exp_growth)
+    tumorLinGrowth <- exp(ltumor_lin_growth + etaltumor_lin_growth)
+    growthRatio_resistant <- exp(lgrowth_ratio_resistant + etalgrowth_ratio_resistant)
     # Eq. 15: beta = lambda0R / lambda0 = lambda1R / lambda1
     tumorExpGrowth_resistant <- growthRatio_resistant * tumorExpGrowth
     tumorLinGrowth_resistant <- growthRatio_resistant * tumorLinGrowth
 
-    damageTransit <- exp(ldamageTransit + etaldamageTransit)
+    damageTransit <- exp(ldamage_transit + etaldamage_transit)
     # The high-dose group shares the random effect of the reference group.
     kmut <- exp(lkmut + (lkmut_highdose - lkmut) * DOSE_HIGH + etalkmut)
-    drugSlope_erlotinib <- exp(ldrugSlope + (ldrugSlope_highdose - ldrugSlope) * DOSE_HIGH + etaldrugSlope)
-    drugSlope_gefitinib <- exp(ldrugSlope_gefitinib + etaldrugSlope_gefitinib)
+    drugSlope_erlotinib <- exp(ldrug_slope + (ldrug_slope_highdose - ldrug_slope) * DOSE_HIGH + etaldrug_slope)
+    drugSlope_gefitinib <- exp(ldrug_slope_gefitinib + etaldrug_slope_gefitinib)
     drugSlope <- erl * drugSlope_erlotinib + gef * drugSlope_gefitinib
     cthres <- exp(lcthres)
     # Eq. 16: average time to eradication or conversion
@@ -263,7 +263,7 @@ Eigenmann_2017_erlotinib_gefitinib_mouse <- function() {
     # Eq. 17: resistant cells are killed only while Cp exceeds Cth.
     kill_resistant <- 0
     if (Cc > cthres) {
-      kill_resistant <- drugSlope_resistant * Cc
+      kill_resistant <- drug_slope_resistant * Cc
     }
 
     d/dt(cycling_cells) <- 2 * tumorExpGrowth * tumorLinGrowth * cycling_cells /

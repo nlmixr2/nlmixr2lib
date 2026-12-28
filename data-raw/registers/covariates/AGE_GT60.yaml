@@ -1,0 +1,26 @@
+names:
+- AGE_GT60
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is older than 60 years at baseline, 0 = subject is 60 years
+  old or younger. Time-fixed at study entry per subject. Used when the source paper
+  reports an age effect as a threshold indicator (> 60 y vs <= 60 y) rather than as
+  a continuous covariate on `AGE`.
+reference_category: 0 (<= 60 years).
+example_models: Rini_2013_axitinib.R
+notes: 'Sibling to `AGE_GT65` and `AGE_GE70`, and to the `ECOG_GE1` / `ECOG_GE2` binary
+  threshold family; registered under the instruction in the `AGE_GE70` entry to register
+  a sibling canonical for each new threshold rather than reusing a neighbouring cut
+  point. The `GT` (strictly greater) rather than `GE` spelling matches the inequality
+  Rini 2013 prints ("age > 60 years", ">60-yr"), so a subject aged exactly 60 belongs
+  to the reference group; register `AGE_GE60` separately if a paper genuinely uses
+  the ">= 60 y" band. The threshold is paper-chosen rather than physiological: Rini
+  2013 first modelled age continuously on CL, then dichotomised it to avoid overestimating
+  clearance at younger ages given a non-uniform age distribution across its 17 pooled
+  studies, and selected 60 years as the most significant of several tested cut points
+  (Supplementary Figures S2-A and S2-B). Do not treat the effect size as transportable
+  to a different cut point. The underlying continuous `AGE` may still be recorded
+  alongside for downstream re-derivation.'
+gloss: canonical for age > 60 years indicator
+section: Demographics

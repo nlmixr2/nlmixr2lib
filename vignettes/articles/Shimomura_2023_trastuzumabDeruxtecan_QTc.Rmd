@@ -1,0 +1,444 @@
+---
+title: "Trastuzumab deruxtecan and DXd concentration-QTcF (Shimomura 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Trastuzumab deruxtecan and DXd concentration-QTcF (Shimomura 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Shimomura 2023 measured the pharmacokinetics of trastuzumab deruxtecan
+(T-DXd, DS-8201a), its total anti-HER2 antibody and its released payload DXd
+(MAAA-1181a) after 6.4 mg/kg IV every 3 weeks, and related the
+baseline-adjusted Fridericia-corrected QT interval (DeltaQTcF) to the serum
+concentration of each analyte with a linear mixed-effects model. The PK was
+analysed by non-compartmental analysis only, so the paper contributes two
+PD-only models, one per analyte, both documented here:
+
+* `Shimomura_2023_trastuzumabDeruxtecan_QTcF_parent` -- DeltaQTcF driven by
+  the intact T-DXd serum concentration (ug/mL).
+* `Shimomura_2023_trastuzumabDeruxtecan_QTcF_DXd` -- DeltaQTcF driven by the
+  released DXd serum concentration (ng/mL).
+
+* Citation: `r readModelDb("Shimomura_2023_trastuzumabDeruxtecan_QTcF_parent")()$reference`
+* Article: <https://doi.org/10.1002/cpt.2757> (open access; PMC10092050)
+
+```{r load-models}
+mod_parent <- readModelDb("Shimomura_2023_trastuzumabDeruxtecan_QTcF_parent")
+mod_dxd <- readModelDb("Shimomura_2023_trastuzumabDeruxtecan_QTcF_DXd")
+```
+
+The authors' model is
+
+DeltaQTcF_it = (theta0 + eta0_i) + (theta1 + eta1_i) * C_it +
+theta2 * (QTc_i0 - QTc0),
+
+where QTc0 is the mean baseline. Only the population line at the mean
+baseline is printed (Figure 2 legend), so both files encode that line,
+DeltaQTcF = e0 + slope * C, as typical-value models.
+
+# Population
+
+`r readModelDb("Shimomura_2023_trastuzumabDeruxtecan_QTcF_parent")()$population$n_subjects`
+women in the cardiac safety analysis set of the Japanese phase 1 study
+DS8201-A-J102 (51 enrolled; 2 excluded for prohibited concomitant
+medication). The median age was 56 years (range 31-79); 47 of the 51
+enrolled patients had HER2-low and 4 had HER2-positive metastatic breast
+cancer (Shimomura 2023 Table 1). Body weight, albumin and tumour size are
+not reported. Triplicate ECGs were taken before and up to 7 h after the
+start of the cycle 1 and cycle 3 infusions and on days 8 and 15, each with a
+time-matched serum sample.
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| Linear mixed-effects concentration-DeltaQTcF equation | -- | Methods, "Baseline-adjusted QTc interval calculation" |
+| T-DXd intercept `e0`, slope `slope` | -5.34 ms, 0.044 ms per ug/mL | Figure 2 legend, panel (a) |
+| DXd intercept `e0`, slope `slope` | -4.94 ms, 0.65 ms per ng/mL | Figure 2 legend, panel (b) |
+| Baseline effect theta2, mean baseline QTc0 | not reported | -- |
+| Random effects eta0, eta1; residual error | not reported | `addSd = fixed(0)` |
+| Mean Cmax by cycle (T-DXd, DXd) | 179 / 154 ug/mL; 12.6 / 9.6 ng/mL | Table 2 |
+| DeltaQTcF at mean Cmax by cycle | 1.3 / 1.4 ms (T-DXd); 2.6 / 0.4 ms (DXd) | Table 3 |
+| Cycle 1 minus cycle 3 difference | 0.1 ms (T-DXd), 2.0 ms (DXd) | Results, "QTc interval" |
+
+# The two concentration-DeltaQTcF lines
+
+The typical-value solve must return the legend equation exactly; both sides
+use the same two numbers, so the check is tight.
+
+```{r lines}
+conc_parent <- seq(0, 225, by = 5)
+conc_dxd <- seq(0, 24, by = 0.5)
+
+pred_parent <- rxode2::rxSolve(
+  mod_parent,
+  data.frame(
+    id = 1, time = seq_along(conc_parent), evid = 0L,
+    CP_TRASTUZUMAB_DERUXTECAN_UGML = conc_parent
+  )
+) |>
+  as.data.frame()
+pred_dxd <- rxode2::rxSolve(
+  mod_dxd,
+  data.frame(
+    id = 1, time = seq_along(conc_dxd), evid = 0L,
+    CP_DXD_NGML = conc_dxd
+  )
+) |>
+  as.data.frame()
+
+stopifnot(
+  max(abs(pred_parent$QTcF - (-5.34 + 0.044 * conc_parent))) < 1e-10,
+  max(abs(pred_dxd$QTcF - (-4.94 + 0.65 * conc_dxd))) < 1e-10
+)
+```
+
+The maintainers digitised the solid line of each Figure 2 panel against the
+gridlines (resolution about 0.4 ms). The drawn lines are shallower than the
+equations printed in the legend:
+
+```{r fig2, fig.width = 7, fig.height = 6}
+digitised <- dplyr::bind_rows(
+  tibble::tibble(
+    analyte = "(a) Intact T-DXd (ug/mL)",
+    conc = c(5, 50, 100, 150, 200, 220),
+    dqtcf = c(-4.90, -3.43, -1.52, 0.00, 1.90, 2.44)
+  ),
+  tibble::tibble(
+    analyte = "(b) DXd (ng/mL)",
+    conc = c(1, 5, 10, 15, 20, 23.5),
+    dqtcf = c(-4.19, -1.90, 0.76, 3.43, 6.48, 8.38)
+  )
+)
+model_lines <- dplyr::bind_rows(
+  tibble::tibble(
+    analyte = "(a) Intact T-DXd (ug/mL)", conc = conc_parent,
+    dqtcf = pred_parent$QTcF
+  ),
+  tibble::tibble(
+    analyte = "(b) DXd (ng/mL)", conc = conc_dxd,
+    dqtcf = pred_dxd$QTcF
+  )
+)
+
+ggplot(model_lines, aes(conc, dqtcf)) +
+  geom_line(colour = "steelblue4") +
+  geom_point(data = digitised, shape = 4, colour = "firebrick") +
+  geom_hline(yintercept = 0, colour = "grey50") +
+  geom_hline(yintercept = 10, linetype = "dotted", colour = "grey50") +
+  facet_wrap(~analyte, ncol = 1, scales = "free_x") +
+  labs(
+    x = "Serum concentration", y = "DeltaQTcF (ms)",
+    caption = paste(
+      "Line: packaged model (Figure 2 legend equations).",
+      "Crosses: solid line digitised from Figure 2."
+    )
+  ) +
+  theme_bw()
+
+fit_digitised <- digitised |>
+  dplyr::group_by(analyte) |>
+  dplyr::summarise(
+    intercept = unname(coef(lm(dqtcf ~ conc))[1]),
+    slope = unname(coef(lm(dqtcf ~ conc))[2]),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    legend_intercept = c(-5.34, -4.94),
+    legend_slope = c(0.044, 0.65)
+  )
+fit_digitised |>
+  dplyr::rename(
+    "Panel" = analyte,
+    "Digitised intercept (ms)" = intercept,
+    "Digitised slope" = slope,
+    "Legend intercept (ms)" = legend_intercept,
+    "Legend slope" = legend_slope
+  ) |>
+  knitr::kable(digits = 4, caption = "Least-squares line through the digitised points vs the Figure 2 legend.")
+```
+
+The intercepts agree within about half a millisecond, but the drawn slopes
+are about 22% (T-DXd) and 14% (DXd) shallower than the printed ones. The
+packaged models use the printed equations; the cross-checks below decide
+between them.
+
+# Predictions at the mean Cmax (Table 3)
+
+Table 3 gives DeltaQTcF at the mean Cmax of each cycle. Its footnote says
+these come from a model that also includes measurement time as a fixed
+factor, whose time estimates are not printed, so the line alone need not
+match it.
+
+```{r table3}
+tab3 <- tibble::tribble(
+  ~analyte, ~cycle, ~cmax, ~table3,
+  "T-DXd (ug/mL)", "Cycle 1", 179, 1.3,
+  "T-DXd (ug/mL)", "Cycle 3", 154, 1.4,
+  "DXd (ng/mL)", "Cycle 1", 12.6, 2.6,
+  "DXd (ng/mL)", "Cycle 3", 9.6, 0.4
+)
+
+qtcf_at <- function(analyte, conc) {
+  if (grepl("^T-DXd", analyte)) {
+    ev <- data.frame(id = 1, time = 1, evid = 0L, CP_TRASTUZUMAB_DERUXTECAN_UGML = conc)
+    as.data.frame(rxode2::rxSolve(mod_parent, ev))$QTcF
+  } else {
+    ev <- data.frame(id = 1, time = 1, evid = 0L, CP_DXD_NGML = conc)
+    as.data.frame(rxode2::rxSolve(mod_dxd, ev))$QTcF
+  }
+}
+tab3$model <- mapply(qtcf_at, tab3$analyte, tab3$cmax)
+
+tab3 |>
+  dplyr::rename(
+    "Analyte" = analyte,
+    "Cycle" = cycle,
+    "Mean Cmax (Table 2)" = cmax,
+    "DeltaQTcF, Table 3 (ms)" = table3,
+    "DeltaQTcF, model (ms)" = model
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+At the cycle 3 Cmax of T-DXd the line gives 1.44 ms against the printed
+1.4 ms. The other three rows differ by 0.6-1.2 ms. The Table 3 model adds
+the unprinted measurement-time effects, so the line and the table are not
+expected to agree exactly.
+
+The Results text gives a second check that does not depend on the time
+factor: the difference between the cycle 1 and cycle 3 estimates is
+0.1 ms for T-DXd and 2.0 ms for DXd.
+
+```{r cycle-difference}
+diff_model <- tab3 |>
+  dplyr::group_by(analyte) |>
+  dplyr::summarise(model = model[cycle == "Cycle 1"] - model[cycle == "Cycle 3"], .groups = "drop") |>
+  dplyr::mutate(text = ifelse(grepl("^DXd", analyte), 2.0, 0.1))
+diff_model |>
+  dplyr::rename(
+    "Analyte" = analyte,
+    "Cycle 1 minus cycle 3, model (ms)" = model,
+    "Cycle 1 minus cycle 3, Results text (ms)" = text
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+```{r cycle-difference-gate}
+# The DXd slope times the Table 2 Cmax difference (12.6 - 9.6 ng/mL)
+# reproduces the printed 2.0 ms to within its rounding.
+stopifnot(abs(diff_model$model[grepl("^DXd", diff_model$analyte)] - 2.0) < 0.1)
+```
+
+The DXd difference (1.95 ms) reproduces the text, which supports the printed
+DXd slope of 0.65 over the drawn 0.56 (which would give 1.67 ms). For T-DXd
+the printed 0.1 ms cannot come from any line through the two Table 2 means
+(0.044 x 25 = 1.1 ms); it is the difference of the two Table 3 values,
+which include the time factor.
+
+# PK-driven DeltaQTcF time course for intact T-DXd
+
+The paper has no PK model, so the time course of the T-DXd model is driven
+here by the packaged Yin 2021 population PK model of intact T-DXd
+(`Yin_2021_trastuzumabDeruxtecan`, Cc in ug/mL), whose data include this
+study. Body weight, albumin and tumour size are not reported by Shimomura
+2023, so each virtual patient takes the Yin 2021 reference values (57.8 kg,
+40 g/L, 57 mm), female sex and the Japan indicator. The cohort is 100
+patients with the Yin 2021 between-patient variability, dosed 6.4 mg/kg on
+days 0, 21 and 42; the first infusion lasts 90 min and later ones 30 min.
+
+```{r pk-sim}
+rxode2::rxSetSeed(2023)
+set.seed(2023)
+pk_mod <- readModelDb("Yin_2021_trastuzumabDeruxtecan")
+
+n_sub <- 100
+wt <- 57.8
+dose_times <- c(0, 21, 42)
+dose_dur <- c(1.5, 0.5, 0.5) / 24
+obs_times <- sort(unique(c(
+  seq(0, 63, by = 0.25),
+  rep(dose_times, each = 5) + rep(c(1, 1.5, 2, 4, 7) / 24, 3)
+)))
+
+events <- lapply(seq_len(n_sub), function(i) {
+  dplyr::bind_rows(
+    data.frame(
+      id = i, time = dose_times, amt = 6.4 * wt, evid = 1L,
+      cmt = "central", dur = dose_dur
+    ),
+    data.frame(id = i, time = obs_times, amt = 0, evid = 0L, cmt = "central", dur = 0)
+  )
+}) |>
+  dplyr::bind_rows() |>
+  dplyr::mutate(
+    WT = wt, ALB = 40, TUMSZ = 57, SEXF = 1, REGION_JAPAN = 1,
+    treatment = "6.4 mg/kg Q3W"
+  ) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+pk_sim <- rxode2::rxSolve(pk_mod, events, keep = "treatment", returnType = "data.frame")
+stopifnot(!anyNA(pk_sim$Cc))
+```
+
+## PKNCA against Table 2
+
+```{r pknca}
+conc_df <- pk_sim |>
+  dplyr::select(id, time, treatment, Cc) |>
+  dplyr::filter(!is.na(Cc))
+dose_df <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+intervals <- data.frame(
+  start = c(0, 42), end = c(21, 63),
+  cmax = TRUE, auclast = TRUE, clast.obs = TRUE
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id),
+  intervals = intervals
+))
+
+sim_long <- as.data.frame(nca) |>
+  dplyr::mutate(cycle = ifelse(start == 0, "Cycle 1", "Cycle 3")) |>
+  dplyr::select(cycle, PPTESTCD, PPORRES)
+
+# Table 2 means. Ctrough is the concentration just before the next dose,
+# i.e. the last concentration of each 21-day interval (clast.obs).
+reference <- tibble::tribble(
+  ~cycle, ~cmax, ~auclast, ~clast.obs,
+  "Cycle 1", 179, 677, 6.03,
+  "Cycle 3", 154, 905, 11.8
+)
+
+knitr::kable(
+  nlmixr2lib::ncaComparisonTable(
+    simulated = sim_long,
+    reference = reference,
+    by = "cycle",
+    units = c(cmax = "ug/mL", auclast = "ug*day/mL", clast.obs = "ug/mL"),
+    tolerance_pct = 20
+  ),
+  caption = paste(
+    "Intact T-DXd NCA: simulated median vs Shimomura 2023 Table 2 mean.",
+    "AUClast is AUCtau over the 21-day interval; Clast is Ctrough.",
+    "* differs by more than 20%."
+  )
+)
+```
+
+```{r pknca-gate}
+auc_pct <- sim_long |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::group_by(cycle) |>
+  dplyr::summarise(sim = median(PPORRES), .groups = "drop") |>
+  dplyr::left_join(reference, by = "cycle") |>
+  dplyr::mutate(pct = 100 * (sim / auclast - 1))
+# A wrong dose unit, a mg/kg vs mg mix-up or a ug vs ng slip moves AUCtau
+# by orders of magnitude; the driver's AUCtau is within about 10% of Table 2.
+stopifnot(all(abs(auc_pct$pct) < 20))
+
+ar_sim <- sim_long |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::group_by(cycle) |>
+  dplyr::summarise(auc = median(PPORRES), .groups = "drop") |>
+  dplyr::pull(auc)
+ar_sim <- ar_sim[2] / ar_sim[1]
+```
+
+AUCtau agrees with Table 2 in both cycles. The cycle 3 / cycle 1 ratio of
+the median AUCtau is `r round(ar_sim, 2)`, against the observed accumulation
+ratio of 1.35 (Table 2). The simulated cycle 1 Cmax is below the Table 2
+mean of 179 ug/mL, whose SD of 112 ug/mL (against 23.3 ug/mL in cycle 3)
+suggests a few very high values; the cycle 3 Cmax agrees. The cycle 1
+trough is about 20% above Table 2 and the cycle 3 trough agrees. These
+differences are properties of the Yin 2021 driver at its reference
+covariates, not of the concentration-DeltaQTcF model.
+
+## DeltaQTcF over cycles 1 and 3
+
+```{r qtcf-time-course, fig.width = 7, fig.height = 4}
+qtcf_ev <- pk_sim |>
+  dplyr::transmute(
+    id, time, evid = 0L,
+    CP_TRASTUZUMAB_DERUXTECAN_UGML = Cc
+  )
+qtcf_sim <- rxode2::rxSolve(mod_parent, qtcf_ev, returnType = "data.frame") |>
+  dplyr::mutate(Cc = pk_sim$Cc)
+
+stopifnot(max(abs(qtcf_sim$QTcF - (-5.34 + 0.044 * qtcf_sim$Cc))) < 1e-10)
+
+qtcf_sum <- qtcf_sim |>
+  dplyr::filter(time <= 21 | time >= 42) |>
+  dplyr::mutate(
+    cycle = ifelse(time <= 21, "Cycle 1", "Cycle 3"),
+    day = time - ifelse(time <= 21, 0, 42)
+  ) |>
+  dplyr::group_by(cycle, day) |>
+  dplyr::summarise(
+    p05 = quantile(QTcF, 0.05), p50 = median(QTcF), p95 = quantile(QTcF, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(qtcf_sum, aes(day, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "steelblue", alpha = 0.3) +
+  geom_line(colour = "steelblue4") +
+  facet_wrap(~cycle) +
+  labs(
+    x = "Day of cycle", y = "Typical-line DeltaQTcF (ms)",
+    caption = paste(
+      "Median and 90% range over 100 virtual patients; the variability is",
+      "from the PK only, since the concentration-QTcF line has no random effects."
+    )
+  ) +
+  theme_bw()
+```
+
+The T-DXd line follows the serum concentration, peaking at the end of the
+infusion and falling over the interval to about the intercept. Figure 1 of
+the paper shows the mean DeltaQTcF rising for up to 7 h after the start of
+the infusion, close to the DXd Tmax (about 7 h, Table 2) rather than the
+T-DXd Tmax (about 2 h). No DXd PK model is available in the package, so the
+DXd model is shown only at the Table 2 concentrations above.
+
+# Assumptions and deviations
+
+* **Printed equation over the drawn line.** The Figure 2 legend equations
+  are encoded. The solid lines drawn in Figure 2 are shallower (slopes of
+  about 0.035 ms per ug/mL and 0.56 ms per ng/mL from the digitisation
+  above). The DXd cycle 1 minus cycle 3 difference in the Results text
+  (2.0 ms) is reproduced by the printed slope (1.95 ms) and not by the drawn
+  one (1.67 ms), and the cycle 3 T-DXd row of Table 3 (1.4 ms) is
+  reproduced by the printed equation (1.44 ms).
+* **Baseline term.** The model's centered baseline-QTc term,
+  theta2 * (QTc_i0 - QTc0), is zero at the mean baseline. Neither theta2 nor
+  QTc0 is printed, so the packaged models give the line at the mean baseline
+  and record baseline QTcF as an excluded covariate.
+* **Measurement time.** The Table 3 estimates come from a model with
+  measurement time as a fixed factor, whose estimates are not printed. The
+  packaged models have no time term, a likely source of the 0.6-1.2 ms
+  differences from three of the four Table 3 rows.
+* **Random effects and residual error.** The variances of the intercept and
+  slope random effects and the residual error are not reported. The models
+  are typical-value only, with `addSd = fixed(0)`.
+* **PK driver.** Shimomura 2023 reports NCA only. The time course above uses
+  the Yin 2021 popPK model at its reference weight, albumin and tumour size,
+  with female sex and the Japan indicator, because the study does not report
+  these covariates. Infusion durations of 90 min for the first dose and
+  30 min afterwards follow the labelled T-DXd administration and are not
+  stated in the paper.

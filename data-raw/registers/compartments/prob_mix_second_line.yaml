@@ -1,0 +1,17 @@
+names:
+- prob_mix_second_line
+role: 'Per-subject probability of belonging to the latent mixture class that starts
+  second-line treatment after progression (`MIX_SECOND_LINE = 1`). Time-invariant
+  per subject: a logistic function of baseline covariates, not a state occupancy.'
+source_aliases:
+- alias: PROB
+  note: '`PROB` -- Krishnan 2021 Supplementary S3 `$MIX` block (`PROB = EXP(LOGIT)/(1+EXP(LOGIT))`,
+    `LOGIT = logit(THETA(7)) + THETA(13)*(AGE-54)`).'
+  from: header
+example_models: Krishnan_2021_docetaxel_multistate.R
+notes: 'Returned so users can draw `MIX_SECOND_LINE` per subject, because rxode2 `mix()`
+  cannot take a covariate-dependent mixing probability. Not a clinical probability
+  of receiving second-line treatment: a subject in the class receives it only if she
+  progresses first.'
+gloss: canonical second-line-subpopulation membership probability output
+section: Survival / dropout cumulative-hazard compartments
