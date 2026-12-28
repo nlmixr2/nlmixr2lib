@@ -7,6 +7,8 @@ indirect_circ_1cpt_inhi_kin_kout_t <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("lrm")
+
   compartmentData <- list(
     depot = list(analyte = "drug", units = NA_character_, specimen = "administration site", verified = FALSE),
     central = list(analyte = "drug", units = NA_character_, specimen = "plasma", verified = FALSE),

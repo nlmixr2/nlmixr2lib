@@ -1,0 +1,9 @@
+names:
+- lthalfrec_drug
+type: paper-named-param
+role: Log-transformed turnover half-life of a drug-effect onset chain.
+example_models:
+- Huh_2024_ritlecitinib.R
+- Wang_2025_ritlecitinib_eyebrow.R
+gloss: canonical log-transformed turnover half-life of a drug-effect onset chain
+section: Paper-named mechanistic parameters

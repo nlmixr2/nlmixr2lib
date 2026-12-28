@@ -1,0 +1,665 @@
+---
+title: "Infliximab PK and mucosal healing in IBD (Homsek Ilic 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Infliximab PK and mucosal healing in IBD (Homsek Ilic 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("HomsekIlic_2026_infliximab"))$reference`
+* Description: `r rxode2::rxode(readModelDb("HomsekIlic_2026_infliximab"))$description`
+* Article: <https://doi.org/10.3390/pharmaceutics18091146> (open access)
+* Supplement: <https://www.mdpi.com/article/10.3390/pharmaceutics18091146/s1>
+  (Table S1 demographics; File S1 NONMEM control stream)
+
+Homsek Ilic et al. built a two-compartment population PK model of infliximab
+from sparse, trough-only therapeutic-drug-monitoring (TDM) data and then used
+each patient's individual (post hoc) clearance, together with routine
+inflammatory biomarkers, to predict endoscopic mucosal healing (MH). The paper
+contributes seven models to nlmixr2lib:
+
+| Model | What it is |
+|---|---|
+| `HomsekIlic_2026_infliximab` | The final PK model (Table 1, File S1). |
+| `HomsekIlic_2026_infliximab_mh_fcp` | Logistic MH model: clearance + faecal calprotectin category. |
+| `HomsekIlic_2026_infliximab_mh_plt` | Logistic MH model: clearance + platelet count category. |
+| `HomsekIlic_2026_infliximab_mh_leu` | Logistic MH model: clearance + leukocyte count category. |
+| `HomsekIlic_2026_infliximab_mh_crp` | Logistic MH model: clearance + C-reactive protein category. |
+| `HomsekIlic_2026_infliximab_mh_lor` | Logistic MH model: clearance + loss of response. |
+| `HomsekIlic_2026_infliximab_mh_pltalb` | Logistic MH model: clearance + platelet-to-albumin ratio category. |
+
+The six logistic models are the paper's six multivariable models (Table 6,
+Figure 2). Each was fitted separately on the patients with that biomarker
+recorded, so each is its own file. Each embeds the PK model unchanged, so a
+simulated patient's clearance `cl` (with its between-subject variability) drives
+the MH probability `prob_endorem`. MH was defined as an SES-CD below 3 in
+Crohn's disease and a Mayo endoscopic subscore of 0-1 in ulcerative colitis.
+
+# Population
+
+The PK model was fitted to 298 adults (> 18 years at check-ups) with Crohn's
+disease or ulcerative colitis treated with intravenous infliximab at the
+University Medical Centre Zvezdara, Belgrade, Serbia, between February 2023 and
+January 2025 (Supplementary Table S1): 55.7% male, median age 37 years (IQR
+27-45), median body weight 75 kg (IQR 64-82), median dose 400 mg (IQR 300-500)
+given as 5-10 mg/kg two-hour infusions rounded to the nearest 100 mg. The 1482
+concentrations were troughs (median time since last dose 39 days, IQR 28-56;
+median trough 6.49 mg/L, IQR 2.83-11.59); 84 (5.34%) were below the LLOQ of
+0.5 ug/mL and were handled with the M3 method.
+
+The outcome analysis used the 248 of those patients with an endoscopic
+assessment (Tables 2-4): 41.5% female, mean weight 73.5 kg, 58.5% Crohn's
+disease, 85.1% in maintenance; 171 (69.0%) achieved MH. Endoscopy was mostly at
+week 52 (IQR 52-82). Each multivariable model used the complete cases for its
+biomarker (N = 73 to 242).
+
+The same information is available programmatically through each model's
+`population` metadata, e.g. `readModelDb("HomsekIlic_2026_infliximab")()$population`.
+
+# Source trace
+
+## PK model
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Structure: two compartments, first-order elimination from central | n/a | Section 3.1; File S1 `$SUBROUTINE ADVAN3 TRANS4` |
+| `lcl` (CL) | 0.422 L/day | Table 1 (RSE 1.9%); estimated without a prior (File S1) |
+| `lvc` (Vc) | 2.86 L | Table 1 (RSE 3.4%); NWPRI prior mean 2.6 L |
+| `lq` (Q) | 1.92 L/day | Table 1 (RSE 3.3%); NWPRI prior mean 1.992 L/day |
+| `lvp` (Vp) | 4.58 L | Table 1 (RSE 1%); NWPRI prior mean 4.5 L |
+| `etalcl` | 0.055225 (23.5% approximate CV) | Table 1 IIVCL; omega = CV^2 |
+| `etalvc` | 0.075076 (27.4% approximate CV) | Table 1 IIVVc; omega = CV^2 |
+| No IIV on Q or Vp | n/a | File S1 `$OMEGA` IIV Q and IIV V2 `0 FIX` |
+| `propSd` | 0.593 | Table 1; File S1 `THETA(5)` (SD, `$SIGMA 1 FIX`); additive `THETA(6) = 0 FIX` |
+| `Cc = central / vc` | mg/L | File S1 `S1 = V1`; dose in mg, volume in L |
+
+## Logistic mucosal-healing models
+
+All six share the form
+`logit(P(MH)) = logit_ref + e_cl_logit * CL + (biomarker term)`, with `CL` the
+individual infliximab clearance in L/day. The paper prints only odds-ratio
+directions and p-values for these models (Table 6); every coefficient below was
+digitised by the maintainers from the model-predicted curves of Figure 2 (see
+"Assumptions and deviations").
+
+| Model | `logit_ref` | `e_cl_logit` (per L/day) | Biomarker term | Source |
+|---|---|---|---|---|
+| `_mh_fcp` | 4.76 | -6.62 | -1.27 if FCP 50-250; -1.15 if FCP > 250 ug/g | Figure 2a; Table 6 categories 0-2 |
+| `_mh_plt` | 6.18 | -9.91 | -0.703 per category step (< 150, 150-300, 300-400, > 400 x 10^9/L) | Figure 2b; Table 6 categories 1-4 |
+| `_mh_leu` | 6.12 | -9.22 | -1.13 per category step (< 4.5, 4.5-11, > 11 x 10^9/L) | Figure 2c; Table 6 categories 1-3 |
+| `_mh_crp` | 4.12 | -7.33 | -0.0958 per category step (< 0.3, 0.3-1, 1-10, 10-50, > 50 mg/L) | Figure 2d; Table 6 categories 1-5 |
+| `_mh_lor` | 4.65 | -6.50 | -2.61 if loss of response | Figure 2e; Table 6 categories 0-1 |
+| `_mh_pltalb` | 4.66 | -8.97 | -0.259 per category step (< 5, 5-10, > 10) | Figure 2f; Table 6 categories 1-3 |
+
+`logit_ref` is the logit at `CL = 0` in the lowest (reference) category.
+
+# PK model
+
+```{r pk-model}
+mod_pk <- readModelDb("HomsekIlic_2026_infliximab")
+ui_pk <- suppressMessages(rxode2::rxode2(mod_pk))
+ui_pk$iniDf |>
+  dplyr::filter(!is.na(est)) |>
+  dplyr::select(name, est, fix) |>
+  knitr::kable(digits = 4, caption = "Packaged ini() values.")
+```
+
+## Deterministic checks on the typical patient
+
+A single 400 mg two-hour infusion (the cohort median dose) is solved for the
+typical patient. The area under the curve to infinity must equal Dose / CL, and
+the terminal half-life must equal `log(2)` over the slow disposition rate
+constant derived from the Table 1 micro-constants.
+
+```{r pk-typical}
+ui_pk_typ <- suppressMessages(rxode2::zeroRe(ui_pk))
+dose_mg <- 400
+t_obs <- sort(unique(c(seq(0, 1, by = 1 / 24), seq(1, 400, by = 1))))
+ev_typ <- dplyr::bind_rows(
+  data.frame(id = 1L, time = 0, evid = 1L, amt = dose_mg, dur = 2 / 24, cmt = "central"),
+  data.frame(id = 1L, time = t_obs, evid = 0L, amt = 0, dur = NA_real_, cmt = "central")
+) |>
+  dplyr::arrange(time, dplyr::desc(evid))
+sim_typ <- rxode2::rxSolve(ui_pk_typ, ev_typ, returnType = "data.frame",
+                           atol = 1e-12, rtol = 1e-10)
+
+cl_tv <- 0.422; vc_tv <- 2.86; q_tv <- 1.92; vp_tv <- 4.58
+k10 <- cl_tv / vc_tv; k12 <- q_tv / vc_tv; k21 <- q_tv / vp_tv
+beta <- 0.5 * ((k10 + k12 + k21) - sqrt((k10 + k12 + k21)^2 - 4 * k10 * k21))
+thalf_tv <- log(2) / beta
+
+nca_typ <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  # A one-subject solve returns no id column.
+  PKNCA::PKNCAconc(sim_typ |> dplyr::mutate(id = 1L, treatment = "400 mg") |>
+                     dplyr::select(id, time, Cc, treatment),
+                   Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(data.frame(id = 1L, time = 0, amt = dose_mg, treatment = "400 mg"),
+                   amt ~ time | treatment + id),
+  intervals = data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+                         aucinf.obs = TRUE, half.life = TRUE)
+))
+res_typ <- as.data.frame(nca_typ$result)
+auc_inf <- res_typ$PPORRES[res_typ$PPTESTCD == "aucinf.obs"]
+thalf_nca <- res_typ$PPORRES[res_typ$PPTESTCD == "half.life"]
+data.frame(
+  quantity = c("AUC0-inf (mg*day/L)", "Terminal half-life (day)"),
+  PKNCA = c(auc_inf, thalf_nca),
+  closed_form = c(dose_mg / cl_tv, thalf_tv)
+) |>
+  dplyr::mutate(pct_diff = 100 * (PKNCA - closed_form) / closed_form) |>
+  knitr::kable(digits = 2)
+
+stopifnot(
+  length(auc_inf) == 1, length(thalf_nca) == 1,
+  # Same parameters on both sides; the difference is trapezoid and
+  # extrapolation error only. A wrong CL or unit moves this by tens of percent.
+  abs(auc_inf / (dose_mg / cl_tv) - 1) < 0.02,
+  abs(thalf_nca / thalf_tv - 1) < 0.03
+)
+```
+
+The typical terminal half-life is `r round(thalf_tv, 1)` days, within the
+range reported for infliximab in inflammatory bowel disease.
+
+## Individual clearance against Table 2
+
+Table 2 gives the distribution of the individual (post hoc) clearances in the
+248-patient outcome cohort: median 0.434 L/day (IQR 0.364-0.506). The
+clearance shrinkage was 4% (Table 1), so the post hoc spread is close to the
+model's. A virtual cohort of 200 patients drawn from the packaged model should
+reproduce that distribution.
+
+```{r pk-cl}
+rxode2::rxSetSeed(20261223)
+n_sub <- 200L
+ev_cl <- data.frame(id = seq_len(n_sub), time = 0, evid = 0L, amt = 0, cmt = "central")
+sim_cl <- rxode2::rxSolve(ui_pk, ev_cl, returnType = "data.frame")
+q_cl <- stats::quantile(sim_cl$cl, c(0.25, 0.5, 0.75))
+data.frame(
+  statistic = c("Q1", "Median", "Q3"),
+  simulated = unname(q_cl),
+  published = c(0.364, 0.434, 0.506)
+) |>
+  knitr::kable(digits = 3, caption = "Individual clearance (L/day): simulated cohort vs. Table 2.")
+stopifnot(
+  # The typical value 0.422 is 3% below the published cohort median 0.434.
+  abs(q_cl[["50%"]] / 0.434 - 1) < 0.12,
+  # IQR ratio: 0.506 / 0.364 = 1.39; 23.5% CV gives about 1.37.
+  abs((q_cl[["75%"]] / q_cl[["25%"]]) / (0.506 / 0.364) - 1) < 0.15
+)
+```
+
+## Figure 1: troughs against time since last dose
+
+Figure 1 overlays the observed maintenance troughs with a model-predicted
+median and 5th-95th percentile band from about 3 to 8.5 weeks after a dose. The
+paper does not state the dose or the dosing history behind the curve. Its
+median matches a single 400 mg infusion closely (below), so the figure is
+reproduced with a single 400 mg infusion in 200 virtual patients with
+between-subject variability and no residual error. The points are the
+maintainers' digitisation of the published curve and band.
+
+```{r fig1}
+fig1_digitised <- tibble::tribble(
+  ~week, ~median, ~p05, ~p95,
+  2.9, 14.74, 8.76, 23.63,
+  3.5, 11.81, 6.60, 19.71,
+  4.5,  8.15, 4.08, 14.48,
+  5.5,  5.70, 2.48, 10.75,
+  6.5,  3.76, 1.50,  8.14,
+  7.0,  3.10, 1.18,  7.12,
+  8.4,  1.83, 0.59,  4.77
+)
+weeks <- seq(2.8, 8.5, by = 0.1)
+ev_f1 <- dplyr::bind_rows(
+  data.frame(id = seq_len(n_sub), time = 0, evid = 1L, amt = dose_mg, dur = 2 / 24, cmt = "central"),
+  tidyr::expand_grid(id = seq_len(n_sub), time = sort(unique(c(weeks, fig1_digitised$week))) * 7) |>
+    dplyr::mutate(evid = 0L, amt = 0, dur = NA_real_, cmt = "central")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+sim_f1 <- rxode2::rxSolve(ui_pk, ev_f1, returnType = "data.frame")
+f1_sum <- sim_f1 |>
+  dplyr::mutate(week = round(time / 7, 2)) |>
+  dplyr::group_by(week) |>
+  dplyr::summarise(
+    p05 = stats::quantile(Cc, 0.05),
+    median = stats::median(Cc),
+    p95 = stats::quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(f1_sum, aes(week, median)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "steelblue", alpha = 0.2) +
+  geom_line(colour = "steelblue4") +
+  geom_point(data = fig1_digitised, colour = "black") +
+  geom_errorbar(data = fig1_digitised, aes(ymin = p05, ymax = p95), width = 0.08) +
+  labs(x = "Time since last dose (week)", y = "Infliximab concentration (mg/L)",
+       caption = paste("Line and band: simulated median and 5th-95th percentiles, single 400 mg dose.",
+                       "Points: digitised Figure 1 median and band.", sep = "\n"),
+       title = "Replicates Figure 1 of Homsek Ilic 2026")
+
+f1_cmp <- fig1_digitised |>
+  dplyr::left_join(f1_sum |> dplyr::rename(sim_median = median, sim_p05 = p05, sim_p95 = p95),
+                   by = "week") |>
+  dplyr::mutate(ratio_median = sim_median / median)
+knitr::kable(f1_cmp, digits = 2)
+stopifnot(
+  nrow(f1_cmp) == nrow(fig1_digitised), !anyNA(f1_cmp$sim_median),
+  # Centre: the 400 mg prediction is 7-12% above the published median
+  # (the figure's regimen is not stated). A tenfold unit or CL error fails.
+  abs(log(stats::median(f1_cmp$ratio_median))) < log(1.3),
+  # Decay: the late-to-early ratio sets the terminal half-life.
+  abs(log((f1_cmp$sim_median[7] / f1_cmp$sim_median[1]) /
+            (f1_cmp$median[7] / f1_cmp$median[1]))) < log(1.4)
+)
+```
+
+The simulated median lies 7-12% above the published curve at every digitised
+time; this is consistent with a slightly lower dose behind the published
+curve (5 mg/kg at the cohort's 73 kg mean weight is about 370 mg) and is not
+investigated further, because the regimen is not reported. The simulated
+5th-95th percentile band is somewhat wider at late times than the published one.
+
+## Maintenance troughs
+
+For a PKNCA view of a full maintenance course, 200 virtual patients receive the
+standard 400 mg induction at weeks 0, 2 and 6 followed by maintenance every 8
+weeks to week 54, with dense sampling over the last interval. Trough
+concentrations at week 54 (8 weeks after the previous dose) are compared with
+the cohort median trough of 6.49 mg/L in Table S1, which mixes 4-, 6- and
+8-week intervals (median 39 days since the last dose); the 8-week trough is
+expected to sit below it.
+
+```{r pk-nca}
+dose_times <- c(0, 2, 6, seq(14, 46, by = 8)) * 7
+obs_times <- sort(unique(c(46 * 7 + c(0, 1 / 12, 0.25, 0.5, 1, 2, 3, 5, 7, 10, 14, 21, 28, 35, 42, 49, 56))))
+ev_mt <- dplyr::bind_rows(
+  tidyr::expand_grid(id = seq_len(n_sub), time = dose_times) |>
+    dplyr::mutate(evid = 1L, amt = dose_mg, dur = 2 / 24, cmt = "central"),
+  tidyr::expand_grid(id = seq_len(n_sub), time = obs_times) |>
+    dplyr::mutate(evid = 0L, amt = 0, dur = NA_real_, cmt = "central")
+) |>
+  dplyr::mutate(treatment = "400 mg q8w") |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+sim_mt <- rxode2::rxSolve(ui_pk, ev_mt, returnType = "data.frame", keep = "treatment")
+
+# Use the individual predictions (no residual error) for NCA, from the start of
+# the last dosing interval.
+conc_mt <- sim_mt |>
+  dplyr::filter(time >= 46 * 7, !is.na(Cc)) |>
+  dplyr::transmute(id, time, Cc = Cc, treatment)
+dose_mt <- ev_mt |>
+  dplyr::filter(evid == 1, time == 46 * 7) |>
+  dplyr::select(id, time, amt, treatment)
+nca_mt <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_mt, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_mt, amt ~ time | treatment + id),
+  intervals = data.frame(start = 46 * 7, end = 54 * 7, cmax = TRUE, tmax = TRUE,
+                         auclast = TRUE, cmin = TRUE)
+))
+summary(nca_mt)
+cmin_mt <- as.data.frame(nca_mt$result) |> dplyr::filter(PPTESTCD == "cmin")
+stopifnot(
+  nrow(cmin_mt) == n_sub,
+  # 8-week maintenance trough: typical value about 2.6 mg/L, below the
+  # pooled Table S1 median (6.49 mg/L at a median 39 days post-dose).
+  stats::median(cmin_mt$PPORRES) > 1, stats::median(cmin_mt$PPORRES) < 6.49
+)
+```
+
+The paper reports no NCA parameters, so there is no published NCA table to
+compare against.
+
+# Logistic mucosal-healing models
+
+```{r mh-models}
+mh_models <- c(
+  fcp = "HomsekIlic_2026_infliximab_mh_fcp",
+  plt = "HomsekIlic_2026_infliximab_mh_plt",
+  leu = "HomsekIlic_2026_infliximab_mh_leu",
+  crp = "HomsekIlic_2026_infliximab_mh_crp",
+  lor = "HomsekIlic_2026_infliximab_mh_lor",
+  pltalb = "HomsekIlic_2026_infliximab_mh_pltalb"
+)
+# zeroRe() once per model; it reports the etas it sets to zero.
+mh_ui_typ <- suppressMessages(lapply(mh_models, function(nm) {
+  rxode2::zeroRe(rxode2::rxode2(readModelDb(nm)))
+}))
+
+# A covariate value that falls in each Table 6 category, by model.
+category_values <- list(
+  fcp = data.frame(category = 0:2, SCORE_CALPRO = c(25, 120, 500)),
+  plt = data.frame(category = 1:4, PLT = c(120, 250, 350, 450)),
+  leu = data.frame(category = 1:3, WBC = c(3.5, 7, 13)),
+  crp = data.frame(category = 1:5, CRP = c(0.2, 0.6, 5, 25, 80)),
+  lor = data.frame(category = 0:1, LOSS_OF_RESPONSE = 0:1),
+  pltalb = data.frame(category = 1:3, PLT = c(160, 280, 480), ALB = 40)
+)
+
+# Typical-value MH probability at a given clearance. Two error endpoints, so
+# the observation row nominates one with dvid; prob_endorem comes back as a
+# column either way. The clearance is set per subject through lcl.
+mh_predict <- function(model, grid) {
+  ui_typ <- mh_ui_typ[[model]]
+  n <- nrow(grid)
+  cov_names <- setdiff(names(category_values[[model]]), "category")
+  cov_cols <- grid[, cov_names, drop = FALSE]
+  cov_cols$id <- seq_len(n)
+  ev <- dplyr::bind_rows(
+    data.frame(id = seq_len(n), time = 0, evid = 1L, amt = 400, dur = 2 / 24,
+               cmt = "central", dvid = NA_integer_),
+    data.frame(id = seq_len(n), time = 1, evid = 0L, amt = 0, dur = NA_real_,
+               cmt = NA_character_, dvid = 1L)
+  ) |>
+    dplyr::left_join(cov_cols, by = "id") |>
+    dplyr::arrange(id, time)
+  # zeroRe() leaves no omega, which rxode2 notes for multi-subject solves.
+  s <- suppressWarnings(rxode2::rxSolve(
+    ui_typ, ev, params = data.frame(id = seq_len(n), lcl = log(grid$CL)),
+    returnType = "data.frame"
+  ))
+  stopifnot(nrow(s) == n)
+  grid$prob <- s$prob_endorem
+  grid
+}
+```
+
+## Figure 2: probability of mucosal healing against clearance
+
+Each panel of Figure 2 shows the predicted MH probability against individual
+clearance, one curve per biomarker category, over the clearance range of the
+patients in that category. The packaged models are evaluated on the same
+categories and overlaid on the maintainers' digitisation of the published
+curves (five points per curve).
+
+```{r fig2}
+fig2_digitised <- tibble::tribble(
+  ~model, ~category, ~CL, ~p_digitised,
+  "fcp", 0, 0.251, 0.954,
+  "fcp", 0, 0.340, 0.926,
+  "fcp", 0, 0.432, 0.868,
+  "fcp", 0, 0.521, 0.788,
+  "fcp", 0, 0.611, 0.680,
+  "fcp", 1, 0.285, 0.829,
+  "fcp", 1, 0.384, 0.721,
+  "fcp", 1, 0.480, 0.577,
+  "fcp", 1, 0.587, 0.401,
+  "fcp", 1, 0.693, 0.256,
+  "fcp", 2, 0.271, 0.859,
+  "fcp", 2, 0.398, 0.726,
+  "fcp", 2, 0.537, 0.520,
+  "fcp", 2, 0.695, 0.274,
+  "fcp", 2, 0.824, 0.138,
+  "plt", 1, 0.267, 0.971,
+  "plt", 1, 0.291, 0.965,
+  "plt", 1, 0.316, 0.955,
+  "plt", 1, 0.340, 0.944,
+  "plt", 1, 0.364, 0.930,
+  "plt", 2, 0.251, 0.951,
+  "plt", 2, 0.377, 0.849,
+  "plt", 2, 0.505, 0.611,
+  "plt", 2, 0.679, 0.221,
+  "plt", 2, 0.825, 0.064,
+  "plt", 3, 0.336, 0.804,
+  "plt", 3, 0.427, 0.639,
+  "plt", 3, 0.523, 0.397,
+  "plt", 3, 0.620, 0.204,
+  "plt", 3, 0.708, 0.100,
+  "plt", 4, 0.383, 0.560,
+  "plt", 4, 0.446, 0.414,
+  "plt", 4, 0.527, 0.240,
+  "plt", 4, 0.586, 0.150,
+  "plt", 4, 0.645, 0.091,
+  "leu", 1, 0.251, 0.976,
+  "leu", 1, 0.330, 0.956,
+  "leu", 1, 0.411, 0.913,
+  "leu", 1, 0.490, 0.832,
+  "leu", 1, 0.569, 0.717,
+  "leu", 2, 0.251, 0.933,
+  "leu", 2, 0.387, 0.807,
+  "leu", 2, 0.527, 0.528,
+  "leu", 2, 0.681, 0.213,
+  "leu", 2, 0.824, 0.071,
+  "leu", 3, 0.257, 0.813,
+  "leu", 3, 0.346, 0.662,
+  "leu", 3, 0.468, 0.387,
+  "leu", 3, 0.563, 0.209,
+  "leu", 3, 0.646, 0.113,
+  "crp", 1, 0.272, 0.892,
+  "crp", 1, 0.332, 0.844,
+  "crp", 1, 0.390, 0.783,
+  "crp", 1, 0.450, 0.693,
+  "crp", 1, 0.510, 0.608,
+  "crp", 2, 0.250, 0.896,
+  "crp", 2, 0.322, 0.842,
+  "crp", 2, 0.396, 0.756,
+  "crp", 2, 0.476, 0.636,
+  "crp", 2, 0.590, 0.434,
+  "crp", 3, 0.254, 0.882,
+  "crp", 3, 0.392, 0.740,
+  "crp", 3, 0.528, 0.516,
+  "crp", 3, 0.686, 0.247,
+  "crp", 3, 0.826, 0.110,
+  "crp", 4, 0.310, 0.822,
+  "crp", 4, 0.422, 0.677,
+  "crp", 4, 0.576, 0.401,
+  "crp", 4, 0.686, 0.232,
+  "crp", 4, 0.782, 0.132,
+  "crp", 5, 0.318, 0.817,
+  "crp", 5, 0.550, 0.424,
+  "crp", 5, 0.612, 0.322,
+  "crp", 5, 0.656, 0.256,
+  "crp", 5, 0.762, 0.146,
+  "lor", 0, 0.190, 0.966,
+  "lor", 0, 0.320, 0.929,
+  "lor", 0, 0.449, 0.850,
+  "lor", 0, 0.579, 0.707,
+  "lor", 0, 0.709, 0.516,
+  "lor", 1, 0.304, 0.509,
+  "lor", 1, 0.438, 0.308,
+  "lor", 1, 0.562, 0.166,
+  "lor", 1, 0.685, 0.082,
+  "lor", 1, 0.827, 0.034,
+  "pltalb", 1, 0.255, 0.912,
+  "pltalb", 1, 0.305, 0.872,
+  "pltalb", 1, 0.357, 0.812,
+  "pltalb", 1, 0.409, 0.728,
+  "pltalb", 1, 0.459, 0.641,
+  "pltalb", 2, 0.258, 0.887,
+  "pltalb", 2, 0.341, 0.795,
+  "pltalb", 2, 0.448, 0.594,
+  "pltalb", 2, 0.594, 0.283,
+  "pltalb", 2, 0.688, 0.150,
+  "pltalb", 3, 0.485, 0.436,
+  "pltalb", 3, 0.526, 0.361,
+  "pltalb", 3, 0.565, 0.282,
+  "pltalb", 3, 0.603, 0.218,
+  "pltalb", 3, 0.644, 0.165
+)
+
+fig2_pred <- dplyr::bind_rows(lapply(names(mh_models), function(m) {
+  pts <- fig2_digitised |> dplyr::filter(model == m)
+  grid <- pts |>
+    dplyr::distinct(category) |>
+    dplyr::left_join(
+      pts |> dplyr::group_by(category) |>
+        dplyr::summarise(lo = min(CL), hi = max(CL), .groups = "drop"),
+      by = "category"
+    ) |>
+    dplyr::rowwise() |>
+    dplyr::reframe(category = category, CL = seq(lo, hi, length.out = 25)) |>
+    dplyr::left_join(category_values[[m]], by = "category")
+  mh_predict(m, grid) |> dplyr::mutate(model = m) |> dplyr::select(model, category, CL, prob)
+}))
+
+ggplot(fig2_pred, aes(CL, prob, colour = factor(category))) +
+  geom_line() +
+  geom_point(data = fig2_digitised, aes(y = p_digitised), shape = 1) +
+  facet_wrap(~model, ncol = 3) +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(x = "Infliximab CL (L/day)", y = "Predicted probability of mucosal healing",
+       colour = "Category",
+       caption = "Lines: packaged models. Open circles: digitised Figure 2 curves.",
+       title = "Replicates Figure 2 of Homsek Ilic 2026")
+```
+
+```{r fig2-check}
+fig2_check <- dplyr::bind_rows(lapply(names(mh_models), function(m) {
+  pts <- fig2_digitised |> dplyr::filter(model == m) |>
+    dplyr::left_join(category_values[[m]], by = "category")
+  mh_predict(m, pts) |> dplyr::mutate(model = m)
+})) |>
+  dplyr::mutate(diff = prob - p_digitised)
+fig2_check |>
+  dplyr::group_by(model) |>
+  dplyr::summarise(n = dplyr::n(), max_abs_diff = max(abs(diff)), .groups = "drop") |>
+  knitr::kable(digits = 4, caption = "Packaged model vs. digitised Figure 2 curve points.")
+stopifnot(
+  nrow(fig2_check) == nrow(fig2_digitised), !anyNA(fig2_check$prob),
+  # Deterministic: the coefficients were estimated from these curves, so this
+  # pins the category coding, the sign of each term and the clearance units.
+  # Digitisation residuals are below 0.015.
+  max(abs(fig2_check$diff)) < 0.03
+)
+```
+
+## Table 6: direction of each biomarker effect
+
+Table 6 states, for each model, which categories carry a high or low
+probability of MH. The packaged models reproduce those directions at the
+typical clearance (0.422 L/day):
+
+```{r table6}
+tab6 <- dplyr::bind_rows(lapply(names(mh_models), function(m) {
+  grid <- category_values[[m]] |> dplyr::mutate(CL = 0.422)
+  mh_predict(m, grid) |> dplyr::mutate(model = m) |> dplyr::select(model, category, prob)
+}))
+tab6 |>
+  dplyr::rename("P(MH) at CL = 0.422 L/day" = prob) |>
+  knitr::kable(digits = 3)
+p_at <- function(m, k) {
+  v <- tab6$prob[tab6$model == m & tab6$category == k]
+  if (length(v) != 1L) stop("no unique row for ", m, " category ", k)
+  v
+}
+stopifnot(
+  # Table 6: lowest category 'High' probability, highest category 'Lower'/'Low'.
+  p_at("plt", 1) > p_at("plt", 4) + 0.3,
+  p_at("leu", 1) > p_at("leu", 3) + 0.3,
+  p_at("lor", 0) > 0.5, p_at("lor", 1) < 0.5,
+  p_at("fcp", 0) > p_at("fcp", 2) + 0.1,
+  # Table 6: 'Any' across CRP categories (p = 0.648).
+  abs(p_at("crp", 1) - p_at("crp", 5)) < 0.15
+)
+```
+
+## Observed mucosal-healing rates
+
+A logistic regression reproduces the observed event rate within each level of
+a categorical predictor when evaluated at the patients' own clearances. The
+patients' clearances are not available, so the packaged models are evaluated
+over the PK model's clearance distribution instead; patients with loss of
+response or high faecal calprotectin had higher clearance than the cohort as a
+whole (Table 2, CL 0.494 vs. 0.412 L/day without vs. with MH), so the
+predicted rates in those groups should sit above the observed ones.
+
+```{r mh-rates}
+cl_draw <- sim_cl$cl
+mean_prob <- function(m, k) {
+  grid <- category_values[[m]] |> dplyr::filter(category == k)
+  grid <- grid[rep(1, length(cl_draw)), , drop = FALSE]
+  grid$CL <- cl_draw
+  mean(mh_predict(m, grid)$prob)
+}
+rates <- tibble::tribble(
+  ~model, ~category, ~group, ~mh, ~n,
+  "lor", 0, "No loss of response", 152, 177,
+  "lor", 1, "Primary or secondary loss of response", 17, 65,
+  "fcp", 0, "FCP < 50 ug/g", 29, 33,
+  "fcp", 1, "FCP 50-250 ug/g", 11, 18,
+  "fcp", 2, "FCP > 250 ug/g", 14, 22
+) |>
+  dplyr::mutate(observed = mh / n)
+rates$predicted <- mapply(mean_prob, rates$model, rates$category)
+rates |>
+  dplyr::select(model, group, n, observed, predicted) |>
+  knitr::kable(digits = 3, caption = "Observed MH rate (Tables 3 and 4) vs. mean predicted probability.")
+stopifnot(
+  # A sign or offset error in the category term moves these by > 0.3.
+  all(abs(rates$predicted - rates$observed) < 0.15)
+)
+```
+
+# Assumptions and deviations
+
+- **Logistic coefficients are digitised, not printed.** The paper reports the
+  six multivariable models only as category directions, AIC and p-values
+  (Table 6) and as predicted-probability curves (Figure 2). The maintainers
+  digitised every curve from the published Figure 2 image (1600 x 945 pixels)
+  by colour, calibrated each panel's axes from its gridlines, and fitted
+  `logit(p) = a + b * CL + category terms` to the digitised points. Every
+  panel is logit-linear in clearance with a slope shared by its categories
+  (residual SD 0.01-0.02 on the logit scale), confirming the model form. The
+  category offsets of the platelet, leukocyte, CRP and platelet-to-albumin
+  models are equally spaced, and Table 6 prints one p-value for each, so the
+  category enters as a linear score; faecal calprotectin has a p-value per
+  category and unequal offsets, so it enters as a factor. Expect uncertainty
+  of a few percent in each coefficient from the image resolution.
+- **The univariate logistic models (Table 5) are not packaged.** Table 5
+  prints odds ratios (e.g. 2.1 x 10^-4 per L/day for clearance) but no
+  intercepts, and no figure shows them.
+- **Category boundaries.** Table 6 prints ranges such as "150-300" and
+  "300-400" without saying which side a shared bound belongs to. A value on a
+  shared bound is assigned to the upper category; a bound printed with ">" for
+  the next category (e.g. 400 in "300-400" / "> 400") stays in the lower one.
+- **CRP units.** Tables 3, 5 and 6 label CRP in g/L. The values (median 2.00)
+  and Supplementary Table S1 (median 1.97 mg/L) show the unit is mg/L, and the
+  models take CRP in mg/L.
+- **Platelet-to-albumin ratio** is computed inside the model as `PLT / ALB`
+  with platelets in 10^9/L and albumin in g/L; with the cohort medians (276 and
+  42) this gives 6.6, consistent with the Table 5 Youden cut-off of 6.91.
+- **Loss of response** pools primary and secondary loss of response (Table 6
+  category 1), coded in the `LOSS_OF_RESPONSE` column.
+- **Clearance enters as the individual post hoc estimate** in the paper. In
+  the packaged models it is the simulated individual clearance `cl` of the
+  embedded PK model, including its between-subject variability. The source
+  fits a Bernoulli likelihood with no residual error; each logistic model
+  carries a small fixed placeholder residual (`addSd_prob_endorem = 0.001`)
+  only so that nlmixr2 accepts the second endpoint.
+- **IIV scale.** Table 1 prints IIV as an "approximate coefficient of
+  variation", i.e. the square root of the variance; the variances are
+  `0.235^2` and `0.274^2`. The same convention (`OMEGA = (%CV/100)**2`) is used
+  by the Aubourg model whose estimates supplied the priors (see
+  `Kim_2025_infliximab_aubourg`), and the File S1 initial estimates (0.0483 and
+  0.0713) are of the same size.
+- **Priors.** The final model was estimated with informative NWPRI priors on
+  Vc, Q, Vp and the Vc variance (File S1); the packaged values are the
+  posterior (final) estimates of Table 1. The priors themselves are not part of
+  the packaged model.
+- **Clearance in the Discussion.** The Discussion quotes a typical clearance of
+  0.412 L/day; Table 1 gives 0.422 L/day, which is used. 0.412 L/day is the
+  median individual clearance of the patients who achieved MH (Table 2).
+- **Covariates screened but not retained.** CRP and platelet count were
+  significant in the stepwise search on clearance but were dropped as not
+  clinically relevant (Section 3.1); no coefficients are printed. They are
+  listed under `covariatesDataExcluded` in the PK model.
+- **Specimen.** The paper does not state whether infliximab was measured in
+  serum or plasma; the compartment metadata assume serum, as is usual for the
+  ELISA kits named, and are marked unverified.
+- **Figure 1 regimen.** The dose and dosing history behind the Figure 1 curve
+  are not reported; a single 400 mg infusion was used for the replication.
+- No erratum or correction notice was found for this article as of
+  2026-12-23.

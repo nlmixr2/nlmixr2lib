@@ -80,7 +80,6 @@ Centanni_2024_vincristine <- function() {
       description = "CTCAE grade (0, 1, >= 2 coded 2) of the same VIPN subscore at the previous assessment",
       units = "(score)",
       type = "count",
-      reference_category = 0,
       notes = paste(
         "Markov state on a three-level scale: CTCAE 0, 1 and >= 2 (the three",
         "grade 3-4 scores in the data were pooled with grade 2; Methods",
@@ -90,7 +89,8 @@ Centanni_2024_vincristine <- function() {
         "constipation, neuralgia) is its own chain, so the value on a row is",
         "the previous grade of that row's subscore; 0 at the baseline",
         "assessment.",
-        "Units: ordinal score."
+        "Units: ordinal score.",
+        "Reference: 0."
       ),
       source_name = "previous VIPN subscore (PDV)"
     )

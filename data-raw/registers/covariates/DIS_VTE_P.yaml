@@ -1,0 +1,26 @@
+names:
+- DIS_VTE_P
+type: binary
+scope: general
+units: (binary)
+description: '1 = record belongs to a cohort receiving anticoagulation for *prevention*
+  of venous thromboembolism after elective major orthopaedic surgery (hip or knee
+  replacement), 0 = other cohort (the model reference). Deliberately distinct from
+  a VTE-*treatment* cohort, in which the patient already has an acute thrombus: the
+  two differ in the acute-surgical physiology that drives clearance, which is exactly
+  what the founding model estimates.'
+reference_category: 0 (non-VTE-prevention cohort; in the founding model the reference
+  is the VTE-*treatment* cohort).
+example_models: Willmann_2018a_rivaroxaban.R
+notes: Sibling of `DIS_ACS` and `DIS_AF` within the `DIS_<indication>` family; mutually
+  exclusive with them per record in the founding model. The founding model pairs the
+  indicator with a time split rather than a second column -- the `<= 72 h` / `> 72
+  h` distinction is evaluated from the solver time inside `model()`, so an event table
+  using this covariate must place the first dose at time 0. Note also that Willmann
+  2018a **excluded** the immediate postsurgical phase from its analysis dataset (patients
+  there separate into slow and fast absorbers of rivaroxaban), so the coefficient
+  describes the post-exclusion window only and must not be extrapolated back to the
+  first hours after surgery.
+gloss: canonical for venous-thromboembolism-prevention (post-orthopaedic-surgery thromboprophylaxis)
+  cohort indicator
+section: Formulation / assay / study

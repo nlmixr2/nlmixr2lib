@@ -1,0 +1,6 @@
+names:
+- a_kidney
+role: Kidney organ compartment in mass-balance PBPK extractions.
+example_models: Zurlinden_2016_paracetamol.R
+gloss: canonical PBPK kidney-amount compartment
+section: PBPK organ-amount compartments (a_<organ> namespace)

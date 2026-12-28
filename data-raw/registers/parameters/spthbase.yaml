@@ -1,0 +1,50 @@
+names:
+- spthbase
+- t16
+- t28
+- t310
+- t33
+- t34
+- t35
+- t46
+- t49
+- t52
+- t55
+- t58
+- t59
+- t61
+- t64
+- t65
+- t67
+- t69
+- t7
+- t70
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  spthbase: baseline PTH secretion rate used to derive CaSR half-saturation constant.
+  t16: maximal fold-effect of PTH on renal calcium reabsorption.
+  t28: maximal saturable gut-to-plasma calcium transfer rate.
+  t310: fraction of maximal gut-to-plasma calcium rate at baseline gut calcium.
+  t33: minimal turnover rate constant of gut calcium-absorption capacity.
+  t34: maximal turnover rate constant of gut calcium-absorption capacity.
+  t35: calcitriol concentration at half-maximal effect on gut calcium-absorption capacity.
+  t46: renal tubular phosphate reabsorption threshold concentration.
+  t49: rate constant for extracellular-to-intracellular phosphate movement.
+  t52: first-order rate constant of phosphate absorption from gut.
+  t55: rate constant for intracellular-to-extracellular phosphate movement.
+  t58: CaSR feedback on PTH secretion at zero calcium.
+  t59: Hill exponent of CaSR feedback on PTH secretion.
+  t61: CaSR feedback on PTH secretion at infinite calcium.
+  t64: first-order elimination rate constant of 1-alpha-hydroxylase.
+  t65: maximal 1-alpha-hydroxylase production rate.
+  t67: PTH concentration at half-maximal 1-alpha-hydroxylase production.
+  t69: first-order calcitriol elimination rate constant.
+  t7: maximal fold-effect of calcitriol on renal calcium excretion.
+  t70: scale of calcitriol effect on parathyroid gland pool turnover.
+example_models:
+- Riggs_2012_ckd_mbd_qsp.R
+- Stodtmann_2021_elagolix.R
+gloss: canonical parameters shared by the Riggs 2012 and Stodtmann 2021 models, part
+  5 of 6
+section: Parameters shared within one model lineage

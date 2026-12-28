@@ -1,0 +1,16 @@
+names:
+- lka_late
+type: log-transformed-pk
+role: Log-scale first-order absorption rate constant applying after the sequential-absorption
+  switch time `tkacut` (1/time).
+source_aliases:
+- alias: Ka2
+  note: '`Ka2` -- used in `vanSchaick_2016_prucalopride_pediatric.R` (van Schaick
+    2016 Table 3; the paper''s "absorption rate at time greater than MTIME").'
+  from: bullet
+example_models: vanSchaick_2016_prucalopride_pediatric.R
+notes: See `lka_early` for the family rationale and for when to prefer the boundary-labelled
+  `Othman_2007_carvedilol.R` form instead.
+gloss: canonical log-transformed absorption rate constant after a sequential-absorption
+  switch
+section: Log-transformed structural PK parameters
