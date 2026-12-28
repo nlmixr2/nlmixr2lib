@@ -30,8 +30,11 @@ MarcoArino_2022_remifentanil_pupil <- function() {
       description = "Normalized intensity of the applied electrical tetanic noxious stimulus",
       units = "(unitless)",
       type = "continuous",
-      reference_category = "0 (no stimulation); 1 (standard 60 mA, 5 s forearm tetanic stimulus)",
-      notes = "Time-varying step input: 1 during the 5 s, 60 mA tetanic stimulus applied to the volar forearm and 0 otherwise (Equations 2 and 9; Supplementary material 2). Scaled to 0.8 (wound closure) or 1.2 (laryngoscopy/intubation) in the paper's clinical applicability simulations.",
+      notes = paste(
+        "Time-varying step input: 1 during the 5 s, 60 mA tetanic stimulus applied to the volar forearm and 0 otherwise (Equations 2 and 9; Supplementary material 2). Scaled to 0.8 (wound closure) or 1.2 (laryngoscopy/intubation) in the paper's clinical applicability simulations.",
+        "Reference: 0 (no stimulation); 1 (standard 60 mA, 5 s forearm tetanic stimulus).",
+        sep = " "
+      ),
       source_name = "STIM"
     )
   )

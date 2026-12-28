@@ -35,13 +35,13 @@ Ye_2021_koumine_rat <- function() {
       description = "Koumine oral dose per administration of the treatment group",
       units = "mg/kg",
       type = "continuous",
-      reference_category = "0.28 mg/kg",
       notes = paste(
         "Per-subject (per-group) dose level, used as a 3-level categorical covariate",
         "(0.28, 1.4, 7.0 mg/kg; reference 0.28). model() forms indicators and applies",
         "exp(theta) fold-changes on V1 and on the effect slope Keff (Ye 2021 Eq. 5,",
         "Table 2). Carried as its own column because the categorical level cannot be",
-        "recovered robustly from the mg/kg dose records inside model()."
+        "recovered robustly from the mg/kg dose records inside model().",
+        "Reference: 0.28 mg/kg."
       ),
       source_name = "dosage"
     )

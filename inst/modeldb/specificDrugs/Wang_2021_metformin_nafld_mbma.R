@@ -33,8 +33,11 @@ Wang_2021_metformin_nafld_mbma <- function() {
       description = "Number of participants behind one arm-level aggregate observation; weights the residual SD by sqrt(100 / N_ARM).",
       units = "participants",
       type = "count",
-      reference_category = "n/a -- count; N_ARM = 100 gives the unweighted residual SD",
-      notes = "Wang 2021 Equation 3 divides the residual by sqrt(N_ij / 100). Table 1 metformin-arm sizes for the two fatty-liver trials are 57 and 37.",
+      notes = paste(
+        "Wang 2021 Equation 3 divides the residual by sqrt(N_ij / 100). Table 1 metformin-arm sizes for the two fatty-liver trials are 57 and 37.",
+        "Reference: n/a -- count; N_ARM = 100 gives the unweighted residual SD.",
+        sep = " "
+      ),
       source_name = "N_ij (Wang 2021 Equation 3); 'Number of people' (Table 1)"
     )
   )

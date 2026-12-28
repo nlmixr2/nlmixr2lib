@@ -50,6 +50,7 @@ Jacobse_2021_adalimumab <- function() {
       description = "Time-varying serum anti-adalimumab antibody titre",
       units = "AU/mL",
       type = "continuous",
+      negative_value = 0,
       reference_category = NULL,
       notes = paste(
         "Time-varying anti-adalimumab antibody level measured by radioimmunoassay",

@@ -41,6 +41,7 @@ RuizGarcia_2021_glasdegib_muscle_spasms <- function() {
       description = "Individual cycle-1 glasdegib minimum (trough) plasma concentration, before dosing on cycle 2 day 1. Supplied as data: this model has no PK layer.",
       units = "ng/mL",
       type = "continuous",
+      no_reference = "Enters the logit as log(CTROUGH), uncentred; the model has no reference concentration.",
       reference_category = NULL,
       notes = paste(
         "TOTAL glasdegib concentration in ug/L (= ng/mL), the trough at the",
@@ -59,6 +60,7 @@ RuizGarcia_2021_glasdegib_muscle_spasms <- function() {
       description = "Age at baseline",
       units = "years",
       type = "continuous",
+      no_reference = "Enters the logit linearly as AGE, uncentred; the model has no reference age.",
       reference_category = NULL,
       notes = "Enters linearly and uncentred as -0.0271 * AGE. Cohort quartiles 62, 69 (median) and 76 years (Figure 2 caption); range 25-92 years (Table 3).",
       source_name = "Age (years)"

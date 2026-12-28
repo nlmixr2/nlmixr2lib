@@ -247,13 +247,13 @@ Eduati_2017_crcSignaling_sw1463_qsp <- function() {
       ),
       units = "(fraction)",
       type = "continuous",
-      reference_category = "0.5 (no EGF)",
       notes = paste(
         "Per-condition covariate, constant in time. Applied at 25 ng/mL 30 min",
         "before lysis (Methods). The fitting script recodes an absent stimulus",
         "from 0 to the basal 0.5",
         "('cnolist$valueStimuli[cnolist$valueStimuli==0]=0.5'). Units: fraction",
         "of maximal activity, `[0, 1]`.",
+        "Reference: 0.5 (no EGF).",
         sep = " "
       ),
       source_name = "TR:EGF"
@@ -266,13 +266,13 @@ Eduati_2017_crcSignaling_sw1463_qsp <- function() {
       ),
       units = "(fraction)",
       type = "continuous",
-      reference_category = "0.5 (no HGF)",
       notes = paste(
         "Per-condition covariate, constant in time. Applied at 50 ng/mL 30 min",
         "before lysis (Methods). The fitting script recodes an absent stimulus",
         "from 0 to the basal 0.5",
         "('cnolist$valueStimuli[cnolist$valueStimuli==0]=0.5'). Units: fraction",
         "of maximal activity, `[0, 1]`.",
+        "Reference: 0.5 (no HGF).",
         sep = " "
       ),
       source_name = "TR:HGF"
@@ -286,13 +286,13 @@ Eduati_2017_crcSignaling_sw1463_qsp <- function() {
       ),
       units = "(fraction)",
       type = "continuous",
-      reference_category = "0.5 (no IGF1)",
       notes = paste(
         "Per-condition covariate, constant in time. Applied at 10 ng/mL 30 min",
         "before lysis (Methods). The fitting script recodes an absent stimulus",
         "from 0 to the basal 0.5",
         "('cnolist$valueStimuli[cnolist$valueStimuli==0]=0.5'). Units: fraction",
         "of maximal activity, `[0, 1]`.",
+        "Reference: 0.5 (no IGF1).",
         sep = " "
       ),
       source_name = "TR:IGF1"
@@ -306,13 +306,13 @@ Eduati_2017_crcSignaling_sw1463_qsp <- function() {
       ),
       units = "(fraction)",
       type = "continuous",
-      reference_category = "0.5 (no TGFb)",
       notes = paste(
         "Per-condition covariate, constant in time. Applied at 5 ng/mL 30 min",
         "before lysis (Methods). The fitting script recodes an absent stimulus",
         "from 0 to the basal 0.5",
         "('cnolist$valueStimuli[cnolist$valueStimuli==0]=0.5'). Units: fraction",
         "of maximal activity, `[0, 1]`.",
+        "Reference: 0.5 (no TGFb).",
         sep = " "
       ),
       source_name = "TR:TGFb"
@@ -326,13 +326,13 @@ Eduati_2017_crcSignaling_sw1463_qsp <- function() {
       ),
       units = "(fraction)",
       type = "continuous",
-      reference_category = "0.5 (no TNFa)",
       notes = paste(
         "Per-condition covariate, constant in time. Applied at 10 ng/mL 30 min",
         "before lysis (Methods). The fitting script recodes an absent stimulus",
         "from 0 to the basal 0.5",
         "('cnolist$valueStimuli[cnolist$valueStimuli==0]=0.5'). Units: fraction",
         "of maximal activity, `[0, 1]`.",
+        "Reference: 0.5 (no TNFa).",
         sep = " "
       ),
       source_name = "TR:TNFa"
@@ -347,7 +347,6 @@ Eduati_2017_crcSignaling_sw1463_qsp <- function() {
       ),
       units = "(fraction)",
       type = "continuous",
-      reference_category = "0.5 (no PLX4720)",
       notes = paste(
         "Per-condition covariate, constant in time. PLX4720 5 uM, applied 90 min",
         "before lysis (Methods). The authors model PLX4720 as an inhibitor of",
@@ -357,6 +356,7 @@ Eduati_2017_crcSignaling_sw1463_qsp <- function() {
         "example_model_optimisation.R). In this BRAF wild-type line PLX4720 is",
         "coded on this input and BRAF_INHIBITED is 0 in every training",
         "condition. Units: fraction of maximal activity, `[0, 1]`.",
+        "Reference: 0.5 (no PLX4720).",
         sep = " "
       ),
       source_name = "TR:PLX"

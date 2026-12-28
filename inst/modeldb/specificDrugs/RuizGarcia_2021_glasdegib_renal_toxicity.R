@@ -42,6 +42,7 @@ RuizGarcia_2021_glasdegib_renal_toxicity <- function() {
       description = "Individual cycle-1 glasdegib minimum (trough) plasma concentration, before dosing on cycle 2 day 1. Supplied as data: this model has no PK layer.",
       units = "ng/mL",
       type = "continuous",
+      no_reference = "Enters the logit as log(CTROUGH), uncentred; the model has no reference concentration.",
       reference_category = NULL,
       notes = paste(
         "TOTAL glasdegib concentration in ug/L (= ng/mL), the trough at the",
@@ -59,6 +60,7 @@ RuizGarcia_2021_glasdegib_renal_toxicity <- function() {
       description = "Baseline body weight",
       units = "kg",
       type = "continuous",
+      no_reference = "Enters the logit linearly as WT, uncentred; the model has no reference weight.",
       reference_category = NULL,
       notes = "Enters linearly and uncentred as 0.0348 * WT. Cohort first and third quartiles 67.95 and 89 kg (Figure 3 caption); median 78.6 kg, range 43.5-145.6 (Table 3).",
       source_name = "Baseline body weight (kg)"
@@ -67,6 +69,7 @@ RuizGarcia_2021_glasdegib_renal_toxicity <- function() {
       description = "Baseline creatinine clearance, raw mL/min (NOT BSA-normalised)",
       units = "mL/min",
       type = "continuous",
+      no_reference = "Enters the logit as log(CRCL), uncentred; the model has no reference creatinine clearance.",
       reference_category = NULL,
       notes = paste(
         "Enters on the NATURAL LOG scale, uncentred, as -1.0562 * log(CRCL)",

@@ -56,12 +56,12 @@ Zheng_2021_midazolam_mouse <- function() {
       description = "Intraperitoneal lipopolysaccharide (LPS) inflammatory-challenge dose administered 20-23 h before midazolam",
       units = "mg/kg",
       type = "continuous",
-      reference_category = "0 mg/kg (saline control)",
       notes = paste(
         "Studied levels are 0 (saline control), 2, and 5 mg/kg IP (Table 1 and",
         "Table 3). Enters CL/F categorically as F_LPS = 1 at 0 mg/kg,",
         "cov_lps2_cl (0.991) at 2 mg/kg, and cov_lps5_cl (0.859) at 5 mg/kg.",
-        "Values other than 2 or 5 mg/kg default to the control multiplier of 1."
+        "Values other than 2 or 5 mg/kg default to the control multiplier of 1.",
+        "Reference: 0 mg/kg (saline control)."
       ),
       source_name = "LPS"
     )

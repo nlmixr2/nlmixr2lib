@@ -23,16 +23,22 @@ Baaz_2022_cetuximab_encorafenib_mouse <- function() {
       description = "Unbound cetuximab daily AUC (unbound fraction taken as 1), held constant over the treatment period",
       units = "ug*h/mL",
       type = "continuous",
-      reference_category = "n/a (set to 0 for records without cetuximab)",
-      notes = "Baaz 2022 Table 1: 3235 for 20 mg/kg twice weekly (cetuximab monotherapy xenograft group), 893 for 20 mg/kg every 2 weeks (combination xenograft group), 3236 for the clinical 400/250 mg/m^2 weekly regimen. Table 1 prints these with units ug/mL, but the Supplementary Information derives them as daily AUCs (ug*h/mL); the potencies are calibrated to these numbers.",
+      notes = paste(
+        "Baaz 2022 Table 1: 3235 for 20 mg/kg twice weekly (cetuximab monotherapy xenograft group), 893 for 20 mg/kg every 2 weeks (combination xenograft group), 3236 for the clinical 400/250 mg/m^2 weekly regimen. Table 1 prints these with units ug/mL, but the Supplementary Information derives them as daily AUCs (ug*h/mL); the potencies are calibrated to these numbers.",
+        "Reference: n/a (set to 0 for records without cetuximab).",
+        sep = " "
+      ),
       source_name = "Cavg,u (C_Cetu)"
     ),
     AUCU_ENCORAFENIB = list(
       description = "Unbound encorafenib daily AUC, held constant over the treatment period",
       units = "ug*h/mL",
       type = "continuous",
-      reference_category = "n/a (set to 0 for records without encorafenib)",
-      notes = "Baaz 2022 Table 1: 1.2 for 20 mg/kg twice daily in mouse (total 28 x fu 0.042); 0.92 for the clinical 300 mg once-daily regimen (total 6.6 x fu 0.14). Table 1 prints these with units ug/mL, but the Supplementary Information derives them as daily AUCs (ug*h/mL).",
+      notes = paste(
+        "Baaz 2022 Table 1: 1.2 for 20 mg/kg twice daily in mouse (total 28 x fu 0.042); 0.92 for the clinical 300 mg once-daily regimen (total 6.6 x fu 0.14). Table 1 prints these with units ug/mL, but the Supplementary Information derives them as daily AUCs (ug*h/mL).",
+        "Reference: n/a (set to 0 for records without encorafenib).",
+        sep = " "
+      ),
       source_name = "Cavg,u (C_Enco)"
     )
   )

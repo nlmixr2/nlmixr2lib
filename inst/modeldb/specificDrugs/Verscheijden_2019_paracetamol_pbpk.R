@@ -78,6 +78,7 @@ Verscheijden_2019_paracetamol_pbpk <- function() {
       ),
       units = "kg",
       type = "continuous",
+      no_reference = "Scales clearance as (WT/70)^(b), where the exponent b is itself a function of WT; the equation has no single reference that the reference reader can resolve.",
       reference_category = NULL,
       notes = paste(
         "The deposited R code draws weight from sex-specific age-to-height",

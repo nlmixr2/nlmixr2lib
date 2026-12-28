@@ -89,6 +89,7 @@ vanBeek_2022_bedaquiline_QTcF <- function() {
       ),
       units = "h",
       type = "continuous",
+      no_reference = "Clock time of day inside the argument of a cosine rhythm; a circadian phase, not a covariate relative to a reference.",
       reference_category = NULL,
       notes = paste(
         "Time-varying per event row. The circadian term is",

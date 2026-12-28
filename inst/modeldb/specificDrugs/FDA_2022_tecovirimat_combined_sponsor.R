@@ -32,8 +32,11 @@ FDA_2022_tecovirimat_combined_sponsor <- function() {
       description = "Administered tecovirimat dose per administration",
       units = "mg",
       type = "continuous",
-      reference_category = "< 200 mg (CL); IV > 200 mg (CL2)",
-      notes = "Combined with ROUTE_IV to define Table 16/17 Dose Category 1 on CL (< 200 mg reference vs IV >= 200 mg and Oral >= 200 mg) and Dose Category 2 on CL2 (IV > 200 mg reference vs IV <= 200 mg, Oral > 200 mg, and Oral <= 200 mg).",
+      notes = paste(
+        "Combined with ROUTE_IV to define Table 16/17 Dose Category 1 on CL (< 200 mg reference vs IV >= 200 mg and Oral >= 200 mg) and Dose Category 2 on CL2 (IV > 200 mg reference vs IV <= 200 mg, Oral > 200 mg, and Oral <= 200 mg).",
+        "Reference: < 200 mg (CL); IV > 200 mg (CL2).",
+        sep = " "
+      ),
       source_name = "Dose Category 1 / Dose Category 2"
     ),
     ROUTE_IV = list(

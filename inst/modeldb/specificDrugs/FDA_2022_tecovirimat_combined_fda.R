@@ -32,8 +32,11 @@ FDA_2022_tecovirimat_combined_fda <- function() {
       description = "Administered tecovirimat dose per administration",
       units = "mg",
       type = "continuous",
-      reference_category = "< 200 mg",
-      notes = "Combined with ROUTE_IV to apply binary >= 200 mg dose effects on CL (13.3 vs 14.2 L/h) and V2 (120 vs 173 L) for IV doses, and on oral bioavailability F (0.373 vs 0.438) for oral doses, per FDA NDA 208627 SUPPL-7 Section 3.3.4.2 (review pp. 60-61) and Table 19.",
+      notes = paste(
+        "Combined with ROUTE_IV to apply binary >= 200 mg dose effects on CL (13.3 vs 14.2 L/h) and V2 (120 vs 173 L) for IV doses, and on oral bioavailability F (0.373 vs 0.438) for oral doses, per FDA NDA 208627 SUPPL-7 Section 3.3.4.2 (review pp. 60-61) and Table 19.",
+        "Reference: < 200 mg.",
+        sep = " "
+      ),
       source_name = "<200 mg / >=200 mg IV or oral dose"
     ),
     ROUTE_IV = list(

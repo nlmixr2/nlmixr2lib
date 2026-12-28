@@ -25,6 +25,7 @@ Morse_2020_dexmedetomidine <- function() {
       description = "Fat-free mass",
       units = "kg",
       type = "continuous",
+      no_reference = "Fat-free mass enters as the sum FFM + ffat * fat of a normal-fat-mass size descriptor; the model has no reference value of it.",
       reference_category = NULL,
       notes = "Size descriptor for every clearance (NFM with FFATCL = 0 FIX, so NFM_CL = FFM) and the fat-free part of the volume NFM. Standard value 56.1 kg, the FFM of a 70 kg, 1.76 m male (Section 2.3.2). In the source data FFM was measured by DXA in the Cortinez and Rolle adults, predicted with the Al-Sallami paediatric equations (Eqs. 9-10) for the pooled Potts children and with the Janmahasatian adult equations (Eqs. 11-12) for the Talke adults. Supply measured FFM where available, otherwise one of those predictions.",
       source_name = "FFM"

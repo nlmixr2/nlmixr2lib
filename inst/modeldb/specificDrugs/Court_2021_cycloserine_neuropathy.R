@@ -58,8 +58,11 @@ Court_2021_cycloserine_neuropathy <- function() {
       description = "Daily prophylactic pyridoxine dose",
       units = "mg",
       type = "continuous",
-      reference_category = "150 mg daily",
-      notes = "The fit is a categorical contrast of 200 mg versus 150 mg daily (Table 3, 150 mg = 'Ref.'); every participant with a known dose received one of these two (Table 1: 200 mg in 12, 150 mg in 121). The model applies the 200 mg hazard ratio to any dose >= 200 mg and the reference to any lower dose, so doses other than 150 and 200 mg are extrapolation. When the dose is unknown set DOSE_PYRIDOXINE_MISSING = 1 and DOSE_PYRIDOXINE_MG to any value below 200.",
+      notes = paste(
+        "The fit is a categorical contrast of 200 mg versus 150 mg daily (Table 3, 150 mg = 'Ref.'); every participant with a known dose received one of these two (Table 1: 200 mg in 12, 150 mg in 121). The model applies the 200 mg hazard ratio to any dose >= 200 mg and the reference to any lower dose, so doses other than 150 and 200 mg are extrapolation. When the dose is unknown set DOSE_PYRIDOXINE_MISSING = 1 and DOSE_PYRIDOXINE_MG to any value below 200.",
+        "Reference: 150 mg daily.",
+        sep = " "
+      ),
       source_name = "Pyridoxine dose"
     ),
     DOSE_PYRIDOXINE_MISSING = list(

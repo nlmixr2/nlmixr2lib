@@ -50,7 +50,6 @@ Hekman_2021_oxytetracycline_cattle_steer_pbpk <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      reference_value = 400,
       notes = paste(
         "Scales total cardiac output (Q_co = qc * WT), every compartment",
         "volume (V_i = fvol_i * WT, assuming tissue density 1 kg/L), and the",
@@ -58,7 +57,8 @@ Hekman_2021_oxytetracycline_cattle_steer_pbpk <- function() {
         "(total renal clearance = Kel1 * WT = 1.188 * WT^0.53 L/h). This file",
         "carries the Table 6 physiological parameter set for steers weighing",
         ">200 kg (simulated at 400 kg / 54 weeks old in Figures 5-8 and Table",
-        "7; calibrated to 396 kg steers in Achenbach 2000)."
+        "7; calibrated to 396 kg steers in Achenbach 2000).",
+        "Reference value: 400 kg."
       ),
       source_name = "BW"
     )

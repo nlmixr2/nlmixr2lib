@@ -30,16 +30,22 @@ MarcoArino_2022_remifentanil_movement <- function() {
       description = "Normalized intensity of the applied electrical tetanic noxious stimulus",
       units = "(unitless)",
       type = "continuous",
-      reference_category = "0 (no stimulation); 1 (standard 60 mA, 5 s forearm tetanic stimulus)",
-      notes = "Time-varying step input: 1 during the 5 s, 60 mA tetanic stimulus applied to the volar forearm and 0 otherwise (Equations 2 and 9; Supplementary material 3). Scaled to 0.8 (wound closure) or 1.2 (laryngoscopy/intubation) in the paper's clinical applicability simulations.",
+      notes = paste(
+        "Time-varying step input: 1 during the 5 s, 60 mA tetanic stimulus applied to the volar forearm and 0 otherwise (Equations 2 and 9; Supplementary material 3). Scaled to 0.8 (wound closure) or 1.2 (laryngoscopy/intubation) in the paper's clinical applicability simulations.",
+        "Reference: 0 (no stimulation); 1 (standard 60 mA, 5 s forearm tetanic stimulus).",
+        sep = " "
+      ),
       source_name = "STIM"
     ),
     PDV = list(
       description = "Reflex movement grade recorded at the immediately preceding second (first-order Markov state)",
       units = "(count)",
       type = "count",
-      reference_category = "0 (absence of movement at the preceding second)",
-      notes = "Discrete ordinal movement grade (0 = none, 1 = one limb, 2 = two or three limbs, 3 = whole body) observed 1 s earlier (source column PDV in SM 3, PSDV in SM 4). Selects proportional-odds transitions from grade 0 versus stay-at-k or return-to-0 transitions from grades k = 1, 2, 3. In sequential simulation, PDV must be updated at each 1 s step from the previously simulated movement grade; see the vignette.",
+      notes = paste(
+        "Discrete ordinal movement grade (0 = none, 1 = one limb, 2 = two or three limbs, 3 = whole body) observed 1 s earlier (source column PDV in SM 3, PSDV in SM 4). Selects proportional-odds transitions from grade 0 versus stay-at-k or return-to-0 transitions from grades k = 1, 2, 3. In sequential simulation, PDV must be updated at each 1 s step from the previously simulated movement grade; see the vignette.",
+        "Reference: 0 (absence of movement at the preceding second).",
+        sep = " "
+      ),
       source_name = "PDV"
     )
   )

@@ -54,7 +54,6 @@ Goyal_2022_eCD4Ig_pkada <- function() {
 
   covariateData <- list(
     WT = list(
-      covariate = "WT",
       description = "Body weight, used only to set blood volume fb = 60 * WT (mL)",
       units = "kg",
       source_name = "W",

@@ -23,24 +23,33 @@ Baaz_2022_binimetinib_encorafenib_ribociclib_mouse <- function() {
       description = "Unbound binimetinib peak plasma concentration, held constant over the treatment period",
       units = "ug/mL",
       type = "continuous",
-      reference_category = "n/a (set to 0 for records without binimetinib)",
-      notes = "Baaz 2022 Table 1: 0.02 ug/mL for 10 mg/kg twice daily in mouse (total 1.2 x fu 0.015) and for the clinical 45 mg twice-daily regimen (total 0.6 x fu 0.03).",
+      notes = paste(
+        "Baaz 2022 Table 1: 0.02 ug/mL for 10 mg/kg twice daily in mouse (total 1.2 x fu 0.015) and for the clinical 45 mg twice-daily regimen (total 0.6 x fu 0.03).",
+        "Reference: n/a (set to 0 for records without binimetinib).",
+        sep = " "
+      ),
       source_name = "Cmax,u (C_Bini)"
     ),
     AUCU_ENCORAFENIB = list(
       description = "Unbound encorafenib daily AUC, held constant over the treatment period",
       units = "ug*h/mL",
       type = "continuous",
-      reference_category = "n/a (set to 0 for records without encorafenib)",
-      notes = "Baaz 2022 Table 1: 0.6 for 20 mg/kg once daily in mouse (total 14 x fu 0.042); 0.92 and 1.15 for the clinical 300 mg and 450 mg once-daily regimens (fu 0.14). Table 1 prints these with units ug/mL, but the Supplementary Information derives them as daily AUCs (ug*h/mL).",
+      notes = paste(
+        "Baaz 2022 Table 1: 0.6 for 20 mg/kg once daily in mouse (total 14 x fu 0.042); 0.92 and 1.15 for the clinical 300 mg and 450 mg once-daily regimens (fu 0.14). Table 1 prints these with units ug/mL, but the Supplementary Information derives them as daily AUCs (ug*h/mL).",
+        "Reference: n/a (set to 0 for records without encorafenib).",
+        sep = " "
+      ),
       source_name = "Cavg,u (C_Enco)"
     ),
     AUCU_RIBOCICLIB = list(
       description = "Unbound ribociclib daily AUC, held constant over the treatment period",
       units = "ug*h/mL",
       type = "continuous",
-      reference_category = "n/a (set to 0 for records without ribociclib)",
-      notes = "Baaz 2022 Table 1: 3.2 for 250 mg/kg once daily in mouse (total 16 x fu 0.2); 1.2 for the clinical 200 mg once-daily regimen (total 4 x fu 0.3). Table 1 prints these with units ug/mL, but the Supplementary Information derives them as daily AUCs (ug*h/mL).",
+      notes = paste(
+        "Baaz 2022 Table 1: 3.2 for 250 mg/kg once daily in mouse (total 16 x fu 0.2); 1.2 for the clinical 200 mg once-daily regimen (total 4 x fu 0.3). Table 1 prints these with units ug/mL, but the Supplementary Information derives them as daily AUCs (ug*h/mL).",
+        "Reference: n/a (set to 0 for records without ribociclib).",
+        sep = " "
+      ),
       source_name = "Cavg,u (C_Ribo)"
     ),
     TUM_BRAF_MUT = list(

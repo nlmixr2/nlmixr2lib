@@ -31,8 +31,11 @@ FDA_2022_tecovirimat_iv <- function() {
       description = "Administered intravenous tecovirimat dose per administration",
       units = "mg",
       type = "continuous",
-      reference_category = "< 200 mg",
-      notes = "Used as a binary threshold indicator (DOSE >= 200 mg vs < 200 mg) per FDA NDA 208627 SUPPL-7 Table 14 (review p. 43). Doses >= 200 mg reduce typical CL by approximately 23% (12.8 vs 16.6 L/h) and typical V2 by approximately 41% (147.4 vs 250.8 L).",
+      notes = paste(
+        "Used as a binary threshold indicator (DOSE >= 200 mg vs < 200 mg) per FDA NDA 208627 SUPPL-7 Table 14 (review p. 43). Doses >= 200 mg reduce typical CL by approximately 23% (12.8 vs 16.6 L/h) and typical V2 by approximately 41% (147.4 vs 250.8 L).",
+        "Reference: < 200 mg.",
+        sep = " "
+      ),
       source_name = "Dose (mg BID)"
     )
   )
