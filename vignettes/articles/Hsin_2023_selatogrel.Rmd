@@ -1,0 +1,488 @@
+---
+title: "Selatogrel switching to oral P2Y12 antagonists (Hsin 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Selatogrel switching to oral P2Y12 antagonists (Hsin 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+```{r model}
+mod <- readModelDb("Hsin_2023_selatogrel")
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(mod)$reference`
+* Description: `r rxode2::rxode2(mod)$description`
+* Article: <https://doi.org/10.3390/biom13091365> (open access)
+
+Hsin 2023 fitted no new data. It took the semi-mechanistic selatogrel model
+of Henrich 2021 (packaged as `Henrich_2021_selatogrel`; see that article for
+the base model's derivation and validation) and simulated ten switching
+scenarios for a typical patient: 16 mg selatogrel s.c. or placebo at the onset
+of symptoms of acute myocardial infarction, a 600 mg clopidogrel loading dose
+4 or 12 h later, and then ticagrelor, prasugrel or clopidogrel (Table 1). To
+handle ticagrelor given on top of a competitive antagonist, the authors
+extended the receptor model (Figure A1) with three **ternary complexes**, in
+which ticagrelor and selatogrel, the clopidogrel active metabolite or the
+prasugrel active metabolite are bound to the same receptor:
+
+* ticagrelor binds the selatogrel, clopidogrel and prasugrel complexes at the
+  allosteric rate `kTi`, and selatogrel, the clopidogrel active metabolite and
+  the prasugrel active metabolite bind the ticagrelor complex at `kSel`,
+  `kClo` and `kPr`;
+* the selatogrel/ticagrelor complex loses ticagrelor at `koffTi2` (back to the
+  selatogrel complex) and selatogrel at `koffSel2` (back to the ticagrelor
+  complex);
+* the clopidogrel/ticagrelor and prasugrel/ticagrelor complexes lose
+  ticagrelor at `koffTi` (the two active metabolites bind irreversibly);
+* every complex turns over with the receptor at `kout`.
+
+In Henrich 2021, ticagrelor binding converts the selatogrel complex directly
+into the ticagrelor complex; the ternary complexes replace that step.
+
+The paper prints neither equations nor values for the extension. Its
+Discussion states that the binding kinetics with both compounds bound are
+proportional to those without, so `koffSel2 = f * koffSel` and
+`koffTi2 = f * koffTi` with one factor `f`
+(`lkoff_ternary_ratio = log(f)`). The value of `f` is not printed. The
+maintainers back-solved it from Table 2 (section "Back-solving the
+ternary-complex factor" below): `f = 5`.
+
+# Population
+
+Hsin 2023 simulated one reference subject: 70 kg, a naive baseline of 200
+P2Y12 reaction units (PRU) and no background P2Y12 therapy (Methods). The
+remaining covariates of the Henrich 2021 model are set to its reference: 60
+years, male, not of Black or Asian race, no CYP3A modulators, and no acute
+myocardial infarction indicator (`DIS_ACS = 0`, because the Discussion states
+that the simulations used the models for healthy subjects). The `population`
+metadata of the model records the Henrich 2021 analysis dataset that the
+parameters came from: 545 subjects in 6 studies, healthy subjects and
+patients with coronary artery disease or acute myocardial infarction.
+
+# Source trace
+
+| Element | Source |
+|---|---|
+| Selatogrel PK, receptor-binding PD, PRU signal, IIV and residual error | Henrich 2021 Table 2, carried unchanged (see `Henrich_2021_selatogrel`) |
+| Clopidogrel, prasugrel and ticagrelor literature PK | Henrich 2021 Supplementary Material Monolix code |
+| Ternary complexes and their rate constants (`kTi`, `kSel`, `kClo`, `kPr`, `koffSel2`, `koffTi2`, `koffTi`, `kout`) | Hsin 2023 Figure A1 |
+| Cumulative-effect inputs (selatogrel, ticagrelor, clopidogrel, prasugrel, selatogrel/ticagrelor and prasugrel/ticagrelor complexes) | Hsin 2023 Figure A1 (`kCum` arrows) |
+| `fkSel`, `fkPr` act on binding to the free receptor | Hsin 2023 Figure A1 (the `fkSel` and `fkPr` arrows point at the free-receptor binding arrows only) |
+| `koffSel2 / koffSel = koffTi2 / koffTi` | Hsin 2023 Discussion ("proportional") |
+| `lkoff_ternary_ratio = log(5)` | Not printed; back-solved from Hsin 2023 Table 2, scenarios 1A-4A |
+| Reference subject (70 kg, naive PRU 200) | Hsin 2023 Methods |
+| Scenarios | Hsin 2023 Table 1 and Figure 1 |
+| IPA every 0.1 h to 72 h; maximum IPA and hours above 80% per dosing interval | Hsin 2023 Methods; Table 2 |
+
+# Event-table helpers
+
+The model has two `~` endpoints (`Cc` and `PRU`), so every observation record
+carries `dvid = 1L` together with `cmt = "central"`; both observables and
+`IPA` come back on every solved row. Clopidogrel and prasugrel enter their
+depots as zero-order inputs of modelled duration (`rate = -2`).
+
+`DOSE_CLOPIDOGREL_MG` and `DOSE_PRASUGREL_MG` are per-administration
+covariates. Every record carries the value of the most recent administration
+of that drug (doses sorted before observations at the same time, then filled
+down), and the solves use `covsInterpolation = "locf"`. No dose is lagged.
+
+```{r helpers}
+ref_cov <- data.frame(
+  WT = 70, AGE = 60, BL_PRU = 200, DIS_ACS = 0, SEXF = 0, RACE_BLACK = 0,
+  RACE_ASIAN = 0, CONMED_CYP3A4_INH = 0, CONMED_CYP3A4_IND = 0
+)
+obs_times <- round(seq(0, 72, by = 0.1), 1)
+
+# Table 1 scenarios. clo_time: clopidogrel loading dose; then the follow-on
+# drug from first_time every tau hours to 72 h, the first dose being ld_mg.
+scenarios <- tibble::tribble(
+  ~scenario, ~clo_time, ~drug, ~first_time, ~ld_mg, ~md_mg, ~tau,
+  "1A", 4, "ticagrelor", 16, 90, 90, 12,
+  "1B", 4, "prasugrel", 16, 10, 10, 24,
+  "2A", 12, "ticagrelor", 24, 90, 90, 12,
+  "2B", 12, "prasugrel", 24, 10, 10, 24,
+  "3A", 4, "ticagrelor", 16, 180, 90, 12,
+  "3B", 4, "prasugrel", 16, 60, 10, 24,
+  "4A", 12, "ticagrelor", 24, 180, 90, 12,
+  "4B", 12, "prasugrel", 24, 60, 10, 24,
+  "5", 4, "clopidogrel", 16, 75, 75, 24,
+  "6", 12, "clopidogrel", 24, 75, 75, 24
+)
+
+fill_down <- function(x, init) {
+  for (i in seq_along(x)) {
+    if (is.na(x[i])) {
+      x[i] <- init
+    } else {
+      init <- x[i]
+    }
+  }
+  x
+}
+
+# clo_md_label: the DOSE_CLOPIDOGREL_MG value carried by the 75 mg clopidogrel
+# maintenance doses (600 selects the loading-dose absorption parameters).
+make_scenario <- function(id, sc, selatogrel, clo_md_label = 600) {
+  depot <- c(ticagrelor = "depot_ticagrelor", prasugrel = "depot_prasugrel",
+             clopidogrel = "depot_clopidogrel")[[sc$drug]]
+  follow_times <- seq(sc$first_time, 72, by = sc$tau)
+  follow_amt <- c(sc$ld_mg, rep(sc$md_mg, length(follow_times) - 1))
+  doses <- data.frame(
+    time = c(0, sc$clo_time, follow_times),
+    amt = c(16, 600, follow_amt),
+    cmt = c("depot", "depot_clopidogrel", rep(depot, length(follow_times))),
+    rate = c(0, -2, rep(if (sc$drug == "ticagrelor") 0 else -2, length(follow_times))),
+    clo = c(NA, 600, if (sc$drug == "clopidogrel") rep(clo_md_label, length(follow_times)) else rep(NA, length(follow_times))),
+    pras = c(NA, NA, if (sc$drug == "prasugrel") follow_amt else rep(NA, length(follow_times)))
+  )
+  if (!selatogrel) {
+    doses <- doses[-1, ]
+  }
+  doses$evid <- 1L
+  doses$dvid <- NA_integer_
+  obs <- data.frame(time = obs_times, amt = 0, cmt = "central", rate = 0,
+                    clo = NA, pras = NA, evid = 0L, dvid = 1L)
+  out <- rbind(doses, obs)
+  out <- out[order(out$time, -out$evid), ]
+  out$DOSE_CLOPIDOGREL_MG <- fill_down(out$clo, 0)
+  out$DOSE_PRASUGREL_MG <- fill_down(out$pras, 0)
+  out$clo <- NULL
+  out$pras <- NULL
+  out$id <- id
+  out$scenario <- sc$scenario
+  out$arm <- if (selatogrel) "selatogrel" else "placebo"
+  cbind(out, ref_cov[rep(1, nrow(out)), , drop = FALSE])
+}
+
+all_scenarios <- function(clo_md_label = 600) {
+  grid <- expand.grid(i = seq_len(nrow(scenarios)), selatogrel = c(TRUE, FALSE))
+  do.call(rbind, lapply(seq_len(nrow(grid)), function(k) {
+    make_scenario(k, scenarios[grid$i[k], ], grid$selatogrel[k], clo_md_label)
+  }))
+}
+
+mod_typical <- rxode2::zeroRe(mod, "omega")
+
+# Typical-value solves of several subjects: rxode2 warns that a multi-subject
+# simulation has no omega, which is the intent here.
+solve_typical <- function(model, events, ...) {
+  withCallingHandlers(
+    rxode2::rxSolve(model, events, addlKeepsCov = FALSE, covsInterpolation = "locf",
+                    keep = c("scenario", "arm"), ...),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  ) |>
+    as.data.frame()
+}
+
+# Maximum IPA and hours with IPA > 80% in each dosing interval of the
+# follow-on drug, on the 0.1-h grid. An interval is [start, start + tau); the
+# last one is cut at 72 h and then includes 72 h.
+interval_metrics <- function(sim) {
+  sim |>
+    inner_join(scenarios, by = "scenario") |>
+    group_by(scenario, arm) |>
+    group_modify(function(d, key) {
+      starts <- seq(d$first_time[1], 72, by = d$tau[1])
+      bind_rows(lapply(seq_along(starts), function(k) {
+        end <- starts[k] + d$tau[1]
+        w <- d[d$time >= starts[k] - 1e-9 & (d$time < end - 1e-9 | (end > 72 & d$time <= 72 + 1e-9)), ]
+        tibble(interval = k - 1L, start = starts[k], complete = end <= 72 + 1e-9,
+               max_ipa = max(w$IPA), h80 = sum(w$IPA > 80) * 0.1)
+      }))
+    }) |>
+    ungroup()
+}
+```
+
+```{r solve}
+events <- all_scenarios()
+sim <- solve_typical(mod_typical, events)
+stopifnot(!anyNA(sim$IPA), nrow(sim) == 20 * length(obs_times))
+```
+
+# Replicate Figure 2: IPA over 72 h in each scenario
+
+```{r figure-2, fig.height = 9}
+ggplot(sim, aes(time, IPA, linetype = arm)) +
+  geom_line(colour = "steelblue") +
+  geom_hline(yintercept = 80) +
+  facet_wrap(~ paste("Scenario", scenario), ncol = 2) +
+  scale_x_continuous(breaks = seq(0, 72, 12)) +
+  scale_linetype_manual(values = c(selatogrel = "solid", placebo = "dashed")) +
+  labs(x = "Time (h)", y = "IPA (%)", linetype = "Time-0 treatment",
+       caption = "Replicates Figure 2 of Hsin 2023 (typical subject).")
+```
+
+# Replicate Table 2: maximum IPA and time above 80% per dosing interval
+
+Table 2 reports the selatogrel arm. The interval index counts doses of the
+follow-on drug (0 = its first dose, which is a loading dose in scenarios
+3A-4B and the first maintenance dose otherwise). Intervals that start at 72 h
+are a single time point; intervals cut at 72 h are compared on the maximum
+only, because the paper's hours above 80% for them are given as complete
+12-h intervals.
+
+```{r table-2}
+published <- tibble::tribble(
+  ~scenario, ~interval, ~max_pub, ~h80_pub,
+  "1A", 0, 86.4, 7.5, "1A", 1, 92.8, 11.7, "1A", 2, 94.9, 12.0, "1A", 3, 95.7, 12.0, "1A", 4, 96.0, 12.0,
+  "1B", 0, 80.8, 1.7, "1B", 1, 97.8, 23.4, "1B", 2, 99.6, 24.0,
+  "2A", 0, 89.6, 10.6, "2A", 1, 95.3, 12.0, "2A", 2, 96.7, 12.0, "2A", 3, 97.1, 12.0, "2A", 4, 92.7, 12.0,
+  "2B", 0, 88.7, 18.0, "2B", 1, 99.1, 23.7, "2B", 2, 91.9, 24.0,
+  "3A", 0, 96.2, 11.3, "3A", 1, 96.1, 12.0, "3A", 2, 96.1, 12.0, "3A", 3, 96.2, 12.0,
+  "3B", 0, 100.0, 23.6, "3B", 1, 99.9, 24.0, "3B", 2, 99.8, 24.0,
+  "4A", 0, 97.3, 11.4, "4A", 1, 97.5, 12.0, "4A", 2, 97.5, 12.0, "4A", 3, 97.4, 12.0, "4A", 4, 93.4, 12.0,
+  "4B", 0, 100.0, 23.6, "4B", 1, 99.9, 24.0, "4B", 2, 94.8, 24.0,
+  "5", 0, 50.7, 0.0, "5", 1, 19.0, 0.0, "5", 2, 23.5, 0.0,
+  "6", 0, 37.4, 0.0, "6", 1, 28.8, 0.0, "6", 2, 26.5, 0.0
+) |>
+  mutate(interval = as.integer(interval))
+
+metrics <- interval_metrics(sim)
+table2 <- metrics |>
+  dplyr::filter(arm == "selatogrel") |>
+  inner_join(published, by = c("scenario", "interval")) |>
+  mutate(max_diff = max_ipa - max_pub,
+         h80_diff = if_else(complete, h80 - h80_pub, NA_real_))
+stopifnot(nrow(table2) == nrow(published))
+
+table2 |>
+  transmute(scenario, interval, start,
+            max_pub, max_ipa = round(max_ipa, 1),
+            h80_pub, h80 = if_else(complete, round(h80, 1), NA_real_)) |>
+  dplyr::rename("Scenario" = scenario, "Interval" = interval, "Start (h)" = start,
+                "Max IPA, Table 2 (%)" = max_pub, "Max IPA, simulated (%)" = max_ipa,
+                "IPA > 80%, Table 2 (h)" = h80_pub, "IPA > 80%, simulated (h)" = h80) |>
+  knitr::kable(caption = "Selatogrel arm: simulated vs Hsin 2023 Table 2.")
+```
+
+```{r table-2-check}
+full <- dplyr::filter(table2, complete)
+ticagrelor_rows <- dplyr::filter(full, grepl("A$", scenario))
+other_rows <- dplyr::filter(full, !grepl("A$", scenario))
+# Deterministic typical-subject ODE solves. The ticagrelor rows carry the
+# back-solved factor; the prasugrel and clopidogrel rows are the Henrich 2021
+# model alone.
+stopifnot(
+  nrow(ticagrelor_rows) == 16,
+  all(abs(ticagrelor_rows$max_diff) < 0.5),
+  all(abs(ticagrelor_rows$h80_diff) < 0.5),
+  all(abs(other_rows$max_diff) < 1.5),
+  all(abs(other_rows$h80_diff) < 1.5)
+)
+```
+
+Every interval of the ticagrelor scenarios 1A-4A agrees with Table 2 to within
+0.2 IPA points and 0.4 h. The prasugrel scenarios (1B-4B) are within about 1
+IPA point and 1.3 h; they do not involve ticagrelor, so the extension does not
+affect them. Clopidogrel scenarios 5 and 6 match to 0.2 points, given the
+convention below.
+
+## The clopidogrel maintenance doses
+
+The Henrich 2021 literature PK of clopidogrel (Ernest 2008) has two parameter
+sets: the loading dose (bioavailability 0.491 relative to maintenance,
+formation rate constant 1.86 1/h) and the 75 mg maintenance dose (1 and
+3.93 1/h); the packaged model selects them through `DOSE_CLOPIDOGREL_MG`.
+Table 2 for scenarios 5 and 6 is reproduced only when the 75 mg maintenance
+doses take the **loading-dose** parameters, so the simulations above set
+`DOSE_CLOPIDOGREL_MG = 600` on those records. With the maintenance parameter
+set, IPA during clopidogrel maintenance is much higher than the paper's:
+
+```{r clopidogrel-md}
+sim_md <- solve_typical(mod_typical, all_scenarios(clo_md_label = 75) |>
+                          dplyr::filter(scenario %in% c("5", "6")))
+interval_metrics(sim_md) |>
+  dplyr::filter(arm == "selatogrel", complete) |>
+  inner_join(published, by = c("scenario", "interval")) |>
+  transmute(scenario, interval, max_pub, max_ipa = round(max_ipa, 1)) |>
+  dplyr::rename("Scenario" = scenario, "Interval" = interval,
+                "Max IPA, Table 2 (%)" = max_pub,
+                "Max IPA, maintenance parameter set (%)" = max_ipa) |>
+  knitr::kable(caption = "Scenarios 5 and 6 with the clopidogrel maintenance-dose parameters.")
+```
+
+# Back-solving the ternary-complex factor
+
+Without the ternary complexes, the Henrich 2021 model predicts a maximum IPA
+of 79.2% over the first ticagrelor maintenance interval of scenario 1A,
+against 86.4% in Table 2. The factor `f` was chosen to minimise the sum of
+squared differences in maximum IPA over the 16 complete intervals of scenarios
+1A-4A in Table 2. The least-squares optimum is 5.03; the model uses `f = 5`,
+whose sum of squares is the same to three decimals. The profile:
+
+```{r f-profile}
+ticagrelor_events <- dplyr::filter(events, grepl("A$", scenario), arm == "selatogrel")
+profile_f <- function(f) {
+  s <- solve_typical(mod_typical, ticagrelor_events,
+                     params = c(lkoff_ternary_ratio = log(f)))
+  interval_metrics(s) |>
+    inner_join(published, by = c("scenario", "interval")) |>
+    dplyr::filter(complete) |>
+    summarise(f = f, n = n(), sse = sum((max_ipa - max_pub)^2),
+              max_1A_first = max_ipa[scenario == "1A" & interval == 0])
+}
+f_profile <- bind_rows(lapply(c(1, 2, 5, 10, 50), profile_f))
+f_profile |>
+  mutate(sse = round(sse, 2), max_1A_first = round(max_1A_first, 1)) |>
+  dplyr::rename("f" = f, "Intervals" = n, "Sum of squares" = sse,
+                "1A first interval max IPA (%)" = max_1A_first) |>
+  knitr::kable(caption = "Fit to Table 2 scenarios 1A-4A against the factor f (Table 2: 86.4%).")
+stopifnot(
+  all(f_profile$n == 16),
+  f_profile$sse[f_profile$f == 5] == min(f_profile$sse)
+)
+```
+
+# Replicate Figure 3: IPA during the first 12 h
+
+Figure 3 shows the distribution of the typical subject's IPA over the grid
+times of the first 12 h, by time-0 treatment. Before the clopidogrel loading
+dose the placebo arm sits at 0% (scenarios 2A-4B, clopidogrel at 12 h); after
+a loading dose at 4 h it approaches about 50%. Selatogrel holds IPA between
+about 60% and 100%.
+
+```{r figure-3, fig.height = 6}
+first12 <- sim |>
+  dplyr::filter(time > 0, time <= 12, scenario %in% c("1A", "1B", "2A", "2B", "3A", "3B", "4A", "4B"))
+ggplot(first12, aes(IPA, fill = arm)) +
+  geom_density(alpha = 0.6, bw = 1.5) +
+  facet_wrap(~ paste("Scenario", scenario), ncol = 2) +
+  scale_x_continuous(limits = c(0, 100), breaks = seq(0, 100, 10)) +
+  labs(x = "IPA during the first 12 h (%)", y = NULL, fill = "Time-0 treatment",
+       caption = "Replicates Figure 3 of Hsin 2023 (typical subject).")
+
+first12_summary <- first12 |>
+  dplyr::filter(time >= 1) |>
+  group_by(scenario, arm) |>
+  summarise(min_ipa = min(IPA), max_ipa = max(IPA), .groups = "drop")
+stopifnot(
+  # Selatogrel keeps IPA above 60% from 1 h to 12 h in every scenario
+  # (Figure 3: the selatogrel density starts at about 62%).
+  all(first12_summary$min_ipa[first12_summary$arm == "selatogrel"] > 60)
+)
+```
+
+# Variability around the typical scenario
+
+Hsin 2023 simulated the typical subject only. For context, the packaged model
+keeps the Henrich 2021 between-subject variability; a cohort of 200 simulated
+subjects for scenario 1A shows the spread around the typical curve.
+
+```{r vpc}
+vpc_events <- bind_rows(lapply(seq_len(200), function(i) {
+  e <- make_scenario(i, scenarios[scenarios$scenario == "1A", ], TRUE)
+  e[e$evid == 1 | e$time %% 1 == 0, ]
+}))
+rxode2::rxSetSeed(20230913)
+vpc <- rxode2::rxSolve(mod, vpc_events, addlKeepsCov = FALSE, covsInterpolation = "locf",
+                       returnType = "data.frame")
+stopifnot(!anyNA(vpc$IPA))
+vpc_summary <- vpc |>
+  group_by(time) |>
+  summarise(p05 = quantile(IPA, 0.05), p50 = median(IPA), p95 = quantile(IPA, 0.95),
+            .groups = "drop")
+typical_1A <- dplyr::filter(sim, scenario == "1A", arm == "selatogrel")
+ggplot(vpc_summary, aes(time)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "steelblue", alpha = 0.3) +
+  geom_line(aes(y = p50), colour = "steelblue") +
+  geom_line(data = typical_1A, aes(y = IPA), linetype = "dashed") +
+  geom_hline(yintercept = 80) +
+  scale_x_continuous(breaks = seq(0, 72, 12)) +
+  labs(x = "Time (h)", y = "IPA (%)",
+       caption = "Scenario 1A: 5th-95th percentiles and median of 200 subjects; dashed, typical subject.")
+```
+
+# PKNCA: selatogrel exposure in the simulated cohort
+
+Hsin 2023 reports no concentration metrics. The selatogrel AUC over 48 h of
+the scenario 1A cohort is compared with the Henrich 2021 reference-subject
+median printed in that paper's Figure 3 (1572 ng*h/mL), which the base model
+reproduces.
+
+```{r pknca}
+sim_nca <- vpc |>
+  dplyr::filter(!is.na(Cc), time <= 48) |>
+  transmute(id, time, Cc, treatment = "selatogrel 16 mg s.c.")
+dose_nca <- vpc_events |>
+  dplyr::filter(evid == 1, cmt == "depot") |>
+  transmute(id, time, amt, treatment = "selatogrel 16 mg s.c.")
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_nca, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = 48, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = tibble::tibble(treatment = "selatogrel 16 mg s.c.", auclast = 1572),
+  by = "treatment",
+  params = "auclast",
+  units = c(auclast = "ng*h/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Median selatogrel AUC0-48h: simulated vs Henrich 2021 Figure 3.")
+
+auc_median <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  summarise(m = median(PPORRES)) |>
+  pull(m)
+# Median of 200 log-normal subjects (CL CV about 30%): Monte-Carlo SE of the
+# median about 3%.
+stopifnot(abs(auc_median / 1572 - 1) < 0.12)
+```
+
+# Assumptions and deviations
+
+- **The ternary-complex factor is back-solved, not printed.** Neither the
+  values of `koffSel2` and `koffTi2` nor the extension's equations appear in
+  the paper, its appendix or any supplement. The Discussion's statement that
+  the kinetics with both compounds bound are proportional to those without is
+  read as one shared factor `f`, and `f = 5` was back-solved from Table 2
+  scenarios 1A-4A (least-squares optimum 5.03). Treat `f` as a calibrated
+  value: the authors' own value may differ, and the fit of the other
+  structural choices below was made with it.
+- **Topology read from Figure A1.** The ODEs follow the arrows of Figure A1:
+  the selatogrel/ticagrelor complex returns to the selatogrel complex at
+  `koffTi2` and to the ticagrelor complex at `koffSel2`. The cumulative-effect
+  modulation `fkSel` and `fkPr` multiplies binding to the free receptor only;
+  binding of selatogrel or the prasugrel active metabolite to the ticagrelor
+  complex uses the bare `kSel` and `kPr`, as drawn. Applying `fkSel` there as
+  well, with `f = 5`, raises the 1A first-interval maximum to about 91% (Table
+  2: 86.4%).
+- **Cumulative-effect inputs.** Figure A1 draws `kCum` inputs from every
+  complex except the clopidogrel/ticagrelor complex, and the model follows the
+  figure. Adding that complex changes no Table 2 value by 0.1 point.
+- **Clopidogrel maintenance doses** take the loading-dose absorption
+  parameters in these simulations (`DOSE_CLOPIDOGREL_MG = 600` on the 75 mg
+  records), because that is what reproduces Table 2 for scenarios 5 and 6. The
+  packaged model keeps the Henrich 2021 switch, so a user who supplies the
+  actual dose of 75 mg gets the maintenance parameter set of Ernest 2008.
+- **Reference covariates.** Hsin 2023 states only body weight and naive
+  baseline PRU; the other covariates are at the Henrich 2021 reference values
+  (60 years, male, `DIS_ACS = 0`).
+- **Table 2 intervals.** Intervals are taken as `[start, start + tau)` on the
+  0.1-h grid. Rows whose interval starts at 72 h (2A and 4A after the fourth
+  and fifth doses, 2B and 4B after the last dose) and rows cut at 72 h are
+  compared on the maximum only; their Table 2 hours above 80% are printed as
+  complete intervals.
+- **Between-subject variability and residual error** are those of Henrich
+  2021, carried unchanged; Hsin 2023 simulated the typical subject only.
+- No erratum or correction notice was found for this article (checked
+  2026-12-12).

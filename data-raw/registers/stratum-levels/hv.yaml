@@ -1,0 +1,71 @@
+names:
+- hv
+- patient
+type_qualifier: population
+role: Subgroup of a parameter or residual error estimated separately in healthy volunteers
+  (`hv`, `DIS_HEALTHY` = 1) and in patients (`patient`). `patient` is the disease
+  population of the paper, whichever disease it is; the indicator that selects it
+  (`DIS_HEALTHY`, `DIS_MM`, `DIS_RA`, a study indicator) names the disease.
+source_aliases:
+- alias: HV
+  note: '`HV` / `HNP` / `healthy` / `Hv`; `PT` / `Pat` / `patients`, or the disease
+    (`PAH`, `MM`, `RA`, `Disease`).'
+  from: header
+- alias: HNP
+  note: '`HV` / `HNP` / `healthy` / `Hv`; `PT` / `Pat` / `patients`, or the disease
+    (`PAH`, `MM`, `RA`, `Disease`).'
+  from: header
+- alias: healthy
+  note: '`HV` / `HNP` / `healthy` / `Hv`; `PT` / `Pat` / `patients`, or the disease
+    (`PAH`, `MM`, `RA`, `Disease`).'
+  from: header
+- alias: Hv
+  note: '`HV` / `HNP` / `healthy` / `Hv`; `PT` / `Pat` / `patients`, or the disease
+    (`PAH`, `MM`, `RA`, `Disease`).'
+  from: header
+- alias: PT
+  note: '`HV` / `HNP` / `healthy` / `Hv`; `PT` / `Pat` / `patients`, or the disease
+    (`PAH`, `MM`, `RA`, `Disease`).'
+  from: header
+- alias: Pat
+  note: '`HV` / `HNP` / `healthy` / `Hv`; `PT` / `Pat` / `patients`, or the disease
+    (`PAH`, `MM`, `RA`, `Disease`).'
+  from: header
+- alias: patients
+  note: '`HV` / `HNP` / `healthy` / `Hv`; `PT` / `Pat` / `patients`, or the disease
+    (`PAH`, `MM`, `RA`, `Disease`).'
+  from: header
+- alias: PAH
+  note: '`HV` / `HNP` / `healthy` / `Hv`; `PT` / `Pat` / `patients`, or the disease
+    (`PAH`, `MM`, `RA`, `Disease`).'
+  from: header
+- alias: MM
+  note: '`HV` / `HNP` / `healthy` / `Hv`; `PT` / `Pat` / `patients`, or the disease
+    (`PAH`, `MM`, `RA`, `Disease`).'
+  from: header
+- alias: RA
+  note: '`HV` / `HNP` / `healthy` / `Hv`; `PT` / `Pat` / `patients`, or the disease
+    (`PAH`, `MM`, `RA`, `Disease`).'
+  from: header
+- alias: Disease
+  note: '`HV` / `HNP` / `healthy` / `Hv`; `PT` / `Pat` / `patients`, or the disease
+    (`PAH`, `MM`, `RA`, `Disease`).'
+  from: header
+example_models:
+- Li_2017_CC292.R
+- Ly_2023_cabozantinib.R
+- Mao_2012_vernakalant.R
+- Marathe_2023_belzutifan.R
+- Du_2025_repotrectinib.R
+- Maleki_2024_brepocitinib.R
+- Hughes_2022_brepocitinib.R
+- Walker_2023_efzofitimod.R
+- Li_2015_pomalidomide.R
+- Purohit_2023_ritlecitinib.R
+- Senek_2018_levodopa_carbidopa.R
+- Pohl_2022_linzagolix_e2.R
+notes: Ratified 2026-12-02. `hv` rather than `healthy`, matching the commonest source
+  spelling; a population split that is not healthy vs diseased (morbidly obese vs
+  normal weight, adult vs paediatric, a healthy animal) is not this stratifier.
+gloss: population stratum levels
+section: Stratum-suffixed parameters

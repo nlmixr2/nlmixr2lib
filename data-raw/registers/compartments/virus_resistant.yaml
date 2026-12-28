@@ -1,0 +1,20 @@
+names:
+- virus_resistant
+role: Free-virus / virion pool of the drug-resistant (mutant) strain in a two-strain
+  viral-dynamics model; produced by resistant-strain-infected cells plus a mutation
+  inflow from the drug-sensitive strain, cleared first-order. The plain `virus` compartment
+  carries the drug-sensitive (wild-type) strain, which dominates before treatment.
+source_aliases:
+- alias: Vr
+  note: '`Vr` -- Rong 2010 Eq. (1).'
+  from: header
+example_models: Rong_2010_telaprevir.R
+notes: Ratified by the maintainers 2026-12-24 (PMC3033690) alongside `infected_resistant`.
+  Mirrors the `virus` / `virus_noninfectious` pattern (base name = the pre-treatment-dominant
+  primary strain, suffixed sibling = the variant) rather than introducing a symmetric
+  `virus_sensitive`, so the single-strain canonical `virus` is reused for the wild-type
+  strain. The resistance axis is already spelled out across model classes (`tumor_sensitive`
+  / `tumor_resistant`, `bact_susceptible` / `bact_resistant`); this extends it to
+  the viral-dynamics `virus` pool.
+gloss: canonical drug-resistant free-virus / virion pool
+section: Radiation tumor-growth-inhibition states

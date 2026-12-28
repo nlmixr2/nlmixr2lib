@@ -1,0 +1,34 @@
+names:
+- LDH
+type: continuous
+scope: general
+units: U/L
+description: 'Serum lactate dehydrogenase activity (baseline or time-varying). General-purpose
+  marker of tissue / cellular turnover; in oncology PK analyses it is interpreted
+  as a disease-burden / cell-turnover proxy. Units: SI; canonical as of 2026-06-19;
+  IU/L is used interchangeably. Document per-model via `covariateData[[LDH]]$units`.'
+source_aliases:
+- alias: BLDH
+  note: '`BLDH` (baseline LDH) -- used in `Sanghavi_2020_ipilimumab.R`.'
+  from: bullet
+example_models:
+- Sanghavi_2020_ipilimumab.R
+- NA_NA_lidocaine.R
+- Sathe_2025b_sacituzumab_os.R
+- Papathanasiou_2026_belantamab_pfs.R
+- Papathanasiou_2026_belantamab_pfs_dreamm7.R
+- Papathanasiou_2026_belantamab_dor_dreamm7.R
+- Zhao_2024_relatlimab_full.R
+- Zhao_2024_relatlimab_final.R
+notes: 'Reference: used with power scaling `(LDH / ref)^exponent` or with an additive
+  linear-on-log form `exp(coef * (log(LDH) - log(ref)))` (algebraically equivalent
+  to `(log(LDH) / log(ref))^coef`). Reference values observed: 217 U/L (Sanghavi 2020).
+  Universal lab marker. Sanghavi 2020 log-transforms LDH because the distribution
+  is heavily right-skewed (range 74-6,245 U/L over a median of 217); other papers
+  may use a simple `(LDH/ref)^exponent` form. Document the functional form in `covariateData[[LDH]]$notes`.
+  When a paper supplies LDH already normalized to each laboratory''s upper limit of
+  normal (a unitless ratio rather than a U/L activity), use the sibling canonical
+  `LDHR` instead -- the two are NOT interchangeable, because `LDH` carries U/L units
+  and `LDHR` is dimensionless.'
+gloss: canonical for serum lactate dehydrogenase
+section: Renal-replacement-therapy (RRT) family -- section-header policy

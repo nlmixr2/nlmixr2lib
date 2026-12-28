@@ -136,7 +136,7 @@ Dickinson_2021_dolutegravir_motherinfant <- function() {
     label("Mother-to-breast-milk transfer rate constant kM-BM (1/h)") # Table 2 'kM-BM' = 0.0027 1/h (RSE 32.3%)
     lk_milk_central <- log(16.3)
     label("Breast-milk-to-mother transfer rate constant kBM-M (1/h)") # Table 2 'kBM-M' = 16.3 1/h (RSE 4.6%)
-    lvmilk <- fixed(log(0.125))
+    lv_milk <- fixed(log(0.125))
     label("Breast-milk compartment volume VBM (L)") # Table 2 'VBM' = 0.125 L (Fixed)
 
     # ---- Infant layer (Table 2, 'Infant (n = 22)') ----
@@ -182,7 +182,7 @@ Dickinson_2021_dolutegravir_motherinfant <- function() {
     k_fetal_central <- exp(lk_fetal_central)
     k_central_milk <- exp(lk_central_milk)
     k_milk_central <- exp(lk_milk_central)
-    vmilk <- exp(lvmilk)
+    v_milk <- exp(lv_milk)
 
     kmilkinf <- exp(lkmilkinf)
     kel_infant <- exp(lkel_infant + etalkel_infant)
@@ -220,7 +220,7 @@ Dickinson_2021_dolutegravir_motherinfant <- function() {
 
     # 6. Observations.
     Cfetal <- fetal
-    Cmilk <- milk / vmilk
+    Cmilk <- milk / v_milk
     Cinfant <- infant_central / vc_infant
 
     Cc ~ prop(propSd)

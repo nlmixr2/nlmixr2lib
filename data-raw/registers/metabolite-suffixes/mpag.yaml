@@ -1,0 +1,8 @@
+names:
+- mpag
+role: Mycophenolic acid glucuronide (MPAG, 7-O-glucuronide phase II metabolite of
+  mycophenolic acid produced by UGT1A9 and UGT2B7). Major plasma metabolite of mycophenolic
+  acid after MMF dosing in renal transplant recipients.
+example_models: deWinter_2009_mycophenolic_acid.R
+gloss: canonical mycophenolic acid glucuronide suffix
+section: Metabolite / sibling-drug / payload suffixes

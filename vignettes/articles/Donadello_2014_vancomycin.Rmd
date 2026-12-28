@@ -1,0 +1,419 @@
+---
+title: "Vancomycin (Donadello 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vancomycin (Donadello 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse   = TRUE,
+  comment    = "#>",
+  fig.width  = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r meta}
+mod <- readModelDb("Donadello_2014_vancomycin")
+mod_meta <- rxode2::rxode2(mod)$meta
+```
+
+* Citation: `r mod_meta$reference`
+* Description: `r mod_meta$description`
+* Article (DOI): <https://doi.org/10.1186/s13054-014-0632-8>
+
+This vignette validates the packaged `Donadello_2014_vancomycin` model, a
+two-compartment population PK model for continuous-infusion vancomycin in
+critically ill adults treated with or without extracorporeal membrane
+oxygenation (ECMO). It checks the model against the observed concentrations,
+individual clearance and volume, and AUC0-24 of Table 3, and against the dosing
+simulations of Figures 2 and 3.
+
+# Population
+
+Donadello 2014 is a retrospective matched-cohort study from the Department of
+Intensive Care of Erasme Hospital (Brussels, Belgium), January 2011 to May
+2012. Eleven adults who received continuous-infusion vancomycin while on ECMO
+(5 veno-arterial, 6 veno-venous) were matched 1:1 with 11 non-ECMO ICU patients
+on renal function, estimated body weight, SOFA score and age (Table 2). All
+patients had sepsis on the day vancomycin was started. Median (range) age was
+43 (19-59) years in the ECMO group and 55 (24-64) years in the controls;
+estimated weight was 70 kg in both groups (46-85 and 47-95 kg); 4/11 and 5/11
+were male. Seven patients in each group were on continuous renal replacement
+therapy (CRRT; CVVHDF or CVVHF), and the remaining four per group had a
+24-h urinary creatinine clearance of 64 (39-99) and 61 (46-109) mL/min.
+
+Vancomycin was given as a 35 mg/kg loading dose over 4 h followed by a
+continuous infusion whose daily dose depended on creatinine clearance (Table 1;
+14 mg/kg/day on CRRT), unchanged for the first 24 h. Serum samples were drawn
+at 4, 12 and 24 h after the start of therapy. The model was fitted in NONMEM
+7.2.0 (FOCE-I).
+
+The same information is available programmatically via
+`mod_meta$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Two-compartment model, zero-order input into central | n/a | Results, 'Population pharmacokinetic model building' |
+| `TVCL = CL * CL_CRRT * CL_NOCRRT` | n/a | Results equation (TVCL) and the sentence after it |
+| `lcl` (CL) | 3.7 L/h | Table 4, 'Model mean' |
+| `e_rrt_crrt_status_cl` (CL_CRRT) | 0.6 | Table 4 |
+| `e_nocrrt_cl` (CL_NOCRRT) | 1.0 | Table 4 |
+| `lvc` (Vc) | 31.8 L | Table 4 |
+| `lvp` (Vp) | 57.1 L | Table 4 |
+| `lq` (Q) | 3.6 L/h | Table 4 |
+| `etalcl` | 16.4% CV | Table 4, BSV |
+| `etalvc` | 47.0% CV | Table 4, BSV |
+| `etalvp` | 101.0% CV | Table 4, BSV |
+| No BSV on Q | n/a | Results, 'Population pharmacokinetic model building' |
+| `expSd` (exponential residual error) | 8.5% CV | Table 4, RUV |
+| Exponential variability model for BSV | n/a | Methods, 'PK data' |
+
+## Typical clearance by CRRT status
+
+```{r typical}
+ini_df <- rxode2::rxode2(mod)$iniDf
+th <- setNames(ini_df$est, ini_df$name)
+typ <- tibble(
+  `CRRT` = c("No", "Yes"),
+  `CL (L/h)` = c(
+    exp(th[["lcl"]]) * th[["e_nocrrt_cl"]],
+    exp(th[["lcl"]]) * th[["e_rrt_crrt_status_cl"]]
+  ),
+  `Vc + Vp (L)` = exp(th[["lvc"]]) + exp(th[["lvp"]])
+)
+knitr::kable(typ, digits = 2, caption = "Typical-value clearance and total volume of distribution.")
+stopifnot(
+  abs(typ$`CL (L/h)`[1] - 3.7) < 1e-8,
+  abs(typ$`CL (L/h)`[2] - 2.22) < 1e-8,
+  abs(typ$`Vc + Vp (L)`[1] - 88.9) < 1e-8
+)
+```
+
+# Virtual cohort
+
+The model carries one covariate, CRRT status. Two arms are simulated: patients
+on CRRT (200) and patients not on CRRT (115), so that the pooled cohort has the
+7:4 CRRT ratio of each study group. Body weight is drawn from a normal
+distribution with mean 70 kg and SD 12 kg truncated to the 46-95 kg range of
+Table 2; it sets the weight-based doses only. Each patient receives the study
+regimen: 35 mg/kg over 4 h, then a continuous infusion of 14 mg/kg/day on CRRT
+or 25 mg/kg/day without it (the Table 1 dose for a creatinine clearance of
+50-80 mL/min, which contains the 61-64 mL/min medians of Table 2).
+
+```{r cohort}
+set.seed(20141205)
+rxode2::rxSetSeed(20141205)
+
+arms <- tibble(
+  treatment = c("CRRT", "No CRRT"),
+  RRT_CRRT_STATUS = c(1L, 0L),
+  n = c(200L, 115L),
+  md_mgkg = c(14, 25)
+)
+cov_df <- arms |>
+  tidyr::uncount(n) |>
+  mutate(
+    id = row_number(),
+    WT = pmin(pmax(rnorm(n(), 70, 12), 46), 95)
+  )
+
+dose_rows <- bind_rows(
+  cov_df |> mutate(time = 0, amt = 35 * WT, dur = 4),
+  cov_df |> mutate(time = 4, amt = md_mgkg * WT, dur = 24)
+) |>
+  mutate(evid = 1L)
+obs_times <- sort(unique(c(seq(0, 24, by = 0.5), 4, 12, 24)))
+obs_rows <- cov_df |>
+  tidyr::expand_grid(time = obs_times) |>
+  mutate(amt = 0, dur = 0, evid = 0L)
+events <- bind_rows(dose_rows, obs_rows) |>
+  mutate(cmt = "central") |>
+  arrange(id, time, desc(evid)) |>
+  select(id, time, amt, dur, evid, cmt, treatment, RRT_CRRT_STATUS, WT)
+
+sim <- rxSolve(mod, events, returnType = "data.frame", addDosing = FALSE,
+               keep = c("treatment", "WT"))
+stopifnot(!anyNA(sim$Cc))
+```
+
+# Observed concentrations, clearance and volume (Table 3)
+
+Table 3 reports, per study group, the median (range) concentration at 4, 12 and
+24 h and the individual CL and Vd (= Vc + Vp). The final model has no ECMO
+effect, so the pooled simulated cohort is compared with both groups.
+
+```{r table3}
+sampled <- sim |>
+  filter(time %in% c(4, 12, 24)) |>
+  group_by(time) |>
+  summarise(
+    sim_median = median(Cc),
+    sim_p05 = quantile(Cc, 0.05),
+    sim_p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  mutate(
+    ecmo = c("51 (28-71)", "23 (16-38)", "20 (12-36)"),
+    controls = c("45 (37-71)", "29 (21-35)", "23 (17-28)")
+  )
+sampled |>
+  dplyr::rename(
+    "Time (h)" = time,
+    "Simulated median (mg/L)" = sim_median,
+    "Simulated 5th pct" = sim_p05,
+    "Simulated 95th pct" = sim_p95,
+    "ECMO, Table 3" = ecmo,
+    "Controls, Table 3" = controls
+  ) |>
+  knitr::kable(digits = 1, caption = "Simulated concentrations of the pooled cohort at the study sampling times vs the observed median (range) of Table 3.")
+
+indiv <- sim |>
+  group_by(id) |>
+  slice(1) |>
+  ungroup() |>
+  mutate(vd = vc + vp)
+pk_summary <- tibble(
+  Parameter = c("CL (L/h)", "Vd = Vc + Vp (L)"),
+  `Simulated median` = c(median(indiv$cl), median(indiv$vd)),
+  `Simulated 5th-95th pct` = c(
+    paste(round(quantile(indiv$cl, c(0.05, 0.95)), 1), collapse = "-"),
+    paste(round(quantile(indiv$vd, c(0.05, 0.95)), 1), collapse = "-")
+  ),
+  `ECMO, Table 3` = c("2.4 (1.7-4.9)", "99.3 (49.1-212.3)"),
+  `Controls, Table 3` = c("2.3 (1.8-3.6)", "92.3 (22.4-149.4)")
+)
+knitr::kable(pk_summary, digits = 1, caption = "Individual clearance and total volume of distribution in the pooled simulated cohort vs Table 3.")
+
+stopifnot(
+  # Medians of the pooled cohort within 25% of the mean of the two group
+  # medians of Table 3 (48, 26 and 21.5 mg/L).
+  abs(sampled$sim_median[1] / 48 - 1) < 0.25,
+  abs(sampled$sim_median[2] / 26 - 1) < 0.25,
+  abs(sampled$sim_median[3] / 21.5 - 1) < 0.25,
+  abs(median(indiv$cl) / 2.35 - 1) < 0.25,
+  abs(median(indiv$vd) / 95.8 - 1) < 0.25
+)
+```
+
+The simulated medians at 4, 12 and 24 h fall between or close to the two group
+medians of Table 3, and the simulated median clearance and total volume match
+the reported individual estimates. The simulated median clearance is near the
+CRRT value of 2.22 L/h because 7 of 11 patients in each group were on CRRT.
+The simulated 4-h concentrations are the end-of-loading-dose peak; the
+observed samples were drawn at recorded times around 4 h, which explains part
+of the wider observed range.
+
+# Replicate Figures 2 and 3 (dosing simulations)
+
+Figures 2 and 3 show typical-patient simulations (70 kg) of three loading
+doses followed by 15 mg/kg/day, and of a 35 mg/kg loading dose followed by
+three maintenance doses, with and without CRRT. The points are read by eye from
+the figures by the maintainers at 12 and 24 h and are approximate. The loading
+dose is infused over 4 h as in the Methods.
+
+```{r fig23, fig.cap = "Typical-value simulations (lines) of the Figure 2 and Figure 3 regimens for a 70 kg patient; points are values read from Donadello 2014 Figures 2 and 3. Replicates Figures 2 and 3 of Donadello 2014."}
+mod_typ <- rxode2::zeroRe(mod)
+regimens <- tidyr::expand_grid(
+  tibble(
+    figure = c("Figure 2", "Figure 2", "Figure 2", "Figure 3", "Figure 3"),
+    ld = c(15, 25, 35, 35, 35),
+    md = c(15, 15, 15, 10, 20)
+  ),
+  RRT_CRRT_STATUS = c(0L, 1L)
+) |>
+  bind_rows(tibble(figure = "Figure 3", ld = 35, md = 15, RRT_CRRT_STATUS = c(0L, 1L))) |>
+  mutate(
+    id = row_number(),
+    regimen = paste0(ld, " LD / ", md, " MD"),
+    crrt = ifelse(RRT_CRRT_STATUS == 1L, "CRRT", "No CRRT")
+  )
+wt_typ <- 70
+ev_typ <- bind_rows(
+  regimens |> mutate(time = 0, amt = ld * wt_typ, dur = 4, evid = 1L),
+  regimens |> mutate(time = 4, amt = md * wt_typ, dur = 24, evid = 1L),
+  regimens |> tidyr::expand_grid(time = seq(0, 24, by = 0.25)) |>
+    mutate(amt = 0, dur = 0, evid = 0L)
+) |>
+  mutate(cmt = "central") |>
+  arrange(id, time, desc(evid)) |>
+  select(id, time, amt, dur, evid, cmt, RRT_CRRT_STATUS, figure, regimen, crrt)
+sim_typ <- rxSolve(mod_typ, ev_typ, returnType = "data.frame", addDosing = FALSE,
+                   keep = c("figure", "regimen", "crrt"))
+
+fig_pts <- tribble(
+  ~figure, ~regimen, ~crrt, ~time, ~Cc,
+  "Figure 2", "15 LD / 15 MD", "No CRRT", 24, 19,
+  "Figure 2", "15 LD / 15 MD", "CRRT", 24, 22,
+  "Figure 2", "35 LD / 15 MD", "No CRRT", 24, 26,
+  "Figure 2", "35 LD / 15 MD", "CRRT", 24, 31,
+  "Figure 3", "35 LD / 10 MD", "No CRRT", 12, 26,
+  "Figure 3", "35 LD / 10 MD", "CRRT", 12, 30,
+  "Figure 3", "35 LD / 10 MD", "No CRRT", 24, 21,
+  "Figure 3", "35 LD / 10 MD", "CRRT", 24, 25.5,
+  "Figure 3", "35 LD / 15 MD", "No CRRT", 12, 30.5,
+  "Figure 3", "35 LD / 15 MD", "CRRT", 12, 34,
+  "Figure 3", "35 LD / 15 MD", "No CRRT", 24, 27,
+  "Figure 3", "35 LD / 15 MD", "CRRT", 24, 32,
+  "Figure 3", "35 LD / 20 MD", "No CRRT", 12, 31,
+  "Figure 3", "35 LD / 20 MD", "CRRT", 12, 35.5,
+  "Figure 3", "35 LD / 20 MD", "No CRRT", 24, 29,
+  "Figure 3", "35 LD / 20 MD", "CRRT", 24, 34
+)
+
+ggplot(sim_typ, aes(time, Cc, colour = regimen, linetype = crrt)) +
+  geom_line() +
+  geom_point(data = fig_pts, aes(shape = crrt), size = 2) +
+  geom_hline(yintercept = 20, colour = "grey50", linetype = "dotted") +
+  facet_wrap(~figure) +
+  labs(x = "Time (h)", y = "Vancomycin concentration (mg/L)",
+       colour = "Regimen (mg/kg, mg/kg/day)", linetype = NULL, shape = NULL)
+```
+
+```{r fig23-table}
+fig_cmp <- fig_pts |>
+  left_join(sim_typ |> select(figure, regimen, crrt, time, sim = Cc),
+            by = c("figure", "regimen", "crrt", "time")) |>
+  mutate(ratio = sim / Cc)
+fig_cmp |>
+  dplyr::rename(
+    "Figure" = figure, "Regimen" = regimen, "CRRT" = crrt, "Time (h)" = time,
+    "Read from figure (mg/L)" = Cc, "Typical-value simulation (mg/L)" = sim,
+    "Simulated / figure" = ratio
+  ) |>
+  knitr::kable(digits = 2, caption = "Typical-value simulation vs values read from Figures 2 and 3.")
+
+crrt_ratio <- sim_typ |>
+  filter(time == 24, regimen == "35 LD / 15 MD", figure == "Figure 2") |>
+  summarise(r = Cc[crrt == "CRRT"] / Cc[crrt == "No CRRT"]) |>
+  pull(r)
+stopifnot(
+  # Ordering in the figures: CRRT above no CRRT, higher MD above lower MD.
+  all(sim_typ |>
+        filter(time == 24) |>
+        group_by(figure, regimen) |>
+        summarise(d = Cc[crrt == "CRRT"] - Cc[crrt == "No CRRT"], .groups = "drop") |>
+        pull(d) > 0),
+  crrt_ratio > 1
+)
+```
+
+The simulations reproduce the shape and ordering of both figures (CRRT
+concentrations above non-CRRT, higher maintenance doses above lower ones, the
+loading dose dominating the first hours), but the typical-value
+concentrations at 12-24 h are 20-50% below the values plotted (about 45% below for the non-CRRT curves and 20-35% below for the CRRT curves). The Table 4
+estimates were not adjusted: they reproduce the observed concentrations and
+individual parameters of Table 3 (previous section), and the figure levels are
+not consistent with the published typical values under any loading-dose
+infusion time, because by 24 h the concentration is set by the maintenance
+infusion and clearance. With 15 mg/kg/day (43.75 mg/h) the steady-state
+concentration is 11.8 mg/L at the non-CRRT clearance of 3.7 L/h and 19.7 mg/L
+at the CRRT clearance of 2.22 L/h, whereas the figures show 26-32 mg/L at 24 h.
+The paper does not describe the settings of its simulations beyond the patient
+covariates (50 years, 70 kg, CrCl 100 mL/min), so the source of the difference
+cannot be determined. The plotted peaks occur at about 1 h, which also
+suggests a loading-dose infusion shorter than the 4 h of the Methods.
+
+# PKNCA validation
+
+AUC0-24 by CRRT arm and for the pooled cohort, computed with PKNCA from the
+simulated profiles and compared with the Table 3 medians. The Table 3 AUC was
+computed by the authors with the trapezoidal rule from the individual
+profiles.
+
+```{r pknca}
+conc_df <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+conc_pool <- bind_rows(conc_df, conc_df |> mutate(treatment = "Pooled"))
+dose_df <- events |>
+  filter(evid == 1L, time == 0) |>
+  select(id, time, amt, treatment)
+dose_pool <- bind_rows(dose_df, dose_df |> mutate(treatment = "Pooled"))
+
+conc_obj <- PKNCAconc(conc_pool, Cc ~ time | treatment + id)
+dose_obj <- PKNCAdose(dose_pool, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = 24, auclast = TRUE, cmax = TRUE)
+nca_res <- pk.nca(PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_pool <- as.data.frame(nca_res) |>
+  filter(treatment == "Pooled", PPTESTCD == "auclast")
+sim_both <- bind_rows(
+  nca_pool |> mutate(group = "ECMO"),
+  nca_pool |> mutate(group = "Controls")
+) |>
+  select(group, PPTESTCD, PPORRES)
+ref <- tibble(group = c("ECMO", "Controls"), auclast = c(628, 698))
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_both,
+  reference = ref,
+  by = "group",
+  units = c(auclast = "mg*h/L"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Median AUC0-24 of the pooled simulated cohort vs the median AUC0-24 of each study group (Donadello 2014 Table 3). * marks rows differing by >20%.")
+
+by_arm <- as.data.frame(nca_res) |>
+  filter(PPTESTCD %in% c("auclast", "cmax")) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(median = median(PPORRES), .groups = "drop") |>
+  pivot_wider(names_from = PPTESTCD, values_from = median)
+by_arm |>
+  dplyr::rename("Arm" = treatment, "Median AUC0-24 (mg*h/L)" = auclast,
+                "Median Cmax (mg/L)" = cmax) |>
+  knitr::kable(digits = 0, caption = "Simulated median AUC0-24 and Cmax by CRRT arm.")
+
+auc_pool <- median(nca_pool$PPORRES)
+stopifnot(abs(auc_pool / mean(c(628, 698)) - 1) < 0.2)
+```
+
+The pooled simulated AUC0-24 agrees with both Table 3 medians.
+
+# Assumptions and deviations
+
+* **CRRT factor parameterisation.** The paper writes
+  `TVCL = CL * CL_CRRT * CL_NOCRRT`, with CL_CRRT equal to 1 in patients not
+  on CRRT and CL_NOCRRT equal to 1 in patients on CRRT. Both multipliers were
+  estimated (Table 4: 0.6 and 1.0), which makes CL and CL_NOCRRT jointly
+  unidentifiable; the published values are carried as printed. Clearance is
+  therefore 3.7 L/h without CRRT and 2.22 L/h with CRRT. Table 4 labels both
+  multipliers '(L/h)', but its footnote defines them as relative to the
+  population CL, so they are encoded as unitless.
+* **BSV scale.** Table 4 reports BSV as '% CV' for an exponential variability
+  model without stating the conversion. The variances are computed as
+  `log(1 + CV^2)`, the convention of the same group's continuous-infusion
+  vancomycin model (`Roberts_2011_vancomycin`). For CL and Vc this differs
+  little from `CV^2`; for Vp (101% CV) the variance is 0.70 rather than 1.02.
+* **Residual error.** Table 4 reports an exponential residual error of 8.5%
+  CV, encoded as a log-scale SD of 0.085 (`lnorm(expSd)`).
+* **Figure 2 caption.** The caption of Figure 2 (and Figure 3) states that
+  the dashed lines are CRRT patients, but the legends label the dashed lines
+  'No RRT'. The legends are followed here, because CRRT lowers clearance and
+  the higher (solid) curves therefore belong to CRRT.
+* **Figures 2 and 3 levels.** The typical-value simulations are 20-50% below
+  the plotted concentrations at 12-24 h (see above). The parameter values
+  were not adjusted.
+* **Virtual cohort.** Weight is drawn from a truncated normal distribution
+  (Table 2 reports only median and range). Non-CRRT patients receive the
+  25 mg/kg/day Table 1 dose for a creatinine clearance of 50-80 mL/min; the
+  individual doses of the study varied with renal function.
+* **Covariates not retained.** ECMO (15% higher CL and 10% lower Vc, not
+  significant), age, weight, creatinine clearance, SOFA score, APACHE II
+  score, sex and shock were screened and not retained; they are listed in
+  `covariatesDataExcluded`.
+* **External validation.** The five-patient external validation (Table 5,
+  Figure 4) has no individual concentration data in the paper and is not
+  reproduced.

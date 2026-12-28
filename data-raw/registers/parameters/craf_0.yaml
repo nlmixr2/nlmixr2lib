@@ -1,0 +1,11 @@
+names:
+- craf_0
+- ras_0
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  craf_0: initial or total cellular CRAF abundance.
+  ras_0: initial or total cellular RAS abundance.
+example_models: Goetz_2024_belvarafenib_cobimetinib_braf_qsp.R
+gloss: canonical parameters shared by the Goetz 2024 and Sevrin 2024 models
+section: Parameters shared within one model lineage

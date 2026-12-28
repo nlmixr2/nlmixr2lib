@@ -1,0 +1,559 @@
+---
+title: "Propofol plasma and exhaled breath PK in rats (Li 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Propofol plasma and exhaled breath PK in rats (Li 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Li et al. (2025) measured plasma (`Cp-pro`, ug/mL) and exhaled breath (`Ce-pro`,
+ppbv) propofol concentrations in mechanically ventilated male Sprague-Dawley
+rats after single intravenous boluses at three dose levels (6, 12, and 24 mg/kg)
+and fitted independent two-compartment intravenous bolus models to each dose
+group and biological matrix in Phoenix WinNonlin. Following the source authors'
+structure, the six independent fits are packaged as six models sharing this
+validation article:
+
+* Plasma models (`Cp-pro`, ug/mL):
+  * `Li_2025_propofol_rat_plasma_6mgkg` (Group BL, low dose, 6 mg/kg)
+  * `Li_2025_propofol_rat_plasma_12mgkg` (Group BM, medium dose, 12 mg/kg)
+  * `Li_2025_propofol_rat_plasma_24mgkg` (Group BH, high dose, 24 mg/kg)
+* Exhaled breath models (`Ce-pro`, ppbv):
+  * `Li_2025_propofol_rat_breath_6mgkg` (Group BL, low dose, 6 mg/kg)
+  * `Li_2025_propofol_rat_breath_12mgkg` (Group BM, medium dose, 12 mg/kg)
+  * `Li_2025_propofol_rat_breath_24mgkg` (Group BH, high dose, 24 mg/kg)
+
+* Citation: `r rxode2::rxode(readModelDb("Li_2025_propofol_rat_plasma_6mgkg"))$reference`
+* Plasma model description (Group BL): `r rxode2::rxode(readModelDb("Li_2025_propofol_rat_plasma_6mgkg"))$description`
+* Breath model description (Group BL): `r rxode2::rxode(readModelDb("Li_2025_propofol_rat_breath_6mgkg"))$description`
+* Article: [Front Vet Sci. 2025;12:1540413](https://doi.org/10.3389/fvets.2025.1540413)
+* Open-access full text: [PMC11862916](https://pmc.ncbi.nlm.nih.gov/articles/PMC11862916/)
+
+# Population
+
+Eighteen healthy male Sprague-Dawley rats (aged 12-15 weeks; cohort body weight
+350 +/- 50 g; West China Hospital, Sichuan University, Chengdu, China) were
+randomly assigned to three equal intravenous bolus groups (n = 6 per group;
+Methods and Results of Li 2025):
+
+* **Group BL (low dose, 1 ED50 = 6 mg/kg):** body weight mean (SD) 344 (21) g;
+  mean administered dose 2.07 (0.13) mg.
+* **Group BM (medium dose, 2 ED50 = 12 mg/kg):** body weight mean (SD) 330 (32) g;
+  mean administered dose 4.76 (0.39) mg.
+* **Group BH (high dose, 4 ED50 = 24 mg/kg):** body weight mean (SD) 318 (19) g;
+  mean administered dose 7.63 (0.46) mg.
+
+All rats were anesthetized with intraperitoneal pentobarbital sodium (35 mg/kg
+induction, one-third of the initial dose every 30 min for maintenance),
+tracheotomized, and mechanically ventilated with pure oxygen at 60 breaths/min,
+tidal volume 1.5 mL/100 g body weight, and 1:1 inhalation-to-exhalation ratio,
+with continuous 0.9% saline infusion (8 mL/kg/h) and rectal temperature held at
+36.5 +/- 0.5 degC. Propofol was infused through the tail vein at 0.4 mL per 30 s.
+Femoral artery blood (0.2 mL) was collected pre-dose and at 1, 3, 5, 10, 20, 30,
+60, 90, and 120 min and assayed by HPLC-fluorescence (`Cp-pro`, ug/mL). Mixed
+expiratory breath propofol (`Ce-pro`, ppbv) was monitored continuously at 20-s
+intervals from 0 to 120 min using vacuum ultraviolet time-of-flight mass
+spectrometry (VUV-TOF MS; m/z 177.6; LOD 0.04 ppbv, LOQ 0.12 ppbv).
+
+The same population metadata is available programmatically from each model
+object, for example via `readModelDb("Li_2025_propofol_rat_plasma_6mgkg")()$population`.
+
+# Source trace
+
+Every `ini()` entry carries an in-file trailing comment identifying its row and
+column in Table 1 of Li 2025. The table below consolidates all structural
+equations and parameter values across the six packaged models.
+
+| Model | Equation / parameter | Value | Source location |
+|---|---|---|---|
+| All 6 models | `d/dt(central) = -(kel + k12)*central + k21*peripheral1` | n/a | Methods ("Statistical analysis") & Results ("The PK models and parameters of Ce-pro and Cp-pro"): Phoenix WinNonlin 2-compartment IV bolus model |
+| All 6 models | `d/dt(peripheral1) = k12*central - k21*peripheral1` | n/a | Methods & Results: 2-compartment peripheral distribution |
+| All 6 models | `Cc = central / vc` | n/a | Table 1 footnote: V1 in `mg/(conc_unit)` (`L` for `Cp-pro` in ug/mL; `mg/ppbv` for `Ce-pro` in ppbv) |
+| All 6 models | `propSd` | `fixed(0)` | Methods & Table 1: two-step individual least-squares fits; no residual-error magnitude reported |
+| `Li_2025_propofol_rat_plasma_6mgkg` | `lvc` (`V1`) | `log(0.25)` L | Table 1, Group BL `Cp-pro`: mean (SD) 0.25 (0.05) mg/(ug/mL) |
+| `Li_2025_propofol_rat_plasma_6mgkg` | `lkel` (`K10`) | `log(0.23)` 1/min | Table 1, Group BL `Cp-pro`: mean (SD) 0.23 (0.05) 1/min |
+| `Li_2025_propofol_rat_plasma_6mgkg` | `lk12` (`K12`) | `log(0.16)` 1/min | Table 1, Group BL `Cp-pro`: mean (SD) 0.16 (0.05) 1/min |
+| `Li_2025_propofol_rat_plasma_6mgkg` | `lk21` (`K21`) | `log(0.05)` 1/min | Table 1, Group BL `Cp-pro`: mean (SD) 0.05 (0.02) 1/min |
+| `Li_2025_propofol_rat_plasma_12mgkg` | `lvc` (`V1`) | `log(0.21)` L | Table 1, Group BM `Cp-pro`: mean (SD) 0.21 (0.10) mg/(ug/mL) |
+| `Li_2025_propofol_rat_plasma_12mgkg` | `lkel` (`K10`) | `log(0.25)` 1/min | Table 1, Group BM `Cp-pro`: mean (SD) 0.25 (0.14) 1/min |
+| `Li_2025_propofol_rat_plasma_12mgkg` | `lk12` (`K12`) | `log(0.13)` 1/min | Table 1, Group BM `Cp-pro`: mean (SD) 0.13 (0.07) 1/min |
+| `Li_2025_propofol_rat_plasma_12mgkg` | `lk21` (`K21`) | `log(0.03)` 1/min | Table 1, Group BM `Cp-pro`: mean (SD) 0.03 (0.02) 1/min |
+| `Li_2025_propofol_rat_plasma_24mgkg` | `lvc` (`V1`) | `log(0.19)` L | Table 1, Group BH `Cp-pro`: mean (SD) 0.19 (0.04) mg/(ug/mL) |
+| `Li_2025_propofol_rat_plasma_24mgkg` | `lkel` (`K10`) | `log(0.19)` 1/min | Table 1, Group BH `Cp-pro`: mean (SD) 0.19 (0.05) 1/min |
+| `Li_2025_propofol_rat_plasma_24mgkg` | `lk12` (`K12`) | `log(0.12)` 1/min | Table 1, Group BH `Cp-pro`: mean (SD) 0.12 (0.04) 1/min |
+| `Li_2025_propofol_rat_plasma_24mgkg` | `lk21` (`K21`) | `log(0.08)` 1/min | Table 1, Group BH `Cp-pro`: mean (SD) 0.08 (0.08) 1/min |
+| `Li_2025_propofol_rat_breath_6mgkg` | `lvc` (`V1`) | `log(0.29)` mg/ppbv | Table 1, Group BL `Ce-pro`: mean (SD) 0.29 (0.09) mg/ppbv |
+| `Li_2025_propofol_rat_breath_6mgkg` | `lkel` (`K10`) | `log(0.08)` 1/min | Table 1, Group BL `Ce-pro`: mean (SD) 0.08 (0.04) 1/min |
+| `Li_2025_propofol_rat_breath_6mgkg` | `lk12` (`K12`) | `log(0.16)` 1/min | Table 1, Group BL `Ce-pro`: mean (SD) 0.16 (0.06) 1/min |
+| `Li_2025_propofol_rat_breath_6mgkg` | `lk21` (`K21`) | `log(0.04)` 1/min | Table 1, Group BL `Ce-pro`: mean (SD) 0.04 (0.01) 1/min |
+| `Li_2025_propofol_rat_breath_12mgkg` | `lvc` (`V1`) | `log(0.22)` mg/ppbv | Table 1, Group BM `Ce-pro`: mean (SD) 0.22 (0.12) mg/ppbv |
+| `Li_2025_propofol_rat_breath_12mgkg` | `lkel` (`K10`) | `log(0.12)` 1/min | Table 1, Group BM `Ce-pro`: mean (SD) 0.12 (0.05) 1/min |
+| `Li_2025_propofol_rat_breath_12mgkg` | `lk12` (`K12`) | `log(0.18)` 1/min | Table 1, Group BM `Ce-pro`: mean (SD) 0.18 (0.07) 1/min |
+| `Li_2025_propofol_rat_breath_12mgkg` | `lk21` (`K21`) | `log(0.05)` 1/min | Table 1, Group BM `Ce-pro`: mean (SD) 0.05 (0.01) 1/min |
+| `Li_2025_propofol_rat_breath_24mgkg` | `lvc` (`V1`) | `log(0.24)` mg/ppbv | Table 1, Group BH `Ce-pro`: mean (SD) 0.24 (0.05) mg/ppbv |
+| `Li_2025_propofol_rat_breath_24mgkg` | `lkel` (`K10`) | `log(0.11)` 1/min | Table 1, Group BH `Ce-pro`: mean (SD) 0.11 (0.02) 1/min |
+| `Li_2025_propofol_rat_breath_24mgkg` | `lk12` (`K12`) | `log(0.14)` 1/min | Table 1, Group BH `Ce-pro`: mean (SD) 0.14 (0.07) 1/min |
+| `Li_2025_propofol_rat_breath_24mgkg` | `lk21` (`K21`) | `log(0.10)` 1/min | Table 1, Group BH `Ce-pro`: mean (SD) 0.10 (0.07) 1/min |
+
+# Virtual cohort
+
+Original individual animal data are not publicly available, and the packaged
+models are deterministic typical-value fits without population random effects.
+We simulate one representative rat per dose group using the exact group mean
+bolus doses reported in Results (2.07 mg for Group BL, 4.76 mg for Group BM,
+and 7.63 mg for Group BH), with disjoint subject IDs across all six models.
+
+```{r cohort}
+design <- tibble::tribble(
+  ~model_name,                          ~matrix,  ~treatment,      ~dose_mg, ~id,
+  "Li_2025_propofol_rat_plasma_6mgkg",  "Plasma", "BL (6 mg/kg)",  2.07,     1L,
+  "Li_2025_propofol_rat_plasma_12mgkg", "Plasma", "BM (12 mg/kg)", 4.76,     2L,
+  "Li_2025_propofol_rat_plasma_24mgkg", "Plasma", "BH (24 mg/kg)", 7.63,     3L,
+  "Li_2025_propofol_rat_breath_6mgkg",  "Breath", "BL (6 mg/kg)",  2.07,     4L,
+  "Li_2025_propofol_rat_breath_12mgkg", "Breath", "BM (12 mg/kg)", 4.76,     5L,
+  "Li_2025_propofol_rat_breath_24mgkg", "Breath", "BH (24 mg/kg)", 7.63,     6L
+)
+
+make_events <- function(id_val, dose_mg, trt, obs_times) {
+  dose_row <- tibble::tibble(
+    id        = id_val,
+    time      = 0,
+    evid      = 1L,
+    amt       = dose_mg,
+    cmt       = "central",
+    treatment = trt
+  )
+  obs_rows <- tibble::tibble(
+    id        = id_val,
+    time      = obs_times,
+    evid      = 0L,
+    amt       = 0,
+    cmt       = "central",
+    treatment = trt
+  )
+  dplyr::bind_rows(dose_row, obs_rows)
+}
+
+# Protocol plasma sampling times (Methods: 0, 1, 3, 5, 10, 20, 30, 60, 90, 120 min)
+plasma_times <- c(0, 1, 3, 5, 10, 20, 30, 60, 90, 120)
+
+# Breath sampling grid covering the 20-s early resolution and 0-120 min window
+breath_times <- sort(unique(c(0, seq(1 / 3, 5, by = 1 / 3), seq(6, 120, by = 2))))
+
+# Fine grid for smooth plotting of Figure 3 curves
+plot_times <- sort(unique(c(0, seq(0.25, 10, by = 0.25), seq(11, 120, by = 1))))
+```
+
+# Simulation
+
+Each of the six packaged models is solved with `rxode2::rxSolve()` using tight
+ODE tolerances (`rtol = 1e-10`, `atol = 1e-12`). Because the models carry no
+inter-individual variability or residual error (`propSd = fixed(0)`), each solve
+produces the exact typical-value two-compartment trajectory.
+
+```{r simulate}
+solve_model_row <- function(row_df, obs_times) {
+  mod <- rxode2::rxode(readModelDb(row_df$model_name))
+  ev  <- make_events(row_df$id, row_df$dose_mg, row_df$treatment, obs_times)
+  sim <- rxode2::rxSolve(
+    mod,
+    events = ev,
+    keep   = "treatment",
+    rtol   = 1e-10,
+    atol   = 1e-12
+  ) |>
+    as.data.frame()
+  if (is.null(sim$id)) {
+    sim$id <- row_df$id
+  }
+  sim$matrix     <- row_df$matrix
+  sim$model_name <- row_df$model_name
+  list(sim = sim, events = ev)
+}
+
+plasma_rows <- design |> dplyr::filter(matrix == "Plasma")
+breath_rows <- design |> dplyr::filter(matrix == "Breath")
+
+# Protocol-grid solves for PKNCA
+plasma_nca_runs <- lapply(seq_len(nrow(plasma_rows)), function(i) {
+  solve_model_row(plasma_rows[i, ], plasma_times)
+})
+breath_nca_runs <- lapply(seq_len(nrow(breath_rows)), function(i) {
+  solve_model_row(breath_rows[i, ], breath_times)
+})
+
+sim_plasma_nca <- dplyr::bind_rows(lapply(plasma_nca_runs, `[[`, "sim"))
+ev_plasma_nca  <- dplyr::bind_rows(lapply(plasma_nca_runs, `[[`, "events"))
+sim_breath_nca <- dplyr::bind_rows(lapply(breath_nca_runs, `[[`, "sim"))
+ev_breath_nca  <- dplyr::bind_rows(lapply(breath_nca_runs, `[[`, "events"))
+
+stopifnot(!anyDuplicated(unique(ev_plasma_nca[, c("id", "time", "evid")])))
+stopifnot(!anyDuplicated(unique(ev_breath_nca[, c("id", "time", "evid")])))
+
+# Smooth-grid solves for figure replication
+sim_plot <- dplyr::bind_rows(lapply(seq_len(nrow(design)), function(i) {
+  solve_model_row(design[i, ], plot_times)$sim
+}))
+
+# Numeric-path non-negativity check
+stopifnot(all(sim_plot$Cc >= -1e-6 * max(sim_plot$Cc, na.rm = TRUE)))
+stopifnot(!anyNA(sim_plot$Cc))
+```
+
+# Replicate published figures
+
+## Figure 3: Exhaled breath and plasma concentration-time curves
+
+Figure 3 of Li 2025 displays the concentration-time profiles of exhaled propofol
+(`Ce-pro`, ppbv, panel A) and plasma propofol (`Cp-pro`, ug/mL, panel B) over
+0-120 min across the three dose groups (BL, BM, BH).
+
+```{r figure-3, fig.width = 8, fig.height = 4}
+# Replicates Figure 3 of Li 2025: time-concentration curves of propofol in
+# exhaled breath (A) and plasma (B) across low, medium, and high bolus doses.
+trt_levels <- c("BL (6 mg/kg)", "BM (12 mg/kg)", "BH (24 mg/kg)")
+
+plot_df <- sim_plot |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = trt_levels),
+    panel = ifelse(
+      matrix == "Breath",
+      "A. Exhaled breath (Ce-pro, ppbv)",
+      "B. Plasma (Cp-pro, ug/mL)"
+    )
+  )
+
+ggplot(plot_df, aes(x = time, y = Cc, colour = treatment)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~ panel, scales = "free_y") +
+  labs(
+    x = "Time (min)",
+    y = "Propofol concentration (ppbv or ug/mL)",
+    colour = "Dose group",
+    title = "Simulated propofol concentration-time curves in rats",
+    caption = "Replicates Figure 3 of Li 2025 (typical-value two-compartment trajectories)."
+  ) +
+  theme_bw()
+```
+
+## Figures 4 and 5: Relationship between exhaled breath and plasma propofol
+
+Li 2025 evaluated the log-scale linear correlation between `Ce-pro` (pptv) and
+`Cp-pro` (ng/mL) across all sampling time points (1, 3, 5, 10, 20, 30, 60, 90,
+and 120 min) and reported a combined regression equation `LN(Cp-pro) = 1.42 * LN(Ce-pro) - 1.70`
+(R^2 = 0.96). Evaluating the simulated paired profiles across all three dose
+groups reveals a notable base-of-logarithm discrepancy in the published text:
+evaluating `1.42 * log10(Ce_pptv) - 1.70` on the base-10 log scale reproduces
+the simulated plasma concentrations closely across all three dose groups
+(median predicted/simulated ratio ~1.12), whereas applying the natural logarithm
+with the same `-1.70` intercept overpredicts `Cp-pro` by ~10-fold (see
+Assumptions and deviations).
+
+```{r figure-4, fig.width = 6.5, fig.height = 4.5}
+# Replicates Figure 4D of Li 2025: log-scale linear relationship between
+# simulated exhaled breath (pptv) and plasma (ng/mL) propofol concentrations.
+paired_times <- c(1, 3, 5, 10, 20, 30, 60, 90, 120)
+
+paired_plasma <- sim_plasma_nca |>
+  dplyr::filter(time %in% paired_times) |>
+  dplyr::select(treatment, time, cp_ugmL = Cc)
+
+paired_breath <- dplyr::bind_rows(lapply(seq_len(nrow(breath_rows)), function(i) {
+  solve_model_row(breath_rows[i, ], paired_times)$sim
+})) |>
+  dplyr::select(treatment, time, ce_ppbv = Cc)
+
+paired_df <- dplyr::inner_join(paired_plasma, paired_breath, by = c("treatment", "time")) |>
+  dplyr::mutate(
+    treatment    = factor(treatment, levels = trt_levels),
+    log10_ce     = log10(ce_ppbv * 1000),
+    log10_cp     = log10(cp_ugmL * 1000),
+    pred_log10   = 1.42 * log10_ce - 1.70
+  )
+
+fit_log10 <- lm(log10_cp ~ log10_ce, data = paired_df)
+r2_sim <- summary(fit_log10)$r.squared
+
+ggplot(paired_df, aes(x = log10_ce, y = log10_cp, colour = treatment)) +
+  geom_point(size = 2.2) +
+  geom_line(aes(y = pred_log10), colour = "black", linetype = "dashed", linewidth = 0.7) +
+  labs(
+    x = "log10(Ce-pro, pptv)",
+    y = "log10(Cp-pro, ng/mL)",
+    colour = "Dose group",
+    title = sprintf(
+      "Log10 exhaled vs. plasma propofol (simulated R^2 = %.3f)",
+      r2_sim
+    ),
+    caption = paste(
+      "Replicates Figure 4D of Li 2025. Dashed line: y = 1.42*x - 1.70",
+      "evaluated on the log10 scale (see Assumptions and deviations)."
+    )
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+PKNCA is run separately for plasma (`ug/mL`) and exhaled breath (`ppbv`) over
+the experimental 0-120 min window (`start = 0`, `end = 120`) with
+`route = "intravascular"` and explicit unit declarations. Time-zero rows are
+retained (`!is.na(Cc)` only) so AUC integration begins cleanly at `time = 0`.
+
+```{r pknca}
+# Plasma PKNCA
+sim_p_nca <- sim_plasma_nca |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_p_df <- ev_plasma_nca |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_p_obj <- PKNCA::PKNCAconc(
+  sim_p_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "min"
+)
+dose_p_obj <- PKNCA::PKNCAdose(
+  dose_p_df,
+  amt ~ time | treatment + id,
+  route = "intravascular",
+  doseu = "mg"
+)
+
+# Exhaled breath PKNCA
+sim_b_nca <- sim_breath_nca |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_b_df <- ev_breath_nca |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_b_obj <- PKNCA::PKNCAconc(
+  sim_b_nca,
+  Cc ~ time | treatment + id,
+  concu = "ppbv",
+  timeu = "min"
+)
+dose_b_obj <- PKNCA::PKNCAdose(
+  dose_b_df,
+  amt ~ time | treatment + id,
+  route = "intravascular",
+  doseu = "mg"
+)
+
+intervals_120 <- data.frame(
+  start      = 0,
+  end        = 120,
+  auclast    = TRUE,
+  aucinf.obs = TRUE,
+  cmax       = TRUE,
+  half.life  = TRUE
+)
+
+nca_plasma <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_p_obj, dose_p_obj, intervals = intervals_120)
+)
+nca_breath <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_b_obj, dose_b_obj, intervals = intervals_120)
+)
+```
+
+## Comparison against published NCA
+
+Table 1 of Li 2025 reports `AUC0-120` and terminal half-life `T1/2beta` (mean
+and SD of individual two-compartment fits), and the Results text reports
+observed `Cmax` and `Tmax` (`1.00 min` for plasma; `1.22-1.33 min` for exhaled
+breath). Below, `nlmixr2lib::ncaComparisonTable()` compares the PKNCA `AUC0-120`
+(`auclast`) and terminal half-life (`half.life`) from the packaged models
+against Table 1 for plasma and exhaled breath separately.
+
+```{r nca_compare_plasma}
+pub_plasma <- tibble::tribble(
+  ~treatment,      ~auclast, ~half.life,
+  "BL (6 mg/kg)",  38.08,    29.57,
+  "BM (12 mg/kg)", 95.19,    46.13,
+  "BH (24 mg/kg)", 229.27,   34.66
+)
+
+cmp_plasma <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_plasma,
+  reference     = pub_plasma,
+  by            = "treatment",
+  params        = c("auclast", "half.life"),
+  units         = c(auclast = "min*ug/mL", half.life = "min"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_plasma,
+  caption = "Plasma propofol (Cp-pro): simulated PKNCA vs. Li 2025 Table 1 means. * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r nca_compare_breath}
+pub_breath <- tibble::tribble(
+  ~treatment,      ~auclast, ~half.life,
+  "BL (6 mg/kg)",  108.14,   74.92,
+  "BM (12 mg/kg)", 194.48,   40.67,
+  "BH (24 mg/kg)", 289.10,   25.83
+)
+
+cmp_breath <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_breath,
+  reference     = pub_breath,
+  by            = "treatment",
+  params        = c("auclast", "half.life"),
+  units         = c(auclast = "min*ppbv", half.life = "min"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_breath,
+  caption = "Exhaled breath propofol (Ce-pro): simulated PKNCA vs. Li 2025 Table 1 means. * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+For `Cmax`, an instantaneous intravenous bolus ODE reaches its mathematical peak
+at `t = 0+` (`Dose / V1`), whereas in the experiment propofol was delivered at
+0.4 mL per 30 s and the first post-dose arterial blood sample was collected at
+`t = 1 min` (`Tmax = 1.00 +/- 0.00 min` for plasma; `Tmax = 1.22-1.33 min` for
+breath). Comparing the model concentration at `t = 1 min` against the published
+observed `Cmax` shows close agreement across every dose group and matrix (within
+1.4% to 13.3%):
+
+```{r cmax_1min_compare}
+c1min_tab <- dplyr::bind_rows(
+  sim_plasma_nca |>
+    dplyr::filter(time == 1) |>
+    dplyr::mutate(
+      matrix = "Plasma (ug/mL)",
+      published_cmax = dplyr::case_when(
+        treatment == "BL (6 mg/kg)"  ~ 5.71,
+        treatment == "BM (12 mg/kg)" ~ 13.71,
+        treatment == "BH (24 mg/kg)" ~ 32.59
+      )
+    ),
+  sim_breath_nca |>
+    dplyr::filter(abs(time - 1) < 1e-6) |>
+    dplyr::mutate(
+      matrix = "Breath (ppbv)",
+      published_cmax = dplyr::case_when(
+        treatment == "BL (6 mg/kg)"  ~ 5.87,
+        treatment == "BM (12 mg/kg)" ~ 16.54,
+        treatment == "BH (24 mg/kg)" ~ 25.40
+      )
+    )
+) |>
+  dplyr::mutate(
+    pct_diff = round(100 * (Cc - published_cmax) / published_cmax, 1),
+    sim_c1   = round(Cc, 2)
+  ) |>
+  dplyr::select(matrix, treatment, published_cmax, sim_c1, pct_diff)
+
+stopifnot(nrow(c1min_tab) == 6L)
+stopifnot(max(abs(c1min_tab$pct_diff)) < 15)
+
+c1min_tab |>
+  dplyr::rename(
+    "Matrix"              = matrix,
+    "Dose group"          = treatment,
+    "Published Cmax"      = published_cmax,
+    "Simulated C(1 min)"  = sim_c1,
+    "% diff"              = pct_diff
+  ) |>
+  knitr::kable(
+    caption = "Published Cmax (Results text; Tmax = 1.00 min plasma, 1.22-1.33 min breath) vs. simulated two-compartment concentration at t = 1 min."
+  )
+```
+
+All three plasma `AUC0-120` predictions agree with Table 1 within 7% (-5.3%,
+-6.7%, and -6.5%), and the medium- and high-dose exhaled breath `AUC0-120`
+predictions agree within 15% (-14.3% and -1.0%). The starred (`>20%`) rows in
+the tables above (`BL` exhaled breath `AUC0-120` at -31.9%, and terminal
+half-life `T1/2beta` in plasma BM/BH and breath BL/BH) arise from two
+documented properties of two-step individual-fit reporting rather than
+transcription errors:
+
+1. **Jensen's inequality on nonlinear derived quantities:** Table 1 reports the
+   arithmetic mean (SD) of individual WinNonlin estimates across n = 6 rats per
+   group, including substantial inter-animal spread (`K10` CV = 50% in Group BL
+   breath; `K21` CV = 100% in Group BH plasma and 70% in Group BH breath;
+   `T1/2beta` SD = 37.51 min on a mean of 46.13 min in Group BM plasma). Because
+   `AUC ~ 1/CL` and `T1/2beta = ln(2)/beta` are convex functions of the rate
+   constants, evaluating the model at the arithmetic mean micro-constants
+   systematically yields a shorter `T1/2beta` and smaller `AUC0-120` than the
+   mean of the individual rats' `T1/2beta` and `AUC0-120` values.
+2. **Two-decimal rounding in Table 1:** micro-constants are printed to two
+   decimal places (e.g., `K10 = 0.08 1/min` and `K21 = 0.04 1/min` in Group BL
+   breath), where a +/-0.005 rounding interval shifts `AUC0-120` and `T1/2beta`
+   by roughly 6-13%.
+
+# Assumptions and deviations
+
+* **Six independent models, no pooled model:** Li 2025 fitted each dose group
+  (BL, BM, BH) and each matrix (`Cp-pro`, `Ce-pro`) independently in Phoenix
+  WinNonlin and reported dose-dependent plasma clearance (`CL` declining from
+  0.06 to 0.04 to 0.03 L/min across BL, BM, and BH) without a pooled
+  dose-independent parameter set. Each of the six Table 1 fits is therefore
+  packaged as its own model file.
+* **Micro-rate parameterization (`lvc`, `lkel`, `lk12`, `lk21`):** Table 1
+  tabulates `V1`, `K10`, `K12`, and `K21` (the four primary parameters of
+  Phoenix WinNonlin's two-compartment IV bolus model) alongside derived `CL`
+  (reported to only one significant figure: 0.02-0.06), `T1/2alpha`, `T1/2beta`,
+  and `AUC0-120`, and does not tabulate `V2` or `Q`. The models therefore
+  encode the exact primary `V1`, `K10`, `K12`, and `K21` means directly.
+* **No inter-individual variability or residual error (`propSd = fixed(0)`):**
+  Li 2025 used a two-step individual least-squares approach in Phoenix WinNonlin
+  rather than nonlinear mixed-effects modeling. The standard deviations in
+  Table 1 reflect dispersion of individual two-stage estimates rather than
+  population `omega^2` estimates, and no residual-error magnitude was reported.
+  No `eta` parameters were invented, and `propSd` is held at `fixed(0)` for
+  deterministic typical-value simulation.
+* **Exhaled breath `V1` units and `compartmentData$specimen`:** In the three
+  exhaled breath models, `V1` is an empirical scaling volume in `mg/ppbv`
+  (written `mg/(1e-3 ppm)` in parameter labels to conform to the canonical unit
+  vocabulary, since `1 ppbv = 1e-3 ppm`) that maps the IV dose amount in `mg`
+  directly to exhaled concentration in `ppbv` (`Cc`). Because exhaled breath is
+  not in the library's `specimenVocabulary`, `compartmentData` records
+  `specimen = "not applicable"` for both states of the breath models.
+* **Group BM administered dose:** Results report mean body weight 330 (32) g
+  and nominal dose 12 mg/kg (2 ED50) for Group BM, which would give 3.96 mg,
+  yet Results report the administered dose as 4.76 (0.39) mg. Using 4.76 mg
+  reproduces Group BM `AUC0-120` (-6.7% plasma, -14.3% breath) and `C(1 min)`
+  (+13.3% plasma, -2.6% breath), confirming that 4.76 mg was the dose entered in
+  the WinNonlin fits; simulations therefore use the reported 4.76 mg.
+* **Logarithm base in the published breath-to-plasma regression equation:** The
+  Abstract and Results print `LN(Cp-pro) = 1.42*LN(Ce-pro) - 1.70` with
+  `Ce-pro` in pptv and `Cp-pro` in ng/mL. Evaluating that equation with natural
+  logarithms overpredicts the observed and simulated plasma concentrations by
+  ~10-fold across all three dose groups (e.g., predicting >300 ug/mL at `Ce-pro`
+  = 25 ppbv where observed `Cp-pro` is 32.59 ug/mL), whereas evaluating the same
+  slope and intercept with base-10 logarithms (`log10(Cp_ng/mL) = 1.42 *
+  log10(Ce_pptv) - 1.70`) matches the paired two-compartment curves across all
+  three doses (median ratio ~1.12; `-1.70 * ln(10) = -3.91` vs. simulated
+  natural-log intercept `-3.96`). This indicates that the GraphPad Prism
+  regression was fitted on `log10`-transformed concentrations and labelled `LN`
+  in the manuscript text.
+* **Errata check:** No erratum, corrigendum, or related correction article was
+  present in the PMC record (`PMC11862916`) as of 2026-12-25.

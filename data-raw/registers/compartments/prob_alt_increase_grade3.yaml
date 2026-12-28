@@ -1,0 +1,16 @@
+names:
+- prob_alt_increase_grade3
+role: Probability (0..1) that a patient experiences a grade >= 3 adverse event of
+  increased ALANINE AMINOTRANSFERASE under CTCAE v4.03, all causality, in a static
+  landmark exposure-safety logistic model.
+example_models:
+- Gupta_2022_brigatinib_alt_grade3.R
+- Shahraz_2026_savolitinib_safety_auc.R
+- Shahraz_2026_savolitinib_safety_cmax.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the
+  `_grade2` / `_grade3` suffix means grade 2 / grade 3 OR WORSE, as for `prob_hyperglycemia_grade2`.
+  The severity-qualified sibling of `prob_alt_increase` (treatment-related, any grade)
+  and of `prob_alt_increase_grade2`; cumulative thresholds on one ordinal scale, not
+  competing risks.
+gloss: canonical grade >= 3 alanine-aminotransferase-increase probability output
+section: Paper-specific PD-endpoint output states
