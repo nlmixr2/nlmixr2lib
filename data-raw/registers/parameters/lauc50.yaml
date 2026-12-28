@@ -1,0 +1,38 @@
+names:
+- lauc50
+- auc50
+type: paper-named-param
+role: 'Log-transformed AUC at which an Emax / Imax term reaches half its maximum,
+  for the family of PD models whose driver is an **exposure** metric rather than an
+  instantaneous concentration: `effect = emax * AUC / (AUC + auc50)`. Inside `model()`
+  the bare name is `auc50`. Units are those of the driving AUC (`ug*h/mL`, `nmol*h/L`,
+  `ng*h/mL`, ...) and MUST match the AUC covariate or state feeding the sigmoid, so
+  the ratio is dimensionless.'
+source_aliases:
+- alias: AUC50
+  note: '`AUC50`, `AUC_50`, `IAUC50`, `AUC50,sBP` -- equivalent paper notation; the
+    `I` prefix marks an inhibitory rather than stimulatory term and does not change
+    the canonical name.'
+  from: bullet
+example_models:
+- Johnston_2019_empagliflozin.R
+- Pohl_2022_linzagolix_e2.R
+- Rognas_2025_bitopertin.R
+- Stringer_2014_sipoglitazar.R
+- Cantillon_2018_brilaroxazine.R
+notes: 'Registered 2026-09-19 during the Cantillon 2018 extraction; like `lrbase`
+  and `lemax` before it, this records a convention already in consistent use across
+  a dozen shipped models that had never been written into the register. **Distinct
+  from `lec50`**, which is explicitly a half-maximal CONCENTRATION: substituting `lec50`
+  for an AUC midpoint would falsify the parameter''s units and mislead any reader
+  who assumes the driver is a concentration. Note that the driving AUC is not always
+  the same quantity -- most members use a steady-state or dosing-interval AUC supplied
+  as an `AUC_<DRUG>` covariate column, whereas `Cantillon_2018_brilaroxazine.R` integrates
+  an `auc_central` state to give CUMULATIVE AUC from the first dose, which keeps rising
+  with treatment duration. Record which convention applies in the model''s own label
+  and in `covariateData` / `compartmentData`. Pairs with `lhill` when the source fits
+  a sigmoidal exponent. The Ibrahim ibrutinib models (`Ibrahim_2023_ibrutinib_leukocyte_spd.R`,
+  `Ibrahim_2025_ibrutinib_cll.R`, `Ibrahim_2025_ibrutinib_venetoclax.R`) carry the
+  pBTK inhibition midpoint as `lauc50_pbtk`, renamed from `liauc50_pbtk` on 2026-12-09.'
+gloss: canonical log-transformed exposure (AUC) producing half-maximal effect
+section: Paper-named mechanistic parameters

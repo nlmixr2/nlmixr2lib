@@ -1,0 +1,22 @@
+names:
+- logitfbal
+type: log-transformed-pk
+role: 'Logit-scale fraction (unitless, bounded in (0, 1)) of the drug amount in the
+  `lung` compartment that a bronchoalveolar lavage recovers at sampling. The bare
+  form `fbal = expit(logitfbal)` is used inside `model()`: the BAL concentration is
+  `fbal * lung / v_bal`, and when the lung homogenate is collected after the lavage,
+  the homogenate holds the remaining `(1 - fbal) * lung`. An observation-side recovery
+  fraction: it does not move drug between compartments.'
+source_aliases:
+- alias: FBAL
+  note: '`FBAL` -- Sou 2019 Table 5 and Equation 5 ("fraction of drug collected in
+    BAL").'
+  from: header
+example_models: Sou_2019_SEN001_rat.R
+notes: 'Logit rather than log scale for the reason recorded under `logitfrel`: a log-scale
+  bounded fraction can exceed 1 under IIV or a refit, which here would make the post-lavage
+  lung concentration negative. Distinct from the ELF-to-lung ratio parameters (`r_elf_lung`),
+  which scale a concentration rather than split an amount.'
+gloss: canonical logit-transformed fraction of the lung amount recovered in bronchoalveolar
+  lavage
+section: Paper-named mechanistic parameters

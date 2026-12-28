@@ -1,0 +1,9 @@
+names:
+- f_immune
+type: paper-named-param
+role: Fractional host immune-response strength modulation factor.
+example_models:
+- Cordes_2016_isoniazid_pd.R
+- Dogra_2023_covid19vaccine.R
+gloss: canonical fractional host immune-response strength modulation factor
+section: Paper-named mechanistic parameters

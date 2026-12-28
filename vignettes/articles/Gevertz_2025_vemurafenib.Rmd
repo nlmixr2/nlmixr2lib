@@ -1,0 +1,477 @@
+---
+title: "Vemurafenib-induced resistance in melanoma cells (Gevertz 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vemurafenib-induced resistance in melanoma cells (Gevertz 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta}
+model_name <- "Gevertz_2025_vemurafenib_invitro"
+ui <- rxode2::rxode(readModelDb(model_name))
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: <https://doi.org/10.1038/s41540-025-00511-3> (open access; PMC11982405)
+* Author Correction: <https://doi.org/10.1038/s41540-026-00854-5>
+* Authors' code and data: <https://github.com/sontaglab/Induced_Resistance>
+
+Gevertz et al. describe vemurafenib-treated COLO858 melanoma cells with two
+populations: sensitive cells `S` and resistant cells `R`, both expressed as cell
+counts normalized to the initial count. Each population grows exponentially, the
+drug kills both, and the drug induces sensitive cells to become resistant. The
+drug effects switch on with a delay. In the paper's general form (Methods
+Eqs 10-14) the death and induction rates are states that track their
+concentration-dependent targets at first-order rates `gamma1` and `gamma2`, both
+fixed at 0.01 per hour:
+
+* `dS/dt = rS(u) S - v_dS S - v_alpha S`
+* `dR/dt = rR(u) R + v_alpha S - v_dR R`
+* `dv_dS/dt = gamma1 (dS(u) - v_dS)`, `dv_dR/dt = gamma1 (dR(u) - v_dR)`,
+  `dv_alpha/dt = gamma2 (alpha(u) - v_alpha)`
+
+When the applied concentration `u` is constant from time 0 and the tracking
+states start at zero, `v_dS = dS (1 - exp(-gamma1 t))` and so on (Eqs 16-18), and
+the system is the two-equation model the authors fitted (Eqs 1-2). The five
+rates were fitted separately at 0.032, 0.32 and 3.2 uM (Table 1). The authors
+interpolated them piecewise linearly in log10(concentration) to predict the
+withheld 0.1 and 1 uM experiments (Figure 6, Figure 7) and to compare
+time-varying regimens (Figure 8). The packaged model does the same interpolation
+inside `model()`, driven by the covariate `CONC_VEMURAFENIB_UM`, so one model
+covers all of these uses.
+
+# Population
+
+This is an in vitro model. COLO858 cells (BRAF V600E melanoma) were exposed
+continuously to 0.032, 0.1, 0.32, 1 or 3.2 uM vemurafenib and imaged for 100 h.
+Cells were counted algorithmically in four replicate wells per concentration
+(Comandante-Lou et al., PLoS Comput Biol 2020;16:e1007688). The model was
+fitted to the replicate-mean cell count normalized to its initial value. The
+0.032, 0.32 and 3.2 uM data were used for fitting; the 0.1 and 1 uM data were
+withheld for validation.
+
+```{r population}
+str(ui$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `d/dt(sensitive_cells)`, `d/dt(resistant_cells)` | Eqs 10-11 (reduce to Eqs 1-2) | Methods, 'Details on derivation of mathematical model'; Eq 19 |
+| `d/dt(v_kill_sens)`, `d/dt(v_kill_resist)`, `d/dt(v_mut)` | Eqs 12-14 | Methods, 'Details on derivation of mathematical model'; Eq 19 |
+| `sensitive_cells(0) = 1`, all other states 0 | x0 = (1, 0, 0, 0, 0) | Methods, 'Computational methods' and 'Optimal control formulation' |
+| Piecewise-linear interpolation in log10(concentration) | knots 0.032, 0.32, 3.2 uM | Methods, 'Computational methods'; Supplementary Information S.1; `smoothed_rates.ipynb` (`np.interp`) |
+| `cell_count = S + R` | N = S + R | Eq 3 |
+| `lp_sens_c0p032`, `lp_sens_c0p32`, `lp_sens_c3p2` | log(0.0532), log(0.0722), log(0.0880) | Table 1, row rS |
+| `lkkill_sens_c0p032`, `lkkill_sens_c0p32`, `lkkill_sens_c3p2` | log(0.1855), log(0.4012), log(0.6924) | Table 1, row dS |
+| `lkmut_c0p032`, `lkmut_c0p32`, `lkmut_c3p2` | log(0.2520), log(0.1963), log(0.1048) | Table 1, row alpha |
+| `lp_resist_c0p032`, `lp_resist_c0p32`, `lp_resist_c3p2` | log(0.0532), log(0.0415), log(0.0070) | Table 1, row rR |
+| `lkkill_resist_c0p032`, `lkkill_resist_c0p32`, `lkkill_resist_c3p2` | log(0.0751), log(0.0699), log(0.0137) | Table 1, row dR |
+| `lke0_kill` | fixed(log(0.01)) | Methods, 'Computational methods' (gamma1 = 0.01 fixed); Supplementary Information S.1 |
+| `lke0_mut` | fixed(log(0.01)) | Methods, 'Computational methods' (gamma2 = 0.01 fixed); Supplementary Information S.1 |
+
+All rates are per hour. The paper's names map to the model's as rS -> `p_sens`,
+dS -> `kkill_sens`, alpha -> `kmut`, rR -> `p_resist`, dR -> `kkill_resist`,
+gamma1 -> `ke0_kill`, gamma2 -> `ke0_mut`. The suffix gives the fitted
+concentration (`c0p032` = 0.032 uM, `c0p32` = 0.32 uM, `c3p2` = 3.2 uM).
+
+# Observed data
+
+The replicate-mean normalized cell counts below were computed by the
+maintainers from the deposited Comandante-Lou 2020 data
+(`pcbi.1007688_reformat_ALL.xlsx` in the authors' repository, published under
+CC BY 4.0), using the authors' normalization (see Assumptions and deviations),
+and thinned to 5-hour spacing for plotting.
+
+```{r observed}
+obs_wide <- data.frame(
+  time = c(
+    0.13, 4.93, 10, 14.93, 20, 24.93, 30, 34.93, 40, 44.93, 50,
+    54.93, 60, 64.93, 70, 74.93, 80, 84.93, 90, 94.93, 100
+  ),
+  `0.032` = c(
+    1, 1.296, 1.508, 1.837, 2.057, 2.332, 2.8, 3.164, 3.582, 3.964,
+    4.521, 5.088, 5.484, 5.967, 6.415, 6.944, 7.57, 7.952, 8.133, 8.647, 8.732
+  ),
+  `0.1` = c(
+    1, 1.258, 1.479, 1.804, 2.035, 2.162, 2.219, 2.452, 2.551, 2.926,
+    3.179, 3.475, 3.778, 4.009, 4.267, 4.463, 4.629, 4.743, 4.889, 4.967, 5.127
+  ),
+  `0.32` = c(
+    1, 1.331, 1.6, 1.926, 2.095, 2.179, 2.153, 2.18, 2.248, 2.388,
+    2.578, 2.854, 2.962, 3.012, 3.062, 3.152, 3.131, 3.259, 3.306, 3.252, 3.354
+  ),
+  `1` = c(
+    1, 1.224, 1.414, 1.628, 1.751, 1.699, 1.668, 1.574, 1.553, 1.576,
+    1.521, 1.542, 1.475, 1.577, 1.544, 1.551, 1.538, 1.564, 1.568, 1.51, 1.53
+  ),
+  `3.2` = c(
+    1, 1.393, 1.564, 1.789, 1.65, 1.338, 1.012, 0.797, 0.717, 0.745,
+    0.752, 0.724, 0.695, 0.674, 0.662, 0.698, 0.675, 0.703, 0.697, 0.663, 0.664
+  ),
+  check.names = FALSE
+)
+obs <- obs_wide |>
+  pivot_longer(-time, names_to = "conc", values_to = "cell_count") |>
+  mutate(conc = factor(paste(conc, "uM"), levels = paste(c(0.032, 0.1, 0.32, 1, 3.2), "uM")))
+```
+
+# Simulation at constant concentrations
+
+The model is deterministic: there is no between-experiment variability and no
+residual error. One simulated "subject" is solved per concentration.
+
+```{r simulate-constant}
+concs <- c(0.032, 0.1, 0.32, 1, 3.2)
+grid <- seq(0, 100, by = 0.5)
+ev_const <- expand.grid(time = grid, id = seq_along(concs)) |>
+  mutate(evid = 0L, CONC_VEMURAFENIB_UM = concs[id]) |>
+  arrange(id, time)
+
+sim_const <- rxode2::rxSolve(
+  ui, ev_const,
+  rtol = 1e-10, atol = 1e-12,
+  keep = "CONC_VEMURAFENIB_UM",
+  returnType = "data.frame"
+) |>
+  mutate(conc = factor(paste(CONC_VEMURAFENIB_UM, "uM"), levels = levels(obs$conc)))
+stopifnot(!anyNA(sim_const$cell_count), nrow(sim_const) == nrow(ev_const))
+```
+
+## Figure 2: fits at the training concentrations
+
+```{r figure-2, fig.height = 3.5}
+sim_const |>
+  filter(CONC_VEMURAFENIB_UM %in% c(0.032, 0.32, 3.2)) |>
+  select(time, conc, `N = S + R` = cell_count, S = sensitive_cells, R = resistant_cells) |>
+  pivot_longer(-c(time, conc), names_to = "curve", values_to = "value") |>
+  ggplot(aes(time, value)) +
+  geom_point(
+    data = filter(obs, conc %in% c("0.032 uM", "0.32 uM", "3.2 uM")),
+    aes(time, cell_count), inherit.aes = FALSE, colour = "steelblue"
+  ) +
+  geom_line(aes(linetype = curve, colour = curve)) +
+  scale_colour_manual(values = c(`N = S + R` = "red", S = "darkgreen", R = "black")) +
+  facet_wrap(~conc, scales = "free_y") +
+  labs(
+    x = "Time (h)", y = "Normalized cell count", colour = NULL, linetype = NULL,
+    caption = "Replicates Figure 2b-d of Gevertz 2025 (points: replicate-mean data)."
+  )
+```
+
+As in the paper, the sensitive population is eliminated at every concentration
+by the end of the experiment, and the surviving cells are resistant.
+
+## Table 1: resistant-cell net growth rate
+
+The last row of Table 1 is derived from the two rows above it. Recomputing it
+from the packaged values checks that the resistant-cell growth and death rates
+were transcribed to the right concentrations.
+
+```{r table-1}
+th <- ui$theta
+tab1 <- data.frame(
+  conc_uM = c(0.032, 0.32, 3.2),
+  rR = exp(th[c("lp_resist_c0p032", "lp_resist_c0p32", "lp_resist_c3p2")]),
+  dR = exp(th[c("lkkill_resist_c0p032", "lkkill_resist_c0p32", "lkkill_resist_c3p2")])
+) |>
+  mutate(rR_minus_dR = rR - dR, published = c(-0.0219, -0.0284, -0.0067))
+knitr::kable(tab1, digits = 4, row.names = FALSE)
+stopifnot(all(abs(tab1$rR_minus_dR - tab1$published) < 1e-4))
+```
+
+## Closed-form check of the sensitive population
+
+With a constant concentration and `gamma1 = gamma2 = gamma`, Eq 1 integrates to
+`S(t) = exp((rS - dS - alpha) t + (dS + alpha) (1 - exp(-gamma t)) / gamma)`.
+Both sides use the same rates, so the only difference is integration error.
+At 3.2 uM the sensitive population falls to about 1e-9 of its starting size,
+where the solver's absolute tolerance dominates, so the error is measured
+relative to each curve's peak.
+
+```{r closed-form}
+cf <- sim_const |>
+  mutate(S_closed = exp((p_sens - kkill_sens - kmut) * time +
+    (kkill_sens + kmut) * (1 - exp(-0.01 * time)) / 0.01)) |>
+  group_by(conc) |>
+  summarise(
+    err_rel_to_peak = max(abs(sensitive_cells - S_closed)) / max(S_closed),
+    S_at_100h = S_closed[time == 100],
+    .groups = "drop"
+  )
+knitr::kable(cf, digits = 12)
+# Measured about 1e-11 at rtol = 1e-10, atol = 1e-12; the bound keeps a wide
+# margin for other rxode2 builds.
+stopifnot(max(cf$err_rel_to_peak) < 1e-7)
+```
+
+## Figure 6: interpolated rates at the withheld concentrations
+
+The rates at 0.1 and 1 uM come from the interpolation alone. The authors' code
+(`interp_params_logfit.m`) hard-codes the values it used for Figure 7. There,
+dR is stored as `e = dR / dS`, so dR is recovered as `e * dS`.
+
+```{r figure-6}
+interp <- sim_const |>
+  filter(CONC_VEMURAFENIB_UM %in% c(0.1, 1), time == 0) |>
+  select(conc_uM = CONC_VEMURAFENIB_UM, rS = p_sens, dS = kkill_sens, alpha = kmut, rR = p_resist, dR = kkill_resist)
+authors <- data.frame(
+  conc_uM = c(0.1, 1),
+  rS = c(0.0626, 0.08),
+  dS = c(0.2922, 0.5453),
+  alpha = c(0.2244, 0.151),
+  rR = c(0.04741025475, 0.02442767425),
+  dR = c(0.2481177276 * 0.2922, 0.07720520814 * 0.5453)
+)
+cmp6 <- bind_rows(
+  mutate(interp, source = "packaged model"),
+  mutate(authors, source = "authors' code")
+) |> arrange(conc_uM, source)
+knitr::kable(cmp6, digits = 5, row.names = FALSE)
+rel6 <- abs(as.matrix(interp[, -1]) / as.matrix(authors[, -1]) - 1)
+# The authors' values are rounded to 3-4 significant figures.
+stopifnot(max(rel6) < 2e-3)
+```
+
+```{r figure-6-plot, fig.height = 5}
+rate_grid <- data.frame(id = 1:61, CONC_VEMURAFENIB_UM = 10^seq(log10(0.032), log10(3.2), length.out = 61)) |>
+  mutate(time = 0, evid = 0L)
+rate_curves <- rxode2::rxSolve(ui, rate_grid, keep = "CONC_VEMURAFENIB_UM", returnType = "data.frame") |>
+  select(CONC_VEMURAFENIB_UM, rS = p_sens, dS = kkill_sens, alpha = kmut, rR = p_resist, dR = kkill_resist) |>
+  pivot_longer(-CONC_VEMURAFENIB_UM, names_to = "rate", values_to = "value")
+fitted_pts <- data.frame(
+  CONC_VEMURAFENIB_UM = rep(c(0.032, 0.32, 3.2), 5),
+  rate = rep(c("rS", "dS", "alpha", "rR", "dR"), each = 3),
+  value = c(
+    0.0532, 0.0722, 0.0880, 0.1855, 0.4012, 0.6924, 0.2520, 0.1963, 0.1048,
+    0.0532, 0.0415, 0.0070, 0.0751, 0.0699, 0.0137
+  )
+)
+ggplot(rate_curves, aes(CONC_VEMURAFENIB_UM, value)) +
+  geom_line(linetype = "dashed", colour = "steelblue") +
+  geom_point(data = fitted_pts, colour = "black") +
+  geom_point(data = rename(pivot_longer(interp, -conc_uM, names_to = "rate"), CONC_VEMURAFENIB_UM = conc_uM), colour = "red", shape = 8) +
+  scale_x_log10() +
+  facet_wrap(~rate, scales = "free_y") +
+  labs(
+    x = "Vemurafenib (uM)", y = "Rate (1/h)",
+    caption = "Replicates Figure 6 of Gevertz 2025 (black: Table 1; red: interpolated at 0.1 and 1 uM)."
+  )
+```
+
+## Figure 7: prediction of the withheld concentrations
+
+```{r figure-7, fig.height = 3.5}
+sim_const |>
+  filter(CONC_VEMURAFENIB_UM %in% c(0.1, 1)) |>
+  select(time, conc, `N = S + R` = cell_count, S = sensitive_cells, R = resistant_cells) |>
+  pivot_longer(-c(time, conc), names_to = "curve", values_to = "value") |>
+  ggplot(aes(time, value)) +
+  geom_point(
+    data = filter(obs, conc %in% c("0.1 uM", "1 uM")),
+    aes(time, cell_count), inherit.aes = FALSE, colour = "steelblue"
+  ) +
+  geom_line(aes(linetype = curve, colour = curve)) +
+  scale_colour_manual(values = c(`N = S + R` = "red", S = "darkgreen", R = "black")) +
+  facet_wrap(~conc, scales = "free_y") +
+  labs(
+    x = "Time (h)", y = "Normalized cell count", colour = NULL, linetype = NULL,
+    caption = "Replicates Figure 7 of Gevertz 2025 (points: replicate-mean data)."
+  )
+```
+
+As the paper describes, the 0.1 uM prediction sits above the data, and at 1 uM
+the predicted peak comes several hours early, with a shallow local minimum near
+40 h.
+
+# Time-varying concentrations: Figure 8
+
+Figure 8 compares regimens that all deliver the same total exposure
+`M = 100 uM h` over 100 h, with the concentration bounded to [0.032, 3.2] uM:
+
+* constant 1 uM (an idealized metronomic regimen);
+* "MTD at the start": 3.2 uM until `t = (M - 0.032 * 100) / (3.2 - 0.032)`,
+  then 0.032 uM;
+* "MTD at the end": 0.032 uM, switching to 3.2 uM for the last stretch;
+* a pulsed regimen of 3.2 uM pulses separated by 0.032 uM gaps, on the
+  pulse lengths of the authors' `optimal_control_dose_tracking.ipynb`.
+
+The numerically optimal control needs a nonlinear optimizer and is not
+reproduced here.
+
+```{r figure-8}
+umin <- 0.032
+umax <- 3.2
+M <- 100
+tf <- 100
+t_on_start <- (M - umin * tf) / (umax - umin)
+t_off_end <- (umax * tf - M) / (umax - umin)
+del_t_max <- (M - umin * tf) / (4 * (umax - umin))
+del_t_min <- (umax * tf - M) / (3 * (umax - umin))
+pulse_period <- del_t_max + del_t_min
+pulse_on <- c(0, pulse_period * 1:3)
+
+regimens <- list(
+  `constant 1 uM` = function(t) rep(1, length(t)),
+  `MTD at the start` = function(t) ifelse(t <= t_on_start, umax, umin),
+  `MTD at the end` = function(t) ifelse(t <= t_off_end, umin, umax),
+  pulsed = function(t) ifelse((t %% pulse_period) <= del_t_max, umax, umin)
+)
+# Records at every switch time so that the step change in the covariate lands
+# exactly on a record (last observation carried forward between records).
+switch_times <- c(t_on_start, t_off_end, pulse_on, pulse_on + del_t_max)
+t8 <- sort(unique(c(seq(0, tf, by = 0.1), switch_times[switch_times < tf])))
+ev8 <- bind_rows(lapply(seq_along(regimens), function(i) {
+  data.frame(id = i, time = t8, evid = 0L, CONC_VEMURAFENIB_UM = regimens[[i]](t8))
+}))
+sim8 <- rxode2::rxSolve(
+  ui, ev8,
+  rtol = 1e-10, atol = 1e-12,
+  covsInterpolation = "locf",
+  keep = "CONC_VEMURAFENIB_UM",
+  returnType = "data.frame"
+) |>
+  mutate(regimen = factor(names(regimens)[id], levels = names(regimens)))
+
+# Total applied exposure of each regimen (left Riemann sum of the
+# piecewise-constant concentration on the record grid).
+exposure <- sim8 |>
+  group_by(regimen) |>
+  summarise(total_uM_h = sum(head(CONC_VEMURAFENIB_UM, -1) * diff(time)), .groups = "drop")
+knitr::kable(exposure, digits = 2)
+stopifnot(all(abs(exposure$total_uM_h - M) < 0.5))
+```
+
+```{r figure-8-plot, fig.height = 6}
+p_u <- ggplot(sim8, aes(time, CONC_VEMURAFENIB_UM, colour = regimen)) +
+  geom_step() +
+  facet_wrap(~regimen, ncol = 1) +
+  labs(x = "Time (h)", y = "Vemurafenib (uM)") +
+  theme(legend.position = "none")
+p_n <- ggplot(sim8, aes(time, cell_count, colour = regimen)) +
+  geom_line() +
+  labs(
+    x = "Time (h)", y = "Normalized cell count N", colour = NULL,
+    caption = "Replicates Figure 8 of Gevertz 2025 (all regimens except the optimal control)."
+  )
+p_u
+p_n
+```
+
+The paper reports `N(tf)` of about 1.61, 4.89 and 2.83 for the constant, initial
+MTD and ending MTD regimens. Its notebook prints 1.6065, 4.8901 and 2.8320. The
+authors computed Figure 8 with cubic polynomials fitted to the interpolated
+rates (Supplementary Information S.1), because their optimizer needed a smooth
+vector field. The packaged model uses the piecewise-linear interpolation
+itself, so its values differ by a few percent at 1 uM, where the cubic and the
+piecewise-linear curves are furthest apart.
+
+```{r figure-8-table}
+n_final <- sim8 |>
+  filter(time == tf) |>
+  select(regimen, N_100h = cell_count)
+fig8 <- n_final |>
+  filter(regimen != "pulsed") |>
+  mutate(
+    paper_text = c(1.61, 4.89, 2.83),
+    authors_notebook = c(1.6065000540923635, 4.890072697638168, 2.8320192217311835),
+    pct_diff_vs_notebook = 100 * (N_100h / authors_notebook - 1)
+  )
+knitr::kable(fig8, digits = 3)
+knitr::kable(n_final, digits = 3, caption = "Normalized cell count at 100 h, all four regimens.")
+stopifnot(
+  all(abs(fig8$pct_diff_vs_notebook) < 5),
+  # The paper's conclusion: the metronomic regimen beats both MTD regimens,
+  # and front-loading the dose is the worst.
+  n_final$N_100h[n_final$regimen == "constant 1 uM"] < n_final$N_100h[n_final$regimen == "MTD at the end"],
+  n_final$N_100h[n_final$regimen == "MTD at the end"] < n_final$N_100h[n_final$regimen == "MTD at the start"]
+)
+```
+
+# Exposure metrics and NCA
+
+There is no pharmacokinetic component: the medium concentration is an
+experimental input, so non-compartmental analysis does not apply. The
+validation rests on the Table 1 derived row, the closed-form check, the
+interpolated rates of Figure 6, and the regimen comparison of Figure 8.
+
+The maintainers also checked the packaged values against the full deposited
+cell-count data. The fit costs are sensitive to the integrator. The paper's
+fits were evaluated with MATLAB `ode23s` at its default tolerances (relative
+1e-3, absolute 1e-6). An R re-implementation of that solver, applied to the
+Table 1 values and to all 750 time points, gives the following:
+
+| Concentration | zeta (paper) | zeta (re-computed) | zeta_norm (paper) | zeta_norm (re-computed) |
+|---|---|---|---|---|
+| 0.032 uM | 44.762 | 45.37 | 11.43 | 11.49 |
+| 0.32 uM | 33.406 | 33.51 | 14.42 | 14.43 |
+| 3.2 uM | 22.159 | 22.17 | 21.56 | 21.56 |
+| 0.1 uM (predicted) | not reported | 178.9 | 53.79 | 53.81 |
+| 1 uM (predicted) | not reported | 67.86 | 44.42 | 44.42 |
+
+The tightly integrated packaged model differs from those `ode23s` trajectories
+by at most 0.05 normalized-cell-count units (0.6% of `N(100 h)` at 0.032 uM).
+
+# Assumptions and deviations
+
+* **Interpolation, and the range it covers.** The rates are linear in
+  log10(concentration) between the three fitted concentrations, as in the
+  paper. Outside [0.032, 3.2] uM they are held at the nearest end. This matches
+  `numpy.interp` in the authors' code and the control set the paper allows.
+  As a consequence **a drug-free control (0 uM) is not represented**: it is
+  simulated as 0.032 uM. The paper fitted no drug-free data.
+* **Time-varying concentrations.** The model encodes the general form
+  (Eqs 10-14). The growth rates follow the concentration instantly, and the kill
+  and induction rates follow it through the tracking states, as in Eq 19. The
+  paper's own time-varying analysis (Figure 8) replaced the piecewise-linear
+  rates with fitted cubic polynomials, as a numerical convenience for its
+  optimizer. The packaged model keeps the piecewise-linear interpolation that
+  the paper defines as the rate model, so Figure 8 values differ from the
+  paper's by up to about 3% (table above).
+* **Initial condition.** All cells start sensitive (`S(0) = 1`, `R(0) = 0`),
+  the paper's default. Supplementary Table S3 refits with 1% pre-existing
+  resistance and finds essentially unchanged parameters. That sensitivity
+  analysis is not packaged.
+* **Alternative structures not packaged.** The three-population models (Eqs 4-6,
+  Supplementary Table S2, and the terminal-quiescence variant of
+  Supplementary Information S.4, Table S4) were rejected by the authors as
+  non-identifiable and no better fitting. Only the two-population model they
+  carried forward is packaged.
+* **No variability model.** The fits minimized the L1 distance to the
+  replicate-mean curve (Eq 3). No between-well variability or residual error
+  model was estimated, and none is invented here.
+* **Data normalization in the authors' code.** The fitting scripts compute
+  the replicate mean as `mean(A(i,:)/A(1,:))`. In MATLAB `/` between two row
+  vectors is a least-squares division, so each time point is normalized as
+  `sum(A_i * A_1) / sum(A_1^2)` rather than averaging per-well ratios. The
+  observed points above use the same normalization, because it reproduces the
+  published cost values. The per-well-ratio mean differs by a few percent.
+* **Errata found in the source.** Supplementary Table S1 prints the 0.032 uM
+  rS as 0.0722 with near-optimal range 0.0693-0.0772, which duplicates the
+  0.32 uM column. Table 1, Supplementary Table S3, the fitting code, and the
+  text (no overlap of the rS distributions across concentrations) all give
+  0.0532, which is used here. The authors' `parameter_interpolation.m` lists
+  dS = 0.6921 and alpha = 0.1049 at 3.2 uM. Table 1 and the notebooks give
+  0.6924 and 0.1048, which are used here.
+* **Author Correction.** The 2026 Author Correction removes a duplicated
+  paragraph from the Introduction. It changes no equation or value used here
+  (checked 2026-12-21).
+* **Parameter naming.** The per-concentration rates are separate typical
+  values named after the rate they hold, plus a concentration suffix (`c0p032`,
+  `c0p32`, `c3p2`). `ke0_kill` and `ke0_mut` hold the paper's `gamma1` and
+  `gamma2`, which play the role of an effect-compartment equilibration rate
+  applied to a drug-dependent rate rather than to a concentration.

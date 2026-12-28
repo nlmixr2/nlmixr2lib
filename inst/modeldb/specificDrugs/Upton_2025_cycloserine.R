@@ -220,7 +220,7 @@ Upton_2025_cycloserine <- function() {
     # ke0 = log(2) / 4.65 = 0.149 1/h, the S1 CSF $THETA 4 value.
     lke0 <- log(log(2) / 4.65)
     label("Plasma-to-CSF equilibration rate constant (1/h)")                     # Table S3 t1/2 Plasma-CSF 4.65 h (2.78-7.70); S1 CSF $THETA 4 KE0_CSF = 0.149
-    lppc <- log(0.690)
+    lkp_csf <- log(0.690)
     label("CSF-to-plasma pseudo-partition coefficient (fraction)")               # Table S3 PPC CSF-Plasma 0.690 (0.621-0.759); S1 CSF $THETA 3 = 0.692
 
     # --- Between-subject and between-occasion variability. The S1 $OMEGA
@@ -277,7 +277,7 @@ Upton_2025_cycloserine <- function() {
     ntr <- exp(lntr)
     fdepot <- exp(lfdepot + iov_fdepot)
     ke0 <- exp(lke0)
-    ppc <- exp(lppc)
+    kp_csf <- exp(lkp_csf)
     kel <- cl / vc
 
     # 3. ODE system. The S1 $DES computes the Savic transit input
@@ -289,7 +289,7 @@ Upton_2025_cycloserine <- function() {
     d/dt(depot) <- transit(ntr, mtt, fdepot) - ka * depot
     d/dt(central) <- ka * depot - kel * central
     Cc <- central / vc
-    d/dt(csf) <- ke0 * (ppc * Cc - csf)
+    d/dt(csf) <- ke0 * (kp_csf * Cc - csf)
     f(depot) <- 0
 
     # 4. Observations. Doses are cycloserine-equivalent mg, so Cc and Ccsf

@@ -1,0 +1,665 @@
+---
+title: "Bromochloromethane (Cuello 2012)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Bromochloromethane (Cuello 2012)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Cuello et al. (2012) developed an updated seven-compartment flow-limited
+physiologically based pharmacokinetic (PBPK) model for inhaled
+bromochloromethane (BCM, CH2BrCl) in adult Fischer 344 rats and used it to
+compare two competing metabolic hypotheses against digitized closed-chamber
+vapor-uptake data (200-4000 ppm) from Gargas et al. (1986). Because the authors
+concluded that both hypotheses describe the closed-chamber data equally well,
+the two optimized models are packaged as sibling model files sharing the same
+physiological core:
+
+1. **Two-pathway model** (`Cuello_2012_bromochloromethane_twopathway_rat_pbpk`):
+   saturable Michaelis-Menten CYP2E1 oxidation plus a linear first-order
+   glutathione S-transferase (GST) pathway (Equation 1).
+2. **Two-binding-site model** (`Cuello_2012_bromochloromethane_twobindingsite_rat_pbpk`):
+   single-enzyme CYP2E1 kinetics with two simultaneous substrate binding sites,
+   yielding an asymptotically linear high-concentration clearance term `CL2`
+   (Equation 2).
+
+```{r load-models}
+mod_2path <- rxode2::rxode(
+  readModelDb("Cuello_2012_bromochloromethane_twopathway_rat_pbpk")
+)
+mod_2site <- rxode2::rxode(
+  readModelDb("Cuello_2012_bromochloromethane_twobindingsite_rat_pbpk")
+)
+```
+
+* Citation: `r mod_2path$reference`
+* Two-pathway description: `r mod_2path$description`
+* Two-binding-site description: `r mod_2site$description`
+* Article: [J Toxicol 2012:629781 (DOI)](https://doi.org/10.1155/2012/629781)
+* Full text (PMC): [PMC3377357](https://pmc.ncbi.nlm.nih.gov/articles/PMC3377357/)
+
+# Population
+
+The calibration dataset consists of five closed-chamber inhalation vapor-uptake
+curves digitized from Gargas et al. (1986) using UN-SCAN-IT 6.0, with initial
+BCM air concentrations of 200, 500, 1000, 2000, and 4000 ppm. Each experiment
+placed `N = 3` adult Fischer 344 rats (reference body weight `BW = 0.25 kg` in
+Table 1; Section 2.3 also notes 225 g as an adult reference when selecting
+cardiac output) inside a sealed 9 L chamber (`loss = 0.025 /h`), corresponding
+to 15 rats across the five exposure levels. Tissue volumes and fractional blood
+flows are Fischer 344 strain-specific values from Delp et al. (1998), cardiac
+output (`QCC = 15 L/h/kg^0.75`) and ventilation-perfusion ratio (`1.7`) follow
+Brown et al. (1997), Delp et al. (1998), and Medinsky et al. (1989), partition
+coefficients come from Gargas et al. (1986), and the 94.8% liver / 5.2% kidney
+metabolic split comes from Andersen et al. (1987). Because only mean digitized
+chamber curves were fitted via deterministic MATLAB `fminsearch` optimization,
+neither inter-individual variability (IIV) nor residual error was estimated.
+
+The same information is available programmatically via `mod_2path$population`
+and `mod_2site$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded as an inline comment next to each
+`ini()` entry in both model files. The table below collects every parameter and
+equation in one place, together with an explicit dimensional audit confirming
+that every ODE right-hand side evaluates to `mg/h`.
+
+| Equation / parameter | Value | Units | Source location |
+|---|---|---|---|
+| `WT` (`BW`) | 0.25 (ref) | kg | Table 1 [9] (Section 2.3 notes 225 g adult ref) |
+| `qc_per_kg` (`QCC`) | 15 | L/h/kg^0.75 | Table 1, Section 2.3 [10-12] |
+| `e_wt_flow` | 0.75 | unitless | Table 1 (`QCC` units `L/hr/kg^0.75`) |
+| `qv_qc_ratio` (`QV`) | 1.7 | unitless | Table 1, Section 2.3 (ventilation/perfusion ratio [12]) |
+| `k_loss` (`loss`) | 0.025 | 1/h | Table 1 [9] |
+| `n_rats` (`N`) | 3 | unitless | Table 1 [9] |
+| `v_chamber` (`Vcha`) | 9 | L | Table 1 [9] |
+| `fq_fat` (`q2`) | 0.082 | fraction | Table 1 [11] |
+| `fq_slowly_perfused` (`q3`) | 0.257 | fraction | Table 1 (muscle + bone + skin [11]) |
+| `fq_kidney` (`q4`) | 0.138 | fraction | Table 1 [11] |
+| `fq_liver` (`q5`) | 0.242 | fraction | Table 1 [11] |
+| `q_rapidly_perfused` (`q1`) | `qc - sum(q_i)` (0.281 * qc) | L/h | Table 1 (corrected from typo `QV - sum(q_i)`; see Deviations) |
+| `fv_slowly_perfused` (`Vslow`) | 0.674 | fraction | Table 1 [11] |
+| `fv_liver` (`Vliv`) | 0.044 | fraction | Table 1 [11] |
+| `fv_kidney` (`Vkidney`) | 0.0075 | fraction | Table 1 [11] |
+| `fv_fat` (`Vadi`) | 0.112 | fraction | Table 1 [11] |
+| `fv_tissue_total` | 0.91 | fraction | Table 1 (`Vrap = 0.91 - sum(Vi)`, 9% blood excluded) |
+| `pc_blood_air` (`Part` / `PBld`) | 41.5 | unitless | Table 1 [9] |
+| `pc_liver` (`Pliv`) | 0.7 | unitless | Table 1 [9] |
+| `pc_rapidly_perfused` (`Prap`) | 0.7 | unitless | Table 1 (assumed equal to liver) |
+| `pc_kidney` (`Pkid`) | 0.7 | unitless | Table 1 (assumed equal to liver) |
+| `pc_slowly_perfused` (`Pslow`) | 0.267 | unitless | Table 1 (muscle [9]) |
+| `pc_fat` (`Padi`) | 7.8 | unitless | Table 1 [9] |
+| `f_met_liver` | 0.948 | fraction | Section 2.1.4-2.1.5, Eqs. 1-2 [25] |
+| `f_met_kidney` | 0.052 | fraction | Section 2.1.4-2.1.5, Eqs. 1-2 [25] |
+| `lvmax` (2-pathway `Vmax`) | `log(3.7917)` | mg/h | Figs. 4a, 5 (rounded `3.8` in Abstract, Eq. 3, Table 2) |
+| `km` (2-pathway `Km`) | 0.3489 | mg/L | Figs. 4a, 5 (rounded `0.35` in Abstract, Eq. 3, Table 2) |
+| `k_gst` (2-pathway `kGST`) | 4.7427 | 1/h | Figs. 4a, 5 (rounded `4.7` in Abstract, Eq. 3; Table 2 typo `4.5`) |
+| `vmax1` (2-site `Vmax1`) | 3.702 | mg/h | Figs. 4b, 6 (rounded `3.7` in Abstract, Eq. 4, Table 2) |
+| `km1` (2-site `Km1`) | 0.3018 | mg/L | Figs. 4b, 6 (rounded `0.3` in Eq. 4, Table 2; Abstract unit typo `mg/h`) |
+| `cl2` (2-site `CL2`) | 0.0472 | L/h | Figs. 4b, 6 (rounded `0.047` in Abstract, Eq. 4, Table 2) |
+| `mw` | 129.38 | g/mol | Standard molecular weight of CH2BrCl (Section 5.1 notes ppm conversion) |
+| `molar_vol` | 24450 | mL/mol | Standard ideal-gas molar volume at 25 C, 1 atm (Section 5.1 ppm conversion) |
+| `c_venous`, `c_arterial`, `c_exhaled` | algebraic | mg/L | Appendix Eqs. A.2, A.4, A.5 |
+| `met_liver`, `met_kidney` | rate | mg/h | Section 2.1.4 Eq. 1 (2-pathway); Section 2.1.5 Eq. 2 (2-site) |
+| `d/dt(a_chamber)` | `n_rats * qv * (c_exhaled - c_chamber) - k_loss * a_chamber` | mg/h | Appendix Eq. A.6 (`L/h * mg/L - (1/h) * mg = mg/h`) |
+| `d/dt(a_rapidly_perfused)`, `a_fat`, `a_slowly_perfused` | `q_i * (c_arterial - c_i)` | mg/h | Appendix Eqs. A.7-A.9 (`L/h * mg/L = mg/h`) |
+| `d/dt(a_kidney)`, `a_liver` | `q_i * (c_arterial - c_i) - met_i` | mg/h | Appendix Eqs. A.10-A.11 (`L/h * mg/L - mg/h = mg/h`) |
+
+# Simulation and mechanistic verification
+
+Because Cuello et al. (2012) is a deterministic closed-chamber PBPK model with
+no random effects, validation centers on:
+
+1. **Zero-exposure steady-state check** (zero initial bolus holds all states at
+   zero).
+2. **Exact closed-system mass conservation** (`Amass_total == initial dose` at
+   every time point across all five initial concentrations and both models).
+3. **Equivalence of the two metabolic hypotheses** across 200-4000 ppm.
+4. **Replication of published figures** (Figure 4 chamber depletion curves,
+   Figures 5-6 local sensitivity analyses at 500 ppm, Figure 7 sensitivity
+   surface across `Vmax`, and Figure 8 CYP2E1 inhibition contrast).
+
+```{r simulate-all}
+mw_bcm <- 129.38
+molar_vol_25c <- 24450
+v_cha <- 9
+wt_rat <- 0.25
+
+ppm_levels <- c(200, 500, 1000, 2000, 4000)
+time_grid <- seq(0, 6, by = 0.05)
+
+make_chamber_events <- function(ppm_vec, times, wt = wt_rat, v_chamber = v_cha) {
+  doses <- tibble::tibble(
+    id = seq_along(ppm_vec),
+    ppm0 = ppm_vec,
+    exposure = paste0(ppm_vec, " ppm"),
+    time = 0,
+    amt = (ppm_vec * mw_bcm / molar_vol_25c) * v_chamber,
+    evid = 1L,
+    cmt = "a_chamber",
+    WT = wt
+  )
+  obs <- tidyr::crossing(
+    doses |> dplyr::select(id, ppm0, exposure, WT),
+    time = times
+  ) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "a_chamber"
+    )
+  ev <- dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+  stopifnot(!anyDuplicated(unique(ev[, c("id", "time", "evid")])))
+  ev
+}
+
+events_5 <- make_chamber_events(ppm_levels, time_grid)
+
+sim_2path <- rxode2::rxSolve(
+  mod_2path,
+  events = events_5,
+  keep = c("ppm0", "exposure", "WT"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame() |>
+  dplyr::mutate(model = "Two-pathway (CYP2E1 + GST)")
+
+sim_2site <- rxode2::rxSolve(
+  mod_2site,
+  events = events_5,
+  keep = c("ppm0", "exposure", "WT"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame() |>
+  dplyr::mutate(model = "Two-binding site (CYP2E1)")
+
+sim_both <- dplyr::bind_rows(sim_2path, sim_2site) |>
+  dplyr::mutate(
+    exposure = factor(exposure, levels = paste0(ppm_levels, " ppm")),
+    dose_mg = (ppm0 * mw_bcm / molar_vol_25c) * v_cha
+  )
+```
+
+```{r mechanistic-checks}
+# 1. Zero-exposure steady-state check (both models remain at 0)
+ev_zero <- make_chamber_events(0, seq(0, 6, by = 0.5))
+s_zero_2p <- rxode2::rxSolve(mod_2path, events = ev_zero, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+s_zero_2s <- rxode2::rxSolve(mod_2site, events = ev_zero, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+stopifnot(max(abs(s_zero_2p$Cchamber_ppm)) < 1e-12)
+stopifnot(max(abs(s_zero_2s$Cchamber_ppm)) < 1e-12)
+
+# 2. Exact closed-system mass conservation across all 5 exposures and both models
+# Measured max relative error ~ 1e-9 on the ODE path; gate at 1e-6.
+mass_err <- sim_both |>
+  dplyr::mutate(rel_err = abs(Amass_total / dose_mg - 1)) |>
+  dplyr::group_by(model) |>
+  dplyr::summarise(
+    max_rel_err = max(rel_err),
+    min_cchamber = min(Cchamber_ppm),
+    min_cc = min(Cc),
+    .groups = "drop"
+  )
+stopifnot(all(mass_err$max_rel_err < 1e-6))
+stopifnot(all(mass_err$min_cchamber >= -1e-6))
+stopifnot(all(mass_err$min_cc >= -1e-6))
+
+# 3. Initial chamber concentration check at t = 0
+init_err <- sim_both |>
+  dplyr::filter(time == 0) |>
+  dplyr::mutate(rel_err = abs(Cchamber_ppm / ppm0 - 1))
+stopifnot(max(init_err$rel_err) < 1e-8)
+
+# 4. Near-equivalence of the two metabolic hypotheses at the end of uptake
+#    (comparing 4000 ppm at 6 h, where linear high-conc pathway dominates)
+end_4000 <- sim_both |>
+  dplyr::filter(ppm0 == 4000, time == 6) |>
+  dplyr::select(model, Cchamber_ppm, Cc, Cliver)
+ratio_models <- end_4000$Cchamber_ppm[2] / end_4000$Cchamber_ppm[1]
+stopifnot(ratio_models > 0.85, ratio_models < 1.25)
+
+mass_err |>
+  dplyr::rename(
+    "Model" = model,
+    "Max mass-balance rel. error" = max_rel_err,
+    "Min chamber conc (ppm)" = min_cchamber,
+    "Min arterial Cc (mg/L)" = min_cc
+  ) |>
+  knitr::kable(
+    digits = c(0, 10, 6, 6),
+    caption = "Closed-system mass conservation and non-negativity checks across 200-4000 ppm."
+  )
+```
+
+# Replicate published figures
+
+## Figure 4: Closed-chamber vapor uptake across 200-4000 ppm
+
+```{r figure-4}
+# Replicates Figure 4(a) and 4(b) of Cuello et al. (2012):
+# Chamber BCM concentration (ppm, log scale) over 0-6 h at 200, 500, 1000,
+# 2000, and 4000 ppm for the two-pathway and two-binding-site models.
+fig4_df <- sim_both |>
+  dplyr::filter(Cchamber_ppm >= 1)
+
+ggplot2::ggplot(
+  fig4_df,
+  ggplot2::aes(x = time, y = Cchamber_ppm, colour = exposure, group = exposure)
+) +
+  ggplot2::geom_line(linewidth = 0.8) +
+  ggplot2::facet_wrap(~model) +
+  ggplot2::scale_y_log10(
+    limits = c(1, 1e4),
+    breaks = c(1, 10, 100, 1000, 10000)
+  ) +
+  ggplot2::scale_x_continuous(limits = c(0, 6), breaks = 0:6) +
+  ggplot2::labs(
+    x = "Time (h)",
+    y = "Chamber concentration (ppm)",
+    colour = "Initial conc.",
+    title = "Figure 4 -- Closed-chamber BCM uptake (two-pathway vs. two-binding site)",
+    caption = "Replicates Figure 4(a) and 4(b) of Cuello et al. (2012) using exact Table 1 parameters."
+  ) +
+  ggplot2::theme_bw()
+```
+
+Both models produce nearly identical curves across all five initial exposure
+concentrations (200-4000 ppm), reproducing the saturable Michaelis-Menten
+transition between 500 and 2000 ppm and the asymptotically log-linear decline
+at 4000 ppm. Note that using the exact published Table 1 chamber volume
+(`v_chamber = 9 L`), the simulated curves decline faster than the solid curves
+plotted in Figure 4 of Cuello et al. (2012); see **Assumptions and deviations**
+for the quantitative comparison and diagnostic analysis.
+
+## Figures 5 and 6: Local sensitivity analysis at 500 ppm
+
+Cuello et al. (2012) evaluated normalized local sensitivity coefficients at an
+initial chamber concentration of 500 ppm over 0-4 h for both chamber air
+concentration and liver BCM concentration. Below we compute finite-difference
+sensitivities normalized by parameter value and initial chamber concentration
+(for the chamber panel) or peak liver concentration (for the liver panel), which
+reproduces the scale, signs, and relative parameter ranking of Figures 5 and 6.
+
+```{r figures-5-6}
+# Replicates Figures 5 and 6 of Cuello et al. (2012):
+# Local sensitivity of chamber air and liver concentrations at 500 ppm (0-4 h).
+compute_sens <- function(mod, param_map, model_label) {
+  ev_500 <- make_chamber_events(500, seq(0, 4, by = 0.05))
+  base <- rxode2::rxSolve(mod, events = ev_500, rtol = 1e-10, atol = 1e-12) |>
+    as.data.frame()
+  c_ch_ref <- base$Cchamber[1]
+  c_lv_ref <- max(base$Cliver)
+  eps <- 1e-4
+
+  rows <- lapply(names(param_map), function(p_lbl) {
+    p_info <- param_map[[p_lbl]]
+    p_name <- p_info$name
+    base_val <- mod$theta[[p_name]]
+    if (isTRUE(p_info$is_log)) {
+      # Perturb natural-scale parameter by (1 + eps) => add log(1 + eps) on log scale
+      p_override <- stats::setNames(base_val + log(1 + eps), p_name)
+    } else {
+      p_override <- stats::setNames(base_val * (1 + eps), p_name)
+    }
+    pert <- rxode2::rxSolve(
+      mod,
+      events = ev_500,
+      params = p_override,
+      rtol = 1e-10,
+      atol = 1e-12
+    ) |>
+      as.data.frame()
+    tibble::tibble(
+      time = base$time,
+      model = model_label,
+      parameter = p_lbl,
+      Chamber = ((pert$Cchamber - base$Cchamber) / eps) / c_ch_ref,
+      Liver = ((pert$Cliver - base$Cliver) / eps) / c_lv_ref
+    )
+  })
+  dplyr::bind_rows(rows) |>
+    tidyr::pivot_longer(
+      cols = c("Chamber", "Liver"),
+      names_to = "compartment",
+      values_to = "sensitivity"
+    )
+}
+
+sens_2path <- compute_sens(
+  mod_2path,
+  list(
+    Km = list(name = "km", is_log = FALSE),
+    Vmax = list(name = "lvmax", is_log = TRUE),
+    kGST = list(name = "k_gst", is_log = FALSE)
+  ),
+  "Two-pathway (Figure 5)"
+)
+
+sens_2site <- compute_sens(
+  mod_2site,
+  list(
+    Km1 = list(name = "km1", is_log = FALSE),
+    Vmax1 = list(name = "vmax1", is_log = FALSE),
+    CL2 = list(name = "cl2", is_log = FALSE)
+  ),
+  "Two-binding site (Figure 6)"
+)
+
+sens_all <- dplyr::bind_rows(sens_2path, sens_2site)
+
+# Verify Cuello et al.'s qualitative sensitivity findings:
+# 1) Vmax / Vmax1 has the largest magnitude in both chamber and liver;
+# 2) Liver sensitivity magnitude exceeds chamber sensitivity magnitude;
+# 3) Peak Vmax sensitivity occurs within the first 2 hours.
+sens_peaks <- sens_all |>
+  dplyr::group_by(model, compartment, parameter) |>
+  dplyr::summarise(
+    peak_abs = max(abs(sensitivity)),
+    t_peak = time[which.max(abs(sensitivity))],
+    .groups = "drop"
+  )
+
+vmax_peaks <- sens_peaks |>
+  dplyr::filter(parameter %in% c("Vmax", "Vmax1"))
+other_peaks <- sens_peaks |>
+  dplyr::filter(!parameter %in% c("Vmax", "Vmax1"))
+
+stopifnot(all(vmax_peaks$t_peak <= 2.0))
+stopifnot(
+  min(vmax_peaks$peak_abs[vmax_peaks$compartment == "Liver"]) >
+    max(vmax_peaks$peak_abs[vmax_peaks$compartment == "Chamber"])
+)
+stopifnot(
+  min(vmax_peaks$peak_abs[vmax_peaks$compartment == "Liver"]) >
+    max(other_peaks$peak_abs[other_peaks$compartment == "Liver"])
+)
+
+ggplot2::ggplot(
+  sens_all,
+  ggplot2::aes(x = time, y = sensitivity, linetype = parameter, colour = parameter)
+) +
+  ggplot2::geom_hline(yintercept = 0, colour = "grey70", linewidth = 0.4) +
+  ggplot2::geom_line(linewidth = 0.8) +
+  ggplot2::facet_grid(compartment ~ model, scales = "free_y") +
+  ggplot2::labs(
+    x = "Time (h)",
+    y = "Normalized sensitivity",
+    colour = "Parameter",
+    linetype = "Parameter",
+    title = "Figures 5 and 6 -- Local sensitivity at 500 ppm (chamber and liver)",
+    caption = "Replicates Figures 5 and 6 of Cuello et al. (2012)."
+  ) +
+  ggplot2::theme_bw()
+```
+
+## Figure 7: Sensitivity surface across `Vmax` (2.5-4.5 mg/h) at 500 ppm
+
+```{r figure-7}
+# Replicates Figure 7 of Cuello et al. (2012):
+# Liver sensitivity to Vmax across Vmax = 2.5 to 4.5 mg/h at 500 ppm.
+vmax_grid <- seq(2.5, 4.5, by = 0.25)
+ev_500_surf <- make_chamber_events(500, seq(0, 4, by = 0.05))
+eps <- 1e-4
+
+surf_df <- dplyr::bind_rows(lapply(vmax_grid, function(vm) {
+  s0 <- rxode2::rxSolve(
+    mod_2path,
+    events = ev_500_surf,
+    params = c(lvmax = log(vm)),
+    rtol = 1e-10,
+    atol = 1e-12
+  ) |>
+    as.data.frame()
+  s1 <- rxode2::rxSolve(
+    mod_2path,
+    events = ev_500_surf,
+    params = c(lvmax = log(vm * (1 + eps))),
+    rtol = 1e-10,
+    atol = 1e-12
+  ) |>
+    as.data.frame()
+  tibble::tibble(
+    time = s0$time,
+    vmax = vm,
+    Chamber = ((s1$Cchamber - s0$Cchamber) / eps) / s0$Cchamber[1],
+    Liver = ((s1$Cliver - s0$Cliver) / eps) / max(s0$Cliver)
+  )
+})) |>
+  tidyr::pivot_longer(
+    cols = c("Chamber", "Liver"),
+    names_to = "compartment",
+    values_to = "sensitivity"
+  )
+
+# Confirm peak liver sensitivity occurs within the first 3 hours across Vmax = 2.5-4.5 mg/h
+liver_surf_peaks <- surf_df |>
+  dplyr::filter(compartment == "Liver") |>
+  dplyr::group_by(vmax) |>
+  dplyr::summarise(t_peak = time[which.max(abs(sensitivity))], .groups = "drop")
+stopifnot(all(liver_surf_peaks$t_peak <= 3.0))
+
+ggplot2::ggplot(
+  surf_df,
+  ggplot2::aes(x = time, y = vmax, fill = sensitivity)
+) +
+  ggplot2::geom_tile() +
+  ggplot2::facet_wrap(~compartment) +
+  ggplot2::scale_fill_gradient2(low = "#1b4f72", mid = "#f7f9f9", high = "#922b21", midpoint = 0) +
+  ggplot2::labs(
+    x = "Time (h)",
+    y = "Vmax (mg/h)",
+    fill = "Sensitivity",
+    title = "Figure 7 -- Sensitivity of chamber and liver BCM to Vmax (2.5-4.5 mg/h)",
+    caption = "Replicates Figure 7 of Cuello et al. (2012) at 500 ppm."
+  ) +
+  ggplot2::theme_bw()
+```
+
+## Figure 8: Effect of CYP2E1 inhibition (pyrazole illustration at 1000 ppm)
+
+Figure 8 of Cuello et al. (2012) reproduces the Gargas et al. (1986) pyrazole
+inhibition experiment at ~1000 ppm, showing that inhibiting CYP2E1 removes the
+rapid saturable clearance phase while leaving slow distribution plus linear
+clearance. Below we illustrate this mechanistic contrast in the two-pathway
+model by setting `Vmax` to near zero (`exp(-20)` mg/h) while retaining GST
+metabolism (`k_gst = 4.7427 /h`) and chamber loss.
+
+```{r figure-8}
+# Illustrates Figure 8 of Cuello et al. (2012): naive vs. CYP2E1-inhibited
+# closed-chamber depletion at 1000 ppm.
+ev_1000 <- make_chamber_events(1000, seq(0, 5.5, by = 0.05))
+s_naive <- rxode2::rxSolve(mod_2path, events = ev_1000, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame() |>
+  dplyr::mutate(condition = "Naive (total metabolism)")
+s_inh <- rxode2::rxSolve(
+  mod_2path,
+  events = ev_1000,
+  params = c(lvmax = -20),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame() |>
+  dplyr::mutate(condition = "CYP2E1 inhibited (Vmax ~ 0)")
+
+fig8_df <- dplyr::bind_rows(s_naive, s_inh) |>
+  dplyr::filter(Cchamber_ppm >= 1)
+
+# Inhibited chamber concentration must stay well above naive at t = 4 h
+c4_naive <- s_naive$Cchamber_ppm[s_naive$time == 4]
+c4_inh <- s_inh$Cchamber_ppm[s_inh$time == 4]
+stopifnot(c4_inh > 5 * c4_naive)
+
+ggplot2::ggplot(
+  fig8_df,
+  ggplot2::aes(x = time, y = Cchamber_ppm, colour = condition, linetype = condition)
+) +
+  ggplot2::geom_line(linewidth = 0.9) +
+  ggplot2::scale_y_log10(limits = c(1, 1e4), breaks = c(1, 10, 100, 1000, 10000)) +
+  ggplot2::labs(
+    x = "Time (h)",
+    y = "Chamber concentration (ppm)",
+    colour = "Condition",
+    linetype = "Condition",
+    title = "Figure 8 -- Naive vs. CYP2E1-inhibited uptake at 1000 ppm",
+    caption = "Illustrates the pyrazole CYP2E1-inhibition contrast in Figure 8 of Cuello et al. (2012)."
+  ) +
+  ggplot2::theme_bw()
+```
+
+# PKNCA exposure summary
+
+Cuello et al. (2012) do not tabulate non-compartmental analysis (NCA) metrics,
+so there is no published NCA table for side-by-side comparison. To document the
+predicted systemic exposure of arterial blood BCM (`Cc`, mg/L) over the 0-6 h
+closed-chamber window, we summarize `Cmax`, `Tmax`, `AUClast`, and terminal
+`half.life` across the five initial concentrations for both models using
+`PKNCA`.
+
+```{r pknca}
+nca_sim <- sim_both |>
+  dplyr::mutate(
+    treatment = paste0(model, " | ", as.character(exposure)),
+    id = dplyr::if_else(
+      model == "Two-pathway (CYP2E1 + GST)",
+      as.integer(id),
+      as.integer(id) + 100L
+    )
+  )
+
+# Assert tiny LSODA undershoot only, then floor at 0 before PKNCA (no time > 0 drop)
+stopifnot(all(nca_sim$Cc >= -1e-6 * max(nca_sim$Cc, na.rm = TRUE), na.rm = TRUE))
+
+sim_nca <- nca_sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee a time = 0 row per (id, treatment)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+
+dose_df <- nca_sim |>
+  dplyr::filter(time == 0) |>
+  dplyr::distinct(id, treatment, dose_mg) |>
+  dplyr::mutate(time = 0, amt = dose_mg) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- data.frame(
+  start = 0,
+  end = 6,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  half.life = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+
+nca_tbl <- as.data.frame(nca_res$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::relocate(treatment, cmax, tmax, auclast, half.life)
+
+nca_tbl |>
+  dplyr::rename(
+    "Model | Initial conc." = treatment,
+    "Cmax (mg/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-6h (mg*h/L)" = auclast,
+    "t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(
+    digits = c(0, 2, 2, 2, 2),
+    caption = "PKNCA summary of predicted arterial blood BCM (Cc) over 0-6 h."
+  )
+```
+
+# Assumptions and deviations
+
+* **Unrounded metabolic parameters and Table 2 `k_gst` typo**: Figures 4a and 5
+  print the unrounded MATLAB optimization outputs for the two-pathway model
+  (`Km1 = 0.3489`, `Vmax1 = 3.7917`, `kGST = 4.7427`), and Figures 4b and 6
+  print the unrounded outputs for the two-binding-site model (`Km1 = 0.3018`,
+  `Vmax1 = 3.702`, `CL2 = 0.0472`). The Abstract and Results Equations (3)-(4)
+  round these to `3.8, 0.35, 4.7` and `3.7, 0.3, 0.047`, respectively, while
+  Table 2 misprints `k_gst` as `4.5 /h` and the Abstract misprints `Km1` units
+  as `mg/hour` instead of `mg/liter`. Both packaged models use the unrounded
+  values printed in Figures 4-6; using the two-digit rounded values changes
+  simulated chamber concentrations by less than 1%.
+* **Table 1 rapidly perfused blood flow typo (`q1`)**: Table 1 prints
+  `q1 = QV - sum(qi)` for the rapidly perfused tissue blood flow rate. Because
+  `QV` is the alveolar ventilation rate (`1.7 * QC`) whereas Equation (A.2)
+  normalizes venous blood by cardiac output `QC`, setting `q1 = QV - sum(qi)`
+  gives total tissue blood flow equal to `1.7 * QC`, violating mass balance and
+  causing the ODE system to diverge. The packaged models implement the
+  mass-conserving balance `q_rapidly_perfused = qc - (q_fat + q_slowly_perfused + q_kidney + q_liver)` (`0.281 * qc`).
+* **Ventilation/perfusion ratio (`QV = 1.7`)**: Table 1 lists `QV = 1.7` under
+  flow rates with reference [12] (Medinsky et al. 1989), and Section 2.3 states
+  that alveolar ventilation was computed from the ventilation-perfusion ratio
+  of Medinsky et al. (1989). Accordingly, `qv = qv_qc_ratio * qc = 1.7 * qc`
+  (`9.016 L/h` at `WT = 0.25 kg`).
+* **ppm-to-mg/L conversion constants**: Section 5.1 states that the authors'
+  MATLAB script `params.m` converts chamber concentrations between ppm and
+  mg/L, but the article does not print the molecular weight or molar gas
+  volume. Standard constants are used (`mw = 129.38 g/mol` for `CH2BrCl` and
+  `molar_vol = 24450 mL/mol` at 25 C and 1 atm). The core ODEs operate purely
+  in mg and mg/L; `mw` and `molar_vol` enter only the ppm display output
+  (`Cchamber_ppm`) and the initial bolus calculation in this vignette.
+* **Quantitative discrepancy against Figure 4 solid curves**: Implementing the
+  exact Appendix equations (A.2)-(A.11) with every published Table 1 parameter
+  (`v_chamber = 9 L`, `BW = 0.25 kg`, `QCC = 15 L/h/kg^0.75`, `QV = 1.7 * QC`,
+  `N = 3`, `loss = 0.025 /h`) reproduces the qualitative saturation kinetics
+  across 200-4000 ppm, the near-equivalence of both metabolic hypotheses, and
+  the sensitivity parameter rankings of Figures 5-7, but predicts chamber air
+  concentrations that decline faster than the solid curves in Figure 4 (e.g.,
+  at 4000 ppm, 845 vs. ~1030 ppm at 1 h and 175 vs. ~284 ppm at 6 h; peak
+  `Vmax` sensitivity at 500 ppm occurs at 1.30 h in chamber and 1.00 h in liver
+  rather than ~1.68 h and ~1.25 h in Figure 5). Diagnostic checks indicate that
+  an effective chamber volume near 11 L (about 22% larger than the 9 L listed
+  in Table 1) would simultaneously align all five curves of Figure 4a, all five
+  curves of Figure 4b, and the peak sensitivity times of Figure 5. Because the
+  authors' MATLAB files (`params.m`, `pbpk.m`) were not published as
+  supplementary material, the published Table 1 value (`v_chamber = 9 L`) is
+  preserved verbatim without parameter tuning.
+* **Body weight reference**: Table 1 specifies `BW = 0.25 kg` [9] while Section
+  2.3 mentions a 225 g rat as adult when selecting `QCC = 15 L/h/kg^0.75`. The
+  vignette uses `WT = 0.25 kg` from Table 1; `WT` is carried as a covariate so
+  users can evaluate alternative body weights.
+* **Deterministic typical-value model**: Neither IIV nor residual error is
+  reported by Cuello et al. (2012), so none is added.
+* **Corrections check**: No erratum, corrigendum, or retraction notice was
+  present in the PubMed Central record (`PMC3377357`) as of 2026-12-24.

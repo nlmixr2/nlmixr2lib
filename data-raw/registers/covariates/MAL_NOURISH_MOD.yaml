@@ -1,0 +1,21 @@
+names:
+- MAL_NOURISH_MOD
+type: binary
+scope: specific
+units: (binary)
+description: 1 = moderate (or 'intermediate') malnutrition per a paper-defined grading,
+  0 = not malnourished or a different malnutrition level. Mutually exclusive with
+  `MAL_NOURISH_MILD` and `MAL_NOURISH_SEV`.
+reference_category: 0 (not malnourished, when `MAL_NOURISH_MILD` and `MAL_NOURISH_SEV`
+  are also 0).
+source_aliases:
+- alias: I
+  note: '`I` ("intermediate nutritional impairment") -- used in `Sjogren_2021_malnutrition_physiology.R`
+    (the Barac-Nieto et al. grading, body weight / height 82.7 % of standard).'
+  from: bullet
+example_models: Sjogren_2021_malnutrition_physiology.R
+notes: The middle level of a three-level grading, whatever the paper calls it ('moderate',
+  'intermediate'); the `_MOD` suffix follows the `HEPIMP_MOD` / `RENALIMP_MOD` family.
+  See `MAL_NOURISH_MILD` for scope and the distinction from `MAL_NOURISH`.
+gloss: canonical for moderate / intermediate malnutrition indicator
+section: Nutritional status

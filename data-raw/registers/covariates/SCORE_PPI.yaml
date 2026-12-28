@@ -1,0 +1,22 @@
+names:
+- SCORE_PPI
+type: continuous
+scope: specific
+units: '%'
+description: Prepulse inhibition of the acoustic startle response (%), the rodent
+  sensorimotor-gating measure used as the continuous disease-severity covariate for
+  the schizophrenia phenotype.
+source_aliases:
+- alias: PPI
+  note: '`PPI` -- source spelling in `Dias_2024_quetiapine_rat.R`; no value transformation.'
+  from: bullet
+example_models: Dias_2024_quetiapine_rat.R
+notes: 'Reference: continuous; the reference is read from the model equations Centred
+  at PPImd = 33.4% and entered linearly on both the dopamine baseline (Eq 7) and the
+  quetiapine effect slope (Eq 6). Group medians reported in Supplementary Material
+  S1: 49.7% for naive animals and 23.6% for SPR. Higher PPI (less disease) gives a
+  higher dopamine baseline and a larger drug effect. Sex and body weight were screened
+  and not retained (p > 0.05). Reference: 33.4 (PPImd, the median PPI across the whole
+  animal study population).'
+gloss: canonical for prepulse inhibition of the acoustic startle response (%)
+section: Pregnancy / hormonal status

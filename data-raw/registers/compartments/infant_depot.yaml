@@ -1,0 +1,8 @@
+names:
+- infant_depot
+role: Dose compartment of the breastfed infant in a mother-to-infant dyad model. Receives
+  drug from the mother's `milk` compartment during a feed rather than from an external
+  dose event.
+example_models: Wattanakul_2024_primaquine_motherinfant.R
+gloss: canonical breastfed-infant dose compartment
+section: Lactation / mother-to-infant dyad namespace

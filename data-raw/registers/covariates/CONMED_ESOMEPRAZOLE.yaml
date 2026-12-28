@@ -1,0 +1,21 @@
+names:
+- CONMED_ESOMEPRAZOLE
+type: binary
+scope: general
+units: (binary)
+description: Binary indicator of concomitant esomeprazole; `1` = esomeprazole co-administered,
+  `0` = not. Drug-specific member of the `CONMED_<INN>` family, used when a paper
+  estimates an esomeprazole effect separately from omeprazole and the other proton-pump
+  inhibitors.
+reference_category: 0 (no esomeprazole).
+source_aliases:
+- alias: Esomeprazole
+  note: '`Esomeprazole` (Chang 2024 covariate name; same orientation).'
+  from: header
+example_models: Chang_2024_mavacamten.R
+notes: Distinct from `CONMED_OMEPRAZOLE` (the racemate) and from the class-level `CONMED_PPI`.
+  Chang 2024 tested lansoprazole and pantoprazole too and retained only the omeprazole
+  and esomeprazole effects. Record whether the indicator is time-varying in the per-model
+  notes.
+gloss: canonical for concomitant esomeprazole indicator
+section: Formulation / assay / study

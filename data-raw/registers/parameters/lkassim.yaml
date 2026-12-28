@@ -1,0 +1,33 @@
+names:
+- lkassim
+type: log-transformed-pk
+role: First-order rate constant (1 / time) that multiplies an EXTERNAL exposure concentration
+  (food, water or soil medium) to give the rate of increase of the internal (body)
+  concentration, `d/dt(central) <- kassim * cfood - kel * central`, where the state
+  is itself a body concentration. In a model whose rate constants step between stages,
+  the plain `lkassim` is the FIRST stage, mirroring the `lcl` / `lcl_late` asymmetry.
+source_aliases:
+- alias: kA
+  note: '`kA`, `kA1` -- Skip 2014 Table 1 (''assimilation rate constant'', day^-1)
+    and Tables 2-3.'
+  from: bullet
+- alias: k1
+  note: '`k1` -- the bioconcentration / OECD 305 literature''s uptake rate constant
+    (not used as the canonical because it reads as an ordinal and collides visually
+    with micro-constants such as `k12`).'
+  from: bullet
+example_models:
+- Skip_2014_cadmium.R
+- Skip_2014_nickel.R
+- Raths_2023_thiacloprid.R
+- Raths_2023_thiacloprid_dead.R
+notes: Ratified by the maintainers 2026-11-25 with the Skip 2014 extraction (PMC4182553).
+  Distinct from `lka`, which moves an AMOUNT out of a dosing depot that it empties;
+  `kassim` acts on an external concentration that the organism does not deplete, so
+  there is no depot and no dose. Because both the input and the state are concentrations,
+  `kassim / kel` is the dimensionless bioaccumulation factor and the steady-state
+  body concentration is `cfood * kassim / kel`. Stage arms are `lkassim_late` (after
+  an estimated switch time `tkchange` within exposure) and `lkassim_depur` (after
+  transfer to clean medium at `tdepur`).
+gloss: canonical log-transformed assimilation rate constant from an external concentration
+section: Log-transformed structural PK parameters

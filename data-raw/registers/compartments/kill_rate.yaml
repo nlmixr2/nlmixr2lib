@@ -1,0 +1,20 @@
+names:
+- kill_rate
+role: First-order rate at which a drug kills the susceptible bacterial population,
+  as the observation of an exposure-response regression over per-experiment kill rates
+  (one value per experiment, each estimated with a bacterial-dynamics ODE model),
+  so the output is algebraic rather than an ODE state. Units 1/time, documented per
+  model.
+source_aliases:
+- alias: gamma
+  note: '`gamma`, `gamma_s` (kill slope) -- Deshpande 2024 Figure 3 y-axis, labelled
+    ''log10 CFU/mL/day''.'
+  from: bullet
+example_models: Deshpande_2024_benzylpenicillin_hfs_tmic.R
+notes: The same quantity as the parameter `kkill` inside a bacterial-dynamics ODE;
+  the output keeps a distinct name so that one name never means both an ODE parameter
+  and an observation. Papers from the Gumbo laboratory label the kill slope 'log10
+  CFU/mL/day' although it enters the ODE as a first-order rate on the linear CFU/mL
+  scale; record the paper's label in the model's `units` field.
+gloss: canonical bacterial kill-rate exposure-response output
+section: Standard clinical PD-output biomarkers

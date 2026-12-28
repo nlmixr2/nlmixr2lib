@@ -1,0 +1,17 @@
+names:
+- CONMED_LORATADINE
+type: binary
+scope: general
+units: (binary)
+description: Binary indicator of concomitant loratadine; `1` = loratadine co-administered,
+  `0` = not. Member of the `CONMED_<INN>` family.
+reference_category: 0 (no loratadine).
+source_aliases:
+- alias: loratadine
+  note: '`loratadine` (Wang 2019 covariate name; same orientation).'
+  from: header
+example_models: Wang_2019b_tacrolimus.R
+notes: Auto-approved as a well-formed `CONMED_<INN>` member during the Wang 2019 tacrolimus
+  extraction (PMC6861867).
+gloss: canonical for concomitant loratadine indicator
+section: Formulation / assay / study

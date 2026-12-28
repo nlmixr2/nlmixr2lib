@@ -1,0 +1,254 @@
+---
+title: "Propofol OAA/S sedation probability (Jun 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Propofol OAA/S sedation probability (Jun 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>",
+                      fig.width = 7, fig.height = 4.5, dpi = 90)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Jun MR, Yoo JY, Kim JD, Son JS, Choi S, Chae YJ. (2019). Assessment of phase-lag entropy, a new measure of electroencephalographic signals, for propofol-induced sedation. *Korean Journal of Anesthesiology* 72(4):351-356.
+* Article: <https://doi.org/10.4097/kja.d.19.00019>
+
+This is a sigmoid (Hill) pharmacodynamic (PD) model for the cumulative probability of propofol-induced sedation at each level of the five-point Observer's Assessment of Alertness/Sedation (OAA/S) scale, as a function of the propofol effect-site concentration (Ce). The model has no PK component (no dose, no ODE) -- the per-record effect-site propofol concentration is supplied as the time-varying covariate `CEFFECT` (in the source study, the Ce produced by the Schnider 1998 propofol effect-site target-controlled-infusion controller), and the model returns the typical-value cumulative and per-score probabilities at that concentration.
+
+The **original** OAA/S scale is scored 5 (responds readily to name spoken in a normal tone) down to 1 (does not respond to mild prodding or shaking, i.e. loss of consciousness). It is the FIVE-level scale and is distinct from the six-level Modified OAA/S (`moaas`, scored 0-5) used by the remimazolam models in this package.
+
+For each threshold `i` the probability of being at most as alert as OAA/S score `i` is the ascending sigmoid
+
+$$
+P(\mathrm{OAA/S} \le i) = \frac{\mathrm{Ce}^{\gamma}}{\mathrm{Ce}_{50,i}^{\gamma} + \mathrm{Ce}^{\gamma}}
+$$
+
+with a shared slope $\gamma$ and a separate $\mathrm{Ce}_{50,i}$ per threshold (`i = 1..4`; the `P(OAA/S <= 5)` curve is identically 1). The per-score probabilities are obtained by differencing adjacent cumulative curves.
+
+# Population
+
+* **30 adult patients** (15 male / 15 female), ASA physical status I (n = 19) or II (n = 11), scheduled for elective upper-limb surgery under an ultrasound-guided axillary brachial-plexus block (20 mL 0.45% ropivacaine), single Korean centre, July-September 2017.
+* Age: cohort mean +/- SD 53.6 +/- 14.8 years; eligibility >= 18 years (Table 1).
+* Body mass index 23.8 +/- 2.7 kg/m^2 (BMI >= 30 excluded); lean body mass 48.5 +/- 7.6 kg (Janmahasatian formula).
+* Exclusions: neurological / hepatic / renal disease, obstructive sleep apnoea, propofol or local-anaesthetic adverse reaction, soybean allergy, pregnancy, CNS-affecting medication.
+* Anaesthesia: propofol effect-site TCI (Schnider 1998 PK + effect-site model, Orchestra Base Primea pump). Target Ce started at 0.5 ug/mL and increased in 0.2 ug/mL increments until OAA/S 3, then in 0.1 ug/mL increments until OAA/S 1 (loss of consciousness). PLE, BIS and OAA/S recorded 3 min after each target Ce was reached -- 315 paired observations total.
+
+The same metadata is available programmatically:
+
+```{r population-meta}
+mod_fn <- readModelDb("Jun_2019_propofol")
+str(formals(mod_fn))
+```
+
+# Source trace
+
+Per-parameter origins are recorded as in-file comments next to each `ini()` entry in `inst/modeldb/specificDrugs/Jun_2019_propofol.R`. The table below collects them in one place for review.
+
+| nlmixr2 parameter                                    | Source value                 | Source location                                     |
+|------------------------------------------------------|------------------------------|-----------------------------------------------------|
+| `lec50_oaas_le1` -> Ce50 for P(OAA/S <= 1) (ug/mL)   | log(2.69)                    | Table 2 'Ce50_OAA/S score of 1' = 2.69 (4.24% RSE)  |
+| `lec50_oaas_le2` -> Ce50 for P(OAA/S <= 2) (ug/mL)   | log(2.22)                    | Table 2 'Ce50_OAA/S score of 2' = 2.22 (3.35% RSE)  |
+| `lec50_oaas_le3` -> Ce50 for P(OAA/S <= 3) (ug/mL)   | log(1.96)                    | Table 2 'Ce50_OAA/S score of 3' = 1.96 (3.27% RSE)  |
+| `lec50_oaas_le4` -> Ce50 for P(OAA/S <= 4) (ug/mL)   | log(1.67)                    | Table 2 'Ce50_OAA/S score of 4' = 1.67 (2.76% RSE)  |
+| `hill` -> shared Hill slope gamma                    | 9.56                         | Table 2 'gamma' = 9.56 (no RSE reported)            |
+| `addSd_prob_oaas_le1` (placeholder residual)         | 0.05 (NOT from source)       | n/a -- see 'Assumptions and deviations'            |
+| Cumulative sigmoid equation                          | `P(OAA/S <= i) = Ce^gamma / (Ce50_i^gamma + Ce^gamma)` | Methods 'Probability of sedation and pharmacodynamic analysis' |
+| IIV of Ce50                                          | fixed at zero                | Methods: 'IIV of the Ce50 was fixed at zero'        |
+| Likelihood                                           | Bernoulli ('LIKELIHOOD LAPLACE METHOD = conditional') | Methods, pharmacodynamic-analysis paragraph |
+| Therapeutic index for sedation                       | Ce50(<=1)/Ce50(<=3) = 1.37   | Discussion                                           |
+
+# Mechanistic structure
+
+At the typical value the four cumulative curves are nested because the Ce50 thresholds are reported in strictly decreasing order:
+
+| Threshold         | Ce50 (ug/mL) | Clinical meaning                                   |
+|-------------------|--------------|----------------------------------------------------|
+| `P(OAA/S <= 1)`   | 2.69         | Loss of consciousness (no response to prodding)    |
+| `P(OAA/S <= 2)`   | 2.22         | Responds only after mild prodding or shaking       |
+| `P(OAA/S <= 3)`   | 1.96         | Responds only after name called loudly/repeatedly  |
+| `P(OAA/S <= 4)`   | 1.67         | Lethargic response to name in normal tone          |
+
+Sanity-check limits of each sigmoid:
+
+- `Ce = 0` -> `P(OAA/S <= i) = 0` (no anaesthetic, fully alert).
+- `Ce -> Inf` -> `P(OAA/S <= i) -> 1` (deep sedation).
+- `Ce = Ce50_i` -> `P(OAA/S <= i) = 0.5` by construction.
+
+The per-score probabilities follow by differencing: `P(OAA/S = 1) = P(<=1)`, `P(= k) = P(<=k) - P(<=k-1)` for `k = 2..4`, and `P(OAA/S = 5) = 1 - P(<=4)`. The monotone Ce50 ordering guarantees all five are non-negative at every Ce.
+
+# Virtual cohort
+
+We sweep `CEFFECT` over the range of Figure 2 (0 to 5 ug/mL, spanning the full clinical span from fully alert through loss of consciousness). There are no model covariates, so a single typical-value curve set is produced.
+
+```{r cohort}
+ce_grid <- seq(0, 5, by = 0.02)
+
+events <- data.frame(
+  id      = 1L,
+  time    = seq_along(ce_grid),
+  evid    = 0L,
+  CEFFECT = ce_grid
+)
+
+head(events)
+```
+
+# Simulation (typical-value reproduction of Figure 2)
+
+```{r simulate-typical}
+mod_typical <- rxode2::zeroRe(rxode2::rxode2(mod_fn))
+sim <- rxode2::rxSolve(mod_typical, events = events)
+
+sim_df <- as.data.frame(sim) |>
+  dplyr::select(CEFFECT,
+                prob_oaas_le1, prob_oaas_le2, prob_oaas_le3, prob_oaas_le4,
+                prob_oaas1, prob_oaas2, prob_oaas3, prob_oaas4, prob_oaas5,
+                oaas_expected)
+
+head(sim_df)
+```
+
+```{r figure-2, fig.cap = "Replicates Figure 2 of Jun 2019: cumulative probability of sedation P(OAA/S <= i) vs propofol effect-site concentration, for the four thresholds i = 4, 3, 2, 1. Each curve crosses 0.5 at its own Ce50 (arrows in the source figure)."}
+cum_long <- sim_df |>
+  dplyr::select(CEFFECT, prob_oaas_le1, prob_oaas_le2, prob_oaas_le3, prob_oaas_le4) |>
+  tidyr::pivot_longer(-CEFFECT, names_to = "threshold", values_to = "prob") |>
+  dplyr::mutate(threshold = dplyr::recode(threshold,
+    prob_oaas_le1 = "OAA/S <= 1",
+    prob_oaas_le2 = "OAA/S <= 2",
+    prob_oaas_le3 = "OAA/S <= 3",
+    prob_oaas_le4 = "OAA/S <= 4"))
+
+ce50 <- data.frame(
+  threshold = c("OAA/S <= 1", "OAA/S <= 2", "OAA/S <= 3", "OAA/S <= 4"),
+  ce50      = c(2.69, 2.22, 1.96, 1.67)
+)
+
+ggplot(cum_long, aes(CEFFECT, prob, colour = threshold)) +
+  geom_line(linewidth = 1) +
+  geom_vline(data = ce50, aes(xintercept = ce50, colour = threshold),
+             linetype = 2, alpha = 0.5) +
+  geom_hline(yintercept = 0.5, linetype = 3, alpha = 0.3) +
+  labs(x = "Propofol effect-site concentration CEFFECT (ug/mL)",
+       y = "Probability of sedation",
+       colour = NULL,
+       title = "Figure 2 -- cumulative P(OAA/S <= i) vs propofol Ce",
+       caption = "Dashed verticals at Ce50 = 2.69 / 2.22 / 1.96 / 1.67 ug/mL for OAA/S <= 1 / 2 / 3 / 4.") +
+  theme(legend.position = "bottom")
+```
+
+Per-score probabilities (the probability that a subject's OAA/S is exactly `k`) as a function of Ce:
+
+```{r per-score, fig.cap = "Per-score OAA/S probabilities vs propofol effect-site concentration (differences of adjacent cumulative curves)."}
+score_long <- sim_df |>
+  dplyr::select(CEFFECT, prob_oaas1, prob_oaas2, prob_oaas3, prob_oaas4, prob_oaas5) |>
+  tidyr::pivot_longer(-CEFFECT, names_to = "score", values_to = "prob") |>
+  dplyr::mutate(score = dplyr::recode(score,
+    prob_oaas1 = "OAA/S 1", prob_oaas2 = "OAA/S 2", prob_oaas3 = "OAA/S 3",
+    prob_oaas4 = "OAA/S 4", prob_oaas5 = "OAA/S 5"))
+
+ggplot(score_long, aes(CEFFECT, prob, colour = score)) +
+  geom_line(linewidth = 1) +
+  labs(x = "Propofol effect-site concentration CEFFECT (ug/mL)",
+       y = "Per-score probability P(OAA/S = k)",
+       colour = NULL,
+       title = "Per-score OAA/S probabilities vs propofol Ce") +
+  theme(legend.position = "bottom")
+```
+
+# Numerical checks
+
+**Each cumulative curve crosses 0.5 at its own Ce50.** The packaged model is a back-transform of the Jun 2019 Table 2 estimates, so the Ce grid-point nearest each Ce50 must give a cumulative probability of ~0.5.
+
+```{r p50-check}
+ce50_targets <- c(prob_oaas_le1 = 2.69, prob_oaas_le2 = 2.22,
+                  prob_oaas_le3 = 1.96, prob_oaas_le4 = 1.67)
+
+p50_check <- lapply(names(ce50_targets), function(nm) {
+  target <- ce50_targets[[nm]]
+  row <- sim_df[which.min(abs(sim_df$CEFFECT - target)), ]
+  data.frame(threshold = nm, Ce50 = target,
+             CEFFECT_nearest = row$CEFFECT,
+             prob_at_Ce50 = row[[nm]])
+}) |>
+  dplyr::bind_rows()
+
+knitr::kable(p50_check, digits = 4,
+             caption = "Cumulative probability at the CEFFECT grid-point nearest each Ce50 (target 0.5).")
+stopifnot(all(abs(p50_check$prob_at_Ce50 - 0.5) < 0.02))
+```
+
+**Per-score probabilities are a valid distribution** (non-negative, sum to 1) at every Ce:
+
+```{r distribution-check}
+score_cols <- c("prob_oaas1", "prob_oaas2", "prob_oaas3", "prob_oaas4", "prob_oaas5")
+row_sums <- rowSums(sim_df[, score_cols])
+min_prob <- min(as.matrix(sim_df[, score_cols]))
+
+cat("min per-score probability:", round(min_prob, 6), "\n")
+cat("max |row sum - 1|:", round(max(abs(row_sums - 1)), 12), "\n")
+stopifnot(min_prob >= -1e-8, max(abs(row_sums - 1)) < 1e-8)
+```
+
+**Sigmoid limits** at the extremes of the grid:
+
+```{r tail-check}
+tail_check <- data.frame(
+  threshold = c("OAA/S <= 1", "OAA/S <= 2", "OAA/S <= 3", "OAA/S <= 4"),
+  P_at_Ce0  = unlist(sim_df[sim_df$CEFFECT == 0,
+                            c("prob_oaas_le1", "prob_oaas_le2", "prob_oaas_le3", "prob_oaas_le4")]),
+  P_at_Ce5  = unlist(sim_df[which.max(sim_df$CEFFECT),
+                            c("prob_oaas_le1", "prob_oaas_le2", "prob_oaas_le3", "prob_oaas_le4")])
+)
+knitr::kable(tail_check, digits = 4, row.names = FALSE,
+             caption = "Cumulative probability at the grid endpoints (target 0 at Ce = 0, ~1 at Ce = 5 ug/mL).")
+```
+
+# Comparison against published anchors
+
+Jun 2019 reports no NCA / PKNCA-style table (the ordinal OAA/S observation is not a continuous PK quantity). The Figure 2 replication is the primary anchor. The secondary anchors are the four Ce50 point estimates and the Discussion therapeutic index.
+
+```{r reference-anchors}
+# Model typical-value Ce50 at each threshold, read from the simulated curves
+# as the CEFFECT where each cumulative probability equals 0.5. Because the
+# model is a direct back-transform of Table 2, these recover the printed
+# estimates; the therapeutic index follows from the ratio.
+ce50_model <- vapply(
+  c("prob_oaas_le1", "prob_oaas_le2", "prob_oaas_le3", "prob_oaas_le4"),
+  function(nm) sim_df$CEFFECT[which.min(abs(sim_df[[nm]] - 0.5))],
+  numeric(1)
+)
+ti_model <- ce50_model[["prob_oaas_le1"]] / ce50_model[["prob_oaas_le3"]]
+
+reference <- tibble::tibble(
+  quantity    = c("Ce50 OAA/S <= 1 (ug/mL)", "Ce50 OAA/S <= 2 (ug/mL)",
+                  "Ce50 OAA/S <= 3 (ug/mL)", "Ce50 OAA/S <= 4 (ug/mL)",
+                  "Therapeutic index Ce50(<=1)/Ce50(<=3)"),
+  paper_value = c(2.69, 2.22, 1.96, 1.67, 1.37),
+  model_value = c(round(unname(ce50_model), 2), round(ti_model, 2))
+) |>
+  dplyr::mutate(diff = model_value - paper_value)
+
+knitr::kable(reference, digits = 4,
+             caption = "Jun 2019 Table 2 Ce50 estimates and the Discussion therapeutic index, reproduced by the packaged model (Ce50 read off the 0.5-crossing of the simulated curves on a 0.02 ug/mL grid).")
+stopifnot(all(abs(reference$diff) < 0.03))
+```
+
+# Assumptions and deviations
+
+- **Likelihood simplification (placeholder additive residual).** Jun 2019's source likelihood is Bernoulli on the ordinal OAA/S observation, fit by NONMEM VII `LIKELIHOOD LAPLACE METHOD = conditional` (Methods). rxode2 / nlmixr2 do not natively express a Bernoulli / ordered-categorical observation for a probability output within the `ini()` / `model()` syntax used here, so the packaged model declares the observation as `prob_oaas_le1 ~ add(addSd_prob_oaas_le1)` with a small placeholder additive residual (0.05). This preserves the typical-value sigmoid mapping that drives Figure 2, but the Bernoulli residual structure of the source likelihood is dropped. This is the same pattern used by the companion propofol-emergence model `Koo_2012_propofol.R` and the remimazolam ordinal-sedation model `Zhou_2018_remimazolam_moaas.R`. For fitting against observed OAA/S records, a downstream user can swap the residual line for the appropriate ordered-categorical expression once it is natively supported in nlmixr2; the structural parameters are unaffected.
+- **No PK component; CEFFECT is supplied externally.** Jun 2019 fits only the PD layer; propofol PK is handled by the Schnider 1998 effect-site TCI controller, whose parameter values are not reported in the paper (the PD analysis takes the controller's predicted effect-site Ce as an exogenous regressor and fits the Ce50 / gamma by maximum likelihood). The packaged model accordingly has no ODE state, no dose, and no time evolution; `time` in the event table is only an ordering index for the Ce sweep and does not affect the static algebraic mapping. The per-record propofol effect-site concentration is supplied via the `CEFFECT` covariate. Downstream users can generate `CEFFECT` from any Schnider-style TCI simulation, from a propofol PK model in the registry (e.g. `modellib('Knibbe_2005_propofol_human')`) chained with an external effect-site link, or from observed plasma concentrations equilibrated with an effect-site rate constant.
+- **No IIV.** The source model fixed the between-subject variability of Ce50 at zero (Methods: "IIV of the Ce50 was fixed at zero") and reports no IIV on gamma, so the packaged model carries no random effects and is a pure typical-value (fixed-effects) PD model. This is faithful to the source, not a simplification.
+- **`prob_oaas*` / `oaas_expected` output names (vs `Cc` convention).** The naming conventions reserve `Cc` for concentration outputs; these are unitless probabilities (and an expected ordinal score), not concentrations, so the `prob_oaas<k>` / `prob_oaas_le<k>` family (regex-validated members of the `prob_<endpoint>` family; see `inst/references/compartment-names.md`) and the convenience output `oaas_expected` are used. This is the direct analog of the `prob_moaas*` outputs of the remimazolam models, differing only in that the original five-level OAA/S scale has no level 0 and runs 1-5.
+- **gamma reported without RSE.** Jun 2019 Table 2 prints `gamma = 9.56` with no relative standard error, whereas the four Ce50 estimates each carry an RSE. This is treated as a reporting gap rather than evidence that gamma was fixed, so it is encoded as an ordinary estimated structural parameter on its natural scale (`hill <- 9.56`). The value is reproduced exactly; the uncertainty is simply not available from the source.
+- **Demographics carried in `population` metadata, not as model covariates.** Table 1 reports age, sex, BMI, lean body mass and ASA status, but the final PD model has no covariate effects (only the four Ce50 thresholds and the shared gamma). The demographics are recorded in `population` for transparency and are not `covariateData` entries, since none modulates a model parameter.
+- **No NCA / PKNCA validation block.** This is a static ordinal-outcome PD model with no continuous concentration prediction; PKNCA is not applicable. The Figure 2 replication, the four Ce50 = 0.5-crossing checks, the valid-distribution check, and the therapeutic-index anchor are the validation anchors.
+- **No supplements; no errata identified.** The source PMC open-access record carries no separate supplement, and no errata or corrigenda to the Jun 2019 paper were located (PMID 31366188). The cumulative sigmoid formula is rendered in the source as inline text (`P(sedation <= OAA/S score of i) = Ce^r / (Ce50_i^r + Ce^r)`); the standard Hill interpretation adopted here reproduces the four Ce50 point estimates and the Figure 2 curves exactly.

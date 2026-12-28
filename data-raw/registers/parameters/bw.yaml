@@ -1,0 +1,13 @@
+names:
+- bw
+type: paper-named-param
+role: Reference body weight (kg) of the simulated individual. In whole-body PBPK it
+  is the normalising constant for `fvol_<organ>` and the denominator of the body-weight-normalised
+  volume of distribution `Vdt`.
+source_aliases:
+- alias: BW
+  note: '`BW`'
+  from: header
+example_models: Gaohua_2023_permeabilityLimited_pbpk.R
+gloss: canonical body weight system constant
+section: Permeability-limited whole-body PBPK parameters (Gaohua 2023)
