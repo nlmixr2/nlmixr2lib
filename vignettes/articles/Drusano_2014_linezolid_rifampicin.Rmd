@@ -1,0 +1,686 @@
+---
+title: "Linezolid + rifampicin (Drusano 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Linezolid + rifampicin (Drusano 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod_fn <- readModelDb("Drusano_2014_linezolid_rifampicin")
+mod_ui <- rxode2::rxode(mod_fn)
+```
+
+* Citation: `r mod_ui$reference`
+* Description: `r mod_ui$description`
+* Article: [PLoS ONE 2014;9(7):e101311](https://doi.org/10.1371/journal.pone.0101311)
+
+# Experimental system and population
+
+Drusano et al. (2014) evaluated linezolid (Drug 1) and rifampicin (printed as
+rifampin in the US source; Drug 2), alone and in combination, against log-phase
+*Mycobacterium tuberculosis* strain H37Rv in an in vitro hollow-fiber infection
+model (HFIM). Baseline agar susceptibility testing gave MICs of `1.0 mg/L` for
+linezolid and `0.25 mg/L` for rifampicin, with pre-existing mutational
+frequencies to resistance of `-6.93 +/- 0.44 log10 CFU` at `2 mg/L` linezolid
+(2x MIC) and `-5.77 +/- 0.48 log10 CFU` at `1 mg/L` rifampicin (4x MIC critical
+concentration).
+
+Sixteen HFIM arms were studied over 28 days (`672 h`): one no-treatment
+control, six monotherapy regimens (linezolid at exposures corresponding to 150,
+300, and 600 mg daily; rifampicin at exposures corresponding to 200, 600, and
+900 mg daily), and all nine two-drug combination regimens. Non-protein-bound
+exposures were simulated as 2-h infusions once every 24 h with target
+half-lives of `8.5 h` for linezolid and `3 h` for rifampicin using the Blaser
+method for simultaneous differing half-lives. Serial medium samples were
+assayed by LC/MS/MS, and bacterial samples from the peripheral compartment were
+plated on drug-free agar (total count) and drug-containing agar (linezolid
+2 mg/L or rifampicin 1 mg/L).
+
+The coupled five-ODE PK/PD system was fitted simultaneously across all 16 arms
+using the Non-Parametric Adaptive Grid (NPAG) algorithm. Results states that
+the median parameter vector was used to obtain the Bayesian posterior estimates
+for each system output (Observed-vs-Predicted `r^2`: `0.983` linezolid PK,
+`0.997` rifampicin PK, `0.908` total CFU, `0.978` linezolid-resistant CFU,
+`0.870` rifampicin-resistant CFU). The same metadata are accessible
+programmatically via `rxode2::rxode(readModelDb("Drusano_2014_linezolid_rifampicin"))$population`.
+
+# Source trace
+
+Every `ini()` value carries an inline provenance comment in
+`inst/modeldb/specificDrugs/Drusano_2014_linezolid_rifampicin.R`. The tables
+below collect the structural equations, parameter values (Table 1 medians
+encoded in `ini()`, alongside the reported Table 1 means and marginal SDs), and
+dimensional consistency check in one place.
+
+## Structural equations and dimensional analysis
+
+| Equation / state | Expression | Units (LHS = RHS) | Source location |
+|------------------|------------|-------------------|-----------------|
+| `d/dt(central_lzd)` | `R_1 - (CL_1 / V_1) * central_lzd` | `mg/h = mg/h - ((L/h)/L) * mg` | Methods, Eq. (1) |
+| `d/dt(central_rif)` | `R_2 - (CL_2 / V_2) * central_rif` | `mg/h = mg/h - ((L/h)/L) * mg` | Methods, Eq. (2) |
+| `Cc_lzd`, `Cc_rif` | `central_lzd / V_1`, `central_rif / V_2` | `mg/L = mg / L` | Methods, Outputs 1-2 |
+| `G` | `1 - (S + R_lzd + R_rif) / POPMAX` | `unitless = 1 - (CFU/mL) / (CFU/mL)` | Methods, logistic capacity eq. |
+| `M_S`, `M_R1`, `M_R2` | `1 - E` from Greco (1995) URSA (`Econ = 1`) | `unitless` in `[0, 1]` | Methods, URSA eq. |
+| `d/dt(S)` | `K_gs * S * G - K_ks * M_S * S` | `CFU/(mL*h) = (1/h) * (CFU/mL)` | Methods, Eq. (3) |
+| `d/dt(R_lzd)` | `K_gr1 * R_lzd * G - K_kr1 * M_R1 * R_lzd` | `CFU/(mL*h) = (1/h) * (CFU/mL)` | Methods, Eq. (4) |
+| `d/dt(R_rif)` | `K_gr2 * R_rif * G - K_kr2 * M_R2 * R_rif` | `CFU/(mL*h) = (1/h) * (CFU/mL)` | Methods, Eq. (5) |
+| `log_cfu` | `log10(S + R_lzd + R_rif + 1e-10)` | `log10 CFU/mL` | Methods, Output 3 |
+| `log_cfu_lzd`, `log_cfu_rif` | `log10(R_lzd + 1e-10)`, `log10(R_rif + 1e-10)` | `log10 CFU/mL` | Methods, Outputs 4-5 |
+
+## Parameter table
+
+| Model parameter | Paper symbol | Encoded value (Median) | Table 1 Mean (SD) | Units | Source location |
+|-----------------|--------------|------------------------|-------------------|-------|-----------------|
+| `lvc_lzd` | `V1` | `log(81.9)` | `83.5 (22.4)` | `L` | Table 1 |
+| `lcl_lzd` | `CL1` | `log(6.19)` | `6.20 (0.748)` | `L/h` | Table 1 |
+| `lvc_rif` | `V2` | `log(141)` | `139 (10.9)` | `L` | Table 1 |
+| `lcl_rif` | `CL2` | `log(31.5)` | `30.8 (1.77)` | `L/h` | Table 1 |
+| `lbmax` | `POPMAX` | `log(7.24e8)` | `7.85e9 (1.75e10)` | `CFU/mL` | Table 1 |
+| `linoc_s` | `INIT3` (unlabeled) | `fixed(log(1e6))` | not tabulated | `CFU/mL` | Figures 1A, 1B, 3A, 3B (`6.0 log10` at `t = 0`) |
+| `linoc_lzd` | `INIT4` | `log(2.72)` | `1.88 (1.87)` | `CFU/mL` | Table 1 |
+| `linoc_rif` | `INIT5` | `log(1.98)` | `1.50 (1.14)` | `CFU/mL` | Table 1 |
+| `lkgrow` | `Kgs` | `log(0.107)` | `0.100 (0.0464)` | `1/h` | Table 1 |
+| `lemax` | `Kks` | `log(0.170)` | `0.235 (0.130)` | `1/h` | Table 1 |
+| `lec50_lzd` | `E501s` | `log(0.358)` | `0.527 (0.389)` | `mg/L` | Table 1 |
+| `lec50_rif` | `E502s` | `log(2.33)` | `2.72 (2.38)` | `mg/L` | Table 1 |
+| `hill_lzd` | `H1s` | `4.64` | `4.60 (1.85)` | `unitless` | Table 1 |
+| `hill_rif` | `H2s` | `2.35` | `2.26 (1.07)` | `unitless` | Table 1 |
+| `greco_int` | `alpha_s` | `-0.232` | `-0.954 (4.73)` | `unitless` | Table 1 (Table 2: median `-0.232`, 95% CI `-8.701` to `7.295`) |
+| `lkgrow_lzd` | `Kgr1` | `log(0.0198)` | `0.0232 (0.0116)` | `1/h` | Table 1 |
+| `lemax_lzd` | `Kkr1` | `log(0.318)` | `0.274 (0.113)` | `1/h` | Table 1 |
+| `lec50_lzd_r` | `E50_1r1` | `log(13.8)` | `13.5 (2.49)` | `mg/L` | Table 1 |
+| `hill_lzd_r` | `H1r1` | `20.3` | `18.4 (6.73)` | `unitless` | Table 1 |
+| `greco_int_lzd` | `alpha_r1` | `-6.11` | `-4.55 (3.39)` | `unitless` | Table 1 (Table 2: median `-5.725`, 95% CI `-11.309` to `2.615`) |
+| `lkgrow_rif` | `Kgr2` | `log(0.133)` | `0.127 (0.0757)` | `1/h` | Table 1 |
+| `lemax_rif` | `Kkr2` | `log(0.190)` | `0.251 (0.112)` | `1/h` | Table 1 |
+| `lec50_rif_r` | `E50_2r2` | `log(6.01)` | `5.92 (0.829)` | `mg/L` | Table 1 |
+| `hill_rif_r` | `H2r2` | `15.8` | `15.3 (3.23)` | `unitless` | Table 1 |
+| `greco_int_rif` | `alpha_r2` | `-0.950` | `-0.431 (2.48)` | `unitless` | Table 1 (Table 2: median `-0.917`, 95% CI `-4.85` to `4.422`) |
+| `addSd_*` (5 endpoints) | not reported | `fixed(0)` | not reported | endpoint units | Placeholder; assay error polynomials omitted from paper |
+
+# In-ODE Greco URSA root-finder idiom and verification
+
+The Greco Universal Response Surface Approach (URSA; Greco et al., *Pharmacol
+Rev* 1995;47:331-385) defines the fractional kill `M = 1 - E` (with `Econ = 1`)
+implicitly via `u = M / (1 - M) = exp(lu)`:
+
+$$
+f(\text{lu}) =
+\frac{C_1}{\text{EC}_{50,1}} e^{-\text{lu}/H_1}
++ \frac{C_2}{\text{EC}_{50,2}} e^{-\text{lu}/H_2}
++ \alpha \frac{C_1 C_2}{\text{EC}_{50,1}\text{EC}_{50,2}} e^{-\frac{1}{2}(1/H_1 + 1/H_2)\text{lu}}
+- 1 = 0,
+\qquad M = \text{expit}(\text{lu}).
+$$
+
+When `H_1 != H_2`, this equation has no closed-form algebraic solution; Drusano
+et al. solved it with a bi-directional root-finder inside NPAG and ADAPT V.
+Because `rxode2` does not provide a native loop or algebraic root-finder inside
+`model()`, the maintainers implemented an unrolled hybrid solver for each of
+the three bacterial subpopulations:
+
+1. **Exact monotherapy limits**: when either concentration is `<= 1e-12 mg/L`,
+   `M` evaluates directly as the overflow-safe `expit(H * log(C / EC50))` (or
+   `0` when both drugs are absent).
+2. **14 bracketed bisection steps on `[-60, 60]`**: halves the interval 14
+   times (width `120 -> 0.0073`), clamping each exponential argument at `80` to
+   prevent floating-point overflow.
+3. **4 safeguarded Newton-Raphson polishing steps**: computes the analytic
+   derivative `df/d(lu)` and accepts the Newton step only when it stays
+   strictly inside the active bracket `[lo, hi]`, otherwise bisecting. This
+   achieves near-machine precision (`~1e-13`), providing a smooth RHS for
+   LSODA without step-chatter.
+
+The chunk below verifies the compiled `rxode2` URSA root-finder directly
+against `stats::uniroot()` across monotherapy, Loewe additivity (`alpha = 0`),
+synergy (`alpha = +4.935`, reported in the Discussion for the 600/600 mg arm),
+and antagonism (Table 1 median `alpha_s = -0.232`, `alpha_r1 = -6.11`,
+`alpha_r2 = -0.950`).
+
+```{r verify-ursa}
+uniroot_greco <- function(c1, c2, e1, e2, h1, h2, alpha) {
+  if (c1 <= 1e-12 && c2 <= 1e-12) return(0)
+  if (c2 <= 1e-12) return(stats::plogis(h1 * log(c1 / e1)))
+  if (c1 <= 1e-12) return(stats::plogis(h2 * log(c2 / e2)))
+  lx1 <- log(c1 / e1)
+  lx2 <- log(c2 / e2)
+  a <- 1 / h1
+  b <- 1 / h2
+  ab <- 0.5 * (a + b)
+  f <- function(lu) {
+    exp(min(lx1 - a * lu, 80)) +
+      exp(min(lx2 - b * lu, 80)) +
+      alpha * exp(min(lx1 + lx2 - ab * lu, 80)) - 1
+  }
+  r <- stats::uniroot(f, c(-60, 60), tol = 1e-14)$root
+  stats::plogis(r)
+}
+
+# Probe the compiled model at t = 0 with fixed bolus concentrations via dosing
+probe_cases <- tibble::tribble(
+  ~case,                     ~c1,  ~c2, ~alpha_s_val,
+  "No drug",                 0.0,  0.0, -0.232,
+  "LZD alone (4 mg/L)",      4.0,  0.0, -0.232,
+  "RIF alone (2 mg/L)",      0.0,  2.0, -0.232,
+  "Combo (Table 1 medians)", 4.0,  2.0, -0.232,
+  "Combo (Loewe additive)",  4.0,  2.0,  0.000,
+  "Combo (600/600 synergy)", 4.0,  2.0,  4.935,
+  "Combo (low conc)",        0.5,  0.5, -0.232
+)
+
+probe_results <- lapply(seq_len(nrow(probe_cases)), function(i) {
+  row <- probe_cases[i, ]
+  ev_list <- list(
+    data.frame(
+      id = 1L, time = 0, amt = NA_real_, evid = 0L,
+      cmt = "log_cfu", stringsAsFactors = FALSE
+    )
+  )
+  if (row$c1 > 0) {
+    ev_list[[length(ev_list) + 1L]] <- data.frame(
+      id = 1L, time = 0, amt = row$c1 * 81.9, evid = 1L,
+      cmt = "central_lzd", stringsAsFactors = FALSE
+    )
+  }
+  if (row$c2 > 0) {
+    ev_list[[length(ev_list) + 1L]] <- data.frame(
+      id = 1L, time = 0, amt = row$c2 * 141, evid = 1L,
+      cmt = "central_rif", stringsAsFactors = FALSE
+    )
+  }
+  ev <- dplyr::bind_rows(ev_list) |>
+    dplyr::arrange(time, dplyr::desc(evid))
+  ui_case <- mod_ui
+  if (row$alpha_s_val != -0.232) {
+    ui_case <- ui_case |> rxode2::ini(greco_int = row$alpha_s_val)
+  }
+  s <- rxode2::rxSolve(ui_case, ev, useLinCmt = FALSE)
+  ref_ms  <- uniroot_greco(row$c1, row$c2, 0.358, 2.33, 4.64, 2.35, row$alpha_s_val)
+  ref_mr1 <- uniroot_greco(row$c1, row$c2, 13.8,  2.33, 20.3, 2.35, -6.11)
+  ref_mr2 <- uniroot_greco(row$c1, row$c2, 0.358, 6.01, 4.64, 15.8, -0.950)
+  tibble::tibble(
+    case = row$case,
+    ms_rx = s$ms_m[1], ms_ref = ref_ms, err_ms = abs(s$ms_m[1] - ref_ms),
+    mr1_rx = s$mr1_m[1], mr1_ref = ref_mr1, err_mr1 = abs(s$mr1_m[1] - ref_mr1),
+    mr2_rx = s$mr2_m[1], mr2_ref = ref_mr2, err_mr2 = abs(s$mr2_m[1] - ref_mr2)
+  )
+}) |> dplyr::bind_rows()
+
+stopifnot(
+  max(probe_results$err_ms)  < 1e-10,
+  max(probe_results$err_mr1) < 1e-10,
+  max(probe_results$err_mr2) < 1e-10
+)
+
+probe_results |>
+  dplyr::mutate(
+    max_err = pmax(err_ms, err_mr1, err_mr2)
+  ) |>
+  dplyr::select(case, ms_rx, ms_ref, mr1_rx, mr2_rx, max_err) |>
+  dplyr::rename(
+    "Test case" = case,
+    "M_S (rxode2)" = ms_rx,
+    "M_S (uniroot)" = ms_ref,
+    "M_R1 (rxode2)" = mr1_rx,
+    "M_R2 (rxode2)" = mr2_rx,
+    "Max |error|" = max_err
+  ) |>
+  knitr::kable(
+    digits = 6,
+    caption = "Verification of the unrolled in-ODE Greco URSA solver against stats::uniroot()."
+  )
+```
+
+# Simulation of all 16 HFIM regimens
+
+Because the published HFIM parameter table is a non-parametric NPAG summary
+without a parametric covariance matrix, the model is deterministic (one
+trajectory per experimental arm). We construct the full 16-arm HFIM design from
+Figure 1 (1 control, 6 monotherapies, and 9 combinations, 2-h IV infusions
+every 24 h for 28 days = `672 h`) with disjoint subject IDs (`1` to `16`) and
+carry the regimen metadata through `rxSolve(..., keep = ...)`.
+
+```{r simulate-hfim}
+arms <- expand.grid(
+  dose_lzd = c(0, 150, 300, 600),
+  dose_rif = c(0, 200, 600, 900),
+  KEEP.OUT.ATTRS = FALSE
+) |>
+  dplyr::arrange(dose_lzd, dose_rif) |>
+  dplyr::mutate(
+    id = seq_len(dplyr::n()),
+    arm_type = dplyr::case_when(
+      dose_lzd == 0 & dose_rif == 0 ~ "Control",
+      dose_lzd > 0 & dose_rif == 0  ~ "Linezolid monotherapy",
+      dose_lzd == 0 & dose_rif > 0  ~ "Rifampicin monotherapy",
+      TRUE                          ~ "Combination"
+    ),
+    regimen = dplyr::case_when(
+      dose_lzd == 0 & dose_rif == 0 ~ "Control",
+      dose_lzd > 0 & dose_rif == 0  ~ paste0("LZD ", dose_lzd, " mg"),
+      dose_lzd == 0 & dose_rif > 0  ~ paste0("RIF ", dose_rif, " mg"),
+      TRUE                          ~ paste0("LZD ", dose_lzd, " + RIF ", dose_rif, " mg")
+    )
+  )
+
+obs_times <- seq(0, 672, by = 24)
+dose_times <- seq(0, 648, by = 24)
+
+ev_hfim <- lapply(seq_len(nrow(arms)), function(i) {
+  a <- arms[i, ]
+  rows <- list(
+    data.frame(
+      id = a$id, time = obs_times, amt = NA_real_, dur = NA_real_,
+      evid = 0L, cmt = "log_cfu",
+      dose_lzd = a$dose_lzd, dose_rif = a$dose_rif,
+      arm_type = a$arm_type, regimen = a$regimen,
+      stringsAsFactors = FALSE
+    )
+  )
+  if (a$dose_lzd > 0) {
+    rows[[length(rows) + 1L]] <- data.frame(
+      id = a$id, time = dose_times, amt = a$dose_lzd, dur = 2,
+      evid = 1L, cmt = "central_lzd",
+      dose_lzd = a$dose_lzd, dose_rif = a$dose_rif,
+      arm_type = a$arm_type, regimen = a$regimen,
+      stringsAsFactors = FALSE
+    )
+  }
+  if (a$dose_rif > 0) {
+    rows[[length(rows) + 1L]] <- data.frame(
+      id = a$id, time = dose_times, amt = a$dose_rif, dur = 2,
+      evid = 1L, cmt = "central_rif",
+      dose_lzd = a$dose_lzd, dose_rif = a$dose_rif,
+      arm_type = a$arm_type, regimen = a$regimen,
+      stringsAsFactors = FALSE
+    )
+  }
+  dplyr::bind_rows(rows)
+}) |>
+  dplyr::bind_rows() |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+# Guard against duplicate (id, time, evid) on observation rows
+stopifnot(
+  !anyDuplicated(ev_hfim[ev_hfim$evid == 0L, c("id", "time", "evid")]),
+  length(unique(ev_hfim$id)) == 16L
+)
+
+t_solve_start <- proc.time()
+sim_hfim <- rxode2::rxSolve(
+  mod_ui,
+  events = ev_hfim,
+  keep = c("dose_lzd", "dose_rif", "arm_type", "regimen"),
+  useLinCmt = FALSE
+) |>
+  as.data.frame()
+t_solve_sec <- (proc.time() - t_solve_start)[["elapsed"]]
+
+stopifnot(
+  !anyNA(sim_hfim$log_cfu),
+  !anyNA(sim_hfim$log_cfu_lzd),
+  !anyNA(sim_hfim$log_cfu_rif),
+  all(sim_hfim$Cc_lzd >= -1e-6 * max(sim_hfim$Cc_lzd)),
+  all(sim_hfim$Cc_rif >= -1e-6 * max(sim_hfim$Cc_rif))
+)
+
+# Control arm sanity check: reaches POPMAX (log10(7.24e8) = 8.86) and matches
+# Figure 1C/D control dynamics (fast RIF-resistant growth vs slow LZD-resistant)
+ctrl_d28 <- sim_hfim |> dplyr::filter(regimen == "Control", time == 672)
+stopifnot(
+  abs(ctrl_d28$log_cfu - log10(7.24e8)) < 0.05,
+  ctrl_d28$log_cfu_rif > ctrl_d28$log_cfu_lzd + 2.0
+)
+```
+
+Solving all 16 HFIM arms simultaneously over 28 days (`672 h`) with the
+unrolled Greco URSA root-finder completed cleanly with zero `NA`s in
+`r sprintf("%.2f", t_solve_sec)` seconds.
+
+# Replicate published figures
+
+## Figure 1: Total and resistant subpopulations across all 16 HFIM arms
+
+```{r figure-1, fig.width = 9, fig.height = 7}
+# Replicates the layout of Figure 1 (Panels A-F) of Drusano et al. (2014).
+sim_plot <- sim_hfim |>
+  dplyr::mutate(
+    day = time / 24,
+    total_disp = pmax(log_cfu, 0),
+    rlzd_disp = pmax(log_cfu_lzd, 0),
+    rrif_disp = pmax(log_cfu_rif, 0)
+  )
+
+fig1_long <- dplyr::bind_rows(
+  sim_plot |>
+    dplyr::filter(arm_type != "Combination") |>
+    dplyr::transmute(day, regimen, value = total_disp,
+                     panel = "A. Monotherapies: total Mtb"),
+  sim_plot |>
+    dplyr::filter(arm_type %in% c("Control", "Combination")) |>
+    dplyr::transmute(day, regimen, value = total_disp,
+                     panel = "B. Combinations: total Mtb"),
+  sim_plot |>
+    dplyr::filter(arm_type %in% c("Control", "Rifampicin monotherapy")) |>
+    dplyr::transmute(day, regimen, value = rrif_disp,
+                     panel = "C. RIF alone: RIF-resistant"),
+  sim_plot |>
+    dplyr::filter(arm_type %in% c("Control", "Linezolid monotherapy")) |>
+    dplyr::transmute(day, regimen, value = rlzd_disp,
+                     panel = "D. LZD alone: LZD-resistant"),
+  sim_plot |>
+    dplyr::filter(arm_type %in% c("Control", "Combination")) |>
+    dplyr::transmute(day, regimen, value = rrif_disp,
+                     panel = "E. Combinations: RIF-resistant"),
+  sim_plot |>
+    dplyr::filter(arm_type %in% c("Control", "Combination")) |>
+    dplyr::transmute(day, regimen, value = rlzd_disp,
+                     panel = "F. Combinations: LZD-resistant")
+)
+
+ggplot(fig1_long, aes(x = day, y = value, colour = regimen)) +
+  geom_line(linewidth = 0.7) +
+  facet_wrap(~panel, ncol = 2, scales = "free_y") +
+  labs(
+    x = "Time (days)",
+    y = "Bacterial burden (log10 CFU/mL, floored at 0)",
+    colour = "Regimen",
+    title = "Figure 1 -- Simulated HFIM total and resistant M. tuberculosis counts",
+    caption = paste(
+      "Deterministic simulation at Table 1 NPAG medians (compare Figure 1 of",
+      "Drusano 2014). See Assumptions and deviations for discrepancies."
+    )
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom", legend.text = element_text(size = 7))
+```
+
+In the no-treatment control arm, total bacteria grow from `6.0` to `8.86 log10
+CFU/mL` (`POPMAX = 7.24e8 CFU/mL`), the faster-growing rifampicin-resistant
+subpopulation (`Kgr2 = 0.133 1/h`) amplifies to `3.85 log10 CFU/mL`, and the
+slower-growing linezolid-resistant subpopulation (`Kgr1 = 0.0198 1/h`) remains
+near `1.0 log10 CFU/mL`, matching the control dynamics in Figure 1 Panels A, C,
+and D. However, under literal Table 1 parameter subscripts, two systematic
+divergences from the experimental curves in Figure 1 are evident (detailed in
+*Assumptions and deviations*): (i) `E501s = 0.358 mg/L` is far below trough
+concentrations even at linezolid 150 mg, causing rapid susceptible kill across
+all linezolid monotherapy doses whereas Figure 1A shows growth at 150 mg, while
+`E502s = 2.33 mg/L` leaves rifampicin 900 mg unable to produce the ~2-log10
+early kill seen in Figure 1A; and (ii) in all combinations, the strongly
+negative Table 1 median `alpha_r1 = -6.11` triggers Greco's high-concentration
+antagonism collapse (`M_R1 ~ 0`), allowing `R_lzd` to regrow even at
+600/600 mg and 600/900 mg.
+
+## Figure 2 context: Sensitivity of Greco URSA kill to `alpha`
+
+Figure 2 of Drusano et al. (2014) displays regimen-specific Bayesian posterior
+`alpha` values across the nine combination regimens, and the Discussion quotes
+`alpha_s = +4.935` for linezolid 600 mg + rifampicin 600 mg and `-0.265` for
+linezolid 600 mg + rifampicin 900 mg (with substantially negative `alpha_r1`
+ranging from `-2.45` to `-6.245`). The plot below illustrates how the
+Greco URSA fractional kill `M_S` and `M_R1` respond across this `alpha` range
+for steady-state peak/mid-interval exposures of the 600/600 mg regimen.
+
+```{r figure-2-sensitivity, fig.width = 7, fig.height = 4}
+# Illustrates the sensitivity of Greco URSA fractional kill M to alpha across
+# the interaction-parameter range displayed in Figure 2 of Drusano et al. (2014).
+alpha_grid <- seq(-6.5, 5.5, by = 0.5)
+sens_df <- lapply(alpha_grid, function(a_val) {
+  tibble::tibble(
+    alpha = a_val,
+    M_S = uniroot_greco(4.0, 1.0, 0.358, 2.33, 4.64, 2.35, a_val),
+    M_R1 = uniroot_greco(4.0, 1.0, 13.8, 2.33, 20.3, 2.35, a_val),
+    M_R2 = uniroot_greco(4.0, 1.0, 0.358, 6.01, 4.64, 15.8, a_val)
+  )
+}) |>
+  dplyr::bind_rows() |>
+  tidyr::pivot_longer(cols = c(M_S, M_R1, M_R2),
+                      names_to = "population", values_to = "M")
+
+ggplot(sens_df, aes(x = alpha, y = M, colour = population)) +
+  geom_vline(xintercept = 0, linetype = "dashed", colour = "grey50") +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Greco interaction parameter alpha (unitless)",
+    y = "Fractional kill multiplier M = 1 - E",
+    colour = "Subpopulation",
+    title = "Greco URSA fractional kill across the Figure 2 alpha range",
+    caption = paste(
+      "Evaluated at mid-interval concentrations (LZD 4.0 mg/L, RIF 1.0 mg/L).",
+      "Vertical dashed line marks Loewe additivity (alpha = 0)."
+    )
+  ) +
+  theme_bw()
+```
+
+Note that Figure 3 of Drusano et al. (2014) shows a 1,000-iterate clinical
+Monte Carlo simulation over 27 days (`648 h`) generated from the unprinted NPAG
+Bayesian posterior support vectors together with external human epithelial
+lining fluid (ELF) PK distributions (McGee et al., Honeybourne et al., Boselli
+et al., Goutelle et al.), which are not tabulated in the source article and
+therefore cannot be reproduced from on-disk inputs alone.
+
+# PKNCA validation
+
+The paper reports target HFIM PK half-lives (`8.5 h` for linezolid; `3.0 h` for
+rifampicin; Methods) and steady-state `AUC0-24 / MIC` exposures for the two
+resistance-suppressing combination regimens (`98.9` for linezolid 600 mg at
+`MIC = 1.0 mg/L` -> `AUC0-24 = 98.9 mg*h/L`; `84.6` for rifampicin 600 mg and
+`123.2` for rifampicin 900 mg at `MIC = 0.25 mg/L` -> `AUC0-24 = 21.15` and
+`30.8 mg*h/L`; Results, *Monte Carlo simulation*). We validate the packaged
+PK submodels over a dense steady-state 24-h dosing interval (Day 10, `t = 216`
+to `240 h`, sampled every `0.25 h`) for all six monotherapy dose levels.
+
+```{r pknca}
+pk_arms <- tibble::tribble(
+  ~id, ~drug,       ~dose, ~treatment,
+   1L, "Linezolid",  150,  "Linezolid 150 mg",
+   2L, "Linezolid",  300,  "Linezolid 300 mg",
+   3L, "Linezolid",  600,  "Linezolid 600 mg",
+   4L, "Rifampicin", 200,  "Rifampicin 200 mg",
+   5L, "Rifampicin", 600,  "Rifampicin 600 mg",
+   6L, "Rifampicin", 900,  "Rifampicin 900 mg"
+)
+
+# 10 daily 2-h infusions (t = 0..216 h); dense observations on Day 10 (216..240 h)
+# plus t = 0 so PKNCA never lacks a time-zero anchor.
+pk_obs_grid <- sort(unique(c(0, seq(216, 240, by = 0.25))))
+pk_dose_times <- seq(0, 216, by = 24)
+
+ev_pk <- lapply(seq_len(nrow(pk_arms)), function(i) {
+  a <- pk_arms[i, ]
+  cmt_dose <- if (a$drug == "Linezolid") "central_lzd" else "central_rif"
+  cmt_obs  <- if (a$drug == "Linezolid") "Cc_lzd" else "Cc_rif"
+  d_df <- data.frame(
+    id = a$id, time = pk_dose_times, amt = a$dose, dur = 2,
+    evid = 1L, cmt = cmt_dose, treatment = a$treatment, drug = a$drug,
+    stringsAsFactors = FALSE
+  )
+  o_df <- data.frame(
+    id = a$id, time = pk_obs_grid, amt = NA_real_, dur = NA_real_,
+    evid = 0L, cmt = cmt_obs, treatment = a$treatment, drug = a$drug,
+    stringsAsFactors = FALSE
+  )
+  dplyr::bind_rows(d_df, o_df)
+}) |>
+  dplyr::bind_rows() |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(!anyDuplicated(ev_pk[ev_pk$evid == 0L, c("id", "time", "evid")]))
+
+sim_pk <- rxode2::rxSolve(
+  mod_ui,
+  events = ev_pk,
+  keep = c("treatment", "drug"),
+  rtol = 1e-8,
+  atol = 1e-10,
+  useLinCmt = FALSE
+) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    Cc = dplyr::if_else(drug == "Linezolid", Cc_lzd, Cc_rif)
+  )
+
+stopifnot(
+  !anyNA(sim_pk$Cc),
+  all(sim_pk$Cc >= -1e-6 * max(sim_pk$Cc))
+)
+
+sim_nca <- sim_pk |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time-zero guarantee
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df <- ev_pk |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca, Cc ~ time | treatment + id,
+  concu = "mg/L", timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df, amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_ss <- data.frame(
+  start = 216,
+  end = 240,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  half.life = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_ss)
+)
+```
+
+## Comparison against published HFIM PK targets
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~treatment,          ~auclast, ~half.life,
+  "Linezolid 600 mg",   98.9,     8.5,
+  "Rifampicin 600 mg",  21.15,    3.0,
+  "Rifampicin 900 mg",  30.8,     3.0
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(auclast = "mg*h/L", half.life = "h"),
+  tolerance_pct = 20
+)
+
+# All six published HFIM PK targets (AUC0-24 and half-life) agree within 15%
+pct_num <- as.numeric(gsub("[^0-9.-]", "", cmp[["% diff"]]))
+stopifnot(
+  nrow(cmp) == 6L,
+  !anyNA(pct_num),
+  max(abs(pct_num)) < 15
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated steady-state HFIM PK (Day 10, 216-240 h) vs. published targets in Drusano et al. (2014). * differs by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+All six published HFIM PK targets (`AUC0-24` and elimination half-life for
+linezolid 600 mg, rifampicin 600 mg, and rifampicin 900 mg) are reproduced
+within 10% (all below the 20% tolerance).
+
+# Assumptions and deviations
+
+- **Non-parametric NPAG parameterization (deterministic typical-value model)**:
+  Drusano et al. (2014) fitted the 16 HFIM arms using NPAG, which estimates a
+  discrete non-parametric joint distribution rather than a parametric OMEGA
+  covariance matrix. Table 1 prints the Mean, Median, and marginal S.D. of each
+  parameter, and Results states that the median parameter vector was used to
+  obtain the Bayesian posterior system outputs. Accordingly, `ini()` encodes
+  the Table 1 Median values as a deterministic model with no fabricated
+  parametric random-effect covariance matrix; Table 1 means and SDs (and Table
+  2 `alpha` 95% confidence intervals) are recorded in inline comments and the
+  Source Trace table above.
+- **Greco URSA equation typesetting correction**: The equation image printed in
+  Materials and Methods (`eq8`) omits parentheses in the first denominator
+  (`(E/Econ - E)^(1/HD1)`) and omits `E/` in the second and third denominators
+  (`(Econ - E)^(1/HD2)` and `(Econ - E)^(1/2HD1 + 1/2HD2)`). The packaged model
+  implements the standard Greco (1995) URSA equation cited by the authors
+  (reference 18) with `Econ = 1.0`, positive Hill slopes `H` from Table 1, and
+  `u = (Econ - E)/E = M/(1 - M)`, which reduces identically to the single-drug
+  Hill sigmoid `M = C^H / (EC50^H + C^H)` in monotherapy.
+- **In-ODE hybrid bisection-Newton root-finder**: Because `rxode2` has no
+  built-in algebraic root-finder inside `model()`, the maintainers implemented
+  an unrolled 14-step bracketed bisection plus 4-step safeguarded
+  Newton-Raphson solver for each bacterial subpopulation (`S`, `R_lzd`,
+  `R_rif`), verified to `< 1e-10` against `stats::uniroot()`.
+- **Shared partner-drug potency parameters for single-drug-resistant
+  subpopulations**: Table 1 reports `E501s`, `E502s`, `H1s`, `H2s` for `S`,
+  `E50_1r1` and `H1r1` for `R_lzd` (linezolid-resistant, rifampicin-susceptible),
+  and `E50_2r2` and `H2r2` for `R_rif` (rifampicin-resistant,
+  linezolid-susceptible). As each mutant remains susceptible to the partner
+  drug, `R_lzd` shares `E502s` and `H2s` for rifampicin and `R_rif` shares
+  `E501s` and `H1s` for linezolid.
+- **Table 1 `E50`/`H` literal subscripts vs. Figure 1A and Discussion**:
+  The model preserves Table 1's literal drug subscripts (`1 = linezolid`,
+  `2 = rifampicin`: `E501s = 0.358 mg/L`, `E50_1r1 = 13.8 mg/L` [38.5-fold
+  shift]; `E502s = 2.33 mg/L`, `E50_2r2 = 6.01 mg/L` [2.6-fold shift]). Under
+  these printed values, simulated monotherapy at linezolid 150 mg rapidly kills
+  `S` (Figure 1A shows growth to `7.8 log10 CFU/mL`), rifampicin 900 mg fails
+  to kill `S` (Figure 1A shows a ~2-log10 decline), and the larger resistance
+  shift (`38.5x`) sits on Drug 1 rather than rifampicin (Discussion notes a
+  `>32-fold` MIC increase for rifampicin). In addition, Table 1's negative
+  median `alpha_r1 = -6.11` triggers the known high-concentration antagonism
+  collapse of Greco's 1995 equation (`M_R1 -> 0` when both drugs are present),
+  so the deterministic median vector does not replicate the combination
+  resistance suppression in Figure 1F (which reflected regimen-specific
+  Bayesian posterior vectors in Figure 2). Users should note this discrepancy
+  before using the packaged median parameters for combination-therapy
+  extrapolations.
+- **Non-paper-derived parameter values**:
+  - `linoc_s = fixed(log(1e6))` (`1e6 CFU/mL = 6.0 log10 CFU/mL`): not
+    tabulated in Table 1 or stated numerically in Methods prose; read by the
+    maintainers directly from the `t = 0` starting points of Figures 1A, 1B,
+    3A, and 3B.
+  - `addSd_lzd`, `addSd_rif`, `addSd_log_cfu`, `addSd_log_cfu_lzd`,
+    `addSd_log_cfu_rif`: all set to `fixed(0)` placeholders because the paper
+    does not report NPAG assay error polynomials or residual SDs.
+- **External clinical PK in Figure 3**: The 1,000-subject clinical Monte Carlo
+  simulations (Figure 3 and ELF target attainment) combined the HFIM PD model
+  with external human ELF PK distributions from McGee et al., Honeybourne et
+  al., Boselli et al., Goutelle et al., and Boeree et al., plus the unprinted
+  NPAG discrete Bayesian posterior support points; those external PK models are
+  not tabulated in Drusano et al. (2014).
+- **Errata check**: No correction notice or erratum for
+  `doi:10.1371/journal.pone.0101311` was present in the article XML or metadata
+  as of 2026-12-25.

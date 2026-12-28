@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Zhao 2014 azithromycin and chloroquine ([doi:10.1186/1475-2875-13-36](https://doi.org/10.1186/1475-2875-13-36)) -- healthy adults and children with uncomplicated falciparum malaria taking the fixed-dose combination tablet.
+- Add Drusano 2014 linezolid + rifampicin hollow-fiber infection model QSP/PK-PD model with in-ODE Greco URSA root-finding ([doi:10.1371/journal.pone.0101311](https://doi.org/10.1371/journal.pone.0101311)) -- in vitro log-phase *Mycobacterium tuberculosis* H37Rv across 16 monotherapy and combination regimens.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

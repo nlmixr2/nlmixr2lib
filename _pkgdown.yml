@@ -8746,6 +8746,8 @@ navbar:
         href: articles/Keutzer_2023_linezolid.html
       - text: "Linezolid platelets (Keutzer 2023)"
         href: articles/Keutzer_2023_linezolid.html
+      - text: "Linezolid rifampicin (Drusano 2014)"
+        href: articles/Drusano_2014_linezolid_rifampicin.html
       - text: "Linvencorvir (Cosson 2021)"
         href: articles/Cosson_2021_linvencorvir.html
       - text: "Linzagolix (Pohl 2022)"
@@ -18098,6 +18100,7 @@ articles:
   - articles/Dreesen_2019_infliximab
   - articles/Drevin_2022_daunorubicin
   - articles/Drobnjak_2018_pp13_rabbit
+  - articles/Drusano_2014_linezolid_rifampicin
   - articles/Drweesh_2026_adalimumab
   - articles/Du_2019_magnesiumSulfate
   - articles/Du_2019_magnesiumSulfate_eclampsia
