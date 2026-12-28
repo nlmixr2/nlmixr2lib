@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Li 2021 trilaciclib ([doi:10.1007/s00280-021-04239-9](https://doi.org/10.1007/s00280-021-04239-9)) -- four-species (mouse, rat, beagle dog, healthy human volunteers) allometric PK submodel.
+- Add Strom 2021 atropine ([doi:10.1186/s12917-021-02847-4](https://doi.org/10.1186/s12917-021-02847-4)) -- healthy Standardbred horses (IV, topical ophthalmic eye drops, and 24-h subpalpebral lavage infusion).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
