@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Rodriguez-Gonzalez 2020 ciprofloxacin + bacteriophage QSP combination therapy models ([doi:10.1128/mSystems.00756-19](https://doi.org/10.1128/mSystems.00756-19)) -- murine Pseudomonas aeruginosa pneumonia model.
+- Add Choi 2020 amlodipine ([doi:10.2147/DDDT.S236701](https://doi.org/10.2147/DDDT.S236701)) -- adult participants in a single-dose human pharmacology study (NCT02205151).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
