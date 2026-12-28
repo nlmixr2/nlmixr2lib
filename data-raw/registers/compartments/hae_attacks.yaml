@@ -1,0 +1,17 @@
+names:
+- hae_attacks
+role: Per-4-week normalized hereditary-angioedema (HAE) attack count / rate PD output
+  used by count-outcome exposure-response models that relate on-treatment HAE attack
+  rate to a plasma-prekallikrein exposure driver. The state holds the Poisson-rate
+  mean at each observation row (algebraic sigmoidal Emax function of `PKK`); the observation
+  model is `hae_attacks ~ pois(attack_rate)`.
+example_models:
+- Singh_2025_donidalorsen.R
+- Wang_2020_lanadelumab_attackrate.R
+notes: Companion covariates are `PKK` (time-varying prekallikrein exposure driver),
+  `PKK_BL` (per-subject baseline PKK), and `HAERATE_BL` (per-subject baseline attack
+  rate) documented in `inst/references/covariate-columns.md`. Sibling count-outcome
+  PD-output canonicals include `ms_headache_days`, `migraine_days`, `cel_count`, `seizure_count`,
+  and `score` (each paper-specific by disease domain).
+gloss: canonical per-4-week hereditary-angioedema attack-count PD output
+section: Paper-specific PD-endpoint output states

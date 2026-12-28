@@ -1,0 +1,18 @@
+names:
+- lkdist
+type: log-transformed-pk
+role: Log-scale first-order rate constant at which the `wdist` transient distribution-phase
+  flux decays with time after dose (1 / time). In the explicit solution it is the
+  fast macro-exponent, i.e. the `alpha` of the equivalent two-compartment model.
+source_aliases:
+- alias: p
+  note: '`p` -- Braem 2026 Equations 20 and 21 and Table S2.'
+  from: bullet
+example_models: Bram_2026_biexponential.R
+notes: Ratified 2026-09-02 with `lwdist` (same ruling). Not `lkel_exp_kdes`, which
+  is the relaxation rate of a time-varying *elimination rate constant*; `kdist` decays
+  a flux, not a rate constant. Not `lkde` / `lkel` either -- the ordinary first-order
+  elimination of the same model is a separate parameter (`lkel`) and both appear together.
+gloss: canonical log-transformed decay rate of a transient distribution-phase elimination
+  flux
+section: Bare structural PK parameters

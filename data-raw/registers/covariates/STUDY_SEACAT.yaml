@@ -1,0 +1,19 @@
+names:
+- STUDY_SEACAT
+type: binary
+scope: specific
+units: (binary)
+description: 1 = participant of the South African SEACAT (South East African Combination
+  Anti-malarial Therapy) pharmacokinetic studies 2.4.1 or 2.4.2 of artemether-lumefantrine
+  in HIV-infected and uninfected adults; 0 = participant of any other study in the
+  pooled analysis. Per-subject (study-fixed) binary indicator.
+reference_category: 0 (any other study of the Francis 2020 WWARN pooled set; the bioavailability
+  reference is the InterACT and SEACAT evening doses).
+example_models: Francis_2020_lumefantrine.R
+notes: Francis 2020 attributes the morning/evening contrast to diurnal variation and
+  to the different fat content of the meals given with each dose. The indicator marks
+  the study; the dose-occasion selection lives in `OCC`. Sibling of the other `STUDY_<id>`
+  members.
+gloss: canonical for the SEACAT 2.4.1 / 2.4.2 artemether-lumefantrine study cohort
+  indicator
+section: Formulation / assay / study

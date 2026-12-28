@@ -1,0 +1,18 @@
+names:
+- FORM_ROPI_SOLN075
+type: binary
+scope: specific
+units: (binary)
+description: Ropivacaine injectate-concentration indicator. 1 = the regional block
+  was performed with the 0.75 % w/v (7.5 mg/mL) ropivacaine solution; 0 = a different
+  solution strength was used. The direct partner of `FORM_ROPI_SOLN05`; see that entry
+  for the family placement and for why the contrast is a solution-strength rather
+  than a dosage-form one.
+reference_category: 0 (the 0.25 % w/v solution, when `FORM_ROPI_SOLN05` is also 0).
+example_models: Ling_2025_ropivacaine.R
+notes: Specific scope, registered together with `FORM_ROPI_SOLN05`. Ling 2025 additionally
+  fits a post-hoc log-linear regression through the three stratum estimates in order
+  to interpolate ka for the held-out 0.375 % patients; that regression is an external-validation
+  device rather than part of the final model and is not encoded by these indicators.
+gloss: canonical for the 0.75 % w/v ropivacaine injectate-concentration indicator
+section: Formulation / assay / study

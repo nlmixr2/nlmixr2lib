@@ -1,0 +1,7 @@
+names:
+- dp_state
+role: Peripheral-chemoreflex ventilatory drive state (L/min); opioid-attenuated (factor
+  1 - CAR^P1) and filtered with time-constant tau_Dp.
+example_models: Mann_2022_respiratory_physiology.R
+gloss: canonical peripheral chemoreflex ventilatory drive
+section: Mann 2022 respiratory / cerebrovascular physiology states

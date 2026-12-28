@@ -377,7 +377,7 @@ knitr::kable(
   2007 (ref. 28) for the analytical input-rate form. Following the
   established `Vinnard_2017_rifampicin` /  `Wilkins_2008_rifampicin` /
   `Tikiso_2021_abacavir` / `vanderWalt_2013_dapagliflozin` pattern in
-  nlmixr2lib, the implementation uses `transit(nn, mtt, fdepot)` to
+  nlmixr2lib, the implementation uses `transit(ntr, mtt, fdepot)` to
   deliver the Savic-2007 gamma-PDF input rate into a virtual depot, then
   a fast absorption rate `ka = 60` /h collapses the depot's exponential
   tail (depot half-life ~ 0.012 h) so the central-compartment input rate

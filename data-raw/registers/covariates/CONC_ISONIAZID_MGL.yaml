@@ -1,0 +1,29 @@
+names:
+- CONC_ISONIAZID_MGL
+type: continuous
+scope: specific
+units: mg/L
+description: Static (time-invariant) isoniazid concentration in the growth medium
+  of an in-vitro antibacterial time-kill experiment, supplied as an exogenous covariate
+  that drives the bacterial-kill PD effect and the adaptive-resistance transition.
+  Applied experimental concentration in the in-vitro matrix; distinct from `Cc` and
+  the `CP_<DRUG>` plasma-PD-driver family.
+source_aliases:
+- alias: CONC_INH_MGL
+  note: '`CONC_INH_MGL` -- former canonical name, renamed to the spelled-out drug
+    token to match `DOSE_ISONIAZID_MGKG`.'
+  from: bullet
+- alias: CINH
+  note: '`CINH` -- used in `Clewe_2018_TB_MTP_GPDI_invitro.R` (Clewe 2018 Materials
+    and methods; static isoniazid concentration).'
+  from: bullet
+example_models: Clewe_2018_TB_MTP_GPDI_invitro.R
+notes: 'Reference: drives the kill effects on the fast- and slow-growing sub-states
+  and the adaptive-resistance AR_on/AR_off transition rate; set to 0 for regimens
+  without isoniazid. Specific scope because the value is bound to isoniazid and the
+  in-vitro experimental design. Member of the in-vitro applied-drug-concentration
+  `CONC_<DRUG>_MGL` family (siblings `CONC_RIFAMPICIN_MGL`, `CONC_ETHAMBUTOL_MGL`,
+  `CONC_IMIPENEM_MGL`, `CONC_TOB_MGL`).'
+gloss: canonical for static in-vitro isoniazid concentration driving an antibacterial
+  PD model
+section: Drug exposure metrics

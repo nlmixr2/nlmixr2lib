@@ -1,0 +1,29 @@
+names:
+- DOSE_APRAMYCIN_MGKG
+type: continuous
+scope: specific
+units: mg/kg
+description: Administered apramycin dose level, in mg/kg of body weight, carried as
+  a covariate because the subcutaneous absorption rate constant in the preclinical
+  apramycin population PK model is a power function of the dose LEVEL rather than
+  of the administered amount. Constant within a dosing occasion; a study that escalates
+  the dose between occasions must carry it as a per-record (time-varying) column.
+source_aliases:
+- alias: DOSE
+  note: '`DOSE` -- used in `HernandezLozano_2025_apramycin_mouse.R`; the symbol is
+    `Dose` in Sou 2021 Eq. 3, where the upstream mouse PK model was estimated.'
+  from: bullet
+example_models: HernandezLozano_2025_apramycin_mouse.R
+notes: 'Reference: enters as the power term `ka = ka30 * (DOSE_APRAMYCIN_MGKG / 30)^pow`
+  with `ka30 = 2.17 /h` and `pow = -0.160` in the founding example, so the reference
+  dose level is 30 mg/kg and absorption slows as the dose rises. Follows the `DOSE_<DRUG>_<UNITS>`
+  auto-approve family (siblings: `DOSE_OBILTOXAXIMAB_MGKG`, `DOSE_RTV_MGKG`, `DOSE_RIV_MGKG`).
+  Distinct from the rxode2/nlmixr2 event column `amt`, which carries the administered
+  amount in mg (= dose level x body weight); both are needed in the founding example,
+  because the amount drives the mass balance while the level drives the absorption
+  rate constant. The dose-dependency was specific to the mouse in Sou 2021 (dOFV =
+  -49.6); the rat and guinea-pig fits used a plain first-order `ka`, so a future apramycin
+  model in another species may carry this column without using it, in which case it
+  belongs in `covariatesDataExcluded` rather than `covariateData`.'
+gloss: canonical for administered apramycin dose level in mg/kg
+section: Drug exposure metrics

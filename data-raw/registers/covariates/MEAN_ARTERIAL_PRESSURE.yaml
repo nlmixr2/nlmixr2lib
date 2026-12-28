@@ -1,0 +1,24 @@
+names: MEAN_ARTERIAL_PRESSURE
+type: continuous
+scope: general
+units: mmHg
+description: 'Subject mean arterial blood pressure, in mmHg. May be time-varying when
+  serial intra- or post-operative or intensive-monitoring values are recorded; document
+  baseline-vs-time-varying status in `covariateData[[MEAN_ARTERIAL_PRESSURE]]$notes`
+  per model. The un-anchored sibling of `MEAN_ARTERIAL_PRESSURE_PRESURG` and `MEAN_ARTERIAL_PRESSURE_BL`:
+  use those when the source anchors the value to the pre-surgery set-point or to the
+  start of treatment, and this column when the value is the one in force at each record.'
+source_aliases:
+- alias: MAP
+  note: '`MAP` -- the near-universal clinical abbreviation; same orientation, no value
+    transformation.'
+  from: bullet
+example_models: Hahn_2020_ringerLactate.R
+notes: 'Reference: used with linear-deviation forms `(1 + e * (MEAN_ARTERIAL_PRESSURE
+  - ref))` or power scaling `(MEAN_ARTERIAL_PRESSURE / ref)^exponent`. General scope
+  because mean arterial pressure is a universally applicable vital sign. Sibling of
+  `HR`, `SBP` and `DBP`. The corresponding model *output* state of haemodynamic PD
+  models is `map` in `compartment-names.md` -- this column is an input, not a prediction,
+  and a model that predicts `map` must not also read a `MEAN_ARTERIAL_PRESSURE` column.'
+gloss: canonical for mean arterial blood pressure
+section: Vital signs

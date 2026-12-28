@@ -1,0 +1,19 @@
+names:
+- TRT_CAFEDRINE_THEODRENALINE
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary treatment-arm indicator: 1 = the subject received the 20:1 fixed
+  combination of cafedrine and theodrenaline, 0 = the subject did not. A patient-level
+  indicator.'
+reference_category: 0 (subject did not receive cafedrine/theodrenaline). See the reference-category
+  caveat on `TRT_EPHEDRINE`.
+example_models: Dings_2026_neonatal_acidosis.R
+notes: 'Specific scope. A single canonical for the fixed-dose combination rather than
+  two separate indicators, because the two components are never given apart -- cafedrine
+  and theodrenaline are co-formulated at a fixed 20:1 ratio and doses are expressed
+  as cafedrine equivalents. Do not split into `TRT_CAFEDRINE` and `TRT_THEODRENALINE`:
+  no source reports them independently and the model cannot identify separate effects.
+  Sibling of `TRT_EPHEDRINE`; mutually exclusive with it.'
+gloss: canonical for cafedrine/theodrenaline treatment-arm indicator
+section: Formulation / assay / study

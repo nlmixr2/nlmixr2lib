@@ -1,0 +1,15 @@
+names:
+- deep2
+role: 'Second deep pool inside the named organ, exchanging only with the organ''s
+  first deep pool (`<organ>_deep`) in a single-tissue multi-compartment (catenary)
+  organ sub-model: perfused state `<organ>` <-> `<organ>_deep` <-> `<organ>_deep2`.
+  Use bare `<organ>_deep` when the organ has a single deep pool.'
+source_aliases:
+- alias: G_cpt_2
+  note: '`G_cpt_2` -- second extra gut compartment in `Pan_2019_fentanyl_pbpk.R` (Pan
+    and Duffull 2019 Figure 1; Bjorkman et al. 1994 single-tissue three-compartment
+    gut).'
+  from: bullet
+example_models: Pan_2019_fentanyl_pbpk.R
+gloss: canonical second deep pool suffix
+section: PBPK organ sub-compartment suffixes (Ayyar 2024)
