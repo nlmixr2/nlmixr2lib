@@ -1,0 +1,42 @@
+names:
+- endosome
+role: A single lumped endosomal space, not resolved by organ, in which an Fc-containing
+  drug binds FcRn at quasi-steady state and from which the FcRn-drug complex is recycled
+  out of the space. The state carries the **total** drug amount (free + FcRn-bound);
+  free and bound concentrations are derived in `model()` from `endosome / <volume>`
+  and the total FcRn concentration by the QSS quadratic, so FcRn is a parameter, not
+  a state. Drug enters by first-order uptake from an absorption or tissue space and
+  leaves only as the recycled complex, split between `central` and the space it came
+  from. In the Byun 2024 models drug in the space is also degraded (`kdeg`), so it
+  leaves by degradation as well as by recycling. Their full TMDD form (`Byun_2024_efineptakin_alfa_tmdd.R`)
+  holds FREE drug in the state and carries the drug-FcRn complex as a separate `complex_fcrn`
+  state; their quasi-steady-state, Michaelis-Menten and partial approximations keep
+  the single total-amount state.
+source_aliases:
+- alias: DISTRIBUTION2
+  note: '`DISTRIBUTION2` -- `$MODEL` compartment 5 in Byun 2024 S1 Text (e)-(h) (case
+    2), commented "FcRn recycling space" and "Endosomal space (Injection site & Lymph)".'
+  from: bullet
+example_models:
+- Jeon_2025_efineptakin_alfa.R
+- Byun_2024_efineptakin_alfa_tmdd.R
+- Byun_2024_efineptakin_alfa_mtmdd.R
+- Byun_2024_efineptakin_alfa_qtmdd.R
+- Byun_2024_efineptakin_alfa_ptmdd.R
+- Gao_2023_immunoglobulin_rat.R
+notes: 'Three existing names are related and must not be conflated with this one.
+  The `endo` **metabolite-suffix** (`<organ>_endo`, e.g. `Ayyar_2024_givosiran.R`)
+  names an endosomal pool *inside a named organ* of a PBPK model; `endosome` is a
+  stand-alone whole-body space with no organ. The organ-resolved mPBPK endosomal canonicals
+  (`tissue_endo_u` / `tissue_endo_b`, `bbb_endo_u` / `bbb_endo_b`, `bcsfb_endo_u`
+  / `bcsfb_endo_b`, with a free-FcRn state `<location>_fcrn`; Muliaditan 2025 family)
+  split unbound and FcRn-bound drug into **two states** and track free FcRn dynamically,
+  whereas `endosome` holds the total in **one state** with FcRn at QSS. `abs_site`
+  (Ngo 2020, Jung 2023) is the closest relative: there the FcRn binding happens *in*
+  the absorption space itself, while a model using `endosome` separates the injection-site
+  space (`abs_site`) from the FcRn-recycling space. A model that merges the two keeps
+  `abs_site`. The per-organ `eu_<organ>` / `eb_<organ>` PBPK endosomal states are
+  likewise per-organ two-state pairs, and a model that resolves pH-specific endosomal
+  stages uses the `endoearly_` / `endosort_` / `endorecyc_` family instead.'
+gloss: canonical lumped whole-body FcRn-recycling endosomal space
+section: Standard drug-disposition compartments

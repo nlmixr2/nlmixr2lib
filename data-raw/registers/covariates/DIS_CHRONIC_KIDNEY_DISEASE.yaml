@@ -1,0 +1,30 @@
+names:
+- DIS_CHRONIC_KIDNEY_DISEASE
+type: binary
+scope: general
+units: (binary)
+description: 1 = patient has a history of chronic kidney disease, 0 = no chronic kidney
+  disease. Time-fixed at study entry per subject. The defining threshold is paper-specific
+  (commonly a baseline eGFR < 60 mL/min/1.73 m^2, i.e. KDIGO stage G3a or worse) and
+  must be documented in the per-model `covariateData[[DIS_CHRONIC_KIDNEY_DISEASE]]$notes`.
+reference_category: 0 (no history of chronic kidney disease).
+source_aliases:
+- alias: CKD
+  note: '`CKD` -- used in `Dupont_2025_amikacin_tbw.R` and `Dupont_2025_amikacin_abw.R`
+    (Dupont 2025 Supplemental Tables 3 and 4, row ''beta_Cld_CKD=Yes''; defined in
+    Methods as a baseline eGFR < 60 mL/min/1.73 m^2 by CKD-EPI).'
+  from: bullet
+example_models:
+- Dupont_2025_amikacin_tbw.R
+- Dupont_2025_amikacin_abw.R
+notes: The chronic-only member of the comorbidity / medical-history family, alongside
+  the pooled `DIS_RENAL` (any renal disease, acute or chronic). Use `DIS_CHRONIC_KIDNEY_DISEASE`
+  when the source separates pre-existing chronic disease from the current illness
+  -- the founding cohort is ICU patients with acute kidney injury on renal replacement
+  therapy, for whom `DIS_RENAL` would be 1 for everyone. Distinct from `CHRONIC_KIDNEY_DISEASE_STAGE`
+  (an ordinal stage entering as a continuous regressor), from the `RENALIMP_*` family
+  (measured-function strata against regulatory creatinine-clearance thresholds) and
+  from `RENALIMP_ESRD` (end-stage renal disease alone, a subset of chronic kidney
+  disease).
+gloss: canonical for history-of-chronic-kidney-disease comorbidity indicator
+section: Comorbidities

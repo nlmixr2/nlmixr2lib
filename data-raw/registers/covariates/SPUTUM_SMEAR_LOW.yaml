@@ -1,0 +1,17 @@
+names:
+- SPUTUM_SMEAR_LOW
+type: binary
+scope: specific
+units: (binary)
+description: Low baseline sputum acid-fast-bacillus smear grade (1 = negative or 1+,
+  paucibacillary; 0 = 3+ or 4+)
+reference_category: 0 (smear grade 3+ or 4+, the most common level) 0 (smear grade
+  3+ or 4+, the most common level in TB Trials Consortium Studies 29 and 29X, 61%).
+example_models:
+- Gewitz_2021_rifampicin_ttp.R
+- Gewitz_2021_rifapentine_ttp.R
+notes: 'Table 2 ''Maximum: smear grade, 1+ or 0'' multiplies the maximum TTP by 1.801.
+  Grades combined as in the paper''s Figure S1 (high = 4+ and 3+; low = negative and
+  1+); Table 1 lists no 2+ category.'
+gloss: canonical for low baseline sputum acid-fast-bacillus smear grade
+section: Infectious disease

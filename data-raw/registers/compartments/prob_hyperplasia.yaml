@@ -1,0 +1,17 @@
+names:
+- prob_hyperplasia
+role: Probability (0..1) that an animal develops diffuse small-intestinal hyperplasia
+  (villous damage plus compensatory crypt proliferation), expressed as EXTRA RISK
+  (incidence above the near-zero control background), in a static landmark exposure-response
+  (Hill / sigmoidal Emax) model driven by an internal-dose metric. Non-neoplastic
+  precursor lesion; precedes the neoplastic `prob_adenoma` and `prob_carcinoma` endpoints
+  on the same dose axis.
+example_models: Thompson_2014_chromium_mouse.R
+notes: A probability (extra risk), not a histology score or a cell count. Toxicology
+  / carcinogenesis endpoint rather than a clinical-response endpoint, but the same
+  `prob_<endpoint>` landmark shape (regex-validated by `conv$probOutputRegex`). Carries
+  a placeholder additive residual because the source fit is least squares on group
+  incidence proportions with no mixed-effects residual model. Distinct from a measured
+  proliferation index or a crypt-count state.
+gloss: canonical probability (extra risk) of diffuse intestinal hyperplasia output
+section: Paper-specific PD-endpoint output states

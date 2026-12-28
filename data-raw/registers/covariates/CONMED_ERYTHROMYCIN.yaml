@@ -1,0 +1,32 @@
+names:
+- CONMED_ERYTHROMYCIN
+type: binary
+scope: general
+units: (binary)
+description: '1 = subject coadministered erythromycin during the observation interval
+  (typically 500 mg four times daily oral), 0 = no concomitant erythromycin. Erythromycin
+  is the FDA index **moderate** CYP3A4 inhibitor and acts through mechanism-based
+  (time-dependent) inactivation rather than reversible competition. Distinct from
+  the class-level [[CONMED_CYP3A4_INH_MOD]] indicator: use this canonical when a paper
+  singles erythromycin out by name as the index moderate inhibitor in a dedicated
+  DDI simulation or study, and the class indicator when the paper pools several moderate
+  inhibitors into one covariate.'
+reference_category: 0 (no concomitant erythromycin).
+source_aliases:
+- alias: erythromycin
+  note: '`erythromycin` -- used in `Jaiswal_2025_dordaviprone.R` (Jaiswal 2025 Figure
+    3 forest plot arm, erythromycin 500 mg four times a day).'
+  from: bullet
+example_models:
+- Jaiswal_2025_dordaviprone.R
+- Huth_2019_siponimod.R
+- Huth_2022_remibrutinib.R
+notes: Auto-approved member of the `CONMED_<INN>` family (INN = erythromycin). Sibling
+  of [[CONMED_FLUCONAZOLE]], [[CONMED_CIMETIDINE]] and [[CONMED_RIFAMPICIN]], registered
+  alongside the Jaiswal 2025 dordaviprone extraction, which simulates one arm per
+  named index CYP3A4 modulator rather than pooling by potency tier. Per-model `notes`
+  should record the erythromycin regimen, because the magnitude of a mechanism-based
+  inhibitor's effect depends strongly on dose and duration.
+gloss: canonical for concomitant erythromycin (moderate CYP3A4 inhibitor) coadministration
+  indicator
+section: Concomitant / prior medication

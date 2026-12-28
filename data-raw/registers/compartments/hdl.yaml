@@ -1,0 +1,12 @@
+names:
+- hdl
+role: HDL-cholesterol biomarker PD output. Sibling of `ldl`, completing the lipid-panel
+  pair that any CETP-inhibitor, statin or lipid-lowering exposure-response model needs;
+  a paper reporting both endpoints uses `hdl` and `ldl` rather than one combined name.
+source_aliases:
+- alias: HDL
+  note: '`HDL` -- Krishna 2011 Eqs. 1, 2 and 8 output variable; casing only.'
+  from: bullet
+example_models: Krishna_2011_anacetrapib_hdlc.R
+gloss: canonical HDL-cholesterol PD output
+section: Lab values and endogenous biomarker compartments

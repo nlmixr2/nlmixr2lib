@@ -65,8 +65,8 @@ lower limit of quantification of 20 mg/L. A validation cohort of 43 patients
 | `e_wt_cl_q` | 0.75 (fixed) | Table 2 footnote a; Results final-model equations |
 | `e_wt_vc_vp` | 1 (fixed) | Table 2 footnote a; Results final-model equations |
 | Reference weight | 85 kg | Table 2 footnote a; Methods "centralized to population median values" |
-| `addSd`, `propSd`, `quadSd` | 0.1523073, 0.01747435, -0.000003919581 | Methods, "Model Development" (assay SD polynomial) |
-| `gammaSd` | 1.947 | Results, "Model Development" ("The final g value was 1.947") |
+| `addSd`, `propSd`, `quad_sd` | 0.1523073, 0.01747435, -0.000003919581 | Methods, "Model Development" (assay SD polynomial) |
+| `gamma_sd` | 1.947 | Results, "Model Development" ("The final g value was 1.947") |
 | Residual model: error = SD * gamma | -- | Methods, "Model Development" (gamma error model) |
 | IIV | not encoded | Table 2 reports mean / median / 95% CI only; Figure S1 (see Assumptions) |
 

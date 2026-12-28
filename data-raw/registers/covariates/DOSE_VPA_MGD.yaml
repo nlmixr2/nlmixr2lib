@@ -1,0 +1,61 @@
+names:
+- DOSE_VPA_MGD
+type: continuous
+scope: general
+units: mg/d
+description: Patient's own total daily dose of valproic acid (mg), summed across the
+  1-3 daily administrations and NOT normalised by body weight. Per-dose-record covariate;
+  constant within an inter-dose interval and updated when the prescriber alters the
+  daily dose.
+source_aliases:
+- alias: DD
+  note: '`DD` -- used in `Zhang_2023_valproic_acid_ddemax.R` (Zhang 2023 Eq. 5, the
+    "dose-dependent maximum effect model").'
+  from: bullet
+- alias: Dose
+  note: '`Dose` -- used in `Ogusu_2014_valproic_acid.R` (Ogusu 2014 Eqs. 6, 7 and
+    9, defined in the text below Eq. 8 as "Dose is the daily VPA dose (mg/day)").'
+  from: bullet
+- alias: VA
+  note: '`VA` -- used in `Damnjanovic_2023_valproic_acid.R` (the covariate behind
+    Damnjanovic 2023 Table 2(c) `beta_Cl_VA`; the table footnote does not define the
+    abbreviation, but the Results narrative for valproic acid identifies the retained
+    clearance covariate as "daily dose on Cl" and the Discussion states that coadministration
+    of the other two study antiepileptics was not significant, so `VA` is valproate''s
+    own daily dose rather than a comedication flag).'
+  from: bullet
+example_models:
+- Zhang_2023_valproic_acid_ddemax.R
+- Ogusu_2014_valproic_acid.R
+- Nakashima_2015_valproic_acid.R
+- Nakashima_2015_valproic_acid_le18y.R
+- Nakashima_2015_valproic_acid_ge19y.R
+- Damnjanovic_2023_valproic_acid.R
+- Majid_2016_valproic_acid.R
+notes: 'Reference: the functional form is per-paper and is not a property of this
+  column. In `Zhang_2023_valproic_acid_ddemax.R` it drives a sigmoid-Emax term on
+  apparent clearance, `cl = CLp/F * (1 + Emax * DOSE_VPA_MGD^gamma / (DD50^gamma +
+  DOSE_VPA_MGD^gamma))`; in `Ogusu_2014_valproic_acid.R` it enters as a power of the
+  1000 mg/d-normalised ratio, `(DOSE_VPA_MGD/1000)^theta`, on Vd/F, on CL/F and on
+  the slope of a logistic PD model. Must be strictly positive in both. Scope promoted
+  from specific to general on 2026-09-04 alongside the Ogusu 2014 valproic acid extraction
+  -- a second independent paper, a different cohort (Japanese, ages 2.2-52.2) and
+  a different functional form (power-of-normalised-dose rather than sigmoid-Emax),
+  demonstrating that the column definition generalizes beyond the Zhang 2023 usage.
+  The mass-scale sibling of `DOSE_VPA_MGKGD` (same drug, same self-daily-dose concept,
+  per-patient rather than per-kilogram). Both are needed because Zhang 2023 uses the
+  per-kilogram scale in its Eq. 7 simple exponent model and the per-patient scale
+  in its Eq. 5 dose-dependent maximum effect model -- do not merge them or convert
+  one into the other inside `model()`, since the reference values (25 mg/kg/d and
+  37.4 mg/d respectively) are not interconvertible without a weight. The scale for
+  Eq. 5 is a reading ratified by the maintainers (PMC10587682): Eq. 5''s text defines
+  `DD` in mg/kg/day and Ding 2015 tabulates DD50 = 37.4 against a mg/kg/day daily
+  dose, but only the mg/day reading reproduces Zhang''s own reported clearance (0.307
+  L/h against a base-model 0.311 L/h) and its near-zero MDPE; the mg/kg/day reading
+  gives 0.153 L/h and a typical concentration roughly 2.7-fold the observed median.
+  The conflicting evidence -- Supplementary Figure S5A favours mg/kg/day -- is recorded
+  in that model''s vignette Errata. Never name a dose covariate column bare `DOSE`:
+  `rxode2::etTrans()` consumes a column of that name (any casing) before `model()`
+  sees it.'
+gloss: canonical for total daily valproic acid dose
+section: Drug exposure metrics

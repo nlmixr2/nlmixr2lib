@@ -94,19 +94,19 @@ Yamamoto_2017_quinidine_rat_pbpk <- function() {
     # Transmembrane permeability and aqueous diffusivity are the in silico
     # predictions of Eqs. 2 and 1 from logP = 3.4 and molecular weight = 324;
     # the tabulated values are used directly rather than re-deriving them.
-    P0 <- fixed(0.058); label("Transmembrane permeability (cm/min)")  # Table 4 transmembrane permeability
-    Daq <- fixed(3.2e-4); label("Aqueous diffusivity coefficient (cm^2/min)")  # Table 4 aqueous diffusivity coefficient
+    permeability_transmembrane <- fixed(0.058); label("Transmembrane permeability (cm/min)")  # Table 4 transmembrane permeability
+    daq <- fixed(3.2e-4); label("Aqueous diffusivity coefficient (cm^2/min)")  # Table 4 aqueous diffusivity coefficient
 
     # Asymmetry factors carry the net effect of active transport. They were
     # back-solved from the measured Kp,uu values with the closed forms of
     # Supplementary Material S1: influx factors are estimated and efflux
     # factors held at 1 when Kp,uu > 1, and the other way round when Kp,uu < 1.
-    AFin1 <- fixed(1.2); label("Asymmetry factor into brain extracellular fluid (unitless)")  # Table 4 AFin1
-    AFin2 <- fixed(1.4); label("Asymmetry factor into lateral-ventricle CSF (unitless)")  # Table 4 AFin2
-    AFin3 <- fixed(1.4); label("Asymmetry factor into third + fourth ventricle CSF (unitless)")  # Table 4 AFin3
-    AFout1 <- fixed(1); label("Asymmetry factor out of brain extracellular fluid (unitless)")  # Table 4 AFout1
-    AFout2 <- fixed(1); label("Asymmetry factor out of lateral-ventricle CSF (unitless)")  # Table 4 AFout2
-    AFout3 <- fixed(1); label("Asymmetry factor out of third + fourth ventricle CSF (unitless)")  # Table 4 AFout3
+    afin1 <- fixed(1.2); label("Asymmetry factor into brain extracellular fluid (unitless)")  # Table 4 AFin1
+    afin2 <- fixed(1.4); label("Asymmetry factor into lateral-ventricle CSF (unitless)")  # Table 4 AFin2
+    afin3 <- fixed(1.4); label("Asymmetry factor into third + fourth ventricle CSF (unitless)")  # Table 4 AFin3
+    afout1 <- fixed(1); label("Asymmetry factor out of brain extracellular fluid (unitless)")  # Table 4 AFout1
+    afout2 <- fixed(1); label("Asymmetry factor out of lateral-ventricle CSF (unitless)")  # Table 4 AFout2
+    afout3 <- fixed(1); label("Asymmetry factor out of third + fourth ventricle CSF (unitless)")  # Table 4 AFout3
 
     # ---- pH-dependent factors (Table 5) ----
     # Each factor is the ratio of the uncharged fraction of the compound in
@@ -114,13 +114,13 @@ Yamamoto_2017_quinidine_rat_pbpk <- function() {
     # from the Henderson-Hasselbalch equations 10-17. Because brain ECF and
     # all CSF sites share pH 7.3, PHF1 to PHF4 are equal; brain ICF is pH 7.0
     # so PHF5 and PHF6 are equal; lysosomes are pH 5.0.
-    PHF1 <- fixed(0.80); label("pH-dependent factor, brain extracellular fluid to microvasculature (unitless)")  # Table 5 PHF1
-    PHF2 <- fixed(0.80); label("pH-dependent factor, lateral-ventricle CSF to microvasculature (unitless)")  # Table 5 PHF2
-    PHF3 <- fixed(0.80); label("pH-dependent factor, third + fourth ventricle CSF to microvasculature (unitless)")  # Table 5 PHF3
-    PHF4 <- fixed(0.80); label("pH-dependent factor, brain extracellular to intracellular fluid (unitless)")  # Table 5 PHF4
-    PHF5 <- fixed(0.40); label("pH-dependent factor, brain intracellular to extracellular fluid (unitless)")  # Table 5 PHF5
-    PHF6 <- fixed(0.40); label("pH-dependent factor, brain intracellular fluid to lysosome (unitless)")  # Table 5 PHF6
-    PHF7 <- fixed(0.0041); label("pH-dependent factor, lysosome to brain intracellular fluid (unitless)")  # Table 5 PHF7
+    phf1 <- fixed(0.80); label("pH-dependent factor, brain extracellular fluid to microvasculature (unitless)")  # Table 5 PHF1
+    phf2 <- fixed(0.80); label("pH-dependent factor, lateral-ventricle CSF to microvasculature (unitless)")  # Table 5 PHF2
+    phf3 <- fixed(0.80); label("pH-dependent factor, third + fourth ventricle CSF to microvasculature (unitless)")  # Table 5 PHF3
+    phf4 <- fixed(0.80); label("pH-dependent factor, brain extracellular to intracellular fluid (unitless)")  # Table 5 PHF4
+    phf5 <- fixed(0.40); label("pH-dependent factor, brain intracellular to extracellular fluid (unitless)")  # Table 5 PHF5
+    phf6 <- fixed(0.40); label("pH-dependent factor, brain intracellular fluid to lysosome (unitless)")  # Table 5 PHF6
+    phf7 <- fixed(0.0041); label("pH-dependent factor, lysosome to brain intracellular fluid (unitless)")  # Table 5 PHF7
 
     # ---- Brain-tissue binding factor (Table 5) ----
     # Ratio of tissue-bound to unbound drug in the brain extracellular
@@ -128,30 +128,30 @@ Yamamoto_2017_quinidine_rat_pbpk <- function() {
     # (Supplementary Material S1). It enters only the total-brain output:
     # in the control streams it multiplies and then divides out of every
     # differential equation, so it does not affect the ODE solution.
-    BF <- fixed(7.2); label("Brain-tissue binding factor (unitless)")  # Table 5 BF
+    bf <- fixed(7.2); label("Brain-tissue binding factor (unitless)")  # Table 5 BF
 
     # ---- Rat CNS physiology (Table 3); identical for all ten drugs ----
     # Table 3 reports volumes in uL; converted to mL to match the mL/min
     # flows and the ng / (ng/mL) dosing and concentration units.
-    V_TOT <- fixed(1880 / 1000); label("Total brain volume (mL)")  # Table 3: 1880 uL
-    V_ECF <- fixed(290 / 1000);  label("Brain extracellular fluid volume (mL)")  # Table 3: 290 uL
-    V_ICF <- fixed(1440 / 1000); label("Brain intracellular fluid volume (mL)")  # Table 3: 1440 uL
-    V_LYS <- fixed(18 / 1000);   label("Total lysosomal volume (mL)")  # Table 3: 18 uL (1:80 of brain ICF)
-    V_LV  <- fixed(50 / 1000);   label("Lateral-ventricle CSF volume (mL)")  # Table 3: 50 uL
-    V_TFV <- fixed(50 / 1000);   label("Third + fourth ventricle CSF volume (mL)")  # Table 3: 50 uL
-    V_CM  <- fixed(17 / 1000);   label("Cisterna-magna CSF volume (mL)")  # Table 3: 17 uL
-    V_SAS <- fixed(180 / 1000);  label("Subarachnoid-space CSF volume (mL)")  # Table 3: 180 uL
-    V_MV  <- fixed(60 / 1000);   label("Brain microvascular volume (mL)")  # Table 3: 60 uL
+    v_brain <- fixed(1880 / 1000); label("Total brain volume (mL)")  # Table 3: 1880 uL
+    v_ecf <- fixed(290 / 1000);  label("Brain extracellular fluid volume (mL)")  # Table 3: 290 uL
+    v_icf <- fixed(1440 / 1000); label("Brain intracellular fluid volume (mL)")  # Table 3: 1440 uL
+    v_lys <- fixed(18 / 1000);   label("Total lysosomal volume (mL)")  # Table 3: 18 uL (1:80 of brain ICF)
+    v_lateral_ventricle  <- fixed(50 / 1000);   label("Lateral-ventricle CSF volume (mL)")  # Table 3: 50 uL
+    v_third_fourth_ventricle <- fixed(50 / 1000);   label("Third + fourth ventricle CSF volume (mL)")  # Table 3: 50 uL
+    v_cisterna_magna  <- fixed(17 / 1000);   label("Cisterna-magna CSF volume (mL)")  # Table 3: 17 uL
+    v_subarachnoid_space <- fixed(180 / 1000);  label("Subarachnoid-space CSF volume (mL)")  # Table 3: 180 uL
+    v_brain_microvascular  <- fixed(60 / 1000);   label("Brain microvascular volume (mL)")  # Table 3: 60 uL
 
-    Q_CBF <- fixed(1.2);    label("Cerebral blood flow (mL/min)")  # Table 3
-    Q_ECF <- fixed(0.0002); label("Brain extracellular-fluid bulk flow (mL/min)")  # Table 3
-    Q_CSF <- fixed(0.0022); label("Cerebrospinal-fluid flow (mL/min)")  # Table 3
+    q_brain <- fixed(1.2);    label("Cerebral blood flow (mL/min)")  # Table 3
+    q_ecf <- fixed(0.0002); label("Brain extracellular-fluid bulk flow (mL/min)")  # Table 3
+    q_csf <- fixed(0.0022); label("Cerebrospinal-fluid flow (mL/min)")  # Table 3
 
-    SA_BBB    <- fixed(263);  label("Blood-brain barrier surface area (cm^2)")  # Table 3
-    SA_BCSFB1 <- fixed(12.5); label("BCSFB surface area around the lateral ventricle (cm^2)")  # Table 3 footnote d
-    SA_BCSFB2 <- fixed(12.5); label("BCSFB surface area around the third + fourth ventricle (cm^2)")  # Table 3 footnote d
-    SA_BCM    <- fixed(3000); label("Total brain cell-membrane surface area (cm^2)")  # Table 3
-    SA_LYSO   <- fixed(1440); label("Total lysosomal membrane surface area (cm^2)")  # Table 3
+    sa_bbb    <- fixed(263);  label("Blood-brain barrier surface area (cm^2)")  # Table 3
+    sa_bcsfb1 <- fixed(12.5); label("BCSFB surface area around the lateral ventricle (cm^2)")  # Table 3 footnote d
+    sa_bcsfb2 <- fixed(12.5); label("BCSFB surface area around the third + fourth ventricle (cm^2)")  # Table 3 footnote d
+    sa_bcm    <- fixed(3000); label("Total brain cell-membrane surface area (cm^2)")  # Table 3
+    sa_lyso   <- fixed(1440); label("Total lysosomal membrane surface area (cm^2)")  # Table 3
 
     # Effective surface-area fractions. Table 3 footnotes b and c give these as
     # PERCENTAGES: 99.8 percent of each barrier is available for transcellular
@@ -159,13 +159,13 @@ Yamamoto_2017_quinidine_rat_pbpk <- function() {
     # paracellular diffusion. The control streams (S3-S13) hard-code the same
     # numbers as the bare fractions 0.998, 0.00006 and 0.00016.
     f_trans      <- fixed(0.998);   label("Transcellular effective surface-area fraction (unitless)")  # Table 3 footnotes b, c
-    f_para_BBB   <- fixed(0.00006); label("Paracellular effective surface-area fraction, BBB (unitless)")  # Table 3 footnote b
-    f_para_BCSFB <- fixed(0.00016); label("Paracellular effective surface-area fraction, BCSFB (unitless)")  # Table 3 footnote c
+    f_para_bbb   <- fixed(0.00006); label("Paracellular effective surface-area fraction, BBB (unitless)")  # Table 3 footnote b
+    f_para_bcsfb <- fixed(0.00016); label("Paracellular effective surface-area fraction, BCSFB (unitless)")  # Table 3 footnote c
 
     # Table 3 gives the BBB width as 0.3-0.5 um and states that 0.5 um was used.
     # The same width is applied at the BCSFB: every control stream uses one
     # THETA for the ratio Daq / width across both barriers.
-    w_BBB <- fixed(0.5 * 1e-4); label("Barrier width (cm)")  # Table 3: 0.5 um used in the model
+    w_bbb <- fixed(0.5 * 1e-4); label("Barrier width (cm)")  # Table 3: 0.5 um used in the model
   })
 
   model({
@@ -179,62 +179,62 @@ Yamamoto_2017_quinidine_rat_pbpk <- function() {
     # Paracellular: Qp = (Daq / width) * paracellular surface area.
     # Transcellular: Qt = 1/2 * P0 * transcellular surface area, where the
     # factor 1/2 corrects for passage over two membranes rather than one.
-    Qp_BBB    <- (Daq / w_BBB) * SA_BBB * f_para_BBB
-    Qt_BBB    <- 0.5 * P0 * SA_BBB * f_trans
-    Qp_BCSFB1 <- (Daq / w_BBB) * SA_BCSFB1 * f_para_BCSFB
-    Qt_BCSFB1 <- 0.5 * P0 * SA_BCSFB1 * f_trans
-    Qp_BCSFB2 <- (Daq / w_BBB) * SA_BCSFB2 * f_para_BCSFB
-    Qt_BCSFB2 <- 0.5 * P0 * SA_BCSFB2 * f_trans
-    Q_BCM     <- P0 * SA_BCM
-    Q_LYSO    <- P0 * SA_LYSO
+    Qp_BBB    <- (daq / w_bbb) * sa_bbb * f_para_bbb
+    Qt_BBB    <- 0.5 * permeability_transmembrane * sa_bbb * f_trans
+    Qp_BCSFB1 <- (daq / w_bbb) * sa_bcsfb1 * f_para_bcsfb
+    Qt_BCSFB1 <- 0.5 * permeability_transmembrane * sa_bcsfb1 * f_trans
+    Qp_BCSFB2 <- (daq / w_bbb) * sa_bcsfb2 * f_para_bcsfb
+    Qt_BCSFB2 <- 0.5 * permeability_transmembrane * sa_bcsfb2 * f_trans
+    Q_BCM     <- permeability_transmembrane * sa_bcm
+    Q_LYSO    <- permeability_transmembrane * sa_lyso
 
     # ---- 3. Directional clearances (Eqs. 6, 7 and 18-24; Table 5 footnote) ----
     # Active transport enters as an asymmetry factor on the transcellular
     # term only; the pH-dependent factor scales the whole efflux clearance.
-    Q_BBB_in     <- Qp_BBB + Qt_BBB * AFin1
-    Q_BBB_out    <- (Qp_BBB + Qt_BBB * AFout1) * PHF1
-    Q_BCSFB1_in  <- Qp_BCSFB1 + Qt_BCSFB1 * AFin2
-    Q_BCSFB1_out <- (Qp_BCSFB1 + Qt_BCSFB1 * AFout2) * PHF2
-    Q_BCSFB2_in  <- Qp_BCSFB2 + Qt_BCSFB2 * AFin3
-    Q_BCSFB2_out <- (Qp_BCSFB2 + Qt_BCSFB2 * AFout3) * PHF3
+    Q_BBB_in     <- Qp_BBB + Qt_BBB * afin1
+    Q_BBB_out    <- (Qp_BBB + Qt_BBB * afout1) * phf1
+    Q_BCSFB1_in  <- Qp_BCSFB1 + Qt_BCSFB1 * afin2
+    Q_BCSFB1_out <- (Qp_BCSFB1 + Qt_BCSFB1 * afout2) * phf2
+    Q_BCSFB2_in  <- Qp_BCSFB2 + Qt_BCSFB2 * afin3
+    Q_BCSFB2_out <- (Qp_BCSFB2 + Qt_BCSFB2 * afout3) * phf3
 
     # ---- 4. Compartment concentrations ----
     C_PL  <- central / vc
-    C_MV  <- brain_vascular / V_MV
-    C_ECF <- brain_ecf / V_ECF
-    C_ICF <- brain_icf / V_ICF
-    C_LYS <- brain_lysosome / V_LYS
-    C_LV  <- brain_csf_lv / V_LV
-    C_TFV <- brain_csf_tfv / V_TFV
-    C_CM  <- brain_csf_cm / V_CM
-    C_SAS <- brain_csf_sas / V_SAS
+    C_MV  <- brain_vascular / v_brain_microvascular
+    C_ECF <- brain_ecf / v_ecf
+    C_ICF <- brain_icf / v_icf
+    C_LYS <- brain_lysosome / v_lys
+    C_LV  <- brain_csf_lv / v_lateral_ventricle
+    C_TFV <- brain_csf_tfv / v_third_fourth_ventricle
+    C_CM  <- brain_csf_cm / v_cisterna_magna
+    C_SAS <- brain_csf_sas / v_subarachnoid_space
 
     # ---- 5. Plasma disposition (control stream $DES, DADT(1)-DADT(3)) ----
     d/dt(central) <- -(cl / vc) * central -
       (q / vc) * central + (q / vp) * peripheral1 -
-      Q_CBF * C_PL + Q_CBF * C_MV
+      q_brain * C_PL + q_brain * C_MV
     d/dt(peripheral1) <- (q / vc) * central - (q / vp) * peripheral1
 
     # ---- 6. CNS PBPK system (control stream $DES, DADT(4)-DADT(12)) ----
     # Brain microvasculature is the donor compartment for BOTH barriers and
     # receives the subarachnoid CSF back-flow, closing the CSF loop.
-    d/dt(brain_vascular) <- Q_CBF * C_PL - Q_CBF * C_MV -
+    d/dt(brain_vascular) <- q_brain * C_PL - q_brain * C_MV -
       Q_BBB_in * C_MV + Q_BBB_out * C_ECF -
       Q_BCSFB1_in * C_MV + Q_BCSFB1_out * C_LV -
       Q_BCSFB2_in * C_MV + Q_BCSFB2_out * C_TFV +
-      Q_CSF * C_SAS
+      q_csf * C_SAS
     d/dt(brain_ecf) <- Q_BBB_in * C_MV - Q_BBB_out * C_ECF -
-      Q_BCM * PHF4 * C_ECF + Q_BCM * PHF5 * C_ICF -
-      Q_ECF * C_ECF
-    d/dt(brain_icf) <- Q_BCM * PHF4 * C_ECF - Q_BCM * PHF5 * C_ICF -
-      Q_LYSO * PHF6 * C_ICF + Q_LYSO * PHF7 * C_LYS
-    d/dt(brain_lysosome) <- Q_LYSO * PHF6 * C_ICF - Q_LYSO * PHF7 * C_LYS
+      Q_BCM * phf4 * C_ECF + Q_BCM * phf5 * C_ICF -
+      q_ecf * C_ECF
+    d/dt(brain_icf) <- Q_BCM * phf4 * C_ECF - Q_BCM * phf5 * C_ICF -
+      Q_LYSO * phf6 * C_ICF + Q_LYSO * phf7 * C_LYS
+    d/dt(brain_lysosome) <- Q_LYSO * phf6 * C_ICF - Q_LYSO * phf7 * C_LYS
     d/dt(brain_csf_lv) <- Q_BCSFB1_in * C_MV - Q_BCSFB1_out * C_LV +
-      Q_ECF * C_ECF - Q_CSF * C_LV
+      q_ecf * C_ECF - q_csf * C_LV
     d/dt(brain_csf_tfv) <- Q_BCSFB2_in * C_MV - Q_BCSFB2_out * C_TFV +
-      Q_CSF * C_LV - Q_CSF * C_TFV
-    d/dt(brain_csf_cm) <- Q_CSF * C_TFV - Q_CSF * C_CM
-    d/dt(brain_csf_sas) <- Q_CSF * C_CM - Q_CSF * C_SAS
+      q_csf * C_LV - q_csf * C_TFV
+    d/dt(brain_csf_cm) <- q_csf * C_TFV - q_csf * C_CM
+    d/dt(brain_csf_sas) <- q_csf * C_CM - q_csf * C_SAS
 
     # ---- 7. Observations ----
     # Cc is total plasma concentration, the only endpoint that was fitted.
@@ -247,7 +247,7 @@ Yamamoto_2017_quinidine_rat_pbpk <- function() {
     # Total brain tissue: bound drug in the extracellular space plus the
     # free extracellular, intracellular and lysosomal amounts, over total
     # brain volume (control stream $ERROR, DBR).
-    Cbrain_total <- (brain_ecf * BF + brain_ecf + brain_icf + brain_lysosome) / V_TOT
+    Cbrain_total <- (brain_ecf * bf + brain_ecf + brain_icf + brain_lysosome) / v_brain
     Cc ~ prop(propSd)
   })
 }

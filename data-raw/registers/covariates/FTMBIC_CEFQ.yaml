@@ -1,0 +1,29 @@
+names:
+- FTMBIC_CEFQ
+type: continuous
+scope: specific
+units: percent
+description: 'Percentage of a 24 h treatment period during which the cefquinome concentration
+  exceeds the MINIMAL BIOFILM INHIBITORY CONCENTRATION (MBIC) of the challenge isolate
+  (%T > MBIC), supplied to an anti-biofilm inhibitory sigmoid Emax PK/PD-index model.
+  The MBIC-threshold counterpart of `FTMIC_CEFQ`: the same duration statistic and
+  the same F prefix, but the threshold is the MBIC, measured on biofilm grown on Calgary
+  Biofilm Device pegs, which for the four *S. aureus* isolates of the founding example
+  is 32-fold above the planktonic MIC (16 versus 0.5 ug/mL). The two are therefore
+  not interchangeable: for the same exposure %T > MBIC is never larger than %T > MIC.
+  Like `FTMIC_CEFQ` it has no ratio to split and is always carried whole. On the PERCENT
+  scale (0-100), not the 0-1 fraction scale. Units: 0-100. Document per-model via
+  `covariateData[[FTMBIC_CEFQ]]$notes` the observation window over which the percentage
+  is taken.'
+example_models:
+- Zhou_2015_cefquinome_m4_biofilm_tmbic.R
+- Zhou_2015_cefquinome_m21_biofilm_tmbic.R
+- Zhou_2015_cefquinome_s45_biofilm_tmbic.R
+- Zhou_2015_cefquinome_f27_biofilm_tmbic.R
+notes: 'Reference: set to 0 for regimens whose concentration never exceeds the MBIC
+  and for untreated controls; the sigmoid term then vanishes and the predicted effect
+  reduces to the zero-index value `e0`. Specific scope -- cefquinome-specific. Zhou
+  2015 found T > MBIC the best-correlated index for biofilm (R^2 94.7% for MRSA M4,
+  against 91.9% for T > MIC on the same biofilm counts).'
+gloss: canonical for the cefquinome percentage-of-time-above-MBIC PK/PD index
+section: Drug exposure metrics

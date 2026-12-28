@@ -1,0 +1,8 @@
+names:
+- lactotroph
+role: Anterior-pituitary lactotroph cells.
+example_models:
+- Stevens_2012_remoxipride.R
+- vanEsdonk_2020_bim23b065_prl.R
+gloss: canonical anterior-pituitary lactotroph cells
+section: Cell populations and lymphoid tissues (continued)
