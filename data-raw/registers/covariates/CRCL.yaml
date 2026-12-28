@@ -1,5 +1,4 @@
-names:
-- CRCL
+names: CRCL
 type: continuous
 scope: general
 units: mL/min/1.73 m^2
@@ -627,6 +626,16 @@ source_aliases:
     apparent clearance per mg of tegafur after oral S-1. The 5-FU form is the basis
     of the paper''s S-1 dosage formula, dose = target AUC x (21.9 + 0.375 x CLcr)
     x BSA.'
+  from: bullet
+- alias: CLcr
+  note: '`CLcr` (Takeuchi 2021; Cockcroft-Gault, raw mL/min, additive-linear term
+    inside a BSA-multiplied clearance) -- NOT BSA-normalized; the body weight inside
+    the Cockcroft-Gault equation is not stated. Used in `Takeuchi_2021_fluorouracil.R`
+    (Japanese adults with solid tumours on oral S-1; pooled range 15.9-108.8 mL/min)
+    as `CL/F = (14.5 + 0.301 * CRCL + 8.23 * (1 - SEXF)) * BSA` L/h with no centring,
+    so the per-m^2 intercept is the clearance of a woman at zero creatinine clearance.
+    The same group''s earlier 16-patient formula (Booka 2016, *Gastric Cancer*) uses
+    the same column in the same form without the sex term.'
   from: bullet
 example_models:
 - Cirincione_2017_exenatide.R

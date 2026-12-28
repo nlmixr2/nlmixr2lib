@@ -6486,6 +6486,8 @@ navbar:
         href: articles/Daryani_2016_fluorouracil.html
       - text: "Fluorouracil (Seymour 1994)"
         href: articles/Seymour_1994_fluorouracil.html
+      - text: "Fluorouracil (Takeuchi 2021)"
+        href: articles/Takeuchi_2021_fluorouracil.html
       - text: "Fluorouracil (Tan 2026)"
         href: articles/Tan_2026_fluorouracil.html
       - text: "Fluorouracil (Yamada 2025)"
@@ -21631,6 +21633,7 @@ articles:
   - articles/Takechi_2018_propranolol
   - articles/Takechi_2025_nemolizumab
   - articles/Takeda_2020_erlotinib
+  - articles/Takeuchi_2021_fluorouracil
   - articles/Takeuchi_2023_ozoralizumab
   - articles/Takita_2020_creatinine
   - articles/Takita_2020_enterocyteTurnover_qsp
