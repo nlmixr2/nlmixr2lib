@@ -13438,6 +13438,8 @@ navbar:
         href: articles/Ernest_2026_tuberculosis_lesion_penetration.html
       - text: "Rifapentine ttp (Gewitz 2021)"
         href: articles/Gewitz_2021_tb_ttp.html
+      - text: "Rifaximin mouse (Wang 2021)"
+        href: articles/Wang_2021_rifaximin.html
       - text: "Riliprubart (Chow 2023)"
         href: articles/Chow_2023_riliprubart.html
       - text: "Rilonacept (FDA 2021)"
@@ -22154,6 +22156,7 @@ articles:
   - articles/Wang_2021_mycophenolic_acid
   - articles/Wang_2021_pertuzumab
   - articles/Wang_2021_polymyxinB
+  - articles/Wang_2021_rifaximin
   - articles/Wang_2021_sunitinib
   - articles/Wang_2021_tetracosactide
   - articles/Wang_2021_vancomycin
