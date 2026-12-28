@@ -10556,6 +10556,8 @@ navbar:
         href: articles/Park_2014_triflusal.html
       - text: "Triheptanoin (Lee 2022)"
         href: articles/Lee_2022_triheptanoin.html
+      - text: "Trilaciclib (Li 2021)"
+        href: articles/Li_2021_trilaciclib.html
       - text: "Trimethoprim (Chen 2025)"
         href: articles/Chen_2025_cotrimoxazole.html
       - text: "Trimethoprim (Leegwater 2025)"
@@ -13316,6 +13318,7 @@ articles:
   - articles/Li_2021_nemonoxacin_mouse
   - articles/Li_2021_polymyxinB
   - articles/Li_2021_tedizolid
+  - articles/Li_2021_trilaciclib
   - articles/Li_2021_vancomycin
   - articles/Li_2021_vancomycin_renal_function
   - articles/Li_2021_voriconazole
