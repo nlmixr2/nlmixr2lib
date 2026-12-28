@@ -106,10 +106,10 @@ concentrations are in mg/L; time is in hours.
 | `kin = BL * kout`  | derived | Diep 2026 Section 3.2: BL = kin / kout |
 | Indirect-response PD | d/dt(effect) = kin * (1 - Cc * Imax / (IC50 + Cc)) - kout * effect | Diep 2026 Section 3.2 inset equation |
 | IIV%CL = 19.6% CV  | omega^2 = log(0.196^2 + 1) ~= 0.0377 | Diep 2026 Table 1 |
-| IIV%Vc = 59.0% CV  | omega^2 = log(0.590^2 + 1) ~= 0.2985 | Diep 2026 Table 1 |
+| IIV%Vc = 59.0% CV  | omega^2 = log(0.590^2 + 1) ~= 0.2987 | Diep 2026 Table 1 |
 | IIV%Q  = 10.2% CV  | omega^2 = log(0.102^2 + 1) ~= 0.0104 | Diep 2026 Table 1 |
-| IIV%Vp = 42.9% CV  | omega^2 = log(0.429^2 + 1) ~= 0.1690 | Diep 2026 Table 1 |
-| IIV%ka = 42.8% CV  | omega^2 = log(0.428^2 + 1) ~= 0.1683 | Diep 2026 Table 1 |
+| IIV%Vp = 42.9% CV  | omega^2 = log(0.429^2 + 1) ~= 0.1689 | Diep 2026 Table 1 |
+| IIV%ka = 42.8% CV  | omega^2 = log(0.428^2 + 1) ~= 0.1682 | Diep 2026 Table 1 |
 | Full 5x5 PK omega block | rho_ij from Table 1 correlation entries; covariance = rho * sd_i * sd_j | Diep 2026 Table 1 correlation rows |
 | IIV%BL  = 25.9% CV | omega^2 = log(0.259^2 + 1) ~= 0.0649 | Diep 2026 Table 2 |
 | IIV%kout = 36.6% CV | omega^2 = log(0.366^2 + 1) ~= 0.1257 | Diep 2026 Table 2 |
@@ -186,8 +186,8 @@ make_cohort <- function(cohort, id_offset = 0L) {
     mutate(amt = 80, evid = 1L, cmt = "depot", dv = NA_real_)
 
   # Dense observations early (tmax ~ 3 h per the paper) plus around each
-  # subsequent dose; coarser between to keep the vignette under the
-  # 5-minute render budget. A single grid is used for both Cc and pkk
+  # subsequent dose; coarser between to keep the vignette's render
+  # time under 5 minutes. A single grid is used for both Cc and pkk
   # because rxode2 emits both output variables on every observation row.
   # Grid coarsened from by=0.5/by=4 for vignette build budget; profiles
   # are smooth enough that the visual shape is unchanged.
@@ -203,7 +203,9 @@ make_cohort <- function(cohort, id_offset = 0L) {
 
   obs <- cohort_off |>
     crossing(time = obs_t) |>
-    mutate(amt = 0, evid = 0L, cmt = "Cc", dv = NA_real_)
+    # Observe on the `central` ODE state; dvid = 1 selects the Cc endpoint
+    # (dose rows get dvid = NA from bind_rows()).
+    mutate(amt = 0, evid = 0L, cmt = "central", dvid = 1L, dv = NA_real_)
 
   bind_rows(doses, obs) |>
     # Reference categories for the categorical covariates: abdomen-or-thigh
@@ -214,7 +216,7 @@ make_cohort <- function(cohort, id_offset = 0L) {
 
 events <- make_cohort(cohort)
 
-# Disjoint-IDs guard (verification checklist Section F).
+# Disjoint-IDs guard: cohorts built separately must not share IDs.
 stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid", "cmt")])))
 ```
 

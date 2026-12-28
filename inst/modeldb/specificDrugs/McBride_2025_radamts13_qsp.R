@@ -1,6 +1,13 @@
 McBride_2025_radamts13_qsp <- function() {
   description <- "QSP. Mechanistic ADAMTS13-VWF-platelet model for congenital thrombotic thrombocytopenic purpura (cTTP), driven by a two-compartment PK model of recombinant ADAMTS13 (rADAMTS13, TAK-755). Mass-action binding of elongated (active) and globular VWF to ADAMTS13, rADAMTS13, extracellular hemoglobin and thrombospondin-1; VWF-platelet binding, platelet aggregate formation and ADAMTS13-mediated aggregate lysis; constant platelet synthesis with first-order loss. 26 ODEs. Predicts platelet count, ADAMTS13 activity and active-VWF fraction, and was used for the virtual clinical trial simulations submitted to FDA supporting the cTTP approval (McBride 2025 CPT Pharmacometrics Syst Pharmacol)."
-  reference <- "McBride C, Jiang J, Zhang Z, Tolsma J, Patwari P, Mellgard B, Vakilynejad M, Bhattacharya I, Zhu AZX. Quantitative Systems Pharmacology Modeling of Platelet Responses to Recombinant ADAMTS13 in Patients With Congenital Thrombotic Thrombocytopenic Purpura. CPT Pharmacometrics Syst Pharmacol. 2025;14(9):1575-1585. doi:10.1002/psp4.70063"
+  reference <- paste(
+    "McBride C, Jiang J, Zhang Z, Tolsma J, Patwari P, Mellgard B, Vakilynejad",
+    "M, Bhattacharya I, Zhu AZX. Quantitative Systems Pharmacology Modeling of",
+    "Platelet Responses to Recombinant ADAMTS13 in Patients With Congenital",
+    "Thrombotic Thrombocytopenic Purpura. CPT Pharmacometrics Syst Pharmacol.",
+    "2025;14(10):1575-1586. doi:10.1002/psp4.70063.",
+    sep = " "
+  )
   vignette <- "McBride_2025_radamts13_qsp"
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
 
@@ -175,6 +182,7 @@ McBride_2025_radamts13_qsp <- function() {
     "ve_hb_platelet_coag",
     "radam"
   )
+  paper_specific_parameters <- c("k_ag")
 
   ini({
     # ------------------------------------------------------------------
@@ -184,7 +192,7 @@ McBride_2025_radamts13_qsp <- function() {
     # ADAMTS13_Model.m lines 75-78) uses CL = 0.0389 and CLD = 0.0456.
     # The code values are used here because Data S2 is the executable
     # artifact that produced the published figures. Note that the two
-    # candidate Q values CANNOT be told apart from the on-disk data: both
+    # candidate Q values CANNOT be told apart from the published data: both
     # land within ~10% of the Phase 3 observed mean ADAMTS13 Cmax
     # (Table S2: 101% rADAMTS13, 19% PBT). The ten-fold discrepancy is an
     # unresolved inconsistency in the published sources; see the vignette
@@ -222,7 +230,7 @@ McBride_2025_radamts13_qsp <- function() {
     kcat_ve_ag     <- fixed(0.0383); label("Cleavage rate of VWF-platelet aggregates by (r)ADAMTS13 (1/nM/h)")       # Table S1 kcatS_ag; the "/hour" in Table S1 omits the /nM (Data S2 L99)
     radam_ag_ec50  <- fixed(0.218);  label("ADAMTS13 activity giving half-maximal aggregate cleavage (IU/mL)")       # Table S1 rADAM_Ag_EC50
     k_ag           <- fixed(3.58e8); label("Platelet aggregate formation rate (1/nM^2/h)")                           # Table S1 k_ag
-    n_pl           <- fixed(2);      label("Aggregation-reaction order in the summed VWF:platelet species")          # Table S1 n_pl
+    n_pl           <- fixed(2);      label("Aggregation-reaction order in the summed VWF:platelet species (unitless)")          # Table S1 n_pl
     f_cat_platelet <- fixed(1);      label("Ratio of the (r)ADAMTS13 cleavage rate on platelet-bound vs free elongated VWF (unitless)")  # Methods S1 Eq 2d (kcat_VE:PLT = kcat_VE); Data S2 L85 adam_pl_cat_factor
 
     # ------------------------------------------------------------------

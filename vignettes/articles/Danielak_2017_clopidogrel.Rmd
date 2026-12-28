@@ -82,7 +82,7 @@ below collects them in one place for review.
 | `etalvc` IIV (variance, log scale)         | 0.3407          | Table 2 final-model row `IIV for V2/F` = 63.7% CV; omega^2 = log(1 + 0.637^2) |
 | `cov(etalka, etalvc)`                      | -0.087          | Table 2 final-model row `Covariance between k12 and V2/F` = -0.087 (OMEGA matrix off-diagonal in the raw NONMEM scale) |
 | `etalcl` IIV (variance, log scale)         | 0.2215          | Table 2 final-model row `IIV for CL/F` = 49.8% CV; omega^2 = log(1 + 0.498^2) |
-| `etalfm` IIV (variance, log scale)         | 0.4121          | Table 2 final-model row `IIV for FM` = 71.4% CV; omega^2 = log(1 + 0.714^2) |
+| `etalfm` IIV (variance, log scale)         | 0.4120          | Table 2 final-model row `IIV for FM` = 71.4% CV; omega^2 = log(1 + 0.714^2) |
 | `propSd` (clopidogrel proportional SD)     | 0.45            | Table 2 final-model row `Proportional residual error for CLP` = -0.45 in source (sign-artifact NONMEM parameterisation; magnitude is the proportional residual SD) |
 | `propSd_h4` (H4 proportional SD)           | 0.66            | Table 2 final-model row `Proportional residual error for H4` = -0.66 (same sign-artifact interpretation) |
 | `d/dt(depot) = -ka * depot`                | n/a             | Figure 1 ('Final structural model') and Results 'PK model' page 1626 |
@@ -116,10 +116,10 @@ subjects <- tibble(
 
 # Build events: a single 75 mg dose into the depot at t = 0, then dense
 # observation sampling over the 6 h window that the source paper sampled
-# across. Setting cmt = "Cc" on the observation rows is the rxode2 idiom
-# for "give me the model's defined output rows"; the simulation output
-# carries both Cc (clopidogrel) and Cc_h4 (active metabolite) as columns
-# regardless, so a single observation row per time supplies both analytes.
+# across. Observation rows sit on the `central` ODE state with dvid = 1 (the
+# Cc endpoint); the simulation output carries both Cc (clopidogrel) and Cc_h4
+# (active metabolite) as columns regardless, so a single observation row per
+# time supplies both analytes.
 make_subject_events <- function(row) {
   id <- row$id
   cov <- row$CYP2C19_S2_CARRIER
@@ -129,7 +129,7 @@ make_subject_events <- function(row) {
     tibble(id = id, time = 0,        evid = 1L, amt = 75, cmt = "depot",
            CYP2C19_S2_CARRIER = cov, genotype = geno),
     tibble(id = id, time = obs_times, evid = 0L, amt = NA_real_,
-           cmt = "Cc",
+           cmt = "central", dvid = 1L,
            CYP2C19_S2_CARRIER = cov, genotype = geno)
   )
 }
@@ -372,7 +372,7 @@ cat("Analytic AUCinf (typical value, F = 1, no IIV):\n",
   error as straightforwardly as the THETA-on-EPS reading; the magnitudes
   (~45-65% CV under either reading) are similar enough that the typical-
   value simulation and the PKNCA comparison above are unaffected. Future
-  re-analysis with the source NONMEM control stream on disk would
+  re-analysis with the source NONMEM control stream would
   disambiguate the parameterisation.
 
 * **Continuous covariates not retained.** Danielak 2017 tested age, weight,

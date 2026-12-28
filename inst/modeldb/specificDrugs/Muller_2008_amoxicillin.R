@@ -191,7 +191,7 @@ Muller_2008_amoxicillin <- function() {
     # 'Structural model parameters', Mean (model) column.
     lcl  <- log(21.1);  label("Clearance (L/h)")                                # Table 2 row CL
     lvc  <- log(8.7);   label("Central volume V1 (L)")                           # Table 2 row V1
-    lvp  <- log(11.8);  label("First peripheral volume V2 (L) at reference state") # Table 2 row V2
+    lvp  <- log(11.8);  label("First peripheral volume V2 at reference state (L)") # Table 2 row V2
     lvp2 <- log(20.5);  label("Second peripheral volume V3 (L)")                  # Table 2 row V3
     lq   <- log(21.9);  label("Intercompartmental clearance Q1 between V1 and V2 (L/h)")  # Table 2 row Q1
     lq2  <- log(1.5);   label("Intercompartmental clearance Q2 between V1 and V3 (L/h)")  # Table 2 row Q2
@@ -218,7 +218,7 @@ Muller_2008_amoxicillin <- function() {
     # Muller 2008 Results paragraph 3 reports that 'Correlations between
     # the random parameters for interindividual variability were found
     # and implemented in the model', but the numeric off-diagonal
-    # entries are not given in Table 2 or elsewhere on disk; a diagonal
+    # entries are not given in Table 2 or elsewhere in the paper; a diagonal
     # OMEGA is used here and the gap is flagged in the vignette's
     # 'Assumptions and deviations' section.
     etalcl ~ 0.042   # Table 2 row 'IIV in CL'  (variance, log scale)

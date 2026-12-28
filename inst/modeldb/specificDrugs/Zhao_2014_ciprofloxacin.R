@@ -102,20 +102,20 @@ Zhao_2014_ciprofloxacin <- function() {
     e_wt_vp <- fixed(1);    label("Allometric exponent on V2 (unitless)")   # Zhao 2014 Methods, Covariate analysis
 
     # Covariate effects on CL.
-    e_ga_cl       <-  2.11;     label("Gestational-age power exponent on F_age (unitless; reference 27.9 weeks)")            # Zhao 2014 Table 4 theta5 = 2.11 (RSE 11.9%)
-    e_pna_cl      <-  0.494;    label("Postnatal-age power exponent on F_age (unitless; reference 0.8870 months = 27 days)") # Zhao 2014 Table 4 theta6 = 0.494 (RSE 10.8%)
-    e_creat_cl    <- -0.00335;  label("Serum-creatinine exponential coefficient on CL (per umol/L from CREAT = 42)")         # Zhao 2014 Table 4 theta7 = -0.00335 (RSE 46.0%)
+    e_ga_cl       <-  2.11;     label("Gestational-age power exponent on F_age; reference 27.9 weeks (unitless)")            # Zhao 2014 Table 4 theta5 = 2.11 (RSE 11.9%)
+    e_pna_cl      <-  0.494;    label("Postnatal-age power exponent on F_age; reference 0.8870 months = 27 days (unitless)") # Zhao 2014 Table 4 theta6 = 0.494 (RSE 10.8%)
+    e_creat_cl    <- -0.00335;  label("Serum-creatinine exponential coefficient on CL; from CREAT = 42 (1/(umol/L))")         # Zhao 2014 Table 4 theta7 = -0.00335 (RSE 46.0%)
     e_inotrope_cl <-  0.708;    label("Multiplicative factor on CL when CONMED_INOTROPE = 1 (unitless)")                     # Zhao 2014 Table 4 theta8 = 0.708 (RSE 10.9%)
 
     # IIV (exponential model). Source paper reports %CV in Table 4;
     # log-normal variance via omega^2 = log(1 + CV^2). No correlation
     # block is reported in the paper (independent etas).
-    # V1: log(1 + 0.481^2) = 0.20814
-    etalvc ~ 0.20814
-    # V2: log(1 + 0.493^2) = 0.21752
-    etalvp ~ 0.21752
-    # CL: log(1 + 0.332^2) = 0.10448
-    etalcl ~ 0.10448
+    # V1: log(1 + 0.481^2) = 0.20812
+    etalvc ~ log(1 + 0.481^2)
+    # V2: log(1 + 0.493^2) = 0.21757
+    etalvp ~ log(1 + 0.493^2)
+    # CL: log(1 + 0.332^2) = 0.10456
+    etalcl ~ log(1 + 0.332^2)
 
     # Residual error -- proportional only (Zhao 2014 Results "Model
     # building" paragraph 2: "A proportional model best described

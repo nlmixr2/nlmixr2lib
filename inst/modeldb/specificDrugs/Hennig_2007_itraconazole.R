@@ -130,8 +130,8 @@ Hennig_2007_itraconazole <- function() {
     # Relative oral bioavailability of the capsule vs. oral solution
     # (F_solution fixed to 1) and a single absorption lag-time shared
     # across both formulations.
-    lfdepot <- log(0.817)     ; label("Relative bioavailability F_rel of capsule (oral solution F = 1 fixed)")  # Hennig 2007 Table 3, F_rel = 0.817 (RSE 23.5%)
-    ltlag    <- log(19.3 / 60) ; label("Absorption lag time (h; converted from t_lag = 19.3 min)")               # Hennig 2007 Table 3, t_lag = 19.3 min (RSE 1.68%)
+    lfdepot <- log(0.817)     ; label("Relative bioavailability F_rel of capsule; oral solution F = 1 fixed (unitless)")  # Hennig 2007 Table 3, F_rel = 0.817 (RSE 23.5%)
+    ltlag    <- log(19.3 / 60) ; label("Absorption lag time; converted from t_lag = 19.3 min (h)")               # Hennig 2007 Table 3, t_lag = 19.3 min (RSE 1.68%)
 
     # Inter-individual variability. Final-model BSV CV% values from
     # Hennig 2007 Table 3 converted to log-normal omega^2 via
@@ -140,11 +140,11 @@ Hennig_2007_itraconazole <- function() {
     # off-diagonal final estimate is not reported in the paper text or
     # Table 3, so the two etas are modelled here as independent (see the
     # validation vignette's Assumptions and deviations section).
-    etalcl     ~ 0.04770   # log(1 + 0.221^2); Hennig 2007 Table 3 BSV Cl_p = 22.1 % CV
-    etalvc     ~ 0.46838   # log(1 + 0.773^2); Hennig 2007 Table 3 BSV V_c = 77.3 % CV
-    etalka_cap ~ 0.61222   # log(1 + 0.919^2); Hennig 2007 Table 3 BSV k_a cap = 91.9 % CV
-    etalka_sol ~ 0.75607   # log(1 + 1.063^2); Hennig 2007 Table 3 BSV k_a sol = 106.3 % CV
-    etalfdepot ~ 0.32787   # log(1 + 0.623^2); Hennig 2007 Table 3 BSV F_rel = 62.3 % CV
+    etalcl     ~ log(1 + 0.221^2)  # Hennig 2007 Table 3 BSV Cl_p = 22.1 % CV
+    etalvc     ~ log(1 + 0.773^2)  # Hennig 2007 Table 3 BSV V_c = 77.3 % CV
+    etalka_cap ~ log(1 + 0.919^2)  # Hennig 2007 Table 3 BSV k_a cap = 91.9 % CV
+    etalka_sol ~ log(1 + 1.063^2)  # Hennig 2007 Table 3 BSV k_a sol = 106.3 % CV
+    etalfdepot ~ log(1 + 0.623^2)  # Hennig 2007 Table 3 BSV F_rel = 62.3 % CV
 
     # Residual error: proportional for both itraconazole and hydroxy-
     # itraconazole (Hennig 2007 Methods: 'A proportional error model was

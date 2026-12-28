@@ -75,7 +75,7 @@ Csajka_2004_indinavir <- function() {
     # set to 1 because intravenous drug administration not available,
     # hence no 95% CI or % SE evaluable."
     lfdepot <- fixed(log(1.0))
-    label("Oral bioavailability (no IV reference data)")              # Csajka 2004 Table 3 footnote h
+    label("Oral bioavailability; no IV reference data (fraction)")              # Csajka 2004 Table 3 footnote h
 
     # Covariate effects on CL/F. Final-model multiplicative form (Csajka
     # 2004 Table 3 footnote a):
@@ -87,12 +87,12 @@ Csajka_2004_indinavir <- function() {
     # is applied via (1 - SEXF) in model() to preserve Csajka's female-
     # reference CL/F.
     e_sex_cl <- 0.30
-    label("Fractional change in CL/F for male sex (multiplicative; applied via (1 - SEXF); unitless)")  # Csajka 2004 Table 3: theta_male = 0.30 (95% CI 0.14-0.49)
+    label("Fractional change in CL/F for male sex; applied via (1 - SEXF); unitless (unitless)")  # Csajka 2004 Table 3: theta_male = 0.30 (95% CI 0.14-0.49)
 
     # Concomitant ritonavir (CYP3A4 inhibitor / PK booster) multiplicative
     # decrease in CL/F when CONMED_RTV = 1.
     e_rtv_cl <- -0.63
-    label("Fractional change in CL/F for concomitant ritonavir (multiplicative; unitless)")             # Csajka 2004 Table 3: theta_ritonavir = -0.63 (95% CI -0.60 to -0.64)
+    label("Fractional change in CL/F for concomitant ritonavir; unitless (unitless)")             # Csajka 2004 Table 3: theta_ritonavir = -0.63 (95% CI -0.60 to -0.64)
 
     # Body weight: linear deviation from the 70 kg reference weight,
     # applied multiplicatively to CL/F.
@@ -106,10 +106,10 @@ Csajka_2004_indinavir <- function() {
     # interpatient variability only to CL/F and ka (Results: "no
     # interpatient variability was an asset to V or F values"; Table 3
     # final-model interindividual-variability columns).
-    # CL/F: CV = 39.0% -> omega^2 = log(1 + 0.39^2) = 0.14160
-    # ka:   CV = 67.0% -> omega^2 = log(1 + 0.67^2) = 0.37067
-    etalcl ~ 0.14160  # Csajka 2004 Table 3 final-model IIV CL/F = 39%
-    etalka ~ 0.37067  # Csajka 2004 Table 3 final-model IIV ka  = 67%
+    # CL/F: CV = 39.0% -> omega^2 = log(1 + 0.39^2) = 0.14159
+    # ka:   CV = 67.0% -> omega^2 = log(1 + 0.67^2) = 0.37080
+    etalcl ~ log(1 + 0.39^2)  # Csajka 2004 Table 3 final-model IIV CL/F = 39%
+    etalka ~ log(1 + 0.67^2)  # Csajka 2004 Table 3 final-model IIV ka  = 67%
 
     # Residual error: combined proportional + additive (Csajka 2004
     # Methods: "combined exponential and additive model was assigned to

@@ -149,31 +149,30 @@ Kloprogge_2013_lumefantrine <- function() {
     # as a 'relative difference (%) between groups' and the continuous
     # body-temperature effect as the linear form of Equation 1 centered
     # on the population median).
-    e_preg_q       <- -0.365 ; label("Pregnancy effect on Q/F: Q_pregnant / Q_nonpregnant - 1 = -0.365") # Kloprogge 2013 Table 2: 'Pregnancy on Q' = -0.365 (RSE 14.3%; 95% CI -0.455 to -0.259)
-    e_bodytemp_mtt <-  0.165 ; label("Body-temperature effect on MTT: per-degC fractional increase (1/degC), centered at 36.9 degC") # Kloprogge 2013 Table 2: 'Temperature on MTT' = 0.165 (RSE 44.1%; 95% CI 0.0328-0.329)
+    e_preg_q       <- -0.365 ; label("Pregnancy effect on Q/F: Q_pregnant / Q_nonpregnant - 1 = -0.365 (unitless)") # Kloprogge 2013 Table 2: 'Pregnancy on Q' = -0.365 (RSE 14.3%; 95% CI -0.455 to -0.259)
+    e_bodytemp_mtt <-  0.165 ; label("Body-temperature effect on MTT: per-degC fractional increase; centered at 36.9 degC (1/degC)") # Kloprogge 2013 Table 2: 'Temperature on MTT' = 0.165 (RSE 44.1%; 95% CI 0.0328-0.329)
 
     # IIV. Kloprogge 2013 Table 2 reports CV% (footnote: 100 *
     # sqrt(exp(omega^2) - 1)). The internal variances are recovered by
     # omega^2 = log((CV/100)^2 + 1):
-    #   CL  CV 17.5% -> log(0.175^2 + 1) = 0.030164
-    #   Vp  CV 21.5% -> log(0.215^2 + 1) = 0.045183
-    #   MTT CV 36.6% -> log(0.366^2 + 1) = 0.125731
-    #   F   CV 44.8% -> log(0.448^2 + 1) = 0.182910
-    etalcl     ~ 0.030164  # Kloprogge 2013 Table 2: BSV on CL/F  = 17.5% CV (RSE 20.6%)
-    etalvp     ~ 0.045183  # Kloprogge 2013 Table 2: BSV on Vp/F  = 21.5% CV (RSE 65.2%)
-    etalmtt    ~ 0.125731  # Kloprogge 2013 Table 2: BSV on MTT   = 36.6% CV (RSE 32.0%)
-    etalfdepot ~ 0.182910  # Kloprogge 2013 Table 2: BSV on F     = 44.8% CV (RSE 31.2%)
+    #   CL  CV 17.5% -> log(0.175^2 + 1) = 0.030165
+    #   Vp  CV 21.5% -> log(0.215^2 + 1) = 0.045188
+    #   MTT CV 36.6% -> log(0.366^2 + 1) = 0.125712
+    #   F   CV 44.8% -> log(0.448^2 + 1) = 0.182908
+    etalcl     ~ log(1 + 0.175^2)  # Kloprogge 2013 Table 2: BSV on CL/F  = 17.5% CV (RSE 20.6%)
+    etalvp     ~ log(1 + 0.215^2)  # Kloprogge 2013 Table 2: BSV on Vp/F  = 21.5% CV (RSE 65.2%)
+    etalmtt    ~ log(1 + 0.366^2)  # Kloprogge 2013 Table 2: BSV on MTT   = 36.6% CV (RSE 32.0%)
+    etalfdepot ~ log(1 + 0.448^2)  # Kloprogge 2013 Table 2: BSV on F     = 44.8% CV (RSE 31.2%)
 
     # Residual error. Kloprogge 2013 modelled the natural logarithm of
     # the lumefantrine plasma concentration with an additive error on
     # log scale, which is equivalent to proportional error in nlmixr2's
-    # linear-concentration space (see references/parameter-names.md
-    # 'Residual error'). Table 2 reports the venous variance on the
+    # linear-concentration space (the standing convention). Table 2 reports the venous variance on the
     # log scale as sigma_venous = 0.0595; the corresponding SD is
     # sqrt(0.0595) = 0.244, encoded here as propSd. The smaller
     # capillary residual variance sigma_capillary = 0.0207 is not
     # reproduced in this single-output model file (see Errata).
-    propSd <- sqrt(0.0595) ; label("Proportional residual SD for venous lumefantrine plasma concentration (SD on log scale)") # Kloprogge 2013 Table 2: sigma_venous = 0.0595 (RSE 15.3%; 95% CI 0.0382-0.0914)
+    propSd <- sqrt(0.0595) ; label("Proportional residual SD for venous lumefantrine plasma concentration; SD on log scale (unitless)") # Kloprogge 2013 Table 2: sigma_venous = 0.0595 (RSE 15.3%; 95% CI 0.0382-0.0914)
   })
 
   model({

@@ -96,7 +96,7 @@ Zierhut_2016_hcc_antiangiogenic_os_mbma <- function() {
       ),
       source_name = "AAT / PBO (Zierhut 2016 Results 'Final model' equation and Table 1)"
     ),
-    SORAFENIB = list(
+    TRT_SORAFENIB = list(
       description = "Indicator that the antiangiogenic therapy administered in this trial arm was sorafenib rather than one of the other antiangiogenic agents.",
       units = "(binary)",
       type = "binary",
@@ -107,19 +107,8 @@ Zierhut_2016_hcc_antiangiogenic_os_mbma <- function() {
         "exp(theta_SOR) = 121%, i.e. a sorafenib arm's median overall ",
         "survival is 1.21 times that of a non-sorafenib AAT arm with the same ",
         "covariates, so a sorafenib arm needs BOTH ON_TREATMENT = 1 and ",
-        "SORAFENIB = 1. Table 1 records 26 sorafenib arms of the 68 total. ",
-        "NAMING: the register answers 'what do I call a per-drug MBMA ",
-        "trial-arm indicator?' two incompatible ways - the bare-INN family ",
-        "(NAPROXEN, TRAMADOL, TAPENTADOL, ACETAMINOPHEN, DICLOFENAC) with the ",
-        "rule statement in the TRT_BENRALIZUMAB notes ('a bare INN only for ",
-        "MBMA trial-arm indicators'), versus the TRT_<INN> form the Sandra ",
-        "2024 anti-HBV siRNA batch adopted for its 13 MBMA arm indicators. ",
-        "This model follows the register's explicit rule statement for this ",
-        "exact case (bare INN), because the conflict is already before the ",
-        "operator on an earlier sidecar and re-asking it would not add ",
-        "information. If that sidecar resolves in favour of TRT_<INN>, rename ",
-        "this column to TRT_SORAFENIB along with the rest of the bare-INN ",
-        "family. Distinct from CP_SORAFENIB_NGML, which is an individual ",
+        "TRT_SORAFENIB = 1. Table 1 records 26 sorafenib arms of the 68 total. ",
+        "Distinct from CP_SORAFENIB_NGML, which is an individual ",
         "patient's measured sorafenib plasma concentration driving a ",
         "concentration-response model; this column carries no exposure ",
         "information at all and no sorafenib dose was a covariate in this ",
@@ -274,7 +263,7 @@ Zierhut_2016_hcc_antiangiogenic_os_mbma <- function() {
       description = "Publication year of the source study.",
       units = "year",
       type = "continuous",
-      notes = "Zierhut 2016 Table 2: 2010.6 (SD 1.70), median 2011 [2005, 2012]. Tested prospectively as a proxy for improving best supportive care over time and not significant (delta MOF = -0.449). The Discussion argues this is the most likely explanation for the phase II trial's higher observed mOS in BOTH arms, while noting the dataset shows no evidence of the trend."
+      notes = "The value is the PUBLICATION year, not the trial-conduct year. Zierhut 2016 Table 2: 2010.6 (SD 1.70), median 2011 [2005, 2012]. Tested prospectively as a proxy for improving best supportive care over time and not significant (delta MOF = -0.449). The Discussion argues this is the most likely explanation for the phase II trial's higher observed mOS in BOTH arms, while noting the dataset shows no evidence of the trend."
     )
   )
 
@@ -372,8 +361,8 @@ Zierhut_2016_hcc_antiangiogenic_os_mbma <- function() {
     # Both are quoted at the analysis-set median of 34% HBV positivity with
     # no prior systemic therapy, no concomitant locoregional therapy and no
     # concomitant chemotherapy.
-    lmos_aat <- log(8.49)  ; label("Typical median overall survival on antiangiogenic therapy (mOS, months)")  # Zierhut 2016 Table 3, exp(theta_AAT) = 8.49 mo (95% CI 7.72-9.36)
-    lmos_pbo <- log(7.06)  ; label("Typical median overall survival on placebo (mOS, months)")                  # Zierhut 2016 Table 3, exp(theta_PBO) = 7.06 mo (95% CI 6.28-7.86)
+    lmos_aat <- log(8.49)  ; label("Typical median overall survival on antiangiogenic therapy; mOS (month)")  # Zierhut 2016 Table 3, exp(theta_AAT) = 8.49 mo (95% CI 7.72-9.36)
+    lmos_pbo <- log(7.06)  ; label("Typical median overall survival on placebo; mOS (month)")                  # Zierhut 2016 Table 3, exp(theta_PBO) = 7.06 mo (95% CI 6.28-7.86)
 
     # -------- Additive covariate effects on ln(mOS) ------------------------
     # Because the response is log-transformed, an additive shift here is a
@@ -412,7 +401,7 @@ Zierhut_2016_hcc_antiangiogenic_os_mbma <- function() {
     # residual is additive on ln(mOS), which is exactly a log-normal residual
     # on mOS itself, and observing mos rather than lnmos keeps the model's
     # output on the months scale the paper reports.
-    expSd <- fixed(1)  ; label("Residual SD of ln(mOS) at unit study weight (dimensionless); the source scales it per record by that arm's own standard error of ln(mOS)")  # Zierhut 2016 Table 3, sigma = 1 (fixed), shrinkage 41.5%; fixing it changed no fixed effect by more than 10% and reduced xi by about 20% relative to estimating sigma = 0.568
+    expSd <- fixed(1)  ; label("Residual SD of ln(mOS) at unit study weight; the source scales it per record by that arm's own standard error of ln(mOS) (unitless)")  # Zierhut 2016 Table 3, sigma = 1 (fixed), shrinkage 41.5%; fixing it changed no fixed effect by more than 10% and reduced xi by about 20% relative to estimating sigma = 0.568
   })
 
   model({
@@ -439,7 +428,7 @@ Zierhut_2016_hcc_antiangiogenic_os_mbma <- function() {
     lnmos <-
       lmos_aat * ON_TREATMENT +
       lmos_pbo * (1 - ON_TREATMENT) +
-      e_sorafenib_mos * SORAFENIB +
+      e_sorafenib_mos * TRT_SORAFENIB +
       e_loc_mos * CONMED_LOCOREGIONAL +
       e_hbv_mos * hbvCentred +
       e_ptx_mos * PRIOR_SYSTEMIC +

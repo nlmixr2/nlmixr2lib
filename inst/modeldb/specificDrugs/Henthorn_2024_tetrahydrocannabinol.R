@@ -12,6 +12,11 @@ Henthorn_2024_tetrahydrocannabinol <- function() {
     "delta-9-tetrahydrocannabinol and an active and inactive metabolite",
     "following controlled smoked cannabis administration. Br J Clin Pharmacol.",
     "2020;86:611-619 (reference 22 of Henthorn 2024; see the Table 3 footnote).",
+    "Also presented as Henthorn TK, Wang GS, Dooley G, Brooks-Russell A,",
+    "Wrobel J, Limbacher S, Kosnett M. Dose Estimation Utility in a Population",
+    "Pharmacokinetic Analysis of Inhaled Delta9-Tetrahydrocannabinol (THC)",
+    "Cannabis Market Products in Occasional and Daily Users. PAGE 32 (2024)",
+    "Abstr 10789 [www.page-meeting.org/?abstract=10789].",
     sep = " "
   )
   vignette <- "Henthorn_2024_tetrahydrocannabinol"
@@ -137,7 +142,7 @@ Henthorn_2024_tetrahydrocannabinol <- function() {
     # the Final Pharmacokinetic Model". Volumes in L, clearances in
     # L/min, consistent with units$time = "min".
     # ---------------------------------------------------------------
-    lvc  <- log(17.9)          ; label("Central volume of distribution VC (L)")                      # Table 3: VC = 17.9 +/- 1.20 L. The Abstract prints 19.9 +/- 1.2 L for the same parameter; Table 3 is the dedicated final-model table, its SEE (1.20) matches the Abstract's (1.2), and every other value in that Abstract sentence (V2 51.6, Q2 1.65, Q3 1.75) matches Table 3 exactly, so the Abstract value is a digit transposition. Operator ruling 2026-08-05: use Table 3. See vignette Errata.
+    lvc  <- log(17.9)          ; label("Central volume of distribution VC (L)")                      # Table 3: VC = 17.9 +/- 1.20 L. The Abstract prints 19.9 +/- 1.2 L for the same parameter; Table 3 is the dedicated final-model table, its SEE (1.20) matches the Abstract's (1.2), and every other value in that Abstract sentence (V2 51.6, Q2 1.65, Q3 1.75) matches Table 3 exactly, so the Abstract value is a digit transposition. The maintainers ruled (2026-08-05) to use Table 3. See vignette Errata.
     lvp  <- log(51.6)          ; label("Rapidly equilibrating peripheral volume V2 (L)")             # Table 3: V2 = 51.6 +/- 4.66 L (Abstract agrees: 51.6 +/- 4.7 L)
     lvp2 <- fixed(log(3327))   ; label("Slowly equilibrating peripheral volume V3 (L)")              # Table 3: V3 = 3327 L, marked "*Parameters fixed to values from Sempio et al." -- no terminal-phase data were collected in this 2.25 h study (Discussion)
     lq   <- log(1.65)          ; label("Intercompartmental clearance to peripheral1, Q2 (L/min)")    # Table 3: Q2 = 1.65 +/- 0.14 L/min (Abstract agrees)
@@ -170,7 +175,7 @@ Henthorn_2024_tetrahydrocannabinol <- function() {
     # of this as "an approximate 5-fold difference" is loose;
     # exp(1.79) = 5.99.
     # ---------------------------------------------------------------
-    e_cannabis_daily_fdepot <- 1.79 ; label("Exponential effect of daily (vs occasional) cannabis use on the inhaled-dose fraction Fi (log scale)")  # Table 3: Covariate (daily user) = 1.79 +/- 0.29. The Discussion prints the same point estimate with a different SEE ("daily = 1.79 +/- 0.67"); only the point estimate is encoded. See vignette Errata.
+    e_cannabis_daily_fdepot <- 1.79 ; label("Exponential effect of daily (vs occasional) cannabis use on the inhaled-dose fraction Fi; log scale (unitless)")  # Table 3: Covariate (daily user) = 1.79 +/- 0.29. The Discussion prints the same point estimate with a different SEE ("daily = 1.79 +/- 0.67"); only the point estimate is encoded. See vignette Errata.
 
     # ---------------------------------------------------------------
     # Between-subject variability. Henthorn 2024 equation (1):

@@ -1,6 +1,13 @@
 Tiraboschi_2025_amlitelimab <- function() {
   description <- "Two-compartment population PK model for amlitelimab (anti-OX40L mAb) in adults, with parallel first-order and Michaelis-Menten (TMDD) elimination, SC absorption with lag time, allometric body-weight scaling, and SCORE_EASI / albumin covariate effects (Tiraboschi 2025)"
-  reference <- "Tiraboschi JM, Zohar S, Quartino AL, Monnier R, Coulette V, Bizot JL, Jamois C. Population Pharmacokinetic and Pharmacodynamic Modeling for the Prediction of the Extended Amlitelimab Phase 3 Dosing Regimen in Atopic Dermatitis. CPT Pharmacometrics Syst Pharmacol. 2025;14(12):2161-2173. doi:10.1002/psp4.70121"
+  reference <- paste(
+    "Tiraboschi G, Papp K, Bieber T, Weidinger S, Beck L, Lee CH, O'Malley JT,",
+    "Yen K, Bernigaud C, Fabre D, Hurbin F. Population Pharmacokinetic and",
+    "Pharmacodynamic Modeling for the Prediction of the Extended Amlitelimab",
+    "Phase 3 Dosing Regimen in Atopic Dermatitis. CPT Pharmacometrics Syst",
+    "Pharmacol. 2025;14(12):2161-2172. doi:10.1002/psp4.70121.",
+    sep = " "
+  )
   vignette <- "Tiraboschi_2025_amlitelimab"
   units <- list(time = "day", dosing = "mg", concentration = "ug/mL")
 
@@ -24,10 +31,10 @@ Tiraboschi_2025_amlitelimab <- function() {
     ),
     SCORE_EASI = list(
       description = "Baseline Eczema Area and Severity Index score",
-      units = "(score, 0-72)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Baseline SCORE_EASI (BEASI in the source NONMEM code); enters linear clearance as an additive term 0.00111 * SCORE_EASI (L/day). Healthy volunteers have SCORE_EASI = 0. Renamed from source column BEASI to the canonical SCORE_EASI per covariate-columns.md.",
+      notes = "Baseline SCORE_EASI (BEASI in the source NONMEM code); enters linear clearance as an additive term 0.00111 * SCORE_EASI (L/day). Healthy volunteers have SCORE_EASI = 0. Renamed from source column BEASI to the canonical SCORE_EASI per covariate-columns.md. Units: 0-72.",
       source_name = "BEASI"
     ),
     ALB = list(
@@ -65,7 +72,7 @@ Tiraboschi_2025_amlitelimab <- function() {
     lvmax    <- log(0.0362);                     label("Maximum velocity of nonlinear (TMDD) elimination (mg/day)")                   # Table S2 TVVM (labeled 'ug/day' in Table S2, verified mg/day via the paper's 66% TMDD-fraction at LLOQ 0.0469 ug/mL and 20% at 1 ug/mL)
     lkm      <- log(0.0783);                     label("Michaelis-Menten constant (ug/mL)")                                             # Table S2 TVKM
     ltlag    <- log(0.0351);                     label("Absorption lag time (day)")                                                   # Table S2 TVALAG
-    logitfdepot  <- log(0.888 / (1 - 0.888));        label("Typical subcutaneous bioavailability on the logit scale (linear F = 0.888 at population-median albumin 47 g/L)")  # Table S2 TVFsc = 0.888 on linear scale
+    logitfdepot  <- log(0.888 / (1 - 0.888));        label("Typical subcutaneous bioavailability on the logit scale; linear F = 0.888 at population-median albumin 47 g/L (unitless)")  # Table S2 TVFsc = 0.888 on linear scale
 
     # Allometric exponents on body weight (reference 75 kg)
     e_wt_cl <- 1.20;  label("Allometric exponent on linear clearance (unitless)")   # Table S2 BWT effect on CL
@@ -73,7 +80,7 @@ Tiraboschi_2025_amlitelimab <- function() {
     e_wt_vp <- 0.350; label("Allometric exponent on peripheral volume (unitless)")  # Table S2 BWT effect on V2
 
     # Covariate effects — both additive on the linear scale per the source NONMEM control stream
-    e_easi_cl <- 0.00111; label("Additive SCORE_EASI effect on linear CL (L/day per SCORE_EASI unit)")                                                  # Table S2 BEASI effect on CL
+    e_easi_cl <- 0.00111; label("Additive SCORE_EASI effect on linear CL; L/day per SCORE_EASI unit (L/day)")                                                  # Table S2 BEASI effect on CL
     e_alb_f1  <- 0.598;   label("Additive albumin effect on Fsc on the linear scale, per unit of (ALB/47 - 1) (fraction)")                  # Table S2 BALB effect on Fsc
 
     # Inter-individual variability — V1 and CL are a correlated BLOCK(2); V2, Fsc (logit), ALAG, Ka are diagonal

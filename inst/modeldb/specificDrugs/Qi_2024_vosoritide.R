@@ -187,15 +187,15 @@ Qi_2024_vosoritide <- function() {
 
     # ---------------- Structural (typical-value) parameters ----------------
     lcl <- log(47.47)
-    label("Log apparent clearance CL/F at the 20 kg reference weight (log(L/h))")     # Qi 2024 Table 5: CL/F = 47.47 L/h (%SE 1.8; bootstrap 40.45 / 47.7 / 57.97). Corroborated by Table 2 row 'WT 20 (reference)' = 47.47 L/h = 100.00% of reference.
+    label("Log apparent clearance CL/F at the 20 kg reference weight (L/h)")     # Qi 2024 Table 5: CL/F = 47.47 L/h (%SE 1.8; bootstrap 40.45 / 47.7 / 57.97). Corroborated by Table 2 row 'WT 20 (reference)' = 47.47 L/h = 100.00% of reference.
     lvc <- log(17.99)
-    label("Log apparent central volume of distribution V/F at the 20 kg reference weight (log(L))")  # Qi 2024 Table 5: V/F = 17.99 L (%SE 3.3; bootstrap 15.18 / 18.36 / 23.09). Corroborated by Table 2 row 'WT 20 (reference)' = 17.99 L = 100.00% of reference.
+    label("Log apparent central volume of distribution V/F at the 20 kg reference weight (L)")  # Qi 2024 Table 5: V/F = 17.99 L (%SE 3.3; bootstrap 15.18 / 18.36 / 23.09). Corroborated by Table 2 row 'WT 20 (reference)' = 17.99 L = 100.00% of reference.
     lka1 <- log(2.21)
-    label("Log first-order absorption rate constant Ka1, active before the change-point (log(1/h))")  # Qi 2024 Table 5: Ka1 = 2.21 1/h (%SE 14.7; bootstrap 1.8 / 2.3 / 3.19)
+    label("Log first-order absorption rate constant Ka1, active before the change-point (1/h)")  # Qi 2024 Table 5: Ka1 = 2.21 1/h (%SE 14.7; bootstrap 1.8 / 2.3 / 3.19)
     lka2 <- log(0.06)
-    label("Log first-order absorption rate constant Ka2, active from the change-point onward (log(1/h))")  # Qi 2024 Table 5: Ka2 = 0.06 1/h (%SE 3.8; bootstrap 0.04 / 0.06 / 0.09)
+    label("Log first-order absorption rate constant Ka2, active from the change-point onward (1/h)")  # Qi 2024 Table 5: Ka2 = 0.06 1/h (%SE 3.8; bootstrap 0.04 / 0.06 / 0.09)
     lmtime <- log(0.31)
-    label("Log time after dose at which the absorption rate constant changes from Ka1 to Ka2 (log(h))")  # Qi 2024 Table 5: Change-point = 0.31 h (%SE 7.3; bootstrap 0.27 / 0.3 / 0.33). Estimated in NONMEM with the MTIME feature (Sect. 2.4).
+    label("Log time after dose at which the absorption rate constant changes from Ka1 to Ka2 (h)")  # Qi 2024 Table 5: Change-point = 0.31 h (%SE 7.3; bootstrap 0.27 / 0.3 / 0.33). Estimated in NONMEM with the MTIME feature (Sect. 2.4).
 
     # ---------------- Covariate effects (Qi 2024 Table 5 covariate rows) ----------------
     e_wt_cl <- 0.356
@@ -225,10 +225,10 @@ Qi_2024_vosoritide <- function() {
     # A log-transform-both-sides approach was used (Qi 2024 Sect. 2.4),
     # so the residual is additive on the natural-log concentration
     # scale, i.e. log-normal in linear space -> nlmixr2 lnorm().
-    expSdElisa <- 0.665
-    label("Log-scale residual SD for concentrations measured by the ELISA assay (log(ug/L))")  # Qi 2024 Table 5 'Residual error 1' = 66.5 (%SE 1.6; bootstrap 61.71 / 66.3 / 72); footnote a: ELISA assay (studies 111-202, 111-205)
-    expSdEcl <- 0.610
-    label("Log-scale residual SD for concentrations measured by the electrochemiluminescence assay (log(ug/L))")  # Qi 2024 Table 5 'Residual error 2' = 61 (%SE 1.5; bootstrap 56.61 / 60.85 / 65.4); footnote b: ECL assay (studies 111-206, 111-301, 111-302)
+    expSd_Cc_elisa <- 0.665
+    label("Log-scale residual SD for concentrations measured by the ELISA assay; log(ug/L) (unitless)")  # Qi 2024 Table 5 'Residual error 1' = 66.5 (%SE 1.6; bootstrap 61.71 / 66.3 / 72); footnote a: ELISA assay (studies 111-202, 111-205)
+    expSd_Cc_eclia <- 0.610
+    label("Log-scale residual SD for concentrations measured by the electrochemiluminescence assay; log(ug/L) (unitless)")  # Qi 2024 Table 5 'Residual error 2' = 61 (%SE 1.5; bootstrap 56.61 / 60.85 / 65.4); footnote b: ECL assay (studies 111-206, 111-301, 111-302)
   })
 
   model({
@@ -296,7 +296,7 @@ Qi_2024_vosoritide <- function() {
       kel * central
 
     # NOTE: deliberately no record-level `ka <- ka1 * (tad() < t_change) +
-    # ka2 * (tad() >= t_change)` reporting copy. rxode2 5.1.3 normalises
+    # ka2 * (tad() >= t_change)` reporting copy. rxode2 normalises
     # `t - tlast()` to `tad()`, so such a line becomes syntactically
     # identical to the inline d/dt switch above; common-subexpression
     # elimination then folds the ODE right-hand sides onto that single
@@ -304,8 +304,7 @@ Qi_2024_vosoritide <- function() {
     # pattern, and rxSolve's automatic ODE -> linCmt conversion replaces
     # the whole ODE system with an analytic solution driven by a
     # record-level `ka`. That silently reintroduces the grid dependence
-    # this inline form exists to avoid. Simulations should additionally
-    # pass useLinCmt = FALSE to rxSolve().
+    # this inline form exists to avoid.
 
     # ------------------------------------------------------------------
     # Observation. Doses are in ug and volumes in L, so central / vc is
@@ -317,7 +316,7 @@ Qi_2024_vosoritide <- function() {
     # Assay-dependent log-scale residual SD, reproducing the paper's two
     # separate residual errors as a linear switch on the ELISA
     # indicator (same encoding pattern as Cirincione_2017_exenatide).
-    expSd <- expSdElisa * ELISA + expSdEcl * (1 - ELISA)
+    expSd <- expSd_Cc_elisa * ELISA + expSd_Cc_eclia * (1 - ELISA)
 
     Cc ~ lnorm(expSd)
   })

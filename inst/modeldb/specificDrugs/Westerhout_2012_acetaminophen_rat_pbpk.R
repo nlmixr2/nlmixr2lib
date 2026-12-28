@@ -172,22 +172,22 @@ Westerhout_2012_acetaminophen_rat_pbpk <- function() {
 
     # Plasma to brain ECF clearance CL13 (paper reports 165 +/- 39 uL/min;
     # converted to mL/min = 165e-3 = 0.165).
-    lcl13 <- log(0.165)           ; label("Plasma-to-brain-ECF clearance CL13 (mL/min)")            # Table I, rat: 165 +/- 39 uL/min = 0.165 mL/min
+    lcl_plasma_brain_ecf <- log(0.165)           ; label("Plasma-to-brain-ECF clearance CL13 (mL/min)")            # Table I, rat: 165 +/- 39 uL/min = 0.165 mL/min
 
     # Brain ECF to plasma clearance CL31 (paper reports 198 +/- 24 uL/min).
-    lcl31 <- log(0.198)           ; label("Brain-ECF-to-plasma clearance CL31 (mL/min)")            # Table I, rat: 198 +/- 24 uL/min = 0.198 mL/min
+    lcl_brain_ecf_plasma <- log(0.198)           ; label("Brain-ECF-to-plasma clearance CL31 (mL/min)")            # Table I, rat: 198 +/- 24 uL/min = 0.198 mL/min
 
     # Plasma to CSF lateral-ventricle clearance CL14 (paper 2.9 +/- 1.3 uL/min).
-    lcl14 <- log(2.9e-3)          ; label("Plasma-to-CSF-lateral-ventricle clearance CL14 (mL/min)")    # Table I, rat: 2.9 +/- 1.3 uL/min = 0.0029 mL/min
+    lcl_plasma_lateral_ventricle <- log(2.9e-3)          ; label("Plasma-to-CSF-lateral-ventricle clearance CL14 (mL/min)")    # Table I, rat: 2.9 +/- 1.3 uL/min = 0.0029 mL/min
 
     # CSF lateral-ventricle to plasma clearance CL41 (paper 5.0 +/- 2.1 uL/min).
-    lcl41 <- log(5.0e-3)          ; label("CSF-lateral-ventricle-to-plasma clearance CL41 (mL/min)")    # Table I, rat: 5.0 +/- 2.1 uL/min = 0.005 mL/min
+    lcl_lateral_ventricle_plasma <- log(5.0e-3)          ; label("CSF-lateral-ventricle-to-plasma clearance CL41 (mL/min)")    # Table I, rat: 5.0 +/- 2.1 uL/min = 0.005 mL/min
 
     # Plasma to CSF cisterna-magna clearance CL16 (paper 0.8 +/- 0.4 uL/min).
-    lcl16 <- log(0.8e-3)          ; label("Plasma-to-CSF-cisterna-magna clearance CL16 (mL/min)")       # Table I, rat: 0.8 +/- 0.4 uL/min = 0.0008 mL/min
+    lcl_plasma_cisterna_magna <- log(0.8e-3)          ; label("Plasma-to-CSF-cisterna-magna clearance CL16 (mL/min)")       # Table I, rat: 0.8 +/- 0.4 uL/min = 0.0008 mL/min
 
     # CSF cisterna-magna to plasma clearance CL61 (paper 4.5 +/- 0.9 uL/min).
-    lcl61 <- log(4.5e-3)          ; label("CSF-cisterna-magna-to-plasma clearance CL61 (mL/min)")       # Table I, rat: 4.5 +/- 0.9 uL/min = 0.0045 mL/min
+    lcl_cisterna_magna_plasma <- log(4.5e-3)          ; label("CSF-cisterna-magna-to-plasma clearance CL61 (mL/min)")       # Table I, rat: 4.5 +/- 0.9 uL/min = 0.0045 mL/min
 
     # Peripheral volume of distribution V_per (paper 188 +/- 11 mL).
     lvp <- log(188)               ; label("Peripheral volume of distribution V_per (mL)")           # Table I, rat: 188 +/- 11 mL
@@ -210,9 +210,9 @@ Westerhout_2012_acetaminophen_rat_pbpk <- function() {
     # remaining parameters were fitted without IIV (set to zero).
     # =========================================================================
     etalcl10 ~ 0.03               # Table I, rat: eta_CL10 = 0.03 +/- 0.01 (variance)
-    etalcl13 ~ 0.45               # Table I, rat: eta_CL13 = 0.45 +/- 0.25 (variance)
-    etalcl14 ~ 0.28               # Table I, rat: eta_CL14 = 0.28 +/- 0.13 (variance)
-    etalcl16 ~ 1.11               # Table I, rat: eta_CL16 = 1.11 +/- 0.54 (variance)
+    etalcl_plasma_brain_ecf ~ 0.45               # Table I, rat: eta_CL13 = 0.45 +/- 0.25 (variance)
+    etalcl_plasma_lateral_ventricle ~ 0.28               # Table I, rat: eta_CL14 = 0.28 +/- 0.13 (variance)
+    etalcl_plasma_cisterna_magna ~ 1.11               # Table I, rat: eta_CL16 = 1.11 +/- 0.54 (variance)
 
     # =========================================================================
     # Proportional residual error. Westerhout 2012 reports per-output
@@ -256,10 +256,10 @@ Westerhout_2012_acetaminophen_rat_pbpk <- function() {
     # =========================================================================
     cl10 <- exp(lcl10 + etalcl10)
     q12  <- exp(lq12)
-    cl13 <- exp(lcl13 + etalcl13)
-    cl31 <- exp(lcl31)
-    cl14 <- exp(lcl14 + etalcl14)
-    cl41 <- exp(lcl41)
+    cl_plasma_brain_ecf <- exp(lcl_plasma_brain_ecf + etalcl_plasma_brain_ecf)
+    cl_brain_ecf_plasma <- exp(lcl_brain_ecf_plasma)
+    cl_plasma_lateral_ventricle <- exp(lcl_plasma_lateral_ventricle + etalcl_plasma_lateral_ventricle)
+    cl_lateral_ventricle_plasma <- exp(lcl_lateral_ventricle_plasma)
     # Per paper Results: "Since we have no measurements of the
     # concentrations in the third and fourth ventricle, the transfer
     # clearance between plasma and third and fourth ventricle was assumed
@@ -267,10 +267,10 @@ Westerhout_2012_acetaminophen_rat_pbpk <- function() {
     # ventricle." CL15 and CL51 are therefore structurally tied to CL14
     # and CL41 (no separate parameter, IIV propagates implicitly via the
     # CL14 / CL41 etas).
-    cl15 <- cl14
-    cl51 <- cl41
-    cl16 <- exp(lcl16 + etalcl16)
-    cl61 <- exp(lcl61)
+    cl15 <- cl_plasma_lateral_ventricle
+    cl51 <- cl_lateral_ventricle_plasma
+    cl_plasma_cisterna_magna <- exp(lcl_plasma_cisterna_magna + etalcl_plasma_cisterna_magna)
+    cl_cisterna_magna_plasma <- exp(lcl_cisterna_magna_plasma)
     vp   <- exp(lvp)
     fabs <- exp(lfabs)
 
@@ -282,14 +282,14 @@ Westerhout_2012_acetaminophen_rat_pbpk <- function() {
     k10 <- cl10 / V_pl     # Appendix: k10 = CL10 / V_pl
     k12 <- q12  / V_pl     # Appendix: k12 = Q12  / V_pl
     k21 <- q12  / vp       # Appendix: k21 = Q12  / V_per
-    k13 <- cl13 / V_pl     # Appendix: k13 = CL13 / V_pl
-    k31 <- cl31 / V_brain  # Appendix: k31 = CL31 / V_ECF (text: V_ECF + V_ICS)
-    k14 <- cl14 / V_pl     # Appendix: k14 = CL14 / V_pl
-    k41 <- cl41 / V_LV     # Appendix: k41 = CL41 / V_LV
+    k13 <- cl_plasma_brain_ecf / V_pl     # Appendix: k13 = CL13 / V_pl
+    k31 <- cl_brain_ecf_plasma / V_brain  # Appendix: k31 = CL31 / V_ECF (text: V_ECF + V_ICS)
+    k14 <- cl_plasma_lateral_ventricle / V_pl     # Appendix: k14 = CL14 / V_pl
+    k41 <- cl_lateral_ventricle_plasma / V_LV     # Appendix: k41 = CL41 / V_LV
     k15 <- cl15 / V_pl     # Appendix: k15 = CL15 / V_pl
     k51 <- cl51 / V_TFV    # Appendix: k51 = CL51 / V_TFV
-    k16 <- cl16 / V_pl     # Appendix: k16 = CL16 / V_pl
-    k61 <- cl61 / V_CM     # Appendix: k61 = CL61 / V_CM
+    k16 <- cl_plasma_cisterna_magna / V_pl     # Appendix: k16 = CL16 / V_pl
+    k61 <- cl_cisterna_magna_plasma / V_CM     # Appendix: k61 = CL61 / V_CM
 
     # =========================================================================
     # Plasma compartment (Appendix "Plasma:" block). dose is the
@@ -300,14 +300,14 @@ Westerhout_2012_acetaminophen_rat_pbpk <- function() {
     # that is recirculated within the study duration (240 min)").
     # =========================================================================
     d/dt(central) <-
-      - k12 * central + k21 * peripheral1
-      - k13 * central + k31 * brain_ecf
-      - k14 * central + k41 * csf_lv
-      - k15 * central + k51 * csf_tfv
-      - k16 * central + k61 * csf_cm
-      + (Q_CSF / V_SAS) * csf_sas
-      - k10 * central
-      + fabs * DOSE
+      - k12 * central + k21 * peripheral1 -
+      k13 * central + k31 * brain_ecf -
+      k14 * central + k41 * csf_lv -
+      k15 * central + k51 * csf_tfv -
+      k16 * central + k61 * csf_cm +
+      (Q_CSF / V_SAS) * csf_sas -
+      k10 * central +
+      fabs * DOSE
 
     # Periphery (Appendix "Periphery:" block).
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1

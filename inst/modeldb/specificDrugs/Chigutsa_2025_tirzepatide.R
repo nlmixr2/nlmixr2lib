@@ -18,23 +18,22 @@ Chigutsa_2025_tirzepatide <- function() {
     "and IC50; Asian race acts on both baselines."
   )
   reference <- paste(
-    "Chigutsa E, Her L, Ma X, Urva S, Schneck K. A pharmacometric method",
-    "for quantitative determination of improvement in body composition and",
-    "characterization of the exposure-response relationship during",
-    "treatment of obesity with tirzepatide.",
-    "Clin Pharmacol Ther. 2025;118(6):1489-1497. doi:10.1002/cpt.3750.",
-    "PMCID PMC12641085. Model structure and the fixed random-effect",
-    "component for placebo waning are taken from the NONMEM control stream",
-    "in Supplementary Material S1 (file CPT-118-1489-s001.txt).",
-    "PK layer reproduced from the upstream population PK model:",
-    "Schneck K, Urva S. Population pharmacokinetics of the GIP/GLP receptor",
-    "agonist tirzepatide. CPT Pharmacometrics Syst Pharmacol.",
-    "2024;13:494-503. doi:10.1002/psp4.13099. PMCID PMC10962491.",
-    "The fat-free mass / fat mass dependent variables were calculated from",
-    "total body weight, height and sex using:",
-    "Janmahasatian S, Duffull SB, Ash S, Ward LC, Byrne NM, Green B.",
-    "Quantification of lean bodyweight. Clin Pharmacokinet.",
-    "2005;44(10):1051-1065. doi:10.2165/00003088-200544100-00004."
+    "Chigutsa E, Her L, Ma X, Urva S, Schneck K. A Pharmacometric Method for",
+    "Quantitative Determination of Improvement in Body Composition and",
+    "Characterization of the Exposure-Response Relationship during Treatment",
+    "of Obesity with Tirzepatide. Clin Pharmacol Ther. 2025;118(6):1489-1498.",
+    "doi:10.1002/cpt.3750. PMCID PMC12641085. Model structure and the fixed",
+    "random-effect component for placebo waning are taken from the NONMEM",
+    "control stream in Supplementary Material S1 (file CPT-118-1489-s001.txt).",
+    "PK layer reproduced from the upstream population PK model: Schneck K,",
+    "Urva S. Population pharmacokinetics of the GIP/GLP receptor agonist",
+    "tirzepatide. CPT Pharmacometrics Syst Pharmacol. 2024;13:494-503.",
+    "doi:10.1002/psp4.13099. PMCID PMC10962491. The fat-free mass / fat mass",
+    "dependent variables were calculated from total body weight, height and",
+    "sex using: Janmahasatian S, Duffull SB, Ash S, Ward LC, Byrne NM, Green",
+    "B. Quantification of lean bodyweight. Clin Pharmacokinet.",
+    "2005;44(10):1051-1065. doi:10.2165/00003088-200544100-00004.",
+    sep = " "
   )
   vignette <- "Chigutsa_2025_tirzepatide"
 
@@ -172,13 +171,13 @@ Chigutsa_2025_tirzepatide <- function() {
     lka <- fixed(log(6.2664))
     label("Log of first-order absorption rate constant (1/week)")               # Schneck 2024 Table 3: ka 0.0373 /h * 168
     lcl <- fixed(log(5.5272))
-    label("Log of clearance at the reference body size (L/week per 70 kg)")     # Schneck 2024 Table 3: CL 0.0329 L/h/70 kg * 168
+    label("Log of clearance at the reference body size; for a 70 kg reference (L/week)")     # Schneck 2024 Table 3: CL 0.0329 L/h/70 kg * 168
     lq <- fixed(log(21.168))
-    label("Log of intercompartmental clearance at reference size (L/week per 70 kg)") # Schneck 2024 Table 3: Q 0.126 L/h/70 kg * 168
+    label("Log of intercompartmental clearance at reference size; for a 70 kg reference (L/week)") # Schneck 2024 Table 3: Q 0.126 L/h/70 kg * 168
     lvc <- fixed(log(2.47))
-    label("Log of central volume of distribution at reference size (L per 70 kg)")    # Schneck 2024 Table 3
+    label("Log of central volume of distribution at reference size; for a 70 kg reference (L)")    # Schneck 2024 Table 3
     lvp <- fixed(log(3.98))
-    label("Log of peripheral volume of distribution at reference size (L per 70 kg)") # Schneck 2024 Table 3
+    label("Log of peripheral volume of distribution at reference size; for a 70 kg reference (L)") # Schneck 2024 Table 3
     lfdepot <- fixed(log(0.8))
     label("Log of subcutaneous bioavailability (fraction)")                     # Schneck 2024 Table 3: bioavailability 0.8 fixed
 
@@ -225,27 +224,27 @@ Chigutsa_2025_tirzepatide <- function() {
     plac_fat <- 0.213
     label("Placebo fractional reduction in fat mass Kin at time zero (unitless)")          # Chigutsa 2025 Table 1: 0.213 (3.60% RSE)
     lthalfwane <- log(40.3)
-    label("Log of the half-life of the waning placebo effect (weeks)")                     # Chigutsa 2025 Table 1: 40.3 weeks (4.32% RSE)
+    label("Log of the half-life of the waning placebo effect (week)")                     # Chigutsa 2025 Table 1: 40.3 weeks (4.32% RSE)
 
     # Covariate effects -- all fractional, applied as (1 + theta * IND),
     # matching TVE0 = THETA(1)*(1+THETA(8)*FEMALE)*(1+THETA(15)*ASIAN)
     # and the analogous lines in Supplementary Material S1.
     e_sexf_rbase_ffm <- -0.312
-    label("Fractional change in baseline fat-free mass in females relative to males")      # Chigutsa 2025 Table 1: -0.312 (1.55% RSE)
+    label("Fractional change in baseline fat-free mass in females relative to males (unitless)")      # Chigutsa 2025 Table 1: -0.312 (1.55% RSE)
     e_sexf_rbase_fat <- 0.0539
-    label("Fractional change in baseline fat mass in females relative to males")           # Chigutsa 2025 Table 1: 0.0539 (35.8% RSE)
+    label("Fractional change in baseline fat mass in females relative to males (unitless)")           # Chigutsa 2025 Table 1: 0.0539 (35.8% RSE)
     e_sexf_imax_ffm <- 1.78
-    label("Fractional change in Imax for fat-free mass in females relative to males")      # Chigutsa 2025 Table 1: 1.78 (18.88% RSE)
+    label("Fractional change in Imax for fat-free mass in females relative to males (unitless)")      # Chigutsa 2025 Table 1: 1.78 (18.88% RSE)
     e_sexf_imax_fat <- 0.809
-    label("Fractional change in Imax for fat mass in females relative to males")           # Chigutsa 2025 Table 1: 0.809 (24.1% RSE)
+    label("Fractional change in Imax for fat mass in females relative to males (unitless)")           # Chigutsa 2025 Table 1: 0.809 (24.1% RSE)
     e_sexf_ic50_ffm <- 1.14
-    label("Fractional change in IC50 for fat-free mass in females relative to males")      # Chigutsa 2025 Table 1: 1.14 (18.9% RSE)
+    label("Fractional change in IC50 for fat-free mass in females relative to males (unitless)")      # Chigutsa 2025 Table 1: 1.14 (18.9% RSE)
     e_sexf_ic50_fat <- 2.05
-    label("Fractional change in IC50 for fat mass in females relative to males")           # Chigutsa 2025 Table 1: 2.05 (24.1% RSE)
+    label("Fractional change in IC50 for fat mass in females relative to males (unitless)")           # Chigutsa 2025 Table 1: 2.05 (24.1% RSE)
     e_asian_rbase_ffm <- -0.110
-    label("Fractional change in baseline fat-free mass in Asians relative to non-Asians")  # Chigutsa 2025 Table 1: -0.110 (8.37% RSE)
+    label("Fractional change in baseline fat-free mass in Asians relative to non-Asians (unitless)")  # Chigutsa 2025 Table 1: -0.110 (8.37% RSE)
     e_asian_rbase_fat <- -0.254
-    label("Fractional change in baseline fat mass in Asians relative to non-Asians")       # Chigutsa 2025 Table 1: -0.254 (7.91% RSE)
+    label("Fractional change in baseline fat mass in Asians relative to non-Asians (unitless)")       # Chigutsa 2025 Table 1: -0.254 (7.91% RSE)
 
     # ================================================================
     # Interindividual variability. Table 1 reports CV% and correlations;

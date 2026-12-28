@@ -82,8 +82,8 @@ Wahlby_2004_gentamicin <- function() {
     lvp <- log(8.12); label("Peripheral volume V2 (L)")                            # Table 5: theta_V2 = 8.12 L (RSE 16%)
 
     # Covariate effects on CL (Wahlby 2004 Eq 2 form with BCOV/DCOV split; Table 5 Final-Model column)
-    e_bcrcl_cl <- 0.0098; label("Fractional change in CL per mL/min deviation of CRCL_BASE from 71.7") # Table 5: theta_BCLC = 0.0098 (RSE 5.5%); centered at BCLC median = 71.7
-    e_dcrcl_cl <- 0.0068; label("Fractional change in CL per mL/min of (CRCL - CRCL_BASE)")            # Table 5: theta_DCLC = 0.0068 (RSE 23%)
+    e_bcrcl_cl <- 0.0098; label("Fractional change in CL per mL/min deviation of CRCL_BASE from 71.7 (1/(mL/min))") # Table 5: theta_BCLC = 0.0098 (RSE 5.5%); centered at BCLC median = 71.7
+    e_dcrcl_cl <- 0.0068; label("Fractional change in CL per mL/min of (CRCL - CRCL_BASE) (1/(mL/min))")            # Table 5: theta_DCLC = 0.0068 (RSE 23%)
 
     # Covariate effects on V1 (Eq 5 with final-model encoding)
     e_alb_vc <- -0.41;    label("Power exponent of (ALB / 34) on V1 (unitless)")     # Table 5 footnote a: V1 ~ [ALB/34]^theta_ALB, point estimate -0.41 (RSE 26%)

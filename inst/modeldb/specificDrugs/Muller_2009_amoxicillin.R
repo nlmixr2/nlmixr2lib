@@ -28,6 +28,10 @@ Muller_2009_amoxicillin <- function() {
   # after the ADVAN5 slot indices, following the precedent set by
   # Fauchet_2015_lopinavir_placental.R ("fetal", "amniotic").
   paper_specific_compartments <- c("cord_venous", "neonate")
+  paper_specific_parameters <- c(
+    "lk41",
+    "lk50"
+  )
 
   compartmentData <- list(
     central = list(
@@ -234,7 +238,7 @@ Muller_2009_amoxicillin <- function() {
     lcl  <- log(19.7);  label("Maternal clearance CL (L/h)")                                  # Table 2 row CL = 19.7 (SE 0.99, CI 17.8-21.6); also stated in the Abstract
     lvc  <- log(6.40);  label("Maternal central volume V1 at GA = 36.8 weeks (L)")            # Table 2 row V1 = 6.4 (SE 0.61, CI 5.2-7.6); Abstract '6.40 +/- 0.61 liters'
     lvp  <- log(5.88);  label("Maternal first peripheral volume V2 (L)")                      # Table 2 row V2 = 5.88 (SE 0.83, CI 4.2-7.5); Abstract '5.88 +/- 0.83 liters'
-    lvp2 <- log(5.88);  label("Maternal second peripheral volume V3 (L), constrained V3 = V2") # Table 2 row V3 = 5.88, identical Mean/SE/CI to V2; Results paragraph 3: 'for the final analysis, V3 was assumed to be equal to V2'
+    lvp2 <- log(5.88);  label("Maternal second peripheral volume V3; constrained V3 = V2 (L)") # Table 2 row V3 = 5.88, identical Mean/SE/CI to V2; Results paragraph 3: 'for the final analysis, V3 was assumed to be equal to V2'
     lq   <- log(56.6);  label("Maternal intercompartmental clearance Q1 between V1 and V2 (L/h)") # Table 2 row Q1 = 56.6 (SE 9.5, CI 38.0-75.2)
     lq2  <- log(10.7);  label("Maternal intercompartmental clearance Q2 between V1 and V3 (L/h)") # Table 2 row Q2 = 10.7 (SE 2.2, CI 6.3-15.1)
 
@@ -291,7 +295,7 @@ Muller_2009_amoxicillin <- function() {
     # Results paragraph 3 states that 'A correlation between the random
     # parameters for interindividual variability was found and was
     # accounted for in the model', but the off-diagonal covariance is not
-    # reported anywhere on disk, so a diagonal OMEGA is used here. See the
+    # reported anywhere in the paper, so a diagonal OMEGA is used here. See the
     # vignette 'Assumptions and deviations' section.
     etalcl ~ 0.076  # Table 2 row 'Interindividual variability in CL' (SE 0.026, CI 0.026-0.13)
     etalvc ~ 0.038  # Table 2 row 'Interindividual variability in V1' (SE 0.013, CI 0.014-0.063)

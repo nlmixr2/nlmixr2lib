@@ -99,7 +99,7 @@ Blackman_2026_methotrexate <- function() {
     # OFV (25.7 units)'). The estimate and its SE are mutually consistent
     # (0.01 +/- 1.96*0.05 = [-0.088,0.108], matching the printed CI), so the
     # printed point estimate is used. See the vignette Errata section.
-    e_sexf_cl  <-  0.01 ; label("Exponential effect of female sex on CL (unitless, male = reference)")             # Table 2 Final Model theta9 = 0.01 (SE 0.05) [-0.08,0.11]
+    e_sexf_cl  <-  0.01 ; label("Exponential effect of female sex on CL; male = reference (unitless)")             # Table 2 Final Model theta9 = 0.01 (SE 0.05) [-0.08,0.11]
 
     # BSA exponents on the remaining five disposition parameters, fixed at 1 by
     # the authors rather than estimated. Methods 'Population PK analysis': 'The

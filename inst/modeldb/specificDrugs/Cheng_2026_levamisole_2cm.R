@@ -13,10 +13,9 @@ Cheng_2026_levamisole_2cm <- function() {
     sep = " "
   )
   reference <- paste(
-    "Cheng C, Jeong YS, Jusko WJ.",
-    "Meta-analysis of levamisole absorption and disposition across diverse species using a",
-    "minimal physiologically-based pharmacokinetic model.",
-    "J Pharm Investig. 2026;56(2):171-183.",
+    "Cheng C, Jeong YS, Jusko WJ. Meta-analysis of levamisole absorption and",
+    "disposition across diverse species using a minimal physiologically-based",
+    "pharmacokinetic model. J Pharm Investig. 2026;56(1):171-183.",
     "doi:10.1007/s40005-025-00770-6.",
     sep = " "
   )
@@ -27,6 +26,7 @@ Cheng_2026_levamisole_2cm <- function() {
     concentration = "mg/L",
     weight = "kg"
   )
+  dosing <- c("depot", "central")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Levamisole plasma concentrations were the only measured
@@ -237,8 +237,8 @@ Cheng_2026_levamisole_2cm <- function() {
     # its supplement. The FORM is therefore preserved and both magnitudes are
     # fixed at zero rather than invented; see the vignette Errata.
     # ---------------------------------------------------------------------
-    addSd  <- fixed(0) ; label("Additive residual error, sigma1 (mg/L; not published by Cheng 2026)")
-    propSd <- fixed(0) ; label("Proportional residual error, sigma2 (fraction; not published by Cheng 2026)")
+    addSd  <- fixed(0) ; label("Additive residual error, sigma1; not published by Cheng 2026 (mg/L)")
+    propSd <- fixed(0) ; label("Proportional residual error, sigma2; not published by Cheng 2026 (fraction)")
   })
 
   model({

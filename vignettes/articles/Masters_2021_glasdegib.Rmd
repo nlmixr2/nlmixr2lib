@@ -1,0 +1,471 @@
+---
+title: "Glasdegib thorough QT concentration-QTc model (Masters 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Glasdegib thorough QT concentration-QTc model (Masters 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Masters_2021_glasdegib_QTcF")()$reference`
+* Article: <https://doi.org/10.1002/cpdd.862>
+
+Masters et al. (2021) report the thorough QT (TQT) study B1371023 of
+glasdegib, an oral Smoothened inhibitor approved with low-dose cytarabine for
+acute myeloid leukaemia. Healthy men received single oral doses of glasdegib
+150 mg (therapeutic exposure), glasdegib 300 mg (supratherapeutic exposure),
+moxifloxacin 400 mg and placebo in a randomized 4-period crossover. Besides
+the by-time ANCOVA analysis, the paper fits the prespecified linear
+mixed-effects (LME) concentration-QTc model of Garnett et al. to the change
+from baseline in QTcF (Equation 1; estimates in Supplementary Table S2):
+
+DeltaQTcF_ijk = (theta_j + beta_0k + eta_0,i) + gamma (QTcF_ij0 - mean QTcF_0)
++ (beta_1 + eta_1,i) C_ijk + eps_ijk
+
+where theta_j is the treatment-specific intercept (glasdegib versus placebo),
+beta_0k the nominal-time effect, gamma the effect of the centered baseline and
+beta_1 the concentration slope. The package carries it as
+`Masters_2021_glasdegib_QTcF`. Its output `QTcF` is the change from baseline
+(ms), and the glasdegib concentration is an input covariate
+(`CP_GLASDEGIB_NGML`, ng/mL, 0 on placebo records).
+
+The same group's concentration-QTc analysis in patients with cancer is
+`Fostvedt_2021_glasdegib_QTcF`, and the healthy-volunteer population PK model
+used below to generate concentrations is `Lin_2020_glasdegib_healthy`.
+
+# Population
+
+Thirty-six healthy men were enrolled (Supplementary Table S1): mean age 36.2
+(SD 10.89) years, mean weight 75.8 (SD 9.86) kg, mean BMI 23.6 kg/m^2; 88.9%
+White, 5.6% Black and 5.6% other race. One subject withdrew after the placebo
+and moxifloxacin periods, so the exposure-response dataset holds the 35
+subjects who received glasdegib, with 9 ECG-PK pairs per treatment (0, 0.5, 1,
+1.5, 2, 3, 4, 6 and 24 h) in the placebo, 150 mg and 300 mg periods: 945
+observations. The `population` element of the model holds these facts.
+
+# Source trace
+
+| Parameter | Value | Source |
+|---|---|---|
+| `e0` (intercept: placebo, 0 h, mean baseline) | -1.195 ms | Table S2 '(Intercept)' |
+| `e_on_treatment_e0` | 1.791 ms | Table S2 'JTRT1' |
+| `e_ntime0p5_e0` ... `e_ntime24_e0` | -1.011, -2.136, -0.776, -0.739, 0.487, 1.752, -1.970, 2.810 ms | Table S2 'NTPD0.5' ... 'NTPD24' |
+| `e_qtc_bl_e0` | -0.126 | Table S2 'CENTBQTF' |
+| `slope` | 0.00488 ms per ng/mL | Table S2 'CON1' and Table 3 print 0.005; the unrounded value is recovered from Table 3 (see below) |
+| `etae0` | variance 4.0193 ms^2 (SD 2.0048 ms) | Table S2 random effect '(Intercept)' |
+| `etaslope` | variance 4e-6 (SD 0.0020 ms per ng/mL) | Table S2 random effect 'CON1' |
+| `addSd` | 5.1247 ms | Table S2 'Residual error' |
+| Structure | linear in C, treatment, centered baseline and nominal-time factor; uncorrelated random intercept and slope; additive residual | Equation 1; Methods, Exposure-Response Analysis |
+| Centering value of baseline QTcF | 400 ms (not printed) | see Assumptions and deviations |
+
+# The slope and the paper's model-derived DeltaDeltaQTcF (Table 3)
+
+The time-matched, placebo-corrected effect is the difference between a
+glasdegib record and a placebo record at the same nominal time and baseline,
+which cancels the intercept, the time effects and the baseline term:
+DeltaDeltaQTcF = theta_TRT + beta_1 C. Table 3 gives this prediction at the
+mean steady-state Cmax of glasdegib 100 mg QD (1137 ng/mL) and 200 mg QD
+(2445 ng/mL) in patients. Each row, together with the printed `JTRT1` of
+1.791 ms, implies a slope; the two rows agree to four significant figures,
+which shows both that the prediction includes the treatment intercept and that
+the printed slope 0.005 is a rounding of 0.00488.
+
+```{r slope-backsolve}
+tab3 <- data.frame(
+  cmax = c(1137, 2445),
+  ddqtc = c(7.34, 13.72),
+  lower = c(6.46, 11.95),
+  upper = c(8.22, 15.49)
+)
+slope_rows <- (tab3$ddqtc - 1.791) / tab3$cmax
+slope_rows
+# Two independent rows give the same slope, inside the printed 95% CI.
+stopifnot(
+  abs(diff(slope_rows)) < 1e-5,
+  all(slope_rows > 0.004 & slope_rows < 0.006)
+)
+# The printed means are the midpoints of their 90% CIs.
+stopifnot(all(abs((tab3$lower + tab3$upper) / 2 - tab3$ddqtc) < 0.01))
+```
+
+The packaged model is solved for one typical subject in the placebo and the
+glasdegib period at the same nominal time:
+
+```{r ddqtc-typical}
+mod <- readModelDb("Masters_2021_glasdegib_QTcF")
+mod_typ <- rxode2::zeroRe(mod)
+
+conc_grid <- c(0, 1137, 1592, 2445, 4000)
+typ_ev <- bind_rows(
+  data.frame(CP_GLASDEGIB_NGML = conc_grid, ON_TREATMENT = 1),
+  data.frame(CP_GLASDEGIB_NGML = 0, ON_TREATMENT = 0)
+) |>
+  mutate(
+    id = 1L,
+    time = seq_len(n()),
+    evid = 0L,
+    amt = 0,
+    NTIME = 2,
+    QTC_BL = 400
+  )
+typ_sim <- rxSolve(mod_typ, typ_ev, returnType = "data.frame")
+placebo_dqtc <- typ_sim$QTcF[typ_ev$ON_TREATMENT == 0]
+ddqtc <- typ_sim |>
+  filter(ON_TREATMENT == 1) |>
+  transmute(conc = CP_GLASDEGIB_NGML, ddqtc_model = QTcF - placebo_dqtc)
+
+ddqtc_pub <- data.frame(
+  conc = c(1137, 1592, 2445),
+  ddqtc_pub = c(7.34, (8.41 + 10.71) / 2, 13.72),
+  source = c(
+    "Table 3, therapeutic Cmax",
+    "Discussion, ketoconazole DDI (90% CI 8.41-10.71)",
+    "Table 3, supratherapeutic Cmax"
+  )
+)
+ddqtc_cmp <- ddqtc |>
+  inner_join(ddqtc_pub, by = "conc") |>
+  mutate(diff = ddqtc_model - ddqtc_pub)
+
+ddqtc_cmp |>
+  dplyr::rename(
+    "Glasdegib (ng/mL)" = conc,
+    "DeltaDeltaQTcF, model (ms)" = ddqtc_model,
+    "Published (ms)" = ddqtc_pub,
+    "Source" = source,
+    "Difference (ms)" = diff
+  ) |>
+  knitr::kable(digits = 3)
+
+# A typical solve against printed values rounded to 0.01 ms. The 1592 ng/mL
+# row is independent of the slope back-solve: its CI midpoint is 9.56 ms
+# (the Discussion prints the mean truncated to 9.5).
+stopifnot(all(abs(ddqtc_cmp$diff) < 0.02))
+```
+
+```{r fig4b, fig.cap = "Replicates the mean line of Figure 4B of Masters 2021: typical placebo-adjusted change from baseline in QTcF versus glasdegib concentration. Dashed lines mark the therapeutic (1137 ng/mL) and supratherapeutic (2445 ng/mL) steady-state Cmax."}
+fig4b <- data.frame(conc = seq(0, 4000, by = 50)) |>
+  mutate(ddqtc = 1.791 + 0.00488 * conc)
+stopifnot(abs(max(ddqtc$ddqtc_model) - max(fig4b$ddqtc)) < 1e-8)
+ggplot(fig4b, aes(conc, ddqtc)) +
+  geom_line(colour = "red") +
+  geom_vline(xintercept = c(1137, 2445), linetype = "dashed", colour = "slateblue") +
+  geom_hline(yintercept = c(10, 20), linetype = "dotted") +
+  coord_cartesian(ylim = c(-25, 35)) +
+  labs(x = "Glasdegib plasma concentration (ng/mL)", y = "Placebo-adjusted DeltaQTcF (ms)") +
+  theme_bw()
+```
+
+# Model against the by-time ANCOVA (Table 2)
+
+Table 2 is a separate analysis (ANCOVA of QTcF by time), so it is an
+independent check. At the time of peak concentration (median Tmax 2 h) the
+model prediction at the observed mean Cmax of each dose (Table 1: 1119 and
+2298 ng/mL) should match the largest time-matched glasdegib-placebo
+difference in Table 2.
+
+```{r ancova-check}
+ancova <- data.frame(
+  dose = c("150 mg", "300 mg"),
+  cmax_obs = c(1119, 2298),
+  ancova_2h = c(5.98, 11.06),
+  ancova_3h = c(7.76, 13.43),
+  ancova_4h = c(8.03, 13.41)
+) |>
+  mutate(
+    ancova_peak = pmax(ancova_2h, ancova_3h, ancova_4h),
+    model_at_cmax = 1.791 + 0.00488 * cmax_obs,
+    diff = model_at_cmax - ancova_peak
+  )
+ancova |>
+  select(dose, cmax_obs, ancova_peak, model_at_cmax, diff) |>
+  dplyr::rename(
+    "Dose" = dose,
+    "Mean Cmax, Table 1 (ng/mL)" = cmax_obs,
+    "Largest ANCOVA difference, Table 2 (ms)" = ancova_peak,
+    "Model DeltaDeltaQTcF at mean Cmax (ms)" = model_at_cmax,
+    "Difference (ms)" = diff
+  ) |>
+  knitr::kable(digits = 2)
+# The two analyses agree within about 1 ms at both doses; a slope off by a
+# unit (per microgram instead of per ng) or a dropped treatment intercept
+# would miss by several ms.
+stopifnot(all(abs(ancova$diff) < 1.5))
+```
+
+# Simulated thorough QT study
+
+## Virtual cohort and concentrations
+
+The paper fits no PK model, so concentrations come from the healthy-volunteer
+population PK model of Lin 2020 (`Lin_2020_glasdegib_healthy`). The cohort has
+100 men, each receiving placebo, 150 mg and 300 mg (crossover), with weights
+drawn from a normal distribution with the Table S1 mean and SD and redrawn
+below the 50 kg eligibility limit. Every subject's baseline QTcF is set to
+the 400 ms centering value.
+
+```{r cohort}
+n_sub <- 100
+set.seed(2021)
+draw_wt <- function(n) {
+  wt <- numeric(0)
+  while (length(wt) < n) {
+    x <- rnorm(n, 75.8, 9.86)
+    wt <- c(wt, x[x > 50])
+  }
+  wt[seq_len(n)]
+}
+cohort <- data.frame(subject = seq_len(n_sub), WT = draw_wt(n_sub))
+
+pk_mod <- readModelDb("Lin_2020_glasdegib_healthy")
+pk_obs <- c(0, 0.5, 1, 1.5, 2, 3, 4, 6, 24, 72, 96, 120)
+pk_ev <- bind_rows(lapply(c(150, 300), function(d) {
+  ids <- cohort$subject + if (d == 300) n_sub else 0
+  bind_rows(
+    data.frame(id = ids, time = 0, amt = d, evid = 1L, cmt = "depot"),
+    tidyr::expand_grid(id = ids, time = pk_obs) |>
+      mutate(amt = 0, evid = 0L, cmt = "central")
+  ) |>
+    mutate(dose = d)
+})) |>
+  mutate(subject = (id - 1) %% n_sub + 1) |>
+  left_join(cohort, by = "subject") |>
+  arrange(id, time, desc(evid))
+
+rxode2::rxSetSeed(2021)
+pk_sim <- rxSolve(pk_mod, pk_ev, keep = c("dose", "subject"), returnType = "data.frame")
+```
+
+## PK driver against the observed NCA (Table 1)
+
+```{r pknca}
+pk_conc <- pk_sim |>
+  filter(!is.na(Cc)) |>
+  mutate(treatment = paste(dose, "mg")) |>
+  select(id, treatment, time, Cc)
+pk_dose <- pk_ev |>
+  filter(evid == 1) |>
+  mutate(treatment = paste(dose, "mg")) |>
+  select(id, treatment, time, amt)
+nca <- pk.nca(PKNCAdata(
+  PKNCAconc(pk_conc, Cc ~ time | treatment + id),
+  PKNCAdose(pk_dose, amt ~ time | treatment + id),
+  intervals = data.frame(
+    start = 0, end = Inf, cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE,
+    half.life = TRUE
+  )
+))
+
+# Table 1 reports arithmetic means (median for Tmax).
+nca_sum <- as.data.frame(nca) |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(
+    PPORRES = if (first(PPTESTCD) == "tmax") median(PPORRES, na.rm = TRUE) else mean(PPORRES, na.rm = TRUE),
+    .groups = "drop"
+  )
+nca_ref <- data.frame(
+  treatment = c("150 mg", "300 mg"),
+  cmax = c(1119, 2298),
+  tmax = c(2, 2),
+  aucinf.obs = c(16180, 32420),
+  half.life = c(15.83, 15.52)
+)
+nlmixr2lib::ncaComparisonTable(
+  nca_sum,
+  nca_ref,
+  by = "treatment",
+  units = c(cmax = "ng/mL", tmax = "h", aucinf.obs = "ng*h/mL", half.life = "h")
+) |>
+  knitr::kable(caption = "Lin 2020 healthy-volunteer PK model (100 simulated men per dose) versus the observed glasdegib NCA of the TQT study (Masters 2021 Table 1).")
+
+pk_chk <- nca_sum |>
+  filter(PPTESTCD == "aucinf.obs") |>
+  left_join(nca_ref |> select(treatment, aucinf.obs), by = "treatment")
+# AUCinf depends on CL/F alone, which the two studies share (Table 1 CL/F
+# 10.4 and 10.1 L/h; Lin 2020 CL/F 10.1 L/h at 70 kg).
+stopifnot(all(abs(pk_chk$PPORRES / pk_chk$aucinf.obs - 1) < 0.25))
+```
+
+The Lin 2020 healthy-volunteer model reproduces the exposure (AUCinf) of the
+TQT study, but its peak is about 17% lower and later (median Tmax 3 h against
+2 h) and its terminal half-life longer than in the fasted single doses of this
+study. The simulated concentrations below therefore illustrate the
+concentration-QTc model; they do not reproduce the study's PK.
+
+## Visual predictive check against concentration (Figure 4A)
+
+Each subject's placebo, 150 mg and 300 mg periods are simulated as one
+rxode2 subject, so the random intercept and slope are shared across periods
+as in the paper. Concentrations are taken at the nine ECG times.
+
+```{r qtc-sim}
+ecg_times <- c(0, 0.5, 1, 1.5, 2, 3, 4, 6, 24)
+period_conc <- bind_rows(
+  tidyr::expand_grid(subject = cohort$subject, NTIME = ecg_times) |>
+    mutate(treatment = "Placebo", CP_GLASDEGIB_NGML = 0),
+  pk_sim |>
+    filter(time %in% ecg_times) |>
+    transmute(subject, NTIME = time, treatment = paste(dose, "mg"), CP_GLASDEGIB_NGML = Cc)
+)
+qtc_ev <- period_conc |>
+  mutate(
+    period = match(treatment, c("Placebo", "150 mg", "300 mg")),
+    id = subject,
+    time = (period - 1) * 100 + NTIME,
+    evid = 0L,
+    amt = 0,
+    ON_TREATMENT = as.integer(treatment != "Placebo"),
+    QTC_BL = 400
+  ) |>
+  arrange(id, time)
+
+rxode2::rxSetSeed(20210301)
+qtc_sim <- rxSolve(mod, qtc_ev, keep = c("treatment", "NTIME"), returnType = "data.frame")
+```
+
+```{r fig4a, fig.cap = "Replicates Figure 4A of Masters 2021: simulated DeltaQTcF (points) with the 2.5th, 50th and 97.5th percentiles in concentration bins (lines), placebo records at 0 ng/mL."}
+vpc <- qtc_sim |>
+  mutate(cbin = cut(CP_GLASDEGIB_NGML, c(-Inf, 0, 250, 500, 750, 1000, 1500, 2000, Inf))) |>
+  group_by(cbin) |>
+  summarise(
+    conc = median(CP_GLASDEGIB_NGML),
+    p025 = quantile(sim, 0.025),
+    p50 = median(sim),
+    p975 = quantile(sim, 0.975),
+    .groups = "drop"
+  )
+ggplot(qtc_sim, aes(CP_GLASDEGIB_NGML / 1000, sim)) +
+  geom_point(size = 0.4, alpha = 0.3) +
+  geom_line(data = vpc, aes(conc / 1000, p50), colour = "blue") +
+  geom_line(data = vpc, aes(conc / 1000, p025), colour = "red", linetype = "dashed") +
+  geom_line(data = vpc, aes(conc / 1000, p975), colour = "red", linetype = "dashed") +
+  labs(x = "Glasdegib concentration (ng/mL x 1000)", y = "QTcF change from baseline (ms)") +
+  theme_bw()
+```
+
+The spread of the placebo records is set by the random intercept and the
+residual error alone: SD sqrt(4.0193 + 26.2622) = 5.50 ms around the typical
+placebo time course.
+
+```{r spread-check}
+placebo <- qtc_sim |>
+  filter(treatment == "Placebo") |>
+  left_join(
+    rxSolve(mod_typ, qtc_ev |> filter(treatment == "Placebo"), keep = "NTIME", returnType = "data.frame") |>
+      select(id, time, typical = QTcF),
+    by = c("id", "time")
+  )
+sim_sd <- sd(placebo$sim - placebo$typical)
+c(simulated = sim_sd, expected = sqrt(4.0193 + 26.2622))
+# SD of 900 records from 100 subjects; the random-intercept part rests on 100
+# draws, so the bound allows for sampling error. Dropping the residual error
+# (SD 2.0 ms) or reading the printed variances as SDs (SD 26.6 ms) misses it
+# by far more.
+stopifnot(abs(sim_sd / sqrt(4.0193 + 26.2622) - 1) < 0.15)
+```
+
+## Placebo-adjusted time course (Figure 3 and Table 2)
+
+The individual predictions (`QTcF`, without residual error) of each
+subject's glasdegib and placebo periods are subtracted time point by time
+point and averaged.
+
+```{r ddqtc-time, fig.cap = "Simulated mean placebo-adjusted DeltaQTcF by nominal time (lines) beside the Table 2 ANCOVA least-squares mean differences (points)."}
+ddqtc_time <- qtc_sim |>
+  select(id, NTIME, treatment, QTcF) |>
+  tidyr::pivot_wider(names_from = treatment, values_from = QTcF) |>
+  tidyr::pivot_longer(c("150 mg", "300 mg"), names_to = "treatment", values_to = "active") |>
+  group_by(treatment, NTIME) |>
+  summarise(ddqtc = mean(active - Placebo), .groups = "drop")
+table2 <- data.frame(
+  NTIME = rep(c(0.5, 1, 1.5, 2, 3, 4, 6, 24), 2),
+  treatment = rep(c("150 mg", "300 mg"), each = 8),
+  ancova = c(
+    -0.09, 2.07, 5.17, 5.98, 7.76, 8.03, 5.11, 5.92,
+    0.65, 5.14, 9.84, 11.06, 13.43, 13.41, 10.82, 8.91
+  )
+)
+ggplot(ddqtc_time |> filter(NTIME > 0), aes(NTIME, ddqtc, colour = treatment)) +
+  geom_line() +
+  geom_point(data = table2, aes(y = ancova), shape = 1, size = 2) +
+  labs(x = "Nominal time after dose (h)", y = "Placebo-adjusted DeltaQTcF (ms)", colour = NULL) +
+  theme_bw()
+
+time_cmp <- ddqtc_time |>
+  inner_join(table2, by = c("NTIME", "treatment"))
+time_cmp |>
+  dplyr::rename(
+    "Treatment" = treatment,
+    "Nominal time (h)" = NTIME,
+    "Simulated mean (ms)" = ddqtc,
+    "ANCOVA, Table 2 (ms)" = ancova
+  ) |>
+  knitr::kable(digits = 2)
+
+peaks <- time_cmp |>
+  group_by(treatment) |>
+  summarise(sim_peak = max(ddqtc), ancova_peak = max(ancova), .groups = "drop")
+peaks
+# The PK driver's Cmax is about 17% below the study's, and the simulated peak
+# effect is below the ANCOVA peak by 2-3 ms (about a quarter). A slope per
+# microgram instead of per ng would put it far outside this band; the
+# treatment intercept is pinned by the Table 3 and Table 2 checks above.
+stopifnot(all(peaks$sim_peak < peaks$ancova_peak))
+stopifnot(all(peaks$sim_peak / peaks$ancova_peak > 0.6))
+# Early rise and the 24 h shortfall; each margin is several ms against a
+# sampling error of a few tenths of a ms on a 100-subject mean.
+early <- time_cmp |> filter(NTIME %in% c(0.5, 1))
+late <- time_cmp |> filter(NTIME == 24)
+stopifnot(all(early$ddqtc > early$ancova), all(late$ddqtc < late$ancova))
+```
+
+The simulated effect follows the Lin 2020 concentrations: it rises earlier
+than the ANCOVA estimates (higher at 0.5 and 1 h) and peaks lower, as the PK
+driver's earlier rise and lower Cmax predict. At 24 h the ANCOVA differences
+(5.92 and 8.91 ms) exceed what the linear model gives at the low 24 h
+concentrations.
+
+# Assumptions and deviations
+
+* **Slope.** Supplementary Table S2 and Table 3 print the slope as 0.005 ms per
+  ng/mL. The model uses 0.00488, the value both Table 3 rows imply with the
+  printed treatment intercept (1.791 ms); it reproduces the paper's own
+  model-derived predictions (7.34, 9.56 and 13.72 ms) and lies inside the
+  printed 95% CI (0.004-0.006). With 0.005 the predictions would be 0.1-0.3 ms
+  higher.
+* **Centering value of baseline QTcF.** Equation 1 centers the baseline on the
+  overall mean baseline QTcF, which the paper does not print. The model uses
+  400 ms. A different mean of d ms shifts every DeltaQTcF prediction by
+  -0.126 d ms and leaves DeltaDeltaQTcF unchanged. The Table 2 ANCOVA
+  least-squares means suggest a mean baseline a few ms above 400.
+* **Random effects.** Table S2 prints a variance and an SD for each random
+  effect and no correlation, so the random intercept and slope are
+  uncorrelated. The slope variance is printed as 0.0000; the model uses the
+  square of the printed SD (0.0020^2 = 4e-6).
+* **Nominal time.** `NTIME` = 0 is the reference: the 0 h ECG is modelled as
+  its change from the mean of the -1, -0.5 and 0 h readings. The model bins any
+  supplied value to the nearest of the nine scheduled times.
+* **Treatment intercept.** One coefficient (`JTRT1`) covers both glasdegib doses
+  ('any glasdegib versus placebo', Equation 1 legend).
+* **Sub-models not packaged.** The paper also fits the same LME model to QTcS
+  (population-specific correction, beta = 0.250) and to the change in RR
+  interval. Only the QTcS slope (0.004) and its two DeltaDeltaQTcS predictions
+  (Table 3) are printed, and the RR model appears only as Supplementary Figure
+  S1, so neither can be packaged. The QTcS predictions imply a slope of
+  (11.89 - 6.55) / 1308 = 0.00408 ms per ng/mL.
+* **Simulation inputs.** Concentrations come from `Lin_2020_glasdegib_healthy`,
+  not from this paper; every simulated subject has the 400 ms baseline and
+  weights follow the Table S1 mean and SD.

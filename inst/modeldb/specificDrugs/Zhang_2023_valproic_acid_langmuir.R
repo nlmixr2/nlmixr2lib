@@ -1,6 +1,14 @@
 Zhang_2023_valproic_acid_langmuir <- function() {
   description <- "One-compartment population PK model with first-order absorption for valproic acid in Chinese children with epilepsy (Zhang 2023 Model II, the Langmuir protein-binding model). The disposition is carried on the UNBOUND concentration Cu = central/(V/F) with linear unbound clearance; the observed TOTAL plasma concentration is reconstructed as Cc = Cu + Cb, where the bound concentration follows the single-site Langmuir isotherm Cb = Bm * Cu / (Kd + Cu) with Bm and Kd FIXED to the literature values of Ueshima 2008. Formulation-specific absorption rate constants FIXED from the literature (syrup 2.64 1/h reference, conventional tablet 1.57 1/h, sustained-release tablet 0.46 1/h). One of five protein-binding non-linearity strategies the authors compare; see modellib('Zhang_2023_valproic_acid_nonsaturable') for the linear non-saturable extension the authors ultimately preferred."
-  reference <- "Zhang L, Liu M, Qin W, Shi D, Mao J, Li Z. Modeling the protein binding non-linearity in population pharmacokinetic model of valproic acid in children with epilepsy: a systematic evaluation study. Front Pharmacol. 2023;14:1228641. doi:10.3389/fphar.2023.1228641. PMID 37860114. Model II binding isotherm from Eq. 4 with Kd and Bm quoted from Ueshima S, et al. (2008); parameter estimates from Supplementary Table S3."
+  reference <- paste(
+    "Zhang L, Liu M, Qin W, Shi D, Mao J, Li Z. Modeling the protein binding",
+    "non-linearity in population pharmacokinetic model of valproic acid in",
+    "children with epilepsy: a systematic evaluation study. Front Pharmacol.",
+    "2023;14:1228641. doi:10.3389/fphar.2023.1228641. PMID 37869748. Model II",
+    "binding isotherm from Eq. 4 with Kd and Bm quoted from Ueshima S, et al.",
+    "(2008); parameter estimates from Supplementary Table S3.",
+    sep = " "
+  )
   vignette <- "Zhang_2023_valproic_acid_protein_binding"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
@@ -75,8 +83,8 @@ Zhang_2023_valproic_acid_langmuir <- function() {
     # respectively". Oral syrup is the reference formulation.
     # ----------------------------------------------------------------
     lka <- fixed(log(2.64)); label("Absorption rate constant, oral syrup reference (1/h)")            # Zhang 2023 Supplementary Table S3 footnote (syrup Ka = 2.64 1/h)
-    e_form_tablet_ka <- fixed(log(1.57 / 2.64)); label("Log-ratio shift on Ka for conventional tablet vs syrup") # Zhang 2023 Supplementary Table S3 footnote (conventional tablet Ka = 1.57 1/h)
-    e_form_vpa_sr_ka <- fixed(log(0.46 / 2.64)); label("Log-ratio shift on Ka for sustained-release tablet vs syrup") # Zhang 2023 Supplementary Table S3 footnote (SR tablet Ka = 0.46 1/h)
+    e_form_tablet_ka <- fixed(log(1.57 / 2.64)); label("Log-ratio shift on Ka for conventional tablet vs syrup (unitless)") # Zhang 2023 Supplementary Table S3 footnote (conventional tablet Ka = 1.57 1/h)
+    e_form_vpa_sr_ka <- fixed(log(0.46 / 2.64)); label("Log-ratio shift on Ka for sustained-release tablet vs syrup (unitless)") # Zhang 2023 Supplementary Table S3 footnote (SR tablet Ka = 0.46 1/h)
 
     # ----------------------------------------------------------------
     # Structural parameters (Zhang 2023 Supplementary Table S3, "Model
@@ -114,7 +122,7 @@ Zhang_2023_valproic_acid_langmuir <- function() {
     # Residual error - combined proportional + additive, on the TOTAL
     # plasma concentration (the measured quantity).
     # ----------------------------------------------------------------
-    propSd <- 0.125; label("Proportional residual SD (fraction; 12.5%)")  # Zhang 2023 Supplementary Table S3 Model II (residual error 12.5%, 11.2% RSE)
+    propSd <- 0.125; label("Proportional residual SD; 12.5% (fraction)")  # Zhang 2023 Supplementary Table S3 Model II (residual error 12.5%, 11.2% RSE)
     addSd  <- 4.3;   label("Additive residual SD (mg/L)")                 # Zhang 2023 Supplementary Table S3 Model II (residual error 4.3 mg/L, 37.3% RSE)
   })
 

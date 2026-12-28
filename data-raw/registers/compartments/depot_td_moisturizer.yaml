@@ -1,0 +1,15 @@
+names:
+- depot_td_moisturizer
+role: Skin-surface (vulvar) reservoir holding the volatile organic compound resident
+  in a feminine moisturizer, draining by first-order penetration across the skin at
+  `Kp/l`. Remains on the skin for 23.9 h without a 4-h reset. Member of the `depot_td_<source>`
+  sub-family of `depot_td`.
+source_aliases:
+- alias: M_product_moisturizer
+  note: '`M_product_moisturizer` -- Lin 2025 (published R code, `PBTK_model`; `dM_product_moisturizer
+    <- -K_p/l*M_product_moisturizer`).'
+  from: bullet
+example_models: Lin_2025_pcymene_pbtk.R
+notes: See `depot_td_pad`.
+gloss: canonical transdermal skin-surface depot, feminine-moisturizer source
+section: Depot dosing-route compartments

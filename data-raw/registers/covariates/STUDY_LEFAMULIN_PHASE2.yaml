@@ -1,0 +1,24 @@
+names:
+- STUDY_LEFAMULIN_PHASE2
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in the Phase 2 acute bacterial skin and skin structure
+  infection study (n = 129) of the pooled lefamulin popPK model-building dataset;
+  0 = otherwise. Paired with `STUDY_LEFAMULIN_PHASE1`; both indicators 0 selects the
+  Phase 3 CABP studies. Shifts clearance, distributional clearance to the first peripheral
+  compartment, and the first peripheral volume.
+reference_category: 0 with `STUDY_LEFAMULIN_PHASE1` also 0 (Phase 3 community-acquired
+  bacterial pneumonia studies).
+source_aliases:
+- alias: PHASE
+  note: derived per subject from the integer `PHASE` column of the pooled dataset
+    (`PHASE == 2` -> 1).
+  from: header
+example_models:
+- Bian_2024_lefamulin_original_ppb.R
+- Bian_2024_lefamulin_higher_ppb.R
+notes: Specific scope; see `STUDY_LEFAMULIN_PHASE1` for the full family rationale
+  and the pair-of-indicators convention.
+gloss: canonical for Bian 2024 lefamulin phase 2 study cohort indicator
+section: Formulation / assay / study

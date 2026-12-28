@@ -47,6 +47,7 @@ Moein_2025_etrolizumab <- function() {
   # compartment role. See the model() block for why an ODE state is the
   # right vehicle.
   paper_specific_compartments <- c("tssd")
+  paper_specific_parameters <- c("logitmaxred")
 
   compartmentData <- list(
     depot = list(analyte = "etrolizumab", units = "mg", specimen = "administration site", verified = TRUE),
@@ -127,7 +128,7 @@ Moein_2025_etrolizumab <- function() {
     ),
     SCORE_SESCD = list(
       description = "Baseline Simple Endoscopic Score for Crohn's Disease (SES-CD)",
-      units = "(score, 0-56)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
       notes = paste0(
@@ -138,14 +139,16 @@ Moein_2025_etrolizumab <- function() {
         "value so the effect cancels, and the Figure 1 percentiles for ",
         "this row are computed over CD patients alone. Set ",
         "SCORE_SESCD = 12 for UC subjects to reproduce the published ",
-        "model. Higher endoscopic severity raises clearance."
+        "model. Higher endoscopic severity raises clearance.",
+        " Units: 0-56."
       ),
       source_name = "SES-CD"
     ),
     ADA_TITER = list(
       description = "Time-varying antidrug antibody titer, cumulative maximum carried forward",
-      units = "(titer units)",
+      units = "(reciprocal dilution)",
       type = "continuous",
+      negative_value = 0,
       reference_category = NULL,
       notes = paste0(
         "Exponential effect on CL: exp(theta * ADA_TITER), i.e. centered ",
@@ -158,7 +161,8 @@ Moein_2025_etrolizumab <- function() {
         "convention as the predecessor Moein_2022_etrolizumab, and ",
         "distinct from the reciprocal-dilution convention where ",
         "negatives are coded 1). The effect is minimal: 3.5% higher CL ",
-        "per titer unit."
+        "per titer unit.",
+        " Units: titer units."
       ),
       source_name = "ADAT"
     ),
@@ -332,7 +336,7 @@ Moein_2025_etrolizumab <- function() {
     lvc         <- log(2.78);    label("Central volume of distribution for a 70 kg reference patient (L)")        # Table 1: Vc = 2.78 L (RSE 5.00%)
     lvp         <- log(1.73);    label("Peripheral volume of distribution for a 70 kg reference patient (L)")     # Table 1: Vp = 1.73 L (RSE 9.85%)
     lq          <- log(0.489);   label("Intercompartmental clearance for a 70 kg reference patient (L/day)")       # Table 1: Q = 0.489 L/day (RSE 10.4%)
-    logitfdepot <- logit(0.743); label("SC bioavailability of the reference UC left-sided-colitis patient (unitless logit)") # Table 1: F = 0.743 (RSE 7.48%); covariates on F act on this logit scale per footnote g
+    logitfdepot <- logit(0.743); label("SC bioavailability of the reference UC left-sided-colitis patient; logit scale (unitless)") # Table 1: F = 0.743 (RSE 7.48%); covariates on F act on this logit scale per footnote g
 
     # ------------------------------------------------------------------
     # Time-dependent clearance (Equation 1 / Table 1 footnote c):
@@ -341,8 +345,8 @@ Moein_2025_etrolizumab <- function() {
     # scale, matching the predecessor model and letting its IIV (also
     # reported on the logit scale) attach directly.
     # ------------------------------------------------------------------
-    logitmaxred <- logit(0.220); label("Maximum fractional reduction of CL over time (unitless logit)")          # Table 1: Maxred = 0.220 (RSE 3.52%); Results 95% CI 0.205-0.235
-    lonset      <- log(3.45);    label("Half-life of the time-dependent CL change (weeks)")                    # Table 1: Onset = 3.45 weeks (RSE 9.03%); Results 95% CI 2.84-4.04 weeks
+    logitmaxred <- logit(0.220); label("Maximum fractional reduction of CL over time; logit scale (unitless)")          # Table 1: Maxred = 0.220 (RSE 3.52%); Results 95% CI 0.205-0.235
+    lcl_exp_thalf      <- log(3.45);    label("Half-life of the time-dependent CL change (week)")                    # Table 1: Onset = 3.45 weeks (RSE 9.03%); Results 95% CI 2.84-4.04 weeks
 
     # ------------------------------------------------------------------
     # Allometric exponents on body weight, reference 70 kg
@@ -361,11 +365,11 @@ Moein_2025_etrolizumab <- function() {
     # single exponential form for all of them:
     #   CovEff = exp(theta * (Cov - Cov_ref))
     # ------------------------------------------------------------------
-    e_alb_cl   <- -0.0260;  label("Albumin effect on CL, exp(theta * (ALB - 41)) (per g/L)")                            # Table 1: Albumin on CL = -0.0260 (RSE 7.46%); Results '2.6% per g/L'
-    e_crp_cl   <-  0.0748;  label("log-CRP effect on CL, exp(theta * (log(CRP) - log(5.47))) (per natural-log unit CRP)")   # Table 1: Log(CRP) on CL = 0.0748 (RSE 7.23%); Results '7.8% per log unit', = exp(0.0748)
-    e_crcl_cl  <-  0.00202; label("GFR effect on CL, exp(theta * (CRCL - 94.9)) (per mL/min/1.73 m^2)")                 # Table 1: GFR on CL = 0.00202 (RSE 15.2%); Results '0.2% per mL/min/1.73 m2'
-    e_sescd_cl <-  0.00656; label("SES-CD effect on CL, exp(theta * (SCORE_SESCD - 12)) (per score point)")             # Table 1: SES-CD on CL = 0.00656 (RSE 22.8%); Results '0.7% per unit score'
-    e_adat_cl  <-  0.0342;  label("ADA titer effect on CL, exp(theta * ADA_TITER) (per titer unit)")                    # Table 1: ADAT on CL = 0.0342 (RSE 16.9%); Results '3.5% per titer unit'
+    e_alb_cl   <- -0.0260;  label("Albumin effect on CL, exp(theta * (ALB - 41)) (1/(g/L))")                            # Table 1: Albumin on CL = -0.0260 (RSE 7.46%); Results '2.6% per g/L'
+    e_crp_cl   <-  0.0748;  label("log-CRP effect on CL, exp(theta * (log(CRP) - log(5.47))); per natural-log unit CRP (unitless)")   # Table 1: Log(CRP) on CL = 0.0748 (RSE 7.23%); Results '7.8% per log unit', = exp(0.0748)
+    e_crcl_cl  <-  0.00202; label("GFR effect on CL, exp(theta * (CRCL - 94.9)) (1/(mL/min/1.73 m^2))")                 # Table 1: GFR on CL = 0.00202 (RSE 15.2%); Results '0.2% per mL/min/1.73 m2'
+    e_sescd_cl <-  0.00656; label("SES-CD effect on CL, exp(theta * (SCORE_SESCD - 12)); per score point (unitless)")             # Table 1: SES-CD on CL = 0.00656 (RSE 22.8%); Results '0.7% per unit score'
+    e_adat_cl  <-  0.0342;  label("ADA titer effect on CL, exp(theta * ADA_TITER); per titer unit (unitless)")                    # Table 1: ADAT on CL = 0.0342 (RSE 16.9%); Results '3.5% per titer unit'
 
     # ------------------------------------------------------------------
     # Categorical covariate effect on CL. Table 1 footnote g reports a
@@ -382,8 +386,8 @@ Moein_2025_etrolizumab <- function() {
     #   expit(logit(0.743) - 0.244) = 0.693  (UC, not left-sided)
     #   expit(logit(0.743) - 0.314) = 0.678  (CD)
     # ------------------------------------------------------------------
-    e_ucother_fdepot <- -0.244; label("UC-not-left-sided-colitis shift in logit(F) vs UC left-sided colitis (unitless logit)")          # Table 1: UC not left-sided colitis on F = -0.244 (RSE 33.8%); yields F = 0.693
-    e_cd_fdepot      <- -0.314; label("Crohn's disease shift in logit(F) vs UC left-sided colitis (unitless logit)")                    # Table 1: CD indication on F = -0.314 (RSE 24.2%); yields F = 0.678
+    e_ucother_fdepot <- -0.244; label("UC-not-left-sided-colitis shift in logit(F) vs UC left-sided colitis (unitless)")          # Table 1: UC not left-sided colitis on F = -0.244 (RSE 33.8%); yields F = 0.693
+    e_cd_fdepot      <- -0.314; label("Crohn's disease shift in logit(F) vs UC left-sided colitis (unitless)")                    # Table 1: CD indication on F = -0.314 (RSE 24.2%); yields F = 0.678
 
     # NOTE: Table 1's fourth covariate family -- the phase I/II
     # fractional change of -0.230 on the OVERALL residual error -- has
@@ -395,8 +399,8 @@ Moein_2025_etrolizumab <- function() {
     # Between-subject variability. Table 1 reports each term on the
     # scale of the transform its parameter carries, and the note block
     # under Table 1 is explicit about which scale that is:
-    #   - CL, Vtot, ka  -> approximate CV of a log-normal parameter, so
-    #     the variance on the estimation (log) scale is log(1 + CV^2).
+    #   - CL, Vtot, ka  -> "expressed as approximate coefficient of variation
+    #     (CV)" (Results), i.e. the SD of the eta, so the variance is CV^2.
     #   - F, Maxred     -> SD on the LOGIT scale (footnote h), so the
     #     variance is the reported SD squared, with no back-transform.
     #
@@ -410,10 +414,10 @@ Moein_2025_etrolizumab <- function() {
     # CL and Maxred are correlated (Table 1: cor(CL,Maxred) = 0.263), so
     # they share a 2x2 block. The off-diagonal is the covariance implied
     # by that correlation and the two SDs:
-    #   0.263 * sqrt(log(1 + 0.232^2)) * 0.784
+    #   0.263 * 0.232 * 0.784
     etalcl + etalogitmaxred ~ c(
-      log(1 + 0.232^2),
-      0.263 * sqrt(log(1 + 0.232^2)) * 0.784, 0.784^2
+      0.232^2,
+      0.263 * 0.232 * 0.784, 0.784^2
     )
 
     # A SINGLE eta on total volume. Table 1 footnote i: "IIV for Vtot,
@@ -422,9 +426,9 @@ Moein_2025_etrolizumab <- function() {
     # random effect, so `etalvc` is deliberately reused on both volumes
     # in model() rather than declaring a second, perfectly-correlated
     # eta (which would be singular and would fail Cholesky).
-    etalvc ~ log(1 + 0.132^2)                # Table 1: IIV Vtot CV = 0.132 (RSE 13.3%, shrinkage 71.2%)
+    etalvc ~ 0.132^2                # Table 1: IIV Vtot CV = 0.132 (RSE 13.3%, shrinkage 71.2%)
 
-    etalka ~ log(1 + 0.336^2)                # Table 1: IIV ka CV = 0.336 (RSE 14.4%, shrinkage 65.7%)
+    etalka ~ 0.336^2                # Table 1: IIV ka CV = 0.336 (RSE 14.4%, shrinkage 65.7%)
 
     etalogitfdepot ~ 0.681^2                 # Table 1: IIV F = 0.681, an SD on the logit scale per footnote h
 
@@ -462,8 +466,8 @@ Moein_2025_etrolizumab <- function() {
     # depot / central / peripheral1 compartment ordering.
     # ==================================================================
     maxred       <- expit(logitmaxred + etalogitmaxred)
-    onset        <- exp(lonset)
-    td_cl_factor <- 1 - maxred * (1 - exp(-log(2) / (onset * 7) * tssd))
+    cl_exp_thalf        <- exp(lcl_exp_thalf)
+    td_cl_factor <- 1 - maxred * (1 - exp(-log(2) / (cl_exp_thalf * 7) * tssd))
 
     # Covariate effects on CL: exponential for the continuous set
     # (Table 1 footnote d), fractional for the categorical one

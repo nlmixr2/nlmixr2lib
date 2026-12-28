@@ -71,14 +71,14 @@ there is no supplement-only or author-correspondence value in this model.
 |----------------------|-------|-----------------|
 | `lcl` (CL) | 5.33 L/(h.kg) | Table 1, RSE 11% |
 | `lka` (ka) | 71.3 1/h | Table 1, RSE 39% |
-| `lvcNeu` (Vneu) | 2.19 L/kg | Table 1, RSE 18% |
-| `lvcInt` (Vint) | 2.46 L/kg | Table 1, **Fixed** (Results: interpolated on median white-blood-cell counts) |
-| `lvcCom` (Vcom) | 3.40 L/kg | Table 1, RSE 18% |
+| `lvc_neu` (Vneu) | 2.19 L/kg | Table 1, RSE 18% |
+| `lvc_int` (Vint) | 2.46 L/kg | Table 1, **Fixed** (Results: interpolated on median white-blood-cell counts) |
+| `lvc_com` (Vcom) | 3.40 L/kg | Table 1, RSE 18% |
 | `lv_elf` (VELF) | 0.0554 L/kg | Table 1, RSE 23% |
 | `lv_lung` (VL2) | 9.27 L/kg | Table 1, RSE 26% |
 | `lq_elf` (Q) | 0.385 L/(h.kg) | Table 1, RSE 19% |
 | `lq_elf_lung` (Q2) | 2.48 L/(h.kg) | Table 1, RSE 13% |
-| `lkgrowth` (kgrowth) | 0.372 1/h | Table 1, RSE 11% |
+| `lkgrow` (kgrowth) | 0.372 1/h | Table 1, RSE 11% |
 | `lkdeath` (kdeath) | 0.179 1/h | Table 1, **Fixed** |
 | `lbmax` (Bmax) | 9.59 log10 CFU/lung | Table 1, **Fixed** to the median neutropenic control count at 26 h |
 | `irNeu` (IRneu) | 0 1/h | Table 1, **Fixed** (not differentiable from kgrowth) |
@@ -87,7 +87,7 @@ there is no supplement-only or author-correspondence value in this model.
 | `lemax` (Emax) | 0.934 1/h | Table 1, RSE 14% |
 | `lec50` (EC50) | 1.62 mg/L | Table 1, RSE 18% |
 | `fu` | 0.81 | Materials and Methods, "PKPD modeling" (cited to reference 19) |
-| `linocNeu` / `linocInt` / `linocCom` | 7.56 / 7.80 / 7.52 log10 CFU/lung | Results, "Mouse PD experiments and PKPD modeling"; **Fixed** (observed control medians at 2 h post-infection) |
+| `linoc_neu` / `linoc_int` / `linoc_com` | 7.56 / 7.80 / 7.52 log10 CFU/lung | Results, "Mouse PD experiments and PKPD modeling"; **Fixed** (observed control medians at 2 h post-infection) |
 | `expSd` (RESPlasma) | 0.816 | Table 1, RSE 17% -- see Errata on the transposed rows |
 | `expSd_Celf` (RESELF) | 0.738 | Table 1, RSE 22% -- see Errata on the transposed rows |
 | `addSd_cfu` (RESPD) | 0.623 log10 CFU/lung | Table 1, RSE 14% |
@@ -398,7 +398,7 @@ match, which is exactly the paper's simulation setting.
 
 ```{r sim-inoculum}
 INOC_SIM <- c(
-  linocNeu = log(10^7.5), linocInt = log(10^7.5), linocCom = log(10^7.5)
+  linoc_neu = log(10^7.5), linoc_int = log(10^7.5), linoc_com = log(10^7.5)
 )
 
 solve_arms_sim <- function(events) {
@@ -953,8 +953,7 @@ stopifnot(
 * **`kdig` is not independently identified.** The Results state that the
   digestion rate "was not significantly different from `kphag`" and Table 1 has
   no `kdig` row, so the model writes `kdig <- kphag` as a derived local rather
-  than carrying a parameter the paper never estimated (operator ruling, sidecar
-  `oare_PMC13041408` q2).
+  than carrying a parameter the paper never estimated (maintainer ruling).
 * **Model time zero is 2 h after infection.** That is both the start of
   treatment and the time at which the initial susceptible counts apply. Figures
   3 and 4 above shift the x-axis by 2 h so it reads as time after infection, to
@@ -962,12 +961,13 @@ stopifnot(
   time.
 * **Simulation inoculum.** Figures 5 and 6 use the paper's uniform simulation
   inoculum of 7.5 log10 CFU/lung across all three immune states, applied by
-  overriding `linocNeu` / `linocInt` / `linocCom` at solve time. Figures 3 and 4
+  overriding `linoc_neu` / `linoc_int` / `linoc_com` at solve time. Figures 3 and 4
   use the model's built-in state-specific medians (7.56 / 7.80 / 7.52), which is
   the setting the model was estimated under.
 * **Figure 6's design is recovered from the figure legend, not from the
   Methods.** The Methods cite only "a literature design (28)", and reference 28
-  is not on disk. The legend of Figure 6 states the design outright -- dosing
+  was not available when this model was built. The legend of Figure 6 states
+  the design outright -- dosing
   intervals q3h / q6h / q12h / q24h, daily doses 0 / 400 / 800 / 1,600 mg/kg --
   and that is what this vignette simulates. Two independent checks corroborate
   it: the fAUC/MIC axis maximum lands at 7,590 against the paper's roughly
@@ -985,13 +985,12 @@ stopifnot(
   `E0`, `PDmax`, `H` and `Index50` are not tabulated anywhere in the paper, so
   they are not carried in the model file -- only the Figure 6 R-squared values
   are checkable.
-* **`IMMUNE_STATE` is a newly registered canonical covariate.** Ratified with
-  this extraction (sidecar `oare_PMC13041408` q3); see
-  `inst/references/covariate-columns.md`.
+* **`IMMUNE_STATE` is a newly registered canonical covariate.** Ratified by the
+  maintainers with this extraction; see `inst/references/covariate-columns.md`.
 * **`kphag` was broadened, and `lv_lung` / `lq_elf_lung` newly registered.** The
   register previously reserved `kphag` for the threshold-gated TMDD form; the
   ungated bacterial-phagocytosis case is now covered by the same canonical
-  (sidecar `oare_PMC13041408` q1). `lv_lung` and `lq_elf_lung` are well-formed
+  (maintainer decision). `lv_lung` and `lq_elf_lung` are well-formed
   members of the existing `lv_<compartment>` and `lq_<destination>` families.
 * **Multi-endpoint event tables select the endpoint with `dvid`, not `cmt`.**
   With three endpoints rxode2 requires every observation row to identify an

@@ -43,8 +43,8 @@ Per-parameter origin is recorded as in-file comments alongside each `ini()` entr
 | `lvp`                | log(7.39)   | Table 2 theta_V2 = 7.39 L (SE 1.08) |
 | `lq2`                | log(12.5)   | Table 2 theta_Q3 = 12.5 L/h (SE 1.22) |
 | `lvp2`               | log(225)    | Table 2 theta_V3 = 225 L (SE 46.2) |
-| `etalcl`             | 0.1478      | Table 2 omega_CL  = 39.9% CV; log(1 + 0.399^2) |
-| `etalvc`             | 0.0673      | Table 2 omega_V1  = 26.4% CV; log(1 + 0.264^2) |
+| `etalcl`             | 0.1477      | Table 2 omega_CL  = 39.9% CV; log(1 + 0.399^2) |
+| `etalvc`             | 0.0674      | Table 2 omega_V1  = 26.4% CV; log(1 + 0.264^2) |
 | `propSd`             | 0.268       | Table 2 sigma     = 26.8% CV; "proportional model" (Methods) |
 | `lmtt`               | log(113)    | Table 3 theta_MTT    = 113 h (SE 4.62) |
 | `lslope`             | log(17.9)   | Table 3 theta_SLOPE  = 17.9 1/(mg/L) (SE 1.75) |
@@ -53,7 +53,7 @@ Per-parameter origin is recorded as in-file comments alongside each `ini()` entr
 | `lip0`               | log(5.19)   | Table 3 theta_IP0    = 5.19 x 10^9 cells/L (SE 1.51) |
 | `e_aag_slope`        | -1.38       | Table 3 theta_gamma2 = -1.38 (SE 0.287) |
 | `etalmtt`            | 0.01225     | Table 3 omega_MTT    = 11.1% CV; log(1 + 0.111^2) |
-| `etalslope`          | 0.3818      | Table 3 omega_SLOPE  = 68.2% CV; log(1 + 0.682^2) |
+| `etalslope`          | 0.3819      | Table 3 omega_SLOPE  = 68.2% CV; log(1 + 0.682^2) |
 | `etalip0`            | 0.7930      | Table 3 omega_IP0    = 110% CV;  log(1 + 1.10^2) |
 | `addSd_ANC`          | 0.291       | Table 3 sigma        = 29.1% CV; Appendix I `Y = F * EXP(ERR(1))` (lognormal) |
 | AGP normalisation    | 0.94 g/L    | Appendix I `AGPm = 94` (mg/dL); Table 1 reports the cohort median as 90 mg/dL |
@@ -125,7 +125,8 @@ build_subject_events <- function(subj_id, AAG_val, NEUT_val) {
       id   = subj_id,
       time = t_pk,
       evid = 0L,
-      cmt  = "Cc",
+      cmt  = "central",
+      dvid = 1L,
       amt  = NA_real_,
       rate = NA_real_
     ),
@@ -133,7 +134,8 @@ build_subject_events <- function(subj_id, AAG_val, NEUT_val) {
       id   = subj_id,
       time = t_anc,
       evid = 0L,
-      cmt  = "ANC",
+      cmt  = "circ",
+      dvid = 2L,
       amt  = NA_real_,
       rate = NA_real_
     )
@@ -298,6 +300,6 @@ No corresponding published ANC NCA values exist for direct comparison; the paper
 - **Lognormal residual error encoding.** The Appendix I $ERROR block is `Y = F * EXP(ERR(1))`. We map this directly onto nlmixr2's `ANC ~ lnorm(addSd)` form with `addSd = sigma_PD/100 = 0.291`, i.e. the SD on the log scale. The paper labels the value as "CV%", which under the small-CV approximation matches the log-normal SD; the exact log-scale SD given a true 29.1% CV would be `sqrt(log(1 + 0.291^2)) = 0.286`, a difference of < 2%.
 - **Per-subject body weight.** Table 1 does not report body weight or BSA. The vignette assumes BSA = 1.6 m^2 (a Japanese-population-typical value) for the dose-in-mg conversion (60 mg/m^2 * 1.6 m^2 = 96 mg). The model itself does not use body weight as a covariate, so this assumption affects only the visualisation, not parameter values.
 - **Baseline ANC distribution for the virtual cohort.** Ozawa 2007 does not tabulate a per-subject baseline-ANC distribution. The vignette uses a clinically-reasonable mean of 5.0 x 10^9/L with SD 1.3, clipped at 1.5; this is for visualisation only -- in production use, supply per-subject baseline ANC via the `NEUT` covariate column.
-- **`input` and `circ` compartment names.** The compartment name `input` is non-canonical (the library's blessed names are `central`, `peripheral1`, `peripheral2`, `effect`, the chain prefixes `transit<n>` / `precursor<n>` / `lat<n>`, and TMDD / ADC / metabolite forms); it is retained because Ozawa 2007 names the compartment "Input" throughout the paper and equations and renaming would obscure the source-trace. `circ` is also non-canonical but matches the established Friberg-family convention in `Friberg_2002_paclitaxel.R` and `Netterberg_2017_docetaxel.R`. The proliferating and three transit compartments are mapped onto the canonical `precursor<n>` chain (precursor1 = Prol, precursor2..4 = Transit1..3) per the same Friberg-family convention. `checkModelConventions()` flags `input` and `circ` as deviations; both deviations are intentional and documented here per Phase 5 of the extraction skill.
+- **`input` and `circ` compartment names.** The compartment name `input` is non-canonical (the library's blessed names are `central`, `peripheral1`, `peripheral2`, `effect`, the chain prefixes `transit<n>` / `precursor<n>` / `lat<n>`, and TMDD / ADC / metabolite forms); it is retained because Ozawa 2007 names the compartment "Input" throughout the paper and equations and renaming would obscure the source-trace. `circ` is also non-canonical but matches the established Friberg-family convention in `Friberg_2002_paclitaxel.R` and `Netterberg_2017_docetaxel.R`. The proliferating and three transit compartments are mapped onto the canonical `precursor<n>` chain (precursor1 = Prol, precursor2..4 = Transit1..3) per the same Friberg-family convention. `checkModelConventions()` flags `input` and `circ` as deviations; both deviations are intentional and documented here.
 - **PK and PD parameter coupling.** Ozawa 2007 fitted the PK and PD layers in two sequential NONMEM runs (the Appendix I control stream is the PD-only run, with per-subject Bayesian posthoc PK estimates `CL V1 Q2 V2 Q3 V3` carried as input columns). This nlmixr2 model reproduces both layers as a single joint typical-value system so that simulation propagates both PK and PD variability in one solve. The IIV reported separately in Tables 2 and 3 are encoded together in `ini()`; the resulting joint covariance matrix is block-diagonal between PK etas (CL, V1) and PD etas (MTT, SLOPE, IP0) because the original analyses estimated no cross-block correlations.
 - **Model-only covariates.** Ozawa 2007 tested a wide range of patient-factor covariates (age, albumin, BSA, creatinine clearance, total bilirubin, AGP, platelets, sex, performance status, prior chemotherapy) on the three PD parameters with IIV. Only AGP on SLOPE survived backward elimination at p < 0.001 (Methods); the model file therefore exposes only `AAG` and `NEUT` as covariates.

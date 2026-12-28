@@ -103,7 +103,7 @@ section (prose only, no separate table).
 | `e_wt_vc`               | +0.0181 per kg            | Table 4 row 'Body weight' on V: +0.0181 per 1 kg deviation from 70 |
 | `e_wt_cl_gluc` (power)  | 1.01                      | Results LTG-glu paragraph 1: power exponent 1.01 on weight |
 | `e_crcl_cl_gluc`        | +0.00759 per mL/min       | Results LTG-glu paragraph 1: -0.759% per 1 mL/min decrease in CLcr |
-| `etalka` (omega^2)      | log(1 + 0.711^2) = 0.4090 | Table 4 row 'IIV Ka (%)': 71.1 |
+| `etalka` (omega^2)      | log(1 + 0.711^2) = 0.4091 | Table 4 row 'IIV Ka (%)': 71.1 |
 | `etalcl` (omega^2)      | log(1 + 0.331^2) = 0.1040 | Table 4 row 'IIV CL (%)': 33.1 |
 | `etalvc` (omega^2)      | log(1 + 0.301^2) = 0.0867 | Table 4 row 'IIV V (%)': 30.1 |
 | `etalcl_gluc` (omega^2) | log(1 + 0.417^2) = 0.1603 | Results LTG-glu paragraph 1: 'Unexplained IIV on CL_LTG-glu was 41.7%' |
@@ -188,14 +188,15 @@ make_arm <- function(n, arm_label,
     dplyr::mutate(amt = amt_per_dose)
   obs_grid <- c(0, seq(last_dose_time + 0.25, last_dose_time + tau_h,
                        by = 0.5))
-  # Setting `cmt = "Cc"` on observation rows is enough for this two-output
-  # model: rxode2 computes both Cc and Cc_gluc at every solve step and
-  # returns both columns in the simulation output. See the Abduljalil 2009
-  # clarithromycin vignette for the same pattern.
+  # Observation rows on the parent central ODE state with dvid = 1 (Cc, the
+  # first ~ line) are enough for this two-output model: rxode2 computes both
+  # Cc and Cc_gluc at every solve step and returns both columns in the
+  # simulation output.
   obs <- tidyr::crossing(id = base$id, time = obs_grid) |>
     dplyr::mutate(evid = 0L,
                   amt  = 0,
-                  cmt  = "Cc") |>
+                  cmt  = "central",
+                  dvid = 1L) |>
     dplyr::left_join(base, by = "id")
   dplyr::bind_rows(doses, obs) |>
     dplyr::arrange(id, time, dplyr::desc(evid))
@@ -310,19 +311,19 @@ pk_conc_parent <- sim_typ |>
   dplyr::filter(time >= last_dose_time,
                 time <= last_dose_time + tau_h) |>
   dplyr::mutate(time = time - last_dose_time) |>
-  dplyr::select(id, time, Cc, arm, WT, CRCL) |>
-  dplyr::filter(!is.na(Cc))
+  dplyr::select(id, time, Cc, arm, WT, CRCL)
+stopifnot(!anyNA(pk_conc_parent$Cc))
 
 # Guarantee a time = 0 row per (id, arm) so PKNCA anchors AUC at t = 0.
 pk_conc_parent <- dplyr::bind_rows(
   pk_conc_parent,
   pk_conc_parent |>
     dplyr::distinct(id, arm) |>
-    dplyr::mutate(time = 0)
+    dplyr::mutate(time = 0, Cc = 0)
 ) |>
   dplyr::distinct(id, arm, time, .keep_all = TRUE) |>
-  dplyr::arrange(id, arm, time) |>
-  dplyr::mutate(Cc = dplyr::coalesce(Cc, 0))
+  dplyr::arrange(id, arm, time)
+stopifnot(!anyNA(pk_conc_parent$Cc))
 
 pk_dose_parent <- pk_conc_parent |>
   dplyr::distinct(id, arm) |>
@@ -364,18 +365,18 @@ pk_conc_gluc <- sim_typ |>
                 time <= last_dose_time + tau_h) |>
   dplyr::mutate(time = time - last_dose_time) |>
   dplyr::select(id, time, Cc_gluc, arm, WT, CRCL) |>
-  dplyr::filter(!is.na(Cc_gluc)) |>
   dplyr::rename(Cc = Cc_gluc)
+stopifnot(!anyNA(pk_conc_gluc$Cc))
 
 pk_conc_gluc <- dplyr::bind_rows(
   pk_conc_gluc,
   pk_conc_gluc |>
     dplyr::distinct(id, arm) |>
-    dplyr::mutate(time = 0)
+    dplyr::mutate(time = 0, Cc = 0)
 ) |>
   dplyr::distinct(id, arm, time, .keep_all = TRUE) |>
-  dplyr::arrange(id, arm, time) |>
-  dplyr::mutate(Cc = dplyr::coalesce(Cc, 0))
+  dplyr::arrange(id, arm, time)
+stopifnot(!anyNA(pk_conc_gluc$Cc))
 
 conc_obj_gluc <- PKNCA::PKNCAconc(
   pk_conc_gluc, Cc ~ time | arm + id,
@@ -524,7 +525,7 @@ knitr::kable(
   to the internal log-normal variance via omega^2 = log(1 + CV^2)
   so the simulated between-subject geometric CV reproduces the
   reported values. The corresponding numeric omega^2 values
-  (0.4090 / 0.1040 / 0.0867 / 0.1603) fall inside the bootstrap
+  (0.4091 / 0.1040 / 0.0867 / 0.1603) fall inside the bootstrap
   95% CIs the paper reports on the omega^2 scale (Table 4 columns
   '95% CI' for the IIV rows).
 - **Cockcroft-Gault CLcr, not BSA-normalised eGFR.**
@@ -562,12 +563,12 @@ knitr::kable(
   but not retained in the final model. They are documented in the
   packaged `covariatesDataExcluded` list for provenance.
 - **Errata.**
-  No erratum or corrigendum to Milosheska 2016 was located on disk
-  for this extraction. A search of the Wiley / BJCP corrections feed
+  No erratum or corrigendum to Milosheska 2016 was located when this
+  model was built. A search of the Wiley / BJCP corrections feed
   for "Milosheska 2016 erratum" and "bcp.12984 erratum" returned no
-  hits (searched 2026-06-20); operators should reconfirm against
-  the journal's current corrections listing if a re-extraction is
-  undertaken.
+  hits (searched 2026-06-20); the maintainers should reconfirm
+  against the journal's current corrections listing if a
+  re-extraction is undertaken.
 - **Race / ethnicity.**
   The study cohort was 100% Slovenian adult epilepsy patients
   recruited from a single Ljubljana centre. Race and ethnicity were

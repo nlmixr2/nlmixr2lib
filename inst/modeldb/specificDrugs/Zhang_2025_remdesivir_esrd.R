@@ -110,9 +110,8 @@ Zhang_2025_remdesivir_esrd <- function() {
     # this fit has a single subject. Zhang 2025 Methods 2.3 declares
     # lognormal random effects on all parameters for the mixed-effects
     # analysis, but reports no variance, SD or CV% for any parameter in
-    # either fit, and there is no supplement (the EuropePMC
-    # supplementaryFiles bundle for PMC11982744 contains only the six
-    # publisher figure files). Etas are OMITTED rather than written as
+    # either fit, and there is no supplement (the only files deposited
+    # with PMC11982744 are the six publisher figure files). Etas are OMITTED rather than written as
     # `~ fixed(0)` because a zero-variance diagonal makes OMEGA singular
     # and breaks the Cholesky sampler used by rxSolve. Recorded in the
     # vignette Errata.
@@ -124,19 +123,19 @@ Zhang_2025_remdesivir_esrd <- function() {
     # ------------------------------------------------------------------
 
     addSd <- fixed(0)
-    label("Additive residual SD on remdesivir (ng/mL); magnitude not reported")              # Zhang 2025 Equation 7 declares the combined error model but reports no value for a
+    label("Additive residual SD on remdesivir; magnitude not reported (ng/mL)")              # Zhang 2025 Equation 7 declares the combined error model but reports no value for a
     propSd <- fixed(0)
-    label("Proportional residual SD on remdesivir (fraction); magnitude not reported")       # Zhang 2025 Equation 7 declares the combined error model but reports no value for b
+    label("Proportional residual SD on remdesivir; magnitude not reported (fraction)")       # Zhang 2025 Equation 7 declares the combined error model but reports no value for b
 
     addSd_gs704277 <- fixed(0)
-    label("Additive residual SD on GS-704277 (ng/mL); magnitude not reported")               # Zhang 2025 Equation 7 declares the combined error model but reports no value for a
+    label("Additive residual SD on GS-704277; magnitude not reported (ng/mL)")               # Zhang 2025 Equation 7 declares the combined error model but reports no value for a
     propSd_gs704277 <- fixed(0)
-    label("Proportional residual SD on GS-704277 (fraction); magnitude not reported")        # Zhang 2025 Equation 7 declares the combined error model but reports no value for b
+    label("Proportional residual SD on GS-704277; magnitude not reported (fraction)")        # Zhang 2025 Equation 7 declares the combined error model but reports no value for b
 
     addSd_gs441524 <- fixed(0)
-    label("Additive residual SD on GS-441524 (ng/mL); magnitude not reported")               # Zhang 2025 Equation 7 declares the combined error model but reports no value for a
+    label("Additive residual SD on GS-441524; magnitude not reported (ng/mL)")               # Zhang 2025 Equation 7 declares the combined error model but reports no value for a
     propSd_gs441524 <- fixed(0)
-    label("Proportional residual SD on GS-441524 (fraction); magnitude not reported")        # Zhang 2025 Equation 7 declares the combined error model but reports no value for b
+    label("Proportional residual SD on GS-441524; magnitude not reported (fraction)")        # Zhang 2025 Equation 7 declares the combined error model but reports no value for b
   })
 
   model({

@@ -177,12 +177,19 @@ The trial's covariate distribution is not published. The Table 2 footnote a
 mean baseline weight of 107 kg pins the sex mix, because the model's baseline
 weights are 118.5 kg (male) and 98.0 kg (female):
 `118.5 * (1 - f) + 98.0 * f = 107` gives `f = 0.561`. The cohort below uses that
-fraction, assigned deterministically rather than drawn, which rounds to 112 of
-200 participants (56.0%) per arm. All participants are set to non-Asian because
+fraction, assigned deterministically rather than drawn, which rounds to 560 of
+1000 participants (56.0%) per arm. All participants are set to non-Asian because
 the paper reports no race distribution.
 
+Each arm holds 1000 participants. The per-subject percent change in body weight
+at 15 mg has a standard deviation of about 19 percentage points in this model
+(124% CV on `Kout`, 84.5% CV on `Imax`), so a 200-subject arm mean moves by
+about 1.3 points from one random draw to the next. That is comparable to the
+half-width of the published interval it is compared against (about 3 points at
+15 mg); 1000 subjects per arm cut it to about 0.6 points.
+
 ```{r cohort}
-n_per_arm <- 200L
+n_per_arm <- 1000L
 doses <- c(0, 5, 10, 15)
 arm_levels <- c("Placebo", "5 mg", "10 mg", "15 mg")
 frac_female <- (118.5 - 107) / (118.5 - 98.0)
@@ -214,8 +221,9 @@ cat(sprintf("cohort: %d arms x %d subjects, %.1f%% female\n",
 # Simulation
 
 Both a stochastic simulation (full interindividual variability) and a
-typical-value simulation (random effects zeroed) are run over the same cohort,
-because the paper does not state which statistic Table 2 reports.
+typical-value simulation (random effects zeroed) are run over the same cohort.
+The stochastic one is the like-for-like comparison with Table 2 (see the next
+section); the typical-value one is shown for context.
 
 The stochastic arms are simulated under **common random numbers**: the seed is
 reset before each arm, so subject *i* carries the same random effects at every
@@ -241,10 +249,20 @@ sim_typ <- dplyr::bind_rows(lapply(doses, solve_arm, typical = TRUE))
 # Comparison against published Table 2
 
 Table 2 of the paper reports the model-predicted percent change from baseline
-at 72 weeks. The paper does not state which statistic it reports, so both
-readings are shown: the mean per-subject percent change with random effects
-zeroed ("typical"), and the mean per-subject percent change over the stochastic
-cohort ("stochastic"). Both use the same aggregation, so they differ only in
+at 72 weeks with an interval in parentheses. The Results state that "Stochastic
+simulations that included parameter variability were conducted" to produce it,
+and its footnote ("Mean baseline weight in the simulation was 107 kg") is shared
+with Supplementary Figure S4, whose caption reads "The continuous line is the
+mean prediction. The shaded area is the 95% confidence interval." Table 2 is
+therefore read as the **mean** percent change over a stochastic simulated
+cohort, with a 95% confidence interval. The paper does not say how many
+subjects or replicates the interval rests on, but it is the paper's own
+statement of how precisely the number is known, and it is the tolerance used
+below.
+
+Two readings are shown: the mean per-subject percent change over the stochastic
+cohort ("stochastic"), which is the published quantity, and the same aggregation
+with random effects zeroed ("typical"), for context. The two differ only in
 whether interindividual variability is switched on.
 
 ```{r table2}
@@ -267,12 +285,13 @@ pct_change <- function(d) {
     )
 }
 
+# Chigutsa 2025 Table 2: mean (95% CI) percent change from baseline at 72 weeks.
 published_t2 <- tibble::tribble(
-  ~treatment, ~tbw_pub, ~ffm_pub, ~fat_pub,
-  "Placebo",     -4.62,    -2.34,    -7.48,
-  "5 mg",       -14.6,     -7.68,   -23.3,
-  "10 mg",      -19.7,    -11.4,    -29.8,
-  "15 mg",      -22.5,    -13.9,    -33.3
+  ~treatment, ~tbw_pub, ~tbw_lo, ~tbw_hi, ~ffm_pub, ~fat_pub,
+  "Placebo",     -4.62,   -5.62,   -3.80,    -2.34,    -7.48,
+  "5 mg",       -14.6,   -17.1,   -12.7,     -7.68,   -23.3,
+  "10 mg",      -19.7,   -22.7,   -17.2,    -11.4,    -29.8,
+  "15 mg",      -22.5,   -25.8,   -19.8,    -13.9,    -33.3
 )
 
 cmp <- published_t2 |>
@@ -289,8 +308,9 @@ cmp |>
   dplyr::transmute(
     Treatment        = treatment,
     `TBW published`  = round(tbw_pub, 2),
-    `TBW typical`    = round(tbw_typ, 2),
+    `TBW 95% CI`     = sprintf("%.2f to %.2f", tbw_lo, tbw_hi),
     `TBW stochastic` = round(tbw_iiv, 2),
+    `TBW typical`    = round(tbw_typ, 2),
     `FFM published`  = round(ffm_pub, 2),
     `FFM stochastic` = round(ffm_iiv, 2),
     `Fat published`  = round(fat_pub, 2),
@@ -302,48 +322,60 @@ cmp |>
 
 ```
 
-The single most informative result is that **the published value is bracketed
-by the two readings in every arm**: switching interindividual variability on
-moves the prediction from one side of the published number to the other. That
-is the signature of a stochastic simulation whose exact aggregation statistic
-is not reported, and it is a stronger check than either column alone, because
-it cannot be satisfied by a model that is simply mis-scaled.
+The stochastic cohort mean is the published quantity, so it is the reading that
+is scored, and the published 95% interval is the tolerance. The typical-value
+reading is a different quantity (the response of a subject with every random
+effect at zero) and is not expected to match: with log-normal random effects on
+`Kout` and `Imax`, the mean response is larger than the typical response. In the
+placebo arm the stochastic mean and the published value coincide to within the
+cohort's sampling noise, so which side of the published value a given random
+draw falls on is a coin toss.
 
 ```{r table2-checks}
 rel <- function(a, b) abs((a - b) / b)
 active <- cmp$treatment != "Placebo"
 
-# 1. The published value lies strictly between the typical-value and the
-#    stochastic prediction, in all four arms.
-stopifnot(all((cmp$tbw_pub - cmp$tbw_typ) * (cmp$tbw_pub - cmp$tbw_iiv) < 0))
+# 1. The stochastic cohort mean lies inside the published 95% interval in every
+#    arm. Over 20 random seeds at 1000 subjects per arm this held in all four
+#    arms for every seed; the 15 mg mean ranged -24.6 to -22.7% against the
+#    published -22.5% (-25.8 to -19.8), and the placebo mean -4.84 to -4.34%
+#    against -4.62% (-5.62 to -3.80).
+stopifnot(all(cmp$tbw_iiv >= cmp$tbw_lo & cmp$tbw_iiv <= cmp$tbw_hi))
 
-# 2. Magnitude check on the primary endpoint. Both readings stay within 10% of
-#    the published value at every active dose, and the stochastic reading does
-#    so in the placebo arm as well.
+# 2. Magnitude check on the primary endpoint. The stochastic reading stays
+#    within 12% of the published value in every arm (largest error over 20
+#    seeds: 9.3%, at 15 mg). The typical-value reading is deterministic and
+#    stays within 10% at every active dose.
+stopifnot(all(rel(cmp$tbw_iiv, cmp$tbw_pub) < 0.12))
 stopifnot(all(rel(cmp$tbw_typ[active], cmp$tbw_pub[active]) < 0.10))
-stopifnot(all(rel(cmp$tbw_iiv, cmp$tbw_pub) < 0.10))
 
 # 3. Fat mass -- the endpoint the paper's headline claim rests on -- is
-#    reproduced at least as tightly as total body weight.
-stopifnot(all(rel(cmp$fat_iiv, cmp$fat_pub) < 0.10))
+#    reproduced as tightly as total body weight (largest error over 20 seeds:
+#    8.3%).
+stopifnot(all(rel(cmp$fat_iiv, cmp$fat_pub) < 0.12))
 
 # 4. Dose-response must be monotonic. This is the check that fails when the
 #    arms are simulated without common random numbers.
 stopifnot(!is.unsorted(rev(cmp$tbw_iiv)), !is.unsorted(rev(cmp$tbw_typ)))
 
-cat(sprintf("total body weight, max relative error: typical %.1f%% (active doses), stochastic %.1f%% (all arms)\n",
-            100 * max(rel(cmp$tbw_typ[active], cmp$tbw_pub[active])),
-            100 * max(rel(cmp$tbw_iiv, cmp$tbw_pub))))
+cat(sprintf("total body weight, max relative error: stochastic %.1f%% (all arms), typical %.1f%% (active doses)\n",
+            100 * max(rel(cmp$tbw_iiv, cmp$tbw_pub)),
+            100 * max(rel(cmp$tbw_typ[active], cmp$tbw_pub[active]))))
 cat(sprintf("fat mass, max relative error (stochastic):      %.1f%%\n",
             100 * max(rel(cmp$fat_iiv, cmp$fat_pub))))
 cat(sprintf("fat-free mass, max relative error (stochastic): %.1f%%\n",
             100 * max(rel(cmp$ffm_iiv, cmp$ffm_pub))))
 ```
 
-Total body weight -- the trial's primary endpoint -- and fat mass are both
-reproduced to within about 8% and 6% of the published values across all four
-arms, and to within about 6% and 4% at the three active doses. Fat-free mass is
-the loosest of the three, over-predicted by about 14% at the top dose. That
+Total body weight -- the trial's primary endpoint -- falls inside the published
+95% interval in every arm, and it and fat mass are reproduced to within
+`r sprintf("%.0f%%", 100 * max(rel(cmp$tbw_iiv, cmp$tbw_pub)))` and
+`r sprintf("%.0f%%", 100 * max(rel(cmp$fat_iiv, cmp$fat_pub)))` of the published
+means. The stochastic mean slightly over-predicts weight loss at the active
+doses, most at 15 mg. Fat-free mass is the loosest of the three, over-predicted
+by about
+`r sprintf("%.0f%%", 100 * rel(cmp$ffm_iiv, cmp$ffm_pub)[cmp$treatment == "15 mg"])`
+at the top dose. That
 asymmetry is expected rather than alarming: the sex effect on Imax for FFM is a
 2.78-fold multiplier, the largest single covariate effect in the model, so the
 FFM prediction is far more sensitive than the others to the cohort sex mix --
@@ -599,26 +631,38 @@ obesity cohort simulated here.
   drawn, so the comparison does not depend on the luck of a random draw. All
   simulated participants are non-Asian because no race distribution is
   reported. The residual disagreement in the FFM / fat split of Table 2 (FFM
-  over-predicted by about 14% at the top dose, fat mass within about 6%, total
-  body weight within about 8%) is most plausibly attributable to these two
+  over-predicted by about 15% at the top dose, fat mass and total body weight
+  within about 10%) is most plausibly attributable to these two
   unpublished distributions -- the sex effect on Imax for FFM is a 2.78-fold
   multiplier, the largest covariate effect in the model, so the FFM result is
   by far the most sensitive of the three to the assumed sex mix. No parameter
   was adjusted.
 
-* **Aggregation statistic for Table 2.** The paper says only that "stochastic
-  simulations that included parameter variability were conducted" and does not
-  state whether Table 2 reports a mean, a median, or a typical-value
-  prediction, nor whether the parenthetical interval is a confidence or a
-  prediction interval. The simulated 5th-95th percentile spread of the
-  per-subject percent change at 15 mg is far wider than the published interval,
-  so the published interval is a confidence interval on the central estimate
-  rather than a prediction interval across subjects. Both readings are
-  therefore reported above, and the published value falls between them in every
-  arm -- the typical-value reading under-predicts weight loss and the
-  stochastic mean over-predicts it, which is the expected consequence of
-  log-normal random effects on `Imax` (84.5% and 69.6% CV) making the mean
-  response larger than the median response.
+  The 56% female fraction is derived from the typical-value baselines. With
+  random effects switched on, the log-normal baseline random effects raise the
+  cohort's mean baseline weight to about 109.5 kg, because the mean of a
+  log-normal exceeds its median. Matching the published 107 kg with random
+  effects on (and every participant non-Asian) would instead need about 67%
+  females, which over 20 random seeds moves the 15 mg mean from about -23.6% to
+  about -25.0%, still inside the published interval. An Asian share in the
+  paper's simulated population would lower the mean baseline weight as well, so
+  the 107 kg anchor cannot separate the sex mix from the race mix.
+
+* **Aggregation statistic for Table 2.** Table 2 does not name its statistic.
+  The Results say it comes from "stochastic simulations that included parameter
+  variability", and its footnote (mean baseline weight 107 kg) is the one
+  Supplementary Figure S4 carries, whose caption names the mean prediction and
+  a 95% confidence interval. Table 2 is therefore compared as a stochastic
+  cohort mean, scored against its own 95% interval. The simulated 5th-95th
+  percentile spread of the per-subject percent change at 15 mg is far wider
+  than the published interval, which confirms that the interval describes the
+  central estimate rather than the spread across subjects. The typical-value
+  reading is shown for context only. It under-predicts the mean weight loss at
+  the active doses, the expected consequence of log-normal random effects on
+  `Kout` and `Imax` (124%, 84.5% and 69.6% CV) making the mean response larger
+  than the typical response. The two readings do not bracket the published
+  value in a fixed way: in the placebo arm the stochastic mean and the
+  published value agree to within the cohort's sampling noise.
 
 * **Common random numbers.** The stochastic arms share one set of random-effect
   draws, re-seeded per arm, so that subject *i* is the same virtual person at
@@ -631,8 +675,11 @@ obesity cohort simulated here.
   their maintenance dose in 2.5 mg steps, but the paper describes its
   simulations only in terms of the 5, 10 and 15 mg maintenance doses and does
   not give the escalation schedule used. The maintenance dose is therefore
-  given from week 0. This slightly *over*states exposure in the first weeks and
-  so cannot explain the direction of the Table 2 residual.
+  given from week 0, which slightly *over*states exposure in the first weeks.
+  Simulating the SURMOUNT-1 escalation (2.5 mg, rising by 2.5 mg every 4 weeks
+  to the maintenance dose) reduces the 72-week mean weight loss by about 0.6
+  percentage points at 15 mg and less at the lower doses, in the direction of
+  the published values.
 
 * **Fraction of fat mass in the PK size descriptor (source conflict, resolved).**
   The two sources disagree. Chigutsa 2025 Supplementary Material S1 hard-codes

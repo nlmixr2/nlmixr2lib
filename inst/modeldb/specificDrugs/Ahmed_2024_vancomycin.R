@@ -17,7 +17,7 @@ Ahmed_2024_vancomycin <- function() {
   covariateData <- list(
     CRCL = list(
       description = "Creatinine clearance as computed by Ahmed 2024 -- Bjornson creatinine production rate divided by serum creatinine, WITHOUT the body-weight multiplier or the 14.4 unit-conversion divisor of the published Bjornson method",
-      units = "mL/min as labelled by the source; dimensionally (mg/kg/24 h)/(mg/dL) as actually computed",
+      units = "mL/min",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -35,7 +35,8 @@ Ahmed_2024_vancomycin <- function() {
         "cohort appears almost uniformly renally impaired (median 12.7, IQR 5.52-25.78, range 1.4-107.5): the column is",
         "systematically deflated, not the cohort uniformly anuric. Enters CL as the median-centered power term",
         "(CRCL / 12.7)^0.49 -- see the model() block for why 12.7 is used and what the source does and does not print.",
-        sep = " "
+        sep = " ",
+        "Units: as labelled by the source; dimensionally (mg/kg/24 h)/(mg/dL) as actually computed."
       ),
       source_name = "CLcr"
     )

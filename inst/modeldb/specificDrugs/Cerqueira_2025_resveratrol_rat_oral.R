@@ -36,6 +36,7 @@ Cerqueira_2025_resveratrol_rat_oral <- function() {
     dosing = "ug",
     concentration = "ng/mL"
   )
+  dosing <- c("depot", "central")
 
   # Per-kg normalisation: the source reports V in L/kg and dose in mg/kg,
   # so the state amounts are ug/kg and central/vc is ug/L == ng/mL.
@@ -85,11 +86,11 @@ Cerqueira_2025_resveratrol_rat_oral <- function() {
     # bioavailability term appears in Table 1 and the full 100 mg/kg dose
     # was used in the fit.
     # ------------------------------------------------------------------
-    lka  <- log(1.88)  ; label("First-order absorption rate constant ka (log 1/h)")            # Table 1, Mean Oral: ka = 1.88 /h (RSE 25.8%)
-    lvc  <- log(22.20) ; label("Apparent central volume of distribution V/F (log L/kg)")       # Table 1, Mean Oral: V = 22.20 L/kg (RSE 29.5%)
-    lkel <- log(0.43)  ; label("Elimination rate constant from central k10 (log 1/h)")         # Table 1, Mean Oral: k10 = 0.43 /h (RSE 21.7%)
-    lk12 <- log(4.09)  ; label("Rate constant central -> peripheral1 k12 (log 1/h)")           # Table 1, Mean Oral: k12 = 4.09 /h (RSE 23.1%)
-    lk21 <- log(0.44)  ; label("Rate constant peripheral1 -> central k21 (log 1/h)")           # Table 1, Mean Oral: k21 = 0.44 /h (RSE 23.1%)
+    lka  <- log(1.88)  ; label("First-order absorption rate constant ka (1/h)")            # Table 1, Mean Oral: ka = 1.88 /h (RSE 25.8%)
+    lvc  <- log(22.20) ; label("Apparent central volume of distribution V/F (L/kg)")       # Table 1, Mean Oral: V = 22.20 L/kg (RSE 29.5%)
+    lkel <- log(0.43)  ; label("Elimination rate constant from central k10 (1/h)")         # Table 1, Mean Oral: k10 = 0.43 /h (RSE 21.7%)
+    lk12 <- log(4.09)  ; label("Rate constant central -> peripheral1 k12 (1/h)")           # Table 1, Mean Oral: k12 = 4.09 /h (RSE 23.1%)
+    lk21 <- log(0.44)  ; label("Rate constant peripheral1 -> central k21 (1/h)")           # Table 1, Mean Oral: k21 = 0.44 /h (RSE 23.1%)
 
     # ------------------------------------------------------------------
     # IIV -- Cerqueira 2025 Table 1, "BSV Oral (%RSE)" column. Methods 2.5
@@ -109,16 +110,16 @@ Cerqueira_2025_resveratrol_rat_oral <- function() {
     # typical value, which is what a natural-scale SD does and an omega has
     # no reason to do. See the vignette "Assumptions and deviations"
     # section.
-    #   ka:   0.49 / 1.88  = 26.06% CV -> log(1 + 0.2606^2) = 0.06572437
-    #   V:    5.60 / 22.20 = 25.23% CV -> log(1 + 0.2523^2) = 0.06168871
-    #   k10:  0.09 / 0.43  = 20.93% CV -> log(1 + 0.2093^2) = 0.04287505
-    #   k12:  0.45 / 4.09  = 11.00% CV -> log(1 + 0.1100^2) = 0.01203270
+    #   ka:   0.49 / 1.88  = 26.06% CV -> log(1 + 0.2606^2) = 0.06570568
+    #   V:    5.60 / 22.20 = 25.23% CV -> log(1 + 0.2523^2) = 0.06171136
+    #   k10:  0.09 / 0.43  = 20.93% CV -> log(1 + 0.2093^2) = 0.04287412
+    #   k12:  0.45 / 4.09  = 11.00% CV -> log(1 + 0.1100^2) = 0.01202738
     #   k21:  0.33 / 0.44  = 75.00% CV -> log(1 + 0.7500^2) = 0.44628710
     # ------------------------------------------------------------------
-    etalka  ~ 0.06572437  # Table 1, BSV Oral: ka  = 0.49 (RSE 33%)
-    etalvc  ~ 0.06168871  # Table 1, BSV Oral: V   = 5.60 (RSE 13.6%)
-    etalkel ~ 0.04287505  # Table 1, BSV Oral: k10 = 0.09 (RSE 26.5%)
-    etalk12 ~ 0.01203270  # Table 1, BSV Oral: k12 = 0.45 (RSE 22%)
+    etalka  ~ log(1 + 0.2606^2)  # Table 1, BSV Oral: ka  = 0.49 (RSE 33%)
+    etalvc  ~ log(1 + 0.2523^2)  # Table 1, BSV Oral: V   = 5.60 (RSE 13.6%)
+    etalkel ~ log(1 + 0.2093^2)  # Table 1, BSV Oral: k10 = 0.09 (RSE 26.5%)
+    etalk12 ~ log(1 + 0.1100^2)  # Table 1, BSV Oral: k12 = 0.45 (RSE 22%)
     etalk21 ~ 0.44628710  # Table 1, BSV Oral: k21 = 0.33 (RSE 29.3%)
 
     # ------------------------------------------------------------------

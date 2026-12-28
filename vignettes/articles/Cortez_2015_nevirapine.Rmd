@@ -315,8 +315,10 @@ cf_check
 
 # Pure numerical-integration error between two evaluations of the SAME
 # parameters -- not a cohort-derived quantity, so a tight bound is correct.
-# Observed max 3.2e-13 across the six scenarios at atol 1e-12 / rtol 1e-10.
-stopifnot(all(cf_check$max_rel_err < 1e-9))
+# Observed max 3.2e-13 across the six scenarios when rxode2 solves these
+# analytically (useLinCmt = TRUE) and 4.0e-9 with the ODE integrated at
+# atol 1e-12 / rtol 1e-10; the bound sits above the numerical floor.
+stopifnot(all(cf_check$max_rel_err < 1e-8))
 ```
 
 # Replicate published figures
@@ -786,10 +788,8 @@ sim |>
   the published parameter values, not against a digitised point.
 * **The supplement was not obtained.** Cortez 2015 cites Figures S1 and S2 in
   supplemental material as goodness-of-fit diagnostics for the two fits. The
-  ASM supplement endpoint returns HTTP 403, and the EuropePMC
-  supplementary-file service reports "Article with id PMC4291403 is not open
-  access one"; the EuropePMC `fullTextXML` endpoint returns no
-  `supplementary-material` element for this article. Nothing in the main text
+  supplement is not open access and was not available when this model was
+  built. Nothing in the main text
   indicates that the supplement holds
   parameter values beyond Table 2 -- it is referenced twice, both times for
   graphical diagnostics -- so the gap does not affect the transcribed

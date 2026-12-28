@@ -49,7 +49,11 @@ fitted jointly. A comprehensive Phase 1/2a popPK is reported in Abel et al.
 
 ## Article and source files
 
-* Citation: Rosario MC, Jacqmin P, Dorr P, James I, Jenkins TM, Abel S, van der Ryst E. *Br J Clin Pharmacol.* 2008;65 Suppl 1:86-94. [doi:10.1111/j.1365-2125.2008.03140.x](https://doi.org/10.1111/j.1365-2125.2008.03140.x)
+* Citation: Rosario MC, Jacqmin P, Dorr P, James I, Jenkins TM, Abel S, van der
+  Ryst E. Population pharmacokinetic/pharmacodynamic analysis of CCR5 receptor
+  occupancy by maraviroc in healthy subjects and HIV-positive patients. *Br J
+  Clin Pharmacol*. 2008;65(s1):86-94.
+  [doi:10.1111/j.1365-2125.2008.03140.x](https://doi.org/10.1111/j.1365-2125.2008.03140.x)
 * Erratum search: PubMed (search dates 2026-06-13), Wiley Online Library landing page, and Google Scholar -- no errata or corrigenda located.
 
 The model returned by `readModelDb("Rosario_2008_maraviroc")` carries the
@@ -130,11 +134,11 @@ maps to the following locations in the source paper.
 | E0 (background occupancy at baseline)                   | Table 2, theta_19 row              | 24.9 %                           |
 | Equation 1 (Occ = E0 + Emax C / (KD + C))               | Methods sec."Model development"       | Eq. 1                            |
 | IIV ALAG1 ( > 100% CV approximated as 100%)             | Table 2, IIV column for ALAG1      | omega^2 = log(2) = 0.6931        |
-| IIV Ka (89% CV)                                         | Table 2, IIV column for Ka         | omega^2 = log(1+0.89^2) = 0.5831 |
-| IIV V2 (31% CV)                                         | Table 2, IIV column for V2         | omega^2 = log(1+0.31^2) = 0.0917 |
+| IIV Ka (89% CV)                                         | Table 2, IIV column for Ka         | omega^2 = log(1+0.89^2) = 0.5834 |
+| IIV V2 (31% CV)                                         | Table 2, IIV column for V2         | omega^2 = log(1+0.31^2) = 0.0918 |
 | IIV K23 (24% CV)                                        | Table 2, IIV column for K23        | omega^2 = log(1+0.24^2) = 0.0560 |
-| IIV KD (21% CV)                                         | Table 2, IIV column for KD         | omega^2 = log(1+0.21^2) = 0.0431 |
-| IIV E0 (28% CV)                                         | Table 2, IIV column for E0         | omega^2 = log(1+0.28^2) = 0.0754 |
+| IIV KD (21% CV)                                         | Table 2, IIV column for KD         | omega^2 = log(1+0.21^2) = 0.0432 |
+| IIV E0 (28% CV)                                         | Table 2, IIV column for E0         | omega^2 = log(1+0.28^2) = 0.0755 |
 | Proportional residual error on maraviroc plasma (38% CV)| Table 2, EPS1 row                  | propSd = 0.38                    |
 | Additive residual error on receptor occupancy (11%)     | Table 2, EPS2 row                  | addSd_Occ = 11 %                 |
 
@@ -207,17 +211,17 @@ build_events <- function(subj) {
     DOSE = dose_mg
   )
 
-  # Two observation rows per time per subject (Cc and Occ), since the model
-  # has two outputs. rxSolve emits the full state in wide form for each row;
-  # using cmt = "Cc" or "Occ" tells rxode2 which residual-error layer that
-  # row would be evaluated under during a fit, but in simulation mode both
-  # output columns are populated identically at every row.
+  # One observation row per time per subject, on the ODE state `central`
+  # with dvid = 1 (the Cc endpoint; the model has two, Cc and Occ). dvid
+  # tells rxode2 which residual-error layer the row is evaluated under; in
+  # simulation mode both output columns are populated at every row.
   obs <- tibble(
     id   = subj$id,
     time = obs_times,
     amt  = NA_real_,
     evid = 0L,
-    cmt  = "Cc",
+    cmt  = "central",
+    dvid = 1L,
     DOSE = dose_mg
   )
 
@@ -228,7 +232,7 @@ d_sim <- pop |>
   split(seq_len(nrow(pop))) |>
   lapply(build_events) |>
   bind_rows() |>
-  select(id, time, amt, evid, cmt, DOSE)
+  select(id, time, amt, evid, cmt, dvid, DOSE)
 
 stopifnot(sum(d_sim$evid == 1L) > 0)
 nrow(d_sim)

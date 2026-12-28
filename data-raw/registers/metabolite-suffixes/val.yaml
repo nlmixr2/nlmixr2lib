@@ -1,0 +1,11 @@
+names:
+- val
+role: Valsartan (angiotensin-II receptor blocker) sibling-drug suffix, paired with
+  amlodipine as the unsuffixed parent in the Heo 2016 amlodipine + valsartan combined
+  PK/PD antihypertensive-interaction model. Drives `central_val` / `peripheral1_val`
+  / `effect_val` compartments, `lcl_val` / `lvc_val` / `lq_val` / `lvp_val` / `ld1_val`
+  PK parameters, and the `propSd_val` / `addSd_val` residuals on valsartan plasma
+  concentration.
+example_models: Heo_2016_amlodipine_valsartan.R
+gloss: canonical valsartan sibling-drug suffix
+section: Per-paper additions (2026-05-28 naming audit)

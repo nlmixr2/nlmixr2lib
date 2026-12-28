@@ -1,0 +1,33 @@
+names:
+- CANNABIS_DAILY
+type: binary
+scope: general
+units: (binary)
+description: 1 = habitual daily cannabis user, 0 = occasional cannabis user. Subject-level
+  baseline behavioural-history flag describing the participant's habitual pattern
+  of cannabis consumption before the study visit, ascertained by self-reported use-frequency
+  interview rather than by a laboratory measurement. Time-fixed per subject and independent
+  of the product consumed on the study day (flower versus concentrate).
+reference_category: 0 (occasional user).
+example_models: Henthorn_2024_tetrahydrocannabinol.R
+notes: 'General scope because habitual cannabis use is a behavioural-history indicator
+  applicable beyond a single drug: it plausibly modifies the disposition of co-administered
+  drugs (CYP1A2 induction from combusted-material exposure, CYP2C9 / CYP3A interactions)
+  and characterises co-use populations, matching how the sibling per-substance flags
+  `SMOKE` (tobacco) and `ALCOHOL_ABUSE` (alcohol) are scoped. Distinct from `SMOKE`:
+  a daily cannabis user may be a tobacco non-smoker and vice versa, and concentrate
+  users (vape pens, dabs) do not combust plant material at all, so the two columns
+  must be carried separately rather than collapsed. Distinct from the model-specific
+  `OPIOID_PATIENT_TYPE` selector, which is scoped `specific` and names a parameter-set
+  selector rather than a behavioural-history flag. Per-model `covariateData[[CANNABIS_DAILY]]$notes`
+  must document the paper''s exact frequency definitions, because "occasional" is
+  not standardised across the literature; Henthorn 2024 Methods defines occasional
+  use as "an average of at least 2 days per month and no more than 3 days per week
+  in the 90 days before enrollment" and daily use as daily consumption of flower or
+  concentrate over the same window. A future paper that resolves usage pattern more
+  finely (e.g. occasional / daily-flower / daily-concentrate, which Henthorn 2024
+  tested and rejected as non-significant, or a graded days-per-month count) should
+  register a separate ordinal or paired-indicator canonical rather than overload this
+  binary.'
+gloss: canonical for daily-versus-occasional cannabis use indicator
+section: Lifestyle / medical history

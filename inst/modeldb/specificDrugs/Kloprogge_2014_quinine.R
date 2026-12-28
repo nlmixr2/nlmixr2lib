@@ -170,10 +170,10 @@ Kloprogge_2014_quinine <- function() {
     # (cohort median) and parasitaemia centered at log10(PARA) = 0
     # (i.e. F_typ = 1 when PARA = 1 parasite/uL).
     lka  <- log(0.817)  ; label("Absorption rate constant ka (1/h)")                          # Kloprogge 2014 Table 2: ka     = 0.817 (RSE 18.8%; 95% CI 0.479-1.03)
-    lcl  <- log(10.4)   ; label("Apparent elimination clearance CL/F (L/h, typical 56-kg)")    # Kloprogge 2014 Table 2: CL/F   = 10.4 (RSE 4.36%; 95% CI 9.51-11.4)
-    lvc  <- log(174)    ; label("Apparent central volume of distribution Vc/F (L, typical 56-kg)") # Kloprogge 2014 Table 2: Vc/F = 174 (RSE 14.0%; 95% CI 112-195)
-    lq   <- log(10.7)   ; label("Apparent intercompartmental clearance Q/F (L/h, typical 56-kg)") # Kloprogge 2014 Table 2: Q/F  = 10.7 (RSE 44.6%; 95% CI 7.06-36.9)
-    lvp  <- log(54.3)   ; label("Apparent peripheral volume of distribution Vp/F (L, typical 56-kg)") # Kloprogge 2014 Table 2: Vp/F = 54.3 (RSE 29.1%; 95% CI 33.6-112)
+    lcl  <- log(10.4)   ; label("Apparent elimination clearance CL/F; typical 56-kg (L/h)")    # Kloprogge 2014 Table 2: CL/F   = 10.4 (RSE 4.36%; 95% CI 9.51-11.4)
+    lvc  <- log(174)    ; label("Apparent central volume of distribution Vc/F; typical 56-kg (L)") # Kloprogge 2014 Table 2: Vc/F = 174 (RSE 14.0%; 95% CI 112-195)
+    lq   <- log(10.7)   ; label("Apparent intercompartmental clearance Q/F; typical 56-kg (L/h)") # Kloprogge 2014 Table 2: Q/F  = 10.7 (RSE 44.6%; 95% CI 7.06-36.9)
+    lvp  <- log(54.3)   ; label("Apparent peripheral volume of distribution Vp/F; typical 56-kg (L)") # Kloprogge 2014 Table 2: Vp/F = 54.3 (RSE 29.1%; 95% CI 33.6-112)
 
     # Relative bioavailability anchored at 1 (structural, fixed by the
     # source paper, with all variability around F captured by IIV).
@@ -200,7 +200,7 @@ Kloprogge_2014_quinine <- function() {
     # centered at the cohort median 37.2 degC (Table 1). The Kloprogge
     # 2014 form gives a 51.8% lower CL/F at 39 degC vs 36 degC
     # (exp(-0.243 * 3) = 0.482).
-    e_bodytemp_cl <- -0.243 ; label("Exponential effect of admission body temperature on CL/F (per degC, centered at 37.2 degC)") # Kloprogge 2014 Table 2: Temperature on CL/F = -0.243 (RSE 21.1%; 95% CI -0.427 to -0.180)
+    e_bodytemp_cl <- -0.243 ; label("Exponential effect of admission body temperature on CL/F; centered at 37.2 degC (1/degC)") # Kloprogge 2014 Table 2: Temperature on CL/F = -0.243 (RSE 21.1%; 95% CI -0.427 to -0.180)
     # Parasitaemia is encoded as a linear effect on F with log10
     # transform applied inside model(). 38.9% increase per log10
     # parasites/uL. Reference parasitaemia is log10(PARA) = 0,
@@ -208,31 +208,31 @@ Kloprogge_2014_quinine <- function() {
     # PARA values are gated to PARA = 1 to collapse the effect to
     # F = F_typ (Discussion: "effect only during the acute phase when
     # parasitaemia was above the limit of detection").
-    e_para_f      <-  0.389 ; label("Linear effect of parasitaemia on F (per log10 parasites/uL)")    # Kloprogge 2014 Table 2: Parasitaemia (log10) on F = 38.9 (RSE 9.33%; 95% CI 32.4-47.2)
+    e_para_f      <-  0.389 ; label("Linear effect of parasitaemia on F; 1/(log10 parasites/uL) (unitless)")    # Kloprogge 2014 Table 2: Parasitaemia (log10) on F = 38.9 (RSE 9.33%; 95% CI 32.4-47.2)
 
     # Inter-individual variability. Kloprogge 2014 Table 2 reports CV%
     # (footnote: 100 * sqrt(exp(omega^2) - 1)). The internal log-normal
     # variances are recovered by omega^2 = log((CV/100)^2 + 1):
-    #   ka  CV 58.7% -> log(0.587^2 + 1) = 0.296221
-    #   CL  CV  7.69% -> log(0.0769^2 + 1) = 0.005893
-    #   Vp  CV 70.8% -> log(0.708^2 + 1)  = 0.406119
-    #   F   CV 12.3% (IIV only) -> log(0.123^2 + 1) = 0.015015
+    #   ka  CV 58.7% -> log(0.587^2 + 1) = 0.296074
+    #   CL  CV  7.69% -> log(0.0769^2 + 1) = 0.005896
+    #   Vp  CV 70.8% -> log(0.708^2 + 1)  = 0.406307
+    #   F   CV 12.3% (IIV only) -> log(0.123^2 + 1) = 0.015016
     # Vc/F and Q/F carry no IIV in the source model (Table 2 dashes).
-    etalka     ~ 0.296221  # Kloprogge 2014 Table 2: BSV on ka  = 58.7% CV (RSE 32.7%; 95% CI 40.5-107%)
-    etalcl     ~ 0.005893  # Kloprogge 2014 Table 2: BSV on CL  =  7.69% CV (RSE 65.4%; 95% CI 1.16-47.4%)
-    etalvp     ~ 0.406119  # Kloprogge 2014 Table 2: BSV on Vp  = 70.8% CV (RSE 65.3%; 95% CI 8.00-128%)
-    etalfdepot ~ 0.015015  # Kloprogge 2014 Table 2: BSV on F   = 12.3% CV (RSE 77.0%; 95% CI 0.170-48.8%). IOV component (21.4% CV) omitted; see model description and vignette Errata.
+    etalka     ~ log(1 + 0.587^2)  # Kloprogge 2014 Table 2: BSV on ka  = 58.7% CV (RSE 32.7%; 95% CI 40.5-107%)
+    etalcl     ~ log(1 + 0.0769^2)  # Kloprogge 2014 Table 2: BSV on CL  =  7.69% CV (RSE 65.4%; 95% CI 1.16-47.4%)
+    etalvp     ~ log(1 + 0.708^2)  # Kloprogge 2014 Table 2: BSV on Vp  = 70.8% CV (RSE 65.3%; 95% CI 8.00-128%)
+    etalfdepot ~ log(1 + 0.123^2)  # Kloprogge 2014 Table 2: BSV on F   = 12.3% CV (RSE 77.0%; 95% CI 0.170-48.8%). IOV component (21.4% CV) omitted; see model description and vignette Errata.
 
     # Residual error. Kloprogge 2014 modelled the natural logarithm of
     # the quinine plasma concentration with an additive error on log
     # scale, which is equivalent to proportional error in nlmixr2's
-    # linear-concentration space (see references/parameter-names.md
-    # 'Residual error' and the Table 2 footnote "The additive error
+    # linear-concentration space (the standing convention; see the Table 2
+    # footnote "The additive error
     # variance will essentially be exponential on normal scale data").
     # Table 2 reports the additive variance on the log scale as 0.0158;
     # the corresponding SD is sqrt(0.0158) = 0.1257, encoded here as
     # propSd.
-    propSd <- sqrt(0.0158) ; label("Proportional residual SD on linear concentration scale (= SD on log scale)") # Kloprogge 2014 Table 2: additive residual variance = 0.0158 (RSE 41.6%; 95% CI 0.0129-0.156)
+    propSd <- sqrt(0.0158) ; label("Proportional residual SD on linear concentration scale; = SD on log scale (unitless)") # Kloprogge 2014 Table 2: additive residual variance = 0.0158 (RSE 41.6%; 95% CI 0.0129-0.156)
   })
 
   model({

@@ -95,7 +95,7 @@ Zufferey_2018_fondaparinux <- function() {
     # (hours)").
     base_haz1 <- 0.00122; label("Baseline hazard scale parameter, theta1 (1/h)")        # Table 3 full model: theta1 = 0.00122 (95% CI 0.00002-0.00242)
     base_haz2 <- 0.0122;  label("Baseline hazard early-rate parameter, theta2 (1/h)")   # Table 3 full model: theta2 = 0.0122 (95% CI 0.0086-0.0158)
-    t_lag     <- 17.6;    label("Baseline hazard lag time, theta3 (h)")                 # Table 3 full model: theta3 = 17.6 h (95% CI 9.23-25.9); zero before this time
+    tlag_haz     <- 17.6;    label("Baseline hazard lag time, theta3 (h)")                 # Table 3 full model: theta3 = 17.6 h (95% CI 9.23-25.9); zero before this time
 
     # Hazard log-linear coefficients (Table 3, Full hazard model hz(t)):
     #   phi = beta1*SEX + beta2*(AUCinf/8.5) + beta3*(LBW/44)
@@ -107,8 +107,8 @@ Zufferey_2018_fondaparinux <- function() {
 
     # Inter-individual variability on log-CL (page 5: "log normal between
     # subject variability of 34 (CV%)"). On the log-normal scale,
-    # omega^2 = log(1 + CV^2) = log(1 + 0.34^2) = log(1.1156) = 0.10936.
-    etalcl ~ 0.10936  # page 5 CL equation: CV% = 34 -> omega^2 = log(1 + 0.34^2) = 0.10936
+    # omega^2 = log(1 + CV^2) = log(1 + 0.34^2) = log(1.1156) = 0.10939.
+    etalcl ~ log(1 + 0.34^2)  # page 5 CL equation: CV% = 34
 
     # No IIV on the hazard parameters. The source paper does not report
     # any random effect on theta1, theta2, theta3, beta1, beta2, beta3
@@ -138,7 +138,7 @@ Zufferey_2018_fondaparinux <- function() {
     #   h0(t) = 0                                                           for t <= t_lag
     # The `(t > t_lag) * (t - t_lag)` factor evaluates to 0/1 in rxode2 so
     # we get the piecewise zeroing without an `ifelse` branch.
-    lag_term <- (t > t_lag) * (t - t_lag)
+    lag_term <- (t > tlag_haz) * (t - tlag_haz)
     h0       <- base_haz1 * base_haz2 * lag_term * exp(-base_haz2 * lag_term)
 
     # 4. Covariate-adjusted log-hazard. SEXF (canonical: 1 = female)

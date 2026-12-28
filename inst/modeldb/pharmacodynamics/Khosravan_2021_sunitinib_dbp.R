@@ -1,0 +1,196 @@
+Khosravan_2021_sunitinib_dbp <- function() {
+  description <- "Indirect-response PK-PD model for diastolic blood pressure (DBP) in adults with gastrointestinal stromal tumour or solid tumours and children with solid tumours receiving oral sunitinib: a linear effect kPD x C of plasma sunitinib concentration stimulates the zero-order production rate kin, raising DBP; baseline increases with body weight, and kPD decreases with observed baseline DBP and with continuous daily dosing (Khosravan 2021). The upstream sunitinib PK layer is the Khosravan 2021 two-compartment model held fixed at its final estimates (sequential PK-PD)."
+  reference <- paste(
+    "Khosravan R, DuBois SG, Janeway K, Wang E.",
+    "Extrapolation of pharmacokinetics and pharmacodynamics of sunitinib in",
+    "children with gastrointestinal stromal tumors.",
+    "Cancer Chemother Pharmacol. 2021;87(5):621-634.",
+    "doi:10.1007/s00280-020-04221-x.",
+    "PD model structures (Figure 5) from Khosravan R, Motzer RJ, Fumagalli E,",
+    "Rini BI. Clin Pharmacokinet. 2016;55(10):1251-1269.",
+    "doi:10.1007/s40262-016-0404-5.",
+    sep = " "
+  )
+  vignette <- "Khosravan_2021_sunitinib"
+  units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
+
+  covariateData <- list(
+    AGE = list(
+      description = "Age at baseline",
+      units = "years",
+      type = "continuous",
+      reference_category = NULL,
+      notes = "Enters the upstream sunitinib PK layer: quadratic effect on CL/F about 55 years (Eq. 2) and power effect (AGE/55)^0.295 on Vc/F (Eq. 3).",
+      source_name = "AGE"
+    ),
+    ECOG_GE1 = list(
+      description = "Baseline ECOG performance status >= 1 indicator (1 = ECOG PS >= 1, 0 = ECOG PS 0)",
+      units = "(binary)",
+      type = "binary",
+      reference_category = "0 (ECOG PS 0)",
+      notes = "The paper's indicator is BEC0 = 1 for baseline ECOG PS 0 (Eq. 2 legend: 'BEC0 is baseline Eastern Cooperative Oncology Group performance status (ECOG PS) 0'). The model carries the paper's coefficient literally on (1 - ECOG_GE1). Enters the upstream sunitinib PK layer: CL/F x (1 - 0.0973 x BEC0) (Eq. 2).",
+      source_name = "BEC0"
+    ),
+    RACE_ASIAN = list(
+      description = "Asian race indicator",
+      units = "(binary)",
+      type = "binary",
+      reference_category = "0 (non-Asian)",
+      notes = "Paper indicator RAC_Asian. Enters the upstream sunitinib PK layer: CL/F x (1 - 0.185 x RAC_Asian) (Eq. 2).",
+      source_name = "RAC_Asian"
+    ),
+    SEXF = list(
+      description = "Female sex indicator",
+      units = "(binary)",
+      type = "binary",
+      reference_category = "0 (male)",
+      notes = "Paper indicator SEX_F. Enters the upstream sunitinib PK layer: CL/F x (1 - 0.169 x SEX_F) (Eq. 2).",
+      source_name = "SEX_F"
+    ),
+    TUMTP_GIST = list(
+      description = "Gastrointestinal stromal tumour (GIST) tumour-type indicator (1 = GIST, 0 = other solid tumour)",
+      units = "(binary)",
+      type = "binary",
+      reference_category = "1 (GIST) is the paper's reference level",
+      notes = "The paper's indicator is TUM_Solid = 1 for the non-GIST solid-tumour cohorts (four adult phase I studies and the paediatric ADVL0612 study) and 0 for GIST. The model carries the paper's coefficient literally on (1 - TUMTP_GIST). Enters the upstream sunitinib PK layer: CL/F x (1 - 0.274 x TUM_Solid) and Vc/F x (1 - 0.299 x TUM_Solid) (Eqs. 2-3).",
+      source_name = "TUM_Solid"
+    ),
+    BSA = list(
+      description = "Baseline body surface area",
+      units = "m^2",
+      type = "continuous",
+      reference_category = NULL,
+      notes = "Paper covariate BBSA; reference 1.81 m^2. Enters the upstream sunitinib PK layer: Vc/F x (BBSA/1.81)^1.05 (Eq. 3).",
+      source_name = "BBSA"
+    ),
+    WT = list(
+      description = "Baseline body weight",
+      units = "kg",
+      type = "continuous",
+      reference_category = NULL,
+      notes = "Paper covariate BWT. DBP baseline power effect (BWT/71)^0.0768 (Eq. 9).",
+      source_name = "BWT"
+    ),
+    DBP_BL = list(
+      description = "Observed baseline diastolic blood pressure",
+      units = "mmHg",
+      type = "continuous",
+      reference_category = NULL,
+      notes = "Paper covariate BBP; reference 72 mmHg (Eq. 10). Linear effect on kPD: (1 - 0.0151 x (BBP - 72)) (Eq. 10). Distinct from the model-estimated baseline BASE, which is the initial condition of the dbp state.",
+      source_name = "BBP"
+    ),
+    REGI_CDD = list(
+      description = "Continuous-daily-dosing schedule indicator (1 = continuous daily dosing, 0 = an intermittent on/off schedule: 4/2, 2/1 or 2/2)",
+      units = "(binary)",
+      type = "binary",
+      reference_category = "0 (intermittent schedule)",
+      notes = "Paper indicator SCH_CDD. Only study A6181047 (26 adults with GIST, 37.5 mg continuous daily dosing) used this schedule (Online Resource 1), so the effect cannot be separated from a study effect. kPD x (1 - 0.357 x SCH_CDD) (Eq. 10).",
+      source_name = "SCH_CDD"
+    )
+  )
+
+  compartmentData <- list(
+    depot = list(analyte = "sunitinib", units = "mg", specimen = "administration site", verified = TRUE),
+    central = list(analyte = "sunitinib", units = "mg", specimen = "plasma", verified = TRUE),
+    peripheral1 = list(analyte = "sunitinib", units = "mg", specimen = "plasma", verified = TRUE),
+    dbp = list(analyte = "diastolic blood pressure (DBP)", units = "mmHg", specimen = "not applicable", verified = TRUE)
+  )
+
+  population <- list(
+    species = "human",
+    n_subjects = 506L,
+    n_studies = 9L,
+    age_range = "3-84 years (mean 53, median 55)",
+    weight_range = "14.8-150 kg (mean 71.8)",
+    bsa_range = "0.66-2.58 m^2 (mean 1.8)",
+    sex_female_pct = 39.1,
+    race_ethnicity = c(White = 77.9, Black = 4.9, Asian = 11.3, Hispanic = 4.5, Unknown = 1.4),
+    disease_state = "Adults with advanced gastrointestinal stromal tumour (GIST; 372 patients, 73.5%; 4 studies) and adults and children with refractory solid tumours (134 patients; 4 adult phase I studies and the paediatric ADVL0612 study).",
+    dose_range = "Sunitinib 12.5-150 mg orally once daily (or every other day in two phase I studies), mostly 50 mg (75.3%); children 15 or 20 mg/m^2. Schedules 4/2 (74.9%), 2/1 (11.1%), 2/2 (8.9%) and continuous daily dosing (5.1%).",
+    regions = "Multinational (pooled Pfizer phase I-III programme and the Children's Oncology Group study ADVL0612).",
+    ecog_ps = "0: 44.2%, 1: 52.1%, 2: 1.2%, unknown: 2.4% (Online Resource 3)",
+    notes = "Baseline demographics from Khosravan 2021 Table 1 (continuous, n = 506) and Online Resource 3 (categorical). Table 1's median/range column is garbled for weight, height, creatinine clearance and diastolic BP (e.g. a median weight of 38.8 kg against a mean of 71.8 kg), so only the means and the age, BSA and laboratory ranges are used. 35 of the 506 patients were children (ADVL0612)."
+  )
+
+  ini({
+    # ---- Upstream sunitinib PK (Khosravan 2021 Table 2 and Eqs. 2-3) ----
+    # Held fixed: the PK-PD models were fitted sequentially on the final
+    # sunitinib PK model predictions (Methods, PK/PD model; Khosravan 2016).
+    lka <- fixed(log(0.232)); label("Sunitinib absorption rate constant ka (1/h)") # Table 2 sunitinib 'ka' = 0.232 (0.174-0.290)
+    ltlag <- fixed(log(0.527)); label("Sunitinib absorption lag time tlag (h)") # Table 2 sunitinib 'tlag' = 0.527 (0.522-0.532)
+    lcl <- fixed(log(50.7)); label("Sunitinib apparent clearance CL/F, typical value (L/h)") # Table 2 sunitinib 'CL/F' = 50.7 (46.6-54.8); Eq. 2
+    lvc <- fixed(log(3160)); label("Sunitinib apparent central volume Vc/F, typical value (L)") # Table 2 sunitinib 'Vc/F' = 3160 (2952-3367); Eq. 3
+    lvp <- fixed(log(348)); label("Sunitinib apparent peripheral volume Vp/F (L)") # Table 2 sunitinib 'Vp/F' = 348 (274-422)
+    lq <- fixed(log(1.05)); label("Sunitinib apparent intercompartmental clearance Q/F (L/h)") # Table 2 sunitinib 'Q/F' = 1.05 (0.678-1.42)
+    e_age_cl <- fixed(-0.00578); label("Linear coefficient of (AGE - 55) on sunitinib CL/F (1/year)") # Eq. 2: 1 - 0.00578 x (AGE - 55) - ...
+    e_age2_cl <- fixed(-0.000269); label("Quadratic coefficient of (AGE - 55)^2 on sunitinib CL/F (1/year^2)") # Eq. 2: ... - 0.000269 x (AGE - 55)^2
+    e_ecog0_cl <- fixed(-0.0973); label("Fractional change in sunitinib CL/F for baseline ECOG PS 0 (unitless)") # Eq. 2: (1 - 0.0973 x BEC0)
+    e_race_asian_cl <- fixed(-0.185); label("Fractional change in sunitinib CL/F for Asian race (unitless)") # Eq. 2: (1 - 0.185 x RAC_Asian)
+    e_sexf_cl <- fixed(-0.169); label("Fractional change in sunitinib CL/F for females (unitless)") # Eq. 2: (1 - 0.169 x SEX_F)
+    e_tum_solid_cl <- fixed(-0.274); label("Fractional change in sunitinib CL/F for non-GIST solid tumours (unitless)") # Eq. 2: (1 - 0.274 x TUM_Solid)
+    e_age_vc <- fixed(0.295); label("Power exponent of AGE/55 on sunitinib Vc/F (unitless)") # Eq. 3: (AGE/55)^0.295
+    e_bsa_vc <- fixed(1.05); label("Power exponent of BSA/1.81 on sunitinib Vc/F (unitless)") # Eq. 3: (BBSA/1.81)^1.05
+    e_tum_solid_vc <- fixed(-0.299); label("Fractional change in sunitinib Vc/F for non-GIST solid tumours (unitless)") # Eq. 3: (1 - 0.299 x TUM_Solid)
+
+    # IIV: Table 2 reports intersubject variability as CV%; omega^2 = log(1 + CV^2)
+    etalcl ~ fixed(0.12766) # Table 2 sunitinib intersubject variability 'CL/F' = 36.9%
+    etalvc ~ fixed(0.11806) # Table 2 sunitinib intersubject variability 'Vc/F' = 35.4%
+    etalka ~ fixed(1.1601) # Table 2 sunitinib intersubject variability 'ka' = 148%
+
+    # ---- PD parameters (Khosravan 2021 Table 3, 'Diastolic blood pressure'; Eqs. 9-10) ----
+    lrbase <- log(72.8); label("Baseline DBP BASE (mmHg)") # Table 3 DBP 'BASE (theta1), mmHg' = 72.8 (72.0, 73.6); Eq. 9
+    lkout <- log(0.028); label("First-order DBP loss rate constant kout (1/h)") # Table 3 DBP 'kout (theta2), h-1' = 0.028 (0.0271, 0.0289)
+    lslope <- log(0.00223); label("Linear sunitinib effect kPD on kin, typical value (mL/ng)") # Table 3 DBP 'kPD (theta3), mL/ng' = 0.00223 (0.00203, 0.00243); Eq. 10
+    e_wt_rbase <- 0.0768; label("Power exponent of WT/71 on baseline DBP (unitless)") # Table 3 DBP 'thetaBWT(BASE)' = 0.0768; Eq. 9: (BWT/71)^0.0768
+    e_dbp_bl_slope <- -0.0151; label("Linear coefficient of (baseline DBP - 72) on kPD (1/mmHg)") # Table 3 DBP 'thetaBBP(kPD)' = -0.0151; Eq. 10: (1 - 0.0151 x (BBP - 72))
+    e_regi_cdd_slope <- -0.357; label("Fractional change in kPD for continuous daily dosing (unitless)") # Table 3 DBP 'thetaSCH(kPD)' = -0.357; Eq. 10: (1 - 0.357 x SCH_CDD)
+
+    # IIV: Table 3 reports intersubject variability as CV%; omega^2 = log(1 + CV^2)
+    etalrbase ~ 0.010758 # Table 3 DBP 'BASE' intersubject variability = 10.4%
+    etalkout ~ 1.0946 # Table 3 DBP 'kout' intersubject variability = 141%
+    etalslope ~ 0.11618 # Table 3 DBP 'kPD' intersubject variability = 35.1%
+
+    propSd <- fixed(0); label("Proportional residual error on DBP; not reported in source (fraction)") # not reported in Khosravan 2021 (Table 3 prints no residual-error rows); fixed to zero, see the vignette Assumptions
+  })
+
+  model({
+    # ---- Upstream sunitinib PK (two-compartment, first-order absorption with lag) ----
+    # Paper indicators: BEC0 = 1 - ECOG_GE1, TUM_Solid = 1 - TUMTP_GIST.
+    ka <- exp(lka + etalka)
+    tlag <- exp(ltlag)
+    cl <- exp(lcl + etalcl) *
+      (1 + e_age_cl * (AGE - 55) + e_age2_cl * (AGE - 55)^2) *
+      (1 + e_ecog0_cl * (1 - ECOG_GE1)) *
+      (1 + e_race_asian_cl * RACE_ASIAN) *
+      (1 + e_sexf_cl * SEXF) *
+      (1 + e_tum_solid_cl * (1 - TUMTP_GIST))
+    vc <- exp(lvc + etalvc) * (AGE / 55)^e_age_vc * (BSA / 1.81)^e_bsa_vc *
+      (1 + e_tum_solid_vc * (1 - TUMTP_GIST))
+    vp <- exp(lvp)
+    q <- exp(lq)
+    kel <- cl / vc
+    k12 <- q / vc
+    k21 <- q / vp
+
+    d/dt(depot) <- -ka * depot
+    d/dt(central) <- ka * depot - kel * central - k12 * central + k21 * peripheral1
+    d/dt(peripheral1) <- k12 * central - k21 * peripheral1
+    alag(depot) <- tlag
+
+    # Sunitinib plasma concentration (mg / L * 1000 = ng/mL)
+    Cc <- central / vc * 1000
+
+    # ---- PD: indirect response (Khosravan 2016 Figure 5B) ----
+    rbase <- exp(lrbase + etalrbase) * (WT / 71)^e_wt_rbase
+    kout <- exp(lkout + etalkout)
+    kin <- rbase * kout
+    slope <- exp(lslope + etalslope) * (1 + e_dbp_bl_slope * (DBP_BL - 72)) *
+      (1 + e_regi_cdd_slope * REGI_CDD)
+
+    # Drug stimulates the production rate: kin * (1 + kPD * Cc) (Results, ALT, AST, LVEF, and BP)
+    d/dt(dbp) <- kin * (1 + slope * Cc) - kout * dbp
+    dbp(0) <- rbase
+
+    dbp ~ prop(propSd)
+  })
+}

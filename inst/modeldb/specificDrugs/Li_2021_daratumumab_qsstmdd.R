@@ -95,7 +95,7 @@ Li_2021_daratumumab_qsstmdd <- function() {
     lksyn <- log(0.178);  label("Target (CD38) zero-order synthesis rate constant Ksyn (mg/L/h)")  # Li 2021 PAGE 29 Results: Ksyn 0.178 mg/L/h
     lkdeg <- log(0.0082); label("Free-target first-order degradation rate constant Kdeg (1/h)")    # Li 2021 PAGE 29 Results: Kdeg 0.0082 1/h
     lkint <- log(0.092);  label("Drug-target complex internalisation rate constant Kint (1/h)")    # Li 2021 PAGE 29 Results: Kint 0.092 1/h
-    lkss  <- log(1.79);   label("QSS steady-state dissociation constant Kss (mg/L; abstract prints 1/h, treated as typo)") # Li 2021 PAGE 29 Results: Kss 1.79 (units printed as 1/h; encoded as mg/L per Gibiansky 2008 QSS form)
+    lkss  <- log(1.79);   label("QSS steady-state dissociation constant Kss; abstract prints 1/h, treated as typo (mg/L)") # Li 2021 PAGE 29 Results: Kss 1.79 (units printed as 1/h; encoded as mg/L per Gibiansky 2008 QSS form)
 
     # Residual error. Li 2021 PAGE 29 reports RUV = 22.7% (proportional model
     # assumed, the standard form for daratumumab population PK).

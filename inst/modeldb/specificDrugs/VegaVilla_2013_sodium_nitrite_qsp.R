@@ -1,6 +1,12 @@
 VegaVilla_2013_sodium_nitrite_qsp <- function() {
   description <- "QSP. Mechanistic systems pharmacology model of the NO metabolome (nitrite, nitrate) and methemoglobin (MetHb) in healthy adults receiving a 48-hour intravenous infusion of sodium nitrite. Nine ODEs covering plasma/RBC/tissue nitrite and nitrate, MetHb, NO and methemoglobin reductase activity; nonlinear nitrite/nitrate renal clearance (linear slope), entero-salivary nitrate-to-nitrite recycling, and indirect-response stimulation of MetHb reductase. Time in minutes; amounts in umol; concentrations in umol/L."
-  reference <- "Vega-Villa K, Pluta R, Lonser R, Woo S. Quantitative Systems Pharmacology Model of NO Metabolome and Methemoglobin Following Long-Term Infusion of Sodium Nitrite in Humans. CPT Pharmacometrics Syst Pharmacol. 2013;2(8):e60. doi:10.1038/psp.2013.35"
+  reference <- paste(
+    "Vega-Villa K, Pluta R, Lonser R, Woo S. Quantitative Systems Pharmacology",
+    "Model of NO Metabolome and Methemoglobin Following Long-Term Infusion of",
+    "Sodium Nitrite in Humans. CPT Pharmacometrics Syst Pharmacol.",
+    "2013;2(7):e60. doi:10.1038/psp.2013.35.",
+    sep = " "
+  )
   vignette <- "VegaVilla_2013_sodium_nitrite_qsp"
   paper_specific_compartments <- c(
     "nitrite_p",
@@ -15,6 +21,7 @@ VegaVilla_2013_sodium_nitrite_qsp <- function() {
   )
 
   units <- list(time = "min", dosing = "umol", concentration = "umol/L")
+  dosing <- "nitrite_p"
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -64,14 +71,14 @@ VegaVilla_2013_sodium_nitrite_qsp <- function() {
     lktp_no3 <- log(0.515);    label("Nitrate tissue-to-plasma rate constant (1/min)")  # Table 1
 
     # Nitrate-to-nitrite recycling.
-    lkno2_rdt <- log(1.65e-3); label("Nitrate-to-nitrite formation rate constant in plasma (entero-salivary; 1/min)")  # Table 1
+    lkno2_rdt <- log(1.65e-3); label("Nitrate-to-nitrite formation rate constant in plasma; entero-salivary (1/min)")  # Table 1
     lkt_rdt   <- log(6.83e-5); label("Nitrate-to-nitrite formation rate constant in tissue (1/min)")                   # Table 1
 
     # Nitrite oxidation in tissue by myoglobin / heme carriers. Reported in
     # Table 1 as a stand-alone rate constant (0.234 1/min); supplement
     # derives it as kno3_r * baseline oxyHb. The Table 1 value is the
     # baseline typical value used here.
-    lkmyo <- log(0.234);       label("Nitrite-to-nitrate formation rate constant in tissue (1/min, baseline typical)")  # Table 1
+    lkmyo <- log(0.234);       label("Nitrite-to-nitrate formation rate constant in tissue; baseline typical (1/min)")  # Table 1
 
     # Renal/basal clearance and concentration-dependent slope factors
     # (Vega-Villa 2013 Eq. 5 and Eq. 6).
@@ -124,11 +131,11 @@ VegaVilla_2013_sodium_nitrite_qsp <- function() {
     # and deviations.
     etalkpt_no2  ~ 0.00807   # 9% CV (Table 1, on kPT_NO2 / supplement TVQ)
     etalktp_no2  ~ 1.0851    # 140% CV (Table 1, on kTP_NO2 / supplement TVV4)
-    etalkno2_rdt ~ 1.4513    # 180% CV (Table 1, on kNO2_RDT / supplement KNO2RDT)
+    etalkno2_rdt ~ log(1 + 1.8^2)  # 180% CV (Table 1, on kNO2_RDT / supplement KNO2RDT)
     etalvno2_p   ~ 0.5139    # 82% CV (Table 1, on VNO2_P / supplement V1)
     etalcl0_no3  ~ 1.1787    # 150% CV (Table 1, on CL(0)_NO3 / supplement CLR3)
     etalkpr_no2  ~ 0.7932    # 110% CV (Table 1, on kPR_NO2 / supplement KPRNO2)
-    etalkrp_no3  ~ 0.6310    # 96% CV (Table 1, on kRP_NO3 / supplement KRPNO3)
+    etalkrp_no3  ~ log(1 + 0.96^2)  # 96% CV (Table 1, on kRP_NO3 / supplement KRPNO3)
     etalkno3_r   ~ 0.1907    # 46% CV (Table 1, on kNO3_R / supplement KNO3R)
     etalsmethb   ~ 1.0851    # 140% CV (Table 1, on SMetHb / supplement STIM)
     etalvr_no2   ~ 0.1284    # 37% CV (Table 1, on VR_NO2 / supplement VRBC_NO2)
@@ -139,18 +146,18 @@ VegaVilla_2013_sodium_nitrite_qsp <- function() {
     # RBC share a single pair per supplement $ERROR (same THETA(20)/THETA(21)
     # used for CMT 3 and CMT 4).
     addSd_Cc_nitrite_p  <- 0.024;  label("Additive residual SD on plasma nitrite (umol/L)")   # Table 1
-    propSd_Cc_nitrite_p <- 0.5653; label("Proportional residual SD on plasma nitrite")        # Table 1, 56.53%
+    propSd_Cc_nitrite_p <- 0.5653; label("Proportional residual SD on plasma nitrite (fraction)")        # Table 1, 56.53%
     addSd_Cc_nitrite_r  <- 0.217;  label("Additive residual SD on RBC nitrite (umol/L)")      # Table 1
-    propSd_Cc_nitrite_r <- 0.4876; label("Proportional residual SD on RBC nitrite")           # Table 1, 48.76%
+    propSd_Cc_nitrite_r <- 0.4876; label("Proportional residual SD on RBC nitrite (fraction)")           # Table 1, 48.76%
     # Supplement $ERROR shares THETA(20)/THETA(21) across plasma and RBC nitrate
     # (CMT 3 and CMT 4); nlmixr2 requires a unique residual-error parameter per
     # endpoint, so the same numerical values are declared twice.
     addSd_Cc_nitrate_p  <- 3.848;  label("Additive residual SD on plasma nitrate (umol/L)")   # Table 1 (shared)
-    propSd_Cc_nitrate_p <- 0.3633; label("Proportional residual SD on plasma nitrate")        # Table 1, 36.33% (shared)
+    propSd_Cc_nitrate_p <- 0.3633; label("Proportional residual SD on plasma nitrate (fraction)")        # Table 1, 36.33% (shared)
     addSd_Cc_nitrate_r  <- 3.848;  label("Additive residual SD on RBC nitrate (umol/L)")      # Table 1 (shared)
-    propSd_Cc_nitrate_r <- 0.3633; label("Proportional residual SD on RBC nitrate")           # Table 1, 36.33% (shared)
+    propSd_Cc_nitrate_r <- 0.3633; label("Proportional residual SD on RBC nitrate (fraction)")           # Table 1, 36.33% (shared)
     addSd_Cc_methb      <- 0.484;  label("Additive residual SD on methemoglobin (umol/L)")    # Table 1
-    propSd_Cc_methb     <- 0.2614; label("Proportional residual SD on methemoglobin")         # Table 1, 26.14%
+    propSd_Cc_methb     <- 0.2614; label("Proportional residual SD on methemoglobin (fraction)")         # Table 1, 26.14%
   })
 
   model({

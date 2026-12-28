@@ -16,6 +16,12 @@ vanRongen_2016_acetaminophen <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c(
+    "lcle_cysmer",
+    "lcle_gluc",
+    "lcle_sulf"
+  )
+
   compartmentData <- list(
     central = list(analyte = "acetaminophen", units = "umol", specimen = "plasma", verified = FALSE),
     transit1_gluc = list(analyte = "glucuronide", units = "umol", specimen = "administration site", verified = FALSE),
@@ -98,7 +104,7 @@ vanRongen_2016_acetaminophen <- function() {
     # central + peripheral volumes (5.66 L FIX per Methods page 836; cites
     # Liukas 2011 / ref [31]).
     lvc_sulf   <- fixed(log(5.66))  ; label("Sulphate central volume of distribution (L)")                          # Methods page 836: V_sulphate,central = V_sulphate,peripheral = 5.66 L FIX, citing Liukas 2011 (ref 31)
-    lvp_sulf   <- fixed(log(5.66))  ; label("Sulphate peripheral volume of distribution (L, equal to central)")      # Methods page 836: V_sulphate,central = V_sulphate,peripheral
+    lvp_sulf   <- fixed(log(5.66))  ; label("Sulphate peripheral volume of distribution; equal to central (L)")      # Methods page 836: V_sulphate,central = V_sulphate,peripheral
     lq_sulf    <- log(0.339) ; label("Sulphate inter-compartmental clearance Q (L/min)")                                   # Table 2 final Q = 0.339 L/min (RSE 19.6%)
     lcle_sulf  <- log(0.096) ; label("Sulphate elimination clearance (L/min)")                                             # Table 2 final CLE_{sulph} = 0.096 L/min (RSE 3.4%)
 
@@ -113,26 +119,26 @@ vanRongen_2016_acetaminophen <- function() {
     # rate constant, and glucuronide elimination CL); one is on TBW (the
     # glucuronide volume of distribution). All exponents are fitted with
     # RSE reported in Table 2, so they are estimated (no fixed()).
-    e_lbm_vc          <- 0.90  ; label("Power exponent of LBW on parent V")                                                # Table 2 final S = 0.90 (RSE 17.4%)
-    e_lbm_cl_gluc     <- 1.33  ; label("Power exponent of LBW on glucuronidation formation CL")                            # Table 2 final T = 1.33 (RSE 17%)
-    e_lbm_cl_sulf     <- 0.92  ; label("Power exponent of LBW on sulphation formation CL")                                 # Table 2 final U = 0.92 (RSE 19.9%)
-    e_lbm_cl_cysmer   <- 0.67  ; label("Power exponent of LBW on CYP2E1 formation CL")                                     # Table 2 final W = 0.67 (RSE 27.4%)
-    e_wt_vc_gluc      <- 0.55  ; label("Power exponent of TBW on glucuronide volume of distribution")                      # Table 2 final X = 0.55 (RSE 23.3%)
-    e_lbm_ktr_cysmer  <- 1.1   ; label("Power exponent of LBW on CYP2E1 transit rate constant")                            # Table 2 final Y = 1.1 (RSE 33%)
-    e_lbm_cle_gluc    <- 0.89  ; label("Power exponent of LBW on glucuronide elimination CL")                              # Table 2 final Z = 0.89 (RSE 31%)
+    e_lbm_vc          <- 0.90  ; label("Power exponent of LBW on parent V (unitless)")                                                # Table 2 final S = 0.90 (RSE 17.4%)
+    e_lbm_cl_gluc     <- 1.33  ; label("Power exponent of LBW on glucuronidation formation CL (unitless)")                            # Table 2 final T = 1.33 (RSE 17%)
+    e_lbm_cl_sulf     <- 0.92  ; label("Power exponent of LBW on sulphation formation CL (unitless)")                                 # Table 2 final U = 0.92 (RSE 19.9%)
+    e_lbm_cl_cysmer   <- 0.67  ; label("Power exponent of LBW on CYP2E1 formation CL (unitless)")                                     # Table 2 final W = 0.67 (RSE 27.4%)
+    e_wt_vc_gluc      <- 0.55  ; label("Power exponent of TBW on glucuronide volume of distribution (unitless)")                      # Table 2 final X = 0.55 (RSE 23.3%)
+    e_lbm_ktr_cysmer  <- 1.1   ; label("Power exponent of LBW on CYP2E1 transit rate constant (unitless)")                            # Table 2 final Y = 1.1 (RSE 33%)
+    e_lbm_cle_gluc    <- 0.89  ; label("Power exponent of LBW on glucuronide elimination CL (unitless)")                              # Table 2 final Z = 0.89 (RSE 31%)
 
     # Inter-individual variability. Table 2 reports IIV as CV% on the
     # log-normal scale; the internal variance is omega^2 = log(1 + CV^2).
     # No IIV is reported on Ktr_gluc, CL_E,sulph, Q_sulph, or fixed
     # volumes (Vc_sulf, Vp_sulf, Vc_cysmer); CL_unchanged is held fixed
     # and carries no IIV.
-    etalvc         ~ 0.02053  # log(1 + 0.144^2) -- Table 2 final IIV V_acetaminophen = 14.4% (RSE 32.1%)
-    etalcl_gluc    ~ 0.04642  # log(1 + 0.218^2) -- Table 2 final IIV CL_gluc = 21.8% (RSE 32.5%)
-    etalcl_sulf    ~ 0.05738  # log(1 + 0.243^2) -- Table 2 final IIV CL_sulph = 24.3% (RSE 30.1%)
-    etalcl_cysmer  ~ 0.05286  # log(1 + 0.233^2) -- Table 2 final IIV CL_CYP2E1 = 23.3% (RSE 37.4%)
-    etalvc_gluc    ~ 0.04938  # log(1 + 0.225^2) -- Table 2 final IIV V_glucuronide = 22.5% (RSE 29.5%)
-    etalcle_gluc   ~ 0.08785  # log(1 + 0.303^2) -- Table 2 final IIV CLE_gluc = 30.3% (RSE 23.9%)
-    etalcle_cysmer ~ 0.11491  # log(1 + 0.349^2) -- Table 2 final IIV CLE_cys&mercap = 34.9% (RSE 33.4%)
+    etalvc         ~ log(1 + 0.144^2)  # -- Table 2 final IIV V_acetaminophen = 14.4% (RSE 32.1%)
+    etalcl_gluc    ~ log(1 + 0.218^2)  # -- Table 2 final IIV CL_gluc = 21.8% (RSE 32.5%)
+    etalcl_sulf    ~ log(1 + 0.243^2)  # -- Table 2 final IIV CL_sulph = 24.3% (RSE 30.1%)
+    etalcl_cysmer  ~ log(1 + 0.233^2)  # -- Table 2 final IIV CL_CYP2E1 = 23.3% (RSE 37.4%)
+    etalvc_gluc    ~ log(1 + 0.225^2)  # -- Table 2 final IIV V_glucuronide = 22.5% (RSE 29.5%)
+    etalcle_gluc   ~ log(1 + 0.303^2)  # -- Table 2 final IIV CLE_gluc = 30.3% (RSE 23.9%)
+    etalcle_cysmer ~ log(1 + 0.349^2)  # -- Table 2 final IIV CLE_cys&mercap = 34.9% (RSE 33.4%)
 
     # Residual error - proportional in linear space for every output. The
     # paper estimated on log-transformed concentrations with proportional

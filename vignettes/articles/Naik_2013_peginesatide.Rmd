@@ -168,13 +168,14 @@ make_cohort <- function(n, dose_mg, route, id_offset = 0L) {
     mutate(
       amt  = NA_real_,
       evid = 0L,
-      cmt  = "Cc",                  # also yields Hgb at the same time points
+      cmt  = "central",             # dvid 1 (Cc); Hgb is returned at the same times
+      dvid = 1L,
       DV   = NA_real_
     )
 
   bind_rows(dose_rows, obs_rows) |>
     arrange(id, time, evid) |>
-    select(id, time, amt, evid, cmt, DV,
+    select(id, time, amt, evid, cmt, dvid, DV,
            WT, AGE, BMI, TBILI, ALP, CREAT, RRT_HEMODIAL_STATUS, RACE_HISPANIC, ESAD,
            dose_mg, route)
 }
@@ -323,9 +324,8 @@ The paper does not tabulate noncompartmental peginesatide PK parameters by
 dose group, so the comparison here is qualitative: typical-value Cmax / Tmax
 and the SC:IV AUC ratio against the paper's prose values (model-estimated SC
 bioavailability 49.8%; flip-flop PK after subcutaneous administration with
-absorption rate-limited terminal phase). The PKNCA setup follows
-`references/pknca-recipes.md` for the single-dose form and groups by `route`
-so the IV and SC arms are compared side by side.
+absorption rate-limited terminal phase). The PKNCA setup uses the single-dose
+form and groups by `route` so the IV and SC arms are compared side by side.
 
 ```{r pknca}
 sim_nca <- sim |>

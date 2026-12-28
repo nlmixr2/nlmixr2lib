@@ -13,7 +13,7 @@ LohyDas_2018_artesunate <- function() {
     "model file omits the published time-varying parasite-density covariates",
     "on MTT and on F (Eqs. 3 and 4) and the entire PD layer (mixture-Emax",
     "parasite-killing model with effect compartment); both depend on the",
-    "upstream Lohy Das 2017 AAPS J paper (ref [36]) which is not on disk.",
+    "upstream Lohy Das 2017 AAPS J paper (ref [36]), which was not available when this model was built.",
     "See the vignette's Assumptions and deviations section for the rationale."
   )
   reference <- paste(
@@ -123,13 +123,13 @@ LohyDas_2018_artesunate <- function() {
     # median WT = 50 kg (Results p.5).
 
     lfdepot <- fixed(log(1))
-    label("Reference relative oral bioavailability of artesunate, F (unitless) (the source paper fixes F at 100%, Table 2)")  # Lohy Das 2018 Table 2: F (%) = 100 fix
+    label("Reference relative oral bioavailability of artesunate, F; (the source paper fixes F at 100%, Table 2) (unitless)")  # Lohy Das 2018 Table 2: F (%) = 100 fix
 
     lmtt    <- log(1.34)
     label("Mean transit time of the 3-compartment transit-absorption chain, MTT (h)")  # Lohy Das 2018 Table 2: MTT = 1.34 h (%RSE 18.8, 95% CI 1.04-1.96)
 
     lcl     <- log(1750)
-    label("Apparent artesunate elimination clearance, CL_ARS/F at WT = 50 kg (L/h); equivalent to the ARS-to-DHA conversion clearance under the source paper's assumption of complete in-vivo conversion")  # Lohy Das 2018 Table 2: CL_ARS/F = 1750 L/h (%RSE 8.55, 95% CI 1570-2090)
+    label("Apparent artesunate elimination clearance, CL_ARS/F at WT = 50 kg; equivalent to the ARS-to-DHA conversion clearance under the source paper's assumption of complete in-vivo conversion (L/h)")  # Lohy Das 2018 Table 2: CL_ARS/F = 1750 L/h (%RSE 8.55, 95% CI 1570-2090)
 
     lvc     <- log(1300)
     label("Apparent artesunate central volume of distribution, V_ARS/F at WT = 50 kg (L)")  # Lohy Das 2018 Table 2: V_ARS/F = 1300 L (%RSE 12.6, 95% CI 1110-1660)
@@ -149,9 +149,9 @@ LohyDas_2018_artesunate <- function() {
     # structural choices following nlmixr2lib's encoding for the sibling
     # Birgersson_2019_artesunate and Hendriksen_2013_artesunate models.
     e_wt_cl <- fixed(0.75)
-    label("Allometric WT exponent on clearance (ARS and DHA), unitless")  # Lohy Das 2018 Methods p.4: allometric power 0.75 on clearance
+    label("Allometric WT exponent on clearance (ARS and DHA), unitless (unitless)")  # Lohy Das 2018 Methods p.4: allometric power 0.75 on clearance
     e_wt_vc <- fixed(1.00)
-    label("Allometric WT exponent on central volume (ARS and DHA), unitless")  # Lohy Das 2018 Methods p.4: allometric power 1 on volume
+    label("Allometric WT exponent on central volume (ARS and DHA), unitless (unitless)")  # Lohy Das 2018 Methods p.4: allometric power 1 on volume
 
     # Inter-individual variability (log-normal). Lohy Das 2018 Table 2
     # reports BSV as %CV with the footnote 'Coefficient of variation
@@ -161,26 +161,26 @@ LohyDas_2018_artesunate <- function() {
     # variance = log(1 + (CV/100)^2) on the eta scale). The model file
     # uses the variance values derived from the published %CVs.
     etalfdepot ~ 0.0929   # Lohy Das 2018 Table 2: BSV F = 31.2% (%RSE 29.4); variance = log(1 + 0.312^2) = 0.0929
-    etalmtt    ~ 0.5468   # Lohy Das 2018 Table 2: BSV MTT = 85.3% (%RSE 24.9); variance = log(1 + 0.853^2) = 0.5468
-    etalcl     ~ 0.0693   # Lohy Das 2018 Table 2: BSV CL_ARS = 26.8% (%RSE 44.3); variance = log(1 + 0.268^2) = 0.0693
+    etalmtt    ~ log(1 + 0.853^2)  # Lohy Das 2018 Table 2: BSV MTT = 85.3% (%RSE 24.9)
+    etalcl     ~ log(1 + 0.268^2)  # Lohy Das 2018 Table 2: BSV CL_ARS = 26.8% (%RSE 44.3)
     etalvc     ~ 0.4434   # Lohy Das 2018 Table 2: BSV V_ARS = 74.7% (%RSE 27.3); variance = log(1 + 0.747^2) = 0.4434
     etalcl_dihydroart ~ 0.0444   # Lohy Das 2018 Table 2: BSV CL_DHA = 21.3% (%RSE 30.3); variance = log(1 + 0.213^2) = 0.0444
-    etalvc_dihydroart ~ 0.0953   # Lohy Das 2018 Table 2: BSV V_DHA = 31.6% (%RSE 40.5); variance = log(1 + 0.316^2) = 0.0953
+    etalvc_dihydroart ~ log(1 + 0.316^2)  # Lohy Das 2018 Table 2: BSV V_DHA = 31.6% (%RSE 40.5)
 
     # Residual error. Lohy Das 2018 Methods p.4: 'unexplained residual
     # variability (RUV) was estimated by separate additive error models
     # for log-transformed ARS and DHA concentrations (i.e. equal to
     # exponential error models on an arithmetic scale).' By the standing
-    # nlmixr2lib convention (see references/parameter-names.md and the
-    # sibling Tan_2009_artesunate, Birgersson_2019_artesunate models),
+    # nlmixr2lib convention (see the sibling Tan_2009_artesunate,
+    # Birgersson_2019_artesunate models),
     # NONMEM additive-on-log-scale residual maps to nlmixr2 proportional
     # residual in linear space, with propSd = SD on the log scale ~= CV
     # in linear space to first order. Table 2 reports RUV as a CV%; the
     # value is used here directly as propSd on the decimal scale.
     propSd     <- 0.732
-    label("Proportional residual SD for artesunate plasma concentration (CV in linear space, equivalent to SD on log scale)")  # Lohy Das 2018 Table 2: RUV ARS = 73.2% (%RSE 3.95)
+    label("Proportional residual SD for artesunate plasma concentration; CV in linear space, equivalent to SD on log scale (fraction)")  # Lohy Das 2018 Table 2: RUV ARS = 73.2% (%RSE 3.95)
     propSd_dihydroart <- 0.585
-    label("Proportional residual SD for dihydroartemisinin plasma concentration (CV in linear space, equivalent to SD on log scale)")  # Lohy Das 2018 Table 2: RUV DHA = 58.5% (%RSE 3.34)
+    label("Proportional residual SD for dihydroartemisinin plasma concentration; CV in linear space, equivalent to SD on log scale (fraction)")  # Lohy Das 2018 Table 2: RUV DHA = 58.5% (%RSE 3.34)
   })
 
   model({

@@ -21,7 +21,7 @@ Landersdorfer_2018_imipenem_tobramycin <- function() {
   # in `depends` marks them as model inputs so the canonical-covariate
   # register check does not apply (they are documented in covariateData
   # below for provenance).
-  depends <- c("Cipm", "Ctob")
+  depends <- c("CONC_IMIPENEM_MGL", "CONC_TOBRAMYCIN_MGL")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -67,7 +67,7 @@ Landersdorfer_2018_imipenem_tobramycin <- function() {
   )
 
   covariateData <- list(
-    Cipm = list(
+    CONC_IMIPENEM_MGL = list(
       description = "Unbound imipenem concentration in the hollow-fiber growth medium",
       units = "mg/L",
       type = "continuous",
@@ -75,7 +75,7 @@ Landersdorfer_2018_imipenem_tobramycin <- function() {
       notes = "Time-varying covariate supplied externally; the HFIM experiment used continuous infusion targeting the 5th-percentile (7.6 mg/L), median (13.4 mg/L), and 95th-percentile (23.3 mg/L) unbound concentrations expected from imipenem 4 g/day continuous infusion in critically ill patients. In-vitro experimental input -- not in inst/references/covariate-columns.md (the canonical register is for human pop-PK covariates and does not apply to this in-vitro PD model).",
       source_name = "Imipenem concentration (paper Methods and Fig. 1 legend)"
     ),
-    Ctob = list(
+    CONC_TOBRAMYCIN_MGL = list(
       description = "Unbound tobramycin concentration in the hollow-fiber growth medium",
       units = "mg/L",
       type = "continuous",
@@ -110,7 +110,7 @@ Landersdorfer_2018_imipenem_tobramycin <- function() {
     # and fixed at 50 /h per Table 1 footnote (a sensitivity-tested
     # value, not an estimate).
     lk21 <- fixed(log(50))
-    label("Replication rate constant k21 (1/h; S2 -> 2*S1 doubling)")  # Landersdorfer 2018 Table 1
+    label("Replication rate constant k21; S2 -> 2*S1 doubling (1/h)")  # Landersdorfer 2018 Table 1
 
     # Mean generation time per subpopulation (minutes). Inverse
     # gives the slow S1 -> S2 rate constant k12_p (1/min initially
@@ -119,14 +119,14 @@ Landersdorfer_2018_imipenem_tobramycin <- function() {
     # IPM-S/TOB-S value; the file follows the same constraint by
     # using mgt_ss for both populations 1 and 3 in model().
     mgt_ss <- 33.7
-    label("Mean generation time IPM-S/TOB-S subpop (population 1; min)")  # Landersdorfer 2018 Table 1 (also shared by population 3 per footnote c)
+    label("Mean generation time IPM-S/TOB-S subpop; population 1 (min)")  # Landersdorfer 2018 Table 1 (also shared by population 3 per footnote c)
     mgt_ri <- 63.2
-    label("Mean generation time IPM-R/TOB-I subpop (population 2; min)")  # Landersdorfer 2018 Table 1
+    label("Mean generation time IPM-R/TOB-I subpop; population 2 (min)")  # Landersdorfer 2018 Table 1
 
     # Initial total inoculum and carrying capacity (log10 CFU/mL).
-    logcfu0   <- 7.29
+    log10_cfu0   <- 7.29
     label("Initial total inoculum (log10 CFU/mL)")  # Landersdorfer 2018 Table 1 (log CFU0)
-    logcfumax <- 10.1
+    log10_cfumax <- 10.1
     label("Maximum population size (log10 CFU/mL)")  # Landersdorfer 2018 Table 1 (logCFUmax)
 
     # =============================================================
@@ -137,30 +137,30 @@ Landersdorfer_2018_imipenem_tobramycin <- function() {
     # subpopulation (population 3) has 10^log10_mut_tob; the
     # remainder is IPM-S/TOB-S (population 1).
     log10_mut_ipm <- -5.59
-    label("log10 mutation frequency at t = 0 for IPM-R/TOB-I (population 2)")  # Landersdorfer 2018 Table 1 (log MUT,IPM)
+    label("log10 mutation frequency at t = 0 for IPM-R/TOB-I; population 2 (unitless)")  # Landersdorfer 2018 Table 1 (log MUT,IPM)
     log10_mut_tob <- -3.22
-    label("log10 mutation frequency at t = 0 for IPM-I/TOB-R (population 3)")  # Landersdorfer 2018 Table 1 (log MUT,TOB)
+    label("log10 mutation frequency at t = 0 for IPM-I/TOB-R; population 3 (unitless)")  # Landersdorfer 2018 Table 1 (log MUT,TOB)
 
     # =============================================================
     # Imipenem killing (Hill model)
     # =============================================================
-    lkmax_ipm <- log(1.74)
+    lkkill_ipm <- log(1.74)
     label("Maximum imipenem killing rate Kmax,IPM (1/h)")  # Landersdorfer 2018 Table 1
     lhill_ipm <- fixed(log(3.0))
-    label("Imipenem Hill coefficient (unitless; per sensitivity analysis)")  # Landersdorfer 2018 Table 1 footnote (d)
+    label("Imipenem Hill coefficient; per sensitivity analysis (unitless)")  # Landersdorfer 2018 Table 1 footnote (d)
 
     # Imipenem KC50 per subpopulation. Population 3 has two
     # values: the monotherapy KC50 (without sufficient tobramycin)
     # and the combination KC50 (when Ctob >= tob_cut). model() will
     # switch between them at the threshold.
     lkc50_ss_ipm        <- log(0.175)
-    label("Imipenem KC50 against IPM-S/TOB-S (population 1; mg/L)")  # Landersdorfer 2018 Table 1
+    label("Imipenem KC50 against IPM-S/TOB-S; population 1 (mg/L)")  # Landersdorfer 2018 Table 1
     lkc50_ri_ipm        <- log(645)
-    label("Imipenem KC50 against IPM-R/TOB-I (population 2; mg/L)")  # Landersdorfer 2018 Table 1
+    label("Imipenem KC50 against IPM-R/TOB-I; population 2 (mg/L)")  # Landersdorfer 2018 Table 1
     lkc50_ir_ipm_mono   <- log(112)
-    label("Imipenem KC50 against IPM-I/TOB-R (population 3; monotherapy or Ctob < tob_cut; mg/L)")  # Landersdorfer 2018 Table 1
+    label("Imipenem KC50 against IPM-I/TOB-R; population 3; monotherapy or Ctob < tob_cut (mg/L)")  # Landersdorfer 2018 Table 1
     lkc50_ir_ipm_combo  <- log(1.60)
-    label("Imipenem KC50 against IPM-I/TOB-R (population 3; with Ctob >= tob_cut; mg/L)")  # Landersdorfer 2018 Table 1
+    label("Imipenem KC50 against IPM-I/TOB-R; population 3; with Ctob >= tob_cut (mg/L)")  # Landersdorfer 2018 Table 1
 
     # Tobramycin concentration triggering mechanistic synergy
     # (outer-membrane permeabilization shifts KC50,IR,IPM 70-fold).
@@ -170,17 +170,17 @@ Landersdorfer_2018_imipenem_tobramycin <- function() {
     # =============================================================
     # Tobramycin killing (Emax model; Hill = 1 implicit)
     # =============================================================
-    lkmax_tob_ss <- log(4.69)
-    label("Maximum tobramycin killing rate against IPM-S/TOB-S (population 1; 1/h; also applied to population 3 per Table 1 footnote e)")  # Landersdorfer 2018 Table 1
-    lkmax_tob_ri <- log(0.992)
-    label("Maximum tobramycin killing rate against IPM-R/TOB-I (population 2; 1/h)")  # Landersdorfer 2018 Table 1
+    lkkill_tob_ss <- log(4.69)
+    label("Maximum tobramycin killing rate against IPM-S/TOB-S; population 1; also applied to population 3 per Table 1 footnote e (1/h)")  # Landersdorfer 2018 Table 1
+    lkkill_tob_ri <- log(0.992)
+    label("Maximum tobramycin killing rate against IPM-R/TOB-I; population 2 (1/h)")  # Landersdorfer 2018 Table 1
 
     lkc50_ss_tob <- log(0.156)
-    label("Tobramycin KC50 against IPM-S/TOB-S (population 1; mg/L)")  # Landersdorfer 2018 Table 1
+    label("Tobramycin KC50 against IPM-S/TOB-S; population 1 (mg/L)")  # Landersdorfer 2018 Table 1
     lkc50_ri_tob <- log(0.316)
-    label("Tobramycin KC50 against IPM-R/TOB-I (population 2; mg/L)")  # Landersdorfer 2018 Table 1
+    label("Tobramycin KC50 against IPM-R/TOB-I; population 2 (mg/L)")  # Landersdorfer 2018 Table 1
     lkc50_ir_tob <- log(27.7)
-    label("Tobramycin KC50 against IPM-I/TOB-R (population 3; mg/L)")  # Landersdorfer 2018 Table 1
+    label("Tobramycin KC50 against IPM-I/TOB-R; population 3 (mg/L)")  # Landersdorfer 2018 Table 1
 
     # =============================================================
     # Residual error
@@ -198,14 +198,14 @@ Landersdorfer_2018_imipenem_tobramycin <- function() {
     # Effective parameters (exponentiation of log-transformed inputs).
     # No etas are estimated in the source MBM; see population$notes.
     k21       <- exp(lk21)
-    kmax_ipm  <- exp(lkmax_ipm)
+    kkill_ipm  <- exp(lkkill_ipm)
     hill_ipm  <- exp(lhill_ipm)
     kc50_ss_ipm       <- exp(lkc50_ss_ipm)
     kc50_ri_ipm       <- exp(lkc50_ri_ipm)
     kc50_ir_ipm_mono  <- exp(lkc50_ir_ipm_mono)
     kc50_ir_ipm_combo <- exp(lkc50_ir_ipm_combo)
-    kmax_tob_ss <- exp(lkmax_tob_ss)
-    kmax_tob_ri <- exp(lkmax_tob_ri)
+    kkill_tob_ss <- exp(lkkill_tob_ss)
+    kkill_tob_ri <- exp(lkkill_tob_ri)
     kc50_ss_tob <- exp(lkc50_ss_tob)
     kc50_ri_tob <- exp(lkc50_ri_tob)
     kc50_ir_tob <- exp(lkc50_ir_tob)
@@ -225,10 +225,11 @@ Landersdorfer_2018_imipenem_tobramycin <- function() {
     # CFUmax = 10^logcfumax (with k21*S2 the only growth term, the
     # system stops growing when k12_eff -> 0 i.e. cfu_total ->
     # CFUmax). The exact attenuation site is not stated in the
-    # paper main text and the Fig S2 schematic was not on disk --
-    # see the vignette Assumptions and deviations section.
+    # paper main text and the Fig S2 schematic was not available
+    # when this model was built -- see the vignette Assumptions and
+    # deviations section.
     cfu_total <- bact_susceptible_susceptible1 + bact_susceptible_susceptible2 + bact_resistant_intermediate1 + bact_resistant_intermediate2 + bact_intermediate_resistant1 + bact_intermediate_resistant2
-    growth_attn <- 1 - cfu_total / (10 ^ logcfumax)
+    growth_attn <- 1 - cfu_total / (10 ^ log10_cfumax)
     k12_ss <- k12_ss_base * growth_attn
     k12_ri <- k12_ri_base * growth_attn
     k12_ir <- k12_ir_base * growth_attn
@@ -240,24 +241,24 @@ Landersdorfer_2018_imipenem_tobramycin <- function() {
     # absence of and 1.60 mg/L in the presence of at least 1.15
     # mg/L tobramycin". Discrete switch at tob_cut.
     kc50_ir_ipm_eff <- kc50_ir_ipm_mono
-    if (Ctob >= tob_cut) kc50_ir_ipm_eff <- kc50_ir_ipm_combo
+    if (CONC_TOBRAMYCIN_MGL >= tob_cut) kc50_ir_ipm_eff <- kc50_ir_ipm_combo
 
     # =============================================================
     # Per-subpopulation killing rates (1/h)
     # =============================================================
     # Imipenem: sigmoidal Hill (Emax fixed at Kmax,IPM, shared
     # across subpopulations per Table 1).
-    ipm_hp <- Cipm ^ hill_ipm
-    kill_ss_ipm <- kmax_ipm * ipm_hp / (kc50_ss_ipm ^ hill_ipm + ipm_hp)
-    kill_ri_ipm <- kmax_ipm * ipm_hp / (kc50_ri_ipm ^ hill_ipm + ipm_hp)
-    kill_ir_ipm <- kmax_ipm * ipm_hp / (kc50_ir_ipm_eff ^ hill_ipm + ipm_hp)
+    ipm_hp <- CONC_IMIPENEM_MGL ^ hill_ipm
+    kill_ss_ipm <- kkill_ipm * ipm_hp / (kc50_ss_ipm ^ hill_ipm + ipm_hp)
+    kill_ri_ipm <- kkill_ipm * ipm_hp / (kc50_ri_ipm ^ hill_ipm + ipm_hp)
+    kill_ir_ipm <- kkill_ipm * ipm_hp / (kc50_ir_ipm_eff ^ hill_ipm + ipm_hp)
 
     # Tobramycin: Emax (Hill = 1; no Hill exponent is tabulated).
     # Kmax for population 3 (IR) is held equal to population 1 (SS)
     # per Table 1 footnote (e).
-    kill_ss_tob <- kmax_tob_ss * Ctob / (kc50_ss_tob + Ctob)
-    kill_ri_tob <- kmax_tob_ri * Ctob / (kc50_ri_tob + Ctob)
-    kill_ir_tob <- kmax_tob_ss * Ctob / (kc50_ir_tob + Ctob)
+    kill_ss_tob <- kkill_tob_ss * CONC_TOBRAMYCIN_MGL / (kc50_ss_tob + CONC_TOBRAMYCIN_MGL)
+    kill_ri_tob <- kkill_tob_ri * CONC_TOBRAMYCIN_MGL / (kc50_ri_tob + CONC_TOBRAMYCIN_MGL)
+    kill_ir_tob <- kkill_tob_ss * CONC_TOBRAMYCIN_MGL / (kc50_ir_tob + CONC_TOBRAMYCIN_MGL)
 
     # Total per-state killing rate per subpopulation (additive).
     kill_ss <- kill_ss_ipm + kill_ss_tob
@@ -276,8 +277,8 @@ Landersdorfer_2018_imipenem_tobramycin <- function() {
     # where k12_p_eff = k12_p_base * growth_attn carries the
     # carrying-capacity logistic limit. Killing acts on both states
     # (standard assumption; the supplement Fig. S2 / S4 schematic
-    # was not on disk -- see the vignette Assumptions and
-    # deviations section).
+    # was not available when this model was built -- see the
+    # vignette Assumptions and deviations section).
 
     d/dt(bact_susceptible_susceptible1) <- -k12_ss * bact_susceptible_susceptible1 + 2 * k21 * bact_susceptible_susceptible2 - kill_ss * bact_susceptible_susceptible1
     d/dt(bact_susceptible_susceptible2) <-  k12_ss * bact_susceptible_susceptible1 - k21 * bact_susceptible_susceptible2 - kill_ss * bact_susceptible_susceptible2
@@ -299,7 +300,7 @@ Landersdorfer_2018_imipenem_tobramycin <- function() {
     # naive "all in S1" initialisation would impose during the
     # first ~1/k21 ~= 1.2 min and would distort the very dense
     # early sampling of the HFIM.
-    total0 <- 10 ^ logcfu0
+    total0 <- 10 ^ log10_cfu0
     frac_ri <- 10 ^ log10_mut_ipm
     frac_ir <- 10 ^ log10_mut_tob
     frac_ss <- 1 - frac_ri - frac_ir

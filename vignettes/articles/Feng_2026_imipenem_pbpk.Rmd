@@ -79,20 +79,20 @@ here for review.
 
 | Equation / parameter | Value | Source location |
 |---|---|---|
-| `lvcPerKg` | 0.1636 L/kg | Supplementary Table S3 `Vss` divided by the Supplementary Table S1 weights (seven rows, 0.1555-0.1730) |
+| `lvc_per_kg` | 0.1636 L/kg | Supplementary Table S3 `Vss` divided by the Supplementary Table S1 weights (seven rows, 0.1555-0.1730) |
 | `lcl_adult` | 11.176 L/h | Supplementary Table S3, Wang 2021 q6h / Drusano 1984 rows; Discussion quotes "approximately 11.126 L/h" |
 | `e_renalimp_mild_cl_adult` | 0.95580 | Supplementary Table S3, Gibson mild `CL` 10.682 / 11.176 |
 | `e_renalimp_mod_cl_adult` | 0.57051 | Supplementary Table S3, Gibson moderate `CL` 6.376 / 11.176 |
 | `e_renalimp_sev_cl_adult` | 0.31192 | Supplementary Table S3, Gibson severe `CL` 3.486 / 11.176 |
-| `lclPerKg_preschool` | 0.47835 L/h/kg | Table 4 preschool normal, 15 / 31.358 |
-| `lclPerKg_schoolage` | 0.35032 L/h/kg | Table 4 school-age normal, 15 / 42.818 |
-| `lclPerKg_adolescent` | 0.17280 L/h/kg | Table 4 adolescent normal, 15 / 86.804 |
+| `lcl_per_kg_preschool` | 0.47835 L/h/kg | Table 4 preschool normal, 15 / 31.358 |
+| `lcl_per_kg_schoolage` | 0.35032 L/h/kg | Table 4 school-age normal, 15 / 42.818 |
+| `lcl_per_kg_adolescent` | 0.17280 L/h/kg | Table 4 adolescent normal, 15 / 86.804 |
 | `e_renalimp_*_cl_preschool` | 0.96246 / 0.80554 / 0.49650 | Table 4 preschool, 31.358 / (32.581, 38.928, 63.158) |
 | `e_renalimp_*_cl_schoolage` | 0.95723 / 0.79639 / 0.46826 | Table 4 school-age, 42.818 / (44.731, 53.765, 91.441) |
 | `e_renalimp_*_cl_adolescent` | 0.94831 / 0.74580 / 0.42434 | Table 4 adolescent, 86.804 / (91.535, 116.39, 204.56) |
-| `fup_adult` | 0.80000 | Table 1 `Fup` 80%; Supplementary Table S3 healthy adult rows |
-| `fup_adult_mild` / `_mod` / `_sev` | 0.80588 / 0.82723 / 0.83352 | Supplementary Table S3, Gibson rows |
-| `fup_ped` | 0.81217 | Supplementary Table S3, Claesson 1992 row (Bradley 2023 row gives 0.81182) |
+| `fu_adult` | 0.80000 | Table 1 `Fup` 80%; Supplementary Table S3 healthy adult rows |
+| `fu_adult_mild` / `_mod` / `_sev` | 0.80588 / 0.82723 / 0.83352 | Supplementary Table S3, Gibson rows |
+| `fu_ped` | 0.81217 | Supplementary Table S3, Claesson 1992 row (Bradley 2023 row gives 0.81182) |
 | `addSd`, `propSd` | `fixed(0)` | Not reported anywhere in the paper or its supplement |
 | WHO age bands 3 / 6 / 12 / 18 years | n/a | Methods, "Prediction of imipenem exposures in pediatric patients with RI" |
 | FDA renal classification | n/a | Methods, "Model for adult patients with RI" |
@@ -228,8 +228,7 @@ adult_spec <- tibble::tribble(
 # the paediatric half-lives are as short as 0.24 h, so a 24 h window would run
 # the amount in the central compartment down past the solver's absolute
 # tolerance, and PKNCA's log-down trapezoid then takes the log of a round-off
-# negative (known-vignette-failure-patterns: log-down NaNs on negative
-# round-off). Thirteen half-lives already leaves < 0.02% of the dose.
+# negative. Thirteen half-lives already leaves < 0.02% of the dose.
 ped_spec <- tibble::tribble(
   ~label,                          ~AGE, ~WT, ~mgkg, ~dur, ~mild, ~mod, ~sev, ~tend,
   "Preschool 3 y, normal",            3,  14,    15, 0.50,     0,    0,    0,     5,
@@ -282,9 +281,8 @@ stopifnot(length(unique(events$id)) == nrow(adult_spec) + nrow(ped_spec))
 ```{r simulate}
 mod <- readModelDb("Feng_2026_imipenem_pbpk")
 
-# No etas are declared, so `omega = NA` / `zeroRe()` would error
-# (known-vignette-failure-patterns.md pattern 9) and is unnecessary: the
-# model is already deterministic.
+# No etas are declared, so `omega = NA` / `zeroRe()` would error and is
+# unnecessary: the model is already deterministic.
 sim <- rxode2::rxSolve(
   mod, events = events,
   keep = c("label", "arm", "WT", "AGE",
@@ -724,7 +722,7 @@ stopifnot(all(diff(sev_order$pct_fT_over_MIC[sev_order$arm == "3 h"]) > 0))
   L/kg; and the litre reading reproduces the paper's own predicted
   concentrations. The model carries the litre reading.
 
-* **The volume is a derived summary, not a transcription.** `lvcPerKg` = 0.1636
+* **The volume is a derived summary, not a transcription.** `lvc_per_kg` = 0.1636
   L/kg is the mean of `Vss / WT` over the seven Supplementary Table S3 rows with
   a published weight. It is confirmed independently by solving Table 3's four
   school-age (AUC, Cmax) pairs, which give 0.1629, 0.1635, 0.1659 and 0.1652

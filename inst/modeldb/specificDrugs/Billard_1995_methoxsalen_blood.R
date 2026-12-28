@@ -124,7 +124,7 @@ Billard_1995_methoxsalen_blood <- function() {
     # Residual error -- 'A log normal residual error model was assumed'
     # (Methods: NONMEM residual model paragraph). Table 5 reports the
     # log-domain SD ('Residual CV (sigma)') as 8% for the whole blood fit.
-    expSd <- 0.08; label("Log-normal residual error (log-scale SD)")  # Billard 1995 Table 5 whole blood Residual CV (sigma) = 8%
+    expSd <- 0.08; label("Log-normal residual error (unitless)")  # Billard 1995 Table 5 whole blood Residual CV (sigma) = 8%
   })
 
   model({

@@ -73,13 +73,13 @@ a consolidated summary organised by biological subsystem.
 | LNP kinetics           | `k_deg_lnp`                                                | Table S1 (fitted, Liang 2017)              |
 | Myeloid DC             | `mdc0`, `k_dt_mdc`, `k_rc_mdc`, `k_up_mdc`, `k_exp_mdc`, `k_is2ln_mdc_lnp`, `k_is2ln_mdc_ag`, `k_ln2bl_mdc_ag`, `k_is2bl_mdc` | Table S1 (mixed: initial numbers ref [2], death rates ref [1], all others fitted) |
 | Plasmacytoid DC        | `k_dt_pdc`, `k_rc_pdc`, `k_up_pdc`, `k_exp_pdc`, `k_is2ln_pdc_lnp`, `k_is2ln_pdc_ag`, `k_ln2bl_pdc_ag`, `k_is2bl_pdc` | Table S1 (mixed; initial number = 0 hard-coded in model()) |
-| DC MHC / transport     | `mhc0`, `k_tr`                                             | Table S1, ref [1]                          |
+| DC MHC / transport     | `mhc0`, `k_antigen_mhc_transport`                                             | Table S1, ref [1]                          |
 | Monocytes              | `mc0`, `k_dt_mc`, `k_rc_mc`, `k_up_mc`, `k_exp_mc`, `k_is2ln_mc_lnp`, `k_is2ln_mc_ag`, `k_ln2bl_mc_ag`, `k_is2bl_mc` | Table S1 (mixed)                           |
 | Neutrophils            | `k_dt_np`, `k_rc_np`, `k_up_np`, `k_exp_np`, `k_is2ln_np_lnp`, `k_is2ln_np_ag`, `k_ln2bl_np_ag`, `k_is2bl_np` | Table S1 (mixed; initial number = 0 hard-coded) |
 | T cells                | `nt0`, `k_dt_nt`, `k_dt_at`, `k_dt_mt`, `k_dt_ft`, `k_act_nt`, `k_act_mt`, `k_prol_at`, `f1_t` | Table S1, ref [1]                          |
 | B cells                | `nb0`, `brn`, `ka_mean`, `kr_bcr`, `cc_n`, `cc_m`, `k_prol_anb`, `k_prol_amb`, `k_dt_ab_b`, `k_dt_mb`, `k_dt_lp`, `k_dt_sp`, `g1_b`, `g2_b`, `k_act_nb`, `k_act_mb` | Table S1, ref [1] (mean-affinity subgroup extraction; see Assumptions) |
 | Antibody               | `k_prod_ab`, `k_deg_ab`                                    | Table S1, ref [1]                          |
-| Lymph-node volume      | `v_ln`                                                     | Not in paper; canonical 0.5 mL default. See Assumptions. |
+| Lymph-node volume      | `v_lymph_node`                                                     | Not in paper; canonical 0.5 mL default. See Assumptions. |
 
 The ODEs themselves are printed page-by-page in the Selvaggio 2021
 Supplementary Material section "Model equations" (pp. 1-5 of the
@@ -227,7 +227,7 @@ sim50 |>
 ## Dose-response sensitivity
 
 Selvaggio 2021 Table 1 reports a sensitivity analysis of antibody titre
-at day 30 with respect to `k_tr`, `k_up`, `k_rc` and `k_exp` under a
+at day 30 with respect to `k_antigen_mhc_transport`, `k_up`, `k_rc` and `k_exp` under a
 50 ug injection. The table shows that increasing `k_up` (vector uptake)
 and `k_rc` (adjuvant-mediated recruitment) has the strongest impact on
 the antibody titre, with a "minor synergy beyond additive" between
@@ -287,8 +287,8 @@ of the scope of the packaged deterministic simulator.
    17 subclones times 7 states plus the transcendental receptor-
    competition equation for `Ag_f` are not natively expressible in
    rxode2 (see item 2), and the practical simulation cost of enumerating
-   119 additional ODEs is high enough to break the 5-minute vignette
-   render budget. Downstream users who need the full affinity
+   119 additional ODEs is high enough to push the vignette's render
+   time well past 5 minutes. Downstream users who need the full affinity
    distribution can extend the shipped model by hand-authoring the
    17-clone block; the mean-field version is sufficient for the
    sensitivity-style analyses that motivated the original paper.
@@ -316,10 +316,10 @@ of the scope of the packaged deterministic simulator.
    published supplement.
 4. **Lymph-node volume default.** The receptor-competition closure
    converts per-cell BCR / Ab counts to lymph-node concentrations using
-   a lymph-node volume `v_ln`. Neither Selvaggio 2021 nor Chen 2014
+   a lymph-node volume `v_lymph_node`. Neither Selvaggio 2021 nor Chen 2014
    tabulates this constant; the packaged model uses a canonical 0.5 mL
    reference volume as a fixed literature default. Users who need to
-   match a specific anatomy can override `v_ln` at simulation time.
+   match a specific anatomy can override `v_lymph_node` at simulation time.
 5. **Immature-DC death rate not carried.** Table S1 lists
    `k_dt^ImDC = 0.0924 /day` and `k_dt^IpDC = 0.0924 /day` for
    immature dendritic cells; the paper's ODEs use only the mature-cell

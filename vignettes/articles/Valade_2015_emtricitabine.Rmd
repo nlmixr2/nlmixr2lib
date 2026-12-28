@@ -146,16 +146,16 @@ dose_rows <- cohort |>
 
 obs_cc <- cohort |>
   tidyr::crossing(time = obs_grid) |>
-  dplyr::mutate(amt = NA_real_, cmt = "Cc", evid = 0L,
+  dplyr::mutate(amt = NA_real_, cmt = "central", dvid = 1L, evid = 0L,
                 ii = NA_real_, addl = NA_integer_)
 
 obs_sp <- cohort |>
   tidyr::crossing(time = obs_grid) |>
-  dplyr::mutate(amt = NA_real_, cmt = "Cseminal", evid = 0L,
+  dplyr::mutate(amt = NA_real_, cmt = "effect", dvid = 2L, evid = 0L,
                 ii = NA_real_, addl = NA_integer_)
 
 events <- dplyr::bind_rows(dose_rows, obs_cc, obs_sp) |>
-  dplyr::select(id, time, amt, cmt, evid, ii, addl, CRCL) |>
+  dplyr::select(id, time, amt, cmt, dvid, evid, ii, addl, CRCL) |>
   dplyr::arrange(id, time, dplyr::desc(evid))
 
 stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid", "cmt")])))
@@ -186,14 +186,14 @@ typical_dose <- typical_cohort |>
                 ii = 24, addl = 6L)
 typical_obs_cc <- typical_cohort |>
   tidyr::crossing(time = obs_grid) |>
-  dplyr::mutate(amt = NA_real_, cmt = "Cc", evid = 0L,
+  dplyr::mutate(amt = NA_real_, cmt = "central", dvid = 1L, evid = 0L,
                 ii = NA_real_, addl = NA_integer_)
 typical_obs_sp <- typical_cohort |>
   tidyr::crossing(time = obs_grid) |>
-  dplyr::mutate(amt = NA_real_, cmt = "Cseminal", evid = 0L,
+  dplyr::mutate(amt = NA_real_, cmt = "effect", dvid = 2L, evid = 0L,
                 ii = NA_real_, addl = NA_integer_)
 typical_events <- dplyr::bind_rows(typical_dose, typical_obs_cc, typical_obs_sp) |>
-  dplyr::select(id, time, amt, cmt, evid, ii, addl, CRCL) |>
+  dplyr::select(id, time, amt, cmt, dvid, evid, ii, addl, CRCL) |>
   dplyr::arrange(id, time, dplyr::desc(evid))
 
 sim_typical <- rxode2::rxSolve(mod_typical, events = typical_events,

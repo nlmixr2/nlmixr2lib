@@ -402,14 +402,14 @@ Zhou_2025_fruquintinib_poppk <- function() {
     #    no-PPI typical value; the lag time carries no covariate and no BSV
     #    ("BSV was applied to all structural model parameters except Tlag",
     #    Results, "Final Model").
-    lka   <- log(2.52)  ; label("Fruquintinib first-order absorption rate constant without concurrent PPI (1/h, log scale)") # Zhou 2025 Table 2 'Ka (1/h) = 2.52' (%RSE 7.6, 95% CI 2.15-2.90); absorption half-life log(2)/2.52 = 0.275 h, matching the published 0.275 h
-    ltlag <- log(0.463) ; label("Fruquintinib absorption lag time (h, log scale)")                                            # Zhou 2025 Table 2 'Lag time (h) = 0.463' (%RSE 1.1, 95% CI 0.453-0.473); restated in Results 'Final Model' as 'Tlag (h) = 0.463'
+    lka   <- log(2.52)  ; label("Fruquintinib first-order absorption rate constant without concurrent PPI (1/h)") # Zhou 2025 Table 2 'Ka (1/h) = 2.52' (%RSE 7.6, 95% CI 2.15-2.90); absorption half-life log(2)/2.52 = 0.275 h, matching the published 0.275 h
+    ltlag <- log(0.463) ; label("Fruquintinib absorption lag time (h)")                                            # Zhou 2025 Table 2 'Lag time (h) = 0.463' (%RSE 1.1, 95% CI 0.453-0.473); restated in Results 'Final Model' as 'Tlag (h) = 0.463'
 
     # -- Fruquintinib disposition, one compartment. Both are APPARENT values
     #    (divided by the oral bioavailability F, which the paper never
     #    separates out) at the 73 kg reference weight.
-    lcl <- log(0.808) ; label("Fruquintinib apparent clearance CL/F at 73 kg in patients with cancer (L/h, log scale)")               # Zhou 2025 Table 2 'CL/F (L/h) = 0.808' (%RSE 1.2, 95% CI 0.789-0.827); elimination half-life log(2)*50.4/0.808 = 43.2 h, matching the published 43.2 h
-    lvc <- log(50.4)  ; label("Fruquintinib apparent volume of distribution V/F at 73 kg in patients with cancer (L, log scale)")     # Zhou 2025 Table 2 'V/F (L) = 50.4' (%RSE 0.9, 95% CI 49.5-51.3)
+    lcl <- log(0.808) ; label("Fruquintinib apparent clearance CL/F at 73 kg in patients with cancer (L/h)")               # Zhou 2025 Table 2 'CL/F (L/h) = 0.808' (%RSE 1.2, 95% CI 0.789-0.827); elimination half-life log(2)*50.4/0.808 = 43.2 h, matching the published 43.2 h
+    lvc <- log(50.4)  ; label("Fruquintinib apparent volume of distribution V/F at 73 kg in patients with cancer (L)")     # Zhou 2025 Table 2 'V/F (L) = 50.4' (%RSE 0.9, 95% CI 49.5-51.3)
 
     # -- M11 disposition, one compartment. Both are apparent values divided by
     #    the paper's lowercase "f"; because the formation flux below is
@@ -417,8 +417,8 @@ Zhou_2025_fruquintinib_poppk <- function() {
     #    residual apparent scaling absorbed into these two parameters is the
     #    parent bioavailability together with any fruquintinib-to-M11
     #    molecular-weight ratio.
-    lcl_m11 <- log(0.161) ; label("M11 apparent clearance CLM/f at 73 kg (L/h, log scale)")               # Zhou 2025 Table 2 'CLM/f (L/h) = 0.161' (%RSE 2.2, 95% CI 0.154-0.169)
-    lvc_m11 <- log(11.7)  ; label("M11 apparent volume of distribution VM/f at 73 kg (L, log scale)")     # Zhou 2025 Table 2 'VM/f (L) = 11.7' (%RSE 3.3, 95% CI 10.9-12.4)
+    lcl_m11 <- log(0.161) ; label("M11 apparent clearance CLM/f at 73 kg (L/h)")               # Zhou 2025 Table 2 'CLM/f (L/h) = 0.161' (%RSE 2.2, 95% CI 0.154-0.169)
+    lvc_m11 <- log(11.7)  ; label("M11 apparent volume of distribution VM/f at 73 kg (L)")     # Zhou 2025 Table 2 'VM/f (L) = 11.7' (%RSE 3.3, 95% CI 10.9-12.4)
 
     # -- Fraction of the fruquintinib elimination flux forming M11. FIXED, not
     #    estimated: it is an external constant carried in from a dedicated
@@ -486,9 +486,9 @@ Zhou_2025_fruquintinib_poppk <- function() {
     #                                              (%RSE 3.5, 95% CI 24.3-28.0)
     #   var V/F   = log(1 + 0.163^2) = 0.02622217  'BSV V/F %CV = 16.3'
     #                                              (%RSE 4.9, 95% CI 14.6-17.8)
-    #   var CLM/f = log(1 + 0.493^2) = 0.21756720  'BSV CLM/f %CV = 49.3'
+    #   var CLM/f = log(1 + 0.493^2) = 0.21756723  'BSV CLM/f %CV = 49.3'
     #                                              (%RSE 3.5, 95% CI 45.5-53.0)
-    #   var VM/f  = log(1 + 0.753^2) = 0.44916870  'BSV VM/f %CV = 75.3'
+    #   var VM/f  = log(1 + 0.753^2) = 0.44916871  'BSV VM/f %CV = 75.3'
     #                                              (%RSE 3.7, 95% CI 68.4-82.0)
     #
     # Off-diagonals = correlation * omega_i * omega_j, with the correlations
@@ -496,22 +496,22 @@ Zhou_2025_fruquintinib_poppk <- function() {
     #   cov(CL/F, V/F)    = 0.295 * 0.257664 * 0.161933 = 0.01230862  (%RSE 10.9)
     #   cov(CL/F, CLM/f)  = 0.563 * 0.257664 * 0.466441 = 0.06766410  (%RSE  4.9)
     #   cov(V/F,  CLM/f)  = 0.167 * 0.161933 * 0.466441 = 0.01261385  (%RSE 19.7)
-    #   cov(CL/F, VM/f)   = 0.413 * 0.257664 * 0.670200 = 0.07131944  (%RSE  6.8)
-    #   cov(V/F,  VM/f)   = 0.495 * 0.161933 * 0.670200 = 0.05372103  (%RSE  6.4)
-    #   cov(CLM/f, VM/f)  = 0.708 * 0.466441 * 0.670200 = 0.22132720  (%RSE  4.4)
+    #   cov(CL/F, VM/f)   = 0.413 * 0.257664 * 0.670200 = 0.07131949  (%RSE  6.8)
+    #   cov(V/F,  VM/f)   = 0.495 * 0.161933 * 0.670200 = 0.05372111  (%RSE  6.4)
+    #   cov(CLM/f, VM/f)  = 0.708 * 0.466441 * 0.670200 = 0.22132700  (%RSE  4.4)
     #
     # Written lower-triangle row-major in the order CL/F, V/F, CLM/f, VM/f.
     # -----------------------------------------------------------------------
     etalcl + etalvc + etalcl_m11 + etalvc_m11 ~ c(
       0.06639056,
       0.01230862, 0.02622217,
-      0.06766410, 0.01261385, 0.21756720,
-      0.07131944, 0.05372103, 0.22132720, 0.44916870
+      0.563 * sqrt(log(1 + 0.493^2) * 0.06639056), 0.167 * sqrt(log(1 + 0.493^2) * 0.02622217), log(1 + 0.493^2),
+      0.413 * sqrt(log(1 + 0.753^2) * 0.06639056), 0.495 * sqrt(log(1 + 0.753^2) * 0.02622217), 0.708 * sqrt(log(1 + 0.753^2) * log(1 + 0.493^2)), log(1 + 0.753^2)
     )
     # var Ka = log(1 + 2.47^2) ; Zhou 2025 Table 2 'BSV Ka %CV = 247'
     # (%RSE 4.4, 95% CI 201-299; shrinkage 21.0%). Uncorrelated with the four
     # disposition etas per Results, 'Final Model'.
-    etalka ~ 1.96022200
+    etalka ~ log(1 + 2.47^2)
 
     # -----------------------------------------------------------------------
     # Residual unexplained variability. Methods: a combined proportional plus

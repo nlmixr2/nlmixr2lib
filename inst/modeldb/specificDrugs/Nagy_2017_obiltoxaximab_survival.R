@@ -72,9 +72,12 @@ Nagy_2017_obiltoxaximab_survival <- function() {
         "describes ~5 log10 CFU/mL as a 'point of no return' beyond which survival",
         "probability is near zero regardless of dose."
       ),
-      source_name = "PTT"
+      source_name = "PTT",
+      no_reference = "Enters the logit of survival through the penalty exp((theta1 * X)^theta2), which never vanishes; it has no reference value."
     )
   )
+
+  paper_specific_parameters <- c("lambda0")
 
   population <- list(
     species = "rabbit (New Zealand White) + cynomolgus macaque",
@@ -115,9 +118,9 @@ Nagy_2017_obiltoxaximab_survival <- function() {
     #                  + Emax * dose / (ED50 + dose)
     #   log(lambda)  = lambda0 + lambda1 * log10 PTT
     #
-    # These three equations render as "formula-not-decoded" in the docling
-    # conversion of the PDF; they were recovered verbatim with
-    # `pdftotext -layout` from the on-disk PDF (page 4, right column).
+    # These three equations are display equations that a layout-unaware
+    # text conversion of the PDF does not decode; they were recovered
+    # verbatim with `pdftotext -layout` from the PDF (page 4, right column).
     #
     # NOTE: Nagy's DISPLAYED logit(psurv) equation omits the exp() shown above,
     # but its own prose one paragraph earlier says the model used "an
@@ -136,10 +139,10 @@ Nagy_2017_obiltoxaximab_survival <- function() {
     theta0 <- 0.105; label("Baseline logit for P(cure) (unitless)")                                   # Table S2 theta0 = 0.105 (95% CI -0.961, 1.17)
     emax   <- 4.060; label("Maximum obiltoxaximab effect on P(cure) on the logit scale (unitless)")   # Table S2 Emax = 4.060 (95% CI 2.56, 5.56)
     ed50   <- 1.640; label("Obiltoxaximab dose giving half-maximal effect on P(cure) (mg/kg)")        # Table S2 ED50 = 1.640 (95% CI 0.515, 5.22)
-    theta1 <- 0.296; label("Rate for log10(PTT bacteremia) on P(cure) (per log10 CFU)")               # Table S2 theta1 = 0.296 (95% CI 0.206, 0.386)
+    theta1 <- 0.296; label("Rate for log10(PTT bacteremia) on P(cure); 1/(log10 CFU) (not stated)")               # Table S2 theta1 = 0.296 (95% CI 0.206, 0.386)
     theta2 <- 1.320; label("Exponent for the quantitative bacteremia effect (unitless)")              # Table S2 theta2 = 1.320 (95% CI 0.534, 2.11)
-    lambda0 <- -2.240; label("Intercept of log Weibull death rate lambda (log 1/day)")                # Table S2 lambda0 = -2.240 (95% CI -2.5, -1.98)
-    lambda1 <- 0.171;  label("Slope of log10(PTT bacteremia) on log Weibull death rate (per log10 CFU)") # Table S2 lambda1 = 0.171 (95% CI 0.166, 0.226)
+    lambda0 <- -2.240; label("Intercept of log Weibull death rate lambda (1/day)")                # Table S2 lambda0 = -2.240 (95% CI -2.5, -1.98)
+    lambda1 <- 0.171;  label("Slope of log10(PTT bacteremia) on log Weibull death rate; 1/(log10 CFU) (not stated)") # Table S2 lambda1 = 0.171 (95% CI 0.166, 0.226)
     alpha   <- 2.830;  label("Weibull shape parameter (unitless)")                                    # Table S2 alpha = 2.830 (95% CI 2.52, 3.18)
   })
 
@@ -156,7 +159,7 @@ Nagy_2017_obiltoxaximab_survival <- function() {
     #                  + Emax x dose/(ED50 + dose)
     # and describes it twice in the same paragraph as "an exponential effect of
     # log10(PTT bacteremia) on logit(psurv)". Recovered with `pdftotext -layout`
-    # (the docling conversion mangles the sub/superscripts).
+    # (a layout-unaware text conversion mangles the sub/superscripts).
     #
     # Nagy 2017's own displayed equation omits this exp(), so the two printings
     # of this single fit disagree. Yamamoto is followed because (a) BOTH papers'

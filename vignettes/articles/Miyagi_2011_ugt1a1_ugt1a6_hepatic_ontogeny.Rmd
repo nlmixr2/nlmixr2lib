@@ -136,7 +136,7 @@ trace <- tibble::tribble(
   "fu_serotonin",     "0.17",      "Methods: plasma unbound fraction for serotonin (Breyer-Pfaff 1989)",
   "mppgl_adult",      "45",        "Methods: MPPGL unknown, standard 45 mg/g used (Houston 1994)",
   "liverwt_adult",    "1500",      "Methods: assuming a liver size of 1500 g for adults",
-  "qh_adult",         "90",        "Methods: a hepatic flow rate of 1.5 l/min for adults, converted to l/h",
+  "q_liver_adult",         "90",        "Methods: a hepatic flow rate of 1.5 l/min for adults, converted to l/h",
   "wt_adult",         "70",        "Methods define Wstd but print no number; 70 kg is the rounded standard, back-solved below",
   "allom_exp",        "0.75",      "Eq. 4 prints the exponent as 3/4; Discussion: three-forths power scaling",
   "liverwt_coef",     "0.722",     "Eq. 5",
@@ -180,7 +180,7 @@ $$ CL_{int} = \frac{V_{max}}{K_m} = \frac{\mathrm{nmol\,min^{-1}\,mg^{-1}}}{\mat
 which then scales to the whole liver as
 `ml/min/mg x mg/g x g = ml/min`, divided by 1000 to reach `l/min`. Eqs. 2 and 3
 are written with the paper's adult flow of 1.5 `l/min`, so the model holds
-`qh_adult` in `l/h` and divides by 60 inside the extraction equations, then
+`q_liver_adult` in `l/h` and divides by 60 inside the extraction equations, then
 multiplies the result back by 60 to report `l/h`.
 
 ```{r units-table, echo = FALSE}
@@ -196,7 +196,7 @@ tibble::tribble(
   "mppgl_adult",        "mg protein/g liver",    "45 mg/g",
   "liverwt_adult",      "g liver",               "1500 g",
   "clint_liver_*",      "l/min",                 "clint * mppgl * liverwt / 1000",
-  "qh_adult",           "l/h",                   "90 l/h = 1.5 l/min",
+  "q_liver_adult",           "l/h",                   "90 l/h = 1.5 l/min",
   "qh_min",             "l/min",                 "qh_adult / 60, to match Eqs. 2 and 3",
   "fu_*",               "unitless",              "unbound fraction",
   "clh_*_ws, clh_*_pt", "l/min",                 "Eqs. 2 and 3 evaluated in l/min",
@@ -224,7 +224,7 @@ published <- c(
   act0_ugt1a6 = 2.560,     actmax_ugt1a6 = 4.737,  kmat_ugt1a6 = 0.108938,
   km_bilirubin = 5.0, sub_bilirubin = 125, fu_bilirubin = 0.001,
   km_serotonin = 5200, sub_serotonin = 100, fu_serotonin = 0.17,
-  mppgl_adult = 45, liverwt_adult = 1500, qh_adult = 90,
+  mppgl_adult = 45, liverwt_adult = 1500, q_liver_adult = 90,
   wt_adult = 70, allom_exp = 0.75,
   liverwt_coef = 0.722, liverwt_exp = 1.176,
   mppgl_c0 = 1.407, mppgl_c1 = 0.0158, mppgl_c2 = -0.000382,
@@ -773,7 +773,8 @@ tibble::tibble(
   natural log, in years, months and weeks, and base `e` in place of base 10
   were all checked). The paper attributes Eqs. 5 to 10 to the commercial Simcyp
   Pediatric platform and gives Eq. 6 no citation at all, so the correct
-  coefficients are not recoverable from any source on disk. Encoding it
+  coefficients are not recoverable from any source available when this
+  model was built. Encoding it
   verbatim would emit values wrong by three orders of magnitude in infancy and
   `Inf` above about 8 years. The defect is isolated: Eq. 7, printed immediately
   below it in the identical style, is correct and is independently corroborated

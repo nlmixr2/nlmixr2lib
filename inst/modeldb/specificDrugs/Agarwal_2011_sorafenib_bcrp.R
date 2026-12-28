@@ -159,7 +159,7 @@ Agarwal_2011_sorafenib_bcrp <- function() {
     # addSd is fixed at 0 so the model returns the deterministic curve.
     # ==================================================================
     addSd <- fixed(0)
-    label("Additive residual error on apparent permeability (ZERO - not reported in source)")
+    label("Additive residual error on apparent permeability; ZERO - not reported in source (1e-6 cm/s)")
   })
 
   model({

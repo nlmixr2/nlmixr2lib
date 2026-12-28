@@ -62,7 +62,7 @@ Grasela_1985_phenobarbital <- function() {
     notes = paste(
       "Population description is reconstructed from the Grasela & Donn 1985",
       "abstract (PMID:4075936). The full publication was not consulted",
-      "(abstract-only source confirmed by the operator at extraction time);",
+      "(abstract-only source confirmed by the maintainers at extraction time);",
       "the mean serum half-life of 141 h reported in the abstract is",
       "recovered as a derived check from the typical CL and V."
     )
@@ -84,13 +84,13 @@ Grasela_1985_phenobarbital <- function() {
     # Inter-individual variability. Abstract reports CV%; convert to the
     # internal log-normal variance via omega^2 = log(CV^2 + 1).
     etalcl ~ 0.03546   # CV 19% -> log(1 + 0.19^2)
-    etalvc ~ 0.02527   # CV 16% -> log(1 + 0.16^2)
+    etalvc ~ log(1 + 0.16^2)  # CV 16%
 
     # Residual error: NOT reported in the abstract. Fixed at zero so the
     # model can be loaded and simulated deterministically; see Errata in
     # the vignette. Users who re-fit on real data must replace this with
     # an estimated proportional (or combined) error term.
-    propSd <- fixed(0); label("Proportional residual error (fraction; ZERO - not reported in source)")  # abstract: not reported
+    propSd <- fixed(0); label("Proportional residual error; ZERO - not reported in source (fraction)")  # abstract: not reported
   })
   model({
     # 1. Individual PK parameters. CL and V scale LINEARLY with body weight

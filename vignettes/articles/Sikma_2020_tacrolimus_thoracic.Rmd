@@ -72,7 +72,7 @@ collects them in one place.
 | `lvp` (V2/F) | 521 L (95% CI 441-634) | Table 2, V2/F row |
 | `lka` (ka)   | 0.579 1/h (95% CI 0.456-0.778) | Table 2, ka row |
 | `lfdepot` (F) | 1 (FIXED) | Table 2, F row "Fixed at 1"; Methods 2.8 |
-| IIV CL/F (omega^2 = log(1 + 0.346^2) = 0.11307) | 34.6% CV (95% CI 24.2-48.6) | Table 2, IIV CL/F column |
+| IIV CL/F (omega^2 = log(1 + 0.346^2) = 0.11308) | 34.6% CV (95% CI 24.2-48.6) | Table 2, IIV CL/F column |
 | IIV V1/F | n.e. (not estimated) | Table 2, IIV V1/F column |
 | IIV ka   | n.e. (not estimated) | Table 2, IIV ka column |
 | IIV Q/F  | n.e. (not estimated) | Table 2, IIV Q/F column |
@@ -141,7 +141,7 @@ events <- demo |>
     )
     obs_rows <- tibble(
       id = rec$id, time = obs_times,
-      evid = 0L, amt = 0.0, cmt = "Cc",
+      evid = 0L, amt = 0.0, cmt = "central",
       cohort = rec$cohort, WT = rec$WT
     )
     bind_rows(dose_rows, obs_rows)
@@ -188,11 +188,11 @@ typical_events <- bind_rows(
   tibble(id = 1L, cohort = "heart (2 mg)",          WT = 73.5, time = 0,
          amt = 2.0, evid = 1L, cmt = "depot"),
   tibble(id = 1L, cohort = "heart (2 mg)",          WT = 73.5,
-         time = seq(0.25, 12, by = 0.25), amt = 0, evid = 0L, cmt = "Cc"),
+         time = seq(0.25, 12, by = 0.25), amt = 0, evid = 0L, cmt = "central"),
   tibble(id = 2L, cohort = "lung (0.1 mg/kg)",      WT = 73.5, time = 0,
          amt = 73.5 * 0.1, evid = 1L, cmt = "depot"),
   tibble(id = 2L, cohort = "lung (0.1 mg/kg)",      WT = 73.5,
-         time = seq(0.25, 12, by = 0.25), amt = 0, evid = 0L, cmt = "Cc")
+         time = seq(0.25, 12, by = 0.25), amt = 0, evid = 0L, cmt = "central")
 )
 
 fig1 <- rxode2::rxSolve(mod_typical, events = typical_events,

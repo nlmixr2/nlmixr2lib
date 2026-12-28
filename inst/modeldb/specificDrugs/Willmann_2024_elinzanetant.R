@@ -463,11 +463,11 @@ Willmann_2024_elinzanetant <- function() {
     # NONMEM fitted an additive error on log-transformed concentrations, which
     # is a log-normal residual in nlmixr2; each SD below is sqrt(sigma^2) on the
     # natural-log scale. The reported CV% equals 100*sqrt(exp(sigma^2) - 1).
-    expSd       <- sqrt(0.378)  ; label("Elinzanetant log-scale residual SD (log ug/L)")          # EPS(1,1) sigma^2 = 0.378 (RSE 0.872%); CV 67.8%
-    expSd_c13   <- sqrt(0.122)  ; label("[13C5]-elinzanetant log-scale residual SD (log ug/L)")   # EPS(2,2) sigma^2 = 0.122 (RSE 10.3%); CV 36.0%
-    expSd_m3034 <- sqrt(0.106)  ; label("M30/34 log-scale residual SD (log ug/L)")                # EPS(3,3) sigma^2 = 0.106 (RSE 4.45%); CV 33.5%
-    expSd_m27   <- sqrt(0.143)  ; label("M27 log-scale residual SD (log ug/L)")                   # EPS(4,4) sigma^2 = 0.143 (RSE 5.20%); CV 39.3%
-    expSd_m1821 <- sqrt(0.141)  ; label("M18/21 log-scale residual SD (log ug/L)")                # EPS(5,5) sigma^2 = 0.141 (RSE 4.69%); CV 38.9%
+    expSd       <- sqrt(0.378)  ; label("Elinzanetant log-scale residual SD; log ug/L (unitless)")          # EPS(1,1) sigma^2 = 0.378 (RSE 0.872%); CV 67.8%
+    expSd_c13   <- sqrt(0.122)  ; label("[13C5]-elinzanetant log-scale residual SD; log ug/L (unitless)")   # EPS(2,2) sigma^2 = 0.122 (RSE 10.3%); CV 36.0%
+    expSd_m3034 <- sqrt(0.106)  ; label("M30/34 log-scale residual SD; log ug/L (unitless)")                # EPS(3,3) sigma^2 = 0.106 (RSE 4.45%); CV 33.5%
+    expSd_m27   <- sqrt(0.143)  ; label("M27 log-scale residual SD; log ug/L (unitless)")                   # EPS(4,4) sigma^2 = 0.143 (RSE 5.20%); CV 39.3%
+    expSd_m1821 <- sqrt(0.141)  ; label("M18/21 log-scale residual SD; log ug/L (unitless)")                # EPS(5,5) sigma^2 = 0.141 (RSE 4.69%); CV 38.9%
   })
 
   model({

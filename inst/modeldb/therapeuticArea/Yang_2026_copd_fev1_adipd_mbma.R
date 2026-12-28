@@ -2,10 +2,10 @@ Yang_2026_copd_fev1_adipd_mbma <- function() {
   description <- "MBMA. Combined aggregated-data + individual-patient-data (ADIPD) longitudinal model of morning trough forced expiratory volume in 1 second (FEV1) in chronic obstructive pulmonary disease, fit by NONMEM 7.5.1 to 4,137 arm-mean FEV1 observations from 296 published randomized trials (250,543 patients) jointly with individual FEV1 records from 2,241 patients in two fluticasone furoate / vilanterol trials (Yang 2026). FEV1 = baseline - linear disease progression + immediate placebo effect + drug effect + a post-bronchodilator reconciliation term. Twenty-three compounds are carried, each with an Emax or a constant effect in per-arm total daily dose, four class-level effect-onset time courses, a LABA-LAAC power interaction, and background-therapy contributions proportional to the fraction of the arm on each drug class. Random effects are declared at THREE levels -- between-study (eta_study_*), between-arm for aggregated records (eta_arm_base), and between-subject for individual records -- because the source used NONMEM $LEVEL with an interoccasion-like arm random effect; rxode2 draws one level per solve, so see the vignette for how to simulate each level. Aggregated baselines use a normal approximation to the mean of a log-normal to avoid aggregation bias. There is no PK layer: drug effects are driven by per-arm total daily dose supplied as covariate columns."
 
   reference <- paste(
-    "Yang L, Llanos-Paez C, Yang S, Ambery C, Berges A, Kjellsson MC,",
-    "Karlsson MO. A Combined Model-Based Meta-Analysis of Aggregated and",
-    "Individual FEV1 Data From Randomized COPD Trials.",
-    "CPT Pharmacometrics Syst Pharmacol. 2026;15(1):e70059.",
+    "Yang L, Llanos-Paez C, Yang S, Ambery C, Berges A, Kjellsson MC, Karlsson",
+    "MO. A Combined Model-Based Meta-Analysis of Aggregated and Individual",
+    "FEV1 Data From Randomized COPD Trials. CPT Pharmacometrics Syst",
+    "Pharmacol. 2026;15(2):e70059.",
     "doi:10.1002/psp4.70059.",
     "Final parameter estimates are in Supporting Information Table S3;",
     "the model equations are in the Supporting Information section",
@@ -42,10 +42,10 @@ Yang_2026_copd_fev1_adipd_mbma <- function() {
     ),
     N_ARM = list(
       description = "Number of patients contributing to this study arm.",
-      units = "(count of patients)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source column NTRT. Used ONLY on aggregated-data records, in two places: the residual-error weight (additive error scaled by 1/sqrt(N_ARM), paper Equation 10 'err = eps_AD / sqrt(N_ij)') and the standard deviation of the normal approximation to the arm-mean baseline (paper Equations 6-8, variance divided by N). The arm sizes in the aggregated data range from 18 to 5,724 patients (paper Section 2.3.2), which is what makes the central-limit-theorem approximation valid. Set to 1 on individual-patient records, where it is not referenced.",
+      notes = "Source column NTRT. Used ONLY on aggregated-data records, in two places: the residual-error weight (additive error scaled by 1/sqrt(N_ARM), paper Equation 10 'err = eps_AD / sqrt(N_ij)') and the standard deviation of the normal approximation to the arm-mean baseline (paper Equations 6-8, variance divided by N). The arm sizes in the aggregated data range from 18 to 5,724 patients (paper Section 2.3.2), which is what makes the central-limit-theorem approximation valid. Set to 1 on individual-patient records, where it is not referenced. Units: count of patients.",
       source_name = "NTRT"
     ),
     MEAS_POSTBD = list(
@@ -60,8 +60,7 @@ Yang_2026_copd_fev1_adipd_mbma <- function() {
       description = "Reported FEV1 value used by the source's post-bronchodilator baseline reconciliation term, in litres. 0 for every record to which the reconciliation does not apply -- which is every record outside six specific aggregated-data studies, and every record used for simulation.",
       units = "L",
       type = "continuous",
-      reference_category = "0 (no reconciliation; the correction term vanishes).",
-      notes = "This column exists to reproduce an ESTIMATION-TIME data-reconciliation term and MUST BE SET TO 0 FOR ALL SIMULATION. In the source control stream the term is written 'IF(REF.EQ.93.AND.POSTBD.EQ.0) POSTBDCORR = FEV1 * (1-THETA(53))' and repeated for REF 127, 169, 319, 399 and 438: six aggregated-data studies whose absolute FEV1 was reconstructed as (post-SABD baseline + change from baseline) while the model's own baseline is pre-bronchodilator. The source multiplies the record's OWN OBSERVED value by (1 - postbd_recon) and adds it to the prediction. Using the dependent variable inside the prediction cannot be expressed in rxode2 (the observation is unknown while solving) and is not meaningful for forward simulation, so the observed value is exposed here as an explicit input column instead. Setting it to 0 -- the default and the only sensible simulation choice -- reproduces the published model exactly for every record outside those six studies. The behaviour is recorded in the vignette's Assumptions and deviations section.",
+      notes = "This column exists to reproduce an ESTIMATION-TIME data-reconciliation term and MUST BE SET TO 0 FOR ALL SIMULATION. In the source control stream the term is written 'IF(REF.EQ.93.AND.POSTBD.EQ.0) POSTBDCORR = FEV1 * (1-THETA(53))' and repeated for REF 127, 169, 319, 399 and 438: six aggregated-data studies whose absolute FEV1 was reconstructed as (post-SABD baseline + change from baseline) while the model's own baseline is pre-bronchodilator. The source multiplies the record's OWN OBSERVED value by (1 - postbd_recon) and adds it to the prediction. Using the dependent variable inside the prediction cannot be expressed in rxode2 (the observation is unknown while solving) and is not meaningful for forward simulation, so the observed value is exposed here as an explicit input column instead. Setting it to 0 -- the default and the only sensible simulation choice -- reproduces the published model exactly for every record outside those six studies. The behaviour is recorded in the vignette's Assumptions and deviations section. Reference: 0 (no reconciliation; the correction term vanishes).",
       source_name = "FEV1 (the DV itself, for REF in {93, 127, 169, 319, 399, 438} with POSTBD = 0)"
     ),
     OCS_NONRESPONDER = list(
@@ -92,92 +91,86 @@ Yang_2026_copd_fev1_adipd_mbma <- function() {
     ),
     SEXF = list(
       description = "Female-sex indicator (individual records) or the arm's female fraction (aggregated records), on a 0-1 scale.",
-      units = "(binary on individual records; fraction 0-1 on aggregated records)",
+      units = "(binary)",
       type = "binary",
       reference_category = "0 (male). The source centres the male-coded column at the pooled male fraction 0.671, so the model's typical value corresponds to a mixed-sex arm rather than to either sex.",
-      notes = "Source column SEX is coded 1 = male and is centred at 0.671 as '(1 + THETA(62)*(SEX - 0.671))'. The canonical SEXF is its complement (SEXF = 1 - SEX), so the identical algebra is '(1 + e_sexf_base * (0.329 - SEXF))' with the published coefficient e_sexf_base = +0.276389 carried over unchanged in both value and sign. Check: a female subject gives 1 + 0.276389*(0.329 - 1) = 0.8145 and a male gives 1 + 0.276389*0.329 = 1.0909, a female/male baseline ratio of 0.747 -- matching the 0.752 ratio implied by the sibling individual-patient model's coefficient of -0.248, and the paper's repeated statement that female sex relates to a lower baseline (Abstract, Sections 3.3 and 4). On an aggregated record the column carries the arm's female FRACTION, which is the aggregation of the individual indicator and is exactly what the linear covariate form requires.",
+      notes = "Source column SEX is coded 1 = male and is centred at 0.671 as '(1 + THETA(62)*(SEX - 0.671))'. The canonical SEXF is its complement (SEXF = 1 - SEX), so the identical algebra is '(1 + e_sexf_base * (0.329 - SEXF))' with the published coefficient e_sexf_base = +0.276389 carried over unchanged in both value and sign. Check: a female subject gives 1 + 0.276389*(0.329 - 1) = 0.8145 and a male gives 1 + 0.276389*0.329 = 1.0909, a female/male baseline ratio of 0.747 -- matching the 0.752 ratio implied by the sibling individual-patient model's coefficient of -0.248, and the paper's repeated statement that female sex relates to a lower baseline (Abstract, Sections 3.3 and 4). On an aggregated record the column carries the arm's female FRACTION, which is the aggregation of the individual indicator and is exactly what the linear covariate form requires. Units: binary on individual records; fraction 0-1 on aggregated records.",
       source_name = "SEX (1 = male, centred at 0.671)"
     ),
     SMOKE = list(
       description = "Current-smoker indicator (individual records) or the arm's current-smoker fraction (aggregated records), on a 0-1 scale.",
-      units = "(binary on individual records; fraction 0-1 on aggregated records)",
+      units = "(binary)",
       type = "binary",
       reference_category = "Centred at the pooled current-smoker fraction 0.463, so the typical value corresponds to a mixed arm rather than to either smoking status.",
-      notes = "Source column FL_SMOK, coded 1 = current smoker, matching the canonical SMOKE coding exactly (no transformation). Entered as '(1 + THETA(66)*(IMPFL_SMOK - 0.463))' with e_smoke_base = +0.0365392, i.e. a current smoker has a 3.7% higher FEV1 baseline than a non-current smoker -- the paper quotes 3.6% (Section 4) and cautions explicitly that this is NOT causal: patients tend to stop smoking at more severe COPD stages. Set to the sentinel -99 when the arm's smoking fraction was not reported, which activates the source's fixed-coefficient logistic imputation (13.5% of records were missing, per Supporting Information Table S5 discussion).",
+      notes = "Source column FL_SMOK, coded 1 = current smoker, matching the canonical SMOKE coding exactly (no transformation). Entered as '(1 + THETA(66)*(IMPFL_SMOK - 0.463))' with e_smoke_base = +0.0365392, i.e. a current smoker has a 3.7% higher FEV1 baseline than a non-current smoker -- the paper quotes 3.6% (Section 4) and cautions explicitly that this is NOT causal: patients tend to stop smoking at more severe COPD stages. Set to the sentinel -99 when the arm's smoking fraction was not reported, which activates the source's fixed-coefficient logistic imputation (13.5% of records were missing, per Supporting Information Table S5 discussion). Units: binary on individual records; fraction 0-1 on aggregated records.",
       source_name = "FL_SMOK"
     ),
     DIS_COPD_GOLD = list(
       description = "GOLD spirometric severity stage as an ordinal 1-4 category (1 = mild, 2 = moderate, 3 = severe, 4 = very severe). Used on INDIVIDUAL-patient records.",
-      units = "(ordinal stage 1-4)",
+      units = "(categorical)",
       type = "ordinal",
       reference_category = "3 (severe), the cohort median and the model's centring constant.",
-      notes = "Source column FL_COPD; Supporting Information Table S1 footnote 1 defines it as the '% predicted GOLD Stage Category at the screening phase'. Set to the sentinel -99 when missing, which the source replaces with the median stage 3 (0.62% of records; paper Section 2.4). On AGGREGATED records this column is not used -- the arm's severity is the midpoint of DIS_COPD_GOLD_LOW and DIS_COPD_GOLD_HIGH instead. The combined model uses a SINGLE linear slope in the stage, not the hockey-stick of the sibling individual-patient model: that linearization is deliberate and is the paper's remedy for aggregation bias (Section 2.3.1, 'the covariate effects of lowest/highest disease severity on baseline ... was revised to a single covariate (lowest+highest)/2 on baseline to keep consistent with IPD part of the model'). The source keeps the two hockey-stick slopes in the control stream as THETA(64) and THETA(65) but fixes both to zero.",
+      notes = "Source column FL_COPD; Supporting Information Table S1 footnote 1 defines it as the '% predicted GOLD Stage Category at the screening phase'. Set to the sentinel -99 when missing, which the source replaces with the median stage 3 (0.62% of records; paper Section 2.4). On AGGREGATED records this column is not used -- the arm's severity is the midpoint of DIS_COPD_GOLD_LOW and DIS_COPD_GOLD_HIGH instead. The combined model uses a SINGLE linear slope in the stage, not the hockey-stick of the sibling individual-patient model: that linearization is deliberate and is the paper's remedy for aggregation bias (Section 2.3.1, 'the covariate effects of lowest/highest disease severity on baseline ... was revised to a single covariate (lowest+highest)/2 on baseline to keep consistent with IPD part of the model'). The source keeps the two hockey-stick slopes in the control stream as THETA(64) and THETA(65) but fixes both to zero. Units: ordinal stage 1-4.",
       source_name = "FL_COPD"
     ),
     DIS_COPD_GOLD_LOW = list(
       description = "Lowest GOLD spirometric stage admitted by the trial's inclusion criteria, as an ordinal 1-4 category. Used on AGGREGATED-data records.",
-      units = "(ordinal stage 1-4)",
+      units = "(categorical)",
       type = "ordinal",
       reference_category = "n/a -- combined with DIS_COPD_GOLD_HIGH into the arm's mean stage, which is centred at 3.",
-      notes = "Source column LOWDS. A published trial reports its inclusion range rather than a per-patient severity distribution, so the aggregated arm's mean severity is taken as the midpoint (DIS_COPD_GOLD_LOW + DIS_COPD_GOLD_HIGH) / 2 (control stream 'IF (DTYPE.EQ.1) IMPFL_COPD=(LOWDSact+HIGHDSact)/2'). Also enters the fixed-coefficient regressions that impute missing background-therapy fractions, where it is centred at 2.",
+      notes = "Source column LOWDS. A published trial reports its inclusion range rather than a per-patient severity distribution, so the aggregated arm's mean severity is taken as the midpoint (DIS_COPD_GOLD_LOW + DIS_COPD_GOLD_HIGH) / 2 (control stream 'IF (DTYPE.EQ.1) IMPFL_COPD=(LOWDSact+HIGHDSact)/2'). Also enters the fixed-coefficient regressions that impute missing background-therapy fractions, where it is centred at 2. Units: ordinal stage 1-4.",
       source_name = "LOWDS"
     ),
     DIS_COPD_GOLD_HIGH = list(
       description = "Highest GOLD spirometric stage admitted by the trial's inclusion criteria, as an ordinal 1-4 category. Used on AGGREGATED-data records.",
-      units = "(ordinal stage 1-4)",
+      units = "(categorical)",
       type = "ordinal",
       reference_category = "n/a -- combined with DIS_COPD_GOLD_LOW into the arm's mean stage, which is centred at 3.",
-      notes = "Source column HIGHDS. See DIS_COPD_GOLD_LOW. In the background-therapy imputation regressions it is centred at 4.",
+      notes = "Source column HIGHDS. See DIS_COPD_GOLD_LOW. In the background-therapy imputation regressions it is centred at 4. Units: ordinal stage 1-4.",
       source_name = "HIGHDS"
     ),
 
     # ---- Background (non-randomized) therapy in the arm -------------------
     BGTHER_ICS_RUNIN_PCT = list(
       description = "Percentage of the arm receiving background inhaled corticosteroid during the run-in period, before randomized treatment begins.",
-      units = "% of patients in the arm (0-100)",
+      units = "%",
       type = "continuous",
-      reference_category = "0 (no background inhaled corticosteroid).",
-      notes = "Source column ICSpRUNIN. Determines the FEV1 already present at time 0 from background therapy, and also the starting point of the corticosteroid effect-onset time course (control stream 'ICSTC = ICSR/100 + (1-ICSR/100)*(1-EXP(-DSCS*TIME))'), so that an arm already on inhaled corticosteroids starts part-way up the onset curve. The background contribution is valued at the fluticasone propionate b.i.d. Emax (control stream 'ICS = DMX9 * ICSR/100 ;based on fluticasone BID'). Sentinel 9999 means completely unknown and is treated as 0; sentinel 7777 means the class was used but the fraction was not reported and activates the source's fixed-coefficient logistic imputation.",
+      notes = "Source column ICSpRUNIN. Determines the FEV1 already present at time 0 from background therapy, and also the starting point of the corticosteroid effect-onset time course (control stream 'ICSTC = ICSR/100 + (1-ICSR/100)*(1-EXP(-DSCS*TIME))'), so that an arm already on inhaled corticosteroids starts part-way up the onset curve. The background contribution is valued at the fluticasone propionate b.i.d. Emax (control stream 'ICS = DMX9 * ICSR/100 ;based on fluticasone BID'). Sentinel 9999 means completely unknown and is treated as 0; sentinel 7777 means the class was used but the fraction was not reported and activates the source's fixed-coefficient logistic imputation. Units: % of patients in the arm (0-100). Reference: 0 (no background inhaled corticosteroid).",
       source_name = "ICSpRUNIN"
     ),
     BGTHER_LABA_RUNIN_PCT = list(
       description = "Percentage of the arm receiving a background long-acting beta-2 agonist during the run-in period.",
-      units = "% of patients in the arm (0-100)",
+      units = "%",
       type = "continuous",
-      reference_category = "0 (no background LABA).",
-      notes = "Source column LABApRUNIN. Valued at the salmeterol effect (control stream 'LABA = DE18 * LABAR/100 ;based on salmeterol') and sets the starting point of the once-daily beta-agonist onset curve. Sentinels 9999 (unknown, treated as 0) and 7777 (imputed) as for BGTHER_ICS_RUNIN_PCT.",
+      notes = "Source column LABApRUNIN. Valued at the salmeterol effect (control stream 'LABA = DE18 * LABAR/100 ;based on salmeterol') and sets the starting point of the once-daily beta-agonist onset curve. Sentinels 9999 (unknown, treated as 0) and 7777 (imputed) as for BGTHER_ICS_RUNIN_PCT. Units: % of patients in the arm (0-100). Reference: 0 (no background LABA).",
       source_name = "LABApRUNIN"
     ),
     BGTHER_LAAC_RUNIN_PCT = list(
       description = "Percentage of the arm receiving a background long-acting anticholinergic during the run-in period.",
-      units = "% of patients in the arm (0-100)",
+      units = "%",
       type = "continuous",
-      reference_category = "0 (no background LAAC).",
-      notes = "Source column LAACpRUNIN. Valued at the tiotropium HandiHaler effect at its 18 ug/day reference dose (control stream 'LAAC = DE20CD*LAACR/100 ;based on tiotropium HandiHaler', where DE20CD carries no onset time course) and sets the starting point of the once-daily anticholinergic onset curve. Sentinels 9999 and 7777 as above.",
+      notes = "Source column LAACpRUNIN. Valued at the tiotropium HandiHaler effect at its 18 ug/day reference dose (control stream 'LAAC = DE20CD*LAACR/100 ;based on tiotropium HandiHaler', where DE20CD carries no onset time course) and sets the starting point of the once-daily anticholinergic onset curve. Sentinels 9999 and 7777 as above. Units: % of patients in the arm (0-100). Reference: 0 (no background LAAC).",
       source_name = "LAACpRUNIN"
     ),
     BGTHER_ICS_MAINT_PCT = list(
       description = "Percentage of the arm receiving background inhaled corticosteroid during the randomized maintenance period.",
-      units = "% of patients in the arm (0-100)",
+      units = "%",
       type = "continuous",
-      reference_category = "0 (no background inhaled corticosteroid).",
-      notes = "Source column ICSpMAINT. Replaces the run-in fraction for every record after time 0 (control stream: the run-in contributions are carried at TIME = 0 and the maintenance contributions at TIME > 0). Sentinels 9999 and 7777 as for the run-in columns; the imputation uses the same regression and the same random effect, so an arm whose run-in and maintenance fractions are both missing receives the same imputed value for both.",
+      notes = "Source column ICSpMAINT. Replaces the run-in fraction for every record after time 0 (control stream: the run-in contributions are carried at TIME = 0 and the maintenance contributions at TIME > 0). Sentinels 9999 and 7777 as for the run-in columns; the imputation uses the same regression and the same random effect, so an arm whose run-in and maintenance fractions are both missing receives the same imputed value for both. Units: % of patients in the arm (0-100). Reference: 0 (no background inhaled corticosteroid).",
       source_name = "ICSpMAINT"
     ),
     BGTHER_LABA_MAINT_PCT = list(
       description = "Percentage of the arm receiving a background long-acting beta-2 agonist during the randomized maintenance period.",
-      units = "% of patients in the arm (0-100)",
+      units = "%",
       type = "continuous",
-      reference_category = "0 (no background LABA).",
-      notes = "Source column LABApMAINT. See BGTHER_ICS_MAINT_PCT.",
+      notes = "Source column LABApMAINT. See BGTHER_ICS_MAINT_PCT. Units: % of patients in the arm (0-100). Reference: 0 (no background LABA).",
       source_name = "LABApMAINT"
     ),
     BGTHER_LAAC_MAINT_PCT = list(
       description = "Percentage of the arm receiving a background long-acting anticholinergic during the randomized maintenance period.",
-      units = "% of patients in the arm (0-100)",
+      units = "%",
       type = "continuous",
-      reference_category = "0 (no background LAAC).",
-      notes = "Source column LAACpMAINT. See BGTHER_ICS_MAINT_PCT.",
+      notes = "Source column LAACpMAINT. See BGTHER_ICS_MAINT_PCT. Units: % of patients in the arm (0-100). Reference: 0 (no background LAAC).",
       source_name = "LAACpMAINT"
     ),
 
@@ -190,184 +183,161 @@ Yang_2026_copd_fev1_adipd_mbma <- function() {
       description = "Per-arm total daily aclidinium dose.",
       units = "ug/day",
       type = "continuous",
-      reference_category = "0 (no aclidinium).",
-      notes = "Reference doses: 200 ug/day for the once-daily regimen and 800 ug/day (400 ug b.i.d.) for the twice-daily regimen, which carry SEPARATE reference efficacies and SEPARATE ED50s selected by FORM_ACLIDINIUM_BID. The control stream comments that the q.d. regimen is 'not used clinically, but present in dataset'.",
+      notes = "Reference doses: 200 ug/day for the once-daily regimen and 800 ug/day (400 ug b.i.d.) for the twice-daily regimen, which carry SEPARATE reference efficacies and SEPARATE ED50s selected by FORM_ACLIDINIUM_BID. The control stream comments that the q.d. regimen is 'not used clinically, but present in dataset'. Reference: 0 (no aclidinium).",
       source_name = "avdostot (drgNo = 2)"
     ),
     CONMED_ARFORMOTEROL_DOSE = list(
       description = "Per-arm total daily arformoterol dose.",
       units = "ug/day",
       type = "continuous",
-      reference_category = "0 (no arformoterol).",
-      notes = "Reference dose 50 ug/day. Arformoterol carries NO parameters of its own: the source assumes its Emax equals formoterol's and its ED50 is exactly half of formoterol's, because arformoterol is the single active enantiomer of racemic formoterol (control stream 'ED504 = ED5010/2 ;Arformoterol ED50 = 1/2 formoterol ED50' and 'TVDMX4 = TVDMX10 ;Emax drug 4 (Arformoterol) assume equivalent to formoterol').",
+      notes = "Reference dose 50 ug/day. Arformoterol carries NO parameters of its own: the source assumes its Emax equals formoterol's and its ED50 is exactly half of formoterol's, because arformoterol is the single active enantiomer of racemic formoterol (control stream 'ED504 = ED5010/2 ;Arformoterol ED50 = 1/2 formoterol ED50' and 'TVDMX4 = TVDMX10 ;Emax drug 4 (Arformoterol) assume equivalent to formoterol'). Reference: 0 (no arformoterol).",
       source_name = "avdostot (drgNo = 4)"
     ),
     CONMED_BECLOMETHASONE_DOSE = list(
       description = "Per-arm total daily beclomethasone dose.",
       units = "ug/day",
       type = "continuous",
-      reference_category = "0 (no beclomethasone).",
-      notes = "NO dose-response was estimated: the source fits a single constant effect and the model keys it on this column being non-zero, following the idiom already recorded for CONMED_MTX_DOSE in Mandema_2011_biologicDMARDs_mbma. The column still carries the dose so the arm is self-describing; do NOT read dose-proportionality into it.",
+      notes = "NO dose-response was estimated: the source fits a single constant effect and the model keys it on this column being non-zero, following the idiom already recorded for CONMED_MTX_DOSE in Mandema_2011_biologicDMARDs_mbma. The column still carries the dose so the arm is self-describing; do NOT read dose-proportionality into it. Reference: 0 (no beclomethasone).",
       source_name = "avdostot (drgNo = 5)"
     ),
     CONMED_BUDESONIDE_DOSE = list(
       description = "Per-arm total daily budesonide dose.",
       units = "ug/day",
       type = "continuous",
-      reference_category = "0 (no budesonide).",
-      notes = "Reference dose 320 ug/day, i.e. the 160 ug b.i.d. regimen against which Table S3 quotes the reference efficacy.",
+      notes = "Reference dose 320 ug/day, i.e. the 160 ug b.i.d. regimen against which Table S3 quotes the reference efficacy. Reference: 0 (no budesonide).",
       source_name = "avdostot (drgNo = 6)"
     ),
     CONMED_CILOMILAST_DOSE = list(
       description = "Per-arm total daily cilomilast dose.",
       units = "ug/day",
       type = "continuous",
-      reference_category = "0 (no cilomilast).",
-      notes = "Constant effect, no dose-response; keyed on the column being non-zero. Table S3 labels the estimate 'Drug7.cil.15mcg.Eff.BID', i.e. the 15 mg b.i.d. regimen. A PDE4 inhibitor, so it follows the PDE4 effect-onset time course and is NOT affected by the OCS-non-responder flag.",
+      notes = "Constant effect, no dose-response; keyed on the column being non-zero. Table S3 labels the estimate 'Drug7.cil.15mcg.Eff.BID', i.e. the 15 mg b.i.d. regimen. A PDE4 inhibitor, so it follows the PDE4 effect-onset time course and is NOT affected by the OCS-non-responder flag. Reference: 0 (no cilomilast).",
       source_name = "avdostot (drgNo = 7)"
     ),
     CONMED_FLUTICASONEPROPIONATE_DOSE = list(
       description = "Per-arm total daily fluticasone propionate dose.",
       units = "ug/day",
       type = "continuous",
-      reference_category = "0 (no fluticasone propionate).",
-      notes = "Constant effect for the twice-daily regimen, no dose-response; keyed on the column being non-zero. This compound is ALSO the reference against which background inhaled-corticosteroid therapy is valued (control stream 'ICS = DMX9 * ICSR/100 ;based on fluticasone BID'), so its Emax is load-bearing far beyond its own arms. Distinct from fluticasone FUROATE (CONMED_FLUTICASONEFUROATE_DOSE), a different molecule with its own dose-response.",
+      notes = "Constant effect for the twice-daily regimen, no dose-response; keyed on the column being non-zero. This compound is ALSO the reference against which background inhaled-corticosteroid therapy is valued (control stream 'ICS = DMX9 * ICSR/100 ;based on fluticasone BID'), so its Emax is load-bearing far beyond its own arms. Distinct from fluticasone FUROATE (CONMED_FLUTICASONEFUROATE_DOSE), a different molecule with its own dose-response. Reference: 0 (no fluticasone propionate).",
       source_name = "avdostot (drgNo = 9)"
     ),
     CONMED_FORMOTEROL_DOSE = list(
       description = "Per-arm total daily formoterol dose.",
       units = "ug/day",
       type = "continuous",
-      reference_category = "0 (no formoterol).",
-      notes = "Reference dose 18 ug/day, i.e. the 9 ug b.i.d. regimen against which Table S3 quotes the reference efficacy. Formoterol's Emax and ED50 also determine arformoterol's (see CONMED_ARFORMOTEROL_DOSE).",
+      notes = "Reference dose 18 ug/day, i.e. the 9 ug b.i.d. regimen against which Table S3 quotes the reference efficacy. Formoterol's Emax and ED50 also determine arformoterol's (see CONMED_ARFORMOTEROL_DOSE). Reference: 0 (no formoterol).",
       source_name = "avdostot (drgNo = 10)"
     ),
     CONMED_INDACATEROL_DOSE = list(
       description = "Per-arm total daily indacaterol dose.",
       units = "ug/day",
       type = "continuous",
-      reference_category = "0 (no indacaterol).",
-      notes = "Reference dose 75 ug/day. Indacaterol is the ONLY beta-agonist that carries the once-daily beta-agonist effect-onset time course in the final model.",
+      notes = "Reference dose 75 ug/day. Indacaterol is the ONLY beta-agonist that carries the once-daily beta-agonist effect-onset time course in the final model. Reference: 0 (no indacaterol).",
       source_name = "avdostot (drgNo = 11)"
     ),
     CONMED_MOMETASONE_DOSE = list(
       description = "Per-arm total daily mometasone dose.",
       units = "ug/day",
       type = "continuous",
-      reference_category = "0 (no mometasone).",
-      notes = "Constant effect, no dose-response; keyed on the column being non-zero. The twice-daily regimen's effect is the once-daily effect multiplied by rel_mometasone_bid = 0.784, selected by FORM_MOMETASONE_BID.",
+      notes = "Constant effect, no dose-response; keyed on the column being non-zero. The twice-daily regimen's effect is the once-daily effect multiplied by rel_mometasone_bid = 0.784, selected by FORM_MOMETASONE_BID. Reference: 0 (no mometasone).",
       source_name = "avdostot (drgNo = 13)"
     ),
     CONMED_GLYCOPYRRONIUM_DOSE = list(
       description = "Per-arm total daily glycopyrronium dose.",
       units = "ug/day",
       type = "continuous",
-      reference_category = "0 (no glycopyrronium).",
-      notes = "Reference dose 100 ug/day. Carries the once-daily anticholinergic effect-onset time course.",
+      notes = "Reference dose 100 ug/day. Carries the once-daily anticholinergic effect-onset time course. Reference: 0 (no glycopyrronium).",
       source_name = "avdostot (drgNo = 14)"
     ),
     CONMED_ROFLUMILAST_DOSE = list(
       description = "Per-arm total daily roflumilast dose.",
       units = "ug/day",
       type = "continuous",
-      reference_category = "0 (no roflumilast).",
-      notes = "Reference dose 500 ug/day. A PDE4 inhibitor: it follows the PDE4 effect-onset time course and, being a non-steroid anti-inflammatory, is NOT zeroed by the OCS-non-responder flag.",
+      notes = "Reference dose 500 ug/day. A PDE4 inhibitor: it follows the PDE4 effect-onset time course and, being a non-steroid anti-inflammatory, is NOT zeroed by the OCS-non-responder flag. Reference: 0 (no roflumilast).",
       source_name = "avdostot (drgNo = 16)"
     ),
     CONMED_SALMETEROL_DOSE = list(
       description = "Per-arm total daily salmeterol dose.",
       units = "ug/day",
       type = "continuous",
-      reference_category = "0 (no salmeterol).",
-      notes = "Constant effect for the twice-daily regimen, no dose-response; keyed on the column being non-zero. Salmeterol is ALSO the reference against which background LABA therapy is valued (control stream 'LABA = DE18 * LABAR/100 ;based on salmeterol'), so its effect is load-bearing beyond its own arms.",
+      notes = "Constant effect for the twice-daily regimen, no dose-response; keyed on the column being non-zero. Salmeterol is ALSO the reference against which background LABA therapy is valued (control stream 'LABA = DE18 * LABAR/100 ;based on salmeterol'), so its effect is load-bearing beyond its own arms. Reference: 0 (no salmeterol).",
       source_name = "avdostot (drgNo = 18)"
     ),
     CONMED_TIOTROPIUM_DOSE = list(
       description = "Per-arm total daily tiotropium dose.",
       units = "ug/day",
       type = "continuous",
-      reference_category = "0 (no tiotropium).",
-      notes = "Reference dose 18 ug/day for the Spiriva HandiHaler dry-powder inhaler and 5 ug/day for the Respimat soft-mist inhaler, selected by FORM_TIOTROPIUM_SMI. The two devices carry separate reference efficacies; the Respimat ED50 is DERIVED from the HandiHaler Emax and the Respimat reference efficacy rather than estimated (control stream 'ED50120 = REFDSMI*(TVDMX20/THETA(14)-1)'). Open-label administration scales the effect by rel_tiotropium_ol = 0.918, selected by FORM_TIOTROPIUM_OPENLABEL. Tiotropium at its 18 ug/day reference dose is also the reference for background LAAC therapy.",
+      notes = "Reference dose 18 ug/day for the Spiriva HandiHaler dry-powder inhaler and 5 ug/day for the Respimat soft-mist inhaler, selected by FORM_TIOTROPIUM_SMI. The two devices carry separate reference efficacies; the Respimat ED50 is DERIVED from the HandiHaler Emax and the Respimat reference efficacy rather than estimated (control stream 'ED50120 = REFDSMI*(TVDMX20/THETA(14)-1)'). Open-label administration scales the effect by rel_tiotropium_ol = 0.918, selected by FORM_TIOTROPIUM_OPENLABEL. Tiotropium at its 18 ug/day reference dose is also the reference for background LAAC therapy. Reference: 0 (no tiotropium).",
       source_name = "avdostot (drgNo = 20)"
     ),
     CONMED_UMECLIDINIUM_DOSE = list(
       description = "Per-arm total daily umeclidinium dose.",
       units = "ug/day",
       type = "continuous",
-      reference_category = "0 (no umeclidinium).",
-      notes = "Constant effect, no dose-response; keyed on the column being non-zero. The source assigns the SAME effect to the once-daily and twice-daily regimens (control stream 'TVDMX22BID = TVDMX22'), so no regimen flag is needed.",
+      notes = "Constant effect, no dose-response; keyed on the column being non-zero. The source assigns the SAME effect to the once-daily and twice-daily regimens (control stream 'TVDMX22BID = TVDMX22'), so no regimen flag is needed. Reference: 0 (no umeclidinium).",
       source_name = "avdostot (drgNo = 22)"
     ),
     CONMED_AZD9668_DOSE = list(
       description = "Per-arm total daily AZD9668 dose.",
       units = "ug/day",
       type = "continuous",
-      reference_category = "0 (no AZD9668).",
-      notes = "An investigational neutrophil-elastase inhibitor identified only by its development code in the source. Constant effect, no dose-response, no effect-onset time course; keyed on the column being non-zero. The estimate is very imprecise (RSE 108.5%).",
+      notes = "An investigational neutrophil-elastase inhibitor identified only by its development code in the source. Constant effect, no dose-response, no effect-onset time course; keyed on the column being non-zero. The estimate is very imprecise (RSE 108.5%). Reference: 0 (no AZD9668).",
       source_name = "avdostot (drgNo = 23)"
     ),
     CONMED_GSK233705_DOSE = list(
       description = "Per-arm total daily GSK233705 dose.",
       units = "ug/day",
       type = "continuous",
-      reference_category = "0 (no GSK233705).",
-      notes = "An investigational long-acting anticholinergic identified only by its development code. Constant effect, no dose-response, no onset time course; keyed on the column being non-zero.",
+      notes = "An investigational long-acting anticholinergic identified only by its development code. Constant effect, no dose-response, no onset time course; keyed on the column being non-zero. Reference: 0 (no GSK233705).",
       source_name = "avdostot (drgNo = 24)"
     ),
     CONMED_VILANTEROL_DOSE = list(
       description = "Per-arm total daily vilanterol dose.",
       units = "ug/day",
       type = "continuous",
-      reference_category = "0 (no vilanterol).",
-      notes = "Reference dose 25 ug/day. This is one of the two compounds present in the individual-patient data, and is the only drug effect that carries a between-subject random effect -- which the source applies on individual records only (control stream 'IF(DTYPE.EQ.2) TVDMX25 = (THETA(41)+ETA(26))/...'). That eta's variance was estimated to zero in the combined model.",
+      notes = "Reference dose 25 ug/day. This is one of the two compounds present in the individual-patient data, and is the only drug effect that carries a between-subject random effect -- which the source applies on individual records only (control stream 'IF(DTYPE.EQ.2) TVDMX25 = (THETA(41)+ETA(26))/...'). That eta's variance was estimated to zero in the combined model. Reference: 0 (no vilanterol).",
       source_name = "avdostot (drgNo = 25)"
     ),
     CONMED_BEA2180_DOSE = list(
       description = "Per-arm total daily BEA2180 dose.",
       units = "ug/day",
       type = "continuous",
-      reference_category = "0 (no BEA2180).",
-      notes = "An investigational long-acting anticholinergic identified only by its development code. Constant effect, no dose-response, no onset time course; keyed on the column being non-zero.",
+      notes = "An investigational long-acting anticholinergic identified only by its development code. Constant effect, no dose-response, no onset time course; keyed on the column being non-zero. Reference: 0 (no BEA2180).",
       source_name = "avdostot (drgNo = 26)"
     ),
     CONMED_PH797804_DOSE = list(
       description = "Per-arm total daily PH797804 dose.",
       units = "ug/day",
       type = "continuous",
-      reference_category = "0 (no PH797804).",
-      notes = "An investigational p38 MAP-kinase inhibitor identified only by its development code. Constant effect, no dose-response, no onset time course; keyed on the column being non-zero. Grouped with the non-steroid anti-inflammatory agents, so it is NOT zeroed by the OCS-non-responder flag.",
+      notes = "An investigational p38 MAP-kinase inhibitor identified only by its development code. Constant effect, no dose-response, no onset time course; keyed on the column being non-zero. Grouped with the non-steroid anti-inflammatory agents, so it is NOT zeroed by the OCS-non-responder flag. Reference: 0 (no PH797804).",
       source_name = "avdostot (drgNo = 27)"
     ),
     CONMED_REVEFENACIN_DOSE = list(
       description = "Per-arm total daily revefenacin dose.",
       units = "ug/day",
       type = "continuous",
-      reference_category = "0 (no revefenacin).",
-      notes = "Reference dose 175 ug/day. A long-acting anticholinergic, but the source applies NO effect-onset time course to it.",
+      notes = "Reference dose 175 ug/day. A long-acting anticholinergic, but the source applies NO effect-onset time course to it. Reference: 0 (no revefenacin).",
       source_name = "avdostot (drgNo = 29)"
     ),
     CONMED_OLODATEROL_DOSE = list(
       description = "Per-arm total daily olodaterol dose.",
       units = "ug/day",
       type = "continuous",
-      reference_category = "0 (no olodaterol).",
-      notes = "Reference dose 5 ug/day for the once-daily regimen, which carries an Emax dose-response. The twice-daily regimen instead carries a CONSTANT effect with no dose-response, selected by FORM_OLODATEROL_BID.",
+      notes = "Reference dose 5 ug/day for the once-daily regimen, which carries an Emax dose-response. The twice-daily regimen instead carries a CONSTANT effect with no dose-response, selected by FORM_OLODATEROL_BID. Reference: 0 (no olodaterol).",
       source_name = "avdostot (drgNo = 30)"
     ),
     CONMED_BATEFENTEROL_DOSE = list(
       description = "Per-arm total daily batefenterol dose.",
       units = "ug/day",
       type = "continuous",
-      reference_category = "0 (no batefenterol).",
-      notes = "Reference dose 400 ug/day for the once-daily regimen, which carries an Emax dose-response; the twice-daily regimen carries a constant effect, selected by FORM_BATEFENTEROL_BID. Batefenterol is a dual-pharmacology muscarinic-antagonist / beta-2-agonist (MABA) and is the sole member of its own class in the bronchodilator interaction term.",
+      notes = "Reference dose 400 ug/day for the once-daily regimen, which carries an Emax dose-response; the twice-daily regimen carries a constant effect, selected by FORM_BATEFENTEROL_BID. Batefenterol is a dual-pharmacology muscarinic-antagonist / beta-2-agonist (MABA) and is the sole member of its own class in the bronchodilator interaction term. Reference: 0 (no batefenterol).",
       source_name = "avdostot (drgNo = 31)"
     ),
     CONMED_FLUTICASONEFUROATE_DOSE = list(
       description = "Per-arm total daily fluticasone furoate dose.",
       units = "ug/day",
       type = "continuous",
-      reference_category = "0 (no fluticasone furoate).",
-      notes = "Reference dose 100 ug/day. The second of the two compounds present in the individual-patient data. Unlike the other inhaled corticosteroids it carries NO effect-onset time course in the source control stream.",
+      notes = "Reference dose 100 ug/day. The second of the two compounds present in the individual-patient data. Unlike the other inhaled corticosteroids it carries NO effect-onset time course in the source control stream. Reference: 0 (no fluticasone furoate).",
       source_name = "avdostot (drgNo = 32)"
     ),
 
@@ -455,7 +425,7 @@ Yang_2026_copd_fev1_adipd_mbma <- function() {
     # both are shown in the trailing comment.
     # ==================================================================
 
-    base <- 1.06908 ; label("Typical baseline FEV1 at the reference covariate values (L)")   # Table S3 'Typical baseline FEV1 (L)' = 1.07 (RSE 0.3%); $THETA (1.) = 1.06908
+    rbase <- 1.06908 ; label("Typical baseline FEV1 at the reference covariate values (L)")   # Table S3 'Typical baseline FEV1 (L)' = 1.07 (RSE 0.3%); $THETA (1.) = 1.06908
     dps  <- 0.03432 ; label("Typical disease-progression slope, a DECLINE in FEV1 (L/year)") # Table S3 'Disease progression slope (L/year)' = 0.0343 (RSE 7.5%); $THETA (2.) = 0.03432; enters with a minus sign, so a positive value is a decline
     pmx  <- -0.00588548 ; label("Immediate placebo effect, constant for t > 0 (L)")          # Table S3 'Immediate placebo effect (L)' = -0.00589 (RSE 35.0%); $THETA (3.) = -0.00588548
 
@@ -470,7 +440,7 @@ Yang_2026_copd_fev1_adipd_mbma <- function() {
     # Table S3.
 
     # ---- Effect-onset rates ---------------------------------------------
-    lonset_ai   <- -0.950958 ; label("log onset rate of the anti-inflammatory effect (log 1/week)")   # Table S3 'Log of onset rate of anti-inflammatory treatments (log (week^-1))' = -0.951 (RSE 12.3%); shared by the corticosteroid and PDE4-inhibitor time courses
+    lonset_ai   <- -0.950958 ; label("log onset rate of the anti-inflammatory effect (1/week)")   # Table S3 'Log of onset rate of anti-inflammatory treatments (log (week^-1))' = -0.951 (RSE 12.3%); shared by the corticosteroid and PDE4-inhibitor time courses
     onset_qdba  <-  9.36613  ; label("Onset rate of the once-daily beta-agonist effect (1/week)")     # Table S3 'Onset rate for q.d. LABA bronchodilator (week^-1)' = 9.37 (RSE 8.4%)
     onset_qdac  <- 11.5118   ; label("Onset rate of the once-daily anticholinergic effect (1/week)")  # Table S3 'Onset rate for q.d. LAAC bronchodilators (week^-1)' = 11.5 (RSE 10.0%)
 
@@ -512,44 +482,44 @@ Yang_2026_copd_fev1_adipd_mbma <- function() {
     postbd_recon   <- 0.884349 ; label("Post-bronchodilator baseline reconciliation factor (unitless)")      # Table S3 'Post-bronchodilator correction' = 0.884 (RSE 1.3%); applies only via FEV1_PBD_ANCHOR
 
     # ---- log ED50 values (log ug/day of total daily dose) ----------------
-    led50_acli_qd  <- 3.60989  ; label("log ED50 for aclidinium q.d. (log ug/day)")        # Table S3 'Log of ED50 for aclidinium q.d.' = 3.61 (RSE 30.2%)
-    led50_acli_bid <- 5.3772   ; label("log ED50 for aclidinium b.i.d. (log ug/day)")      # Table S3 'Log of ED50 for aclidinium b.i.d.' = 5.38 (RSE 11.9%)
-    led50_bud      <- 5.68377  ; label("log ED50 for budesonide (log ug/day)")             # Table S3 'Log of ED50 for budesonide' = 5.68 (RSE 19.7%)
-    led50_form     <- 1.36718  ; label("log ED50 for formoterol (log ug/day)")             # Table S3 'Log of ED50 for formoterol' = 1.37 (RSE 53.0%); arformoterol's ED50 is half of this
-    led50_indac    <- 0.963735 ; label("log ED50 for indacaterol (log ug/day)")            # Table S3 'Log of ED50 for indacaterol' = 0.964 (RSE 189.8%)
-    led50_glyco    <- 2.20241  ; label("log ED50 for glycopyrronium (log ug/day)")         # Table S3 'Log of ED50 for glycopyrronium' = 2.2 (RSE 15.4%)
-    led50_roflu    <- 5.1029   ; label("log ED50 for roflumilast (log ug/day)")            # Table S3 'Log of ED50 for roflumilast' = 5.1 (RSE 19.2%)
-    led50_tio      <- 0.961315 ; label("log ED50 for tiotropium HandiHaler (log ug/day)")  # Table S3 'Log of ED50 for tiotropium (Handihaler)' = 0.961 (RSE 52.0%); the Respimat ED50 is derived from this, not estimated
-    led50_vil      <- 1.2732   ; label("log ED50 for vilanterol (log ug/day)")             # Table S3 'Log of ED50 for vilanterol' = 1.27 (RSE 80.3%)
-    led50_rev      <- 3.78054  ; label("log ED50 for revefenacin (log ug/day)")            # Table S3 'Log of ED50 for revefenacin' = 3.78 (RSE 14.8%)
-    led50_olo      <- 0.465982 ; label("log ED50 for olodaterol q.d. (log ug/day)")        # Table S3 'Log of ED50 for olodaterol' = 0.465 (RSE 105.2%)
-    led50_bat      <- 3.19838  ; label("log ED50 for batefenterol q.d. (log ug/day)")      # Table S3 'Log of ED50 for batefenterol' = 3.2 (RSE 19.9%)
-    led50_ff       <- 2.61137  ; label("log ED50 for fluticasone furoate q.d. (log ug/day)") # Table S3 'Log of ED50 for fluticasone q.d.' = 2.61 (RSE 139.5%); the control stream names it 'log.ED50.FF.QD' and uses it for drug 32, fluticasone furoate
+    led50_acli_qd  <- 3.60989  ; label("log ED50 for aclidinium q.d. (ug/day)")        # Table S3 'Log of ED50 for aclidinium q.d.' = 3.61 (RSE 30.2%)
+    led50_acli_bid <- 5.3772   ; label("log ED50 for aclidinium b.i.d. (ug/day)")      # Table S3 'Log of ED50 for aclidinium b.i.d.' = 5.38 (RSE 11.9%)
+    led50_bud      <- 5.68377  ; label("log ED50 for budesonide (ug/day)")             # Table S3 'Log of ED50 for budesonide' = 5.68 (RSE 19.7%)
+    led50_form     <- 1.36718  ; label("log ED50 for formoterol (ug/day)")             # Table S3 'Log of ED50 for formoterol' = 1.37 (RSE 53.0%); arformoterol's ED50 is half of this
+    led50_indac    <- 0.963735 ; label("log ED50 for indacaterol (ug/day)")            # Table S3 'Log of ED50 for indacaterol' = 0.964 (RSE 189.8%)
+    led50_glyco    <- 2.20241  ; label("log ED50 for glycopyrronium (ug/day)")         # Table S3 'Log of ED50 for glycopyrronium' = 2.2 (RSE 15.4%)
+    led50_roflu    <- 5.1029   ; label("log ED50 for roflumilast (ug/day)")            # Table S3 'Log of ED50 for roflumilast' = 5.1 (RSE 19.2%)
+    led50_tio      <- 0.961315 ; label("log ED50 for tiotropium HandiHaler (ug/day)")  # Table S3 'Log of ED50 for tiotropium (Handihaler)' = 0.961 (RSE 52.0%); the Respimat ED50 is derived from this, not estimated
+    led50_vil      <- 1.2732   ; label("log ED50 for vilanterol (ug/day)")             # Table S3 'Log of ED50 for vilanterol' = 1.27 (RSE 80.3%)
+    led50_rev      <- 3.78054  ; label("log ED50 for revefenacin (ug/day)")            # Table S3 'Log of ED50 for revefenacin' = 3.78 (RSE 14.8%)
+    led50_olo      <- 0.465982 ; label("log ED50 for olodaterol q.d. (ug/day)")        # Table S3 'Log of ED50 for olodaterol' = 0.465 (RSE 105.2%)
+    led50_bat      <- 3.19838  ; label("log ED50 for batefenterol q.d. (ug/day)")      # Table S3 'Log of ED50 for batefenterol' = 3.2 (RSE 19.9%)
+    led50_ff       <- 2.61137  ; label("log ED50 for fluticasone furoate q.d. (ug/day)") # Table S3 'Log of ED50 for fluticasone q.d.' = 2.61 (RSE 139.5%); the control stream names it 'log.ED50.FF.QD' and uses it for drug 32, fluticasone furoate
 
     # ---- Bronchodilator class interaction --------------------------------
     int_labd <- 1.35496 ; label("LABA / LAAC / MABA interaction exponent (unitless)")  # Table S3 'LABD interaction parameter' = 1.35 (RSE 3.2%); combines the class effects as (sum of class^int)^(1/int), which is INFRA-additive for int > 1
 
     # ---- Covariate effects on baseline -----------------------------------
-    e_age_base       <- -0.0143876 ; label("Fractional change in baseline FEV1 per year of age above 63.4")             # Table S3 'Covariate effect of age on baseline' = -0.0144 (RSE 3.8%)
-    e_gold_base      <- -0.402018  ; label("Fractional change in baseline FEV1 per GOLD stage above 3")                 # Table S3 'Covariate effect of disease severity on baseline' = -0.402 (RSE 1.8%); a SINGLE linear slope -- the hockey stick of the individual-patient model was linearized away
-    e_incl_exac_base <- -0.0213129 ; label("Fractional change in baseline FEV1 in a trial requiring exacerbation history") # Table S3 'Covariate effect of exacerbation history on baseline' = -0.0213 (RSE 43.1%)
-    e_sexf_base      <-  0.276389  ; label("Coefficient on the male-coded, 0.671-centred sex column for baseline FEV1")  # Table S3 'Covariate effect of sex on baseline' = 0.276 (RSE 3.4%); applied in model() as (0.329 - SEXF), see the SEXF covariateData entry
-    e_smoke_base     <-  0.0365392 ; label("Coefficient on the 0.463-centred current-smoker column for baseline FEV1")   # Table S3 'Covariate effect of smoke on baseline' = 0.0366 (RSE 24.7%)
+    e_age_rbase       <- -0.0143876 ; label("Fractional change in baseline FEV1 per year of age above 63.4 (1/year)")             # Table S3 'Covariate effect of age on baseline' = -0.0144 (RSE 3.8%)
+    e_gold_rbase      <- -0.402018  ; label("Fractional change in baseline FEV1 per GOLD stage above 3 (unitless)")                 # Table S3 'Covariate effect of disease severity on baseline' = -0.402 (RSE 1.8%); a SINGLE linear slope -- the hockey stick of the individual-patient model was linearized away
+    e_incl_exac_rbase <- -0.0213129 ; label("Fractional change in baseline FEV1 in a trial requiring exacerbation history (unitless)") # Table S3 'Covariate effect of exacerbation history on baseline' = -0.0213 (RSE 43.1%)
+    e_sexf_rbase      <-  0.276389  ; label("Coefficient on the male-coded, 0.671-centred sex column for baseline FEV1 (unitless)")  # Table S3 'Covariate effect of sex on baseline' = 0.276 (RSE 3.4%); applied in model() as (0.329 - SEXF), see the SEXF covariateData entry
+    e_smoke_rbase     <-  0.0365392 ; label("Coefficient on the 0.463-centred current-smoker column for baseline FEV1 (unitless)")   # Table S3 'Covariate effect of smoke on baseline' = 0.0366 (RSE 24.7%)
 
     # The individual-patient model's hockey-stick GOLD slopes on baseline and
     # its GOLD slope on the disease-progression slope were both dropped in the
     # combined model; the source keeps them in the control stream fixed to zero.
-    e_gold_lo_base <- fixed(0) ; label("Second GOLD slope on baseline below stage 3 (fractional per stage)") # $THETA (64) '0 FIX ; B_FLCOPD1'; the hockey stick was linearized away, Section 2.3.1
-    e_gold_hi_base <- fixed(0) ; label("Second GOLD slope on baseline above stage 3 (fractional per stage)") # $THETA (65) '0 FIX ; B_FLCOPD2'; as above
-    e_gold_dps     <- fixed(0) ; label("GOLD slope on the disease-progression slope (fractional per stage)") # $THETA (67) '0 FIX ; DPSFL_COPD'; dropped as redundant once baseline drives disease progression
+    e_gold_lo_rbase <- fixed(0) ; label("Second GOLD slope on baseline below stage 3; fractional per stage (unitless)") # $THETA (64) '0 FIX ; B_FLCOPD1'; the hockey stick was linearized away, Section 2.3.1
+    e_gold_hi_rbase <- fixed(0) ; label("Second GOLD slope on baseline above stage 3; fractional per stage (unitless)") # $THETA (65) '0 FIX ; B_FLCOPD2'; as above
+    e_gold_dps     <- fixed(0) ; label("GOLD slope on the disease-progression slope; fractional per stage (unitless)") # $THETA (67) '0 FIX ; DPSFL_COPD'; dropped as redundant once baseline drives disease progression
 
     # ---- Covariate effects of the predicted baseline on drug effects ------
     # Linearized from the published aggregated-data model's step function at a
     # baseline of 1.2 L (paper Section 2.3.1). Table S3 keeps the step-function
     # wording 'Effect of predicted baseline <1.2 L on ...' for these rows; the
     # control stream shows the linear form actually fitted.
-    e_base_ai <- 0.633718 ; label("Fractional change in the anti-inflammatory effect per litre of baseline above 1.2 L") # Table S3 'Effect of predicted baseline <1.2 L on anti-inflammatory efficacy' = 0.634 (RSE 25.7%); control stream 'RELAI = 1 + THETA(32)*(B - 1.2)'
-    e_base_bd <- 0.412128 ; label("Fractional change in the bronchodilator effect per litre of baseline above 1.2 L")    # Table S3 'Effect of predicted baseline <1.2 L on bronchodilator efficacy' = 0.412 (RSE 15.4%); control stream 'RELBD = 1 + THETA(34)*(B - 1.2)'
+    e_base_ai <- 0.633718 ; label("Fractional change in the anti-inflammatory effect per litre of baseline above 1.2 L (1/L)") # Table S3 'Effect of predicted baseline <1.2 L on anti-inflammatory efficacy' = 0.634 (RSE 25.7%); control stream 'RELAI = 1 + THETA(32)*(B - 1.2)'
+    e_base_bd <- 0.412128 ; label("Fractional change in the bronchodilator effect per litre of baseline above 1.2 L (1/L)")    # Table S3 'Effect of predicted baseline <1.2 L on bronchodilator efficacy' = 0.412 (RSE 15.4%); control stream 'RELBD = 1 + THETA(34)*(B - 1.2)'
 
     # $THETA (31) '0 FIX ; Incr.LOWDS.MHLA', the medical-history adjustment of
     # the lowest admitted disease-severity class, was estimated to zero and the
@@ -560,7 +530,7 @@ Yang_2026_copd_fev1_adipd_mbma <- function() {
     # ---- Residual error ---------------------------------------------------
     # Two different error models, selected by DTYPE_AGGREGATED (paper Eq. 10).
     addSd_FEV1  <- sqrt(0.040742)   ; label("Additive residual SD for an aggregated arm-mean record, before the 1/sqrt(N_ARM) weight (L)") # Table S3 'Variance of the additive residual error of AD' = 0.0407 (RSE 2.8%); $SIGMA (1.) = 0.040742. NONMEM $SIGMA is a VARIANCE, so the SD is sqrt(0.040742) = 0.2018
-    powSd_FEV1  <- sqrt(0.00635275) ; label("Residual-error scale for an individual-patient record (L^(1-powExp_FEV1))") # Table S3 'Variance of the power residual error of IPD' = 0.0063 (RSE 2.3%); $SIGMA (2.) = 0.00635275; SD = sqrt(0.00635275) = 0.0797
+    powSd_fev1  <- sqrt(0.00635275) ; label("Residual-error scale for an individual-patient record; L^(1-powExp_FEV1) (not stated)") # Table S3 'Variance of the power residual error of IPD' = 0.0063 (RSE 2.3%); $SIGMA (2.) = 0.00635275; SD = sqrt(0.00635275) = 0.0797
     powExp_FEV1 <- 0.629635         ; label("Power of the prediction in the individual-patient residual-error model (unitless)") # Table S3 'power error index for IPD error model' = 0.63 (RSE 4.1%); $THETA (68) = 0.629635
 
     # ==================================================================
@@ -598,14 +568,14 @@ Yang_2026_copd_fev1_adipd_mbma <- function() {
     eta_arm_base ~ fixed(1)         # $OMEGA (9.)-(18.) 'IAV.Baseline.A1 AD' ... ten BLOCK(1) 1 FIX records; the source's IOV-like method, paper Section 2.2
 
     # Subject-level effects, active on individual-patient records only.
-    etabase        ~ fixed(1)       # $OMEGA (8.) 'BLOCK(1) 1 FIX ; IIV.Baseline.A1 IPD'; the actual scale is cv_base = 0.236954
+    etarbase        ~ fixed(1)       # $OMEGA (8.) 'BLOCK(1) 1 FIX ; IIV.Baseline.A1 IPD'; the actual scale is cv_base = 0.236954
     etadps         ~ 0.0607811      # $OMEGA (25.) '0.0607811 ; IIV DPS'; Table S3 'IIV variance of disease progression slope of IPD' = 0.0608 (RSE 6.3%)
     etaeffref_vil  ~ fixed(0)       # $OMEGA (26.) '0 FIX ; IIV VIL eff'; estimated to zero in the combined model, unlike the 0.00698 of the individual-patient-only model
-    etapowSd_FEV1  ~ 0.128503       # $OMEGA (7.) '0.128503 ; Eta.on.eps for IPD'; Table S3 'IIV variance of residual error of IPD' = 0.129 (RSE 4.7%)
+    etapowSd_fev1  ~ 0.128503       # $OMEGA (7.) '0.128503 ; Eta.on.eps for IPD'; Table S3 'IIV variance of residual error of IPD' = 0.129 (RSE 4.7%)
 
     # Scale parameters for the N(0,1) random-effect carriers above.
     cv_base     <-  0.236954 ; label("Between-subject log-SD of baseline FEV1 (unitless)")                       # Table S3 'IIV CV for baseline' = 0.237 (RSE 1.4%); $THETA (63)
-    lisv_cv_dps <- fixed(-0.265) ; label("log between-study SD of the disease-progression slope (log L/year)")   # Table S3 'Log of ISV CV for the disease progression slope' = -0.265*; $THETA (27)
+    lisv_cv_dps <- fixed(-0.265) ; label("log between-study SD of the disease-progression slope (L/year)")   # Table S3 'Log of ISV CV for the disease progression slope' = -0.265*; $THETA (27)
     isv_cv_bd   <- fixed(0.193)  ; label("Between-study SD of the fractional bronchodilator effect (unitless)")  # Table S3 'ISV CV for bronchodilator efficacy' = 0.193*; $THETA (48)
     isv_cv_ai   <- fixed(0.422)  ; label("Between-study SD of the fractional anti-inflammatory effect (unitless)") # Table S3 'ISV CV for anti-inflammatory efficacy' = 0.422*; $THETA (29)
   })
@@ -690,14 +660,14 @@ Yang_2026_copd_fev1_adipd_mbma <- function() {
     # Four multiplicative, linear-in-deviation covariate effects. The sex
     # term is written on the source's male-coded, 0.671-centred column,
     # which on the canonical female indicator is (0.329 - SEXF).
-    tvb <- base *
-      (1 + e_age_base * (age_use - 63.4)) *
-      (1 + e_gold_base * (gold_use - 3)) *
-      (1 + e_incl_exac_base * INCL_EXAC_REQUIRED) *
-      (1 + e_sexf_base * (0.329 - SEXF)) *
-      (1 + e_smoke_base * (smoke_use - 0.463)) *
+    tvb <- rbase *
+      (1 + e_age_rbase * (age_use - 63.4)) *
+      (1 + e_gold_rbase * (gold_use - 3)) *
+      (1 + e_incl_exac_rbase * INCL_EXAC_REQUIRED) *
+      (1 + e_sexf_rbase * (0.329 - SEXF)) *
+      (1 + e_smoke_rbase * (smoke_use - 0.463)) *
       # Both hockey-stick slopes are fixed to zero in the combined model.
-      (1 + (e_gold_lo_base * (gold_use <= 3) + e_gold_hi_base * (gold_use > 3)) * (gold_use - 3))
+      (1 + (e_gold_lo_rbase * (gold_use <= 3) + e_gold_hi_rbase * (gold_use > 3)) * (gold_use - 3))
 
     # Post-bronchodilator baseline: a shift by the median absolute
     # reversibility of 0.18 L (paper Section 2.4 note).
@@ -716,12 +686,12 @@ Yang_2026_copd_fev1_adipd_mbma <- function() {
     ln_mean  <- exp(cv_base * cv_base / 2)
     ln_sd    <- sqrt(exp(cv_base * cv_base) - 1) * ln_mean
     b_ad     <- tvb * study_b * ln_mean + tvb * study_b * ln_sd / sqrt(N_ARM) * eta_arm_base
-    b_ipd    <- tvb * study_b * exp(etabase * cv_base)
+    b_ipd    <- tvb * study_b * exp(etarbase * cv_base)
     b        <- DTYPE_AGGREGATED * b_ad + (1 - DTYPE_AGGREGATED) * b_ipd
 
     b_pbd_ad  <- tvb_pbd * study_b * ln_mean +
       tvb_pbd * study_b * ln_sd / sqrt(N_ARM) * eta_arm_base
-    b_pbd_ipd <- tvb_pbd * study_b * exp(etabase * cv_base)
+    b_pbd_ipd <- tvb_pbd * study_b * exp(etarbase * cv_base)
     b_pbd     <- DTYPE_AGGREGATED * b_pbd_ad + (1 - DTYPE_AGGREGATED) * b_pbd_ipd
 
     # ==================================================================
@@ -936,7 +906,7 @@ Yang_2026_copd_fev1_adipd_mbma <- function() {
     # record types.
     # ==================================================================
     sd_ad  <- addSd_FEV1 / sqrt(N_ARM)
-    sd_ipd <- powSd_FEV1 * FEV1^powExp_FEV1 * exp(etapowSd_FEV1)
+    sd_ipd <- powSd_fev1 * FEV1^powExp_FEV1 * exp(etapowSd_fev1)
     sdFEV1 <- DTYPE_AGGREGATED * sd_ad + (1 - DTYPE_AGGREGATED) * sd_ipd
 
     FEV1 ~ add(sdFEV1)

@@ -75,20 +75,20 @@ Netterberg_2018_breast_cancer_FN_biomarkers <- function() {
   ini({
     # ----- Baseline biomarker concentrations (Table 2) -----
     # Log-transformed so the random effects are log-normal; back-transformed values match Table 2.
-    lbl_il6 <- log(2.50);  label("Typical baseline IL-6 concentration IL-60 (pg/mL)")   # Netterberg 2018 Table 2 IL-60 = 2.50 (RSE 9.2%)
-    lbl_crp <- log(1.88);  label("Typical baseline CRP concentration CRP0 (mg/L)")      # Netterberg 2018 Table 2 CRP0 = 1.88 (RSE 12%)
+    lrbase_il6 <- log(2.50);  label("Typical baseline IL-6 concentration IL-60 (pg/mL)")   # Netterberg 2018 Table 2 IL-60 = 2.50 (RSE 9.2%)
+    lrbase_crp <- log(1.88);  label("Typical baseline CRP concentration CRP0 (mg/L)")      # Netterberg 2018 Table 2 CRP0 = 1.88 (RSE 12%)
 
     # ----- First-order turnover rate constants (Table 2) -----
-    lkout_il6 <- log(0.0141); label("First-order IL-6 turnover rate constant kout_IL-6 (1/h); half-life ~49 h")  # Netterberg 2018 Table 2 kout,IL-6 = 0.0141 (RSE 25%)
-    lkout_crp <- log(0.0224); label("First-order CRP turnover rate constant kout_CRP (1/h); half-life ~31 h")    # Netterberg 2018 Table 2 kout,CRP = 0.0224 (RSE 13%)
+    lkout_il6 <- log(0.0141); label("First-order IL-6 turnover rate constant kout_IL-6; half-life ~49 h (1/h)")  # Netterberg 2018 Table 2 kout,IL-6 = 0.0141 (RSE 25%)
+    lkout_crp <- log(0.0224); label("First-order CRP turnover rate constant kout_CRP; half-life ~31 h (1/h)")    # Netterberg 2018 Table 2 kout,CRP = 0.0224 (RSE 13%)
 
     # ----- Surge function parameters (Eq. 1: g(t) = SA / (((t - PT)/SW)^4 + 1)) -----
     # SA is dimensionless (relative increase in Rin); PT is peak time (h); SW is width (h).
-    lsa_il6 <- log(7.99);  label("IL-6 surge amplitude SA_IL-6 (unitless relative increase)")  # Netterberg 2018 Table 2 SA_IL-6 = 7.99 (RSE 16%)
-    lsa_crp <- log(4.40);  label("CRP surge amplitude SA_CRP (unitless relative increase)")    # Netterberg 2018 Table 2 SA_CRP = 4.40 (RSE 21%)
+    lsa_il6 <- log(7.99);  label("IL-6 surge amplitude SA_IL-6; unitless relative increase (unitless)")  # Netterberg 2018 Table 2 SA_IL-6 = 7.99 (RSE 16%)
+    lsa_crp <- log(4.40);  label("CRP surge amplitude SA_CRP; unitless relative increase (unitless)")    # Netterberg 2018 Table 2 SA_CRP = 4.40 (RSE 21%)
     lsw_il6 <- log(32.4);  label("IL-6 surge width SW_IL-6 (h)")                                  # Netterberg 2018 Table 2 SW_IL-6 = 32.4 (RSE 11%)
     lsw_crp <- log(53.8);  label("CRP surge width SW_CRP (h)")                                    # Netterberg 2018 Table 2 SW_CRP = 53.8 (RSE 17%)
-    lpt_il6 <- log(137.0); label("IL-6 surge peak time PT_IL-6 (h after cycle start)")            # Netterberg 2018 Table 2 PT_IL-6 = 137 (RSE 9.7%)
+    lpt_il6 <- log(137.0); label("IL-6 surge peak time PT_IL-6; after cycle start (h)")            # Netterberg 2018 Table 2 PT_IL-6 = 137 (RSE 9.7%)
     # CRP peak time is constrained to be the IL-6 peak time + an estimated additional time (PT_CRP+ = 50.3 h);
     # therefore PT_CRP = 137 + 50.3 = 187.3 h (paper text rounds to 187).
     lpt_crp_plus <- log(50.3); label("Time added to PT_IL-6 to get the CRP peak time, PT_CRP+ (h)")  # Netterberg 2018 Table 2 PT_CRP+ = 50.3 (RSE 32%)
@@ -109,26 +109,26 @@ Netterberg_2018_breast_cancer_FN_biomarkers <- function() {
 
     # ----- Inter-individual variability (IIV) -- log-normal; Table 2 reports %CV -----
     # %CV -> log-scale variance: var = log(CV^2 + 1).
-    # IL-60: 68.0% CV -> var = log(0.680^2 + 1) = 0.3858
-    # CRP0:  80.5% CV -> var = log(0.805^2 + 1) = 0.4862
-    # kout,IL-6: 130%  CV -> var = log(1.30^2 + 1) = 0.9883
-    etalbl_il6  ~ 0.3858  # Netterberg 2018 Table 2 IIV(IL-60) = 68.0% CV
-    etalbl_crp  ~ 0.4862  # Netterberg 2018 Table 2 IIV(CRP0)  = 80.5% CV
-    etalkout_il6 ~ 0.9883 # Netterberg 2018 Table 2 IIV(kout,IL-6) = 130%  CV
+    # IL-60: 68.0% CV -> var = log(0.680^2 + 1) = 0.3801
+    # CRP0:  80.5% CV -> var = log(0.805^2 + 1) = 0.4996
+    # kout,IL-6: 130%  CV -> var = log(1.30^2 + 1) = 0.9895
+    etalrbase_il6  ~ log(1 + 0.68^2)  # Netterberg 2018 Table 2 IIV(IL-60) = 68.0% CV
+    etalrbase_crp  ~ log(1 + 0.805^2)  # Netterberg 2018 Table 2 IIV(CRP0)  = 80.5% CV
+    etalkout_il6 ~ log(1 + 1.30^2)  # Netterberg 2018 Table 2 IIV(kout,IL-6) = 130%  CV
 
     # ----- Interoccasion variability (IOV; encoded as additional log-normal noise on the surge params) -----
-    # Table 2 IOV(SA_CRP) = 61.4% CV  -> var = log(0.614^2 + 1) = 0.3198
-    # Table 2 IOV(SW_CRP) = 83.8% CV  -> var = log(0.838^2 + 1) = 0.5219
-    # Table 2 IOV(PT_IL-6) = 59.7% CV -> var = log(0.597^2 + 1) = 0.3036
-    # Table 2 IOV(PT_CRP+) = 81.3% CV -> var = log(0.813^2 + 1) = 0.4920
+    # Table 2 IOV(SA_CRP) = 61.4% CV  -> var = log(0.614^2 + 1) = 0.3199
+    # Table 2 IOV(SW_CRP) = 83.8% CV  -> var = log(0.838^2 + 1) = 0.5319
+    # Table 2 IOV(PT_IL-6) = 59.7% CV -> var = log(0.597^2 + 1) = 0.3048
+    # Table 2 IOV(PT_CRP+) = 81.3% CV -> var = log(0.813^2 + 1) = 0.5074
     # rxode2/nlmixr2 does not have a first-class IOV construct; in this single-occasion
     # simulation model the IOV is encoded as additional eta terms applied per simulation
     # run. Users simulating multiple cycles per subject should resample these etas at
     # cycle change.
-    etalsa_crp     ~ 0.3198  # Netterberg 2018 Table 2 IOV(SA_CRP)  = 61.4% CV
-    etalsw_crp     ~ 0.5219  # Netterberg 2018 Table 2 IOV(SW_CRP)  = 83.8% CV
-    etalpt_il6     ~ 0.3036  # Netterberg 2018 Table 2 IOV(PT_IL-6) = 59.7% CV
-    etalpt_crp_plus ~ 0.4920 # Netterberg 2018 Table 2 IOV(PT_CRP+) = 81.3% CV
+    etalsa_crp     ~ log(1 + 0.614^2)  # Netterberg 2018 Table 2 IOV(SA_CRP)  = 61.4% CV
+    etalsw_crp     ~ log(1 + 0.838^2)  # Netterberg 2018 Table 2 IOV(SW_CRP)  = 83.8% CV
+    etalpt_il6     ~ log(1 + 0.597^2)  # Netterberg 2018 Table 2 IOV(PT_IL-6) = 59.7% CV
+    etalpt_crp_plus ~ log(1 + 0.813^2)  # Netterberg 2018 Table 2 IOV(PT_CRP+) = 81.3% CV
 
     # ----- Residual error -----
     # IL-6: proportional 54.7% (Table 2 'Proportional error (IL-6) = 54.7%'). No log transform.
@@ -137,13 +137,13 @@ Netterberg_2018_breast_cancer_FN_biomarkers <- function() {
     # The reported 53.0% proportional error on CRP is "additive on the log-scale"
     # ~ proportional on the linear scale (standard NONMEM convention).
     propSd_Cc_il6 <- 0.547; label("Proportional residual error on IL-6 (fraction)")  # Netterberg 2018 Table 2 Proportional error (IL-6) = 54.7% (RSE 4.7%)
-    propSd_Cc_crp <- 0.530; label("Proportional residual error on CRP (fraction; additive on log-scale ~ proportional on linear scale)")  # Netterberg 2018 Table 2 Proportional error (CRP) = 53.0% (RSE 4.1%)
+    propSd_Cc_crp <- 0.530; label("Proportional residual error on CRP; additive on log-scale ~ proportional on linear scale (fraction)")  # Netterberg 2018 Table 2 Proportional error (CRP) = 53.0% (RSE 4.1%)
   })
 
   model({
     # ----- Individual parameters (log-normal IIV) -----
-    bl_il6     <- exp(lbl_il6   + etalbl_il6)
-    bl_crp     <- exp(lbl_crp   + etalbl_crp)
+    bl_il6     <- exp(lrbase_il6   + etalrbase_il6)
+    bl_crp     <- exp(lrbase_crp   + etalrbase_crp)
     kout_il6_i <- exp(lkout_il6 + etalkout_il6)
     kout_crp_i <- exp(lkout_crp)  # no IIV per Table 2
 
@@ -177,7 +177,7 @@ Netterberg_2018_breast_cancer_FN_biomarkers <- function() {
     # the Slope coefficient (Netterberg 2018 Results "The model improved when the CRP
     # production was stimulated by a change in IL-6 [RCFBIL6(t)] using a linear
     # function (OFV dropped 61 units)"). The exact differential-equation listing is
-    # in Supplementary Material 1 (not included with this on-disk extraction);
+    # in Supplementary Material 1 (not available when this model was built);
     # this is the standard linear-regulation form consistent with the Slope units
     # `RCFBIL-6(t)^(-1)` reported in Table 2.
     rcfb_il6 <- (il6 - bl_il6) / bl_il6

@@ -46,26 +46,26 @@ Wei_2025_methotrexate_genotype <- function() {
     ),
     SNP_ABCC4_RS2274407_G_COUNT = list(
       description = "ABCC4 rs2274407 (T>G) variant G-allele count",
-      units = "(count, 0/1/2 alleles per subject)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Germline genotype, time-invariant. 0 = TT wild-type homozygote, 1 = TG heterozygote, 2 = GG variant homozygote. ABCC4 encodes multidrug-resistance protein 4 (MRP4). One of the three variants combined into the composite genotype covariate; the count form is required because the paper's combination rule sums per-variant group scores rather than using carrier indicators. Direction: the Discussion states 'the T allele was associated with increased MTX clearance', so the G variant allele DECREASES clearance, placing this variant on Table 1's 'Decreased' scoring row where the group score is 1 + (variant allele count). Note the paper labels the SNP '(T > G)' in Results 3.2 but discusses it as 'G912T' with 'T allele carriers' in the Discussion, following the cited Mesrian Tanha 2017 nomenclature; the two are opposite strand/orientation conventions for the same variant. This column follows the dbSNP-consistent orientation the paper uses when it defines the variant.",
+      notes = "Germline genotype, time-invariant. 0 = TT wild-type homozygote, 1 = TG heterozygote, 2 = GG variant homozygote. ABCC4 encodes multidrug-resistance protein 4 (MRP4). One of the three variants combined into the composite genotype covariate; the count form is required because the paper's combination rule sums per-variant group scores rather than using carrier indicators. Direction: the Discussion states 'the T allele was associated with increased MTX clearance', so the G variant allele DECREASES clearance, placing this variant on Table 1's 'Decreased' scoring row where the group score is 1 + (variant allele count). Note the paper labels the SNP '(T > G)' in Results 3.2 but discusses it as 'G912T' with 'T allele carriers' in the Discussion, following the cited Mesrian Tanha 2017 nomenclature; the two are opposite strand/orientation conventions for the same variant. This column follows the dbSNP-consistent orientation the paper uses when it defines the variant. Units: 0/1/2 alleles per subject.",
       source_name = "ABCC4 rs2274407"
     ),
     SNP_ABCG2_RS2231142_T_COUNT = list(
       description = "ABCG2 rs2231142 (G>T, Q141K) variant T-allele count",
-      units = "(count, 0/1/2 alleles per subject)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Germline genotype, time-invariant. 0 = GG wild-type homozygote, 1 = GT heterozygote, 2 = TT variant homozygote. ABCG2 encodes breast cancer resistance protein (BCRP). This is the variant the paper uses as its worked example of the grouping rule (Methods 'Grouping and combination of variants': 'the ABCG2 rs2231142 G > T variant, with the T allele, was associated with decreased MTX clearance. As a result, the genotypes GG, GT, and TT were categorized into groups 1, 2, and 3'), which fixes the scoring convention for the whole composite. Direction: the T variant allele DECREASES clearance (Discussion: 'our research also links the T allele to reduced MTX CL').",
+      notes = "Germline genotype, time-invariant. 0 = GG wild-type homozygote, 1 = GT heterozygote, 2 = TT variant homozygote. ABCG2 encodes breast cancer resistance protein (BCRP). This is the variant the paper uses as its worked example of the grouping rule (Methods 'Grouping and combination of variants': 'the ABCG2 rs2231142 G > T variant, with the T allele, was associated with decreased MTX clearance. As a result, the genotypes GG, GT, and TT were categorized into groups 1, 2, and 3'), which fixes the scoring convention for the whole composite. Direction: the T variant allele DECREASES clearance (Discussion: 'our research also links the T allele to reduced MTX CL'). Units: 0/1/2 alleles per subject.",
       source_name = "ABCG2 rs2231142"
     ),
     SNP_ADORA2A_RS2298383_T_COUNT = list(
       description = "ADORA2A rs2298383 (C>T) variant T-allele count",
-      units = "(count, 0/1/2 alleles per subject)",
+      units = "(count)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Germline genotype, time-invariant. 0 = CC wild-type homozygote, 1 = CT heterozygote, 2 = TT variant homozygote. ADORA2A encodes the adenosine A2A receptor; rs2298383 sits in a putative promoter region and is associated with transcriptional regulation. Direction: the Discussion states 'the C allele was associated with increased MTX clearance', so the T variant allele DECREASES clearance, placing this variant on Table 1's 'Decreased' scoring row alongside the other two.",
+      notes = "Germline genotype, time-invariant. 0 = CC wild-type homozygote, 1 = CT heterozygote, 2 = TT variant homozygote. ADORA2A encodes the adenosine A2A receptor; rs2298383 sits in a putative promoter region and is associated with transcriptional regulation. Direction: the Discussion states 'the C allele was associated with increased MTX clearance', so the T variant allele DECREASES clearance, placing this variant on Table 1's 'Decreased' scoring row alongside the other two. Units: 0/1/2 alleles per subject.",
       source_name = "ADORA2A rs2298383"
     )
   )
@@ -128,7 +128,7 @@ Wei_2025_methotrexate_genotype <- function() {
     # after rounding, and the Discussion quotes 'an approximately 9%
     # reduction in MTX clearance', so the multiplier is taken as printed
     # rather than back-transformed. The two readings differ by 0.4% in CL.
-    e_gene_cl <- 0.91 ; label("Multiplicative effect of the ABCC4-ABCG2-ADORA2A composite mutation on CL (unitless, non-carrier = reference)") # Table 5 gene theta_ABCC4-ABCG2-ADORA2A = -0.09 (%RSE -30.63) [-0.14, -0.03]; Equation 14 prints the multiplier as 0.91
+    e_gene_cl <- 0.91 ; label("Multiplicative effect of the ABCC4-ABCG2-ADORA2A composite mutation on CL; non-carrier = reference (unitless)") # Table 5 gene theta_ABCC4-ABCG2-ADORA2A = -0.09 (%RSE -30.63) [-0.14, -0.03]; Equation 14 prints the multiplier as 0.91
 
     # Inter-individual variability -- Equation 10, theta_i = theta_TV *
     # exp(eta), eta ~ N(0, omega^2). Table 5 heads these rows 'IIV<param>

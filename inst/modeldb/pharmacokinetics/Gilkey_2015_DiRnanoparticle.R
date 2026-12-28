@@ -1,6 +1,13 @@
 Gilkey_2015_DiRnanoparticle <- function() {
   description <- "Preclinical (mouse, BALB/c, 4-6 weeks). PBPK model for fluorescently labeled (DiR) block-copolymer nanoparticles in mice, developed as a surrogate model for dexamethasone-encapsulated nanoparticles in pediatric acute lymphoblastic leukemia therapy. Five compartments: plasma, liver, spleen, kidneys, and a virtual 'other' compartment introduced to close the mass balance for ~50% of injected dose that experimental imaging could not account for in the four sampled organs. Single 100 uL IV bolus of 5 ug/mL DiR-NPs; the model treats plasma initial concentration as 5 ug/mL per paper convention (rather than 0.5 ug dose distributed into 1.7 mL plasma volume) -- see vignette Assumptions section."
-  reference <- "Gilkey MJ, Krishnan V, Scheetz L, Jia X, Rajasekaran AK, Dhurjati PS. Physiologically based pharmacokinetic modeling of fluorescently labeled block copolymer nanoparticles for controlled drug delivery in leukemia therapy. CPT Pharmacometrics Syst Pharmacol. 2015;4(3):e13. doi:10.1002/psp4.13"
+  reference <- paste(
+    "Gilkey MJ, Krishnan V, Scheetz L, Jia X, Rajasekaran AK, Dhurjati PS.",
+    "Physiologically Based Pharmacokinetic Modeling of Fluorescently Labeled",
+    "Block Copolymer Nanoparticles for Controlled Drug Delivery in Leukemia",
+    "Therapy. CPT Pharmacometrics Syst Pharmacol. 2015;4(3):167-174.",
+    "doi:10.1002/psp4.13.",
+    sep = " "
+  )
   vignette <- "Gilkey_2015_DiRnanoparticle"
   units <- list(
     time = "min",
@@ -12,6 +19,8 @@ Gilkey_2015_DiRnanoparticle <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("lrs")
+
   compartmentData <- list(
     plasma = list(analyte = "DiR-NPs", units = "ug", specimen = "plasma", verified = FALSE),
     liver = list(analyte = "DiR-NPs", units = "ug", specimen = "tissue", verified = FALSE),
@@ -42,15 +51,15 @@ Gilkey_2015_DiRnanoparticle <- function() {
     # in model() and traced to refs 6, 7 of the source paper (Birnbaum 1994 ILSI; Davies & Morris 1993).
 
     # Volume of the virtual 'other' compartment (mL). Fitted to close mass balance.
-    lvoth <- log(1.01);  label("Volume of 'other' compartment (mL)")                  # Table 1, V_O
+    lv_other <- log(1.01);  label("Volume of 'other' compartment (mL)")                  # Table 1, V_O
 
     # Liver plasma flow (mL/min). Re-estimated because few compartments were retained
     # and the literature value gave overshoots in initial liver concentration
     # (paper Discussion, "To create better agreement ... Q_L was estimated").
-    lql   <- log(0.75);  label("Plasma flow through liver Q_L (mL/min)")              # Table 1, Q_L
+    lq_liver   <- log(0.75);  label("Plasma flow through liver Q_L (mL/min)")              # Table 1, Q_L
 
     # Kidney clearance (mL/min). Sensitive parameter per paper sensitivity analysis.
-    lkk   <- log(2.74);  label("Renal elimination clearance K_K (mL/min)")            # Table 1, K_K
+    lcl_renal   <- log(2.74);  label("Renal elimination clearance K_K (mL/min)")            # Table 1, K_K
 
     # Tissue distribution ratios (dimensionless). All fitted.
     lrl   <- log(7.87);  label("Distribution ratio in liver R_L (unitless)")          # Table 1, R_L
@@ -66,9 +75,9 @@ Gilkey_2015_DiRnanoparticle <- function() {
 
   model({
     # === Fitted parameters: exp() to linear scale ===
-    voth <- exp(lvoth)
-    ql   <- exp(lql)
-    kk   <- exp(lkk)
+    v_other <- exp(lv_other)
+    q_liver   <- exp(lq_liver)
+    cl_renal   <- exp(lcl_renal)
     rl   <- exp(lrl)
     rs   <- exp(lrs)
     rk   <- exp(lrk)
@@ -95,7 +104,7 @@ Gilkey_2015_DiRnanoparticle <- function() {
     cliv <- liver    / vliv
     cspl <- spleen    / vspl
     ckid <- kidney    / vkid
-    coth <- other    / voth
+    coth <- other    / v_other
 
     # === Mass-balance ODEs (paper equations 6 through 10) ===
     # Equations are written in the paper as time derivatives of CONCENTRATION
@@ -103,21 +112,21 @@ Gilkey_2015_DiRnanoparticle <- function() {
     # time derivative of AMOUNT, which is what rxode2 integrates by default.
 
     # Plasma (paper Eq 6)
-    d/dt(plasma) <- ql * (cliv / rl) +
+    d/dt(plasma) <- q_liver * (cliv / rl) +
                     qs * (cspl / rs) +
                     qk * (ckid / rk) +
                     qo * (coth / ro) -
-                    cp * (ql + qs + qk + qo)
+                    cp * (q_liver + qs + qk + qo)
 
     # Liver (paper Eq 7). Net flow from plasma is (Q_L - Q_S) because
     # spleen returns to liver in this venous-mixing arrangement
     # (mesenteric / splanchnic style, although the paper does not explicitly
     # call it portal). Spleen and 'other' deliver to liver via their
     # respective distribution ratios.
-    d/dt(liver)    <- cp * (ql - qs) +
+    d/dt(liver)    <- cp * (q_liver - qs) +
                     qs * (cspl / rs) +
                     qo * (coth / rlo) -
-                    (cliv / rl) * (ql + qo)
+                    (cliv / rl) * (q_liver + qo)
 
     # Spleen (paper Eq 8)
     d/dt(spleen)    <- cp * qs +
@@ -127,7 +136,7 @@ Gilkey_2015_DiRnanoparticle <- function() {
     # Kidneys (paper Eq 9). Includes the renal clearance K_K in the outflow.
     d/dt(kidney)    <- cp * qk +
                     qo * (coth / rko) -
-                    (ckid / rk) * (qk + qo + kk)
+                    (ckid / rk) * (qk + qo + cl_renal)
 
     # 'Other' / virtual compartment (paper Eq 10)
     d/dt(other)    <- qo * (cp - coth / ro)

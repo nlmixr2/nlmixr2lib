@@ -65,8 +65,8 @@ Every parameter has a trailing in-file comment in `inst/modeldb/specificDrugs/Li
 | Plasma PK        | `lvp` (V2)           | 2.854 L                | Lindauer 2017 Table 1, "Value in man" row V2                    |
 | Plasma PK        | `lvmax`              | 0.114 mg/day           | Lindauer 2017 Table 1, "Value in man" row Vmax                  |
 | Plasma PK        | `lkm`                | 0.078 ug/mL            | Lindauer 2017 Table 1, "Value in man" row Km                    |
-| Tumor PBPK       | `f_v_es`, `f_v_is`, `f_v_vs` | 0.5%, 55%, 7% | Lindauer 2017 Table 1, "Value in mouse" rows V_es / V_is / V_vs |
-| Tumor PBPK       | `plq_norm`           | 304.8 /day             | Lindauer 2017 Table 1, "Value in mouse" row PLQ = 12.7 L/h/L    |
+| Tumor PBPK       | `fvol_tumor_endosomal`, `fvol_tumor_interstitial`, `fvol_tumor_vascular` | 0.5%, 55%, 7% | Lindauer 2017 Table 1, "Value in mouse" rows V_es / V_is / V_vs |
+| Tumor PBPK       | `q_tumor_per_volume`           | 304.8 /day             | Lindauer 2017 Table 1, "Value in mouse" row PLQ = 12.7 L/h/L    |
 | Tumor PBPK       | `f_lymph`            | 0.002 of PLQ           | Lindauer 2017 Table 1, "Value in mouse" row L = 0.2% of PLQ     |
 | Tumor PBPK       | `clup_norm`          | 0.8784 /day            | Lindauer 2017 Table 1, "Value in mouse" row CLup = 0.0366 L/h/L |
 | Tumor PBPK       | `kdeg_endo`          | 1029.6 /day            | Lindauer 2017 Table 1, "Value in mouse" row Kdeg = 42.9 1/h     |
@@ -83,8 +83,8 @@ Every parameter has a trailing in-file comment in `inst/modeldb/specificDrugs/Li
 | Tumor growth     | `lsltg` (SLtg)       | 2.575E-6 /day          | Lindauer 2017 Table S3 medium/allometric SLtg                    |
 | Tumor growth     | `lgamma`             | 2.28                   | Lindauer 2017 Table S2 mouse PK/PD gamma (kept for human)        |
 | Tumor growth     | `psi`                | 20                     | Simeoni 2004 standard PSI = 20 (cited by Lindauer 2017)          |
-| IIV              | `etall0`             | omega^2 = 0.30237      | Lindauer 2017 Table S2 IIV L0 = 59.4% CV (mouse fit)            |
-| IIV              | `etalrbase`          | omega^2 = 0.13164      | Lindauer 2017 Table S2 IIV W0 = 37.5% CV (mouse fit)            |
+| IIV              | `etall0`             | omega^2 = 0.30220      | Lindauer 2017 Table S2 IIV L0 = 59.4% CV (mouse fit)            |
+| IIV              | `etalrbase`          | omega^2 = 0.13158      | Lindauer 2017 Table S2 IIV W0 = 37.5% CV (mouse fit)            |
 | Residual error   | `propSd`, `addSd`    | 0.197 fraction; 0.0658 ug/mL | Lindauer 2017 Table S2 mouse PK residuals (placeholders for human) |
 | Residual error   | `expSd_R0_blood`, `expSd_R0_tumor` | 0.627, 0.508 CV | Lindauer 2017 Table S2 mouse RO residuals (placeholders for human) |
 | Equation         | central compartment   | n/a                    | Lindauer 2017 supplement section "Central compartment"          |
@@ -125,8 +125,8 @@ obs <- data.frame(
   time = obs_times,
   amt  = NA_real_,
   evid = 0L,
-  cmt  = "Cc",
-  dvid = NA_integer_
+  cmt  = "central",  # ODE state behind Cc
+  dvid = 1L          # Cc endpoint (first `~` line); needed for a state-named row
 )
 ev <- rbind(doses, obs)
 ev <- ev[order(ev$time, -ev$evid), ]
@@ -219,7 +219,7 @@ sim_dose <- function(mgkg) {
   o <- data.frame(
     id = 1L,
     time = seq(0, 180, length.out = 100),
-    amt = NA_real_, evid = 0L, cmt = "Cc", dvid = NA_integer_
+    amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L
   )
   e <- rbind(d, o)
   e <- e[order(e$time, -e$evid), ]
@@ -275,7 +275,7 @@ sim_scenario <- function(name, l0, sltg) {
   o <- data.frame(
     id = 1L,
     time = seq(0, 180, length.out = 100),
-    amt = NA_real_, evid = 0L, cmt = "Cc", dvid = NA_integer_
+    amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L
   )
   e <- rbind(d, o)
   e <- e[order(e$time, -e$evid), ]

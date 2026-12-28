@@ -1,11 +1,10 @@
 Hansson_2013c_sunitinib <- function() {
   description <- "Population PD model of fatigue (NCI-CTC grades 0 / 1 / 2 / 3+) in adults with imatinib-resistant gastrointestinal stromal tumours (GIST) on sunitinib. A first-order Markov + proportional-odds (PO) likelihood describes the fatigue-grade transition probabilities at each scheduled visit, conditional on the previous fatigue grade. The cumulative-logit baselines are shifted per starting state by a placebo coefficient on the relative change in plasma soluble VEGFR-3 (sVEGFR-3) from baseline; sVEGFR-3 itself follows an indirect-response turnover driven by the per-cycle drug-exposure summary AUC = DOSE / CLI. The PD model has no PK ODE and consumes individual posthoc upstream-PD parameters (BAS_SVEGFR3, MRT_SVEGFR3, EC50_SVEGFR3) and posthoc upstream-PK clearance (CLI) as data covariates. Random effects are diagonal across the four per-state baseline logits."
   reference <- paste(
-    "Hansson EK, Ma G, Amantea MA, French J, Milligan PA, Friberg LE,",
-    "Karlsson MO.",
-    "PKPD modeling of predictors for adverse effects and overall survival",
-    "in sunitinib-treated patients with GIST.",
-    "CPT Pharmacometrics Syst Pharmacol. 2013;2(11):e85.",
+    "Hansson EK, Ma G, Amantea MA, French J, Milligan PA, Friberg LE, Karlsson",
+    "MO. PKPD Modeling of Predictors for Adverse Effects and Overall Survival",
+    "in Sunitinib-Treated Patients With GIST. CPT Pharmacometrics Syst",
+    "Pharmacol. 2013;2(12):e85.",
     "doi:10.1038/psp.2013.62.",
     "DDMORE Foundation Model Repository: DDMODEL00000222.",
     "Upstream sVEGFR-3 biomarker dynamics adapted from",
@@ -66,10 +65,10 @@ Hansson_2013c_sunitinib <- function() {
     ),
     EC50_SVEGFR3 = list(
       description = "Individual posthoc EC50 of the simple-Imax drug effect on sVEGFR-3 (mg*h/L AUC) from the upstream Hansson 2013a biomarker indirect-response PD fit (DDMODEL00000197). Per-subject, time-fixed; appears in the drug-effect term eff3 = auc / (EC50_SVEGFR3 + auc).",
-      units = "mg*h/L (matches the auc = DOSE / CLI exposure summary)",
+      units = "mg*h/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Required input. The DDMORE-bundle simulated dataset carries EC50_SVEGFR3 values 1.0-2.8 mg*h/L across its three subjects, consistent with the Hansson 2013a typical sVEGFR-3 IC50 of 1.0 mg*h/L. Same population strategy as BAS_SVEGFR3.",
+      notes = "Required input. The DDMORE-bundle simulated dataset carries EC50_SVEGFR3 values 1.0-2.8 mg*h/L across its three subjects, consistent with the Hansson 2013a typical sVEGFR-3 IC50 of 1.0 mg*h/L. Same population strategy as BAS_SVEGFR3. Units: matches the auc = DOSE / CLI exposure summary.",
       source_name = "EC53"
     )
   )
@@ -77,7 +76,7 @@ Hansson_2013c_sunitinib <- function() {
   population <- list(
     n_subjects = 303L,
     n_studies = 1L,
-    age_range = "adults with imatinib-resistant GIST (paper not on disk; Hansson 2013c CPT Pharmacometrics Syst Pharmacol 2013;2:e85 baseline-demographics table not available in the bundle)",
+    age_range = "adults with imatinib-resistant GIST (paper not available when this model was built; Hansson 2013c CPT Pharmacometrics Syst Pharmacol 2013;2:e85 baseline-demographics table not available in the bundle)",
     weight_range = "not reported in the DDMORE bundle",
     sex_female_pct = NA_real_,
     race_ethnicity = NULL,
@@ -85,7 +84,7 @@ Hansson_2013c_sunitinib <- function() {
     dose_range = "Sunitinib 50 mg PO QD on a 4-weeks-on / 2-weeks-off schedule (standard GIST regimen at the time of the source study). Placebo arm: no sunitinib.",
     regions = "Phase III multinational trial; specific regions not reported in the DDMORE bundle.",
     biomarkers = "Fatigue grade per NCI-CTC v3 (ordinal: 0 = none, 1 = mild, 2 = moderate, 3+ = severe or worse, with the .mod's PDV.GT.2 branch pooling grade 3 and grade 4). The upstream sVEGFR-3 biomarker dynamics are consumed as data covariates (BAS_SVEGFR3 + MRT_SVEGFR3 + EC50_SVEGFR3) rather than re-fitted.",
-    notes = "n_subjects = 303 carried over from the upstream Hansson 2013a biomarker model (same Phase III trial cohort); the AE-OS paper's fatigue analysis-set count is not derivable from the DDMORE bundle. Detailed baseline-demographics (age, weight, sex, race, prior-imatinib-duration distributions) are in the linked publication (CPT Pharmacometrics Syst Pharmacol 2013;2:e85, doi:10.1038/psp.2013.62), which was not on disk in /home/bill/github/mab_human_consensus/literature at extraction time. The bundle's simulated dataset is intentionally minimal (three subjects, daily observations over 27 days) and is not representative of the published cohort."
+    notes = "n_subjects = 303 carried over from the upstream Hansson 2013a biomarker model (same Phase III trial cohort); the AE-OS paper's fatigue analysis-set count is not derivable from the DDMORE bundle. Detailed baseline-demographics (age, weight, sex, race, prior-imatinib-duration distributions) are in the linked publication (CPT Pharmacometrics Syst Pharmacol 2013;2:e85, doi:10.1038/psp.2013.62), which was not available when this model was built. The bundle's simulated dataset is intentionally minimal (three subjects, daily observations over 27 days) and is not representative of the published cohort."
   )
 
   ini({
@@ -128,37 +127,37 @@ Hansson_2013c_sunitinib <- function() {
 
     # --- PX0 cumulative baseline logits (drug-free, IIV-free) ---
     # TH1 = -5.85; TH2 = -1.14; TH3 = -1.60.
-    clge1_px0 <- -5.85;  label("PX0 typical cumulative logit for grade>=1 given previous = 0 (= TH1)")               # .lst TH 1
-    clge2_px0 <- -6.99;  label("PX0 typical cumulative logit for grade>=2 (= TH1+TH2 = -5.85 + -1.14)")              # .lst TH 1 + TH 2
-    clge3_px0 <- -8.59;  label("PX0 typical cumulative logit for grade>=3+ (= TH1+TH2+TH3 = -5.85 + -1.14 + -1.60)") # .lst TH 1 + TH 2 + TH 3
+    clge1_px0 <- -5.85;  label("PX0 typical cumulative logit for grade>=1 given previous = 0; = TH1 (unitless)")               # .lst TH 1
+    clge2_px0 <- -6.99;  label("PX0 typical cumulative logit for grade>=2; = TH1+TH2 = -5.85 + -1.14 (unitless)")              # .lst TH 1 + TH 2
+    clge3_px0 <- -8.59;  label("PX0 typical cumulative logit for grade>=3+; = TH1+TH2+TH3 = -5.85 + -1.14 + -1.60 (unitless)") # .lst TH 1 + TH 2 + TH 3
 
     # --- PX1 cumulative baseline logits ---
     # TH4 = 2.63; TH5 = -10.7; TH6 = -1.77.
-    clge1_px1 <-  2.63;   label("PX1 typical cumulative logit for grade>=1 given previous = 1 (= TH4)")                # .lst TH 4
-    clge2_px1 <- -8.07;   label("PX1 typical cumulative logit for grade>=2 (= TH4+TH5 = 2.63 + -10.7)")                # .lst TH 4 + TH 5
-    clge3_px1 <- -9.84;   label("PX1 typical cumulative logit for grade>=3+ (= TH4+TH5+TH6 = 2.63 + -10.7 + -1.77)")   # .lst TH 4 + TH 5 + TH 6
+    clge1_px1 <-  2.63;   label("PX1 typical cumulative logit for grade>=1 given previous = 1; = TH4 (unitless)")                # .lst TH 4
+    clge2_px1 <- -8.07;   label("PX1 typical cumulative logit for grade>=2; = TH4+TH5 = 2.63 + -10.7 (unitless)")                # .lst TH 4 + TH 5
+    clge3_px1 <- -9.84;   label("PX1 typical cumulative logit for grade>=3+; = TH4+TH5+TH6 = 2.63 + -10.7 + -1.77 (unitless)")   # .lst TH 4 + TH 5 + TH 6
 
     # --- PX2 cumulative baseline logits ---
     # TH7 = 2.86; TH8 = -0.427; TH9 = -11.6.
-    clge1_px2 <-  2.86;   label("PX2 typical cumulative logit for grade>=1 given previous = 2 (= TH7)")                 # .lst TH 7
-    clge2_px2 <-  2.433;  label("PX2 typical cumulative logit for grade>=2 (= TH7+TH8 = 2.86 + -0.427)")                # .lst TH 7 + TH 8
-    clge3_px2 <- -9.167;  label("PX2 typical cumulative logit for grade>=3+ (= TH7+TH8+TH9 = 2.86 + -0.427 + -11.6)")    # .lst TH 7 + TH 8 + TH 9
+    clge1_px2 <-  2.86;   label("PX2 typical cumulative logit for grade>=1 given previous = 2; = TH7 (unitless)")                 # .lst TH 7
+    clge2_px2 <-  2.433;  label("PX2 typical cumulative logit for grade>=2; = TH7+TH8 = 2.86 + -0.427 (unitless)")                # .lst TH 7 + TH 8
+    clge3_px2 <- -9.167;  label("PX2 typical cumulative logit for grade>=3+; = TH7+TH8+TH9 = 2.86 + -0.427 + -11.6 (unitless)")    # .lst TH 7 + TH 8 + TH 9
 
     # --- PX3 cumulative baseline logits ---
     # TH10 = 3.06; TH11 = -0.0903; TH12 = -0.636.
-    clge1_px3 <-  3.06;     label("PX3 typical cumulative logit for grade>=1 given previous = 3+ (= TH10)")              # .lst TH10
-    clge2_px3 <-  2.9697;   label("PX3 typical cumulative logit for grade>=2 (= TH10+TH11 = 3.06 + -0.0903)")            # .lst TH10 + TH11
-    clge3_px3 <-  2.3337;   label("PX3 typical cumulative logit for grade>=3+ (= TH10+TH11+TH12 = 3.06 + -0.0903 + -0.636)") # .lst TH10 + TH11 + TH12
+    clge1_px3 <-  3.06;     label("PX3 typical cumulative logit for grade>=1 given previous = 3+; = TH10 (unitless)")              # .lst TH10
+    clge2_px3 <-  2.9697;   label("PX3 typical cumulative logit for grade>=2; = TH10+TH11 = 3.06 + -0.0903 (unitless)")            # .lst TH10 + TH11
+    clge3_px3 <-  2.3337;   label("PX3 typical cumulative logit for grade>=3+; = TH10+TH11+TH12 = 3.06 + -0.0903 + -0.636 (unitless)") # .lst TH10 + TH11 + TH12
 
     # --- Placebo (sVEGFR-3 relative change) coefficients on the four B1 logits ---
     # The .mod reads VE3i = THETA(13+i) * BM where BM = (svegfr3 - BAS_SVEGFR3)/BAS_SVEGFR3.
     # Each VE3i shifts the corresponding starting-state baseline logit additively;
     # negative coefficients with negative BM (drug depletes sVEGFR-3) push the
     # baseline logit positive => higher fatigue probability under drug.
-    e_bm_px0 <- -1.93;  label("Slope of sVEGFR-3 relative-change BM on PX0 baseline logit (log-odds units per unit BM)")  # .lst TH14 -> bundle .mod TH13
-    e_bm_px1 <- -4.62;  label("Slope of sVEGFR-3 relative-change BM on PX1 baseline logit")                              # .lst TH15 -> bundle .mod TH14
-    e_bm_px2 <- -4.64;  label("Slope of sVEGFR-3 relative-change BM on PX2 baseline logit")                              # .lst TH16 -> bundle .mod TH15
-    e_bm_px3 <- -3.32;  label("Slope of sVEGFR-3 relative-change BM on PX3 baseline logit")                              # .lst TH17 -> bundle .mod TH16
+    e_bm_px0 <- -1.93;  label("Slope of sVEGFR-3 relative-change BM on PX0 baseline logit; log-odds units per unit BM (unitless)")  # .lst TH14 -> bundle .mod TH13
+    e_bm_px1 <- -4.62;  label("Slope of sVEGFR-3 relative-change BM on PX1 baseline logit (unitless)")                              # .lst TH15 -> bundle .mod TH14
+    e_bm_px2 <- -4.64;  label("Slope of sVEGFR-3 relative-change BM on PX2 baseline logit (unitless)")                              # .lst TH16 -> bundle .mod TH15
+    e_bm_px3 <- -3.32;  label("Slope of sVEGFR-3 relative-change BM on PX3 baseline logit (unitless)")                              # .lst TH17 -> bundle .mod TH16
 
     # --- IIV on the per-state baseline logits (diagonal $OMEGA in the .mod) ---
     # The .mod adds ETA(i) only to the B1 (grade>=1) logit per state; we attach
@@ -183,7 +182,7 @@ Hansson_2013c_sunitinib <- function() {
     # vignette's Assumptions and deviations section for the full deviation
     # rationale.
     addSd_fatigue_grade <- 0.5
-    label("Placeholder additive residual error on the typical-value expected-fatigue output (units: ordinal grade); not from the source -- see vignette Assumptions")
+    label("Placeholder additive residual error on the typical-value expected-fatigue output; units: ordinal grade; not from the source -- see vignette Assumptions (unitless)")
   })
 
   model({

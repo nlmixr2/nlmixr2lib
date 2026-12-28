@@ -1,6 +1,13 @@
 Zhang_2022_ormutivimab <- function() {
-  description <- "Time-dependent population pharmacodynamic emax model for rabies virus neutralizing antibody (RVNA) activity after rabies vaccination in healthy Chinese adults, with a categorical drug-product covariate that contrasts Ormutivimab (rHRIG, a recombinant human anti-rabies IgG1 monoclonal antibody) against plasma-derived human rabies immunoglobulin (HRIG) (Zhang 2022). Output Cc is neutralizing antibody activity in IU/mL measured by the rapid fluorescent focus inhibition test (RFFIT). The published Y1 two-compartment PK overlay for the passive-antibody component of the combined drug+vaccine groups (E = Y1 + Y2) is NOT included here because the seven structural PK constants (Ka, V1, V2, K10, K12, K21, C0) are not reported anywhere on disk; see the vignette's Assumptions and deviations section for the omitted-component audit trail."
-  reference <- "Zhang J, Hao Y, Liu L, et al. Population Pharmacodynamic Analyses of Human Anti-Rabies Virus Monoclonal Antibody (Ormutivimab) in Healthy Adult Subjects. Vaccines (Basel). 2022;10(8):1218. doi:10.3390/vaccines10081218. PMID: 36016106."
+  description <- "Time-dependent population pharmacodynamic emax model for rabies virus neutralizing antibody (RVNA) activity after rabies vaccination in healthy Chinese adults, with a categorical drug-product covariate that contrasts Ormutivimab (rHRIG, a recombinant human anti-rabies IgG1 monoclonal antibody) against plasma-derived human rabies immunoglobulin (HRIG) (Zhang 2022). Output Cc is neutralizing antibody activity in IU/mL measured by the rapid fluorescent focus inhibition test (RFFIT). The published Y1 two-compartment PK overlay for the passive-antibody component of the combined drug+vaccine groups (E = Y1 + Y2) is NOT included here because the seven structural PK constants (Ka, V1, V2, K10, K12, K21, C0) are not reported in any available source; see the vignette's Assumptions and deviations section for the omitted-component audit trail."
+  reference <- paste(
+    "Zhang J, Shi N, Li G, Li L, Bai Y, Yang L, Zhao W, Gao J, Wei J, Zhao W,",
+    "Zhai L, Huo P, Ren L, Yu L, Li Y. Population Pharmacodynamic Analyses of",
+    "Human Anti-Rabies Virus Monoclonal Antibody (Ormutivimab) in Healthy",
+    "Adult Subjects. Vaccines (Basel). 2022;10(8):1218.",
+    "doi:10.3390/vaccines10081218. PMID: 36016106.",
+    sep = " "
+  )
   vignette <- "Zhang_2022_ormutivimab"
   units <- list(time = "day", dosing = "IU", concentration = "IU/mL")
 
@@ -57,8 +64,8 @@ Zhang_2022_ormutivimab <- function() {
     # Typical emax / ET50 (HRIG baseline) - log-transformed because emax and
     # ET50 are constrained positive; the additive HRIG -> rHRIG shift is
     # applied in linear space inside model() per the paper's equation.
-    lemax <- log(3.6);    label("Typical maximum vaccine-induced RVNA effect emax (IU/mL) at the HRIG-arm baseline")  # Zhang 2022 Table 3: emax 3.6 IU/mL (RSE 15.1%)
-    lET50 <- log(10.5);   label("Typical time to half-maximum vaccine-induced RVNA effect ET50 (day) at the HRIG-arm baseline")  # Zhang 2022 Table 3: ET50 10.5 day (RSE 8.4%)
+    lemax <- log(3.6);    label("Typical maximum vaccine-induced RVNA effect emax at the HRIG-arm baseline (IU/mL)")  # Zhang 2022 Table 3: emax 3.6 IU/mL (RSE 15.1%)
+    let50 <- log(10.5);   label("Typical time to half-maximum vaccine-induced RVNA effect ET50 at the HRIG-arm baseline (day)")  # Zhang 2022 Table 3: ET50 10.5 day (RSE 8.4%)
 
     # Categorical-covariate shifts (additive on the linear-scale typical
     # value). theta1 raises emax in the rHRIG arm by 0.143 IU/mL; theta2
@@ -85,15 +92,15 @@ Zhang_2022_ormutivimab <- function() {
     # the early-time curve back into the physically observed positive
     # range; in the present Y2-only file e0 should be interpreted as a
     # model-internal offset rather than a physiological baseline activity.
-    e0 <- -3.19; label("Y2 model offset at t = 0 (IU/mL; fitted, can be negative)")  # Zhang 2022 Table 3: e0 -3.19 (RSE 16.9%)
+    e0 <- -3.19; label("Y2 model offset at t = 0; fitted, can be negative (IU/mL)")  # Zhang 2022 Table 3: e0 -3.19 (RSE 16.9%)
 
     # Inter-individual variability. Paper Eq. 1: P_i = P_TV * exp(eta_i),
     # so eta is on log(P) and the reported CV% maps to omega^2 via
     # omega^2 = log(CV^2 + 1).
-    #   omega(emax) 9.0%   -> log(0.09^2  + 1) = 0.008068
-    #   omega(hill) 56.1% -> log(0.561^2 + 1) = 0.273690
-    etalemax  ~ 0.008068  # Zhang 2022 Table 3: omega(emax)  =  9.0%; log(0.09^2 + 1)  = 0.008068
-    etalhill ~ 0.273690  # Zhang 2022 Table 3: omega(Gamma) = 56.1%; log(0.561^2 + 1) = 0.273690
+    #   omega(emax) 9.0%   -> log(0.09^2  + 1) = 0.008067
+    #   omega(hill) 56.1% -> log(0.561^2 + 1) = 0.273624
+    etalemax  ~ log(1 + 0.09^2)  # Zhang 2022 Table 3: omega(emax)  =  9.0%
+    etalhill ~ log(1 + 0.561^2)  # Zhang 2022 Table 3: omega(Gamma) = 56.1%
 
     # Residual error - combined proportional + additive (Zhang 2022 Table 3
     # row "Residual Error"; corresponds to Eq. 4: Y_obs = Y_pred * (1 + eps1)
@@ -107,7 +114,7 @@ Zhang_2022_ormutivimab <- function() {
     # linear scale before IIV is multiplied in (paper Eq. 1: P_i = P_TV
     # * exp(eta_i)).
     emax_tv <- exp(lemax) + e_drug_ormu_emax * DRUG_ORMU
-    ET50_tv <- exp(lET50) + e_drug_ormu_ET50 * DRUG_ORMU
+    ET50_tv <- exp(let50) + e_drug_ormu_ET50 * DRUG_ORMU
 
     # Individual parameters - log-normal IIV on emax and hill; ET50 and e0
     # carry only the typical value (no eta in final model per Table 3).

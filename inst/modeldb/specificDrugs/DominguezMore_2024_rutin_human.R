@@ -17,8 +17,10 @@ DominguezMore_2024_rutin_human <- function() {
     "Rutin and Physalis peruviana extract: population pharmacokinetics in",
     "New Zealand rabbits. Pharmaceutics. 2024;16(10):1241.",
     "doi:10.3390/pharmaceutics16101241.",
-    "The rat parameters entering the allometry come from Dominguez-More GP,",
-    "Sepulveda PM, Echeverry SM, Oliveira-Simoes CM, Aragon DM. Matrix effects",
+    "The rat parameters entering the allometry come from Dominguez More GP,",
+    "Cardona MI, Sepulveda PM, Echeverry SM, Oliveira Simoes CM, Aragon DM.",
+    "Matrix",
+    "effects",
     "of the hydroethanolic extract of calyces of Physalis peruviana L. on",
     "rutin pharmacokinetics in Wistar rats using population modeling.",
     "Pharmaceutics. 2021;13(4):535. doi:10.3390/pharmaceutics13040535",
@@ -141,7 +143,7 @@ DominguezMore_2024_rutin_human <- function() {
     # No between-subject variability and no residual error are reported for
     # the allometric projection -- it is a deterministic scaling of typical
     # values -- so the residual SD is fixed at zero rather than invented.
-    propSd <- fixed(0) ; label("Proportional residual error (fraction; not reported)")                          # Dominguez More 2024 reports no residual-error model for the allometric projection
+    propSd <- fixed(0) ; label("Proportional residual error; not reported (fraction)")                          # Dominguez More 2024 reports no residual-error model for the allometric projection
   })
 
   model({

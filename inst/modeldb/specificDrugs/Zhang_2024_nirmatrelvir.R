@@ -17,11 +17,10 @@ Zhang_2024_nirmatrelvir <- function() {
     "error with both magnitudes fixed at 10 percent."
   )
   reference <- paste(
-    "Zhang R, Fan J, Han L, Mao J, Sun L, Yu Y, Fan W, Xie J, Lin B, Lin N",
-    "(2024). Population Pharmacokinetics and Dosing Regimen Analysis of",
-    "Nirmatrelvir in Chinese Patients with COVID-19 Infection.",
-    "Drug Design, Development and Therapy 18:5515-5525.",
-    "doi:10.2147/DDDT.S479561. PMCID PMC11622681.",
+    "Zhang R, Fan J, Han L, Mao J, Sun L, Yu Y, Fan W, Xie J, Lin B, Lin N.",
+    "Population Pharmacokinetics and Dosing Regimen Analysis of Nirmatrelvir",
+    "in Chinese Patients with COVID-19 Infection. Drug Des Devel Ther.",
+    "2024;18:5517-5527. doi:10.2147/DDDT.S479561. PMCID PMC11622681.",
     sep = " "
   )
   vignette <- "Zhang_2024_nirmatrelvir"
@@ -135,10 +134,10 @@ Zhang_2024_nirmatrelvir <- function() {
     # Structural parameters, referenced to 70 kg body weight and
     # 52.9 mL/min creatinine clearance.
     lcl <- log(3.41)
-    label("Apparent clearance CL/F (L/h) at 70 kg and CrCl 52.9 mL/min")           # Table 2, "CL/F, L/h" = 3.41 (RSE 4.00%; bootstrap median 3.36, 2.5-97.5th 3.16-3.92)
+    label("Apparent clearance CL/F at 70 kg and CrCl 52.9 mL/min (L/h)")           # Table 2, "CL/F, L/h" = 3.41 (RSE 4.00%; bootstrap median 3.36, 2.5-97.5th 3.16-3.92)
 
     lvc <- fixed(log(39))
-    label("Apparent central volume of distribution V/F (L) at 70 kg")              # Table 2, "V/F, L" = 39.00 (fixed); Results, Model Development: "The V/F and Ka values were set at 39 L and 0.8 h-1"
+    label("Apparent central volume of distribution V/F at 70 kg (L)")              # Table 2, "V/F, L" = 39.00 (fixed); Results, Model Development: "The V/F and Ka values were set at 39 L and 0.8 h-1"
 
     lka <- fixed(log(0.8))
     label("First-order absorption rate constant (1/h)")                            # Table 2, "Ka, h-1" = 0.80 (fixed); Results, Model Development: "The V/F and Ka values were set at 39 L and 0.8 h-1"

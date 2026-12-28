@@ -45,7 +45,7 @@ their own right.
 
 Two distinct populations matter here and must not be conflated.
 
-**Development population (Teigen 2006, not on disk).** Adults with end-stage
+**Development population (Teigen 2006, not available when this model was built).** Adults with end-stage
 renal disease receiving intermittent hemodialysis, dialysed for at least one
 month, modelled in NONMEM version 5. Everything Lee 2024 quotes about this
 cohort is its group **mean** creatinine clearance, 0.53 L/h (8.83 mL/min) --
@@ -85,7 +85,7 @@ once with it forced to the Teigen group mean.
 | `lcl_hemodialysis` -- total CL while dialysing | 4.69 L/h (SE 0.86%) | Methods: "4.69 (0.86) L/h" |
 | Hemodialysis enters as a regime **switch**, not an additive arm | -- | Methods: "HD as a covariate for CL during HD (CLHD)"; confirmed numerically against Fig. 1B (see Errata) |
 | `lvc` -- Vd | 23.5 L (SE 0.91%) | Methods: "23.5 (0.91) L" |
-| `etalcl` -- IIV on CL_NHD | 51% CV -> omega^2 = log(0.51^2 + 1) = 0.23129 | Discussion: "the interindividual variability (%CV) of CLNHD was 51%" |
+| `etalcl` -- IIV on CL_NHD | 51% CV -> omega^2 = log(0.51^2 + 1) = 0.23119 | Discussion: "the interindividual variability (%CV) of CLNHD was 51%" |
 | `etalvc` -- IIV on Vd | exists, magnitude NOT published -> `fixed(0)` | Methods: "log-normal between-subject variability for non-HD CL (CLNHD) and Vd" |
 | `propSd`, `addSd` | combined error model, magnitudes NOT published -> `fixed(0)` | Methods: "a combined error model served as the a priori information" |
 | Dosing and hemodialysis schedule | 4 infusions, 11 sessions, 3 samples over 569 h | Table 1 |
@@ -523,7 +523,7 @@ cl_interdialytic <- sim |>
   dplyr::mutate(cl_ref = cl / (CRCL / (0.53 / 0.06)))
 
 stopifnot(
-  abs(sd(log(cl_interdialytic$cl_ref)) - sqrt(0.23129)) < 0.1,
+  abs(sd(log(cl_interdialytic$cl_ref)) - sqrt(0.23119)) < 0.1,
   abs(median(cl_interdialytic$cl_ref) / 0.453 - 1) < 0.15
 )
 ```
@@ -557,12 +557,22 @@ nca_events <- do.call(dplyr::bind_rows, lapply(seq_len(n_subj), function(i) {
 })) |>
   as.data.frame()
 
+# Tight tolerances: the closed-form comparison below is asserted to 1%.
 nca_sim <- rxode2::rxSolve(mod, nca_events, covsInterpolation = "locf",
-                           keep = c("CRCL", "treatment")) |>
+                           keep = c("CRCL", "treatment"),
+                           rtol = 1e-10, atol = 1e-12) |>
   as.data.frame()
 
+# Drop the numerically-zero tail before NCA. The 720 h grid runs the
+# fastest-clearing subjects (t1/2 ~ 6 h) out to 1e-30 mg/L, where the ODE
+# integrator's relative error dwarfs the terminal slope and PKNCA's
+# log-linear half-life fit follows that noise (measured: 13% half-life
+# error). Per subject, keep Cc >= 1e-6 * max(Cc) after the peak.
 sim_nca <- nca_sim |>
   dplyr::filter(!is.na(Cc)) |>
+  dplyr::group_by(id) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
   dplyr::select(id, time, Cc, treatment)
 
 sim_nca <- dplyr::bind_rows(
@@ -685,7 +695,7 @@ interval.
   visual predictive check against real observations would be too narrow.
 
 * **The %CV convention for `etalcl` is not stated.** 51% CV is encoded on the
-  house convention `omega^2 = log(CV^2 + 1) = 0.23129`, which realizes exactly
+  house convention `omega^2 = log(CV^2 + 1) = 0.23119`, which realizes exactly
   51.0% CV. Under the alternative NONMEM shorthand `omega^2 = CV^2` the
   variance would be 0.2601 and the realized CV 54.6%. The paper's own sanity
   check -- "the 95% confidence interval (CI) spans from 0% to 200% of the

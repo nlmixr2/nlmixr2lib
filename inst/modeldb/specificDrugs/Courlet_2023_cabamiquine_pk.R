@@ -157,7 +157,7 @@ Courlet_2023_cabamiquine_pk <- function() {
     # kg1 releases it back into the absorption depot, gated on the depot
     # emptying time MTIME. Both rate constants were fixed during estimation.
     lkbm   <- fixed(log(0.0039)); label("Central to recycling (biliary) transfer rate constant k2g (1/h)")        # Suppl. Material 1 row 'Central to depot transfer rate constant (k2g /h) = 0.0039 Fixed'
-    lkehc  <- fixed(log(15));     label("Recycling to depot release rate constant kg1 (1/h), gated at MTIME")     # Suppl. Material 1 row 'Depot to absorption transfer rate constant (kg1 /h) = 15 Fixed*' (footnote: 'Fixed to a high number; transfer is near-instant.')
+    lkehc  <- fixed(log(15));     label("Recycling to depot release rate constant kg1; gated at MTIME (1/h)")     # Suppl. Material 1 row 'Depot to absorption transfer rate constant (kg1 /h) = 15 Fixed*' (footnote: 'Fixed to a high number; transfer is near-instant.')
     lmtime <- log(25.05);         label("Depot emptying time MTIME, onset of the recycling release (h)")          # Suppl. Material 1 row 'Depot emptying time (h) = 25.05 (RSE 13.0%)'
 
     # Relative oral bioavailability is anchored at F = 1 because CL and the
@@ -188,13 +188,13 @@ Courlet_2023_cabamiquine_pk <- function() {
     # inter-individual variability, reported as coefficient of variation
     # (%)'), converted to log-normal variance via omega^2 = log(1 + CV^2).
     # =========================================================================
-    etalcl     ~ 0.07059  # Suppl. Material 1 'IIV on CL/F = 27%'  -> omega^2 = log(1 + 0.27^2) = 0.07059
+    etalcl     ~ log(1 + 0.27^2)  # Suppl. Material 1 'IIV on CL/F = 27%'
     etalvc     ~ 0.06062  # Suppl. Material 1 'IIV on V2/F = 25%'  -> omega^2 = log(1 + 0.25^2) = 0.06062
-    etalka     ~ 2.51231  # Suppl. Material 1 'IIV on ka = 340%'   -> omega^2 = log(1 + 3.40^2) = 2.51231
-    etalkbm    ~ 0.50974  # Suppl. Material 1 'IIV on k2g = 82%'   -> omega^2 = log(1 + 0.82^2) = 0.50974
+    etalka     ~ log(1 + 3.4^2)  # Suppl. Material 1 'IIV on ka = 340%'
+    etalkbm    ~ log(1 + 0.82^2)  # Suppl. Material 1 'IIV on k2g = 82%'
     etalktr    ~ 0.06062  # Suppl. Material 1 'IIV on ktr = 25%'   -> omega^2 = log(1 + 0.25^2) = 0.06062
-    etalmtt    ~ 0.79470  # Suppl. Material 1 'IIV on MTT = 110%'  -> omega^2 = log(1 + 1.10^2) = 0.79470
-    etalfdepot ~ 0.05161  # Suppl. Material 1 'IIV on F = 23%'     -> omega^2 = log(1 + 0.23^2) = 0.05161
+    etalmtt    ~ log(1 + 1.1^2)  # Suppl. Material 1 'IIV on MTT = 110%'
+    etalfdepot ~ log(1 + 0.23^2)  # Suppl. Material 1 'IIV on F = 23%'
 
     # =========================================================================
     # Residual error. Supplementary Material 1 reports a single 'Residual
@@ -234,20 +234,26 @@ Courlet_2023_cabamiquine_pk <- function() {
     # nn = mtt * ktr - 1. The typical value is 0.21 * 13.7 - 1 = 1.877.
     #
     # Both MTT and ktr carry IIV (110% and 25% CV), so nn is a random
-    # quantity, and roughly a third of random draws put it below 1. The
-    # Savic input is proportional to (ktr * t)^nn, whose derivative at the
-    # dose time behaves like t^(nn - 1): it is unbounded for nn < 1,
-    # discontinuous at nn = 0, and negative nn makes the gamma density
-    # undefined altogether. Those draws are both unphysical (a transit
-    # chain shorter than one compartment) and unsolvable -- they make the
-    # ODE solver fail outright for the affected subjects.
+    # quantity: about a third of random draws put it below 1 and one in
+    # eight below 0. Because mtt * ktr > 0, nn > -1 always, and the Savic
+    # input (a gamma density in t with shape nn + 1) is defined for every
+    # draw. It is proportional to (ktr * t)^nn, whose derivative at the
+    # dose time behaves like t^(nn - 1): unbounded for nn < 1, a jump at
+    # nn = 0, and for nn < 0 the input itself is infinite at the dose time.
+    # The solver handles 0 <= nn < 1 but fails some subjects with nn < 0
+    # (the typical subject at nn <= -0.5 on this model's regimen).
     #
-    # nn is therefore floored at 1, the smallest value for which the input
-    # is continuously differentiable at the dose time. The typical-value
-    # profile (nn = 1.877) is unaffected. See vignette Assumptions and
-    # deviations, which quantifies how many draws hit the floor.
+    # nn is floored at 0, where the input is a single exponential, finite
+    # at the dose time. A floored subject's ktr is recomputed as
+    # (nn + 1) / mtt = 1 / mtt so it keeps its drawn MTT. Draws with
+    # nn >= 0 keep the paper's form unchanged. The typical-value profile
+    # (nn = 1.877) is unaffected. See vignette Assumptions and deviations,
+    # which quantifies how many draws hit the floor and what it changes.
     nn <- mtt * ktr - 1
-    nn <- max(nn, 1)
+    if (nn < 0) {
+      nn  <- 0
+      ktr <- 1 / mtt
+    }
 
     # =========================================================================
     # 2. Absorption input. The Savic 2007 analytical transit-chain density is

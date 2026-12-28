@@ -21,8 +21,7 @@ Chandorkar_2015_tazobactam <- function() {
     "with bacterial infections. J Clin Pharmacol. 2015;55(2):230-239.",
     "doi:10.1002/jcph.395.",
     "All fixed-effect, random-effect and residual-error estimates are Table 3",
-    "panel [B]. No supplement was deposited with the article (EuropePMC",
-    "hasSuppl 'N'); Table 3B, the Results narrative and Figure 1B together",
+    "panel [B]. No supplement was deposited with the article; Table 3B, the Results narrative and Figure 1B together",
     "report the complete final model.",
     sep = " "
   )
@@ -277,7 +276,7 @@ Chandorkar_2015_tazobactam <- function() {
     # 308.5 -> 1.93) are reproduced by (CrCL/115)^0.67 to within the panel's
     # two-decimal rounding.
 
-    e_ciai_vc <- log(1.47); label("Effect of cIAI on tazobactam Vc (log multiplicative factor)")   # Table 3B: Vc, With cIAI = x1.47 (RSE 21.9%)
+    e_ciai_vc <- log(1.47); label("Effect of cIAI on tazobactam Vc; log multiplicative factor (unitless)")   # Table 3B: Vc, With cIAI = x1.47 (RSE 21.9%)
 
     # =====================================================================
     # BETWEEN-SUBJECT VARIABILITY -- Table 3B, "BSV % (RSE %)" column.

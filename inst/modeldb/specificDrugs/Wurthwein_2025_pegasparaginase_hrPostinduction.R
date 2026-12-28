@@ -1,6 +1,13 @@
 Wurthwein_2025_pegasparaginase_hrPostinduction <- function() {
   description <- "Fourteen-compartment de-PEGylation transit population PK model for intravenous PEGylated asparaginase (PEG-ASNase) in high-risk children with acute lymphoblastic leukemia across induction and the whole of high-risk post-induction therapy in the German/Czech group of the AIEOP-BFM ALL 2009 trial (Wurthwein 2025, ESM Table S7 model 354103). Extends the induction / re-induction model to seven administration groups: induction protocol IA days 12 and 26, the four weekly experimental protocol IB doses, the three high-risk blocks HR-1 to HR-3, and the three protocol III re-inductions. Asparaginase activity is carried by a chain of 14 serial compartments sharing one serum volume; drug moves down the chain with intercompartmental clearance Qtr, which mimics stepwise de-PEGylation, and every compartment is eliminated with the initial clearance CLinitial while the terminal compartment is eliminated with CLinitial + Qtr. Body surface area enters volume and the two clearance terms linearly, centred on 0.79 m^2. Initial clearance rises linearly with age above 8 years, is lower in females, and rises with a pre-existing anti-polyethylene-glycol IgM antibody level above a hockey-stick cut point, the antibody effect acting only on the first induction dose. Initial clearance and volume fall stepwise across the protocol, by up to 47.3 and 27.2 percent respectively relative to the first induction dose. Inter-individual variability on initial clearance, inter-occasion variability on both initial clearance and volume, and combined proportional plus additive residual error."
-  reference <- "Wurthwein G, Siebel C, Lanvers-Kaminsky C, Smisek P, Nath CE, Matteo C, Rizzari C, Schrappe M, Boos J. PEGylated Asparaginase in Children with Acute Lymphoblastic Leukemia Treated within the AIEOP-BFM ALL 2009 Trial: Population Pharmacokinetics and Drug Exposure. Eur J Drug Metab Pharmacokinet. 2025;50(6):683-696. doi:10.1007/s13318-025-00962-3"
+  reference <- paste(
+    "Wurthwein G, Siebel C, Lanvers-Kaminsky C, Smisek P, Nath CE, Matteo C,",
+    "Rizzari C, Schrappe M, Boos J. PEGylated Asparaginase in Children with",
+    "Acute Lymphoblastic Leukemia Treated within the AIEOP-BFM ALL 2009 Trial:",
+    "Population Pharmacokinetics and Drug Exposure. Eur J Drug Metab",
+    "Pharmacokinet. 2025;50(6):501-514. doi:10.1007/s13318-025-00962-3.",
+    sep = " "
+  )
   vignette <- "Wurthwein_2025_pegasparaginase"
   units <- list(time = "day", dosing = "U", concentration = "U/L")
 
@@ -31,10 +38,10 @@ Wurthwein_2025_pegasparaginase_hrPostinduction <- function() {
     ),
     ABPEG_IGM = list(
       description = "Pre-existing anti-polyethylene-glycol IgM antibody level measured in the sample drawn before the first PEG-asparaginase dose of induction (protocol IA day 12)",
-      units = "(assay-specific mean fluorescence intensity, linear scale)",
+      units = "MFI",
       type = "continuous",
       reference_category = NULL,
-      notes = "BASELINE, NOT TIME-VARYING: a single per-subject value from the sample taken at or within 3 days before the first induction dose, carried unchanged for the whole profile (ESM Section 2.2 defines 'prior' as 'analyzed antibody levels prior (<=3 days) first dose of each exposure phase'). Assayed by the plate-reader method of Khalil et al. 2022, which binds antibodies to immobilised methoxy-PEG chains and reports the duplicate mean fluorescence intensity; the readout is an arbitrary assay scale, not a mass concentration, and every subject has a measurable positive value. Anti-PEG antibodies are PRE-EXISTING (from environmental polyethylene-glycol exposure) rather than treatment-emergent, which is why they can act on the very first dose. Enters initial clearance as a HOCKEY STICK on the LOG scale, with no effect at or below the cut point -- ESM Section 2.2 equation (7): 'For ABprior > cut point: CLinitial = theta_pop x (1 + theta_AB x (ABprior - cut point))', with ABprior the log-transformed antibody level. The cut point is 1.3 on the log scale, equivalently 3.67 on the linear scale; ESM Table S5 prints both, and ESM Table S9 footnote (e) records that it was held fixed ('> cut point (1.3 FIX)'). This model stores the LINEAR level and takes the logarithm inside model(), so the stored cut point is 3.67. The effect applies ONLY to the first administration in induction: model 354103 is described in ESM Section 2.2 as 'IgMprior effect only on 1st admin. in induction', and Table S6 shows the corresponding HR-1 coefficient fixed to zero after it estimated with 54-68 percent RSE. 30.1 percent of the 1444 induction patients were above the Khalil cut point of 2, but only 10.1 percent above the modelled 3.67 (ESM Table S5). Founding example of the ABPEG_<isotype> canonical family in inst/references/covariate-columns.md, which is separate from the ADA_ family because the antigen is the polyethylene-glycol carrier rather than the drug.",
+      notes = "BASELINE, NOT TIME-VARYING: a single per-subject value from the sample taken at or within 3 days before the first induction dose, carried unchanged for the whole profile (ESM Section 2.2 defines 'prior' as 'analyzed antibody levels prior (<=3 days) first dose of each exposure phase'). Assayed by the plate-reader method of Khalil et al. 2022, which binds antibodies to immobilised methoxy-PEG chains and reports the duplicate mean fluorescence intensity; the readout is an arbitrary assay scale, not a mass concentration, and every subject has a measurable positive value. Anti-PEG antibodies are PRE-EXISTING (from environmental polyethylene-glycol exposure) rather than treatment-emergent, which is why they can act on the very first dose. Enters initial clearance as a HOCKEY STICK on the LOG scale, with no effect at or below the cut point -- ESM Section 2.2 equation (7): 'For ABprior > cut point: CLinitial = theta_pop x (1 + theta_AB x (ABprior - cut point))', with ABprior the log-transformed antibody level. The cut point is 1.3 on the log scale, equivalently 3.67 on the linear scale; ESM Table S5 prints both, and ESM Table S9 footnote (e) records that it was held fixed ('> cut point (1.3 FIX)'). This model stores the LINEAR level and takes the logarithm inside model(), so the stored cut point is 3.67. The effect applies ONLY to the first administration in induction: model 354103 is described in ESM Section 2.2 as 'IgMprior effect only on 1st admin. in induction', and Table S6 shows the corresponding HR-1 coefficient fixed to zero after it estimated with 54-68 percent RSE. 30.1 percent of the 1444 induction patients were above the Khalil cut point of 2, but only 10.1 percent above the modelled 3.67 (ESM Table S5). Founding example of the ABPEG_<isotype> canonical family in inst/references/covariate-columns.md, which is separate from the ADA_ family because the antigen is the polyethylene-glycol carrier rather than the drug. Units: assay-specific mean fluorescence intensity, linear scale.",
       source_name = "anti-PEG IgM prior PIAd12"
     ),
     OCC = list(
@@ -209,31 +216,31 @@ Wurthwein_2025_pegasparaginase_hrPostinduction <- function() {
     # Hockey stick on the LOG antibody level, active only above the cut point
     # and only on the first induction dose -- ESM Section 2.2 equation (7)
     # and Table S6 model 354103.
-    e_abpeg_igm_cl <- 0.396; label("Linear slope of log anti-PEG IgM above the cut point on CLinitial at the first induction dose (per log unit)")  # ESM Table S7 (F(anti-PEG-IgMprior PIAd12) 0.396, RSE 16.4%; bootstrap 0.401, 95% CI 0.271-0.534)
+    e_abpeg_igm_cl <- 0.396; label("Linear slope of log anti-PEG IgM above the cut point on CLinitial at the first induction dose; per log unit (unitless)")  # ESM Table S7 (F(anti-PEG-IgMprior PIAd12) 0.396, RSE 16.4%; bootstrap 0.401, 95% CI 0.271-0.534)
 
     # ---- Inter-individual variability --------------------------------------
     # Exponential IIV; the printed percentage is the log-normal CV, so
     # omega^2 = log(1 + CV^2). No IIV on V or Qtr.
-    etalcl ~ 0.067649  # ESM Table S7 (IIV CLinitial 26.4%, RSE 4.4%, shrinkage 22.9%; bootstrap 26.3%, 95% CI 24.0-28.7) converted as log(1 + 0.264^2)
+    etalcl ~ log(1 + 0.264^2)  # ESM Table S7 (IIV CLinitial 26.4%, RSE 4.4%, shrinkage 22.9%; bootstrap 26.3%, 95% CI 24.0-28.7)
 
     # ---- Inter-occasion variability ----------------------------------------
     # On BOTH V and CLinitial, one occasion per administration group (seven
     # here). Occasions 2-7 carry their own etas with the variance fixed equal
     # to the occasion-1 estimate, encoding NONMEM's `$OMEGA BLOCK(1) SAME`.
-    etaiov_vc_1 ~ 0.008251        # ESM Table S7 (IOV V 9.1%, RSE 9.7%; bootstrap 9.0%, 95% CI 7.2-10.9) converted as log(1 + 0.091^2)
-    etaiov_vc_2 ~ fixed(0.008251) # SAME-equivalent: equal to the occasion-1 IOV variance
-    etaiov_vc_3 ~ fixed(0.008251) # SAME-equivalent
-    etaiov_vc_4 ~ fixed(0.008251) # SAME-equivalent
-    etaiov_vc_5 ~ fixed(0.008251) # SAME-equivalent
-    etaiov_vc_6 ~ fixed(0.008251) # SAME-equivalent
-    etaiov_vc_7 ~ fixed(0.008251) # SAME-equivalent
-    etaiov_cl_1 ~ 0.049805        # ESM Table S7 (IOV CLinitial 22.6%, RSE 4.6%; bootstrap 22.5%, 95% CI 20.5-24.5) converted as log(1 + 0.226^2)
-    etaiov_cl_2 ~ fixed(0.049805) # SAME-equivalent: equal to the occasion-1 IOV variance
-    etaiov_cl_3 ~ fixed(0.049805) # SAME-equivalent
-    etaiov_cl_4 ~ fixed(0.049805) # SAME-equivalent
-    etaiov_cl_5 ~ fixed(0.049805) # SAME-equivalent
-    etaiov_cl_6 ~ fixed(0.049805) # SAME-equivalent
-    etaiov_cl_7 ~ fixed(0.049805) # SAME-equivalent
+    etaiov_vc_1 ~ log(1 + 0.091^2)  # ESM Table S7 (IOV V 9.1%, RSE 9.7%; bootstrap 9.0%, 95% CI 7.2-10.9)
+    etaiov_vc_2 ~ fixed(log(1 + 0.091^2))  # SAME-equivalent: equal to the occasion-1 IOV variance
+    etaiov_vc_3 ~ fixed(log(1 + 0.091^2))  # SAME-equivalent
+    etaiov_vc_4 ~ fixed(log(1 + 0.091^2))  # SAME-equivalent
+    etaiov_vc_5 ~ fixed(log(1 + 0.091^2))  # SAME-equivalent
+    etaiov_vc_6 ~ fixed(log(1 + 0.091^2))  # SAME-equivalent
+    etaiov_vc_7 ~ fixed(log(1 + 0.091^2))  # SAME-equivalent
+    etaiov_cl_1 ~ log(1 + 0.226^2)  # ESM Table S7 (IOV CLinitial 22.6%, RSE 4.6%; bootstrap 22.5%, 95% CI 20.5-24.5)
+    etaiov_cl_2 ~ fixed(log(1 + 0.226^2))  # SAME-equivalent: equal to the occasion-1 IOV variance
+    etaiov_cl_3 ~ fixed(log(1 + 0.226^2))  # SAME-equivalent
+    etaiov_cl_4 ~ fixed(log(1 + 0.226^2))  # SAME-equivalent
+    etaiov_cl_5 ~ fixed(log(1 + 0.226^2))  # SAME-equivalent
+    etaiov_cl_6 ~ fixed(log(1 + 0.226^2))  # SAME-equivalent
+    etaiov_cl_7 ~ fixed(log(1 + 0.226^2))  # SAME-equivalent
 
     # ---- Residual error ----------------------------------------------------
     # Combined proportional + additive SD, per the Wurthwein 2021 ESM

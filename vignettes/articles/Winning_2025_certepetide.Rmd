@@ -74,7 +74,7 @@ below collects them in one place for review.
 | `lvc` (Vc at 70 kg) | 5.87 L | Table 1, `theta_Vc`; 95% CI 5.23, 6.51 |
 | `lvp` (Vp at 70 kg) | 10.3 L | Table 1, `theta_Vp`; 95% CI 9.51, 11.1 |
 | `lq` (Q) | 24.9 L/h | Table 1, `theta_Q`; 95% CI 21.7, 28.2 |
-| `lcl_nonren` (CL_NR) | 2.56 L/h | Table 1, `theta_CLNR`; 95% CI 1.41, 3.71 |
+| `lcl_nonrenal` (CL_NR) | 2.56 L/h | Table 1, `theta_CLNR`; 95% CI 1.41, 3.71 |
 | `lcl_renal` (CL_R at CrCL 90) | 4.32 L/h | Table 1, `theta_CLR`; 95% CI 3.22, 5.42 |
 | `e_wt_vc` | 0.933 | Table 1, `theta_WT-Vc`; 95% CI 0.602, 1.26 |
 | `e_wt_vp` | 0.879 | Table 1, `theta_WT-Vp`; 95% CI 0.558, 1.20 |
@@ -302,7 +302,10 @@ lin_mat <- vapply(DOSE_LEVELS, function(mg_per_kg) {
   ev <- as.data.frame(ev)
   ev$WT <- REF_WT
   ev$CRCL <- REF_CRCL
-  o <- rxode2::rxSolve(mod_typ, ev, returnType = "data.frame")
+  # Tight integrator tolerances: the superposition bound below is 1e-8, so the
+  # ODE error must sit well under it at every dose level.
+  o <- rxode2::rxSolve(mod_typ, ev, returnType = "data.frame",
+                       rtol = 1e-10, atol = 1e-12)
   o$Cc / (mg_per_kg * REF_WT)
 }, numeric(length(lin_times)))
 
@@ -488,6 +491,10 @@ against a transcribed table: for an intravenous dose, `AUC(0-inf)` must equal
 ```{r pknca}
 sim_nca <- sim |>
   dplyr::filter(!is.na(Cc)) |>
+  # Per subject, keep Cc >= 1e-6 * Cmax after the peak: below that the ODE integrator has no relative accuracy left.
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
   dplyr::select(id, time, Cc, treatment)
 
 # Guarantee one row at time = 0 per subject. For this IV-bolus model the
@@ -551,7 +558,8 @@ o_ref <- rxode2::rxSolve(mod_typ, ev_ref, returnType = "data.frame")
 
 auc_ref <- sum(diff(o_ref$time) * (head(o_ref$Cc, -1) + tail(o_ref$Cc, -1)) / 2)
 cl_ref  <- REF_DOSE / auc_ref
-tail_fit <- lm(log(Cc) ~ time, data = subset(o_ref, time >= 12 & time <= 36))
+# Keep Cc >= 1e-6 * Cmax: below that the ODE integrator has no relative accuracy left.
+tail_fit <- lm(log(Cc) ~ time, data = subset(o_ref, time >= 12 & time <= 36 & Cc >= 1e-6 * max(Cc)))
 thalf_ref <- log(2) / -coef(tail_fit)[["time"]]
 
 comparison <- tibble::tribble(

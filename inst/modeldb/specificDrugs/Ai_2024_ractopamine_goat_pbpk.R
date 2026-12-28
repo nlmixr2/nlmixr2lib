@@ -3,6 +3,7 @@ Ai_2024_ractopamine_goat_pbpk <- function() {
   reference <- "Ai J, Gao Y, Yang F, Zhao Z, Dong J, Wang J, Fu S, Ma Y, Gu X. Development and application of a physiologically-based pharmacokinetic model for ractopamine in goats. Front Vet Sci. 2024;11:1399043. doi:10.3389/fvets.2024.1399043"
   vignette <- "Ai_2024_ractopamine_goat_pbpk"
   units <- list(time = "h", dosing = "ug", concentration = "ug/L")
+  dosing <- c("stomach", "venous")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Every state below integrates a drug AMOUNT in ug,
@@ -68,15 +69,15 @@ Ai_2024_ractopamine_goat_pbpk <- function() {
     # of the supplementary acslX INITIAL block, which is the code that
     # generated the published predictions.
     # ---------------------------------------------------------------------
-    lk_liv <- fixed(log(2.558408));  label("Liver:plasma partition coefficient (unitless)")        # Ai 2024 Table 4 (2.5584) / supplement `Pli=2.558408`
-    lk_kid <- fixed(log(1.77341));   label("Kidney:plasma partition coefficient (unitless)")       # Ai 2024 Table 4 (1.7734) / supplement `Pki=1.77341`
-    lk_lun <- fixed(log(1.533326));  label("Lung:plasma partition coefficient (unitless)")         # Ai 2024 Table 4 (1.5333) / supplement `Plu=1.533326`
-    lk_spl <- fixed(log(1.004675));  label("Spleen:plasma partition coefficient (unitless)")       # Ai 2024 Table 4 (1.0047) / supplement `Psp=1.004675`
-    lk_hrt <- fixed(log(1.383948));  label("Heart:plasma partition coefficient (unitless)")        # Ai 2024 Table 4 (1.3839) / supplement `Phe=1.383948`
-    lk_mus <- fixed(log(1.068578));  label("Muscle:plasma partition coefficient (unitless)")       # Ai 2024 Table 4 (1.0686) / supplement `Pmu=1.068578`
-    lk_adi <- fixed(log(0.7526104)); label("Fat:plasma partition coefficient (unitless)")          # Ai 2024 Table 4 (0.7526) / supplement `Pfa=0.7526104`
-    lk_bra <- fixed(log(0.6896452)); label("Brain:plasma partition coefficient (unitless)")        # Ai 2024 Table 4 (0.6896) / supplement `Pbr=0.6896452`
-    lk_res <- fixed(log(9.088835));  label("Rest-of-body:plasma partition coefficient (unitless)") # Ai 2024 Table 4 (9.0888) / supplement `Pre=9.088835`
+    lkp_liver <- fixed(log(2.558408));  label("Liver:plasma partition coefficient (unitless)")        # Ai 2024 Table 4 (2.5584) / supplement `Pli=2.558408`
+    lkp_kidney <- fixed(log(1.77341));   label("Kidney:plasma partition coefficient (unitless)")       # Ai 2024 Table 4 (1.7734) / supplement `Pki=1.77341`
+    lkp_lung <- fixed(log(1.533326));  label("Lung:plasma partition coefficient (unitless)")         # Ai 2024 Table 4 (1.5333) / supplement `Plu=1.533326`
+    lkp_spleen <- fixed(log(1.004675));  label("Spleen:plasma partition coefficient (unitless)")       # Ai 2024 Table 4 (1.0047) / supplement `Psp=1.004675`
+    lkp_heart <- fixed(log(1.383948));  label("Heart:plasma partition coefficient (unitless)")        # Ai 2024 Table 4 (1.3839) / supplement `Phe=1.383948`
+    lkp_muscle <- fixed(log(1.068578));  label("Muscle:plasma partition coefficient (unitless)")       # Ai 2024 Table 4 (1.0686) / supplement `Pmu=1.068578`
+    lkp_adipose <- fixed(log(0.7526104)); label("Fat:plasma partition coefficient (unitless)")          # Ai 2024 Table 4 (0.7526) / supplement `Pfa=0.7526104`
+    lkp_brain <- fixed(log(0.6896452)); label("Brain:plasma partition coefficient (unitless)")        # Ai 2024 Table 4 (0.6896) / supplement `Pbr=0.6896452`
+    lkp_other <- fixed(log(9.088835));  label("Rest-of-body:plasma partition coefficient (unitless)") # Ai 2024 Table 4 (9.0888) / supplement `Pre=9.088835`
 
     # ---------------------------------------------------------------------
     # Membrane permeability coefficients (PPxx, unitless) for the four
@@ -85,10 +86,10 @@ Ai_2024_ractopamine_goat_pbpk <- function() {
     # `PAmu=PPmu*Qmu` etc.), so PPxx is the permeability expressed as a
     # fraction of tissue plasma flow. Optimised and FIXED.
     # ---------------------------------------------------------------------
-    lpp_mus <- fixed(log(0.02712495));  label("Muscle membrane permeability coefficient (fraction of muscle plasma flow)") # Ai 2024 Table 4 Ppmu (0.0271) / supplement `PPmu=0.02712495`
-    lpp_adi <- fixed(log(0.00537883));  label("Fat membrane permeability coefficient (fraction of fat plasma flow)")       # Ai 2024 Table 4 Ppfa (0.0054) / supplement `PPfa=0.00537883`
-    lpp_bra <- fixed(log(0.006772557)); label("Brain membrane permeability coefficient (fraction of brain plasma flow)")   # Ai 2024 Table 4 Ppbr (0.0068) / supplement `PPbr=0.006772557`
-    lpp_res <- fixed(log(0.002063587)); label("Rest-of-body membrane permeability coefficient (fraction of rest plasma flow)") # Ai 2024 Table 4 Ppre (0.0021) / supplement `PPre=0.002063587`
+    lpa_muscle <- fixed(log(0.02712495));  label("Muscle membrane permeability coefficient; fraction of muscle plasma flow (fraction)") # Ai 2024 Table 4 Ppmu (0.0271) / supplement `PPmu=0.02712495`
+    lpa_adipose <- fixed(log(0.00537883));  label("Fat membrane permeability coefficient; fraction of fat plasma flow (fraction)")       # Ai 2024 Table 4 Ppfa (0.0054) / supplement `PPfa=0.00537883`
+    lpa_brain <- fixed(log(0.006772557)); label("Brain membrane permeability coefficient; fraction of brain plasma flow (fraction)")   # Ai 2024 Table 4 Ppbr (0.0068) / supplement `PPbr=0.006772557`
+    lpa_other <- fixed(log(0.002063587)); label("Rest-of-body membrane permeability coefficient; fraction of rest plasma flow (fraction)") # Ai 2024 Table 4 Ppre (0.0021) / supplement `PPre=0.002063587`
 
     # ---------------------------------------------------------------------
     # Absorption. Gastric emptying (Kst) moves drug from the gastric
@@ -101,7 +102,7 @@ Ai_2024_ractopamine_goat_pbpk <- function() {
     # ---------------------------------------------------------------------
     lkst  <- fixed(log(0.09103672)); label("First-order gastric emptying rate constant (1/h)")                        # Ai 2024 Table 4 (0.0910) / supplement `kst=0.09103672`
     lka   <- fixed(log(0.9861192));  label("First-order absorption rate constant from intestinal contents (1/h)")      # Ai 2024 Table 4 (0.9861) / supplement `ka=0.9861192`
-    lkgut <- fixed(log(0.9016421));  label("First-order fecal excretion rate constant for unabsorbed drug (1/h)")    # Ai 2024 Table 4 "K int" (0.9016) / supplement `kint=0.9016421`
+    lkfeces <- fixed(log(0.9016421));  label("First-order fecal excretion rate constant for unabsorbed drug (1/h)")    # Ai 2024 Table 4 "K int" (0.9016) / supplement `kint=0.9016421`
 
     # ---------------------------------------------------------------------
     # Elimination and plasma protein binding. Both clearances act on the
@@ -111,9 +112,9 @@ Ai_2024_ractopamine_goat_pbpk <- function() {
     # of exactly 0, i.e. the optimiser never moved it -- see the vignette
     # Errata for what that implies about the renal route.
     # ---------------------------------------------------------------------
-    lclhe  <- fixed(log(0.06243522));   label("Hepatic clearance per unit body weight (L/h/kg)")      # Ai 2024 Table 4 (0.0624) / supplement `clhe=0.06243522`
-    lclre  <- fixed(log(0.0001090409)); label("Renal clearance per unit body weight (L/h/kg)")        # Ai 2024 Table 4 (0.0001) / supplement `clre=0.0001090409`
-    lpbind <- fixed(log(0.1651634));    label("Plasma protein binding ratio (fraction bound)")       # supplement `pbind=0.1651634` (not tabulated in the paper; appears in Ai 2024 Table 6 as a sensitivity parameter)
+    lcl_hepatic_per_kg  <- fixed(log(0.06243522));   label("Hepatic clearance per unit body weight (L/h/kg)")      # Ai 2024 Table 4 (0.0624) / supplement `clhe=0.06243522`
+    lcl_renal_per_kg  <- fixed(log(0.0001090409)); label("Renal clearance per unit body weight (L/h/kg)")        # Ai 2024 Table 4 (0.0001) / supplement `clre=0.0001090409`
+    lpbind <- fixed(log(0.1651634));    label("Plasma protein binding ratio; fraction bound (fraction)")       # supplement `pbind=0.1651634` (not tabulated in the paper; appears in Ai 2024 Table 6 as a sensitivity parameter)
 
     # ---------------------------------------------------------------------
     # Residual error. Ai 2024 is a deterministic PBPK model fitted to
@@ -184,26 +185,26 @@ Ai_2024_ractopamine_goat_pbpk <- function() {
     # ------------------------------------------------------------------
     kst    <- exp(lkst)
     ka     <- exp(lka)
-    kgut   <- exp(lkgut)
-    clhe   <- exp(lclhe)
-    clre   <- exp(lclre)
+    kfeces   <- exp(lkfeces)
+    cl_hepatic_per_kg   <- exp(lcl_hepatic_per_kg)
+    cl_renal_per_kg   <- exp(lcl_renal_per_kg)
     pbind  <- exp(lpbind)
-    k_liv  <- exp(lk_liv)
-    k_kid  <- exp(lk_kid)
-    k_lun  <- exp(lk_lun)
-    k_spl  <- exp(lk_spl)
-    k_hrt  <- exp(lk_hrt)
-    k_mus  <- exp(lk_mus)
-    k_adi  <- exp(lk_adi)
-    k_bra  <- exp(lk_bra)
-    k_res  <- exp(lk_res)
-    pp_mus <- exp(lpp_mus)
-    pp_adi <- exp(lpp_adi)
-    pp_bra <- exp(lpp_bra)
-    pp_res <- exp(lpp_res)
+    kp_liver  <- exp(lkp_liver)
+    kp_kidney  <- exp(lkp_kidney)
+    kp_lung  <- exp(lkp_lung)
+    kp_spleen  <- exp(lkp_spleen)
+    kp_heart  <- exp(lkp_heart)
+    kp_muscle  <- exp(lkp_muscle)
+    kp_adipose  <- exp(lkp_adipose)
+    kp_brain  <- exp(lkp_brain)
+    kp_other  <- exp(lkp_other)
+    pa_muscle <- exp(lpa_muscle)
+    pa_adipose <- exp(lpa_adipose)
+    pa_brain <- exp(lpa_brain)
+    pa_other <- exp(lpa_other)
 
     fu     <- 1 - pbind                    # unbound fraction; supplement `pfree=1-pbind`
-    f_oral <- ka / (ka + kgut)              # bioavailability; Ai 2024 Section 2.5 / supplement `F=ka/(ka+kint)`
+    f_oral <- ka / (ka + kfeces)              # bioavailability; Ai 2024 Section 2.5 / supplement `F=ka/(ka+kint)`
 
     # ------------------------------------------------------------------
     # Compartment volumes (L, or kg taken as L at unit tissue density).
@@ -267,14 +268,14 @@ Ai_2024_ractopamine_goat_pbpk <- function() {
     q_other    <- q_total * qc_other
 
     # Permeability-area products (L/h); supplement `PAmu=PPmu*Qmu` etc.
-    pa_muscle  <- pp_mus * q_muscle
-    pa_adipose <- pp_adi * q_adipose
-    pa_brain   <- pp_bra * q_brain
-    pa_other   <- pp_res * q_other
+    ps_muscle  <- pa_muscle * q_muscle
+    ps_adipose <- pa_adipose * q_adipose
+    ps_brain   <- pa_brain * q_brain
+    ps_other   <- pa_other * q_other
 
     # Clearances scaled to the animal (L/h); supplement `CCLhe=clhe*bw`.
-    cl_hepatic <- clhe * WT
-    cl_renal   <- clre * WT
+    cl_hepatic <- cl_hepatic_per_kg * WT
+    cl_renal   <- cl_renal_per_kg * WT
 
     # ------------------------------------------------------------------
     # Compartment concentrations (ug/L, or ug/kg at unit tissue density).
@@ -313,49 +314,49 @@ Ai_2024_ractopamine_goat_pbpk <- function() {
     # property of the data, not of the model.
     # ------------------------------------------------------------------
     d/dt(stomach) <- -kst * stomach                                        # supplement `rsto=Rdosepo-kst*asto`
-    d/dt(a_gut)   <- kst * stomach - kgut * a_gut - ka * f_oral * a_gut     # supplement `rgut=kst*asto-kint*agut-ka*F*agut`
+    d/dt(a_gut)   <- kst * stomach - kfeces * a_gut - ka * f_oral * a_gut     # supplement `rgut=kst*asto-kint*agut-ka*F*agut`
 
     # Liver: hepatic-artery-plus-portal inflow, splenic venous inflow,
     # the absorbed oral dose (first pass), and hepatic elimination of the
     # unbound drug.
     d/dt(liver)   <- (q_liver - q_spleen) * c_arterial +
-                     q_spleen * Cspleen / k_spl -
-                     q_liver * Cliver / k_liv +
+                     q_spleen * Cspleen / kp_spleen -
+                     q_liver * Cliver / kp_liver +
                      ka * f_oral * a_gut -
-                     cl_hepatic * Cliver / k_liv * fu                      # supplement `rali=...`
-    d/dt(spleen)  <- q_spleen * (c_arterial - Cspleen / k_spl)             # supplement `rasp=Qsp*(Cap-Csp/Psp)`
-    d/dt(kidney)  <- q_kidney * (c_arterial - Ckidney / k_kid) -
-                     cl_renal * Ckidney / k_kid * fu                       # supplement `raki=...`
-    d/dt(urine)   <- cl_renal * Ckidney / k_kid * fu                       # supplement `reki`, integrated as `eki`
-    d/dt(heart)   <- q_heart * (c_arterial - Cheart / k_hrt)               # supplement `rahe=Qhe*(Cap-Che/Phe)`
+                     cl_hepatic * Cliver / kp_liver * fu                      # supplement `rali=...`
+    d/dt(spleen)  <- q_spleen * (c_arterial - Cspleen / kp_spleen)             # supplement `rasp=Qsp*(Cap-Csp/Psp)`
+    d/dt(kidney)  <- q_kidney * (c_arterial - Ckidney / kp_kidney) -
+                     cl_renal * Ckidney / kp_kidney * fu                       # supplement `raki=...`
+    d/dt(urine)   <- cl_renal * Ckidney / kp_kidney * fu                       # supplement `reki`, integrated as `eki`
+    d/dt(heart)   <- q_heart * (c_arterial - Cheart / kp_heart)               # supplement `rahe=Qhe*(Cap-Che/Phe)`
 
     # Membrane-limited tissues. The vascular sub-compartment exchanges
     # with arterial plasma by flow and with the tissue sub-compartment
     # across the membrane; at equilibrium C_tissue = P * C_vascular.
     d/dt(vp_muscle)   <- q_muscle * (c_arterial - c_vp_muscle) +
-                         pa_muscle * c_int_muscle / k_mus -
-                         pa_muscle * c_vp_muscle                           # supplement `ramub=...`
-    d/dt(int_muscle)  <- -pa_muscle * c_int_muscle / k_mus +
-                         pa_muscle * c_vp_muscle                           # supplement `ramut=...`
+                         ps_muscle * c_int_muscle / kp_muscle -
+                         ps_muscle * c_vp_muscle                           # supplement `ramub=...`
+    d/dt(int_muscle)  <- -ps_muscle * c_int_muscle / kp_muscle +
+                         ps_muscle * c_vp_muscle                           # supplement `ramut=...`
     d/dt(vp_adipose)  <- q_adipose * (c_arterial - c_vp_adipose) +
-                         pa_adipose * c_int_adipose / k_adi -
-                         pa_adipose * c_vp_adipose                         # supplement `rafab=...`
-    d/dt(int_adipose) <- -pa_adipose * c_int_adipose / k_adi +
-                         pa_adipose * c_vp_adipose                         # supplement `rafat=...`
+                         ps_adipose * c_int_adipose / kp_adipose -
+                         ps_adipose * c_vp_adipose                         # supplement `rafab=...`
+    d/dt(int_adipose) <- -ps_adipose * c_int_adipose / kp_adipose +
+                         ps_adipose * c_vp_adipose                         # supplement `rafat=...`
     d/dt(vp_brain)    <- q_brain * (c_arterial - c_vp_brain) +
-                         pa_brain * c_int_brain / k_bra -
-                         pa_brain * c_vp_brain                             # supplement `rabrb=...`
-    d/dt(int_brain)   <- -pa_brain * c_int_brain / k_bra +
-                         pa_brain * c_vp_brain                             # supplement `rabrt=...`
+                         ps_brain * c_int_brain / kp_brain -
+                         ps_brain * c_vp_brain                             # supplement `rabrb=...`
+    d/dt(int_brain)   <- -ps_brain * c_int_brain / kp_brain +
+                         ps_brain * c_vp_brain                             # supplement `rabrt=...`
     d/dt(vp_other)    <- q_other * (c_arterial - c_vp_other) +
-                         pa_other * c_int_other / k_res -
-                         pa_other * c_vp_other                             # supplement `rareb=...`
-    d/dt(int_other)   <- -pa_other * c_int_other / k_res +
-                         pa_other * c_vp_other                             # supplement `raret=...`
+                         ps_other * c_int_other / kp_other -
+                         ps_other * c_vp_other                             # supplement `rareb=...`
+    d/dt(int_other)   <- -ps_other * c_int_other / kp_other +
+                         ps_other * c_vp_other                             # supplement `raret=...`
 
     # Lung sees the whole venous return; arterial plasma is its outflow.
-    d/dt(lung)     <- q_lung * (Cc - Clung / k_lun)                        # supplement `ralu=Qlu*(Cvp-Clu/Plu)`
-    d/dt(arterial) <- q_lung * (Clung / k_lun - c_arterial)                # supplement `raap=Qlu*(Clu/Plu-Cap)`
+    d/dt(lung)     <- q_lung * (Cc - Clung / kp_lung)                        # supplement `ralu=Qlu*(Cvp-Clu/Plu)`
+    d/dt(arterial) <- q_lung * (Clung / kp_lung - c_arterial)                # supplement `raap=Qlu*(Clu/Plu-Cap)`
 
     # Venous plasma collects every tissue's venous outflow. The
     # membrane-limited tissues return their vascular sub-compartment
@@ -365,10 +366,10 @@ Ai_2024_ractopamine_goat_pbpk <- function() {
     d/dt(venous)   <- q_other   * c_vp_other +
                       q_brain   * c_vp_brain +
                       q_adipose * c_vp_adipose +
-                      q_heart   * Cheart  / k_hrt +
+                      q_heart   * Cheart  / kp_heart +
                       q_muscle  * c_vp_muscle +
-                      q_kidney  * Ckidney / k_kid +
-                      q_liver   * Cliver  / k_liv -
+                      q_kidney  * Ckidney / kp_kidney +
+                      q_liver   * Cliver  / kp_liver -
                       q_lung    * Cc                                       # supplement `ravp=...`
 
     # ------------------------------------------------------------------

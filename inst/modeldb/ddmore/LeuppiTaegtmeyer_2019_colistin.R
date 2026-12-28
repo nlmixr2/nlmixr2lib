@@ -50,10 +50,10 @@ LeuppiTaegtmeyer_2019_colistin <- function() {
   covariateData <- list(
     HCT = list(
       description = "Hematocrit, expressed as a fraction (0-1) inside the model. Determines the plasma-fraction scaling on the CRRT filter exchange rates: K13 / K31 / K24 / K42 each scale with (1 - HCT). Source column HT in the DDMORE bundle is encoded as a fraction; canonical HCT in inst/references/covariate-columns.md is documented in % units (0-100). When using HCT-in-% data, divide by 100 in model() OR supply the column already as a fraction (0-1).",
-      units = "fraction (0-1)",
+      units = "(fraction)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying. The .mod treats HT == 0 as missing and substitutes a default of 0.25 (the population-typical hematocrit assumed for critically ill CRRT patients). The same fallback is reproduced in model() with `if (HCT <= 0) HCT_use <- 0.25`. Source column name in the DDMORE bundle: HT.",
+      notes = "Time-varying. The .mod treats HT == 0 as missing and substitutes a default of 0.25 (the population-typical hematocrit assumed for critically ill CRRT patients). The same fallback is reproduced in model() with `if (HCT <= 0) HCT_use <- 0.25`. Source column name in the DDMORE bundle: HT. Units: 0-1.",
       source_name = "HT"
     ),
     QBL = list(
@@ -77,7 +77,7 @@ LeuppiTaegtmeyer_2019_colistin <- function() {
   population <- list(
     n_subjects = 10L,
     n_studies = 1L,
-    age_range = "adults (critically ill, ICU); detailed age statistics not in the DDMORE bundle and the linked publication is not on disk",
+    age_range = "adults (critically ill, ICU); detailed age statistics not in the DDMORE bundle and the linked publication was not available when this model was built",
     weight_range = "adult body-weight range; not in the DDMORE bundle",
     sex_female_pct = NA_real_,
     race_ethnicity = NULL,
@@ -85,7 +85,7 @@ LeuppiTaegtmeyer_2019_colistin <- function() {
     dose_range = "Loading dose 9 MIU CMS (~720 mg of CMS sodium / ~300 mg colistin equivalents) IV, then 3 MIU q8h maintenance (~240 mg CMS sodium / ~100 mg colistin equivalents per dose). Dosing follows the standard normal-renal-function regimen (the study question was whether CRRT removal mandates dose adjustment).",
     regions = "Multicenter Switzerland (Basel, Lausanne, Zurich) per the DDMORE-bundle Model_Accommodations file; specific site mix not enumerated.",
     crrt_modality = "Continuous renal replacement therapy. The model abstracts the CRRT circuit as a series of two compartments (filter and cartridge) with priming volumes V_filter = 0.2 L and V_cart = 0.3 L, and operational flow rates QBL (blood) and QEFF (effluent) supplied per event. Sieving coefficients SC_CMS and SC_COL govern membrane permeability for the two analytes.",
-    notes = "n_subjects = 10 per the DDMORE bundle's Model_Accommodations.txt and the .rdf model-has-description-long field ('CMS and colistin pharmacokinetics were assessed prospectively in 10 critically ill patients requiring CRRT. Extensive pharmacokinetic sampling was performed on treatment day 1, 3 and 5 after administration of a loading dose of CMS, followed by a maintenance dosage every eight hours.'). The linked publication (Leuppi-Taegtmeyer 2019, AAC) is not present on the operator's disk, so detailed baseline demographics (age, weight, sex, study sites, comorbidities) could not be read from Table 1; populate these fields if the paper PDF becomes available."
+    notes = "n_subjects = 10 per the DDMORE bundle's Model_Accommodations.txt and the .rdf model-has-description-long field ('CMS and colistin pharmacokinetics were assessed prospectively in 10 critically ill patients requiring CRRT. Extensive pharmacokinetic sampling was performed on treatment day 1, 3 and 5 after administration of a loading dose of CMS, followed by a maintenance dosage every eight hours.'). The linked publication (Leuppi-Taegtmeyer 2019, AAC) was not available when this model was built, so detailed baseline demographics (age, weight, sex, study sites, comorbidities) could not be read from Table 1; populate these fields if the paper PDF becomes available."
   )
 
   ini({
@@ -102,14 +102,14 @@ LeuppiTaegtmeyer_2019_colistin <- function() {
     lvc       <- log(12.1);  label("CMS systemic distribution volume V1 (L)")               # .lst TH 2 = 1.21E+01; .mod L117
 
     # CMS sieving coefficient (dimensionless, bounded [0, 1.2] per .mod L118)
-    sc_cms    <- c(0, 1.05, 1.2); label("CMS sieving coefficient SC_CMS through CRRT filter (dimensionless, 0..1.2)") # .lst TH 3 = 1.05E+00; .mod L118
+    sc_cms    <- c(0, 1.05, 1.2); label("CMS sieving coefficient SC_CMS through CRRT filter; 0..1.2 (unitless)") # .lst TH 3 = 1.05E+00; .mod L118
 
     # Colistin structural PK
     lcl_col   <- log(1.93);  label("Colistin metabolic-elimination clearance CL2M (L/h)")   # .lst TH 4 = 1.93E+00; .mod L119
     lvc_col   <- log(70.1);  label("Colistin systemic distribution volume V2 (L)")          # .lst TH 5 = 7.01E+01; .mod L120
 
     # Colistin sieving coefficient (dimensionless, bounded [0, 1.2] per .mod L121)
-    sc_col    <- c(0, 0.454, 1.2); label("Colistin sieving coefficient SC_COL through CRRT filter (dimensionless, 0..1.2)") # .lst TH 6 = 4.54E-01; .mod L121
+    sc_col    <- c(0, 0.454, 1.2); label("Colistin sieving coefficient SC_COL through CRRT filter; 0..1.2 (unitless)") # .lst TH 6 = 4.54E-01; .mod L121
 
     # Inter-individual variability (diagonal $OMEGA, .mod L125-129).
     # NONMEM stores omega^2 on the internal log scale because the .mod
@@ -131,9 +131,9 @@ LeuppiTaegtmeyer_2019_colistin <- function() {
     # convention; the duplication is a naming-only choice and reproduces
     # the source's shared-error behaviour exactly.
     propSd     <- 0.222; label("CMS proportional residual SD (fraction)")              # .lst TH 7 = 2.22E-01; .mod L122
-    addSd      <- 0.459; label("CMS additive residual SD (mg/L colistin equivalent)")  # .lst TH 8 = 4.59E-01; .mod L123
-    propSd_col <- 0.222; label("Colistin proportional residual SD (fraction; shared with CMS in source)")    # source uses shared THETA(7); see ini comment above
-    addSd_col  <- 0.459; label("Colistin additive residual SD (mg/L colistin equivalent; shared with CMS in source)") # source uses shared THETA(8); see ini comment above
+    addSd      <- 0.459; label("CMS additive residual SD; colistin equivalent (mg/L)")  # .lst TH 8 = 4.59E-01; .mod L123
+    propSd_col <- 0.222; label("Colistin proportional residual SD; shared with CMS in source (fraction)")    # source uses shared THETA(7); see ini comment above
+    addSd_col  <- 0.459; label("Colistin additive residual SD; colistin equivalent; shared with CMS in source (mg/L)") # source uses shared THETA(8); see ini comment above
   })
 
   model({

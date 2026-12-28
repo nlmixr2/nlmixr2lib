@@ -50,9 +50,9 @@ Every parameter and equation traces back to Feng 2008 Table 3 and the Methods co
 | `lcl_im = fixed(log(36))` (CL/F IM, L/h, fixed) | 36 | Table 3 CL in IM = 36 (Fixed) |
 | `lclm = log(8.83)` (CLM/F at age 45, L/h) | 8.83 | Table 3 CLM (SE 42.6%) |
 | `e_age_clm = -0.378` (power exponent for age on CLM/F) | -0.378 | Table 3 Age on CLM (SE 34.7%) |
-| `kf_pm = 0.96` (KF PM) | 0.96 | Table 3 KF_PM (SE 42.8%) |
-| `kf_em = 0.595` (KF EM) | 0.595 | Table 3 KF_EM (SE 40.0%) |
-| `kf_im = fixed(1)` (KF IM, fixed) | 1 | Table 3 KF_IM = 1 (Fixed) |
+| `fm_9oh_pm = 0.96` (KF PM) | 0.96 | Table 3 KF_PM (SE 42.8%) |
+| `fm_9oh_em = 0.595` (KF EM) | 0.595 | Table 3 KF_EM (SE 40.0%) |
+| `fm_9oh_im = fixed(1)` (KF IM, fixed) | 1 | Table 3 KF_IM = 1 (Fixed) |
 | `etalka ~ 0.288` (BSV Ka, variance) | omega = 0.537 (CV ~53.7%) | Table 3 w_ka% = 53.7 (SE 89.3%) |
 | `etalvc ~ 0.130` (BSV Vd, variance) | omega = 0.361 (CV ~36.1%) | Table 3 w_V,VM% = 36.1 (SE 24.4%) |
 | `etalcl_pm ~ 0.920` (BSV CL PM, variance) | omega = 0.959 (CV ~95.9%) | Table 3 w_CL_PM% = 95.9 (SE 39.5%) |
@@ -114,6 +114,7 @@ build_events <- function(subjects, obs_times, dose_amt, dose_times) {
       evid      = 1L,
       amt       = dose_amt,
       cmt       = "depot",
+      dvid      = NA_integer_,
       AGE       = s$AGE,
       CYP2D6_PM = s$CYP2D6_PM,
       CYP2D6_EM = s$CYP2D6_EM,
@@ -124,7 +125,8 @@ build_events <- function(subjects, obs_times, dose_amt, dose_times) {
       time      = obs_times,
       evid      = 0L,
       amt       = 0,
-      cmt       = "Cc",
+      cmt       = "central",
+      dvid      = 1L,
       AGE       = s$AGE,
       CYP2D6_PM = s$CYP2D6_PM,
       CYP2D6_EM = s$CYP2D6_EM,
@@ -408,4 +410,4 @@ Any flagged rows reflect either (a) the EM stratum's t1/2 being short relative t
 
 * **No bioavailability parameter.** The model parameterises CL/F and V/F as apparent (oral) quantities. The fraction absorbed F is folded into both CL and Vd; the model cannot resolve F from the data.
 
-* **Drug-field correction in task metadata.** The task block initially listed `drug: British Journal of Clinical Ph` (a parsing artifact -- the journal name was placed in the drug field by the upstream task generator). The on-disk PDF is unambiguously the Feng 2008 risperidone popPK paper; filenames, function name, vignette basename, and branch follow the corrected drug `risperidone`.
+* **Drug identity.** The source PDF is unambiguously the Feng 2008 risperidone popPK paper; filenames, function name, and vignette basename use the drug `risperidone`.

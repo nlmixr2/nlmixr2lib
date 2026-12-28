@@ -1,0 +1,51 @@
+names:
+- ca_sustain_min
+- cco2_drive
+- central_delay_min
+- dco2_drive
+- f_pc_0
+- f_pc_max
+- f_pc_min
+- fl_minfrac
+- fn_maxfrac
+- g_dc
+- g_dp
+- gh
+- k_fpc
+- k_pc_steep
+- lumbda
+- m_b_co2_lmin
+- m_b_o2_0_lmin
+- m_t_co2_lmin
+- m_t_o2_0_lmin
+- p1_chronic
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  ca_sustain_min: sustained hypoxia duration required to activate cardiovascular-collapse
+    decay.
+  cco2_drive: CO2 chemoreflex sigmoid midpoint.
+  central_delay_min: central chemoreflex transport delay.
+  dco2_drive: CO2 chemoreflex sigmoid steepness.
+  f_pc_0: peripheral chemoreflex drive baseline.
+  f_pc_max: peripheral chemoreflex drive O2-modulation upper limit.
+  f_pc_min: peripheral chemoreflex drive O2-modulation lower limit.
+  fl_minfrac: minimum metabolic fraction during chronic suppression.
+  fn_maxfrac: maximum metabolic fraction during compensation.
+  g_dc: central chemoreflex drive gain.
+  g_dp: peripheral chemoreflex drive gain.
+  gh: hypoxic ventilatory depression slope.
+  k_fpc: peripheral chemoreflex drive scaling factor.
+  k_pc_steep: peripheral chemoreflex drive O2-modulation steepness.
+  lumbda: blood-to-gas partition coefficient in respiratory-control model.
+  m_b_co2_lmin: baseline brain CO2 metabolic production rate.
+  m_b_o2_0_lmin: baseline brain O2 metabolic consumption rate.
+  m_t_co2_lmin: baseline peripheral-tissue CO2 metabolic production rate.
+  m_t_o2_0_lmin: baseline peripheral-tissue O2 metabolic consumption rate.
+  p1_chronic: chemoreflex-drive sensitivity exponent in chronic opioid users.
+example_models:
+- Chakravartula_2024_fentanyl_pediatric.R
+- Mann_2022_respiratory_physiology.R
+gloss: canonical parameters shared by the Chakravartula 2024 and Mann 2022 models,
+  part 2 of 3
+section: Parameters shared within one model lineage

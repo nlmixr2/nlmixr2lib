@@ -75,7 +75,7 @@ an in-file comment naming its origin. They are collected here for review.
 | `lcl` (CL) | 146 mL/h | Lin 2023 Table 2 (SE 4.93, RSE 3.38%, 95% CI 136-156) |
 | `lvc` (V) | 445 mL | Lin 2023 Table 2 (SE 34.9, RSE 7.85%, 95% CI 377-513) |
 | `lka` (Ka) | 0.0369 1/h, fixed | Lin 2023 Table 2 (no SE/RSE/CI); fixed from the phase I model of Lin 2021 |
-| `lr1` (R1) | 1810 IU/h, fixed | Lin 2023 Table 2 (no SE/RSE/CI); fixed from the phase I model of Lin 2021 |
+| `lr_depot` (R1) | 1810 IU/h, fixed | Lin 2023 Table 2 (no SE/RSE/CI); fixed from the phase I model of Lin 2021 |
 | `lfdepot` (F) | 0.359, fixed | Lin 2023 Table 2 (no SE/RSE/CI); fixed from the phase I model of Lin 2021 |
 | `e_bsa_cl` | 1.48 | Lin 2023 Table 2 (SE 0.0686, RSE 4.63%, 95% CI 1.35-1.61) |
 | `e_bsa_vc` | 1.61 | Lin 2023 Table 2 (SE 0.151, RSE 9.4%, 95% CI 1.31-1.91) |
@@ -143,7 +143,7 @@ probe_dose <- 20000                       # IU; see "Dose units" below
 s_rate  <- solve_one(probe_dose, rate = -1)
 s_bolus <- solve_one(probe_dose, rate = 0)
 
-dur_expected <- exp(mod$theta[["lfdepot"]]) * probe_dose / exp(mod$theta[["lr1"]])
+dur_expected <- exp(mod$theta[["lfdepot"]]) * probe_dose / exp(mod$theta[["lr_depot"]])
 ka_i  <- exp(mod$theta[["lka"]])
 kel_i <- 146 / 445
 tmax_bolus_expected <- log(kel_i / ka_i) / (kel_i - ka_i)
@@ -210,7 +210,9 @@ clf_per_m2 <- cl_ref / f_ref / bsa_ref / 1000   # mL/h -> L/h, then per m^2
 vf_per_m2  <- vc_ref / f_ref / bsa_ref / 1000   # mL   -> L,   then per m^2
 
 # Terminal slope taken well after the input has stopped, so it reports ka.
-tail_s  <- s_rate[s_rate$time >= 150 & s_rate$time <= 240, ]
+# Keep Cc >= 1e-6 * max(Cc): below that the ODE solution is integrator noise.
+tail_s  <- s_rate[s_rate$time >= 150 & s_rate$time <= 240 &
+                    s_rate$Cc >= 1e-6 * max(s_rate$Cc), ]
 slope   <- stats::coef(stats::lm(log(tail_s$Cc) ~ tail_s$time))[[2]]
 thalf   <- log(2) / (-slope)
 
@@ -288,7 +290,9 @@ NA-poisoned and Tmax-selected, which is not what the published `t1/2` means.
 ```{r pknca}
 nca_in <- s_rate |>
   dplyr::filter(!is.na(Cc)) |>
-  dplyr::select(id, time, Cc)
+  dplyr::select(id, time, Cc) |>
+  # Keep Cc >= 1e-6 * max(Cc) after the peak (solver noise below), plus the time-zero anchor.
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc) | time == 0)
 
 # Defensive time-zero record so PKNCA does not warn about an AUC range
 # starting before the first measurement.
@@ -433,7 +437,7 @@ The reconstruction lands near 580 IU/mg. It rests on a single value read by eye
 off a base-10 log axis on which 1.00 is a printed gridline, so it is worth
 perhaps one significant figure. **No conversion factor is committed to the
 model file**: the specific activity of JZP458 is a product attribute rather than
-a model parameter, it is absent from every on-disk source, and baking a
+a model parameter, it is absent from every available source, and baking a
 figure-derived estimate into `ini()` would give it a false precision. See
 Errata.
 

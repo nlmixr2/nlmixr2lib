@@ -1,0 +1,477 @@
+---
+title: "Morphine and oversedation after paediatric cardiac surgery (Valkenburg 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Morphine and oversedation after paediatric cardiac surgery (Valkenburg 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Valkenburg_2020_morphine"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Valkenburg_2020_morphine"))$description`
+* Article: <https://doi.org/10.1002/jcph.1620> (open access,
+  <https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7496665/>); Supplemental
+  Material 2 is the NONMEM code of the final model.
+* PK layer: <https://doi.org/10.1097/PCC.0000000000000904>, packaged as
+  `modellib("Valkenburg_2016_morphine")`.
+
+Oversedation was defined as a COMFORT-Behavior (COMFORT-B) score below 11. The
+probability of oversedation at each assessment is
+
+logit(P) = Base + Effect_vent + Emax * Cmor^n / (Cmor^n + EC50^n) +
+Effect_t0 * exp(Slope_time * time)
+
+with a between-subject random effect on Base, `Effect_vent` applied only during
+mechanical ventilation, `n` fixed at 100 so that the morphine term is
+practically a step at the EC50, and `time` the minutes since the morphine
+loading dose (Results equation and Supplement 2 `$ERROR` block). The morphine
+concentration comes from the population PK model developed in the same
+children (Valkenburg 2016), which the oversedation model was fitted on
+sequentially and which is carried forward here unchanged.
+
+# Population
+
+The analysis used 565 COMFORT-B observations from 35 children (median 14 per
+child, range 6-39), median age 6 months (range 3-31) and median weight 6.1 kg
+(range 3.6-12.9), after repair of an atrial septal defect (1), ventricular
+septal defect (9), atrioventricular septal defect (16) or tetralogy of Fallot
+(9); 20 (57%) had trisomy 21. Seventy-four observations (13%) indicated
+oversedation and 81% were made during mechanical ventilation. Observations
+spanned a median of 37 hours (range 12.4-114) after the loading dose, and
+morphine concentrations at the observations ranged from 3.9 to 254 ng/mL
+(median 28.7). Every child received a 100 ug/kg loading dose after bypass and
+40 ug/kg/h titrated to COMFORT-B and pain scores with 20-40 ug/kg rescue
+boluses (median cumulative dose 1090 ug/kg); 26 children also received
+midazolam.
+
+The same information is available programmatically via
+`readModelDb("Valkenburg_2020_morphine")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `logitoversed` (Base) | -2.11 | Table 1 'Baseline logit probability'; baseline probability 10.8% |
+| `e_mech_vent_logitoversed` (Effect_vent) | -1.46 | Table 1 'Mechanical ventilation effect' |
+| `lemax` (Emax, logit scale) | log(1.59) | Table 1 'Morphine Emax' |
+| `lec50` (EC50) | log(46.3) ng/mL | Table 1 'Morphine EC50' |
+| `lhill` (n) | log(100), fixed | Table 1 'Morphine Hill coefficient (n) 100 FIXED'; Supplement 2 `$THETA (100) FIX` |
+| `e_t_firstdose_logitoversed` (Effect_t0) | 8.9 | Table 1 'Time effect at t = 0 min' |
+| `lkdecay` (Slope_time) | log(0.0082) 1/min | Table 1 'Slopetime [min-1]' = -0.0082; Supplement 2 writes `EXP(-TSLOPE*T2)` with positive TSLOPE |
+| `etalogitoversed` | 1.15 | Table 1 IIV on baseline logit (variance) |
+| `VENT = 1 - EXT` -> `MECH_VENT` | n/a | Supplement 2 `$ERROR` |
+| `T2 = DIFF_TIME` (minutes) -> `T_FIRSTDOSE * 60` | n/a | Supplement 2 `$ERROR` |
+| `Cmor2 = A(1)/V1` -> `Cc = central / vc` | n/a | Supplement 2 `$ERROR` |
+| Morphine / M3G / M6G PK (`lvc` ... `etalcl_m3g`) | as Valkenburg 2016 | Valkenburg 2016 Table 4; Supplement 2 `$PK` / `$DES` compartments 1-4 |
+
+# Equation check
+
+The probability is checked against a direct implementation of the Results
+equation, evaluated with the model's own `Cc` on each row. The rows cover both
+ventilation states, times since the loading dose from 0 to 24 hours and
+morphine concentrations across the EC50, set by an intravenous bolus at time 0
+into a child of 6.13 kg with no between-subject variability.
+
+```{r equation-check}
+mod <- readModelDb("Valkenburg_2020_morphine")
+mod_typ <- rxode2::zeroRe(mod, "omega")
+# Typical-value solves over several subjects: rxode2 warns that a
+# multi-subject solve has no omega, which is the intent, so only that
+# warning is muffled.
+solve_typ <- function(model, events, ...) {
+  withCallingHandlers(
+    rxode2::rxSolve(model, events, ..., returnType = "data.frame"),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) invokeRestart("muffleWarning")
+    }
+  )
+}
+
+p_closed <- function(cc, t_min, vent, eta = 0) {
+  plogis(-2.11 + eta - 1.46 * vent + 1.59 * cc^100 / (46.3^100 + cc^100) +
+    8.9 * exp(-0.0082 * t_min))
+}
+
+v1 <- 4.97
+chk_grid <- tidyr::crossing(
+  target = c(10, 40, 45, 46, 46.5, 48, 60, 120),
+  t_first_h = c(0, 1, 2, 6, 24),
+  MECH_VENT = c(0, 1)
+) |>
+  dplyr::mutate(id = dplyr::row_number())
+ev_chk <- dplyr::bind_rows(
+  chk_grid |> dplyr::mutate(time = 0, amt = target * v1, evid = 1L),
+  chk_grid |> dplyr::mutate(time = 0, amt = 0, evid = 0L)
+) |>
+  dplyr::mutate(cmt = "central", WT = 6.13, T_FIRSTDOSE = t_first_h) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_chk <- solve_typ(mod_typ, ev_chk, keep = c("target", "t_first_h", "MECH_VENT")) |>
+  dplyr::mutate(closed = p_closed(Cc, t_first_h * 60, MECH_VENT))
+
+stopifnot(
+  nrow(sim_chk) == nrow(chk_grid),
+  # The bolus at time 0 is applied before the time-0 observation.
+  max(abs(sim_chk$Cc / sim_chk$target - 1)) < 1e-8,
+  # Same parameters on both sides: only floating-point error remains.
+  max(abs(sim_chk$prob_oversedation - sim_chk$closed)) < 1e-10
+)
+```
+
+# Replication of Figure 1A: time after the loading dose
+
+Figure 1A shows the probability of oversedation during mechanical ventilation
+at low morphine concentrations (below 45 ng/mL, where the step term is
+practically zero) for 1000 simulated children. Here 200 children are simulated
+without morphine, so only the baseline, ventilation and time terms act.
+
+```{r fig1a}
+rxode2::rxSetSeed(2020)
+n_sub <- 200
+t_grid <- seq(0, 6.5 * 60, by = 5)
+ev_1a <- tidyr::crossing(id = seq_len(n_sub), time = t_grid) |>
+  dplyr::mutate(evid = 0L, amt = 0, cmt = "central", WT = 6.13, MECH_VENT = 1,
+                T_FIRSTDOSE = time / 60)
+sim_1a <- rxode2::rxSolve(mod, ev_1a, returnType = "data.frame")
+
+omega_base <- 1.15
+closed_1a <- data.frame(time = t_grid) |>
+  dplyr::mutate(
+    Q025 = p_closed(0, time, 1, qnorm(0.025) * sqrt(omega_base)),
+    Q50 = p_closed(0, time, 1),
+    Q975 = p_closed(0, time, 1, qnorm(0.975) * sqrt(omega_base))
+  )
+
+sim_1a |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q025 = quantile(prob_oversedation, 0.025), Q50 = median(prob_oversedation),
+    Q975 = quantile(prob_oversedation, 0.975), .groups = "drop"
+  ) |>
+  ggplot(aes(time / 60, 100 * Q50)) +
+  geom_line() +
+  geom_line(aes(y = 100 * Q025), linetype = "dotted") +
+  geom_line(aes(y = 100 * Q975), linetype = "dotted") +
+  geom_line(data = closed_1a, colour = "grey50", linewidth = 0.4) +
+  labs(
+    x = "Time after loading dose (hours)", y = "Probability oversedation (%)",
+    title = "Ventilated, morphine below the EC50",
+    caption = paste(
+      "Replicates Figure 1A of Valkenburg 2020 (200 simulated children).",
+      "Grey: exact median from the equation."
+    )
+  )
+```
+
+The random effect is additive on the logit, so the quantiles of the
+probability are the logistic transform of normal quantiles. The simulated
+cohort is checked for that distribution on its centre and spread only: the
+cohort drawn differs between machines (rxode2 random streams are per solver
+thread), so its extremes are not asserted.
+
+```{r fig1a-check}
+eta_hat <- sim_1a |>
+  dplyr::filter(time == 0) |>
+  dplyr::mutate(eta = qlogis(prob_oversedation) - (-2.11 - 1.46 + 8.9)) |>
+  dplyr::pull(eta)
+# Standard error of the median of 200 draws is about 0.1 on the logit.
+stopifnot(abs(median(eta_hat)) < 0.4, abs(sd(eta_hat) / sqrt(omega_base) - 1) < 0.25)
+```
+
+# Replication of Figure 1B: morphine concentration
+
+Figure 1B shows the concentration-effect relationship during mechanical
+ventilation once the post-anaesthesia time term has worn off. The curves below
+are the exact median and 95% interval from the equation, at 24 hours after the
+loading dose.
+
+```{r fig1b}
+cc_grid <- seq(0, 100, by = 0.25)
+closed_1b <- data.frame(cc = cc_grid) |>
+  dplyr::mutate(
+    Q025 = p_closed(cc, 24 * 60, 1, qnorm(0.025) * sqrt(omega_base)),
+    Q50 = p_closed(cc, 24 * 60, 1),
+    Q975 = p_closed(cc, 24 * 60, 1, qnorm(0.975) * sqrt(omega_base))
+  )
+ggplot(closed_1b, aes(cc, 100 * Q50)) +
+  geom_line() +
+  geom_line(aes(y = 100 * Q025), linetype = "dotted") +
+  geom_line(aes(y = 100 * Q975), linetype = "dotted") +
+  geom_point(
+    data = sim_chk |> dplyr::filter(MECH_VENT == 1, t_first_h == 24),
+    aes(Cc, 100 * prob_oversedation), colour = "steelblue"
+  ) +
+  coord_cartesian(ylim = c(0, 100)) +
+  labs(
+    x = "Morphine concentration (ng/mL)", y = "Probability oversedation (%)",
+    title = "Ventilated, 24 h after the loading dose",
+    caption = paste(
+      "Replicates Figure 1B of Valkenburg 2020.",
+      "Points: typical-value rxSolve rows from the equation check."
+    )
+  )
+```
+
+# Values quoted in the paper
+
+```{r quoted}
+z <- qnorm(c(0.5, 0.025, 0.975)) * sqrt(omega_base)
+q_below <- 100 * plogis(-2.11 - 1.46 + z)
+q_above <- 100 * plogis(-2.11 - 1.46 + 1.59 + z)
+quoted <- tibble::tribble(
+  ~quantity, ~paper, ~model,
+  "Baseline probability, not ventilated (%)", 10.8, 100 * plogis(-2.11),
+  "Half-life of the time effect (min)", 85, log(2) / 0.0082,
+  "Below EC50, ventilated: median (%)", 2.9, q_below[1],
+  "Below EC50, ventilated: 2.5th percentile (%)", 0.4, q_below[2],
+  "Below EC50, ventilated: 97.5th percentile (%)", 18, q_below[3],
+  "Above EC50, ventilated: median (%)", 13, q_above[1],
+  "Above EC50, ventilated: 2.5th percentile (%)", 1.9, q_above[2],
+  "Above EC50, ventilated: 97.5th percentile (%)", 52, q_above[3]
+)
+quoted |>
+  dplyr::mutate(model = signif(model, 3), difference = round(model - paper, 2)) |>
+  dplyr::rename("Quantity" = quantity, "Paper" = paper, "Model" = model, "Difference" = difference) |>
+  knitr::kable(caption = "Abstract and Results values against the model (exact quantiles).")
+
+# The paper's percentiles come from 1000 simulated children, so they carry
+# Monte Carlo error; a sign error on the ventilation effect, Emax given as a
+# probability, or omega read as an SD moves several rows by 5 points or more.
+stopifnot(
+  abs(quoted$model[1] - 10.8) < 0.1,
+  abs(quoted$model[2] - 85) < 1,
+  all(abs(quoted$model[3:8] - quoted$paper[3:8]) < 2)
+)
+```
+
+The model's median below the EC50 is 2.74% against the quoted 2.9%, and above
+it 12.1% against 13%; all quoted percentiles agree within 1.5 percentage points.
+
+# PK layer and Figure 2
+
+The carried-forward PK layer must give the same morphine concentrations as
+`Valkenburg_2016_morphine`:
+
+```{r pk-identity}
+mod16_typ <- rxode2::zeroRe(readModelDb("Valkenburg_2016_morphine"))
+wt <- 6.13
+ev_id <- rxode2::et(amt = 100 * wt, cmt = "central") |>
+  rxode2::et(amt = 40 * wt * 24, rate = 40 * wt / 60, cmt = "central") |>
+  rxode2::et(seq(0, 24 * 60, by = 30), cmt = "central") |>
+  as.data.frame() |>
+  dplyr::mutate(WT = wt, MECH_VENT = 1, T_FIRSTDOSE = time / 60,
+                dvid = ifelse(evid == 0, 1L, NA_integer_))
+cc20 <- rxode2::rxSolve(mod_typ, ev_id, returnType = "data.frame")$Cc
+cc16 <- rxode2::rxSolve(mod16_typ, ev_id, returnType = "data.frame")$Cc
+stopifnot(length(cc20) == length(cc16), max(abs(cc20 / cc16 - 1)) < 1e-8)
+```
+
+Figure 2 (40 ug/kg/h) and Supplemental Figure S2 (50 ug/kg/h) show morphine
+concentrations for 1000 children of 6.13 kg after a 100 ug/kg loading dose,
+without rescue boluses. Here 200 children are simulated per regimen. The same
+rows carry the probability of oversedation for a ventilated child.
+
+```{r fig2-sim}
+make_regimen <- function(rate_ugkgh, id_offset) {
+  ids <- id_offset + seq_len(n_sub)
+  grid <- sort(unique(c(seq(0, 24 * 60, by = 15), 5, 10)))
+  dplyr::bind_rows(
+    data.frame(id = ids, time = 0, amt = 100 * wt, rate = 0, evid = 1L),
+    data.frame(id = ids, time = 0, amt = rate_ugkgh * wt * 24, rate = rate_ugkgh * wt / 60, evid = 1L),
+    tidyr::crossing(id = ids, time = grid) |> dplyr::mutate(amt = 0, rate = 0, evid = 0L)
+  ) |>
+    dplyr::mutate(cmt = "central", WT = wt, MECH_VENT = 1, T_FIRSTDOSE = time / 60,
+                  treatment = paste(rate_ugkgh, "ug/kg/h"))
+}
+ev_fig2 <- dplyr::bind_rows(make_regimen(40, 0L), make_regimen(50, n_sub)) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+stopifnot(!anyDuplicated(unique(ev_fig2[, c("id", "treatment")])$id))
+sim_fig2 <- rxode2::rxSolve(mod, ev_fig2, keep = "treatment", returnType = "data.frame")
+
+fig2_q <- sim_fig2 |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q025 = quantile(Cc, 0.025), Q50 = median(Cc), Q975 = quantile(Cc, 0.975),
+    above_ec50 = mean(Cc > 46.3), .groups = "drop"
+  )
+```
+
+```{r fig2-plot, fig.width = 7, fig.height = 4}
+ggplot(fig2_q, aes(time / 60, Q50)) +
+  geom_hline(yintercept = 46.3, colour = "grey70", linewidth = 1) +
+  geom_line() +
+  geom_line(aes(y = Q025), linetype = "dotted") +
+  geom_line(aes(y = Q975), linetype = "dotted") +
+  facet_wrap(~treatment) +
+  coord_cartesian(ylim = c(0, 150)) +
+  labs(
+    x = "Time (h)", y = "Morphine concentration (ng/mL)",
+    caption = paste(
+      "Replicates Figure 2 (40 ug/kg/h) and Supplemental Figure S2 (50 ug/kg/h)",
+      "of Valkenburg 2020; grey line = EC50."
+    )
+  )
+```
+
+The maintainers read the median and 95% limits off Figure 2 and Figure S2 and
+compare them with the simulation below at 3, 12 and 24 hours. **They do not
+agree**: the simulated median and 95% limits are 1.3 to 1.5 times the
+published curves for both regimens.
+
+```{r fig2-compare}
+fig2_pub <- tibble::tribble(
+  ~treatment, ~time_h, ~stat, ~published,
+  "40 ug/kg/h", 3, "Q50", 29,
+  "40 ug/kg/h", 12, "Q50", 33,
+  "40 ug/kg/h", 24, "Q50", 37,
+  "40 ug/kg/h", 24, "Q975", 55,
+  "40 ug/kg/h", 24, "Q025", 20,
+  "50 ug/kg/h", 3, "Q50", 34,
+  "50 ug/kg/h", 12, "Q50", 40,
+  "50 ug/kg/h", 24, "Q50", 46,
+  "50 ug/kg/h", 24, "Q975", 69,
+  "50 ug/kg/h", 24, "Q025", 25
+)
+fig2_cmp <- fig2_q |>
+  dplyr::mutate(time_h = time / 60) |>
+  tidyr::pivot_longer(c(Q025, Q50, Q975), names_to = "stat", values_to = "model") |>
+  dplyr::inner_join(fig2_pub, by = c("treatment", "time_h", "stat")) |>
+  dplyr::mutate(ratio = model / published)
+fig2_cmp |>
+  dplyr::select(treatment, time_h, stat, published, model, ratio) |>
+  dplyr::mutate(model = round(model, 1), ratio = round(ratio, 2)) |>
+  dplyr::rename(
+    "Regimen" = treatment, "Time (h)" = time_h, "Statistic" = stat,
+    "Figure (ng/mL)" = published, "Model (ng/mL)" = model, "Model / figure" = ratio
+  ) |>
+  knitr::kable(caption = "Morphine concentrations: model vs. Figure 2 and Figure S2 (read from the figures).")
+```
+
+```{r fig2-fraction}
+fig2_q |>
+  dplyr::filter(time %in% c(60, 180, 720, 1440)) |>
+  dplyr::mutate(time = time / 60, above_ec50 = round(100 * above_ec50)) |>
+  dplyr::select(treatment, time, Q50, above_ec50) |>
+  dplyr::mutate(Q50 = round(Q50, 1)) |>
+  dplyr::rename(
+    "Regimen" = treatment, "Time (h)" = time, "Median (ng/mL)" = Q50,
+    "Children above 46.3 ng/mL (%)" = above_ec50
+  ) |>
+  knitr::kable(caption = "Simulated children above the EC50.")
+```
+
+The paper concludes that after the first hour concentrations above the EC50
+are almost exclusively expected with rescue morphine or after more than 12
+hours at 40 ug/kg/h. With the packaged PK model the median child on 40 ug/kg/h
+crosses 46.3 ng/mL between 12 and 24 hours, so the qualitative conclusion
+holds but the timing is earlier than Figure 2 suggests.
+
+## Probability of oversedation under the protocol regimen
+
+```{r prob-time, fig.width = 7, fig.height = 4}
+sim_fig2 |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q025 = quantile(prob_oversedation, 0.025), Q50 = median(prob_oversedation),
+    Q975 = quantile(prob_oversedation, 0.975), .groups = "drop"
+  ) |>
+  ggplot(aes(time / 60, 100 * Q50)) +
+  geom_line() +
+  geom_line(aes(y = 100 * Q025), linetype = "dotted") +
+  geom_line(aes(y = 100 * Q975), linetype = "dotted") +
+  facet_wrap(~treatment) +
+  labs(
+    x = "Time (h)", y = "Probability oversedation (%)",
+    caption = "Ventilated children; morphine and time effects combined (not a figure of the paper)."
+  )
+```
+
+# PKNCA of the PK layer
+
+The paper reports no NCA parameters, so the PKNCA results below are
+descriptive: exposure over the first 24 hours for the two starting regimens,
+grouped by regimen.
+
+```{r pknca}
+nca_conc <- sim_fig2 |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+nca_dose <- ev_fig2 |>
+  dplyr::filter(evid == 1, rate == 0) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | treatment + id, route = "intravascular")
+intervals <- data.frame(start = 0, end = 24 * 60, cmax = TRUE, auclast = TRUE,
+                        cav = TRUE, clast.obs = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_tab <- as.data.frame(nca_res) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(median = median(PPORRES), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median)
+nca_tab |>
+  dplyr::rename(
+    "Regimen" = treatment, "AUC0-24 (ng*min/mL)" = auclast, "Cav,0-24 (ng/mL)" = cav,
+    "Cmax (ng/mL)" = cmax, "C24 (ng/mL)" = clast.obs
+  ) |>
+  knitr::kable(digits = 1, caption = "Median PKNCA results over 0-24 h, 200 children per regimen.")
+
+# The linear PK layer scales the infusion part with the rate; the loading
+# dose is common to both regimens, so the 24 h concentration rises by a
+# little less than 50/40.
+ratio_c24 <- nca_tab$clast.obs[nca_tab$treatment == "50 ug/kg/h"] /
+  nca_tab$clast.obs[nca_tab$treatment == "40 ug/kg/h"]
+stopifnot(ratio_c24 > 1.1, ratio_c24 < 1.3)
+```
+
+# Assumptions and deviations
+
+- **Figure 2 and Figure S2 are not reproduced.** The PK layer is the
+  Valkenburg 2016 model exactly as published (Table 4); it reproduces that
+  paper's own Figure 3 to within reading error (see the Valkenburg 2016
+  article), and it is identical here to `Valkenburg_2016_morphine`. Against
+  Figure 2 and Figure S2 of this paper, however, the simulated median and
+  95% limits at 3, 12 and 24 hours are 1.3 to 1.5 times the published curves,
+  for both infusion rates. The paper does not describe its simulation in
+  enough detail to locate the cause, and no parameter was changed.
+  The oversedation equation itself is unaffected: it was fitted on individual
+  concentrations predicted from each child's own measured samples.
+- **PK layer.** The oversedation model was fitted on each child's individual
+  PK parameters read from the data set (Supplement 2 `$PK`). For simulation the
+  population PK model with its between-subject variability is used instead,
+  without its residual error, as in the paper's own simulations.
+- **Midazolam.** Supplement 2 also carries a midazolam PK model (compartments
+  5-10) from an unpublished analysis in the same cohort. Midazolam
+  concentration was tested and not retained, so the midazolam states do not
+  enter the oversedation logit and are omitted.
+- **Time since the loading dose** is supplied as the canonical `T_FIRSTDOSE`
+  covariate in hours and converted to the source's minutes inside `model()`.
+  The loading dose is the first morphine dose (preoperative morphine was an
+  exclusion criterion). In a simulation starting at the loading dose it equals
+  `time / 60`.
+- **Mechanical ventilation** is time-varying, as in the source (`VENT = 1 -
+  EXT`). The paper did not show the concentration-effect curve for extubated
+  children because no high concentrations were observed off the ventilator;
+  the model will extrapolate there.
+- **Step function.** The Hill coefficient of 100 is coded as
+  `Emax / (1 + (EC50 / Cc)^100)`, algebraically identical to the published
+  form but free of overflow at high concentrations.
+- **Figure values** in the comparison tables were read from the published
+  figures by the maintainers and carry a reading error of a few percent.
+- No erratum or correction notice was found for this article or for the PK
+  source (Crossref and Europe PMC, checked 2026-11-30).

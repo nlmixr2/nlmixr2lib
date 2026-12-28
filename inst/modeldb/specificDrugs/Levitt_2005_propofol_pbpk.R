@@ -47,6 +47,7 @@ Levitt_2005_propofol_pbpk <- function() {
   )
   vignette <- "Levitt_2005_propofol_pbpk"
   units <- list(time = "min", dosing = "mg", concentration = "mg/L")
+  dosing <- c("venous", "lung_seq")
 
   paper_specific_compartments <- c("lung_seq")
 
@@ -191,13 +192,13 @@ Levitt_2005_propofol_pbpk <- function() {
     # 0.772 (18-34 y), 0.781 (35-65 y), and 0.762 (>65 y); Figs 9-11 and
     # the Discussion use the age-averaged value 0.76 as the single
     # "averaged" parameter for all subjects.
-    lfrac_liver_clearance <- fixed(log(0.76));          label("Fractional liver clearance (unitless; fraction of total liver + intestine blood flow extracted per pass)") # Levitt 2005 Table 4 age average (Discussion / Fig 9 caption)
+    lfrac_liver_clearance <- fixed(log(0.76));          label("Fractional liver clearance; fraction of total liver + intestine blood flow extracted per pass (unitless)") # Levitt 2005 Table 4 age average (Discussion / Fig 9 caption)
 
     # Sequestration release rate = 1 / T with T = 80 min (paper's median
     # sequestration time constant; 5 of 8 young subjects had T = 80 min
     # per Fig 5, and the "averaged" parameter set of Figs 9-11 uses
     # T = 80 min).
-    lkseq <- fixed(log(1 / 80));                        label("Pulmonary sequestration release rate (1/min); T = 80 min sequestration time constant")            # Levitt 2005 Fig 5 caption / Fig 9 caption (T = 80 min averaged)
+    lkseq <- fixed(log(1 / 80));                        label("Pulmonary sequestration release rate; T = 80 min sequestration time constant (1/min)")            # Levitt 2005 Fig 5 caption / Fig 9 caption (T = 80 min averaged)
 
     # Age-dependence of pulmonary bolus sequestration fraction:
     # frdose = max(0, 0.548 - 0.00891 * AGE) (paper eq 13).  frdose is
@@ -221,11 +222,11 @@ Levitt_2005_propofol_pbpk <- function() {
     # after Table 1: "adipose 84; brain 1.87; liver 2.12; intestine 1.7
     # and the rest 1.45").  If the user wants to sensitivity-analyse
     # freepl, they must recompute Kp externally using paper eqs 4-7.
-    lkp_adipose   <- fixed(log(84));                    label("Adipose/blood partition coefficient Kp (unitless)")            # Levitt 2005 Methods (paper text)
-    lkp_brain     <- fixed(log(1.87));                  label("Brain/blood partition coefficient Kp (unitless)")              # Levitt 2005 Methods (paper text)
-    lkp_liver     <- fixed(log(2.12));                  label("Liver/blood partition coefficient Kp (unitless)")              # Levitt 2005 Methods (paper text)
-    lkp_intestine <- fixed(log(1.7));                   label("Intestine/blood partition coefficient Kp; paper's 'portal' (unitless)") # Levitt 2005 Methods (paper text; 'intestine 1.7')
-    lkp_rest      <- fixed(log(1.45));                  label("Partition coefficient Kp for muscle, kidney, heart, lung, skin, other, tendon-lumped (unitless)") # Levitt 2005 Methods (paper text; 'the rest 1.45')
+    lpc_adipose   <- fixed(log(84));                    label("Adipose/blood partition coefficient Kp (unitless)")            # Levitt 2005 Methods (paper text)
+    lpc_brain     <- fixed(log(1.87));                  label("Brain/blood partition coefficient Kp (unitless)")              # Levitt 2005 Methods (paper text)
+    lpc_liver     <- fixed(log(2.12));                  label("Liver/blood partition coefficient Kp (unitless)")              # Levitt 2005 Methods (paper text)
+    lpc_intestine <- fixed(log(1.7));                   label("Intestine/blood partition coefficient Kp; paper's 'portal' (unitless)") # Levitt 2005 Methods (paper text; 'intestine 1.7')
+    lpc_rest      <- fixed(log(1.45));                  label("Partition coefficient Kp for muscle, kidney, heart, lung, skin, other, tendon-lumped (unitless)") # Levitt 2005 Methods (paper text; 'the rest 1.45')
 
     # Residual proportional error - the paper reports an "average
     # weighted residual" (WRE) of about 15 percent for the individual
@@ -235,7 +236,7 @@ Levitt_2005_propofol_pbpk <- function() {
     # propSd here fixes the paper's WRE at 0.15 for downstream
     # simulations that require a residual model.  See vignette
     # Assumptions and deviations.
-    propSd <- fixed(0.15);                              label("Proportional residual error placeholder (fraction; equals paper WRE)")   # Levitt 2005 Table 3 average WRE ~ 15%
+    propSd <- fixed(0.15);                              label("Proportional residual error placeholder; equals paper WRE (fraction)")   # Levitt 2005 Table 3 average WRE ~ 15%
   })
 
   model({
@@ -352,11 +353,11 @@ Levitt_2005_propofol_pbpk <- function() {
     frac_liver_clearance <- exp(lfrac_liver_clearance)
     kseq                 <- exp(lkseq)
 
-    kp_adipose   <- exp(lkp_adipose)
-    kp_brain     <- exp(lkp_brain)
-    kp_liver     <- exp(lkp_liver)
-    kp_intestine <- exp(lkp_intestine)
-    kp_rest      <- exp(lkp_rest)
+    pc_adipose   <- exp(lpc_adipose)
+    pc_brain     <- exp(lpc_brain)
+    pc_liver     <- exp(lpc_liver)
+    pc_intestine <- exp(lpc_intestine)
+    pc_rest      <- exp(lpc_rest)
 
     # Apparent hepatic clearance calibrated to the paper's Table 4
     # age-averaged fractional liver clearance of 0.76 of total liver
@@ -392,19 +393,19 @@ Levitt_2005_propofol_pbpk <- function() {
     # equilibrium with the tissue (Roberts and Rowland well-stirred
     # form).  Arterial blood enters lean tissues; venous return
     # aggregates them.
-    d/dt(muscle)    <- q_muscle    * (c_arterial - c_muscle    / kp_rest)
-    d/dt(kidney)    <- q_kidney    * (c_arterial - c_kidney    / kp_rest)
-    d/dt(brain)     <- q_brain     * (c_arterial - c_brain     / kp_brain)
-    d/dt(heart)     <- q_heart     * (c_arterial - c_heart     / kp_rest)
-    d/dt(skin)      <- q_skin      * (c_arterial - c_skin      / kp_rest)
-    d/dt(other)     <- q_other     * (c_arterial - c_other     / kp_rest)
-    d/dt(adipose)   <- q_adipose   * (c_arterial - c_adipose   / kp_adipose)
-    d/dt(bone)      <- q_bone      * (c_arterial - c_bone      / kp_rest)   # q_bone = 0 -> inert
+    d/dt(muscle)    <- q_muscle    * (c_arterial - c_muscle    / pc_rest)
+    d/dt(kidney)    <- q_kidney    * (c_arterial - c_kidney    / pc_rest)
+    d/dt(brain)     <- q_brain     * (c_arterial - c_brain     / pc_brain)
+    d/dt(heart)     <- q_heart     * (c_arterial - c_heart     / pc_rest)
+    d/dt(skin)      <- q_skin      * (c_arterial - c_skin      / pc_rest)
+    d/dt(other)     <- q_other     * (c_arterial - c_other     / pc_rest)
+    d/dt(adipose)   <- q_adipose   * (c_arterial - c_adipose   / pc_adipose)
+    d/dt(bone)      <- q_bone      * (c_arterial - c_bone      / pc_rest)   # q_bone = 0 -> inert
 
     # Intestine (paper's "portal") receives arterial blood and drains
     # via the portal vein into the liver - its effluent blood
     # concentration is c_intestine / kp_intestine.
-    d/dt(intestine) <- q_intestine * (c_arterial - c_intestine / kp_intestine)
+    d/dt(intestine) <- q_intestine * (c_arterial - c_intestine / pc_intestine)
 
     # Liver receives (a) hepatic artery flow from arterial (rate
     # q_liver) at c_arterial and (b) portal-vein flow (rate
@@ -414,20 +415,20 @@ Levitt_2005_propofol_pbpk <- function() {
     # blood concentration c_liver / kp_liver.
     d/dt(liver) <-
       q_liver     * c_arterial +
-      q_intestine * (c_intestine / kp_intestine) -
-      (q_liver + q_intestine) * (c_liver / kp_liver) -
-      cl_apparent              * (c_liver / kp_liver)
+      q_intestine * (c_intestine / pc_intestine) -
+      (q_liver + q_intestine) * (c_liver / pc_liver) -
+      cl_apparent              * (c_liver / pc_liver)
 
     # Lung receives full venous return (rate q_lung) at c_venous and
     # returns to arterial.  Standard flow-limited well-mixed lung.
-    d/dt(lung) <- q_lung * (c_venous - c_lung / kp_rest)
+    d/dt(lung) <- q_lung * (c_venous - c_lung / pc_rest)
 
     # Arterial compartment: pulmonary vein inflow (rate q_lung at
     # c_lung / kp_rest) plus optional lung-sequestration release
     # (rate kseq * lung_seq feeds directly into the arterial pool);
     # arterial outflow is q_lung (= total tissue return) at c_arterial.
     d/dt(arterial) <-
-      q_lung * (c_lung / kp_rest) -
+      q_lung * (c_lung / pc_rest) -
       q_lung * c_arterial +
       kseq   * lung_seq
 
@@ -436,15 +437,15 @@ Levitt_2005_propofol_pbpk <- function() {
     # kp_liver; other tissues at their Kp-appropriate effluent
     # concentrations.
     d/dt(venous) <-
-      q_muscle    * (c_muscle    / kp_rest)      +
-      q_kidney    * (c_kidney    / kp_rest)      +
-      q_brain     * (c_brain     / kp_brain)     +
-      q_heart     * (c_heart     / kp_rest)      +
-      q_skin      * (c_skin      / kp_rest)      +
-      q_other     * (c_other     / kp_rest)      +
-      q_bone      * (c_bone      / kp_rest)      +   # q_bone = 0 -> no contribution
-      q_adipose   * (c_adipose   / kp_adipose)   +
-      (q_liver + q_intestine) * (c_liver / kp_liver) -
+      q_muscle    * (c_muscle    / pc_rest)      +
+      q_kidney    * (c_kidney    / pc_rest)      +
+      q_brain     * (c_brain     / pc_brain)     +
+      q_heart     * (c_heart     / pc_rest)      +
+      q_skin      * (c_skin      / pc_rest)      +
+      q_other     * (c_other     / pc_rest)      +
+      q_bone      * (c_bone      / pc_rest)      +   # q_bone = 0 -> no contribution
+      q_adipose   * (c_adipose   / pc_adipose)   +
+      (q_liver + q_intestine) * (c_liver / pc_liver) -
       q_lung      * c_venous
 
     # Pulmonary sequestration: bolus fraction is dosed externally to

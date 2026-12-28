@@ -155,7 +155,7 @@ build_events <- function(subjects, obs_times) {
     time = obs_times
   ) |>
     dplyr::left_join(dplyr::select(subjects, id, band, WT, HGB), by = "id") |>
-    dplyr::mutate(evid = 0L, amt = 0, cmt = "Cc", rate = 0, dur = 0)
+    dplyr::mutate(evid = 0L, amt = 0, cmt = "central", dvid = 1L, rate = 0, dur = 0)
   dplyr::bind_rows(dose_rows, obs_rows) |>
     dplyr::arrange(id, time, dplyr::desc(evid))
 }
@@ -446,10 +446,8 @@ itself (rounding in the published estimates and the use of the band midpoint
 
 # Assumptions and deviations
 
-* **Supplement could not be downloaded during extraction.** The PMC-hosted
-  supplementary file (Word document `clpt201326x1.doc`) sits behind a JavaScript
-  proof-of-work challenge that the extraction environment could not solve, and
-  the Europe PMC mirror returned HTTP/2 stream errors for the same file. The
+* **Supplement not available.** The PMC-hosted supplementary file (Word
+  document `clpt201326x1.doc`) was not available when this model was built. The
   main paper Table 2 (Population estimate column), Methods (p.447), and Results
   (p.444-445) contain the full parameter list, model-structure narrative, and
   covariate equation, so the extraction proceeds from the main publication.
@@ -471,8 +469,8 @@ itself (rounding in the published estimates and the use of the band midpoint
 * **Residual-error mapping.** Hendriksen 2013 fits ARS and DHA plasma
   concentrations as natural logarithms of molar concentration with additive
   residual on the log scale; the reported `sigma_ARS = 0.0942` and `sigma_DHA =
-  0.211` are variances on that log scale. By the standing convention in
-  `references/naming-conventions.md`, NONMEM additive-on-log-scale residual
+  0.211` are variances on that log scale. By the package's standing
+  convention, NONMEM additive-on-log-scale residual
   maps to nlmixr2 proportional residual in linear space, with
   `propSd = sqrt(omega^2)` (the SD on the log scale equals the CV in linear
   space to first order). The slight bias relative to the more accurate

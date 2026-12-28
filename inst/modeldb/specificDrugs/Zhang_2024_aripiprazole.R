@@ -215,7 +215,7 @@ Zhang_2024_aripiprazole <- function() {
     # Reported in L/h and L with dose in mg, so central/vc is mg/L and the
     # observation is scaled to the ng/mL of the TDM assay in model() below.
     lka <- fixed(log(1.06))
-    label("First-order absorption rate constant ka (1/h); literature value from Kim 2008")  # Zhang 2024 Table 3 'Ka (h-1) 1.06 (fixed)'; Methods 2.2 fixes ka to the value of reference 14 (Kim 2008) because the TDM dataset held trough samples only
+    label("First-order absorption rate constant ka; literature value from Kim 2008 (1/h)")  # Zhang 2024 Table 3 'Ka (h-1) 1.06 (fixed)'; Methods 2.2 fixes ka to the value of reference 14 (Kim 2008) because the TDM dataset held trough samples only
     lcl <- log(3.23)
     label("Apparent oral clearance CL/F at 70 kg without fluoxetine (L/h)")  # Zhang 2024 Table 3: CL/F = 3.23 L/h, SE 2.8%; bootstrap median 3.22 (95% CI 3.04-3.40); also the leading coefficient of Eq. (6)
     lvc <- log(157)

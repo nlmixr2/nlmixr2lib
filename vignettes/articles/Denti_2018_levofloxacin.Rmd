@@ -46,15 +46,28 @@ Every `ini()` parameter in `inst/modeldb/specificDrugs/Denti_2018_levofloxacin.R
 | `gamma_mat` (maturation shape) | `3.39` | Table 2 row `gamma = 3.39 (1.42, 4.98)` |
 | `e_hiv_pos_cl` (HIV+ effect on CL) | `-0.159` | Table 2 row `HIV+ on CL (%) = -15.9 (-26.6, -5.93)` |
 | `e_route_ngt_tlag` (NGT effect on Tlag) | `-0.856` | Table 2 row `NGT on Tlag (%) = -85.6 (-99.3, -34.6)` |
-| `etalcl` (BSV CL) | `var = 0.02284` | Table 2 `BSV: 15.2 (10.6, 19.0) [eta shrinkage 24%]`; `log(1 + 0.152^2)` |
-| `etaltlag` (folded BOV on Tlag) | `var = 0.98954` | Table 2 `BOV: 130 (30.9, 303) [eta shrinkage 76%]`; folded as BSV-equivalent |
-| `etalka` (folded BOV on ka) | `var = 0.35068` | Table 2 `BOV: 64.8 (43.4, 80.9) [eta shrinkage 43%]`; folded as BSV-equivalent |
-| `etalfdepot` (folded BOV on F) | `var = 0.04641` | Table 2 `BOV: 21.8 (13.7, 28.4) [eta shrinkage 10%]`; folded as BSV-equivalent |
+| `etalcl` (BSV CL) | `var = 0.02310` | Table 2 `BSV: 15.2 (10.6, 19.0) [eta shrinkage 24%]`; `0.152^2` |
+| `etaltlag` (folded BOV on Tlag) | `var = 1.69000` | Table 2 `BOV: 130 (30.9, 303) [eta shrinkage 76%]`; folded as BSV-equivalent |
+| `etalka` (folded BOV on ka) | `var = 0.41990` | Table 2 `BOV: 64.8 (43.4, 80.9) [eta shrinkage 43%]`; folded as BSV-equivalent |
+| `etalfdepot` (folded BOV on F) | `var = 0.04752` | Table 2 `BOV: 21.8 (13.7, 28.4) [eta shrinkage 10%]`; folded as BSV-equivalent |
 | `propSd` (proportional residual SD) | `0.116` | Table 2 row `Proportional error (%) = 11.6 (10.0, 12.7) [eps shrinkage 29%]` |
 | `addSd` (additive residual SD, fixed at 20% of LLOQ) | `fixed(0.0160)` | Table 2 row `Additive error (mg/liter) = 0.0160, i.e., 20% of LLOQ (fixed)` |
 | Equation `maturation(PMAGE) = PMAGE^gamma / (PMAGE_50^gamma + PMAGE^gamma)` | n/a | Methods 'Population pharmacokinetic model development' final paragraph + Figure 1 |
 | Equation `CL = CL_ref * (WT/12)^0.75 * mat(PMAGE)/mat(33 mo) * (1 + e_hiv_pos_cl * HIV_POS)` | n/a | Table 2 footnote a (typical values refer to a 12-kg child aged 2 years, maturation 97.9% complete) |
 | Equation `Tlag = Tlag_oral * (1 + e_route_ngt_tlag * ROUTE_NGT)` | n/a | Table 2 NGT-on-Tlag row + paper Results 'Pharmacokinetic model' paragraph 2 |
+
+# Errata
+
+- **The published CVs are first-order approximations.** The Table 2
+  footnote reads "The PK parameter variability was included either as
+  between-subject variability or between-occasion variability, assuming a
+  lognormal distribution. It is reported here as the approximate
+  coefficient of variation (in percent)." Each printed CV is therefore the
+  standard deviation of the corresponding random effect, and the model's
+  variances are the squares of the printed CVs (for example
+  `etalcl ~ 0.152^2` for the 15.2% BSV on CL), not the exact log-normal
+  conversion `log(1 + CV^2)`. The difference is largest for the 130% BOV on
+  Tlag: 1.30^2 = 1.69, against 0.990 from the log-normal conversion.
 
 # Virtual cohort
 
@@ -241,7 +254,7 @@ knitr::kable(nca_summary, caption = "Simulated NCA parameters by HIV / delivery 
 
 Denti 2018 Table 4 reports the following NCA summary for the cohort that informed this model (n = 109, median weight 12 kg, median age 2.4 yr, oral administration, median dose 17.7 mg/kg): AUC0-24 = 45 mg.h/L, AUC scaled to 20 mg/kg = 51 mg.h/L, CL scaled to 70 kg = 18.8 L/h. The model itself defines CL at 12 kg / 33 mo PMAGE / HIV- as 4.70 L/h; allometric forward scaling to 70 kg yields `4.70 * (70 / 12)^0.75 = 17.7 L/h` and, if the maturation factor at the published median age 2.4 yr (37.8 mo PMAGE -> 98.7% maturation) is included, `4.70 * (70 / 12)^0.75 / 0.987 = 17.9 L/h`. The 0.9 L/h gap to Table 4's 18.8 L/h reflects the paper's Table 4 footnote method (allometric scaling from the cohort median 12 kg to 70 kg, with the maturation contribution at the cohort median age folded in) and is within the typical-value uncertainty implied by Table 2's 95% CI on CL (4.37-5.00 L/h, RSE 7%).
 
-The simulated AUC for the 12 kg / 2.4 yr / HIV- / Oral / 17.7 mg/kg target case is recovered analytically as `Dose * F / CL = 212 mg * 1 / 4.70 L/h = 45.1 mg.h/L`, matching the Table 4 observed value of 45 mg.h/L. The PKNCA-derived AUC0-24 in the corresponding virtual stratum (HIV- / Oral) is presented above for cross-check; the stratum-median should be within the 20% tolerance window the skill specifies because the virtual cohort's dose distribution spans the same 10-20 mg/kg range as the trial and is dominated by 15-20 mg/kg subjects.
+The simulated AUC for the 12 kg / 2.4 yr / HIV- / Oral / 17.7 mg/kg target case is recovered analytically as `Dose * F / CL = 212 mg * 1 / 4.70 L/h = 45.1 mg.h/L`, matching the Table 4 observed value of 45 mg.h/L. The PKNCA-derived AUC0-24 in the corresponding virtual stratum (HIV- / Oral) is presented above for cross-check; the stratum-median should be within the package's standard 20% tolerance window because the virtual cohort's dose distribution spans the same 10-20 mg/kg range as the trial and is dominated by 15-20 mg/kg subjects.
 
 ```{r table-4-comparison}
 typical_summary <- sim |>
@@ -284,4 +297,4 @@ knitr::kable(published, caption = "Cross-check of model recovery against Denti 2
 - **Additive residual error is fixed at 20% of the LLOQ (0.0160 mg/L).** Per Table 2 footnote c, the additive error estimate hit the stipulated lower boundary of 20% of LLOQ (0.0160 mg/L) and was fixed to this value. The model wraps `addSd` in `fixed(...)` to preserve this provenance.
 - **Allometric exponents 0.75 (CL parameters) and 1 (volume parameters) are fixed.** Per Methods, Population PK model development paragraph (Anderson and Holford 2008 convention). The model wraps both `allo_cl` and `e_wt_vc_vp` in `fixed(...)`.
 - **NGT effect is applied only to absorption lag time.** Per Table 2 the NGT effect was retained only on Tlag (not on bioavailability or ka). Denti 2018 Results 'Pharmacokinetic model' paragraph 2 confirms "no significant effect on bioavailability was detected when either the tablet was crushed or an NGT was used."
-- **Virtual cohort weight-for-age is approximated.** The original Denti 2018 cohort drew on a WHO weight-for-age-for-TB-children model (reference 49 in the paper, not on disk). The virtual cohort above uses a simple `WT = 2 * age_yr + 8.5` heuristic with Gaussian noise to span the published 5.88-21.8 kg range; the validation does not depend on the exact weight-for-age shape because the per-subject (WT, age) pair drives the typical-value CL prediction directly through the model's covariate algebra.
+- **Virtual cohort weight-for-age is approximated.** The original Denti 2018 cohort drew on a WHO weight-for-age-for-TB-children model (reference 49 in the paper, not available when this model was built). The virtual cohort above uses a simple `WT = 2 * age_yr + 8.5` heuristic with Gaussian noise to span the published 5.88-21.8 kg range; the validation does not depend on the exact weight-for-age shape because the per-subject (WT, age) pair drives the typical-value CL prediction directly through the model's covariate algebra.

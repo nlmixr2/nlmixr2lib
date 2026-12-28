@@ -24,18 +24,18 @@ library(ggplot2)
 * Description: `r rxode2::rxode(readModelDb("Biliouris_2018_nusinersen"))$description`
 * Article: <https://doi.org/10.1002/psp4.12323>
 
-The on-disk source is the paper's simulation NONMEM control stream
+The available source is the paper's simulation NONMEM control stream
 (`$PROBLEM SMA MONKEY`, `$SIMULATION (12345678) ONLYSIM
 SUBPROBLEM=1000`). All `$THETA`, `$OMEGA`, and `$SIGMA` entries carry
 the `FIX` flag, so every value in the packaged `ini()` block is wrapped
 in `fixed()`. See "Assumptions and deviations" below for the paper-text
-sections not on disk with the control stream.
+sections not available with the control stream.
 
 # Population
 
 The Biliouris 2018 model was originally fitted to cynomolgus-monkey
 plasma and CNS-tissue data (the `$PROBLEM` tag "SMA MONKEY" identifies
-the fit dataset). The on-disk simulation control stream then re-uses
+the fit dataset). The simulation control stream then re-uses
 the monkey-fit parameter estimates for a paediatric-human extrapolation:
 volumes are linearly weight-scaled from a 2.8 kg reference, rate
 constants use a slight `(WT/2.8)^(-0.08)` scaling, and the CSF
@@ -43,7 +43,7 @@ physiological volume `V_CSF` is overridden by a stepwise age function
 that matches human paediatric CSF anatomy (120, 130, 135, 140 mL for
 age classes < 0.25, 0.25 to < 0.5, 0.5 to < 1, 1 to < 2 years; adult
 reference 150 mL). Full baseline demographics for the fitted monkey
-cohort are not on disk with the supplementary simulation stream; refer
+cohort are not included with the supplementary simulation stream; refer
 to Biliouris 2018 main text Methods and Table 1 (published in CPT
 Pharmacometrics Syst Pharmacol) for `n_subjects`, age, and sex
 distributions.
@@ -59,7 +59,7 @@ str(mod_fun()$population, max.level = 1)
 # Source trace
 
 Every value below is traced to the paper's simulation NONMEM control
-stream (on disk as `PMID_30043511.pdf`, five pages containing the
+stream (a five-page PDF containing the
 `$PROBLEM SMA MONKEY` model verbatim). The full `$THETA(k) FIX` /
 `$OMEGA k FIX` label is repeated as the in-file comment on each `ini()`
 entry.
@@ -68,10 +68,10 @@ entry.
 |--------------------|-------|-----------------|
 | `V1 = 150 mL` (CSF adult) | `lv_csf = fixed(log(150))` | `$THETA(1) 150 FIX ; (1. V1) mL` |
 | `V2 = 937 mL` (plasma) | `lv_plasma = fixed(log(937))` | `$THETA(2) 937 FIX ; (2. V2) mL` |
-| `V3 = 1.91 mL` (cervical SC) | `lv_cerv = fixed(log(1.91))` | `$THETA(3) 1.91 FIX ; (3. V3) mL` |
+| `V3 = 1.91 mL` (cervical SC) | `lv_spinal_cord_cervical = fixed(log(1.91))` | `$THETA(3) 1.91 FIX ; (3. V3) mL` |
 | `V4 = 53.8 mL` (brain) | `lv_brain = fixed(log(53.8))` | `$THETA(4) 53.8 FIX ; (4. V4) mL` |
-| `V6 = 1.08 mL` (lumbar SC) | `lv_lumb = fixed(log(1.08))` | `$THETA(20) 1.08 FIX ; (20. V6) mL` |
-| `V8 = 1.52 mL` (thoracic SC) | `lv_thor = fixed(log(1.52))` | `$THETA(25) 1.52 FIX ; (25. V8) mL` |
+| `V6 = 1.08 mL` (lumbar SC) | `lv_spinal_cord_lumbar = fixed(log(1.08))` | `$THETA(20) 1.08 FIX ; (20. V6) mL` |
+| `V8 = 1.52 mL` (thoracic SC) | `lv_spinal_cord_thoracic = fixed(log(1.52))` | `$THETA(25) 1.52 FIX ; (25. V8) mL` |
 | `V9 = 2.11 mL` (pons) | `lv_pons = fixed(log(2.11))` | `$THETA(28) 2.11 FIX ; (28. V9) mL` |
 | `K12 = 0.0891 1/h` (CSF -> plasma) | `lk_csf_plasma` | `$THETA(9) 0.0891 FIX ; (9. K12)` |
 | `K20 = 0.206 1/h` (plasma elim) | `lkel` | `$THETA(10) 0.206 FIX ; (10. K20)` |
@@ -310,11 +310,11 @@ nca_res$result |>
 
 # Assumptions and deviations
 
-- **On-disk source is the simulation control stream, not the full paper text.**
-  The five-page PDF on file contains only the `$PROBLEM SMA MONKEY`
+- **The available source is the simulation control stream, not the full paper text.**
+  The five-page PDF contains only the `$PROBLEM SMA MONKEY`
   simulation model (`$SIMULATION (12345678) ONLYSIM SUBPROBLEM=1000`)
   with every `$THETA`, `$OMEGA`, and `$SIGMA` value carrying the
-  `FIX` flag. All packaged values are traced verbatim to the on-disk
+  `FIX` flag. All packaged values are traced verbatim to that
   block. Baseline demographics for the fitted monkey cohort, the
   paper's narrative Methods, and any published NCA comparison values
   live in Biliouris 2018 main text (CPT PSP 2018;7(9):581-592) and

@@ -71,7 +71,7 @@ entry in `inst/modeldb/specificDrugs/Jian_2025_peginterferon_alfa_2b.R`. The
 table below collects the whole final model in one place. All values come from
 the **"Final model"** block of Jian 2025 Table 2 unless noted.
 
-The paper's Supporting Information is on disk and is load-bearing here:
+The paper's Supporting Information was available and is load-bearing here:
 **Data S2** (`PSP4-14-2014-s002.docx`) is the complete final-model **NONMEM
 control stream**, and **Data S1** (`PSP4-14-2014-s001.docx`) holds the
 covariate-screening Table S1 and Figures S1-S9. The control stream settles
@@ -91,7 +91,7 @@ reported variability percentages. Each is flagged below and detailed under
 | `lcl` (CL/F) | 0.136 L/h | Table 2, RSE 5.3%, bootstrap 95% CI 0.124-0.148 |
 | `lvc` (V/F) | 2.95 L | Table 2, RSE 1.2%, bootstrap 95% CI 2.90-2.96 |
 | `lka` (ka, healthy) | 0.0101 1/h | Table 2, RSE 10.7%, bootstrap 95% CI 0.0082-0.0119 |
-| `lrbase` (R0) | 0.328 ug/L | Table 2, RSE 25.3%, bootstrap 95% CI 0.255-0.474 |
+| `lrbase_target` (R0) | 0.328 ug/L | Table 2, RSE 25.3%, bootstrap 95% CI 0.255-0.474 |
 | `lkint` (kint) | 0.0827 1/h | Table 2, RSE 10.5%, bootstrap 95% CI 0.0706-0.0999 |
 | `lkdeg` (kdeg) | 0.544 1/h **FIXED** | Table 2 + footnote (a): fixed to the Besremi (ropeginterferon alfa-2b) popPK result, reference [1] |
 | `lkd` (KD) | 0.0493 ug/L **FIXED** | Table 2 + footnote (b): fixed from the healthy-subject model |
@@ -746,8 +746,8 @@ tibble::tibble(
 - **Table 1 validation-cohort sex percentages are transposed** (printed as
   Male 84 (27.0%) / Female 31 (73.0%), but 84/115 = 73.0%). This affects only
   the held-out external-validation cohort description, not the model.
-- **Supplement.** Data S1-S3 were retrieved from the Europe PMC
-  `supplementaryFiles` endpoint for PMC12706394 and are the source of the
+- **Supplement.** Data S1-S3 are published with the open-access article
+  (PMC12706394) and are the source of the
   three corrections above. Data S3 (`PSP4-14-2014-s003.csv`) is a
   single-subject example dataset, not the analysis dataset, so no
   subject-level distribution could be recovered from it; the virtual cohorts

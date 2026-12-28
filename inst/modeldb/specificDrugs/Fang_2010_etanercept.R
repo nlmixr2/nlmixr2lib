@@ -60,25 +60,25 @@ Fang_2010_etanercept <- function() {
     lcl   <- log(0.168);  label("Apparent clearance CL/F at SEXF = 1, MULTI_DOSE_PT = 0 (L/h)") # Fang 2010 Table 3: CL/F = 0.168 L/h (female-typical, single-dose reference)
     lvc   <- log(15.5);   label("Apparent central volume V/F (L)")                            # Fang 2010 Table 3: V/F = 15.5 L
     ltlag <- log(1.03);   label("Absorption lag time Tlag (h)")                               # Fang 2010 Table 3: Tlag = 1.03 h
-    lfdepot <- fixed(log(1)); label("Bioavailability F at MULTI_DOSE_PT = 0 (1 as SC reference)") # SC route - apparent CL/F and V/F absorb the unidentifiable absolute F; the multi-dose effect on F is captured by e_multi_dose_pt_f below.
+    lfdepot <- fixed(log(1)); label("Bioavailability F at MULTI_DOSE_PT = 0; 1 as SC reference (fraction)") # SC route - apparent CL/F and V/F absorb the unidentifiable absolute F; the multi-dose effect on F is captured by e_multi_dose_pt_f below.
 
     # Covariate effects (Fang 2010 Table 3 final-model thetas).
-    e_sexf_cl       <- 0.655; label("Multiplicative male-vs-female CL/F ratio (applied as ratio^(1 - SEXF))")             # Fang 2010 Table 3: theta_Gender for CL/F = 0.655 (paper Gender = 1 - SEXF)
-    e_multi_dose_pt_f <- 0.674; label("Multiplicative multi-dose-phase F ratio (applied as ratio^MULTI_DOSE_PT)")           # Fang 2010 Table 3: theta_M for F = 0.674
+    e_sexf_cl       <- 0.655; label("Multiplicative male-vs-female CL/F ratio; applied as ratio^(1 - SEXF) (unitless)")             # Fang 2010 Table 3: theta_Gender for CL/F = 0.655 (paper Gender = 1 - SEXF)
+    e_multi_dose_pt_f <- 0.674; label("Multiplicative multi-dose-phase F ratio; applied as ratio^MULTI_DOSE_PT (unitless)")           # Fang 2010 Table 3: theta_M for F = 0.674
 
     # ----------------------------------------------------------------------
     # Inter-individual variability - Fang 2010 Table 3 reports IIV as %CV.
     # Translate to log-normal variance: omega^2 = log(CV^2 + 1).
     #   CL/F  33.3% CV -> log(0.333^2 + 1) = 0.1052
-    #   V/F   42.7% CV -> log(0.427^2 + 1) = 0.1676
+    #   V/F   42.7% CV -> log(0.427^2 + 1) = 0.1675
     #   Ka    55.6% CV -> log(0.556^2 + 1) = 0.2694
-    #   Tlag  81.8% CV -> log(0.818^2 + 1) = 0.5121
+    #   Tlag  81.8% CV -> log(0.818^2 + 1) = 0.5123
     # No block correlations are reported in Fang 2010 Table 3.
     # ----------------------------------------------------------------------
     etalka  ~ 0.2694   # Fang 2010 Table 3: IIV Ka 55.6% CV
     etalcl  ~ 0.1052   # Fang 2010 Table 3: IIV CL/F 33.3% CV
-    etalvc  ~ 0.1676   # Fang 2010 Table 3: IIV V/F 42.7% CV
-    etaltlag ~ 0.5121  # Fang 2010 Table 3: IIV Tlag 81.8% CV (SE 74.4% per Table 3)
+    etalvc  ~ log(1 + 0.427^2)  # Fang 2010 Table 3: IIV V/F 42.7% CV
+    etaltlag ~ log(1 + 0.818^2)  # Fang 2010 Table 3: IIV Tlag 81.8% CV (SE 74.4% per Table 3)
 
     # ----------------------------------------------------------------------
     # Residual error - Fang 2010 Table 3 combined proportional + additive.

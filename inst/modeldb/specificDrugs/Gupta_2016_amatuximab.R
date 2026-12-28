@@ -65,11 +65,11 @@ Gupta_2016_amatuximab <- function() {
     lq    <- log(0.0147); label("Intercompartmental clearance Q (L/h)")                             # Gupta 2016 Table 2
     lvp   <- log(2.62);   label("Peripheral volume of distribution Vp (L)")                         # Gupta 2016 Table 2
     lvmax <- log(0.173);  label("Maximum rate of saturable (target-mediated) elimination Vmax (mg/h)")  # Gupta 2016 Table 2
-    lkm   <- log(0.790);  label("Michaelis-Menten constant Km (mg/L = ug/mL)")                      # Gupta 2016 Table 2 (790 ng/mL converted)
+    lkm   <- log(0.790);  label("Michaelis-Menten constant Km (mg/L)")                      # Gupta 2016 Table 2 (790 ng/mL converted)
 
     # Covariate effects
     e_wt_vc  <- 0.597; label("Power exponent for body weight on Vc (unitless)")                     # Gupta 2016 Table 2 (ThetaWGT)
-    e_ada_cl <- 1.49;  label("Multiplicative effect on CL for ADA titer > 64 (unitless factor)")    # Gupta 2016 Table 2 (ThetaADA)
+    e_ada_cl <- 1.49;  label("Multiplicative effect on CL for ADA titer > 64 (unitless)")    # Gupta 2016 Table 2 (ThetaADA)
 
     # Inter-individual variability. Paper reports CV% (Table 2 column header
     # "Inter-individual variability (CV %)"), converted to log-normal variance
@@ -85,7 +85,7 @@ Gupta_2016_amatuximab <- function() {
 
     # Residual variability (Gupta 2016 Table 2). Additive part fixed to 1/4 of
     # the LLOQ (98 ng/mL / 4 = 24.5 ng/mL = 0.0245 ug/mL).
-    propSd <- 0.339;         label("Proportional residual error (CV fraction)")  # Gupta 2016 Table 2
+    propSd <- 0.339;         label("Proportional residual error; CV fraction (fraction)")  # Gupta 2016 Table 2
     addSd  <- fixed(0.0245); label("Additive residual error (ug/mL)")            # Gupta 2016 Table 2 (24.5 ng/mL FIXED = 0.0245 ug/mL)
   })
 

@@ -129,8 +129,8 @@ intervals anywhere.
 | `RENALIMP` covariate | "Renal Impairment" | 0 | 1 | n/a | Methods 2.3, Results 3.1 |
 | Residual error form | Equation 7 | not reported | not reported | not reported | Methods 2.3 |
 
-The equations are vector graphics in the published PDF and are dropped by
-markdown conversion (they appear as `formula-not-decoded`). They were recovered
+The equations are vector graphics in the published PDF and do not survive
+ordinary plain-text extraction of the PDF. They were recovered
 with `pdftotext -layout` and independently cross-checked against the arrow
 topology of Figure 2, which shows K_P,IM and K_C,IM feeding GS-704277 from the
 peripheral and central remdesivir pools respectively, K_P,NUC and K_C,NUC
@@ -170,14 +170,12 @@ arms <- tibble::tibble(
 
 make_events <- function(tmax_sim, id) {
   dose <- rxode2::et(amt = C0, cmt = "central")
-  # Observations are placed on the ENDPOINT compartment `Cc`. For this model
-  # that is correct rather than the pattern-2 anti-pattern: `Cc` is a declared
-  # endpoint (`Cc ~ add(addSd) + prop(propSd)`), so rxode2 already owns a
-  # compartment slot for it and nothing is renumbered. rxode2 returns all
-  # three observables as columns at those rows.
-  rxode2::et(dose, seq(0, tmax_sim, length.out = 4000), cmt = "Cc") |>
+  # Observations sit on the `central` ODE state with dvid = 1 (Cc, the first
+  # of the model's three `~` lines). rxode2 returns all three observables as
+  # columns at those rows.
+  rxode2::et(dose, seq(0, tmax_sim, length.out = 4000), cmt = "central") |>
     as.data.frame() |>
-    dplyr::mutate(id = id)
+    dplyr::mutate(id = id, dvid = ifelse(evid == 0L, 1L, NA_integer_))
 }
 ```
 
@@ -206,15 +204,13 @@ sim <- dplyr::bind_rows(lapply(seq_len(nrow(arms)), solve_arm))
 sim$arm <- factor(sim$arm, levels = arms$arm)
 ```
 
-Observation rows above carry `cmt = "Cc"`. For a model whose observables are
-*declared endpoints* that is legitimate and not the compartment-renumbering
-anti-pattern: rxode2 already owns a slot for `Cc`, so nothing is injected. It
-is also the only form that works here -- with three endpoints, an observation
-row on an ODE state (`cmt = "central"`) or carrying only a `dvid` is rejected
-with `'dvid'->'cmt' on observation record ... undefined compartment`. The guard
-below turns that reasoning into a mechanical check rather than a claim: if a
-slot had been injected ahead of the ODE states, the dose would no longer land
-in `central` and all six state columns would not survive.
+Observation rows above sit on the `central` ODE state with `dvid = 1`. With
+three declared endpoints the `dvid` is required: a state `cmt` without one is
+rejected with `'dvid'->'cmt' on observation record ... undefined compartment`.
+Naming an ODE state rather than an observable keeps rxode2 from injecting an
+observable slot. The guard below makes that a mechanical check rather than a
+claim: if a slot had been injected ahead of the ODE states, the dose would no
+longer land in `central` and all six state columns would not survive.
 
 ```{r no-renumbering-guard}
 stopifnot(
@@ -446,9 +442,8 @@ ratio_cmp |>
 
 ```{r assertions}
 # Everything asserted here is DETERMINISTIC: neither model carries IIV, so
-# there is no cohort draw and no thread-count sensitivity (pattern 12 of
-# known-vignette-failure-patterns.md does not apply). The tolerances below are
-# therefore sized for DIGITISATION error in reading the published panels
+# there is no cohort draw and no thread-count sensitivity. The tolerances below
+# are therefore sized for DIGITISATION error in reading the published panels
 # (roughly +/- 15% on a peak time), not for simulation noise.
 
 # 1. Structural: every metabolite peak time reproduces its published panel.
@@ -514,8 +509,8 @@ knitr::kable(
 
 - **No inter-individual variability is carried.** Methods 2.3 declares
   lognormal random effects on all parameters, but no variance, SD or CV% is
-  reported for any parameter, and the EuropePMC supplementary bundle for
-  PMC11982744 contains only the six publisher figure files. Inventing variances
+  reported for any parameter, and the only files deposited with
+  PMC11982744 are the six publisher figure files. Inventing variances
   is not permitted, so both models are typical-value only. The etas are omitted
   rather than written as `~ fixed(0)`, because a zero-variance diagonal makes
   OMEGA singular and breaks rxSolve's Cholesky sampler.
@@ -558,8 +553,7 @@ knitr::kable(
 
 - **Digitised comparison values.** Every "published" number compared against in
   this vignette was read on-screen from the publisher's native-resolution
-  figure files (obtained from the EuropePMC `supplementaryFiles` bundle for
-  PMC11982744), because Zhang 2025 tabulates no NCA or peak values. Peak times
+  figure files (deposited with PMC11982744), because Zhang 2025 tabulates no NCA or peak values. Peak times
   carry roughly +/- 15% uncertainty from gridline resolution and peak heights
   somewhat more; the assertion tolerances are sized accordingly.
 

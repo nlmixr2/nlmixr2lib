@@ -1,0 +1,12 @@
+names:
+- cdk0
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  cdk0: initial expression of each CDK isoform in a cell-cycle systems model.
+example_models:
+- Zhang_2025_abemaciclib_qsp.R
+- Zhang_2026_ribociclib_qsp.R
+gloss: canonical initial expression of each CDK isoform in a cell-cycle systems model,
+  Zhang 2025 and Zhang 2026 models
+section: Parameters shared within one model lineage

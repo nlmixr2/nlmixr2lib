@@ -3,6 +3,7 @@ Mohamed_2012_gentamicin <- function() {
   reference <- "Mohamed AF, Nielsen EI, Cars O, Friberg LE. Pharmacokinetic-pharmacodynamic model for gentamicin and its adaptive resistance with predictions of dosing schedules in newborn infants. Antimicrob Agents Chemother. 2012 Jan;56(1):179-188. doi:10.1128/AAC.00694-11. Model differential equations (Eqs 1-7), Figure 1 schematic, and final-model parameter estimates (Table 1) are in the main text."
   vignette <- "Mohamed_2012_gentamicin"
   units <- list(time = "h", dosing = "mg/L", concentration = "mg/L")
+  dosing <- "cgent"
 
   # paper-mechanistic states (bacterial populations, adaptive-resistance
   # binding states, and the in-vitro flask gentamicin concentration);
@@ -16,6 +17,8 @@ Mohamed_2012_gentamicin <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("emax0")
+
   compartmentData <- list(
     bact_growing = list(
       analyte = "Escherichia coli ATCC 25922 (drug-susceptible)",
@@ -57,9 +60,9 @@ Mohamed_2012_gentamicin <- function() {
 
   ini({
     # --- Bacterial population dynamics (Table 1) -----------------------------
-    kgrowth <- 2.00          ; label("Rate constant of bacterial growth (1/h)")                              # Table 1: k_growth = 2.00 (95% CI 1.89-2.27)
+    kgrow <- 2.00          ; label("Rate constant of bacterial growth (1/h)")                              # Table 1: k_growth = 2.00 (95% CI 1.89-2.27)
     kdeath  <- fixed(0.179)  ; label("Rate constant of natural bacterial death (1/h)")               # Table 1: k_death = 0.179 (fix; from Nielsen 2007 / ref 36)
-    bp      <- 2.09e6        ; label("Breakpoint total bacteria for k_SR > 0 (CFU/mL)")                     # Table 1: BP = 2.09e6 (95% CI 1.01e6-3.32e6)
+    bpr      <- 2.09e6        ; label("Breakpoint total bacteria for k_SR > 0 (CFU/mL)")                     # Table 1: BP = 2.09e6 (95% CI 1.01e6-3.32e6)
     bmax    <- 8.26e8        ; label("Stationary-phase total bacterial count B_max (CFU/mL)")               # Table 1: B_max = 8.26e8 (95% CI 6.18e8-11.10e8)
 
     # --- Gentamicin Emax model on the susceptible compartment (Table 1) ------
@@ -68,8 +71,8 @@ Mohamed_2012_gentamicin <- function() {
 
     # --- Adaptive-resistance binding model (Table 1) -------------------------
     ar50    <- 0.113         ; label("AR_on value at which E_max is reduced by 50% (unitless)")             # Table 1: AR_50 = 0.113 (95% CI 0.0983-0.146)
-    kon     <- 0.0426        ; label("Rate constant for development of adaptive resistance (L/(mg*h))")     # Table 1: k_on = 0.0426 (95% CI 0.0376-0.0478)
-    koff    <- fixed(0.0139) ; label("Rate constant for return to susceptibility (1/h; ~50 h half-life)") # Table 1: k_off = 0.0139 (fix; ln(2)/0.0139 ~= 49.9 h)
+    k_resistance_on     <- 0.0426        ; label("Rate constant for development of adaptive resistance (L/(mg*h))")     # Table 1: k_on = 0.0426 (95% CI 0.0376-0.0478)
+    k_resistance_off    <- fixed(0.0139) ; label("Rate constant for return to susceptibility; ~50 h half-life (1/h)") # Table 1: k_off = 0.0139 (fix; ln(2)/0.0139 ~= 49.9 h)
 
     # --- Initial bacterial inoculum (typical value used in the paper's predictions) ---
     s0      <- 4.83e5        ; label("Initial susceptible-bacteria inoculum S(0) (CFU/mL)")                 # Methods: avg of all experimental start inocula 4.83e5; predictions used this value
@@ -84,10 +87,10 @@ Mohamed_2012_gentamicin <- function() {
     # phase-2 (terminal) value; override `lkel` at rxSolve() time for
     # static experiments (e.g. `params = c(lkel = log(1e-12))`) or
     # split the simulation around the 4-h flow-rate switch (see vignette).
-    lkel    <- fixed(log(0.037)) ; label("Log first-order gentamicin elimination from in-vitro flask (1/h;, dynamic phase-2 default)") # Methods: ke = 0 (static); 0.33 then 0.037 /h (dynamic in-vitro kinetic system, switched at 4 h)
+    lkel    <- fixed(log(0.037)) ; label("Log first-order gentamicin elimination from in-vitro flask; dynamic phase-2 default (1/h)") # Methods: ke = 0 (static); 0.33 then 0.037 /h (dynamic in-vitro kinetic system, switched at 4 h)
 
     # --- Residual error (additive on natural-log CFU/mL scale) ---------------
-    addSd   <- 1.69          ; label("Additive residual SD on ln(CFU/mL) scale (static experiments; see vignette for RE_dynamic and RRE)") # Table 1: RE_static = 1.69 (95% CI 1.52-1.83); RE_dynamic = 2.80 and RRE = 0.618 also reported but not encoded here
+    addSd   <- 1.69          ; label("Additive residual SD on ln(CFU/mL) scale; static experiments; see vignette for RE_dynamic and RRE (unitless)") # Table 1: RE_static = 1.69 (95% CI 1.52-1.83); RE_dynamic = 2.80 and RRE = 0.618 also reported but not encoded here
   })
 
   model({
@@ -107,19 +110,19 @@ Mohamed_2012_gentamicin <- function() {
     #    else 0. beta is derived from the steady-state identity
     #    B_max = (k_growth - k_death) / beta.
     total_bact <- bact_growing + bact_resting
-    beta <- (kgrowth - kdeath) / bmax
-    ksr  <- beta * total_bact * (total_bact > bp)
+    beta <- (kgrow - kdeath) / bmax
+    ksr  <- beta * total_bact * (total_bact > bpr)
 
     # 4. Bacterial population ODEs (Eqs 1 + 5: drug acts only on S; no
     #    transfer R -> S, paper fixed k_RS = 0).
-    d/dt(bact_growing) <- (kgrowth - kdeath - ksr - drug) * bact_growing
+    d/dt(bact_growing) <- (kgrow - kdeath - ksr - drug) * bact_growing
     d/dt(bact_resting) <- ksr * bact_growing - kdeath * bact_resting
 
     # 5. Adaptive-resistance binding model (Eqs 6-7). Gentamicin drives
     #    transfer from ar_off to ar_on at rate kon * cgent * ar_off; the
     #    reverse first-order rate koff drives return to susceptibility.
-    d/dt(ar_off) <- -kon * cgent * ar_off + koff * ar_on
-    d/dt(ar_on)  <- +kon * cgent * ar_off - koff * ar_on
+    d/dt(ar_off) <- -k_resistance_on * cgent * ar_off + k_resistance_off * ar_on
+    d/dt(ar_on)  <- +k_resistance_on * cgent * ar_off - k_resistance_off * ar_on
 
     # 6. Gentamicin concentration in the in-vitro flask (paper Methods).
     #    The user adds gentamicin to cgent via dosing events; kel is set

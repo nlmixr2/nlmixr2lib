@@ -16,12 +16,14 @@ Beijer_2026_cloxacillin <- function() {
     "above target."
   )
   reference <- paste(
-    "Beijer G, Wallander K, Soderquist B, Giske CG, Breuer O, Eriksen J, Eliasson E.",
-    "Optimizing cloxacillin prophylaxis in hip and knee arthroplasty based on population",
-    "pharmacokinetics of unbound plasma concentrations.",
-    "J Antimicrob Chemother. 2026. doi:10.1093/jac/dkag116.",
-    "All parameter values are from Table S2 of the Supplementary Material; the protein-binding",
-    "equation is Supplementary Material Eq. 1 and the model schematic is Figure S1."
+    "Beijer G, Wallander K, Soderquist B, Giske CG, Breuer O, Eriksen J,",
+    "Eliasson E. Optimizing cloxacillin prophylaxis in hip and knee",
+    "arthroplasty based on population pharmacokinetics of unbound plasma",
+    "concentrations. J Antimicrob Chemother. 2026;81(5):dkag116.",
+    "doi:10.1093/jac/dkag116. All parameter values are from Table S2 of the",
+    "Supplementary Material; the protein-binding equation is Supplementary",
+    "Material Eq. 1 and the model schematic is Figure S1.",
+    sep = " "
   )
   vignette <- "Beijer_2026_cloxacillin"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
@@ -247,8 +249,8 @@ Beijer_2026_cloxacillin <- function() {
     # HPLC-MS/MS assays over different analytical ranges, so the two
     # magnitudes differ.
     # ------------------------------------------------------------------
-    expSd      <- 0.24; label("Log-scale additive residual SD for unbound cloxacillin, the Cc output (log units)")  # Table S2: a(unbound) = 0.24 (RSE 4.4%), bootstrap median 0.24 (0.20-0.27); epsilon-shrinkage 19.5%
-    expSd_Ctot <- 0.19; label("Log-scale additive residual SD for total cloxacillin (log units)")                    # Table S2: a(total) = 0.19 (RSE 4.6%), bootstrap median 0.19 (0.16-0.22)
+    expSd      <- 0.24; label("Log-scale additive residual SD for unbound cloxacillin, the Cc output; log units (unitless)")  # Table S2: a(unbound) = 0.24 (RSE 4.4%), bootstrap median 0.24 (0.20-0.27); epsilon-shrinkage 19.5%
+    expSd_Ctot <- 0.19; label("Log-scale additive residual SD for total cloxacillin; log units (unitless)")                    # Table S2: a(total) = 0.19 (RSE 4.6%), bootstrap median 0.19 (0.16-0.22)
   })
 
   model({

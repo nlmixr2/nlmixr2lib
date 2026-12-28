@@ -21,11 +21,12 @@ Bulitta_2010_colistin_PAO1 <- function() {
   # in `depends` marks them as model inputs so the canonical-covariate
   # register check does not apply (they are documented in covariateData
   # below for provenance).
-  depends <- c("Ccolistin", "Ccations")
+  depends <- c("CONC_COLISTIN_MGL", "CONC_DIVALENT_CATION_UM")
 
   # Paper-mechanistic compartment names; declared so checkModelConventions()
   # accepts the non-canonical roles.
   paper_specific_compartments <- c("bact_slag", "bact_s", "bact_i", "bact_r", "signal")
+  paper_specific_parameters <- c("lk2r")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -65,7 +66,7 @@ Bulitta_2010_colistin_PAO1 <- function() {
   )
 
   covariateData <- list(
-    Ccolistin = list(
+    CONC_COLISTIN_MGL = list(
       description = "Colistin concentration in growth medium",
       units = "mg/L",
       type = "continuous",
@@ -73,7 +74,7 @@ Bulitta_2010_colistin_PAO1 <- function() {
       notes = "Static concentration in supplemented LB broth held constant over the 24 h experiment (the in vitro PD design supplies colistin once at t = 0 and replication of the experiments confirmed negligible degradation; the paper's Discussion notes 'drug degradation was not the primary reason for the inoculum effect of colistin'). PAO1 was studied at 11 colistin concentrations up to 256 mg/L (64x the LB-broth MIC of 4 mg/L). In-vitro experimental input -- not in inst/references/covariate-columns.md (the canonical register is for human pop-PK covariates and does not apply to this in-vitro PD model).",
       source_name = "Ccolistin (Bulitta 2010 Methods, paragraph on Time-kill experiments)"
     ),
-    Ccations = list(
+    CONC_DIVALENT_CATION_UM = list(
       description = "Sum of Mg2+ and Ca2+ molar concentration in the growth medium",
       units = "umol/L",
       type = "continuous",
@@ -110,29 +111,29 @@ Bulitta_2010_colistin_PAO1 <- function() {
     # See model() block for the back-conversion VGmax_X = kg_low_X *
     # CFUm and CFUm = POPmax * kd / (kg_low_S - kd).
     t12_kg_low_s <- 22.2
-    label("Susceptible-population low-density growth half-life (min; t1/2(kg,low CFU)_S)")  # Bulitta 2010 Table 1, P. aeruginosa PAO1 / NONMEM
+    label("Susceptible-population low-density growth half-life; t1/2(kg,low CFU)_S (min)")  # Bulitta 2010 Table 1, P. aeruginosa PAO1 / NONMEM
     t12_kg_low_i <- 28.7
-    label("Intermediate-population low-density growth half-life (min; t1/2(kg,low CFU)_I)")  # Bulitta 2010 Table 1
+    label("Intermediate-population low-density growth half-life; t1/2(kg,low CFU)_I (min)")  # Bulitta 2010 Table 1
     t12_kg_low_r <- 62.4
-    label("Least-susceptible-population low-density growth half-life (min; t1/2(kg,low CFU)_R)")  # Bulitta 2010 Table 1
+    label("Least-susceptible-population low-density growth half-life; t1/2(kg,low CFU)_R (min)")  # Bulitta 2010 Table 1
 
     # Natural death rate constant -- FIXED at the literature value
     # from Meagher et al. (ref 45) for a constant-drug-concentration
     # static time-kill setup; this anchors the equilibrium that
     # defines POPmax via VGmax_S = POPmax * kd.
     kd_nat <- fixed(0.3)
-    label("First-order natural death rate constant (1/h; kd; Meagher 2004 ref 45)")  # Bulitta 2010 Table 1 footnote (a)
+    label("First-order natural death rate constant; kd; Meagher 2004 ref 45 (1/h)")  # Bulitta 2010 Table 1 footnote (a)
 
     # Growth-lag half-life: cells start in bact_slag (no growth, no
     # natural death) and transit to bact_s at rate klag = ln(2)/t12.
     t12_klag <- 1.31
-    label("Growth-lag half-life (h; t1/2(klag); klag = ln(2)/t12_klag)")  # Bulitta 2010 Table 1, NONMEM column
+    label("Growth-lag half-life; t1/2(klag); klag = ln(2)/t12_klag (h)")  # Bulitta 2010 Table 1, NONMEM column
 
     # Maximum population size (would-be plateau without signal-mol
     # inhibition); footnote (c): the observed plateau is approximately
     # POPmax * (1 - ImaxRep).
     log10_popmax <- 9.59
-    label("log10 maximum population size (log10 CFU/mL; POPmax without signal inhibition)")  # Bulitta 2010 Table 1, NONMEM column
+    label("log10 maximum population size; POPmax without signal inhibition (log10 CFU/mL)")  # Bulitta 2010 Table 1, NONMEM column
 
     # =============================================================
     # Initial inoculum and subpopulation fractions
@@ -141,15 +142,15 @@ Bulitta_2010_colistin_PAO1 <- function() {
     # user can override at simulation time via the dataset to reproduce
     # the 10^4, 10^8, and 10^9 inocula reported in Table 1.
     log10_cfu0 <- 6.17
-    label("log10 initial inoculum (log10 CFUo; default = 10^6-class inoculum value, PAO1 NONMEM)")  # Bulitta 2010 Table 1, Log10 CFUo,6 / NONMEM
+    label("log10 initial inoculum; log10 CFUo; default = 10^6-class inoculum value, PAO1 NONMEM (log10 CFU/mL)")  # Bulitta 2010 Table 1, Log10 CFUo,6 / NONMEM
 
     # Fractions of the inoculum that are intermediate / least-susceptible.
     # Footnote-cited interpretation: I and R fractions held constant
     # across CFUo levels (see paper Results paragraph 7 + Discussion).
     log10_fr_i <- -3.43
-    label("log10 intermediate-population fraction of initial inoculum (unitless; Log10 FrI)")  # Bulitta 2010 Table 1
+    label("log10 intermediate-population fraction of initial inoculum; Log10 FrI (unitless)")  # Bulitta 2010 Table 1
     log10_fr_r <- -7.19
-    label("log10 least-susceptible-population fraction of initial inoculum (unitless; Log10 FrR)")  # Bulitta 2010 Table 1
+    label("log10 least-susceptible-population fraction of initial inoculum; Log10 FrR (unitless)")  # Bulitta 2010 Table 1
 
     # =============================================================
     # Signal molecules (the 'inoculum effect' driver)
@@ -159,13 +160,13 @@ Bulitta_2010_colistin_PAO1 <- function() {
     # d/dt(signal) is parameterised so that at steady state the signal
     # molecule numerical value equals CFUALL.
     log10_fr_sig <- -1.89
-    label("log10 initial signal-molecule concentration relative to inoculum (ml/CFU; Log10 FrSig)")  # Bulitta 2010 Table 1, NONMEM column
+    label("log10 initial signal-molecule concentration relative to inoculum; Log10 FrSig (mL/CFU)")  # Bulitta 2010 Table 1, NONMEM column
     # IC50: signal-molecule concentration at which Imax (kill and rep)
     # is halved.
     log10_ic50_sig <- 6.17
-    label("log10 signal-molecule concentration for 50% maximal inhibition (Log10 IC50)")  # Bulitta 2010 Table 1, NONMEM column
+    label("log10 signal-molecule concentration for 50% maximal inhibition; Log10 IC50 (not stated)")  # Bulitta 2010 Table 1, NONMEM column
     t12_kdeg <- 0.970
-    label("Signal-molecule degradation half-life (h; t1/2(kdeg))")  # Bulitta 2010 Table 1, NONMEM column
+    label("Signal-molecule degradation half-life; t1/2(kdeg) (h)")  # Bulitta 2010 Table 1, NONMEM column
     imax_rep <- 0.422
     label("Maximal fractional inhibition of bacterial replication by signal molecules (unitless)")  # Bulitta 2010 Table 1, NONMEM column
     imax_kill <- 0.992
@@ -182,25 +183,25 @@ Bulitta_2010_colistin_PAO1 <- function() {
     # Hill coefficient: initially estimated 10-20 then fixed to 10
     # for model stability (footnote e).
     hill_rec <- fixed(10)
-    label("Receptor-occupancy Hill coefficient (unitless; gamma; per Table 1 footnote e)")  # Bulitta 2010 Table 1 footnote (e)
+    label("Receptor-occupancy Hill coefficient; gamma; per Table 1 footnote e (unitless)")  # Bulitta 2010 Table 1 footnote (e)
     # Receptor dissociation constants (footnote g) -- FIXED per
     # Schindler & Osborn 1979 (S. Typhimurium G30A) and Methods
     # Receptor occupancy paragraph. Units umol/L.
     kdiss_cation <- fixed(200)
-    label("Receptor dissociation constant for Mg2+/Ca2+ (umol/L; KdCations)")  # Bulitta 2010 Methods, Table 1 footnote (g)
+    label("Receptor dissociation constant for Mg2+/Ca2+; KdCations (umol/L)")  # Bulitta 2010 Methods, Table 1 footnote (g)
     kdiss_colistin <- fixed(0.3)
-    label("Receptor dissociation constant for colistin (umol/L; KdColistin)")  # Bulitta 2010 Methods, Table 1 footnote (g)
+    label("Receptor dissociation constant for colistin; KdColistin (umol/L)")  # Bulitta 2010 Methods, Table 1 footnote (g)
     # Colistin molecular mass for mg/L <-> umol/L unit conversion.
     mw_colistin <- fixed(1.163)
-    label("Mean colistin A+B molar mass (mg/umol = g/mmol; equivalent to 1163 g/mol)")  # Bulitta 2010 Methods, paragraph after Eq. 1
+    label("Mean colistin A+B molar mass; equivalent to 1163 g/mol (mg/umol)")  # Bulitta 2010 Methods, paragraph after Eq. 1
 
     # Second-order killing rate constants per subpopulation.
     lk2s <- log(5.72)
-    label("Susceptible-population second-order killing rate constant (L/(mg*h); k2S)")  # Bulitta 2010 Table 1, NONMEM column
+    label("Susceptible-population second-order killing rate constant; k2S (L/(mg*h))")  # Bulitta 2010 Table 1, NONMEM column
     lk2i <- log(0.369)
-    label("Intermediate-population second-order killing rate constant (L/(mg*h); k2I)")  # Bulitta 2010 Table 1, NONMEM column
+    label("Intermediate-population second-order killing rate constant; k2I (L/(mg*h))")  # Bulitta 2010 Table 1, NONMEM column
     lk2r <- log(0.00210)
-    label("Least-susceptible-population second-order killing rate constant (L/(mg*h); k2R)")  # Bulitta 2010 Table 1, NONMEM column
+    label("Least-susceptible-population second-order killing rate constant; k2R (L/(mg*h))")  # Bulitta 2010 Table 1, NONMEM column
 
     # =============================================================
     # Residual error
@@ -211,7 +212,7 @@ Bulitta_2010_colistin_PAO1 <- function() {
     # in-vitro PD convention); the additive residual SD applies on
     # the log10 scale directly.
     addSd <- 0.474
-    label("Additive residual SD on log10 total viable count (log10 CFU/mL; SD_CFU)")  # Bulitta 2010 Table 1 footnote (h), NONMEM
+    label("Additive residual SD on log10 total viable count; SD_CFU (log10 CFU/mL)")  # Bulitta 2010 Table 1 footnote (h), NONMEM
   })
 
   model({
@@ -257,8 +258,8 @@ Bulitta_2010_colistin_PAO1 <- function() {
     # ---- receptor occupancy (Eq. 1) ----
     # Ccolistin is in mg/L; converted to umol/L via division by
     # mw_colistin (mg/umol). Kd ratio (cation/colistin) is unitless.
-    ccolistin_um <- Ccolistin / mw_colistin
-    frcations    <- Ccations / (kdiss_cation + Ccations + (kdiss_cation / kdiss_colistin) * ccolistin_um)
+    ccolistin_um <- CONC_COLISTIN_MGL / mw_colistin
+    frcations    <- CONC_DIVALENT_CATION_UM / (kdiss_cation + CONC_DIVALENT_CATION_UM + (kdiss_cation / kdiss_colistin) * ccolistin_um)
 
     # ---- effective colistin concentration at the target site (Eq. 2) ----
     # Hill function of the fraction of receptors NOT occupied by
@@ -266,7 +267,7 @@ Bulitta_2010_colistin_PAO1 <- function() {
     not_occ      <- 1 - frcations
     not_occ_h    <- not_occ ^ hill_rec
     ec50_h       <- ec50_rec ^ hill_rec
-    ccolistin_eff <- (not_occ_h / (ec50_h + not_occ_h)) * Ccolistin
+    ccolistin_eff <- (not_occ_h / (ec50_h + not_occ_h)) * CONC_COLISTIN_MGL
 
     # ---- signal-molecule inhibition (Eqs. 4, 5) ----
     inh_factor <- signal / (ic50_sig + signal)

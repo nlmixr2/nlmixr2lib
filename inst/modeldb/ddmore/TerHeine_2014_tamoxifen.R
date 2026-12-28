@@ -5,11 +5,11 @@
 TerHeine_2014_tamoxifen <- function() {
   description <- "Joint parent-metabolite population PK model for tamoxifen and endoxifen at steady state in adult breast-cancer patients, with CYP2D6 and CYP3A4/5 individual-activity covariates on the endoxifen-formation clearance"
   reference <- paste(
-    "Ter Heine R, Binkhorst L, de Graan AJM, et al. (2014).",
-    "Population pharmacokinetic modelling to assess the impact of CYP2D6",
-    "and CYP3A metabolic phenotypes on the pharmacokinetics of tamoxifen",
-    "and endoxifen.",
-    "Br J Clin Pharmacol 78(3):572-586.",
+    "Ter Heine R, Binkhorst L, de Graan AJM, de Bruijn P, Beijnen JH,",
+    "Mathijssen RH, Huitema AD. Population pharmacokinetic modelling to assess",
+    "the impact of CYP2D6 and CYP3A metabolic phenotypes on the",
+    "pharmacokinetics of tamoxifen and endoxifen. Br J Clin Pharmacol.",
+    "2014;78(3):572-586.",
     "doi:10.1111/bcp.12388.",
     "DDMORE Foundation Model Repository: DDMODEL00000212.",
     sep = " "
@@ -51,13 +51,13 @@ TerHeine_2014_tamoxifen <- function() {
   population <- list(
     n_subjects = 40,
     n_studies = 1,
-    age_range = "TODO: full Ter Heine 2014 publication not on disk during extraction; the DDMORE bundle ships only the Table 2 of final estimates as a one-page PDF",
+    age_range = "TODO: full Ter Heine 2014 publication not available when this model was built; the DDMORE bundle ships only the Table 2 of final estimates as a one-page PDF",
     weight_range = "TODO: see age_range note",
     sex_female_pct = 100,
     disease_state = "Hormone-receptor-positive breast cancer on chronic oral tamoxifen at steady state",
-    dose_range = "20 mg PO QD at steady state (the dose used in the DDMORE-shipped simulated dataset; the source publication may include other regimens that were not captured because the full PDF was not on disk)",
+    dose_range = "20 mg PO QD at steady state (the dose used in the DDMORE-shipped simulated dataset; the source publication may include other regimens that were not captured because the full PDF was not available when this model was built)",
     regions = "Netherlands (Erasmus MC), single-center",
-    notes = "Demographics fields marked TODO because the source publication PDF was not on disk during the DDMORE extraction; only the Table 2 final-estimates summary was available. Cohort sex is encoded as 100% female because the indication (breast cancer on tamoxifen) was overwhelmingly female in the published cohort. n_subjects = 40 is the published Ter Heine 2014 cohort size; the DDMORE simulated dataset re-simulates 100 hypothetical subjects."
+    notes = "Demographics fields marked TODO because the source publication PDF was not available when this model was built; only the Table 2 final-estimates summary was available. Cohort sex is encoded as 100% female because the indication (breast cancer on tamoxifen) was overwhelmingly female in the published cohort. n_subjects = 40 is the published Ter Heine 2014 cohort size; the DDMORE simulated dataset re-simulates 100 hypothetical subjects."
   )
 
   ini({
@@ -132,7 +132,7 @@ TerHeine_2014_tamoxifen <- function() {
                           e_cyp3a4_cl_endox * log_pheno_cyp3a4)
 
     # Fixed literature constants for endoxifen disposition. Source: Ahmad et
-    # al. (2010) Clin Pharmacol Ther 88(6):814-817, doi:10.1038/clpt.2010.222
+    # al. (2010) Clin Pharmacol Ther 88(6):814-817, doi:10.1038/clpt.2010.196
     # — cited in the .mdl GROUP_VARIABLES block as `Ahmad et al, CPT Vol 88,
     # 2010`.
     cl_endx_elim <- 5.1

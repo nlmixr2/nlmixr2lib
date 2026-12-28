@@ -75,11 +75,11 @@ collects them in one place for review.
 | `lka` (ka) | log(0.280) 1/h | Table 3, RSD 14.6% |
 | `lfdepot` (F) | log(0.710) | Table 3, RSD 9.9% |
 | `ltlag` (tlag) | log(0.440) h | Table 3, RSD 5.5% |
-| `etalcl` variance | log(1 + 0.222^2) = 0.04812 | Table 3 IIV CL 22.2% CV (RSD 55%) |
-| `etalvc` variance | log(1 + 0.269^2) = 0.06988 | Table 3 IIV V1 26.9% CV (RSD 53%) |
-| `etalq` variance | log(1 + 0.282^2) = 0.07650 | Table 3 IIV Q 28.2% CV (RSD 73%) |
-| `etalvp` variance | log(1 + 0.306^2) = 0.08947 | Table 3 IIV V2 30.6% CV (RSD 62%) |
-| `etalka` variance | log(1 + 0.438^2) = 0.17559 | Table 3 IIV ka 43.8% CV (RSD 66%) |
+| `etalcl` variance | log(1 + 0.222^2) = 0.04811 | Table 3 IIV CL 22.2% CV (RSD 55%) |
+| `etalvc` variance | log(1 + 0.269^2) = 0.06986 | Table 3 IIV V1 26.9% CV (RSD 53%) |
+| `etalq` variance | log(1 + 0.282^2) = 0.07652 | Table 3 IIV Q 28.2% CV (RSD 73%) |
+| `etalvp` variance | log(1 + 0.306^2) = 0.08951 | Table 3 IIV V2 30.6% CV (RSD 62%) |
+| `etalka` variance | log(1 + 0.438^2) = 0.17550 | Table 3 IIV ka 43.8% CV (RSD 66%) |
 | `etalfdepot` variance | log(1 + 0.250^2) = 0.06062 | Table 3 IIV F 25.0% CV (RSD 64%) |
 | `etaltlag` variance | log(1 + 0.181^2) = 0.03224 | Table 3 IIV tlag 18.1% CV (RSD 90%) |
 | `addSd` (ug/L) | 65 | Table 3 'Additive error (ug/L)' = 65 (RSD 86%) |
@@ -117,7 +117,7 @@ Two cohorts are simulated:
    oral intake was established.
 
 IDs are offset between the two cohorts so subsequent `bind_rows()`
-keeps them disjoint per the vignette-template guidance.
+keeps them disjoint.
 
 ```{r events}
 make_iv_cohort <- function(cohort, dose_mg_per_kg = 2.5,
@@ -145,7 +145,7 @@ make_iv_cohort <- function(cohort, dose_mg_per_kg = 2.5,
                        amt   = 0,
                        rate  = 0,
                        evid  = 0L,
-                       cmt   = "Cc",
+                       cmt   = "central",
                        WT    = df$WT,
                        cohort = "IV 2.5 mg/kg over 3 h")
       )
@@ -180,7 +180,7 @@ make_oral_ss_cohort <- function(cohort, dose_mg_per_kg = 2.77,
                        amt   = 0,
                        rate  = 0,
                        evid  = 0L,
-                       cmt   = "Cc",
+                       cmt   = "central",
                        WT    = df$WT,
                        cohort = "Oral 2.77 mg/kg BID (SS)")
       )

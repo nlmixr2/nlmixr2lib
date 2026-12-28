@@ -167,7 +167,7 @@ Patel_2020_sapanisertib_QTcF <- function() {
     # (columns: Parameter | Estimate | SE | df | t-value | P-value |
     # 95% Bootstrap CI). That in-panel table is a PRINTED parameter
     # table with full printed-value authority -- it is not a digitised
-    # or curve-fitted value. It is invisible to pdftotext / docling
+    # or curve-fitted value. It is invisible to text extraction
     # because Figure 4 is a raster image; it was read by rendering
     # page 10 of the PDF at 400 dpi.
     #
@@ -207,7 +207,7 @@ Patel_2020_sapanisertib_QTcF <- function() {
     # ==================================================================
 
     e0 <- -2.189
-    label("Linear-mixed-effects intercept e0 on DeltaQTcF (msec)")
+    label("Linear-mixed-effects intercept e0 on DeltaQTcF (ms)")
     # Patel 2020 Figure 4C in-panel table, 'Intercept' row: estimate
     # -2.189 (SE 1.137, df 440, t -1.926, P = 0.055, 95% bootstrap CI
     # -4.618 to 0.220). Borderline non-significant, and the bootstrap
@@ -219,7 +219,7 @@ Patel_2020_sapanisertib_QTcF <- function() {
     # sign. Canonical bare PD baseline parameter `e0`.
 
     slope <- -0.016
-    label("Linear concentration-DeltaQTcF slope (msec per ng/mL)")
+    label("Linear concentration-DeltaQTcF slope (ms/(ng/mL))")
     # Patel 2020 Figure 4C in-panel table, 'Slope' row: estimate -0.016
     # (SE 0.006, df 440, t -2.446, P = 0.015, 95% bootstrap CI -0.033
     # to -0.003). Deliberately NOT log-transformed -- the slope is
@@ -243,21 +243,21 @@ Patel_2020_sapanisertib_QTcF <- function() {
     # residual df of 440 against 44 patients is consistent with a
     # per-subject random intercept. However the paper does NOT report
     # any variance estimate for any of the three concentration-effect
-    # models. Per the standing operator policy on unreported IIV, this
+    # models. Per the maintainers' standing policy on unreported IIV, this
     # file omits the eta declarations and ships a typical-value-only
     # model. The vignette Errata documents the gap.
     # ==================================================================
 
     # ==================================================================
     # Residual error: not reported numerically in Patel 2020. Encoded
-    # as fixed(0) per the standing operator policy on unreported
+    # as fixed(0) per the maintainers' standing policy on unreported
     # residual error (the model returns the deterministic typical-
     # value prediction). Same encoding as
     # Darpo_2014_racSotalol_QTcF.R. The vignette Errata documents the
     # gap.
     # ==================================================================
     addSd <- fixed(0)
-    label("Additive residual error standard deviation on DeltaQTcF (msec; ZERO - not reported in source)")
+    label("Additive residual error standard deviation on DeltaQTcF; ZERO - not reported in source (ms)")
   })
 
   model({

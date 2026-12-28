@@ -24,10 +24,9 @@ Tobin_2026_atomoxetine <- function() {
     "between-subject and between-occasion variability."
   )
   reference <- paste(
-    "Tobin KVT, Gobburu J, Leeder JS, Pritchett A, Dunn A. (2026).",
-    "Understanding Atomoxetine Exposure Variability in Children and",
-    "Adolescents With ADHD Through Population Pharmacokinetics.",
-    "The Journal of Clinical Pharmacology 66(4):e70168.",
+    "Tobin KV, Pritchett A, Leeder JS, Gobburu J, Dunn A. Understanding",
+    "Atomoxetine Exposure Variability in Children and Adolescents With ADHD",
+    "Through Population Pharmacokinetics. J Clin Pharmacol. 2026;66(4):e70168.",
     "doi:10.1002/jcph.70168.",
     sep = " "
   )
@@ -279,13 +278,13 @@ Tobin_2026_atomoxetine <- function() {
     # had minimal visual differences in atomoxetine concentrations'.
 
     lvc <- log(175.94)
-    label("Apparent central volume of distribution, Vc/F (L) at 70 kg for the reference phenotype")
+    label("Apparent central volume of distribution, Vc/F at 70 kg for the reference phenotype (L)")
     # Tobin 2026 Table 3: Vc/F = 175.94 L (95% CI 148.48-217.50; RSE 9.46%).
     # The base structural model (no covariates) gave 98.96 L, which the
     # Discussion compares with the label-reported 110.25 L apparent volume.
 
     lcl <- log(39.03)
-    label("Apparent clearance, CL/F (L/h) at 70 kg for the reference phenotype")
+    label("Apparent clearance, CL/F at 70 kg for the reference phenotype (L/h)")
     # Tobin 2026 Table 3: CL/F = 39.03 L/h (95% CI 33.90-46.33; RSE 8.14%).
     # The base structural model gave 23.45 L/h.
 

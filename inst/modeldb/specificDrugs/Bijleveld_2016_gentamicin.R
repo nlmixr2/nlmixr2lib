@@ -187,10 +187,10 @@ Bijleveld_2016_gentamicin <- function() {
     # column). All four typical values are reported on the linear scale per
     # 70 kg reference; nlmixr2lib log-transforms positive-constrained
     # parameters.
-    lcl <- log(1.89);  label("Clearance (L/h per 70 kg)")                     # Bijleveld 2016 Table 2 Final model: 1.89 L/h/70 kg
-    lvc <- log(32.5);  label("Central volume of distribution (L per 70 kg)")   # Bijleveld 2016 Table 2 Final model: 32.5 L/70 kg
-    lq  <- log(2.01);  label("Intercompartmental clearance (L/h per 70 kg)")    # Bijleveld 2016 Table 2 Final model: 2.01 L/h/70 kg
-    lvp <- log(30.3);  label("Peripheral volume of distribution (L per 70 kg)") # Bijleveld 2016 Table 2 Final model: 30.3 L/70 kg
+    lcl <- log(1.89);  label("Clearance; for a 70 kg reference (L/h)")                     # Bijleveld 2016 Table 2 Final model: 1.89 L/h/70 kg
+    lvc <- log(32.5);  label("Central volume of distribution; for a 70 kg reference (L)")   # Bijleveld 2016 Table 2 Final model: 32.5 L/70 kg
+    lq  <- log(2.01);  label("Intercompartmental clearance; for a 70 kg reference (L/h)")    # Bijleveld 2016 Table 2 Final model: 2.01 L/h/70 kg
+    lvp <- log(30.3);  label("Peripheral volume of distribution; for a 70 kg reference (L)") # Bijleveld 2016 Table 2 Final model: 30.3 L/70 kg
 
     # Allometric body-weight exponents (Bijleveld 2016 Methods 'Structural
     # model' and Results 'Pharmacokinetic model building': 'Parameters
@@ -215,17 +215,17 @@ Bijleveld_2016_gentamicin <- function() {
     # Inter-individual variability (Bijleveld 2016 Table 2 Final Model
     # column). Reported as %CV; for log-normal eta the variance on the
     # log scale is omega^2 = log(1 + CV^2).
-    #   IIV CL : 26.6% CV  -> log(1 + 0.266^2) = 0.06837
-    #   IIV Vc : 40.8% CV  -> log(1 + 0.408^2) = 0.15399
-    #   IIV Vp : 53.3% CV  -> log(1 + 0.533^2) = 0.25022
+    #   IIV CL : 26.6% CV  -> log(1 + 0.266^2) = 0.06836
+    #   IIV Vc : 40.8% CV  -> log(1 + 0.408^2) = 0.15398
+    #   IIV Vp : 53.3% CV  -> log(1 + 0.533^2) = 0.25005
     # CL and Vc are correlated (r = 0.81, paper Results 'Pharmacokinetic
     # model building': 'Variability between CL and Vc was correlated
     # (r = 0.81)'); the lower-triangular covariance is
     #   cov(CL, Vc) = r * omega_CL * omega_Vc
-    #              = 0.81 * sqrt(0.06837) * sqrt(0.15399) = 0.08316.
-    etalcl + etalvc ~ c(0.06837,
-                        0.08316, 0.15399)  # Bijleveld 2016 Table 2 Final: IIV CL 26.6%, IIV Vc 40.8%, corr 0.81
-    etalvp ~ 0.25022                       # Bijleveld 2016 Table 2 Final: IIV Vp 53.3%
+    #              = 0.81 * sqrt(0.06836) * sqrt(0.15398) = 0.08310.
+    etalcl + etalvc ~ c(log(1 + 0.266^2),
+                        0.81 * sqrt(log(1 + 0.266^2) * log(1 + 0.408^2)), log(1 + 0.408^2))  # Bijleveld 2016 Table 2 Final: IIV CL 26.6%, IIV Vc 40.8%, corr 0.81
+    etalvp ~ log(1 + 0.533^2)  # Bijleveld 2016 Table 2 Final: IIV Vp 53.3%
 
     # Residual error. The paper log-transformed the observations and
     # estimated an additive residual on the log scale with sigma = 0.15
@@ -235,7 +235,7 @@ Bijleveld_2016_gentamicin <- function() {
     # The paper additionally reports a 50.2% IIV on the additive residual
     # error (subject-level scaling of the residual magnitude); that
     # second-level structure is not encoded here (see vignette Errata).
-    expSd <- 0.15;  label("Lognormal residual SD (additive on log-transformed concentration)") # Bijleveld 2016 Table 2 Final model: additive sigma on log-data = 0.15
+    expSd <- 0.15;  label("Lognormal residual SD; additive on log-transformed concentration (unitless)") # Bijleveld 2016 Table 2 Final model: additive sigma on log-data = 0.15
   })
 
   model({

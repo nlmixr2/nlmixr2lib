@@ -1,12 +1,11 @@
 Koloskoff_2025_ganciclovir <- function() {
   description <- "Indirect-response viral turnover PD model for cytomegalovirus (CMV) viral load decline in pediatric solid-organ and hematopoietic-stem-cell transplant recipients receiving (val)ganciclovir (Koloskoff 2025). The model treats the q12h-interval ganciclovir AUC (AUC_0-12) as a time-varying covariate input AUC_GCV that stimulates first-order viral degradation through an Emax-EC50 relationship. The upstream popPK that produces AUC_0-12 (Franck 2021 Bayesian estimator) is NOT included here; AUC_GCV must be supplied per record by the user, either from the Franck 2021 model or any other AUC source."
   reference <- paste(
-    "Koloskoff K, Franck B, Benito S, Welzel J, Autmizguine J, Theoret Y, Briand A,",
-    "Ovetchkine P, Woillard J-B.",
-    "Pharmacokinetic/Pharmacodynamic Modelling and Monte Carlo Simulations to Predict",
-    "Cytomegalovirus Viral Load in Pediatric Transplant Recipients Treated with",
-    "(val)Ganciclovir.",
-    "Clin Pharmacokinet. 2025.",
+    "Koloskoff K, Franck B, Benito S, Welzel J, Autmizguine J, Theoret Y,",
+    "Briand A, Ovetchkine P, Woillard JB. Pharmacokinetic/Pharmacodynamic",
+    "Modelling and Monte Carlo Simulations to Predict Cytomegalovirus Viral",
+    "Load in Pediatric Transplant Recipients Treated with (val)Ganciclovir.",
+    "Clin Pharmacokinet. 2025;64(7):1061-1069.",
     "doi:10.1007/s40262-025-01526-z.",
     "Upstream popPK used by the source authors to compute AUC_0-12 inputs:",
     "Franck B, Autmizguine J, Asberg A, Theoret Y, Marquet P, Ovetchkine P, et al.",
@@ -98,7 +97,7 @@ Koloskoff_2025_ganciclovir <- function() {
     # with R(0) = kin / kout. The typical-value steady-state baseline is
     # 0.00087 / 0.00023 = 3.78 log10 copies/mL, consistent with the
     # observed median baseline of 3.61 log10 copies/mL (Table 1).
-    lkin   <- log(0.00087); label("Zero-order viral production rate kin (log10 copies/mL per hour)")          # Koloskoff 2025 Table 2 final kin = 0.00087 (RSE 4.80%)
+    lkin   <- log(0.00087); label("Zero-order viral production rate kin (log10 copies/mL/h)")          # Koloskoff 2025 Table 2 final kin = 0.00087 (RSE 4.80%)
     lkout  <- log(0.00023); label("First-order viral elimination rate constant kout (1/h)")                  # Koloskoff 2025 Table 2 final kout = 0.00023 (RSE 5.19%)
     lemax  <- log(16.3);    label("Maximum drug-induced fold-increase in viral elimination Emax (unitless)")    # Koloskoff 2025 Table 2 final Emax = 16.3 (RSE 18.1%)
     lec50  <- log(23.5);    label("Ganciclovir AUC at half-maximal stimulation EC50 (mg*h/L)")                  # Koloskoff 2025 Table 2 final EC50 = 23.5 mg*h/L (RSE 46.7%)

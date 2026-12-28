@@ -1,6 +1,17 @@
 Lee_2021_immunoglobulin <- function() {
   description <- "One-compartment population PK model for intravenous polyclonal immunoglobulin G in patients with predominantly antibody deficiencies, fitted to endogenous-subtracted (exogenous) IgG concentrations (Lee 2021)"
-  reference <- "Lee JL, Mohd Saffian S, Makmor-Bakry M, Islahudin F, Alias H, Noh LM, et al. Population pharmacokinetic modelling of intravenous immunoglobulin in patients with predominantly antibody deficiencies. Br J Clin Pharmacol. 2021;87(7):2956-66. doi:10.1111/bcp.14710 -- parameter values transcribed from the secondary source: van der Zeeuw SL, van Tilburg SJ, Jacobs BC, Koch BCP, Dalm VASH, Crombag MBS, Preijers T. Population pharmacokinetics and pharmacodynamics of immunoglobulins: a systematic review. Clin Pharmacokinet. 2026;65(6):813-30. doi:10.1007/s40262-026-01641-5, Table 4 (reference 36)"
+  reference <- paste(
+    "Lee JL, Mohd Saffian S, Makmor-Bakry M, Islahudin F, Alias H, Noh LM,",
+    "Ismail IH, Mohamed Shah N. Population pharmacokinetic modelling of",
+    "intravenous immunoglobulin in patients with predominantly antibody",
+    "deficiencies. Br J Clin Pharmacol. 2021;87(7):2956-2966.",
+    "doi:10.1111/bcp.14712. -- parameter values transcribed from the secondary",
+    "source: van der Zeeuw SL, van Tilburg SJ, Jacobs BC, Koch BCP, Dalm VASH,",
+    "Crombag MBS, Preijers T. Population pharmacokinetics and pharmacodynamics",
+    "of immunoglobulins: a systematic review. Clin Pharmacokinet.",
+    "2026;65(6):811-36. doi:10.1007/s40262-026-01641-5, Table 4 (reference 36)",
+    sep = " "
+  )
   vignette <- "vanderZeeuw_2026_immunoglobulin"
   units <- list(time = "day", dosing = "g", concentration = "g/L")
 
@@ -24,6 +35,8 @@ Lee_2021_immunoglobulin <- function() {
       source_name = "VNTR FcRn polymorphism"
     )
   )
+
+  paper_specific_parameters <- c("bl_igg")
 
   compartmentData <- list(
     central = list(analyte = "immunoglobulin G", units = "g", specimen = "plasma", verified = TRUE)
@@ -65,7 +78,7 @@ Lee_2021_immunoglobulin <- function() {
     # of 0.7 g/L was used.' The dependent variable is therefore EXOGENOUS IgG,
     # and the correct baseline offset inside the model is exactly zero. Users
     # wanting total IgG must add their own endogenous concentration.
-    bl_igg  <- fixed(0); label("Endogenous IgG offset (g/L; ZERO - subtracted from the data before fitting)")  # van der Zeeuw 2026 section 3.2.1.6: endogenous IgG subtracted from the observations
+    bl_igg  <- fixed(0); label("Endogenous IgG offset; ZERO - subtracted from the data before fitting (g/L)")  # van der Zeeuw 2026 section 3.2.1.6: endogenous IgG subtracted from the observations
 
     # Inter-individual variability (apparent CV%, van der Zeeuw 2026 section
     # 2.3): omega^2 = log(1 + CV^2). The Vc value is confirmed twice in the

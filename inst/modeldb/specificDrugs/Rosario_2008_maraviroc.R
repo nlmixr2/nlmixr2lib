@@ -24,8 +24,7 @@ Rosario_2008_maraviroc <- function() {
       description = "Per-subject assigned maraviroc dose level (mg) carried as a continuous covariate column. Each subject was randomised to a single dose-cohort across the 12-day (healthy volunteers) or 10-day (HIV patients) treatment period.",
       units = "mg",
       type = "continuous",
-      reference_category = "100 (b.i.d.) -- the reference dose group anchored at F1 = 1.0 and kel = 0.288 1/h",
-      notes = "Used as a multiplicative-indicator covariate on the depot-compartment bioavailability F and on the central-compartment elimination rate constant kel. Six dose levels exist in the source design (3, 10, 25, 100, 300 mg b.i.d. and 600 mg q.d.); the model() block expresses F and kel as (DOSE == d) sums of the five non-reference fixed-effect ratios, so for any other DOSE value both sums collapse to zero, implying an inactive dose and producing a zero plasma concentration. Set DOSE to one of {3, 10, 25, 100, 300, 600} per subject for valid simulation; downstream users wanting to extrapolate to off-grid dose levels need to add an interpolation rule in their own driver code. Subject-level (time-fixed) within the source study.",
+      notes = "Used as a multiplicative-indicator covariate on the depot-compartment bioavailability F and on the central-compartment elimination rate constant kel. Six dose levels exist in the source design (3, 10, 25, 100, 300 mg b.i.d. and 600 mg q.d.); the model() block expresses F and kel as (DOSE == d) sums of the five non-reference fixed-effect ratios, so for any other DOSE value both sums collapse to zero, implying an inactive dose and producing a zero plasma concentration. Set DOSE to one of {3, 10, 25, 100, 300, 600} per subject for valid simulation; downstream users wanting to extrapolate to off-grid dose levels need to add an interpolation rule in their own driver code. Subject-level (time-fixed) within the source study. Reference: 100 (b.i.d.) -- the reference dose group anchored at F1 = 1.0 and kel = 0.288 1/h.",
       source_name = "Dose (Table 2 dose-group label; the underlying NONMEM dataset column name is not reported by the paper)"
     )
   )
@@ -65,8 +64,8 @@ Rosario_2008_maraviroc <- function() {
     ltlag <- log(0.01);   label("Absorption lag time ALAG1 (h)")                            # Table 2: ALAG1 = 0.01 h (SE 21%)
     lvc   <- log(754);    label("Central volume of distribution V2 (L)")                    # Table 2: V2 = 754 L (SE 9.5%)
     lkel  <- log(0.288);  label("Elimination rate constant at 100 mg reference (1/h)") # Table 2: K(100 mg) = 0.288 /h (SE 5.7%)
-    lk12  <- log(0.074);  label("Distribution rate central -> peripheral1 k12 (paper K23, 1/h)")  # Table 2: K23 = 0.074 /h (SE 6.7%)
-    lk21  <- log(0.051);  label("Distribution rate peripheral1 -> central k21 (paper K32, 1/h)")  # Table 2: K32 = 0.051 /h (SE 2.2%)
+    lk12  <- log(0.074);  label("Distribution rate central -> peripheral1 k12; paper K23 (1/h)")  # Table 2: K23 = 0.074 /h (SE 6.7%)
+    lk21  <- log(0.051);  label("Distribution rate peripheral1 -> central k21; paper K32 (1/h)")  # Table 2: K32 = 0.051 /h (SE 2.2%)
 
     # F1 reference anchor at 100 mg b.i.d. The relative bioavailability for the
     # other dose groups (3, 10, 25, 300, 600 mg) enters in model() via the
@@ -78,7 +77,7 @@ Rosario_2008_maraviroc <- function() {
     # Wrapped in fixed() because each value is a single point estimate from the
     # Table 2 dose-stratified F1 fit; reproducing the source model requires
     # holding these at their published values rather than re-estimating.
-    e_dose_3mg_fdepot   <- fixed(0.139); label("F1 at 3 mg b.i.d. (fraction; multiplier on lfdepot)")     # Table 2: F1 (3 mg)   = 0.139 (SE 18%)
+    e_dose_3mg_fdepot   <- fixed(0.139); label("F1 at 3 mg b.i.d.; multiplier on lfdepot (fraction)")     # Table 2: F1 (3 mg)   = 0.139 (SE 18%)
     e_dose_10mg_fdepot  <- fixed(0.166); label("F1 at 10 mg b.i.d. (fraction)")                            # Table 2: F1 (10 mg)  = 0.166 (SE 12%)
     e_dose_25mg_fdepot  <- fixed(0.265); label("F1 at 25 mg b.i.d. (fraction)")                            # Table 2: F1 (25 mg)  = 0.265 (SE 16%)
     e_dose_300mg_fdepot <- fixed(2.27);  label("F1 at 300 mg b.i.d. (fraction)")                           # Table 2: F1 (300 mg) = 2.27 (SE 17%)
@@ -108,11 +107,11 @@ Rosario_2008_maraviroc <- function() {
     # =========================================================================
     # Inter-individual variability -- Table 2 IIV (CV%) column.
     # omega^2 = log(CV^2 + 1) for log-normal IIV.
-    #   Ka  CV  89%        -> omega^2 = log(1 + 0.89^2) = 0.5831
-    #   V2  CV  31%        -> omega^2 = log(1 + 0.31^2) = 0.0917
+    #   Ka  CV  89%        -> omega^2 = log(1 + 0.89^2) = 0.5834
+    #   V2  CV  31%        -> omega^2 = log(1 + 0.31^2) = 0.0918
     #   K23 CV  24%        -> omega^2 = log(1 + 0.24^2) = 0.0560
-    #   KD  CV  21%        -> omega^2 = log(1 + 0.21^2) = 0.0431
-    #   E0  CV  28%        -> omega^2 = log(1 + 0.28^2) = 0.0754
+    #   KD  CV  21%        -> omega^2 = log(1 + 0.21^2) = 0.0432
+    #   E0  CV  28%        -> omega^2 = log(1 + 0.28^2) = 0.0755
     #   ALAG1 CV > 100%    -> approximated as 100% here (omega^2 = log(2) = 0.6931); see vignette Errata.
     # IOV on Ka (60% CV) reported in Table 2 is NOT encoded (no occasion column in the
     # nlmixr2 model interface); see vignette Errata for the dropped IOV.
@@ -120,12 +119,12 @@ Rosario_2008_maraviroc <- function() {
     # Table 2; not encoded here (set to fixed(0) implicitly by omission); see
     # vignette Errata.
     # =========================================================================
-    etalka   ~ 0.5831
-    etalvc   ~ 0.0917
+    etalka   ~ log(1 + 0.89^2)
+    etalvc   ~ log(1 + 0.31^2)
     etalk12  ~ 0.0560
     etaltlag ~ 0.6931
-    etalkd   ~ 0.0431
-    etale0   ~ 0.0754
+    etalkd   ~ log(1 + 0.21^2)
+    etale0   ~ log(1 + 0.28^2)
 
     # =========================================================================
     # Residual error -- Table 2.
@@ -135,7 +134,7 @@ Rosario_2008_maraviroc <- function() {
     # additive residual on Occ (% receptor occupancy).
     # =========================================================================
     propSd     <- 0.38; label("Maraviroc plasma proportional residual SD (fraction)")          # Table 2: EPS1 = 38% CV (SE 6.5%)
-    addSd_Occ  <- 11;   label("CCR5 receptor occupancy additive residual SD (% receptor occupancy)") # Table 2: EPS2 = 11% (SE 9.3%)
+    addSd_Occ  <- 11;   label("CCR5 receptor occupancy additive residual SD (%)") # Table 2: EPS2 = 11% (SE 9.3%)
   })
 
   model({

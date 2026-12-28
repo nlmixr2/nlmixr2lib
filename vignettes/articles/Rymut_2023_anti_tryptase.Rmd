@@ -95,14 +95,14 @@ collects them for review.
 | `lvp` (peripheral volume V3)                                                               | 2.28 L                     | log(2.28) L                     | Table 1 |
 | `lfdepot` (SC bioavailability Fsc)                                                         | 0.661                      | log(0.661)                      | Table 1 |
 | `lkss` (QE dissociation constant Kss = KD)                                                 | 0.0448 nM                  | log(0.0448) nM                  | Table 1 |
-| `lbase` (baseline total serum tryptase)                                                    | 0.223 nM                   | log(0.223) nM                   | Table 1 |
+| `lrbase` (baseline total serum tryptase)                                                    | 0.223 nM                   | log(0.223) nM                   | Table 1 |
 | `lkdeg` (tryptase degradation rate)                                                        | 20.7 1/day                 | log(20.7) 1/day                 | Table 1 |
 | `lclint` (internalisation clearance of mAb-tryptase complex)                                | 0.398 L/day                | log(0.398) L/day                | Table 1 |
 | `e_wt_cl` (allometric exponent of WT/70 on CL)                                              | 0.820 (RSE 23%)            | 0.820                           | Table 1 |
 | `e_wt_vc` (allometric exponent of WT/70 on Vc)                                              | 0.808 (RSE 18%)            | 0.808                           | Table 1 |
 | `etalka`                                                                                    | omega^2 = 0.214            | 0.214                           | Table 1 |
 | `etalcl + etalvc` BLOCK(2)                                                                  | var_CL = 0.0809, cov = 0.0342, var_Vc = 0.0387 | c(0.0809, 0.0342, 0.0387) | Table 1 + Text S1 |
-| `etalbase`                                                                                  | omega^2 = 0.197            | 0.197                           | Table 1 |
+| `etalrbase`                                                                                  | omega^2 = 0.197            | 0.197                           | Table 1 |
 | `etalkdeg`                                                                                  | omega^2 = 0.103            | 0.103                           | Table 1 |
 | `etalclint`                                                                                 | omega^2 = 0.135            | 0.135                           | Table 1 |
 | `propSd` (proportional residual on serum MTPS9579A)                                         | 0.103                      | 0.103                           | Table 1 |
@@ -159,6 +159,7 @@ make_cohort <- function(dose_mg, route = c("SC", "IV"), n_doses = 1L,
     amt  = dose_mg,
     evid = 1,
     cmt  = cmt_dose,
+    dvid = NA_integer_,
     WT   = wt_kg,
     dose_mg  = dose_mg,
     route    = route,
@@ -171,7 +172,8 @@ make_cohort <- function(dose_mg, route = c("SC", "IV"), n_doses = 1L,
     time = sample_grid,
     amt  = 0,
     evid = 0,
-    cmt  = "Cc",
+    cmt  = "central",
+    dvid = 1L,
     WT   = wt_kg,
     dose_mg  = dose_mg,
     route    = route,
@@ -293,14 +295,14 @@ loaded model.
 
 ```{r asthma-table}
 # Override baseline tryptase to the asthma values per Methods + Figure 5b/5c.
-# `bl_tryptase_isf` is the airway baseline (ng/mL). `lbase` is the systemic
+# `bl_tryptase_isf` is the airway baseline (ng/mL). `lrbase` is the systemic
 # baseline (log nM); 1.5x = log(0.223 * 1.5) = log(0.3345). rxSolve replaces
 # the entire parameter vector when `params` is supplied, so we start from the
 # typical-value theta of mod_t and overwrite only the two asthma-specific
 # baselines.
 asthma_pars <- mod_t$theta
 asthma_pars["bl_tryptase_isf"] <- 140
-asthma_pars["lbase"]           <- log(0.223 * 1.5)
+asthma_pars["lrbase"]           <- log(0.223 * 1.5)
 
 # Build a single 5-dose q4w regimen per Table 2 row; sample trough only
 # at the start of cycle 5 (day 112, just before the cycle-5 dose).
@@ -399,7 +401,7 @@ knitr::kable(nca_summary, digits = 3,
   healthy. To simulate adults with moderate-to-severe asthma the
   user overrides the two baseline-tryptase constants per Methods
   + Figure 5: `bl_tryptase_isf = 140` (airway total tryptase, ng/mL)
-  and `lbase = log(0.223 * 1.5) = log(0.3345)` (systemic total
+  and `lrbase = log(0.223 * 1.5) = log(0.3345)` (systemic total
   tryptase, log nM). This is the recipe used to reproduce Table 2;
   no additional re-fitting was performed by the paper authors.
 
@@ -433,15 +435,15 @@ knitr::kable(nca_summary, digits = 3,
 * **Convention deviations (compartments).** Three compartment names
   (`mab_isf`, `monomer_isf`, `complex_monomer_isf`) are not in the
   pre-existing `nlmixr2lib::compartments` register; they were added
-  to `R/conventions.R` in this PR with rationale notes. The mAb-
-  monomer complex and the free monomer in the ISF do not fit the
+  to `R/conventions.R` with rationale notes when this model was added.
+  The mAb-monomer complex and the free monomer in the ISF do not fit the
   pre-existing `target_<loc>` / `complex_<loc>` pattern because this
   model carries the target in two distinct oligomeric forms
   (active tetramer + inactive monomer) each with its own bound-
   complex state.
 
 * **Convention deviations (parameter names).** The mechanistic
-  parameters (`kss`, `kdeg`, `clint`, `base`, `kp_free`, `kp_bound`,
+  parameters (`kss`, `kdeg`, `clint`, `rbase`, `kp_free`, `kp_bound`,
   `refl_lymph`, `klf_tissue`, `bl_tryptase_isf`, `kel_tryp_isf`,
   `kdiss_tet_isf`, `sum_kel_isf`, `f_tet_isf`, `kbreak_tet`,
   `kel_mono_ab`, `kon_isf`, `kd_isf`, `mw_ab`, `mw_mono`, `mw_tet`)

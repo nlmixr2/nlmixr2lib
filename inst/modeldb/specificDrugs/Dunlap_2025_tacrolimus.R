@@ -12,12 +12,15 @@ Dunlap_2025_tacrolimus <- function() {
     "variability on V1/F, CL/F, and V2/F; and an additive residual error of ",
     "2.51 ng/mL on the linear concentration scale."
   )
-  reference <- paste0(
-    "Dunlap TC, Zhu J, Weiner DL, Kemper RM, DeVane SC, Ma F, et al. ",
-    "A Tacrolimus Population Pharmacokinetic Model for Adult Allogeneic ",
-    "Hematopoietic Cell Transplant Recipients Provides Clinical Opportunities ",
-    "for Precision Dosing. Clin Pharmacokinet. 2025;64(11):1621-1637. ",
-    "doi:10.1007/s40262-025-01529-w."
+  reference <- paste(
+    "Dunlap TC, Zhu J, Weiner DL, Kemper RM, DeVane SC, Ma F, Nguyen V,",
+    "Coghill JM, Dang V, Grgic T, Jamieson K, Miller J, Myers J, Patel T,",
+    "Riches M, Serody JS, Trepte M, Vincent BG, Wood WA, Ptachcinski JR, Shaw",
+    "JR, Weimer E, Armistead PM, Crona DJ. A Tacrolimus Population",
+    "Pharmacokinetic Model for Adult Allogeneic Hematopoietic Cell Transplant",
+    "Recipients Provides Clinical Opportunities for Precision Dosing. Clin",
+    "Pharmacokinet. 2025;64(11):1621-1637. doi:10.1007/s40262-025-01529-w.",
+    sep = " "
   )
   vignette <- "Dunlap_2025_tacrolimus"
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
@@ -175,21 +178,21 @@ Dunlap_2025_tacrolimus <- function() {
     # is 1). In log-domain notation: theta_RIC = log(0.63), theta_IM_or_NM =
     # log(2.14). Reference category is MAC (RIC = 0) and CYP3A5 PM
     # (CYP3A5_EXPR = 0).
-    e_cyp3a5_expr_cl <- 2.14;  label("CYP3A5 IM or NM multiplicative factor on CL/F (expressers have ~114% higher CL/F than PM)")  # Dunlap 2025 Table 2 RCM TVCL/F~CYP3A5 IM or NM = 2.14 [95% CI 1.67-2.74]
-    e_hct_cond_ric_cl    <- 0.63;  label("Reduced-intensity-conditioning multiplicative factor on CL/F (RIC have ~37% lower CL/F than MAC)")  # Dunlap 2025 Table 2 RCM TVCL/F~RIC = 0.63 [95% CI 0.51-0.77]
+    e_cyp3a5_expr_cl <- 2.14;  label("CYP3A5 IM or NM multiplicative factor on CL/F; expressers have ~114% higher CL/F than PM (unitless)")  # Dunlap 2025 Table 2 RCM TVCL/F~CYP3A5 IM or NM = 2.14 [95% CI 1.67-2.74]
+    e_hct_cond_ric_cl    <- 0.63;  label("Reduced-intensity-conditioning multiplicative factor on CL/F; RIC have ~37% lower CL/F than MAC (unitless)")  # Dunlap 2025 Table 2 RCM TVCL/F~RIC = 0.63 [95% CI 0.51-0.77]
 
     # ----- Inter-individual variability -----
     # Dunlap 2025 Table 2 RCM IIV reported as %CV: V1/F 95%, CL/F 55%, V2/F 66%.
     # KA and Q/F do not carry IIV in the RCM (Eqs. 4 and 8 of Dunlap 2025).
     # Convert to log-scale variance via omega^2 = log(CV^2 + 1):
-    #   V1/F  CV 95% -> log(0.95^2 + 1) = 0.65823
-    #   CL/F  CV 55% -> log(0.55^2 + 1) = 0.26282
-    #   V2/F  CV 66% -> log(0.66^2 + 1) = 0.36185
+    #   V1/F  CV 95% -> log(0.95^2 + 1) = 0.64317
+    #   CL/F  CV 55% -> log(0.55^2 + 1) = 0.26429
+    #   V2/F  CV 66% -> log(0.66^2 + 1) = 0.36158
     # Diagonal block (Dunlap 2025 does not report off-diagonal correlations
     # between IIV terms in the RCM).
-    etalvc ~ 0.65823  # Dunlap 2025 Table 2 RCM IIV V1/F = 95% CV (shrinkage 65%)
-    etalcl ~ 0.26282  # Dunlap 2025 Table 2 RCM IIV CL/F = 55% CV (shrinkage 27%)
-    etalvp ~ 0.36185  # Dunlap 2025 Table 2 RCM IIV V2/F = 66% CV (shrinkage 51%)
+    etalvc ~ log(1 + 0.95^2)  # Dunlap 2025 Table 2 RCM IIV V1/F = 95% CV (shrinkage 65%)
+    etalcl ~ log(1 + 0.55^2)  # Dunlap 2025 Table 2 RCM IIV CL/F = 55% CV (shrinkage 27%)
+    etalvp ~ log(1 + 0.66^2)  # Dunlap 2025 Table 2 RCM IIV V2/F = 66% CV (shrinkage 51%)
 
     # ----- Residual unexplained variability -----
     # Dunlap 2025 Methods 2.3: "RUV was estimated in the normal domain";

@@ -9,6 +9,7 @@ Ogungbenro_2009_penciclovir <- function() {
   )
   vignette <- "Ogungbenro_2009_penciclovir"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+  dosing <- c("depot", "central")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
@@ -81,7 +82,7 @@ Ogungbenro_2009_penciclovir <- function() {
     # F_WT_CL = (WT/WTSTD)^(3/4) (applied to CL AND Q -- both clearance terms)
     # and F_WT_V = (WT/WTSTD)^1 (applied to V1 AND V2 -- both volume terms).
     # The shared-exponent form e_<cov>_<param1>_<param2> matches the
-    # three-token convention in references/parameter-names.md.
+    # three-token covariate-effect convention.
     e_wt_cl_q  <- fixed(0.75); label("Shared allometric WT exponent on CL and Q (unitless)")  # Methods, allometric paragraph (clearance terms, 0.75)
     e_wt_vc_vp <- fixed(1.00); label("Shared allometric WT exponent on V1 and V2 (unitless)") # Methods, allometric paragraph (volume terms, 1.0)
 
@@ -93,8 +94,8 @@ Ogungbenro_2009_penciclovir <- function() {
     # AGE >= 40 (declining-with-elderly limb; F_AGE_CL = 0.73 at AGE = 60).
     # Both limbs equal 1 at the reference AGE = 40, so the covariate is
     # continuous at the boundary.
-    e_age_young_cl <- 159;  label("K_AGE for AGE < 40 in F_AGE = (K - AGE)/(K - 40) (years)")    # Table 4: K_AGE<40 = 159 (CV% 37.4)
-    e_age_old_cl   <- 113;  label("K_AGE for AGE >= 40 in F_AGE = (K - AGE)/(K - 40) (years)")    # Table 4: K_AGE>=40 = 113 (CV% 24.4)
+    e_age_young_cl <- 159;  label("K_AGE for AGE < 40 in F_AGE = (K - AGE)/(K - 40) (year)")    # Table 4: K_AGE<40 = 159 (CV% 37.4)
+    e_age_old_cl   <- 113;  label("K_AGE for AGE >= 40 in F_AGE = (K - AGE)/(K - 40) (year)")    # Table 4: K_AGE>=40 = 113 (CV% 24.4)
 
     # Power-function effect of creatinine clearance on CL -- Ogungbenro 2009
     # Methods, creatinine-clearance paragraph; Table 4 'Exponent of FCL_CR'.

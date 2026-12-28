@@ -30,7 +30,7 @@ library(ggplot2)
   fibrosis patients. *Br J Clin Pharmacol* 63(4):438-450.
   doi:10.1111/j.1365-2125.2006.02778.x.
 * Article: <https://doi.org/10.1111/j.1365-2125.2006.02778.x>
-* Source files on disk: the published PDF
+* Source files: the published PDF
   (`HENNIG_S_BJCP_2007_OD.pdf`) and an example BQL-method NONMEM
   control stream
   (`HENNIG_S_BJCP_2007_OD EXAMPLE_BQL_METHOD4_(BEAL_JPKPD2001)_CTL.ctl`)
@@ -111,10 +111,10 @@ rather than the final estimates).
 | `lfdepot = log(0.817)` (relative bioavailability of capsule) | 0.817 | Hennig 2007 Table 3, F_rel (RSE 23.5%) |
 | `llag = log(19.3 / 60)` (h, lag time) | 19.3 min -> 0.3217 h | Hennig 2007 Table 3, t_lag (RSE 1.68%) |
 | `etalcl ~ log(1 + 0.221^2) = 0.0477` | 22.1 % CV | Hennig 2007 Table 3, BSV Cl_p (RSE 75.2%) |
-| `etalvc ~ log(1 + 0.773^2) = 0.4684` | 77.3 % CV | Hennig 2007 Table 3, BSV V_c (RSE 48.5%) |
+| `etalvc ~ log(1 + 0.773^2) = 0.4685` | 77.3 % CV | Hennig 2007 Table 3, BSV V_c (RSE 48.5%) |
 | `etalka_cap ~ log(1 + 0.919^2) = 0.6122` | 91.9 % CV | Hennig 2007 Table 3, BSV k_a cap (RSE 33.5%) |
 | `etalka_sol ~ log(1 + 1.063^2) = 0.7561` | 106.3 % CV | Hennig 2007 Table 3, BSV k_a sol (RSE 31.4%) |
-| `etalfdepot ~ log(1 + 0.623^2) = 0.3279` | 62.3 % CV | Hennig 2007 Table 3, BSV F_rel (RSE 24.7%) |
+| `etalfdepot ~ log(1 + 0.623^2) = 0.3280` | 62.3 % CV | Hennig 2007 Table 3, BSV F_rel (RSE 24.7%) |
 | `propSd = 0.408` (proportional residual error, itraconazole) | 40.8 % CV | Hennig 2007 Table 3, residual itraconazole (RSE 16.6%) |
 | `propSd_ohi = 0.479` (proportional residual error, OH-itraconazole) | 47.9 % CV | Hennig 2007 Table 3, residual hydroxy-itraconazole (RSE 12.7%) |
 | 2-cmt parent + 1-cmt metabolite topology | -- | Hennig 2007 Figure 1 ("Final Model"); page 443 |
@@ -150,7 +150,8 @@ build_events <- function(n, capsule_value, treatment_label, id_offset) {
     time      = 0,
     evid      = 1L,
     amt       = 200,    # mg
-    cmt       = 1L,     # depot
+    cmt       = "depot",
+    dvid      = NA_integer_,
     treatment = treatment_label,
     FORM_CAPSULE   = capsule_value
   )
@@ -161,8 +162,9 @@ build_events <- function(n, capsule_value, treatment_label, id_offset) {
   )
   obs_rows$evid      <- 0L
   obs_rows$amt       <- 0
-  obs_rows$cmt       <- 5L  # Cc (parent itraconazole); Cc_ohi is read from the
-                            # sim's wide-format columns alongside Cc.
+  obs_rows$cmt       <- "central"  # parent itraconazole; Cc_ohi is read from the
+                                   # sim's wide-format columns alongside Cc.
+  obs_rows$dvid      <- 1L         # Cc endpoint
   obs_rows$treatment <- treatment_label
   obs_rows$FORM_CAPSULE   <- capsule_value
   out <- rbind(dose_rows, obs_rows)
@@ -280,12 +282,12 @@ ggplot(sim_vpc, aes(time, p50, colour = treatment, fill = treatment)) +
 
 # PKNCA validation
 
-Single-dose, 72-hour NCA per the recipe in `references/pknca-recipes.md`,
-with the formulation arm carried as the treatment grouping variable so
-the per-arm Cmax / Tmax / AUC can be summarised side-by-side. NCA is
-run separately for itraconazole (`Cc`) and hydroxy-itraconazole
-(`Cc_ohi`). The PKNCA dose object only carries the parent dose; the
-metabolite NCA therefore does not report a dose-normalised AUC.
+Single-dose, 72-hour NCA, with the formulation arm carried as the treatment
+grouping variable so the per-arm Cmax / Tmax / AUC can be summarised
+side-by-side. NCA is run separately for itraconazole (`Cc`) and
+hydroxy-itraconazole (`Cc_ohi`). The PKNCA dose object only carries the
+parent dose; the metabolite NCA therefore does not report a dose-normalised
+AUC.
 
 ```{r pknca-itz}
 sim_nca_itz <- sim |>
@@ -433,7 +435,8 @@ build_ss_events <- function(n, capsule_value, treatment_label,
   )
   dose_rows$evid      <- 1L
   dose_rows$amt       <- dose_mg
-  dose_rows$cmt       <- 1L  # depot
+  dose_rows$cmt       <- "depot"
+  dose_rows$dvid      <- NA_integer_
   dose_rows$treatment <- treatment_label
   dose_rows$FORM_CAPSULE   <- capsule_value
   obs_rows <- expand.grid(
@@ -443,7 +446,8 @@ build_ss_events <- function(n, capsule_value, treatment_label,
   )
   obs_rows$evid      <- 0L
   obs_rows$amt       <- 0
-  obs_rows$cmt       <- 5L  # Cc (parent itraconazole)
+  obs_rows$cmt       <- "central"  # parent itraconazole
+  obs_rows$dvid      <- 1L         # Cc endpoint
   obs_rows$treatment <- treatment_label
   obs_rows$FORM_CAPSULE   <- capsule_value
   out <- rbind(dose_rows, obs_rows)

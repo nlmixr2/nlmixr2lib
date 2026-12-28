@@ -19,22 +19,24 @@ Eechoute_2012_imatinib <- function() {
     "from Eechoute 2012 when that paper is obtained; the topology of the ",
     "transit chain in particular is an inference, flagged below."
   )
-  reference <- paste0(
-    "Eechoute K, Fransson MN, Reyners AK, de Jong FA, Sparreboom A, van ",
-    "der Graaf WTA, Verweij J, Wiemer EAC, Steeghs N, Mathijssen RHJ, ",
-    "Friberg LE. A long-term prospective population pharmacokinetic study ",
-    "on imatinib plasma concentrations in GIST patients. Clin Cancer Res. ",
-    "2012;18(20):5780-5787. doi:10.1158/1078-0432.CCR-12-0490. ",
-    "PARAMETER SOURCE (secondary): Yang T, Rasmussen ASB, Weimann A, ",
-    "Thastrup M, Rank CU, Als-Nielsen B, Malmros J, Wik HS, Lohi O, ",
-    "Overgaard U, Johannsdottir IMR, Vaitkeviciene G, Dalhoff K, ",
-    "Schmiegelow K, Lund TM. Published population pharmacokinetic models ",
-    "of imatinib perform poorly on TDM data from pediatric patients. ",
-    "Target Oncol. 2025;20(5):871-886. Table 1, row 'Eechoute et al. ",
-    "(2012)'. doi:10.1007/s11523-025-01172-2."
+  reference <- paste(
+    "Eechoute K, Fransson MN, Reyners AK, de Jong FA, Sparreboom A, van der",
+    "Graaf WTA, Friberg LE, Schiavon G, Wiemer EAC, Verweij J, Loos WJ,",
+    "Mathijssen RHJ, De Giorgi U. A long-term prospective population",
+    "pharmacokinetic study on imatinib plasma concentrations in GIST patients.",
+    "Clin Cancer Res. 2012;18(20):5780-5787.",
+    "doi:10.1158/1078-0432.CCR-12-0490. PARAMETER SOURCE (secondary): Yang T,",
+    "Rasmussen ASB, Weimann A, Thastrup M, Rank CU, Als-Nielsen B, Malmros J,",
+    "Wik HS, Lohi O, Overgaard U, Johannsdottir IMR, Vaitkeviciene G, Dalhoff",
+    "K, Schmiegelow K, Lund TM. Published population pharmacokinetic models of",
+    "imatinib perform poorly on TDM data from pediatric patients. Target",
+    "Oncol. 2025;20(5):871-886. Table 1, row 'Eechoute et al. (2012)'.",
+    "doi:10.1007/s11523-025-01172-2.",
+    sep = " "
   )
   vignette <- "Yang_2025_imatinib_external_evaluation"
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
+  dosing <- c("depot", "central")
 
   compartmentData <- list(
     depot = list(analyte = "imatinib", units = "mg", specimen = "administration site", verified = FALSE),
@@ -147,7 +149,7 @@ Eechoute_2012_imatinib <- function() {
     # ----- Liver-metastasis effect on clearance (LINEAR, not power) -----
     # Coefficient is per cm^3 as published; the model divides the canonical
     # mm^3 column by 1000 at the call site.
-    e_tumvol_cl <- 0.000381; label("Linear coefficient of liver-metastasis volume on CL, per cm^3 (unitless per cm^3)")  # Yang 2025 Table 1: (1 - 0.000381 x LIVM)
+    e_tumvol_cl <- 0.000381; label("Linear coefficient of liver-metastasis volume on CL, per cm^3 (1/cm^3)")  # Yang 2025 Table 1: (1 - 0.000381 x LIVM)
 
     # ----- Absorption -----
     # Five-compartment transit chain plus a first-order step into the
@@ -190,7 +192,7 @@ Eechoute_2012_imatinib <- function() {
     # residual in linear space, and the secondary source reports the
     # magnitude as a PERCENT, i.e. already on the coefficient-of-variation
     # scale, so it is encoded as prop().
-    propSd <- 0.35; label("Proportional residual error (fraction; log-scale additive in the source)")  # Yang 2025 Table 1: log-scale add 35%
+    propSd <- 0.35; label("Proportional residual error; log-scale additive in the source (fraction)")  # Yang 2025 Table 1: log-scale add 35%
   })
 
   model({

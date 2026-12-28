@@ -23,11 +23,10 @@ Huang_2025_colistinSulfate <- function() {
     "(MU) = 44 mg."
   )
   reference <- paste(
-    "Huang T, Luo Y, Wu Y, Niu L, Xiao Y, Wu T, Chen X, Liu Y, Lu J,",
-    "Zhu D, Liu T (2025).",
-    "Population pharmacokinetics of colistin sulfate in patients on",
-    "continuous veno-venous hemodiafiltration.",
-    "Science Progress 108(1):1-20.",
+    "Huang T, Luo Y, Wu Y, Niu L, Xiao Y, Wu T, Chen X, Liu Y, Lu J, Zhu D,",
+    "Liu T. Population pharmacokinetics of colistin sulfate in patients on",
+    "continuous veno-venous hemodiafiltration. Sci Prog.",
+    "2025;108(1):00368504251325334.",
     "doi:10.1177/00368504251325334.",
     sep = " "
   )
@@ -191,8 +190,8 @@ Huang_2025_colistinSulfate <- function() {
     #     CL(L/h) = 3.69 * (CYSC/2.31)^-0.626 * (WT/65)^1.03
     # in which WT is unambiguously a POWER term, not an exponential one.
     # The equation is confirmed character-for-character from the publisher's
-    # native equation rendering (EuropePMC supplementaryFiles
-    # `10.1177_00368504251325334-eq2.jpg`), so this is a printed value and
+    # native equation rendering
+    # (`10.1177_00368504251325334-eq2.jpg`), so this is a printed value and
     # not a digitisation. An exponential reading is also arithmetically
     # impossible: exp(1.03 * WT/65) would multiply CL by 2.80 at the
     # reference weight instead of 1, contradicting the stated typical CL of
@@ -238,7 +237,7 @@ Huang_2025_colistinSulfate <- function() {
     # An exponential residual C_obs = C_pred * exp(eps) is lnorm() in
     # nlmixr2, i.e. an additive SD on the log-concentration scale.
     # ----------------------------------------------------------------------
-    expSd <- 0.203; label("Residual SD on the log-transformed concentration scale (exponential error)")  # Table 3 RSV = 20.3% as a log-scale SD (RSE 15.6%, epsilon-shrinkage 16.1%; bootstrap median 0.193, 95% CI 0.127-0.263)
+    expSd <- 0.203; label("Residual SD on the log-transformed concentration scale; exponential error (unitless)")  # Table 3 RSV = 20.3% as a log-scale SD (RSE 15.6%, epsilon-shrinkage 16.1%; bootstrap median 0.193, 95% CI 0.127-0.263)
   })
 
   model({

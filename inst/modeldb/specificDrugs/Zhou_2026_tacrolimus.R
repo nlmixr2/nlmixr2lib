@@ -1,10 +1,10 @@
 Zhou_2026_tacrolimus <- function() {
   description <- "One-compartment population PK model with first-order absorption and elimination for oral immediate-release tacrolimus in adult Chinese patients with nephrotic syndrome, built from steady-state trough (Cmin) therapeutic drug monitoring data. Because only troughs were available the absorption rate constant is fixed at a literature value. Apparent clearance CL/F carries two multiplicative covariate effects: a reduction with concomitant Wuzhi capsule and a reduction in CYP3A5*3/*3 non-expressers; no covariate was retained on apparent volume of distribution. Exponential inter-individual variability on CL/F only, with a proportional residual error. This is the population PK half of a paper whose second half feeds the individual CL/F estimate into a machine-learning ensemble; only the pharmacokinetic model is represented here."
   reference <- paste(
-    "Zhou Y, Zhou Z, Chen S, Zhu L, Yun Y, Yuan Y, Chen C, Zou J, Zhao J.",
-    "An Integrated Population Pharmacokinetic and Machine Learning Model for",
+    "Zhou Y, Zhou Z, Chen S, Zhu L, Yun Y, Yuan Y, Chen C, Zou J, Zhao J. An",
+    "Integrated Population Pharmacokinetic and Machine Learning Model for",
     "Predicting Tacrolimus Exposure in Adult Patients with Nephrotic Syndrome.",
-    "Drug Des Devel Ther. 2026;20.",
+    "Drug Des Devel Ther. 2026;20:576598.",
     "doi:10.2147/DDDT.S576598.",
     "Parameter values are the 'Final model' Estimate column of Supplementary",
     "Table S1; the structural covariate equation is the displayed equation in",
@@ -159,8 +159,8 @@ Zhou_2026_tacrolimus <- function() {
     # covariate carries the expresser-equals-1 orientation; see
     # covariateData$CYP3A5_EXPR.
     # -------------------------------------------------------------------------
-    e_conmed_wuzhi_cl <- 0.731; label("Multiplicative Wuzhi-capsule CL/F ratio (applied as ratio^CONMED_WUZHI)")            # Zhou 2026 Table S1 final model: theta_Wuzhi = 0.731 (RSE 7.5%; bootstrap median 0.760, 95% CI 0.69-0.85)
-    e_cyp3a5_expr_cl  <- 0.768; label("Multiplicative CYP3A5*3/*3 non-expresser CL/F ratio (applied as ratio^(1 - CYP3A5_EXPR))")  # Zhou 2026 Table S1 final model: theta_CYP3A5 = 0.768 (RSE 5.2%; bootstrap median 0.770, 95% CI 0.69-0.86)
+    e_conmed_wuzhi_cl <- 0.731; label("Multiplicative Wuzhi-capsule CL/F ratio; applied as ratio^CONMED_WUZHI (unitless)")            # Zhou 2026 Table S1 final model: theta_Wuzhi = 0.731 (RSE 7.5%; bootstrap median 0.760, 95% CI 0.69-0.85)
+    e_cyp3a5_expr_cl  <- 0.768; label("Multiplicative CYP3A5*3/*3 non-expresser CL/F ratio; applied as ratio^(1 - CYP3A5_EXPR) (unitless)")  # Zhou 2026 Table S1 final model: theta_CYP3A5 = 0.768 (RSE 5.2%; bootstrap median 0.770, 95% CI 0.69-0.86)
 
     # -------------------------------------------------------------------------
     # Inter-individual variability on CL/F only; no IIV was reported on V/F.
@@ -212,7 +212,7 @@ Zhou_2026_tacrolimus <- function() {
     # "sigma_prop err(%)", i.e. already expressed as a percentage, so 20.4
     # corresponds to a proportional SD of 0.204.
     # -------------------------------------------------------------------------
-    propSd <- 0.204; label("Proportional residual error for tacrolimus trough concentration")  # Zhou 2026 Table S1 final model: sigma_prop err = 20.4% (RSE 10.9%; bootstrap median 20.372, 95% CI 18.16-22.65)
+    propSd <- 0.204; label("Proportional residual error for tacrolimus trough concentration (fraction)")  # Zhou 2026 Table S1 final model: sigma_prop err = 20.4% (RSE 10.9%; bootstrap median 20.372, 95% CI 18.16-22.65)
   })
 
   model({

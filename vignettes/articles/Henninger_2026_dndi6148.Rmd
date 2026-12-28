@@ -32,7 +32,7 @@ human_ui <- rxode2::rxode(human)
 * Citation: `r mouse_ui$reference`
 * Article: <https://doi.org/10.1111/cts.70535>
 * Supplement: `CTS-19-e70535-s001.docx` (Supplementary methods S1, Figures S1-S13, Table S1),
-  retrieved from the Europe PMC supplementary-files endpoint for PMC13077782.
+  published with the open-access article (PMC13077782).
 
 DNDI-6148 is a benzoxaborole drug candidate for cutaneous leishmaniasis. The
 paper characterises plasma and skin target-site PK together with longitudinal
@@ -306,8 +306,8 @@ stopifnot(
 ```{r pknca-mouse}
 # Convert ug/L to ug/mL so the AUC matches the published h*ug/mL units. The
 # column stays named Cc per nlmixr2lib convention.
+stopifnot(!anyNA(sim_mouse$Cc))
 nca_mouse <- sim_mouse |>
-  filter(!is.na(Cc)) |>
   transmute(id, time, Cc = Cc / 1000, treatment)
 
 nca_mouse <- bind_rows(
@@ -422,7 +422,7 @@ make_human_arm <- function(mgkg, id_offset) {
                          treatment = paste0(mgkg, " mg/kg qd"))
   doses <- tidyr::crossing(subj, time = seq(0, 24 * (days_human - 1), by = 24)) |>
     mutate(evid = 1L, amt = mgkg * wt_human, cmt = "depot")
-  obs <- tidyr::crossing(subj, time = seq(0, 24 * days_human, by = 6)) |>
+  obs <- tidyr::crossing(subj, time = seq(0, 24 * days_human, by = 1)) |>
     mutate(evid = 0L, amt = NA_real_, cmt = "central")
   bind_rows(doses, obs) |> arrange(id, time, desc(evid))
 }
@@ -512,8 +512,8 @@ stopifnot(
 # PKNCA validation - human plasma
 
 ```{r pknca-human}
+stopifnot(!anyNA(sim_human$Cc))
 nca_human <- sim_human |>
-  filter(!is.na(Cc)) |>
   select(id, time, Cc, treatment)
 
 nca_human <- bind_rows(
@@ -559,8 +559,13 @@ cmp_human |>
   knitr::kable(digits = 1,
                caption = "Simulated vs published human AUCss,0-24h (Henninger 2026 Results 3.2.6).")
 
-# The simulated median is slightly below Dose/CL because the trapezoidal AUC is
-# taken on a 6 h grid; the closed-form check above already pins Dose/CL exactly.
+# The simulated median sits a few percent below the published AUC: the trapezoidal
+# rule on a discrete grid cannot recover the absorption peak exactly, and the
+# closed-form check above already pins Dose/CL. The observation grid is hourly
+# (a 6-hourly grid missed the peak badly enough to bias
+# the 4 mg/kg arm by -10.0% and trip this gate; the mouse arm above uses 0.5 h).
+# Hourly is converged -- halving the step again to 0.5 h moves the
+# worst arm by 0.1 percentage points, from -5.51% to -5.41%.
 stopifnot(max(abs(cmp_human$pct_diff)) < 8)
 ```
 

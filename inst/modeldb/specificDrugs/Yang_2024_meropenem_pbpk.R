@@ -23,9 +23,9 @@ Yang_2024_meropenem_pbpk <- function() {
     sep = " "
   )
   reference <- paste(
-    "Yang Y, Wang Y, Zeng W, Zhou J, Xu M, Lan Y, Liu L, Shen J, Zhang C, He Q.",
-    "Physiologically-based pharmacokinetic/pharmacodynamic modeling of meropenem",
-    "in critically ill patients. Sci Rep. 2024;14:19249.",
+    "Yang Y, Wang Y, Zeng W, Zhou J, Xu M, Lan Y, Liu L, Shen J, Zhang C, He",
+    "Q. Physiologically-based pharmacokinetic/pharmacodynamic modeling of",
+    "meropenem in critically ill patients. Sci Rep. 2024;14(1):19269.",
     "doi:10.1038/s41598-024-64223-0. PMCID PMC11335869.",
     "The reduced disposition parameters encoded here (Vd 23.21 L, CL 12.07 L/h,",
     "f 0.98 in Asians with severe infection) are stated in the Results section",
@@ -138,7 +138,7 @@ Yang_2024_meropenem_pbpk <- function() {
     # No residual error model was reported: the PBPK model is a forward
     # simulation evaluated by MFE / GMFE against literature means, not a
     # likelihood-based popPK fit, so no sigma exists to transcribe.
-    propSd <- fixed(0); label("Proportional residual error (fraction; not reported by the source)")   # Yang 2024 - no residual error model reported
+    propSd <- fixed(0); label("Proportional residual error; not reported by the source (fraction)")   # Yang 2024 - no residual error model reported
   })
 
   model({

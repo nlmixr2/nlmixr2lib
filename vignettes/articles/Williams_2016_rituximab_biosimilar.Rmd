@@ -101,7 +101,7 @@ condensed reference -- the model file is the authoritative record.
 | DAS28cfb | `etaCS` (subject-level additive) | SD 0.475 DAS28 | Supp Table S1, "SD(eta3)" row |
 | DAS28cfb | Additive residual | 0.693 DAS28 | Supp Table S1, "sigma" row |
 | DAS28cfb | Model equations | n/a | Supp Methods "DAS28cfb model" section |
-| ACR | `probitACR20` = -1.91 | Estimate -1.91, SE 0.529 | Supp Table S1, "theta1" row |
+| ACR | `probitacr20` = -1.91 | Estimate -1.91, SE 0.529 | Supp Table S1, "theta1" row |
 | ACR | `lgap_acr50` = 0.306 (exp = 1.36) | Estimate 0.306, SE 0.0567 | Supp Table S1, "theta2" row |
 | ACR | `lgap_acr70` = -0.196 (exp = 0.822) | Estimate -0.196, SE 0.0822 | Supp Table S1, "theta3" row |
 | ACR | `lpmax_acr` = -2.73 | Estimate -2.73, SE 0.506 | Supp Table S1, "PMAX" row |
@@ -167,7 +167,9 @@ make_das28_cohort <- function(n, trt, id_offset = 0L) {
   grid <- expand.grid(id = ids, time = tgrid)
   grid$evid <- 0
   grid$amt  <- 0
-  grid$cmt  <- "das28cfb"
+  # The model has no ODE states (das28cfb is algebraic), so observation
+  # rows carry no compartment.
+  grid$cmt  <- NA_character_
   grid$CP_RITUXIMAB_UGML <- rituximab_conc(grid$time)
   grid <- dplyr::left_join(grid, covariates, by = "id")
   grid <- dplyr::mutate(grid,
@@ -225,7 +227,8 @@ ggplot(sim_das28_summary, aes(time, Q50, colour = arm, fill = arm)) +
 
 Rituximab concentration profile used to drive the DAS28cfb Emax term. This
 biphasic-decay approximation stands in for the paper's own popPK output
-(not on disk) and is meant for the vignette's illustrative simulation only.
+(which was not available when this model was built) and is meant for the
+vignette's illustrative simulation only.
 
 ```{r figure-conc}
 sim_das28 |>
@@ -266,7 +269,10 @@ make_acr_cohort <- function(n, trt, id_offset = 0L) {
   grid <- expand.grid(id = ids, time = tgrid_acr)
   grid$evid <- 0
   grid$amt  <- 0
-  grid$cmt  <- "pACR20"
+  # The model has no ODE states; dvid = 1 picks pACR20 (the first of the
+  # model's `~` lines), and pACR50 / pACR70 are returned on the same rows.
+  grid$cmt  <- NA_character_
+  grid$dvid <- 1L
   grid <- dplyr::left_join(grid, covariates, by = "id")
   grid <- dplyr::mutate(grid,
                         arm = factor(trt, levels = c(0, 1, 2),

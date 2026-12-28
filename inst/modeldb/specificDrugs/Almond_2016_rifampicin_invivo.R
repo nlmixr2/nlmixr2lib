@@ -67,14 +67,15 @@ Almond_2016_rifampicin_invivo <- function() {
   covariateData <- list(
     CP_RIF_UM = list(
       description = "Operational unbound rifampicin concentration at the site of CYP3A4 interaction, supplied as a covariate. Reused canonical: the existing register entry describes an instantaneous rifampicin plasma concentration used as a perpetrator input, which is the same quantity and unit; here the value required is the UNBOUND concentration at the interaction site rather than total plasma.",
-      units = "umol/L (uM)",
+      units = "umol/L",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
         "WHICH CONCENTRATION TO SUPPLY. Almond 2016 Eq. 3 drives hepatic induction with fu,B-IN * I_t,Liv / (Kp_IN / B:P_IN) -- the unbound liver concentration corrected for tissue partitioning and blood-to-plasma ratio -- while Eq. 4 drives intestinal induction with the enterocyte concentration I_t,Gut directly. Supplying a TOTAL plasma concentration instead would overstate the driving concentration by roughly 1 / fu; rifampicin fu = 0.15 and B:P = 0.9 (Supplemental Table 2).",
         "SCALE. The fitted IndC50 is 0.32 uM. The Discussion reports that changing rifampicin fugut from 0.19 to 1 raised the simulated unbound portal-vein concentrations, but that 'in both cases the free concentrations exceeded the IndC50 for rifampicin (0.32 uM) across most of the dosing interval; hence, little effect on predictions was observed'. At clinical 600 mg daily dosing the driving concentration therefore sits ABOVE the IndC50 for most of the interval, i.e. on the plateau of this curve.",
         "Rifampicin MW = 823 g/mol (Supplemental Table 2), so 1 uM = 0.823 mg/L = 823 ng/mL.",
-        "Set to 0 outside the rifampicin dosing window, at which the model returns fold = 1 (no induction) by construction."
+        "Set to 0 outside the rifampicin dosing window, at which the model returns fold = 1 (no induction) by construction.",
+        "Units: uM."
       ),
       source_name = "It (perpetrator concentration at time t in either the liver or the gut)"
     )
@@ -97,7 +98,7 @@ Almond_2016_rifampicin_invivo <- function() {
       "PREDICTION ACCURACY OF THE SHIPPED MODEL C (Table 5, all victim drugs): GMFE 1.48 and 79.3 percent within acceptance limits, versus GMFE 2.12 and 48.3 percent for the base model A. The improvement is concentrated in the oral arm (GMFE 1.69 versus 2.81), because the base model's underprediction was an intestinal-induction deficiency; the intravenous arm was already accurate under model A (GMFE 1.24) and improves only slightly (1.15).",
       "INDEPENDENT SUPPORT FOR A HIGHER Indmax. The Discussion notes that other investigators have separately reported a need for rifampicin Indmax values of 11.5, 12.5 and 14.6, 'not dissimilar to the value of 16-fold used here', and that using those values in this model gave comparable prediction accuracy.",
       "SUPPLEMENT LABEL TYPO. Supplemental Table 2 lists the rifampicin base values on two adjacent rows labelled 'CYP3A4 Indmax (Fold, Emax +1) 8' and 'CYP3A5 IndC50 (uM) 0.32'. The second label is a typographical error for CYP3A4: the main text states the base reference values as 'Indmax = 8; IndC50 = 0.32' for CYP3A4, and Materials and Methods states that 'only CYP3A4 was considered as CYP3A5 induction is less well characterized'. The value 0.32 uM is used here as the CYP3A4 IndC50 on the authority of the main text.",
-      "WHAT IS NOT CARRIED. Eqs. 3 and 4 also contain a mechanism-based-inhibition term, kinact * I / (KI + I), and Eqs. 1 and 2 contain competitive-inhibition terms. Neither applies to rifampicin as an inducer in this study: no kinact is reported for rifampicin anywhere on disk, and its reported CYP3A4 Ki of 10.5 uM (Supplemental Table 2) belongs to the competitive-inhibition term of Eqs. 1 and 2, which acts on the victim's clearance rather than on the enzyme pool. Carrying an inhibition term here would require constants the paper does not report."
+      "WHAT IS NOT CARRIED. Eqs. 3 and 4 also contain a mechanism-based-inhibition term, kinact * I / (KI + I), and Eqs. 1 and 2 contain competitive-inhibition terms. Neither applies to rifampicin as an inducer in this study: no kinact is reported for rifampicin in any available source, and its reported CYP3A4 Ki of 10.5 uM (Supplemental Table 2) belongs to the competitive-inhibition term of Eqs. 1 and 2, which acts on the victim's clearance rather than on the enzyme pool. Carrying an inhibition term here would require constants the paper does not report."
     )
   )
 
@@ -117,7 +118,7 @@ Almond_2016_rifampicin_invivo <- function() {
     # =====================================================================
 
     lemax <- fixed(log(15))
-    label("Log maximal FRACTIONAL increase in CYP3A4 activity over the uninduced baseline (dimensionless; Emax = Indmax - 1)")
+    label("Log maximal FRACTIONAL increase in CYP3A4 activity over the uninduced baseline; Emax = Indmax - 1 (unitless)")
     # Materials and Methods, 'Design of Virtual Studies', model C: "Use of a
     # higher Indmax in both the gut and liver (16) but the same IndC50
     # (0.32)". Table 5 column 'Model C' confirms "Indmax 16, IndC50 0.32"
@@ -183,7 +184,7 @@ Almond_2016_rifampicin_invivo <- function() {
     # curve. Both omissions are flagged in the vignette Errata.
     # =====================================================================
     addSd <- fixed(0)
-    label("Additive residual error on fold CYP3A4 induction (ZERO - not reported in source)")
+    label("Additive residual error on fold CYP3A4 induction; ZERO - not reported in source (unitless)")
   })
 
   model({

@@ -94,8 +94,8 @@ its source location. They are collected here for review.
 | `etalkgrow` | omega^2 = 1.60 | Suppl. Table S1, RSE 5% |
 | `etalkkill_docetaxel` | omega^2 = 1.31 | Suppl. Table S1, RSE 15% |
 | `etalkkill_capecitabine` | omega^2 = 1.30 | Suppl. Table S1, RSE 19% |
-| `addSdStudySO14999` | sqrt(332) = 18.22 mm | Suppl. Table S1 sigma^2 = 332 mm^2, RSE 11%; `$THETA(6)` |
-| `addSdStudyNO16853` | sqrt(112) = 10.58 mm | Suppl. Table S1 sigma^2 = 112 mm^2, RSE 18%; `$THETA(9)` |
+| `addSd_study_so14999` | sqrt(332) = 18.22 mm | Suppl. Table S1 sigma^2 = 332 mm^2, RSE 11%; `$THETA(6)` |
+| `addSd_study_no16853` | sqrt(112) = 10.58 mm | Suppl. Table S1 sigma^2 = 112 mm^2, RSE 18%; `$THETA(9)` |
 | ODE system, K-PD biophase + additive drug effects | n/a | Suppl. Information equations and `$DES` block |
 | `tumor_size(0) <- TUM_SLD` | n/a | `$PK`: `A_0(3) = BASE` |
 | study-selected additive residual error | n/a | `$ERROR`: `Y = F + REE*ERR(1)`, `IF(STUD.EQ.2) REE = SQRT(THETA(9))` |
@@ -104,25 +104,25 @@ its source location. They are collected here for review.
 
 | Parameter | Value | Source location |
 |---|---|---|
-| `ltmed0` (beta_0) | 3.02 | Table 1, RSE 5%, 95% CI 2.72-3.31 |
+| `lt_median` (beta_0) | 3.02 | Table 1, RSE 5%, 95% CI 2.72-3.31 |
 | `e_tumsld_tmed` (beta_1) | -0.00231 /mm | Table 1, RSE 19%, 95% CI -0.00316 to -0.00146 |
 | `e_rcfb6sld_tmed` (beta_2) | -0.801 | Table 1, RSE 17%, 95% CI -1.060 to -0.541 |
 | `e_whops_tmed` (beta_3) | -0.352 | Table 1, RSE 17%, 95% CI -0.468 to -0.236 |
 | `e_metge2_tmed` (beta_4) | -0.200 | Table 1, RSE 36%; footnote c gives the 1/2 coding |
 | `e_studyno16853_tmed` (beta_5) | 0.131 | Table 1, RSE 44%; footnote c gives the 1/2 coding |
-| `sdlogt` (sigma) | 0.773 | Table 1, "Random variability" |
+| `sd_log_time` (sigma) | 0.773 | Table 1, "Random variability" |
 | log-normal AFT form | n/a | Suppl. Information survival-model equation |
 
 ## Progression-free survival model
 
 | Parameter | Value | Source location |
 |---|---|---|
-| `ltmed0` (beta_0) | 1.38 | Table 2, RSE 7%, 95% CI 1.20-1.56 |
+| `lt_median` (beta_0) | 1.38 | Table 2, RSE 7%, 95% CI 1.20-1.56 |
 | `e_tumsld_tmed` (beta_1) | -0.00165 /mm | Table 2, RSE 26%, 95% CI -0.00248 to -0.00082 |
 | `e_rcfb6sld_tmed` (beta_2) | -1.18 | Table 2, RSE 11%, 95% CI -1.43 to -0.92 |
 | `e_whops_tmed` (beta_3) | -0.195 | Table 2, RSE 29%; printed CI has a typesetting error, see Errata |
 | `e_studyno16853_tmed` (beta_4) | 0.216 | Table 2, RSE 26%, 95% CI 0.107-0.325; footnote c gives the 1/2 coding |
-| `sdlogt` (sigma) | 0.799 | Table 2, "Random variability" |
+| `sd_log_time` (sigma) | 0.799 | Table 2, "Random variability" |
 
 # Check 1: the survival models reproduce the paper's own worked examples
 
@@ -470,12 +470,12 @@ ggplot(wk6, aes(x = RCFB6_SLD)) +
 ```
 
 The panels of Supplementary Figure S2 carry the observed quartiles as vertical
-reference lines. Reading them off the figure (operator digitisation, not a
+reference lines. Reading them off the figure (maintainer digitisation, not a
 tabulated value, so treat the numbers as approximate) gives the comparison
 below.
 
 ```{r figureS2-compare}
-# Operator digitisation of the vertical observed-value lines in Bruno 2012
+# Maintainer digitisation of the vertical observed-value lines in Bruno 2012
 # Supplementary Figure S2. Panel A = docetaxel alone, panel B = docetaxel +
 # capecitabine 825 mg/m^2, panel C = docetaxel + capecitabine 1,250 mg/m^2.
 # Approximate to about +/- 0.02; not a tabulated source value.
@@ -691,7 +691,7 @@ the ODE system (Check 3), internal consistency of the survival function
   consistent with rounding of the inferred 75 mm baseline tumor size.
 * **Supplementary Figure S2 observed values.** The three observed quartiles per
   panel are drawn as vertical lines with no accompanying table, so the values in
-  the comparison table above are an operator digitisation of the figure
+  the comparison table above are a maintainer digitisation of the figure
   (approximately +/- 0.02), not a source-tabulated number. They are used for
   orientation only; no assertion in this vignette depends on them.
 * **Docetaxel monotherapy dose.** Study SO14999 contributed a single-agent

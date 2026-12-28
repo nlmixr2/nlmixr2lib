@@ -56,22 +56,22 @@ Peng_2024_SAL003 <- function() {
     label("Central volume of distribution Vc at 70 kg reference body weight (L)")                            # Peng 2024 Table 2: V = 5.07 L (RSE 5.15%)
 
     lq      <- log(0.0018 * 5.07 * 24)
-    label("Inter-compartmental clearance Q (L/day; derived as K12 * Vc * 24)")                               # Peng 2024 Table 2: K12 = 0.0018 1/h (RSE 22.67%); derived Q = 0.21902 L/day
+    label("Inter-compartmental clearance Q; derived as K12 * Vc * 24 (L/day)")                               # Peng 2024 Table 2: K12 = 0.0018 1/h (RSE 22.67%); derived Q = 0.21902 L/day
 
     lvp     <- log(0.0018 * 5.07 / 0.0055)
-    label("Peripheral volume of distribution Vp (L; derived as Q/K21)")                                      # Peng 2024 Table 2: K21 = 0.0055 1/h (RSE 13.33%); derived Vp = 1.659 L (paper supplement Table S3: 1.68 L)
+    label("Peripheral volume of distribution Vp; derived as Q/K21 (L)")                                      # Peng 2024 Table 2: K21 = 0.0055 1/h (RSE 13.33%); derived Vp = 1.659 L (paper supplement Table S3: 1.68 L)
 
     lvmax   <- log(0.50 * 24)
     label("Maximum Michaelis-Menten elimination rate Vmax (mg/day)")                                         # Peng 2024 Table 2: Vmax = 0.50 mg/h (RSE 5.72%)
 
     lkm     <- log(9883.96 / 1000)
-    label("Michaelis-Menten constant Km (mg/L; reported in paper as 9883.96 ng/mL)")                         # Peng 2024 Table 2: Km = 9883.96 ng/mL (RSE 10.16%)
+    label("Michaelis-Menten constant Km; reported in paper as 9883.96 ng/mL (mg/L)")                         # Peng 2024 Table 2: Km = 9883.96 ng/mL (RSE 10.16%)
 
     ltlag   <- log(1.76 / 24)
     label("SC absorption lag time Tlag (day)")                                                                # Peng 2024 Table 2: Tlag = 1.76 h (RSE 13.19%)
 
     lfdepot <- fixed(log(0.783))
-    label("Subcutaneous bioavailability F (fraction; preclinical Macaca fascicularis value 78.3%)") # Peng 2024 Table 2 footnote a: F fixed at preclinical 78.3% from Macaca fascicularis; supplement Table S3: 0.783
+    label("Subcutaneous bioavailability F; preclinical Macaca fascicularis value 78.3% (fraction)") # Peng 2024 Table 2 footnote a: F fixed at preclinical 78.3% from Macaca fascicularis; supplement Table S3: 0.783
 
     # ---- Covariate effect on Vc ----
     # Peng 2024 Table 2: dVdWeight = 0.77 (RSE 20.74%). The paper does not state the

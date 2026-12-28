@@ -96,7 +96,7 @@ table below collects them in one place.
 | `lkdeg` <-> KD (1/day)                                                          | log(1.06)      | Pillai 2004 Table 4 (KD)                                                      |
 | `lkel` <-> KDE no-supp reference (1/day)                                        | log(0.112)     | Pillai 2004 Table 4 (KDE MF9853, no supplementation)                          |
 | `e_cavitd_kel` <-> log(KDE_supp / KDE_no_supp)                                  | log(0.014/0.112) = -2.079 | Pillai 2004 Table 4 (KDE MF4361/MF4411, with supplementation) = 0.014 /day  |
-| `lekd50` <-> EKD50 (ug/day)                                                     | log(17.20)     | Pillai 2004 Table 4 (EKD50)                                                   |
+| `ledk50` <-> EKD50 (ug/day)                                                     | log(17.20)     | Pillai 2004 Table 4 (EKD50)                                                   |
 | `lhill` <-> Hill coefficient                                                    | log(0.913)     | Pillai 2004 Table 4 (HILL)                                                    |
 | `lvit` <-> VIT (max supplement-induced suppression fraction)                    | log(0.314)     | Pillai 2004 Table 4 (VIT)                                                     |
 | `lkvit` <-> KVIT (1/day)                                                        | log(0.012)     | Pillai 2004 Table 4 (KVIT)                                                    |
@@ -105,7 +105,7 @@ table below collects them in one place.
 | `etalksyn` ~ log(0.26^2 + 1)                                                    | 0.0654 (var)   | Pillai 2004 Table 4 (BSV KS = 26% CV; log-normal omega^2)                     |
 | `etalkdeg` ~ log(0.34^2 + 1)                                                    | 0.1094 (var)   | Pillai 2004 Table 4 (BSV KD = 34% CV)                                         |
 | `etalkel` ~ log(0.30^2 + 1)                                                    | 0.0862 (var)   | Pillai 2004 Table 4 (BSV KDE no-supp = 30% CV; the with-supp 139% CV reflects compliance variability and is not used) |
-| `etalekd50` ~ log(0.83^2 + 1)                                                   | 0.5237 (var)   | Pillai 2004 Table 4 (BSV EKD50 = 83% CV)                                       |
+| `etaledk50` ~ log(0.83^2 + 1)                                                   | 0.5237 (var)   | Pillai 2004 Table 4 (BSV EKD50 = 83% CV)                                       |
 | `etalvit` ~ log(0.50^2 + 1)                                                     | 0.2231 (var)   | Pillai 2004 Table 4 (BSV VIT = 50% CV)                                         |
 | `etalkvit` ~ log(1.92^2 + 1)                                                    | 1.5446 (var)   | Pillai 2004 Table 4 (BSV KVIT = 192% CV; high; reflects supplement-compliance variability per paper Discussion) |
 | `etalfdepot` ~ log(0.52^2 + 1)                                                  | 0.2393 (var)   | Pillai 2004 Table 4 (BSV F 2.5 mg = 52% CV from upstream bioavailability fit)  |
@@ -315,8 +315,7 @@ Discussion section (pages 627-628). The table below collates the simulated
 typical-value change-from-baseline at the matching time points alongside the
 paper's narrative ranges. Differences greater than 20% absolute are flagged
 in the narrative below the table -- they are not adjusted to match (per the
-extract-literature-model skill's "Never tune parameter values to match a
-validation target" rule).
+package's "Never tune parameter values to match a validation target" rule).
 
 ```{r compare-numeric}
 get_change <- function(sim, t) {
@@ -353,7 +352,7 @@ trajectory should sit near the centre of each range.
 
 # Assumptions and deviations
 
-- **Single .R file, K-PD final model only.** Per the skill's "base + final
+- **Single .R file, K-PD final model only.** Per the package's "base + final
   in a model-development paper" policy, only the K-PD final model from
   Table 4 is implemented as a model file. The classical 4-compartment PK-PD
   model from Table 3 is documented in the Source-trace section so the
@@ -370,8 +369,8 @@ trajectory should sit near the centre of each range.
   and omits the term.
 - **Bioavailability F is a fixed reference value, not a covariate.** The
   paper reports F = 0.008 for 2.5 mg oral and F = 0.007 for 20 mg oral, both
-  fixed from an upstream popPK fit (paper ref [31], not on disk for this
-  extraction). The model file holds `lfdepot = fixed(log(1))` as the
+  fixed from an upstream popPK fit (paper ref [31], not available when this
+  model was built). The model file holds `lfdepot = fixed(log(1))` as the
   IV-default and asks the user to override the parameter when simulating
   oral dosing. There is no built-in route covariate -- a future model that
   wants to simulate mixed IV + oral in one event table will need to either

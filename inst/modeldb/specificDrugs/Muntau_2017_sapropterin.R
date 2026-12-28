@@ -1,6 +1,15 @@
 Muntau_2017_sapropterin <- function() {
   description <- "One-compartment population PK model with first-order oral absorption, an absorption lag, linear elimination, and an additive endogenous BH4 baseline for sapropterin dihydrochloride in pediatric patients <4 years with BH4-responsive phenylketonuria or mild hyperphenylalaninemia (Muntau 2017 SPARK trial)."
-  reference <- "Muntau AC, Burlina A, Eyskens F, et al. Efficacy, safety and population pharmacokinetics of sapropterin in PKU patients <4 years: results from the SPARK open-label, multicentre, randomized phase IIIb trial. Orphanet Journal of Rare Diseases. 2017;12:47. doi:10.1186/s13023-017-0600-x"
+  reference <- paste(
+    "Muntau AC, Burlina A, Eyskens F, Freisinger P, De Laet C, Leuzzi V,",
+    "Rutsch F, Sivri HS, Vijay S, Bal MO, Gramer G, Pazdirkova R, Cleary M,",
+    "Lotz-Havla AS, Munafo A, Mould DR, Moreau-Stucker F, Rogoff D. Efficacy,",
+    "safety and population pharmacokinetics of sapropterin in PKU patients <4",
+    "years: results from the SPARK open-label, multicentre, randomized phase",
+    "IIIb trial. Orphanet J Rare Dis. 2017;12(1):47.",
+    "doi:10.1186/s13023-017-0600-x.",
+    sep = " "
+  )
   vignette <- "Muntau_2017_sapropterin"
   units <- list(time = "h", dosing = "mg", concentration = "ug/L")
 
@@ -51,8 +60,8 @@ Muntau_2017_sapropterin <- function() {
     lc0   <- log(12.6);  label("Endogenous BH4 baseline plasma concentration (ug/L)")  # Muntau 2017 Table 3: C0 = 12.6 ug/L
 
     # Body-weight covariate effects: power form normalized to a 70 kg reference.
-    e_wt_cl <- 0.839; label("Power exponent of body weight on CL/F (unitless, reference 70 kg)")  # Muntau 2017 Table 3: 'Coefficient describing effect of weight on CL/F' = 0.839
-    e_wt_vc <- 0.573; label("Power exponent of body weight on V/F (unitless, reference 70 kg)")   # Muntau 2017 Table 3: 'Coefficient describing effect of weight on V/F' = 0.573
+    e_wt_cl <- 0.839; label("Power exponent of body weight on CL/F; reference 70 kg (unitless)")  # Muntau 2017 Table 3: 'Coefficient describing effect of weight on CL/F' = 0.839
+    e_wt_vc <- 0.573; label("Power exponent of body weight on V/F; reference 70 kg (unitless)")   # Muntau 2017 Table 3: 'Coefficient describing effect of weight on V/F' = 0.573
 
     # Inter-individual variability. Table 3 reports IIV_CL and IIV_V2 as %CV
     # and the Pearson correlation between random effects on CL/F and V/F.
@@ -66,7 +75,7 @@ Muntau_2017_sapropterin <- function() {
     # without explicit mention of LTBS / log-additive parameterization;
     # encoded here as a proportional (constant-CV) residual on the linear
     # scale. See the vignette's Assumptions and deviations section.
-    propSd <- 0.6530; label("Proportional residual error (fraction CV)")  # Muntau 2017 Table 3: Residual error %CV = 65.30
+    propSd <- 0.6530; label("Proportional residual error; fraction CV (fraction)")  # Muntau 2017 Table 3: Residual error %CV = 65.30
   })
 
   model({

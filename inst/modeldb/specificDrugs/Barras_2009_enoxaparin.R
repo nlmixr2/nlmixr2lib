@@ -17,7 +17,7 @@ Barras_2009_enoxaparin <- function() {
     "dose to event. The proportional-odds PD layer is NOT encoded",
     "in this model file -- it requires canonical parameter names",
     "for cumulative-logit / proportional-odds PD models that are",
-    "not yet registered in references/parameter-names.md. The PD",
+    "not yet registered in inst/references/parameter-names.md. The PD",
     "equation is reproduced in the validation vignette, where it",
     "is applied deterministically to cAUC values derived from the",
     "simulated PK profile (see vignette Source trace and",
@@ -190,24 +190,24 @@ Barras_2009_enoxaparin <- function() {
     # model() with a single shared IIV multiplier on the total.
     # ------------------------------------------------------------
     lcl_renal  <- log(0.30); label("Renal arm of CL at CRCL = 70 mL/min (L/h)")  # Barras 2009 Table 4: CL_renal = 0.3 (95% CI 0.14, 0.45)
-    lcl_nonren <- log(0.42); label("Non-renal arm of CL at LBM = 55 kg (L/h)")   # Barras 2009 Table 4: CL_nonren = 0.42 (95% CI 0.24, 0.61)
+    lcl_nonrenal <- log(0.42); label("Non-renal arm of CL at LBM = 55 kg (L/h)")   # Barras 2009 Table 4: CL_nonren = 0.42 (95% CI 0.24, 0.61)
 
     # ------------------------------------------------------------
     # Inter-individual variability. Barras 2009 Table 4 reports
     # IIV as %CV from a log-normal (exponential) parameterisation
     # on each PK parameter; omega^2 = log(CV^2 + 1).
-    #   CL: 37.8% CV -> log(0.378^2 + 1) = 0.13342
-    #   Vc: 35.6% CV -> log(0.356^2 + 1) = 0.11907
-    #   Ka: 30.3% CV -> log(0.303^2 + 1) = 0.08763
+    #   CL: 37.8% CV -> log(0.378^2 + 1) = 0.13355
+    #   Vc: 35.6% CV -> log(0.356^2 + 1) = 0.11932
+    #   Ka: 30.3% CV -> log(0.303^2 + 1) = 0.08784
     # The Results 'PK analysis -- Model building' paragraph states
     # 'Vc and CL allowed to co-vary' but the covariance value is
     # not reported in Table 4 (only the diagonal CV%s). This
     # implementation uses diagonal IIVs; see the vignette
     # Assumptions and deviations section.
     # ------------------------------------------------------------
-    etalcl ~ 0.13342 # log(0.378^2 + 1); 37.8% CV on CL/F (95% CI 22.3, 48.0), Barras 2009 Table 4
-    etalvc ~ 0.11907 # log(0.356^2 + 1); 35.6% CV on Vc/F (95% CI 7, 51.0),    Barras 2009 Table 4
-    etalka ~ 0.08763 # log(0.303^2 + 1); 30.3% CV on Ka   (95% CI 5.3, 42.5),  Barras 2009 Table 4
+    etalcl ~ log(1 + 0.378^2)  # 37.8% CV on CL/F (95% CI 22.3, 48.0), Barras 2009 Table 4
+    etalvc ~ log(1 + 0.356^2)  # 35.6% CV on Vc/F (95% CI 7, 51.0),    Barras 2009 Table 4
+    etalka ~ log(1 + 0.303^2)  # 30.3% CV on Ka   (95% CI 5.3, 42.5),  Barras 2009 Table 4
 
     # ------------------------------------------------------------
     # Residual error (Barras 2009 Table 4: additive error model,
@@ -229,7 +229,7 @@ Barras_2009_enoxaparin <- function() {
     # (LBW-substituted C-G); non-renal arm scales linearly with
     # LBM. Vc scales linearly with LBM (Eq. 3).
     # ------------------------------------------------------------
-    cl <- (exp(lcl_renal) * (CRCL / 70) + exp(lcl_nonren) * (LBM / 55)) * exp(etalcl)
+    cl <- (exp(lcl_renal) * (CRCL / 70) + exp(lcl_nonrenal) * (LBM / 55)) * exp(etalcl)
     vc <- exp(lvc + etalvc) * (LBM / 55)
     vp <- exp(lvp)
     q  <- exp(lq)

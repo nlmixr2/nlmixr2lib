@@ -11,7 +11,7 @@ Nakashima_2015_valproic_acid_ge19y <- function() {
     "multiplies the trough concentration, so G/G and G/A adults get a ",
     "CONCENTRATION-INDEPENDENT response probability. That is the equation ",
     "exactly as printed -- Eq 8 carries no parentheses, unlike Eqs 6 and 7 ",
-    "-- and is encoded verbatim by operator ruling; the ambiguity is ",
+    "-- and is encoded verbatim by decision of the maintainers; the ambiguity is ",
     "documented in the ini() block and in the vignette Errata, and no ",
     "source anchor exists to test it. A one-compartment first-order ",
     "absorption model with lag time supplies the trough; its parameters ",
@@ -39,8 +39,9 @@ Nakashima_2015_valproic_acid_ge19y <- function() {
     "tobacco-funding policy; the notice raises no concern about the data,",
     "methods or results and is not a retraction).",
     "The fixed PK layer is taken from the upstream population PK analysis:",
-    "Ogusu N, Saruwatari J, Nakashima H, Noai M, Nishimura M, Eshima N,",
-    "Oniki K, Ogata Y, Nakagawa K, Ishitsu T. Impact of the superoxide",
+    "Ogusu N, Saruwatari J, Nakashima H, Noai M, Nishimura M, Deguchi M, Oniki",
+    "K, Yasui-Furukori N, Kaneko S, Ishitsu T, Nakagaswa K. Impact of the",
+    "superoxide",
     "dismutase 2 Val16Ala polymorphism on the relationship between valproic",
     "acid exposure and elevation of gamma-glutamyltransferase in patients",
     "with epilepsy: a population pharmacokinetic-pharmacodynamic analysis.",
@@ -301,9 +302,8 @@ Nakashima_2015_valproic_acid_ge19y <- function() {
     # Identical to the all-age companion; see
     # Nakashima_2015_valproic_acid.R for the full nine-constant table
     # documenting why the upstream Ogusu 2014 values are used in
-    # preference to Nakashima 2015's own restatement in its Eqs 1-2
-    # (operator ruling, sidecar oare_PMC9833507 q2 = A), and for the
-    # physiological falsifier on the restated Vd/F.
+    # preference to Nakashima 2015's own restatement in its Eqs 1-2, and
+    # for the physiological falsifier on the restated Vd/F.
     # ==================================================================
 
     lka   <- fixed(log(0.109))  ; label("Absorption rate constant, from Ogusu 2014 (1/h)")                                # Ogusu 2014 Eq 5 and Table 2 (Ka 0.109 1/h)
@@ -340,8 +340,7 @@ Nakashima_2015_valproic_acid_ge19y <- function() {
     # term multiplies the concentration and the G/G and G/A groups get a
     # concentration-INDEPENDENT probability.
     #
-    # Why the literal reading is encoded (operator ruling, sidecar
-    # oare_PMC9833507 q4 = A -- full fidelity plus errata):
+    # Why the literal reading is encoded (full fidelity plus errata):
     #
     #  1. The literal reading and the "restore a dropped opening paren"
     #     reading COINCIDE. An opening parenthesis before 9.88 would
@@ -362,19 +361,19 @@ Nakashima_2015_valproic_acid_ge19y <- function() {
     # A user who wants the alternative reading (all three genotype terms
     # inside a slope group, with a base slope that Eq 8 does not print)
     # must supply that base slope themselves; it is not recoverable from
-    # any source on disk. See the vignette Errata.
+    # any available source. See the vignette Errata.
     #
     # The concentration scaling (trough enters as Cc/100) is inherited
     # from Eq 6, where it is established six times over against Table 4;
     # see Nakashima_2015_valproic_acid.R.
     # ==================================================================
 
-    logit_ref     <- 10.3       ; label("Logit of the probability of an over-50% seizure-frequency reduction for an adult with SCN1A G/G and no concomitant clonazepam (unitless logit)")  # Nakashima 2015 Eq 8, intercept 10.3
-    e_czp_logit   <- -2.56      ; label("Log-odds shift on the logit intercept with concomitant clonazepam (unitless logit)")   # Nakashima 2015 Eq 8, CZP term -2.56
-    e_snp_scn1a_rs3812718_ga_logit <- -9.88 ; label("Log-odds shift on the logit intercept for SCN1A rs3812718 G/A vs G/G (unitless logit)")  # Nakashima 2015 Eq 8, SCN1A G/A term -9.88; NOT a slope term as printed (see the block comment above)
+    logit_ref     <- 10.3       ; label("Logit of the probability of an over-50% seizure-frequency reduction for an adult with SCN1A G/G and no concomitant clonazepam (unitless)")  # Nakashima 2015 Eq 8, intercept 10.3
+    e_czp_logit   <- -2.56      ; label("Log-odds shift on the logit intercept with concomitant clonazepam (unitless)")   # Nakashima 2015 Eq 8, CZP term -2.56
+    e_snp_scn1a_rs3812718_ga_logit <- -9.88 ; label("Log-odds shift on the logit intercept for SCN1A rs3812718 G/A vs G/G (unitless)")  # Nakashima 2015 Eq 8, SCN1A G/A term -9.88; NOT a slope term as printed (see the block comment above)
 
     # The ONLY concentration-dependent term in Eq 8 as printed.
-    e_snp_scn1a_rs3812718_aa_slope <- -14.3 ; label("Log-odds per 100 ug/mL of predicted steady-state trough VPA, applying to SCN1A rs3812718 A/A adults only (unitless logit per 100 ug/mL)")  # Nakashima 2015 Eq 8, "- 14.3^{SCN1A AA} x Predicted trough concentration of VPA"; the trailing concentration factor attaches to this term alone because Eq 8 carries no parentheses
+    e_snp_scn1a_rs3812718_aa_slope <- -14.3 ; label("Log-odds per 100 ug/mL of predicted steady-state trough VPA, applying to SCN1A rs3812718 A/A adults only (1/(100 ug/mL))")  # Nakashima 2015 Eq 8, "- 14.3^{SCN1A AA} x Predicted trough concentration of VPA"; the trailing concentration factor attaches to this term alone because Eq 8 carries no parentheses
 
     # Between-subject variability on the logit, read as a variance on the
     # logit scale, consistent with the all-age model (see
@@ -385,7 +384,7 @@ Nakashima_2015_valproic_acid_ge19y <- function() {
     # No residual error is reported or estimable: the source likelihood is
     # Bernoulli on a binary per-patient outcome. See
     # Nakashima_2015_valproic_acid.R for the full rationale.
-    addSd_prob_seizure50 <- fixed(0.001) ; label("Additive residual SD on the typical-value response probability (placeholder; the source likelihood is Bernoulli, so no residual is published)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_seizure50 <- fixed(0.001) ; label("Additive residual SD on the typical-value response probability; placeholder; the source likelihood is Bernoulli, so no residual is published (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

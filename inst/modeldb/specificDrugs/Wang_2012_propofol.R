@@ -83,7 +83,7 @@ Wang_2012_propofol <- function() {
     k0_cl   <- fixed(1.34);     label("BDE exponent of WT/70 on CL at WT = 0 kg (unitless)")   # Wang 2012 Table IV Final model: k0 = 1.34 FIX (bootstrap mean 1.35, CV% 6.2)
     kmax_cl <- 0.79;            label("BDE maximum decrease in WT/70 exponent on CL (unitless)") # Wang 2012 Table IV Final model: kmax = 0.79 (CV% 12.2)
     k50_cl  <- 3.78;            label("BDE body weight at which half of maximum decrement is reached (kg)") # Wang 2012 Table IV Final model: k50 = 3.78 (CV% 15.1)
-    hill_cl <- fixed(5.24);     label("BDE Hill coefficient (steepness of sigmoidal decline; unitless)") # Wang 2012 Table IV Final model: gamma = 5.24 FIX (bootstrap mean 5.25, CV% 41.6)
+    hill_cl <- fixed(5.24);     label("BDE Hill coefficient; steepness of sigmoidal decline (unitless)") # Wang 2012 Table IV Final model: gamma = 5.24 FIX (bootstrap mean 5.25, CV% 41.6)
 
     # Body-weight exponent on the fast peripheral volume V2 (Wang 2012
     # Table IV Final model footnote: V2 = V2_p * (BW/70)^m). The slow

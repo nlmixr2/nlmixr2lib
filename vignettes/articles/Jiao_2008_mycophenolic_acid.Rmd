@@ -125,9 +125,10 @@ obs_times <- sort(unique(c(
 build_subject_events <- function(row) {
   rxode2::et() |>
     rxode2::et(amt = 500, time = 0, cmt = "depot") |>
-    rxode2::et(obs_times, cmt = "Cc") |>
+    rxode2::et(obs_times, cmt = "central") |>
     as.data.frame() |>
     dplyr::mutate(
+      dvid      = ifelse(evid == 0L, 1L, NA_integer_),
       id        = row$id,
       WT        = row$WT,
       treatment = row$treatment

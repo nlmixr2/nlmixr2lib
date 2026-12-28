@@ -66,13 +66,13 @@ upstream) source location. The table below collects them for reviewer use.
 | PZA PK | `lvc_pza` | log(525.1) | mL/kg | Chen 2017 Table 1 |
 | MTP | `f0_init` | log(20100) | log(CFU/lungs) | Chen 2017 Table 2 |
 | MTP | `s0_init` | log(119000) | log(CFU/lungs) | Chen 2017 Table 2 |
-| MTP | `lkg` | log(0.034) | 1/h | Chen 2017 Table 2 |
+| MTP | `lkgrow` | log(0.034) | 1/h | Chen 2017 Table 2 |
 | MTP | `lkfs_lin` | log(6.65e-5) | 1/h^2 | Chen 2017 Table 2 |
 | MTP | `lksf` | log(6.03e-4) FIX | 1/h | Chen 2017 Table 2 footnote a (fixed from Clewe 2016) |
 | MTP | `lkfn` | log(3.74e-8) FIX | 1/h | Chen 2017 Table 2 footnote a |
 | MTP | `lksn` | log(7.73e-3) FIX | 1/h | Chen 2017 Table 2 footnote a |
 | MTP | `lkns` | log(5.11e-5) FIX | 1/h | Chen 2017 Table 2 footnote a |
-| RIF drug effects | `lkg_r` | log(0.0022) | mL/(h*ug) | Chen 2017 Table 2 (linear F-growth inhibition) |
+| RIF drug effects | `lslope_growth_inhibition_rif` | log(0.0022) | mL/(h*ug) | Chen 2017 Table 2 (linear F-growth inhibition) |
 | RIF drug effects | `loo_f_r` | log(0.019) | 1/h | Chen 2017 Table 2 (on/off F-death) |
 | RIF drug effects | `lks_r` | log(0.0137) | mL/(h*ug) | Chen 2017 Table 2 (linear S-death) |
 | RIF drug effects | `lkn_r` | log(0.0033) | mL/(h*ug) | Chen 2017 Table 2 (linear N-death) |
@@ -140,7 +140,7 @@ make_regimen <- function(id, regimen, doses_rif, doses_inh, doses_emb, doses_pza
     time = obs_day_grid * 24,
     amt  = 0,
     evid = 0L,
-    cmt  = "log_cfu"
+    cmt  = "fbugs"
   )
   bind_rows(events, obs) %>%
     mutate(
@@ -245,8 +245,7 @@ ggplot(sim_pk, aes(day, Cplasma, colour = drug)) +
 
 This is a mechanistic, deterministic, typical-value model -- there is no
 patient-level IIV and no PKNCA-style NCA validation. The validation strategy
-follows the endogenous-model pattern (`endogenous-validation.md` in the
-extraction skill).
+follows the endogenous-model pattern.
 
 ### 1. Natural-growth check
 
@@ -312,9 +311,9 @@ sim_obs %>%
   relationship; it is set to 0 for regimens without isoniazid.
 * **GPDI functional form.** Chen 2017's Methods describes the reduced GPDI
   with EC50_INT -> 0 and joint INTAB = INTBA, but the published main-text
-  formula is encoded with a placeholder ("formula-not-decoded") in the PDF
-  extraction and Supplementary Material S3 (containing the NONMEM model code)
-  is not on disk. The implementation here follows the canonical Wicha 2017
+  formula does not survive plain-text extraction of the PDF, and Supplementary
+  Material S3 (containing the NONMEM model code) was not available when this
+  model was built. The implementation here follows the canonical Wicha 2017
   GPDI formulation, slope_eff = slope_mono / (1 + INT) with INT > 0 = decreased
   potency and INT < 0 = increased potency, gated on/off by whether the
   partner drug's plasma concentration exceeds 1e-8 ug/mL. The reported
@@ -381,10 +380,10 @@ sim_obs %>%
   Chen 2017 CPT-PSP article via the journal landing page or a PubMed
   "erratum" search as of 2026-05-17.
 * Chen 2017 Supplementary Material S3 (the final NONMEM model code) is
-  referenced in the paper but is not on disk in
-  `from_people/literature_2018_search`. The model file extracts every
+  referenced in the paper but was not available when this model was
+  built. The model file extracts every
   parameter VALUE verbatim from Table 1 (popPK) and Table 2 (MTP-GPDI);
   only the precise GPDI reduction algebra is reconstructed from the
   canonical Wicha 2017 formulation per the "GPDI functional form" note
-  above. A future operator with access to S3 should cross-check the
+  above. A maintainer with access to S3 should cross-check the
   GPDI multiplier shape.

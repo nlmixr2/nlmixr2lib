@@ -19,6 +19,7 @@ Olafuyi_2025_propyleneGlycol_neonate <- function() {
   )
   vignette <- "Olafuyi_2025_propyleneGlycol"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+  dosing <- c("depot", "central")
 
   covariateData <- list(
     WT = list(
@@ -124,7 +125,7 @@ Olafuyi_2025_propyleneGlycol_neonate <- function() {
     # Maximum metabolic rate at FULL (adult-equivalent) ADH activity, scaled to
     # the neonatal liver. As in the adult model the in vitro Vmax of
     # 1.57 nmole/min/mg cytosolic protein (Table 2) cannot be scaled to a
-    # whole-body rate from on-disk sources, so it is back-solved from the
+    # whole-body rate from the available sources, so it is back-solved from the
     # paper's own printed neonatal hepatic clearance and then divided by the
     # ontogeny factor at birth so that the ontogeny function below reproduces
     # it: vmax = CL_hepatic * km / Fbirth = 0.063 L/h * 1909.1 mg/L / 0.18.
@@ -139,7 +140,7 @@ Olafuyi_2025_propyleneGlycol_neonate <- function() {
     # definition (maximal fraction of expression), so it is written as the
     # literal 1 in model() rather than carried as a parameter.
     beta_vmax <- fixed(0.18); label("Fraction of adult ADH activity at birth (unitless)")  # Equation 1: Fbirth = 0.18 (Table 1: F_ADH activity,neonate = 18%)
-    t50_vmax  <- fixed(0.9);  label("Age at half-maximal ADH activity (years)")            # Equation 1: Age50 = 0.9
+    t50_vmax  <- fixed(0.9);  label("Age at half-maximal ADH activity (year)")            # Equation 1: Age50 = 0.9
     lhill     <- fixed(log(1.4)); label("Hill exponent of the ADH ontogeny function (unitless)")  # Equation 1: n = 1.4
 
     # Linear renal excretion. Table 3 predicted neonatal renal CL = 0.011 L/h.
@@ -160,12 +161,12 @@ Olafuyi_2025_propyleneGlycol_neonate <- function() {
     # they are fixed. No %CV is reported for the volume of distribution, so vc
     # carries no eta. omega^2 = log(1 + CV^2).
     # ---------------------------------------------------------------------
-    etalvmax     ~ fixed(0.169646)  # Table 3: predicted neonatal hepatic CL %CV = 43;  log(1 + 0.43^2)
+    etalvmax     ~ fixed(log(1 + 0.43^2))  # Table 3: predicted neonatal hepatic CL %CV = 43
     etalcl_renal ~ fixed(0.989541)  # Table 3: predicted neonatal renal   CL %CV = 130; log(1 + 1.30^2)
 
     # Residual error is not reported: the source is a simulation study and no
     # residual-error model was fitted to observed concentrations.
-    propSd <- fixed(0); label("Proportional residual error (fraction; ZERO - not reported in source)")  # not reported: the source performs simulation only
+    propSd <- fixed(0); label("Proportional residual error; ZERO - not reported in source (fraction)")  # not reported: the source performs simulation only
   })
 
   model({

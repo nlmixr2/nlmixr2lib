@@ -1,6 +1,13 @@
 CohenWolkowiez_2012_metronidazole <- function() {
   description <- "One-compartment IV population PK model for metronidazole in preterm infants (Cohen-Wolkowiez 2012). Clearance scales linearly with body weight (reference 1.5 kg) and as a power function of postmenstrual age (reference 32 weeks); central volume scales linearly with body weight."
-  reference <- "Cohen-Wolkowiez M, Ouellet D, Smith PB, et al. Population pharmacokinetics of metronidazole evaluated using scavenged samples from preterm infants. Antimicrob Agents Chemother. 2012;56(4):1828-1837. doi:10.1128/AAC.06071-11"
+  reference <- paste(
+    "Cohen-Wolkowiez M, Ouellet D, Smith PB, James LP, Ross A, Sullivan JE,",
+    "Walsh MC, Zadell A, Newman N, White NR, Kashuba AD, Benjamin DK Jr.",
+    "Population pharmacokinetics of metronidazole evaluated using scavenged",
+    "samples from preterm infants. Antimicrob Agents Chemother.",
+    "2012;56(4):1828-1837. doi:10.1128/AAC.06071-11.",
+    sep = " "
+  )
   vignette <- "CohenWolkowiez_2012_metronidazole"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
@@ -93,8 +100,8 @@ CohenWolkowiez_2012_metronidazole <- function() {
 
     # Inter-individual variability (Cohen-Wolkowiez 2012 Table 4).
     # omega^2 = log(CV^2 + 1) for log-normal eta on log-transformed CL.
-    # omega^2 on CL: log(1 + 0.425^2) = 0.16608 (42.5 CV%).
-    etalcl ~ 0.16608  # 42.5 CV%; Cohen-Wolkowiez 2012 Table 4 (RSE 28.5%)
+    # omega^2 on CL: log(1 + 0.425^2) = 0.16604 (42.5 CV%).
+    etalcl ~ log(1 + 0.425^2)  # 42.5 CV%; Cohen-Wolkowiez 2012 Table 4 (RSE 28.5%)
     # No IIV on V: paper Table 4 reports only IIV on CL; after WT was incorporated
     # the V-IIV nonparametric estimate was close to zero and the parameter was
     # excluded from the final model (Cohen-Wolkowiez 2012 Results).

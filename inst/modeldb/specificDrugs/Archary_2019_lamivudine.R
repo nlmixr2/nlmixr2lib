@@ -1,6 +1,13 @@
 Archary_2019_lamivudine <- function() {
   description <- "One-compartment population PK model for lamivudine in severely malnourished HIV-infected children (Archary 2019); CL/F matures with age via a sigmoid Emax function, Vc/F decreases linearly with serum triglyceride, and ka steps up between day 1 and day 14 of antiretroviral treatment"
-  reference <- "Archary M, McIlleron H, Bobat R, LaRussa P, Sibaya T, Wiesner L, Hennig S. Population pharmacokinetics of abacavir and lamivudine in severely malnourished human immunodeficiency virus-infected children in relation to treatment outcomes. Br J Clin Pharmacol. 2019;85(8):1881-1890. doi:10.1111/bcp.13998"
+  reference <- paste(
+    "Archary M, Mcllleron H, Bobat R, LaRussa P, Sibaya T, Wiesner L, Hennig",
+    "S. Population pharmacokinetics of abacavir and lamivudine in severely",
+    "malnourished human immunodeficiency virus-infected children in relation",
+    "to treatment outcomes. Br J Clin Pharmacol. 2019;85(9):2066-2075.",
+    "doi:10.1111/bcp.13998.",
+    sep = " "
+  )
   vignette <- "Archary_2019_lamivudine"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
@@ -75,10 +82,10 @@ Archary_2019_lamivudine <- function() {
 
     # Maturation function for CL/F (sigmoid Emax in age)
     mat_hill   <- 1.47; label("Hill coefficient of the CL/F sigmoid Emax age-maturation function (unitless)") # Table 2
-    mat_age50  <- 0.25; label("Age at 50% mature CL/F (years; ~4 months)")                                   # Table 2
+    mat_age50  <- 0.25; label("Age at 50% mature CL/F; ~4 months (year)")                                   # Table 2
 
     # Triglyceride effect on Vc/F (linear deviation, ref 5.3 mmol/L)
-    e_trig_vc  <- -0.13; label("Linear-deviation slope of TRIG on Vc/F (per mmol/L)")            # Section 3.3 / Table 2 (-13.3% per +1 mmol/L)
+    e_trig_vc  <- -0.13; label("Linear-deviation slope of TRIG on Vc/F (1/(mmol/L))")            # Section 3.3 / Table 2 (-13.3% per +1 mmol/L)
     trig_ref   <- 5.3;   label("Reference triglyceride concentration for Vc/F centring (mmol/L)") # Section 3.3
 
     # DAY14 effect on ka (multiplicative additive shift; encodes the day-1 -> day-14 step)

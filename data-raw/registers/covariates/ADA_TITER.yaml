@@ -1,0 +1,47 @@
+names:
+- ADA_TITER
+type: continuous
+scope: general
+units: (reciprocal dilution)
+titre: yes
+description: 'Continuous antidrug-antibody titer/titre (time-varying; matched in time
+  to the PK sample). Covers both the British-spelling reciprocal-dilution convention
+  (`ADA_TITRE`, with `ADA_TITRE = 1` for ADA-negative so `log_e(1) = 0` cancels a
+  log-linear effect) and the American-spelling linear-titer convention (`ADA_TITER`,
+  with `ADA_TITER = 0` for ADA-negative). The per-model `covariateData[[ADA_TITER]]$description`
+  and `notes` must state which zero-encoding convention is in force so the covariate
+  column cannot be misinterpreted. Units: Reciprocal dilution (e.g., 10, 20, 40,...,
+  2560) OR assay units (log2 or arbitrary) -- document per-model in `covariateData[[ADA_TITER]]$units`.'
+source_aliases:
+- alias: ADA_TITRE
+  note: '`ADA_TITRE` -- British spelling (reciprocal-dilution convention; `1` for
+    negative).'
+  from: bullet
+- alias: ADAT
+  note: '`ADAT` -- used in `Moein_2022_etrolizumab.R` (American linear-titer convention;
+    `0` for negative).'
+  from: bullet
+example_models:
+- Jackson_2022_ixekizumab.R
+- Moein_2022_etrolizumab.R
+- Robbie_2012_palivizumab.R
+- Sheng_2026_sugemalimab.R
+- Eser_2021_infliximab.R
+notes: 'Reference: ADA-negative encoded per-model (see zero-encoding note). The prior
+  separate `ADA_TITRE` (British, `1` = negative) and `ADA_TITER` (American, `0` =
+  negative) canonicals were merged on 2026-04-20 into a single general-scope `ADA_TITER`.
+  The zero-encoding convention is the load-bearing semantic and is recorded per model
+  in `negative_value`; the conventions in use are 0 (linear titre, thresholds, `exp(theta
+  * ADA_TITER)`), 1 (`log(ADA_TITER)`, `Jackson_2022_ixekizumab.R`), 0.5 (`log(ADA_TITER)
+  - log(0.5)`, `Sheng_2026_sugemalimab.R`), 0 on a log3 scale (`Li_2025_modakafuspAlfa.R`)
+  and the reference titre 16 under an `ADA_POS` gate (`Kang_2020_adalimumab_phase1.R`).
+  Distinct from `ADA_POS` (binary presence/absence); when the paper reports both,
+  the final model usually keeps only one. **Distinct from [[CONC_ADA_NGML]]**, a calibrated
+  ADA MASS concentration in ng/mL from a drug-tolerant assay: that column has no zero-encoding
+  at all (ADA-negatives carry real positive concentrations) and is dimensioned, whereas
+  `ADA_TITER` is a dimensionless dilution factor or arbitrary assay unit. Do not use
+  `ADA_TITER` for a ng/mL quantity -- the zero-encoding semantic above would be false
+  and the unit would be misstated. Imputation rules (LOCF / NOCB / baseline-as-negative)
+  should be documented per-model.'
+gloss: canonical for continuous antidrug-antibody titer/titre
+section: Concomitant / prior medication

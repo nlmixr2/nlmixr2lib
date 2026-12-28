@@ -272,15 +272,15 @@ equil <- sim |>
   dplyr::filter(time >= 1) |>
   dplyr::select(chemical, time,
                 dplyr::all_of(c("blood", "lung", "spleen", "heart", "brain", "other")),
-                kp_lung, kp_spleen, kp_heart, kp_brain, kp_other) |>
+                pc_lung, pc_spleen, pc_heart, pc_brain, pc_other) |>
   tidyr::pivot_longer(c(lung, spleen, heart, brain, other),
                       names_to = "tissue", values_to = "conc") |>
   dplyr::mutate(kp = dplyr::case_when(
-    tissue == "lung"   ~ kp_lung,
-    tissue == "spleen" ~ kp_spleen,
-    tissue == "heart"  ~ kp_heart,
-    tissue == "brain"  ~ kp_brain,
-    tissue == "other"  ~ kp_other
+    tissue == "lung"   ~ pc_lung,
+    tissue == "spleen" ~ pc_spleen,
+    tissue == "heart"  ~ pc_heart,
+    tissue == "brain"  ~ pc_brain,
+    tissue == "other"  ~ pc_other
   )) |>
   dplyr::mutate(rel = abs(conc / blood / kp - 1))
 
@@ -315,10 +315,10 @@ mass_budget <- function(chem) {
   burden <- rowSums(sapply(tissues, function(k) s[[k]] * volumes[[k]]))
   # Excretion leaving the animal, converted from the printed concentration
   # rates to amounts by each organ's own volume.
-  out  <- s$gut    * s$kfeces / s$kp_gut    * volumes[["gut"]] +
-          s$kidney * s$kurine / s$kp_kidney * volumes[["kidney"]]
+  out  <- s$gut    * s$kfeces / s$pc_gut    * volumes[["gut"]] +
+          s$kidney * s$kurine / s$pc_kidney * volumes[["kidney"]]
   # Mass created by the volume mismatch in the printed biliary term.
-  leak <- s$liver  * s$kbile  / s$kp_liver  * (volumes[["gut"]] - volumes[["liver"]])
+  leak <- s$liver  * s$kbile  / s$pc_liver  * (volumes[["gut"]] - volumes[["liver"]])
   h    <- diff(s$time)
   trap <- function(y) sum((head(y, -1) + tail(y, -1)) / 2 * h)
   tibble::tibble(
@@ -351,7 +351,7 @@ stopifnot(
 
 Over 28 days the printed biliary term creates between 13% and 40% of a dose of
 extra zinc, all of it in the gastrointestinal compartment. Users who need a
-mass-conserving variant should scale the `liver * kbile / kp_liver` term in
+mass-conserving variant should scale the `liver * kbile / pc_liver` term in
 `d/dt(gut)` by `v_liver / v_gut`; that is a deliberate deviation from the
 published equations and is **not** applied here.
 
@@ -588,7 +588,7 @@ tab_s123 <- tibble::tribble(
 )
 
 kp_sim <- sim |>
-  dplyr::select(chemical, time, brain = kp_brain, other = kp_other) |>
+  dplyr::select(chemical, time, brain = pc_brain, other = pc_other) |>
   tidyr::pivot_longer(c(brain, other), names_to = "tissue", values_to = "model")
 
 tab_s123 |>
@@ -636,8 +636,9 @@ the curve rise well ahead of the tabulated ratios. See the Errata below.
   to the earlier window (`t <= 7`, `t <= 72`), which matches the 7 h value of
   64.00 tabulated in Table S1.
 * **The number of animals per time point is not recorded.** Chen 2015 does not
-  state it; it lives in the upstream biodistribution paper, which is not on
-  disk. `population$n_subjects` is therefore `NA`.
+  state it; it lives in the upstream biodistribution paper, which was not
+  available when this model was built. `population$n_subjects` is therefore
+  `NA`.
 
 # Errata
 

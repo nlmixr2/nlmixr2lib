@@ -21,11 +21,11 @@ Chen_2025_hemoporfin_significant_improvement <- function() {
     "Chen_2025_hemoporfin_* family."
   )
   reference <- paste(
-    "Chen R, Zhang B, Tao J, Yao Q, Zhou T, Ma L, Xu Z.",
-    "Population Pharmacokinetics and Exposure-Response Relationship of",
-    "Hemoporfin in Pediatric Patients With Port-Wine Stain.",
-    "CPT Pharmacometrics Syst Pharmacol. 2025;14(8):1449-1457.",
-    "doi:10.1002/psp4.70050. PMCID: PMC12439283.",
+    "Chen R, Zhang B, Tao J, Yao Q, Zhou T, Ma L, Xu Z. Population",
+    "Pharmacokinetics and Exposure-Response Relationship of Hemoporfin in",
+    "Pediatric Patients With Port-Wine Stain. CPT Pharmacometrics Syst",
+    "Pharmacol. 2025;14(9):1449-1458. doi:10.1002/psp4.70050. PMCID:",
+    "PMC12439283.",
     "Coefficients from Table S1 (Data S1); model form from Equation 3.",
     "Exposure driver supplied by modellib('Chen_2025_hemoporfin').",
     sep = " "
@@ -106,7 +106,7 @@ Chen_2025_hemoporfin_significant_improvement <- function() {
     # ==================================================================
 
     # ----- Logit intercept -----
-    logit_ref <- -2.09 ; label("Logit of the probability of expert-panel category I or II at AUC_HEMO = 0 h*ug/mL (unitless logit)")  # Table S1, beta0 = -2.09 (95% CI -8.69 to 4.05, p = 0.509; not significant)
+    logit_ref <- -2.09 ; label("Logit of the probability of expert-panel category I or II at AUC_HEMO = 0 h*ug/mL (unitless)")  # Table S1, beta0 = -2.09 (95% CI -8.69 to 4.05, p = 0.509; not significant)
 
     # ----- Exposure effect on the logit -----
     e_auc_hemo_logit <- 0.169 ; label("Log-odds of expert-panel category I or II per 1 h*ug/mL increase in hemoporfin AUC(0-30min) (mL/(ug*h))")  # Table S1, beta1 = 0.169 mL*ug^-1*h^-1 (95% CI -0.322 to 0.699, p = 0.505; not significant)
@@ -117,7 +117,7 @@ Chen_2025_hemoporfin_significant_improvement <- function() {
     # additive residual below exists only so rxode2 has an error model to
     # attach to the typical-value probability; it is NOT a published
     # quantity. See the vignette's Assumptions and deviations.
-    addSd_prob_significant_improvement <- fixed(0.001) ; label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_significant_improvement <- fixed(0.001) ; label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli; no source residual (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

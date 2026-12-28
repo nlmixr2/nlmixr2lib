@@ -41,6 +41,10 @@ Menon_2024_parkinsonPathogenesis_DA <- function() {
   )
   vignette <- "Menon_2024_parkinsonPathogenesis"
   paper_specific_compartments <- c("alpha_syn", "ros", "da_ves", "da_cyto")
+  paper_specific_parameters <- c(
+    "k3",
+    "k4"
+  )
 
   units <- list(
     time = "h",
@@ -107,7 +111,7 @@ Menon_2024_parkinsonPathogenesis_DA <- function() {
     # to hold the system in the healthy attractor at steady state.
     # ------------------------------------------------------------------
 
-    k0     <- 0.001;   label("Basal cytoplasmic ROS production rate (dimensionless bifurcation input; see vignette)")
+    k0     <- 0.001;   label("Basal cytoplasmic ROS production rate; dimensionless bifurcation input; see vignette (unitless)")
     # Supinfo2 Eq (7): k1*(k0 + d_asyn*hill_asyn + kDA*da_cyto) is the total ROS production term. k0 is the alpha_syn- and DA-independent basal component.
 
     m      <- 0;       label("Basal misfolded alpha-synuclein formation rate (h^-1)")
@@ -125,10 +129,10 @@ Menon_2024_parkinsonPathogenesis_DA <- function() {
     k4     <- 0.0087;  label("Rate constant of misfolded alpha-synuclein removal (h^-1)")
     # Supinfo3 Table 'Figure S8 (B)' k4 = 0.0087 h^-1. NOTE the DA variant Eq (6) removes alpha_syn by k4*[alpha_syn] (linear, no proteasome factor) -- the proteasomal machinery is not modelled in this variant.
 
-    d_asyn <- 10;      label("Susceptibility of ROS production to misfolded alpha-synuclein (dimensionless)")
+    d_asyn <- 10;      label("Susceptibility of ROS production to misfolded alpha-synuclein (unitless)")
     # Supinfo3 Table 'Figure S8 (B)' d_asyn = 10.
 
-    K_asyn <- 1;       label("Hill activation half-max concentration for alpha_syn (dimensionless)")
+    k_asyn <- 1;       label("Hill activation half-max concentration for alpha_syn (unitless)")
     # Supinfo3 Table 'Figure S8 (B)' K_asyn = 1.
 
     tr1    <- 40;      label("Rate constant of DA transport from cytoplasm into vesicles (h^-1)")
@@ -137,26 +141,26 @@ Menon_2024_parkinsonPathogenesis_DA <- function() {
     tr2    <- 10;      label("Rate constant of alpha_syn-mediated DA leak from vesicles into cytoplasm (h^-1)")
     # Supinfo3 Table 'Figure S8 (B)' tr2 = 10 h^-1. Supinfo2 Eq (8)/(9): tr2 * hill_asyn * [D_V] moves DA from vesicle to cytoplasm; the Hill activation captures the alpha_syn-aggregate-mediated vesicle disruption.
 
-    tr3    <- 40000;   label("Rate constant of DA transport from extracellular space into cytoplasm (h^-1; scenario high-transport)")
+    tr3    <- 40000;   label("Rate constant of DA transport from extracellular space into cytoplasm; scenario high-transport (h^-1)")
     # Supinfo3 Table 'Figure S8 (B)' tr3 = '40, 20, 0.4 (x10^3)' h^-1 -- three scenario values. Default 40000 (= 40 x 10^3) is the highest / baseline high-transport case; low-transport 400 h^-1 is the DA-transporter-inhibition target (see vignette). Supinfo2 Eq (9): tr3*[D_ex] is the extracellular-to-cytoplasm DA flux.
 
-    D_ex   <- 0.002;   label("Extracellular DA concentration (uM; boundary condition, held constant)")
+    d_ex   <- 0.002;   label("Extracellular DA concentration; boundary condition, held constant (uM)")
     # Supinfo3 Table 'Figure S8 (B)' D_ex = 0.002 uM. Supinfo2 Sec 1.6: 'For simplicity, in our analysis we assume that D_ex is maintained at a fixed level (of the order of 1 nM)'; 0.002 uM = 2 nM.
 
-    k_synth <- 20;     label("Cytoplasmic DA synthesis rate (uM h^-1; constant for Fig S8(B))")
+    k_synth <- 20;     label("Cytoplasmic DA synthesis rate; constant for Fig S8(B) (uM*h^-1)")
     # Supinfo3 Table 'Figure S8 (B)' k_synth = 20 uM h^-1. Fig S8(C) instead uses k_synth = alpha/(beta + D_ex) with alpha = 0.04 uM h^-1 and beta = 0.002 uM (extracellular-DA feedback inhibition of DA synthesis); see vignette Errata.
 
-    k_deg   <- 40;     label("Cytoplasmic DA degradation rate (h^-1)")
+    kdeg   <- 40;     label("Cytoplasmic DA degradation rate (h^-1)")
     # Supinfo3 Table 'Figure S8 (B)' k_deg = 40 h^-1.
 
-    kDA     <- 0.05;   label("Rate constant of ROS production driven by cytoplasmic DA (h^-1 uM^-1)")
+    kda     <- 0.05;   label("Rate constant of ROS production driven by cytoplasmic DA (h^-1*uM^-1)")
     # Supinfo3 Table 'Figure S8 (B)' k_DA = 0.05 h^-1 uM^-1. Supinfo2 Eq (7): k1*(... + kDA*[D_C]) adds cytoplasmic-DA-driven ROS to the total production term.
 
     # Initial conditions.
-    bl_alpha_syn <- 0.05;  label("Initial misfolded alpha-synuclein monomer (dimensionless)")
+    bl_alpha_syn <- 0.05;  label("Initial misfolded alpha-synuclein monomer (unitless)")
     # Low initial value places the system near the low-alpha_syn healthy attractor.
 
-    bl_ros       <- 0.0;   label("Initial cytoplasmic ROS (dimensionless)")
+    bl_ros       <- 0.0;   label("Initial cytoplasmic ROS (unitless)")
 
     bl_da_ves    <- 1.0;   label("Initial vesicular DA (uM)")
     # Order-of-magnitude healthy vesicular DA per Best 2009 estimates (Supinfo2 Sec 1.6: 'we choose parameter values consistent with the estimated reaction fluxes and steady state concentrations reported in [10]'); equilibrates rapidly.
@@ -178,21 +182,21 @@ Menon_2024_parkinsonPathogenesis_DA <- function() {
     # ------------------------------------------------------------------
 
     # Hill activation: alpha_syn^4 / (K_asyn^4 + alpha_syn^4).
-    hill_asyn <- alpha_syn^4 / (K_asyn^4 + alpha_syn^4)
+    hill_asyn <- alpha_syn^4 / (k_asyn^4 + alpha_syn^4)
 
     # Eq (6): d[alpha_syn]/dt = m + k3*[ROS] - k4*[alpha_syn]
     d/dt(alpha_syn) <- m + k3 * ros - k4 * alpha_syn
 
     # Eq (7): d[ROS]/dt = k1*(k0 + d_asyn*hill_asyn + kDA*[D_C]) - k2*[ROS]
-    d/dt(ros)       <- k1 * (k0 + d_asyn * hill_asyn + kDA * da_cyto) - k2 * ros
+    d/dt(ros)       <- k1 * (k0 + d_asyn * hill_asyn + kda * da_cyto) - k2 * ros
 
     # Eq (8): d[D_V]/dt = tr1*[D_C] - tr2 * hill_asyn * [D_V]
     d/dt(da_ves)    <- tr1 * da_cyto - tr2 * hill_asyn * da_ves
 
     # Eq (9): d[D_C]/dt = k_synth + tr3*[D_ex] + tr2 * hill_asyn * [D_V]
     #                     - tr1*[D_C] - k_deg*[D_C]
-    d/dt(da_cyto)   <- k_synth + tr3 * D_ex + tr2 * hill_asyn * da_ves -
-                       tr1 * da_cyto - k_deg * da_cyto
+    d/dt(da_cyto)   <- k_synth + tr3 * d_ex + tr2 * hill_asyn * da_ves -
+                       tr1 * da_cyto - kdeg * da_cyto
 
     # Initial conditions.
     alpha_syn(0) <- bl_alpha_syn

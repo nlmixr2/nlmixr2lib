@@ -1,6 +1,12 @@
 Mukai_2019_mogamulizumab <- function() {
   description <- "Two-compartment population PK model for mogamulizumab in adults with cutaneous T-cell lymphoma or adult T-cell lymphoma (Mukai 2019)"
-  reference <- "Mukai M, Mould DR, Nishimura K, Gallerani E, Grimwood D. Population Pharmacokinetic Modeling of Mogamulizumab in Adults With Cutaneous T-Cell Lymphoma or Adult T-Cell Lymphoma. J Clin Pharmacol. 2020;60(1):58-66. doi:10.1002/jcph.1564"
+  reference <- paste(
+    "Mukai M, Maeda H, Narushima K, Mould DR, Greene D. Population",
+    "Pharmacokinetic Modeling of Mogamulizumab in Adults With Cutaneous T-Cell",
+    "Lymphoma or Adult T-Cell Lymphoma. J Clin Pharmacol. 2020;60(1):58-66.",
+    "doi:10.1002/jcph.1564.",
+    sep = " "
+  )
   vignette <- "Mukai_2019_mogamulizumab"
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
 
@@ -85,7 +91,7 @@ Mukai_2019_mogamulizumab <- function() {
     lq  <- log(0.0532); label("Intercompartmental clearance (L/h)") # Table 5, Q
 
     # Covariate effects on CL
-    e_alb_cl  <- -1.81; label("ALB effect on CL (power exponent, reference 4.0 g/dL)") # Table 5
+    e_alb_cl  <- -1.81; label("ALB effect on CL; power exponent, reference 4.0 g/dL (unitless)") # Table 5
     e_ast_cl  <-  0.282; label("AST power exponent on CL, reference 24 U/L (unitless)") # Table 5
     e_hepimp  <-  1.14; label("Hepatic impairment multiplicative factor on CL for mild or moderate vs normal (unitless)") # Table 5, HI on CL
     e_sexf    <-  0.768; label("Female sex multiplicative factor on CL vs the male reference (unitless)") # Table 5, SEX on CL
@@ -94,13 +100,13 @@ Mukai_2019_mogamulizumab <- function() {
     e_bsa_vc  <-  0.884; label("BSA power exponent on V1, reference 1.82 m^2 (unitless)") # Table 5, BSA on V1
 
     # Covariate effect on V2 (peripheral volume)
-    e_alb_vp  <- -1.47; label("ALB effect on V2 (power exponent, reference 4.0 g/dL)") # Table 5, ALB on V2
+    e_alb_vp  <- -1.47; label("ALB effect on V2; power exponent, reference 4.0 g/dL (unitless)") # Table 5, ALB on V2
 
     # Inter-individual variability (log-normal; omega^2 = log(CV^2 + 1))
     # Table 5 reports SD%: CL 50.5%, V1 20.5%, V2 72.7%
-    # omega^2: CL = log(1 + 0.505^2) = 0.227, V1 = log(1 + 0.205^2) = 0.0411, V2 = log(1 + 0.727^2) = 0.424
+    # omega^2: CL = log(1 + 0.505^2) = 0.227, V1 = log(1 + 0.205^2) = 0.0412, V2 = log(1 + 0.727^2) = 0.424
     etalcl ~ 0.227  # 50.5% CV
-    etalvc ~ 0.0411 # 20.5% CV
+    etalvc ~ log(1 + 0.205^2)  # 20.5% CV
     etalvp ~ 0.424  # 72.7% CV
 
     # Residual error (log-additive, equivalent to proportional on back-transform)

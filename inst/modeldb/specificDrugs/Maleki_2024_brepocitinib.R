@@ -289,10 +289,10 @@ Maleki_2024_brepocitinib <- function() {
     # ng/mL, the units of the analysis dataset (LLOQ 0.2 ng/mL). Table 3
     # reports a separate pair for healthy participants and for patients.
     # ==================================================================
-    addSdHv   <- 0.89 ; label("Additive residual SD in healthy participants (ng/mL)")       # Table 3 row 'Additive residual error of HV (SD)' = 0.89
-    propSdHv  <- 0.1  ; label("Proportional residual SD in healthy participants (fraction)") # Table 3 row 'Proportional residual error of HV (SD)' = 0.1
-    addSdPat  <- 0.45 ; label("Additive residual SD in patients (ng/mL)")                     # Table 3 row 'Additive residual error of patients (SD)' = 0.45
-    propSdPat <- 0.05 ; label("Proportional residual SD in patients (fraction)")              # Table 3 row 'Proportional residual error of patients (SD)' = 0.05
+    addSd_Cc_hv   <- 0.89 ; label("Additive residual SD in healthy participants (ng/mL)")       # Table 3 row 'Additive residual error of HV (SD)' = 0.89
+    propSd_Cc_hv  <- 0.1  ; label("Proportional residual SD in healthy participants (fraction)") # Table 3 row 'Proportional residual error of HV (SD)' = 0.1
+    addSd_Cc_patient  <- 0.45 ; label("Additive residual SD in patients (ng/mL)")                     # Table 3 row 'Additive residual error of patients (SD)' = 0.45
+    propSd_Cc_patient <- 0.05 ; label("Proportional residual SD in patients (fraction)")              # Table 3 row 'Proportional residual error of patients (SD)' = 0.05
   })
 
   model({
@@ -356,8 +356,8 @@ Maleki_2024_brepocitinib <- function() {
     # (LLOQ 0.2 ng/mL) in which the residual-error SDs are reported.
     Cc <- 1000.0 * central / vc
 
-    addSdCohort  <- addSdHv  * DIS_HEALTHY + addSdPat  * (1.0 - DIS_HEALTHY)
-    propSdCohort <- propSdHv * DIS_HEALTHY + propSdPat * (1.0 - DIS_HEALTHY)
+    addSdCohort  <- addSd_Cc_hv  * DIS_HEALTHY + addSd_Cc_patient  * (1.0 - DIS_HEALTHY)
+    propSdCohort <- propSd_Cc_hv * DIS_HEALTHY + propSd_Cc_patient * (1.0 - DIS_HEALTHY)
 
     Cc ~ prop(propSdCohort) + add(addSdCohort)
   })

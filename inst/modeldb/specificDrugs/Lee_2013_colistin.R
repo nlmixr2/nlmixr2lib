@@ -1,6 +1,11 @@
 Lee_2013_colistin <- function() {
   description <- "One-compartment population PK model of colistin in adult burn-ICU patients receiving colistimethate sodium (CMS) as a 30-minute IV infusion every 12 hours, with first-order CMS-to-colistin conversion (Lee 2013). Apparent CL and Vc of colistin are scaled inversely by the relative fraction of CMS converted to colistin (RFM = 1 - theta4 * (CRCL/128)); the CMS-to-colistin turnover rate constant TR is reduced in patients with clinically-evident peripheral edema (TR = theta3 - theta5 * DIS_EDEMA)."
-  reference <- "Lee J, Han S, Jeon S, Hong T, Song W, Woo H, Yim D-S. Population pharmacokinetic analysis of colistin in burn patients. Antimicrob Agents Chemother. 2013;57(5):2421-2427. doi:10.1128/AAC.00271-13"
+  reference <- paste(
+    "Lee J, Han S, Jeon S, Hong T, Song W, Woo H, Yim DS. Population",
+    "pharmacokinetic analysis of colistin in burn patients. Antimicrob Agents",
+    "Chemother. 2013;57(5):2141-2146. doi:10.1128/AAC.00271-13.",
+    sep = " "
+  )
   vignette <- "Lee_2013_colistin"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
@@ -26,7 +31,7 @@ Lee_2013_colistin <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no clinical edema)",
-      notes = "Source column EDEMA. Stored under canonical DIS_EDEMA per inst/references/covariate-columns.md (DIS_EDEMA entry added in this PR alongside the Lee 2013 extraction; operator-resolved sidecar request-001 / response-001 on the canonical name). Lee 2013 records edema as a single clinical diagnosis on Day 1 of CMS administration (Table 1 footnote d). 18 of 50 enrolled patients were edematous at baseline. Time-fixed per subject in this paper (no serial reassessment). The covariate enters as an additive linear deviation on the CMS-to-colistin turnover rate constant TR: TR = theta3 - theta5 * DIS_EDEMA, reducing TR from 0.796 (non-edematous) to 0.371 h^-1 (edematous).",
+      notes = "Source column EDEMA. Stored under canonical DIS_EDEMA per inst/references/covariate-columns.md (DIS_EDEMA entry added alongside the Lee 2013 model; the canonical name was chosen by the maintainers). Lee 2013 records edema as a single clinical diagnosis on Day 1 of CMS administration (Table 1 footnote d). 18 of 50 enrolled patients were edematous at baseline. Time-fixed per subject in this paper (no serial reassessment). The covariate enters as an additive linear deviation on the CMS-to-colistin turnover rate constant TR: TR = theta3 - theta5 * DIS_EDEMA, reducing TR from 0.796 (non-edematous) to 0.371 h^-1 (edematous).",
       source_name = "EDEMA"
     )
   )
@@ -74,14 +79,14 @@ Lee_2013_colistin <- function() {
     #   RFM = 1 - e_crcl_cl_vc * (CRCL/128)
     #   effective CL = (CL/fm*) / RFM, effective Vc = (Vc/fm*) / RFM
     e_dis_edema_ka <- 0.425; label("TR decrease with edema (1/h)")                # Lee 2013 Table 2: theta5 = 0.425 1/h
-    e_crcl_cl_vc   <- 0.213; label("Slope of RFM decrease per (CRCL/128)")        # Lee 2013 Table 2: theta4 = 0.213
+    e_crcl_cl_vc   <- 0.213; label("Slope of RFM decrease per (CRCL/128) (unitless)")        # Lee 2013 Table 2: theta4 = 0.213
 
     # Inter-individual variability (Lee 2013 Table 2 final-model CV%);
     # omega^2 = log(CV^2 + 1) for log-normal etas (Pij = theta_j * exp(eta_ij)
     # per Lee 2013 Methods, "Population PK model development" paragraph 3).
-    etalcl ~ 0.131604  # log(0.375^2 + 1); 37.5% CV on CL/fm*
-    etalvc ~ 0.057380  # log(0.243^2 + 1); 24.3% CV on Vc/fm*
-    etalka ~ 0.372681  # log(0.672^2 + 1); 67.2% CV on TR
+    etalcl ~ log(1 + 0.375^2)  # 37.5% CV on CL/fm*
+    etalvc ~ log(1 + 0.243^2)  # 24.3% CV on Vc/fm*
+    etalka ~ log(1 + 0.672^2)  # 67.2% CV on TR
 
     # Combined residual error (Lee 2013 Table 2).
     # The paper reports sigma_add = 99.2 ng/mL; converted to mg/L for unit

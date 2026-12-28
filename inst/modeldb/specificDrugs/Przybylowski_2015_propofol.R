@@ -2,10 +2,9 @@ Przybylowski_2015_propofol <- function() {
   description <- "Three-compartment IV population PK plus effect-compartment sigmoidal Emax PD model for propofol in adult ASA III cancer patients undergoing major lung surgery under propofol-fentanyl total intravenous anesthesia (Przybylowski 2015; N = 23). The PD response is the AAI (A-line ARX-Index) auditory-evoked-potential depth-of-anesthesia index with the maximum effect fixed to 1 and the pretreatment baseline fixed to 87 from a prior study. Inter-individual variability was estimated on Vc, CL, and the deep-compartment intercompartmental clearance Q2 for PK and on Ce50, gamma (Hill), and ke0 for PD; IIV on Vt1, Q1, Vt2 was fixed to 0 (data uninformative). No demographic, biochemical, or hemodynamic covariates were retained in the final model (Results)."
   reference <- paste(
     "Przybylowski K, Tyczka J, Szczesny D, Bienert A, Wiczling P, Kut K,",
-    "Plenzler E, Kaliszan R, Grzeskowiak E.",
-    "Pharmacokinetics and pharmacodynamics of propofol in cancer patients",
-    "undergoing major lung surgery.",
-    "J Pharmacokinet Pharmacodyn. 2015;42(3):111-122.",
+    "Plenzler E, Kaliszan R, Grzeskowiak E. Pharmacokinetics and",
+    "pharmacodynamics of propofol in cancer patients undergoing major lung",
+    "surgery. J Pharmacokinet Pharmacodyn. 2015;42(2):111-122.",
     "doi:10.1007/s10928-015-9404-6.",
     sep = " "
   )
@@ -81,12 +80,12 @@ Przybylowski_2015_propofol <- function() {
     # CL, and the deep Q. Internal omega^2 = log(CV^2 + 1).
     # IIV on Vt1, Q1, Vt2 was fixed to 0 in the source (Table 2 footnote a
     # "0 FIX"; shrinkage 100%); those etas are omitted entirely.
-    etalvc  ~ 0.429667    # Przybylowski 2015 Table 2: IIV VP   73.3% CV; omega^2 = log(0.733^2 + 1)
-    etalcl  ~ 0.046035    # Przybylowski 2015 Table 2: IIV CL   21.7% CV; omega^2 = log(0.217^2 + 1)
-    etalq2  ~ 0.301430    # Przybylowski 2015 Table 2: IIV Q2   59.3% CV; omega^2 = log(0.593^2 + 1)
-    etalce50 ~ 0.063454   # Przybylowski 2015 Table 3: IIV Ce50 25.6% CV; omega^2 = log(0.256^2 + 1)
-    etalhill ~ 0.147685   # Przybylowski 2015 Table 3: IIV gamma 39.9% CV; omega^2 = log(0.399^2 + 1)
-    etalke0  ~ 0.172587   # Przybylowski 2015 Table 3: IIV ke0  43.4% CV; omega^2 = log(0.434^2 + 1)
+    etalvc  ~ log(1 + 0.733^2)  # Przybylowski 2015 Table 2: IIV VP   73.3% CV
+    etalcl  ~ log(1 + 0.217^2)  # Przybylowski 2015 Table 2: IIV CL   21.7% CV
+    etalq2  ~ log(1 + 0.593^2)  # Przybylowski 2015 Table 2: IIV Q2   59.3% CV
+    etalce50 ~ log(1 + 0.256^2)  # Przybylowski 2015 Table 3: IIV Ce50 25.6% CV
+    etalhill ~ log(1 + 0.399^2)  # Przybylowski 2015 Table 3: IIV gamma 39.9% CV
+    etalke0  ~ log(1 + 0.434^2)  # Przybylowski 2015 Table 3: IIV ke0  43.4% CV
 
     # Residual error. The paper reports a proportional error model on plasma
     # (Cp,obs = Cp * (1 + eps_prop)) and a combined additive + proportional
@@ -95,7 +94,7 @@ Przybylowski_2015_propofol <- function() {
     # and the additive component as the variance value 0.553 in AAI^2; the
     # standard deviation passed to add() below is sqrt(0.553) = 0.7436.
     propSd     <- 0.30;             label("Proportional residual error on plasma propofol (fraction)")  # Przybylowski 2015 Table 2: sigma^2 prop;Cp = 30.0% CV (CV% on estimate 6.3; shrinkage 5.6; 5-95 CI 26.9-33.1)
-    addSd_aai  <- 0.7436;           label("Additive residual error on AAI (AAI units)")                 # Przybylowski 2015 Table 3: sigma^2 add;AAI = 0.553 AAI^2 (CV% on estimate 48.8; shrinkage 5.2; 5-95 CI 0.11-1.00); SD = sqrt(0.553) = 0.7436
+    addSd_aai  <- 0.7436;           label("Additive residual error on AAI; AAI units (unitless)")                 # Przybylowski 2015 Table 3: sigma^2 add;AAI = 0.553 AAI^2 (CV% on estimate 48.8; shrinkage 5.2; 5-95 CI 0.11-1.00); SD = sqrt(0.553) = 0.7436
     propSd_aai <- 0.318;            label("Proportional residual error on AAI (fraction)")              # Przybylowski 2015 Table 3: sigma^2 prop;AAI = 31.8% CV (CV% on estimate 6.7; shrinkage 5.2; 5-95 CI 28.3-35.3)
   })
 
@@ -135,7 +134,10 @@ Przybylowski_2015_propofol <- function() {
 
     # Sigmoidal Emax PD on the AAI index. With emax fixed to 1, AAI -> 0 as
     # effect -> Inf and AAI -> aai0 (= 87) at effect = 0.
-    aai <- aai0 * (1 - emax * effect^hill / (ce50^hill + effect^hill))
+    # max(effect, 0): past washout, integration noise can take the effect-site
+    # concentration slightly negative, where the non-integer Hill power is NaN.
+    effect_pos <- max(effect, 0)
+    aai <- aai0 * (1 - emax * effect_pos^hill / (ce50^hill + effect_pos^hill))
 
     # Observation models. Cc carries the bare propSd (parent observation
     # convention); aai is a paper-named secondary output with its own

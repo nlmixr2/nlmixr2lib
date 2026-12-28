@@ -68,7 +68,7 @@ exponents and not linear shifts) and a proportional-shift form for sex.
 | `lvmax`(Vmax)                                   | `log(29.2/1000)` mg/h| Table 4, "tvVmax" row (29.2 ug/h) |
 | `dCLdWT`  (WT/70 exponent on CL)                | `0.830`              | Table 4, "dCLdBodyWeight" row |
 | `dVdWT`   (WT/70 exponent on V)                 | `0.459`              | Table 4, "dVdBodyWeight" row |
-| `dVdSEXF` (proportional sex effect on V)        | `-0.105`             | Table 4, "dVdFemale" row (CI orientation -0.168 to -0.040 confirms the negative sign that the PDF rendering of the table loses) |
+| `e_sexf_vc` (proportional sex effect on V)        | `-0.105`             | Table 4, "dVdFemale" row (CI orientation -0.168 to -0.040 confirms the negative sign that the PDF rendering of the table loses) |
 | `var(etalvc)`                                   | `0.0345^2 = 0.001190`| Table 4, "Omega-V" SD; SD-to-variance |
 | `var(etalvp)`                                   | `0.0734^2 = 0.005388`| Table 4, "Omega-V2" SD; SD-to-variance |
 | `var(etalcl)`                                   | `0.118^2  = 0.013924`| Table 4, "Omega-CL" SD; SD-to-variance |
@@ -126,7 +126,7 @@ exponents and not linear shifts) and a proportional-shift form for sex.
   the cell-text conversion. The CI orientation - lower bound `0.168`
   is more extreme than upper bound `0.04` - only makes sense if both
   bounds (and the estimate) are negative: `-0.168 < -0.105 < -0.040`.
-  Encoded as `dVdSEXF = -0.105` so that female V = male V * (1 - 0.105)
+  Encoded as `e_sexf_vc = -0.105` so that female V = male V * (1 - 0.105)
   = 0.895 * male V, consistent with the paper's narrative that
   Caucasian (predominantly male) subjects tended to have slightly
   higher BIIB023 concentrations than female-skewed groups
@@ -440,7 +440,7 @@ linear arm dominates clearance.
   because the minus sign on small negative table cells is dropped by the
   publisher's table rendering; the CI orientation (lower bound 0.168 more
   extreme than upper bound 0.04) forces the negative orientation. The
-  model file encodes `dVdSEXF = -0.105` accordingly.
+  model file encodes `e_sexf_vc = -0.105` accordingly.
 - **Omega interpretation as SD, not variance.** Galluppi 2016 Table 4
   footnote explicitly defines Omega as the SD of the IIV distribution
   and uses the shrinkage formula `1 - SD(eta) / Omega` from the same
@@ -457,7 +457,7 @@ linear arm dominates clearance.
   effect uses the power-of-ratio form `(WT/70)^exponent` (the standard
   Phoenix convention given the reported fractional exponents 0.830 /
   0.459); the sex effect uses the proportional-shift form
-  `(1 + dVdSEXF * SEXF)` (the standard Phoenix convention for
+  `(1 + e_sexf_vc * SEXF)` (the standard Phoenix convention for
   categorical effects with small estimates near 1).
 - **Vmax / Km IIV omitted (paper-aligned).** Galluppi 2016 Methods
   notes Km and Vmax IIV were removed from the final model due to high

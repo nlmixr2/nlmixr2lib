@@ -63,9 +63,8 @@ readModelDb("Fu_2022_atenolol_qsp")()$population
 
 Every `ini()` value is annotated inline with a source location in
 `inst/modeldb/specificDrugs/Fu_2022_atenolol_qsp.R`. The summary table below
-collects the per-parameter provenance for review; the source-trace helper
-`nlmixr2libingest::source_trace()` confirms all 36 parameters match a number in
-the trimmed paper text (`ini_unverified = 0`).
+collects the per-parameter provenance for review; every one of the 36
+parameter values matches a number printed in the paper.
 
 | Group | Parameter | Value | Source location |
 |---|---|---|---|
@@ -132,10 +131,10 @@ build_cohort <- function(dose_mg_per_kg, n, id_offset, study_az = 0L) {
     paste0(format(dose_mg_per_kg), " mg/kg") else "vehicle"
 
   # Build via rxode2::et(). The model declares two endpoints (HR and CTRM);
-  # observation rows carry `cmt = "HR"` to identify the primary endpoint (a
-  # requirement of the multi-endpoint rxode2 event grammar). rxSolve returns
-  # HR, CTRM, CO, MAP, Cc, and all ODE states as columns regardless of the
-  # observation `cmt` value.
+  # observation rows sit on the `hr` state with dvid = 1 (HR, the primary
+  # endpoint); rxode2 rejects a state cmt on a multi-endpoint model unless a
+  # dvid names the endpoint. rxSolve returns HR, CTRM, CO, MAP, Cc, and all
+  # ODE states as columns regardless of the observation `cmt` value.
   dplyr::bind_rows(lapply(ids, function(sid) {
     # Units are recorded STATICALLY in the comments below (and canonically in
     # the model's own `units` field: time = hours, dosing = mg/kg) rather than
@@ -153,8 +152,9 @@ build_cohort <- function(dose_mg_per_kg, n, id_offset, study_az = 0L) {
       ev <- ev |>
         rxode2::et(amt = dose_mg_per_kg, cmt = "depot", time = 168)
     }
-    ev <- ev |> rxode2::et(time = tobs, cmt = "HR")   # tobs in hours
+    ev <- ev |> rxode2::et(time = tobs, cmt = "hr")   # tobs in hours
     df <- as.data.frame(ev)
+    df$dvid            <- ifelse(df$evid == 0L, 1L, NA_integer_)
     df$id              <- sid
     df$STUDY_FU2022_AZ <- study_az
     df$treatment       <- treatment_lbl
@@ -409,8 +409,7 @@ sim_s2 |>
   to the initial circadian phase.
 - **Cohort size**. Simulations use n = 25 virtual dogs per dose group vs. n = 4
   real dogs per dose in the paper. This gives smooth prediction intervals
-  without inflating render time; the 200-per-arm cap in the vignette gate is
-  well respected.
+  without inflating render time.
 - **CO / MAP residual error**. The source CTL propagates the HR and dP/dtmax
   residuals through the algebraic PV-loop identities to compute residuals on CO
   and MAP; TPR residual is FIXED at 0. The packaged model applies log-normal
@@ -424,9 +423,9 @@ sim_s2 |>
   external simulations, use `STUDY_FU2022_AZ = 0` with the Study 1 baselines
   and interpret the results as Servier-baseline-anchored predictions.
 - **BSL_EDV literature source**. The Fu 2022 Discussion attributes the 31.13 mL
-  BSL_EDV value to reference 29 of the paper (not on-disk; the value is a
-  reported literature typical for beagle end-diastolic volume). Fixed as stated
-  in Table 2.
+  BSL_EDV value to reference 29 of the paper (not available when this model
+  was built; the value is a reported literature typical for beagle
+  end-diastolic volume). Fixed as stated in Table 2.
 - **Amp_TPR = per-study Amp (both studies)**. The Fu 2022 Table 2 footnote reads
   "AmpHR = AmpCTR = AmpTPR = Amp, Amp_1 and Amp_2 are the amplitudes of
   circadian rhythm for studies 1 and 2 respectively, and for TPR the Amp and

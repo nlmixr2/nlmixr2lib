@@ -85,7 +85,7 @@ table below collects them in one place.
 
 # Simulation
 
-The model accepts a single MBMA covariate, `METRIC_TASPO_C` -- the study-arm
+The model accepts a single MBMA covariate, `CAV_TASPOGLUTIDE` -- the study-arm
 average plasma taspoglutide concentration between weeks 2 and 4 (pmol/L).
 Supplied values: 0 (placebo), 59.85 (10 mg QW), 119.7 (20 mg QW). There are
 no drug-dose events; the metric is the only driver of the drug arm.
@@ -96,14 +96,18 @@ mod_typical <- mod |> rxode2::zeroRe()
 
 times <- seq(0, 52, by = 0.5)
 
+# Observation rows name an ODE state behind FPG (FPG <- fpg_placebo + fpg_drug)
+# and select the FPG endpoint (first `~` line) with dvid, which this
+# two-endpoint model needs to route a state-named observation row.
 make_arm <- function(metric_c, label, id) {
   data.frame(
     id             = id,
     time           = times,
     evid           = 0L,
     amt            = NA_real_,
-    cmt            = "FPG",
-    METRIC_TASPO_C = metric_c,
+    cmt            = "fpg_placebo",
+    dvid           = 1L,
+    CAV_TASPOGLUTIDE = metric_c,
     arm            = label,
     stringsAsFactors = FALSE
   )
@@ -120,7 +124,7 @@ sim_typical <- as.data.frame(
   rxode2::rxSolve(
     mod_typical,
     events = typical_events,
-    keep   = c("arm", "METRIC_TASPO_C"),
+    keep   = c("arm", "CAV_TASPOGLUTIDE"),
     addDosing = FALSE
   )
 )
@@ -280,7 +284,7 @@ sim_vpc <- as.data.frame(
   rxode2::rxSolve(
     mod,
     events = vpc_events,
-    keep   = c("arm", "METRIC_TASPO_C"),
+    keep   = c("arm", "CAV_TASPOGLUTIDE"),
     addDosing = FALSE,
     nStud  = 1L
   )
@@ -341,17 +345,14 @@ ggplot(vpc_summary, aes(time)) +
 
 - **Eta naming -- `eta_study_<param>`.** Between-trial random effects are
   named `eta_study_pmax_f` etc. to make the MBMA scope explicit (per the
-  skill's MBMA guidance, "Encode between-study variance as a study-level eta
-  ... clearly labelled to distinguish from the popPK pattern"). The lint
+  package's MBMA guidance: encode between-study variance as a study-level eta,
+  clearly labelled to distinguish it from the popPK pattern). The lint
   flags these as "no matching fixed-effect parameter `_study_pmax_f`" -- the
   pairing is `eta_study_pmax_f` <-> `pmax_f`, but the lint's regex only
   understands the `eta<param>` pattern. The deviation is intentional.
 
-- **`METRIC_TASPO_C` covariate not in canonical register.** The canonical
-  covariate-columns register tracks individual-level pop-PK covariates;
-  MBMA study-arm-level drug-exposure columns are documented inline in
-  `covariateData` per the precedent set by
-  `Vargo_2014_statins_ezetimibe_mbma.R`.
+- **`CAV_TASPOGLUTIDE` is a study-arm covariate.** It holds the average
+  taspoglutide concentration of an arm, not an individual value.
 
 - **ITV reading.** The paper reports inter-trial variability as percentages
   in Tables 2 and 3 without stating whether the column is the SD of the

@@ -30,6 +30,7 @@ Yoshida_2021_ipatasertib <- function() {
   reference <- "Yoshida K, Wilkins J, Winkler J, Wade JR, Kotani N, Wang N, Sane R, Chanu P. Population pharmacokinetics of ipatasertib and its metabolite in cancer patients. J Clin Pharmacol. 2021;61(12):1579-1591. doi:10.1002/jcph.1942"
   vignette <- "Yoshida_2021_ipatasertib"
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
+  dosing <- c("depot", "depot_m1")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -94,7 +95,7 @@ Yoshida_2021_ipatasertib <- function() {
     n_observations = "3050 ipatasertib observations and 2050 M1 observations across the five studies.",
     hepatic_impairment = c(Normal = 78.7, Mild = 20.2, Moderate = 0.585, Missing = 0.585),
     egfr_range = "39.4 to 212 mL/min/1.73 m^2; median 92 (geometric mean 94.4).",
-    notes = "Mild and moderate renal impairment, mild hepatic impairment, and race were tested but not identified as significant covariates in the final reduced models per Yoshida 2021 Discussion. Ipatasertib was fitted in NONMEM 7.4.3 with FOCE-I (run230 reported MINIMIZATION SUCCESSFUL; the standard 'however, problems occurred with the minimization' caveat appeared but the covariance step ran successfully). The M1 model was fitted in a separate NONMEM run; the on-disk control stream is in Supplementary Text S2 and the final estimates come from paper Table 4."
+    notes = "Mild and moderate renal impairment, mild hepatic impairment, and race were tested but not identified as significant covariates in the final reduced models per Yoshida 2021 Discussion. Ipatasertib was fitted in NONMEM 7.4.3 with FOCE-I (run230 reported MINIMIZATION SUCCESSFUL; the standard 'however, problems occurred with the minimization' caveat appeared but the covariance step ran successfully). The M1 model was fitted in a separate NONMEM run; the control stream is reproduced in Supplementary Text S2 and the final estimates come from paper Table 4."
   )
 
   ini({
@@ -103,8 +104,8 @@ Yoshida_2021_ipatasertib <- function() {
     # ------------------------------------------------------------------
     # All parent values come from the run230.lst FINAL PARAMETER
     # ESTIMATE block; they round to the paper Table 3 values to within
-    # the precision the paper reports. The NONMEM listing was the
-    # operator-provided authoritative source.
+    # the precision the paper reports. The NONMEM listing, supplied by
+    # the maintainers, was taken as the authoritative source.
 
     lcl <- log(162)
     label("Ipatasertib apparent clearance CL/F (L/h)")                # run230.lst FINAL PARAMETER ESTIMATE TH1 = 1.62E+02; Table 3
@@ -131,7 +132,7 @@ Yoshida_2021_ipatasertib <- function() {
     label("Ipatasertib zero-order absorption duration Dur (h)")        # run230.lst FINAL PARAMETER ESTIMATE TH9 = 3.48E-01; Table 3
 
     lfdepot <- fixed(log(1))
-    label("Ipatasertib bioavailability anchor F (absolute F not identifiable from oral data)")  # run230.lst $THETA TH8 = 1 FIX; Yoshida 2021 Methods
+    label("Ipatasertib bioavailability anchor F; absolute F not identifiable from oral data (fraction)")  # run230.lst $THETA TH8 = 1 FIX; Yoshida 2021 Methods
 
     # ------------------------------------------------------------------
     # PARENT (ipatasertib) COVARIATE EFFECTS
@@ -177,7 +178,7 @@ Yoshida_2021_ipatasertib <- function() {
     # METABOLITE (M1 / G-037720) STRUCTURAL PARAMETERS
     # ------------------------------------------------------------------
     # All M1 values come from paper Table 4 (final reduced model for M1
-    # PK). No NONMEM listing file is on disk for the M1 fit; the source
+    # PK). No NONMEM listing file was available for the M1 fit; the source
     # NONMEM control stream is reproduced in Supplementary Text S2 (the
     # initial-value THETAs there are run-development starting values
     # that differ slightly from the Table 4 final estimates, so Table 4
@@ -202,13 +203,13 @@ Yoshida_2021_ipatasertib <- function() {
     label("M1 apparent inter-compartmental clearance Q4/F (L/h)")      # Yoshida 2021 Table 4 Q4_M1
 
     lka_m1 <- log(0.191)
-    label("M1 apparent first-order formation rate kf (1/h, treated as apparent ka)")  # Yoshida 2021 Table 4 kf_M1
+    label("M1 apparent first-order formation rate kf; treated as apparent ka (1/h)")  # Yoshida 2021 Table 4 kf_M1
 
     ldurdepot_m1 <- log(0.730)
-    label("M1 apparent zero-order formation duration Dur (h, treated as apparent zero-order absorption duration)")  # Yoshida 2021 Table 4 Dur_M1
+    label("M1 apparent zero-order formation duration Dur; treated as apparent zero-order absorption duration (h)")  # Yoshida 2021 Table 4 Dur_M1
 
     lfdepot_m1 <- fixed(log(1))
-    label("M1 bioavailability anchor F (subsumes fraction-formed and first-pass)")  # Yoshida 2021 Methods (M1 absorption parameters are apparent)
+    label("M1 bioavailability anchor F; subsumes fraction-formed and first-pass (fraction)")  # Yoshida 2021 Methods (M1 absorption parameters are apparent)
 
     # ------------------------------------------------------------------
     # METABOLITE (M1) COVARIATE EFFECTS
@@ -218,7 +219,7 @@ Yoshida_2021_ipatasertib <- function() {
     label("Linear coefficient for multiple-dose state on M1 F (unitless)")   # Yoshida 2021 Table 4 theta_FM1,MD
 
     e_abi_md_fdepot_m1 <- 0.615
-    label("Additional linear coefficient for CONMED_ABI x multiple-dose on M1 F (unitless; active only when MULTI_DOSE = 1)")  # Yoshida 2021 Table 4 theta_FM1,Abi
+    label("Additional linear coefficient for CONMED_ABI x multiple-dose on M1 F; active only when MULTI_DOSE = 1 (unitless)")  # Yoshida 2021 Table 4 theta_FM1,Abi
 
     e_wt_vp_m1 <- 0.870
     label("Power exponent of (WT/75) on M1 V3 (unitless)")             # Yoshida 2021 Table 4 theta_V3M1,Weight

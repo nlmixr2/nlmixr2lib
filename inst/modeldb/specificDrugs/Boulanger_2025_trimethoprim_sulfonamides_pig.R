@@ -24,7 +24,7 @@ Boulanger_2025_trimethoprim_sulfonamides_pig <- function() {
     "Boulanger M, Taillandier JF, Henri J, Devreese M, De Baere S, Lacroix M,",
     "Ferran AA, Viel A. Population pharmacokinetic modeling of",
     "sulfadimethoxine, sulfadiazine and sulfamethoxazole combined to",
-    "trimethoprim in pigs. Vet Q. 2025;45(1):1-17.",
+    "trimethoprim in pigs. Vet Q. 2025;45(1):2565351.",
     "doi:10.1080/01652176.2025.2565351.",
     "Fixed effects, random-effect standard deviations and residual error from",
     "Table 2; random-effect correlations from Supplementary Table S6;",
@@ -57,6 +57,8 @@ Boulanger_2025_trimethoprim_sulfonamides_pig <- function() {
   # (Table 1 reports every regimen in mg/kg), so the states carry dose-
   # normalised amounts in mg/kg and dividing by the L/kg volumes yields
   # ug/mL directly.
+  paper_specific_parameters <- c("lfdepot2")
+
   compartmentData <- list(
     depot = list(analyte = "trimethoprim", units = "mg/kg", specimen = "administration site", verified = TRUE),
     depot2 = list(analyte = "trimethoprim", units = "mg/kg", specimen = "administration site", verified = TRUE),

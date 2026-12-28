@@ -91,15 +91,15 @@ Hansson_2013_sunitinib_svegfr3_os <- function() {
     species = "human",
     n_subjects = 303L,
     n_studies = 4L,
-    age_range = "adults with imatinib-resistant GIST (Hansson 2013 Table 1 lists baseline tumor size by study but does not break out age / weight / sex / race in the trimmed PDF Methods section)",
-    weight_range = "not reported in the on-disk paper trimmed text",
+    age_range = "adults with imatinib-resistant GIST (Hansson 2013 Table 1 lists baseline tumor size by study but does not break out age / weight / sex / race in the paper's Methods section)",
+    weight_range = "not reported in the paper",
     sex_female_pct = NA_real_,
     race_ethnicity = NULL,
     disease_state = "Imatinib-resistant gastrointestinal stromal tumours (GIST). Pooled four sunitinib studies: Demetri 2006 (study 1004; placebo-controlled phase III; 202 active + 47 placebo), George 2009 (study 1047; phase II continuous-dosing 37.5 mg QD; n=13 in this analysis subset), Shirao 2010 (study 1045; Japanese phase I/II; 25-75 mg QD on a 4/2 schedule; n=36), Maki 2005 (study 013; phase I/II 25-75 mg QD on a 2/1 or 2/2 schedule; n=52).",
     dose_range = "Sunitinib 25-75 mg PO QD on a 4/2, 2/2, 2/1 (weeks on / weeks off) or continuous treatment schedule. The largest cohort (study 1004) used 50 mg QD on a 4/2 schedule. Placebo arm: no sunitinib (study 1004 only).",
-    regions = "Phase III multinational (study 1004); Japanese phase I/II (study 1045); other studies regions not stated in the trimmed paper text.",
+    regions = "Phase III multinational (study 1004); Japanese phase I/II (study 1045); other studies regions not stated in the paper.",
     biomarkers = "Survival endpoint: time-to-death (overall survival, OS). Time-varying covariate for OS: model-predicted relative change in sVEGFR-3 from individual baseline (driven by an in-model sVEGFR-3 indirect-response sub-model). Time-fixed covariate for OS: observed baseline SLD (mm).",
-    notes = "n_subjects = 303 reported in Hansson 2013 Methods. Figure 4 caption reports median baseline tumor size = 195 mm and median steady-state decrease in sVEGFR-3_REL = -0.32 -- these are useful anchors for verifying typical-value simulations against the published Kaplan-Meier plot. Detailed baseline demographics (age, weight, sex, race) at the cohort level are not transcribed because the trimmed paper text does not provide them at the per-study or pooled level."
+    notes = "n_subjects = 303 reported in Hansson 2013 Methods. Figure 4 caption reports median baseline tumor size = 195 mm and median steady-state decrease in sVEGFR-3_REL = -0.32 -- these are useful anchors for verifying typical-value simulations against the published Kaplan-Meier plot. Detailed baseline demographics (age, weight, sex, race) at the cohort level are not transcribed because the paper does not provide them at the per-study or pooled level."
   )
 
   ini({
@@ -113,10 +113,10 @@ Hansson_2013_sunitinib_svegfr3_os <- function() {
 
     # Weibull baseline-hazard scale (paper Table 3: lambda = 0.00596/week).
     # 0.00596 / 24 / 7 = 3.5476e-5 / h.
-    llam_haz  <- log(0.00596 / 24 / 7); label("Weibull OS baseline-hazard scale lambda (1/h; paper Table 3 = 0.00596/week, RSE 49%)")  # Table 3 Survival "lambda (per week)" = 0.00596
+    llam_haz  <- log(0.00596 / 24 / 7); label("Weibull OS baseline-hazard scale lambda; paper Table 3 = 0.00596/week, RSE 49% (1/h)")  # Table 3 Survival "lambda (per week)" = 0.00596
 
     # Weibull baseline-hazard shape (paper Table 3: alpha = 1.23, unitless).
-    lalfa_haz <- log(1.23);             label("Weibull OS baseline-hazard shape alpha (unitless; paper Table 3 = 1.23, RSE 6.9%)")     # Table 3 Survival "alpha" = 1.23
+    lalfa_haz <- log(1.23);             label("Weibull OS baseline-hazard shape alpha; paper Table 3 = 1.23, RSE 6.9% (unitless)")     # Table 3 Survival "alpha" = 1.23
 
     # Hazard log-linear coefficient on the relative change in sVEGFR-3 from
     # individual baseline (paper Eq. 6: hazard ~ exp(beta1 * sVEGFR-3_REL +
@@ -125,14 +125,14 @@ Hansson_2013_sunitinib_svegfr3_os <- function() {
     # hazard, i.e., worse survival -- consistent with the paper's
     # observation that "smaller decreases in sVEGFR-3 ... were associated
     # with an increased risk of death".
-    e_svegfr3_haz <- 3.77;              label("Hazard log-linear coefficient on relative change in sVEGFR-3 (unitless; paper Table 3 = 3.77, RSE 16%)")  # Table 3 Survival "beta1 sVEGFR-3" = 3.77
+    e_svegfr3_haz <- 3.77;              label("Hazard log-linear coefficient on relative change in sVEGFR-3; paper Table 3 = 3.77, RSE 16% (unitless)")  # Table 3 Survival "beta1 sVEGFR-3" = 3.77
 
     # Hazard log-linear coefficient on baseline tumor size (paper units:
     # 1/mm). Positive sign means that larger baseline tumor size
     # corresponds to higher hazard / worse survival -- consistent with the
     # paper's observation that "... larger baseline tumor size were
     # associated with an increased risk of death".
-    e_tumbase_haz <- 0.00237;           label("Hazard log-linear coefficient on baseline tumor size (1/mm; paper Table 3 = 0.00237, RSE 28%)")        # Table 3 Survival "beta2 Tumor base (/mm)" = 0.00237
+    e_tumbase_haz <- 0.00237;           label("Hazard log-linear coefficient on baseline tumor size; paper Table 3 = 0.00237, RSE 28% (1/mm)")        # Table 3 Survival "beta2 Tumor base (/mm)" = 0.00237
 
     # ----------------------------------------------------------------------
     # Censoring Weibull (paper Figure 4 caption: "Censoring was described
@@ -141,8 +141,8 @@ Hansson_2013_sunitinib_svegfr3_os <- function() {
     # reported in 1/week and converted to 1/h via /24/7. No covariate
     # effects on the censoring hazard.
     # ----------------------------------------------------------------------
-    llam_cens  <- log(0.0017 / 24 / 7); label("Weibull censoring-hazard scale lambda_cens (1/h; paper Table 3 = 0.0017/week, RSE 46%)") # Table 3 Survival "lambda_cens (per week)" = 0.0017
-    lalfa_cens <- log(1.27);            label("Weibull censoring-hazard shape alpha_cens (unitless; paper Table 3 = 1.27, RSE 6.6%)")   # Table 3 Survival "alpha_cens" = 1.27
+    llam_cens  <- log(0.0017 / 24 / 7); label("Weibull censoring-hazard scale lambda_cens; paper Table 3 = 0.0017/week, RSE 46% (1/h)") # Table 3 Survival "lambda_cens (per week)" = 0.0017
+    lalfa_cens <- log(1.27);            label("Weibull censoring-hazard shape alpha_cens; paper Table 3 = 1.27, RSE 6.6% (unitless)")   # Table 3 Survival "alpha_cens" = 1.27
 
     # No IIV reported in the source for any of the OS or censoring
     # parameters (Table 3 Survival column has no IIV cV(%) row entries).

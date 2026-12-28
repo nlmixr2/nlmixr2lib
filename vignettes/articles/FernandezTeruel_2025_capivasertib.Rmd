@@ -220,9 +220,9 @@ claim("Apparent volume of distribution at steady state (V2 + V3 + V4)",
 #    check that pins the Imax parameterisation: `Imax` is the LOG of the
 #    maximal fractional inhibition, so the reduction is exp(Imax_i), not Imax_i.
 max_inhibition <- function(dose, CONMED_PACLITAXEL = 0) {
-  imax_i <- p[["lcl_time_max"]] *
-    (1 + (dose - 480) * p[["e_dose_cl_time_max"]]) *
-    (1 + CONMED_PACLITAXEL * p[["e_pacl_cl_time_max"]])
+  imax_i <- p[["lcl_time_emax"]] *
+    (1 + (dose - 480) * p[["e_dose_cl_time_emax"]]) *
+    (1 + CONMED_PACLITAXEL * p[["e_pacl_cl_time_emax"]])
   100 * exp(imax_i)
 }
 claim("Maximal reduction in CL/F after multiple doses at 400 mg",
@@ -242,10 +242,10 @@ claim("Fraction of the dose absorbed by the first-order route at 67 kg",
 
 ```{r clf-time, fig.cap = "Time course of apparent clearance at three dose levels. The paper states the plateau is reached by roughly 168 h (day 7) at 400 mg."}
 clf_at <- function(time, dose = 400, WT = 65, AGE = 57, CONMED_PACLITAXEL = 0) {
-  imax_i <- p[["lcl_time_max"]] *
-    (1 + (dose - 480) * p[["e_dose_cl_time_max"]]) *
-    (1 + CONMED_PACLITAXEL * p[["e_pacl_cl_time_max"]])
-  hill <- exp(p[["lcl_time_hill"]]); t50 <- exp(p[["lcl_t50"]])
+  imax_i <- p[["lcl_time_emax"]] *
+    (1 + (dose - 480) * p[["e_dose_cl_time_emax"]]) *
+    (1 + CONMED_PACLITAXEL * p[["e_pacl_cl_time_emax"]])
+  hill <- p[["cl_time_hill"]]; t50 <- exp(p[["lcl_t50"]])
   exp(p[["lcl"]]) * (WT / 67)^p[["e_wt_cl"]] * (AGE / 57)^p[["e_age_cl"]] *
     (1 - exp(imax_i) * time^hill / (t50^hill + time^hill))
 }
@@ -655,8 +655,8 @@ states `A`, the median AUC in the >= 65 y subgroup -- only that it is 14.7%
 higher than in the < 65 y subgroup. `b` and `A` appear solely as the product
 `b*A`, so the reconstruction pins the *shape* of every curve but not its
 horizontal scale. That is why this is documented here rather than shipped as a
-model file: a model file would have to commit to a value of `b`, and no source
-on disk supplies one.
+model file: a model file would have to commit to a value of `b`, and no
+available source supplies one.
 
 The practical size of the effect is worth stating plainly. Halving a patient's
 AUC -- far more than any tolerated dose reduction achieves -- moves the AEDM
@@ -687,7 +687,7 @@ stopifnot(all(tab$Pass[!tab$Deviation]))
   equation -- nor in Tables S1-S5, nor inside any figure panel (the publisher's
   native-resolution figure files were checked).
 
-  Per operator decision (2026-09-11), the model carries `Imax_pacl = 1.15`
+  Per a maintainer decision (2026-09-11), the model carries `Imax_pacl = 1.15`
   across from the 2024 parent (`FernandezTeruel_2024_capivasertib.R`,
   Fernandez-Teruel 2024 Table 3: RSE 12.5%, bootstrap 95% CI 1-6.91), held
   constant via `fixed()`. **This is a cross-fit borrow, not a 2025 estimate.**

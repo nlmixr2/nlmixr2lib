@@ -95,8 +95,8 @@ Wahlby_2004_paclitaxel_myelosuppression <- function() {
     gamma  <- 0.22;      label("Feedback exponent gamma on (Circ0 / circ) (unitless)")          # Table 8: theta_gamma = 0.22 (RSE 8.9%)
 
     # Covariate effects (Wahlby 2004 Eq 1 form for BIL-MTT; Eq 3 form for DBIL-Slope with IIV)
-    e_bil_mtt    <- -0.012; label("TBILI effect on MTT (per umol/L)")          # Table 8: theta_BIL-MTT = -0.012 (RSE 13%); enters as MTT = theta_MTT * (1 + e_bil_mtt * (TBILI - 6))
-    e_dbil_slope <- -0.034; label("Delta-TBILI effect on Slope (per umol/L)")  # Table 8: theta_DBIL-Slope = -0.034 (RSE 25%); enters as Slope = theta_Slope * (1 + e_dbil_slope_i * (TBILI - TBILI_BASE))
+    e_bil_mtt    <- -0.012; label("TBILI effect on MTT (1/(umol/L))")          # Table 8: theta_BIL-MTT = -0.012 (RSE 13%); enters as MTT = theta_MTT * (1 + e_bil_mtt * (TBILI - 6))
+    e_dbil_slope <- -0.034; label("Delta-TBILI effect on Slope (1/(umol/L))")  # Table 8: theta_DBIL-Slope = -0.034 (RSE 25%); enters as Slope = theta_Slope * (1 + e_dbil_slope_i * (TBILI - TBILI_BASE))
 
     # Inter-individual variability on structural parameters (Table 8 Final-Model column)
     etalcirc0 ~ 0.36^2  # Table 8: omega_Circ0 = 0.36 (RSE 33% rel. to variance)

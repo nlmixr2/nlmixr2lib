@@ -19,11 +19,10 @@ library(ggplot2)
 
 # Model and source
 
-* Citation: Papathanasiou T, Strougo A, Roy A, Vakkalagadda B, Stein A,
-  Jewell RC, Boer J, Dahmane E. Population pharmacokinetics for
-  belantamab mafodotin monotherapy and combination therapies in
-  patients with relapsed/refractory multiple myeloma.
-  *Clin Pharmacokinet.* 2025;64(6):925-942.
+* Citation: Papathanasiou T, Kaullen J, Polireddy K, Chen X, Ho YL, Taylor A,
+  Struemper H, Carreno F, Ferron-Brady G. Population Pharmacokinetics for
+  Belantamab Mafodotin Monotherapy and Combination Therapies in Patients with
+  Relapsed/Refractory Multiple Myeloma. *Clin Pharmacokinet*. 2025;64(6):925-942.
   doi:[10.1007/s40262-025-01508-1](https://doi.org/10.1007/s40262-025-01508-1)
 * Description: Two-compartment population PK model for the
   antibody-drug conjugate (ADC) belantamab mafodotin in patients with
@@ -413,7 +412,7 @@ parameter values are faithful to Table 2.
   text (the published NONMEM control streams are in the supplement). To
   avoid guessing those values, the packaged model implements only the
   ADC moiety; the cys-mcMMAF sub-model can be added in a future revision
-  once the supplement is on disk. This restricts the scope of the
+  once the supplement is available. This restricts the scope of the
   packaged model to ADC concentrations (`Cc`); cys-mcMMAF concentrations
   cannot be predicted by this file.
 - **Omitted IgG-on-TI50 covariate effect.** The Papathanasiou 2025

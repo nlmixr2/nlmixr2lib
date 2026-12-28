@@ -20,6 +20,11 @@ Ande_2018_paclitaxel_everolimus_dasatinib <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c(
+    "llambda0",
+    "llambda1"
+  )
+
   compartmentData <- list(
     central = list(analyte = "PAC", units = NA_character_, specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "PAC", units = NA_character_, specimen = "plasma", verified = FALSE),
@@ -44,7 +49,7 @@ Ande_2018_paclitaxel_everolimus_dasatinib <- function() {
     duration = "21 days (5-day treatment of PAC + DAS + EVE followed by 2-day washout and 14-day regrowth observation); cell counts every 2 days; caspase-3 measured daily for the first 5 days; PAC PK sampling at 2, 3, 6, 24, 27, 30, 48, 56, 72, 78, 96 h.",
     inoculum = "30 mL of JIMT-1 cell suspension at 2.6e6 cells/mL (8e7 cells per bottle) seeded onto BioNOC II carriers; 72 h pre-attachment incubation before PAC infusion at experiment t = 0; observed initial post-attachment count approximately 1.5e8 cells per Figure 6B starting points.",
     regimens = "Treatment arm: PAC 3.75 ug/min (225.14 ug/h) constant-rate IV infusion into the bioreactor for 3 h starting at t = 0; DAS and EVE spiked at t = 24 h to 50 nM each and maintained at 50 nM via continuous perfusion infusion for the following 72 h (DE 'on' during 24 <= t < 96 h), then washout via daily medium replacement.",
-    notes = "In-vitro pharmacodynamic study; no human or animal subjects. The paper fits in Monolix and reports point estimates with % RSE for each parameter (Tables 1 / 2 / 3) but does NOT tabulate a residual-error SD, between-bottle eta, or assay precision. The packaged 3DD model accordingly contains no etas; per-output additive residual SDs are encoded as small placeholders (flagged with fixed() and operator-derived inline comments) so the model parses but should not be interpreted as Monolix-reported uncertainty. See Ande 2018 Methods (3DD Cell Culture Experiments, Drugs Dosing Schedule, PK/PD Modeling of Data From 3DD Cell Culture Settings) and Table 3."
+    notes = "In-vitro pharmacodynamic study; no human or animal subjects. The paper fits in Monolix and reports point estimates with % RSE for each parameter (Tables 1 / 2 / 3) but does NOT tabulate a residual-error SD, between-bottle eta, or assay precision. The packaged 3DD model accordingly contains no etas; per-output additive residual SDs are encoded as small placeholders (flagged with fixed() and inline comments from the maintainers) so the model parses but should not be interpreted as Monolix-reported uncertainty. See Ande 2018 Methods (3DD Cell Culture Experiments, Drugs Dosing Schedule, PK/PD Modeling of Data From 3DD Cell Culture Settings) and Table 3."
   )
 
   ini({
@@ -59,11 +64,11 @@ Ande_2018_paclitaxel_everolimus_dasatinib <- function() {
     lcl <- log(0.541)
     label("Paclitaxel clearance CL (L/h)")  # Ande 2018 Table 3
     lvc <- log(9.8)
-    label("Paclitaxel central volume Vc (L; paper's Vp)")  # Ande 2018 Table 3
+    label("Paclitaxel central volume Vc; paper's Vp (L)")  # Ande 2018 Table 3
     lq  <- log(0.998)
     label("Paclitaxel inter-compartmental clearance Q (L/h)")  # Ande 2018 Table 3
     lvp <- log(25)
-    label("Paclitaxel peripheral volume Vp (L; paper's Vt)")  # Ande 2018 Table 3
+    label("Paclitaxel peripheral volume Vp; paper's Vt (L)")  # Ande 2018 Table 3
 
     # ===================================================================
     # DE (DAS + EVE) BIOREACTOR-WASHOUT KINETICS
@@ -76,7 +81,7 @@ Ande_2018_paclitaxel_everolimus_dasatinib <- function() {
     # giving a first-order washout of 0.53 / 500 * 60 = 0.0636 /h. Held
     # FIXED at this Methods-derived value.
     lkde <- fixed(log(0.0636))
-    label("DE bioreactor washout rate kde (1/h; from BelloCell perfusion mechanics)")  # Ande 2018 Methods (3DD Cell Culture System Calibration)
+    label("DE bioreactor washout rate kde; from BelloCell perfusion mechanics (1/h)")  # Ande 2018 Methods (3DD Cell Culture System Calibration)
 
     # ===================================================================
     # CASPASE-3 SIGNAL-TRANSDUCTION CHAIN
@@ -113,11 +118,11 @@ Ande_2018_paclitaxel_everolimus_dasatinib <- function() {
     llambda0 <- log(0.0077)
     label("Exponential tumor-growth rate constant lambda0 (1/h)")  # Ande 2018 Table 3
     llambda1 <- log(7.3)
-    label("Linear tumor-growth rate constant lambda1 (cells / h)")  # Ande 2018 Table 3
+    label("Linear tumor-growth rate constant lambda1 (cells/h)")  # Ande 2018 Table 3
     lpsi     <- fixed(log(20))
     label("Simeoni exponential-to-linear transition exponent psi (unitless)")  # Ande 2018 Table 3
     lkd      <- log(0.0096)
-    label("JIMT-1 cell-death rate constant kd (cells / h per unit caspase-3 change)")  # Ande 2018 Table 3
+    label("JIMT-1 cell-death rate constant kd; cells / h per unit caspase-3 change (cells/h)")  # Ande 2018 Table 3
 
     # Initial JIMT-1 cell count at the start of PK/PD experiment. Paper
     # Methods seeds 8e7 cells per BelloCell bottle; after the 72-h pre-
@@ -138,7 +143,7 @@ Ande_2018_paclitaxel_everolimus_dasatinib <- function() {
     # 1000 = 853.91 / 1000 = 0.85391 ug/nmol. Held FIXED at the
     # tabulated PAC molar mass (PubChem CID 36314).
     lpac_mw <- fixed(log(0.85391))
-    label("Paclitaxel molar-mass conversion (ug per nmol; literature)")  # PubChem CID 36314 (paclitaxel MW 853.91 g/mol)
+    label("Paclitaxel molar-mass conversion; literature (ug/nmol)")  # PubChem CID 36314 (paclitaxel MW 853.91 g/mol)
 
     # ===================================================================
     # RESIDUAL ERROR (PLACEHOLDERS)
@@ -150,13 +155,13 @@ Ande_2018_paclitaxel_everolimus_dasatinib <- function() {
     # and deviations.
     # a chosen placeholder (paper reports no residual SD)
     addSd <- fixed(1)
-    label("Additive residual SD on paclitaxel concentration Cc (nM; placeholder)")
+    label("Additive residual SD on paclitaxel concentration Cc; placeholder (nM)")
     # a chosen placeholder
     addSd_caspase3Act <- fixed(0.1)
-    label("Additive residual SD on caspase-3 activity (relative-to-baseline units; placeholder)")
+    label("Additive residual SD on caspase-3 activity; relative-to-baseline units; placeholder (unitless)")
     # a chosen placeholder
     addSd_tumorCells <- fixed(5e6)
-    label("Additive residual SD on JIMT-1 cell count (cells; placeholder)")
+    label("Additive residual SD on JIMT-1 cell count; placeholder (cells)")
   })
 
   model({

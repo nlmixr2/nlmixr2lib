@@ -18,8 +18,10 @@ Brussee_2016_arginine <- function() {
     "Pharmacokinetic-Pharmacodynamic Model for the Effect of L-Arginine on",
     "Endothelial Function in Patients with Moderately Severe Falciparum Malaria.",
     "Antimicrob Agents Chemother 60(1):198-205. doi:10.1128/AAC.01479-15.",
-    "PK structure adapted from Yeo TW, Lampah DA, Gitawati R, Tjitra E, Kenangalem E,",
-    "Price RN, Anstey NM, Duffull SB (2008). Pharmacokinetics of L-arginine in",
+    "PK structure adapted from Yeo TW, Rooslamiati I, Gitawati R, Tjitra E,",
+    "Lampah DA, Kenangalem E, McNeil YR, Price RN, Anstey NM, Duffull SB",
+    "(2008). Pharmacokinetics of",
+    "L-arginine in",
     "adults with moderately severe malaria. Antimicrob Agents Chemother 52(12):4381-4387.",
     "doi:10.1128/AAC.00421-08.",
     sep = " "
@@ -150,8 +152,8 @@ Brussee_2016_arginine <- function() {
     # contribution drives NO. The endogenous polynomial cancels because both
     # E[Arg] and BL_Arg evolve with it identically.
     # =====================================================================
-    lrbase_no <- log(18.2)   ; label("Typical exhaled NO baseline (ppb)")                                 # Brussee 2016 Table 3 (BL_NO = 18.2 ppb, RSE 7.5%)
-    lsl_no    <- log(0.0243) ; label("Log-slope of NO on exogenous arginine concentration (ppb per mg/L)")# Brussee 2016 Table 3 (SL_NO = 0.0243, RSE 56.8%)
+    lrbase_no <- log(18.2)   ; label("Typical exhaled NO baseline (1e-3 ppm)")                                 # Brussee 2016 Table 3 (BL_NO = 18.2 ppb, RSE 7.5%)
+    lsl_no    <- log(0.0243) ; label("Log-slope of NO on exogenous arginine concentration (1e-3 ppm/(mg/L))")# Brussee 2016 Table 3 (SL_NO = 0.0243, RSE 56.8%)
 
     # =====================================================================
     # PD MODEL: ENDOTHELIAL FUNCTION / RH-PAT INDEX (paper Eq. 3)
@@ -160,7 +162,7 @@ Brussee_2016_arginine <- function() {
     # Substituting gives EF_pred = BL_EF + SL_EF * SL_NO * central/V1.
     # =====================================================================
     lrbase_ef <- log(1.86)   ; label("Typical RH-PAT (endothelial-function) baseline (unitless)")         # Brussee 2016 Table 3 (BL_EF = 1.86, RSE 1.9%)
-    lsl_ef    <- log(0.145)  ; label("Log-slope of RH-PAT on (NO - NO_baseline) (per ppb)")               # Brussee 2016 Table 3 (SL_EF = 0.145, RSE 73.1%)
+    lsl_ef    <- log(0.145)  ; label("Log-slope of RH-PAT on (NO - NO_baseline) (1/(1e-3 ppm))")               # Brussee 2016 Table 3 (SL_EF = 0.145, RSE 73.1%)
 
     # =====================================================================
     # INTER-INDIVIDUAL VARIABILITY (paper Tables 2 and 3 omega %CV)

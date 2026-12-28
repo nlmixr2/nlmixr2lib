@@ -1,6 +1,6 @@
 Li_2024a_immunoglobulin <- function() {
   description <- "One-compartment population PK model for intravenous polyclonal immunoglobulin G in multifocal motor neuropathy, scaled on lean body mass (Li 2024, Frontiers in Neurology)"
-  reference <- "Li Z, Roepcke S, Franke R, Yel L. Dose, exposure, and treatment regimen of intravenous immunoglobulin G in multifocal motor neuropathy. Front Neurol. 2024;15:1478419. doi:10.3389/fneur.2024.1478419 -- parameter values transcribed from the secondary source: van der Zeeuw SL, van Tilburg SJ, Jacobs BC, Koch BCP, Dalm VASH, Crombag MBS, Preijers T. Population pharmacokinetics and pharmacodynamics of immunoglobulins: a systematic review. Clin Pharmacokinet. 2026;65(6):813-30. doi:10.1007/s40262-026-01641-5, Table 4 (reference 39)"
+  reference <- "Li Z, Roepcke S, Franke R, Yel L. Dose, exposure, and treatment regimen of intravenous immunoglobulin G in multifocal motor neuropathy. Front Neurol. 2024;15:1478419. doi:10.3389/fneur.2024.1478419 -- parameter values transcribed from the secondary source: van der Zeeuw SL, van Tilburg SJ, Jacobs BC, Koch BCP, Dalm VASH, Crombag MBS, Preijers T. Population pharmacokinetics and pharmacodynamics of immunoglobulins: a systematic review. Clin Pharmacokinet. 2026;65(6):811-36. doi:10.1007/s40262-026-01641-5, Table 4 (reference 39)"
   vignette <- "vanderZeeuw_2026_immunoglobulin"
   units <- list(time = "day", dosing = "g", concentration = "g/L")
 
@@ -31,6 +31,8 @@ Li_2024a_immunoglobulin <- function() {
       source_name = "Creatinine clearance"
     )
   )
+
+  paper_specific_parameters <- c("bl_igg")
 
   compartmentData <- list(
     central = list(analyte = "immunoglobulin G", units = "g", specimen = "plasma", verified = TRUE)

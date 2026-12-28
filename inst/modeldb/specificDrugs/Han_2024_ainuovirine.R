@@ -26,11 +26,10 @@ Han_2024_ainuovirine <- function() {
     "family cover the virologic and adverse-drug-reaction endpoints."
   )
   reference <- paste(
-    "Han X, Sun J, Zhang Y, Jiang T, Zheng Q, Peng H, Wang Y, Xia W,",
-    "Zhang T, Sun L, Yun X, Qin H, Wu H, Su B.",
-    "Population pharmacokinetics of Ainuovirine and exposure-response",
-    "analysis in human immunodeficiency virus-infected individuals.",
-    "Chin Med J (Engl). 2024;137(20):2474-2482.",
+    "Han X, Sun J, Zhang Y, Jiang T, Zheng Q, Peng H, Wang Y, Xia W, Zhang T,",
+    "Sun L, Yun X, Qin H, Wu H, Su B. Population pharmacokinetics of",
+    "Ainuovirine and exposure-response analysis in human immunodeficiency",
+    "virus-infected individuals. Chin Med J (Engl). 2024;137(20):2473-2482.",
     "doi:10.1097/CM9.0000000000002917.",
     sep = " "
   )
@@ -52,7 +51,6 @@ Han_2024_ainuovirine <- function() {
       description = "Administered ainuovirine dose level for the record's dosing event, in mg.",
       units = "mg",
       type = "continuous",
-      reference_category = "75 mg (the dose level at which relative bioavailability is anchored to 1)",
       notes = paste(
         "Used ONLY to select which of the three studied dose levels the",
         "record belongs to; it is not a continuous regressor. Han 2024",
@@ -77,7 +75,8 @@ Han_2024_ainuovirine <- function() {
         "bioavailability level (a between-dose-group contrast), while",
         "MULTI_DOSE_PT selects the clearance level (a within-subject",
         "first-dose-vs-steady-state contrast). The two are orthogonal and",
-        "both apply to the phase 1 records."
+        "both apply to the phase 1 records.",
+        "Reference: 75 mg (the dose level at which relative bioavailability is anchored to 1)."
       ),
       source_name = "Dose group (75 mg / 150 mg / 300 mg)"
     ),
@@ -296,7 +295,7 @@ Han_2024_ainuovirine <- function() {
     e_dose300_fdepot  <- 0.410;         label("Relative bioavailability at 300 mg versus the 75 mg reference (unitless)")  # Han 2024 Table 3, F 300 mg = 0.410 (RSE 12.900%), 95% CI 0.306-0.514; bootstrap median 0.411 (0.311-0.549)
 
     # ----- First-dose versus steady-state clearance -----
-    e_md_cl <- 1.47; label("Multiplicative effect of MULTI_DOSE_PT on apparent clearance (unitless; CL ~ cl * (1 + e_md_cl * MULTI_DOSE_PT))")  # Han 2024 Table 3, "Drugno on CL" = 1.47 (RSE 21.40%), 95% CI 0.85-2.09; bootstrap median 1.51 (1.02-2.83). Table 3 footnote: "CL (steady-state) pop = CL typical x 2.47", i.e. 1 + 1.47
+    e_md_cl <- 1.47; label("Multiplicative effect of MULTI_DOSE_PT on apparent clearance; CL ~ cl * (1 + e_md_cl * MULTI_DOSE_PT) (unitless)")  # Han 2024 Table 3, "Drugno on CL" = 1.47 (RSE 21.40%), 95% CI 0.85-2.09; bootstrap median 1.51 (1.02-2.83). Table 3 footnote: "CL (steady-state) pop = CL typical x 2.47", i.e. 1 + 1.47
 
     # ----- Inter-individual variability -----
     # Han 2024 estimated IIV on clearance ONLY. The Results state that

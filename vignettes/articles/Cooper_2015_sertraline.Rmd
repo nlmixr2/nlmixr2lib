@@ -21,7 +21,7 @@ library(ggplot2)
 
 * Citation: `r rxode2::rxode(readModelDb("Cooper_2015_sertraline"))$reference`
 * Description: `r rxode2::rxode(readModelDb("Cooper_2015_sertraline"))$description`
-* Article: [Br J Clin Pharmacol 2015;79(5):307-15](https://doi.org/10.1111/bcp.12500)
+* Article: [Br J Clin Pharmacol 2015;79(2):307-315](https://doi.org/10.1111/bcp.12500)
 
 # Population
 
@@ -222,7 +222,7 @@ sim_nca <- sim |>
   select(id, time, Cc, cohort)
 
 # Guarantee a time = 0 row per (id, cohort); pre-dose Cc = 0 is correct for
-# extravascular absorption (see pknca-recipes.md "Time-zero records").
+# extravascular absorption.
 sim_nca <- bind_rows(
   sim_nca,
   sim_nca |> distinct(id, cohort) |> mutate(time = 0, Cc = 0)

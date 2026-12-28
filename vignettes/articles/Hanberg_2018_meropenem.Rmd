@@ -86,9 +86,9 @@ The table below collects them in one place; values come from Hanberg
 | `lq`  (Q)                                                         | log(8.52)       | Table 2 final-model row "Q (liters/h)" = 8.52 (%RSE 31) |
 | `lvp` (Vp)                                                        | log(6.99)       | Table 2 final-model row "Vp (liters)" = 6.99 (%RSE 15) |
 | `logitfu_sct` (fraction unbound in SCT)                           | logit(0.790)    | Table 2 final-model row "f_u" = 0.790 (%RSE 4.6) |
-| `etalcl ~ 0.03511`                                                | log(0.189^2 + 1)| Table 2 final-model row "CL %CV" = 18.9 (SHR 0%) |
-| `etalvc ~ 0.06112`                                                | log(0.251^2 + 1)| Table 2 final-model row "Vc %CV" = 25.1 (SHR 7%) |
-| `etalq  ~ 0.34853`                                                | log(0.646^2 + 1)| Table 2 final-model row "Q %CV"  = 64.6 (SHR 6%) |
+| `etalcl ~ 0.03510`                                                | log(0.189^2 + 1)| Table 2 final-model row "CL %CV" = 18.9 (SHR 0%) |
+| `etalvc ~ 0.06110`                                                | log(0.251^2 + 1)| Table 2 final-model row "Vc %CV" = 25.1 (SHR 7%) |
+| `etalq  ~ 0.34876`                                                | log(0.646^2 + 1)| Table 2 final-model row "Q %CV"  = 64.6 (SHR 6%) |
 | `propSd <- 0.199 ; propSd_Csct <- 0.199`                          | 0.199           | Table 2 final-model row "ERR %CV" = 19.9 (SHR 4%); replicated into two per-endpoint parameters from a single source ERR (see Assumptions) |
 | `cl = exp(lcl + etalcl) * (CRCL / 59.5)`                          | n/a             | Results "covariate analysis": `CL_i = CLfrac * eCLCr_i`; re-expressed equivalently as typical-CL-times-ratio for convention compliance |
 | `Cc = central / vc`                                               | n/a             | Results: total meropenem in central compartment = Ac/Vc |
@@ -166,10 +166,11 @@ obs_rows <- table3 |>
     amt  = NA_real_,
     rate = NA_real_,
     dv   = NA_real_,
-    cmt  = "Cc",
+    cmt  = "central",
+    dvid = 1L,
     CRCL = ecclcr
   ) |>
-  dplyr::select(id, time, evid, amt, rate, dv, cmt, CRCL)
+  dplyr::select(id, time, evid, amt, rate, dv, cmt, dvid, CRCL)
 
 events_table3 <- dplyr::bind_rows(dose_rows, obs_rows) |>
   dplyr::arrange(id, time, -evid)
@@ -388,7 +389,8 @@ build_regimen_doses <- function(rg, ecclcr, id_offset, sim_horizon_h = 24,
       amt  = NA_real_,
       rate = NA_real_,
       dv   = NA_real_,
-      cmt  = "Cc"
+      cmt  = "central",
+      dvid = 1L
     )
 
   out <- dplyr::bind_rows(dose_grid, obs_grid)
@@ -605,7 +607,7 @@ that would require the individual NONMEM EBEs.
   is interpretable as the SCT-to-plasma AUC ratio. The convention
   treats `logitfu_sct` as a trivial application of the `logit` +
   fraction-name pattern (not a new structural canonical concept
-  requiring a sidecar).
+  requiring maintainer approval).
 
 - **`CRCL` stored under the canonical name despite NOT being
   BSA-normalized.** The canonical `CRCL` entry in
@@ -661,7 +663,7 @@ that would require the individual NONMEM EBEs.
   parameter without off-diagonal correlation estimates. The packaged
   model uses diagonal OMEGA; this is consistent with the reported
   information but cannot be cross-checked against the original NONMEM
-  control stream (not on disk).
+  control stream (not available).
 
 - **`omega^2 = log(CV^2 + 1)`.** Table 2 reports inter-individual
   variability as %CV; the corresponding log-normal variance was

@@ -15,13 +15,13 @@ Sulaiman_2026_piperacillin_tazobactam <- function() {
     "sibling-drug suffix _taz throughout."
   )
   reference <- paste(
-    "Sulaiman H, Wolky SA, Rozali MA, Adiraju SKS, Hasan MS,",
-    "Hernandez-Mitre MP, Liu X, Mat-Nor MB, Mazlan MZ, Salmuna ZN,",
-    "Wallis SC, Xie J, Roberts JA, Abdul-Aziz MH. A multicentre",
-    "evaluation of pharmacokinetic/pharmacodynamic target attainment of",
-    "piperacillin and tazobactam and the association with clinical",
-    "outcomes in critically ill patients with sepsis and septic shock.",
-    "J Antimicrob Chemother. 2026. doi:10.1093/jac/dkag199.",
+    "Sulaiman H, Wolky SA, Rozali MA, Adiraju SKS, Hasan MS, Hernandez-Mitre",
+    "MP, Liu X, Mat-Nor MB, Mazlan MZ, Salmuna ZN, Wallis SC, Xie J, Roberts",
+    "JA, Abdul-Aziz MH. A multicentre evaluation of",
+    "pharmacokinetic/pharmacodynamic target attainment of piperacillin and",
+    "tazobactam and the association with clinical outcomes in critically ill",
+    "patients with sepsis and septic shock. J Antimicrob Chemother.",
+    "2026;81(7):dkag199. doi:10.1093/jac/dkag199.",
     sep = " "
   )
   vignette <- "Sulaiman_2026_piperacillin_tazobactam"
@@ -85,8 +85,9 @@ Sulaiman_2026_piperacillin_tazobactam <- function() {
         "and the Discussion singles the term out as capturing 'the dynamic",
         "physiological changes during critical illness'. Decomposed inside",
         "model() into the mutually exclusive indicators oc1 / oc2 that",
-        "select the per-occasion eta slots, because rxode2 parses but",
-        "cannot simulate the `eta ~ var | occ` multi-level syntax; the",
+        "select the per-occasion eta slots, because the `eta ~ var | occ`",
+        "multi-level syntax shares one draw per occasion when no subject has",
+        "two or more occasions; the",
         "second-occasion variances are `fixed()` to the first, which is the",
         "same shared-magnitude structure NONMEM writes as",
         "$OMEGA BLOCK(1) SAME (precedents: Chen_2023_nemonoxacin.R,",

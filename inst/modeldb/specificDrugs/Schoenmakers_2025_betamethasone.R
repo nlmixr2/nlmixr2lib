@@ -1,11 +1,12 @@
 Schoenmakers_2025_betamethasone <- function() {
   description <- "Two-compartment population PK model with first-order absorption (no lag time) for intramuscular betamethasone in pregnant women admitted with imminent preterm birth, including early-onset pre-eclampsia (eoPE; diagnosed before 34 weeks gestation). Apparent clearance is multiplied by 0.617 (a 38% reduction, or ~60% of the non-eoPE clearance) when eoPE is present; this is the only retained covariate after backward elimination at P < 0.01. Body weight, BMI, lean body weight, age, gestational age, number of foetuses, white blood cell counts and CRP were screened but did not retain after backward elimination."
   reference <- paste(
-    "Schoenmakers S, Li L, Kluivers ACM, Broekhuizen M, Harhangi MS, Ronde E,",
-    "DeKoninck PLJ, Reiss I, Danser AHJ, Allegaert K, van den Berg SAA, van Zelst BD,",
-    "van Schaik RHN, Simons SHP, Koch BCP, Sassen SDT. (2025).",
-    "Pharmacokinetics of betamethasone in pre-eclampsia: An in vivo and ex vivo study.",
-    "Br J Clin Pharmacol 91(11):2327-2339. doi:10.1002/bcp.70035.",
+    "Schoenmakers S, Li L, Kluivers ACM, Broekhuizen M, Harhangi MS, Danser",
+    "AHJ, Reiss I, Allegaert K, van den Berg SAA, van Zelst BD, van Schaik",
+    "RHN, DeKoninck PLJ, Ronde E, Sassen SDT, Simons SHP, Koch BCP.",
+    "Pharmacokinetics of betamethasone in pre-eclampsia: An in vivo and ex",
+    "vivo study. Br J Clin Pharmacol. 2025;91(8):2327-2339.",
+    "doi:10.1002/bcp.70035.",
     sep = " "
   )
   vignette <- "Schoenmakers_2025_betamethasone"
@@ -72,7 +73,7 @@ Schoenmakers_2025_betamethasone <- function() {
       "confirmed point estimates); the in-file source-trace comments cite the",
       "specific Table 2 row for each value. The two betamethasone metabolites",
       "(11-keto-betamethasone and 6-beta-hydroxybetamethasone) reported in",
-      "Table S3 are NOT modelled here; the supplement is not on disk and the",
+      "Table S3 are NOT modelled here; the supplement was not available when this model was built and the",
       "main paper only describes the parent betamethasone fit. See vignette",
       "Assumptions and deviations for the IIV / residual-error reporting-",
       "convention interpretation."
@@ -99,7 +100,7 @@ Schoenmakers_2025_betamethasone <- function() {
     #   cl = exp(lcl + etalcl + e_eope_cl * DIS_EOPE)
     # so DIS_EOPE = 0 yields the typical-value CL, and DIS_EOPE = 1 multiplies CL
     # by exp(log(0.617)) = 0.617 (a 38% reduction).
-    e_eope_cl <- log(0.617);  label("Log-multiplicative effect of early-onset pre-eclampsia on CL/F")         # Schoenmakers 2025 Table 2 final, ThetaPE = 0.617 (RSE 12%; SIR 95% CI 0.28-0.76); paper Methods Eq 2.
+    e_eope_cl <- log(0.617);  label("Log-multiplicative effect of early-onset pre-eclampsia on CL/F (unitless)")         # Schoenmakers 2025 Table 2 final, ThetaPE = 0.617 (RSE 12%; SIR 95% CI 0.28-0.76); paper Methods Eq 2.
 
     # IIV on the log scale. The source paper reports IIV-CL = 21.3% and
     # IIV-Vc = 89.5% in Table 2 as a percentage without an explicit
@@ -111,9 +112,9 @@ Schoenmakers_2025_betamethasone <- function() {
     # exp(eta) times the typical value. See vignette Assumptions and
     # deviations for the alternative sqrt(omega^2)*100 reading.
     # CV-CL = 21.3% -> omega^2 = log(1 + 0.213^2) = 0.0444
-    # CV-Vc = 89.5% -> omega^2 = log(1 + 0.895^2) = 0.5887
+    # CV-Vc = 89.5% -> omega^2 = log(1 + 0.895^2) = 0.5884
     etalcl ~ 0.0444  # Schoenmakers 2025 Table 2 final, IIV-CL = 21.30% (RSE 27%, shrinkage 24%); omega^2 = log(1 + 0.213^2).
-    etalvc ~ 0.5887  # Schoenmakers 2025 Table 2 final, IIV-Vc = 89.50% (RSE 30%, shrinkage 20%); omega^2 = log(1 + 0.895^2).
+    etalvc ~ log(1 + 0.895^2)  # Schoenmakers 2025 Table 2 final, IIV-Vc = 89.50% (RSE 30%, shrinkage 20%).
 
     # Proportional residual error. The source paper reports
     # 'Residual variability = 0.224' in Table 2 without a unit annotation

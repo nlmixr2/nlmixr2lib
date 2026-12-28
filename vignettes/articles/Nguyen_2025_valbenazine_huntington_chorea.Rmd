@@ -33,7 +33,7 @@ sole exposure driver of the efficacy model. The paper calls this a *sequential*
 E-R analysis; the two fits do not share random effects.
 
 * Article: <https://doi.org/10.1002/jcph.70092>
-* Supplement: retrieved from the Europe PMC open-access package for PMC12649288 (`JCPH-65-1777-s001.pdf`)
+* Supplement: published with the open-access article, PMC12649288 (`JCPH-65-1777-s001.pdf`)
 
 ```{r citations, echo = FALSE, results = "asis"}
 pk  <- rxode2::rxode(readModelDb("Nguyen_2025_valbenazine"))
@@ -89,7 +89,7 @@ review.
 | `lktr` (KA = KTR) | 8.43 1/h | Table 1 theta 3 |
 | `lq` (QP/F) | 22.0 L/h | Table 1 theta 4 |
 | `lvp` (VPP/F) | 198 L | Table 1 theta 5 |
-| `lfmax` (FMAX) | 1.36 | Table 1 theta 6 |
+| `lfrel_max` (FMAX) | 1.36 | Table 1 theta 6 |
 | `led50` (ED50) | 90.1 mg | Table 1 theta 7 |
 | `e_soln_ktr` | 1.51 | Table 1 theta 8 |
 | `e_fed_ktr` | -0.685 | Table 1 theta 9 |
@@ -102,8 +102,8 @@ review.
 | `e_cyp2d6_im_cl_htbz` | -0.281 | Table 1 theta 18 |
 | `e_wt_cl` | 0.602 | Table 1 theta 21 |
 | `e_wt_vc` | 1.04 | Table 1 theta 22 |
-| `expSdIntensive` / `expSdSparse` | 0.402 / 0.678 | Table 1 thetas 11, 12 |
-| `expSdIntensive_htbz` / `expSdSparse_htbz` | 0.264 / 0.720 | Table 1 thetas 19, 20 |
+| `expSd_Cc_intensive` / `expSd_Cc_sparse` | 0.402 / 0.678 | Table 1 thetas 11, 12 |
+| `expSd_htbz_intensive` / `expSd_htbz_sparse` | 0.264 / 0.720 | Table 1 thetas 19, 20 |
 | IIV omega-squared on CLP/F, VC/F, KA, CLM | 0.150, 0.194, 0.187, 0.225 | Table 1 IIV block |
 | CLP/F equation, `(WT/70)^exponent` | n/a | Supplemental Table S2 eq (1) |
 | VC/F equation, `(WT/70)^exponent` | n/a | Supplemental Table S2 eq (2) |
@@ -208,11 +208,11 @@ PKNCA's interval settings simultaneously. It must hold to solver tolerance.
 mw_vbz  <- 418.57
 mw_htbz <- 319.44
 fm      <- 0.207
-fmax    <- 1.36
+frel_max    <- 1.36
 ed50    <- 90.1
 
 f1_of <- function(d, fed = 0) {
-  (1 + fmax * pmax(d - 1, 0) / (ed50 + pmax(d - 1, 0))) * (1 + (-0.0646) * fed)
+  (1 + frel_max * pmax(d - 1, 0) / (ed50 + pmax(d - 1, 0))) * (1 + (-0.0646) * fed)
 }
 closed_form_auc <- function(d, clm, fed = 0) {
   1000 * fm * (mw_htbz / mw_vbz) * f1_of(d, fed) * d / clm

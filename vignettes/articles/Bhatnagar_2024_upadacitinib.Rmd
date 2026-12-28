@@ -21,9 +21,9 @@ library(ggplot2)
 
 Bhatnagar 2024 reports a population pharmacokinetic model and four
 exposure-response models built on the SELECT-AXIS 1 and SELECT-AXIS 2 trials of
-upadacitinib in axial spondyloarthritis (axSpA). Following the
-`replicate-author-structure` policy, each is a separate model file and all five
-share this vignette.
+upadacitinib in axial spondyloarthritis (axSpA). Following the package's
+policy of replicating the authors' model structure, each is a separate model
+file and all five share this vignette.
 
 | Model | Endpoint | Structure | Source |
 |---|---|---|---|
@@ -115,7 +115,7 @@ entry. The table below collects them in one place.
 | `lvp` (Vp/F) | 68.0 L | fixed | Table S3; `THETA(11)` = 4.22 |
 | `lka_er` | 0.0523 1/h | fixed | Table S3 "Extended-Release KA"; `THETA(3)` = -2.95 |
 | `ltlag_er` | 0.154 h | fixed | Table S3 "Extended-Release Lag time"; `THETA(4)` = -1.87 |
-| `logitalpha` | 74.5% | fixed | Table S3 "Fraction ... Zero-Order Process"; `THETA(5)` = 1.07, entering as `EXP(t)/(1+EXP(t))` |
+| `logitf_zero_order` | 74.5% | fixed | Table S3 "Fraction ... Zero-Order Process"; `THETA(5)` = 1.07, entering as `EXP(t)/(1+EXP(t))` |
 | `ld2` | 3.29 h | fixed | Table S3 "Zero-Order Infusion Duration"; `THETA(6)` = 1.19 |
 | `lka_ir` | 2.77 1/h | fixed | Table S3 "Immediate-Release KA"; `THETA(7)` = 1.02 |
 | `ltlag_ir` | 0.200 h | fixed | control-stream `THETA(8)` = -1.61 (Table S3 misprints 2.00; see [Errata]) |

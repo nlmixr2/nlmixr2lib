@@ -1,5 +1,5 @@
 Fu_2023_cardiovascular_qsp <- function() {
-  description <- "QSP (rat). Cardiovascular systems (CVS) hemodynamic model developed by Snelder et al. (2013, 2014) and re-used as a fixed system by Fu et al. (2023) for a stochastic-simulation and re-estimation (SSE) identifiability analysis. The model links five interdependent hemodynamic variables in rats -- heart rate (HR, beats/min), stroke volume (SV, mL/beat), total peripheral resistance (TPR, mmHg*min/mL), cardiac output (CO = HR*SV, mL/min) and mean arterial pressure (MAP = CO*TPR, mmHg) -- through three coupled indirect-response ODEs on HR, SV-turnover (SVT), and TPR, a shared MAP-negative-feedback term on the production rate of each state, cosine circadian rhythms on HR and TPR, and a paper-specific direct HR-on-SV coupling (SV = SVT*(1 - HRSV*log(HR/BSLHR))). Drug PK is a hypothetical one-compartment IV-bolus model with k = 0.173/h (half-life 4 h). In the on-disk NONMEM control stream, the drug effect (Emax model on the drug amount) acts on HR-production, matching the mode-of-action-on-HR scenario of Fu 2023 Section 2.3.3; the vignette shows how to relocate the effect to SV or TPR for the SSE identifiability sweep. All 12 system-specific parameters (baselines, k_out rate constants, MAP-feedback constant, HR-on-SV coupling constant, four circadian rhythm parameters) and all 3 IIV variances (on the three baselines) are FIXED to the Snelder-derived rat estimates transcribed in Fu 2023 Supplemental Materials S1."
+  description <- "QSP (rat). Cardiovascular systems (CVS) hemodynamic model developed by Snelder et al. (2013, 2014) and re-used as a fixed system by Fu et al. (2023) for a stochastic-simulation and re-estimation (SSE) identifiability analysis. The model links five interdependent hemodynamic variables in rats -- heart rate (HR, beats/min), stroke volume (SV, mL/beat), total peripheral resistance (TPR, mmHg*min/mL), cardiac output (CO = HR*SV, mL/min) and mean arterial pressure (MAP = CO*TPR, mmHg) -- through three coupled indirect-response ODEs on HR, SV-turnover (SVT), and TPR, a shared MAP-negative-feedback term on the production rate of each state, cosine circadian rhythms on HR and TPR, and a paper-specific direct HR-on-SV coupling (SV = SVT*(1 - HRSV*log(HR/BSLHR))). Drug PK is a hypothetical one-compartment IV-bolus model with k = 0.173/h (half-life 4 h). In the published NONMEM control stream (Fu 2023 Supplemental Materials S1), the drug effect (Emax model on the drug amount) acts on HR-production, matching the mode-of-action-on-HR scenario of Fu 2023 Section 2.3.3; the vignette shows how to relocate the effect to SV or TPR for the SSE identifiability sweep. All 12 system-specific parameters (baselines, k_out rate constants, MAP-feedback constant, HR-on-SV coupling constant, four circadian rhythm parameters) and all 3 IIV variances (on the three baselines) are FIXED to the Snelder-derived rat estimates transcribed in Fu 2023 Supplemental Materials S1."
 
   reference <- paste(
     "Fu Y, Snelder N, Guo T, van der Graaf PH, van Hasselt JGC.",
@@ -23,6 +23,11 @@ Fu_2023_cardiovascular_qsp <- function() {
   # (Snelder 2013, Snelder 2014, van Rijn 2011 dog CVS, etc.) these three
   # hemodynamic states may be promoted to first-class canonicals.
   paper_specific_compartments <- c("hr", "svt", "tpr")
+  paper_specific_parameters <- c(
+    "hor_hr",
+    "hor_tpr",
+    "lfb"
+  )
 
   units <- list(
     time = "h",
@@ -100,8 +105,8 @@ Fu_2023_cardiovascular_qsp <- function() {
     # The 100-ng/mL initial estimate here matches the "quantification
     # of system- and drug-specific parameters" scenario at the top of
     # Table S1.
-    lec50 <- log(100)            ; label("Half-maximal drug concentration for HR-production effect, EC50 (concentration units, same scale as A(1))")  # Fu 2023 Suppl. S1 $THETA TH2 (initial 100); Table S1 test values 100, 1000, 100000
-    emax  <- -1                  ; label("Maximum fractional drug effect on HR production, Emax (signed; -1 = inhibition of HR-production rate, +1 or +10 = stimulation)")  # Fu 2023 Suppl. S1 $THETA TH3 (initial 1 with bounds -1 to 1); Table S1 test values -1, 1, 10; Emax kept on linear scale because it can be signed
+    lec50 <- log(100)            ; label("Half-maximal drug concentration for HR-production effect, EC50; same scale as A(1) (conc_unit)")  # Fu 2023 Suppl. S1 $THETA TH2 (initial 100); Table S1 test values 100, 1000, 100000
+    emax  <- -1                  ; label("Maximum fractional drug effect on HR production, Emax; signed; -1 = inhibition of HR-production rate, +1 or +10 = stimulation (unitless)")  # Fu 2023 Suppl. S1 $THETA TH3 (initial 1 with bounds -1 to 1); Table S1 test values -1, 1, 10; Emax kept on linear scale because it can be signed
 
     # ---- MAP negative-feedback constant --------------------------
     # Log-transformed for consistency with the positive-constrained
@@ -148,10 +153,10 @@ Fu_2023_cardiovascular_qsp <- function() {
     # Displacements and amplitudes are kept on the linear scale
     # because phase offsets can (in principle) be signed and cosine
     # amplitudes below the mean production rate are permissible.
-    hor_HR        <- fixed(8.73)   ; label("Horizontal displacement of HR circadian rhythm, HORHR (h)")           # Fu 2023 Suppl. S1 $THETA TH12 (8.73 FIX)
-    amp_HR        <- fixed(0.0918) ; label("Amplitude (fraction of production) of HR circadian rhythm, AMPHR")    # Fu 2023 Suppl. S1 $THETA TH13 (0.0918 FIX)
-    hor_TPR       <- fixed(19.3)   ; label("Horizontal displacement of TPR circadian rhythm, HORTPR (h)")         # Fu 2023 Suppl. S1 $THETA TH14 (19.3 FIX)
-    amp_TPR_ratio <- fixed(1)      ; label("Ratio of TPR-circadian amplitude to HR-circadian amplitude, AMPTPRratio (unitless)")  # Fu 2023 Suppl. S1 $THETA TH15 (1 FIX)
+    hor_hr        <- fixed(8.73)   ; label("Horizontal displacement of HR circadian rhythm, HORHR (h)")           # Fu 2023 Suppl. S1 $THETA TH12 (8.73 FIX)
+    amp_hr        <- fixed(0.0918) ; label("Amplitude of HR circadian rhythm, AMPHR (fraction)")    # Fu 2023 Suppl. S1 $THETA TH13 (0.0918 FIX)
+    hor_tpr       <- fixed(19.3)   ; label("Horizontal displacement of TPR circadian rhythm, HORTPR (h)")         # Fu 2023 Suppl. S1 $THETA TH14 (19.3 FIX)
+    amp_tpr_ratio <- fixed(1)      ; label("Ratio of TPR-circadian amplitude to HR-circadian amplitude, AMPTPRratio (unitless)")  # Fu 2023 Suppl. S1 $THETA TH15 (1 FIX)
 
     # ---- Inter-individual variability (log-normal, fixed) --------
     # Snelder-derived IIV on the three baseline hemodynamic
@@ -224,8 +229,8 @@ Fu_2023_cardiovascular_qsp <- function() {
     # ---- Circadian rhythm signals --------------------------------
     # Cosine functions with amplitude relative to the production
     # rate (multiplicative on kin_HR and kin_TPR, respectively).
-    cs_HR  <- amp_HR                 * cos(2 * pi * (t + hor_HR)  / circ_per)
-    cs_TPR <- amp_HR * amp_TPR_ratio * cos(2 * pi * (t + hor_TPR) / circ_per)
+    cs_HR  <- amp_hr                 * cos(2 * pi * (t + hor_hr)  / circ_per)
+    cs_TPR <- amp_hr * amp_tpr_ratio * cos(2 * pi * (t + hor_tpr) / circ_per)
 
     # ---- Derived hemodynamic outputs from ODE states -------------
     # Actual SV incorporates the direct HR-on-SV coupling: SV =
@@ -236,7 +241,7 @@ Fu_2023_cardiovascular_qsp <- function() {
     map       <- co * tpr
 
     # ---- Drug effect (Emax on HR-production) ---------------------
-    # The on-disk NONMEM control stream places the drug effect on
+    # The published NONMEM control stream places the drug effect on
     # the HR-production term as (1 + emax * A(1)/(EC50 + A(1))).
     # emax is signed (-1 = inhibition, +1 or +10 = stimulation)
     # so the factor spans (0, 2] for stimulation or [0, 1) for

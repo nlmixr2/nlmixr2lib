@@ -94,13 +94,13 @@ in-file comment naming its source location. They are collected here.
 | Quantity | Value | Source location |
 |---|---|---|
 | `lclmax` (CLmax) | -4.43 log h^-1 = 0.0119 (0.0102, 0.0139) | Table 2, estimated |
-| `lkp_adipose_25d3` (Kp25fm) | 1.54 log = 4.66 (3.6, 6.11) | Table 2, estimated |
+| `lpc_adipose_25d3` (Kp25fm) | 1.54 log = 4.66 (3.6, 6.11) | Table 2, estimated |
 | `lka` (Ka) | 0.19 h^-1, fixed | Table S4 |
-| `lmclh` (MCLH) | 0.222, fixed | Table S4 |
-| `lkp_liver` (Kpl) | 1, fixed | Table S4 |
-| `lkp_other` (Kprb) | 0.09, fixed | Table S4 |
-| `lkp_liver_25d3` (Kp25l) | 1, fixed | Table S4 |
-| `lkp_other_25d3` (Kp25lm) | 4, fixed | Section 3.1 + Figure S7 scan; Table S6 model 9d "FIXED" |
+| `lcl_hepatic` (MCLH) | 0.222, fixed | Table S4 |
+| `lpc_liver` (Kpl) | 1, fixed | Table S4 |
+| `lpc_other` (Kprb) | 0.09, fixed | Table S4 |
+| `lpc_liver_25d3` (Kp25l) | 1, fixed | Table S4 |
+| `lpc_other_25d3` (Kp25lm) | 4, fixed | Section 3.1 + Figure S7 scan; Table S6 model 9d "FIXED" |
 | `lc50` (C50) | 86.3 nmol/L, fixed | Table S4; Table S6 model 9d "FIXED" |
 | `lhill` (gamma) | 5.64, fixed | Table S4; Table S6 model 9d "FIXED" |
 | `fm_25d3` (Fm) | 1/3, fixed | Section 2.3 ("assumed to be 0.33"); Figures S2/S3 equations use 3 and 1/3 |
@@ -130,7 +130,7 @@ units are tabulated explicitly.
 | `q_co`, `q_liver`, `q_other`, `q_adipose`, `q_lean` | blood flows | L/h |
 | `v_venous`, `v_arterial`, `v_liver`, `v_adipose`, `v_lean` | volumes | L |
 | `ka` | absorption rate constant | 1/h |
-| `mclh`, `clmax` | hepatic clearances | L/h (see Errata) |
+| `cl_hepatic`, `clmax` | hepatic clearances | L/h (see Errata) |
 | `c50` | half-maximal 25(OH)D3 concentration | nmol/L |
 | `hill`, `fm_25d3`, `kp_*`, `ffm` | shape / partition / fraction | unitless |
 | `endog` | endogenous vitamin D3 input | nmol/h |
@@ -166,8 +166,8 @@ wt0 <- 30
 fm_kg <- wt0 * ffm_of(0)
 lm_kg <- wt0 * (1 - ffm_of(0)) - (1.80 + 0.77 + 0.60) * wt0 / 30
 
-vd_table2  <- 1.80 + 0.60 + 0.77 * exp(th("lkp_liver_25d3")) +
-  fm_kg * exp(th("lkp_adipose_25d3")) + lm_kg * exp(th("lkp_other_25d3"))
+vd_table2  <- 1.80 + 0.60 + 0.77 * exp(th("lpc_liver_25d3")) +
+  fm_kg * exp(th("lpc_adipose_25d3")) + lm_kg * exp(th("lpc_other_25d3"))
 vd_sec41   <- 1.80 + 0.60 + 0.77 * 1 + fm_kg * 4 + lm_kg * 4.71
 
 tibble::tribble(
@@ -288,9 +288,9 @@ scale_states <- function(f) {
   v_ven <- 1.80; v_liv <- 0.77; v_art <- 0.60
   ffm <- ffm_of(0); v_fm <- 30 * ffm; v_lm <- 30 * (1 - ffm) - 3.17
   c(venous_25d3   = f * bl * v_ven,
-    liver_25d3    = f * bl * v_liv * exp(th("lkp_liver_25d3")),
-    adipose_25d3  = f * bl * v_fm  * exp(th("lkp_adipose_25d3")),
-    other_25d3    = f * bl * v_lm  * exp(th("lkp_other_25d3")),
+    liver_25d3    = f * bl * v_liv * exp(th("lpc_liver_25d3")),
+    adipose_25d3  = f * bl * v_fm  * exp(th("lpc_adipose_25d3")),
+    other_25d3    = f * bl * v_lm  * exp(th("lpc_other_25d3")),
     arterial_25d3 = f * bl * v_art)
 }
 
@@ -476,7 +476,7 @@ longer because their larger volume of distribution damps the rise.
 
 The exact cohort cannot be rebuilt here: the baseline 25(OH)D percentiles come
 from Wolters 2022 and the weights from the WHO growth standards, neither of
-which is on disk. Baseline is therefore sampled uniformly over the 10-90 nmol/L
+which was available when this model was built. Baseline is therefore sampled uniformly over the 10-90 nmol/L
 bounds the paper itself assumed, and the two ages are represented by their
 approximate WHO median weights (see Assumptions). Those choices make the
 threshold test *harder* than the paper's, because a uniform draw puts more
@@ -724,8 +724,8 @@ half-life against published values. Muhamad 2025 reports none: the design is
 one blood sample per year for three years, the analyte is an endogenous
 metabolite that never returns to zero, and clearance is deliberately
 concentration-dependent, so a terminal slope and an AUC extrapolated to infinity
-have no published counterparts to be compared against. Following
-`references/endogenous-validation.md`, the PKNCA section is replaced by the
+have no published counterparts to be compared against. Following the
+validation pattern for endogenous models, the PKNCA section is replaced by the
 steady-state, perturbation-recovery, flux-balance and dimensional checks above,
 plus the published quantitative claims the paper does make.
 
@@ -748,8 +748,9 @@ plus the published quantitative claims the paper does make.
   bands. The individual patient data are not public.
 * **European cohort (Validation 5).** Baseline 25(OH)D drawn uniformly on the
   10-90 nmol/L bounds the paper assumed, because the Wolters 2022 percentiles
-  are not on disk; weights fixed at approximate WHO medians of 20 kg (6 years)
-  and 35 kg (11 years), because the WHO tables are not on disk either. The
+  were not available when this model was built; weights fixed at approximate
+  WHO medians of 20 kg (6 years) and 35 kg (11 years), because the WHO tables
+  were not available either. The
   assertions are restricted to the claims that do not depend on these choices.
 * **Mongolian cohort (Validation 6).** Baseline 25(OH)D drawn normal with the
   stated mean of 38 nmol/L and truncated at the 14.2 nmol/L limit of

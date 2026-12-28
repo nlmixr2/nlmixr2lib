@@ -60,13 +60,13 @@ Capparelli_2005_cefepime <- function() {
     # Encoded as the canonical multi-component CL pair:
     #   cl_nonren = exp(lcl_nonren)             (mL/min/kg)
     #   cl_renal  = exp(lcl_renal) / CREAT      (mL/min/kg, CREAT in mg/dL)
-    lcl_nonren <- log(0.26); label("Non-renal cefepime clearance per kg (mL/min/kg)")        # Table 3
-    lcl_renal  <- log(0.59); label("Renal CL coefficient: cl_renal [mL/min/kg] = exp(lcl_renal)/CREAT[mg/dL]")  # Table 3
+    lcl_nonrenal <- log(0.26); label("Non-renal cefepime clearance per kg (mL/min/kg)")        # Table 3
+    lcl_renal  <- log(0.59); label("Renal CL coefficient: cl_renal [mL/min/kg] = exp(lcl_renal)/CREAT (mg/dL)")  # Table 3
 
     # Structural Vc [L/kg] = 0.385 + 0.122 * PCA30 (Capparelli 2005 Table 3).
     # PCA30 = 1 if postconceptional age < 30 weeks, else 0.
     lvc        <- log(0.385); label("Central volume of distribution per kg for PCA >= 30 weeks (L/kg)")       # Table 3
-    e_pca30_vc <- 0.122;      label("Additive shift on Vc for PCA < 30 weeks (L/kg; binary indicator)")        # Table 3
+    e_pca30_vc <- 0.122;      label("Additive shift on Vc for PCA < 30 weeks; binary indicator (L/kg)")        # Table 3
 
     # Inter-individual variability: Capparelli 2005 used an "exponential normal distribution
     # with the full variance-covariance matrix" but Table 3 reports only the diagonal CV%.
@@ -86,9 +86,9 @@ Capparelli_2005_cefepime <- function() {
     pca30 <- ifelse(PAGE < 30 / 4.345, 1, 0)
 
     # Per-kg typical PK parameters (Capparelli 2005 Table 3).
-    cl_nonren <- exp(lcl_nonren)              # mL/min/kg
+    cl_nonrenal <- exp(lcl_nonrenal)              # mL/min/kg
     cl_renal  <- exp(lcl_renal) / CREAT       # mL/min/kg (CREAT in mg/dL)
-    cl_per_kg <- cl_nonren + cl_renal         # mL/min/kg
+    cl_per_kg <- cl_nonrenal + cl_renal         # mL/min/kg
     vc_per_kg <- exp(lvc) + e_pca30_vc * pca30 # L/kg
 
     # Individual PK: exponential IIV on the typical-value per-kg parameters; multiply by WT

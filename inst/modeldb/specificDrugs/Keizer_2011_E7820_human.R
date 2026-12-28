@@ -83,8 +83,8 @@ Keizer_2011_E7820_human <- function() {
     # the PD model in this paper.
     # Reported in h^-1 units; converted to day^-1 for a single time axis.
     # ------------------------------------------------------------------
-    lka  <- fixed(log(21.336))   ; label("Absorption rate ka (1/day; = 0.889 1/h)")                       # Keizer 2011 Table II clinical ka = 0.889 h^-1 (RSE 7%; carried from ref (5))
-    lcl  <- fixed(log(149.76))   ; label("Apparent clearance CL/F (L/day; = 6.24 L/h)")                   # Keizer 2011 Table II clinical CL = 6.24 L/h (RSE 5%; carried from ref (5))
+    lka  <- fixed(log(21.336))   ; label("Absorption rate ka; = 0.889 1/h (1/day)")                       # Keizer 2011 Table II clinical ka = 0.889 h^-1 (RSE 7%; carried from ref (5))
+    lcl  <- fixed(log(149.76))   ; label("Apparent clearance CL/F; = 6.24 L/h (L/day)")                   # Keizer 2011 Table II clinical CL = 6.24 L/h (RSE 5%; carried from ref (5))
     lvc  <- fixed(log(66.0))     ; label("Apparent central volume V/F (L)")                               # Keizer 2011 Table II clinical V = 66.0 L (RSE 8%; carried from ref (5))
 
     # ------------------------------------------------------------------
@@ -95,18 +95,18 @@ Keizer_2011_E7820_human <- function() {
     # kin / I_base = 825.6 / 8350 = 0.0988 ~= 0.099 -- consistent.
     # The model below makes kin a derived quantity from rbase and kout.
     # ------------------------------------------------------------------
-    lrbase   <- log(8350)    ; label("Baseline alpha2-integrin expression I_base (MESF)")               # Keizer 2011 Table III clinical I_base = 8350 MESF (RSE 1%)
+    lrbase   <- log(8350)    ; label("Baseline alpha2-integrin expression I_base; MESF (unitless)")               # Keizer 2011 Table III clinical I_base = 8350 MESF (RSE 1%)
     lkout    <- log(0.099)   ; label("Turnover rate kout for integrin pool (1/day)")                    # Keizer 2011 Table III clinical kout = 0.099 day^-1
-    emax_int <- fixed(1)     ; label("Maximal Emax of E7820 on integrin input rate")       # Keizer 2011 Table III clinical Emax,C = 1 (fixed; same as preclinical model)
+    emax_int <- fixed(1)     ; label("Maximal Emax of E7820 on integrin input rate (unitless)")       # Keizer 2011 Table III clinical Emax,C = 1 (fixed; same as preclinical model)
     lic50    <- log(2840)    ; label("E7820 plasma conc at 50% maximal integrin inhibition IC50 (ng/mL)") # Keizer 2011 Table III clinical IC50 = 2840 ng/mL (RSE 32%)
     lhill_int <- fixed(log(1)) ; label("Hill exponent on E7820->integrin (unitless)")         # Keizer 2011 Table III clinical gamma = 1 (fixed; same as preclinical model)
 
     # ------------------------------------------------------------------
     # Inter-individual variability.
     #   PK BSV from Keizer 2011 Table II (CV%, with CL~V correlation):
-    #     CL  CV 51%  -> var = log(1 + 0.51^2) = 0.23146
-    #     V   CV 48%  -> var = log(1 + 0.48^2) = 0.20733
-    #     rho CL~V = 62%  -> cov = 0.62 * sqrt(var_CL * var_V) = 0.13580
+    #     CL  CV 51%  -> var = log(1 + 0.51^2) = 0.23119
+    #     V   CV 48%  -> var = log(1 + 0.48^2) = 0.20734
+    #     rho CL~V = 62%  -> cov = 0.62 * sqrt(var_CL * var_V) = 0.13574
     #   PD BSV from Keizer 2011 Table III (CV%):
     #     I_base CV 40%   -> var = log(1 + 0.40^2) = 0.14842
     #     IC50   CV 110%  -> var = log(1 + 1.10^2) = 0.79299
@@ -116,7 +116,7 @@ Keizer_2011_E7820_human <- function() {
     # *not* re-estimated in this paper; if a downstream re-fit is done,
     # treat these as starting values for the block.
     # ------------------------------------------------------------------
-    etalcl + etalvc ~ c(0.23146, 0.13580, 0.20733)  # Keizer 2011 Table II clinical omega_CL = 51%, omega_V = 48%, rho CL~V = 62%
+    etalcl + etalvc ~ c(log(1 + 0.51^2), 0.62 * sqrt(log(1 + 0.48^2) * log(1 + 0.51^2)), log(1 + 0.48^2))  # Keizer 2011 Table II clinical omega_CL = 51%, omega_V = 48%, rho CL~V = 62%
     etalrbase ~ 0.14842  # Keizer 2011 Table III clinical omega_I_base = 40% (RSE 19%)
     etalic50  ~ 0.79299  # Keizer 2011 Table III clinical omega_eff = 110% (RSE 32%)
 

@@ -52,14 +52,14 @@ Sampson_2014_azithromycin <- function() {
     ltlag    <- log(0.41);     label("Absorption lag time (h)")                                    # Table 1
     lka      <- log(0.53);     label("First-order absorption rate constant (1/h)")                 # Table 1
     lvc      <- log(336);      label("Apparent central (plasma) volume V1/F (L)")                  # Table 1
-    lvpbmc   <- log(0.62);     label("Apparent PBMC volume V2/F (L)")                              # Table 1
+    lv_pbmc   <- log(0.62);     label("Apparent PBMC volume V2/F (L)")                              # Table 1
     lvpmn    <- log(2.96);     label("Apparent PMN volume V3/F (L)")                               # Table 1
     lvp      <- log(4597);     label("Apparent peripheral tissue volume V4/F (L)")                 # Table 1
     lqpbmc   <- log(9.0);      label("Apparent intercompartmental clearance central -> PBMC CL12/F (L/h)")  # Table 1
     lqpmn    <- log(26.7);     label("Apparent intercompartmental clearance central -> PMN CL13/F (L/h)")   # Table 1
     lq       <- log(73.2);     label("Apparent intercompartmental clearance central -> peripheral tissue CL14/F (L/h)")  # Table 1
     lcl      <- log(67.3);     label("Apparent central elimination clearance CL1/F (L/h)")         # Table 1
-    lclpbmc  <- log(0.0091);   label("Apparent PBMC elimination clearance CL2/F (L/h)")            # Table 1
+    lcl_pbmc  <- log(0.0091);   label("Apparent PBMC elimination clearance CL2/F (L/h)")            # Table 1
     lclpmn   <- log(0.026);    label("Apparent PMN elimination clearance CL3/F (L/h)")             # Table 1
 
     # Blood observation mixing coefficients (unitless): [blood] = a*Cc + b*Cpbmc + c*Cpmn.
@@ -72,10 +72,10 @@ Sampson_2014_azithromycin <- function() {
     # Interindividual variability - Sampson 2014 Table 1 (CV%, exponential model)
     # Conversion: omega^2 = log(CV^2 + 1) for exponential (log-normal) IIV.
     etalka         ~ 0.1554   # CV 41%:  log(0.41^2 + 1)   (Table 1, eta_Ka)
-    etalvc         ~ 0.9117   # CV 122%: log(1.22^2 + 1)   (Table 1, eta_V1/F)
-    etalvpbmc      ~ 0.2313   # CV 51%:  log(0.51^2 + 1)   (Table 1, eta_V2/F)
+    etalvc         ~ log(1 + 1.22^2)  # CV 122%   (Table 1, eta_V1/F)
+    etalv_pbmc      ~ log(1 + 0.51^2)  # CV 51%   (Table 1, eta_V2/F)
     etalvpmn       ~ 0.2476   # CV 53%:  log(0.53^2 + 1)   (Table 1, eta_V3/F)
-    etalcl         ~ 0.8329   # CV 114%: log(1.14^2 + 1)   (Table 1, eta_CL1/F)
+    etalcl         ~ log(1 + 1.14^2)  # CV 114%   (Table 1, eta_CL1/F)
     etalqpbmc_qpmn ~ 0.4463   # CV 75%:  log(0.75^2 + 1)   (Table 1, shared eta on CL12 and CL13)
 
     # Residual error - Sampson 2014 Table 1 (proportional, CV%)
@@ -89,11 +89,11 @@ Sampson_2014_azithromycin <- function() {
     tlag    <- exp(ltlag)
     ka      <- exp(lka      + etalka)
     vc      <- exp(lvc      + etalvc)
-    vpbmc   <- exp(lvpbmc   + etalvpbmc)
+    v_pbmc   <- exp(lv_pbmc   + etalv_pbmc)
     vpmn    <- exp(lvpmn    + etalvpmn)
     vp      <- exp(lvp)
     cl      <- exp(lcl      + etalcl)
-    clpbmc  <- exp(lclpbmc)
+    cl_pbmc  <- exp(lcl_pbmc)
     clpmn   <- exp(lclpmn)
     # Shared IIV applied to both qpbmc (CL12) and qpmn (CL13); ref. Table 1
     # footnote: "eta_CL12-CL13/F is the shared eta estimate for CL12 and CL13".
@@ -106,7 +106,7 @@ Sampson_2014_azithromycin <- function() {
     c_blood <- b_blood / 1000
 
     # Micro-constants
-    k_pbmc_out <- clpbmc / vpbmc
+    k_pbmc_out <- cl_pbmc / v_pbmc
     k_pmn_out  <- clpmn  / vpmn
     k_per_out  <- q41    / vp
 
@@ -128,7 +128,7 @@ Sampson_2014_azithromycin <- function() {
 
     # Observed concentrations
     Cc <- central / vc
-    Cpbmc   <- pbmc    / vpbmc
+    Cpbmc   <- pbmc    / v_pbmc
     Cpmn    <- pmn     / vpmn
     # Whole-blood concentration is the weighted sum of plasma, PBMC, and PMN
     # concentrations (paper: [blood] = A*[Comp1] + B*[Comp2] + C*[Comp3], where

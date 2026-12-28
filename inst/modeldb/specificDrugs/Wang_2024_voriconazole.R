@@ -3,6 +3,7 @@ Wang_2024_voriconazole <- function() {
   reference <- "Wang Y, Ye Q, Li P, Huang L, Qi Z, Chen W, Zhan Q, Wang C. Renal Replacement Therapy as a New Indicator of Voriconazole Clearance in a Population Pharmacokinetic Analysis of Critically Ill Patients. Pharmaceuticals (Basel). 2024;17(6):665. doi:10.3390/ph17060665"
   vignette <- "Wang_2024_voriconazole"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+  dosing <- c("depot", "central")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Verified against Wang 2024 Section 4.2 (voriconazole
@@ -33,7 +34,7 @@ Wang_2024_voriconazole <- function() {
     ),
     RRT_CRRT_ACTIVE = list(
       description = "Continuous renal replacement therapy running at the time of the record (1) or not (0)",
-      units = "binary",
+      units = "(binary)",
       type = "binary",
       reference_category = "0 (no CRRT running)",
       notes = "Record-level and time-varying: CRRT was recorded per concentration, 185 of the 746 concentrations and 122 of the 501 on-machine occasions being on CRRT (Wang 2024 Section 2.1 and Table 1). Every CRRT patient in this cohort underwent continuous veno-venous hemofiltration (CVVH) with blood flow 120-150 mL/min, replacement-fluid rate 25-30 mL/kg/h and predilution, on Fresenius machines (Discussion Section 3.3) - a continuous modality, which is why RRT_CRRT_ACTIVE is used rather than the intermittent-hemodialysis counterpart. Enters CL multiplicatively as 1.46^CRRT, encoded here as the log-additive shift e_crrt_cl = log(1.46). This is the paper's headline finding: it contradicts the conventional view that voriconazole clearance is unaffected by renal replacement.",
@@ -52,7 +53,7 @@ Wang_2024_voriconazole <- function() {
       units = "seconds",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying, measured on the day of each blood collection. Enters CL as (PT_SEC/15)^-0.875, much the largest of the four continuous covariate exponents. The 15 s reference exists ONLY inside the final-model equation in Section 2.2: Wang 2024 does not tabulate prothrombin time anywhere, so no published cohort distribution is available for simulation and the vignette holds this covariate at the 15 s reference. The negative exponent is the expected direction, a longer prothrombin time marking worse hepatic synthetic function and hence slower clearance of a hepatically metabolised triazole; the paper supports the interpretation with a Supplementary Figure S2 PT-versus-AST scatter. The canonical name carries the _SEC unit suffix because the bare token PT is already recorded in the register with an unrelated meaning (patient-versus-healthy-volunteer indicator, under DIS_GERD) and because this raw-seconds value must not be confused with PTR (ratio to the subject's own baseline) or INR_BASE (unitless INR); naming ratified by operator decision (sidecar request 001).",
+      notes = "Time-varying, measured on the day of each blood collection. Enters CL as (PT_SEC/15)^-0.875, much the largest of the four continuous covariate exponents. The 15 s reference exists ONLY inside the final-model equation in Section 2.2: Wang 2024 does not tabulate prothrombin time anywhere, so no published cohort distribution is available for simulation and the vignette holds this covariate at the 15 s reference. The negative exponent is the expected direction, a longer prothrombin time marking worse hepatic synthetic function and hence slower clearance of a hepatically metabolised triazole; the paper supports the interpretation with a Supplementary Figure S2 PT-versus-AST scatter. The canonical name carries the _SEC unit suffix because the bare token PT is already recorded in the register with an unrelated meaning (patient-versus-healthy-volunteer indicator, under DIS_GERD) and because this raw-seconds value must not be confused with PTR (ratio to the subject's own baseline) or INR_BASE (unitless INR); naming ratified by the maintainers.",
       source_name = "PT"
     )
   )
@@ -151,7 +152,7 @@ Wang_2024_voriconazole <- function() {
     lvc     <- log(33.5);        label("Central volume of distribution (L)")          # Wang 2024 Table 2 (Vc 33.50, RSE 19.1%, bootstrap median 33.11, 95% CI 22.70-43.38)
     lvp     <- log(138);         label("Peripheral volume of distribution (L)")       # Wang 2024 Table 2 (Vp 138.00, RSE 18.6%, bootstrap median 142.45, 95% CI 107.88-183.39)
     lq      <- log(52.8);        label("Intercompartmental clearance (L/h)")          # Wang 2024 Table 2 (Q 52.80, RSE 15.9%, bootstrap median 53.05, 95% CI 41.34-70.24)
-    lfdepot <- log(0.835);       label("Bioavailability of the extravascular dose (unitless fraction)") # Wang 2024 Table 2 (F 0.835, RSE 5.8%, bootstrap median 0.83, 95% CI 0.75-0.93)
+    lfdepot <- log(0.835);       label("Bioavailability of the extravascular dose (fraction)") # Wang 2024 Table 2 (F 0.835, RSE 5.8%, bootstrap median 0.83, 95% CI 0.75-0.93)
 
     # Covariate effects on clearance. All five come from the single
     # structural equation printed in Wang 2024 Section 2.2:

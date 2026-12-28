@@ -1,7 +1,9 @@
 Yin_2021_pexidartinib <- function() {
   description <- "Semi-mechanistic longitudinal tumor-size (RECIST) exposure-response PD model for pexidartinib in adult patients with tenosynovial giant cell tumor (TGCT), driven by pre-computed running average pexidartinib concentration Cavg (mg/L). Tumor size Y(t) declines from an individual baseline Y0 through a saturable drug effect gated by an onset first-order process: Y(t) = Y0 * (1 - Emax * (1 - exp(-kdrug * Cavg)) * (1 - exp(-konset * TAFD))) + growth * time, with Emax fixed at 0.999 and natural tumor growth fixed at 0 (Yin 2021 Results: the placebo-cohort growth rate estimate 0.227 cm/yr had a 95% CI that included zero and was fixed). Baseline Y0, drug-effect rate constant kdrug, and onset rate constant konset each carry three multiplicative covariate effects: joint extremity (upper vs lower reference), joint size (small vs large reference), and age centered at 44 years. Individual variability is a 3x3 log-normal block on baseline, kdrug, and konset. Residual error is a power-of-prediction form SD(Y) = 0.365 * Ypred^0.550. The pexidartinib PK backbone (Cavg input) is a separately extracted model, `modellib('Yin_2020_pexidartinib')`, corresponding to the same authors' Yin 2020 J Clin Pharmacol popPK publication (reference 5 in Yin 2021). This PD model does NOT carry the ORR proportional-odds logistic regression (Table S3) or the piecewise-exponential TTE hepatic-AE models (Table S5) that appear as parallel endpoints in Yin 2021; those are non-ODE statistical / survival regressions and are documented in the paired vignette narrative but not encoded here as separate model files."
   reference <- paste(
-    "Yin O, Zahir H, French J, et al. Exposure-response analysis of efficacy",
+    "Yin O, Zahir H, French J, Polhamus D, Wang X, van de Sande M, Tap WD,",
+    "Gelderblom H, Wagner AJ, Healey JH, Greenberg J, Shuster D, Stacchiotti",
+    "S. Exposure-response analysis of efficacy",
     "and safety for pexidartinib in patients with tenosynovial giant cell",
     "tumor. CPT Pharmacometrics Syst Pharmacol. 2021;10(11):1422-1432.",
     "doi:10.1002/psp4.12712. PK backbone (Cavg input) adapted from Yin O,",
@@ -49,6 +51,8 @@ Yin_2021_pexidartinib <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lkdrug")
+
   population <- list(
     species = "human",
     n_subjects = 141L,
@@ -73,7 +77,7 @@ Yin_2021_pexidartinib <- function() {
     # modelled on the log scale (baseline, kdrug, konset, and all covariate
     # multipliers), so the linear-scale values are taken directly from Table S2
     # and re-logged here for the standard `l` (log) prefix convention.
-    lbase   <- log(9.36)     ; label("Typical baseline tumor size Y0 at reference (cm)")                              # Yin 2021 Table S2 theta1 = 9.36 (95% CI 8.04, 10.7), RSE 7.18%
+    lrbase   <- log(9.36)     ; label("Typical baseline tumor size Y0 at reference (cm)")                              # Yin 2021 Table S2 theta1 = 9.36 (95% CI 8.04, 10.7), RSE 7.18%
     lkdrug  <- log(0.196)    ; label("Typical drug-effect rate constant kdrug at reference ((mg/L)^-1)")             # Yin 2021 Table S2 exp(theta6) = 0.196 (95% CI 0.101, 0.377), RSE 20.6%
     lkonset <- log(0.000225) ; label("Typical drug-effect onset rate constant konset at reference (1/h)")           # Yin 2021 Table S2 exp(theta8) = 0.000225 (95% CI 0.000119, 0.000425), RSE 3.86%
 
@@ -88,17 +92,17 @@ Yin_2021_pexidartinib <- function() {
     # `exp(theta_i)`; the parameterization is `Y0 = base_TV * exp(e_ext_base *
     # TUMEXT_UPPER) * exp(e_size_base * JOINT_SMALL) * exp(e_age_base * (AGE - 44))`,
     # so the stored values are `log(exp(theta_i))` = theta_i on the natural-log scale.
-    e_ext_base   <- log(0.692) ; label("Effect of TUMEXT_UPPER on baseline Y0 (multiplicative on log scale)")         # Yin 2021 Table S2 exp(theta3)  = 0.692 (95% CI 0.418, 1.15),  RSE 70.0%
-    e_size_base  <- log(0.581) ; label("Effect of JOINT_SMALL on baseline Y0 (multiplicative on log scale)")          # Yin 2021 Table S2 exp(theta4)  = 0.581 (95% CI 0.441, 0.767), RSE 26.1%
-    e_age_base   <- log(1.01)  ; label("Effect of AGE per year (rel 44) on baseline Y0 (multiplicative on log scale)") # Yin 2021 Table S2 exp(theta5)  = 1.01  (95% CI 1.00, 1.02),   RSE 40.3%
+    e_ext_base   <- log(0.692) ; label("Effect of TUMEXT_UPPER on baseline Y0; multiplicative on log scale (unitless)")         # Yin 2021 Table S2 exp(theta3)  = 0.692 (95% CI 0.418, 1.15),  RSE 70.0%
+    e_size_base  <- log(0.581) ; label("Effect of JOINT_SMALL on baseline Y0; multiplicative on log scale (unitless)")          # Yin 2021 Table S2 exp(theta4)  = 0.581 (95% CI 0.441, 0.767), RSE 26.1%
+    e_age_base   <- log(1.01)  ; label("Effect of AGE per year (rel 44) on baseline Y0; multiplicative on log scale (1/year)") # Yin 2021 Table S2 exp(theta5)  = 1.01  (95% CI 1.00, 1.02),   RSE 40.3%
 
-    e_ext_kdrug  <- log(0.527) ; label("Effect of TUMEXT_UPPER on kdrug (multiplicative on log scale)")               # Yin 2021 Table S2 exp(theta9)  = 0.527 (95% CI 0.101, 2.75),  RSE 132%
-    e_size_kdrug <- log(2.14)  ; label("Effect of JOINT_SMALL on kdrug (multiplicative on log scale)")                # Yin 2021 Table S2 exp(theta10) = 2.14  (95% CI 0.886, 5.19), RSE 59.1%
-    e_age_kdrug  <- log(0.918) ; label("Effect of AGE per year (rel 44) on kdrug (multiplicative on log scale)")      # Yin 2021 Table S2 exp(theta11) = 0.918 (95% CI 0.880, 0.958), RSE 25.2%
+    e_ext_kdrug  <- log(0.527) ; label("Effect of TUMEXT_UPPER on kdrug; multiplicative on log scale (unitless)")               # Yin 2021 Table S2 exp(theta9)  = 0.527 (95% CI 0.101, 2.75),  RSE 132%
+    e_size_kdrug <- log(2.14)  ; label("Effect of JOINT_SMALL on kdrug; multiplicative on log scale (unitless)")                # Yin 2021 Table S2 exp(theta10) = 2.14  (95% CI 0.886, 5.19), RSE 59.1%
+    e_age_kdrug  <- log(0.918) ; label("Effect of AGE per year (rel 44) on kdrug; multiplicative on log scale (1/year)")      # Yin 2021 Table S2 exp(theta11) = 0.918 (95% CI 0.880, 0.958), RSE 25.2%
 
-    e_ext_konset  <- log(7.82) ; label("Effect of TUMEXT_UPPER on konset (multiplicative on log scale)")              # Yin 2021 Table S2 exp(theta13) = 7.82  (95% CI 0.741, 82.4), RSE 58.4%
-    e_size_konset <- log(1.82) ; label("Effect of JOINT_SMALL on konset (multiplicative on log scale)")               # Yin 2021 Table S2 exp(theta14) = 1.82  (95% CI 0.772, 4.28), RSE 73.1%
-    e_age_konset  <- log(1.01) ; label("Effect of AGE per year (rel 44) on konset (multiplicative on log scale)")     # Yin 2021 Table S2 exp(theta15) = 1.01  (95% CI 0.980, 1.05), RSE 122%
+    e_ext_konset  <- log(7.82) ; label("Effect of TUMEXT_UPPER on konset; multiplicative on log scale (unitless)")              # Yin 2021 Table S2 exp(theta13) = 7.82  (95% CI 0.741, 82.4), RSE 58.4%
+    e_size_konset <- log(1.82) ; label("Effect of JOINT_SMALL on konset; multiplicative on log scale (unitless)")               # Yin 2021 Table S2 exp(theta14) = 1.82  (95% CI 0.772, 4.28), RSE 73.1%
+    e_age_konset  <- log(1.01) ; label("Effect of AGE per year (rel 44) on konset; multiplicative on log scale (1/year)")     # Yin 2021 Table S2 exp(theta15) = 1.01  (95% CI 0.980, 1.05), RSE 122%
 
     # Inter-individual variability -- 3x3 log-normal block on (baseline, kdrug,
     # konset). Yin 2021 Table S2 reports Omega variances on the diagonal and
@@ -110,7 +114,7 @@ Yin_2021_pexidartinib <- function() {
     #                                                              the 0.925 numeric covariance is retained here)
     #   %CV verified: sqrt(exp(0.410) - 1) = 71.2% (paper); sqrt(exp(2.22) - 1) = 287% (paper);
     #                 sqrt(exp(2.18) - 1) = 280% (paper).
-    etalbase + etalkdrug + etalkonset ~ c(0.410,
+    etalrbase + etalkdrug + etalkonset ~ c(0.410,
                                           -0.161,  2.22,
                                           -0.157,  0.925, 2.18)
 
@@ -119,7 +123,7 @@ Yin_2021_pexidartinib <- function() {
     # the reported CI in the supplement table brackets a value inconsistent with the
     # point estimate; the point estimate 0.365 is retained]) and power parameter
     # residuals = 0.550 (95% CI 0.518, 0.582), RSE 2.97%.
-    propSd <- 0.365 ; label("Power-error SD coefficient (cm^(1 - powExp))")                                           # Yin 2021 Table S2 residual SD (proportional) = 0.365, RSE 4.20%
+    propSd <- 0.365 ; label("Power-error SD coefficient; cm^(1 - powExp) (not stated)")                                           # Yin 2021 Table S2 residual SD (proportional) = 0.365, RSE 4.20%
     powExp <- 0.550 ; label("Power-error exponent on tumor_size prediction (unitless)")                               # Yin 2021 Table S2 power parameter residuals = 0.550, RSE 2.97%
   })
 
@@ -133,7 +137,7 @@ Yin_2021_pexidartinib <- function() {
     # Individual baseline tumor size Y0, drug-effect rate constant kdrug, and
     # drug-effect onset rate constant konset -- log-normal IIV with a 3x3
     # correlated block; multiplicative covariate effects (Yin 2021 Table S2).
-    y0     <- exp(lbase   + etalbase   + e_ext_base   * TUMEXT_UPPER + e_size_base   * JOINT_SMALL + e_age_base   * age_dev)
+    y0     <- exp(lrbase   + etalrbase   + e_ext_base   * TUMEXT_UPPER + e_size_base   * JOINT_SMALL + e_age_base   * age_dev)
     kdrug  <- exp(lkdrug  + etalkdrug  + e_ext_kdrug  * TUMEXT_UPPER + e_size_kdrug  * JOINT_SMALL + e_age_kdrug  * age_dev)
     konset <- exp(lkonset + etalkonset + e_ext_konset * TUMEXT_UPPER + e_size_konset * JOINT_SMALL + e_age_konset * age_dev)
 

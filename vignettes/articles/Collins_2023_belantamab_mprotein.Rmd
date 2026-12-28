@@ -123,18 +123,18 @@ table below collects them in one place for review.
 | `kgr_t <- kg * tumor/(tumor + a50) * (1 - tumor/tsmax)` | n/a | Figure 1a, `KGR'(t)` equation |
 | `kd_t <- kd * (1 - exp(-slope * effect)) * exp(-lambda * t)` | n/a | Figure 1a, `KD'(t)` equation |
 | `d/dt(effect) <- ke0 * (Cc - effect)` | n/a | Figure 1a schematic (KEO into the effect compartment); abbreviation list "C, effect concentration" |
-| `lkg` (TVKGR) | 0.0174 /day (95% CI 0.0146, 0.0208) | Table 1 |
+| `lkgrow` (TVKGR) | 0.0174 /day (95% CI 0.0146, 0.0208) | Table 1 |
 | `lkd` (TVKD) | 0.0207 /day (95% CI 0.0159, 0.0268) | Table 1 |
 | `llambda` (TVLAMBDA) | 0.0024 /day (95% CI 0.00123, 0.00480) | Table 1 |
 | `lslope` (Slope) | 0.619 mL/ug (95% CI 0.554, 0.691) | Table 1 |
 | `lke0` (TVKEO) | 0.0284 /day (95% CI 0.0248, 0.0326) | Table 1 |
 | `la50` (A50) | 1.16 g/L (95% CI 0.839, 1.481) | Table 1 value; **unit** from Methods text ("50% growth reduction at M-protein < 1.16 g/L") -- see Errata |
 | `ltsmax` (carrying capacity) | 150 g/L, `fixed()` | Methods ("carrying capacity fixed at 150 g/L based on existing literature"); also printed in the Figure 1a `KGR'(t)` equation |
-| `e_b2m_kg` | 0.219 (95% CI 0.011, 0.427) | Table 1 "Effect of bB2M on KGR"; equation `KGRpop = TVKGR*(bB2M/350)^theta` |
+| `e_b2m_kgrow` | 0.219 (95% CI 0.011, 0.427) | Table 1 "Effect of bB2M on KGR"; equation `KGRpop = TVKGR*(bB2M/350)^theta` |
 | `e_mcprot_kd` | 1.41 (95% CI 1.08, 1.85) | Table 1 "Effect of bMPROT < 20 on KD"; equation `KDpop = TVKD*theta` |
 | `e_emd_ke0` | 0.108 (95% CI 0.0617, 0.187) | Table 1 "Effect of MEDFL on KEO"; equation `KEOpop = TVKEO*theta_Extramedullary*(sBCMA/100)^theta` |
 | `e_sbcma_ke0` | -0.414 (95% CI -0.561, -0.267) | Table 1 "Effect of baseline sBCMA on KEO" |
-| `etalkg`, `etalkd`, `etallambda` 3x3 block | 0.677 / 0.546 / 1.07 / 0.217 / 1.12 / 3.04 | Table 1 random-effects rows (omega^2 KGR, Cov(KGR~KD), omega^2 KD, Cov(KGR~LAMBDA), Cov(KD~LAMBDA), omega^2 LAMBDA) |
+| `etalkgrow`, `etalkd`, `etallambda` 3x3 block | 0.677 / 0.546 / 1.07 / 0.217 / 1.12 / 3.04 | Table 1 random-effects rows (omega^2 KGR, Cov(KGR~KD), omega^2 KD, Cov(KGR~LAMBDA), Cov(KD~LAMBDA), omega^2 LAMBDA) |
 | `etalke0` | `fixed(0.015)` | Table 1 "omega^2 KEO FIXED" |
 | `etalslope` | `fixed(0.015)` | Table 1 "omega^2 Slope fixed" |
 | `etala50` | `fixed(0.015)` | Table 1 "omega^2 A50 fixed" |
@@ -296,7 +296,7 @@ sim_eff <- rxode2::rxSolve(
 # The published simulations resampled individual variability for every
 # replication, so the population solve must actually vary. This assertion
 # guards against a silently zeroed OMEGA (see the zeroRe() note in Errata).
-stopifnot(stats::sd(log(sim_eff$kg)) > 0.3)
+stopifnot(stats::sd(log(sim_eff$kgrow)) > 0.3)
 ```
 
 # Replicate published figures
@@ -898,7 +898,7 @@ c(max_simulated_mprotein_g_per_L = round(max_mprotein, 1),
   as `propSd = 0.026`. Papathanasiou 2025 reports the *variance* 0.0633 for the
   same log-additive form on the same drug, i.e. an SD of 0.252 -- roughly ten
   times larger. Because Table S1 says "sigma" and not "sigma^2", and because it
-  is the value on disk for this paper, 0.026 is used. Users fitting ADC
+  is the value this paper reports, 0.026 is used. Users fitting ADC
   concentrations should be aware of the discrepancy.
 * **KEO appears twice with different values.** The M-protein model's
   effect-compartment rate constant is TVKEO = 0.0284 /day (Table 1, left

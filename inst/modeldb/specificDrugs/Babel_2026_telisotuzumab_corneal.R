@@ -22,11 +22,10 @@ Babel_2026_telisotuzumab_corneal <- function() {
   )
   reference <- paste(
     "Babel H, Brunsdon P, Engelhardt B, Schmitt V, Ratajczak C, Mensing S,",
-    "Menon RM, Parikh A. Population pharmacokinetics and exposure-response",
-    "analyses for telisotuzumab vedotin in patients with c-Met protein",
-    "overexpressing tumors.",
-    "CPT Pharmacometrics Syst Pharmacol. 2026;15(1):e70219.",
-    "doi:10.1002/psp4.70219. PMCID PMC12945708.",
+    "Menon RM, Parikh A. Population Pharmacokinetics and Exposure-Response",
+    "Analyses for Telisotuzumab Vedotin in Patients With c-Met Protein",
+    "Overexpressing Tumors. CPT Pharmacometrics Syst Pharmacol.",
+    "2026;15(3):e70219. doi:10.1002/psp4.70219. PMCID PMC12945708.",
     "The regression coefficients are not tabulated by the source; they were",
     "digitised from the fitted line in the right panel of Figure 4 and validated",
     "against the simulated event probabilities in Table 1.",
@@ -56,7 +55,7 @@ Babel_2026_telisotuzumab_corneal <- function() {
       description = "Liver metastasis at baseline; 1 = present, 0 = absent.",
       units = "(binary)",
       type = "binary",
-      notes = "Listed in Babel 2026 Table S2 as a safety covariate of interest but not retained: 'No covariates were found to have a significant effect on efficacy or safety'. No point estimate exists on disk. The remaining Table S2 safety covariates (age, sex, race, ethnicity, body weight, c-Met expression level, history of peripheral neuropathy, prior therapy, number of prior systemic therapies, treatment-emergent ADA status and nAb status) were screened and dropped on the same basis."
+      notes = "Listed in Babel 2026 Table S2 as a safety covariate of interest but not retained: 'No covariates were found to have a significant effect on efficacy or safety'. No point estimate is reported. The remaining Table S2 safety covariates (age, sex, race, ethnicity, body weight, c-Met expression level, history of peripheral neuropathy, prior therapy, number of prior systemic therapies, treatment-emergent ADA status and nAb status) were screened and dropped on the same basis."
     )
   )
 
@@ -104,14 +103,14 @@ Babel_2026_telisotuzumab_corneal <- function() {
     # forward as the tolerance of the vignette's absolute-probability
     # gate.
     # ==================================================================
-    logit_ref <- -9.786; label("Logit of the event probability at CavgADC = 1 ug/mL (unitless logit)")                                     # digitised from Babel 2026 Figure 4 (right panel); no printed value exists
-    e_cav_ce  <- 4.206;  label("Log-odds of grade 2 or worse corneal epitheliopathy per e-fold increase in conjugate CavgADC (unitless logit)") # digitised from Babel 2026 Figure 4 (right panel); no printed value exists
+    logit_ref <- -9.786; label("Logit of the event probability at CavgADC = 1 ug/mL (unitless)")                                     # digitised from Babel 2026 Figure 4 (right panel); no printed value exists
+    e_cav_ce  <- 4.206;  label("Log-odds of grade 2 or worse corneal epitheliopathy per e-fold increase in conjugate CavgADC (unitless)") # digitised from Babel 2026 Figure 4 (right panel); no printed value exists
 
     # Binomial logistic regression with an exact Bernoulli likelihood:
     # no between-subject random effect and no residual error are
     # estimated. The placeholder additive residual exists only so that
     # rxode2 accepts an observation declaration.
-    addSd_prob_corneal_epitheliopathy_grade2 <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_corneal_epitheliopathy_grade2 <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli; no source residual (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

@@ -9,7 +9,7 @@ Hughes_2022_brepocitinib <- function() {
     sep = " "
   )
   vignette <- "Hughes_2022_brepocitinib"
-  paper_specific_residual_sds <- c("expSdHv", "expSdPat")
+  paper_specific_residual_sds <- c("expSd_Cc_hv", "expSd_Cc_patient")
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
 
   covariateData <- list(
@@ -320,9 +320,6 @@ Hughes_2022_brepocitinib <- function() {
     # sqrt(exp(0.6084) - 1) = 91.5% and sqrt(exp(0.366025) - 1) = 66.3%.
     #
     # Element-by-element provenance of the lower-triangular block below.
-    # These comments sit ABOVE the block rather than inline: a comment
-    # inside a multi-line `~ c(...)` breaks rxode2's comment-to-label()
-    # reparse with "unexpected ';'", and buildModelDb() does not catch it.
     #   0.6084   var(etalcl)          Table 3 'omega CL/F (% CV)' = 78.0
     #                                 (57.5 to 98.5) -> 0.780^2
     #   0.358644 cov(etalcl, etalvc)  Table 3 'rho CL/F-Vc/F' = 0.760
@@ -343,11 +340,11 @@ Hughes_2022_brepocitinib <- function() {
     # SIGMA that Equation 2 fixes to 1 and has no nlmixr2 counterpart.
     #
     # Two magnitudes are estimated, one per study phase (Base Model
-    # section); the stratum suffixes follow the pattern registered in
-    # references/parameter-names.md and used by Friberg_2012_voriconazole.R.
+    # section); the stratum suffixes follow the stratum-suffix convention
+    # used by Friberg_2012_voriconazole.R.
     # ==================================================================
-    expSdHv  <- 0.527 ; label("Log-scale residual SD in the phase 1 healthy-volunteer studies")  # Table 3 'Proportional RUV (phase 1;CV)' = 0.527 (0.444 to 0.610); Abstract: '52.7% CV in healthy volunteers'
-    expSdPat <- 0.875 ; label("Log-scale residual SD in the phase 2 patient studies")            # Table 3 'Proportional RUV (phase 2;CV)' = 0.875 (0.812 to 0.938); Abstract: '87.5% CV in patients'
+    expSd_Cc_hv  <- 0.527 ; label("Log-scale residual SD in the phase 1 healthy-volunteer studies (unitless)")  # Table 3 'Proportional RUV (phase 1;CV)' = 0.527 (0.444 to 0.610); Abstract: '52.7% CV in healthy volunteers'
+    expSd_Cc_patient <- 0.875 ; label("Log-scale residual SD in the phase 2 patient studies (unitless)")            # Table 3 'Proportional RUV (phase 2;CV)' = 0.875 (0.812 to 0.938); Abstract: '87.5% CV in patients'
   })
 
   model({
@@ -400,7 +397,7 @@ Hughes_2022_brepocitinib <- function() {
     # scale-free, so this conversion does not disturb it.
     Cc <- 1000.0 * central / vc
 
-    expSdCohort <- expSdHv * DIS_HEALTHY + expSdPat * (1.0 - DIS_HEALTHY)
+    expSdCohort <- expSd_Cc_hv * DIS_HEALTHY + expSd_Cc_patient * (1.0 - DIS_HEALTHY)
 
     Cc ~ lnorm(expSdCohort)
   })

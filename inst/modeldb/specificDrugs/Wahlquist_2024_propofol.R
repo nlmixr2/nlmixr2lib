@@ -197,7 +197,7 @@ Wahlquist_2024_propofol <- function() {
     # MdALE and reports no residual-error model, so no magnitude can be
     # sourced. Held at zero rather than invented; see vignette Errata.
     propSd <- fixed(0)
-    label("Proportional residual error (fraction; not published)")
+    label("Proportional residual error; not published (fraction)")
   })
 
   model({

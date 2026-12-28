@@ -93,8 +93,8 @@ below collects them in one place for review.
 | `etalcl`, `etalvc`, `etalvp` variances | `0.15`, `0.013`, `0.19` | Table 2, "Random effects" (IIV on CL/F, V2/F, V3/F) |
 | `etalcl`/`etalvc`/`etalvp` covariances | derived | Table 2 note: eta correlations 0.40 (CL-V2), 0.54 (CL-V3), 0.38 (V2-V3); covariance = rho * sqrt(var1 * var2) |
 | `etalka` | `1.15` | Table 2, "IIV on KA" |
-| `propSd_hv` | `0.26` | Table 2, "RESHV"; EPS = 1 FIX |
-| `propSd_pt` | `0.29` | Table 2, "RES PAT"; EPS = 1 FIX |
+| `propSd_Cc_hv` | `0.26` | Table 2, "RESHV"; EPS = 1 FIX |
+| `propSd_Cc_patient` | `0.29` | Table 2, "RES PAT"; EPS = 1 FIX |
 | Reference body weight 73.64 kg | n/a | Supplement 2 control stream, `CLWT = ((WT/73.64)**THETA(10))` |
 | Reference age 55 years | n/a | Supplement 2 control stream, `CLAGE = ((AGE/55)**THETA(18))` |
 | 2-compartment structure, first-order absorption + lag | n/a | Results "Base model"; supplement 2 `$SUBROUTINE ADVAN4 TRANS4` |

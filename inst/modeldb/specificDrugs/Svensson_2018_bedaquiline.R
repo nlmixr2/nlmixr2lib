@@ -69,8 +69,8 @@ Svensson_2018_bedaquiline <- function() {
     # the rate of transfer between the transit compartments.'). Under this
     # simplification, the typical mean absorption time MAT relates to KTR by
     # MAT = (NN + 1) / KTR, where NN is the number of transit compartments.
-    lmat   <- log(2.63)       ; label("Mean absorption time MAT (h, on log scale)")  # Svensson 2018 Table 2 MAT = 2.63 h (RSE 5.0%)
-    nn_fix <- fixed(4)        ; label("Number of transit compartments (Savic-style integer, unitless)") # Svensson 2018 Table 2 NN = 4.00 (RSE 10.9%); held at the integer value 4 to allow an explicit four-transit ODE chain
+    lmat   <- log(2.63)       ; label("Mean absorption time MAT (h)")  # Svensson 2018 Table 2 MAT = 2.63 h (RSE 5.0%)
+    ntr <- fixed(4)        ; label("Number of transit compartments; Savic-style integer (unitless)") # Svensson 2018 Table 2 NN = 4.00 (RSE 10.9%); held at the integer value 4 to allow an explicit four-transit ODE chain
 
     # Structural disposition: 3-compartment bedaquiline (parent) +
     # 2-compartment M2 metabolite. Apparent volumes and clearances (i.e.,
@@ -94,13 +94,13 @@ Svensson_2018_bedaquiline <- function() {
     # formulations (95% nonparametric CI of relative F 94-108%, predefined
     # BE criteria 80-125%), so F is identical across whole and suspended
     # tablets; only MAT shifts. See vignette's Assumptions and deviations.
-    lfdepot <- fixed(log(1))  ; label("Bioavailability F (1 because CL and V are apparent F-relative values; relative F whole vs suspension was bioequivalent within 80-125% per Svensson 2018 Results)")
+    lfdepot <- fixed(log(1))  ; label("Bioavailability F; 1 because CL and V are apparent F-relative values; relative F whole vs suspension was bioequivalent within 80-125% per Svensson 2018 Results (fraction)")
 
     # Formulation covariate effect. Encoded as additive-fractional on MAT:
     # MAT_typ = MAT_whole * (1 + e_susp_mat * FORM_SUSPENSION). At
     # FORM_SUSPENSION = 1 the typical MAT is 23% longer than at
     # FORM_SUSPENSION = 0.
-    e_susp_mat <- 0.23        ; label("Effect of suspending tablets on typical MAT (fraction; +23% relative to whole tablets)") # Svensson 2018 Table 2 'Effect of suspending on MAT (%) = 23' (RSE 43.0%; 95% CI 2.1-48%, P = 0.03)
+    e_susp_mat <- 0.23        ; label("Effect of suspending tablets on typical MAT; +23% relative to whole tablets (fraction)") # Svensson 2018 Table 2 'Effect of suspending on MAT (%) = 23' (RSE 43.0%; 95% CI 2.1-48%, P = 0.03)
 
     # Inter-individual variability (between-subject, BSV). Final estimates
     # converted from the paper's CV% notation via omega^2 = log(1 + CV^2)
@@ -110,13 +110,13 @@ Svensson_2018_bedaquiline <- function() {
     # for between-occasion variability separate from BSV, and the BOV-MAT
     # term is folded in as the BSV-MAT-equivalent below (paper reports no
     # separate BSV on MAT). See vignette's Assumptions and deviations.
-    etalcl + etalcl_m2 ~ c(0.02891, 0.002935, 0.04122)  # Svensson 2018 Table 2 IIV CL_BDQ = 17.1% CV, IIV CL_M2 = 20.5% CV, correlation 8.5%; omega^2_cl = log(1+0.171^2) = 0.02891, omega^2_clm2 = log(1+0.205^2) = 0.04122, cov = 0.085 * sqrt(0.02891 * 0.04122) = 0.002935
-    etalvc      ~ 0.07682   # Svensson 2018 Table 2 IIV V_BDQ = 28.3% CV; omega^2 = log(1 + 0.283^2) = 0.07682
-    etalq       ~ 0.02957   # Svensson 2018 Table 2 IIV Q_BDQ,1 = 17.3% CV; omega^2 = log(1 + 0.173^2) = 0.02957
-    etalvc_m2   ~ 0.06677   # Svensson 2018 Table 2 IIV V_M2 = 26.3% CV; omega^2 = log(1 + 0.263^2) = 0.06677
-    etalvp_m2   ~ 0.04863   # Svensson 2018 Table 2 IIV VP_M2 = 22.3% CV; omega^2 = log(1 + 0.223^2) = 0.04863
-    etalfdepot  ~ 0.04983   # Svensson 2018 Table 2 IIV F = 22.6% CV; omega^2 = log(1 + 0.226^2) = 0.04983 (IOV F = 9.1% CV is dropped; see vignette Assumptions and deviations)
-    etalmat     ~ 0.36764   # Svensson 2018 Table 2 IOV MAT = 66.3% CV folded in as BSV-MAT equivalent (no separate BSV on MAT reported); omega^2 = log(1 + 0.663^2) = 0.36764
+    etalcl + etalcl_m2 ~ c(log(1 + 0.171^2), 0.085 * sqrt(log(1 + 0.171^2) * log(1 + 0.205^2)), log(1 + 0.205^2))  # Svensson 2018 Table 2 IIV CL_BDQ = 17.1% CV, IIV CL_M2 = 20.5% CV, correlation 8.5%; omega^2_cl = log(1+0.171^2) = 0.02882, omega^2_clm2 = log(1+0.205^2) = 0.04117, cov = 0.085 * sqrt(0.02882 * 0.04117) = 0.002928
+    etalvc      ~ log(1 + 0.283^2)  # Svensson 2018 Table 2 IIV V_BDQ = 28.3% CV
+    etalq       ~ log(1 + 0.173^2)  # Svensson 2018 Table 2 IIV Q_BDQ,1 = 17.3% CV
+    etalvc_m2   ~ log(1 + 0.263^2)  # Svensson 2018 Table 2 IIV V_M2 = 26.3% CV
+    etalvp_m2   ~ log(1 + 0.223^2)  # Svensson 2018 Table 2 IIV VP_M2 = 22.3% CV
+    etalfdepot  ~ log(1 + 0.226^2)  # Svensson 2018 Table 2 IIV F = 22.6% CV (IOV F = 9.1% CV is dropped; see vignette Assumptions and deviations)
+    etalmat     ~ log(1 + 0.663^2)  # Svensson 2018 Table 2 IOV MAT = 66.3% CV folded in as BSV-MAT equivalent (no separate BSV on MAT reported)
 
     # Residual error.  The paper reports proportional residual errors on
     # both bedaquiline and M2 concentrations and a correlation between the
@@ -129,8 +129,8 @@ Svensson_2018_bedaquiline <- function() {
     # the Discussion); this time-varying multiplier on the residual SD is
     # dropped here for similar lack of idiomatic encoding. See vignette
     # Assumptions and deviations for both deviations.
-    propSd     <- 0.231       ; label("Bedaquiline residual error (proportional SD as a fraction)") # Svensson 2018 Table 2 'Proportional error BDQ = 23.1% CV'
-    propSd_m2  <- 0.114       ; label("M2 metabolite residual error (proportional SD as a fraction)") # Svensson 2018 Table 2 'Proportional error M2 = 11.4% CV'
+    propSd     <- 0.231       ; label("Bedaquiline residual error; proportional SD as a fraction (fraction)") # Svensson 2018 Table 2 'Proportional error BDQ = 23.1% CV'
+    propSd_m2  <- 0.114       ; label("M2 metabolite residual error; proportional SD as a fraction (fraction)") # Svensson 2018 Table 2 'Proportional error M2 = 11.4% CV'
   })
 
   model({
@@ -140,7 +140,7 @@ Svensson_2018_bedaquiline <- function() {
 
     # 2. Individual PK parameters.
     mat   <- exp(lmat + etalmat) * mat_form
-    nn    <- nn_fix
+    nn    <- ntr
     ktr   <- (nn + 1) / mat   # transit-chain rate (1/h); under KA = KTR with NN+1 first-order steps from depot to central, MAT = (NN+1)/KTR
 
     cl    <- exp(lcl   + etalcl)

@@ -1,0 +1,18 @@
+names:
+- FORM_CYCLOSPORINE_SUSP
+type: binary
+scope: specific
+units: (binary)
+description: 1 = oral cyclosporine given as the oral suspension, 0 = oral cyclosporine
+  capsule. Applies to oral doses only.
+reference_category: 0 (capsule).
+source_aliases:
+- alias: FORM
+  note: '`FORM` -- Sarem 2014 dosage form (suspension or capsule); the paper prints
+    one lag-time coefficient per form (theta9 = -0.39 suspension, -0.022 capsule),
+    so both levels carry a coefficient in the model.'
+  from: bullet
+example_models: Sarem_2014_cyclosporine.R
+notes: Member of the auto-approved `FORM_<drug>_<formulation>` family.
+gloss: canonical for the oral cyclosporine suspension vs capsule indicator
+section: Formulation / assay / study

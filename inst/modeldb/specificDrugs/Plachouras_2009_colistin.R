@@ -57,7 +57,7 @@ Plachouras_2009_colistin <- function() {
     lvp  <- log(28.9);  label("CMS peripheral volume of distribution V2 (L)") # Table 2, "CMS" "V2 (liters)" typical value = 28.9
 
     # ---- Colistin structural PK (1-compartment; apparent values scaled by fm) ----
-    lcl_col <- log(9.09); label("Apparent colistin clearance CL/fm (L/h); fm = unknown fraction of CMS metabolised to colistin") # Table 2, "Colistin" "CL/fm (liters/h)" typical value = 9.09
+    lcl_col <- log(9.09); label("Apparent colistin clearance CL/fm; fm = unknown fraction of CMS metabolised to colistin (L/h)") # Table 2, "Colistin" "CL/fm (liters/h)" typical value = 9.09
     lvc_col <- log(189);  label("Apparent colistin volume of distribution V/fm (L)")                                              # Table 2, "Colistin" "V/fm (liters)" typical value = 189
 
     # ---- IIV (omega^2 on the log scale; omega^2 = log(1 + CV^2)) ----
@@ -66,8 +66,8 @@ Plachouras_2009_colistin <- function() {
     # IIV on V1, Q, V2 (CMS) and on the colistin V/fm was not reported in
     # Table 2 (only CL CMS, CL/fm colistin, and colistin residual error
     # had IIV).
-    etalcl     ~ 0.1289; label("IIV variance on log CMS CL (37% CV per Table 2)")        # log(1 + 0.37^2) = 0.1289
-    etalcl_col ~ 0.2964; label("IIV variance on log apparent colistin CL/fm (59% CV per Table 2)") # log(1 + 0.59^2) = 0.2964
+    etalcl     ~ log(1 + 0.37^2); label("IIV variance on log CMS CL (37% CV per Table 2)")
+    etalcl_col ~ log(1 + 0.59^2); label("IIV variance on log apparent colistin CL/fm (59% CV per Table 2)")
 
     # ---- Residual error ----
     # Combined additive + proportional error model on log-transformed

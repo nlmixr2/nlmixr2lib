@@ -14,6 +14,7 @@ Bulitta_2009_ceftazidime <- function() {
     dosing = "mg/L (initial ceftazidime concentration in broth)",
     concentration = "log10 CFU/mL (observation); mg/L (drug state cb)"
   )
+  dosing <- "cb"
 
   paper_specific_compartments <- c(
     "bact_s1",
@@ -100,7 +101,7 @@ Bulitta_2009_ceftazidime <- function() {
     log10_cfumax <- 9.78
     label("Maximum population size CFUmax (log10 CFU/mL)")  # Bulitta 2009 Table 2, "Log 10 CFU max"
     log10_frr <- -3.54
-    label("log10 fraction of resistant subpopulation at t = 0 (Log10 FrR)")  # Bulitta 2009 Table 2, "Log 10 fraction of resistant population at time zero"
+    label("log10 fraction of resistant subpopulation at t = 0; Log10 FrR (fraction)")  # Bulitta 2009 Table 2, "Log 10 fraction of resistant population at time zero"
 
     # ---- Bacterial life cycle ------------------------------------------------
     # k12 = slow generation step (1/MTT12); k21 = fast doubling step (fixed at
@@ -109,7 +110,7 @@ Bulitta_2009_ceftazidime <- function() {
     lmtt12 <- log(28.3)
     label("Mean generation time MTT12 (min)")  # Bulitta 2009 Table 2, "Generation time at low CFUo"
     lk21 <- fixed(log(50))
-    label("Fast doubling rate constant k21 (1/h; -- assumed not rate-limiting)")  # Bulitta 2009 Table 2 footnote a
+    label("Fast doubling rate constant k21; assumed not rate-limiting (1/h)")  # Bulitta 2009 Table 2 footnote a
 
     # ---- Signal-molecule kinetics -------------------------------------------
     # csig1 = central signal pool; csig2 = peripheral signal pool. MTT_S10 is
@@ -132,7 +133,7 @@ Bulitta_2009_ceftazidime <- function() {
     # resistant population is partially protected). SC50 shared across subpops.
     # The kout governing alys turnover is parameterised as a ratio to k12.
     smax_s <- fixed(1)
-    label("Maximum autolysin effect Smax,S in susceptible subpop")  # Bulitta 2009 Table 2 footnote e
+    label("Maximum autolysin effect Smax,S in susceptible subpop (unitless)")  # Bulitta 2009 Table 2 footnote e
     smax_r <- 0.560
     label("Maximum autolysin effect Smax,R in resistant subpop (unitless)")  # Bulitta 2009 Table 2
     lsc50 <- log(0.294)
@@ -142,7 +143,7 @@ Bulitta_2009_ceftazidime <- function() {
 
     # ---- Inoculum-effect (signal-mediated) parameters ------------------------
     log10_c50sig <- 7.24
-    label("Signal-molecule concentration at 50% of maximum inoculum effect (Log10 C50,Sig in CFU/mL)")  # Bulitta 2009 Table 2
+    label("Signal-molecule concentration at 50% of maximum inoculum effect; Log10 C50,Sig (log10 CFU/mL)")  # Bulitta 2009 Table 2
     smax_loss <- 1.18
     label("Maximum stimulation of autolysin loss by signal molecules Smax,loss (unitless)")  # Bulitta 2009 Table 2
 
@@ -153,14 +154,14 @@ Bulitta_2009_ceftazidime <- function() {
     lec50_drug <- log(35.3)
     label("Drug concentration at 50% stimulation of generation-time prolongation EC50,drug (mg/L)")  # Bulitta 2009 Table 2
     smax_k12 <- fixed(10)
-    label("Maximum stimulation of generation-time prolongation Smax,k12")  # Bulitta 2009 Table 2 footnote d
+    label("Maximum stimulation of generation-time prolongation Smax,k12 (unitless)")  # Bulitta 2009 Table 2 footnote d
 
     # ---- Ceftazidime broth degradation --------------------------------------
     # First-order degradation in growth medium; half-life fixed at 45.9 h from
     # Viaene et al. 1973 (Methods, "the ceftazidime concentration in broth (CB)
     # was assumed to degrade with a fixed half-life of 45.9 h").
     lkdeg <- fixed(log(log(2) / 45.9))
-    label("Ceftazidime first-order degradation rate kdeg (1/h;, t1/2 = 45.9 h)")  # Bulitta 2009 Methods (cites Viaene 1973)
+    label("Ceftazidime first-order degradation rate kdeg; t1/2 = 45.9 h (1/h)")  # Bulitta 2009 Methods (cites Viaene 1973)
 
     # ---- Residual error -----------------------------------------------------
     # Paper: "additive error model on the log scale was applied" (Methods,

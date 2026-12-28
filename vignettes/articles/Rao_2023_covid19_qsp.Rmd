@@ -141,7 +141,7 @@ burnin_ev$CP_EIDD_NGML <- 0
 
 burnin <- rxode2::rxSolve(
   mod, burnin_ev,
-  params = c(hVI = 0), atol = 1e-8, rtol = 1e-8
+  params = c(hvi = 0), atol = 1e-8, rtol = 1e-8
 )
 
 state_names <- mod$state
@@ -150,9 +150,9 @@ names(baseline) <- state_names
 baseline["vpeaked"] <- 0
 
 infection_params <- c(
-  hVI  = 1,
-  hAT1 = unname(baseline["AT1"]),
-  hAT2 = unname(baseline["AT2"])
+  hvi  = 1,
+  hat1 = unname(baseline["AT1"]),
+  hat2 = unname(baseline["AT2"])
 )
 ```
 
@@ -205,7 +205,7 @@ perturb <- function(state, factor) {
   init[state] <- init[state] * factor
   s <- rxode2::rxSolve(
     mod, burnin_ev[burnin_ev$time <= 120 * day, , drop = FALSE],
-    params = c(hVI = 0), inits = init, atol = 1e-8, rtol = 1e-8
+    params = c(hvi = 0), inits = init, atol = 1e-8, rtol = 1e-8
   )
   tibble::tibble(
     time   = s$time / day,
@@ -393,9 +393,9 @@ a one-compartment disposition (`Qa` = `Qb` = 0).
 
 ```{r regen-params}
 regn <- c(
-  CL_Aba = 0.22 / 24, Qa = 0, V_Ab1a = 4.5, V_Ab2a = 4.5,
-  CL_Abb = 0.128 / 24, Qb = 0, V_Ab1b = 4.5, V_Ab2b = 1.98,
-  IC50_bnAb1 = 0.0631, IC50_bnAb2 = 0.0561, Imaxbnab = 0.28
+  cl_aba = 0.22 / 24, q_aba = 0, v_ab1a = 4.5, v_ab2a = 4.5,
+  cl_abb = 0.128 / 24, q_abb = 0, v_ab1b = 4.5, v_ab2b = 1.98,
+  ic50_bnab1 = 0.0631, ic50_bnab2 = 0.0561, imaxbnab = 0.28
 )
 knitr::kable(tibble::tibble(Parameter = names(regn), Value = unname(regn)),
              digits = 5)
@@ -503,7 +503,7 @@ mol_ev <- as.data.frame(rxode2::et(mol_grid))
 mol_ev$CP_EIDD_NGML <- eidd_conc
 
 molnu <- rxode2::rxSolve(
-  mod, mol_ev, params = c(infection_params, Imax = 1),
+  mod, mol_ev, params = c(infection_params, imax = 1),
   inits = inf_init, atol = 1e-8, rtol = 1e-8
 )
 
@@ -599,7 +599,7 @@ are not machine-readable in the published Supplementary Table S2.
      CTL killing term as a saturable factor
      `k_kill (1 + IFNb/(km_kill + IFNb)) I CTL`. The code puts it on the
      non-specific death term instead, and linearly:
-     `deg_I = b_I * I * (1 + k_IFNb_kill * IFNb)`, with `k_kill * I * CTL`
+     `deg_I = b_I * I * (1 + k_ifnb_kill * IFNb)`, with `k_kill * I * CTL`
      unpotentiated. The parameter `km_kill` is never used by the code.
    * *SP-D and ferritin release.* Suppl. Eq. 26--27 include the same IFNb
      potentiation factor on the CTL-killing source term; the code uses the
@@ -608,8 +608,8 @@ are not machine-readable in the published Supplementary Table S2.
      parameters (`kM1(TNFa)`, `KDC(IFNg)`); the code correctly uses the
      neutrophil-specific `k_N_*` / `km_N_*` parameters.
    * *Dendritic-cell GM-CSF activation.* Suppl. Eq. 7 uses `kDC(GM-CSF)` /
-     `KDC(GM-CSF)`; the code uses the macrophage constants `k_M1_GMCSF` /
-     `km_M1_GMCSF`. No DC-specific GM-CSF parameters exist in the spreadsheet.
+     `KDC(GM-CSF)`; the code uses the macrophage constants `k_m1_gmcsf` /
+     `km_m1_gmcsf`. No DC-specific GM-CSF parameters exist in the spreadsheet.
    * *CTL IL-2 potentiation.* Suppl. Eq. 12 potentiates IL-12-driven CTL
      activation by IL-2; the code's second factor uses `IL12` in both the
      numerator and the denominator. The homologous Th1 equation does use `IL2`.
@@ -618,15 +618,15 @@ are not machine-readable in the published Supplementary Table S2.
      spreadsheet parameter `a_il1b_at1` is never referenced. The code form is
      reproduced, and the model file carries an inline note.
    * *Damaged AT2 clearance.* Suppl. Eq. 6 writes a distinct `beta_dAT2`; the
-     code reuses `b_dAT1` for both damaged pools, and no `b_dAT2` parameter
+     code reuses `b_dat1` for both damaged pools, and no `b_dAT2` parameter
      exists.
    * *CRP production.* Suppl. Eq. 25 is written in terms of `Vm_Prot_synth` and
      `vol_liver`; the code instead uses `k_livercrp * Liver * (IL6_c * Liver)`
      (note `Liver` appearing twice) and never references the spreadsheet's
      `VmProtSynth` / `KmProtSyn`. The code form is reproduced.
    * *Type I IFN inhibition of infection.* Suppl. Eq. 1--2 write
-     `1 - k_int_IFNb * IFNb/(km_int_IFNb + IFNb)`; the code writes the
-     algebraically identical `km_int_IFNb/(km_int_IFNb + IFNb)`.
+     `1 - k_int_IFNb * IFNb/(km_int_ifnb + IFNb)`; the code writes the
+     algebraically identical `km_int_ifnb/(km_int_ifnb + IFNb)`.
    * *Virus phagocytosis.* The Suppl. Eq. 1 narrative states that virus is
      phagocytosed by dendritic cells and macrophages, and the spreadsheet
      carries a `k_V_innate` parameter, but no such term appears in the code's
@@ -674,7 +674,7 @@ are not machine-readable in the published Supplementary Table S2.
    resampled parameters and their five-fold sampling bounds, is published as a
    bitmap with no extractable text, so neither the plausible population
    (N = 14,545) nor the refined virtual populations (N = 502 Blaze-1, N = 402
-   REGEN-COV) can be regenerated from on-disk sources. Consequently the
+   REGEN-COV) can be regenerated from the available sources. Consequently the
    trial-level endpoints that depend on the population -- event rates, relative
    risk reductions (Figure 5), and the bootstrapped prediction intervals -- are
    not reproduced. Comparisons here are qualitative and directional.

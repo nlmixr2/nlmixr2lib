@@ -218,7 +218,9 @@ sim <- rxode2::rxSolve(
 sim_typical <- rxode2::rxSolve(
   rxode2::zeroRe(mod),
   events = as.data.frame(events),
-  keep   = c("treatment", "CRCL")
+  keep   = c("treatment", "CRCL"),
+  # Tight solver tolerances: Gate 2 holds this solve to the closed form at 1e-8.
+  rtol   = 1e-10, atol = 1e-12
 ) |>
   as.data.frame()
 
@@ -301,17 +303,17 @@ cf_rel <- cf_check |>
   mutate(rel = abs(Cc - Cc_calc) / Cc_calc)
 
 # Coverage guard first, so the accuracy assertion cannot pass vacuously on an
-# empty or partial join (pattern 10): every arm must be present, and at least
+# empty or partial join: every arm must be present, and at least
 # the whole dense steady-state window must have been compared in each.
 stopifnot(
   setequal(unique(cf_rel$treatment), arms$treatment),
   nrow(cf_rel) >= nrow(arms) *
     length(seq(last_dose_time, last_dose_time + tau, by = 0.25))
 )
-# Realised max relative error 4.6e-15 -- machine precision, because both sides
-# evaluate the same linear solution. 1e-8 leaves seven orders of headroom over
-# any plausible solver-tolerance change while still going red on a structural
-# or unit error, which moves these by whole percent.
+# Realised max relative error 4.4e-10 with the ODE integrator at rtol 1e-10 /
+# atol 1e-12 (4.6e-15 under the analytic linCmt path). 1e-8 leaves about 20x
+# headroom over that floor while still going red on a structural or unit
+# error, which moves these by whole percent.
 stopifnot(max(cf_rel$rel) < 1e-8)
 
 cf_check |>
@@ -400,7 +402,7 @@ dose_nca <- events |>
   mutate(time = 0) |>
   distinct(id, treatment, time, amt)
 
-# Fail loudly rather than silently producing an empty NCA (pattern 4 / 10).
+# Fail loudly rather than silently producing an empty NCA.
 stopifnot(
   nrow(sim_nca) > 0, nrow(dose_nca) > 0,
   any(sim_nca$time == 0),
@@ -644,8 +646,8 @@ consequent risk of subtherapeutic exposure.
   defect, not a rendering artefact of one PDF copy, and was confirmed
   three ways: the page rendered at 300 dpi shows the colon followed by
   white space, with no image object anywhere on that page; the publisher's
-  per-equation graphics served by the EuropePMC `supplementaryFiles`
-  endpoint contain exactly two equation assets, `Article_Equa` (the CL
+  per-equation graphics deposited with the article contain exactly two
+  equation assets, `Article_Equa` (the CL
   equation) and `Article_Equb` (the V equation), and none for
   Cockcroft-Gault; and the Supplementary Information (MOESM1) is figure
   captions S1-S4 only. Users generating a `CLcr` column for this model

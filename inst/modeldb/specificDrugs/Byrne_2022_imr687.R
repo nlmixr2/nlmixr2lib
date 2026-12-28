@@ -7,7 +7,6 @@ Byrne_2022_imr687 <- function() {
     "with Sickle Cell Disease.",
     "American Conference on Pharmacometrics (ACoP) 2022;",
     "Metrum Research Group / Imara Inc.",
-    "doi:10.70534/zdmj9414.",
     sep = " "
   )
   vignette <- "Byrne_2022_imr687"
@@ -21,6 +20,8 @@ Byrne_2022_imr687 <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("llambda")
+
   compartmentData <- list(
     depot = list(analyte = "IMR-687", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "IMR-687", units = "mg", specimen = "plasma", verified = FALSE),
@@ -88,7 +89,7 @@ Byrne_2022_imr687 <- function() {
     # x-axis ("Time (days)"); inside model() the hourly-equivalent rate is
     # computed as lambda / 24 so the constant hazard simulates on the
     # PK time grid (hours).
-    llambda <- log(0.0311); label("Baseline VOC hazard (1/day, time unit per published Figure 6 'Time (days)')")  # poster Results-PK-ER text: "base hazard estimate was 0.0311 (0.0140, 0.0481 95%CI)"
+    llambda <- log(0.0311); label("Baseline VOC hazard; time unit per published Figure 6 'Time (days)' (1/day)")  # poster Results-PK-ER text: "base hazard estimate was 0.0311 (0.0140, 0.0481 95%CI)"
     lec50   <- log(574)   ; label("EC50 of IMR-687 average concentration on the VOC hazard reduction (ng/mL)")    # poster Results-PK-ER text: "EC50 for IMR-687 as 574 ng/mL (0, 1266 95%CI)"
 
     # ----- Inter-individual variability -----
@@ -108,7 +109,7 @@ Byrne_2022_imr687 <- function() {
 
     # ----- Residual error -----
     # Proportional residual error on Cc, expressed as %CV in the poster.
-    propSd <- 0.409; label("Proportional residual error on observed IMR-687 plasma concentration (fraction; 40.9% CV)")  # poster Results-PK-ER text: "Residual proportional error was 40.9% CV"
+    propSd <- 0.409; label("Proportional residual error on observed IMR-687 plasma concentration; 40.9% CV (fraction)")  # poster Results-PK-ER text: "Residual proportional error was 40.9% CV"
   })
 
   model({

@@ -1,6 +1,14 @@
 Zhang_2023_valproic_acid_base <- function() {
   description <- "One-compartment population PK model with first-order absorption for total plasma valproic acid in Chinese children with epilepsy (Zhang 2023 base model). Linear clearance with no covariates on CL/F or V/F; formulation-specific absorption rate constants FIXED from the literature (syrup 2.64 1/h reference, conventional tablet 1.57 1/h, sustained-release tablet 0.46 1/h). This is the reference model against which the paper's five protein-binding non-linearity strategies are compared; see modellib('Zhang_2023_valproic_acid_exponent') for the daily-dose power model."
-  reference <- "Zhang L, Liu M, Qin W, Shi D, Mao J, Li Z. Modeling the protein binding non-linearity in population pharmacokinetic model of valproic acid in children with epilepsy: a systematic evaluation study. Front Pharmacol. 2023;14:1228641. doi:10.3389/fphar.2023.1228641. PMID 37860114. Base-model parameter estimates from Supplementary Table S3."
+  reference <- paste(
+    "Zhang L, Liu M, Qin W, Shi D, Mao J, Li Z. Modeling the protein binding",
+    "non-linearity in population pharmacokinetic model of valproic acid in",
+    "children with epilepsy: a systematic evaluation study. Front Pharmacol.",
+    "2023;14:1228641. doi:10.3389/fphar.2023.1228641. PMID 37869748.",
+    "Base-model",
+    "parameter estimates from Supplementary Table S3.",
+    sep = " "
+  )
   vignette <- "Zhang_2023_valproic_acid_protein_binding"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
@@ -73,8 +81,8 @@ Zhang_2023_valproic_acid_base <- function() {
     # for a multi-level formulation-specific Ka).
     # ----------------------------------------------------------------
     lka <- fixed(log(2.64)); label("Absorption rate constant, oral syrup reference (1/h)")            # Zhang 2023 Supplementary Table S3 footnote (syrup Ka = 2.64 1/h)
-    e_form_tablet_ka <- fixed(log(1.57 / 2.64)); label("Log-ratio shift on Ka for conventional tablet vs syrup") # Zhang 2023 Supplementary Table S3 footnote (conventional tablet Ka = 1.57 1/h)
-    e_form_vpa_sr_ka <- fixed(log(0.46 / 2.64)); label("Log-ratio shift on Ka for sustained-release tablet vs syrup") # Zhang 2023 Supplementary Table S3 footnote (SR tablet Ka = 0.46 1/h)
+    e_form_tablet_ka <- fixed(log(1.57 / 2.64)); label("Log-ratio shift on Ka for conventional tablet vs syrup (unitless)") # Zhang 2023 Supplementary Table S3 footnote (conventional tablet Ka = 1.57 1/h)
+    e_form_vpa_sr_ka <- fixed(log(0.46 / 2.64)); label("Log-ratio shift on Ka for sustained-release tablet vs syrup (unitless)") # Zhang 2023 Supplementary Table S3 footnote (SR tablet Ka = 0.46 1/h)
 
     # ----------------------------------------------------------------
     # Structural parameters (Zhang 2023 Supplementary Table S3, "Base
@@ -89,16 +97,16 @@ Zhang_2023_valproic_acid_base <- function() {
     # IIV - diagonal (no correlation reported). Zhang 2023 reports
     # between-subject variability as CV%, so the internal variance is
     # omega^2 = log(CV^2 + 1).
-    #   BSV_CL/F = 45.7% -> omega^2 = log(0.457^2 + 1) = 0.18966
+    #   BSV_CL/F = 45.7% -> omega^2 = log(0.457^2 + 1) = 0.18967
     #   BSV_V/F  = 68.6% -> omega^2 = log(0.686^2 + 1) = 0.38567
     # ----------------------------------------------------------------
-    etalcl ~ 0.18966  # Zhang 2023 Supplementary Table S3 base model (BSV_CL/F = 45.7%, 8.1% RSE)
+    etalcl ~ log(1 + 0.457^2)  # Zhang 2023 Supplementary Table S3 base model (BSV_CL/F = 45.7%, 8.1% RSE)
     etalvc ~ 0.38567  # Zhang 2023 Supplementary Table S3 base model (BSV_V/F = 68.6%, 8.9% RSE)
 
     # ----------------------------------------------------------------
     # Residual error - combined proportional + additive
     # ----------------------------------------------------------------
-    propSd <- 0.089; label("Proportional residual SD (fraction; 8.9%)")          # Zhang 2023 Supplementary Table S3 base model (residual error 8.9%, 29.1% RSE)
+    propSd <- 0.089; label("Proportional residual SD; 8.9% (fraction)")          # Zhang 2023 Supplementary Table S3 base model (residual error 8.9%, 29.1% RSE)
     addSd  <- 6.3;   label("Additive residual SD (mg/L)")                        # Zhang 2023 Supplementary Table S3 base model (residual error 6.3 mg/L, 35.6% RSE)
   })
 

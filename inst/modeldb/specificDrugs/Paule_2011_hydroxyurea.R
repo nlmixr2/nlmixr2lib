@@ -1,6 +1,13 @@
 Paule_2011_hydroxyurea <- function() {
   description <- "Two-compartment population PK + indirect-response PD models for hydroxyurea (HU) in adults with sickle cell anemia (Paule 2011): bicompartmental oral PK with first-order absorption and elimination, allometric scaling on CL/F and Vc/F; turnover models for HbF percentage and mean corpuscular volume (MCV) where HU inhibits the elimination rate of each PD response."
-  reference <- "Paule I, Sassi H, Habibi A, Pham KPD, Bachir D, Galacteros F, Girard P, Hulin A, Tod M. Population pharmacokinetics and pharmacodynamics of hydroxyurea in sickle cell anemia patients, a basis for optimizing the dosing regimen. Orphanet J Rare Dis. 2011;6:30. doi:10.1186/1750-1172-6-30 (PMID 21595938)."
+  reference <- paste(
+    "Paule I, Sassi H, Habibi A, Pham KP, Bachir D, Galacteros F, Girard P,",
+    "Hulin A, Tod M. Population pharmacokinetics and pharmacodynamics of",
+    "hydroxyurea in sickle cell anemia patients, a basis for optimizing the",
+    "dosing regimen. Orphanet J Rare Dis. 2011;6(1):30.",
+    "doi:10.1186/1750-1172-6-30 (PMID 21619673).",
+    sep = " "
+  )
   vignette <- "Paule_2011_hydroxyurea"
   units <- list(time = "day", dosing = "mg", concentration = "mg/L", HbF = "%", MCV = "fL")
 
@@ -58,8 +65,8 @@ Paule_2011_hydroxyurea <- function() {
     lka  <- log(3.02 * 24);  label("Population absorption rate constant (1/day)")             # Paule 2011 Table 2 (theta_ka 3.02 1/h)
     lcl  <- log(11.6 * 24);  label("Apparent oral clearance at 70 kg (L/day)")              # Paule 2011 Table 2 (11.6 L/h)
     lvc  <- log(45.3);       label("Apparent central volume of distribution at 70 kg (L)")  # Paule 2011 Table 2
-    lkcp <- log(0.027 * 24); label("Central-to-peripheral first-order transfer rate (1/day)")  # Paule 2011 Table 2 (0.027 1/h)
-    lkpc <- fixed(log(0.004 * 24)); label("Peripheral-to-central first-order transfer rate (1/day)")  # Paule 2011 Table 2 (kpc fixed at 0.004 1/h)
+    lk12 <- log(0.027 * 24); label("Central-to-peripheral first-order transfer rate (1/day)")  # Paule 2011 Table 2 (0.027 1/h)
+    lk21 <- fixed(log(0.004 * 24)); label("Peripheral-to-central first-order transfer rate (1/day)")  # Paule 2011 Table 2 (kpc fixed at 0.004 1/h)
 
     # Allometric exponents (Paule 2011 Methods; held fixed at the canonical
     # values reported in the paper)
@@ -72,7 +79,7 @@ Paule_2011_hydroxyurea <- function() {
     # ---------------------------------------------------------------------
     lkin_hbf      <- log(0.071); label("Typical zero-order production rate of HbF% (%/day)")  # Paule 2011 Table 4
     lkout_hbf     <- log(0.013); label("Typical first-order elimination rate of HbF% (1/day)")  # Paule 2011 Table 4
-    logitimax_hbf <- 0.276;      label("Logit-transformed Imax for HbF (LImax, unitless); back-transformed Imax = 0.569")  # Paule 2011 Table 4 (LImax)
+    logitimax_hbf <- 0.276;      label("Logit-transformed Imax for HbF; back-transformed Imax = 0.569 (unitless)")  # Paule 2011 Table 4 (LImax)
 
     # ---------------------------------------------------------------------
     # MCV PD parameters (Paule 2011 Table 5)
@@ -80,7 +87,7 @@ Paule_2011_hydroxyurea <- function() {
     # ---------------------------------------------------------------------
     lkin_mcv  <- log(3.71);  label("Typical zero-order production rate of MCV (fL/day)")  # Paule 2011 Table 5
     lkout_mcv <- log(0.042); label("Typical first-order elimination rate of MCV (1/day)")  # Paule 2011 Table 5
-    lb_mcv    <- log(0.099); label("Power-function scale constant b for MCV inhibition (units of (L/mg)^gamma)")  # Paule 2011 Table 5 (b)
+    lb_mcv    <- log(0.099); label("Power-function scale constant b for MCV inhibition; units of (L/mg)^gamma (not stated)")  # Paule 2011 Table 5 (b)
     gamma_mcv <- 0.19;       label("Power-function exponent gamma for MCV inhibition (unitless)")  # Paule 2011 Table 5 (gamma)
 
     # ---------------------------------------------------------------------
@@ -96,14 +103,14 @@ Paule_2011_hydroxyurea <- function() {
     #   cov(Vc, CL)  = 0.71 * 0.34 * 0.29 = 0.0700
     #   cov(Vc, kcp) = -0.26 * 0.34 * 0.57 = -0.0504
     #   cov(CL, kcp) = 0.37 * 0.29 * 0.57 = 0.0612
-    etalvc + etalcl + etalkcp ~ c(0.1156,
+    etalvc + etalcl + etalk12 ~ c(0.1156,
                                   0.0700,  0.0841,
                                  -0.0504,  0.0612, 0.3249)  # Paule 2011 Table 2
     # ka IIV (Paule 2011 Table 2): SD 1.34, no correlation listed with the
     # Vc/CL/kcp block. Paper-reported formula k_a = theta_ka * exp(eta_ka + alpha)
     # is encoded here as standard log-normal IIV on theta_ka = 3.02; the
     # reported population-marginal value k_a = 3.29 differs from theta_ka
-    # but is unexplained in the trimmed source and likely reflects a small
+    # but is unexplained in the paper and likely reflects a small
     # population-mean shift (alpha) that the table does not quantify.
     etalka ~ 1.7956  # Paule 2011 Table 2 (SD 1.34 -> 1.34^2 = 1.7956)
 
@@ -131,8 +138,8 @@ Paule_2011_hydroxyurea <- function() {
     # values, which are representative of multi-occasion observational PK
     # (the typical user scenario). The dense-sampling residuals (additive
     # 0.319 mg/L, proportional 0.12) are documented in the vignette.
-    addSd  <- 0.353; label("Additive residual SD on HU concentration (mg/L; sparse-dataset value)")     # Paule 2011 Table 2 (sparse-data residual error)
-    propSd <- 0.435; label("Proportional residual SD on HU concentration (fraction; sparse-dataset)")    # Paule 2011 Table 2 (sparse-data residual error)
+    addSd  <- 0.353; label("Additive residual SD on HU concentration; sparse-dataset value (mg/L)")     # Paule 2011 Table 2 (sparse-data residual error)
+    propSd <- 0.435; label("Proportional residual SD on HU concentration; sparse-dataset (fraction)")    # Paule 2011 Table 2 (sparse-data residual error)
 
     # PD residual: proportional on each output.
     propSd_HBF <- 0.142; label("Proportional residual SD on HbF% (fraction)")  # Paule 2011 Table 4
@@ -148,16 +155,16 @@ Paule_2011_hydroxyurea <- function() {
     ka  <- exp(lka  + etalka)
     cl  <- exp(lcl  + etalcl)  * (WT / 70)^e_wt_cl
     vc  <- exp(lvc  + etalvc)  * (WT / 70)^e_wt_vc
-    kcp <- exp(lkcp + etalkcp)
-    kpc <- exp(lkpc)
+    k12 <- exp(lk12 + etalk12)
+    k21 <- exp(lk21)
     kel <- cl / vc
 
     # -------------------------------------------------------------------
     # PK ODE system: 2-compartment with first-order absorption / elimination
     # -------------------------------------------------------------------
     d/dt(depot)       <- -ka * depot
-    d/dt(central)     <-  ka * depot - kel * central - kcp * central + kpc * peripheral1
-    d/dt(peripheral1) <-  kcp * central - kpc * peripheral1
+    d/dt(central)     <-  ka * depot - kel * central - k12 * central + k21 * peripheral1
+    d/dt(peripheral1) <-  k12 * central - k21 * peripheral1
 
     Cc <- central / vc
 

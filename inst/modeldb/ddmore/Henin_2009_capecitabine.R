@@ -26,6 +26,14 @@ Henin_2009_capecitabine <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
+  paper_specific_parameters <- c(
+    "b00",
+    "b10",
+    "b20",
+    "lemax1",
+    "lemax2"
+  )
+
   compartmentData <- list(
     central = list(analyte = "capecitabine", units = "mg", specimen = "plasma", verified = FALSE)
   )
@@ -59,7 +67,7 @@ Henin_2009_capecitabine <- function() {
     notes = paste(
       "Demographics summarized from the DDMORE Foundation Model Repository",
       "bundle (DDMODEL00000214) and the linked publication abstract; the",
-      "publication PDF is not on disk for this extraction. NOBS = 18,445",
+      "publication PDF was not available when this model was built. NOBS = 18,445",
       "HFS-grade observations across 595 subjects (Output_real_HFSmodel.lst).",
       "Per-subject demographics in the shipped Simulated_GHFS_HFSmodel.csv",
       "show baseline CrCl roughly 60-150 mL/min and adult body weights",
@@ -72,25 +80,25 @@ Henin_2009_capecitabine <- function() {
     lk     <- log(0.102)  ; label("KPD elimination rate constant K (1/week)")                                                          # Output_real_HFSmodel.lst FINAL THETA TH 1 (TVK)
 
     # Markov-state-conditional cumulative log-odds intercepts for P(grade <= 0)
-    b00    <- 4.14        ; label("Cumulative log-odds intercept B00 for grade <= 0 given previous grade 0 (logit units)")             # Output_real_HFSmodel.lst FINAL THETA TH 2 (B00)
-    b10    <- 0.855       ; label("Cumulative log-odds intercept B10 for grade <= 0 given previous grade 1 (logit units)")             # Output_real_HFSmodel.lst FINAL THETA TH 3 (B10)
-    b20    <- 1.47        ; label("Cumulative log-odds intercept B20 for grade <= 0 given previous grade 2 (logit units)")             # Output_real_HFSmodel.lst FINAL THETA TH 4 (B20)
+    b00    <- 4.14        ; label("Cumulative log-odds intercept B00 for grade <= 0 given previous grade 0 (unitless)")             # Output_real_HFSmodel.lst FINAL THETA TH 2 (B00)
+    b10    <- 0.855       ; label("Cumulative log-odds intercept B10 for grade <= 0 given previous grade 1 (unitless)")             # Output_real_HFSmodel.lst FINAL THETA TH 3 (B10)
+    b20    <- 1.47        ; label("Cumulative log-odds intercept B20 for grade <= 0 given previous grade 2 (unitless)")             # Output_real_HFSmodel.lst FINAL THETA TH 4 (B20)
 
     # Markov-state-conditional Emax of capecitabine effect on cumulative log-odds
-    lemax0 <- log(3.17)   ; label("Maximum log-odds reduction EMAX0 by drug effect, previous grade 0 (logit units)")                   # Output_real_HFSmodel.lst FINAL THETA TH 5 (EMAX0)
-    lemax1 <- log(6.65)   ; label("Maximum log-odds reduction EMAX1 by drug effect, previous grade 1 (logit units)")                   # Output_real_HFSmodel.lst FINAL THETA TH 10 (EMAX1)
-    lemax2 <- log(8.92)   ; label("Maximum log-odds reduction EMAX2 by drug effect, previous grade 2 (logit units)")                   # Output_real_HFSmodel.lst FINAL THETA TH 11 (EMAX2)
+    lemax0 <- log(3.17)   ; label("Maximum log-odds reduction EMAX0 by drug effect, previous grade 0 (unitless)")                   # Output_real_HFSmodel.lst FINAL THETA TH 5 (EMAX0)
+    lemax1 <- log(6.65)   ; label("Maximum log-odds reduction EMAX1 by drug effect, previous grade 1 (unitless)")                   # Output_real_HFSmodel.lst FINAL THETA TH 10 (EMAX1)
+    lemax2 <- log(8.92)   ; label("Maximum log-odds reduction EMAX2 by drug effect, previous grade 2 (unitless)")                   # Output_real_HFSmodel.lst FINAL THETA TH 11 (EMAX2)
 
     # Concentration-of-effect (in K*central units, i.e., effective mg/week) at half-Emax
-    led50  <- log(12900)  ; label("Effective rate ED50 at half-Emax (mg/week, in K*central units)")                                    # Output_real_HFSmodel.lst FINAL THETA TH 6 (ED50)
+    led50  <- log(12900)  ; label("Effective rate ED50 at half-Emax; in K*central units (mg/week)")                                    # Output_real_HFSmodel.lst FINAL THETA TH 6 (ED50)
 
     # Markov-state-conditional log-cumulative-logit increments for P(grade <= 1) - P(grade <= 0)
-    lb01   <- log(0.626)  ; label("Log of cumulative-logit increment B01 between grade <= 0 and grade <= 1, previous grade 0 (logit units, log scale)")  # Output_real_HFSmodel.lst FINAL THETA TH 7 (B01)
-    lb11   <- log(7.24)   ; label("Log of cumulative-logit increment B11 between grade <= 0 and grade <= 1, previous grade 1 (logit units, log scale)")  # Output_real_HFSmodel.lst FINAL THETA TH 8 (B11)
-    lb21   <- log(0.330)  ; label("Log of cumulative-logit increment B21 between grade <= 0 and grade <= 1, previous grade 2 (logit units, log scale)")  # Output_real_HFSmodel.lst FINAL THETA TH 9 (B21)
+    lb01   <- log(0.626)  ; label("Log of cumulative-logit increment B01 between grade <= 0 and grade <= 1, previous grade 0; log scale (unitless)")  # Output_real_HFSmodel.lst FINAL THETA TH 7 (B01)
+    lb11   <- log(7.24)   ; label("Log of cumulative-logit increment B11 between grade <= 0 and grade <= 1, previous grade 1; log scale (unitless)")  # Output_real_HFSmodel.lst FINAL THETA TH 8 (B11)
+    lb21   <- log(0.330)  ; label("Log of cumulative-logit increment B21 between grade <= 0 and grade <= 1, previous grade 2; log scale (unitless)")  # Output_real_HFSmodel.lst FINAL THETA TH 9 (B21)
 
     # Covariate effect: baseline Cockcroft-Gault CrCl on the cumulative-logit intercept (additive)
-    e_crcl_b <- 0.00650   ; label("Additive effect of (CRCL - 75.5) on cumulative-logit intercept (logit units per mL/min)")           # Output_real_HFSmodel.lst FINAL THETA TH 12 (TCLCR)
+    e_crcl_b <- 0.00650   ; label("Additive effect of (CRCL - 75.5) on cumulative-logit intercept (1/(mL/min))")           # Output_real_HFSmodel.lst FINAL THETA TH 12 (TCLCR)
 
     # Block IIV (NONMEM $OMEGA BLOCK(2) FIXED): etalk on K, etab00 shared additive shift on the cumulative-logit
     # intercept (added to b00, b10, b20 alike). The "etab00" name is associated with b00 to satisfy the eta+typical

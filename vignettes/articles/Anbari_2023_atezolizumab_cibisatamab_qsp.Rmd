@@ -399,7 +399,7 @@ reported in Section 3.2.
 
 Everything below is a documented departure from a literal reading of the
 published tables, or a value the published tables do not supply. No parameter
-value was taken from outside the on-disk sources.
+value was taken from outside the available sources.
 
 1. **Table S6 omits the neo-antigen MHC translocation reaction.** The
    self-antigen (P0) and neo-antigen (P1) presentation modules are exact mirrors
@@ -416,18 +416,18 @@ value was taken from outside the on-disk sources.
 2. **Table S6 reactions 72 and 82 drop the antigen-load factor on two terms.**
    In the antigen-deposition rate laws the first killing term carries the
    `P0_C1` (respectively `P1_C1`) factor that converts a cell-death rate into an
-   antigen-release rate, but the `k_C_BTcell` and `k_C_BTreg` terms do not. As
+   antigen-release rate, but the `k_c_btcell` and `k_c_btreg` terms do not. As
    printed the expression adds mol/day to cell/day, which is dimensionally
    impossible. The missing `P0_C1` / `P0_C2` (`P1_C1` / `P1_C2`) factors are
    restored by analogy with the adjacent term and with R61 / R62.
 
-3. **`kon_CD3_cibis2` and `kon_CEA_cibis2` are not in Table S4.** Table S6
+3. **`kon_cd3_cibis2` and `kon_cea_cibis2` are not in Table S4.** Table S6
    reactions 152, 154, 156 and 158 use these second-step two-dimensional
    on-rates, but Table S4 lists only `kon_CD3_TCE` and `kon_CEA_TCE`. The
    upstream SimBiology export of Ma 2020b, which this paper states the TCE
-   binding module is based on, gives `kon_CD3_cibis2 = 3333.33` and
-   `kon_CEA_cibis2 = 333.33` in 1/(molarity*nanometer*second) against
-   `kon_CD3_cibis = 10000` and `kon_CEA_cibis = 1000` in 1/(molarity*second) --
+   binding module is based on, gives `kon_cd3_cibis2 = 3333.33` and
+   `kon_cea_cibis2 = 333.33` in 1/(molarity*nanometer*second) against
+   `kon_cd3_cibis = 10000` and `kon_cea_cibis = 1000` in 1/(molarity*second) --
    that is, `kon_X_cibis2 = kon_X_cibis / D_syn` with the synapse gap
    `D_syn = 3 nm`, which is also this paper's Table S4 value. The same relation
    is applied to this paper's on-rates, giving `10000 / 3` and `20000 / 3`.
@@ -435,7 +435,7 @@ value was taken from outside the on-disk sources.
 4. **Six Table S6 symbols are renames of Table S4 entries.** `SA_cell` is
    `SA_Ccell`; `k_cl_atezo` and `k_cl_cibis` are `CL_atezo` and `CL_cibis`
    (confirmed by Supplementary Eq 4, where the clearance term is `CL * A_C`);
-   and `kon_CEA_cibis`, `koff_CEA_cibis`, `kon_CD3_cibis`, `koff_CD3_cibis` are
+   and `kon_cea_cibis`, `koff_cea_cibis`, `kon_cd3_cibis`, `koff_cd3_cibis` are
    the `*_TCE` entries. Each is flagged in the model file.
 
 5. **Avogadro conversions are explicit.** Twelve surface-surface bimolecular
@@ -463,7 +463,7 @@ value was taken from outside the on-disk sources.
    behaviour (decay kinetics, tumour-to-central and peripheral-to-central
    ratios) matches; the lymph-node level is the poorest agreement.
 
-8. **Cibisatamab molar mass is not reported anywhere on disk.** The main paper,
+8. **Cibisatamab molar mass is not reported in any available source.** The main paper,
    the supplement, and the upstream Ma 2020a, Ma 2020b, Wang 2021 and
    Jafarnejad 2019 supplements all give cibisatamab doses in mg without a molar
    mass, and the two primary sources for the molecule (Van de Vyver 2021,

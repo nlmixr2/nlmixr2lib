@@ -19,10 +19,12 @@ library(ggplot2)
 
 # Model and source
 
-* Citation: Kuchimanchi M, Jorgensen TL, Hanze E, et al.
-  Population pharmacokinetics and exposure-response relationships of
-  dostarlimab in primary advanced or recurrent endometrial cancer in
-  part 1 of RUBY. *Br J Clin Pharmacol.* 2025;91(3):841-855.
+* Citation: Kuchimanchi M, Jorgensen TL, Hanze E, Andre T, Jain A, Berton D,
+  Alskar O, Zub O, Oaknin A, Shahin MS, Koliadi A, Pothuri B, Krivak T, Pishchyk
+  M, Segev Y, Backes FJ, Gennigens C, Bouberhan S, Zajic S, Melhem M, Buscema J.
+  Population pharmacokinetics and exposure-response relationships of dostarlimab
+  in primary advanced or recurrent endometrial cancer in part 1 of RUBY. *Br J
+  Clin Pharmacol*. 2025;91(3):841-855.
   doi:[10.1111/bcp.16325](https://doi.org/10.1111/bcp.16325)
 * Description: Two-compartment population PK model for dostarlimab
   (anti-PD-1 IgG4) with sigmoid I_max time-dependent clearance. The
@@ -111,7 +113,7 @@ below collects them in one place for review.
 | `lvp` (Vp, L)                 | log(2.48)       | Kuchimanchi 2024 Table 2, Vp                             |
 | `lImax` (log\|I_max\|)        | log(0.113)      | Kuchimanchi 2024 Table 2, I_max = -0.113                 |
 | `lcl_t50` (T50, days)            | log(145)        | Kuchimanchi 2024 Table 2, T50 = 145 days                 |
-| `lcl_time_hill` (Hill)                | log(7.05)       | Kuchimanchi 2024 Table 2, Hill                           |
+| `cl_time_hill` (Hill)                 | 7.05            | Kuchimanchi 2024 Table 2, Hill                           |
 | `e_wt_cl`                     | 0.523           | Kuchimanchi 2024 Table 2, Effect of WT on CL             |
 | `e_wt_vc_vp`                  | 0.48            | Kuchimanchi 2024 Table 2, Effect of WT on Vc and Vp      |
 | `e_age_cl`                    | -0.238          | Kuchimanchi 2024 Table 2, Effect of age on CL            |
@@ -153,8 +155,8 @@ cohort <- tibble(
   ID            = seq_len(n_subj),
   WT            = pmin(pmax(rlnorm(n_subj, log(73), 0.27), 34), 182),  # Table 1: median 73 kg, range 34-182
   AGE           = pmin(pmax(rnorm(n_subj, 62.7, 11),       24),  86),  # Table 1: mean 62.7 yr (overall), range 24-86
-  ALB           = pmin(pmax(rnorm(n_subj, 38.5, 5.2),      19,   51)), # Table 1: mean 38.5 g/L, range 19-51
-  ALT           = pmin(pmax(rlnorm(n_subj, log(17), 0.5),  2.9, 243)), # Table 1: median 17, range 2.9-243
+  ALB           = pmin(pmax(rnorm(n_subj, 38.5, 5.2),      19),   51), # Table 1: mean 38.5 g/L, range 19-51
+  ALT           = pmin(pmax(rlnorm(n_subj, log(17), 0.5),  2.9), 243), # Table 1: median 17, range 2.9-243
   SEXF          = rbinom(n_subj, 1, 0.820),                            # Table 1: 82.0% female
   CONMED_CHEMO = 0L                                                   # default: monotherapy
 )

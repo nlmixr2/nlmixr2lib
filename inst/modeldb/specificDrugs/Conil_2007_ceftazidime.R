@@ -71,23 +71,23 @@ Conil_2007_ceftazidime <- function() {
     # forms. The encoded values therefore reproduce the published equations
     # verbatim (see vignette Source trace for the four-strata reproduction
     # check against Table 3).
-    e_crcl_cl       <- 0.0536;  label("CRCL slope on CL (L/h per mL/min)")          # Conil 2007 final-model eqn: 0.0536 (slope of additive linear CL ~ CRCL covariate term)
+    e_crcl_cl       <- 0.0536;  label("CRCL slope on CL (L/h/(mL/min))")          # Conil 2007 final-model eqn: 0.0536 (slope of additive linear CL ~ CRCL covariate term)
     e_sexf_vp       <- 1.43;    label("SEXF fractional effect on V2 (unitless)")    # Conil 2007 final-model eqn: 1.43 (multiplicative factor (1 + 1.43*SEXF) on V2 baseline; females have 2.43x the male contribution)
     e_mech_vent_vp  <- 2.44;    label("MECH_VENT fractional effect on V2 (unitless)") # Conil 2007 final-model eqn: 2.44 (multiplicative factor (1 + 2.44*MECH_VENT) on V2 baseline; ventilated patients have 3.44x the non-ventilated contribution)
-    e_crcl_vp       <- 0.00414; label("CRCL fractional effect on V2 (per mL/min)") # Conil 2007 final-model eqn: 0.00414 (slope of (1 + 0.00414*CLCR) multiplicative term on V2 baseline)
+    e_crcl_vp       <- 0.00414; label("CRCL fractional effect on V2 (1/(mL/min))") # Conil 2007 final-model eqn: 0.00414 (slope of (1 + 0.00414*CLCR) multiplicative term on V2 baseline)
 
     # Inter-individual variability. Final-model CL and V1 CV% reported on
     # Results p. 31 ("Interindividual variability in the clearance was
     # decreased to 16% and that of the central volume of distribution to
     # 13%"). The paper is silent on Q and V2 IIV for the final model and on
-    # the final-model residual error; per the standing instruction (see
-    # operator sidecar response 2026-06-17), the basic-model values for Q
+    # the final-model residual error; per the maintainers' standing rule
+    # (decision of 2026-06-17), the basic-model values for Q
     # IIV, V2 IIV, and the proportional residual are carried forward
     # unchanged. omega^2 = log(CV^2 + 1) for log-normal etas.
     etalcl ~ 0.02528 # log(0.16^2 + 1); 16% CV on CL (Conil 2007 Results p. 31, final-model value)
     etalvc ~ 0.01676 # log(0.13^2 + 1); 13% CV on V1 (Conil 2007 Results p. 31, final-model value)
-    etalq  ~ 2.6520  # log(3.63^2 + 1); 363% CV on Q (Conil 2007 Results p. 31 basic-model value carried forward; final model silent on Q IIV)
-    etalvp ~ 1.5280  # log(1.90^2 + 1); 190% CV on V2 (Conil 2007 Results p. 31 basic-model value carried forward; final model silent on V2 IIV)
+    etalq  ~ log(1 + 3.63^2)  # 363% CV on Q (Conil 2007 Results p. 31 basic-model value carried forward; final model silent on Q IIV)
+    etalvp ~ log(1 + 1.90^2)  # 190% CV on V2 (Conil 2007 Results p. 31 basic-model value carried forward; final model silent on V2 IIV)
 
     # Proportional residual error (Conil 2007 Results p. 31 basic-model
     # value 38%, carried forward to the final model; the final-model

@@ -1,0 +1,481 @@
+---
+title: "Rivaroxaban + carbamazepine / phenytoin in rats (Ngo 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Rivaroxaban + carbamazepine / phenytoin in rats (Ngo 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+rxode2::rxSetSeed(20201030)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Ngo_2020_rivaroxaban"))$reference`
+* Article: <https://doi.org/10.3390/pharmaceutics12111040>
+* Companion model: `Ngo_2023_rivaroxaban_rat` and `Ngo_2023_rivaroxaban_human`
+  (Ngo 2023, doi:10.3390/ph16050684) reuse this rat fit for the carbamazepine
+  arm only and extrapolate it to humans. See
+  [the comparison below](#relationship-to-ngo-2023) for how the two rat files
+  differ.
+
+```{r load-model}
+mod <- rxode2::rxode(readModelDb("Ngo_2020_rivaroxaban"))
+```
+
+# Population
+
+Ngo 2020 studied 24 healthy male Wistar rats in three groups (Section 2.2):
+
+| Group | n (PK) | Pretreatment, twice daily for 6 days | Rivaroxaban on Day 7 |
+|---|---|---|---|
+| GR1 | 12 | saline | 3 mg/kg oral, in corn oil |
+| GR2 | 6 | carbamazepine 45 mg/kg | 3 mg/kg oral, 30 min after the morning carbamazepine dose |
+| GR3 | 6 | phenytoin sodium 15 mg/kg | 3 mg/kg oral, 30 min after the morning phenytoin dose |
+
+Plasma was sampled before the dose and at 0.25, 0.5, 1, 2, 4, 8, 10 and 24 h,
+and assayed by LC-MS/MS over 10-1000 ng/mL. Prothrombin time was also measured,
+but only by noncompartmental analysis (Table 2); the paper has no PD model.
+
+```{r population}
+str(mod$meta$population, max.level = 1)
+```
+
+# Model structure
+
+Two-compartment disposition with first-order elimination, fed by two parallel
+absorption arms that both end in the central compartment (Ngo 2020 Figure 1
+and Section 2.5.1):
+
+| Arm | Fraction | Kinetics | Mechanism (Ngo 2020 Discussion) |
+|---|---|---|---|
+| `depot` | `F1` = 0.250 | first-order, rate `Ka` | lymphatic uptake of the drug carried in the corn-oil vehicle |
+| `central` | `1 - F1` = 0.750 | zero-order over `D2`, after lag `Alag2` | solubility-limited transfer through the enterocyte capillaries and portal vein |
+
+Pretreatment enters as a three-level group index in the paper; here it is two
+mutually exclusive binaries, `CONMED_CBZ` and `CONMED_PHT`, each acting as a
+**fractional change** (Ngo 2020 Equations 2-4):
+
+$$\mathrm{CL}/F = 0.610 \times (1 + F_{CL,group}), \qquad
+  \mathrm{D2} = 6.62 \times (1 + F_{D2,group})$$
+
+with `F_CL` = 2.11 (carbamazepine) or 10.3 (phenytoin), and `F_D2` = 0.339 or
+0.434. Clearances and volumes are per kilogram, so the model multiplies them by
+`WT`.
+
+Each oral dose is encoded as **two dose records at the same time**, one to
+`depot` and one to `central`; the `central` record must carry `rate = -2` so
+that rxode2 applies the modelled duration `dur(central)`.
+
+```{r events}
+t_obs <- c(0, 0.25, 0.5, 1, 2, 4, 8, 10, 24) # Ngo 2020 Section 2.2
+wt <- 0.25 # kg; not reported (see Assumptions)
+dose_mgkg <- 3
+
+groups <- tibble::tibble(
+  group = c("GR1, RIV alone", "GR2, RIV + CBZ", "GR3, RIV + PHT"),
+  CONMED_CBZ = c(0, 1, 0),
+  CONMED_PHT = c(0, 0, 1)
+)
+
+riv_events <- function(obs_times, cbz, pht, wt) {
+  ev <- rxode2::et(amt = dose_mgkg * wt, cmt = "depot") |>
+    rxode2::et(amt = dose_mgkg * wt, cmt = "central", rate = -2) |>
+    rxode2::et(obs_times, cmt = "central")
+  d <- as.data.frame(ev)
+  d$WT <- wt
+  d$CONMED_CBZ <- cbz
+  d$CONMED_PHT <- pht
+  d
+}
+```
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| Structure: 2-compartment, mixed first-/zero-order absorption, lag on the zero-order arm | -- | Section 2.5.1; Figure 1; Table 3 model 1.6 |
+| Covariate form `TV * (1 + F_group)` | -- | Equations 2-4 |
+| `CL/F` (control) | 0.610 L/h/kg | Table 4 (0.61, RSE 36.9 %); Equation 3 |
+| `F_CL`, carbamazepine | 2.11 | Table 4 (RSE 69.7 %); Section 3.2.2 |
+| `F_CL`, phenytoin | 10.3 | Table 4 (10.30, RSE 71.8 %); Section 3.2.2 |
+| `D2` (control) | 6.62 h, fixed | Table 4; Equation 4 |
+| `F_D2`, carbamazepine | 0.339 | Table 4 (RSE 17.2 %) |
+| `F_D2`, phenytoin | 0.434, fixed | Table 4 |
+| `Vc/F` | 0.693 L/kg | Table 4 (RSE 44.2 %) |
+| `Ka` | 2.27 1/h | Table 4 (RSE 33.6 %) |
+| `Q/F` | 0.660 L/h/kg | Table 4 (RSE 21.4 %) |
+| `Vp/F` | 5.57 L/kg | Table 4 (RSE 38.1 %) |
+| `F1` | 0.250 | Table 4 (RSE 9.10 %) |
+| `Alag2` | 0.501 h, fixed | Table 4 |
+| IIV `CL/F`, `Vc/F` | 49.0 %, 47.0 % | Table 4 |
+| Additive / proportional residual error | 13.6 ng/mL / 23.2 % | Table 4; combined error model, Section 2.5.1 |
+| Body weight multiplies the per-kg parameters | exponent 1 | units of Table 4 |
+
+# Typical-value check against Table 1
+
+The typical-value profile on the study's own sampling grid is compared with the
+observed group means of Table 1. Cmax is the most informative target: it is
+read directly from the data and is sensitive to every absorption parameter and
+to `Vc/F`.
+
+```{r typical}
+tv <- lapply(seq_len(nrow(groups)), function(i) {
+  s <- rxode2::rxSolve(
+    rxode2::zeroRe(mod),
+    riv_events(seq(0, 24, by = 0.05), groups$CONMED_CBZ[i], groups$CONMED_PHT[i], wt),
+    returnType = "data.frame"
+  )
+  s$group <- groups$group[i]
+  s
+}) |>
+  dplyr::bind_rows()
+
+tv_sum <- tv |>
+  dplyr::filter(time %in% t_obs) |>
+  dplyr::group_by(group) |>
+  dplyr::summarise(cmax_sim = max(Cc), tmax_sim = time[which.max(Cc)], .groups = "drop") |>
+  dplyr::mutate(cmax_obs = c(540, 306, 162)) |> # Ngo 2020 Table 1, mean
+  dplyr::mutate(pct = 100 * (cmax_sim - cmax_obs) / cmax_obs)
+
+tv_sum |>
+  dplyr::rename(
+    Group = group,
+    `Cmax sim (ng/mL)` = cmax_sim,
+    `Tmax sim (h)` = tmax_sim,
+    `Cmax obs (ng/mL)` = cmax_obs,
+    `% diff` = pct
+  ) |>
+  knitr::kable(digits = 1, caption = "Typical-value Cmax on the sampling grid vs Ngo 2020 Table 1.")
+```
+
+```{r assert-typical}
+ratio_sim <- tv_sum$cmax_sim[2:3] / tv_sum$cmax_sim[1]
+ratio_obs <- c(306, 162) / 540 # Ngo 2020 Table 1: Cmax fell 43.3 % and 70.0 %
+ratio_sim
+stopifnot(
+  # A mis-transcribed F1, Ka, D2, Alag2 or Vc/F moves Cmax by tens of percent.
+  all(abs(tv_sum$pct) < 15),
+  # The inducer effects on Cmax are reproduced.
+  all(abs(ratio_sim - ratio_obs) < 0.06)
+)
+```
+
+## An exact identity
+
+The model is linear in dose, so the typical-value `AUC(0-inf)` must equal
+`Dose / CL` in every group. This checks the covariate wiring and the
+mg-to-ng/mL scaling exactly; the two inducer arms share every parameter except
+`CL/F` and `D2`, and `D2` changes only when the drug arrives, not how much.
+
+```{r identity}
+long <- lapply(seq_len(nrow(groups)), function(i) {
+  s <- rxode2::rxSolve(
+    rxode2::zeroRe(mod),
+    riv_events(seq(0, 600, by = 0.05), groups$CONMED_CBZ[i], groups$CONMED_PHT[i], wt),
+    returnType = "data.frame"
+  )
+  auc <- sum(diff(s$time) * (head(s$Cc, -1) + tail(s$Cc, -1)) / 2)
+  cl <- 0.610 * wt * (1 + 2.11 * groups$CONMED_CBZ[i] + 10.3 * groups$CONMED_PHT[i])
+  tibble::tibble(group = groups$group[i], auc_ode = auc, auc_dose_cl = dose_mgkg * wt / cl * 1000)
+}) |>
+  dplyr::bind_rows() |>
+  dplyr::mutate(rel_diff = auc_ode / auc_dose_cl - 1)
+knitr::kable(long, digits = 4)
+# Same parameters on both sides, so only trapezoid and solver error remain.
+stopifnot(all(abs(long$rel_diff) < 2e-3))
+```
+
+# Virtual cohort and replication of Figure 5
+
+Ngo 2020 Figure 5 is a VPC: the 90 % prediction interval of simulated
+observations per group. 200 rats per group are simulated on a fine grid with
+inter-individual variability and residual error (`sim`, which includes the
+residual error, unlike `Cc`).
+
+```{r cohort}
+n_sub <- 200 # per arm; cap is 200
+grid <- sort(unique(c(t_obs, seq(0, 24, by = 0.25))))
+
+sim <- lapply(seq_len(nrow(groups)), function(i) {
+  s <- rxode2::rxSolve(
+    mod,
+    riv_events(grid, groups$CONMED_CBZ[i], groups$CONMED_PHT[i], wt),
+    nSub = n_sub, returnType = "data.frame"
+  )
+  s$group <- groups$group[i]
+  s
+}) |>
+  dplyr::bind_rows() |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(id = paste(group, sim.id))
+```
+
+```{r figure5, fig.height = 7, fig.cap = "Replicates Figure 5 of Ngo 2020: median and 90 % prediction interval of simulated plasma rivaroxaban (with residual error), per group. Points are the Figure 2 group means read from the article by the maintainers, for orientation only."}
+band <- sim |>
+  dplyr::group_by(group, time) |>
+  dplyr::summarise(
+    med = stats::median(sim),
+    lo = stats::quantile(sim, 0.05),
+    hi = stats::quantile(sim, 0.95),
+    .groups = "drop"
+  )
+
+fig2_means <- tibble::tribble(
+  ~group, ~time, ~conc,
+  "GR1, RIV alone", 0.25, 352, "GR1, RIV alone", 0.5, 443, "GR1, RIV alone", 1, 467,
+  "GR1, RIV alone", 2, 365, "GR1, RIV alone", 4, 270, "GR1, RIV alone", 8, 197,
+  "GR1, RIV alone", 10, 135, "GR1, RIV alone", 24, 58,
+  "GR2, RIV + CBZ", 0.25, 299, "GR2, RIV + CBZ", 0.5, 308, "GR2, RIV + CBZ", 1, 210,
+  "GR2, RIV + CBZ", 2, 151, "GR2, RIV + CBZ", 4, 154, "GR2, RIV + CBZ", 8, 88,
+  "GR2, RIV + CBZ", 10, 38, "GR2, RIV + CBZ", 24, 26,
+  "GR3, RIV + PHT", 0.25, 161, "GR3, RIV + PHT", 0.5, 87, "GR3, RIV + PHT", 1, 69,
+  "GR3, RIV + PHT", 2, 52, "GR3, RIV + PHT", 4, 25, "GR3, RIV + PHT", 8, 37,
+  "GR3, RIV + PHT", 10, 77
+)
+
+ggplot(band, aes(time, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "cadetblue", alpha = 0.4) +
+  geom_line(colour = "red", linewidth = 0.9) +
+  geom_point(data = fig2_means, aes(time, conc), colour = "blue") +
+  facet_wrap(~group, ncol = 1) +
+  coord_cartesian(ylim = c(0, 800)) +
+  labs(x = "Time (h)", y = "RIV plasma concentration (ng/mL)") +
+  theme_bw()
+```
+
+```{r assert-vpc}
+cover <- fig2_means |>
+  dplyr::inner_join(band, by = c("group", "time")) |>
+  dplyr::mutate(inside = conc >= lo & conc <= hi)
+cover |>
+  dplyr::filter(!inside) |>
+  dplyr::rename(Group = group, `Time (h)` = time, `Figure 2 mean` = conc,
+                `Simulated 5th pct` = lo, `Simulated 95th pct` = hi) |>
+  dplyr::select(-med, -inside) |>
+  knitr::kable(digits = 1, caption = "Figure 2 means outside the simulated 90 % interval.")
+stopifnot(mean(cover$inside) >= 0.8)
+```
+
+The phenytoin group's observed mean *rises* from about 25 to 77 ng/mL between
+4 and 10 h (Figures 2 and 5). The model has no mechanism for a late rise: its
+zero-order input ends at `0.501 + 6.62 * 1.434` = 10.0 h and is spread thinly
+over that whole window, while clearance is 11.3 times the control value. Ngo
+2020's own VPC shows the observed median above its prediction band there too.
+
+# PKNCA validation
+
+NCA follows Ngo 2020 Section 2.4: the study's sampling grid, observed `Cmax`
+and `Tmax`, and concentrations below the 10 ng/mL lower limit of quantification
+after the dose treated as missing. The individual predictions `Cc` are used,
+without residual error: the additive error (13.6 ng/mL) is larger than the
+quantification limit, so noisy draws would keep late, near-zero samples
+"quantifiable" and add spurious area. The dose frame carries **one** record per rat;
+the split into `depot` and `central` is an absorption device, not two doses.
+
+```{r pknca}
+lloq <- 10
+conc <- sim |>
+  dplyr::filter(time %in% t_obs) |>
+  dplyr::mutate(conc = dplyr::if_else(time > 0 & Cc < lloq, NA_real_, Cc)) |>
+  dplyr::mutate(conc = dplyr::if_else(time == 0, 0, conc)) |>
+  dplyr::filter(!is.na(conc)) |>
+  dplyr::select(id, treatment = group, time, conc)
+
+dose <- conc |>
+  dplyr::distinct(id, treatment) |>
+  dplyr::mutate(time = 0, amt = dose_mgkg * wt)
+
+res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(conc, conc ~ time | treatment + id, concu = "ng/mL", timeu = "h"),
+    PKNCA::PKNCAdose(dose, amt ~ time | treatment + id, doseu = "mg"),
+    intervals = data.frame(
+      start = 0, end = Inf,
+      cmax = TRUE, tmax = TRUE, auclast = TRUE, aucinf.obs = TRUE
+    )
+  )
+)
+summary(res)
+```
+
+# Comparison against the published NCA
+
+```{r nca-comparison}
+sim_nca <- as.data.frame(res) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "aucinf.obs")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    PPORRES = if (PPTESTCD[1] == "tmax") stats::median(PPORRES, na.rm = TRUE) else mean(PPORRES, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::rename(group = treatment)
+
+ref_nca <- tibble::tibble( # Ngo 2020 Table 1 (Tmax median; others mean)
+  group = groups$group,
+  cmax = c(540, 306, 162),
+  tmax = c(1.00, 0.250, 0.250),
+  auclast = c(3088, 1299, 317),
+  aucinf.obs = c(3565, 1595, 524)
+)
+
+tbl <- nlmixr2lib::ncaComparisonTable(
+  sim_nca, ref_nca,
+  by = "group",
+  units = c(cmax = "ng/mL", tmax = "h", auclast = "ng*h/mL", aucinf.obs = "ng*h/mL")
+)
+knitr::kable(tbl, caption = "Simulated cohort (200 per group) vs Ngo 2020 Table 1.")
+attr(tbl, "footnote")
+```
+
+```{r assert-nca}
+nca_chk <- ref_nca |>
+  tidyr::pivot_longer(-group, names_to = "PPTESTCD", values_to = "Reference") |>
+  dplyr::inner_join(sim_nca, by = c("group", "PPTESTCD")) |>
+  dplyr::mutate(pct = 100 * (PPORRES - Reference) / Reference)
+nca_chk |>
+  dplyr::rename(Group = group, Parameter = PPTESTCD, Simulated = PPORRES, `% diff` = pct) |>
+  knitr::kable(digits = 1, caption = "Numeric form of the comparison, used for the assertions.")
+
+cmax_pct <- nca_chk$pct[nca_chk$PPTESTCD == "cmax"]
+stopifnot(
+  # Cmax is the measured quantity least affected by the sparse terminal phase;
+  # the centre and the worst arm are bounded.
+  stats::median(abs(cmax_pct)) < 15,
+  max(abs(cmax_pct)) < 25
+)
+```
+
+Cmax and Tmax agree in all three groups. `AUClast` runs above the observed
+means in every group, by a similar margin in each, so this is a model-vs-data
+offset rather than a mis-transcribed group effect; the same offset is
+documented for `Ngo_2023_rivaroxaban_rat` (see Errata). `AUC0-inf` is not a
+usable target in the phenytoin group, for the simulated and the measured data
+alike: the 24 h sample falls below the quantification limit, so the terminal
+slope is fitted to the 4-10 h samples, which the zero-order input is still
+sustaining. The slope comes out shallow and the extrapolated area large and
+erratic. Ngo 2020 Discussion makes the same point about its own phenytoin
+data.
+
+# Relationship to Ngo 2023 {#relationship-to-ngo-2023}
+
+`Ngo_2023_rivaroxaban_rat` packages the same rat fit as reprinted in Ngo 2023
+Table 1 ("Estimated in Rats", attributed to this paper). That reprint does not
+reproduce the column of estimates in Ngo 2020 Table 4: for six structural
+parameters and for `F_D2` it carries the **bootstrap medians** instead. The two
+rat models therefore differ slightly, and the table below shows where.
+
+```{r compare-2023}
+ngo2020 <- tibble::tribble(
+  ~parameter, ~estimate, ~bootstrap_median,
+  "lcl", 0.610, 0.609,
+  "lvc", 0.693, 0.701,
+  "lq", 0.660, 0.665,
+  "lvp", 5.57, 5.60,
+  "lka", 2.27, 2.31,
+  "lfdepot", 0.250, 0.260,
+  "ld2", 6.62, 6.62,
+  "ltlag", 0.501, 0.501,
+  "e_conmed_cbz_cl", 2.11, 2.11,
+  "e_conmed_cbz_d2", 0.339, 0.335
+) # Ngo 2020 Table 4, 'Estimates' and 'Bootstrap Median'
+
+ini_val <- function(m, nm) {
+  df <- rxode2::rxode(readModelDb(m))$iniDf
+  v <- df$est[match(nm, df$name)]
+  ifelse(startsWith(nm, "l"), exp(v), v)
+}
+
+cmp <- ngo2020 |>
+  dplyr::mutate(
+    this_model = ini_val("Ngo_2020_rivaroxaban", parameter),
+    ngo2023_rat = ini_val("Ngo_2023_rivaroxaban_rat", parameter)
+  )
+cmp |>
+  dplyr::rename(
+    Parameter = parameter, `Ngo 2020 estimate` = estimate,
+    `Ngo 2020 bootstrap median` = bootstrap_median,
+    `Ngo_2020_rivaroxaban` = this_model, `Ngo_2023_rivaroxaban_rat` = ngo2023_rat
+  ) |>
+  knitr::kable(digits = 3)
+
+stopifnot(
+  # This model carries the Table 4 estimates.
+  isTRUE(all.equal(cmp$this_model, cmp$estimate, tolerance = 1e-6)),
+  # The Ngo 2023 reprint matches the bootstrap medians for the structural
+  # parameters (its F_D2 = 0.339 is the estimate; its D2 test-group value of
+  # 8.84 h is 6.62 * 1.335, the bootstrap median).
+  isTRUE(all.equal(cmp$ngo2023_rat[1:6], cmp$bootstrap_median[1:6], tolerance = 1e-6))
+)
+```
+
+The differences are small next to the parameter uncertainty (each estimate
+and its bootstrap median lie well inside the bootstrap 95 % CI), and the Ngo 2023 human extrapolation is built on
+the reprinted values, so `Ngo_2023_rivaroxaban_rat` keeps them as published
+there. For the rat study itself, and for the phenytoin arm, use this model.
+
+# Assumptions and deviations
+
+* **Group index decomposed into two binaries.** Ngo 2020 codes pretreatment as
+  one index variable (1 = GR1, 2 = GR2, 3 = GR3). The model uses
+  `CONMED_CBZ` and `CONMED_PHT`, which reproduce the three groups exactly when
+  at most one of them is 1. Setting both to 1 adds the two fractional changes;
+  that combination was never studied and has no support in the paper.
+* **Body weight.** Individual rat weights are not reported. The per-kilogram
+  parameters are multiplied by `WT`, so with the dose given per kilogram the
+  concentration profile does not depend on the weight chosen; 0.25 kg (the
+  value Ngo 2023 assumes for the same animals) is used here.
+* **IIV percentages read as CV.** Table 4 prints IIV as "%" without stating the
+  scale; `omega^2 = log(CV^2 + 1)` is used, as in the Ngo 2023 models. Reading
+  them as `sqrt(omega^2)` instead changes `omega` by about 5 %.
+* **No IIV on `D2`.** Table 3 adds IIV on `D2` in model 2.1 and builds the final
+  model 2.4 on it, and Section 3.2.2 reports that the `D2` covariate lowered
+  that IIV by 10.1 %, yet Table 4 lists IIV only for `CL/F` and `Vc/F`. No value
+  is available, so `D2` has no random effect here; a zero-variance eta is not
+  used because it makes the OMEGA matrix singular for simulation.
+* **`F1` on a log scale.** `lfdepot <- log(0.250)` keeps the canonical name.
+  `F1` has no random effect, so `1 - F1` stays inside `[0, 1]`.
+* **Fixed parameters.** `D2` (control), `F_D2` (phenytoin) and `Alag2` are
+  marked FIXED in Table 4 and are wrapped in `fixed()`.
+* **Time-fixed inducer status.** Six days of pretreatment precede the single
+  rivaroxaban dose, so induction is taken as established; the model does not
+  describe its onset or offset.
+
+# Errata
+
+* **The third VPC panel is mislabelled.** Figure 5's bottom panel reads "GR2,
+  RIV administered with PHT"; phenytoin was group GR3 (Section 2.2).
+* **Two rounding variants of `CL/F`.** Table 4 prints 0.61 and Equation 3
+  prints 0.610; they agree, and 0.610 is used. Ngo 2023 later reprints 0.609,
+  the bootstrap median (see above).
+* **`AUClast` runs above Table 1 in all three groups** (by roughly 15-40 % in the
+  cohort NCA above), while Cmax and Tmax agree. The gap therefore lies after the
+  peak, and it has the same sign in every group, so it is not an error in one
+  group's covariate effect. The model's control-group `AUC(0-inf)` is exactly
+  `Dose / CL` = `r round(long$auc_dose_cl[1])` ng\*h/mL (checked above), against
+  an observed mean `AUCinf` of 3565 ng\*h/mL: the deep peripheral compartment
+  (`Vp/F` = 5.57 L/kg) gives a slow phase that the 24 h design samples at one
+  time point. The published values are arithmetic means of individual
+  noncompartmental results from 6-12 animals, which need not coincide with the
+  fitted model's typical profile, and the paper's VPC (Figure 5) shows the fit
+  describing the data. The same offset is documented for
+  `Ngo_2023_rivaroxaban_rat`.
+* **The phenytoin clearance effect does not match the noncompartmental
+  ratio.** `F_CL` = 10.3 implies `CL/F` 11.3 times the control value, whereas
+  Table 1's noncompartmental `CL/F` rises 7.2-fold (1.03 to 7.46 L/h/kg). That
+  noncompartmental value is `Dose / AUCinf`, and `AUCinf` is poorly determined
+  in this group (see the NCA comparison above). Ngo 2020 Discussion attributes
+  the gap to concentrations falling so fast after phenytoin that the
+  elimination phase was poorly characterised; the estimate also has the
+  largest RSE in the table (71.8 %). The model encodes the published value.
+* **Sample sizes.** Ngo 2020 reports 12 control rats; Ngo 2023, describing the
+  same study, reports six per group. This model follows the primary source.

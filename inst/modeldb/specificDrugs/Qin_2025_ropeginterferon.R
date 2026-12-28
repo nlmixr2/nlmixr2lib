@@ -38,6 +38,8 @@ Qin_2025_ropeginterferon <- function() {
     concentration = "ug/L total serum ropeg (Cc), which is numerically identical to the ng/mL that Qin 2025 reports. Doses in ug with vc in L give ug/L directly, so no conversion constant appears in model()"
   )
 
+  paper_specific_parameters <- c("lrtot0")
+
   compartmentData <- list(
     depot = list(analyte = "ropeginterferon alfa-2b", units = "ug", specimen = "administration site", verified = FALSE),
     central = list(analyte = "ropeginterferon alfa-2b", units = "ug", specimen = "serum", verified = FALSE),
@@ -241,7 +243,7 @@ Qin_2025_ropeginterferon <- function() {
 
     # ----- Target-mediated disposition (quasi-equilibrium) -----
     lrtot0    <- log(0.317)  ; label("Baseline maximum target binding capacity, the initial condition of the total-target pool (ng/mL)")  # Qin 2025 Table 2: Rtot0 0.317 (RSE 0.904%)
-    lrtot_ss  <- log(0.012)  ; label("Steady-state maximum target binding capacity reached under chronic dosing in patients (SS, ng/mL)")   # Qin 2025 Table 2: Rtot,SS 0.012 (RSE 0.997%)
+    lrtot_ss  <- log(0.012)  ; label("Steady-state maximum target binding capacity reached under chronic dosing in patients; SS (ng/mL)")   # Qin 2025 Table 2: Rtot,SS 0.012 (RSE 0.997%)
     lkint     <- log(0.0223) ; label("First-order elimination rate constant of the drug-target complex (1/day)")                           # Qin 2025 Table 2: kint 0.0223 (RSE 0.88%), printed as h-1; per day
     lkdeg     <- log(0.51)   ; label("First-order degradation rate constant of free target (1/day)")                                       # Qin 2025 Table 2: kdeg 0.51 (RSE 0.576%), printed as h-1; per day
     lkd       <- log(0.0662) ; label("Equilibrium dissociation constant of ropeg for its target (ng/mL)")                                    # Qin 2025 Table 2: KD 0.0662 (RSE 0.981%)

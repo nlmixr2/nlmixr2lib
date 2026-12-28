@@ -1,0 +1,12 @@
+names:
+- updrs_part3
+role: Observed Movement Disorder Society Unified Parkinson's Disease Rating Scale
+  Part III (motor signs) examination score, in points (0-132; higher is worse). In
+  the founding model (`Ribba_2024_parkinson_updrs3.R`), this represents the OFF-medication
+  examination score, formed as `updrs_part3_natural` plus a direct additive symptomatic
+  dopaminergic therapy term.
+example_models: Ribba_2024_parkinson_updrs3.R
+notes: 'Ratified by the maintainers 2026-12-19. The founding model uses the OFF-state
+  motor examination. Companion subscale outputs: `updrs_part1` and `updrs_part2`.'
+gloss: canonical MDS-UPDRS Part III motor examination score output
+section: Paper-specific PD-endpoint output states

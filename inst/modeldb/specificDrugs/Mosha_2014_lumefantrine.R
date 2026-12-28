@@ -84,9 +84,8 @@ Mosha_2014_lumefantrine <- function() {
         "significant (Delta-OFV = -15, p = 1.1e-4) but rests on a very",
         "small subsample. The canonical covariate-column register",
         "(inst/references/covariate-columns.md) does not currently",
-        "list DIARR, and the operator stop-and-ask gate prevents this",
-        "skill from introducing a new canonical without prior",
-        "registration. The diarrhoea effect is therefore not encoded",
+        "list DIARR, and a new canonical is not introduced without prior",
+        "registration by the maintainers. The diarrhoea effect is therefore not encoded",
         "in the model file; it is documented here in",
         "covariatesDataExcluded so the paper's covariate-screen",
         "provenance is preserved.",
@@ -128,7 +127,7 @@ Mosha_2014_lumefantrine <- function() {
       "lumefantrine carry-over from prior antimalarial use and is not",
       "encoded in this forward-simulation model; users who wish to",
       "reproduce the published baseline-positive cohort should pre-load",
-      "the depot. Companion artemether extraction from the same cohort:",
+      "the depot. Companion artemether model from the same cohort:",
       "modellib('Mosha_2014_artemether')."
     )
   )
@@ -158,18 +157,18 @@ Mosha_2014_lumefantrine <- function() {
     # (Methods, Covariate model). Theta_PregF1 = -0.33 corresponds to a
     # 33% reduction in typical F1 in pregnant women relative to the
     # non-pregnant reference.
-    e_preg_f <- -0.33 ; label("Pregnancy effect on F1: F1_pregnant / F1_nonpregnant - 1 = -0.33") # Mosha 2014 Table 3: theta_PregF1 = -0.33 (RSE 37%; bootstrap -0.31, 95% CI -0.52 to -0.05)
+    e_preg_f <- -0.33 ; label("Pregnancy effect on F1: F1_pregnant / F1_nonpregnant - 1 = -0.33 (unitless)") # Mosha 2014 Table 3: theta_PregF1 = -0.33 (RSE 37%; bootstrap -0.31, 95% CI -0.52 to -0.05)
 
     # IIV. Mosha 2014 Table 3 column "IIV (%)" reports the F1 IIV as
     # 65% CV. The internal variance for log-normal IIV is recovered by
-    # omega^2 = log((CV/100)^2 + 1) = log(0.65^2 + 1) = 0.35272 -- the
+    # omega^2 = log((CV/100)^2 + 1) = log(0.65^2 + 1) = 0.35242 -- the
     # same convention used by Kloprogge 2013 / 2018. The published model
     # parameterised individual F1 on a logit scale (logit(F1) = logit(
     # F1_typical) + eta) to constrain individuals to (0, 1); this
     # encoding uses log-normal IIV on F directly, matching the
     # established lumefantrine precedents in nlmixr2lib. See vignette
     # Assumptions and deviations.
-    etalfdepot ~ 0.35272  # Mosha 2014 Table 3: BSV on F1 = 65% CV (RSE 50%; bootstrap 61%, 95% CI 43-77)
+    etalfdepot ~ log(1 + 0.65^2)  # Mosha 2014 Table 3: BSV on F1 = 65% CV (RSE 50%; bootstrap 61%, 95% CI 43-77)
 
     # Residual error. Mosha 2014 retained a proportional residual error
     # model for LF on the linear-concentration scale (Results,

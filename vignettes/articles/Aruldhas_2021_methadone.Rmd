@@ -81,7 +81,7 @@ The original individual-level dataset is not publicly available. The figures bel
 ```{r cohort}
 set.seed(20260724L)
 
-n_arm <- 100L  # per the extract-literature-model skill's <=200/arm cap
+n_arm <- 100L  # within the 200-subject per-arm cohort cap
 
 ids <- seq_len(n_arm)
 wts <- pmin(pmax(rnorm(n_arm, mean = 53.6, sd = 8.0), 35), 90)
@@ -114,7 +114,7 @@ build_events <- function(subject_covs, tau = 12, ndoses_oral = 6L,
                             seq(0, obs_end, by = 1))))
   obs_rows <- subject_covs |>
     tidyr::crossing(time = obs_grid) |>
-    dplyr::transmute(id, time, amt = 0, cmt = "Cc", evid = 0L)
+    dplyr::transmute(id, time, amt = 0, cmt = "central", dvid = 1L, evid = 0L)
   dplyr::bind_rows(iv_dose, oral_dose, obs_rows) |>
     dplyr::left_join(subject_covs, by = "id") |>
     dplyr::arrange(id, time, dplyr::desc(evid))
@@ -238,8 +238,7 @@ Aruldhas 2021 does not tabulate steady-state PK metrics (Cmax, Tmax, AUC) direct
 
 ```{r pknca-parent, message = FALSE, warning = FALSE}
 run_nca <- function(sim, enant, tau_start = 72, tau_end = 84) {
-  # Ensure a time = tau_start row exists per id for the AUC start (see the
-  # extract-literature-model skill's pknca-recipes for the time-zero rule).
+  # Ensure a time = tau_start row exists per id for the AUC start.
   conc_df <- sim |>
     dplyr::filter(!is.na(Cc)) |>
     dplyr::transmute(id, time, Cc = 1000 * Cc,           # ng/mL

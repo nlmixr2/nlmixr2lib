@@ -101,14 +101,14 @@ Wattanakul_2024_primaquine <- function() {
     # FM = EXP(LTF+ETA(7))/(1+EXP(LTF+ETA(7)))). That logit transform is
     # also what proves Table 2's 'F_M (%)' column header is wrong: 0.282
     # is a FRACTION, not a percentage.
-    logitfm <- log(0.282 / (1 - 0.282)); label("Logit of the fraction of primaquine converted to carboxyprimaquine by first-pass metabolism (FM = 0.282, unitless)")  # Table 2 'F_M 0.282 (8.14% RSE)'; $THETA 7
+    logitfm <- log(0.282 / (1 - 0.282)); label("Logit of the fraction of primaquine converted to carboxyprimaquine by first-pass metabolism; FM = 0.282 (unitless)")  # Table 2 'F_M 0.282 (8.14% RSE)'; $THETA 7
 
     # Breast-milk transfer. Q/F is shared: the source states and encodes
     # Q/F_CPQ = Q/F_PQ (QCPQ = QPQ in $PK; Table 2 lists the same
     # 0.400 (19.4% RSE) estimate on both rows with footnote c).
     lq_milk    <- log(0.400);      label("Apparent inter-compartmental clearance Q/F between the central and breast-milk compartments, shared by primaquine and carboxyprimaquine (L/h)")  # Table 2 'Q/F PQ (L/h) 0.400' and 'Q/F CPQ (L/h) 0.400' footnote c; $THETA 8
-    pcmilk     <- 0.376;           label("Milk:plasma partition coefficient PC_PQ, the fraction of primaquine freely distributed to breast milk (unitless)")           # Table 2 'PC PQ 0.376 (3.70% RSE)'; $THETA 9
-    pcmilk_cpq <- 0.00889;         label("Milk:plasma partition coefficient PC_CPQ, the fraction of carboxyprimaquine freely distributed to breast milk (unitless)")   # Table 2 'PC CPQ 0.00889 (3.13% RSE)'; $THETA 10
+    kp_milk     <- 0.376;           label("Milk:plasma partition coefficient PC_PQ, the fraction of primaquine freely distributed to breast milk (unitless)")           # Table 2 'PC PQ 0.376 (3.70% RSE)'; $THETA 9
+    kp_milk_cpq <- 0.00889;         label("Milk:plasma partition coefficient PC_CPQ, the fraction of carboxyprimaquine freely distributed to breast milk (unitless)")   # Table 2 'PC CPQ 0.00889 (3.13% RSE)'; $THETA 10
 
     # Capillary:venous conversion factors. Note the Table 2 value for
     # primaquine (0.898) is used, not the 0.902 quoted in the Results
@@ -126,8 +126,8 @@ Wattanakul_2024_primaquine <- function() {
     # gate on the plasma <-> breast-milk exchange and the milk-compartment
     # volume; all are fixed design constants of the simulation, not
     # estimated parameters.
-    feed_n      <- fixed(10);      label("Number of breastfeeds per day, giving a 24/10 = 2.4 h feeding cycle (feeds/day)")   # Results, 'Predicting infant concentrations'; $PK 'FEEDNO=10'
-    feed_window <- fixed(0.4);     label("Duration of each breastfeeding window (h; 0.4 h = 24 minutes)")                     # Results, 'Predicting infant concentrations'; $DES 'FEEDWINDOW=0.4'
+    feed_n      <- fixed(10);      label("Number of breastfeeds per day, giving a 24/10 = 2.4 h feeding cycle; feeds/day (count/day)")   # Results, 'Predicting infant concentrations'; $PK 'FEEDNO=10'
+    feed_window <- fixed(0.4);     label("Duration of each breastfeeding window; 0.4 h = 24 minutes (h)")                     # Results, 'Predicting infant concentrations'; $DES 'FEEDWINDOW=0.4'
     feed_first  <- fixed(1);       label("Time of the first breastfeed after time zero (h)")                                  # $DES 'FIRSTFEEDT=1'
     milk_intake <- fixed(0.15);    label("Average daily breast-milk intake per kg of infant body weight (L/kg/day)")          # Methods, Eq. 1 (150 mL/kg infant body weight); $PK 'VMPQ=(0.15*INFWT)/FEEDNO'
 
@@ -187,12 +187,12 @@ Wattanakul_2024_primaquine <- function() {
     # achieves, and the paper reports RSE below 10% for all drug
     # measurements (Methods, 'Drug quantification').
     # ------------------------------------------------------------------
-    expSd           <- sqrt(0.102);   label("Residual SD on the natural-log scale for primaquine in venous plasma (log units)")            # Table 2 'sigma PQ-venous 0.102'; $SIGMA 1
-    expSd_Ccap      <- sqrt(0.0570);  label("Residual SD on the natural-log scale for primaquine in capillary plasma (log units)")          # Table 2 'sigma PQ-capillary 0.0570'; $SIGMA 2
-    expSd_cpq    <- sqrt(0.0198);  label("Residual SD on the natural-log scale for carboxyprimaquine in venous plasma (log units)")      # Table 2 'sigma CPQ-venous 0.0198'; $SIGMA 3
-    expSd_Ccap_cpq  <- sqrt(0.0115);  label("Residual SD on the natural-log scale for carboxyprimaquine in capillary plasma (log units)")   # Table 2 'sigma CPQ-capillary 0.0115'; $SIGMA 4
-    expSd_Cmilk     <- sqrt(0.156);   label("Residual SD on the natural-log scale for primaquine in breast milk (log units)")               # Table 2 'sigma PQ-breast milk 0.156'; $SIGMA 5
-    expSd_Cmilk_cpq <- sqrt(0.0911);  label("Residual SD on the natural-log scale for carboxyprimaquine in breast milk (log units)")        # Table 2 'sigma CPQ-breast milk 0.0911'; $SIGMA 6
+    expSd           <- sqrt(0.102);   label("Residual SD on the natural-log scale for primaquine in venous plasma; log units (unitless)")            # Table 2 'sigma PQ-venous 0.102'; $SIGMA 1
+    expSd_Ccap      <- sqrt(0.0570);  label("Residual SD on the natural-log scale for primaquine in capillary plasma; log units (unitless)")          # Table 2 'sigma PQ-capillary 0.0570'; $SIGMA 2
+    expSd_cpq    <- sqrt(0.0198);  label("Residual SD on the natural-log scale for carboxyprimaquine in venous plasma; log units (unitless)")      # Table 2 'sigma CPQ-venous 0.0198'; $SIGMA 3
+    expSd_Ccap_cpq  <- sqrt(0.0115);  label("Residual SD on the natural-log scale for carboxyprimaquine in capillary plasma; log units (unitless)")   # Table 2 'sigma CPQ-capillary 0.0115'; $SIGMA 4
+    expSd_Cmilk     <- sqrt(0.156);   label("Residual SD on the natural-log scale for primaquine in breast milk; log units (unitless)")               # Table 2 'sigma PQ-breast milk 0.156'; $SIGMA 5
+    expSd_Cmilk_cpq <- sqrt(0.0911);  label("Residual SD on the natural-log scale for carboxyprimaquine in breast milk; log units (unitless)")        # Table 2 'sigma CPQ-breast milk 0.0911'; $SIGMA 6
   })
 
   model({
@@ -238,9 +238,9 @@ Wattanakul_2024_primaquine <- function() {
     kel     <- cl     / vc         # K23, PQ central -> CPQ central
     kel_cpq <- cl_cpq / vc_cpq     # K30, CPQ central -> elimination
 
-    k_central_milk         <- (q_milk / vc)     * pcmilk       # K28
+    k_central_milk         <- (q_milk / vc)     * kp_milk       # K28
     k_milk_central         <-  q_milk / vmilk                  # K82
-    k_central_milk_cpq     <- (q_milk / vc_cpq) * pcmilk_cpq   # K39
+    k_central_milk_cpq     <- (q_milk / vc_cpq) * kp_milk_cpq   # K39
     k_milk_central_cpq     <-  q_milk / vmilk                  # K93
 
     # ---- 4. Square-wave breastfeeding gate ----------------------------

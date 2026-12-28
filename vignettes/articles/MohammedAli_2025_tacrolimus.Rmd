@@ -95,7 +95,7 @@ entry in `inst/modeldb/specificDrugs/MohammedAli_2025_tacrolimus.R`.
 | `lfdepot_ir_nonexpr` | 0.745 | Table 3, "F IR-Tac_PM" (RSE 7.6%) |
 | `lfdepot_lcp_expr` | 0.693 | Table 3, "F LCP-Tac_HM" (RSE 13.7%) |
 | `lfdepot_ir_expr` | 0.427 | Table 3, "F IR-Tac_HM" (RSE 13.4%) |
-| `acrophase_cl` | 17 h | Table 3, "Acrophase CL/F" (RSE 3.6%) |
+| `tacro_cl` | 17 h | Table 3, "Acrophase CL/F" (RSE 3.6%) |
 | `amp_cl` | 3.42 L/h | Table 3, "Amp CL/F" (RSE 17.1%) |
 | `acrophase_ka_ir` | 3.13 h | Table 3, "Acrophase ka" (RSE 18.3%) |
 | `amp_ka_ir` | 1.55 /h | Table 3, "Amp ka" (RSE 44.5%) |
@@ -184,7 +184,7 @@ solve_typ <- function(ev, model = mod_typ) {
             "formulation", "treatment", "win_start")
   out <- rxode2::rxSolve(model, ev, keep = keep, returnType = "data.frame",
                          atol = 1e-10, rtol = 1e-10, maxsteps = 1e6)
-  # rxSolve omits `id` for a single-subject event table (failure pattern 8)
+  # rxSolve omits `id` for a single-subject event table
   if (is.null(out$id)) out$id <- 1L
   out
 }

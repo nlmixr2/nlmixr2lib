@@ -3,14 +3,19 @@ Bertin_2026_levosimendan <- function() {
   reference <- paste(
     "Bertin S, Guidi M, Haefliger D, Thoueille P, Bardinet C, Decosterd LA,",
     "Perez MH, Giraud R, Assouline B, Schneider A, Buclin T, Livio F.",
-    "Population pharmacokinetics of levosimendan and its metabolites OR-1855",
-    "and OR-1896 in critically ill adults, neonates and infants on",
-    "veno-arterial ECMO.",
-    "Clin Pharmacokinet. 2026;65:XX. doi:10.1007/s40262-025-01591-4.",
+    "Population Pharmacokinetics of Levosimendan and its Metabolites OR-1855",
+    "and OR-1896 in Critically Ill Adults, Neonates and Infants on",
+    "Veno-Arterial ECMO. Clin Pharmacokinet. 2026;65(2):241-255.",
+    "doi:10.1007/s40262-025-01591-4.",
     "Parameter values are the full-precision final estimates taken from the",
     "NONMEM control stream reproduced in Electronic Supplementary Material",
     "'Supplementary 10: NONMEM code for final model', cross-checked against",
     "Table 2 of the main paper (which rounds several of them).",
+    "Also presented as Bertin S, Guidi M, Haefliger D, Thoueille P, Bardinet",
+    "C, Decosterd LA, Perez MH, Giraud R, Assouline B, Schneider A, Buclin T,",
+    "Livio F. Population pharmacokinetics of levosimendan and its metabolites",
+    "OR-1855 and OR-1896 in critically ill adults and children on ECMO. PAGE",
+    "33 (2025) Abstr 11345 [www.page-meeting.org/?abstract=11345].",
     sep = " "
   )
   vignette <- "Bertin_2026_levosimendan"
@@ -236,9 +241,9 @@ Bertin_2026_levosimendan <- function() {
     # "CV%" row for each analyte is sqrt(sigma^2) to two figures, which
     # confirms the variance reading.
     # ------------------------------------------------------------------
-    expSd        <- sqrt(0.0952); label("Residual SD on the natural-log scale for levosimendan (log units)")  # $SIGMA 1 '0.0952 ; Prop Err Levosimendan'; sqrt = 0.309 = Table 2 'sigma levosimendan 31 (16%)'
-    expSd_or1855 <- sqrt(0.135);  label("Residual SD on the natural-log scale for OR-1855 (log units)")       # $SIGMA 2 '0.135 ; Prop Err OR-1855'; sqrt = 0.367 = Table 2 'sigma M1 37 (32%)'
-    expSd_or1896 <- sqrt(0.0916); label("Residual SD on the natural-log scale for OR-1896 (log units)")       # $SIGMA 3 '0.0916 ; Prop Err OR-1896'; sqrt = 0.303 = Table 2 'sigma M2 30 (42%)'
+    expSd        <- sqrt(0.0952); label("Residual SD on the natural-log scale for levosimendan; log units (unitless)")  # $SIGMA 1 '0.0952 ; Prop Err Levosimendan'; sqrt = 0.309 = Table 2 'sigma levosimendan 31 (16%)'
+    expSd_or1855 <- sqrt(0.135);  label("Residual SD on the natural-log scale for OR-1855; log units (unitless)")       # $SIGMA 2 '0.135 ; Prop Err OR-1855'; sqrt = 0.367 = Table 2 'sigma M1 37 (32%)'
+    expSd_or1896 <- sqrt(0.0916); label("Residual SD on the natural-log scale for OR-1896; log units (unitless)")       # $SIGMA 3 '0.0916 ; Prop Err OR-1896'; sqrt = 0.303 = Table 2 'sigma M2 30 (42%)'
   })
 
   model({

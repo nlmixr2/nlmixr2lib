@@ -44,13 +44,13 @@ are drawn from four published sources (Holt 1968 cardiac output, Moerkeberg
 2009 elite-cyclist haematocrit, Auclair 2000 dog salbutamol PK
 allometrically scaled to humans, and Morgan 1986 human IV/oral
 salbutamol). Two parameter values (`KA_GUT`, `Vc`, `Vp`, `Q` from Auclair)
-were re-calibrated against published Haase 2009 single-1600-ug
+were re-calibrated against published Haase 2016 single-1600-ug
 inhalation data to better describe the dual-absorption profile.
 
 The simulation cohorts in Heuberger 2018 used N = 1000 virtual subjects
 with body weight drawn from Normal(mean = 84 kg, SD = 17 kg). The
-vignette uses N = 500 to keep render time inside the pkgdown five-minute
-budget while preserving the published percentile geometry.
+vignette uses N = 500 to keep render time under five
+minutes while preserving the published percentile geometry.
 
 The full population metadata is available programmatically:
 
@@ -93,7 +93,7 @@ in `inst/modeldb/specificDrugs/Heuberger_2018_salbutamol.R`):
 | `fr_kid` (CO fraction to kidneys)  | `0.21`                  | Methods equation 1                                               |
 | `fr_bow` (plasma to Bowman's capsule) | `0.19`               | Methods equation 1                                               |
 | `fr_elim` (filtrate to urine)      | `0.008`                 | Methods equation 1 (1 - 0.992 reabsorbed)                        |
-| `cl_hep_r` (CL_renal / CL_hep)     | `5.35`                  | Supplement: 64.2 / 12 AUC ratio (Morgan IV)                      |
+| `ratio_cl_renal_hepatic` (CL_renal / CL_hep)     | `5.35`                  | Supplement: 64.2 / 12 AUC ratio (Morgan IV)                      |
 | `e_wt_cl` allometric exponent      | `0.75` FIX              | Supplement: `(WT/70)^0.75` on CL terms                           |
 | `e_wt_vc` allometric exponent      | `1.0`  FIX              | Supplement: `VC = THETA * WT` (linear with weight)               |
 | `e_wt_co` allometric exponent      | `0.79` FIX              | Methods: `CO = 0.166 * WT^0.79`                                  |
@@ -166,15 +166,15 @@ build_oral_doses <- function(cohort, dose_ug, times) {
     dplyr::transmute(id, time, evid = 1L, amt = dose_ug, cmt = "depot", WT)
 }
 
-build_obs <- function(cohort, times, cmt = "Cc") {
+build_obs <- function(cohort, times, cmt = "central", dvid = 1L) {
   tidyr::expand_grid(cohort, time = times) |>
-    dplyr::transmute(id, time, evid = 0L, amt = NA_real_, cmt = cmt, WT)
+    dplyr::transmute(id, time, evid = 0L, amt = NA_real_, cmt = cmt, dvid = dvid, WT)
 }
 ```
 
-# Replicate Figure 2 (single 1600 ug inhalation; Haase 2009 validation)
+# Replicate Figure 2 (single 1600 ug inhalation; Haase 2016 validation)
 
-Heuberger 2018 Figure 2 reproduces the Haase 2009 single-1600-ug
+Heuberger 2018 Figure 2 reproduces the Haase 2016 single-1600-ug
 inhalation scenario in 13 exercised, dehydrated cyclists. Plasma
 salbutamol concentrations peak around 4-5 ng/mL with a dual-peak
 absorption profile (lung-direct + gut). Urinary salbutamol

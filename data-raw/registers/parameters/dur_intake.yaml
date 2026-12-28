@@ -1,0 +1,9 @@
+names:
+- dur_intake
+type: paper-named-param
+role: Duration over which a daily oral dose or intake is delivered.
+example_models:
+- Iulini_2024_pfhxs_pbpk.R
+- Vaccari_2024_pfos_pbpk.R
+gloss: canonical duration over which a daily oral dose or intake is delivered
+section: Paper-named mechanistic parameters

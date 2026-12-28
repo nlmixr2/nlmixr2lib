@@ -71,7 +71,7 @@ below collects them in one place for review.
 | `e_ffm_cl_q` (FFM allometric exponent on CL via GFRmat and on Q) | 0.75 | Methods Eq. 4 (also appears in Table 2 footer Q term and Eq. 3 GFRmat term) |
 | `e_ffm_vc_vp` (FFM linear exponent on V1, V2) | 1 | Table 2 footer (V1 and V2 multipliers `(FFM/70)` with no exponent) |
 | `pma_hill` (Hill coefficient) | 3.33 | Methods Eq. 3 (Rhodin et al. 2009) |
-| `pma_tm50` (PMA at half-maximal GFR maturation, weeks) | 55.4 | Methods Eq. 3 (Rhodin et al. 2009) |
+| `tmat50` (PMA at half-maximal GFR maturation, weeks) | 55.4 | Methods Eq. 3 (Rhodin et al. 2009) |
 | `gfr_max` (asymptotic mature GFR, mL/min) | 112 | Methods Eq. 3 (Rhodin et al. 2009) |
 | `gfr_ref` (CL covariate normalizer, mL/min) | 100 | Table 2 footer CL equation |
 | BSV CL (CV%) | 16.0 | Table 2, Final model BSV column |
@@ -80,6 +80,18 @@ below collects them in one place for review.
 | Correlation(CL, V1) | 0.692 | Table 2, "Correlation (%) between CL and V1" row |
 | `propSd` (proportional residual error, fraction) | 0.275 | Table 2, "Proportional (%)" row, Final model |
 | `addSd` (additive residual error, mg/L) | 0.04 | Table 2, "Additive (mg/liter)" row, Final model |
+
+# Errata
+
+- **The published CVs are first-order approximations.** The
+  Methods (after Eq. 1) give each parameter "a variance of omega^2 BSV_P,
+  where the square root of the variance represents the reported BSV". Each
+  printed BSV is therefore the standard deviation of the corresponding
+  random effect, and the model's variances are the squares of the printed
+  CVs (for example `etalvp ~ 0.624^2` for the 62.4% BSV on V2), not the
+  exact log-normal conversion `log(1 + CV^2)`; the CL-V1 covariance is
+  `0.692 * 0.160 * 0.215` on the same scale. The difference is largest for
+  V2: 0.624^2 = 0.389, against 0.329 from the log-normal conversion.
 
 # Virtual cohort
 
@@ -339,7 +351,7 @@ slightly below the AUC target on the median.
   (`zeroRe`) this is exact; for stochastic VPCs the simulated between-
   individual spread on CL is narrower than the published model by
   approximately `sqrt(0.16^2 + 0.207^2) - 0.16 = 0.10` (a 10 percentage-
-  point CV under-coverage on CL). Document this deviation in the PR.
+  point CV under-coverage on CL).
 - **Postmenstrual age unit conversion.** The Llanos 2017 paper uses PMA
   in weeks in its Rhodin et al. 2009 maturation function. The canonical
   `PAGE` covariate in nlmixr2lib is in months; the model converts as

@@ -18,6 +18,11 @@ Jager_2011_gemtuzumab <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c(
+    "lki",
+    "ln0"
+  )
+
   compartmentData <- list(
     central = list(analyte = "gemtuzumab ozogamicin", units = "mg", specimen = "plasma", verified = FALSE),
     target = list(analyte = "CD33 receptor", units = "mg", specimen = "blood cell", verified = FALSE),
@@ -41,11 +46,11 @@ Jager_2011_gemtuzumab <- function() {
     sex_female_pct = NA_real_,
     race_ethnicity = NA_character_,
     disease_state = "Patients with acute myeloid leukemia (AML) receiving the CD33-directed antibody-drug conjugate gemtuzumab ozogamicin (GO; Mylotarg).",
-    dose_range = "Intravenous gemtuzumab ozogamicin. Specific clinical doses, infusion durations, and study design are reported in the original Jager 2011 publication; the DDMORE bundle does not ship a dataset and the publication itself is not on disk in this worktree, so dose-level detail could not be extracted.",
+    dose_range = "Intravenous gemtuzumab ozogamicin. Specific clinical doses, infusion durations, and study design are reported in the original Jager 2011 publication; the DDMORE bundle does not ship a dataset and the publication itself was not available when this model was built, so dose-level detail could not be extracted.",
     regions = NA_character_,
     notes = paste(
       "Demographic detail is not reproduced in the DDMORE bundle for DDMODEL00000229,",
-      "and the Jager 2011 PLoS One paper itself is not on disk under the literature tree.",
+      "and the Jager 2011 PLoS One paper itself was not available when this model was built.",
       "The DDMORE bundle's `Model_Accommodations.txt` documents that the model parameters",
       "were re-evaluated in Monolix using the same data as the original publication,",
       "with the additional change that a peripheral PK compartment was introduced and all",
@@ -72,17 +77,17 @@ Jager_2011_gemtuzumab <- function() {
     lkn    <- log(0.0185);  label("Drug peripheral -> central first-order rate kn (1/h)")                                  # parObj POP_kn
 
     # CD33-directed binding kinetics -- drug binds free receptor to form an internalized complex.
-    lkb    <- log(9.24e5);  label("Drug-receptor association (binding) rate kb (MDL native rate units)")                   # parObj POP_kb
+    lkb    <- log(9.24e5);  label("Drug-receptor association (binding) rate kb; MDL native rate units (not stated)")                   # parObj POP_kb
     lku    <- log(310);     label("Drug-receptor dissociation (unbinding) rate ku (1/h)")                                  # parObj POP_ku
     lki    <- log(0.624);   label("Drug-receptor complex internalization rate ki (1/h)")                                   # parObj POP_ki
 
     # Free CD33 receptor turnover (zero-order production rp, first-order elimination kel).
     lkel    <- log(0.199);   label("Free receptor first-order elimination rate kel (1/h)")                                   # parObj POP_ke
-    lrp    <- log(823);     label("Free receptor zero-order production rate rp (MDL native receptor units / h)")           # parObj POP_rp
+    lrp    <- log(823);     label("Free receptor zero-order production rate rp; MDL native receptor units / h (not stated)")           # parObj POP_rp
 
     # Leukemic blast cell dynamics (linear depletion at typical-population rate alph).
     lalph  <- log(0.0755);  label("Leukemic blast first-order depletion rate alpha (1/h)")                                 # parObj POP_alph
-    ln0    <- log(1.32e-5); label("Initial leukemic blast count n0 at t = 0 (MDL native cell-count units)")                # parObj POP_n0
+    ln0    <- log(1.32e-5); label("Initial leukemic blast count n0 at t = 0; MDL native cell-count units (not stated)")                # parObj POP_n0
 
     # Inter-individual variability -- only ki, kel, and rp carry non-zero IIV in the parObj.
     # The MDL declares omega_X with `type is sd`, so the parObj value IS the standard deviation;
@@ -97,7 +102,7 @@ Jager_2011_gemtuzumab <- function() {
 
     # Residual error - additive on the predicted central concentration output1 = central / vc.
     # MDL: Y = additiveError(additive = a, eps = EPS_Y, prediction = output1) with EPS_Y ~ N(0, 1).
-    addSd  <- 0.000583; label("Additive residual error on central concentration (mg/L per the dosing/Vc unit assumption)")  # parObj a
+    addSd  <- 0.000583; label("Additive residual error on central concentration; mg/L per the dosing/Vc unit assumption (mg/L)")  # parObj a
   })
 
   model({

@@ -84,7 +84,7 @@ Cao_2017_dha_ring_early <- function() {
     # reproduced for typical-value simulation; nlmixr2lib does not refit.
     # =====================================================================
 
-    lambda <- fixed(6.2504)
+    k_stress_accumulation <- fixed(6.2504)
     label("Stress accumulation rate lambda (1/h)")
     # Cao 2017 Table 1, Early ring stage: lambda = 6.2504 /h
     # (SE 0.5745; model-based 95% CI 5.1243-7.3765). The half-life of the
@@ -115,12 +115,12 @@ Cao_2017_dha_ring_early <- function() {
     # has saturated.
 
     hill <- fixed(1.7892)
-    label("Hill coefficient (paper symbol gamma; unitless; across stages)")
+    label("Hill coefficient; paper symbol gamma; across stages (unitless)")
     # Cao 2017 Table 1 footnote a: "gamma is fixed to be 1.7892 based on
     # estimates in Table S1 in the supplemental material" -- the stage-
     # pooled mean of the four individually-estimated gamma values.
 
-    Cstar <- fixed(0.1)
+    cstar <- fixed(0.1)
     label("Drug-concentration threshold for stress accumulation C* (nM)")
     # Cao 2017 Fig 6 legend: "The modulatory variable S is assumed to
     # follow equation 6 only when DHA concentration, C, is >= 0.1 nM
@@ -128,7 +128,7 @@ Cao_2017_dha_ring_early <- function() {
     # DHA concentration drops below 0.1 nM."
 
     kdrug_pulse <- fixed(log(2) / 8)
-    label("DHA elimination rate during a drug pulse (1/h); default in vitro t1/2 = 8 h")
+    label("DHA elimination rate during a drug pulse; default in vitro t1/2 = 8 h (1/h)")
     # Cao 2017 page 5: "the in vitro half-life of DHA (t1/2) was measured
     # to be about 8 h (21)"; kdrug_pulse = log(2)/8 ~ 0.08664 /h drives
     # the exponential decay of central DHA during a pulse (paper eq 13:
@@ -149,7 +149,7 @@ Cao_2017_dha_ring_early <- function() {
     # intervals in vivo).
 
     tend_pulse <- fixed(6)
-    label("End time of in vitro DHA pulse (h); user-overridable for non-default pulse durations or in vivo simulation")
+    label("End time of in vitro DHA pulse; user-overridable for non-default pulse durations or in vivo simulation (h)")
     # Klonis 2013 (Cao 2017 reference 7) tested pulse durations of 1, 2,
     # 4, and 6 h; the default 6 h is the longest. Override via
     # rxSolve(params = c(tend_pulse = <value>)) per simulation. For in
@@ -190,12 +190,12 @@ Cao_2017_dha_ring_early <- function() {
     #    when drug falls below C*. The (1 - above_thresh) factor pivots
     #    the branch via a 0/1 indicator evaluated at solver time.
     # =====================================================================
-    above_thresh <- (central > Cstar)
+    above_thresh <- (central > cstar)
     # Stress reset only kicks in while drug is below C* AND stress is
     # itself still > 1e-9 (the same numerical-noise floor used on central).
     # Stops the decay once stress is essentially zero so subnormal
     # arithmetic does not contaminate downstream Hill / parasite terms.
-    d/dt(stress) <- above_thresh * (lambda * (1 - stress)) +
+    d/dt(stress) <- above_thresh * (k_stress_accumulation * (1 - stress)) +
                     (1 - above_thresh) * (-kreset * stress) *
                       (stress > 1e-9)
     stress(0) <- 0

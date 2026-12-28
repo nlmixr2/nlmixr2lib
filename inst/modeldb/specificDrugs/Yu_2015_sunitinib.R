@@ -99,8 +99,8 @@ Yu_2015_sunitinib <- function() {
     # Allometric scaling -- Methods Eqs 3-4. Fixed exponents (no SE / CI
     # reported in the paper); reference WT = 70 kg.
     # ----------------------------------------------------------------------
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL, Qh, CL_SU12662, Qi_SU12662 (Methods Eq 3)")  # Methods Eq 3
-    e_wt_vc <- fixed(1.0);  label("Allometric exponent on Vc, Vc_SU12662, Vp_SU12662 (Methods Eq 4)")       # Methods Eq 4
+    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL, Qh, CL_SU12662, Qi_SU12662; Methods Eq 3 (unitless)")  # Methods Eq 3
+    e_wt_vc <- fixed(1.0);  label("Allometric exponent on Vc, Vc_SU12662, Vp_SU12662; Methods Eq 4 (unitless)")       # Methods Eq 4
 
     # ----------------------------------------------------------------------
     # Inter-individual variability -- Table 2 + $OMEGA BLOCK(4) in the
@@ -130,8 +130,8 @@ Yu_2015_sunitinib <- function() {
     # carried forward, using the Study 1 sigma^2 (the largest cohort).
     # propSd is the SD on the proportional term: SD = sqrt(sigma^2).
     # ----------------------------------------------------------------------
-    propSd         <- sqrt(0.06); label("Proportional residual SD on sunitinib (Study 1; sqrt of Table 2 sigma^2 = 0.06)") # Table 2 (Study 1)
-    propSd_su12662 <- sqrt(0.03); label("Proportional residual SD on SU12662  (Study 1; sqrt of Table 2 sigma^2 = 0.03)")  # Table 2 (Study 1)
+    propSd         <- sqrt(0.06); label("Proportional residual SD on sunitinib; Study 1; sqrt of Table 2 sigma^2 = 0.06 (fraction)") # Table 2 (Study 1)
+    propSd_su12662 <- sqrt(0.03); label("Proportional residual SD on SU12662; Study 1; sqrt of Table 2 sigma^2 = 0.03 (fraction)")  # Table 2 (Study 1)
   })
 
   model({

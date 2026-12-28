@@ -12,12 +12,17 @@ Wilbaux_2015_prostate <- function() {
   )
   vignette <- "Wilbaux_2015_prostate"
   paper_specific_compartments <- c("chemo", "hormo", "latent_tumor", "ctc", "chemo_d", "hormo_d", "latent_tumor_d")
+  paper_specific_parameters <- c(
+    "lpsa0",
+    "lw1"
+  )
 
   units <- list(
     time = "day",
     dosing = "AU (arbitrary unit per treatment cycle; the K-PD chemo/hormo compartments accept AMT = 1 per administered cycle)",
     concentration = "ng/mL (PSA endpoint); CTC count reported as cells per 7.5 mL aliquot (alpha = 0.0015 scales total-body CTC to aliquot count)"
   )
+  dosing <- c("chemo", "chemo_d", "hormo", "hormo_d", "ctc")
 
   ddmore_id <- "DDMODEL00000261"
   replicate_of <- NULL
@@ -63,13 +68,13 @@ Wilbaux_2015_prostate <- function() {
   population <- list(
     n_subjects = 223L,
     n_studies = 1L,
-    age_range = "adults with metastatic castration-resistant prostate cancer (mCRPC); detailed age distribution not extracted in this run (PMC text quoted only the n = 223 cohort summary)",
+    age_range = "adults with metastatic castration-resistant prostate cancer (mCRPC); detailed age distribution not extracted (the PMC text quoted only the n = 223 cohort summary)",
     weight_range = "not retained as a model covariate; not extracted",
     sex_female_pct = 0,
     disease_state = "Metastatic castration-resistant prostate cancer (mCRPC) with frequent non-measurable bone metastases. Subjects received chemotherapy (most commonly docetaxel-based regimens) and/or hormonotherapy (most commonly abiraterone or enzalutamide) over a median follow-up of approximately six months (paper Methods; the .mod's K-PD compartments treat each cycle as an arbitrary AMT = 1 event with no chemical-distinction between agents).",
     dose_range = "Chemotherapy and/or hormonotherapy administered per cycle. The K-PD parameterization is dose-/concentration-agnostic: each treatment cycle enters the model as AMT = 1 in the corresponding K-PD compartment (CMT 1 = chemo, CMT 2 = hormo) at the cycle start time, plus an identical dose at AMT = 1 to the lagged copies (CMT 5, CMT 6) that share the same lag time LS = 58 days. The bundle's Simulated_KPD_CTC.count_PSA.csv encodes 1-cycle / 2-cycle / 3-cycle administration patterns at days 0, 21-35, 42-77, 85, 108-119 across two simulated subjects.",
     biomarkers = "Two longitudinal biomarkers: (i) CTC count per 7.5 mL aliquot (CellSearch system; non-negative integer; bundle CMT 4) and (ii) PSA concentration in plasma (ng/mL; bundle CMT 8 with DV recorded as log(PSA) in the simulated dataset). Latent tumour burden LV(t) is dimensionless and not directly observed.",
-    notes = "n_subjects = 223 from Wilbaux 2015 paper text (Methods, via PMC4452933 abstract / Methods extract). Detailed baseline demographics (age distribution, ECOG, Gleason, prior therapy) are in the linked publication (CPT Pharmacometrics Syst Pharmacol 2015;4(5):277-285, doi:10.1002/psp4.34); the paper PDF was not on disk in /home/bill/github/mab_human_consensus/literature at extraction time, so this population block reports only fields that are directly recoverable from the PMC full-text Methods extract performed during extraction. The DDMORE bundle's Simulated_KPD_CTC.count_PSA.csv contains only two simulated subjects with very sparse observation schedules (intentionally minimal regression dataset, not representative of the published cohort)."
+    notes = "n_subjects = 223 from Wilbaux 2015 paper text (Methods, via PMC4452933 abstract / Methods extract). Detailed baseline demographics (age distribution, ECOG, Gleason, prior therapy) are in the linked publication (CPT Pharmacometrics Syst Pharmacol 2015;4(5):277-285, doi:10.1002/psp4.34); the paper PDF was not available when this model was built, so this population block reports only fields that are directly recoverable from the PMC full-text Methods extract. The DDMORE bundle's Simulated_KPD_CTC.count_PSA.csv contains only two simulated subjects with very sparse observation schedules (intentionally minimal regression dataset, not representative of the published cohort)."
   )
 
   ini({
@@ -107,7 +112,7 @@ Wilbaux_2015_prostate <- function() {
     # The paper fixes LV0 = 1 ("LV corresponded to the fractional change
     # in the latent variable from baseline"). The .mod fixes THETA(1) at
     # 1 and OMEGA(1,1) at 1e-7 FIX (effectively no IIV).
-    lrbase <- fix(log(1)); label("Log of latent tumour-variable initial / baseline value LV0 (AU; per Wilbaux 2015 Methods; .mod TH(1) = 1 FIX)")  # .lst FINAL TH 1 = 1.00E+00 (FIX)
+    lrbase <- fix(log(1)); label("Log of latent tumour-variable initial / baseline value LV0; per Wilbaux 2015 Methods; .mod TH(1) = 1 FIX (unitless)")  # .lst FINAL TH 1 = 1.00E+00 (FIX)
 
     # --- K-PD elimination rates (1/day) ---
     lk1 <- log(0.248);  label("Log of chemotherapy K-PD elimination rate constant Kc (1/day)") # .lst FINAL TH 2 = 2.48E-01; paper Table 1 Kc = 0.248
@@ -117,8 +122,8 @@ Wilbaux_2015_prostate <- function() {
     # Saturable Emax inhibition of LV production; Q501 = A50c, Q502 = A50h
     # (paper notation). With the AMT = 1 K-PD dosing convention, A50 < 1
     # means the inhibition saturates within a single cycle.
-    lq501 <- log(2.61e-4); label("Log of half-maximal-effect amount of chemo K-PD compartment A50c (AU)")  # .lst FINAL TH 4 = 2.61E-04; paper Table 1 A50c = 0.0003 (rounded)
-    lq502 <- log(3.97e-3); label("Log of half-maximal-effect amount of hormo K-PD compartment A50h (AU)")  # .lst FINAL TH 5 = 3.97E-03; paper Table 1 A50h = 0.004 (rounded)
+    lq501 <- log(2.61e-4); label("Log of half-maximal-effect amount of chemo K-PD compartment A50c (unitless)")  # .lst FINAL TH 4 = 2.61E-04; paper Table 1 A50c = 0.0003 (rounded)
+    lq502 <- log(3.97e-3); label("Log of half-maximal-effect amount of hormo K-PD compartment A50h (unitless)")  # .lst FINAL TH 5 = 3.97E-03; paper Table 1 A50h = 0.004 (rounded)
 
     # --- Latent-variable elimination (1/day) ---
     lkoutts <- log(5.13e-3); label("Log of latent tumour-variable elimination rate KoutLV (1/day)") # .lst FINAL TH 6 = 5.13E-03; paper Table 1 KoutLV = 0.00513
@@ -133,10 +138,10 @@ Wilbaux_2015_prostate <- function() {
     # log-scale; the back-transformed asymptote SFLV_lin = exp(6.33) is
     # large enough that KinLV ~= LV0 * KoutLV at typical values -- i.e.
     # the latent variable is approximately at steady state at LV0).
-    lsflv <- 6.33; label("Log of latent-variable steady-state scaling factor SFLV (AU*day, log scale per .mod MU-reference pattern)") # .lst FINAL TH 7 = 6.33E+00; paper Table 1 SFLV = 6.33
+    lsflv <- 6.33; label("Log of latent-variable steady-state scaling factor SFLV; AU, log scale per .mod MU-reference pattern (day)") # .lst FINAL TH 7 = 6.33E+00; paper Table 1 SFLV = 6.33
 
     # --- PSA indirect-response turnover (ng/mL/day/AU and 1/day) ---
-    lkinpsa  <- log(1.40);    label("Log of PSA production rate constant KinPSA (ng/mL/day per LV unit)")  # .lst FINAL TH 8 = 1.40E+00; paper Table 1 KinPSA = 1.40
+    lkinpsa  <- log(1.40);    label("Log of PSA production rate constant KinPSA; per LV unit (ng/mL/day)")  # .lst FINAL TH 8 = 1.40E+00; paper Table 1 KinPSA = 1.40
     lkoutpsa <- log(8.13e-3); label("Log of PSA elimination rate constant KoutPSA (1/day)")              # .lst FINAL TH 9 = 8.13E-03; paper Table 1 KoutPSA = 0.00813
 
     # --- PSA initial concentration (ng/mL) ---
@@ -150,8 +155,8 @@ Wilbaux_2015_prostate <- function() {
     # as `k0_ind = k0 + etak0` and `lag5_ind = lag5 + etalag5` (plain
     # addition, no exp()). The published CV% column uses CV = SD/typical,
     # e.g. K0: sqrt(1430)/308 ~ 0.123 = 12% CV.
-    k0   <- 308;  label("Typical CTC zero-order production rate constant K0 (CTC*day^-1*AU^-1) -- linear-scale ini parameter; etak0 is additive in model()")  # .lst FINAL TH11 = 3.08E+02; paper Table 1 K0 = 308
-    lag5 <- 57.7; label("Typical CTC cell lifespan LS (day); shared as the lag time on the chemo / hormo / latent-variable lagged-copy compartments -- linear-scale ini parameter; etalag5 is additive in model()") # .lst FINAL TH12 = 5.77E+01; paper Table 1 LS = 58
+    k0   <- 308;  label("Typical CTC zero-order production rate constant K0; per AU -- linear-scale ini parameter; etak0 is additive in model() (cells/day)")  # .lst FINAL TH11 = 3.08E+02; paper Table 1 K0 = 308
+    lag5 <- 57.7; label("Typical CTC cell lifespan LS; shared as the lag time on the chemo / hormo / latent-variable lagged-copy compartments -- linear-scale ini parameter; etalag5 is additive in model() (day)") # .lst FINAL TH12 = 5.77E+01; paper Table 1 LS = 58
 
     # --- Negative-binomial overdispersion (AU, dimensionless) ---
     # OVDP > 0 increases variance of the count distribution above its mean
@@ -162,7 +167,7 @@ Wilbaux_2015_prostate <- function() {
     # NONMEM .mod $ERROR: Y = LOG(PSA) + W1 * ERR(1) with $SIGMA 1 FIX,
     # i.e. additive residual on log(PSA) with SD = W1. Paper reports
     # PSA res error = 0.3.
-    lw1 <- log(0.300); label("Log of exponential residual-error SD W1 on log-transformed PSA (unitless on log scale)") # .lst FINAL TH14 = 3.00E-01; paper Table 1 PSA res error = 0.3
+    lw1 <- log(0.300); label("Log of exponential residual-error SD W1 on log-transformed PSA (unitless)") # .lst FINAL TH14 = 3.00E-01; paper Table 1 PSA res error = 0.3
 
     # ------------------------------------------------------------------
     # Inter-individual variability -- full BLOCK(9) correlated $OMEGA on
@@ -222,8 +227,8 @@ Wilbaux_2015_prostate <- function() {
     # the user can override at fit time. See vignette Assumptions
     # and deviations for the full deviation rationale.
     # ------------------------------------------------------------------
-    addSd_NCTC    <- 1   ; label("Placeholder additive residual-error SD on NCTC typical-value output (cells per 7.5 mL aliquot); not the source likelihood -- see vignette Assumptions and deviations")
-    addSd_log_PSA <- 0.300; label("Additive residual-error SD on log_PSA typical-value output (matches the published W1 exponential residual SD on log(PSA)); .lst FINAL TH14 = 3.00E-01")
+    addSd_NCTC    <- 1   ; label("Placeholder additive residual-error SD on NCTC typical-value output; per 7.5 mL aliquot; not the source likelihood -- see vignette Assumptions and deviations (cells)")
+    addSd_log_PSA <- 0.300; label("Additive residual-error SD on log_PSA typical-value output (matches the published W1 exponential residual SD on log(PSA)); .lst FINAL TH14 = 3.00E-01 (unitless)")
   })
 
   model({

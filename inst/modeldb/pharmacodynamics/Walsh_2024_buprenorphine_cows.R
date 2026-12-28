@@ -31,12 +31,11 @@ Walsh_2024_buprenorphine_cows <- function() {
     sep = " "
   )
   reference <- paste(
-    "Walsh SL, Comer SD, Aguiar Zdovc J, Sarr C, Bjornsson M,",
-    "Strandgarden K, Hjelmstrom P, Tiberg F.",
-    "Pharmacokinetic-pharmacodynamic analysis of drug liking blockade by",
-    "buprenorphine subcutaneous depot (CAM2038) in participants with opioid",
-    "use disorder.",
-    "Neuropsychopharmacology. 2024;49(7):1050-1057.",
+    "Walsh SL, Comer SD, Aguiar Zdovc J, Sarr C, Bjornsson M, Strandgarden K,",
+    "Hjelmstrom P, Tiberg F. Pharmacokinetic-pharmacodynamic analysis of drug",
+    "liking blockade by buprenorphine subcutaneous depot (CAM2038) in",
+    "participants with opioid use disorder. Neuropsychopharmacology.",
+    "2024;49(6):1050-1057.",
     "doi:10.1038/s41386-023-01793-z.",
     "Parameter estimates from Supplementary Table S4; structural equations",
     "from the Supplementary Appendix (41386_2023_1793_MOESM1_ESM.pdf).",
@@ -127,7 +126,7 @@ Walsh_2024_buprenorphine_cows <- function() {
 
     # Baseline COWS on the probit (standard-normal quantile) scale, before
     # any buprenorphine exposure (Cp = 0).
-    probitbase <- -0.887
+    probitrbase <- -0.887
     label("BASEb.int: baseline COWS total score on the probit (bounded-integer) scale (unitless)")
     # Walsh 2024 Table S4: BASEb.int = -0.887 (RSE 8.67%).
 
@@ -139,7 +138,7 @@ Walsh_2024_buprenorphine_cows <- function() {
 
     # Buprenorphine plasma concentration producing 90% of the maximum
     # decrease. Estimated in place of IC50 by the authors.
-    lic90 <- log(0.109)
+    lec90 <- log(0.109)
     label("IC90: BPN plasma concentration giving 90% of the maximal COWS decrease (ng/mL)")
     # Walsh 2024 Table S4: IC90 = 0.109 ng/mL (RSE 43.1%).
 
@@ -174,7 +173,7 @@ Walsh_2024_buprenorphine_cows <- function() {
     # zero; it is retained as reported rather than dropped. See vignette
     # "Assumptions and deviations".
     # =====================================================================
-    etaprobitbase + etaprobitbase_low ~ c(0.454^2,
+    etaprobitrbase + etaprobitbase_low ~ c(0.454^2,
                                           0.0203 * 0.454 * 0.0948, 0.0948^2)
     # Walsh 2024 Table S4: IIV BASEb.int = 0.454 (RSE 15.2%); IIV LBASEb.int = 0.0948 (RSE 14.3%); correlation = 0.0203 (RSE 478%).
   })
@@ -186,7 +185,7 @@ Walsh_2024_buprenorphine_cows <- function() {
     # asymptote. Exponential IIV on a negative parameter scales its
     # magnitude while preserving its sign.
     # -------------------------------------------------------------------
-    pbase     <- probitbase + etaprobitbase
+    pbase     <- probitrbase + etaprobitrbase
     pbase_low <- probitbase_low * exp(etaprobitbase_low)
 
     # -------------------------------------------------------------------
@@ -194,8 +193,8 @@ Walsh_2024_buprenorphine_cows <- function() {
     # identity IC90 = IC50 * 9^(1/gamma). With gamma fixed to 1 this is
     # simply IC50 = IC90 / 9 = 0.0121 ng/mL (Table S4's derived value).
     # -------------------------------------------------------------------
-    ic90 <- exp(lic90)
-    ic50 <- ic90 / 9^(1 / hill)
+    ec90 <- exp(lec90)
+    ic50 <- ec90 / 9^(1 / hill)
 
     # -------------------------------------------------------------------
     # Imax exposure-response between the two probit-scale asymptotes. This

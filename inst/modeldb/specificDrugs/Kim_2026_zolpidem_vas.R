@@ -28,7 +28,11 @@ Kim_2026_zolpidem_vas <- function() {
     "CPT Pharmacometrics Syst Pharmacol. 2026;15:e70208.",
     "doi:10.1002/psp4.70208.",
     "PK layer fixed from the companion final PK model; see",
-    "modellib('Kim_2026_zolpidem')."
+    "modellib('Kim_2026_zolpidem').",
+    "Also presented as Kim HC, Sunwoo J, Yoon S, Jang IJ, Chung JY. Population",
+    "pharmacokinetic-pharmacodynamic analysis of zolpidem to explore sex",
+    "differences in healthy volunteers. PAGE 33 (2025) Abstr 11505",
+    "[www.page-meeting.org/?abstract=11505]."
   )
   vignette <- "Kim_2026_zolpidem"
   units <- list(time = "h", dosing = "mg", concentration = "ug/L")
@@ -194,7 +198,7 @@ Kim_2026_zolpidem_vas <- function() {
     lmtt <- fixed(log(0.25))
     label("Mean transit time of the absorption chain (h)")                      # Kim 2026 Table 2: MTT = 0.25 h. Data S4 $THETA(4) = "(0.25) FIX".
 
-    lnn <- fixed(log(19.4))
+    lntr <- fixed(log(19.4))
     label("Number of transit compartments (unitless)")                           # Kim 2026 Table 2: NN = 19.4. Data S4 $THETA(5) = "(19.4) FIX".
 
     lfdepot <- fixed(log(1))
@@ -248,16 +252,16 @@ Kim_2026_zolpidem_vas <- function() {
     # and 12.7 mm.
 
     logitrbase_t1 <- log(0.303 / (1 - 0.303))
-    label("Logit of the typical baseline VAS fraction at the 1 h knot (H1)")         # Kim 2026 Table 3: H1 = 0.303 mm/100 (RSE 17%; SIR median 0.302, 95% CI 0.229-0.382). Data S4 $THETA(11). Figure 1 legend: "H1, VAS measurement at 1 h on Day -1".
+    label("Logit of the typical baseline VAS fraction at the 1 h knot; H1 (unitless)")         # Kim 2026 Table 3: H1 = 0.303 mm/100 (RSE 17%; SIR median 0.302, 95% CI 0.229-0.382). Data S4 $THETA(11). Figure 1 legend: "H1, VAS measurement at 1 h on Day -1".
 
     logitrbase_t2 <- log(0.362 / (1 - 0.362))
-    label("Logit of the typical baseline VAS fraction at the 2 h knot (H2)")         # Kim 2026 Table 3: H2 = 0.362 mm/100 (RSE 13.5%; SIR median 0.363, 95% CI 0.288-0.431). Data S4 $THETA(12). Figure 1 legend: "H2, VAS measurement at 2 h on Day -1".
+    label("Logit of the typical baseline VAS fraction at the 2 h knot; H2 (unitless)")         # Kim 2026 Table 3: H2 = 0.362 mm/100 (RSE 13.5%; SIR median 0.363, 95% CI 0.288-0.431). Data S4 $THETA(12). Figure 1 legend: "H2, VAS measurement at 2 h on Day -1".
 
     logitrbase_t3 <- log(0.198 / (1 - 0.198))
-    label("Logit of the typical baseline VAS fraction at the 4 h knot (H3)")         # Kim 2026 Table 3: H3 = 0.198 mm/100 (RSE 26.6%; SIR median 0.198, 95% CI 0.124-0.279), corroborated by Results 3.2.4 ("19.8" mm). Data S4 $THETA(13) prints 0.199; the paper's value is used here because it is stated three times independently (final estimate, SIR median, Results text) against the control stream's one. Figure 1 legend: "H3, VAS measurement at 4 h on Day -1".
+    label("Logit of the typical baseline VAS fraction at the 4 h knot; H3 (unitless)")         # Kim 2026 Table 3: H3 = 0.198 mm/100 (RSE 26.6%; SIR median 0.198, 95% CI 0.124-0.279), corroborated by Results 3.2.4 ("19.8" mm). Data S4 $THETA(13) prints 0.199; the paper's value is used here because it is stated three times independently (final estimate, SIR median, Results text) against the control stream's one. Figure 1 legend: "H3, VAS measurement at 4 h on Day -1".
 
     logitrbase_t4 <- log(0.127 / (1 - 0.127))
-    label("Logit of the typical baseline VAS fraction at the 12 h knot (H4)")        # Kim 2026 Table 3: H4 = 0.127 mm/100 (RSE 20.9%; SIR median 0.127, 95% CI 0.083-0.171). Data S4 $THETA(14). Figure 1 legend: "H4, VAS measurement at 12 h on Day -1".
+    label("Logit of the typical baseline VAS fraction at the 12 h knot; H4 (unitless)")        # Kim 2026 Table 3: H4 = 0.127 mm/100 (RSE 20.9%; SIR median 0.127, 95% CI 0.083-0.171). Data S4 $THETA(14). Figure 1 legend: "H4, VAS measurement at 12 h on Day -1".
 
     # ====================================================================
     # VAS INTER-INDIVIDUAL VARIABILITY AND RESIDUAL ERROR
@@ -298,7 +302,7 @@ Kim_2026_zolpidem_vas <- function() {
     cl     <- exp(lcl + etalcl)
     vc     <- exp(lvc)
     mtt    <- exp(lmtt + etalmtt)
-    nn     <- exp(lnn)
+    ntr     <- exp(lntr)
     fdepot <- exp(lfdepot + etalfdepot)
 
     ec50 <- exp(lec50 + etalec50)
@@ -317,7 +321,7 @@ Kim_2026_zolpidem_vas <- function() {
 
     # --- 3. ODE system ------------------------------------------------------
     # Identical to the companion PK model; see modellib("Kim_2026_zolpidem").
-    d/dt(depot)   <- transit(nn, mtt, fdepot) - ka * depot
+    d/dt(depot)   <- transit(ntr, mtt, fdepot) - ka * depot
     d/dt(central) <- ka * depot - kel * central
 
     # --- 4. Bioavailability -------------------------------------------------
@@ -365,7 +369,10 @@ Kim_2026_zolpidem_vas <- function() {
     # Results 3.2.4: "the drug effect was also bounded by 100 mm by
     # multiplying the concentration-effect relationship by
     # (100 - VASbaseline)".
-    VAS <- vasbase + (100 - vasbase) * Cc^hill / (ec50^hill + Cc^hill)
+    # max(Cc, 0): past washout, integration noise can take the concentration
+    # slightly negative, where the non-integer Hill power is NaN.
+    cc_pos <- max(Cc, 0)
+    VAS <- vasbase + (100 - vasbase) * cc_pos^hill / (ec50^hill + cc_pos^hill)
 
     Cc  ~ prop(propSd) + add(addSd)
     VAS ~ prop(propSd_VAS) + add(addSd_VAS)

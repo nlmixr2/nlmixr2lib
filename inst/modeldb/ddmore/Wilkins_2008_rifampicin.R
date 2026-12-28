@@ -44,14 +44,14 @@ Wilkins_2008_rifampicin <- function() {
   population <- list(
     n_subjects = 263L,
     n_studies = 1L,
-    age_range = "Adults with pulmonary tuberculosis; demographic detail not extracted (Wilkins 2008 publication PDF not on disk in this worktree).",
-    weight_range = "(not extracted; Wilkins 2008 publication not on disk for cross-check)",
+    age_range = "Adults with pulmonary tuberculosis; demographic detail not extracted (Wilkins 2008 publication PDF not available when this model was built).",
+    weight_range = "(not extracted; Wilkins 2008 publication not available for cross-check when this model was built)",
     sex_female_pct = "(not extracted)",
     disease_state = "Adults with newly-diagnosed pulmonary tuberculosis treated with a standard antitubercular backbone (rifampicin + isoniazid + pyrazinamide +/- ethambutol).",
     dose_range = "Oral rifampicin 450, 480, or 600 mg daily, multiple-dose at steady-state. The DDMORE bundle's Simulated_TB_Rifampicin_PK_Wilkins_2008.csv carries 250 simulated subjects across these three dose levels with sampling on six occasions (day 1, week 1, 2, 4, 8, 24-ish).",
     regions = "South Africa (Wilkins 2008 cohort).",
     n_observations = 2913L,
-    notes = "Population descriptors are inferred from the bundle metadata (DDMODEL00000280.rdf model-has-description-long, the .lst's `TOT. NO. OF INDIVIDUALS: 263 / TOT. NO. OF OBS RECS: 2913` header, and the .mod $INPUT column list) because the Wilkins 2008 publication PDF is not on disk in /home/bill/github/mab_human_consensus/literature/ at extraction time. n_subjects = 263 is taken directly from the .lst header. The cohort's age / weight / sex breakdown is not derivable from the bundle alone; the validation vignette's Errata section documents this caveat."
+    notes = "Population descriptors are inferred from the bundle metadata (DDMODEL00000280.rdf model-has-description-long, the .lst's `TOT. NO. OF INDIVIDUALS: 263 / TOT. NO. OF OBS RECS: 2913` header, and the .mod $INPUT column list) because the Wilkins 2008 publication PDF was not available when this model was built. n_subjects = 263 is taken directly from the .lst header. The cohort's age / weight / sex breakdown is not derivable from the bundle alone; the validation vignette's Errata section documents this caveat."
   )
 
   ini({
@@ -70,8 +70,8 @@ Wilkins_2008_rifampicin <- function() {
     lcl  <- log(19.2);  label("Apparent oral clearance CL/F at FDC reference (L/h)")            # .mod $THETA(1) FINAL = 1.92E+01; matches Output_real_* summary CL/F = 19.2 (RSE 1.29%)
     lvc  <- log(53.2);  label("Apparent central volume of distribution V/F (L)")                # .mod $THETA(2) FINAL = 5.32E+01; matches Output_real_* summary V/F = 53.2 (RSE 1.16%)
     lka  <- log(1.15);  label("Absorption rate constant from depot to central, ka (1/h)")       # .mod $THETA(3) FINAL = 1.15E+00; matches Output_real_* summary ka = 1.15 (RSE 3.91%)
-    lmtt <- log(0.424); label("Mean transit time through the absorption transit chain, MTT (h, FDC reference)") # .mod $THETA(6) FINAL = 4.24E-01; matches Output_real_* summary MTT = 0.424 (RSE 3.82%)
-    lnn  <- log(7.13);  label("Number of transit compartments NN, estimated on a continuous scale (dimensionless)")  # .mod $THETA(7) FINAL = 7.13E+00; matches Output_real_* summary n = 7.13 (RSE 8.42%)
+    lmtt <- log(0.424); label("Mean transit time through the absorption transit chain, MTT; FDC reference (h)") # .mod $THETA(6) FINAL = 4.24E-01; matches Output_real_* summary MTT = 0.424 (RSE 3.82%)
+    lntr  <- log(7.13);  label("Number of transit compartments NN, estimated on a continuous scale (unitless)")  # .mod $THETA(7) FINAL = 7.13E+00; matches Output_real_* summary n = 7.13 (RSE 8.42%)
 
     # Formulation covariate effects. NONMEM source uses multiplicative `(1 + theta * (1 - FORM_FDC))`
     # shifts on MTT (THETA(8)) and on CL (THETA(9)); both effects vanish for the FDC = 1
@@ -86,7 +86,7 @@ Wilkins_2008_rifampicin <- function() {
     etalcl + etalvc ~ c(0.279, 0.217, 0.188)  # .mod $OMEGA BLOCK(2) on ETA(1)/ETA(2); .lst FINAL OMEGA(1,1) = 2.79E-01, OMEGA(1,2) = 2.17E-01, OMEGA(2,2) = 1.88E-01
     etalka  ~ 0.439  # .mod $OMEGA on ETA(3); .lst FINAL OMEGA(3,3) = 4.39E-01 -- IIV Ka  (log-normal variance)
     etalmtt ~ 0.361  # .mod $OMEGA on ETA(4); .lst FINAL OMEGA(4,4) = 3.61E-01 -- IIV MTT (log-normal variance)
-    etalnn  ~ 2.44   # .mod $OMEGA on ETA(17); .lst FINAL OMEGA(17,17) = 2.44E+00 -- IIV NN (log-normal variance)
+    etalntr  ~ 2.44   # .mod $OMEGA on ETA(17); .lst FINAL OMEGA(17,17) = 2.44E+00 -- IIV NN (log-normal variance)
 
     # Inter-occasion variability (IOV) on log-CL across 6 occasions. NONMEM source declares
     # `$OMEGA BLOCK(1) 0.0508` followed by five `BLOCK(1) SAME` re-uses the same single-element
@@ -149,7 +149,7 @@ Wilkins_2008_rifampicin <- function() {
     vc  <- exp(lvc  + etalvc)
     ka  <- exp(lka  + etalka)
     mtt <- exp(lmtt + etalmtt + iov_mtt) * mtt_cov
-    nn  <- exp(lnn  + etalnn)
+    ntr  <- exp(lntr  + etalntr)
 
     kel <- cl / vc
 
@@ -163,7 +163,7 @@ Wilkins_2008_rifampicin <- function() {
     # log(1 + 1/(12*NN))`). The dose lands in `depot` with `f(depot) = 0` to suppress the
     # bolus content (matching the .mod's `F1 = 0`); `transit()` reads the raw dose amount
     # via `podo(depot)` regardless of `f(depot)` to drive the input rate.
-    d/dt(depot)   <- transit(nn, mtt) - ka * depot
+    d/dt(depot)   <- transit(ntr, mtt) - ka * depot
     d/dt(central) <-                    ka * depot - kel * central
 
     # Bioavailability fraction on the dosing compartment. Source $PK declares F1 = 0 so

@@ -8,6 +8,8 @@ PK_2cmt_tmdd_qss <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("lt0")
+
   compartmentData <- list(
     depot = list(analyte = "drug", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "drug", units = "mg", specimen = "plasma", verified = FALSE),
@@ -37,12 +39,12 @@ PK_2cmt_tmdd_qss <- function() {
     lq      <- log(0.5);   label("Intercompartmental clearance (L/day)")                    # Gibiansky 2008 two-compartment extension; generic mAb-scale default
 
     # Target turnover
-    lT0     <- log(0.1);   label("Baseline total target concentration (mg/L)")             # Gibiansky 2008 Eq 9 (R_tot(0) = ksyn/kdeg); generic TMDD default
+    lt0     <- log(0.1);   label("Baseline total target concentration (mg/L)")             # Gibiansky 2008 Eq 9 (R_tot(0) = ksyn/kdeg); generic TMDD default
     lkdeg   <- log(0.1);   label("Free target first-order degradation rate (1/day)")     # Gibiansky 2008 Eq 9 (k_deg)
     lkint   <- log(1);     label("Drug-target complex internalization rate (1/day)")     # Gibiansky 2008 Eq 9 (k_int)
 
     # Binding (QSS)
-    lkss    <- log(1.1);   label("Steady-state binding constant (Kss = (koff + kint)/kon, mg/L)")  # Gibiansky 2008 Eq 7 (Kss)
+    lkss    <- log(1.1);   label("Steady-state binding constant; Kss = (koff + kint)/kon (mg/L)")  # Gibiansky 2008 Eq 7 (Kss)
 
     # IIV (generic archetype; single eta on each of CL, Vc, Ka)
     etalcl ~ 0.09
@@ -65,7 +67,7 @@ PK_2cmt_tmdd_qss <- function() {
     k21  <- q  / vp
 
     # Target-turnover and binding parameters
-    t0   <- exp(lT0)
+    t0   <- exp(lt0)
     kdeg <- exp(lkdeg)
     kint <- exp(lkint)
     kss  <- exp(lkss)

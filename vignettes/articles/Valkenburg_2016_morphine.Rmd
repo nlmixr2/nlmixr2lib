@@ -1,0 +1,332 @@
+---
+title: "Morphine, M3G and M6G after paediatric cardiac surgery (Valkenburg 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Morphine, M3G and M6G after paediatric cardiac surgery (Valkenburg 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Valkenburg_2016_morphine"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Valkenburg_2016_morphine"))$description`
+* Article: <https://doi.org/10.1097/PCC.0000000000000904>
+
+The model describes intravenous morphine and its two glucuronides in children
+aged 3 to 36 months after cardiac surgery with cardiopulmonary bypass, with and
+without Down syndrome. Morphine distributes into one peripheral compartment and
+is eliminated only by glucuronidation to M3G and M6G. The study's main finding
+was that Down syndrome did not change any PK parameter.
+
+The same cohort's oversedation analysis (Valkenburg 2020, J Clin Pharmacol)
+carries this model forward unchanged as its PK layer; see
+`modellib("Valkenburg_2020_morphine")` and its article.
+
+# Population
+
+Thirty-eight children were enrolled at Our Lady's Children's Hospital, Dublin,
+between January and November 2012: 21 with Down syndrome and 17 without
+(Table 1). Thirty-five contributed 333 arterial plasma samples (20 with and 15
+without Down syndrome). Median age at surgery was 175 days (IQR 127-272) with
+and 155 days (IQR 118-233) without Down syndrome; median weight 6.0 kg (IQR
+4.9-7.9) and 6.5 kg (IQR 5.5-7.2). The allometric functions are centred on the
+study median weight of 6.13 kg. Fifteen of the 38 children were boys. Surgery
+repaired an atrial septal defect, ventricular septal defect, atrioventricular
+septal defect or tetralogy of Fallot.
+
+Every child received a 100 ug/kg morphine loading dose after coming off bypass
+and an infusion started at 40 ug/kg/h, titrated to COMFORT-Behavior and Numeric
+Rating Scale scores with 20-40 ug/kg rescue boluses.
+
+The same information is available programmatically via
+`readModelDb("Valkenburg_2016_morphine")()$population`.
+
+# Source trace
+
+All values are from Valkenburg 2016 Table 4 ('Original Value' column; the
+parenthesised figures there are relative standard errors) unless stated.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lvc` (V1) | log(4.97) L | Table 4 'V1, L' |
+| `lvp` (V2) | log(89.4) L | Table 4 'Peripheral volume of distribution for morphine, L' |
+| `lq` (Q) | log(0.067) L/min | Table 4 'Intercompartmental clearance, L/min' |
+| `lcl_form_m3g` (CL1) | log(0.049) L/min at 6.13 kg | Table 4 'CL1 6.13kg' |
+| `lcl_form_m6g` (CL2) | log(0.0051) L/min at 6.13 kg | Table 4 'CL2 6.13kg' |
+| `e_wt_cl_form` (EXF) | 0.85 | Table 4 'EXF' |
+| `lcl_m3g` (CL3) | log(0.0086) L/min at 6.13 kg | Table 4 'CL3 6.13kg' |
+| `lcl_m6g` (CL4) | log(0.0053) L/min at 6.13 kg | Table 4 'CL4 6.13kg' |
+| `e_wt_cl_metab` (EXE) | 1.25 | Table 4 'EXE' |
+| `lvc_m3g` | log(11.8/70) L/kg, fixed | Methods (11.8 L/70 kg, from Meineke 2002); Table 4 prints 0.17 L/kg |
+| `lvc_m6g` | log(16.6/70) L/kg, fixed | Methods (16.6 L/70 kg, from Lotsch 2002); Table 4 prints 0.24 L/kg |
+| `etalvc` | 0.576 | Table 4 IIV 'V1' (variance) |
+| `etalcl_form_m3g` | 0.228 | Table 4 IIV 'CL1' (variance) |
+| `etalcl_m3g` | 0.282 | Table 4 IIV 'CL3' (variance) |
+| `propSd`, `propSd_m3g`, `propSd_m6g` | sqrt(0.209), sqrt(0.068), sqrt(0.077) | Table 4 residual variability (variances) |
+| CLn = CLn,6.13kg x (BW/6.13)^EXF or EXE | n/a | Table 4 row headers; Figure 2 |
+| `d/dt(central)`: elimination only through CL1 + CL2 | n/a | Figure 2 schematic |
+| `Cc_m3g`, `Cc_m6g` scaled by 461.4/285.3 | n/a | Inferred from Figure 3 (see Assumptions) |
+
+# Typical-child replication of Figure 3
+
+Figure 3 of Valkenburg 2016 shows morphine, M3G and M6G concentrations for a
+typical 6 kg child receiving a 100 ug/kg bolus followed by 15.4 ug/kg/h for 48
+hours. The model's time unit is minutes, so the infusion rate is given per
+minute.
+
+```{r fig3-sim}
+mod <- readModelDb("Valkenburg_2016_morphine")
+mod_typ <- rxode2::zeroRe(mod)
+# Typical-value solves over several subjects: rxode2 warns that a
+# multi-subject solve has no omega, which is the intent, so only that
+# warning is muffled.
+solve_typ <- function(model, events, ...) {
+  withCallingHandlers(
+    rxode2::rxSolve(model, events, ..., returnType = "data.frame"),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) invokeRestart("muffleWarning")
+    }
+  )
+}
+
+wt <- 6
+obs_times <- sort(unique(c(seq(0, 48 * 60, by = 10), c(5, 60, 6, 12, 24, 36, 48) * 60)))
+ev_fig3 <- rxode2::et(amt = 100 * wt, cmt = "central") |>
+  rxode2::et(amt = 15.4 * wt * 48, rate = 15.4 * wt / 60, cmt = "central") |>
+  rxode2::et(obs_times, cmt = "central") |>
+  as.data.frame() |>
+  # Three observed endpoints: observation rows name the morphine state and
+  # dvid = 1, which returns every endpoint column on each row.
+  dplyr::mutate(dvid = ifelse(evid == 0, 1L, NA_integer_), WT = wt)
+
+sim_fig3 <- rxode2::rxSolve(mod_typ, ev_fig3, returnType = "data.frame")
+```
+
+```{r fig3-plot, fig.width = 7, fig.height = 6}
+sim_fig3 |>
+  dplyr::select(time, Morphine = Cc, M3G = Cc_m3g, M6G = Cc_m6g) |>
+  tidyr::pivot_longer(-time, names_to = "analyte", values_to = "conc") |>
+  ggplot(aes(time / 60, conc)) +
+  geom_line() +
+  facet_wrap(~analyte, scales = "free_y", ncol = 2) +
+  scale_x_continuous(breaks = seq(0, 48, by = 6)) +
+  labs(
+    x = "Time (h)", y = "Concentration (ug/L)",
+    title = "Typical 6 kg child: 100 ug/kg bolus + 15.4 ug/kg/h for 48 h",
+    caption = "Replicates the solid lines of Figure 3 of Valkenburg 2016."
+  )
+```
+
+The values below were read by the maintainers from the solid lines of Figure 3
+(about +/- 5% reading error). The simulation is deterministic, so the check
+compares single values; the tolerance covers reading error only.
+
+```{r fig3-check}
+fig3 <- tibble::tribble(
+  ~analyte, ~time_h, ~figure,
+  "Morphine", 6, 16,
+  "Morphine", 24, 20,
+  "Morphine", 48, 23,
+  "M3G", 1, 250,
+  "M3G", 12, 165,
+  "M3G", 24, 180,
+  "M3G", 48, 215,
+  "M6G", 6, 26,
+  "M6G", 24, 29,
+  "M6G", 48, 35
+)
+sim_pts <- sim_fig3 |>
+  dplyr::mutate(time_h = time / 60) |>
+  dplyr::select(time_h, Morphine = Cc, M3G = Cc_m3g, M6G = Cc_m6g) |>
+  tidyr::pivot_longer(-time_h, names_to = "analyte", values_to = "model")
+fig3_cmp <- fig3 |>
+  dplyr::left_join(sim_pts, by = c("analyte", "time_h")) |>
+  dplyr::mutate(pct_diff = 100 * (model - figure) / figure)
+
+fig3_cmp |>
+  dplyr::mutate(model = signif(model, 3), pct_diff = round(pct_diff, 1)) |>
+  dplyr::rename(
+    "Analyte" = analyte, "Time (h)" = time_h,
+    "Figure 3 (ug/L)" = figure, "Model (ug/L)" = model, "% difference" = pct_diff
+  ) |>
+  knitr::kable(caption = "Typical-child concentrations: model vs. Figure 3 of Valkenburg 2016.")
+
+# A wrong volume, clearance, exponent or the missing glucuronide
+# molecular-weight factor (x 1.62) moves these points by 25% or more.
+stopifnot(!anyNA(fig3_cmp$model), max(abs(fig3_cmp$pct_diff)) < 12)
+```
+
+# Morphine clearance quoted in the Discussion
+
+The Discussion states that "for children weighing between 5.4 and 7.5 kg, the
+estimated morphine clearance was 49-64 mL/min". In this model the total
+morphine clearance is the sum of the two formation clearances.
+
+```{r cl-check}
+cl_total <- function(wt) (0.049 + 0.0051) * (wt / 6.13)^0.85 * 1000
+cl_text <- c(`5.4` = 49, `7.5` = 64)
+cl_model <- cl_total(c(5.4, 7.5))
+knitr::kable(
+  data.frame(
+    "Weight (kg)" = c(5.4, 7.5), "Discussion (mL/min)" = unname(cl_text),
+    "Model (mL/min)" = round(cl_model, 1), check.names = FALSE
+  ),
+  caption = "Total morphine clearance (CL1 + CL2)."
+)
+stopifnot(all(abs(cl_model - cl_text) < 1))
+```
+
+# Virtual cohort and VPC
+
+Original observed data are not publicly available. A cohort of 200 children was
+drawn with log-normal body weights centred on the 6.13 kg study median (log-SD
+0.38, which reproduces the Table 1 interquartile ranges of about 5-8 kg),
+truncated to the 3.6-12.9 kg range reported for the same children in
+Valkenburg 2020. Each child received the protocol starting regimen: a
+100 ug/kg loading dose and 40 ug/kg/h for 24 hours, with no rescue boluses.
+
+```{r cohort}
+rxode2::rxSetSeed(2016)
+n_sub <- 200
+wts <- exp(rnorm(n_sub * 3, log(6.13), 0.38))
+wts <- wts[wts >= 3.6 & wts <= 12.9][seq_len(n_sub)]
+cohort <- data.frame(id = seq_len(n_sub), WT = wts)
+
+grid <- sort(unique(c(seq(0, 24 * 60, by = 15), 5, 10)))
+ev_vpc <- dplyr::bind_rows(
+  cohort |> dplyr::mutate(time = 0, amt = 100 * WT, rate = 0, evid = 1L, cmt = "central"),
+  cohort |> dplyr::mutate(time = 0, amt = 40 * WT * 24, rate = 40 * WT / 60, evid = 1L, cmt = "central"),
+  tidyr::crossing(cohort, time = grid) |>
+    dplyr::mutate(amt = 0, rate = 0, evid = 0L, cmt = "central", dvid = 1L)
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_vpc <- rxode2::rxSolve(mod, ev_vpc, returnType = "data.frame")
+```
+
+```{r vpc-plot, fig.width = 7, fig.height = 6}
+sim_vpc |>
+  dplyr::select(id, time, Morphine = Cc, M3G = Cc_m3g, M6G = Cc_m6g) |>
+  tidyr::pivot_longer(c(Morphine, M3G, M6G), names_to = "analyte", values_to = "conc") |>
+  dplyr::group_by(analyte, time) |>
+  dplyr::summarise(
+    Q025 = quantile(conc, 0.025), Q50 = median(conc), Q975 = quantile(conc, 0.975),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time / 60, Q50)) +
+  geom_ribbon(aes(ymin = Q025, ymax = Q975), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~analyte, scales = "free_y", ncol = 2) +
+  labs(
+    x = "Time (h)", y = "Concentration (ug/L)",
+    title = "200 children: 100 ug/kg + 40 ug/kg/h, median and 95% interval",
+    caption = "Population prediction without residual error."
+  )
+```
+
+# PKNCA validation
+
+A single 100 ug/kg intravenous bolus is given to typical children of 5.4, 6.13
+and 7.5 kg and followed for 10 days (about six terminal half-lives). The
+observed clearance `cl.obs = dose / AUC0-inf` must equal the sum of the two
+formation clearances, which the Discussion quotes as 49 and 64 mL/min at 5.4
+and 7.5 kg.
+
+```{r pknca}
+nca_wt <- c(5.4, 6.13, 7.5)
+nca_grid <- sort(unique(c(0, 2, 5, 10, 20, 30, 45, 60, 90, seq(120, 14400, by = 60))))
+ev_nca <- dplyr::bind_rows(
+  data.frame(id = seq_along(nca_wt), WT = nca_wt, time = 0, amt = 100 * nca_wt, evid = 1L, cmt = "central"),
+  tidyr::crossing(data.frame(id = seq_along(nca_wt), WT = nca_wt), time = nca_grid) |>
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "central", dvid = 1L)
+) |>
+  dplyr::mutate(treatment = paste0(WT, " kg")) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_nca <- solve_typ(mod_typ, ev_nca, keep = "treatment", atol = 1e-10, rtol = 1e-10) |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+# The bolus is given at time 0, so the time-0 row is the post-dose
+# concentration (dose / V1); PKNCA uses it as C0.
+sim_nca <- sim_nca |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(
+  ev_nca |> dplyr::filter(evid == 1) |> dplyr::select(id, time, amt, treatment),
+  amt ~ time | treatment + id,
+  route = "intravascular"
+)
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, aucinf.obs = TRUE,
+                        half.life = TRUE, cl.obs = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+# Discussion values converted to L/min (ug / (ug/L * min)).
+published <- data.frame(treatment = c("5.4 kg", "7.5 kg"), cl.obs = c(0.049, 0.064))
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res, reference = published, by = "treatment",
+  params = "cl.obs", units = c(cl.obs = "L/min"), tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Morphine clearance: PKNCA on the simulated bolus vs. the Discussion.")
+
+nca_cl <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD == "cl.obs") |>
+  dplyr::mutate(expected = cl_total(as.numeric(sub(" kg", "", treatment))) / 1000)
+# Most of the AUC is observed and the log-linear tail is extrapolated, so
+# dose / AUC0-inf reproduces the structural clearance to within the
+# trapezoid and extrapolation error.
+stopifnot(nrow(nca_cl) == 3, max(abs(nca_cl$PPORRES / nca_cl$expected - 1)) < 0.02)
+```
+
+```{r pknca-table}
+as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "aucinf.obs", "half.life")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(half.life = half.life / 60) |>
+  dplyr::rename(
+    "Weight" = treatment, "Cmax (ng/mL)" = cmax,
+    "AUC0-inf (ng*min/mL)" = aucinf.obs, "Terminal half-life (h)" = half.life
+  ) |>
+  knitr::kable(digits = 1, caption = "PKNCA results, typical child, 100 ug/kg bolus.")
+```
+
+# Assumptions and deviations
+
+- **Metabolite concentration units.** Neither the paper nor its supplement
+  states whether the glucuronides were modelled in molar or mass units. The
+  ODE states carry morphine-mass equivalents and the outputs are multiplied by
+  461.4/285.3 (glucuronide over morphine molecular weight) to give glucuronide
+  mass per litre. The maintainers chose this because only this form reproduces
+  Figure 3: without the factor, the typical M3G and M6G concentrations are 38%
+  lower than the published curves; with it they agree to within the reading
+  error of the figure (table above).
+- **Residual error form.** Table 4 gives one variance per analyte without
+  saying whether the error is proportional, exponential or additive. Variances
+  of 0.07-0.21 are only meaningful on a relative scale, so each is encoded as a
+  proportional SD equal to the square root of the variance.
+- **Metabolite volumes.** The Methods fix them to 11.8 L/70 kg and 16.6 L/70 kg
+  from the literature; Table 4 prints the rounded 0.17 and 0.24 L/kg. The
+  unrounded Methods values are used (0.8% and 1.3% higher).
+- **No IIV on CL2, CL4, V2 or Q**, as in Table 4. The IIV on the M3G formation
+  clearance (CL1) is not applied to the M6G formation clearance (CL2), because
+  Table 4 reports it for CL1 only.
+- **Virtual cohort.** Body weights for the VPC are an assumption (log-normal
+  around the study median, truncated to the reported range); the paper does not
+  report a weight distribution beyond medians and interquartile ranges.
+- **Down syndrome, age and sex** were tested and not retained; they are
+  documented as excluded covariates in the model file.
+- No erratum or correction notice was found for this article (Crossref and
+  Europe PMC, checked 2026-11-30).

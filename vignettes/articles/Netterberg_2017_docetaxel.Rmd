@@ -22,7 +22,7 @@ library(ggplot2)
 * Description: `r rxode2::rxode(readModelDb("Netterberg_2017_docetaxel"))$description`
 * Article: [Netterberg 2017, *Cancer Chemother Pharmacol*](https://doi.org/10.1007/s00280-017-3366-x)
 * DDMORE Foundation Model Repository entry: [DDMODEL00000224](https://repository.ddmore.eu/model/DDMODEL00000224)
-* Parameter source publication: Kloft C, Wallin J, Henningsson A, Chatelut E, Karlsson MO. *Population pharmacokinetic-pharmacodynamic model for neutropenia with patient subgroup identification: comparison across anticancer drugs.* (cited by name in the bundle's `.mod`; full citation not on disk in this worktree).
+* Parameter source publication: Kloft C, Wallin J, Henningsson A, Chatelut E, Karlsson MO. *Population pharmacokinetic-pharmacodynamic model for neutropenia with patient subgroup identification: comparison across anticancer drugs.* (cited by name in the bundle's `.mod`; full citation not available).
 
 This is a **PD-only Friberg-style myelosuppression model** for docetaxel-induced neutropenia. Docetaxel pharmacokinetics enter as a time-varying covariate column (`CP_MGL`, in mg/L); they are not modelled here. Users couple this PD layer with any docetaxel popPK simulation (typically Bruno 1996 / 1998) by supplying a `CP_MGL` trajectory at every event row.
 
@@ -36,13 +36,13 @@ The bundle for `DDMODEL00000224` ships:
 * `Model_Accommodations.txt` — notes the deviations between the bundle and Kloft 2006 publication (see *Errata* below).
 * `DDMODEL00000224.rdf` — RDF metadata. Confirms model purpose `pkpd_0000036` (myelosuppression PD) and research stage.
 
-The bundle does **not** ship an `Output_real_*.lst` (i.e., a refit on the original Kloft 2006 cohort data is not part of this DDMORE entry). Parameter values in the model file therefore inherit directly from the publication-fixed `$THETA` block. Neither Netterberg 2017 nor Kloft 2006 PDF is on disk in this worktree, so a side-by-side parameter-table comparison against the published values was not performed; see *Errata*.
+The bundle does **not** ship an `Output_real_*.lst` (i.e., a refit on the original Kloft 2006 cohort data is not part of this DDMORE entry). Parameter values in the model file therefore inherit directly from the publication-fixed `$THETA` block. Neither the Netterberg 2017 nor the Kloft 2006 PDF was available when this model was built, so a side-by-side parameter-table comparison against the published values was not performed; see *Errata*.
 
 # Population
 
 The Kloft 2006 source analysis pools data from multiple anticancer drugs (docetaxel, paclitaxel, etoposide, CPT-11, vinflunine) into a Friberg-family myelosuppression analysis, with drug-specific parameter sets reported per drug. The DDMODEL00000224 bundle implements only the docetaxel parameter set; Netterberg 2017 reuses this docetaxel model unchanged to evaluate ANC-prediction methodology under frequent-monitoring scenarios (nadir, time-to-baseline-recovery, time-to-different-neutropenic-grade).
 
-Detailed population demographic information (n_subjects, age, weight, sex, race) is not reproduced in the DDMORE bundle and the Netterberg 2017 / Kloft 2006 publication PDFs are not on disk in this worktree. The bundle's `Simulated_myelosuppression_dailyANC.csv` represents a single virtual subject and is a regression-style smoke test, not a representative cohort. The same machine-readable metadata is available as `readModelDb("Netterberg_2017_docetaxel")$population`.
+Detailed population demographic information (n_subjects, age, weight, sex, race) is not reproduced in the DDMORE bundle and the Netterberg 2017 / Kloft 2006 publication PDFs were not available when this model was built. The bundle's `Simulated_myelosuppression_dailyANC.csv` represents a single virtual subject and is a regression-style smoke test, not a representative cohort. The same machine-readable metadata is available as `readModelDb("Netterberg_2017_docetaxel")$population`.
 
 # Source trace
 
@@ -69,7 +69,7 @@ The per-parameter origin is recorded as an in-file comment next to each `ini()` 
 | Linear drug effect `(1 - SL * CP_MGL)` | n/a | `.mod` $DES `DRUG = SL*CP` and `DADT(2) = K*A(2)*(1-DRUG)*(BA/A(1))**PO - K*A(2)` |
 | Composite covariate factor BACOV | n/a | `.mod` $PK `BACOV = (1 + BASEX) * (1 + BAPERF) * (1 + BAPC) * (1 + BAAAG)` |
 
-# F.2 self-consistency: bundle simulated dataset reproduction
+# Self-consistency: bundle simulated dataset reproduction
 
 Validation strategy: re-simulate the bundle's `Simulated_myelosuppression_dailyANC.csv` event trajectory with the nlmixr2 model (typical-value, no IIV, no residual-error noise), and compare the resulting ANC trajectory point-by-point against the bundle's simulated `DV` column (which is `LOG(ANC)` with simulation noise added per the `.mod`'s `Y = LOG(F) + W*EPS(1)`).
 
@@ -77,12 +77,12 @@ Validation strategy: re-simulate the bundle's `Simulated_myelosuppression_dailyA
 mod <- readModelDb("Netterberg_2017_docetaxel")
 mod_typical <- rxode2::zeroRe(mod)
 
-# Bundle path on this worktree's host. The bundle is in the
-# mab_human_consensus literature directory; the file is not redistributed
-# inside the package, so the chunk is rendered conditionally on the file
-# being present.
-bundle_path <- "/home/bill/github/mab_human_consensus/literature/from_people/ddmore/ddmore_scraping/224/Simulated_myelosuppression_dailyANC.csv"
-bundle_present <- file.exists(bundle_path)
+# The DDMORE bundle is not redistributed inside the package. Maintainers who
+# hold a copy point NLMIXR2LIB_LITERATURE_DIR at it; otherwise the chunks that
+# need the file are skipped.
+bundle_path <- file.path(Sys.getenv("NLMIXR2LIB_LITERATURE_DIR", ""),
+                         "ddmore_scraping/224/Simulated_myelosuppression_dailyANC.csv")
+bundle_present <- nzchar(Sys.getenv("NLMIXR2LIB_LITERATURE_DIR", "")) && file.exists(bundle_path)
 ```
 
 ```{r f2_run, eval = bundle_present}
@@ -115,7 +115,7 @@ bundle_obs <- csv |>
 compare <- bundle_obs |> left_join(sim, by = "TIME")
 ```
 
-```{r f2_plot, eval = bundle_present, fig.cap = "F.2 self-consistency: nlmixr2 typical-value ANC (line) vs bundle simulated DV = exp(LOG(F) + W*EPS(1)) (points). Two docetaxel cycles in the bundle's 1-subject regression dataset; covariates SEXF=1, ECOG_GE1=1, PRIOR_ANTICANCER=1, AAG=2.54 g/L."}
+```{r f2_plot, eval = bundle_present, fig.cap = "Self-consistency: nlmixr2 typical-value ANC (line) vs bundle simulated DV = exp(LOG(F) + W*EPS(1)) (points). Two docetaxel cycles in the bundle's 1-subject regression dataset; covariates SEXF=1, ECOG_GE1=1, PRIOR_ANTICANCER=1, AAG=2.54 g/L."}
 ggplot() +
   geom_line(data = sim, aes(TIME, ANC), colour = "steelblue", linewidth = 0.8) +
   geom_point(data = bundle_obs, aes(TIME, ANC_obs),
@@ -147,28 +147,29 @@ The baseline-ANC sanity check confirms numerical agreement between the model's c
 
 # Mechanistic sanity: virtual cohort
 
-Because the source PDFs are not on disk and the bundle's CSV is a 1-subject regression dataset, validation extends to a synthetic 200-subject virtual cohort that exercises the full covariate-and-IIV machinery on a typical docetaxel infusion cycle. The cohort and the synthetic exposure curve serve a mechanistic-sanity role, not a quantitative cross-check against published trial data.
+Because the source PDFs were not available when this model was built and the bundle's CSV is a 1-subject regression dataset, validation extends to a synthetic 200-subject virtual cohort that exercises the full covariate-and-IIV machinery on a typical docetaxel infusion cycle. The cohort, driven by the bundle's docetaxel exposure curve, serves a mechanistic-sanity role, not a quantitative cross-check against published trial data.
 
 ```{r virtual_cohort}
 set.seed(20260506)
 
 n_sub <- 200L
 
-# Synthetic Bruno-style docetaxel exposure curve - 100 mg/m^2 IV over 1 h,
-# triexponential decay scaled to the bundle's peak Cmax ~3 mg/L. The exact
-# functional form mirrors the bundle's CSV, which already encodes a
-# Bruno-style trajectory.
+# Docetaxel exposure for one cycle: the CP column (mg/L) of the bundle's
+# Simulated_myelosuppression_dailyANC.csv, i.e. the docetaxel trajectory the
+# bundle feeds this PD model (Cmax 2.97 mg/L at the end of infusion, terminal
+# half-life ~11.7 h, zero from 72 h). Linear between records; every record time
+# is also an event row and the solve interpolates CP_MGL linearly, so the
+# model sees exactly this curve.
+cp_knots <- data.frame(
+  time   = c(0, 0.22, 0.44, 0.89, 1.33, 1.42, 1.52, 1.61, 1.66, 2, 2.33,
+             13, 24.7, 36.3, 48, 59.7, 72),
+  CP_MGL = c(0, 2.01, 2.55, 2.86, 2.97, 1.79, 1.15, 0.794, 0.665, 0.292, 0.17,
+             0.034, 0.017, 0.008, 0.004, 0.002, 0)
+)
 docetaxel_cp <- function(time_h) {
-  # Constant 3 mg/L during the 1-h infusion, then triexp with Cmax 3 mg/L
-  # at end of infusion and ~tail half-lives of 4 h / 36 h (typical docetaxel
-  # mean residence times). Set to 0 outside the cycle window of 504 h.
-  cp <- ifelse(time_h <= 1,
-               3 * time_h,        # linear ramp during 1-h infusion
-               3 * (0.4 * exp(-log(2) * (time_h - 1) / 0.5) +
-                    0.4 * exp(-log(2) * (time_h - 1) / 4) +
-                    0.2 * exp(-log(2) * (time_h - 1) / 36)))
-  ifelse(time_h <= 504, cp, 0)
+  approx(cp_knots$time, cp_knots$CP_MGL, xout = time_h, rule = 2)$y
 }
+trapz <- function(x, y) sum(diff(x) * (head(y, -1) + tail(y, -1)) / 2)
 
 # Covariate distribution loosely calibrated against the typical Kloft 2006
 # / Netterberg 2017 cancer-cohort demographics: ~50% female, ~30% with ECOG
@@ -183,7 +184,12 @@ subjects <- tibble(
   AAG              = exp(rnorm(n_sub, mean = log(1.34), sd = 0.40))
 )
 
-obs_times <- seq(0, 504, by = 6)  # ~3 weeks, every 6 h - enough to resolve nadir
+# ~3 weeks every 6 h (resolves the nadir) plus the exposure record times.
+obs_times <- sort(unique(c(seq(0, 504, by = 6), cp_knots$time)))
+
+# The event grid carries the whole exposure: its AUC equals the bundle curve's.
+auc_cp <- trapz(cp_knots$time, cp_knots$CP_MGL)
+stopifnot(isTRUE(all.equal(trapz(obs_times, docetaxel_cp(obs_times)), auc_cp)))
 
 events <- subjects |>
   tidyr::crossing(time = obs_times) |>
@@ -192,36 +198,36 @@ events <- subjects |>
   rename(ID = id, TIME = time)
 ```
 
+The exposure curve's AUC is `r sprintf("%.2f", auc_cp)` mg.h/L.
+
 ```{r virtual_simulate}
-sim_cohort <- rxode2::rxSolve(mod, events) |>
+sim_cohort <- rxode2::rxSolve(mod, events, covsInterpolation = "linear") |>
   as.data.frame()
 ```
 
 ```{r mechanistic_summary}
 # Per-subject summaries: baseline (TIME = 0), nadir (deepest ANC), time to
 # nadir, time to recovery to >= baseline, and minimum percent-of-baseline.
-# A small minority of IIV draws may produce extreme proliferation-feedback
-# excursions (the linear (1 - SL * CP_MGL) drug effect is unbounded above);
-# filter those out before summarizing.
+# The Friberg chain keeps every state positive, so every subject's ANC
+# trajectory must be finite and positive; none is dropped.
+stopifnot(all(is.finite(sim_cohort$ANC)), all(sim_cohort$ANC > 0))
 mech <- sim_cohort |>
   group_by(id) |>
   summarise(
     baseline    = ANC[time == 0],
-    nadir       = min(ANC, na.rm = TRUE),
+    nadir       = min(ANC),
     nadir_time  = time[which.min(ANC)],
-    finite_traj = all(is.finite(ANC)) && all(ANC > 0),
     .groups     = "drop"
   ) |>
   mutate(
     pct_of_base = nadir / baseline * 100
-  ) |>
-  filter(finite_traj)
+  )
 
 n_finite <- nrow(mech)
 
 # Add the recovery flag as a per-subject lookup against the trajectory.
 recovered_per_id <- sim_cohort |>
-  filter(is.finite(ANC), id %in% mech$id) |>
+  filter(id %in% mech$id) |>
   left_join(mech |> select(id, baseline, nadir_time), by = "id") |>
   group_by(id) |>
   summarise(recovered = any(time > nadir_time & ANC >= baseline),
@@ -248,7 +254,7 @@ mech_summary <- mech |>
 knitr::kable(mech_summary, caption = "Virtual-cohort mechanistic summary (n = 200, 100 mg/m^2 IV docetaxel cycle).")
 ```
 
-```{r virtual_plot, fig.cap = "Virtual-cohort ANC trajectory: typical Friberg myelosuppression-and-recovery shape after a single 100 mg/m^2 IV docetaxel infusion. Median (solid) with 5-95th percentile band (shaded) over 200 simulated subjects (subjects with non-finite trajectories from extreme IIV draws are excluded). The horizontal dashed line marks ANC = 0.5 x 10^9 cells/L (Grade 4 neutropenia threshold)."}
+```{r virtual_plot, fig.cap = "Virtual-cohort ANC trajectory: typical Friberg myelosuppression-and-recovery shape after a single 100 mg/m^2 IV docetaxel infusion. Median (solid) with 5-95th percentile band (shaded) over 200 simulated subjects. The horizontal dashed line marks ANC = 0.5 x 10^9 cells/L (Grade 4 neutropenia threshold)."}
 sim_cohort |>
   filter(id %in% mech$id) |>
   group_by(time) |>
@@ -285,17 +291,17 @@ sim_cohort |>
        title = "Median ANC trajectory stratified by AAG quartile")
 ```
 
-The mechanistic-sanity panel reproduces the canonical chemotherapy-induced myelosuppression shape: a 24-48 h lag while transit pools propagate the drug effect, a deep nadir at days 7-10 with median ~80% reduction from baseline, and full recovery to baseline within ~3 weeks (the standard docetaxel cycle length). The AAG-stratified panel shows the published direction-of-effect: high-AAG subjects start at a higher baseline (the Kloft 2006 high-AAG slope `+0.495 / (g/L)` above the 1.34 g/L breakpoint dominates the BACOV factor) and show a relatively shallower percentage drop at nadir.
+The mechanistic-sanity panel reproduces the canonical chemotherapy-induced myelosuppression shape: a 24-48 h lag while transit pools propagate the drug effect, a deep nadir at a median of day `r sprintf("%.1f", median(mech$nadir_time) / 24)` with a median `r sprintf("%.0f", 100 - median(mech$pct_of_base))`% reduction from baseline, and recovery to baseline within ~3 weeks (the standard docetaxel cycle length) in `r sprintf("%.0f", mean(mech$recovered) * 100)`% of subjects. The AAG-stratified panel shows the published direction-of-effect: high-AAG subjects start at a higher baseline (the Kloft 2006 high-AAG slope `+0.495 / (g/L)` above the 1.34 g/L breakpoint dominates the BACOV factor) and show a relatively shallower percentage drop at nadir.
 
 # Why no PKNCA section
 
-PKNCA is a non-compartmental-analysis library for plasma-concentration-time data. The Netterberg 2017 / Kloft 2006 model has no concentration output - its observation variable is `ANC` (an absolute neutrophil count, units of 10^9 cells/L), not a drug concentration. Standard PK NCA parameters (Cmax, AUC, half-life) do not apply. Validation here is limited to the F.2 self-consistency check above and the mechanistic-sanity virtual cohort.
+PKNCA is a non-compartmental-analysis library for plasma-concentration-time data. The Netterberg 2017 / Kloft 2006 model has no concentration output - its observation variable is `ANC` (an absolute neutrophil count, units of 10^9 cells/L), not a drug concentration. Standard PK NCA parameters (Cmax, AUC, half-life) do not apply. Validation here is limited to the self-consistency check above and the mechanistic-sanity virtual cohort.
 
 A future companion vignette could pair this PD model with a docetaxel popPK upstream (e.g., a Bruno 1996 / 1998 model) and run PKNCA on the docetaxel concentration trajectory only. That coupling is outside the scope of `DDMODEL00000224` / Netterberg 2017 and is documented as a forward-looking note rather than a validation gap.
 
 # Assumptions and deviations / Errata
 
-- **Parameter values are publication-fixed literature constants, not refitted estimates.** The bundle's NM-TRAN `.mod` annotates `$THETA` / `$OMEGA` / `$SIGMA` as `; ... according to Kloft et al., 2006` and uses `$ESTIMATION ... MAXEVALS=0` (no re-fit). The accompanying `Output_simulated_*.lst` reaches the same point values trivially because `MAXEVALS=0` runs an evaluation step only. Neither Netterberg 2017 nor Kloft 2006 publication PDF is on disk in this worktree, so a side-by-side parameter-table comparison against the original published values was not performed.
+- **Parameter values are publication-fixed literature constants, not refitted estimates.** The bundle's NM-TRAN `.mod` annotates `$THETA` / `$OMEGA` / `$SIGMA` as `; ... according to Kloft et al., 2006` and uses `$ESTIMATION ... MAXEVALS=0` (no re-fit). The accompanying `Output_simulated_*.lst` reaches the same point values trivially because `MAXEVALS=0` runs an evaluation step only. Neither the Netterberg 2017 nor the Kloft 2006 publication PDF was available when this model was built, so a side-by-side parameter-table comparison against the original published values was not performed.
 
 - **Bundle deviation from publication: gamma (PO) IIV fixed to zero.** Per `Model_Accommodations.txt`: "the OMEGA related to the gamma parameter was set to 0 here (estimated to 0.0216452 in the original publication)". The model file therefore omits any IIV term on `lpo`, matching the bundle. This makes the feedback exponent strictly population-level in the nlmixr2 implementation.
 
@@ -307,7 +313,7 @@ A future companion vignette could pair this PD model with a docetaxel popPK upst
 
 - **Observation-variable naming deviation.** The model's observation is `ANC` (absolute neutrophil count, units 10^9 cells/L), not the canonical `Cc`. `checkModelConventions()` flags this single-output deviation; the deviation is justified because `Cc` connotes a drug *concentration*, which is structurally absent from this PD-only model. Calling it `Cc` would be misleading and would conflict with the upstream-PK `CP_MGL` covariate column.
 
-- **`PRIOR_ANTICANCER` covariate scope.** The Kloft 2006 source `.mod` describes the `PC` covariate only as "Previous anticancer therapy (categorical)". The exact set of prior modalities counted (cytotoxic chemotherapy, radiotherapy, surgery, hormonal, targeted, immunotherapy) is not specified in any on-disk source. The canonical register entry conservatively interprets `PRIOR_ANTICANCER` as covering any prior anticancer modality; per-subject datasets must respect this broad encoding. If a future paper distinguishes (e.g.) "prior cytotoxic chemotherapy only", a parallel canonical (`PRIOR_CHEMO` / `LINE_1L` flipped) should be registered rather than overloading `PRIOR_ANTICANCER`.
+- **`PRIOR_ANTICANCER` covariate scope.** The Kloft 2006 source `.mod` describes the `PC` covariate only as "Previous anticancer therapy (categorical)". The exact set of prior modalities counted (cytotoxic chemotherapy, radiotherapy, surgery, hormonal, targeted, immunotherapy) is not specified in any source available when this model was built. The canonical register entry conservatively interprets `PRIOR_ANTICANCER` as covering any prior anticancer modality; per-subject datasets must respect this broad encoding. If a future paper distinguishes (e.g.) "prior cytotoxic chemotherapy only", a parallel canonical (`PRIOR_CHEMO` / `LINE_1L` flipped) should be registered rather than overloading `PRIOR_ANTICANCER`.
 
 - **AAG breakpoint.** The piecewise-linear AAG effect on baseline ANC uses the Kloft 2006 breakpoint of 1.34 g/L (the source-cohort median). Future analyses on different patient populations may have different median AAG values; the breakpoint here is hard-coded to match Kloft 2006 / DDMODEL00000224. Document the per-paper breakpoint when adding similar models.
 

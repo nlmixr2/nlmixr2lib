@@ -1,0 +1,553 @@
+---
+title: "Everolimus model-informed precision dosing (Zwart 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Everolimus model-informed precision dosing (Zwart 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Zwart_2021_everolimus_model1"))$reference`
+* Article: <https://doi.org/10.1007/s40262-020-00925-8> (open access, PMC7862213)
+* Supplement: Electronic Supplementary Material 4 (Table S1, parameter
+  estimates of Models 1-3) and 5 (NONMEM code of Models 1-3).
+
+Zwart et al. externally validated a mechanistic everolimus population PK
+model in 173 renal transplant recipients and assessed it for model-informed
+precision dosing (MIPD). They report three versions of the model, each with
+its parameter estimates on the original development dataset (Table S1) and
+its NONMEM code (ESM 5):
+
+| Package model | Paper | What changes |
+|---|---|---|
+| `Zwart_2021_everolimus_model1` | Model 1 | Full model: allometric scaling to fat-free mass, liver volume from body surface area and age, between-occasion variability (IOV) on the mean absorption time |
+| `Zwart_2021_everolimus_model2` | Model 2 | Model 1 without allometric scaling (liver volume fixed at 1.55 L), refitted |
+| `Zwart_2021_everolimus_model3` | Model 3 | Model 2 without the IOV on the mean absorption time, all other parameters re-estimated |
+
+```{r descriptions, results = "asis"}
+for (m in paste0("Zwart_2021_everolimus_model", 1:3)) {
+  cat("* `", m, "`: ", rxode2::rxode(readModelDb(m))$description, "\n", sep = "")
+}
+```
+
+# Population
+
+All three models were estimated on the development dataset of ter Heine
+2018: rich PK data from 126 adults treated with everolimus for prophylaxis of
+renal allograft rejection, metastatic thyroid cancer or breast cancer
+(Methods, "Description of the Pharmacokinetic Model"). That cohort is
+described in ter Heine 2018 and in the packaged `TerHeine_2018_everolimus`
+model.
+
+The external-validation cohort (Table 1) comprised 173 adult renal
+transplant recipients treated at Leiden University Medical Center between
+July 2014 and June 2019: 64.2% male, mean age 52.2 years (19.6-79.0), height
+174 cm (154-198), weight 76.8 kg (44.0-111), haematocrit 0.361 (0.213-0.537),
+2.77 years after transplantation on average (0.01-32.3), everolimus 1.55 mg
+twice daily on average (0.5-5.0). Prednisolone was co-administered in 93.6%
+(54.3% of those at >= 20 mg/day) and tacrolimus in 72.8%. The cohort
+contributed 4123 whole-blood concentrations: 2933 troughs and short curves
+sampled at about 1-6 h after the dose.
+
+```{r population}
+str(readModelDb("Zwart_2021_everolimus_model1")()$population)
+```
+
+# Model structure
+
+The three models share one structure (ESM 5; Methods Eqs. 1-3). All PK
+parameters are plasma parameters.
+
+* Absorption: depot plus four transit compartments, all at
+  `ktr = 5 / MAT` (`KA = 5/MAT` in the code), with no bioavailability term
+  (`F1 = 1`).
+* The last transit compartment empties into a physiological liver
+  compartment of volume `VL`. Hepatic plasma flow is `QHP = QH * (1 - Ht)`,
+  hepatic extraction `EH = fu * CLint / (QHP + fu * CLint)` and hepatic
+  clearance `CLH = EH * QHP`. The liver loses `CLH / VL` to elimination and
+  `QHP * (1 - EH) / VL` to the central compartment, and receives `QHP / V3`
+  back from it. First-pass loss therefore arises from the liver compartment
+  itself, not from an `F` term.
+* Central (`V3`) and peripheral (`V4`) plasma compartments exchange through
+  `Q`.
+* High-dose prednisolone multiplies `CLint` by `THETA(6)`.
+* Whole blood (Eqs. 1-2): `Crb = Bmax * Cp / (Kd + Cp) + Kns * Cp`,
+  `Cwb = Ht * Crb + (1 - Ht) * Cp`, and the haematocrit-normalised
+  concentration (Eq. 3) `Cwb,corr = 0.38 * Crb + (1 - 0.38) * Cp`. These
+  are `Cblood` and `Cblood_corr` in the package models; `Cc` is the plasma
+  concentration.
+* Residual error: `Y = LOG(CBL) + ERR(1)`, i.e. additive on the log
+  whole-blood concentration, `Cblood ~ lnorm(expSd)`.
+
+Model 1 additionally computes fat-free mass (Janmahasatian) from weight,
+height and sex, scales `CLint`, `QH` and `Q` by `(FFM / 57.18)^0.75` and `V3`,
+`V4` by `FFM / 57.18`, and computes the liver volume as
+`VL = 0.822 * BSA^(1.108 * AGE^-0.022)` with the DuBois body surface area.
+
+# Source trace
+
+Every structural value is in both Table S1 and the FIX `$THETA` block of
+ESM 5; every variance is the `$OMEGA` / `$SIGMA` value of ESM 5, whose square
+root Table S1 prints as a percentage.
+
+| Parameter | Model 1 | Model 2 | Model 3 | Source |
+|---|---|---|---|---|
+| `MAT` (h) | 0.458 | 0.504 | 0.549 | Table S1; ESM 5 THETA(1) |
+| `CLint` (L/h) | 347 | 318 | 322 | Table S1; ESM 5 THETA(2) |
+| `V3` = `vc` (L) | 198 | 186 | 266 | Table S1; ESM 5 THETA(3) |
+| `Q` (L/h) | 86.9 | 84.3 | 79.5 | Table S1; ESM 5 THETA(4) |
+| `V4` = `vp` (L) | 583 | 554 | 519 | Table S1; ESM 5 THETA(5) |
+| High-dose prednisolone on `CLint` | x 1.28 | x 1.38 | x 1.44 | Table S1 (28/38/44%); ESM 5 THETA(6) |
+| `QH` (L/h) | 90 FIX | 90 FIX | 90 FIX | Table S1; ESM 5 `QH=90` |
+| `VL` (L) | from BSA and age | 1.55 FIX | 1.55 FIX | ESM 5 `$PK` |
+| `fu` | 0.27 FIX | 0.27 FIX | 0.27 FIX | ESM 5 `FU=0.27*EXP(ETA(5))` |
+| `Bmax`, `Kd` (mg/L), `Kns` | 0.96425, 0.09195, 0.15336 | same | same | ESM 5 `$DES` / `$ERROR` |
+| omega^2 `CLint` | 0.114 (33.8%) | 0.125 (35.4%) | 0.118 (34.4%) | ESM 5 `$OMEGA`; Table S1 |
+| omega^2 `V3` | 0.132 (36.3%) | 0.121 (34.8%) | 0.401 (63.3%) | ESM 5 `$OMEGA`; Table S1 |
+| omega^2 `fu` | 0.0009 FIX (3%) | same | same | ESM 5 `$OMEGA`; Table S1 |
+| IOV omega^2 `MAT` | 1.06 (103%) | 0.978 (98.9%) | 0 FIX (omitted) | ESM 5 `$OMEGA BLOCK(1)` + `SAME`; Table S1 |
+| sigma^2 (log scale) | 0.0313 (17.7%) | 0.0317 (17.8%) | 0.0957 (30.9%) | ESM 5 `$SIGMA`; Table S1 |
+| Fat-free mass, allometry | Janmahasatian, ref. 57.18 kg | none | none | ESM 5 Model 1 `$PK`; Table S1 footnote a |
+| Eqs. 1-3 (binding, whole blood, Ht 0.38) | `Crb`, `Cblood`, `Cblood_corr` | same | same | Methods Eqs. 1-3; ESM 5 `$ERROR` |
+
+The ini() blocks as packaged:
+
+```{r ini}
+for (m in paste0("Zwart_2021_everolimus_model", 1:3)) {
+  ui <- rxode2::rxode(readModelDb(m))
+  cat("\n", m, "\n", sep = "")
+  print(ui$iniDf[, c("name", "est", "fix")], row.names = FALSE)
+}
+```
+
+The IOV variances are written as literals, and `iniDf` stores exactly the
+ESM 5 values. The models solve their explicit ODEs rather than an analytic
+linear-compartment shortcut.
+
+```{r ini-check}
+ini_est <- function(m, nm) {
+  d <- rxode2::rxode(readModelDb(m))$iniDf
+  d$est[d$name == nm]
+}
+stopifnot(
+  ini_est("Zwart_2021_everolimus_model1", "etaiov_mat_1") == 1.06,
+  ini_est("Zwart_2021_everolimus_model1", "etaiov_mat_2") == 1.06,
+  ini_est("Zwart_2021_everolimus_model2", "etaiov_mat_1") == 0.978,
+  ini_est("Zwart_2021_everolimus_model3", "etalvc") == 0.401,
+  all(vapply(
+    paste0("Zwart_2021_everolimus_model", 1:3),
+    function(m) is.null(rxode2::rxode(readModelDb(m))$linCmt),
+    logical(1)
+  ))
+)
+```
+
+# Typical-value steady state
+
+The typical patient below takes 1.5 mg twice daily (close to the cohort mean
+of 1.55 mg) to steady state at the cohort-mean haematocrit of 36.1%, with or
+without high-dose prednisolone. For Model 1 the patient is the allometric
+reference, a 70 kg, 1.80 m man (fat-free mass 57.2 kg), aged 50 years. The
+last dosing interval is shown.
+
+An `evid = 2` record with `OCC = 2` closes each subject: rxode2 only expands
+an occasion-level random effect when some subject has two occasion levels.
+It falls after the last observation and changes nothing that is reported.
+
+```{r typical}
+tau <- 12
+n_dose <- 20
+t_last <- (n_dose - 1) * tau
+dose_mg <- 1.5
+
+make_typical <- function(id, pred_dose, hct = 36.1) {
+  dplyr::bind_rows(
+    data.frame(time = (0:(n_dose - 1)) * tau, evid = 1, amt = dose_mg, cmt = "depot"),
+    data.frame(time = t_last + seq(0, tau, by = 0.05), evid = 0, amt = 0, cmt = "central"),
+    data.frame(time = n_dose * tau + 1, evid = 2, amt = 0, cmt = "central")
+  ) |>
+    dplyr::mutate(
+      id = id, HCT = hct, PRED_DOSE = pred_dose,
+      WT = 70, HT = 180, AGE = 50, SEXF = 0,
+      OCC = ifelse(evid == 2, 2, 1),
+      pred = ifelse(pred_dose >= 20, "Prednisolone >= 20 mg/day", "Prednisolone < 20 mg/day")
+    ) |>
+    dplyr::arrange(time, dplyr::desc(evid))
+}
+ev_typical <- dplyr::bind_rows(make_typical(1L, 10), make_typical(2L, 25))
+
+model_names <- paste0("Zwart_2021_everolimus_model", 1:3)
+sim_typical <- dplyr::bind_rows(lapply(model_names, function(m) {
+  rxode2::rxSolve(
+    rxode2::zeroRe(readModelDb(m)), events = ev_typical,
+    keep = "pred", atol = 1e-10, rtol = 1e-10
+  ) |>
+    as.data.frame() |>
+    dplyr::mutate(model = sub("Zwart_2021_everolimus_", "", m))
+})) |>
+  dplyr::mutate(tad = time - t_last) |>
+  dplyr::filter(tad >= 0, tad <= tau)
+```
+
+```{r typical-plot, fig.width = 7, fig.height = 5}
+sim_typical |>
+  dplyr::select(model, pred, tad, `Whole blood (ug/L)` = Cblood, `Plasma (ug/L)` = Cc) |>
+  tidyr::pivot_longer(c(`Whole blood (ug/L)`, `Plasma (ug/L)`)) |>
+  ggplot(aes(tad, value, colour = model, linetype = pred)) +
+  geom_line() +
+  facet_wrap(~name, scales = "free_y") +
+  scale_x_continuous(breaks = seq(0, 12, by = 2)) +
+  labs(
+    x = "Time after dose (h)", y = NULL, colour = NULL, linetype = NULL,
+    caption = "Typical patient, 1.5 mg twice daily at steady state, haematocrit 36.1%."
+  ) +
+  theme(legend.position = "bottom", legend.box = "vertical")
+```
+
+# PKNCA and the closed-form exposure check
+
+The whole dose passes through the liver compartment, so at steady state the
+mass balance over one dosing interval is `Dose = EH * (Dose + QHP * AUCp)`,
+which gives the plasma AUC as `Dose / (fu * CLint)`. It is independent of
+haematocrit, liver volume and the distribution parameters. PKNCA computes the
+interval AUC on the typical-value profiles; the closed form uses each
+profile's own `fu` and `CLint` (which include the allometric and prednisolone
+factors).
+
+```{r pknca}
+sim_nca <- sim_typical |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(group = paste(model, pred, sep = " / ")) |>
+  dplyr::select(group, model, pred, id, time = tad, Cc, Cblood)
+
+dose_nca <- sim_nca |>
+  dplyr::distinct(group, model, pred, id) |>
+  dplyr::mutate(time = 0, amt = dose_mg)
+
+intervals <- data.frame(
+  start = 0, end = tau,
+  cmax = TRUE, tmax = TRUE, cmin = TRUE, auclast = TRUE
+)
+
+run_nca <- function(formula_conc, matrix_label) {
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(sim_nca, formula_conc),
+    PKNCA::PKNCAdose(dose_nca, amt ~ time | group + id),
+    intervals = intervals
+  ))
+  as.data.frame(res) |> dplyr::mutate(matrix = matrix_label)
+}
+nca_tab <- dplyr::bind_rows(
+  run_nca(Cc ~ time | group + id, "Plasma"),
+  run_nca(Cblood ~ time | group + id, "Whole blood")
+) |>
+  dplyr::select(matrix, group, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+nca_tab |>
+  dplyr::rename(
+    "Matrix" = matrix, "Model / prednisolone" = group,
+    "Cmax (ug/L)" = cmax, "Tmax (h)" = tmax, "Cmin (ug/L)" = cmin,
+    "AUC0-12 (ug*h/L)" = auclast
+  ) |>
+  knitr::kable(digits = 2, caption = "Typical-value steady-state NCA (1.5 mg twice daily).")
+
+closed <- sim_typical |>
+  dplyr::group_by(model, pred) |>
+  dplyr::summarise(auc_closed = 1000 * dose_mg / (fu[1] * clint[1]), .groups = "drop") |>
+  dplyr::mutate(group = paste(model, pred, sep = " / ")) |>
+  dplyr::left_join(
+    nca_tab |> dplyr::filter(matrix == "Plasma") |> dplyr::select(group, auclast),
+    by = "group"
+  ) |>
+  dplyr::mutate(rel_diff_pct = 100 * (auclast / auc_closed - 1))
+
+closed |>
+  dplyr::select(
+    "Model / prednisolone" = group, "Closed form (ug*h/L)" = auc_closed,
+    "PKNCA (ug*h/L)" = auclast, "Difference (%)" = rel_diff_pct
+  ) |>
+  knitr::kable(digits = c(0, 3, 3, 3))
+
+# Both sides use the same typical-value parameters, so the difference is the
+# trapezoid error of the 0.05 h grid plus the residual approach to steady
+# state: keep the bound tight. A wrong fu, CLint or liver flow term breaks it.
+stopifnot(all(abs(closed$rel_diff_pct) < 0.5))
+```
+
+The paper does not report an NCA table for the models, so there is no
+published NCA to set beside these values. Its whole-blood AUC0-12 targets are
+100 and 120 ug*h/L, with and without concomitant tacrolimus (Methods,
+"Evaluation of the Potential Added Value of MIPD").
+
+# Haematocrit-normalised concentrations (Figure 4)
+
+Figure 4 and the Results compare each observed whole-blood C0 and AUC0-12
+with its value normalised to a haematocrit of 0.38 (Eq. 3). Because the
+plasma concentrations at therapeutic exposure (about 1-3 ug/L) are far below
+`Kd` (92 ug/L), the erythrocyte binding is close to linear and the relative
+difference `Delta = Cwb,corr / Cwb - 1` depends almost only on the
+haematocrit. The curve below is that relation at the typical steady-state
+trough, computed with Model 1 as in the paper.
+
+```{r hct-curve, fig.width = 6, fig.height = 4}
+hct_grid <- seq(20, 66, by = 0.1)
+ev_hct <- dplyr::bind_rows(lapply(seq_along(hct_grid), function(i) {
+  make_typical(i, pred_dose = 10, hct = hct_grid[i])
+}))
+sim_hct <- rxode2::rxSolve(
+  rxode2::zeroRe(readModelDb("Zwart_2021_everolimus_model1")),
+  events = ev_hct, keep = "HCT"
+) |>
+  as.data.frame() |>
+  dplyr::filter(time == t_last) |>
+  dplyr::mutate(delta_pct = 100 * (Cblood_corr / Cblood - 1))
+
+ggplot(sim_hct, aes(HCT / 100, delta_pct)) +
+  geom_line() +
+  geom_hline(yintercept = c(-20, 20), linetype = "dashed") +
+  geom_vline(xintercept = 0.38, linetype = "dotted") +
+  labs(
+    x = "Haematocrit (fraction)", y = "Delta C0 (%)",
+    caption = "Model 1 typical steady-state trough; dashed lines are the +/- 20% threshold of Figure 4."
+  )
+```
+
+The table inverts the curve: for each relative difference the paper reports,
+the haematocrit that gives that difference at the typical trough.
+
+```{r hct-check}
+hct_for_delta <- function(delta) {
+  stats::approx(sim_hct$delta_pct, sim_hct$HCT / 100, xout = delta)$y
+}
+delta_at <- function(hct_frac) {
+  stats::approx(sim_hct$HCT / 100, sim_hct$delta_pct, xout = hct_frac)$y
+}
+reported <- tibble::tribble(
+  ~quantity, ~delta_pct, ~published_hct,
+  "Mean Delta C0, all occasions", 4.01, "cohort mean 0.361 (Table 1)",
+  "Largest Delta C0", 52.6, "cohort minimum 0.213 (Table 1)",
+  "Smallest Delta C0", -34.3, "not reported",
+  "Mean Delta C0, Ht at or below 5th percentile", 31.0, "<= 0.280",
+  "Mean Delta C0, Ht at or above 95th percentile", -20.9, ">= 0.472",
+  "Mean Delta AUC0-12, all occasions", 2.92, "cohort mean 0.361 (Table 1)",
+  "Mean Delta AUC0-12, Ht at or below 5th percentile", 32.1, "<= 0.279",
+  "Mean Delta AUC0-12, Ht at or above 95th percentile", -21.5, ">= 0.461"
+) |>
+  dplyr::mutate(implied_hct = hct_for_delta(delta_pct))
+reported |>
+  dplyr::rename(
+    "Reported quantity" = quantity, "Reported Delta (%)" = delta_pct,
+    "Haematocrit in the paper" = published_hct,
+    "Haematocrit implied by the model" = implied_hct
+  ) |>
+  knitr::kable(digits = 3)
+
+stopifnot(
+  # The cohort-mean haematocrit reproduces the mean Delta C0 of 4.01%.
+  abs(delta_at(0.361) - 4.01) < 1,
+  # The low-haematocrit groups (Ht <= 0.280 / 0.279) report a mean Delta
+  # above the model's Delta at the cut-off, as they must; the high groups
+  # (Ht >= 0.472 / 0.461) below it.
+  delta_at(0.280) < 31.0, delta_at(0.279) < 32.1,
+  delta_at(0.472) > -20.9, delta_at(0.461) > -21.5,
+  # The largest Delta C0 corresponds to the lowest haematocrit in Table 1.
+  abs(hct_for_delta(52.6) - 0.213) < 0.01
+)
+```
+
+The model reproduces the reported mean Delta C0 at the cohort-mean
+haematocrit (`r round(delta_at(0.361), 2)`% at 0.361 vs. 4.01%), and the
+largest Delta C0 of 52.6% falls at the lowest baseline haematocrit of Table 1.
+The extreme-group means sit beyond the model's Delta at their percentile
+cut-offs, as they must for groups whose haematocrit lies beyond the cut-off.
+The smallest Delta C0 (-34.3%) implies a haematocrit of about
+`r round(hct_for_delta(-34.3), 2)`, above the baseline maximum of 0.537 in
+Table 1; Table 1 reports baseline haematocrit only, and later occasions can
+lie outside that range.
+
+# Virtual external-validation cohort (Table 1)
+
+Table 1 reports the mean whole-blood concentration at each nominal sampling
+time of the external cohort. The virtual cohort below has 173 patients per
+model (the size of the external cohort) with covariates drawn to match
+Table 1, all at 1.5 mg twice daily to steady state; one short curve (0-6 h)
+is read in the last dosing interval. The real cohort was dosed by therapeutic
+drug monitoring at 0.5-5 mg, so this is a check of level and shape, not a
+reproduction of the pcVPC of Figure 1.
+
+```{r cohort}
+set.seed(2021)
+n_sub <- 173
+draw_trunc <- function(n, mean, sd, lo, hi) {
+  x <- stats::rnorm(n, mean, sd)
+  bad <- x < lo | x > hi
+  while (any(bad)) {
+    x[bad] <- stats::rnorm(sum(bad), mean, sd)
+    bad <- x < lo | x > hi
+  }
+  x
+}
+pred_group <- sample(
+  c("none", "low", "high"), n_sub, replace = TRUE,
+  prob = c(1 - 0.936, 0.936 * (1 - 0.543), 0.936 * 0.543)
+)
+cov <- data.frame(
+  id = seq_len(n_sub),
+  WT = draw_trunc(n_sub, 76.8, 14, 44, 111),
+  HT = draw_trunc(n_sub, 174, 9, 154, 198),
+  AGE = draw_trunc(n_sub, 52.2, 13, 19.6, 79),
+  SEXF = stats::rbinom(n_sub, 1, 0.358),
+  HCT = draw_trunc(n_sub, 36.1, 5, 21.3, 53.7),
+  PRED_DOSE = c(none = 0, low = 10, high = 25)[pred_group]
+)
+
+obs_tad <- c(0, 1, 2, 3, 4, 5, 6, seq(6.5, 12, by = 0.5))
+ev_cohort <- dplyr::bind_rows(
+  expand.grid(id = cov$id, time = (0:(n_dose - 1)) * tau) |>
+    dplyr::mutate(evid = 1, amt = dose_mg, cmt = "depot"),
+  expand.grid(id = cov$id, time = t_last + obs_tad) |>
+    dplyr::mutate(evid = 0, amt = 0, cmt = "central"),
+  data.frame(id = cov$id, time = n_dose * tau + 1, evid = 2, amt = 0, cmt = "central")
+) |>
+  dplyr::left_join(cov, by = "id") |>
+  dplyr::mutate(OCC = ifelse(evid == 2, 2, 1)) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+rxode2::rxSetSeed(2021)
+sim_cohort <- dplyr::bind_rows(lapply(model_names, function(m) {
+  rxode2::rxSolve(readModelDb(m), events = ev_cohort) |>
+    as.data.frame() |>
+    dplyr::mutate(model = sub("Zwart_2021_everolimus_", "", m))
+})) |>
+  dplyr::mutate(tad = round(time - t_last, 2)) |>
+  dplyr::filter(tad >= 0, tad <= tau)
+```
+
+```{r table1-check}
+table1 <- tibble::tribble(
+  ~tad, ~observed_mean,
+  0, 5.11, 1, 13.5, 2, 10.8, 3, 8.85, 4, 6.87, 5, 5.96, 6, 4.83
+)
+cohort_means <- sim_cohort |>
+  dplyr::filter(tad %in% table1$tad) |>
+  dplyr::group_by(model, tad) |>
+  dplyr::summarise(sim_mean = mean(sim), .groups = "drop") |>
+  dplyr::left_join(table1, by = "tad") |>
+  dplyr::mutate(ratio = sim_mean / observed_mean)
+
+cohort_means |>
+  dplyr::select(model, tad, sim_mean) |>
+  tidyr::pivot_wider(names_from = model, values_from = sim_mean) |>
+  dplyr::left_join(table1, by = "tad") |>
+  dplyr::rename("Time after dose (h)" = tad, "Table 1 observed mean (ug/L)" = observed_mean) |>
+  knitr::kable(digits = 2, caption = "Mean whole-blood concentration (ug/L): simulated (with residual error) vs. Table 1.")
+
+# A cohort mean per time point, so robust to which subjects land in the
+# tails; the bound admits the difference between flat 1.5 mg dosing and the
+# titrated doses of the real cohort but not a mis-scaled dose, volume or
+# binding constant, which would move every time point by far more.
+stopifnot(abs(median(log(cohort_means$ratio))) < log(1.5))
+```
+
+```{r cohort-plot, fig.width = 7, fig.height = 4}
+sim_cohort |>
+  dplyr::filter(tad <= 6) |>
+  dplyr::group_by(model, tad) |>
+  dplyr::summarise(
+    median = median(sim), lo = quantile(sim, 0.05), hi = quantile(sim, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tad, median)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2) +
+  geom_line() +
+  geom_point(data = table1, aes(tad, observed_mean), colour = "red", inherit.aes = FALSE) +
+  facet_wrap(~model) +
+  labs(
+    x = "Time after dose (h)", y = "Whole-blood everolimus (ug/L)",
+    caption = "Simulated median and 90% interval; red points are the Table 1 observed means."
+  )
+```
+
+PKNCA on the simulated whole-blood profiles of the cohort gives the
+distribution of the steady-state AUC0-12 per model, the quantity targeted by
+AUC-based MIPD.
+
+```{r cohort-nca}
+cohort_conc <- sim_cohort |>
+  dplyr::filter(!is.na(Cblood)) |>
+  dplyr::select(model, id, time = tad, Cblood)
+cohort_dose <- cohort_conc |>
+  dplyr::distinct(model, id) |>
+  dplyr::mutate(time = 0, amt = dose_mg)
+cohort_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(cohort_conc, Cblood ~ time | model + id),
+  PKNCA::PKNCAdose(cohort_dose, amt ~ time | model + id),
+  intervals = data.frame(start = 0, end = tau, cmax = TRUE, cmin = TRUE, auclast = TRUE)
+))
+as.data.frame(cohort_nca) |>
+  dplyr::group_by(model, PPTESTCD) |>
+  dplyr::summarise(
+    median = median(PPORRES), p05 = quantile(PPORRES, 0.05), p95 = quantile(PPORRES, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::rename(
+    "Model" = model, "Parameter" = PPTESTCD, "Median" = median,
+    "5th percentile" = p05, "95th percentile" = p95
+  ) |>
+  knitr::kable(digits = 2, caption = "Whole-blood steady-state NCA of the virtual cohort (1.5 mg twice daily; individual predictions, no residual error).")
+```
+
+# Assumptions and deviations
+
+* **Model 1 values.** Table S1 and the ESM 5 code of Model 1 give MAT 0.458 h,
+  CLint 347 L/h, V3 198 L, Q 86.9 L/h, V4 583 L and a prednisolone factor of
+  1.28. These differ from the final estimates printed in ter Heine 2018 for
+  what the paper calls the same model (packaged separately as
+  `TerHeine_2018_everolimus`). `Zwart_2021_everolimus_model1` carries the
+  values Zwart et al. used and printed, with the structure of their code:
+  an explicit liver compartment, and fat-free-mass scaling that includes
+  `CLint`.
+* **High-dose prednisolone.** The code flags it as study 4 of the
+  development dataset (`FLA4 = STUDY.EQ.4`). The package models use the
+  definition in Table 1, a prednisolone dose of at least 20 mg/day, from the
+  canonical `PRED_DOSE` column.
+* **Haematocrit units.** The source uses the volume fraction; the canonical
+  `HCT` column is in percent and the models divide it by 100.
+* **Units.** The code works in mg and mg/L (`Bmax` 0.96425 and `Kd` 0.09195
+  mg/L). The package models report ug/L, so `Cc = 1000 * central / vc`,
+  `Bmax` = 964.25 ug/L and `Kd` = 91.95 ug/L; `Kns` is dimensionless.
+* **Between-occasion variability.** The code uses one eta for occasion 1 and
+  a second eta, constrained to the same variance (`SAME`), shared by every
+  occasion after the first. The package models write the second variance as
+  a fixed copy of the first and apply it to all records with `OCC >= 2`.
+  Model 3 fixes both at zero, so it has no IOV terms and no `OCC` column.
+* **Fat-free-mass reference.** The code divides by 57.18 kg; Table S1 rounds
+  it to 57.2 kg.
+* **Virtual AUC compartments.** The code carries two auxiliary integrator
+  compartments (`AUCPL`, `AUCBL`) that the authors used to read AUC0-12 in
+  the MIPD analysis. They do not affect the fit and are not part of the
+  package models; AUC is computed with PKNCA here.
+* **Residual error.** `Y = LOG(CBL) + ERR(1)` is encoded as
+  `Cblood ~ lnorm(expSd)` with `expSd` the square root of `$SIGMA`. The 1e-16
+  offset inside the log is omitted.
+* **Unused flag.** The code defines `FLA3 = STUDY.EQ.2` but does not use it.
+* **Virtual cohort.** Covariates were drawn independently from truncated
+  normal distributions with the Table 1 means and ranges (standard
+  deviations assumed: weight 14 kg, height 9 cm, age 13 years, haematocrit
+  5%), with prednisolone at 0, 10 or 25 mg/day in the Table 1 proportions.
+  Every virtual patient takes 1.5 mg twice daily.
+* **Errata.** No erratum or correction for this article was found in
+  EuropePMC or PubMed (checked 2026-12-02).

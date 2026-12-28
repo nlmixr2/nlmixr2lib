@@ -73,8 +73,8 @@ collects them in one place for review.
 | corr(CL, Q) | 0.18 -> cov 0.03243 | Table 2: correlation coefficient with Q/F = 0.18 |
 | corr(Q, Vp) | 0.59 -> cov 0.34843 | Table 2: correlation coefficient with V_p/F = 0.59 |
 | corr(CL, Vp) | 0 (fixed) | Supporting Information S4 $OMEGA BLOCK(3) explicit 0 |
-| `propSd_early` (PTAD <= 3 h) | 0.435 | Table 2: prop residual <= 3 h = 43.5% (RSE 3%) |
-| `propSd_late` (PTAD > 3 h) | 0.290 | Table 2: prop residual > 3 h = 29.0% (RSE 2%) |
+| `propSd_Cc_early` (PTAD <= 3 h) | 0.435 | Table 2: prop residual <= 3 h = 43.5% (RSE 3%) |
+| `propSd_Cc_late` (PTAD > 3 h) | 0.290 | Table 2: prop residual > 3 h = 29.0% (RSE 2%) |
 | Absorption ODE structure | depot -> t1 -> t2 -> t3 -> central via ktr, ktr, ktr, ka | Figure 1 and Supporting Information S4 $DES |
 | Two-compartment disposition | central <-> peripheral1 (Q/Vc, Q/Vp) | Figure 1 and Supporting Information S4 $DES |
 | ktr = 3 / mat | derived | Supporting Information S4 $PK line `KTR = 3/AMRT` |

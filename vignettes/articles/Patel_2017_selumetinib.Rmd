@@ -21,6 +21,7 @@ library(ggplot2)
 
 * Citation: Patel YT, Daryani VM, Patel P, Zhou D, Fangusaro J, Carlile DJ, Martin PD, Aarons L, Stewart CF. Population pharmacokinetics of selumetinib and its metabolite N-desmethyl-selumetinib in adult patients with advanced solid tumors and children with low-grade gliomas. CPT Pharmacometrics Syst Pharmacol. 2017;6(5):305-314. doi:10.1002/psp4.12175
 * Article: <https://doi.org/10.1002/psp4.12175>
+* Corrigendum: CPT Pharmacometrics Syst Pharmacol. 2017;6(10):719. doi:10.1002/psp4.12254 (<https://doi.org/10.1002/psp4.12254>). Applied to this extraction -- see Assumptions and deviations.
 
 The packaged model is `Patel_2017_selumetinib`, a sequential two-compartment
 population PK model for selumetinib (AZD6244 / ARRY-142886) and its active
@@ -155,7 +156,7 @@ make_cohort <- function(n, ages, weights, alts, bsa_mean, bsa_sd,
   # Observation grid: 0 to sim_horizon_h hours at obs_step_h resolution
   obs_times <- seq(0, sim_horizon_h, by = obs_step_h)
   obs_rows <- tidyr::expand_grid(id = cohort_df$id, time = obs_times) |>
-    dplyr::mutate(evid = 0L, amt = 0, rate = 0, cmt = "Cc") |>
+    dplyr::mutate(evid = 0L, amt = 0, rate = 0, cmt = "central", dvid = 1L) |>
     dplyr::left_join(cohort_df |> dplyr::select(id, AGE, WT, ALT, BSA, FED, regimen), by = "id")
 
   dplyr::bind_rows(dose_rows, obs_rows) |>
@@ -209,7 +210,7 @@ ped_dose <- ped_cohort |>
   dplyr::select(id, time, evid, amt, rate, cmt, AGE, WT, ALT, BSA, FED, regimen)
 ped_obs_times <- seq(0, 24, by = 0.25)
 ped_obs <- tidyr::expand_grid(id = ped_cohort$id, time = ped_obs_times) |>
-  dplyr::mutate(evid = 0L, amt = 0, rate = 0, cmt = "Cc") |>
+  dplyr::mutate(evid = 0L, amt = 0, rate = 0, cmt = "central", dvid = 1L) |>
   dplyr::left_join(ped_cohort, by = "id")
 ped_events <- dplyr::bind_rows(ped_dose, ped_obs) |>
   dplyr::arrange(id, time, dplyr::desc(evid))
@@ -288,14 +289,15 @@ ref_events <- tibble::tibble(
   evid = c(1L, 0L, 1L, 0L),
   amt  = c(75, 0, 75, 0),
   rate = c(-2, 0, -2, 0),
-  cmt  = c("depot", "Cc", "depot", "Cc"),
+  cmt  = c("depot", "central", "depot", "central"),
+  dvid = c(NA, 1L, NA, 1L),
   BSA  = 1.66, AGE = 53, ALT = 20,
   FED  = c(0, 0, 1, 1),
   regimen = c(rep("Fasted", 2), rep("Fed", 2))
 ) |>
   dplyr::bind_rows(
     tidyr::expand_grid(id = c(1L, 2L), time = seq(0.05, 24, by = 0.05)) |>
-      dplyr::mutate(evid = 0L, amt = 0, rate = 0, cmt = "Cc",
+      dplyr::mutate(evid = 0L, amt = 0, rate = 0, cmt = "central", dvid = 1L,
                     BSA = 1.66, AGE = 53, ALT = 20,
                     FED = ifelse(id == 1, 0, 1),
                     regimen = ifelse(id == 1, "Fasted", "Fed"))
@@ -408,6 +410,22 @@ covariates for the reference simulation.
 
 # Assumptions and deviations
 
+- **Published corrigendum applied (doi:10.1002/psp4.12254).** The 2017
+  corrigendum to Patel 2017 makes two corrections, neither of which changes
+  a numeric value used here. (1) Patel 2017 Table 2 as printed labels
+  theta1 (duration of zero-order drug input in the gut, D1) and theta9
+  (linear coefficient for that duration under fed condition) with the unit
+  `nmol/hr`; the corrigendum corrects both to `hr`. This model file encodes
+  `ld1 = log(0.622)` and `e_fed_d1 = 4.09` as **hours**, which the
+  corrigendum confirms. (2) On page 307, in the paragraph following the
+  residual-error equation, the proportional and additive residual terms are
+  printed as Roman `E` and should be read as the Greek `epsilon` used in
+  the equation itself; this is typographic and does not alter the combined
+  proportional-plus-additive error structure encoded as
+  `Cc ~ prop(propSd) + add(addSd)`. Note that the open-access archived copy
+  of the parent article is the **uncorrected** version, so a reader working
+  from the PDF alone will still see `nmol/hr` in Table 2.
+
 - **Pooled-cohort normalization constants** are approximated from
   Patel 2017 Table 1 study-level medians: BSA = 1.66 m^2, AGE = 53 years,
   ALT = 20 U/L. The paper does not state the exact NONMEM normalization
@@ -460,8 +478,8 @@ covariates for the reference simulation.
   V_Meta, Q_Meta, V5 parameters are therefore apparent (oral / F)
   values, not absolute.
 
-- **Patel 2017 NONMEM control stream is not on disk** for this
-  extraction. Parameter values come exclusively from the paper's
+- **Patel 2017 NONMEM control stream not available** when this
+  model was built. Parameter values come exclusively from the paper's
   Table 2 final-parameter-estimate column; the in-file source-trace
   comments cite the published table cells.
 

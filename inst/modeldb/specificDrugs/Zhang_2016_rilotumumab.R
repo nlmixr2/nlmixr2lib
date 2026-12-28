@@ -1,16 +1,16 @@
 Zhang_2016_rilotumumab <- function() {
   description <- "Two-compartment IV population PK model for rilotumumab (fully human anti-HGF IgG2 monoclonal antibody) in patients with MET-positive gastric or gastroesophageal-junction adenocarcinoma receiving rilotumumab in combination with epirubicin / cisplatin / capecitabine (ECX). The structural model and parameter values were inherited from the previously developed population PK analysis of rilotumumab (Zhu et al. 2014, J Pharm Sci 103:328-336); Zhang 2016 reports the typical-value point estimates and IIV %CV from that prior model and uses it as the reference for an external visual predictive check assessing whether ECX co-administration alters rilotumumab PK."
   reference <- paste(
-    "Zhang Y, Kondragunta V, Han T-H, et al.",
+    "Zhang Y, Kuchimanchi M, Zhu M, Doshi S, Hoang T, Kasichayanula S.",
     "Assessment of pharmacokinetic interaction between rilotumumab and",
     "epirubicin, cisplatin and capecitabine (ECX) in a Phase 3 study in",
     "gastric cancer. Br J Clin Pharmacol. 2017;83(5):1048-1055.",
-    "doi:10.1111/bcp.13179.",
-    "Structural PK model and parameter values inherited from",
-    "Zhu M, Doshi S, Gisleskog PO, et al.",
-    "Population pharmacokinetics of rilotumumab, a fully human monoclonal",
-    "antibody against hepatocyte growth factor, in cancer patients.",
-    "J Pharm Sci. 2014;103(1):328-336. doi:10.1002/jps.23763."
+    "doi:10.1111/bcp.13179. Structural PK model and parameter values inherited",
+    "from Zhu M, Doshi S, Gisleskog PO, et al. Population pharmacokinetics of",
+    "rilotumumab, a fully human monoclonal antibody against hepatocyte growth",
+    "factor, in cancer patients. J Pharm Sci. 2014;103(1):328-336.",
+    "doi:10.1002/jps.23763.",
+    sep = " "
   )
   vignette <- "Zhang_2016_rilotumumab"
   units <- list(time = "day", dosing = "mg", concentration = "ug/mL")
@@ -58,8 +58,8 @@ Zhang_2016_rilotumumab <- function() {
     # omega^2 = log(CV^2 + 1). No off-diagonal correlations are reported in
     # Zhang 2016, so the etas are encoded as independent diagonal terms;
     # if the upstream Zhu 2014 model reports a CL-Vc correlation block,
-    # the Zhu_2014_rilotumumab extraction (task 127) is the place to encode
-    # it. CV values are taken verbatim from Zhang 2016 p1053:
+    # the Zhu 2014 rilotumumab model (`Zhu_2014_rilotumumab`) is the place
+    # to encode it. CV values are taken verbatim from Zhang 2016 p1053:
     # "interindividual variabilities were 29.8%, 19.8%, 71.0% and 37.3% for
     # the model parameters CL, Vc, Q and V2, respectively" (V2 here is a
     # notation slip for Vp; see vignette Errata).
@@ -72,8 +72,8 @@ Zhang_2016_rilotumumab <- function() {
     # (form or magnitude) for rilotumumab. Population predictions in
     # Figure 5 of the paper were generated with the Zhu 2014 residual
     # error model but Zhang 2016 does not reproduce those values. The
-    # Zhu_2014_rilotumumab extraction (task 127) is the canonical source
-    # for the residual error structure; this Zhang 2016 model file
+    # Zhu 2014 rilotumumab model (`Zhu_2014_rilotumumab`) is the canonical
+    # source for the residual error structure; this Zhang 2016 model file
     # therefore omits a residual error declaration so the gap is visible
     # rather than papered over with a guess. See vignette Errata.
   })
@@ -88,8 +88,8 @@ Zhang_2016_rilotumumab <- function() {
     # compartment (Q)"). Zhang 2016 reports body weight and age as
     # retained covariates in the Zhu 2014 final model but does not
     # publish the covariate equations or coefficients, so no covariate
-    # effects are encoded here; the Zhu_2014_rilotumumab extraction
-    # (task 127) is the canonical source.
+    # effects are encoded here; the Zhu 2014 rilotumumab model
+    # (`Zhu_2014_rilotumumab`) is the canonical source.
     cl <- exp(lcl + etalcl)
     vc <- exp(lvc + etalvc)
     q  <- exp(lq  + etalq)

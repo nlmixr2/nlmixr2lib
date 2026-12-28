@@ -75,7 +75,7 @@ GLP-1 arm (`S1` is reported in g^-1 and multiplies `Glc_Gut`), so `V_glc` is a
 free constant that sets the magnitude of every glucose excursion and, through
 the glucose-insulin feedback, the insulin profile too.
 
-Per operator ruling (2026-09-02) it was **back-solved from the Figure 3 placebo
+Per maintainer ruling (2026-09-02) it was **back-solved from the Figure 3 placebo
 panel**: the published median curve was digitised and `V_glc` fitted to it,
 giving **250 dL (25.0 L)**. Ninety-six combinations of the unreported meal
 times and food-intake durations bracket the estimate at 246-255 dL, so the
@@ -128,12 +128,12 @@ table collects them.
 | `lfdepot` | 0.772 (fixed) | Companion Table 1, footnote * |
 | `lkd`, `lk2`, `lkoff`, `lkdeg` | 71.9 nmol/L; 23.4, 0.612, 0.110 /h | Companion Table 1 |
 | `lrmaxc`, `lrmaxp`, `lcf1` | 5.0, 13000 nmol; 2.80 | Companion Table 1 (`R_maxP` printed "13.0 mmol"; see below) |
-| `lkout_glp_lin`, `ls1`, `lcf2`, `lbl_glp` | 2.07 /h; 0.049 /g; 0.641; 1.68 pmol/L | Table 1, p. 380 |
+| `lkout_glp_lin`, `ls1`, `lcf2`, `lrbase_glp` | 2.07 /h; 0.049 /g; 0.641; 1.68 pmol/L | Table 1, p. 380 |
 | `lfdepot_breakfast/lunch/dinner/snack` | 0.796, 0.865, 0.817, 0.342 | Table 1 (`F_B`, `F_L`, `F_D`, `F_S`) |
 | `lka_breakfast/lunch/dinner/snack` | 0.732, 0.520, 0.252, 0.169 /h | Table 1 (`k_aB`, `k_aL`, `k_aD`, `k_aS`) |
-| `lbl_glc`, `lkout_glc`, `ls5`, `ls4` | 133 mg/dL; 0.334 /h; 0.584 mL/mIU; 1.90 L/pmol | Table 1 (`S5` prefix per Figure 7B) |
+| `lrbase_glc`, `lkout_glc`, `ls5`, `ls4` | 133 mg/dL; 0.334 /h; 0.584 mL/mIU; 1.90 L/pmol | Table 1 (`S5` prefix per Figure 7B) |
 | `lv_glc` | 250 dL | **Not published** -- back-solved from Figure 3 |
-| `lbl_ins`, `lkout_ins`, `ls3`, `ls2` | 9.75 mIU/L; 14.0 /h; 0.0185 dL/mg; 0.0701 L/pmol | Table 1 |
+| `lrbase_ins`, `lkout_ins`, `ls3`, `ls2` | 9.75 mIU/L; 14.0 /h; 0.0185 dL/mg; 0.0701 L/pmol | Table 1 |
 | IIV (all etas) | BSV% squared | Table 1 "BSV (%)"; S-ADAPT reports sqrt(variance) (Methods p. 376) |
 | Residual error (5 outputs) | `CV`/`SD` pairs | Table 1 (PD) and companion Table 1 (PK) |
 | Meal gut ODEs, `Glc_Gut` | n/a | Methods "Structural PD model", p. 375 |
@@ -202,7 +202,11 @@ build_arm <- function(dose_mg, id,
                        cmt = paste0("glucose_gut_", m), time = MEAL_TIMES[[m]] + 24 * d)
     }
   }
-  rxode2::et(ev, id = id, obs, cmt = "Cglc")
+  # Observation rows name the ODE state behind Cglc (`glucose`) and select the
+  # Cglc endpoint (4th `~` line of the model) by dvid.
+  ev <- as.data.frame(rxode2::et(ev, id = id, obs, cmt = "glucose"))
+  ev$dvid <- ifelse(ev$evid == 0L, 4L, NA_integer_)
+  ev
 }
 
 events <- dplyr::bind_rows(lapply(seq_along(ARMS), function(i) {
@@ -228,21 +232,19 @@ sim <- rxode2::rxSolve(
   rxode2::zeroRe(mod), events = events, keep = "arm",
   returnType = "data.frame",
   # rxode2's ODE -> linCmt auto-conversion corrupts the endpoint mapping for
-  # this multi-output model (known-vignette-failure-patterns.md pattern 5b).
+  # this multi-output model.
   useLinCmt = FALSE
 ) |>
   dplyr::mutate(trel = time - 24 * (N_DAY - 1L))
 
 stopifnot(nrow(sim) > 0, !anyNA(sim$Cglc), !anyNA(sim$Cglp), !anyNA(sim$Cins))
 
-# Guard for the `cmt = "Cglc"` observation records above. Naming an ALGEBRAIC
-# observable as a compartment is the classic slot-renumbering bug; naming a
-# DECLARED ENDPOINT is not, because the endpoint slots already exist after the
-# 13 ODE states. This model has five endpoints, so rxode2 rejects both
-# `cmt = "central"` and an absent cmt on observation rows -- an endpoint must
-# be selected. These assertions prove no renumbering occurred: all thirteen
-# ODE states come back, all five observables come back, and the 100 mg dose
-# lands in `depot` at exactly amt * F * 1e6 / MW nmol.
+# Guard for the observation records above. This model has five endpoints, so
+# rxode2 rejects an observation row that names an ODE state without a dvid;
+# the rows therefore carry `cmt = "glucose"` plus `dvid = 4` (Cglc). These
+# assertions prove no compartment renumbering occurred: all thirteen ODE
+# states come back, all five observables come back, and the 100 mg dose lands
+# in `depot` at exactly amt * F * 1e6 / MW nmol.
 ode_states <- c("depot", "transit1", "central", "peripheral1", "complex",
                 "complex_peripheral", "glucose_gut_breakfast", "glucose_gut_lunch",
                 "glucose_gut_dinner", "glucose_gut_snack", "glp1", "glucose", "insulin")
@@ -250,9 +252,12 @@ stopifnot(
   all(ode_states %in% names(sim)),
   all(c("Cc", "DPP4", "Cglp", "Cglc", "Cins") %in% names(sim))
 )
+dose_check_ev <- as.data.frame(
+  rxode2::et(rxode2::et(amt = 100, cmt = "depot", time = 0), 1e-6, cmt = "glucose")
+)
+dose_check_ev$dvid <- ifelse(dose_check_ev$evid == 0L, 4L, NA_integer_)
 dose_check <- rxode2::rxSolve(
-  rxode2::zeroRe(mod),
-  rxode2::et(rxode2::et(amt = 100, cmt = "depot", time = 0), 1e-6, cmt = "Cglc"),
+  rxode2::zeroRe(mod), dose_check_ev,
   returnType = "data.frame", useLinCmt = FALSE
 )
 stopifnot(abs(max(dose_check$depot) - 100 * 0.772 * 1e6 / 303.40) < 1)
@@ -548,7 +553,7 @@ claims <- tibble::tribble(
   "Half-life of vildagliptin hydrolysis by DPP-4 = 6.3 h (companion Abstract)",
     6.3,  log(2) / th("lkdeg"),
   "Endogenous glucose production is physiological (mg/kg/min, 91 kg) -- consistency check on the back-solved V_glc",
-    2.0,  th("lbl_glc") * th("lkout_glc") * th("lv_glc") / 60 / 91
+    2.0,  th("lrbase_glc") * th("lkout_glc") * th("lv_glc") / 60 / 91
 ) |>
   dplyr::mutate(pct_diff = 100 * (reproduced - published) / published)
 
@@ -689,8 +694,8 @@ vildagliptin concentrations increased more than proportionally with dose."
 * **`V_glc` is not published.** Back-solved from the Figure 3 placebo median at
   **250 dL**; sensitivity across the unreported meal timings and food-intake
   durations is 246-255 dL. The Figure 3 comparison above is therefore partly
-  circular; Figures 2, 4, 6 and 7 are not. Operator ruling 2026-09-02 chose the
-  back-solve over author correspondence.
+  circular; Figures 2, 4, 6 and 7 are not. A maintainer ruling on 2026-09-02
+  chose the back-solve over author correspondence.
 * **`S5` is applied as 0.584 mL/mIU, not the printed 0.584 L/mIU.** Established
   from Figure 7B's own axis, which plots `ST_ins` over 0 to 0.009 L/mIU and
   equals `S5` at baseline GLP-1. The printed value is kept verbatim in `ini()`

@@ -65,9 +65,9 @@ Per-parameter origin is recorded as in-file comments next to each `ini()` entry 
 | `e_form_solution_tlag = log(0.3/0.6)` -> solution lag = 0.3 h | 0.3 | Othman 2013 PK/PD-model Results paragraph 1 ("solution lag 0.3 (0.2, 0.4) h"); upstream Othman 2012 |
 | `lfdepot = fixed(log(1))` (solid-dispersion F reference) | 1 | Othman 2013 PK/PD-model Results paragraph 1 (solid-dispersion is the bioavailability anchor); upstream Othman 2012 |
 | `e_form_solution_fdepot = log(0.40)` -> solution Frel = 40% | 0.40 | Othman 2013 PK/PD-model Results paragraph 1 ("solution Frel 40 (35, 45) %"); upstream Othman 2012 |
-| `etalcl ~ 0.1033` -> CV ~ 33% for CL | 33% CV | Othman 2013 PK/PD-model Results paragraph 1 ("33% for clearance"); upstream Othman 2012 |
+| `etalcl ~ 0.1034` -> CV ~ 33% for CL | 33% CV | Othman 2013 PK/PD-model Results paragraph 1 ("33% for clearance"); upstream Othman 2012 |
 | `etalvc ~ 0.0560` -> CV ~ 24% for V | 24% CV | Othman 2013 PK/PD-model Results paragraph 1 ("24% for volume of distribution"); upstream Othman 2012 |
-| `etalktr ~ 0.1769` -> CV ~ 44% for ktr | 44% CV | Othman 2013 PK/PD-model Results paragraph 1 ("44% for absorption transit rate"); upstream Othman 2012 |
+| `etalktr ~ 0.1770` -> CV ~ 44% for ktr | 44% CV | Othman 2013 PK/PD-model Results paragraph 1 ("44% for absorption transit rate"); upstream Othman 2012 |
 | `etaltlag ~ 0.2152` -> CV ~ 49% for lag | 49% CV | Othman 2013 PK/PD-model Results paragraph 1 ("49% for the lag time"); upstream Othman 2012 |
 | `bl_oral = 36.3` degC | 36.3 | Othman 2013 Table 2 (Baseline Oral; bootstrap 95% CI 36.3-36.4) |
 | `bl_core = 37.0` degC | 37.0 | Othman 2013 Results paragraph 4 + Abstract (Baseline Core 37.0, bootstrap 95% CI 37.0-37.1); estimated jointly with `bl_oral` |
@@ -147,11 +147,12 @@ make_study1_cohort <- function(dose_mg, n_sub, id_offset) {
     amt           = dose_mg,
     evid          = 1L,
     cmt           = "depot",
+    dvid          = NA_integer_,
     FORM_SOLUTION = 1L,
     treatment     = sprintf("%d mg", dose_mg)
   )
   obs_rows <- expand.grid(id = ids, time = times_pk) |>
-    transform(amt = 0, evid = 0L, cmt = "BT_oral",
+    transform(amt = 0, evid = 0L, cmt = "central", dvid = 1L,
               FORM_SOLUTION = 1L,
               treatment = sprintf("%d mg", dose_mg))
   rbind(dose_rows, obs_rows[order(obs_rows$id, obs_rows$time), ])
@@ -290,11 +291,12 @@ make_study1_bt_cohort <- function(dose_mg, n_sub, id_offset) {
     amt           = dose_mg,
     evid          = 1L,
     cmt           = "depot",
+    dvid          = NA_integer_,
     FORM_SOLUTION = 1L,
     treatment     = sprintf("%d mg", dose_mg)
   )
   obs_rows <- expand.grid(id = ids, time = times_bt) |>
-    transform(amt = 0, evid = 0L, cmt = "BT_oral",
+    transform(amt = 0, evid = 0L, cmt = "central", dvid = 1L,
               FORM_SOLUTION = 1L,
               treatment = sprintf("%d mg", dose_mg))
   rbind(dose_rows, obs_rows[order(obs_rows$id, obs_rows$time), ])
@@ -350,11 +352,11 @@ mod_typ <- rxode2::zeroRe(mod)
 make_typical_de <- function(dose_mg, t_end = 72, FORM_SOLUTION = 1L) {
   obs_rows <- data.frame(
     id = 1L, time = seq(0, t_end, by = 0.1),
-    amt = 0, evid = 0L, cmt = "BT_oral",
+    amt = 0, evid = 0L, cmt = "central", dvid = 1L,
     FORM_SOLUTION = FORM_SOLUTION
   )
   dose_row <- data.frame(
-    id = 1L, time = 0, amt = dose_mg, evid = 1L, cmt = "depot",
+    id = 1L, time = 0, amt = dose_mg, evid = 1L, cmt = "depot", dvid = NA_integer_,
     FORM_SOLUTION = FORM_SOLUTION
   )
   rbind(dose_row, obs_rows[order(obs_rows$time), ])
@@ -417,7 +419,7 @@ ev_study3 <- bind_rows(
              FORM_SOLUTION = 0L),
   data.frame(id = 1L,
              time = seq(0, 9 * 24, by = 0.5),
-             amt = 0, evid = 0L, cmt = "BT_core",
+             amt = 0, evid = 0L, cmt = "central", dvid = 2L,
              FORM_SOLUTION = 0L)
 ) |>
   arrange(time, desc(evid))
@@ -484,7 +486,7 @@ The paper notes the circadian-rhythm peak falls at approximately 15:36 in clock 
 ```{r circadian-peak}
 # Drug-free simulation: dose = 0 so de(t) = 0.
 ev_circ <- data.frame(id = 1L, time = seq(0, 24, by = 0.1),
-                      amt = 0, evid = 0L, cmt = "BT_oral",
+                      amt = 0, evid = 0L, cmt = "central", dvid = 1L,
                       FORM_SOLUTION = 1L)
 sim_circ <- rxode2::rxSolve(mod_typ, events = ev_circ,
                             returnType = "data.frame")
@@ -496,7 +498,7 @@ cat(sprintf("Peak BT_core occurs at t = %.2f h (paper's ps = 7.6 h)\n",
 
 # Assumptions and deviations
 
-- **Upstream PK provenance.** PK structural parameters (CL/F, V/F, ktr, lag times, Frel) and PK IIV (CV% for CL, V, ktr, lag) come from the **upstream** Othman 2012 popPK paper (J Clin Pharmacol 52:1028-1041). The current paper fixes the PK to empirical-Bayes individual estimates from that fit; the values used here are the population estimates re-reported in the PK/PD-model Results paragraph 1 of Othman 2013. The upstream paper was not on disk at extraction time; only the values reproduced in Othman 2013 were available. PK residual error is not reported in either paper; the packaged model exposes plasma Cc as an internal variable for chained simulation but does not declare a PK observation tilde / residual error.
+- **Upstream PK provenance.** PK structural parameters (CL/F, V/F, ktr, lag times, Frel) and PK IIV (CV% for CL, V, ktr, lag) come from the **upstream** Othman 2012 popPK paper (J Clin Pharmacol 52:1028-1041). The current paper fixes the PK to empirical-Bayes individual estimates from that fit; the values used here are the population estimates re-reported in the PK/PD-model Results paragraph 1 of Othman 2013. The upstream paper was not available when this model was built; only the values reproduced in Othman 2013 were. PK residual error is not reported in either paper; the packaged model exposes plasma Cc as an internal variable for chained simulation but does not declare a PK observation tilde / residual error.
 
 - **Residual-error simplification on body temperature.** Othman 2013 used a combined additive + inverse-proportional residual-error model of the form `Res_kij = (39.5 - BT_ij) * kappa_k * eps_inv + eps_add` with measurement-type-dependent variances (Othman 2013 Discussion paragraph 5; Results equations on page 1034). nlmixr2's standard residual-error syntax (`~ add()`, `~ prop()`) does not directly express a `(constant - prediction)`-dependent variance scale. The packaged model approximates by collapsing both components into a single additive SD per measurement type, evaluated at the cohort-median body temperature of 37 degC (`addSd_BT_oral ~= 0.686 degC`, `addSd_BT_core ~= 0.675 degC`). The simplification is faithful to within ~0.1 degC RMS for BT values near the cohort median; residuals at very low BT (around 34 degC, where the inverse-proportional term dominates) will be under-dispersed and residuals at very high BT (around 39 degC) will be over-dispersed relative to the paper's published model. The paper's reported effective range was 34 to 39 degC.
 

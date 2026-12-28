@@ -253,10 +253,10 @@ The packaged `ini()` carries the TEMPO non-informative-prior Table II posterior 
 Below we reproduce the per-arm typical-value trajectories under each parameter set as a visual cross-check that the model file correctly carries the TEMPO Table II defaults. The same `Lee_2011_parkinson_progression` model is used; the parameter swap is applied to a derived model via `ini(mod) <- ...` outside the rxode2 call so the derivation is self-contained.
 
 ```{r parameter-sweep}
-swap_ini <- function(mod, beta0, beta1, gamma0, gamma1, ke0_val,
+swap_ini <- function(mod, slope_time, beta1, gamma0, gamma1, ke0_val,
                      w1_sq, w2_sq, sigma_sq) {
   derived <- mod |>
-    ini(beta0   = beta0) |>
+    ini(slope_time   = slope_time) |>
     ini(beta1   = beta1) |>
     ini(gamma0  = gamma0) |>
     ini(gamma1  = gamma1) |>
@@ -269,13 +269,13 @@ swap_ini <- function(mod, beta0, beta1, gamma0, gamma1, ke0_val,
 
 mod_tempo_noninf  <- mod0  # already the default
 mod_elldopa_noninf <- swap_ini(mod,
-                               beta0 = 0.99, beta1 = -0.52,
+                               slope_time = 0.99, beta1 = -0.52,
                                gamma0 = 1.93, gamma1 = 0.36,
                                ke0_val = 1.87,
                                w1_sq = 1.13, w2_sq = 44.0,
                                sigma_sq = 8.68)
 mod_tempo_pp_05    <- swap_ini(mod,
-                               beta0 = 0.82, beta1 = -0.46,
+                               slope_time = 0.82, beta1 = -0.46,
                                gamma0 = 1.63, gamma1 = 0.76,
                                ke0_val = 1.62,
                                w1_sq = 0.49, w2_sq = 17.7,
@@ -324,8 +324,8 @@ The three sets agree on the qualitative picture (placebo arm progresses; active 
 
 5. **Population metadata partially imputed.** Lee 2011 is a methodology paper and does not retabulate the TEMPO or ELLDOPA baseline demographic tables; it states only that "mean ages were 61 and 64 years for ELLDOPA and TEMPO studies, most patients (more than 90%) were Caucasian, and more male patients were enrolled than female patients in both studies." Exact subject counts, per-arm enrollment numbers, sex percentages, age ranges, and weight distributions are recorded as `NA_*` in `population`. A future revision drawing on the original TEMPO and ELLDOPA trial reports could fill these in.
 
-6. **`paper_specific_etas` declaration.** The eta names `etaslope` and `etasymeff` deviate from the canonical pairing `eta + l<parameter>` (which would imply log-transformed primary parameters `lslope` / `lsymeff`). The source paper, however, places the random effects directly on linear-scale `slope_i` and `symeff_i`, and the primary parameters `beta0` / `beta1` / `gamma0` / `gamma1` are signed linear-scale fixed effects rather than log-transformed positive parameters. The model file therefore declares `paper_specific_etas <- c("etaslope", "etasymeff")` so `checkModelConventions()` accepts the names. The convention check passes (`lint-conventions.R` exit 0); see the SKILL.md "Paper-specific etas" reference for the broader pattern.
+6. **`paper_specific_etas` declaration.** The eta names `etaslope` and `etasymeff` deviate from the canonical pairing `eta + l<parameter>` (which would imply log-transformed primary parameters `lslope` / `lsymeff`). The source paper, however, places the random effects directly on linear-scale `slope_i` and `symeff_i`, and the primary parameters `beta0` / `beta1` / `gamma0` / `gamma1` are signed linear-scale fixed effects rather than log-transformed positive parameters. The model file therefore declares `paper_specific_etas <- c("etaslope", "etasymeff")` so `checkModelConventions()` accepts the names. The convention check passes.
 
-7. **No PKNCA validation.** Standard popPK validation against PKNCA Cmax / AUC / half-life does not apply to a disease-progression model with no exposure compartment. The validation here is instead by direct algebraic reproduction of the paper's published 3.62 placebo prediction at week 26, plus stochastic-VPC-style envelopes for the typical-value population. This follows the disease-progression / endogenous-model validation pattern documented in the SKILL.md `endogenous-validation.md` reference.
+7. **No PKNCA validation.** Standard popPK validation against PKNCA Cmax / AUC / half-life does not apply to a disease-progression model with no exposure compartment. The validation here is instead by direct algebraic reproduction of the paper's published 3.62 placebo prediction at week 26, plus stochastic-VPC-style envelopes for the typical-value population. This follows the package's validation pattern for disease-progression / endogenous models.
 
 8. **Trial-design extensions documented in the paper but not encoded in this model.** Lee 2011 also describes a dropout sub-model (MAR mechanism with $P(R_{it} = 1) = \text{logit}^{-1}(\delta_0 + \delta_1 \cdot Y_{it-1})$) for trial-simulation purposes, with parameters fitted to give roughly 20% dropout at 20-24 weeks, 13% at 16 weeks, and 10% at 12 weeks. The dropout parameters $\delta_0$ and $\delta_1$ are described as "manipulated depending on the study duration" but specific values are not tabulated. The model file does not include the dropout sub-model; downstream trial-simulation use cases that need it should add it as an extension.

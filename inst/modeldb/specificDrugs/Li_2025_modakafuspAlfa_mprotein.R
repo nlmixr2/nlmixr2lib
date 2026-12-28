@@ -13,6 +13,12 @@ Li_2025_modakafuspAlfa_mprotein <- function() {
     "Tumor-dynamics form follows Claret L, Girard P, Hoff PM, et al.",
     "J Clin Oncol. 2009;27(25):4103-4108. Companion model:",
     "modellib('Li_2025_modakafuspAlfa').",
+    "Also presented as Santulli A, Li C, Cook SF, Suryanarayan K, Parot X, Van",
+    "Wart S, Mager DE, Gupta N. Population Pharmacokinetic (PK) and",
+    "Pharmacokinetic-Pharmacodynamic (PK-PD) Modeling of Serum M-Protein in an",
+    "Ongoing Phase 1/2 Study of Modakafusp Alfa in Patients with",
+    "Relapsed/Refractory Multiple Myeloma. PAGE 32 (2024) Abstr 11068",
+    "[www.page-meeting.org/?abstract=11068].",
     sep = " "
   )
   vignette <- "Li_2025_modakafuspAlfa"
@@ -33,10 +39,11 @@ Li_2025_modakafuspAlfa_mprotein <- function() {
     ),
     ADA_TITER = list(
       description = "Anti-drug-antibody titer carried on the log3 scale and rounded to the nearest integer, time-varying. Drives both the total ADA target pool and the drug-ADA dissociation rate constant in the PK layer.",
-      units = "log3(reciprocal dilution), rounded to the nearest integer (a value of 4 is a reciprocal titer of 81)",
+      units = "(unitless)",
       type = "continuous",
+      negative_value = 0,
       reference_category = NULL,
-      notes = "ZERO-ENCODING: ADA-negative is encoded as 0 on this log3 scale, and the model gates every ADA term on ADA_TITER > 3 (the NONMEM stream's L3OFFTITER = 3.0), so the ADA pool is exactly zero for ADA-negative records and for reciprocal titers at or below 27. Carried unchanged from the population PK layer; see modellib('Li_2025_modakafuspAlfa').",
+      notes = "ZERO-ENCODING: ADA-negative is encoded as 0 on this log3 scale, and the model gates every ADA term on ADA_TITER > 3 (the NONMEM stream's L3OFFTITER = 3.0), so the ADA pool is exactly zero for ADA-negative records and for reciprocal titers at or below 27. Carried unchanged from the population PK layer; see modellib('Li_2025_modakafuspAlfa'). Units: log3(reciprocal dilution), rounded to the nearest integer (a value of 4 is a reciprocal titer of 81).",
       source_name = "L3TITER"
     ),
     ALB = list(
@@ -48,6 +55,8 @@ Li_2025_modakafuspAlfa_mprotein <- function() {
       source_name = "ALB0"
     )
   )
+
+  paper_specific_parameters <- c("llambda")
 
   compartmentData <- list(
     central = list(
@@ -111,7 +120,7 @@ Li_2025_modakafuspAlfa_mprotein <- function() {
     lkon_ada             <- fixed(log(3.6 * 24))    ; label("ADA association rate constant (1/(nM*day))")                            # Li 2025 Table 2: kon,ADA = 3.6 1/(nM*h), literature value from Chen 2016 (reference 14); x24
     lkoff_ada_max        <- fixed(log(3600 * 24))   ; label("ADA dissociation rate constant at the reference log3 titer of 4 (1/day)")  # Li 2025 Table 2: koff,ADA,max = 3600 1/h, literature value from Chen 2016 (reference 14); x24
     lkoff_ada_min        <- fixed(log(0.036 * 24))  ; label("ADA dissociation rate constant as the ADA titer approaches infinity (1/day)")  # Li 2025 Table 2: koff,ADA,min = 0.036 1/h, literature value from Chen 2016 (reference 14); x24
-    kdecay_ada           <- 0.0275     ; label("Rate of decline of koff,ADA per unit log3 ADA titer (1/log3 titer unit)")            # Li 2025 Table 2: kdec = 0.0275 (%RSE 5.23). The PK-PD control stream instead hardcodes KD_TITERDEC = 0.210, which is kel,ADA's value and is contradicted by Figure S6; see the vignette Errata.
+    kdecay_ada           <- 0.0275     ; label("Rate of decline of koff,ADA per unit log3 ADA titer (unitless)")            # Li 2025 Table 2: kdec = 0.0275 (%RSE 5.23). The PK-PD control stream instead hardcodes KD_TITERDEC = 0.210, which is kel,ADA's value and is contradicted by Figure S6; see the vignette Errata.
     lkel_ada             <- log(0.210 * 24)         ; label("Elimination rate constant of the modakafusp alfa-ADA complex (1/day)")  # Li 2025 Table 2: kel,ADA = 0.210 1/h (%RSE 10.8); x24
 
     # ---- Serum M-protein (Claret tumor-growth-inhibition) layer,
@@ -122,7 +131,7 @@ Li_2025_modakafuspAlfa_mprotein <- function() {
     e_alb_rbase <- -2.74            ; label("Power exponent on (ALB/36) for the baseline serum M-protein (unitless)")         # Li 2025 Table 3: ALB0 effect coefficient on MP0 = -2.74 (%RSE 28.7); Table 3 footnote a: TVMP0 = 17.4 * (ALB/3.6)^-2.74 with albumin in g/dL, equivalently (ALB/36) with albumin in g/L
     lp          <- log(0.0303 / 7)  ; label("First-order serum M-protein growth rate constant (1/day)")                       # Li 2025 Table 3: kg = 0.0303 1/week (%RSE 18.5); /7 for the day time base
     llambda     <- log(0.0568 / 7)  ; label("First-order rate constant for the appearance of resistance to treatment (1/day)")# Li 2025 Table 3: kr = 0.0568 1/week (%RSE 61.2); /7 for the day time base
-    lkkillmax   <- log(0.816 / 7)   ; label("Maximal serum M-protein kill rate constant (1/day)")                             # Li 2025 Table 3: kkill,max = 0.816 1/week (%RSE 42.6); /7 for the day time base
+    lkkill_max   <- log(0.816 / 7)   ; label("Maximal serum M-protein kill rate constant (1/day)")                             # Li 2025 Table 3: kkill,max = 0.816 1/week (%RSE 42.6); /7 for the day time base
     lec50       <- log(447)         ; label("Unbound modakafusp alfa concentration producing half of kkill,max (ng/mL)")      # Li 2025 Table 3: EC50 = 447 ng/mL (%RSE 48.0), on the unbound-drug driver
 
     # ---- PK-layer inter-individual variability (Li 2025 Table 2), carried
@@ -142,7 +151,7 @@ Li_2025_modakafuspAlfa_mprotein <- function() {
     etalrbase    ~ 0.343  ; label("IIV variance on log MP0")               # Li 2025 Table 3: omega^2 for MP0 = 0.343 (63.9% CV, %RSE 28.7)
     etalp        ~ 1.01   ; label("IIV variance on log kg")                # Li 2025 Table 3: omega^2 for kg = 1.01 (132% CV, %RSE 29.9)
     etallambda   ~ 1.25   ; label("IIV variance on log kr")                # Li 2025 Table 3: omega^2 for kr = 1.25 (157% CV, %RSE > 100)
-    etalec50 + etalkkillmax ~ c(1.57,
+    etalec50 + etalkkill_max ~ c(1.57,
                                 -0.374, 1.11)                              # Li 2025 Table 3: omega^2 for EC50 = 1.57 (195% CV) and for kkill,max = 1.11 (143% CV); footnote b covariance = -0.374 (174% RSE, correlation -0.282)
 
     # ---- Residual error on serum M-protein. The source $ERROR is
@@ -198,12 +207,12 @@ Li_2025_modakafuspAlfa_mprotein <- function() {
     mp0      <- exp(lrbase + etalrbase) * (ALB / 36)^e_alb_rbase
     kg       <- exp(lp + etalp)
     kr       <- exp(llambda + etallambda)
-    kkillmax <- exp(lkkillmax + etalkkillmax)
+    kkill_max <- exp(lkkill_max + etalkkill_max)
     ec50     <- exp(lec50 + etalec50)
 
     mprotein(0) <- mp0
     d/dt(mprotein) <- kg * mprotein -
-      kkillmax * exp(-kr * t) * (Cc / (ec50 + Cc)) * mprotein
+      kkill_max * exp(-kr * t) * (Cc / (ec50 + Cc)) * mprotein
 
     mprotein ~ add(addSd) + prop(propSd)
   })

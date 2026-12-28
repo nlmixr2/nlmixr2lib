@@ -1,8 +1,16 @@
 Zhang_2025_nedosiran_uoxcr <- function() {
   description <- "Population PK/PD model of the spot urine oxalate-to-creatinine ratio (Uox/Cr) for nedosiran in patients with primary hyperoxaluria type 1: the two-compartment dual-parallel-transit-absorption PK model with parallel linear and Michaelis-Menten elimination drives an effect compartment, whose concentration inhibits the zero-order production of Uox/Cr in an indirect-response turnover model through a sigmoidal Imax function, with age on the Uox/Cr baseline, developed from 668 spot Uox/Cr observations in 41 patients across three trials (Zhang 2025)"
-  reference <- "Zhang S, Gamallo P, Rawson V. Population Pharmacokinetic and Pharmacodynamic Modelling and Simulation for Nedosiran Clinical Development and Dose Guidance in Pediatric Patients with Primary Hyperoxaluria Type 1. Clin Pharmacokinet. 2025;64(8):1213-1227. doi:10.1007/s40262-025-01540-1"
+  reference <- paste(
+    "Zhang S, Gamallo P, Rawson V. Population Pharmacokinetic and",
+    "Pharmacodynamic Modelling and Simulation for Nedosiran Clinical",
+    "Development and Dose Guidance in Pediatric Patients with Primary",
+    "Hyperoxaluria Type 1. Clin Pharmacokinet. 2025;64(9):1395-1411.",
+    "doi:10.1007/s40262-025-01540-1.",
+    sep = " "
+  )
   vignette <- "Zhang_2025_nedosiran"
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
+  dosing <- c("depot", "depot2")
 
   paper_specific_compartments <- c("uoxcr")
 
@@ -85,7 +93,7 @@ Zhang_2025_nedosiran_uoxcr <- function() {
 
     lka1     <- log(0.212);   label("First-order absorption/transit rate constant, slow pathway (1/h)") # Table 2: ka1 = 0.212 1/h (RSE 6.78%, 95% CI 0.184-0.240)
     lka2     <- log(14.9);    label("First-order absorption/transit rate constant, fast pathway (1/h)") # Table 2: ka2 = 14.9 1/h (RSE 4.48%, 95% CI 13.6-16.2)
-    logitffo <- 0.8094862;    label("Logit of the fraction of the dose absorbed via the slow pathway (logit units)") # Table 2: FR1 = 0.692 (RSE 2.20%, 95% CI 0.662-0.721); qlogis(0.692) = 0.8094862
+    logitffo <- 0.8094862;    label("Logit of the fraction of the dose absorbed via the slow pathway (unitless)") # Table 2: FR1 = 0.692 (RSE 2.20%, 95% CI 0.662-0.721); qlogis(0.692) = 0.8094862
 
     e_wt_cl_q     <- fixed(0.750); label("Allometric exponent on CL/F and Q/F (unitless)")             # Table 2: CL.BW = 0.750, shared by CL/F and Q/F per the covariate-formula footnote
     e_wt_vc_vp    <- fixed(1.00);  label("Allometric exponent on Vc/F and Vp/F (unitless)")            # Table 2: V.BW = 1.00, shared by Vc/F and Vp/F per the covariate-formula footnote
@@ -101,7 +109,7 @@ Zhang_2025_nedosiran_uoxcr <- function() {
     etalvmax     ~ 0.1161826   # Table 2: Vmax.IIV = 35.1 CV% (shrinkage 11.5%); log(1 + 0.351^2)
     etalogitffo  ~ 0.116964    # Table 2: FR1.IIV = 0.342 SD, additive on the logit scale (shrinkage 35.4%); 0.342^2
 
-    expSd <- 0.3010484; label("Exponential residual error SD on the log scale for nedosiran (log ng/mL)") # Table 2: ExpError = 30.8 CV% (shrinkage 12.6%); sqrt(log(1 + 0.308^2))
+    expSd <- 0.3010484; label("Exponential residual error SD on the log scale for nedosiran; log ng/mL (unitless)") # Table 2: ExpError = 30.8 CV% (shrinkage 12.6%); sqrt(log(1 + 0.308^2))
 
     # ---------------------------------------------------------------
     # PD layer (Zhang 2025 Table 3). Reference age 6 years. kout, the

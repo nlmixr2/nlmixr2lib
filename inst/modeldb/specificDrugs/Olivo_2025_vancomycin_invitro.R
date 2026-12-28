@@ -1,5 +1,5 @@
 Olivo_2025_vancomycin_invitro <- function() {
-  description <- "In vitro (Staphylococcus aureus ATCC 43300, methicillin-resistant). Semi-mechanistic time-kill pharmacodynamic model of vancomycin against MRSA with adaptive resistance, in the lineage of Vera-Yunca 2020. Bacteria occupy an active, drug-susceptible state (gro) and a dormant, drug-insusceptible state (pers); transfer into the dormant state is density dependent at rate kad = (kgrow - kdeath) * (gro + pers) / nmax, and dormant bacteria return at kda. Vancomycin adds a sigmoidal Emax kill term to the death rate of the active state only. Adaptive resistance is carried by two states, aroff and aron, converted at rate kon * conc, and aron inflates the potency term linearly as ec50 = (1 + slopeAr * aron) * ec500, which is what produces the regrowth observed at 1 x MIC after 12 h. ec500 is proportional to the strain MIC (source Equation 4), so the fitted 1.05 mg/L at MIC 2 mg/L reproduces the paper's own 2.1 and 4.2 mg/L at MIC 4 and 8 mg/L. IMPORTANT: the bacterial states carry log10 CFU/mL, not CFU/mL -- see the extended note in ini() and the vignette Errata; nmax is therefore used directly as 8.94 rather than exponentiated. The paper's whole-body PBPK component was built in PK-Sim and is NOT reproduced here (only compound properties are tabulated; organ volumes, blood flows and partition coefficients are internal to the platform), so vancomycin exposure enters as the covariate CONC_VAN_MGL, which may be held static to replicate the time-kill experiment or driven with a tissue concentration-time profile to replicate the paper's coupled PBPK/PD simulations."
+  description <- "In vitro (Staphylococcus aureus ATCC 43300, methicillin-resistant). Semi-mechanistic time-kill pharmacodynamic model of vancomycin against MRSA with adaptive resistance, in the lineage of Vera-Yunca 2020. Bacteria occupy an active, drug-susceptible state (gro) and a dormant, drug-insusceptible state (pers); transfer into the dormant state is density dependent at rate kad = (kgrow - kdeath) * (gro + pers) / nmax, and dormant bacteria return at kda. Vancomycin adds a sigmoidal Emax kill term to the death rate of the active state only. Adaptive resistance is carried by two states, aroff and aron, converted at rate kon * conc, and aron inflates the potency term linearly as ec50 = (1 + slopeAr * aron) * ec500, which is what produces the regrowth observed at 1 x MIC after 12 h. ec500 is proportional to the strain MIC (source Equation 4), so the fitted 1.05 mg/L at MIC 2 mg/L reproduces the paper's own 2.1 and 4.2 mg/L at MIC 4 and 8 mg/L. IMPORTANT: the bacterial states carry log10 CFU/mL, not CFU/mL -- see the extended note in ini() and the vignette Errata; nmax is therefore used directly as 8.94 rather than exponentiated. The paper's whole-body PBPK component was built in PK-Sim and is NOT reproduced here (only compound properties are tabulated; organ volumes, blood flows and partition coefficients are internal to the platform), so vancomycin exposure enters as the covariate CONC_VANCOMYCIN_MGL, which may be held static to replicate the time-kill experiment or driven with a tissue concentration-time profile to replicate the paper's coupled PBPK/PD simulations."
   reference <- "Ben Olivo L, Silva de Lemos JL, Rodrigues VJ, Kretschmer DB, Cruz WdA, Staudt KJ, Annaert P, Verlindo de Araujo B. PBPK/PD Model of Vancomycin in Sepsis: Linking Interstitial Exposure in Perfusion-Limited Tissues to MRSA Infection. Pharmaceutics. 2025 Aug 26;17(9):1111. doi:10.3390/pharmaceutics17091111. PMCID: PMC12473409. PD model structure: Supplementary File Section S1, Equations S1-S7, plus the drug-effect Equation (3) in Materials and methods 2.2 and the EC50-MIC relationship Equation (4) in Results 3.3. Parameter estimates with RSE and sampling-importance-resampling 95% CIs: Table 4. Observed time-kill data and model fit: Figure 3. Visual predictive check: Supplementary Figure S4. The adaptive-resistance structure is adopted from Vera-Yunca D, Girard P, Parra-Guillen ZP, Munafo A, Ottinger S, Terranova N. Machine learning and quantitative systems pharmacology to predict the effect of vancomycin. (Source reference 24.) The EC50-MIC interrelationship is taken from Schmidt S, Barbour A, Sahre M, Rand KH, Derendorf H. PK/PD: new insights for antibacterial and antiviral applications. Curr Opin Pharmacol. 2008 (source reference 25)."
   vignette <- "Olivo_2025_vancomycin"
   units <- list(
@@ -39,7 +39,7 @@ Olivo_2025_vancomycin_invitro <- function() {
   )
 
   covariateData <- list(
-    CONC_VAN_MGL = list(
+    CONC_VANCOMYCIN_MGL = list(
       description = "Vancomycin concentration driving the bactericidal effect and the adaptive-resistance switch (mg/L).",
       units = "mg/L",
       type = "continuous",
@@ -110,17 +110,17 @@ Olivo_2025_vancomycin_invitro <- function() {
     # ---- Bacterial system (Table 4) --------------------------------------
     lkgrow <- log(1.96); label("Log growth rate constant of the active bacterial state (1/h)")   # Table 4: k growth = 1.96 1/h, RSE 1.8%, SIR 1.95 (1.89-2.01)
     lkdeath <- log(1.85); label("Log natural death rate constant, both bacterial states (1/h)")  # Table 4: k death = 1.85 1/h, RSE 1.4%, SIR 1.85 (1.80-1.89). Methods 2.2: "a natural death rate in both states"
-    nmax <- 8.94; label("Maximum bacterial density (log10 CFU/mL)")                              # Table 4: Maximum bacteria = 8.94 Log CFU/mL, RSE 1.8%, SIR 8.93 (8.66-9.21)
+    log10_cfumax <- 8.94; label("Maximum bacterial density (log10 CFU/mL)")                              # Table 4: Maximum bacteria = 8.94 Log CFU/mL, RSE 1.8%, SIR 8.93 (8.66-9.21)
     lkda <- log(0.022); label("Log transfer rate constant from the dormant to the active state (1/h)") # Table 4: k DA = 0.022 1/h, RSE 3.7%, SIR 0.022 (0.020-0.023)
 
     # ---- Vancomycin effect (Table 4, Equation 3) -------------------------
     lemax <- log(0.061); label("Log maximum vancomycin kill rate constant (1/h)")                # Table 4: Maximum effect = 0.061 1/h, RSE 0.5%, SIR 0.062 (0.060-0.065). Discussion: "an Emax of 0.061 h-1 ... resulted in a half-kill time of 11 h"
-    lec50Ref <- log(1.05); label("Log EC50 in the absence of adaptive resistance, at the reference MIC (mg/L)") # Table 4: EC50 in absence of AR = 1.05 mg/L, RSE 0.7%, SIR 1.05 (1.03-1.06)
+    lec50_ref <- log(1.05); label("Log EC50 in the absence of adaptive resistance, at the reference MIC (mg/L)") # Table 4: EC50 in absence of AR = 1.05 mg/L, RSE 0.7%, SIR 1.05 (1.03-1.06)
     hill <- 5.74; label("Hill coefficient of the sigmoidal vancomycin effect (unitless)")        # Table 4: Hill factor = 5.74, RSE 3.4%, SIR 5.72 (5.41-6.05)
 
     # ---- Adaptive resistance (Table 4, Equations S4-S7) ------------------
     lkon <- log(0.021); label("Log adaptive-resistance activation rate constant (L/(mg*h))")     # Table 4: k ON = 0.021 1/h, RSE 3.7%, SIR 0.022 (0.021-0.023). Equations S4-S5 multiply kON by a concentration, so the dimension is L/(mg*h); Table 4's "h-1" omits the concentration term
-    slopeAr <- 3.24; label("Linear slope of adaptive resistance on EC50 (unitless)")             # Table 4: Slope = 3.24, RSE 1.4%, SIR 3.23 (3.17-3.31). Equation S6: AReff = 1 + Slope * ARon
+    slope_ar <- 3.24; label("Linear slope of adaptive resistance on EC50 (unitless)")             # Table 4: Slope = 3.24, RSE 1.4%, SIR 3.23 (3.17-3.31). Equation S6: AReff = 1 + Slope * ARon
 
     # ---- Strain MIC (Results 3.3, Equation 4) ----------------------------
     # Equation (4) is MIC = (d/(Emax - d))^(1/gamma) * EC50, in which d, Emax
@@ -130,7 +130,7 @@ Olivo_2025_vancomycin_invitro <- function() {
     # 1.05 * 8/2 = 4.2 mg/L, which are the values quoted in Results 3.3 for
     # MICs of 4 and 8 mg/L. `mic` is exposed so a user can switch strain with
     # rxSolve(params = c(mic = 4)) without refitting.
-    micRef <- fixed(2); label("MIC of vancomycin for the fitted strain, ATCC 43300 (mg/L)")      # Results 3.3: "The MIC of VAN for the MRSA strain was determined to be 2 ug/mL"
+    mic_ref <- fixed(2); label("MIC of vancomycin for the fitted strain, ATCC 43300 (mg/L)")      # Results 3.3: "The MIC of VAN for the MRSA strain was determined to be 2 ug/mL"
     mic <- fixed(2); label("MIC of vancomycin for the strain being simulated (mg/L)")            # Results 3.3: simulations reported for MICs of 2, 4 and 8 ug/mL
 
     # ---- Initial condition -----------------------------------------------
@@ -139,7 +139,7 @@ Olivo_2025_vancomycin_invitro <- function() {
     # 20 mL of broth, 3 h 30 min to log phase). 7.2 log10 CFU/mL is the mean
     # of the earliest observed counts across the eight arms of Figure 3, whose
     # panels start between about 6.8 and 7.5. See the vignette Errata.
-    bact0 <- 7.2; label("Initial density of the active bacterial state (log10 CFU/mL) -- figure-derived")  # Figure 3 (digitised); not reported in Table 4 or the Supplementary File
+    bact0 <- 7.2; label("Initial density of the active bacterial state; figure-derived (log10 CFU/mL)")  # Figure 3 (digitised); not reported in Table 4 or the Supplementary File
 
     # ---- Residual error ---------------------------------------------------
     # Table 4's last row is "Proportional error | % | 0.16 | RSE 13.6%". Read
@@ -164,17 +164,17 @@ Olivo_2025_vancomycin_invitro <- function() {
     emax <- exp(lemax)
 
     # ---- 2. Potency at this strain's MIC (Equation 4) ---------------------
-    ec500 <- exp(lec50Ref) * mic / micRef
+    ec500 <- exp(lec50_ref) * mic / mic_ref
 
     # ---- 3. Density-dependent transfer into the dormant state (Eq S3) -----
-    kad <- (kgrow - kdeath) * (gro + pers) / nmax
+    kad <- (kgrow - kdeath) * (gro + pers) / log10_cfumax
 
     # ---- 4. Adaptive resistance on potency (Eq S6, S7) --------------------
-    areff <- 1 + slopeAr * aron
+    areff <- 1 + slope_ar * aron
     ec50 <- areff * ec500
 
     # ---- 5. Vancomycin effect (Equation 3) --------------------------------
-    effect <- emax * CONC_VAN_MGL^hill / (ec50^hill + CONC_VAN_MGL^hill)
+    effect <- emax * CONC_VANCOMYCIN_MGL^hill / (ec50^hill + CONC_VANCOMYCIN_MGL^hill)
 
     # ---- 6. Bacterial system (Eq S1, S2) ----------------------------------
     # Equation S2 as printed reads "kAD * A - kd * A - kDA * D", i.e. the
@@ -191,8 +191,8 @@ Olivo_2025_vancomycin_invitro <- function() {
     d/dt(pers) <- kad * gro - kdeath * pers - kda * pers
 
     # ---- 7. Adaptive-resistance states (Eq S4, S5) ------------------------
-    d/dt(aroff) <- -kon * CONC_VAN_MGL * aroff
-    d/dt(aron) <- kon * CONC_VAN_MGL * aroff
+    d/dt(aroff) <- -kon * CONC_VANCOMYCIN_MGL * aroff
+    d/dt(aron) <- kon * CONC_VANCOMYCIN_MGL * aroff
 
     # ---- 8. Initial conditions --------------------------------------------
     # All bacteria start active; the dormant state fills through kad. The

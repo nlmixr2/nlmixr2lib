@@ -92,13 +92,13 @@ Yau_2023_midazolam_rat_pbpk <- function() {
 
     # Tissue Kpu scaling factors -- Model 3D (four scalars,
     # k-means clustering). Estimated on the log scale in NONMEM.
-    lsf1 <- log(1.17); label("Kpu scalar group 1 (bone, brain, muscle, pancreas, rest of body)")
+    lsf1 <- log(1.17); label("Kpu scalar group 1; bone, brain, muscle, pancreas, rest of body (unitless)")
     # ^ Yau 2023 Table S7, Model 3D
-    lsf2 <- log(5.18); label("Kpu scalar group 2 (kidney, spleen, liver)")
+    lsf2 <- log(5.18); label("Kpu scalar group 2; kidney, spleen, liver (unitless)")
     # ^ Yau 2023 Table S7, Model 3D
-    lsf3 <- log(0.761); label("Kpu scalar group 3 (skin, lung, gut, stomach, heart)")
+    lsf3 <- log(0.761); label("Kpu scalar group 3; skin, lung, gut, stomach, heart (unitless)")
     # ^ Yau 2023 Table S7, Model 3D
-    lsf4 <- log(0.487); label("Kpu scalar group 4 (adipose)")
+    lsf4 <- log(0.487); label("Kpu scalar group 4; adipose (unitless)")
     # ^ Yau 2023 Table S7, Model 3D
 
     # Between-subject variability on clearance, reported as %CV;
@@ -168,8 +168,8 @@ Yau_2023_midazolam_rat_pbpk <- function() {
     # 0.151, FCO_HA = 0.024, summing to 0.175 of cardiac output =
     # the 17.50% recovered here). Total hepatic flow then sits at
     # 17.5% of cardiac output in rat, 20.7% in monkey and 20.5% in
-    # human. Ratified by the operator, which also keeps the twice-
-    # tabulated rest-of-body flow.
+    # human. The maintainers adopted this reading, which also keeps the
+    # twice-tabulated rest-of-body flow.
     q_pv <- q_gut + q_stomach + q_spleen + q_pancreas
     q_ha <- q_co - (q_adipose + q_bone + q_brain + q_gut + q_heart +
                     q_kidney + q_muscle + q_other + q_pancreas +

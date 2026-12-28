@@ -228,13 +228,12 @@ Yin_2023_soticlestat <- function() {
     #     independently as 0.763 (median over the eleven Table S3 weight/dose rows).
     #   - Vc/F is printed as '(Weight/70)^-1'; the sign is a typesetting error
     #     (a negative exponent on a volume predicts a LARGER central volume in a
-    #     smaller subject) and is shipped as +1. Operator ruling, sidecar
-    #     request-001 q2 = A.
+    #     smaller subject) and is shipped as +1.
     #   - Q/F and Vp/F exponents are NOT printed anywhere in the paper; the
     #     standard allometric values are assumed so that the paediatric
-    #     distribution kinetics behind Figure 5 can be reproduced. Operator
-    #     ruling, sidecar request-001 q2 = A, conditional on reproducing the
-    #     paper's own answer keys -- see the vignette Errata.
+    #     distribution kinetics behind Figure 5 can be reproduced; this is
+    #     conditional on reproducing the paper's own answer keys -- see the
+    #     vignette Errata.
     e_wt_cl <- fixed(0.75) ; label("Allometric exponent on (WT/70) for CL/F (unitless)")  # Paper 'PopPK model', CL/F equation
     e_wt_vc <- fixed(1)    ; label("Allometric exponent on (WT/70) for Vc/F (unitless)")  # Paper 'PopPK model', Vc/F equation (printed -1; sign corrected)
     e_wt_q  <- fixed(0.75) ; label("Allometric exponent on (WT/70) for Q/F (unitless)")   # Not printed; standard allometric exponent assumed
@@ -270,7 +269,7 @@ Yin_2023_soticlestat <- function() {
     # occupancy, with an effect compartment carrying the observed hysteresis.
     # ---------------------------------------------------------------------
     lke0     <- log(0.255)      ; label("Plasma-to-brain effect-site equilibration rate constant (1/h)")     # Table 2, Delay rate (kEO), TV
-    lemax    <- fixed(log(100)) ; label("Maximum brain CH24H enzyme occupancy (% occupancy)")               # Table 2, Maximum EO (Emax), TV, Fixed; Appendix S1 PK/EO $THETA 4 '(100) FIX'
+    lemax    <- fixed(log(100)) ; label("Maximum brain CH24H enzyme occupancy (%)")               # Table 2, Maximum EO (Emax), TV, Fixed; Appendix S1 PK/EO $THETA 4 '(100) FIX'
     lec50    <- log(5.86)       ; label("Effect-site concentration for 50% maximum CH24H occupancy (ng/mL)")  # Table 2, Effect-site concentration for 50% maximum effect (EC50), TV
     lhill_eo <- log(0.769)      ; label("Sigmoidicity of the CH24H enzyme-occupancy relationship (unitless)")     # Table 2, Shape parameter (gamma), TV
 
@@ -280,7 +279,7 @@ Yin_2023_soticlestat <- function() {
     # points of occupancy. Table 2 labels the row '(ng/mL)', which is a carried-over
     # header from the PK panel -- see the vignette Errata. The proportional
     # component was fixed to zero, so the EO residual is purely additive.
-    addSd_occ <- 2.88 ; label("Additive residual error for brain CH24H enzyme occupancy (% occupancy)")  # Table 2, EO Residual variability Additive 2.88; Proportional '0 Fixed'
+    addSd_occ <- 2.88 ; label("Additive residual error for brain CH24H enzyme occupancy (%)")  # Table 2, EO Residual variability Additive 2.88; Proportional '0 Fixed'
 
     # ---------------------------------------------------------------------
     # 24HC (PK/PD) model -- Table 2, '24HC (PK/PD) model' panel. A
@@ -292,7 +291,7 @@ Yin_2023_soticlestat <- function() {
     # ---------------------------------------------------------------------
     lrbase <- log(45.9)   ; label("Typical baseline plasma 24HC concentration (ng/mL)")            # Table 2, Baseline 24HC (BL24HC), TV
     lkout  <- log(0.0182) ; label("First-order 24HC degradation rate constant (1/h)")                # Table 2, 24HC degradation rate (kout), TV
-    limax  <- log(78.2)   ; label("Maximum inhibition of 24HC production (% of the production rate)")  # Table 2, Maximum 24HC inhibition (Imax), TV
+    limax  <- log(78.2)   ; label("Maximum inhibition of 24HC production; % of the production rate (%)")  # Table 2, Maximum 24HC inhibition (Imax), TV
     lic50  <- log(5.21)   ; label("Effect-site concentration for 50% of maximum 24HC inhibition (ng/mL)")  # Table 2, Effect-site concentration for 50% maximum effect (IC50), TV
 
     # The paper's printed 24HC equation carries a shape parameter on the

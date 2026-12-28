@@ -31,10 +31,10 @@ Shigetome_2025_paroxetine_madrs <- function() {
     ),
     SCORE_MADRS = list(
       description = "Montgomery-Asberg Depression Rating Scale total score, ten items each rated 0-6 by a physician at interview",
-      units = "(SCORE_MADRS units, 0-60 score)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
-      notes = "This model uses the week-1 value (the MADRS score one week after starting paroxetine, mean 28.6, SD 11.3, range 4-56; Shigetome 2025 Table 2). Time-fixed once week 1 has passed. Enters ET50 as the added power term (SCORE_MADRS / 28.64)^e_score_madrs_et50 with the normalizing constant 28.64 (the cohort value), so a lower week-1 score shortens ET50 and brings the improvement forward. The baseline MADRS score is NOT this covariate: it defines the endpoint instead, since the enhancement rate is the percentage reduction from baseline. Baseline MADRS was screened on both Emax and ET50 and was not retained (Table S3).",
+      notes = "This model uses the week-1 value (the MADRS score one week after starting paroxetine, mean 28.6, SD 11.3, range 4-56; Shigetome 2025 Table 2). Time-fixed once week 1 has passed. Enters ET50 as the added power term (SCORE_MADRS / 28.64)^e_score_madrs_et50 with the normalizing constant 28.64 (the cohort value), so a lower week-1 score shortens ET50 and brings the improvement forward. The baseline MADRS score is NOT this covariate: it defines the endpoint instead, since the enhancement rate is the percentage reduction from baseline. Baseline MADRS was screened on both Emax and ET50 and was not retained (Table S3). Units: SCORE_MADRS units, 0-60 score.",
       source_name = "MADRS_W1"
     )
   )
@@ -95,7 +95,7 @@ Shigetome_2025_paroxetine_madrs <- function() {
     # ================================================================
 
     emax <- 90.9
-    label("Maximum enhancement rate in depression severity at the reference first-week exposure (percentage reduction in MADRS from baseline)")  # Shigetome 2025 Table S4, Emax = 90.9 (RSE 9.3%, bootstrap median 91.5, 95% CI 74.7-111)
+    label("Maximum enhancement rate in depression severity at the reference first-week exposure; percentage reduction in MADRS from baseline (%)")  # Shigetome 2025 Table S4, Emax = 90.9 (RSE 9.3%, bootstrap median 91.5, 95% CI 74.7-111)
 
     e_auc_parox_emax <- -8.56
     label("Power exponent on (AUC_PAROX / 2610.43) in the term subtracted from Emax (unitless)")  # Shigetome 2025 Table S4, effect of AUC 0-1 week on Emax = -8.56 (RSE 3.36%, bootstrap 95% CI -12.7 to -2.20)
@@ -135,7 +135,7 @@ Shigetome_2025_paroxetine_madrs <- function() {
     # percentage points.
     # ================================================================
     addSd <- 13.78
-    label("Additive residual error SD on the enhancement rate (percentage points)")  # Shigetome 2025 Table S4, additive error 190 (variance; RSE 23.5%, shrinkage 16.3%, bootstrap 95% CI 112-316); sqrt(190) = 13.784
+    label("Additive residual error SD on the enhancement rate; percentage points (%)")  # Shigetome 2025 Table S4, additive error 190 (variance; RSE 23.5%, shrinkage 16.3%, bootstrap 95% CI 112-316); sqrt(190) = 13.784
 
     # Note: an inter-individual-variability shrinkage of 32% on ET50 is
     # flagged by the authors as slightly high but acceptable

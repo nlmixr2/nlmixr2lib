@@ -78,7 +78,7 @@ Macpherson_2015_rosuvastatin <- function() {
     # Body weight enters as a power function with estimated exponent 0.352;
     # the paper rejected the fixed allometric form (exponents 0.75 on CL, 1 on V)
     # because it produced prediction bias (Results, Covariate analysis).
-    e_wt_cl   <- 0.352; label("Power exponent of body weight on CL/F (unitless, reference 42 kg)") # Table 2 final model: Weight CL/F x (WT/42)^theta = 0.352 (RSE 23.9%)
+    e_wt_cl   <- 0.352; label("Power exponent of body weight on CL/F; reference 42 kg (unitless)") # Table 2 final model: Weight CL/F x (WT/42)^theta = 0.352 (RSE 23.9%)
     # Male-vs-female multiplicative effect on CL/F. The paper reports
     # Male CL/F x 1.41 (RSE 6.33%) with female-children as the implicit reference;
     # encoded as 1.41^(1 - SEXF) in model() so that SEXF = 0 (male) yields the
@@ -91,20 +91,20 @@ Macpherson_2015_rosuvastatin <- function() {
     # Inter-individual variability (log-normal). The paper reports CV%; the
     # log-scale variance is omega^2 = log(1 + CV^2):
     #   IIV (%) CL/F = 40.0 -> omega^2 = log(1 + 0.40^2)  = 0.14842
-    #   IIV (%) Vc/F = 105  -> omega^2 = log(1 + 1.05^2)  = 0.74295
-    #   IIV (%) Q/F  = 64.8 -> omega^2 = log(1 + 0.648^2) = 0.35067
+    #   IIV (%) Vc/F = 105  -> omega^2 = log(1 + 1.05^2)  = 0.74313
+    #   IIV (%) Q/F  = 64.8 -> omega^2 = log(1 + 0.648^2) = 0.35059
     # The paper estimated IIV on CL/F, Vc/F, and Q/F only; no IIV was reported
     # on Ka or Vp/F.
     etalcl ~ 0.14842                                                                                # Table 2 final model: IIV CL/F = 40.0% CV (RSE 8.09%)
-    etalvc ~ 0.74295                                                                                # Table 2 final model: IIV Vc/F = 105% CV (RSE 15.5%)
-    etalq  ~ 0.35067                                                                                # Table 2 final model: IIV Q/F  = 64.8% CV (RSE 13.3%)
+    etalvc ~ log(1 + 1.05^2)  # Table 2 final model: IIV Vc/F = 105% CV (RSE 15.5%)
+    etalq  ~ log(1 + 0.648^2)  # Table 2 final model: IIV Q/F  = 64.8% CV (RSE 13.3%)
 
     # Residual error -- proportional in linear space (the source paper used
     # "proportional in nature (additive on the log scale)"; the log-additive
     # form in NONMEM corresponds to nlmixr2's prop() in linear space). Two
     # magnitudes were estimated, switched by SAMPLE_INTENSIVE in model().
-    propSdSparse    <- 0.595; label("Proportional residual error, sparse sampling (fraction)")     # Table 2 final model: Residual error sparse sampling = 59.5% CV (RSE 4.40%)
-    propSdIntensive <- 0.394; label("Proportional residual error, intensive sampling (fraction)")  # Table 2 final model: Residual error intensive sampling = 39.4% CV (RSE 7.89%)
+    propSd_Cc_sparse    <- 0.595; label("Proportional residual error, sparse sampling (fraction)")     # Table 2 final model: Residual error sparse sampling = 59.5% CV (RSE 4.40%)
+    propSd_Cc_intensive <- 0.394; label("Proportional residual error, intensive sampling (fraction)")  # Table 2 final model: Residual error intensive sampling = 39.4% CV (RSE 7.89%)
   })
 
   model({
@@ -140,7 +140,7 @@ Macpherson_2015_rosuvastatin <- function() {
     # Residual-error magnitude switched by SAMPLE_INTENSIVE:
     #   SAMPLE_INTENSIVE = 1 -> intensive sampling, 39.4% CV
     #   SAMPLE_INTENSIVE = 0 -> sparse sampling,    59.5% CV
-    propSd <- propSdIntensive * SAMPLE_INTENSIVE + propSdSparse * (1 - SAMPLE_INTENSIVE)
+    propSd <- propSd_Cc_intensive * SAMPLE_INTENSIVE + propSd_Cc_sparse * (1 - SAMPLE_INTENSIVE)
     Cc ~ prop(propSd)
   })
 }

@@ -40,10 +40,10 @@ A single dose of 0.8 mmol/kg methionine (0.6 mmol/kg L-methionine plus
 to ZDF/Gmi fa/fa diabetic rats and ZDF/Gmi fa/? non-diabetic controls.
 Plasma concentrations of methionine and homocysteine were measured by
 LC-ESI/MS/MS at 0, 10, 30, 60, 120, 210, 300, and 420 minutes after
-administration (Han 2018 Methods, Study design). The published trimmed
-text does not give per-cohort subject counts; the goodness-of-fit and
-visual predictive check plots (Han 2018 Figs 2a-d) imply at least
-~5-10 subjects per cohort.
+administration (Han 2018 Methods, Study design). The text extracted from
+the publication does not give per-cohort subject counts; the
+goodness-of-fit and visual predictive check plots (Han 2018 Figs 2a-d)
+imply at least ~5-10 subjects per cohort.
 
 The same information is available programmatically via the model's
 `population` metadata (`readModelDb("Han_2018_methionineMetabolismCycle")$population`).
@@ -73,7 +73,7 @@ corresponding `ini()` line in
 | `e_t2dm_khm` | log(2.54/30.7) = -2.491 | Han 2018 Eq 8 + Table 1 ZDF / control |
 | `e_t2dm_khc` | log(0.52/11.1) = -3.061 | Han 2018 Eq 10 + Table 1 ZDF / control |
 | `e_t2dm_khp` | log(20.4/142)  = -1.940 | Han 2018 Eq 9 + Table 1 ZDF / control |
-| `e_t2dm_kph` | log(0.032/5.13) = -5.076 | derived from Han 2018 Table 1 ZDF / control |
+| `e_t2dm_k_homocysteine_plasma_liver` | log(0.032/5.13) = -5.076 | derived from Han 2018 Table 1 ZDF / control |
 | IIV K_HM (etalkhm) | log(0.701^2 + 1) = 0.400 | Han 2018 Table 1 IIV column (70.1 %) |
 | IIV K_HP (etalkhp) | log(0.454^2 + 1) = 0.187 | Han 2018 Table 1 IIV column (45.4 %) |
 | ODE Eq 1 (`d/dt(met)`) | -K_CM*A1 + K_MC*A2 | Han 2018 Eq 1 |
@@ -232,8 +232,8 @@ ggplot(sim_multidose, aes(time, Chcy * 1000, colour = cohort)) +
 # PKNCA validation
 
 Standard NCA -- Cmax, Tmax, AUC -- is computed on the simulated single-dose
-methionine profile using PKNCA. Per the skill's PKNCA recipe, the formula
-includes a cohort grouping variable so per-cohort summaries are produced.
+methionine profile using PKNCA. The formula includes a cohort grouping
+variable so per-cohort summaries are produced.
 
 ```{r pknca-methionine}
 sim_nca <- sim_singledose |>
@@ -331,7 +331,7 @@ sprintf("Simulated ZDF / control AUC8h ratio: %.2f; paper-reported ratio: ~3.08"
   covariate equations (Eqs 8-11) for the DIS_DIAB (ZDF) effect on individual
   rate constants. Eq 8 (K_HM with IIV) and Eq 9 (K_HP with IIV) are
   unambiguous; the printed subscript of Eq 11 in the source PDF was
-  illegible to the OCR pipeline. Han 2018 Table 1 reports separate
+  illegible to OCR. Han 2018 Table 1 reports separate
   control / ZDF point estimates for five rate constants (K_SH, K_HM,
   K_HC, K_HP, K_PH), so Eqs 10-11 cover the three rate constants that
   lack IIV. The packaged model derives each DIS_DIAB log-scale coefficient

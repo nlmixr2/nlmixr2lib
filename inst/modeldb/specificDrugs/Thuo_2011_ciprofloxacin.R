@@ -69,15 +69,15 @@ Thuo_2011_ciprofloxacin <- function() {
     e_wt_vc <- fixed(1);    label("Allometric exponent on apparent Vc (unitless)")                                            # Thuo 2011 Methods, oral V allometric equation
 
     # Covariate effects - linear centered-deviation form for sodium; fractional shift for high risk
-    e_sod_cl           <-  0.0368; label("Linear sodium effect on apparent CL (per mmol/L from SOD=136)")                     # Thuo 2011 Table 2 theta2 = 0.0368
-    e_sod_vc           <-  0.0291; label("Linear sodium effect on apparent Vc (per mmol/L from SOD=136)")                     # Thuo 2011 Table 2 theta5 = 0.0291
-    e_mortrisk_high_cl <- -0.283;  label("High-mortality-risk fractional effect on apparent CL")                              # Thuo 2011 Table 2 theta3 = -0.283 (28.3% decrease in CL)
+    e_sod_cl           <-  0.0368; label("Linear sodium effect on apparent CL; from SOD=136 (1/(mmol/L))")                     # Thuo 2011 Table 2 theta2 = 0.0368
+    e_sod_vc           <-  0.0291; label("Linear sodium effect on apparent Vc; from SOD=136 (1/(mmol/L))")                     # Thuo 2011 Table 2 theta5 = 0.0291
+    e_mortrisk_high_cl <- -0.283;  label("High-mortality-risk fractional effect on apparent CL (unitless)")                              # Thuo 2011 Table 2 theta3 = -0.283 (28.3% decrease in CL)
 
     # IIV (between-subject variability) - log-normal; omega^2 = log(CV^2 + 1)
     # Diagonal block; the source paper investigated covariances but did not retain any.
-    etalcl  ~ 0.13554  # 38.1% CV -> log(1 + 0.381^2)
+    etalcl  ~ log(1 + 0.381^2)  # 38.1% CV
     etalvc  ~ 0.16966  # 43.0% CV -> log(1 + 0.430^2)
-    etalka  ~ 0.71304  # 102% CV  -> log(1 + 1.02^2)
+    etalka  ~ log(1 + 1.02^2)  # 102% CV
 
     # Residual error - combined additive + proportional in linear concentration space
     propSd <- 0.186;  label("Proportional residual error (fraction)")                                                          # Thuo 2011 Table 2 = 18.6 %CV

@@ -11,9 +11,8 @@ Dodds_2005_rfxiii_cyno <- function() {
     sep = " "
   )
   reference <- paste(
-    "Dodds MG, Visich JE, Vicini P.",
-    "Population Pharmacokinetics of Recombinant Factor XIII in Cynomolgus Monkeys.",
-    "AAPS J. 2005 Oct 27;7(3):Article 70 (E693-E702).",
+    "Dodds MG, Visich JE, Vicini P. Population pharmacokinetics of recombinant",
+    "factor XIII in cynomolgus monkeys. AAPS J. 2005;7(3):E693-E703.",
     "doi:10.1208/aapsj070370.",
     sep = " "
   )
@@ -25,6 +24,7 @@ Dodds_2005_rfxiii_cyno <- function() {
     dosing = "mg/kg (IV bolus of rA2 dimer; doses are weight-normalised throughout)",
     concentration = "mg/L (each assay output: ELISA reading in mass/volume on plasma)"
   )
+  dosing <- "A2"
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -69,7 +69,7 @@ Dodds_2005_rfxiii_cyno <- function() {
     lke_dimer     <- log(0.208);    label("First-order elimination of A2 dimer (1/h)")   # Table 1: keA2 = 0.208 1/h (%RSE 9.09%); half-life 3.33 h
     lke_tetramer  <- log(0.0102);   label("First-order elimination of A2B2 tetramer (1/h)") # Table 1: keA2B2 = 0.0102 1/h (%RSE 10.5%); half-life 2.83 d
     lke_monomer   <- log(0.176);    label("First-order elimination of free B monomer (1/h)") # Table 1: keB = 0.176 1/h (%RSE 15.9%); half-life 3.94 h
-    lk_assoc      <- log(6.59);     label("Bimolecular association rate constant (kg / mg /h)") # Table 1: Ka = 6.59 mg^-1 kg /h (%RSE 19.7%)
+    lk_assoc      <- log(6.59);     label("Bimolecular association rate constant (kg/mg/h)") # Table 1: Ka = 6.59 mg^-1 kg /h (%RSE 19.7%)
 
     # Between-subject variability -- Table 1 of Dodds 2005 ("Population
     # variability (Omega)" block). Paper reports variances on the

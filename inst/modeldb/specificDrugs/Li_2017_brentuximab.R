@@ -140,10 +140,10 @@ Li_2017_brentuximab <- function() {
 
     # CLM-V4 block with correlation 0.634 on the log scale per Li 2017 Table 4.
     # omega_clm^2 = log(0.607^2 + 1) = 0.3137
-    # omega_v4^2  = log(0.782^2 + 1) = 0.4773
-    # cov         = 0.634 * sqrt(0.3137 * 0.4773) = 0.2454
+    # omega_v4^2  = log(0.782^2 + 1) = 0.4772
+    # cov         = 0.634 * sqrt(0.3137 * 0.4772) = 0.2453
     etalcl_mmae + etalvc_mmae ~ c(0.3137,
-                                  0.2454, 0.4773)     # Li 2017 Table 4: CLM 60.7%, V4 78.2%, Corr 0.634
+                                  0.634 * sqrt(0.3137 * log(1 + 0.782^2)), log(1 + 0.782^2))     # Li 2017 Table 4: CLM 60.7%, V4 78.2%, Corr 0.634
     etalbeta ~ 0.6741                         # Li 2017 Table 4: beta 98.1% CV; omega^2 = log(1.9624) = 0.6741
     etalfm   ~ 0.9895                         # Li 2017 Table 4: Fm 130% CV; omega^2 = log(2.69) = 0.9895
     # Q5 and V5 have BSV fixed to 0 in Li 2017 Table 4 -- no IIV terms.
@@ -157,9 +157,9 @@ Li_2017_brentuximab <- function() {
     #                     * 1 mL = 10^-6 / 153000 * 10^12 = 6.536 pmol/mL.
     #         0.0125 ug/mL = 0.0817 pmol/mL. (Equivalent to LLOQ 12.5 ng/mL.)
     #   MMAE: 0.0119 ng/mL * (1 / MW_MMAE_kDa) = 0.0119 / 0.718 = 0.01658 pmol/mL.
-    addSd        <- fix(0.0817); label("Additive residual error on ADC Cc (pmol/mL; equivalent to 0.0125 ug/mL = LLOQ 12.5 ng/mL)") # Li 2017 Table 3: sigma1 0.0125 ug/mL fixed
+    addSd        <- fix(0.0817); label("Additive residual error on ADC Cc; equivalent to 0.0125 ug/mL = LLOQ 12.5 ng/mL (pmol/mL)") # Li 2017 Table 3: sigma1 0.0125 ug/mL fixed
     propSd       <- 0.329;       label("Proportional residual error on ADC Cc (fraction)") # Li 2017 Table 3: sigma2 32.9% CV
-    addSd_mmae     <- 0.01658;     label("Additive residual error on MMAE Cc_mmae (pmol/mL; equivalent to 0.0119 ng/mL)") # Li 2017 Table 4: sigma1 0.0119 ng/mL
+    addSd_mmae     <- 0.01658;     label("Additive residual error on MMAE Cc_mmae; equivalent to 0.0119 ng/mL (pmol/mL)") # Li 2017 Table 4: sigma1 0.0119 ng/mL
     propSd_mmae    <- 0.368;       label("Proportional residual error on MMAE Cc_mmae (fraction)") # Li 2017 Table 4: sigma2 36.8% CV
   })
 

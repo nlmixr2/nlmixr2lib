@@ -1,6 +1,12 @@
 Papachristos_2020_bevacizumab_pkpd <- function() {
   description <- "Two-compartment population PK plus immediate-response Imax PK/PD model for IV bevacizumab and free VEGF-A in adults with metastatic colorectal cancer, with allometric weight scaling and ICAM-1 / VEGF-A genotype covariates (Papachristos 2020, Table 3)"
-  reference <- "Papachristos A, Karatza E, Kalofonos H, Karalis V. Pharmacogenetics in Model-Based Optimization of Bevacizumab Therapy for Metastatic Colorectal Cancer. Int J Mol Sci. 2020;21(11):3753. doi:10.3390/ijms21113753"
+  reference <- paste(
+    "Papachristos A, Karatza E, Kalofonos H, Sivolapenko G. Pharmacogenetics",
+    "in Model-Based Optimization of Bevacizumab Therapy for Metastatic",
+    "Colorectal Cancer. Int J Mol Sci. 2020;21(11):3753.",
+    "doi:10.3390/ijms21113753.",
+    sep = " "
+  )
   vignette <- "Papachristos_2020_bevacizumab_pkpd"
   units <- list(time = "day", dosing = "mg", concentration = "mg/L (bevacizumab) and ng/L (free VEGF-A)")
 
@@ -65,7 +71,7 @@ Papachristos_2020_bevacizumab_pkpd <- function() {
 
     # PD parameters (immediate-response Imax model on free VEGF-A)
     le0    <- log(684);   label("Baseline free VEGF-A concentration for a wild-type adult (ng/L)")  # Table 3 row E0pop
-    imaxv  <- 0.951;      label("Maximal fractional inhibition of free VEGF-A (fraction)")        # Table 3 row Imaxpop
+    imax_vegf  <- 0.951;      label("Maximal fractional inhibition of free VEGF-A (fraction)")        # Table 3 row Imaxpop
     lic50  <- log(29.1);  label("Bevacizumab concentration producing 50% Imax (mg/L)")           # Table 3 row IC50pop
 
     # Allometric / SNP covariate effects on log-CL
@@ -99,7 +105,7 @@ Papachristos_2020_bevacizumab_pkpd <- function() {
     # Individual PD parameters
     e0  <- exp(le0 + etale0)
     ic50 <- exp(lic50)
-    imax <- imaxv
+    imax <- imax_vegf
 
     # Two-compartment linear PK with IV-infusion dosing into central
     kel <- cl / vc

@@ -85,14 +85,14 @@ concentrations are in mg/dL; time is in hours.
 | `IC50`               | 0.0283 ng/mL | Diep 2022 Table 3 IC50 |
 | `kin = BL * kout`    | derived    | Diep 2022 Figure 1 inset (BL = kin / kout) |
 | Indirect-response PD | d/dt(ttr) = kin * (1 - Cp * Imax / (IC50 + Cp)) - kout * ttr | Diep 2022 Figure 1 |
-| IIV%CL  = 21.1% CV   | omega^2 = log(0.211^2 + 1) = 0.04357 | Diep 2022 Table 2 |
-| IIV%Vc  = 52.1% CV   | omega^2 = log(0.521^2 + 1) = 0.24017 | Diep 2022 Table 2 |
-| IIV%Q   = 36.9% CV   | omega^2 = log(0.369^2 + 1) = 0.12777 | Diep 2022 Table 2 |
-| IIV%Vp  = 44.6% CV   | omega^2 = log(0.446^2 + 1) = 0.18147 | Diep 2022 Table 2 |
-| IIV%ka  = 39.3% CV   | omega^2 = log(0.393^2 + 1) = 0.14378 | Diep 2022 Table 2 |
+| IIV%CL  = 21.1% CV   | omega^2 = log(0.211^2 + 1) = 0.04356 | Diep 2022 Table 2 |
+| IIV%Vc  = 52.1% CV   | omega^2 = log(0.521^2 + 1) = 0.24015 | Diep 2022 Table 2 |
+| IIV%Q   = 36.9% CV   | omega^2 = log(0.369^2 + 1) = 0.12766 | Diep 2022 Table 2 |
+| IIV%Vp  = 44.6% CV   | omega^2 = log(0.446^2 + 1) = 0.18142 | Diep 2022 Table 2 |
+| IIV%ka  = 39.3% CV   | omega^2 = log(0.393^2 + 1) = 0.14362 | Diep 2022 Table 2 |
 | IIV%BL  = 31.8% CV   | omega^2 = log(0.318^2 + 1) = 0.09633 | Diep 2022 Table 3 |
-| IIV%kout = 46.2% CV  | omega^2 = log(0.462^2 + 1) = 0.19349 | Diep 2022 Table 3 |
-| IIV%IC50 = 82.9% CV  | omega^2 = log(0.829^2 + 1) = 0.52295 | Diep 2022 Table 3 |
+| IIV%kout = 46.2% CV  | omega^2 = log(0.462^2 + 1) = 0.19346 | Diep 2022 Table 3 |
+| IIV%IC50 = 82.9% CV  | omega^2 = log(0.829^2 + 1) = 0.52309 | Diep 2022 Table 3 |
 | Residual on Cc       | proportional, sqrt(0.0851) = 0.2917 (sigma^2_add on log-transformed PK = 0.0851) | Diep 2022 Table 2 |
 | Residual on ttr      | proportional, sqrt(0.0368) = 0.1918 (sigma^2_prop on linear TTR = 0.0368)         | Diep 2022 Table 3 |
 
@@ -154,10 +154,10 @@ make_cohort <- function(cohort, site_arm, id_offset = 0L) {
     mutate(amt = 45, evid = 1L, cmt = "depot", dv = NA_real_)
 
   # Observation grid: dense in cycle 1 (catches absorption peak) and around
-  # each subsequent dose; coarser between to keep the vignette under the
-  # 5-minute render budget. Fine-grain step 0.5 h covers tmax ~ 2-3 h. A
+  # each subsequent dose; coarser between to keep the vignette's render
+  # time under 5 minutes. Fine-grain step 0.5 h covers tmax ~ 2-3 h. A
   # single grid is used for both Cc and ttr because rxode2 emits both
-  # output variables on every observation row regardless of cmt label.
+  # output variables on every observation row.
   obs_t <- sort(unique(c(
     seq(0, 24,    by = 0.5),
     seq(24, 96,   by = 4),
@@ -170,7 +170,9 @@ make_cohort <- function(cohort, site_arm, id_offset = 0L) {
 
   obs <- cohort_off |>
     crossing(time = obs_t) |>
-    mutate(amt = 0, evid = 0L, cmt = "Cc", dv = NA_real_)
+    # Observe on the `central` ODE state; dvid = 1 selects the Cc endpoint
+    # (dose rows get dvid = NA from bind_rows()).
+    mutate(amt = 0, evid = 0L, cmt = "central", dvid = 1L, dv = NA_real_)
 
   bind_rows(doses, obs) |>
     mutate(INJSITE_ARM = site_arm,
@@ -183,7 +185,7 @@ events <- bind_rows(
   make_cohort(cohort, site_arm = 1L, id_offset = n_subj)
 )
 
-# Disjoint-IDs guard (vignette-template Section Multi-cohort simulations).
+# Disjoint-IDs guard: cohorts built separately must not share IDs.
 stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid", "cmt")])))
 ```
 

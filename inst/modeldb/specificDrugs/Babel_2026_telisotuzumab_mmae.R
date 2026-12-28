@@ -26,11 +26,10 @@ Babel_2026_telisotuzumab_mmae <- function() {
   )
   reference <- paste(
     "Babel H, Brunsdon P, Engelhardt B, Schmitt V, Ratajczak C, Mensing S,",
-    "Menon RM, Parikh A. Population pharmacokinetics and exposure-response",
-    "analyses for telisotuzumab vedotin in patients with c-Met protein",
-    "overexpressing tumors.",
-    "CPT Pharmacometrics Syst Pharmacol. 2026;15(1):e70219.",
-    "doi:10.1002/psp4.70219. PMCID PMC12945708.",
+    "Menon RM, Parikh A. Population Pharmacokinetics and Exposure-Response",
+    "Analyses for Telisotuzumab Vedotin in Patients With c-Met Protein",
+    "Overexpressing Tumors. CPT Pharmacometrics Syst Pharmacol.",
+    "2026;15(3):e70219. doi:10.1002/psp4.70219. PMCID PMC12945708.",
     "All parameter values are from Data S1 (Supporting Information) Table S7,",
     "'Final Model Parameter Estimates and Variability of Teliso-V Conjugate",
     "and Unconjugated MMAE Payload Pharmacokinetics',",
@@ -149,7 +148,7 @@ Babel_2026_telisotuzumab_mmae <- function() {
       description = "Concomitant strong CYP3A inhibitor indicator; 1 = coadministered, 0 = not.",
       units = "(binary)",
       type = "binary",
-      notes = "Screened on payload CL (Babel 2026 Table S2, 'Concomitant medications (strong CYP3A inhibitors, strong CYP3A inducers)') but not retained in the final model, so no point estimate exists anywhere on disk. MMAE is a CYP3A4 substrate, which is why the sweep included it. The sibling vedotin payload model Choules_2024_enfortumab does carry a CYP3A perpetrator effect, back-calculated from a dedicated drug-interaction simulation rather than estimated from patient data."
+      notes = "Screened on payload CL (Babel 2026 Table S2, 'Concomitant medications (strong CYP3A inhibitors, strong CYP3A inducers)') but not retained in the final model, so no point estimate is reported anywhere. MMAE is a CYP3A4 substrate, which is why the sweep included it. The sibling vedotin payload model Choules_2024_enfortumab does carry a CYP3A perpetrator effect, back-calculated from a dedicated drug-interaction simulation rather than estimated from patient data."
     ),
     CONMED_CYP3A_IND = list(
       description = "Concomitant strong CYP3A inducer indicator; 1 = coadministered, 0 = not.",

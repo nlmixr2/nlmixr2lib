@@ -122,7 +122,7 @@ Xiang_2025_tacrolimus_fpg <- function() {
     # (Supplementary Table 5).
     # -------------------------------------------------------------------------
     lrbase_fpg      <- log(4.2);          label("Baseline fasting plasma glucose FPG0 before transplantation, at age 38 years (mmol/L)")  # Xiang 2025 Eq. 7 and Table 2: FPG0 = 4.2 mmol/L (RSE 2.3%; bootstrap median 4.2, 95% CI 4.1-4.3)
-    lslope          <- fixed(log(0.264)); label("Slope of the linear tacrolimus effect on fasting plasma glucose (mmol/L per ng/mL)")     # Xiang 2025 Table 2: beta = 0.264 FIX; set from the published 6-month cumulative PTDM incidence, not estimated
+    lslope          <- fixed(log(0.264)); label("Slope of the linear tacrolimus effect on fasting plasma glucose (mmol/L/(ng/mL))")     # Xiang 2025 Table 2: beta = 0.264 FIX; set from the published 6-month cumulative PTDM incidence, not estimated
     e_age_rbase_fpg <- 0.232;             label("Power exponent of (AGE / 38 years) on FPG0 (unitless)")                                  # Xiang 2025 Eq. 7 and Table 2: Age on FPG0 = 0.232 (RSE 23.9%; bootstrap 95% CI 0.131-0.345)
 
     # -------------------------------------------------------------------------

@@ -69,7 +69,7 @@ Bellanti_2014_deferiprone <- function() {
     # Sex effect on V/F: V_female / V_male - 1 = 65.3 / 78.4 - 1 = -0.16709
     # Encoded as multiplicative deviation from the male reference; reference category is male (SEXF = 0).
     e_sexf_vc <- -0.16709
-    label("Sex effect on V/F: fractional change in V/F for females vs males (reference = male)")  # Bellanti 2014 Table 1, derived from V/F males = 78.4 L and V/F females = 65.3 L
+    label("Sex effect on V/F: fractional change in V/F for females vs males; reference = male (unitless)")  # Bellanti 2014 Table 1, derived from V/F males = 78.4 L and V/F females = 65.3 L
 
     # IIV - block correlation between etalcl and etalvc; etalka separate.
     # Variances (omega^2) and covariance reported in Bellanti 2014 Table 1.
@@ -90,7 +90,7 @@ Bellanti_2014_deferiprone <- function() {
     # decomposition is documented in the validation vignette's Assumptions and
     # deviations section.
     propSd <- 0.1805
-    label("Effective proportional residual SD (fraction); theta_W * sigma = 2.4 * 0.0752")  # Bellanti 2014 Table 1 (Error: weighting factor = 2.4) and (Residual error variance = 0.00566)
+    label("Effective proportional residual SD; theta_W * sigma = 2.4 * 0.0752 (fraction)")  # Bellanti 2014 Table 1 (Error: weighting factor = 2.4) and (Residual error variance = 0.00566)
   })
 
   model({

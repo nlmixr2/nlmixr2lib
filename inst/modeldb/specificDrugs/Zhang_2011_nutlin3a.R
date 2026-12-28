@@ -8,6 +8,7 @@ Zhang_2011_nutlin3a <- function() {
     concentration = "mg/L",
     weight = "kg"
   )
+  dosing <- c("depot", "venous")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -66,36 +67,36 @@ Zhang_2011_nutlin3a <- function() {
     # paper's description of "very rapid" clearance at low concentration. See
     # the vignette Assumptions and deviations section for the unit decision.
     lka      <- log(0.409)   ; label("First-order oral absorption rate (1/h)")             # Table 2 (ka = 0.409)
-    lkel      <- log(0.0160)  ; label("Hepatic linear elimination clearance kel (L/h), acts on arterial concentration per liver ODE") # Table 2 (Ke = 0.0160)
+    lkel      <- log(0.0160)  ; label("Hepatic linear elimination clearance kel; acts on arterial concentration per liver ODE (L/h)") # Table 2 (Ke = 0.0160)
     lvmax    <- log(0.0287)  ; label("Saturable elimination Vmax in arterial blood (mg/h)") # Table 2 (Vmax = 0.0287)
     lkm      <- log(0.050)   ; label("Michaelis constant for arterial saturable elimination (mg/L)") # Table 2 (Km = 0.050)
 
     # Tissue:plasma partition coefficients (Table 2). Unitless ratios. Held as
     # estimated point values in the paper; encoded here as log-transformed
     # constants so users can perturb via rxSolve(params=) if desired.
-    lk_adi   <- log(1.61)    ; label("Adipose tissue:plasma partition coefficient (unitless)")  # Table 2 (K_ADI)
-    lk_adr   <- log(2.05)    ; label("Adrenal gland tissue:plasma partition coefficient (unitless)") # Table 2 (K_ADR)
-    lk_bra   <- log(0.055)   ; label("Brain tissue:plasma partition coefficient (unitless)")    # Table 2 (K_BRA)
-    lk_int   <- log(12.2)    ; label("Intestine tissue:plasma partition coefficient (unitless)") # Table 2 (K_INT)
-    lk_liv   <- log(7.54)    ; label("Liver tissue:plasma partition coefficient (unitless)")    # Table 2 (K_LIV)
-    lk_lun   <- log(1.78)    ; label("Lung tissue:plasma partition coefficient (unitless)")     # Table 2 (K_LUN)
-    lk_mus   <- log(2.08)    ; label("Muscle tissue:plasma partition coefficient (unitless)")   # Table 2 (K_MUS)
-    lk_ret   <- log(4.01)    ; label("Retina tissue:plasma partition coefficient (unitless)")   # Table 2 (K_RET)
-    lk_spl   <- log(2.72)    ; label("Spleen tissue:plasma partition coefficient (unitless)")   # Table 2 (K_SPL)
-    lk_vit   <- log(0.012)   ; label("Vitreous tissue:plasma partition coefficient (unitless)") # Table 2 (K_VIT)
-    lk_mrw   <- fixed(log(1.0)) ; label("Bone marrow tissue:plasma partition coefficient (unitless); not reported in Table 2") # see vignette Errata
-    lk_res   <- log(4.8)     ; label("Residual diffusion-limited tissue:plasma partition coefficient (unitless)") # Table 2 (K_RES)
+    lkp_adipose   <- log(1.61)    ; label("Adipose tissue:plasma partition coefficient (unitless)")  # Table 2 (K_ADI)
+    lkp_adrenal   <- log(2.05)    ; label("Adrenal gland tissue:plasma partition coefficient (unitless)") # Table 2 (K_ADR)
+    lkp_brain   <- log(0.055)   ; label("Brain tissue:plasma partition coefficient (unitless)")    # Table 2 (K_BRA)
+    lkp_intestine   <- log(12.2)    ; label("Intestine tissue:plasma partition coefficient (unitless)") # Table 2 (K_INT)
+    lkp_liver   <- log(7.54)    ; label("Liver tissue:plasma partition coefficient (unitless)")    # Table 2 (K_LIV)
+    lkp_lung   <- log(1.78)    ; label("Lung tissue:plasma partition coefficient (unitless)")     # Table 2 (K_LUN)
+    lkp_muscle   <- log(2.08)    ; label("Muscle tissue:plasma partition coefficient (unitless)")   # Table 2 (K_MUS)
+    lkp_retina   <- log(4.01)    ; label("Retina tissue:plasma partition coefficient (unitless)")   # Table 2 (K_RET)
+    lkp_spleen   <- log(2.72)    ; label("Spleen tissue:plasma partition coefficient (unitless)")   # Table 2 (K_SPL)
+    lkp_vitreous   <- log(0.012)   ; label("Vitreous tissue:plasma partition coefficient (unitless)") # Table 2 (K_VIT)
+    lkp_bone_marrow   <- fixed(log(1.0)) ; label("Bone marrow tissue:plasma partition coefficient; not reported in Table 2 (unitless)") # see vignette Errata
+    lkp_residual   <- log(4.8)     ; label("Residual diffusion-limited tissue:plasma partition coefficient (unitless)") # Table 2 (K_RES)
 
     # Permeability-surface area products for diffusion-limited compartments
     # (Table 2). Encoded in L/h to match the L/h flow units used in model().
-    lpa_vit  <- log(0.0036)  ; label("Vitreous permeability-surface area product PA_VIT (L/h)")  # Table 2 (PA_VIT)
+    lps_vitreous  <- log(0.0036)  ; label("Vitreous permeability-surface area product PA_VIT (L/h)")  # Table 2 (PA_VIT)
     lpa_res  <- log(0.0048)  ; label("Residual permeability-surface area product PA_RES (L/h)")  # Table 2 (PA_RES)
 
     # In-vitro derived (Results, p.18): blood/plasma concentration ratio. Used
     # to map venous-blood concentration to a plasma concentration for the Cc
     # observation. Plasma protein binding (Bmax, KA) is not in the ODE system;
     # see model() for the unbound-fraction derivation it powers.
-    lbp      <- fixed(log(0.70)); label("Blood:plasma concentration ratio (unitless)")  # Results, Fig 2A (B/P = 0.70)
+    lbpr      <- fixed(log(0.70)); label("Blood:plasma concentration ratio (unitless)")  # Results, Fig 2A (B/P = 0.70)
 
     # In-vitro Langmuir plasma protein binding (Results, p.18). Bmax in uM,
     # KA in 1/uM. Used to compute the unbound plasma concentration C_pu and
@@ -107,8 +108,8 @@ Zhang_2011_nutlin3a <- function() {
 
     # IIV -- Table 2 reports CV% values. omega^2 on the log scale is
     # log(CV^2 + 1) for log-normal random effects.
-    etalka   ~ 0.0926   # log(0.312^2 + 1); Table 2 (IIV ka = 31.2%)
-    etalkel   ~ 0.00408  # log(0.064^2 + 1); Table 2 (IIV kel =  6.4%)
+    etalka   ~ log(1 + 0.312^2)  # Table 2 (IIV ka = 31.2%)
+    etalkel   ~ log(1 + 0.064^2)  # Table 2 (IIV kel =  6.4%)
     etalvmax ~ 0.153    # log(0.406^2 + 1); Table 2 (IIV Vmax = 40.6%)
 
     # Residual error (Table 2): 35.6% -- encoded as proportional SD on the
@@ -130,22 +131,22 @@ Zhang_2011_nutlin3a <- function() {
     vmax    <- exp(lvmax + etalvmax)
     km      <- exp(lkm)
 
-    k_adi   <- exp(lk_adi)
-    k_adr   <- exp(lk_adr)
-    k_bra   <- exp(lk_bra)
-    k_int   <- exp(lk_int)
-    k_liv   <- exp(lk_liv)
-    k_lun   <- exp(lk_lun)
-    k_mus   <- exp(lk_mus)
-    k_ret   <- exp(lk_ret)
-    k_spl   <- exp(lk_spl)
-    k_vit   <- exp(lk_vit)
-    k_mrw   <- exp(lk_mrw)
-    k_res   <- exp(lk_res)
+    kp_adipose   <- exp(lkp_adipose)
+    kp_adrenal   <- exp(lkp_adrenal)
+    kp_brain   <- exp(lkp_brain)
+    kp_intestine   <- exp(lkp_intestine)
+    kp_liver   <- exp(lkp_liver)
+    kp_lung   <- exp(lkp_lung)
+    kp_muscle   <- exp(lkp_muscle)
+    kp_retina   <- exp(lkp_retina)
+    kp_spleen   <- exp(lkp_spleen)
+    kp_vitreous   <- exp(lkp_vitreous)
+    kp_bone_marrow   <- exp(lkp_bone_marrow)
+    kp_residual   <- exp(lkp_residual)
 
-    pa_vit  <- exp(lpa_vit)
+    ps_vitreous  <- exp(lps_vitreous)
     pa_res  <- exp(lpa_res)
-    bp      <- exp(lbp)
+    bpr      <- exp(lbpr)
 
     # Body weight in kg (mouse default 0.025 kg = 25 g). Users override
     # via the event-table covariate column WT or rxSolve(params=c(WT=...)).
@@ -226,40 +227,40 @@ Zhang_2011_nutlin3a <- function() {
     # spleen and intestine therefore appear in the liver inflow, not in
     # the venous pool inflow.
     d/dt(venous) <-
-        q_adi * (c_adi / k_adi) +
-        q_adr * (c_adr / k_adr) +
-        q_mrw * (c_mrw / k_mrw) +
-        q_bra * (c_bra / k_bra) +
-        q_mus * (c_mus / k_mus) +
-        q_ret * (c_ret / k_ret) +
-        q_liv * (c_liv / k_liv) +
+        q_adi * (c_adi / kp_adipose) +
+        q_adr * (c_adr / kp_adrenal) +
+        q_mrw * (c_mrw / kp_bone_marrow) +
+        q_bra * (c_bra / kp_brain) +
+        q_mus * (c_mus / kp_muscle) +
+        q_ret * (c_ret / kp_retina) +
+        q_liv * (c_liv / kp_liver) +
         q_res * c_res_vasc -
         q_blo * c_ven
 
     # Lung -- receives all cardiac output from the venous pool; output to
     # arterial. "The lungs received all venous input, and the arterial
     # input was the output from the lungs."
-    d/dt(lung) <- q_lun * (c_ven - c_lun / k_lun)
+    d/dt(lung) <- q_lun * (c_ven - c_lun / kp_lung)
 
     # Arterial blood pool -- receives lung output; contains saturable
     # elimination. "V_ART x dA_ART/dt = Q_BLO x (C_LUN/K_LUN - C_ART)
     # - V_max x C_ART / (K_m + C_ART)".
-    d/dt(arterial) <- q_blo * (c_lun / k_lun - c_art) -
+    d/dt(arterial) <- q_blo * (c_lun / kp_lung - c_art) -
                       vmax * c_art / (km + c_art)
 
     # Perfusion-limited tissues. dA_i/dt = Q_i x (C_ART - C_i/K_i).
-    d/dt(adipose)    <- q_adi * (c_art - c_adi / k_adi)
-    d/dt(adrenal)    <- q_adr * (c_art - c_adr / k_adr)
-    d/dt(bonemarrow) <- q_mrw * (c_art - c_mrw / k_mrw)
-    d/dt(brain)      <- q_bra * (c_art - c_bra / k_bra)
-    d/dt(muscle)     <- q_mus * (c_art - c_mus / k_mus)
-    d/dt(spleen)     <- q_spl * (c_art - c_spl / k_spl)
+    d/dt(adipose)    <- q_adi * (c_art - c_adi / kp_adipose)
+    d/dt(adrenal)    <- q_adr * (c_art - c_adr / kp_adrenal)
+    d/dt(bonemarrow) <- q_mrw * (c_art - c_mrw / kp_bone_marrow)
+    d/dt(brain)      <- q_bra * (c_art - c_bra / kp_brain)
+    d/dt(muscle)     <- q_mus * (c_art - c_mus / kp_muscle)
+    d/dt(spleen)     <- q_spl * (c_art - c_spl / kp_spleen)
 
     # Intestine tissue -- perfusion-limited inflow from arterial, outflow
     # to liver via portal vein, plus first-order absorption input from
     # the depot (lumen): ka x A_depot, per "Absorption from the lumen
     # was assumed to be linear..." and the Figure 1 schematic.
-    d/dt(intestine) <- ka * depot + q_int * (c_art - c_int / k_int)
+    d/dt(intestine) <- ka * depot + q_int * (c_art - c_int / kp_intestine)
 
     # Liver -- hepatic artery inflow + portal returns from spleen and
     # intestine, outflow proportional to combined liver flow, plus a
@@ -268,17 +269,17 @@ Zhang_2011_nutlin3a <- function() {
     # Assumptions and deviations.
     d/dt(liver) <-
         q_ha  * c_art +
-        q_spl * (c_spl / k_spl) +
-        q_int * (c_int / k_int) -
-        q_liv * (c_liv / k_liv) -
+        q_spl * (c_spl / kp_spleen) +
+        q_int * (c_int / kp_intestine) -
+        q_liv * (c_liv / kp_liver) -
         ke_cl * c_art
 
     # Retina -- perfusion-limited inflow from arterial, plus diffusion to
     # vitreous (no direct blood flow to vitreous). "Input into the
     # vitreous was by diffusion from the retina."
-    d/dt(retina)   <- q_ret * (c_art - c_ret / k_ret) -
-                      pa_vit * (c_ret - c_vit / k_vit)
-    d/dt(vitreous) <- pa_vit * (c_ret - c_vit / k_vit)
+    d/dt(retina)   <- q_ret * (c_art - c_ret / kp_retina) -
+                      ps_vitreous * (c_ret - c_vit / kp_vitreous)
+    d/dt(vitreous) <- ps_vitreous * (c_ret - c_vit / kp_vitreous)
 
     # Residual diffusion-limited -- vascular subspace coupled to tissue
     # subspace via permeability product. "Modeling this compartment as
@@ -286,8 +287,8 @@ Zhang_2011_nutlin3a <- function() {
     # profile of nutlin-3a. Therefore, the residual compartment was
     # modeled as diffusion-limited..."
     d/dt(res_vasc) <- q_res * (c_art - c_res_vasc) -
-                      pa_res * (c_res_vasc - c_res_tis / k_res)
-    d/dt(res_tis)  <- pa_res * (c_res_vasc - c_res_tis / k_res)
+                      pa_res * (c_res_vasc - c_res_tis / kp_residual)
+    d/dt(res_tis)  <- pa_res * (c_res_vasc - c_res_tis / kp_residual)
 
     # ------------------------------------------------------------------
     # Plasma protein binding (Results, p.18). Used to derive an unbound
@@ -297,19 +298,19 @@ Zhang_2011_nutlin3a <- function() {
     # reported as an auxiliary output. Both bmax and ka_bind are in uM
     # units; convert plasma concentration mg/L -> uM via mw (g/mol).
     # ------------------------------------------------------------------
-    Cc_uM   <- (c_ven / bp) * 1000 / mw
+    Cc_uM   <- (c_ven / bpr) * 1000 / mw
     cpu_uM  <- (-(1 + bmax - ka_bind * Cc_uM) +
                   sqrt((1 + bmax - ka_bind * Cc_uM) ^ 2 + 4 * ka_bind * Cc_uM)) /
                  (2 * ka_bind)
     fub     <- cpu_uM / (Cc_uM + 1e-12)
-    Cc_unbound <- (c_ven / bp) * fub
+    Cc_unbound <- (c_ven / bpr) * fub
 
     # ------------------------------------------------------------------
     # Observation -- plasma concentration in mg/L. C_plasma = C_venous_blood
     # / (B/P). The proportional residual error from Table 2 is applied
     # here.
     # ------------------------------------------------------------------
-    Cc <- c_ven / bp
+    Cc <- c_ven / bpr
     Cc ~ prop(propSd)
   })
 }

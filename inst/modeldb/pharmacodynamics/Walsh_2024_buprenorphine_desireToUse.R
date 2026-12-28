@@ -28,12 +28,11 @@ Walsh_2024_buprenorphine_desireToUse <- function() {
     sep = " "
   )
   reference <- paste(
-    "Walsh SL, Comer SD, Aguiar Zdovc J, Sarr C, Bjornsson M,",
-    "Strandgarden K, Hjelmstrom P, Tiberg F.",
-    "Pharmacokinetic-pharmacodynamic analysis of drug liking blockade by",
-    "buprenorphine subcutaneous depot (CAM2038) in participants with opioid",
-    "use disorder.",
-    "Neuropsychopharmacology. 2024;49(7):1050-1057.",
+    "Walsh SL, Comer SD, Aguiar Zdovc J, Sarr C, Bjornsson M, Strandgarden K,",
+    "Hjelmstrom P, Tiberg F. Pharmacokinetic-pharmacodynamic analysis of drug",
+    "liking blockade by buprenorphine subcutaneous depot (CAM2038) in",
+    "participants with opioid use disorder. Neuropsychopharmacology.",
+    "2024;49(6):1050-1057.",
     "doi:10.1038/s41386-023-01793-z.",
     "Parameter estimates from Supplementary Table S3; structural equation,",
     "onset-delay equation and the logit residual-error transformation from",
@@ -113,7 +112,7 @@ Walsh_2024_buprenorphine_desireToUse <- function() {
     # (-1, 101) via TI = (y + 1) / 102, so the baseline is carried on the
     # logit scale over those same bounds.
     #   logit(92.5, -1, 101) = log(93.5 / 8.5) = log(11) = 2.397895
-    logitbase <- logit(92.5, -1, 101)
+    logitrbase <- logit(92.5, -1, 101)
     label("BASE: baseline desire to use VAS score, on the logit scale bounded (-1, 101) (unitless)")
     # Walsh 2024 Table S3: Baseline = 92.5 VAS units (RSE 0.296%).
 
@@ -176,7 +175,7 @@ Walsh_2024_buprenorphine_desireToUse <- function() {
     # variances rxode2 expects. See the vignette "Assumptions and
     # deviations" section.
     # =====================================================================
-    etalogitbase ~ 0.167^2
+    etalogitrbase ~ 0.167^2
     # Walsh 2024 Table S3: IIV Baseline = 0.167 (RSE 14.1%, shrinkage 5.76%).
     etalic50 ~ 9.29^2
     # Walsh 2024 Table S3: IIV IC50 = 9.29 (RSE 21.7%, shrinkage 42.2%).
@@ -208,8 +207,8 @@ Walsh_2024_buprenorphine_desireToUse <- function() {
     # from the logit scale bounded (-1, 101). At eta = 0 the Box-Cox term
     # is 0 and base = expit(logit(92.5, -1, 101), -1, 101) = 92.5.
     # -------------------------------------------------------------------
-    etabase_bc <- (exp(etalogitbase)^lambda_base - 1) / lambda_base
-    base       <- expit(logitbase + etabase_bc, -1, 101)
+    etabase_bc <- (exp(etalogitrbase)^lambda_base - 1) / lambda_base
+    rbase       <- expit(logitrbase + etabase_bc, -1, 101)
 
     # -------------------------------------------------------------------
     # Remaining individual parameters (exponential IIV).
@@ -231,7 +230,7 @@ Walsh_2024_buprenorphine_desireToUse <- function() {
     # Imax exposure-response on the desire to use VAS score.
     # -------------------------------------------------------------------
     desiretousevas <-
-      base * (1 - imax_t * CP_BPN_NGML^hill / (ic50^hill + CP_BPN_NGML^hill))
+      rbase * (1 - imax_t * CP_BPN_NGML^hill / (ic50^hill + CP_BPN_NGML^hill))
 
     # -------------------------------------------------------------------
     # Logit-normal residual error on the bounded range -1 to 101.

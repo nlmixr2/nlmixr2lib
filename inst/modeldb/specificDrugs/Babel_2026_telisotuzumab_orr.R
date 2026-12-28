@@ -27,11 +27,10 @@ Babel_2026_telisotuzumab_orr <- function() {
   )
   reference <- paste(
     "Babel H, Brunsdon P, Engelhardt B, Schmitt V, Ratajczak C, Mensing S,",
-    "Menon RM, Parikh A. Population pharmacokinetics and exposure-response",
-    "analyses for telisotuzumab vedotin in patients with c-Met protein",
-    "overexpressing tumors.",
-    "CPT Pharmacometrics Syst Pharmacol. 2026;15(1):e70219.",
-    "doi:10.1002/psp4.70219. PMCID PMC12945708.",
+    "Menon RM, Parikh A. Population Pharmacokinetics and Exposure-Response",
+    "Analyses for Telisotuzumab Vedotin in Patients With c-Met Protein",
+    "Overexpressing Tumors. CPT Pharmacometrics Syst Pharmacol.",
+    "2026;15(3):e70219. doi:10.1002/psp4.70219. PMCID PMC12945708.",
     "The regression coefficients are not tabulated by the source; they were",
     "digitised from the fitted line of Figure 2 and validated against the",
     "simulated response probabilities in Table 1.",
@@ -61,7 +60,7 @@ Babel_2026_telisotuzumab_orr <- function() {
       description = "c-Met protein overexpression level indicator; 1 = high (at least 50% of tumour cells with strong 3+ immunohistochemistry staining), 0 = intermediate (at least 25% to below 50%).",
       units = "(binary)",
       type = "binary",
-      notes = "Listed in Babel 2026 Table S2 as a covariate of interest for the exposure-efficacy regression, but not retained: 'No covariates were found to have a significant effect on efficacy or safety'. No point estimate exists on disk. Documented here to preserve the covariate screen without carrying a convention warning; the same applies to the remaining Table S2 efficacy covariates (age, sex, race, ethnicity, body weight, prior therapy, number of prior systemic therapies, baseline ECOG status, treatment-emergent ADA status and nAb status)."
+      notes = "Listed in Babel 2026 Table S2 as a covariate of interest for the exposure-efficacy regression, but not retained: 'No covariates were found to have a significant effect on efficacy or safety'. No point estimate is reported. Documented here to preserve the covariate screen without carrying a convention warning; the same applies to the remaining Table S2 efficacy covariates (age, sex, race, ethnicity, body weight, prior therapy, number of prior systemic therapies, baseline ECOG status, treatment-emergent ADA status and nAb status)."
     )
   )
 
@@ -115,8 +114,8 @@ Babel_2026_telisotuzumab_orr <- function() {
     # Solving for the intercept, the implied median CavgADC is
     # 6.30 ug/mL at 1.9 mg/kg, inside the Figure 2 observed range.
     # ==================================================================
-    logit_ref  <- -5.292; label("Logit of the response probability at CavgADC = 1 ug/mL (unitless logit)")                           # digitised from Babel 2026 Figure 2; no printed value exists
-    e_cav_orr  <- 2.450;  label("Log-odds of overall response per e-fold increase in conjugate CavgADC (unitless logit)")             # digitised from Babel 2026 Figure 2; no printed value exists
+    logit_ref  <- -5.292; label("Logit of the response probability at CavgADC = 1 ug/mL (unitless)")                           # digitised from Babel 2026 Figure 2; no printed value exists
+    e_cav_orr  <- 2.450;  label("Log-odds of overall response per e-fold increase in conjugate CavgADC (unitless)")             # digitised from Babel 2026 Figure 2; no printed value exists
 
     # ==================================================================
     # The source fits a binomial logistic regression with an exact
@@ -126,7 +125,7 @@ Babel_2026_telisotuzumab_orr <- function() {
     # tiny placeholder additive residual, mirroring
     # Oniki_2018_nafld_risk.R and the Fukae_2024_valemetostat_* family.
     # ==================================================================
-    addSd_prob_orr_central <- fixed(0.001); label("Placeholder additive residual SD on the typical-value response probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_orr_central <- fixed(0.001); label("Placeholder additive residual SD on the typical-value response probability; the source likelihood is Bernoulli (no source residual) (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

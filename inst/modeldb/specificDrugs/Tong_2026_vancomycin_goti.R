@@ -12,9 +12,11 @@ Tong_2026_vancomycin_goti <- function() {
     sep = " "
   )
   reference <- paste(
-    "Tong DMH, Brooks JT, Keizer RJ, Hughes JH. Vancomycin target attainment improved following",
-    "population pharmacokinetic model switch: a large-scale quasi-experimental study of precision",
-    "dosing. JAC Antimicrob Resist. 2026. doi:10.1093/jacamr/dlag016 (Supplementary data, Code section,",
+    "Tong DMH, Brooks JT, Keizer RJ, Hughes JH. Vancomycin target attainment",
+    "improved following population pharmacokinetic model switch: a large-scale",
+    "quasi-experimental study of precision dosing. JAC Antimicrob Resist.",
+    "2026;8(1):dlag016. doi:10.1093/jacamr/dlag016. (Supplementary data, Code",
+    "section,",
     "\"Modified Goti (Tong) model\" NONMEM control stream; Table S1).",
     "Structural model and parameter estimates originate from Goti V, Chaturvedula A, Fossler MJ et al.",
     "Ther Drug Monit 2018;40:212-221. doi:10.1097/FTD.0000000000000490; the age-adjusted-creatinine",
@@ -158,7 +160,7 @@ Tong_2026_vancomycin_goti <- function() {
     # $THETA(1) 4.5 FIX; Table S1 "CL = 4.5 * (CRCLi/120)^0.8"
     lvc <- fixed(log(58.4)); label("Central volume at WT = 70 kg, non-dialysis (L)")
     # $THETA(2) 58.4 FIX; Table S1 "V = 58.4 * WT/70"
-    lvp <- fixed(log(38.4)); label("Peripheral volume (L; NOT weight-scaled)")
+    lvp <- fixed(log(38.4)); label("Peripheral volume; NOT weight-scaled (L)")
     # $THETA(3) 38.4 FIX, entered as TVV2 = THETA(3) with no (WT/70) factor; Table S1 "V2 = 38.4"
     lq  <- fixed(log(6.5));  label("Intercompartmental clearance Q (L/h)")
     # $THETA(4) 6.5 FIX; Table S1 "Q = 6.5"
@@ -181,7 +183,7 @@ Tong_2026_vancomycin_goti <- function() {
     # stream. Supplied per-patient by the MIPD software; identically zero in the
     # Tong 2026 cohort, which excluded dialysis patients (Methods, Patient data
     # collection). Encoded as fixed(0) so the structural term stays visible.
-    cl_hemo <- fixed(0); label("Additive hemodialysis clearance (L/h; 0 in the Tong 2026 cohort)")
+    cl_hemo <- fixed(0); label("Additive hemodialysis clearance; 0 in the Tong 2026 cohort (L/h)")
 
     # Inter-individual variability. $OMEGA BLOCK(3) FIX with all off-diagonal
     # elements 0, so the three etas are declared independently. The stream stores
@@ -189,8 +191,7 @@ Tong_2026_vancomycin_goti <- function() {
     # sqrt(variance) reproduces the Table S1 %CV row exactly.
     # NOTE: these source traces are on their own lines rather than trailing the
     # eta declarations. rxode2 rewrites a trailing comment on an `eta ~ ...` line
-    # into a label() call, and a comment containing double quotes then fails to
-    # parse.
+    # into a label() call, and a source trace does not belong in a label.
     # $OMEGA(1,1) 0.1584 FIX; sqrt = 0.398 -> Table S1 "IIV on CL (%CV) 39.8"
     etalcl ~ fixed(0.1584)
     # $OMEGA(2,2) 0.6659 FIX; sqrt = 0.816 -> Table S1 "IIV on V (%CV) 81.6"

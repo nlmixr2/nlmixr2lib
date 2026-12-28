@@ -77,8 +77,8 @@ Revilla_2010_vancomycin <- function() {
     # encode explicitly as fixed(log(1)) so the lcl_renal / lcl_nonren
     # additive multi-component-CL pattern parses cleanly under the package
     # conventions. Multiplying by WT and 60/1000 converts mL/min/kg to L/h.
-    lcl_renal       <- log(0.67); label("Slope of weight-normalised renal CL on weight-normalised CRCL (mL/min/kg per mL/min/kg)") # Revilla 2010 Table 4 theta1 = 0.67 (RSE 6.6%; 95% CI 0.76, 0.58)
-    lcl_nonren      <- fixed(log(1)); label("Non-renal CL anchor (mL/min/kg at AGE = 1 year; structurally 1 per the paper's equation)") # Revilla 2010 implicit unit coefficient on AGE^theta2 (Results paragraph 2 above Table 4)
+    lcl_renal       <- log(0.67); label("Slope of weight-normalised renal CL on weight-normalised CRCL (mL/min/kg/(mL/min/kg))") # Revilla 2010 Table 4 theta1 = 0.67 (RSE 6.6%; 95% CI 0.76, 0.58)
+    lcl_nonrenal      <- fixed(log(1)); label("Non-renal CL anchor; at AGE = 1 year; structurally 1 per the paper's equation (mL/min/kg)") # Revilla 2010 implicit unit coefficient on AGE^theta2 (Results paragraph 2 above Table 4)
     e_age_cl_nonren <- -0.24; label("Age exponent on non-renal CL arm (unitless)") # Revilla 2010 Table 4 theta2 = -0.24 (RSE 6.7%; 95% CI -0.21, -0.27)
 
     lvc        <- log(0.82); label("Central volume of distribution at CrSe <= 1 mg/dL (L/kg)") # Revilla 2010 Table 4 theta3 = 0.82 L/kg (RSE 2.8%; 95% CI 0.94, 0.70)
@@ -87,8 +87,8 @@ Revilla_2010_vancomycin <- function() {
     # Inter-individual variability per Revilla 2010 Methods (Eq. for the
     # exponential IIV model) and Table 4 final-model column.
     # omega^2 = log(1 + CV^2) for log-normal etas.
-    etalcl ~ 0.08688 # Revilla 2010 Table 4: omega_CL = 30.13% CV (RSE 16.4%; 95% CI 34.64, 24.82); log(1 + 0.3013^2)
-    etalvc ~ 0.05083 # Revilla 2010 Table 4: omega_V  = 22.83% CV (RSE 38.8%; 95% CI 30.28, 11.18); log(1 + 0.2283^2)
+    etalcl ~ log(1 + 0.3013^2)  # Revilla 2010 Table 4: omega_CL = 30.13% CV (RSE 16.4%; 95% CI 34.64, 24.82)
+    etalvc ~ log(1 + 0.2283^2)  # Revilla 2010 Table 4: omega_V  = 22.83% CV (RSE 38.8%; 95% CI 30.28, 11.18)
 
     # Additive residual error (Revilla 2010 Methods residual error model and
     # Table 4 final-model column).
@@ -98,7 +98,7 @@ Revilla_2010_vancomycin <- function() {
   model({
     # Renal + non-renal CL arms in mL/min/kg, then scaled to L/h by WT and 60/1000.
     cl_renal_per_kg  <- exp(lcl_renal) * (CRCL / WT)
-    cl_nonren_per_kg <- exp(lcl_nonren) * AGE^e_age_cl_nonren
+    cl_nonren_per_kg <- exp(lcl_nonrenal) * AGE^e_age_cl_nonren
     cl <- (cl_renal_per_kg + cl_nonren_per_kg) * WT * (60 / 1000) * exp(etalcl)
 
     # V (L/kg) = theta3 * theta4^A with A = (CREAT > 1); multiplied by WT to L.

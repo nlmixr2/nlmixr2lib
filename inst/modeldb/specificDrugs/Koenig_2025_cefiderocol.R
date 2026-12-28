@@ -26,7 +26,7 @@ Koenig_2025_cefiderocol <- function() {
         "the paper's %fT > MIC target-attainment analysis is computed on; it",
         "does not scale clearance, volume or any transfer constant."
       ),
-      units = "fraction (unitless; 0.52 = 52% unbound)",
+      units = "(fraction)",
       type = "continuous",
       source_name = "Protein binding (%)",
       notes = paste(
@@ -39,7 +39,8 @@ Koenig_2025_cefiderocol <- function() {
         "bracket; it means (1 - CPFF/CPlasma) * 100, as confirmed by the",
         "Table 3 values lying between 35 and 57.",
         "Per-subject values (Table 3, by subject ID): 1 = 54%, 2 = 45%,",
-        "3 = 55%, 4 = 38%, 5 = 47%, 6 = 57%, 7 = 56%, 8 = 49%, 9 = 35%."
+        "3 = 55%, 4 = 38%, 5 = 47%, 6 = 57%, 7 = 56%, 8 = 49%, 9 = 35%.",
+        "Units: 0.52 = 52% unbound."
       )
     )
   )
@@ -219,8 +220,8 @@ Koenig_2025_cefiderocol <- function() {
     # derived from the inter-run CVs of the LC/MS-MS method, the gamma that
     # multiplies both of them was estimated, so neither product is a
     # held-constant value.
-    addSd  <- 0.01224; label("Additive residual SD (mg/L); gamma 1.8 x C0 0.0068")        # Methods: C0 = 0.0068, gamma = 1.8
-    propSd <- 0.10530; label("Proportional residual SD (fraction); gamma 1.8 x C1 0.0585") # Methods: C1 = 0.0585, gamma = 1.8
+    addSd  <- 0.01224; label("Additive residual SD; gamma 1.8 x C0 0.0068 (mg/L)")        # Methods: C0 = 0.0068, gamma = 1.8
+    propSd <- 0.10530; label("Proportional residual SD; gamma 1.8 x C1 0.0585 (fraction)") # Methods: C1 = 0.0585, gamma = 1.8
   })
   model({
     cl  <- exp(lcl + etalcl)

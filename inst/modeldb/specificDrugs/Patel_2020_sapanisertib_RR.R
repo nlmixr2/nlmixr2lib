@@ -181,11 +181,10 @@ Patel_2020_sapanisertib_RR <- function() {
     # summary table (columns: Parameter | Estimate | SE | df | t-value
     # | P-value | 95% Bootstrap CI). That in-panel table is a PRINTED
     # parameter table with full printed-value authority -- it is not a
-    # digitised or curve-fitted value. It is invisible to every
-    # text-extraction path (the trimmed markdown of the .docx renders
-    # the figure as `<!-- image -->`); it was read by unzipping
-    # cpdd808-sup-0001-suppmat.docx and rendering word/media/image4.png
-    # at 2x.
+    # digitised or curve-fitted value. It is embedded in the .docx as an
+    # image rather than as text, so it is invisible to text extraction; it
+    # was read by unzipping cpdd808-sup-0001-suppmat.docx and rendering
+    # word/media/image4.png at 2x.
     #
     #   Parameter | Estimate |    SE | df  | t-value | P-value | 95% boot CI
     #   Intercept |  -25.504 | 9.453 | 470 |  -2.698 |   0.007 | (-44.154, -7.851)
@@ -210,7 +209,7 @@ Patel_2020_sapanisertib_RR <- function() {
     # ==================================================================
 
     e0 <- -25.504
-    label("Linear-mixed-effects intercept e0 on DeltaRR (msec)")
+    label("Linear-mixed-effects intercept e0 on DeltaRR (ms)")
     # Patel 2020 Figure S2 in-panel table, 'Intercept' row: estimate
     # -25.504 (SE 9.453, df 470, t -2.698, P = 0.007, 95% bootstrap CI
     # -44.154 to -7.851). Significantly BELOW zero and by far the
@@ -223,7 +222,7 @@ Patel_2020_sapanisertib_RR <- function() {
     # Canonical bare PD baseline parameter `e0`.
 
     slope <- 0.147
-    label("Linear concentration-DeltaRR slope (msec per ng/mL)")
+    label("Linear concentration-DeltaRR slope (ms/(ng/mL))")
     # Patel 2020 Figure S2 in-panel table, 'Slope' row: estimate 0.147
     # (SE 0.034, df 470, t 4.278, P = 0.000, 95% bootstrap CI 0.082 to
     # 0.242). POSITIVE -- the opposite sign to both QTc slopes -- and
@@ -245,19 +244,19 @@ Patel_2020_sapanisertib_RR <- function() {
     # residual df of 470 against 44 patients is consistent with a
     # per-subject random intercept. However the paper does NOT report
     # any variance estimate for any of the three concentration-effect
-    # models. Per the standing operator policy on unreported IIV, this
+    # models. Per the maintainers' standing policy on unreported IIV, this
     # file omits the eta declarations and ships a typical-value-only
     # model. The vignette Errata documents the gap.
     # ==================================================================
 
     # ==================================================================
     # Residual error: not reported numerically in Patel 2020. Encoded
-    # as fixed(0) per the standing operator policy on unreported
+    # as fixed(0) per the maintainers' standing policy on unreported
     # residual error (the model returns the deterministic typical-
     # value prediction). The vignette Errata documents the gap.
     # ==================================================================
     addSd <- fixed(0)
-    label("Additive residual error standard deviation on DeltaRR (msec; ZERO - not reported in source)")
+    label("Additive residual error standard deviation on DeltaRR; ZERO - not reported in source (ms)")
   })
 
   model({
@@ -270,7 +269,7 @@ Patel_2020_sapanisertib_RR <- function() {
     #
     # The observation variable is named `d_rr`, the canonical
     # change-from-baseline RR interval registered in
-    # inst/references/compartment-names.md alongside this extraction
+    # inst/references/compartment-names.md alongside this model
     # (founding example). The register had no RR entry of either form,
     # and the two nearest families gave opposite guidance: the bare
     # interval names `QTcI` / `QTcF` / `QTcP` are used directly as the
@@ -278,8 +277,7 @@ Patel_2020_sapanisertib_RR <- function() {
     # models (Darpo_2014_racSotalol_*.R,
     # Fostvedt_2021_glasdegib_QTcF.R, Mukker_2026_tuvusertib_QTcF.R,
     # Zhou_2025_fruquintinib_*.R), whereas `d_hr` exists precisely for a
-    # change-from-baseline heart-rate-domain endpoint. Operator ruling
-    #
+    # change-from-baseline heart-rate-domain endpoint. The maintainers
     # adopted `d_rr`: the bare-name precedent is for ABSOLUTE interval
     # names, and a delta is what `d_hr` already encodes, so the
     # heart-rate-domain pair (d_hr, d_rr) is kept mutually consistent.

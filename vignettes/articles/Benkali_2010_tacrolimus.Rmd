@@ -23,7 +23,7 @@ suppressPackageStartupMessages({
 
 * Citation: `r rxode2::rxode2(readModelDb("Benkali_2010_tacrolimus"))$reference`
 * Description: `r rxode2::rxode2(readModelDb("Benkali_2010_tacrolimus"))$description`
-* Article: Clin Pharmacokinet 2010;49(10):683-692 (Adis Data; DOI not extracted from on-disk PDF).
+* Article: Clin Pharmacokinet 2010;49(10):683-692, doi:10.2165/11535950-000000000-00000 (Adis Data; the DOI is not printed in the PDF).
 
 # Population
 
@@ -57,12 +57,12 @@ The table below collects the entries in one place.
 | `lvc` (V1/F apparent central volume) | 486 L | Table II, whole-dataset column, V1/F row |
 | `lcl` (CL/F for CYP3A5 nonexpressers, theta1) | 19 L/h | Table II, whole-dataset column, CL/F theta1 row |
 | `e_cyp3a5_expr_cl` (multiplier 1 + theta2) | 2.15 | Table II, whole-dataset column, CL/F theta2 row (theta2 = 1.15) |
-| `lkcp` (k56 central -> peripheral rate constant) | 0.09 1/h | Table II, whole-dataset column, k56 row |
-| `lkpc` (k65 peripheral -> central rate constant) | 0.13 1/h | Table II, whole-dataset column, k65 row |
+| `lk12` (k56 central -> peripheral rate constant) | 0.09 1/h | Table II, whole-dataset column, k56 row |
+| `lk21` (k65 peripheral -> central rate constant) | 0.13 1/h | Table II, whole-dataset column, k65 row |
 | IIV ktr  (omega^2 = log(1 + 0.52^2) = 0.2393) | 52% CV | Table II, whole-dataset IIV column, ktr row |
-| IIV V1/F (omega^2 = log(1 + 0.53^2) = 0.2475) | 53% CV | Table II, whole-dataset IIV column, V1/F row |
+| IIV V1/F (omega^2 = log(1 + 0.53^2) = 0.2476) | 53% CV | Table II, whole-dataset IIV column, V1/F row |
 | IIV CL/F (omega^2 = log(1 + 0.35^2) = 0.1156) | 35% CV | Table II, whole-dataset IIV column, CL/F row |
-| IIV k56  (omega^2 = log(1 + 0.54^2) = 0.2560) | 54% CV | Table II, whole-dataset IIV column, k56 row |
+| IIV k56  (omega^2 = log(1 + 0.54^2) = 0.2559) | 54% CV | Table II, whole-dataset IIV column, k56 row |
 | Proportional residual error | 9% | Table II, whole-dataset column, "Proportional error" row |
 | Additive residual error | 0.7 ng/mL | Table II, whole-dataset column, "Additive error" row |
 | CL/F covariate equation: `theta1 * (1 + theta2)^cyp` | -- | Eq. 4, p. 689 |
@@ -291,7 +291,7 @@ and Discussion).
   reference but are not separately parameterised. This is a documented
   deviation from the canonical `lq` / `lvp` ini() naming used elsewhere in
   nlmixr2lib; it follows the precedent set by `Kovalenko_2020_dupilumab`,
-  which similarly carries `lkcp` / `Mpc` instead of `lq` / `lvp` because the
+  which similarly carries `lk12` / `Mpc` instead of `lq` / `lvp` because the
   published model uses rate-constant parameterisation.
 - **Erlang chain implemented as depot + transit1 + transit2.** Benkali 2010
   identifies n = 3 transit compartments (Methods and Table II); the
@@ -300,11 +300,10 @@ and Discussion).
   driven by the same `ktr`. This matches the n = 3 Erlang ADVAN5 SS5
   parameterisation that the source paper used in NONMEM and gives the same
   three-stage convolution.
-- **DOI not extracted from on-disk PDF.** The article PDF on disk does not
-  print a DOI; the citation in the model file is by journal / volume / issue /
-  page number only. NEWS.md follows the precedent set by `Bista_2015_fentanyl`
-  ("manuscript, journal/DOI not on disk").
+- **DOI not printed in the PDF.** The article PDF does not
+  print a DOI; the DOI in the model file's citation is the one Crossref and
+  PubMed register for the article.
 - **Vignette uses 200 subjects per CYP3A5 stratum.** This is small enough to
-  render the vignette in well under 5 minutes (the pkgdown gate) but large
+  render the vignette in well under 5 minutes but large
   enough to give stable percentiles for the VPC and pooled %CV statistics.
   Benkali 2010 used 1000 simulated populations of 41 subjects.

@@ -26,7 +26,7 @@ ui <- rxode2::rxode(readModelDb("Svensson_2016_rifampicin"))
 * Description: `r ui$meta$description`
 * Article: <https://doi.org/10.1002/psp4.12079>
 * Upstream PK paper (Smythe 2012): <https://doi.org/10.1128/AAC.05792-11>
-* Upstream MTP paper (Clewe 2016): <https://doi.org/10.1093/jac/dkv478>
+* Upstream MTP paper (Clewe 2016): <https://doi.org/10.1093/jac/dkv416>
 
 # Population
 
@@ -57,14 +57,14 @@ The same information is available programmatically via
 | `lcl` CL/F (preinduced, 70 kg) | 10.0 L/h = 240 L/day | Svensson 2016 Table 2; Smythe 2012 Table 3 |
 | `lvc` V/F (70 kg) | 86.7 L | Svensson 2016 Table 2; Smythe 2012 Table 3 |
 | `lmtt` MTT | 0.713 h = 0.0297 day | Svensson 2016 Table 2; Smythe 2012 Table 3 |
-| `nn_fix` Number of transit compartments | 1 | Svensson 2016 Table 2; Smythe 2012 Table 3 |
+| `ntr` Number of transit compartments | 1 | Svensson 2016 Table 2; Smythe 2012 Table 3 |
 | `lemax` Emax (enzyme production induction) | 1.04 | Svensson 2016 Table 2; Smythe 2012 Table 3 |
 | `lec50` EC50 | 0.0705 mg/L | Svensson 2016 Table 2; Smythe 2012 Table 3 |
 | `lkenz` kENZ | 0.00369 /h = 0.0886 /day | Svensson 2016 Table 2; Smythe 2012 Table 3 |
 | `lfdepot` F | 1.00 | Svensson 2016 Table 2 |
 | `e_fat_cl` (Ffat)CL/F | 0.311 | Svensson 2016 Table 2; Smythe 2012 Table 3 |
 | `e_fat_vc` (Ffat)V/F | 0.188 | Svensson 2016 Table 2; Smythe 2012 Table 3 |
-| `lkg` kG (fast-growth) | 0.206 /day | Svensson 2016 Table 2; Clewe 2016 |
+| `lkgrow` kG (fast-growth) | 0.206 /day | Svensson 2016 Table 2; Clewe 2016 |
 | `lkfn` kFN | 8.97e-7 /day | Svensson 2016 Table 2; Clewe 2016 |
 | `lksn` kSN | 0.186 /day | Svensson 2016 Table 2; Clewe 2016 |
 | `lksf` kSF | 0.0145 /day | Svensson 2016 Table 2; Clewe 2016 |

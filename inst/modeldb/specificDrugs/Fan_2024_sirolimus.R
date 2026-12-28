@@ -111,7 +111,7 @@ Fan_2024_sirolimus <- function() {
     # (Ka) was established at 0.485 h-1 according to previously reports in
     # the literature". Table 2 reports Ka = 0.485 with "fixed" in place of
     # an RSE and no bootstrap confidence interval.
-    lka <- fixed(log(0.485)); label("First-order absorption rate constant Ka (1/h; literature value from prior sirolimus studies in Chinese children)")  # Table 2: Ka = 0.485 1/h
+    lka <- fixed(log(0.485)); label("First-order absorption rate constant Ka; literature value from prior sirolimus studies in Chinese children (1/h)")  # Table 2: Ka = 0.485 1/h
 
     # ------------------------------------------------------------------
     # Allometric exponents on body weight. Both were ESTIMATED (Model I,

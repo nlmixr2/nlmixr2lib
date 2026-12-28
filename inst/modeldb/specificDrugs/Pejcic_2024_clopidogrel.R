@@ -211,10 +211,10 @@ Pejcic_2024_clopidogrel <- function() {
     # extraction clearance acting on the liver compartment.
 
     lcl <- fixed(log(89.5))
-    label("Clopidogrel clearance from central back into the liver, CLP (L/h/70 kg)")   # Pejcic 2024 Table 2: CL_P = 89.5 FIX. Methods section 2.2: "Initially, clearance of the parent drug (CLP) was estimated at 89.5 L/h, and subsequently, it was fixed at the estimated value in order to stabilize the model."
+    label("Clopidogrel clearance from central back into the liver, CLP; for a 70 kg reference (L/h)")   # Pejcic 2024 Table 2: CL_P = 89.5 FIX. Methods section 2.2: "Initially, clearance of the parent drug (CLP) was estimated at 89.5 L/h, and subsequently, it was fixed at the estimated value in order to stabilize the model."
 
     lvc <- log(218)
-    label("Clopidogrel volume of distribution, Vc,P (L/70 kg)")                        # Pejcic 2024 Table 2: V_c,P = 218 (95% CI 188-248; SIR median 217)
+    label("Clopidogrel volume of distribution, Vc,P; for a 70 kg reference (L)")                        # Pejcic 2024 Table 2: V_c,P = 218 (95% CI 188-248; SIR median 217)
 
     # ------------------------------------------------------------------
     # HEPATIC (FIRST-PASS) COMPARTMENT
@@ -222,11 +222,11 @@ Pejcic_2024_clopidogrel <- function() {
     # Both values were fixed to physiological constants taken from
     # Jiang 2016 (source reference 24), not estimated.
 
-    lqh <- fixed(log(50))
+    lq_liver <- fixed(log(50))
     label("Liver plasma flow, Qh (L/h)")                                               # Pejcic 2024 Table 2: Q_h = 50 FIX; Methods section 2.2: "The model employed a physiological liver volume of 1.5 L and a liver plasma flow (Qh) of 50 L/h [24]." Table 2 gives the unit as "L/h" (not "L/h/70 kg"), so this term is NOT allometrically scaled.
 
-    lvh <- fixed(log(1.5))
-    label("Hepatic (liver) compartment volume, Vh (L/70 kg)")                          # Pejcic 2024 Table 2: V_h = 1.5 FIX, unit "L/70 kg" -- allometrically scaled with exponent 1 like the other volumes
+    lv_liver <- fixed(log(1.5))
+    label("Hepatic (liver) compartment volume, Vh; for a 70 kg reference (L)")                          # Pejcic 2024 Table 2: V_h = 1.5 FIX, unit "L/70 kg" -- allometrically scaled with exponent 1 like the other volumes
 
     # ------------------------------------------------------------------
     # ABSORPTION -- ERLANG TRANSIT CHAIN, STUDY-SPECIFIC MTT
@@ -239,10 +239,10 @@ Pejcic_2024_clopidogrel <- function() {
     # constants (Ktr) equaled 6.38 h-1 and 7.32 h-1" -- and 3 / 0.470 =
     # 6.383, 3 / 0.410 = 7.317.
 
-    lmttStudy1 <- log(0.470)
+    lmtt_study1 <- log(0.470)
     label("Mean transit time, Study 1 (h)")                                            # Pejcic 2024 Table 2: MTT_st1 = 0.470 (95% CI 0.425-0.515)
 
-    lmttStudy2 <- log(0.410)
+    lmtt_study2 <- log(0.410)
     label("Mean transit time, Study 2 (h)")                                            # Pejcic 2024 Table 2: MTT_st2 = 0.410 (95% CI 0.381-0.439)
 
     # ------------------------------------------------------------------
@@ -256,10 +256,10 @@ Pejcic_2024_clopidogrel <- function() {
     lfdepot <- fixed(log(1))
     label("Bioavailability of the Plavix reference product, F (unitless)")                        # Pejcic 2024 Methods section 2.2: "Bioavailability for the reference medicine (F) was fixed at 100%"
 
-    lfgenStudy1 <- log(1.08)
+    lfgen_study1 <- log(1.08)
     label("Relative bioavailability of the Study 1 generic product, Fgen_st1 (unitless)")         # Pejcic 2024 Table 2: F_gen_st1 = 1.08 (95% CI 0.993-1.17)
 
-    lfgenStudy2 <- log(0.960)
+    lfgen_study2 <- log(0.960)
     label("Relative bioavailability of the Study 2 generic product, Fgen_st2 (unitless)")         # Pejcic 2024 Table 2: F_gen_st2 = 0.960 (95% CI 0.818-1.10)
 
     # ------------------------------------------------------------------
@@ -291,29 +291,29 @@ Pejcic_2024_clopidogrel <- function() {
     # (`ba3 / (1 + ba3 + ba4)`) for its two-metabolite liver split.
 
     fm_h4 <- fixed(0.12)
-    label("Fraction of hepatic outflow metabolised to the active thiol CLO-TH, FaM")   # Pejcic 2024 Methods section 2.2: "FaM was fixed to the estimated value of 12%, which corresponded to the literature data [1-4]." A sensitivity analysis at FaM = 10% and 15% changed the OFV by fewer than two units (Discussion paragraph 3).
+    label("Fraction of hepatic outflow metabolised to the active thiol CLO-TH, FaM (fraction)")   # Pejcic 2024 Methods section 2.2: "FaM was fixed to the estimated value of 12%, which corresponded to the literature data [1-4]." A sensitivity analysis at FaM = 10% and 15% changed the OFV by fewer than two units (Discussion paragraph 3).
 
-    logitfmStudy1 <- log(119)
-    label("Logit of the CLO-CA share of non-CLO-TH hepatic outflow, Study 1 (log FR1_st1)")   # Pejcic 2024 Table 2: FR1_st1 = 119 (95% CI 84.3-154); FR1 is the odds FiaM/FP, so log(119) = 4.779 is the corresponding logit
+    logitfm_study1 <- log(119)
+    label("Logit of the CLO-CA share of non-CLO-TH hepatic outflow, Study 1; log FR1_st1 (unitless)")   # Pejcic 2024 Table 2: FR1_st1 = 119 (95% CI 84.3-154); FR1 is the odds FiaM/FP, so log(119) = 4.779 is the corresponding logit
 
-    logitfmStudy2 <- log(76.8)
-    label("Logit of the CLO-CA share of non-CLO-TH hepatic outflow, Study 2 (log FR1_st2)")   # Pejcic 2024 Table 2: FR1_st2 = 76.8 (95% CI 64.8-88.8); log(76.8) = 4.341
+    logitfm_study2 <- log(76.8)
+    label("Logit of the CLO-CA share of non-CLO-TH hepatic outflow, Study 2; log FR1_st2 (unitless)")   # Pejcic 2024 Table 2: FR1_st2 = 76.8 (95% CI 64.8-88.8); log(76.8) = 4.341
 
     # ------------------------------------------------------------------
     # CLOPIDOGREL CARBOXYLIC ACID (CLO-CA) -- TWO-COMPARTMENT
     # ------------------------------------------------------------------
 
     lcl_cloca <- log(8.70)
-    label("CLO-CA clearance, CLiaM (L/h/70 kg)")                                       # Pejcic 2024 Table 2: CL_iaM = 8.70 (95% CI 7.38-10.0)
+    label("CLO-CA clearance, CLiaM; for a 70 kg reference (L/h)")                                       # Pejcic 2024 Table 2: CL_iaM = 8.70 (95% CI 7.38-10.0)
 
     lvc_cloca <- log(23.7)
-    label("CLO-CA central volume, Vc,iaM (L/70 kg)")                                   # Pejcic 2024 Table 2: V_c,iaM = 23.7 (95% CI 19.7-27.7)
+    label("CLO-CA central volume, Vc,iaM; for a 70 kg reference (L)")                                   # Pejcic 2024 Table 2: V_c,iaM = 23.7 (95% CI 19.7-27.7)
 
     lq_cloca <- log(10.8)
-    label("CLO-CA intercompartmental clearance, QiaM (L/h/70 kg)")                     # Pejcic 2024 Table 2: Q_iaM = 10.8 (95% CI 8.02-13.6)
+    label("CLO-CA intercompartmental clearance, QiaM; for a 70 kg reference (L/h)")                     # Pejcic 2024 Table 2: Q_iaM = 10.8 (95% CI 8.02-13.6)
 
     lvp_cloca <- log(61.3)
-    label("CLO-CA peripheral volume, Vp,iaM (L/70 kg)")                                # Pejcic 2024 Table 2: V_p,iaM = 61.3 (95% CI 50.3-72.3)
+    label("CLO-CA peripheral volume, Vp,iaM; for a 70 kg reference (L)")                                # Pejcic 2024 Table 2: V_p,iaM = 61.3 (95% CI 50.3-72.3)
 
     # ------------------------------------------------------------------
     # ALLOMETRIC EXPONENTS
@@ -347,8 +347,8 @@ Pejcic_2024_clopidogrel <- function() {
     etalvc_cloca ~ 0.060907                                                            # Pejcic 2024 Table 2: IIV(V_c,iaM) = 25.06% CV -> omega^2 = log(1 + 0.2506^2) = 0.060907
     etalfdepotStudy1 ~ 0.167197                                                        # Pejcic 2024 Table 2: IIV(F_st1) = 42.66% CV -> omega^2 = log(1 + 0.4266^2) = 0.167197
     etalfdepotStudy2 ~ 0.064830                                                        # Pejcic 2024 Table 2: IIV(F_st2) = 25.88% CV -> omega^2 = log(1 + 0.2588^2) = 0.064830
-    etalogitfmStudy1 ~ 0.425257                                                        # Pejcic 2024 Table 2: IIV(FR1_st1) = 72.80% CV -> omega^2 = log(1 + 0.7280^2) = 0.425257
-    etalogitfmStudy2 ~ 0.074753                                                        # Pejcic 2024 Table 2: IIV(FR1_st2) = 27.86% CV -> omega^2 = log(1 + 0.2786^2) = 0.074753
+    etalogitfm_study1 ~ 0.425257                                                        # Pejcic 2024 Table 2: IIV(FR1_st1) = 72.80% CV -> omega^2 = log(1 + 0.7280^2) = 0.425257
+    etalogitfm_study2 ~ 0.074753                                                        # Pejcic 2024 Table 2: IIV(FR1_st2) = 27.86% CV -> omega^2 = log(1 + 0.2786^2) = 0.074753
 
     # ------------------------------------------------------------------
     # INTER-OCCASION VARIABILITY (2-PERIOD CROSSOVER)
@@ -381,10 +381,10 @@ Pejcic_2024_clopidogrel <- function() {
     # being unitless (the two analytes are reported in different units,
     # ng/mL and ug/mL).
 
-    propSdStudy1 <- 0.4195
+    propSd_Cc_study1 <- 0.4195
     label("Proportional residual SD, Study 1 (fraction)")                              # Pejcic 2024 Table 2: Wp(st1) = 41.95% (RSE 3.4%; SIR median 41.98%)
 
-    propSdStudy2 <- 0.2939
+    propSd_Cc_study2 <- 0.2939
     label("Proportional residual SD, Study 2 (fraction)")                              # Pejcic 2024 Table 2: Wp(st2) = 29.39% (RSE 5.7%; SIR median 29.51%)
   })
 
@@ -405,12 +405,12 @@ Pejcic_2024_clopidogrel <- function() {
     # ------------------------------------------------------------------
     # 2. Study-specific typical values and random effects
     # ------------------------------------------------------------------
-    lmttTv    <- st1 * lmttStudy1    + st2 * lmttStudy2
-    lfgenTv   <- st1 * lfgenStudy1   + st2 * lfgenStudy2
-    logitfmTv <- st1 * logitfmStudy1 + st2 * logitfmStudy2
+    lmttTv    <- st1 * lmtt_study1    + st2 * lmtt_study2
+    lfgenTv   <- st1 * lfgen_study1   + st2 * lfgen_study2
+    logitfmTv <- st1 * logitfm_study1 + st2 * logitfm_study2
 
     etaFdepot <- st1 * etalfdepotStudy1 + st2 * etalfdepotStudy2
-    etaFm     <- st1 * etalogitfmStudy1 + st2 * etalogitfmStudy2
+    etaFm     <- st1 * etalogitfm_study1 + st2 * etalogitfm_study2
 
     iovFdepot <- st1 * (oc1 * etaiov_fdepot_1_Study1 + oc2 * etaiov_fdepot_2_Study1) +
                  st2 * (oc1 * etaiov_fdepot_1_Study2 + oc2 * etaiov_fdepot_2_Study2)
@@ -425,8 +425,8 @@ Pejcic_2024_clopidogrel <- function() {
 
     cl       <- exp(lcl) * wtCl
     vc       <- exp(lvc + etalvc) * wtV
-    qh       <- exp(lqh)                 # Table 2 unit is "L/h", not "L/h/70 kg" -- deliberately unscaled
-    vh       <- exp(lvh) * wtV
+    q_liver       <- exp(lq_liver)                 # Table 2 unit is "L/h", not "L/h/70 kg" -- deliberately unscaled
+    v_liver       <- exp(lv_liver) * wtV
     mtt      <- exp(lmttTv + iovMtt)
     ktr      <- 3 / mtt                  # Savic 2007 (source reference 35): Ktr = (n_transit + 1) / MTT with n_transit = 2
 
@@ -458,10 +458,10 @@ Pejcic_2024_clopidogrel <- function() {
     d/dt(depot)    <- -ktr * depot
     d/dt(transit1) <-  ktr * depot    - ktr * transit1
     d/dt(transit2) <-  ktr * transit1 - ktr * transit2
-    d/dt(liver)    <-  ktr * transit2 + cl / vc * central - qh / vh * liver
-    d/dt(central)  <-  fp * qh / vh * liver - cl / vc * central
+    d/dt(liver)    <-  ktr * transit2 + cl / vc * central - q_liver / v_liver * liver
+    d/dt(central)  <-  fp * q_liver / v_liver * liver - cl / vc * central
 
-    d/dt(central_cloca) <- mwRatio * fiam * qh / vh * liver -
+    d/dt(central_cloca) <- mwRatio * fiam * q_liver / v_liver * liver -
                            cl_cloca / vc_cloca * central_cloca -
                            q_cloca  / vc_cloca * central_cloca +
                            q_cloca  / vp_cloca * peripheral1_cloca
@@ -489,8 +489,8 @@ Pejcic_2024_clopidogrel <- function() {
 
     # One proportional residual error per study, shared by both analytes
     # (Table 2 has no analyte dimension on Wp).
-    propSd       <- st1 * propSdStudy1 + st2 * propSdStudy2
-    propSd_cloca <- st1 * propSdStudy1 + st2 * propSdStudy2
+    propSd       <- st1 * propSd_Cc_study1 + st2 * propSd_Cc_study2
+    propSd_cloca <- st1 * propSd_Cc_study1 + st2 * propSd_Cc_study2
 
     Cc       ~ prop(propSd)
     Cc_cloca ~ prop(propSd_cloca)

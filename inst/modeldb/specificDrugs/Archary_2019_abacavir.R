@@ -1,6 +1,13 @@
 Archary_2019_abacavir <- function() {
   description <- "Two-compartment population PK model for abacavir in severely malnourished HIV-infected children (Archary 2019); CL/F steps up between day 1 and day 14 of antiretroviral treatment and bioavailability is 31% higher in the early-ART arm"
-  reference <- "Archary M, McIlleron H, Bobat R, LaRussa P, Sibaya T, Wiesner L, Hennig S. Population pharmacokinetics of abacavir and lamivudine in severely malnourished human immunodeficiency virus-infected children in relation to treatment outcomes. Br J Clin Pharmacol. 2019;85(8):1881-1890. doi:10.1111/bcp.13998"
+  reference <- paste(
+    "Archary M, Mcllleron H, Bobat R, LaRussa P, Sibaya T, Wiesner L, Hennig",
+    "S. Population pharmacokinetics of abacavir and lamivudine in severely",
+    "malnourished human immunodeficiency virus-infected children in relation",
+    "to treatment outcomes. Br J Clin Pharmacol. 2019;85(9):2066-2075.",
+    "doi:10.1111/bcp.13998.",
+    sep = " "
+  )
   vignette <- "Archary_2019_abacavir"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
@@ -63,7 +70,7 @@ Archary_2019_abacavir <- function() {
     lvc  <- log(4.63);   label("Apparent central volume at 7 kg reference (L)")           # Table 3
     lq   <- log(0.63);   label("Apparent intercompartmental clearance (L/h)")              # Table 3
     lvp  <- log(1.65);   label("Apparent peripheral volume (L)")                          # Table 3
-    lfdepot <- fix(log(1)); label("Log baseline bioavailability F for delayed-ART reference (log(1) = 0)") # Table 3 (delayed-arm typical F = 1)
+    lfdepot <- fix(log(1)); label("Log baseline bioavailability F for delayed-ART reference; log(1) = 0 (fraction)") # Table 3 (delayed-arm typical F = 1)
 
     # Allometric exponents (paper-fixed per Methods Section 2.3)
     e_wt_cl_q  <- fixed(0.75); label("Allometric exponent on CL/F and Q/F (unitless)")          # Methods 2.3
@@ -80,7 +87,7 @@ Archary_2019_abacavir <- function() {
     # Source reports separate per-arm IIV CL/F (29.2% delayed, 62.5% early) and IOV CL/F = 52%;
     # the model file uses the delayed-arm IIV (29.2%) as a single typical-value omega and
     # documents the early-arm and IOV inflations in the vignette Errata.
-    etalcl     ~ 0.0820  # log(1 + 0.292^2); CV 29.2% delayed-arm IIV per Table 3
+    etalcl     ~ log(1 + 0.292^2)  # CV 29.2% delayed-arm IIV per Table 3
     # Source reports IIV F = 21.4% only in the early-ART arm; the model file applies it to
     # all subjects (small bias for delayed-arm subjects whose F = 1) and documents this
     # simplification in the vignette Errata.

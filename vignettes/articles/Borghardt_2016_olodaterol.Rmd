@@ -71,7 +71,7 @@ collects them in one place for review.
 | `lq2` (log Q3) | log(65.7 L/h) | Borghardt 2016 Table 2 (Q3 = 65.7 L/h, 5.28% RSE) |
 | `lq3` (log Q4) | log(22.5 L/h) | Borghardt 2016 Table 2 (Q4 = 22.5 L/h, 8.06% RSE) |
 | `lcl_renal` (log CL_R) | log(10.5 L/h) | Borghardt 2016 Table 2 (CL_R = 10.5 L/h, 4.55% RSE) |
-| `lcl_nonren` (log CL_NR) | log(63.7 L/h) | Borghardt 2016 Table 2 (CL_NR = 63.7 L/h, 8.49% RSE) |
+| `lcl_nonrenal` (log CL_NR) | log(63.7 L/h) | Borghardt 2016 Table 2 (CL_NR = 63.7 L/h, 8.49% RSE) |
 | `lka_slow` (log ka_slow) | log(0.0318 1/h) | Borghardt 2016 Table 2 (ka_slow = 0.0318 1/h, 5.23% RSE) |
 | `lka_int` (log ka_int) | log(0.347 1/h) | Borghardt 2016 Table 2 (ka_int = 0.347 1/h, 7.04% RSE) |
 | `lka_fast` (log ka_fast) | log(2.59 1/h) | Borghardt 2016 Table 2 (ka_fast = 2.59 1/h, 9.97% RSE) |
@@ -80,7 +80,7 @@ collects them in one place for review.
 | `logitff2` (logit FF2) | logit(0.889) = 2.080 | Borghardt 2016 Table 2 (FF2 = 88.9%, 1.89% RSE) |
 | `e_smoke_ka_slow` | -0.380 | Borghardt 2016 Table 2 (smoking impact on ka_slow = -0.380, 10.2% RSE) |
 | `e_smoke_ka_fast` | 1.08 | Borghardt 2016 Table 2 (smoking impact on ka_fast = 1.08, 18.0% RSE) |
-| `etalvc`, `etalq`, `etalq2`, `etalcl_nonren` | log(1 + CV^2) for CV = 26.2 / 25.7 / 16.8 / 26.8% | Borghardt 2016 Table 2 (BSV column for VC / Q2 / Q3 / CL_NR) |
+| `etalvc`, `etalq`, `etalq2`, `etalcl_nonrenal` | log(1 + CV^2) for CV = 26.2 / 25.7 / 16.8 / 26.8% | Borghardt 2016 Table 2 (BSV column for VC / Q2 / Q3 / CL_NR) |
 | `etalogitff1`, `etalogitff2` | log(1 + CV^2) for CV = 11.4 / 9.33% | Borghardt 2016 Table 2 (BSV column for FF1 / FF2) |
 | `etalogitpbio` | log(1 + 0.322^2) = 0.0987 | Borghardt 2016 Table 2 (BOV column for PBIO = 32.2% CV; encoded as BSV-equivalent here, see Assumptions and deviations) |
 | `propSd` (plasma proportional residual) | 0.158 | Borghardt 2016 Table 2 (plasma proportional RSV = 15.8% CV, 1.66% RSE) |
@@ -334,8 +334,7 @@ Borghardt 2016 Table 3.
 
 ```{r pknca}
 # Concentration frame for PKNCA: typical-value IV and typical-value
-# inhaled non-smoker, with the time-zero row defensively added per
-# pknca-recipes.md.
+# inhaled non-smoker, with the time-zero row defensively added.
 sim_typ_both <- dplyr::bind_rows(
   sim_iv_typ     |> dplyr::select(id, time, Cc, treatment),
   sim_inh_typ_ns |>
@@ -354,7 +353,7 @@ sim_typ_both <- sim_typ_both |>
 # Defensive time = 0 row per (id, treatment). Cc = 0 at t = 0 is correct
 # for the extravascular inhaled arm; for the IV arm the back-extrapolation
 # during lambda.z fitting will be used for Cmax. PKNCA's input filter is
-# only !is.na(Cc) per the recipe.
+# only !is.na(Cc).
 sim_typ_both <- dplyr::bind_rows(
   sim_typ_both,
   sim_typ_both |> dplyr::distinct(id, treatment) |>
@@ -535,7 +534,7 @@ finite observation window of this validation cohort.
   and does not include a sex effect on PBIO; the unbalanced sex ratio
   (15 females out of 148 volunteers) is the proximate reason this
   covariate failed the stricter backward-elimination significance gate.
-- **Erratum search.** The trimmed-markdown companion for the lead PDF
+- **Erratum search.** The text of the article PDF
   does not flag an erratum or corrigendum for Borghardt 2016. No
   published correction has been incorporated; users are encouraged to
   check the journal's landing page for any post-publication notices

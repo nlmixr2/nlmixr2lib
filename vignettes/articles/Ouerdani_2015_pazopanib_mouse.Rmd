@@ -19,7 +19,7 @@ library(ggplot2)
 # Model and source
 
 * Citation: Ouerdani A, Struemper H, Suttle AB, Ouellet D, Ribba B. Preclinical modeling of tumor growth and angiogenesis inhibition to describe pazopanib clinical effects in renal cell carcinoma. *CPT Pharmacometrics Syst Pharmacol.* 2015;4(11):660-668. doi:[10.1002/psp4.12001](https://doi.org/10.1002/psp4.12001).
-* The on-disk PDF is the corrected version of the article (revised online 2015-11-12); the paper's first-page footnote states that Table 1 was replaced after the initial publication. All parameter values used here come from the corrected Table 1.
+* The PDF used is the corrected version of the article (revised online 2015-11-12); the paper's first-page footnote states that Table 1 was replaced after the initial publication. All parameter values used here come from the corrected Table 1.
 
 This vignette validates the preclinical (mouse, CAKI-2 xenograft) fit of the semi-mechanistic tumour-growth and angiogenesis-inhibition (TGI) model. The paired clinical fit lives in `Ouerdani_2015_pazopanib` and is covered by a separate vignette.
 
@@ -52,7 +52,7 @@ Equations from Ouerdani 2015 Methods Equation 1 (preclinical fit with `n = 1`); 
 | `etalk_aa0`                    | `0.0361` (= 0.19^2)  | Table 1 preclinical IIV on c0 = 19% (RSE 127%)                                |
 | `etalk_cyto0`                  | `0.0576` (= 0.24^2)  | Table 1 preclinical IIV on a0 = 24% (RSE 96%)                                 |
 | `etalk_res`                    | `0.1764` (= 0.42^2)  | Table 1 preclinical IIV on d = 42% (RSE 103%)                                 |
-| `etalK0`                       | `0.1296` (= 0.36^2)  | Table 1 preclinical IIV on K0 = 36% (RSE 77%)                                 |
+| `etaltsmax_initial`                       | `0.1296` (= 0.36^2)  | Table 1 preclinical IIV on K0 = 36% (RSE 77%)                                 |
 | `propSd`                       | `0.14`               | Table 1 preclinical e1 = 14% (RSE 23%)                                        |
 | `addSd`                        | `3`                  | Table 1 preclinical e2 = 3 mm^3 (RSE 17%)                                     |
 | `AUC_PAZO` for 10 mg/kg/day    | `220.2 ug*h/mL`      | Ouerdani 2015 Methods, citing FDA Pharmacology Review NDA 022465              |
@@ -155,7 +155,7 @@ ggplot(typ_long, aes(time, value, colour = state, linetype = state)) +
 
 # Stochastic simulation with IIV
 
-Including IIV (`etalk_tumor ~ 0.2809`, `etalk_aa0 ~ 0.0361`, `etalk_cyto0 ~ 0.0576`, `etalk_res ~ 0.1764`, `etalK0 ~ 0.1296`) and the combined additive + proportional residual error gives a stochastic VPC analogous to Figure 2 of the paper (preclinical VPC stratified by dose).
+Including IIV (`etalk_tumor ~ 0.2809`, `etalk_aa0 ~ 0.0361`, `etalk_cyto0 ~ 0.0576`, `etalk_res ~ 0.1764`, `etaltsmax_initial ~ 0.1296`) and the combined additive + proportional residual error gives a stochastic VPC analogous to Figure 2 of the paper (preclinical VPC stratified by dose).
 
 ```{r vpc-mouse}
 sim_iiv <- rxode2::rxSolve(

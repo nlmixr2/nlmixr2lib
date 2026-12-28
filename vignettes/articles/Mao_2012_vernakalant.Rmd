@@ -102,8 +102,8 @@ rather than wrapped in `log()`.
 | `e_creat_cl` (theta 9) | -0.345 | Table II |
 | `e_dis_healthy_q` (theta 10) | 0.676 | Table II |
 | IIV 4x4 block (CL, Vc, Vp, Q) | 0.159 / 0.446 / 0.121 / 0.480 diag | Table II omega^2 rows |
-| `propSd_hv` | sqrt(0.056) = 0.237 | Table II sigma^2 Volunteer (24%) |
-| `propSd_pt` | sqrt(0.079) = 0.281 | Table II sigma^2 Patient (28%) |
+| `propSd_Cc_hv` | sqrt(0.056) = 0.237 | Table II sigma^2 Volunteer (24%) |
+| `propSd_Cc_patient` | sqrt(0.079) = 0.281 | Table II sigma^2 Patient (28%) |
 | Age reference 60 y; serum creatinine reference 100 umol/L | n/a | Figure 3 caption; "Sensitivity Analysis" base case |
 | Salt factor 1.104 (385.93 / 349.50 g/mol) | 1.104 | Results "Model Development" |
 

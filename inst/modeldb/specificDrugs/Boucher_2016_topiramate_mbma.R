@@ -162,12 +162,12 @@ Boucher_2016_topiramate_mbma <- function() {
     # ========================================================================
 
     e0 <- -2.56
-    label("Placebo log-odds of paresthesia in a typical study (logit units); expit(-2.56) = 7.2% paresthesia at dose 0")
+    label("Placebo log-odds of paresthesia in a typical study (logit units); expit(-2.56) = 7.2% paresthesia at dose 0 (unitless)")
     # Table 1, row E0, frequentist: -2.56 (-3.03, -2.09). Bayesian: -2.51
     # (-3.06, -1.90). The CI half-width 0.47 implies SE 0.24.
 
     emax <- 2.91
-    label("Maximal topiramate effect on the log-odds of paresthesia (logit units); the asymptotic rate is expit(-2.56 + 2.91) = 58.7%")
+    label("Maximal topiramate effect on the log-odds of paresthesia (logit units); the asymptotic rate is expit(-2.56 + 2.91) = 58.7% (unitless)")
     # Table 1, row E max, frequentist: 2.91 (2.56, 3.26). Bayesian: 2.95
     # (2.50, 3.44). Cross-checked against the NONMEM variance-covariance
     # matrix quoted in the Supplementary Materials R script
@@ -223,7 +223,7 @@ Boucher_2016_topiramate_mbma <- function() {
 
     # ---- Residual error ------------------------------------------------------
     addSd_prob_paresthesia <- fixed(0.001)
-    label("Placeholder additive residual SD on the study-arm paresthesia probability; the source likelihood is binomial on the arm event count, so there is no source residual")
+    label("Placeholder additive residual SD on the study-arm paresthesia probability; the source likelihood is binomial on the arm event count, so there is no source residual (fraction)")
     # NOT FROM SOURCE. Both source implementations use a binomial likelihood
     # on the arm's event count out of its subject total ('Yij ~
     # Binomial(Nij, pij)'; NONMEM '-2LL' with an explicit binomial Y;

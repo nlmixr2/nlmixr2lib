@@ -1,11 +1,10 @@
 Yang_2017_remifentanil <- function() {
   description <- "One-compartment population PK model for continuous intravenous remifentanil infusion in critically ill adults receiving venoarterial extracorporeal membrane oxygenation (VA-ECMO), with sex and centrifugal-pump rotational speed as covariates on clearance (Yang 2017)."
   reference <- paste(
-    "Yang S, Noh H, Hahn J, Jin BH, Min KL, Bae SK, Kim J,",
-    "Park MS, Hong T, Wi J, Chang MJ.",
-    "Population pharmacokinetics of remifentanil in critically ill patients",
-    "receiving extracorporeal membrane oxygenation.",
-    "Sci Rep 2017;7(1):16275. doi:10.1038/s41598-017-16358-6.",
+    "Yang S, Noh H, Hahn J, Jin BH, Min KL, Bae SK, Kim J, Park MS, Hong T, Wi",
+    "J, Chang MJ. Population pharmacokinetics of remifentanil in critically",
+    "ill patients receiving extracorporeal membrane oxygenation. Sci Rep.",
+    "2017;7(1):16276. doi:10.1038/s41598-017-16358-6.",
     sep = " "
   )
   vignette <- "Yang_2017_remifentanil"
@@ -79,7 +78,7 @@ Yang_2017_remifentanil <- function() {
     # coefficient applied via exp(e_sex_cl * (1 - SEXF)) so that
     # SEXF = 1 (female) reproduces the paper's female-reference CL of
     # 366 L/h and SEXF = 0 (male) gives CL x 0.502.
-    e_sex_cl       <- log(0.502); label("Log multiplier of male sex on CL (unitless; applied as exp((1 - SEXF)*e_sex_cl), reproduces paper's 0.502^SEX)") # Table 2: theta_sex on CL = 0.502
+    e_sex_cl       <- log(0.502); label("Log multiplier of male sex on CL; applied as exp((1 - SEXF)*e_sex_cl), reproduces paper's 0.502^SEX (unitless)") # Table 2: theta_sex on CL = 0.502
     e_pumpspeed_cl <- 2.04;       label("Power exponent of (ECMO_PUMP_SPEED / 2350) on CL (unitless)")                                                    # Table 2: theta_ECMOpumpspeed on CL = 2.04
 
     # Inter-individual variability. Yang 2017 Methods: "an exponential

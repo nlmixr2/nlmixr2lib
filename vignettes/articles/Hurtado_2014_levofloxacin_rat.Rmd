@@ -62,9 +62,9 @@ below collects the references for review.
 | kM (Michaelis constant)     | 0.35 ug/mL (= 0.35 mg/L)   | Table 2 |
 | V3* = V_prostate / fu_prostate | 0.05 L | Table 2 |
 | Inter-individual variance omega^2(V1)   | 21.0 %CV -> log(1 + 0.210^2) = 0.04316 | Table 2 |
-| omega^2(CL)                  | 36.7 %CV -> 0.12640 | Table 2 |
-| omega^2(Vmax)                | 41.6 %CV -> 0.15967 | Table 2 |
-| omega^2(kM)                  | 76.0 %CV -> 0.45593 | Table 2 |
+| omega^2(CL)                  | 36.7 %CV -> 0.12636 | Table 2 |
+| omega^2(Vmax)                | 41.6 %CV -> 0.15961 | Table 2 |
+| omega^2(kM)                  | 76.0 %CV -> 0.45590 | Table 2 |
 | Plasma residual: proportional | 10.2 %CV -> propSd  = 0.102  | Table 2 |
 | Plasma residual: additive     | 0.085 ug/mL -> addSd = 0.085 | Table 2 |
 | Tissue residual: proportional | 15.2 %CV -> propSd_Cprostate = 0.152 | Table 2 |
@@ -112,8 +112,8 @@ events <- cohort |>
         tibble(time = 0, evid = 1L, amt = unique(dose_mg), cmt = "central",
                DV = NA_real_),
         # observation rows -- rxode2 returns Cc and Cprostate on every row
-        tibble(time = obs_times, evid = 0L, amt = NA_real_, cmt = "Cc",
-               DV = NA_real_)
+        tibble(time = obs_times, evid = 0L, amt = NA_real_, cmt = "central",
+               dvid = 1L, DV = NA_real_)
       )
     )
   ) |>
@@ -153,7 +153,7 @@ events_typical <- cohort_typical |>
     rec = list(
       bind_rows(
         tibble(time = 0,                              evid = 1L, amt = unique(dose_mg), cmt = "central", DV = NA_real_),
-        tibble(time = seq(0, 12, length.out = 241L), evid = 0L, amt = NA_real_,        cmt = "Cc",       DV = NA_real_)
+        tibble(time = seq(0, 12, length.out = 241L), evid = 0L, amt = NA_real_,        cmt = "central",  dvid = 1L, DV = NA_real_)
       )
     )
   ) |>
@@ -388,7 +388,7 @@ prostate, matching the paper's narrative).
 * **Prostate apparent volume V3*.** Because the microdialysis probe measures
   unbound prostate concentrations, the paper can only estimate the apparent
   volume V3* = V_prostate / fu_prostate, not V_prostate directly. The model
-  file's `lveff` is this apparent volume (0.05 L); a downstream user wanting
+  file's `lv_prostate` is this apparent volume (0.05 L); a downstream user wanting
   to recover the physical prostate volume would need an independent estimate
   of fu_prostate (the paper hypothesises fu_prostate ~ 1 because Hurtado
   Discussion notes "the volume of the prostate tissue compartment (V3) was

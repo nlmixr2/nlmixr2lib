@@ -146,7 +146,7 @@ events <- cohort |>
       tibble(id = s$id, time = 0, amt = s$DOSE_MG, rate = s$RATE_MGH,
              evid = 1L, cmt = "entrapped"),
       tibble(id = s$id, time = obs_times, amt = NA_real_, rate = NA_real_,
-             evid = 0L, cmt = "Cc")
+             evid = 0L, cmt = "central", dvid = 2L)  # free drug state; Cc is the 2nd ~ line
     ) |>
       mutate(BSA = s$BSA, treatment = s$treatment,
              DOSE_MG = s$DOSE_MG, DOSE_MG_M2 = s$DOSE_MG_M2)
@@ -510,7 +510,6 @@ knitr::kable(
   outside this file.
 * **Erratum search.** A web search for "Mc Laughlin 2024 TLD-1 erratum"
   on the Springer journal page (Cancer Chemother Pharmacol 94:349-360)
-  was not performed in the air-gapped extraction environment; the
-  model file should be re-verified against any errata published after
-  June 2024 before reliance on the encoded parameter values for
-  individualised dosing or clinical-trial simulation.
+  was not performed when this model was built; the model file should be re-verified against any errata
+  published after June 2024 before reliance on the encoded parameter
+  values for individualised dosing or clinical-trial simulation.

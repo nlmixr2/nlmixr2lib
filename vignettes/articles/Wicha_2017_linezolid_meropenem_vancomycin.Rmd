@@ -80,7 +80,7 @@ Table 1.
 | Parameter (paper symbol) | File name | Value | Units | Source |
 |-------------------------|-----------|------:|-------|--------|
 | CFU0                    | `cfu0`         | 6.06  | log10 CFU/mL | Table 1 |
-| CFUmax                  | `cfumax`       | 9.43  | log10 CFU/mL | Table 1 |
+| CFUmax                  | `log10_cfumax`       | 9.43  | log10 CFU/mL | Table 1 |
 | klag                    | `lklag`        | 0.88  | 1/h          | Table 1 |
 | krep                    | `lkrep`        | 1.56  | 1/h          | Table 1 |
 | kdoub (FIXED)           | `lkdoub`       | 100   | 1/h          | Table 1 |
@@ -302,7 +302,7 @@ ggplot(ari, aes(time, log_cfu, color = scenario)) +
 - **Bacterial counts on linear scale internally.** Table 1 reports CFU0
   and CFUmax in log10 units; the ODEs operate on linear CFU/mL. The
   model converts in `model()`: initial condition `gro(0) <- 10^cfu0` and
-  capacity term `1 - cfu_total / 10^cfumax`. A `1e-6` floor is added
+  capacity term `1 - cfu_total / 10^log10_cfumax`. A `1e-6` floor is added
   inside the `log10(...)` observation to avoid `log10(0)` when all
   bacterial states are driven to zero by combined regimens.
 - **No IIV / random effects.** Wicha 2017 explicitly states that
@@ -314,9 +314,9 @@ ggplot(ari, aes(time, log_cfu, color = scenario)) +
   band), not from IIV; the full covariance matrix is not published, so
   this vignette plots typical-value trajectories rather than reproducing
   the Figure 2 uncertainty bands directly.
-- **Modified Bliss-Independence parsing.** The trimmed text extracted
-  from the PDF rendered Eq. 8 with several "formula-not-decoded"
-  placeholders. The literal PDF rendering of Eq. 8 has the success-
+- **Modified Bliss-Independence parsing.** Eq. 8 does not survive
+  plain-text extraction of the PDF and was read from the typeset
+  page. The literal PDF rendering of Eq. 8 has the success-
   fraction
   `[1 - E_MER * (1 - Emax_MER,Eagle * E_MER,Eagle) * (1 - E_VAN)] * (1 - Emax_VAN * E_VAN)`,
   where the inner `(1 - E_VAN)` gates the MER contribution and the outer
@@ -340,7 +340,7 @@ ggplot(ari, aes(time, log_cfu, color = scenario)) +
 - **External-validation scenarios not packaged.** The cross-strain
   (MV13391, MV13488) and cross-combination (penicillin + erythromycin,
   ampicillin + chloramphenicol) evaluations described in the paper
-  require re-estimating `cfu0`, `cfumax`, and `krep` from the
+  require re-estimating `cfu0`, `log10_cfumax`, and `krep` from the
   external time-kill control curves and setting `EC50` of the
   external drugs to their respective MICs (page 3). These are extension
   use-cases of the same model and are not pre-packaged as separate

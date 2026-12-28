@@ -167,7 +167,7 @@ build_events <- function(regimen, subj) {
   }) |>
     bind_rows()
   obs <- tidyr::crossing(subj, time = obs_times) |>
-    mutate(amt = NA_real_, evid = 0L, cmt = "Cc")
+    mutate(amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L)
   ev <- bind_rows(doses, obs) |> arrange(id, time, desc(evid))
   stopifnot(!anyDuplicated(unique(ev[, c("id", "time", "evid")])))
   ev
@@ -561,12 +561,10 @@ sim |>
   as "exploratory" on n = 20 and note it "warrant[s] further validation in the
   Phase III study". Only the PK model is therefore packaged. The coefficients
   are available in principle from the corresponding authors.
-* **Observation rows use `cmt = "Cc"`, the observable name.** The usual
-  nlmixr2lib convention is to point observation rows at an ODE state name. This
-  model declares two endpoints (`Cc` and `Cc_m3`), and rxode2 rejects
-  `cmt = "central"` on an observation row for a declared multi-endpoint model
-  (`'dvid'->'cmt' or 'cmt' on observation record ...`) regardless of
-  `useLinCmt`. Using the endpoint name is required here, and rxode2 still
+* **Observation rows use `cmt = "central"` with `dvid = 1`.** This model
+  declares two endpoints (`Cc` and `Cc_m3`), so an observation row on the
+  central state also needs `dvid` to pick the endpoint; without it rxode2
+  stops with `'dvid'->'cmt' or 'cmt' on observation record ...`. rxode2 still
   returns both `Cc` and `Cc_m3` at every observation row.
 * **Screened-but-not-retained covariates** (age, weight, sex, healthy-versus-
   patient status, smoking, ALT, AST, total bilirubin, cholesterol) are recorded

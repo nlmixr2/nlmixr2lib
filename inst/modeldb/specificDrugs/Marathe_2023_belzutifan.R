@@ -468,8 +468,8 @@ Marathe_2023_belzutifan <- function() {
     # ARE the proportional residual standard deviations (no sqrt needed).
     # PROP switches by study: THETA(7) by default and THETA(8) for
     # STUDY .EQ. 1 .OR. STUDY .EQ. 4 (the two patient studies).
-    propSd_hv <- 0.26; label("Proportional residual SD for healthy participants (fraction)")            # Marathe 2023 Table 2 (RESHV = 0.26; EPS = 1 FIX)
-    propSd_pt <- 0.29; label("Proportional residual SD for patients (fraction)")                        # Marathe 2023 Table 2 (RES PAT = 0.29; EPS = 1 FIX)
+    propSd_Cc_hv <- 0.26; label("Proportional residual SD for healthy participants (fraction)")            # Marathe 2023 Table 2 (RESHV = 0.26; EPS = 1 FIX)
+    propSd_Cc_patient <- 0.29; label("Proportional residual SD for patients (fraction)")                        # Marathe 2023 Table 2 (RES PAT = 0.29; EPS = 1 FIX)
   })
 
   model({
@@ -525,9 +525,9 @@ Marathe_2023_belzutifan <- function() {
     Cc <- 1000 * central / vc
 
     # Population-stratified proportional residual error: healthy
-    # participants use propSd_hv (RESHV = 0.26) and patients use propSd_pt
+    # participants use propSd_Cc_hv (RESHV = 0.26) and patients use propSd_Cc_patient
     # (RES PAT = 0.29) per Marathe 2023 Table 2.
-    propSdEff <- propSd_hv * DIS_HEALTHY + propSd_pt * (1 - DIS_HEALTHY)
+    propSdEff <- propSd_Cc_hv * DIS_HEALTHY + propSd_Cc_patient * (1 - DIS_HEALTHY)
     Cc ~ prop(propSdEff)
   })
 }

@@ -1,6 +1,14 @@
 Xu_2020_daratumumab <- function() {
   description <- "Two-compartment population PK model for intravenous daratumumab (anti-CD38 IgG1k) in adults with multiple myeloma, with parallel linear and Michaelis-Menten eliminations from the central compartment. The maximum velocity of the saturable (target-mediated) elimination decays mono-exponentially from its baseline value at first-order rate KDES, mimicking depletion of the CD38 target over weekly 16 mg/kg therapy (Xu 2020 MMY1001 D-Kd / D-KRd cohorts)."
-  reference <- "Xu XS, Moreau P, Usmani SZ, et al. Split First Dose Administration of Intravenous Daratumumab for the Treatment of Multiple Myeloma (MM): Clinical and Population Pharmacokinetic Analyses. Adv Ther. 2020;37(4):1464-1478. doi:10.1007/s12325-020-01247-8"
+  reference <- paste(
+    "Xu XS, Moreau P, Usmani SZ, Lonial S, Jakubowiak A, Oriol A, Krishnan A,",
+    "Blade J, Luo M, Sun YN, Zhou H, Nnane I, Deraedt W, Qi M, Ukropec J,",
+    "Clemens PL. Split First Dose Administration of Intravenous Daratumumab",
+    "for the Treatment of Multiple Myeloma (MM): Clinical and Population",
+    "Pharmacokinetic Analyses. Adv Ther. 2020;37(4):1464-1478.",
+    "doi:10.1007/s12325-020-01247-8.",
+    sep = " "
+  )
   vignette <- "Xu_2020_daratumumab"
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
 
@@ -90,20 +98,20 @@ Xu_2020_daratumumab <- function() {
     # (Online Resource 6 footnote): TVCL formula and TVV1 formula.
     e_wt_cl  <- 0.451;  label("Power exponent of WT/78.6 on linear CL (unitless)")              # Xu 2020 Online Resource 6: WT on CL, RSE 50.1%
     e_alb_cl <- -1.149; label("Power exponent of ALB/37.0 on linear CL (unitless)")             # Xu 2020 Online Resource 6: serum albumin on CL, RSE 27.2%
-    e_igg_cl <- 0.806;  label("Additive shift on CL for IgG MM (vs non-IgG MM reference)")       # Xu 2020 Online Resource 6: Type of MM (IgG vs non-IgG) on CL, RSE 29.8%
+    e_igg_cl <- 0.806;  label("Additive shift on CL for IgG MM; vs non-IgG MM reference (unitless)")       # Xu 2020 Online Resource 6: Type of MM (IgG vs non-IgG) on CL, RSE 29.8%
     e_wt_vc  <- 0.375;  label("Power exponent of WT/78.6 on V1 (unitless)")                     # Xu 2020 Online Resource 6: WT on V1, RSE 38.1%
     e_sexf_vc <- -0.205; label("Additive fractional shift on V1 for female sex vs the male reference, applied as 1 + e_sexf_vc * SEXF (fraction)")       # Xu 2020 Online Resource 6: Sex on V1, RSE 22.2%
 
     # Inter-individual variability. Xu 2020 Online Resource 6 reports IIV
     # as % CV; convert to log-normal variance via omega^2 = log(CV^2 + 1).
-    # CL    40.7%   -> log(0.407^2 + 1) = 0.1531
+    # CL    40.7%   -> log(0.407^2 + 1) = 0.1533
     # V1    21.8%   -> log(0.218^2 + 1) = 0.04643
-    # Vmax  71.3%   -> log(0.713^2 + 1) = 0.4111
+    # Vmax  71.3%   -> log(0.713^2 + 1) = 0.4110
     # KDES  43.4%   -> log(0.434^2 + 1) = 0.1726
     # No IIV reported for Q, V2, or KM (KM is fixed).
-    etalcl   ~ 0.1531  # Xu 2020 Online Resource 6: omega(CL)   40.7% CV, RSE 10.4%
+    etalcl   ~ log(1 + 0.407^2)  # Xu 2020 Online Resource 6: omega(CL)   40.7% CV, RSE 10.4%
     etalvc   ~ 0.04643 # Xu 2020 Online Resource 6: omega(V1)   21.8% CV, RSE 10.3%
-    etalvmax ~ 0.4111  # Xu 2020 Online Resource 6: omega(Vmax) 71.3% CV, RSE 23.8%
+    etalvmax ~ log(1 + 0.713^2)  # Xu 2020 Online Resource 6: omega(Vmax) 71.3% CV, RSE 23.8%
     etalkdes ~ 0.1726  # Xu 2020 Online Resource 6: omega(KDES) 43.4% CV, RSE 45.6%
 
     # Residual error. Xu 2020 reports "Additive error term on the

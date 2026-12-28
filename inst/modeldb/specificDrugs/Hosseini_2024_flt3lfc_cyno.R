@@ -12,6 +12,13 @@ Hosseini_2024_flt3lfc_cyno <- function() {
   # TMDD mechanism; the paper's CRp and CRpR. The canonical `complex` supplies
   # only one slot, so both carry explicit paper-mechanistic names.
   paper_specific_compartments <- c("complex_sb", "complex_db")
+  paper_specific_parameters <- c(
+    "clp",
+    "kd1",
+    "kd2",
+    "kon1",
+    "kon2"
+  )
 
   units <- list(time = "h", dosing = "ug", concentration = "ug/mL")
 
@@ -63,15 +70,15 @@ Hosseini_2024_flt3lfc_cyno <- function() {
 
   ini({
     # ---- Species physiology (Hosseini 2024 Table S2, Cyno column) ----
-    vplasma     <- fixed(0.09);    label("Plasma volume (L)")                                          # Table S2 Vplasma, cyno fit from data
-    vlymph      <- fixed(0.086);   label("Lymph volume (L)")                                           # Table S2 Vlymph, cyno fit from data
+    v_plasma     <- fixed(0.09);    label("Plasma volume (L)")                                          # Table S2 Vplasma, cyno fit from data
+    v_lymph      <- fixed(0.086);   label("Lymph volume (L)")                                           # Table S2 Vlymph, cyno fit from data
     visf        <- fixed(0.579);   label("Total interstitial fluid volume (L)")                        # Table S2 ISF, cyno fit from data; table unit label 'mL/kg' is a typo -- the SimBiology project names the parameter ISF_L, i.e. litres
     kp          <- fixed(0.8);     label("Fraction of interstitial space available to IgG1 (unitless)") # Table S2 Kp, Cao 2013
-    ltot        <- fixed(0.012);   label("Total lymph flow (L/h)")                                     # Table S2 L, cyno fit from data
+    q_lymph_total        <- fixed(0.012);   label("Total lymph flow (L/h)")                                     # Table S2 L, cyno fit from data
     clp         <- fixed(4.2e-4);  label("Nonspecific clearance of FLT3L-Fc from plasma (L/h)")        # Table S2 CLp, cyno fit from data
     sigma_tight <- fixed(0.985);   label("Vascular reflection coefficient, tight tissues (unitless)")  # Table S2 sigma_tight, fit from data
     sigma_leaky <- fixed(0.656);   label("Vascular reflection coefficient, leaky tissues (unitless)")  # Table S2 sigma_leaky, fit from data
-    sigma_lymph <- fixed(0.2);     label("Lymphatic reflection coefficient (unitless)")                # Table S2 sigma_lymph, Cao 2013
+    sigma_l <- fixed(0.2);     label("Lymphatic reflection coefficient (unitless)")                # Table S2 sigma_lymph, Cao 2013
 
     # ---- FLT3 target turnover and binding (Table S2, Cyno column) ----
     rbase_target <- fixed(11.3);   label("Baseline free FLT3 receptor concentration in plasma (nM)")   # Table S2 CR,0, fit from data
@@ -83,7 +90,7 @@ Hosseini_2024_flt3lfc_cyno <- function() {
 
     # ---- Expansion of the total FLT3 receptor pool (Table S2, Cyno column) ----
     vmax_prolif <- fixed(1.90e-3); label("Maximum rate of FLT3 receptor pool expansion driven by the double-bound complex (1/h)") # Table S2 vmprolif, fit from data
-    km_prolif   <- fixed(0.547);   label("Double-bound receptor occupancy giving half-maximal expansion (fraction of total receptor)") # Table S2 kmprolif, fit from data; the supplement ODE compares km_prolif with RO_DB/100, so it is on the fraction scale despite Table S2 wording it as a percentage
+    km_prolif   <- fixed(0.547);   label("Double-bound receptor occupancy giving half-maximal expansion; fraction of total receptor (fraction)") # Table S2 kmprolif, fit from data; the supplement ODE compares km_prolif with RO_DB/100, so it is on the fraction scale despite Table S2 wording it as a percentage
     hill_prolif <- fixed(3.93);    label("Hill coefficient of the receptor-expansion function (unitless)") # Table S2 alpha, fit from data
   })
 
@@ -116,14 +123,14 @@ Hosseini_2024_flt3lfc_cyno <- function() {
     # by Yuan_2019_concizumab.
     vtight <- 0.65 * visf * kp
     vleaky <- 0.35 * visf * kp
-    ltight <- 0.33 * ltot
-    lleaky <- 0.67 * ltot
+    ltight <- 0.33 * q_lymph_total
+    lleaky <- 0.67 * q_lymph_total
 
     # Concentrations from amounts
-    cp_ugL     <- plasma / vplasma
+    cp_ugL     <- plasma / v_plasma
     ctight_ugL <- tight / vtight
     cleaky_ugL <- leaky / vleaky
-    clymph_ugL <- lymph / vlymph
+    clymph_ugL <- lymph / v_lymph
     cp_nM      <- cp_ugL / mw_ug_nmol
 
     # Mass-action binding fluxes (nM/h)
@@ -146,21 +153,21 @@ Hosseini_2024_flt3lfc_cyno <- function() {
       (rodb_frac^hill_prolif + km_prolif^hill_prolif)
 
     # ---- Drug disposition, minimal PBPK (Eq 1 and supplement ODEs) ----
-    d/dt(plasma) <- -bind1 * vplasma * mw_ug_nmol -
+    d/dt(plasma) <- -bind1 * v_plasma * mw_ug_nmol -
       (1 - sigma_tight) * ltight * cp_ugL -
       (1 - sigma_leaky) * lleaky * cp_ugL +
-      ltot * clymph_ugL -
+      q_lymph_total * clymph_ugL -
       clp * cp_ugL
 
     d/dt(tight) <- (1 - sigma_tight) * ltight * cp_ugL -
-      (1 - sigma_lymph) * ltight * ctight_ugL
+      (1 - sigma_l) * ltight * ctight_ugL
 
     d/dt(leaky) <- (1 - sigma_leaky) * lleaky * cp_ugL -
-      (1 - sigma_lymph) * lleaky * cleaky_ugL
+      (1 - sigma_l) * lleaky * cleaky_ugL
 
-    d/dt(lymph) <- (1 - sigma_lymph) * ltight * ctight_ugL +
-      (1 - sigma_lymph) * lleaky * cleaky_ugL -
-      ltot * clymph_ugL
+    d/dt(lymph) <- (1 - sigma_l) * ltight * ctight_ugL +
+      (1 - sigma_l) * lleaky * cleaky_ugL -
+      q_lymph_total * clymph_ugL
 
     # ---- Target and complexes in plasma (Eq 2-4) ----
     d/dt(target)     <- ksyn - kdeg * target - bind1 - bind2 + expansion

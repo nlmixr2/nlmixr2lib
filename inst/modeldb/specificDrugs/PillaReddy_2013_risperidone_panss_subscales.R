@@ -10,7 +10,7 @@ PillaReddy_2013_risperidone_panss_subscales <- function() {
     "from Pilla Reddy 2013 Part II. The driving exposure variable is the",
     "active moiety (parent risperidone + the equipotent metabolite",
     "9-hydroxy-risperidone), following the Part I (PMID 23473810) and",
-    "Vermeulen 2007 (Eur J Clin Pharmacol 63:1063-1077) methodology. The",
+    "Vermeulen 2007 (J Pharmacokinet Pharmacodyn 34(2):183-206) methodology. The",
     "PK sub-model is a simplified one-compartment representation of the",
     "active moiety: the published Part I model for risperidone is a",
     "two-compartment parent-plus-metabolite system with a lag-time and a",
@@ -49,8 +49,8 @@ PillaReddy_2013_risperidone_panss_subscales <- function() {
     "PANSS score. Schizophrenia Research 146(1-3):153-161.",
     "doi:10.1016/j.schres.2013.02.010. PK structure inherited from Part I",
     "(PMID 23473810; doi:10.1016/j.schres.2013.02.011), with active-moiety",
-    "scaling rationale per Vermeulen et al. 2007 (Eur J Clin Pharmacol",
-    "63:1063-1077; doi:10.1007/s00228-007-0358-5).",
+    "scaling rationale per Vermeulen et al. 2007 (J Pharmacokinet Pharmacodyn",
+    "34(2):183-206; doi:10.1007/s10928-006-9040-2).",
     sep = " "
   )
   vignette <- "PillaReddy_2013_panss_subscales"
@@ -173,21 +173,21 @@ PillaReddy_2013_risperidone_panss_subscales <- function() {
     # Pmax, TD, POW are common across drugs per subscale (Part II Table 1).
 
     # PANSS positive subscale placebo
-    basl_pos <- 22.4; label("Baseline PANSS positive subscale (units)")                                       # Part II Table 2 (risperidone): BASL PANSS positive = 22.4 (95% CI 22.4-22.6)
+    basl_pos <- 22.4; label("Baseline PANSS positive subscale (unitless)")                                       # Part II Table 2 (risperidone): BASL PANSS positive = 22.4 (95% CI 22.4-22.6)
     pmax_pos <- 0.094; label("Maximum placebo improvement fraction for PANSS positive (unitless)")            # Part II Table 1: Pmax positive = 0.094 (95% CI 0.058-0.125)
-    td_pos   <- 15;   label("Time to reach 63.2% of max placebo effect, PANSS positive (days)")               # Part II Table 1: TD positive = 15 days (95% CI 13-18)
+    td_pos   <- 15;   label("Time to reach 63.2% of max placebo effect, PANSS positive (day)")               # Part II Table 1: TD positive = 15 days (95% CI 13-18)
     pow_pos  <- 1.26; label("Weibull shape parameter for PANSS positive placebo (unitless)")                  # Part II Table 1: POW positive = 1.26 (95% CI 1.06-1.53)
 
     # PANSS negative subscale placebo
-    basl_neg <- 24.7; label("Baseline PANSS negative subscale (units)")                                       # Part II Table 2 (risperidone): BASL PANSS negative = 24.7 (95% CI 24.3-25)
+    basl_neg <- 24.7; label("Baseline PANSS negative subscale (unitless)")                                       # Part II Table 2 (risperidone): BASL PANSS negative = 24.7 (95% CI 24.3-25)
     pmax_neg <- 0.052; label("Maximum placebo improvement fraction for PANSS negative (unitless)")            # Part II Table 1: Pmax negative = 0.052 (95% CI 0.032-0.076)
-    td_neg   <- 19;   label("Time to reach 63.2% of max placebo effect, PANSS negative (days)")               # Part II Table 1: TD negative = 19 days (95% CI 14.8-36.8)
+    td_neg   <- 19;   label("Time to reach 63.2% of max placebo effect, PANSS negative (day)")               # Part II Table 1: TD negative = 19 days (95% CI 14.8-36.8)
     pow_neg  <- 1.39; label("Weibull shape parameter for PANSS negative placebo (unitless)")                  # Part II Table 1: POW negative = 1.39 (95% CI 1.51-1.99)
 
     # PANSS general subscale placebo
-    basl_gen <- 44;   label("Baseline PANSS general subscale (units)")                                        # Part II Table 2 (risperidone): BASL PANSS general = 44 (95% CI 43.7-44.2)
+    basl_gen <- 44;   label("Baseline PANSS general subscale (unitless)")                                        # Part II Table 2 (risperidone): BASL PANSS general = 44 (95% CI 43.7-44.2)
     pmax_gen <- 0.048; label("Maximum placebo improvement fraction for PANSS general (unitless)")             # Part II Table 1: Pmax general = 0.048 (95% CI 0.028-0.066)
-    td_gen   <- 15;   label("Time to reach 63.2% of max placebo effect, PANSS general (days)")                # Part II Table 1: TD general = 15 days (95% CI 13-18)
+    td_gen   <- 15;   label("Time to reach 63.2% of max placebo effect, PANSS general (day)")                # Part II Table 1: TD general = 15 days (95% CI 13-18)
     pow_gen  <- 1.32; label("Weibull shape parameter for PANSS general placebo (unitless)")                   # Part II Table 1: POW general = 1.32 (95% CI 1.13-1.54)
 
     # =============== Drug effect (risperidone-specific, per subscale) ========
@@ -218,14 +218,14 @@ PillaReddy_2013_risperidone_panss_subscales <- function() {
 
     etaec50_pos ~ fixed(0.2231)  # Part II Table 2 footnote: IIV EC50 positive and general 50% CV
     etaec50_gen ~ fixed(0.2231)
-    etaec50_neg ~ 2.367          # Part II Table 2 risperidone: IIV EC50 negative = 311% CV; omega^2 = log(1 + 3.11^2) = 2.367
+    etaec50_neg ~ log(1 + 3.11^2)  # Part II Table 2 risperidone: IIV EC50 negative = 311% CV
 
     # =============== Residual error on PANSS subscales =======================
     # Per-drug RUV from Part II Table 2 (joint PKPD model); Part II Table 1
     # reports a placebo-arm-only RUV that is superseded here.
-    addSd_PANSS_pos <- 2.0; label("Additive residual error on PANSS positive (PANSS units)")                  # Part II Table 2 (risperidone): RUV PANSS positive SD = 2.0 (95% CI 1.9-2.1)
-    addSd_PANSS_neg <- 2.3; label("Additive residual error on PANSS negative (PANSS units)")                  # Part II Table 2 (risperidone): RUV PANSS negative SD = 2.3 (95% CI 2.2-2.3)
-    addSd_PANSS_gen <- 3.6; label("Additive residual error on PANSS general (PANSS units)")                   # Part II Table 2 (risperidone): RUV PANSS general  SD = 3.6 (95% CI 3.5-3.7)
+    addSd_PANSS_pos <- 2.0; label("Additive residual error on PANSS positive (unitless)")                  # Part II Table 2 (risperidone): RUV PANSS positive SD = 2.0 (95% CI 1.9-2.1)
+    addSd_PANSS_neg <- 2.3; label("Additive residual error on PANSS negative (unitless)")                  # Part II Table 2 (risperidone): RUV PANSS negative SD = 2.3 (95% CI 2.2-2.3)
+    addSd_PANSS_gen <- 3.6; label("Additive residual error on PANSS general (unitless)")                   # Part II Table 2 (risperidone): RUV PANSS general  SD = 3.6 (95% CI 3.5-3.7)
   })
 
   model({

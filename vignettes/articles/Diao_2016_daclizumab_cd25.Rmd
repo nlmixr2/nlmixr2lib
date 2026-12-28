@@ -102,14 +102,14 @@ collects them for review.
 | `ltlag` (Tlag SC)             | 2.0 h (= 0.0833 day) | Othman 2014 Table 2 |
 | `e_wt_cl_q`, `e_wt_vc_vp`     | 0.54 / 0.64 | Othman 2014 Table 2 |
 | `e_dose_50mg_f`               | -0.32143 (= 0.57/0.84 - 1) | Othman 2014 Table 2 |
-| PK IIV `etalka`, `etalcl` (block, corr -0.72) | omega^2 0.29003 / 0.07038, cov -0.10290 | Othman 2014 Table 2 |
+| PK IIV `etalka`, `etalcl` (block, corr -0.72) | omega^2 0.28998 / 0.07037, cov -0.10285 | Othman 2014 Table 2 |
 | PK IIV `etalvc`               | omega^2 0.09175 (CV 31%) | Othman 2014 Table 2 |
 | `propSd`, `addSd`             | 0.22 / 0.33 ug/mL | Othman 2014 Table 2 |
-| `cd25E0` (baseline unoccupied CD25)                     | 56% of CD4+ T cells | Diao 2016 Table 3 (Baseline E0 = 56) |
-| `etacd25E0` (additive IIV, %-points)                    | SD = 11; variance = 121 | Diao 2016 Table 3 (E0 IIV "(additive) 11") |
+| `cd25e0` (baseline unoccupied CD25)                     | 56% of CD4+ T cells | Diao 2016 Table 3 (Baseline E0 = 56) |
+| `etacd25e0` (additive IIV, %-points)                    | SD = 11; variance = 121 | Diao 2016 Table 3 (E0 IIV "(additive) 11") |
 | `lkon` (kinetic binding association rate, fixed)        | 24 L/(mg*day) | Calibration (kon high; targets Fig 1A ~7 h saturation onset) -- Assumptions and deviations |
 | `lkoff` (kinetic binding dissociation rate, fixed)      | 0.033 /day (t1/2 = 21 d) | Calibration (koff low; targets Fig 1B ~24-week baseline return) -- Assumptions and deviations |
-| `etalkoff` (koff IIV)                                   | omega^2 0.19770 (CV 47%) | Diao 2016 Table 3 (Desaturation IC50 IIV 47% CV, remapped to koff) |
+| `etalkoff` (koff IIV)                                   | omega^2 0.19959 (CV 47%) | Diao 2016 Table 3 (Desaturation IC50 IIV 47% CV, remapped to koff) |
 | `addSd_cd25` (additive residual error)                  | 4.02 %-points | Diao 2016 Table 3 |
 | ODE: `d(occ_cd25)/dt = kon*Cc*(1 - occ_cd25) - koff*occ_cd25` | n/a | Reparameterisation of Diao 2016 Equation (1); see Assumptions and deviations |
 | Observation: `cd25 = E0 * (1 - occ_cd25)`               | n/a | Reparameterisation of Diao 2016 Equation (1) |
@@ -340,11 +340,11 @@ knitr::kable(cmp, caption = "CD25 saturation / desaturation checkpoints.")
 
 # Errata
 
-The trimmed PDF and full PDF show several non-substantive transcription
-oddities arising from PDF text extraction (mathematical operators
-rendered as `/C0`, `/C18`, `/C1`; subscripts collapsed to baseline). They
-are not paper errata. Two model-relevant ambiguities are documented
-here so a future user can audit:
+The PDF and the text extracted from it show several non-substantive
+transcription oddities arising from PDF text extraction (mathematical
+operators rendered as `/C0`, `/C18`, `/C1`; subscripts collapsed to
+baseline). They are not paper errata. Two model-relevant ambiguities
+are documented here so a future user can audit:
 
 - **Two parameter sets for a single published Hill equation.** Diao 2016
   Table 3 reports two `IC50` / Hill coefficient pairs (saturation
@@ -416,7 +416,7 @@ here so a future user can audit:
   course.
 - **IIV re-mapping.** cd25E0 IIV is Diao 2016 Table 3 "(additive) 11"
   (SD = 11 percentage points on the linear scale). The library
-  encodes it faithfully as `etacd25E0 ~ 121` with `cd25E0_i =
+  encodes it faithfully as `etacd25e0 ~ 121` with `cd25E0_i =
   cd25E0 + etacd25E0` in the model body. The paper's 47% CV IIV on
   the desaturation IC50 is remapped to the same 47% CV on `koff`
   (since kon is fixed, IIV on koff is equivalent to IIV on the
@@ -443,8 +443,8 @@ here so a future user can audit:
   and other PK covariates were not significant on the CD25 PD
   parameters (Diao 2016 does not report PD-side covariate effects)
   and are not simulated.
-- **Prior packaged form.** An earlier merged version of this model
-  (commit 9717b4fe5, PR #467) encoded Equation (1) using only the
+- **Prior packaged form.** An earlier version of this model
+  encoded Equation (1) using only the
   desaturation-phase parameter set (IC50 = 2.07 mg/L, gamma = 4.44).
   That single-equilibrium form reproduced Figure 1B qualitatively
   but under-predicted the rapid initial saturation shown in

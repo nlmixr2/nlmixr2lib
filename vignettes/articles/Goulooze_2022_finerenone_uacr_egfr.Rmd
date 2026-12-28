@@ -222,12 +222,22 @@ makeEvents <- function(dose, stopTime = NA_real_) {
 simTypical <- function(mod, dose, sglt2i, overrides = list(), stopTime = NA_real_) {
   pars <- utils::modifyList(refSubject, overrides)
   pars$CONMED_SGLT2I <- sglt2i
-  as.data.frame(rxode2::rxSolve(
+  sim <- as.data.frame(rxode2::rxSolve(
     mod,
     params     = unlist(pars),
     events     = makeEvents(dose, stopTime),
     returnType = "data.frame"
   ))
+  # A subject whose ODE solve fails stops the render, but NaN in an algebraic
+  # output (a non-integer power of a negative value) does not; check every
+  # simulated column used below: `uacrObs` from the UACR model, `egfrObs` from
+  # the eGFR model.
+  endpoint <- intersect(c("uacrObs", "egfrObs"), names(sim))
+  stopifnot(
+    length(endpoint) == 1L,
+    all(is.finite(sim[[endpoint]]))
+  )
+  sim
 }
 ```
 
@@ -581,9 +591,8 @@ Table 2 was computed from the unrounded estimates.
 The disease-progression model contains an exponential term that drives the
 eGFR decline to zero as eGFR approaches a stabilisation point, so that the
 model cannot predict negative eGFR. The paper reports that point as
-16.2 mL/min/1.73 m^2 (Sect. 3.3). This is a steady-state check in the sense of
-`references/endogenous-validation.md`: released at the stabilisation point with
-no drug, the state should hold.
+16.2 mL/min/1.73 m^2 (Sect. 3.3). This is a steady-state check: released at the
+stabilisation point with no drug, the state should hold.
 
 ```{r stabilisation}
 pint <- exp(2.78)
@@ -596,6 +605,10 @@ held <- as.data.frame(rxode2::rxSolve(
   inits  = c(egfr = pint),
   returnType = "data.frame"
 ))
+# Simulated columns used below are finite.
+stopifnot(
+  all(is.finite(held$egfr))
+)
 
 tibble::tibble(
   Quantity = c("Stabilisation point exp(theta_pop,PINT)",

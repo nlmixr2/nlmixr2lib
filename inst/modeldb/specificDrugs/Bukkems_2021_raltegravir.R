@@ -178,12 +178,12 @@ Bukkems_2021_raltegravir <- function() {
     # All applied via the linear additive form: parameter *= (1 + coefficient * indicator).
     # Table 2 footnote (a) makes the parameterisation explicit for each of the six retained
     # covariate-parameter relationships.
-    e_fed_mat            <-  1.6;    label("Factor change in MAT with any food (fraction; +160% with FED = 1)")                                 # Table 2: Factor change in MAT fed = 1.6 (RSE 19%)
-    e_atazanavir_cl      <- -0.17;   label("Factor change in CL with concomitant atazanavir (fraction; -17% with CONMED_ATAZANAVIR = 1)")       # Table 2: Factor change in CL with atazanavir = -0.17 (RSE 25%)
-    e_ral_600_fdepot     <-  0.209;  label("Factor change in F for the 600 mg tablet (fraction; +21% with FORM_RAL_600 = 1)")                   # Table 2: Factor change in F 600 mg formulation = 0.209 (RSE 26%)
-    e_lowfat_fdepot      <- -0.459;  label("Factor change in F for a low-fat meal (fraction; -46% with FED_LOWFAT = 1)")                        # Table 2: Factor change in F low-fat meal = -0.459 (RSE 9%)
-    e_preg_fdepot        <- -0.487;  label("Factor change in F for pregnancy (fraction; -49% with PREG = 1)")                                   # Table 2: Factor change in F pregnancy = -0.487 (RSE 14%)
-    e_efv_fdepot         <- -0.167;  label("Factor change in F with concomitant efavirenz (fraction; -17% with CONMED_EFV = 1)")                # Table 2: Factor change in F efavirenz co-administration = -0.167 (RSE 37%)
+    e_fed_mat            <-  1.6;    label("Factor change in MAT with any food; +160% with FED = 1 (fraction)")                                 # Table 2: Factor change in MAT fed = 1.6 (RSE 19%)
+    e_atazanavir_cl      <- -0.17;   label("Factor change in CL with concomitant atazanavir; 17% with CONMED_ATAZANAVIR = 1 (fraction)")       # Table 2: Factor change in CL with atazanavir = -0.17 (RSE 25%)
+    e_ral_600_fdepot     <-  0.209;  label("Factor change in F for the 600 mg tablet; +21% with FORM_RAL_600 = 1 (fraction)")                   # Table 2: Factor change in F 600 mg formulation = 0.209 (RSE 26%)
+    e_lowfat_fdepot      <- -0.459;  label("Factor change in F for a low-fat meal; 46% with FED_LOWFAT = 1 (fraction)")                        # Table 2: Factor change in F low-fat meal = -0.459 (RSE 9%)
+    e_preg_fdepot        <- -0.487;  label("Factor change in F for pregnancy; 49% with PREG = 1 (fraction)")                                   # Table 2: Factor change in F pregnancy = -0.487 (RSE 14%)
+    e_efv_fdepot         <- -0.167;  label("Factor change in F with concomitant efavirenz; 17% with CONMED_EFV = 1 (fraction)")                # Table 2: Factor change in F efavirenz co-administration = -0.167 (RSE 37%)
 
     # ---- Inter-individual variability (Bukkems 2021 Table 2 IIV block) ----
     # Table 2 reports IIV as %CV with the log-normal-variance-to-%CV transform
@@ -213,8 +213,8 @@ Bukkems_2021_raltegravir <- function() {
     # Karlsson 1998 time-varying residual). The paper's additional log-normal per-subject
     # scaling of the residual magnitude (Table 2 'IIV residual error' 25.6% CV) is omitted
     # from this packaged model; see vignette 'Assumptions and deviations'.
-    propSd_early <- 0.435; label("Proportional residual SD for PTAD <= 3 h after dose (fraction)")          # Table 2: Prop residual <= 3 h = 43.5% (RSE 3%)
-    propSd_late  <- 0.290; label("Proportional residual SD for PTAD > 3 h after dose (fraction)")           # Table 2: Prop residual >  3 h = 29.0% (RSE 2%)
+    propSd_Cc_early <- 0.435; label("Proportional residual SD for PTAD <= 3 h after dose (fraction)")          # Table 2: Prop residual <= 3 h = 43.5% (RSE 3%)
+    propSd_Cc_late  <- 0.290; label("Proportional residual SD for PTAD > 3 h after dose (fraction)")           # Table 2: Prop residual >  3 h = 29.0% (RSE 2%)
   })
 
   model({
@@ -282,7 +282,7 @@ Bukkems_2021_raltegravir <- function() {
     # two magnitudes, matching the Andrews_2017_tacrolimus and Cirincione_2017_exenatide
     # per-record residual-switch precedent.
     early_flag <- tad() <= 3
-    propSd     <- propSd_early * early_flag + propSd_late * (1 - early_flag)
+    propSd     <- propSd_Cc_early * early_flag + propSd_Cc_late * (1 - early_flag)
     Cc ~ prop(propSd)
   })
 }

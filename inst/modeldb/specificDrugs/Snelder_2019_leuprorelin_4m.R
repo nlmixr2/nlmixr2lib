@@ -95,8 +95,8 @@ Snelder_2019_leuprorelin_4m <- function() {
     #   fast          = expit(Fr1)                      = 0.31
     #   lagged slow   = (1 - expit(Fr1)) * expit(Fr2)   = 0.11
     #   ramping slow  = (1 - expit(Fr1)) * (1 - expit(Fr2)) = 0.58
-    logitfrel  <- -0.799        ; label("Logit of the fast-release dose fraction Fr1 (logit units)")      # Table S1.2: Fr1 = -0.799 (RSE 6.88%)
-    logitfrel2 <- -1.62         ; label("Logit of the lagged-slow share of the non-fast dose Fr2 (logit units)") # Table S1.2: Fr2 = -1.62 (RSE 21.7%)
+    logitfrel  <- -0.799        ; label("Logit of the fast-release dose fraction Fr1 (unitless)")      # Table S1.2: Fr1 = -0.799 (RSE 6.88%)
+    logitfrel2 <- -1.62         ; label("Logit of the lagged-slow share of the non-fast dose Fr2 (unitless)") # Table S1.2: Fr2 = -1.62 (RSE 21.7%)
 
     lfdepot    <- fixed(log(1)) ; label("Relative bioavailability RBIO (unitless)")                       # Table S1.2: RBIO = 1
 

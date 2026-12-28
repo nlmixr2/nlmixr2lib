@@ -1,12 +1,21 @@
 Nielsen_2007_semimechanistic_antibiotic_pd <- function() {
   description <- "In vitro (Streptococcus pyogenes M12 NCTC P1800). Semimechanistic time-kill pharmacokinetic/pharmacodynamic model of five antibiotics (benzylpenicillin, cefuroxime, erythromycin, moxifloxacin, vancomycin) against S. pyogenes. The bacterial system has two states: a growing drug-susceptible population (bact_susceptible) and a resting drug-insusceptible population (bact_resting) that captures phenotypic persister-cell switching. Bacteria grow in the susceptible state at first-order rate kgrowth, die in both states at first-order rate kdeath, and transfer from susceptible to resting at rate kSR = (kgrowth - kdeath) * (bact_susceptible + bact_resting) / Bmax so the total population reaches Bmax at stationary phase (reverse transfer kRS is fixed to 0). Each drug is dosed into its own PK compartment (pen, cxm, ery, mxf, van; the compartment state IS the bath concentration in mg/L per the in-vitro convention). Drug decays first-order via degradation (kdeg fixed from stability experiments; nonzero only for benzylpenicillin and cefuroxime). A biophase (effect) compartment (pen_e, cxm_e, ery_e, mxf_e, van_e) equilibrates with the PK compartment at first-order rate ke and drives the killing effect through a sigmoidal Emax function DRUG = Emax * Ce^gamma / (Ce^gamma + EC50^gamma). DRUG adds to the natural death rate on susceptible bacteria only (paper equation 6). Multi-drug DRUG contributions sum; in monotherapy (as fitted) only one drug is active. The starting inoculum is treated as mix1 (all bacteria in the growing state) per the paper's mixture-model dominant mode; parameters fmix1 (0.747) and fpers (0.0529) are retained as fixed documentation for the mix2 alternative starting condition."
-  reference <- "Nielsen EI, Viberg A, Lowdin E, Cars O, Karlsson MO, Sandstrom M. Semimechanistic pharmacokinetic/pharmacodynamic model for assessment of activity of antibacterial agents from time-kill curve experiments. Antimicrob Agents Chemother. 2007 Jan;51(1):128-136. doi:10.1128/AAC.00604-06. PMID: 17060527."
+  reference <- paste(
+    "Nielsen EI, Viberg A, Lowdin E, Cars O, Karlsson MO, Sandstrom M.",
+    "Semimechanistic pharmacokinetic/pharmacodynamic model for assessment of",
+    "activity of antibacterial agents from time-kill curve experiments.",
+    "Antimicrob Agents Chemother. 2007;51(1):128-136.",
+    "doi:10.1128/AAC.00604-06.",
+    "PMID: 17060524.",
+    sep = " "
+  )
   vignette <- "Nielsen_2007_semimechanistic_antibiotic_pd"
   units <- list(
     time = "h",
     dosing = "mg/L (initial concentration)",
     concentration = "log10 CFU/mL (observation); mg/L (drug states)"
   )
+  dosing <- c("pen", "cxm", "ery", "mxf", "van")
 
   # No patient covariates: this is an in-vitro semi-mechanistic PD model with
   # static drug exposures. Drug initial concentrations are applied via dosing
@@ -101,7 +110,7 @@ Nielsen_2007_semimechanistic_antibiotic_pd <- function() {
 
   ini({
     # --- Shared bacterial-system parameters (Table 2, typical values with RSE %) ---
-    lkgrowth <- log(1.35)
+    lkgrow <- log(1.35)
     label("Log growth rate constant of susceptible bacteria (1/h)")  # Table 2: kgrowth = 1.35 (RSE 5.4%)
     lkdeath <- log(0.179)
     label("Log natural death rate constant, both bacterial states (1/h)")  # Table 2: kdeath = 0.179 (RSE 6.5%)
@@ -133,7 +142,7 @@ Nielsen_2007_semimechanistic_antibiotic_pd <- function() {
     lke0_pen <- log(1.00)
     label("Log benzylpenicillin biophase equilibration rate constant (1/h)")  # Table 3: ke = 1.00 (RSE 9.6%)
     lkdeg_pen <- fixed(log(0.020))
-    label("Log benzylpenicillin first-order degradation rate constant in broth (1/h; from stability study)")  # Results p 132: kdeg = 0.020 h-1 (FIXED)
+    label("Log benzylpenicillin first-order degradation rate constant in broth; from stability study (1/h)")  # Results p 132: kdeg = 0.020 h-1 (FIXED)
 
     # Cefuroxime (Emax = 3.30 1/h, EC50 = 0.00829 mg/L, gamma = 1.69, ke = 0.861 1/h)
     lemax_cxm <- log(3.30)
@@ -145,7 +154,7 @@ Nielsen_2007_semimechanistic_antibiotic_pd <- function() {
     lke0_cxm <- log(0.861)
     label("Log cefuroxime biophase equilibration rate constant (1/h)")  # Table 3: ke = 0.861 (RSE 17%)
     lkdeg_cxm <- fixed(log(0.026))
-    label("Log cefuroxime first-order degradation rate constant in broth (1/h; from stability study)")  # Results p 132: kdeg = 0.026 h-1 (FIXED)
+    label("Log cefuroxime first-order degradation rate constant in broth; from stability study (1/h)")  # Results p 132: kdeg = 0.026 h-1 (FIXED)
 
     # Erythromycin (Emax = 2.03 1/h, EC50 = 0.0276 mg/L, gamma = 0.769, ke fixed at 100 1/h,
     # kdeg = 0 because no significant degradation over 24 h per the stability study)
@@ -156,9 +165,9 @@ Nielsen_2007_semimechanistic_antibiotic_pd <- function() {
     lhill_ery <- log(0.769)
     label("Log erythromycin Hill sigmoidicity exponent (unitless)")  # Table 3: gamma = 0.769 (RSE 19%)
     lke0_ery <- fixed(log(100))
-    label("Log erythromycin biophase equilibration rate constant (1/h; -- data did not support estimation)")  # Table 3: ke = 100 (FIXED); Results p 132
+    label("Log erythromycin biophase equilibration rate constant; data did not support estimation (1/h)")  # Table 3: ke = 100 (FIXED); Results p 132
     lkdeg_ery <- fixed(log(1e-6))
-    label("Log erythromycin first-order degradation rate constant in broth (1/h; negligible)")  # Results p 132: no significant degradation over 24 h
+    label("Log erythromycin first-order degradation rate constant in broth; negligible (1/h)")  # Results p 132: no significant degradation over 24 h
 
     # Moxifloxacin (Emax = 3.20 1/h, EC50 = 0.0747 mg/L, gamma = 1.59, ke = 0.644 1/h)
     lemax_mxf <- log(3.20)
@@ -170,7 +179,7 @@ Nielsen_2007_semimechanistic_antibiotic_pd <- function() {
     lke0_mxf <- log(0.644)
     label("Log moxifloxacin biophase equilibration rate constant (1/h)")  # Table 3: ke = 0.644 (RSE 20%)
     lkdeg_mxf <- fixed(log(1e-6))
-    label("Log moxifloxacin first-order degradation rate constant in broth (1/h; negligible)")  # Results p 132: no significant degradation over 24 h
+    label("Log moxifloxacin first-order degradation rate constant in broth; negligible (1/h)")  # Results p 132: no significant degradation over 24 h
 
     # Vancomycin (Emax = 1.36 1/h, EC50 = 0.384 mg/L, gamma = 20 FIXED, ke fixed at 100 1/h,
     # kdeg = 0 because no significant degradation over 24 h)
@@ -179,11 +188,11 @@ Nielsen_2007_semimechanistic_antibiotic_pd <- function() {
     lec50_van <- log(0.384)
     label("Log vancomycin half-maximum-effect biophase concentration (mg/L)")  # Table 3: EC50 = 0.384 (RSE 0.9%)
     lhill_van <- fixed(log(20))
-    label("Log vancomycin Hill sigmoidicity exponent (unitless; -- very steep all-or-nothing effect)")  # Table 3: gamma = 20 (FIXED at lowest value that did not harm the fit)
+    label("Log vancomycin Hill sigmoidicity exponent; very steep all-or-nothing effect (unitless)")  # Table 3: gamma = 20 (FIXED at lowest value that did not harm the fit)
     lke0_van <- fixed(log(100))
-    label("Log vancomycin biophase equilibration rate constant (1/h; -- data did not support estimation)")  # Table 3: ke = 100 (FIXED); Results p 132
+    label("Log vancomycin biophase equilibration rate constant; data did not support estimation (1/h)")  # Table 3: ke = 100 (FIXED); Results p 132
     lkdeg_van <- fixed(log(1e-6))
-    label("Log vancomycin first-order degradation rate constant in broth (1/h; negligible)")  # Results p 132: no significant degradation over 24 h
+    label("Log vancomycin first-order degradation rate constant in broth; negligible (1/h)")  # Results p 132: no significant degradation over 24 h
 
     # --- Residual error ---
     # Nielsen 2007 used the Karlsson 1995 two-component residual model with
@@ -195,12 +204,12 @@ Nielsen_2007_semimechanistic_antibiotic_pd <- function() {
     # 1.087 / log(10) = 0.472. Held FIXED as a simulation-oriented summary of
     # the two-component fit rather than re-estimated.
     addSd <- fixed(0.472)
-    label("Additive residual SD on log10(CFU/mL); combined eps + eps_repl on log10 scale")  # Table 2: eps = 98%, eps_repl = 47% (both natural-log SDs); combined SD_log10 = sqrt(0.98^2 + 0.47^2) / log(10)
+    label("Additive residual SD on log10(CFU/mL); combined eps + eps_repl on log10 scale (unitless)")  # Table 2: eps = 98%, eps_repl = 47% (both natural-log SDs); combined SD_log10 = sqrt(0.98^2 + 0.47^2) / log(10)
   })
 
   model({
     # 1. Back-transform log-parameterised primary parameters.
-    kgrowth <- exp(lkgrowth)
+    kgrowth <- exp(lkgrow)
     kdeath  <- exp(lkdeath)
     bmax    <- exp(lbmax)
 

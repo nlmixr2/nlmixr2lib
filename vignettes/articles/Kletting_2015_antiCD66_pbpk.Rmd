@@ -270,9 +270,9 @@ therapyFrom <- function(mod) {
 }
 
 modT1 <- rxode2::rxode2(rxode2::ini(readModelDb("Kletting_2015_antiCD66_pbpk_model1"),
-                                    lambdaPhy = 1.80e-4, fracLabeled = fracT))
+                                    lambda_phy = 1.80e-4, frac_labeled = fracT))
 modT2 <- rxode2::rxode2(rxode2::ini(readModelDb("Kletting_2015_antiCD66_pbpk_model2"),
-                                    lambdaPhy = 1.80e-4, fracLabeled = fracT))
+                                    lambda_phy = 1.80e-4, frac_labeled = fracT))
 
 init1 <- therapyFrom(mod1)
 init2 <- therapyFrom(mod2)
@@ -486,10 +486,10 @@ sweep <- lapply(c(5, 10, 21, 40, 66), function(agRm) {
   # numbers to hit a target marrow antigen number from S1 Table's range.
   k <- agRm / (38 * (0.31 + 0.22) / 0.9)
   m <- rxode2::rxode2(rxode2::ini(readModelDb("Kletting_2015_antiCD66_pbpk_model1"),
-                                  ag0Liver = 0.31 * k, ag0Spleen = 0.22 * k))
+                                  ag0_liver = 0.31 * k, ag0_spleen = 0.22 * k))
   mT <- rxode2::rxode2(rxode2::ini(readModelDb("Kletting_2015_antiCD66_pbpk_model1"),
-                                   ag0Liver = 0.31 * k, ag0Spleen = 0.22 * k,
-                                   lambdaPhy = 1.80e-4, fracLabeled = fracT))
+                                   ag0_liver = 0.31 * k, ag0_spleen = 0.22 * k,
+                                   lambda_phy = 1.80e-4, frac_labeled = fracT))
   pre <- solveOne(m, abPt, tmaxTiac)
   st <- solveOne(m, abPt, tTherapy)
   ini <- unlist(st[nrow(st), m$state])
@@ -542,7 +542,7 @@ should visibly change the biodistribution.
 
 ```{r immunoreactivity}
 modPerfect <- rxode2::rxode2(rxode2::ini(readModelDb("Kletting_2015_antiCD66_pbpk_model1"),
-                                         rIm = 1))
+                                         rim = 1))
 prePerfect <- solveOne(modPerfect, abPt, tmaxTiac)
 
 tibble::tibble(
@@ -624,8 +624,8 @@ paper's reason for abandoning the assumption.
 * **Model 2's organ-size weights are shipped as parameters fixed at 1.** Eq 9
   weights each organ's antigen number by `V_MRI / V_Cal`. Neither the
   per-patient MRI volumes nor the formulae for the calculated volumes (refs [9]
-  Harris 2010 and [10] Johnson 2005) appear in any on-disk source, so the ratios
-  themselves are the shipped input (`ratioVolLiver`, `ratioVolSpleen`), fixed at
+  Harris 2010 and [10] Johnson 2005) appear in any available source, so the ratios
+  themselves are the shipped input (`ratio_vol_liver`, `ratio_vol_spleen`), fixed at
   `1` = an organ of exactly calculated size. At that default Model 2 reduces to
   Model 1's constraint and differs only through its own column of Table 1
   estimates, which is what this vignette's model averaging uses. A user with
@@ -635,7 +635,7 @@ paper's reason for abandoning the assumption.
   estimation error, not a fitted omega. They are recorded in
   `population$notes`.
 * **The radiolabelled fraction and the physical decay constant are model
-  parameters, not covariates.** `fracLabeled` and `lambdaPhy` differ between the
+  parameters, not covariates.** `frac_labeled` and `lambda_phy` differ between the
   `111In` tracer and the `90Y` therapy administration and are switched with
   `rxode2::ini()` between the two solves above. The shipped values are the
   tracer's, the data the parameters were fitted to.

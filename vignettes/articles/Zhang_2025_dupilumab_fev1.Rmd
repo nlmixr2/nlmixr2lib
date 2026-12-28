@@ -89,15 +89,15 @@ below collects them in one place for review.
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | `FEV1 = rbase + plbeff + drugeff` | n/a | Zhang 2025 Figure 1; Supporting Information `$ERROR`, `IPRED = BASE + PLB + EDRUG` |
-| `plbeff = plbmax * (1 - exp(-kplb * t))` | n/a | Zhang 2025 Equation 2 |
+| `plbeff = pmax * (1 - exp(-kplb * t))` | n/a | Zhang 2025 Equation 2 |
 | `drugeff = emax * Cc / (ec50 + Cc)` | n/a | Zhang 2025 Equation 1 |
 | `emax` covariate model | n/a | Zhang 2025 Equation 12 |
 | `rbase` covariate model | n/a | Zhang 2025 Equation 13 |
 | PK ODE system (2-cmt, first-order SC absorption, linear + Michaelis-Menten elimination) | n/a | Zhang 2025 Supporting Information `$DES`; structure and values from Zhang 2021 (reference 33) |
 | `lrbase_male` | 1.93 L | Table 3, "Typical value of base for men (theta1, L)" |
 | `lrbase_female` | 1.54 L | Table 3, "Typical value of base for women (L)" |
-| `plbmax` | 0.172 L | Table 3, "Typical value of Pmax (theta2, L)" |
-| `lkplb` | 0.0322 1/day | Table 3, "Typical value of Kplb (theta3, day-1)" |
+| `pmax` | 0.172 L | Table 3, "Typical value of Pmax (theta2, L)" |
+| `lkplacebo` | 0.0322 1/day | Table 3, "Typical value of Kplb (theta3, day-1)" |
 | `lemax` | 0.104 L | Table 3, "Typical value of Emax (theta5, L)" |
 | `lec50` | 0.713 mg/L | Table 3, "Typical value of EC50 (theta4, mg/L)" |
 | `e_age_rbase` | -0.423 | Table 3, "Power coefficient of AGEY on Base" |
@@ -106,8 +106,8 @@ below collects them in one place for review.
 | `e_feno_emax` | 0.682 | Table 3, "Power coefficient of FeNO on Emax" |
 | `e_eos_emax` | 0.334 | Table 3, "Power coefficient of EOS on Emax" |
 | `etalrbase` | 0.0588 | Table 3, IIV block, Base row (variance) |
-| `etaplbmax` | 0.0924 | Table 3, IIV block, Pmax row (variance, additive eta) |
-| `etalkplb` | 1.64 | Table 3, IIV block, Kplb row (variance) |
+| `etapmax` | 0.0924 | Table 3, IIV block, Pmax row (variance, additive eta) |
+| `etalkplacebo` | 1.64 | Table 3, IIV block, Kplb row (variance) |
 | `etalec50` | 3.72 | Table 3, IIV block, EC50 row (variance) |
 | `etalemax` | 0.710 | Table 3, IIV block, Emax row (variance) |
 | `propSd_FEV1` | 0.0647 | Table 3, residual block, proportional variance 0.00419; SD = sqrt(0.00419) |
@@ -720,7 +720,7 @@ stopifnot(auc[["300 mg Q2W"]] / auc[["200 mg Q2W"]] > 1.5)
   do not depend on that reconstruction, both reproduce the published ~0.10 L.
   Read the typical-value row of the Figure 3A check table, not the mean row,
   when comparing against the abstract.
-* **Cohort size and pairing.** 200 subjects per regimen (the skill's cap), with
+* **Cohort size and pairing.** 200 subjects per regimen (the package's cap), with
   the same subjects and the same random-effect draws reused across regimens, as
   the paper did when it resampled one virtual ITT population for each arm.
   Comparisons between arms are therefore paired; absolute values still carry

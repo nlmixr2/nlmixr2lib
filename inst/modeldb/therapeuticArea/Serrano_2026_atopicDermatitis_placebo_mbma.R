@@ -120,7 +120,7 @@ Serrano_2026_atopicDermatitis_placebo_mbma <- function() {
     dose_range = "n/a (placebo arms only)",
     timepoints = "EASI-75 responder counts at the timepoints each trial reported over its double-blind period; the source's primary read-outs are Week 12 and Week 16. Observed placebo EASI-75 rates ranged 4.6-36.8% at Week 12 and 6.1-39.4% at Week 16 (Results 3.1).",
     regions = "International; 40 randomised trials published 2014-2024 (search window 2000-2024), 18 Phase 2 and 22 Phase 3. Table 1 lists every trial with its NCT number and data source.",
-    notes = "MBMA at the STUDY-ARM level: each modelled observation is one placebo arm's EASI-75 responder count at one timepoint, so the random effects are BETWEEN-TRIAL, not between-subject, and this model must not be used to simulate individual patients. sex_female_pct is derived as 100 - 55.1, the complement of the Table 2 median 'Percent of males (%)' of 55.1 (range 35.7-82.2), and is therefore a median across arms rather than a pooled patient proportion. One trial contributed TWO placebo arms with different dosing frequencies, which is why 40 trials give 41 arms. Covariate values missing from a publication were filled by random-forest imputation (Methods 2.2), with Table S4 confirming arm-mean trends were preserved; the supplement is NOT on disk, so the per-covariate imputation fractions are unknown (see vignette Errata). Six further screened covariates were rejected and are recorded here in prose because the register has no canonical for them and this file mints none for a rejected covariate: mean affected body surface area (strongly collinear with baseline EASI, r = 0.96, and therefore not separately identifiable), mean disease duration, prior therapy, trial start year, study phase (Phase 2 vs Phase 3), and the proportion of male patients. Of these, affected BSA DID show a significant univariate inverse correlation with the Week 12 placebo rate (r = -0.39, p < 0.05) but lost to baseline EASI in the stepwise selection. Fitted in R 4.2.1 with nlme 3.1-157 by maximum likelihood, not in NONMEM."
+    notes = "MBMA at the STUDY-ARM level: each modelled observation is one placebo arm's EASI-75 responder count at one timepoint, so the random effects are BETWEEN-TRIAL, not between-subject, and this model must not be used to simulate individual patients. sex_female_pct is derived as 100 - 55.1, the complement of the Table 2 median 'Percent of males (%)' of 55.1 (range 35.7-82.2), and is therefore a median across arms rather than a pooled patient proportion. One trial contributed TWO placebo arms with different dosing frequencies, which is why 40 trials give 41 arms. Covariate values missing from a publication were filled by random-forest imputation (Methods 2.2), with Table S4 confirming arm-mean trends were preserved; the supplement was NOT available when this model was built, so the per-covariate imputation fractions are unknown (see vignette Errata). Six further screened covariates were rejected and are recorded here in prose because the register has no canonical for them and this file mints none for a rejected covariate: mean affected body surface area (strongly collinear with baseline EASI, r = 0.96, and therefore not separately identifiable), mean disease duration, prior therapy, trial start year, study phase (Phase 2 vs Phase 3), and the proportion of male patients. Of these, affected BSA DID show a significant univariate inverse correlation with the Week 12 placebo rate (r = -0.39, p < 0.05) but lost to baseline EASI in the stepwise selection. Fitted in R 4.2.1 with nlme 3.1-157 by maximum likelihood, not in NONMEM."
   )
 
   ini({
@@ -128,7 +128,7 @@ Serrano_2026_atopicDermatitis_placebo_mbma <- function() {
     # PROVENANCE FOR THE WHOLE ini() BLOCK
     #
     # Structural model, Serrano 2026 Methods 2.4 (display equation; recovered
-    # with pdftotext because the preprocessed markdown drops it):
+    # with pdftotext because plain-text extraction drops it):
     #
     #   Y_ij ~ binomial(N_ij, P_ij)
     #   log(P_ij / (1 - P_ij)) = Ebase + Em_i * (1 - exp(-k_i * t_ij))
@@ -168,7 +168,7 @@ Serrano_2026_atopicDermatitis_placebo_mbma <- function() {
     # ========================================================================
 
     e0 <- -4.97
-    label("Baseline placebo effect at time zero, on the EASI-75 LOGIT scale (paper: E_base; unitless log-odds)")
+    label("Baseline placebo effect at time zero, on the EASI-75 LOGIT scale; paper: E_base (unitless)")
     # Serrano 2026 Table 4, 'Baseline response (E base)' = -4.97 (%RSE 5.0;
     # 95% CI -5.47, -4.45). expit(-4.97) = 0.687%, i.e. the model places a
     # near-zero EASI-75 rate at randomisation, as it must: EASI-75 is a 75%
@@ -176,14 +176,14 @@ Serrano_2026_atopicDermatitis_placebo_mbma <- function() {
     # t = 0 by construction.
 
     emax <- 3.21
-    label("Typical maximum placebo effect, i.e. the plateau increment on the EASI-75 LOGIT scale for a reference arm (paper: E_max; unitless log-odds)")
+    label("Typical maximum placebo effect, i.e. the plateau increment on the EASI-75 LOGIT scale for a reference arm; paper: E_max (unitless)")
     # Serrano 2026 Table 4, 'Maximum placebo effect (E max)' = 3.21 (%RSE 7.6;
     # 95% CI 2.71, 3.73). The reference arm is one with NO concomitant therapy
     # and a mean baseline EASI of exactly 29, because both covariates enter
     # centered / indicator-coded to vanish there.
 
     lkp_easi75 <- log(0.291)
-    label("Log of the typical placebo-response onset rate constant (paper: k; back-transform k = 0.291 /week)")
+    label("Log of the typical placebo-response onset rate constant; paper: k; back-transform k = 0.291 /week (1/week)")
     # Serrano 2026 Table 4, 'Rate constant (k)' = 0.291 (%RSE 11.0; 95% CI
     # 0.227, 0.353), stated in Methods 2.4 to have 'units of week -1'. Held in
     # log space here because the source's own random effect is EXPONENTIAL on
@@ -198,14 +198,14 @@ Serrano_2026_atopicDermatitis_placebo_mbma <- function() {
     # scale; neither acts on the onset rate.
     # ------------------------------------------------------------------------
     e_conmed_steroid_topical_emax <- 0.774
-    label("Additive shift in the maximum placebo effect for a trial arm permitting concomitant topical corticosteroids (paper: theta_TCS; logit units)")
+    label("Additive shift in the maximum placebo effect for a trial arm permitting concomitant topical corticosteroids; logit scale; paper: theta_TCS (unitless)")
     # Serrano 2026 Table 4, 'TCS therapy effect (theta TCS)' = 0.774 (%RSE
     # 13.7; 95% CI 0.567, 0.983). The strongest effect in the analysis:
     # Table 3 shows dropping it moves the log-likelihood from 395 to 381 and
     # AIC from -775 to -747, LRT p = 6.80e-8.
 
     e_score_easi_emax <- -0.0486
-    label("Additive shift in the maximum placebo effect per one-point increase in the arm's mean baseline EASI above 29 (paper: theta_EASI; logit units per EASI point)")
+    label("Additive shift in the maximum placebo effect per one-point increase in the arm's mean baseline EASI above 29; paper: theta_EASI; logit units per EASI point (unitless)")
     # Serrano 2026 Table 4, 'EASI baseline effect (theta EASI)' = -0.0486
     # (%RSE 25.3; 95% CI -0.0721, -0.0260). NEGATIVE: sicker arms respond LESS
     # to placebo. Table 3 backward elimination gives LRT p = 0.000509. Its
@@ -266,7 +266,7 @@ Serrano_2026_atopicDermatitis_placebo_mbma <- function() {
     # Chen_2021_lorlatinib_icorr.R.
     # ========================================================================
     addSd_prob_easi75 <- fixed(0.001)
-    label("Placeholder additive residual SD on the arm-level probability output prob_easi75 (unitless); NOT from the source, whose residual is the binomial sampling variance P*(1-P)/N")
+    label("Placeholder additive residual SD on the arm-level probability output prob_easi75; NOT from the source, whose residual is the binomial sampling variance P*(1-P)/N (unitless)")
   })
 
   model({

@@ -34,10 +34,9 @@ This vignette validates the `Knibbe_2009_morphine` packaged model by
 re-simulating the typical-value trajectories on the event table that
 ships with the DDMORE bundle (`Simulated_PaediatricMorphinePK.csv`)
 and visually comparing them to the bundle's stochastic-simulation
-dependent variable. This is the F.2 self-consistency check from the
-extraction skill's verification checklist (the source publication PDF
-was not on disk during extraction, so a direct figure-replication
-check against the publication is not possible).
+dependent variable. This is a self-consistency check (the source
+publication PDF was not available when this model was built, so a direct
+figure-replication check against the publication is not possible).
 
 # Population
 
@@ -51,8 +50,8 @@ glucuronidation pathways. The DDMORE-shipped `Output_real_run4.lst`
 listing was fit to a `Combined_InternalExternalData.csv` dataset
 covering 338 individuals / 2,809 observations / 5,302 records -- a
 post-publication re-run on an extended pooled cohort. The full Knibbe
-2009 publication PDF was not on disk during extraction; the model file's
-`population` metadata flags the demographic detail fields as TODO.
+2009 publication PDF was not available when this model was built; the model
+file's `population` metadata flags the demographic detail fields as TODO.
 
 The same metadata is available programmatically:
 
@@ -95,7 +94,7 @@ control stream (`$MODEL`, `$PK`, `$ERROR` blocks).
 | ODE for `central_m6g` (NONMEM CMT 3)       | n/a        | `$MODEL COMP=(3)`, `$PK` K13, K30                              |
 | Residual error (log-additive in NONMEM)    | n/a        | `$ERROR` block: `Y = LOG(F) + ERR(i)`, mapped to nlmixr2 proportional |
 
-# Validation: F.2 self-consistency against the DDMORE simulated dataset
+# Validation: self-consistency against the DDMORE simulated dataset
 
 The DDMORE bundle ships `Simulated_PaediatricMorphinePK.csv`, an event
 dataset for 5 subjects (BW 600 g-16,800 g, PNA 0.2 d-613 d) generated
@@ -124,13 +123,12 @@ events <- ds_raw |>
     amt  = AMT,
     rate = RATE,
     evid = ifelse(MDV == 1, 1L, 0L),
-    cmt  = dplyr::case_when(
-      MDV == 1     ~ "central",      # all doses go to morphine central
-      CMT == 1     ~ "Cc",
-      CMT == 2     ~ "Cc_m3g",
-      CMT == 3     ~ "Cc_m6g",
-      TRUE         ~ NA_character_
-    ),
+    # All doses go to morphine central. NONMEM CMT 1, 2, 3 on an observation
+    # row is morphine (Cc), M3G (Cc_m3g) and M6G (Cc_m6g), which is also the
+    # endpoint order of the model's ~ lines, so CMT is the dvid.
+    cmt  = ifelse(MDV == 1, "central",
+                  c("central", "central_m3g", "central_m6g")[CMT]),
+    dvid = ifelse(MDV == 1, NA_integer_, as.integer(CMT)),
     dv   = DV,                       # log(ug/L)
     cmt_label = dplyr::case_when(
       CMT == 1 ~ "morphine (Cc)",
@@ -153,11 +151,12 @@ grid_per_id <- events |>
     id   = id,
     time = seq(0, t_max, length.out = 200),
     amt  = 0, rate = 0, evid = 0L,
-    cmt_morph = "Cc", cmt_m3g = "Cc_m3g", cmt_m6g = "Cc_m6g"
+    cmt_morph = "central", cmt_m3g = "central_m3g", cmt_m6g = "central_m6g"
   ) |>
   tidyr::pivot_longer(c(cmt_morph, cmt_m3g, cmt_m6g),
                       values_to = "cmt") |>
   dplyr::select(-name) |>
+  dplyr::mutate(dvid = match(cmt, c("central", "central_m3g", "central_m6g"))) |>
   dplyr::left_join(events |> dplyr::distinct(id, WT, PNA_init = PNA),
                    by = "id")
 # PNA in the grid has to use a per-id PNA; in the source dataset PNA is
@@ -166,10 +165,10 @@ grid_per_id <- events |>
 # elapsed time in days.
 grid_per_id <- grid_per_id |>
   dplyr::mutate(PNA = PNA_init + (time / 1440) / 30.4375) |>
-  dplyr::select(id, time, amt, rate, evid, cmt, WT, PNA)
+  dplyr::select(id, time, amt, rate, evid, cmt, dvid, WT, PNA)
 
 events_full <- dplyr::bind_rows(
-  events |> dplyr::select(id, time, amt, rate, evid, cmt, WT, PNA),
+  events |> dplyr::select(id, time, amt, rate, evid, cmt, dvid, WT, PNA),
   grid_per_id
 ) |>
   dplyr::arrange(id, time, evid)
@@ -219,9 +218,9 @@ per analyte.
 match_pred <- function(id_, time_, cmt_) {
   hit <- which(sim_typ$id == id_ & abs(sim_typ$time - time_) < 1e-6)
   if (length(hit) == 0) return(NA_real_)
-  v <- sim_typ[[switch(cmt_, "Cc" = "Cc",
-                              "Cc_m3g" = "Cc_m3g",
-                              "Cc_m6g" = "Cc_m6g")]][hit[1]]
+  v <- sim_typ[[switch(cmt_, "central" = "Cc",
+                              "central_m3g" = "Cc_m3g",
+                              "central_m6g" = "Cc_m6g")]][hit[1]]
   log(pmax(v, 1e-6))
 }
 
@@ -259,7 +258,7 @@ the metabolite compartment volumes via `vc_m3g = fvm * vc`.
 
 # Assumptions and deviations
 
-- **Source publication PDF was not on disk during extraction.** All
+- **Source publication PDF was not available when this model was built.** All
   parameter values come from the DDMORE-shipped
   `Output_real_run4.lst` listing (`MINIMIZATION SUCCESSFUL`, NSIG=3.0).
   The publication abstract (PubMed PMID 19650676) confirms the headline
@@ -300,8 +299,8 @@ the metabolite compartment volumes via `vc_m3g = fvm * vc`.
   `etalcl_form_m3g` has no matching fixed-effect parameter
   `lcl_form_m3g`; the deviation is intentional and documented here.
 - **`$ERROR` block residual mapping.** The source `.mod` reports
-  log-additive errors on log-IPRED (`Y = LOG(F) + ERR(i)`). Per
-  `naming-conventions.md` `$ERROR block patterns`, this maps to
+  log-additive errors on log-IPRED (`Y = LOG(F) + ERR(i)`). Per the
+  package's convention for translating NONMEM `$ERROR` blocks, this maps to
   `Cc ~ prop(propSd)` in nlmixr2 with `propSd = sqrt(SIGMA)`.
 - **NKOD-conditional 24-hour additive error term dropped.** The
   source `.mod` includes a fourth `EPS(4)` slot

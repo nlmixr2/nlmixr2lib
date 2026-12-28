@@ -1,6 +1,21 @@
 HernandezLozano_2025_apramycin_invitro <- function() {
   description <- "In vitro (Escherichia coli EN591 and ATCC 700336). Semi-mechanistic time-kill pharmacodynamic model of the aminoglycoside apramycin against two Escherichia coli urinary isolates at pH 7.4 and pH 6. Two bacterial subpopulations (1 = main, apramycin-susceptible; 2 = a subpopulation with decreased susceptibility) each carry two states: a growing, drug-susceptible state S and a dormant, drug-insusceptible state D that bacteria enter as a response to high population densities at rate ksr = (kg - kd) * Btot / Bmax. Apramycin adds to the death rate of the S states through a power model normalized to the strain-and-pH-specific MIC, kdrug = Slope * (Cu/MIC)^gamma with gamma fixed to 1, and simultaneously drives the transfer of bacteria from subpopulation 1 to subpopulation 2 at rate kada * (Cu/MIC), so no pre-existing resistant fraction is assumed in the inoculum. MIC-normalization makes one parameter set describe ATCC 700336 at both pH levels; EN591 needs separate drug-effect parameters at pH 6 and pH 7.4. Sibling models: HernandezLozano_2025_apramycin_mouse (the same PD structure re-estimated on mouse kidney and bladder cfu data and driven by a mouse subcutaneous PK model) and HernandezLozano_2025_apramycin_human (the in vivo PD component driven by the human population PK model of Zhao 2022)."
-  reference <- "Hernandez-Lozano I, Aranzana-Climent V, Cao S, Matias C, Hansen JU, Liepinsh E, Hughes D, Hobbie SN, Vingsbo Lundberg C, Friberg LE. Model-informed drug development for antimicrobials: translational pharmacokinetic-pharmacodynamic modelling of apramycin to facilitate prediction of efficacious dose in complicated urinary tract infections. J Antimicrob Chemother. 2025 Feb 3;80(2):302-311. doi:10.1093/jac/dkae409. PMID: 39545353. PMCID: PMC11695905. In vitro PD structure: Materials and methods, 'PKPD modelling', plus the schematic in Figure 1. Parameter estimates and 95% CIs: Table 1, section 'In vitro PD parameters'. MIC values: Results, 'In vitro time-kill curves and PD modelling'. The natural bacterial death rate kd was fixed to 0.179 per hour from Nielsen EI, Cars O, Friberg LE, Antimicrob Agents Chemother 2011;55:4619-30 (doi:10.1128/AAC.00182-11)."
+  reference <- paste(
+    "Hernandez-Lozano I, Aranzana-Climent V, Cao S, Matias C, Hansen JU,",
+    "Liepinsh E, Hughes D, Hobbie SN, Vingsbo Lundberg C, Friberg LE.",
+    "Model-informed drug development for antimicrobials: translational",
+    "pharmacokinetic-pharmacodynamic modelling of apramycin to facilitate",
+    "prediction of efficacious dose in complicated urinary tract infections. J",
+    "Antimicrob Chemother. 2025;80(1):301-310. doi:10.1093/jac/dkae409. PMID:",
+    "39548844. PMCID: PMC11695905. In vitro PD structure: Materials and",
+    "methods, 'PKPD modelling', plus the schematic in Figure 1. Parameter",
+    "estimates and 95% CIs: Table 1, section 'In vitro PD parameters'. MIC",
+    "values: Results, 'In vitro time-kill curves and PD modelling'. The",
+    "natural bacterial death rate kd was fixed to 0.179 per hour from Nielsen",
+    "EI, Cars O, Friberg LE, Antimicrob Agents Chemother 2011;55:4619-30",
+    "(doi:10.1128/AAC.00182-11).",
+    sep = " "
+  )
   vignette <- "HernandezLozano_2025_apramycin"
   units <- list(time = "h", dosing = "mg/L (bath concentration)", concentration = "mg/L")
 
@@ -28,6 +43,7 @@ HernandezLozano_2025_apramycin_invitro <- function() {
     "bact_s2",
     "bact_d2"
   )
+  paper_specific_parameters <- c("gam")
 
   compartmentData <- list(
     apramycin = list(analyte = "apramycin", units = "mg/L", specimen = "administration site", verified = TRUE),
@@ -119,15 +135,15 @@ HernandezLozano_2025_apramycin_invitro <- function() {
     # sibling in vivo files, so a user can re-point the model at a different
     # isolate with rxSolve(params = c(micEn591ph74 = ...)). Which one applies
     # is selected in model() from BACT and PH_MEDIUM.
-    micEn591ph74 <- fixed(8); label("MIC of apramycin for EN591 at pH 7.4 (mg/L)")                            # Results: MIC_EN591 = 8 mg/L at pH 7.4
-    micEn591ph6 <- fixed(32); label("MIC of apramycin for EN591 at pH 6 (mg/L)")                              # Results: MIC_EN591 = 32 mg/L at pH 6
-    micAtccph74 <- fixed(4); label("MIC of apramycin for ATCC 700336 at pH 7.4 (mg/L)")                       # Results: MIC_ATCC700336 = 4 mg/L at pH 7.4
-    micAtccph6 <- fixed(16); label("MIC of apramycin for ATCC 700336 at pH 6 (mg/L)")                         # Results: MIC_ATCC700336 = 16 mg/L at pH 6
+    mic_en591_ph74 <- fixed(8); label("MIC of apramycin for EN591 at pH 7.4 (mg/L)")                            # Results: MIC_EN591 = 8 mg/L at pH 7.4
+    mic_en591_ph6 <- fixed(32); label("MIC of apramycin for EN591 at pH 6 (mg/L)")                              # Results: MIC_EN591 = 32 mg/L at pH 6
+    mic_atcc_ph74 <- fixed(4); label("MIC of apramycin for ATCC 700336 at pH 7.4 (mg/L)")                       # Results: MIC_ATCC700336 = 4 mg/L at pH 7.4
+    mic_atcc_ph6 <- fixed(16); label("MIC of apramycin for ATCC 700336 at pH 6 (mg/L)")                         # Results: MIC_ATCC700336 = 16 mg/L at pH 6
     fu <- fixed(1); label("Fraction of apramycin unbound in the growth medium (unitless)")                    # Protein-free Mueller-Hinton II broth: the total bath concentration IS the free concentration. Exposed so the same PD block can be driven by an unbound plasma concentration in the sibling in vivo files
 
     # ---- Bacterial growth model (Table 1, In vitro PD parameters) --------
-    lkgEn591 <- log(1.64); label("Log growth rate constant of the susceptible subpopulation, EN591 (1/h)")    # Table 1: kg = 1.64 (95% CI 1.54-1.77) for EN591
-    lkgAtcc <- log(2.27); label("Log growth rate constant of the susceptible subpopulation, ATCC 700336 (1/h)") # Table 1: kg = 2.27 (95% CI 2.05-2.59) for ATCC700336
+    lkgrow_en591 <- log(1.64); label("Log growth rate constant of the susceptible subpopulation, EN591 (1/h)")    # Table 1: kg = 1.64 (95% CI 1.54-1.77) for EN591
+    lkgrow_atcc <- log(2.27); label("Log growth rate constant of the susceptible subpopulation, ATCC 700336 (1/h)") # Table 1: kg = 2.27 (95% CI 2.05-2.59) for ATCC700336
     redukg <- 0.63; label("Fractional reduction in growth rate for the resistant subpopulation (%)")          # Table 1: Redukg = 0.63 % (95% CI 0.05-5.51), shared by both strains
     lkd <- fixed(log(0.179)); label("Log natural bacterial death rate constant (1/h)")                        # Table 1: kd = 0.179, Fixed. Methods: "set to a fixed value of 0.179 h-1 based on previously published data" (Nielsen 2011, reference 23)
     lbmax <- log(10^9.18); label("Log maximum bacterial density (CFU/mL)")                                    # Table 1: Bmax = 9.18 log10 CFU/mL (95% CI 8.97-9.38); carried on the natural-log scale per the library naming convention
@@ -135,28 +151,28 @@ HernandezLozano_2025_apramycin_invitro <- function() {
 
     # ---- Drug effect (Table 1, In vitro PD parameters) -------------------
     gam <- fixed(1); label("Power on the MIC-normalized drug effect (unitless)")                              # Table 1: gamma = 1, Fixed
-    slopeSEn591ph6 <- 1.31; label("Apramycin effect on the susceptible subpopulation, EN591 at pH 6 (1/h)")    # Table 1: SlopeS = 1.31 (95% CI 1.18-1.45), EN591 pH 6
-    slopeSEn591ph74 <- 2.37; label("Apramycin effect on the susceptible subpopulation, EN591 at pH 7.4 (1/h)") # Table 1: SlopeS = 2.37 (95% CI 1.89-2.85), EN591 pH 7
-    slopeSAtcc <- 2.99; label("Apramycin effect on the susceptible subpopulation, ATCC 700336 (1/h)")          # Table 1: SlopeS = 2.99 (95% CI 2.38-3.80), ATCC700336 (both pH)
-    slopeREn591ph6 <- 0.385; label("Apramycin effect on the resistant subpopulation, EN591 at pH 6 (1/h)")     # Table 1: SlopeR = 0.385 (95% CI 0.353-0.420), EN591 pH 6
-    slopeREn591ph74 <- 0.254; label("Apramycin effect on the resistant subpopulation, EN591 at pH 7.4 (1/h)")  # Table 1: SlopeR = 0.254 (95% CI 0.232-0.280), EN591 pH 7
-    slopeRAtcc <- 0.776; label("Apramycin effect on the resistant subpopulation, ATCC 700336 (1/h)")           # Table 1: SlopeR = 0.776 (95% CI 0.604-0.967), ATCC700336 (both pH)
+    slope_s_en591_ph6 <- 1.31; label("Apramycin effect on the susceptible subpopulation, EN591 at pH 6 (1/h)")    # Table 1: SlopeS = 1.31 (95% CI 1.18-1.45), EN591 pH 6
+    slope_s_en591_ph74 <- 2.37; label("Apramycin effect on the susceptible subpopulation, EN591 at pH 7.4 (1/h)") # Table 1: SlopeS = 2.37 (95% CI 1.89-2.85), EN591 pH 7
+    slope_s_atcc <- 2.99; label("Apramycin effect on the susceptible subpopulation, ATCC 700336 (1/h)")          # Table 1: SlopeS = 2.99 (95% CI 2.38-3.80), ATCC700336 (both pH)
+    slope_r_en591_ph6 <- 0.385; label("Apramycin effect on the resistant subpopulation, EN591 at pH 6 (1/h)")     # Table 1: SlopeR = 0.385 (95% CI 0.353-0.420), EN591 pH 6
+    slope_r_en591_ph74 <- 0.254; label("Apramycin effect on the resistant subpopulation, EN591 at pH 7.4 (1/h)")  # Table 1: SlopeR = 0.254 (95% CI 0.232-0.280), EN591 pH 7
+    slope_r_atcc <- 0.776; label("Apramycin effect on the resistant subpopulation, ATCC 700336 (1/h)")           # Table 1: SlopeR = 0.776 (95% CI 0.604-0.967), ATCC700336 (both pH)
 
     # kada is tabulated as "kada x 1000", so the value carried here is the
     # printed number divided by 1000. That reading is confirmed by the
     # Results text, which states that kada was "notably higher in vivo than
     # in vitro": the in vivo estimates are 0.031 (kidney) and 1.35 (bladder),
     # which exceed 8.0e-5 but would be LOWER than the printed 0.080.
-    kadaEn591ph6 <- 0.080 / 1000; label("Drug-driven transfer rate constant from the susceptible to the resistant subpopulation, EN591 at pH 6 (1/h)")    # Table 1: kada x 1000 = 0.080 (95% CI 0.033-0.153), EN591 pH 6
-    kadaEn591ph74 <- 0.028 / 1000; label("Drug-driven transfer rate constant from the susceptible to the resistant subpopulation, EN591 at pH 7.4 (1/h)") # Table 1: kada x 1000 = 0.028 (95% CI 0.012-0.063), EN591 pH 7
-    kadaAtcc <- 0.210 / 1000; label("Drug-driven transfer rate constant from the susceptible to the resistant subpopulation, ATCC 700336 (1/h)")          # Table 1: kada x 1000 = 0.210 (95% CI 0.013-0.581), ATCC700336 (both pH)
+    kada_en591_ph6 <- 0.080 / 1000; label("Drug-driven transfer rate constant from the susceptible to the resistant subpopulation, EN591 at pH 6 (1/h)")    # Table 1: kada x 1000 = 0.080 (95% CI 0.033-0.153), EN591 pH 6
+    kada_en591_ph74 <- 0.028 / 1000; label("Drug-driven transfer rate constant from the susceptible to the resistant subpopulation, EN591 at pH 7.4 (1/h)") # Table 1: kada x 1000 = 0.028 (95% CI 0.012-0.063), EN591 pH 7
+    kada_atcc <- 0.210 / 1000; label("Drug-driven transfer rate constant from the susceptible to the resistant subpopulation, ATCC 700336 (1/h)")          # Table 1: kada x 1000 = 0.210 (95% CI 0.013-0.581), ATCC700336 (both pH)
 
     # ---- Residual error ---------------------------------------------------
     # "For residual unexplained variability, additive error models were used"
     # (Materials and methods, Data analysis and software), but no sigma value
     # is reported anywhere in the paper or the supplement. Held at 0 rather
     # than invented; see the vignette Errata.
-    addSd <- fixed(0); label("Additive residual SD on the log10 bacterial count (log10 CFU/mL); magnitude not reported")  # Methods: additive residual error model; no value reported in Table 1 or the supplement
+    addSd <- fixed(0); label("Additive residual SD on the log10 bacterial count; magnitude not reported (log10 CFU/mL)")  # Methods: additive residual error model; no value reported in Table 1 or the supplement
   })
 
   model({
@@ -172,27 +188,27 @@ HernandezLozano_2025_apramycin_invitro <- function() {
     # pH-specific SlopeS / SlopeR / kada; for ATCC 700336 the paper found
     # MIC-normalization sufficient, so only its MIC changes with pH.
     if (BACT == 591) {
-      kg1 <- exp(lkgEn591)
+      kg1 <- exp(lkgrow_en591)
       if (PH_MEDIUM < 6.7) {
-        mic <- micEn591ph6
-        slopeS <- slopeSEn591ph6
-        slopeR <- slopeREn591ph6
-        kada <- kadaEn591ph6
+        mic <- mic_en591_ph6
+        slopeS <- slope_s_en591_ph6
+        slopeR <- slope_r_en591_ph6
+        kada <- kada_en591_ph6
       } else {
-        mic <- micEn591ph74
-        slopeS <- slopeSEn591ph74
-        slopeR <- slopeREn591ph74
-        kada <- kadaEn591ph74
+        mic <- mic_en591_ph74
+        slopeS <- slope_s_en591_ph74
+        slopeR <- slope_r_en591_ph74
+        kada <- kada_en591_ph74
       }
     } else {
-      kg1 <- exp(lkgAtcc)
-      slopeS <- slopeSAtcc
-      slopeR <- slopeRAtcc
-      kada <- kadaAtcc
+      kg1 <- exp(lkgrow_atcc)
+      slopeS <- slope_s_atcc
+      slopeR <- slope_r_atcc
+      kada <- kada_atcc
       if (PH_MEDIUM < 6.7) {
-        mic <- micAtccph6
+        mic <- mic_atcc_ph6
       } else {
-        mic <- micAtccph74
+        mic <- mic_atcc_ph74
       }
     }
 

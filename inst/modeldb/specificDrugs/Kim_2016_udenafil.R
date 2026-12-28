@@ -1,10 +1,10 @@
 Kim_2016_udenafil <- function() {
   description <- "Parent-metabolite population PK model for oral udenafil and its active metabolite DA-8164 in healthy subjects and patients with mild (Child-Pugh A) and moderate (Child-Pugh B) hepatic impairment (Kim 2016). Two-compartment udenafil with first-order absorption and an absorption lag time, two parallel parent-side clearances (CLp/F = non-metabolic apparent clearance, CLpm/F = apparent formation clearance to DA-8164) feeding a two-compartment metabolite. Central and peripheral apparent volumes are assumed equal for parent and metabolite (the fraction metabolised f_m and the metabolite volume of distribution are not separately identifiable from this dataset). Mass-balance is preserved by multiplying the formation flux into the metabolite central compartment by the molecular-weight ratio Rpm = MW(DA-8164) / MW(udenafil) = 405.4 / 516.66. Prothrombin time expressed as INR (PT) acts on CLpm/F via a power covariate normalised to the cohort median 1.13: CLpm/F = theta1 * (PT/1.13)^theta10 with theta10 = -1.65 (decrease in CLpm/F with increasing PT)."
   reference <- paste(
-    "Kim A, Lee J, Shin D, Jung YJ, Bahng MY, Cho JY, Jang IJ.",
-    "Population pharmacokinetic analysis to recommend the optimal dose",
-    "of udenafil in patients with mild and moderate hepatic impairment.",
-    "Br J Clin Pharmacol. 2016;82(4):1024-1033.",
+    "Kim A, Lee J, Shin D, Jung YJ, Bahng MY, Cho JY, Jang IJ. Population",
+    "pharmacokinetic analysis to recommend the optimal dose of udenafil in",
+    "patients with mild and moderate hepatic impairment. Br J Clin Pharmacol.",
+    "2016;82(2):389-398.",
     "doi:10.1111/bcp.12977.",
     sep = " "
   )
@@ -26,10 +26,10 @@ Kim_2016_udenafil <- function() {
   covariateData <- list(
     INR_BASE = list(
       description = "Pre-dose prothrombin time expressed as the international normalised ratio (INR). Continuous, dimensionless, measured once per subject before the single 100 mg oral udenafil dose. The Kim 2016 paper labels this column 'PT' throughout but its Methods (Covariate selection and model evaluation paragraph) explicitly state 'prothrombin time and were expressed as international normalized ratio (PT)'.",
-      units = "(unitless ratio; INR has no units)",
+      units = "(ratio)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Single-dose, time-fixed per subject. Used as a covariate on the apparent formation clearance of udenafil to DA-8164 via a power function normalised to the cohort median 1.13 (Kim 2016 Eq. for CLpm/F = theta1 * (PT/1.13)^theta10). Cohort summary statistics: healthy 0.97 +/- 0.039, mild HI 1.13 +/- 0.13, moderate HI 1.33 +/- 0.094 (Kim 2016 Table 1, mean +/- SD). Kruskal-Wallis P < 0.05 among study groups.",
+      notes = "Single-dose, time-fixed per subject. Used as a covariate on the apparent formation clearance of udenafil to DA-8164 via a power function normalised to the cohort median 1.13 (Kim 2016 Eq. for CLpm/F = theta1 * (PT/1.13)^theta10). Cohort summary statistics: healthy 0.97 +/- 0.039, mild HI 1.13 +/- 0.13, moderate HI 1.33 +/- 0.094 (Kim 2016 Table 1, mean +/- SD). Kruskal-Wallis P < 0.05 among study groups. Units: INR has no units.",
       source_name = "PT (prothrombin time expressed as INR; Kim 2016 Table 1 and Methods)"
     )
   )
@@ -75,7 +75,7 @@ Kim_2016_udenafil <- function() {
     # and would mislabel the non-metabolic arm here; Kim 2016 does not
     # decompose CLp/F into renal vs biliary vs other-metabolic).
     lclp  <- log(3.62)  ; label("Apparent non-metabolic clearance of udenafil CLp/F (L/h)")                             # Kim 2016 Table 2: CLp/F = 3.62 L/h, RSE 19.4%
-    lclpm <- log(35.7)  ; label("Apparent formation clearance of udenafil to DA-8164 CLpm/F at PT = 1.13 (L/h)")        # Kim 2016 Table 2: CLpm/F = 35.7 L/h, RSE 25.3% (typical value at median PT = 1.13)
+    lcl_form <- log(35.7)  ; label("Apparent formation clearance of udenafil to DA-8164 CLpm/F at PT = 1.13 (L/h)")        # Kim 2016 Table 2: CLpm/F = 35.7 L/h, RSE 25.3% (typical value at median PT = 1.13)
 
     # Metabolite (DA-8164) elimination clearance and intercompartmental
     # clearance. Reported as CLm/(F * fm) and Qm/(F * fm) because the
@@ -107,19 +107,19 @@ Kim_2016_udenafil <- function() {
     # 0.97 (healthy). Verified: 35.7 * (1.33/1.13)^(-1.65) = 26.3 L/h
     # and 35.7 * (0.97/1.13)^(-1.65) = 46.3 L/h (within rounding of
     # the printed 27.3 / 45.9).
-    e_inr_base_clpm <- -1.65 ; label("Exponent of PT (as INR, normalised by 1.13) on CLpm/F")                            # Kim 2016 Table 2: theta10 = 1.65 in Estimate (sign per prose: decrease in CLpm/F with PT), bootstrap -1.66 (-3.43, -0.729), RSE 33.6%
+    e_inr_base_cl_form <- -1.65 ; label("Exponent of PT (as INR, normalised by 1.13) on CLpm/F (unitless)")                            # Kim 2016 Table 2: theta10 = 1.65 in Estimate (sign per prose: decrease in CLpm/F with PT), bootstrap -1.66 (-3.43, -0.729), RSE 33.6%
 
     # IIVs as %CV from Kim 2016 Table 2, converted to log-normal omega^2
     # via omega^2 = log(1 + CV^2). All IIVs are diagonal (no block
     # correlations reported); IIV is NOT estimated for CLp/F or
     # Qm/(F * fm) per Table 2.
-    etalclpm     ~ 0.11622   # Kim 2016 Table 2: omega CLpm/F = 35.1% CV; log(1 + 0.351^2)
-    etalcl_da8164 ~ 0.25929  # Kim 2016 Table 2: omega CLm/(F*fm) = 54.4% CV; log(1 + 0.544^2)
-    etalka       ~ 0.34416   # Kim 2016 Table 2: omega ka = 64.1% CV; log(1 + 0.641^2)
-    etalvc       ~ 0.45227   # Kim 2016 Table 2: omega Vp/F = 75.6% CV; log(1 + 0.756^2)
-    etalvp       ~ 0.05512   # Kim 2016 Table 2: omega Vp2/F = 23.8% CV; log(1 + 0.238^2)
-    etalq        ~ 0.23354   # Kim 2016 Table 2: omega Qp/F = 51.3% CV; log(1 + 0.513^2)
-    etaltlag     ~ 0.04195   # Kim 2016 Table 2: omega ALAG = 20.7% CV; log(1 + 0.207^2)
+    etalcl_form     ~ log(1 + 0.351^2)  # Kim 2016 Table 2: omega CLpm/F = 35.1% CV
+    etalcl_da8164 ~ log(1 + 0.544^2)  # Kim 2016 Table 2: omega CLm/(F*fm) = 54.4% CV
+    etalka       ~ log(1 + 0.641^2)  # Kim 2016 Table 2: omega ka = 64.1% CV
+    etalvc       ~ log(1 + 0.756^2)  # Kim 2016 Table 2: omega Vp/F = 75.6% CV
+    etalvp       ~ log(1 + 0.238^2)  # Kim 2016 Table 2: omega Vp2/F = 23.8% CV
+    etalq        ~ log(1 + 0.513^2)  # Kim 2016 Table 2: omega Qp/F = 51.3% CV
+    etaltlag     ~ log(1 + 0.207^2)  # Kim 2016 Table 2: omega ALAG = 20.7% CV
 
     # Residual error: proportional on both udenafil and DA-8164. Kim 2016
     # Results paragraph: "A proportional error model was shown to be
@@ -143,7 +143,7 @@ Kim_2016_udenafil <- function() {
     ka         <- exp(lka + etalka)
     tlag       <- exp(ltlag + etaltlag)
     clp        <- exp(lclp)
-    clpm       <- exp(lclpm + etalclpm) * (INR_BASE / 1.13)^e_inr_base_clpm
+    cl_form       <- exp(lcl_form + etalcl_form) * (INR_BASE / 1.13)^e_inr_base_cl_form
     cl_da8164  <- exp(lcl_da8164 + etalcl_da8164)
     vc         <- exp(lvc + etalvc)
     vp         <- exp(lvp + etalvp)
@@ -155,7 +155,7 @@ Kim_2016_udenafil <- function() {
     # Both are explicit clearance terms applied to the parent central
     # concentration. Q_parent and Q_metabolite are paper-specific
     # (distinct from each other) but share Vp and Vp2.
-    kp_out <- (clp + clpm) / vc        # total parent elimination rate constant out of central
+    kp_out <- (clp + cl_form) / vc        # total parent elimination rate constant out of central
     kp_per <- q / vc                   # parent central -> peripheral1
     kp_ret <- q / vp                   # parent peripheral1 -> central
     km_out <- cl_da8164 / vc           # metabolite elimination rate constant out of metabolite central
@@ -172,7 +172,7 @@ Kim_2016_udenafil <- function() {
                                  kp_out * central -
                                  kp_per * central + kp_ret * peripheral1
     d/dt(peripheral1)        <-  kp_per * central - kp_ret * peripheral1
-    d/dt(central_da8164)     <-  rpm * clpm * (central / vc) -
+    d/dt(central_da8164)     <-  rpm * cl_form * (central / vc) -
                                  km_out * central_da8164 -
                                  km_per * central_da8164 + km_ret * peripheral1_da8164
     d/dt(peripheral1_da8164) <-  km_per * central_da8164 - km_ret * peripheral1_da8164

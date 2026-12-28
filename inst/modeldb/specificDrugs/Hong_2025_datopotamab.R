@@ -12,6 +12,8 @@ Hong_2025_datopotamab <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("lfactor1")
+
   compartmentData <- list(
     central = list(analyte = "datopotamab deruxtecan (Dato-DXd)", units = "mg", specimen = "plasma", verified = FALSE),
     peripheral1 = list(
@@ -141,7 +143,7 @@ Hong_2025_datopotamab <- function() {
     lq        <- log(0.422);  label("Dato-DXd intercompartmental clearance (L/day)")                   # Hong 2025 Table 1
     lvp       <- log(2.88);   label("Dato-DXd peripheral volume at reference (L)")                    # Hong 2025 Table 1, Eq. 10
     lvmax     <- log(8.41);   label("Dato-DXd Michaelis-Menten Vmax at reference tumor size (mg/day)")           # Hong 2025 Table 1, Eq. 12: 8410 ug/day = 8.41 mg/day
-    lkm       <- log(4.49);   label("Dato-DXd Michaelis-Menten Km (mg/L = ug/mL)")                                # Hong 2025 Table 1, Eq. 11: 4490 ng/mL = 4.49 ug/mL
+    lkm       <- log(4.49);   label("Dato-DXd Michaelis-Menten Km (mg/L)")                                # Hong 2025 Table 1, Eq. 11: 4490 ng/mL = 4.49 ug/mL
 
     # ----- DXd structural parameters, typical values for the reference subject
     # (66 kg male, region US, albumin 38, AST 22 U/L, total bilirubin 0.4 mg/dL).

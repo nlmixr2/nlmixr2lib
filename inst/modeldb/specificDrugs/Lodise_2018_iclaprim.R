@@ -2,10 +2,10 @@ Lodise_2018_iclaprim <- function() {
   description <- "Two-compartment IV-infusion population PK model for iclaprim, a bacterial dihydrofolate reductase inhibitor, in adult patients with complicated skin and skin-structure infections from the pooled ASSIST-1 and ASSIST-2 phase 3 trials (Lodise 2018). Structural typical-value equations are additive-linear (NONMEM theta-sum form rather than power form): central volume V1 carries a body-weight slope; clearance CL carries age + sex (male shift) + sampling-occasion (day 1-2 vs day 4 +/- 1) shifts; peripheral volume V2 has no covariates; inter-compartmental clearance Q carries a severe-cSSSI-infection shift. Block-correlated log-normal IIV on V1, CL, V2 was retained in the source paper but only diagonal CV% values are tabulated -- off-diagonal covariances are not reported and are implemented here as diagonal-only (documented in the vignette Assumptions and deviations section). Combined proportional + additive residual error."
   reference <- paste(
     "Lodise TP, Bosso J, Kelly C, Williams PJ, Lane JR, Huang DB.",
-    "Pharmacokinetic and pharmacodynamic analyses to determine the optimal",
-    "fixed dosing regimen of iclaprim for treatment of patients with serious",
-    "infections caused by Gram-positive pathogens.",
-    "Antimicrob Agents Chemother. 2018;62(4):e01184-17.",
+    "Pharmacokinetic and Pharmacodynamic Analyses To Determine the Optimal",
+    "Fixed Dosing Regimen of Iclaprim for Treatment of Patients with Serious",
+    "Infections Caused by Gram-Positive Pathogens. Antimicrob Agents",
+    "Chemother. 2018;62(2):e01184-17.",
     "doi:10.1128/AAC.01184-17.",
     sep = " "
   )
@@ -155,9 +155,9 @@ Lodise_2018_iclaprim <- function() {
     # Effects are applied in model() as (intercept + slope * covariate), not as
     # multiplicative (1 + slope * covariate) factors, matching the published
     # NONMEM theta-sum form verbatim.
-    e_age_cl  <- -0.210; label("Additive slope of age on CL (L/h per year)")                                # Lodise 2018 Table 1: theta5 = -0.210 (SE 0.031; 95% CI -0.272 to -0.148)
-    e_wt_vc   <-  0.353; label("Additive slope of body weight on V1 (L per kg)")                            # Lodise 2018 Table 1: theta6 =  0.353 (SE 0.046; 95% CI  0.261 to  0.445)
-    e_sex_cl  <-  2.78;  label("Additive shift in CL for male sex (L/h; applied as e_sex_cl * (1 - SEXF))") # Lodise 2018 Table 1: theta7 =  2.78  (SE 1.06;  95% CI  0.66  to  4.90)
+    e_age_cl  <- -0.210; label("Additive slope of age on CL (L/h/year)")                                # Lodise 2018 Table 1: theta5 = -0.210 (SE 0.031; 95% CI -0.272 to -0.148)
+    e_wt_vc   <-  0.353; label("Additive slope of body weight on V1 (L/kg)")                            # Lodise 2018 Table 1: theta6 =  0.353 (SE 0.046; 95% CI  0.261 to  0.445)
+    e_sex_cl  <-  2.78;  label("Additive shift in CL for male sex; applied as e_sex_cl * (1 - SEXF) (L/h)") # Lodise 2018 Table 1: theta7 =  2.78  (SE 1.06;  95% CI  0.66  to  4.90)
     e_occ_cl  <-  3.97;  label("Additive shift in CL for day-4 sampling occasion (L/h)")                    # Lodise 2018 Table 1: theta9 =  3.97  (SE 0.694; 95% CI  2.58  to  5.36)
     e_infect_csssi_sev_q <- 13.5; label("Additive shift in Q for severe cSSSI (L/h)")                       # Lodise 2018 Table 1: theta8 = 13.5  (SE 2.29;  95% CI  8.92  to 18.08)
 
@@ -168,9 +168,9 @@ Lodise_2018_iclaprim <- function() {
     # etas across V1, CL, V2) but does NOT tabulate off-diagonal covariances;
     # the diagonal-only implementation here is documented in the vignette
     # Assumptions and deviations section.
-    etalcl ~ 0.15543  # log(0.41^2 + 1) = 0.15543; CV% 41% on CL (Lodise 2018 Table 1; 95% CI 38-44)
-    etalvc ~ 0.23107  # log(0.51^2 + 1) = 0.23107; CV% 51% on V1 (Lodise 2018 Table 1; 95% CI 45-56)
-    etalvp ~ 0.55362  # log(0.86^2 + 1) = 0.55362; CV% 86% on V2 (Lodise 2018 Table 1; 95% CI 65-104)
+    etalcl ~ log(1 + 0.41^2)  # CV% 41% on CL (Lodise 2018 Table 1; 95% CI 38-44)
+    etalvc ~ log(1 + 0.51^2)  # CV% 51% on V1 (Lodise 2018 Table 1; 95% CI 45-56)
+    etalvp ~ log(1 + 0.86^2)  # CV% 86% on V2 (Lodise 2018 Table 1; 95% CI 65-104)
 
     # Residual error (combined proportional + additive; Lodise 2018 Table 1).
     # Concentrations measured in ng/mL, so the additive component is in ng/mL.

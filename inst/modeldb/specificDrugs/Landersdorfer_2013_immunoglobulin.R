@@ -1,8 +1,20 @@
 Landersdorfer_2013_immunoglobulin <- function() {
   description <- "Two-compartment population PK model with first-order subcutaneous absorption for polyclonal immunoglobulin G (IVIg and SCIg) in primary immunodeficiency (Landersdorfer 2013)"
-  reference <- "Landersdorfer CB, Bexon M, Edelman J, Rojavin M, Kirkpatrick CM, Lu J, et al. Pharmacokinetic modeling and simulation of biweekly subcutaneous immunoglobulin dosing in primary immunodeficiency. Postgrad Med. 2013;125(6):53-61. doi:10.3810/pgm.2013.11.2712 -- parameter values transcribed from the secondary source: van der Zeeuw SL, van Tilburg SJ, Jacobs BC, Koch BCP, Dalm VASH, Crombag MBS, Preijers T. Population pharmacokinetics and pharmacodynamics of immunoglobulins: a systematic review. Clin Pharmacokinet. 2026;65(6):813-30. doi:10.1007/s40262-026-01641-5, Table 4 (reference 40)"
+  reference <- paste(
+    "Landersdorfer CB, Bexon M, Edelman J, Rojavin M, Kirkpatrick CM, Lu J,",
+    "Pfister M, Sidhu J. Pharmacokinetic modeling and simulation of biweekly",
+    "subcutaneous immunoglobulin dosing in primary immunodeficiency. Postgrad",
+    "Med. 2013;125(6):53-61. doi:10.3810/pgm.2013.11.2712. -- parameter values",
+    "transcribed from the secondary source: van der Zeeuw SL, van Tilburg SJ,",
+    "Jacobs BC, Koch BCP, Dalm VASH, Crombag MBS, Preijers T. Population",
+    "pharmacokinetics and pharmacodynamics of immunoglobulins: a systematic",
+    "review. Clin Pharmacokinet. 2026;65(6):811-36.",
+    "doi:10.1007/s40262-026-01641-5, Table 4 (reference 40)",
+    sep = " "
+  )
   vignette <- "vanderZeeuw_2026_immunoglobulin"
   units <- list(time = "day", dosing = "g", concentration = "g/L")
+  dosing <- c("depot", "central")
 
   covariateData <- list()
 
@@ -15,6 +27,8 @@ Landersdorfer_2013_immunoglobulin <- function() {
       source_name = "BW"
     )
   )
+
+  paper_specific_parameters <- c("bl_igg")
 
   compartmentData <- list(
     depot = list(analyte = "immunoglobulin G", units = "g", specimen = "administration site", verified = TRUE),
@@ -58,7 +72,7 @@ Landersdorfer_2013_immunoglobulin <- function() {
     # in BOTH residual-error columns for this row, and section 3.2.1.7 states
     # 'The remaining study did not report the error structure [40]'. Set to
     # zero rather than invented; see the vignette Errata.
-    propSd  <- fixed(0); label("Proportional residual error (fraction; ZERO - not reported in source)")  # van der Zeeuw 2026 Table 4: Prop = NR
+    propSd  <- fixed(0); label("Proportional residual error; ZERO - not reported in source (fraction)")  # van der Zeeuw 2026 Table 4: Prop = NR
 
     # Inter-individual variability is 'NR' in every IIV column of this row, so
     # no eta terms are declared at all. A zero-variance eta would make OMEGA

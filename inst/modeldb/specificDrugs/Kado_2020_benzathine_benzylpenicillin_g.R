@@ -6,16 +6,19 @@ Kado_2020_benzathine_benzylpenicillin_g <- function() {
     "benzylpenicillin G has favourable pharmacokinetic characteristics for the",
     "prevention of rheumatic heart disease compared with intramuscular",
     "injection: a randomized, crossover, population pharmacokinetic study in",
-    "healthy adult volunteers. J Antimicrob Chemother. 2020;75(10):2986-2993.",
-    "doi:10.1093/jac/dkaa282",
+    "healthy adult volunteers. J Antimicrob Chemother. 2020;75(10):2951-2959.",
+    "doi:10.1093/jac/dkaa282.",
     sep = " "
   )
   vignette <- "Kado_2020_benzathine_benzylpenicillin_g"
   units <- list(time = "day", dosing = "mg", concentration = "ng/mL")
+  dosing <- c("depot1", "depot2", "depot3")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
+  paper_specific_parameters <- c("lfsc")
+
   compartmentData <- list(
     depot1 = list(
       analyte = "benzathine benzylpenicillin g",
@@ -87,7 +90,7 @@ Kado_2020_benzathine_benzylpenicillin_g <- function() {
     # published structure (including fixing the elimination rate)').
     # Converted to 1/day (paper's absorption half-lives are in days).
     lkel <- fixed(log(1.32 * 24));  label("First-order elimination rate constant for penicillin (1/day)")  # Table 1: kel = 1.32 h^-1 fixed = 31.68 1/day
-    lvc  <- log(39.6);              label("Apparent central volume of distribution V/F (L, 70 kg reference)")     # Table 1: V/F = 39.6 L
+    lvc  <- log(39.6);              label("Apparent central volume of distribution V/F; 70 kg reference (L)")     # Table 1: V/F = 39.6 L
 
     # ==========================================================================
     # Absorption HALF-LIVES for IM administration (paper's reference route)
@@ -110,8 +113,8 @@ Kado_2020_benzathine_benzylpenicillin_g <- function() {
     # These fractions reproduce Table 2 %dose splits for IM
     # (71.3 / 24.9 / 3.8 %) within rounding.
     # ==========================================================================
-    lrat_transit_im  <- log(25.8);  label("Log dose-split ratio RAT-transit for IM route (transit vs immediate paths, unitless)")  # Table 1: RAT-IM = 25.8
-    lrat_slowfast_im <- log(2.96);  label("Log dose-split ratio RAT-slowfast for IM route (slow vs fast within transit path, unitless)")  # Table 1: RAT2-IM = 2.96
+    lrat_transit_im  <- log(25.8);  label("Log dose-split ratio RAT-transit for IM route; transit vs immediate paths (unitless)")  # Table 1: RAT-IM = 25.8
+    lrat_slowfast_im <- log(2.96);  label("Log dose-split ratio RAT-slowfast for IM route; slow vs fast within transit path (unitless)")  # Table 1: RAT2-IM = 2.96
 
     # ==========================================================================
     # SC-relative log multiplicative factors on the IM structural parameters
@@ -124,13 +127,13 @@ Kado_2020_benzathine_benzylpenicillin_g <- function() {
     # log(SC absolute t1/2,abs-1), and is equivalent to IIV on the SC
     # absolute value because log(IM * relative) = log(IM) + log(relative).
     # ==========================================================================
-    lthalf_abs1_screl  <- log(2.12);    label("Log SC-relative multiplier on t1/2,abs-1 (log(SC / IM), unitless)")   # Table 1: t1/2,abs-1,SC relative = 2.12
-    lthalf_abs2_screl  <- log(0.997);   label("Log SC-relative multiplier on t1/2,abs-2 (log(SC / IM), unitless)")   # Table 1: t1/2,abs-2,SC relative = 0.997
-    lthalf_abs3_screl  <- log(0.719);   label("Log SC-relative multiplier on t1/2,abs-3 (log(SC / IM), unitless)")   # Table 1: t1/2,abs-3,SC relative = 0.719
-    lthalf_tr_screl    <- log(0.937);   label("Log SC-relative multiplier on t1/2,tr (log(SC / IM), unitless)")      # Table 1: t1/2,tr,SC relative = 0.937
-    lrat_transit_screl <- log(1.965);   label("Log SC-relative multiplier on RAT-transit (log(SC / IM), unitless)")  # Table 1: RAT-SC relative = 1.965
-    lrat_slowfast_screl <- log(2.53);   label("Log SC-relative multiplier on RAT-slowfast (log(SC / IM), unitless)") # Table 1: RAT2-SC relative = 2.53
-    lfsc               <- log(0.957);   label("Log SC relative bioavailability F_SC (log(SC / IM), unitless)")        # Table 1: F_SC_relative = 0.957
+    lthalf_abs1_screl  <- log(2.12);    label("Log SC-relative multiplier on t1/2,abs-1; log(SC / IM) (unitless)")   # Table 1: t1/2,abs-1,SC relative = 2.12
+    lthalf_abs2_screl  <- log(0.997);   label("Log SC-relative multiplier on t1/2,abs-2; log(SC / IM) (unitless)")   # Table 1: t1/2,abs-2,SC relative = 0.997
+    lthalf_abs3_screl  <- log(0.719);   label("Log SC-relative multiplier on t1/2,abs-3; log(SC / IM) (unitless)")   # Table 1: t1/2,abs-3,SC relative = 0.719
+    lthalf_tr_screl    <- log(0.937);   label("Log SC-relative multiplier on t1/2,tr; log(SC / IM) (unitless)")      # Table 1: t1/2,tr,SC relative = 0.937
+    lrat_transit_screl <- log(1.965);   label("Log SC-relative multiplier on RAT-transit; log(SC / IM) (unitless)")  # Table 1: RAT-SC relative = 1.965
+    lrat_slowfast_screl <- log(2.53);   label("Log SC-relative multiplier on RAT-slowfast; log(SC / IM) (unitless)") # Table 1: RAT2-SC relative = 2.53
+    lfsc               <- log(0.957);   label("Log SC relative bioavailability F_SC; log(SC / IM) (unitless)")        # Table 1: F_SC_relative = 0.957
 
     # ==========================================================================
     # Inter-individual variability
@@ -153,17 +156,17 @@ Kado_2020_benzathine_benzylpenicillin_g <- function() {
     # unambiguously stated in the paper text and is not captured here.
     # Simulations that require the between-parameter correlation should
     # override the omega block; see vignette Errata.
-    etalvc                  ~ 0.01432   # Table 1: IIV on V/F = 12 CV%; omega^2 = log(1 + 0.12^2) = 0.01432
+    etalvc                  ~ log(1 + 0.12^2)  # Table 1: IIV on V/F = 12 CV%
 
-    etalthalf_abs1_im       ~ 0.12876   # Table 1: IIV on t1/2,abs-1,IM = 37 CV%; omega^2 = log(1 + 0.37^2) = 0.12876
-    etalthalf_abs2_im       ~ 0.05188   # Table 1: IIV on t1/2,abs-2,IM = 23 CV%; omega^2 = log(1 + 0.23^2) = 0.05188
-    etalrat_transit_im      ~ 0.05610   # Table 1: IIV on RAT-IM      = 24 CV%; omega^2 = log(1 + 0.24^2) = 0.05610
-    etalrat_slowfast_im     ~ 0.10917   # Table 1: IIV on RAT2-IM     = 34 CV%; omega^2 = log(1 + 0.34^2) = 0.10917
+    etalthalf_abs1_im       ~ log(1 + 0.37^2)  # Table 1: IIV on t1/2,abs-1,IM = 37 CV%
+    etalthalf_abs2_im       ~ log(1 + 0.23^2)  # Table 1: IIV on t1/2,abs-2,IM = 23 CV%
+    etalrat_transit_im      ~ log(1 + 0.24^2)  # Table 1: IIV on RAT-IM      = 24 CV%
+    etalrat_slowfast_im     ~ log(1 + 0.34^2)  # Table 1: IIV on RAT2-IM     = 34 CV%
 
-    etalthalf_abs1_screl    ~ 0.23044   # Table 1: IIV on t1/2,abs-1,SC = 51 CV%; omega^2 = log(1 + 0.51^2) = 0.23044 (attached to the log SC-relative multiplier; log-space variance is identical to the variance on log(SC absolute))
-    etalthalf_abs2_screl    ~ 0.23044   # Table 1: IIV on t1/2,abs-2,SC = 51 CV%; omega^2 = log(1 + 0.51^2) = 0.23044
-    etalrat_transit_screl   ~ 0.25489   # Table 1: IIV on RAT-SC       = 54 CV%; omega^2 = log(1 + 0.54^2) = 0.25489
-    etalrat_slowfast_screl  ~ 0.25489   # Table 1: IIV on RAT2-SC      = 54 CV%; omega^2 = log(1 + 0.54^2) = 0.25489
+    etalthalf_abs1_screl    ~ log(1 + 0.51^2)  # Table 1: IIV on t1/2,abs-1,SC = 51 CV% (attached to the log SC-relative multiplier; log-space variance is identical to the variance on log(SC absolute))
+    etalthalf_abs2_screl    ~ log(1 + 0.51^2)  # Table 1: IIV on t1/2,abs-2,SC = 51 CV%
+    etalrat_transit_screl   ~ log(1 + 0.54^2)  # Table 1: IIV on RAT-SC       = 54 CV%
+    etalrat_slowfast_screl  ~ log(1 + 0.54^2)  # Table 1: IIV on RAT2-SC      = 54 CV%
 
     # ==========================================================================
     # Residual variability

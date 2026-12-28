@@ -51,15 +51,15 @@ Knebel_2012_istradefylline_offtime <- function() {
   # EmaxI are negative, so they cannot be log-transformed at all. The
   # canonical eta + l<param> pairing therefore does not apply; declare the
   # eta names as paper-specific so checkModelConventions() accepts them.
-  # Same shape as Lee_2011_parkinson_progression.R (etaslope / etasymeff).
-  # See references/parameter-names.md "Paper-specific etas".
+  # Same shape as Lee_2011_parkinson_progression.R (etaslope / etasymeff),
+  # declared through the `paper_specific_etas` metadata.
   #
   # NOTE the Methods text says "All interindividual error terms were
   # described by an exponential error model, or log-normal parameter
   # distribution, unless otherwise indicated." The printed equations ARE the
   # indication otherwise, and the reported variance magnitudes agree with
-  # them; per skill policy a text-versus-printed-equation conflict is
-  # resolved in favour of the equation.
+  # them; per the standing policy a text-versus-printed-equation conflict
+  # is resolved in favour of the equation.
   paper_specific_etas <- c("etae0", "etaemax_dppr", "etaemax_drug")
 
   units <- list(
@@ -79,10 +79,10 @@ Knebel_2012_istradefylline_offtime <- function() {
     ),
     SCORE_UPDRS_II = list(
       description = "Unified Parkinson's Disease Rating Scale (UPDRS) subscale 2 score (activities of daily living).",
-      units = "(UPDRS subscale 2 units, score 0-52)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed per subject. Enters E0, EmaxP and EmaxI as the normalised power term (SCORE_UPDRS_II / 17)^exponent; 17 is the cohort median (Knebel 2012 Table I: mean 17.6, median 17, range 1-40). The Knebel 2012 Table II row labels write the normaliser as 'UPDS/17'.",
+      notes = "Time-fixed per subject. Enters E0, EmaxP and EmaxI as the normalised power term (SCORE_UPDRS_II / 17)^exponent; 17 is the cohort median (Knebel 2012 Table I: mean 17.6, median 17, range 1-40). The Knebel 2012 Table II row labels write the normaliser as 'UPDS/17'. Units: UPDRS subscale 2 units, score 0-52.",
       source_name = "UPDS"
     ),
     T_MOTORCOMPL = list(
@@ -187,7 +187,7 @@ Knebel_2012_istradefylline_offtime <- function() {
     # All values are Knebel 2012 Table II, "Final Model / Fixed effect
     # Parameter estimate" column (the full covariate model, which is the
     # paper's final percentage OFF time model). The base-model column of
-    # the same table is NOT used here; per skill policy a
+    # the same table is NOT used here; per the standing policy a
     # base-plus-final model-development paper contributes the final model
     # only. The base-model values (E0 37.9, EmaxP -0.152, ET50 19.3 d,
     # EmaxI -5.79, EC50 1690 ng*hr/mL) are the ones quoted in the
@@ -216,7 +216,7 @@ Knebel_2012_istradefylline_offtime <- function() {
     # likewise left untransformed for this reason. `e0` is the registered
     # canonical bare PD-baseline parameter name.
     e0 <- 39.5
-    label("Typical baseline percentage of awake time spent in the OFF state (percent)")
+    label("Typical baseline percentage of awake time spent in the OFF state (%)")
     # Table II Final Model: E0 = theta1 = 39.5 (2% SE), bootstrap 95% CI 38.3-40.7.
 
     e_score_updrs_ii_e0 <- 0.0998
@@ -292,7 +292,7 @@ Knebel_2012_istradefylline_offtime <- function() {
     # Absolute, in percentage points of OFF time, ADDED to the DP-PR
     # component. Negative: istradefylline reduces percentage OFF time.
     emax_drug <- -3.57
-    label("Maximum absolute decrease in percentage OFF time due to istradefylline exposure (percentage points)")
+    label("Maximum absolute decrease in percentage OFF time due to istradefylline exposure; percentage points (%)")
     # Table II Final Model: EmaxI = theta4 = -3.57 (-24% SE), bootstrap 95% CI -5.37 to -1.41.
 
     e_score_updrs_ii_emax_drug <- -0.0767
@@ -326,7 +326,7 @@ Knebel_2012_istradefylline_offtime <- function() {
     # ---- Exposure producing half the maximum istradefylline effect --
     # No covariates and no IIV (Knebel 2012 prints "EC50i = theta5EC50").
     lec50 <- log(1860)
-    label("Istradefylline steady-state AUC producing half of the maximum istradefylline effect (ng*hr/mL)")
+    label("Istradefylline steady-state AUC producing half of the maximum istradefylline effect (ng*h/mL)")
     # Table II Final Model: EC50(ng*hr/mL) = theta5 = 1860 (44% SE), bootstrap 95% CI 640-4670. The least precisely estimated structural parameter in both the base and the final model.
 
     # ================================================================
@@ -376,7 +376,7 @@ Knebel_2012_istradefylline_offtime <- function() {
     # Table II Final Model Residual Variance: sigma^2_exp = 0.0215 (22% SE) CV% = 14.7, bootstrap 95% CI 0.0128-0.0301.
 
     addSd <- sqrt(51.8)
-    label("Additive residual error on percentage OFF time (percentage points)")
+    label("Additive residual error on percentage OFF time; percentage points (%)")
     # Table II Final Model Residual Variance: sigma^2_add = 51.8 (9% SE) SD = 7.20, bootstrap 95% CI 43.1-61.3.
   })
 

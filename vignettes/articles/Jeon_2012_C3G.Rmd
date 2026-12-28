@@ -113,7 +113,7 @@ make_cohort_single <- function(id_offset) {
   )
 
   obs_rows <- tidyr::expand_grid(id = ids, time = sample_grid_h) |>
-    dplyr::mutate(amt = 0, evid = 0L, cmt = "Cc")
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "central")
 
   dplyr::bind_rows(dose_rows, obs_rows) |>
     dplyr::arrange(id, time, dplyr::desc(evid))
@@ -133,7 +133,7 @@ make_cohort_multi <- function(id_offset) {
   obs_times   <- c(obs_day1_h, obs_day14_h)
 
   obs_rows <- tidyr::expand_grid(id = ids, time = obs_times) |>
-    dplyr::mutate(amt = 0, evid = 0L, cmt = "Cc")
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "central")
 
   dplyr::bind_rows(dose_rows, obs_rows) |>
     dplyr::arrange(id, time, dplyr::desc(evid))

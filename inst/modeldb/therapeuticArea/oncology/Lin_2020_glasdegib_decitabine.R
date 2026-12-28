@@ -70,7 +70,7 @@ Lin_2020_glasdegib_decitabine <- function() {
     disease_state = "newly diagnosed AML (WHO 2008) or high-risk MDS in adults ineligible for intensive chemotherapy. The MDS subset enters via the two Phase 1b Arm B subjects.",
     dose_range = "LDAC alone (LDAC 20 mg SC BID for 10 days per 28-day cycle, n = 38, Phase 2); Glasdegib 100 mg QD orally + LDAC (n = 117, Phase 2 randomised + Phase 1b Arm A which evaluated 100 or 200 mg QD); Glasdegib 100 or 200 mg QD orally + decitabine (n = 7, Phase 1b Arm B). Glasdegib dose reductions allowed for adverse-event management.",
     regions = "Multicenter (NCT01546038)",
-    notes = "162 patients pooled across BRIGHT AML 1003 phases: Phase 2 AML cohort (78 glasdegib + LDAC, 38 LDAC alone) plus Phase 1b Arm A (glasdegib + LDAC AML) and Arm B (5 AML + 2 MDS on glasdegib + decitabine). Per the paper, the Phase 1b Arm B sample is small and the CI of the glasdegib + decitabine hazard reduction is wide (-95.0% to -28.6%). Demographic and baseline-characteristic table is published as Online Resource 2 (supplementary; not on disk for this extraction)."
+    notes = "162 patients pooled across BRIGHT AML 1003 phases: Phase 2 AML cohort (78 glasdegib + LDAC, 38 LDAC alone) plus Phase 1b Arm A (glasdegib + LDAC AML) and Arm B (5 AML + 2 MDS on glasdegib + decitabine). Per the paper, the Phase 1b Arm B sample is small and the CI of the glasdegib + decitabine hazard reduction is wide (-95.0% to -28.6%). Demographic and baseline-characteristic table is published as Online Resource 2 (supplementary; not available when this model was built)."
   )
 
   ini({
@@ -89,9 +89,9 @@ Lin_2020_glasdegib_decitabine <- function() {
     #   median OS = ln(2) / (0.00540 * 0.382) = log(2) / 0.002063 = 336
     #   days = 11.0 months, matching the paper's "estimated median OS of
     #   11.1 months for glasdegib + decitabine" (page 6).
-    llam_haz       <- log(0.00540); label("Exponential baseline hazard for overall survival in the LDAC alone reference arm (lambda, log(1/day))")  # Lin 2020 Results page 6: lambda = 0.00540, RSE 14.1%
-    e_gl_ldac_haz  <- 0.480;        label("Proportional hazard reduction for glasdegib + LDAC vs LDAC alone (unitless multiplier; hazard fraction = 1 - 0.480 = 0.520)")  # Lin 2020 page 6 equation: 0.480 = 48.0% hazard reduction
-    e_gl_dec_haz   <- 0.618;        label("Proportional hazard reduction for glasdegib + decitabine vs LDAC alone (unitless multiplier; hazard fraction = 1 - 0.618 = 0.382)")  # Lin 2020 page 6 equation: 0.618 = 61.8% hazard reduction (95% CI -95.0% to -28.6%)
+    lhaz_base       <- log(0.00540); label("Exponential baseline hazard for overall survival in the LDAC alone reference arm; lambda (1/day)")  # Lin 2020 Results page 6: lambda = 0.00540, RSE 14.1%
+    e_gl_ldac_haz  <- 0.480;        label("Proportional hazard reduction for glasdegib + LDAC vs LDAC alone; hazard fraction = 1 - 0.480 = 0.520 (unitless)")  # Lin 2020 page 6 equation: 0.480 = 48.0% hazard reduction
+    e_gl_dec_haz   <- 0.618;        label("Proportional hazard reduction for glasdegib + decitabine vs LDAC alone; hazard fraction = 1 - 0.618 = 0.382 (unitless)")  # Lin 2020 page 6 equation: 0.618 = 61.8% hazard reduction (95% CI -95.0% to -28.6%)
 
     # No estimated IIV. Parametric population TTE fit with no subject-
     # level random effects on a small (n = 162) cohort with two binary
@@ -110,8 +110,8 @@ Lin_2020_glasdegib_decitabine <- function() {
     gl_dec_arm  <- CONMED_GLASDEGIB * CONMED_DECITABINE
 
     # Constant exponential baseline hazard with multiplicative arm effects.
-    lam_haz <- exp(llam_haz)
-    hazard  <- lam_haz *
+    haz_base <- exp(lhaz_base)
+    hazard  <- haz_base *
       (1 - e_gl_ldac_haz * gl_ldac_arm) *
       (1 - e_gl_dec_haz  * gl_dec_arm)
 

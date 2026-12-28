@@ -116,8 +116,8 @@ AbdulAziz_2016_doripenem <- function() {
     # Exponential effect of Cockcroft-Gault CLCR on CL, centred at the
     # population mean 82.5 mL/min (Abdul-Aziz 2016 Equation 1, Table 2):
     #   CL = theta_CLpop * (WT/70)^0.75 * exp(theta_CLCR * (CLCR - 82.5))
-    e_crcl_cl   <- 0.014; label("Exponential coefficient on (CRCL - 82.5) for CL (per mL/min)")  # Abdul-Aziz 2016 Table 2 final model: theta_CLCR = 0.014 (bootstrap median 0.014, 95% CI 0.012-0.017)
-    crcl_ref_cl <- 82.5;  label("Reference Cockcroft-Gault CLCR for the exponential CL covariate (mL/min, population mean)")  # Abdul-Aziz 2016 Results, "normalized to the population mean value of 82.5 ml/min"
+    e_crcl_cl   <- 0.014; label("Exponential coefficient on (CRCL - 82.5) for CL (1/(mL/min))")  # Abdul-Aziz 2016 Table 2 final model: theta_CLCR = 0.014 (bootstrap median 0.014, 95% CI 0.012-0.017)
+    crcl_ref_cl <- 82.5;  label("Reference Cockcroft-Gault CLCR for the exponential CL covariate; population mean (mL/min)")  # Abdul-Aziz 2016 Results, "normalized to the population mean value of 82.5 ml/min"
 
     # ===== Inter-individual variability (Abdul-Aziz 2016 Table 2 final model) =====
     # Exponential (log-normal) IIV reported as %CV; omega^2 = log(1 + CV^2).
@@ -128,8 +128,8 @@ AbdulAziz_2016_doripenem <- function() {
     # reported on the same parameter. The dropped BOV is documented in the
     # vignette's Assumptions and deviations section.
     etalcl ~ 0.01076  # Abdul-Aziz 2016 Table 2 final model: BSV CL = 10.4%; log(1 + 0.104^2) = 0.01076
-    etalvc ~ 0.30491  # Abdul-Aziz 2016 Table 2 final model: BSV V1 = 59.7%; log(1 + 0.597^2) = 0.30491
-    etalvp ~ 0.43503  # Abdul-Aziz 2016 Table 2 final model: BSV V2 = 73.8%; log(1 + 0.738^2) = 0.43503
+    etalvc ~ log(1 + 0.597^2)  # Abdul-Aziz 2016 Table 2 final model: BSV V1 = 59.7%
+    etalvp ~ log(1 + 0.738^2)  # Abdul-Aziz 2016 Table 2 final model: BSV V2 = 73.8%
 
     # ===== Residual error (Abdul-Aziz 2016 Table 2 final model) =====
     # Combined additive + proportional residual error model.

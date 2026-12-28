@@ -119,8 +119,8 @@ Knebel_2012_istradefylline_nausea <- function() {
   ini({
     # ================================================================
     # All values are Knebel 2012 Table IV, "Nausea" block. The model form
-    # is given in Knebel 2012 Supplemental Table S2, which is not on
-    # disk; the form encoded here is the one the paper's own text
+    # is given in Knebel 2012 Supplemental Table S2, which was not
+    # available when this model was built; the form encoded here is the one the paper's own text
     # specifies ("The relationship between istradefylline AUCss and the
     # probability of experiencing nausea as an AE was best described by a
     # power model. The power model was characterized by a baseline
@@ -155,7 +155,7 @@ Knebel_2012_istradefylline_nausea <- function() {
     # Table IV Nausea: BNS0 = theta3 = -2.62 (6% SE). Table footnote: "BNS0, baseline nausea probability". expit(-2.62) = 0.0679, against the 6.75 percent placebo row of Table V. The only well-estimated parameter of this model per Results.
 
     slope <- 0.00218
-    label("Slope of the istradefylline effect on the nausea log-odds, per (ng*hr/mL) raised to the power term (logit units)")
+    label("Slope of the istradefylline effect on the nausea log-odds, per (ng*hr/mL) raised to the power term (unitless)")
     # Table IV Nausea: SLOP = theta1 = 0.00218 (403% SE). Table footnote: "SLOP, slope of nausea probability". Very poorly estimated; strongly aliased with the power term below.
 
     e_auc_istra_slope <- 0.635
@@ -171,7 +171,7 @@ Knebel_2012_istradefylline_nausea <- function() {
     # deviations section. Same device as
     # Garcia_2025_garadacimab_hae_attack.R.
     addSd <- 0.001
-    label("Placeholder additive residual error on the probability output prob_nausea (unitless); not from the source")
+    label("Placeholder additive residual error on the probability output prob_nausea; not from the source (unitless)")
   })
 
   model({

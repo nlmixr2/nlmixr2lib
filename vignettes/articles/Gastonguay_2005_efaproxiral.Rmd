@@ -23,7 +23,7 @@ library(ggplot2)
 * Description: `r rxode2::rxode(readModelDb("Gastonguay_2005_efaproxiral"))$description`
 * Article (open-access poster PDF):
   <https://metrumrg.com/wp-content/uploads/2018/08/ascpt_2005_efapoxiral.pdf>
-* Conference abstract: Clin Pharmacol Ther 2005;77(2):P55,
+* Conference abstract: Clin Pharmacol Ther 2005;77(2):P89,
   doi:10.1016/j.clpt.2004.12.233.
 
 Efaproxiral (EFP, RSR13) is a synthetic allosteric modifier of hemoglobin that
@@ -289,15 +289,17 @@ applied to the pooled virtual cohort.
 ```{r figure-5, fig.width = 9, fig.height = 4}
 # Read off the per-subject Cmax of plasma, RBC, and change-from-baseline p50
 # from the typical-value simulation (matches the paper's "predicted" values).
+# Typical-value solve: an NA here is a failed solve, so stop rather than drop.
+stopifnot(!anyNA(sim_typical[, c("Cc", "Crbc", "p50")]))
 fig5_summary <- sim_typical |>
   group_by(id, WT, dose_mg, cancer_type) |>
   summarise(
-    plasma_cmax = max(Cc,   na.rm = TRUE),
-    rbc_cmax    = max(Crbc, na.rm = TRUE),
-    dp50_max    = max(p50,  na.rm = TRUE) - 26.9, # change from baseline INTp50
+    plasma_cmax = max(Cc),
+    rbc_cmax    = max(Crbc),
+    dp50_max    = max(p50) - 26.9, # change from baseline INTp50
     .groups = "drop"
-  ) |>
-  filter(is.finite(plasma_cmax))
+  )
+stopifnot(all(is.finite(fig5_summary$plasma_cmax)))
 
 fig5_long <- fig5_summary |>
   select(id, WT, plasma_cmax, rbc_cmax, dp50_max) |>
@@ -423,9 +425,9 @@ knitr::kable(
   effect parameters carry log multipliers (`e_breast_slope_p50 = log(1.11)`,
   `e_glio_slope_p50 = log(1.28)`, `e_other_slope_p50 = log(0.854)`). Numerically
   identical to the paper's form.
-- **Equation 1 typesetting.** The "formula-not-decoded" placeholder in the
-  preprocessed Markdown trim of the poster PDF was resolved by re-extracting
-  Equation 1 from the source PDF via pdftotext; the explicit reference values
+- **Equation 1 typesetting.** Equation 1 does not survive plain-text
+  extraction of the poster PDF; it was recovered by re-extracting it from the
+  PDF via pdftotext, and the explicit reference values
   used are BSA = 1.8 m^2, AGE = 60 yr, BALB = 3.5 g/dL, MDOS = 6800 mg (all
   taken directly from the Equation 1 denominators on page 13 of the poster).
 - **Baseline albumin units.** The paper uses BALB in g/dL with reference

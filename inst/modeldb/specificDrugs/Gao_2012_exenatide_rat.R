@@ -35,6 +35,7 @@ Gao_2012_exenatide_rat <- function() {
     dosing = "nmol",
     concentration = "nmol/L (nM); the paper converted all doses to moles using a molecular weight of 4186.6 g/mol for exendin-4"
   )
+  dosing <- c("depot", "central")
 
   compartmentData <- list(
     depot = list(analyte = "exenatide", units = "nmol", specimen = "administration site", verified = TRUE),
@@ -76,7 +77,7 @@ Gao_2012_exenatide_rat <- function() {
     lk12  <- log(0.0282)  ; label("Transfer rate constant central -> peripheral1 (1/min)")                     # Table 2: kpt = 0.0282 (CV 15%)
     lk21  <- log(0.0213)  ; label("Transfer rate constant peripheral1 -> central (1/min)")                     # Table 2: ktp = 0.0213 (CV 5%)
     lvc   <- log(0.0432)  ; label("Central volume of distribution (L)")                                         # Table 2: Vc = 43.2 mL = 0.0432 L (CV 12%); CLc = kel * Vc = 3.62 mL/min per Results 'Rat PK'
-    lkon  <- log(0.0207)  ; label("Second-order association rate constant of exendin-4 with GLP-1R (kon, 1/(nM*min))") # Table 2: kon = 0.0207 (CV 42%)
+    lkon  <- log(0.0207)  ; label("Second-order association rate constant of exendin-4 with GLP-1R; kon (1/(nM*min))") # Table 2: kon = 0.0207 (CV 42%)
     lkoff <- log(0.0153)  ; label("First-order dissociation rate constant of the drug-receptor complex (1/min)") # Table 2: koff = 0.0153 (CV 206%)
     lkint <- log(0.0966)  ; label("Internalisation / degradation rate constant of the drug-receptor complex (1/min)") # Table 2: kint = 0.0966 (CV 38%)
     lrtot <- log(5.21)    ; label("Total GLP-1R concentration, held constant (nmol/L)")                       # Table 2: Rtot = 5.21 nmol/L (CV 5%)
@@ -103,8 +104,8 @@ Gao_2012_exenatide_rat <- function() {
     # sigma2 anywhere in the paper. Both terms are therefore encoded at
     # zero rather than invented. See vignette Assumptions and deviations.
     # ------------------------------------------------------------------
-    addSd  <- fixed(0) ; label("Additive residual SD (nmol/L; ZERO - sigma1 not reported in the source)")     # Methods: Vi = (sigma1 + sigma2 * Y)^2; sigma1 not reported
-    propSd <- fixed(0) ; label("Proportional residual SD (fraction; ZERO - sigma2 not reported in the source)") # Methods: Vi = (sigma1 + sigma2 * Y)^2; sigma2 not reported
+    addSd  <- fixed(0) ; label("Additive residual SD; ZERO - sigma1 not reported in the source (nmol/L)")     # Methods: Vi = (sigma1 + sigma2 * Y)^2; sigma1 not reported
+    propSd <- fixed(0) ; label("Proportional residual SD; ZERO - sigma2 not reported in the source (fraction)") # Methods: Vi = (sigma1 + sigma2 * Y)^2; sigma2 not reported
 
     # No inter-individual variability: the analysis is a naive-pooled fit
     # to mean concentration-time profiles, so no OMEGA block exists.

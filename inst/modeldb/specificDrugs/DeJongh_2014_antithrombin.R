@@ -102,8 +102,8 @@ DeJongh_2014_antithrombin <- function() {
     lcl        <- log(0.665)                    ; label("Clearance for surgery-cohort reference (L/h)")                    # Table 3: CL_surgery = 0.665 L/h (SE 0.0493)
     lvc        <- log(7.72 / (1 + 1.51))        ; label("Central volume of distribution for surgery reference (L)")        # Table 3: Vss_surgery = 7.72 L (SE 1.26) and Vr = 1.51 (SE 0.331); Vc = Vss/(1+Vr) = 3.0757 L
     lvp        <- log(7.72 * 1.51 / (1 + 1.51)) ; label("Peripheral volume of distribution for surgery reference (L)")     # Table 3: Vp = Vss - Vc = Vss * Vr/(1+Vr) = 4.6443 L (surgery)
-    lq         <- log(0.613)                    ; label("Intercompartmental clearance (L/h; shared between cohorts)")      # Table 3: Q = 0.613 L/h (SE 0.646; large SE consistent with the paper's note that Q was reparameterised as a multiple of CL for numerical stability)
-    lrbase     <- log(44.7)                     ; label("Baseline AT activity typical value (% of normal)")                # Table 3: ATBL = 44.7% (SE 3.03)
+    lq         <- log(0.613)                    ; label("Intercompartmental clearance; shared between cohorts (L/h)")      # Table 3: Q = 0.613 L/h (SE 0.646; large SE consistent with the paper's note that Q was reparameterised as a multiple of CL for numerical stability)
+    lrbase     <- log(44.7)                     ; label("Baseline AT activity typical value; % of normal (%)")                # Table 3: ATBL = 44.7% (SE 3.03)
 
     # Delivery-cohort covariate effects. Table 3 reports CL_delivery = 1.38 L/h
     # and Vss_delivery = 14.3 L, giving log-additive shifts of log(1.38/0.665)
@@ -123,7 +123,7 @@ DeJongh_2014_antithrombin <- function() {
 
     # Residual error: proportional model. Table 3 reports sigma^2 = 0.0289
     # (SE 0.00543), so propSd = sqrt(0.0289) = 0.17.
-    propSd     <- 0.17                          ; label("Proportional residual error (fraction of predicted AT activity)")  # Table 3: sigma^2 = 0.0289 (SE 0.00543) -> propSd = sqrt(0.0289) = 0.17
+    propSd     <- 0.17                          ; label("Proportional residual error; fraction of predicted AT activity (fraction)")  # Table 3: sigma^2 = 0.0289 (SE 0.00543) -> propSd = sqrt(0.0289) = 0.17
   })
 
   model({

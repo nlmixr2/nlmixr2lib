@@ -80,7 +80,7 @@ Tang_2019_amoxicillin <- function() {
     #   Q  = theta3 * (CW / 3210)^0.75
     #   CL = theta4 * (CW / 3210)^0.75 * F_age
     #   F_age = (GA / 38.14)^theta5 * (PNA / 7)^theta6
-    # (CW in grams, GA in weeks, PNA in days; this skill reparameterises
+    # (CW in grams, GA in weeks, PNA in days; this model reparameterises
     # CW to kg and PNA to months -- see covariateData notes.)
 
     # Structural PK parameters (reference 3.21 kg, GA = 38.14 weeks, PNA = 7 days).
@@ -99,8 +99,8 @@ Tang_2019_amoxicillin <- function() {
     e_wt_cl_q  <- fixed(0.75); label("Allometric (WT) exponent shared across CL and Q (unitless)")    # Tang 2019 Results 'Covariate analysis' (a priori fixed)
 
     # F_age maturation exponents on CL (estimated).
-    e_ga_cl  <- 4.19;  label("Gestational-age power exponent on CL (unitless; GA reference 38.14 weeks)")    # Tang 2019 Table 2: theta5 = 4.19 (RSE 12.60%)
-    e_pna_cl <- 0.28;  label("Postnatal-age power exponent on CL (unitless; PNA reference 7 days = 0.2300 months)") # Tang 2019 Table 2: theta6 = 0.28 (RSE 20.30%)
+    e_ga_cl  <- 4.19;  label("Gestational-age power exponent on CL; GA reference 38.14 weeks (unitless)")    # Tang 2019 Table 2: theta5 = 4.19 (RSE 12.60%)
+    e_pna_cl <- 0.28;  label("Postnatal-age power exponent on CL; PNA reference 7 days = 0.2300 months (unitless)") # Tang 2019 Table 2: theta6 = 0.28 (RSE 20.30%)
 
     # Inter-individual variability (exponential model in Tang 2019;
     # log-normal variance via omega^2 = log(1 + CV^2)).

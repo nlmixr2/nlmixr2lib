@@ -1,6 +1,20 @@
 Hyland_2008_maraviroc_hlm <- function() {
   description <- "In vitro (pooled human liver microsomes, 60 donors). Michaelis-Menten enzyme-kinetic model of the CYP3A4-mediated N-dealkylation of maraviroc to its secondary-amine metabolite UK-408,027, plus the parallel oxidative routes that make up the remainder of maraviroc's microsomal intrinsic clearance. The published fit is a standard Michaelis-Menten velocity with an additive impurity term, v = Vmax * [S] / (Km + [S]) + C * [S], where C absorbs a concentration-dependent UK-408,027 contaminant present in the maraviroc substrate; the authors report that fitting impurity-corrected data to a plain Michaelis-Menten equation gave similar Km and Vmax, and C itself is not published, so it is carried here fixed at zero. The UK-408,027 route accounts for Vmax/Km = 0.0214 uL/min/pmol CYP, which is 20% of the 0.106 uL/min/pmol total depletion intrinsic clearance measured by substrate loss; the balance is assigned to the other CYP3A4-mediated oxidative pathways as a first-order route, because substrate depletion was measured only at 1 uM, far below Km, and so characterises a linear clearance. Sibling model: Hyland_2008_maraviroc_rcyp3a4, the same reaction characterised in recombinant CYP3A4 Supersomes."
-  reference <- "Hyland R, Dickins M, Collins C, Jones H, Jones B. Maraviroc: in vitro assessment of drug-drug interaction potential. Br J Clin Pharmacol. 2008 Oct;66(4):498-507. doi:10.1111/j.1365-2125.2008.03198.x. PMID: 18492127. PMCID: PMC2561101. Michaelis-Menten equation with the impurity term and the Km / Vmax estimates: Results, 'Kinetics of maraviroc N-dealkylation in human liver microsomes', and Figure 2. Substrate-depletion intrinsic clearance, microsomal CYP content and fraction unbound in microsomes: Results, 'CLint estimates from HLM and rCYP'. Incubation design and bioanalytical precision: Materials and methods, 'Assays for maraviroc metabolism'. The statement that UK-408,027 formation is approximately 20% of the depletion intrinsic clearance is in the Discussion, second paragraph."
+  reference <- paste(
+    "Hyland R, Dickins M, Collins C, Jones H, Jones B. Maraviroc: in vitro",
+    "assessment of drug-drug interaction potential. Br J Clin Pharmacol.",
+    "2008;66(4):498-507. doi:10.1111/j.1365-2125.2008.03198.x. PMID: 18647303.",
+    "PMCID: PMC2561101. Michaelis-Menten equation with the impurity term and",
+    "the Km / Vmax estimates: Results, 'Kinetics of maraviroc N-dealkylation",
+    "in human liver microsomes', and Figure 2. Substrate-depletion intrinsic",
+    "clearance, microsomal CYP content and fraction unbound in microsomes:",
+    "Results, 'CLint estimates from HLM and rCYP'. Incubation design and",
+    "bioanalytical precision: Materials and methods, 'Assays for maraviroc",
+    "metabolism'. The statement that UK-408,027 formation is approximately 20%",
+    "of the depletion intrinsic clearance is in the Discussion, second",
+    "paragraph.",
+    sep = " "
+  )
   vignette <- "Hyland_2008_maraviroc_invitro"
   units <- list(time = "min", dosing = "uM (incubation concentration)", concentration = "uM")
 
@@ -58,7 +72,7 @@ Hyland_2008_maraviroc_hlm <- function() {
     km_cyp3a4 <- 21
     label("Michaelis constant for maraviroc N-dealkylation to UK-408,027 (uM)") # Results, 'Kinetics of maraviroc N-dealkylation in human liver microsomes'; Abstract; Figure 2
     vmax_cyp3a4 <- 0.45
-    label("Maximum velocity of UK-408,027 formation (pmol/pmol total CYP/min)") # Results, 'Kinetics of maraviroc N-dealkylation in human liver microsomes'; Abstract; Figure 2
+    label("Maximum velocity of UK-408,027 formation; total CYP (pmol/pmol/min)") # Results, 'Kinetics of maraviroc N-dealkylation in human liver microsomes'; Abstract; Figure 2
 
     # The paper's fitted equation carries an additive impurity term C * [S] that
     # absorbs a concentration-dependent UK-408,027 contaminant in the substrate.
@@ -68,15 +82,15 @@ Hyland_2008_maraviroc_hlm <- function() {
     # so the published equation's structure is preserved and a user who obtains
     # C can set it; see the vignette's Assumptions and deviations section.
     c_impurity <- fixed(0)
-    label("Impurity proportionality constant of the substrate contaminant, value not published (pmol/pmol total CYP/min per uM)") # Results, 'Kinetics of maraviroc N-dealkylation in human liver microsomes' (equation only)
+    label("Impurity proportionality constant of the substrate contaminant, value not published; total CYP (pmol/pmol/min/uM)") # Results, 'Kinetics of maraviroc N-dealkylation in human liver microsomes' (equation only)
 
     # --- Substrate-depletion intrinsic clearance ---
     clint <- 0.106
-    label("Maraviroc depletion intrinsic clearance, not corrected for microsomal binding (uL/min/pmol total CYP)") # Results, 'CLint estimates from HLM and rCYP'; Table 1 ('CLint (rhCYP3A4)' row reports the recombinant value; this is the HLM value quoted in the same paragraph) and the Table 2 footnote
+    label("Maraviroc depletion intrinsic clearance, not corrected for microsomal binding; total CYP (uL/min/pmol)") # Results, 'CLint estimates from HLM and rCYP'; Table 1 ('CLint (rhCYP3A4)' row reports the recombinant value; this is the HLM value quoted in the same paragraph) and the Table 2 footnote
 
     # --- Measured properties of the microsomal batch and of the incubation ---
     cyp_total <- fixed(330)
-    label("Total CYP content of the human liver microsome pool (pmol/mg protein)") # Results, 'CLint estimates from HLM and rCYP'
+    label("Total CYP content of the human liver microsome pool; per mg protein (pmol/mg)") # Results, 'CLint estimates from HLM and rCYP'
     fumic <- fixed(0.72)
     label("Fraction of maraviroc unbound in human liver microsomes, measured at 1.5 mg/mL protein (unitless)") # Results, 'CLint estimates from HLM and rCYP'
     prot_inc <- fixed(0.1)

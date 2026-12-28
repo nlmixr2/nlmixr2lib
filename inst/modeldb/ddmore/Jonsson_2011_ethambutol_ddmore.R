@@ -13,6 +13,7 @@ Jonsson_2011_ethambutol_ddmore <- function() {
   )
   vignette <- "Jonsson_2011_ethambutol_ddmore"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+  dosing <- "transit1"
   ddmore_id <- "DDMODEL00000220"
   replicate_of <- "inst/modeldb/specificDrugs/Jonsson_2011_ethambutol.R"
 
@@ -64,7 +65,7 @@ Jonsson_2011_ethambutol_ddmore <- function() {
     disease_state = "Adults with pulmonary tuberculosis. 12% HIV-positive (HIV is a within-cohort comorbidity rather than the primary indication).",
     dose_range = "Oral ethambutol 800-1500 mg daily, multiple-dose at steady state, combined with a standard antitubercular backbone.",
     regions = "South Africa (two centers).",
-    notes = "Population descriptors are reproduced from the DDMODEL00000220 RDF `model-has-description-long` abstract, which mirrors the Jonsson 2011 paper's Methods. Estimated baseline creatinine clearance 79 mL/min (range 23-150 mL/min); renal function was not retained as a PK covariate. The Jonsson 2011 publication itself is not on disk in this worktree, so the demographics here come from the RDF abstract rather than the paper's Table 1; see the validation vignette's Errata section for the full caveat list."
+    notes = "Population descriptors are reproduced from the DDMODEL00000220 RDF `model-has-description-long` abstract, which mirrors the Jonsson 2011 paper's Methods. Estimated baseline creatinine clearance 79 mL/min (range 23-150 mL/min); renal function was not retained as a PK covariate. The Jonsson 2011 publication itself was not available when this model was built, so the demographics here come from the RDF abstract rather than the paper's Table 1; see the validation vignette's Errata section for the full caveat list."
   )
 
   ini({
@@ -79,7 +80,7 @@ Jonsson_2011_ethambutol_ddmore <- function() {
     lmtt   <- log(0.789) ; label("Mean transit time through the absorption transit compartment, MTT (h)") # THETA(8) FINAL = 7.89E-01
 
     # HIV covariate effect on bioavailability. f(transit1) = 1 + e_hiv_pos_f * HIV_POS.
-    e_hiv_pos_f <- -0.154 ; label("HIV-positive multiplicative effect on bioavailability (fractional change)") # THETA(9) FINAL = -1.54E-01
+    e_hiv_pos_f <- -0.154 ; label("HIV-positive multiplicative effect on bioavailability (unitless)") # THETA(9) FINAL = -1.54E-01
 
     # Inter-individual variability (IIV). NONMEM `$OMEGA` diagonals (with V2, V3, Q
     # all `0 FIX` in the .mod, so no IIV is estimated on those parameters).

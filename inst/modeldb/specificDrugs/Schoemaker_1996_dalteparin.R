@@ -35,10 +35,13 @@ Schoemaker_1996_dalteparin <- function() {
     dosing = "IU",
     concentration = "IU/mL"
   )
+  dosing <- c("depot", "central")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
+  paper_specific_parameters <- c("li10")
+
   compartmentData <- list(
     depot = list(analyte = "dalteparin", units = "IU", specimen = "administration site", verified = FALSE),
     central = list(analyte = "dalteparin", units = "IU", specimen = "plasma", verified = FALSE)
@@ -76,7 +79,7 @@ Schoemaker_1996_dalteparin <- function() {
     notes = paste(
       "Baseline demographics are reported in the upstream Kroon 1993 abstract",
       "(reference [11] of Schoemaker 1996; Br J Clin Pharmacol 35:548P) which",
-      "was NOT on disk at extraction time. The Schoemaker 1996 paper itself",
+      "was not available when this model was built. The Schoemaker 1996 paper itself",
       "reports only that 12 subjects contributed to the cross-over study.",
       "The complex multi-route PK/PD fit was advanced in steps to ensure",
       "successful NONMEM convergence: first the IV data were analysed alone;",
@@ -129,26 +132,29 @@ Schoemaker_1996_dalteparin <- function() {
     lrbase_APTT <- log(30.2)
     label("Basal APTT level (s)")
     # Schoemaker 1996 Table 4: APTT0 = 30.2 s (s.e. 0.910; CV 10.6%)
-    lI10        <- log(0.0665)
+    li10        <- log(0.0665)
     label("Anti-Xa activity increment producing a 10% APTT increase (IU/mL)")
     # Schoemaker 1996 Table 4: I10 = 0.0665 IU/mL (s.e. 0.00439; CV 19.6%)
 
     # IIV. Schoemaker 1996 used the constant-coefficient-of-variation log-normal
-    # IIV model (their equation 6): theta_i = theta * exp(eta_i). The variance
-    # of each eta on the log-scale equals log(1 + CV^2). The paper reports IIV
-    # on CL (14.1%) and elimination t1/2E (8.3%) as independent etas in the
-    # (CL, t1/2E) parameterisation. Re-expressed in the (CL, Vc) parameterisation
-    # used here (Vc = CL * t1/2E / ln(2), so eta_lvc = eta_lcl + eta_lt12E with
-    # eta_lt12E independent of eta_lcl), the implied joint distribution is:
-    #   Var(eta_lcl) = log(1 + 0.141^2) = 0.01970
-    #   Var(eta_lvc) = Var(eta_lcl) + Var(eta_lt12E)
-    #                = 0.01970 + log(1 + 0.083^2) = 0.02657
-    #   Cov(eta_lcl, eta_lvc) = Var(eta_lcl) = 0.01970
-    # (Correlation = 0.861). This block-diagonal encoding preserves the paper's
+    # IIV model (their equation 6): theta_i = theta * exp(eta_i). Methods
+    # (pp. 284-285): linearisation of that model "results in a statistical
+    # model for which the square root of the estimated variances of the etas
+    # provides coefficients of variation (CVs) for inter-individual
+    # variability", so each variance is the square of the printed CV.
+    # The paper reports IIV on CL (14.1%) and t1/2E (8.3%) as independent
+    # etas in the (CL, t1/2E) parameterisation. Re-expressed in the (CL, Vc)
+    # parameterisation used here (Vc = CL * t1/2E / ln(2), so eta_lvc =
+    # eta_lcl + eta_lt12E with eta_lt12E independent of eta_lcl), the implied joint
+    # distribution is:
+    #   Var(eta_lcl) = 0.141^2 = 0.019881
+    #   Var(eta_lvc) = Var(eta_lcl) + Var(eta_lt12E) = 0.141^2 + 0.083^2 = 0.026770
+    #   Cov(eta_lcl, eta_lvc) = Var(eta_lcl) = 0.019881
+    # (Correlation = 0.862). This block encoding preserves the paper's
     # reported IIV on CL (14.1%) and t1/2E (8.3%) exactly: when sampled, the
-    # implied IIV on t1/2E = sqrt(Var(eta_lvc - eta_lcl)) = sqrt(0.00687) ~ 8.3%
-    # and IIV on CL = sqrt(0.01970) ~ 14.1%, matching Table 4.
-    etalcl + etalvc ~ c(0.01970, 0.01970, 0.02657)
+    # implied IIV on t1/2E = sqrt(Var(eta_lvc - eta_lcl)) = sqrt(0.006889) = 8.3%
+    # and IIV on CL = sqrt(0.019881) = 14.1%, matching Table 4.
+    etalcl + etalvc ~ c(0.141^2, 0.141^2, 0.141^2 + 0.083^2)
     # Schoemaker 1996 Table 4: CV(CL) = 14.1%, CV(t1/2E) = 8.3%
 
     # Absorption-rate IIV: Schoemaker 1996 Table 4 reports CV(t1/2A) = 0.0%
@@ -159,14 +165,14 @@ Schoemaker_1996_dalteparin <- function() {
     # No etalka entry is declared so the simulated population has a single
     # shared absorption-rate trajectory matching the paper's fixed-ka fit.
 
-    etalfdepot     ~ 0.1143
-    # Schoemaker 1996 Table 4: CV(F) = 34.8% -> log(1 + 0.348^2) = 0.1143
-    etalrbase      ~ 0.02719
-    # Schoemaker 1996 Table 4: CV(Base) = 16.6% -> log(1 + 0.166^2) = 0.02719
-    etalrbase_APTT ~ 0.01117
-    # Schoemaker 1996 Table 4: CV(APTT0) = 10.6% -> log(1 + 0.106^2) = 0.01117
-    etalI10        ~ 0.03770
-    # Schoemaker 1996 Table 4: CV(I10) = 19.6% -> log(1 + 0.196^2) = 0.03770
+    etalfdepot     ~ 0.348^2
+    # Schoemaker 1996 Table 4: CV(F) = 34.8%
+    etalrbase      ~ 0.166^2
+    # Schoemaker 1996 Table 4: CV(Base) = 16.6%
+    etalrbase_APTT ~ 0.106^2
+    # Schoemaker 1996 Table 4: CV(APTT0) = 10.6%
+    etali10        ~ 0.196^2
+    # Schoemaker 1996 Table 4: CV(I10) = 19.6%
 
     # Residual error. Schoemaker 1996 Table 4 reports two independent additive
     # (constant-variance, not constant-CV) residuals: one on anti-Xa activity
@@ -190,7 +196,7 @@ Schoemaker_1996_dalteparin <- function() {
     fdepot     <- exp(lfdepot + etalfdepot)
     rbase      <- exp(lrbase + etalrbase)
     rbase_APTT <- exp(lrbase_APTT + etalrbase_APTT)
-    I10        <- exp(lI10 + etalI10)
+    I10        <- exp(li10 + etali10)
 
     # Micro-constant.
     kel <- cl / vc

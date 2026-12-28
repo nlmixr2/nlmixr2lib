@@ -17,10 +17,11 @@ Nguyen_2026_linezolid <- function() {
     sep = " "
   )
   reference <- paste(
-    "Nguyen TA, Nguyen TP, Nguyen AT, Dinh LV, Nguyen HB, Vu HD, Nguyen TNB, Vu D, Fox GJ,",
-    "Alffenaar JWC, Stocker SL. Single Saliva Sample Linezolid Dosing for Multidrug-Resistant",
-    "Tuberculosis: A Population Pharmacokinetic Modelling of Plasma and Saliva.",
-    "Clin Pharmacokinet. 2026. doi:10.1007/s40262-026-01626-4",
+    "Nguyen TA, Nguyen TP, Nguyen AT, Dinh LV, Nguyen HB, Vu HD, Nguyen TNB,",
+    "Vu D, Fox GJ, Alffenaar JC, Stocker SL. Single Saliva Sample Linezolid",
+    "Dosing for Multidrug-Resistant Tuberculosis: A Population Pharmacokinetic",
+    "Modelling of Plasma and Saliva. Clin Pharmacokinet. 2026;65(5):719-730.",
+    "doi:10.1007/s40262-026-01626-4.",
     sep = " "
   )
   vignette <- "Nguyen_2026_linezolid"
@@ -302,8 +303,8 @@ Nguyen_2026_linezolid <- function() {
     #    steady-state ratio kin_saliva/(kout_saliva + kel_saliva) =
     #    4.93/(1.84 + 2.13) = 1.2418, against the independently reported
     #    "mean saliva-to-plasma ratio ... 1.27 (95% CI 1.09-1.44)"
-    #  (Discussion) -- agreement to 2%. ratified (sidecar
-    #    request-001 q2, 2026-09-02); see the vignette Errata.
+    #    (Discussion) -- agreement to 2%, which the maintainers accepted as
+    #    confirming the vc scaling; see the vignette Errata.
     Cc <- central / vc
     Csaliva <- saliva / vc
 

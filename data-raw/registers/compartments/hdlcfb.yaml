@@ -1,0 +1,14 @@
+names:
+- hdlcfb
+role: 'Percentage change in HDL-cholesterol from the patient''s own pre-treatment
+  value, `100 * (HDL(t) - HDL(0)) / HDL(0)`, used as the modelled endpoint of exposure-response
+  models that fit the percent change directly rather than the absolute concentration.
+  **Sign convention: POSITIVE for an HDL-C rise** (the intended effect of CETP inhibitors).
+  Algebraic output in the founding model (no ODE state).'
+example_models: Friedrich_2014_evacetrapib_hdl.R
+notes: Named under the library-wide `<state>cfb` change-from-baseline convention (see
+  `bcvacfb`); like `crcfb` it is a PERCENT change. Distinct from `hdl`, the absolute
+  HDL-C concentration output (mg/dL); a model of an absolute (mg/dL) change should
+  register a sibling rather than overload this name.
+gloss: canonical percentage change from baseline in HDL-cholesterol output
+section: Lab values and endogenous biomarker compartments

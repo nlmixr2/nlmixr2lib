@@ -20,10 +20,10 @@ Yu_2025_methotrexate <- function() {
     sep = " "
   )
   reference <- paste(
-    "Yu B, Wan Y, Mei K, Zhan D, Tang Q, Hu X, Ji W, Cai H (2025).",
-    "Population Pharmacokinetics and Covariate Analysis of Methotrexate in",
-    "Pediatric Acute Lymphoblastic Leukemia.",
-    "Drug Des Devel Ther 19:8473-8486. doi:10.2147/DDDT.S545368.",
+    "Yu B, Wan Y, Mei K, Zhan D, Tang Q, Hu X, Ji W, Cai H. Population",
+    "Pharmacokinetics and Covariate Analysis of Methotrexate in Pediatric",
+    "Acute Lymphoblastic Leukemia. Drug Des Devel Ther. 2025;19:8475-8488.",
+    "doi:10.2147/DDDT.S545368.",
     sep = " "
   )
   vignette <- "Yu_2025_methotrexate"
@@ -153,8 +153,8 @@ Yu_2025_methotrexate <- function() {
     #                     V2 (L)   = 7.23
     #
     # NOTE ON SOURCING: those five equations are embedded in the PDF as
-    # VECTOR GRAPHICS, not text. `pdftotext` and the preprocessed
-    # `_trimmed.md` both emit the bare stubs "If age >1 years old CL (L/h) ="
+    # VECTOR GRAPHICS, not text. `pdftotext` and other extractions of
+    # the PDF's text layer emit only the bare stubs "If age >1 years old CL (L/h) ="
     # with nothing after them, and the generic covariate forms (Eq. 1-2 on
     # p. 8477) are lost the same way. The equations above were read by
     # rendering p. 3 and p. 6 to PNG and reading them visually. Anyone

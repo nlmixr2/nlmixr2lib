@@ -47,11 +47,11 @@ bundle for `DDMODEL00000268` (scraped to
   text-extractable). Confirms the publication match: Stevens et
   al. 2012, J Pharmacokinet Pharmacodyn, doi:10.1007/s10928-012-9262-4.
 
-The Stevens 2012 publication itself is not on disk in this
-worktree, so the standard publication-figure replication and
+The Stevens 2012 publication itself was not available when this
+model was built, so the standard publication-figure replication and
 PKNCA-vs-published-NCA checks are out of scope. The validation in
-this vignette therefore follows the F.2 self-consistency and F.3
-mechanistic-sanity substitutes from the extraction skill.
+this vignette therefore uses the self-consistency and
+mechanistic-sanity checks that stand in for them.
 
 # Population
 
@@ -73,8 +73,8 @@ experimental cohorts feed the joint fit:
    `1 + e_studydd_bsl = 1 - 0.290 = 0.710` for this group).
 
 The PK structural parameters are fixed from a previously published
-rat remoxipride PK study (Westerhout et al. 2011,
-doi:10.1007/s11095-011-0395-8) and reproduced here verbatim from
+rat remoxipride PK study (Stevens et al. 2011, Drug Metab Dispos
+39(12):2275-2282, doi:10.1124/dmd.111.040782) and reproduced here verbatim from
 `THETA(3)..THETA(13)` `FIX` in the DDMORE control stream. The PD
 parameters (TH1, TH2, TH14-TH19) are estimated under an NWPRI
 prior on TH1 (prolactin elimination rate) and TH2 (remoxipride
@@ -100,7 +100,7 @@ comments in `inst/modeldb/ddmore/Stevens_2012_remoxipride.R`):
 | `lcl`                  | `fixed(log(1.12))`   | `Output_real_PK_rats.lst` line 1283, `TH3 FIX` (.mod L107: CL3 L/h) |
 | `lvc`                  | `fixed(log(0.0881))` | `.lst` L1283, `TH4 FIX` (.mod L108: V3 L/kg) |
 | `lq_brain`             | `fixed(log(0.700))`  | `.lst` L1283, `TH5 FIX` (.mod L109: Q4 plasma<->brain ECF) |
-| `lvbrain`              | `fixed(log(0.873))`  | `.lst` L1283, `TH6 FIX` (.mod L110: V4 brain ECF, L/kg) |
+| `lv_brain`              | `fixed(log(0.873))`  | `.lst` L1283, `TH6 FIX` (.mod L110: V4 brain ECF, L/kg) |
 | `lq`                   | `fixed(log(1.20))`   | `.lst` L1283, `TH7 FIX` (.mod L111: Q5 plasma<->peripheral) |
 | `lvp`                  | `fixed(log(0.417))`  | `.lst` L1283, `TH8 FIX` (.mod L112: V5 peripheral, L/kg) |
 | `lfk40`                | `fixed(log(0.302))`  | `.lst` L1283, `TH9 FIX` (.mod L113: K40 = FK40 * K30) |
@@ -110,13 +110,13 @@ comments in `inst/modeldb/ddmore/Stevens_2012_remoxipride.R`):
 | `lk24`                 | `fixed(log(0.0331))` | `.lst` L1283, `TH13 FIX` (.mod L117: K24 * 1000 = 33.1, divided by 1000 inside $PK) |
 | `lkel_prl` (= K70)     | `log(5.20)`          | `.lst` L1283, `TH1` (estimated under NWPRI; .mod L60) |
 | `lec50_prl`            | `log(0.0510)`        | `.lst` L1283, `TH2` (estimated under NWPRI; .mod L62) |
-| `lbsl`                 | `log(6.64)`          | `.lst` L1284, `TH14` (.mod L56: typical baseline plasma prolactin, single-dose study) |
+| `lrbase`                 | `log(6.64)`          | `.lst` L1284, `TH14` (.mod L56: typical baseline plasma prolactin, single-dose study) |
 | `lemax_prl`            | `log(17.5)`          | `.lst` L1284, `TH15` (.mod L61) |
 | `lstdm`                | `log(0.125)`         | `.lst` L1284, `TH16` (.mod L63: positive-feedback synthesis-stimulation slope) |
 | `e_studydd_bsl`        | `-0.290`             | `.lst` L1284, `TH17` (.mod L56: TBSL = THETA(14) * (1 + THETA(17) * STDY)) |
 | `lk_release` (= K67)   | `log(0.740)`         | `.lst` L1284, `TH18` (.mod L59: lactotroph->plasma release rate) |
 | `gamma_prl`            | `fixed(1.00)`        | `.lst` L1284, `TH19 FIX` (.mod L64: Hill coefficient on the brain-ECF remoxipride stimulation term) |
-| `etalbsl`              | `~ 0.0465`           | `.lst` line 1294, `OMEGA(1,1)` (log-scale variance on baseline prolactin; the .mod also fixes OMEGA(2,2) and OMEGA(3,3) to zero) |
+| `etalrbase`              | `~ 0.0465`           | `.lst` line 1294, `OMEGA(1,1)` (log-scale variance on baseline prolactin; the .mod also fixes OMEGA(2,2) and OMEGA(3,3) to zero) |
 | `propSd`               | `sqrt(0.0780)`       | `.lst` L1310, `SIGMA(1,1)` (proportional residual; .mod L143) |
 | `addSd`                | `sqrt(6.62)`         | `.lst` L1313, `SIGMA(2,2)` (additive residual on prolactin in ug/L; .mod L144) |
 | `d/dt(depot) = -ka * depot` | n/a              | `.mod` `$DES` L75 (DADT(1)) |
@@ -148,12 +148,13 @@ implementation.
 
 This bundle ships a simulated dataset (`Simulated_PK_rats.csv`) and
 a re-fit listing (`Output_simulated_PK_rats.lst`) but the linked
-publication is not on disk. Following
-`references/ddmore-source.md` Section  "Validation strategy by model type"
-(decision tree -> no PKNCA -> mechanistic / endogenous -> F.2 + F.3
-substitutes), this vignette validates by:
+publication was not available when this model was built. Following
+the package's validation strategy for DDMORE bundles (no PKNCA
+comparison is possible for a mechanistic / endogenous model, so the
+self-consistency and mechanistic-sanity checks stand in), this vignette
+validates by:
 
-1. **Steady-state hold (F.1 / endogenous-validation).** With no
+1. **Steady-state hold (the closed-form check for an endogenous model).** With no
    drug administration, the lactotroph and plasma-prolactin states
    must stay at their analytic baselines. The .mod sets
    `A_0(6) = BSL * K70 / K67` and `A_0(7) = BSL` so the system is
@@ -166,7 +167,7 @@ substitutes), this vignette validates by:
    rising above baseline, peaking, and decaying back as the brain
    ECF clears. A larger dose must produce a larger (and longer-
    lasting) response.
-3. **F.2 self-consistency against the bundle's simulated dataset.**
+3. **Self-consistency against the bundle's simulated dataset.**
    Re-simulate the bundle's typical-value trajectory at the
    conditions present in `Simulated_PK_rats.csv` (rat 304:
    3.8 mg/kg IV at `t = 0` and `t = 4` h, `STUD = 3`,
@@ -313,7 +314,7 @@ knitr::kable(
 )
 ```
 
-# 3. F.2 self-consistency vs. the bundle's simulated dataset
+# 3. Self-consistency vs. the bundle's simulated dataset
 
 Re-simulate the bundle's typical-value trajectory at the same
 dosing conditions used by the first rat in
@@ -373,7 +374,7 @@ ggplot() +
     x = "Time (h)",
     y = "Plasma prolactin (ug/L)",
     title = paste(
-      "F.2 self-consistency: simulated typical-value trajectory",
+      "Self-consistency: simulated typical-value trajectory",
       "(blue line) vs observed DV (red dots) for rat 304 from",
       "Simulated_PK_rats.csv"
     ),
@@ -414,7 +415,7 @@ purely a function of the additive-error noise model.
 - **Preclinical (rat-only) implementation.** Stevens et al. 2012
   also developed an allometrically scaled human projection of the
   prolactin pool model. Only the rat-fitted parameters (with PK
-  fixed from Westerhout 2011) are encoded here; the human-scaled
+  fixed from Stevens 2011) are encoded here; the human-scaled
   parameters are not. Users wanting to simulate the human
   projection should not load this model.
 - **Non-canonical compartment names.** `depot_brain`, `brain_csf`,
@@ -453,9 +454,9 @@ purely a function of the additive-error noise model.
   Emax driver is dimensionally consistent inside the model. Users
   comparing brain-ECF concentrations against absolute mg/L values
   in the literature should multiply by body weight (in kg).
-- **No publication on disk.** The Stevens 2012 paper itself is
-  paywalled (J Pharmacokinet Pharmacodyn) and is not in the
-  worktree. The DDMORE specification document confirms the
+- **No publication available.** The Stevens 2012 paper itself is
+  paywalled (J Pharmacokinet Pharmacodyn) and was not available when
+  this model was built. The DDMORE specification document confirms the
   publication match (title, authors, journal, DOI in the
   document's reference block) but stores parameter tables as
   embedded MS Equation 3.0 OLE objects that are not text-

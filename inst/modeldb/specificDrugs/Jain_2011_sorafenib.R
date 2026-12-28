@@ -16,6 +16,11 @@ Jain_2011_sorafenib <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c(
+    "fent",
+    "ltprime"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "sorafenib", units = "mg", specimen = "administration site", verified = FALSE),
     transit1 = list(analyte = "sorafenib", units = "mg", specimen = "administration site", verified = FALSE),
@@ -120,9 +125,9 @@ Jain_2011_sorafenib <- function() {
     # Structural parameters - reference values for an 80 kg patient (Table 3, p. 300).
     # The paper estimates apparent clearance CL/F and apparent central volume V/F
     # because sorafenib is dosed orally and absolute bioavailability is unknown.
-    lmtt    <- log(1.98);  label("Mean absorption transit time MAT (h); ka = 5/MAT")            # Table 3 MAT = 1.98 h (CI 1.75-2.25 h)
+    lmtt    <- log(1.98);  label("Mean absorption transit time MAT; ka = 5/MAT (h)")            # Table 3 MAT = 1.98 h (CI 1.75-2.25 h)
     lcl     <- log(8.13);  label("Apparent clearance CL/F (L/h)")                                # Table 3 CL/F = 8.13 L/h (CI 6.98-10.7 L/h)
-    lvc     <- log(213);   label("Apparent central volume V/F (L) at WT = 80 kg")                # Table 3 V/F = 213 L (CI 196-232 L)
+    lvc     <- log(213);   label("Apparent central volume V/F at WT = 80 kg (L)")                # Table 3 V/F = 213 L (CI 196-232 L)
     lkehc   <- log(0.857); label("EHC release rate constant kEhc (1/h)")                         # Table 3 kEhc = 0.857 1/h (CI 0.478-1.26)
     ltprime <- log(6.13);  label("Gallbladder-emptying onset time t' (h)")                       # Table 3 t' = 6.13 h (CI 5.78-7.34)
     fent    <- 0.498;      label("Fraction of dose undergoing enterohepatic recycling (unitless)") # Table 3 Fent = 0.498 (CI 0.464-0.498); derived in-paper as Fent = 1/(1 + Ferts) with the estimated logit-scale parameter Ferts (Table 3 footnote)
@@ -131,7 +136,7 @@ Jain_2011_sorafenib <- function() {
     # "Baseline bodyweight was found to be a statistically significant
     # covariate for V/F and was modelled as a power function with the exponent
     # fixed to 1"). Reference weight 80 kg (cohort median).
-    e_wt_vc <- fixed(1.0); label("Allometric exponent on V/F")                            # Results p. 300 ("exponent fixed to 1")
+    e_wt_vc <- fixed(1.0); label("Allometric exponent on V/F (unitless)")                            # Results p. 300 ("exponent fixed to 1")
 
     # Inter-individual variability. Paper-reported %CV translates to log-scale
     # variance via omega^2 = log(1 + CV^2). IIV on CL/F and V/F are reported
@@ -139,7 +144,7 @@ Jain_2011_sorafenib <- function() {
     #
     #   CL/F IIV 18.0% -> log(1 + 0.180^2)  = 0.0319
     #   V/F  IIV 68.7% -> log(1 + 0.687^2)  = 0.3866
-    #   ka   IIV 61.9% -> log(1 + 0.619^2)  = 0.3240
+    #   ka   IIV 61.9% -> log(1 + 0.619^2)  = 0.3244
     #   cov(CL,V) = r * sqrt(omega^2_CL) * sqrt(omega^2_V)
     #             = 0.778 * sqrt(0.0319) * sqrt(0.3866) = 0.0864
     #
@@ -148,7 +153,7 @@ Jain_2011_sorafenib <- function() {
     # so the same variance applies whether the model parameterises MAT or ka.
     etalcl + etalvc ~ c(0.0319,
                         0.0864, 0.3866)                                                          # Table 3 IIV CL/F = 18.0%, IIV V/F = 68.7%, correlation 0.778
-    etalmtt ~ 0.3240                                                                              # Table 3 IIV ka = 61.9% (variance equal on the log MAT scale)
+    etalmtt ~ log(1 + 0.619^2)  # Table 3 IIV ka = 61.9% (variance equal on the log MAT scale)
 
     # Residual error - combined additive + proportional, as reported in
     # equation (1) on p. 297. The paper's log-scale form

@@ -49,10 +49,10 @@ Rekic_2011_atazanavir <- function() {
     # Pharmacodynamic Model Building').
     # ====================================================================
     ltlag <- fixed(log(0.96))
-    label("Absorption lag time of atazanavir (h; from Colombo 2006, ref 27)")  # Rekic 2011 Table I PK row: Lag time = 0.96 h, footnote a 'Fixed according to (27)'
+    label("Absorption lag time of atazanavir; from Colombo 2006, ref 27 (h)")  # Rekic 2011 Table I PK row: Lag time = 0.96 h, footnote a 'Fixed according to (27)'
 
     lka <- fixed(log(3.4))
-    label("First-order absorption rate constant of atazanavir (1/h; from Colombo 2006, ref 27)")  # Rekic 2011 Table I PK row: ka = 3.4 1/h, footnote a 'Fixed according to (27)'
+    label("First-order absorption rate constant of atazanavir; from Colombo 2006, ref 27 (1/h)")  # Rekic 2011 Table I PK row: ka = 3.4 1/h, footnote a 'Fixed according to (27)'
 
     lvc <- log(93.6)
     label("Apparent central volume of distribution V/F of atazanavir at the reference 70 kg subject (L)")  # Rekic 2011 Table I PK row: V/F = 93.6 L (95% CI 62-125), RSE not reported
@@ -65,9 +65,9 @@ Rekic_2011_atazanavir <- function() {
     # priori set to 0.75 for clearance (CL/F) and to 1 for volume of
     # distribution (V/F)').
     e_wt_cl <- fixed(0.75)
-    label("Allometric exponent on CL/F (unitless; a priori)")  # Rekic 2011 Methods 'Pharmacokinetic and Pharmacodynamic Model Building': "scaling factor was a priori set to 0.75 for clearance (CL/F)"
+    label("Allometric exponent on CL/F; a priori (unitless)")  # Rekic 2011 Methods 'Pharmacokinetic and Pharmacodynamic Model Building': "scaling factor was a priori set to 0.75 for clearance (CL/F)"
     e_wt_vc <- fixed(1)
-    label("Allometric exponent on V/F (unitless; a priori)")   # Rekic 2011 Methods 'Pharmacokinetic and Pharmacodynamic Model Building': "and to 1 for volume of distribution (V/F)"
+    label("Allometric exponent on V/F; a priori (unitless)")   # Rekic 2011 Methods 'Pharmacokinetic and Pharmacodynamic Model Building': "and to 1 for volume of distribution (V/F)"
 
     # IIV on the PK parameters. Rekic 2011 Table I reports between-subject
     # variability as CV%; convert to log-scale variance via omega^2 =
@@ -103,7 +103,7 @@ Rekic_2011_atazanavir <- function() {
     label("First-order bilirubin elimination rate constant kout (1/h)")  # Rekic 2011 Table I PD row, kout: 0.420 1/h (95% CI 0.36-0.48); uninhibited half-life ln(2)/0.420 = 1.65 h matches Rekic 2011 Results "Uninhibited, bilirubin displayed a half-life of 1.64 h"
 
     logitimax_bilirubin <- qlogis(0.910)
-    label("Logit of maximum fractional inhibition Imax of bilirubin elimination by atazanavir (unitless; bounded to [0,1])")  # Rekic 2011 Table I PD row, Imax: 91.0% (95% CI 87-94%); logit transform enforces the paper-stated 0 <= Imax <= 1 constraint
+    label("Logit of maximum fractional inhibition Imax of bilirubin elimination by atazanavir; bounded to [0,1] (unitless)")  # Rekic 2011 Table I PD row, Imax: 91.0% (95% CI 87-94%); logit transform enforces the paper-stated 0 <= Imax <= 1 constraint
 
     lic50_bilirubin <- log(0.300)
     label("Atazanavir concentration resulting in half-maximal Imax inhibition of bilirubin kout (umol/L)")  # Rekic 2011 Table I PD row, IC50: 0.300 umol/L (95% CI 0.24-0.37)

@@ -70,7 +70,7 @@ registered MYF3001 myelofibrosis dose is 9.4 mg/kg once every 3 weeks.
 Baseline spleen volume was available only from patients with myelofibrosis
 (Study MYF2001) per Results, 'Patient characteristics at baseline'; the
 MF-cohort median spleen volume of 3010 cm^3 (Figure 4 caption) is the
-covariate-effect anchor for the `SPLV` power term on `Bmax`. The 374 of 4375
+covariate-effect anchor for the `ORGVOL_SPLEEN` power term on `Bmax`. The 374 of 4375
 plasma observations (8.55%) below the limit of quantification were handled by
 the Beal 2001 M3 method.
 
@@ -157,7 +157,7 @@ make_imetelstat_cohort <- function(n,
     SEXF   = sexf,
     DIS_MF = as.integer(is_mf),
     DIS_MM = 0L,
-    SPLV   = if (is_mf) 3010 else 3010,  # SPLV is gated by DIS_MF in the model
+    ORGVOL_SPLEEN   = if (is_mf) 3010 else 3010,  # SPLV is gated by DIS_MF in the model
     DOSE   = amt_umol,
     amt_umol = amt_umol
   )
@@ -195,7 +195,7 @@ make_imetelstat_cohort <- function(n,
   bind_rows(dose_df, obs_df) |>
     dplyr::arrange(id, time, dplyr::desc(evid)) |>
     dplyr::select(id, time, evid, amt, cmt, rate,
-                  WT, SEXF, DIS_MF, DIS_MM, SPLV, DOSE)
+                  WT, SEXF, DIS_MF, DIS_MM, ORGVOL_SPLEEN, DOSE)
 }
 
 lrmds_events <- make_imetelstat_cohort(
@@ -298,7 +298,7 @@ build_sex_events <- function(sexf_value, id_value) {
   ev$SEXF   <- sexf_value
   ev$DIS_MF <- 0L
   ev$DIS_MM <- 0L
-  ev$SPLV   <- 3010
+  ev$ORGVOL_SPLEEN   <- 3010
   ev$DOSE   <- dose_umol_sex
   ev$id     <- id_value
   ev$sex    <- ifelse(sexf_value == 1L, "Female", "Male")
@@ -453,18 +453,18 @@ knitr::kable(
 
 - **No supplement Figure S1 / S2 covariate-pairwise screen.** The paper's
   supplement Figures S1 and S2 (scatter and box plots of pairwise covariate
-  correlations) are not on disk in zip form and were not used to gate the
-  extraction; the final-model covariates retained after backward elimination
-  are those reported in Table 2 and reproduced here.
+  correlations) were not available when this model was built; the final-model
+  covariates retained after backward elimination are those reported in Table 2
+  and reproduced here.
 
 - **Population body-weight distribution.** The published Table S1 (full
-  baseline-demographics table) was not on disk in zip form; the virtual
-  cohort uses a normal weight distribution centred at the main-paper mean
-  (77.2 kg) with a standard deviation chosen to span the published 44.0-161
-  kg range. This is conservative for the cycle-1 NCA comparison because the
-  allometric weight scaling on CL and Vc, plus the dose-on-CL effect at
-  fixed mg/kg dosing, are not strongly sensitive to the exact weight
-  distribution.
+  baseline-demographics table) was not available when this model was built;
+  the virtual cohort uses a normal weight distribution centred at the
+  main-paper mean (77.2 kg) with a standard deviation chosen to span the
+  published 44.0-161 kg range. This is conservative for the cycle-1 NCA
+  comparison because the allometric weight scaling on CL and Vc, plus the
+  dose-on-CL effect at fixed mg/kg dosing, are not strongly sensitive to the
+  exact weight distribution.
 
 - **Reference-disease group.** The reference disease group for the
   malignancy-effect coefficients on CL, Vc, and Bmax is "solid tumors and
