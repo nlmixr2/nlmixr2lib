@@ -1,0 +1,391 @@
+---
+title: "Flunixin in goats (Graves 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Flunixin in goats (Graves 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Graves_2020_flunixin_goat"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Graves_2020_flunixin_goat"))$description`
+* Article: [Transl Anim Sci 4(4):txaa198 (doi:10.1093/tas/txaa198)](https://doi.org/10.1093/tas/txaa198)
+
+Graves 2020 studied flunixin meglumine in young male goats in two experiments.
+Experiment 1 compared a single 2.2 mg/kg intravenous dose (n = 6) with a single
+3.3 mg/kg transdermal pour-on dose (n = 6); experiment 2 tested whether the
+transdermal product mitigated pain after castration. Only the intravenous data
+were fitted with a compartmental model: each goat's profile was fitted with the
+biexponential
+
+$$C_p = A e^{-\alpha t} + B e^{-\beta t}$$
+
+in Phoenix 7.0 with 1/Yhat^2 weighting, and Table 1 lists A, B, alpha and beta
+for every goat together with their means. The transdermal data were analysed
+non-compartmentally only (Table 2). The packaged model is the two-compartment
+IV-bolus model whose solution is the Table 1 mean biexponential.
+
+# Population
+
+Eighteen intact male mixed-breed goats (26.4 +/- 1.6 kg, mean age about 6
+months) were bought for the study in May-June 2019, examined, given
+metaphylactic tulathromycin, dewormed and kept on pasture for two weeks.
+Twelve of them took part in experiment 1. The six IV goats (61, 63, 66, 67, 68,
+70) received 2.2 mg/kg flunixin meglumine into the left jugular vein; blood was
+drawn from a right jugular catheter at 0, 3, 5, 10, 15 and 30 min and 1, 2, 4,
+8, 12, 24, 36, 48, 60, 72, 84 and 96 h. Plasma flunixin was measured by
+reversed-phase HPLC-UV with a 5 ng/mL lower limit of quantification; the IV
+profiles were quantifiable to 36 h (Figure 2A).
+
+The same information is available programmatically via the model's
+`population` metadata.
+
+# Source trace
+
+Per-parameter origins are recorded as in-file comments next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Graves_2020_flunixin_goat.R`.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| A, B (ug/mL) | 34.66, 2.00 | Table 1, Mean column |
+| alpha, beta (1/h) | 2.54, 0.20 | Table 1, Mean column |
+| `vc` (L/kg) | 0.0600109 | derived: Dose / (A + B), Dose = 2.2 mg/kg (Methods) |
+| `cl` (L/h/kg) | 0.0930403 | derived: Dose alpha beta / (A beta + B alpha) |
+| `q` (L/h/kg) | 0.0517265 | derived: k12 V1, k12 = alpha + beta - k21 - kel |
+| `vp` (L/kg) | 0.157866 | derived: V1 k12 / k21, k21 = (A beta + B alpha) / (A + B) |
+| `propSd` | 0 (fixed) | not reported (individual fits weighted 1/Yhat^2, Methods) |
+| `d/dt(central)`, `d/dt(peripheral1)` | n/a | two-compartment model, Methods ("Biexponential equations for a two-compartment model") |
+| `Cc = central / vc` | n/a | mg/kg over L/kg gives mg/L = ug/mL, the unit of Table 1 and Figure 2 |
+
+The paper prints no compartmental volumes or clearances, so the four
+structural parameters are computed from the four mean coefficients with the
+standard IV-bolus macro-to-micro identities. The first check below confirms
+that the packaged model reproduces the mean biexponential.
+
+# Simulation
+
+The model has no between-subject variability or residual error, so one typical
+goat is simulated after the 2.2 mg/kg IV bolus.
+
+```{r simulate}
+mod <- readModelDb("Graves_2020_flunixin_goat")
+
+dose_iv <- 2.2
+times <- sort(unique(c(seq(0, 2, by = 1 / 60), seq(2, 48, by = 0.1))))
+
+ev <- rxode2::et(amt = dose_iv, cmt = "central") |>
+  rxode2::et(times, cmt = "central")
+sim <- rxode2::rxSolve(mod, ev, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame() |>
+  dplyr::mutate(id = 1L, treatment = "IV")
+```
+
+## Check against the Table 1 mean biexponential
+
+The closed form below uses the printed Table 1 means directly, and the model
+uses the micro-constants computed from them (stored to six significant
+figures), so the difference is rounding and integration error only and a
+tight bound is appropriate.
+
+```{r closed-form}
+tab1_mean <- c(A = 34.66, B = 2.00, alpha = 2.54, beta = 0.20)
+cf <- tab1_mean[["A"]] * exp(-tab1_mean[["alpha"]] * sim$time) +
+  tab1_mean[["B"]] * exp(-tab1_mean[["beta"]] * sim$time)
+# Error relative to the peak; by 48 h the concentration is ~1e-4 ug/mL.
+rel_err <- max(abs(sim$Cc - cf)) / max(cf)
+rel_err
+# Measured about 2e-7, set by the six-significant-figure storage of the
+# derived parameters; a mis-transcribed coefficient gives errors of percent.
+stopifnot(rel_err < 1e-5)
+```
+
+# Replicate published figures
+
+## Figure 2A: single 2.2 mg/kg IV dose
+
+Figure 2A plots the observed mean +/- SD of the six goats. The points below
+were read approximately off the figure by the maintainers and are shown for
+orientation; they were not used to set any parameter. Thin grey lines are the
+individual goats' fitted biexponentials from Table 1.
+
+```{r figure-2a, fig.width = 6, fig.height = 4}
+fig2a <- tibble::tribble(
+  ~time, ~Cc,
+  0.05, 33, 0.5, 11, 1, 5.2, 2, 1.4, 4, 0.85, 8, 0.6,
+  12, 0.25, 24, 0.038, 36, 0.009
+)
+
+tab1_goats <- tibble::tribble(
+  ~goat, ~A, ~B, ~alpha, ~beta, ~auc_nca,
+  "61", 34.01, 1.13, 2.11, 0.15, 25.09,
+  "63", 25.12, 2.17, 2.03, 0.20, 24.61,
+  "66", 36.02, 1.99, 2.41, 0.17, 28.40,
+  "67", 41.52, 2.32, 2.54, 0.15, 35.45,
+  "68", 37.80, 1.28, 3.60, 0.37, 14.91,
+  "70", 33.52, 3.11, 2.58, 0.16, 33.96
+)
+goat_curves <- tidyr::expand_grid(tab1_goats, time = seq(0, 36, by = 0.05)) |>
+  dplyr::mutate(Cc = A * exp(-alpha * time) + B * exp(-beta * time))
+
+sim |>
+  dplyr::filter(time <= 36) |>
+  ggplot(aes(time, Cc)) +
+  geom_line(
+    data = goat_curves, aes(group = goat),
+    colour = "grey70", linewidth = 0.3
+  ) +
+  geom_line(colour = "steelblue", linewidth = 0.8) +
+  geom_point(data = fig2a, shape = 1, size = 2) +
+  scale_y_log10() +
+  coord_cartesian(ylim = c(0.001, 100)) +
+  labs(
+    x = "Time (h)", y = "Flunixin (ug/mL)",
+    title = "Figure 2A - typical-value profile after 2.2 mg/kg IV",
+    caption = paste(
+      "Replicates Figure 2A of Graves 2020. Blue: model; grey: per-goat",
+      "Table 1 biexponentials; open circles: observed means read off the figure."
+    )
+  )
+
+pick <- function(t) sim$Cc[which.min(abs(sim$time - t))]
+fig2a$model <- vapply(fig2a$time, pick, numeric(1))
+fig2a$pct_diff <- 100 * (fig2a$model / fig2a$Cc - 1)
+knitr::kable(
+  fig2a |>
+    dplyr::rename(
+      "Time (h)" = time, "Figure 2A (ug/mL)" = Cc,
+      "Model (ug/mL)" = model, "Difference (%)" = pct_diff
+    ),
+  digits = c(2, 3, 3, 0),
+  caption = "Model vs. observed means read off Figure 2A of Graves 2020."
+)
+# Distribution phase and early elimination (to 4 h): the typical curve runs
+# through the observed means within reading error.
+stopifnot(max(abs(fig2a$pct_diff[fig2a$time <= 4])) < 25)
+```
+
+The typical curve follows the observed means through the distribution phase
+and the first 4 h. From 8 h onward it falls below them: an arithmetic mean of
+concentrations is dominated by the goats that clear slowest (goats 61, 67 and
+70, with beta of 0.15-0.16 1/h, are the grey curves on top), whereas the mean
+beta of 0.20 1/h is pulled up by goat 68 (0.37 1/h). This is the usual gap
+between a typical-parameter curve and a mean-concentration curve, not a misfit.
+
+# PKNCA validation
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::arrange(id, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_df <- data.frame(id = 1L, time = 0, amt = dose_iv, treatment = "IV")
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df, amt ~ time | treatment + id,
+  route = "intravascular"
+)
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  c0 = TRUE, aucinf.obs = TRUE, half.life = TRUE,
+  cl.obs = TRUE, vss.obs = TRUE, mrt.obs = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against published NCA
+
+Table 1 reports the IV non-compartmental results as the arithmetic mean of the
+six goats. Clearance is converted from mL/h/kg to L/h/kg and Vdss from mL/kg
+to L/kg. The table helper labels clearance and Vss as CL/F and Vss/F; for this
+IV dose F = 1.
+
+```{r nca-compare}
+published <- tibble::tibble(
+  treatment = "IV",
+  aucinf.obs = 27.07,
+  half.life = 3.79,
+  cl.obs = 88.16 / 1000,
+  vss.obs = 203 / 1000,
+  mrt.obs = 2.58
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(
+    aucinf.obs = "h*ug/mL", half.life = "h",
+    cl.obs = "L/h/kg", vss.obs = "L/kg", mrt.obs = "h"
+  ),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "Simulated typical goat vs. published means (Graves 2020 Table 1). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r")
+)
+
+nca_val <- function(p) {
+  r <- as.data.frame(nca_res$result)
+  r$PPORRES[r$PPTESTCD == p]
+}
+pct <- function(sim_val, ref) 100 * (sim_val / ref - 1)
+nca_pct <- c(
+  auc = pct(nca_val("aucinf.obs"), 27.07),
+  half_life = pct(nca_val("half.life"), 3.79),
+  cl = pct(nca_val("cl.obs"), 0.08816),
+  vss = pct(nca_val("vss.obs"), 0.203),
+  mrt = pct(nca_val("mrt.obs"), 2.58)
+)
+round(nca_pct, 1)
+# Deterministic typical-value solve. A mis-transcribed coefficient, dose or
+# unit moves these by tens of percent or orders of magnitude; the residual
+# gaps are explained in the next section.
+stopifnot(max(abs(nca_pct)) < 15)
+
+# C0: the model's is A + B of the Table 1 mean coefficients. Table 1's mean
+# NCA C0 is compared with its median because goat 67 (122.86 ug/mL) skews the
+# mean of 50.74 ug/mL.
+tab1_c0 <- c(43.33, 33.17, 37.54, 122.86, 35.25, 32.31)
+c0_check <- c(
+  model = nca_val("c0"), table1_mean = mean(tab1_c0),
+  table1_median = median(tab1_c0)
+)
+round(c0_check, 2)
+stopifnot(
+  abs(c0_check[["model"]] / 36.66 - 1) < 1e-3,
+  abs(c0_check[["table1_mean"]] - 50.74) < 0.01,
+  abs(c0_check[["model"]] / c0_check[["table1_median"]] - 1) < 0.05
+)
+```
+
+The typical goat reproduces the published clearance (+6%), Vdss (+7%),
+half-life and MRT (about -9%) and AUC0-inf (-13%). Its C0 of 36.66 ug/mL
+(A + B of the mean coefficients) is 28% below Table 1's mean C0 of 50.74
+ug/mL, but within 1% of the median of the six goats (36.4 ug/mL): goat 67's
+C0 of 122.86 ug/mL, against 32-43 ug/mL in the other five, inflates the mean.
+
+## Why the typical AUC is below the Table 1 mean
+
+Two separate effects add up to the -13% AUC gap, and both can be seen in the
+paper's own numbers.
+
+```{r auc-gap}
+tab1_goats <- tab1_goats |>
+  dplyr::mutate(
+    auc_biexp = A / alpha + B / beta,
+    ratio = auc_biexp / auc_nca
+  )
+knitr::kable(
+  tab1_goats |>
+    dplyr::select(goat, auc_biexp, auc_nca, ratio) |>
+    dplyr::rename(
+      "Goat" = goat, "A/alpha + B/beta (h*ug/mL)" = auc_biexp,
+      "NCA AUC0-inf (h*ug/mL)" = auc_nca, "Ratio" = ratio
+    ),
+  digits = 2,
+  caption = "Per-goat AUC of the fitted biexponential vs. the NCA AUC0-inf of Table 1."
+)
+auc_summary <- c(
+  mean_nca = mean(tab1_goats$auc_nca),
+  mean_biexp = mean(tab1_goats$auc_biexp),
+  biexp_of_means = 34.66 / 2.54 + 2.00 / 0.20
+)
+round(auc_summary, 2)
+# Every goat's fitted curve has a smaller area than its NCA AUC, by 4.5-10%.
+stopifnot(all(tab1_goats$ratio > 0.85 & tab1_goats$ratio < 1))
+```
+
+First, each goat's fitted biexponential has 4.5-10% less area than its NCA
+AUC0-inf (the NCA back-extrapolates C0 above A + B, and the printed beta values
+are rounded to two decimals). Second, the AUC of the mean coefficients
+(23.65 h*ug/mL) is below the mean of the per-goat AUCs (25.29 h*ug/mL),
+because AUC is a non-linear function of A, B, alpha and beta. Neither is a
+transcription problem; the model is exactly the published mean curve.
+
+# Transdermal route: why it is not modelled
+
+Graves 2020 analysed the 3.3 mg/kg transdermal arm non-compartmentally only
+and reported neither a bioavailability nor an absorption model. A first-order
+absorption input can be derived from Table 1 and Table 2 (bioavailability as
+the dose-normalised NCA AUC ratio, absorption rate as one over the mean
+absorption time MRT(TD) - MRT(IV)), but it does not describe the data, as the
+check below shows. It is therefore not packaged.
+
+```{r transdermal}
+F_td <- (14.36 / 3.3) / (27.07 / 2.2)
+ka_td <- 1 / (11.84 - 2.58)
+# Closed-form two-compartment solution with first-order absorption, using the
+# Table 1 mean alpha, beta and the k21 and V1 implied by them.
+k21 <- (34.66 * 0.20 + 2.00 * 2.54) / 36.66
+v1 <- 2.2 / 36.66
+td_conc <- function(t, dose = 3.3) {
+  al <- 2.54
+  be <- 0.20
+  F_td * dose * ka_td / v1 * (
+    (k21 - al) / ((ka_td - al) * (be - al)) * exp(-al * t) +
+      (k21 - be) / ((ka_td - be) * (al - be)) * exp(-be * t) +
+      (k21 - ka_td) / ((al - ka_td) * (be - ka_td)) * exp(-ka_td * t)
+  )
+}
+t_td <- seq(0, 96, by = 0.01)
+c_td <- td_conc(t_td)
+td_check <- c(
+  F = F_td, ka = ka_td,
+  Cmax = max(c_td), Tmax = t_td[which.max(c_td)],
+  C8_over_Cmax = td_conc(8) / max(c_td)
+)
+round(td_check, 3)
+# Table 2: Tmax 5.5 +/- 2.9 h (individual Tmax 1-8 h, median 6 h), and
+# Figure 2B shows a plateau of about 0.7-0.95 ug/mL from 1 to 8 h. A
+# first-order input peaks at about 2 h and has fallen by a quarter by 8 h.
+stopifnot(td_check[["Tmax"]] < 3, td_conc(8) < 0.8 * max(c_td))
+```
+
+The derived input gives F of about 0.35 and ka of about 0.11 1/h, and its
+Tmax of about 2 h is well short of the published 5.5 h. The transdermal
+profile in Figure 2B rises within minutes and then stays nearly flat from 1 to
+8 h before declining, a shape a single first-order input cannot reproduce.
+
+# Assumptions and deviations
+
+- **Parameter set.** The packaged clearance and volumes are computed from the
+  Table 1 means of A, B, alpha and beta, so the model reproduces the published
+  mean biexponential exactly. The means of per-goat micro-constants (or their
+  geometric means) would give slightly different values (for example a
+  clearance of 0.094 or 0.090 L/h/kg rather than 0.093); the printed
+  coefficients were preferred because they need no back-calculation from
+  rounded per-goat values.
+- **Per-kg parameters.** Volumes and clearances are per kg body weight and
+  doses are in mg/kg, so no body-weight covariate is needed.
+- **No IIV or residual error.** Only individual fits were reported, so no
+  between-subject variability is encoded and the proportional residual SD
+  (matching the 1/Yhat^2 weighting) is fixed at zero. The per-goat Table 1
+  values show the between-goat spread: goat 68 cleared flunixin about twice as
+  fast as the others.
+- **Transdermal route not modelled.** See the section above; the transdermal
+  NCA results are kept in the model's `population$notes`.
+- **Half-life in the Discussion.** The Discussion quotes a terminal half-life
+  of 3.44 +/- 1.65 h for the IV group, while Table 1 gives 3.79 +/- 1.02 h
+  (t1/2) and 3.83 +/- 1.05 h (t1/2 beta). Only Table 1 is used.
+- **Figure reading.** The Figure 2A means were read approximately by the
+  maintainers from the published image; they were used to check the model,
+  never to set its parameters.
+- **Experiment 2 not modelled.** The castration experiment reports treatment
+  means and mixed-model ANOVA results for vital signs, thermography,
+  cortisol, PGE2 and dry matter intake, with no exposure-response model.
+- No correction notice for this article was found as of 2026-12-26.
