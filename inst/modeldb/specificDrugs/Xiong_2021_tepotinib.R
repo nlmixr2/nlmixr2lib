@@ -142,6 +142,9 @@ Xiong_2021_tepotinib <- function() {
     etalfm ~ 0.079524 # Table S3 'IIV F M' = 0.282 -> 0.282^2
 
     # ---- Residual error ----
+    # Table S3 prints 'Proportional residual error' for the joint model and does
+    # not state the scale of the concentrations. The supplement's PK-only control
+    # streams fit IPRED = LOG(...), but none is given for the joint fit.
     propSd <- 0.411; label("Proportional residual error, tepotinib (fraction)") # Table S3 'Proportional residual error' = 0.411 (single row for the joint model)
     propSd_msc2571109a <- 0.411; label("Proportional residual error, MSC2571109A (fraction)") # Table S3 'Proportional residual error' = 0.411 (single row; applied to both analytes)
     addSd_phospho_met <- fixed(0); label("Additive residual error, phospho-MET; % of baseline; ZERO -- not reported in the source (%)") # control stream run010 estimates a combined error; final value not reported

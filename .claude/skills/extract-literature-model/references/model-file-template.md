@@ -128,7 +128,8 @@ Related references:
     # Wrap in fixed() if NONMEM $SIGMA had FIX (LTBS pattern often does this).
     propSd <- <value>; label("Proportional residual error (fraction)")  # <source location>
     # addSd  <- <value>; label("Additive residual error (<units>)")     # uncomment if combined
-    # Source fitted log-transformed data (LTBS, additive on the log scale): use
+    # Source fitted log-transformed data (LTBS, additive on the log scale) or
+    # writes an exponential error, F*EXP(EPS): use
     # lnorm(expSd) instead of prop(propSd); see nonmem-translation.md, "Log-transformed data".
     # expSd  <- <value>; label("Residual SD on the log scale (unitless)")
   })

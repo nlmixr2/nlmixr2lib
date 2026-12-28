@@ -155,13 +155,10 @@ LeJouan_2005_quinine <- function() {
 
     # Residual error. Le Jouan 2005 Methods describes the residual as
     # C_obs = C_pred * exp(epsilon) with var(epsilon) = 0.048 (Table 2:
-    # "Variance(epsilon) 0.048 (0.011)"); this is the log-additive form
-    # that maps to proportional error in nlmixr2's linear-concentration
-    # space, with propSd = sqrt(0.048) = 0.219 (matching the paper's
-    # narrative "CV of the residual error was 22%"). The convention
-    # is the standing one and is consistent with the Kloprogge_2014_quinine
-    # model in this package.
-    propSd <- sqrt(0.048) ; label("Proportional residual SD on linear concentration scale (fraction)") # Le Jouan 2005 Table 2: Variance(epsilon) = 0.048 (SE 0.011)
+    # "Variance(epsilon) 0.048 (0.011)"), so the log-scale SD is
+    # sqrt(0.048) = 0.219 (the paper's narrative "CV of the residual error
+    # was 22%").
+    expSd <- sqrt(0.048) ; label("Residual SD on the log scale (unitless)") # Le Jouan 2005 Table 2: Variance(epsilon) = 0.048 (SE 0.011)
   })
 
   model({
@@ -197,9 +194,7 @@ LeJouan_2005_quinine <- function() {
     # quinine-base mg, vc is L, so central/vc has units mg/L.
     Cc <- central / vc
 
-    # Proportional residual error on the linear-concentration scale
-    # (Le Jouan 2005's log-multiplicative residual maps to proportional;
-    # see propSd comment in ini()).
-    Cc ~ prop(propSd)
+    # Exponential (log-normal) residual error.
+    Cc ~ lnorm(expSd)
   })
 }

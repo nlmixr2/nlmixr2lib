@@ -553,12 +553,11 @@ distribution that the paper does not print, so it is not reproduced here.
   volume at WT = 0 (and SCr = 0), as printed. They are not the values for a
   typical child, which are 0.234 L/h and 2.43 L.
 * **Residual error.** The Results say an additive residual model was selected,
-  but Table 2 reports it as "CV-sigma 7.0%". A CV is proportional in the linear
-  scale, and a 7.0 mg/L additive SD is ruled out by Figure 3: at a median near
-  10 mg/L it would push the lower 5th-percentile band well below zero, whereas
-  the published band stays at 0-5 mg/L. The residual is therefore implemented
-  as 7% proportional, the linear-scale equivalent of an additive error on
-  log-transformed data.
+  but Table 2 reports it as "CV-sigma 7.0%", and the paper does not state
+  whether concentrations were log-transformed. A 7.0 mg/L additive SD is ruled
+  out by Figure 3: at a median near 10 mg/L it would push the lower
+  5th-percentile band well below zero, whereas the published band stays at
+  0-5 mg/L. The residual is therefore implemented as 7% proportional.
 * **IIV scale.** Table 2 reports IIV as CV% with no confidence interval,
   equation exponent or variance column that would identify the convention.
   The CV was converted with `omega^2 = log(1 + CV^2)`. Reading it instead as

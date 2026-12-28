@@ -294,15 +294,13 @@ Rancic_2024_meropenem <- function() {
     # evaluate the estimation of intra-individual variability in clearance and
     # residual error in concentration' - i.e. exponential for the clearance ETA
     # (confirmed by the Exp[ETA(1)] rows of Table 2) and additive for the
-    # residual. In NONMEM an 'additive' residual on log-transformed observations
-    # is exactly a proportional / log-normal residual once back-transformed to
-    # the linear concentration scale, and that is the reading encoded here,
-    # because an additive residual of 0.66 mg/L on the LINEAR scale is
-    # arithmetically impossible for this dataset: it is 1.6% of the mean
-    # observed peak of 40.69 mg/L, whereas the paper's own final model reports
-    # RMSPE 15.86 (Table 4) and observed between-patient CVs of 41% on the peak
-    # and 61% on the 3 - 4 h sample (Table 1), none of which a 0.66 mg/L additive
-    # term can generate. A proportional SD of 0.6633 can.
+    # residual. The paper does not state whether concentrations were
+    # log-transformed. A proportional residual is encoded because an additive
+    # residual of 0.66 mg/L on the LINEAR scale is implausible for this dataset:
+    # it is 1.6% of the mean observed peak of 40.69 mg/L, whereas the paper's own
+    # final model reports RMSPE 15.86 (Table 4) and observed between-patient CVs
+    # of 41% on the peak and 61% on the 3 - 4 h sample (Table 1), none of which a
+    # 0.66 mg/L additive term can generate.
     #
     # The Results prose restates sigma^2 = 0.44 as '44%', by the same
     # variance-times-100 convention it applies to omega^2. See vignette Errata.

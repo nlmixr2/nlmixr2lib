@@ -104,12 +104,9 @@ Hennig_2006_itraconazole <- function() {
 
     # Residual error. Hennig 2006 Eq. 3 specifies an exponential residual
     # model Y = Cpred * exp(eps), which the paper also calls "proportional"
-    # (Random Effects Model paragraph). Translated to the proportional /
-    # linear-space convention used by nlmixr2lib: propSd is the reported
-    # sigma value (~CV in linear space for the magnitudes here). See
-    # vignette Assumptions and deviations for the equivalence note.
-    propSd     <- 0.499;  label("Itraconazole proportional residual error (fraction)")                          # Hennig 2006 Table II, final model: sigma_itraconazole = 49.9%
-    propSd_ohi <- 0.470;  label("Hydroxy-itraconazole proportional residual error (fraction)")                  # Hennig 2006 Table II, final model: sigma_m = 47.0%
+    # (Random Effects Model paragraph). The reported sigma is the log-scale SD.
+    expSd     <- 0.499;  label("Residual SD on the log scale, itraconazole (unitless)")          # Hennig 2006 Table II, final model: sigma_itraconazole = 49.9%
+    expSd_ohi <- 0.470;  label("Residual SD on the log scale, hydroxy-itraconazole (unitless)")  # Hennig 2006 Table II, final model: sigma_m = 47.0%
   })
 
   model({
@@ -161,7 +158,7 @@ Hennig_2006_itraconazole <- function() {
     Cc     <- central / vc
     Cc_ohi <- central_ohi / vc_ohi
 
-    Cc     ~ prop(propSd)
-    Cc_ohi ~ prop(propSd_ohi)
+    Cc     ~ lnorm(expSd)
+    Cc_ohi ~ lnorm(expSd_ohi)
   })
 }

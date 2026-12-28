@@ -76,9 +76,9 @@ Faraj_2023_dalcinonacogAlfa <- function() {
     etalrbase ~ 0.32526 # Faraj 2023 Table 1: IIV BASE = 62% CV (RSE 40%) -> log(1 + 0.62^2)
     etalka ~ 0.16252 # Faraj 2023 Table 1: IIV ka = 42% CV (RSE 55%) -> log(1 + 0.42^2)
 
-    # Residual error: NONMEM Y = IPRED*EXP(EPS(1)) (supplement $ERROR), reported
-    # as a 26% proportional residual error.
-    propSd <- 0.26; label("Proportional residual error (fraction)") # Faraj 2023 Table 1: proportional error = 26% (RSE 6.6%)
+    # Residual error: NONMEM Y = IPRED*EXP(EPS(1)) (supplement $ERROR), a
+    # log-normal residual, reported as a 26% proportional residual error.
+    expSd <- 0.26; label("Residual SD on the log scale (unitless)")  # Faraj 2023 Table 1: proportional error = 26% (RSE 6.6%)
   })
 
   model({
@@ -106,6 +106,6 @@ Faraj_2023_dalcinonacogAlfa <- function() {
     # concentration (Faraj 2023 Methods IPRED equation; supplement $ERROR
     # IPRED = BASE + A(2)/S2).
     Cc <- rbase + central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

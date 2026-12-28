@@ -623,5 +623,9 @@ stopifnot(nrow(trough) == nrow(regimens),
   ~5%" of the IIV of V/F and CL/F; Section 3.1 gives "~23% and ~22%" for V/F
   (total, unbound) and "~6% and ~4%" for CL/F (total, unbound). These are
   descriptive statements only and do not enter the model.
+* **Scale of the combined error model is not stated.** The paper says "All
+  concentration data were log-transformed" and gives the Monolix form
+  `g = a + b * f`, but does not state whether `f`, and so `a` and `b`, are on
+  the log or the linear concentration scale.
 * No erratum or corrigendum for this article was found on the MDPI article
   landing page or in PubMed as of the extraction date.

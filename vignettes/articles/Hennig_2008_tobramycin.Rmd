@@ -69,7 +69,7 @@ collects them in one place for review.
 | Cor(CL, Vc)   | 0.73 | Hennig 2008 Table 2, Correlations between BSVs |
 | Cor(CL, Vper) | 0.49 | Hennig 2008 Table 2, Correlations between BSVs |
 | Cor(Vc, Vper) | 0.27 | Hennig 2008 Table 2, Correlations between BSVs |
-| `propSd` (proportional residual SD) | 0.190 | Hennig 2008 Table 2, Residual variability (19.0% CV exponential -> proportional) |
+| `expSd` (log-scale residual SD) | 0.190 | Hennig 2008 Table 2, Residual variability (19.0% CV, exponential error) |
 | Two-compartment IV ODE structure | n/a | Hennig 2008 Methods, Population analysis section, page 503 |
 | Allometric scaling formula | `(WT/70)^f` with f = 3/4 (CL, Q) and f = 1 (Vc, Vper) | Hennig 2008 Table 2 footnote |
 
@@ -299,6 +299,9 @@ sampling convention before comparing.
 
 # Assumptions and deviations
 
+- **Residual error.** The exponential NONMEM error model is encoded as
+  log-normal (`lnorm`), which is the form the source writes and simulates;
+  NONMEM's first-order methods estimate it as if it were proportional.
 - **Between-occasion variability (BOV) on CL excluded.** Hennig 2008
   estimated BOV on CL of 6.47% CV in addition to BSV (11.70% CV).
   Following the precedent set by `Faelens_2021_infliximab` -- which

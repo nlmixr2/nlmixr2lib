@@ -84,7 +84,7 @@ Ruhs 2012 Table 2 unless otherwise noted.
 | `etalhcybl` IIV variance | 0.03528 | Table 2 HCYBL IIV 18.95% CV |
 | `etalkout`  IIV variance | 0.10474 | Table 2 kout IIV 33.23% CV |
 | `etalec50`  IIV variance | 0.25279 | Table 2 EC50 IIV 53.63% CV |
-| `propSd` -- MTX prop. residual SD | 0.235 | Table 2 PK exponential error (small-sigma equivalent) |
+| `expSd` -- MTX log-scale residual SD | 0.235 | Table 2 PK exponential error |
 | `addSd_HCY` -- HCY add. residual SD | 0.911 uM | Table 2 PD additive error |
 | `propSd_HCY` -- HCY prop. residual SD | 0.165 | Table 2 PD exponential error (small-sigma equivalent) |
 | `CL = theta_CL * BSA * (CREAT_REF / CREAT)^theta_CR` | n/a | Equation 1 |
@@ -320,19 +320,15 @@ qualitative claims in Ruhs 2012 Discussion.
   between `units$dosing` (`mg`) and `units$concentration` (`umol/L`); this is
   expected and is preserved by design, matching the pattern in
   `Ahn_2014_parathyroidHormone.R`.
-* **NONMEM exponential error converted to nlmixr2 proportional error.** Ruhs
-  2012 Table 2 reports an MTX exponential residual SD = 0.235 (PK) and a
-  combined HCY additive 0.911 uM + exponential 0.165 (PD). The model
-  encodes these as `Cc ~ prop(propSd)` and
-  `HCY ~ prop(propSd_HCY) + add(addSd_HCY)` with the proportional SD set
-  equal to the NONMEM exponential SD. This is the standard small-sigma
-  equivalent of NONMEM's exponential error model (Y = F * exp(EPS) ~=
-  F * (1 + EPS) for small EPS); at sigma = 0.235 the implied %CV differs by
-  ~3% between the two parameterisations, and at sigma = 0.165 the difference
-  is ~1.4%, both negligible for simulation. The combined
-  `add() + lnorm()` form is not natively supported as a simulation-time
-  residual error model in nlmixr2 (only as additive + proportional), so the
-  small-sigma equivalent is used in the packaged model.
+* **Residual error.** Ruhs 2012 Table 2 reports an MTX exponential residual
+  SD = 0.235 (PK) and a combined HCY additive 0.911 uM + exponential 0.165
+  (PD). The MTX error is encoded as log-normal (`Cc ~ lnorm(expSd)`), which is
+  the form the source writes and simulates; NONMEM's first-order methods
+  estimate it as if it were proportional. The HCY error is encoded as
+  `HCY ~ prop(propSd_HCY) + add(addSd_HCY)` with the proportional SD set equal
+  to the NONMEM exponential SD, the small-sigma equivalent
+  (Y = F * exp(EPS) ~= F * (1 + EPS)); the implied %CV differs by ~1.4% at
+  sigma = 0.165.
 * **CREAT_REF set equal to CREAT.** The paper's renal-function factor on CL
   uses an age- and gender-adjusted reference SCR (CCR,adj) computed per the
   cited reference [23] (a maturation-dependent Schwartz-derived formula). The

@@ -110,11 +110,9 @@ Tang_2019_amoxicillin <- function() {
     etalcl ~ 0.14842  # Tang 2019 Table 2: IIV(CL) = 40.00% CV (RSE 33.50%)
 
     # Residual error. Tang 2019 Results 'Model building': "Residual
-    # variability was best described by an exponential model." A NONMEM
-    # exponential residual on log-transformed observations is equivalent to
-    # a proportional residual on the linear scale; the reported 35.00% CV
-    # maps directly to propSd = 0.35.
-    propSd <- 0.35;  label("Proportional residual error (fraction)")  # Tang 2019 Table 2: residual = 35.00% CV (RSE 13.60%)
+    # variability was best described by an exponential model." The reported
+    # 35.00% CV is used as the log-scale SD.
+    expSd <- 0.35; label("Residual SD on the log scale (unitless)")  # Tang 2019 Table 2: residual = 35.00% CV (RSE 13.60%)
   })
 
   model({
@@ -153,6 +151,6 @@ Tang_2019_amoxicillin <- function() {
     # median V1 = 1.48 L gives Cmax ~ 50 ug/mL after a 75 mg dose, in
     # line with the observed range up to 73.6 ug/mL in Tang 2019 Figure 1.
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

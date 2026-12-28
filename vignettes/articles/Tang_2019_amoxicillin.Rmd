@@ -61,7 +61,7 @@ collects them in one place for review.
 | `cov_pna_cl`           | 0.28 | Tang 2019 Table 2: theta6 = 0.28 (RSE 20.30%) |
 | IIV V2 (CV 80.00%)   | ~ 0.49470 | Tang 2019 Table 2; omega^2 = log(1 + 0.80^2) |
 | IIV CL (CV 40.00%)   | ~ 0.14842 | Tang 2019 Table 2; omega^2 = log(1 + 0.40^2) |
-| Residual (CV 35.00%) | propSd = 0.35 | Tang 2019 Table 2 (exponential = proportional in linear space) |
+| Residual (CV 35.00%) | expSd = 0.35 | Tang 2019 Table 2 (exponential error) |
 | F_age = (GA/38.14)^theta5 * (PNA/7)^theta6 | n/a | Tang 2019 Table 2 footnote a (PNA reference reparameterised from 7 days to 7/30.4375 = 0.2300 months) |
 | V1 = theta1 * (CW/3210) | n/a | Tang 2019 Table 2 (CW in g, reference rescaled to 3.21 kg) |
 | V2 = theta2 * (CW/3210) | n/a | Tang 2019 Table 2 |
@@ -282,6 +282,9 @@ linearly with weight (W^1 fixed allometric exponent).
 
 # Assumptions and deviations
 
+* **Residual error.** The exponential error model is encoded as log-normal
+  (`lnorm`), which is the form the source writes and simulates;
+  NONMEM's first-order methods estimate it as if it were proportional.
 * **Postnatal age units**: Tang 2019 reports PNA in days; the canonical
   nlmixr2lib `PNA` column is in months. The model code rescales the reference
   from 7 days to 0.2300 months (7 / 30.4375 days per month). Numerator and

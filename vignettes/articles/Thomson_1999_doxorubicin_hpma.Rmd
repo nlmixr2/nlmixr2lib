@@ -71,7 +71,7 @@ table collects them.
 | free | `cov_dose_vc`, `cov_dose_vp` | 0.0013, -0.0013 per mg, centred on 345 mg | Table 3 and footnote; Results ('a 0.13% change in both V1 and V2 with a 1 mg change in dose from 345 mg') |
 | free | `cov_ht_vp` | 2.95 per m, centred on 1.7 m | Table 3; Results ('a 29.5% change in V2 with a 0.1 m change in height from 1.7 m') |
 | free | `etalcl`, `etalvc`, `etalvp`, `etalq` | 33%, 58%, 57%, 128% CV, stored as CV^2 | Table 3, 'Full model' |
-| free | `propSd` | 0.40 | Table 3 'Residual error 40%'; footnote gives `c = pred * exp(e)` |
+| free | `expSd` | 0.40 | Table 3 'Residual error 40%'; footnote gives `c = pred * exp(e)` |
 | both | two-compartment, zero-order input | | Methods ('Data analysis'); Results (biexponential better than monoexponential) |
 | both | `V = theta1 * (1 + theta2 * (factor - median))` | | Methods covariate structure; Tables 1 and 3 footnotes |
 
@@ -426,8 +426,11 @@ simulated individual NCA values are the matching statistic.
 - **Residual-error scale.** The bound model's residual terms are printed raw
   (0.0162 and 1.19) while IIV is converted to CV%. They are read as NONMEM
   SIGMA variances: as an SD, 0.0162 would be a 1.6% exponential error, below
-  the 6.3-10.7% assay CV. The exponential errors are encoded as proportional,
-  which is how NONMEM's first-order method fits them.
+  the 6.3-10.7% assay CV. The free-drug exponential error is encoded as
+  log-normal (`lnorm`), which is the form the source writes and simulates;
+  NONMEM's first-order methods estimate it as if it were proportional. The
+  bound model's combined exponential plus additive error is encoded as
+  proportional plus additive.
 - **Dose and infusion records.** The `DOSE` covariate is the absolute PK1
   dose in mg doxorubicin-equivalent and must equal the dose amount of the
   course. Infusion durations in the virtual cohort take one value inside each

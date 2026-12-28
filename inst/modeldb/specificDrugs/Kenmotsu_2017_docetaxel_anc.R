@@ -94,8 +94,8 @@ Kenmotsu_2017_docetaxel_anc <- function() {
     etalvc ~ 0.00885 # Table 2, omega2 Vc = 0.00885 (SE 0.00923)
     etalvss ~ 0.0176 # Table 2, omega2 Vss = 0.0176 (SE 0.00987)
 
-    propSd <- 0.12806
-    label("Proportional (exponential) residual error on percent ANC decrease at nadir (fraction)") # Table 2, exposure-toxicity residual variability 0.0164 read as a variance -> sqrt(0.0164) = 0.12806
+    expSd <- 0.12806
+    label("Residual SD on the log scale, percent ANC decrease at nadir (unitless)") # Table 2, exposure-toxicity residual variability 0.0164 read as the variance of an exponential error -> sqrt(0.0164) = 0.12806
   })
 
   model({
@@ -127,6 +127,6 @@ Kenmotsu_2017_docetaxel_anc <- function() {
 
     # Equation 4
     nadir_anc_pct_decrease <- emax * fu_auc^hill / (ec50^hill + fu_auc^hill)
-    nadir_anc_pct_decrease ~ prop(propSd)
+    nadir_anc_pct_decrease ~ lnorm(expSd)
   })
 }

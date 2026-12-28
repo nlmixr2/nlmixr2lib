@@ -56,9 +56,9 @@ Laffont_2024_nalmefene <- function() {
     etalvc   ~ log(1 + 2.11^2)                                                                      # Table 1: IIV Vc/F = 211 %CV
     etalinka ~ log(1 + 0.398^2)                                                                     # Table 1: IIV INKA = 39.8 %CV
 
-    # Residual error -- Table 1 reports sigma^2 = 0.111 (33.3 %CV) on the log-additive scale,
-    # which is equivalent to a proportional residual error (NONMEM "additive on log-scale" ==
-    # proportional in linear space); propSd is the SD = sqrt(sigma^2) = 0.333.
+    # Residual error -- Table 1 reports 'Residual variability' sigma^2 = 0.111 (33.3 %CV) and
+    # does not state whether it applies to log-transformed concentrations. Encoded as
+    # proportional with propSd = sqrt(sigma^2) = 0.333.
     propSd <- 0.333; label("Proportional residual error (fraction)")                                # Table 1: sigma^2 = 0.111 (33.3 %CV)
   })
 

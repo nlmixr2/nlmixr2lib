@@ -719,12 +719,11 @@ The *form* of the residual needed a further decision. Methods 2.3 describes an
 "additive" residual on concentration, but an additive SD of 0.66 mg/L on the
 linear scale is 1.6% of the mean observed peak and cannot generate the paper's
 own final-model RMSPE of 15.86 (Table 4) or its observed between-patient CVs of
-41% on C1 and 61% on C2 (Table 1); it is roughly 25-fold too small. In NONMEM,
-an "additive" residual applied to log-transformed observations is exactly a
-proportional residual once back-transformed to the linear concentration scale,
-and that is how it is encoded here (`Cc ~ prop(0.6633)`). A user who wants the
-literal linear-scale additive reading can substitute
-`Cc ~ add(0.6633)` in a copy of the model file.
+41% on C1 and 61% on C2 (Table 1); it is roughly 25-fold too small. The paper
+does not state whether concentrations were log-transformed, so the scale of the
+"additive" residual is an open question. It is encoded as proportional
+(`Cc ~ prop(0.6633)`). A user who wants the literal linear-scale additive
+reading can substitute `Cc ~ add(0.6633)` in a copy of the model file.
 
 **4. The bootstrap does not reproduce the final model.** Table 5 reports the
 bootstrap means as "comparable to" the final model, but they are not: the

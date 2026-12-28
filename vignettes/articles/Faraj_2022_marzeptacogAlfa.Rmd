@@ -50,7 +50,7 @@ S1; NONMEM control stream in supplementary Data S1) has
   because the clotting-activity assay measures endogenous FVIIa as well as
   MarzAA;
 * IIV on CL and Vc (correlated), baseline, F and ka; inter-occasion
-  variability (IOV) on D1, F and Vc; proportional residual error.
+  variability (IOV) on D1, F and Vc; exponential residual error.
 
 The model was then used to simulate candidate phase III regimens (Table 2,
 Figure 2) against a target of 24 ng/mL.
@@ -89,7 +89,7 @@ same information is in the model's `population` metadata.
 | `etaiov_ld1_*` | 61% | Table S1; Data S1 IOV block |
 | `etaiov_logitfdepot_*` | 21% (logit scale) | Table S1; Data S1 IOV block |
 | `etaiov_lvc_*` | 45% | Table S1; Data S1 IOV block |
-| `propSd` | 29% | Table S1; Data S1 `Y = IPRED*EXP(EPS(1))` |
+| `expSd` | 29% | Table S1; Data S1 `Y = IPRED*EXP(EPS(1))` |
 
 # Virtual cohort and simulation
 
@@ -356,6 +356,9 @@ ggplot(typ, aes(time, Cc, colour = route)) +
 
 # Assumptions and deviations
 
+* **Residual error.** The exponential error `Y = IPRED*EXP(EPS(1))` is
+  encoded as log-normal (`lnorm`), which is the form the source writes and simulates;
+  NONMEM's first-order methods estimate it as if it were proportional.
 * **Random-effect scale.** Table S1 prints all random effects as
   percentages. They are read as 100 x the SD of the eta, so each variance is
   (value/100)^2. This is the only reading available for the logit-scale F

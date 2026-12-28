@@ -61,7 +61,7 @@ collects them for review.
 | `etalcl` IIV                | `log(1 + 0.154^2)`     | Table 1: IIV CL/F = 15.4 %CV |
 | `etalvc` IIV                | `log(1 + 2.11^2)`      | Table 1: IIV Vc/F = 211 %CV |
 | `etalinka` IIV              | `log(1 + 0.398^2)`     | Table 1: IIV INKA = 39.8 %CV |
-| `propSd` (residual)         | `0.333`                | Table 1: sigma^2 = 0.111 (33.3 %CV); log-additive in NONMEM == proportional in linear space |
+| `propSd` (residual)         | `0.333`                | Table 1: sigma^2 = 0.111 (33.3 %CV); scale not stated (see Assumptions and deviations) |
 | Structure                   | n/a                    | Section 3.1 Pharmacokinetic submodels: 2-compartment with linear elimination, parallel zero-order plus first-order absorption with lag on the first-order component |
 
 The Table 1 estimates `IMKA` (1/h, IM first-order absorption), `IMFK0`
@@ -249,3 +249,7 @@ extracted correctly.
   population-PK library; users who need the PD respiratory-depression /
   cardiac-arrest endpoint should follow the GitHub link in the Laffont 2024
   Methods Section 2.1.
+- **Scale of the residual error is not stated.** Table 1 reports 'Residual
+  variability' as sigma^2 = 0.111 (33.3 %CV). Neither the paper nor its
+  supplement states whether concentrations were log-transformed. The model
+  uses a proportional error with SD 0.333.

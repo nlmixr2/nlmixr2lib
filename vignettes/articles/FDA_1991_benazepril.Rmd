@@ -95,7 +95,7 @@ The same information is in each model's `population` metadata.
 | benazeprilat | `lage50_cl` | 15.1 years | Table 16 (PDF p. 45) |
 | benazeprilat | `etalcl` | 0.22 (46.9% CV) | Table 16; text PDF p. 45 |
 | benazeprilat | `etalvc` | 0.74 (86.0% CV) | Table 16; text PDF p. 45 |
-| benazeprilat | `propSd` | 0.332 (sigma^2 = 0.11) | Table 16; text PDF p. 45 '33.2%' |
+| benazeprilat | `expSd` | 0.332 (sigma^2 = 0.11) | Table 16; text PDF p. 45 '33.2%' |
 
 # Typical clearance versus age
 
@@ -353,8 +353,9 @@ is no published pediatric NCA to set beside these values.
   `propSd` = 0.548 and `addSd` = 0.75 ng/mL follow that statement. Read as
   SDs instead, the proportional SD would be 0.30.
 * **Benazeprilat residual error.** The sponsor's exponential residual model
-  (sigma^2 = 0.11) is encoded as a proportional error with SD sqrt(0.11) =
-  0.332, the usual first-order equivalence.
+  (sigma^2 = 0.11) is encoded as log-normal (`lnorm`) with log-scale SD
+  sqrt(0.11) = 0.332, which is the form the source writes and simulates;
+  NONMEM's first-order methods estimate it as if it were proportional.
 * **Benazeprilat age function.** Table 14 names the final model only as
   "CL vs. AGE ('Emax')". The functional form `CL = theta1 x AGE / (AGE +
   theta4)` is taken from the review's age-correction equation for model 20,

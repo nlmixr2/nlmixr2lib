@@ -718,8 +718,10 @@ patients with high hematocrit than those with low hematocrit".
   states that "the exponential error model with the minimum AIC and BIC was
   selected as an error model" and the Table 3 caption promises "corresponding
   residual error", but the table lists only the four fitted parameters and
-  their standard errors. `propSd` is therefore fixed at 0 rather than invented;
-  the PBPK model is deterministic. The paper's own "mean +/- SD" PBPK
+  their standard errors. The log-normal SD `expSd` is therefore fixed at 0
+  rather than invented (`lnorm` is the form the source writes, while NONMEM's
+  first-order methods estimate it as if it were proportional); the PBPK model
+  is deterministic. The paper's own "mean +/- SD" PBPK
   predictions come from simulating covariate distributions across 1000 virtual
   subjects, not from a residual-error or IIV term.
 

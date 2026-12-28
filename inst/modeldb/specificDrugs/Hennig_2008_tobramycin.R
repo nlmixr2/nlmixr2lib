@@ -87,9 +87,8 @@ Hennig_2008_tobramycin <- function() {
                                  0.73 * sqrt(log(1 + 0.1166^2) * 0.013596), log(1 + 0.1166^2),
                                  0.49 * sqrt(log(1 + 0.4195^2) * 0.013596), 0.27 * sqrt(log(1 + 0.4195^2) * log(1 + 0.1166^2)), log(1 + 0.4195^2))  # Hennig 2008 Table 2 (BSV CL/Vc/Vper, Covariate model + correlations)
 
-    # Residual error -- exponential model in NONMEM (additive on log-scale)
-    # maps to proportional in nlmixr2 linear space; CV = 19.0%.
-    propSd <- 0.190; label("Proportional residual error (fraction)")  # Hennig 2008 Table 2 (Residual variability, Covariate model)
+    # Residual error -- exponential model in NONMEM; CV = 19.0%.
+    expSd <- 0.190; label("Residual SD on the log scale (unitless)")  # Hennig 2008 Table 2 (Residual variability, Covariate model)
   })
   model({
     # Allometric scaling on every PK parameter (reference 70 kg);
@@ -112,6 +111,6 @@ Hennig_2008_tobramycin <- function() {
 
     # Concentration in central compartment: dose in mg, volume in L -> mg/L
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

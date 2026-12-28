@@ -11,7 +11,7 @@ Faraj_2022_marzeptacogAlfa <- function() {
     "1 on Vc and Vp. The observed FVIIa clotting activity (ng/mL) is the",
     "sum of an estimated endogenous FVIIa baseline and the drug",
     "concentration. IIV on CL and Vc (correlated), baseline, F and ka;",
-    "inter-occasion variability on D1, F and Vc; proportional residual",
+    "inter-occasion variability on D1, F and Vc; exponential residual",
     "error."
   )
   reference <- paste(
@@ -141,9 +141,9 @@ Faraj_2022_marzeptacogAlfa <- function() {
     etaiov_lvc_8 ~ fixed(0.2025)
     etaiov_lvc_9 ~ fixed(0.2025)
 
-    # Residual error: Data S1 Y = IPRED*EXP(EPS(1)) without log-transformed
-    # data, i.e. proportional (Results 'Model development').
-    propSd <- 0.29; label("Proportional residual error (fraction)") # Table S1: proportional error 29% (RSE 3.1%)
+    # Residual error: Data S1 Y = IPRED*EXP(EPS(1)) on untransformed data, a
+    # log-normal residual; the paper calls it proportional.
+    expSd <- 0.29; label("Residual SD on the log scale (unitless)")  # Table S1: proportional error 29% (RSE 3.1%)
   })
 
   model({
@@ -195,6 +195,6 @@ Faraj_2022_marzeptacogAlfa <- function() {
     # Observed FVIIa activity = endogenous baseline + drug concentration
     # (Data S1 IPRED = BASE + A(2)/S2); ug / L = ng/mL.
     Cc <- rbase + central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

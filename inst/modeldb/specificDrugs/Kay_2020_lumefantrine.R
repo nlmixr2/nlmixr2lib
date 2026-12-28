@@ -20,7 +20,7 @@ Kay_2020_lumefantrine <- function() {
     "reduced F). Three ART drug-drug interactions are encoded as linear-",
     "deviation effects on apparent oral clearance CL/F and on first-order",
     "absorption KA: efavirenz, lopinavir/ritonavir, and nevirapine.",
-    "Diagonal IIV is retained on CL/F, V2/F, Q/F, V3/F, and KA. The",
+    "Diagonal IIV is retained on CL/F, V2/F, Q/F, V3/F, and KA.",
     "The residual error is proportional, as labelled in the poster's Table 1.",
     sep = " "
   )

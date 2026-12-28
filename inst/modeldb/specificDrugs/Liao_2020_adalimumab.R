@@ -151,9 +151,9 @@ Liao_2020_adalimumab <- function() {
     ) # Table 3 IIV K_tr 56.7%, K_INP 24.7%; 'Correlation between eta(K_INP) and eta(K_tr)' -0.149 -> cov = -0.149 * sqrt(0.27876 * 0.05922)
 
     # Residual error: Y = F * exp(eps) for each measurement type (Methods,
-    # Stochastic model components), encoded as proportional.
-    propSd <- 0.123; label("Proportional residual SD for adalimumab concentration (fraction)") # Table 3 'Residual variability for drug concentration' 12.3%
-    propSd_log10_ada_titer <- 0.291; label("Proportional residual SD for log10 ADA titer (fraction)") # Table 3 'Residual variability for log10(ADAtiter)' 29.1%
+    # Stochastic model components).
+    expSd <- 0.123; label("Residual SD on the log scale, adalimumab concentration (unitless)") # Table 3 'Residual variability for drug concentration' 12.3%
+    expSd_log10_ada_titer <- 0.291; label("Residual SD on the log scale, log10 ADA titer (unitless)") # Table 3 'Residual variability for log10(ADAtiter)' 29.1%
   })
   model({
     # Unit constants (not printed in the paper). Adalimumab molecular weight
@@ -210,7 +210,7 @@ Liao_2020_adalimumab <- function() {
     ada_titer <- c_ada_total / c_pc_acp - c_total / (c_pc_acp + kd)
     log10_ada_titer <- log10(max(ada_titer, 1))
 
-    Cc ~ prop(propSd)
-    log10_ada_titer ~ prop(propSd_log10_ada_titer)
+    Cc ~ lnorm(expSd)
+    log10_ada_titer ~ lnorm(expSd_log10_ada_titer)
   })
 }

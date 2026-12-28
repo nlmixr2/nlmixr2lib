@@ -333,11 +333,10 @@ to within rounding.
   (Methods, Model building paragraph 1). The simulation here does not censor or
   impute -- all simulated concentrations are continuous on the model scale.
 - **Residual-error label.** Hao 2018 Table 2 labels the 25.9% residual
-  variability as 'exponential', which is NONMEM's additive-on-log-scale
-  parameterisation. The paper's Methods paragraph also says 'The proportional
-  model best described residual variability'. These two labels are equivalent
-  for small variances, and the model file uses `prop(propSd)` with
-  `propSd = 0.259`.
+  variability as 'exponential', while the text says 'The proportional model
+  best described residual variability', and neither gives an equation. The
+  model file follows the text and uses `prop(propSd)` with `propSd = 0.259`;
+  an exponential error would be log-normal.
 - **Vignette uses 200 subjects per CYP3A5 stratum.** Small enough to render
   the vignette in well under 5 minutes but large enough to
   give stable percentiles for Figure 4.

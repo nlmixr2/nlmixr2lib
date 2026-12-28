@@ -4571,3 +4571,52 @@ test_that("a plain proportional residual SD, labelled or not, is not reported", 
   }
   expect_equal(nrow(.logScaleResidualIssues(mod)), 0L)
 })
+
+test_that("a log-scale residual SD is found behind the variable that selects it", {
+  mod <- function() {
+    ini({
+      lcl <- 1
+      lvc <- 3
+      propSd_Cc_hv <- 0.3; label("Residual SD, additive on the log scale, healthy (unitless)")
+      propSd_Cc_patient <- 0.4; label("Proportional residual error, patients (fraction)")
+    })
+    model({
+      cl <- exp(lcl); vc <- exp(lvc)
+      propSd_i <- propSd_Cc_hv * DIS_HEALTHY + propSd_Cc_patient * (1 - DIS_HEALTHY)
+      d/dt(central) <- -cl / vc * central
+      Cc <- central / vc
+      Cc ~ prop(propSd_i)
+    })
+  }
+  iss <- .logScaleResidualIssues(mod)
+  expect_equal(iss$name, "propSd_Cc_hv")
+  expect_equal(iss$severity, "error")
+})
+
+test_that("the log-scale wording is matched, and its negations are not", {
+  hit <- function(x) {
+    grepl(nlmixr2lib:::.logScaleResidualPattern, x, ignore.case = TRUE, perl = TRUE)
+  }
+  expect_equal(
+    hit(c(
+      "SD on the log scale",
+      "log-additive error",
+      "additive on ln-transformed data",
+      "SD on a logarithmic scale",
+      "logarithmically transformed data",
+      "log-normal residual error",
+      "lognormal error",
+      "LTBS"
+    )),
+    rep(TRUE, 8)
+  )
+  expect_equal(
+    hit(c(
+      "Proportional residual error",
+      "data not log-transformed",
+      "37% CV, log-normal convention",
+      "logit-scale residual"
+    )),
+    rep(FALSE, 4)
+  )
+})

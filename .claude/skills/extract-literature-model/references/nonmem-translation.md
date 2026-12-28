@@ -67,6 +67,8 @@ Load this reference only when the source paper supplies a NONMEM control stream 
 | `Y = F + EPS(1)` | `Cc ~ add(addSd)` |
 | `Y = F * (1 + EPS(1))` | `Cc ~ prop(propSd)` |
 | `Y = F * (1 + EPS(1)) + EPS(2)` | `Cc ~ prop(propSd) + add(addSd)` |
+| `Y = F * EXP(EPS(1))` ("exponential" residual error on untransformed data) | `Cc ~ lnorm(expSd)`, with `expSd = sqrt(SIGMA)`. NONMEM's first-order methods estimate it as if it were `F * (1 + EPS(1))`, but it is log-normal as written and as simulated. |
+| `Y = F * EXP(EPS(1)) + EPS(2)` | `Cc ~ prop(propSd) + add(addSd)`: there is no log-normal plus additive form. Say in the article that the exponential part is approximated. |
 | `Y = LOG(F) + EPS(1)` (`DV` log-transformed; "additive on the log scale", LTBS) | `Cc ~ lnorm(expSd)`, with `expSd = sqrt(SIGMA)` and `DV` on its original scale. Never `prop()`; see "Log-transformed data" below. |
 | `Y = LOG(F) + W*EPS(1)`, `$SIGMA 1 FIX` | Choose the form from how the source defines `W`; see "Log-transformed data" below. |
 | Conditional `IF (CMT.EQ.1) Y = … ELSE Y = …` (multi-output) | per-output residual lines: `Cc_<metab> ~ prop(propSd_<metab>)` etc. |
@@ -93,6 +95,9 @@ When the source defines a log-scale weight `W`, match it exactly:
 | `W = b*F` | `Cc ~ lnorm(NA) + prop(propSd)` |
 | `W = b*LOG(F)` (Monolix proportional error with a lognormal observation) | `Cc ~ lnorm(NA) + propT(propSd)` |
 
+- When the paper calls the error both "exponential" and "proportional" and
+  gives no equation or code, keep `prop()` and record the conflict in the
+  article's errata.
 - `lnorm(expSd) + add(addSd)` is not a combined model: `lnorm()` already is the
   additive term on the log scale.
 - An observation that is itself a log (`lnalt ~ ...`, `log10_vl ~ ...`) keeps

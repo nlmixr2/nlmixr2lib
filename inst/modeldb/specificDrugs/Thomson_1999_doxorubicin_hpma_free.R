@@ -92,9 +92,9 @@ Thomson_1999_doxorubicin_hpma_free <- function() {
     etalvp ~ 0.3249 # Table 3 'Full model': interpatient variability on V2 57% CV
     etalq ~ 1.6384 # Table 3 'Full model': interpatient variability on Q 128% CV
 
-    # Exponential residual error c = pred * exp(eps) (Table 3 footnote), which
-    # NONMEM's first-order method fits as proportional; printed as 40% CV.
-    propSd <- 0.40; label("Proportional (exponential under FO) residual error (fraction)") # Table 3 'Full model': residual error 40%
+    # Exponential residual error c = pred * exp(eps) (Table 3 footnote),
+    # printed as 40% CV.
+    expSd <- 0.40; label("Residual SD on the log scale (unitless)")  # Table 3 'Full model': residual error 40%
   })
 
   model({
@@ -114,6 +114,6 @@ Thomson_1999_doxorubicin_hpma_free <- function() {
 
     # mg/L times 1000 gives ng/mL, the paper's free-doxorubicin units (Figure 2B).
     Cc <- 1000 * central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

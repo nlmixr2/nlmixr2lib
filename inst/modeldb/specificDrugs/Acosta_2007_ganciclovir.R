@@ -132,10 +132,8 @@ Acosta_2007_ganciclovir <- function() {
     etalfdepot ~ 0.015376  # Yang 2023 Table 3 (Acosta 2007): BSV F  = 12.4% -> 0.124^2
 
     # Residual unexplained variability. Yang 2023 Table 3 reports 45.4%
-    # "exponential error"; an exponential residual on the natural scale is an
-    # additive residual on the log scale, which nlmixr2 expresses as a proportional
-    # error in linear space.
-    propSd <- 0.454; label("Proportional residual error; exponential residual in the source (fraction)")  # Yang 2023 Table 3 (Acosta 2007): 45.4% exponential error
+    # "exponential error", a log-normal residual.
+    expSd <- 0.454; label("Residual SD on the log scale (unitless)")  # Yang 2023 Table 3 (Acosta 2007): 45.4% exponential error
   })
 
   model({
@@ -155,6 +153,6 @@ Acosta_2007_ganciclovir <- function() {
 
     # Dose in mg, volume in L -> concentration in mg/L.
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

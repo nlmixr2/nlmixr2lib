@@ -154,7 +154,7 @@ Hornik_2019_methylprednisolone_il10 <- function() {
     etalrbase ~ 0.349677 # Table 4 'IIV, IL-10 base' 64.7 %CV
     etalcpbe ~ 0.574454 # Table 4 'IIV, CPBE' 88.1 %CV
 
-    propSd_il10 <- 0.538; label("Proportional residual error, IL-10 (fraction)") # Table 4 'Proportional error,%' = 53.8; Data S1 Y = EFF*EXP(ERR(1)) under FOCE-I
+    expSd_il10 <- 0.538; label("Residual SD on the log scale, IL-10 (unitless)") # Table 4 'Proportional error,%' = 53.8; Data S1 Y = EFF*EXP(ERR(1)) under FOCE-I
   })
   model({
     # --- PK (Data S3 $PK; Table 2 footnote) ---------------------------------
@@ -212,6 +212,6 @@ Hornik_2019_methylprednisolone_il10 <- function() {
     d/dt(il10) <- kin * (1 + cpbfx) * (1 + sfx) - kout * il10
 
     Cc ~ prop(propSd)
-    il10 ~ prop(propSd_il10)
+    il10 ~ lnorm(expSd_il10)
   })
 }

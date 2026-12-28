@@ -522,6 +522,9 @@ concentrations are supplied from a PK model for the dose of interest.
   same reading as `Xiong_2022_tepotinib`.
 - **Residual error.** Table S3 has a single proportional error row (0.411) for
   the joint parent-metabolite model, and it is applied to both analytes. The
+  scale of the concentrations in that fit is not stated: the supplement's
+  PK-only control streams fit `IPRED = LOG(...)`, but no control stream is
+  given for the joint fit, whose estimates differ. The model uses `prop()`. The
   phospho-MET model was fitted with a combined additive-plus-proportional error
   (control stream run010) whose estimates are not reported. Both components
   are therefore fixed to 0, so phospho-MET simulations carry no residual

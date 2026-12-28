@@ -116,7 +116,9 @@ Wickramasinghe_2025_pamiparib <- function() {
     # combined error structure while making clear that no sigma was
     # published; zero does NOT mean the authors estimated zero
     # residual variability. Simulations from this model reproduce
-    # the structural and between-subject spread only. See the
+    # the structural and between-subject spread only. The paper says
+    # all concentration data were log-transformed but does not state
+    # whether f, and so a and b, are on the log scale. See the
     # vignette Errata.
     # ============================================================
     addSd     <- fixed(0); label("Additive residual SD on total plasma Cc; not reported by the source (mg/L)")           # Section 2.2.1 Equation (1): combined error g = a + b*f; a not reported

@@ -483,9 +483,10 @@ fall between 10 and 60 uM*h.
   residual SDs are `fixed(0)`. Simulations therefore give individual
   predictions without measurement noise. That matches the paper's
   prediction-distribution plots (Figure 4C-D), but not its VPCs (Figure 4A-B),
-  which are not reproduced. The model was fitted to log-transformed
-  concentrations, so if residual values become available they may belong on
-  the log scale.
+  which are not reproduced. The article says log-transformed concentrations
+  were fitted but does not state the scale of the combined error terms, so it
+  is open whether published values would apply to log or linear
+  concentrations.
 * **Molar units.** Doses enter in umol and concentrations are umol/L. The
   parent-to-metabolite flux then transfers one umol of LEQ803 per umol of
   ribociclib metabolised, with no molecular-weight ratio. The paper does not

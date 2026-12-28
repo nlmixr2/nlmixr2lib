@@ -98,12 +98,10 @@ Hayashi_2007_omalizumab <- function() {
     etalcl_ige + etalp_ige ~ c(log(1 + 0.253^2),
                           0.968 * sqrt(log(1 + 0.253^2) * log(1 + 0.231^2)), log(1 + 0.231^2))                                                              # Hayashi 2007 Table 3 (CL_E CV 25.3%, P_E CV 23.1%, correlation 0.968)
 
-    # Residual error - paper uses Y = F * exp(eps), eps ~ N(0, sigma^2) (Hayashi 2007 page 553).
-    # For small sigma this is well approximated by a proportional model
-    # Y ~ F + F * propSd * eps with propSd = sigma; encoded as prop() per nlmixr2 convention.
-    propSd        <- 0.167; label("Proportional residual error on total omalizumab (fraction)")        # Hayashi 2007 Table 3 (omalizumab intra-individual CV 16.7%)
-    propSd_totalIgE <- 0.211; label("Proportional residual error on total IgE (fraction)")               # Hayashi 2007 Table 3 (total IgE intra-individual CV 21.1%)
-    propSd_freeIgE  <- 0.218; label("Proportional residual error on free IgE (fraction)")                # Hayashi 2007 Table 3 (free IgE intra-individual CV 21.8%)
+    # Residual error: Y = F * exp(eps), eps ~ N(0, sigma^2) (Hayashi 2007 page 553).
+    expSd          <- 0.167; label("Residual SD on the log scale, total omalizumab (unitless)")  # Hayashi 2007 Table 3 (omalizumab intra-individual CV 16.7%)
+    expSd_totalIgE <- 0.211; label("Residual SD on the log scale, total IgE (unitless)")         # Hayashi 2007 Table 3 (total IgE intra-individual CV 21.1%)
+    expSd_freeIgE  <- 0.218; label("Residual SD on the log scale, free IgE (unitless)")          # Hayashi 2007 Table 3 (free IgE intra-individual CV 21.8%)
   })
 
   model({
@@ -183,8 +181,8 @@ Hayashi_2007_omalizumab <- function() {
     totalIgE <- (C_fE + C_C) * MWE
     freeIgE  <-  C_fE        * MWE
 
-    Cc       ~ prop(propSd)
-    totalIgE ~ prop(propSd_totalIgE)
-    freeIgE  ~ prop(propSd_freeIgE)
+    Cc       ~ lnorm(expSd)
+    totalIgE ~ lnorm(expSd_totalIgE)
+    freeIgE  ~ lnorm(expSd_freeIgE)
   })
 }

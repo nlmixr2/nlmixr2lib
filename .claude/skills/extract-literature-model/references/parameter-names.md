@@ -884,6 +884,9 @@ Canonical form: `cov_<cov>_<param>` (`<cov>` first, `<param>` second). Examples:
 `cov_wt_cl`, `cov_ada_cl`, `cov_black_cl`. Never reverse the order
 (`cov_cl_wt` is wrong).
 
+A derived multiplier in `model()` is `mult_<cov>_<param>`
+(`mult_wt_cl <- (WT / 70)^cov_wt_cl`), so it cannot share the coefficient's name.
+
 Power-style effect: keep the same naming and apply as `COV^cov_<cov>_<param>` if
 the source parameterizes it that way; comment the form.
 
@@ -1050,7 +1053,7 @@ When the paper *does* report variability or residual error for an endogenous mod
 
 For multi-output models, the per-output form is `<errorname>_<output>` (parameter name first, output suffix second): `propSd_Ccsf`, `addSd_tumorSize`, `expSd_TotalTau`. The parent observation `Cc` uses the bare suffix-free form (`propSd`, `addSd`, `expSd`).
 
-When the source reports log-additive error (NONMEM `Y = LOG(F) + EPS(1)` on log-transformed observations), the parameter is `expSd` with `~ lnorm(expSd)`, not `propSd`. A combined error on log-transformed data, `W = SQRT(a**2 + (b/F)**2)`, is `~ lnorm(expSd) + pow(addSd, powExp)` with `powExp <- fixed(-1)`; see "Log-transformed data" in `nonmem-translation.md`.
+When the source reports log-additive error (NONMEM `Y = LOG(F) + EPS(1)` on log-transformed observations) or an exponential error (`Y = F * EXP(EPS(1))`), the parameter is `expSd` with `~ lnorm(expSd)`, not `propSd`. A combined error on log-transformed data, `W = SQRT(a**2 + (b/F)**2)`, is `~ lnorm(expSd) + pow(addSd, powExp)` with `powExp <- fixed(-1)`; see "Log-transformed data" in `nonmem-translation.md`.
 
 ## Covariate column names
 

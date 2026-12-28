@@ -120,9 +120,9 @@ Zhang_2020_teicoplanin <- function() {
     etalvc ~ 0.3163 # Table 2: CV-Vd = 61.0% (RSE 42.5%); log(1 + 0.610^2) = 0.3163
 
     # Residual error: Table 2 reports 'Residual variability (%)', 'CV-sigma' =
-    # 7.0%. The Results say an additive model was selected, and a CV% label on an
-    # additive error means additive on the log-transformed scale, i.e.
-    # proportional on the linear scale. A 7.0 mg/L additive SD is ruled out by
+    # 7.0%. The Results say an additive model was selected; the paper does not
+    # state whether concentrations were log-transformed. Encoded as proportional
+    # because of the CV% label. A 7.0 mg/L additive SD is ruled out by
     # Figure 3: its lower 5th-percentile band stays at 0-5 mg/L, whereas a
     # 7 mg/L additive SD at a median of ~10 mg/L would put it well below zero.
     propSd <- 0.07; label("Proportional residual error (fraction)")                    # Table 2: CV-sigma = 7.0% (RSE 21.9%; bootstrap mean 8.5, 95% CI 5.1-11.9)
