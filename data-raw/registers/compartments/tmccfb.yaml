@@ -1,0 +1,20 @@
+names:
+- tmccfb
+role: Change from baseline in the Total Maximal Chorea (TMC) score, the chorea-severity
+  component of the motor assessment of the Unified Huntington's Disease Rating Scale
+  (UHDRS). The TMC sums seven body-region subscores (face, mouth, trunk, and each
+  of the four limbs independently), each scored 0-4, for a total range of 0-28; the
+  modelled quantity is the signed CHANGE from baseline, so a negative value is an
+  improvement in chorea. Primary efficacy output state for Huntington's-disease chorea
+  exposure-response models. The `cfb` suffix marks the change-from-baseline parameterisation,
+  following `druglikingvascfb`.
+example_models: Nguyen_2025_valbenazine_tmc.R
+notes: 'A future model of the ABSOLUTE TMC score rather than its change from baseline
+  should register a sibling `tmc` on the `desiretousevas` pattern rather than overload
+  this name. Related but distinct UHDRS-derived endpoints (the full UHDRS motor score,
+  the UHDRS total functional capacity score) would each need their own canonical;
+  the TMC is only the chorea subscore. Clinically anchored minimal important difference
+  from the KINECT-HD study: a TMC reduction of -4.0 (CGI-S anchor) or -4.3 (PGI-S
+  anchor) marks a minimal clinically meaningful improvement (Nguyen 2025 Discussion).'
+gloss: canonical UHDRS Total Maximal Chorea change-from-baseline output compartment
+section: Abuse-liability and opioid-withdrawal clinical scores

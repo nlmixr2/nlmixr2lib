@@ -101,7 +101,7 @@ Cuffari_2016_mesalamine <- function() {
 
     # Ac-5-ASA disposition, 70 kg reference
     lcl_renal_ac5asa <- log(2.54); label("Apparent renal clearance of Ac-5-ASA, CLRM/F (L/h)") # Table S2: CLRM/F = 2.54 L/h (RSE 6.34%)
-    lcl_nonren_ac5asa <- log(74.4); label("Apparent non-renal clearance of Ac-5-ASA, CLNRM/F (L/h)") # Table S2: CLNRM/F = 74.4 L/h (RSE 1.31%)
+    lcl_nonrenal_ac5asa <- log(74.4); label("Apparent non-renal clearance of Ac-5-ASA, CLNRM/F (L/h)") # Table S2: CLNRM/F = 74.4 L/h (RSE 1.31%)
     lvc_ac5asa <- log(7.10); label("Apparent central volume of Ac-5-ASA, VcM/F (L)") # Table S2: VcM/F = 7.10 L (RSE 7.55%)
 
     # Allometric exponents (Table S2: every clearance ~WT 0.75 FIX, both
@@ -115,7 +115,7 @@ Cuffari_2016_mesalamine <- function() {
     etalcl_met ~ 0.115 # Table S2: omega2 CLM = 0.115 (CV 33.9%)
     etalvc ~ 0.412 # Table S2: omega2 Vc = 0.412 (CV 64.2%)
     etalcl_renal_ac5asa ~ 0.133 # Table S2: omega2 CLRM = 0.133 (CV 36.5%)
-    etalcl_nonren_ac5asa ~ 0.0823 # Table S2: omega2 CLNRM = 0.0823 (CV 28.7%)
+    etalcl_nonrenal_ac5asa ~ 0.0823 # Table S2: omega2 CLNRM = 0.0823 (CV 28.7%)
     etalvc_ac5asa ~ fixed(0.0225) # Table S2: omega2 VcM = 0.0225 FIX (CV 15.0%)
     etalka ~ 2.72 # Table S2: omega2 Ka1 = 2.72 (CV 165%)
     etalka2 ~ 1.87 # Table S2: omega2 Ka3 = 1.87 (CV 137%)
@@ -145,7 +145,7 @@ Cuffari_2016_mesalamine <- function() {
     cl_met <- exp(lcl_met + etalcl_met) * (WT / 70)^e_wt_cl
     vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
     cl_renal_ac5asa <- exp(lcl_renal_ac5asa + etalcl_renal_ac5asa) * (WT / 70)^e_wt_cl
-    cl_nonren_ac5asa <- exp(lcl_nonren_ac5asa + etalcl_nonren_ac5asa) * (WT / 70)^e_wt_cl
+    cl_nonrenal_ac5asa <- exp(lcl_nonrenal_ac5asa + etalcl_nonrenal_ac5asa) * (WT / 70)^e_wt_cl
     vc_ac5asa <- exp(lvc_ac5asa + etalvc_ac5asa) * (WT / 70)^e_wt_vc
 
     # Ac-5-ASA states are carried in mg of Ac-5-ASA. Each mg of 5-ASA
@@ -156,7 +156,7 @@ Cuffari_2016_mesalamine <- function() {
     kel_renal <- cl_renal / vc
     kel_met <- cl_met / vc
     kel_renal_ac5asa <- cl_renal_ac5asa / vc_ac5asa
-    kel_nonren_ac5asa <- cl_nonren_ac5asa / vc_ac5asa
+    kel_nonren_ac5asa <- cl_nonrenal_ac5asa / vc_ac5asa
 
     # ---- ODE system (Figure S1) ------------------------------------
     d/dt(depot) <- -ka * depot

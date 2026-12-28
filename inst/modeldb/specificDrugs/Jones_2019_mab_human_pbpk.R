@@ -19,6 +19,11 @@ Jones_2019_mab_human_pbpk <- function() {
   # concentration is recovered as amount / volume. This is an exact
   # re-arrangement, not a re-parameterisation.
 
+  paper_specific_parameters <- c(
+    "fsc",
+    "lclup"
+  )
+
   compartmentData <- list(
     vp_lung = list(analyte = "monoclonal antibody", units = "umol", specimen = "tissue", verified = TRUE),
     vp_liver = list(analyte = "monoclonal antibody", units = "umol", specimen = "tissue", verified = TRUE),
@@ -1060,7 +1065,7 @@ Jones_2019_mab_human_pbpk <- function() {
     probdeg    <- fixed(0.95)     ; label("Probability of mAb degradation in the absence of FcRn binding (fraction)")  # Madonna Prob_deg = 0.95. Table 1 prints 98%; the deposited executable value is used - see vignette Errata
     fr         <- fixed(0.715)    ; label("Apical (vascular-side) fraction of pinocytosis and recycling (unitless)")     # Methods: apical recycling fraction set at 0.715 (Shah and Betts); basolateral = 1 - FR
     frecycle   <- fixed(0.99)     ; label("Fraction of free FcRn returned directly to the endosomal pool (unitless)")    # Methods: FcRn_recycle_fraction set to 0.99
-    sigis      <- fixed(0.2)      ; label("Lymphatic (interstitial) reflection coefficient, all organs (unitless)")      # Madonna sigma_IS[1..N_Organs] = 0.2
+    sigma_l      <- fixed(0.2)      ; label("Lymphatic (interstitial) reflection coefficient, all organs (unitless)")      # Madonna sigma_IS[1..N_Organs] = 0.2
     e6apct     <- fixed(0.33)     ; label("Sorting-endosome fraction of total endosomal volume (unitless)")              # Madonna E6a_Vol_Pct = 0.33; early and recycling endosomes split the remainder equally
     tauvm      <- fixed(0.0166666666666667) ; label("Residence time of the vascular-side membrane compartment (h)")   # Madonna tau_VM = 1/60 h
     tauism     <- fixed(0.0166666666666667) ; label("Residence time of the interstitial-side membrane compartment (h)")  # Madonna tau_ISM = 1/60 h
@@ -1912,21 +1917,21 @@ Jones_2019_mab_human_pbpk <- function() {
     d/dt(vp_other) <- plq_other * c_vp_lung - (plq_other - lf_other) * c_vp_other - (1 - sigv_other) * lf_other * c_vp_other - clup_other * fr * c_vp_other + clup_other * fr * c_memvas_other
 
     # ---- mab: interstitial spaces ----
-    d/dt(is_lung) <- (1 - sigv_lung) * lf_lung * c_vp_lung - clup_lung * (1 - fr) * c_is_lung + clup_lung * (1 - fr) * c_memint_lung - (1 - sigis) * lf_lung * c_is_lung
-    d/dt(is_liver) <- (1 - sigv_liver) * lf_liver * c_vp_liver - clup_liver * (1 - fr) * c_is_liver + clup_liver * (1 - fr) * c_memint_liver - (1 - sigis) * lf_liver * c_is_liver
-    d/dt(is_heart) <- (1 - sigv_heart) * lf_heart * c_vp_heart - clup_heart * (1 - fr) * c_is_heart + clup_heart * (1 - fr) * c_memint_heart - (1 - sigis) * lf_heart * c_is_heart
-    d/dt(is_muscle) <- (1 - sigv_muscle) * lf_muscle * c_vp_muscle - clup_muscle * (1 - fr) * c_is_muscle + clup_muscle * (1 - fr) * c_memint_muscle - (1 - sigis) * lf_muscle * c_is_muscle
-    d/dt(is_skin) <- (1 - sigv_skin) * lf_skin * c_vp_skin - clup_skin * (1 - fr) * c_is_skin + clup_skin * (1 - fr) * c_memint_skin - (1 - sigis) * lf_skin * c_is_skin
-    d/dt(is_adipose) <- (1 - sigv_adipose) * lf_adipose * c_vp_adipose - clup_adipose * (1 - fr) * c_is_adipose + clup_adipose * (1 - fr) * c_memint_adipose - (1 - sigis) * lf_adipose * c_is_adipose
-    d/dt(is_bone) <- (1 - sigv_bone) * lf_bone * c_vp_bone - clup_bone * (1 - fr) * c_is_bone + clup_bone * (1 - fr) * c_memint_bone - (1 - sigis) * lf_bone * c_is_bone
-    d/dt(is_brain) <- (1 - sigv_brain) * lf_brain * c_vp_brain - clup_brain * (1 - fr) * c_is_brain + clup_brain * (1 - fr) * c_memint_brain - (1 - sigis) * lf_brain * c_is_brain
-    d/dt(is_kidney) <- (1 - sigv_kidney) * lf_kidney * c_vp_kidney - clup_kidney * (1 - fr) * c_is_kidney + clup_kidney * (1 - fr) * c_memint_kidney - (1 - sigis) * lf_kidney * c_is_kidney
-    d/dt(is_small_intestine) <- (1 - sigv_small_intestine) * lf_small_intestine * c_vp_small_intestine - clup_small_intestine * (1 - fr) * c_is_small_intestine + clup_small_intestine * (1 - fr) * c_memint_small_intestine - (1 - sigis) * lf_small_intestine * c_is_small_intestine
-    d/dt(is_large_intestine) <- (1 - sigv_large_intestine) * lf_large_intestine * c_vp_large_intestine - clup_large_intestine * (1 - fr) * c_is_large_intestine + clup_large_intestine * (1 - fr) * c_memint_large_intestine - (1 - sigis) * lf_large_intestine * c_is_large_intestine
-    d/dt(is_pancreas) <- (1 - sigv_pancreas) * lf_pancreas * c_vp_pancreas - clup_pancreas * (1 - fr) * c_is_pancreas + clup_pancreas * (1 - fr) * c_memint_pancreas - (1 - sigis) * lf_pancreas * c_is_pancreas
-    d/dt(is_thymus) <- (1 - sigv_thymus) * lf_thymus * c_vp_thymus - clup_thymus * (1 - fr) * c_is_thymus + clup_thymus * (1 - fr) * c_memint_thymus - (1 - sigis) * lf_thymus * c_is_thymus
-    d/dt(is_spleen) <- (1 - sigv_spleen) * lf_spleen * c_vp_spleen - clup_spleen * (1 - fr) * c_is_spleen + clup_spleen * (1 - fr) * c_memint_spleen - (1 - sigis) * lf_spleen * c_is_spleen
-    d/dt(is_other) <- (1 - sigv_other) * lf_other * c_vp_other - clup_other * (1 - fr) * c_is_other + clup_other * (1 - fr) * c_memint_other - (1 - sigis) * lf_other * c_is_other
+    d/dt(is_lung) <- (1 - sigv_lung) * lf_lung * c_vp_lung - clup_lung * (1 - fr) * c_is_lung + clup_lung * (1 - fr) * c_memint_lung - (1 - sigma_l) * lf_lung * c_is_lung
+    d/dt(is_liver) <- (1 - sigv_liver) * lf_liver * c_vp_liver - clup_liver * (1 - fr) * c_is_liver + clup_liver * (1 - fr) * c_memint_liver - (1 - sigma_l) * lf_liver * c_is_liver
+    d/dt(is_heart) <- (1 - sigv_heart) * lf_heart * c_vp_heart - clup_heart * (1 - fr) * c_is_heart + clup_heart * (1 - fr) * c_memint_heart - (1 - sigma_l) * lf_heart * c_is_heart
+    d/dt(is_muscle) <- (1 - sigv_muscle) * lf_muscle * c_vp_muscle - clup_muscle * (1 - fr) * c_is_muscle + clup_muscle * (1 - fr) * c_memint_muscle - (1 - sigma_l) * lf_muscle * c_is_muscle
+    d/dt(is_skin) <- (1 - sigv_skin) * lf_skin * c_vp_skin - clup_skin * (1 - fr) * c_is_skin + clup_skin * (1 - fr) * c_memint_skin - (1 - sigma_l) * lf_skin * c_is_skin
+    d/dt(is_adipose) <- (1 - sigv_adipose) * lf_adipose * c_vp_adipose - clup_adipose * (1 - fr) * c_is_adipose + clup_adipose * (1 - fr) * c_memint_adipose - (1 - sigma_l) * lf_adipose * c_is_adipose
+    d/dt(is_bone) <- (1 - sigv_bone) * lf_bone * c_vp_bone - clup_bone * (1 - fr) * c_is_bone + clup_bone * (1 - fr) * c_memint_bone - (1 - sigma_l) * lf_bone * c_is_bone
+    d/dt(is_brain) <- (1 - sigv_brain) * lf_brain * c_vp_brain - clup_brain * (1 - fr) * c_is_brain + clup_brain * (1 - fr) * c_memint_brain - (1 - sigma_l) * lf_brain * c_is_brain
+    d/dt(is_kidney) <- (1 - sigv_kidney) * lf_kidney * c_vp_kidney - clup_kidney * (1 - fr) * c_is_kidney + clup_kidney * (1 - fr) * c_memint_kidney - (1 - sigma_l) * lf_kidney * c_is_kidney
+    d/dt(is_small_intestine) <- (1 - sigv_small_intestine) * lf_small_intestine * c_vp_small_intestine - clup_small_intestine * (1 - fr) * c_is_small_intestine + clup_small_intestine * (1 - fr) * c_memint_small_intestine - (1 - sigma_l) * lf_small_intestine * c_is_small_intestine
+    d/dt(is_large_intestine) <- (1 - sigv_large_intestine) * lf_large_intestine * c_vp_large_intestine - clup_large_intestine * (1 - fr) * c_is_large_intestine + clup_large_intestine * (1 - fr) * c_memint_large_intestine - (1 - sigma_l) * lf_large_intestine * c_is_large_intestine
+    d/dt(is_pancreas) <- (1 - sigv_pancreas) * lf_pancreas * c_vp_pancreas - clup_pancreas * (1 - fr) * c_is_pancreas + clup_pancreas * (1 - fr) * c_memint_pancreas - (1 - sigma_l) * lf_pancreas * c_is_pancreas
+    d/dt(is_thymus) <- (1 - sigv_thymus) * lf_thymus * c_vp_thymus - clup_thymus * (1 - fr) * c_is_thymus + clup_thymus * (1 - fr) * c_memint_thymus - (1 - sigma_l) * lf_thymus * c_is_thymus
+    d/dt(is_spleen) <- (1 - sigv_spleen) * lf_spleen * c_vp_spleen - clup_spleen * (1 - fr) * c_is_spleen + clup_spleen * (1 - fr) * c_memint_spleen - (1 - sigma_l) * lf_spleen * c_is_spleen
+    d/dt(is_other) <- (1 - sigv_other) * lf_other * c_vp_other - clup_other * (1 - fr) * c_is_other + clup_other * (1 - fr) * c_memint_other - (1 - sigma_l) * lf_other * c_is_other
 
     # ---- mab: vascular-side membrane ----
     d/dt(memvas_lung) <- clup_lung * fr * c_vp_lung - clup_lung * fr * c_memvas_lung - clup_lung * fr * c_memvas_lung + clup_lung * fr * c_endorecyc_lung - kon7 * c_memvas_lung * c_fcrnmemvas_lung * vvm_lung + koff7 * c_memvasfr1_lung * vvm_lung - konps * c_memvas_lung * cmem * vvm_lung + koffps * c_memvasns_lung * vvm_lung
@@ -2218,21 +2223,21 @@ Jones_2019_mab_human_pbpk <- function() {
     d/dt(vp_other_igg) <- plq_other * c_vp_lung_igg - (plq_other - lf_other) * c_vp_other_igg - (1 - sigv_other) * lf_other * c_vp_other_igg - clup_other * fr * c_vp_other_igg + clup_other * fr * c_memvas_other_igg
 
     # ---- igg: interstitial spaces ----
-    d/dt(is_lung_igg) <- (1 - sigv_lung) * lf_lung * c_vp_lung_igg - clup_lung * (1 - fr) * c_is_lung_igg + clup_lung * (1 - fr) * c_memint_lung_igg - (1 - sigis) * lf_lung * c_is_lung_igg
-    d/dt(is_liver_igg) <- (1 - sigv_liver) * lf_liver * c_vp_liver_igg - clup_liver * (1 - fr) * c_is_liver_igg + clup_liver * (1 - fr) * c_memint_liver_igg - (1 - sigis) * lf_liver * c_is_liver_igg
-    d/dt(is_heart_igg) <- (1 - sigv_heart) * lf_heart * c_vp_heart_igg - clup_heart * (1 - fr) * c_is_heart_igg + clup_heart * (1 - fr) * c_memint_heart_igg - (1 - sigis) * lf_heart * c_is_heart_igg
-    d/dt(is_muscle_igg) <- (1 - sigv_muscle) * lf_muscle * c_vp_muscle_igg - clup_muscle * (1 - fr) * c_is_muscle_igg + clup_muscle * (1 - fr) * c_memint_muscle_igg - (1 - sigis) * lf_muscle * c_is_muscle_igg
-    d/dt(is_skin_igg) <- (1 - sigv_skin) * lf_skin * c_vp_skin_igg - clup_skin * (1 - fr) * c_is_skin_igg + clup_skin * (1 - fr) * c_memint_skin_igg - (1 - sigis) * lf_skin * c_is_skin_igg
-    d/dt(is_adipose_igg) <- (1 - sigv_adipose) * lf_adipose * c_vp_adipose_igg - clup_adipose * (1 - fr) * c_is_adipose_igg + clup_adipose * (1 - fr) * c_memint_adipose_igg - (1 - sigis) * lf_adipose * c_is_adipose_igg
-    d/dt(is_bone_igg) <- (1 - sigv_bone) * lf_bone * c_vp_bone_igg - clup_bone * (1 - fr) * c_is_bone_igg + clup_bone * (1 - fr) * c_memint_bone_igg - (1 - sigis) * lf_bone * c_is_bone_igg
-    d/dt(is_brain_igg) <- (1 - sigv_brain) * lf_brain * c_vp_brain_igg - clup_brain * (1 - fr) * c_is_brain_igg + clup_brain * (1 - fr) * c_memint_brain_igg - (1 - sigis) * lf_brain * c_is_brain_igg
-    d/dt(is_kidney_igg) <- (1 - sigv_kidney) * lf_kidney * c_vp_kidney_igg - clup_kidney * (1 - fr) * c_is_kidney_igg + clup_kidney * (1 - fr) * c_memint_kidney_igg - (1 - sigis) * lf_kidney * c_is_kidney_igg
-    d/dt(is_small_intestine_igg) <- (1 - sigv_small_intestine) * lf_small_intestine * c_vp_small_intestine_igg - clup_small_intestine * (1 - fr) * c_is_small_intestine_igg + clup_small_intestine * (1 - fr) * c_memint_small_intestine_igg - (1 - sigis) * lf_small_intestine * c_is_small_intestine_igg
-    d/dt(is_large_intestine_igg) <- (1 - sigv_large_intestine) * lf_large_intestine * c_vp_large_intestine_igg - clup_large_intestine * (1 - fr) * c_is_large_intestine_igg + clup_large_intestine * (1 - fr) * c_memint_large_intestine_igg - (1 - sigis) * lf_large_intestine * c_is_large_intestine_igg
-    d/dt(is_pancreas_igg) <- (1 - sigv_pancreas) * lf_pancreas * c_vp_pancreas_igg - clup_pancreas * (1 - fr) * c_is_pancreas_igg + clup_pancreas * (1 - fr) * c_memint_pancreas_igg - (1 - sigis) * lf_pancreas * c_is_pancreas_igg
-    d/dt(is_thymus_igg) <- (1 - sigv_thymus) * lf_thymus * c_vp_thymus_igg - clup_thymus * (1 - fr) * c_is_thymus_igg + clup_thymus * (1 - fr) * c_memint_thymus_igg - (1 - sigis) * lf_thymus * c_is_thymus_igg
-    d/dt(is_spleen_igg) <- (1 - sigv_spleen) * lf_spleen * c_vp_spleen_igg - clup_spleen * (1 - fr) * c_is_spleen_igg + clup_spleen * (1 - fr) * c_memint_spleen_igg - (1 - sigis) * lf_spleen * c_is_spleen_igg
-    d/dt(is_other_igg) <- (1 - sigv_other) * lf_other * c_vp_other_igg - clup_other * (1 - fr) * c_is_other_igg + clup_other * (1 - fr) * c_memint_other_igg - (1 - sigis) * lf_other * c_is_other_igg
+    d/dt(is_lung_igg) <- (1 - sigv_lung) * lf_lung * c_vp_lung_igg - clup_lung * (1 - fr) * c_is_lung_igg + clup_lung * (1 - fr) * c_memint_lung_igg - (1 - sigma_l) * lf_lung * c_is_lung_igg
+    d/dt(is_liver_igg) <- (1 - sigv_liver) * lf_liver * c_vp_liver_igg - clup_liver * (1 - fr) * c_is_liver_igg + clup_liver * (1 - fr) * c_memint_liver_igg - (1 - sigma_l) * lf_liver * c_is_liver_igg
+    d/dt(is_heart_igg) <- (1 - sigv_heart) * lf_heart * c_vp_heart_igg - clup_heart * (1 - fr) * c_is_heart_igg + clup_heart * (1 - fr) * c_memint_heart_igg - (1 - sigma_l) * lf_heart * c_is_heart_igg
+    d/dt(is_muscle_igg) <- (1 - sigv_muscle) * lf_muscle * c_vp_muscle_igg - clup_muscle * (1 - fr) * c_is_muscle_igg + clup_muscle * (1 - fr) * c_memint_muscle_igg - (1 - sigma_l) * lf_muscle * c_is_muscle_igg
+    d/dt(is_skin_igg) <- (1 - sigv_skin) * lf_skin * c_vp_skin_igg - clup_skin * (1 - fr) * c_is_skin_igg + clup_skin * (1 - fr) * c_memint_skin_igg - (1 - sigma_l) * lf_skin * c_is_skin_igg
+    d/dt(is_adipose_igg) <- (1 - sigv_adipose) * lf_adipose * c_vp_adipose_igg - clup_adipose * (1 - fr) * c_is_adipose_igg + clup_adipose * (1 - fr) * c_memint_adipose_igg - (1 - sigma_l) * lf_adipose * c_is_adipose_igg
+    d/dt(is_bone_igg) <- (1 - sigv_bone) * lf_bone * c_vp_bone_igg - clup_bone * (1 - fr) * c_is_bone_igg + clup_bone * (1 - fr) * c_memint_bone_igg - (1 - sigma_l) * lf_bone * c_is_bone_igg
+    d/dt(is_brain_igg) <- (1 - sigv_brain) * lf_brain * c_vp_brain_igg - clup_brain * (1 - fr) * c_is_brain_igg + clup_brain * (1 - fr) * c_memint_brain_igg - (1 - sigma_l) * lf_brain * c_is_brain_igg
+    d/dt(is_kidney_igg) <- (1 - sigv_kidney) * lf_kidney * c_vp_kidney_igg - clup_kidney * (1 - fr) * c_is_kidney_igg + clup_kidney * (1 - fr) * c_memint_kidney_igg - (1 - sigma_l) * lf_kidney * c_is_kidney_igg
+    d/dt(is_small_intestine_igg) <- (1 - sigv_small_intestine) * lf_small_intestine * c_vp_small_intestine_igg - clup_small_intestine * (1 - fr) * c_is_small_intestine_igg + clup_small_intestine * (1 - fr) * c_memint_small_intestine_igg - (1 - sigma_l) * lf_small_intestine * c_is_small_intestine_igg
+    d/dt(is_large_intestine_igg) <- (1 - sigv_large_intestine) * lf_large_intestine * c_vp_large_intestine_igg - clup_large_intestine * (1 - fr) * c_is_large_intestine_igg + clup_large_intestine * (1 - fr) * c_memint_large_intestine_igg - (1 - sigma_l) * lf_large_intestine * c_is_large_intestine_igg
+    d/dt(is_pancreas_igg) <- (1 - sigv_pancreas) * lf_pancreas * c_vp_pancreas_igg - clup_pancreas * (1 - fr) * c_is_pancreas_igg + clup_pancreas * (1 - fr) * c_memint_pancreas_igg - (1 - sigma_l) * lf_pancreas * c_is_pancreas_igg
+    d/dt(is_thymus_igg) <- (1 - sigv_thymus) * lf_thymus * c_vp_thymus_igg - clup_thymus * (1 - fr) * c_is_thymus_igg + clup_thymus * (1 - fr) * c_memint_thymus_igg - (1 - sigma_l) * lf_thymus * c_is_thymus_igg
+    d/dt(is_spleen_igg) <- (1 - sigv_spleen) * lf_spleen * c_vp_spleen_igg - clup_spleen * (1 - fr) * c_is_spleen_igg + clup_spleen * (1 - fr) * c_memint_spleen_igg - (1 - sigma_l) * lf_spleen * c_is_spleen_igg
+    d/dt(is_other_igg) <- (1 - sigv_other) * lf_other * c_vp_other_igg - clup_other * (1 - fr) * c_is_other_igg + clup_other * (1 - fr) * c_memint_other_igg - (1 - sigma_l) * lf_other * c_is_other_igg
 
     # ---- igg: vascular-side membrane ----
     d/dt(memvas_lung_igg) <- clup_lung * fr * c_vp_lung_igg - clup_lung * fr * c_memvas_lung_igg - clup_lung * fr * c_memvas_lung_igg + clup_lung * fr * c_endorecyc_lung_igg - kon7 * c_memvas_lung_igg * c_fcrnmemvas_lung * vvm_lung + koff7 * c_memvasfr1_lung_igg * vvm_lung
@@ -2564,8 +2569,8 @@ Jones_2019_mab_human_pbpk <- function() {
     # ka = 0.26/day as the assumed SC parameters used for mAb 11, the one
     # antibody with only subcutaneous clinical data (Methods).
     f(depot_sc) <- fsc
-    d/dt(lnode) <- (1 - sigis) * lf_lung * c_is_lung + (1 - sigis) * lf_liver * c_is_liver + (1 - sigis) * lf_heart * c_is_heart + (1 - sigis) * lf_muscle * c_is_muscle + (1 - sigis) * lf_skin * c_is_skin + (1 - sigis) * lf_adipose * c_is_adipose + (1 - sigis) * lf_bone * c_is_bone + (1 - sigis) * lf_brain * c_is_brain + (1 - sigis) * lf_kidney * c_is_kidney + (1 - sigis) * lf_small_intestine * c_is_small_intestine + (1 - sigis) * lf_large_intestine * c_is_large_intestine + (1 - sigis) * lf_pancreas * c_is_pancreas + (1 - sigis) * lf_thymus * c_is_thymus + (1 - sigis) * lf_spleen * c_is_spleen + (1 - sigis) * lf_other * c_is_other - llymph * c_lnode
-    d/dt(lnode_igg) <- (1 - sigis) * lf_lung * c_is_lung_igg + (1 - sigis) * lf_liver * c_is_liver_igg + (1 - sigis) * lf_heart * c_is_heart_igg + (1 - sigis) * lf_muscle * c_is_muscle_igg + (1 - sigis) * lf_skin * c_is_skin_igg + (1 - sigis) * lf_adipose * c_is_adipose_igg + (1 - sigis) * lf_bone * c_is_bone_igg + (1 - sigis) * lf_brain * c_is_brain_igg + (1 - sigis) * lf_kidney * c_is_kidney_igg + (1 - sigis) * lf_small_intestine * c_is_small_intestine_igg + (1 - sigis) * lf_large_intestine * c_is_large_intestine_igg + (1 - sigis) * lf_pancreas * c_is_pancreas_igg + (1 - sigis) * lf_thymus * c_is_thymus_igg + (1 - sigis) * lf_spleen * c_is_spleen_igg + (1 - sigis) * lf_other * c_is_other_igg - llymph * c_lnode_igg
+    d/dt(lnode) <- (1 - sigma_l) * lf_lung * c_is_lung + (1 - sigma_l) * lf_liver * c_is_liver + (1 - sigma_l) * lf_heart * c_is_heart + (1 - sigma_l) * lf_muscle * c_is_muscle + (1 - sigma_l) * lf_skin * c_is_skin + (1 - sigma_l) * lf_adipose * c_is_adipose + (1 - sigma_l) * lf_bone * c_is_bone + (1 - sigma_l) * lf_brain * c_is_brain + (1 - sigma_l) * lf_kidney * c_is_kidney + (1 - sigma_l) * lf_small_intestine * c_is_small_intestine + (1 - sigma_l) * lf_large_intestine * c_is_large_intestine + (1 - sigma_l) * lf_pancreas * c_is_pancreas + (1 - sigma_l) * lf_thymus * c_is_thymus + (1 - sigma_l) * lf_spleen * c_is_spleen + (1 - sigma_l) * lf_other * c_is_other - llymph * c_lnode
+    d/dt(lnode_igg) <- (1 - sigma_l) * lf_lung * c_is_lung_igg + (1 - sigma_l) * lf_liver * c_is_liver_igg + (1 - sigma_l) * lf_heart * c_is_heart_igg + (1 - sigma_l) * lf_muscle * c_is_muscle_igg + (1 - sigma_l) * lf_skin * c_is_skin_igg + (1 - sigma_l) * lf_adipose * c_is_adipose_igg + (1 - sigma_l) * lf_bone * c_is_bone_igg + (1 - sigma_l) * lf_brain * c_is_brain_igg + (1 - sigma_l) * lf_kidney * c_is_kidney_igg + (1 - sigma_l) * lf_small_intestine * c_is_small_intestine_igg + (1 - sigma_l) * lf_large_intestine * c_is_large_intestine_igg + (1 - sigma_l) * lf_pancreas * c_is_pancreas_igg + (1 - sigma_l) * lf_thymus * c_is_thymus_igg + (1 - sigma_l) * lf_spleen * c_is_spleen_igg + (1 - sigma_l) * lf_other * c_is_other_igg - llymph * c_lnode_igg
     d/dt(auc_central) <- c_central
 
     # ---- Tissue biodistribution coefficients ----

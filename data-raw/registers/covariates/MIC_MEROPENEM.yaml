@@ -1,0 +1,30 @@
+names:
+- MIC_MEROPENEM
+type: continuous
+scope: general
+units: mg/L
+description: Minimum inhibitory concentration (MIC) of meropenem against the bacterial
+  isolate, supplied as a per-isolate (time-fixed) covariate. Member of the drug-qualified
+  `MIC_<DRUG>` family, which carries each drug's MIC when a model needs the MICs of
+  more than one antibacterial; the drug token is the drug name spelled out in capitals,
+  as in `CONC_MEROPENEM_MGL`, `CONC_COLISTIN_MGL`, `CONC_POLYMYXINB_MGL`, `AUC_POLYMYXINB`
+  and `CONMED_MEROPENEM`.
+source_aliases:
+- alias: MIC_MERO
+  note: '`MIC_MERO` -- Soeorg 2026 Eq 9 subscript (`EC50_MERO MIC_MERO`).'
+  from: bullet
+- alias: MICM
+  note: '`MICM` -- Aranzana-Climent 2024 Data S1 dataset column (mean meropenem MIC,
+    broth microdilution).'
+  from: bullet
+example_models:
+- Soeorg_2026_meropenem_colistin_polymyxinB.R
+- AranzanaCliment_2024_colistin_meropenem.R
+notes: 'Reference: continuous. In the founding model the meropenem EC50 is EC50_MERO
+  x MIC_MEROPENEM, with EC50_MERO fixed to 1. Use the bare `MIC` when a model has
+  a single antibacterial (the drug is implied by the model); use `MIC_<DRUG>` when
+  a model needs the MICs of two or more drugs, as combination time-kill models do.
+  Supply the reported two-fold-dilution value as-is.'
+gloss: canonical for the meropenem MIC of the isolate in a multi-drug antibacterial
+  PK/PD model
+section: Infectious disease

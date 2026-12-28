@@ -1,0 +1,419 @@
+---
+title: "Aditoprim PK/PD against Streptococcus suis in pig alveolar fluid (Qu 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Aditoprim PK/PD against Streptococcus suis in pig alveolar fluid (Qu 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.2)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Qu 2022 developed a 10% injectable formulation of **aditoprim**, a
+diaminopyrimidine antibacterial synergist related to trimethoprim, for the
+treatment of *Streptococcus suis* infection in pigs. Alveolar fluid was sampled
+by bronchoalveolar lavage from healthy and *S. suis*-infected pigs after a
+single 5 mg/kg intramuscular dose, concentrated back to the alveolar-fluid
+concentration, and challenged ex vivo with *S. suis* CVCC 607. The 24 h change
+in bacterial count was related to the PK/PD index AUC0-24h/MIC with an
+inhibitory sigmoid Emax model, fitted separately to each group in WinNonlin
+(Section 2.8, Table 2).
+
+| Model file | What it is | Source |
+|---|---|---|
+| `Qu_2022_aditoprim_pkpd_healthy` | Ex vivo sigmoid Emax model, 24 h change in log10 CFU/mL vs AUC0-24h/MIC, alveolar fluid of healthy pigs | Section 2.8, Table 2 (healthy group) |
+| `Qu_2022_aditoprim_pkpd_infected` | The same model fitted to alveolar fluid of *S. suis*-infected pigs | Section 2.8, Table 2 (infected group) |
+
+The pharmacokinetic fits in the paper cannot be rebuilt into a structural PK
+model, so no PK model file is packaged; see *Assumptions and deviations*.
+
+* Article: <https://doi.org/10.3390/pharmaceutics14040730>
+
+```{r model}
+mod_h <- rxode2::rxode2(readModelDb("Qu_2022_aditoprim_pkpd_healthy"))
+mod_i <- rxode2::rxode2(readModelDb("Qu_2022_aditoprim_pkpd_infected"))
+```
+
+# Population
+
+Fifteen castrated male crossbred pigs (Duroc x Large White x Landrace,
+20.0 +/- 2.5 kg) were purchased; twelve were split into a healthy group and an
+infected group of six each. The infected pigs were inoculated subcutaneously
+with 1.2 x 10^9 CFU of *S. suis* CVCC 607 and dosed once clinical
+streptococcosis had developed. Both groups received aditoprim 5 mg/kg
+intramuscularly into the hip. Plasma was sampled for 24 h and bronchoalveolar
+lavage fluid for 48 h. The urea-nitrogen ratio between plasma and lavage fluid
+showed a 10-fold dilution, and the lavage fluid was concentrated 10-fold by
+lyophilisation before the ex vivo assays, so every concentration and index
+below refers to undiluted alveolar fluid. Alveolar-fluid concentrations were
+about ten times the plasma concentrations (Table 3: AUC 95.38 vs
+8.82 h*ug/mL in healthy pigs).
+
+The challenge strain *S. suis* CVCC 607 (serotype 2) has an aditoprim MIC of
+2 ug/mL and an MBC of 4 ug/mL in both TSB broth and porcine alveolar fluid, and
+an MPC of 12.8 ug/mL (Section 3.1.1). In the ex vivo time-kill assay 10^6 CFU/mL
+were incubated for 24 h at 37 C in each alveolar-fluid sample. The models take
+no animal covariates, so no virtual cohort is needed; every simulation below is
+a deterministic typical-value solve.
+
+# Source trace
+
+| Quantity | Healthy | Infected | Source |
+|---|---|---|---|
+| Sigmoid Emax equation | `E = Emax - (Emax - E0)*C^N/(C^N + EC50^N)` | same | Section 2.8 |
+| Paper's Emax (drug-free change) -> `e0` | 2.17 log10 CFU | 2.11 log10 CFU | Table 2 |
+| Paper's E0 (maximal reduction) -> `emax` | -5.10 log10 CFU | -4.93 log10 CFU | Table 2 |
+| Emax - E0 (consistency row) | 7.27 | 7.04 | Table 2 |
+| EC50 | 25.00 h | 24.00 h | Table 2 |
+| N (Hill coefficient) | 2.24 | 2.48 | Table 2 |
+| Targets for E = 0 / -3 / -4 | 17.07 / 37.38 / 53.98 h | 17.04 / 35.54 / 51.27 h | Table 2, Section 3.3 |
+| MIC of CVCC 607 (`mic`) | 2 ug/mL | 2 ug/mL | Sections 2.8, 3.1.1 |
+| Ex vivo inoculum (`log10_cfu0`) | 10^6 CFU/mL | 10^6 CFU/mL | Section 2.6.2 |
+| Ex vivo exposure `AUC_ADITOPRIM` | 24 h x sample concentration | same | Section 3.1.2 |
+| Alveolar-fluid CL/F | 52.42 mL/h/kg | 57.64 mL/h/kg | Table 3 |
+| Alveolar-fluid AUC / Cmax | 95.38 h*ug/mL / 5.45 ug/mL | 86.75 h*ug/mL / 5.10 ug/mL | Table 3 |
+| Dose equation | `Dose = (AUC24/MIC) x MIC x CL / (fu x F)`, fu = 1 | same | Section 2.8, Appendix B |
+| Predicted doses (E = 0 / -3 / -4) | 1.79 / 3.92 / 5.66 mg/kg | 1.96 / 4.10 / 5.91 mg/kg | Table 4 |
+| Ex vivo time-kill curves | Figure 1B | Figure 1C | Figure 1 |
+| Alveolar-fluid concentrations | Figure 2B | Figure 2B | Figure 2 |
+
+# Table 2 target indices
+
+Table 2 prints, for each group, the AUC0-24h/MIC that gives no net change
+(E = 0), a 3-log10 kill (E = -3) and a 4-log10 kill (E = -4). These are an
+answer key for the equation form and for the roles of the paper's Emax and E0
+rows. Each packaged model is solved over a fine grid of exposures and the 24 h
+change is interpolated at each target.
+
+```{r targets}
+mic <- 2
+cfu0 <- 1e6
+grid_aucmic <- exp(seq(log(1), log(500), length.out = 800))
+ex_events <- function(aucmic) {
+  data.frame(
+    id = seq_along(aucmic), time = 24, evid = 0, amt = 0, cmt = "bact",
+    AUC_ADITOPRIM = aucmic * mic
+  )
+}
+# The 24 h change is read from the bacterial state itself; the `log_cfu`
+# output adds a 1 CFU/mL floor that biases it near the maximal kill.
+sim_h <- rxode2::rxSolve(mod_h, ex_events(grid_aucmic), returnType = "data.frame")
+sim_i <- rxode2::rxSolve(mod_i, ex_events(grid_aucmic), returnType = "data.frame")
+dE_h <- log10(sim_h$bact) - log10(cfu0)
+dE_i <- log10(sim_i$bact) - log10(cfu0)
+
+targets <- data.frame(
+  group = rep(c("Healthy", "Infected"), each = 3),
+  E = rep(c(0, -3, -4), 2),
+  published = c(17.07, 37.38, 53.98, 17.04, 35.54, 51.27)
+) |>
+  dplyr::mutate(
+    model = c(
+      approx(dE_h, grid_aucmic, xout = c(0, -3, -4))$y,
+      approx(dE_i, grid_aucmic, xout = c(0, -3, -4))$y
+    ),
+    pct_diff = 100 * (model - published) / published
+  )
+targets |>
+  dplyr::mutate(model = round(model, 2), pct_diff = round(pct_diff, 2)) |>
+  dplyr::rename(
+    "Group" = group,
+    "Target E (log10 CFU/mL)" = E,
+    "Published AUC0-24h/MIC (h)" = published,
+    "Model AUC0-24h/MIC (h)" = model,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "Table 2 target indices, published versus solved from the packaged models.")
+```
+
+```{r targets-check}
+stopifnot(
+  # All six printed targets reproduce to better than 0.2%.
+  all(abs(targets$pct_diff) < 0.2)
+)
+```
+
+All six targets reproduce to the printed precision. Reading the paper's Emax
+and E0 the conventional way round (Emax as the maximal kill) would make the
+curve rise from about -5 to about +2 with exposure, so the kill would weaken as
+the concentration increased and no positive index would give a 3-log10 kill.
+
+# Ex vivo ODE versus the closed-form equation
+
+Each model integrates the bacterial density so that its log10 changes by
+exactly the Section 2.8 value over 24 h. Both sides use the same parameters, so
+the difference is pure numerical error and is held to a tight bound.
+
+```{r ode-check}
+closed_form <- function(x, e0, emax, ec50, n) {
+  e0 - (e0 - emax) * x^n / (x^n + ec50^n)
+}
+cf_h <- closed_form(grid_aucmic, 2.17, -5.10, 25.00, 2.24)
+cf_i <- closed_form(grid_aucmic, 2.11, -4.93, 24.00, 2.48)
+stopifnot(
+  all(abs(dE_h - cf_h) < 1e-3),
+  all(abs(dE_i - cf_i) < 1e-3)
+)
+```
+
+# Effect curves
+
+The paper shows the time-kill curves but not the fitted sigmoid curve itself;
+the plot below draws both fitted curves with the Table 2 targets.
+
+```{r curves, fig.cap = "24 h change in S. suis CVCC 607 count versus ex vivo AUC0-24h/MIC for the healthy- and infected-group fits of Qu 2022 Table 2. Dashed lines mark the bacteriostatic (0), bactericidal (-3) and eradication (-4) levels; points mark the Table 2 targets."}
+dplyr::bind_rows(
+  data.frame(group = "Healthy", aucmic = grid_aucmic, change = dE_h),
+  data.frame(group = "Infected", aucmic = grid_aucmic, change = dE_i)
+) |>
+  dplyr::filter(aucmic <= 150) |>
+  ggplot(aes(aucmic, change, colour = group)) +
+  geom_line(linewidth = 1) +
+  geom_hline(yintercept = c(0, -3, -4), linetype = "dashed", colour = "grey50") +
+  geom_point(data = targets, aes(published, E), size = 2.5) +
+  scale_colour_manual(values = c(Healthy = "navy", Infected = "firebrick")) +
+  labs(
+    x = "AUC0-24h/MIC (h)", y = "Change in log10 CFU/mL over 24 h",
+    colour = NULL
+  ) +
+  theme_bw()
+```
+
+# Ex vivo time-kill endpoints (Figures 1B, 1C and 2B)
+
+Figure 1 shows the 24 h time-kill curves in alveolar fluid sampled at 0 to
+48 h after the dose, and Figure 2B the mean alveolar-fluid concentration at the
+same sampling times. The maintainers digitised both: the 24 h count of each
+Figure 1 curve (starting from about 5.9 log10 CFU/mL in Figure 1B and
+5.85 log10 CFU/mL in Figure 1C), and the Figure 2B group means. The index of
+each sample is then 24 h x concentration / MIC, as in Section 3.1.2. The
+0 h sample is drug-free.
+
+```{r fig1-data}
+samp_t <- c(0, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 12, 24, 36, 48)
+fig2b <- data.frame(
+  group = rep(c("Healthy", "Infected"), each = length(samp_t)),
+  sample_time = rep(samp_t, 2),
+  conc = c(
+    0, 1.43, 2.60, 4.63, 5.63, 4.84, 3.28, 2.90, 2.50, 2.16, 1.53, 1.02, 0.347,
+    0, 1.29, 2.53, 4.41, 5.24, 4.58, 3.04, 2.57, 2.46, 1.89, 1.41, 0.80, 0.209
+  )
+)
+fig1_24h <- data.frame(
+  group = rep(c("Healthy", "Infected"), each = length(samp_t)),
+  sample_time = rep(samp_t, 2),
+  log_cfu_24 = c(
+    8.03, 6.51, 4.30, 2.89, 0.72, 2.52, 4.18, 4.37, 4.47, 4.75, 6.27, 7.30, 7.68,
+    7.99, 6.51, 4.62, 2.82, 1.03, 2.82, 4.31, 4.51, 4.74, 4.98, 6.36, 7.37, 7.54
+  ),
+  log_cfu_0 = rep(c(5.90, 5.85), each = length(samp_t))
+)
+fig1 <- dplyr::inner_join(fig2b, fig1_24h, by = c("group", "sample_time")) |>
+  dplyr::mutate(
+    observed = log_cfu_24 - log_cfu_0,
+    aucmic = 24 * conc / mic
+  )
+pred_fig1 <- function(d, m) {
+  ev <- data.frame(
+    id = seq_len(nrow(d)), time = 24, evid = 0, amt = 0, cmt = "bact",
+    AUC_ADITOPRIM = d$aucmic * mic
+  )
+  s <- rxode2::rxSolve(m, ev, returnType = "data.frame")
+  log10(s$bact) - log10(cfu0)
+}
+fig1$model <- NA_real_
+fig1$model[fig1$group == "Healthy"] <- pred_fig1(fig1[fig1$group == "Healthy", ], mod_h)
+fig1$model[fig1$group == "Infected"] <- pred_fig1(fig1[fig1$group == "Infected", ], mod_i)
+fig1 <- dplyr::mutate(fig1, resid = observed - model)
+```
+
+```{r fig1-plot, fig.cap = "Replicates the 24 h endpoints of Figure 1B (healthy) and Figure 1C (infected) of Qu 2022: observed change in log10 CFU/mL for each alveolar-fluid sample (points, digitised; labels give the sampling time after the dose) against the packaged models (lines), with each sample's index computed from the digitised Figure 2B concentration."}
+dplyr::bind_rows(
+  data.frame(group = "Healthy", aucmic = grid_aucmic, change = dE_h),
+  data.frame(group = "Infected", aucmic = grid_aucmic, change = dE_i)
+) |>
+  dplyr::filter(aucmic <= 80) |>
+  ggplot(aes(aucmic, change)) +
+  geom_line(linewidth = 1, colour = "navy") +
+  geom_point(data = fig1, aes(aucmic, observed), colour = "firebrick", size = 2) +
+  geom_text(
+    data = fig1, aes(aucmic, observed, label = paste0(sample_time, " h")),
+    size = 2.6, vjust = -0.8, colour = "grey30"
+  ) +
+  facet_wrap(~group) +
+  labs(x = "AUC0-24h/MIC (h)", y = "Change in log10 CFU/mL over 24 h") +
+  theme_bw()
+```
+
+```{r fig1-table}
+fig1 |>
+  dplyr::mutate(dplyr::across(c(conc, aucmic, observed, model, resid), \(x) round(x, 2))) |>
+  dplyr::select(group, sample_time, conc, aucmic, observed, model, resid) |>
+  dplyr::rename(
+    "Group" = group,
+    "Sample time (h)" = sample_time,
+    "Figure 2B conc. (ug/mL)" = conc,
+    "AUC0-24h/MIC (h)" = aucmic,
+    "Figure 1 change (log10)" = observed,
+    "Model change (log10)" = model,
+    "Residual (log10)" = resid
+  ) |>
+  knitr::kable(caption = "Figure 1 24 h endpoints versus the packaged models.")
+```
+
+```{r fig1-check}
+drug_free <- dplyr::filter(fig1, sample_time == 0)
+stopifnot(
+  # The drug-free sample is the paper's Emax (zero-exposure) row.
+  all(abs(drug_free$resid) < 0.3),
+  # Centre and envelope of the digitised endpoints. The packaged curves sit
+  # about 0.6 log10 below the intermediate samples (see text); an exposure
+  # misread by the 10-fold lavage dilution would move the centre by 2-3
+  # log10 in one direction or the other.
+  median(fig1$resid) > 0, median(fig1$resid) < 1,
+  quantile(abs(fig1$resid), 0.9) < 1.6
+)
+```
+
+The drug-free samples land on the zero-exposure end of both curves (+2.13 and
++2.14 log10 observed against `e0` = 2.17 and 2.11), and the 2 h
+peak-concentration samples near the saturating end (-5.18 and -4.82 against
+`emax` = -5.10 and -4.93), as the paper's definitions of Emax and E0 require.
+Between those ends the Figure 1 samples killed **less** than the published
+curves predict at the paper's own index: the median residual is about
++0.6 log10 and the 4 h samples sit about 1.5 log10 above the curves. Read
+directly from the digitised points, the bacteriostatic index lies near 20 h and
+the 3-log10 kill near 55 h, against the Table 2 targets of about 17 h and
+36-37 h. The six Table 2 targets and the Table 4 doses follow exactly from the
+Table 2 parameters, so the packaged models reproduce the paper's fitted
+relationship; the gap lies between that fit and the plotted sample means (see
+*Assumptions and deviations*). Nothing is adjusted.
+
+# Predicted doses (Table 4)
+
+Section 2.8 converts each target index to a dose with
+`Dose = (AUC24/MIC) x MIC x CL / (fu x F)`, using the alveolar-fluid CL/F of
+Table 3 (F folded into CL/F), MIC = 2 ug/mL and fu = 1 (alveolar-fluid protein
+binding below 1%, Appendix B). Table 3 prints CL/F in mL/h; it is per kg, since
+5 mg/kg divided by the alveolar-fluid AUC reproduces it (5 / 95.38 =
+0.05242 L/h/kg healthy, 5 / 86.75 = 0.05764 L/h/kg infected).
+
+```{r doses}
+clf <- c(Healthy = 52.42, Infected = 57.64) / 1000 # L/h/kg
+doses <- targets |>
+  dplyr::mutate(
+    published_dose = c(1.79, 3.92, 5.66, 1.96, 4.10, 5.91),
+    model_dose = model * mic * clf[group],
+    pct_diff = 100 * (model_dose - published_dose) / published_dose
+  )
+doses |>
+  dplyr::mutate(model_dose = round(model_dose, 3), pct_diff = round(pct_diff, 2)) |>
+  dplyr::select(group, E, published_dose, model_dose, pct_diff) |>
+  dplyr::rename(
+    "Group" = group,
+    "Target E (log10 CFU/mL)" = E,
+    "Table 4 dose (mg/kg)" = published_dose,
+    "Recomputed dose (mg/kg)" = model_dose,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "Table 4 doses versus doses recomputed from the packaged models' target indices and the Table 3 alveolar-fluid CL/F.")
+```
+
+```{r doses-check}
+stopifnot(
+  # The dose equation is a deterministic product of printed values.
+  all(abs(doses$pct_diff) < 0.5)
+)
+```
+
+All six doses reproduce. The paper recommends the infected-group doses
+(1.96, 4.10 and 5.91 mg/kg for bacteriostatic action, bactericidal action and
+eradication), given every 12 h for 3 to 5 days.
+
+# Exposure after the 5 mg/kg dose
+
+The in vivo alveolar-fluid AUC of Table 3 over the MIC gives the index reached
+by the study dose itself: 95.38 / 2 = 47.7 h (healthy) and
+86.75 / 2 = 43.4 h (infected), between the bactericidal and eradication targets.
+This AUC is the whole-curve AUC of one dose rather than an AUC0-24h, so the
+values are an upper bound for a once-daily regimen.
+
+```{r in-vivo-index}
+iv <- data.frame(group = c("Healthy", "Infected"), auc = c(95.38, 86.75)) |>
+  dplyr::mutate(aucmic = auc / mic)
+iv$change <- c(
+  pred_fig1(iv[1, ], mod_h),
+  pred_fig1(iv[2, ], mod_i)
+)
+iv |>
+  dplyr::mutate(change = round(change, 2)) |>
+  dplyr::rename(
+    "Group" = group, "Alveolar AUC (h*ug/mL)" = auc,
+    "AUC/MIC (h)" = aucmic, "Model 24 h change (log10)" = change
+  ) |>
+  knitr::kable(caption = "Index and predicted 24 h change at the study dose.")
+stopifnot(all(iv$change < -3), all(iv$change > -4))
+```
+
+# PKNCA
+
+There is no PKNCA section. The packaged models have no pharmacokinetic state:
+the exposure that drives them is supplied as the `AUC_ADITOPRIM` covariate, and
+the paper's pharmacokinetic fits cannot be rebuilt into a structural model (see
+below), so there is no simulated concentration-time profile to analyse.
+
+# Assumptions and deviations
+
+* **Emax and E0 naming.** Section 2.8 defines the paper's Emax as the 24 h
+  change in drug-free alveolar fluid and its E0 as the maximal reduction, and
+  its equation returns Emax at zero exposure. The models therefore map the
+  paper's Emax onto the canonical `e0` and the paper's E0 onto the canonical
+  `emax`. No value is changed; the six Table 2 targets reproduce exactly.
+* **No PK model.** Section 2.8 says the individual plasma and alveolar-fluid
+  profiles were fitted with a two-compartment model in WinNonlin, but Table 3
+  reports only AUC, CL/F, Tmax, Cmax, two intercepts (A, B) and two half-lives
+  for each group, with no volumes or rate constants. The summaries do not
+  reconstruct the profiles: for healthy alveolar fluid, A = 1.08 and
+  B = 0.03 ug/mL with half-lives of 0.64 and 5.32 h integrate to an AUC of about
+  1.2 h*ug/mL against the printed 95.38 h*ug/mL and cannot reach the printed
+  Cmax of 5.45 ug/mL, and the mean plasma A is negative (-30.49 +/- 54.07). The
+  exposure is therefore supplied as a covariate, as in the paper's own PK/PD
+  integration.
+* **Dosing-regimen simulations (Figure 3).** The paper's multiple-dose
+  simulations of concentration and bacterial growth were run in MlxPlore with a
+  PK model and a bacterial-growth model whose equations and parameters are not
+  reported, so they are not reproduced.
+* **Ex vivo exposure.** Section 3.1.2 computes the index as 24 h times the
+  sample concentration. The lavage fluid was concentrated 10-fold by
+  lyophilisation, matching the 10-fold lavage dilution measured by urea
+  nitrogen, so `AUC_ADITOPRIM` is 24 h times the alveolar-fluid (Figure 2B)
+  concentration.
+* **Fit versus the plotted time-kill data.** With the index formed as the
+  paper describes (24 h x alveolar-fluid concentration / MIC), the Table 2
+  curves predict about 0.6 log10 more kill than the Figure 1 endpoints at
+  intermediate exposures. The paper does not report the per-sample index
+  values or the data it fitted (individual animals or group means), so the
+  source of the gap cannot be settled. The models carry the published Table 2
+  parameters, which reproduce every target and dose the paper derives from
+  them.
+* **CL/F units.** Table 3 prints CL/F in mL/h; it is mL/h/kg, as the dose
+  divided by AUC and the Table 4 doses both show.
+* **Digitised data.** The Figure 1 endpoints and the Figure 2B concentrations
+  were read from the published figures by the maintainers; the Figure 2B 1 h
+  healthy mean is hidden behind the infected marker and was read as 2.60 ug/mL.
+  They are used only for the Figure 1 comparison.
+* **Variability.** Table 2 reports point estimates only; no between-animal
+  variance or residual error was estimated, so the models have no random
+  effects and `addSd` is fixed at 0.
+* **Errata.** No erratum or correction to Qu 2022 was found (Europe PMC,
+  checked 2026-12-07). The article has no supplementary material; its
+  Appendices A and B are part of the main text.

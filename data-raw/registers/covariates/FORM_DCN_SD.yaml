@@ -1,0 +1,19 @@
+names:
+- FORM_DCN_SD
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the dose is the optimised diacerein solid dispersion (PEG 8000, drug:polymer
+  1:4 w/w, prepared by solvent evaporation), which is amorphous and releases about
+  95% of the dose within 15 minutes in vitro; 0 = plain crystalline diacerein powder,
+  which releases about 48% within 60 minutes and no more.
+reference_category: 0 (plain crystalline diacerein).
+example_models: Fouad_2021_diacerein.R
+notes: Auto-approved member of the `FORM_<drug>_<formulation>` canonical family. `DCN`
+  is the source paper's own abbreviation for diacerein. The indicator selects a release
+  law, not a multiplier on `ka` or `F`. The bioavailability difference between the
+  two formulations follows from where each profile plateaus (48.3% vs 99.1% dissolved),
+  so do not add a separate relative-bioavailability term on top. Must be set per dose
+  record.
+gloss: canonical for the diacerein PEG 8000 solid-dispersion formulation indicator
+section: Formulation / assay / study

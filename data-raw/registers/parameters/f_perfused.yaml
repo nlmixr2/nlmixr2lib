@@ -1,0 +1,12 @@
+names:
+- f_perfused
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  f_perfused: fraction of body weight available as perfused tissue.
+example_models:
+- Vaccari_2024_pfos_pbpk.R
+- Verner_2015_pfoa_pbpk.R
+gloss: canonical fraction of body weight available as perfused tissue, Vaccari 2024
+  and Verner 2015 models
+section: Parameters shared within one model lineage

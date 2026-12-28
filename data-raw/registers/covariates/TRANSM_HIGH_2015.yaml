@@ -1,0 +1,27 @@
+names:
+- TRANSM_HIGH_2015
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the record falls within the 2015 annual high-malaria-transmission
+  period at the study site; 0 = otherwise. Time-varying within subject. In Wallender
+  2021 the high-transmission period is defined as 1 March to 31 August annually in
+  Tororo, Uganda; the complement (all low-transmission months across all study years,
+  pooled) is the reference.
+reference_category: 0 -- pooled low-transmission periods. Enters as a multiplicative
+  adjustment on the baseline malaria hazard.
+example_models: Wallender_2021_piperaquine_malaria.R
+notes: 'Specific scope because the calendar boundaries and the year-specific magnitudes
+  are tied to one site''s transmission history and its indoor-residual-spraying schedule
+  (bendiocarb through 2015, pirimiphos-methyl from 2016), which is why the three annual
+  multipliers span 1.29 to 7.83 rather than sharing a single seasonal value. A model
+  at a different site, or one estimating a single season-independent high-transmission
+  effect, must not reuse these columns; register a site- or study-specific member
+  of the same family instead. Members of the family: `TRANSM_HIGH_2015`, `TRANSM_HIGH_2016`,
+  `TRANSM_HIGH_2017`. The three indicators are mutually exclusive one-hot columns;
+  setting all three to 0 selects the low-transmission reference. Distinct from `SEASON2`
+  (RSV second-season indicator) and `SEMESTER` (paired winter/spring vs summer/fall
+  indicator). Ratified 2026-09-02 alongside the Wallender 2021 piperaquine extraction
+  (maintainers'' decision, PMC8602248).'
+gloss: canonical for the 2015 high-malaria-transmission calendar-period indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

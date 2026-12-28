@@ -1,0 +1,27 @@
+names:
+- DOSE_CIPARGAMIN_MG
+type: continuous
+scope: specific
+units: mg
+description: Administered single oral dose of the spiroindolone antimalarial cipargamin
+  (formerly KAE609), in mg. Time-fixed per subject in the founding single-dose study
+  (each patient receives one dose on day 1); a per-dose-record covariate in principle
+  if the design ever ran a multi-dose regimen. Not a PK covariate -- the amount already
+  appears on the dose record via `amt`. Used inside `model` as the regressor in the
+  dose-dependent Emax equation `Emax_i = TVEmax * (DOSE_CIPARGAMIN_MG / 10)^COVdose_Emax`
+  (Hien 2017 equation 7 in the supplemental text).
+source_aliases:
+- alias: DOSE
+  note: '`DOSE` -- used in `Hien_2017_cipargamin.R` (Hien 2017 Methods ''Study design'';
+    studied doses 10, 15, 20, 21 [one patient administered 21 mg in error], and 30
+    mg).'
+  from: bullet
+example_models: Hien_2017_cipargamin.R
+notes: 'Reference: enters via `(DOSE_CIPARGAMIN_MG / 10)^e_dose_emax` with reference
+  dose 10 mg (the smallest study cohort dose in Hien 2017). Follows the `DOSE_<DRUG>_<UNITS>`
+  auto-approve family (siblings: `DOSE_EMPA_MGD`, `DOSE_PHT_MGKGD`). Distinct from
+  those two because cipargamin is a single-dose administration (mg, not mg/day) in
+  the founding study, so the units suffix is `MG`. Sibling canonicals may be registered
+  for other single-dose antimalarial extractions using the same auto-approve pattern.'
+gloss: canonical for administered cipargamin single-dose amount
+section: Drug exposure metrics

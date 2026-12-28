@@ -25,6 +25,7 @@ Shchelokov_2023_nivolumab_qsp <- function() {
     "nivo_pd1_cd8",
     "pd1_nivo_pd1_cd8"
   )
+  paper_specific_parameters <- c("sa_cell")
 
   covariateData <- list(
     WT = list(
