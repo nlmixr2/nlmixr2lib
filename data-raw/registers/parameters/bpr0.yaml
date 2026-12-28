@@ -1,0 +1,45 @@
+names:
+- bpr0
+- imax_bpr
+- ic50_bpr
+type: paper-named-param
+role: 'Three-parameter inhibitory-Emax description of a blood-to-plasma ratio that
+  *falls* with concentration because red-cell binding saturates. The derived quantity
+  inside `model()` keeps the canonical name `bpr`:'
+source_aliases:
+- alias: Imax
+  note: '`B:P0`, `Imax`, `IC50` -- Jiang 2024 Supplementary Methods Equation 1, `B:P
+    = B:P0 - Imax*C_B/(IC50 + C_B)`, and the in-vitro fits that print the same three
+    as `E0`, `Imax`, `IC50`.'
+  from: header
+- alias: IC50
+  note: '`B:P0`, `Imax`, `IC50` -- Jiang 2024 Supplementary Methods Equation 1, `B:P
+    = B:P0 - Imax*C_B/(IC50 + C_B)`, and the in-vitro fits that print the same three
+    as `E0`, `Imax`, `IC50`.'
+  from: header
+- alias: E0
+  note: '`B:P0`, `Imax`, `IC50` -- Jiang 2024 Supplementary Methods Equation 1, `B:P
+    = B:P0 - Imax*C_B/(IC50 + C_B)`, and the in-vitro fits that print the same three
+    as `E0`, `Imax`, `IC50`.'
+  from: header
+- alias: Imax
+  note: '`B:P0`, `Imax`, `IC50` -- Jiang 2024 Supplementary Methods Equation 1, `B:P
+    = B:P0 - Imax*C_B/(IC50 + C_B)`, and the in-vitro fits that print the same three
+    as `E0`, `Imax`, `IC50`.'
+  from: header
+- alias: IC50
+  note: '`B:P0`, `Imax`, `IC50` -- Jiang 2024 Supplementary Methods Equation 1, `B:P
+    = B:P0 - Imax*C_B/(IC50 + C_B)`, and the in-vitro fits that print the same three
+    as `E0`, `Imax`, `IC50`.'
+  from: header
+example_models:
+- Jiang_2024_daraxonrasib_mouse.R
+- Jiang_2024_daraxonrasib_human.R
+notes: The names keep the source's printed `B:P0 - Imax * C / (IC50 + C)` form rather
+  than re-expressing it as upper and lower asymptotes, so the printed estimates go
+  into `ini()` unchanged. This is the opposite shape to `fumin` / `fumax` / `cup50`
+  above, which describe a quantity that *rises* with concentration and were fitted
+  by the maintainers to a printed binding table. Distinct from the scalar `bpr`, which
+  is the concentration-invariant case.
+gloss: canonical concentration-dependent blood-to-plasma ratio
+section: Paper-named mechanistic parameters

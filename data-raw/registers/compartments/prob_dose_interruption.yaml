@@ -1,0 +1,23 @@
+names:
+- prob_dose_interruption
+role: 'Probability (0..1) that a patient requires a **dose interruption** (temporary
+  hold) because of a treatment-emergent adverse event, in a static landmark exposure-safety
+  logistic model. A tolerability rather than a toxicity endpoint: it measures whether
+  the prescribed regimen could be maintained.'
+example_models:
+- Fukae_2024_valemetostat_dose_interruption.R
+- Sinnollareddy_2026_epcoritamab_bnhl_dose_delay.R
+- Sinnollareddy_2026_epcoritamab_fl_dose_delay.R
+- Shahraz_2026_savolitinib_safety_auc.R
+- Shahraz_2026_savolitinib_safety_cmax.R
+- Papathanasiou_2026_belantamab_dose_interruption.R
+- Passey_2023_tisotumabVedotin_dose_interruption_adc_auc.R
+- Passey_2023_tisotumabVedotin_dose_interruption_adc_cmax.R
+- Passey_2023_tisotumabVedotin_dose_interruption_adc_cavg.R
+- Passey_2023_tisotumabVedotin_dose_interruption_mmae_auc.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Paired
+  with `prob_dose_reduction`; interruption is the more frequent and less severe of
+  the two dose-modification endpoints, so the pair is usually modelled and reported
+  together.
+gloss: canonical dose-interruption probability output
+section: Paper-specific PD-endpoint output states

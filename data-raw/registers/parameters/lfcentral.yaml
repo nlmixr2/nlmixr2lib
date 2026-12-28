@@ -1,0 +1,27 @@
+names:
+- lfcentral
+- logitfcentral
+type: log-transformed-pk
+role: Log-scale relative bioavailability applied to doses entering `central` (`f(central)
+  <- exp(lfcentral)`), the central-compartment counterpart of `lfdepot`. Usually `fixed(log(1))`
+  as the reference, carrying an eta or a covariate effect that moves the available
+  fraction of an intravenous (or directly-central) dose -- e.g. a manufacturing-process
+  effect or an albumin effect on F1.
+source_aliases:
+- alias: F1
+  note: '`F1` -- NONMEM `$PK` notation when compartment 1 is the central compartment.'
+  from: bullet
+example_models:
+- Hayato_2022_lecanemab.R
+- Majid_2024_lecanemab.R
+- Carrothers_2023_dalbavancin.R
+- Richardson_2025_ribociclib.R
+- Abdelgawad_2025_rifampicin.R
+- Wright_2025_colchicine.R
+notes: 'Registered 2026-12-01 to document a spelling sixteen shipped models already
+  use for exactly this role (stem `lf` plus a compartment name, as `lfdepot`); the
+  models are not modified. The logit form `logitfcentral` was added 2026-12-26: a
+  source that bounds the available fraction below one and gives it an additive IIV
+  needs a logit scale rather than a log one (`fcentral <- expit(logitfcentral + etalogitfcentral)`).'
+gloss: canonical log-transformed bioavailability of doses into the central compartment
+section: Log-transformed structural PK parameters

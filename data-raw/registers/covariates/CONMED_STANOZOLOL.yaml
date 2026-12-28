@@ -1,0 +1,29 @@
+names:
+- CONMED_STANOZOLOL
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject is coadministered the anabolic-androgenic steroid stanozolol
+  at the observation, 0 = not. Stanozolol is a synthetic 17-alpha-alkylated androgen
+  used in aplastic anemia to stimulate erythropoiesis; it inhibits CYP3A4-mediated
+  metabolism of ciclosporin (and several other CYP3A4 substrates). In Ni 2013 stanozolol
+  coadministration was time-fixed per subject (78 of 102 children remained on stanozolol
+  throughout the TDM observation window).
+reference_category: 0 (no stanozolol coadministration).
+source_aliases:
+- alias: stanozolol
+  note: '`stanozolol` indicator (no specific NONMEM column name reported in Ni 2013)
+    -- used in `Ni_2013_ciclosporin.R`.'
+  from: bullet
+example_models: Ni_2013_ciclosporin.R
+notes: Anabolic-androgenic 17-alpha-alkylated steroid; mechanistically distinct from
+  glucocorticoid corticosteroids (do not reuse [[CONMED_STEROID]]). Ni 2013 tested
+  both prednisone and stanozolol in forward covariate selection and retained only
+  stanozolol after backward elimination -- the clinically relevant mechanism is CYP3A4
+  inhibition (Ni 2013 Discussion paragraph 5). A future popPK paper that tests stanozolol
+  or related 17-alpha-alkylated anabolic androgens (oxandrolone, oxymetholone, danazol)
+  as covariates would either ratify this canonical (promoting to general scope) or
+  warrant a family-level canonical (e.g. `CONMED_ANDROGEN`) -- defer that decision
+  until a second paper appears.
+gloss: canonical for concomitant stanozolol coadministration indicator
+section: Concomitant / prior medication

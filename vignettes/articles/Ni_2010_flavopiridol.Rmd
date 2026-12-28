@@ -1,0 +1,354 @@
+---
+title: "Flavopiridol (Ni 2010)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Flavopiridol (Ni 2010)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Ni_2010_flavopiridol"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Ni_2010_flavopiridol"))$description`
+* Article: <https://doi.org/10.1371/journal.pone.0013792> (open access)
+
+Ni 2010 genotyped patients from a phase I study of single-agent flavopiridol
+(alvocidib) in relapsed chronic lymphocytic leukemia (CLL), given by the
+pharmacokinetically derived 4.5-hour schedule (a 30-minute intravenous bolus
+followed by a 4-hour infusion). The two-compartment population PK model of the
+same study (Phelps 2009, Blood 113:2637) was re-estimated in NONMEM VI (FOCE),
+and demographic, laboratory and pharmacogenetic covariates were screened. The
+final model (Table 7) retained baseline total bilirubin on the
+inter-compartmental clearance Q, the *SLCO1B1* (OATP1B1) rs11045819
+polymorphism on the central volume V1, and the *ABCC2* (MRP2) rs8187710
+polymorphism on the peripheral volume V2.
+
+# Population
+
+The final model was fitted to the 35 of 52 patients with DNA available (the
+"reduced dataset", 388 plasma concentrations). Their baseline characteristics
+(Ni 2010 Table 1): 26 men and 9 women; age median 60 years (range 39-84);
+weight median 82 kg (51.8-120.7); body-surface area median 1.9 m^2
+(1.54-2.41); total bilirubin median 0.68 mg/dL (0.39-1.52). Five of the 35
+patients carried the *ABCC2* rs8187710 A allele (Discussion). PK was sampled
+on two occasions in patients whose dose was escalated, which is why
+between-occasion variability (BOV) on CL is estimated.
+
+The same information is available programmatically:
+
+```{r population}
+str(readModelDb("Ni_2010_flavopiridol")()$population)
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its source. The
+covariate equations are the paper's Methods Eq. 1 (power model,
+`theta_i = theta_pop * (CON / CON_med)^theta_j * exp(eta)`) and Eq. 2
+(fractional change, `theta_i = theta_pop * (1 + CAT * theta_j) * exp(eta)`).
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Two-compartment model, first-order elimination from central | n/a | Results 'Base structural model'; Phelps 2009 |
+| `lcl` (CL) | log(30.9) L/h | Table 7 (and Table 8 theta1) |
+| `lvc` (V1, rs11045819 C/C) | log(60.6) L | Table 7 (Table 8 theta2) |
+| `lq` (Q at 0.68 mg/dL bilirubin) | log(8.5) L/h | Table 7 (Table 8 theta3) |
+| `lvp` (V2, rs8187710 G/G) | log(181) L | Table 7 (Table 8 theta4) |
+| `e_tbili_q` | 0.939 | Table 7 'thetaBIL (on Q)'; Eq. 1 |
+| Bilirubin reference 0.68 mg/dL | 0.68 | Table 1 median of the 35 patients |
+| `e_snp_slco1b1_rs11045819_vc` | 0.417 | Table 7; Eq. 2 |
+| `e_snp_abcc2_rs8187710_vp` | -0.68 | Table 7; Eq. 2 |
+| `etalcl` | 0.178^2 | Table 7 BSV 17.8% (Table 8 OMEGA1 0.18) |
+| `etalq` | 0.574^2 | Table 7 BSV 57.4% (Table 8 OMEGA4 0.57) |
+| `etalvp` | 0.605^2 | Table 7 BSV 60.5% (Table 8 OMEGA5 0.6) |
+| `etaiov_cl_1`, `etaiov_cl_2` | 0.233^2 | Table 7 BOV 23.3% (Table 8 OMEGA2/3 0.23) |
+| `propSd` | 0.354 | Table 7 'residual error' 35.4% |
+| Genotype coding (carrier = 1) | n/a | Methods (heterozygotes pooled); Figure 2A and 2C group labels |
+
+# Covariate effects at the typical values
+
+These checks need no simulation: they evaluate the packaged model's
+individual-parameter equations with the random effects at zero and compare them
+with the paper's printed covariate model.
+
+```{r typical-params}
+mod <- readModelDb("Ni_2010_flavopiridol")
+mod_typ <- rxode2::zeroRe(mod)
+
+genotypes <- tidyr::expand_grid(
+  SNP_SLCO1B1_RS11045819 = c(0, 1),
+  SNP_ABCC2_RS8187710 = c(0, 1)
+) |>
+  dplyr::mutate(
+    id = dplyr::row_number(),
+    group = paste0(
+      "SLCO1B1 ", ifelse(SNP_SLCO1B1_RS11045819 == 1, "A carrier", "C/C"),
+      ", ABCC2 ", ifelse(SNP_ABCC2_RS8187710 == 1, "A carrier", "G/G")
+    )
+  )
+
+one_obs <- genotypes |>
+  dplyr::mutate(time = 1, evid = 0, amt = 0, cmt = "central",
+                TBILI = 0.68 * 17.1, OCC = 1)
+typ <- rxode2::rxSolve(mod_typ, events = one_obs,
+                       keep = c("group", "SNP_SLCO1B1_RS11045819", "SNP_ABCC2_RS8187710")) |>
+  as.data.frame()
+
+typ_tab <- typ |>
+  dplyr::select(group, cl, vc, q, vp)
+typ_tab |>
+  dplyr::rename("Genotype group" = group, "CL (L/h)" = cl, "V1 (L)" = vc,
+                "Q (L/h)" = q, "V2 (L)" = vp) |>
+  knitr::kable(digits = 2, caption = "Typical-value parameters at the median bilirubin (0.68 mg/dL).")
+
+# V1 = 60.6 * (1 + 0.417 * SNP) and V2 = 181 * (1 - 0.68 * SNP) (Table 7,
+# Methods Eq. 2); CL and Q do not depend on genotype.
+stopifnot(
+  isTRUE(all.equal(typ$vc, 60.6 * (1 + 0.417 * typ$SNP_SLCO1B1_RS11045819), tolerance = 1e-8)),
+  isTRUE(all.equal(typ$vp, 181 * (1 - 0.68 * typ$SNP_ABCC2_RS8187710), tolerance = 1e-8)),
+  isTRUE(all.equal(typ$cl, rep(30.9, 4), tolerance = 1e-8)),
+  isTRUE(all.equal(typ$q, rep(8.5, 4), tolerance = 1e-8))
+)
+```
+
+Figure 2A of the paper plots the base-model individual V1 estimates by
+rs11045819 genotype: the C/C box sits near 59-60 L and the A-carrier box near
+86-88 L, matching the typical values 60.6 L and 85.9 L above. Figure 2C plots
+individual V2 estimates by *ABCC2* genotype: the G/G median is near 165 L and
+the A-carrier box near 55 L, against typical values of 181 L and 57.9 L.
+
+## Figure 1: Q versus baseline bilirubin
+
+```{r figure-1}
+# Replicates Figure 1 of Ni 2010: individual Q against baseline total
+# bilirubin. The paper overlays an ordinary regression on its full-dataset
+# individual estimates (Q = 11.21 * BIL + 0.7422); the packaged model uses the
+# power form of Table 7, Q = 8.5 * (BIL / 0.68)^0.939.
+bil_grid <- seq(0.3, 1.6, by = 0.01)
+fig1 <- data.frame(
+  id = seq_along(bil_grid), time = 1, evid = 0, amt = 0, cmt = "central",
+  TBILI = bil_grid * 17.1, OCC = 1,
+  SNP_SLCO1B1_RS11045819 = 0, SNP_ABCC2_RS8187710 = 0
+)
+q_model <- rxode2::rxSolve(mod_typ, events = fig1) |>
+  as.data.frame() |>
+  dplyr::mutate(bil_mgdl = bil_grid[id], q_linear = 11.21 * bil_mgdl + 0.7422)
+
+ggplot(q_model, aes(bil_mgdl)) +
+  geom_line(aes(y = q, colour = "Packaged model (power, Table 7)")) +
+  geom_line(aes(y = q_linear, colour = "Paper's regression line (Figure 1)"), linetype = 2) +
+  labs(x = "Total bilirubin (mg/dL)", y = "Q (L/h)", colour = NULL,
+       caption = "Replicates the trend line of Figure 1 of Ni 2010.") +
+  theme(legend.position = "bottom")
+
+# Over the observed bilirubin range (Table 1: 0.39-1.52 mg/dL) the power model
+# and the paper's own regression line agree to within 3% (measured -1.4% to
+# +2.2%): a wrong reference (the mean 0.73 instead of the median 0.68 shifts
+# every point by -6.4%) or a mis-signed exponent breaks the 5% bound.
+in_range <- q_model$bil_mgdl >= 0.39 & q_model$bil_mgdl <= 1.52
+q_pct <- 100 * (q_model$q[in_range] / q_model$q_linear[in_range] - 1)
+stopifnot(max(abs(q_pct)) < 5)
+```
+
+# Virtual cohort and simulation
+
+The paper does not print the dose levels; the simulation below uses an
+illustrative 30 mg/m^2 30-minute bolus followed by 30 mg/m^2 over 4 hours at
+the cohort-median body-surface area of 1.9 m^2 (57 mg + 57 mg). The model is
+linear, so concentrations scale in proportion to any other dose.
+
+Four genotype groups of 100 virtual patients each are simulated. Baseline
+bilirubin is drawn log-normally around the cohort median (0.68 mg/dL) and
+redrawn until it falls in the observed range 0.39-1.52 mg/dL. All patients are
+on their first PK occasion (`OCC = 1`).
+
+```{r cohort}
+set.seed(2010)
+n_per_group <- 100L
+dose_bolus <- 30 * 1.9   # mg over 0.5 h
+dose_inf <- 30 * 1.9     # mg over 4 h
+obs_times <- c(0, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 4.5, 4.75, 5, 5.5, 6, 7, 8,
+               10, 12, 16, 24, 36, 48, 72, 96, 120, 168)
+
+draw_bilirubin <- function(n) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- exp(rnorm(n, log(0.68), 0.35))
+    out <- c(out, x[x >= 0.39 & x <= 1.52])
+  }
+  out[seq_len(n)]
+}
+
+subjects <- genotypes |>
+  dplyr::select(-id) |>
+  dplyr::slice(rep(seq_len(dplyr::n()), each = n_per_group)) |>
+  dplyr::mutate(id = dplyr::row_number(), BIL = draw_bilirubin(dplyr::n()))
+
+doses <- subjects |>
+  dplyr::cross_join(data.frame(
+    time = c(0, 0.5), amt = c(dose_bolus, dose_inf), dur = c(0.5, 4)
+  )) |>
+  dplyr::mutate(evid = 1, rate = amt / dur)
+obs <- subjects |>
+  dplyr::cross_join(data.frame(time = obs_times)) |>
+  dplyr::mutate(evid = 0, amt = 0, rate = 0)
+
+events <- dplyr::bind_rows(doses, obs) |>
+  dplyr::mutate(cmt = "central", TBILI = BIL * 17.1, OCC = 1) |>
+  dplyr::select(id, time, evid, amt, rate, cmt, group, TBILI, OCC,
+                SNP_SLCO1B1_RS11045819, SNP_ABCC2_RS8187710) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+```{r simulate}
+sim <- rxode2::rxSolve(mod, events = events, keep = c("group")) |>
+  as.data.frame()
+sim_typ <- rxode2::rxSolve(mod_typ, events = events |> dplyr::filter(id %in% (1 + n_per_group * 0:3)),
+                           keep = c("group")) |>
+  as.data.frame()
+```
+
+```{r vpc, fig.height = 6}
+# Simulated 5th/50th/95th percentiles by genotype group, with the
+# typical-value profile (dashed). Ni 2010 shows no concentration-time
+# figure for the final model; this plot documents the genotype effects.
+sim |>
+  dplyr::filter(time > 0) |>
+  dplyr::group_by(group, time) |>
+  dplyr::summarise(Q05 = quantile(Cc, 0.05), Q50 = median(Cc),
+                   Q95 = quantile(Cc, 0.95), .groups = "drop") |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  geom_line(data = sim_typ |> dplyr::filter(time > 0), aes(time, Cc), linetype = 2) +
+  facet_wrap(~group) +
+  scale_y_log10() +
+  labs(x = "Time after start of bolus (h)", y = "Flavopiridol Cc (mg/L)",
+       caption = "30 mg/m^2 over 0.5 h + 30 mg/m^2 over 4 h at 1.9 m^2; median and 90% interval.")
+```
+
+# PKNCA validation
+
+```{r pknca}
+# The ODE solver leaves an undershoot of order 1e-11 mg/L in the far tail of
+# fast-declining subjects (small V2). Assert it is noise, floor it at zero, and
+# drop the numerically-zero tail after the peak so the half-life fit does not
+# follow integrator noise.
+stopifnot(all(sim$Cc >= -1e-6 * max(sim$Cc, na.rm = TRUE), na.rm = TRUE))
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, group)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, group) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, group, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, group, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | group + id)
+dose_obj <- PKNCA::PKNCAdose(
+  events |> dplyr::filter(evid == 1) |> dplyr::select(id, time, amt, group),
+  amt ~ time | group + id
+)
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+                        aucinf.obs = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  dplyr::select(id, group, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+nca_wide |>
+  dplyr::group_by(group) |>
+  dplyr::summarise(cmax = median(cmax), tmax = median(tmax),
+                   aucinf = median(aucinf.obs), thalf = median(half.life),
+                   .groups = "drop") |>
+  dplyr::rename("Genotype group" = group, "Cmax (mg/L)" = cmax, "Tmax (h)" = tmax,
+                "AUC0-inf (mg*h/L)" = aucinf, "t1/2 (h)" = thalf) |>
+  knitr::kable(digits = 3, caption = "Median simulated NCA parameters by genotype group.")
+```
+
+Ni 2010 reports no NCA table for the final model (the earlier NCA of the same
+study is in Phelps 2009), so there is no published row to compare against. The
+check below uses the model-internal identity of a linear model instead: each
+subject's `AUC0-inf` must equal the total dose divided by that subject's own
+clearance. A mis-coded clearance, IIV or BOV term, or a dose routed to the
+wrong compartment breaks it; the volume and bilirubin effects do not enter it,
+and they are checked deterministically above.
+
+```{r auc-identity}
+cl_ind <- sim |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(cl = dplyr::first(cl), .groups = "drop")
+chk <- nca_wide |>
+  dplyr::left_join(cl_ind, by = "id") |>
+  dplyr::mutate(auc_expected = (dose_bolus + dose_inf) / cl,
+                pct_diff = 100 * (aucinf.obs / auc_expected - 1))
+summary(chk$pct_diff)
+# The residual is trapezoidal error on the sampled grid plus the tail
+# extrapolation; measured median 0.3% and 90th percentile of |difference|
+# 0.4%. A clearance off by 10% moves it by 10%.
+stopifnot(
+  !anyNA(chk$pct_diff),
+  abs(median(chk$pct_diff)) < 2,
+  quantile(abs(chk$pct_diff), 0.9) < 3
+)
+```
+
+# Assumptions and deviations
+
+- **Dose levels.** Ni 2010 states the 30-minute bolus plus 4-hour infusion
+  schedule but prints no mg/m^2 dose levels. The 30 + 30 mg/m^2 regimen at
+  1.9 m^2 used above is illustrative only and does not affect any parameter.
+- **IIV and BOV scale.** Table 7 lists BSV and BOV as "%CV", and Table 8 lists
+  the same quantities as OMEGA values (0.18, 0.23, 0.57, 0.6) equal to those
+  percentages divided by 100. The maintainers read these as the standard
+  deviation of eta, so each variance is the square (e.g. 0.178^2 for CL). The
+  alternative reading (the OMEGA values are variances) would put the CL
+  between-subject SD at 0.42 and the combined BSV + BOV SD at 0.64; Figure 2B's
+  base-model individual CL estimates have an interquartile range within a
+  genotype group corresponding to a log-SD of about 0.26, which fits the SD
+  reading (combined SD 0.29) and not the variance reading.
+- **Residual error.** Methods says the base model was built with proportional
+  and additive residual error, but Table 7 reports a single 'residual error'
+  of 35.4%, with no additive component. The model uses a proportional error
+  with SD 0.354; no additive term is invented.
+- **Bilirubin reference.** Eq. 1 normalises a continuous covariate by "the
+  population median value"; the final model was fitted to the 35-patient
+  subset, whose median bilirubin is 0.68 mg/dL (Table 1). The full 50-patient
+  median is not printed. The 0.68 reference is corroborated by Figure 1: the
+  paper's regression line gives Q = 8.36 L/h at 0.68 mg/dL against the
+  model's 8.5 L/h.
+- **Bilirubin units.** The canonical `TBILI` column is in umol/L; the model
+  converts to mg/dL with `TBILI / 17.1` before applying the published power
+  function.
+- **Genotype coding.** Both SNPs enter as carrier indicators (1 = at least one
+  minor allele). The Methods say heterozygotes were pooled with one of the two
+  homozygote groups, and Figure 2 shows the groups used: 'C/C' versus 'A/A or
+  A/C' for rs11045819, and 'G/G' versus 'A/A or A/G' for the *ABCC2* SNP. The
+  typical-value V1 and V2 of the carrier groups match those boxes.
+- **ABCC2 SNP identity.** Figure 2C's axis label reads 'ABCC2_rs17222568', but
+  its caption, Tables 6-8, the Results and the Discussion all name rs8187710
+  (C1515Y, "polymorphic A allele"); the model uses rs8187710.
+- **Dataset size.** The Table 4 footnote gives the full dataset as 56 subjects
+  and 577 concentrations; the Results text says 50 of 52 patients. The final
+  model in Table 7 used the 35-patient reduced dataset either way.
+- **Errata.** No correction notice for Ni 2010 was found on Europe PMC as of
+  2026-12-24.

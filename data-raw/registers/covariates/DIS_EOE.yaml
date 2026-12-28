@@ -1,0 +1,43 @@
+names:
+- DIS_EOE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient with eosinophilic esophagitis (EoE), 0 = non-EoE reference
+  (in the founding analysis, a healthy adult volunteer). Time-fixed per subject. EoE
+  is a chronic, type-2-inflammation-driven immune-mediated disease of the oesophagus
+  diagnosed by peak intraepithelial eosinophil count on biopsy; it is a separately
+  labelled indication for several type-2 biologics, so cohort membership is a stable
+  clinical fact rather than a study-design construct.
+reference_category: 0 (non-EoE subject; the complement group is paper-defined -- for
+  Nguyen 2026 the reference is the 202 healthy adults contributing dense single-dose
+  IV and SC PK from the six phase I studies of Table S1).
+source_aliases:
+- alias: EOE
+  note: '`EOE` -- the NONMEM `$INPUT`-derived indicator in the Nguyen 2026 supplementary
+    control stream, entering as `CLEOE = THETA(18)`, `VMAXEOE = THETA(20)` and `VSSEOE
+    = THETA(25)`; the Table 2 row labels write it out as `Patient with EoE ... (REF:
+    healthy volunteer)`. Same orientation, no value transformation.'
+  from: bullet
+example_models: Nguyen_2026_dupilumab.R
+notes: 'Registered in the `DIS_<condition>` family and follows the `DIS_GERD` / `DIS_UC`
+  / `DIS_DUOD_ULCER` pattern of a named-disease cohort carried against a pooled non-disease
+  reference. Distinct from `DIS_GERD`: both are upper-gastrointestinal conditions
+  presenting with oesophageal symptoms and the two are frequently considered in the
+  same differential, but EoE is an eosinophil-mediated inflammatory disease defined
+  histologically while GERD is acid-reflux-mediated, and a subject can carry either
+  independently. Also distinct from `DIS_HEALTHY`, which carries the complementary
+  healthy-vs-pooled-patient contrast with 0 = patient; a paper enrolling a single
+  named disease cohort alongside healthy participants is encoded with the disease-specific
+  indicator so the source coefficients and typical values transfer without a sign
+  flip or re-baselining (the same reasoning recorded under `DIS_GERD` and `DIS_DUOD_ULCER`).
+  Do not conflate the cohort-membership indicator with the disease-*severity* marker
+  some EoE papers carry alongside it: Nguyen 2026 screened baseline peak esophageal
+  intraepithelial eosinophil count (EEOS, reported in eosinophils per high-power field
+  at 400x) as a separate continuous covariate on CL, Vss and Vmax and did not retain
+  it, and that microscopy field count is in any case not the same quantity as the
+  volumetric blood count the canonical `EOS` column carries. Scope: specific because
+  the complement reference category is paper-defined; promote to general if a second
+  paper pools EoE patients with a non-EoE reference.'
+gloss: canonical for eosinophilic esophagitis disease-state indicator
+section: Disease state (cross-population indicators)

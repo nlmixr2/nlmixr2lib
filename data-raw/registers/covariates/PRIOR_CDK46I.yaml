@@ -1,0 +1,22 @@
+names:
+- PRIOR_CDK46I
+type: binary
+scope: general
+units: (binary)
+description: 1 = the subject received a cyclin-dependent kinase 4/6 inhibitor (palbociclib,
+  ribociclib, abemaciclib or an equivalent) before enrolment in the current study;
+  0 = CDK4/6-inhibitor-naive. Time-fixed per subject.
+reference_category: 0 (CDK4/6-inhibitor-naive).
+source_aliases:
+- alias: PRIORCDK4_6
+  note: '`PRIORCDK4_6` / `PRIOR CDK4/6` -- Cerou 2024 Table S1 and Table 3. Table
+    3 reports the effect for ''PRIOR CDK4/6 = no'', so the model applies the coefficient
+    to `(1 - PRIOR_CDK46I)`.'
+  from: bullet
+example_models: Cerou_2024_amcenestrant_ameera12.R
+notes: Member of the `PRIOR_<class>` prior-therapy family (`PRIOR_ALKI`, `PRIOR_TNF`,
+  `PRIOR_IPI`, `PRIOR_TAXANE`, ...). Distinct from the CDK4/6-inhibitor concentration
+  columns (`CP_ABE_NGML`, `CP_RIB_NGML`), which carry current exposure, not treatment
+  history.
+gloss: canonical for prior CDK4/6-inhibitor therapy indicator
+section: Concomitant / prior medication

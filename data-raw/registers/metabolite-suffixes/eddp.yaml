@@ -1,0 +1,12 @@
+names:
+- eddp
+role: 2-Ethylidene-1,5-dimethyl-3,3-diphenylpyrrolidine (EDDP), the principal (largely
+  inactive) N-demethylation cyclisation metabolite of methadone. Formed stereoselectively
+  by CYP3A, CYP2B6, and CYP2C19 from R- and S-methadone. Used as the metabolite suffix
+  in parent + metabolite simultaneous popPK models of methadone enantiomers (compartments
+  `central_eddp`, parameters `lcl_eddp`, residuals `propSd_eddp`).
+example_models:
+- Aruldhas_2021_R_methadone.R
+- Aruldhas_2021_S_methadone.R
+gloss: canonical EDDP methadone metabolite suffix
+section: Metabolite / sibling-drug / payload suffixes

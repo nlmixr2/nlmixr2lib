@@ -1,0 +1,13 @@
+names:
+- kpr
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  kpr: first-order binding rate constant of radiolabeled peptide to serum protein.
+example_models:
+- Golzaryan_2025_lu177psmaIT_pbpk.R
+- Kletting_2016_lu177psmaIT_pbpk.R
+- Kletting_2019_lu177psmaIT_pbpkpd.R
+gloss: canonical first-order binding rate constant of radiolabeled peptide to serum
+  protein, Golzaryan 2025 and Kletting 2016 and Kletting 2019 models
+section: Parameters shared within one model lineage

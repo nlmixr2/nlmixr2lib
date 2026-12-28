@@ -1,0 +1,17 @@
+names:
+- a_large_intestine
+role: 'Luminal drug amount in the large intestine, treated as one lumped segment.
+  Terminal luminal state of a lumped oral-absorption cascade: receives transit from
+  `a_small_intestine` and drains to `a_feces`. Drug absorption is conventionally zero
+  in this segment, so the state normally carries transit only.'
+source_aliases:
+- alias: ALI
+  note: '`ALI` -- Sun 2026 (Supporting Information Berkeley Madonna listing, `d/dt(ALI)
+    = RLI; ALI amount of the drug in the large intestine (mg)`).'
+  from: bullet
+example_models: Sun_2026_tilmicosin_pbpk.R
+notes: Lumped counterpart of the full-resolution `cecum` / `colon` pair; see `a_small_intestine`
+  for the family rationale. The organ token `large_intestine` is already whitelisted
+  in `pbpkSubCompartmentRegex`.
+gloss: canonical PBPK lumped large-intestine luminal compartment
+section: PBPK organ-amount compartments (a_<organ> namespace)

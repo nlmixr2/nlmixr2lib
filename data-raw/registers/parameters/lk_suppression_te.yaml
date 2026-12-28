@@ -1,0 +1,27 @@
+names:
+- lk_suppression_te
+- k_suppression_te
+- lk_recovery_te
+- k_recovery_te
+type: paper-named-param
+role: 'First-order rate constants (1 / time) of a time-varying endogenous production
+  rate: `k_suppression_te` is how fast the baseline rate `kin_te` falls after exogenous
+  testosterone starts, and `k_recovery_te` how fast production rises to `kin_te_ss`.
+  Together: `R(t) = kin_te * exp(-k_suppression_te * t) + kin_te_ss * (1 - exp(-k_recovery_te
+  * t))`, with `t` the time since the first dose. Log-transformed `ini()` primaries
+  are `lk_suppression_te` / `lk_recovery_te`.'
+source_aliases:
+- alias: K1
+  note: '`K1`, `K2` -- Pastuszak 2021 Table 2 (units misprinted ''L/h''; they are
+    1/h) and the Results equation.'
+  from: bullet
+example_models: Pastuszak_2021_testosteroneUndecanoate.R
+notes: 'Spelled-out stems, per the maintainers'' ruling. These describe an empirical
+  change over time in a production rate, not a drug-concentration-driven feedback
+  loop: no state carries the suppression. Distinct from `lkrec` / `lthalfrec` (recovery
+  of an effect-compartment or indirect-response pool) and from the `_kdes` decay rate
+  of a time-varying clearance (`cl_exp_kdes`). For another hormone, swap the analyte
+  suffix (e.g. `lk_recovery_<analyte>`).'
+gloss: canonical rate constants for suppression and recovery of endogenous testosterone
+  production
+section: Paper-named mechanistic parameters
