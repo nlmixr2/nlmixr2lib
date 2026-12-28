@@ -1,0 +1,29 @@
+names:
+- FORM_FVIII_FC
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the administered factor VIII (FVIII) concentrate is recombinant FVIII
+  Fc fusion protein (rFVIIIFc, efmoroctocog alfa; Elocta in Europe, Eloctate in North
+  America), an extended half-life (EHL) product; 0 = a standard half-life FVIII concentrate
+  (full-length or B-domain-deleted recombinant, or plasma-derived). Per-dose-record
+  binary indicator.
+reference_category: 0 (standard half-life FVIII product).
+source_aliases:
+- alias: EHL
+  note: '`EHL` (Allard 2020 ''EHL (elocta:1 versus others:0)''; Elocta was the only
+    EHL product in that dataset, so `FORM_FVIII_FC = EHL`).'
+  from: header
+example_models: Allard_2020_factorviii.R
+notes: 'Auto-approved member of the `FORM_<drug>_<formulation>` family. Named for
+  the Fc-fusion product rather than for "extended half-life" as a class: other EHL
+  FVIII products (PEGylated rurioctocog alfa pegol, turoctocog alfa pegol, damoctocog
+  alfa pegol, efanesoctocog alfa) prolong half-life by different mechanisms and to
+  different extents, so a model fitted with Elocta as its only EHL product does not
+  describe them. Register a sibling `FORM_FVIII_<product>` indicator for those. Time-varying
+  within subject when patients switch products; set it on each dose record. Independent
+  of `FORM_FVIII_BDD` (rFVIIIFc is itself B-domain deleted, but the assay-artefact
+  contrast and the half-life contrast are distinct).'
+gloss: canonical for the Fc-fusion (efmoroctocog alfa, Elocta/Eloctate) vs standard
+  half-life factor VIII product indicator
+section: Formulation / assay / study

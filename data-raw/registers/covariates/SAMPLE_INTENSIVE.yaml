@@ -1,0 +1,26 @@
+names:
+- SAMPLE_INTENSIVE
+type: binary
+scope: general
+units: (binary)
+description: 1 = observation belongs to an intensive (rich, post-dose) PK sampling
+  window; 0 = sparse (pre-dose / steady-state trough) sampling. Per-observation (record-level)
+  indicator used to switch the proportional residual-error magnitude when a source
+  paper estimates separate residual errors for intensive vs sparse sampling phases
+  of the same dataset.
+reference_category: 0 (sparse sampling).
+example_models:
+- Macpherson_2015_rosuvastatin.R
+- Abdelwahab_2020_clofazimine.R
+- Grevel_2019_sorafenib.R
+- FDA_2007_metoprolol.R
+notes: 'Conceptually similar to `STUDY1` / `STUDY5` / `PHASE1` / `ELISA` (per-record
+  switches that select between estimated residual-error magnitudes) but the contrast
+  is sampling design rather than study cohort or bioanalytical assay. The indicator
+  is generally applicable: any pediatric / dense-vs-sparse pooled popPK design that
+  estimates two residual errors can carry it. Within-subject variation is permitted
+  (a single subject can have both intensive and sparse observations, as in the Macpherson
+  2015 CHARON PK-pilot cohort where 12 subjects had a Day-0 intensive profile followed
+  by 2 years of sparse troughs).'
+gloss: canonical for per-observation sampling-intensity indicator
+section: Formulation / assay / study

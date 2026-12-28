@@ -219,11 +219,11 @@ Adamiszak_2025_ceftaroline <- function() {
     e_crrt_vp <- 0.99
     label("Log-scale any-CRRT effect on the peripheral volume (unitless)") # Table 2 'CRRT on VPeripheral' 0.99 (RSE 30.5%)
 
-    lvfilter <- log(2.69)
+    lv_filter <- log(2.69)
     label("CRRT filter (blood-side) compartment volume, VCRRT (L)") # Table 2 'VCRRT (L)' 2.69 (RSE 42.3%)
-    lvpostfilter <- log(1.15)
+    lv_postfilter <- log(1.15)
     label("CRRT post-filter compartment volume, VPost-filter (L)") # Table 2 'VPost-filter (L)' 1.15 (RSE 3.5%)
-    lvdialysate <- log(0.60)
+    lv_dialysate <- log(0.60)
     label("CRRT effluent compartment volume, VEffluent (L)") # Table 2 'VEffluent (L)' 0.60 (RSE 6.1%)
 
     # Random effects -- Table 2 reports each as %CV; converted to log-normal
@@ -260,9 +260,9 @@ Adamiszak_2025_ceftaroline <- function() {
     vc <- exp(lvc + e_cvvhd_vc * RRT_CVVHD_STATUS + e_cvvhdf_vc * RRT_CVVHDF_STATUS + etalvc)
     q <- exp(lq + e_crrt_q * crrt + etalq)
     vp <- exp(lvp + e_crrt_vp * crrt + etalvp)
-    vfilter <- exp(lvfilter)
-    vpostfilter <- exp(lvpostfilter)
-    vdialysate <- exp(lvdialysate)
+    v_filter <- exp(lv_filter)
+    v_postfilter <- exp(lv_postfilter)
+    v_dialysate <- exp(lv_dialysate)
 
     # Circuit flows in L/h: BFR is charted in mL/min, the effluent flow in mL/h.
     qb <- BFR * 60 / 1000
@@ -274,10 +274,10 @@ Adamiszak_2025_ceftaroline <- function() {
     k12 <- q / vc
     k21 <- q / vp
     k_central_filter <- qb / vc # mlxtran k13
-    k_postfilter_central <- qb / vpostfilter # mlxtran k41
-    k_filter_postfilter <- qb / vfilter # mlxtran k34
-    k_filter_dialysate <- qeff / vfilter # mlxtran k35
-    k_dialysate_out <- qeff / vdialysate # mlxtran kelcrrt
+    k_postfilter_central <- qb / v_postfilter # mlxtran k41
+    k_filter_postfilter <- qb / v_filter # mlxtran k34
+    k_filter_dialysate <- qeff / v_filter # mlxtran k35
+    k_dialysate_out <- qeff / v_dialysate # mlxtran kelcrrt
 
     d/dt(central) <- -kel * central - k12 * central + k21 * peripheral1 +
       RRT_CRRT_ACTIVE * (-k_central_filter * central + k_postfilter_central * circuit_postfilter)
@@ -290,8 +290,8 @@ Adamiszak_2025_ceftaroline <- function() {
       (k_filter_dialysate * circuit_plasma - k_dialysate_out * circuit_dialysate)
 
     Cc <- central / vc
-    Cpostfilter <- circuit_postfilter / vpostfilter
-    Ceffluent <- circuit_dialysate / vdialysate
+    Cpostfilter <- circuit_postfilter / v_postfilter
+    Ceffluent <- circuit_dialysate / v_dialysate
 
     Cc ~ prop(propSd)
     Cpostfilter ~ prop(propSd_Cpostfilter)

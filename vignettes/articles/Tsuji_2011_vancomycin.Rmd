@@ -1,0 +1,325 @@
+---
+title: "Vancomycin pharmacodynamics and agr dysfunction in MRSA (Tsuji 2011)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vancomycin pharmacodynamics and agr dysfunction in MRSA (Tsuji 2011)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Tsuji 2011 measured the in vitro killing of four methicillin-resistant
+*Staphylococcus aureus* (MRSA) strains by vancomycin in 24 h static-concentration
+time-kill experiments, and asked whether dysfunction of the accessory gene
+regulator (*agr*) attenuates vancomycin activity. Two strains were
+community-associated (CA-MRSA) and two were healthcare-associated (HA-MRSA); of
+each pair, one was *agr* functional and one *agr* dysfunctional. Each strain was
+tested at a low (10^6 CFU/mL) and a high (10^8 CFU/mL) initial inoculum.
+
+For each of the eight strain-by-inoculum combinations the authors fit a
+four-parameter Hill (sigmoid Emax) model of the 24 h change in bacterial count
+against the vancomycin concentration expressed as a multiple of that strain's
+MIC (C:MIC). The eight fits are the eight panels of Figure 2; all eight are
+packaged, one file per fit, sharing this vignette.
+
+| Model file | Strain | Association | *agr* | Inoculum | Source |
+|---|---|---|---|---|---|
+| `Tsuji_2011_vancomycin_HAMRSA7_low`   | HA-MRSA 7  | healthcare (USA100) | functional    | 10^6 | Figure 2A |
+| `Tsuji_2011_vancomycin_HAMRSA7_high`  | HA-MRSA 7  | healthcare (USA100) | functional    | 10^8 | Figure 2E |
+| `Tsuji_2011_vancomycin_HAMRSA9_low`   | HA-MRSA 9  | healthcare (USA100) | dysfunctional | 10^6 | Figure 2B |
+| `Tsuji_2011_vancomycin_HAMRSA9_high`  | HA-MRSA 9  | healthcare (USA100) | dysfunctional | 10^8 | Figure 2F |
+| `Tsuji_2011_vancomycin_CAMRSA26_low`  | CA-MRSA 26 | community (USA300)  | functional    | 10^6 | Figure 2C |
+| `Tsuji_2011_vancomycin_CAMRSA26_high` | CA-MRSA 26 | community (USA300)  | functional    | 10^8 | Figure 2G |
+| `Tsuji_2011_vancomycin_CAMRSA20_low`  | CA-MRSA 20 | community (USA400)  | dysfunctional | 10^6 | Figure 2D |
+| `Tsuji_2011_vancomycin_CAMRSA20_high` | CA-MRSA 20 | community (USA400)  | dysfunctional | 10^8 | Figure 2H |
+
+* Citation: `r rxode2::rxode(readModelDb("Tsuji_2011_vancomycin_HAMRSA7_low"))$reference`
+* Article: <https://doi.org/10.1186/1476-0711-10-20> (PMCID: PMC3120648, open access)
+
+```{r descriptions, results = "asis"}
+cat("**`Tsuji_2011_vancomycin_HAMRSA7_low`** -- ",
+  rxode2::rxode(readModelDb("Tsuji_2011_vancomycin_HAMRSA7_low"))$description,
+  "\n\n", sep = "")
+```
+
+The paper has no structural PK model: vancomycin was held at fixed multiples of
+each strain's MIC in a static broth assay, so exposure enters the models as the
+covariate `CONC_VANCOMYCIN_MGL` (the applied concentration in mg/L), which each
+model divides by the strain's fixed `mic` parameter to form the C:MIC on which
+Equation 2 is parameterised. There is no PKNCA section in this vignette -- no
+drug concentration-time profile is simulated.
+
+# Population
+
+The pharmacodynamic "population" is four clinical MRSA isolates selected from 40
+isolates of the Canadian Nosocomial Infection Surveillance Program, subtyped by
+pulsed-field gel electrophoresis (PFGE):
+
+* **CA-MRSA 26** -- community-associated, USA300/Canadian-MRSA-10, *agr* functional, vancomycin MIC 1.0 mg/L.
+* **CA-MRSA 20** -- community-associated, USA400/Canadian-MRSA-7, *agr* dysfunctional, MIC 1.0 mg/L.
+* **HA-MRSA 7** -- healthcare-associated, USA100/Canadian-MRSA-2, *agr* functional, MIC 1.0 mg/L.
+* **HA-MRSA 9** -- healthcare-associated, USA100/Canadian-MRSA-2, *agr* dysfunctional, MIC 2.0 mg/L.
+
+*agr* function was scored by delta-haemolysin production against *S. aureus*
+RN4220. Overall 15% (6 of 40) of isolates were *agr* dysfunctional, more common
+among HA-MRSA (26.3%) than CA-MRSA (4.76%).
+
+Time-kill curves used vancomycin at 0, 0.25, 1, 4, 16 and 64 times the MIC in
+Brain Heart Infusion broth at 35 C with constant shaking, against a low (10^6
+CFU/mL) or high (10^8 CFU/mL) initial inoculum, with viable counts at 0, 4, 8
+and 24 h in duplicate. The sigmoid Emax model (Equation 2) was fit by nonlinear
+regression in Systat 11; R^2 exceeded 0.99 for every fit.
+
+# Source trace
+
+| Item | Value(s) | Source |
+|---|---|---|
+| Log Ratio Change, E = log10(CFU_24h / CFU_0h) | -- | Equation 1 |
+| Sigmoid Emax equation, E = E0 - Emax * (C:MIC)^H / (EC50^H + (C:MIC)^H) | -- | Equation 2 |
+| Exposure driver | covariate `CONC_VANCOMYCIN_MGL`, divided by `mic` to form C:MIC | Equation 2; Figure 2 x-axis |
+| `e0` (E0) | 3.26 / 0.919 / 2.72 / 1.21 / 2.54 / 0.856 / 2.68 / 1.16 | Figure 2 A/E/B/F/C/G/D/H |
+| `lemax` = log(Emax) | log of 6.79 / 2.91 / 5.01 / 2.45 / 5.38 / 3.72 / 5.72 / 2.41 | same |
+| `lec50` = log(EC50) | log of 1.11 / 4.29 / 0.988 / 6.70 / 0.762 / 4.95 / 0.830 / 7.56 | same |
+| `hill` (H) | 1.50 / 10.1 / 10.8 / 3.71 / 3.58 / 10.7 / 11.0 / 3.12 | same |
+| `mic` (fixed) | HA-MRSA 7: 1.0; HA-MRSA 9: 2.0; CA-MRSA 26: 1.0; CA-MRSA 20: 1.0 | Results |
+| `addSd` | fixed(0) | not reported |
+| Observed 24 h reductions (validation targets) | see "Comparison" below | Results / Figure 1 |
+
+```{r published}
+pub <- tibble::tribble(
+  ~fit,              ~strain,       ~agr,            ~inoc,  ~mic, ~e0,    ~emax, ~ec50,  ~hill,
+  "HAMRSA7_low",     "HA-MRSA 7",   "functional",    "low",  1.0,  3.26,   6.79,  1.11,   1.50,
+  "HAMRSA7_high",    "HA-MRSA 7",   "functional",    "high", 1.0,  0.919,  2.91,  4.29,   10.1,
+  "HAMRSA9_low",     "HA-MRSA 9",   "dysfunctional", "low",  2.0,  2.72,   5.01,  0.988,  10.8,
+  "HAMRSA9_high",    "HA-MRSA 9",   "dysfunctional", "high", 2.0,  1.21,   2.45,  6.70,   3.71,
+  "CAMRSA26_low",    "CA-MRSA 26",  "functional",    "low",  1.0,  2.54,   5.38,  0.762,  3.58,
+  "CAMRSA26_high",   "CA-MRSA 26",  "functional",    "high", 1.0,  0.856,  3.72,  4.95,   10.7,
+  "CAMRSA20_low",    "CA-MRSA 20",  "dysfunctional", "low",  1.0,  2.68,   5.72,  0.830,  11.0,
+  "CAMRSA20_high",   "CA-MRSA 20",  "dysfunctional", "high", 1.0,  1.16,   2.41,  7.56,   3.12
+) |>
+  mutate(stem = paste0("Tsuji_2011_vancomycin_", fit))
+```
+
+# The equation and its sign convention
+
+Equation 1 defines the dependent variable as the Log Ratio Change,
+`E = log10(CFU_24h / CFU_0h)`: positive when the count grows over 24 h, negative
+when it falls. Equation 2 models it as a **descending** sigmoid in C:MIC,
+
+`E = E0 - Emax * (C:MIC)^H / (EC50^H + (C:MIC)^H)`,
+
+so E0 is the Log Ratio Change of the drug-free growth control (always positive
+here) and Emax is the **maximal reduction** in log10 CFU/mL subtracted as C:MIC
+rises. The saturating effect at high exposure is therefore `E0 - Emax`, and the
+half-maximal point EC50 is reached when the sigmoid equals 0.5, i.e. at
+`E = E0 - Emax / 2`. Each packaged file carries E0 on the natural scale, Emax
+and EC50 as logs, and H on the natural scale (Systat fit it directly).
+
+# Reproducing Figure 2
+
+Each model has no ODE state; one observation row returns the sigmoid at that
+row's C:MIC. The eight packaged curves below reproduce the eight fitted curves
+of Figure 2 over the experimental C:MIC range (0 to 64 x MIC).
+
+```{r solve-helper}
+# Each model consumes the applied concentration CONC_VANCOMYCIN_MGL and divides
+# it by the strain's fixed `mic` to form C:MIC. To evaluate a model at a target
+# C:MIC, supply CONC_VANCOMYCIN_MGL = cmic * mic.
+solve_cmic <- function(stem, cmic, mic) {
+  ev <- data.frame(
+    id = seq_along(cmic), time = 24, evid = 0, amt = NA_real_,
+    CONC_VANCOMYCIN_MGL = cmic * mic
+  )
+  out <- rxode2::rxSolve(readModelDb(stem), ev, returnType = "data.frame")
+  stopifnot(nrow(out) == length(cmic), !anyNA(out$Cc))
+  out$Cc
+}
+
+grid <- c(0, 10^seq(log10(0.1), log10(100), length.out = 200))
+curves <- pub |>
+  rowwise() |>
+  reframe(
+    fit = fit, strain = strain, agr = agr, inoc = inoc,
+    cmic = grid, effect = solve_cmic(stem, grid, mic)
+  ) |>
+  ungroup()
+stopifnot(nrow(curves) == 8 * length(grid))
+```
+
+```{r figure-2, fig.width = 8, fig.height = 6, fig.cap = "Packaged sigmoid Emax curves for the eight Tsuji 2011 fits, in the format of Figure 2 (Log Ratio Change against C:MIC). Columns are inoculum, line type is agr function; dashed lines mark no change (E = 0) and a 3 log10 reduction (E = -3, the bactericidal threshold)."}
+ggplot(curves, aes(cmic, effect, colour = strain, linetype = agr)) +
+  geom_hline(yintercept = c(0, -3), linetype = "dashed", colour = "grey60") +
+  geom_line(linewidth = 0.8) +
+  scale_x_log10() +
+  facet_wrap(~ factor(inoc, c("low", "high")),
+    labeller = labeller(.default = \(x) paste0(x, " inoculum"))) +
+  labs(
+    x = "C:MIC (log scale)", y = "Log Ratio Change (log10 CFU/mL over 24 h)",
+    colour = "Strain", linetype = "agr"
+  ) +
+  coord_cartesian(xlim = c(0.1, 100)) +
+  theme_bw()
+```
+
+# Validation gate: the packaged files reproduce the printed equations
+
+The decisive check evaluates each packaged model and the closed form of
+Equation 2 (built from the published parameter table) at the same grid of C:MIC
+and confirms they agree. Both sides use the same numbers, so this is a tight
+transcription check.
+
+```{r equation-gate}
+closed_form <- function(cmic, e0, emax, ec50, hill) {
+  e0 - emax * cmic^hill / (ec50^hill + cmic^hill)
+}
+
+eq_check <- pub |>
+  rowwise() |>
+  mutate(
+    max_abs_diff = max(abs(
+      solve_cmic(stem, grid, mic) -
+        closed_form(grid, e0, emax, ec50, hill)
+    ))
+  ) |>
+  ungroup()
+
+eq_check |>
+  select(fit, max_abs_diff) |>
+  mutate(max_abs_diff = signif(max_abs_diff, 3)) |>
+  rename("Model" = fit, "Max |packaged - closed form|" = max_abs_diff) |>
+  knitr::kable()
+
+# GATE 1: every packaged curve equals its transcribed closed form.
+stopifnot(max(eq_check$max_abs_diff) < 1e-8)
+```
+
+# Validation gate: structural identities
+
+```{r structure-gate}
+chk <- pub |>
+  rowwise() |>
+  mutate(
+    at_zero = solve_cmic(stem, 0, mic),
+    at_ec50 = solve_cmic(stem, ec50, mic),
+    at_sat = solve_cmic(stem, 1e6, mic),
+    monotone = all(diff(solve_cmic(stem, grid, mic)) <= 1e-12)
+  ) |>
+  ungroup()
+
+# GATE 2: at C:MIC = 0 the effect is exactly E0 (drug-free growth control).
+stopifnot(max(abs(chk$at_zero - chk$e0)) < 1e-9)
+
+# GATE 3: at C:MIC = EC50 the effect is exactly halfway from E0 to (E0 - Emax).
+stopifnot(max(abs(chk$at_ec50 - (chk$e0 - chk$emax / 2))) < 1e-9)
+
+# GATE 4: at saturating C:MIC the effect approaches E0 - Emax.
+stopifnot(max(abs(chk$at_sat - (chk$e0 - chk$emax))) < 1e-6)
+
+# GATE 5: every curve falls monotonically with exposure (descending sigmoid).
+stopifnot(all(chk$monotone))
+```
+
+# Comparison against the observed 24 h reductions
+
+Figure 1 (time-kill curves) and the Results give observed 24 h reductions at
+64 x MIC that are independent of the Figure 2 Hill fits, so they check the
+transcription against a separate number. The packaged model's reduction at
+64 x MIC is `-E(64)`.
+
+```{r observed}
+obs <- tibble::tribble(
+  ~fit,            ~observed_reduction, ~gated,
+  "HAMRSA7_high",  1.87,                TRUE,
+  "HAMRSA9_high",  1.24,                TRUE,
+  "CAMRSA20_low",  3.30,                TRUE,
+  "CAMRSA26_low",  3.01,                TRUE,
+  "CAMRSA26_high", 1.25,                FALSE,
+  "CAMRSA20_high", 2.63,                FALSE
+) |>
+  left_join(pub |> select(fit, strain, inoc, mic, stem), by = "fit") |>
+  rowwise() |>
+  mutate(model_reduction = -solve_cmic(stem, 64, mic)) |>
+  ungroup() |>
+  mutate(abs_diff = abs(model_reduction - observed_reduction))
+
+obs |>
+  select(fit, strain, inoc, observed_reduction, model_reduction, abs_diff) |>
+  mutate(across(c(model_reduction, abs_diff), \(x) round(x, 2))) |>
+  rename(
+    "Model" = fit, "Strain" = strain, "Inoculum" = inoc,
+    "Observed reduction (log10)" = observed_reduction,
+    "Model reduction at 64x MIC (log10)" = model_reduction,
+    "|difference|" = abs_diff
+  ) |>
+  knitr::kable()
+
+# GATE 6: for the strains whose observed reduction the paper ties unambiguously
+# to a Figure 2 panel (both HA-MRSA strains at high inoculum, and the two
+# CA-MRSA strains at low inoculum), the model's 64x-MIC reduction matches the
+# observed value within 0.5 log10. The two CA-MRSA high-inoculum rows are NOT
+# gated: the Results text's observed reductions for those two strains are
+# transposed relative to the Figure 2 panels (see Errata).
+stopifnot(all(obs$abs_diff[obs$gated] < 0.5))
+```
+
+# Assumptions and deviations
+
+* **Figure-derived parameters.** Equation 2 is printed in the text; its eight
+  fitted parameter sets are given only as annotations inside the eight panels of
+  Figure 2 (the full-text XML carries the equations as images). The maintainers
+  read E0, Emax, EC50 and H off each panel. The panel-to-strain-to-inoculum
+  mapping was fixed from the figure caption (which lists panels A/E = HA-MRSA 7,
+  B/F = HA-MRSA 9, C/G = CA-MRSA 26, D/H = CA-MRSA 20) together with the Results
+  text, which names the high-inoculum Emax values (HA-MRSA 2.91 functional vs
+  2.45 dysfunctional; CA-MRSA 3.71 functional vs 2.41 dysfunctional) and so ties
+  the right-hand column of panels (E-H) to the high inoculum and the left-hand
+  column (A-D) to the low inoculum.
+* **Eight independent fits, no population model.** Each parameter set is a
+  single maximum-likelihood nonlinear-regression estimate for one strain at one
+  inoculum. The paper reports no standard errors, no between-subject variance and
+  no residual error, so the models have no `eta` terms, `addSd` is fixed at 0,
+  and they are for typical-value simulation. The eight fits are packaged as eight
+  files because the authors fit them independently (all four parameters differ
+  between inocula for the same strain).
+* **Exposure as an absolute concentration plus a strain MIC.** Each fit applies
+  to one strain whose MIC the paper reports (1.0 mg/L for all strains except
+  HA-MRSA 9, 2.0 mg/L), so the models carry the applied concentration directly
+  as `CONC_VANCOMYCIN_MGL` (mg/L) and a fixed `mic` parameter, and form
+  `C:MIC = CONC_VANCOMYCIN_MGL / mic` inside `model()`. This reuses the existing
+  `CONC_VANCOMYCIN_MGL` canonical (shared with Olivo 2025) and lets a user
+  re-target a model to an isolate of different susceptibility by changing `mic`,
+  rather than carrying a pre-formed C:MIC ratio. The fitted EC50 of Equation 2
+  stays in C:MIC units (Figure 2 x-axis).
+* **Algebraic output, no bacterial state.** The fitted quantity is the Log Ratio
+  Change over 24 h, so `Cc` is that change (log10 CFU/mL), not a bacterial count
+  or a drug concentration. No absolute inoculum is modelled; the inoculum enters
+  only through which of the two fits a strain uses.
+
+## Errata
+
+* **CA-MRSA high-inoculum observed reductions appear transposed in the Results
+  text.** The Results state that at the high inoculum "Against CA-MRSA 20,
+  killing approached the bactericidal threshold with a 2.63 log10 cfu/ml
+  reduction as compared with CA-MRSA 26 where a decrease of only 1.25 log10
+  cfu/ml". These values are the reverse of the Figure 2 Hill fits, where the
+  *agr*-functional CA-MRSA 26 (panel G, Emax 3.72, saturating reduction ~2.86)
+  kills more than the *agr*-dysfunctional CA-MRSA 20 (panel H, Emax 2.41,
+  saturating reduction 1.25) -- which is also the direction of the paper's own
+  thesis and of the Emax values it quotes two sentences later (3.71 functional
+  vs 2.41 dysfunctional). The packaged models follow Figure 2; the two
+  CA-MRSA-high observed rows above are shown for completeness but not gated.
+* **"Fold decrease" figures are inconsistent with the Emax values they
+  accompany.** The Results report "a 2.89 fold decrease" in HA-MRSA Emax
+  (2.91 vs 2.45; the actual ratio is 1.19) and "a 20.0 fold decrease" in CA-MRSA
+  Emax (3.71 vs 2.41; ratio 1.54). The packaged Emax values are the point
+  estimates read from Figure 2; the fold-change statements are not used.
+* No published correction to Tsuji 2011 was found (EuropePMC search, 2026-12-24).

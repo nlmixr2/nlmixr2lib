@@ -1,0 +1,28 @@
+names:
+- LINE_4L_PLUS
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the analyzed treatment is the subject's fourth or later line of therapy
+  (4L+), i.e. the subject received **more than two** prior anticancer regimens; 0
+  = otherwise. Time-fixed per subject.
+reference_category: 0. Paired with `LINE_3L`; both 0 denotes second-line therapy (one
+  prior regimen) in `Inoue_2025_valemetostat_*`.
+example_models:
+- Inoue_2025_valemetostat_orr_bicr.R
+- Inoue_2025_valemetostat_anemia.R
+- Inoue_2025_valemetostat_neutropenia.R
+- Inoue_2025_valemetostat_thrombocytopenia.R
+- Inoue_2025_valemetostat_teae_grade3.R
+- Inoue_2025_valemetostat_dose_reduction.R
+- Inoue_2025_valemetostat_dose_interruption.R
+- Chudasama_2026_enfortumab.R
+- Yagishita_2024_atezolizumab_os.R
+notes: See `LINE_3L` for the full off-by-one warning, the `N prior regimens -> line
+  N + 1` mapping rule and the 2026-09-11 naming ratification; the same caveats apply
+  here. This indicator is open-ended on the right, so it pools 4L, 5L and beyond --
+  if a future source estimates separate effects for those, register a further parallel
+  canonical (`LINE_5L_PLUS`, or explicit `LINE_4L` / `LINE_5L`) rather than redefining
+  this one, following the precedent `LINE_1L` set.
+gloss: canonical for fourth-line-or-later-therapy indicator
+section: Oncology

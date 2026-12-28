@@ -105,13 +105,13 @@ NA_NA_miridesap <- function() {
 
     # SAP turnover and distribution
     lkout    <- -3.07          ; label("Log endogenous SAP elimination rate (log 1/h); kout = exp(lkout) = 0.0464 1/h; Sahota 2015 Table 2: 0.046 (1/h)")   # THETA(1)
-    lsap0    <- 3.44           ; label("Log baseline plasma SAP concentration in males; sap0 = exp(lsap0) = 31.19 mg/L; Sahota 2015: 31.10 (mg/L)") # THETA(6)
+    lc0_sap    <- 3.44           ; label("Log baseline plasma SAP concentration in males; sap0 = exp(lsap0) = 31.19 mg/L; Sahota 2015: 31.10 (mg/L)") # THETA(6)
     lvp_sap  <- 2.50           ; label("Log SAP peripheral volume at DIS_AMYLOID_LOAD <= 1; Vp_sap_ref = exp(lvp_sap) = 12.18 L; Sahota 2015 Table 2: 12.15 (L)") # THETA(16)
     lq_sap   <- 1.05           ; label("Log SAP inter-compartmental clearance at DIS_AMYLOID_LIVER = 0; Q_sap_ref = exp(lq_sap) = 2.86 L/h; Sahota 2015: 2.84 (L/h)") # THETA(17)
 
     # SAP covariate effects (Sahota 2015 Eq. 2)
     e_amliver_q4      <- 4.01  ; label("DIS_AMYLOID_LIVER multiplicative effect on SAP Q4 (Q4 = Q4_ref * (1 + e_amliver_q4 * DIS_AMYLOID_LIVER)); ~5x increase when liver amyloid present (unitless)") # THETA(18)
-    e_sexf_sap0       <- -0.30 ; label("SEXF (female) multiplicative effect on SAP baseline (SAP_BASE = SAP_BASE_ref * (1 + e_sexf_sap0 * SEXF)); ~30% lower in females (unitless)") # THETA(19)
+    e_sexf_c0_sap       <- -0.30 ; label("SEXF (female) multiplicative effect on SAP baseline (SAP_BASE = SAP_BASE_ref * (1 + e_sexf_sap0 * SEXF)); ~30% lower in females (unitless)") # THETA(19)
     e_amload2_vp_sap  <- 6.39  ; label("DIS_AMYLOID_LOAD step-2 multiplicative effect on SAP V4 (V4 = V4_ref * (1 + e_amload2_vp_sap)) for DIS_AMYLOID_LOAD >= 2; ~7.4x V4 in moderate amyloid load (unitless)") # THETA(20)
     e_amload3_vp_sap  <- 26.4  ; label("DIS_AMYLOID_LOAD step-3 additional multiplicative effect on V4 (V4 = V4_ref * (1 + e_amload2_vp_sap + e_amload3_vp_sap)) for DIS_AMYLOID_LOAD = 3; ~33.8x V4 in large amyloid load (unitless)") # THETA(21)
 
@@ -126,7 +126,7 @@ NA_NA_miridesap <- function() {
     etalvc      ~ 0.0914         # OMEGA3 (V)
     etalq       ~ fixed(0.0225)  # OMEGA4 (Q)
     etalvp      ~ fixed(0.0225)  # OMEGA5 (V2)
-    etalsap0    ~ 0.0415         # OMEGA6 (SAP10)
+    etalc0_sap    ~ 0.0415         # OMEGA6 (SAP10)
     etalkon     ~ fixed(0.0225)  # OMEGA7 (KON)
     etalkint    ~ fixed(0.0225)  # OMEGA8 (KINT)
     etalq_sap   ~ 0.273          # OMEGA9 (Q4)
@@ -176,7 +176,7 @@ NA_NA_miridesap <- function() {
     v4_amload_factor <- 1 + e_amload2_vp_sap * amload_ge_2 + e_amload3_vp_sap * amload_ge_3
 
     # SEXF effect on SAP baseline (Sahota 2015 Eq. 2; SEXF is binary 0=male, 1=female)
-    sap0_sexf_factor <- 1 + e_sexf_sap0 * SEXF
+    sap0_sexf_factor <- 1 + e_sexf_c0_sap * SEXF
 
     # ------------------------------------------------------------------
     # Individual parameters
@@ -187,7 +187,7 @@ NA_NA_miridesap <- function() {
     vp     <- exp(lvp     + etalvp)
     ka     <- exp(lka     + etalka)
     kout   <- exp(lkout   + etalkout)
-    sap0   <- exp(lsap0   + etalsap0)   * sap0_sexf_factor   # mg/L
+    c0_sap   <- exp(lc0_sap   + etalc0_sap)   * sap0_sexf_factor   # mg/L
     kon    <- exp(lkon    + etalkon)                          # L/(mol*h)
     kint   <- exp(lkint   + etalkint)                         # 1/h
     q_sap  <- exp(lq_sap  + etalq_sap)  * q4_amliver_factor
@@ -220,15 +220,15 @@ NA_NA_miridesap <- function() {
     #   KIN = KOUT * SAP10 * V_sap_central ; KIN/(V*MOLSAP) = KOUT*SAP10/MOLSAP.
     # .ctl $PK line 120.
     # ------------------------------------------------------------------
-    sap_production <- kout * sap0 / MOLSAP
+    sap_production <- kout * c0_sap / MOLSAP
 
     # ------------------------------------------------------------------
     # Initial conditions - SAP starts at the per-subject baseline; bound
     # complex starts at zero (default). .ctl $PK lines 122-126 use
     # A_0(3) = AM3 = SAP10/MOLSAP and A_0(4) = AM4 = SAP10/MOLSAP.
     # ------------------------------------------------------------------
-    total_target(0)      <- sap0 / MOLSAP   # mol/L
-    target_peripheral(0) <- sap0 / MOLSAP   # mol/L
+    total_target(0)      <- c0_sap / MOLSAP   # mol/L
+    target_peripheral(0) <- c0_sap / MOLSAP   # mol/L
 
     # ------------------------------------------------------------------
     # ODE system. Compartments and units:

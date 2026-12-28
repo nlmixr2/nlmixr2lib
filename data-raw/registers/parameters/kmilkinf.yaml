@@ -1,0 +1,27 @@
+names:
+- kmilkinf
+type: paper-named-param
+role: First-order rate constant (1/time) transferring drug from a mother's `milk`
+  compartment into the breastfed infant's `infant_depot` compartment during a feeding
+  window in a mother-to-infant dyad model. Normally fixed to a large value so that
+  essentially all of the milk-compartment amount transfers within the window rather
+  than estimated, because the feed is fast relative to every other process in the
+  model.
+example_models:
+- Wattanakul_2024_primaquine_motherinfant.R
+- Dickinson_2021_dolutegravir_motherinfant.R
+notes: 'Two structural forms share this name, and a model must say which it uses.
+  In the gated form (Wattanakul 2024) the transfer drains `milk` into `infant_depot`
+  during each feed, so the constant is a fast mass transfer and is fixed. In the continuous
+  form (Dickinson 2021) the constant is an empirical input rate estimated from infant
+  plasma, applied to the milk AMOUNT of a maternal model whose milk compartment was
+  fixed when the infant model was fitted; there it does not remove drug from `milk`
+  (a literal drain at 3.22 /h from a 0.125 L compartment would imply about 9.7 L of
+  milk a day) and it absorbs the infant''s oral bioavailability, which is also why
+  the infant volume is apparent (`VINF/F`). A third, lumped form (Liu 2019) has no
+  `milk` state at all: milk is pooled with the mother''s body water, `kmilkinf <-
+  cl_milk / vc` is derived from the lactation clearance `lcl_milk`, and it moves tracer
+  from `central` to `infant_central` as part of, not in addition to, the mother''s
+  total elimination (`Liu_2019_deuterium.R`).'
+gloss: canonical breast-milk-to-infant transfer rate constant
+section: Paper-named mechanistic parameters

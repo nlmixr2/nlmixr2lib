@@ -1,0 +1,27 @@
+names:
+- CONC_PB28_UM
+type: continuous
+scope: specific
+units: uM
+description: Static (time-invariant) PB28 concentration in the cell-culture medium
+  of an in-vitro SARS-CoV-2 infection or cell-viability experiment, supplied as an
+  exogenous covariate that drives antiviral inhibition of virus release or cytotoxicity.
+  PB28 is a high-affinity sigma-1 receptor antagonist repurposed as a candidate antiviral.
+  Applied experimental concentration in the in-vitro matrix; distinct from a state-derived
+  plasma concentration (`Cc`) and from the `CP_<drug>` plasma-PD-driver family.
+example_models:
+- Lisowski_2026_PB28_viraldynamics.R
+- Lisowski_2026_PB28_inhibition.R
+- Lisowski_2026_PB28_viability.R
+notes: 'Reference: enters the Hill inhibition term `emax * C^hill / (IC50^hill + C^hill)`
+  of the viral-dynamics model and the sigmoidal concentration-response terms of the
+  end-point viral-load and cell-viability models; set to 0 for the untreated control.
+  Reference values observed: Lisowski 2026 tested 0, 0.01, 0.1, 0.2, 0.5, 2, 5 and
+  10 uM. Specific scope because the value is bound to PB28 and to the in-vitro A549-ACE2
+  assay design. Member of the in-vitro applied-drug-concentration `CONC_<drug>_<units>`
+  family (uM siblings `CONC_BAI_UM`, `CONC_OXA_UM`, `CONC_SN38_UM`); the unit suffix
+  is load-bearing because sibling entries such as `CONC_RIFAMPICIN_MGL` are reported
+  in mg/L. PB28 is the compound''s only published name, so no INN expansion applies.'
+gloss: canonical for static in-vitro PB28 concentration driving a SARS-CoV-2 viral-inhibition
+  or cell-viability PD model
+section: Drug exposure metrics

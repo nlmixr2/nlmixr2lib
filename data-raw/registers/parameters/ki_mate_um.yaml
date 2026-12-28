@@ -1,0 +1,9 @@
+names:
+- ki_mate_um
+type: paper-named-param
+role: Inhibition constant for MATE transporters.
+example_models:
+- Nishiyama_2019_metformin_cimetidine_ddi_pbpk.R
+- Yang_2021_metformin_ddi_pbpk.R
+gloss: canonical inhibition constant for MATE transporters
+section: Paper-named mechanistic parameters
