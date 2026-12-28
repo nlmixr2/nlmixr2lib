@@ -1,0 +1,9 @@
+names:
+- bcsfb_endo_b
+role: FcRn-bound antibody in the BCSFB epithelial endosome; recycled to `brain_vascular`
+  (fraction `fr_brain`) and `csf` (`1 - fr_brain`) by `clup_bcsfb`.
+example_models:
+- Muliaditan_2025_mab_mpbpk_human.R
+- Muliaditan_2025_mab_mpbpk_nhp.R
+gloss: canonical mPBPK blood-CSF-barrier endosomal FcRn-bound drug
+section: Muliaditan 2025 TfR-mediated brain mPBPK states

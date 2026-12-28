@@ -1,0 +1,51 @@
+names:
+- UNGALCR
+type: continuous
+scope: specific
+units: ng/mg creatinine
+description: 'Urinary neutrophil gelatinase-associated lipocalin (NGAL) concentration
+  divided by the urine creatinine concentration of the same spot-urine sample. NGAL
+  is a 25 kDa lipocalin released by injured renal tubular epithelium; it rises in
+  urine hours to days before serum creatinine moves, so it is a marker of tubular
+  kidney **injury** rather than of glomerular filtration. Normalising to urine creatinine
+  removes the dependence on urine volume / dilution, which is what makes a spot sample
+  interpretable. Belongs to the same "damage marker, not function marker" axis as
+  [[UACR]], and is distinct from the function markers [[CRCL]] / [[CREAT]] / [[CYSC]];
+  a model can carry one of each, and `Downes_2023_vancomycin_full.R` does exactly
+  that (eGFR-Hoek for filtration, UNGALCR for injury), reporting a correlation of
+  only -0.27 between the two. Units: Document the unit used in each model via `covariateData[[UNGALCR]]$units`;
+  urinary biomarker ratios are also reported as ng/mmol creatinine and as ug/g creatinine
+  in the wider literature, and the three differ by more than a decimal shift.'
+source_aliases:
+- alias: UNGAL
+  note: '`UNGAL` -- Downes 2023 Table S2 step 3, where the same quantity is screened
+    in an untransformed power form `(50.1/UNGAL)^TH2` before the log form was preferred.
+    Note the column is the RATIO in both rows despite the bare `UNGAL` spelling.'
+  from: bullet
+- alias: LUNGAL
+  note: '`LUNGAL` -- Downes 2023 Table S2 step 3 name for `log(UNGALCR)`, i.e. the
+    transformed value rather than the column itself. Store the ratio on its natural
+    scale in this column and take the logarithm inside `model()`.'
+  from: bullet
+example_models: Downes_2023_vancomycin_full.R
+notes: 'Reference: Two forms are anticipated: an UNNORMALISED exponential on the log
+  ratio, `base^log(UNGALCR)`, in which case there is no reference value and the intercept
+  parameter is the value at UNGALCR = 1 ng/mg (the Downes 2023 form); or a conventional
+  median-normalised power, `(UNGALCR / ref)^exponent`. Reference values observed:
+  none (Downes 2023 uses the unnormalised form); the Downes 2023 training-group median
+  for reference is 60.3 ng/mg creatinine. Scope is specific until a second model ratifies
+  the column; promote to general at that point. The sibling urinary biomarkers Downes
+  2023 screened on the same footing -- urinary KIM-1, urinary cystatin C and urinary
+  osteopontin, each also creatinine-normalised and log-transformed (Table S2 step
+  3) -- are NOT registered here because none was retained in a final model. A future
+  paper that retains one should add a parallel `UKIM1CR` / `UCYSCCR` / `UOPNCR` entry
+  rather than widening this one, since the analytes are biologically distinct injury
+  markers. Do not confuse this column with plasma NGAL, which Downes 2023 screened
+  separately as `(95/PNGAL)^TH1` and also did not retain; a future model needing plasma
+  NGAL should register `NGAL` (a plasma concentration in ng/mL) as its own canonical,
+  because the plasma and creatinine-normalised-urine forms have different units, different
+  dynamic ranges and different biological meaning. The unnormalised urine concentration
+  has its own entry, [[URINE_NGAL]]; the bare `UNGAL` alias above is the Downes 2023
+  spelling of the RATIO and must not be mapped to `URINE_NGAL`.'
+gloss: canonical for urine NGAL-to-creatinine ratio
+section: Renal / hepatic function

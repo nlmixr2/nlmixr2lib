@@ -1,0 +1,20 @@
+names:
+- prob_oversedation
+role: Probability (0..1) that a COMFORT-B assessment falls below 11; the model-predicted
+  probability behind the binary observation `oversedation`.
+source_aliases:
+- alias: POS
+  note: '`POS` -- Valkenburg 2020 Supplement 2 control stream (''probability of oversedation'');
+    `P` in the Results equation.'
+  from: header
+- alias: P
+  note: '`POS` -- Valkenburg 2020 Supplement 2 control stream (''probability of oversedation'');
+    `P` in the Results equation.'
+  from: header
+example_models: Valkenburg_2020_morphine.R
+notes: 'Time-varying: the driver is the plasma morphine concentration from an ODE
+  PK layer, the ventilation status changes during the stay and a time-since-loading-dose
+  term decays with a half-life of about 85 min. The observation is fitted through
+  `p0_oversedation = 1 - prob_oversedation`. See `oversedation`.'
+gloss: canonical probability of oversedation, COMFORT-B score below 11
+section: Survival / dropout cumulative-hazard compartments

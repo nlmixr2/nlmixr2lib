@@ -1,0 +1,17 @@
+names:
+- REGI_Q6W_STEPDOWN
+type: binary
+scope: general
+units: (binary)
+description: 1 = the subject's planned regimen is every 6 weeks with a planned dose
+  reduction after the first dose (in the founding model 2.5 mg/kg in Cycle 1, then
+  1.9 mg/kg every 6 weeks from Cycle 3), 0 = the per-paper comparator.
+reference_category: 0 (standard Q3W in the founding model).
+example_models:
+- Papathanasiou_2026_belantamab_time_oef_bcva_grade3.R
+- Papathanasiou_2026_belantamab_time_oef_corneal_grade2.R
+notes: Mutually exclusive with `REGI_Q6W`. Record the step-down doses and cycle in
+  `covariateData[[REGI_Q6W_STEPDOWN]]$notes`, since the flag alone does not carry
+  them.
+gloss: canonical for every-6-weeks regimen with a planned dose step-down indicator
+section: Formulation / assay / study

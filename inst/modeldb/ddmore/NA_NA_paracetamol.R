@@ -66,6 +66,10 @@ NA_NA_paracetamol <- function() {
   ddmore_id <- "DDMODEL00000228"
   replicate_of <- NULL
   paper_specific_compartments <- c("effect_glu_prod", "effect_ins", "cumloss_apap")
+  paper_specific_parameters <- c(
+    "lgam",
+    "lvg"
+  )
 
   units <- list(
     time = "min",
@@ -178,7 +182,7 @@ NA_NA_paracetamol <- function() {
     lq_g      <- fixed(log(0.442))   ; label("Glucose inter-compartmental clearance Q (L/min)")  # `.lst` FINAL TH 12 = 4.42E-01 (FIX)
     lvp_g     <- fixed(log(8.56))    ; label("Glucose peripheral volume VP (L)")              # `.lst` FINAL TH 13 = 8.56E+00 (FIX)
     lkge1     <- fixed(log(0.0573))  ; label("Glucose-on-production effect rate KGE1 (1/min)") # `.lst` FINAL TH 14 = 5.73E-02 (FIX)
-    lkie      <- fixed(log(0.0213))  ; label("Insulin-on-elimination effect rate KIE (1/min)") # `.lst` FINAL TH 15 = 2.13E-02 (FIX)
+    lke0_insulin      <- fixed(log(0.0213))  ; label("Insulin-on-elimination effect rate KIE (1/min)") # `.lst` FINAL TH 15 = 2.13E-02 (FIX)
     lclg_d    <- fixed(log(0.0287))  ; label("Glucose insulin-independent clearance (DIS_DIAB) CLGD (L/min)")  # `.lst` FINAL TH 16 = 2.87E-02 (FIX)
     lclgi_d   <- log(0.00547)        ; label("Glucose insulin-dependent clearance (DIS_DIAB) CLGID (L/min/(uU/mL))")    # `.lst` FINAL TH 17 = 5.47E-03 (bounded at upper 8.3E-03)
     fpg_h     <- 0.909               ; label("Glucose bioavailability into central (healthy) FPGH; bounded [0,1] (fraction)")  # `.lst` FINAL TH 18 = 9.09E-01 (bounded at upper 1)
@@ -297,7 +301,7 @@ NA_NA_paracetamol <- function() {
     q_g      <- exp(lq_g)
     vp_g     <- exp(lvp_g)
     kge1     <- exp(lkge1)
-    kie      <- exp(lkie)
+    ke0_insulin      <- exp(lke0_insulin)
     clg_d    <- exp(lclg_d    + etalclg_d)
     clgi_d   <- exp(lclgi_d   + etalclgi_d)
     ramax_d  <- exp(lramax_d)
@@ -426,7 +430,7 @@ NA_NA_paracetamol <- function() {
                               (k12g + kg) * central_glu - kgi * central_glu * effect_ins
     d/dt(peripheral1_glu) <-  k12g * central_glu - k21g * peripheral1_glu
     d/dt(effect_glu_prod) <-  kge1 * (central_glu / vg / 180 * 1000 - effect_glu_prod)
-    d/dt(effect_ins)      <-  kie  * (INS / 6.945 - effect_ins)
+    d/dt(effect_ins)      <-  ke0_insulin  * (INS / 6.945 - effect_ins)
     d/dt(jejunum_glu)     <-  kdj * duodenum_glu - kji * jejunum_glu - raj
     d/dt(ileum_glu)       <-  kji * jejunum_glu - rai
     d/dt(cumloss_apap)    <-  fpl

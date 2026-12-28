@@ -1,0 +1,22 @@
+names:
+- complex_covalent
+role: 'Drug-target adduct formed by covalent bond formation from the reversible complex
+  in two-step covalent-inhibitor kinetics: free `target` binds drug reversibly into
+  `complex` (`kon`, `koff`), and `complex` is converted at the first-order rate `kinact`
+  into `complex_covalent`, which no longer dissociates and leaves only by turnover
+  of the target protein (`d/dt(complex_covalent) <- kinact * complex - kdeg * complex_covalent`).
+  Concentration or amount, as the model''s `target` and `complex`.'
+source_aliases:
+- alias: BTKcc
+  note: '`BTKcc` -- Ouerdani 2025 Eq. 8, ''covalently bound ibrutinib-BTK complex''.'
+  from: bullet
+example_models: Ouerdani_2025_ibrutinib.R
+notes: Coexists with the reversible `complex` in the same model, which is why the
+  qualifier names the bond type rather than a location or binding partner. Target
+  occupancy in these models counts both complexes. One-step irreversible-binding models
+  that write the loss as `kirrev * Cc * target` carry no complex state and need no
+  name for it. `Demin_2025_zanubrutinib_acalabrutinib_ibrutinib_qsp.R` uses the paper-specific
+  `btk_<drug>_inact_<tissue>` states for the same species in a multi-drug, multi-tissue
+  QSP model.
+gloss: canonical covalently bound (irreversibly inactivated) drug-target complex compartment
+section: Standard drug-disposition compartments

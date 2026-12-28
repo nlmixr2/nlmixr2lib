@@ -1,0 +1,782 @@
+---
+title: "Vancomycin in high-flux hemodialysis (Schaedeli 1998)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vancomycin in high-flux hemodialysis (Schaedeli 1998)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Schaedeli_1998_vancomycin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Schaedeli_1998_vancomycin"))$description`
+* Article: <https://doi.org/10.1016/S0009-9236(98)90118-7>
+
+Schaedeli and Uehlinger gave a single 1000 mg (or 500 mg) intravenous
+vancomycin infusion after a hemodialysis session to 26 patients on
+long-term high-flux hemodialysis, and sampled serum over 5 to 9 days
+spanning at least one further session. A two-compartment model was fitted in
+NONMEM to 19 of the 20 group I patients and evaluated prospectively in the
+six group II patients. The final ("expanded") model has:
+
+* a central volume proportional to post-dialysis body weight;
+* a residual (interdialytic) clearance of 2.25 mL/min, plus 0.585 times the
+  residual creatinine clearance in patients whose CLCR is at least 2 mL/min;
+* a dialyser clearance, switched on only while a session runs, equal to
+  0.336 times the session's in vivo urea dialyser clearance. The urea
+  clearance is computed from single-pool Kt/V as `spKt/V * V / t`, with V
+  the total body water and t the session length.
+
+The point of the paper is that Kt/V, which every dialysis unit already
+measures, predicts how much vancomycin a session removes.
+
+# Population
+
+Twenty-six adults (16 men, 10 women; age 26 to 86 years, median 65) on
+long-term hemodialysis two (n = 7) or three (n = 19) times a week at the
+University of Bern, receiving vancomycin for infection therapy or
+prophylaxis (Table II). Dry body weight was 64.7 +/- 13.6 kg (range 42.2 to
+101.3). Fourteen patients were anuric; the other 12 had a residual
+creatinine clearance of <1 to 13 mL/min (median 3.0) by 24-h urine
+collection. The 32 observed sessions lasted 3.6 +/- 0.3 h with blood flow
+293 +/- 63 mL/min, dialysate flow 500 mL/min and spKt/V 1.24 +/- 0.28
+(range 0.52 to 1.92), on cellulose triacetate, polysulfone or PMMA
+high-flux dialysers (Table I). The 31 infusions averaged 14.6 +/- 4.2 mg/kg.
+
+The same information is available programmatically via
+`rxode2::rxode(readModelDb("Schaedeli_1998_vancomycin"))$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its source; the
+table collects them.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `dA1/dt = k21*A2 - k12*A1 - kr*A1 - I*kd*A1`, `dA2/dt = k12*A1 - k21*A2` | n/a | Appendix I |
+| `Vc = a * WT`, WT = post-dialysis weight | n/a | Appendix I |
+| `CL_R = b + c * CLCR`, `c = 0` if CLCR < 2 mL/min; `kr = CL_R / Vc` | n/a | Appendix II |
+| `CLD_V = d * CLD_BUN`; `kd = CLD_V / Vc`; I = 1 during dialysis | n/a | Appendix II; Methods |
+| `lvc` (a) | `log(0.164)` L/kg | Table III, expanded model: 0.164 L/kg (22% CV) |
+| `lk12` | `log(0.872)` 1/h | Table III, expanded model |
+| `lk21` | `log(0.162)` 1/h | Table III, expanded model |
+| `lcl` (b) | `log(0.135)` L/h | Table III: 2.25 mL/min = 0.135 L/h |
+| `e_crcl_cl` (c) | `0.585` | Table III: `2.25 + 0.585 * CLCR` if CLCR >= 2 |
+| `lcl_hemodialysis` (d) | `log(0.02016)` L/h per mL/min | Table III: `0.336 * CLD_BUN`; 0.336 * 60 / 1000 |
+| `etalvc` | `log(1 + 0.22^2)` | Table III: 22% CV |
+| `etalcl` | `log(1 + 0.90^2)` | Table III: CL_R 90% CV (CLCR < 2) |
+| `etalcl_rrf` | `log(1 + 0.32^2)` | Table III: CL_R 32% CV (CLCR >= 2) |
+| `etalcl_hemodialysis` | `log(1 + 0.13^2)` | Table III: CLD_V 13% CV |
+| `propSd` | `0.13` | Table III: residual error 13% |
+| `spKt/V = -ln(R - 0.03) + (4 - 3.5 R) UF / WT` | n/a | Appendix III (input to `RRT_HEMODIAL_UREA_CL`) |
+| Total body water (Hume-Weyers), or 0.58 * WT for the nomogram | n/a | Appendix IV; Results, Clinical use |
+| Vss = 1.05 L/kg | derived | Table III; checked below |
+
+# Event-table helper
+
+A dialysis session is a time-varying covariate gate
+(`RRT_HEMODIAL_ACTIVE`), and the session's urea dialyser clearance
+(`RRT_HEMODIAL_UREA_CL`, mL/min) is computed from Kt/V as the paper does
+for its nomogram, with total body water taken as 58% of body weight.
+
+After a long interval with no dose, the default LSODA solver takes steps of
+many hours and can step across a whole session without switching the
+dialyser clearance on. The helper therefore puts a zero-amount dose record
+at the start and at the end of every session, which forces the integrator
+to restart at both edges; the check further below confirms this against a
+solve with the `dop853` integrator.
+
+```{r helpers}
+infusion_h <- 20 / 60
+
+# Urea dialyser clearance (mL/min) from spKt/V, session length (h) and total
+# body water (L): K = Kt/V * V / t, converted from L/h to mL/min.
+urea_cl_ml_min <- function(ktv, session_h, tbw_l) {
+  ktv * tbw_l / session_h * 1000 / 60
+}
+
+# One subject's records. `doses` is a data frame of time and amt; `sessions`
+# a data frame of start, end and urea_cl (mL/min). Covariates follow the
+# last-observation-carried-forward rule: each record carries the gate and
+# the urea clearance in force from its own time onward.
+build_subject <- function(id, wt, crcl, doses, sessions, obs_times) {
+  dose_rows <- data.frame(
+    time = doses$time, amt = doses$amt, rate = doses$amt / infusion_h, evid = 1L
+  )
+  edge_times <- c(sessions$start, sessions$end)
+  edge_rows <- data.frame(
+    time = edge_times, amt = rep(0, length(edge_times)),
+    rate = rep(0, length(edge_times)), evid = rep(1L, length(edge_times))
+  )
+  obs_rows <- data.frame(time = obs_times, amt = 0, rate = 0, evid = 0L)
+  ev <- rbind(dose_rows, edge_rows, obs_rows)
+  ev <- ev[order(ev$time, -ev$evid, -ev$amt), ]
+  active <- vapply(ev$time, function(t) any(sessions$start <= t & t < sessions$end), logical(1))
+  last_session <- findInterval(ev$time, sessions$start)
+  ev$RRT_HEMODIAL_ACTIVE <- as.integer(active)
+  ev$RRT_HEMODIAL_UREA_CL <- ifelse(last_session > 0, sessions$urea_cl[pmax(last_session, 1)], 0)
+  ev$id <- id
+  ev$cmt <- "central"
+  ev$WT <- wt
+  ev$CRCL <- crcl
+  ev
+}
+
+mod <- readModelDb("Schaedeli_1998_vancomycin")
+mod_typical <- rxode2::zeroRe(mod)
+
+solve_typical <- function(events, ...) {
+  as.data.frame(rxode2::rxSolve(
+    mod_typical,
+    events = events,
+    covsInterpolation = "locf",
+    returnType = "data.frame",
+    ...
+  ))
+}
+```
+
+# Table IV: anuric typical patients after 1000 mg
+
+Table IV gives the predicted concentration 24, 48 and 72 h after a 1000 mg
+infusion in anuric patients of 40 to 100 kg, and the daily reduction
+from residual clearance alone (no dialysis).
+
+```{r table4}
+table4 <- data.frame(
+  WT = seq(40, 100, by = 10),
+  C24 = c(21.4, 17.5, 14.8, 12.8, 11.3, 10.1, 9.1),
+  C48 = c(19.9, 16.5, 14.1, 12.3, 10.9, 9.8, 8.9),
+  C72 = c(18.4, 15.5, 13.4, 11.7, 10.5, 9.4, 8.6),
+  daily_pct = c(7.3, 5.9, 5.0, 4.3, 3.8, 3.4, 3.0)
+)
+
+no_session <- data.frame(start = numeric(0), end = numeric(0), urea_cl = numeric(0))
+ev_t4 <- bind_rows(lapply(seq_len(nrow(table4)), function(i) {
+  build_subject(
+    id = i, wt = table4$WT[i], crcl = 0,
+    doses = data.frame(time = 0, amt = 1000), sessions = no_session,
+    obs_times = c(24, 48, 72)
+  )
+}))
+sim_t4 <- solve_typical(ev_t4, keep = "WT")
+
+t4_cmp <- sim_t4 |>
+  filter(time %in% c(24, 48, 72)) |>
+  select(WT, time, Cc) |>
+  pivot_wider(names_from = time, values_from = Cc, names_prefix = "sim_C") |>
+  mutate(sim_daily_pct = 100 * (1 - sim_C48 / sim_C24)) |>
+  left_join(table4, by = "WT")
+
+t4_cmp |>
+  transmute(
+    "Weight (kg)" = WT,
+    "C24 paper" = C24, "C24 model" = round(sim_C24, 2),
+    "C48 paper" = C48, "C48 model" = round(sim_C48, 2),
+    "C72 paper" = C72, "C72 model" = round(sim_C72, 2),
+    "Daily reduction paper (%)" = daily_pct,
+    "Daily reduction model (%)" = round(sim_daily_pct, 2)
+  ) |>
+  knitr::kable(caption = "Replicates Table IV of Schaedeli 1998 (concentrations in mg/L).")
+
+# Deterministic typical-value solve against a table printed to 0.1 mg/L and
+# 0.1%: every cell must agree to within rounding (measured worst case
+# 0.053 mg/L and 0.04 percentage points).
+stopifnot(
+  max(abs(t4_cmp$sim_C24 - t4_cmp$C24)) < 0.06,
+  max(abs(t4_cmp$sim_C48 - t4_cmp$C48)) < 0.06,
+  max(abs(t4_cmp$sim_C72 - t4_cmp$C72)) < 0.06,
+  max(abs(t4_cmp$sim_daily_pct - t4_cmp$daily_pct)) < 0.06
+)
+```
+
+Every cell of Table IV is reproduced to its printed precision. This pins
+`a`, `k12`, `k21` and `b` together, since the daily reduction is the
+terminal-phase slope of the two-compartment model.
+
+The steady-state volume of distribution follows from the same parameters,
+`Vss = Vc * (1 + k12 / k21)`:
+
+```{r vss}
+vss_per_kg <- 0.164 * (1 + 0.872 / 0.162)
+vss_per_kg
+stopifnot(abs(vss_per_kg - 1.05) < 0.005) # Table III: Vss 1.05 L/kg
+```
+
+# Figure 3A: daily reduction by body weight and residual renal function
+
+```{r fig3a}
+fig3a_grid <- expand.grid(WT = seq(40, 100, by = 5), CRCL = c(0, 2, 4, 6, 8, 10, 12))
+ev_3a <- bind_rows(lapply(seq_len(nrow(fig3a_grid)), function(i) {
+  build_subject(
+    id = i, wt = fig3a_grid$WT[i], crcl = fig3a_grid$CRCL[i],
+    doses = data.frame(time = 0, amt = 1000), sessions = no_session,
+    obs_times = c(24, 48)
+  )
+}))
+sim_3a <- solve_typical(ev_3a, keep = c("WT", "CRCL")) |>
+  select(id, WT, CRCL, time, Cc) |>
+  pivot_wider(names_from = time, values_from = Cc, names_prefix = "C") |>
+  mutate(
+    daily_pct = 100 * (1 - C48 / C24),
+    clcr_label = ifelse(CRCL < 2, "<2", as.character(CRCL))
+  )
+
+ggplot(sim_3a, aes(WT, daily_pct, group = clcr_label)) +
+  geom_line() +
+  geom_text(
+    data = filter(sim_3a, WT == 100),
+    aes(label = clcr_label), hjust = -0.3, size = 3
+  ) +
+  scale_x_continuous(limits = c(40, 104)) +
+  labs(
+    x = "Body weight (kg)",
+    y = "Reduction of serum vancomycin, % per day",
+    caption = "Replicates Figure 3A of Schaedeli 1998; lines labelled by CLCR (mL/min)."
+  ) +
+  theme_bw()
+```
+
+Both ends of every Figure 3A curve (40 and 100 kg) were read off the
+published figure, whose gridlines are 1 percentage point apart:
+
+```{r fig3a-check}
+fig3a_read <- data.frame(
+  WT = rep(c(40, 100), each = 7),
+  CRCL = rep(c(0, 2, 4, 6, 8, 10, 12), 2),
+  read_pct = c(
+    7.3, 10.9, 14.1, 17.4, 20.2, 23.2, 25.9,
+    3.1, 4.6, 6.1, 7.5, 9.0, 10.5, 11.9
+  )
+)
+fig3a_cmp <- fig3a_read |>
+  left_join(select(sim_3a, WT, CRCL, daily_pct), by = c("WT", "CRCL"))
+fig3a_cmp |>
+  rename(
+    "Weight (kg)" = WT, "CLCR (mL/min)" = CRCL,
+    "Figure 3A (read, %)" = read_pct, "Model (%)" = daily_pct
+  ) |>
+  knitr::kable(digits = 2)
+stopifnot(max(abs(fig3a_cmp$daily_pct - fig3a_cmp$read_pct)) < 0.5)
+```
+
+# Figure 3B: vancomycin removed by one dialysis session
+
+Figure 3B gives the additional, equilibrated reduction in serum
+concentration caused by one session, as a function of Kt/V and session
+length, for total body water = 58% of body weight. It is computed here as
+one minus the ratio of the concentration 48 h after the session in a
+patient who was dialysed to that in the same patient who was not, so that
+both distribution and residual clearance cancel.
+
+```{r fig3b}
+pct_removed <- function(ktv, session_h, wt = 70, crcl = 0, start = 48) {
+  end <- start + session_h
+  sessions <- data.frame(
+    start = start, end = end,
+    urea_cl = urea_cl_ml_min(ktv, session_h, 0.58 * wt)
+  )
+  obs <- end + 48
+  on <- build_subject(1, wt, crcl, data.frame(time = 0, amt = 1000), sessions, obs)
+  off <- on
+  off$RRT_HEMODIAL_ACTIVE <- 0L
+  c_on <- solve_typical(on)$Cc
+  c_off <- solve_typical(off)$Cc
+  100 * (1 - c_on / c_off)
+}
+
+fig3b_grid <- expand.grid(ktv = round(seq(0.8, 1.8, by = 0.1), 1), session_h = c(2.5, 3, 3.5, 4, 4.5, 5))
+fig3b_grid$pct <- mapply(pct_removed, fig3b_grid$ktv, fig3b_grid$session_h)
+
+ggplot(fig3b_grid, aes(ktv, pct, group = factor(session_h))) +
+  geom_line() +
+  geom_text(
+    data = filter(fig3b_grid, ktv == 1.8),
+    aes(label = session_h), hjust = -0.3, size = 3
+  ) +
+  scale_x_continuous(limits = c(0.8, 1.86)) +
+  labs(
+    x = "Kt/V", y = "Vancomycin elimination by hemodialysis, % per session",
+    caption = "Replicates Figure 3B of Schaedeli 1998; lines labelled by session length (h)."
+  ) +
+  theme_bw()
+```
+
+Points read off Figure 3B (gridlines every 1 percentage point) at the
+extremes of session length:
+
+```{r fig3b-check}
+fig3b_read <- data.frame(
+  ktv = c(0.8, 1.0, 1.4, 1.8, 0.8, 1.0, 1.4, 1.8, 1.8),
+  session_h = c(2.5, 2.5, 2.5, 2.5, 5, 5, 5, 5, 3.5),
+  read_pct = c(11.55, 13.8, 17.2, 20.1, 12.55, 14.9, 18.7, 22.7, 21.4)
+)
+fig3b_cmp <- fig3b_read |>
+  left_join(fig3b_grid, by = c("ktv", "session_h")) |>
+  mutate(diff = pct - read_pct)
+fig3b_cmp |>
+  rename(
+    "Kt/V" = ktv, "Session (h)" = session_h,
+    "Figure 3B (read, %)" = read_pct, "Model (%)" = pct, "Model - figure" = diff
+  ) |>
+  knitr::kable(digits = 2)
+
+# The model sits within 0.4 percentage points of every read point, and
+# below the figure at 8 of the 9; the published curves may count a little
+# residual elimination over the equilibration period, which the
+# with/without ratio used here excludes.
+stopifnot(max(abs(fig3b_cmp$diff)) < 1)
+```
+
+With total body water proportional to weight, the dialyser rate constant
+`kd = 0.336 * Kt/V * 0.58 * WT / (t * 0.164 * WT)` does not depend on
+weight, which is why Figure 3B needs no weight axis. Only the residual
+clearance, which is small, still differs between weights:
+
+```{r fig3b-weight}
+by_weight <- sapply(c(40, 70, 100), function(w) pct_removed(1.4, 3.5, wt = w))
+by_weight
+stopifnot(diff(range(by_weight)) < 0.5)
+```
+
+## Solver check for the session gate
+
+The zero-amount edge records are what make the default integrator honour a
+session that starts two days after the dose. The same subject solved with
+`dop853` (an explicit Runge-Kutta method with step control that does not
+skip the discontinuity) must agree:
+
+```{r solver-check}
+sess <- data.frame(start = 48, end = 51.5, urea_cl = urea_cl_ml_min(1.4, 3.5, 0.58 * 70))
+ev_chk <- build_subject(1, 70, 0, data.frame(time = 0, amt = 1000), sess, seq(0, 120, by = 0.5))
+default_solve <- solve_typical(ev_chk)
+dop_solve <- solve_typical(ev_chk, method = "dop853")
+max_rel_diff <- max(abs(default_solve$Cc / dop_solve$Cc - 1), na.rm = TRUE)
+max_rel_diff
+stopifnot(max_rel_diff < 1e-3)
+
+# The same subject sampled only before and after the session, as in the
+# study, with and without the edge records.
+at <- function(sim, t) sim$Cc[sim$time == t][1]
+ev_sparse <- build_subject(1, 70, 0, data.frame(time = 0, amt = 1000), sess, c(48, 51.5, 99.5))
+ev_sparse_no_edges <- ev_sparse[!(ev_sparse$evid == 1 & ev_sparse$amt == 0), ]
+sparse_with <- solve_typical(ev_sparse)
+sparse_without <- solve_typical(ev_sparse_no_edges)
+c(
+  predialysis = at(dop_solve, 48),
+  dense_dop853 = at(dop_solve, 51.5),
+  sparse_with_edges = at(sparse_with, 51.5),
+  sparse_without_edges = at(sparse_without, 51.5)
+)
+stopifnot(abs(at(sparse_with, 51.5) / at(dop_solve, 51.5) - 1) < 1e-3)
+```
+
+On the dense grid the integrator's step stays short anyway, so the edge
+records change nothing there. With only pre- and post-dialysis samples,
+the edge records are what make the session register. Without them,
+rxode2 5.1.8 returns a post-dialysis concentration barely below the
+predialysis value.
+
+# Figure 4: three dosing regimens over four weeks
+
+Figure 4 simulates a 70 kg patient dialysed three times a week for 3.5 h
+at Kt/V 1.4, without residual renal function (A) and with a residual CLCR
+of 5 (B) or 10 mL/min (C). The regimens are 1000 mg once a week; a
+1000 mg loading dose followed by 500 mg after every session; and 1000 mg
+re-dosed after a session whenever the predialysis concentration before the
+next session would otherwise fall below 7 mg/L (the Figure 3 rule).
+Sessions are placed on Monday, Wednesday and Friday; each dose is given at
+the end of a session, the first at time 0.
+
+```{r fig4-setup}
+week_end_days <- c(0, 2, 4)
+session_end <- sort(as.vector(outer(week_end_days, 7 * (0:4), "+"))) * 24
+session_end <- session_end[session_end <= 28 * 24]
+fig4_sessions <- data.frame(
+  start = session_end[-1] - 3.5,
+  end = session_end[-1],
+  urea_cl = urea_cl_ml_min(1.4, 3.5, 0.58 * 70)
+)
+predialysis_times <- fig4_sessions$start
+
+fig4_solve <- function(dose_times, dose_amts, crcl) {
+  ev <- build_subject(
+    1, 70, crcl, data.frame(time = dose_times, amt = dose_amts),
+    fig4_sessions, sort(unique(c(seq(0, 28 * 24, by = 2), predialysis_times)))
+  )
+  solve_typical(ev)
+}
+
+adaptive_doses <- function(crcl, target = 7) {
+  dose_times <- 0
+  for (i in seq_len(nrow(fig4_sessions) - 1)) {
+    sim <- fig4_solve(dose_times, rep(1000, length(dose_times)), crcl)
+    next_pre <- sim$Cc[sim$time == predialysis_times[i + 1]][1]
+    if (next_pre < target) {
+      dose_times <- c(dose_times, fig4_sessions$end[i])
+    }
+  }
+  dose_times
+}
+
+regimens <- list()
+for (crcl in c(0, 5, 10)) {
+  weekly <- seq(0, 21 * 24, by = 7 * 24)
+  maint <- c(0, fig4_sessions$end[fig4_sessions$end < 28 * 24])
+  adapt <- adaptive_doses(crcl)
+  regimens[[length(regimens) + 1]] <- list(crcl = crcl, name = "1000 mg weekly", t = weekly, amt = rep(1000, length(weekly)))
+  regimens[[length(regimens) + 1]] <- list(crcl = crcl, name = "1000 mg, then 500 mg per session", t = maint, amt = c(1000, rep(500, length(maint) - 1)))
+  regimens[[length(regimens) + 1]] <- list(crcl = crcl, name = "1000 mg when needed (Fig. 3 rule)", t = adapt, amt = rep(1000, length(adapt)))
+}
+
+fig4_sim <- bind_rows(lapply(regimens, function(r) {
+  fig4_solve(r$t, r$amt, r$crcl) |>
+    filter(time %in% predialysis_times) |>
+    distinct(time, .keep_all = TRUE) |>
+    mutate(regimen = r$name, CRCL = r$crcl, n_doses = length(r$t))
+}))
+```
+
+```{r fig4-plot, fig.height = 7}
+fig4_plot <- fig4_sim |>
+  select(time, Cc, regimen, CRCL) |>
+  bind_rows(distinct(fig4_sim, regimen, CRCL) |> mutate(time = 0, Cc = 0)) |>
+  arrange(regimen, CRCL, time) |>
+  mutate(panel = paste0("Residual CLCR ", CRCL, " mL/min"))
+
+ggplot(fig4_plot, aes(time / 24, Cc, linetype = regimen)) +
+  geom_line() +
+  geom_hline(yintercept = 7, linetype = "dotted") +
+  facet_wrap(~panel, ncol = 1) +
+  scale_x_continuous(breaks = c(0, 7, 14, 21, 28)) +
+  labs(
+    x = "Time (days)", y = "Predialysis vancomycin (mg/L)", linetype = NULL,
+    caption = "Replicates Figure 4 of Schaedeli 1998 (predialysis concentrations joined by lines)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r fig4-summary}
+fig4_summary <- fig4_sim |>
+  group_by(CRCL, regimen) |>
+  summarise(
+    doses = first(n_doses),
+    min_pre = min(Cc),
+    max_pre = max(Cc),
+    last_pre = last(Cc),
+    .groups = "drop"
+  )
+fig4_summary |>
+  rename(
+    "CLCR (mL/min)" = CRCL, "Regimen" = regimen, "Doses in 28 days" = doses,
+    "Lowest predialysis (mg/L)" = min_pre, "Highest predialysis (mg/L)" = max_pre,
+    "Day-28 predialysis (mg/L)" = last_pre
+  ) |>
+  knitr::kable(digits = 1)
+
+get_row <- function(crcl, pattern) {
+  fig4_summary[fig4_summary$CRCL == crcl & grepl(pattern, fig4_summary$regimen), ]
+}
+stopifnot(
+  # The Figure 3 rule keeps every predialysis value at or above 7 mg/L.
+  all(fig4_summary$min_pre[grepl("when needed", fig4_summary$regimen)] >= 7),
+  # Weekly 1000 mg falls below 7 mg/L in every panel, the paper's point that
+  # one 1000 mg dose does not cover a week.
+  all(fig4_summary$min_pre[grepl("weekly", fig4_summary$regimen)] < 7),
+  # More residual function needs more doses under the Figure 3 rule.
+  get_row(0, "when needed")$doses < get_row(10, "when needed")$doses,
+  # 500 mg per session accumulates without residual function (Figure 4A
+  # rises to about 23 mg/L by day 28) and does not with CLCR 10 mL/min.
+  get_row(0, "500 mg")$last_pre > 18,
+  get_row(10, "500 mg")$last_pre < get_row(0, "500 mg")$last_pre
+)
+```
+
+The packaged model reproduces the shape of Figure 4. Once a week is not
+enough in any panel. The 500 mg-per-session regimen accumulates in the
+anuric patient. The adaptive rule needs more doses as residual renal
+function rises. The published figure is too small to read individual
+predialysis values reliably, so this comparison checks those properties
+rather than exact values.
+
+# Virtual cohort against the observed predialysis concentrations
+
+The Results report the measured concentration at the start of the first
+session after the infusion (12.5 +/- 4.2 mg/L for sessions 2 days after
+the dose, n = 18) and at the start of the second session (7.7 +/- 2.3 mg/L
+for sessions 4 days after the dose, n = 9). The total elimination between
+two consecutive predialysis samples ranged from 19% to 57% (mean 35%). The
+virtual cohort follows that design with Table II's covariate distributions
+and the model's full between-subject and residual variability.
+
+```{r cohort}
+set.seed(19980101)
+rxode2::rxSetSeed(19980101)
+n_subj <- 200L
+
+draw_truncnorm <- function(n, mean, sd, lower, upper) {
+  out <- rnorm(n, mean, sd)
+  bad <- out < lower | out > upper
+  while (any(bad)) {
+    out[bad] <- rnorm(sum(bad), mean, sd)
+    bad <- out < lower | out > upper
+  }
+  out
+}
+draw_trunclnorm <- function(n, median, sdlog, lower, upper) {
+  out <- rlnorm(n, log(median), sdlog)
+  bad <- out < lower | out > upper
+  while (any(bad)) {
+    out[bad] <- rlnorm(sum(bad), log(median), sdlog)
+    bad <- out < lower | out > upper
+  }
+  out
+}
+
+wt <- draw_truncnorm(n_subj, 64.7, 13.6, 42.2, 101.3)
+# 14 of 26 anuric; the other 12 lognormal with median 3 and mean 4.5 mL/min
+# (sdlog = sqrt(2 * log(4.5 / 3))), range 0.5 to 13.
+has_rrf <- runif(n_subj) < 12 / 26
+crcl <- ifelse(has_rrf, draw_trunclnorm(n_subj, 3, sqrt(2 * log(4.5 / 3)), 0.5, 13), 0)
+session_h <- matrix(draw_truncnorm(2 * n_subj, 3.6, 0.3, 2.8, 4.2), ncol = 2)
+ktv <- matrix(draw_truncnorm(2 * n_subj, 1.24, 0.276, 0.52, 1.92), ncol = 2)
+session_start <- c(48, 96)
+
+cohort_events <- bind_rows(lapply(seq_len(n_subj), function(i) {
+  sessions <- data.frame(
+    start = session_start,
+    end = session_start + session_h[i, ],
+    urea_cl = urea_cl_ml_min(ktv[i, ], session_h[i, ], 0.58 * wt[i])
+  )
+  obs <- sort(unique(c(0, 1, seq(6, 120, by = 6), sessions$start, sessions$end)))
+  build_subject(i, wt[i], crcl[i], data.frame(time = 0, amt = 1000), sessions, obs)
+}))
+
+sim_cohort <- rxode2::rxSolve(
+  mod,
+  events = cohort_events,
+  covsInterpolation = "locf",
+  keep = c("WT", "CRCL"),
+  returnType = "data.frame"
+)
+```
+
+```{r cohort-check}
+pre <- sim_cohort |>
+  filter(time %in% session_start) |>
+  distinct(id, time, .keep_all = TRUE) |>
+  select(id, time, ipredSim = Cc, sim) |>
+  pivot_wider(names_from = time, values_from = c(ipredSim, sim))
+
+cohort_cmp <- data.frame(
+  quantity = c(
+    "Predialysis, session 1 at day 2 (mg/L)",
+    "Predialysis, session 2 at day 4 (mg/L)",
+    "Elimination between the two (%)"
+  ),
+  observed = c("12.5 +/- 4.2 (n = 18)", "7.7 +/- 2.3 (n = 9)", "mean 35, range 19-57"),
+  sim_median = c(
+    median(pre$ipredSim_48), median(pre$ipredSim_96),
+    median(100 * (1 - pre$ipredSim_96 / pre$ipredSim_48))
+  ),
+  sim_p10 = c(
+    quantile(pre$ipredSim_48, 0.1), quantile(pre$ipredSim_96, 0.1),
+    quantile(100 * (1 - pre$ipredSim_96 / pre$ipredSim_48), 0.1)
+  ),
+  sim_p90 = c(
+    quantile(pre$ipredSim_48, 0.9), quantile(pre$ipredSim_96, 0.9),
+    quantile(100 * (1 - pre$ipredSim_96 / pre$ipredSim_48), 0.9)
+  )
+)
+cohort_cmp |>
+  rename(
+    "Quantity" = quantity, "Observed (Results)" = observed,
+    "Model median" = sim_median, "Model 10th pct" = sim_p10, "Model 90th pct" = sim_p90
+  ) |>
+  knitr::kable(digits = 1)
+
+# Centre-only checks (CLAUDE.md "Vignette assertions over a simulated
+# cohort"): the model median must sit within one observed SD of the observed
+# mean.
+stopifnot(
+  abs(cohort_cmp$sim_median[1] - 12.5) < 4.2,
+  abs(cohort_cmp$sim_median[2] - 7.7) < 2.3,
+  abs(cohort_cmp$sim_median[3] - 35) < 10
+)
+```
+
+`ipredSim` here is the model prediction without residual error; the
+observed values are measured concentrations. The cohort uses a single
+1000 mg dose and two-day session intervals throughout, whereas the
+study mixed 500 mg doses and two-, three- and four-day intervals. That
+difference is the likely reason the simulated elimination between the
+two predialysis samples (median 26%) is lower than the observed mean of
+35%: a three- or four-day interval adds more residual elimination to the
+same session.
+
+```{r vpc}
+vpc <- sim_cohort |>
+  group_by(time) |>
+  summarise(
+    p05 = quantile(Cc, 0.05), p50 = quantile(Cc, 0.5), p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+ggplot(vpc, aes(time / 24, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line() +
+  geom_hline(yintercept = 7, linetype = "dashed") +
+  labs(
+    x = "Time after dose (days)", y = "Vancomycin (mg/L)",
+    caption = "Simulated median and 90% interval; sessions start at days 2 and 4."
+  ) +
+  theme_bw()
+```
+
+# PKNCA: interdialytic clearance and terminal half-life
+
+A single 1000 mg infusion with no further dialysis, in a 70 kg patient
+with a residual CLCR of 0, 5 or 10 mL/min (the three Figure 4 panels),
+solved at typical values over two weeks. Two checks follow. The first is
+mass balance: clearance times the PKNCA AUC over 0 to 336 h, plus the
+amount still in the body at 336 h, must equal the dose. The second is that
+the PKNCA terminal half-life must match the two-compartment `beta` from
+the model parameters.
+
+```{r nca}
+nca_arms <- data.frame(CRCL = c(0, 5, 10), treatment = c("CLCR 0", "CLCR 5", "CLCR 10"))
+ev_nca <- bind_rows(lapply(seq_len(nrow(nca_arms)), function(i) {
+  build_subject(
+    i, 70, nca_arms$CRCL[i], data.frame(time = 0, amt = 1000), no_session,
+    sort(unique(c(0, 0.25, 0.5, 0.75, 1:24, seq(26, 336, by = 2))))
+  ) |>
+    mutate(treatment = nca_arms$treatment[i])
+}))
+sim_nca <- solve_typical(ev_nca, keep = c("CRCL", "treatment"))
+
+conc <- sim_nca |>
+  filter(!is.na(Cc)) |>
+  distinct(id, time, .keep_all = TRUE) |>
+  select(id, time, Cc, treatment)
+dose <- ev_nca |>
+  filter(evid == 1, amt > 0) |>
+  select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = 336, cmax = TRUE, auclast = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_wide <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD %in% c("cmax", "auclast", "half.life")) |>
+  select(treatment, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+end_state <- sim_nca |>
+  filter(time == 336) |>
+  distinct(id, .keep_all = TRUE) |>
+  transmute(treatment, amount_336 = central + peripheral1, cl)
+
+nca_check <- nca_wide |>
+  left_join(end_state, by = "treatment") |>
+  left_join(nca_arms, by = "treatment") |>
+  mutate(
+    mass_balance = (cl * auclast + amount_336) / 1000,
+    k10 = cl / (0.164 * 70),
+    s = k10 + 0.872 + 0.162,
+    beta = (s - sqrt(s^2 - 4 * 0.162 * k10)) / 2,
+    half_life_beta = log(2) / beta
+  )
+
+nca_check |>
+  transmute(
+    "Arm" = treatment, "Cmax (mg/L)" = cmax, "AUC0-336 (mg*h/L)" = auclast,
+    "CL (L/h)" = cl, "(CL*AUC + amount left) / dose" = mass_balance,
+    "t1/2 PKNCA (h)" = half.life, "t1/2 from beta (h)" = half_life_beta
+  ) |>
+  knitr::kable(digits = 3)
+
+# PKNCA's trapezoidal AUC on a 2-h grid and its log-linear half-life fit on
+# an LSODA solve: measured agreement ~1e-4 for both.
+stopifnot(
+  max(abs(nca_check$mass_balance - 1)) < 0.005,
+  max(abs(nca_check$half.life / nca_check$half_life_beta - 1)) < 0.005
+)
+```
+
+The paper reports no NCA table. Its Table IV daily reduction for an
+anuric 70 kg patient (4.3% per day) implies a terminal half-life of
+`24 * log(2) / -log(1 - 0.043)`, about 379 h, which is the reference below.
+
+```{r nca-compare}
+reference <- data.frame(
+  treatment = "CLCR 0",
+  half.life = 24 * log(2) / -log(1 - 0.043)
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = reference,
+  by = "treatment",
+  params = "half.life",
+  units = c(half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp)
+```
+
+The 4.3% daily reduction is printed to 0.1%, which on its own allows a
+half-life of roughly 374 to 383 h. The simulated value lies inside that
+range.
+
+# Assumptions and deviations
+
+* **Between-subject variability.** The paper used NONMEM's proportional
+  IIV model (`P = TV * (1 + eta)`) with first-order estimation and
+  reports CVs. The package encodes exponential etas with
+  `omega^2 = log(1 + CV^2)`, which keeps the reported CV and keeps the
+  residual clearance positive at its 90% CV, where `1 + eta` would go
+  negative for about 13% of draws.
+* **Residual clearance in the two CLCR strata.** Table III reports one
+  CV for CL_R below 2 mL/min (90%) and another at or above it (32%). The
+  model carries them as two etas (`etalcl`, `etalcl_rrf`). The 32% CV
+  scales the whole stratum clearance `b + c * CLCR`, because the paper
+  gives one CV for that composite.
+* **Dialyser clearance as a covariate.** `RRT_HEMODIAL_UREA_CL` is the
+  session's in vivo urea dialyser clearance in mL/min, which the user
+  computes from spKt/V (Appendix III), total body water and session
+  length. The study took total body water from the Hume-Weyers
+  height-and-weight equations (Appendix IV). Height is not reported, so
+  every simulation here uses the paper's own nomogram assumption of 58%
+  of body weight. `lcl_hemodialysis` is the vancomycin dialyser
+  clearance at a urea clearance of 1 mL/min, i.e. `d` = 0.336 converted
+  to L/h.
+* **Ultrafiltration.** The model does not change the volume during a
+  session; the paper tested ultrafiltration as a covariate and dropped
+  it.
+* **Session placement.** The Figure 4 schedule (Monday, Wednesday,
+  Friday, dose at the end of a session) and the cohort's two-day
+  interval between the dose and each session are assumptions; the paper
+  does not print the simulated schedule.
+* **Virtual cohort.** Weight and session parameters are drawn from
+  truncated normals with the Table II means, SDs and ranges. Residual
+  CLCR uses a truncated lognormal fitted to the Table II median and mean.
+  Everyone receives 1000 mg; the study also gave some 500 mg doses
+  (mean 14.6 mg/kg).
+* **Figure 3B definition.** The percentage removed is computed as the
+  ratio between a dialysed and an undialysed solve. The published curves
+  sit up to 0.4 percentage points higher at 8 of the 9 points read. That
+  is consistent with a small residual-elimination contribution in the
+  paper's own definition.
+* **Errata.** No erratum or correction was found for this article
+  (Crossref and Europe PMC, checked 2026-12-23).

@@ -1,0 +1,25 @@
+names:
+- LEUKEMIC_BCELL_LYMPH_NODE_BASE
+type: continuous
+scope: specific
+units: 10^9 cells
+description: Pre-treatment leukemic (CLL, CD19+/CD5+) B-cell count in lymph nodes,
+  estimated from imaging of lymph-node volume, used to normalise a lymph-node leukemic-cell
+  state and to scale lymph-node-to-blood fluxes in cell-kinetic models of BTK-inhibitor-induced
+  lymphocytosis.
+example_models:
+- Cadot_2024_ibrutinib_cll.R
+- Cadot_2024_ibrutinib_cll_thl.R
+- Cadot_2024_ibrutinib_cll_phl.R
+notes: 'Reference: subject-level (or group-mean) baseline supplied as a covariate
+  column. Cadot 2024 prints neither a value nor the unit nor the MRI-volume-to-count
+  conversion; the 10^9-cell scale is inferred from the model''s consistency with blood
+  counts in 10^9 cells/L (see the Cadot 2024 vignette), where the group means implied
+  by Fig 4C are roughly 2500 (tHL) and 1000 (pHL). The `_BASE` suffix marks an observed
+  per-subject pre-treatment value used as a state''s initial condition (as `NPT_BASE`,
+  `PROTHROMBIN_BASE`); `LYMPH_NODE` is spelled out as in `LESION_SITE_LYMPH_NODE`.
+  Distinct from `BLBCELL` / `CD19_ABS` (blood counts per volume) and from lymph-node
+  size measures such as SPD.'
+gloss: canonical for per-subject baseline leukemic B-cell count in lymph nodes (initial-condition
+  use)
+section: Drug exposure metrics

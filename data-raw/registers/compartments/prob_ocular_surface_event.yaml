@@ -1,0 +1,14 @@
+names:
+- prob_ocular_surface_event
+role: Probability (0..1) that a patient experiences an ocular surface event (OSE)
+  of any grade, in a static landmark exposure-safety logistic model. OSE is a composite
+  of ocular-surface adverse-event preferred terms (keratitis, dry eye, conjunctivitis
+  and related terms) characteristic of antibody-drug conjugates with topoisomerase-I
+  or tubulin-inhibitor payloads.
+example_models: Tang_2026_datopotamab_ose.R
+notes: A probability output in `[0, 1]`; follows the `prob_<endpoint>` shape. Broader
+  than `prob_corneal_epitheliopathy_grade2`, which is a single corneal finding graded
+  on an ophthalmic scale; the OSE composite is defined by a sponsor preferred-term
+  list, so check the per-model notes for its membership before comparing across drugs.
+gloss: canonical any-grade ocular-surface-event probability output
+section: Paper-specific PD-endpoint output states

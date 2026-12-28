@@ -403,7 +403,7 @@ knitr::kable(
   3.57 %, Studies 6-10 = 3.99 %). The packaged model uses the Studies 6-10
   values (14.2 mmol / L and 3.99 %), which are the late-phase phase III
   values relevant to the registration cohort. For reproducing earlier-phase
-  studies, override the `libfpg` and `hba1climit` parameters with the
+  studies, override the `libfpg` and `hba1c_limit` parameters with the
   appropriate per-study value.
 - **Smoking covariate recoded.** Baron 2016 Table S1 uses never-smoker as the
   reference for the 3-level smoking categorical (CL multipliers theta_4 = 1.02

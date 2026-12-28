@@ -1,0 +1,11 @@
+names:
+- prob_amylase_lipase_increase
+role: Probability (0..1) that a patient experiences an increase in serum amylase or
+  lipase reported as a treatment-emergent adverse event (grouped adverse-event terms,
+  any grade), in a static landmark exposure-safety logistic model.
+example_models: Yang_2025_axatilimab_amylase_lipase_increase.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Any-grade
+  grouped term pooling both pancreatic enzymes. Distinct from the grade-thresholded
+  single-enzyme members `prob_amylase_increase_grade2` / `_grade3` and `prob_lipase_increase_grade3`.
+gloss: canonical amylase-or-lipase-increase probability output
+section: Paper-specific PD-endpoint output states

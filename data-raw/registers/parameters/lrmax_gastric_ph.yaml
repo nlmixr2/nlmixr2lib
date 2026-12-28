@@ -1,0 +1,24 @@
+names:
+- lrmax_gastric_ph
+type: paper-named-param
+role: 'Log of the intragastric pH reached at saturating antisecretory-drug concentration,
+  in pH units. A member of the `lrmax_<output>` family for the `gastric_ph` output:
+  the source estimates the attained pH ceiling, not the rise above baseline, so the
+  sigmoid is written `gastric_ph = e0 + (rmax_gastric_ph - e0) * C^hill / (C^hill
+  + ec50^hill)`. Inside `model()` the bare name is `rmax_gastric_ph`.'
+source_aliases:
+- alias: Emax
+  note: '`Emax` -- Kent 2014 Table 3 and Methods equation `E = E0 + (Emax - E0) *
+    C^gamma / (C^gamma + EC50^gamma)`, where the text defines Emax as "the maximal
+    intragastric pH".'
+  from: bullet
+example_models:
+- Kent_2014_famotidine.R
+- Kent_2014_famotidine_ibuprofen.R
+notes: 'Do not encode a pH ceiling as `lemax`, which is an increment: reading 7.11
+  as a rise above a 2.13 baseline would predict a pH near 9. The Kent 2014 concentration
+  thresholds for pH 3, 3.5 and 4 (26.2, 27.7 and 29.1 ng/mL) are reproduced only by
+  the level form. `Jeong_2023_rabeprazole.R` estimates an increment and correctly
+  uses `lemax` on the same output.'
+gloss: canonical log-transformed maximum attainable intragastric pH
+section: Paper-named mechanistic parameters
