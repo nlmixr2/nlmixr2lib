@@ -2,7 +2,7 @@
 
 # development version
 
-- Add McCallum 2022 tuberculosis sputum bacillary elimination (MGIT time to positivity) model ([doi:10.1093/cid/ciac228](https://doi.org/10.1093/cid/ciac228)) -- Malawian adults with drug-sensitive pulmonary tuberculosis on standard first-line treatment.
+- Add Cindi 2022 dolutegravir ([doi:10.1093/infdis/jiac174](https://doi.org/10.1093/infdis/jiac174)) -- Black Southern African adults living with HIV (ADVANCE trial; registers `SNP_UGT1A1_RS887829_HET` and `SNP_UGT1A1_RS887829_HOM`).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
