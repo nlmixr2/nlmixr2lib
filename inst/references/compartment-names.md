@@ -2572,6 +2572,13 @@ These are internationally standardised clinical abbreviations registered as cano
 - **Example models:** `Watson_2019_fexinidazole.R` (founding example).
 - **Notes:** Spelled out per the `nadir_lymphocyte_count` ruling rather than built on the registered `PLT` abbreviation. A longitudinal platelet state belongs in a Friberg-type chain; this is the per-subject summary. Distinct from `nadir_platelet_pct_change`.
 
+### nadir_leukocyte_count (**canonical nadir absolute leukocyte (white blood cell) count**)
+- **Type:** compartment
+- **Role:** Per-subject scalar endpoint: the lowest absolute leukocyte (total white blood cell) count observed after the start of treatment, in cells/uL. The observation variable of an exposure-toxicity model that relates one exposure summary per subject to drug-induced leukopenia. One value per subject and no ODE state; when the model computes it as an algebraic function of per-subject exposure covariates (e.g. an exponentiated log-linear regression), it has no time course.
+- **Source aliases:** `WBCnadir` / `WBCn` (Ohune 1995), "nadir counts of leukocytes".
+- **Example models:** `Ohune_1995_etoposide_carboplatin_wbc_nadir.R` (founding example; exponentiated log-linear regression of the leukocyte nadir on free-platinum C24 and day-1 etoposide AUC).
+- **Notes:** Spelled out per the `nadir_lymphocyte_count` ruling rather than built on the registered `WBC` abbreviation, and consistent with its siblings `nadir_neutrophil_count` and `nadir_platelet_count`. A nadir summary, not a leukocyte time course: a longitudinal circulating-leukocyte state belongs in the Friberg myelosuppression chain (`circ`, `prol`, `transit<n>`). It is the TOTAL white-cell count, distinct from `nadir_lymphocyte_count` (a lymphocyte subset) and from `nadir_neutrophil_count` (the neutrophil subset); distinct too from `nadir_neutrophil_pct_change` and the other relative variants. Ratified by the maintainers 2026-12-28 (PMC5920854).
+
 ### nadir_hb (**canonical nadir hemoglobin concentration**)
 - **Type:** compartment
 - **Role:** Per-subject scalar endpoint: the lowest blood hemoglobin concentration observed after the start of treatment, in g/dL. One value per subject, no ODE state.

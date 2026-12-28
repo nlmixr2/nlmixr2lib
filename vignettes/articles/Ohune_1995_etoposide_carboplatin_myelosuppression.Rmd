@@ -1,0 +1,317 @@
+---
+title: "Etoposide + carboplatin myelosuppression (Ohune 1995)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Etoposide + carboplatin myelosuppression (Ohune 1995)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Ohune_1995_etoposide_carboplatin_wbc_nadir"))$reference`
+* Article: [Jpn J Cancer Res. 1995;86(5):490-500](https://doi.org/10.1111/j.1349-7006.1995.tb03083.x) (open access, PMC5920854)
+
+Ohune 1995 is a phase I dose-finding study of daily oral etoposide (days 1-21)
+combined with a single intravenous carboplatin infusion on day 1 in patients
+with inoperable or relapsed lung cancer. The pharmacokinetics are reported
+noncompartmentally (the authors used the statistical-moment program MULTI), so
+there is no structural PK model to package. What the paper does report, with all
+coefficients printed, is a set of three stepwise multiple-linear-regression
+pharmacodynamic models that predict the natural logarithm of a blood-count
+nadir from exposure metrics (Pharmacodynamics, p.494). Those three regressions
+are packaged here:
+
+| Model | Endpoint | Equation (p.494) |
+|---|---|---|
+| `Ohune_1995_etoposide_carboplatin_wbc_nadir` | Leukocyte (WBC) nadir, /uL | `ln(WBCnadir) = 8.58 - 2.407*[CBDCA C24] - 0.03*[VP-16 AUC d1]` |
+| `Ohune_1995_etoposide_carboplatin_anc_nadir` | Neutrophil (ANC) nadir, /uL | `ln(ANCnadir) = 8.072 - 4.226*[CBDCA C24] - 0.039*[VP-16 AUC d1]` |
+| `Ohune_1995_etoposide_carboplatin_plt_nadir` | Platelet nadir, x10^4/uL | `ln(Pltnadir) = 1.428*ln(Pre Plt) - 0.45*[CBDCA C6] - 1.137` |
+
+None of the three has a PK layer or an ODE. Each exposure metric is supplied as
+a per-subject covariate column:
+
+* `CONC_PLATINUM_FREE_24H` (ug/mL) -- free (ultrafilterable) platinum serum
+  level 24 h after the start of the carboplatin infusion ("CBDCA C24");
+* `CONC_PLATINUM_FREE_6H` (ug/mL) -- the same, 6 h after the start ("CBDCA C6");
+* `AUC_ETOPOSIDE` (ug*h/mL) -- day-1 oral etoposide AUC ("VP-16 AUC d1");
+* `PLT_BASE` (10^9/L) -- pretreatment platelet count ("Pre Plt").
+
+Because there is no concentration-time profile, NCA is not applicable; the
+validation below instead confirms that each packaged model reproduces its
+printed equation exactly and that a virtual cohort drawn over the study's
+observed exposure ranges predicts nadirs in the published range and in the
+published direction.
+
+# Population
+
+Twenty-eight patients with inoperable or relapsed lung cancer were enrolled at
+Hiroshima University Hospital between July 1992 and July 1993 (Table I). Median
+age was 58 years (range 42-75); 9 of 28 were female; none had an ECOG
+performance status worse than 1. Histology was adenocarcinoma in 19, squamous
+cell in 5, small cell in 3 and large cell in 1. Sixteen patients had received no
+prior chemotherapy or radiotherapy. Eligibility required a white-cell count
+>= 4000/uL, platelets >= 100,000/uL, hemoglobin >= 10 g/dL and adequate hepatic
+and renal function.
+
+Five combined dose levels were studied, written carboplatin/etoposide: 300/40,
+350/40, 400/40, 400/50 and 400/60 (carboplatin mg/m2 i.v. on day 1; etoposide
+mg/m2/day orally for 21 days). The MTD was 50 mg/m2/day oral etoposide plus
+400 mg/m2 carboplatin (400/50); 350/40 was recommended for heavily pretreated
+patients. The pharmacodynamic regressions used 29 evaluable treatment courses
+from 22 patients (the courses with oral etoposide given for at least 10 days);
+of these, a training set of 15 courses selected the models and a test set of 14
+courses (12 patients) validated them.
+
+# Source trace
+
+```{r source-trace}
+st <- tibble::tribble(
+  ~Quantity,                              ~Value,                 ~Source,
+  "ln WBC nadir: intercept",              "8.58",                 "p.494, Pharmacodynamics (ln WBCn eq.)",
+  "ln WBC nadir: CBDCA C24 coefficient",  "-2.407 per ug/mL",     "p.494, Pharmacodynamics",
+  "ln WBC nadir: VP-16 AUC d1 coeff.",    "-0.03 per ug*h/mL",    "p.494, Pharmacodynamics",
+  "ln WBC nadir: obs-vs-pred correlation","0.94",                 "p.497, Results",
+  "ln WBC nadir: test-set RMSE",          "54.4%",                "p.497, Results",
+  "ln ANC nadir: intercept",              "8.072",                "p.494, Pharmacodynamics (ln ANCn eq.)",
+  "ln ANC nadir: CBDCA C24 coefficient",  "-4.226 per ug/mL",     "p.494, Pharmacodynamics",
+  "ln ANC nadir: VP-16 AUC d1 coeff.",    "-0.039 per ug*h/mL",   "p.494, Pharmacodynamics",
+  "ln ANC nadir: obs-vs-pred correlation","0.87",                 "p.497, Results",
+  "ln ANC nadir: test-set RMSE",          "1048 cells/uL",        "p.497, Results",
+  "ln Plt nadir: ln(Pre Plt) coeff.",     "1.428",                "p.494, Pharmacodynamics (ln Pltn eq.)",
+  "ln Plt nadir: CBDCA C6 coefficient",   "-0.45 per ug/mL",      "p.494, Pharmacodynamics",
+  "ln Plt nadir: intercept",              "-1.137",               "p.494, Pharmacodynamics",
+  "ln Plt nadir: obs-vs-pred correlation","0.83",                 "p.497, Results",
+  "ln Plt nadir: test-set RMSE",          "54.5%",                "p.497, Results",
+  "Etoposide AUC day-1 means",            "15.7 (50 mg), 18.0 (75 mg) ug*h/mL", "Table III",
+  "Carboplatin free-Pt AUC means",        "60.7 / 83.6 / 84.0 ug*h/mL (300/350/400)", "Table III"
+)
+knitr::kable(st)
+```
+
+The open-access record for this 1995 article (PMC XML and its trimmed
+companion) contains only the abstract and front matter, and the PDF is an image
+scan, so the equations and the predictive-performance statistics above were read
+directly from the rendered article pages (Pharmacodynamics, p.494; Results,
+p.497). No supplement, control stream or errata was located.
+
+# Equation reproduction (known input, known output)
+
+The packaged models are exactly the printed equations, exponentiated. The chunk
+below evaluates each model at fixed covariate values through `rxode2::rxSolve`
+and compares the result against the printed equation computed by hand. Because
+both sides use the same fixed coefficients, the agreement is to numerical
+precision -- this check pins the implementation (coefficients, covariate
+mapping, the `exp()`, and the platelet unit conversion), not a statistical fit.
+
+```{r equation-reproduction}
+wbc <- rxode2::rxode2(readModelDb("Ohune_1995_etoposide_carboplatin_wbc_nadir"))
+anc <- rxode2::rxode2(readModelDb("Ohune_1995_etoposide_carboplatin_anc_nadir"))
+plt <- rxode2::rxode2(readModelDb("Ohune_1995_etoposide_carboplatin_plt_nadir"))
+
+solve1 <- function(ui, covs, out) {
+  ev <- as.data.frame(rxode2::et(0))
+  for (nm in names(covs)) ev[[nm]] <- covs[[nm]]
+  rxode2::rxSolve(ui, ev, returnType = "data.frame")[[out]][1]
+}
+
+# Fixed covariate points within the study's observed ranges.
+c24 <- 0.10   # ug/mL free platinum at 24 h (Fig 1B range 0-0.3)
+c6 <- 2.5     # ug/mL free platinum at 6 h (Fig 1E range ~1-6)
+eauc <- 18    # ug*h/mL day-1 etoposide AUC (Table III mean 75 mg)
+pltbase <- 250 # 10^9/L pretreatment platelets (= 25 x10^4/uL)
+
+wbc_model <- solve1(wbc, list(CONC_PLATINUM_FREE_24H = c24, AUC_ETOPOSIDE = eauc), "nadir_leukocyte_count")
+anc_model <- solve1(anc, list(CONC_PLATINUM_FREE_24H = c24, AUC_ETOPOSIDE = eauc), "nadir_neutrophil_count")
+plt_model <- solve1(plt, list(PLT_BASE = pltbase, CONC_PLATINUM_FREE_6H = c6), "nadir_platelet_count")
+
+wbc_hand <- exp(8.58 - 2.407 * c24 - 0.03 * eauc)
+anc_hand <- exp(8.072 - 4.226 * c24 - 0.039 * eauc)
+plt_hand <- exp(1.428 * log(pltbase / 10) - 0.45 * c6 - 1.137)  # Pre Plt in x10^4/uL = PLT_BASE/10
+
+repro <- tibble::tibble(
+  Endpoint = c("WBC nadir (/uL)", "ANC nadir (/uL)", "Platelet nadir (x10^4/uL)"),
+  `Printed equation` = c(wbc_hand, anc_hand, plt_hand),
+  `Packaged model` = c(wbc_model, anc_model, plt_model)
+)
+knitr::kable(repro, digits = 3)
+
+stopifnot(
+  abs(wbc_model - wbc_hand) < 1e-6,
+  abs(anc_model - anc_hand) < 1e-6,
+  abs(plt_model - plt_hand) < 1e-9
+)
+```
+
+# Virtual cohort
+
+Individual covariate values are not published. The cohort below is drawn to
+match the study's observed exposure ranges: free-platinum C24 over 0-0.3 ug/mL
+and C6 over about 1-6 ug/mL (Figure 1B, 1E axes), day-1 etoposide AUC around the
+Table III means (15.7-18.0 ug*h/mL, spread over the Figure 1C range of
+0-40 ug*h/mL), and a pretreatment platelet count above the 100 x10^9/L
+eligibility floor. Draws outside each range are redrawn rather than clamped.
+
+```{r cohort}
+set.seed(19950501)
+rxode2::rxSetSeed(19950501)
+
+draw_in_range <- function(n, draw, lo, hi) {
+  out <- draw(n)
+  bad <- out < lo | out > hi
+  while (any(bad)) {
+    out[bad] <- draw(sum(bad))
+    bad <- out < lo | out > hi
+  }
+  out
+}
+
+n_sub <- 200
+cohort <- tibble::tibble(
+  id = seq_len(n_sub),
+  CONC_PLATINUM_FREE_24H = draw_in_range(n_sub, function(n) exp(rnorm(n, log(0.08), 0.5)), 0.01, 0.3),
+  CONC_PLATINUM_FREE_6H  = draw_in_range(n_sub, function(n) rnorm(n, 2.6, 1.0), 1.0, 6.0),
+  AUC_ETOPOSIDE          = draw_in_range(n_sub, function(n) exp(rnorm(n, log(17), 0.3)), 8, 40),
+  PLT_BASE               = draw_in_range(n_sub, function(n) rnorm(n, 250, 60), 100, 450)
+)
+
+cohort |>
+  dplyr::summarise(dplyr::across(
+    c(CONC_PLATINUM_FREE_24H, CONC_PLATINUM_FREE_6H, AUC_ETOPOSIDE, PLT_BASE),
+    list(median = median, min = min, max = max))) |>
+  tidyr::pivot_longer(dplyr::everything()) |>
+  knitr::kable(digits = 2, caption = "Virtual-cohort covariate summary.")
+```
+
+```{r cohort-predict}
+# Evaluate an algebraic (no-ODE) model once per subject: one observation record
+# per id, carrying that subject's covariates.
+predict_algebraic <- function(ui, data, covs, out) {
+  ev <- data.frame(id = data$id, time = 0, evid = 0L)
+  for (nm in covs) ev[[nm]] <- data[[nm]]
+  res <- rxode2::rxSolve(ui, ev, returnType = "data.frame")
+  res[[out]]
+}
+
+cohort <- cohort |>
+  dplyr::mutate(
+    wbc_nadir = predict_algebraic(wbc, cohort, c("CONC_PLATINUM_FREE_24H", "AUC_ETOPOSIDE"), "nadir_leukocyte_count"),
+    anc_nadir = predict_algebraic(anc, cohort, c("CONC_PLATINUM_FREE_24H", "AUC_ETOPOSIDE"), "nadir_neutrophil_count"),
+    plt_nadir = predict_algebraic(plt, cohort, c("PLT_BASE", "CONC_PLATINUM_FREE_6H"), "nadir_platelet_count")
+  )
+
+nadir_summary <- cohort |>
+  dplyr::summarise(
+    `WBC nadir /uL (median)` = median(wbc_nadir),
+    `ANC nadir /uL (median)` = median(anc_nadir),
+    `Plt nadir x10^4/uL (median)` = median(plt_nadir)
+  )
+knitr::kable(nadir_summary, digits = 0,
+             caption = "Predicted nadir medians over the virtual cohort.")
+```
+
+The study's per-dose-level median nadirs (p.493-494) span roughly 2100-3500/uL
+for leukocytes, 630-1690/uL for neutrophils, and 6.9-15.9 x10^4/uL for platelets.
+The cohort medians land inside those envelopes:
+
+```{r cohort-check}
+stopifnot(
+  # Structural: a mis-transcribed coefficient or unit would move a whole
+  # distribution out of the published nadir envelope.
+  median(cohort$wbc_nadir) > 1500, median(cohort$wbc_nadir) < 4500,
+  median(cohort$anc_nadir) > 600,  median(cohort$anc_nadir) < 2200,
+  median(cohort$plt_nadir) > 5,    median(cohort$plt_nadir) < 20
+)
+```
+
+# Figure 1 -- nadir falls with exposure
+
+Figure 1 of Ohune 1995 plots each blood-count nadir against the free-platinum
+levels and the day-1 etoposide AUC, with horizontal lines marking the WHO
+grade 2/3 and 3/4 hematological-toxicity borderlines. The packaged models
+reproduce the monotone decline: the leukocyte and neutrophil nadirs fall as
+free-platinum C24 rises (Figure 1A/B), and the platelet nadir falls as
+free-platinum C6 rises (Figure 1E).
+
+```{r figure-1}
+grid24 <- tibble::tibble(
+  id = seq_len(61L),
+  CONC_PLATINUM_FREE_24H = seq(0, 0.3, by = 0.005),
+  AUC_ETOPOSIDE = 17
+)
+grid24$WBC <- predict_algebraic(wbc, grid24, c("CONC_PLATINUM_FREE_24H", "AUC_ETOPOSIDE"), "nadir_leukocyte_count")
+grid24$ANC <- predict_algebraic(anc, grid24, c("CONC_PLATINUM_FREE_24H", "AUC_ETOPOSIDE"), "nadir_neutrophil_count")
+
+grid24_long <- tidyr::pivot_longer(grid24, c(WBC, ANC), names_to = "count", values_to = "nadir")
+ggplot(grid24_long, aes(CONC_PLATINUM_FREE_24H, nadir, colour = count)) +
+  geom_line() +
+  geom_hline(yintercept = c(1000, 2000), linetype = "dashed", colour = "grey50") +
+  labs(x = "Free platinum C24 (ug/mL)", y = "Predicted nadir (/uL)", colour = NULL,
+       caption = "Replicates the leukocyte/neutrophil decline of Ohune 1995 Figure 1A/B (etoposide AUC fixed at 17 ug*h/mL). Dashed lines: WHO 1000 and 2000/uL borderlines.") +
+  theme_minimal()
+
+# Platelet nadir vs C6
+grid6 <- tibble::tibble(
+  id = seq_len(51L),
+  CONC_PLATINUM_FREE_6H = seq(1, 6, by = 0.1),
+  PLT_BASE = 250
+)
+grid6$Plt <- predict_algebraic(plt, grid6, c("CONC_PLATINUM_FREE_6H", "PLT_BASE"), "nadir_platelet_count")
+
+ggplot(grid6, aes(CONC_PLATINUM_FREE_6H, Plt)) +
+  geom_line() +
+  geom_hline(yintercept = c(2.5, 5), linetype = "dashed", colour = "grey50") +
+  labs(x = "Free platinum C6 (ug/mL)", y = "Predicted platelet nadir (x10^4/uL)",
+       caption = "Replicates the platelet decline of Ohune 1995 Figure 1E (pretreatment platelets fixed at 250 x10^9/L). Dashed lines: WHO 2.5 and 5 x10^4/uL borderlines.") +
+  theme_minimal()
+
+stopifnot(
+  # Monotone decline with increasing exposure (negative coefficients).
+  all(diff(grid24$WBC) < 0),
+  all(diff(grid24$ANC) < 0),
+  all(diff(grid6$Plt) < 0)
+)
+```
+
+# Assumptions and deviations
+
+* **No PK layer.** Ohune 1995 reports carboplatin and etoposide PK only as
+  noncompartmental summaries (Table III; program MULTI), so no structural PK
+  model is packaged. The three regressions take their exposure inputs as data
+  columns. NCA is therefore not applicable here.
+* **Residual error from the reported RMSE.** The paper reports no residual
+  standard deviation for the regressions. The residual error magnitude is set to
+  the model's test-set root-mean-squared prediction error (Results, p.497): a
+  proportional 54.4% for the leukocyte nadir and 54.5% for the platelet nadir
+  (reported as percentages), and an additive 1048 cells/uL for the neutrophil
+  nadir (reported in absolute units). These bound the overall predictive error
+  and are a conservative stand-in for a residual SD; the printed obs-vs-predicted
+  correlations are 0.94 (WBC), 0.87 (ANC) and 0.83 (Plt).
+* **Platinum units.** The free-platinum serum levels are taken in ug/mL, the
+  unit stated in the Methods and equation text; Figure 1B draws the C24 axis in
+  ng/mL over 0-300 (the same 0-0.3 ug/mL range). Only the ug/mL reading makes
+  the printed coefficients yield plausible nadirs.
+* **Platelet-count unit conversion.** The platelet regression was fitted with
+  the pretreatment count and the nadir in x10^4/uL (the paper's "Pre Plt" unit).
+  The packaged model carries `PLT_BASE` in the register's canonical 10^9/L and
+  converts to x10^4/uL inside `model()` (`PLT_BASE / 10`, since 1 x10^4/uL =
+  10 x10^9/L), so every printed coefficient (slope 1.428, intercept -1.137)
+  applies verbatim. The model output `nadir_platelet_count` is in x10^4/uL.
+* **Day-1 exposure.** The regressions use the day-1 etoposide AUC and the day-1
+  carboplatin free-platinum levels; the authors built the PD model on day-1 PK
+  because intrapatient etoposide AUC variability was small (~20%).
+* **Virtual cohort.** Covariate distributions are assumed and matched to the
+  Figure 1 axis ranges and Table III means; individual exposure and nadir data
+  are not published, so the per-dose-level median nadirs are used only as a
+  plausibility envelope, not as a point-by-point target.
+* **Errata.** No erratum or correction for Ohune 1995 was found (EuropePMC and
+  PubMed checked 2026-12-28).

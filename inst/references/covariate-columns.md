@@ -6644,6 +6644,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Zecchin_2016_tumorovarian.R` (Zecchin 2016 SLD model for advanced ovarian cancer, DDMODEL00000217), `Zecchin_2016_survival.R` (Zecchin 2016 OS model, DDMODEL00000218; the OS model integrates the same SLD ODE inline, with the prior IPP-fit subject-level KG/KD0/KD1/IBASE supplied via the dataset).
 - **Notes:** Specific scope because the column meaning is tied to a particular cytotoxic agent (carboplatin) and a particular per-cycle averaging convention. Reusing the same column for another platinum analogue (cisplatin, oxaliplatin) is not appropriate -- register a sibling canonical (`AUC_CISPLATIN`, `AUC_OXALIPLATIN`) when needed. The Zecchin 2016 SLD and OS models use the value directly in the death-rate term `kd0 * AUC_CARBO * tumorSize`, with an internal `/1000` numerical scaling carried verbatim from the source `$DES` block.
 
+### AUC_ETOPOSIDE (**canonical for day-1 oral etoposide plasma AUC**)
+- **Description:** Per-subject plasma area under the oral etoposide concentration-time curve over the first dosing day (day 1) of a daily oral etoposide schedule, used as a static exposure covariate in exposure-toxicity (myelosuppression) regressions. Noncompartmental (trapezoidal with exponential extrapolation; program MULTI). Units: Document per-model via `covariateData[[AUC_ETOPOSIDE]]$units`.
+- **Units:** ug*h/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- continuous exposure regressor entering a log-linear nadir regression. Ohune 1995 day-1 means (Table III): 15.7 ug*h/mL (50 mg p.o.), 18.0 ug*h/mL (75 mg p.o.).
+- **Source aliases:**
+  - `VP-16 AUC d1` -- Ohune 1995 Pharmacodynamics (p.494 nadir equations); `AUC` for etoposide day 1 in Table III.
+- **Example models:** `Ohune_1995_etoposide_carboplatin_wbc_nadir.R`, `Ohune_1995_etoposide_carboplatin_anc_nadir.R` (log-linear regressions of the leukocyte / neutrophil nadir on free-platinum C24 and day-1 etoposide AUC).
+- **Notes:** Member of the `AUC_<DRUG>` drug-exposure family. The nadir regressions use specifically the DAY-1 value: the authors built the limited-sampling and PD models on day-1 PK because intrapatient AUC variability was small (~20%). Day-10 and day-21 etoposide AUCs are reported in Table III but are not the regressor. Ratified by the maintainers 2026-12-28 (PMC5920854).
+
 ### AUC_PEMETREXED (**canonical for model-predicted pemetrexed plasma AUC from 0 to 24 h after a single cycle dose**)
 - **Description:** Per-patient pemetrexed plasma AUC from 0 to 24 h after the cycle-1 dose, used as a time-fixed exposure covariate in exposure-toxicity models. In the founding model it is predicted by the authors' PK-Sim PBPK model from patient characteristics (race, age, sex, height, weight, BMI, BSA, eGFR) and the administered dose, with no measured concentrations; the PBPK model itself is not shipped. Units: Document per-model via `covariateData[[AUC_PEMETREXED]]$units`.
 - **Units:** ug*h/mL
@@ -9971,6 +9982,28 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
   - `day 3 capillary whole-blood lumefantrine concentration` -- Tchaparian 2016 Methods and Results.
 - **Example models:** `Tchaparian_2016_lumefantrine_recurrence.R` (founding example; the exposure driver of the comparative `hr_c3` output, `e_conc_lumefantrine_72h_haz = log(0.51)` per one-unit rise in natural log concentration among children not receiving trimethoprim-sulfamethoxazole prophylaxis).
 - **Notes:** Nominal landmark counted from the first dose; Tchaparian 2016 Methods give it as "day 3 (12 hours after the last dose)" and the last dose is at 60 h. The Supplement reports the ACTUAL median recorded collection time as 2.86 days (IQR 2.80-2.93), about 69 h. Same capillary-whole-blood matrix caveat as the day 7 sibling -- see [[CONC_LUMEFANTRINE_168H]] Notes; do not substitute a plasma value. Unlike the day 7 sibling this landmark is NOT dichotomised in the founding source: the paper reports it only per one-unit change in natural log concentration, and no threshold analysis for it is published. The reason the column exists at all is the founding paper's headline comparison, that a one-log-unit rise in day 3 concentration cuts the 28-day recurrence hazard by 49% against only 20% for day 7, which the authors advance as a case for sampling at the earlier and logistically easier day. Ratified 2026-09-21 alongside the Tchaparian 2016 lumefantrine extraction.
+
+### CONC_PLATINUM_FREE_6H (**canonical for the free platinum serum concentration 6 h after the start of a carboplatin infusion**)
+- **Description:** Per-subject ultrafilterable (free) platinum serum concentration measured 6 h after the start of a 1 h intravenous carboplatin infusion, carried as a static exposure covariate in an exposure-toxicity (thrombocytopenia) regression. Measured by flameless atomic absorption spectrometry on the serum ultrafiltrate. Units: Document per-model via `covariateData[[CONC_PLATINUM_FREE_6H]]$units`.
+- **Units:** ug/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- continuous exposure regressor in a log-linear platelet-nadir regression. Observed range about 1-6 ug/mL (Ohune 1995, Fig. 1E x-axis).
+- **Source aliases:**
+  - `CBDCA C6` / `serum Pt level 6 h` -- Ohune 1995 Pharmacodynamics (p.494); Fig. 1E x-axis (`Free Pt C6h`, ug/mL).
+- **Example models:** `Ohune_1995_etoposide_carboplatin_plt_nadir.R` (log-linear regression of the platelet nadir on the pretreatment platelet count and free-platinum C6).
+- **Notes:** Member of the landmark-hour `CONC_<DRUG>_<hour>H` family (cf. [[CONC_LUMEFANTRINE_168H]]). "Free platinum" is the ultrafilterable platinum derived from carboplatin (the authors measured ultrafilterable Pt, not carboplatin itself). The 6 h and 24 h landmarks were selected by the authors because free-Pt C6 and C24 were the exposure metrics best correlated with hematological toxicity. Sibling: [[CONC_PLATINUM_FREE_24H]]. The matrix (serum ultrafiltrate) and the clock-time landmark are load-bearing; do not substitute a total-platinum or a differently timed value. Ratified by the maintainers 2026-12-28 (PMC5920854).
+
+### CONC_PLATINUM_FREE_24H (**canonical for the free platinum serum concentration 24 h after the start of a carboplatin infusion**)
+- **Description:** Per-subject ultrafilterable (free) platinum serum concentration measured 24 h after the start of a 1 h intravenous carboplatin infusion, carried as a static exposure covariate in exposure-toxicity (leukocyte / neutrophil nadir) regressions. Measured by flameless atomic absorption spectrometry on the serum ultrafiltrate. Units: Document per-model via `covariateData[[CONC_PLATINUM_FREE_24H]]$units`.
+- **Units:** ug/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- continuous exposure regressor in log-linear nadir regressions. Observed range about 0-0.3 ug/mL (Ohune 1995, Fig. 1B).
+- **Source aliases:**
+  - `CBDCA C24` / `serum Pt level 24 h` -- Ohune 1995 Pharmacodynamics (p.494); Fig. 1A/1B x-axis (`Free Pt C24h`).
+- **Example models:** `Ohune_1995_etoposide_carboplatin_wbc_nadir.R`, `Ohune_1995_etoposide_carboplatin_anc_nadir.R`.
+- **Notes:** Sibling of [[CONC_PLATINUM_FREE_6H]]; same analyte and assay, 24 h landmark. **UNITS CAUTION:** the Methods/equation text gives the serum Pt levels in ug/mL, and only ug/mL makes the regression coefficients (e.g. `-2.407 * [CBDCA C24]` on the ln WBC nadir) yield plausible nadirs; Figure 1B labels the C24 x-axis in ng/mL over 0-300, i.e. the same 0-0.3 ug/mL range. The models take the text's ug/mL as authoritative and record the discrepancy in the vignette. Ratified by the maintainers 2026-12-28 (PMC5920854).
 
 ### DOSE_WUZHI_MG48H (**canonical for cumulative Wuzhi capsule dose over the preceding 48 hours**)
 - **Description:** Total Wuzhi capsule dose, in mg, taken during the 48 h before the observation (e.g. 11.25 mg twice daily -> 45). Per-record, time-varying: recomputed at each observation from the Wuzhi dosing history. 0 = no Wuzhi capsule in the window. Wuzhi capsule is the *Schisandra sphenanthera* extract described under [[CONMED_WUZHI]]; the mg figure is the capsule strength as reported by the source paper (11.25 mg per capsule in the founding example).
