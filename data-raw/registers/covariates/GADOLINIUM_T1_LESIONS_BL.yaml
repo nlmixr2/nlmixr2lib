@@ -1,0 +1,24 @@
+names:
+- GADOLINIUM_T1_LESIONS_BL
+type: count
+scope: general
+units: lesions
+description: 'Number of gadolinium-enhancing (Gd+) T1-weighted lesions on the baseline
+  brain MRI of a multiple sclerosis patient, a marker of active inflammation at study
+  entry. Time-fixed per subject. Units: lesions.'
+source_aliases:
+- alias: T1B
+  note: '`T1B` -- Valenzuela 2022 (doi:10.1002/psp4.12778) control stream and Table
+    1 (''T1 gadolinium-enhancing (Gd+) lesions'').'
+  from: bullet
+example_models: Papasouliotis_2022b_evobrutinib_cel.R
+notes: 'Reference: 0 lesions. A per-subject baseline covariate, distinct from the
+  `cel_count` output (the Gd+ T1 lesion count at a follow-up scan, modelled as an
+  endpoint). Heavily right-skewed: in OPTIMUM (Valenzuela 2022) the median was 0
+  and the mean 1.97 (range 0-69). Papasouliotis 2022 (doi:10.1111/cts.13407) uses
+  only the indicator 0 versus > 0 lesions, which selects the intercept and the
+  overdispersion of its lesion-count model; Valenzuela 2022 enters the count uncentred
+  and its control stream coded a missing value as -99 with the factor set to 1, which
+  equals supplying 0.'
+gloss: canonical for baseline count of gadolinium-enhancing T1 MRI lesions
+section: Count / Markov-feedback PD covariates

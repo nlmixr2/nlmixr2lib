@@ -5814,6 +5814,14 @@ navbar:
         href: articles/Pu_2021_evinacumab.html
       - text: "Evobrutinib (Papasouliotis 2022)"
         href: articles/Papasouliotis_2022_evobrutinib.html
+      - text: "Evobrutinib (Papasouliotis 2022b)"
+        href: articles/Papasouliotis_2022b_evobrutinib.html
+      - text: "Evobrutinib arr (Papasouliotis 2022b)"
+        href: articles/Papasouliotis_2022b_evobrutinib.html
+      - text: "Evobrutinib cel (Papasouliotis 2022b)"
+        href: articles/Papasouliotis_2022b_evobrutinib.html
+      - text: "Evobrutinib t2 (Papasouliotis 2022b)"
+        href: articles/Papasouliotis_2022b_evobrutinib.html
       - text: "Evofosfamide cellular (Hong 2019)"
         href: articles/Hong_2019_evofosfamide.html
       - text: "Evogliptin (Kim 2025)"
@@ -20216,6 +20224,7 @@ articles:
   - articles/Papachristos_2020_bevacizumab_pkpd
   - articles/Papachristos_2020_bevacizumab_qss
   - articles/Papasouliotis_2022_evobrutinib
+  - articles/Papasouliotis_2022b_evobrutinib
   - articles/Papathanasiou_2021_somatropin
   - articles/Papathanasiou_2025_belantamab
   - articles/Papathanasiou_2026_belantamab_exposure_response

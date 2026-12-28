@@ -1,0 +1,620 @@
+---
+title: "Evobrutinib exposure-response in relapsing MS (Papasouliotis 2022b)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Evobrutinib exposure-response in relapsing MS (Papasouliotis 2022b)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Papasouliotis_2022b_evobrutinib"))$reference`
+* Article: <https://doi.org/10.1111/cts.13407> (open access)
+
+Papasouliotis 2022 (Clin Transl Sci 15:2888) updated the evobrutinib population
+PK and Bruton's tyrosine kinase occupancy (BTKO) models, first built on two
+phase I studies in healthy adults (packaged as `Papasouliotis_2022_evobrutinib`,
+doi:10.1111/cts.13417), with the 48-week data of the phase II study in relapsing
+multiple sclerosis (RMS, NCT02975349). Individual steady-state daily exposure
+from that model (AUC0-24,SS) was then related to three efficacy end points with
+cross-sectional negative-binomial regressions. The paper contributes four model
+files, all described in this article:
+
+| Model | Content |
+|-------|---------|
+| `Papasouliotis_2022b_evobrutinib` | PK (two compartments, zero- then first-order absorption, lag) + BTKO turnover; CL/F x 0.594 in RMS patients |
+| `Papasouliotis_2022b_evobrutinib_cel` | Total Gd+ T1 lesions over weeks 12-24 vs AUC0-24,SS (Equation 1, Table S1) |
+| `Papasouliotis_2022b_evobrutinib_t2` | Total new/enlarging T2 lesions over weeks 12-24 vs AUC0-24,SS (Equation 2, Table S2) |
+| `Papasouliotis_2022b_evobrutinib_arr` | Relapses over time in trial (to week 48) vs AUC0-24,SS, sigmoid step (Equation 3, Table S3) |
+
+The exposure-response models have no dose events: the individual
+AUC0-24,SS is supplied as the `AUC_EVOBRUTINIB` data column, which can be
+computed from the PK model as F x daily dose / (CL/F).
+
+# Population
+
+The PK model pooled 235 participants and 3850 plasma concentrations (Table S4):
+18 healthy adults in Study MS200527_0019 (single 75 mg fed and fasted), 58
+healthy adults in Study MS200527_0017 (25, 75 or 200 mg q.d. for 6 days fasted,
+plus a 75 mg fed/fasted part), and 159 patients with RMS in the phase II study
+MS200527_0086 (25 mg q.d., 75 mg q.d. or 75 mg b.i.d. fasted; serial samples on
+day 1 and weeks 4, 12 and 24). 21% of concentrations were below the 0.600 ng/mL
+LLOQ and handled with the M3 method. The BTKO model used 909 observations from
+112 participants (41 healthy, 71 patients; Table S5).
+
+The exposure-response analyses used the modified intention-to-treat population
+of the phase II study: 207 patients for the two MRI lesion end points (placebo
+and the three evobrutinib arms; 123 with no and 84 with at least one Gd+ T1
+lesion at baseline) and 154 evobrutinib-treated patients for the annualized relapse rate
+(ARR) at week 48. Age, weight, sex and race are not tabulated in this paper.
+The same information is in `readModelDb("Papasouliotis_2022b_evobrutinib")()$population`
+and in the `population` element of each companion model.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its source. Summary:
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL/F, healthy) | log(269 L/h) | Table 2 |
+| `lvc` (V2/F) | log(50.8 L) | Table 2 |
+| `lq` (Q/F) | log(33.2 L/h) | Table 2 |
+| `lvp` (V3/F) | log(385 L) | Table 2 |
+| `lka` (Ka) | log(0.793 1/h) | Table 2 |
+| `ltlag` (ALAG) | log(0.197 h) | Table 2 |
+| `ld1` (D1, fasted) | log(0.241 h) | Table 2 |
+| `e_fed_fdepot` | 1.49 (F1 x 1.49 fed) | Table 2; Results "increased by 49%" |
+| `e_fed_d1` | 5.41 (D1 x 5.41 fed) | Table 2 and footnote "D1(h) = 0.241*5.41 for fed"; Results "increased by 441%" |
+| `e_dis_rms_cl` | 0.594 (CL/F x 0.594 in RMS) | Table 2 and footnote; Results "reduced by 40.6%" |
+| `etalcl`, `etaltlag`, covariance | 0.257, 0.317, 0.0572 | Table 2 |
+| `etalq`, `etalvp`, covariance | 1.25, 1.82, 1.09 | Table 2 |
+| `etalvc` | 0.566 | Table 2 |
+| `etald1_fasted`, `etald1_fed` | 0.784 each | Table 2 |
+| `addSd`, `propSd` (PK) | 0.272 ng/mL, 0.509 | Table 2 |
+| `lkout`, `lkirrev` | log(0.00346 1/h), log(0.0146 mL/ng/h) | Table 3 |
+| `etalkout`, `etalkirrev` | 0.350, 0.209 | Table 3 |
+| `addSd_target`, `propSd_target` | 0.00180, 0.617 | Table 3 |
+| Dose -> zero-order (D1) into depot after ALAG -> Ka -> central; two compartments | n/a | Figure S1; Methods |
+| `d/dt(target) = kin - kout*target - kirrev*Cc*target`, `kin = kout` | n/a | Figure S2 |
+| `lrbase_gd0`, `lrbase_gdpos`, `e_auc_cel` | 0.1697, 1.9688, 0.000923 | Table S1; Equation 1 |
+| `lovdp_gd0`, `lovdp_gdpos` | log(5.9176), log(1.9445) | Table S1 (OVDP1, OVDP2) |
+| `lrbase`, `e_auc_t2_lesion_count`, `lovdp` (T2) | 1.7985, -0.00086, log(3.1824) | Table S2; Equation 2 |
+| `larr0`, `larr_inf`, `lauc50`, `lovdp` (ARR) | -0.6622, -2.1946, log(355.09), log(2.8986) | Table S3; Equation 3 |
+| `hill` (ARR) | 100, fixed | Equation 3 exponent |
+| log(ARR) offset by log(time in trial, years) | n/a | Equation 3 text |
+
+# PK and BTKO: virtual cohorts
+
+The paper's dose-selection simulations used the PK and BTKO models in patients
+with RMS (`DIS_RMS = 1`), without residual error, 1000 patients per regimen.
+Here each regimen has 200 patients (the package cap) dosed for 28 days, which
+is past steady state for both PK and BTKO (sensitivity checked while writing
+this article: the percentages below change by no more than Monte Carlo noise
+between 28 and 84 days). Observations are taken on the last day.
+
+```{r cohort}
+mod_pk <- readModelDb("Papasouliotis_2022b_evobrutinib")
+
+# rxSetSeed() fixes rxode2's random stream per solver thread but not across
+# thread counts, so every assertion below holds for any cohort draw.
+rxode2::rxSetSeed(20221213)
+
+n_arm <- 200
+n_days <- 28
+obs_last_day <- seq((n_days - 1) * 24, n_days * 24, by = 0.25)
+
+# Doses use rate = -2 so rxode2 applies the modelled duration dur(depot).
+# FED and DIS_RMS are constant within a subject, so every record (doses and
+# observations) carries the same values. Observation rows sit on the `target`
+# ODE state; rxode2 returns Cc and btko on every row.
+make_cohort <- function(dose, regimen, fed, k) {
+  ii <- if (regimen == "q.d.") 24 else 12
+  ids <- (k - 1L) * n_arm + seq_len(n_arm)
+  dosing <- tidyr::crossing(id = ids, time = seq(0, n_days * 24 - ii, by = ii)) |>
+    mutate(amt = dose, evid = 1L, cmt = "depot", rate = -2)
+  obs <- tidyr::crossing(id = ids, time = obs_last_day) |>
+    mutate(amt = NA_real_, evid = 0L, cmt = "target", rate = NA_real_)
+  bind_rows(dosing, obs) |>
+    mutate(
+      FED = fed, DIS_RMS = 1, dose = dose, regimen = regimen,
+      prandial = ifelse(fed == 1, "Fed", "Fasted"),
+      daily_dose = dose * 24 / ii
+    ) |>
+    arrange(id, time, desc(evid))
+}
+
+design <- tidyr::crossing(
+  dose = c(10, 25, 35, 45, 50, 75, 100, 200),
+  regimen = c("q.d.", "b.i.d."),
+  fed = c(0, 1)
+) |>
+  mutate(k = row_number())
+events <- bind_rows(lapply(seq_len(nrow(design)), function(i) {
+  make_cohort(design$dose[i], design$regimen[i], design$fed[i], design$k[i])
+}))
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
+```
+
+```{r simulate}
+sim <- rxode2::rxSolve(
+  mod_pk,
+  events = events,
+  keep = c("dose", "regimen", "prandial", "daily_dose"),
+  sigma = NA, # no residual error, as in the paper's simulations
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf",
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(sim$Cc), !anyNA(sim$btko))
+stopifnot(all(sim$Cc >= -1e-6 * max(sim$Cc)))
+
+# Individual AUC0-24,SS = F x daily dose / (CL/F) (linear PK), the exposure
+# metric of the exposure-response models.
+per_subject <- sim |>
+  group_by(id, dose, regimen, prandial, daily_dose) |>
+  summarise(
+    min_btko = min(btko),
+    auc_ss = 1000 * first(fdepot) * first(daily_dose) / first(cl),
+    .groups = "drop"
+  )
+```
+
+## Figure 3: steady-state profiles and target attainment
+
+```{r figure-3, fig.width = 9, fig.height = 4}
+fig3_arms <- tibble::tribble(
+  ~dose, ~regimen, ~prandial, ~arm,
+  75, "q.d.", "Fasted", "75 mg q.d. fasted",
+  75, "b.i.d.", "Fasted", "75 mg b.i.d. fasted",
+  45, "b.i.d.", "Fed", "45 mg b.i.d. fed"
+)
+sim_fig3 <- inner_join(sim, fig3_arms, by = c("dose", "regimen", "prandial")) |>
+  mutate(arm = factor(arm, levels = fig3_arms$arm), tday = time - (n_days - 1) * 24)
+
+sim_fig3 |>
+  group_by(arm, tday) |>
+  summarise(
+    across(c(Cc, btko), list(
+      lo = \(x) quantile(x, 0.05), med = median, hi = \(x) quantile(x, 0.95)
+    )),
+    .groups = "drop"
+  ) |>
+  pivot_longer(-c(arm, tday), names_to = c("output", ".value"), names_sep = "_") |>
+  mutate(output = ifelse(output == "Cc", "Evobrutinib (ng/mL)", "BTK occupancy (fraction)")) |>
+  ggplot(aes(tday, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.25) +
+  geom_line() +
+  facet_grid(output ~ arm, scales = "free_y") +
+  labs(
+    x = "Time after the first dose of the day (h)", y = NULL,
+    title = "Steady-state median and 90% prediction interval, patients with RMS",
+    caption = "Replicates Figure 3 of Papasouliotis 2022 (cts.13407)."
+  )
+```
+
+The paper reports, next to Figure 3, the percentage of patients with trough
+BTKO above 95% and with AUC0-24,SS above 400 ng\*h/mL. Because the PK is
+linear and the only random effect on CL/F is log-normal, the AUC percentage has
+a closed form, P(AUC > 400) = Phi((log(F x daily dose / CL_typ) - log 400) /
+omega_CL), with CL_typ = 269 x 0.594 L/h and omega_CL = sqrt(0.257).
+
+```{r figure-3-table}
+cl_typ_rms <- 269 * 0.594
+fig3_check <- fig3_arms |>
+  mutate(
+    daily_dose = ifelse(regimen == "q.d.", dose, 2 * dose),
+    f = ifelse(prandial == "Fed", 1.49, 1),
+    auc_typ = 1000 * f * daily_dose / cl_typ_rms,
+    pct_auc400_closed = 100 * pnorm((log(auc_typ) - log(400)) / sqrt(0.257)),
+    pct_auc400_paper = c(62.2, 94.8, 92.4),
+    pct_btko95_paper = c(55, 92, 93)
+  ) |>
+  left_join(
+    per_subject |>
+      group_by(dose, regimen, prandial) |>
+      summarise(
+        pct_auc400_sim = 100 * mean(auc_ss > 400),
+        pct_btko95_sim = 100 * mean(min_btko >= 0.95),
+        .groups = "drop"
+      ),
+    by = c("dose", "regimen", "prandial")
+  )
+
+fig3_check |>
+  transmute(
+    "Regimen" = arm,
+    "Typical AUC0-24,SS (ng*h/mL)" = round(auc_typ),
+    "% AUC > 400: closed form" = round(pct_auc400_closed, 1),
+    "% AUC > 400: simulated" = round(pct_auc400_sim, 1),
+    "% AUC > 400: paper" = pct_auc400_paper,
+    "% trough BTKO > 95%: simulated" = round(pct_btko95_sim, 1),
+    "% trough BTKO > 95%: paper" = pct_btko95_paper
+  ) |>
+  knitr::kable(caption = "Target attainment at steady state (paper values from the Figure 3 tables).")
+
+stopifnot(
+  # Deterministic: a mis-transcribed CL/F, RMS effect, food effect or omega
+  # moves these by several points.
+  all(abs(fig3_check$pct_auc400_closed - fig3_check$pct_auc400_paper) < 1.5),
+  # Monte Carlo with 200 per arm (binomial SE <= 3.5 points at 55%).
+  all(abs(fig3_check$pct_btko95_sim - fig3_check$pct_btko95_paper) < 12)
+)
+```
+
+The closed-form percentages agree with the published ones to within a
+percentage point, and the typical AUC0-24,SS for 45 mg b.i.d. with food,
+`r round(fig3_check$auc_typ[3])` ng\*h/mL, matches the geometric-mean exposure
+of 840 ng\*h/mL quoted in the Discussion.
+
+## Table 4: steady-state trough BTKO by dose, regimen and food
+
+```{r table-4}
+thresholds <- c(0.70, 0.80, 0.90, 0.95)
+sim_pct <- tidyr::crossing(per_subject, threshold = thresholds) |>
+  group_by(regimen, prandial, threshold, dose) |>
+  summarise(sim = 100 * mean(min_btko >= threshold), .groups = "drop")
+
+published_t4 <- tibble::tribble(
+  ~regimen, ~prandial, ~threshold, ~`10`, ~`25`, ~`35`, ~`45`, ~`50`, ~`75`, ~`100`, ~`200`,
+  "q.d.", "Fasted", 0.70, 93, 99, 100, 100, 100, 100, 100, 100,
+  "q.d.", "Fasted", 0.80, 79, 95, 97, 98, 98, 99, 99, 100,
+  "q.d.", "Fasted", 0.90, 43, 70, 77, 81, 83, 88, 90, 94,
+  "q.d.", "Fasted", 0.95, 12, 31, 39, 46, 48, 55, 60, 72,
+  "q.d.", "Fed", 0.70, 97, 100, 100, 100, 100, 100, 100, 100,
+  "q.d.", "Fed", 0.80, 89, 97, 98, 99, 99, 100, 100, 100,
+  "q.d.", "Fed", 0.90, 57, 79, 85, 87, 88, 92, 93, 96,
+  "q.d.", "Fed", 0.95, 20, 43, 51, 55, 57, 64, 70, 79,
+  "b.i.d.", "Fasted", 0.70, 99, 100, 100, 100, 100, 100, 100, 100,
+  "b.i.d.", "Fasted", 0.80, 96, 100, 100, 100, 100, 100, 100, 100,
+  "b.i.d.", "Fasted", 0.90, 78, 94, 97, 98, 99, 99, 100, 100,
+  "b.i.d.", "Fasted", 0.95, 45, 72, 81, 85, 87, 92, 94, 96,
+  "b.i.d.", "Fed", 0.70, 100, 100, 100, 100, 100, 100, 100, 100,
+  "b.i.d.", "Fed", 0.80, 98, 100, 100, 100, 100, 100, 100, 100,
+  "b.i.d.", "Fed", 0.90, 88, 97, 99, 99, 99, 100, 100, 100,
+  "b.i.d.", "Fed", 0.95, 60, 84, 89, 93, 93, 95, 96, 98
+) |>
+  pivot_longer(-c(regimen, prandial, threshold), names_to = "dose", values_to = "published") |>
+  mutate(dose = as.numeric(dose))
+
+t4_cmp <- inner_join(published_t4, sim_pct, by = c("regimen", "prandial", "threshold", "dose")) |>
+  mutate(diff = sim - published)
+stopifnot(nrow(t4_cmp) == 128)
+
+t4_cmp |>
+  mutate(cell = sprintf("%.0f / %.0f", sim, published)) |>
+  select(regimen, prandial, threshold, dose, cell) |>
+  pivot_wider(names_from = dose, values_from = cell) |>
+  rename(
+    "Regimen" = regimen, "Food" = prandial, "BTKO threshold" = threshold,
+    "10 mg" = `10`, "25 mg" = `25`, "35 mg" = `35`, "45 mg" = `45`,
+    "50 mg" = `50`, "75 mg" = `75`, "100 mg" = `100`, "200 mg" = `200`
+  ) |>
+  knitr::kable(caption = "Percentage of patients with steady-state trough BTKO above each threshold: simulated (n = 200 per regimen) / published (Table 4, n = 1000).")
+```
+
+```{r table-4-check}
+# Structural gate on the centre and a robust upper quantile (not the extremes,
+# which depend on which subjects a given rxode2 build draws). A mis-transcribed
+# kout, kirrev, CL/F or food effect shifts whole rows by tens of points.
+t4_summary <- c(
+  median_abs_diff = median(abs(t4_cmp$diff)),
+  q90_abs_diff = unname(quantile(abs(t4_cmp$diff), 0.9))
+)
+t4_summary
+stopifnot(
+  t4_summary[["median_abs_diff"]] < 5,
+  t4_summary[["q90_abs_diff"]] < 12
+)
+```
+
+Across the 128 cells of Table 4 the median absolute difference between the
+simulated and published percentages is
+`r signif(t4_summary[["median_abs_diff"]], 2)` percentage points and the 90th
+percentile is `r signif(t4_summary[["q90_abs_diff"]], 2)`, in line with the
+binomial noise of 200 versus 1000 simulated patients.
+
+# PKNCA validation
+
+Steady-state NCA over the last 24 h of dosing (two dosing intervals for
+b.i.d.) for the three Figure 3 regimens, on the stochastic cohort and on a
+typical-patient solve. For linear PK the typical AUC0-24,SS must equal
+F x daily dose / CL_typ exactly.
+
+```{r pknca}
+nca_start <- (n_days - 1) * 24
+nca_end <- n_days * 24
+make_nca <- function(sim_df, events_df) {
+  conc <- sim_df |>
+    select(id, time, Cc, arm) |>
+    arrange(id, time)
+  doses <- events_df |>
+    filter(evid == 1) |>
+    select(id, time, amt, arm)
+  PKNCA::pk.nca(PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(conc, Cc ~ time | arm + id),
+    PKNCA::PKNCAdose(doses, amt ~ time | arm + id),
+    intervals = data.frame(start = nca_start, end = nca_end, auclast = TRUE, cmax = TRUE)
+  ))
+}
+
+events_fig3 <- inner_join(events, fig3_arms, by = c("dose", "regimen", "prandial"))
+nca_sim <- make_nca(sim_fig3, events_fig3)
+nca_sim_df <- as.data.frame(nca_sim$result)
+stopifnot(!anyNA(nca_sim_df$PPORRES))
+
+# Geometric means, the summary statistic the paper quotes.
+nca_gm <- nca_sim_df |>
+  group_by(arm, PPTESTCD) |>
+  summarise(gm = exp(mean(log(PPORRES))), .groups = "drop") |>
+  pivot_wider(names_from = PPTESTCD, values_from = gm)
+
+# Typical patient: one subject per arm, random effects zeroed.
+ev_typ <- events_fig3 |> filter(id %in% tapply(id, arm, min))
+sim_typ <- rxode2::rxSolve(
+  mod_pk,
+  events = ev_typ, keep = c("arm"),
+  omega = NA, sigma = NA, addlKeepsCov = FALSE, covsInterpolation = "locf",
+  atol = 1e-10, rtol = 1e-10, returnType = "data.frame"
+) |>
+  mutate(arm = factor(arm, levels = fig3_arms$arm))
+nca_typ <- as.data.frame(make_nca(sim_typ, ev_typ)$result) |>
+  filter(PPTESTCD == "auclast") |>
+  mutate(arm = as.character(arm)) |>
+  left_join(fig3_check |> select(arm, auc_typ), by = "arm") |>
+  mutate(pct_diff = 100 * (PPORRES / auc_typ - 1))
+nca_typ |>
+  transmute(
+    "Regimen" = arm, "PKNCA AUC0-24,SS (ng*h/mL)" = signif(PPORRES, 4),
+    "F x daily dose / CL (ng*h/mL)" = signif(auc_typ, 4), "% diff" = signif(pct_diff, 2)
+  ) |>
+  knitr::kable(caption = "Typical patient with RMS: PKNCA versus the closed form.")
+# Same drawn parameters on both sides: pure numerical (trapezoid) error.
+stopifnot(all(abs(nca_typ$pct_diff) < 1))
+```
+
+## Comparison against published NCA
+
+The Discussion gives model-predicted geometric means for 45 mg b.i.d. with food
+(AUC0-24,SS 840 ng\*h/mL, Cmax,SS 128 ng/mL) and the observed phase II
+geometric means for 75 mg b.i.d. fasted (AUC0-24,SS 835 ng\*h/mL, Cmax,SS
+168 ng/mL). The last two are observed data, not model output.
+
+```{r nca-compare}
+reference_nca <- tibble::tribble(
+  ~arm, ~auclast, ~cmax,
+  "45 mg b.i.d. fed", 840, 128,
+  "75 mg b.i.d. fasted", 835, 168
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_gm |> mutate(arm = as.character(arm)) |> filter(arm %in% reference_nca$arm),
+  reference = reference_nca,
+  by = "arm",
+  units = c(auclast = "ng*h/mL", cmax = "ng/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated geometric mean (n = 200 per regimen) versus the values quoted in the Discussion.")
+
+# Gate only the model-predicted reference (45 mg b.i.d. fed). The geometric
+# mean of 200 log-normal draws has an SE of about 4%.
+gm_fed <- nca_gm |> filter(arm == "45 mg b.i.d. fed")
+stopifnot(
+  abs(gm_fed$auclast / 840 - 1) < 0.10,
+  abs(gm_fed$cmax / 128 - 1) < 0.10
+)
+```
+
+The simulated geometric-mean AUC0-24,SS for 45 mg b.i.d. with food is
+`r round(nca_gm$auclast[nca_gm$arm == "45 mg b.i.d. fed"])` ng\*h/mL against the
+paper's model prediction of 840. For 75 mg b.i.d. fasted the simulated value,
+`r round(nca_gm$auclast[nca_gm$arm == "75 mg b.i.d. fasted"])` ng\*h/mL, is compared
+with an observed geometric mean, so a gap of the size seen here is a
+model-versus-data difference rather than a transcription check. The
+simulated Cmax,SS geometric mean for 45 mg b.i.d. with food,
+`r round(gm_fed$cmax)` ng/mL, matches the predicted 128 ng/mL. This does not
+separate the two readings of the fed D1 effect discussed under Assumptions and
+deviations: with D1 x 6.41 instead of x 5.41 the geometric-mean Cmax,SS falls
+by only about 4% (checked while writing this article), within the Monte Carlo
+error of 200 patients.
+
+# Exposure-response models
+
+```{r er-models}
+mod_cel <- readModelDb("Papasouliotis_2022b_evobrutinib_cel")
+mod_t2 <- readModelDb("Papasouliotis_2022b_evobrutinib_t2")
+mod_arr <- readModelDb("Papasouliotis_2022b_evobrutinib_arr")
+
+auc_grid <- c(0, seq(1, 4600, by = 5))
+er_grid <- bind_rows(
+  data.frame(stratum = "0 Gd+ lesions at baseline", GADOLINIUM_T1_LESIONS_BL = 0),
+  data.frame(stratum = ">0 Gd+ lesions at baseline", GADOLINIUM_T1_LESIONS_BL = 2)
+) |>
+  tidyr::crossing(AUC_EVOBRUTINIB = auc_grid) |>
+  mutate(id = row_number(), time = 1, evid = 0L)
+
+pred_cel <- rxode2::rxSolve(mod_cel, events = er_grid, keep = c("stratum"), returnType = "data.frame")
+pred_t2 <- rxode2::rxSolve(mod_t2, events = er_grid |> filter(GADOLINIUM_T1_LESIONS_BL == 0), returnType = "data.frame")
+# time in trial = 1 year, so lambda = ARR
+pred_arr <- rxode2::rxSolve(mod_arr, events = er_grid |> filter(GADOLINIUM_T1_LESIONS_BL == 0), returnType = "data.frame")
+stopifnot(!anyNA(pred_cel$lambda), !anyNA(pred_t2$lambda), !anyNA(pred_arr$arr))
+```
+
+## Figure 1: ARR versus exposure
+
+```{r figure-1, fig.width = 6, fig.height = 4}
+# Observed mean ARR by AUC quintile (Table S6), plotted at the category midpoint
+obs_arr <- data.frame(
+  lo = c(0, 161, 356, 538, 868), hi = c(161, 356, 538, 868, 4555),
+  arr = c(0.63, 0.42, 0.00, 0.14, 0.07)
+) |>
+  mutate(mid = (lo + hi) / 2)
+ggplot(pred_arr, aes(AUC_EVOBRUTINIB, arr)) +
+  geom_line(colour = "steelblue", linewidth = 1) +
+  geom_point(data = obs_arr, aes(mid, arr)) +
+  labs(
+    x = "AUC0-24,SS (ng*h/mL)", y = "Annualized relapse rate",
+    caption = "Replicates Figure 1 of Papasouliotis 2022 (cts.13407); points = Table S6 means at category midpoints."
+  )
+```
+
+```{r arr-check}
+arr_at <- function(a) pred_arr$arr[which.min(abs(pred_arr$AUC_EVOBRUTINIB - a))]
+stopifnot(
+  # Text: exp(B0) and exp(B1) are 0.52 and 0.11
+  abs(arr_at(0) - 0.52) < 0.005,
+  abs(arr_at(4600) - 0.11) < 0.005,
+  # Text: the lower step is reached by 400 ng*h/mL
+  abs(arr_at(401) - arr_at(4600)) < 0.002,
+  # STEP_AUC is the midpoint of the step on the log scale
+  abs(log(arr_at(356)) - (log(0.516) + log(0.111)) / 2) < 0.1
+)
+```
+
+## Figure 2: MRI lesion counts versus exposure
+
+```{r figure-2, fig.width = 8, fig.height = 4}
+obs_lesions <- bind_rows(
+  data.frame(
+    end_point = "Gd+ T1", stratum = "0 Gd+ lesions at baseline",
+    lo = c(0, 0, 192, 432, 682), hi = c(0, 192, 432, 682, 4621), mean = c(1.0, 1.9, 0.3, 0.7, 0.4)
+  ),
+  data.frame(
+    end_point = "Gd+ T1", stratum = ">0 Gd+ lesions at baseline",
+    lo = c(0, 0, 174, 468, 818), hi = c(0, 174, 468, 818, 2099), mean = c(7.0, 8.6, 6.0, 0.9, 2.9)
+  ),
+  data.frame(
+    end_point = "new/enlarging T2", stratum = "baseline T2 volume <= 13 cc",
+    lo = c(0, 0, 181, 411, 636), hi = c(0, 181, 411, 636, 4621), mean = c(6.2, 7.5, 1.7, 2.0, 2.4)
+  ),
+  data.frame(
+    end_point = "new/enlarging T2", stratum = "baseline T2 volume > 13 cc",
+    lo = c(0, 0, 195, 469, 819), hi = c(0, 195, 469, 819, 2099), mean = c(5.4, 8.3, 6.5, 2.5, 1.7)
+  )
+) |>
+  mutate(mid = (lo + hi) / 2)
+
+pred_lesions <- bind_rows(
+  pred_cel |> transmute(end_point = "Gd+ T1", stratum, AUC_EVOBRUTINIB, lambda),
+  pred_t2 |> transmute(end_point = "new/enlarging T2", stratum = "baseline T2 volume <= 13 cc", AUC_EVOBRUTINIB, lambda),
+  pred_t2 |> transmute(end_point = "new/enlarging T2", stratum = "baseline T2 volume > 13 cc", AUC_EVOBRUTINIB, lambda)
+)
+ggplot(pred_lesions, aes(AUC_EVOBRUTINIB, lambda)) +
+  geom_line(colour = "steelblue", linewidth = 1) +
+  geom_point(data = obs_lesions, aes(mid, mean)) +
+  geom_vline(xintercept = 400, linetype = "dashed", colour = "red") +
+  facet_wrap(~ end_point + stratum, nrow = 1) +
+  labs(
+    x = "AUC0-24,SS (ng*h/mL)", y = "Mean total lesions, weeks 12-24",
+    caption = "Replicates Figure 2 of Papasouliotis 2022 (cts.13407); points = Tables S7-S8 means at category midpoints."
+  )
+```
+
+```{r lesion-check}
+# Model mean at AUC = 0 versus the observed placebo means (Tables S7 and S8).
+placebo_cmp <- data.frame(
+  end_point = c("Gd+ T1, 0 at baseline", "Gd+ T1, >0 at baseline", "T2, <= 13 cc", "T2, > 13 cc"),
+  # Selected by stratum value, not position: crossing() sorts the strata.
+  model = c(
+    pred_cel$lambda[pred_cel$AUC_EVOBRUTINIB == 0 & pred_cel$GADOLINIUM_T1_LESIONS_BL == 0],
+    pred_cel$lambda[pred_cel$AUC_EVOBRUTINIB == 0 & pred_cel$GADOLINIUM_T1_LESIONS_BL > 0],
+    rep(pred_t2$lambda[pred_t2$AUC_EVOBRUTINIB == 0], 2)
+  ),
+  observed = c(1.0, 7.0, 6.2, 5.4)
+)
+knitr::kable(placebo_cmp, digits = 2, caption = "Placebo (AUC = 0): model mean versus observed mean.")
+stopifnot(all(abs(placebo_cmp$model / placebo_cmp$observed - 1) < 0.2))
+```
+
+## Linking PK to response: predicted efficacy of the Figure 3 regimens
+
+Feeding the simulated individual AUC0-24,SS of the Figure 3 cohorts into the
+exposure-response models gives the expected response per regimen. Counts are
+drawn with base R `rnbinom()` (size = 1 / overdispersion), because the
+negative-binomial sizes here are below 1.
+
+```{r linked}
+link <- per_subject |>
+  inner_join(fig3_arms, by = c("dose", "regimen", "prandial")) |>
+  transmute(id, arm = factor(arm, levels = fig3_arms$arm), AUC_EVOBRUTINIB = auc_ss, time = 1, evid = 0L)
+link_arr <- rxode2::rxSolve(mod_arr, events = link, keep = c("arm"), returnType = "data.frame")
+link_t2 <- rxode2::rxSolve(mod_t2, events = link, keep = c("arm"), returnType = "data.frame")
+stopifnot(!anyNA(link_arr$arr), !anyNA(link_t2$lambda))
+
+set.seed(20221213)
+linked <- link_arr |>
+  select(id, arm, arr, size_arr = size) |>
+  left_join(link_t2 |> select(id, lambda_t2 = lambda, size_t2 = size), by = "id") |>
+  mutate(
+    relapses = rnbinom(n(), mu = arr, size = size_arr),
+    t2 = rnbinom(n(), mu = lambda_t2, size = size_t2)
+  )
+linked_summary <- linked |>
+  group_by(arm) |>
+  summarise(
+    "Mean predicted ARR" = mean(arr),
+    "Mean simulated relapses/year" = mean(relapses),
+    "Mean predicted T2 lesions" = mean(lambda_t2),
+    "Mean simulated T2 lesions" = mean(t2),
+    .groups = "drop"
+  ) |>
+  rename("Regimen" = arm)
+knitr::kable(linked_summary, digits = 2)
+```
+
+The share of simulated patients below the ARR step (AUC0-24,SS < 355 ng\*h/mL)
+is `r paste0(round(100 * tapply(link$AUC_EVOBRUTINIB < 355.09, link$arm, mean)), "%", collapse = ", ")`
+for `r paste(levels(link$arm), collapse = ", ")`: the two b.i.d. regimens sit
+almost entirely on the high-exposure plateau, which is the paper's argument for
+45 mg b.i.d. with food in phase III.
+
+# Assumptions and deviations
+
+* **Food effect on D1 is multiplicative.** Table 2 footnote "a" calls the two
+  food effects "fractional change estimated", but the table's own covariate
+  equations ("D1(h) = 0.241\*5.41 for fed") and the Results ("increased by 49%"
+  for F1, "increased by 441%" for D1) both read the printed estimates as
+  multipliers, so D1 is multiplied by 5.41 and F1 by 1.49 when fed. The earlier
+  healthy-participant model estimated the D1 effect as a fraction
+  (x (1 + 4.27)).
+* **RMS effect on CL/F.** Encoded with the indicator `DIS_RMS` (1 = patient with
+  RMS, 0 = healthy participant) as CL/F x 0.594^DIS_RMS, which is the Table 2
+  footnote. The paper's simulations are for patients (`DIS_RMS = 1`).
+* **Negative-binomial parameterization.** The tables call the third parameter
+  "OVDP" (overdispersion) without giving the likelihood. The models use the
+  SAS NB2 form, variance = mean + OVDP x mean^2 (size = 1 / OVDP), the
+  convention of `proc nlmixed` negative-binomial code and of the other MS count
+  models in this package. The alternative (variance = mean + mean^2 / OVDP)
+  would make the lesion counts nearly Poisson, which does not fit the spread of
+  MS lesion counts.
+* **Baseline Gd+ lesion stratum.** The paper uses only the indicator 0 versus
+  > 0 Gd+ T1 lesions at baseline; the model takes the baseline count
+  `GADOLINIUM_T1_LESIONS_BL` and applies the indicator itself.
+* **New output name.** The new/enlarging T2 lesion count is output as
+  `t2_lesion_count`, declared paper-specific; it is the first model of this end
+  point in the package, so `checkModelConventions()` reports it as a
+  non-canonical output. A second model of new/enlarging T2 lesions would be the
+  trigger to register the name.
+* **The ARR exponent 100 is a constant** of Equation 3 (it is not among the
+  Table S3 estimates), so it is `fixed(100)`. The step is evaluated as
+  1 / (1 + (STEP_AUC / AUC)^100), with the step term set to 0 at AUC = 0.
+* **Simulation length.** The paper does not state how long its Table 4 and
+  Figure 3 simulations ran; 28 days of dosing is used here, past steady state
+  for both PK and BTKO.
+* **Cmax,SS.** The paper does not say whether its predicted 128 ng/mL is a
+  geometric or arithmetic mean; it is compared with the simulated geometric
+  mean, the statistic it quotes for AUC0-24,SS and for the observed 168 ng/mL.
+* **Demographics** (age, weight, sex, race) are not reported in this paper, so
+  the virtual cohorts carry only the model covariates.
+* **Errata.** The article carries a correction note (5 October 2022: an
+  affiliation and minor edits that do not change the content); no erratum
+  affecting model values was found.
