@@ -16,7 +16,9 @@ source_aliases:
   note: '`AUCinh` -- Kloprogge 2020 Supplementary S2 Table row `LAM_AUCinh` (''effect
     of AUC isoniazid of LAM''); same orientation, no value transformation.'
   from: bullet
-example_models: Kloprogge_2020_hrze_bacterialload.R
+example_models:
+- Kloprogge_2020_hrze_bacterialload.R
+- Ding_2020_isoniazid_survival_auc.R
 notes: 'Reference: used as an exponential effect centred on a cohort median, `exp(theta
   * (AUC_INH - median))`. Reference value observed: 137.3 umol*h/L (Kloprogge 2020
   PK-cohort median 18.83 mg*h/L). Member of the `AUC_<DRUG>` family, which `AUC_EMPA`''s
