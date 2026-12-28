@@ -1,5 +1,5 @@
 names:
-- IGE
+- IMMUNOGLOBULIN_E
 type: continuous
 scope: general
 units: ng/mL
@@ -9,21 +9,28 @@ description: 'Baseline serum total immunoglobulin E concentration (free IgE plus
   sets the magnitude of the target sink and modifies free-IgE clearance and the rate
   of IgE production in mechanism-based binding/turnover models. Units: typical clinical-PK
   convention. Pretreatment values reported in `IU/mL` are converted via `1 IU/mL =
-  2.42 ng/mL` (Hayashi 2007 Methods). Document per-model via `covariateData[[IGE]]$units`.'
+  2.42 ng/mL` (Hayashi 2007 Methods). Document per-model via `covariateData[[IMMUNOGLOBULIN_E]]$units`.'
 source_aliases:
+- alias: IGE
+  note: '`IGE` -- the earlier canonical name, renamed 2026-12-19 so the serum-immunoglobulin
+    family has one spelling (`IMMUNOGLOBULIN_<CLASS>`, after `IMMUNOGLOBULIN_A`).'
+  from: bullet
 - alias: IgE0
   note: '`IgE0` (baseline IgE concentration) -- used in `Hayashi_2007_omalizumab.R`.'
   from: bullet
-example_models: Hayashi_2007_omalizumab.R
-notes: 'Reference: used with power scaling `(IGE / ref)^exponent`. Reference value
+example_models:
+- Hayashi_2007_omalizumab.R
+- Lowe_2009_omalizumab.R
+- Bienczak_2025_ligelizumab.R
+notes: 'Reference: used with power scaling `(IMMUNOGLOBULIN_E / ref)^exponent`. Reference value
   observed: 482.4 ng/mL (Hayashi 2007 Japanese atopic-asthma cohort). General scope
   because baseline serum total IgE is a routine clinical-laboratory measurement, not
   a target tied to one drug. In mechanism-based anti-IgE binding/turnover models the
   in-model IgE state is a separate dynamic variable (`X_TE`, in nmol or nmol/L) --
-  `IGE` is the per-subject baseline column used for covariate scaling and (when applicable)
+  `IMMUNOGLOBULIN_E` is the per-subject baseline column used for covariate scaling and (when applicable)
   state initialization, not the dynamic state itself. For models that use the alternative
   reporting unit `IU/mL`, multiply by 2.42 before applying the canonical-units (ng/mL)
-  reference value, or document the per-model unit choice in `covariateData[[IGE]]$units`
+  reference value, or document the per-model unit choice in `covariateData[[IMMUNOGLOBULIN_E]]$units`
   so downstream tooling can interpret the values correctly. Distinct from `IGE_FREE`
   (the time-varying serum **free** IgE concentration used as the PD-driver input in
   PD-only IgE-FEV1 models).'

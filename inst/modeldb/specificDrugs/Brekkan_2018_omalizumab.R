@@ -30,7 +30,7 @@ Brekkan_2018_omalizumab <- function() {
       notes = "Power covariate on omalizumab CL and on the omalizumab / IgE volume in the parent Hayashi 2007 model. Removed in Brekkan 2018 ('The model was simplified by removing covariate relationships (body weight and baseline IgE levels) and correlation between parameters', Methods 'Population model'). Retained in modellib('Hayashi_2007_omalizumab').",
       source_name = "body weight"
     ),
-    IGE = list(
+    IMMUNOGLOBULIN_E = list(
       description = "Baseline serum total IgE concentration (pretreatment)",
       units = "ng/mL",
       type = "continuous",
