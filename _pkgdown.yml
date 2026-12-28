@@ -10208,6 +10208,8 @@ navbar:
         href: articles/Igarashi_2023_aztreonam_nacubactam_mouse.html
       - text: "Nadroparin (Chen 2024)"
         href: articles/Chen_2024_nadroparin.html
+      - text: "Nadroparin (Jaspers 2022)"
+        href: articles/Jaspers_2022_nadroparin.html
       - text: "Nadroparin (Romano 2023)"
         href: articles/Romano_2023_nadroparin.html
       - text: "Nafamostat (Jeong 2022)"
@@ -18868,6 +18870,7 @@ articles:
   - articles/Jariyapamornkoon_2023_fosfomycin_dog
   - articles/Jarrett_2019_paclitaxel_trastuzumab_qsp
   - articles/Jarugula_2025_apixaban
+  - articles/Jaspers_2022_nadroparin
   - articles/Jauslin_2007_glucose_insulin
   - articles/Jauslin_2011_glucose_insulin
   - articles/Javidi_2026_psoriaticDisease_mbma

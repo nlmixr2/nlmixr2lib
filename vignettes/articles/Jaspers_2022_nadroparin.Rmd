@@ -1,0 +1,607 @@
+---
+title: "Nadroparin (Jaspers 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Nadroparin (Jaspers 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Jaspers_2022_nadroparin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Jaspers_2022_nadroparin"))$description`
+* Article: [Clin Pharmacokinet 2022;61(11):1559-1569](https://doi.org/10.1007/s40262-022-01162-x)
+* Open-access full text: [PMC9652168](https://pmc.ncbi.nlm.nih.gov/articles/PMC9652168/)
+
+# Population
+
+Jaspers et al. (2022) pooled data from 137 adult patients undergoing routine 4-hour
+chronic intermittent dialysis at two hospitals in the Netherlands: a prospective clinical
+trial cohort at the University Medical Center Groningen (UMCG, n = 60) and a routine
+clinical practice cohort at Haga hospital in The Hague (n = 77) (Table 1 of the source
+article). Mean (+/- SD) age was 67.5 +/- 14.2 years and 35.0% (48/137) were female.
+Total body weight (TBW) averaged 76.3 +/- 16.9 kg (range 48.4-126.3 kg), height averaged
+171.7 +/- 12 cm, BMI averaged 25.8 +/- 4.9 kg/m^2, and Janmahasatian lean body mass
+(LBM, mapped to canonical `FFM`) averaged 64.9 +/- 11.7 kg (range 45.0-89.0 kg). Median
+residual kidney function was 0 mL/min (IQR 0-4 mL/min).
+
+Most patients received standard intermittent hemodialysis (HD, 116/137 = 84.7%) using
+low-flux Fresenius dialyzers: F8HPS (1.8 m^2, KUF 18 mL/h/mmHg; 107/137 = 78.1%) or
+F6HPS (1.3 m^2, KUF 13 mL/h/mmHg; 9/137 = 6.6%). The remaining 21/137 (15.3%) patients,
+all from Haga hospital, received post-dilution intermittent hemodiafiltration (HDF) with
+an FX800 high-flux dialyzer (1.8 m^2, KUF 63 mL/h/mmHg; target convection volume >= 20
+L/session). Nadroparin was administered as a single intravenous bolus at the start of
+dialysis across doses of 1430 to 8550 IU (most frequently 2850 IU in 51.8% and 3800 IU
+in 35.0%). A total of 475 anti-Xa samples were collected (Haga: 5, 30, 240 min; UMCG: 0,
+60, 180, 240 min), of which 69 below-quantification samples (60 pre-dose and 9 post-dose)
+were excluded, leaving 406 quantifiable anti-Xa observations ranging from 0.01 to 1.54
+IU/mL.
+
+The same population metadata can be inspected programmatically via
+`rxode2::rxode(readModelDb("Jaspers_2022_nadroparin"))$population`.
+
+# Source trace
+
+Every parameter value in `inst/modeldb/specificDrugs/Jaspers_2022_nadroparin.R` carries
+an inline source comment. The table below summarizes the provenance of all model
+parameters and structural equations.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (CL, reference 65 kg FFM, HD, F8HPS) | `log(7.4)` mL/min | Jaspers 2022 Table 2 (RSE 15.9%) |
+| `lvc` (V1, reference 65 kg FFM, HD) | `log(3864.2)` mL | Jaspers 2022 Table 2 (RSE 0.3%) |
+| `lq` (Q, reference 65 kg FFM, HD) | `log(7.1)` mL/min | Jaspers 2022 Table 2 (RSE 16.4%) |
+| `lvp` (V2, reference 65 kg FFM) | `log(34554.7)` mL | Jaspers 2022 Table 2 (RSE 18.1%) |
+| `e_ffm_cl_q` (allometric exponent on CL, Q) | `fixed(0.75)` | Jaspers 2022 Methods (LBM normalized to 65 kg) |
+| `e_ffm_vc_vp` (allometric exponent on V1, V2) | `fixed(1)` | Jaspers 2022 Methods (LBM normalized to 65 kg) |
+| `e_rrt_hdf_status_cl_q` (HDF on CL and Q) | `1.42` (+142%) | Jaspers 2022 Table 2 (proportional, RSE 15.9%) |
+| `e_rrt_hdf_status_vc` (HDF on V1) | `0.31` (+31%) | Jaspers 2022 Table 2 (proportional, RSE 39.0%) |
+| `e_filt_sa_small_cl` (F6HPS dialyzer on CL) | `-0.54` (-54%) | Jaspers 2022 Table 2 (proportional, RSE 42.9%) |
+| `etalcl` variance | `0.57` (87.4% CV) | Jaspers 2022 Table 2 (RSE 46.8%, shrinkage 11.8%) |
+| `etalvc` variance | `0.07` (28.2% CV) | Jaspers 2022 Table 2 (RSE 29.4%, shrinkage 12.5%) |
+| `cov(etalcl, etalvc)` | `0.10` (r = 0.5) | Jaspers 2022 Table 2 (RSE 35.5%) |
+| `expSd` (log-additive residual SD) | `sqrt(0.16)` = `0.40` (42.2% CV) | Jaspers 2022 Table 2 (log-additive variance 0.16, RSE 27.1%, shrinkage 27.4%) |
+| Two-compartment IV bolus ODEs (`central`, `peripheral1`) | `kel = cl/vc`, `k12 = q/vc`, `k21 = q/vp` | Jaspers 2022 Methods and Results ("Development of Population Pharmacodynamic Model") |
+| LBM / FFM formula (Janmahasatian 2005) | Male: `9270*TBW/(6680+216*BMI)`; Female: `9270*TBW/(8780+244*BMI)` | Jaspers 2022 Methods (ref 13) |
+| `Cc` (anti-Xa activity, IU/mL) | `central / vc`, `Cc ~ lnorm(expSd)` | Jaspers 2022 Methods and Table 2 (dose in IU, volume in mL) |
+
+# Virtual cohort
+
+Original patient-level observations are not publicly available. Below we construct two
+virtual simulation designs (each capped at <= 200 subjects per arm):
+
+1. A three-arm standardized reference cohort (200 subjects per arm; FFM = 65 kg, single
+   3800 IU IV bolus) representing standard HD with F8HPS, standard HD with F6HPS, and
+   post-dilution HDF with FX800 to replicate Figure 3 and compute intradialytic PKNCA
+   metrics.
+2. A realistic pooled clinical cohort of 137 virtual patients matching Table 1's modality
+   mix (78.1% HD-F8HPS, 6.6% HD-F6HPS, 15.3% HDF-FX800), FFM distribution (mean 64.9 kg,
+   SD 11.7 kg, bounded to 45.0-89.0 kg), and dose distribution (1430-8550 IU) to
+   replicate Figure 1 and compare simulated mean anti-Xa concentrations against the
+   reported observed means at 5, 30, 60, 180, and 240 min.
+
+```{r cohort}
+set.seed(202211)
+
+make_arm <- function(n, ffm, rrt_hdf, filt_small, dose_iu, treatment,
+                     times, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  doses <- tibble::tibble(
+    id             = ids,
+    time           = 0,
+    amt            = dose_iu,
+    evid           = 1L,
+    cmt            = "central",
+    FFM            = ffm,
+    RRT_HDF_STATUS = rrt_hdf,
+    FILT_SA_SMALL  = filt_small,
+    treatment      = treatment
+  )
+  obs <- tidyr::crossing(id = ids, time = times) |>
+    dplyr::mutate(
+      amt            = NA_real_,
+      evid           = 0L,
+      cmt            = "central",
+      FFM            = ffm,
+      RRT_HDF_STATUS = rrt_hdf,
+      FILT_SA_SMALL  = filt_small,
+      treatment      = treatment
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+obs_times <- c(0, 5, 10, 15, 30, 60, 90, 120, 150, 180, 210, 240)
+n_arm <- 200L
+
+events_ref <- dplyr::bind_rows(
+  make_arm(n_arm, 65, 0L, 0L, 3800, "HD (F8HPS, 3800 IU)",  obs_times, id_offset = 0L),
+  make_arm(n_arm, 65, 0L, 1L, 3800, "HD (F6HPS, 3800 IU)",  obs_times, id_offset = 200L),
+  make_arm(n_arm, 65, 1L, 0L, 3800, "HDF (FX800, 3800 IU)", obs_times, id_offset = 400L)
+)
+
+stopifnot(!anyDuplicated(unique(events_ref[, c("id", "time", "evid")])))
+
+# Realistic N = 137 cohort matching Table 1 demographics, modality, and dosing
+n_pop <- 137L
+ffm_pop <- pmin(pmax(rnorm(n_pop, mean = 64.9, sd = 11.7), 45.0), 89.0)
+mod_idx <- c(rep("HD_F8", 107L), rep("HD_F6", 9L), rep("HDF_FX800", 21L))
+mod_idx <- sample(mod_idx)
+doses_tbl1 <- c(
+  rep(1430, 1L), rep(1900, 1L), rep(2850, 71L), rep(3800, 48L),
+  rep(4750, 1L), rep(5700, 11L), rep(7600, 2L), rep(8550, 2L)
+)
+doses_tbl1 <- sample(doses_tbl1)
+
+pop_subj <- tibble::tibble(
+  id             = seq_len(n_pop),
+  FFM            = ffm_pop,
+  RRT_HDF_STATUS = as.integer(mod_idx == "HDF_FX800"),
+  FILT_SA_SMALL  = as.integer(mod_idx == "HD_F6"),
+  modality       = ifelse(mod_idx == "HDF_FX800", "Hemodiafiltration", "Hemodialysis"),
+  dose_iu        = doses_tbl1
+)
+
+sample_times_obs <- c(5, 30, 60, 180, 240)
+events_pop <- dplyr::bind_rows(
+  pop_subj |>
+    dplyr::mutate(time = 0, amt = dose_iu, evid = 1L, cmt = "central"),
+  pop_subj |>
+    tidyr::crossing(time = sample_times_obs) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(!anyDuplicated(unique(events_pop[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+We solve the standardized 65 kg FFM cohort stochastically (with correlated IIV on CL and
+V1) and deterministically (zero random effects via `rxode2::zeroRe()`), and solve the
+realistic N = 137 cohort with residual variability (`sim`) to compare against the
+observed anti-Xa data.
+
+```{r simulate}
+mod <- readModelDb("Jaspers_2022_nadroparin")
+
+sim_ref <- rxode2::rxSolve(
+  mod,
+  events = events_ref,
+  keep   = c("treatment", "FFM", "RRT_HDF_STATUS", "FILT_SA_SMALL")
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_ref$Cc),
+  all(sim_ref$Cc >= -1e-6 * max(sim_ref$Cc))
+)
+
+# Typical-value (deterministic) simulation for 65 kg FFM across all 3 strata
+events_typ <- dplyr::bind_rows(
+  make_arm(1L, 65, 0L, 0L, 3800, "HD (F8HPS, 3800 IU)",  obs_times, id_offset = 0L),
+  make_arm(1L, 65, 0L, 1L, 3800, "HD (F6HPS, 3800 IU)",  obs_times, id_offset = 1L),
+  make_arm(1L, 65, 1L, 0L, 3800, "HDF (FX800, 3800 IU)", obs_times, id_offset = 2L)
+)
+mod_typ <- rxode2::zeroRe(mod)
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = events_typ,
+  rtol   = 1e-10,
+  atol   = 1e-12,
+  keep   = c("treatment")
+) |>
+  as.data.frame()
+
+stopifnot(!anyNA(sim_typ$Cc))
+
+# Closed-form check at t = 0: IV bolus C(0) = Dose / Vc
+typ_c0 <- sim_typ |>
+  dplyr::filter(time == 0) |>
+  dplyr::select(treatment, Cc)
+expected_c0 <- c(
+  "HD (F8HPS, 3800 IU)"  = 3800 / 3864.2,
+  "HD (F6HPS, 3800 IU)"  = 3800 / 3864.2,
+  "HDF (FX800, 3800 IU)" = 3800 / (3864.2 * 1.31)
+)
+stopifnot(
+  max(abs(typ_c0$Cc / expected_c0[as.character(typ_c0$treatment)] - 1)) < 1e-6
+)
+
+# Realistic N = 137 cohort simulation (includes log-additive residual error in `sim`)
+sim_pop <- rxode2::rxSolve(
+  mod,
+  events = events_pop,
+  keep   = c("modality", "dose_iu")
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_pop$Cc),
+  !anyNA(sim_pop$sim),
+  all(sim_pop$Cc >= -1e-6 * max(sim_pop$Cc))
+)
+```
+
+# Replicate published figures
+
+## Figure 1 -- Anti-Xa levels versus time stratified by mode of dialysis
+
+Figure 1 of Jaspers et al. (2022) displays individual anti-Xa levels versus time on a
+log10 scale stratified by Hemodialysis versus Hemodiafiltration, with the geometric mean
+curve and the 0.4-2.0 IU/mL efficacy/safety reference window shaded in blue.
+
+```{r figure-1, fig.width = 7, fig.height = 4}
+# Replicates Figure 1 of Jaspers 2022: simulated individual observations (with
+# log-additive residual error) and geometric mean stratified by modality.
+fig1_gmean <- sim_pop |>
+  dplyr::group_by(modality, time) |>
+  dplyr::summarise(
+    gmean = exp(mean(log(sim))),
+    .groups = "drop"
+  )
+
+ggplot2::ggplot(sim_pop, ggplot2::aes(x = time, y = sim)) +
+  ggplot2::annotate(
+    "rect", xmin = -Inf, xmax = Inf, ymin = 0.4, ymax = 2.0,
+    fill = "skyblue", alpha = 0.30
+  ) +
+  ggplot2::geom_hline(yintercept = c(0.4, 2.0), linewidth = 0.4) +
+  ggplot2::geom_point(alpha = 0.55, size = 1.2) +
+  ggplot2::geom_line(data = fig1_gmean, ggplot2::aes(y = gmean), linewidth = 0.9) +
+  ggplot2::facet_wrap(~modality) +
+  ggplot2::scale_y_log10(
+    limits = c(0.01, 3.5),
+    breaks = c(0.01, 0.03, 0.10, 0.30, 1.00, 3.00)
+  ) +
+  ggplot2::scale_x_continuous(breaks = c(0, 60, 120, 180, 240)) +
+  ggplot2::labs(
+    x = "Time (minutes)",
+    y = "Anti-Xa level (IU/mL)",
+    title = "Figure 1 -- Simulated anti-Xa levels by mode of dialysis (N = 137)",
+    caption = "Replicates Figure 1 of Jaspers 2022; blue band shows 0.4-2.0 IU/mL target window."
+  ) +
+  ggplot2::theme_bw()
+```
+
+Jaspers et al. (2022) Results ("Observed Anti-Xa Levels") report mean (+/- SD) observed
+anti-Xa levels across the pooled cohort of 0.9 (0.3), 0.8 (0.3), 0.7 (0.3), 0.5 (0.2),
+and 0.4 (0.2) IU/mL at 5, 30, 60, 180, and 240 min, respectively. Below we compare the
+simulated N = 137 cohort means against those published values.
+
+```{r observed-means-check}
+obs_pub <- tibble::tibble(
+  time          = c(5, 30, 60, 180, 240),
+  pub_mean_sd   = c("0.9 (0.3)", "0.8 (0.3)", "0.7 (0.3)", "0.5 (0.2)", "0.4 (0.2)"),
+  pub_mean      = c(0.9, 0.8, 0.7, 0.5, 0.4)
+)
+
+obs_sim_tbl <- sim_pop |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    sim_ipred_mean = mean(Cc),
+    sim_ipred_sd   = sd(Cc),
+    sim_obs_mean   = mean(sim),
+    sim_obs_sd     = sd(sim),
+    .groups        = "drop"
+  ) |>
+  dplyr::left_join(obs_pub, by = "time") |>
+  dplyr::mutate(
+    sim_ipred_fmt = sprintf("%.2f (%.2f)", sim_ipred_mean, sim_ipred_sd),
+    sim_obs_fmt   = sprintf("%.2f (%.2f)", sim_obs_mean, sim_obs_sd)
+  )
+
+# Simulated pooled IPRED mean declines monotonically from t = 5 to t = 240 min
+# and sits within ~0.25 IU/mL of the published observed means (differences reflect
+# that Haga sampled 5/30/240 min while UMCG sampled 60/180/240 min, whereas the
+# virtual cohort evaluates all 137 subjects at every time point).
+stopifnot(
+  obs_sim_tbl$sim_ipred_mean[obs_sim_tbl$time == 5] >
+    obs_sim_tbl$sim_ipred_mean[obs_sim_tbl$time == 240],
+  max(abs(obs_sim_tbl$sim_ipred_mean - obs_sim_tbl$pub_mean)) < 0.25
+)
+
+obs_sim_tbl |>
+  dplyr::select(time, pub_mean_sd, sim_ipred_fmt, sim_obs_fmt) |>
+  dplyr::rename(
+    "Time (min)"                         = time,
+    "Published observed mean (SD) IU/mL" = pub_mean_sd,
+    "Simulated IPRED mean (SD) IU/mL"    = sim_ipred_fmt,
+    "Simulated DV mean (SD) IU/mL"       = sim_obs_fmt
+  ) |>
+  knitr::kable(
+    caption = "Pooled virtual cohort (N = 137) vs. published observed mean (SD) anti-Xa levels (Jaspers 2022 Results)."
+  )
+```
+
+## Figure 3 -- Simulated pharmacodynamic profile (HD vs. HDF, 65 kg FFM, 3800 IU)
+
+Figure 3 of Jaspers et al. (2022) plots the median (solid line) and 5th-95th percentile
+interval (blue ribbon, dashed bounds) of simulated anti-Xa levels over 240 min for a
+typical 65 kg FFM individual given a 3800 IU IV bolus on standard HD (F8HPS) versus
+post-dilution HDF (FX800).
+
+```{r figure-3, fig.width = 7, fig.height = 4}
+# Replicates Figure 3 of Jaspers 2022 (excluding the t = 0 spike to match the
+# paper's 5-240 min plotted profile).
+fig3_df <- sim_ref |>
+  dplyr::filter(
+    treatment %in% c("HD (F8HPS, 3800 IU)", "HDF (FX800, 3800 IU)"),
+    time >= 5
+  ) |>
+  dplyr::mutate(
+    panel = ifelse(treatment == "HD (F8HPS, 3800 IU)", "Hemodialysis", "Hemodiafiltration")
+  ) |>
+  dplyr::group_by(panel, time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot2::ggplot(fig3_df, ggplot2::aes(x = time, y = Q50)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = Q05, ymax = Q95), fill = "skyblue", alpha = 0.45) +
+  ggplot2::geom_line(linewidth = 0.8) +
+  ggplot2::geom_line(ggplot2::aes(y = Q05), linetype = "dashed", linewidth = 0.5) +
+  ggplot2::geom_line(ggplot2::aes(y = Q95), linetype = "dashed", linewidth = 0.5) +
+  ggplot2::geom_hline(yintercept = 0.4, linetype = "dotted", colour = "firebrick") +
+  ggplot2::facet_wrap(~panel) +
+  ggplot2::coord_cartesian(ylim = c(0, 2.0)) +
+  ggplot2::scale_x_continuous(breaks = c(0, 60, 120, 180, 240)) +
+  ggplot2::labs(
+    x = "Time (min)",
+    y = "anti-Xa level (IU/mL)",
+    title = "Figure 3 -- Simulated anti-Xa profile (65 kg FFM, 3800 IU IV bolus)",
+    caption = "Replicates Figure 3 of Jaspers 2022 (median and 5th-95th percentiles, 200 subjects/arm)."
+  ) +
+  ggplot2::theme_bw()
+```
+
+## Table 3 -- Target-attainment probabilities across FFM and dialysis regimens
+
+Table 3 of Jaspers et al. (2022) reports simulated probabilities of achieving efficacy
+(anti-Xa >= 0.4 IU/mL at t = 240 min) and safety (peak anti-Xa < 2.0 IU/mL at t = 5 min)
+across LBM (FFM) values from 40 to 90 kg, nadroparin doses of 2850, 3800, and 5700 IU,
+and all three dialysis/dialyzer regimens. Below we simulate key Table 3 scenarios at
+3800 IU (200 subjects per cell) and compare directly against the published percentages.
+
+```{r table-3-pta}
+pta_grid <- tibble::tribble(
+  ~regimen,      ~FFM, ~RRT_HDF_STATUS, ~FILT_SA_SMALL, ~dose_iu, ~pub_eff, ~pub_saf,
+  "HD (F8HPS)",  40,   0L,              0L,             3800,     77.2,     82.5,
+  "HD (F8HPS)",  50,   0L,              0L,             3800,     66.4,     95.3,
+  "HD (F8HPS)",  70,   0L,              0L,             3800,     38.6,     99.9,
+  "HD (F8HPS)",  90,   0L,              0L,             3800,     15.4,     100.0,
+  "HD (F6HPS)",  50,   0L,              1L,             3800,     91.7,     95.2,
+  "HDF (FX800)", 50,   1L,              0L,             3800,     0.0,      99.9,
+  "HDF (FX800)", 40,   1L,              0L,             5700,     28.8,     70.1
+)
+
+n_pta <- 200L
+events_pta <- purrr::pmap_dfr(
+  list(
+    idx        = seq_len(nrow(pta_grid)),
+    regimen    = pta_grid$regimen,
+    ffm        = pta_grid$FFM,
+    rrt_hdf    = pta_grid$RRT_HDF_STATUS,
+    filt_small = pta_grid$FILT_SA_SMALL,
+    dose_iu    = pta_grid$dose_iu
+  ),
+  function(idx, regimen, ffm, rrt_hdf, filt_small, dose_iu) {
+    lbl <- sprintf("%s | %g kg | %g IU", regimen, ffm, dose_iu)
+    make_arm(
+      n          = n_pta,
+      ffm        = ffm,
+      rrt_hdf    = rrt_hdf,
+      filt_small = filt_small,
+      dose_iu    = dose_iu,
+      treatment  = lbl,
+      times      = c(5, 240),
+      id_offset  = (idx - 1L) * n_pta
+    )
+  }
+)
+
+stopifnot(!anyDuplicated(unique(events_pta[, c("id", "time", "evid")])))
+
+sim_pta <- rxode2::rxSolve(mod, events = events_pta, keep = c("treatment")) |>
+  as.data.frame()
+stopifnot(!anyNA(sim_pta$Cc))
+
+pta_cmp <- sim_pta |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    sim_eff = 100 * mean(Cc[time == 240] >= 0.4),
+    sim_saf = 100 * mean(Cc[time == 5] < 2.0),
+    .groups = "drop"
+  ) |>
+  dplyr::right_join(
+    pta_grid |>
+      dplyr::mutate(treatment = sprintf("%s | %g kg | %g IU", regimen, FFM, dose_iu)),
+    by = "treatment"
+  ) |>
+  dplyr::mutate(
+    eff_diff = sim_eff - pub_eff,
+    saf_diff = sim_saf - pub_saf
+  )
+
+# With n = 200 per cell, binomial SE is at most 3.5 percentage points (p = 0.5),
+# so a 15-percentage-point envelope holds across thread counts and Monte Carlo
+# seeds while still catching any mis-encoded covariate effect or volume error.
+stopifnot(
+  max(abs(pta_cmp$eff_diff)) < 15,
+  max(abs(pta_cmp$saf_diff)) < 15
+)
+
+pta_cmp |>
+  dplyr::select(regimen, FFM, dose_iu, pub_eff, sim_eff, pub_saf, sim_saf) |>
+  dplyr::rename(
+    "Regimen"                 = regimen,
+    "FFM (kg)"                = FFM,
+    "Dose (IU)"               = dose_iu,
+    "Published Eff >=0.4 (%)" = pub_eff,
+    "Simulated Eff >=0.4 (%)" = sim_eff,
+    "Published Saf <2.0 (%)"  = pub_saf,
+    "Simulated Saf <2.0 (%)"  = sim_saf
+  ) |>
+  knitr::kable(
+    digits  = 1,
+    caption = "Simulated (n = 200/cell) vs. published Table 3 efficacy (t = 240 min) and safety (t = 5 min) target-attainment probabilities."
+  )
+```
+
+# PKNCA validation
+
+We run `PKNCA` on the three standardized 65 kg FFM, 3800 IU dialysis arms over the 4-hour
+(0-240 min) dialysis session to summarize intradialytic peak anti-Xa (`Cmax`), end-of-
+session anti-Xa (`Clast` at 240 min), and intradialytic exposure (`AUC0-240`).
+
+```{r pknca}
+stopifnot(
+  !anyNA(sim_ref$Cc),
+  all(sim_ref$Cc >= -1e-6 * max(sim_ref$Cc))
+)
+
+sim_nca <- sim_ref |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+dose_df <- events_ref |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "IU/mL",
+  timeu = "min"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "IU"
+)
+
+intervals <- data.frame(
+  start     = 0,
+  end       = 240,
+  cmax      = TRUE,
+  tmax      = TRUE,
+  auclast   = TRUE,
+  clast.obs = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res  <- PKNCA::pk.nca(nca_data)
+
+nca_summary <- as.data.frame(nca_res$result) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    med = median(PPORRES),
+    q05 = quantile(PPORRES, 0.05),
+    q95 = quantile(PPORRES, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(fmt = sprintf("%.3g (%.3g-%.3g)", med, q05, q95)) |>
+  dplyr::select(treatment, PPTESTCD, fmt) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = fmt)
+
+# Verify directional pharmacology across the three dialysis strata
+med_by_trt <- as.data.frame(nca_res$result) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(med = median(PPORRES), .groups = "drop")
+
+get_med <- function(trt, param) {
+  v <- med_by_trt$med[med_by_trt$treatment == trt & med_by_trt$PPTESTCD == param]
+  stopifnot(length(v) == 1L)
+  v
+}
+
+# HDF (+142% CL, +31% V1) lowers Cmax, AUC0-240, and C240 vs HD-F8HPS;
+# F6HPS (-54% CL) increases AUC0-240 and C240 vs HD-F8HPS.
+stopifnot(
+  get_med("HDF (FX800, 3800 IU)", "cmax")      < get_med("HD (F8HPS, 3800 IU)", "cmax"),
+  get_med("HDF (FX800, 3800 IU)", "auclast")   < get_med("HD (F8HPS, 3800 IU)", "auclast"),
+  get_med("HDF (FX800, 3800 IU)", "clast.obs") < get_med("HD (F8HPS, 3800 IU)", "clast.obs"),
+  get_med("HD (F6HPS, 3800 IU)",  "auclast")   > get_med("HD (F8HPS, 3800 IU)", "auclast"),
+  get_med("HD (F6HPS, 3800 IU)",  "clast.obs") > get_med("HD (F8HPS, 3800 IU)", "clast.obs")
+)
+
+nca_summary |>
+  dplyr::select(treatment, cmax, tmax, auclast, clast.obs) |>
+  dplyr::rename(
+    "Treatment (65 kg FFM)"      = treatment,
+    "Cmax (IU/mL)"               = cmax,
+    "Tmax (min)"                 = tmax,
+    "AUC0-240 (IU*min/mL)"       = auclast,
+    "Clast at 240 min (IU/mL)"   = clast.obs
+  ) |>
+  knitr::kable(
+    caption = "Simulated intradialytic PKNCA summary (median and 5th-95th percentile; n = 200/arm)."
+  )
+```
+
+Jaspers et al. (2022) did not report formal non-compartmental AUC or Cmax summary tables
+in the main text (reporting instead observed mean anti-Xa concentrations by time point,
+target-attainment probabilities in Table 3, and subgroup EBE summaries in Online
+Supplementary Material Appendix 1; see Assumptions and deviations below for an analysis
+of Appendix 1).
+
+# Assumptions and deviations
+
+- **Canonical covariate mapping and ratifications:**
+  - Jaspers et al. (2022) computes lean body mass (`LBM`) using the Janmahasatian et al.
+    (2005) equations (Methods, ref 13). Per the formula-based convention in the covariate
+    register, this column is encoded as canonical `FFM` (in kg, normalized to 65 kg with
+    fixed allometric exponents 0.75 on `CL`/`Q` and 1.0 on `V1`/`V2`).
+  - The maintainers ratified two new canonical binary indicators for this extraction:
+    `RRT_HDF_STATUS` (1 = intermittent post-dilution hemodiafiltration, 0 = standard
+    intermittent hemodialysis reference; completing the `RRT_<MODALITY>_STATUS` family)
+    and `FILT_SA_SMALL` (1 = smaller low-flux dialyzer F6HPS, 1.3 m^2 / KUF 13
+    mL/h/mmHg; 0 = standard 1.8 m^2 reference dialyzer F8HPS or FX800; extending the
+    `FILT_SA_*` family for two-size cohorts with the larger filter as reference).
+- **Modality-dialyzer confounding:** As discussed by Jaspers et al. (2022), all 21
+  hemodiafiltration patients used the high-flux FX800 dialyzer while all 116 standard
+  hemodialysis patients used low-flux F8HPS or F6HPS dialyzers. In this model,
+  `RRT_HDF_STATUS = 1` represents the combined effect of post-dilution HDF and the FX800
+  high-flux dialyzer, and `FILT_SA_SMALL = 1` applies only during standard HD
+  (`RRT_HDF_STATUS = 0`).
+- **Log-scale residual error encoding:** Jaspers et al. (2022) log-transformed anti-Xa
+  levels before analysis and estimated an additive error on the log scale with variance
+  0.16 (Table 2: `0.16 (42.2% CV)`). In nlmixr2, `Cc ~ lnorm(expSd)` takes the log-scale
+  standard deviation, encoded as `expSd <- sqrt(0.16)` (= 0.40, corresponding to
+  `sqrt(exp(0.16) - 1) = 41.7%` CV; the published 42.2% reflects unrounded variance near
+  0.164). Likewise, Table 2 reports rounded variances `0.57` (CV 87.4%), `0.07` (CV
+  28.2%; unrounded ~0.0765), and covariance `0.10` (r = 0.501), which are entered
+  verbatim from Table 2.
+- **Online Supplementary Material Appendix 1 units note:** Supplementary Appendix 1
+  tabulates subgroup mean `CL`, `V1`, and `T1/2` as `2.07 mL/min`, `8.26 L`, `5.82 h`
+  (HD F8HPS); `0.974 mL/min`, `7.92 L`, `6.57 h` (HD F6HPS); and `2.86 mL/min`, `8.48 L`,
+  `5.26 h` (HDF FX800). Inspection shows these values are the **natural logarithms** of
+  `CL` (mL/min), `V1` (mL), and `ln(2) * V1 / CL` (min) -- e.g. `ln(7.4) = 2.00`,
+  `ln(3864.2) = 8.26`, `ln(7.4 * 2.42) = 2.89`, `ln(3864.2 * 1.31) = 8.53`, and
+  `V1_col - CL_col + ln(ln(2))` equals `5.82`, `6.58`, and `5.25`, matching the `T1/2`
+  column to two decimals across all three rows. Table 2 holds the true linear-scale
+  population parameters and reproduces Table 3 and Figure 3 directly.
+- **No correction notice identified:** No erratum or corrigendum for Jaspers et al.
+  (2022, doi:10.1007/s40262-022-01162-x) was found in the source metadata or supplementary
+  files as of 2026-12-28.
+- **Virtual cohort sampling assumptions:** For the N = 137 Figure 1 cohort, FFM was drawn
+  from a normal distribution with Table 1's mean (64.9 kg) and SD (11.7 kg) clamped to
+  the reported range (45.0-89.0 kg), and exact Table 1 counts were used for modality,
+  dialyzer, and dose strata, sampled independently.
